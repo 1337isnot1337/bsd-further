@@ -69,7 +69,7 @@ theorem kol (q : k.I → G.R) (lq : Legal q) (mq : ∀ i, q i ≼ₐ[z.b] 1) (U)
   have : Legal F := c.legal_flags
   simp only [eq]
   atom_sum
-  trop +ring only [atomized% (c.moment q lq mq U), atomized% (c.moment q lq mq ⊤)]
+  trop only [atomized% (c.moment q lq mq U), atomized% (c.moment q lq mq ⊤)]
 
 theorem pair_flag (q : k.I → G.R) (lq : Legal q) (mq : ∀ i, q i ≼ₐ[z.b] 1)
     {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1) {X} (hx : X.Within a 0) :
@@ -102,7 +102,7 @@ theorem interaction {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1)
       focus_sum; intro i
       have e := (c.kol (k.t (c.addr i)) (by legal) (fun _ => (c.good.t ..).2)
         (z.refCut i)).mul_left (show z.M/2 ≼ₐ[z.b] 1 by trop)
-      trop +ring only [e]
+      trop only [e]
     _ =ₐ[z.b] _ := by
       unfold Kite.interaction
       focus_sum +swap [Scale.sum (I := k.I)]
@@ -111,7 +111,7 @@ theorem interaction {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1)
       have e := (c.pair_flag (k.t j) (by legal) (fun _ => (c.good.t ..).2) p m (hf j)).mul_left
         (c.good.w j).2
       atom_sum
-      trop +ring only [atomized% e]
+      trop only [atomized% e]
 
 theorem chi_lower (pay : z.PaysFor H E bank) {a} (p : a ≤ 0) (m : a ≼ₐ[z.b.val] 1)
     (hf : ∀ i, (F i).Within a 0) :
@@ -184,7 +184,7 @@ theorem prox {Y} (hy : Y.Within l 0) :
     refine Or.inr ⟨?_,by trop only [ht,st.small]⟩
     rw [Quad.weight_eq l ml ht.1 ht.2, z.defect_eq, z.defect_eq]
     atom_sum
-    trop +ring only [atomized% (c.det (X.cut t)), atomized% (c.det (Y.cut t)),
+    trop only [atomized% (c.det (X.cut t)), atomized% (c.det (Y.cut t)),
       pay.height (X.cut t), pay.height (Y.cut t), atomized% (st.det ht.1 ht.2 (Y.cut t))]
   · rename_i ht
     left

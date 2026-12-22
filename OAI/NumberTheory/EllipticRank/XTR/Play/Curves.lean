@@ -27,7 +27,7 @@ theorem hotSoft {p : G.R}
     (hot G a s m n).Gentle p 1 where
   lip := by
     intro x y lt; dsimp [hot]
-    trop +ring only [lt,htail_lip s (y+a) s (x+a)]
+    trop only [lt,htail_lip s (y+a) s (x+a)]
   small := by trop
   zero := by dsimp [hot]; trop [m,n]
 
@@ -43,23 +43,28 @@ theorem slopeSoft {p : G.R}
     (slope G a s m n).Gentle p 1 where
   lip := by
     intro x y lt; dsimp [slope]
-    trop +ring only [lt,howe_lip s (y+a) s (x+a)]
+    trop only [lt,howe_lip s (y+a) s (x+a)]
   small := by trop
   zero := by dsimp [slope]; trop [m,n]
 
 theorem slopeTame : (slope G a s m n).Tame (peak G) := by
   intro x; dsimp [slope]; intros; rtrop
 
+theorem cdf_grow (g t : ℝˢ) : cdf s t ≼ₐ[g] 1 := by
+  obtain ⟨h₀,h₁⟩ := cdf_unit s t
+  exact Grow.of_abs_le (by rwa [abs_of_nonneg h₀, abs_one])
+
 /-- Nonnegative-side probability (second-order tester). -/
 def lamp (p : 0 < s) : Curve G where
   run x := cdf s (x+a)
   mono := by intro x y h; standardize with h p; apply curve_mono p; linarith
-  mod := by intro x _; trop [cdf_unit s (x+a)]
+  mod := fun ⦃x⦄ _ => cdf_grow s G.v (x+a)
   legal := by legal
 
 omit [Deep G] in
 theorem lampTame (p : 0 < s) : (lamp G a s p).Tame (peak G) := by
-  intro x _; dsimp [lamp]; trop [cdf_unit s (x+a)]
+  intro x _
+  exact cdf_grow s _ (x+a)
 
 variable {G}
 

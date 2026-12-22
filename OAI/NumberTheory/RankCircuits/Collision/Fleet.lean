@@ -30,7 +30,7 @@ theorem canopy_well (D : Dial) {ξ : ℝˢ} (sx : Size ξ (D.n:ℝˢ)⁻¹)
   shadow_part ℝˢ at h
   have sz : Size P.ℓ ξ := by
     change Size (std P.d / (D.n:ℝˢ)) ξ
-    trop +ring only [sx,h,D.large]
+    trop only [sx,h,D.large]
   refine ⟨?_, ?_, ?_⟩
   · change Size (hexp (P.left a)) 1
     have := P.placement a

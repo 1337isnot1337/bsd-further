@@ -132,7 +132,7 @@ theorem Q_sale {U} (u : z.a.Cheap U) :
     trop only [z.delta_lower u i, z.delta_up ⊤ i, z.Q_top_size, z.len_A i,
       B.leak_sup U (z.refCut i)]
   unfold sale
-  trop +ring only [k, z.Q_energy U, z.Q_top,
+  trop only [k, z.Q_energy U, z.Q_top,
     z.M * ((z.Q U - z.Q ⊤)/z.p - avg (fun i => B.kol U (z.refCut i)) -
       (avg (z.delta B.len (z.focus U)) - avg (z.delta B.len ⊤)))]
 

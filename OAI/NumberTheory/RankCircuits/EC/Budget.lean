@@ -31,7 +31,7 @@ lemma Fair.ultra {v} (f : J.Fair v) : Mist.Ultra v.abs := by
   constructor
   intro x y
   rw [←J.world_v,←J.world_v,←J.world_v,map_add,world]
-  mist only
+  cash only
 
 open Classical in
 private lemma patch (D C : Divisor J.K) (pos : 0 ≤ D)
@@ -55,7 +55,7 @@ private lemma patch (D C : Divisor J.K) (pos : 0 ≤ D)
     ⟨b v,(good v h).2,by simpa [free v h] using e v⟩⟩
   by_cases h : 0 < D v
   · have := (fair v h).ultra
-    mist only [h,e v,(good v h).1,free v h]
+    lcash only [h,e v,(good v h).1,free v h]
   · have z : D v = 0 := le_antisymm (not_lt.mp h) (pos v)
     simpa [b,z] using e v
 
@@ -143,7 +143,7 @@ theorem ticket (i j s t) (U : ℝ)
     have m (y r z : J.K) : y - a*r*z = (y - c*r*z) - (a-c)*r*z := by ring
     rw [m]
     have bg : R v = 0 := f.postage _
-    mist only [e,hc q x,src v,gate v,l j,bg]
+    lcash only [e,hc q x,src v,gate v,l j,bg]
   · rw [←h,Divisor.zero_apply,sub_zero,sub_eq_add_neg]
     have second := ship.mul src
     rw [sub_add_cancel] at second

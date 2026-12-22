@@ -127,7 +127,7 @@ theorem run (cap : R.Cap c) (f : Fuel P c F) (low : floor P c m F k) :
     · simpa using l.prefix (s:=true) (F:=F) d.plus.near e
     · have cc := (budget d e).mul_left_nonneg
         (show (0:C.G.R) ≤ 2 ^ m.card by positivity) (((HasSt.ofNat 2).pow m.card).bdd)
-      trop +ring -triggers only [cc,c₁,c₂,n Z _ t r]
+      trop -triggers only [cc,c₁,c₂,n Z _ t r]
     · intro g w
       rw [mul_assoc]
       refine (v g w).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))

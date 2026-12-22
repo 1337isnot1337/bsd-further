@@ -34,7 +34,7 @@ lemma play_gap {X' Y' Z'} (x : z.Plays u X X') (y : z.Plays u Y Y') (k : z.Plays
   rw [gap,Scale.res_std,miss,sub_div,sub_div,add_div]
   simp only [mul_div_assoc, ← div_pow]
   have sc {a b : G.R} (c : G.R) (m : c ≼ 1) (e : a =ₐ[2] b) : c*a =ₐ[2] c*b := by
-    trop +ring only [m,e,c*(a-b)]
+    trop only [m,e,c*(a-b)]
   have m := (HasSt.ofReal G t).bdd
   trop only [d, sc (1-G.ofReal t) (by trop) (x.sq y p.symm),
     sc _ m (x.sq k q.symm), sc (G.ofReal t * (1-G.ofReal t)) (by trop) (y.sq k (p.trans q.symm))]

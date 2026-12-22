@@ -153,14 +153,14 @@ theorem cover {t} (lo : p.level p.d.last < t) (hi : t ≤ 0) :
       _ =ₐ[z.b] G.res (-(p.gap * p.d.idx (p.d.right i))) := by
         rtrop only [tlevel,p.mod,p.d.mod_idx (p.d.right i)]
       _ = _ := by rw [Scale.res_neg,G.res_mul p.mod (p.d.mod_idx _)]
-  trop +ring only [tx.mul_left p.mod_v]
+  trop only [tx.mul_left p.mod_v]
 
 theorem works :
     z.StairFlag v (p.level p.d.last) (p.flag st) where
   low := p.level_nonpos _
   small := by rw [p.level_last]; trop only [p.small_span]
   fits := p.fits st
-  bill := by rw [p.sale]; trop +ring only [st.bill p.step]
+  bill := by rw [p.sale]; trop only [st.bill p.step]
   cheap lo hi := by
     obtain ⟨j,e,_⟩ := p.cover st lo hi
     rw [e]; exact st.cheap p.step j
@@ -168,7 +168,7 @@ theorem works :
     obtain ⟨j,e,tick⟩ := p.cover st lo hi
     rw [e]
     have l (W : V.Sub) : B.len W ≼ₐ[z.b] 1 := by trop only [z.len_bounds W]
-    trop +ring only [(st.best j).det (p.step.mod j) U,
+    trop only [(st.best j).det (p.step.mod j) U,
       tick.mul_right (l U), tick.mul_right (l (st.cut j))]
 
 end Pitch

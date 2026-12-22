@@ -95,7 +95,7 @@ lemma unit_move' (v : FinEmb J.K q) {x y}
   have b := IsUltrametricDist.norm_add_le_max (v x) (-v (x-y))
   rw [←map_add,sub_add_cancel] at a
   rw [norm_neg,←map_neg,←map_add,show x + -(x-y)=y by ring] at b
-  mist only [near,hy,a,b]
+  cash only [near,hy,a,b]
 
 lemma unit_move (v : FinEmb J.K q) {x y} (hn : 0 < n)
     (hy : ‖v y‖ = 1) (near : ‖v (x-y)‖ ≤ err q n) :
