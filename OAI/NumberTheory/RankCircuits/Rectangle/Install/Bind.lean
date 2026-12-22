@@ -92,10 +92,6 @@ set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 
-lemma masks : MaskPage z.press where
-  emit_MM s p q x y a b c h :=
-    z.spill_graph p s q a b x y c (flies_iff.mp h)
-
 abbrev air : Air z.press where
   fly₂ := z.carry₂
   legal_fly₂ := by legal
@@ -490,7 +486,6 @@ theorem fitted : Pages z.press where
   toFlightPage := z.flights
   toHotPage := z.heat
   toTrayPage := z.trays
-  toMaskPage := z.masks
   toDigitPage := z.digits
   toLensPage := z.lenses
 
