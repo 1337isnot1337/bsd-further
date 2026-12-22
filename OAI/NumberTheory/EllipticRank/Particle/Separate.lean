@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.EllipticRank.Particle.Ledger
 public import OAI.NumberTheory.EllipticRank.Particle.Basic
-import Mathlib.Analysis.LocallyConvex.Separation
+import OAI.NumberTheory.EllipticRank.Inv.Game.Sep
+import Mathlib.Topology.Order.Lattice
 
 @[expose] public section
 noncomputable section
@@ -17,40 +18,24 @@ variable {X : Type} {D : Desk X} {L : Ledger X}
 
 open OAI.NumberTheory.RankCircuits.NSA
 
+/-- On a compact set the largest coordinate is bounded below, so its bound can be subtracted. -/
 private theorem orthant
     {I : Type} [Fintype I]
     (s : Set (I → ℝ))
     (ns : s.Nonempty) (cs : Convex ℝ s) (ks : IsCompact s) (h : ∀ f ∈ s, ¬ ∀ i, f i ≤ 0)
     : ∃ p : FProb I, ∀ f ∈ s, 0 < p.eval f := by
-  have d : Disjoint (Set.Iic 0) s := Set.disjoint_left.mpr fun _ hf g => h _ g hf
-  obtain ⟨φ, u, v, hu, lt, hv⟩ :=
-    geometric_hahn_banach_closed_compact (convex_Iic _) isClosed_Iic cs ks d
-  have pu : 0 < u := by simpa using hu 0 (by simp)
-  have pos (f) (hf : f ∈ s) := pu.trans (lt.trans (hv _ hf))
-  have mono {f g : I → ℝ} (le : ∀ i, f i ≤ g i) : φ f ≤ φ g := by
-    by_contra! h
-    have p : 0 < φ (f - g) := by rw [map_sub]; linarith
-    have :=
-      hu ((u / φ (f - g)) • (f - g))
-        (fun i => mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr (le i)))
-    rw [map_smul, smul_eq_mul, div_mul_cancel₀ _ p.ne'] at this
-    exact lt_irrefl _ this
-
-  let μ : FMeasure I := ⟨
-    φ,
-    φ.map_add,
-    fun a f => map_smul φ a f,
-    mono,
-    univ,
-    fun _ _ h => congrArg φ (funext fun i => h i (mem_univ _))
-  ⟩
-  have mass : 0 < μ.mass := by
-    apply μ.supp_nonempty_iff.mp
-    by_contra! e
-    obtain ⟨f, hf⟩ := ns
-    have h : 0 < μ.eval f := pos _ hf
-    simp [μ.eval_eq, e] at h
-  exact ⟨μ.normalize mass, fun f hf => by rw [μ.eval_normalize]; exact div_pos (pos _ hf) mass⟩
+  have : Nonempty I := let ⟨f, hf⟩ := ns; (not_forall.mp (h f hf)).nonempty
+  obtain ⟨g, hg, least⟩ := ks.exists_isMinOn ns (f := fun f => univ.sup' univ_nonempty f)
+    (Continuous.finset_sup'_apply _ fun i _ => continuous_apply i).continuousOn
+  obtain ⟨i, hi⟩ := not_forall.mp (h g hg)
+  obtain ⟨p, nonneg, one, hp⟩ :=
+    Inv.Palette.frequencies _ (cs.translate fun _ => -univ.sup' univ_nonempty g) <| by
+      rintro _ ⟨f, hf, rfl⟩ lt
+      exact (least hf).not_gt ((sup'_lt_iff _).mpr fun i _ => by simpa using lt i)
+  refine ⟨⟨(FMeasure.count univ).density p fun i _ => nonneg i, by simpa using one⟩, fun f hf => ?_⟩
+  have le : ∀ i, g i ≤ ∑ j, p j * f j := by
+    simpa [mul_add, sum_add_distrib, ← sum_mul, one] using hp _ ⟨f, hf, rfl⟩
+  simpa using (not_le.mp hi).trans_le (le i)
 
 variable {I : Type}
 
