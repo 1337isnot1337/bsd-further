@@ -16,7 +16,7 @@ open OAI.NumberTheory.RankCircuits.Square
 
 structure Ask (z : Plates false) (r : Scope z.toParams) where
   grid : GridAction z.toSheets
-  pages : Pages z
+  pages : TrialPages z
   total : Total z
   W : ℕˢ
   mod : r.L.Mod W
@@ -39,7 +39,7 @@ variable {z : Plates false} {r : Scope z.toParams}
 
 structure Outcome (a : Ask z r) where
   b : KitParts r.drop
-  pages : Pages b.out
+  pages : TrialPages b.out
   render : Render z r b
   discount : b.out.rate.val ≺ₐ[b.out.h.v] 1
 
