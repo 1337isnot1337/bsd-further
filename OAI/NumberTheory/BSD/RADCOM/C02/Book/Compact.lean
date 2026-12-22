@@ -21,7 +21,7 @@ class Compact : Prop where
     {U : Ultrafilter ι} [FreeUl U]
     {W : ι → Coh} [∀ i, (W i).Core]
     {V : Coh} [V.Core]
-    (L : Coh.Limit U W V) (h : ∀ᶠ i in U, (W i).Bookable)
+    (L : Coh.Limit U W V) (h : ∀ i, (W i).Bookable)
     : V.Bookable
 
 end OAI.NumberTheory.BSD.RADCOM.BookData

@@ -135,10 +135,7 @@ private lemma vol_rect (c w : Arch K → ℝ) :
     volume (rect c w) = ENNReal.ofReal (exp (∑ σ, w σ)) := by
   rw [rect, volume_pi, Measure.pi_pi, exp_sum,
     ENNReal.ofReal_prod_of_nonneg (by intros; positivity)]
-  refine Finset.prod_congr rfl fun σ _ ↦ ?_
-  rw [volume_Icc]
-  congr 1
-  ring
+  simp
 
 lemma box_upper (c s w : Arch K → ℝ) (hne : (box c s).Nonempty)
     (h : ∀ σ, s σ + 2 * rad K ≤ exp (w σ)) :

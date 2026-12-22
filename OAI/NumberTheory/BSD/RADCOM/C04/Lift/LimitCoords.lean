@@ -217,7 +217,7 @@ lemma litReady_trim
     let := L.formComplete
     F.trim_formComplete
   scaled := F.trim_scaled_iff.mp (scaled_target L scale)
-  bookable := BookData.Keep.trim F (BookData.Compact.limit L (.of_forall book))
+  bookable := BookData.Keep.trim F (BookData.Compact.limit L book)
   sep := by
     let := T.C.restrictLinear ℚ KB
     exact Sep.LimitKeep.limitTrim L F (.of_forall sep)

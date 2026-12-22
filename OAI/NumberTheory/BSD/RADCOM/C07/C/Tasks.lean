@@ -19,9 +19,9 @@ phase systems up to neutral spectators.
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 
-structure CalibrationInput {T : Tower} {W : Coh} [W.Coords] (P : GoodSet) (Y : Tests T W.N) (K : ℝ)
+structure CalibrationInput {T : Tower} {W : Coh} [W.Coords] (P : GoodSet) (Y : Tests T W.N)
     : Prop where
-  primes : ∀ h : Color, ∀ p ∈ P, (h.curve T.E).Good p
+  primes : ∀ p ∈ P, T.E.Good p
   good : Y.Good
 
 class CrossingTheory [EvalTheory] : Prop where
@@ -30,7 +30,7 @@ class CrossingTheory [EvalTheory] : Prop where
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
     {P : GoodSet} [W.RRegular P]
     {Y : Tests T W.N} {K : ℝ}
-    (h : CalibrationInput P Y K) (hs : ∀ ⦃y⦄, Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y)
+    (h : CalibrationInput P Y) (hs : ∀ ⦃y⦄, Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y)
     : ∃ R : Rotation (W.evalBase P) ⊤,
       R.Trace T.E.tr
         ∧ ∀ ⦃y⦄,
@@ -43,7 +43,7 @@ class RebaseTheory : Prop where
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]
     {P : GoodSet} [W.RRegular P]
-    {Y : Tests T W.N} {K : ℝ} (h : CalibrationInput P Y K)
+    {Y : Tests T W.N} {K : ℝ} (h : CalibrationInput P Y)
     ⦃y⦄ (hy : Axes y)
     ⦃v : PhaseV T W P ⊤⦄ (hv : v.Prepared y K Y)
     ⦃G⦄ (s : CosetGauge ⊤ G) (ht : ∀ ⦃A : HMat ℕ⦄, A.DP y → (v.phase A).HasTurns s)

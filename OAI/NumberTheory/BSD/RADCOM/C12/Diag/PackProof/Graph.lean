@@ -256,24 +256,16 @@ theorem swap : (P * Q).Linkable (Q * P) (P.base.swap Q.base) := by
 open Sheet.Arr
 
 theorem fst : (P + Q).Linkable P (P.base.fst Q.base) := by
-  have h := (id P).copair (zero Q P)
-  rwₒ [copair_zero_right,id_comp] at h
-  exact h
+  simpa [copair_zero_right] using (id P).copair (zero Q P)
 
 theorem snd : (P + Q).Linkable Q (P.base.snd Q.base) := by
-  have h := (zero P Q).copair (id Q)
-  rwₒ [copair_zero_left,id_comp] at h
-  exact h
+  simpa [copair_zero_left] using (zero P Q).copair (id Q)
 
 theorem inl : P.Linkable (P + Q) (P.base.inl Q.base) := by
-  have h := (id P).pair (zero P Q)
-  rwₒ [pair_zero_right,comp_id] at h
-  exact h
+  simpa [pair_zero_right] using (id P).pair (zero P Q)
 
 theorem inr : Q.Linkable (P + Q) (P.base.inr Q.base) := by
-  have h := (zero Q P).pair (id Q)
-  rwₒ [pair_zero_left,comp_id] at h
-  exact h
+  simpa [pair_zero_left] using (zero Q P).pair (id Q)
 
 end Linkable
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

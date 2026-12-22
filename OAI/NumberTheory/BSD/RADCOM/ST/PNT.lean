@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import OAI.NumberTheory.RankCircuits.Analytic.PNT
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
 
 noncomputable section
@@ -78,21 +79,42 @@ public lemma logDensity_of_tilt {w : Nat.Primes → ℝ} (hw : ∀ p, 0 ≤ w p)
   intro s _ hb h0
   simpa only [raw_real hw _ hb.bddAbove, mul_one] using hv.real hb h0
 
-open OAI.NumberTheory.RankCircuits.PNT in
-/-- PNT in bounded log windows. -/
-public lemma logDensity_pWeight : LogDensity pWeight 1 := by
-  refine logDensity_of_tilt (fun p ↦ (pWeight_pos p).le) fun a b hab ↦ ?_
-  refine (OAI.NumberTheory.RankCircuits.Zeta.basic.tendsto_add_sum hab.le).congr fun n ↦ ?_
-  have he : primesOC (n+a) (n+b) = logWindow n (Ioc a b) := by
+open OAI.NumberTheory.RankCircuits.PNT
+
+/--
+The exponential tilt cancels the denominator of `pWeight`. A window then
+costs the difference of two cumulative sums, both divided by the same
+scale. This works for all primes and for the weights of a Frobenius class.
+-/
+public lemma logDensity_of_prime_sums {m : Nat.Primes → ℝ} (hm : ∀ p, 0 ≤ m p)
+    (h : Tendsto (fun t ↦ (∑ p ∈ primesLE t, m p * logPrime p) / exp t) atTop (𝓝 1)) :
+    LogDensity (fun p ↦ m p * pWeight p) 1 := by
+  have part (b : ℝ) :
+      Tendsto (fun n ↦ (∑ p ∈ primesLE (b + n), m p * logPrime p) / exp n)
+        atTop (𝓝 (exp b)) := by
+    have ht := h.comp (tendsto_atTop_add_const_left _ b tendsto_id)
+    simpa [Function.comp_def, exp_add, mul_div_mul_left, exp_ne_zero, ← mul_div_assoc]
+      using ht.const_mul (exp b)
+  refine logDensity_of_tilt (fun p ↦ mul_nonneg (hm p) (pWeight_pos p).le) ?_
+  intro a b hab
+  refine ((part b).sub (part a)).congr fun n ↦ ?_
+  have win : logWindow n (Ioc a b) = primesOC (a + n) (b + n) := by
     ext p
-    rw [mem_primesOC, mem_logWindow bddAbove_Ioc, mem_Ioc]
-    change n+a < logPrime p ∧ logPrime p ≤ n+b ↔ _
-    rw [lt_sub_iff_add_lt, sub_le_iff_le_add, add_comm a, add_comm b]
-  rw [he, Finset.sum_div]
+    rw [mem_logWindow bddAbove_Ioc, mem_Ioc, mem_primesOC, lt_sub_iff_add_lt, sub_le_iff_le_add,
+      logPrime, logp]
+  have sub : primesLE (a + n) ⊆ primesLE (b + n) :=
+    fun p hp ↦ mem_primesLE.mpr ((mem_primesLE.mp hp).trans (add_le_add_left hab.le n))
+  rw [← sub_div, ← Finset.sum_sdiff_eq_sub sub, win, primesOC, Finset.sum_div]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  change logPrime p / _ = _
   rw [exp_sub, exp_logPrime, pWeight]
   have hp : (p.val : ℝ) ≠ 0 := by exact_mod_cast p.property.ne_zero
   field_simp
+
+/-- PNT in bounded log windows. -/
+public lemma logDensity_pWeight : LogDensity pWeight 1 := by
+  have h := OAI.NumberTheory.RankCircuits.Zeta.basic.tendsto_W
+  simpa only [one_mul] using
+    logDensity_of_prime_sums (m := fun _ ↦ 1) (fun _ ↦ zero_le_one)
+      (by simpa only [one_mul, W_eq_sum, logp, logPrime] using h)
 
 end OAI.NumberTheory.BSD.RADCOM

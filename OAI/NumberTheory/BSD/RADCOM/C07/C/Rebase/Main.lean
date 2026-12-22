@@ -173,7 +173,6 @@ theorem PhaseV.RebaseTheory.built
     have start := Partial.initial hv.toValid hv.toMasks hv.toCalibration ht
     have good := cal.good.good_g
     have hu := UnaryTheory.universal cal.good
-    have primes : ∀ q ∈ P, T.E.Good q := cal.primes .E
     obtain ⟨d⟩ : Nonempty (Dial ⊤) := inferInstance
     have ih (a) (h : a ⊆ y) : Nonempty (Partial v s Y K y a) := by
       induction a using Finset.induction with
@@ -184,7 +183,7 @@ theorem PhaseV.RebaseTheory.built
         let p := c.drill d hy hx
         obtain ⟨U,l,series⟩ := RTheory.build good.valid hu P p.r
         have := series.neBot
-        obtain ⟨R,step⟩ := (p.step primes good series (c.spare d hy hx)).exists
+        obtain ⟨R,step⟩ := (p.step cal.primes good series (c.spare d hy hx)).exists
         exact c.advance d hy hx hne step
     obtain ⟨c⟩ := ih y (by rfl)
     obtain ⟨w,h₁,h₂,h₃,M,hM,r,eq⟩ := c.finish

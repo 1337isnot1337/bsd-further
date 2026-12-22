@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Lens
 public import OAI.NumberTheory.HeckeWeil.G.Probe
@@ -51,48 +52,22 @@ lemma probe_node {y z : web p A} (h : y ≤ z) :
   act := by intros; rw [seeAct, probe_act]
   ten := by intros; rw [seeTen, probe_ten]
 
-lemma probe_product (he : p.val ∈ (prism W).extremePoints ℝ)
-    {y : web p A} (hy : Capped y) (x : Bnd (W B)) :
-    probe 0 y (see p x) = len y * len (see p x) := by
-  obtain ⟨a, b, ha, hb⟩ := hy
-  obtain ⟨M, m⟩ := exists_gt (max 0 (max (len y - a) (b - len y)))
-  rw [max_lt_iff, max_lt_iff] at m
-  have f : 0 ≤ shift y (M - len y) :=
-    le_shift_iff.mpr ((anchor_mono (by linarith : -(M - len y) ≤ a)).trans ha)
-  have g : y ≤ shift 0 (M + len y) := hb.trans (anchor_mono (by linarith))
+lemma center_extreme (he : p.val ∈ (prism W).extremePoints ℝ) :
+    TrivialCenter (web p) := by
+  refine center_of_probes (fun A (x : Bnd (W A)) => see p x) (fun _ => seeDense p)
+    (fun _ x => seeCapped p x) ?_
+  intro A x M
+  dsimp only
+  intro hm f g
   have h := probe_node p f
   have k := probe_node p g
   rw [len_shift, Lat.rate_one, len_zero, one_mul, sub_zero, add_sub_cancel] at h
   rw [len_shift, Lat.rate_one, len_zero, one_mul, zero_add, add_sub_cancel_right] at k
-  have e := half_probe p he h k m.1 (by
+  have e := half_probe p he h k hm (by
     intro D w
-    rw [probe_end, probe_end, probe_swap 0, seeLen]
+    rw [probe_end, probe_end, probe_swap 0, seeLen p w]
     ring) x
-  rw [probe_end, ← seeLen] at e
-  linarith
-
-/-- Diagonal test (a closed condition sufficient to trivialize the center). -/
-def Focused : Prop :=
-  ∀ (A : F) (x : Bnd (W A)),
-    size (see p (cappedTen x x)) ^ 2 =
-      2 * size (see p x) ^ 2 + 2 * len (see p x) ^ 2
-
-lemma focused_extreme (he : p.val ∈ (prism W).extremePoints ℝ) :
-    Focused p := by
-  intro A x
-  have h := probe_product p he (seeCapped p x) x
-  rw [probe, coupling, ten_zero, dist_origin_left, dist_origin_left] at h
-  rw [seeTen]
-  linarith
-
-lemma Focused.diag {p : prism W} (hf : Focused p) (x : web p A) :
-    size (x ⊗ᵍ x) ^ 2 = 2 * size x ^ 2 + 2 * len x ^ 2 := by
-  induction x using (seeDense p).induction_on with
-  | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-  | ih x => rw [← seeTen]; exact hf A x
-
-lemma Focused.center {p : prism W} (hf : Focused p) :
-    TrivialCenter (web p) where
-  center x h := by rw [Center, hf.diag, h]; ring
+  rw [← seeLen] at e
+  exact e
 
 end OAI.NumberTheory.HeckeWeil.G.Optics

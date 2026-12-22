@@ -24,10 +24,8 @@ public class Stage : Prop where
               (q.shift (- HMat.diagId a)).Full a 1 K
                 ∧ (q.shift (- HMat.diagId a)).toWallRep.Triangle a)
     : (∃ Y : Tests T W.N, Y.Good ∧ Y.Tagged)
-      ∧ ∃ K : ℝ,
-        0 ≤ K
-          ∧ ∀ s : Finset ℕ,
-            s.Nonempty → (∀ i ∈ s, color i = .E)
-              → ∃ (q : PacketRF W P T.E) (m : MarkMap T (W.R P)), q.Full s 1 K ∧ q.Marked s m
+      ∧ ∃ K : ℝ, ∀ s : Finset ℕ,
+        (∀ i ∈ s, color i = .E)
+          → ∃ (q : PacketRF W P T.E) (m : MarkMap T (W.R P)), q.Full s 1 K ∧ q.Marked s m
 
 end OAI.NumberTheory.BSD.RADCOM.C06

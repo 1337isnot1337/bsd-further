@@ -45,9 +45,7 @@ theorem arc_rot : Arc a b c ↔ Arc b c a := ⟨Arc.rot, fun h => h.rot.rot⟩
 
 theorem Arc.ne (h : Arc a b c) : a ≠ b := by
   obtain ⟨g, rfl, rfl, rfl⟩ := h
-  intro e
-  have := smul_left_cancel g e
-  simp at this
+  simp
 
 @[simp]
 theorem not_arc_left : ¬ Arc a a b := fun h => h.ne rfl

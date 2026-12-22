@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Aero.Convoy
+public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Card
 
 /-! # Interpolation with arbitrary asset context
 
@@ -117,6 +118,35 @@ lemma Convoy.charge_context {x y z : Asset (sectorMarket p) A}
       (EReal.coe_nonneg.mpr (sub_nonneg.mpr w.frac.2))
   · exact mul_le_mul_of_nonneg_left ((charge L).monotone (add_le_add_left hd _))
       (EReal.coe_nonneg.mpr w.frac.1)
+
+open OAI.NumberTheory.BSD.RADCOM Device in
+/-- A card moves without a fee along paths in the two sites, provided
+the column and row scales each interpolate affinely. -/
+lemma convoy_ledger {F α : Type} [Field F] (C : Charge.Card F) (σ : F →+* K)
+    (n : ℕ+) (f : α → C.X) {l r m l' r' m'}
+    (hp : w.Paths l r m) (hq : w.Paths l' r' m')
+    {a b c a' b' c' : ℝ} (hc : c = (1-t)*a+t*b) (hc' : c' = (1-t)*a'+t*b') :
+    Convoy w (C.ledger σ _ n f l l' a a')
+      (C.ledger σ _ n f r r' b b') (C.ledger σ _ n f m m' c c') 0 := by
+  refine Convoy.plus ?_ ((convoy_coin ..).weaken (le_of_eq (by rw [hc]; ring)))
+  let u := C.dev n f (S:=Lane w) ⟨_,_,_,hp⟩ ⟨_,_,_,hq⟩
+  let d : Truck w (α → K) :=
+    ⟨_, (u a a').loc, Layout.finite_supp _, fun i x => σ ((u a a').val i x),
+     (u a a').w, (u b b').w, (u c c').w, (u a a').isScore, (u b b').isScore, (u c c').isScore,
+     by
+       intro
+       rw [hc, hc']
+       dsimp [u, Charge.Card.dev, Charge.Card.render]
+       apply le_of_eq
+       ring⟩
+  refine ⟨d, _, ?_, ?_, ?_, rfl, ?_⟩
+  · exact Layout.finite_supp _
+  · exact congrArg _ (dev_congr (by rw [Layout.map_prod, Layout.map_atom, Layout.map_atom]))
+  · exact congrArg _ (dev_congr (by rw [Layout.map_prod, Layout.map_atom, Layout.map_atom]))
+  rw [map_zero, add_zero]
+  exact le_of_eq (congrArg _ (dev_congr (by
+    rw [Layout.map_prod, Layout.map_prod]
+    simp only [Layout.map_atom])))
 
 variable {α : Type} [Finite α] {x y z : Ledger (sectorMarket p) α}
 

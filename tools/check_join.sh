@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch and raw proof), C11 (stage and moments), C13 and the C15 stage."
+echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch and raw proof), C11 (stage and moments), C13, C14 detection and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -417,6 +417,11 @@ BEGIN {
     "Energy.GradedEI Sheet.UPTheory Diag.PadTheory Deg.CompareGrade Deg.MatrixLimitService Diag.Pack.Theory " \
     "Diag.FlatTheory C11.GradeStepTheorem C11.OpStepTheorem C11.CToE Diag.BareTheory Coh.ChartTheory " \
     "Chart.FreeTheory TensorPressureTheory"
+  # Both detection proofs already have the two inputs needed for the echo rules.
+  expand["C14.Detect.EchoTheory"]=1
+  order["C14.Detect.Readout"]="Sheet.BackAPI Coh.BackLocal"
+  order["C14.Detect.Resonance"]="C14.Detect.Kernel LitMult.Arithmetic Mix.PacketAPI " \
+    "Mix.ShearAPI Sheet.BackAPI Coh.BackLocal"
   axis = "C13."
   localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
     "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
@@ -476,6 +481,12 @@ function omit(ref,    name) {
     sub(/\)$/,"",arg)
     dep[key,++arity[key]]=arg
   }
+  if (key=="C14.Detect.EchoTheory") {
+    if (arity[key]!=2 || dep[key,1]!="Sheet.BackAPI" || dep[key,2]!="Coh.BackLocal") exit 1
+  }
+  if (key=="C14.Detect.Readout" || key=="C14.Detect.Resonance") {
+    if (dep[key,arity[key]]!="C14.Detect.EchoTheory") exit 1
+  }
   if (key in expand) {
     if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
         && key!="Trials.Rig.BuiltThm" && key!="C11.Moment.ProbeTheorem" \
@@ -508,7 +519,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=76 || decks!=1 || changed!=18) exit 1 }
+END { if (removed!=77 || decks!=1 || changed!=20) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

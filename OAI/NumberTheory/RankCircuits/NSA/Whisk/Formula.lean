@@ -17,22 +17,8 @@ namespace Whisk
 structure Flake where
   amount : ℝˢ
 
-def fspace : Space where
-  Carrier := Flake
-  plot f := ∃ e, Plot e ∧ ∀ᶠ q in check, ∀ i, (f i).amount =ₐ[q] e i
-  empty h _ := ⟨fun _ => 0, by legal, Eventually.of_forall fun _ i => (h ⟨i⟩).elim⟩
-  reindex := by
-    rintro I J x ⟨e,he,h⟩ r
-    exact ⟨_,he.reindex r,h.mono fun _ u j => u (r j)⟩
-  patch := by
-    classical
-    rintro I p x y z ⟨e,le,he⟩ ⟨d,ld,hd⟩ h k
-    refine ⟨fun i => if i ∈ p then e i else d i, by legal, (he.and hd).mono ?_⟩
-    rintro q ⟨xe,yd⟩ i
-    beta_reduce
-    split
-    · rename_i hi; rw [h _ hi]; exact xe _
-    · rename_i hi; rw [k _ hi]; exact yd _
+def fspace : Space :=
+  representedSpace fun (x : Flake) e q => x.amount =ₐ[q] e
 
 instance : Law Flake fspace where code := id
 

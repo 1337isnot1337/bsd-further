@@ -28,26 +28,6 @@ variable [Copies F] {D : τ → Slots}
 namespace Harvest
 variable {L M N : Layout τ}
 
-/-- Friendly structural induction. -/
-lemma layout_induction (P : Layout τ → Prop)
-    (e : P empty)
-    (o : ∀ t, P (.one t))
-    (a : ∀ L M, P L → P M → P (L ++ₗ M))
-    (t : ∀ L M, Hom L M → P L → P M)
-    (L : Layout τ) : P L := by
-  classical
-  generalize he : Fintype.card L.idx = n
-  induction n generalizing L with
-  | zero =>
-    have := Fintype.card_eq_zero_iff.mp he
-    exact t empty L ⟨Equiv.equivOfIsEmpty .., fun i => Empty.elim i⟩ e
-  | succ n ih =>
-    let q : Unit ⊕ Fin n ≃ L.idx := Fintype.equivOfCardEq (by simp [he, Nat.add_comm])
-    let M : Layout τ := ⟨Fin n, fun i => L.tag (q (.inr i))⟩
-    let x := L.tag (q (.inl ()))
-    let h : Hom (.one x ++ₗ M) L := ⟨q, by rintro (_|_) <;> rfl⟩
-    exact t _ _ h (a _ _ (o x) (ih _ (show Fintype.card (Fin n) = n by simp)))
-
 section gates
 variable (F D)
 
@@ -244,72 +224,57 @@ lemma patch_twist (x : Bed r D L) (h : Hom L M) (f : M.idx → ι) :
     patch (twist h x) f = patch x (fun i => f (h.e i)) :=
   Eq.symm (Quotient.sound ⟨h, fun _ => rfl, rfl⟩)
 
-omit [Full F] in
-/-- Recursive products of seeds. -/
-inductive Grown (seed : ∀ t, Bed r D (.one t)) :
-    {L : Layout τ} → Bed r D L → Prop where
-  | zero : Grown seed (0 : Bed r D empty)
-  | single (t) : Grown seed (seed t)
-  | pair {L M : Layout τ} {x : Bed r D L} {y : Bed r D M}
-      (hx : Grown seed x) (hy : Grown seed y) : Grown seed (join x y)
-  | relabel {L M : Layout τ} {x : Bed r D L} (h : Hom L M)
-      (hx : Grown seed x) : Grown seed (twist h x)
-
-lemma Grown.formula {seed : ∀ t, Bed r D (.one t)} {x : Bed r D L}
-    (hx : Grown seed x) (f : L.idx → ι) :
-    patch x f = ∏ i : L.idx, patch (seed (L.tag i)) (fun _ => f i) := by
-  induction hx with
-  | zero => rw [patch_empty]; simp
-  | single t => rw [Fintype.prod_unique]
-  | pair _ _ ih jh =>
-    rw [patch_join, ih, jh, Fintype.prod_sum_type]
-    rfl
-  | relabel h _ ih =>
-    rw [patch_twist, ih]
-    exact Fintype.prod_equiv h.e _ _ (fun i => by rw [h.tag_map])
-
-lemma Grown.unique {seed : ∀ t, Bed r D (.one t)} {x y : Bed r D L}
-    (hx : Grown seed x) (hy : Grown seed y) : x = y :=
-  patch_inj ((hx.formula id).trans (hy.formula id).symm)
-
-omit [Full F] in
-lemma Grown.exists (seed : ∀ t, Bed r D (.one t)) (L : Layout τ) :
-    ∃ x : Bed r D L, Grown seed x :=
-  layout_induction (fun L => ∃ x : Bed r D L, Grown seed x)
-    ⟨_,.zero⟩ (fun t => ⟨_,.single t⟩)
-    (fun _ _ ⟨_,hx⟩ ⟨_,hy⟩ => ⟨_,.pair hx hy⟩)
-    (fun _ _ h ⟨_,hx⟩ => ⟨_,.relabel h hx⟩)
-    L
-
-omit [Full F] in
-lemma Grown.fixed {seed : ∀ t, Bed r D (.one t)} {x : Bed r D L}
-    (hx : Grown seed x) (k : Fixed r) (hs : ∀ t, k.has (seed t)) : k.has x := by
-  induction hx with
-  | zero => exact k.origin _ ⟨_,⟨F.id _⟩⟩
-  | single t => exact hs t
-  | pair _ _ ih jh => exact k.act (merge F D _ _) (k.ten ih jh)
-  | relabel h _ ih => exact k.act (swing F D h) ih
-
-omit [Full F] in
-lemma Grown.capped {seed : ∀ t, Bed r D (.one t)} {x : Bed r D L}
-    (hx : Grown seed x) (a : σ) (hs : ∀ t, Capped (seed t a)) : Capped (x a) := by
-  induction hx with
-  | zero => exact capped_zero
-  | single t => exact hs t
-  | pair _ _ ih jh => exact (ih.gten jh).gact _
-  | relabel h _ ih => exact ih.gact _
+/-- Grow a fixed, capped family together with its product formula.
+Labeling every factor by its own index recovers the family uniquely. -/
+lemma product_exists (k : Fixed r) (seed : ∀ t, Bed r D (.one t))
+    (hf : ∀ t, k.has (seed t)) (hc : ∀ t a, Capped (seed t a)) (L : Layout τ) :
+    ∃ x : Bed r D L, k.has x ∧ (∀ a, Capped (x a)) ∧
+      ∀ {ι : Type} (f : L.idx → ι),
+        patch x f = ∏ i : L.idx, patch (seed (L.tag i)) (fun _ => f i) := by
+  classical
+  generalize he : Fintype.card L.idx = n
+  induction n generalizing L with
+  | zero =>
+    have := Fintype.card_eq_zero_iff.mp he
+    let h : Hom empty L := ⟨Equiv.equivOfIsEmpty .., fun i => Empty.elim i⟩
+    have fx : k.has (0 : Bed r D empty) := k.origin _ ⟨_,⟨F.id _⟩⟩
+    refine ⟨twist h 0, k.act (swing F D h) fx, fun _ => capped_zero.gact _, ?_⟩
+    intro ι f
+    rw [patch_twist, patch_empty]; simp
+  | succ n ih =>
+    let q : Unit ⊕ Fin n ≃ L.idx := Fintype.equivOfCardEq (by simp [he, Nat.add_comm])
+    let M : Layout τ := ⟨Fin n, fun i => L.tag (q (.inr i))⟩
+    let t := L.tag (q (.inl ()))
+    let h : Hom (.one t ++ₗ M) L := ⟨q, by rintro (_|_) <;> rfl⟩
+    obtain ⟨x,fx,cx,px⟩ := ih M (show Fintype.card (Fin n) = n by simp)
+    have fy : k.has (join (seed t) x) := k.act (merge F D _ _) (k.ten (hf t) fx)
+    refine ⟨twist h (join (seed t) x), k.act (swing F D h) fy, fun a => ?_, ?_⟩
+    · exact (((hc t a).gten (cx a)).gact _).gact _
+    · intro ι f
+      rw [patch_twist, patch_join, px, ← Equiv.prod_comp h.e]
+      rw [Fintype.prod_sum_type, Fintype.prod_unique (ι := Unit)]
 
 lemma grow (k : Fixed r) (seed : ∀ t, Bed r D (.one t))
     (hf : ∀ t, k.has (seed t)) (hc : ∀ t a, Capped (seed t a)) :
     ∃ g : Grove r D, (∀ L, k.has (g.y L)) ∧ ∀ t, g.y (.one t) = seed t := by
-  choose y hy using Grown.exists seed
+  choose y fixed capped formula using product_exists k seed hf hc
   let g : Grove r D := {
     y := y
-    capped L a := (hy L).capped a fun t => hc t a
-    empty a := congrFun ((hy _).unique .zero) a
-    twist {L M} h a := congrFun (((hy L).relabel h).unique (hy M)) a
-    join L M a := congrFun (((hy L).pair (hy M)).unique (hy _)) a }
-  exact ⟨g, fun L => (hy L).fixed k hf, fun t => (hy _).unique (.single t)⟩
+    capped := capped
+    empty a := congrFun (show y .empty = 0 by
+      apply patch_inj
+      rw [formula, patch_empty]; simp) a
+    twist {L M} h a := congrFun (show twist h (y L) = y M by
+      apply patch_inj
+      rw [patch_twist, formula, formula]
+      exact Fintype.prod_equiv h.e _ _ (fun i => by rw [h.tag_map])) a
+    join L M a := congrFun (show join (y L) (y M) = y (L ++ₗ M) by
+      apply patch_inj
+      rw [patch_join, formula, formula, formula, Fintype.prod_sum_type]
+      rfl) a }
+  refine ⟨g, fixed, fun t => patch_inj ?_⟩
+  change patch (y (.one t)) id = _
+  rw [formula, Fintype.prod_unique]
 
 def leafGate (F : Frame) [Copies F] [Full F] (D : τ → Slots) (t : τ) :
     nursery F D (.one t) ⟶ᵍ leaf F D t :=

@@ -25,7 +25,7 @@ theorem cost_le (hh : 0 ≤ h) :
   le_add_of_nonneg_right ((v.strict_bred hh A).gap_nonneg (v.bar_le ..) _)
 
 /-- Tensoring with the same unit-length cut on both sides preserves the gap. -/
-theorem adjoin (e : v.Extended) (hh : 0 ≤ h)
+public theorem adjoin (e : v.Extended) (hh : 0 ≤ h)
     (u : W.BHost A U) (y : W.Regular B Y)
     (l : Echo v h A U r) (hy : len Y = 1) (cheap : W.cost B Y < s) :
     Echo v h (A*B) (U*Y) (r+s) := by
@@ -126,7 +126,7 @@ theorem lower_joint (a : W.Bundle A) (b : W.Bundle B) (lo : (W.slope B).Lower r)
   rw [i.on.perp_im, Arr.back_front] at p
   exact k ((Arr.map_eq_bot_iff (by rw [(W.Harr_on hf).src]; exact x)).mpr p)
 
-theorem map (e : v.Extended) (hh : 0 ≤ h)
+public theorem map (e : v.Extended) (hh : 0 ≤ h)
     (u : W.BHost A U) (w : W.BHost B V)
     (sends : Sends A U B V) :
     Echo v h A U r → Echo v h B V r := by
@@ -139,7 +139,7 @@ theorem map (e : v.Extended) (hh : 0 ≤ h)
   obtain ⟨g,hg,eq⟩ := map_modif e hh u w hf k
   exact ⟨g,hg,by rw [eq]; exact z⟩
 
-theorem cancel [W.TensorCompat] (e : v.Extended) (hh : 0 ≤ h)
+public theorem cancel [W.TensorCompat] (e : v.Extended) (hh : 0 ≤ h)
     (a : W.Neutral A) (y : W.BHost B V) :
     Echo v h (A*B) ((W.H A).full*V) r → Echo v h B V r := by
   rw [iff hh (a.bundle.mul y.bundle), iff hh y.bundle,
@@ -240,12 +240,15 @@ theorem score_proj (e : v.Extended) (hh : 0 ≤ h)
     show W.r (modif v h B V) = _ from v.r_toward hh b.bundle (v.bar_le ..)] at k
   exact k
 
-theorem project (n : v.Normal) (hh : 0 < h)
+/-- Project off L in the first register. A large cut C on both registers
+supports the desired target J modulo L. A low fee for L and a low lift price
+for C yield an echo at J. -/
+public theorem project (n : v.Normal) (hh : 0 < h)
     {L C J} (a : W.Register A) (b : W.Register B)
     (x : W.Regular A L) (c : W.BHost (A*B) C) (j : W.BHost B J)
     (supp : ((W.H A).proj L * (W.H B).id).map C ≤
       ((W.H A).quot L).full * J)
-    {β δ τ : ℝ} (_hb : 0 < β) (hd : 0 < δ) (_ht : 0 < τ)
+    {β δ τ : ℝ} (hd : 0 < δ)
     (tiny : τ < β/2) (tiny' : τ < δ*β/4)
     (gain : len L * W.r B + β * W.r (A*B) ≤ len C)
     (fee : W.fee h A L ≤ τ)
@@ -269,12 +272,5 @@ theorem project (n : v.Normal) (hh : 0 < h)
     mul_lt_mul_of_pos_right tiny' (mul_pos hh rpos)]
 
 end Echo
-
-public theorem echoTheory [Sheet.BackAPI] [Coh.BackLocal] : EchoTheory where
-  rules n hh :=
-    { map := Echo.map n.toExtended hh.le
-      adjoin := Echo.adjoin n.toExtended hh.le
-      cancel := Echo.cancel n.toExtended hh.le
-      project := Echo.project n hh }
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

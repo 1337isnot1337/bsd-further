@@ -71,7 +71,7 @@ theorem play {E : EC.Env} {D : I → Instrument E V} {u : I → Note E}
   simp only [Instrument.jingles,Loss.owe_apply]
   exact letter p (by rich) (by rich)
 
-theorem loss [A.BoxStock] [Nonempty I]
+theorem loss [A.BoxStock]
     {E : EC.Env} {D : I → Instrument E V} {μ : I → Mix g (Note E)}
     (h : Petit D) (l : Petit μ) (p : 0 ≤ b) :
     Steps b (fun i y => (D i).loss (μ i) y) := by
@@ -95,11 +95,6 @@ theorem rich_prox [A.BoxCompact] {I : NSA.Obj.{3}}
     (h : Petit D) (l : Petit μ) (k : Petit w)
     (r : ∀ p, Richly (fun i => x i p)) :
     Richly (fun i => ((D i).loss (μ i)).prox (w i) (x i)) := by
-  by_cases n : Nonempty I
-  swap
-  · rw [show (fun i => ((D i).loss (μ i)).prox (w i) (x i)) = fun _ => 0
-      from funext fun i => (n ⟨i⟩).elim]
-    rich
   choose b p e using fun u => Pt.bounded_large (by legal) (r u).legal
   have q : 0 ≤ max (max (b .a) (b .b)) (b .c) := le_max_of_le_right (p _)
   have g i u : (x i u).box (max (max (b .a) (b .b)) (b .c)) :=

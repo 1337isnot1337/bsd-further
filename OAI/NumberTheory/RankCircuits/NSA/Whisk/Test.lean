@@ -3,6 +3,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Slow
+import OAI.NumberTheory.RankCircuits.NSA.Solo
 
 register_simp_attr whisk_ops
 
@@ -28,9 +29,11 @@ def check : Filter ℝˢ := pure 2 ⊔ Swell
 def Approximates {I : Sort*} (f : I → Test) (e : I → ℝˢ) : Prop :=
   ∀ᶠ q in check, ∀ i, (f i).run q ↔ e i ≺ₐ[q] 1
 
-def space : Space where
-  Carrier := Test
-  plot f := ∃ e, Plot e ∧ Approximates f e
+/-- A plot of tests or numerical values uses one family of representatives.
+The relation must hold eventually in `check`, uniformly over the probe. -/
+def representedSpace {α : Type} (represents : α → ℝˢ → ℝˢ → Prop) : Space where
+  Carrier := α
+  plot f := ∃ e, Plot e ∧ ∀ᶠ q in check, ∀ i, represents (f i) (e i) q
   empty h _ := ⟨fun _ => 0, by legal, Eventually.of_forall fun _ i => (h ⟨i⟩).elim⟩
   reindex := by
     rintro I J x ⟨e,he,h⟩ r
@@ -46,22 +49,28 @@ def space : Space where
     · rename_i hi; rw [h _ hi]; exact xe _
     · rename_i hi; rw [k _ hi]; exact yd _
 
+def space : Space :=
+  representedSpace fun (t : Test) e q => t.run q ↔ e ≺ₐ[q] 1
+
 instance : Law Test space where code := id
 
 
-theorem witness {I : Obj} [Testable I] {f : I → Test} (lf : Legal f) :
-    ∃ d, Legal d ∧ Approximates f d := by
+private theorem plot_witness {I : Probe} {f : I → Test} (h : Plot f) :
+    ∃ d, Plot d ∧ Approximates f d := h
+
+/-- For a testable index in any universe, pull back a probe representative
+along a section of the retraction. -/
+private theorem internal_witness {I : Obj} [Testable I] {f : I → Test} (lf : Legal f) :
+    ∃ d : I ⟶ᵢ ℝˢ, Approximates f d := by
   obtain ⟨J,r,s,eq⟩ := Testable.exists_retract (A := I)
-  have w : Plot (fun j => f (r j)) := by legal
-  change ∃ e, Plot e ∧ Approximates (fun j => f (r j)) e at w
-  obtain ⟨e,le,h⟩ := w
-  have : Legal e := le.asLegal
-  exact ⟨fun i => e (s i),by legal,h.mono fun q e i => by simpa only [eq] using e (s i)⟩
+  obtain ⟨e,le,h⟩ := plot_witness (lf.map (plot_arr r))
+  obtain ⟨e,rfl⟩ := le.internal
+  refine ⟨icomp e s, h.mono fun q a i => ?_⟩
+  simpa only [icomp_apply,eq] using a (s i)
 
 theorem overspill {p : ℝˢ → Prop} (lf : Legal (Test.mk p)) (h : p 2) : ∀ᶠ q in Swell, p q := by
-  have h0 := horizonN_gt 0
-  obtain ⟨i⟩ : Nonempty (HFin horizonN) := by standardize with h0; exact ⟨⟨_,h0⟩⟩
-  obtain ⟨d,_,b⟩ := witness (f := fun _ : HFin horizonN => Test.mk p) (by legal)
+  let i : Probe.solo := std PUnit.unit
+  obtain ⟨d,_,b⟩ := lf Probe.solo
   obtain ⟨e,s⟩ := eventually_sup.mp b
   filter_upwards [s,swell_tiny (((eventually_pure.mp e) i).mp h)] with q e t using (e i).mpr t
 
@@ -84,8 +93,8 @@ def either (a b : Test) : Test := ⟨fun q => a.run q ∨ b.run q⟩
 
 @[legal] theorem legal_both : Legal both := by
   legal_intro I a la b lb
-  obtain ⟨e,le,he⟩ := witness la.asLegal
-  obtain ⟨d,ld,hd⟩ := witness lb.asLegal
+  obtain ⟨e,le,he⟩ := plot_witness la
+  obtain ⟨d,ld,hd⟩ := plot_witness lb
   refine ⟨fun i => max |e i| |d i|,by legal,(he.and hd).mono ?_⟩
   rintro q ⟨xe,yd⟩ i
   change (a i).run q ∧ (b i).run q ↔ max |e i| |d i| ≺ₐ[q] 1
@@ -94,8 +103,8 @@ def either (a b : Test) : Test := ⟨fun q => a.run q ∨ b.run q⟩
 
 @[legal] theorem legal_either : Legal either := by
   legal_intro I a la b lb
-  obtain ⟨e,le,he⟩ := witness la.asLegal
-  obtain ⟨d,ld,hd⟩ := witness lb.asLegal
+  obtain ⟨e,le,he⟩ := plot_witness la
+  obtain ⟨d,ld,hd⟩ := plot_witness lb
   refine ⟨fun i => min |e i| |d i|,by legal,(he.and hd).mono ?_⟩
   rintro q ⟨xe,yd⟩ i
   change (a i).run q ∨ (b i).run q ↔ min |e i| |d i| ≺ₐ[q] 1
@@ -113,8 +122,7 @@ private theorem sigma {J : I ⟶ᵢ fixed (Type u)} [∀ i, Testable (J i)]
     ∃ e : ∀ i, J i ⟶ᵢ ℝˢ, Legal e ∧
     ∀ᶠ q in check, ∀ i j, (f i j).run q ↔ e i j ≺ₐ[q] 1 := by
   have : Legal f := lf.asLegal
-  obtain ⟨d,ld,hd⟩ := witness (f := fun p : ISigma J => f (ISigma.fst p) (ISigma.snd p)) (by legal)
-  obtain ⟨d,rfl⟩ := ld.internal
+  obtain ⟨d,hd⟩ := internal_witness (f := fun p : ISigma J => f (ISigma.fst p) (ISigma.snd p)) (by legal)
   refine ⟨curryISigma d,by legal,hd.mono fun q e i j => ?_⟩
   have u := e (ISigma.mk i j)
   beta_reduce at u
@@ -126,46 +134,48 @@ section
 variable {J : Obj.{u}}
 
 @[internal] private def peak (d : J ⟶ᵢ ℝˢ) : ℝˢ :=
-  ★(sSup (insert (0:ℝ) (Set.range fun j => min |d j| 1)))
+  ★(sSup (insert (0:ℝ) (Set.range fun j => |d j|)))
 
 @[internal] private def valley (d : J ⟶ᵢ ℝˢ) : ℝˢ :=
   ★(sInf (insert (1:ℝ) (Set.range fun j => |d j|)))
 
 
-private theorem peak_tiny (q) (d : J ⟶ᵢ ℝˢ) :
+/-- A testable family is internally finite. Its maximum is attained,
+with zero covering the empty family. -/
+private theorem peak_tiny [Testable J] (q) (d : J ⟶ᵢ ℝˢ) :
     peak d ≺ₐ[q] 1 ↔ ∀ j, d j ≺ₐ[q] 1 := by
-  have eq (x) : peak d ≤ x ↔ 0 ≤ x ∧ ∀ j, min |d j| 1 ≤ x := by
-    standardize
-    rw [csSup_le_iff _ (Set.insert_nonempty ..)]
-    · simp
-    · exact ⟨1,by simp [upperBounds]⟩
-  obtain ⟨h,g⟩ := (eq _).mp le_rfl
+  have fin : HFinite J := Testable.finite
+  obtain ⟨attained, bound⟩ :
+      (peak d = 0 ∨ ∃ j, |d j| = peak d) ∧ ∀ j, |d j| ≤ peak d := by
+    standardize with fin
+    have h := (Set.insert_nonempty ..).isGreatest_csSup
+      ((Set.finite_range fun j => |d j|).insert 0)
+    exact ⟨h.1, fun j => h.2 (Set.mem_insert_of_mem _ (Set.mem_range_self j))⟩
   constructor
-  · intro a j; trop only [g j,a]
-  intro e
-  by_contra a
-  have := (eq (peak d / 2)).mpr ⟨by trop, fun j => by trop only [e j,a,h]⟩
-  trop
+  · intro h j
+    trop only [bound j,h]
+  intro h
+  rcases attained with e | ⟨j,e⟩
+  · trop
+  · trop only [h j,e]
 
 private theorem valley_tiny [Testable J] (q) (d : J ⟶ᵢ ℝˢ) :
     valley d ≺ₐ[q] 1 ↔ ∃ j, d j ≺ₐ[q] 1 := by
-  have eq (x) : x ≤ valley d ↔ x ≤ 1 ∧ ∀ j, x ≤ |d j| := by
-    standardize
-    rw [le_csInf_iff _ (Set.insert_nonempty ..)]
-    · simp
-    · exact ⟨0,by simp [lowerBounds]⟩
-  have a := (eq 0).mpr ⟨by trop, fun _ => by trop⟩
+  have fin : HFinite J := Testable.finite
+  obtain ⟨attained, bound⟩ :
+      (valley d = 1 ∨ ∃ j, |d j| = valley d) ∧ ∀ j, valley d ≤ |d j| := by
+    standardize with fin
+    have h := (Set.insert_nonempty ..).isLeast_csInf
+      ((Set.finite_range fun j => |d j|).insert 1)
+    exact ⟨h.1, fun j => h.2 (Set.mem_insert_of_mem _ (Set.mem_range_self j))⟩
   constructor
   · intro h
-    have k : valley d < 1 := by trop
-    have fin : HFinite J := Testable.finite
-    obtain ⟨j,e⟩ : ∃ j, |d j| = valley d := by
-      standardize with fin k
-      have z := (Set.insert_nonempty ..).csInf_mem ((Set.finite_range fun j => |d j|).insert 1)
-      exact Or.resolve_left z k.ne
-    exact ⟨j,by trop⟩
-  · rintro ⟨j,e⟩
-    trop only [a,e,((eq _).mp le_rfl).2 j]
+    rcases attained with e | ⟨j,e⟩
+    · trop
+    · exact ⟨j,by trop only [h,e]⟩
+  rintro ⟨j,h⟩
+  have a : 0 ≤ valley d := by rcases attained with e | ⟨k,e⟩ <;> trop
+  trop only [a,h,bound j]
 
 end
 

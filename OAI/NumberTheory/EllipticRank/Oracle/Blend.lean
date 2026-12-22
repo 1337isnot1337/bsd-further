@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.Base
 public import OAI.NumberTheory.RankCircuits.NSA.REval
@@ -34,7 +35,7 @@ variable [SlimSupport μ]
     ω.eval (blend μ r) = heval μ (fun i => ω.eval (r i)) := by
   have := SlimSupport.test (μ := μ)
   obtain ⟨s,rfl'⟩ : IsInternal (fun x : SupportObj μ => r (ival x)) := by is_internal
-  obtain ⟨σ,e,h⟩ := ((ω.see (blend μ r)).and (ω.seeAll s)).exists
+  obtain ⟨σ,e,h⟩ := ω.seeAll (blend μ r) s
   rw [← rfl'] at h
   have e' : heval μ (fun i => ω.eval (r i)) = heval μ (fun i => applyForm σ (r i)) := by
     refine heval_congr _ (by legal) (by legal) (fun i hi => ?_)

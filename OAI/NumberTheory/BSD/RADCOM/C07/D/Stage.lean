@@ -12,12 +12,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.C07
 structure Input
     {T : Tower} {W : Coh} [W.Coords] (P : GoodSet) [W.RRegular P] (Y : Tests T W.N) (K : ℝ)
     : Prop where
-  primes : ∀ h : Color, ∀ p ∈ P, (h.curve T.E).Good p
+  primes : ∀ p ∈ P, T.E.Good p
   good : Y.Good
   tagged : Y.Tagged
-  nonneg : 0 ≤ K
   supply (s : Finset ℕ)
-    : s.Nonempty → (∀ i ∈ s, color i = .E)
+    : (∀ i ∈ s, color i = .E)
       → ∃ (q : PacketRF W P T.E) (m : MarkMap T (W.R P)), q.Full s 1 K ∧ q.Marked s m
 
 class Stage [EvalTheory] : Prop where

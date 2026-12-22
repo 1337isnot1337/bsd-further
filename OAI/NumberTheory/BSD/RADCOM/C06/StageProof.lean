@@ -28,7 +28,7 @@ public theorem stage
       obtain ⟨good, K, q, hK, hq⟩ := input h
       obtain ⟨a, m, f, mk⟩ := Transfer.Service.lift T good sep hq .M y hy
       exact ⟨K, a.vmark y m, hK, f.vmark_strong mk⟩
-    · obtain ⟨good, K, q, hK, hq⟩ := input .E
-      exact ⟨K, hK, fun s _ => Transfer.Service.lift T good sep hq .E s⟩
+    · obtain ⟨good, K, q, _, hq⟩ := input .E
+      exact ⟨K, Transfer.Service.lift T good sep hq .E⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06

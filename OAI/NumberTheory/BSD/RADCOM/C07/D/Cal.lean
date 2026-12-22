@@ -145,7 +145,7 @@ private lemma psd : u.cell.PSD u.trial := by
   intro M hM a q
   obtain ⟨j,m,hm,rfl⟩ := Ink.encodes hM
   have entries := CalibrationTheory.entries (y := r.y 0) (v := r.phase 0 (f 0) j)
-    (r.armed 0).toValid (hf.masks ..) (r.input.primes .E) r.input.good u.pair hm u.w
+    (r.armed 0).toValid (hf.masks ..) r.input.primes r.input.good u.pair hm u.w
   have law : (r.phase 0 (f 0) j).intensity.μ.restrict (u.B.profile.piece m).hypo =
       (u.cell.law.restrict (Prod.fst ⁻¹' (j.label ⁻¹' m))).map j.write :=
     (hf.agrees_extra u.extra u.B u.w).law_piece j hm
@@ -192,7 +192,7 @@ private lemma trialCalibration :
 public theorem calibrated : r.Calibrated (f 0) where
   unit := unit hb hf
   calibration := CalibrationTheory.extend (r.armed 0).toValid (hf.masks ..)
-    (r.input.primes .E) r.input.good (trialCalibration hb hf)
+    r.input.primes r.input.good (trialCalibration hb hf)
 
 end Setup
 

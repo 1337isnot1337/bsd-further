@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Return
 public import OAI.NumberTheory.EllipticRank.XTR.Grade.Incidence
@@ -40,13 +41,6 @@ theorem moment_slope (h : X.Within 0 1) {u v : V.Sub} (e : u ≤ v) :
 theorem moment_le (h : X.Within 0 1) (u : V.Sub) : X.moment u ≤ u.dim :=
   by simpa using moment_slope h (bot_le (a:=u))
 
-theorem moment_mid (X Y : V.Flag) (U) :
-    (X.moment U + Y.moment U) / 2 ≤ (X.mid Y).moment U := by
-  simp only [←pair_marker]; exact mid_pair ..
-
-theorem tr_mid (X Y : V.Flag) : (X.mid Y).tr = (X.tr + Y.tr) / 2 := by
-  rw [mid,tr_scale,tr_add,show max (G.res (1/2)) 0 = 1/2 by rtrop]; ring
-
 theorem moment_lip (U : V.Sub) (X Y : V.Flag) :
     |X.moment U - Y.moment U| ≤ X.d Y * (1 + V.dim) := by
   simp only [←pair_marker]
@@ -63,7 +57,9 @@ def fill (X : V.Flag) := X.tr - X.moment f.ker
 @[legal] theorem legal_fill : Legal (@fill G kx C) := by unfold fill; legal
 
 theorem fill_mid (X Y : V.Flag) : fill f (X.mid Y) ≤ (fill f X + fill f Y) / 2 := by
-  rw [fill,tr_mid,fill,fill]; linarith only [moment_mid X Y f.ker]
+  -- The trace is affine and the moment at the kernel is concave.
+  rw [fill, Flag.tr_mid, fill, fill, sub_add_sub_comm, sub_div]
+  exact sub_le_sub_left (sub_nonneg.mp (X.fat_nonneg Y f.ker)) _
 
 theorem fill_lip (X Y : V.Flag) : |fill f X - fill f Y| ≤ X.d Y * (2 + 2 * V.dim) := by
   rw [fill,fill,←moment_top,←moment_top]

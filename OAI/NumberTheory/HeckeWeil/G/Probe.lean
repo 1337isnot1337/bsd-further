@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
 
@@ -85,5 +86,34 @@ lemma probe_modular (y z : W A) (x u : W B) :
   have h := probe_submod z y x u
   simp only [probe_swap y z] at h
   linarith
+
+/-- To prove triviality of the center it suffices to test the diagonal on
+a dense family of capped points. Shift each point between two probes of
+equal length, so either probe determines its diagonal value. -/
+lemma center_of_probes {D : F → Type*} (v : ∀ A, D A → W A)
+    (dense : ∀ A, DenseRange (v A)) (cap : ∀ A z, Capped (v A z))
+    (test : ∀ A z (M : ℝ), let y := v A z
+      0 < M → 0 ≤ shift y (M - len y) → y ≤ shift 0 (M + len y) →
+      probe 0 (shift y (M - len y)) y = M * len y) :
+    TrivialCenter W where
+  center {A} x hx := by
+    have diag : size (x ⊗ᵍ x) ^ 2 = 2 * size x ^ 2 + 2 * len x ^ 2 := by
+      clear hx
+      induction x using (dense A).induction_on with
+      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
+      | ih z =>
+        let y := v A z
+        obtain ⟨a,b,lo,hi⟩ := cap A z
+        obtain ⟨M,m⟩ := exists_gt (max 0 (max (len y - a) (b - len y)))
+        rw [max_lt_iff, max_lt_iff] at m
+        have l : 0 ≤ shift y (M - len y) :=
+          le_shift_iff.mpr ((anchor_mono (by linarith : -(M - len y) ≤ a)).trans lo)
+        have r : y ≤ shift 0 (M + len y) := hi.trans (anchor_mono (by linarith))
+        have h := test A z M m.1 l r
+        rw [probe_end] at h
+        have e : probe 0 y y = len y * len y := by linear_combination h
+        rw [probe, coupling, ten_zero, dist_origin_left, dist_origin_left] at e
+        linear_combination 2 * e
+    rw [Center, diag, hx]; ring
 
 end OAI.NumberTheory.HeckeWeil.G.Optics

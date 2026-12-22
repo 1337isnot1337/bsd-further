@@ -141,15 +141,11 @@ public theorem supply [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed
     {Y : Tests T W.N} {K : ℝ} (h : C07.Input P Y K) {s} (hs : PhaseV.Axes s)
     : ∃ r : Rig T W P, r.Y = Y ∧ r.K = K ∧ r.y 0 = s := by
   -- Engine and schedule
-  obtain ⟨o, ho⟩ := BatchService.engine P K (h.primes .E) h.good h.tagged
+  obtain ⟨o, ho⟩ := BatchService.engine P K h.primes h.good h.tagged
   obtain ⟨d, hd⟩ := exists_run s
   let y : ℕ → Finset ℕ := Nat.rec s fun j => insert (d j).y
   have ins (j) : y (j + 1) = insert (d j).y (y j) := rfl
   have mono (j) : y j ⊆ y (j + 1) := Finset.subset_insert ..
-  have ne (j) : (y j).Nonempty := by
-    cases j with
-    | zero => exact hs.nonempty
-    | succ j => exact Finset.insert_nonempty ..
   have axes (j) : ∀ i ∈ y j, color i = .E := by
     induction j with
     | zero =>
@@ -182,8 +178,8 @@ public theorem supply [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed
     C06.Transfer.Unfreeze.tower T
       (fun j => (d j).vertical)
       (fun j => ho.toExtern.bundle (d j))
-      (h.primes .E) mono fit
-      fun j => h.supply _ (ne j) (axes j)
+      h.primes mono fit
+      fun j => h.supply _ (axes j)
 
   exact ⟨
     {

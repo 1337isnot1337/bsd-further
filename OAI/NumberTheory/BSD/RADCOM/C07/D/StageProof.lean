@@ -102,12 +102,12 @@ public theorem stage
     [ST.FinishService] [PhaseRF.PushThm] [RFTransport] [OperationTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
-    have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩
+    have h₀ : CalibrationInput P Y := ⟨h.primes, h.good⟩
     have prep {y} (hy : Axes y) : ∃ v : PhaseV T W P ⊤, v.Prepared y K Y := by
       obtain ⟨v, hv⟩ := RawThm.raw h hy
       exact ⟨v, hv.toPrepared⟩
     obtain ⟨R, trace, transport⟩ := CrossingTheory.rotation h₀ @prep
-    exact finish h.good (fun _ => RawThm.raw h) R trace transport (RebaseTheory.rebase h₀)
+    exact finish h.good (fun _ => RawThm.raw h) R trace transport (RebaseTheory.rebase (K := K) h₀)
   push h primes f _ := by
     refine ⟨h.good.pushT f.n, ?_⟩
     intro y hy

@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.FlagCone
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.StrictCut
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeAPI
+import OAI.NumberTheory.HeckeWeil.AR.Chain
 
 public section
 noncomputable section
@@ -71,42 +72,16 @@ lemma Uniform.cadd (hx : Uniform l x) (hy : Uniform l y) :
   · rw [← shift_anchor, ← cadd_anchor]
     exact cadd_mono hi.1.2 hi.2.2
 
-omit [FTh M] in
-private lemma level_le (h : s < t) :
-    c.level x t ≤ c.lim (fun i => cut (x i) s) := iInf₂_le s h
-
 variable [l.NeBot]
 
 private lemma isFil_level (hx : Uniform l x) : IsFil (c.level x) := by
   obtain ⟨a, b, hx⟩ := hx
   let := FTh.theory M
-  have ha : Antitone (c.level x) :=
-    fun _ _ h => le_iInf₂ fun _ hs => c.level_le (hs.trans_le h)
-  refine isFil_bounded (X := F M) _ ha ?_ a b ?_ ?_
-  · intro t
-    apply Metric.tendsto_nhds.mpr
-    intro ε hε
-    let f (s : Set.Iio t) := c.lim (fun i => cut (x i) s)
-    have he : iInf f = c.level x t := iInf_subtype
-    have ht : Tendsto f atTop (𝓝 (c.level x t)) := by
-      rw [← he]
-      exact tendsto_atTop_iInf fun _ _ h => c.monotone fun i => antitone_cut (x i) h
-    obtain ⟨s, hs⟩ := (Metric.tendsto_nhds.mp ht ε hε).exists
-    filter_upwards [Ioc_mem_nhdsLE (show s.val < t from s.2)] with u hu
-    rw [dist_comm, dist_rank_of_le (ha hu.2)]
-    rw [dist_comm, dist_rank_of_le (show _ ≤ f s from c.level_le s.2)] at hs
-    exact (sub_le_sub (len_mono (c.level_le hu.1)) le_rfl).trans_lt hs
-  · intro t ht
-    apply top_unique
-    rw [← c.lim_top]
-    exact le_iInf₂ fun _ hs => c.mono (hx.mono fun _ hi =>
-      (anchor_le_iff.mp ((anchor_mono (hs.le.trans ht)).trans hi.1)).ge)
-  · intro t ht
-    obtain ⟨s, hs, hst⟩ := exists_between ht
-    apply bot_unique
-    rw [← c.lim_bot]
-    exact (c.level_le hst).trans (c.mono (hx.mono fun _ hi =>
-      (le_anchor_iff.mp hi.2 _ hs).le))
+  refine isFil_iInf_left (X := F M) (fun s => c.lim fun i => cut (x i) s) a b ?_ ?_
+  · exact fun s hs => top_unique (c.lim_top.ge.trans <| c.mono <| hx.mono fun _ hi =>
+      (anchor_le_iff.mp ((anchor_mono hs.le).trans hi.1)).ge)
+  · exact fun s hs => bot_unique ((c.mono (hx.mono fun _ hi =>
+      (le_anchor_iff.mp hi.2 _ hs).le)).trans c.lim_bot.le)
 
 lemma cut_limF (hx : Uniform l x) (t : ℝ) :
     cut (c.limF x) t = ⨅ s < t, c.lim (fun i => cut (x i) s) :=
@@ -115,7 +90,7 @@ lemma cut_limF (hx : Uniform l x) (t : ℝ) :
 lemma cut_limF_le (hx : Uniform l x) (h : s < t) :
     cut (c.limF x) t ≤ c.lim (fun i => cut (x i) s) := by
   rw [c.cut_limF hx]
-  exact c.level_le h
+  exact iInf₂_le s h
 
 lemma le_cut_limF (hx : Uniform l x) (t : ℝ) :
     c.lim (fun i => cut (x i) t) ≤ cut (c.limF x) t := by

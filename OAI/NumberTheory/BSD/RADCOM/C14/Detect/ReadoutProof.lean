@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Readout
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Echo
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Sample
 import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Price
 
@@ -134,9 +136,9 @@ theorem low
 
 variable [Nonempty Λ] [Finite G]
 
-theorem read [EchoTheory] {δ τ β : ℝ}
+theorem read {δ τ β : ℝ}
     (he : 0 < η) (hw : 0 < w) (hd : 0 < δ)
-    (hb : β = η*w/2) (ht : 0 < τ) (tiny : τ < β/2) (tiny' : τ < δ*β/4)
+    (hb : β = η*w/2) (tiny : τ < β/2) (tiny' : τ < δ*β/4)
     (pos : 0 < ε) (bound : Fintype.card I * ((Fintype.card I / β) * (ε + 2*ε)) + 2*ε < τ)
     (p : Z.Panel v h d.M.B)
     (jets : ∀ g, W.fee h d.L.Y (d.L.jet g) ≤ ε)
@@ -151,9 +153,9 @@ theorem read [EchoTheory] {δ τ β : ℝ}
   have b := d.lens.snd.mul p.even.register
   have c : W.BHost (d.pair * (d.L.Y * Z.E)) (Z.sum R) :=
     ⟨(d.pair_ok.mul b).bundle, by rw [← mul_assoc]; exact p.even.sum_le ok⟩
-  refine (EchoTheory.rules p.rate.normal p.rate.tpos).project d.pair_ok b
+  refine Echo.project p.rate.normal p.rate.tpos d.pair_ok b
     d.contrast.regular c ⟨b.bundle, p.even.sum_le fun _ => d.lens.pocket _⟩
-    ?_ bp hd ht tiny tiny' ?_ ?_ ?_
+    ?_ hd tiny tiny' ?_ ?_ ?_
   · rw [W.H_mul d.L.Y, Ob.id_mul, ← mul_assoc, Z.mul_sum, p.even.map_sum]
     · exact Z.sum_mono fun k => d.support S (t k)
     · intro k
@@ -174,7 +176,7 @@ end Setup
 
 end
 
-public theorem readout [BackAPI] [Coh.BackLocal] [EchoTheory] : Readout := by
+public theorem readout [BackAPI] [Coh.BackLocal] : Readout := by
   constructor
   intro I _ _ ray η w δ he hw hd
   let β := η*w/2
@@ -190,7 +192,7 @@ public theorem readout [BackAPI] [Coh.BackLocal] [EchoTheory] : Readout := by
   intro W _ _ _ v h n hh G Λ _ _ _ _ L M F Z t lens motion contrast even here jets foot shifts
   obtain ⟨u,gain⟩ := contrast.visible
   let d : Setup W ray G η w := ⟨L,M,F,lens,motion,contrast,u,gain⟩
-  exact d.read t he hw hd (β := β) rfl ht ta tb pos
+  exact d.read t he hw hd (β := β) rfl ta tb pos
     ((show _ = ε * K by unfold K; ring).trans_lt small)
     ⟨⟨n,hh,motion.register⟩,even,here⟩ jets foot shifts
 

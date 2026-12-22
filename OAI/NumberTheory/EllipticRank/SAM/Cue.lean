@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.SAM.Tremolo
 public import OAI.NumberTheory.EllipticRank.SAM.Phase
@@ -51,7 +52,9 @@ theorem tip_mid :
     (r.tip p i M F + r.tip p i M H)/2 ≤ r.tip p i M (F.mid H) := by
   unfold tip
   focus_sum; intro j
-  linarith only [moment_mid F H (band X j i),fill_mid (r.run k M) F H]
+  have gap := F.fat_nonneg H (band X j i)
+  rw [fat, sub_nonneg] at gap
+  linarith only [gap, fill_mid (r.run k M) F H]
 
 theorem tip_lip :
     r.tip p i M F - r.tip p i M H ≤ (3+3*(Stage X k).dim) * F.d H := by

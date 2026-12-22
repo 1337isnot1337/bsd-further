@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Age.Measure
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Rates
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Measure
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Area
 
 /-!
 # More age volumes
@@ -29,25 +29,20 @@ lemma clip01_eq_one {x : ℝ} (hx : 1 ≤ x) : clip01 x = 1 :=
 
 lemma fraction_mul_of_le (ha : 0 < a) (hβ : 0 < β) (ht : 0 ≤ t) (hle : t ≤ h) (ha' : t ≤ β * a) :
     fraction a h β t * h = t ^ 2 / (2*(β*a)) := by
-  let f (u : ℝ) := clip01 ((t-u)/(β*a))
-  have hc : Continuous f :=
-    continuous_clip01.comp ((continuous_const.sub continuous_id).div_const _)
-  have tail : (∫ u in t..h, f u) = 0 := by
-    rw [← intervalIntegral.integral_zero (a := t) (b := h)]
-    refine intervalIntegral.integral_congr fun u hu => ?_
-    rw [uIcc_of_le hle] at hu
-    exact clip01_eq_zero (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hu.1) (by positivity))
-  have body : (∫ u in (0:ℝ)..t, f u) = ∫ u in (0:ℝ)..t, (t-u)/(β*a) := by
-    refine intervalIntegral.integral_congr fun u hu => ?_
-    rw [uIcc_of_le ht] at hu
-    exact clip01_eq (div_nonneg (sub_nonneg.mpr hu.2) (by positivity))
-      ((div_le_one (by positivity)).mpr ((sub_le_self _ hu.1).trans ha'))
-  rw [fraction_mul,
-    ← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 t)
-      (hc.intervalIntegrable t h),
-    tail, body, add_zero, intervalIntegral.integral_div, intervalIntegral.integral_sub
-      intervalIntegrable_const (continuous_id'.intervalIntegrable ..),
-    intervalIntegral.integral_const, integral_id, smul_eq_mul]
+  have eq : EqOn (fun u => clip01 ((t-u)/(β*a))) (fun u => (t-u)⁺/(β*a)) (Ioc 0 h) := by
+    intro u hu
+    dsimp only
+    rw [clip01, min_eq_left (max_le ((div_le_one (mul_pos hβ ha)).mpr
+      ((sub_le_self _ hu.1.le).trans ha')) zero_le_one), div_eq_mul_inv, div_eq_mul_inv]
+    change max ((t-u)*(β*a)⁻¹) 0 = max (t-u) 0 * (β*a)⁻¹
+    rw [max_mul_of_nonneg _ _ (by positivity), zero_mul]
+  have e : (∫ u in Ioi 0, (t-u)⁺) = ∫ u in Ioc 0 h, (t-u)⁺ :=
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
+      fun _ hu => posPart_eq_zero.mpr (sub_nonpos.mpr
+        (le_of_not_ge fun hut => hu.2 ⟨hu.1, hut.trans hle⟩))
+  rw [fraction_mul, intervalIntegral.integral_of_le (ht.trans hle),
+    setIntegral_congr_fun measurableSet_Ioc eq, integral_div, ← e,
+    Rays.tent_area, posPart_eq_self.mpr ht]
   ring
 
 end C04.FA

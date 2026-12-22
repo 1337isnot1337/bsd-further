@@ -116,7 +116,7 @@ end
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
 variable [HorizontalTheory] [BenchTheory] [PriceTheory] [VerticalTheory] [MotorTheory]
 
-lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
+lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y)
     (hs : ∀ ⦃y⦄, PhaseV.Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y) :
     PhaseRF.Tested T.E.tr (tagged P Y K) where
   valid := by

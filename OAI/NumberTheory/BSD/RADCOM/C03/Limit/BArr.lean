@@ -172,46 +172,6 @@ theorem inv [L.BundleLaws] (h : a.Arr b f f') (e : ∀ᶠ i in U, (f i).Iso) :
 
 variable [∀ i, (W i).Strict] [V.Strict]
 
-theorem fst (a b : L.BLink) :
-    (a.plus b).Arr a (fun i => (a.src i).fst (b.src i)) (a.tgt.fst b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_fstT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.fst a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
-theorem snd (a b : L.BLink) :
-    (a.plus b).Arr b (fun i => (a.src i).snd (b.src i)) (a.tgt.snd b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_sndT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.snd a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
-theorem inl (a b : L.BLink) :
-    a.Arr (a.plus b) (fun i => (a.src i).inl (b.src i)) (a.tgt.inl b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_inlT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.inl a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
-theorem inr (a b : L.BLink) :
-    b.Arr (a.plus b) (fun i => (a.src i).inr (b.src i)) (a.tgt.inr b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_inrT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.inr a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
 theorem swap (a b : L.BLink) :
     (a * b).Arr (b * a) (fun i => (a.src i).swap (b.src i)) (a.tgt.swap b.tgt) where
   host := .of_forall fun _ => Ob.swap_on ..
@@ -251,6 +211,22 @@ theorem copair (h : a.Arr b f f') (k : c.Arr b g g') :
     rw [V.η.arr_copairT (h.tgt.trans k.tgt.symm)]
     exact (h.eta.copair k.eta).congr ((h.host.and k.host).mono fun i ⟨hi,ki⟩ =>
       ((W i).η.arr_copairT (hi.tgt.trans ki.tgt.symm)).symm)
+
+theorem fst (a b : L.BLink) :
+    (a.plus b).Arr a (fun i => (a.src i).fst (b.src i)) (a.tgt.fst b.tgt) := by
+  simpa [Sheet.Arr.copair_zero_right] using (id a).copair (zero b a)
+
+theorem snd (a b : L.BLink) :
+    (a.plus b).Arr b (fun i => (a.src i).snd (b.src i)) (a.tgt.snd b.tgt) := by
+  simpa [Sheet.Arr.copair_zero_left] using (zero a b).copair (id b)
+
+theorem inl (a b : L.BLink) :
+    a.Arr (a.plus b) (fun i => (a.src i).inl (b.src i)) (a.tgt.inl b.tgt) := by
+  simpa [Sheet.Arr.pair_zero_right] using (id a).pair (zero a b)
+
+theorem inr (a b : L.BLink) :
+    b.Arr (a.plus b) (fun i => (a.src i).inr (b.src i)) (a.tgt.inr b.tgt) := by
+  simpa [Sheet.Arr.pair_zero_left] using (zero b a).pair (id b)
 
 end Arr
 
