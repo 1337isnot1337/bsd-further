@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq St Filter SQ Collision Ballet
@@ -45,7 +45,7 @@ lemma dance_floor (z : Archive) (p : Pace ε) :
   refine ⟨p.1,by trop only [p],by trop only [p],by trop only,?_,?_⟩ <;>
     rw [z.main.dim_X (by trop only [p.site q])] <;> rtrop only [p.site q]
 
-theorem Lit.stadium [Passage] [PassagePlus] (b : Ballet.Theorem)
+theorem Lit.stadium (b : Ballet.Theorem)
     (r : F.Lit) (c : F.Choreography) :
     ∀ᶠ ε in Slow, ∃ K : ℝ, 1 ≤ K ∧ F.Stadium G ε K := by
   have choreo := c G

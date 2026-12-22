@@ -96,11 +96,11 @@ lemma flux_atom [Finite X] (a b : E) :
     Flux P (View.atom a X) (View.atom b X) (dist a b * Real.log (Nat.card X)) :=
   P.flux_copy id a b
 
-lemma flux_erase (hc : ¬ C.arch) (V : View E X) : Flux P V ⊥ 0 :=
-  fun _ _ g => P.rules.ultra_drop hc (V.comap g)
+lemma flux_erase (V : View E X) : Flux P V ⊥ 0 :=
+  fun _ _ g => P.rules.drop (V.comap g)
 
-lemma flux_ultra (hc : ¬ C.arch) {V W : View E X} (hw : W ≤ V) : Flux P V W 0 := by
-  simpa [sup_eq_left.mpr hw] using (P.flux_erase hc V).sup_right W
+lemma flux_ultra (_hc : ¬ C.arch) {V W : View E X} (hw : W ≤ V) : Flux P V W 0 := by
+  simpa [sup_eq_left.mpr hw] using (P.flux_erase V).sup_right W
 
 variable [Finite X]
 

@@ -18,7 +18,7 @@ attribute [local instance] avenue
 
 /-- Lower+upper assembly around the `Glost` seam. -/
 theorem bisq
-    (z : Archive) [z.main.C.FullStock] [PlaceAPI] [SQ.Passage] [Rails] [z.Ukulele]
+    (z : Archive) [z.main.C.FullStock] [Rails] [z.Ukulele]
     (strings : z.HasStrings) (album : Album z.main (ticket z.E))
     (middle : ∀ h : Horn z.E z.Z, Glost h)
     : ∃ _ : z.Printer,

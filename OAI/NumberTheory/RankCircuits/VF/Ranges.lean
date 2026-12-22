@@ -26,7 +26,6 @@ theorem edge_v {G g : Scale} (h : g ≤ G) :
   trop -triggers only [Scale.res_approx (show G.Mod g.v from h),g.two_le,G.two_le]
 
 section
-variable [PlaceAPI]
 
 theorem pin_f : pin ≤ z.vf.f :=
   QS_strictMono.monotone (by decide : 30000000 ≤ 40000001)
@@ -55,7 +54,7 @@ theorem base_pin : pin.Mod r.base.val ∧ pin.Mod r.base.val⁻¹ ∧
   change r.unit =ₐ[_] r.base.val at e
   trop -triggers only [e,r.unit_ok,pin_G z]
 
-theorem slot_f [PlaceAPI] : r.slot.Good z.vf.f := by
+theorem slot_f : r.slot.Good z.vf.f := by
   trop -triggers only [r.slot_good,pin_f z]
 
 theorem geometry :
@@ -69,7 +68,7 @@ theorem geometry :
     trop [r.low]
   · simp only [slot,unit]; trop [r.low]
 
-theorem tax_small [PlaceAPI] : z.vf.tax r.slot ≺ₐ[brisk.v] r.unit := by
+theorem tax_small : z.vf.tax r.slot ≺ₐ[brisk.v] r.unit := by
   rw [z.vf.tax_eq]
   trop -triggers only [r.geometry.1,z.vf.K_bounds]
 

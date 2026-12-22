@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -31,8 +32,6 @@ namespace Ink
 /-- Calm threshold. -/
 @[trop_unfold] def flood (z : Archive) (s : Slot) :=
   z.main.G.res (s.mu * hsqrt packetLog)
-
-variable [PlaceAPI]
 
 
 /-- Vertical moves used to test scalar stability, optionally of short fare. -/
@@ -87,7 +86,6 @@ variable {X X' Y Y' H : (z.main.X s).Flag}
 open Exchange
 
 section
-omit [PlaceAPI]
 
 lemma Test.full {f} (h : Test z s b f) : Test z s false f := by
   rcases h with h | ⟨p,i,m,_,e⟩

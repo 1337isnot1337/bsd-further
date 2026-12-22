@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open Param ScaleSeq
@@ -20,7 +20,6 @@ open Param ScaleSeq
 @[internal] def bell (v u : ℝˢ) := ★(Normal.tail v u)
 
 section
-omit [PlaceAPI]
 
 lemma bell_scale (v u : ℝˢ) {t} (ht : 0 ≤ t) :
     bell (t*v) (t*u) = t * bell v u := by
@@ -51,7 +50,6 @@ end
 namespace Cab
 variable {F : Cab z} {s : Slot}
 
-omit [PlaceAPI] in
 lemma sky_mass (h : s.Good gS) :
     (z.main.X s).unitView.mass = 1 :=
   HX.Obj.mass_volView _ _ (z.main.volumeUnit_X_eq_dim (by trop))

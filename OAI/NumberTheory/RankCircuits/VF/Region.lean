@@ -92,8 +92,6 @@ def send : CutMap (z.main.X r.slot) (z.main.pool r.s hiSlot) :=
   legal_intro I x hx
   cases a <;> simp only [send] <;> legal
 
-variable [PlaceAPI]
-
 abbrev body := z.vf.body r.slot 0
 
 @[legal] theorem legal_body : Legal (fun r : Region z a => r.body) := by unfold body; legal

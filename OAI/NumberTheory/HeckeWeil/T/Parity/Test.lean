@@ -530,7 +530,7 @@ lemma lowerProbe {E K I : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   rw [show (Nat.card Bit : ℝ) = 2 by simp [Bit, Nat.card_eq_fintype_card, ZMod.card]] at h
   rw [← WithBot.coe_le_coe, ← Price.book_real, H.rules.coe_real _ probe_ne]
   rw [← H.rules.vval_view, ← probe_push, ← H.rules.vval_comap]
-  refine h.trans (H.rules.vmono (by simp [Tariff.cold]) ?_ 1)
+  refine h.trans (H.rules.vmono ?_ 1)
   intro a b c hr
   refine (rel_wired ..).mpr fun i o hi => ?_
   change (raw x n).rel a (repeatBit b.val) (repeatBit c.val) at hr

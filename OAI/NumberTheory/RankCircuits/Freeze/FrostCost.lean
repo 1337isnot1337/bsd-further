@@ -91,7 +91,6 @@ end Station
 end Square
 
 namespace SQ.Setup
-variable [PlaceAPI]
 variable {z : Station} (k : Setup z) {s : Slot} {x y : ℝˢ} {M : Swatch}
 
 theorem slot_frost (hs : s.Mod z.u) (hx : z.u.Mod x) (hy : z.u.Mod y)

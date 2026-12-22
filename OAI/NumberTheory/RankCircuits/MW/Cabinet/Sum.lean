@@ -49,7 +49,7 @@ open Classical in
 @[internal] private def sel (x : I ⟶ᵢ C.Line) (p : IPred I) : I ⟶ᵢ C.Line :=
   ★(fun i => if p i then x i else 0)
 
-variable {C} [PlaceAPI]
+variable {C}
 
 theorem listen_join {s} (l : C.z.Live s)
     [n : HFinite I] [C.G.Small I] (m : C.u.Mod (hcard I))

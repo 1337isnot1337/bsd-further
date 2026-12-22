@@ -62,9 +62,9 @@ namespace Tariff
 def Fs (C : Tariff K) (s : X → ℝ) (T : X → K) : ℝ :=
   C.magnitude (fun x => Real.exp (s x / C.lam) * C.abv (T x))
 
-/-- Cost bound for a local operation between dense tensors. -/
-def toll {Y : Type} (C : Tariff K) (s : X → ℝ) (t : Y → ℝ) (A : Matrix Y X K) : WithBot ℝ :=
-  C.charge (⨆ x, C.Fs t (mv A x) / C.Fs s x)
+/-- Charge the largest ratio of target column magnitude to source weight. -/
+def columnToll {Y : Type} (C : Tariff K) (s : X → ℝ) (t : Y → ℝ) (A : Matrix Y X K) : WithBot ℝ :=
+  C.charge (⨆ x, C.Fs t (fun y => A y x) / Real.exp (s x / C.lam))
 
 end Tariff
 

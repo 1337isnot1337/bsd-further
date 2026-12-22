@@ -21,7 +21,7 @@ def Kit.ProvidesSlots (s : Kit) [s.N.Linear KB] (F : W.Strong V) (ρ : CoreActio
       (_ : Φ.Total) (_ : Φ.PP) (_ : Φ.Sym) (_ : Φ.LengthPreserving) (_ : Φ.Linear KB)
       (ext : Φ.Link → Pack F L),
     ExtLaw ext
-      ∧ ∀ g : Root s, ∃ (S : Slots Φ) (e : SlotEval g Φ) (r : Realize G F L ℍ),
-        S.Law ∧ e.Natural S ∧ e.RunOK S ∧ S.Seated ext r ∧ r.Ready N
+      ∧ ∀ g : Root s, ∃ (S : Slots Φ) (e : g.prog.Eval Φ) (r : Realize G F L ℍ),
+        S.Law ∧ e.Natural S.M ∧ e.RunOK S ∧ S.Seated ext r ∧ r.Ready N
 
 end OAI.NumberTheory.BSD.RADCOM.C10

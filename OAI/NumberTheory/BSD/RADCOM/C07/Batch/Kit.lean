@@ -151,13 +151,5 @@ theorem fire_live {a} (h : Ask.Live a L.B D) (i s)
 theorem fire_dead {a} (h : ¬ Ask.Live a L.B D) (i s) : k.fire L D a i s = (k.ghost L D).full :=
   ite_eq_right h
 
-/-- Local kernel for just the cone. -/
-def coneAt (p : Nat.Primes) (d : ℝ) (a : Ask) : W.C.Cut :=
-  ((L.desk D).locNet L.B L.w p d).event L.B (batchPair D) a.cone * (k.passive D).full
-
-/-- Local plus kernel. -/
-def plusAt (p : Nat.Primes) (d : ℝ) (r : Probe) : W.C.Cut :=
-  ((W.place p).redArr d ((k.turn L D r).row (k.rig L D) (L.anchor D))).ker
-
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

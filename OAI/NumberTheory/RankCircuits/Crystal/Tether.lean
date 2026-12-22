@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Ride
@@ -19,8 +20,6 @@ variable (z : Station) {s : Slot} {p : HPrime}
 def Tether (s : Slot) (p : HPrime) (a : (z.X s).Aut) (w : z.Cabs) :=
   w.Ignites p ∧ (z.home s .canon).Spec (z.home s .canon) p
     a.hom (z.fly s p .canon .canon (w.lamp p))
-
-variable [PlaceAPI]
 
 lemma tether_branch (hs : z.Live s) (hp : z.Has p) (hr : ¬ z.k.Ram p) {A : z.branch}
     (h : z.ReadyPilot A) (u : ∀ σ, z.k.UnitAt p (A σ)) :

@@ -23,7 +23,7 @@ echo "The C07 rotation and the C09 ramp law serve both rank bounds on one short 
 echo "The old modularity, Rankin, PNT and analytic providers are excluded."
 echo "Split.theory now takes the four original external inputs to the splitting construction."
 echo "Capacity lemmas are applied directly. The old RegionTheory argument is omitted."
-echo "Binary matching now uses CodeFacts directly in C11.opStepTheorem and C11.XY.unaryService."
+echo "Binary matching uses CodeFacts directly in C11.opStepTheorem."
 echo "Abelization and extension up to isomorphism use the concrete theorems."
 echo "Cone estimates use the stair and fee comparison lemmas directly."
 echo "The C10 platen and C11 grid proofs now apply spectator stability and installation directly."
@@ -77,6 +77,8 @@ awk '
     calsteps+=calbase
     tariff=($3 ~ /[.]Join[.]HW[.]T[.](Gets|Width|Score|Strip|Vol)?API$/)
     tariffs+=tariff
+    place=($3==j "RankCircuits.PlaceAPI")
+    places+=place
     diagonal=($3==j "C12.DiagonalTheory")
     diagonals+=diagonal
     axes=($3==j "C12.Synthesis")
@@ -172,6 +174,9 @@ awk '
   # The price and separation proofs use the concrete T lemmas.
   tariff { next }
   /[.]Join[.]HW[.]T[.](Gets|Width|Score|Strip|Vol)API[)]$/ { tariffargs++; next }
+  # The two callers now use the place theorems directly.
+  place { next }
+  $0=="      (@_root_." j "RankCircuits.PlaceAPI)" { placeargs++; next }
   # C12.stage takes the Gram and pencil laws directly. C13.stage builds its seed directly.
   diagonal {
     if ($0=="      (@_root_." j "Eul.GramTheory)") grams++
@@ -240,6 +245,7 @@ awk '
 
   END { if (diagonals!=1 || grams!=1 || diagonalsUsed!=1 || syntheses!=1 || pens!=1 || synthargs!=1 || seeds!=1 || seedargs!=1) exit 1 }
   END { if (tariffs!=6 || tariffargs!=31) exit 1 }
+  END { if (places!=1 || placeargs!=2) exit 1 }
   END { if (targets!=1 || projections!=1 || sources!=1 || tpmSeedArgs!=1) exit 1 }
   END { if (thresholds!=1 || thresholdargs!=1 || orchards!=3 || laws!=2 || frames!=5 || frameargs!=5 || toolargs!=1 || swingargs!=1) exit 1 }
   END { if (n!=1 || m!=1 || kind!=1 || seen!=1 || moved!=1 || tasks!=9 || argc!=4 || narg!=6 || regions!=1 || capargs!=25 || binaries!=1 || bsargs!=2 || codes!=1 || emitters!=1 || emargs!=5 || scored!=3 || scoreargs!=7 || chartargs!=5 || energyargs!=1 || highers!=1 || higherargs!=7 || families!=1 || familyargs!=7 || mixedlaws!=1 || installs!=2 || specargs!=1 || gridargs!=1 || fees!=1 || feeargs!=1 || categories!=2 || abelargs!=4 || isoargs!=1) exit 1 }
@@ -326,8 +332,8 @@ END {
   if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
 }
 ' "$work/packets" > "$work/bank"
-# Expand local EC, C06, C07, C11 and C13 proofs and check the input order against the original dependencies.
-echo "Expanding the unary covers, the C06 optimizer, the C07 trial laws, the C11 moments and the C13 bank, grade and translation."
+# Derive each new list of inputs from the old providers. Reject extra or missing inputs.
+echo "Expanding local proofs in the unary covers, C06, the C07 batch, the C11 stage and the C13 bank."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -347,29 +353,46 @@ BEGIN {
   expand["C06.Transfer.Exit"] = 1
   order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
     "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
-  localNames = "UnaryDivide UnaryFactor UnaryStableInput UnaryShifts"
-  n = split(localNames, names, " ")
-  for (i=1; i<=n; i++) expand[names[i]]=1
+  # The unary cover divides and factors directly, and the deck supplies its own shifts.
+  n=split("UnaryDivide UnaryFactor UnaryStableInput UnaryShifts", covers, " ")
+  for (i=1; i<=n; i++) expand[covers[i]]=1
   order["UnaryCover"] = "CubeLaw Unary JetDivision"
   order["UnaryStable"] = "JetDivision CubeLaw Unary UnaryCover"
   order["UnaryCoh"] = "Curve.ThetaPositive UnaryCover UnaryStable Unary CubeLaw"
   order["UnaryDeck"] = order["UnaryCoh"]
-  localNames = "Kit.MotionLaw Kit.FusionLaw Kit.DisplayLaw Kit.RatesLaw Kit.NaturalLaw " \
-    "Kit.PriceLaw Kit.SignalLaw Rig.SupplyThm Rig.BuiltThm Rig.ReadThm Rig.CalibrationThm Rig.LoopThm"
-  n = split(localNames, names, " ")
-  for (i=1; i<=n; i++) expand["Trials." names[i]]=1
-  order["Trials.BatchService"] = "Trials.Kit.FrameLaw Coh.HJetAPI Coh.MarkerAPI " \
-    "SlotTheory Cones.LoomTheory Cones.CostTheory PacketRF.RetrofitTheory Pen.Laws Eul.GramTheory " \
-    "VMark.PECTheory VMark.TwoPair PhaseV.MaskTheory"
+  # A batch now builds its own certificates. Price and shortening have separate users.
+  n=split("MotionLaw FusionLaw DisplayLaw RatesLaw NaturalLaw PriceLaw SignalLaw", batch, " ")
+  for (i=1; i<=n; i++) expand["Trials.Kit." batch[i]]=1
+  expand["PacketRF.RetrofitTheory"]=1
+  order["Cones.CostTheory"] = "SlotTheory SpectralSwitch Coh.MarkerAPI Coh.HJetAPI " \
+    "PacketRF.Shortening Cones.LoomTheory Cones.PairedThm JetLaw"
+  order["Trials.BatchService"] = "Trials.Kit.FrameLaw Coh.MarkerAPI Pen.Laws VMark.PECTheory " \
+    "Coh.HJetAPI Eul.GramTheory VMark.TwoPair Cones.LoomTheory Cones.CostTheory " \
+    "PacketRF.Pricing SlotTheory PhaseV.MaskTheory"
+  # Supply, construction, readout, calibration and the loop are used directly by the rig.
+  n=split("SupplyThm BuiltThm ReadThm CalibrationThm LoopThm", rig, " ")
+  for (i=1; i<=n; i++) expand["Trials.Rig." rig[i]]=1
   order["C07.RawThm"] = "Trials.BatchService C06.Transfer.Unfreeze PacketRF.VMarkSeed Trials.Decoder " \
     "WallDetTheory PhaseV.CalibrationTheory PhaseRF.MoveTheory PhaseRF.LocalTheory " \
     "PhaseRF.BridgeTheory Trials.SeparatorThm"
-  split("MomentTheorem Moment.ProbeTheorem Moment.ChamberTheorem Moment.PassageTheorem " \
-    "Moment.CorridorTheorem Moment.AssayService Moment.Evaluator", names, " ")
-  for (i in names) expand["C11." names[i]]=1
-  order["C11.CToE"] = "C11.Spectrum.Theorem C11.DToE C11.CostBound Chart.FreeTheory " \
-    "Energy.GradedEI.{(0+1)} Deg.MatrixLimitService.{0} Label.ColumnShift.API " \
-    "C11EC.IncidenceFacts C11EC.PathFacts"
+  # Expand assignment, comparison, padding and the moment and frame arguments at their callers.
+  n=split("C11.AssignTheorem C11.GrAssign.UnaryService C11.MomentTheorem C11.DToE " \
+    "Deg.CompareSheet Deg.CompareLimit Deg.CompareCalls C11.PowerRealService Realize.SplitService", local11, " ")
+  for (i=1; i<=n; i++) expand[local11[i]]=1
+  order["C11.JointEI"] = "C11.SectionBasic C11.SectionEI C11.SectionEval"
+  order["C11.OpStepTheorem"] = "C11.PowerService C11.CoupledPlane.API Label.ColumnShift.API " \
+    "C11.GaugeOp.SecService Chart.FreeTheory C11.Op.LiftService C11.XY.ReadingService " \
+    "C11EC.CodeFacts C11EC.PathFacts C11EC.AmpleFacts CubeLaw C11.Op.MinimalService"
+  # Frames apply the probe, chamber, passage and corridor laws directly.
+  n=split("ProbeTheorem ChamberTheorem PassageTheorem CorridorTheorem AssayService Evaluator", moment, " ")
+  for (i=1; i<=n; i++) expand["C11.Moment." moment[i]]=1
+  order["C11.CToE"] = "C11.Spectrum.Theorem C11.CostBound Chart.FreeTheory Energy.GradedEI " \
+    "Deg.MatrixLimitService Label.ColumnShift.API C11EC.IncidenceFacts C11EC.PathFacts " \
+    "C11.Album.CylinderTheorem C11.Album.ThinTheorem"
+  order["C11.Stage"] = "C11.Installer C11.GuardService C11.AtoB C11.PowerService C11.PowerGradeService " \
+    "Energy.GradedEI Sheet.UPTheory Diag.PadTheory Deg.CompareGrade Deg.MatrixLimitService Diag.Pack.Theory " \
+    "Diag.FlatTheory C11.GradeStepTheorem C11.OpStepTheorem C11.CToE Diag.BareTheory Coh.ChartTheory " \
+    "Chart.FreeTheory TensorPressureTheory"
   axis = "C13."
   localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
     "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
@@ -378,7 +401,7 @@ BEGIN {
   n = split(localNames, names, " ")
   for (i=1; i<=n; i++) expand[axis names[i]]=1
   order["C13.OpenBank"] = "SlotAffine SlotTheory Pen.Laws RFTransport JetLaw " \
-    "PacketRF.Pricing PacketRF.RetrofitTheory VMark.VerticalTheory C13.Match.Service"
+    "PacketRF.Pricing VMark.VerticalTheory C13.Match.Service"
   order["C13.Cube.Grade"] = "EvalTheory C13.Calibration.TransferService C13.Cube.Grading.TilingTheory " \
     "PhaseRF.PushThm PhaseRF.KernelTheory Pen.Laws VMark.JointTheory PhaseV.ProfileTheory " \
     "C13.Calibration.Dawn.FormTheory C13.Calibration.Dawn.ComparisonTheory C13.Calibration.PixelService " \
@@ -388,16 +411,35 @@ BEGIN {
     "C13.Cube.Grade VMark.PECTheory Pen.Laws C13.Match.Service Cones.CostTheory C13.Amp.Service " \
     "EvalTheory C13.Vertical.Service PhaseRF.PushThm RFTransport PhaseV.OperationTheory"
 }
-function collect(name,    i) {
+function bare(ref) { sub(/[.]\{.*/, "", ref); return ref }
+function collect(ref,    i,name,arg) {
+  name=bare(ref)
   # Grade now constructs the deck itself, so Translate no longer needs Deal.
   if (key=="C13.Translate" && name=="C13.Cube.Deal") { decks++; return }
-  if (!(name in expand)) { args[name]=1; return }
+  if (!(name in expand)) {
+    if (name in args && args[name]!=ref) exit 1
+    args[name]=ref
+    return
+  }
   if (!(name in found)) exit 1
-  for (i=1; i<=arity[name]; i++) collect(dep[name,i])
+  # The three polymorphic services reached from C11.Stage occur at level one.
+  if (name=="C11.PowerRealService" || name=="Realize.SplitService" || name=="Deg.CompareCalls") {
+    if (key!="C11.Stage" || ref!=name ".{(0 + 1)}") exit 1
+  } else if (ref!=name) exit 1
+  for (i=1; i<=arity[name]; i++) {
+    arg=dep[name,i]
+    if (key=="C11.Stage") gsub(/jv0/, "(0 + 1)", arg)
+    collect(arg)
+  }
+}
+function omit(ref,    name) {
+  name=bare(ref)
+  if (args[name]!=ref) exit 1
+  delete args[name]
 }
 {
   split($1, words, " ")
-  key=substr(words[3],length(j)+1)
+  key=bare(substr(words[3],length(j)+1))
   if (!(key in expand) && !(key in order)) { print; next }
   body=$1
   for (i=2; i<=NF; i++) {
@@ -411,7 +453,8 @@ function collect(name,    i) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key !~ /^(C06[.]Transfer[.](Sight|UsePress)|Trials[.]Rig[.]BuiltThm|C11[.]Moment[.](Probe|Chamber)Theorem)$/) exit 1
+    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
+        && key!="Trials.Rig.BuiltThm" && key !~ /^C11[.]Moment[.](Probe|Chamber)Theorem$/) exit 1
     if (++found[key]!=1) exit 1
     removed++
     next
@@ -419,22 +462,28 @@ function collect(name,    i) {
   if (key=="C13.Cube.Grade") collect("C13.Cube.Deal")
   for (i=1; i<=arity[key]; i++) collect(dep[key,i])
   if (key=="C06.Transfer.Supplier" && "WallTheory" in args) delete args["WallDetTheory"]
-  # Coh.MarkerAPI extends Coh.HorizontalAPI.
-  if (key=="Trials.BatchService" && "Coh.MarkerAPI" in args) delete args["Coh.HorizontalAPI"]
+  # Cost uses shortening directly. Batch uses the price, and no longer needs a motion law.
+  if (key=="Cones.CostTheory") omit("PacketRF.Pricing")
+  if (key=="Trials.BatchService") {
+    omit("Coh.HorizontalAPI")
+    omit("PacketRF.Shortening")
+  }
+  if (key=="C13.OpenBank") omit("PacketRF.Shortening")
+  # The joint estimate uses the section lemmas directly.
+  if (key=="C11.JointEI") omit("Deg.CompareGrade.{(0 + 1)}")
   # Pen.Laws extends Pen.Steps.
   if ("Pen.Laws" in args) delete args["Pen.Steps"]
   count=split(order[key], seq, " ")
   for (i=1; i<=count; i++) {
-    sub(/[+]/, " + ", seq[i])
     if (!(seq[i] in args)) exit 1
-    body=body "\n      (@_root_." j seq[i] ")"
+    body=body "\n      (@_root_." j args[seq[i]] ")"
     delete args[seq[i]]
   }
   for (arg in args) exit 1
   print body
   changed++
 }
-END { if (removed!=49 || decks!=1 || changed!=12) exit 1 }
+END { if (removed!=58 || decks!=1 || changed!=16) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

@@ -14,7 +14,6 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness] [Tight]
 variable {t : Tableau k I}
 
 variable (s : t.Study)
@@ -104,7 +103,6 @@ theorem purse_eq : t.ridge.purse s.chip = ∑ i, s.bounty i := by
 def Funded (k : Setup z) (stop : Finset HPrime) :=
   ∀ p ∈ stop, p ∈ k.roof.pays ∧ p.num ≼ 1
 
-omit [Soundness] [Tight] in
 theorem empty_funded : Funded k ∅ := by simp [Funded]
 
 def stash (stop) := (t.ridge.stash s.u stop).val

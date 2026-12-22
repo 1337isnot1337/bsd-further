@@ -1,11 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PlusPrice
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 
@@ -63,7 +64,6 @@ private theorem params (ha : t.At s A) (hb : 0 < B.h) (hm : 0 < M) (hs : t.w.Siz
     nonempty := Finset.singleton_nonempty _
     bij := by simp
     axes := fun _ => color_leg
-    height := hb
     dp := ha.dp
     enlarged := by
       simpa only [big, Finset.union_eq_left.mpr y] using
@@ -112,17 +112,15 @@ private theorem cost (E : Curve) (ha : t.At s A) {K : ℝ} (hk : 0 ≤ K) (hs : 
   push_cast
   exact le_of_eq (by ring)
 
-variable [CostTheory] [PacketRF.RetrofitTheory] [SlotTheory] [FrameLaw] [Coh.MarkerAPI]
-  [Coh.HJetAPI] [LoomTheory]
+variable [CostTheory] [PacketRF.Pricing] [SlotTheory] [FrameLaw]
+  [Coh.HJetAPI] [LoomTheory] [Coh.MarkerAPI]
 
-/-- Price bound for singleton runs. -/
-theorem price_bound
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+theorem priceBound {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    (k : Kit T W P) (M : ℝ) (hM : 10 ≤ M) (ℓ : ℝ)
-    : ∃ K : ℝ, ∀ ⦃L⦄ (t : Draw),
-        k.Active L {t} → L.B.ell = ℓ → 0 < L.B.h → L.w = L.B.mass → k.engine.Price L {t} M K t := by
+    {P : GoodSet} [W.RRegular P] (k : Kit T W P) (M : ℝ)
+    (hM : 10 ≤ M) (ℓ : ℝ) (_ : 0 < ℓ) (_ : ℓ ≤ 0.54) :
+    ∃ K : ℝ, ∀ ⦃L⦄ (t : Draw),
+      k.Active L {t} → L.B.ell = ℓ → 0 < L.B.h → L.w = L.B.mass → k.engine.Price L {t} M K t := by
   refine ⟨2 * scale T.E k.K M ℓ * ℓ, ?_⟩
   intro L t h he hb hw
   subst ℓ

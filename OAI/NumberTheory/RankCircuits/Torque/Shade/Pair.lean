@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -108,7 +109,7 @@ lemma mantle_hitch (A : zMat z.Spect) : Mantle (z.hitch p A) := by
   exact ⟨fun _ => icast _ A, fun w i j => finEmb_norm_le_one w ⟨_,integral_icast _ A i j⟩,
     fun _ _ _ => rfl, fun _ _ => rfl⟩
 
-lemma seat_lamp [PlaceAPI] (F : Cab z) {q : HParam} (hq : NS q)
+lemma seat_lamp (F : Cab z) {q : HParam} (hq : NS q)
     {u : (hot).Aut} {A} (e : u.hom = h.deck.helm.seat A) :
     (u • snap (F.lamp s q)).nd (snap (F.lamp s q)) ≺ 1 := by
   let B := h.hold.boiler F hq

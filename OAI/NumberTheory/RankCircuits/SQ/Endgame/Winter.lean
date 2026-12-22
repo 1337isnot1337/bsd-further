@@ -14,7 +14,6 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness] [Tight]
 variable {t : Tableau k I}
 
 variable (s : t.Study)
@@ -52,7 +51,6 @@ theorem winter_bound : s.winter ≤ₐ[t.m.v] 3*t.V*t.H := by
   rw [Finset.mul_sum _ _ 3, Finset.sum_mul]
   focus_sum; intro i; focus_sum; exact s.stripe_bound i
 
-omit [Soundness] [Tight] in
 private theorem tiny_swing {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {r ε : ℝˢ}
     (a : Span G (-r) r) {Y P T L : V.Flag}
     (n : Y.Nudged L r)

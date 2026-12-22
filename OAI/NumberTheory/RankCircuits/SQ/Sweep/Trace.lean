@@ -47,8 +47,6 @@ theorem joint_ok (i j) :
   unfold joint
   xrtrop only [q.α_ok i,q.α_ok j,q.μ_ok i,q.ν_ok j]
 
-variable [Soundness]
-
 namespace Run
 variable {q} (u : q.Run) (d : I → q.game.D)
 
@@ -82,7 +80,7 @@ private theorem allowance_eq (i) :
   ring
 
 /-- Restoring the debit to actual expense, using trace balance. -/
-theorem restore [Tight] (p : u.Paid) (i) :
+theorem restore (p : u.Paid) (i) :
     (q.α i * (u.expense i (d i) - u.debit i (d i))).val
       ≤ₐ[k.g.v]
       ((∑ j, q.joint i j * u.pair d i j) +

@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PaintField
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Sample
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Wave
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Fusion
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 
 /-!

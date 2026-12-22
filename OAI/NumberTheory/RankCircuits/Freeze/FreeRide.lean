@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Transit
@@ -21,8 +22,6 @@ variable {g : Scale} {z : Archive} {s : Slot}
 private theorem cheap_two {a b n : ℝˢ} (p : 0 < n)
     (f : b ≤ wickRatio * n / Q 2000000) (g : a ≤ wickRatio^5) :
     a * n + b ≤ wickRatio * n / Q 1900000 := by trop
-
-variable [PlaceAPI]
 
 theorem free_expense {a} (r : Region z a) {c} {i : (z.main.X r.slot).Aut}
     (f : z.main.Freight r.slot i.hom c)

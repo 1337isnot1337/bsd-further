@@ -227,7 +227,6 @@ end Bargain
 
 public theorem costsAPI
     [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul] [AngleAPI.{1, 0}]
-    [OAI.NumberTheory.RankCircuits.PlaceAPI]
     : CostsAPI where
   tariff E {C} _ := by
     obtain ⟨D, h⟩ := exists_ceiling E C

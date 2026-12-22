@@ -14,10 +14,8 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 section
-omit [Soundness]
 variable (k)
 
 def wick := (z.G.res k.J.v)⁻¹
@@ -58,7 +56,6 @@ def flash (M : b.Masks) (c : z.G.R) (P : k.space.Sub) :=
   b.pay M c P + k.wick * P.dim ^ 2
 
 section
-omit [Soundness]
 
 @[legal] theorem legal_flash : Legal b.flash := by unfold flash; legal
 

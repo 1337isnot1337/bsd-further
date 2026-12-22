@@ -14,7 +14,6 @@ open NSA HX HX.Obj Growth
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 /-- One main-register passage. -/
@@ -24,7 +23,6 @@ structure Phrase where
   j : d.Run
 
 namespace Phrase
-omit [PlaceAPI]
 variable (P : Phrase)
 def D := P.q.D P.d
 def H := halfWidth P.d P.q

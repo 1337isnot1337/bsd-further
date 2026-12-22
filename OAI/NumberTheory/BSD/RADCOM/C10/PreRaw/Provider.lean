@@ -36,11 +36,10 @@ theorem finish (h : E.r.Ready M) (e) (s : L.display.Success L.β e)
   refine ⟨
     ⟨L.quat_law, L.h.rk, L.zero_total, fun _ _ _ _ A => (s.cell A).ei⟩,
     L.realize,
-    L.vis,
     ?_,
     L.ready h
   ⟩
-  exact ⟨L.valid, L.vis_valid, L.agrees, L.prefixes, L.compared s⟩
+  exact ⟨L.valid, L.agrees, L.prefixes, L.compared s⟩
 
 theorem pass (h : E.r.Ready M) : E.S.Pass L.β (M.worldGuard L.β) L.a L.s.y L.s.s L.g L.display where
   base := L.display_base

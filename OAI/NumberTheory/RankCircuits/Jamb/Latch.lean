@@ -16,8 +16,8 @@ open NSA Growth ScaleSeq Igneous Square Ramp Tunnel Arena.Pt HX Archive Hearth C
 open scoped Rack
 set_option linter.unusedSectionVars false
 
-variable [PlaceAPI] [Rails]
-variable {z : Archive} [z.Ukulele] [z.Printer] [z.RichHarp] [z.Weld] [z.Airtime] {s : Slot} (l : Low s)
+variable [Rails]
+variable {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.Airtime] {s : Slot} (l : Low s)
 
 namespace Cipher
 

@@ -13,13 +13,12 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq St SQ Eng
 
 section
-omit [PlaceAPI]
 variable {H : Scale}
 
 /-- Pass upper bounds from raw to residue. -/

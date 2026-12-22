@@ -14,7 +14,6 @@ open NSA HX HX.Obj Growth
 namespace Compass
 open Square Igneous Freeze VF ScaleSeq Por Assembly Window SQ Eng
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 

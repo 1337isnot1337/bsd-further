@@ -26,8 +26,8 @@ variable
   {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D}
 
 def worldGuard (M : Rig F L Φ) (β : Beta) : Guard D.G where
-  Holds {X σ} _ _ w :=
-    ∃ (r : Realize G F L (QCol σ)) (v : Vis X),
-      r.Sim w.words Quat.translate β w.e.correction v ∧ r.Ready M
+  Holds {_ σ} _ _ w :=
+    ∃ (r : Realize G F L (QCol σ)),
+      r.Sim w.words Quat.translate β w.e.correction ∧ r.Ready M
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Rig

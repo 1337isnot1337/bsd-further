@@ -57,7 +57,7 @@ lemma forge {A} (a : P.Mist A) {j} (hs : m.plain j) (freq : m.freq j = -2)
 end Side
 
 namespace Setup
-variable {t : Flight K E} [FiniteLaw] [Arch.Law] (p : Setup t S)
+variable {t : Flight K E} [Arch.Law] (p : Setup t S)
 
 lemma tail_ticket : p.desk.Safe ∅ p.up.tail p.down.tail := by
   refine Desk.Safe.lim (p.up.clip_limit Function.surjective_id)

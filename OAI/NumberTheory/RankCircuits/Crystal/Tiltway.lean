@@ -30,8 +30,6 @@ open Crystal.Deck
   exact plot_iff_legal.mpr
     (show IsInternal (fun i => @latchR E (a i) (k i)) from by is_internal).legal
 
-variable [PlaceAPI]
-
 /-- Push by inverse Froben on the horizontal row. -/
 def fChase (s : Slot) (a : Duet) := z.rally s (chaseR a)
 

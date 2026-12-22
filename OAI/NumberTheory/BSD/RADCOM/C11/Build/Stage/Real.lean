@@ -2,8 +2,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Mean
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.SplitService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Correction
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.Compare
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.Prefixes
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Pull
 import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -49,7 +52,8 @@ theorem Valid.corr_cen [PowerService] [PowerGradeService] (h : s.Valid)
 end
 
 theorem Valid.realize
-    [PowerService] [PowerGradeService] [UPTheory] [PowerRealService.{1}] [Realize.SplitService.{1}]
+    [PowerService] [PowerGradeService] [UPTheory] [PadTheory.{1}] [BareTheory.{1}]
+    [Deg.CompareGrade.{1}] [Coh.ChartTheory]
     {W T D : Coh} [W.Here] [T.Here] [D.Here] [D.G.Linear KB]
     {Φ : CoreAction W G} [Φ.Optimal]
     (hs : Φ.PadSupply)
@@ -58,24 +62,21 @@ theorem Valid.realize
     {L : Joint U T D} [Shifted L]
     {R : Rig F L Φ} {s : Sample D.G β} (h : s.Valid) (hg : (R.worldGuard β).Holds s.raw)
     : s.unc.Realizable s.e R False ∧ s.cen.Realizable s.centeredE R True := by
-  obtain ⟨r, v, hr, hd⟩ := hg
-  have hr' : (r.pull (PProbe.image s.A)).Sim s.plane.words PProbe.translate β s.e.correction v := by
+  obtain ⟨r, hr, hd⟩ := hg
+  have hr' : (r.pull (PProbe.image s.A)).Sim s.plane.words PProbe.translate β s.e.correction := by
     rw [pull_words, pull_correction]
     exact hr.pull _ (PProbe.image_zero _) (PProbe.image_translate _)
-  constructor
-  · obtain ⟨r', v', hp, _⟩ :=
-      PowerRealService.grade β.pos PProbe.translate_one (by rfl) (by simp) h.plane.law s.fil_chain
-        h.grades_unc s.corr_unc hr' (hd.pull _)
-    exact ⟨r', v', hp, False.elim⟩
-  · obtain ⟨r', v', hp, he⟩ :=
-      PowerRealService.grade β.pos PProbe.translate_one s.shift_zero s.shift_translate h.plane.law
-        s.fil_chain h.grades_cen h.corr_cen hr' (hd.pull _)
-    exact ⟨
-      r',
-      v',
-      hp,
-      fun _ =>
-        Realize.SplitService.padded hs hp.valid (fun _ _ _ _ m A _ hx => hp.agrees.reg A m hx) he
-    ⟩
+  have grade {w : Words s.gr PProbe} {σ : PProbe → s.chain.ι → ℝ} {c : Corr PProbe}
+      (hg : s.plane.words.Grades s.fil σ w) (hz : σ 0 = 0)
+      (hc : s.e.correction.Grades β s.plane.words s.fil σ c) :
+      ∃ r', Realize.Sim r' w PProbe.translate β c ∧
+        RealStep s.fil PProbe.translate σ s.plane.words w (r.pull (PProbe.image s.A)) r' := by
+    obtain ⟨r', a⟩ := RealStep.exists_step (f := s.fil) hr'.valid hr'.agrees h.plane.law hg hz
+    exact ⟨r', ⟨a.valid, a.agreement, a.prefixes PProbe.translate_one hr'.prefixes,
+      a.compared s.fil_chain.chainable β.pos hc hr'.compared⟩, a⟩
+  obtain ⟨u, hu, _⟩ := grade h.grades_unc rfl s.corr_unc
+  obtain ⟨v, hv, a⟩ := grade h.grades_cen s.shift_zero h.corr_cen
+  exact ⟨⟨u, hu, False.elim⟩,
+    ⟨v, hv, fun _ => a.padded s.shift_translate (hd.pull _) h.facts_cen.law hs⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Sample

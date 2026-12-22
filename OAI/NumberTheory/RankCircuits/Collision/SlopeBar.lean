@@ -14,7 +14,6 @@ open NSA HX HX.Obj Growth
 
 open Square Igneous Freeze VF ScaleSeq Por Assembly Window Stairs
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 namespace Session

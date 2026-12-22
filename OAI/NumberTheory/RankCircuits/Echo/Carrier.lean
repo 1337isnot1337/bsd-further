@@ -35,8 +35,6 @@ def Filament.cutMap (h : k.Filament v) : CutMap k.space (z.V v) where
 theorem Filament.cut (h : k.Filament v) (Z t) :
     (h.cutMap.map Z).cut t = k.source v (Z.cut t) := rfl
 
-variable [Tight]
-
 
 theorem Filament.lossMod (h : k.Filament v) {U} (fixed : k.Fixed U) (m : k.f.Mod (k.debt U)) :
     k.f.Mod (k.loss v U) := by
@@ -60,7 +58,6 @@ namespace LongSpan
 variable (h : k.LongSpan v)
 include h
 
-omit [Tight] in
 theorem unit : (z.V v).volumeUnit = z.G.res v := by
   have d := z.dim_V h.1.width
   rw [Obj.volumeUnit_eq _ (by xrtrop), d]

@@ -80,17 +80,12 @@ namespace Bare
 
 class Closure : Prop where
   plus {P Q : Packs} {c B C} : Bare Φ c P B → Bare Φ c Q C → Bare Φ c (P + Q) (fun z => B z ⊞ C z)
-  same {P Q : Packs} {c B} : Bare Φ c P B → Q.NL → P.Same Q → Bare Φ c Q B
   of_mono {P Q : Packs} {c B C f}
     : Bare Φ c P B → Q.NL → Q.Graph P f → f.Mono → (∀ z, D.chart.Tight (C z) (B z) f) → Bare Φ c Q C
   of_epi {P Q : Packs} {c B C f}
     : Bare Φ c P B → Q.NL → P.Graph Q f → f.Epi → (∀ z, D.chart.Tight (B z) (C z) f) → Bare Φ c Q C
-  pre {P : Packs} {c B x}
-    : Bare Φ c P B → P.Wit x → D.Reg (B 1) x → Bare Φ c (P.pre x) (fun z => D.pre (B z) x)
-  post {P : Packs} {c B x}
-    : Bare Φ c P B → P.Wit x → D.Reg (B 1) x → Bare Φ c (P.post x) (fun z => D.post (B z) x)
 
-export Closure (plus same of_mono of_epi pre post)
+export Closure (plus of_mono of_epi)
 
 end Bare
 

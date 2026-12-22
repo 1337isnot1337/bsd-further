@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open Param ScaleSeq
@@ -24,7 +24,6 @@ open Param ScaleSeq
 @[internal] def turnD (r x y : ℝˢ) := (turnY x).dsq r (turnY y)
 
 section
-omit [PlaceAPI]
 
 theorem near_turn {x : ℝˢ} {a : ℝ} (hx : HasSt x a) :
     Near (turnY x) ((y 0).shear a) :=

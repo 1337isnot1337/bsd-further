@@ -62,7 +62,6 @@ theorem out_between
     (hn i).inf ((hn i).sup (c.stage_out m i h₁) hi) (c.stage_out m i h₂)
   ⟩
 
-variable [Deg.CompareLimit]
 
 theorem prefixCall (p : I → PProbe)
     : let f : I → WaveMode G (ℕ × ι) PProbe := fun j => .H (p j)

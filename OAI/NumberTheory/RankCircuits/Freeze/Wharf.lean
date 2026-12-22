@@ -35,7 +35,7 @@ abbrev dock (T : Torch z) (s : Slot) (l : g ≤ Camp.main.G) (u : Swarm z) :=
 @[legal] theorem legal_dock (T : Torch z) : Legal (T.dock (g := g)) := by
   unfold dock; legal
 
-variable [PlaceAPI] (T : Torch z) (hs : z.main.Live s)
+variable (T : Torch z) (hs : z.main.Live s)
 
 def reefAt (T : Torch z) (hs : z.main.Live s) (l : g ≤ Camp.main.G) :
     Reef z.E (wharfAt z s l) where

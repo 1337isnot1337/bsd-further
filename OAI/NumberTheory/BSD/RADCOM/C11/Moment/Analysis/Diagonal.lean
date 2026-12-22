@@ -167,7 +167,7 @@ private lemma certificate {C : Sheet} [C.Length] [C.Complete]
     rw [integral_sub (score _ u).integrable.restrict (score _ v).integrable.restrict,
       ← (score _ u).eq hA, ← (score _ v).eq hA]
     rfl
-  refine ⟨base, host _, lp _, lp _, lp _, eqn _, eqn _, eqn _, ?_⟩
+  refine ⟨base, host _, lp _, lp _, lp _, eqn _, eqn _, ?_⟩
   have hs := score _ (add_nonneg T.p.sq_nonneg T.q.sq_nonneg)
   simp only [map_add, LinearMap.add_apply] at hs
   exact hs

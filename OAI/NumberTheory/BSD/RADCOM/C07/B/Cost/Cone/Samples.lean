@@ -79,12 +79,11 @@ theorem vertical_bound (u) (g : k.Points l) : k.vertical k.A' u g ≤ k.Vg'.full
   exact sup_le (k.pre_bound u) ((k.cellPart l).mem g).2
 
 theorem le_pre
-    [PacketRF.RetrofitTheory] [W.TorComplete]
     {u} {x} (hx : x ≤ k.Vg'.full) (h : ∀ g : k.Points l, x ≤ k.vertical k.A' u g)
     : x ≤ k.pre u := by
   have stable :=
     k.fanFam.gridCell_stable
-      ((PacketRF.RetrofitTheory.box_stable k.full k.p.enlarged k.B (k.box u) k.w).subset k.p.left)
+      ((k.full.box_stable k.p.enlarged k.B (k.box u) k.w).subset k.p.left)
       (k.n l)
   refine le_trans ?_ ((k.cellPart l).upper stable).univ.le
   exact le_fmeet hx (fun g _ => (h g).trans_eq (k.vertical_eq u g))
@@ -115,7 +114,7 @@ theorem horiz_bound [Coh.HJetAPI] (τ d) {a} (ha : a ∈ k.s) : k.horiz τ d a �
   Ob.cross_le_full (hzRect_bound W E k.p.horiz k.p.axes ..) (k.ub ha)
 
 theorem le_X
-    [Coh.HJetAPI] [PacketRF.RetrofitTheory] [W.TorComplete]
+    [Coh.HJetAPI]
     (l)
     {x} (hx : x ≤ (k.Vg' * k.Hg).full) (h : ∀ s : k.Sample l t, x ≤ k.xRect s)
     : x ≤ k.X t := by

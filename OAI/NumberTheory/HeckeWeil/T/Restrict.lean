@@ -44,7 +44,7 @@ def restrict : Price E (Tariff.cold K) where
     let := Fintype.ofFinite X
     rw [show f ∘ mv A T = mv (A.map f) (f ∘ T) by ext; simp [mv_apply]]
     refine (P.val_mv (h.hom f) _).trans (add_le_add le_rfl ?_)
-    rw [← Tariff.feeOp, ← Tariff.feeOp, Tariff.cold_feeOp z]
+    rw [← Tariff.columnFee, ← Tariff.columnFee, Tariff.cold_feeOp z]
     exact Tariff.cold_feeOp_nonpos _
   direct := by
     intro X I _ _ s L T hs hL hT

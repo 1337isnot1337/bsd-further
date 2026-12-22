@@ -82,7 +82,7 @@ private theorem payout_le (ht : |t| ≤ clockCap) (hu : |u| ≤ clockCap) (swing
   rw [add_mul,add_mul,mul_assoc w]
 
 variable
-  {z : Archive} [z.Ukulele] [z.RichHarp] [z.Printer] [z.PrinterOK] [z.Weld]
+  {z : Archive} [z.Ukulele] [z.Printer] [z.PrinterOK] [z.Weld]
 
 variable {r} {w : ℝˢ} {X Y Z : z.Z.Pt} {p : Permit}
 

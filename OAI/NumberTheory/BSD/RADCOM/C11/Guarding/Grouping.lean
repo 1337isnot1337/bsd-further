@@ -135,10 +135,10 @@ theorem out_group : (r.group J).Out A = r.Out (A.flatten (.refl _)) := by
 
 end Valid
 
-variable (J) [DecidableEq J] [Nonempty J] {w : Words X P} {v : Vis X}
+variable (J) [DecidableEq J] [Nonempty J] {w : Words X P}
 
-theorem Prefixes.group (h : r.Prefixes w v) (hr : r.Valid X)
-    : (r.group J).Prefixes (w.group J) (v.group J) where
+theorem Prefixes.group (h : r.Prefixes w) (hr : r.Valid X)
+    : (r.group J).Prefixes (w.group J) where
   prefixDistance p A := by
     rw [hr.horizontal_group, hr.horizontal_group, hr.out_group]
     exact h.prefixDistance (uncurry p) (A.flatten (.refl _))
@@ -163,22 +163,22 @@ theorem Agrees.group (h : r.Agrees w t) (hr : r.Valid X)
 variable {β : ℝ} {c : Corr P}
 
 omit [Pack.Theory.{u}] [FreeUl U] in
-theorem Compared.group (h : r.Compared w t β c v) (hr : r.Valid X)
-    : (r.group J).Compared (w.group J) (groupTranslate t) β (c.group J) (v.group J) where
+theorem Compared.group (h : r.Compared w t β c) (hr : r.Valid X)
+    : (r.group J).Compared (w.group J) (groupTranslate t) β (c.group J) where
   cmp A m := by
     unfold horizontalLat
     rw [hr.horizontal_group]
     let B := A.flatten (.refl _)
     let p := uncurry (WaveCfg.probes U (groupTranslate t) m)
-    change ((w.chart p).lat B).Compare (r.horizontalLat B (flattenModes m)) (v.lat B) β (c.on p B)
+    change ((w.chart p).lat B).Compare (r.horizontalLat B (flattenModes m))
+      {x | ((w.chart p).lat B).Reg x} β (c.on p B)
     unfold p
     rw [← probes_flatten]
     exact h.cmp _ _
 
-theorem Sim.group (h : r.Sim w t β c v)
-    : (r.group J).Sim (w.group J) (groupTranslate t) β (c.group J) (v.group J) where
+theorem Sim.group (h : r.Sim w t β c)
+    : (r.group J).Sim (w.group J) (groupTranslate t) β (c.group J) where
   valid := h.valid.group J
-  vis := h.vis.group J
   agrees := h.agrees.group J h.valid
   prefixes := h.prefixes.group J h.valid
   compared := h.compared.group J h.valid

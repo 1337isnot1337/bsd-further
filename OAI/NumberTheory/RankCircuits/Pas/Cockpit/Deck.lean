@@ -100,7 +100,6 @@ lemma depth_comm (e : ℕˢ) (ha : z.main.OkLocal A) :
 
 
 section
-variable [PlaceAPI]
 variable {p : HPrime} {X : z.main.H.Obj}
 
 variable (K : Deck z p X)
@@ -156,7 +155,7 @@ lemma unit (h : K.Link L f) (ha : z.main.UnitLocal A) :
 lemma depth (h : K.Link L f) (e : ℕˢ) :
     f.comp (K.depth e) = (L.depth e).comp f := h (.depth e)
 
-lemma retag [PlaceAPI] (h : K.Link L f) (j) :
+lemma retag (h : K.Link L f) (j) :
     (K.retag j).Link (L.retag j) f := fun _ ha => h (ha.retag j)
 
 lemma comp (hg : L.Link M g) (hf : K.Link L f) : K.Link M (g.comp f) := by

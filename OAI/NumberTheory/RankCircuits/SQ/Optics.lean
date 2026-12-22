@@ -2,6 +2,7 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
+public import OAI.NumberTheory.RankCircuits.SQ.Passage
 public import OAI.NumberTheory.RankCircuits.SQ.PortLeak
 public import OAI.NumberTheory.RankCircuits.SQ.Wide
 
@@ -38,9 +39,7 @@ theorem Depicts.gap_len {k : Setup z} {Z} (h : k.Depicts s Z U) :
     k.f.Tiny (((k.scan s Z).delta (k.read s U)).val / k.len) :=
   h.gap
 
-variable [Soundness]
-
-theorem car (hs : s.Good k.f) : k.Carrier s := Soundness.carrier k hs
+theorem car (hs : s.Good k.f) : k.Carrier s := Sail.carrier (k := k) hs
 
 variable (hs : s.Good k.f)
 include hs

@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq St SQ Collision Ballet
 variable {ε : ℝˢ} (p : Pace ε) (d : Recipe) (q : Strip)
@@ -26,7 +26,6 @@ local notation "body" => z.torque.body (q.slot ε) 0
 
 
 section
-omit [PlaceAPI]
 
 lemma budget_ok (i : d.Reg) : 0 < budget q i ∧ budget q i ≤ d.radius q i / 12 := by
   have a : 0 < 8*(1+q.C)*(q.δ d) := by cash [q.clip,q.δ_pos d]
@@ -60,7 +59,6 @@ def changeOne (i) (R T : (obj).Flag) :=
   cst T ((dp).post i) - cst R ((dp).ante i)
 
 include p
-variable [Passage]
 
 theorem perform_direct (K) (k : (dp).Perform (body) G.m K)
     (R : d.Reg → (obj).Flag) (r : Ready d q F G R) :

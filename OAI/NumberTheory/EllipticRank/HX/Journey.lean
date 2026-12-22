@@ -9,18 +9,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.Step
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
-namespace NSA
-theorem Legal.pay_steps {G : Scale} {n : ℕˢ} {f : ℕˢ → G.R} (hf : Legal f)
-    (hn : G.Mod n) (p : G.R) (h : ∀ i < n, f (i+1) ≤ f i + p) :
-    f n ≤ f 0 + G.res n * p := by
-  have := Scale.small_hFin hn
-  rw [← sub_le_iff_le_add', ← hf.sum_step,
-    show G.res n * p = Scale.sum (fun _ : HFin n => p) by
-      rw [Scale.sum_const, show hcard (HFin n) = n by standardize; simp]]
-  exact Scale.sum_mono (by legal) (by legal)
-    (fun i => sub_le_iff_le_add'.mpr (h _ (by standardize; exact i.isLt)))
-
-end NSA
 namespace HX.Hom
 open NSA Obj
 

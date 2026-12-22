@@ -30,11 +30,11 @@ private theorem paired_unit
   exact csInf_le (by bddDefault) (Set.mem_insert _ _)
 
 public theorem provide
-    [SlotTheory] [SpectralSwitch.{0}] [Coh.MarkerAPI] [Coh.HJetAPI] [PacketRF.RetrofitTheory]
+    [SlotTheory] [SpectralSwitch.{0}] [Coh.MarkerAPI] [Coh.HJetAPI] [PacketRF.Shortening]
     [LoomTheory] [PairedThm.{0, 1}] [JetLaw]
     : CostTheory := by
-  constructor
-  · intro W _ _ _ Ps _ E good q y c K full G retro I z j B A A' C L T N prm M neutral ι s τ U cuts F
+  have paired : PairedEstimate := by
+    intro W _ _ _ Ps _ E good q y c K full G retro I z j B A A' C L T N prm M neutral ι s τ U cuts F
       nn fee
     exact Case.result
       (⟨
@@ -68,48 +68,15 @@ public theorem provide
          fee
        ⟩
         : Case W Ps E ι)
-  · intro W _ _ _ Ps _ E good q y c K full G retro I z j B A A' C L T N prm τ
-    let F := horizontalFee E C z τ
-    let k : Case W Ps E Unit := ⟨
-      y,
-      c,
-      K,
-      q,
-      G,
-      I,
-      z,
-      j,
-      B,
-      A,
-      A',
-      C,
-      L,
-      T,
-      N,
-      1,
-      {()},
-      fun _ => τ,
-      fun _ => ⊥,
-      F,
-      good,
-      full,
-      retro,
-      prm,
-      W.neutral_one,
-      fun _ _ => (fee_bot W.neutral_one le_rfl).reg,
-      horizontalFee_nn prm.horiz _,
-      by
-        intro t _
-        rw [mul_one, W.η.ob_one, Loom.horizontalTest, Ob.horizontalTest_unit]
-        exact simplexFee W prm.horiz prm.axes τ t
-    ⟩
-    let X := (G A).S B B.mass * W.horiz E C
-    have h : W.MeanFee T (X * 1)
-        (fun t =>
-          (q.loom E .E A C).pairedTest B B.mass I j (W.η.ob 1) {()} (fun _ => τ) (fun _ => ⊥) t L)
-        (costBound K I B A A' T N F * W.r (X * 1)) :=
-      k.result
-    simp only [mul_one, W.η.ob_one, paired_unit] at h
-    exact h
+  refine ⟨paired, ?_⟩
+  intro W _ _ _ Ps _ E good q y c K full G retro I z j B A A' C L T N prm τ
+  have h := paired good full retro prm W.neutral_one
+    (s := {()}) (τ := fun _ => τ) (U := fun _ => ⊥)
+    (fun _ _ => (fee_bot W.neutral_one le_rfl).reg)
+    (horizontalFee_nn prm.horiz τ) (by
+      intro t _
+      rw [mul_one, W.η.ob_one, Loom.horizontalTest, Ob.horizontalTest_unit]
+      exact simplexFee W prm.horiz prm.axes τ t)
+  simpa only [mul_one, W.η.ob_one, paired_unit] using h
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.CostProof

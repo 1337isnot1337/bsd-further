@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- New/changed for OAI.NumberTheory.EllipticRank. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Harp.Console
+public import OAI.NumberTheory.RankCircuits.Harp.Pitch
 
 @[expose] public section
 noncomputable section

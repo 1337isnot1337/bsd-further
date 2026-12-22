@@ -68,31 +68,10 @@ def Disclosed (g : Scale) (Z : Pin → z.Z.Pt) (L : Loss z.Z) (w : Weights) (M :
     ∃ T, Loss.Exposed g z.sounds L T ∧ Loss.Exposed g z.sounds M T ∧
       (T.prox w Z).Near g (L.prox w Z)
 
-/-- Literal resonance engine **contract**;
-kept separate for downstream bootstrapping.
-See `OAI.NumberTheory.RankCircuits.Harp.Pitch` for proof. -/
-class PitchEngine : Prop where
-  compare {I : NSA.Obj.{0}} {g : Scale} {P : Pool z.E I} {X : z.Z.Pt} :
-    z.Sounding (I:=I) g P X → z.ConcertLaw g P X
-  disclose {I : NSA.Obj.{0}} [topS.Small I] {g : Scale} {P : Pool z.E I} {Z : Pin → z.Z.Pt} {L : Loss z.Z} :
-    z.Venue g Z → P.ConcertPitch g →
-    Loss.Exposed g z.sounds (z.poolLoad P) L →
-    ∀ w {u}, P.Clear g u → z.Disclosed g Z L w (z.plunk P u)
-
 variable {z}
 
 theorem Venue.fits (s : z.Venue g Z) (L : Loss z.Z) (w) : (L.prox w Z).Fits g :=
   let ⟨_,_,m,b⟩ := s.studio.box
   ⟨_,m,(L.stable w).box Z b⟩
-
-variable [z.PitchEngine]
-
-theorem Sounding.law (r : z.Sounding g P X) : z.ConcertLaw g P X :=
-  PitchEngine.compare r
-
-theorem Venue.sounding [topS.Small I] (s : z.Venue g Z) (r : P.ConcertPitch g)
-    (e : Loss.Exposed g z.sounds (z.poolLoad P) L) (w) :
-    z.Sounding g P (L.prox w Z) :=
-  ⟨r,s.prox e.big w,s.fits _ _,fun c => (PitchEngine.disclose s r e w c).1⟩
 
 end OAI.NumberTheory.RankCircuits.Archive

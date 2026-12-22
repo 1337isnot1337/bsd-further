@@ -39,8 +39,6 @@ def raw (t) (P : k.space.Sub) :=
 
 @[legal] theorem legal_raw : Legal q.raw := by unfold raw; legal
 
-variable [Soundness]
-
 namespace Run
 variable {q} (u : q.Run)
 
@@ -85,7 +83,6 @@ theorem value (t : ℝˢ) (h : In q.A t) (P : k.space.Sub) :
     xrtrop only [m,e,q.κ_ok]
   xrtrop only [drop,d]
 
-omit [Soundness] in
 private theorem price_calc (k : Setup z) {a b l c d w p t : z.G.R}
     (pos : 1 ≤ w) (cross : (a+c*l).val ≤ₐ[k.T.v] b)
     (tilt : c =ₐ[k.g.v] (d.val)) (m : k.g.Mod (l/w).val)

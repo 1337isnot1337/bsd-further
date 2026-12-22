@@ -68,8 +68,6 @@ private theorem unit (h : C.Clear x) (n : C.Bright x) :
     IsUnit (C.read s x) :=
   Hom.isUnit_iff.mpr (C.z.ver_full l (by trop) n.full)
 
-variable [PlaceAPI]
-
 theorem play_hom (h : C.Soft x) (n : C.Bright x) : (C.play s x).hom = C.listen s x := by
   rw [play,listen,Iso.hom_mul,must_hom l h.reads.num (h.reads.bright.mul n)]
 
@@ -143,7 +141,7 @@ structure Works (C : Cabinet) (x : C.Line) : Prop where
   bright : C.Bright x
 
 section
-omit l [PlaceAPI]
+omit l
 theorem Works.mul (hx : C.Works x) (hy : C.Works y) : C.Works (x*y) :=
   ⟨hx.soft.mul hy.soft,hx.bright.mul hy.bright⟩
 

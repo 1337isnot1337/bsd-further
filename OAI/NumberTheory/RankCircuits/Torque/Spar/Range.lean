@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.EllipticRank.Down.Hose
@@ -35,7 +36,7 @@ lemma limited {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {S : NSA.O
   xtrop +zetaDelta only [a,e,hu]
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {k l : Steps z} {x y w : Paint z.Spect}
 
 

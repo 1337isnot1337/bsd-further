@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -15,7 +16,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 set_option synthInstance.maxSize 4096
 
@@ -23,7 +24,6 @@ set_option synthInstance.maxSize 4096
 open ScaleSeq
 
 section
-omit [PlaceAPI]
 
 @[trop_unfold] abbrev deskScale := QS 30000
 

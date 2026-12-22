@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Complete
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Ship
 public import OAI.NumberTheory.RankCircuits.MW.Desk.Align
 
@@ -24,8 +25,6 @@ open Tariff
 open scoped Bounds
 
 variable {z : Station} (S : Stage z)
-variable [PlaceAPI]
-variable [SQ.Passage]
 
 
 abbrev sv (a : z.k.K) : S.V.End := z.ver S.s (z.scalar a)

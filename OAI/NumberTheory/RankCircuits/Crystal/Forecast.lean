@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
 public import OAI.NumberTheory.RankCircuits.Crystal.Iris
 public import OAI.NumberTheory.RankCircuits.Crystal.BottleUses
 public import OAI.NumberTheory.RankCircuits.EC.Froben
@@ -37,17 +38,16 @@ def grow (J : Job E) (i : Focus J.K) (α : (gust E i.p).Order) : Grid J.d →+ G
 
 def bud (J : Job E) (i : Focus J.K) : Grid J.d →+ Grid J.d := grow J i (star (gust E i.p).gen)
 
-variable [PlaceAPI] (r : Rain J)
+variable (r : Rain J)
 
 abbrev eye := Focus.here r.emb
 
 lemma is_frob : IsFrobenius r.emb (eye r).frob := by
   intro x hx
-  have h := PlaceAPI.frobeniusAt_spec (focusEmb r.emb) x (by simpa [focusEmb_norm])
+  have h := pad_frob_spec (focusEmb r.emb) x (by simpa [focusEmb_norm])
   rw [←map_pow,←map_sub,focusEmb_norm,map_sub,map_pow] at h
   exact h
 
-omit [PlaceAPI] in
 lemma same {x y} (h : r.w.v (x-y) ≤ (r.q.val:ℝ)⁻¹) :
     r.p.Same 16 x y := by
   rw [←r.size] at h
@@ -82,7 +82,6 @@ theorem viable (J : Job E) (i : Focus J.K) (h : J.Test i.p)
     simp [eye, Focus.here, hv]
   exact ⟨⟨(freeze r).action, fun _ _ => rfl⟩, grow_dual_here r⟩
 
-omit [PlaceAPI] in
 lemma grow_gen (J : Job E) (i : Focus J.K) (x) :
     grow J i (gust E i.p).gen x = strain J i x := by simp [grow,Burst.gen]
 

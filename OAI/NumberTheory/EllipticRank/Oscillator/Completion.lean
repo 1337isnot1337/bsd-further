@@ -19,7 +19,7 @@ set_option synthInstance.maxSize 4096
 The ticket is determined by the curve. Its album already supplies
 the inputs to the flare construction.
 -/
-theorem activate [PlaceAPI] [SQ.Passage] [VF.Producer] [Tunnel.Rails]
+theorem activate [VF.Producer] [Tunnel.Rails]
     {z : Archive} (album : Album z.main (Ramp.ticket z.E)) :
     Nonempty (Igneous.Freeze.Flare z) := by
   obtain ⟨uke, strings⟩ := z.exists_strings

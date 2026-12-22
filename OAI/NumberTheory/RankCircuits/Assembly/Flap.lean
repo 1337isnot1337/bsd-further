@@ -13,12 +13,10 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open Param St Tally Ballet
-
-omit [PlaceAPI]
 
 /-- Diagonal low-energy. -/
 def Still (p : Param) : Prop := p.θ = 0 ∧ p.v ≤ p.h

@@ -15,13 +15,12 @@ open NSA HX Growth
 
 open Filter ScaleSeq Square Igneous Freeze VF Assembly SQ
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {I E : Type} [Fintype I]
 variable {ξ ε : ℝˢ} (R : Compass F ξ ε) {L : Layout I E}
 variable {j : L.d.Run}
 include R
 
-theorem flash [Passage] (u : Por.Span F ξ ε) (leg : L.Legal (airspace z)) :
+theorem flash (u : Por.Span F ξ ε) (leg : L.Legal (airspace z)) :
     z.torque.Flash (QS 30000) L.echoPrime ε ξ (L.blur z)
       (L.board z j ε) (F.ret y₀).Y (L.ideals F j ε) := by
   have rad : Rad ε := by trop only [R.tangent]
@@ -42,7 +41,7 @@ theorem flash [Passage] (u : Por.Span F ξ ε) (leg : L.Legal (airspace z)) :
     exact R.demonstrated u (T (i,true)) (T (i,false)) L.ret leg.prime (leg.pairs i) rfl
 
 /-- Echo seam, unmarked game. -/
-theorem resonance [Soundness] [Tight] [Setup.Resonance]
+theorem resonance [Setup.Resonance]
     (u : Por.Span F ξ ε) (leg : L.Legal (airspace z))
     {lam : ℝˢ} {o : Output z}
     (x : Dawn o) (nn : 0 ≤ lam) (lim : lam ≼ 1)

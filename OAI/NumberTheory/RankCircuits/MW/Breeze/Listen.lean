@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -15,7 +16,6 @@ set_option linter.unusedSectionVars false
 
 open Assembly VF
 open scoped Square.CastFees
-variable [PlaceAPI] [SQ.Passage]
 
 namespace Hi
 variable {z : Archive} (C : Course z)

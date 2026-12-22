@@ -47,7 +47,7 @@ namespace Archive
 open Arena Dynamo Harp
 variable (z : Archive) [z.Ukulele]
 
-variable {z} [z.PitchEngine] {X : z.Z.Pt} {s : Rod z.E} {q t : ℝˢ} {d : ℕˢ}
+variable {z} {X : z.Z.Pt} {s : Rod z.E} {q t : ℝˢ} {d : ℕˢ}
 
 /-- Given resonance at solo anchors on a prefix, duet costs cohere. -/
 theorem solo_swell (hd : d ≤ depthN z.E)

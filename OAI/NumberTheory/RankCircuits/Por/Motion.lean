@@ -17,10 +17,9 @@ open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
 set_option synthInstance.maxSize 4096
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
-omit [PlaceAPI] in
 lemma Bridge.passes {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y : C.Obj} {P : Board G}
     {a : Body P X} {b : Body P Y} {u : X ⟶ₕ Y} {ha : a.Ready} {hb : b.Ready}
     (g : Bridge a b u) : (a.car ha).Passes (b.car hb) u :=
@@ -76,7 +75,7 @@ open Filter
 
 /-- All angles simultaneously at sufficiently slow sector width and then
 sufficiently slow tangent scale. -/
-theorem motion [SQ.Passage] [SQ.PassagePlus]
+theorem motion
     (bright : Bright z) (lit : F.Lit) (pulse : F.Pulse) :
     ∀ᶠ ξ in Slow, ∀ᶠ ε in Slow, ∃ m,
       Nonempty (Table (F.ret y₀) (fun s w => F.move s w y₀) ξ ε m) :=

@@ -62,7 +62,7 @@ lemma board_fair (leg : L.Legal S) (he : 0 < ε) : (L.board z j ε).Fair ε wher
     trop
 
 
-variable [PlaceAPI] {z}
+variable {z}
 
 /-- Baseline flags at origin, unmarked. -/
 abbrev center (F : Cab z) (j : L.d.Reg) (ε : ℝˢ) : (L.board z j ε).Flags :=

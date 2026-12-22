@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq Param Filter Ballet St
 
@@ -33,7 +33,6 @@ abbrev lead (F : Cab z) (q : Strip) (d : Recipe) (ε : ℝˢ) (p : Param) (u) :=
 namespace Flight
 local notation "L" => F.lead q d ε
 
-omit [PlaceAPI] in
 private lemma adjust {G : Scale} (gg : deskScale ≤ G) (h : Pace ε) (x : G.R) {k}
     (e : x^2 =ₐ[(G.res ε)⁻¹] G.res k) (m : G.Mod k) :
     (G.res ε⁻¹ * x).val ^ 2 =ₐ[ε⁻¹] k / ε^2 := by
@@ -89,7 +88,7 @@ lemma lead_increment (hp : Still p) (hp' : Still p') (mu : u ≼ 1) :
   change _ ≤ₐ[2] ι (2*(q.δ d)^2)
   rtrop only [t,k,e,f.pace]
 
-omit [PlaceAPI] f in
+omit f in
 private lemma root_le {x y : ℝˢ} (h : x^2 ≤ₐ[2] y^2) (p : 0 ≤ y) :
     x ≤ₐ[2] y := by
   rw [AlmostLE,sq_sub_sq] at h; trop

@@ -13,12 +13,9 @@ open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth VF St
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
 variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
-variable [z.Weld] [z.RichHarp]
-
-variable [SQ.Passage]
+variable [z.Weld]
 
 /-- Delivery on an archive with a suitable bay; see Voyage. -/
 theorem deliver

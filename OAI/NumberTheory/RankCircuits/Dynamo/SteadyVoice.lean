@@ -2,7 +2,7 @@
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality port. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.ShortExp
-public import OAI.NumberTheory.RankCircuits.Polygon.Barrier
+public import OAI.NumberTheory.RankCircuits.NSA.Step
 public import OAI.NumberTheory.RankCircuits.Dynamo.PulseWidth
 
 @[expose] public section
@@ -96,7 +96,7 @@ include b
 
 private theorem rise {s : ℝˢ} (l : |s-t| ≤ tick) :
     v.a s - v.a t ≤ hR*(1 + v.a t)/uR^1000 := by
-  have m := Polygon.step (f:=fun i => v.a (t + i*(t-s))) (by legal)
+  have m := Legal.pay_steps (f := fun i => v.a (t + i*(t-s))) (by legal)
     (n:=powerN 0 22000) (by trop) (v.a t - v.a s + 1/uR^30000)
     (by
       intro i h

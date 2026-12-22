@@ -17,8 +17,6 @@ variable (z : Archive)
 def sectionCost (x : ℝˢ) (X : (z.main.V x).Flag) :=
   - (z.main.sec x).dg X / z.main.G.res x
 
-variable [PlaceAPI]
-
 /-- High slot VF height (normalization μ). -/
 def highCost (X : (z.main.X hiSlot).Flag) :=
   - (z.vf.body hiSlot 0).dg X / z.main.G.res hiSlot.mu

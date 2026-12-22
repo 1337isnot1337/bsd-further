@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Vest
 
@@ -93,7 +94,7 @@ lemma maximize_units (h : Noeth R R) {ι : Type*} [Nonempty ι]
   let p := fun M => Pocket R M ∧ ∃ i, ∀ v ∈ U, v (f i) ≠ 1 → M ≤ core v
   obtain ⟨a⟩ := ‹Nonempty ι›
   have init : p 0 := ⟨by silk,a,fun _ _ _ => bot_le⟩
-  obtain ⟨M,⟨m,i,e⟩,max⟩ := (h.acc c.box).maximal (p := p)
+  obtain ⟨M,⟨m,i,e⟩,max⟩ := h.maximal c.box (p := p)
     (fun _ g => ⟨g.1.over,g.1.le⟩) ⟨0,init⟩
   refine ⟨i,fun j g v vu w => ?_⟩
   have gain : p (M + R * ⌜f j⌝) := by

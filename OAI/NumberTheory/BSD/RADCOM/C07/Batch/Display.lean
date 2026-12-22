@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Fusion
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
@@ -222,6 +222,5 @@ public theorem panel : k.engine.Panel L D where
       exact (h.view_spec hp hd _).symm
 
 end Active
-
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

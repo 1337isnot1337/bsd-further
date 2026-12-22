@@ -13,7 +13,6 @@ open NSA Growth Igneous Square HX
 open VF Tunnel ScaleSeq HX.Obj
 
 section
-variable [PlaceAPI]
 
 namespace VF.Region
 variable {z : Archive} {a : Flank}

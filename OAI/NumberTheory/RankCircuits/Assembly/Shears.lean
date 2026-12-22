@@ -12,12 +12,10 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 section shears
-
-omit [PlaceAPI]
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} {t : Roof G} {W : Curve C H t} {V : C.Obj}
   {V' : HPrime → H.Obj}
@@ -53,7 +51,6 @@ lemma shear_price [C.Compact] [W.Graded]
 end shears
 
 namespace CalSlot
-variable [SQ.Passage] [SQ.PassagePlus]
 variable {s : Slot} {N : Camp.main.G.R} {a : ℝ}
 
 

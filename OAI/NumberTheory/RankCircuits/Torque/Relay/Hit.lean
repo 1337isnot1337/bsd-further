@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -57,7 +58,6 @@ namespace Ink.Fly
 
 open scoped HX.Sizes
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot}
 variable [Keeps z]
 variable {m : ℕˢ} {D : Rotor z.Spect m} (f : Fly z s D) {T : Torch z}

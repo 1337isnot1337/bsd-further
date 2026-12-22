@@ -26,7 +26,7 @@ structure Hit (q : Nat.Primes) (N n : ℕ) (x : FinEmb K q → K) (z y : K) : Pr
   recess : ∀ p ≠ q, p.val ≤ N → ∀ v : FinEmb K p, ‖v (y-z)‖ < 1
 
 /-- Approximate place targets; tails approx z. -/
-lemma hit [PlaceAPI] (N n : ℕ) (x : FinEmb K q → K) (z : K)
+lemma hit (N n : ℕ) (x : FinEmb K q → K) (z : K)
     (hx : ∀ v w : FinEmb K q, (∀ a, ‖v a‖ = ‖w a‖) → x v = x w) :
     ∃ y, Hit q N n x z y := by
   let d := N.factorial * q.val^n

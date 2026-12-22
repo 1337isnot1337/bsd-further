@@ -18,7 +18,6 @@ structure CostParams (y I z : Finset ℕ) (j : ℕ → ℕ) (B : Box) (A A' C : 
   nonempty : I.Nonempty
   bij : Set.BijOn j I z
   axes : ∀ i ∈ z, color i = .E
-  height : 0 < B.h
   dp : A.DP y
   enlarged : A'.DP y
   horiz : C.DP z
@@ -38,25 +37,26 @@ def costBound (K : ℝ) (I : Finset ℕ) (B : Box) (A A' : HMat ℕ) (T : ℝ) (
 def horizontalFee (E : Curve) (C : HMat ℕ) (z : Finset ℕ) (τ : ℕ → E.dyadic) : ℝ :=
   ∑ i ∈ z, C.diagonal i * E.jetRate (τ i)
 
-class CostTheory : Prop where
-  paired
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {Ps : GoodSet} [W.RRegular Ps]
-    {E : Curve} (good : ∀ p ∈ Ps, E.Good p)
-    {q : PacketRF W Ps E} {y c K} (hq : q.Full y c K)
-    {G} (retro : q.Retrofit y K G)
-    {I z j B A A' C L T N} (prm : CostParams y I z j B A A' C L T N)
-    {M} (neutral : W.Neutral M)
-    {ι : Type} {s : Finset ι} {τ : ι → ℕ → E.dyadic} {U : ι → W.G.Cut}
-    (cuts : ∀ a ∈ s, W.Reg M (U a))
-    {F} (nn : 0 ≤ F)
-    (fee : ∀ t ∈ Set.Icc 0 T,
+abbrev PairedEstimate : Prop :=
+  ∀ {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete] {Ps : GoodSet} [W.RRegular Ps]
+    {E : Curve}, (∀ p ∈ Ps, E.Good p) →
+    ∀ {q : PacketRF W Ps E} {y c K}, q.Full y c K →
+    ∀ {G}, q.Retrofit y K G →
+    ∀ {I z j B A A' C L T N}, CostParams y I z j B A A' C L T N →
+    ∀ {M}, W.Neutral M →
+    ∀ {ι : Type} {s : Finset ι} {τ : ι → ℕ → E.dyadic} {U : ι → W.G.Cut},
+    (∀ a ∈ s, W.Reg M (U a)) →
+    ∀ {F}, 0 ≤ F →
+    (∀ t ∈ Set.Icc 0 T,
       W.Fee (W.horiz E C * M) ((q.loom E .E A C).horizontalTest z (W.η.ob M) s τ U t)
-        (F * W.r (W.horiz E C * M)))
-    : let X := (G A).S B B.mass * W.horiz E C * M
-      W.MeanFee T X
-        (fun t => (q.loom E .E A C).pairedTest B B.mass I j (W.η.ob M) s τ U t L)
-        (costBound K I B A A' T N F * W.r X)
+        (F * W.r (W.horiz E C * M))) →
+    let X := (G A).S B B.mass * W.horiz E C * M
+    W.MeanFee T X
+      (fun t => (q.loom E .E A C).pairedTest B B.mass I j (W.η.ob M) s τ U t L)
+      (costBound K I B A A' T N F * W.r X)
+
+class CostTheory : Prop where
+  paired : PairedEstimate
   cone
     {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
     {Ps : GoodSet} [W.RRegular Ps]

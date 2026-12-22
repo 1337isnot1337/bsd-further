@@ -15,7 +15,6 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness] [Tight]
 variable {t : Tableau k I}
 
 variable (s : t.Study)
@@ -26,7 +25,6 @@ variable {L : t.Flags} (w : t.Ideal t.ε t.y L) {E : Type}
 def loss (w : t.Ideal t.ε t.y L) (i) :=
   (s.u.loss s.draw (t.template w i)).val
 
-omit [Soundness] [Tight] in
 private theorem over_le {i} (X Y : t.Flag i) :
     X.over Y ≤ z.G.res (t.s i).mu * X.nd Y := by
   rw [← k.unit_slot (t.good_f i),mul_comm]

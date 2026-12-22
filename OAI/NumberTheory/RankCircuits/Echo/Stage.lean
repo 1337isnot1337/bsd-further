@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Breath
@@ -43,8 +44,6 @@ theorem size (i) : Sized f.ε 1 (Q.s i) := by
 
 theorem good (i) : (Q.s i).Good k.f := by xtrop only [h.size i]
 
-
-variable [Soundness]
 
 theorem still {i V X} (p : k.Portrait (Q.s i) X V) (x : V.Fits f.m) :
     f.Still (Q.s i) V :=

@@ -26,8 +26,8 @@ lemma wind_one (d : Recipe) (q : Strip) {a : ℝ} (h : Sticky.IsSign a) (i) :
         have t := u_abs i <;>
           standardize with t <;> simpa
 
-variable [PlaceAPI] {z : Archive} {F : Cab z}
-variable [Keeps z] [SQ.Passage] [SQ.PassagePlus]
+variable {z : Archive} {F : Cab z}
+variable [Keeps z]
 
 lemma tickets {G : Gear z.rankR} {ε : ℝˢ} (e : Oval ε)
     (f : z.torque.f.Mod ε⁻¹)

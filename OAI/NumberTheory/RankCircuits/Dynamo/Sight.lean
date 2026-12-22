@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Flights
 public import OAI.NumberTheory.RankCircuits.Carillon.Unison
@@ -12,7 +13,7 @@ set_option synthInstance.maxSize 4096
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
 
-variable [PlaceAPI] [Rails]
+variable [Rails]
 variable {z : Archive} [z.Ukulele] [z.Printer] [z.Airtime]
 variable {s : Slot} (l : Low s)
 

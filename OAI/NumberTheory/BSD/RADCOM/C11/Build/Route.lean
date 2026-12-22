@@ -35,8 +35,7 @@ structure Route
   v : Plane β l.tgt
   ver : Plane.Vertical l w v
   r : ℕ → Realize G F L PProbe
-  vis : ∀ i, Vis (X i)
-  sim (i) : (r i).Sim (w i).words PProbe.translate β (e i).correction (vis i)
+  sim (i) : (r i).Sim (w i).words PProbe.translate β (e i).correction
 
 variable
   [D'.Here]
@@ -71,7 +70,8 @@ namespace Pair
 
 variable {b} {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (c : b.Pair I)
 
-def visible (y : D'.G.Cut) : Prop := ∃ x, c.k.Cut x y ∧ ∀ᶠ i in u, (b.vis i).mem (c.a i) (x i)
+def visible (y : D'.G.Cut) : Prop :=
+  ∃ x, c.k.Cut x y ∧ ∀ᶠ i in u, ((b.w i).chart I).Reg (c.a i) (x i)
 
 def S : Set c.A.total.Lat := {y | c.visible y.val}
 
@@ -100,7 +100,7 @@ abbrev corrLim := b.E.correction.on (WaveCfg.probes (jointU u U) PProbe.translat
 
 abbrev obj (i) := (b.r i).ampObj (c.a i) (row m i)
 abbrev hor (i) := (b.r i).horizontalLat (c.a i) (row m i)
-abbrev vis (i) := (b.vis i).lat (c.a i)
+abbrev vis (i) := {x : (c.a i).total.Lat | ((b.w i).chart I).Reg (c.a i) x.val}
 
 abbrev test (_c : b.Pair I) (m : I → WaveMode G (ℕ × ι) PProbe) (i) := WaveCfg.test β U (row m i)
 abbrev testLim (_c : b.Pair I) (m : I → WaveMode G (ℕ × ι) PProbe) := WaveCfg.test β (jointU u U) m
@@ -126,29 +126,27 @@ theorem tendsto_corr : Tendsto (c.corr m) u (𝓝 (c.corrLim m)) := by
   exact Energy.Euler.tendsto_apply (c.limit m).tendsto (c.tendsto_test m) (c.tendsto_test m)
 
 theorem vis_stage (i) : IsSublattice (c.vis i) ∧ ⊥ ∈ c.vis i ∧ ⊤ ∈ c.vis i := by
-  have hv := (b.sim i).vis
   have hl := (b.net.stage i).law.law (0 : I → PProbe)
-  exact ⟨
-    ⟨fun _ h _ k => hv.sup h k, fun _ h _ k => hv.inf h k⟩,
-    hv.reg ((hl.law (A := c.a i) trivial).bot),
-    hv.reg (hl.full (A := c.a i) trivial)
-  ⟩
+  have h := hl.law (A := c.a i) trivial
+  exact ⟨⟨fun _ hx _ hy => h.sup hx hy, fun _ hx _ hy => h.inf hx hy⟩, h.bot, hl.full trivial⟩
 
 theorem vis_lift (y) (hy : y ∈ c.S) : ∃ x, c.cone.Rep x y ∧ ∀ᶠ i in u, x i ∈ c.vis i := by
   obtain ⟨_, cut, ev⟩ := hy
   obtain ⟨x, e, hx⟩ := c.link.ends.lift_rep cut
-  exact ⟨x, hx, (e.and ev).mono fun i hi => show (b.vis i).mem _ (x i).val from hi.1 ▸ hi.2⟩
+  exact ⟨x, hx, (e.and ev).mono fun i hi =>
+    show ((b.w i).chart I).Reg (c.a i) (x i).val from hi.1 ▸ hi.2⟩
 
 theorem vis_lat : IsSublattice c.S := by
+  have law i := ((b.net.stage i).law.law (0 : I → PProbe)).law (A := c.a i) trivial
   constructor
   · rintro x ⟨_, h, e⟩ y ⟨_, k, f⟩
-    exact ⟨_, h.sup k, (e.and f).mono fun i hi => (b.sim i).vis.sup hi.1 hi.2⟩
+    exact ⟨_, h.sup k, (e.and f).mono fun i hi => (law i).sup hi.1 hi.2⟩
   · rintro x ⟨_, h, e⟩ y ⟨_, k, f⟩
-    exact ⟨_, h.inf k, (e.and f).mono fun i hi => (b.sim i).vis.inf hi.1 hi.2⟩
+    exact ⟨_, h.inf k, (e.and f).mono fun i hi => (law i).inf hi.1 hi.2⟩
 
 theorem vis_reg {y} (hy : (c.mat m).Reg y) : y ∈ c.S := by
   obtain ⟨x, hx⟩ := (c.limit m).relax.upper hy
-  exact ⟨_, c.link.ends.rep_iff.mp hx.rep, hx.ev.mono fun i hi => (b.sim i).vis.reg (p := 0) hi⟩
+  exact ⟨_, c.link.ends.rep_iff.mp hx.rep, hx.ev⟩
 
 theorem cmp_stage (i) : (c.d m i).Compare (c.hor m i) (c.vis i) β (c.corr m i) :=
   (b.sim i).compared.cmp _ _

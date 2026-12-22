@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open SQ Eng Param Collision ScaleSeq Pas Prism
@@ -26,7 +26,6 @@ variable {ε : ℝˢ} (d : Recipe) (q : Strip) (j : d.Reg)
   0 < ε ∧ ε ≺ 1 ∧ deskScale.Mod ε⁻¹
 
 section
-omit [PlaceAPI]
 
 lemma Pace.eps (p : Pace ε) : Eps ε := by trop
 

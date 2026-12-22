@@ -13,8 +13,7 @@ open Arena Square HX Crystal.Deck Tunnel Harp MatTrop
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
-variable [Rails] [z.Ukulele] [z.RichHarp]
+variable [Rails] [z.Ukulele]
 
 namespace Course
 variable {l : Low s} {X : z.Z.Pt} {C : Course z} {t a b : ℝˢ}

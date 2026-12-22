@@ -12,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Defs
 
 Service API. On diagonal widths, axis packets are unary packets with
 spectators, and coincide with axis wall images. Compatible fan families.
-Hence rectangles specialize exactly.
 
 A matched-wall containment in a rectangle is given by
 `W.act_wall_matched` and `W.actAt_wall_matched`.
@@ -67,21 +66,12 @@ class HJetAPI : Prop where
   hjet_add_right (W : Coh) [W.Coords] (E : Curve) {a : Color} {s t} {A B : HMat ℕ} {i}
     : A.DP s → B.DP t → Disjoint s t → i ∈ t → color i = a
       → ∀ P b, W.hjet E a (A + B) i P b = (W.η.ob (W.horiz E A)).full * W.hjet E a B i P b
-  fam_hjet (W : Coh) [W.Coords] (E : Curve) {a : Color} {s t : Finset ℕ} {A : HMat ℕ}
-    : A.DP s → t ⊆ s → (∀ i ∈ t, color i = a)
-      → IsFanFam ⊥ (W.η.ob (W.horiz E A)).full t A.diagonal (W.hjet E a A)
   fam_hdy (W : Coh) [W.Coords] (E : Curve) {a : Color} {s t : Finset ℕ} {A : HMat ℕ}
     : A.DP s → t ⊆ s → (∀ i ∈ t, color i = a)
       → IsFanFam ⊥ (W.η.ob (W.horiz E A)).full t A.diagonal (W.hdy E a A)
   fam_hdyAt (W : Coh) [W.Coords] (E : Curve) {a : Color} {s t : Finset ℕ} {A : HMat ℕ} {p h}
     : E.Good p → 0 ≤ h → A.DP s → t ⊆ s → (∀ i ∈ t, color i = a)
       → IsFanFam ⊥ ((W.place p).red h (W.horiz E A)).full t A.diagonal (W.hdyAt E a p h A)
-  spec_hjet_rect (W : Coh) [W.Coords] (E : Curve) {a : Color} {s t : Finset ℕ} {A : HMat ℕ} {p h}
-    : E.Good p → 0 ≤ h → A.DP s → t ⊆ s → (∀ i ∈ t, color i = a)
-      → ∀ (g : ℕ → (a.curve E).Point KB) (d : ℕ → ℝ),
-        (∀ i ∈ t, g i ∈ (a.curve E).dyadic)
-          → (W.place p).spec h (W.horiz E A) (t.sup fun i => W.hjet E a A i (g i) (d i))
-            = t.sup fun i => W.hjetAt E a p h A i (g i) (d i)
   cut_hjet
     {W V : Coh} [W.Coords] [V.Coords]
     (F : W.Map V) [F.Coords]
@@ -113,10 +103,6 @@ class HJetAPI : Prop where
   act_hjet (W : Coh) [W.Coords] (E : Curve) {a : Color} {s} {A B : HMat ℕ} {i m P}
     : A.DP s → B.DP s → A ≤ B → i ∈ s → color i = a → Adm (B - A) m → IsOfFinAddOrder P
       → ∀ b, (W.act E A B m).map (W.hjet E a A i P b) ≤ W.hjet E a B i P b
-  actAt_hjet
-    (W : Coh) [W.Coords] (E : Curve) {a : Color} {s} {A B : HMat ℕ} {i m P} (p : Nat.Primes) {h}
-    : 0 ≤ h → A.DP s → B.DP s → A ≤ B → i ∈ s → color i = a → Adm (B - A) m → IsOfFinAddOrder P
-      → ∀ b, (W.actAt E p h A B m).map (W.hjetAt E a p h A i P b) ≤ W.hjetAt E a p h B i P b
   mark_hjet
     (W : Coh) [W.Coords]
     (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
@@ -130,8 +116,8 @@ class HJetAPI : Prop where
       → ∀ b, (W.η.arr (W.deck E A t)).map (W.hjet E a A i P b) = W.hjet E a A i (P - Δ) b
 
 export HJetAPI
-  (reg_hjet hjet_le horiz_factor hjet_axis hjet_add_left hjet_add_right fam_hjet fam_hdy fam_hdyAt
-    spec_hjet_rect act_axis_im actAt_axis_im act_wall_matched actAt_wall_matched act_hjet actAt_hjet
+  (reg_hjet hjet_le horiz_factor hjet_axis hjet_add_left hjet_add_right fam_hdy fam_hdyAt
+    act_axis_im actAt_axis_im act_wall_matched actAt_wall_matched act_hjet
     mark_hjet deck_hjet)
 
 namespace Map

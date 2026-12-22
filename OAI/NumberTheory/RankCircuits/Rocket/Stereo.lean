@@ -24,7 +24,7 @@ lemma Arena.Tube.Carries.send_best
 
 namespace Archive
 variable (z : Archive)
-variable [PlaceAPI] [Rails] {s : Slot}
+variable [Rails] {s : Slot}
 
 /-- Match a loss all along. -/
 def Simulcast (l : Low s) (L : Loss z.Z) (M : Loss (z.Pool s)) : Prop :=

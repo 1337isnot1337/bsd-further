@@ -106,7 +106,7 @@ end Equipped
 
 
 /-- Cell payment inequality at any probability up to a quarter. -/
-theorem flute [Soundness] {t : f.Play} {l r : Side z} {X Y}
+theorem flute {t : f.Play} {l r : Side z} {X Y}
     (pair : f.Pair l r) (x : t.Presents l X) (y : t.Presents r Y)
     {p : z.G.R} (nn : 0 ≤ p) (le : p ≤ 1/4) {u v}
     (c : Cell f.ξ l.s r.s u v) :

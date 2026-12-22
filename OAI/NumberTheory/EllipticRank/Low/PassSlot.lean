@@ -82,7 +82,8 @@ theorem getTrayPage : TrayPage o.out where
     refine Sends.atHigh F.tune (@TrayPage.pour_more false z _ s p q q' m h1 h2 h3 h4 h5 h6) ?_
     aesop (rule_sets := [relay]) (config := { enableSimp := false })
 
-theorem getMaskPage : MaskPage o.out where
+omit [Pages z] in
+theorem getMaskPage [MaskPage z] : MaskPage o.out where
   emit_MM := by
     intro s p q x y m n A h1 h2 h3 h4 h5 h6 h7 h8 h9
     exact ((((F.pour s p q m).prod (F.pour s p q n)).image

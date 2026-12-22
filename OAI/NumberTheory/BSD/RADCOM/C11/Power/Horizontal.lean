@@ -135,24 +135,4 @@ lemma RealStep.agreement (h : RealStep f t σ w w' r r') : r'.Agrees w' t := by
     fun B m _ hx => (step B m _ hx).2.1,
     fun B m _ hm hx => (step B m _ hx).2.2 hm⟩
 
-omit [UPTheory] [D.Here] [Pack.Theory.{u}] [Coh.ChartTheory]
-
-@[expose] def Vis.grade (f : D.G.Fil γ) (v : Vis f.base) : Vis f.gr where
-  mem {I} _ _ _ B x := ((f.power I).toCol B).stack.Split x ∧
-    ∀ i, v.mem ((f.base.word I).colsCol B.I) (((f.power I).toCol B).pull i x)
-
-lemma Vis.Valid.grade {v : Vis f.base} (h : v.Valid w) (hg : w.Grades f σ w') :
-    (v.grade f).Valid w' where
-  reg {I} _ _ _ p B x hx :=
-    have hr := ((hg.toCol_same p B).iff x).mp hx
-    ⟨hr.1, fun i => h.reg (hr.2 i)⟩
-  inf {I} _ _ _ B x y hx hy := by
-    refine ⟨hx.1.inf hy.1, fun i => ?_⟩
-    rw [(hg.toCol_filters 0 B).valid.pull_inf i hx.1 hy.1]
-    exact h.inf (hx.2 i) (hy.2 i)
-  sup {I} _ _ _ B x y hx hy := by
-    refine ⟨hx.1.sup hy.1, fun i => ?_⟩
-    rw [(hg.toCol_filters 0 B).valid.pull_sup]
-    exact h.sup (hx.2 i) (hy.2 i)
-
 end OAI.NumberTheory.BSD.RADCOM.C11
