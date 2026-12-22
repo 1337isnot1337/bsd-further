@@ -49,24 +49,14 @@ Weaker raw lex condition used for extension: some pencil on
 each axis suffices. Intended for `Grid` domains.
 -/
 structure RawLexCut (X : HMat ℕ → C.Cut) : Prop extends F.Stable X where
-  axes {i}
-    : i ∈ F.supp
-      → ∃ (q : ℚ) (s t : T.A),
-        0 < q ∧ T.Pencil (q • HMat.diagId {i}) s t
-          ∧ ∀ u ∈ F.dom, F.Detect X u (u + q • HMat.diagId {i}) s t
+  axes : F.Axes fun u d s t => F.Detect X u (u + d) s t
 
 /--
 Weaker raw flat condition used for extension: some pencil on
 each axis suffices. Intended for `Grid` domains.
 -/
 structure RawFlatCut (X : HMat ℕ → C.Cut) : Prop extends F.Stable X where
-  axes {i}
-    : i ∈ F.supp
-      → ∃ (q : ℚ) (s t : T.A),
-        0 < q ∧ T.Pencil (q • HMat.diagId {i}) s t
-          ∧ ∀ u ∈ F.dom,
-            F.Detect X u (u + q • HMat.diagId {i}) s t ∧ F.Generate X (u + q • HMat.diagId {i})
-              (u + q • HMat.diagId {i} + q • HMat.diagId {i}) s t
+  axes : F.Axes fun u d s t => F.Detect X u (u + d) s t ∧ F.Generate X (u + d) (u + d + d) s t
 
 /--
 Pencil action with mono columns. Weaker than `Lex`;
