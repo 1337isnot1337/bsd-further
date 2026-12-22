@@ -134,11 +134,6 @@ def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
 section reindex
 variable (A₁ : Atlas I₁ Λ₁) (e : I₁ ≃ I) (s : Λ → Λ₁)
 
-def reindex : Atlas I Λ where
-  L i := (A₁.L (s i)).pull (rename e)
-  T i := (A₁.T (s i)).submatrix e.symm e.symm
-  isMat i := (A₁.isMat (s i)).pull_rename_equiv e (by ext; simp)
-
 end reindex
 
 section prod

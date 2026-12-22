@@ -201,10 +201,6 @@ namespace Increment
 variable (h : D.Increment E l u)
 include h
 
-omit [OrderBot L] [LenZero L] in
-lemma sortLe (hd : D.Sortable) : D.SortLe E l :=
-  SortLe.of_increment hd h.iff fun _ _ ↦ h.lower
-
 end Increment
 
 variable [MetricSpace L] [DistRank L] [IicComplete L]

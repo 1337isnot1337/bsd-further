@@ -23,9 +23,6 @@ variable {l l' : F.Link}
 
 namespace MapsLabel
 
-lemma same (h : l.MapsLabel L M) (h' : l.MapsLabel L M') : M.Same M' :=
-  ⟨h.tgt.symm.trans h'.tgt, fun s ↦ (h.proj s).symm.trans (h'.proj s)⟩
-
 lemma congr (h : l.MapsLabel L M) (hL : L.Same L') (hM : M.Same M') :
     l.MapsLabel L' M' := by
   induction hL using Label.Same.recRefl

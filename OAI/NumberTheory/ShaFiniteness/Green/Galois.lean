@@ -91,16 +91,6 @@ lemma mem_iff_fixed {z : ℂ} :
   obtain ⟨x,rfl⟩ := (e ▸ mem_adjoin_simple_self _ _ : z ∈ (⊥ : IntermediateField K ℂ))
   exact x.property
 
-/-- Invariants; no closure assumption needed. -/
-def invariants (s : Set AutC) : Amb where
-  carrier := {x | ∀ g ∈ s, g x = x}
-  zero_mem' := fun _ _ => map_zero _
-  one_mem' := fun _ _ => map_one _
-  add_mem' hx hy g hg := by rw [map_add, hx g hg, hy g hg]
-  mul_mem' hx hy g hg := by rw [map_mul, hx g hg, hy g hg]
-  inv_mem' _ hx g hg := by rw [map_inv₀, hx g hg]
-  algebraMap_mem' x g _ := by simp
-
 variable {L : Amb} {g h : AutC}
 
 lemma Fixes.mono (hg : Fixes g L) (e : K ≤ L) : Fixes g K :=

@@ -67,14 +67,6 @@ theorem ratio : Dilates u v (v.a/u.a) := by
   rw [d.scale]; exact d
 
 omit b in
-private theorem ofNat (p : HPrime) (k : ℤˢ) (e : 1 ≤ p.num ^ k) :
-    ∃ i : ℕˢ, p.num ^ k = p.num ^ i := by
-  have h : 1 < p.num := by trop
-  standardize with e h
-  have z : 0 ≤ k := (zpow_right_strictMono₀ h).le_iff_le.mp (by rwa [zpow_zero])
-  exact ⟨k.toNat, by rw [←zpow_natCast,Int.toNat_of_nonneg z]⟩
-
-omit b in
 theorem create {k : ℕˢ} (d : Dilates u v (p.num ^ k)) : Bond p u v := by
   have e : p.num ^ (k : ℤˢ) = p.num ^ k := by standardize; exact zpow_natCast ..
   refine ⟨k,?_,by simpa only [e]⟩

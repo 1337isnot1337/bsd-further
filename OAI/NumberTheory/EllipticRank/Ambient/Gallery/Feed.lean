@@ -68,10 +68,6 @@ lemma rc_combine (h : z.Feed x) (g : z.Feed y) :
     z.rc (z.combine x y) = (z.rc x).prod (z.rc y) :=
   z.press.prod_ingot h.fine g.fine
 
-lemma project {f} (h : z.Feed x) (a : z.Projects x y f) :
-    (z.rc x).image f = z.rc y :=
-  z.press.proj_ingot h.fine f (by standardize with a; exact a)
-
 end
 
 variable {I : NSA.Obj.{0}} [z.G.Small I] {W : I → z.Reg}

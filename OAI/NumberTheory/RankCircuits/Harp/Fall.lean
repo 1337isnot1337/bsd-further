@@ -17,11 +17,6 @@ namespace Harp
 
 variable {E : EC.Env}
 
-structure PencilPair (s : Rod E) (T H : Pick E) : Prop where
-  ne : Distinct T H
-  vivid : Vivid (probeLine s T)
-  mate : Vivid (probeLine s H)
-
 theorem dyed_probe_zero (T : Pick E) {I : NSA.Obj.{0}} (c : ToneSpace E ⟶ᵢ I) :
     Dyed c (probeLine 0 T) := by standardize; intros; rfl
 

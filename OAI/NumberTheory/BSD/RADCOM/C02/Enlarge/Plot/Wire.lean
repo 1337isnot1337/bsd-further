@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Full
@@ -77,10 +78,6 @@ lemma dist_run (w : Wire S T) (x y : W S) :
 lemma run_inf (w : Wire S T) (x y : W S) :
     w.run (x ⊓ y) = w.run x ⊓ w.run y := by
   simp [run, lstk_inf, Lat.act_inf]
-
-lemma run_sup (w : Wire S T) (x y : W S) :
-    w.run (x ⊔ y) = w.run x ⊔ w.run y := by
-  simp [run, lstk_sup, Lat.act_sup]
 
 lemma run_shift (w : Wire S T) (x : W S) (t) :
     w.run (shift x t) = shift (w.run x) t := by

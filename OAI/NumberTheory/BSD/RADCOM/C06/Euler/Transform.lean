@@ -31,12 +31,6 @@ lemma ep_over {D' : Set (HMat ℕ)}
     (F.over D').ep ν = F.ep ν :=
   (h.over hs hd hne).ep_congr hν h rfl fun _ _ => rfl
 
-lemma ep_slice (hs : S ⊆ F.supp) (hne : (F.slice S b).dom.Nonempty) (hu : u.On S) :
-    (F.slice S b).ep ν u = F.ep ν (u+b) :=
-  let g := h.slice hs hne
-  g.cone.eq_on (g.ink_ep hν) ((h.ink_ep hν).shift b)
-    (fun _ hw => (g.ep_eq hν hw).trans (h.ep_eq hν hw.2).symm) u hu
-
 lemma ep_pull (hq : FitsPull S F.supp Q) (hne : (F.pull S Q b).dom.Nonempty)
     (hu : u.On S) : (F.pull S Q b).ep ν u = F.ep ν (u.pull Q + b) :=
   let g := h.pull hq hne

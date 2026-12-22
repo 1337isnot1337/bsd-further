@@ -349,9 +349,5 @@ lemma Holds.contact_quote (h : z.Holds F) (t : τ) :
   apply (Money.cast_strictMono s.u).injective
   rw [← h.total, h.contact]
 
-lemma Holds.mem (h : z.Holds F) (o : Offer D) :
-    o ∈ z.m ↔ z.quote o.q ≤ o.v := by
-  rw [h.threshold, Set.mem_ofPred_eq, h.total, Money.cast_le]
-
 end Session
 end OAI.NumberTheory.BSD.RADCOM.Stamp

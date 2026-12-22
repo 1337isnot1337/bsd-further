@@ -19,9 +19,6 @@ abbrev Face := Finset (Wall ℤ)
 
 def Face.cost (F : Face) : HMat ℕ := ∑ p ∈ F, p.wt
 
-/-- All thicknesses are rational. -/
-def Face.Rational (F : Face) : Prop := ∀ ⦃p : Wall ℤ⦄, p ∈ F → RatReal p.t
-
 /-- Valid independent face for a wall domain. -/
 structure WallDom.IsFace (D : WallDom) (F : Face) : Prop where
   step ⦃p : Wall ℤ⦄ : p ∈ F → D.Step p

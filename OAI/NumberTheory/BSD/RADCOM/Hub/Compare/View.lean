@@ -123,11 +123,6 @@ lemma rk (x) : P.rk x = W.r (A.bun x) := by
   rw [Carpet.rk, ← v.len_cut, v.top]
   rfl
 
-include v in
-lemma total (x) : P.total x = W.d (A.bun x) := by
-  have h : P.Reg (⊤ : P.Cut x) := (P.full x).top
-  rw [Carpet.total, ← v.deg h, v.top, Anchors.top, Anchors.host, W.deg_full]
-
 def back (x : Expr I) : W.G.Cut → P.Cut x := Function.invFun v.cut
 
 lemma back_cut (u : P.Cut x) : v.back x (v.cut u) = u :=

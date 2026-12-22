@@ -69,18 +69,5 @@ def Cyl : Prop :=
         ((f.D (P.box A B)).interval (a * b' ⊔ a' * b) (a' * b')).H t
           = ((d.D A).interval a a').H t * (len b' - len b)
 
-/--
-Spectator stability of pressure on intervals, against visible targets.
-The lifted target for x is the cylinder `x*b' ⊔ a'*b`.
--/
-def Spec (vis : S.F → G.Cut → Prop) : Prop :=
-  ∀ {A B a a' b b'},
-    d.Reg A a → d.Reg A a' → a ≤ a' → e.Reg B b → e.Reg B b' → b ≤ b'
-      → ∀ {κ : Type} [Fintype κ] (p : Pens κ G.Cut),
-        p.Nonneg → (∀ i, p.tgt i ∈ Icc a a') → (∀ i, vis A (p.tgt i))
-          → ∀ t,
-            (f.D (P.box A B)).PBetween (a * b' ⊔ a' * b) (a' * b') (p.map (· * b' ⊔ a' * b)) t
-              = (d.D A).PBetween a a' p t * (len b' - len b)
-
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

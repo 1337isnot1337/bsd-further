@@ -300,19 +300,6 @@ lemma IsMat.pull_rename [DecidableEq J] (h : IsMat L T) (f : I → J) :
   rw [rename_eq_aff]
   exact h.pull_aff ..
 
-lemma IsMat.pull_rename_equiv (h : IsMat L T) {S : Matrix J J ℤ} (e : I ≃ J)
-    (he : S.submatrix e e = T) :
-    IsMat (L.pull (rename e)) S := by
-  classical
-  let A := (1 : Matrix J J ℤ).submatrix e id
-  have ha : S = Aᵀ * T * A := by
-    ext i j
-    obtain ⟨i,rfl⟩ := e.surjective i
-    obtain ⟨j,rfl⟩ := e.surjective j
-    simp [A, Matrix.mul_apply, Matrix.one_apply, ← he]
-  rw [ha]
-  exact h.pull_rename e
-
 end
 
 lemma isMat_outer_sum_block {L₁ : Line (mp I)} {L₂ : Line (mp J)}

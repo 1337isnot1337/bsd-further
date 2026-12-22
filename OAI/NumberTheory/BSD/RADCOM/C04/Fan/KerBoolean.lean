@@ -178,30 +178,7 @@ theorem upper (hu : KerStable lo hi x u) : KernelPart u hi (fun i => u ⊔ x i) 
   univ := by rw [h.upper_kerSet hu, h.univ, sup_eq_left.mpr hu.mem.1]
   sup i := by rw [h.upper_kerSet hu]; exact ((h.pair i).upper (hu.splits i)).sup
 
-theorem stable_upper_iff (hu : KerStable lo hi x u)
-    : KerStable u hi (fun i => u ⊔ x i) v ↔ KerStable lo hi x v ∧ u ≤ v := by
-  constructor
-  · intro hv
-    refine ⟨⟨⟨hu.mem.1.trans hv.mem.1, hv.mem.2⟩, fun i => ?_⟩, hv.mem.1⟩
-    have hh := hv.splits i
-    rw [h.upper_kerSet hu] at hh
-    exact ((hu.splits i).join_iff.mp hh).1
-  · rintro ⟨hv, hle⟩
-    refine ⟨⟨hle, hv.mem.2⟩, fun i => ?_⟩
-    rw [h.upper_kerSet hu]
-    exact (hu.splits i).join_iff.mpr ⟨hv.splits i, hle⟩
-
 end KernelPart
-
-/-- To verify a cylinder formula for all sets one may verify on singletons. -/
-theorem kerSet_preimage {y : H → L} (f : G → H) (he : ∀ j, kerSet hi x (f ⁻¹' {j}) = y j) (s)
-    : kerSet hi x (f ⁻¹' s) = kerSet hi y s := by
-  refine eq_of_forall_le_iff fun u => ?_
-  simp only [le_kerSet_iff, ← he, mem_preimage, mem_singleton_iff]
-  exact ⟨
-    fun ⟨h, k⟩ => ⟨h, fun j hj => ⟨h, fun i e => k i (e ▸ hj)⟩⟩,
-    fun ⟨h, k⟩ => ⟨h, fun i hs => (k _ hs).2 i rfl⟩
-  ⟩
 
 section Coarsen
 
@@ -210,12 +187,6 @@ variable
   (h : KernelPart lo hi x)
   {y : H → L} (f : G → H) (he : ∀ j, kerSet hi x (f ⁻¹' {j}) = y j)
 include h he
-
-theorem KernelPart.coarsen : KernelPart lo hi y where
-  le := h.le
-  mem j := he j ▸ h.mem_kerSet _
-  univ := by rw [← kerSet_preimage f he, preimage_univ, h.univ]
-  sup j := by rw [← he, ← kerSet_preimage f he, preimage_compl]; exact (h.compl _).sup
 
 end Coarsen
 

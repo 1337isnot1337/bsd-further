@@ -58,12 +58,5 @@ structure UltraLink (l : F.UPLink) (d : ∀ i, Chart (w i).columnShell V) (c : C
 
 variable [Nonempty V]
 
-opaque ultraChoice (l : F.UPLink) (d : ∀ i, Chart (l.src i).columnShell V)
-    : {c : Chart l.tgt.columnShell V
-      // (∃ c : Chart l.tgt.columnShell V, UltraLink l d c) → UltraLink l d c} := by
-  have : Nonempty (Chart l.tgt.columnShell V) :=
-    ⟨⟨fun _ => ⟨fun _ => False, fun _ => Classical.ofNonempty⟩⟩⟩
-  exact ⟨Classical.epsilon (UltraLink l d), fun h => Classical.epsilon_spec h⟩
-
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

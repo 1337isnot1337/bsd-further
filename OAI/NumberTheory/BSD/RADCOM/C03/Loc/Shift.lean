@@ -106,9 +106,6 @@ theorem shiftCut_mul (U V : W.C.Cut) :
 @[simp, wt] theorem tgt_shiftArr (f) : (v.shiftArr t f).tgt = v.shift t f.tgt :=
   tgt_mul ..
 
-theorem shiftArr_on (hf : f :ₒ A ⟶ B) :
-    v.shiftArr t f :ₒ v.shift t A ⟶ v.shift t B := by wt
-
 theorem shiftCut_full (A : W.C.Ob) :
     v.shiftCut t A.full = (v.shift t A).full :=
   (full_mul ..).symm
