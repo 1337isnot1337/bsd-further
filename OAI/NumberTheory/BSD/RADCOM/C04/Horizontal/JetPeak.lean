@@ -404,28 +404,31 @@ private lemma shines (p : Prism E w R W σs x t f) (hw : 1 ≤ w)
         rw [redArr, Place.bredArr, front_back, ← back_comp, hz j (not_lt.mp hj), Ob.back_zero_arr]
         rfl
 
-public theorem provideBeacon [JetRowThm] [PeakAPI] :
-    JetBeacon where
-  lamps W _ E := by
-    obtain ⟨R,hR,h⟩ := prisms W E
-    refine ⟨max 1 (max (4*R) E.jetCostC), le_max_left .., ?_⟩
-    intro D _ _
-    let F := NF.adjoin (Set.finite_singleton kbRootI.val) ⊔
-      Finset.univ.sup (fun g : E.grid D => E.pointField g.val)
-    have hi : kbRootI.val ∈ F :=
-      (NF.adjoin_le (F := F) _).mp le_sup_left rfl
-    have hF (g : E.grid D) : g.val ∈ E.rational F :=
-      E.rational_mono (le_sup_of_le_right (Finset.le_sup
-        (f := fun g : E.grid D => E.pointField g.val) (Finset.mem_univ g)))
-        (E.rational_pointField _)
-    choose σs hσ using fun s : Sector F none => Emb.av_surjective s.lift
-    refine ⟨Sector F none, inferInstance, inferInstance, AV.zone,
-      fun s => chart E D (σs s), fun _ _ ne => AV.zone_disjoint ne, AV.sup_zone,
-      fun t w hw => ?_⟩
-    have hw' := zero_lt_one.trans_le hw
-    obtain ⟨ι,_,x,hx⟩ := net (div_pos hR (Real.sqrt_pos.2 hw'))
-    obtain ⟨f,p⟩ := h w hw' F σs hi hσ x hx t
-    exact shines E W p hw ((le_max_left ..).trans (le_max_right ..))
-      ((le_max_right ..).trans (le_max_right ..)) hF
+public theorem provideBeacon [JetRowThm] [PeakAPI] (W : Coh) [W.Coords] (E : Curve) :
+    ∃ J : ℝ, 1 ≤ J ∧ ∀ D : ℕ, [NeZero D] → E.grid D ≤ E.dyadic →
+      ∃ (σ : Type) (_ : Fintype σ) (_ : Nonempty σ) (Z : σ → Zone none)
+        (c : σ → Chart (E.grid D) D),
+        Pairwise (Function.onFun Disjoint Z) ∧ Finset.univ.sup Z = ⊤ ∧
+          ∀ t w : ℝ, 1 ≤ w → Shines J Z c w (jetLamp W E D t w) := by
+  obtain ⟨R,hR,h⟩ := prisms W E
+  refine ⟨max 1 (max (4*R) E.jetCostC), le_max_left .., ?_⟩
+  intro D _ _
+  let F := NF.adjoin (Set.finite_singleton kbRootI.val) ⊔
+    Finset.univ.sup (fun g : E.grid D => E.pointField g.val)
+  have hi : kbRootI.val ∈ F :=
+    (NF.adjoin_le (F := F) _).mp le_sup_left rfl
+  have hF (g : E.grid D) : g.val ∈ E.rational F :=
+    E.rational_mono (le_sup_of_le_right (Finset.le_sup
+      (f := fun g : E.grid D => E.pointField g.val) (Finset.mem_univ g)))
+      (E.rational_pointField _)
+  choose σs hσ using fun s : Sector F none => Emb.av_surjective s.lift
+  refine ⟨Sector F none, inferInstance, inferInstance, AV.zone,
+    fun s => chart E D (σs s), fun _ _ ne => AV.zone_disjoint ne, AV.sup_zone,
+    fun t w hw => ?_⟩
+  have hw' := zero_lt_one.trans_le hw
+  obtain ⟨ι,_,x,hx⟩ := net (div_pos hR (Real.sqrt_pos.2 hw'))
+  obtain ⟨f,p⟩ := h w hw' F σs hi hσ x hx t
+  exact shines E W p hw ((le_max_left ..).trans (le_max_right ..))
+    ((le_max_right ..).trans (le_max_right ..)) hF
 
 end OAI.NumberTheory.BSD.RADCOM.JetProof

@@ -142,7 +142,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
-import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetPeak
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.KitProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
@@ -354,10 +353,6 @@ import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Tiles
 import OAI.NumberTheory.BSD.RADCOM.C13.Match.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.LocalKit
-import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Output
-import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Stabilize
-import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Proof
-import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Impact
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Final
 import OAI.NumberTheory.BSD.RADCOM.C14.Drum.PrimitiveProof
@@ -366,7 +361,7 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Drum.SurvivalProof
 import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Wave
 import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Dictionary
 import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Paired
-import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Service
+import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Affordable
 import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Redeem
 import OAI.NumberTheory.BSD.RADCOM.C14.Packets.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Rigidity
@@ -374,8 +369,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Final
 import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Collision
 import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Shelf.Provider
-import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Placement
-import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Ridge
 import OAI.NumberTheory.BSD.RADCOM.C15.AlignProof
 import OAI.NumberTheory.BSD.RADCOM.C15.StageProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Kit
@@ -922,12 +915,11 @@ theorem Join.C14.DrumAPI : C14.DrumAPI :=
 theorem Join.C14.StageExit : C14.StageExit :=
   from_providers C14.Stage.assembly C14.Duo.api Join.Sheet.BackAPI Join.C14.DrumAPI
     C14.Duo.paired Cones.pairedThm C14.Packets.providePacketAPI Join.Coh.BackLocal
-    C14.Terrain.shale C14.Terrain.climb C14.Stage.Shelf.supply Join.Mix.PacketAPI
-    Join.Mix.MarkerAPI Mix.displaceAPI C13.Match.comparison Pen.steps Join.JetLaw
-    Coh.Folding.affordableAPI Join.Coh.JetShortenAPI Coh.Book.encAPI HeckeWeil.AR.strikeAPI
-    JetProof.provideBeacon Join.JetRowThm Peak.peaks cubeLaw unaryStable jetDivision
-    Join.Unary Join.UnaryCover Curve.BandChange.basis Curve.Lattes.api C14.Beacon.lit
-    Coh.Folding.arch C14.Beacon.flame C14.Beacon.seeds C14.stabilize
+    C14.Stage.Shelf.supply Join.Mix.PacketAPI Join.Mix.MarkerAPI Mix.displaceAPI
+    C13.Match.comparison Pen.steps Join.JetLaw Coh.Folding.affordableAPI
+    Join.Coh.JetShortenAPI Coh.Book.encAPI HeckeWeil.AR.strikeAPI Join.JetRowThm Peak.peaks
+    cubeLaw unaryStable jetDivision Join.Unary Join.UnaryCover Curve.BandChange.basis
+    Curve.Lattes.api
 
 theorem Join.Mix.AlignAPI : Mix.AlignAPI :=
   from_providers alignAPI Join.Sheet.BackAPI Join.LitMult.Arithmetic LitKernel.singleWall
