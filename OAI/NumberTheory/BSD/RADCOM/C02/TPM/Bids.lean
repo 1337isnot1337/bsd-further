@@ -5,7 +5,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Spine
 public import OAI.NumberTheory.HeckeWeil.T.Norm.Mass
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Ice
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Thermal
+import OAI.NumberTheory.HeckeWeil.T.Core.Marginal
 import OAI.NumberTheory.HeckeWeil.T.Extract.Descend
+import OAI.NumberTheory.HeckeWeil.T.Extract.Minor
+import OAI.NumberTheory.HeckeWeil.T.Norm.Toll
 import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
 
 /-!
@@ -50,7 +53,7 @@ structure Fair (p : Book E F) : Prop where
     {X Y : Type} [Finite X] [Finite Y]
     {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A)
     (T)
-    : p.val M (mv (A.map e) T) ≤ p.val L T + C.feeOp (A.map e)
+    : p.val M (mv (A.map e) T) ≤ p.val L T + C.columnFee (A.map e)
   move {X Y : Type} [Finite X] [Finite Y] (L : Layout E Y) (a b : E) (T)
     : p.val ((Layout.atom b X).prod L) T
       ≤ p.val ((Layout.atom a X).prod L) T + ↑(H.dist a b * Real.log (Nat.card X))
@@ -110,7 +113,7 @@ lemma iso {L : Layout E X} {M : Layout E Y} {T U} (e : X ≃ Y)
 lemma stable {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (ha : IsLocal L M A)
     {Z : Type} [Finite Z] [DecidableEq Z] (N : Layout E Z) (T) :
     p.val (M.prod N) (mv (A.map e ⊗ₖ (1 : Matrix Z Z F)) T) ≤
-      p.val (L.prod N) T + C.feeOp (A.map e) := by
+      p.val (L.prod N) T + C.columnFee (A.map e) := by
   have b := h.free (ha.kron (.one N)) T
   rw [show (A ⊗ₖ (1 : Matrix Z Z K)).map e =
       A.map e ⊗ₖ (1 : Matrix Z Z F) by ext; simp [Matrix.one_apply, apply_ite e]] at b
@@ -155,38 +158,12 @@ lemma minor {w : ℝ} {q} (hq : Minor p w q) : Fair H e C q where
     · intro i
       rw [← eq i]; rfl
 
-lemma bits (hc : ¬C.arch) {L : Layout E X} {M : Layout E Y} {B}
-    (hb : Box (M.prod L).view B) (T) :
-    p.val M (fun y => ∑ᶠ x, B.indicator (fun _ => T x) (y, x)) ≤ p.val L T := by
-  let A : Matrix Y X K := Matrix.of fun y x => B.indicator (fun _ => 1) (y, x)
-  have e : (fun y => ∑ᶠ x, B.indicator (fun _ => T x) (y, x)) = mv (A.map e) T := by
-    ext y
-    unfold mv
-    refine finsum_congr fun x => ?_
-    by_cases d : (y, x) ∈ B <;> simp [A, d]
-  rw [e]
-  refine (h.free (A := A) (box_pure hb) T).trans (add_le_of_nonpos_right ?_)
-  refine C.feeOp_ultra hc fun y x => ?_
-  by_cases d : (y, x) ∈ B <;> simp [A, d]
-
-theorem val_mv
-    (hd : DenseArch e C)
-    {r w} (hw : 0 ≤ w) (hm : Minor r w p)
-    {L : Layout E X} {M : Layout E Y} {A : Matrix Y X F} (ha : IsLocal L M A)
-    (T)
-    : p.val M (mv A T) ≤ p.val L T + C.feeOp A := by
-  by_cases hc : C.arch
-  · obtain ⟨_, _, hd, cs⟩ := hd hc
-    refine ha.induction e hd
-      (P := fun B => p.val M (mv B T) ≤ p.val L T + C.feeOp B)
-      ?_
-      (fun _ e => h.free e T)
-    have cq : Continuous (p.val M) :=
-      continuous_of_sum_rule cs hw (hm.soft M) fun _ _ => (h.val_smul ..).le
-    refine isClosed_le (cq.comp ?_) (continuous_const.add (Tariff.continuous_feeOp cs))
-    let := Fintype.ofFinite X
-    exact continuous_pi fun y => by simp_rw [mv_apply]; fun_prop
-  · refine ultra_mv hw ?_ hm.soft h.scalar (h.bits hc) ha T
+/-- Each marginal cell of a tensor power is a box on which the local matrix is
+constant. Restricting to a cell only deletes entries from each column. -/
+theorem val_mv {r w} (hw : 0 ≤ w) (hm : Minor r w p)
+    {L : Layout E X} {M : Layout E Y} {A : Matrix Y X F} (ha : IsLocal L M A) (T) :
+    p.val M (mv A T) ≤ p.val L T + C.columnFee A := by
+  have ht : Times p := by
     refine ⟨h.iso, hm.mul, ?_⟩
     intro X _ _ L
     refine
@@ -195,6 +172,59 @@ theorem val_mv
     intro a x y
     rw [Subsingleton.elim x y]
     simp
+  let := Fintype.ofFinite X
+  refine le_of_counts (Y × X) w fun n => ?_
+  let V := (M.prod L).view
+  let g (z : (Fin n → Y) × (Fin n → X)) : Fin n → Y × X := fun i => (z.1 i, z.2 i)
+  let B (m : Marginal V n) := g ⁻¹' m.cell
+  let a (m : Marginal V n) := ∏ i, A (m.rep i).1 (m.rep i).2
+  let R (m : Marginal V n) : Matrix (Fin n → Y) (Fin n → X) K :=
+    Matrix.of fun y x => (B m).indicator (fun _ => 1) (y, x)
+  have col (m : Marginal V n) (x : Fin n → X) :
+      a m • (fun y => (R m).map e y x) =
+        {y | (y, x) ∈ B m}.indicator (tpi (fun i y => A y (x i))) := by
+    ext y
+    by_cases hy : (y, x) ∈ B m
+    · rw [Set.indicator_of_mem (show y ∈ {z | (z, x) ∈ B m} from hy)]
+      simp only [Set.indicator_of_mem hy, R, Matrix.map_apply, Matrix.of_apply, map_one,
+        Pi.smul_apply, smul_eq_mul, mul_one]
+      exact ((Marginal.same (x := g (y, x)) hy).pure ha).symm
+    · simp [R, hy]
+  have eq : tpow (mv A T) n = ∑ m, a m • mv ((R m).map e) (tpow T n) := by
+    rw [show tpow (mv A T) n = mv (tpiMat (fun _ : Fin n => A)) (tpow T n) from
+      (mv_pi _ _).symm]
+    ext y
+    simp only [mv_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    let d := marginal V (g (y, x))
+    rw [Finset.sum_eq_single d]
+    · have hx : (y, x) ∈ B d := rfl
+      rw [← mul_assoc, show a d * (R d).map e y x = _ from congrFun (col d x) y,
+        Set.indicator_of_mem (show y ∈ {z | (z, x) ∈ B d} from hx)]
+      rfl
+    · intro m _ hm
+      simp [R, show (y, x) ∉ B m from Ne.symm hm]
+    · simp
+  rw [← ht.val_tpow, eq]
+  refine (hm.soft _ _).trans ((OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card
+    hw ?_).trans (add_le_add le_rfl (WithBot.coe_le_coe.mpr
+      (mul_le_mul_of_nonneg_left (Marginal.log_le V n) hw))))
+  intro m
+  rw [nsmul_add, ← ht.val_tpow]
+  have hb : Box ((M.pow n).prod (L.pow n)).view (B m) :=
+    m.box.pull fun _ _ _ e i => ⟨e.1 i, e.2 i⟩
+  refine (h.scalar ..).trans ((add_le_add (h.free (A := R m) (box_pure hb) _) le_rfl).trans ?_)
+  rw [add_assoc]
+  refine add_le_add le_rfl ?_
+  rw [C.feeOp_eq]
+  refine C.toll_add_le fun x => ?_
+  rw [Pi.zero_apply, WithBot.coe_zero, zero_add, C.marks_zero_score, add_comm,
+    ← C.mass_smul, col]
+  refine (C.mass_project ..).trans ?_
+  rw [C.mass_pi]
+  simpa using Finset.sum_le_sum (s := Finset.univ)
+    (fun i => fun _ => (C.feeOp_le A _).mp le_rfl (x i))
 
 end Fair
 
@@ -289,7 +319,9 @@ lemma submul (hw : 0 ≤ w) {Y : Type} [Finite Y] (L : Layout E X) (M : Layout E
   rw [bid, H.val_tmul, ← e, Tariff.mass_tmul, add_add_add_comm]
   exact le_rfl
 
-lemma fair (hc : C.c ≤ w) : Fair H e C p := by
+lemma fair (hc : C.c ≤ w)
+    (hm : ∀ {X Y : Type} [Finite X] [Finite Y] (A : Matrix Y X F) (T),
+      C.mass (mv A T) ≤ C.mass T + C.columnFee A) : Fair H e C p := by
   have hw := C.c_nonneg.trans hc
   refine {upper := ?_, scalar := ?scale, move := ?move, free := ?lin, burst := ?burst}
   · intro X _ L T
@@ -321,7 +353,7 @@ lemma fair (hc : C.c ≤ w) : Fair H e C p := by
     rw [e]
     refine (le_bid ..).trans ?_
     rw [bid, bid, ← e, add_assoc]
-    refine add_le_add ?_ (C.mass_mv ..)
+    refine add_le_add ?_ (hm ..)
     let := Fintype.ofFinite X
     let := Fintype.ofFinite Y
     have hs : (L.prod M).Local (M.prod L) Prod.swap := fun _ _ _ g => ⟨g.2,g.1⟩
@@ -385,8 +417,7 @@ lemma mass_le (hc : C.c + C.c ≤ w) (L : Layout E X) (T) :
   rw [H.val_eq_real L h, WithBot.coe_nonneg]
   exact H.nonneg L V
 
-lemma shape (hw : 0 < w) (hc : C.c + C.c ≤ w) : Shape p w := by
-  have hf := fair H e C ((le_add_of_nonneg_right C.c_nonneg).trans hc)
+lemma shape (hw : 0 < w) (hc : C.c + C.c ≤ w) (hf : Fair H e C p) : Shape p w := by
   refine ⟨hw, softBook H e C hw.le, ?_, fun e h => hf.pull h e.injective,
     submul H e C hw.le⟩
   let L := Layout.subsingle E Unit
@@ -526,7 +557,7 @@ lemma bundle (hd : ∀ x y, H.dist x y = dist x y) {p q w}
     val_smul L a T := by rw [← v.scalar, h.val_smul]
     mono_kernel hf hi e := by
       obtain ⟨A,ha,hf,rfl⟩ := v.kernel t hf hi e
-      exact (h.val_mv (arch_dense _ _ _) hw hm ha _).trans (add_le_of_nonpos_right hf)
+      exact (h.val_mv hw hm ha _).trans (add_le_of_nonpos_right hf)
     binary _ _ := by
       refine ⟨w * Real.log (Fintype.card Bool), fun L _ T U => ?_⟩
       let f (b : Bool) := if b then T else U
@@ -571,8 +602,9 @@ public lemma bid_for [Zero E] (hd : ∀ x y, H.dist x y = dist x y)
   have cw := lt_of_le_of_lt (le_add_of_nonneg_left nn) hw
   have cn := (C).c_nonneg
   have wn := lt_of_le_of_lt (add_nonneg cn cn) cw
-  obtain ⟨q, hq, h⟩ := (Pan.shape H ι C wn cw.le).exists_minor L (ι ∘ T)
-  have hf := (Pan.fair H ι C ((le_add_of_nonneg_right cn).trans cw.le)).minor hq
+  have fair := Pan.fair H ι C ((le_add_of_nonneg_right cn).trans cw.le) (v.mass_mv t)
+  obtain ⟨q, hq, h⟩ := (Pan.shape H ι C wn cw.le fair).exists_minor L (ι ∘ T)
+  have hf := fair.minor hq
   obtain ⟨r,hr⟩ := bundle H σ₀ v t hd hf wn.le hq
   refine ⟨r, fun A B g => ?_⟩
   rw [hr] at g

@@ -120,7 +120,7 @@ lemma pure_upper {L : Layout E X} {T : X → K} (hT : L.Pure T) :
   have e : mv A 1 = T := by ext; simp [mv_apply, A]
   have g := h.val_mv ha 1
   rw [e, h.times.one, zero_add] at g
-  exact g.trans ((C.feeOp_bound _).trans (C.mass_equiv (Equiv.prodUnique X Unit) T).le)
+  exact g.trans ((C.feeOp_le ..).mpr fun _ => le_rfl)
 
 lemma atom_upper (a : E) (T : X → K) : p.val (Layout.atom a X) T ≤ C.mass T :=
   h.pure_upper (Layout.at_atom a T).pure

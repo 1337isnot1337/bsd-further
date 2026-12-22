@@ -51,7 +51,7 @@ structure Rules (C : Tariff K) (p : Book E K) : Prop where
     {X Y : Type} [Finite X] [Finite Y]
     {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A)
     (T)
-    : p.val M (mv A T) ≤ p.val L T + C.feeOp A
+    : p.val M (mv A T) ≤ p.val L T + C.columnFee A
   move {X Y : Type} [Finite X] [Finite Y] (L : Layout E Y) (a b : E) (T)
     : p.val ((Layout.atom b X).prod L) T
       ≤ p.val ((Layout.atom a X).prod L) T + ↑(dist a b * Real.log (Nat.card X))
@@ -75,7 +75,7 @@ def Rules.price {p : Book E K} (h : Rules C p) (d : Direct C p) : Price E C wher
   val_eq_bot := h.val_eq_bot
   val_tmul := h.val_tmul
   val_smul := h.val_smul
-  val_mv ha T := by rw [← Tariff.feeOp]; exact h.val_mv ha T
+  val_mv ha T := by rw [← Tariff.columnFee]; exact h.val_mv ha T
   direct := d.rule
   move := h.move
 
@@ -86,7 +86,7 @@ lemma Price.rules (P : Price E C) : Rules C P.book where
   val_eq_bot := P.val_eq_bot
   val_tmul := P.val_tmul
   val_smul := P.val_smul
-  val_mv ha T := by rw [Tariff.feeOp]; exact P.val_mv ha T
+  val_mv ha T := by rw [Tariff.columnFee]; exact P.val_mv ha T
   move := P.move
 
 lemma Price.direct_book (P : Price E C) : Direct C P.book := ⟨P.direct⟩
@@ -112,15 +112,6 @@ lemma log_natCard_nonneg (I : Type) : 0 ≤ Real.log (Nat.card I) := by
 /-- Just charge mass, ignoring geometry. -/
 def Tariff.massBook (C : Tariff K) (E : Type) : Book E K where
   val _ T := C.mass T
-
-lemma Tariff.massRules (C : Tariff K) (E : Type) [NormedAddCommGroup E] :
-    Rules C (C.massBook E) where
-  val_eq_bot := C.mass_eq_bot
-  val_tmul _ _ := C.mass_tmul
-  val_smul _ := C.mass_smul
-  val_mv _ T := C.mass_mv _ T
-  move _ _ _ _ := le_add_of_nonneg_right
-    (WithBot.coe_nonneg.mpr (mul_nonneg dist_nonneg (log_natCard_nonneg _)))
 
 namespace Rules
 
@@ -153,7 +144,7 @@ lemma coe_real (L : Layout E X) {T} (hT : T ≠ 0) : ↑(p.real L T) = p.val L T
 lemma real_zero (L : Layout E X) : p.real L 0 = 0 := by rw [Book.real, h.val_zero]; rfl
 
 lemma mono_mv {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K}
-    (hA : IsLocal L M A) (ha : C.feeOp A ≤ 0) (T) :
+    (hA : IsLocal L M A) (ha : C.columnFee A ≤ 0) (T) :
     p.val M (mv A T) ≤ p.val L T :=
   (h.val_mv hA T).trans (add_le_of_nonpos_right ha)
 

@@ -73,12 +73,6 @@ lemma Fold.vbound (h : Fold p s w) (hv : V.supp ⊆ s) (T : I → X → K) :
   rw [Book.vval, View.expand_sum]
   exact h.bound (V.supp_layout.subset.trans hv) _
 
-lemma Crude.vbound (h : Crude p s w) (hv : V.supp ⊆ s) (T : I → X → K) {c}
-    (hb : ∀ i, p.vval V (T i) ≤ c) :
-    p.vval V (∑ i, T i) ≤ c + ↑(w * Real.log (Nat.card I)) := by
-  rw [Book.vval, View.expand_sum]
-  exact h.bound (V.supp_layout.subset.trans hv) _ hb
-
 lemma Split.vdirect (h : Split p s w) (hv : V.supp ⊆ s)
     {T : I → X → K} (hd : DisjointFamily s V T) :
     p.vval V (∑ i, T i) = soft w (fun i => p.vval V (T i)) := by
@@ -120,9 +114,10 @@ lemma Split.ghz (h : Split p s w) (r : Rules C p) (T : I → K) :
   congr 1; ext x; by_cases e : x = i <;> simp [e]
 
 lemma Rules.vval_tag_le (h : Rules C p) (s : Finset E) (V : View E X) (T : I → X → K) :
-    p.vval V (∑ i, T i) ≤ p.tag s V T + ↑(s.card * C.c * Real.log (Nat.card I)) := by
-  have b := h.drop_copies s (Prod.fst : I × X → I) (V.comap Prod.snd) (Function.uncurry T)
-  rw [bot_sup_eq, h.vval_comap] at b
+    p.vval V (∑ i, T i) ≤ p.tag s V T := by
+  have b := h.vmono (V := V.comap (Prod.snd : I × X → X)) (W := (ghzView s I).prod V)
+    le_sup_right (Function.uncurry T)
+  rw [h.vval_comap] at b
   rw [show ∑ i, T i = View.push Prod.snd (Function.uncurry T) by ext; simp [View.push_snd]]
   exact b
 
@@ -141,16 +136,12 @@ lemma Split.tag (h : Split p s w) (r : Rules C p) (hv : V.supp ⊆ s) (T : I →
       simpa only [Set.mem_ofPred_eq] using Set.mem_of_indicator_ne_zero ne
     exact ⟨x, by rw [e]⟩
 
-lemma Split.crude (h : Split p s w) (r : Rules C p) (hw : 0 ≤ w) :
-    Crude p s (w + s.card * C.c) := by
-  refine ⟨add_nonneg hw (mul_nonneg (by positivity) C.c_nonneg), ?_⟩
-  intro X J _ _ L hL T c hb
-  have ht := r.vval_tag_le s L.view T
-  rw [h.tag (V := L.view) r hL] at ht
-  simp only [r.vval_view] at ht
-  apply ht.trans
-  rw [Nat.card_eq_fintype_card, add_mul, WithBot.coe_add, ← add_assoc]
-  exact add_le_add (OAI.NumberTheory.ExtendedRiemannHypothesis.soft_le_add_log_card hw hb) le_rfl
+lemma Split.fold (h : Split p s w) (r : Rules C p) (hw : 0 ≤ w) : Fold p s w := by
+  refine ⟨hw, ?_⟩
+  intro X J _ _ L hL T
+  have b := r.vval_tag_le s L.view T
+  rw [h.tag (V := L.view) r hL] at b
+  simpa only [r.vval_view] using b
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
