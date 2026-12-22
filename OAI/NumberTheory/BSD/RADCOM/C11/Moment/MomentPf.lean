@@ -2,7 +2,10 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.CToE
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Proof
-public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Passage
+public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.PassagePf
+public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.Closure
+import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ProbePf
+import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber.Moment
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Add
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
@@ -37,8 +40,11 @@ private theorem Corridor.Valid.symm
 
 end Moment
 
-public theorem cToE [Spectrum.Theorem] [ProbeTheorem] [ChamberTheorem] [PassageTheorem]
-    [CorridorTheorem] [Album.CylinderTheorem] [Album.ThinTheorem] [Chart.FreeTheory] : CToE where
+/-- For each word, a valid corridor and its trial passages give the moment bound.
+The album construction uses these bounds and the grade laws to build the frames. -/
+public theorem cToE [Spectrum.Theorem] [Album.CylinderTheorem] [Album.ThinTheorem]
+    [CostBound] [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}]
+    [Label.ColumnShift.API] [C11EC.IncidenceFacts] [C11EC.PathFacts] : CToE where
   exists_frames hu hs hw hl _ _ _ hq _ ha hb _ _ _ _ card := by
     choose labels tagged corr shear using
       Spectrum.Theorem.exists_label hw.cen hw.unc.toLaw hl.coupled hq.rich
@@ -49,7 +55,7 @@ public theorem cToE [Spectrum.Theorem] [ProbeTheorem] [ChamberTheorem] [PassageT
     have hc := corr I
     have hshear := shear I
     have := FreeUl.of_nat hu
-    have hr := ProbeTheorem.valid hu hs hw I
+    have hr := corridor_valid I hu hs hw
     have hlaw : MeasurePreserving Prod.snd J.law J.snd.law :=
       ⟨measurable_snd, (Label.law_map J measurable_snd).symm⟩
     have hg := hl.coupled.grade.gradeLaw.piSum I
@@ -57,7 +63,7 @@ public theorem cToE [Spectrum.Theorem] [ProbeTheorem] [ChamberTheorem] [PassageT
     have grade := hg.comp hlaw
     refine ⟨?_, hc.mass, grade⟩
     intro ε hε
-    refine ChamberTheorem.claim grade ?_ ?_ hr.symm ?_ ?_
+    refine Chamber.claim grade ?_ ?_ hr.symm ?_ ?_
     · let a : PairChannel I := (Channel.ofInt ε, 0)
       have hm := (hc.theta ones fstDir ⟨1, 0, by simp⟩ (FreeAbelianGroup.of a)).integrable
       simpa [a, zipChannel] using! hm
@@ -67,10 +73,10 @@ public theorem cToE [Spectrum.Theorem] [ProbeTheorem] [ChamberTheorem] [PassageT
       rw [ht]
       simpa only [GVal.g, Prod.fst_sum, id_eq] using! hl.euler I
     · intro pos
-      filter_upwards [PassageTheorem.passage hu hs hw hl hq ht hc hshear hr ε hε pos]
+      filter_upwards [exists_passage hw hl hq ht hshear hr ε hε pos]
         with n hn
       intro T htT hT
       obtain ⟨_, hp⟩ := hn htT hT
-      exact CorridorTheorem.outcome htT hr hp
+      exact hr.outcome htT hp
 
 end OAI.NumberTheory.BSD.RADCOM.C11

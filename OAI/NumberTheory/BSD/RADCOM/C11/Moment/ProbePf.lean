@@ -183,7 +183,7 @@ variable
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym] [F.LengthPreserving]
   {S : Finset TBin} {s : ℕ → Sample C β} {w : Step F β}
 
-theorem valid (hu : (u : Filter ℕ) ≤ atTop) (hs : Sample.ValidSeq u S s) (h : w.Valid s)
+public theorem corridor_valid (hu : (u : Filter ℕ) ≤ atTop) (hs : Sample.ValidSeq u S s) (h : w.Valid s)
     : (corridor I s w).Valid where
   stage i := stageValid I (s i) (hs.valid i) (h.seq.graded i) (h.seq.plane.stage i)
   src := (h.link_unc.word I).src
@@ -212,9 +212,5 @@ theorem valid (hu : (u : Filter ℕ) ≤ atTop) (hs : Sample.ValidSeq u S s) (h 
         h.seq.unc.net (fun _ => 1) (A := a) (fun i => Nat.card_congr ((Classical.choose ha) i).symm)
       have hd := ha.ends.vRelax_rankCone ((h.link_unc.phase 1).relax ha)
       exact compressEcho squash ⟨hn, hd⟩ (ha.ends.vRelax_rankCone hr) hX
-
-omit [UPTheory] in
-public theorem probe_theorem : ProbeTheorem where
-  valid hu hs hw I _ _ _ := valid I hu hs hw
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment

@@ -121,15 +121,4 @@ structure Assay (raw : ∀ i, Deg (M i) ℝ) : Prop where
 end sig
 end Trial
 
-class AssayService : Prop where
-  prove
-    {B : Blocks} {v : Dims B} {α : Type} [MeasurableSpace α] [Nonempty α]
-    {u : Ultrafilter ℕ} [FreeUl u]
-    {T : Trial v α} (h : T.Valid)
-    {L : ℕ → ℕ → Type 1} [∀ i k, RankLat (L i k)]
-    {d : ∀ i k, Deg (L i k) (Form v)} {e : ℕ → Euler v} {E : Euler v} {M : ℕ → Type 1}
-    [∀ i, RankLat (M i)]
-    {raw : ∀ i, Deg (M i) ℝ} (assay : T.Assay u d e E raw)
-    : T.Outcome E
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment
