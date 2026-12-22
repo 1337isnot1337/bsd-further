@@ -51,7 +51,6 @@ structure Setup (K : Type) [Field K] [NumberField K] (S : Scene) where
     (I : Type) [Fintype I] (α : I → Type) (x : ∀ i, carrier (α i))
     (Ω : Type) (e : Ω ≃ ∀ i, α i)
     (s : I → ℝ) (t : Test (ports S v) Ω) : ℝ
-  ray {α} : carrier α → S.Site → Prop
   world {α} : carrier α → (v : FinPlace K) → World S v.1 α
 
 def Desk (P : Setup K S) (α : Type) := P.carrier α
@@ -275,9 +274,6 @@ def chamberWeight (F : Frame S) (N : Finset F.M) : ℝ :=
   Real.sqrt (2 * Real.pi) *
     ∫ q in chamber F N, q.fst ∂(ProbabilityTheory.stdGaussian F.M)
 
-/-- A certified ray. Only used for the common-wall entropy bound. -/
-def Desk.Ray (x : Desk P α) (p : S.Site) : Prop := P.ray x p
-
 /-- Stronger wall support off zero horizontal, even for cells coming
 arbitrarily close to the wall. -/
 def Desk.Confinement (x : Desk P α) (F : Frame S) (n : F.M) (f : α → A) : Prop :=
@@ -288,20 +284,14 @@ def Desk.Confinement (x : Desk P α) (F : Frame S) (n : F.M) (f : α → A) : Pr
 structure Chamber (x : Desk P α) (F : Frame S) (N : Finset F.M) : Prop where
   ht : x.ht = 0
   e : x.e = chamberWeight F N * Real.log (Nat.card α)
-  ray : ∀ n ∈ N, x.Ray (F.site n)
   wall : ∀ n ∈ N, x.Confinement F n id
 
 class Angular (P : Setup K S) : Prop where
   flank {α A : Type} (x : Desk P α) (F : Frame S) (n : F.M)
     (hn : n ≠ 0) (f : α → A) : ∃ y, Flank x F n f y
-  scale_ray {α : Type} (x : Desk P α) {p} {t : ℝ} (ht : 0 < t) :
-    x.Ray p → x.Ray (t • p)
   chamber (α : Type) [Nonempty α] [Finite α] (F : Frame S)
     (N : Finset F.M) (hn : 0 ∉ N) :
     ∃ x : Desk P α, Chamber x F N
-  common (c : Ctx P.flow) (F : Frame S) (N : Finset F.M) (hn : 0 ∉ N)
-    (h : ∀ i, ∀ n ∈ N, (c.desk i).2.Ray (F.site n)) {A : Type} (f : c.Ω → A) :
-    c.ent f ≤ chamberWeight F N * Config.rangeLog f
 
 /-! ## Sensor actions -/
 
