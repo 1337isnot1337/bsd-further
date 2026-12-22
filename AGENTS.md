@@ -51,3 +51,22 @@ Keep a useful lemma or clearer proof even when a count increases.
 For a proof change, trace the new argument through its helpers. Can you explain which
 hypothesis, case or construction it saves, or why the proof is easier to follow?
 Ask for a clearer proof if a smaller diff hides the same work in dense tactic chains.
+
+## After a merge, update the credits and counts
+
+Whoever merges a pull request updates these records in the same session, without being asked.
+One update can cover several merges. Contributors can leave it to the person who merges.
+
+- **Credits.** Describe each change to the Lean files under
+  [Credits for individual improvements](STATUS.md#credits-for-individual-improvements).
+  Link the PR, name its author and the coauthors in its commits, and say which step changed.
+  Check the description against the merged diff.
+- **Counts.** Run `lean --run checks/Closure.lean` on the merged `main`. If the module or
+  line count changed, add a row to the [measurements](STATUS.md#measurements) and update
+  the revision, numbers and percentages in the [README](README.md#measuring-progress).
+- **Contributors.** Add the author of a first pull request to the
+  [contributor list](README.md#contributors).
+
+Open the update as its own PR and merge it once the checks pass. PRs that change no
+Lean file need no credit entry. Before you finish, confirm that every other PR you merged
+is linked in STATUS.md.
