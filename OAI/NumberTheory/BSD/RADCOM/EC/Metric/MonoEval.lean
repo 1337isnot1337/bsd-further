@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Spread
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Mono
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
+import OAI.NumberTheory.RankCircuits.Spanning
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
@@ -13,36 +14,6 @@ public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open AG AG.Space Matrix
-
-private theorem select_samples
-    {k : Type} [Field k]
-    {ι : Type} [Fintype ι] [DecidableEq ι]
-    {S : Type} (f : S → ι → k) (h : ∀ v : ι → k, (∀ s, v ⬝ᵥ f s = 0) → v = 0)
-    : ∃ a : ι → S, (Matrix.of fun i => f (a i)).det ≠ 0 := by
-  have go (t : Finset ι) : ∃ M : Matrix ι ι k, M.det ≠ 0 ∧ ∀ i ∈ t, M i ∈ Set.range f := by
-    induction t using Finset.induction_on with
-    | empty => exact ⟨1, by simp, by simp⟩
-    | @insert i t _ ih =>
-      obtain ⟨M, hm, hf⟩ := ih
-      have hu (r : ι → k) : (M.updateRow i r).det = Mᵀ.adjugate i ⬝ᵥ r := by
-        rw [← cramer_transpose_apply, cramer_eq_adjugate_mulVec]
-        rfl
-      obtain ⟨s, hs⟩ : ∃ s, Mᵀ.adjugate i ⬝ᵥ f s ≠ 0 := by
-        by_contra! e
-        have e' := hu (M i)
-        rw [updateRow_eq_self, h _ e, zero_dotProduct] at e'
-        exact hm e'
-      refine ⟨M.updateRow i (f s), (hu _).trans_ne hs, ?_⟩
-      intro j hj
-      by_cases hji : j = i
-      · rw [hji, updateRow_self]
-        exact Set.mem_range_self _
-      rw [updateRow_ne hji]
-      exact hf j (by simpa [hji] using hj)
-  obtain ⟨M, hm, hf⟩ := go Finset.univ
-  choose a ha using fun i => hf i (Finset.mem_univ i)
-  have e : Matrix.of (fun i => f (a i)) = M := Matrix.ext fun i => congrFun (ha i)
-  exact ⟨a, by rw [e]; exact hm⟩
 
 variable {A : Type} [CommRing A] [IsLocalRing A] (E : Curve) {n : ℕ}
 
@@ -66,7 +37,7 @@ private theorem exists_eval (hd : (E.X A).Dense Set.univ) (n : ℕ)
       IsUnit (Matrix.of (fun i p => E.mono A p (x i)) : Matrix (Pole n) (Pole n) A) := by
   let φ := residue A
   obtain ⟨x, hx⟩ :=
-    select_samples (fun (x : E.X A (.self A)) (p : Pole n) => φ (E.mono A p x)) (by
+    RankCircuits.exists_det_ne_zero (fun (x : E.X A (.self A)) (p : Pole n) => φ (E.mono A p x)) (by
       intro c h
       apply funext
       apply Fintype.linearIndependent_iff.mp (E.mono_linearIndependent _ n)

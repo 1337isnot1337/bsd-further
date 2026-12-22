@@ -2,6 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Round
+import OAI.NumberTheory.RankCircuits.Spanning
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-! # Rounding partial projections
 
@@ -27,27 +29,11 @@ public lemma inv_field {M : Matrix (Fin k) (Fin k) KB} (h : ∀ i j, M i j ∈ F
 
 private lemma minor_ne (ha : Function.Surjective A.mulVec) :
     ∃ f : Fin k → Fin n, (A.submatrix id f).det ≠ 0 := by
-  choose l hl using fun i => ha (Pi.single i (1 : KB))
-  let d := (detRowAlternating (n := Fin k) (R := KB)).toMultilinearMap
-  let g i j := l i j • Aᵀ j
-  have h (i) : (∑ j, g i j) = (1 : Matrix (Fin k) (Fin k) KB) i := by
-    funext k
-    simp only [Matrix.one_apply, eq_comm (a := i)]
-    rw [← Pi.single_apply, ← hl, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-  by_contra! hh
-  have e : (1 : KB) = 0 := by
-    calc
-      _ = d (fun i => ∑ j, g i j) := by simp_rw [h]; exact det_one.symm
-      _ = 0 := by
-        rw [d.map_sum g]
-        apply Finset.sum_eq_zero
-        intro f _
-        unfold g
-        rw [d.map_smul_univ]
-        have z : d (fun i => Aᵀ (f i)) = 0 := (det_transpose _).trans (hh f)
-        rw [z, smul_zero]
-  exact one_ne_zero e
+  obtain ⟨f, hf⟩ := RankCircuits.exists_det_ne_zero A.col fun v hv => by
+    refine dotProduct_eq_zero _ fun w => ?_
+    obtain ⟨x, rfl⟩ := ha w
+    rw [dotProduct_mulVec, show v ᵥ* A = 0 from funext hv, zero_dotProduct]
+  exact ⟨f, by rwa [← det_transpose]⟩
 
 private def put (f : Fin k → Fin n) : Matrix (Fin n) (Fin k) KB :=
   of fun j i => if j = f i then 1 else 0

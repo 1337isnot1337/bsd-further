@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Resolution
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Alignment
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Borel
+import OAI.NumberTheory.RankCircuits.Spanning
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
@@ -33,23 +34,9 @@ private theorem finite_sep
     {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
     {ι : Type} (f : ι → V →ₗ[ℝ] ℝ) (sep : ∀ x, (∀ i, f i x = 0) → x = 0)
     : ∃ (s : Finset ι) (g : (s → ℝ) →ₗ[ℝ] V), ∀ x, g (fun i => f i x) = x := by
-  classical
-  let F (s : Finset ι) : V →ₗ[ℝ] (s → ℝ) := LinearMap.pi (fun i => f i)
-  let K (s) := (F s).ker
-  have mem {s x} : x ∈ K s ↔ ∀ i ∈ s, f i x = 0 := by
-    rw [LinearMap.mem_ker, funext_iff, Subtype.forall]
-    rfl
-  obtain ⟨_, ⟨s, rfl⟩, h⟩ := WellFoundedLT.exists_minimal inferInstance _ (Set.range_nonempty K)
-  have ker : K s = ⊥ := by
-    apply eq_bot_iff.mpr
-    intro x hx
-    apply sep
-    intro i
-    have h' : K s ≤ K (insert i s) :=
-      h (Set.mem_range_self _)
-        (fun _ t => mem.mpr fun j hj => mem.mp t j (Finset.mem_insert_of_mem hj))
-    exact mem.mp (h' hx) i (Finset.mem_insert_self ..)
-  obtain ⟨g, e⟩ := (F s).exists_leftInverse_of_injective ker
+  obtain ⟨s, hs⟩ := RankCircuits.finite_tests f sep
+  obtain ⟨g, e⟩ := (LinearMap.pi fun i : s => f i).exists_leftInverse_of_injective
+    (LinearMap.ker_eq_bot'.mpr fun x hx => hs x fun i hi => congrFun hx ⟨i, hi⟩)
   exact ⟨s, g, fun x => DFunLike.congr_fun e x⟩
 
 private def evalLens (l : Lens I) : HMat I →ₗ[ℝ] ℝ where
