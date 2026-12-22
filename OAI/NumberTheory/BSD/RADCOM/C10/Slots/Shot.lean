@@ -26,7 +26,7 @@ the zone dev estimate.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here] [D.Here]
+variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -163,7 +163,7 @@ theorem adm [r.Moments] : Coh.Adm (NW.total U) (fun _ => W) A :=
 end Lit
 
 omit [r.Good] in
-theorem Shot.neutral [r.Moments] (h : Shot ν o r d q e f B P) :
+theorem Shot.neutral [D.Metric] [r.Moments] (h : Shot ν o r d q e f B P) :
     D.Neutral B :=
   let ⟨_,_,_,_,m,l,rn,_⟩ := h
   rn.neutral (l.dev m U)

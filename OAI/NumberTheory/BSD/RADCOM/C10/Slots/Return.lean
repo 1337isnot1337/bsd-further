@@ -19,7 +19,7 @@ open Sheet Diag Filter Topology
 
 variable
   [UPTheory]
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {W V D : Coh} [W.Here] [V.Here]
   {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D} {K : Joint (NW.total U) W D}
   {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K} {δ : J.Const}
   {o : Outer δ.toStrong L}

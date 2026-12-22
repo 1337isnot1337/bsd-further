@@ -30,7 +30,7 @@ open Sheet Diag Filter Topology
 
 variable
   [UPTheory]
-  {W V D : Coh} [W.Here] [V.Here] [D.Here]
+  {W V D : Coh} [W.Here] [V.Here]
   {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D} {K : Joint (NW.total U) W D}
   {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K} {δ : J.Const}
   {o : Outer δ.toStrong L}
@@ -123,7 +123,6 @@ theorem Run.bundle (h : Run ν o e x g A B) : D.Bundle B ∧ D.η.ob B = e.tgt :
 
 variable (ν)
 
-omit [D.Here] in
 theorem outer_still
     (δ : J.Const) (x : NW → W.N.Ob) (m : L.g.UPLink)
     (hm : ∀ᶠ i in (NW.ul : Filter _), (still δ (x i)).tgt = m.src i)
