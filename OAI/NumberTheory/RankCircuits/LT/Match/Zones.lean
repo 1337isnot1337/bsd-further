@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Panel
 public import OAI.NumberTheory.RankCircuits.LT.Match.Setup
 public import OAI.NumberTheory.RankCircuits.LT.Match.Ray
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Law
+public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Law
 import OAI.NumberTheory.RankCircuits.LT.Finite.Natural
 
@@ -114,8 +114,6 @@ lemma sky_words [Arch.Law] (v : Spot F none) (l : List (Letter t v Knob)) :
 def skyRule [Arch.Law] (t : Flight F E) (S) (v : Spot F none) : Rule t (Chan E S) {v.place} :=
   .word _ _ (sky_words v)
 
-variable [FiniteLaw]
-
 def inertRule
     (p : Setup t S)
     {j : Key F S} (hs : ¬ t.Split j.v) (w : Spot E (some j.p)) (e : w.under t.i = j.v)
@@ -124,7 +122,7 @@ def inertRule
     ⟨
       by rw [one_above t e hs]; exact w.eK_local,
       j.v.eK_local,
-      (FiniteLaw.pair t (p.good j.mem) e hs).eK
+      (t.finite_pair (p.good j.mem) e hs).eK
     ⟩
     w.eK_mul_self j.v.eK_mul_self (.land ⟨j.p, j.mem, w⟩)
 
@@ -144,7 +142,7 @@ lemma key_inert (p : Setup t S) {j : Key F S} (hs : ¬ t.Split j.v)
 end Zone
 
 namespace Setup
-variable [FiniteLaw] [Arch.Law]
+variable [Arch.Law]
 
 def desk (p : Setup t S) : Desk t (Chan E S) (Zone F S) where
   zone := Zone.places

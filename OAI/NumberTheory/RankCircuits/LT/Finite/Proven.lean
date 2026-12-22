@@ -45,7 +45,4 @@ theorem finite_pair : t.FinitePair v w where
 
 end Flight
 
-theorem finiteLaw : FiniteLaw where
-  pair t _ good _ _ h hs := t.finite_pair good h hs
-
 end OAI.NumberTheory.RankCircuits.LT

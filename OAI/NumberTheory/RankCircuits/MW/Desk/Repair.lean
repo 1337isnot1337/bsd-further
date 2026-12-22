@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Desk.Levy
@@ -133,9 +134,9 @@ theorem repair_grid {s : Grain G} (small : G.res (hcard s.cell) ≼ₐ[G.res t.h
     dsimp only [levy]
     split
     · rw [A.rate_top h.size]
-      trop +ring -triggers only [tick,h.rate_eq (F.cut x),h.balanced.bump,h.balanced.top]
+      trop -triggers only [tick,h.rate_eq (F.cut x),h.balanced.bump,h.balanced.top]
     · rw [A.rate_bot,A.raw_bot]
-      trop +ring -triggers only [tick,h.rate_eq (F.cut x),h.balanced.bump]
+      trop -triggers only [tick,h.rate_eq (F.cut x),h.balanced.bump]
 
 omit h in
 private theorem grid {r : ℝˢ} (pos : 0 ≤ r) (m : r ≼ₐ[D.r.val] 1) :

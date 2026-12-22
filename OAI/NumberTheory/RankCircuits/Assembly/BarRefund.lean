@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -117,4 +118,4 @@ theorem dg_mid_bar (x : X.Fits t.r) (y : Y.Fits t.r)
   rw [eq,dg_shift,halfk,half] at l
   rw [d] at s
   rw [show k/2*a.vol=k*a.vol/2 by ring] at l
-  rtrop +ring +zetaDelta only [l,s,g]
+  rtrop +zetaDelta only [l,s,g]

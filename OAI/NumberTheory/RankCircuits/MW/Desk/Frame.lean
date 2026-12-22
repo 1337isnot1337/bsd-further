@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Iso
@@ -146,7 +147,7 @@ open scoped Bounds
 
 theorem scale_le {x y : G.R} (h : x ≤ₐ[t.h.v] y) :
     D.mult * x ≤ₐ[D.r] D.mult * y := by
-  rtrop +ring only [h,D.mult*(x-y)]
+  rtrop only [h,D.mult*(x-y)]
 
 theorem scale_eq {x y : G.R} (h : x =ₐ[t.h.v] y) :
     D.mult * x =ₐ[D.r] D.mult * y :=

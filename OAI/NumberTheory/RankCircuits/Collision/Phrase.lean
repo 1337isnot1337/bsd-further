@@ -40,7 +40,7 @@ lemma limits :
   refine ⟨by standardize; exact P.amp_nn,
     by standardize; exact P.amp_le, ?_⟩
   unfold H D
-  trop +ring only [width P.d P.q]
+  trop only [width P.d P.q]
 
 end Phrase
 

@@ -18,7 +18,7 @@ variable (z : Plates true) [Rooted z]
 
 def roll : Rolling z where
   printing := Span.printing
-  pages b := show Pages b.paper from ⟨⟩
+  pages b := show TrialPages b.paper from { toPages := ⟨⟩, toMaskPage := inferInstance }
   total := Span.total
   grid := Span.grid
 

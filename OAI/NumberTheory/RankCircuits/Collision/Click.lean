@@ -36,7 +36,7 @@ lemma click_congr {X' Y' Z' : V.Flag}
     (p : Audible Y' X') (q : Audible Z' X') :
     click X Y Z =ₐ[2] click X' Y' Z' := by
   unfold click
-  trop +ring only [x.sq y p.symm, x.sq z q.symm, y.sq z (p.trans q.symm)]
+  trop only [x.sq y p.symm, x.sq z q.symm, y.sq z (p.trans q.symm)]
 
 structure Below (X Y Ys : V.Flag) : Prop where
   le : Ys ≤ X

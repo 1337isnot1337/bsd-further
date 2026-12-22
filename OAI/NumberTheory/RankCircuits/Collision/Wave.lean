@@ -35,7 +35,7 @@ lemma width (d : Recipe) (q : Strip) :
       simpa [mul_comm,mul_assoc,mul_left_comm] using
         mul_lt_mul_of_pos_right (show 10 * (2*q.C) < q.b by linarith [q.bank,q.clip]) (q.δ_pos d)⟩
   shadow_part ℝˢ at a
-  trop +ring
+  trop
 
 end Collision
 

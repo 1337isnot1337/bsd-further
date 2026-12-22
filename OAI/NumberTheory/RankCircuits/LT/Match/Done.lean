@@ -11,7 +11,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT.Match
 
-variable [Lyric] [FiniteLaw] [PadLaw] [Arch.Law] [Geo.Law] [Kernel.Playback]
+variable [Lyric] [Arch.Law] [Geo.Law]
 
 theorem bundle
     {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]

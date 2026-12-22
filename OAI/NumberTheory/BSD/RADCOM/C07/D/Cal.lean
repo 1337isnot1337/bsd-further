@@ -189,14 +189,11 @@ private lemma trialCalibration :
       rw [Ink.clamp_eq hs, smul_smul, mul_comm, Real.exp_half]
     · exact (show Continuous _ from by unfold D; fun_prop (disch := (intro; positivity))).aestronglyMeasurable
 
-private lemma calibrated : r.Calibrated (f 0) where
+public theorem calibrated : r.Calibrated (f 0) where
   unit := unit hb hf
   calibration := CalibrationTheory.extend (r.armed 0).toValid (hf.masks ..)
     (r.input.primes .E) r.input.good (trialCalibration hb hf)
 
 end Setup
-
-public theorem calibrationThm [Decoder] [CalibrationTheory] : CalibrationThm where
-  calibrated hb _ hf := Setup.calibrated hb hf
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

@@ -208,7 +208,7 @@ theorem bid_det {U} (low : z.a.d U ≺ₐ[z.b] z.p) : z.bid U =ₐ[z.b] z.det U 
     apply AlmostEq.trans _ (z.ref_fee (by trop) low i)
     focus_sum
     exact fun j => z.replace_fee i j U
-  trop +ring only [h, z.M * (avg (fun j => z.T * z.fee i j U)
+  trop only [h, z.M * (avg (fun j => z.T * z.fee i j U)
     - z.r i * B.leak U (z.refCut i))]
 
 end Mill

@@ -1,7 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
+public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Service
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+import OAI.NumberTheory.BSD.RADCOM.C07.D.Cal
+import OAI.NumberTheory.BSD.RADCOM.C07.D.Loop
+import OAI.NumberTheory.BSD.RADCOM.C07.D.Read
+import OAI.NumberTheory.BSD.RADCOM.C07.D.Realize
+import OAI.NumberTheory.BSD.RADCOM.C07.D.Schedule
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Relabel
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 
@@ -98,16 +109,17 @@ private theorem raw
       have h := v.rf.bundle_S B B.mass
       exact W.integral h h (hf.on _) (eq B B.mass)
 
-public theorem rawThm [SupplyThm] [BuiltThm] [ReadThm] [CalibrationThm] [LoopThm] [SeparatorThm]
-    : C07.RawThm where
+public theorem rawThm [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed] [Decoder]
+    [WallDetTheory] [PhaseV.CalibrationTheory] [PhaseRF.MoveTheory] [PhaseRF.LocalTheory]
+    [PhaseRF.BridgeTheory] [SeparatorThm] : C07.RawThm where
   raw h _ hy := by
-    obtain ⟨r, rfl, rfl, rfl⟩ := SupplyThm.supply h hy
-    have hb := BuiltThm.built r
-    obtain ⟨f, hr⟩ := ReadThm.read hb
-    have hc := CalibrationThm.calibrated hb hr
+    obtain ⟨r, rfl, rfl, rfl⟩ := supply h hy
+    have hb := built r
+    obtain ⟨f, hr⟩ := readout hb
+    have hc := Setup.calibrated hb hr
     exact ⟨
       r.phase 0 (f 0) .clamp,
-      ⟨(r.armed 0).toStrong, hr.masks .., hc.calibration, fun _ ha => LoopThm.commutes hb hr ha _⟩,
+      ⟨(r.armed 0).toStrong, hr.masks .., hc.calibration, fun _ ha => commutes hb hr ha _⟩,
       fun _ => raw hb hr hc
     ⟩
 

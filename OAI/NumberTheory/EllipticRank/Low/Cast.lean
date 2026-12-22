@@ -34,7 +34,7 @@ theorem crew : Crew a.kit.out := by
       exact ⟨_,m.eq ((a.ruby x p).maps (a.ruby y p) (a.engine.track A) k) e⟩
   }
 
-theorem pass_pages : Pages a.kit.out :=
+theorem pass_pages : TrialPages a.kit.out :=
   letI := a.pages
   a.performance.pages a.crew
 

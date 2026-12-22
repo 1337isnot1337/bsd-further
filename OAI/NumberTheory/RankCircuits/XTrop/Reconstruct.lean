@@ -67,7 +67,7 @@ private def derive
       if let some p := ctx[a]? then return p
       need (.root a)
   return match goal with
-    | some l => Reconstruction.one s c pr l ps (some (clauseType s c))
+    | some l => Reconstruction.one s c pr l ps (clauseType s c)
     | none => Reconstruction.clash c pr ps
 
 private def rup

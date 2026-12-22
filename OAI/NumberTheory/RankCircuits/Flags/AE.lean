@@ -41,7 +41,7 @@ theorem ae_interval {p : I → Prop} (hp : ∀ᶠ i in G.ae μ, p i)
   have fg : reval μ f ≤ reval μ g := by
     unfold g
     atom_sum
-    unfold n; trop +ring only [e,b c]
+    unfold n; trop only [e,b c]
   rcases Tally.interval μ (f := g) (by unfold g; legal) with k|⟨_,i,_,k⟩
   · exact (pos.ne' k.1).elim
   have lo : G.res (mass μ) * f c ≤ reval μ f := by focus_sum; simpa using d
@@ -78,7 +78,7 @@ theorem ae_tiny_of_nonneg {f : I → ℝˢ} (lf : Legal f) (p : ∀ i, 0 ≤ f i
   obtain ⟨ε,e,t⟩ := G.exists_tiny
   let b := hsqrt (heval μ f + ε)
   have n : 0 ≤ heval μ f := by focus_sum; exact p
-  have B : 0 < b ∧ b*b = heval μ f + ε ∧ G.Tiny b := by unfold b; trop +ring
+  have B : 0 < b ∧ b*b = heval μ f + ε ∧ G.Tiny b := by unfold b; trop
   let g (i) : ℝˢ := if f i ≤ b then 0 else 1
   have k : b * heval μ g ≤ heval μ f := by
     unfold g

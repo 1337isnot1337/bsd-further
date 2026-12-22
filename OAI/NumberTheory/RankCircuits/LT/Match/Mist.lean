@@ -57,7 +57,7 @@ lemma Mist.rough (a : P.Mist A) (v : Spot K none) :
 end Side
 
 namespace Setup
-variable {t : Flight K E} [FiniteLaw] [Arch.Law] (p : Setup t S)
+variable {t : Flight K E} [Arch.Law] (p : Setup t S)
 
 lemma mist_pair :
     ∃ A B, p.up.Mist A ∧ p.down.Mist B ∧ p.desk.Safe ∅ A B := by

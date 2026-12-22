@@ -148,8 +148,8 @@ variable {I : NSA.Obj.{3}} {A : I → C.Obj} {B : I → HPrime → H.Obj}
 
 theorem minted_sub_petit (h : Petit A) :
     Minted (fun i => (A i).Sub) := by
-  small_hoist A with P r f
-  exact (minted_sub (fun p => A (r p)) (by rich)).pull f
+  obtain ⟨_,f,A,lA,rfl⟩ := h.factor
+  exact (minted_sub A lA).pull f
 
 @[rich] theorem reward_clip (h : Petit A) (b : Petit B) (l : Petit x)
     (u : Richly U) (s : Petit k) :

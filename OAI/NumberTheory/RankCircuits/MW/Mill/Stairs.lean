@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Optimization
@@ -53,7 +54,7 @@ theorem best_top {t : G.R} (tm : t ≼ₐ[z.b] 1) (hi : z.budget ≤ t) : z.Best
   have cheap (U) (h : z.a.Cheap U) : z.value t U ≤ₐ[B.r] z.value t ⊤ := by
     unfold value
     rw [Good.len z]
-    trop +ring only [z.bid_slope h, z.len_bounds U, hi, (t - z.budget) * (1 - B.len U)]
+    trop only [z.bid_slope h, z.len_bounds U, hi, (t - z.budget) * (1 - B.len U)]
   intro U
   rcases le_total (z.value t U) (z.value t ⊥) with h|h
   · trop only [h, cheap ⊥ z.a.cheap_bot]

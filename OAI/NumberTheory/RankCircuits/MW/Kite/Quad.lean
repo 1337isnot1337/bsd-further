@@ -81,12 +81,11 @@ theorem split (X : V.Flag) (s t) :
 theorem norm {X : V.Flag} (hx : X.Within a 0) (p : a ≤ 0) :
     dot X X / 2 = lineInt a 0 (fun t => weight a ma t * defect (X.cut t)) ma := by
   rw [dot_lift,lift_neg_window hx p _ ma]
-  simp only [tail a ma hx p,weight,lineInt]
+  simp only [tail a ma hx p,weight,lineInt,split X]
   have swap := reval_comm (G.line a 0 ma G.mod_zero) (G.line a 0 ma G.mod_zero)
     (f := fun s t => tri G s t * defect (X.cut s)) (by legal)
   atom_sum
-  cash only [atomized% swap, atomized% (summed[reval (G.line a 0 ma G.mod_zero)] (fun s =>
-    summed[reval (G.line a 0 ma G.mod_zero)] (fun t => split X s t)))]
+  cash only [atomized% swap]
 
 end Quad
 end OAI.NumberTheory.RankCircuits.MW

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Tally.Val
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Expand
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Slope
 public import OAI.NumberTheory.RankCircuits.Spectral.Fee.Exposure

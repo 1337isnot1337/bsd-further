@@ -46,7 +46,8 @@ lemma paste_act (g : A ⟶ᵍ A') (k : B ⟶ᵍ B') (h : Hom L M)
     (x : base W A) (y : W (B ⌢ₘ L)) :
     ((g ⊠ᵍ k) ⌣ₘ h) ▷ᵍ paste x y =
       paste (g ▷ᵍ x) ((k ⌣ₘ h) ▷ᵍ y) := by
-  simp only [paste_eq, raw_act]; route
+  simp only [paste_eq, raw_act]
+  refine Route.start ?_
   refine Route.changeGate (Frame.id _ _) (by apply equal; simp [mark_simp]) ?_
   exact act_id ..
 
@@ -57,7 +58,8 @@ lemma paste_act_right (k : B ⟶ᵍ B') (h : Hom L M)
 
 lemma paste_assoc (x : base W A) (y : base W B) (z : W (C ⌢ₘ L)) :
     rowOnly (F.assoc ..) L ▷ᵍ paste (x ⊗ᵍ y) z = paste x (paste y z) := by
-  simp only [paste_eq, raw_ten]; route
+  simp only [paste_eq, raw_ten]
+  refine Route.start ?_
   refine Route.changeGate ((𝓡).assoc ..) (by apply equal; simp [mark_simp]) ?_
   exact act_assoc ..
 
@@ -66,7 +68,8 @@ abbrev unitLeft (A : F) : (F.unit ▣ A) ⟶ᵍ A :=
 
 lemma paste_unit (y : W (B ⌢ₘ L)) :
     rowOnly (unitLeft B) L ▷ᵍ paste 0 y = y := by
-  simp only [paste_eq, raw_zero]; route
+  simp only [paste_eq, raw_zero]
+  refine Route.start ?_
   refine Route.changeGate (unitLeft (B ⌢ₘ L)) (by apply equal; simp [mark_simp, unitLeft]) ?_
   unfold unitLeft
   rw [act_seq, act_swap]
@@ -76,7 +79,8 @@ lemma paste_shuffle (x : base W A) (x' : base W A')
     (y : W (B ⌢ₘ L)) (y' : W (B' ⌢ₘ M)) :
     rowOnly (F.shuffle ..) _ ▷ᵍ (paste x y ⊗ᵍ paste x' y') =
       paste (x ⊗ᵍ x') (y ⊗ᵍ y') := by
-  simp only [paste_eq, raw_ten]; route
+  simp only [paste_eq, raw_ten]
+  refine Route.start ?_
   refine Route.changeGate ((𝓡).shuffle ..) (by apply equal; simp [mark_simp]) ?_
   exact act_shuffle ..
 
@@ -89,20 +93,23 @@ lemma pad_zero : pad L (0 : base W A) = 0 := by
 
 lemma pad_act (g : A ⟶ᵍ A') (h : Hom L M) (x : base W A) :
     (g ⌣ₘ h) ▷ᵍ pad L x = pad M (g ▷ᵍ x) := by
-  simp only [pad_eq, paste_eq, raw_act]; route
+  simp only [pad_eq, paste_eq, raw_act]
+  refine Route.start ?_
   refine Route.changeGate ((𝓡).id _ ⊠ᵍ bend _ h) (by apply equal; simp [mark_simp]) ?_
   rw [act_par, act_zero, act_id]
 
 lemma pad_paste (x : base W A) (y : base W B) :
     pad L (x ⊗ᵍ y) = paste x (pad L y) := by
-  simp only [pad_eq, paste_eq, raw_ten]; route
+  simp only [pad_eq, paste_eq, raw_ten]
+  refine Route.start ?_
   refine Route.changeGate ((𝓡).assoc ..) (by apply equal; simp [mark_simp]) ?_
   exact act_assoc ..
 
 lemma pad_ten (x : base W A) (y : base W B) :
     pad (L ++ₗ M) (x ⊗ᵍ y) = pad L x ⊗ᵍ pad M y := by
   symm
-  simp only [pad_eq, paste_eq, raw_ten]; route
+  simp only [pad_eq, paste_eq, raw_ten]
+  refine Route.start ?_
   refine Route.changeGate ((𝓡).shuffle .. ≫ᵍ (𝓡).id _ ⊠ᵍ rowOnly (F.unitor F.unit) _)
     (by apply equal; simp [mark_simp]) ?_
   rw [act_seq, act_shuffle, act_par, act_id, ten_zero, act_zero]
