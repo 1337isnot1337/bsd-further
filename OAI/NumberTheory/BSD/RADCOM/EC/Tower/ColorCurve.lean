@@ -15,6 +15,16 @@ def Color.curve (c : Color) (E : Curve) : Curve :=
 @[simp] lemma Color.curve_E (E : Curve) : Color.E.curve E = E := rfl
 @[simp] lemma Color.curve_M (E : Curve) : Color.M.curve E = Curve.aux := rfl
 
+/-- Good primes of `E` are good for both colors: the auxiliary curve has discriminant term `-4`. -/
+lemma Curve.Good.color {E : Curve} {p : Nat.Primes} (hp : E.Good p) (c : Color) :
+    (c.curve E).Good p := by
+  cases c
+  · exact hp
+  · refine ⟨hp.1, ?_⟩
+    change ¬ (p.val : ℤ) ∣ -4
+    rw [dvd_neg]
+    exact_mod_cast Nat.not_dvd_of_pos_of_lt (by decide : 0 < 4) hp.1
+
 lemma Curve.smooth_aux (E : Curve) {R : Type*} [CommRing R] [h : E.Smooth R] :
     Curve.aux.Smooth R where
   two := h.two

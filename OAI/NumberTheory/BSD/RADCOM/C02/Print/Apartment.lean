@@ -8,9 +8,9 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Banner
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Center
 import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Error
+import OAI.NumberTheory.BSD.RADCOM.CoshBound
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Ordinary lattice charts
@@ -266,17 +266,6 @@ lemma mean (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
   rw [← neg_le_neg_iff, neg_sub]
   exact mean_le v z hc hb (by simpa [← Finset.expect_neg_distrib] using h.neg)
 
--- As in Rays.Peal.
-omit v z in
-open Real in
-lemma cosh_bound (x : ℝ) : 2 + x^2 ≤ exp x + exp (-x) := by
-  have e : (|x|/2)^2 ≤ sinh (|x|/2) ^ 2 :=
-    pow_le_pow_left₀ (by positivity) (self_le_sinh_iff.mpr (by positivity)) _
-  have h := cosh_two_mul (|x|/2)
-  rw [show 2*(|x|/2) = |x| by ring, cosh_abs, cosh_eq, cosh_sq'] at h
-  rw [div_pow, sq_abs] at e
-  linarith
-
 lemma second (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
     (h : Tendsto (fun i => 𝔼 j, (c i j - b i j)^2) S.u (𝓝 x)) :
     x ≤ dist (g.pt F b) (g.pt F c)^2 := by
@@ -289,7 +278,7 @@ lemma second (hb : Bdd S b) (hc : Bdd S c) {x : ℝ}
       ((moment v z hb hc hJ).add (moment v z hc hb hJ)) ?_
     intro i
     have k := Finset.expect_le_expect (s := Finset.univ)
-      (fun j _ => cosh_bound ((c i j - b i j) / J))
+      (fun j _ => two_add_sq_le_exp_add_exp_neg ((c i j - b i j) / J))
     simpa [Finset.expect_add_distrib, div_pow, ← neg_div, ← Finset.expect_div] using k
   rw [← le_sub_iff_add_le', div_le_iff₀ (sq_pos_of_pos hJ)] at e
   dsimp only [Desk.T]

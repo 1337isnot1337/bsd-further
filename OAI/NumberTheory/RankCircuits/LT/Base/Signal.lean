@@ -62,6 +62,15 @@ def Ade.dial (K : Type) [Field K] [NumberField K] (t : ℝ) : (Ade K)ˣ :=
   Ade.postU none
     (Units.map (algebraMap ℝ (B K none)).toMonoidHom (Units.mk0 (Real.exp t) (Real.exp_ne_zero _)))
 
+/-- A function unchanged by left multiplication by `g` is unchanged by every integer power. -/
+theorem invariant_zpow {G α : Type*} [Group G] {g : G} {f : G → α}
+    (h : ∀ x, f (g * x) = f x) (j : ℤ) (x : G) : f (g ^ j * x) = f x := by
+  induction j using Int.induction_on with
+  | zero => simp
+  | succ j ih => rw [add_comm _ (1 : ℤ), zpow_add, zpow_one, mul_assoc, h, ih]
+  | pred j ih =>
+    rw [← h, ← mul_assoc, ← zpow_one_add, ← add_sub_assoc, add_sub_cancel_left, ih]
+
 /-- Flight is always cyclic of prime degree. -/
 structure Flight (F E : Type) [Field F] [NumberField F] [Field E] [NumberField E] where
   d : ℕ
