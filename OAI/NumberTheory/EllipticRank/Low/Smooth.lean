@@ -49,3 +49,11 @@ theorem Gentle.free (h : a.Gentle) (k : a.Matches U u)
     exact (h.roll k hR).dim.eq (((d.sub (hR.max t.fix0)).max t.fix0).times n)
       (p.dim_roll R)
 end Portal
+
+def Sends {G L} (_ : Tune G L) (P Q : Prop) := P → Q
+
+theorem Sends.atHigh {G L} (t : Tune G L) {P Q : Prop} (p : P) (s : Sends t P Q) : Q := s p
+
+end OAI.NumberTheory.EllipticRank.Low
+
+declare_aesop_rule_sets [relay]
