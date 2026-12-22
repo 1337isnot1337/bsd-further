@@ -17,7 +17,7 @@ Category-level theorem feeding a chamber trial:
 
 * `Corridor`: stages and relaxation controls for one word, one probe plane.
 * `Passage`: matched incidence (ribbon) for one trial.
-* `CorridorTheorem`: then the trial works, i.e., zero mean, integrability and
+* `Corridor.Valid.outcome`: then the trial works, i.e., zero mean, integrability and
 cost comparison.
 
 The word can be treated as a single object. We just need the raw regular
@@ -137,17 +137,5 @@ structure Passage.Valid (p : Passage r) (T : Trial v α) : Prop where
     : ∃ c : ℕ → C.Arr,
       (∀ i, ((r.s i).fil.cols (p.Ip j)).Over ((r.s i).fil.cols (p.In k)) ((p.stage i).c j k) (c i))
         ∧ (r.l.cols (p.Ip j)).Arr (r.l.cols (p.In k)) c (p.lim.c j k)
-
-class CorridorTheorem : Prop where
-  outcome
-    [UPTheory]
-    {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [FreeUl u]
-    {C D : Sheet} [C.Ab] [C.Length] [C.Complete] [D.Ab] [D.Length] [D.Complete]
-    {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.IsEquiv] [F.LengthPreserving]
-    {α : Type} [MeasurableSpace α] [Nonempty α]
-    {T : Trial v α} (ht : T.Valid)
-    {r : Corridor F v} (hr : r.Valid)
-    {p : Passage r} (hp : p.Valid T)
-    : T.Outcome (T.rank • r.e)
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment

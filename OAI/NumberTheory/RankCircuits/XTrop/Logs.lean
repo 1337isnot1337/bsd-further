@@ -4,7 +4,7 @@ module
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Ranks
 
 /-!
-Log LP: as in trop, find lexicographic weights for terms, subject
+Log LP: find lexicographic weights for terms, subject
 to multiplicative identities and magnitude comparisons, or certify
 impossibility. Here LP levels tied to an ordering of all scales;
 extract learned constraints (cuts) on their relative orders,

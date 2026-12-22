@@ -283,7 +283,7 @@ theorem sign_avg_ale (u : Line) {f g : ℕ → Sign d.m → ℝ}
   have hs : (∑ q, u.g (fun n => f n q)) ≤ᵢ (∑ q, u.g (fun n => g n q)) :=
     Line.sum_ale fun _ _ => h _
   simp only [signLaw, uniform_avg_eq, smul_eq_mul]
-  gtrop +ring u [hs, (Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := Sign d.m)),
+  gtrop u [hs, (Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := Sign d.m)),
     (u.c (Fintype.card (Sign d.m)))⁻¹ *
       ((∑ q, u.g (fun n => f n q)) - (∑ q, u.g (fun n => g n q)))]
 
@@ -337,7 +337,7 @@ theorem perturb (u : Line) (hc : p.Compatible C) {ε : ℝ} (he : 0 < ε) :
       u.g (fun n => (p.grade (h' n)).hatOff / 2 + σ n ^ 2) ≤ᵢ
         u.g (fun _ => d.bound p C (p.slope ^ 2)) := by
     have hsq : (u.c d.n * u.g σ)^2 ≤ᵢ (u.g distX)^2 := by
-      gtrop +ring u [hpick,hb,d.np,hsl,hs',
+      gtrop u [hpick,hb,d.np,hsl,hs',
         fun n => (d.n * σ n - distX n) * (d.n * σ n + distX n)]
     have inv : (u.c d.n ^ 2)⁻¹ ≼ 1 := by gtrop u [d.np]
     have hle := hsq.mul_left_nonneg (inv_nonneg_of_nonneg (sq_nonneg _)) inv

@@ -55,8 +55,8 @@ theorem minted_on [Testable I] (v : I → C.Obj) (s : I → Grain G)
 theorem minted_on_petit (v : I → C.Obj) (s : I → Grain G)
     (hv : Petit v) (hs : Petit s) :
     Minted (fun i => {X : (v i).Flag // X.On (s i)}) := by
-  small_hoist v s with P r f
-  exact (minted_on (fun i => v (r i)) (fun i => s (r i)) (by rich) (by rich)).pull f
+  obtain ⟨_,f,v,s,lv,ls,_,rfl,rfl⟩ := hv.factor₂ (β := fun _ => Grain G) hs
+  exact (minted_on v s lv ls).pull f
 
 theorem stocked_on [Testable I] (v : I → C.Obj) (s : I → Grain G)
     (hv : Legal v := by legal) (hs : Legal s := by legal) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -53,7 +54,7 @@ theorem dg_exchange (x : X.Fits t.h) (y : Y.Fits t.h) (z : Z.Fits t.h)
     show G.res (-(2*k)) = -(2*G.res k) from by rtrop,Scale.res_neg] at h
   unfold fst snd Assembly.Exchange.pair Assembly.Exchange.base
   rw [dg_shift _ _ _ _ s]
-  trop +ring only [h,i,e]
+  trop only [h,i,e]
 
 
 theorem dg_exchange_iso (x : X.Fits t.h) (y : Y.Fits t.h) (u : V ≃ₕ W)

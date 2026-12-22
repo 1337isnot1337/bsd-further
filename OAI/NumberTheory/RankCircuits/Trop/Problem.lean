@@ -25,29 +25,6 @@ def Var.nz (x : Var) : Lit := x.zero.flip
 def Var.weak (x : Var) (minus : Bool) : Lit := if minus then x.np else x.nn
 def Var.good (x : Var) (signed minus : Bool) : Lit := if signed then x.weak minus else x.zero
 
-def Var.box (x : Var) (s : Cdcl.State) : Box :=
-  if s.holds x.zero then
-    .fixed
-  else if s.holds x.nn then
-    .side false (s.holds x.nz)
-  else if s.holds x.np then
-    .side true (s.holds x.nz)
-  else
-    .free
-
-inductive LinearRow where
-  | zero (x : Var) (pr : Expr)
-  | eq (x y : Var) (pr : Expr)
-  | add (x y z : Var) (pr : Expr)
-  | scale (x y : Var) (n m : Nat) (pr : Expr)
-deriving Inhabited
-
-def LinearRow.row : LinearRow → Row
-  | .zero x _ => [(x.idx, 1)]
-  | .eq x y _ => [(x.idx, 1), (y.idx, -1)]
-  | .add x y z _ => [(x.idx, 1), (y.idx, 1), (z.idx, -1)]
-  | .scale x y n m _ => [(x.idx, n), (y.idx, -(m : Int))]
-
 structure Scale where
   idx : Nat
   g : Expr
@@ -97,11 +74,6 @@ structure Problem where
   f : FieldCtx
   vars : Array Var := #[]
   passive : Array Bool := #[]
-  /--
-  Number of variables used by linear theory equals vars.size,
-  even when some are dummy (e.g., auxiliary scale costs).
-  -/
-  lin : Array LinearRow := #[]
   costs : Array CostSplit := #[]
   signSplits : Array (Lit × Var) := #[]
   choices : Array Choice := #[]
@@ -159,8 +131,6 @@ def newVar (e : Expr) : M Var := do
   let v : Var := ⟨(← get).vars.size, e, z, nn, np⟩
   modify fun p => { p with vars := p.vars.push v }
   return v
-
-def linear (r : LinearRow) : M Unit := modify fun p => { p with lin := p.lin.push r }
 
 private def mag (r : MagRow) : M Unit := modify fun p => { p with mag := p.mag.push r }
 

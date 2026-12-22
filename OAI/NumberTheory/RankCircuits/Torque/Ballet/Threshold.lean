@@ -80,7 +80,7 @@ lemma square {W : V.Flag} {d : ℝˢ} (md : G.Mod d) (tiny : G.res d ≺ 1)
     W.nd U ^ 2 =ₐ[2] Y.nd U ^ 2 := by
   have eq : W.nd U - Y.nd U ≼ G.res d := by
     trop only [W.unitPt.abs_d_sub Y.unitPt U.unitPt,nudge_d md h]
-  trop +ring only [tiny,eq,k,y.span,nd_triangle Y X U,
+  trop only [tiny,eq,k,y.span,nd_triangle Y X U,
     (W.nd U - Y.nd U) * (W.nd U + Y.nd U)]
 
 variable [C.Compact] [w.Graded]
@@ -90,7 +90,7 @@ lemma fee_mesh {d : ℝˢ} (md : G.Mod d) (h : X.Nudged Y d)
     (k : slope V ε * t.fast.rate * V.dim * G.res d ≺ 1) :
     fee a ε X =ₐ[2] fee a ε Y := by
   rw [Floor.fee_eq, Floor.fee_eq]
-  trop +ring only [a.dg_lip X Y, h.d₁ md, k, X.d₁_nonneg Y, (a.dg X - a.dg Y) * slope V ε]
+  trop only [a.dg_lip X Y, h.d₁ md, k, X.d₁_nonneg Y, (a.dg X - a.dg Y) * slope V ε]
 
 lemma best (a : w.Bundle V V') (hr : 0 ≤ r) (X P U : V.Flag)
     (base : G.R) (bound : ℝ) (m : ℝ) (ε : ℝˢ) (seq : ℕ → V.Flag) :

@@ -34,7 +34,7 @@ lemma arrive_click
     (p : Audible B A) (q : Audible D A) :
     ((X.nd Z)^2 + (Y.nd T)^2 - (Z.nd T)^2) / 2 / (G.res ε)^2 =ₐ[2] click A B D := by
   rw [click,div_right_comm,sub_div,add_div,← div_pow,← div_pow,← div_pow]
-  trop +ring only [x.sq l p.symm, y.sq h q.symm, l.sq h (p.trans q.symm)]
+  trop only [x.sq l p.symm, y.sq h q.symm, l.sq h (p.trans q.symm)]
 
 lemma penance (x : z.Plays u X A) (y : z.Plays u Y A) (d e : ℝ) :
     2*(G.res (ε*std d) + G.res (ε*std e))*X.nd₁ Y / (G.res ε)^2 ≺ 1 := by

@@ -96,7 +96,6 @@ def plus (x y : Code) : Code := ⟨mkApp2 (mkConst ``Pack.plus) x.e y.e, x.mass 
 def swap (x : Code) : Code := ⟨mkApp (mkConst ``Pack.swap) x.e, x.mass⟩
 def times (x : Code) (n : Nat) : Code :=
   ⟨mkApp2 (mkConst ``Pack.times) x.e (mkRawNatLit n), n * x.mass⟩
-def signed (x : Code) (minus : Bool) : Code := if minus then x.swap else x
 
 -- Caller has verified coefficient balance.
 def check (x : Code) : Builder Expr := do

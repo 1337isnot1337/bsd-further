@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Tally.Val
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
 public import OAI.NumberTheory.RankCircuits.Tally.NSA
 public import OAI.NumberTheory.RankCircuits.Cash.NSA
 public import OAI.NumberTheory.RankCircuits.Cash.L.NSA

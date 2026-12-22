@@ -207,7 +207,7 @@ lemma bulk_α (t : Tinsel ξ) (n : Grazes p o ξ v) :
   have z : hnorm x =ₐ[chink] 1 := by
     trop +zetaDelta [h.near_pin t n, Foggy.diff x ξ]
   change hnorm x ^ 2 =ₐ[chink] 1
-  trop +ring [(hnorm x - 1)*(hnorm x + 1)]
+  trop [(hnorm x - 1)*(hnorm x + 1)]
 
 lemma bulk_β (t : Tinsel ξ) (n : Grazes p o ξ v) :
     (bulk (β p o v) : ℝˢ) / walk p o ^ 2 ≺ₐ[chink] 1 := by

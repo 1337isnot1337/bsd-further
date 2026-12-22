@@ -292,7 +292,7 @@ theorem sound : p.roll.Sound r.b r.T r.p r.F r.g r.H r.L where
     focus_sum
     intro i
     atom_sum
-    trop +ring only [atomized% ((p.cell_waste i U).mul_left (mq i))]
+    trop only [atomized% ((p.cell_waste i U).mul_left (mq i))]
 
 end Pan
 

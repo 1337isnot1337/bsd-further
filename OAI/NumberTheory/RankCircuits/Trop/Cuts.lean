@@ -4,7 +4,7 @@ module
 public meta import OAI.NumberTheory.RankCircuits.Trop.Problem
 
 /-!
-Certificate construction shared by the two multiscale solvers.
+Certificates for contradictions between size comparisons at several scales.
 -/
 
 public meta section

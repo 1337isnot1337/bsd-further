@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Play.Page
 public import OAI.NumberTheory.EllipticRank.XTR.Lab.Cable
@@ -41,7 +42,7 @@ theorem weigh_gap (x y : ℝˢ) :
   refine mul_le_mul ?_ ?_ (abs_nonneg _) (by positivity)
   · rw [abs_of_nonneg (by positivity)]
     linarith [min_le_right |x| (clip*K), min_le_right |y| (clip*K)]
-  · trop +ring
+  · trop
 
 theorem effect_mono (c s) : Monotone (effect c s) := by
   intro x y h

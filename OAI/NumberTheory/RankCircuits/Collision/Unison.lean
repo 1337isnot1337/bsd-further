@@ -111,7 +111,8 @@ include k
 
 lemma nd : X.nd Z =ₐ[2] Y.nd T := by trop [X.abs_nd_sub_pair Y Z T]
 
-lemma sq (a : Audible Y T) : X.nd Z ^ 2 =ₐ[2] Y.nd T ^ 2 := by trop +ring only [a,h.nd k, (X.nd Z - Y.nd T) * (X.nd Z + Y.nd T)]
+lemma sq (a : Audible Y T) : X.nd Z ^ 2 =ₐ[2] Y.nd T ^ 2 := by
+  trop only [a,h.nd k, (X.nd Z - Y.nd T) * (X.nd Z + Y.nd T)]
 
 lemma nowe (r) : X.nowe Z r =ₐ[2] Y.nowe T r := by
   trop [X.abs_nowe_sub Z Y T r, X.nd₁_le_nd Y, Z.nd₁_le_nd T]

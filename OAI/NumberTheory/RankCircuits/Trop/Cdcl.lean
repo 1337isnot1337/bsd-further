@@ -6,7 +6,7 @@ public meta import OAI.NumberTheory.RankCircuits.Trop.Builder
 /-!
 A small incremental CDCL core for `trop`.
 Theory plugins add certified clauses and suggest splits.
-Proof reconstruction traverses the used portion of the learned-clause DAG.
+The reconstruction helpers below apply a clause or deduce one of its literals.
 -/
 
 public meta section
@@ -227,7 +227,7 @@ so that premise proofs are not nested under abstractions.
 -/
 def one
     (s : State) (c : Clause) (pr : Expr) (l : Lit) (ps : Array Expr)
-    (abstractType : Option Expr := none)
+    (clauseType : Expr)
     : Expr := Id.run do
   let skip := l.flip
   if c.oriented && c.prem.back! == skip && !(c.prem.pop.contains skip) then
@@ -243,62 +243,15 @@ def one
       args := args.push (mkBVar (arity - kept.size))
       kept := kept.push p
       types := types.push (s.prop a)
-  -- The extended solver also abstracts the clause proof to preserve term sharing.
-  let proof := if abstractType.isSome then mkBVar (arity + 1) else pr
+  -- Abstract the clause proof so that applications share it.
+  let proof := mkBVar (arity + 1)
   let mut body := lam #[s.prop skip] (clash c proof args)
   if !l.neg then
     body := mkApp2 (mkConst ``Classical.byContradiction) (s.prop l) body
-  let th := lam types body
-  let f :=
-    match abstractType with
-    | none => th
-    | some ty => mkApp (lam #[ty] th) pr
-  return mkAppN f kept
-
-private inductive Need where
-  | clause (i : Nat)
-  | root (l : Lit)
-deriving BEq, Hashable
-
-private abbrev M := StateT (Std.HashMap Need Expr) Builder
-
-private partial def prove (s : State) (depth : Nat) (what : Need) : M Expr := do
-  if let some p := (← get)[what]? then return p
-  if depth > 512 then throwError "trop: proof too deep"
-  let call := prove s (depth + 1)
-  let applyClause := fun (id : Nat) (goal : Option Lit) (ctx : Std.HashMap Lit Expr) => do
-    let pr ← call (.clause id)
-    let c := s.clauses[id]!
-    let ps ←
-      c.prem.mapM fun a => do
-        if some a.flip == goal then return default
-        if let some p := ctx[a]? then return p
-        call (.root a)
-    return match goal with
-      | some l => one s c pr l ps
-      | none => clash c pr ps
-  let p ←
-    match what with
-    | .root l => applyClause (s.assigned l).reason.get! (some l) {}
-    | .clause id =>
-      let c := s.clauses[id]!
-      match c.just with
-      | .givenClause p => pure p
-      | .theory make => liftM make
-      | .rup chain conflict =>
-        let mut ctx : Std.HashMap Lit Expr := {}
-        for a in c.prem, i in [:c.prem.size] do
-          ctx := ctx.insert a (mkBVar (c.prem.size - 1 - i))
-        for (l, reason) in chain do
-          ctx := ctx.insert l (← applyClause reason (some l) ctx)
-        pure <| lam (c.prem.map s.prop) (← applyClause conflict none ctx)
-  modify fun cache => cache.insert what p
-  return p
+  let th := lam #[clauseType] (lam types body)
+  return mkAppN (mkApp th pr) kept
 
 end Reconstruction
-
-def State.proof (s : State) (f : FieldCtx) (id : Nat) : CoreM Expr :=
-  Builder.run f <| (Reconstruction.prove s 0 (.clause id)).run' {}
 
 def fact (prem : Array Lit) (goal : Lit) (pr : Expr) : Clause :=
   ⟨prem.push goal.flip, true, .givenClause pr⟩

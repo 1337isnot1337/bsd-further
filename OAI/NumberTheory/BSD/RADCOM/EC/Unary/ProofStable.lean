@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Rank
 
 /-! Stable evaluating sets. -/
 
@@ -8,15 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 open AG Function
-
-public class UnaryStableInput : Prop where
-  eval
-    {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {d : ℤ} {a : E.Point F} (h : L.HasDiv d a) (hd : 0 < d)
-    {ι : Type} [Fintype ι]
-    (hι : (Fintype.card ι : ℤ) = d)
-    (x : ι → E.Point F) (hi : Injective x) (hx : ∑ i, x i ≠ a)
-    : Bijective (fun s : L.sects => fun i : ι => s.val (R := .of F F) (x i).toProj)
 
 private lemma exists_reps {G ι : Type} [AddCommGroup G] [Infinite G]
     [Fintype ι] (K : AddSubgroup G) [Finite K] :
@@ -37,7 +29,7 @@ private lemma exists_reps {G ι : Type} [AddCommGroup G] [Infinite G]
   obtain rfl := f.injective (add_right_cancel e)
   exact Prod.ext rfl (Subtype.ext (add_left_cancel h))
 
-public theorem unaryStable [UnaryStableInput] [UnaryCover] : UnaryStable where
+public theorem unaryStable [JetDivision] [CubeLaw] [Unary] [UnaryCover] : UnaryStable where
   stable {E F} _ _ _ {L d a} h hd K ι hι := by
     have : Finite K := Nat.finite_of_card_ne_zero (by intro e; simp [e] at hι; omega)
     have : Finite ι := Nat.finite_of_card_ne_zero (by intro e; simp [e] at hι; omega)
@@ -51,7 +43,7 @@ public theorem unaryStable [UnaryStableInput] [UnaryCover] : UnaryStable where
     have hi' : Injective (fun i : ι × K => t + x i.1 + i.2.val) := by
       simp_rw [add_assoc]
       exact fun _ _ e => hi (add_left_cancel e)
-    refine ⟨fun i => t + x i, hi', UnaryStableInput.eval h hd hc _ hi' ?_⟩
+    refine ⟨fun i => t + x i, hi', h.eval_bijective _ hi' hc.symm ?_⟩
     simp_rw [add_assoc]
     beta_reduce at ht
     rwa [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ← natCast_zsmul, hc, ht,

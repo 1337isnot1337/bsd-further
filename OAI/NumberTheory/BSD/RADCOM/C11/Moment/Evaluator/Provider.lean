@@ -211,8 +211,12 @@ end BuildEvaluator
 
 open BuildEvaluator
 
-theorem evaluator [PathFacts] [Chart.FreeTheory] : Evaluator where
-  evaluate r hs P reg := ⟨⟨_, raw_spec r P hs reg⟩, ⟨_, eval_spec r P hs reg⟩⟩
+theorem evaluate [PathFacts] [Chart.FreeTheory] [C.Ab] [C.Length] [C.Complete]
+    [DecidableEq I] [DecidableEq Γ] {A p q} {c : Incidence A p q} {B T}
+    (r : Realization c B T) (hs : T.IsSymm) (P : GaugeOp W I)
+    (reg : W.Col → C.Cut → Prop) :
+    (∃ R, Ribbon.Raw R r P reg) ∧ ∃ R, Ribbon.Eval R r P reg :=
+  ⟨⟨_, raw_spec r P hs reg⟩, ⟨_, eval_spec r P hs reg⟩⟩
 
 end Moment
 end OAI.NumberTheory.BSD.RADCOM.C11

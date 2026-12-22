@@ -116,7 +116,7 @@ theorem good [C.Compact] [w.Graded]
   simp only [Bundle.height, div_eq_mul_inv] at v zf ⊢
   have e := zf.mul_left_nonneg kn km
   have vp : G.res k * (a.vol * V.volumeUnit⁻¹) ≺ 1 := by trop only [v,km]
-  rtrop +ring only [j,e,vp,g]
+  rtrop only [j,e,vp,g]
 
 
 end Exchange
