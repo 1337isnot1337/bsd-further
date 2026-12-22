@@ -71,7 +71,7 @@ lemma layer_pair_eq (x y : X) :
     by simp_rw [← integral_integral_swap j, i, h.integral_mul hx hy, one_mul]⟩
 
 lemma scoreTheory : ScoreTheory X where
-  patch_flat d := d.panel_closure.flat
+  eq_supported h := h.eq_supported
   scores_scale d := d.law
   chains_flat h k := by
     obtain ⟨x, p⟩ := encode_chain h
