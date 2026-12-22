@@ -259,7 +259,7 @@ open scoped Topology
 
 /-- The full chamber cut, pulled back to the tape by `shine`, admits
 approximation by cheap families. -/
-lemma tape_clear [PairedThm.{0,1}] (S : Session v p K) (f : Split p A C)
+lemma tape_clear (S : Session v p K) (f : Split p A C)
     {L : Filter ℕ} {k : ℕ → Chamber} (shr : Chamber.Shrinks L k) (hr : r ∈ P) :
     AlmostCheap L (fun n => (k n).unit p)
       (fun n => (family v p ((k n).expand p (A+C))).T (k n).B.mass)

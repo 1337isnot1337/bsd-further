@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
@@ -135,7 +134,6 @@ lemma shadow_read (g : k.Good) (hr : r ∈ P) (ha : A ∈ high p) :
 
 variable
   [Coh.HorizontalAPI] [Pen.Steps] [Coh.HJetAPI] [JetLaw] [LoomTheory] [PacketRF.Pricing]
-  [PairedThm.{0, 1}]
   {k : ℕ → Chamber}
 
 lemma clearing {L : Filter ℕ} (w : Chamber.Shrinks L k) (hr : r ∈ P) :
@@ -171,7 +169,7 @@ lemma displays [W.Dense] [W.Trimmed] [W.Monster] [W.Scaled] [ClearTheory]
 end
 
 public theorem proveTheory
-    [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair] [LoomTheory] [PairedThm.{0, 1}]
+    [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair] [LoomTheory]
     [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw] [SlotTheory] [PacketRF.Pricing] [Pen.Steps]
     [ClearTheory]
     : StageTheory where

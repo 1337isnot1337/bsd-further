@@ -90,18 +90,4 @@ structure Paired (n : Net Λ L) (B : Box) (sh : Shape) (rank : L → ℝ) (m : �
 
 end Net
 
-/-- Service for the paired cut theorem. Universe order: labels, lattice. -/
-class PairedThm : Prop where
-  paired
-    {Λ : Type u} {L : Type v} [Infinite Λ] [Lattice L] [IsModularLattice L] [InfSet L] [SupSet L]
-    {n : Net Λ L} {B sh rank m p}
-    : n.Law B sh rank m p → n.Paired B sh rank m p
-
-theorem Net.Law.paired
-    {Λ : Type u} {L : Type v}
-    [PairedThm.{u, v}] [Infinite Λ] [Lattice L] [IsModularLattice L] [InfSet L] [SupSet L]
-    {n : Net Λ L} {B sh rank m p} (h : n.Law B sh rank m p)
-    : n.Paired B sh rank m p :=
-  PairedThm.paired h
-
 end OAI.NumberTheory.BSD.RADCOM.Cones

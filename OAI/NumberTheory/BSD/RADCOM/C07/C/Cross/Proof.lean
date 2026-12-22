@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Bound
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Glow
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Read
@@ -130,9 +130,18 @@ theorem test
 
 end Bench.Valid
 
-public theorem benchTheory [EvalTheory] [EvalFlatTheory] [Pen.Laws] : BenchTheory where
-  test := by
-    intro T₀ _ W _ _ _ v ω d Y J _ F e h a p links s S t T left right hs hT
-    exact h.test (s := ![s,S,t,T]) e links left right hs hT
+/-- Five-cable test criterion. -/
+public theorem bench_test [EvalTheory] [EvalFlatTheory] [Pen.Laws]
+    {T : Tower} [T.Laws]
+    {W : Coh} [W.Strict] [W.C.Linear KB] [W.C.Compatible KB]
+    {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {J : Type} [Infinite J]
+    {F : Bench T W.C J}
+    (e : Engine d ω Y) (h : F.Valid d ω)
+    {a p} (links : F.Links d ω Y a p)
+    {s S t T' : ℍ}
+    (left : F.L.Visible ω F.x.y s S) (right : F.R.Visible ω F.x.w t T')
+    (hs : s ≠ 0) (hT : T' ≠ 0) :
+    s⁻¹ * S - (a : ℍ) + (p : ℍ) * (T'⁻¹ * t) = 0 :=
+  h.test (s := ![s,S,t,T']) e links left right hs hT
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

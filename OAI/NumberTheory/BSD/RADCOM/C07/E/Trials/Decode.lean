@@ -10,8 +10,8 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.ProjectorDefs
 
 The concrete outputs (`Cell.mask`, `Cell.proj`, `Cell.law`) are deterministic
 functions of the cell, defined using epsilon choice for a joint measure and phase
-satisfying moment identities. The `Decoder` service asserts properties of these
-functions for good cells.
+satisfying moment identities. Properties of these functions
+for good cells are proved in `Cell.Good.decoded` and `Cell.Match.simultaneous`.
 -/
 
 @[expose] public section
@@ -172,14 +172,5 @@ structure Match (c : Cell C) (c' : Cell D) (R : Expr → Expr → Prop) (l u : �
         ∀ i s, R (success ⟨a, e, l⟩ i s) (success ⟨b, e+u, l⟩ i s)
 
 end Cell
-
-/-- Decoding theorem. -/
-class Decoder : Prop where
-  decoded {C : Sheet} [C.Length] [C.Complete] {c : Cell C} (hc : c.Good) : c.Decoded
-  simultaneous {C D : Sheet} [C.Length] [C.Complete] [D.Length] [D.Complete]
-      {c : Cell C} {c' : Cell D} (hc : c.Good) (hc' : c'.Good)
-      {R l u} (hm : c.Match c' R l u) {M} (h : MeasurableSet M) :
-    (c.mask M, c'.mask M) ∈
-      closure ((fun p : Expr × Expr => (c.kern p.1, c'.kern p.2)) '' {p | R p.1 p.2})
 
 end OAI.NumberTheory.BSD.RADCOM.Trials

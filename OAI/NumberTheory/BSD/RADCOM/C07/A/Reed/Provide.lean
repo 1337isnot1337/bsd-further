@@ -87,8 +87,16 @@ private lemma axes_jet [W.TorComplete] [HWallsAPI] [JetShortenAPI]
     (jetWeft_good E good s hc.rat hc.pos _) i h
 end
 
-public theorem provide [HJetAPI] [HorizontalAPI] [HWallsAPI] [JetShortenAPI] : JetAxesThm where
-  axes s E good _ _ ra ha rc hc := axes_jet s E ⟨ra, ha⟩ ⟨rc, hc⟩ good
-
 end Reed
+
+open Coh in
+/-- Ordinary (horizontal-horizontal) directness. -/
+public theorem jetWeft_axes
+    [HJetAPI] [HorizontalAPI] [HWallsAPI] [JetShortenAPI]
+    {W : Coh} [W.Coords] [W.TorComplete] {Ps : GoodSet} (s : CombStage W Ps)
+    (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
+    {a c : ℝ} (ra : RatReal a) (ha : 0 < a) (rc : RatReal c) (hc : 0 < c) :
+    (jetWeft s E 0 a).Axes (jetWeft s E 0 c) a c :=
+  Reed.axes_jet s E ⟨ra, ha⟩ ⟨rc, hc⟩ good
+
 end OAI.NumberTheory.BSD.RADCOM.Cones

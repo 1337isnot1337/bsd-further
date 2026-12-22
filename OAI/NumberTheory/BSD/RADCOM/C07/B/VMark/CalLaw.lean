@@ -5,9 +5,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
 /-!
 # Calibration rules
 
-* The two pure entries, PSD.
-* Extend calibration from legal trial widths.
-* Specialization and evaluated charge for a row annihilating at a given phase.
+* `PureEntries`: the two pure entries, PSD (proved in `CalPair.entries`).
+* `TrialCalibration`: calibration at legal trial widths (extended in `TrialCalibration.extend`).
+* `LocalCalibration`: specialization and evaluated charge for a row annihilating at a given
+  phase (proved in `CalPair.localCalibration`).
 -/
 
 @[expose] public section
@@ -67,34 +68,5 @@ structure LocalCalibration : Prop where
         * v.intensity.m (B.profile.piece U)
 
 end
-
-class CalibrationTheory : Prop where
-  entries
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N} (hv : v.Valid y c K) (hm : v.Masks y)
-    (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good)
-    {B i j e l A U} (pair : CalPair y B i j e l A) (hU : MeasurableSet U)
-    (w : ℝ)
-    : v.PureEntries Y y c B w i j e l U A
-  extend
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N} (hv : v.Valid y c K) (hm : v.Masks y)
-    (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good) (cal : v.TrialCalibration Y y c)
-    : v.Calibration Y y c
-  loc
-    [EvalTheory]
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N} (hv : v.Local y c K) (hm : v.Masks y)
-    (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good) (cal : v.Calibration Y y c)
-    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
-    {B i j e l A U} (pair : CalPair y B i j e l A) (hU : MeasurableSet U)
-    (w : ℝ)
-    : v.LocalCalibration Y y c B w i j e l U A p d
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseV

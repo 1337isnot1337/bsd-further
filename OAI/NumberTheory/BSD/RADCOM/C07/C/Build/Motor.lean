@@ -122,9 +122,10 @@ private theorem scaler {W : Coh} [W.Strict] {v : W.Place} {d : ℝ} {X} (hx : v.
   scale h := by rw [hx.len_mul h, div_mul_eq_mul_div]
   ses h _ h' _ := ⟨h.toExact.id_mul_of_epi h.epi _, hx.mono_id_mul h.mono h', h.epi.id_mul _⟩
 
-theorem motor [GramTheory] [Pen.Laws] : MotorTheory := by
-  constructor
-  intro T _ _ _ W _ _ _ P _ Γ hv
+theorem Setup.Valid.run [GramTheory] [Pen.Laws]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
+    {P : GoodSet} [W.RRegular P] {Γ : Setup T W P} (hv : Γ.Valid) : Γ.Run := by
   have hy := hv.good.tuned_eval Γ.ω
   have hk := hv.good.tuned_eval_killed Γ.ω hv.pos.le
   refine ⟨

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Base
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Focus
 
@@ -145,11 +146,5 @@ class VerticalTheory [EvalTheory] : Prop where
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
     {P : GoodSet} [W.RRegular P] (Γ : Setup T W P) :
     Γ.HasPorts → Γ.HasShuttle
-
-class MotorTheory [EvalTheory] : Prop where
-  setup {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
-    {P : GoodSet} [W.RRegular P] (Γ : Setup T W P) :
-    Γ.Valid → Γ.Run
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

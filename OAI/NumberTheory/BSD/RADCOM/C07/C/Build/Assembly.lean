@@ -1,6 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.System
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Proof
+import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Service
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.FrobSector
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.GalCongr
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -60,7 +64,7 @@ lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
     omega
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled] [W.RRegular P]
-variable [HorizontalTheory] [BenchTheory]
+variable [HorizontalTheory] [EvalFlatTheory] [Pen.Laws]
 
 lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
     {f g : Γ.Pin} (hf : f.Valid) (hg : g.Valid) (hne : f.y ≠ g.y)
@@ -80,7 +84,7 @@ lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
     ⟨axes (hf.axes.mod _ hf.memY) (hg.axes.mod _ hg.memY) hne,
      hl,hr,hH.valid,hI.valid,hJ.valid⟩
   have links : F.Links Γ.d Γ.ω Γ.Y.c (T.E.tr Γ.p) Γ.p.val := ⟨la,lb,rb,rc,t⟩
-  simpa only [Int.cast_natCast] using BenchTheory.test hf.motor.toEngine valid links
+  simpa only [Int.cast_natCast] using bench_test hf.motor.toEngine valid links
     left right a.s_ne_zero y.s_ne_zero
 
 end Setup
@@ -114,7 +118,8 @@ lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
-variable [HorizontalTheory] [BenchTheory] [PriceTheory] [VerticalTheory] [MotorTheory]
+variable [HorizontalTheory] [EvalFlatTheory] [Pen.Laws] [PriceTheory] [VerticalTheory]
+  [Eul.GramTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     (hs : ∀ ⦃y⦄, PhaseV.Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y) :
@@ -129,7 +134,7 @@ lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     exact ⟨k,_,by omega,by omega,_,v,hk,hv,Finset.mem_singleton_self _,_,.diagId _,rfl⟩
   test {i j F H} ne hF hH {p} hp {d} hd ω _ _ _ _ _ _ _ _ w w' := by
     let Γ : Setup T W P := ⟨Y,K,p,d,ω⟩
-    have r := MotorTheory.setup Γ ⟨h,hp,hd⟩
+    have r := Setup.Valid.run (Γ := Γ) ⟨h,hp,hd⟩
     obtain ⟨f,rfl,hf,w⟩ := to_pin r hF w
     obtain ⟨g,rfl,hg,w'⟩ := to_pin r hH w'
     exact Setup.relation (VerticalTheory.setup Γ (PriceTheory.setup Γ)) hf hg ne w w'
@@ -137,11 +142,11 @@ lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
 end
 
 public theorem crossingTheory
-    [HorizontalTheory] [BenchTheory] [PriceTheory] [VerticalTheory] [MotorTheory]
-    [PhaseRF.SupportTheory]
+    [HorizontalTheory] [PriceTheory] [VerticalTheory]
+    [EvalFlatTheory] [Pen.Laws] [Eul.GramTheory]
     : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by
-    obtain ⟨R, trace, t⟩ := PhaseRF.SupportTheory.rotations (tested h hs)
+    obtain ⟨R, trace, t⟩ := (tested h hs).exists_rotation
     refine ⟨R, trace, ?_⟩
     intro y hy v hv A ha
     obtain ⟨i, hi⟩ := hy.nonempty

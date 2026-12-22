@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.D.QuadPair
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Width
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Entries
 
 /-!
 # Calibration from signed responses
@@ -107,10 +108,9 @@ private lemma rho :
 private abbrev gram (f : ℕ → Film) (j : Ink) (m : Set (Z ⊤)) :=
   (r.phase 0 (f 0) j).calGram r.Y u.B u.w u.t.y u.t.z u.e u.l m u.A
 
-variable [Decoder] (hb : r.Built) {f : ℕ → Film} (hf : r.Reads f)
+variable (hb : r.Built) {f : ℕ → Film} (hf : r.Reads f)
 include hb
 
-omit [Decoder] in
 private lemma pos : 0 < u.cell.ρ :=
   (hb.good_extra u.extra ..).ρ_pos
 
@@ -139,13 +139,13 @@ private lemma mixed (j) {m} (hm : MeasurableSet m) :
   rw [smul_smul, Width.signal, Width.signal, mass, mass, ← mul_sub, mul_div_assoc]
   rfl
 
-variable [T.Laws] [T.Levels] [W.TorComplete] [CalibrationTheory]
+variable [T.Laws] [T.Levels] [W.TorComplete] [MaskTheory] [Pen.Laws] [Eul.GramTheory]
 
 private lemma psd : u.cell.PSD u.trial := by
   intro M hM a q
   obtain ⟨j,m,hm,rfl⟩ := Ink.encodes hM
-  have entries := CalibrationTheory.entries (y := r.y 0) (v := r.phase 0 (f 0) j)
-    (r.armed 0).toValid (hf.masks ..) (r.input.primes .E) r.input.good u.pair hm u.w
+  have entries := u.pair.entries (v := r.phase 0 (f 0) j)
+    (r.armed 0).toValid (hf.masks ..) (r.input.primes .E) r.input.good hm u.w
   have law : (r.phase 0 (f 0) j).intensity.μ.restrict (u.B.profile.piece m).hypo =
       (u.cell.law.restrict (Prod.fst ⁻¹' (j.label ⁻¹' m))).map j.write :=
     (hf.agrees_extra u.extra u.B u.w).law_piece j hm
@@ -191,8 +191,8 @@ private lemma trialCalibration :
 
 public theorem calibrated : r.Calibrated (f 0) where
   unit := unit hb hf
-  calibration := CalibrationTheory.extend (r.armed 0).toValid (hf.masks ..)
-    (r.input.primes .E) r.input.good (trialCalibration hb hf)
+  calibration := (trialCalibration hb hf).extend (r.armed 0).toValid (hf.masks ..)
+    (r.input.primes .E) r.input.good
 
 end Setup
 

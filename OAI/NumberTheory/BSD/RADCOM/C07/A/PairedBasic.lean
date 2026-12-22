@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -20,7 +20,7 @@ open Set MeasureTheory
 universe u v
 variable
   {Λ : Type u} {L : Type v}
-  [Infinite Λ] [Lattice L] [IsModularLattice L] [InfSet L] [SupSet L] [PairedThm.{u, v}]
+  [Infinite Λ] [Lattice L] [IsModularLattice L] [InfSet L] [SupSet L]
   {n : Net Λ L} {B A : Box} {sh : Shape} {rank : L → ℝ} {m : ℝ} {p : Pairing Λ}
   (h : n.Law B sh rank m p)
   {s : Finset ℕ} {e f : Event} {t : Test} {w : L}

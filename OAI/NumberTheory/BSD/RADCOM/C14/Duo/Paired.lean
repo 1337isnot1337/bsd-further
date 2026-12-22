@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Advance
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Dictionary
 
 /-! # Duo Advances from paired-cut theorem -/
@@ -23,7 +23,7 @@ lemma slack {B : Box} {s e k y : ℝ} (hk : 0 ≤ k) (hs : 0 < s)
   have eq : exp B.hi * s' = e - k * B.h - y := mul_div_cancel₀ _ (exp_pos _).ne'
   linarith! [mul_le_mul_of_nonneg_left ht.2.2 hk]
 
-public theorem paired [BackAPI] [PairedThm.{0, 1}] : Advance := by
+public theorem paired [BackAPI] : Advance := by
   constructor
   intro W _ Λ _ _ d V H l y z _ hv hh link B w p sh m law a b ha _ hs hj hy hz g hg e k he hk small
   have coneEq := cone_dictionary hv link hs hj hg hh B w e k

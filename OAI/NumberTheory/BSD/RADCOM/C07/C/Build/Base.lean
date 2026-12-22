@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJet
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Marker
