@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SVal
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Mass
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Borel
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Law
 
 @[expose] public section
