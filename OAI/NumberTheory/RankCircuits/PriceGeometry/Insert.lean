@@ -27,11 +27,7 @@ lemma minorant (q : FlexPrice T v) [Finite X] (L : Layout T X)
   obtain ⟨m,hle,hfold,hpin⟩ := Envelope.exists_minorant q hw L t
 
   let r : QPrice T v true 1 := {
-    val := m.val
-    val_eq_bot := m.val_eq_bot
-    val_tmul := m.val_tmul
-    val_smul := by simp [m.val_smul]
-    mono_kernel hf hi := m.mono_kernel hf (fun ⟨x,y⟩ => ColumnBound.true_iff.mp (hi x) y)
+    m.toPriceCore with
     binary _ _ := by
       refine ⟨w * Real.log (Fintype.card Bool), ?_⟩
       intro Y _ L _ t u

@@ -238,6 +238,7 @@ public lemma finite_dual [Fintype S] (p : Ice S ℚ) (a b : ℕ) (c : ℝ)
       rfl
     refine ⟨_,fun x y => ?_,cheap⟩
     rw [← QPrice.pull_dist]
-    simp only [QPrice.dist,QPrice.width,QPrice.real,ext]
+    simp only [QPrice.dist, QPrice.width, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real,
+      ext]
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Tile

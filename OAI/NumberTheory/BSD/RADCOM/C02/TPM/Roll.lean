@@ -38,7 +38,8 @@ abbrev copies (T : X → K) := tpi (fun _ : I => T)
 
 lemma real_copies (L : Layout S X) (T) :
     P.real (stack I L) (copies I T) = Nat.card I * P.real L T := by
-  rw [QPrice.real,stack,copies,P.val_tpi,QPrice.real,Nat.card_eq_fintype_card,
+  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, stack, copies, P.val_tpi,
+    OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, Nat.card_eq_fintype_card,
     Finset.sum_const,Finset.card_univ]
   cases P.val L T with
   | bot =>

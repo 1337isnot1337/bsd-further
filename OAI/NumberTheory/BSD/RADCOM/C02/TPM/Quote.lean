@@ -27,7 +27,7 @@ lemma Bearing.dist {a b : S} {d : ℝ} (h : p.Bearing a b d) (c : S) :
     |p.dist a c - p.dist b c| ≤ d := by
   have g := h.move (Layout.atom c Bool) (wire Bool K)
   change |p.real (Layout.wire ..) _ - p.real (Layout.wire ..) _| ≤ _ at g
-  simp [real, val_wire] at g
+  simp [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, val_wire] at g
   rwa [← sub_mul, abs_mul, abs_of_pos (Real.log_pos one_lt_two),
     mul_le_mul_iff_left₀ (Real.log_pos one_lt_two)] at g
 
@@ -49,7 +49,7 @@ lemma flavor_atom_real [Finite X] (a : S) (T : X → v.L) :
     p.real (Layout.atom a X) T = v.k / (t : ℝ) * v.mass T := by
   by_cases h : T = 0
   · simp [h, v.mass_zero]
-  rw [real, flavor_atom, v.tariff_mass t h]
+  rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, flavor_atom, v.tariff_mass t h]
   rfl
 
 lemma bearing_bound [Finite X] (a : S) (d : S → ℝ) (hd : ∀ x, p.Bearing x a (d x))
