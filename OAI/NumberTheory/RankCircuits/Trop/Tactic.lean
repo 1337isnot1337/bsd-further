@@ -6,6 +6,10 @@ public meta import OAI.NumberTheory.RankCircuits.Trop.Attr
 public meta import OAI.NumberTheory.RankCircuits.Trop.Parse
 public meta import OAI.NumberTheory.RankCircuits.Trop.Search
 public import OAI.NumberTheory.RankCircuits.Trop.Expand
+public import OAI.NumberTheory.RankCircuits.XTrop.Tactic
+public meta import OAI.NumberTheory.RankCircuits.XTrop.Tactic
+public meta import Lean.Util.NumObjs
+public meta import Lean.Meta.CollectFVars
 public meta import Lean.Elab.Tactic.ElabTerm
 public meta import Lean.Elab.ConfigEval
 
@@ -34,48 +38,6 @@ public structure Config extends Parse.Config where
 
 private declare_config_elab elabConfig Config
 
-public def ensure (tag : String) (e : Expr) : MetaM Expr := do
-  let e ← instantiateMVars e
-  if e.hasExprMVar then throwError "{tag}: got metavariables in {e}"
-  return e
-
-public def collectArgs
-    (tag : String) (hook : Parse.Hook) (auto : Bool) (goal : Expr) (args : Array Expr)
-    : MetaM (Array (Expr × Expr) × Array Expr × Array Expr) := do
-  unless ← isProp goal do
-    throwError "{tag}: expected proposition"
-  let mut facts := #[]
-  let mut hints := #[]
-  let mut hintTypes := #[]
-  for a in args do
-    let a ← ensure tag (← hook.arg (← ensure tag a))
-    let k ← ensure tag (← inferType a)
-    if ← isProp k then
-      facts := facts.push (k, a)
-    else
-      hints := hints.push a
-      hintTypes := hintTypes.push k
-  if auto then
-    for d in ← getLCtx do
-      if !d.isImplementationDetail then
-        let t ← instantiateMVars d.type
-        if !t.hasExprMVar && (← isProp t) then
-          facts := facts.push (t, d.toExpr)
-  return (facts, hints, hintTypes)
-
-public def finishMeta (tag : String) (check : Bool) (goal : Expr) (runSolve : Expr → MetaM Expr)
-    : MetaM Expr := do
-  let goal ← ensure tag goal
-  let proof ← withNewMCtxDepth (runSolve goal)
-  let mctx ← getMCtx
-  if (proof.findLevelMVar? fun u => (mctx.findLevelDecl? u).isNone).isSome then
-    throwError "{tag}: unresolved level metavariables"
-  if check then
-    Meta.check proof
-    unless ← isDefEq (← inferType proof) goal do
-      throwError "{tag}: invalid proof type"
-  return proof
-
 private def solve
     (hook : Parse.Hook) (cfg : Config) (auto : Bool) (goal : Expr) (type? : Option Expr)
     (args : Array Expr)
@@ -97,11 +59,100 @@ private def solve
   let proof := lam #[mkNot goal] (pr.abstract #[neg])
   ensure "trop" (mkApp2 (mkConst ``Classical.byContradiction) goal proof)
 
-public def proveMeta
+private def proveOld
     (hook : Parse.Hook) (config : Config) (auto : Bool) (goal : Expr) (k : Option Expr)
     (args : Array Expr)
     : MetaM Expr :=
   finishMeta "trop" config.check goal (solve hook config auto · k args)
+
+/-! PROBE: run the xtrop engine on the same problem and report, then use the old proof. -/
+
+private def timed (limit : Bool) (run : MetaM Expr)
+    : MetaM (Except Exception Expr × Nat × Nat) := do
+  modify fun s => { s with cache := {} }
+  let h0 ← IO.getNumHeartbeats
+  let t0 ← IO.monoNanosNow
+  let limited : MetaM Expr :=
+    if limit then
+      withTheReader Core.Context
+        (fun c => { c with initHeartbeats := h0, maxHeartbeats := 400000000 }) run
+    else
+      run
+  let r : Except Exception Expr ←
+    tryCatchRuntimeEx (do let p ← limited; return Except.ok p) (fun e => return Except.error e)
+  let t1 ← IO.monoNanosNow
+  let h1 ← IO.getNumHeartbeats
+  return (r, (t1 - t0) / 1000, (h1 - h0) / 1000)
+
+private def kernelTime (proof : Expr) : MetaM (Option Nat) := do
+  let env ← getEnv
+  let lctx ← getLCtx
+  let t0 ← IO.monoNanosNow
+  match Kernel.check env lctx proof with
+  | .ok _ =>
+    let t1 ← IO.monoNanosNow
+    return some ((t1 - t0) / 1000)
+  | .error _ => return none
+
+private def usedFVars (e : Expr) : MetaM FVarIdSet := do
+  let s ← (collectFVars {} e).addDependencies
+  return s.fvarSet
+
+private def describe (name : String) (r : Except Exception Expr × Nat × Nat) : MetaM String := do
+  match r with
+  | (.ok p, us, hb) =>
+    let k ← kernelTime p
+    let n ← p.numObjs
+    return s!"{name} ok {us} {hb} {k.getD 0} {n}"
+  | (.error e, us, hb) =>
+    let m ← e.toMessageData.toString
+    let m := ((m.replace "\n" " ").take 60).toString
+    return s!"{name} fail {us} {hb} 0 0 <{m}>"
+
+public def proveMeta
+    (hook : Parse.Hook) (config : Config) (auto : Bool) (goal : Expr) (k : Option Expr)
+    (args : Array Expr) (sect : Array (Name × FVarId) := #[])
+    : MetaM Expr := do
+  let start ← IO.getNumHeartbeats
+  let saved ← Meta.saveState
+  let xhook : X.Hook := { toHook := hook }
+  let base : X.Config := {
+    parsing := config.toConfig
+    grids := false
+    tier := some 0
+    effort := 1000000000
+    powLimit := 0
+  }
+  let xs : Array (String × X.Config) := #[
+    ("p0", base),
+    ("p6", { base with powLimit := 6 }),
+    ("gr", { base with powLimit := 6, grids := true, effort := 300000 })
+  ]
+  let mut shots := #[]
+  for (n, c) in xs do
+    let r ← timed true (X.proveMeta xhook c auto goal k args)
+    saved.restore
+    shots := shots.push (n, r)
+  IO.setNumHeartbeats start
+  let old ← timed false (proveOld hook config auto goal k args)
+  let mid ← IO.getNumHeartbeats
+  let warm ← kernelTime (mkConst ``True)
+  let mut line := s!"TROPPROBE ring={config.ring} {warm.isSome}"
+  for (n, r) in #[("old", old)] ++ shots do
+    line := s!"{line} | {← describe n r}"
+  if let .ok p := old.1 then
+    let us ← usedFVars p
+    for (n, r) in shots do
+      if let .ok q := r.1 then
+        let vs ← usedFVars q
+        for (v, x) in sect do
+          if vs.contains x && !us.contains x then line := s!"{line} | {n}+{v.eraseMacroScopes}"
+          if us.contains x && !vs.contains x then line := s!"{line} | {n}-{v.eraseMacroScopes}"
+  IO.setNumHeartbeats mid
+  logInfo line
+  match old.1 with
+  | .ok p => return p
+  | .error e => throw e
 
 public def evalTropWith (hook : Parse.Hook) : Tactic := fun stx =>
   withMainContext do
@@ -112,7 +163,10 @@ public def evalTropWith (hook : Parse.Hook) : Tactic := fun stx =>
     let k ← k.mapM (fun t => Term.withSynthesize (Term.elabType t))
     let args ← (args.map (·.getElems) |>.getD #[]).mapM (fun t => elabTerm t none)
     g.checkNotAssigned `trop
-    let proof ← proveMeta hook config onlyTk.isNone (← g.getType) k args
+    let mut sect : Array (Name × FVarId) := #[]
+    for (n, x) in (← readThe Term.Context).sectionFVars do
+      if x.isFVar then sect := sect.push (n, x.fvarId!)
+    let proof ← proveMeta hook config onlyTk.isNone (← g.getType) k args sect
     g.assign proof
     replaceMainGoal []
 

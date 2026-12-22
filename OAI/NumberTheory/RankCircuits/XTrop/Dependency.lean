@@ -1,8 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XTrop.Normal
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Normal
-import OAI.NumberTheory.RankCircuits.Trop.Tactic
 
 /-!
 Valuated linear dependence certificates.
@@ -34,7 +34,8 @@ theorem plus (a b c : k.K)
     (ha : Cone k signed t false a)
     (hb : Cone k signed t false b) (h : AddOK a b c) : Cone k signed t false c := by
   unfold AddOK at h
-  cases signed <;> simp only [Cone,Good,Bool.cond_false,Bool.cond_true] at * <;> trop
+  subst c
+  exact Ok.add k ha hb
 
 theorem good (m : Bool) (x a : k.K) (e : x = a) (h : Good k signed m x) :
     Cone k signed t m a := .inl (e ▸ h)
@@ -50,39 +51,63 @@ theorem lack (m : Bool) (x a : k.K) (e : x = a) (h : ¬ Promo k m t x) :
 
 theorem negate (x y : k.K) (hx : Cone k signed t true x) (h : AddOK x y z) :
     Cone k signed t false y := by
-  unfold AddOK z at h
-  cases signed <;> simp only [Cone,Good,Bool.cond_false,Bool.cond_true] at * <;> trop
-
-private theorem nCast (n : Nat) : (n:k.K) ≼ 1 := by
-  induction n with
-  | zero => rw [Nat.cast_zero]; trop
-  | succ n ih => rw [Nat.cast_succ]; trop
+  have hy : -x = y := neg_eq_of_add_eq_zero_right h
+  subst y
+  rcases hx with good | small
+  · left
+    cases signed with
+    | false => exact neg_eq_zero.mpr (show x = 0 from good)
+    | true => exact neg_nonneg.mpr (show x ≤ 0 from good)
+  · exact .inr ((Grow.of_abs_le (abs_neg x).le).trans_much small)
 
 private theorem coef (i j : Nat) :
     0 ≤ (i:k.K)/((j:k.K)+1) ∧ (i:k.K)/((j:k.K)+1) ≼ 1 := by
-  trop [Nat.cast_nonneg (α:=k.K) i, Nat.cast_nonneg (α:=k.K) j, nCast k i]
+  have hj : 1 ≤ (j:k.K)+1 := le_add_of_nonneg_left (Nat.cast_nonneg j)
+  exact ⟨div_nonneg (Nat.cast_nonneg i) (zero_le_one.trans hj),
+    (Grow.div_of_one_le hj).trans (Grow.natCast i)⟩
 
 theorem scale (m : Bool) (i j : Nat) (x y : k.K)
     (hx : Cone k signed t m x)
     (h : MulOK (leaf (cond m ⟨0,i,j⟩ ⟨i,0,j⟩) eps) x y) :
     Cone k signed t false y := by
-  cases signed <;> cases m <;> simp [MulOK,leaf,val,eps,neg_div,Cone,Good] at * <;>
-    trop [coef k i j]
+  -- Move the sign of the coefficient to `x`; then scale by the bounded coefficient `i/(j+1)`.
+  obtain ⟨nonneg, bounded⟩ := coef k i j
+  have hy : (i:k.K)/((j:k.K)+1) * cond m (-x) x = y := by
+    cases m <;> simpa [MulOK,leaf,val,eps,neg_div] using! h
+  have hx' : Cone k signed t false (cond m (-x) x) := by
+    cases m with
+    | false => exact hx
+    | true => exact negate k signed t x (-x) hx (add_neg_cancel x)
+  subst y
+  rcases hx' with good | small
+  · left
+    cases signed with
+    | false => exact mul_eq_zero_of_right _ (show cond m (-x) x = 0 from good)
+    | true => exact mul_nonneg nonneg (show 0 ≤ cond m (-x) x from good)
+  · right
+    have bound := bounded.mul (Grow.refl (g := 2) (cond m (-x) x))
+    rw [one_mul] at bound
+    exact bound.trans_much small
 
 theorem donePos (x : k.K)
     (hx : Cone k signed t false x)
     (eq : t = x) :
     Good k signed false t := by
   subst x
-  cases signed <;> simp [Cone,Good] at * <;> trop
+  exact Or.resolve_right hx fun small => small (Grow.refl t)
 
 theorem doneNeg (x a : k.K)
     (hx : Cone k signed t false x)
     (eq : t = a) (h : AddOK x a z) :
     Good k signed true t := by
   subst a
-  unfold AddOK z at h
-  cases signed <;> simp [Cone,Good] at * <;> trop
+  have hx' : x = -t := eq_neg_of_add_eq_zero_left h
+  subst x
+  rcases hx with good | small
+  · cases signed with
+    | false => exact neg_eq_zero.mp (show -t = 0 from good)
+    | true => exact neg_nonneg.mp (show 0 ≤ -t from good)
+  · exact (small (Grow.of_abs_le (abs_neg t).ge)).elim
 
 end D
 end

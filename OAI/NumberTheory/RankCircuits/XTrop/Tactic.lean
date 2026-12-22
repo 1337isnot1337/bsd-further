@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.Trop.Tactic
 public import OAI.NumberTheory.RankCircuits.XTrop.Dependency
 public import OAI.NumberTheory.RankCircuits.XTrop.Augment
 public import OAI.NumberTheory.RankCircuits.XTrop.Adapter
@@ -10,6 +9,8 @@ public meta import OAI.NumberTheory.RankCircuits.Trop.Parse
 public meta import OAI.NumberTheory.RankCircuits.Cash.Frontend
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Label
 public meta import OAI.NumberTheory.RankCircuits.XTrop.Solve
+public meta import Lean.Elab.Tactic.ElabTerm
+public meta import Lean.Elab.ConfigEval
 
 /-!
 Variant of the trop frontend (based closely on Trop/Tactic), reusing

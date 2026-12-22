@@ -559,3 +559,53 @@ def run
   ((process cb goal goalNeg facts hints ctx).run' { dag := Dag.init ctx.f powCutoff }).run' {}
 
 end OAI.NumberTheory.RankCircuits.Tropic.Parse
+
+/-! Steps shared by the tactics that use this parser. -/
+
+namespace OAI.NumberTheory.RankCircuits.Tropic
+
+open Lean Meta
+
+def ensure (tag : String) (e : Expr) : MetaM Expr := do
+  let e ← instantiateMVars e
+  if e.hasExprMVar then throwError "{tag}: got metavariables in {e}"
+  return e
+
+def collectArgs
+    (tag : String) (hook : Parse.Hook) (auto : Bool) (goal : Expr) (args : Array Expr)
+    : MetaM (Array (Expr × Expr) × Array Expr × Array Expr) := do
+  unless ← isProp goal do
+    throwError "{tag}: expected proposition"
+  let mut facts := #[]
+  let mut hints := #[]
+  let mut hintTypes := #[]
+  for a in args do
+    let a ← ensure tag (← hook.arg (← ensure tag a))
+    let k ← ensure tag (← inferType a)
+    if ← isProp k then
+      facts := facts.push (k, a)
+    else
+      hints := hints.push a
+      hintTypes := hintTypes.push k
+  if auto then
+    for d in ← getLCtx do
+      if !d.isImplementationDetail then
+        let t ← instantiateMVars d.type
+        if !t.hasExprMVar && (← isProp t) then
+          facts := facts.push (t, d.toExpr)
+  return (facts, hints, hintTypes)
+
+def finishMeta (tag : String) (check : Bool) (goal : Expr) (runSolve : Expr → MetaM Expr)
+    : MetaM Expr := do
+  let goal ← ensure tag goal
+  let proof ← withNewMCtxDepth (runSolve goal)
+  let mctx ← getMCtx
+  if (proof.findLevelMVar? fun u => (mctx.findLevelDecl? u).isNone).isSome then
+    throwError "{tag}: unresolved level metavariables"
+  if check then
+    Meta.check proof
+    unless ← isDefEq (← inferType proof) goal do
+      throwError "{tag}: invalid proof type"
+  return proof
+
+end OAI.NumberTheory.RankCircuits.Tropic

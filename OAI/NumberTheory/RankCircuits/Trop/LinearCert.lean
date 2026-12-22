@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Trop.Pack
@@ -24,6 +25,43 @@ def Cmp (g x y : k.K) : Prop := x ≼ₐ[g] y
 
 /-- Atom used in linear case splits (signed case). -/
 def Promo (minus : Bool) (t x : k.K) : Prop := (t ≼ x) ∧ ¬ Good k true minus x
+
+/-- Nonnegative (resp zero), modulo o(t). -/
+def Ok (signed : Bool) (t x : k.K) : Prop := Good k signed false x ∨ x ≺ t
+
+namespace Ok
+
+variable {signed : Bool} {t x y : k.K}
+
+private theorem mixed (hx : Good k signed false x) (hy : y ≺ t) : Ok k signed t (x+y) := by
+  cases signed with
+  | false =>
+    change x = 0 at hx
+    rw [hx, zero_add]
+    exact Or.inr hy
+  | true =>
+    change 0 ≤ x at hx
+    rcases le_total 0 (x+y) with h | h
+    · exact Or.inl h
+    · have : |x+y| ≤ |y| := by
+        rw [abs_of_nonpos h]
+        exact (neg_le_neg (le_add_of_nonneg_left hx)).trans (neg_le_abs _)
+      exact Or.inr ((Grow.of_abs_le this).trans_much hy)
+
+theorem add (hx : Ok k signed t x) (hy : Ok k signed t y) : Ok k signed t (x+y) := by
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · left
+    cases signed with
+    | false =>
+      change x = 0 at hx; change y = 0 at hy
+      show x+y = 0; rw [hx, hy, add_zero]
+    | true => exact add_nonneg hx hy
+  · exact mixed k hx hy
+  · rw [add_comm]
+    exact mixed k hy hx
+  · exact Or.inr (Much.add hx hy)
+
+end Ok
 
 namespace Lin
 
@@ -68,46 +106,16 @@ theorem rzPlus (c : Pack) (h : Zero k b c) (d : Pack) (g : Zero k b d) :
 
 variable (signed : Bool) (t : k.K)
 
-/-- Nonnegative (resp zero), modulo o(t). -/
-def Ok (x : k.K) : Prop := Good k signed false x ∨ x ≺ t
-
 def NN (c : Pack) : Prop := ∃ x : k.K, Decode b.base b.env c x ∧ Ok k signed t x
 
 theorem ofZero (c : Pack) (h : Zero k b c) : NN k b signed t c :=
   ⟨0,h,Or.inl (by cases signed <;> simp [Good])⟩
 
-private theorem mixed {x y : k.K} (hx : Good k signed false x) (hy : y ≺ t) :
-    Ok k signed t (x+y) := by
-  cases signed with
-  | false =>
-    change x = 0 at hx
-    rw [hx, zero_add]
-    exact Or.inr hy
-  | true =>
-    change 0 ≤ x at hx
-    rcases le_total 0 (x+y) with h | h
-    · exact Or.inl h
-    · have : |x+y| ≤ |y| := by
-        rw [abs_of_nonpos h]
-        exact (neg_le_neg (le_add_of_nonneg_left hx)).trans (neg_le_abs _)
-      exact Or.inr ((Grow.of_abs_le this).trans_much hy)
-
 theorem plus (c : Pack) (h : NN k b signed t c) (d : Pack) (g : NN k b signed t d) :
     NN k b signed t (c.plus d) := by
   obtain ⟨x,ex,hx⟩ := h
   obtain ⟨y,ey,hy⟩ := g
-  refine ⟨x+y,ex.plus ey,?_⟩
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · left
-    cases signed with
-    | false =>
-      change x = 0 at hx; change y = 0 at hy
-      show x+y = 0; rw [hx, hy, add_zero]
-    | true => exact add_nonneg hx hy
-  · exact mixed k signed t hx hy
-  · rw [add_comm]
-    exact mixed k signed t hy hx
-  · exact Or.inr (hx.add hy)
+  exact ⟨x+y,ex.plus ey,hx.add k hy⟩
 
 theorem times (c : Pack) (h : NN k b signed t c) (n : Nat) :
     NN k b signed t (c.times n) := by
