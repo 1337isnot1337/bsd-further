@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PaintField
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Sample
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Wave
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Fusion
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 
 /-!
@@ -92,19 +92,19 @@ private theorem shuffle_one {β : Type*} [SemilatticeSup β] (c x y z : β)
     : c ⊔ (x ⊔ y ⊔ z) = (y ⊔ z) ⊔ (x ⊔ c) := by
   ac_rfl
 
-variable [FusionLaw]
+variable [Coh.HJetAPI] [LoomTheory]
 
 theorem rate (g : k.Active L {a.t}) (ha : a.Live L.B {a.t}) (c : A ≤ L.B) (i)
     : k.engine.rate L {a.t} A a i
       = a.t.tone (k.scale L {a.t} (clip A a.cone)) (L.fieldPt {a.t}) i := by
   have x : Small L.B {a.t} (clip A a.cone) := .inf (.cone ha) (.box c)
   funext b
-  rw [Engine.rate, Engine.mass, (FusionLaw.get k).hit g ha.mem, k.fire_live L _ ha, scale,
+  rw [Engine.rate, Engine.mass, g.hit ha.mem, k.fire_live L _ ha, scale,
     Draw.tone_smul, ← g.tone (g.small_flat x), sample, Draw.keys_sup, g.event_backing x, clip,
     Net.event_inf, Cut.sup_mul_cut, cone, k.clock, Net.event_box, div_eq_inv_mul]
   rw [shuffle_one]
 
-omit [FusionLaw] in
+omit [Coh.HJetAPI] [LoomTheory] in
 private theorem shuffle {β : Type*} [SemilatticeSup β] (c x y z x' y' z' : β)
     : c ⊔ (x ⊔ y ⊔ z) ⊔ (x' ⊔ y' ⊔ z') = (y ⊔ z ⊔ (y' ⊔ z')) ⊔ (x ⊔ x' ⊔ c) := by
   ac_rfl
@@ -116,8 +116,8 @@ theorem rate2
       = a.t.duet b.t (k.scale L {a.t,b.t} (clip A (two a b))) (L.fieldPt {a.t,b.t}) i := by
   have x : Small L.B {a.t,b.t} (clip A (two a b)) := .inf (.inf (.cone ha) (.cone hb)) (.box c)
   funext s r
-  rw [Engine.rate2, Engine.mass, (FusionLaw.get k).hit g ha.mem, k.fire_live L _ ha,
-    (FusionLaw.get k).hit g hb.mem, k.fire_live L _ hb, scale, Draw.duet_smul,
+  rw [Engine.rate2, Engine.mass, g.hit ha.mem, k.fire_live L _ ha,
+    g.hit hb.mem, k.fire_live L _ hb, scale, Draw.duet_smul,
     ← g.duet (g.small_flat x) hne, sample, Finset.sup_union, Draw.keys_sup, Draw.keys_sup,
     g.event_backing x, clip, two, Net.event_inf, Net.event_inf, Cut.sup_mul_cut, Cut.sup_mul_cut,
     cone, cone, k.clock, Net.event_box, div_eq_inv_mul]

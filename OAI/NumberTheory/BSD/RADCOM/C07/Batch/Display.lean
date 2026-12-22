@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Fusion
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
@@ -149,7 +149,8 @@ theorem plus_at {p : Nat.Primes} {d : ℝ} {r} (hr : r ∈ probes D)
       = k.plusAt L D p d r :=
   congrArg Arr.ker ((h.turn_valid hr).red_row h.rig_mem)
 
-theorem spec {a} (ha : Ask.Live a L.B D) {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d) (i s)
+public theorem spec {a} (ha : Ask.Live a L.B D) {p : Nat.Primes} {d : ℝ}
+    (hp : p ∈ P) (hd : 0 ≤ d) (i s)
     : (W.place p).spec d (k.host L D) (k.fire L D a i s)
       = k.coneAt L D p d a ⊔ k.plusAt L D p d (a.t.yProbe i s)
         ⊔ k.plusAt L D p d (a.t.zProbe i) := by
@@ -169,7 +170,7 @@ theorem clock_off {b} (hb : ¬ b ≤ L.B) : k.engine.clock L D b = (k.ghost L D)
 theorem full : (k.rig L D).gen.full (L.anchor D) = (k.ghost L D).full :=
   congrArg (fun x => (W.η.ob x).full) h.rig_obj
 
-variable [FusionLaw]
+variable [Coh.HJetAPI] [LoomTheory]
 
 theorem flag (f) : k.view L D (flagExpr L.B D f) = k.engine.flag L D f := by
   cases f with
@@ -184,11 +185,11 @@ theorem flag (f) : k.view L D (flagExpr L.B D f) = k.engine.flag L D f := by
   | win a i s =>
     rw [flagExpr, Engine.flag]
     by_cases ha : a.Live L.B D
-    · rw [ite_eq_left ha, ite_eq_left ha.mem, h.win ha, (FusionLaw.get k).hit h ha.mem]
+    · rw [ite_eq_left ha, ite_eq_left ha.mem, h.win ha, h.hit ha.mem]
     · rw [ite_eq_right ha, view, Palette.read_bot, h.full]
       split
       · rename_i hd
-        rw [(FusionLaw.get k).hit h hd, k.fire_dead L D ha]
+        rw [h.hit hd, k.fire_dead L D ha]
       · rfl
 
 theorem read_view (e : PosExpr Flag)
@@ -200,7 +201,7 @@ theorem read_view (e : PosExpr Flag)
     rw [← Palette.read_apply]
     exact h.flag f
 
-theorem panel : k.engine.Panel L D where
+public theorem panel : k.engine.Panel L D where
   flag_le f := by
     rw [← h.flag]
     change _ ≤ (k.ghost L D).full
@@ -221,15 +222,6 @@ theorem panel : k.engine.Panel L D where
       exact (h.view_spec hp hd _).symm
 
 end Active
-
-variable [FusionLaw]
-
-theorem display (k : Kit T W P) : k.Display where
-  panel _ _ h := h.panel
-  spec := Active.spec
-
-public theorem displayLaw : DisplayLaw where
-  get := display
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Mirror
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Kit
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 
 /-!

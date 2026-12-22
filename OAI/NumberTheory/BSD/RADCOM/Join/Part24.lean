@@ -230,13 +230,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Reduction
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SeedProof
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Carry
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Display
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.FrameProof
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Motion
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Price
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rates
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Signal
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Price
@@ -248,14 +242,9 @@ import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Main
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Service
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Triple.Wall
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Proof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Cal
 import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Loop
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 import OAI.NumberTheory.BSD.RADCOM.C07.D.RawProof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Read
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Realize
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Schedule
 import OAI.NumberTheory.BSD.RADCOM.C07.D.StageProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C07.E.CollisionLoss
@@ -837,27 +826,24 @@ theorem Join.PhaseV.MaskTheory : PhaseV.MaskTheory :=
     Join.Coh.HorizontalAPI Join.VMark.JointTheory Join.VMark.PECTheory
 
 theorem Join.Trials.BatchService : Trials.BatchService :=
-  from_providers Trials.batchService Trials.motionLaw Join.Coh.HorizontalAPI
-    Join.Cones.LoomTheory Trials.Kit.displayLaw Trials.Kit.frameLaw Join.VMark.JointTheory
-    Join.Coh.MarkerAPI Join.Pen.Laws Join.VMark.PECTheory Trials.Kit.fusionLaw Join.Coh.HJetAPI
-    Trials.Kit.ratesLaw Eul.gramTheory SecondDiff.twoPair Pen.steps Cones.pairedThm
+  from_providers Trials.batchService Join.Cones.LoomTheory Trials.Kit.frameLaw
+    Join.VMark.JointTheory Join.Coh.MarkerAPI Join.Pen.Laws Join.VMark.PECTheory
+    Join.Coh.HJetAPI Eul.gramTheory SecondDiff.twoPair Pen.steps Cones.pairedThm
     Join.LitMult.Arithmetic Join.Tower.BaseMultAPI Join.JetLaw Join.PacketRF.Pricing
-    Trials.Kit.naturalLaw Trials.Kit.priceLaw Cones.CostProof.provide Join.SlotTheory
-    Switch.service PacketRF.RetrofitProof.provide PacketRF.shortening wall_theory
-    Join.WallDetTheory Trials.Kit.signalLaw
-    Join.PhaseV.MaskTheory
+    Cones.CostProof.provide Join.SlotTheory Switch.service PacketRF.RetrofitProof.provide
+    PacketRF.shortening wall_theory Join.WallDetTheory Join.PhaseV.MaskTheory
 
 theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
   from_providers PhaseRF.pushService Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
     PhaseRF.moveTheory tensorPressureTheory
 
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
-  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Trials.Rig.supplyThm
+  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm
     Join.Trials.BatchService C06.Transfer.unfreeze Sheet.upTheory
     Join.C06.Transfer.MachineTheory Join.JetLaw PacketRF.vMarkSeed
     Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
-    Trials.Rig.builtThm Trials.Rig.readThm Trials.provideDecoder Trials.Rig.calibrationThm
-    PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory Trials.Rig.loopThm
+    Trials.provideDecoder
+    PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory
     PhaseRF.moveTheory PhaseRF.localTheory PhaseRF.bridgeTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
     Braid.HTriple.horizontalTheory Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Tower.BaseMultAPI

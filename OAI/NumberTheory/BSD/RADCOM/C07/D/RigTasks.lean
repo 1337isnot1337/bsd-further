@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Rig
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.Defs
 
 /-!
-# Permanent trials – tasks
+# Permanent trials: finite realization, readout and calibration
 -/
 
 public section
@@ -37,50 +37,5 @@ structure Reads (f : ℕ → Film) : Prop where
 structure Calibrated (f : Film) : Prop where
   unit (B) : ∀ᵐ x ∂(f.view B), ‖x.1.2‖ = 1
   calibration : (r.phase 0 f .clamp).Calibration r.Y (r.y 0) 1
-
-class SupplyThm : Prop where
-  supply
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P] [W.Dense] [W.Trimmed] [W.Monster]
-    {Y : Tests T W.N} {K : ℝ} (h : C07.Input P Y K)
-    {y} (hy : PhaseV.Axes y)
-    : ∃ r : Rig T W P, r.Y = Y ∧ r.K = K ∧ r.y 0 = y
-
-class BuiltThm : Prop where
-  built
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    (r : Rig T W P)
-    : r.Built
-
-class ReadThm : Prop where
-  read
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {r : Rig T W P} (hb : r.Built)
-    : ∃ f, r.Reads f
-
-class CalibrationThm : Prop where
-  calibrated
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {r : Rig T W P} (hb : r.Built)
-    {f} (hr : r.Reads f)
-    : r.Calibrated (f 0)
-
-class LoopThm : Prop where
-  commutes
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {r : Rig T W P} (hb : r.Built)
-    {f} (hr : r.Reads f)
-    {j} {A : HMat ℕ} (ha : A.DP (r.y j))
-    (i)
-    : ((r.phase j (f j) i).phase A).Commutes
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

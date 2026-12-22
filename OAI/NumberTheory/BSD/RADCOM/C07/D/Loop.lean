@@ -305,13 +305,16 @@ private lemma finish [LocalTheory] (ha : A.DP (r.y j)) (B w)
 
 end Params
 
-public theorem loopThm [Decoder] [PhaseRF.MoveTheory] [PhaseRF.LocalTheory]
-    [PhaseRF.BridgeTheory] : LoopThm where
-  commutes := by
-    intro _ _ _ _ _ _ _ _ _ _ r hb f hr _ _ ha i
-    constructor
-    intro p d hp hd B w _ n hm hn
-    exact (Params.mk hb f hr i p hp d hd.le n hn).finish ha B w hm
+public theorem commutes [Decoder] [PhaseRF.MoveTheory] [PhaseRF.LocalTheory] [PhaseRF.BridgeTheory]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    {r : Rig T W P} (hb : r.Built) {f} (hr : r.Reads f)
+    {j} {A : HMat ℕ} (ha : A.DP (r.y j)) (i)
+    : ((r.phase j (f j) i).phase A).Commutes := by
+  constructor
+  intro p d hp hd B w _ n hm hn
+  exact (Params.mk hb f hr i p hp d hd.le n hn).finish ha B w hm
 
 end Trials.Rig
 end OAI.NumberTheory.BSD.RADCOM

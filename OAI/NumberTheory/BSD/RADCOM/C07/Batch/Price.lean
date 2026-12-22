@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PlusPrice
@@ -112,34 +112,39 @@ private theorem cost (E : Curve) (ha : t.At s A) {K : ℝ} (hk : 0 ≤ K) (hs : 
   push_cast
   exact le_of_eq (by ring)
 
-variable [CostTheory] [PacketRF.RetrofitTheory] [SlotTheory] [FrameLaw] [FusionLaw] [Coh.MarkerAPI]
+variable [CostTheory] [PacketRF.RetrofitTheory] [SlotTheory] [FrameLaw] [Coh.MarkerAPI]
+  [Coh.HJetAPI] [LoomTheory]
 
-theorem priceLaw : PriceLaw where
-  get {T} _ _ _ {W} _ _ _ _ _ k :=
-    ⟨by
-      intro M hM ℓ _ _
-      refine ⟨2 * scale T.E k.K M ℓ * ℓ, ?_⟩
-      intro L t h he hb hw
-      subst ℓ
-      have ht := Finset.mem_singleton_self t
-      have hm : 0 < M := lt_of_lt_of_le (by norm_num) hM
-      have ha := h.plays.each ht
-      apply h.price_transfer hw t ht
-      intro sized
-      have mean :=
-        CostTheory.cone k.good h.ready.full h.ready.full.retrofit (params ha hb hm sized) 0
-      let X := (L.v.q.rf L.A).S L.B L.B.mass * W.horiz T.E (scan {t})
-      have mean' :=
-        mean.mono (by positivity)
-          (mul_le_mul_of_nonneg_right (cost T.E ha h.ready.full.K_nonneg sized) (W.r_nonneg X))
-      have hp : 0 < M * L.B.nuLo * L.B.h := by positivity
-      obtain ⟨e, he, hc⟩ :=
-        mean'.get hp.le le_rfl (by linarith)
-          (M' := 2 * scale T.E k.K M L.B.ell * L.B.nuLo * L.B.h * W.r X) (le_of_eq (by ring))
-      refine ⟨e, ⟨he.1.le, he.2.le⟩, ?_⟩
-      rw [Arena.net, hw, batchPair_singleton]
-      rw [Pairing.one, ← Pairing.offset_zero]
-      exact hc⟩
+/-- Price bound for singleton runs. -/
+theorem price_bound
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    (k : Kit T W P) (M : ℝ) (hM : 10 ≤ M) (ℓ : ℝ)
+    : ∃ K : ℝ, ∀ ⦃L⦄ (t : Draw),
+        k.Active L {t} → L.B.ell = ℓ → 0 < L.B.h → L.w = L.B.mass → k.engine.Price L {t} M K t := by
+  refine ⟨2 * scale T.E k.K M ℓ * ℓ, ?_⟩
+  intro L t h he hb hw
+  subst ℓ
+  have ht := Finset.mem_singleton_self t
+  have hm : 0 < M := lt_of_lt_of_le (by norm_num) hM
+  have ha := h.plays.each ht
+  apply h.price_transfer hw t ht
+  intro sized
+  have mean :=
+    CostTheory.cone k.good h.ready.full h.ready.full.retrofit (params ha hb hm sized) 0
+  let X := (L.v.q.rf L.A).S L.B L.B.mass * W.horiz T.E (scan {t})
+  have mean' :=
+    mean.mono (by positivity)
+      (mul_le_mul_of_nonneg_right (cost T.E ha h.ready.full.K_nonneg sized) (W.r_nonneg X))
+  have hp : 0 < M * L.B.nuLo * L.B.h := by positivity
+  obtain ⟨e, he, hc⟩ :=
+    mean'.get hp.le le_rfl (by linarith)
+      (M' := 2 * scale T.E k.K M L.B.ell * L.B.nuLo * L.B.h * W.r X) (le_of_eq (by ring))
+  refine ⟨e, ⟨he.1.le, he.2.le⟩, ?_⟩
+  rw [Arena.net, hw, batchPair_singleton]
+  rw [Pairing.one, ← Pairing.offset_zero]
+  exact hc
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

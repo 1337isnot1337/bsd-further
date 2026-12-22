@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
@@ -107,13 +106,15 @@ theorem read
 
 end SignalAux
 
-theorem signal (k : Kit T W P) : k.Signal where
-  read {_G _v _A _B} _w {t e l _m} hv hm ht _ hl hs :=
-    SignalAux.read (a := ⟨t, e, l⟩) ⟨hv, .singleton ht, Finset.singleton_nonempty _⟩
-      ⟨Finset.mem_singleton_self _, hl⟩ hm hs
-
-public theorem signalLaw : SignalLaw where
-  get := signal
+/-- Singleton mixed signal. -/
+public theorem signal (k : Kit T W P)
+    {G : QGroup} {v : PhaseV T W P G} {A B} (w : ℝ) {t : Draw} {e l} {m : Set (Z G)}
+    (hv : k.ready v.toVMark) (hm : v.Masks v.y) (ht : t.At v.y A)
+    (hl : t.w.Legal B e l) (h : MeasurableSet m)
+    : ∑ i, t.w.signal (k.engine.both v A B w m t e l i) • axis i
+      = v.calGram k.Y B w t.y t.z e l m (A + t.w.c • HMat.diagId {t.z}) t.y t.z :=
+  SignalAux.read (a := ⟨t, e, l⟩) ⟨hv, .singleton ht, Finset.singleton_nonempty _⟩
+    ⟨Finset.mem_singleton_self _, hl⟩ hm h
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

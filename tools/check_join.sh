@@ -326,8 +326,8 @@ END {
   if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
 }
 ' "$work/packets" > "$work/bank"
-# Expand local C06 and C13 proofs and check the input order against the original dependencies.
-echo "Expanding the C06 optimizer and the C13 bank, grade and translation."
+# Expand local C06, C07 and C13 proofs and check the input order against the original dependencies.
+echo "Expanding the C06 optimizer, the C07 trial laws and the C13 bank, grade and translation."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -347,6 +347,16 @@ BEGIN {
   expand["C06.Transfer.Exit"] = 1
   order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
     "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
+  localNames = "Kit.MotionLaw Kit.FusionLaw Kit.DisplayLaw Kit.RatesLaw Kit.NaturalLaw " \
+    "Kit.PriceLaw Kit.SignalLaw Rig.SupplyThm Rig.BuiltThm Rig.ReadThm Rig.CalibrationThm Rig.LoopThm"
+  n = split(localNames, names, " ")
+  for (i=1; i<=n; i++) expand["Trials." names[i]]=1
+  order["Trials.BatchService"] = "Trials.Kit.FrameLaw Coh.HJetAPI Coh.MarkerAPI " \
+    "SlotTheory Cones.LoomTheory Cones.CostTheory PacketRF.RetrofitTheory Pen.Laws Eul.GramTheory " \
+    "VMark.PECTheory VMark.TwoPair PhaseV.MaskTheory"
+  order["C07.RawThm"] = "Trials.BatchService C06.Transfer.Unfreeze PacketRF.VMarkSeed Trials.Decoder " \
+    "WallDetTheory PhaseV.CalibrationTheory PhaseRF.MoveTheory PhaseRF.LocalTheory " \
+    "PhaseRF.BridgeTheory Trials.SeparatorThm"
   axis = "C13."
   localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
     "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
@@ -388,7 +398,7 @@ function collect(name,    i) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress") exit 1
+    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Trials.Rig.BuiltThm") exit 1
     if (++found[key]!=1) exit 1
     removed++
     next
@@ -396,6 +406,8 @@ function collect(name,    i) {
   if (key=="C13.Cube.Grade") collect("C13.Cube.Deal")
   for (i=1; i<=arity[key]; i++) collect(dep[key,i])
   if (key=="C06.Transfer.Supplier" && "WallTheory" in args) delete args["WallDetTheory"]
+  # Coh.MarkerAPI extends Coh.HorizontalAPI.
+  if (key=="Trials.BatchService" && "Coh.MarkerAPI" in args) delete args["Coh.HorizontalAPI"]
   # Pen.Laws extends Pen.Steps.
   if ("Pen.Laws" in args) delete args["Pen.Steps"]
   count=split(order[key], seq, " ")
@@ -408,7 +420,7 @@ function collect(name,    i) {
   print body
   changed++
 }
-END { if (removed!=26 || decks!=1 || changed!=5) exit 1 }
+END { if (removed!=38 || decks!=1 || changed!=7) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
