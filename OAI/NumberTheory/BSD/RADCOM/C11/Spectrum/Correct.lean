@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SVal
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Mass
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Borel
+public import OAI.NumberTheory.BSD.RADCOM.MatrixMeasurable
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Power
 public import OAI.NumberTheory.BSD.RADCOM.C11.Admissibility
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.WordLine

@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ThetaWord
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Defs
 
 @[expose] public section
 
@@ -11,6 +12,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 
 abbrev Mass (ι : Type) := Channel ι → HMat ι
+
+abbrev SVal (ι : Type) := Mass ι × (ι → GVal)
 
 variable {ι : Type}
 
