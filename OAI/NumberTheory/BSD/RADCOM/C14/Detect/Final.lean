@@ -2,7 +2,18 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.SimultaneousReturns
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Exit
+public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Resonance
+public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
+public import OAI.NumberTheory.BSD.RADCOM.Mix.Shear
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.InterferenceProof
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.ReadoutProof
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.ResonanceProof
 import OAI.NumberTheory.BSD.RADCOM.C14.Pad.Basic
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
 
@@ -262,7 +273,8 @@ private theorem detect {T : Tower} {W : Coh} [W.Coords] {a : ℕ} {M : Mix T W a
 
 public theorem conclusion
     [BackAPI] [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
-    [Readout] [Interference] [Resonance] : Mix.ReturnsThm := by
+    [Coh.BackLocal] [Mix.PacketAPI] [LitMult.Arithmetic] [Kernel] [Coh.HWallsAPI] [WallDetTheory]
+    [MarkerAPI] [Coh.JetShortenAPI] [ShearAPI] : Mix.ReturnsThm := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post
   -- Fix optics, then error budget ε.
@@ -271,8 +283,8 @@ public theorem conclusion
     StageExit.exit M Ps cfg.sat cfg.book (fun _ => cfg.good) pr hp
   have : NeZero B := ⟨Bpos.ne'⟩
   obtain ⟨o,rfl,rfl,ok⟩ := Optics.exists_valid f h₀ fpos range
-  have ready := Interference.ready M ok
-  obtain ⟨ε,hε,test⟩ := Readout.test o.ray (η := η)
+  have ready := ok.ready M
+  obtain ⟨ε,hε,test⟩ := readout o.ray (η := η)
     (by unfold η; norm_num) ok.fraction_pos δ_pos
 
   have pay : Tendsto (fun p : Param => 2 * 3 / p.T) large (nhds 0) :=
@@ -311,7 +323,7 @@ public theorem conclusion
   have echo := test norm p.T_pos _ _ _ (M.stageZ p k t) (p.dotE e)
     lens move contrast_ok esc.even esc.here (fun _ => jet_fee _)
     fee (fun i => (price i).trans err_ok)
-  have ret := Resonance.fire M norm ok size edge (post i) k
+  have ret := resonance M norm ok size edge (post i) k
     posts.spread apart posts.dir (dummy_ok i) t echo
   obtain ⟨c,eq,growth⟩ := far e edge
   rw [eq] at ret

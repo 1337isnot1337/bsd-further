@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Tag
+import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.OneTag
 import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Placement
 import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Table
 import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Tensor
@@ -48,19 +49,8 @@ private theorem score_thicken
 
 variable [AddCommGroup R]
 
-private theorem bound
-    [OneTag]
-    (l : L.Good D.v) (h : D.Good) (hl : logPrime D.p ≤ p.T * p.P) (z : Z.Good D L.rel)
-    (pl : P.Good L p D Z c budget) (tags : L.Tags p ρ H) (hc : 0 < c) (hρ : 0 ≤ ρ) (hd : 0 < d)
-    (sm : d ≤ c / p.P ^ 2) (size : Z.M + 3 * (c * p.T * p.L ^ 3) ≤ budget) (k : ℝ)
-    : L.due D.v p.T (D.T d)
-        ((p.P / (0.1 * c))
-          • ((D.extend L.pkt).wave (Z.score (fun r => (c * p.alpha) • H r)) d).shift k)
-      ≤ W.fee p.T L.sep L.X + 10 * ρ + 1 / p.L :=
-  OneTag.bound (n := ⟨L, D, Z, P, p, c, ρ, H, d, budget⟩)
-    ⟨l, h, hl, z, pl, tags, hc, hρ, hd, sm, size⟩ k
-
-variable [BackAPI] [BackLocal] [DrumAPI] [OneTag]
+variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [TapeComparison]
 
 private theorem inactive
     (l : L.Good D.v) (h : D.Good) (hl : logPrime D.p ≤ p.T * p.P) (z : Z.Good D L.rel)
@@ -83,9 +73,10 @@ private theorem inactive
   rw [eval, NFlag.smul_smul (by positivity) (by positivity),
     show p.P * p.alpha / (0.1 * c) * p.alpha⁻¹ = p.P / (0.1 * c) by field_simp, funext eq,
     score_thicken z u z' (fun r => (c * p.alpha) • H r), ← extend_extend, ← T_extend]
-  exact bound (D := D.extend A) l (h.extend u.register) hl z' w tags hc hρ hd sm size _
+  exact Note.Good.bound (n := ⟨L, D.extend A, _, widen L P D A, p, c, ρ, H, d, budget⟩)
+    ⟨l, h.extend u.register, hl, z', w, tags, hc, hρ, hd, sm, size⟩ _
 
-public theorem simultaneous [TapeComparison] [RidgePack] : Simultaneous where
+public theorem simultaneous : Simultaneous where
   winPrice {W} _ {R} _ _ {L} {p} {pr} base {ρ} hρ H tags s ne hs M mn := by
     obtain ⟨c, hc, low⟩ := s.exists_min_image (fun c => c / p.P ^ 2) ne
     have pp := p.P_pos

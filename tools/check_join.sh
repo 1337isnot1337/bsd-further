@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13 and the C15 stage."
+echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13, C14 (returns and ridges) and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -424,6 +424,15 @@ BEGIN {
     "Energy.GradedEI Sheet.UPTheory Diag.PadTheory Deg.CompareGrade Deg.MatrixLimitService Diag.Pack.Theory " \
     "Diag.FlatTheory C11.GradeStepTheorem C11.OpStepTheorem C11.CToE Diag.BareTheory Coh.ChartTheory " \
     "Chart.FreeTheory TensorPressureTheory"
+  # The returns and the ridge comparison use their echo, lens, landing, lifting and score theorems directly.
+  n=split("Detect.EchoTheory Detect.Readout Detect.Interference Detect.Resonance OneTag RidgePack " \
+    "Drum.LiftBound", ridge, " ")
+  for (i=1; i<=n; i++) expand["C14." ridge[i]]=1
+  order["Mix.ReturnsThm"] = "Sheet.BackAPI Coh.Book.EncAPI C14.StageExit C14.Simultaneous C14.Collision " \
+    "Coh.BackLocal Mix.PacketAPI LitMult.Arithmetic C14.Detect.Kernel Coh.HWallsAPI WallDetTheory " \
+    "Mix.MarkerAPI Coh.JetShortenAPI Mix.ShearAPI"
+  order["C14.Simultaneous"] = "Sheet.BackAPI Coh.BackLocal C14.DrumAPI C14.Reception C14.FiniteSurvival " \
+    "C14.Reel.Entropy C14.Drum.TapeComparison"
   axis = "C13."
   localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
     "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
@@ -515,7 +524,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=82 || decks!=1 || changed!=19) exit 1 }
+END { if (removed!=89 || decks!=1 || changed!=21) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

@@ -112,7 +112,7 @@ theorem spot (u t g : T.E.dyadic) (i : o.Arm)
 
 variable [MarkerAPI] [Coh.JetShortenAPI]
 
-theorem ready : o.Ready M where
+public theorem ready : o.Ready M where
   header := ok.V_eq M
   patch_eq := ok.patch_agree M
   cost _ := pureFrame.cost M y_color ok.b_pos _ _
@@ -171,8 +171,5 @@ theorem ready : o.Ready M where
       exact s
 
 end Optics.Valid
-
-public theorem interference [MarkerAPI] [Coh.JetShortenAPI] : Interference where
-  ready M _ _ _ _ ok := ok.ready M
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect
