@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Laws
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Align
-import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!
 # Vertical flattening of witness presentations
@@ -122,9 +121,9 @@ theorem bare_flat
     (pass : ∀ t : ZSeq G Ω, L.Pass (fun i => B i (t.comp (z i))) m (C t))
     : Bare Φ d Q C := by
   let : Nonempty W.C.Slice := ⟨(0 : W.C.Ob).whole⟩
-  obtain ⟨s, hs⟩ :=
-    (hb.mono fun _ hi => hi.exists_slide).depChoice'
-      (fun _ => ⟨0, Classical.ofNonempty, Classical.ofNonempty, 0, 0⟩)
+  have : ∀ i, Nonempty (Slide F (K i) G) :=
+    fun _ => ⟨⟨0, Classical.ofNonempty, Classical.ofNonempty, 0, 0⟩⟩
+  obtain ⟨s, hs⟩ := skolem.mp (hb.mono fun _ hi => hi.exists_slide)
   obtain ⟨J, taut, same⟩ :=
     (h.congr (hs.mono fun _ hi => hi.shadow_same.symm) (Pack.Same.refl Q)).exact
   obtain ⟨host, hh⟩ := ν.inj.extend (X := fun _ => W.C.Ob) (fun i => (s i).host)

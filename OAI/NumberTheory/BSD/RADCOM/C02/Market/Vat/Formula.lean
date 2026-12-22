@@ -151,9 +151,7 @@ lemma high_fin_le (hx : x.Valid) (pc : B.Panel .cold t)
 
 omit hn [TPM.Buckets] in
 lemma pnat_real : Tendsto (fun t : ℕ+ => (t : ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop.comp (tendsto_atTop.mpr fun n =>
-    (eventually_ge_atTop (⟨n+1, Nat.succ_pos n⟩ : ℕ+)).mono fun _ ht =>
-      le_trans (Nat.le_succ n) ht)
+  tendsto_natCast_atTop_atTop.comp tendsto_PNat_val_atTop_atTop
 
 omit hn [TPM.Buckets] in
 lemma slow_sublinear : Tendsto (fun t : ℕ+ => slow t / t) atTop (𝓝 0) := by

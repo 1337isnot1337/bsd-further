@@ -161,19 +161,8 @@ theorem pocket
     {K : Set X} (hK : IsCompact K)
     {p : α → X → Prop} (h : ∀ x ∈ K, ∀ᶠ z in l ×ˢ 𝓝 x, p z.1 z.2)
     : ∀ᶠ i in l, ∀ x ∈ K, p i x := by
-  refine hK.induction_on
-    (p := fun U => ∀ᶠ i in l, ∀ x ∈ U, p i x)
-    (by simp)
-    (fun _ _ e hu => hu.mono fun i hi x hx => hi x (e hx))
-    (fun _ _ hu hv => (hu.and hv).mono fun i hi x hx => hx.elim (hi.1 x) (hi.2 x))
-    ?_
-  intro x hx
-  obtain ⟨u, hu, v, hv, huv⟩ := mem_prod_iff.mp (h x hx)
-  exact ⟨
-    v,
-    mem_nhdsWithin_of_mem_nhds hv,
-    mem_of_superset hu fun i hi x hx => huv (show (i, x) ∈ _ from ⟨hi, hx⟩)
-  ⟩
+  have near : ∀ᶠ z in l ×ˢ 𝓝ˢ K, p z.1 z.2 := hK.mem_prod_nhdsSet_of_forall h
+  exact near.curry.mono fun _ hz x hx => hz.self_of_nhdsSet x hx
 
 variable {K : Set Mat} {δ : ℝ}
 
