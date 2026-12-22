@@ -60,7 +60,7 @@ theorem weaver_leak_ratio (U V : (z.X s).Sub) :
   rw [z.weaver_leak (k.weftOK hs).1, Scale.R.val_div] at n
   xrtrop only [hs, n]
 
-variable {k} [Soundness]
+variable {k}
 
 namespace Depicts
 

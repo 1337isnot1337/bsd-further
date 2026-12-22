@@ -17,11 +17,11 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open SQ Eng Collision Filter
 
-variable [Soundness] [Tight] [PassagePlus] [Engine]
+variable [Engine]
 
 /-- Choose the reference games and tracks simultaneously; deduce the layout bounds. -/
 theorem Cab.airBudget (F : Cab z) (r : F.Lit) (c : F.Choreography)

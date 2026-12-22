@@ -78,14 +78,14 @@ theorem pull_horizontal : (r.pull f).horizontal A m = r.horizontal A (WaveCfg.ma
 end
 
 variable {r}
-variable {w : Words X P} {v : Vis X}
+variable {w : Words X P}
 
 theorem Valid.pull (h : r.Valid X) : (r.pull f).Valid X where
   blank := h.blank
   form m := r.pull_obj f m ▸ h.form _
 
 -- H/V words, blanks definitionally.
-theorem Prefixes.pull (h : r.Prefixes w v) : (r.pull f).Prefixes (w.pull f) v where
+theorem Prefixes.pull (h : r.Prefixes w) : (r.pull f).Prefixes (w.pull f) where
   prefixDistance p := h.prefixDistance (f ∘ p)
 
 variable
@@ -111,20 +111,19 @@ theorem Agrees.pull (h : r.Agrees w t) : (r.pull f).Agrees (w.pull f) t' where
 
 variable [D.G.Complete] {β : ℝ} {c : Corr P}
 
-theorem Compared.pull (h : r.Compared w t β c v)
-    : (r.pull f).Compared (w.pull f) t' β (c.pull f) v where
+theorem Compared.pull (h : r.Compared w t β c)
+    : (r.pull f).Compared (w.pull f) t' β (c.pull f) where
   cmp A m := by
     let m' := WaveCfg.map id f ∘ m
-    have hc : ((w.chart (WaveCfg.probes U t m')).lat A).Compare (r.horizontalLat A m') (v.lat A) β
-        (c.on (WaveCfg.probes U t m') A) :=
+    have hc : let d := (w.chart (WaveCfg.probes U t m')).lat A
+              d.Compare (r.horizontalLat A m') {x | d.Reg x} β (c.on (WaveCfg.probes U t m') A) :=
       h.cmp A m'
     rw [WaveCfg.probes_map_probe f hz ht] at hc
     rw [horizontalLat, pull_horizontal]
     exact @hc
 
-theorem Sim.pull (h : r.Sim w t β c v) : (r.pull f).Sim (w.pull f) t' β (c.pull f) v where
+theorem Sim.pull (h : r.Sim w t β c) : (r.pull f).Sim (w.pull f) t' β (c.pull f) where
   valid := h.valid.pull f
-  vis := h.vis.pull f
   agrees := h.agrees.pull f hz ht
   prefixes := h.prefixes.pull f
   compared := h.compared.pull f hz ht

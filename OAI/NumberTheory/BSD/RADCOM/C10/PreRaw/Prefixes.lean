@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Display
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
+import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ReadingAPI
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 
 /-!
@@ -60,7 +61,7 @@ private theorem Live.distance
     {u v} (hu : E.Regular p a u) (hv : E.Regular p a v) (le : u ≤ v)
     (x) (s)
     : (E.D.D (E.obj p (allH (pad a x)) s)).PrefixDistance (E.D.D (E.obj p (allV (pad a x)) s))
-      (E.Vis p) (E.pack p 0 0).Wit u v := by
+      (E.Regular p a) (E.pack p 0 0).Wit u v := by
   have hd := E.atH a x
   have hf := E.atV a x
   have d := h.sliced hd s
@@ -77,22 +78,36 @@ private theorem Live.distance
   have w := h.pack (E.atBlank a) (fun _ => trivial) 0
   obtain ⟨z, hz, vz, k⟩ :=
     i t (p.s.pull b) ⟨p.s.pull_mono hb.1, p.s.pull_mono hb.2⟩
-      ((w.pull_iff (hb.2.trans hv.1)).mpr out) ε he
-  have l := h.slice.pull_push ((p.s.lo_le_pull _).trans hz.1) (hz.2.trans (p.s.pull_le_hi _))
-  refine ⟨p.s.push z, ⟨?_, ?_⟩, ⟨h.slice.push_le z, by rw [l]; exact vz⟩, ?_⟩
+      ((w.pull_iff (hb.2.trans hv.1)).mpr out) (ε / 2) (half_pos he)
+  -- Approximate inside the regular locus. Clamping fixes z and is nonexpansive.
+  have g := E.law.read a p.y
+  obtain ⟨q, hq, hdq⟩ := Metric.mem_closure_iff.mp (g.dense vz) (ε / 2) (half_pos he)
+  let y := q ⊓ p.s.pull v ⊔ p.s.pull u
+  have hy : y ∈ Icc (p.s.pull u) (p.s.pull v) :=
+    ⟨le_sup_right, sup_le inf_le_right (p.s.pull_mono le)⟩
+  have dy : dist z y ≤ ε / 2 := by
+    have d := (dist_sup_right_le (z ⊓ p.s.pull v) (q ⊓ p.s.pull v) (p.s.pull u)).trans
+      ((dist_inf_right_le ..).trans hdq.le)
+    rwa [inf_eq_left.mpr hz.2, sup_eq_left.mpr hz.1] at d
+  have l := h.slice.pull_push ((p.s.lo_le_pull _).trans hy.1) (hy.2.trans (p.s.pull_le_hi _))
+  refine ⟨p.s.push y, ⟨?_, ?_⟩, ⟨h.slice.push_le y, ?_⟩, ?_⟩
   · rw [← h.slice.push_pull hu.1]
-    exact p.s.push_mono hz.1
+    exact p.s.push_mono hy.1
   · rw [← h.slice.push_pull hv.1]
-    exact p.s.push_mono hz.2
-  · refine le_trans ?_ (k.trans (add_le_add_left (add_le_add ?_ ?_) _))
-    · rw [d.lo_push_Icc r.full_h.closedLaw du le]
-      exact p.s.dist_push_le ..
+    exact p.s.push_mono hy.2
+  · rw [l]
+    exact g.ok_sup (g.ok_inf hq hv.2) hu.2
+  · conv_lhs => rw [d.lo_push_Icc r.full_h.closedLaw du le]
+    refine (p.s.dist_push_le ..).trans ((dist_triangle _ z y).trans ?_)
+    refine (add_le_add k dy).trans ?_
+    rw [add_assoc, add_halves]
+    refine add_le_add_left (add_le_add ?_ ?_) _
     · rw [← d.pull_lo_Icc r.full_h.closedLaw du le]
       exact p.s.dist_pull_le ..
     · rw [← f.pull_lo_Icc r.full_v.closedLaw fu le]
       exact p.s.dist_pull_le ..
 
-theorem Letter.prefixes (L : E.Letter) : L.realize.Prefixes L.quat.words L.vis where
+theorem Letter.prefixes (L : E.Letter) : L.realize.Prefixes L.quat.words where
   prefixDistance {I} _ _ _ x A {u v} hu hv le := by
     have h := L.frame A
     have w : L.realize.Out A = (E.pack (L.pick A) 0 0).Wit := funext fun _ => propext h.out

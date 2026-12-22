@@ -21,7 +21,6 @@ set_option synthInstance.maxSize 4096
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 variable {s : Slot}
 
@@ -36,7 +35,6 @@ def rebate (k : Setup z) (s : Slot) (U : (z.V k.W.v).Sub) (X : (z.X s).Sub) :=
   Scale.sumOn k.roof.pays ((z.sec k.W.v).refund (k.skin s) (k.enter s) U X)
 
 section
-omit [Soundness]
 
 variable (k)
 @[legal] theorem legal_rebate : Legal k.rebate := by unfold rebate; legal
@@ -78,7 +76,6 @@ variable {M N : (k.screen s).Sub} {Z : k.space.Sub}
     {X : (z.X s).Sub} {U : (z.V k.W.v).Sub}
 
 section
-omit [Soundness]
 
 theorem project_source (sub : U ≤ k.source k.W.v Z) :
     k.project s k.W.v U ≤ k.scan s Z :=

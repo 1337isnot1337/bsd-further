@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits
 namespace Bourse
 open NSA Growth ScaleSeq Igneous Square Harp Leaf Hearth Ramp Tunnel Arena.Pt
 variable
-  {z : Archive} [z.Ukulele] [z.RichHarp] [z.Printer] [z.PrinterOK] [z.Weld]
+  {z : Archive} [z.Ukulele] [z.Printer] [z.PrinterOK] [z.Weld]
 
 variable {X Y Z : z.Z.Pt} {f g : Fuel} {p q r : Permit} {k l w : ℝˢ}
 

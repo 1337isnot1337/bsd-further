@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.FineBooth.Toll
@@ -16,7 +17,7 @@ namespace Film
 open NSA Growth ScaleSeq Arena Square HX HX.Obj VF
 
 set_option synthInstance.maxSize 4096
-variable {z : Archive} [PlaceAPI]
+variable {z : Archive}
 
 open Tunnel
 

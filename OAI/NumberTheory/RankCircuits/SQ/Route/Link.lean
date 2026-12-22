@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -68,7 +69,6 @@ theorem Link.arc (l : q.Link i j) (m : p ∈ q.links i j) :
 
 namespace Run
 
-variable [Soundness]
 variable (u : q.Run)
 
 def down (i j) := Scale.sumOn (q.links i j) (u.tab i j)

@@ -1,4 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Inertia
+import OAI.NumberTheory.RankCircuits.Place.Wild
 import OAI.NumberTheory.RankCircuits.Mist.Rules
 public import OAI.NumberTheory.RankCircuits.EC.Job
 public import OAI.NumberTheory.RankCircuits.Place.API
@@ -28,14 +31,12 @@ lemma degree_log : log (finrank ℚ J.K) ≤ (J.k:ℝ)^4 := by
     mist only [J.large,J.ell_le_k,log_le_self (show 0 ≤ (E.ℓ:ℝ) by positivity)]
   mist only [t,m,J.large,J.k_large,(E.C:ℝ)-(J.k:ℝ)^3,2*(J.k:ℝ)^3-(J.k:ℝ)^4]
 
-variable [PlaceAPI]
-
 lemma clean_unram {p : Nat.Primes} (clean : p ∉ E.bad) : Unram J.K p := by
   obtain ⟨e⟩ := (inferInstance : Nonempty (ℂ ≃+* Cp p))
-  exact (PlaceAPI.unram_iff (e.toRingHom.comp J.incl)).mpr (J.unr clean _)
+  exact (unram_iff_inertia (e.toRingHom.comp J.incl)).mpr (J.unr clean _)
 
 lemma rdLog_bound : rdLog J.K ≤ (J.k:ℝ)^5 := by
-  refine (PlaceAPI.rdLog_le _ E.bad (fun _ ↦ J.clean_unram)).trans ?_
+  refine (PadTrace.rd_bound E.bad (fun _ ↦ J.clean_unram)).trans ?_
   have b : E.bad.card ≤ E.C := by have := E.C_dom; omega
   have s : (∑ p ∈ E.bad, log p.val) ≤ (J.k:ℝ)^2 := by
     refine (Finset.sum_le_card_nsmul _ _ (J.k:ℝ)

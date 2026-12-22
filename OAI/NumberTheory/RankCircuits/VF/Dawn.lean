@@ -36,8 +36,6 @@ structure Junction (o : Output z) (b : Slot → HPrime → z.main.G.R) : Prop wh
     let hi := (z.main.hiOn s t H p).image (z.main.paint H p .canon ((o.Y H).cut u))
     lo.leak hi ≤ b L p ∧ hi.leak lo ≤ b H p
 
-variable [PlaceAPI]
-
 /-- VF output properties. Slot scope `s.Good pin`. Sections: `Sized` for
 map landings, `Wide` for full precision laws. -/
 structure Dawn (o : Output z) : Prop where

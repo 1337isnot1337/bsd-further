@@ -13,7 +13,6 @@ open NSA HX HX.Obj Growth
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable {R} {r : Grove} {S : Session R r}
@@ -44,7 +43,7 @@ lemma listen_y :
   A.listen (R.plays_head A.sector e)
 
 include e in
-lemma listen_vote [SQ.Passage] :
+lemma listen_vote :
     R.zoom.Plays 1 (A.read.map ((R.side P).vote s)) (A.output P (iid lane)) :=
   A.listen (R.plays_input A.sector e)
 

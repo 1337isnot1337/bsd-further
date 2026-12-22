@@ -14,12 +14,10 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Setup Meter
 open scoped Square.CastFees HX.Sizes DeckSums Sweep.SumPlus
 
 variable {z : Station} {k : Setup z} {I : Type} [Fintype I]
-variable [Soundness] [Tight]
 variable {t : Tableau k I}
 
 variable {s : t.Study}
 
-omit [Soundness] [Tight] in
 private theorem huber_lower {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {r d e : ℝˢ}
     (m : G.Mod r) {Y P T L : V.Flag} (h : L.Nudged Y r)
     (n : d ≺ e) (p : (P.nd Y).val ≼ d) (q : (T.nd L).val ≺ e) :
@@ -44,7 +42,6 @@ private theorem huber_lower {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.O
   unfold huber
   xrtrop +cash only [plus,minus,p,q,f]
 
-omit [Soundness] [Tight] in
 theorem hd_le (t : Tableau k I) (i) (X Y : t.Flag i) :
     0 ≤ t.hd i X Y ∧ t.hd i X Y ≤ 2 * (X.nd Y).val := by
   unfold Board.hd

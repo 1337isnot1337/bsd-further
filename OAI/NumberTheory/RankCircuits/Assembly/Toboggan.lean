@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq St SQ
 
@@ -36,7 +36,6 @@ local notation "S" => F.move (q.slot ε) ε (std (G.east 0))
 
 local notation "body" => z.torque.body (q.slot ε) 0
 
-variable [Passage] [PassagePlus]
 variable (d : Recipe)
 
 /-- Exchange comparator without marker. -/

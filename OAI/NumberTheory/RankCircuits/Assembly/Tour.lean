@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 namespace Cab
 open ScaleSeq St Filter SQ Eng Collision
@@ -42,7 +42,6 @@ structure Tour (G : Gear z.rankR) (K : ℝ) (R : (Q j).Flags) : Prop where
         L.d.load j ^ 2 * (L.cover + K * L.error z.E.θ - L.reward M.tracks))
 
 
-omit [PlaceAPI] in
 private lemma debit {x y : ℝˢ} {s t} (h : Capped (x+y) s) (g : std t ≤ₐ[2] y) :
     Capped x (s-t) := by
   change _ ≤ₐ[2] std s at h
@@ -50,7 +49,7 @@ private lemma debit {x y : ℝˢ} {s t} (h : Capped (x+y) s) (g : std t ≤ₐ[2
   rw [std_sub]
   trop only [h,g]
 
-theorem Clutch.tour [Soundness] [Engine] [Tight] [Setup.Resonance]
+theorem Clutch.tour [Engine] [Setup.Resonance]
     (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (u : Por.Span F ξ ε) :
     ∃ R, Tour L M j G K R := by
   let r := M.trips L leg j

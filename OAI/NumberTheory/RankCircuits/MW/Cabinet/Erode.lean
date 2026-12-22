@@ -32,7 +32,7 @@ structure Rest (s : Slot) (X : (C.z.X s).Flag) (r g : Scale) : Prop where
   gap : r ≤ g ∧ g ≤ C.u
   scalar (a : C.k.K) : g.Mod (logHt a / C.n) → C.fee s X (C.const a) ≤ₐ[C.G.res r.v] 0
 
-variable {C} [PlaceAPI] {s : Slot} (l : C.z.Live s) {X : (C.z.X s).Flag} {x y : C.Line}
+variable {C} {s : Slot} (l : C.z.Live s) {X : (C.z.X s).Flag} {x y : C.Line}
 include l
 
 theorem fee_one : C.fee s X 1 = 0 := by

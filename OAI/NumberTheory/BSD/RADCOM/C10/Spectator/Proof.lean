@@ -500,7 +500,8 @@ theorem host_rank :
   have h := hr.law a y
   obtain ⟨i⟩ := h.nonempty
   change len (S.host C y).full = _
-  rw [← h.top i, h.rank, Stage.ρ_top _ (Geo.zero_mem_dom _)]
+  have htop : (r.run a y).eval i ⊤ = (S.host C y).full := (hr.natural i).top C y
+  rw [← htop, h.rank, Stage.ρ_top _ (Geo.zero_mem_dom _)]
   change (((d.prog i).Cf.letter C y.src).rk / (d.prog i).wt C) = _
   rw [Prog.rk_letterCf, mul_div_cancel_left₀ _ ((d.prog i).wt_pos C).ne']
 

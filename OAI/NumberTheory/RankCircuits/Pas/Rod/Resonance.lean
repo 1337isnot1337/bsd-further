@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Rod.Gear
@@ -35,7 +36,7 @@ lemma Draft.still (l : Loft Y) (d : Draft s u v) (hs : Mist 2 (s • Y) Y)
 end Pas
 
 namespace Assembly.Cab
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} (F : Cab z) (K : Deck z p X)
 
 

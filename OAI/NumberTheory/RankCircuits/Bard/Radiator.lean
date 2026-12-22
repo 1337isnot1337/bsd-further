@@ -17,7 +17,7 @@ open Square NSA Growth Igneous Tally
 namespace Archive
 
 open Arena Dynamo Harp Hearth ScaleSeq
-variable (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer]
+variable (z : Archive) [z.Ukulele] [z.Printer]
 
 theorem radiator_proof [z.Weld] : z.Radiator := by
   intro p d w X Y h ε hε

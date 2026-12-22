@@ -31,8 +31,6 @@ theorem mist_G : mist ≤ z.main.G := mist_gS.le.trans (gS_G z)
 theorem gust_G : gust ≤ z.main.G := by trop
 theorem main_cap : z.main.G.Mod amplitude := mist_cap.mono (mist_G z)
 
-variable [PlaceAPI]
-
 theorem gust_g : gust < z.vf.g := by trop
 theorem gust_f : gust < z.vf.f := by trop
 
@@ -44,7 +42,7 @@ abbrev wheel := z.vf.mesh amplitude (main_cap z)
 end speeds
 
 section mesh
-variable [PlaceAPI] {z : Archive} {κ : HX.Sig z.main.G} {C : HX z.main.G κ} {V : C.Obj} {X : V.Flag}
+variable {z : Archive} {κ : HX.Sig z.main.G} {C : HX z.main.G κ} {V : C.Obj} {X : V.Flag}
 
 theorem wheel_box (h : X.On (wheel z)) : X.box amplitude := by
   have k := h.within

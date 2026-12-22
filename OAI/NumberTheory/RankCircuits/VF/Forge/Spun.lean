@@ -13,7 +13,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 namespace Spin
 variable (a : Spin z)
@@ -66,7 +65,7 @@ theorem proxy_move (l : Low s) (x : Sleet X) (y : Y.box amplitude) :
   xtrop -triggers only [e,a.low_cost l y]
 
 /-- Low target symmetry, from the strict sorting gain. -/
-theorem low [SQ.Soundness] (y : Frost s X Y) (x : Sleet X) :
+theorem low (y : Frost s X Y) (x : Sleet X) :
     Y.Hazy gust ((a.onSlot s).move Y) := by
   let L := (a.onSlot s).move Y
   have paid : z.vf.PaidFlag s L := (z.vf.paidFlag_ver_iff (by xtrop only [y.low])

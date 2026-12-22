@@ -69,11 +69,8 @@ lemma k_scale (hg : g.In s) (a : K) (hc : C.scalar a ≤ ↑c) :
   · let := Fintype.ofFinite R
     rintro ⟨i, _ | x⟩ b <;> cases b <;> rw [mv_diagonal] <;>
       simp [F, f, h, D, set, arr, finsum_eq_sum_of_fintype, Finset.mul_sum, mul_left_comm]
-  · refine (C.toll_le_iff ..).mpr fun T => ?_
-    rw [add_zero, Tariff.marks_eq, mv_diagonal, Tariff.marks_eq]
-    refine OAI.NumberTheory.ExtendedRiemannHypothesis.soft_mono C.c_nonneg fun x => ?_
-    rw [Pi.zero_apply, WithBot.coe_zero, add_zero, Tariff.scalar_mul, add_comm]
-    exact add_le_add_right (by cases x <;> simp [D, u, hc]) _
+  · refine C.toll_diagonal _ _ _ fun x => ?_
+    cases x <;> simp [D, u, hc]
 
 lemma k_piece (hg : g.In s) (hh : h.In s)
     {Z : Type} (x : Z → g.X) (y : Z → h.X) (a : K)

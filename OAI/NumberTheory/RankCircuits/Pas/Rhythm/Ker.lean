@@ -80,7 +80,7 @@ lemma strained_relation (w : FinEmb J.K p) (x : Grid J.d) (τ : J.Gal) :
   rw [J.strain_mul _ τ, J.strain_mul _ τ]
   exact h.grid_kill w (J.strain τ x)
 
-lemma gauge_relation [PlaceAPI] {y} (hy : InKey J y) (v : FinEmb J.K p)
+lemma gauge_relation {y} (hy : InKey J y) (v : FinEmb J.K p)
     (σ : J.Gal) (j : ℤ) :
     (p.val : ℤ) • gauge J y (tag v j σ) +
       (-E.tr p) • gauge J y (tag v (j+1) σ) +
@@ -95,7 +95,7 @@ lemma gauge_relation [PlaceAPI] {y} (hy : InKey J y) (v : FinEmb J.K p)
   | inl i => exact h.drift_relation _ (hy i) _
   | inr i => exact h.strained_relation ..
 
-lemma correction_prime [PlaceAPI] {w w' : FinEmb J.K p} (he : SamePrime w w') (y : Labels E) :
+lemma correction_prime {w w' : FinEmb J.K p} (he : SamePrime w w') (y : Labels E) :
     correction J y w = correction J y w' := by
   unfold correction lag
   rw [he.frob h.clean]

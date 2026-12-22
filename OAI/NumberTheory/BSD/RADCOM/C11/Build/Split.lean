@@ -48,7 +48,7 @@ def Plane.Realizable
     {X : D.G.Ob} (w : Plane β X)
     (e : β.Euler (Fin 2)) (R : Rig F L Φ) (central : Prop)
     : Prop :=
-  ∃ (r : Realize G F L PProbe) (v : Vis X),
-    r.Sim w.words PProbe.translate β e.correction v ∧ (central → r.Padded R X w.words.distinguish)
+  ∃ (r : Realize G F L PProbe),
+    r.Sim w.words PProbe.translate β e.correction ∧ (central → r.Padded R X w.words.distinguish)
 
 end OAI.NumberTheory.BSD.RADCOM.C11

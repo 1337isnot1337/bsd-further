@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.FrameRealize
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Vertical
 
 /-!
-# Word system, visibility and display read out from presentations
+# Word system and display read out from presentations
 -/
 
 @[expose] public noncomputable section
@@ -23,9 +23,6 @@ variable [DecidableEq I] [DecidableEq J] [DecidableEq K]
 
 def quat : Quat L.X L.σ where
   chart I _ _ _ := ⟨fun A => E.vertical (L.pick A) (L.tile I) (L.center I)⟩
-
-def vis : C11.Vis L.X where
-  mem A := E.Vis (L.pick A)
 
 abbrev hm (x : QCol (I × L.σ)) : I → L.Mode := fun i => .H (separate x i)
 
@@ -97,9 +94,6 @@ theorem coord_hm (x : QCol (I × L.σ)) : L.coord (L.hm x) = x := rfl
 theorem deg (hu : (L.vd A).Reg u) (x) : (L.hor A x).deg u = ((L.vd A).deg u).quad x :=
   (L.degree hu (L.hm x)).symm
 
-theorem dense (A : (L.W I).Col) : L.vis.lat A ⊆ closure {z | (L.display.cell A).d.Reg z} := fun _ =>
-  (L.frame A).live.dense (L.frame A).on.obj
-
 end
 
 theorem agrees : L.realize.Agrees L.quat.words Quat.translate where
@@ -107,11 +101,6 @@ theorem agrees : L.realize.Agrees L.quat.words Quat.translate where
   eq _ m _ h := L.degree h m
   wit A m _ hm h :=
     ((L.frame A).pack hm).symm.wit ((L.frame A).live.wit (L.at_configs m) (L.isH_configs hm) h _)
-
-theorem vis_valid : L.vis.Valid L.quat.words where
-  reg h := Regular.vis h
-  inf {I} _ _ _ {A} _ _ := (L.frame A).live.vis_inf
-  sup {I} _ _ _ {A} _ _ := (L.frame A).live.vis_sup
 
 variable (A : (L.W I).Col)
 

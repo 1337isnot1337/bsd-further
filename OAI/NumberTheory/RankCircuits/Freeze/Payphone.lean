@@ -14,9 +14,7 @@ open Arena Square HX Crystal.Deck Tunnel Harp
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
-
-variable [Rails] [z.Ukulele] [z.RichHarp]
+variable [Rails] [z.Ukulele]
 
 namespace Course
 variable {C : Course z} {l : Low s} {X : z.Z.Pt}

@@ -13,10 +13,8 @@ open NSA HX HX.Obj Growth
 namespace Compass
 open Square Igneous Freeze VF ScaleSeq Por Assembly Window SQ Eng
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
-omit [PlaceAPI] in
 private lemma scale_sum {G : Scale} {J : NSA.Obj.{0}} [G.Small J] (a b : G.R)
     (f g : J → G.R) (hf : Legal f) (hg : Legal g) (e : ∀ x, a*f x=b*g x) :
     a*Scale.sum f=b*Scale.sum g := by
@@ -64,7 +62,6 @@ lemma take_eq :
   linear_combination -(s*a*b*n*(v/t)) * mul_inv_cancel₀ h
 
 
-omit [PlaceAPI] in
 private lemma tag_sq_transfer {G : Scale} {x : ℝ} {y : G.R} (h : G.ofReal x ≤ₐ[2] y) (s : ℝ) :
     G.ofReal (s^2*x) ≤ₐ[2] (G.ofReal s)^2 * y := by
   rw [St.cast_mul,St.cast_pow]
@@ -81,7 +78,7 @@ lemma take_bound (tk : R.Ticketed (L.chart R.dial e) L.d j (leg.edges e).1) :
   exact tag_sq_transfer (tk.harvest R _ _ _ _) _
 
 
-omit [PlaceAPI] [z.main.G.Small R.dial.Arc] in
+omit [z.main.G.Small R.dial.Arc] in
 private lemma cast_sum_transfer {G : Scale} {f : E → ℝ} {g : E → G.R}
     (h : ∀ e, G.ofReal (f e) ≤ₐ[2] g e) (s : Finset E) :
     G.ofReal (∑ e ∈ s, f e) ≤ₐ[2] ∑ e ∈ s, g e := by

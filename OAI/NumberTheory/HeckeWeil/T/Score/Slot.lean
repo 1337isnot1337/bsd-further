@@ -48,7 +48,7 @@ lemma sc_slot {V : View E Z} (hv : V.Separates) {u} (hu : V.Score u)
     {A : Matrix Y X K} (h : IsLocal L M A) {T : Z × X → K} {U : Z × Y → K}
     (eqn : ∀ z y, U (z, y) = mv A (fun x => T (z, x)) y) :
     P.score (V.prod M.view) (pairScore u t) U ≤
-      P.score (V.prod L.view) (pairScore u s) T + C.toll s t A := by
+      P.score (V.prod L.view) (pairScore u s) T + C.columnToll s t A := by
   obtain ⟨w, hw, rfl⟩ := hu.extend_layout
   let I : Matrix V.Space V.Space K := 1
   let F (i : V.Space × X) := V.expand (fun z => T (z, i.2)) i.1

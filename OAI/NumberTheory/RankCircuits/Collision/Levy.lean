@@ -67,7 +67,6 @@ end OAI.NumberTheory.RankCircuits.Assembly.Chart
 namespace OAI.NumberTheory.RankCircuits.Collision.Compass
 open NSA HX Growth Square Window Assembly Por Igneous ScaleSeq
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable (C : Chart R.dial) {a : R.dial.Arc}

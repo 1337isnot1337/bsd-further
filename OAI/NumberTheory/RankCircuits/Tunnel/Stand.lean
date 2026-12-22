@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Tunnel.Tariff
@@ -33,8 +34,6 @@ private theorem we_neg_ratio {G m g : Scale} (l : g ≤ m) (r : m ≤ G)
   simp only [div_eq_mul_inv]
   refine AlmostLE.mul_right_nonneg (by trop) (by trop) ?_
   rtrop
-
-variable [PlaceAPI] [SQ.Passage]
 
 theorem stand : r.bar.Good := by
   have p : gS ≤ z.vf.roof.h := by trop

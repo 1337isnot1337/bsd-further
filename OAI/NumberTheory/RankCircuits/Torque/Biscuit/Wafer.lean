@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -16,7 +17,7 @@ namespace Ink
 open Ballet Sticky
 
 
-variable [PlaceAPI] {z : Archive} {F : Cab z} {ε : ℝˢ}
+variable {z : Archive} {F : Cab z} {ε : ℝˢ}
   {d : Recipe} {q : Strip} {j : ℕ} {m : ℕˢ} {D : Rotor z.Spect m}
   {s : Dir} {o : Orders z.Spect}
 

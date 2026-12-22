@@ -120,7 +120,7 @@ namespace Sim
 variable
   [Deg.CompareGrade.{1}] [Zero P]
   {w : Words X P} [DecidableEq I] [Nonempty I]
-  {t : P → Z G → P} {β : ℝ} {c : Corr P} {v : Vis X} (h : r.Sim w t β c v) (hb : 0 < β)
+  {t : P → Z G → P} {β : ℝ} {c : Corr P} (h : r.Sim w t β c) (hb : 0 < β)
   (hw : w.Law)
 include h hb hw
 
@@ -130,7 +130,7 @@ theorem varCmp (A : (X.word I).Col) (m)
   have e := hw.law (WaveCfg.probes U t m)
   exact Deg.Compare.varCmp (h.compared.cmp A m) hb ⟨(e.law trivial).comap_Iic _, e.full trivial⟩
     (h.valid.eBaseHorizontal A m) ⟨fun hx => h.agrees.reg A m hx, fun hx => h.agrees.eq A m hx⟩
-    (fun _ hx => h.vis.reg hx)
+    (fun _ hx => hx)
 
 theorem varCmp_single (m : I → WaveMode G ι P)
     : (w.chart (WaveCfg.probes U t m)).single.VarCmp ((D.D (r.wordObj m)).comap Subtype.val) β

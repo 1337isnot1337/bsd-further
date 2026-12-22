@@ -34,7 +34,7 @@ def tideAt (s : Slot) (l : g ≤ Camp.main.G) (u : Wave z.E) : Loss (wharfAt z s
 /-- Normalized leakage. (Swarm action at finest wharf.) -/
 abbrev tide (s : Slot) (u : Wave z.E) : Loss (wharf z s) := T.tideAt s le_rfl u
 
-theorem tideAt_eq [PlaceAPI] (hs : z.main.Live s) (l : g ≤ Camp.main.G) (u) :
+theorem tideAt_eq (hs : z.main.Live s) (l : g ≤ Camp.main.G) (u) :
     T.tideAt s l u = (T.reefAt hs l).loss (T.toll g) u := rfl
 
 theorem tide_apply (s) (u) (X : (wharf z s).Pt) :

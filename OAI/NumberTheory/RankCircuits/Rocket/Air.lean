@@ -19,8 +19,6 @@ def stageHarp (s : Slot) : Instrument z.E (z.stageView s) :=
 
 end
 
-variable [PlaceAPI]
-
 /-- Listening in a pool. -/
 def poolHarp (s : Slot) : Instrument z.E (z.Pool s) :=
   Instrument.receive le_rfl (fun i => z.poolAct s (play (noteLine i)))

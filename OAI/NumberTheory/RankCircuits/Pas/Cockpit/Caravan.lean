@@ -50,7 +50,7 @@ lemma inv (h : Convoy w) :
     Convoy fun p X K => (w p X K)⁻¹ :=
   ⟨fun i => (h.across i).inv⟩
 
-lemma retag [PlaceAPI] (h : Convoy w) (j) :
+lemma retag (h : Convoy w) (j) :
     Convoy fun p X K => w p X (K.retag j) :=
   ⟨fun i => h.across (i.retag j)⟩
 

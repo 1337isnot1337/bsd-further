@@ -10,14 +10,12 @@ public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.SplitService
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Step
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provide
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Net
-import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Real
+public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Real
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Seal
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Neutral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -36,8 +34,8 @@ private theorem validCenter
 
 theorem stage
     [Installer] [GuardService.{1}] [AtoB]
-    [PowerService] [PowerGradeService] [Energy.GradedEI.{1}] [UPTheory] [PowerRealService.{1}]
-    [Realize.SplitService.{1}] [Deg.MatrixLimitService.{0}] [Deg.CompareLimit]
+    [PowerService] [PowerGradeService] [Energy.GradedEI.{1}] [UPTheory]
+    [PadTheory.{1}] [Deg.CompareGrade.{1}] [Deg.MatrixLimitService.{0}]
     [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}]
     [GradeStepTheorem] [OpStepTheorem] [CToE]
     [BareTheory.{1}] [Coh.ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]

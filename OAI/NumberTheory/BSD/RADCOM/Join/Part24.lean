@@ -225,18 +225,11 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Scale
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Calibrate
 import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Vertical
-import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Reduction
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SeedProof
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Carry
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Display
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.FrameProof
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Motion
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Price
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rates
-import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Signal
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Price
@@ -308,22 +301,16 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Market.Sell
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Calls
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
-import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Limit
-import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Proof
-import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Hull
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Service
 import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cyl
-import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Proof
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Thin
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Proof
-import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Service
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.Selection
@@ -335,10 +322,8 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.PassagePf
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.ProbePf
-import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Split
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeProvider
-import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
@@ -513,7 +498,6 @@ import OAI.NumberTheory.HeckeWeil.AR.Revaluation
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.HeckeWeil.AR.Transverse
 import OAI.NumberTheory.HeckeWeil.G.ResetProof
-import OAI.NumberTheory.RankCircuits.Place.Complete
 import OAI.NumberTheory.ShaFiniteness.Thermal.Packing
 
 /-!
@@ -641,7 +625,7 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     Find.Play.orders Find.Search.required Find.generatorCatalog Find.launch
     C04.Lift.provide_transfer Jet.launchAPI Jet.geometryAPI HeckeWeil.AR.cutAPI Join.JetRowThm
     Curve.rowStack bandStack cubeLaw Join.Unary jetDivision Curve.BandChange.basis
-    Curve.Lattes.api Curve.packetFields rowContact RankCircuits.placeAPI C04.Join.company
+    Curve.Lattes.api Curve.packetFields rowContact C04.Join.company
     HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation
     Witt.digitAPI Witt.boxAPI Rostrum.prism C02.produce HeckeWeil.AR.rescaleAPI
     HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI Graph.service_proof C02.provideWindows
@@ -837,15 +821,12 @@ theorem Join.PhaseV.MaskTheory : PhaseV.MaskTheory :=
     Join.Coh.HorizontalAPI Join.VMark.JointTheory Join.VMark.PECTheory
 
 theorem Join.Trials.BatchService : Trials.BatchService :=
-  from_providers Trials.batchService Trials.motionLaw Join.Coh.HorizontalAPI
-    Join.Cones.LoomTheory Trials.Kit.displayLaw Trials.Kit.frameLaw Join.VMark.JointTheory
-    Join.Coh.MarkerAPI Join.Pen.Laws Join.VMark.PECTheory Trials.Kit.fusionLaw Join.Coh.HJetAPI
-    Trials.Kit.ratesLaw Eul.gramTheory SecondDiff.twoPair Pen.steps Cones.pairedThm
+  from_providers Trials.batchService Join.Cones.LoomTheory Trials.Kit.frameLaw
+    Join.VMark.JointTheory Join.Coh.MarkerAPI Join.Pen.Laws Join.VMark.PECTheory
+    Join.Coh.HJetAPI Eul.gramTheory SecondDiff.twoPair Pen.steps Cones.pairedThm
     Join.LitMult.Arithmetic Join.Tower.BaseMultAPI Join.JetLaw Join.PacketRF.Pricing
-    Trials.Kit.naturalLaw Trials.Kit.priceLaw Cones.CostProof.provide Join.SlotTheory
-    Switch.service PacketRF.RetrofitProof.provide PacketRF.shortening wall_theory
-    Join.WallDetTheory Trials.Kit.signalLaw
-    Join.PhaseV.MaskTheory
+    Cones.CostProof.provide Join.SlotTheory Switch.service PacketRF.shortening
+    wall_theory Join.WallDetTheory Join.PhaseV.MaskTheory
 
 theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
   from_providers PhaseRF.pushService Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
@@ -901,7 +882,7 @@ theorem Join.C11EC.PathFacts : C11EC.PathFacts :=
 theorem Join.C11.AtoB : C11.AtoB :=
   from_providers C11.CAL.calibrated C11.CAL.planes C11.sectionBasic Join.C11EC.CodeFacts
     Join.C11.DeltaQuad C11.CAL.supply C11.CAL.Pencil.select C11.sectionPencil clearanceProof
-    C11.jointEI_proof Deg.compareGrade C11.Grid.provide_sectionEI C11.surfaceTheorem C11.clamp
+    C11.jointEI_proof C11.Grid.provide_sectionEI C11.surfaceTheorem C11.clamp
     C11.Grid.provide_sectionEval FrameBridge.extraction Energy.gradedEI
     Frames.frames C11.CAL.products C11.sectionProduct C11.Grid.provide_deltaCalls C11.prefixCell
     C11.CAL.Market.closing C11.CAL.launch C11.Projection.initialGauge Join.C11EC.PathFacts
@@ -911,22 +892,20 @@ theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage C11.installer Join.Coh.Limit.Theory
     Coh.Limit.FlattenProof.flattenTheory Diag.flatTheory Join.Diag.Pack.Theory C11.guardService
     Deg.compareGrade Join.C11.AtoB C11.powerService
-    C11.powerGradeService Chart.freeTheory Energy.gradedEI Sheet.upTheory C11.powerRealProvider
-    Join.Diag.BareTheory Deg.provideCompareSheet Coh.chartTheory Realize.splitService
-    Diag.Padding.padTheory Deg.matrixLimitService
-    Deg.compareLimit_service Deg.provideCompareCalls
-    C11.gradeStep_service C11.opStepTheorem C11.assign_theorem
-    C11.CoupledPlane.api Label.ColumnShift.proof C11.XY.unaryService C11.GaugeOp.secService
+    C11.powerGradeService Chart.freeTheory Energy.gradedEI Sheet.upTheory
+    Join.Diag.BareTheory Coh.chartTheory Diag.Padding.padTheory Deg.matrixLimitService
+    C11.gradeStep_service C11.opStepTheorem
+    C11.CoupledPlane.api Label.ColumnShift.proof C11.GaugeOp.secService
     Join.C11EC.PathFacts Join.C11EC.CodeFacts cubeLaw
     C11.Op.minimalService C11.Op.liftService C11EC.provide_ampleFacts
     Curve.thetaPositive C11.XY.readingService C11.cToE C11.Spectrum.spectrum_service
     C11.Spectrum.pureTheorem C11.Spectrum.strongTheory C11.HiddenEI.supply
     C11.Spectrum.massTheorem C11.Spectrum.singleTheorem C11.Spectrum.transparency
     C11.Spectrum.Split.solution
-    Label.Sandwich.sandwichService C11.Moment.momentTheorem C11.Moment.probe_theorem
+    Label.Sandwich.sandwichService C11.Moment.probe_theorem
     C11.Moment.Chamber.chamber_service C11.Moment.passageTheorem C11EC.provide_incidenceFacts
     Join.Curve.RR unaryRR C11.Moment.evaluator C11.Moment.corridorProvider
-    C11.Moment.Trial.assayService C11.Cost.bound C11.Album.fromDToE
+    C11.Moment.Trial.assayService C11.Cost.bound
     C11.Album.cylinderTheorem C11.Gram.proveThin tensorPressureTheory
 
 theorem Join.C12.Stage : C12.Stage :=
@@ -961,7 +940,7 @@ theorem Join.C13.Stage : C13.Stage :=
     Mix.EnergySlope.energyService Pen.steps Mix.transferAPI C13.Match.comparison
     Join.LitMult.Arithmetic Join.Coh.HWallsAPI C13.translate
     C13.Opening.openBank provideSlotAffine Join.SlotTheory rfTransport
-    Join.JetLaw Join.PacketRF.Pricing PacketRF.RetrofitProof.provide PacketRF.shortening
+    Join.JetLaw Join.PacketRF.Pricing PacketRF.shortening
     wall_theory Join.WallDetTheory VMark.verticalTheory Join.VMark.JointTheory
     Join.VMark.PECTheory Join.Cones.LoomTheory
     Join.Mix.MarkerAPI Join.Mix.PacketAPI Mix.displaceAPI Join.Sheet.BackAPI

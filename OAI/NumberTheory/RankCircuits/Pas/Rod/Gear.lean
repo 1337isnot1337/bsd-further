@@ -50,7 +50,7 @@ end Pas
 
 
 namespace Assembly.Cab
-variable [PlaceAPI] {z : Archive} {p : HPrime}
+variable {z : Archive} {p : HPrime}
 variable {X : z.main.H.Obj} (F : Cab z) (K : Deck z p X)
 
 abbrev axle (i : Fin 12) := F.air.long (std i)

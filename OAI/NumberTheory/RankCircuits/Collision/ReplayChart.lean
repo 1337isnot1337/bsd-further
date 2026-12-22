@@ -14,7 +14,6 @@ open NSA HX HX.Obj Growth
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 namespace Compass
@@ -31,7 +30,7 @@ lemma high_pitch {a} (h : C.Hit a) {x} (p : HasSt (C.hi a) x) :
   exact ((near_real.mpr p).map Real.continuous_exp.continuousAt).almost
 
 
-lemma ticketed [SQ.Passage] (u : Por.Span F ξ ε) (hp : C.p.1 ∈ airspace z)
+lemma ticketed (u : Por.Span F ξ ε) (hp : C.p.1 ∈ airspace z)
     (d : Recipe) (j : d.Run) :
     R.Ticketed C d j hp := by
   intro a n hit rise px py

@@ -102,7 +102,7 @@ structure Template (q : Sweep k I) (i : I) where
 
 namespace Run
 
-variable [Soundness] (u : q.Run) (d : I → q.game.D)
+variable (u : q.Run) (d : I → q.game.D)
 variable {i j : I} (a : q.Template i) (b : q.Template j)
 variable {X : z.H.Obj} (R : CutMap (z.X (q.s i)) X) (T : CutMap (z.X (q.s j)) X)
 

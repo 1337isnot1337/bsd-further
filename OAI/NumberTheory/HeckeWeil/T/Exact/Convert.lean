@@ -64,10 +64,10 @@ lemma smul (L : Layout E X) (a : K) (T) :
   exact le_antisymm (g ..) (by simpa [ha] using g a⁻¹ (a • T))
 
 lemma linear {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A) (T) :
-    v p M (mv A T) ≤ v p L T + (Tariff.cold K).charge ((Tariff.cold K).op A) := by
+    v p M (mv A T) ≤ v p L T + (Tariff.cold K).charge ((Tariff.cold K).columnNorm A) := by
   by_cases ha : A = 0
   · simp [ha, (bot p).mpr rfl]
-  rw [← Tariff.feeOp, Tariff.cold_feeOp ha, add_zero]
+  rw [← Tariff.columnFee, Tariff.cold_feeOp ha, add_zero]
   apply res
   let := Fintype.ofFinite X
   unfold mv

@@ -70,7 +70,7 @@ theorem probe (span : r.Span U) (hn : 16*n ≤ U^2)
       (w.effect span hn hb) (r.tile_basic s a) (-l) m e
       (by push_cast; rw [neg_sq]) (by push_cast; exact le_rfl) h₁ h₂)
 
-lemma drop_repr [PlaceAPI] (a : G) :
+lemma drop_repr (a : G) :
     ∃ c : ℂ, r.p.B 0 c ∧ ∀ t, r.page.bead (r.pin.shift a) t + c =
       r.s * J.incl (J.drop (t+a)) := by
   refine ⟨r.s * J.incl J.float,?_,?_⟩
@@ -80,7 +80,7 @@ lemma drop_repr [PlaceAPI] (a : G) :
   · intro t; rw [J.incl_drop, mul_add]
     simp [Sheet.bead,η,pin,add_assoc]
 
-theorem tilt [PlaceAPI] (span : r.Span U)
+theorem tilt (span : r.Span U)
     {α β : w.b.Order} (ha : w.b.size α ≤ U) (hb : w.b.size β ≤ U)
     (a : G) (j : ℕ) (hj : j+16*n ≤ U^2) :
     Prepared r j n (U^110) (U^110)

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -19,7 +20,7 @@ namespace Archive
 
 open Arena Dynamo Harp Hearth ScaleSeq
 variable
-  (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer] [z.Weld]
+  (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
 
 open ScaleSeq Stencil MatTrop
 variable {g : Scale} {r : Row} {t : ℝˢ} {X Y : z.Z.Pt}

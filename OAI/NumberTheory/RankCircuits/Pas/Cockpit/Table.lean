@@ -106,7 +106,7 @@ lemma retag_mul (A B : z.localMat p) :
     z.retag j (A*B) = z.retag j A * z.retag j B := by standardize; rfl
 
 
-variable {z} [PlaceAPI]
+variable {z}
 
 lemma OkLocal.retag (ha : z.OkLocal A) : z.OkLocal (z.retag j A) := by
   standardize with ha

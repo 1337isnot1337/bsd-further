@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Bourse.Laplace
@@ -27,7 +28,7 @@ theorem ticket_bounds (E : EC.Env) (r : Row) (t : ℝˢ) (j : ℕˢ) :
 
 open Cipher.Rotor
 variable
-  {z : Archive} [z.Ukulele] [z.RichHarp] [z.Printer] [z.PrinterOK] [z.Weld]
+  {z : Archive} [z.Ukulele] [z.Printer] [z.PrinterOK] [z.Weld]
 set_option linter.unusedSectionVars false
 
 variable {r : Row} {t : ℝˢ} {X Y : z.Z.Pt} {j : ℕˢ}

@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.LimitSig
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Limit
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.ZeroEnergy
@@ -24,7 +23,7 @@ variable
 variable {N : Joint (jointU u U) T D'} {ν : Coh.Limit.Flatten Prod.mk (fun _ => T) (fun _ => L) M N}
 
 private theorem final
-    [Deg.CompareLimit] [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U]
+    [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U]
     [FreeUl (jointU u U)]
     (s : b.Landing ν) (he : b.E = 0) (hv : Plane.Vanish u b.w)
     : s.r.Final b.v.words PProbe.translate where
@@ -38,7 +37,7 @@ private theorem final
 end Route.Landing
 
 public theorem horizontal
-    [Deg.CompareLimit] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}]
+    [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}]
     [UPTheory]
     {G : QGroup}
     {W T D D' : Coh} [W.Here] [T.Here] [D.Here] [D'.Here] [W.Linear KB] [T.Linear KB] [D.Linear KB]
@@ -63,8 +62,8 @@ public theorem horizontal
   obtain rfl := hv.src
   have : FreeUl u := FreeUl.of_nat hu
   have : FreeUl (jointU u U) := fubiniOn.free ν.inj
-  choose r vis hsim hp using hrz
-  let b : Route β G F L M := ⟨hu, _, w, e, E, hn, l, v, hv, r, vis, hsim⟩
+  choose r hsim hp using hrz
+  let b : Route β G F L M := ⟨hu, _, w, e, E, hn, l, v, hv, r, hsim⟩
   obtain ⟨s⟩ := b.exists_landing ν
   refine ⟨s.r, s.valid, s.agrees, fun h => ⟨s.final (hc h).1 (hc h).2, ?_⟩⟩
   refine Realize.Pad.padded hf

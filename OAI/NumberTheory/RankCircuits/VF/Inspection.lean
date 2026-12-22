@@ -70,7 +70,7 @@ theorem Output.density_bound (o : Output z) (u) :
   rtrop -triggers only [e, ((o.K 1).cut u).dim_nonneg]
 
 namespace Dawn
-variable [PlaceAPI] {o : Output z} (d : Dawn o)
+variable {o : Output z} (d : Dawn o)
 include d
 
 theorem density_res (hs : s.Good pin) (u) :

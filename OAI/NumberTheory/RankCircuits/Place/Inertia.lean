@@ -83,6 +83,9 @@ lemma pad_frob_spec (v : FinEmb K p) : IsFrobenius v (frobeniusAt v) := by
   obtain ⟨σ,hσ⟩ := IsArithFrobAt.exists_of_isInvariant ℤ Gal(K/ℚ) (padCenter v)
   exact Classical.epsilon_spec ⟨σ,(pad_isFrob ..).mpr hσ⟩
 
+lemma pad_frob_norm (v : FinEmb K p) (x : K) : ‖v (frobeniusAt v x)‖ = ‖v x‖ :=
+  DFunLike.congr_fun (pad_frob_spec v).av x
+
 lemma pad_frob_unique (h : Unram K p) {v : FinEmb K p} {σ} (hσ : IsFrobenius v σ) :
     σ = frobeniusAt v := by
   rw [← mul_inv_eq_one]

@@ -19,8 +19,6 @@ normalized by volume. -/
 abbrev display (s : Slot) (o : Output z) : (wharf z s).Pt :=
   (wharf z s).project (o.Y s) (o.Y s).fits_same
 
-variable [PlaceAPI]
-
 /-- A torch illuminating a VF output family. -/
 structure Flare (z : Archive) where
   torch : Torch z

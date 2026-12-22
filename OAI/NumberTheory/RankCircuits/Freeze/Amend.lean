@@ -51,8 +51,6 @@ theorem pilot_congr (e : C.row = D.row)
   rw [g] at h
   exact sky_col _ _ _ (fun _ => dock_col _ _ _ _ _ h _) _
 
-variable [PlaceAPI]
-
 theorem insert_pull (l : Low s) (m : Move)
     (e : C.row = D.row) (g : pull m C.gamma = D.gamma) :
     C.insert s * z.poolMotion s m = z.poolMotion s m * D.insert s := by

@@ -15,7 +15,7 @@ open Growth ScaleSeq Square Igneous HX
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele] [z.RichHarp]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Harp Dynamo Crystal.Port
