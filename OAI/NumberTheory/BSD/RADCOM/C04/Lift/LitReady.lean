@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Neutral
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCat
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Receiver
-public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.SectorData
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Sector
 
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Lift

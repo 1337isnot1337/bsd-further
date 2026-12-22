@@ -56,16 +56,8 @@ lemma periodic_of {f : G → ℂ}
     (h : ∀ (g : GL2 K) x, f (GL2.map Ade.diag g * x) = f x)
     (hc : ∀ x, f (scalar (Ade.dial K s) * x) = f x) :
     Periodic s f := by
-  have aux (j : ℤ) (x : G) : f (scalar (Ade.dial K s) ^ j * x) = f x := by
-    induction j using Int.induction_on with
-    | zero => simp
-    | succ j ih =>
-      rw [add_comm _ (1 : ℤ), zpow_add, zpow_one, mul_assoc, hc, ih]
-    | pred j ih =>
-      rw [← hc, ← mul_assoc, ← zpow_one_add, ← add_sub_assoc,
-        add_sub_cancel_left, ih]
   intro γ x
-  rw [wall_apply, mul_assoc, map_zpow, aux, h]
+  rw [wall_apply, mul_assoc, map_zpow, invariant_zpow hc, h]
 
 lemma countableLatch (K : Type) [Field K] [NumberField K] : Countable (Latch K) := by
   have : Countable K := (Module.finBasis ℚ K).equivFun.injective.countable

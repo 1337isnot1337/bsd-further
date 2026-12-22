@@ -34,7 +34,4 @@ theorem shift_sub (u : U ≤ A.full) : v.shift t (A.sub U) = (v.shift t A).sub (
 theorem shift_quot (u : U ≤ A.full) : v.shift t (A.quot U) = (v.shift t A).quot (v.shiftCut t U) :=
   (v.shiftMap t).ob_quotT u
 
-theorem shift_tag (A : W.C.Ob) (r) : v.shift t (A.tag r) = (v.shift t A).tag r :=
-  (v.shiftMap t).ob_tagT A r
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

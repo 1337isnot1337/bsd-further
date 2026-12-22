@@ -421,18 +421,6 @@ lemma d_nonneg (a b) : 0 ≤ p.d a b := p.nonneg _
 omit [Laws] in
 lemma width_nonneg [Finite I] (g : I → S) : 0 ≤ p.width g := p.nonneg _
 
-lemma add_le [Finite X] (L : Layout S X) (t u : X → K)
-    {I} [Finite I] (g : I → S) (h : L.supp ⊆ Set.range g) :
-    p (Raw.of L (t + u)).obj ≤ max (p (Raw.of L t).obj) (p (Raw.of L u).obj) + p.width g := by
-  obtain ⟨j,b⟩ := Laws.summation p L (fun b : Bool => if b then t else u) g h
-  have e : bits Bool = 1 := by norm_num [bits]
-  rw [e,mul_one] at b
-  simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true] at b
-  apply b.trans
-  split
-  · gcongr; exact le_max_left _ _
-  · gcongr; exact le_max_right _ _
-
 end Price
 
 lemma obj_motion [Fintype S] (x : Obj K S) :

@@ -113,20 +113,10 @@ lemma box [W.Strict] (u : P.Cut x) (w : P.Cut y) :
     v.cut (P.box u w) = v.cut u * v.cut w := by
   rw [Carpet.box, v.inf, v.right, v.left, Cut.exchange (v.le _) (v.le _)]
 
-section
-variable [W.Strict]
-
-end
-
 include v in
 lemma rk (x) : P.rk x = W.r (A.bun x) := by
   rw [Carpet.rk, ← v.len_cut, v.top]
   rfl
-
-include v in
-lemma total (x) : P.total x = W.d (A.bun x) := by
-  have h : P.Reg (⊤ : P.Cut x) := (P.full x).top
-  rw [Carpet.total, ← v.deg h, v.top, Anchors.top, Anchors.host, W.deg_full]
 
 def back (x : Expr I) : W.G.Cut → P.Cut x := Function.invFun v.cut
 

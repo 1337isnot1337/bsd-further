@@ -242,14 +242,6 @@ theorem piece_comap {a} (ha : a :ₒ r.obj A ⟶ r.obj B) (T) :
   obtain ⟨f,hf,rfl⟩ := r.exists_arrow ha
   rw [comap_arrow, piece_cut, hom_arrow]
 
-theorem Admits.both {r : Raw O E} {f : E A →+ E B} (hf : r.Admits f) {g : E A →+ E C} (hg : r.Admits g) :
-    r.Admits (r.both f g) := by
-  have e : r.both f g = (r.inl B C).comp f + (r.inr B C).comp g := by
-    ext
-    simp [both_apply, inl_add_inr]
-  rw [e]
-  exact ((r.admits_wire (r.inl_wire ..)).comp hf).add ((r.admits_wire (r.inr_wire ..)).comp hg)
-
 end Arrows
 end Raw
 

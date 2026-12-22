@@ -127,10 +127,6 @@ theorem actInto_cons_into (hA : D.Valid A) (hp : D.Step p) (hl : D.Steps l) :
     w.act_cons_d dc (dc.backs (dc.back hA hp) hl) hp hl, sub_add_cancel]
   rfl
 
-theorem actHom (hl : D.Steps l) : W.Hom D (W.shift (weight l)) (W.act l) where
-  on hA := by rw [shift_X, add_comm]; exact w.typed.act dc hA hl
-  comm hA hp := by rw [shift_d, add_comm (weight _), w.d_act_comm dc hA hl hp]
-
 theorem act_perm (hA : D.Valid A) (h₁ : D.Steps l₁) (h : l₁.Perm l₂) :
     W.act l₁ A = W.act l₂ A := by
   induction h generalizing A with

@@ -149,9 +149,4 @@ lemma Env.gen_stack (E : Env X) [E.Laws] (x : I → X A L) (hx : ∀ i, E.Gen (x
     rw [X.stack_step I J _ e]
     exact ((ih _ (fun _ => hx _)).sum (hx _) (bal_array J A)).gate _
 
-private lemma IsRank.gate_eq {r : Rank X} {t : ℝ} (hr : IsRank X t r)
-    {B} (g : A.Gate B) (x : X A L) :
-    r (X.push (.gate g) x) = r x :=
-  hr.iso (.gate g) x
-
 end OAI.NumberTheory.BSD.RADCOM.PP

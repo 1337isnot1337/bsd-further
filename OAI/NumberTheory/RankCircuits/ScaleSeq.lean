@@ -26,8 +26,8 @@ private theorem Qbits_def (i : ℕ) : Qbits i = 2 ^ (idx ^ (i+1)) :=
 @[expose] def QN (i : ℕ) : ℕˢ := 2 ^ Qbits i
 @[expose] def Q (i : ℕ) : ℝˢ := QN i
 
-
-private theorem much_of_pow {x y : ℝˢ} (hx : 2 ≤ x)
+/-- A number above every standard power of `x` is large relative to `x`. -/
+theorem much_of_pow {x y : ℝˢ} (hx : 2 ≤ x)
     (h : ∀ n : ℕ, x ^ n < y) : 1 ≺ₐ[x] y := by
   rintro ⟨n,hn⟩
   rw [abs_one, mul_one, abs_of_pos (show 0 < x by trop), max_eq_right hx] at hn

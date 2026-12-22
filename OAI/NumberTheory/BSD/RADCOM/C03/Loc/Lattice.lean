@@ -66,12 +66,6 @@ theorem mul (d : v.Bound l' u' C D) :
   lo := by rw [← shift_mul_shift]; exact b.lo.mul d.lo
   hi := by rw [← shift_mul_shift]; exact b.hi.mul d.hi
 
-theorem tag (r) : v.Bound l u (A.tag r) (B.tag r) where
-  le := b.le
-  bundle := b.bundle.tag _
-  lo := by rw [shift_tag]; exact b.lo.tag _
-  hi := by rw [shift_tag]; exact b.hi.tag _
-
 end Bound
 
 namespace Lat
@@ -90,13 +84,6 @@ theorem trans (c : v.Lat B C) : v.Lat A C := by
   obtain ⟨_,_,h⟩ := b
   obtain ⟨_,_,k⟩ := c
   exact (h.trans k).lat
-
-theorem common (d : v.Lat C D) :
-    ∃ l u, v.Bound l u A B ∧ v.Bound l u C D := by
-  obtain ⟨l,u,h⟩ := b
-  obtain ⟨l',u',k⟩ := d
-  exact ⟨min l l', max u u', h.widen (min_le_left ..) (le_max_left ..),
-    k.widen (min_le_right ..) (le_max_right ..)⟩
 
 end Lat
 

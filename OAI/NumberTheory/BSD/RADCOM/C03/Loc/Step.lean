@@ -50,8 +50,6 @@ theorem incoming_on (A) : v.incoming h A :ₒ v.shift (-h) A ⟶ A := by wt
 @[simp, wt] theorem tgt_outgoing (A) : (v.outgoing h A).tgt = v.shift h A := by
   rw [outgoing_eq]; wt
 
-theorem outgoing_on (A) : v.outgoing h A :ₒ A ⟶ v.shift h A := by wt
-
 /-! ## Natural transformations -/
 
 @[simp] theorem step_self (A) :

@@ -90,9 +90,6 @@ namespace ArrayCoeff
 def test (P : ArrayCoeff k d L) (r : ℕ) (c : Col k d) : ℤ :=
   ∑ i : Fin L, P (c, i) * (jet r (frequency c.1) i.val : ℤ)
 
-def testCusp (P : ArrayCoeff k d L) (r : ℕ) (q X Y : ℂ) : ℂ :=
-  ∑ c : Col k d, (P.test r c : ℂ) * c.cusp q X Y
-
 end ArrayCoeff
 
 end
@@ -115,18 +112,7 @@ def d : ℕ := p.1 ^ 53
 def L : ℕ := 2 ^ p.2
 def k : ℕ := p.2 * p.L
 
-/-- Number of endpoint tests. -/
-def tests : ℕ := p.depth * p.L
-
 abbrev ArrayCoeff := ME.ArrayCoeff p.k p.d p.L
-
-/-- Nonzero certificate, tests small throughout a deep cusp chart. -/
-structure Deep (c V : ℝ) (θ : ℂ) (P : p.ArrayCoeff) : Prop where
-  nz : P ≠ 0
-  coefficients (r : ℕ) (hr : r < p.tests) (j : Col p.k p.d)
-    : |(P.test r j : ℝ)| ≤ Real.exp ((p.1 : ℝ) ^ 2 * p.k)
-  small (r : ℕ) (hr : r < p.tests) (q X : ℂ) (hq : ‖q‖ ≤ Real.exp (-c * p.depth)) (hX : ‖X‖ ≤ V)
-    : ‖P.testCusp r q X θ‖ ≤ Real.exp (-((p.1 : ℝ) ^ 43 * p.k))
 
 end Param
 

@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.CoshBound
 import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Bell
 public import OAI.NumberTheory.HeckeWeil.G.WebConvolution
 import Mathlib.Probability.Moments.ComplexMGF
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Exact exponential moments for repeated rays
@@ -54,18 +54,6 @@ private def gap (μ : Measure ℝ) (v s : ℝ) : ℝ :=
 private lemma gap_nonneg (h : Soft μ v) (s : ℝ) : 0 ≤ gap μ v s :=
   sub_nonneg.mpr ((div_le_one (Real.exp_pos _)).mpr (h.mgf s).2)
 
-open Real in
-private lemma cosh_bound (x : ℝ) : 2 + x^2 ≤ exp x + exp (-x) := by
-  let y := |x| / 2
-  have e : y^2 ≤ sinh y ^ 2 := by
-    have hy : 0 ≤ y := by unfold y; positivity
-    gcongr
-    exact self_le_sinh_iff.mpr hy
-  have h := cosh_two_mul y
-  rw [show 2*y = |x| by unfold y; ring, cosh_abs, cosh_eq, cosh_sq'] at h
-  rw [div_pow, sq_abs] at e
-  linarith
-
 private lemma gap_bound (h : Soft μ v) (s : ℝ) :
     gap μ v s ≤ 2 * (s^2*v/2)^2 := by
   have := h.prob
@@ -83,7 +71,7 @@ private lemma gap_bound (h : Soft μ v) (s : ℝ) :
           ((h.mgf s).1.add (h.mgf (-s)).1) (fun t => ?_)
         dsimp only
         rw [← mul_pow, neg_mul]
-        exact cosh_bound _
+        exact two_add_sq_le_exp_add_exp_neg _
   refine (le_add_of_nonneg_right (h.gap_nonneg (-s))).trans ?_
   rw [gap, gap, sub_add_sub_comm, neg_sq, ← add_div]
   let g := s^2*v/2

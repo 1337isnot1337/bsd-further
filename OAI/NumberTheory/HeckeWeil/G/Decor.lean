@@ -118,28 +118,6 @@ abbrev lift {G : Frame} (r : Recode G F) (a : ∀ A, D.mark (r A)) (h : D.Lift r
   zip_assoc A B C := Subtype.ext (r.zip_assoc A B C)
   zip_unitor A := Subtype.ext (r.zip_unitor A)
 
-structure Cert (p : Prop) : Type 1 where
-  proof : p
-
-/-- Criterion on registers only (full subframe). -/
-abbrev full (p : F → Prop) (unit : p F.unit)
-    (box : ∀ {A B}, p A → p B → p (A ▣ B)) (copy : ∀ I, p (F.copy I)) : Decor F where
-  mark A := Cert (p A)
-  put a b := ⟨box a.proof b.proof⟩
-  unit := ⟨unit⟩
-  copy I := ⟨copy I⟩
-  ok _ _ _ := True
-  id := by intros; trivial
-  seq := by intros; trivial
-  inv := by intros; trivial
-  par := by intros; trivial
-  swap := by intros; trivial
-  assoc := by intros; trivial
-  unitor := by intros; trivial
-  perm := by intros; trivial
-  fuse := by intros; trivial
-  ctrl := by intros; trivial
-
 end Decor
 
 variable (W : Web F) (D : Decor F)

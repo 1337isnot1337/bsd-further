@@ -5,7 +5,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Grid
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
-import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Det
 
 /-!
 # Scales for cone cost
@@ -139,17 +139,9 @@ theorem pole_le : 2 * k.n l * k.cellFee l * W.r k.H ≤ W.r (k.V' * k.H) * k.P *
       generalize (k.K + 1) = K, (k.R + k.T) = r, (k.N + 1 : ℝ) = N, (l + 1 : ℝ) = m
       ring
 
--- Small duplicate of C07.D.Schedule volume_product to avoid larger imports.
-private theorem determinant {A : HMat ℕ} {s} (ha : A.DP s)
-    : (A.restr s).detP = ∏ i ∈ s, A.diagonal i := by
-  rw [ha.pd.restr.detP_eq, ha.diag.restr_eq, HMat.det_diag]
-  calc
-    _ = ∏ i : s, A.diagonal i := Finset.prod_congr rfl fun i _ => abs_of_pos (ha.pos i.property)
-    _ = _ := Finset.prod_attach ..
-
 private theorem volume {A : HMat ℕ} (ha : A.DP k.y)
     : W.r ((k.G A).S k.B k.w) = k.c * k.B.mass * ∏ i ∈ k.y, A.diagonal i := by
-  rw [Coh.r, k.retro.eta ha, k.full.rk_gS ha.wallPD.valid, determinant ha]
+  rw [Coh.r, k.retro.eta ha, k.full.rk_gS ha.wallPD.valid, ha.detP_restr]
 
 theorem volume_ratio
     : W.r (k.V' * k.H) = W.r (k.V * k.H) * ∏ i ∈ k.I, k.A'.diagonal i / k.A.diagonal i := by

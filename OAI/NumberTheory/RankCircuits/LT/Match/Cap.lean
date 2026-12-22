@@ -33,22 +33,12 @@ namespace Cap
 
 variable {s : ℝ} {S : Set (Ade K)ˣ} {C : Amp (Ade K)ˣ}
 
--- As in Kernel.GroundFloor periodic_of.
-private lemma iter {f : (Ade K)ˣ → ℂ} (h : Pith s f) (x) (j : ℤ) :
-    f (Ade.dial K s ^ j * x) = f x := by
-  induction j using Int.induction_on with
-  | zero => simp
-  | succ j ih =>
-    rw [add_comm _ (1 : ℤ), zpow_add, zpow_one, mul_assoc, h.dial, ih]
-  | pred j ih =>
-    rw [← h.dial, ← mul_assoc, ← zpow_one_add, ← add_sub_assoc, add_sub_cancel_left, ih]
-
 lemma exists_cap (hd : Dome K s) : ∃ C : Amp (Ade K)ˣ, Cap s Set.univ C := by
   obtain ⟨B,hB,e⟩ := hd
   obtain ⟨A,hA⟩ := exists_halo (P:=Pith s) B hB (by
     intro x
     obtain ⟨a,j,m⟩ := e x
-    exact ⟨_,m,fun f hf z => by rw [mul_left_comm z _ x, mul_assoc, hf.rat, iter hf]⟩)
+    exact ⟨_,m,fun f hf z => by rw [mul_left_comm z _ x, mul_assoc, hf.rat, invariant_zpow hf.dial]⟩)
   have mass : A.mass = 1 := hA.mass
   refine ⟨A*star A,trivial,by rw [star_mul, star_star], within_univ _,
     by rw [mass_mul, mass_star, mass, star_one, mul_one], ?_⟩

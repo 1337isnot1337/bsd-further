@@ -215,32 +215,7 @@ theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ
       (fun b c ↦ mul_max_of_nonneg b c ha)
       (f := fun x ↦ ⟪u, x⟫)).symm
 
-/-- Adjoining sites in the convex hull preserves the support function. -/
-theorem support_union_of_subset_convexHull
-    {S T : Finset E} (hS : S.Nonempty) (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E)) (u : E)
-    : support (S ∪ T) (hS.mono Finset.subset_union_left) u = support S hS u := by
-  have hc : Convex ℝ {v : E | ⟪u, v⟫ ≤ support S hS u} :=
-    convex_halfSpace_le (innerSL ℝ u).toLinearMap.isLinear _
-  have hbound : (S : Set E) ⊆ {v : E | ⟪u, v⟫ ≤ support S hS u} := fun _ hx ↦
-    Finset.le_sup' (fun w : E ↦ ⟪u, w⟫) hx
-  apply le_antisymm
-  · apply Finset.sup'_le
-    intro x hx
-    rcases Finset.mem_union.mp hx with h | h
-    · exact hbound h
-    · exact convexHull_min hbound hc (hT h)
-  · apply Finset.sup'_le
-    intro x hx
-    exact Finset.le_sup' _ (Finset.mem_union_left T hx)
-
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-
-omit [BorelSpace E] in
-/-- Adjoining finitely many points in the convex hull preserves mean width. -/
-theorem meanWidth_union_of_subset_convexHull
-    {S T : Finset E} (hS : S.Nonempty) (hT : (T : Set E) ⊆ convexHull ℝ (S : Set E))
-    : meanWidth (S ∪ T) (hS.mono Finset.subset_union_left) = meanWidth S hS := by
-  simp only [meanWidth, funext (support_union_of_subset_convexHull hS hT)]
 
 theorem meanWidth_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
     : meanWidth (S + T) (hS.add hT) = meanWidth S hS + meanWidth T hT := by

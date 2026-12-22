@@ -228,9 +228,6 @@ theorem shift_eq_aff : shift v = aff (ContinuousLinearMap.id ..) v := by rfl
 
 @[simp]
 theorem shift_zero : shift 0 p = p := by ext; simp
-theorem shift_add (w : Y) : shift (v + w) p = shift v (shift w p) := by
-  ext
-  simp [add_assoc]
 
 @[simp]
 theorem comp_id : comp (ContinuousLinearMap.id ..) p = p := by ext; simp

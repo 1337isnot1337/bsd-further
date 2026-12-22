@@ -79,10 +79,6 @@ lemma run_inf (w : Wire S T) (x y : W S) :
     w.run (x ⊓ y) = w.run x ⊓ w.run y := by
   simp [run, lstk_inf, Lat.act_inf]
 
-lemma run_sup (w : Wire S T) (x y : W S) :
-    w.run (x ⊔ y) = w.run x ⊔ w.run y := by
-  simp [run, lstk_sup, Lat.act_sup]
-
 lemma run_shift (w : Wire S T) (x : W S) (t) :
     w.run (shift x t) = shift (w.run x) t := by
   simp [run, lstk_shift, Lat.act_shift]

@@ -38,12 +38,6 @@ lemma bijective_hom (e : X ≅ Y) (R) : Function.Bijective (e.hom (R := R)) :=
   ⟨Function.LeftInverse.injective (g := e.inv (R := R)) (inv_hom_apply e),
     fun y => ⟨_, hom_inv_apply e y⟩⟩
 
-def prodIso {W : Space A} (e : X ≅ Y) (d : Z ≅ W) : X.prod Z ≅ Y.prod W where
-  hom := e.hom.prod d.hom
-  inv := e.inv.prod d.inv
-  hom_inv_id := Hom.ext _ _ fun x => Prod.ext (inv_hom_apply e x.1) (inv_hom_apply d x.2)
-  inv_hom_id := Hom.ext _ _ fun x => Prod.ext (hom_inv_apply e x.1) (hom_inv_apply d x.2)
-
 def evalReg {R} (x : X R) : X.Reg →ₐ[A] R := (Fn.eval x).comp X.Reg.val
 
 @[simp] lemma evalReg_apply {R} (x : X R) (s : X.Reg) : evalReg x s = s.val x := rfl
