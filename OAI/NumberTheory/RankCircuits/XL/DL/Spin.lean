@@ -2,6 +2,7 @@
 module
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
 # Cyclic projectors
@@ -41,40 +42,22 @@ section
 variable (K) [CharZero K] [IsAlgClosed K] (n)
 
 @[scoped simp]
-theorem card_circle : #(circle K n) = n := by
-  classical
-  rw [circle, nthRootsFinset_def, nthRoots, Multiset.toFinset_card_of_nodup,
-    ← (IsAlgClosed.splits _).natDegree_eq_card_roots]
-  · exact natDegree_X_pow_sub_C
-  · exact nodup_roots (separable_X_pow_sub_C 1 (NeZero.ne _) one_ne_zero)
+theorem card_circle : #(circle K n) = n :=
+  (HasEnoughRootsOfUnity.exists_primitiveRoot K n).choose_spec.card_nthRootsFinset
 
+/-- Over the powers of a primitive root this is a geometric sum. -/
 theorem sum_circle_pow (i : ℕ) : ∑ a ∈ circle K n, a ^ i = if n ∣ i then (n : K) else 0 := by
-  split
-  · next h =>
-      obtain ⟨k, rfl⟩ := h
-      calc
-        _ = ∑ _a ∈ circle K n, (1 : K) :=
-          sum_congr rfl fun a ha => by rw [pow_mul, mem_circle.mp ha, one_pow]
-        _ = _ := by simp
-  next h =>
-    have : NeZero (i % n) := ⟨mt Nat.dvd_of_mod_eq_zero h⟩
-    have ex : ¬ circle K n ⊆ circle K (i % n) := by
-      intro sub
-      have := card_le_card sub
-      rw [card_circle, card_circle] at this
-      exact Nat.not_le_of_gt (Nat.mod_lt _ (NeZero.pos _)) this
-    obtain ⟨b, hb, k⟩ := not_subset.mp ex
-    have nil : b ^ i ≠ 1 := by
-      rw [← Nat.mod_add_div i n, pow_add, pow_mul, mem_circle.mp hb, one_pow, mul_one]
-      exact mt mem_circle.mpr k
-    apply eq_zero_of_mul_eq_self_left nil
-    rw [mul_sum]
-    apply sum_nbij' (b * ·) (b⁻¹ * ·)
-    · intro a ha; rw [mem_circle, mul_pow, mem_circle.mp hb, mem_circle.mp ha, mul_one]
-    · intro a ha; rw [mem_circle, mul_pow, mem_circle.mp (circle_inv hb), mem_circle.mp ha, mul_one]
-    · exact fun a _ => inv_mul_cancel_left₀ (circle_ne hb) a
-    · exact fun a _ => mul_inv_cancel_left₀ (circle_ne hb) a
-    · exact fun _ _ => (mul_pow ..).symm
+  classical
+  obtain ⟨ζ, h⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot K n
+  have e : ∑ a ∈ circle K n, a ^ i = ∑ k ∈ range n, (ζ ^ i) ^ k := by
+    rw [circle, nthRootsFinset_def, Finset.sum, Multiset.toFinset_val, h.nthRoots_one_nodup.dedup,
+      h.nthRoots_eq (one_pow n), Multiset.map_map]
+    simp [Finset.sum, pow_right_comm ζ]
+  rw [e]
+  split_ifs with d
+  · simp [(h.pow_eq_one_iff_dvd i).mpr d]
+  · rw [geom_sum_eq (mt (h.pow_eq_one_iff_dvd i).mp d), pow_right_comm, h.pow_eq_one, one_pow,
+      sub_self, zero_div]
 
 end
 
