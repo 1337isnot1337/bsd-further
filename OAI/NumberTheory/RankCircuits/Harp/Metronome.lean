@@ -88,12 +88,12 @@ theorem timed : z.harp.Timed r t Y := by
   simp only [j,bank,Instrument.dense,Instrument.band_scale,Instrument.band_add,
     Loss.smul_apply,Loss.add_apply,Instrument.band_sum_apply,Scale.R.val_mul,Scale.R.val_add]
   refine heat_join ?_ ?_ (by rtrop) (by rtrop)
-  · rw [res_coeff a]
+  · rw [res_coeff a, ← Scale.R.val_mul]
     vfocus_sum
     intro i
     rw [Scale.R.val_mul, ← res_coeff a]
     exact h.stem_clock p a (axis_sound _ i)
-  · rw [res_coeff a]
+  · rw [res_coeff a, ← Scale.R.val_mul]
     vfocus_sum
     intro i
     rw [Scale.R.val_mul, ← res_coeff a]

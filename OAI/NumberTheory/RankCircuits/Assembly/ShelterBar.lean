@@ -67,7 +67,7 @@ lemma Guard.bar (g : Guard a P c F) (n : Normal w V) :
   rw [e]
   have j := m.mul_right_nonneg (inv_pos.mpr V.volumeUnit_pos).le (by rtrop [n.floor,t.gaps])
   simp only [Bundle.height,div_eq_mul_inv] at j ⊢
-  rtrop +ring only [j,t.gaps]
+  rtrop only [j,t.gaps]
 
 
 /-- Hot rigidity (bar depth bounded below), from low shelter.

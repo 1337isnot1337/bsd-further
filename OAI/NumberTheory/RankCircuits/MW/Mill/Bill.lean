@@ -38,7 +38,7 @@ theorem pot_step (δ t : G.R) {U V : X.Sub}
   unfold score at f
   unfold value at g
   unfold pot F Q
-  trop +ring only [f,g]
+  trop only [f,g]
 
 
 namespace Stairs

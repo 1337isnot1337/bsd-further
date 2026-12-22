@@ -5,8 +5,8 @@ public import OAI.NumberTheory.RankCircuits.Trop.Operations
 public meta import OAI.NumberTheory.RankCircuits.Trop.Problem
 
 /-!
-Incremental expression-to-constraints translation, and recording of expansion
-recipes for optional ring preprocessing.
+Translate expressions to constraints. Record recipes for the polynomial
+normal forms and grid labels.
 -/
 
 public meta section
@@ -58,8 +58,7 @@ def init (f : FieldCtx) (powCutoff : Nat) : State :=
   let scalar : Std.HashMap Nat Scalar := {}
   let scalar := scalar.insert p.zero.idx ⟨1, 0, zr⟩
   let scalar := scalar.insert p.one.idx ⟨1, 1, f.fn ``Op.oneRow⟩
-  -- Zero variable also has linear constraint from sign, and needs a
-  -- recipe in case it occurs in a product.
+  -- Treat zero as a scalar multiple of one in the polynomial representation.
   let recipes : Std.HashMap Nat Recipe := {}
   { p, powCutoff, scalar, recipes := recipes.insert p.zero.idx (.scale p.one 1 0 zr) }
 
@@ -75,7 +74,6 @@ private def cached (key : Key) (mk : M Var) : M Var := do
   return z
 
 private def scaling (z x : Var) (n m : Nat) (h : Expr) : M Unit := do
-  input <| Input.linear (.scale z x n m h)
   recipe z (.scale x n m h)
   let some c ← getScalar? x
     | return
@@ -104,8 +102,7 @@ private def aliasOf (z x : Var) (h : Expr) : M Unit := do
 
 private def reflo (x : Var) : M Expr := return (← get).p.f.rfl x.e
 
-private def minus (z x y : Var) (h : Expr) : M Unit := do
-  input <| Input.linear (.add z y x h)
+private def minus (z x y : Var) (h : Expr) : M Unit :=
   recipe z (.sub x y h)
 
 private def productBy (s : Scalar) (z x y : Var) (h : Expr) : M Unit := do
@@ -140,7 +137,6 @@ def add (e : Expr) (x y : Var) : M Var :=
   cached (.binary ``Op.add x.idx y.idx) do
     let z ← fresh e
     let h ← reflo z
-    input <| Input.linear (.add x y z h)
     recipe z (.add x y h)
     return z
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Desk.Align
@@ -197,7 +198,7 @@ theorem belt_crt
     A.tag.CRT B.tag B'.tag := by
   refine Book.Label.crt_from_diag (l.flow hs) (r.flow hs) ?_
   change (B.product B').deg (seam X) ≤ₐ[D.r] B.deg ⊤ + B'.deg ⊤ - A.deg ⊤
-  trop +ring only [a.vol,(a.align (l.align hs)).vol,(a.align (r.align hs)).vol,
+  trop only [a.vol,(a.align (l.align hs)).vol,(a.align (r.align hs)).vol,
     anti_bound l r hs ne a]
 
 

@@ -123,11 +123,11 @@ def flipOrder? (R : Expr) : Option Expr := do
     else none
   return mkAppN (mkConst n R.getAppFn.constLevels!) R.getAppArgs
 
-def liftInst (t : Op) (R : Expr) (full : Option Bool := some false) : MetaM (Expr × Expr) := do
-  if full != some false then
+def liftInst (t : Op) (R : Expr) (full : Bool) : MetaM (Expr × Expr) := do
+  if full then
     let ty := t.form ``Ascend #[R,toExpr true]
     if let .some v ← trySynthInstance ty then return (toExpr true, ← settled v)
-    if full == some true then throwError "no full tally lift instance:{indentExpr ty}"
+    throwError "no full tally lift instance:{indentExpr ty}"
   let ty := t.form ``Ascend #[R,toExpr false]
   match ← trySynthInstance ty with
   | .some v => return (toExpr false, ← settled v)
@@ -143,8 +143,8 @@ partial def exposeQuantifiers (e : Expr) : MetaM Expr := withIncRecDepth do
 
 /-- Given two certificates, implication from pointwise (or along) to
 summed comparison. `R` a relation on the scalar type. -/
-def ascend (t : Op) (R : Expr) (a b : Cert) (along : Bool)
-    (full : Option Bool := some false) : M Implication := do
+def ascend (t : Op) (R : Expr) (a b : Cert) (along full : Bool) :
+    M Implication := do
   let (R,a,b) :=
     if let some R' := flipOrder? R then (R',b,a) else (R,a,b)
   let (isFull, inst) ← liftInst t R full
@@ -167,6 +167,6 @@ def focus (R x y : Expr) (op? : Option Expr := none) : M Implication := do
     else if let some t ← discover? x then pure t
     else if let some t ← discover? y then pure t
     else throwError "no tally operator found (may specify as `[op]`)"
-  ascend t R (← pull t x) (← pull t y) ((← cfg).ae || (← cfg).full) (some (← cfg).full)
+  ascend t R (← pull t x) (← pull t y) ((← cfg).ae || (← cfg).full) (← cfg).full
 
 end OAI.NumberTheory.RankCircuits.Tally.Engine

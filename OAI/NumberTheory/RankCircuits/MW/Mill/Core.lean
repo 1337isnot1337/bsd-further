@@ -132,10 +132,15 @@ theorem score_stop {t D U} (best : z.Best t U) (u : z.a.Cheap U) (d : z.s.Cheap 
     unfold corr
     focus_sum +swap [Scale.sum (I:=z.I)]
     exact fun i => z.rebate_cost j i u d
-  have step := summed[avg] (z.sheet_step best u d j)
+  have step : avg (fun α => z.s.d (z.run D fullP α) - z.s.d (z.run ((z.f j).stop D U) fullP α) +
+        t * (B.len (z.run D fullP α) - B.len (z.run ((z.f j).stop D U) fullP α))) ≤ₐ[B.r]
+      avg (fun α => Scale.sum (fun i =>
+        z.rebate j i α (z.send U j D fullP α) - z.rebate j i α U)) := by
+    focus_sum
+    exact z.sheet_step best u d j
   unfold score R L at *
   atom_sum at h step ⊢
-  trop +ring only [h, step]
+  trop only [h, step]
 
 theorem sweep {t U V} (best : z.Best t U) (u : z.a.Cheap U) (v : z.a.Cheap V)
     (h : U ≤ V) :

@@ -146,11 +146,11 @@ theorem root {a} {b bank} {X}
         have y := prox _ ((hx.scale (1-d).val (1-d).mod).mono
           (by cash only [p,t]) (by cash))
         rw [k.potential_scale F H X (1-d) (by cash)] at y
-        trop +ring only [y]
+        trop only [y]
       · trop only [h.bid,dot_small hx hx p m]
     unfold potential at r
     rw [k.radius_form F X]
-    trop +ring only [earn,r.mul_left_nonneg h.mass.1 h.mass.2,
+    trop only [earn,r.mul_left_nonneg h.mass.1 h.mass.2,
       h.polarization F lf (fun i => dot (F i) (F i))
         (fun i => dot_small (hf i) (hf i) p m)
         (fun i j => dot (F i) (F j)) (fun _ _ => rfl)]

@@ -103,7 +103,7 @@ lemma Funded.yield {U : Dither G J} {a : D.Arc} {n : ℤ}
   generalize C.floor d _ _ _ 1 u = z at *
   refine AlmostLE.trans (y:=r * G.ofReal z) ?_ ?_
   · exact (hr.mul (HasSt.ofReal G z)).symm.le
-  · trop +ring only [h₁,pos,hr,r*(G.ofReal z - W j)]
+  · trop only [h₁,pos,hr,r*(G.ofReal z - W j)]
 
 lemma harvest (A : D.Arc → G.R) (hA : Legal A) (hn : ∀ a, 0 ≤ₐ[2] A a)
     (h : ∀ a n, C.Hit a → C.rise a = std n → HasSt (C.lo a) (C.x n a) →

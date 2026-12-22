@@ -86,7 +86,7 @@ lemma spot_zero (r D) : (p.sorted (nr r) D).npair (p.spot r c) ≺ 1 := by
   rw [show (-D.b Bin.store) = -(-D.b Bin.main) by rfl, cast_neg] at s
   rw [Play.sorted_duet,Play.spot,p.duet_pair _ _ _ hp.wide]
   rw [show (-D.b Bin.store) = -(-D.b Bin.main) by rfl]
-  trop +ring only [m,s]
+  trop only [m,s]
 
 
 lemma pin_span (r i) {u u₀} (hu : HasSt u u₀)

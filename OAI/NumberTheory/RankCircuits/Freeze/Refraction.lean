@@ -139,7 +139,7 @@ theorem Calibrated.extend (c : Calibrated (fun p => Y (std p)) x J)
       norm_num at h
       rw [h,Scale.res_ofNat]; exact .refl _
     have b : (1 : g.R) =ₐ[2] 1 + (0^2 + 3*1^2 - (Y (p.flow (std x) 1)).d (Y p)^2)/(2*1) :=
-      by trop +ring only [k]
+      by trop only [k]
     simpa only [mul_one] using (b.mul_left (show g.res (p.price (std x)) ≼ 1 by
       rtrop [(hp.pan_price (ns_std x)).bounded])).le
 

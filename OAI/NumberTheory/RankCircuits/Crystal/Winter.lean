@@ -39,7 +39,6 @@ structure Winter where
 
 namespace Winter
 variable {r} (w : Winter r)
-open scoped SumMist
 
 abbrev b : Burst where
   q := r.q.val

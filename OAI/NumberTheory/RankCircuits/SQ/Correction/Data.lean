@@ -9,7 +9,7 @@ public import OAI.NumberTheory.RankCircuits.Square.WC.Damage
 public import OAI.NumberTheory.RankCircuits.Square.WC.Tilt
 public import OAI.NumberTheory.RankCircuits.Square.WC.Reclip
 public import OAI.NumberTheory.RankCircuits.Square.WC.Free
-public import OAI.NumberTheory.RankCircuits.Tally.Val
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
 
 @[expose] public section
 noncomputable section

@@ -8,6 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
+import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
 
 /-!
@@ -144,12 +146,12 @@ lemma Y_sel (t E) :
   rwₒ [Arr.id_comp, Arr.comp_id] at hh
   exact hh
 
-theorem exists_mosaic [Label.ColumnShift.API] [Evaluator]
+theorem exists_mosaic [Label.ColumnShift.API] [PathFacts]
     {cen : Plane β W} (hc : cen.words.Law) (hw : w.Law)
     (hl : CoupledPlane S cen w L) (hq : Q.Valid w.words)
     (hs : ∀ t : I → S, (wordBin t).IsSymm) :
     Nonempty (Mosaic sys w L Q) := by
-  choose R hR using fun t => (Evaluator.evaluate (sys.lim t) (hs t)
+  choose R hR using fun t => (evaluate (sys.lim t) (hs t)
     (Q.point I) (w.chart I).Reg).2
   let patch : Patch ((W.word I).columnShell.free (w.chart I).Reg) (I → S) := {
     sel := fun A => ((L.power I).free A).selOf _ (GVal.bins_measurable S)
