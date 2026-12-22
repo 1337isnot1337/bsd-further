@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.RankCircuits.Spanning
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Score
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.NormTrace
@@ -10,27 +11,6 @@ import Mathlib.NumberTheory.ModularForms.NormTrace
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XL.Classic
-
-/-- Finite detection in a finite dimensional space. -/
-theorem finite_tests
-    {ι V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (l : ι → (V →ₗ[ℂ] ℂ)) (sep : ∀ v, (∀ i, l i v = 0) → v = 0)
-    : ∃ s : Finset ι, ∀ v, (∀ i ∈ s, l i v = 0) → v = 0 := by
-  classical
-  let K (s : Finset ι) : Submodule ℂ V := ⨅ i ∈ s, LinearMap.ker (l i)
-  have mem (s) (v) : v ∈ K s ↔ ∀ i ∈ s, l i v = 0 := by simp [K]
-  let d (s) := Module.finrank ℂ (K s)
-  obtain ⟨s, hs⟩ := Nat.sInf_mem (Set.range_nonempty d)
-  refine ⟨s, fun v hv => sep v (fun i => ?_)⟩
-  have e : K (insert i s) = K s := by
-    apply Submodule.eq_of_le_of_finrank_le
-    · intro w hw
-      rw [mem] at hw ⊢
-      exact fun j hj => hw j (Finset.mem_insert_of_mem hj)
-    · change d s ≤ d _
-      rw [hs]
-      exact Nat.sInf_le (Set.mem_range_self _)
-  exact (mem _ v).mp (e.symm ▸ (mem s v).mpr hv) i (Finset.mem_insert_self ..)
 
 open CongruenceSubgroup ModularForm UpperHalfPlane MatrixGroups
 

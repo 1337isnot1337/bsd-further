@@ -6,6 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureDefs
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
+import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
+import Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice
 
 /-!
 # Passing product and cylinder laws to shifted direct sums
@@ -27,27 +29,26 @@ variable
   {S : Shell C} {c : Chart S ℝ} {a : γ → S.F} {s : γ → ℝ} {r : C.Stack γ} {D : Deg C.Cut ℝ}
   {X Y : C.Cut} (h : c.ShiftStack r a s D)
 
+open scoped Pointwise in
 private theorem sSup_eq_sum
     (A : Set ℝ) (B : γ → Set ℝ) (hne : ∀ i, (B i).Nonempty) (hb : ∀ i, BddAbove (B i))
     (hin : ∀ x ∈ A, ∃ f : γ → ℝ, (∀ i, f i ∈ B i) ∧ x = ∑ i, f i)
     (hout : ∀ f : γ → ℝ, (∀ i, f i ∈ B i) → (∑ i, f i) ∈ A)
     : sSup A = ∑ i, sSup (B i) := by
-  choose f hf using hne
-  have b : ∀ x ∈ A, x ≤ ∑ i, sSup (B i) := by
-    intro x hx
-    obtain ⟨g, hg, rfl⟩ := hin x hx
-    exact Finset.sum_le_sum fun i _ => le_csSup (hb i) (hg i)
-  apply le_antisymm (csSup_le ⟨_, hout f hf⟩ b)
-  apply le_of_forall_pos_le_add
-  intro ε hε
-  obtain ⟨δ, hp, hd⟩ : ∃ δ : γ → ℝ, (∀ i, 0 < δ i) ∧ (∑ i, δ i) ≤ ε := by
-    refine ⟨fun _ => ε / (Fintype.card γ + 1 : ℝ), fun _ => by positivity, ?_⟩
-    rw [sum_const, card_univ, nsmul_eq_mul, ← mul_div_assoc, div_le_iff₀ (by positivity)]
-    linarith
-  choose g hg hi using fun i => exists_lt_of_lt_csSup ⟨f i, hf i⟩ (sub_lt_self (sSup (B i)) (hp i))
-  apply le_trans _ (add_le_add (le_csSup ⟨_, b⟩ (hout g hg)) hd)
-  rw [← sum_add_distrib]
-  exact sum_le_sum fun i _ => (sub_lt_iff_lt_add.mp (hi i)).le
+  classical
+  obtain rfl : A = ∑ i, B i := by
+    ext x
+    rw [Set.mem_fintype_sum]
+    exact ⟨fun h => let ⟨f, hf, e⟩ := hin x h; ⟨f, hf, e.symm⟩, fun ⟨f, hf, e⟩ => e ▸ hout f hf⟩
+  suffices ∀ s : Finset γ, (∑ i ∈ s, B i).Nonempty ∧ BddAbove (∑ i ∈ s, B i) ∧
+      sSup (∑ i ∈ s, B i) = ∑ i ∈ s, sSup (B i) from (this Finset.univ).2.2
+  intro s
+  induction s using Finset.induction_on with
+  | empty => exact ⟨Set.zero_nonempty, bddAbove_singleton, csSup_singleton _⟩
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact ⟨(hne i).add ih.1, (hb i).add ih.2.1, by
+      rw [csSup_add (hne i) (hb i) ih.1 ih.2.1, ih.2.2]⟩
 
 include h in
 theorem score (hx : D.Reg X) (t)
