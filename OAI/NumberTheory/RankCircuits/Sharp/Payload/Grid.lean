@@ -83,12 +83,12 @@ lemma cover {u : ℝ} (h : 1/s.A ≤ u) (h' : u ≤ s.A) :
     apply Nat.floor_mono
     exact div_le_div_of_nonneg_right (by linarith [log_le_log (pos.trans_le h) h']) s.mesh_pos.le
   have hlo := (le_div_iff₀ s.mesh_pos).mp
-    (Nat.floor_le (show 0 ≤ y from div_nonneg (by linarith) s.mesh_pos.le))
+    (Nat.floor_le (div_nonneg (neg_le_iff_add_nonneg.mp hlu) s.mesh_pos.le))
   have hup := (div_lt_iff₀ s.mesh_pos).mp (Nat.lt_floor_add_one y)
   refine ⟨⟨_, hi⟩, ?_⟩
-  rw [abs_le]
   dsimp [sample]
-  constructor <;> linarith [s.mesh_pos]
+  rw [abs_of_nonneg (by linarith)]
+  linarith
 
 lemma samples_count : s.samples * s.mesh ≤ 3*s.A := by
   unfold samples
@@ -179,16 +179,15 @@ lemma ratio (hb : Fit s.a b) : (p.band b).b ≤ 2 * (p.band b).a := by
     _ = _ := by simp only [band]; ring
 
 lemma gap (hb : Fit s.a b) : s.dust * s.floor ≤ (p.band b).b - (p.band b).a := by
-  rw [le_sub_iff_add_le]
+  have h : s.dust ≤ (p.band b).ell := by
+    rw [p.width]
+    linarith [p.ge, p.pos, b.ell_pos]
   calc
-    _ ≤ exp (4*p.r) * (p.band b).a := by
-      have h : s.dust ≤ exp (4*p.r) - 1 := by linarith [p.ge,p.pos, add_one_le_exp (4*p.r)]
-      have := mul_le_mul h (p.lower hb) s.floor_pos.le (s.dust_pos.le.trans h)
-      linarith
+    _ ≤ (p.band b).ell * (p.band b).a :=
+      mul_le_mul h (p.lower hb) s.floor_pos.le (p.band b).ell_pos.le
     _ ≤ _ := by
-      simp only [band]
-      rw [← mul_assoc, ← exp_add, show 4*p.r + (p.x - 2*p.r) = p.x + 2*p.r by ring]
-      exact mul_le_mul_of_nonneg_left b.lt.le (exp_pos _).le
+      rw [← le_div_iff₀ (p.band b).pos, sub_div, div_self (p.band b).pos.ne']
+      exact log_le_sub_one_of_pos (div_pos (p.band b).pos' (p.band b).pos)
 
 lemma mass (hb : Fit s.a b) (y : ℝ)
     (hl : p.x - 2*p.r < y) (hu : y < p.x + 2*p.r) :
@@ -198,11 +197,10 @@ lemma mass (hb : Fit s.a b) (y : ℝ)
   have l0 : 0 < lo := mul_pos s.a0 (inv_pos.mpr b.pos)
   have h0 : 0 < hi := mul_pos s.a0 (inv_pos.mpr b.pos')
   have l2 : lo ≤ 2 := by
-    rw [show lo = s.a / b.a from (div_eq_mul_inv ..).symm, div_le_iff₀ b.pos]
+    apply (mul_inv_le_iff₀ b.pos).mpr
     linarith [hb.lower]
-  have h2 : hi ≤ 2 := by
-    rw [show hi = s.a / b.b from (div_eq_mul_inv ..).symm, div_le_iff₀ b.pos']
-    linarith [hb.lower, b.lt]
+  have h2 : hi ≤ 2 :=
+    (mul_le_mul_of_nonneg_left (inv_anti₀ b.pos b.lt.le) s.a0.le).trans l2
   calc
     _ = exp (y-(p.x-2*p.r))*lo - exp (y-(p.x+2*p.r))*hi := by
       simp only [Band.mu, band, mul_inv_rev, lo, hi]
@@ -225,13 +223,12 @@ lemma supplies (hb : Fit s.a b) (u) (hu : |log u - p.x| ≤ p.r) :
     lt_of_lt_of_le (exp_lt_exp.mpr (by linarith [s.g0])) p.ge
   have hl : p.x - 2*p.r < log w := by linarith
   have hr : log w < p.x + 2*p.r := by linarith
+  rw [Band.Inside, b.a_scale hw, b.b_scale hw]
+  rw [← exp_log hw]
   constructor
-  · rw [Band.Inside, b.a_scale hw, b.b_scale hw]
-    rw [← exp_log hw]
-    exact ⟨mul_lt_mul_of_pos_right (exp_lt_exp.mpr hl) b.pos,
+  · exact ⟨mul_lt_mul_of_pos_right (exp_lt_exp.mpr hl) b.pos,
       mul_lt_mul_of_pos_right (exp_lt_exp.mpr hr) b.pos'⟩
   intro hs
-  rw [← exp_log hw]
   apply (p.mass hb _ hl hr).trans
   have hrd : p.r = s.dust :=
     le_antisymm (by simpa [mesh,hs] using p.le) p.ge
