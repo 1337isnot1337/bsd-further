@@ -991,6 +991,29 @@ The finite checks require the arguments in the notes for the infinite series, th
 
 The [rank-four field calculation](../notes/marked-59-four.md) also uses cypari2. Run `python3 -B marked-59-four.py` for the 64 tests on the full lattice, explicit restriction kernels and independent Tate reduction over all seven field and curve pairs. The four rational rank-one results are inputs to this calculation.
 
+### Order five and the quintic field of discriminant 14161
+
+The [order-five calculation](../notes/marked-59-five.md) checks the field, lattices, reductions and period integrals. The [relative calculation](../notes/marked-59-five-relative.md) includes a derivative and a central value. The [genus trace](../notes/marked-59-five-genus.md) groups 152 classes into 38 orbits for 21 Fourier evaluations. The descent arguments and the passage from the computed integrals to the proposed leading-term formulas still require mathematical review.
+
+Run in Bash from this directory with assertions enabled. The recorded checks used Python 3.11.17, cypari2 2.2.0, PARI 2.15.4, GCC 16 and FLINT 3.6.0 with GMP and MPFR. Keep [the descent program](marked-59-descent.py) and [its calibration](marked-59-calibration.py) here. The coefficient streams must reach the C++ programs in full.
+
+```bash
+(
+  set -euo pipefail
+  work=$(mktemp -d)
+  python3 -B marked-59-five.py
+  python3 -B marked-59-five-relative.py
+  python3 -B marked-59-five-genus.py
+  for name in marked-59-five marked-59-five-genus
+  do
+    g++ -std=c++20 -O2 -fsanitize=undefined -fno-sanitize-recover=all \
+        "$name.cc" -o "$work/$name" -lflint -lgmpxx -lgmp -lmpfr
+  done
+  python3 -B marked-59-five.py --coefficients | "$work/marked-59-five"
+  python3 -B marked-59-five-genus.py --stream | "$work/marked-59-five-genus"
+)
+```
+
 ## Other programs
 
 | Argument | Programs and inputs |

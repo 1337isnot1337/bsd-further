@@ -284,6 +284,9 @@ The first draft of a calculation may use different notation from its review. A l
 - [Direct descent for the real quadratic comparison](notes/marked-59-descent.md)
 - [A genus-character trace at the primes of its class number](notes/marked-59-genus.md)
 - [A rank-four field with a fixed class outside all lower restriction images](notes/marked-59-four.md)
+- [An unramified order-five derivative for the rational rank-two curve](notes/marked-59-five.md) (draft)
+- [A rank-three formula over the quintic field of discriminant 14161](notes/marked-59-five-relative.md) (draft)
+- [A genus trace giving absolute rank two and three over a quintic field](notes/marked-59-five-genus.md) (draft)
 
 ## Twists and auxiliary fields
 
