@@ -106,13 +106,13 @@ def form (e : Expr) : MetaM Form := do
     | _ => .atom
 
 /--
-Guess the carrier from goals/hypotheses in order. `step` and `field`
-default to this parser's; xtrop passes its own.
+Guess the carrier from goals/hypotheses in order. `step` exposes the
+head of a proposition; `field` synthesizes a field context for a type.
 -/
 partial def inferField?
-    (cfg : Config) (props : List Expr)
-    (step : Expr → MetaM (Option Expr) := step? cfg)
-    (field : Expr → MetaM (Option FieldCtx) := field?)
+    (props : List Expr)
+    (step : Expr → MetaM (Option Expr))
+    (field : Expr → MetaM (Option FieldCtx))
     : MetaM (Option FieldCtx) :=
   go props {} {}
 where
@@ -171,27 +171,19 @@ structure State where
 
 abbrev M := ReaderT Context (StateRefT State Canon.M)
 
-/--
-Optional low-level callbacks for derived frontends (e.g. `xtrop`).
-Defaults preserve plain `trop` behavior.
--/
+/-- The parts of the front end (XTrop/Tactic) that the parser calls back. -/
 structure Callbacks where
-  tag : String := "trop"
-  step? : Config → Expr → MetaM (Option Expr) := Parse.step?
-  homOps : Bool := false
-  fallback? : (Expr → M Var) → Expr → M (Option Var) := fun _ _ => pure none
-  onBinOp : Name → Var → Var → Var → M Unit := fun _ _ _ _ => pure ()
-  onAbs : Var → Var → M Unit := fun _ _ => pure ()
-  onParsedK : (Expr → M Var) → Expr → Var → M Unit := fun _ _ _ => pure ()
-  onAsk : Var → Bool → Bool → Option Expr → M Unit := fun _ _ _ _ => pure ()
-  liftEq? : (Expr → M Var) → Expr → Expr → Expr → Expr → M (Option Lit) := fun _ _ _ _ _ =>
-    pure none
-  liftOrder? : (Expr → M Var) → Expr → Expr → Bool → Bool → Expr → Expr → M (Option Lit) :=
-    fun _ _ _ _ _ _ _ => pure none
-  hint : (Expr → M Var) → Expr → Expr → M Var := fun _ x _ => do
-    throwError "trop: hint {x} should have type {(← read).f.type}"
-  onHint : Var → M Unit := fun _ => pure ()
-  pollCustom : (Expr → Expr → M Unit) → Nat → M Unit := fun _ _ => pure ()
+  step? : Config → Expr → MetaM (Option Expr)
+  fallback? : (Expr → M Var) → Expr → M (Option Var)
+  onBinOp : Name → Var → Var → Var → M Unit
+  onAbs : Var → Var → M Unit
+  onParsedK : (Expr → M Var) → Expr → Var → M Unit
+  onAsk : Var → Bool → Bool → Option Expr → M Unit
+  liftEq? : (Expr → M Var) → Expr → Expr → Expr → Expr → M (Option Lit)
+  liftOrder? : (Expr → M Var) → Expr → Expr → Bool → Bool → Expr → Expr → M (Option Lit)
+  hint : (Expr → M Var) → Expr → Expr → M Var
+  onHint : Var → M Unit
+  pollCustom : (Expr → Expr → M Unit) → Nat → M Unit
 
 def dag (t : Dag.M α) : M α :=
   modifyGet fun s =>
@@ -323,16 +315,11 @@ private def parseOp (cb : Callbacks) (recK : Expr → M Var) (e : Expr) : M Var 
     let z ← dag (Dag.absolute e x)
     cb.onAbs z x
     return z
-  | Add.add _ _ x y =>
-    if cb.homOps then binary ``Op.add x y Dag.add else fb e
-  | Sub.sub _ _ x y =>
-    if cb.homOps then binary ``Op.sub x y Dag.sub else fb e
-  | Mul.mul _ _ x y =>
-    if cb.homOps then binary ``Op.mul x y Dag.mul else fb e
-  | Div.div _ _ x y =>
-    if cb.homOps then binary ``Op.div x y Dag.div else fb e
-  | Pow.pow α β _ x n =>
-    if cb.homOps then parsePow cb recK e α β x n else fb e
+  | Add.add _ _ x y => binary ``Op.add x y Dag.add
+  | Sub.sub _ _ x y => binary ``Op.sub x y Dag.sub
+  | Mul.mul _ _ x y => binary ``Op.mul x y Dag.mul
+  | Div.div _ _ x y => binary ``Op.div x y Dag.div
+  | Pow.pow α β _ x n => parsePow cb recK e α β x n
   | Max.max _ _ x y =>
     binary ``Op.sup x y Dag.sup
   | Min.min _ _ x y =>
@@ -356,7 +343,7 @@ private def parseOp (cb : Callbacks) (recK : Expr → M Var) (e : Expr) : M Var 
 private partial def parseK (cb : Callbacks) (e : Expr) : M Var := do
   if let some v := (← get).known[e]? then return v
   withIncRecDepth do
-    Lean.Core.checkSystem cb.tag
+    Lean.Core.checkSystem "trop"
     pend e
     let v ←
       if let some e' ← cb.step? (← read).config e then
@@ -498,7 +485,7 @@ private def parseForm (cb : Callbacks) (recP : Expr → M Lit) (e : Expr) : M Li
 private partial def parseP (cb : Callbacks) (e : Expr) : M Lit := do
   if let some l := (← get).parsed[e]? then return l
   withIncRecDepth do
-    Lean.Core.checkSystem cb.tag
+    Lean.Core.checkSystem "trop"
     pend e
     let l ←
       if let some e' ← cb.step? (← read).config e then
@@ -553,8 +540,7 @@ private def process
 
 def run
     (ctx : Context) (powCutoff : Nat) (goal goalNeg : Expr) (facts : Array (Expr × Expr))
-    (hints : Array Expr)
-    (cb : Callbacks := {})
+    (hints : Array Expr) (cb : Callbacks)
     : MetaM Dag.State :=
   ((process cb goal goalNeg facts hints ctx).run' { dag := Dag.init ctx.f powCutoff }).run' {}
 

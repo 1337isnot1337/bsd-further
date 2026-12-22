@@ -1,27 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public meta import OAI.NumberTheory.RankCircuits.Trop.Magnitude
+public meta import OAI.NumberTheory.RankCircuits.Trop.Problem
 
 /-!
-Linear consistency check at a candidate assignment of valuations.
-
-Uncommitted variables are provisionally zero (others satisfy their
-sign constraints). Check compatibility with linear rows: at each
-magnitude level, can the variables at this level be nonzero with the
-required signs, setting lower levels to zero and larger levels free?
-
-We use two types of conflict certificates:
-* LP infeasible even ignoring nonvanishing on unknown-sign variables.
-* Some variable forced to zero even ignoring sign constraints.
-
-This suffices since finitely many proper hyperplanes cannot cover a
-relatively open cone.
-
-When potential conflicts compete, it can help to prioritize exact
-conflicts (no magnitude comparisons needed), then conflicts that let
-us draw a conclusion of the form "one of these terms occurring
-directly in input magnitude constraints has to be larger".
+Turn a linear dependency found by the `mist` search into a certified clause.
 -/
 
 public meta section
@@ -41,79 +24,6 @@ structure Witness where
   signed : Bool
   target : Nat × Int
   row : Row
-
-private structure Requirement where
-  box : Array Box
-  unsigned : Array Nat
-
-private def levels (p : Problem) (v : Valuation) : Nat × Array Nat := Id.run do
-  let mut ids := #[]
-  for x in p.vars do
-    if p.sat.holds x.nz then ids := ids.push x.idx
-  if !v.levels.isEmpty then ids := ids.mergeSort (fun i j => v.cmp i j != .gt)
-  let mut n := 0
-  let mut last := 0
-  let mut groups := Array.replicate p.vars.size 0
-  for i in ids do
-    if n == 0 || v.cmp last i != .eq then n := n + 1
-    last := i
-    groups := groups.set! i n
-  return (n, groups)
-
--- level 0 request: exact conflict.
-private def require
-    (boxes : Array Box) (slacks : Array Box) (hot : Std.HashSet Nat) (passive : Array Bool)
-    (groups : Array Nat) (level : Nat) (full : Bool)
-    : Requirement := Id.run do
-  let mut box := #[]
-  let mut us := #[]
-  for i in [:groups.size] do
-    let j := groups[i]!
-    let b := boxes[i]!
-    if level == 0 || level == j then
-      if let .free := b then
-        if j != 0 then us := us.push i
-      box := box.push b
-    else if level < j || passive[i]! then
-      box := box.push .free
-    else if full || hot.contains i then
-      box := box.push .fixed
-    else
-      box :=
-        box.push (match b with
-          | .side m _ => .side m false
-          | _ => b)
-  return ⟨box ++ slacks, us⟩
-
-private def check (req : Requirement) (t : Table) : CoreM (Option Witness × Table) := do
-  let (r, t) ← t.solve req.box
-  if let some cert := r then
-    let target := (cert.find? (fun p => req.box[p.1]!.tight)).get!
-    return (some ⟨true, target, cert⟩, t)
-  if req.unsigned.isEmpty then return (none, t)
-  let t := t.isolate req.box
-  for i in req.unsigned do
-    let s := t.get i
-    if !s.isEmpty && s.all (fun p => p.1 == i || req.box[p.1]!.pinned) then
-      return (some ⟨false, (i, Row.coeff i s), s⟩, t)
-  return (none, t)
-
-def witness? (p : Problem) (v : Valuation) (t : Table) : CoreM (Option Witness × Table) := do
-  if p.lin.isEmpty then return (none, t)
-  let (n, groups) := levels p v
-  let boxes := p.vars.map (·.box p.sat)
-  let slack := Array.replicate p.lin.size Box.fixed
-  let test level full := check (require boxes slack p.hot p.passive groups level full)
-  let (w, t) ← test 0 false t
-  if w.isSome then return (w, t)
-  let mut table := t
-  for full in [false, true] do
-    if full || !p.hot.isEmpty then
-      for j in [:n] do
-        let (w, t) ← test (n - j) full table
-        if w.isSome then return (w, t)
-        table := t
-  return (none, table)
 
 private def zeroCert (row : LinearRow) : Builder Cert := do
   let c ← read

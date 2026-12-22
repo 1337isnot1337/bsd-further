@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Trop.Tactic
@@ -31,13 +32,13 @@ theorem AlmostLE.add (h : x ≤ₐ[g] y) (j : z ≤ₐ[g] w) : x+z ≤ₐ[g] y+w
 theorem AlmostEq.add (h : x =ₐ[g] y) (j : z =ₐ[g] w) : x+z =ₐ[g] y+w := by trop
 
 theorem AlmostLE.mul_right_nonneg (h : x ≤ₐ[g] y) (p : 0 ≤ z) (b : z ≼ₐ[g] 1) :
-    x*z ≤ₐ[g] y*z := by trop +ring [(x-y)*z]
+    x*z ≤ₐ[g] y*z := by trop [(x-y)*z]
 
 theorem AlmostLE.mul_left_nonneg (h : x ≤ₐ[g] y) (p : 0 ≤ z) (b : z ≼ₐ[g] 1) :
     z*x ≤ₐ[g] z*y := by rw [mul_comm z, mul_comm z]; exact h.mul_right_nonneg p b
 
 theorem AlmostEq.mul_right (h : x =ₐ[g] y) (b : z ≼ₐ[g] 1) : x*z =ₐ[g] y*z :=
-  by trop +ring [(x-y)*z]
+  by trop [(x-y)*z]
 
 theorem AlmostEq.mul_left (h : x =ₐ[g] y) (b : z ≼ₐ[g] 1) : z*x =ₐ[g] z*y :=
   by rw [mul_comm z, mul_comm z]; exact h.mul_right b

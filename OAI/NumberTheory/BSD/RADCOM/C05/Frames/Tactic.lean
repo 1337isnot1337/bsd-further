@@ -121,7 +121,7 @@ public def evalGTrop : Tactic := fun stx =>
       let (r, _) ← simp target sc.ctx sc.simprocs
       if cfg.traceGoal then logInfo m!"goal: {r.expr}"
       let h ←
-        OAI.NumberTheory.RankCircuits.Tropic.proveMeta {} cfg.toTropConfig false r.expr
+        OAI.NumberTheory.RankCircuits.Tropic.X.proveMeta {} cfg.toTropConfig.toConfig false r.expr
           (some (mkApp (mkConst ``Line.K) u)) args
       if let some e := r.proof? then mkEqMPR e h else pure h
     g.checkNotAssigned `gtrop

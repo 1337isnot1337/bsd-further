@@ -94,10 +94,6 @@ def tight : Box → Bool
   | .side _ s => s
   | _ => false
 
-def pinned : Box → Bool
-  | .fixed => true
-  | _ => false
-
 def origin : Box → Int
   | .side m true => if m then -1 else 1
   | _ => 0
@@ -143,14 +139,6 @@ private def eval (b : Array Box) (acc : Int) : Row → Int
       | _ => acc
     eval b acc r
 
-def value (t : Table) (b : Array Box) (i : Nat) : Rat :=
-  let z := b[i]!.origin
-  let r := t.get i
-  if r.isEmpty then
-    z
-  else
-    (z : Rat) - (eval b 0 r : Rat) / (Row.coeff i r : Rat)
-
 private inductive Action where
   | pivot (i j : Nat) (d : Int)
   | clash (cert : Row)
@@ -179,15 +167,6 @@ partial def solve (t : Table) (b : Array Box) : CoreM (Option Row × Table) := d
   | .pivot i j d =>
     Lean.Core.checkSystem "trop"
     solve (t.pivot i j d) b
-
-/-- Exchange pinned basics with unpinned variables wherever possible. -/
-def isolate (init : Table) (b : Array Box) : Table := Id.run do
-  let mut t := init
-  for i in [:b.size] do
-    if b[i]!.pinned then
-      if let some (j, c) := (t.get i).find? (fun p => !b[p.1]!.pinned) then
-        t := t.pivot i j c
-  return t
 
 end Table
 end OAI.NumberTheory.RankCircuits.Tropic

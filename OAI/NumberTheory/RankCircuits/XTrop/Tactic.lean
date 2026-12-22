@@ -13,8 +13,8 @@ public meta import Lean.Elab.Tactic.ElabTerm
 public meta import Lean.Elab.ConfigEval
 
 /-!
-Variant of the trop frontend (based closely on Trop/Tactic), reusing
-`Tropic.Parse` with Cash, adapter-lifting, and grid-label callbacks.
+Front end of the solver: `Tropic.Parse` with Cash, adapter-lifting, and
+grid-label callbacks. `trop` (Trop/Tactic) is this tactic with other defaults.
 -/
 namespace OAI.NumberTheory.RankCircuits.Tropic.X
 
@@ -93,7 +93,7 @@ private def inferField? (cfg : Flags) (hintTypes : Array Expr) (props : List Exp
     : MetaM (Option FieldCtx) := do
   for k in hintTypes do
     if let some f ← field? cfg k then return some f
-  if let some f ← Parse.inferField? cfg.parsing props (step? cfg) (field? cfg) then return some f
+  if let some f ← Parse.inferField? props (step? cfg) (field? cfg) then return some f
   if cfg.cash then Parse.field? (mkConst ``Rat) else return none
 
 private def scan
@@ -155,9 +155,7 @@ private def scan
     | .weak => Parse.iffLink e d.np (mk ``Map.weak)
     | .strict => Parse.iffLink e d.np.flip (mk ``Map.strict)
   let cb : Parse.Callbacks := {
-    tag := "xtrop"
     step? := fun _ e => step? flags e
-    homOps := true
     fallback?
     onBinOp := fun name z x y => do
       if name == ``Op.sup then modLabels (·.op z (.max x y))
@@ -235,7 +233,7 @@ private def solve
   ensure "xtrop" (mkApp2 (mkConst ``Classical.byContradiction) goal proof)
 
 /--
-Meta entry point for `xtrop`, as `trop`. Arguments should be
+Meta entry point for `xtrop`. Arguments should be
 fully elaborated (local context also preferably metavariable-free).
 Custom hooks must respect parser invariants including the chosen field.
 -/
