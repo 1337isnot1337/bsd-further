@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Factor
+public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Rank
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Points
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Sections
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Natural
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Linear
@@ -14,15 +16,20 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open AG CategoryTheory Function
 
-public class UnaryDivide : Prop where
-  divide
-    {E : Curve} {F : Type} [Field F] [E.Smooth F]
-    {L : Line (E.X F)} {s : (E.X F).Fn} (hs : s ∈ L.sects)
-    {ι : Type} [Fintype ι]
-    (x : ι → E.Point F) (hi : Injective x) (hx : ∀ i, s (R := .self F) (x i).toProj = 0)
-    : ∃ u ∈ (L - ∑ i, E.thetaAt (x i).toProj).sects, s = (∏ i, E.zAt (x i).toProj) * u
-
 variable {E : Curve} {F : Type} [Field F] [E.Smooth F] {n : ℤ}
+
+/-- A section vanishing at distinct points is divisible by their local parameters. -/
+private lemma divide [JetDivision] {L : Line (E.X F)} {s : (E.X F).Fn} (hs : s ∈ L.sects)
+    {ι : Type} [Fintype ι] (x : ι → E.Point F) (hi : Injective x)
+    (hx : ∀ i, s (R := .self F) (x i).toProj = 0) :
+    ∃ u ∈ (L - ∑ i, E.thetaAt (x i).toProj).sects, s = (∏ i, E.zAt (x i).toProj) * u := by
+  simpa using
+    Curve.divide_many_field
+      (fun i => (x i).toProj)
+      ((E.project F).injective.comp hi)
+      (fun _ => 1)
+      Finset.univ hs
+      (fun i _ => (Curve.van_one_iff_eval _ hs).mpr (hx i))
 
 private def pullZ (n : ℤ) (a : E.Point F) : (E.X F).Fn := (n • 𝟙 (E.X F)).comap (E.zAt a.toProj)
 
@@ -55,12 +62,12 @@ private lemma unit_of {L : Line (E.X F)} {s : (E.X F).Fn} (hs : s ∈ L.sects)
   obtain ⟨p,rfl⟩ := (E.project F).surjective x
   exact h p
 
-private lemma pullZ_factor [UnaryDivide] (hn : (n:F) ≠ 0) (a : E.Point F)
+private lemma pullZ_factor [JetDivision] (hn : (n:F) ≠ 0) (a : E.Point F)
     {ι : Type} [Fintype ι] (x : ι → E.Point F) (hi : Injective x)
     (hx : ∀ y, y ∈ Set.range x ↔ n • y = a) :
     ∃ u ∈ ((E.thetaAt a.toProj).pull (n • 𝟙 _) - ∑ i, E.thetaAt (x i).toProj).sects,
       IsUnit u ∧ pullZ n a = u * ∏ i, E.zAt (x i).toProj := by
-  obtain ⟨u,hu,e⟩ := UnaryDivide.divide (pullZ_mem (n := n) a) x hi
+  obtain ⟨u,hu,e⟩ := divide (pullZ_mem (n := n) a) x hi
     (fun i => (pullZ_zero ..).mpr ((hx _).mp ⟨i,rfl⟩))
   refine ⟨u,hu,unit_of hu ?_, e.trans (mul_comm ..)⟩
   intro y hz
@@ -91,7 +98,7 @@ private lemma point_surj (hn : n ≠ 0) : Surjective ((n • ·) : E.Point F →
     (Line.pic_eq_zero.mpr ⟨_,pullZ_mem a,unit_of (pullZ_mem a) (fun x hx => h x ((pullZ_zero ..).mp hx))⟩)
   exact (pow_ne_zero 2 hn) (by simpa using e.1)
 
-private lemma point_finite [UnaryDivide] (hn : n ≠ 0) (a : E.Point F) :
+private lemma point_finite [JetDivision] (hn : n ≠ 0) (a : E.Point F) :
     Finite {x : E.Point F // n • x = a} := by
   by_contra h
   have := not_finite_iff_infinite.mp h
@@ -99,7 +106,7 @@ private lemma point_finite [UnaryDivide] (hn : n ≠ 0) (a : E.Point F) :
   let emb : Fin m ↪ {x : E.Point F // n • x = a} :=
     (Fin.valEmbedding).trans (Infinite.natEmbedding _)
   let x : Fin m → E.Point F := Subtype.val ∘ emb
-  obtain ⟨u,hu,e⟩ := UnaryDivide.divide (pullZ_mem (n := n) a) x
+  obtain ⟨u,hu,e⟩ := divide (pullZ_mem (n := n) a) x
     (Subtype.val_injective.comp emb.injective)
     (fun i => (pullZ_zero ..).mpr (emb i).property)
   have hs := (((Line.HasDiv.thetaAt a).pull_int n).sub
@@ -113,25 +120,18 @@ private lemma point_finite [UnaryDivide] (hn : n ≠ 0) (a : E.Point F) :
   rw [← pullZ_zero, e, uz, mul_zero]
   rfl
 
-private lemma point_card [UnaryDivide] [UnaryFactor] (hn : (n:F) ≠ 0) (a : E.Point F) :
+private lemma point_card [JetDivision] (hn : (n:F) ≠ 0) (a : E.Point F) :
     (Nat.card {x : E.Point F // n • x = a} : ℤ) = n^2 := by
   have := point_finite (n := n) (by rintro rfl; simp at hn) a
   let := Fintype.ofFinite {x : E.Point F // n • x = a}
   let x : {x : E.Point F // n • x = a} → E.Point F := Subtype.val
-  obtain ⟨u,hu,v,-⟩ := UnaryFactor.factor hn a x Subtype.val_injective
+  obtain ⟨u,hu,v,-⟩ := pullZ_factor hn a x Subtype.val_injective
     (by simp [x])
   have e := ((Line.HasDiv.sum_thetaAt Finset.univ x).pic_eq_iff
     ((Line.HasDiv.thetaAt a).pull_int n)).mp (Line.pic_eq.mpr ⟨_,hu,v⟩)
   simpa [Nat.card_eq_fintype_card] using e.1
 
-end OAI.NumberTheory.BSD.RADCOM
-
-namespace OAI.NumberTheory.BSD.RADCOM
-
-public theorem unaryFactor [UnaryDivide] : UnaryFactor where
-  factor := pullZ_factor
-
-public theorem unaryCover [UnaryDivide] [CubeLaw] [Unary] [UnaryFactor] : UnaryCover where
+public theorem unaryCover [JetDivision] : UnaryCover where
   surjective _ _ _ _ _ := point_surj
   finite _ _ _ _ _ := point_finite
   card _ _ _ _ _ := point_card

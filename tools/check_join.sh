@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs in C06, the C07 batch and raw proof, the C11 stage and moments and the C13 bank."
+echo "Expanding local proofs for unary covers, C06, C07 (batch and raw proof), C11 (stage and moments) and C13."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -353,6 +353,13 @@ BEGIN {
   expand["C06.Transfer.Exit"] = 1
   order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
     "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
+  # The cover and deck proofs use division and degree shifting directly.
+  n=split("UnaryDivide UnaryFactor UnaryStableInput UnaryShifts", unary, " ")
+  for (i=1; i<=n; i++) expand[unary[i]]=1
+  order["UnaryCover"] = "CubeLaw Unary JetDivision"
+  order["UnaryStable"] = "JetDivision CubeLaw Unary UnaryCover"
+  order["UnaryCoh"] = "Curve.ThetaPositive UnaryCover UnaryStable Unary CubeLaw"
+  order["UnaryDeck"] = order["UnaryCoh"]
   # A batch now builds its own certificates. Price and shortening have separate users.
   n=split("MotionLaw FusionLaw DisplayLaw RatesLaw NaturalLaw PriceLaw SignalLaw", batch, " ")
   for (i=1; i<=n; i++) expand["Trials.Kit." batch[i]]=1
@@ -476,7 +483,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=54 || decks!=1 || changed!=12) exit 1 }
+END { if (removed!=58 || decks!=1 || changed!=16) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
