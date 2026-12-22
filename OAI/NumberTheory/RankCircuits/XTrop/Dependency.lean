@@ -78,7 +78,7 @@ theorem scale (m : Bool) (i j : Nat) (x y : k.K)
     cases m with
     | false => exact hx
     | true => exact negate k signed t x (-x) hx (add_neg_cancel x)
-  subst y
+  rw [← hy]
   rcases hx' with good | small
   · left
     cases signed with
