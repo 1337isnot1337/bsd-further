@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, C07 (batch and raw proof), C11 (stage and moments) and C13."
+echo "Expanding local proofs for unary covers, C06, C07 (batch and raw proof), C09 volume laws, C11 (stage and moments) and C13."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -353,6 +353,17 @@ BEGIN {
   expand["C06.Transfer.Exit"] = 1
   order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
     "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
+  expand["C09.Weaver.Service"] = 1
+  expand["C09.Weaver.MaskService"] = 1
+  expand["C09.Weaver.BaseService"] = 1
+  expand["C09.Sky.LawService"] = 1
+  expand["C09.Sky.MatrixService"] = 1
+  expand["C09.Sky.CenterService"] = 1
+  expand["C09.Sky.MiddleService"] = 1
+  order["C09.Spine"] = "EvalTheory Sheet.UPTheory C08.PhasePriceTheory C08.PriceTheory PhaseRF.CollisionThm " \
+    "RankCircuits.Arithmetic C09.Energy.Statement Coh.Pan.Theory Coh.NSatTheory C08.CoreTheory " \
+    "C08.SectionTheory C08.AlgebraTheory C08.RectangleTheory C08.StarTheory C09.SoftHard.Service " \
+    "TensorPressureTheory C10.Room.Service"
   # The cover and deck proofs use division and degree shifting directly.
   n=split("UnaryDivide UnaryFactor UnaryStableInput UnaryShifts", unary, " ")
   for (i=1; i<=n; i++) expand[unary[i]]=1
@@ -452,7 +463,7 @@ function omit(ref,    name) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
+    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C09.Sky.MiddleService" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
         && key!="Trials.Rig.BuiltThm" && key!="C11.Moment.ProbeTheorem" \
         && key!="C11.Moment.ChamberTheorem") exit 1
     if (++found[key]!=1) exit 1
@@ -483,7 +494,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=58 || decks!=1 || changed!=16) exit 1 }
+END { if (removed!=65 || decks!=1 || changed!=17) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

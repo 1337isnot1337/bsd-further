@@ -274,18 +274,11 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Combine
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.SpineBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueBuild
-import OAI.NumberTheory.BSD.RADCOM.C09.Base.Shade
-import OAI.NumberTheory.BSD.RADCOM.C09.Center.Finish
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Numeric
-import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Supply
-import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Proof
 import OAI.NumberTheory.BSD.RADCOM.C09.Stage
 import OAI.NumberTheory.BSD.RADCOM.C09.Star.PanProof
 import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
-import OAI.NumberTheory.BSD.RADCOM.C09.Star.WeaverService
-import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawProof
-import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleProof
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.IntervalTheorems
 import OAI.NumberTheory.BSD.RADCOM.C10.Wiring
@@ -988,12 +981,10 @@ public theorem Join.ShortRank : ShortRank :=
     Join.C04.Construction Join.C06.Stage Join.C07.Stage C09.stage Join.C08.PhasePriceTheory
     Join.C08.PriceTheory PhaseRF.collisionThm Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory EllipticRank.arithmetic
-    C09.Energy.numeric C09.Weaver.service C09.Masks.service Coh.Pan.theory Join.Coh.Limit.Theory
+    C09.Energy.numeric Coh.Pan.theory Join.Coh.Limit.Theory
     Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory Coh.nSatTheory Join.C08.CoreTheory
     C08.sectionTheory tensorPressureTheory algebraTheory C08.rectangleTheory Join.C08.StarTheory
-    C09.SoftHard.service C09.Weaver.Formula.baseService C09.lawServiceProof
-    C09.Sky.matrixServiceProof C09.Sky.finish C09.Sky.middleServiceProof C10.Room.service
-    Join.C10.Spine Join.C11.Stage
+    C09.SoftHard.service C10.Room.service Join.C10.Spine Join.C11.Stage
     C12.installer Coh.Limit.FlattenProof.flattenTheory Coh.coordTheory Join.C12.Stage
     Join.C13.Stage Join.C15.Stage Permutations.permService Join.RestrictionTheory
     Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof Split.spine Split.theory

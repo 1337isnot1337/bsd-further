@@ -8,7 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Center.Attain
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Centering
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleService
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.MiddleProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Sky
@@ -212,11 +212,11 @@ lemma localSlope {G : QGroup} {a : ℕ} (S : Sky G a) [S.LossLaw] : S.LocalSlope
   refine ⟨α,hα,fun t hd he => ?_⟩
   exact lt_of_lt_of_le hbb ((show Tangent S B r from ⟨t⟩).endpoint_bound hr hσ hα hf hd he)
 
-public theorem finish [MiddleService] : CenterService where
-  proveCenter S _ := by
-    let := S.base
-    let := MiddleService.proveMiddle S
-    let := S.solveLoss
-    exact S.localSlope.solve
+/-- Centering and first variation from the raw volume laws. -/
+public theorem centerLaw {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws] : S.CenterLaw := by
+  let := S.base
+  let := S.middleLaw
+  let := S.solveLoss
+  exact S.localSlope.solve
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Sky

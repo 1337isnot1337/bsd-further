@@ -89,7 +89,7 @@ variable [T.Laws] [Laws] [C.Reg]
 
 omit [C.Linear KB] in
 theorem Act.ex_of_empty_supp (h : F.Act) (hs : F.supp = ∅) (hd : Domain F.supp F.dom) : F.Ex :=
-  RawEx.ex { hd.grid, h with exists_ex := by simp [hs] } hd
+  RawEx.ex { hd.grid, h with exists_ex := by simp [Axes, hs] } hd
 
 theorem Linear.ex_of_empty (h : F.Linear) (hs : F.supp = ∅) (hd : F.dom = {0}) : F.Ex := by
   have d : Domain F.supp F.dom := by rw [hs, hd]; exact domain_empty_supp

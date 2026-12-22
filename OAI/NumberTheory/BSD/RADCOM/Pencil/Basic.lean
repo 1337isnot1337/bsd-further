@@ -91,51 +91,54 @@ theorem Ex.over (h : F.Ex) (hs : D ⊆ F.dom) (hd : Domain F.supp D) : (F.over D
   epi := fun hu => h.epi (hs hu)
 }
 
-theorem RawLex.over (h : F.RawLex) (hs : D ⊆ F.dom) (hd : Grid F.supp D) : (F.over D).RawLex := {
-  hd, h.toAct.over hs with
-  exists_lex hi := by
-    obtain ⟨q, s, t, hq, hp, hj⟩ := h.exists_lex hi
-    exact ⟨q, s, t, hq, hp, fun u hu => over_lexAt.mpr (hj u (hs hu))⟩
-}
+/-! ## Axis pencils -/
 
-theorem RawEx.over (h : F.RawEx) (hs : D ⊆ F.dom) (hd : Grid F.supp D) : (F.over D).RawEx := {
-  hd, h.toAct.over hs with
-  exists_ex hi := by
-    obtain ⟨q, s, t, hq, hp, hj⟩ := h.exists_ex hi
-    exact ⟨q, s, t, hq, hp, fun u hu => hj u (hs hu)⟩
-}
+section
+variable {P Q : HMat ℕ → HMat ℕ → T.A → T.A → Prop}
+open HMat
+
+/-- Move axis pencils to a gridded pen with smaller support and domain. -/
+theorem Axes.mono (h : F.Axes P) (hs : G.supp ⊆ F.supp) (hd : G.dom ⊆ F.dom)
+    (hg : Grid G.supp G.dom)
+    (hPQ : ∀ {u d s t}, u ∈ G.dom → u + d ∈ G.dom → u + d + d ∈ G.dom → d.On G.supp →
+      d.Step → T.Pencil d s t → P u d s t → Q u d s t) : G.Axes Q := by
+  intro i hi
+  obtain ⟨q, s, t, hq, hp, hj⟩ := h (hs hi)
+  have hon := ((on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)).rat_smul q
+  refine ⟨q, s, t, hq, hp, fun u hu => ?_⟩
+  have hv := hg.step hu hi hq.le
+  exact hPQ hu hv (hg.step hv hi hq.le) hon ((Step.axis i).rat_smul hq.le) hp (hj u (hd hu))
+
+/-- Unit axis pencils suffice. -/
+theorem Axes.of_axis [T.Laws]
+    (h : ∀ i ∈ F.supp, ∀ u ∈ F.dom, ∀ s t, T.Pencil (diagId {i}) s t → P u (diagId {i}) s t) :
+    F.Axes P := by
+  intro i hi
+  obtain ⟨s, t, hp⟩ := T.exists_pencil (.axis i)
+  refine ⟨1, s, t, one_pos, by rwa [one_smul], fun u hu => ?_⟩
+  rw [one_smul]
+  exact h i hi u hu s t hp
+
+end
+
+theorem RawLex.over (h : F.RawLex) (hs : D ⊆ F.dom) (hd : Grid F.supp D) : (F.over D).RawLex :=
+  { hd, h.toAct.over hs with
+    exists_lex := h.exists_lex.mono subset_rfl hs hd fun _ _ _ _ _ _ => over_lexAt.mpr }
+
+theorem RawEx.over (h : F.RawEx) (hs : D ⊆ F.dom) (hd : Grid F.supp D) : (F.over D).RawEx :=
+  { hd, h.toAct.over hs with exists_ex := h.exists_ex.mono subset_rfl hs hd fun _ _ _ _ _ _ h => h }
 
 open HMat in
-theorem Lex.rawLex [T.Laws] (h : F.Lex) : F.RawLex := {
-  h.toDomain.grid, h.toAct with
-  exists_lex {i} hi := by
-    refine ⟨1, ?_⟩
-    rw [one_smul]
-    obtain ⟨s, t, hp⟩ := T.exists_pencil (.axis i)
-    exact ⟨
-      s,
-      t,
-      one_pos,
-      hp,
-      fun _ hu => h.lexAt hu ((on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)) (.axis i) hp
-    ⟩
-}
+theorem Lex.rawLex [T.Laws] (h : F.Lex) : F.RawLex :=
+  { h.toDomain.grid, h.toAct with
+    exists_lex := .of_axis fun i hi _ hu _ _ hp =>
+      h.lexAt hu ((on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)) (.axis i) hp }
 
 open HMat in
-theorem Ex.rawEx [T.Laws] (h : F.Ex) : F.RawEx := {
-  h.toDomain.grid, h.toAct with
-  exists_ex {i} hi := by
-    refine ⟨1, ?_⟩
-    rw [one_smul]
-    obtain ⟨s, t, hp⟩ := T.exists_pencil (.axis i)
-    exact ⟨
-      s,
-      t,
-      one_pos,
-      hp,
-      fun _ hu => h.exAt hu ((on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)) (.axis i) hp
-    ⟩
-}
+theorem Ex.rawEx [T.Laws] (h : F.Ex) : F.RawEx :=
+  { h.toDomain.grid, h.toAct with
+    exists_ex := .of_axis fun i hi _ hu _ _ hp =>
+      h.exAt hu ((on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)) (.axis i) hp }
 
 /-! ## Congruence -/
 
@@ -211,26 +214,16 @@ theorem ex
 theorem rawLex
     (h : F.EqOn G F.dom) (hg : G.RawLex) (hs : F.supp ⊆ G.supp) (hd : F.dom ⊆ G.dom)
     (hw : Grid F.supp F.dom)
-    : F.RawLex := {
-  hw, h.act hg.toAct hd hw.toWidths with
-  exists_lex hi := by
-    obtain ⟨q, s, t, hq, hp, hj⟩ := hg.exists_lex (hs hi)
-    refine ⟨q, s, t, hq, hp, fun u hu => ?_⟩
-    have hv := hw.step hu hi hq.le
-    exact (h.lexAt hu hv (hw.step hv hi hq.le) hp).mpr (hj u (hd hu))
-}
+    : F.RawLex :=
+  { hw, h.act hg.toAct hd hw.toWidths with
+    exists_lex := hg.exists_lex.mono hs hd hw fun hu hv hw _ _ hp => (h.lexAt hu hv hw hp).mpr }
 
 theorem rawEx
     (h : F.EqOn G F.dom) (hg : G.RawEx) (hs : F.supp ⊆ G.supp) (hd : F.dom ⊆ G.dom)
     (hw : Grid F.supp F.dom)
-    : F.RawEx := {
-  hw, h.act hg.toAct hd hw.toWidths with
-  exists_ex hi := by
-    obtain ⟨q, s, t, hq, hp, hj⟩ := hg.exists_ex (hs hi)
-    refine ⟨q, s, t, hq, hp, fun u hu => ?_⟩
-    have hv := hw.step hu hi hq.le
-    exact (h.exAt hu hv (hw.step hv hi hq.le) hp).mpr (hj u (hd hu))
-}
+    : F.RawEx :=
+  { hw, h.act hg.toAct hd hw.toWidths with
+    exists_ex := hg.exists_ex.mono hs hd hw fun hu hv hw _ _ hp => (h.exAt hu hv hw hp).mpr }
 
 theorem act_congr (h : F.EqOn G F.dom) (hg : G.Act) (hs : F.supp = G.supp) (hd : F.dom = G.dom)
     : F.Act :=
@@ -292,27 +285,15 @@ theorem RawLex.of_axis
     (hd : Grid F.supp F.dom) (ha : F.Act)
     (he
       : ∀ i ∈ F.supp, ∀ u ∈ F.dom, ∀ s t, T.Pencil (.diagId {i}) s t → F.LexAt u (.diagId {i}) s t)
-    : F.RawLex := {
-  hd, ha with
-  exists_lex {i} hi := by
-    refine ⟨1, ?_⟩
-    rw [one_smul]
-    obtain ⟨s, t, hp⟩ := T.exists_pencil (.axis i)
-    exact ⟨s, t, one_pos, hp, fun u hu => he i hi u hu s t hp⟩
-}
+    : F.RawLex :=
+  { hd, ha with exists_lex := .of_axis he }
 
 omit [Laws] [C.Reg] in
 theorem RawEx.of_axis
     (hd : Grid F.supp F.dom) (ha : F.Act)
     (he : ∀ i ∈ F.supp, ∀ u ∈ F.dom, ∀ s t, T.Pencil (.diagId {i}) s t → F.ExAt u (.diagId {i}) s t)
-    : F.RawEx := {
-  hd, ha with
-  exists_ex {i} hi := by
-    refine ⟨1, ?_⟩
-    rw [one_smul]
-    obtain ⟨s, t, hp⟩ := T.exists_pencil (.axis i)
-    exact ⟨s, t, one_pos, hp, fun u hu => he i hi u hu s t hp⟩
-}
+    : F.RawEx :=
+  { hd, ha with exists_ex := .of_axis he }
 
 end Pen
 end OAI.NumberTheory.BSD.RADCOM

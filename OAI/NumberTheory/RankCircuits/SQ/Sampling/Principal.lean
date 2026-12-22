@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
+import Mathlib.GroupTheory.Coset.Card
 
 public import OAI.NumberTheory.RankCircuits.SQ.Sampling.Reduced
 public import OAI.NumberTheory.RankCircuits.SQ.Units
@@ -9,44 +10,29 @@ public import OAI.NumberTheory.RankCircuits.SQ.Units
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.SQ.Sampling
 
-variable {A : Type*} [CommRing A]
-
-private theorem nildepth
+/-- Induct on `m`: the ideal `(r ^ (m + 1))`, if nonzero, uses up a factor of at least two. -/
+private theorem nildepth {A : Type*} [CommRing A]
     [Finite A] (r : A) (nil : r ∈ nilradical A) (m : ℕ) (bound : Nat.card A ≤ 2 ^ m)
     : r ^ m = 0 := by
-  classical
-  let := Fintype.ofFinite A
-  let J (j : ℕ) := Ideal.span {r ^ j}
-  have step (j : ℕ) (ne : r ^ j ≠ 0) : 2 * Nat.card (J (j + 1)) ≤ Nat.card (J j) := by
-    have le : J (j + 1) ≤ J j := Ideal.span_singleton_le_span_singleton.mpr ⟨r, pow_succ _ _⟩
-    have out : r ^ j ∉ J (j + 1) := by
-      intro hx
-      obtain ⟨b, e⟩ := Ideal.mem_span_singleton.mp hx
-      rw [pow_succ, mul_assoc] at e
-      have unit := (mem_nilradical.mp (Ideal.mul_mem_right b _ nil)).isUnit_one_sub
-      exact ne (unit.mul_left_cancel (by linear_combination e))
-    have lt : Nat.card (J (j + 1)) < Nat.card (J j) := by
-      simp only [Nat.card_eq_fintype_card]
-      refine Fintype.card_lt_of_injective_of_notMem (Set.inclusion le) (Set.inclusion_injective le)
-        (b := ⟨r ^ j, Ideal.mem_span_singleton.mpr dvd_rfl⟩) ?_
-      rintro ⟨⟨x, h⟩, e⟩
-      cases e
-      exact out h
-    have dv : Nat.card (J (j + 1)) ∣ Nat.card (J j) :=
-      AddSubgroup.card_dvd_of_le (show (J (j + 1)).toAddSubgroup ≤ (J j).toAddSubgroup from le)
-    have q := Nat.le_of_dvd (Nat.sub_pos_of_lt lt) (Nat.dvd_sub dv dvd_rfl)
-    omega
-  by_contra ne
-  have grow (j : ℕ) (nz : r ^ j ≠ 0) : 2 ^ j * Nat.card (J j) ≤ Nat.card A := by
-    induction j with
-    | zero => rw [pow_zero, one_mul]; exact Nat.card_le_card_of_injective _ Subtype.val_injective
-    | succ j ih =>
-      have old : r ^ j ≠ 0 := by intro h; exact nz (by rw [pow_succ, h, zero_mul])
-      rw [pow_succ, mul_assoc]
-      exact (Nat.mul_le_mul_left _ (step j old)).trans (ih old)
-  have final : 2 ≤ Nat.card (J m) :=
-    (by have : 0 < Nat.card (J (m + 1)) := Nat.card_pos; have := step m ne; omega)
-  exact (not_lt_of_ge ((grow m ne).trans bound)) (by nlinarith [pow_pos (show 0 < 2 by decide) m])
+  induction m generalizing A with
+  | zero => exact (Finite.card_le_one_iff_subsingleton.mp bound).elim _ _
+  | succ m ih =>
+    by_contra ne
+    let J := Ideal.span {r ^ (m + 1)}
+    have : Finite (A ⧸ J) := Finite.of_surjective _ Ideal.Quotient.mk_surjective
+    have : Nontrivial J := Submodule.nontrivial_iff_ne_bot.mpr (by simpa [J] using ne)
+    have two : 2 ≤ Nat.card J := Finite.one_lt_card
+    have card : Nat.card A = Nat.card (A ⧸ J) * Nat.card J :=
+      AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup J.toAddSubgroup
+    have zero := ih (Ideal.Quotient.mk J r) (IsNilpotent.map nil _)
+      (by rw [pow_succ] at bound; nlinarith)
+    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at zero
+    obtain ⟨b, e⟩ := zero
+    have unit := (mem_nilradical.mp (Ideal.mul_mem_right b _ nil)).isUnit_one_sub
+    have low : r ^ m = 0 := unit.mul_left_cancel (by linear_combination e)
+    exact ne (by rw [pow_succ, low, zero_mul])
+
+variable {A : Type*} [CommRing A]
 
 theorem principal_full
     [Finite A] [IsPrincipalIdealRing A] (k : ℕ) (bound : Nat.card A ≤ 2 ^ (2 ^ k))
