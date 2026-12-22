@@ -1,7 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Iw.Beam
+public import OAI.NumberTheory.RankCircuits.XL.Iw.Wind
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Divs
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Algebra.MvPolynomial.Eval
 
 @[expose] public section
 noncomputable section

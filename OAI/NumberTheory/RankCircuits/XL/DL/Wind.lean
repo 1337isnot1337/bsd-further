@@ -4,6 +4,7 @@ public import OAI.NumberTheory.RankCircuits.XL.DL.Column
 public import OAI.NumberTheory.RankCircuits.XL.DL.Concord
 public import OAI.NumberTheory.RankCircuits.XL.Sys.TyphoonLaw
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
+import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
 
 /-!
 # Local compatibility for packets on the sea
@@ -18,9 +19,9 @@ open Module Auto Auto.GL2 Finset Sys North Fiber Gal
 
 variable {p q : Primes} {b : Bay p} {V : b.packets} {y : b.sea}
 
-theorem tone_root [Inertia] (V : b.packets) (h : q ≠ p)
+theorem tone_root (V : b.packets) (h : q ≠ p)
     : ∃ θ : QL p, θ ^ (q.val ^ 2 - 1) = 1 ∧ inertiaTone V q = θ + θ⁻¹ := by
-  obtain ⟨θ, r, t, _⟩ := (Inertia.laws b.anchor.three_le h _).eigen (V.here q)
+  obtain ⟨θ, r, t, _⟩ := (Gal.Lode.inertia_law b.anchor.three_le h _).eigen (V.here q)
   exact ⟨θ, r, t⟩
 
 theorem tone_trace (h : q ≠ p) (e : b.Eigen V y)
@@ -67,8 +68,6 @@ theorem higher (h : q ≠ p) (n : y ≠ 0) (e : b.Eigen V y) {r : ℕ} (hr : 2 �
     : ¬ V.HasInv q := by
   obtain ⟨C, hC⟩ := extract n e (newSpace _ _ q r) u (fun g _ m => New.smul m g)
   exact C.high (snow b h) hr fun v => (hC v).1
-
-variable [Inertia]
 
 /-- Diamond relation given the packet. -/
 theorem diamond_sum
@@ -137,7 +136,7 @@ theorem euler : Euler where
         sign h n e (lift 1 u) s
           (Wave.ext fun z =>
             SymH.ext (by rw [Wave.ga_apply, Wave.zsmul_apply, SymH.val_shift, map_zsmul, val, w]))
-      refine ⟨(fit.hasInv q).mp ((Inertia.laws b.anchor.three_le h _).two_inv _ profile), ?_⟩
+      refine ⟨(fit.hasInv q).mp ((Gal.Lode.inertia_law b.anchor.three_le h _).two_inv _ profile), ?_⟩
       apply ink_injective p
       rw [← fit.trFr, map_mul, map_intCast, map_add, map_natCast, map_one]
       exact t

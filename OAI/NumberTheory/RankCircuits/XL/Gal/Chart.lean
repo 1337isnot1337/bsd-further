@@ -36,9 +36,4 @@ structure Chart (b : Gauge r) (c : Set (Lifting r)) where
 
 attribute [instance] Chart.finiteIndex Chart.finiteLabels
 
-/-- Local chart specification at p itself (AtP task). -/
-class AtP : Prop where
-  chart {p : Nat.Primes} (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5) (r : LRes p p)
-    : ∃ b : Gauge r, Nonempty (Chart b Set.univ)
-
 end OAI.NumberTheory.RankCircuits.XL.Gal

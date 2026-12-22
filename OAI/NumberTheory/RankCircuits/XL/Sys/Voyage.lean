@@ -7,6 +7,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Sys.Bay
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Frames
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Inertia
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Heel
+import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
 
 @[expose] public section
 noncomputable section
@@ -59,10 +60,10 @@ def R := v.S.filter (fun q => q ≠ p ∧ b.anchor.bar.Ur q)
 
 lemma mem_R : q ∈ v.R ↔ q ∈ v.S ∧ q ≠ p ∧ b.anchor.bar.Ur q := Finset.mem_filter
 
-lemma laws [Inertia] (hq : q ≠ p) : LodeLaw (b.anchor.bar.here q) :=
-  Inertia.laws b.anchor.three_le hq _
+lemma laws (hq : q ≠ p) : LodeLaw (b.anchor.bar.here q) :=
+  Gal.Lode.inertia_law b.anchor.three_le hq _
 
-lemma zone [Inertia] : Zone b.anchor v.S v.R where
+lemma zone : Zone b.anchor v.S v.R where
   prime := v.launch.prime
   adequate := v.adequate
   mem := v.mem
@@ -80,7 +81,7 @@ abbrev targetU := v.sites v.Y
 
 lemma sites_sub (W : b.packets) : v.sites W ⊆ v.R := Finset.filter_subset ..
 
-lemma endpt [Inertia] (W : b.packets) (h : W.Solid) :
+lemma endpt (W : b.packets) (h : W.Solid) :
     Endpt v.R W (v.sites W) where
   sub := v.sites_sub _
   st q hq := by
@@ -90,16 +91,16 @@ lemma endpt [Inertia] (W : b.packets) (h : W.Solid) :
   ur _ hr hn := by_contra fun nn => hn (Finset.mem_filter.mpr ⟨hr,nn⟩)
   solid _ := h
 
-lemma source_end [Inertia] : Endpt v.R v.Z v.sourceU :=
+lemma source_end : Endpt v.R v.Z v.sourceU :=
   v.endpt _ v.source.solid
 
-lemma target_end [Inertia] : Endpt v.R v.Y v.targetU :=
+lemma target_end : Endpt v.R v.Y v.targetU :=
   v.endpt _ v.target.solid
 
 lemma source_finite (hp : p.val = 3) (qp : q ≠ p) : v.Z.FiniteAt q :=
   (v.source.finiteAt q).mpr (v.launch.finite hp q qp)
 
-lemma source_empty [Inertia] (hp : p.val = 3) : v.sourceU = ∅ := by
+lemma source_empty (hp : p.val = 3) : v.sourceU = ∅ := by
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro q hq
   obtain ⟨hr,nu⟩ := Finset.mem_filter.mp hq
@@ -112,7 +113,7 @@ lemma mem_locked : q ∈ v.locked ↔ q ∈ v.S ∧ q ∉ v.R ∧ q ≠ p := Fin
 
 lemma away (hq : q ∈ v.locked) : q ≠ p := (v.mem_locked.mp hq).2.2
 
-lemma nonscalar [Inertia] (hq : q ∈ v.locked) : ¬ b.anchor.bar.ScalarI q :=
+lemma nonscalar (hq : q ∈ v.locked) : ¬ b.anchor.bar.ScalarI q :=
   let h := v.mem_locked.mp hq
   v.zone.fixed _ h.1 h.2.1 h.2.2
 
@@ -143,10 +144,8 @@ lemma stock : Stock v.L := by
     · exact center_le_pool ..
     · exact le_top
 
-lemma shore [Inertia] : Shore p v.S v.R v.L :=
+lemma shore : Shore p v.S v.R v.L :=
   ⟨v.mem,v.zone.sub,v.zone.notMem,v.stock,fun _ => v.clear,fun _ => v.outside⟩
-
-variable [Inertia]
 
 lemma slot_bound (hq : q ∈ v.slots) : N.factorization q.val ≤ 2 := by
   obtain ⟨locked,hp,tame⟩ := v.mem_slots.mp hq

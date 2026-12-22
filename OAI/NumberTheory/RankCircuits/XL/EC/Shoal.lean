@@ -314,7 +314,7 @@ lemma join (Q : Sail K 1) : Bank Q.x ∨ Isle Q.x := by
 
 end Low
 
-theorem lowTide : LowTide where
-  pool G x y e := by
-    obtain ⟨Q,_,rfl,_⟩ := Low.sail (.inl rfl) x y (by simpa)
-    exact Low.join G Q
+theorem lowTide {K : Type} [Field K] [CharZero K] (G : Gold K) (x y : K)
+    (e : y ^ 2 = x*(x+16)*(x+25)) : Bank x ∨ Isle x := by
+  obtain ⟨Q,_,rfl,_⟩ := Low.sail (.inl rfl) x y (by simpa)
+  exact Low.join G Q

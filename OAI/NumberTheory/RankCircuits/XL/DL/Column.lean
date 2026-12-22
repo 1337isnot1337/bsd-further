@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Melt
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Inertia
+import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
 
 /-!
 # Testing local geometry on a packet column
@@ -49,10 +50,10 @@ theorem high (s : Snow q X) {n} (hn : 2 ≤ n) (h : ∀ v, New q n (C.f v)) : ¬
   rintro ⟨v, nv, hv⟩
   exact nv (C.inj ((s.high hn (C.inert.mpr hv) (h v)).trans (map_zero C.f).symm))
 
-theorem tame [Inertia] (qp : q ≠ p) (s : Snow q X) (h : ∀ v, Stable q (ball q 1) (C.f v))
+theorem tame (qp : q ≠ p) (s : Snow q X) (h : ∀ v, Stable q (ball q 1) (C.f v))
     : V.Tame q := by
   intro g hg
-  refine (Inertia.laws a.three_le qp _).wild_rigid _ hg (k := 2)
+  refine (Gal.Lode.inertia_law a.three_le qp _).wild_rigid _ hg (k := 2)
     (Matrix.ext_of_mulVec_single (fun i => C.inj ?_))
   have e v : C.f (((V.here q).rho g - 1) *ᵥ v) = spill q g (C.f v) := by
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, map_sub, V.toLifting.here_rho, C.intertwine]; rfl
@@ -91,7 +92,6 @@ At an Iwahori-new column of sign s, once the tau trace is 2
 (obtained by the compatibility theorem), we get `StSign`.
 -/
 theorem stSign
-    [Inertia]
     (qp : q ≠ p) (snow : Snow q X)
     (s : ℤˣ)
     (h : ∀ v, New q 1 (C.f v)) (up : ∀ v, Up q (C.f v) = ((s : ℤ) : QL p) • C.f v)
@@ -100,7 +100,7 @@ theorem stSign
       loc q (frob q) • C.f v + q.val • (loc q (frob q))⁻¹ • C.f v = (V.here q).tr (frob q) • C.f v)
     : V.StSign q s := by
   obtain ⟨profile, v, nv, hv⟩ :=
-    (Inertia.laws a.three_le qp _).tame_two (V.here q)
+    (Gal.Lode.inertia_law a.three_le qp _).tame_two (V.here q)
       (C.tame qp snow fun v => (h v).stable.mono (ball_le_flag ..)) two
   refine ⟨profile, ?_⟩
   let g := loc q (frob q)

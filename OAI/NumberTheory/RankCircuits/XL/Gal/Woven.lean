@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Gal.WildFixed
 public import OAI.NumberTheory.RankCircuits.XL.Gal.FlatSign
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Auxiliary
+import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
+import OAI.NumberTheory.RankCircuits.XL.Pit.Chart
 
 @[expose] public section
 noncomputable section
@@ -62,8 +64,8 @@ lemma st_select (L : LodeLaw r) (b : Gauge r)
     · exact ht
     · exact (nt (by rw [ht.2, Units.val_neg, Int.cast_neg, neg_mul, neg_add_cancel])).elim
 
-theorem away [Inertia] (hp : 3 ≤ (p : ℕ)) (hne : q ≠ p) (r : LRes p q) : ∃ b : Gauge r, b.Away := by
-  have L := Inertia.laws hp hne r
+theorem away (hp : 3 ≤ (p : ℕ)) (hne : q ≠ p) (r : LRes p q) : ∃ b : Gauge r, b.Away := by
+  have L := Gal.Lode.inertia_law hp hne r
   obtain ⟨b, hb⟩ := Gauge.exists_sharp r
   refine ⟨
     b,
@@ -86,12 +88,12 @@ theorem away [Inertia] (hp : 3 ≤ (p : ℕ)) (hne : q ≠ p) (r : LRes p q) : �
 
 end Still
 
-theorem loom [TW] [AtP] [Inertia] : Loom where
+theorem loom [TW] : Loom where
   trace_gen := Packet.trace_gen
   gauges {p q} hp r := by
     by_cases he : q = p
     · subst q
-      obtain ⟨b, hb⟩ := AtP.chart hp r
+      obtain ⟨b, hb⟩ := Pit.atP hp r
       exact ⟨b, fun _ => hb, fun h => (h rfl).elim⟩
     · obtain ⟨b, hb⟩ := Still.away (by omega) he r
       exact ⟨b, fun h => (he h).elim, fun _ => hb⟩
