@@ -168,7 +168,7 @@ theorem flagRec_zero : FlagRec C d D 0 0 where
     exact tendsto_const_nhds.congr' (hd.mono fun _ h => h.fd_zero.symm)
 
 theorem flagRec_flag_map
-    (hf : ∀ z, c.Edge z → VRecover l C.Rep d D (fun i => f i z) z) (ha : Antitone a)
+    (hf : ∀ z, c.Edge z → Recover l C.Rep d D (fun i => f i z) z) (ha : Antitone a)
     : FlagRec C d D (fun i => (cs i).flag a) (c.flag a) where
   rep := bRep_flag_map (fun z hz => (hf z hz).rep) ha
   reg := c.simpleOn_flag ha (fun z hz => (hf z hz).reg)
@@ -180,10 +180,10 @@ theorem flagRec_flag_map
       (hd.mono fun i h => ((cs i).integral_layer_flag ha h.deg_bot).symm)
 
 theorem exists_flagRec
-    (hex : ∀ z, D.Reg z → ∃ y, VRecover l C.Rep d D y z)
+    (hex : ∀ z, D.Reg z → ∃ y, Recover l C.Rep d D y z)
     (hsup : ∀ ⦃x y z w⦄,
-      VRecover l C.Rep d D x z → VRecover l C.Rep d D y w → z ≤ w → VRecover l C.Rep d D (x ⊔ y) w)
-    (hb : VRecover l C.Rep d D ⊥ ⊥) (ht : VRecover l C.Rep d D ⊤ ⊤)
+      Recover l C.Rep d D x z → Recover l C.Rep d D y w → z ≤ w → Recover l C.Rep d D (x ⊔ y) w)
+    (hb : Recover l C.Rep d D ⊥ ⊥) (ht : Recover l C.Rep d D ⊤ ⊤)
     {x} (hx : D.FinReg x)
     : ∃ xs, FlagRec C d D xs x := by
   cases subsingleton_or_nontrivial M
@@ -201,11 +201,6 @@ end lift
 
 namespace Deg
 
-lemma vRecover_iff_recover {ι : Type*} {l : Filter ι} {L : ι → Type*} {X : Type*}
-    {rep : (∀ i, L i) → X → Prop} {d : ∀ i, Deg (L i) ℝ} {D : Deg X ℝ} {xs x} :
-    VRecover l rep d D xs x ↔ Recover l rep d D xs x := by
-  constructor <;> rintro ⟨b,c,e,f⟩ <;> exact ⟨b,c,e,f⟩
-
 variable {u : Ultrafilter ι} {C : RankCone u L M}
 variable
   {d : ∀ i, Deg (L i) ℝ} {D : Deg M ℝ} (h : Relax u C.Rep d D) (hd : ∀ᶠ i in u, (d i).EBase)
@@ -215,15 +210,11 @@ include h hd hb ht
 lemma Relax.eBase : D.EBase :=
   ⟨h.law C.valCone.repLat (hd.mono fun _ hi => hi.toLaw) hb,ht.reg⟩
 
-theorem Relax.flagRec {x} (hx : D.FinReg x) : ∃ xs, FlagRec C d D xs x := by
-  refine exists_flagRec hd (h.eBase hd hb ht) ?_ ?_ (vRecover_iff_recover.mpr hb)
-    (vRecover_iff_recover.mpr ht) hx
-  · intro z hz
-    exact (h.upper hz).imp fun _ => vRecover_iff_recover.mpr
-  · intro _ _ _ _
-    simp only [vRecover_iff_recover]
-    exact fun h₁ h₂ le =>
-      (h.recover_inf_sup C.valCone.repLat (hd.mono fun _ hi => hi.toLaw) h₁ h₂ le).2
+theorem Relax.flagRec {x} (hx : D.FinReg x) : ∃ xs, FlagRec C d D xs x :=
+  exists_flagRec hd (h.eBase hd hb ht) (fun _ hz => h.upper hz)
+    (fun _ _ _ _ h₁ h₂ le =>
+      (h.recover_inf_sup C.valCone.repLat (hd.mono fun _ hi => hi.toLaw) h₁ h₂ le).2)
+    hb ht hx
 
 end Deg
 

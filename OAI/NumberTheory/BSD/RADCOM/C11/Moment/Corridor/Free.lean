@@ -59,8 +59,8 @@ theorem relax_d (a : r.Joint) {X} (hX : X.PD)
 theorem ei_d (a : r.Joint) {e E} (he : Deg.EINet u (fun i => (a.A i).lat) e E)
     : Deg.EILimit a.ends.rankCone (fun i => (a.A i).lat) (w.c.free.lat a.frame) e E := ⟨
   he,
-  vrelax_transfer (w.formLimit.vRelax_lat a.links)
-    (fun _ => Deg.Same.refl _)
+  (w.formLimit.vRelax_lat a.links).congr
+    (.of_forall fun _ => Deg.Same.refl _)
     ((w.same a).symm.comap _)
 ⟩
 

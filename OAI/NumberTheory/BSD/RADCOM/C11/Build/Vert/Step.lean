@@ -122,7 +122,7 @@ theorem rename_pd (q : I → UQuat) {T : β.Form (I × Fin 2)} (hp : T.PD) (A : 
       (l.tgt.wordRename_on e) hi arr
   have relaxI := ((h.net I).testPD (h.word I) q hp).relax hb
   have relaxJ := ((h.net J).testPD (h.word J) (q ∘ e) (surj.push_PD hp)).relax ha
-  refine (relaxI.congr ?_ (Deg.Same.refl _)).same relaxJ
+  refine (relaxI.congr ?_ (Deg.Same.refl _)).same relaxJ.toVRelax
   exact Eventually.of_forall fun i => (h.stage i).test_rename q hp.nonneg e _ _
 
 theorem rename (p : I → PProbe) (A : (l.tgt.word J).Col) (hi)

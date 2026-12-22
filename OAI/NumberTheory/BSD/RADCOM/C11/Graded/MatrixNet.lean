@@ -34,9 +34,9 @@ variable {x : ∀ i, (C i).Ob} {X : D.Ob} (hx : m.Endpoints x X)
 variable {d : ∀ i, Deg (C i).Cut (Form v)} (h : MatrixNet U d x)
 include h hx
 
-theorem bdd : VRelaxBdd U d := by
+theorem bdd : RelaxBdd U d := by
   obtain ⟨_, _, hn⟩ := h.eiNet
-  obtain ⟨r, hr⟩ := hn.net.vRelaxBdd hx.rankCone
+  obtain ⟨r, hr⟩ := hn.net.relaxBdd hx.rankCone
   refine ⟨r, ?_⟩
   filter_upwards [hr,h.host] with i hi hh
   intro a ha
@@ -45,7 +45,7 @@ theorem bdd : VRelaxBdd U d := by
 theorem exists_relax [FreeUl U] [MatrixLimitService.{u}] : ∃ c, VRelax U m.Cut d c := by
   obtain ⟨_, _, hn⟩ := h.eiNet
   obtain ⟨_, hc⟩ := MatrixLimitService.vRelax hx.rankCone hn
-  exact ⟨_, hx.vRelax_vrelax hc⟩
+  exact ⟨_, hx.vRelax_relax hc⟩
 
 variable {c : Deg D.Cut (Form v)} (hc : VRelax U m.Cut d c)
 include hc
@@ -54,13 +54,13 @@ theorem eiLimit : ∃ e E, EILimit hx.rankCone (fun i => d i ↾ₗ x i) (c ↾�
   obtain ⟨e, E, hn⟩ := h.eiNet
   exact ⟨e, E, hn, hx.vRelax_rankCone hc⟩
 
-theorem recover_bot : VRecover U m.Cut d c ⊥ ⊥ := by
+theorem recover_bot : Recover U m.Cut d c ⊥ ⊥ := by
   obtain ⟨_, _, hl⟩ := h.eiLimit hx hc
-  exact hx.vrecover_iff.mp hl.bot
+  exact hx.recover_iff.mp hl.bot
 
-theorem recover_full : VRecover U m.Cut d c (fun i => (x i).full) X.full := by
+theorem recover_full : Recover U m.Cut d c (fun i => (x i).full) X.full := by
   obtain ⟨_, _, hl⟩ := h.eiLimit hx hc
-  exact hx.vrecover_iff.mp hl.top
+  exact hx.recover_iff.mp hl.top
 
 end MatrixNet
 end OAI.NumberTheory.BSD.RADCOM.Deg

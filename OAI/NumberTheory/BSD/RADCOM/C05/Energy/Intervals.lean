@@ -151,7 +151,7 @@ variable
   {f : ∀ i, J → F (L i)} {g : J → F M} {z : ι → Side v J} {Z : Side v J}
   (hf : ∀ j, FlagRec C d D (fun i => f i j) (g j)) (hz : Tendsto z u (𝓝 Z))
   (hn : ∀ᶠ i in u, 0 ≤ z i)
-  (hx : VRecover u C.Rep d D xs x) (hy : VRecover u C.Rep d D ys y) (le : ∀ᶠ i in u, xs i ≤ ys i)
+  (hx : Recover u C.Rep d D xs x) (hy : Recover u C.Rep d D ys y) (le : ∀ᶠ i in u, xs i ≤ ys i)
   (hr : Tendsto rs u (𝓝 r))
 include hf hz hn hx hy le hr
 
@@ -176,8 +176,8 @@ theorem tendsto_H_side_restrict
 end
 
 variable
-  (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) (hx : VRecover u C.Rep d D xs x)
-  (hy : VRecover u C.Rep d D ys y) (le : ∀ᶠ i in u, xs i ≤ ys i) (hr : Tendsto rs u (𝓝 r))
+  (ha : Tendsto a u (𝓝 A)) (hn : ∀ᶠ i in u, 0 ≤ a i) (hx : Recover u C.Rep d D xs x)
+  (hy : Recover u C.Rep d D ys y) (le : ∀ᶠ i in u, xs i ≤ ys i) (hr : Tendsto rs u (𝓝 r))
 include ha hn hx hy le hr
 
 theorem tendsto_H_restrict

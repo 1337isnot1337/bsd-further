@@ -118,13 +118,13 @@ private theorem dominance_trace
   apply le_of_mul_le_mul_left _ hδ
   linarith
 
-private lemma exists_greatest {x} (hx : (attainable u C.Rep d x).Nonempty) :
-    ∃ m, IsGreatest (attainable u C.Rep d x) m := by
+private lemma exists_greatest {x} (hx : (realizable u C.Rep d x).Nonempty) :
+    ∃ m, IsGreatest (realizable u C.Rep d x) m := by
   have hx' : T.Reg x := by
     obtain ⟨_,_,hr,ev,lim⟩ := hx
     exact (hl.relax.lower hr ev (Form.tendsto_dot tendsto_const_nhds lim)).1
   obtain ⟨xs,hx⟩ := hl.relax.upper hx'
-  obtain ⟨m,hm⟩ := (h.net.vRelaxBdd C).finite_limit hx.ev tendsto_const_nhds Form.pd_one
+  obtain ⟨m,hm⟩ := (h.net.relaxBdd C).finite_limit hx.ev tendsto_const_nhds Form.pd_one
     ⟨_, hx.lim.eventually (le_mem_nhds (sub_one_lt _))⟩
   refine ⟨m, ⟨xs,hx.rep,hx.ev,hm⟩, ?_⟩
   rintro _ ⟨_,hr,ev,lim⟩
@@ -136,11 +136,11 @@ end trace
 
 /-- Matrix energy limit exists. -/
 theorem EINet.limit [FreeUl u] (h : EINet u d e E) (C : RankCone u L M)
-    : EILimit C d (vrelax u C.Rep d) e E := by
+    : EILimit C d (relax u C.Rep d) e E := by
   have hl :=
     (h.net.test (A := 1) tendsto_const_nhds (Eventually.of_forall fun _ => zero_le_one)).limit C
   exact
-    ⟨h, vRelax_iff.mpr fun x => ⟨.rfl, fun hx => Classical.epsilon_spec (exists_greatest h hl hx)⟩⟩
+    ⟨h, vRelax_relax fun _ => exists_greatest h hl⟩
 
 namespace EILimit
 variable (h : EILimit C d D e E)
@@ -174,9 +174,9 @@ theorem test_regular
     ⟨hx', (h.dominance ha hn hz.rep hx hz.lim (hz.ev.mono fun _ hi => ⟨hi, le_rfl⟩)).antisymm le⟩
 
 lemma recover_inf_sup {xs ys x y}
-    (hx : VRecover u C.Rep d D xs x) (hy : VRecover u C.Rep d D ys y)
+    (hx : Recover u C.Rep d D xs x) (hy : Recover u C.Rep d D ys y)
     (le : x ≤ y) :
-    VRecover u C.Rep d D (xs ⊓ ys) x ∧ VRecover u C.Rep d D (xs ⊔ ys) y := by
+    Recover u C.Rep d D (xs ⊓ ys) x ∧ Recover u C.Rep d D (xs ⊔ ys) y := by
   have hl := h.testPD tendsto_const_nhds Form.pd_one
   rw [← h.recover_iff tendsto_const_nhds Form.pd_one,
     ← h.recover_iff tendsto_const_nhds Form.pd_one]
