@@ -150,7 +150,7 @@ private lemma cross_mid (x y z : E.Match g) :
   unfold cross
   rw [div_mul_div_comm,←add_assoc,←add_sub_assoc,E.ratio_parallelogram,
     mul_mul_mul_comm (E.ratio x) _ (E.ratio x) _,E.ratio_parallelogram y z]
-  mon_eq
+  field_simp
 
 private lemma cross_twice (x y : E.Match g) : E.cross x (y+y) = E.cross x y ^ 2 := by
   rw [←E.cross_mid x y y,sub_self,cross_zero,mul_one]
@@ -167,13 +167,13 @@ private lemma cross_add_twice (x y z : E.Match g) :
 lemma cross_period (x : E.Match g) {l} (hl : E.point l = 0) :
     E.cross x l = g (phase (E.first l) (E.first x)) / phase (E.second l) (E.second x) := by
   rw [cross,E.ratio_period hl]
-  mon_eq
+  field_simp
 
 private lemma cross_add_period (x y : E.Match g) {l} (hl : E.point l = 0) :
     E.cross x (y+l) = E.cross x y * E.cross x l := by
   rw [E.cross_period x hl,cross,cross,←add_assoc,E.ratio_period hl,E.ratio_period hl y,
     map_add,map_add,phase.add_right,phase.add_right,map_mul]
-  mon_eq
+  field_simp
 
 def transport (g : ℂ ≃+* ℂ) (x : Z) : E.Match g :=
   ⟨(x, (E.auto g (pr x)).up), (pr_up _).symm⟩
@@ -199,12 +199,12 @@ def polar (g : ℂ ≃+* ℂ) : Bichar (E.Match g) ℂ where
 lemma ratio_add (x y : E.Match g) :
     E.ratio (x+y) = E.ratio x * E.ratio y * E.polar g x y := by
   change _ = _ * E.cross x y
-  unfold cross; mon_eq
+  unfold cross; field_simp
 
 lemma polar_self (x : E.Match g) : E.polar g x x = E.ratio x ^ 2 := by
   change E.cross _ _ = _
   rw [cross,ratio_double]
-  mon_eq
+  field_simp
 
 lemma ratio_nsmul (n : ℕ) (x : E.Match g) : E.ratio (n • x) = E.ratio x ^ (n^2) := by
   induction n with
