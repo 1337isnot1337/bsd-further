@@ -134,6 +134,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 16cb8d0d | 13,576 | 1,825,358 | 69,981,003 | 263,610 (12.62%) |
 | Main, 41e2ab6e | 13,561 | 1,822,726 | 69,881,866 | 266,242 (12.75%) |
 | Main, 263544bf | 13,562 | 1,822,791 | 69,888,128 | 266,177 (12.74%) |
+| Main, baa03de3 | 13,523 | 1,816,110 | 69,722,871 | 272,858 (13.06%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
