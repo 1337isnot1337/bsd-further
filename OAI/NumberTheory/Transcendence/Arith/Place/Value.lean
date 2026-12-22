@@ -116,19 +116,19 @@ lemma isNontrivial : v.abv.IsNontrivial :=
 
 end FinPlace
 
+/-- An ultrametric absolute value, viewed as a valuation. -/
+private def ultraVal {R : Type*} [CommRing R] [Nontrivial R] {w : AbsoluteValue R ℝ}
+    (hw : IsNonarchimedean w) : Valuation R ℝ≥0 where
+  toFun x := ⟨w x, w.nonneg x⟩
+  map_zero' := Subtype.ext (map_zero w)
+  map_one' := Subtype.ext (map_one w)
+  map_mul' x y := Subtype.ext (map_mul w x y)
+  map_add_le_max' x y := le_max_iff.mpr (le_max_iff.mp (hw x y))
+
 lemma abv_le_one_of_isIntegral {R : Type*} [CommRing R] [Nontrivial R]
     {w : AbsoluteValue R ℝ} (hw : IsNonarchimedean w)
-    {x : R} (hx : IsIntegral ℤ x) : w x ≤ 1 := by
-  let u : Valuation R ℝ≥0 :=
-    { toFun := fun x => ⟨w x, w.nonneg x⟩
-      map_zero' := Subtype.ext (map_zero w)
-      map_one' := Subtype.ext (map_one w)
-      map_mul' := fun x y => Subtype.ext (map_mul w x y)
-      map_add_le_max' := fun x y => by
-        rcases le_max_iff.mp (hw x y) with h | h
-        · exact le_max_iff.mpr (Or.inl (NNReal.coe_le_coe.mp h))
-        · exact le_max_iff.mpr (Or.inr (NNReal.coe_le_coe.mp h)) }
-  exact (Valuation.integer.integers u).isIntegral_iff_v_le_one.mp hx.tower_top
+    {x : R} (hx : IsIntegral ℤ x) : w x ≤ 1 :=
+  (Valuation.integer.integers (ultraVal hw)).isIntegral_iff_v_le_one.mp hx.tower_top
 
 namespace FinPlace
 
@@ -161,44 +161,23 @@ lemma eq_of_equiv {v v' : FinPlace K} (h : v.abv.IsEquiv v'.abv) : v = v' := by
 lemma abv_injective : Function.Injective (abv (K := K)) := fun _ _ h =>
   eq_of_equiv (h ▸ AbsoluteValue.IsEquiv.rfl)
 
+/-- The prime ideal is the one below the maximal ideal of the valuation ring of `w`. -/
 lemma exists_equiv {w : AbsoluteValue K ℝ} (hw : IsNonarchimedean w) (hn : w.IsNontrivial) :
     ∃ v : FinPlace K, v.abv.IsEquiv w := by
   have hle (x : 𝓞 K) := abv_le_one_of_isIntegral hw x.property
-  let I : Ideal (𝓞 K) :=
-    { carrier := {x | w x < 1}
-      zero_mem' := by simp
-      add_mem' := by
-        intro x y hx hy
-        change w _ < 1
-        exact (hw x y).trans_lt (max_lt hx hy)
-      smul_mem' := by
-        intro a x hx
-        change w (↑a * ↑x) < 1
-        rw [map_mul]
-        exact (mul_le_of_le_one_left (w.nonneg _) (hle a)).trans_lt hx }
-  have prime : I.IsPrime := by
-    constructor
-    · exact ((Ideal.eq_top_iff_one I).not).mpr (show ¬w ((1:𝓞 K) : K) < 1 by simp)
-    · intro x y h
-      change w (↑x * ↑y) < 1 at h
-      rw [map_mul] at h
-      by_contra! e
-      exact h.not_ge (one_le_mul_of_one_le_of_one_le (not_lt.mp e.1) (not_lt.mp e.2))
+  let O := (ultraVal hw).valuationSubring
+  let I : Ideal (𝓞 K) := (IsLocalRing.maximalIdeal O).comap
+    ((algebraMap (𝓞 K) K).codRestrict O hle)
+  have mem (x : 𝓞 K) : x ∈ I ↔ w x < 1 :=
+    Ideal.mem_comap.trans (ultraVal hw).mem_maximalIdeal_iff
   have bot : I ≠ ⊥ := by
-    intro he
-    have aux (x : 𝓞 K) (hx : x ≠ 0) : w x = 1 := by
-      refine (hle x).antisymm (not_lt.mp ?_)
-      change x ∉ I
-      rwa [he, Ideal.mem_bot]
-    obtain ⟨z, hz, wz⟩ := hn
+    obtain ⟨z, z0, hz⟩ := hn.exists_abv_lt_one
     obtain ⟨x, y, hy, rfl⟩ := IsFractionRing.div_surjective (𝓞 K) z
-    rw [map_div₀, ← RingOfIntegers.coe_eq_algebraMap, ← RingOfIntegers.coe_eq_algebraMap,
-      aux, aux, div_one] at wz
-    · exact wz rfl
-    · rintro rfl; simp at hz
-    · rintro rfl; simp at hz
-  let v : FinPlace K := ⟨I, prime, bot⟩
-  exact ⟨v, (v.isEquiv_iff hw).mpr fun _ => Iff.rfl⟩
+    obtain ⟨x0, y0⟩ := div_ne_zero_iff.mp z0
+    rw [map_div₀, div_lt_one (w.pos y0)] at hz
+    exact I.ne_bot_iff.mpr ⟨x, (mem x).mpr (hz.trans_le (hle y)), fun h => x0 (by simp [h])⟩
+  let v : FinPlace K := ⟨I, inferInstance, bot⟩
+  exact ⟨v, (v.isEquiv_iff hw).mpr mem⟩
 
 lemma abv_eq_of_equiv {w : AbsoluteValue K ℝ} (h : v.abv.IsEquiv w)
     (hp : w v.resPrime.val = (v.resPrime.val : ℝ)⁻¹) : v.abv = w := by
