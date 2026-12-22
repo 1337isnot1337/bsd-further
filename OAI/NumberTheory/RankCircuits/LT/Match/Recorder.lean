@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Engine
 public import OAI.NumberTheory.RankCircuits.LT.Match.Listen
 public import OAI.NumberTheory.RankCircuits.LT.Match.Clef
+import OAI.NumberTheory.RankCircuits.LT.Kernel.Done
 
 /-! Record and read live states with lines. -/
 
@@ -25,7 +26,7 @@ structure Recorder (P : Side m K) (A : Parcel K) (r : ℂ) (N : ℕ)
 
 variable {P : Side m K} {A : Parcel K} {r : ℂ} {N : ℕ}
 
-lemma Side.Engine.record [Kernel.Playback] (e : P.Engine A r) :
+lemma Side.Engine.record (e : P.Engine A r) :
     ∀ᶠ n : ℕ in atTop, Nonempty (Recorder P A r (2*n)) := by
   filter_upwards [eventually_gt_atTop 0, Kernel.records (σ:=P.spin)
     e.ready e.gate.panel (.inr ⟨P.σ,rfl⟩)] with n hn tape

@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Drum
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Whistle
+public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
+public import OAI.NumberTheory.RankCircuits.LT.Outer.GoodOne
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Notes
 
 @[expose] public section
@@ -95,10 +96,21 @@ lemma goodOne (st : Stamp S ω) (hs : S ∈ cofinite) : GoodOne t S := by
 end Royal
 end Verse
 
-theorem whistle : Whistle where
-  band _ occ pads := by
-    obtain ⟨_, h⟩ := Verse.crown_exists occ pads
-    exact h.band
-  goodOne hs occ pads sq od vals := by
-    obtain ⟨_, h⟩ := Verse.crown_exists occ pads
-    exact h.goodOne ⟨occ.principal, sq, od _, vals⟩ hs
+section
+variable {S : Set Primes} {ω : (Ade ℚ)ˣ →* ℂ} {t : Primes → ℂ}
+  {W : ℕ → Amp (GL2 (Ade ℚ))}
+
+theorem Occurs.band (occ : Occurs S ω (fun p _ => t p)) (pads : Pads (K := ℚ) S W)
+    : Outer.Band t S := by
+  obtain ⟨_, h⟩ := Verse.crown_exists occ pads
+  exact h.band
+
+theorem Occurs.goodOne
+    (occ : Occurs S ω (fun p _ => t p)) (pads : Pads (K := ℚ) S W) (hs : S ∈ cofinite)
+    (square : ω ^ 2 = 1) (odd : ∀ v : Spot ℚ none, ω (v.place.postU (-1)) = -1)
+    (values : ∀ p ∈ S, ∀ v : Spot ℚ (some p), ω v.P = Outer.tri p)
+    : Outer.GoodOne t S := by
+  obtain ⟨_, h⟩ := Verse.crown_exists occ pads
+  exact h.goodOne ⟨occ.principal, square, odd _, values⟩ hs
+
+end
