@@ -96,10 +96,6 @@ lemma packet_nonpos (hv : b.Row v) (hq : b.OK Q) {t : ℝ} (ht : t ≤ 0) :
 
 variable [BackAPI]
 
-lemma dualPacket_nonpos (hv : b.Row v) (hq : b.OK Q) {t : ℝ} (ht : t ≤ 0) :
-    M.dualPacket b Q v P t = ⊥ := by
-  rw [dualPacket, M.packet_nonpos P hv hq ht, Ob.perp_full]
-
 lemma dualPacket_rat (hv : b.Row v) (hr : 0 ≤ r)
     (hf : b.Fits Q (r • v.sq)) :
     M.dualPacket b Q v P r = (M.wallShort b Q v P r).ker := by

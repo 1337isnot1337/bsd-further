@@ -140,14 +140,4 @@ theorem len_bpacket (h : p.OK Q w) (hr : 0 ≤ r) (hle : r ≤ w)
   rw [bpacket, M.len_dualPacket P h.ok p.row hr, h.det, h.mass hle]
   abel
 
-theorem bpacket_full (h : p.OK Q w) (hr : (w : ℝ) ≤ r)
-    : M.bpacket p.fr Q p.z P r = (M.H p.fr Q).full := by
-  have hn : ¬ 0 < p.fr.mass Q (QMat.unitRow p.z) r := by
-    intro k
-    have := Frame.mass_mono_pos k hr
-    rw [h.mass le_rfl, sub_self] at this
-    exact lt_irrefl _ this
-  rw [bpacket, dualPacket, M.packet_bot P h.ok p.row hn, Ob.perp_bot]
-  rfl
-
 end OAI.NumberTheory.BSD.RADCOM.Mix
