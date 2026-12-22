@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Sum
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SVal
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Mass
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Borel
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Probe
 public import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Pencil
 public import Mathlib.MeasureTheory.Measure.Support
