@@ -136,6 +136,8 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, 263544bf | 13,562 | 1,822,791 | 69,888,128 | 266,177 (12.74%) |
 | Main, baa03de3 | 13,523 | 1,816,110 | 69,722,871 | 272,858 (13.06%) |
 | Main, 63bbc8a9 | 13,522 | 1,816,008 | 69,718,500 | 272,960 (13.07%) |
+| Main, d26d5f85 | 13,522 | 1,815,548 | 69,698,968 | 273,420 (13.09%) |
+| Main, 6cc70ba7 | 13,522 | 1,813,554 | 69,618,239 | 275,414 (13.18%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -231,6 +233,16 @@ Kyle Reagle (kdreagle) removed 93 unused declarations in [PR #400](https://githu
 
 In [PR #403](https://github.com/1337isnot1337/bsd-further/pull/403), Claude put back the `@` before two theorems used in the proof of `Join.CT.ArithmeticAPI`. The comparison with the original proof terms had stopped there after [PR #357](https://github.com/1337isnot1337/bsd-further/pull/357). Claude also made small edits during review to [PR #374](https://github.com/1337isnot1337/bsd-further/pull/374), [PR #376](https://github.com/1337isnot1337/bsd-further/pull/376), [PR #383](https://github.com/1337isnot1337/bsd-further/pull/383), [PR #384](https://github.com/1337isnot1337/bsd-further/pull/384), [PR #390](https://github.com/1337isnot1337/bsd-further/pull/390), [PR #399](https://github.com/1337isnot1337/bsd-further/pull/399) and [PR #400](https://github.com/1337isnot1337/bsd-further/pull/400), such as missing source notices. These commits credit Claude Opus 5.6.
 
+In [PR #406](https://github.com/1337isnot1337/bsd-further/pull/406), k-irona used the cut indicators of a point to test membership in a maximal flat. The joint score proof now handles the events its callers use directly. This avoids closing an arbitrary distributive patch and representing all measurable events by lattice indicators.
+
+In [PR #407](https://github.com/1337isnot1337/bsd-further/pull/407), k-irona removed a lower bound for the ramified contribution that no argument used. The prism still supplies the exact sum formula and the Frobenius data.
+
+In [PR #410](https://github.com/1337isnot1337/bsd-further/pull/410), Kyle Reagle (kdreagle) and Claude Opus 5.6 replaced eight arguments with existing theorems. For example, Cayley–Hamilton gives the determinant trick directly, and the same finite interpolation argument works for fields and for rings in which the relevant differences are units.
+
+In [PR #411](https://github.com/1337isnot1337/bsd-further/pull/411), k-irona observed that both applications of the Casimir identity already have eight mutually disjoint test edges. This removes the extension to families with weaker disjointness. The quadratic identity follows directly from the square formula.
+
+In [PR #408](https://github.com/1337isnot1337/bsd-further/pull/408), Claude Opus 5.6 and Cinna Davis (1337isnot1337) removed unused fields and their proofs, unused assumptions and forwarding lemmas. The cleanup also retired unused tactic and display options. The build caught two modules that use `atomized%` through syntax, so the final change retains that elaborator.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -246,6 +258,8 @@ In [PR #403](https://github.com/1337isnot1337/bsd-further/pull/403), Claude put 
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+The [build for d26d5f85](https://github.com/1337isnot1337/bsd-further/actions/runs/51003176244) and the [build for 6cc70ba7](https://github.com/1337isnot1337/bsd-further/actions/runs/51006840607) tested the same proof sources as the two merges. Both used cached dependencies. Local checks matched the source stamps and the public and private object hashes for all 13,522 reachable modules at each revision. Lean reported only `propext`, `Classical.choice` and `Quot.sound` for `weakBSD`. The Join check matched 75 expanded types and proofs with the actual inputs and again with abstract inputs. These checks do not include the independent upstream comparator.
 
 The [Lean check](https://github.com/1337isnot1337/bsd-further/actions/runs/50731854306/job/156554667894) for [PR #315](https://github.com/1337isnot1337/bsd-further/pull/315) covered all 13,622 modules at [c8416ebc](https://github.com/1337isnot1337/bsd-further/commit/c8416ebcdb62d6f7e8574ac95ab25c368a651442). It compiled 842 modules and reused 12,780 matching results. The build kept all 2,978 edited files. Lean checked the conclusion of `WeierstrassCurve.Affine.Rat.weakBSD` and found no axioms outside `propext`, `Classical.choice` and `Quot.sound`.
 
