@@ -63,7 +63,6 @@ structure Fit (β : Beta) : Prop where
   fit {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (A : (W.word I).Col) : (d.cell A).Fit β
 
 structure Success [Fintype σ] [DecidableEq σ] (β : Beta) (e : QEuler σ) : Prop where
-  symm : e.IsSymm
   cell {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (A : (W.word I).Col)
     : (d.cell A).Success β ((Nat.card A.I : ℝ) • e.word I)
 

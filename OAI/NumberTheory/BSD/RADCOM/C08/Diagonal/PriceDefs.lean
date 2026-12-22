@@ -30,16 +30,6 @@ theorem cost_ne_top {P : Profile G} : T.cost P ≠ ⊤ ↔ W.Reg T.obj (T.ker P)
   unfold cost
   split <;> simp [*]
 
-theorem cost_ne_bot (P : Profile G) : T.cost P ≠ ⊥ := by
-  unfold cost
-  split <;> simp
-
-theorem Basic.cost_nonneg {T : Kernel W G} (h : T.Basic) (P : Profile G) : 0 ≤ T.cost P := by
-  unfold cost
-  split
-  · exact EReal.coe_nonneg.mpr (div_nonneg (neg_nonneg.mpr (h.neutral.le ‹_›)) h.ρ_pos.le)
-  · exact le_top
-
 end Kernel
 
 namespace Rotor

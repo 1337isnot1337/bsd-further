@@ -26,7 +26,6 @@ structure PriceSpec (R : Rotor W G) : Prop where
     {T : Kernel W G} (hT : T.Input R) {P : Profile G} (hP : P.Lsc) {w : ℝ} (hw : T.width = max w 0)
     : T.cost P = R.price.cost w P
   basic : R.price.Basic
-  lsc (w : ℝ) : LowerSemicontinuous (R.price.cost w)
 
 end Rotor
 

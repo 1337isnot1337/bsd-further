@@ -26,9 +26,6 @@ structure Geometry : Prop where
   /-- Raster interface: event is given by `paint` with valid portraits. -/
   portrait {P : ι → E.Point KB} {U} (hP : ∀ i, P i ∈ E.rational T.K) (hU : IsLowerSet U) (h : ℝ)
     : Portrait T.K h (p.rows P U)
-  /-- Exact internal rank. -/
-  rows_ratio (P) {U} (hU : IsLowerSet U) (u)
-    : (p.rows P U u).ratio = p.dim.ratio * (axes p.span).real (Prod.mk u ⁻¹' U)
   /-- Ignoring axes irrelevant to an event. -/
   event_congr
     (w B) {C} {P Q : Labels T E ι} {U I} (h : ReadsOnly U I) (he : ∀ g ∈ C, EqOn (P g) (Q g) I)

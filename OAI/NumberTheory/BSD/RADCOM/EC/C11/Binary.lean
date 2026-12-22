@@ -39,8 +39,6 @@ variable (T S : Matrix I I ℤ) (w v : I → ℤ)
 
 @[simp] lemma qval_zero : qval T 0 = 0 := by simp [qval]
 
-@[simp] lemma qval_neg : qval T (-w) = qval T w := by simp [qval, mulVec_neg]
-
 lemma qval_smul (n : ℤ) : qval T (n • w) = n^2 * qval T w := by
   rw [qval, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
     qval, sq, mul_assoc]

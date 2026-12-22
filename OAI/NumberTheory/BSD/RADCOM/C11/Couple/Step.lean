@@ -42,8 +42,6 @@ structure Assign.Valid (A : Assign s w) : Prop where
   keeps_letter (E) : A.letter.Keeps (L.event E)
   setup (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
     : (A.word I).Setup (L.wordSel S I) wordBin
-  keeps (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] (E)
-    : (A.word I).Keeps ((L.power I).event E)
   unique (I : Type) [Fintype I] [DecidableEq I] [Unique I]
     : A.letter.Reindex (A.word I) (fun n => (s n).W.id) w.l.tgt.id
   product
@@ -89,8 +87,6 @@ structure OpStep (A : Assign s w) (P : ∀ n, WordOps (s n).W) (Q : WordOps w.l.
   integral (n) : (P n).Integral (s n).plane.words
   unc : Q.Valid w.unc.words
   rich : Q.Rich w.cen.words
-  comm (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] (E)
-    : (Q.point I).Comm ((L.power I).event E)
   matchAt {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] {v} (hv : PathRows v)
     : (A.word I).MatchAt (fun n => (P n).point I) (L.wordSel S I) wordBin (Q.point I) v
   nonneg

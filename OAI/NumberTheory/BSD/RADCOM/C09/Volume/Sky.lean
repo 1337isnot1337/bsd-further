@@ -68,8 +68,6 @@ class Basic (S : Sky G a) : Prop where
   secant
     {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (h : E.Lsc) (k) (i : ι) {s : ℝ} (hs : 0 ≤ s)
     : S.vol E (k + atOne i s) - S.vol E k ∈ Set.Icc 0 (s * S.vol (E.erase i) (verase k i))
-  convex {ι : Type} [Finite ι] {E : Edges ι (Profile G)} (h : E.Lsc) (k) (i : ι)
-    : ConvexOn ℝ Set.univ (fun s => S.vol E (k + atOne i s))
   reindex {ι κ : Type} [Finite ι] [Finite κ] {E : Edges ι (Profile G)} (h : E.Lsc) (f : κ ≃ ι) (k)
     : S.vol (E.submatrix f) (k ∘ f) = S.vol E k
   block

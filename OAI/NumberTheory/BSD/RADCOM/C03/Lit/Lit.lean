@@ -32,7 +32,6 @@ variable {W V : Coh} [W.Strict] [V.Strict] {g : Ground}
 
 /-- Strict compatibility of literal coordinates. -/
 structure PreservesLit (F : W.Map V) (L : W.Lit g) (M : V.Lit g) : Prop where
-  ultra : L.ultra = M.ultra
   obj {X} : X.Good g → F.c.ob (L.obj X) = M.obj X
   map {X Y : Mold} {A : X.Mat Y} : A.Global g → F.g.arr (L.map A) = M.map A
   line {d : Bill} : d.Over g → F.c.ob (L.line d) = M.line d
