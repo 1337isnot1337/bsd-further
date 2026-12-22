@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
 
 /-!
 # Positive cone: trace, duality and compact intervals

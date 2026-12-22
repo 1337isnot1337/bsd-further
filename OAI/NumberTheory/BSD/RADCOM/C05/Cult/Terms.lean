@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Farm
 import OAI.NumberTheory.BSD.RADCOM.C05.Probe.Support
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.Grade
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.BorderBasic
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Terms under shifts
@@ -147,7 +147,8 @@ theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
 
   let q (a) := (B.C * (Z a).mat * (b a).C.adj).herm
   have hq : Tendsto q l (𝓝 (D.push B.C)) := by
-    rw [show D.push B.C = (B.C * D.mat * B.C.adj).herm by hmat]
+    rw [show D.push B.C = (B.C * D.mat * B.C.adj).herm by
+      apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]; module]
     exact (QMat.continuous_herm.tendsto _).comp
       ((tendsto_const_nhds.qmat_mul hz.hmat_mat).qmat_mul hc.qmat_adj)
   have hqv : ∀ᶠ a in l, W.Valid s (q a) := hv.mono fun a ha =>
@@ -161,7 +162,18 @@ theorem expansion_aux {c : Carrier C} {s u} (hu : Term W s c u)
     have e := hf.A_res (Input.zero p) ha.2.input
     rw [hf.flow_zero] at e
     dsimp only [q, b]
-    hmat [e]
+    apply HMat.ext
+    have ea' : (B.A.mat - (B.flow p (t a • Z a)).A.mat).adj = B.A.mat - (B.flow p (t a • Z a)).A.mat := by
+      simp [qmat_simp]
+    have e' : t a • (B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj) =
+        B.A.mat - (B.flow p (t a • Z a)).A.mat := by
+      simpa [qmat_simp, QMat.mul_assoc] using e.symm
+    have hsm : t a • ((B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj).herm).mat =
+        (2 : ℝ)⁻¹ • (t a • (B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj) +
+          (t a • (B.C * (Z a).mat * (B.flow p (t a • Z a)).C.adj)).adj) := by
+      simp only [qmat_simp, smul_comm (t a) (2 : ℝ)⁻¹]
+    rw [HMat.mat_sub, HMat.mat_smul, hsm, e', ea']
+    module
   rw [ea, Border.mass]
   dsimp only [b]
   ring

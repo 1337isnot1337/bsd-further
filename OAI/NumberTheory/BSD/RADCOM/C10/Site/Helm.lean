@@ -9,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Spread
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.SmoothModel
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Driving a variation on a permanent-kernel interval
@@ -198,12 +198,14 @@ theorem P_inv {S} (h : S ∈ region C) :
   rw [P_pull]
   apply HMat.ext
   rw [HMat.mat_inv]
-  exact QMat.inv_eq_of_mul_eq_one (by hmat [(region_pd h).mul_inv, R_mul C, Radj_mul C])
+  exact QMat.inv_eq_of_mul_eq_one (by
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (R_mul C),
+      QMat.mul_assoc_of_eq (region_pd h).mul_inv, Radj_mul C])
 
 theorem P_drop {S} (h : S ∈ region C) (x : QCol C) :
     (P C).drop (X S) (B C * x) = S⁻¹.quad x := by
   rw [Pins.drop, P_inv h, ← QMat.mul_assoc, P_B]
-  hmat [R_mul C]
+  simp only [HMat.quad, qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (R_mul C)]
 
 theorem P_drop_le {S} (h : S ∈ region C) (x : QCol C) :
     (P C).drop (X S) (B C * x) ≤ ‖x‖ ^ 2 := by

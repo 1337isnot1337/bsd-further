@@ -8,7 +8,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Joint
 import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Saturation
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Slope
 
@@ -155,10 +155,20 @@ public theorem moments : r.Moments where
     have hz' : F * (A⁻¹.mat * x) = 0 := hz
     have hs : C⁻¹.select f = A⁻¹.select f := by
       have h : C.mat * (A⁻¹.mat * F.adj) = F.adj := by
+        have hza : x.adj * (A⁻¹.mat * F.adj) = 0 := by
+          simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj hz'
         unfold C
-        hmat [hz', (show A.PosDef from hd).mul_inv]
+        simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (show A.PosDef from hd).mul_inv,
+          hza]
       unfold F at h
-      hmat [h, (show C.PosDef from hp).inv_mul]
+      have hCinv : C.mat⁻¹ * C.mat = 1 := by
+        simpa [qmat_simp] using (show C.PosDef from hp).inv_mul
+      have h' : QMat.select f * (C⁻¹.mat * (QMat.select f).adj) =
+          QMat.select f * (A⁻¹.mat * (QMat.select f).adj) := by
+        have := congrArg (fun M => QMat.select f * (C⁻¹.mat * M)) h
+        simpa [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hCinv] using this.symm
+      apply HMat.ext
+      simpa only [qmat_simp, QMat.mul_assoc] using h'
     have hr : (B.map f).res r.limit.a C⁻¹ = (B.map f).res r.limit.a d.P.floor := by
       rw [B.res_map, B.res_map, hs]
       rfl

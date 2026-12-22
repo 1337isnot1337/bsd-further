@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Observable
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Padding
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Nested realization
@@ -111,23 +111,38 @@ theorem raise_fresh (A : HMat K) (f : I ↪ K) (V : QMat I K)
   have hxp : X.PosDef := hx ▸ ha.select f.injective
   obtain ⟨D, hp, he⟩ := raise hxp h
   let T := (3/5 : ℝ) • ((QMat.select f).adj * D) + (4/5 : ℝ) • V.adj
+  have hda : V * (QMat.select f).adj = 0 := by simpa [qmat_simp] using congrArg QMat.adj hd
+  have hfa : V * A.mat = V := by simpa [qmat_simp] using congrArg QMat.adj hf
+  have hx0 : QMat.select f * A.mat * (QMat.select f).adj = X.mat := by
+    simpa [qmat_simp] using congrArg HMat.mat hx
   have hscale : (fam T).res A = (9/25 : ℝ) • ((fam D).res X) := by
     change (1 : HMat I) - A.pull T = (9/25 : ℝ) • (1 - X.pull D)
     unfold T
-    hmat [hx,hv,hd,hf]
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hfa, hf,
+      QMat.mul_assoc_of_eq hda, hd, hv, QMat.mul_assoc3_of_eq hx0]
+    module
   have hp' : ((fam T).res A).PosDef := hscale.symm ▸ hp.smul (by norm_num)
   have hi : ((fam T).res A)⁻¹ = (25/9 : ℝ) • ((fam D).res X)⁻¹ := by
     apply HMat.ext
     apply QMat.inv_eq_of_mul_eq_one
     rw [hscale]
-    hmat [hp.mul_inv]
-  refine ⟨T, by unfold T; qmat [hv,hd], hp', ?_⟩
+    simp only [qmat_simp, hp.mul_inv]; norm_num
+  refine ⟨T, by
+      unfold T
+      simp only [qmat_simp, QMat.mul_assoc_of_eq hda, hv]; norm_num, hp', ?_⟩
   rw [← he, (fam T).after_eq ha hp', (fam D).after_eq hxp hp, hi]
   have he' : QMat.select f * A.mat * (fam T).mat = (3/5 : ℝ) • (X.mat * (fam D).mat) := by
     change QMat.select f * A.mat * T = (3/5 : ℝ) • (X.mat * D)
     unfold T
-    hmat [hx,hd,hf]
-  hmat [hx,he']
+    simp only [qmat_simp, QMat.mul_assoc, hf, hd, QMat.mul_assoc3_of_eq hx0]
+  have he'a : (fam T).mat.adj * (A.mat * (QMat.select f).adj) =
+      (3/5 : ℝ) • ((fam D).mat.adj * X.mat) := by
+    simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj he'
+  apply HMat.ext
+  have hx' : QMat.select f * (A.mat * (QMat.select f).adj) = X.mat := by rwa [← QMat.mul_assoc]
+  simp only [qmat_simp, QMat.mul_assoc, hx', QMat.mul_assoc3_of_eq he', he'a]
+  module
 
 /-- Pad a weighing context and then add hidden pins. -/
 theorem grow {c : Ctx P} (w : c.Weighs X) (h : X ≤ Y)
@@ -141,7 +156,7 @@ theorem grow {c : Ctx P} (w : c.Weighs X) (h : X ≤ Y)
     rw [← QMat.select_mul, QMat.mul_assoc, hs.orthogonal, QMat.mul_zero]
   have hf : (c.P.map u).floor.mat * (QMat.select v).adj = (QMat.select v).adj := by
     rw [Pins.floor_map_formula _ _ w.pos]
-    hmat [hs.orthogonal]
+    simp only [qmat_simp, QMat.mul_assoc, hs.orthogonal]
   obtain ⟨M,hr,hp,he⟩ := raise_fresh _ _ _ w₁.seen w₁.pos.inv
     (QMat.select_mul_adj v.injective) hd hf h
   let T := fam M

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Pivot
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 
@@ -122,7 +123,10 @@ private theorem frame_le [Finite J] (D : HMat I) (X : QCol I)
   let T := (X.vcat (0 : QCol J)).cov
   have e : framed J (D - s • (u • X).cov) ((1 + s * u^2) • X) =
       framed J D X - s • (rcol I J u).cov + (q • P + q^2 • T) := by
-    unfold framed rcol q P T; hmat
+    unfold framed rcol q P T
+    hblock
+    simp only [qmat_simp]
+    constructor <;> module
   rw [e]
   exact le_add_of_nonneg_right (add_nonneg (smul_nonneg (by unfold q; positivity)
     (QMat.cov_nonneg _)) (smul_nonneg (sq_nonneg _) (QMat.cov_nonneg _)))
@@ -141,9 +145,9 @@ private theorem loss_frame [Finite I] [Finite J] (B : Edges I Packet)
       ((D + X.cov).aug 0 (t/a + u^2)).block
         ((X * w.adj).vcat (((-u) • w).adj)) w.cov by
       simp only [framed, HMat.aug, HMat.scalar_eq_smul, w]
-      hmat]
+      hblock; simp only [qmat_simp]; module]
     rw [show framed J D X = (D + X.cov).block (X * w.adj) w.cov by
-      unfold framed w; hmat]
+      unfold framed w; hblock; simp only [qmat_simp]]
     apply S.center_congr ((Equiv.sumAssoc ..).trans
       ((Equiv.sumCongr (Equiv.refl _) (Equiv.sumComm ..)).trans (Equiv.sumAssoc ..).symm))
     · apply Edges.ext
