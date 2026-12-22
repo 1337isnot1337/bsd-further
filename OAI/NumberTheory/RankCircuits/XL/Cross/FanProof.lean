@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Fan
-public import OAI.NumberTheory.RankCircuits.XL.Iw.Beam
 import OAI.NumberTheory.RankCircuits.XL.Cross.Chart
 import OAI.NumberTheory.RankCircuits.XL.Cross.Expand
 import OAI.NumberTheory.RankCircuits.XL.Cross.Detection
@@ -13,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Cross
 open Auto
 
 /-- Reconstruction probes with quadrant and approximation properties. -/
-theorem fan [Iw.Beam] : Fan where
+theorem fan : Fan where
   detect := by
     intro p hp M B hB
     obtain ⟨L, w⟩ := exists_mesh hp M hB

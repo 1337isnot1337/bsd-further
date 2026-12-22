@@ -17,7 +17,6 @@ theorem luminous
     {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (n : ¬ Clear p3 E) (m : ¬ Clear p5 E)
     : Beacon E := by
-  have := lowTide
   intro F _ _ l
   rcases treasure n m with ⟨a, r, b⟩ | h | h
   · exact shellLight a r b l

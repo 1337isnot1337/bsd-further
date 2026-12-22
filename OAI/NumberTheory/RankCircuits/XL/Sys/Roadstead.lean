@@ -75,7 +75,7 @@ lemma res_smul {x : b.H} (h : p.val • x = 0) (g : GQ) :
   rw [residue_eq_iff, pow_one, ← Auto.toZMod_eq_zero]
   simp [resTr, b.bar_trace]
 
-variable [Chebot] [Cofree] [Sea] [Width]
+variable [Chebot] [Sea] [Width]
 
 lemma res_fixed {x : b.H} (e : Patch.Eigen b.tr (resTr b.anchor) x)
     (f : GQ) (hf : f ∈ b.anchor.bar.rho.ker) :

@@ -4,9 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Auto.SymH
 
 /-!
-# Targets: projectivity, traces
-
-Records goals. These goals are for the crossing module.
+# Fixed vectors, divisibility and traces
 -/
 
 @[expose] public section
@@ -50,9 +48,6 @@ structure CofreeLaws (p : Primes) (t : Primes → ℤ_[p]) : Prop where
     (m : ℕ)
     {x : SymH p t} (hx : Fixed U x) (new : New q 1 x) (ex : (p.val ^ m : ℕ) • x = 0)
     : ∃ y, Fixed V y ∧ New q 1 y ∧ (p.val ^ m : ℕ) • y = 0 ∧ ∑ i, ig (g i) • y = x
-
-class Cofree : Prop where
-  laws {p : Primes} (odd : Odd p.val) {t} (d : Diagnostic p t) : CofreeLaws p t
 
 lemma CofreeLaws.trace {p t} (h : CofreeLaws p t)
     {U V : Level} (hu : TameLevel p U) (hv : TameLevel p V)

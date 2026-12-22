@@ -58,9 +58,6 @@ structure LodeLaw (r : LRes p q) : Prop where
       ∧ ∃ i ∈ inertia q, ∀ Z : Lifting r,
         (Z.tr i = 0 ↔ Z.profile = Y.profile) ∧ (Z.tr i ≠ 0 → (Z.tr i) ^ 2 = 3)
 
-class Inertia : Prop where
-  laws {p q : Nat.Primes} (hp : 3 ≤ p.val) (hq : q ≠ p) (r : LRes p q) : LodeLaw r
-
 namespace LodeLaw
 
 variable {r : LRes p q}

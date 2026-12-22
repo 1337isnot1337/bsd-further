@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Shelf
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Spec
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Case
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Actions
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Needle
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Basin
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Globe
@@ -9,6 +10,10 @@ public import OAI.NumberTheory.RankCircuits.XL.Fiber.Detection
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Away
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Beacon
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Coil
+import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
+import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
+import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
+import OAI.NumberTheory.RankCircuits.XL.Silk.ReesSpin
 
 @[expose] public section
 noncomputable section
@@ -74,10 +79,14 @@ theorem shelf : Glacier.Shelf q (asleep p q) (cart p q) (toll q) where
 
 omit pq
 
-/-- Pass the explicit local data straight to the model construction. -/
-theorem spec : Spec where
-  holds p q ne := by
-    obtain ⟨m⟩ := (shelf ne).model (Glacier.sound p)
-    exact m.limits
+omit [FiberAPI] [MicAPI X] in
+/-- The model at a distinct prime provides the local conditions on adelic Kummer classes. -/
+theorem spec (p q : Primes) (ne : p ≠ q) : ∃ b, Case q (Sect (Analytic.V p)) b := by
+  let := Auto.germs
+  let := Quasi.weighted
+  let := Analytic.fiberAPI
+  let := Silk.micAPI X
+  obtain ⟨m⟩ := (shelf ne).model (Glacier.sound p)
+  exact m.limits
 
 end OAI.NumberTheory.RankCircuits.XL.Fiber

@@ -25,7 +25,7 @@ variable {p : Primes} {t : Primes → ℤ_[p]} {n : ℕ}
 
 open Analytic
 
-lemma month [Chebot] [Germs] [Sparks] [Cofree] [Width] [Fiber.Spec]
+lemma month [Chebot] [Germs] [Sparks] [Width]
     {N : ℕ} [NeZero N] (bud : Classic.Bud p N t) (r : Ready t) :
     ∃ d, Monthly p t n d := by
   obtain ⟨_, step⟩ := bud n
