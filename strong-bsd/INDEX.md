@@ -482,6 +482,11 @@ The first draft of a calculation may use different notation from its review. A l
 - [Evaluating the modular map of level 389 in finite fields](notes/dyadic-functions.md)
 - [Four ordinary specializations at layer eight](notes/dyadic-specialize.md)
 - [The eighth layer at level 389](notes/dyadic-eighth.md)
+- [A fixed contraction for the primitive dyadic means](notes/dyadic-transfer.md) (draft)
+- [Square frequencies and the constant term of the CM heights](notes/dyadic-square.md) (draft)
+- [A quadratic identity for the level-four operator](notes/dyadic-quadratic.md) (draft)
+- [A zero-frequency bound with an explicit constant](notes/dyadic-scattering.md) (draft)
+- [Effective primitive heights and two finite lists](notes/dyadic-effective.md) (draft)
 
 ## CM traces over fields of degrees three, five and seven
 

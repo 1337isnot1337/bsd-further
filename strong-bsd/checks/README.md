@@ -588,6 +588,16 @@ Run here with Python 3.10 or later and assertions enabled. The two ordinary chec
 
 The [modular map](../notes/dyadic-functions.md) checks ranks 99, 229, 309 and 349 at 6089. The [ordinary specializations](../notes/dyadic-specialize.md) repeat those checks at four more primes and verify the nonzero classes over degree-sixteen extensions. The [moment calculation](../notes/dyadic-eighth.md) certifies 281,402 supplied traces, using 12 direct counts, and tests four strict upper bounds on character products. The last script uses rational arithmetic on the stated tail and covolume bounds.
 
+### Height bounds at layers 9 through 42
+
+Run in this directory with Python 3.10 or later and assertions enabled. The [program](dyadic-effective.py) uses the standard library and the earlier [forward estimate](dyadic-forward.py), [combined bound](dyadic-combined.py), [unit calculation](dyadic-units.py), [frames](dyadic-frames.py), [osculation](dyadic-osculation.py) and [uniform estimate](dyadic-uniform.py).
+
+```sh
+python3 -B dyadic-effective.py
+```
+
+The 34 bounds are printed in tenths. The two final lists give the last layer remaining for 15 primes congruent to 15 modulo 32 and ten primes congruent to 17 modulo 32. The [argument](../notes/dyadic-effective.md) explains the rounding and the tests for excluding primes. The finite checks use the proposed [transfer identity](../notes/dyadic-transfer.md), [square-frequency calculation](../notes/dyadic-square.md), [operator identity](../notes/dyadic-quadratic.md) and [zero-frequency estimate](../notes/dyadic-scattering.md). These analytic inputs still need review.
+
 ## The curve of conductor 1088
 
 [The reading guide](../1088.md) separates the interval certificate, finite-field arithmetic, conditional arguments and models. Use Python 3.10 or later with assertions enabled. All seven Python programs in this section use the standard library. Keep `heegner-1088.py` next to `ordinary-moment.py`, which loads its data.
