@@ -217,9 +217,9 @@ variable (E : XEstate k)
 include E
 
 lemma flank_reel (hx : x.Ready) (F : Frame S) (n : F.M) (hn : n ≠ 0) (f : α → β) :
-    ∃ y, Flank (k.desk hx) F n f y := by
+    Flank (k.desk hx) F n f (k.desk (hx.upgrade
+      (T := record (F.site n) f) good_record)) := by
   have hT : (record (K := K) (F.site n) f).Good := good_record
-  refine ⟨k.desk (hx.upgrade hT), ?_⟩
   constructor
   · exact k.dom_of_extension _ _ (hx.upgrade_ext hT)
   · exact E.upgrade hx hT
@@ -239,7 +239,7 @@ lemma flank_reel (hx : x.Ready) (F : Frame S) (n : F.M) (hn : n ≠ 0) (f : α �
 
 lemma flank (d : Desk k.setup α) (F : Frame S) (n : F.M) (hn : n ≠ 0) (f : α → β) :
     ∃ y, Flank d F n f y :=
-  E.flank_reel (st d).ready F n hn f
+  ⟨_, E.flank_reel (st d).ready F n hn f⟩
 
 end XEstate
 
