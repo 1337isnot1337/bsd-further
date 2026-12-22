@@ -31,20 +31,11 @@ variable {n : ℕ}
 local notation "U" => Fin n
 
 theorem position (S : Finset U) : ∃ q : Equiv.Perm U, ∀ i, i ∈ S ↔ (q i).val < S.card := by
-  let e := S.orderIsoOfFin rfl
-  let f : Fin S.card ↪ U := Fin.castLEEmb (by simpa using S.card_le_univ)
-  obtain ⟨q, h⟩ :=
-    Equiv.Perm.exists_extending_pair
-      (fun i => (e i).val)
-      f (Subtype.val_injective.comp e.injective) f.injective
-  refine ⟨q, fun i => ⟨fun m => ?_, fun m => ?_⟩⟩
-  · have b := h (e.symm ⟨i, m⟩)
-    simp only [OrderIso.apply_symm_apply] at b
-    rw [b]
-    exact (e.symm ⟨i, m⟩).isLt
-  · have b := h ⟨_, m⟩
-    rw [← q.injective (show q (e ⟨_, m⟩).val = q i from b)]
-    exact Subtype.property _
+  have e : {i // i ∈ S} ≃ {i : Fin n // i.val < S.card} := Fintype.equivOfCardEq (by
+    rw [Fintype.card_coe, Fintype.card_subtype, Fin.card_filter_val_lt,
+      min_eq_right (by simpa using S.card_le_univ)])
+  exact ⟨e.extendSubtype, fun i =>
+    ⟨e.extendSubtype_mem i, not_imp_not.mp (e.extendSubtype_not_mem i)⟩⟩
 
 def slot (S : Finset U) : Equiv.Perm U := (position S).choose
 
