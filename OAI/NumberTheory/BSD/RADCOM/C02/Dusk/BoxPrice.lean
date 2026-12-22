@@ -91,27 +91,3 @@ instance (F : Frame S) (σ : K →+* Cp p) (q : ℕ) (a : Span F.M) {α : Type} 
     : Token (a.tag F σ q z) := by
   unfold Span.tag; infer_instance
 end
-
-class BoxPriceAPI : Prop where
-  cost_tag
-    {S : Scene} (F : Frame S)
-    {p : Nat.Primes} {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    (σ : K →+* Cp p) (d : Day S p)
-    {M q : ℕ} [NeZero M]
-    (dvd : p.val ^ q ∣ M)
-    {Ω} (sh : Shell p Ω)
-    {a : Span F.M} (ha : a.OK Ω)
-    : cost d (a.tag F σ q (Tile.read : Tile.Box K M → _)) = a.quote p K M q Ω
-  /-- Insertion bill -/
-  tag_extra
-    {S : Scene} (F : Frame S)
-    {p : Nat.Primes} {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    (σ : K →+* Cp p)
-    {M q : ℕ} (dvd : p.val ^ q ∣ M)
-    {α : Type} [Finite α] [Nonempty α]
-    {z : α → 𝓞 K} (fit : Fits M z)
-    {Ω} (sh : Shell p Ω)
-    {a b : Span F.M} (ha : a.OK Ω) (hb : b.OK Ω)
-    : a.tag F σ q z + b.tag F σ q z ≤ a.tag F σ q z + cash (a.extra b p K M q Ω)
-
-export BoxPriceAPI (cost_tag tag_extra)

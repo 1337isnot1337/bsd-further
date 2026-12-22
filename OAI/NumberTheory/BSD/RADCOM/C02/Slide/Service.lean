@@ -49,7 +49,6 @@ lemma forward : a.Ahead (runup a.u • core - a.site 1) := by
 variable
   (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s) (hy : Fits a.wide y)
   (paid : Paid D σ a.m a.cone a.zone state y)
-  [BoxCopyAPI]
 include dvd hs hy paid
 
 lemma from_zero {v : Base} (hv : a.Ahead v) :
@@ -117,7 +116,7 @@ lemma recover (paid : Paid D σ a.m a.cone a.zone state y) :
   rw [holder_eq]
   exact (hx.add hb.left.left.right).add hb.right
 
-lemma Valid.long [BoxPriceAPI] (ha : a.Valid)
+lemma Valid.long (ha : a.Valid)
     (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s) (hx : Fits a.side x)
     (paid : Paid D σ a.m a.cone a.zone state y) :
     blur state + haze (a.leg D σ s 1 x) + haze (a.mix D p s x y) ≤
@@ -159,7 +158,6 @@ lemma stock_holder {V : Haze D.S p α} (hx : Has V (a.holder D σ s x)) :
   rw [axes_zero] at h
   exact (hx.right.add hg).mono h
 
-variable [BoxCopyAPI]
 variable
   (dvd : p.val ^ a.m ∣ a.side) (hx : Fits a.side x) (hy : Fits a.wide y)
   (paid : Paid D σ a.m a.cone a.zone state y)
@@ -190,7 +188,7 @@ lemma obtain_mix :
     (add_le_add ((branchLaw D.frm σ).stamp _ x a.m (a.window_licit _)) le_rfl)
     le_rfl) le_rfl
 
-omit ha hs dvd hx hy paid [DigitAPI] [BranchAPI] [BoxCopyAPI] in
+omit ha hs dvd hx hy paid [DigitAPI] [BranchAPI] in
 private lemma settle {A : Type*} [AddCommMonoid A] [PartialOrder A] [IsOrderedAddMonoid A]
     [Purse A] {X P N Y S : A} {n y m : ℝ}
     (mix : X ≤ P + N + Y + cash m)
@@ -202,7 +200,7 @@ private lemma settle {A : Type*} [AddCommMonoid A] [PartialOrder A] [IsOrderedAd
   rw [map_add, map_add]
   exact le_of_eq (by ac_rfl)
 
-lemma short [BoxPriceAPI] [Density] :
+lemma short [Density] :
     blur state + haze (a.bundle D p s x y) ≤
       blur state + haze (a.leg D σ s a.κ x) + cash (s * a.shortPay K) := by
   have h := haze_mono (ha.short_ledger D σ dvd hs hx)
@@ -218,7 +216,7 @@ end OAI.NumberTheory.BSD.RADCOM.CT.Slide
 namespace OAI.NumberTheory.BSD.RADCOM.CT
 open Fan Dusk
 
-public theorem slide_provider [Density] [DigitAPI] [BranchAPI] [BoxCopyAPI] [BoxPriceAPI]
+public theorem slide_provider [Density] [DigitAPI] [BranchAPI]
     : SlideAPI where
   licit a _ _ _ _ _ := a.depth_licit ..
   price ha _ _ _ _ D _ σ dvd d _ _ hs ht := ha.leg_price D σ dvd d hs ht

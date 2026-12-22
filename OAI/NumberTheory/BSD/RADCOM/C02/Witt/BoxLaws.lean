@@ -124,8 +124,6 @@ lemma safe (hw : Precise p w B t) (ht : 0 ≤ t) :
   exact (hi.2 m j hj).trans (mul_le_mul_of_nonneg_right
     (le_add_of_nonneg_right zero_le_one) (lg_pos p).le)
 
-local instance : DigitAPI := digitAPI
-local instance : PrismAPI := prismAPI
 
 variable [IsGalois ℚ F]
 variable (d : Dim M)
@@ -220,6 +218,7 @@ public lemma pull_box_change (ht : 0 ≤ t) (hw : Precise p w B t) (hw' : w ≤ 
   rw [DigitAPI.val_pull, box_packed, box_packed]
   exact packed_change hd (hi m)
 
+omit [IsGalois ℚ F] in
 /-- Other-prime radix. -/
 public lemma pull_box_other (w : ℝ) {q : Nat.Primes} (h : p ≠ q) (s : ℝ) (B : Box) (t : ℝ) :
     Same (pull (tapeDigit p F d w)
@@ -315,8 +314,6 @@ open Length Tape NumberField Filter Topology
 open Digit.Pos (pull)
 open PosLat (Same)
 
-local instance : DigitAPI := digitAPI
-local instance : PrismAPI := prismAPI
 
 variable {p : Nat.Primes} {M : WeightPlan}
 

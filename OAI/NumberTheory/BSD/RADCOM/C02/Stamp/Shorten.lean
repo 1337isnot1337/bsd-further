@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.TicketBid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.ShearRight
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove.Service
 import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
 
 @[expose] public noncomputable section
@@ -107,7 +108,7 @@ lemma floor_change (E : Hand s D) {g : I → Card K D L} (p : Caged S.u g)
     add_assoc, add_assoc (E.val _), ← WithBot.coe_add, ← WithBot.coe_add]
   exact le_of_eq (congrArg (fun x : Money s.u => _ + (↑x : WithBot (Money s.u))) (by abel))
 
-lemma Sealed.cut_admissible [DigitMove] (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
+lemma Sealed.cut_admissible (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
     E.Admissible a (Set.range (E.cutBid a t)) := by
   apply admissible_fin
   intro n q
@@ -116,7 +117,7 @@ lemma Sealed.cut_admissible [DigitMove] (e : E.Sealed A t) (ha : 0 < a) (h : a �
   have le : E.floor a p.pile ≤ E.floor A p.pile + ↑(Money.cast s.u (∑ j, c j)) := by
     apply E.floor_change
     filter_upwards [eventually_all.mpr fun j => (q j).valid.close _ (q j).lt] with i hi
-    exact DigitMove.bound (S.na i) (fun j => (q j).t.H) (fun j => (q j).t.x i)
+    exact Digit.bound (S.na i) (fun j => (q j).t.H) (fun j => (q j).t.x i)
       (fun j => (q j).nn.trans (q j).lt.le) hi ha h
   have eq : p.pile = ∏ j, (q j).t.pile S := by
     rw [Caged.pile_pi (fun j => (q j).valid.card_caged)]
@@ -137,7 +138,7 @@ lemma Below.tax (h : Below E F) (L : Layout τ) : E.tax L ≤ F.tax L := by
 def CutUpper (E F : Hand s D) (a : ℝ) : Prop :=
   ∀ {q : Ticket D K I} {b}, 0 ≤ b → q.Valid S b → q.adjusted F ≤ q.adjusted E + cutLoss q.L b a
 
-lemma Sealed.shorten [DigitMove] [FanBound] (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
+lemma Sealed.shorten (e : E.Sealed A t) (ha : 0 < a) (h : a ≤ A) :
     ∃ F, Sealed F a t ∧ Below E F ∧ CutUpper E F a := by
   have fund : ∀ m, Set.range (E.cutBid a t) ⊆ m → Full E a m → Funded m := by
     intro m sub full L
@@ -197,7 +198,7 @@ structure Wrap (E : Hand s D) where
 
 namespace Wrap
 
-variable [Shear.Estimate] {E : Hand s D} {J H : ℝ}
+variable {E : Hand s D} {J H : ℝ}
 
 lemma center (w : Wrap E) (hJ : 0 < J) (h : J ≤ H) (g : Reed S D) :
     g.adj (w.hand J) J ≤ g.adj (w.hand H) H + speed g.lay g.b / J := by
@@ -262,8 +263,6 @@ lemma indices (A : ℝ) :
     · exact .inl rfl
     · right; rw [half_succ, mul_div_cancel₀ _ (by norm_num)]
       exact (not_le.mp (Nat.find_min (p J hJ) (by omega))).le
-
-variable [DigitMove] [FanBound]
 
 lemma Sealed.chain (e : E.Sealed A t) :
     ∃ F : ℕ → Hand s D, F 0 = E ∧ (∀ n, Sealed (F n) (half A n) t) ∧

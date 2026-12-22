@@ -254,7 +254,7 @@ end
 
 open Digit.Pos
 
-public theorem digitAPI : DigitAPI where
+public instance digitAPI : DigitAPI where
   laws := laws
   tendsto_nlen := tendsto_nlen
   attain_depth := Mesh.attain

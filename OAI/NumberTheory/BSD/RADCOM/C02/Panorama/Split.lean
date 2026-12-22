@@ -163,7 +163,7 @@ private lemma series [Nonempty (Batch A F)]
       linarith only [he']
 
 variable [Nonempty J] [NeZero M] {N : J → Finset Base}
-variable [BoxCopyAPI] [PrismAPI]
+variable [PrismAPI]
 
 private lemma split_aux (o : Office A P) [Nonempty (Batch A F)]
     (hn : ∀ j, 0 ∉ N j)

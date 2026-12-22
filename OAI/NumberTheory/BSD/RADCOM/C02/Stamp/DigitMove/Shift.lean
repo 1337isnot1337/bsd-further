@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear.Book
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove.Updates
 import OAI.NumberTheory.HeckeWeil.T.Score.Reindex
 
@@ -112,7 +113,7 @@ lemma undoRent {x y : WithBot ℝ} {a b c d : ℝ}
       add_assoc y, ← WithBot.coe_add, add_assoc, ← WithBot.coe_add, e] at t
   exact t
 
-variable [CharZero K] [Shear.Estimate] [∀ i, Nonempty (D i)]
+variable [CharZero K] [∀ i, Nonempty (D i)]
 variable {V : View Site X} {s : X → ℝ} {t : Z → ℝ} {T : (∀ i, D i) → X → Z → K} {e : Site}
 
 lemma step (na : ¬ C.arch) (P : Price Site C)
@@ -134,7 +135,7 @@ lemma step (na : ¬ C.arch) (P : Price Site C)
     refine mobile (fun c x y => (mv (f.symm (y,c)) (f.symm (x,c)) ?_).mono ?_)
     · intro j hj; simp [f, Equiv.piSplitAt, hj]
     · linarith only [nn]
-  have est := (Shear.Estimate.bound na P (sep.prod sep') hs' (by positivity) mob unit pos le).2
+  have est := (Shear.estimate P na (sep.prod sep') hs' mob unit pos le).2
   rw [← raw_cut P V s t T e hd,
       ← raw_cut P V s t T e (d := d') (fun _ _ => rfl)] at est
   exact undoRent est (by ring)

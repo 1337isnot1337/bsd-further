@@ -113,7 +113,7 @@ private lemma rows :
   exact front hU
 
 omit hU
-theorem cells : CellAPI where
+instance cells : CellAPI where
   laws h := {
     pre j _ _ _ _ := pre_cell j h
     const x c k a := const h x k a c

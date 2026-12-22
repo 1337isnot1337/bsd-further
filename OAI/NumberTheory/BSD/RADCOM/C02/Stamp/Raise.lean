@@ -57,7 +57,7 @@ lemma Spec.Common.raw (h : s.Common c) (r : QRC D) {J} (hJ : 0 < J) :
   rw [← Money.cast_inj (U := s.u), map_add, ←tax]
   exact (Quest.total_raw ⟨r,J,hJ⟩ h).symm
 
-lemma Spec.Common.tendsto_raw [Shear.Estimate] (h : s.Common c) (r : QRC D) :
+lemma Spec.Common.tendsto_raw (h : s.Common c) (r : QRC D) :
     Tendsto (r.raw c) atTop (𝓝 (r.rawVol c)) := by
   have p := (((r.reed S).tendsto (s.raw D)).add_const (rawTax c r.L)).congr'
     ((eventually_gt_atTop 0).mono (fun _ hx => (h.raw r hx).symm))
@@ -128,7 +128,7 @@ def book : Book D where
 
 variable [Nonempty P]
 
-lemma make [SliceAPI] [FanBound] (hc : V.Common) (h : T.Ready) (k : Contact D) :
+lemma make [SliceAPI] (hc : V.Common) (h : T.Ready) (k : Contact D) :
     Nonempty (Rise T k) := by
   choose f e using fun n : ℕ => Sweep.make hc h k (show 0 < (n:ℝ)+1 by positivity)
   refine ⟨⟨f,?_⟩⟩
@@ -158,7 +158,7 @@ lemma tendsto_v (r : QRC D) :
     (Eventually.of_forall fun n => abs_le.mp ((g.holds n).v_bound r))
   simpa only [book,p.limUnder_eq]
 
-lemma sharp [Shear.Estimate] : g.book.Sharp V.cold k := by
+lemma sharp : g.book.Sharp V.cold k := by
   have raw := Spec.Common.tendsto_raw (g.holds 0).common
   have lim (r : QRC D) :
       Tendsto (fun n => (g.stage n).vol r) far (𝓝 (g.book.vol r)) :=
@@ -182,7 +182,7 @@ structure Post (i : ℕ) (v : P) (j : R.outer.Sample i v) where
   mixes : Hand.Mixes (g.hands i v) hand
   wrap : Wrap hand
 
-lemma post [DigitMove] [FanBound] [SliceAPI] (i v j) : Nonempty (g.Post i v j) := by
+lemma post [SliceAPI] (i v j) : Nonempty (g.Post i v j) := by
   have b : Hand.TaxBounded (g.hands i v) := by
     intro L
     use Session.cap V.cold k L
@@ -208,8 +208,6 @@ lemma tax (L : Layout τ) : p.hand.tax L = Money.cast (V.outer i v j).u (g.book.
   exact (Hand.Mixes.tax p.mixes L).eq (flow_cast ((g.tendsto_tax L).comp (fst_tendsto j)))
     (Eventually.of_forall fun a => WithBot.coe_eq_coe.mpr
       (((g.sweep a.1).band i).holds v a.2 |>.tax L))
-
-variable [Shear.Estimate]
 
 lemma adj (r : QRC D) {J : ℝ} (hJ : 0 < J) :
     g.book.v r ≤ (r.reed _).adj p.hand J ∧

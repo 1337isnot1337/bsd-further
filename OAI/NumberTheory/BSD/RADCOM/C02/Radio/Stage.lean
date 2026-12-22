@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Radio.OnAir
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Goal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Concert
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Victory
-public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Start
+public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Attach
 public import OAI.NumberTheory.BSD.RADCOM.C02.FestivalPlan
 
 /-!
@@ -108,7 +108,7 @@ private theorem ready
 public theorem opening
     [Sep.VictoryAPI] [ArithmeticAPI] [Goal] [SaneGoal]
     (transfer : Transfer) (readout : Readout)
-    [PaintLawsAPI] [PaintDistAPI] [AR.DisplAPI.{1}] [Radio] [LocalRays] [Graph.SampleGoal] [Start]
+    [PaintLawsAPI] [PaintDistAPI] [AR.DisplAPI.{1}] [Radio] [LocalRays] [Graph.SampleGoal] [EnlargeAPI]
     : Opening where
   start := by
     obtain ⟨N, τ, spec⟩ := Sep.VictoryAPI.victory
@@ -133,7 +133,7 @@ public theorem opening
 
     obtain ⟨buoy, hold, rep⟩ := LocalRays.play c G reads dir r
     let : Full frame := ⟨frame_full⟩
-    exact Start.overture c.rhythm.outer prepared
+    exact overture c.rhythm.outer prepared
       (fun i v j => Radio.compares r.U prepared.box prepared.common w.closed (onAir i v j))
       (r.hasSample G paid) buoy hold rep
 

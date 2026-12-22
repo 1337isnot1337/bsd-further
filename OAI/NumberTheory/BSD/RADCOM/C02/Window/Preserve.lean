@@ -261,7 +261,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C02
 
 open OAI.NumberTheory.HeckeWeil.G
 
-public theorem provideWindows : WindowsService where
+public instance provideWindows : WindowsService where
   stable := {
     trim := Stage.windows_trim _
     focus := Stage.windows_focus _

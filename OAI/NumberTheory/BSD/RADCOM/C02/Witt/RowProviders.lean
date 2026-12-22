@@ -9,7 +9,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Witt
 
 open OAI.NumberTheory.RankCircuits Length
 
-public theorem rowAPI : RowAPI where
+public instance rowAPI : RowAPI where
   mk_sized := Rows.sized
   ker_anti r _ _ h := r.ker_anti h
   ker_of_nonpos r _ h := r.ker_nonpos h
@@ -193,7 +193,7 @@ lemma reduced (l : Rows p D) (r : Row p D) (a : ℝ) :
 
 end Transfer
 
-public theorem transferAPI : TransferAPI where
+public instance transferAPI : TransferAPI where
   one_digit l x y h r a := Transfer.force l x y h r _ (Transfer.reduced l r a)
 
 end OAI.NumberTheory.BSD.RADCOM.Witt
