@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Bridge
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Noeth
 public import Mathlib.RingTheory.Polynomial.Basic
 
 /-! # Adjoining one element -/

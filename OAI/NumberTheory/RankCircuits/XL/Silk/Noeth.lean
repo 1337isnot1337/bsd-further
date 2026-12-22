@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Silk.Fg
+public import OAI.NumberTheory.RankCircuits.XL.Silk.Bridge
 
 /-! # Noetherian modules -/
 
@@ -10,34 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Silk
 
 variable {F : Type*} [Field F]
 variable {R S T K L M N I J P Q m : Span F} {x y z : F}
-
-def ACC (R M : Span F) : Prop :=
-  ∀ f : ℕ → Span F, Monotone f →
-    (∀ n, Over R (f n)) → (∀ n, f n ≤ M) → ∃ n, f (n+1) ≤ f n
-
-lemma ACC.maximal (h : ACC R M) {p : Span F → Prop}
-    (sub : ∀ ⦃N⦄, p N → Over R N ∧ N ≤ M) (ne : ∃ N, p N) :
-    ∃ N, p N ∧ ∀ ⦃L⦄, p L → N ≤ L → L ≤ N := by
-  by_contra! bad
-  have s (x : Subtype p) : ∃ y : Subtype p, x.val ≤ y.val ∧ ¬y.val ≤ x.val := by
-    obtain ⟨y,hy,g⟩ := bad x.val x.prop
-    exact ⟨⟨y,hy⟩,g⟩
-  choose f a b using s
-  obtain ⟨x,hx⟩ := ne
-  let t : ℕ → Subtype p := Nat.rec ⟨x,hx⟩ (fun _ => f)
-  obtain ⟨n,g⟩ := h (fun n => (t n).val) (monotone_nat_of_le_succ fun n => a (t n))
-    (fun n => (sub (t n).prop).1) (fun n => (sub (t n).prop).2)
-  exact b _ g
-
-lemma noeth_of_acc (r : Box R) (o : Over R M) (h : ACC R M) : Noeth R M := by
-  refine ⟨o, fun N n le => ?_⟩
-  obtain ⟨L,⟨g,v⟩,max⟩ := h.maximal (p := fun L => FG R L ∧ L ≤ N)
-    (fun _ ⟨g,v⟩ => ⟨g.over r, v.trans le⟩)
-    ⟨0, FG.zero _, bot_le⟩
-  have e : N ≤ L := by
-    intro x hx
-    silk [max ⟨g.add (FG.atom R x), by silk⟩ (by silk)]
-  rwa [le_antisymm e v]
 
 namespace Noeth
 
@@ -52,38 +24,26 @@ lemma directed (h : Noeth R M) (r : Box R) {ι : Sort*} [Nonempty ι] {f : ι �
   obtain ⟨i,g⟩ := (h.small (Over.iSup o) (iSup_le le)).compact r d o le_rfl
   exact ⟨i, iSup_le_iff.mp g⟩
 
-lemma acc (h : Noeth R M) (r : Box R) : ACC R M := by
-  intro f m o le
-  obtain ⟨i,g⟩ := h.directed r m.directed_le o le
-  exact ⟨i,g _⟩
+/-- Maximum condition: `N ↦ N ∩ M` maps into the submodules of `M`, a well-founded order. -/
+lemma maximal (h : Noeth R M) (r : Box R) {p : Span F → Prop}
+    (sub : ∀ ⦃N⦄, p N → Over R N ∧ N ≤ M) (ne : ∃ N, p N) :
+    ∃ N, p N ∧ ∀ ⦃L⦄, p L → N ≤ L → L ≤ N := by
+  have := (r.noetherian_module h.over).mpr h
+  let f (N : Subtype p) := ((sub N.2).1.module r).comap (h.over.module r).subtype
+  obtain ⟨N₀,h₀⟩ := ne
+  obtain ⟨N,-,max⟩ := (InvImage.wf f wellFounded_gt).has_min Set.univ ⟨⟨N₀,h₀⟩,trivial⟩
+  refine ⟨N,N.2,fun L l le => by_contra fun n => max ⟨L,l⟩ trivial (lt_of_le_not_ge
+    (fun _ hx => le hx) fun w => n fun x hx => ?_)⟩
+  exact w (show (⟨x,(sub l).2 hx⟩ : h.over.module r) ∈ f ⟨L,l⟩ from hx)
 
 lemma zero (R : Span F) : Noeth R 0 :=
   ⟨by silk, fun _ _ le => by rw [le_bot_iff.mp le]; exact FG.zero R⟩
 
-/-- Extension principle from two noetherian pieces.
-`L ⊓ N` is the first piece; `L / (L ⊓ N)` (quotient) only needs to be a
-subquotient of `M`. -/
-lemma joint (h : Noeth R M) (r : Box R) (o : Over R L) (n : Over R N)
-    (glue : Noeth R (L ⊓ N)) (le : L ≤ N + M) :
-    Noeth R L := by
-  refine noeth_of_acc r o ?_
-  intro f u b v
-  have d : Monotone (fun i => f i ⊓ N) := fun _ _ q => by silk [u q]
-  have e : Monotone (fun i => (N + f i) ⊓ M) := fun _ _ q => by silk [u q]
-  obtain ⟨i,a⟩ := glue.directed r d.directed_le
-    (fun k => by silk [b k]) (fun k => by silk [v k])
-  obtain ⟨j,c⟩ := h.directed r e.directed_le
-    (fun k => by silk [b k]) (fun _ => inf_le_right)
-  let k := i ⊔ j
-  have cap : f (k+1) ⊓ N ≤ f k ⊓ N := (a _).trans (d le_sup_left)
-  have cup : (N + f (k+1)) ⊓ M ≤ (N + f k) ⊓ M := (c _).trans (e le_sup_right)
-  have up := u (Nat.le_succ k)
-  have mid : N + f k = N + f (k+1) :=
-    eq_of_le_of_inf_le_of_sup_le (by silk) cup (by silk [v (k+1)])
-  exact ⟨k, (eq_of_le_of_inf_le_of_sup_le up cap (by silk)).ge⟩
-
-lemma add (h : Noeth R M) (g : Noeth R N) (r : Box R) : Noeth R (M + N) :=
-  g.joint r (by silk) h.over (h.sub (by silk) inf_le_right) le_rfl
+lemma add (h : Noeth R M) (g : Noeth R N) (r : Box R) : Noeth R (M + N) := by
+  have := (r.noetherian_module h.over).mpr h
+  have := (r.noetherian_module g.over).mpr g
+  rw [← r.unpack_module h.over, ← r.unpack_module g.over, ← r.unpack_sup, r.noeth_unpack]
+  infer_instance
 
 lemma enlarge (h : Noeth R M) (r : Box R) (s : Box S) (le : R ≤ S)
     (e : Over S M) : Noeth S M :=
