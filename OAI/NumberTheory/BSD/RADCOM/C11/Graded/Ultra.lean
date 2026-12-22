@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
-public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.VRelax
+public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 
 /-!
 # Relaxation of vector-valued column charts (definitions)

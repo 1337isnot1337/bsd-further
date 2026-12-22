@@ -100,9 +100,9 @@ end consequences
 variable [Nonempty P] {n : F.UPLink} {b : ∀ i, (x i).Col}
 
 omit [D.Length] [D.Complete] [F.LengthPreserving] in
-private theorem attainable_subset (ha : l.Col m a A) (hb : l.Col n b A) (y)
-    : Deg.attainable U m.Cut (fun i => (d i).D (a i)) y
-      ⊆ Deg.attainable U n.Cut (fun i => (d i).D (b i)) y := by
+private theorem realizable_subset (ha : l.Col m a A) (hb : l.Col n b A) (y)
+    : Deg.realizable U m.Cut (fun i => (d i).D (a i)) y
+      ⊆ Deg.realizable U n.Cut (fun i => (d i).D (b i)) y := by
   obtain ⟨ea, ha⟩ := ha
   obtain ⟨eb, hb⟩ := hb
   rintro t ⟨xs, hr, ev, lim⟩
@@ -130,8 +130,8 @@ private theorem exists_degree (A : X.Col)
   exact ⟨
     _,
     fun _ _ ha =>
-      hc.of_attainable fun y =>
-        Set.Subset.antisymm (h.attainable_subset ha hn y) (h.attainable_subset hn ha y)
+      hc.of_realizable fun y =>
+        Set.Subset.antisymm (h.realizable_subset ha hn y) (h.realizable_subset hn ha y)
   ⟩
 
 theorem exists_ultraLink : ∃ c : Chart X.columnShell (P → Form v), UltraLink l d c := by

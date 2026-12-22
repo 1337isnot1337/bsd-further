@@ -47,7 +47,7 @@ variable
 abbrev Rec
     (_h : Seal l w e E v r) (_c : (l.word I).Col m a A) (q : I → UQuat) (xs : ℕ → D.G.Cut)
     (x : D'.G.Cut) :=
-  Deg.VRecover u m.Cut (fun i => ((w i).phase q).D (a i)) ((v.phase q).D A) xs x
+  Deg.Recover u m.Cut (fun i => ((w i).phase q).D (a i)) ((v.phase q).D A) xs x
 
 theorem pair
     (q : I → UQuat) {x y} (hx : (v.chart I).Reg A x) (hy : (v.chart I).Reg A y) (le : x ≤ y)
@@ -57,7 +57,7 @@ theorem pair
   obtain ⟨xs, ys, hxy, hxs, hys⟩ :=
     (h.vertical.eiLimit h.net c (tendsto_const_nhds (x := q))).recover_pair (x := x') (y := y') hx
       hy le
-  exact ⟨_, _, fun i => hxy i, c.ends.vrecover_iff.mp hxs, c.ends.vrecover_iff.mp hys⟩
+  exact ⟨_, _, fun i => hxy i, c.ends.recover_iff.mp hxs, c.ends.recover_iff.mp hys⟩
 
 omit [UPTheory] in
 theorem call_dtype
@@ -89,7 +89,7 @@ theorem call
       u (𝓝 ((((v.words.chart p).D A).interval x y).H t)) := by
   have lift (x : A.total.Lat) {xs} (hx : h.Rec c (PProbe.qs p) xs x.val)
       : ∃ zs : ∀ i, (a i).total.Lat,
-        (∀ᶠ i in u, xs i = (zs i).val) ∧ Deg.VRecover u c.ends.rankCone.Rep
+        (∀ᶠ i in u, xs i = (zs i).val) ∧ Deg.Recover u c.ends.rankCone.Rep
           (fun i => ((w i).phase (PProbe.qs p)).lat (a i))
           ((v.phase (PProbe.qs p)).lat A) zs x := by
     obtain ⟨zs, e, hz⟩ := c.ends.lift_rep hx.rep

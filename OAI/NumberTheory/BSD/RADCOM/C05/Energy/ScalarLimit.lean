@@ -31,39 +31,6 @@ open scoped unitInterval Topology ENNReal
 
 variable {ι : Type*} {l : Filter ι} {u : Ultrafilter ι}
 
-section plus
-
-variable {L : ι → Type*} {M : Type*} {rep : (∀ i, L i) → M → Prop}
-
-lemma relax_iff_vRelax {d : ∀ i, Deg (L i) ℝ} {D : Deg M ℝ} :
-    Relax l rep d D ↔ RelaxBdd l d ∧ VRelax l rep d D := by
-  constructor
-  · exact fun h => ⟨h.bdd,h.lower, fun hx => (h.upper hx).imp fun _ => vRecover_iff_recover.mpr⟩
-  · exact fun h => ⟨h.1,h.2.lower, fun hx => (h.2.upper hx).imp fun _ => vRecover_iff_recover.mp⟩
-
-variable {V : Type*} [AddCommGroup V] [TopologicalSpace V] [IsTopologicalAddGroup V]
-variable {d : ∀ i, Deg (L i) V} {D : Deg M V}
-variable
-  {f : ∀ i, L i → V} {F : M → V}
-  (lim : ∀ {xs x}, rep xs x → Tendsto (fun i => f i (xs i)) l (𝓝 (F x)))
-include lim
-
-lemma vRecover_plus {xs x} :
-    VRecover l rep (fun i => (d i).plus (f i)) (D.plus F) xs x ↔
-      VRecover l rep d D xs x := by
-  constructor
-  · exact fun h => ⟨h.rep,h.reg,h.ev,by simpa using h.lim.sub (lim h.rep)⟩
-  · exact fun h => ⟨h.rep,h.reg,h.ev,h.lim.add (lim h.rep)⟩
-
-lemma VRelax.plus [PartialOrder V] [IsOrderedAddMonoid V] (h : VRelax l rep d D) :
-    VRelax l rep (fun i => (d i).plus (f i)) (D.plus F) where
-  lower {xs x s} hr ev ht := by
-    obtain ⟨hx,le⟩ := h.lower (s := s-F x) hr ev (by simpa using ht.sub (lim hr))
-    exact ⟨hx, sub_le_iff_le_add.mp le⟩
-  upper hx := (h.upper hx).imp fun _ => (vRecover_plus @lim).mpr
-
-end plus
-
 variable {J : Type*} [Fintype J]
 variable {L : ι → Type*} [∀ i, RankLat (L i)] {M : Type*} [RankLat M]
 variable {f : ∀ i, J → F (L i)} {g : J → F M}
@@ -102,10 +69,10 @@ theorem tendsto_charge_sum {xs x} (hx : C.BRep xs x)
     : Tendsto (fun i => ∑ j, pair (f i j) (xs i) • a i j) l (𝓝 (∑ j, pair (g j) x • A j)) :=
   tendsto_finsetSum _ fun j _ => ((hf j).pair hx).smul (tendsto_pi_nhds.mp ha j)
 
-theorem vRecover_charges {xs x}
-    : VRecover l C.Rep (fun i => (d i).charges (f i) (a i)) (D.charges g A) xs x
-      ↔ VRecover l C.Rep d D xs x :=
-  vRecover_plus fun hx => tendsto_charge_sum hf ha hx.indic
+theorem recover_charges {xs x}
+    : Recover l C.Rep (fun i => (d i).charges (f i) (a i)) (D.charges g A) xs x
+      ↔ Recover l C.Rep d D xs x :=
+  recover_plus fun hx => tendsto_charge_sum hf ha hx.indic
 
 variable [PartialOrder V]
 
@@ -135,12 +102,6 @@ variable
   [l.NeBot] {C : RankCone l L M} (hf : ∀ j, C.BRep (fun i => f i j) (g j)) (ha : Tendsto a l (𝓝 A))
 include hf ha
 
-lemma recover_charges {xs x} :
-    Recover l C.Rep (fun i => (d i).charges (f i) (a i)) (D.charges g A) xs x ↔
-      Recover l C.Rep d D xs x := by
-  rw [← vRecover_iff_recover, ← vRecover_iff_recover]
-  exact vRecover_charges hf ha
-
 theorem ENet.charges_real (h : ENet l d) (hn : ∀ᶠ i in l, 0 ≤ a i)
     : ENet l (fun i => (d i).charges (f i) (a i)) :=
   h.charges_of_norm hf ha (fun v => by simpa using le_abs_self v) hn
@@ -148,9 +109,8 @@ theorem ENet.charges_real (h : ENet l d) (hn : ∀ᶠ i in l, 0 ≤ a i)
 /-- No sign needed for relaxation itself. -/
 theorem Relax.charges (h : Relax l C.Rep d D)
     : Relax l C.Rep (fun i => (d i).charges (f i) (a i)) (D.charges g A) := by
-  rw [relax_iff_vRelax] at h ⊢
-  refine ⟨?_, h.2.charges hf ha⟩
-  obtain ⟨c, hc⟩ := h.1
+  refine ⟨h.toVRelax.charges hf ha, ?_⟩
+  obtain ⟨c, hc⟩ := h.bdd
   obtain ⟨b, hb⟩ :=
     ((tendsto_finsetSum Finset.univ fun j _ => (tendsto_pi_nhds.mp ha j).norm.mul (hf j).size).mul
       C.tendsto_total'.sqrt).isBoundedUnder_le

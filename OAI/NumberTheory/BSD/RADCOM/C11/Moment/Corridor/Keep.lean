@@ -24,23 +24,6 @@ variable
   {F : (UP u (fun _ => C)).Map D} {r : Corridor F v}
 
 omit [UPTheory] in
-theorem vrelax_transfer
-    {ι : Type*} {L : ι → Type*} {X V : Type*} [TopologicalSpace V] [PartialOrder V]
-    {l : Filter ι} {rep : (∀ i, L i) → X → Prop} {d e : ∀ i, Deg (L i) V} {d' e' : Deg X V}
-    (h : Deg.VRelax l rep d d') (hd : ∀ i, (d i).Same (e i)) (he : d'.Same e')
-    : Deg.VRelax l rep e e' where
-  lower hr ev lim := by
-    have hd' := ev.mono fun i hi => ((hd i).iff _).mpr hi
-    obtain ⟨hx, hle⟩ := h.lower hr hd' (lim.congr' (hd'.mono fun i hi => ((hd i).eq hi).symm))
-    exact ⟨(he.iff _).mp hx, hle.trans_eq (he.eq hx)⟩
-  upper hx := by
-    have hx' := (he.iff _).mpr hx
-    obtain ⟨xs, hs⟩ := h.upper hx'
-    refine ⟨xs, hs.rep, hx, hs.ev.mono fun i hi => ((hd i).iff _).mp hi, ?_⟩
-    rw [← he.eq hx']
-    exact hs.lim.congr' (hs.ev.mono fun i hi => (hd i).eq hi)
-
-omit [UPTheory] in
 theorem netCost
     {L : ℕ → Type*} [∀ i, OAI.NumberTheory.HeckeWeil.AR.RankLat (L i)]
     {d : ∀ i, Deg (L i) (Form v)} (h : Deg.ENet u d)
@@ -117,8 +100,8 @@ theorem echo (X : Form v) (hX : 0 ≤ X) : EchoNet (r.d.test X) (w.c.test X) r.K
   echo {a z} hk := by
     obtain ⟨b, hc, ha⟩ := hk
     exact w.h.echo hc
-      (vrelax_transfer (w.formLimit.relax (Joint.links z))
-        (fun i => (ha i).same.symm)
+      ((w.formLimit.relax (Joint.links z)).congr
+        (.of_forall fun i => (ha i).same.symm)
         (Deg.Same.refl _))
       X hX
 
