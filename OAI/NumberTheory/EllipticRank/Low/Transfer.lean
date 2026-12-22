@@ -33,9 +33,15 @@ theorem pages [Pages z] (crew : Crew o.out) : Pages o.out where
   toLensPage := F.getLensPage
 
 theorem total (h : Total z) : Total o.out where
-  ey₂_all s p := by refine Sends.atHigh F.tune (h.ey₂_all s p) ?_; aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  pour_all hs p m := by refine Sends.atHigh F.tune (h.pour_all hs p m) ?_; aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  lo_all s t p := by refine Sends.atHigh F.tune (h.lo_all s t p) ?_; aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  ey₂_all s p := by
+    refine Sends.atHigh F.tune (h.ey₂_all s p) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  pour_all hs p m := by
+    refine Sends.atHigh F.tune (h.pour_all hs p m) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  lo_all s t p := by
+    refine Sends.atHigh F.tune (h.lo_all s t p) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
   cost_all s p m := by
     have H := h.cost_all s p m
     rw [sq, abs_le] at H ⊢
@@ -61,9 +67,11 @@ theorem good {g : GridAction z.toSheets} {g' : GridAction o.out.toSheets}
     rw [mul_comm] at H ⊢
     exact ((m x).dim.eq ((F.tune.fix_res (by trop [ρ.bigger])).times (m 1).dim)) H
   ev hs hx := by
-    refine Sends.atHigh F.tune (h.ev hs hx) ?_; aesop (rule_sets := [relay]) (config := { enableSimp := false })
+    refine Sends.atHigh F.tune (h.ev hs hx) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
   br hs hk := by
-    refine Sends.atHigh F.tune (h.br hs hk) ?_; aesop (rule_sets := [relay]) (config := { enableSimp := false })
+    refine Sends.atHigh F.tune (h.br hs hk) ?_
+    aesop (rule_sets := [relay]) (config := { enableSimp := false })
   ey_image_dim {s p x} hs hp hx := by
     have H := h.ey_image_dim hs hp hx
     rw [mul_comm (Sheets.mass _ _)] at H ⊢
