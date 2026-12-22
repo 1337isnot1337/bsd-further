@@ -131,11 +131,6 @@ def THom (i : Λ) : Atlas I Λ →+ Matrix I I ℤ where
 @[simp] lemma neg_width : (-A).width i x = -A.width i x :=
   map_neg (widthHom i x) A
 
-section reindex
-variable (A₁ : Atlas I₁ Λ₁) (e : I₁ ≃ I) (s : Λ → Λ₁)
-
-end reindex
-
 section prod
 variable (A₁ : Atlas I₁ Λ₁) (A₂ : Atlas I₂ Λ₂) (e : I₁ ⊕ I₂ ≃ I) (s : Λ → Λ₁ × Λ₂)
 

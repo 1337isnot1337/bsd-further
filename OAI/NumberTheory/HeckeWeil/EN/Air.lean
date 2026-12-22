@@ -43,13 +43,4 @@ def anchors : Anchors W r 1 where
 
 end Site
 
-namespace Hosting
-
-open Extract
-variable {S : Sys s ν} (h : Hosting S T)
-
-variable (U)
-
-end Hosting
-
 end OAI.NumberTheory.HeckeWeil.Ent

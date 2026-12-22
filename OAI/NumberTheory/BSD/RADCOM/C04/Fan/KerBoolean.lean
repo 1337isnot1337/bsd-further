@@ -180,14 +180,4 @@ theorem upper (hu : KerStable lo hi x u) : KernelPart u hi (fun i => u ⊔ x i) 
 
 end KernelPart
 
-section Coarsen
-
-variable
-  [IsModularLattice L]
-  (h : KernelPart lo hi x)
-  {y : H → L} (f : G → H) (he : ∀ j, kerSet hi x (f ⁻¹' {j}) = y j)
-include h he
-
-end Coarsen
-
 end OAI.NumberTheory.BSD.RADCOM

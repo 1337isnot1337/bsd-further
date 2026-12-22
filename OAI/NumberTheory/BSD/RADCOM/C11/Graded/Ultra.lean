@@ -56,7 +56,5 @@ structure UltraLink (l : F.UPLink) (d : ∀ i, Chart (w i).columnShell V) (c : C
   relax {m} {a : ∀ i, (w i).Col} {A : W.Col} (h : l.Col m a A)
     : Deg.VRelax U m.Cut (fun i => (d i).D (a i)) (c.D A)
 
-variable [Nonempty V]
-
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

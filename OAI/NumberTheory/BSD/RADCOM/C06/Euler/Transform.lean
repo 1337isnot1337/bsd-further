@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenWidth
 /-!
 # Transformations of Euler polynomials and tests
 
-* `Sound.ep_pull`, `ep_slice`, `ep_ren`, etc.
+* `Sound.ep_pull`
 * `Valid.pushT`, `Good.pushT`: push along strict maps
 * `Tests.J_pushT`, `Pen.ep_rank_pushT`
 -/

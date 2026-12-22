@@ -113,11 +113,6 @@ lemma box [W.Strict] (u : P.Cut x) (w : P.Cut y) :
     v.cut (P.box u w) = v.cut u * v.cut w := by
   rw [Carpet.box, v.inf, v.right, v.left, Cut.exchange (v.le _) (v.le _)]
 
-section
-variable [W.Strict]
-
-end
-
 include v in
 lemma rk (x) : P.rk x = W.r (A.bun x) := by
   rw [Carpet.rk, ← v.len_cut, v.top]

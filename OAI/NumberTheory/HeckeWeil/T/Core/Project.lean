@@ -5,7 +5,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Times
 /-!
 # Projections and atoms
 
-Boxes give cheap projections; lower bound by charge of any entry.
+Boxes give cheap projections.
 Tensors on one site, in fact all pure tensors, cost at most mass.
 For one site and full tariff derive matching lower bound by norming.
 -/
