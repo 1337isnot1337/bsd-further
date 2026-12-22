@@ -54,7 +54,6 @@ public structure Geometry (B : Box) (a c D : ℝ) (v : L → ℝ) (f : ℝ → L
   mono : Monotone v
   anti : AntitoneOn f (Icc 0 B.h)
   last : f B.h = ⊥
-  rect_le i y z : r i y z ≤ f 0
   rect_anti (i) {y y' z z'} : y ≤ y' → z ≤ z' → r i y' z' ≤ r i y z
   length (u) : u ∈ Icc 0 B.h → v (f u) = D * ((B.h - u) * a * c)
   width (i y z) (hz : 0 ≤ z) {u t : ℝ}

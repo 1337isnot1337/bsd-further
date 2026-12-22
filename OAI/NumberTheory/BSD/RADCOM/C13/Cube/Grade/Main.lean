@@ -73,7 +73,7 @@ private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
   have raw : RawSeq s.m s.F s.ta s.tw s.Cov s.B.nuLo P :=
     ⟨s.base.toAmbient, s.base.entry, fun n => t.raw (good n)⟩
   have out := Conservation.EnergyService.of_seq raw
-  refine ⟨⟨raw.strong out, ?_, primaryR s.base.toAmbient⟩, ?_⟩
+  refine ⟨⟨?_, primaryR s.base.toAmbient⟩, ?_⟩
   · intro S hs
     obtain ⟨_, r⟩ := raw.spectator hs
     exact r.strong (Conservation.EnergyService.of_seq r)

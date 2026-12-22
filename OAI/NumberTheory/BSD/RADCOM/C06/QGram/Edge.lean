@@ -32,8 +32,6 @@ def supp : Finset ℕ := {e.a, e.b}
 @[simp] lemma a_mem : e.a ∈ e.supp := by simp [supp]
 @[simp] lemma b_mem : e.b ∈ e.supp := by simp [supp]
 
-@[simp] lemma card_supp : e.supp.card = 2 := by simp [supp, e.ne]
-
 lemma ne_of_disjoint {e f : Edge} (h : Disjoint e.supp f.supp) : e ≠ f := by
   rintro rfl
   exact Finset.disjoint_left.mp h e.a_mem e.a_mem
@@ -133,8 +131,6 @@ lemma subset (hT : Fresh s T) (h : S ⊆ T) : Fresh s S :=
 
 lemma mono (h : Fresh t S) (hst : s ⊆ t) : Fresh s S :=
   ⟨h.batch, h.disjoint.mono_left hst⟩
-
-@[simp] lemma old_empty : Fresh ∅ S ↔ Batch S := ⟨batch, Batch.fresh⟩
 
 @[simp] lemma empty (s) : Fresh s ∅ := ⟨Batch.empty, by simp⟩
 

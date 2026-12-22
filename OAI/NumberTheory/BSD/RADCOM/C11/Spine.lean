@@ -75,7 +75,7 @@ theorem stage
     have cen := (Build.Seal.mk (M := M) hE.cen h₂ zv za).finish
     let w : Step M.g β := ⟨link, v, z, E⟩
     have hw : w.Valid s :=
-      ⟨hE, unc, validCenter cen hm.nonpos, h₁.cx, h₂.cx, h₁.toLink, h₂.toLink⟩
+      ⟨hE, unc, validCenter cen hm.nonpos, h₂.cx, h₁.toLink, h₂.toLink⟩
     obtain ⟨l, hl⟩ := GradeStepTheorem.exists_label hu hv hw
     obtain ⟨A, p, Q, hq⟩ := OpStepTheorem.exists_op hu hv hw hp hl
     have : NeZero (4 * a) := ⟨by omega⟩

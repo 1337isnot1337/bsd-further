@@ -36,8 +36,6 @@ class Laws (T : Tower) (C : Sheet) [C.Linear KB] [C.Tensor] [C.Length] : Prop wh
       → ∀ {t : ℚ}, 0 < t → F.r (scale p u t + v) = (t : ℝ) ^ p.card * F.r (u + v)
   tame_of_le {F G : Frame T C} {Ω}
     : F.Valid Ω → G.Ready Ω → (∀ u, Good Ω u → F.r u ≤ G.r u) → F.Tame Ω
-  hom_ext {F G : Frame T C} {Ω a b}
-    : F.Valid Ω → G.Valid Ω → F.Hom Ω G a → F.Hom Ω G b → a 0 = b 0 → ∀ {u}, Good Ω u → a u = b u
   closed_ent {F G : Frame T C} {Ω} : F.Valid Ω → G.Valid Ω → IsClosed {f | F.Ent Ω G f}
   tensor_valid {F : Frame T C} {Ω} : F.Valid Ω → ∀ X, (F.tensor X).Valid Ω
   tensor_ready {F : Frame T C} {Ω} : F.Ready Ω → ∀ X, (F.tensor X).Ready Ω

@@ -69,7 +69,6 @@ structure Freeze (D : WallDom) (p : Wall J) (W' : WallRep C J) (f : HMat ℕ →
 /-- Stabilizing (without prior quotient). -/
 structure Stabilize (D : WallDom) (r : Wall J) (W' : WallRep C J) (f : HMat ℕ → C.Arr) : Prop
     extends W.Hom D W' f where
-  inverts : W'.Inverts D r
   iso {A} : D.Valid A → ∀ᶠ n : ℕ in atTop, (f (A + n • r.wt)).Iso
 
 end OAI.NumberTheory.BSD.RADCOM.WallRep

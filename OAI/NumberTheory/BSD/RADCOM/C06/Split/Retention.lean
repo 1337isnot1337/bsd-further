@@ -36,7 +36,6 @@ variable {B : W.C.Ob} (R : Retention B)
 structure Good : Prop where
   anchor : W.Bundle B
   slope : W.slope B = 1
-  bundle {P x} : R.Keep P x → W.Bundle P
   reg {P x} : R.Keep P x → W.Reg (P * B) x
   old {P x} : W.Reg P x → R.Keep P (x * (gen B).full)
   inf {P x y} : R.Keep P x → R.Keep P y → R.Keep P (x ⊓ y)
@@ -58,7 +57,6 @@ structure Back (P : W.C.Ob) (f : W.G.Cut → W.G.Cut) : Prop where
   deg {x} : R.Keep P x → W.deg P (f x) = W.deg (P * B) x
   length {x} : R.Keep P x → len (f x) = len x
   sup {x y} : R.Keep P x → R.Keep P y → f (x ⊔ y) = f x ⊔ f y
-  inf {x y} : R.Keep P x → R.Keep P y → f (x ⊓ y) = f x ⊓ f y
 
 def Returns : Prop :=
   ∀ ⦃P Q⦄,

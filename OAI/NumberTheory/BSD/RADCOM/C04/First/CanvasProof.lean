@@ -256,7 +256,6 @@ private lemma via_joint_top {f : Dim T.M} {R : IMat f d} {W c : ℝ}
 
 private lemma priced [LowerStage] {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) :
     T.Price C where
-  nonneg := hc.le
   lower p hp hw _ hhom y := LowerStage.lower T p hp hw hhom y
   paint := by
     intro F _ hF hK g d B w s hw hs S hS hb

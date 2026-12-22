@@ -162,7 +162,6 @@ public theorem api : API where
   sel_rename _ _ := Label.wordSel_wordRename_inv _ _
   sel_split _ _ := Label.wordSel_wordSplit_inv _ _
   letter_integral := integral_letter
-  letter_shifted := shifted_letter
   letter_columnShift h hc hu p := ⟨
     hc.law_letter p,
     hu.law_letter p,

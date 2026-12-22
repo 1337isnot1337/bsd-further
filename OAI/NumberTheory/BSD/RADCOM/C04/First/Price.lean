@@ -31,7 +31,6 @@ variable (T : First) (C : ℝ)
 def slots (d : Dim T.M) (w : ℝ) (B : Box) : T.L d w := ⨆ g, T.slot d w B g
 
 structure Price : Prop where
-  nonneg : 0 ≤ C
   /--
   Paint the *same row space* on each color of a fiber, at a price
   depending on F rather than K.

@@ -22,13 +22,12 @@ structure MonoScaleOn (a b : α) (r : α → ℝ) (c d : β) (s : β → ℝ) (f
   lo : f a = c
   hi : f b = d
   mono : MonotoneOn f (Icc a b)
-  nonneg : 0 ≤ k
   scale {x} : x ∈ Icc a b → s (f x) - s c = k * (r x - r a)
 
 variable {a b x y : α} {c d : β} {r : α → ℝ} {s : β → ℝ} {f : α → β} {k : ℝ}
 
 theorem ScaleOn.monoScaleOn (h : ScaleOn a b r c d s f k) : MonoScaleOn a b r c d s f k :=
-  ⟨h.lo, h.hi, h.mono, h.nonneg, h.scale⟩
+  ⟨h.lo, h.hi, h.mono, h.scale⟩
 
 namespace MonoScaleOn
 
@@ -59,7 +58,6 @@ theorem dual
   lo := h.hi
   hi := h.lo
   mono _ hx _ hy hxy := h.mono (dual_mem_Icc hy) (dual_mem_Icc hx) hxy
-  nonneg := h.nonneg
   scale hx := by rw [neg_sub_neg, neg_sub_neg]; exact h.coscale (dual_mem_Icc hx)
 
 theorem inf_le (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : f (x ⊓ y) ≤ f x ⊓ f y :=

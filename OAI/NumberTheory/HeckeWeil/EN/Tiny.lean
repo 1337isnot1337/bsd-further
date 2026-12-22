@@ -193,9 +193,6 @@ lemma comp (hf : Quasi f) {g : Value C A} (hg : Quasi g) : Quasi (f ∘ₑ g) :=
 lemma row (hf : Quasi f) {g : Value C B} (hg : Quasi g) : Quasi (f.row g) :=
   (hf.comp fst).add (hg.comp snd)
 
-lemma prod (hf : Quasi f) {g : Value C D} (hg : Quasi g) : Quasi (f.prod g) :=
-  (hf.comp fst).pair (hg.comp snd)
-
 lemma onto' (hf : Quasi f) (h : ∀ᶠ i in s.l, Function.Surjective (f i)) : Onto f := by
   refine ⟨hf, fun i => Function.invFun (f i), Tiny.of_ae_zero ?_⟩
   filter_upwards [h] with i hi

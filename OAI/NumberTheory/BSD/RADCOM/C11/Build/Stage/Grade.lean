@@ -99,7 +99,6 @@ theorem graded : s.Graded where
   unc := h.grades_unc
   cen := h.grades_cen
   link_unc _ _ _ _ := h.link 0
-  link_cen _ _ _ _ := h.link _
   letter_unc := h.facts_unc.letter
   letter_cen := h.facts_cen.letter
 

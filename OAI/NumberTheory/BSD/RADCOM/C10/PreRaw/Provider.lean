@@ -34,7 +34,7 @@ theorem quat_law : L.quat.Law := ⟨L.law, L.spectator, L.scalars KB⟩
 theorem finish (h : E.r.Ready M) (e) (s : L.display.Success L.β e)
     : (Raw.mk L.quat e).Valid L.β ∧ (M.worldGuard L.β).Holds (Raw.mk L.quat e) := by
   refine ⟨
-    ⟨L.quat_law, L.h.rk, L.zero_total, s.symm, fun _ _ _ _ A => (s.cell A).ei⟩,
+    ⟨L.quat_law, L.h.rk, L.zero_total, fun _ _ _ _ A => (s.cell A).ei⟩,
     L.realize,
     L.vis,
     ?_,
@@ -43,7 +43,6 @@ theorem finish (h : E.r.Ready M) (e) (s : L.display.Success L.β e)
   exact ⟨L.valid, L.vis_valid, L.agrees, L.prefixes, L.compared s⟩
 
 theorem pass (h : E.r.Ready M) : E.S.Pass L.β (M.worldGuard L.β) L.a L.s.y L.s.s L.g L.display where
-  law := L.quat_law
   base := L.display_base
   fit := L.fit
   finish := L.finish h

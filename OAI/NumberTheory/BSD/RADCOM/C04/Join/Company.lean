@@ -22,7 +22,6 @@ structure Engine where
 
 /-- The same separator threshold `D₀` for all engines we use. -/
 structure Engine.Ok (s : Engine) (D₀ : ℕ → ℕ) : Prop where
-  field : Tape.FieldOK s.field
   refined : s.stage.Refined
   productive : C02.Productive s.field (fun v x => ‖v.2 x‖) (fun _ => True) D₀ s.stage
   book : s.stage.Paged

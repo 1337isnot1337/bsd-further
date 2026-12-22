@@ -107,9 +107,6 @@ lemma dcut_tagged (hd : DI.Legal s.E.PGood d) :
   exact Tagged.iSup (fun p =>
     s.pcut_tagged (hd.valid (Finsupp.mem_support_iff.mp p.prop)) (hd.nonneg _))
 
-lemma dcut_zero : s.X.dcut 0 = ⊥ := by
-  simp_rw [World.dcut, First.dcut_zero _ _ s.Wpos.le, RankCone.lim_bot]
-
 lemma dcut_mono (hd : 0 ≤ d) (h : d ≤ e) :
     s.X.dcut d ≤ s.X.dcut e :=
   s.X.cone.monotone (fun _ => First.dcut_mono _ _ _ hd h)
