@@ -172,7 +172,7 @@ lemma witness {q : Sep.Request} {α : τ → Type} [∀ t, Fintype (α t)]
     rw [ev (hx.perm e), (b a).perm _ _ _ e x hx, ev hx]
     rw [← act_seq, ← act_seq]
     congr 1
-    mark_chase [cancel]
+    apply equal; simp [mark_simp, cancel]
   · intro I g x hx
     refine Pt.ext (funext fun a => ?_)
     change _ = lmix I g ((p I x).ev a)
@@ -184,7 +184,7 @@ lemma witness {q : Sep.Request} {α : τ → Type} [∀ t, Fintype (α t)]
       funext (fun i => ev (hx i) a), ← act_lstk]
     rw [← act_seq, ← act_seq]
     congr 1
-    mark_chase [cancel]
+    apply equal; simp [mark_simp, cancel]
   · intro I s x hx
     refine Pt.ext (funext fun a => ?_)
     change _ = shift ((p I x).ev a) s
@@ -251,7 +251,7 @@ lemma peel_perm (K : Slots) (x : Pt d (I.prod J)) (a : σ) :
   unfold peel
   rw [← act_lstk K _ (fun _ => x.ev a), ← act_seq, ← act_seq, ← act_seq]
   congr 1
-  mark_chase [e]
+  apply equal; simp [mark_simp, e]
   intro ω k i j
   rw [Frame.eval_inv F (F.fuse I J)]
   conv_lhs => rw [← Copies.eval_fuse I J, Equiv.symm_apply_apply]
