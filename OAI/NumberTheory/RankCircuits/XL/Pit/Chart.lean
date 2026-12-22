@@ -43,7 +43,9 @@ theorem Face.hasChart (E : Face p) : HasChart E.r := by
 theorem odd_hasChart (hp : 2 < (p : ℕ)) (r : LRes p p) : HasChart r :=
   suffice_face hp Face.hasChart r
 
-theorem atP : AtP where
-  chart hp r := odd_hasChart (by omega) r
+/-- A chart at the residue characteristic in the two cases needed for the loom. -/
+theorem atP {p : Nat.Primes} (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5) (r : LRes p p) :
+    ∃ b : Gauge r, Nonempty (Chart b Set.univ) :=
+  odd_hasChart (by omega) r
 
 end OAI.NumberTheory.RankCircuits.XL.Pit

@@ -54,7 +54,7 @@ lemma play_roll (s : Script p) (g : GA) : Commute (play b.tr s) (roll p b.H g) :
   | mul _ _ h k => rw [map_mul]; exact h.mul_left k
   | add _ _ h k => rw [map_add]; exact h.add_left k
 
-variable [Chebot] [Cofree] [Sea] [Width]
+variable [Chebot] [Sea] [Width]
 
 lemma hearing {N r} [NeZero N] (h : Classic.Step p N r b.seed.trFr) :
     ∃ t : Finset b.H, (∀ x ∈ t, Fixed (Level.gamma0 N) x) ∧
@@ -89,9 +89,9 @@ lemma hearing {N r} [NeZero N] (h : Classic.Step p N r b.seed.trFr) :
 
 end Bay
 
-variable [Chebot] [Cofree] [Sea] [Width]
+variable [Chebot] [Sea] [Width]
 
-lemma Voyage.visible [Gal.Inertia]
+lemma Voyage.visible
     {b : Bay p} {goal N} (v : Voyage b goal N) (bud : Classic.Bud p N b.seed.trFr) :
     Visible b.tr (Harbor b.H v.L v.sourceU) v.Z := by
   classical
@@ -112,7 +112,7 @@ lemma Voyage.visible [Gal.Inertia]
   have kz : g • play b.tr s x = 0 := u.symm.trans (hs _ (Finset.mem_image_of_mem _ hx))
   exact (smul_left_cancel_iff g).mp (kz.trans (smul_zero g).symm)
 
-omit [Chebot] [Cofree] [Sea] [Width] in
+omit [Chebot] [Sea] [Width] in
 lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 < r)
     {x : b.H} (hx : Fixed (blank p (Level.full M)) x)
     (short : Cool (kPieces b.wheel) d x)
@@ -143,7 +143,7 @@ lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 
   · apply SymH.val_injective
     rw [SymH.val_Hec, map_smul, hy, ← SymH.val_Hec, e q h, map_smul]
 
-theorem jump [Current] [Gal.Inertia] [Ihara] [TyphoonLaw] [Patch.Standard] : Jump where
+theorem jump [Current] [Ihara] [TyphoonLaw] [Patch.Standard] : Jump where
   signal {p seed goal N} h bud := by
     obtain ⟨b, rfl, ⟨v⟩⟩ := h.voyage
     obtain ⟨M, nz, C, w⟩ := v.sunshine b.sounding (v.visible bud)

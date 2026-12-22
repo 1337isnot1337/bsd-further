@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.MeasureTheory.Function.LpSpace.InfiniteSum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Clock
@@ -172,32 +173,18 @@ omit [InnerProductSpace ℝ E] in
 private lemma ae_sum {f : ℕ → Ω' → E} (hf : ∀ n, RV (f n)) {C : ℝ}
     (h : ∀ n, ∫ ω, ‖f n ω‖ ^2 ∂μ ≤ C * ((4 : ℝ)^n)⁻¹) :
     ∀ᵐ ω ∂μ, Summable (fun n => ‖f n ω‖) := by
-  have u : Summable (fun n => ∫ ω, ‖f n ω‖ ∂μ) := by
-    refine Summable.of_nonneg_of_le (fun n => by positivity) ?_
-      ((summable_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 2⁻¹) (by norm_num)).mul_left
-        (μ.real Set.univ + C))
-    intro n
-    have k : Integrable (fun ω => 2 ^ n * ‖f n ω‖ ^ 2) μ := RV.int (by fun_prop)
-    calc
-      _ ≤ ∫ ω, (2:ℝ)⁻¹ ^ n + 2 ^ n * ‖f n ω‖ ^ 2 ∂μ :=
-        integral_mono (hf n).int.norm ((integrable_const _).add k) fun ω => by
-          rw [inv_pow, ← one_div, ← sub_le_iff_le_add, le_div_iff₀ (by positivity)]
-          nlinarith only [sq_nonneg (2 ^ n * ‖f n ω‖ - 1/2)]
-      _ ≤ _ := by
-        rw [integral_add (integrable_const _) k, integral_const_mul,
-          integral_const, smul_eq_mul, add_mul]
-        refine add_le_add le_rfl ((mul_le_mul_of_nonneg_left (h n)
-          (by positivity : (0:ℝ) ≤ 2 ^ n)).trans_eq ?_)
-        rw [mul_left_comm, ← inv_pow, ← mul_pow]
-        norm_num
-  have m n := (hf n).meas.enorm.aemeasurable (μ := μ)
-  suffices z : ∫⁻ ω, ∑' n, ‖f n ω‖ₑ ∂μ ≠ ⊤ by
-    exact (ae_lt_top' (AEMeasurable.tsum m) z).mono
-      (fun _ e => tsum_enorm_ne_top_iff_summable_norm.mp e.ne)
-  rw [lintegral_tsum m, tsum_congr
-    (fun n => (ofReal_integral_norm_eq_lintegral_enorm ((hf n).int (μ := μ))).symm),
-    ← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) u]
-  exact ENNReal.ofReal_ne_top
+  have hs : Summable fun n : ℕ => √C * (1 / 2 : ℝ) ^ n := summable_geometric_two.mul_left _
+  refine summable_norm_of_tsum_eLpNorm_ne_top one_le_two
+    (ne_top_of_le_ne_top hs.tsum_ofReal_ne_top (ENNReal.tsum_le_tsum fun n => ?_))
+  obtain ⟨K, hK⟩ := (hf n).bound
+  rw [(MemLp.of_bound (hf n).meas.aestronglyMeasurable K (.of_forall hK)
+    ).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
+  refine ENNReal.ofReal_le_ofReal ?_
+  simp only [ENNReal.toReal_ofNat, Real.rpow_ofNat]
+  rw [← one_div, ← Real.sqrt_eq_rpow]
+  refine (Real.sqrt_le_sqrt (h n)).trans_eq ?_
+  rw [Real.sqrt_mul' _ (by positivity), show (4 : ℝ) = 2 ^ 2 by norm_num, pow_right_comm,
+    ← inv_pow, Real.sqrt_sq (by positivity), one_div, inv_pow]
 
 structure ArrayLaw (μ : Measure Ω') (f : ℕ → Ω' → E) (c : ℝ) : Prop where
   rv (i) : RV (f i)
@@ -268,30 +255,20 @@ private lemma differences :
 
 lemma ae_limit [ProperSpace E] :
     ∃ g, RV g ∧ ∀ᵐ ω ∂μ, Tendsto (fun n => av n (fun i => f i ω)) atTop (𝓝 (g ω)) := by
-  classical
-  let a n ω := av n (fun i => f i ω)
-  have ma n : Measurable (a n) := (RV.av n h.rv).meas
-  let s := {ω | ∃ x, Tendsto (fun n => a n ω) atTop (𝓝 x)}
-  have ms : MeasurableSet s := measurableSet_exists_tendsto ma
-  have ex ω : ∃ x, Tendsto (fun n => s.indicator (a n) ω) atTop (𝓝 x) := by
-    by_cases p : ω ∈ s
-    · obtain ⟨x,l⟩ := p
-      exact ⟨x, by simpa [show ω ∈ s from ⟨x,l⟩] using l⟩
-    · exact ⟨0, by simp [p]⟩
-  choose g l using ex
-  refine ⟨g, ⟨measurable_of_tendsto_metrizable (fun n => (ma n).indicator ms)
-    (tendsto_pi_nhds.mpr l), ?_⟩, ?_⟩
-  · obtain ⟨C,b⟩ := h.bounded
-    refine ⟨_, isCompact_closedBall 0 (max C 0), fun ω => ?_⟩
-    rw [Metric.mem_closedBall, dist_zero_right]
-    refine le_of_tendsto' (l ω).norm fun n => ?_
-    by_cases p : ω ∈ s
-    · rw [Set.indicator_of_mem p]
-      exact (norm_av_le n (fun i _ => b i ω)).trans (le_max_left ..)
-    · simp [p]
-  · filter_upwards [h.differences] with ω d
-    have p : ω ∈ s := cauchySeq_tendsto_of_complete (cauchySeq_of_summable_dist d)
-    simpa [p] using l ω
+  obtain ⟨C, b⟩ := h.bounded
+  obtain ⟨g, mg, l⟩ := measurable_limit_of_tendsto_metrizable_ae (L := atTop)
+    (fun n => (RV.av n h.rv).meas.aemeasurable) (h.differences.mono fun ω d =>
+      cauchySeq_tendsto_of_complete (cauchySeq_of_summable_dist d))
+  let s := {ω | ‖g ω‖ ≤ C}
+  refine ⟨s.indicator g, ⟨mg.indicator (measurableSet_le mg.norm measurable_const),
+    insert 0 (Metric.closedBall 0 C), (isCompact_closedBall _ _).insert 0, fun ω => ?_⟩, ?_⟩
+  · by_cases p : ω ∈ s
+    · rw [indicator_of_mem p]
+      exact .inr (mem_closedBall_zero_iff.mpr p)
+    · exact .inl (indicator_of_notMem p g)
+  · filter_upwards [l] with ω l
+    have p : ω ∈ s := le_of_tendsto' l.norm fun n => norm_av_le n fun i _ => b i ω
+    rwa [indicator_of_mem p]
 
 lemma ae_zero (hc : c = 0) :
     ∀ᵐ ω ∂μ, Tendsto (fun n => av n (fun i => f i ω)) atTop (𝓝 0) := by

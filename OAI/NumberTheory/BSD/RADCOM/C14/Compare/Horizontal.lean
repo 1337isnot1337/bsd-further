@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Second
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.BeamService
-public import OAI.NumberTheory.BSD.RADCOM.C15.Support
+public import OAI.NumberTheory.BSD.RADCOM.C15.Found
+public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Goal
 
 /-!
 # Surrogate literal step
@@ -46,13 +47,5 @@ def Horizontal (M : Mix T W a) : Prop :=
                   ∀ d, LitTest M c x y z n q (ρ * logPrime q) R d
 
 end
-
-class HorizontalThm : Prop where
-  horizontal
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
-    (Ps : GoodSet) [W.RRegular Ps]
-    {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [M.Translates Ps]
-    : C15.Final T W Ps a → Horizontal M
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

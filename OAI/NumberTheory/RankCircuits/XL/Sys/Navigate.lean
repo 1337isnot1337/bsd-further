@@ -60,7 +60,7 @@ lemma Sounding.extract [AdSmooth H] (s : Sounding b tr heard)
 
 namespace Voyage
 
-variable [Inertia] [AdSmooth H] (v : Voyage b goal N)
+variable [AdSmooth H] (v : Voyage b goal N)
 
 lemma embark (s : Sounding b tr heard)
     (vis : Visible tr (Harbor H v.L v.sourceU) v.Z) :

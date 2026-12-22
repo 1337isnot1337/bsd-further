@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Weight
-public import OAI.NumberTheory.RankCircuits.XL.Iw.Beam
+public import OAI.NumberTheory.RankCircuits.XL.Iw.BeamProof
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
 
 @[expose] public section
@@ -67,7 +67,7 @@ theorem coords_entries (g : KA) : coords p g = fun i => ((Iw.entries (g p) i : �
   funext i; fin_cases i <;> rfl
 
 theorem Mesh.coefficient
-    [Iw.Beam] (w : Mesh p M B L) (hs : Short p M d s) (ℓ : SymH p t →ₗ[ℤ_[p]] Divs p)
+    (w : Mesh p M B L) (hs : Short p M d s) (ℓ : SymH p t →ₗ[ℤ_[p]] Divs p)
     : ∃ f : MvPolynomial (Fin 4) ℚ_[p],
       f.totalDegree ≤ 10 * d
         ∧ ∀ g ∈ (Level.full L).ka, Divs.reduce p (eval (coords p g) f) = ℓ (ig g • s) := by
@@ -82,7 +82,7 @@ theorem Mesh.coefficient
       exact ⟨_, hf p⟩
     have center (u) : wheel p (GL2.scalar u) s = s :=
       s.centered.stable_center p _ (GL2.scalar_mem_center _)
-    obtain ⟨f, fd, fe⟩ := Iw.Beam.lift w.odd smooth center h ℓ
+    obtain ⟨f, fd, fe⟩ := Iw.beam w.odd smooth center h ℓ
     refine ⟨f, fd, fun g hg => ?_⟩
     rw [short_shift hs (Level.ka_mono w.level hg), coords_entries]
     apply fe
@@ -105,7 +105,6 @@ theorem variation_at (hb : p.val ≤ B) (l k : KA) {A} (h : Clean B A)
     e]
 
 theorem Mesh.approx
-    [Iw.Beam]
     (w : Mesh p M B L)
     {k : KA} (hk : Aimed k)
     (hs : Short p M d s) (ρ : Fin 4 → ZMod (2 * L))

@@ -15,7 +15,7 @@ open Reef
 def Shell (E : WeierstrassCurve ℚ) : Prop := E.a₄ = 0 ∧ ∃ r : ℚ, E.a₆ = r ^ 3 * (-135 / 4)
 
 theorem treasure
-    [LowTide] [Ledge]
+    [Ledge]
     {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (no3 : ¬ Clear p3 E) (no5 : ¬ Clear p5 E)
     : Shell E ∨ Garnet E.j ∨ Jasper E.j := by

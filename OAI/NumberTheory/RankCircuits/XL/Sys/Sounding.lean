@@ -17,7 +17,7 @@ open Patch Iw
 namespace Bay
 
 variable
-  {p : Primes} [Chebot] [Cofree] [Current] [TyphoonLaw]
+  {p : Primes} [Chebot] [Current] [TyphoonLaw]
   (b : Bay p)
   {S R Q : Finset Primes} {n : ℕ} {L : Level}
 

@@ -40,8 +40,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.Assembly
 scoped instance : Auto.Germs := Auto.germs
 scoped instance : Auto.Ihara := Auto.ihara
 scoped instance : Auto.Width := Auto.width
-scoped instance : Auto.Cofree := Cross.cofree
-scoped instance : Iw.Beam := Iw.beam
 scoped instance : Cross.Fan := Cross.fan
 scoped instance : Analytic.Lantern := Quasi.lantern
 scoped instance : Quasi.Criterion := Quasi.criterion
@@ -52,17 +50,13 @@ scoped instance : OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted := 
 scoped instance : Analytic.Generic := Analytic.FieldChart.generic_of_fleet
 scoped instance : Analytic.FiberAPI := Analytic.fiberAPI
 scoped instance : Analytic.Sparks := Analytic.sparks
-scoped instance : GK.Envelope := GK.envelope
 scoped instance (F : Type*) [Field F] : Silk.MicAPI F := Silk.micAPI F
-scoped instance : Fiber.Spec := Fiber.spec
 
 -- Arithmetic
 scoped instance : Seed.Ells := Seed.swoop.1
 scoped instance : Seed.Scout := Seed.swoop.2.1
 scoped instance : North.Chebot := Seed.swoop.2.2
 scoped instance : Sys.Bell := Sys.bell
-scoped instance : Gal.AtP := Pit.atP
-scoped instance : Gal.Inertia := Gal.Lode.inertia_law
 scoped instance : Gal.Twist := Gal.Lode.twist_law
 
 -- Compatibility

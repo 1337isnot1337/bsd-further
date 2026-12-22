@@ -190,9 +190,14 @@ end Setup
 
 open Mix
 
-public theorem beamService [BackAPI] [Duo.API] [PairedThm.{0, 1}] : BeamService := by
-  constructor
-  intro T W inst a M Ps p q k C c i x b B output good lane pos reg thin
+/-- Existence of thin cones, costing at most C*b per ambient rank at mass. -/
+public theorem exists_beam [BackAPI] [Duo.API] [PairedThm.{0, 1}]
+    {T : Tower} {W : Coh} [W.Zonal]
+    {a : ℕ} {M : Mix T W a} {Ps : GoodSet} {p q : Nat.Primes} {k : Bank W T.E} {C : ℝ} {c : ℚ}
+    {i : Fin a} {x : Post a} {b : ℚ} {B : Box}
+    (output : k.Output M Ps C i 1 (fun _ : Fin 1 => c)) (good : (k.packets Ps p q 1).Good 1)
+    (lane : x.lane.1 = i) (pos : 0 < b) (reg : W.Register (M.host c x b)) (thin : Thin B b)
+    : Nonempty (Beam (k.packets Ps p q 1) B (M.wing c x b) (C * b)) := by
   let posts : Fin 1 → Post a := fun _ => x
   let centers : Fin 1 → ℚ := fun _ => c
   let l := k.loom M posts centers b

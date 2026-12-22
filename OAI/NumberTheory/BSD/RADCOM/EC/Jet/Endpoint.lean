@@ -113,34 +113,40 @@ private def duo {M : Type*} (x y : M) : Coord → M
   | .X => x
   | .Y => y
 
-public theorem rectangle [RR] [DivLES] [CubeLaw] [Unary] [JetDivision] : Rectangle where
-  decompose := by
-    intro a E z m x P hz he hm hs
-    have hk : ∀ᶠ D in divFilter, k 2 D = 2*D^2 := by simpa using eventually_k_nat 2
-    filter_upwards [hk, divFilter.eventually_pos] with D hk hD f hf h
-    obtain ⟨g, t, hg, ht, eq⟩ :=
-      paired_rectangle
-        (a := fun _ => 4 * D ^ 2)
-        (b := fun _ => 6 * D ^ 2)
-        (diag_support (E := E) (m := m) D) hz (mem_axes z) he (diag_pd hz hm hD)
-        (u := fun i => u E D .X (x i .X))
-        (v := fun i => u E D .Y (x i .Y))
-        (P := fun i => (P i).toProj)
-        (fun i => u_mem D .X _)
-        (fun i => u_mem D .Y _)
-        (fun i => u_ne D .X _)
-        (fun i => u_site D (hs i))
-        hf
-        (fun _ => h)
-    refine ⟨fun p => duo (g p.1) (t p.1) p.2, ?_, ?_⟩
-    · rintro ⟨i, d⟩
-      rw [dec_eq i (he i)]
-      cases d
-      · exact hg i
-      · exact ht i
-    · rw [Fintype.sum_prod_type]
-      refine eq.trans (Finset.sum_congr rfl fun i _ => ?_)
-      rw [sum_coord, sh_eq hk, sh_eq hk]
-      rfl
+public theorem rectangle [RR] [DivLES] [CubeLaw] [Unary] [JetDivision]
+    {a : ℕ} {E : Curve} {z m : Fin a → ℕ} {x : Fin a → Coord → Option KB} {P : Fin a → E.Point KB}
+    (hz : Function.Injective z) (he : ∀ i, color (z i) = .E) (hm : ∀ i, 10 < m i)
+    (hs : ∀ i, Site (x i) (P i)) :
+    ∀ᶠ D in divFilter, ∀ f ∈ (E.dLine D (diagonal z m)).sects,
+      (∀ {R : LR KB} (w : E.world R), Thick z P D w → f w = 0) →
+      ∃ g : Fin a × Coord → E.world.Fn,
+        (∀ p, g p ∈ (E.dLine D (diagonal z m - dec z p)).sects) ∧
+        f = ∑ p, sh E z x p D * g p := by
+  have hk : ∀ᶠ D in divFilter, k 2 D = 2*D^2 := by simpa using eventually_k_nat 2
+  filter_upwards [hk, divFilter.eventually_pos] with D hk hD f hf h
+  obtain ⟨g, t, hg, ht, eq⟩ :=
+    paired_rectangle
+      (a := fun _ => 4 * D ^ 2)
+      (b := fun _ => 6 * D ^ 2)
+      (diag_support (E := E) (m := m) D) hz (mem_axes z) he (diag_pd hz hm hD)
+      (u := fun i => u E D .X (x i .X))
+      (v := fun i => u E D .Y (x i .Y))
+      (P := fun i => (P i).toProj)
+      (fun i => u_mem D .X _)
+      (fun i => u_mem D .Y _)
+      (fun i => u_ne D .X _)
+      (fun i => u_site D (hs i))
+      hf
+      (fun _ => h)
+  refine ⟨fun p => duo (g p.1) (t p.1) p.2, ?_, ?_⟩
+  · rintro ⟨i, d⟩
+    rw [dec_eq i (he i)]
+    cases d
+    · exact hg i
+    · exact ht i
+  · rw [Fintype.sum_prod_type]
+    refine eq.trans (Finset.sum_congr rfl fun i _ => ?_)
+    rw [sum_coord, sh_eq hk, sh_eq hk]
+    rfl
 
 end OAI.NumberTheory.BSD.RADCOM.LitKernel.Endpoint

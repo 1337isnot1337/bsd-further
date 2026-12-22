@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 
 /-! Hinge profiles under Gaussian scores. -/
 
@@ -42,16 +43,16 @@ private theorem hinge_add (x : ℝ)
   exact max_le (by linarith [le_max_left (σ*x+a) 0, le_max_left (τ*x+b) 0])
     (add_nonneg (le_max_right ..) (le_max_right ..))
 
-private theorem cs : ∫ x, max (σ*x+a) 0 * max (τ*x+b) 0 ∂μ ≤ tail σ a * tail τ b := by
-  have lp (s c : ℝ) : MemLp (fun x => max (s * x + c) 0) (ENNReal.ofReal 2) μ := by
-    simpa using hinge_mem s c
+/-- `tail` is the `L²` norm of the hinge, so it inherits the triangle inequality. -/
+private theorem tail_eq : tail σ a = lpNorm (fun x => max (σ * x + a) 0) 2 μ := by
+  rw [lpNorm_eq_integral_norm_rpow_toReal two_ne_zero ENNReal.ofNat_ne_top
+    (hinge_mem σ a).aestronglyMeasurable]
+  simp [tail, Real.sqrt_eq_rpow]
 
-  simpa [tail, Real.sqrt_eq_rpow] using
-    integral_mul_le_Lp_mul_Lq_of_nonneg Real.HolderConjugate.two_two
-      (Filter.Eventually.of_forall fun _ => le_max_right ..)
-      (Filter.Eventually.of_forall fun _ => le_max_right ..) (lp σ a) (lp τ b)
-
-theorem owe_le_tail : owe σ a ≤ tail σ a := by simpa [owe, tail_zero] using cs σ a 0 1
+theorem owe_le_tail : owe σ a ≤ tail σ a := by
+  have h := variance_nonneg (fun x => max (σ * x + a) 0) μ
+  rw [variance_eq_sub (hinge_mem σ a)] at h
+  exact Real.le_sqrt_of_sq_le (sub_nonneg.mp h)
 
 theorem hinge_integrable : Integrable (fun x => max (σ * x + a) 0) μ :=
   (hinge_mem σ a).integrable (by norm_num)
@@ -63,20 +64,10 @@ theorem owe_add : owe (σ + τ) (a + b) ≤ owe σ a + owe τ b := by
     (hinge_add σ a τ b)
 
 theorem tail_add : tail (σ + τ) (a + b) ≤ tail σ a + tail τ b := by
-  let z x := max ((σ + τ) * x + (a + b)) 0
-  rcases (tail_nonneg (σ + τ) (a + b)).eq_or_lt with e | p
-  · rw [← e]; exact add_nonneg (tail_nonneg ..) (tail_nonneg ..)
-  apply le_of_mul_le_mul_left _ p
-  rw [← sq, tail_sq, mul_add]
-  apply le_trans _ (add_le_add (cs ..) (cs ..))
-  have i (s c : ℝ) : Integrable (fun x => z x * max (s * x + c) 0) μ :=
-    (hinge_mem ..).integrable_mul (hinge_mem ..)
-  rw [← integral_add (i ..) (i ..)]
-  refine integral_mono (hinge_mem ..).integrable_sq ((i ..).add (i ..)) fun x => ?_
-  dsimp [z]
-  rw [sq, ← mul_add]
-  gcongr
-
+  rw [tail_eq, tail_eq, tail_eq]
+  refine (lpNorm_mono_real ((hinge_mem σ a).add (hinge_mem τ b)) fun x => ?_).trans
+    (lpNorm_add_le (hinge_mem σ a) one_le_two)
+  rw [Real.norm_of_nonneg (le_max_right ..)]
   exact hinge_add ..
 
 theorem tail_le : tail σ a ≤ |σ| + |a| := by
@@ -122,10 +113,8 @@ private theorem scale {t : ℝ} (p : 0 ≤ t) (x : ℝ)
   rw [mul_max_of_nonneg _ _ p, mul_zero, mul_add, mul_assoc]
 
 theorem tail_scale {t : ℝ} (p : 0 ≤ t) : tail (t * σ) (t * a) = t * tail σ a := by
-  apply (sq_eq_sq₀ (tail_nonneg ..) (mul_nonneg p (tail_nonneg ..))).mp
-  rw [tail_sq, mul_pow, tail_sq]
-  simp_rw [scale _ _ p,mul_pow]
-  exact integral_const_mul _ _
+  simp_rw [tail_eq, scale _ _ p]
+  exact (lpNorm_const_smul t _ _).trans (by rw [coe_nnnorm, Real.norm_of_nonneg p])
 
 theorem tail_exp : tail σ a ≤ Real.exp (a + σ ^ 2) := by
   apply le_of_sq_le_sq _ (Real.exp_nonneg _)

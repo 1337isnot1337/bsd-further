@@ -252,33 +252,33 @@ lemma pencil (T : Tower) [T.Laws] :
   rw [two_nsmul, smul_add] at h
   exact ⟨fun b => bif b then (T.sz 0 ^ 2)^depth a else T.sx 0 ^ depth a, h⟩
 
-public theorem axisPatch [Arithmetic] [Tower.BaseMultAPI] : AxisPatch where
-  axis T := by
-    intro _ _ _ a _
-    obtain ⟨φ, pen⟩ := pencil a T
-    have mem : ∀ i, φ i ∈ T.H (dbl (center a))
-      | false => pen.left
-      | true => pen.right
-    let t i := rep T (center a) (φ i)
-    obtain ⟨C, h⟩ := fixed T.E a
-    refine ⟨
-      C,
-      ⟨⟨
-        φ,
-        pen,
-        fun i => shrink T.E a (t i),
-        fun i => h _ (T.good_baseMult pen.allowed (mem i)),
-        ?_
-      ⟩⟩
-    ⟩
-    refine .of_forall fun D => ⟨(p T.E).comap (V T.E (d a D)), ?_, ?_⟩
-    · rw [line]
-      exact (H T.E _).comap_mem _ (V_mem T.E _)
-    intro i R w hw
-    rw [Tube, projE_zero] at hw
-    have hm : t i D ∈ (L T.E (4 * d a D)).sects := by rw [← dbl_line]; exact T.levelSection_mem ..
-    change t i D w = _
-    conv => lhs; rw [← roundTrip T.E _ hm]
-    exact split T.E _ (q_mem T.E _ hm) hw
+public theorem exists_patch [Arithmetic] [Tower.BaseMultAPI]
+    (T : Tower) [T.Laws] [T.Levels] [T.Bridge] (a : ℕ) :
+    ∃ C, Nonempty (Patch T (center a) (Tube T.E a) C) := by
+  obtain ⟨φ, pen⟩ := pencil a T
+  have mem : ∀ i, φ i ∈ T.H (dbl (center a))
+    | false => pen.left
+    | true => pen.right
+  let t i := rep T (center a) (φ i)
+  obtain ⟨C, h⟩ := fixed T.E a
+  refine ⟨
+    C,
+    ⟨⟨
+      φ,
+      pen,
+      fun i => shrink T.E a (t i),
+      fun i => h _ (T.good_baseMult pen.allowed (mem i)),
+      ?_
+    ⟩⟩
+  ⟩
+  refine .of_forall fun D => ⟨(p T.E).comap (V T.E (d a D)), ?_, ?_⟩
+  · rw [line]
+    exact (H T.E _).comap_mem _ (V_mem T.E _)
+  intro i R w hw
+  rw [Tube, projE_zero] at hw
+  have hm : t i D ∈ (L T.E (4 * d a D)).sects := by rw [← dbl_line]; exact T.levelSection_mem ..
+  change t i D w = _
+  conv => lhs; rw [← roundTrip T.E _ hm]
+  exact split T.E _ (q_mem T.E _ hm) hw
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Axis

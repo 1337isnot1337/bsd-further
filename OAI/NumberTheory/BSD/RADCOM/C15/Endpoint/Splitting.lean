@@ -2,6 +2,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Patch
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Pairs
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Axis
+import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Endpoint
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Linear
@@ -13,8 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 Substitution along the relation pulls an axis tube over the rectangle.
 The latter is defined by nilpotence of order 4K in each variable;
 linearization in the residue disk shows the coordinate of the sum is
-nilpotent to order 4aK. Factoring the pencil at this tube is left
-to the axis service.
+nilpotent to order 4aK. The axis patch factors the pencil at this tube.
 -/
 
 noncomputable section
@@ -233,14 +235,17 @@ lemma pair (p : Patch T L Ω C) (s : Absorbs T Ω A d m) :
 
 end Patch
 
-public theorem splitting [AxisPatch] [Rectangle] [CubeLaw] [Arithmetic] : Splitting where
-  split T := by
-    intro _ _ _ a ha
-    obtain ⟨C, ⟨p⟩⟩ := AxisPatch.axis T ha
-    refine ⟨C, fun v m x P hm hs rel => ?_⟩
-    have h : Nonempty (Patch T (S v) (Thick z P) C) := by
-      rw [← pull_center]
-      exact p.substitute (matrix_int v) (fun _ hD _ _ hw => tube_of_thick rel ha hD hw)
-    exact h.some.pair (Rectangle.decompose z_inj color_z hm hs)
+public theorem splitting [Tower.BaseMultAPI] [Curve.RR] [AG.Kernel.DivLES] [CubeLaw] [Unary]
+    [JetDivision] [Arithmetic] (T : Tower) [T.Laws] [T.Levels] [T.Bridge] {a : ℕ} (ha : 0 < a) :
+    ∃ C, ∀ (v : Fin a → ℤ) (m : Fin a → ℕ) (x : Fin a → Coord → Option KB)
+      (P : Fin a → T.E.Point KB),
+      (∀ i, 10 < m i) → (∀ i, Site (x i) (P i)) → ∑ i, v i • P i = 0 →
+        Nonempty (Pair T (diagonal z m) (S v) (dec z) (sh T.E z x) C) := by
+  obtain ⟨C, ⟨p⟩⟩ := Axis.exists_patch T a
+  refine ⟨C, fun v m x P hm hs rel => ?_⟩
+  have h : Nonempty (Patch T (S v) (Thick z P) C) := by
+    rw [← pull_center]
+    exact p.substitute (matrix_int v) (fun _ hD _ _ hw => tube_of_thick rel ha hD hw)
+  exact h.some.pair (LitKernel.Endpoint.rectangle z_inj color_z hm hs)
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint

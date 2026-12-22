@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Desk
 /-!
 # Pencil split over a LR patch
 
-Sub-service of Splitting: axis case. The substitution along the
+The axis case of the splitting. The substitution along the
 relation will pull the axis patch over the desired rectangle.
 -/
 
@@ -33,9 +33,5 @@ structure Patch
     : ∀ᶠ D in divFilter, ∃ V ∈ (T.E.dLine D L).sects,
       ∀ i {R : LR KB} (w : T.E.world R), Ω D w →
         rep T L (φ i) D w = τ i D w * V w
-
-class AxisPatch : Prop where
-  axis (T : Tower) [T.Laws] [T.Levels] [T.Bridge] {a : ℕ}
-    : 0 < a → ∃ C, Nonempty (Patch T (center a) (Tube T.E a) C)
 
 end OAI.NumberTheory.BSD.RADCOM.C15.Endpoint

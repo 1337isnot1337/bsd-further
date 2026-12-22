@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, C07 (batch and raw proof), C09 volume laws, C11 (stage and moments) and C13."
+echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch and raw proof), C11 (stage and moments), C13 and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -346,13 +346,6 @@ BEGIN {
   expand["C06.Transfer.Studio"] = 1
   expand["C06.Transfer.UsePress"] = 1
   order["C06.Transfer.Supplier"] = "C06.PP.TensorTheory JetLaw PacketRF.Pricing WallTheory"
-  expand["C06.Transfer.Seed"] = 1
-  expand["C06.Transfer.CashCompact"] = 1
-  expand["C06.Transfer.Promotion"] = 1
-  expand["C06.Transfer.Optimize"] = 1
-  expand["C06.Transfer.Exit"] = 1
-  order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
-    "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
   expand["C09.Weaver.Service"] = 1
   expand["C09.Weaver.MaskService"] = 1
   expand["C09.Weaver.BaseService"] = 1
@@ -364,6 +357,27 @@ BEGIN {
     "RankCircuits.Arithmetic C09.Energy.Statement Coh.Pan.Theory Coh.NSatTheory C08.CoreTheory " \
     "C08.SectionTheory C08.AlgebraTheory C08.RectangleTheory C08.StarTheory C09.SoftHard.Service " \
     "TensorPressureTheory C10.Room.Service"
+  expand["Mix.RestorationThm"] = 1
+  expand["Mix.PropagationThm"] = 1
+  expand["Mix.ComparisonThm"] = 1
+  expand["Mix.SupportThm"] = 1
+  expand["Mix.Independence"] = 1
+  expand["Compare.BeamService"] = 1
+  expand["Compare.HorizontalThm"] = 1
+  expand["C15.Endpoint.Splitting"] = 1
+  expand["C15.Endpoint.AxisPatch"] = 1
+  expand["C15.Endpoint.Rectangle"] = 1
+  expand["C15.Endpoint.Descent"] = 1
+  order["C15.Stage"] = "Mix.ReturnsThm Pen.Steps Sheet.BackAPI Coh.FlagLattice Mix.PacketAPI Mix.AlignAPI " \
+    "LitMult.Arithmetic LitMult.WallGeometry C14.Duo.API Cones.PairedThm Coh.BackLocal C14.DrumAPI " \
+    "C14.PacketAPI C14.OneTest Tower.BaseMultAPI Curve.RR AG.Kernel.DivLES CubeLaw Unary JetDivision"
+  expand["C06.Transfer.Seed"] = 1
+  expand["C06.Transfer.CashCompact"] = 1
+  expand["C06.Transfer.Promotion"] = 1
+  expand["C06.Transfer.Optimize"] = 1
+  expand["C06.Transfer.Exit"] = 1
+  order["C06.Transfer.Service"] = "C06.Transfer.Supplier Sheet.UPTheory C05.Coupling C06.Diagonal.First " \
+    "C06.Transfer.MachineTheory JetLaw PacketRF.Pricing C06.Diagonal.Second PacketRF.Shortening"
   # The cover and deck proofs use division and degree shifting directly.
   n=split("UnaryDivide UnaryFactor UnaryStableInput UnaryShifts", unary, " ")
   for (i=1; i<=n; i++) expand[unary[i]]=1
@@ -463,9 +477,9 @@ function omit(ref,    name) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C09.Sky.MiddleService" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
+    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
         && key!="Trials.Rig.BuiltThm" && key!="C11.Moment.ProbeTheorem" \
-        && key!="C11.Moment.ChamberTheorem") exit 1
+        && key!="C11.Moment.ChamberTheorem" && key!="C09.Sky.MiddleService") exit 1
     if (++found[key]!=1) exit 1
     removed++
     next
@@ -494,7 +508,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=65 || decks!=1 || changed!=17) exit 1 }
+END { if (removed!=76 || decks!=1 || changed!=18) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

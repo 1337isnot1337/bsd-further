@@ -1,12 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Beam.Proof
+import OAI.NumberTheory.BSD.RADCOM.C14.Compare.HorizontalProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Horizontal
+public import OAI.NumberTheory.BSD.RADCOM.C15.AlignAPI
+public import OAI.NumberTheory.BSD.RADCOM.C15.Stage
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 
 /-!
 # Uniform comparison at all large second primes
 
-With the purely horizontal step behind a task. Choose the drum
+The purely horizontal step is `Compare.horizontal`. Choose the drum
 after center and posts but before any n, second prime or admissible cuts.
 -/
 
@@ -36,7 +42,7 @@ private lemma ready {v : W.Place} {n : ℚ} {U}
     Ready (M.wing c x n) v (1/10^13 * R * n) U :=
   ⟨h.toRegular,h.rank, h.cost.trans (le_of_eq (by ring)),h.gap⟩
 
-variable [BackAPI] [BeamService] [M.Energy]
+variable [BackAPI] [Duo.API] [Cones.PairedThm.{0, 1}] [M.Energy]
 
 private lemma side (o : k.Output M Ps C i 1 (fun _ : Fin 1 => c))
     (g : (k.packets Ps p p' 1).Good 1)
@@ -44,7 +50,7 @@ private lemma side (o : k.Output M Ps C i 1 (fun _ : Fin 1 => c))
     Side (k.packets Ps p p' 1) C n B (M.wing c x n) := by
   have r := M.register_ray x c hn
   have a : Positive (M.host c x n) := ⟨r.bundle,r.pos⟩
-  refine ⟨r, ?_, BeamService.beam o g ax hn r t⟩
+  refine ⟨r, ?_, BeamAux.exists_beam o g ax hn r t⟩
   intro q h _ hh
   exact ⟨a.bred (Drum.normal q) hh, fun _ _ =>
     a.bar (Drum.normal q) hh (M.dualPacket_le ..)⟩
@@ -87,13 +93,15 @@ private lemma compares (hz : Horizontal M) (t : Translation.At M Ps C)
     (M.apart xy.apart.fr xx yy) (M.apart xz.symm.apart.fr zz xx) (M.apart yz.symm.apart.fr zz yy)
     (ready xadm) (ready yadm) kle r test
 
-public theorem providesComparison [HorizontalThm] : ComparisonThm where
-  comparison Ps _ _ M _ _ _ _ f := by
-    obtain ⟨C, one, t⟩ := M.translation Ps
-    refine ⟨
-      10 ^ 93 * C,
-      fun R hR _ hp _ _ _ xy => compares (HorizontalThm.horizontal Ps M f) t ⟨one, ?_⟩ hp xy
-    ⟩
-    linear_combination (1/10^13) * hR
+public theorem comparison [AlignAPI] [LitMult.Arithmetic]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
+    (Ps : GoodSet) [W.RRegular Ps]
+    {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [M.Translates Ps]
+    : ∃ R₀ : ℝ, ∀ R ≥ R₀, ∀ p ∈ Ps, ∀ (c : ℚ) {l h : Post a},
+      l.Twin h → M.Comparable (W.place p) R c l h := by
+  obtain ⟨C, one, t⟩ := M.translation Ps
+  refine ⟨10 ^ 93 * C, fun R hR _ hp _ _ _ xy => compares horizontal t ⟨one, ?_⟩ hp xy⟩
+  linear_combination (1/10^13) * hR
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

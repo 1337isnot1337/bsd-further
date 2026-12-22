@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Algebra.Polynomial.Taylor
+import Mathlib.Algebra.Polynomial.Sequence
 public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
@@ -186,7 +187,7 @@ def spot (i : ℕ) : Slot := (i / 2, decide (i % 2 = 1))
 private def sign (i : ℕ) : K := if i % 2 = 1 then -1 else 1
 
 private lemma pivotal {i n : ℕ} (h : i ≤ n) :
-    sign i * read (spot i) (atPair (radix n : K[X])) = if i=n then 1 else 0 := by
+    read (spot i) (atPair (radix n : K[X])) = if i = n then sign n else 0 := by
   rw [read_apply,radix,map_mul,map_pow,map_pow,Pi.mul_apply,Pi.pow_apply,
     Pi.pow_apply,atPair_quad,coeff_mul_quad_pow _ _ (spot i).1 (Nat.div_le_div_right h)]
   simp only [atPair_X,sign,spot]
@@ -200,72 +201,49 @@ private lemma pivotal {i n : ℕ} (h : i ≤ n) :
 def reconstruct (d : ℕ) (w : ℕ → K) : (Bool → K[X]) →ₗ[K] K :=
   ∑ i ∈ Finset.range (d+1), w i • read (spot i)
 
-private theorem fit (hv : IsNonarchimedean v) (d : ℕ) (lo) (hl : lo ≤ d + 1)
-    : ∃ w : ℕ → K,
-      (∀ i, v (w i) ≤ 1)
-        ∧ ∀ n, lo ≤ n → n ≤ d → reconstruct d w (atPair (radix n)) = (radix n).coeff d := by
-  induction hl using Nat.decreasingInduction with
-  | self => exact ⟨fun _ => 0, by simp, by intros; omega⟩
-  | of_succ lo hlo ih =>
-    obtain ⟨w, hw, e⟩ := ih
-    let b := (radix lo).coeff d - reconstruct d w (atPair (radix lo))
-    have hb : v b ≤ 1 := by
-      unfold b
-      rw [sub_eq_add_neg]
-      refine (hv ..).trans (max_le (radix_tight hv _ _) ?_)
-      simp only [AbsoluteValue.map_neg, reconstruct, LinearMap.sum_apply, LinearMap.smul_apply,
-        smul_eq_mul]
-      exact small_sum hv _ _ (fun i _ => by
-        rw [map_mul]
-        exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hw _) (v.nonneg _)
-          (pair_radix_tight hv _ _ _))
-
-    refine ⟨fun i => w i + if i = lo then b * sign lo else 0, fun i => ?_, ?_⟩
-    · refine (hv ..).trans (max_le (hw _) ?_)
-      split
-      · rw [sign]; split <;> simpa
-      · simp
-    · intro n hn hd
-      rw [reconstruct]
-      simp only [add_smul, Finset.sum_add_distrib, ite_smul, zero_smul, Finset.sum_ite_eq',
-        Finset.mem_range, hlo, ite_true, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-      change reconstruct d w _ + _ = _
-      rw [mul_assoc, pivotal hn]
-      rcases hn.eq_or_lt with eq | hn
-      · subst n; simp [b]
-      · simp [e n hn hd, hn.ne]
+/-- The jet reads are triangular on the monic basis with signs on the diagonal,
+so they interpolate any functional bounded by one on that basis. -/
+private theorem fit (hv : IsNonarchimedean v) (n : ℕ) (L : K[X] →ₗ[K] K)
+    (hL : ∀ m, v (L (radix m)) ≤ 1) :
+    ∃ w : ℕ → K, (∀ i, v (w i) ≤ 1) ∧ ∀ m < n,
+      ∑ i ∈ Finset.range n, w i * read (spot i) (atPair (radix m)) = L (radix m) := by
+  induction n generalizing L with
+  | zero => exact ⟨0, by simp, by simp⟩
+  | succ n ih =>
+    let b := L (radix n) * sign n
+    have hb : v b ≤ 1 := by unfold b sign; split <;> simpa using hL n
+    obtain ⟨w, hw, e⟩ := ih (L - b • read (spot n) ∘ₗ atPair.toLinearMap) fun m => by
+      refine (sub_eq_add_neg (L (radix m)) _ ▸ hv ..).trans (max_le (hL m) ?_)
+      rw [v.map_neg, LinearMap.smul_apply, smul_eq_mul, map_mul]
+      exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hb (v.nonneg _)
+        (pair_radix_tight hv _ _ _)
+    refine ⟨Function.update w n b, fun i => ?_, fun m hm => ?_⟩
+    · rcases eq_or_ne i n with rfl | h <;> simp [*]
+    rw [Finset.sum_range_succ, Function.update_self]
+    rcases (Nat.lt_succ_iff.mp hm).eq_or_lt with rfl | hm
+    · rw [Finset.sum_eq_zero fun i hi => by
+        have hi := Finset.mem_range.mp hi
+        rw [pivotal hi.le, ite_eq_right hi.ne, mul_zero], pivotal le_rfl]
+      simp only [b, sign, ite_true, zero_add]
+      split <;> simp
+    · rw [Finset.sum_congr rfl fun i hi => by
+        rw [Function.update_of_ne (Finset.mem_range.mp hi).ne], e m hm]
+      simp
 
 theorem reconstruction (hv : IsNonarchimedean v) (d : ℕ)
     : ∃ w : ℕ → K,
       (∀ i, v (w i) ≤ 1)
         ∧ ∀ p : K[X], p.natDegree ≤ d → reconstruct d w (atPair p) = p.coeff d := by
-  obtain ⟨w, hw, e⟩ := fit hv d 0 (by omega)
-  suffices hall
-      : ∀ n,
-        n ≤ d + 1
-          → ∀ p : K[X], (∀ i, n ≤ i → p.coeff i = 0) → reconstruct d w (atPair p) = p.coeff d by
-    exact
-      ⟨w, hw, fun p hp => hall _ le_rfl p (fun _ hi => coeff_eq_zero_of_natDegree_lt (by omega))⟩
-  intro n hn
-  induction n with
-  | zero =>
-    intro p hp
-    rw [show p = 0 by ext; simp [hp]]
-    simp
-  | succ n ih =>
-    intro p hp
-    have hz :=
-      ih (by omega) (p - p.coeff n • radix n) (fun i hi => by
-        rw [coeff_sub, coeff_smul]
-        rcases hi.eq_or_lt with rfl | hi
-        · have hd : (radix n : K[X]).coeff n = 1 := by
-            simpa only [radix_degree] using (radix_monic (K := K) n).coeff_natDegree
-          rw [hd, smul_eq_mul, mul_one, sub_self]
-        · rw [hp i hi, coeff_eq_zero_of_natDegree_lt (p := radix n) (by rwa [radix_degree]),
-            smul_zero, sub_self])
-    rw [map_sub, map_smul, map_sub, map_smul, coeff_sub, coeff_smul, e n (Nat.zero_le _) (by omega)]
-      at hz
-    exact sub_left_inj.mp hz
+  obtain ⟨w, hw, e⟩ := fit hv (d + 1) (lcoeff K d) fun m => radix_tight hv m d
+  refine ⟨w, hw, fun p hp => ?_⟩
+  let S : Sequence K := ⟨radix, fun n => by
+    rw [degree_eq_natDegree (radix_monic n).ne_zero, radix_degree]⟩
+  have span := S.span_degreeLE (m := d) fun n _ => by
+    simp [show (S n).leadingCoeff = 1 from radix_monic n]
+  refine LinearMap.eqOn_span (f := reconstruct d w ∘ₗ atPair.toLinearMap) (g := lcoeff K d) ?_
+    (span ▸ mem_degreeLE.mpr (natDegree_le_iff_degree_le.mp hp))
+  rintro _ ⟨m, hm, rfl⟩
+  simpa [reconstruct] using e m (Nat.lt_succ_of_le hm)
 
 def pulse (a : Slot) : Bool → K[X] := fun b => if a.2 = b then X ^ a.1 else 0
 

@@ -2,9 +2,11 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Vapor
-public import OAI.NumberTheory.RankCircuits.XL.GK.Envelope
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Spec
+public import OAI.NumberTheory.RankCircuits.XL.GK.Exposure
+public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
 import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Tributary
+import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
+import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
 
 @[expose] public section
 noncomputable section
@@ -17,7 +19,7 @@ open scoped Topology
 open Analytic
 
 /-- Kummer capacity and local constraints give a Sea. -/
-theorem rain [Chebot] [Germs] [Sparks] [GK.Envelope] [Fiber.Spec] : Sea := by
+theorem rain [Chebot] [Germs] [Sparks] : Sea := by
   classical
   constructor
   intro p b
@@ -29,10 +31,12 @@ theorem rain [Chebot] [Germs] [Sparks] [GK.Envelope] [Fiber.Spec] : Sea := by
   have map := b.vapor_bridge
   constructor
   · intro q h
-    obtain ⟨n, c⟩ := Fiber.Spec.holds p q h.symm
+    obtain ⟨n, c⟩ := Fiber.spec p q h.symm
     exact ⟨n, c.submodule b.vapor map.shift eq vapor_torsion map.injective map.image⟩
   · intro U hU B hB hBp
-    obtain ⟨C, bound⟩ := GK.Envelope.bound p U hU B hB 0
+    let := Quasi.weighted
+    let := Analytic.candles
+    obtain ⟨C, bound⟩ := GK.envelope p U hU B hB 0
     refine ⟨C, ?_⟩
     intro m T good
     have hN : 3 ≤ B * p.val ^ m := by

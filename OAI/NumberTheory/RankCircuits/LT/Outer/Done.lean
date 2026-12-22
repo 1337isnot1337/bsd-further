@@ -18,7 +18,7 @@ open Sys Auto Classic Analytic
 /-- LT and ancillary XL inputs supply Seed's analytic extension interface. -/
 theorem doneMight
     [Chebot] [Scout] [CFT.Global] [Lyric] [Descent] [Lantern] [Germs] [Sparks]
-    [Cofree] [Width] [Fiber.Spec]
+    [Width]
     : Might :=
   peak.plateau.satellite.tepee.might
 
