@@ -136,6 +136,12 @@ The first draft of a calculation may use different notation from its review. A l
 - [Common occurrence of many primes in one Kummer denominator](notes/incidence-character-pencil-modular-support.md)
 - [The nonconstant Kummer projections at the pole of the torsor test](notes/incidence-character-pencil-modular-projections.md)
 - [Selecting finite congruence images with two primes](notes/incidence-character-pencil-modular-selectors.md)
+- [The rational dyadic test on sparse nonnegative coefficients](notes/incidence-character-pencil-modular-rational.md) (draft)
+- [Completing two arrays of point differences](notes/incidence-character-pencil-modular-divisors.md) (draft)
+- [A prime average for global completions and torsors supported at one prime](notes/incidence-character-pencil-modular-completions.md) (draft)
+- [Growing odd levels in the prime test for global torsors](notes/incidence-character-pencil-modular-uniform.md) (draft)
+- [Odd prime-power Selmer groups from a dual-row field](notes/incidence-character-pencil-modular-class-field.md) (draft)
+- [A point and a dual row at every odd prime](notes/incidence-character-pencil-modular-incidence.md) (draft)
 
 ## Plane cubic congruences
 

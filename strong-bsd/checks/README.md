@@ -817,6 +817,31 @@ Run with the standard library of Python 3.10 or later and assertions enabled.
 
 The [prime density](../notes/incidence-character-pencil-modular-density.md) and [composite moduli](../notes/incidence-character-pencil-modular-support.md) checks bound finite matrix averages and test rational points in finite groups. In particular 37 and 43 can each divide a denominator, though their product cannot. The [character calculation](../notes/incidence-character-pencil-modular-projections.md) checks conditional determinant averages and the maxima over all fifteen nontrivial characters modulo two. The [subgroup calculation](../notes/incidence-character-pencil-modular-selectors.md) tests single primes at levels two and five and pairs at level two. The density limits and the selection theorem for general levels require the proofs in the notes.
 
+### Prime tests and the two incidence fields
+
+Run in this directory with Python 3.10 or later and assertions enabled. All six programs use the standard library.
+
+```sh
+(
+  set -eu
+  for test in rational divisors completions uniform class-field incidence
+  do
+    python3 -B "incidence-character-pencil-modular-$test-check.py"
+  done
+)
+```
+
+| Calculation | Scope of the test |
+| --- | --- |
+| [Sparse coefficients](../notes/incidence-character-pencil-modular-rational.md) | Finite normalizations and numerical Taylor comparisons. |
+| [Completing point differences](../notes/incidence-character-pencil-modular-divisors.md) | Local separation and multiplicities in finite models. |
+| [Prime averages](../notes/incidence-character-pencil-modular-completions.md) | Character sums, orbit averages and primitive rows. |
+| [Growing levels](../notes/incidence-character-pencil-modular-uniform.md) | Stabilizers at levels 3, 5, 9 and 15 and 81 tests of the product estimate. |
+| [Dual rows](../notes/incidence-character-pencil-modular-class-field.md) | A degree-eight field and local primitivity at odd primes through 5,000. |
+| [Point and row incidence](../notes/incidence-character-pencil-modular-incidence.md) | The two compositions, ranks and local polynomial tests at the ten odd primes through 31. |
+
+The finite calculations leave the analytic estimates and the passage to Selmer groups for review. In particular, the wider range of growing levels assumes the stated hypothesis on Dedekind zeta functions.
+
 ## Plane cubic congruences
 
 Use Python 3.10 or later from this directory, with assertions enabled. All six programs use the standard library.
