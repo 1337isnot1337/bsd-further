@@ -109,7 +109,7 @@ namespace Form
 private def widthOf (p : Vec) : Nat :=
   p.fold (fun m _ r => max m (max r.num.natAbs.log2 r.den.log2)) 0
 
-def fits (x : Form) : Bool := x.width ≤ 8192 && x.degree ≤ 500000000 && x.poly.size ≤ 512
+def fits (x : Form) : Bool := x.width ≤ 8192 && x.degree ≤ 500000000
 
 private def binary
     (f : FieldCtx) (name : Name) (v : Var) (x y : Form) (h : Expr) (p : Vec) (d : Nat)
@@ -208,17 +208,20 @@ def init (s : Sheet) : CoreM Atlas := do
   let mut powers : Std.HashMap Nat (Var × Nat × Expr) := {}
   for r in s.p.mag do
     if let .eq (.pow x v n h) := r then powers := powers.insert v.idx (x, n, h)
+  -- Pool the allowance of 512 monomials per input term. A large sum should
+  -- keep its linear relation when its summands used only a few monomials.
+  let mut spare := 0
   for v in s.p.vars[2:] do
-    if let some r := s.recipes[v.idx]? then
-      if let some x := a.step f v r then
-        if x.fits then
-          a := a.push x
-          continue
-    else if let some (x, n, h) := powers[v.idx]? then
-      if let some x := Form.pow? f v a.forms[x.idx]! n h then
-        if x.fits then
-          a := a.push x
-          continue
+    let form :=
+      if let some r := s.recipes[v.idx]? then a.step f v r
+      else if let some (x, n, h) := powers[v.idx]? then Form.pow? f v a.forms[x.idx]! n h
+      else none
+    if let some x := form then
+      if x.fits && x.poly.size ≤ spare + 512 then
+        spare := spare + 512 - x.poly.size
+        a := a.push x
+        continue
+    spare := spare + 511
     a := a.pushAtom f v
   return a
 

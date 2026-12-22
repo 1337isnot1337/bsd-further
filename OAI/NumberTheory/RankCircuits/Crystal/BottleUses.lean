@@ -19,7 +19,6 @@ open Series Sheet Deck
 local notation "G" => Grid J.d
 
 open Brew Spectral
-open scoped SumMist
 
 lemma tight_iff (x : J.K) : r.p.Tight 0 (J.incl x) ↔ ‖r.emb x‖ = 1 := by
   rw [r.p.teq,← J.fin_incl r.emb]; rfl
@@ -91,7 +90,13 @@ theorem tilt (span : r.Span U)
     (by change 5 < J.d^2; spade [span]) (r.pin.shift a)
   refine (((h.add (fr_c b)).pow j).inflate ?_).congr fun t => ?_
   · rw [add_zero]; constructor <;> simp only [Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
-    all_goals spade [span,ha,hb,hj]
+    all_goals
+      have hj' : j ≤ U^2 := by omega
+      calc
+        _ ≤ U^2 * (5*U + U^100) := by gcongr
+        _ ≤ U^110 := by
+          ring_nf
+          linarith only [span.reach 109 3, span.reach 109 102, span.absorb 109, Nat.zero_le (U^109)]
   · simp only [map_pow,Pi.pow_apply,Pi.add_apply,e,mul_pow]
 
 end Winter

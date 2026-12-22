@@ -8,8 +8,8 @@ public meta import OAI.NumberTheory.RankCircuits.XTrop.Logs
 Exact linear theory on signed valuations (different from Logs,
 theory of multiplicative constraints on the valuations).
 
-Each expression is a linear combination of moments. As in trop,
-LP at one magnitude level will detect violated tropical constraints
+Each expression is a linear combination of moments. A linear program at
+one magnitude level detects violated tropical constraints
 from (possibly non-obvious) rational linear dependencies.
 
 Given tentative valuation of each bridge term, we can process magnitude

@@ -91,7 +91,7 @@ private theorem same_k {f : ℝˢ → ℝˢ → ℝˢ} (mf : ∀ x y, G.Mod (f x
   unfold CellMass.Same
   apply forall₃_congr
   intro x y c
-  rtrop +ring [mf x y,k.val*((G.res (f x y)).val - f x y)]
+  rtrop [mf x y,k.val*((G.res (f x y)).val - f x y)]
 
 /-- Proportionality transfer from vertical to horizontal and back. -/
 theorem Split.proportional (u : P.Split g U) (p : P.On s.a s.b) (hs : s.Warm g G)
@@ -112,7 +112,7 @@ theorem hl_slice_top (p : P.Sized s k) (hs : s.Warm g G) {x y : ℝˢ} (c : s.Ce
   intro x y c
   change (P.slice x y).rank.val =ₐ[g.v] _
   rw [p.rank c]
-  rtrop +ring [k.val*((G.res (s.muOn x y)).val - s.muOn x y)]
+  rtrop [k.val*((G.res (s.muOn x y)).val - s.muOn x y)]
 
 theorem hl_top (p : P.Sized s k) (hs : s.Warm g G) :
     (P.hl s ⊤).val =ₐ[g.v] k.val * s.nu := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Output
 
@@ -66,7 +67,7 @@ theorem stable {v w v' w' : Temp I} {A : Scale} (card : A.Mod (hcard I))
   rcases lip_sq v w v' w' with h | ⟨i,h⟩
   · trop
   · rw [sq_sub_sq,sq_sub_sq] at h
-    trop +ring [mv i,mw i,ev i,ew i,hlog_two,nn v w,nn v' w']
+    trop [mv i,mw i,ev i,ew i,hlog_two,nn v w,nn v' w']
 
 end Sigma
 end OAI.NumberTheory.RankCircuits.XTR

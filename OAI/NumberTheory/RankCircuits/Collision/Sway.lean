@@ -40,7 +40,7 @@ def sway : Dither G lane where
       reval_res _ (by legal) m]
     change G.res (hexpect _ _) - rexpect _ (fun _ => (1: G.R) / 3) ≺ _
     rw [u_mean_sq,rexpect_const (HDist.unif lane) (1/3 : G.R)]
-    rtrop +ring
+    rtrop
 
 
 lemma sway_jit (x) : HasSt ((sway G).u x) (jit x) := by

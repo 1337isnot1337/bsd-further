@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Split
@@ -114,7 +115,7 @@ theorem split_cost (H : Levy V)
       rfl
     obtain ⟨_,_,e⟩ := c (by trop -triggers only [rate U,u])
     rw [fee] at e
-    trop +ring -triggers only [rate U,l,r,e]
+    trop -triggers only [rate U,l,r,e]
 
 end Pencil
 end Book.Label

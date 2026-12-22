@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -205,7 +206,7 @@ theorem Best.congr (hm : w.Best A M) (h : t.h.Tiny (M.delta N)) : w.Best A N := 
   have p := hm.price_eq
   unfold toll at *
   unfold Sub.delta at h
-  rtrop +ring only [p,h,q.nn,q.le_one,A.leak_triangle M N,A.leak_triangle N M,
+  rtrop only [p,h,q.nn,q.le_one,A.leak_triangle M N,A.leak_triangle N M,
     M.dim_le_add_leak N,N.dim_le_add_leak M, q.c * (M.dim-N.dim)]
 
 end Wheel

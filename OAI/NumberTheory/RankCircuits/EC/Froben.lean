@@ -61,7 +61,7 @@ lemma rho_froben {P} (hp : P ∈ J.full) : E.rho w (F P) = E.rho w P := by
   have hx : v (E.T.x (F P)) = v (E.T.x P) := by
     rw [E.auto_x]
     exact J.froben_isometry clean hg (J.x_mem hp)
-  mist only [hx, E.rho_x w pn,E.rho_x w fn]
+  lcash only [hx, E.rho_x w pn,E.rho_x w fn]
 
 lemma reduce_froben {P} (hp : P ∈ J.full) :
     (good).reduce (J.fin V) (F P) = (good).frob ((good).reduce (J.fin V) P) := by
@@ -95,7 +95,7 @@ omit clean hg in
 lemma v_coeff_map (V : FinEmb J.K p) (A : ℤ[X]) (n : ℕ) :
     (World.fin (J.fin V)).v ((A.map (Int.castRingHom ℂ)).coeff n) ≤ 1 := by
   rw [coeff_map,Int.coe_castRingHom]
-  mist only
+  cash only
 
 omit clean hg in
 lemma eval_mem_int {x} (hx : x ∈ J.S) (A : ℤ[X]) :
