@@ -121,8 +121,4 @@ structure Valid (η : ℝ) : Prop where
 
 end Frame
 
-/-- In positive dimension: finite frame existence if the next dimension has no flat. -/
-class FrameAPI : Prop where
-  orientation (k : ℕ) : 1 ≤ k → ¬ Flat (k + 1) → ∀ η : ℝ, 0 < η → ∃ f : Frame k, f.Valid η
-
 end OAI.NumberTheory.HeckeWeil.Flats.Euc

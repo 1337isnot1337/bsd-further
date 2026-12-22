@@ -25,12 +25,4 @@ structure Mesh (N d : ℕ) where
   -/
   center (p : Price ℚ (Fin N)) : (∀ i x, p.d x (step i x) ≤ 1) → ∃ y, (𝔼 x, p.d y x) ≤ 3
 
-/--
-Under flat failure, arbitrarily large power-of-two meshes with arbitrarily small degree
-exponent.
--/
-class MeshAPI : Prop where
-  mesh (k : ℕ) (k0 : 0 < k) (fail : ¬ Flat k) (r : ℕ) (r0 : 0 < r) (start : ℕ)
-    : ∃ e ≥ start, ∃ d : ℕ, d ^ r ≤ 2 ^ e ∧ Nonempty (Mesh (2 ^ e) d)
-
 end OAI.NumberTheory.HeckeWeil.Flats.Euc
