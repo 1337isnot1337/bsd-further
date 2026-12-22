@@ -90,10 +90,6 @@ theorem tendsto_center_expand_fst
       l (𝓝 (S.spreadVol B D₀)) :=
   S.tendsto_center_expand B hD (fun _ => Prod.fst) (fun _ => .inr (by simpa))
 
-/-- Late volume laws (and earlier laws) from raw laws. -/
-class MatrixService : Prop where
-  proveMatrix {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws] : S.MatrixLaw
-
 end Sky
 
 end OAI.NumberTheory.BSD.RADCOM.C09

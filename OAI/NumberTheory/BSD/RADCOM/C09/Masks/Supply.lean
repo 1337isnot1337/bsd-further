@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Star.MaskService
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Masked
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
@@ -141,17 +143,19 @@ private lemma ready
   algebra d w c u := (h.normal d w).diag (h.normal c u).toBasic
   clear_diag d w c u := (h.normal d w).clear_diag (h.normal c u).toInput
 
-public theorem service
+/-- Tapes and masks, prior to second-generation kernels. -/
+public theorem masks
     [Sheet.UPTheory] [Coh.Pan.Theory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory]
     [C08.AlgebraTheory] [C08.RectangleTheory] [C08.StarTheory.{0}] [SoftHard.Service.{0}]
-    : Weaver.MaskService where
-  masks _ R _ _ _ _ _ := by
-    obtain ⟨L, b, reels⟩ := supply R
-    have h : L.Normal R := ⟨fun d w => ⟨(b w).tag d, rfl⟩⟩
-    have := ready h
-    choose m good using fun w => ideal h (fun n => (reels w n).some)
-    let L' := { L with maskBase := m }
-    have h' : L'.Normal R := ⟨h.normal⟩
-    exact ⟨L', b, h', ready h', Ideal.install (fun w => (b w).toBasic) m good⟩
+    {W : Coh} [W.Core] [W.Scaled] [W.Dense] [W.Trimmed] [W.Monster]
+    {G : QGroup} (R : Rotor W G) [R.Law] [R.HasTapes]
+    : ∃ (L : Weaver W G), (∀ w, (L.base w).Normal R) ∧ L.Normal R ∧ L.Ready ∧ L.Masked := by
+  obtain ⟨L, b, reels⟩ := supply R
+  have h : L.Normal R := ⟨fun d w => ⟨(b w).tag d, rfl⟩⟩
+  have := ready h
+  choose m good using fun w => ideal h (fun n => (reels w n).some)
+  let L' := { L with maskBase := m }
+  have h' : L'.Normal R := ⟨h.normal⟩
+  exact ⟨L', b, h', ready h', Ideal.install (fun w => (b w).toBasic) m good⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09.Masks

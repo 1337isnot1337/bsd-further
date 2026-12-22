@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Star.BaseService
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Statement
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
@@ -201,10 +203,14 @@ private lemma Rich.mixed (r : Rich L p) [FreeUl U]
 
 end Mixed
 
-public theorem baseService [C08.StarTheory.{0}] [C08.PriceTheory] [C08.CoreTheory] [Pan.Theory]
-    : BaseService := by
-  constructor
-  intro W _ _ _ _ _ G hG R _ _ a ha hb L hbase hn hr
+/-- Volume and second-generation kernels from fixed tapes. -/
+public theorem exists_sky_link
+    [C08.StarTheory.{0}] [C08.PriceTheory] [C08.CoreTheory] [Pan.Theory]
+    {W : Coh} [W.Core] [W.Scaled] [W.Dense] [W.Trimmed] [W.Monster]
+    {G : QGroup} (hG : G.Full) (R : Rotor W G) [R.Law] [R.HasTapes]
+    {a : ℕ} (ha : 0 < a) (hb : Energy.PacketBound a R.price.cost)
+    (L : Weaver W G) (hbase : ∀ w, (L.base w).Normal R) (hn : L.Normal R) (hr : L.Ready)
+    : ∃ z, ∃ (S : Sky G a), Link { L with second := z } R S ∧ S.Basic := by
   let U := Ultrafilter.of (atTop : Filter ℕ)
   have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
   obtain ⟨z, p, r⟩ := obtain_rich U hn hbase

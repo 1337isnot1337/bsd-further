@@ -74,8 +74,4 @@ export CenterLaw
   (center_mono rate_mono secant_cov deriv_center rate_le center_sub_le
     eventually_probeLoss_le)
 
-/-- Centering and first variation from the raw volume laws. -/
-class CenterService : Prop where
-  proveCenter {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws] : S.CenterLaw
-
 end OAI.NumberTheory.BSD.RADCOM.C09.Sky
