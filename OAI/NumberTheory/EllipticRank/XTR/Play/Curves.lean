@@ -27,7 +27,7 @@ theorem hotSoft {p : G.R}
     (hot G a s m n).Gentle p 1 where
   lip := by
     intro x y lt; dsimp [hot]
-    trop +ring only [lt,htail_lip s (y+a) s (x+a)]
+    trop only [lt,htail_lip s (y+a) s (x+a)]
   small := by trop
   zero := by dsimp [hot]; trop [m,n]
 
@@ -43,7 +43,7 @@ theorem slopeSoft {p : G.R}
     (slope G a s m n).Gentle p 1 where
   lip := by
     intro x y lt; dsimp [slope]
-    trop +ring only [lt,howe_lip s (y+a) s (x+a)]
+    trop only [lt,howe_lip s (y+a) s (x+a)]
   small := by trop
   zero := by dsimp [slope]; trop [m,n]
 

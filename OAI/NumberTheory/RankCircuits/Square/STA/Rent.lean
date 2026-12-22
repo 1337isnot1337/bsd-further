@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.STA.Ascend
@@ -128,7 +129,7 @@ private theorem byCosts {a b c d v w : ℝˢ}
 omit a in
 private theorem spread {x y n k : ℝˢ} {G : Scale} (h : k =ₐ[G.v] y - x) (hn : G.Mod n) :
     x*n =ₐ[G.v] y*n - k*n := by
-  trop +ring [(k - (y - x))*n]
+  trop [(k - (y - x))*n]
 
 theorem rent_mono (b : z.Ticket s y j) (h : x ≤ y) :
     a.rent ≤ₐ[z.r.v] b.rent := by

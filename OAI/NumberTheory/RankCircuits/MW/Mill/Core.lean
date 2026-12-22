@@ -135,7 +135,7 @@ theorem score_stop {t D U} (best : z.Best t U) (u : z.a.Cheap U) (d : z.s.Cheap 
   have step := summed[avg] (z.sheet_step best u d j)
   unfold score R L at *
   atom_sum at h step ⊢
-  trop +ring only [h, step]
+  trop only [h, step]
 
 theorem sweep {t U V} (best : z.Best t U) (u : z.a.Cheap U) (v : z.a.Cheap V)
     (h : U ≤ V) :

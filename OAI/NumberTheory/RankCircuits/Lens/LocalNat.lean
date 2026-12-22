@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Range
@@ -39,8 +40,8 @@ theorem telescope_nat {f : ℕˢ → G.R} (hG : g ≤ G)
   obtain ⟨i, e, low⟩ := lf.nat_step p (by trop)
   have s : x ≤ₐ[g.v] (f (i+1) - f i).val := by rtrop [step i e]
   have nn : (0 : ℝˢ) ≤ n := by standardize; positivity
-  have s' : n*x ≤ₐ[g.v] (n : ℝˢ) * (f (i+1) - f i).val := by trop +ring [(n : ℝˢ)*(x - (f (i+1)-f i).val)]
-  rtrop +ring [((n : ℝˢ) - (G.res n).val)*(f (i+1)-f i).val]
+  have s' : n*x ≤ₐ[g.v] (n : ℝˢ) * (f (i+1) - f i).val := by trop [(n : ℝˢ)*(x - (f (i+1)-f i).val)]
+  rtrop [((n : ℝˢ) - (G.res n).val)*(f (i+1)-f i).val]
 
 /-- Detecting a slope from linear envelopes by iteration. -/
 theorem slope_upper {f : ℕˢ → G.R} (hG : g ≤ G)
@@ -88,10 +89,10 @@ theorem slope_sandwich {f : ℕˢ → G.R} (hG : g ≤ G)
     a.val ≤ₐ[g.v] x.val ∧ x.val ≤ₐ[g.v] b.val := by
   constructor
   · apply slope_lower (f:=f) hG cm
-    · intro n m; rtrop +ring [bound n m,((n : ℝˢ)-(G.res n).val)*a.val]
+    · intro n m; rtrop [bound n m,((n : ℝˢ)-(G.res n).val)*a.val]
     · intro n m; rtrop [step n m]
   · apply slope_upper (f:=f) hG dm
-    · intro n m; rtrop +ring [bound n m,((n : ℝˢ)-(G.res n).val)*b.val]
+    · intro n m; rtrop [bound n m,((n : ℝˢ)-(G.res n).val)*b.val]
     · intro n m; rtrop [step n m]
 
 end OAI.NumberTheory.RankCircuits.NSA

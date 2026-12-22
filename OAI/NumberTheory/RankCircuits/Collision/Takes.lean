@@ -70,7 +70,7 @@ private lemma tag_sq_transfer {G : Scale} {x : ℝ} {y : G.R} (h : G.ofReal x �
   rw [St.cast_mul,St.cast_pow]
   have c : 0 ≤ G.ofReal s^2 ∧ G.ofReal s^2 ≼ 1 := by rtrop
   generalize (G.ofReal s)^2 = a at *
-  trop +ring only [h,c,a*(G.ofReal x-y)]
+  trop only [h,c,a*(G.ofReal x-y)]
 
 lemma take_bound (tk : R.Ticketed (L.chart R.dial e) L.d j (leg.edges e).1) :
     z.main.G.ofReal (L.d.load j ^ 2 *

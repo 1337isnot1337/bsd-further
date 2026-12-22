@@ -116,7 +116,7 @@ theorem value (r : z.Resonates g P X) :
     intro k
     unfold l d; split_ifs <;> subst_vars <;> ring
   rw [u]
-  trop +ring only [s b i j]
+  trop only [s b i j]
 
 end Resonates
 

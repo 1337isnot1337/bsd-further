@@ -30,7 +30,7 @@ theorem outlook_round (x : X.box amplitude) (y : Y.box amplitude)
     ((x.fits mist_cap).map (fall z s)) (mist_G z)
   simp only [outlook,CutMap.map_round]
   unfold rise fall at k
-  trop +ring -triggers only [k]
+  trop -triggers only [k]
 
 theorem outlook_cool (x : X.box amplitude) (y : Y.box amplitude)
     (h : ((rise z s).map Y).Hazy mist ((rise z s).map Y'))
@@ -40,7 +40,7 @@ theorem outlook_cool (x : X.box amplitude) (y : Y.box amplitude)
     ((x.fits mist_cap).map (fall z s)) (mist_G z)
   unfold rise fall at k
   unfold outlook
-  trop +ring -triggers only [k,cheap]
+  trop -triggers only [k,cheap]
 
 theorem cool_low (g : Grain z.main.G) (l : Low s) (y : Y.Within g.lo g.hi) :
     ∃ p : g.Pick, lowCost z s (Y.round p) ≤ lowCost z s Y := by

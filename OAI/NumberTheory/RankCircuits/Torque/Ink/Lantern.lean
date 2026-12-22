@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -51,7 +52,7 @@ private lemma dryCanon (z : Archive) :
     (z.main.slot s (2*s.mu) .canon).vol ≺ flood z s := by
   have h : z.main.Live s := by trop
   have sn : s.mu * s.nu ≤ z.main.tax s := by trop [z.main.tax_covers s]
-  rtrop +ring only [r, sn, z.main.intercept_lower h,z.main.intercept_upper h,
+  rtrop only [r, sn, z.main.intercept_lower h,z.main.intercept_upper h,
     z.main.slot_vol_canon (x := 2*s.mu) h (by trop)]
 
 

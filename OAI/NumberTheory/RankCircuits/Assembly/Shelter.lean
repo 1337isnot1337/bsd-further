@@ -62,7 +62,7 @@ lemma Guard.spread (g : Guard a P c F) (n : Normal w V) :
   rw [St.cast_sub, St.cast_one]
   have j := k.mul_right_nonneg (inv_pos.mpr V.volumeUnit_pos).le (by rtrop [n.floor,t.gaps])
   simp only [Bundle.height,div_eq_mul_inv]
-  rtrop +ring only [j,t.gaps]
+  rtrop only [j,t.gaps]
 
 
 open Param

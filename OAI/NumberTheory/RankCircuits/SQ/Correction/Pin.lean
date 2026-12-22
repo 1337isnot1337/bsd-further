@@ -79,7 +79,7 @@ theorem best (hm : w.Pinned d A M) (hd : t.h.Mod d) : w.Best A M := by
   change w.price A = w.cost A N at e
   have p := hm N
   unfold obj at p
-  rtrop +ring only [hd,p,e,P.mod_total,hm.still.cost_eq A,w.price_le_cost A M,
+  rtrop only [hd,p,e,P.mod_total,hm.still.cost_eq A,w.price_le_cost A M,
     M.dim_le,N.dim_le,G.res G.v * (w.cost A M - w.cost A N)]
 
 end Pinned

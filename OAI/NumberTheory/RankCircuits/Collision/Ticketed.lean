@@ -92,7 +92,7 @@ lemma Ticketed.harvest [z.main.G.Small R.dial.Arc] (tk : R.Ticketed C d j hp) :
 
   apply (s.yield C _ _ _ _ c).trans
   change _ * rexpect (HDist.unif _) W ≤ₐ[2] R.cents C (ival x) * R.point C d j (C.posted x)
-  trop +ring only [bill,c,R.cents_nn C (ival x),
+  trop only [bill,c,R.cents_nn C (ival x),
     R.cents C (ival x) * (rexpect (HDist.unif _) W - R.point C d j (C.posted x))]
 
 
