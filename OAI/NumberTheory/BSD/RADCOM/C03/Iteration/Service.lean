@@ -96,8 +96,11 @@ theorem exists_src (hz : fubiniOn.Inj z) (hc : Y.Bundle C)
 theorem Pass.relax (hz : fubiniOn.Inj z) (p : Pass A n C)
     : Deg.Relax F n.Cut (fun ω => (W ω).D (A ω)) (Y.D C) := by
   obtain ⟨l, m, B, g, r, hp⟩ := p.via
-  constructor
-  · exact Deg.relaxBdd_of_ui (p.adm.bundle.mono fun _ hi => hi.fullOn) p.adm.ui
+  refine {
+    bdd := Deg.relaxBdd_of_ui (p.adm.bundle.mono fun _ hi => hi.fullOn) p.adm.ui
+    lower := ?_
+    upper := ?_
+  }
   · intro d x t cut ev lim
     let e i := (l i).cut (fun j => d (z i j))
     have ic : ∀ᶠ i in U, (l i).Cut (fun j => d (z i j)) (e i) := by
