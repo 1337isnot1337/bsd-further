@@ -229,7 +229,8 @@ lemma cash_out (σ₀ : Arch K) (v : Flavor K) (t : ℕ+) (L : Layout S X)
         δ / t * v.mass (v.emb σ₀ ∘ R) + P < n * (δ * c) := by
     rw [H.val_eq_real _ hr, WithBot.coe_le_coe] at ra
     rw [v.tariff_mass t (lift_ne _ hr), k, WithBot.coe_le_coe] at rd
-    have f : H.real (L.pow n) (tpow T n) = n * h := by rw [QPrice.real, pow]; rfl
+    have f : H.real (L.pow n) (tpow T n) = n * h := by
+      rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real, pow]; rfl
     rw [f, div_eq_mul_one_div, mul_assoc]
     exact lt_of_le_of_lt (add_le_add (add_le_add (sub_le_sub ra le_rfl)
       (mul_le_mul_of_nonneg_left rd hδ.le)) le_rfl) cost
@@ -300,7 +301,7 @@ lemma clearing_mean : ∃ μ : Mean (Joint H σ₀ t),
     refine ⟨s,hs,Unit,inferInstance,L,1,one_ne_zero,fun _ => isIntegral_one,fun q => ?_⟩
     change payoff s L 1 q ≤ 0
     refine Finset.sum_nonpos fun v _ => ?_
-    unfold Bid.gap QPrice.real
+    unfold Bid.gap OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real
     rw [show v.emb σ₀ ∘ (1 : Unit → K) = 1 by ext; simp,
       show H.val L 1 = 0 from H.val_one L,
       show (q v).price.val L 1 = 0 from (q v).price.val_one L, sub_self]

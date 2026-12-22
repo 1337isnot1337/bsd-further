@@ -128,7 +128,7 @@ lemma raw_eq (ω) :
   have ne : (delta : (s → Bit) → v.L) ≠ 0 := by
     intro h; simpa [delta] using congrFun h 0
   let : DecidableEq (↥s) := fun _ _ => Classical.propDecidable _
-  rw [raw, sync_as, QPrice.real_tpi _ _ (fun _ => ne)]
+  rw [raw, sync_as, OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.real_tpi _ _ (fun _ => ne)]
   simp_rw [A.base_shift sy]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.card_eq_fintype_card]
   rw [show delta = shared s Bit v.L from by ext; simp [delta, shared]]

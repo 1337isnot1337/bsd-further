@@ -128,15 +128,15 @@ def scalePow
   ultra := hv.1
   val_eq_bot := scaleBot_eq_bot.trans p.val_eq_bot
   val_tmul _ _ _ _ := by rw [p.val_tmul, scaleBot_add]
-  val_smul L c t := by rw [p.val_smul, scaleBot_add, hv.2]
+  val_smul L c t := by rw [p.val_smul, scaleBot_one, scaleBot_add, hv.2, scaleBot_one]
   mono_kernel hf hi h :=
     scaleBot_mono hr.le
       (p.mono_kernel hf
         (by
-          intro i
+          intro x y
           rw [← logBot_le_logBot (v.nonneg _) zero_le_one, ← scaleBot_le_scaleBot hr, hv.2,
             logBot_one, scaleBot_zero, ← logBot_one]
-          exact logBot_mono (v'.nonneg _) (hi i))
+          exact logBot_mono (v'.nonneg _) (ColumnBound.true_iff.mp (hi x) y))
         h)
   width_nonneg _ hs := mul_nonneg hr.le (p.width_nonneg _ hs)
   width_singleton a := by simp [p.width_singleton]

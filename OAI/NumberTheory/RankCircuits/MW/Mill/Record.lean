@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Mill.Length
@@ -69,7 +70,7 @@ theorem chi_past :
     nth_rw 2 [avg_avg z.pairPart]
     focus_sum; intro i; focus_sum
     exact z.parts i
-  rw [← h]; tally_cash only
+  rw [← h]; atom_sum; cash only
 
 theorem past_size (i k) : z.pastCharge i k ≼ₐ[z.b] 1 := by
   unfold pastCharge; split <;> trop

@@ -97,7 +97,7 @@ theorem hom_trans (v : Y ≃ₕ Z) : (u.trans v).hom = v.hom.comp u := rfl
   ext x; simpa using (refl X).symm_apply_apply x
 
 @[simp] theorem symm_trans (v : Y ≃ₕ Z) : (u.trans v).symm = v.symm.trans u.symm := by
-  ext z; apply (u.trans v).injective; rw [apply_symm_apply]; simp
+  ext z; apply (u.trans v).injective; simp
 
 
 @[simp] theorem refl_trans : (refl X).trans u = u := by ext; simp
@@ -246,22 +246,20 @@ theorem hom_one : (1 : X.Aut).hom = 1 := rfl
 theorem hom_mul (u v : X.Aut) : (u*v).hom = u.hom * v.hom := rfl
 
 def unitsEquiv (X : C.Obj) : X.Aut ≃* X.Endˣ where
-  toFun u := ⟨u,u.symm, by ext; simp, by ext; simp⟩
+  toFun u := ⟨u, u.symm, congrArg hom u.symm_trans_self, congrArg hom u.self_trans_symm⟩
   invFun a := ⟨a, Hom.bijective_of_inverse ↑a⁻¹
-    (fun x => by rw [← Hom.mul_apply]; simp) (fun x => by rw [← Hom.mul_apply]; simp)⟩
+    (by simp [← Hom.mul_apply]) (by simp [← Hom.mul_apply])⟩
   left_inv _ := hom_injective rfl
   right_inv _ := Units.ext rfl
-  map_mul' a b := by apply Units.ext; exact hom_mul a b
+  map_mul' _ _ := Units.ext rfl
 
 @[simp] theorem coe_unitsEquiv (u : X.Aut) : (unitsEquiv X u : X.End) = u.hom := rfl
 @[simp] theorem hom_unitsEquiv_symm (a : X.Endˣ) : ((unitsEquiv X).symm a).hom = a := rfl
 
 end Obj.Iso
 
-theorem Hom.isUnit_iff {f : X.End} : IsUnit f ↔ f.Bijective := by
-  constructor
-  · rintro ⟨a,rfl⟩
-    exact ((Obj.Iso.unitsEquiv X).symm a).bijective
-  · intro h; exact ⟨Obj.Iso.unitsEquiv X ⟨f,h⟩,rfl⟩
+theorem Hom.isUnit_iff {f : X.End} : IsUnit f ↔ f.Bijective :=
+  ⟨fun h => ((Obj.Iso.unitsEquiv X).symm h.unit).bijective,
+   fun h => (Obj.Iso.unitsEquiv X ⟨f, h⟩).isUnit⟩
 
 end OAI.NumberTheory.RankCircuits.HX

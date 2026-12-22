@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.CoeffField
 
@@ -46,8 +47,8 @@ lemma shift (t : Grid J.d) (y) :
   have h : pr (J.d • t.up) = 0 := by rw [map_nsmul]; exact t.up_mem
   unfold detect W
   rw [smul_add,E.T.psi_period h,E.T.psi_period h,E.T.sec_X.per h,phase.add_right,
-    phase.neg_left,phase.nsmul_left,phase_swap x.up t.up,Grid.chi_def,pow_mul]
-  mon_eq
+    phase.neg_left,phase.nsmul_left,phase_swap x.up t.up,Grid.chi_def,pow_mul,inv_pow]
+  field_simp
 
 lemma W_sec : E.T.Sec (deg J) 0 (W J x) := by
   have h : pr (-(J.d • x.up)) = 0 := by

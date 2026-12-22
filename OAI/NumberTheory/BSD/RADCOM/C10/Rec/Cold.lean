@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetCalculus
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -88,7 +88,8 @@ lemma M_eq {Z} (h : Z ∈ f.arc) (x : QCol D) :
     s.M (f.res Z)⁻¹ (f.c • x) = (f.N Z).quad x := by
   rw [f.inv_res h]
   unfold N Kit.M
-  hmat [f.c_pos]
+  simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
+  field_simp [f.c_pos.ne']
 
 /-- The candidate derivative matrix of the returned template. -/
 def Q (Z) (P : HMat D) :=
@@ -124,7 +125,7 @@ lemma bare [s.CostLimit] {Z P} (h : Z ∈ f.arc)
   have e : (f.Q U Z P).quad x =
       f.m Z * (-(P.quad (f.L Z * x))) - (f.N Z).quad x * f.w U Z := by
     unfold Q
-    hmat
+    simp only [HMat.quad, qmat_simp, QMat.mul_assoc]; ring
   rw [e] at hb
   obtain ⟨r,hr,hb'⟩ := ((eventually_ge_atTop 0).and
     ((v.sub_const _).eventually (lt_mem_nhds hb))).exists
@@ -146,7 +147,7 @@ lemma deriv_ψ {Z} (h : Z ∈ f.arc) (Y) :
   apply HasDerivAt.sub_const
   convert! v using 1
   unfold L
-  hmat
+  apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]
 
 lemma deriv_m {Z} (h : Z ∈ f.arc) (Y) :
     HasDerivAt (fun r : ℝ => f.m (Z + r • Y))
@@ -156,7 +157,7 @@ lemma deriv_m {Z} (h : Z ∈ f.arc) (Y) :
   have v := hr.hmat_det (by simpa using (f.res_pos h).isUnit)
   rw [zero_smul, add_zero, f.inv_res h] at v
   rw [show ⟪(f.c^2)⁻¹ • (f.H Z)⁻¹, (f.c^2) • -Y⟫ = -⟪(f.H Z)⁻¹,Y⟫ by
-    rw [real_inner_smul_left, real_inner_smul_right, inner_neg_right]; qmat [f.c_pos]] at v
+    rw [real_inner_smul_left, real_inner_smul_right, inner_neg_right]; field_simp [f.c_pos.ne']] at v
 
   have w := (v.pow s.a).mul_const f.d.W.rk⁻¹
   rw [zero_smul, add_zero] at w
@@ -249,7 +250,8 @@ private lemma lsc_cov [s.CostLimit] (P : HMat D → HMat D)
     dsimp only [g,k]
     rw [Q, inner_sub_left, inner_neg_left, real_inner_smul_left,
       real_inner_smul_left, HMat.inner_cov, (hp V hv).quad,
-      show ((P V).pull (f.L V)).quad x = (P V).quad (f.L V * x) by hmat,
+      show ((P V).pull (f.L V)).quad x = (P V).quad (f.L V * x) by
+        simp only [HMat.quad, qmat_simp, QMat.mul_assoc],
       lt_neg_comm, div_lt_iff₀ (f.m_pos hv), lt_sub_iff_add_lt, neg_mul, mul_comm _ (f.m V)]
   obtain ⟨c,h1,h2⟩ := exists_between ((iff h).mp hr)
   filter_upwards [f.isOpen_arc.eventually_mem h, hg c h1, hk.eventually (lt_mem_nhds h2)]

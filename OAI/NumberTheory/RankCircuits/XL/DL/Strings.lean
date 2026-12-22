@@ -76,7 +76,7 @@ theorem big {X : G q} (h : orderOf X = n q * m q) : X.c ≠ 0 := by
   have vals (i : ℕ) : (X ^ i).a = X.a ^ i ∧ (X ^ i).c = 0 ∧ (X ^ i).d = X.d ^ i := by
     induction i with
     | zero => simp
-    | succ _ ih => simp [pow_succ, z, ih.1, ih.2.1, ih.2.2]
+    | succ _ ih => simp [pow_succ, z, ih]
   have e (y : k q) (nz : y ≠ 0) : y ^ n q = 1 := congrArg Units.val (unit_pow (Units.mk0 _ nz))
   have f : X ^ n q = upper (X ^ n q).b := by
     obtain ⟨ha, hc, hd⟩ := vals (n q)
@@ -89,8 +89,8 @@ theorem big {X : G q} (h : orderOf X = n q * m q) : X.c ≠ 0 := by
   have dv : n q * m q ∣ n q * q.val := by
     rw [← h, orderOf_dvd_iff_pow_eq_one, pow_mul, f, upper_pow]
     simp [k]
-  have lt := Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self q.val) (NeZero.pos (n q))
-  exact Nat.not_le_of_gt lt (Nat.le_of_dvd (Nat.mul_pos (NeZero.pos _) q.property.pos) dv)
+  have lt : q.val < m q := Nat.lt_succ_self q.val
+  exact Nat.not_dvd_of_pos_of_lt q.property.pos lt (Nat.dvd_of_mul_dvd_mul_left (NeZero.pos _) dv)
 
 /-- Matrix action on a column. -/
 def act (X : G q) : Module.End (k q) (k q × k q) where
@@ -104,8 +104,7 @@ theorem basis {v : k q × k q} (hv : v ≠ 0) : ∃ X : G q, act X (1, 0) = v :=
   obtain ⟨x, y⟩ := v
   by_cases h : x = 0
   · subst x
-    have nz : y ≠ 0 := fun z => hv (by cases z; rfl)
-    exact ⟨⟨0, -1, y, 0, by simpa⟩, by simp [act]⟩
+    exact ⟨⟨0, -1, y, 0, by simpa using hv⟩, by simp [act]⟩
   · exact ⟨⟨x, 0, y, 1, by simpa⟩, by simp [act]⟩
 
 namespace Strings
@@ -150,7 +149,7 @@ theorem twist_comm (i s) : Commute S.B (S.twist i s) :=
 theorem twist_index {i j : ℕ} (hi : i < m q) (hj : j < m q) {s t} (e : S.twist i s = S.twist j t)
     : i = j ∧ s = t := by
   wlog h : i ≤ j generalizing i j s t
-  · obtain ⟨rfl, rfl⟩ := this hj hi e.symm (by omega)
+  · obtain ⟨rfl, rfl⟩ := this hj hi e.symm (le_of_not_ge h)
     exact ⟨rfl, rfl⟩
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le h
   unfold twist at e
@@ -158,10 +157,7 @@ theorem twist_index {i j : ℕ} (hi : i < m q) (hj : j < m q) {s t} (e : S.twist
   have div : m q ∣ r := by
     apply S.scalar_index (t := s * t⁻¹)
     rw [map_mul, map_inv, e, mul_inv_cancel_right]
-  have : r = 0 := by
-    by_contra ne
-    have := Nat.le_of_dvd (Nat.pos_of_ne_zero ne) div
-    omega
+  have : r = 0 := Nat.eq_zero_of_dvd_of_lt div (Nat.lt_of_add_left_lt hj)
   subst r
   rw [pow_zero, one_mul] at e
   exact ⟨rfl, Units.ext (congrArg GL2.a e)⟩
@@ -171,9 +167,8 @@ theorem central_form (hx : Commute S.B X) : ∃ i < m q, ∃ s, X = S.twist i s 
     act Y (1, 0),
     by
       intro h
-      have g := congrArg (act Y⁻¹) h
-      rw [map_zero, ← act_mul, inv_mul_cancel] at g
-      simp [act] at g
+      simp [act] at h
+      exact (upper_diag h.2).1 h.1
   ⟩
   have inj {X Y} (u : Commute S.B X) (v : Commute S.B Y) (e : col X = col Y) : X = Y :=
     S.central_eq u v (v := (1, 0)) (by simp) (congrArg Subtype.val e)

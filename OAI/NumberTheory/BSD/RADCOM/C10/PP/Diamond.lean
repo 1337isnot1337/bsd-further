@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Nested
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Padding
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.PP
@@ -14,8 +14,8 @@ namespace Diamond
 
 variable {X Y : HMat I}
 
-theorem one_inv : (1 : HMat K)⁻¹ = 1 := by
-  hmat [(HMat.posDef_one (ι := K)).mul_inv]
+theorem one_inv : (1 : HMat K)⁻¹ = 1 :=
+  HMat.ext (by simpa [qmat_simp] using (HMat.posDef_one (ι := K)).mul_inv)
 
 /-- Any >=1 full covariance is realized by pins. -/
 theorem realize {C : HMat K} (h : 1 ≤ C) :
@@ -42,7 +42,8 @@ theorem compression (f : I ↪ K) (hp : P.base.PosDef) :
   have he : P.after 1 = P.floor := by rw [Pins.after, one_inv]; rfl
   refine ⟨hr, ?_⟩
   rw [← he, P.after_eq HMat.posDef_one hr]
-  hmat [QMat.select_mul_adj f.injective]
+  apply HMat.ext
+  simp only [qmat_simp, QMat.mul_assoc, QMat.select_mul_adj f.injective]
 
 variable {M : HMat I} {Z : QMat K I}
 
@@ -55,11 +56,16 @@ theorem residual (hp : P.base.PosDef)
   have hEq : P.res (1 + M⁻¹.push Z) =
       P.res 1 - M⁻¹.pull (QMat.select f * P.mat) := by
     unfold Pins.res
-    hmat [hz]
+    have hza : P.mat.adj * Z = -(P.mat.adj * (QMat.select f).adj) := by
+      simpa [qmat_simp] using congrArg QMat.adj hz
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hza, hz]
+    abel
   rw [hEq, pd_dual]
   refine ⟨hr, ?_⟩
   have hEq' : M + 1 - P.floor.select f =
-      M - (P.res 1)⁻¹.pull (QMat.select f * P.mat).adj := by hmat [he]
+      M - (P.res 1)⁻¹.pull (QMat.select f * P.mat).adj := by
+    rw [he]; apply HMat.ext; simp only [qmat_simp, QMat.mul_assoc]; abel
   rwa [← hEq']
 
 /-- Adding P over the third does not change displayed covariance. -/
@@ -70,12 +76,14 @@ theorem after (hm : M.PosDef) (hs : QMat.select f * Z = M.mat)
   let C := 1 + M⁻¹.push Z
   have he : QMat.select f * C.mat * P.mat = 0 := by
     unfold C
-    hmat [hm.mul_inv,hs,hz]
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hs,
+      QMat.mul_assoc_of_eq hm.mul_inv, hz]
   have hc : C.PosDef := HMat.posDef_one.of_le
     (le_add_of_nonneg_right (HMat.push_nonneg hm.inv.nonneg _))
   change (P.after C).select f = C.select f
   rw [P.after_eq hc hr]
-  hmat [he]
+  apply HMat.ext
+  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc3_of_eq he]
 
 /-- A reader that kills the other pins (as well as displayed anchors). -/
 def Readable (f : I ↪ K) (P Q : Pins K) : Prop :=
@@ -93,9 +101,14 @@ theorem tilt (M : HMat I) (hp : Readable f P Q) (hq : Readable f Q P) :
   obtain ⟨T,t₀,t₂,t₁⟩ := hq
   refine ⟨(QMat.select f).adj * M.mat -
     (P.mat * R + Q.mat * T).adj * (QMat.select f).adj * (M.mat + 1), ?_, ?_, ?_⟩
-  · qmat [r₀,t₀,QMat.select_mul_adj f.injective]
-  · qmat [r₁,t₁]
-  · qmat [r₂,t₂]
+  · have r0a : QMat.select f * R.adj = 0 := by simpa [qmat_simp] using congrArg QMat.adj r₀
+    have t0a : QMat.select f * T.adj = 0 := by simpa [qmat_simp] using congrArg QMat.adj t₀
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq (QMat.select_mul_adj f.injective),
+      QMat.mul_assoc_of_eq r0a, QMat.mul_assoc_of_eq t0a]
+  · simp only [qmat_simp, QMat.mul_assoc, r₁, t₁]
+    abel
+  · simp only [qmat_simp, QMat.mul_assoc, r₂, t₂]
+    abel
 
 /-- Adding P over T retains positivity and covariance. -/
 def CanAdd (f : I ↪ K) (T P : Pins K) : Prop :=
@@ -115,7 +128,12 @@ theorem third (hp : P.base.PosDef) (hq : Q.base.PosDef)
   obtain ⟨T,ht,hc⟩ := realize (le_add_of_nonneg_right (HMat.push_nonneg hm.inv.nonneg Z))
   refine ⟨T, ht, ?_, ?_, ?_⟩
   · rw [hc, ← he]
-    hmat [hm.mul_inv,hs,QMat.select_mul_adj f.injective]
+    have hsa : Z.adj * (QMat.select f).adj = M.mat := by
+      simpa [qmat_simp] using congrArg QMat.adj hs
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.select_mul_adj f.injective,
+      QMat.mul_assoc_of_eq hs, QMat.mul_assoc_of_eq hm.mul_inv, hsa]
+    abel
   · rw [CanAdd,hc]; exact ⟨hr, after hm hs zp hr⟩
   · rw [CanAdd,hc]; exact ⟨hr', after hm hs zq hr'⟩
 
@@ -192,7 +210,7 @@ theorem padded (wc : c.Weighs X) (wd : d.Weighs X)
     Ctx.pad_reader wc.free d u v σ h
   have rd : Readable c₁.incl.anc d₁.P c₁.P := by
     rw [he']
-    exact Ctx.pad_reader wd.free c v u σ (by qmat [h])
+    exact Ctx.pad_reader wd.free c v u σ (by simpa [qmat_simp] using congrArg QMat.adj h)
   have yc : (Y - c₁.P.floor.select c₁.incl.anc).PosDef := by
     rw [← wc₁.seen] at hy
     exact hy

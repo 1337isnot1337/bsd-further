@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EnoughFlat
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.RegPP
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
 
 /-!
 # Tensoring a flat-valued functor
@@ -39,6 +39,6 @@ variable [C.Ab] [F.Total] [F.PP]
 instance : (F.byLeft A h).PP := by
   have := F.exactOn_byLeft A h
   have := (F.byLeft A h).midExact_of_exactOn
-  exact regPP _
+  exact canonicalPP _
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map

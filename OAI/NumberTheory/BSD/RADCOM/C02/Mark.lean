@@ -310,3 +310,5 @@ instance baseBlocks (W : Web 𝓡) [Lat W] [Loose W] : Blocks (base W) where
   shear_elim {A} := lshear_elim (A := includeBase F τ A) (W := W)
 
 end OAI.NumberTheory.BSD.RADCOM.Mark
+
+register_simp_attr mark_simp

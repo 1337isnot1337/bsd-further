@@ -58,7 +58,7 @@ private lemma chordMatch (g : AutC) (x y : E.Match g) :
   unfold chordLift
   simp only [← map_add, ← map_sub, map_div₀, map_mul, map_pow, E.lead_ratio]
   rw [mul_mul_mul_comm, E.ratio_parallelogram]
-  mon_eq
+  field_simp
 
 lemma chord_pr (x y) :
     chord E (pr x) (pr y) =

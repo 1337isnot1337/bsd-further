@@ -38,15 +38,6 @@ lemma raw_ten (x : base W A) (y : base W B) :
 lemma raw_act (g : A ⟶ᵍ B) (x : base W A) :
     raw (g ▷ᵍ x) = rowOnly g empty ▷ᵍ raw x := rfl
 
-section
-open Lean
-
-/-- Normalize to an equality with single gate on the left. -/
-scoped macro "route_paste" : tactic =>
-  `(tactic| (simp only [pad_eq, paste_eq, raw_zero, raw_ten, raw_act]; route))
-
-end
-
 lemma paste_zero :
     paste (0 : base W A) (0 : W (B ⌢ₘ L)) = 0 := by
   rw [paste_eq, raw_zero, ten_zero, act_zero]
@@ -55,8 +46,8 @@ lemma paste_act (g : A ⟶ᵍ A') (k : B ⟶ᵍ B') (h : Hom L M)
     (x : base W A) (y : W (B ⌢ₘ L)) :
     ((g ⊠ᵍ k) ⌣ₘ h) ▷ᵍ paste x y =
       paste (g ▷ᵍ x) ((k ⌣ₘ h) ▷ᵍ y) := by
-  route_paste
-  mark_via
+  simp only [paste_eq, raw_act]; route
+  refine Route.changeGate (Frame.id _ _) (by apply equal; simp [mark_simp]) ?_
   exact act_id ..
 
 lemma paste_act_right (k : B ⟶ᵍ B') (h : Hom L M)
@@ -66,8 +57,8 @@ lemma paste_act_right (k : B ⟶ᵍ B') (h : Hom L M)
 
 lemma paste_assoc (x : base W A) (y : base W B) (z : W (C ⌢ₘ L)) :
     rowOnly (F.assoc ..) L ▷ᵍ paste (x ⊗ᵍ y) z = paste x (paste y z) := by
-  route_paste
-  mark_via ((𝓡).assoc ..)
+  simp only [paste_eq, raw_ten]; route
+  refine Route.changeGate ((𝓡).assoc ..) (by apply equal; simp [mark_simp]) ?_
   exact act_assoc ..
 
 abbrev unitLeft (A : F) : (F.unit ▣ A) ⟶ᵍ A :=
@@ -75,8 +66,8 @@ abbrev unitLeft (A : F) : (F.unit ▣ A) ⟶ᵍ A :=
 
 lemma paste_unit (y : W (B ⌢ₘ L)) :
     rowOnly (unitLeft B) L ▷ᵍ paste 0 y = y := by
-  route_paste
-  mark_via (unitLeft (B ⌢ₘ L)) using [unitLeft]
+  simp only [paste_eq, raw_zero]; route
+  refine Route.changeGate (unitLeft (B ⌢ₘ L)) (by apply equal; simp [mark_simp, unitLeft]) ?_
   unfold unitLeft
   rw [act_seq, act_swap]
   exact act_unitor ..
@@ -85,8 +76,8 @@ lemma paste_shuffle (x : base W A) (x' : base W A')
     (y : W (B ⌢ₘ L)) (y' : W (B' ⌢ₘ M)) :
     rowOnly (F.shuffle ..) _ ▷ᵍ (paste x y ⊗ᵍ paste x' y') =
       paste (x ⊗ᵍ x') (y ⊗ᵍ y') := by
-  route_paste
-  mark_via ((𝓡).shuffle ..)
+  simp only [paste_eq, raw_ten]; route
+  refine Route.changeGate ((𝓡).shuffle ..) (by apply equal; simp [mark_simp]) ?_
   exact act_shuffle ..
 
 lemma dist_paste_l (x : base W A) (y y' : W (B ⌢ₘ L)) :
@@ -98,21 +89,22 @@ lemma pad_zero : pad L (0 : base W A) = 0 := by
 
 lemma pad_act (g : A ⟶ᵍ A') (h : Hom L M) (x : base W A) :
     (g ⌣ₘ h) ▷ᵍ pad L x = pad M (g ▷ᵍ x) := by
-  route_paste
-  mark_via ((𝓡).id _ ⊠ᵍ bend _ h)
+  simp only [pad_eq, paste_eq, raw_act]; route
+  refine Route.changeGate ((𝓡).id _ ⊠ᵍ bend _ h) (by apply equal; simp [mark_simp]) ?_
   rw [act_par, act_zero, act_id]
 
 lemma pad_paste (x : base W A) (y : base W B) :
     pad L (x ⊗ᵍ y) = paste x (pad L y) := by
-  route_paste
-  mark_via ((𝓡).assoc ..)
+  simp only [pad_eq, paste_eq, raw_ten]; route
+  refine Route.changeGate ((𝓡).assoc ..) (by apply equal; simp [mark_simp]) ?_
   exact act_assoc ..
 
 lemma pad_ten (x : base W A) (y : base W B) :
     pad (L ++ₗ M) (x ⊗ᵍ y) = pad L x ⊗ᵍ pad M y := by
   symm
-  route_paste
-  mark_via ((𝓡).shuffle .. ≫ᵍ (𝓡).id _ ⊠ᵍ rowOnly (F.unitor F.unit) _)
+  simp only [pad_eq, paste_eq, raw_ten]; route
+  refine Route.changeGate ((𝓡).shuffle .. ≫ᵍ (𝓡).id _ ⊠ᵍ rowOnly (F.unitor F.unit) _)
+    (by apply equal; simp [mark_simp]) ?_
   rw [act_seq, act_shuffle, act_par, act_id, ten_zero, act_zero]
 
 variable [Lat W]
@@ -165,12 +157,12 @@ abbrev bendZip (A B : F) (L : Layout τ) :
 lemma front_gate (I : Slots) :
     bendZip (F.copy I ▣ A) B L ≫ᵍ front I A B L =
       arrayAssoc I _ _ ≫ᵍ arrayMap I (bendZip A B L) := by
-  mark_chase [bendZip, front]
+  apply equal; simp [mark_simp, bendZip, front]
 
 lemma behind_gate (I : Slots) :
     bendZip A (F.copy I ▣ B) L ≫ᵍ behind I A B L =
       float I _ _ ≫ᵍ arrayMap I (bendZip A B L) := by
-  mark_chase [bendZip, behind, float]
+  apply equal; simp [mark_simp, bendZip, behind, float]
 
 open Loose
 
@@ -207,7 +199,7 @@ lemma paste_mix (I : Slots) (g : I.GLQ) (x : base W A) (y : W (I ▤ (B ⌢ₘ L
 lemma pad_gate (I : Slots) :
     rowOnly (F.unitor (F.copy I ▣ A)) L =
       front I A F.unit L ≫ᵍ arrayMap I (rowOnly (F.unitor A) L) := by
-  mark_chase [front]
+  apply equal; simp [mark_simp, front]
 
 lemma pad_stack (I : Slots) (x : I → base W A) :
     pad L (stack I x) = lstk I (fun i => pad L (x i)) := by

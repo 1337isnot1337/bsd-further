@@ -71,7 +71,7 @@ theorem amount_nonneg : 0 ≤ b.amount := sub_nonneg.mpr (z.mass_mono b.le)
 variable [Rooted z]
 
 theorem split_spread {s p m l r} (hs : z.Live s) (hp : z.Has p) (hm : z.Valid m)
-    (d : s.SplitCell l r) {D Dl Dr}
+    (d : s.Sisters l r) {D Dl Dr}
     (il : (z.resY s l p m).image D ≤ Dl)
     (ir : (z.resY s r p m).image D ≤ Dr) :
     b.spread Dl + b.spread Dr ≤ b.spread D := by

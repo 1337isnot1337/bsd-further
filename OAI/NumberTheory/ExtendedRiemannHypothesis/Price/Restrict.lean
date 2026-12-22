@@ -30,8 +30,10 @@ def Price.restrict (P : Price W v) (i : K →+* A) (h : ∀ x, v (i x) = w x) : 
   val_tmul L M T U := by
     rw [show i ∘ tmul T U = tmul (i ∘ T) (i ∘ U) from funext fun _ => map_mul i _ _, P.val_tmul]
   val_smul L c T := by
-    rw [show i ∘ (c • T) = i c • (i ∘ T) from funext fun _ => map_mul i _ _, P.val_smul, h]
-  mono_kernel hf hi hTU := P.mono_kernel (hf.hom i) (fun a => (h _).le.trans (hi a)) (by simp [hTU])
+    rw [show i ∘ (c • T) = i c • (i ∘ T) from funext fun _ => map_mul i _ _, P.toPriceCore.val_smul, h]
+  mono_kernel hf hi hTU :=
+    P.mono_kernel (hf.hom i) (fun x y => (h _).le.trans (ColumnBound.true_iff.mp (hi x) y))
+      (by simp [hTU])
   direct := by
     intro X I _ _ s L T hs hL hT
     rw [show i ∘ (∑ j, T j) = ∑ j, i ∘ T j from funext (by simp)]

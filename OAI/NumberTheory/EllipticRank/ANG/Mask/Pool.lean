@@ -27,10 +27,10 @@ def unit (p : Port t) (r : Shard) :=
 lemma total (t : Theater) (r) :
     (∑ᶠ p : Port t, unit p r) = t.E r := by
   unfold unit site
-  rw [←mul_finsum,←mul_finsum,FSum.prod]
+  rw [←mul_finsum,←mul_finsum,Housing.FS.prod]
   simp_rw [t.rows_mass]
-  rw [←mul_finsum,Stage.E,t.sizeLab,Theater.base, Stage.W, FSum.prod]
-  simp_rw [FSum.const]
+  rw [←mul_finsum,Stage.E,t.sizeLab,Theater.base, Stage.W, Housing.FS.prod]
+  simp_rw [Housing.FS.const]
   rw [←mul_finsum]
   ring
 

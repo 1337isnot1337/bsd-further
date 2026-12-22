@@ -16,7 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Within
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 
 /-!
@@ -65,7 +65,7 @@ namespace Ctx
 lemma link_of_weighs {c : Ctx P} (hc : c.Weighs X) (u : QCol I) :
     c.link ((QMat.select c.incl.anc).adj * u) = X.mat * u := by
   rw [link, ← hc.seen, Desk.seen]
-  hmat
+  simp only [qmat_simp, QMat.mul_assoc]
 
 lemma link_restrict {T : Pins J} (c : Ctx P) (e : PinEmb T P) (x) :
     (c.restrict e).link x = QMat.select e.anc * c.link x := by
@@ -93,7 +93,23 @@ lemma shows_of {T : Pins J} {c : Ctx T} {Y} (hy : T.Legal Y) (hc : c.Weighs Y)
         QMat.select f * u := by rw [← QMat.mul_assoc, QMat.select_mul]; rfl
     rw [← hr, show (g.trans c.incl).anc = g.anc.trans c.incl.anc from rfl, sel_mul_trans]
     have h := sel_adj_mul (e := g.anc) hf.equiv.surjective
-    hmat [h, hl]
+    have h1 : (QMat.select (Sum.inr : K → I ⊕ K)).adj * (QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u)) =
+        QMat.select g.anc * u := by
+      have hres : (QMat.select (Sum.inl : I → I ⊕ K)).adj * QMat.select (Sum.inl : I → I ⊕ K) +
+          (QMat.select (Sum.inr : K → I ⊕ K)).adj * QMat.select (Sum.inr : K → I ⊕ K) = 1 := by
+        hblock
+      have := congrArg (· * (QMat.select g.anc * u)) hres
+      simpa [qmat_simp, QMat.mul_assoc, hl] using this
+    calc (QMat.select c.incl.anc).adj * u
+        = (QMat.select c.incl.anc).adj * ((QMat.select g.anc).adj * (QMat.select g.anc * u)) := by
+          rw [← QMat.mul_assoc (QMat.select g.anc).adj, h, QMat.one_mul]
+      _ = (QMat.select c.incl.anc).adj * ((QMat.select g.anc).adj *
+            ((QMat.select (Sum.inr : K → I ⊕ K)).adj *
+              (QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u)))) := by
+          rw [h1]
+      _ = _ := by
+          simp only [qmat_simp, QMat.mul_assoc]
+          convert rfl
 
 namespace Shows
 variable {c : Ctx P} {z : QCol I} {x : QCol c.I} (h : c.Shows X z x)
@@ -112,7 +128,7 @@ lemma restrict {T : Pins J} {e : PinEmb T P} (he : e.Free) :
     · rw [hx]
       change _ = (QMat.select ((e.pad K).anc.trans f.anc)).adj * (_ : QCol (J ⊕ K))
       rw [sel_mul_trans, e.select_pad K]
-      hmat
+      hblock
 
 lemma iso {d : Ctx P} (k : c.Iso d) :
     d.Shows X z ((QMat.select k.anc).adj * x) where
@@ -123,7 +139,7 @@ lemma iso {d : Ctx P} (k : c.Iso d) :
       (k.seen_eq h.weighs.pos (.refl _)).trans (HMat.select_id _)
     have ha : c.incl.anc.trans k.anc = d.incl.anc := congrArg PinEmb.anc k.comm
     rw [← h.link, Ctx.link, Ctx.link, ← ha, sel_mul_trans, ← hd]
-    hmat
+    simp only [qmat_simp, QMat.mul_assoc]
   complete := by
     obtain ⟨K,_,f,Y,v,hf,hy,hw,hx⟩ := h.complete
     refine ⟨K,inferInstance,f.trans k.toPinEmb,Y,v,
@@ -181,7 +197,7 @@ lemma link_after (hc : c.Weighs X) (hr : (R.res X).PosDef) (x) :
   rw [Ctx.link, ← b.incl_anc, sel_mul_trans, Ctx.link]
   have ha : X = c.P.floor.select c.incl.anc := hc.seen.symm
   rw [ha, ← R.afterLink_map, Pins.afterLink_mat_mul _ (show c.P.floor.PosDef from hc.pos.inv) hp, ← he]
-  hmat
+  simp only [qmat_simp, QMat.mul_assoc]
 
 lemma quad_after (hc : c.Weighs X) (hr : (R.res X).PosDef) (x) :
     d.P.floor.quad ((QMat.select b.anc).adj * x) =
@@ -191,10 +207,10 @@ lemma quad_after (hc : c.Weighs X) (hr : (R.res X).PosDef) (x) :
   have hp : ((R.map c.incl.anc).res c.P.floor).PosDef := by rw [res_pad hc]; exact hr
   have e : (R.map c.incl.anc).mat = (QMat.select c.incl.anc).adj * R.mat := rfl
   calc
-    _ = (d.P.floor.select b.anc).quad x := by hmat
+    _ = (d.P.floor.select b.anc).quad x := by simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
     _ = _ := by
       rw [he, Pins.quad_after _ (show c.P.floor.PosDef from hc.pos.inv) hp, res_pad hc, Ctx.link, e]
-      hmat
+      simp only [HMat.quad, qmat_simp, QMat.mul_assoc]
 
 lemma shows_after {z x} (h : c.Shows X z x) (hr : (R.res X).PosDef) :
     d.Shows (R.after X) (R.afterLink X z) ((QMat.select b.anc).adj * x) where
@@ -464,7 +480,7 @@ lemma pressure_shown {y} (hy : UP.RepOb y Y)
     rw [ec]
     exact hu k
   · change QMat.select Sum.inl * ((QMat.select Sum.inr).adj * v) = (0 : QCol I)
-    hmat
+    hblock
 
 lemma cost_high {y} (hy : UP.RepOb y Y) {U : Term r.limit P Y} {v}
     (hv : ((r.pool c.toDesk x).times y).Rep μ v (U.eval c))

@@ -34,7 +34,7 @@ def toERH
   ultra := hw
   val_eq_bot := P.val_eq_bot
   val_tmul := P.val_tmul
-  val_smul L c T := by rw [P.val_smul, e]
+  val_smul L c T := by simpa using by rw [P.val_smul, e]
   width_nonneg s _ := width_nonneg s
   width_singleton := width_singleton
   direct hs hL hT := by rw [P.direct hs hL hT, C.c_nonarch hc, add_zero]
@@ -47,7 +47,8 @@ def toERH
     rw [he]
     refine P.rules.mono_mv ha (C.feeOp_ultra hc fun y x => ?_) T
     rw [e, ← logBot_one]
-    exact logBot_mono (w.nonneg _) (hi (x, y))
+    exact logBot_mono (w.nonneg _)
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.ColumnBound.true_iff.mp (hi x) y)
 
 variable {X S : Type} [Finite X]
 

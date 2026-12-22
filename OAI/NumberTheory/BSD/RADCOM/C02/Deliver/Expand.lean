@@ -128,7 +128,7 @@ lemma mint_scale {c : Cp p} (hc : c ≠ 0) :
   rw [mint_eq, mint_eq, ← pack_add]
   refine pack_congr (.of_forall fun i => ?_)
   have eq : i.market.q.val (.subsingle _ Unit) (fun _ => c) = ↑(Real.log ‖c‖ / i.t) := by
-    rw [QPrice.val_const]
+    rw [OAI.NumberTheory.ExtendedRiemannHypothesis.PriceCore.val_const]
     change scaleBot 1 (logBot (i.w c)) = _
     rw [scaleBot_one, logBot_of_ne_zero (i.w.pos hc).ne', i.log_w]
   rw [← Aero.post_eq_coin _ eq, Aero.post, ← Aero.mint_prod]

@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Plate
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Transit
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Critical
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Functor
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Diag
@@ -119,7 +119,9 @@ private theorem joint {r l : ℝ} (a : Tune s p) (hr : 1 ≤ r) (hl : 0 < l) :
     unfold C G A
     rw [HMat.schur, scalar_inv rp]
     unfold Tune.w
-    hmat [rp]
+    apply HMat.ext
+    simp only [qmat_simp]
+    rw [← sub_smul]; congr 1; field_simp [rp.ne']; ring
   have z := mul_pos (pow_pos hl 2) a.θ_pos
   constructor
   · have h : (C.block G.adj A).PosDef := by

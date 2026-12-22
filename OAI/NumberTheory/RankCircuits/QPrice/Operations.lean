@@ -82,7 +82,7 @@ lemma scale_val (L : Layout S X) (T) :
 
 lemma scale_real (L : Layout S X) (T) :
     (p.scale hr).real L T = r * p.real L T := by
-  unfold real
+  unfold PriceCore.real
   rw [scale_val]
   cases p.val L T
   · exact (mul_zero _).symm

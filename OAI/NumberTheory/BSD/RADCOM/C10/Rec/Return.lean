@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Install
 import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Graded
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 /-!
 # Wing return
@@ -49,19 +49,23 @@ private lemma shave {G H : Geo Ω a} {z : ℝ} (hz : 0 < z)
     have hn : N.mat.Colored G.c G.c := (G.shift z hz.le).margin_color
     exact ((H.margin_color.mul ha.adj).mul hn.inv).mul G.B_color
   · change α * A = G.B
+    have he0 : α * M.mat * α.adj = N.mat := by simpa [qmat_simp] using congrArg HMat.mat he
     dsimp only [A]
-    hmat [he, hN.mul_inv]
+    simp only [QMat.mul_assoc, QMat.mul_assoc3_of_eq he0, QMat.mul_assoc_of_eq hN.mul_inv, qmat_simp]
   rw [Pins.legal_iff, and_iff_right H.legal.base_pos, sub_right_comm, ← H.floor_eq]
   change (M - Y.push A).PosDef
   have dual {I : Type} [Finite I] {L : HMat I} (hL : L.PosDef) (B : QMat I D) :
       (Y⁻¹ - L⁻¹.pull B).PosDef ↔ (L - Y.push B).PosDef := by
     have he := pd_dual L B Y⁻¹
     rw [and_iff_right hL, and_iff_right hY.inv, hY.inv_inv] at he
-    rw [he, show Y.pull B.adj = Y.push B by hmat]
+    rw [he, show Y.pull B.adj = Y.push B by apply HMat.ext; simp [qmat_simp]]
   rw [← dual hM]
   have he' : M⁻¹.pull A = N⁻¹.pull G.B := by
+    have he0 : α * M.mat * α.adj = N.mat := by simpa [qmat_simp] using congrArg HMat.mat he
     dsimp only [A]
-    hmat [he, hM.mul_inv, hN.mul_inv]
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hM.mul_inv,
+      QMat.mul_assoc3_of_eq he0, QMat.mul_assoc_of_eq hN.mul_inv]
   rwa [he', dual hN]
 
 
@@ -85,7 +89,14 @@ private lemma resetWing {S H : Stage s Ω a} {z : ℝ} (hz : 0 < z)
     change (H.X - Y.push A).select α = S.X
     have h : H.X.select α = S.X + Y.push S.B := e.geo.X_eq
     change QMat.select α * A = S.B at ha
-    hmat [ha, h]
+    have ha' : A.adj * (QMat.select α).adj = S.B.adj := by
+      simpa [qmat_simp] using congrArg QMat.adj ha
+    have h' : QMat.select α * (H.X.mat * (QMat.select α).adj) =
+        S.X.mat + S.B * (Y.mat * S.B.adj) := by
+      simpa [qmat_simp, QMat.mul_assoc] using congrArg HMat.mat h
+    apply HMat.ext
+    simp only [qmat_simp, QMat.mul_assoc, h', QMat.mul_assoc_of_eq ha, ha']
+    abel
   let i : S.Ext J := ⟨
     ⟨e.geo.pe, e.geo.free, e.geo.color, he, e.geo.B_eq, e.geo.noise_eq⟩,
     e.amp⟩

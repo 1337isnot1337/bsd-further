@@ -39,7 +39,8 @@ lemma sector_le_of_pull_mul
       P.real t.M (t.read U) =
       Real.log (v (t.read g a)) + P.real t.M (t.read (fun y => T (f y))) := by
     apply WithBot.coe_eq_coe.mp
-    rw [← P.val_eq_real _ hp, heq, P.val_smul, logBot, ite_eq_right ((map_ne_zero v).mpr hc),
+    rw [← P.val_eq_real _ hp, heq, P.val_smul, scaleBot_one, logBot,
+      ite_eq_right ((map_ne_zero v).mpr hc),
       P.val_eq_real _ (fun e => hb (congrFun e _)), WithBot.coe_add]
   refine le_trans (EReal.coe_le_coe_iff.mpr ?_)
     (P.payoff_le_sector ((ht.push hf).flat hw) (t := t.push hf) (a := a) hb)

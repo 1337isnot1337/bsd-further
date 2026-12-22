@@ -50,9 +50,9 @@ lemma fan_output (H : Housing.Ready t.toEnv t.stock L a)
   rw [wave_note]
   unfold output Problem.slot
   refine congrFun ?_ u
-  rw [FSum.comm]
+  rw [Housing.FS.comm]
   refine finsum_congr fun y => ?_
-  erw [FSum.prod (I := t.stock.slot) (J := t.Shift)]
+  erw [Housing.FS.prod (ι := t.stock.slot) (κ := t.Shift)]
   refine finsum_congr fun x => ?_
   rw [finsum_eq_single _ (k,i)]
   · by_cases h : a z x y = 0
@@ -107,7 +107,7 @@ lemma festival (s : Spirit (t.space r))
     refine (good.H_mono (Live.pi live') (fun _ _ => congrArg (t.fan r a))).trans ?_
     refine (good.H_pi live').trans ?_
     rw [← finsum_eq_sum_of_fintype]
-    refine FSum.upper _ fun i => ?_
+    refine Housing.FS.upper _ fun i => ?_
     exact (Hw_subset h d (Finset.singleton_subset_iff.mpr (b.mem i))
       (live _ i (Finset.mem_singleton_self _))).trans_le
         (cap (b.seat i) (Finset.disjoint_right.mp d (b.mem i)))

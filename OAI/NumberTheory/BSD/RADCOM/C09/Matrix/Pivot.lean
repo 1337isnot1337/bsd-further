@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Complete
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Reduce
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -62,7 +63,7 @@ private theorem aug_cov_nonneg (x : QCol J) {u : ℝ} (hu : 0 < u) :
   have e : (u • x.cov).aug x u⁻¹ =
       u • (x.vcat (u⁻¹ • (1 : QMat Unit Unit))).cov := by
     rw [HMat.aug, HMat.scalar_eq_smul]
-    hmat [hu.ne']
+    hblock; simp only [qmat_simp, mul_inv_cancel₀ hu.ne', mul_inv_cancel_left₀ hu.ne']
   rw [e]
   exact smul_nonneg hu.le (QMat.cov_nonneg _)
 
@@ -148,7 +149,7 @@ theorem rate_pivot (D : HMat I) (B : Edges I Packet)
   have ha : 0 < (a : ℝ) := by exact_mod_cast Basic.pos' S
   obtain ⟨d, hd, hp⟩ := S.exists_diagonal_majorant D B.fee
   let D' := D + wdiag a d
-  have lr (A : HMat I) : (A.block 0 0 + u • x.cov).lr = u • x.bot.cov := by hmat
+  have lr (A : HMat I) : (A.block 0 0 + u • x.cov).lr = u • x.bot.cov := by hblock
   have hblock : 0 ≤ D'.block 0 (0 : HMat J) := by
     rw [HMat.block_nonneg_iff hp, HMat.schur_zero]
   refine S.rate_internal _ (D'.block 0 0 + u • x.cov) B d hd ?_ x (by positivity) ?_ ?_ ?_
@@ -182,7 +183,7 @@ theorem center_block_scale (D : HMat I) (P : QMat I J) (U : HMat J)
       simp [QMat.diag_apply, QMat.one_apply, f]
     split <;> simp [← Quaternion.coe_mul_eq_smul]
   have he : D.block (s • P) (s^2 • U) = (D.block P U).push (HMat.diag f).mat := by
-    rw [h]; hmat
+    rw [h]; hblock; simp only [qmat_simp, sq]
   rw [he, S.center_scale]
   · rw [Fintype.prod_sum_type]
     simp [f, Nat.card_eq_fintype_card]
@@ -210,7 +211,7 @@ theorem center_pivot (D : HMat I) (B : Edges I Packet)
     unfold V F
     rw [← eq]
     congr 1
-    hmat
+    hblock; simp only [qmat_simp]
   have e' (t : ℝ) (ht : 0 < t) : F t = V t / t ^ a := by
     rw [e _ ht.le, mul_div_cancel_left₀ _ (by positivity)]
   have fzero : F 0 = S.center B D * a.factorial := by
@@ -240,7 +241,9 @@ theorem center_replicated (D : HMat I) (B : Edges I Packet)
       d ^ a * (S.center B (D - d⁻¹ • x.cov) * a.factorial) := by
   have e : D.block (x * (onesCol J).adj) (d • (onesCol J).cov) =
       (D - d⁻¹ • x.cov).block 0 0 + d • ((d⁻¹ • x).vcat (onesCol J)).cov := by
-    hmat [hd.ne']
+    hblock
+    simp only [qmat_simp, mul_inv_cancel₀ hd.ne', mul_inv_cancel_left₀ hd.ne']
+    abel
   rw [e, S.center_pivot _ _ _ (by simp) hj hd.le]
 
 theorem center_repeat_one (B : Edges I Packet)

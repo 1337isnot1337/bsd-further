@@ -79,14 +79,6 @@ theorem comp_plus (h : l.tgt = m.src) (h' : l'.tgt = m'.src) :
 section
 variable [F.PP] [G.PP]
 
-theorem mid_sub [C.Reg] [D.Reg] [E.Reg] (h : l.tgt = m.src)
-    (d : (G.comp F).Dom (l.src.sub U)) :
-    (l.sub U).tgt = (m.sub (l.cut U)).src := by
-  have : G.Dom (m.src.sub (l.cut U)) := by
-    rwₒ [← h, ← l.tgt_sub, ← comp_dom_iff, src_sub]
-    exact d
-  wt
-
 theorem comp_sub [C.Reg] [D.Reg] [E.Reg] (h : l.tgt = m.src)
     (d : (G.comp F).Dom (l.src.sub U)) :
     (m.comp l).sub U = (m.sub (l.cut U)).comp (l.sub U) := by
@@ -96,14 +88,6 @@ theorem comp_sub [C.Reg] [D.Reg] [E.Reg] (h : l.tgt = m.src)
   symm
   apply eq_sub (by wt)
   rwₒ [comp_arr, arr_incl_of, arr_incl_of, tgt_comp, comp_cut]
-
-theorem mid_quot [C.Coker] [D.Coker] [E.Coker] (h : l.tgt = m.src)
-    (d : (G.comp F).Dom (l.src.quot U)) :
-    (l.quot U).tgt = (m.quot (l.cut U)).src := by
-  have : G.Dom (m.src.quot (l.cut U)) := by
-    rwₒ [← h, ← l.tgt_quot, ← comp_dom_iff, src_quot]
-    exact d
-  wt
 
 theorem comp_quot [C.Coker] [D.Coker] [E.Coker] (h : l.tgt = m.src)
     (d : (G.comp F).Dom (l.src.quot U)) :

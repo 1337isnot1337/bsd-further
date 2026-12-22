@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.UniformLoss
-import OAI.NumberTheory.BSD.RADCOM.HMat.Tactic
+import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 
 @[expose] public noncomputable section
 
@@ -72,7 +73,7 @@ theorem state_block (hg : 0 < g k s) :
   have e : (g k s)⁻¹ = 1 - k * z k s := by
     unfold z; field_simp; unfold g; ring
   rw [state, foam, dir, e]
-  hmat
+  hblock; simp only [qmat_simp]; repeat (first | apply And.intro | trivial | module)
 
 theorem state_equiv [Finite I] [Finite K] (hg : 0 < g k s) (e : K ≃ J) :
     (state J a D x k m s).select (Equiv.sumCongr (Equiv.refl I) e) =
@@ -91,7 +92,7 @@ theorem state_leaf [Finite I] (hg : 0 < g k s) :
     cases i <;> simp [leaf, QMat.one_apply]
   rw [state_block _ _ hg, state_block _ _ hg, HMat.select_sumAssoc_block,
     e, HMat.aug, HMat.scalar_eq_smul, dir]
-  hmat
+  hblock; simp only [qmat_simp, div_eq_mul_inv]; repeat (first | apply And.intro | trivial | module)
 
 end Foam
 

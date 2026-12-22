@@ -23,11 +23,11 @@ lemma washed_out (r : P.Reach s u) (cover : P.Curtained)
     (h : F.Tight x (P.n * (u - P.fold)) f)
     (w : ∀ i, F.dye x f ∈ F.wash d (s i)) :
     P.tOh x d f ≤ Nat.card F.T * (1/(P.n : ℝ)) := by
-  rw [tOh, div_le_iff₀ (P.stage.E_pos _),mul_assoc,← Gate.FSum.const]
+  rw [tOh, div_le_iff₀ (P.stage.E_pos _),mul_assoc,← Housing.FS.const]
   rw [show P.hear x f = F.record ∘ F.voiced x f from funext fun _ => (F.voiced_record ..).symm]
   apply (d.ctx.ent_comp_le _ _).trans
   apply (subadd d.ctx _).trans
-  apply FSum.le
+  apply Housing.FS.le
   intro j
   rw [←div_le_iff₀ (P.stage.E_pos _)]
   exact r.quiet cover.height (fun i => (P.shade_sing ..).mp (w i j)) (fun a => h a j)

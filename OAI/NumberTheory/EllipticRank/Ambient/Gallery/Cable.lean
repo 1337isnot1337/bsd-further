@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Run
@@ -63,7 +64,7 @@ theorem sock_vol :
     ℙᶠ(F.Sock.vol) = z.strings * (z.view.volume + z.view.volume) := by
   gstd
   unfold Production.Panel.Sock
-  rw [Shape.vol_pi,Gate.FSum.const]
+  rw [Shape.vol_pi,Housing.FS.const]
   congr 1
   exact Shape.vol_prod ..
 

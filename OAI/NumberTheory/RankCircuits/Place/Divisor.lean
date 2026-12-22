@@ -79,8 +79,8 @@ instance : AddCommGroup (Divisor K) where
   zsmul := zsmulRec
   zero_add := by intros; ext; simp
   add_zero := by intros; ext; simp
-  add_assoc := by intros; ext; simp [add_assoc]
-  add_comm := by intros; ext; simp [add_comm]
+  add_assoc := by intros; ext; apply add_assoc
+  add_comm := by intros; ext; apply add_comm
   neg_add_cancel := by intros; ext; simp
 
 def eval (v : Place K) : Divisor K →+ ℝ where
@@ -105,9 +105,7 @@ instance : Max (Divisor K) :=
     consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
     realized := by
       intro v
-      rcases max_choice (a (.fin v)) (b (.fin v)) with h | h
-      · rw [h]; exact a.realized v
-      · rw [h]; exact b.realized v
+      exact max_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)
   }⟩
 
 instance : Min (Divisor K) :=
@@ -117,9 +115,7 @@ instance : Min (Divisor K) :=
     consistent := by intro _ _ h; rw [a.consistent h, b.consistent h]
     realized := by
       intro v
-      rcases min_choice (a (.fin v)) (b (.fin v)) with h | h
-      · rw [h]; exact a.realized v
-      · rw [h]; exact b.realized v
+      exact min_rec' (fun r => ∃ x : K, ‖v.2 x‖ = exp r) (a.realized v) (b.realized v)
   }⟩
 
 instance : Lattice (Divisor K) := injective.lattice _ .rfl .rfl (fun _ _ => rfl) (fun _ _ => rfl)
@@ -248,13 +244,11 @@ lemma cost_arch {r : ℝ} {x : K} :
 lemma cost_sum {a : Divisor K} {ι : Type*} (s : Finset ι) (x : ι → K)
     (hx : ∀ i ∈ s, a.Cost (x i)) :
     (a + arch (log s.card)).Cost (∑ i ∈ s, x i) := by
-  rcases Finset.eq_empty_or_nonempty s with rfl|hne
-  · simp
   rintro (σ|v)
-  · rw [add_apply, arch_arch, Place.arch_abs, map_sum, exp_add, exp_log (by exact_mod_cast hne.card_pos)]
-    refine (norm_sum_le ..).trans ?_
-    rw [mul_comm, ← nsmul_eq_mul, ← Finset.sum_const]
-    exact Finset.sum_le_sum fun i hi => hx i hi (.arch σ)
+  · rw [add_apply, arch_arch, Place.arch_abs, map_sum, exp_add, mul_comm]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_exp_log _) (exp_pos _).le)
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    exact norm_sum_le_of_le s fun i hi => hx i hi (.arch σ)
   · rw [add_apply, arch_fin, add_zero, Place.fin_abs, map_sum]
     exact IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (exp_pos _).le fun i hi =>
       (Place.fin_abs v _).ge.trans (hx i hi (.fin v))

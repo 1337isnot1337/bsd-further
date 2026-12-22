@@ -279,6 +279,16 @@ theorem self_add_adj_unit (A : QMat Unit Unit) : A + A.adj = (2 * A.tr) • 1 :=
   simp only [add_apply, adj_apply, smul_apply, one_apply, ite_true, tr_fintype]
   ext <;> simp [two_mul]
 
+theorem mul_assoc_of_eq {A : QMat ι κ} {B : QMat κ γ} {C : QMat ι γ} (h : A * B = C)
+    (D : QMat γ δ) : A * (B * D) = C * D := by rw [← mul_assoc, h]
+
+theorem mul_assoc3_of_eq {η : Type} {A : QMat ι κ} {B : QMat κ γ} {C : QMat γ δ} {E : QMat ι δ}
+    (h : A * B * C = E) (D : QMat δ η) : A * (B * (C * D)) = E * D := by
+  rw [← mul_assoc, ← mul_assoc, h]
+
 end Trace
 
 end OAI.NumberTheory.BSD.RADCOM.QMat
+
+/-- Rewrite rules expanding finitary quaternion matrix algebra expressions. -/
+register_simp_attr qmat_simp

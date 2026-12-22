@@ -55,6 +55,18 @@ attribute [hblock_expand]
 
 attribute [hblock_proj] true_and and_true implies_true
 
+attribute [qmat_simp]
+  QMat.add_mul QMat.mul_add QMat.sub_mul QMat.mul_sub QMat.neg_mul QMat.mul_neg
+  QMat.smul_mul QMat.mul_smul
+  QMat.adj_add QMat.adj_sub QMat.adj_neg QMat.adj_smul QMat.adj_mul QMat.adj_adj
+  QMat.adj_zero QMat.adj_one QMat.zero_mul QMat.mul_zero QMat.one_mul QMat.mul_one
+  QMat.tr_add QMat.tr_sub QMat.tr_neg QMat.tr_smul QMat.tr_zero QMat.tr_adj QMat.tr_scalar
+  HMat.adj_mat HMat.mat_zero HMat.mat_add HMat.mat_neg HMat.mat_sub HMat.mat_smul HMat.mat_one
+  HMat.mat_cov HMat.mat_sq HMat.mat_pull HMat.mat_push HMat.select HMat.mat_herm HMat.mat_scalar
+  smul_add smul_sub smul_neg add_smul sub_smul neg_smul smul_smul
+  neg_add neg_sub neg_neg add_zero zero_add sub_zero zero_sub smul_zero zero_smul one_smul neg_zero
+  sub_self add_neg_cancel neg_add_cancel and_self true_and and_true
+
 end OAI.NumberTheory.BSD.RADCOM
 
 /--
