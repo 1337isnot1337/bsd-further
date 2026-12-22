@@ -12,12 +12,11 @@ namespace OAI.NumberTheory.ShaFiniteness
 
 open Filter
 
-/-- We let `t` get arbitrarily large; the explicit lower bound is
-just to make routine absorptions of constants automatic. -/
+/-- We let `t` get arbitrarily large. The explicit lower bound lets one extra
+power of `P` absorb numerical constants (see `Param.mul_P_pow_le`). -/
 structure Param where
   t : ℕ
   t_big : Real.exp 1e100 ≤ t
-
 
 def large : Filter Param := comap Param.t atTop
 
