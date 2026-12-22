@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Range
+public import OAI.NumberTheory.RankCircuits.NSA.Step
 public import OAI.NumberTheory.RankCircuits.Lens.Local
 
 @[expose] public section
@@ -9,25 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.NSA
 open Growth
 variable {g G : Scale} {a c x : ℝˢ}
-
-/-- A short discrete mean value inequality. -/
-theorem Legal.nat_step {F : ℕˢ → G.R} (lf : Legal F) {n : ℕˢ}
-    (p : 0 < n) (m : G.Mod n) :
-    ∃ i : ℕˢ, i < n ∧ G.res n * (F (i+1) - F i) ≤ F n - F 0 := by
-  obtain ⟨f,mf,w⟩ := lf.liftNat (n:=n) (by trop [G.below])
-  have h : ∃ i : ℕˢ, i < n ∧ (n : ℝˢ) * (f (i+1) - f i) ≤ f n - f 0 := by
-    standardize with p
-    obtain ⟨i, hi, low⟩ := Finset.exists_min_image (Finset.range n)
-      (fun i => f (i+1)-f i) ⟨0,Finset.mem_range.mpr p⟩
-    refine ⟨i,Finset.mem_range.mp hi,?_⟩
-    simpa only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Finset.sum_range_sub] using Finset.sum_le_sum low
-  obtain ⟨i, e, low⟩ := h
-  refine ⟨i,e,?_⟩
-  have k (j : ℕˢ) (l : j ≤ n) : F j = G.res (f j) := by rw [w,min_eq_left l]
-  rw [k (i+1) (by standardize with e; omega),k i e.le,k n le_rfl,k 0 (by standardize; omega)]
-  rw [← Scale.res_sub (mf _) (mf _), ← Scale.res_mul m ((mf _).sub (mf _)),
-      ← Scale.res_sub (mf _) (mf _)]
-  rtrop [mf (i+1),mf i,mf n,mf 0]
 
 theorem telescope_nat {f : ℕˢ → G.R} (hG : g ≤ G)
     {n : ℕˢ} (m : g.Mod n)
