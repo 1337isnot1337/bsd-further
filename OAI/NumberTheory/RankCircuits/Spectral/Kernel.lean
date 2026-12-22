@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.EC.Bichar
 public import OAI.NumberTheory.RankCircuits.Spectral.Spectrum
 public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 public import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 @[expose] public section
 
@@ -25,20 +26,11 @@ theorem abs_chi (v : AbsoluteValue K ℝ) (x y : G) : v (χ x y) = 1 := by
     ← χ.nsmul_left]
   simp
 
-theorem abs_sum_le (v : AbsoluteValue K ℝ) {I : Type*} (s : Finset I) (f : I → K)
-    : v (∑ i ∈ s, f i) ≤ ∑ i ∈ s, v (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s h ih =>
-    rw [sum_insert h, sum_insert h]
-    exact (v.add_le ..).trans (add_le_add le_rfl ih)
-
 theorem kern_arch
     (v : AbsoluteValue K ℝ) (hv : ∀ n : ℕ, v n = n) {u : G → K} {b} (hu : ∀ p, v (u p) ≤ b) (z)
     : v (kern χ u z) ≤ b := by
   rw [kern, map_div₀, hv, div_le_iff₀ (Nat.cast_pos.mpr Fintype.card_pos)]
-  refine (abs_sum_le ..).trans ?_
+  refine (v.sum_le ..).trans ?_
   simp_rw [map_mul, abs_chi, one_mul]
   calc
     _ ≤ ∑ _p : G, b := sum_le_sum fun p _ => hu p

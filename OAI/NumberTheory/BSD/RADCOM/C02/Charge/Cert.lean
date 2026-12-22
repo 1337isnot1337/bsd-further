@@ -89,8 +89,7 @@ lemma pnat_upper {f : ℕ+ → ℝ} {x : ℝ} (h : Tendsto f atTop (𝓝 x)) :
   exact hM ⟨n, rfl⟩
 
 lemma pnat_top : Tendsto (fun t : ℕ+ => (t : ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop.comp (tendsto_atTop.2 fun b =>
-    (eventually_ge_atTop b.succPNat).mono fun _ h => (Nat.le_succ b).trans h)
+  tendsto_natCast_atTop_atTop.comp tendsto_PNat_val_atTop_atTop
 
 lemma Cert.col_lim (c : C.Cert) :
     Tendsto (fun t => log (Fintype.card (C.col t)) / t) atTop (𝓝 0) :=

@@ -213,7 +213,7 @@ lemma low {ε : ℝ} (he : 0 < ε) :
       Pulse.base A.prize A.D A.l k ≤ R.pulse.q k A.l + ε := by
   by_contra! hf
   obtain ⟨u, hu, h⟩ := ultra hf
-  obtain ⟨p, bad⟩ := pick h
+  obtain ⟨p, bad⟩ := h.choice
   have hp := bad.mono fun _ h => h.1
   obtain ⟨k, hk, tp⟩ := extract (Valid.compact A.D A.b) hp
   have le := le_of_tendsto_of_tendsto ((A.tendsto_wind hu hp hk tp).add_const ε)

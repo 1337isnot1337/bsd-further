@@ -18,24 +18,12 @@ open scoped Topology
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 variable {L : Type*} [RankLat L]
 
-lemma nullMeasurableSet_of_ae_eventually_iff {e : ℕ → Set Ω} {f : Set Ω}
-    (he : ∀ n, NullMeasurableSet (e n) μ)
-    (h : ∀ᵐ r ∂μ, ∀ᶠ n in atTop, r ∈ e n ↔ r ∈ f) : NullMeasurableSet f μ := by
-  have hlim : NullMeasurableSet (⋃ n, ⋂ m ≥ n, e m) μ :=
-    .iUnion fun _ => .iInter fun m => .iInter fun _ => he m
-  refine hlim.congr ?_
-  filter_upwards [h] with r hr
-  apply propext
-  change r ∈ (⋃ n, ⋂ m ≥ n, e m) ↔ r ∈ f
-  simp only [mem_iUnion, mem_iInter, ← eventually_atTop]
-  exact (eventually_congr hr).trans eventually_const
-
 lemma tendsto_real_of_ae_eventually_iff [IsFiniteMeasure μ] {e : ℕ → Set Ω} {f : Set Ω}
     (he : ∀ n, NullMeasurableSet (e n) μ)
     (h : ∀ᵐ r ∂μ, ∀ᶠ n in atTop, r ∈ e n ↔ r ∈ f) :
     Tendsto (fun n => μ.real (e n)) atTop (𝓝 (μ.real f)) := by
   classical
-  have hf := nullMeasurableSet_of_ae_eventually_iff he h
+  have hf := nullMeasurableSet_of_tendsto_indicator atTop he h
   have aux {a : Set Ω} (ha : NullMeasurableSet a μ) :
       μ.real a = ∫ r, a.indicator (fun _ => (1 : ℝ)) r ∂μ := by
     rw [integral_indicator₀ ha, setIntegral_const, smul_eq_mul, mul_one]
@@ -66,7 +54,7 @@ variable {C} {e f : Set Ω} {x y : L}
 lemma nullMeasurable (h : C.Ext e x) : NullMeasurableSet e μ := by
   induction h with
   | base h => exact h.nullMeasurable
-  | lim _ hae _ ih => exact nullMeasurableSet_of_ae_eventually_iff ih hae
+  | lim _ hae _ ih => exact nullMeasurableSet_of_tendsto_indicator atTop ih hae
 
 lemma len_eq [IsFiniteMeasure μ] (h : C.Ext e x) :
     len x = len C.lo + C.scale * μ.real e := by

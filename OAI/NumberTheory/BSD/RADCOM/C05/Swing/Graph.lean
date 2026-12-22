@@ -230,7 +230,7 @@ lemma Optimal.near (hx : H.Optimal x d) {r : ℝ} (hr : Form.dot 1 d < r) :
     ∀ᶠ y in 𝓝 x, ∀ m, H.Limits y m → Form.dot 1 m ≤ r := by
   by_contra! w
   obtain ⟨u, hu, he⟩ := ultra w
-  obtain ⟨m, hm⟩ := pick he
+  obtain ⟨m, hm⟩ := he.choice
   have high : ∀ᶠ y in (u : Filter H.L), r ≤ Form.dot 1 (m y) := hm.mono fun _ hy => hy.2.le
   obtain ⟨a, ha, ht⟩ := H.extract_trace h (tendsto_id'.mpr hu)
     (hm.mono fun _ hy => hy.1) high

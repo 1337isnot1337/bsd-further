@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Kernel
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 @[expose] public section
 
@@ -65,7 +66,7 @@ theorem row_arch
     (i)
     : ∑ j, v (s.mat χ u i j) ≤ Fintype.card G * b := by
   simp_rw [row]
-  refine (sum_le_sum (fun _ _ => abs_sum_le v _ _)).trans ?_
+  refine (sum_le_sum (fun _ _ => v.sum_le _ _)).trans ?_
   rw [sum_comm]
   simp_rw [s.eq _ i, apply_ite v, map_zero, sum_ite_eq, ite_eq_left (mem_univ _)]
   exact (sum_le_sum (fun z _ => kern_arch χ v hv (fun p => hu (s.color i, p)) z)).trans (by simp)
@@ -77,7 +78,7 @@ theorem col_arch
     (j)
     : ∑ i, v (s.mat χ u i j) ≤ Fintype.card G * b := by
   simp_rw [col]
-  refine (sum_le_sum (fun _ _ => abs_sum_le v _ _)).trans ?_
+  refine (sum_le_sum (fun _ _ => v.sum_le _ _)).trans ?_
   rw [sum_comm]
   simp_rw [apply_ite v, map_zero, sum_ite_eq', ite_eq_left (mem_univ _)]
   exact (sum_le_sum (fun z _ => kern_arch χ v hv (fun p => hu (s.color j, p)) z)).trans (by simp)

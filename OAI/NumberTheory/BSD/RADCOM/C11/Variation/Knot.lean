@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.Monotone
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
 /-!
 # Evaluation at the homogeneity center
@@ -47,10 +48,8 @@ def E (i : s.Bin) (j : s.Edge) (p : Position D) := s.k.jump j * s.hard p i j
 
 lemma line_deriv {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {f : V → ℝ} {x} (h : DifferentiableAt ℝ f x) (v) :
-    HasDerivAt (fun t : ℝ => f (x+t • v)) (fderiv ℝ f x v) 0 := by
-  have k : HasDerivAt (fun t : ℝ => x+t • v) v 0 := by
-    simpa using ((hasDerivAt_id' (0:ℝ)).smul (hasDerivAt_const _ v)).const_add x
-  exact HasFDerivAt.comp_hasDerivAt _ (by simpa using h.hasFDerivAt) k
+    HasDerivAt (fun t : ℝ => f (x+t • v)) (fderiv ℝ f x v) 0 :=
+  h.hasFDerivAt.hasLineDerivAt v
 
 lemma smooth_ct (i) : ContDiff ℝ 1 (fun p => s.smooth p i) := by
   simp only [smooth, HMat.quad_eq_inner]
