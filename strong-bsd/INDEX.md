@@ -86,6 +86,10 @@ The first draft of a calculation may use different notation from its review. A l
 - [Exponential growth of the total variation of the angular sums](notes/spectrum-variation.md)
 - [Positive reduction probabilities and the real coefficient in rank two](notes/kernel-volume.md)
 - [An unweighted count of rational coordinates and real modular lifts](notes/flag-volume.md)
+- [Recovering the real coefficient from rational lines at pairs of inert primes](notes/ambiguous-volume.md) (draft)
+- [A finite Heegner cycle input without a marked conjugate](notes/ambiguous-kummer.md) (draft)
+- [Recovering the real mean by counting vanishing localizations of descended classes](notes/ambiguous-descent.md) (draft)
+- [Selmer bounds on the character components detected by the two-prime points](notes/ambiguous-selmer.md) (draft)
 
 ## Angular measures and quadratic characters
 

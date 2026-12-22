@@ -817,6 +817,16 @@ Run with the standard library of Python 3.10 or later and assertions enabled.
 
 The [prime density](../notes/incidence-character-pencil-modular-density.md) and [composite moduli](../notes/incidence-character-pencil-modular-support.md) checks bound finite matrix averages and test rational points in finite groups. In particular 37 and 43 can each divide a denominator, though their product cannot. The [character calculation](../notes/incidence-character-pencil-modular-projections.md) checks conditional determinant averages and the maxima over all fifteen nontrivial characters modulo two. The [subgroup calculation](../notes/incidence-character-pencil-modular-selectors.md) tests single primes at levels two and five and pairs at level two. The density limits and the selection theorem for general levels require the proofs in the notes.
 
+### Two inert primes at conductor 389
+
+From this directory run the following command with Python 3.10 or later and assertions enabled.
+
+```sh
+python3 -B ambiguous-descent.py
+```
+
+The program verifies 12, 7 and 37 basis tables in the [finite inversion](../notes/ambiguous-descent.md) for three products of cyclic groups. It checks every functional and includes the trivial subgroup. The [choice of lines](../notes/ambiguous-volume.md), [finite input](../notes/ambiguous-kummer.md) and [Selmer bounds](../notes/ambiguous-selmer.md) require separate arithmetic arguments.
+
 ### Prime tests and the two incidence fields
 
 Run in this directory with Python 3.10 or later and assertions enabled. All six programs use the standard library.
