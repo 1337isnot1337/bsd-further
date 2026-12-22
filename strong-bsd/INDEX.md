@@ -471,6 +471,8 @@ The first draft of a calculation may use different notation from its review. A l
 - [Saturation and the rank-thirty-three formula in degree 64](notes/dyadic-sieve-replay.md)
 - [The other reflection, two classes and a rank-thirty-two formula](notes/dyadic-even-reflection.md)
 - [Three explicit quartics and an obstruction modulo four](notes/dyadic-real-quartic.md)
+- [A quartic test for the two-primary group of rational twists at 389](notes/dyadic-norm-seven.md) (draft)
+- [Four rational formulas at 389 from two class groups of order two](notes/dyadic-base-direct.md) (draft)
 - [Green bounds on four simultaneous divisions](notes/dyadic-combined.md)
 - [A forward-walk estimate for the first inert class](notes/dyadic-forward.md)
 - [A simultaneous derivative criterion for the relative index](notes/dyadic-rigidity.md)
