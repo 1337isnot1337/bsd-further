@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakSection
+import OAI.NumberTheory.RankCircuits.Spanning
 
 /-!
 # Peak change of basis
@@ -27,24 +28,10 @@ private lemma select (v : Abs none) (w : ι → m → KB) {K : ℝ} (hK : 0 ≤ 
       ∀ i j, v.abs (A⁻¹ i j) ≤ Fintype.card ι * K := by
   choose c he hc using h
   let M (s : m → ι) := (Matrix.of (fun i => w (s i)))ᵀ
-  have hz : ∃ s, (M s).det ≠ 0 := by
-    by_contra! bad
-    let D := (detRowAlternating (n := m) (R := KB)).toMultilinearMap
-    apply (one_ne_zero (α := KB))
-    have e : D (fun j => ∑ i, c j i • w i) = 1 := by
-      simp_rw [he]
-      have e : Matrix.of (fun j : m => Pi.single j (1:KB)) = 1 := by
-        ext i j
-        simp [Pi.single_apply, one_apply, eq_comm]
-      exact (congrArg det e).trans det_one
-    rw [← e, D.map_sum (fun j i => c j i • w i)]
-    apply Finset.sum_eq_zero
-    intro s _
-    rw [D.map_smul_univ (fun j => c j (s j)) (fun j => w (s j))]
-    have g : D (fun j => w (s j)) = 0 := (det_transpose _).symm.trans (bad s)
-    rw [g, smul_zero]
-
-  obtain ⟨s₀,h₀⟩ := hz
+  obtain ⟨s₀, h₀⟩ : ∃ s, (M s).det ≠ 0 := by
+    obtain ⟨s, hs⟩ := RankCircuits.exists_det_ne_zero w fun v hv => funext fun j => by
+      simpa [dotProduct_sum, hv] using (congrArg (v ⬝ᵥ ·) (he j)).symm
+    exact ⟨s, by rwa [det_transpose]⟩
   have : Nonempty (m → ι) := ⟨s₀⟩
   obtain ⟨s,hs⟩ := Finite.exists_max (fun t => v.abs (M t).det)
   let A := M s
