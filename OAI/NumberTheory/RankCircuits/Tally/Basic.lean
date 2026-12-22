@@ -31,7 +31,7 @@ variable (S : (ι → K) → K) [Summator S] (R : K → K → Prop)
 open Summator (Valid)
 
 /--
-For `focus_sum` and `summed`, how to lift a pointwise proof about relation `R`.
+For `focus_sum`, how to lift a pointwise proof about relation `R`.
 
 `Along` gives an optional feature of lifting from something like an
 almost-everywhere proof. Choose `Along`, `Side` expressions convenient to

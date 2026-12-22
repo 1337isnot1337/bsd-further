@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Meter.Telescope
-public import OAI.NumberTheory.RankCircuits.Tally.Val
+public import OAI.NumberTheory.RankCircuits.Tally.ValBounds
 
 @[expose] public section
 noncomputable section
