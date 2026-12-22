@@ -119,12 +119,6 @@ lemma FG.adj (h : FG R M) (r : Box R) (x : F) : FG (adj R x) (adj M x) := by
   rw [(h.over r).adj_eq_mul r x, mul_comm]
   exact h.extend r (r.box_adj x) (le_adj _ _)
 
-lemma Noeth.adj (h : Noeth R M) (r : Box R) (x : F) : Noeth (adj R x) (adj M x) := by
-  by_cases ne : M = 0
-  · rw [ne, adj_eq_mul 0, zero_mul]
-    exact .zero _
-  exact (r.noeth_adj (h.ring_of_nonzero r ne) x).of_fg (r.box_adj x) (h.fg.adj r x)
-
 lemma shift_adj (M : Span F) (x : F) : ⌜x⌝ * adj M x ≤ adj M x := by
   rw [mul_comm, ← Span.le_div, adj_le]
   intro a ha n
