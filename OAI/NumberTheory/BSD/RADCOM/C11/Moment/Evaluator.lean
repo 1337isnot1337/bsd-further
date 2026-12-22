@@ -78,12 +78,5 @@ structure Eval (R : Ribbon C W.columnShell.Free) (r : Realization c B T)
 
 end Ribbon
 
-class Evaluator : Prop where
-  evaluate {C : Sheet} [C.Linear KB] [C.Ab] [C.Length] [C.Complete] {W : C.Ob}
-    {I : Type} [Fintype I] [DecidableEq I] [DecidableEq Γ] {A p q} {c : Incidence A p q} {B T}
-    (r : Realization c B T) (hs : T.IsSymm) (P : GaugeOp W I)
-    (reg : W.Col → C.Cut → Prop) :
-    (∃ R, Ribbon.Raw R r P reg) ∧ ∃ R, Ribbon.Eval R r P reg
-
 end C11.Moment
 end OAI.NumberTheory.BSD.RADCOM

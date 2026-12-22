@@ -245,7 +245,7 @@ private theorem run {rate base : ℝ} (lt : rate < 1) (cap : Cap T E rate base)
   rw [← law] at l2 ⊢
   exact CostBound.bound (certificate lim.base host score l2) (cross lim _ _ tight)
 
-private theorem outcome [Nonempty α] : T.Outcome E := by
+public theorem outcome [Nonempty α] : T.Outcome E := by
   -- First pass.
   have lt : 2 * T.η < 1 := by linarith only [h.small]
   obtain ⟨zero, square, _⟩ := sys.run h lt (fun site => site.coarse h)
@@ -257,8 +257,5 @@ private theorem outcome [Nonempty α] : T.Outcome E := by
   exact (sys.run h zero_lt_one sharp).2.2 (by rw [sub_zero, div_one])
 
 end Assay
-
-public theorem assayService [CostBound] : AssayService where
-  prove := fun h => fun sys => sys.outcome h
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment.Trial

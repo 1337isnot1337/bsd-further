@@ -58,17 +58,4 @@ def corridor (s : ℕ → Sample C β) (w : Step F β) : Corridor F (β.dims (Fi
 
 end
 
-class ProbeTheorem : Prop where
-  valid
-    [UPTheory]
-    {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor] [D.Rectangle]
-    [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB] [D.Compatible KB] [D.Linear ℂ]
-    {F : (UP u (fun _ => C)).Map D}
-    [F.Total] [F.PP] [F.Sym] [F.IsEquiv] [F.LengthPreserving] [F.Linear KB]
-    {β : Beta} {S : Finset TBin} {s : ℕ → Sample C β} {w : Step F β}
-    (hu : (u : Filter ℕ) ≤ Filter.atTop) (hs : Sample.ValidSeq u S s) (hw : w.Valid s)
-    (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
-    : (corridor I s w).Valid
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Moment

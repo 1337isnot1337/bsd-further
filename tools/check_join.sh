@@ -326,8 +326,8 @@ END {
   if (definitions != 1 || providers != 1 || proofs != 1 || uses != 11 || casting != 1 || duplicates != 1) exit 1
 }
 ' "$work/packets" > "$work/bank"
-# Expand local C06, C07 and C13 proofs and check the input order against the original dependencies.
-echo "Expanding the C06 optimizer, the C07 trial laws and the C13 bank, grade and translation."
+# Expand local C06, C07, C11 and C13 proofs and check the input order against the original dependencies.
+echo "Expanding the C06 optimizer, the C07 trial laws, the C11 moments and the C13 bank, grade and translation."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -357,6 +357,12 @@ BEGIN {
   order["C07.RawThm"] = "Trials.BatchService C06.Transfer.Unfreeze PacketRF.VMarkSeed Trials.Decoder " \
     "WallDetTheory PhaseV.CalibrationTheory PhaseRF.MoveTheory PhaseRF.LocalTheory " \
     "PhaseRF.BridgeTheory Trials.SeparatorThm"
+  split("MomentTheorem Moment.ProbeTheorem Moment.ChamberTheorem Moment.PassageTheorem " \
+    "Moment.CorridorTheorem Moment.AssayService Moment.Evaluator", names, " ")
+  for (i in names) expand["C11." names[i]]=1
+  order["C11.CToE"] = "C11.Spectrum.Theorem C11.DToE C11.CostBound Chart.FreeTheory " \
+    "Energy.GradedEI.{(0+1)} Deg.MatrixLimitService.{0} Label.ColumnShift.API " \
+    "C11EC.IncidenceFacts C11EC.PathFacts"
   axis = "C13."
   localNames = "Center.Service Trial.Geometry Cube.Deal Calibration.Dawn.DawnTheory " \
     "Cube.Grading.SeedTheory Cube.Grading.SproutTheory Conservation.TensorService " \
@@ -398,7 +404,7 @@ function collect(name,    i) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Trials.Rig.BuiltThm") exit 1
+    if (!arity[key] && key !~ /^(C06[.]Transfer[.](Sight|UsePress)|Trials[.]Rig[.]BuiltThm|C11[.]Moment[.](Probe|Chamber)Theorem)$/) exit 1
     if (++found[key]!=1) exit 1
     removed++
     next
@@ -412,6 +418,7 @@ function collect(name,    i) {
   if ("Pen.Laws" in args) delete args["Pen.Steps"]
   count=split(order[key], seq, " ")
   for (i=1; i<=count; i++) {
+    sub(/[+]/, " + ", seq[i])
     if (!(seq[i] in args)) exit 1
     body=body "\n      (@_root_." j seq[i] ")"
     delete args[seq[i]]
@@ -420,7 +427,7 @@ function collect(name,    i) {
   print body
   changed++
 }
-END { if (removed!=38 || decks!=1 || changed!=7) exit 1 }
+END { if (removed!=45 || decks!=1 || changed!=8) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
