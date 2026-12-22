@@ -73,13 +73,13 @@ variable {c : Chart T (Form v)} {d : ∀ i, Chart (S i) (Form v)} (h : c.FormLim
 variable {m : F.UPLink} {A a} (ha : L A a m)
 include h
 
-theorem bdd (ha : L A a m) : Deg.VRelaxBdd U (fun i => (d i).D (a i)) := (h.net ha).bdd (h.ends ha)
+theorem bdd (ha : L A a m) : Deg.RelaxBdd U (fun i => (d i).D (a i)) := (h.net ha).bdd (h.ends ha)
 
-theorem recover_bot (ha : L A a m) : Deg.VRecover U m.Cut (fun i => (d i).D (a i)) (c.D A) ⊥ ⊥ :=
+theorem recover_bot (ha : L A a m) : Deg.Recover U m.Cut (fun i => (d i).D (a i)) (c.D A) ⊥ ⊥ :=
   (h.net ha).recover_bot (h.ends ha) (h.relax ha)
 
 theorem recover_full (ha : L A a m)
-    : Deg.VRecover U m.Cut
+    : Deg.Recover U m.Cut
       (fun i => (d i).D (a i))
       (c.D A)
       (fun i => ((S i).η (a i)).full)

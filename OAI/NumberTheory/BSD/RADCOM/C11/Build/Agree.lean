@@ -53,7 +53,7 @@ theorem DV_le {x} (hx : (c.DV m).Reg x) : x ≤ c.A.total.full := (b.ver.law _).
 
 abbrev VR := Deg.Recover u c.k.Cut (c.dv m) (c.DV m)
 
-theorem VR_of_matrix {xs x} (hx : Deg.VRecover u c.cone.Rep (c.matrix m) (c.mat m) xs x)
+theorem VR_of_matrix {xs x} (hx : Deg.Recover u c.cone.Rep (c.matrix m) (c.mat m) xs x)
     : c.VR m (fun i => (xs i).val) x.val := by
   have h : Deg.Recover u c.cone.Rep (c.d m) (c.dlim m) xs x := by
     rw [← funext (c.matrix_test m), ← c.mat_test]
@@ -79,10 +79,7 @@ def bundle : M.BLink where
   pass := Coh.Ultra.Pass.amp (s.flat.wordObj m) c.link
 
 theorem relax : Deg.Relax u c.cone.Rep (c.hor m) (c.horLim s m) :=
-  Deg.relax_iff_vRelax.mpr ⟨
-    (c.hor_net m).relaxBdd c.cone,
-    c.link.ends.vRelax_rankCone (Deg.relax_iff_vRelax.mp (c.bundle s m).relax).2
-  ⟩
+  ⟨c.link.ends.vRelax_rankCone (c.bundle s m).relax.toVRelax, (c.hor_net m).relaxBdd c.cone⟩
 
 variable [Deg.CompareLimit] [FreeUl u]
 

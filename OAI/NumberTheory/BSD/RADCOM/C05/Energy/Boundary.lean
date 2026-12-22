@@ -193,8 +193,8 @@ lemma ENet.side [l.NeBot] {C : RankCone l L M} (h : ENet l d)
   (h.test ha.fst_nhds (hn.mono fun _ hi => hi.1)).charges_real
     hf ha.snd_nhds (hn.mono fun _ hi => hi.2)
 
-lemma VRecover.side [l.NeBot] {C : RankCone l L M} {xs x}
-    (hx : VRecover l C.Rep d D xs x)
+lemma Recover.side [l.NeBot] {C : RankCone l L M} {xs x}
+    (hx : Recover l C.Rep d D xs x)
     (hf : ∀ j, C.BRep (fun i => f i j) (g j))
     (ha : Tendsto a l (𝓝 A)) :
     Recover l C.Rep (fun i => (d i).side (f i) (a i)) (D.side g A) xs x :=

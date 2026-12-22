@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.LimitDefs
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.VRelax
+public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 
 /-!
 # Matrix EI limits

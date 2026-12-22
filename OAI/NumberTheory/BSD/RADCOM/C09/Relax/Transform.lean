@@ -162,16 +162,6 @@ variable {ι : Type*} {L : ι → Type*} {M : Type*}
 variable {l : Filter ι} {R : (∀ i, L i) → M → Prop} {d : ∀ i, Deg (L i) ℝ} {D : Deg M ℝ}
 variable {xs : ∀ i, L i} {x : M}
 
-/-- Recovery is invariant under continuous perturbations. -/
-theorem recover_plus
-    {f : ∀ i, L i → ℝ} {F : M → ℝ} (lim : R xs x → Tendsto (fun i => f i (xs i)) l (𝓝 (F x)))
-    : Recover l R (fun i => (d i).plus (f i)) (D.plus F) xs x ↔ Recover l R d D xs x := by
-  constructor
-  · intro h
-    refine ⟨h.rep, h.reg, h.ev, ?_⟩
-    simpa only [plus, add_sub_cancel_right] using h.lim.sub (lim h.rep)
-  · exact fun h => ⟨h.rep, h.reg, h.ev, h.lim.add (lim h.rep)⟩
-
 /-- Recovery for a restriction implies recovery. -/
 theorem Recover.of_restrict
     {p : ∀ i, L i → Prop} {P : M → Prop}

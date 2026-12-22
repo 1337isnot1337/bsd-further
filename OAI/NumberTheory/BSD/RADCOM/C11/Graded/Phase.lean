@@ -32,7 +32,7 @@ variable
 local notation "tr" => Form.dot 1
 
 structure PhaseBound (u : Ultrafilter ι) (d : ∀ i, Deg (L i) (P → Form v)) : Prop where
-  bdd (p : P) : VRelaxBdd u (fun i => (d i).phase p)
+  bdd (p : P) : RelaxBdd u (fun i => (d i).phase p)
   trace (p q : P)
     : ∀ᶠ i in u, ∀ ⦃x⦄, (d i).Reg x →
       tr ((d i).deg x p) = tr ((d i).deg x q)
@@ -69,8 +69,8 @@ lemma PhaseBound.finite_limit_of_phase (h : PhaseBound u d) (p : P)
         (le_mem_nhds (sub_one_lt _))⟩
   exact ⟨_,ht,tendsto_nhds_unique (tendsto_pi_nhds.mp ht p) hp⟩
 
-lemma VRecover.phase (h : VRecover u rep d D xs x) (p : P) :
-    VRecover u rep (fun i => (d i).phase p) (D.phase p) xs x :=
+lemma Recover.phase (h : Recover u rep d D xs x) (p : P) :
+    Recover u rep (fun i => (d i).phase p) (D.phase p) xs x :=
   ⟨h.rep,h.reg,h.ev,tendsto_pi_nhds.mp h.lim p⟩
 
 lemma VRelax.phase (h : VRelax u rep d D) (hb : PhaseBound u d) (p : P) :

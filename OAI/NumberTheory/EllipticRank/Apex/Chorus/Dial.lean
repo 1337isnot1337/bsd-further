@@ -24,7 +24,7 @@ open Real (exp)
 structure Guarded (W : XWorld S v α) (z : Sig S L α) (x : W.A 0)
     (s : Gates C) : Prop where
   eval : W.Eval 0 z
-  val : W.val 0 z = x
+  val : (W.yard 0).value z = x
   guard : W.Guard z s
   away : Away s
 

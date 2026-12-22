@@ -27,16 +27,11 @@ variable
   {u : Ultrafilter ι} {L : ι → Type*} {M : Type*} {d : ∀ i, Deg (L i) (Form v)} {D : Deg M (Form v)}
   {rep : (∀ i, L i) → M → Prop} {xs : ∀ i, L i} {x : M} {a : ι → Form v} {A : Form v}
 
-/-- Uniform order bound on regular cuts. -/
-@[expose]
-public def VRelaxBdd {V : Type*} [LE V] (l : Filter ι) (d : ∀ i, Deg (L i) V) : Prop :=
-  ∃ C : V, ∀ᶠ i in l, ∀ ⦃x⦄, (d i).Reg x → (d i).deg x ≤ C
-
 private theorem pd_ev (ha : Tendsto a u (𝓝 A)) (hA : A.PD) : ∀ᶠ i in u, (a i).PD :=
   ha.eventually (Form.isOpen_pd.mem_nhds hA)
 
-public theorem VRelaxBdd.finite_limit
-    (hb : VRelaxBdd u d) (ev : ∀ᶠ i in u, (d i).Reg (xs i)) (ha : Tendsto a u (𝓝 A)) (hA : A.PD)
+public theorem RelaxBdd.finite_limit
+    (hb : RelaxBdd u d) (ev : ∀ᶠ i in u, (d i).Reg (xs i)) (ha : Tendsto a u (𝓝 A)) (hA : A.PD)
     (hl : ∃ c, ∀ᶠ i in u, c ≤ (a i).dot ((d i).deg (xs i)))
     : ∃ t, Tendsto (fun i => (d i).deg (xs i)) u (𝓝 t) := by
   obtain ⟨C, hb⟩ := hb
@@ -56,8 +51,8 @@ public theorem VRelaxBdd.finite_limit
       simp)
   exact ⟨_, ht⟩
 
-public theorem VRelaxBdd.test
-    (hb : VRelaxBdd u d) (ha : Tendsto a u (𝓝 A)) (hpos : ∀ᶠ i in u, 0 ≤ a i)
+public theorem RelaxBdd.test
+    (hb : RelaxBdd u d) (ha : Tendsto a u (𝓝 A)) (hpos : ∀ᶠ i in u, 0 ≤ a i)
     : RelaxBdd u (fun i => (d i).test (a i)) := by
   obtain ⟨C, hb⟩ := hb
   refine ⟨A.dot C + 1, ?_⟩
@@ -66,12 +61,12 @@ public theorem VRelaxBdd.test
   intro x hx
   exact (Form.monotone_dot hp (hi hx)).trans ht
 
-public theorem VRecover.test (h : VRecover u rep d D xs x) (ha : Tendsto a u (𝓝 A))
+public theorem Recover.test (h : Recover u rep d D xs x) (ha : Tendsto a u (𝓝 A))
     : Recover u rep (fun i => (d i).test (a i)) (D.test A) xs x :=
   ⟨h.rep, h.reg, h.ev, Form.tendsto_dot ha h.lim⟩
 
 public theorem VRelax.testPD
-    (h : VRelax u rep d D) (hb : VRelaxBdd u d) (ha : Tendsto a u (𝓝 A)) (hA : A.PD)
+    (h : VRelax u rep d D) (hb : RelaxBdd u d) (ha : Tendsto a u (𝓝 A)) (hA : A.PD)
     : Relax u rep (fun i => (d i).test (a i)) (D.test A) where
   bdd := hb.test ha ((pd_ev ha hA).mono fun _ hi => hi.nonneg)
   lower {_ _ s} hr ev lim := by
@@ -82,8 +77,8 @@ public theorem VRelax.testPD
   upper hx := (h.upper hx).imp fun _ hr => hr.test ha
 
 public theorem VRelax.recover_iff
-    (h : VRelax u rep d D) (hb : VRelaxBdd u d) (ha : Tendsto a u (𝓝 A)) (hA : A.PD)
-    : Recover u rep (fun i => (d i).test (a i)) (D.test A) xs x ↔ VRecover u rep d D xs x := by
+    (h : VRelax u rep d D) (hb : RelaxBdd u d) (ha : Tendsto a u (𝓝 A)) (hA : A.PD)
+    : Recover u rep (fun i => (d i).test (a i)) (D.test A) xs x ↔ Recover u rep d D xs x := by
   refine ⟨fun hr => ?_, fun hr => hr.test ha⟩
   obtain ⟨t, ht⟩ := hb.finite_limit hr.ev ha hA ⟨_, hr.lim.eventually (le_mem_nhds (sub_one_lt _))⟩
   obtain rfl : t = D.deg x :=
@@ -98,22 +93,18 @@ variable {L : ι → Type*} [∀ i, RankLat (L i)] {M : Type*} [RankLat M]
 section net
 variable {l : Filter ι}
 
-public theorem ENet.vRelaxBdd
+public theorem ENet.relaxBdd
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V] [One V] [PartialOrder V]
     [ZeroLEOneClass V] [SMulPosMono ℝ V]
     {d : ∀ i, Deg (L i) V} (h : ENet l d)
     (C : RankCone l L M)
-    : VRelaxBdd l d := by
+    : RelaxBdd l d := by
   obtain ⟨c, hc⟩ := h
   refine ⟨(c * √(total M) + 1) • (1 : V), ?_⟩
   filter_upwards [hc, (C.tendsto_total'.sqrt.const_mul c).eventually
     (ge_mem_nhds (lt_add_one _))] with i hi hb
   intro x hx
   exact (hi.deg_le_uniform hx).trans (smul_le_smul_of_nonneg_right hb zero_le_one)
-
-public theorem ENet.relaxBdd {d : ∀ i, Deg (L i) ℝ} (h : ENet l d) (C : RankCone l L M)
-    : RelaxBdd l d :=
-  h.vRelaxBdd C
 
 public theorem ENet.test
     {d : ∀ i, Deg (L i) (Form v)} (h : ENet l d)
@@ -172,19 +163,19 @@ include h ha hA
 
 public theorem testPD : ELimit C (fun i => (d i).test (a i)) (D.test A) := ⟨
   h.net.test ha ((pd_ev ha hA).mono fun _ hi => hi.nonneg),
-  h.relax.testPD (h.net.vRelaxBdd C) ha hA
+  h.relax.testPD (h.net.relaxBdd C) ha hA
 ⟩
 
 public theorem recover_iff {xs x}
-    : Recover u C.Rep (fun i => (d i).test (a i)) (D.test A) xs x ↔ VRecover u C.Rep d D xs x :=
-  h.relax.recover_iff (h.net.vRelaxBdd C) ha hA
+    : Recover u C.Rep (fun i => (d i).test (a i)) (D.test A) xs x ↔ Recover u C.Rep d D xs x :=
+  h.relax.recover_iff (h.net.relaxBdd C) ha hA
 
 omit ha hA
 
-public theorem bot : VRecover u C.Rep d D ⊥ ⊥ :=
+public theorem bot : Recover u C.Rep d D ⊥ ⊥ :=
   (h.recover_iff tendsto_const_nhds Form.pd_one).mp (h.testPD tendsto_const_nhds Form.pd_one).bot
 
-public theorem top : VRecover u C.Rep d D ⊤ ⊤ :=
+public theorem top : Recover u C.Rep d D ⊤ ⊤ :=
   (h.recover_iff tendsto_const_nhds Form.pd_one).mp (h.testPD tendsto_const_nhds Form.pd_one).top
 
 end EILimit

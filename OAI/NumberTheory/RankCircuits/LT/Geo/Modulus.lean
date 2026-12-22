@@ -98,45 +98,36 @@ private theorem dist_char (x : ℚ_[p]ˣ) : distribHaarChar ℚ_[p] x = ‖(x : 
     map_zpow, hP]
   exact NNReal.eq (by simpa using N.symm)
 
+private theorem map_mul_left {d : ℚ_[p]} (hd : d ≠ 0) : map (d * ·) μ = ‖d⁻¹‖₊ • μ := by
+  ext s hs
+  rw [map_apply (by fun_prop) hs, show (d * ·) ⁻¹' s = (Units.mk0 d hd)⁻¹ • s from
+    preimage_smul (Units.mk0 d hd) s, ← distribHaarChar_mul μ, dist_char μ]
+  rfl
+
 open Matrix in
-include μ in
 private theorem map_matrix_pi
     {ι : Type} [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℚ_[p]} (hM : det M ≠ 0)
-    : Measure.map (toLin' M) (Measure.pi fun _ => μ)
-      = ENNReal.ofReal ‖(det M)⁻¹‖ • Measure.pi fun _ => μ := by
+    : Measure.map (toLin' M) (Measure.pi fun _ => μ) = ‖(det M)⁻¹‖₊ • Measure.pi fun _ => μ := by
+  have hc (X : Matrix ι ι ℚ_[p]) : Measurable (toLin' X) :=
+    (LinearMap.continuous_on_pi _).measurable
   apply diagonal_transvection_induction_of_det_ne_zero _ M hM
   · intro D hD
-    have hD' (i) : D i ≠ 0 :=
-      Finset.prod_ne_zero_iff.mp (by rwa [det_diagonal] at hD) i (Finset.mem_univ i)
-    have hdiag
-        : ENNReal.ofReal ‖det (diagonal D)‖
-            • Measure.map (toLin' (diagonal D)) (Measure.pi fun _ => μ)
-          = Measure.pi fun _ => μ := by
-      refine (Measure.pi_eq fun s hs => ?_).symm
-      rw [Measure.coe_smul, Pi.smul_apply, smul_eq_mul,
-        Measure.map_apply (LinearMap.continuous_on_pi _).measurable (.univ_pi hs)]
-      have hpre
-          : toLin' (diagonal D) ⁻¹' univ.pi s
-            = univ.pi fun i => (Units.mk0 (D i) (hD' i))⁻¹ • s i := by
-        ext x
-        simp [diagonal_toLin', Units.smul_def, mem_smul_set_iff_inv_smul_mem₀ (inv_ne_zero (hD' _))]
-      rw [hpre, Measure.pi_pi, det_diagonal, norm_prod,
-        ENNReal.ofReal_prod_of_nonneg fun _ _ => norm_nonneg _, ← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      rw [← distribHaarChar_mul μ, dist_char μ, ← mul_assoc, ← ENNReal.ofReal_coe_nnreal,
-        coe_nnnorm, ← ENNReal.ofReal_mul (norm_nonneg _), ← norm_mul]
-      simp [hD' i]
-    conv_rhs => rw [← hdiag]
-    rw [smul_smul, ← ENNReal.ofReal_mul (norm_nonneg _), ← norm_mul, inv_mul_cancel₀ hD, norm_one,
-      ENNReal.ofReal_one, one_smul]
+    rw [det_diagonal, Finset.prod_ne_zero_iff] at hD
+    have h1 (i) := map_mul_left μ (hD i (Finset.mem_univ i))
+    have hσ (i) : SigmaFinite (map (D i * ·) μ) := h1 i ▸ inferInstance
+    rw [show ⇑(toLin' (diagonal D)) = fun x i => D i * x i from
+      funext fun x => funext fun i => by simp [diagonal_toLin'],
+      pi_map_pi fun i => (measurable_const_mul (D i)).aemeasurable]
+    refine pi_eq fun s _ => ?_
+    simp only [h1, det_diagonal, ← Finset.prod_inv_distrib, nnnorm_prod, Measure.smul_apply,
+      ENNReal.smul_def, smul_eq_mul, Finset.prod_mul_distrib, ENNReal.ofNNReal_finsetProd, pi_pi]
   · intro t
-    simp_rw [Matrix.TransvectionStruct.det, _root_.inv_one, norm_one, ENNReal.ofReal_one, one_smul]
-    have ht : Measurable (toLin' t.toMatrix) := (LinearMap.continuous_on_pi _).measurable
+    rw [TransvectionStruct.det, _root_.inv_one, nnnorm_one, one_smul]
     refine (Measure.pi_eq (μ := fun _ => μ) fun s hs => ?_).symm
     have h2s : MeasurableSet (univ.pi s) := .univ_pi hs
     simp_rw [← Measure.pi_pi, ← lintegral_indicator_one h2s]
-    rw [lintegral_map (measurable_one.indicator h2s) ht]
-    refine lintegral_eq_of_lmarginal_eq {t.i} ((measurable_one.indicator h2s).comp ht)
+    rw [lintegral_map (measurable_one.indicator h2s) (hc _)]
+    refine lintegral_eq_of_lmarginal_eq {t.i} ((measurable_one.indicator h2s).comp (hc _))
       (measurable_one.indicator h2s) ?_
     simp_rw [lmarginal_singleton]
     ext x
@@ -145,45 +136,32 @@ private theorem map_matrix_pi
       simp [transvection, single_mulVec, hij.symm, ← Function.update_add,
         lintegral_add_right_eq_self fun xi => indicator (univ.pi s) 1 (Function.update x ti xi)]
   · intro A B _ _ IHA IHB
-    have hc (X : Matrix ι ι ℚ_[p]) : Measurable (toLin' X) :=
-      (LinearMap.continuous_on_pi _).measurable
-    rw [toLin'_mul, det_mul, LinearMap.coe_comp, ← Measure.map_map (hc A) (hc B), IHB,
-      Measure.map_smul _ (hc A).aemeasurable, IHA, smul_smul, ← ENNReal.ofReal_mul (norm_nonneg _),
-      ← norm_mul, mul_comm, mul_inv]
-
-include μ in
-private theorem map_linearMap_pi
-    {ι : Type} [Finite ι]
-    {f : (ι → ℚ_[p]) →ₗ[ℚ_[p]] ι → ℚ_[p]} (hf : LinearMap.det f ≠ 0)
-    (ν : Measure (ι → ℚ_[p])) [IsAddHaarMeasure ν]
-    : Measure.map f ν = ENNReal.ofReal ‖(LinearMap.det f)⁻¹‖ • ν := by
-  classical
-  cases nonempty_fintype ι
-  rw [isAddLeftInvariant_eq_smul ν (Measure.pi fun _ => μ),
-    Measure.map_smul _ f.continuous_on_pi.measurable.aemeasurable, smul_comm]
-  congr 1
-  simpa only [LinearMap.det_toMatrix', Matrix.toLin'_toMatrix'] using
-    map_matrix_pi μ (M := LinearMap.toMatrix' f) (by rwa [LinearMap.det_toMatrix'])
+    rw [toLin'_mul, det_mul, LinearMap.coe_comp, ← map_map (hc A) (hc B), IHB,
+      Measure.map_smul _ (hc A).aemeasurable, IHA, smul_smul, ← nnnorm_mul, mul_comm, mul_inv]
 
 end padic
 
+/-- By uniqueness of Haar measure, take the product measure in coordinates. -/
 instance (p : ℕ) [Fact p.Prime] : JacGround ℚ_[p] where
   map_det {E} _ _ _ _ _ μ _ {f} hf := by
     borelize ℚ_[p]
-    let μ₀ : Measure ℚ_[p] := addHaar
-    let e : E ≃L[ℚ_[p]] (Fin (finrank ℚ_[p] E) → ℚ_[p]) :=
-      (Module.finBasis ℚ_[p] E).equivFun.toContinuousLinearEquiv
-    let g := e.toLinearMap.comp (f.comp e.symm.toLinearMap)
-    have gdet : LinearMap.det g = LinearMap.det f := LinearMap.det_conj f e.toLinearEquiv
-    have he := e.continuous.measurable
-    have hes := e.symm.continuous.measurable
-    have hg := g.continuous_of_finiteDimensional.measurable
-    have hfg : (f : E → _) = e.symm ∘ g ∘ e := by ext x; simp [g]
-    have : IsAddHaarMeasure (map e μ) :=
-      e.toLinearEquiv.toAddEquiv.isAddHaarMeasure_map μ e.continuous e.symm.continuous
-    rw [hfg, ← map_map hes (hg.comp he), ← map_map hg he, map_linearMap_pi μ₀ (gdet ▸ hf) (map e μ),
-      gdet, Measure.map_smul _ hes.aemeasurable, map_map hes he,
-      show e.symm ∘ e = id from funext e.symm_apply_apply, Measure.map_id]
+    have := FiniteDimensional.proper ℚ_[p] E
+    let b := Module.finBasis ℚ_[p] E
+    let e := b.equivFun.toContinuousLinearEquiv
+    let M := LinearMap.toMatrix b b f
+    let ν := Measure.pi fun _ : Fin (finrank ℚ_[p] E) => (addHaar : Measure ℚ_[p])
+    have he := e.symm.continuous.measurable
+    have hf' := f.continuous_of_finiteDimensional.measurable
+    have hfe : f ∘ e.symm = e.symm ∘ Matrix.toLin' M := funext fun x => e.injective <|
+      (LinearMap.toMatrix_mulVec_repr b b f (e.symm x)).symm.trans <| by
+        rw [show ⇑(b.repr (e.symm x)) = x from e.apply_symm_apply x]
+        exact (e.apply_symm_apply _).symm
+    have h : map f (map e.symm ν) = ‖(LinearMap.det f)⁻¹‖₊ • map e.symm ν := by
+      rw [map_map hf' he, hfe, ← map_map he (LinearMap.continuous_on_pi _).measurable,
+        map_matrix_pi _ (by rwa [LinearMap.det_toMatrix]), LinearMap.det_toMatrix,
+        Measure.map_smul _ he.aemeasurable]
+    rw [isAddLeftInvariant_eq_smul μ (map e.symm ν), Measure.map_smul _ hf'.aemeasurable, h,
+      smul_comm, ← coe_nnnorm, ENNReal.ofReal_coe_nnreal, ENNReal.smul_def]
 
 theorem JacGround.image_det
     {𝕜 : Type} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [JacGround 𝕜]
