@@ -20,22 +20,22 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Beacon
 open OAI.NumberTheory.ShaFiniteness Filter Real
 
 /-- Bin count per coordinate. -/
-@[money_unfold] def H (q : Param) : ℕ := q.r ^ q.t
+def H (q : Param) : ℕ := q.r ^ q.t
 
 /-- Starting grid denominator and also sensitivity digit count. -/
-@[money_unfold] def B (q : Param) : ℕ := H q * q.r
+def B (q : Param) : ℕ := H q * q.r
 
 /-- Grid denominator at step j. -/
-@[money_unfold] def N (q : Param) (j : ℕ) : ℕ := B q * 2 ^ j
+def N (q : Param) (j : ℕ) : ℕ := B q * 2 ^ j
 
 /-- Detection packet width. -/
-@[money_unfold] def f (q : Param) : ℕ := B q ^ 16
+def f (q : Param) : ℕ := B q ^ 16
 
 def h₀ (q : Param) : ℚ := 1 / f q
 
 /-- Standard deviation divisor for all Gaussian inputs. The full reading
 at grid B has standard deviation 10⁻⁸ after division. -/
-@[money_unfold] def β (q : Param) : ℝ := 1e8 * √(log ((B q : ℝ)^2))
+def β (q : Param) : ℝ := 1e8 * √(log ((B q : ℝ)^2))
 
 variable (q : Param)
 
@@ -157,23 +157,23 @@ lemma refine_error :
 
 /-- Gaussian tail scale coefficient, before multiplying by fourth root
 of torus distance (and extra factor 16 for calls at that strike). -/
-@[money_unfold] def scale (q : Param) (d b : ℝ) : ℝ :=
+def scale (q : Param) (d b : ℝ) : ℝ :=
   1000 * (log ((H q : ℝ)^2) + 1) * √√(4*H q*d*b)
 
 /-- Chaining charge for joins. J is a literal-service constant (≥1)
 dominating the diameter constant. -/
-@[money_unfold] def eta (q : Param) (J d b w : ℝ) : ℝ :=
+def eta (q : Param) (J d b w : ℝ) : ℝ :=
   36*d * (16 * scale q d b * √√(4*J/√w))
 
 /-- Total slope allowance on any packet rectangle of total depth ≤a.
 J dominates packet cost constant as well. -/
-@[money_unfold] def loss (J d w a : ℝ) : ℝ := J * a * (1+log (2*d*w/a))
+def loss (J d w a : ℝ) : ℝ := J * a * (1+log (2*d*w/a))
 
 /-- Total depth on a grid. -/
-@[money_unfold] def depth (d w n : ℝ) : ℝ := d * (w/n^2)
+def depth (d w n : ℝ) : ℝ := d * (w/n^2)
 
 /-- Bound on d₁ difference between synthesized flag and grid direct sum. -/
-@[money_unfold] def fee (q : Param) (J d b w n : ℝ) : ℝ :=
+def fee (q : Param) (J d b w n : ℝ) : ℝ :=
   eta q J d b w + 2 * loss J d w (depth d w n)
 
 lemma one_le_H : (1 : ℝ) ≤ H q := by exact_mod_cast NeZero.pos (H q)
@@ -235,7 +235,7 @@ lemma sum_loss {J w a : ℝ} (hJ : 0 ≤ J) {d : ℕ} (hd : 1 ≤ (d:ℝ)) (hw :
     linarith [mul_le_mul_of_nonneg_right hs (log_nonneg₂ hd hw ha)]
 
 /-- Width used in passing from N to 2N. -/
-@[money_unfold] def width (q : Param) (j : ℕ) : ℝ := (N q j : ℝ)^2 / (q.X * 2^j)
+def width (q : Param) (j : ℕ) : ℝ := (N q j : ℝ)^2 / (q.X * 2^j)
 
 lemma N_real (j : ℕ) : (N q j : ℝ) = H q * (q.X * 2 ^ j) := by
   unfold N B Param.X; push_cast; ring

@@ -11,10 +11,8 @@ open Filter
 
 variable (p : Param)
 
-@[money_unfold]
 def T : ℝ := p.X ^ 30
 
-@[money_unfold]
 def alpha : ℝ := p.T * p.L
 
 def Pn : ℕ := pow2Aux (100 * p.t)
@@ -33,11 +31,9 @@ theorem Pn_dyadic : p.Pn = 2 ^ (100 * p.t) := (pow2Aux _).2
 
 theorem A0_dyadic : p.A0 = 2 ^ ((100 * C) * p.t) := (pow2Aux _).2
 
-@[money_add Pn]
 theorem Pn_real : (p.Pn : ℝ) = p.P := by
   rw [Pn_dyadic, P, X, r_eq, Nat.cast_pow, Nat.cast_pow, ← pow_mul, Nat.mul_comm 100 p.t]
 
-@[money_add A0]
 theorem A0_real : (p.A0 : ℝ) = p.P ^ C := by
   rw [A0_dyadic, P, ← pow_mul, X, r_eq, Nat.cast_pow, Nat.cast_pow, ← pow_mul,
     Nat.mul_comm (100 * C) p.t]

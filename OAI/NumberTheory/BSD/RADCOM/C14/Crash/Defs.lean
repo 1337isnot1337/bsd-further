@@ -81,9 +81,7 @@ variable [Fintype ι] [Nonempty ι]
 
 def join (c : Load) (y : F L) : F L := Finset.univ.sup' Finset.univ_nonempty (T.endpoint c y)
 
-@[money_unfold]
 def tol (p : Param) := 1 / p.P ^ 12000
-@[money_unfold]
 def temp (p : Param) := 1 - 2 * (1 / p.P ^ 3000)
 
 /-- Motion and exponential tests. -/

@@ -15,7 +15,7 @@ open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped BigOperators
 
 /-- We telescope along this many dyadic scales to reach below 1/N. -/
-@[money_unfold] def steps (p : Param) : ℕ := ⌈p.P ^ 110⌉₊
+def steps (p : Param) : ℕ := ⌈p.P ^ 110⌉₊
 
 abbrev Scales (p : Param) := Fin (steps p + 1)
 
@@ -26,7 +26,7 @@ lemma steps_le (p : Param) : (steps p : ℝ) + 1 ≤ 2 * p.P ^ 110 := by
   have h3 : p.P ≤ p.P ^ 110 := le_self_pow₀ p.one_lt_P.le (by norm_num)
   unfold steps; linarith
 
-@[money_unfold] def scale (n : ℕ) : ℝ := (1/2)^n
+def scale (n : ℕ) : ℝ := (1/2)^n
 
 lemma scale_pos (n : ℕ) : 0 < scale n := pow_pos (by norm_num) _
 

@@ -240,7 +240,7 @@ lemma K_bound (c) : size (g.K c)^2 ≤ p.X^20 * c.v := by
 end Context
 
 /-- Tolerance for maximizing and approximating (far smaller than motion tolerances). -/
-@[expose, money_unfold]
+@[expose]
 noncomputable def dust (p : Param) : ℝ := Real.exp (-(p.P ^ 5000))
 
 lemma dust_pos (p : Param) : 0 < dust p := Real.exp_pos _
