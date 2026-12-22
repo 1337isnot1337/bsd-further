@@ -241,14 +241,9 @@ import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Main
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Service
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Triple.Wall
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Proof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Cal
 import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Loop
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 import OAI.NumberTheory.BSD.RADCOM.C07.D.RawProof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Read
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Realize
-import OAI.NumberTheory.BSD.RADCOM.C07.D.Schedule
 import OAI.NumberTheory.BSD.RADCOM.C07.D.StageProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C07.E.CollisionLoss
@@ -833,12 +828,12 @@ theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
     PhaseRF.moveTheory tensorPressureTheory
 
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
-  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Trials.Rig.supplyThm
+  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm
     Join.Trials.BatchService C06.Transfer.unfreeze Sheet.upTheory
     Join.C06.Transfer.MachineTheory Join.JetLaw PacketRF.vMarkSeed
     Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
-    Trials.Rig.builtThm Trials.Rig.readThm Trials.provideDecoder Trials.Rig.calibrationThm
-    PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory Trials.Rig.loopThm
+    Trials.provideDecoder
+    PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory
     PhaseRF.moveTheory PhaseRF.localTheory PhaseRF.bridgeTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
     Braid.HTriple.horizontalTheory Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Tower.BaseMultAPI
