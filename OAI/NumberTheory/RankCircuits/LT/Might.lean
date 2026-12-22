@@ -4,13 +4,10 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Assembly
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Symphony
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Done
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Comparison
-public import OAI.NumberTheory.RankCircuits.LT.Kernel.Done
+public import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
 public import OAI.NumberTheory.RankCircuits.LT.Match.Done
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Done
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Scale
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Sent
 
 public section
@@ -22,12 +19,8 @@ theorem might : XL.Seed.Might := by
   have : CFT.Post := CFT.donePost
   have : CFT.Global := CFT.doneGlobal
   have : Geo.Law := Geo.law
-  have : FiniteLaw := finiteLaw
-  have : PadLaw := padLaw
   have : Arch.Law := Arch.law
   have : Lyric := lyric
-  have : Whistle := whistle
-  have : Kernel.Playback := Kernel.playback
   have : Descent := Match.descent
   exact Outer.doneMight
 

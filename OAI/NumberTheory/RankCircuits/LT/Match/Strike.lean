@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Setup
 public import OAI.NumberTheory.RankCircuits.LT.Match.Shot
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Law
-public import OAI.NumberTheory.RankCircuits.LT.Finite.Law
+public import OAI.NumberTheory.RankCircuits.LT.Finite.Proven
 import OAI.NumberTheory.RankCircuits.LT.Base.Product
 
 /-! Compare traces with escape and matched middle factors. -/
@@ -57,12 +57,11 @@ private lemma shades {cast : GL2 (Ade K) → Ade E × Ade E} {A : Parcel K}
   exact fun x hx y _ => e x ((hf.within_iff hs.isClosed).mp ha hx) y
 
 namespace Setup
-variable {t : Flight K E} (p : Setup t S) [FiniteLaw]
+variable {t : Flight K E} (p : Setup t S)
 
 private lemma fixed_pair : t.FinitePair (p.esc.v.under t.i) p.esc.v :=
-  FiniteLaw.pair t (p.good p.esc.mem) rfl p.dark
+  t.finite_pair (p.good p.esc.mem) rfl p.dark
 
-omit [FiniteLaw] in
 private lemma down_spike (n) :
     p.down.spike n = (p.esc.v.under t.i).CI t.d n := by
   rw [Side.spike, p.inert_k p.score.dark]
