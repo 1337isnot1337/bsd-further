@@ -110,7 +110,7 @@ lemma Guards.spends [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {c : E → S.Site} {U : Set E} {o z : E} {a b d : ℝ} {t y}
     (g : s.Guards c t y) (hc : IsChart c) (plan : Plan U t) (away : 0 ∉ U)
     (src : s.Eval (c o) y) (dst : s.Eval (c z) y)
-    (ha : ‖s.den (c o) y‖ ≤ exp (-a))
+    (ha : ‖(s.yard (c o)).value y‖ ≤ exp (-a))
     (hd : 0 ≤ d) (dom : ∀ q ∈ U, b + ⟪z-o,q⟫ ≤ a+d) :
     s.Spends (s.taps (flat (c z) b) y) ((Λ E).real U * d) := by
   refine Spends.limit ((tendsto_id'.mpr (nhdsWithin_le_nhds (s:=Set.Ioi d))).const_mul _) ?_
@@ -132,7 +132,7 @@ variable (v : View F x r)
 lemma proj {z a z'} {U} (hU : IsCell U)
     (h : s.Reads v.place z a)
     (e : s.Eval r z')
-    (g : s.proj (direct F x v.here) U (s.den r z) = s.den r z') :
+    (g : s.proj (direct F x v.here) U ((s.yard r).value z) = (s.yard r).value z') :
     s.Reads v.place z' ((v.model s).act.e v.base U a) := by
   refine ⟨e,?_⟩
   rw [← g, ← h.eq]

@@ -116,9 +116,9 @@ def action : Action T (Cp p) (s.D r) where
 def room : Room T (Cp p) (s.D r) where
   act := s.action q
   contraction _ _ h := norm_proj _ h
-  unit := s.norm_unit _
-  power := s.power _
-  ultra := s.ultra _
+  unit := (s.yard _).fiber_unit
+  power := (s.yard _).fiber_power
+  ultra := (s.yard _).fiber_ultra
 
 def model := (s.room q).model
 
