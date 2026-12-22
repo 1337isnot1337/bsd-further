@@ -35,11 +35,11 @@ variable [Finite α] [Nonempty α] {W : XWorld S v α}
 depths of the test. -/
 def Output (W : XWorld S v α) (t : Test S L α) (z : Sig S L α) :=
   (∀ x, W.Eval x z) ∧
-  W.val t.center z = W.e t.center t.F t.U (W.value t.center t.word) ∧
+  (W.yard t.center).value z = W.e t.center t.F t.U (W.value t.center t.word) ∧
   ∃ s, Path t.U s ∧ W.Keeps z t.center s ∧ Away s
 
 lemma Output.sub (o : W.Output t z) {V : Set t.F.M} (h : IsCell V) (sub : V ⊆ t.U) :
-    W.e t.center t.F V (W.val t.center z) = W.value t.center (t.word.cut t.F V h) := by
+    W.e t.center t.F V ((W.yard t.center).value z) = W.value t.center (t.word.cut t.F V h) := by
   rw [o.2.1,e_smaller h t.window.cell sub,value_cut]
 
 end XWorld

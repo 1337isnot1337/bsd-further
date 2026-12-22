@@ -76,7 +76,6 @@ public theorem slotsLaw [s.CostLimit] [s.Recovery] [G.Ab] [G.Biexact] [G.Complet
   read a y := (Kit.Recovery.out (h.run_law hp a y)).toLaw
   continuous_P := h.continuous_P
   scale_P := h.scale_P
-  vis_coeff := h.vis_coeff
   vis_map hf hU := h.vis_map hf hU
   vis_comap hf hV := h.vis_comap hf hV
   vis_rename e _ _ hU := h.vis_rename e hU
@@ -129,7 +128,6 @@ public theorem extract_root
               (((T.lift (g.geo.P.repeatEmb f)).amp (g.Cf.letter (Rest f) 1)).map _
                 (g.Cf.extract f y.src).inv))
           (mul_one y).symm).trans (he.peel (Rest.split f) y 1 T)
-      eval_image := he.image
       eval_amp := he.amp
     }
   · intro C D _ _ _ _ a y

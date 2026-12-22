@@ -41,9 +41,6 @@ lemma test_add : d.test (X+Y) = d.test X + d.test Y :=
 lemma test_smul : d.test (r • X) = r • d.test X :=
   Deg.ext (by simp) (by simp [deg_test])
 
-@[simp] lemma zero_test : (0 : Deg L (Form v)).test X = 0 :=
-  Deg.ext (by simp) (by simp [deg_test])
-
 lemma Same.test {d e : Deg L (Form v)} (h : d.Same e) :
     (d.test X).Same (e.test X) := h.map _
 

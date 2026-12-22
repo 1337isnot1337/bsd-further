@@ -46,10 +46,8 @@ abbrev fromP := From s.p s.o.J s.ta s.tw s.g
 
 /-- Profile uniformly a test. -/
 structure Test (f : Profile s.G) : Prop where
-  lsc : f.Lsc
   le : f ≤ s.B.profile
   old {a : HMat ℕ} : a.DP (Y s.d) → (s.v.phase a).Test f
-  new {a : HMat ℕ} : a.DP (Y s.d) → (s.s.phase a).Test f
 
 end Scene
 

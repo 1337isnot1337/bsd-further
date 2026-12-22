@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -51,21 +52,6 @@ end OAI.NumberTheory.BSD.RADCOM.Energy.SymMat
 
 namespace OAI.NumberTheory.BSD.RADCOM.Energy
 
-theorem bilinearCS
-    {M : Type*} [AddCommGroup M] [Module ℝ M]
-    (d : M →ₗ[ℝ] M →ₗ[ℝ] ℝ) (sym : ∀ x y, d x y = d y x) (nn : ∀ x, 0 ≤ d x x)
-    (x y : M)
-    : d x y ^ 2 ≤ d x x * d y y := by
-  have h : discrim (d x x) (2 * d x y) (d y y) ≤ 0 := by
-    apply discrim_le_zero
-    intro t
-    apply (nn (t • x + y)).trans
-    apply le_of_eq
-    simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, sym y x]
-    ring
-  unfold discrim at h
-  linarith only [h]
-
 namespace SymMat
 open Matrix
 open scoped Matrix.Norms.Frobenius
@@ -73,7 +59,7 @@ open scoped Matrix.Norms.Frobenius
 variable {ι : Type*} [Fintype ι]
 
 theorem ev_sq_le {A : SymMat ι} (h : 0 ≤ A) (x y : ι → ℝ) : A.ev x y ^ 2 ≤ A.ev x x * A.ev y y :=
-  bilinearCS A.ev A.ev_comm (nonneg_iff.mp h) x y
+  LinearMap.BilinForm.apply_sq_le_of_symm A.ev (nonneg_iff.mp h) ⟨A.ev_comm⟩ x y
 
 theorem dot_entries (A B : SymMat ι) : A.dot B = ∑ i, ∑ j, A.mat i j * B.mat i j := by
   conv_lhs => rw [dot_eq, ← B.transpose_mat]
@@ -88,7 +74,7 @@ theorem dot_self (A : SymMat ι) : A.dot A = ‖A‖ ^ 2 := by
 theorem abs_dot_le (A B : SymMat ι) : |A.dot B| ≤ ‖A‖ * ‖B‖ := by
   apply le_of_sq_le_sq _ (by positivity)
   rw [sq_abs, mul_pow, ← dot_self, ← dot_self]
-  exact bilinearCS dot dot_comm (fun x => by rw [dot_self]; positivity) A B
+  exact LinearMap.BilinForm.apply_sq_le_of_symm dot (fun x => by rw [dot_self]; positivity) ⟨dot_comm⟩ A B
 
 theorem norm_sq (x : ι → ℝ) : ‖sq x‖ = x ⬝ᵥ x := by
   classical

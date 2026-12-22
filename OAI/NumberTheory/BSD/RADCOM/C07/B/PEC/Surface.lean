@@ -41,11 +41,6 @@ theorem axis_inj (hd : Disjoint y z) : Set.InjOn sumAxis (y.disjSum z) := by
 
 /-! ## Large legal widths -/
 
-private theorem rat_gt (r : ℝ) : ∀ᶠ q : ℚ in atTop, r < q := by
-  obtain ⟨q, hq⟩ := exists_rat_gt r
-  filter_upwards [eventually_ge_atTop q] with x hx
-  exact hq.trans_le (by exact_mod_cast hx)
-
 variable {m : Pairing Λ} {e : Event} {r : Rect Λ}
 
 theorem rect_nonempty (hr : r.Valid B (y.disjSum z)) : (Pen.dpSet (y ∪ z) r.Legal).Nonempty := by
@@ -53,7 +48,8 @@ theorem rect_nonempty (hr : r.Valid B (y.disjSum z)) : (Pen.dpSet (y ∪ z) r.Le
     unfold Rect.Legal
     rw [eventually_all_finset]
     intro j hj
-    simpa [diagonal_rat_smul, diagonal_diagId, axis_mem (hr.axes hj)] using (rat_gt (r.d j))
+    simpa [diagonal_rat_smul, diagonal_diagId, axis_mem (hr.axes hj)] using
+      (eventually_gt_atTop (r.d j)).ratCast_atTop
   obtain ⟨q, hq, h⟩ := ((eventually_gt_atTop 0).and h).exists
   exact ⟨_, (DP.diagId _).rat_smul hq, h⟩
 
@@ -68,7 +64,8 @@ theorem event_nonempty (hp : m.Valid y z) (he : e.Valid B m.s)
     obtain ⟨u, _, hu⟩ :=
       (show IsCompact B.cc from isCompact_Icc).exists_isMaxOn (Set.nonempty_Icc.mpr B.lo_lt_hi.le)
         ht.price.level.continuousOn
-    filter_upwards [eventually_gt_atTop 0, rat_gt (t.price.level u / cap 1 1 B.lo)] with q hq h
+    filter_upwards [eventually_gt_atTop 0,
+      (eventually_gt_atTop (t.price.level u / cap 1 1 B.lo)).ratCast_atTop] with q hq h
     intro j hj x hx
     rw [diagonal_rat_smul, diagonal_diagId, ite_eq_left (hp.union.left (ht.sub hj)),
       diagonal_rat_smul, diagonal_diagId, ite_eq_left (hp.union.right _ (ht.sub hj)), cap_mul]

@@ -135,7 +135,7 @@ theorem pencil
   have st := h.law.stable_pair (h.ok_objL ht) (h.ok_objL ht)
   rw [h.eta_objL] at st
   simp at st
-  have i := (h.stable_lines (pair_copies W) (fun _ => ht)).isom_id h.law st
+  have i := (h.stable_lines (pair_copies W) (fun _ => ht)).isom_total h.law st
   exact ⟨a.reframe_tgt h.law i, b.reframe_src h.law i, e⟩
 
 theorem d_objL {L : Line X} {s : P.aff.Fn} (hs : P.LFrame L s)

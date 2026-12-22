@@ -614,7 +614,7 @@ theorem Join.CT.TradeAPI : CT.TradeAPI :=
 theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
   @CT.arithmeticAPI TPM.supply @TPM.LandingProof.provide Stamp.coldTransfer
     Join.Rostrum.MarketTheorem
-    (@CT.Deliver.delivery Join.CT.TradeAPI Charge.charge Stamp.ticketRegularity)
+    (@CT.Deliver.delivery Join.CT.TradeAPI Charge.charge @Stamp.ticketRegularity)
     Join.CT.TradeAPI Join.Dusk.BranchAPI Join.CT.SlideAPI
 
 theorem Join.Rays.Material : Rays.Material :=

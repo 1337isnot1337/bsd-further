@@ -64,7 +64,6 @@ def Period (P : ℝ) : Prop :=
 
 /-- Hypotheses for maximal rank. -/
 structure Paid : Prop where
-  rho_nonneg : 0 ≤ ρ
   width_pos : 0 < w
   bot : len ⊥ = 0
   mono : Monotone len

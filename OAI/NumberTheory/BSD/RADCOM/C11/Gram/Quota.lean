@@ -108,9 +108,6 @@ private theorem cert
   refine ⟨
     ⟨(law.law s.ok).comap_Iic _, a.full⟩,
     fun {_} h => s.obj ▸ law.test_zero.le h,
-    a.measurable,
-    b.measurable,
-    (cont_cross x T).measurable,
     bd.1,
     bd.2.1,
     bd.2.2,

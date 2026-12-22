@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
-import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!
 ## Flattening endpoint comparisons
@@ -64,9 +63,10 @@ theorem align
     (h : ∀ᶠ i in U, Align (l i) (fun j => s (z i j)) (l' i) (fun j => t (z i j)))
     : Align n s n' t := by
   unfold Align at h
-  obtain ⟨k, hk⟩ := h.depChoice' l
-  obtain ⟨a, ha⟩ := hk.depChoice' (fun i j => s (z i j))
-  let : ∀ ω, Nonempty (W ω).G.Slice := fun ω => ⟨s ω⟩
+  have : ∀ ω, Nonempty (W ω).G.Slice := fun ω => ⟨s ω⟩
+  have : ∀ i, Nonempty (K i).g.UPLink := fun i => ⟨l i⟩
+  obtain ⟨k, hk⟩ := skolem.mp h
+  obtain ⟨a, ha⟩ := skolem.mp hk
   obtain ⟨r, er⟩ := ν.inj.extend (X := fun ω => (W ω).G.Slice) a
   obtain ⟨p, gp⟩ := ν.exists_flat k m ((ha.and g.mid).mono fun _ ⟨hi, e⟩ => hi.1.eq.trans e)
   refine ⟨p, r, gp.under g ?_, gp.under g' ?_⟩

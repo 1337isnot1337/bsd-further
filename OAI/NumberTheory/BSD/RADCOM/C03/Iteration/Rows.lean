@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FubiniOn
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FubiniLimit
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
-import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!
 # Inner profiles under flat UI
@@ -69,7 +68,7 @@ theorem exists_of
   obtain ⟨d, hd, -⟩ := fubiniOn.tendsto_inner hd
   obtain ⟨c, hc⟩ := adm.ui.call 0
   unfold Rows
-  apply Eventually.depChoice
+  apply skolem.mp
   filter_upwards [eta,hd,fubiniOn.eventually.mp hc,fubiniOn.eventually.mp adm.bundle]
     with i e hd hc hb
   exact MPass.exists_of_row ⟨l i, fun j => A (z i j), hb, e, d i, hd, c, hc⟩
@@ -153,7 +152,7 @@ theorem upper
       (∀ᶠ i in U, (l i).Cut (fun j => d (z i j)) (e i)) ∧ (∀ᶠ ω in F, (W ω).Reg (A ω) (d ω))
         ∧ Tendsto (fun ω => (W ω).deg (A ω) (d ω)) F (𝓝 t) := by
   obtain ⟨-, p, _, ep, hp⟩ := h.profile adm
-  obtain ⟨x, hx⟩ := ((hp.and ev).mono fun _ h => h.1.upper h.2).depChoice
+  obtain ⟨x, hx⟩ := skolem.mp ((hp.and ev).mono fun _ h => h.1.upper h.2)
   obtain ⟨d, hd⟩ := hz.extend (X := fun ω => (W ω).G.Cut) x
   refine ⟨d, ?_, ?_, ?_⟩
   · simp only [hd]

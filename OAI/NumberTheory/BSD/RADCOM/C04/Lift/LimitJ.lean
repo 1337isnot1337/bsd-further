@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Drop
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.CostLimAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.FlagConeMetric
-import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!
 # Rank lattice limits with charges
@@ -186,7 +185,7 @@ private theorem limit_drop
     (d : ∀ᶠ i in U, ∀ y, ∃ x ≤ y, (↑(h i x) : EReal) + ↑(q i x y) ≤ ↑(h i y)) (b : M)
     : ∃ a ≤ b, (↑(c.relax h a) : EReal) + ↑(Q a b) ≤ ↑(c.relax h b) := by
   obtain ⟨y, rfl, hy⟩ := c.recover h surj b
-  obtain ⟨x, k⟩ := (d.mono fun i hi => hi (y i)).depChoice
+  obtain ⟨x, k⟩ := skolem.mp (d.mono fun i hi => hi (y i))
   obtain ⟨v, hx⟩ : ∃ v, Tendsto (fun i => h i (x i)) U (𝓝 v) :=
     ⟨_, (U.map (fun i => h i (x i))).le_nhds_lim⟩
   refine ⟨

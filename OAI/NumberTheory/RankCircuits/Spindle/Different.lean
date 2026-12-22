@@ -169,48 +169,6 @@ lemma overlap_sum (σ : G) :
   have := W.q_pos p
   field_simp
 
-lemma overlap_inertia {σ : G} (h : σ ∈ padInertia v) (hne : σ ≠ 1) :
-    P.k j ≤ P.overlap (j,σ) (j,1) := by
-  have e := P.overlap_norm (show (j,σ) ≠ (j,1) from fun e => hne (congrArg Prod.snd e))
-  rw [P.eval_same_shift,inv_one,mul_one] at e
-  refine (P.anti_ρ j).le_iff_ge.mp ?_
-  apply e.symm.le.trans
-  rw [P.ρ_k]
-  apply le_padRadius
-  rw [map_sub,norm_sub_rev]
-  exact (mem_padInertia ..).mp h _ (finEmb_norm_le_one _ _)
-
-include P in
-lemma ram_lb (h : ¬ Unram K p) : log q / 2 ≤ diffLog K p := by
-  classical
-  let j : Shift J := ⟨J,le_rfl⟩
-  have hu : padE K p ≠ 1 := mt unram_iff_padE.mpr h
-  have hp : 0 < padE K p := padE_pos
-  let s := Finset.univ.filter (· ∈ padInertia v)
-  have hs : s.card = padE K p := by
-    rw [← card_padInertia v,Nat.card_eq_fintype_card]
-    exact (Fintype.card_subtype _).symm
-  have hc : padE K p ≤ 2 * (s.erase 1).card := by
-    rw [Finset.card_erase_of_mem (by simp [s]),hs]; omega
-
-
-  apply le_of_mul_le_mul_left _ (zpow_pos (W.q_pos p) (-j.val))
-  rw [← P.overlap_sum j 1,← mul_div_assoc,← P.e_mul,
-    div_le_iff₀' (by norm_num : (0:ℝ)<2),← mul_assoc]
-  apply mul_le_mul_of_nonneg_right _ P.μ_pos.le
-  norm_cast
-  rw [e,mul_comm]
-  apply (Nat.mul_le_mul_right _ hc).trans
-  rw [mul_assoc]
-  apply Nat.mul_le_mul_left
-  rw [← smul_eq_mul,← Finset.sum_const]
-  apply le_trans _ (Finset.sum_le_sum_of_subset (Finset.subset_univ (s.erase 1)))
-  apply Finset.sum_le_sum
-  intro σ hσ
-  obtain ⟨hne,hs⟩ := Finset.mem_erase.mp hσ
-  rw [P.overlap_symm]
-  exact P.overlap_inertia _ (Finset.mem_filter.mp hs).2 hne
-
 end Loom
 
 end OAI.NumberTheory.RankCircuits.Spindle

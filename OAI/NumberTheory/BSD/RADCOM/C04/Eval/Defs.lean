@@ -25,7 +25,6 @@ structure EvalPack {W : Coh} (v : W.Place) where
   Ω : Type 1
   [top : TopologicalSpace Ω]
   [compact : CompactSpace Ω]
-  [haus : T2Space Ω]
   [meas : MeasurableSpace Ω]
   [borel : BorelSpace Ω]
   law : Measure Ω
@@ -35,7 +34,6 @@ structure EvalPack {W : Coh} (v : W.Place) where
   L : Ω → W.C.LocLen
   local_full (ω) (X : W.C.Ob) : (L ω).Local X.full ↔ v.Local X
   cont (U) : Continuous fun ω => L ω U
-  sep {ω₁ ω₂} : (∀ X, v.Local X → (L ω₁).obj X = (L ω₂).obj X) → ω₁ = ω₂
   average {X : W.C.Ob} {U} : v.Local X → U ≤ X.full → (∫ ω, L ω U ∂law) = W.charge U / v.weight
   tape (ω) {h} : 0 ≤ h → (L ω).obj (v.tape h) = h
   bundle_mul (ω) {A X} : W.Bundle A → v.Local X → (L ω).obj (A * X) = W.r A * (L ω).obj X
@@ -47,7 +45,7 @@ structure EvalPack {W : Coh} (v : W.Place) where
     : 0 ≤ h → v.Dom A X → W.Bundle B → U ≤ (v.red h B).full → L ω (v.spec h A X * U) = len X * L ω U
 
 namespace EvalPack
-attribute [instance] top compact haus meas borel prob regular pos
+attribute [instance] top compact meas borel prob regular pos
 
 /-- Compatibility along a place-preserving map. -/
 def Match
@@ -79,7 +77,6 @@ def Ev : Type 1 := v.evalPack.Ω
 
 instance : TopologicalSpace v.Ev := v.evalPack.top
 instance : CompactSpace v.Ev := v.evalPack.compact
-instance : T2Space v.Ev := v.evalPack.haus
 instance : MeasurableSpace v.Ev := v.evalPack.meas
 instance : BorelSpace v.Ev := v.evalPack.borel
 

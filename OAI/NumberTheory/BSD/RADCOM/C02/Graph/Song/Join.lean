@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Pivot
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Has
 import OAI.NumberTheory.RankCircuits.Place.Product
+import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 /-! # Join volume at binary levels -/
 
@@ -130,25 +131,16 @@ private lemma price_lower (C : Cost K) {x : K} (hx : x ≠ 0)
 
 variable [Nonempty R]
 
--- As in ShaFiniteness/Adelic/Discriminant.lean det_complex.
 omit [NumberField K] in
 private lemma det_complex (M : Matrix R R K) (σ : Arch K) (B : ℝ)
     (h : ∀ i j, ‖σ (M i j)‖ ≤ exp B) :
     ‖σ M.det‖ ≤ exp (Fintype.card R * (log (Fintype.card R) + B)) := by
-  rw [σ.map_det,Matrix.det_apply]
-  calc
-    _ ≤ ∑ _ : Equiv.Perm R, exp B ^ Fintype.card R := by
-      apply (norm_sum_le ..).trans
-      refine Finset.sum_le_sum fun p _ => ?_
-      have unit (u : ℤˣ) (z : ℂ) : ‖u • z‖ = ‖z‖ := by
-        rcases Int.units_eq_one_or u with g|g <;> simp [g]
-      rw [unit,norm_prod,← Finset.card_univ,← Finset.prod_const]
-      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun _ _ => h _ _)
-    _ ≤ _ := by
-      rw [mul_add,exp_add,exp_nat_mul,exp_nat_mul,exp_log (by positivity),
-        Finset.sum_const,Finset.card_univ,Fintype.card_perm,nsmul_eq_mul]
-      apply mul_le_mul_of_nonneg_right _ (by positivity)
-      exact_mod_cast Nat.factorial_le_pow _
+  have bound := Matrix.det_le (A := σ.mapMatrix M) (abv := NormedField.toAbsoluteValue ℂ) h
+  rw [← σ.map_det, nsmul_eq_mul] at bound
+  refine bound.trans ?_
+  rw [mul_add, exp_add, exp_nat_mul, exp_nat_mul, exp_log (by positivity)]
+  gcongr
+  exact_mod_cast Nat.factorial_le_pow _
 
 open Selection
 

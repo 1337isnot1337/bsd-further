@@ -30,7 +30,6 @@ structure Action (R N : Sheet) [R.Ab] [N.Ab] [N.Tensor] where
   reflects : forget.Reflects
   add : forget.StrictAdd
   sub : forget.StrictSub
-  quot : forget.StrictQuot
   ob : R.Ob → N.Ob → R.Ob
   arr : R.Arr → N.Arr → R.Arr
   src' (f g) : (arr f g).src = ob f.src g.src
@@ -40,7 +39,7 @@ structure Action (R N : Sheet) [R.Ab] [N.Ab] [N.Tensor] where
   assoc' (X Y Z) : ob (ob X Y) Z = ob X (Y * Z)
   unit' (X) : ob X 1 = X
 
-attribute [instance] Action.total Action.pp Action.reflects Action.add Action.sub Action.quot
+attribute [instance] Action.total Action.pp Action.reflects Action.add Action.sub
 
 variable {R N : Sheet} [R.Ab] [N.Ab] [N.Tensor]
 

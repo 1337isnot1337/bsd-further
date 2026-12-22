@@ -60,7 +60,6 @@ structure WPrism (v : FinEmb K p) (J : ℤ) extends PrismRaw v J where
   p_prime : Prime (p.val : toPrismRaw.R)
   u_prime : Prime toPrismRaw.u
   p_ndvd : ¬ (p.val : toPrismRaw.R) ∣ toPrismRaw.u
-  u_ndvd : ¬ toPrismRaw.u ∣ (p.val : toPrismRaw.R)
   maximal : maximalIdeal toPrismRaw.R = Ideal.span {(p.val : toPrismRaw.R), toPrismRaw.u}
   μ_pos : 0 < toPrismRaw.μ
   teich : W.IsTeich (toPrismRaw.map toPrismRaw.u)
@@ -89,8 +88,6 @@ structure WPrism (v : FinEmb K p) (J : ℤ) extends PrismRaw v J where
   c_norm {i k} (h : 0 < c i k) (x : K) : ‖v (k.2 x)‖ = ‖v (i.2 x)‖
   c_frob (hu : Unram K p) {i k} (h : 0 < c i k) (m : ℕ) (hm : k.1.val = i.1.val + m)
     : k.2 = frobeniusAt v ^ m * i.2
-  /-- Positive different is not too tiny. -/
-  ram_lb (h : ¬ Unram K p) : Real.log p.val / 2 ≤ diffLog K p
 
 /-- Existence goals. -/
 class PrismAPI : Prop where

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.Interpolation
 public import OAI.NumberTheory.RankCircuits.W.Shell
 public import OAI.NumberTheory.RankCircuits.W.Xi
 
@@ -71,43 +72,6 @@ end W
 namespace Spectrum
 
 open W
-
-/-- Elementary finite interpolation. -/
-lemma interpolate {R α : Type*} [CommRing R] [Finite α] (B : Subring (α → R))
-    (hc : ∀ r, (fun _ => r) ∈ B) (f : α → R)
-    (sep : ∀ i j, f i ≠ f j → ∃ g ∈ B, IsUnit (g i - g j)) :
-    f ∈ B := by
-  classical
-  let := Fintype.ofFinite α
-  have localize (i : α) : ∃ g ∈ B, g i = 1 ∧ ∀ j, f i ≠ f j → g j = 0 := by
-    have pair (j : α) : ∃ g ∈ B, g i = 1 ∧ (f i ≠ f j → g j = 0) := by
-      by_cases h : f i = f j
-      · exact ⟨1,B.one_mem,rfl,fun e => False.elim (e h)⟩
-      obtain ⟨g,hg,u⟩ := sep i j h
-      obtain ⟨r,e⟩ := isUnit_iff_exists_inv.mp u
-      exact ⟨_,B.mul_mem (B.sub_mem hg (hc (g j))) (hc r), e,fun _ => by simp⟩
-
-    choose g hg hi hj using pair
-    refine ⟨∏ j, g j, B.prod_mem fun _ _ => hg _, by simp [hi], ?_⟩
-    intro j h
-    rw [Finset.prod_apply]
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (hj j h)
-  have aux (s : Finset α) : ∃ z ∈ B, ∀ i ∈ s, z i = f i := by
-    induction s using Finset.induction_on with
-    | empty => exact ⟨0,B.zero_mem,by simp⟩
-    | @insert i s _ ih =>
-      obtain ⟨z,hz,h⟩ := ih
-      obtain ⟨g,hg,hi,e⟩ := localize i
-      refine ⟨_,B.add_mem hz (B.mul_mem hg (B.sub_mem (hc (f i)) hz)),?_⟩
-      simp only [Pi.add_apply,Pi.mul_apply,Pi.sub_apply,Finset.mem_insert]
-      rintro j (rfl|hj)
-      · simp [hi]
-      rw [h j hj]
-      by_cases h : f i = f j
-      · simp [h]
-      · simp [e j h]
-  obtain ⟨z,hz,h⟩ := aux Finset.univ
-  rwa [← show z = f from funext fun _ => h _ (Finset.mem_univ _)]
 
 variable {S : Scene} {p : Nat.Primes} {α : Type}
 

@@ -51,9 +51,11 @@ lemma cell (h : s.Piece v a U z) : IsCell U :=
 lemma eval (h : s.Piece v a U z) : s.Eval (F.site x) z := by rw [v.here]; exact h.reads.eval
 
 lemma norm (h : s.Piece v a U z) :
-    ‖s.den (F.site x) z‖ = ‖(v.model s).act.e v.base U a‖ := by rw [v.here]; exact h.reads.norm
+    ‖(s.yard (F.site x)).value z‖ = ‖(v.model s).act.e v.base U a‖ := by
+  rw [v.here]
+  exact h.reads.norm
 
-lemma le (h : s.Piece v a U z) : ‖s.den (F.site x) z‖ ≤ ‖a‖ := by
+lemma le (h : s.Piece v a U z) : ‖(s.yard (F.site x)).value z‖ ≤ ‖a‖ := by
   rw [h.norm]; exact (v.model s).contraction v.base h.cell a
 
 private lemma part (h : s.Piece v a U z) {t} (plan : Plan V t) (sub : V ⊆ U)

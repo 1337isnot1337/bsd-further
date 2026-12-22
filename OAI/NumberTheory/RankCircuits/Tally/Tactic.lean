@@ -29,6 +29,9 @@ between sums (linear operator `op`). Also accepts membership or eventually
 if supported by `Ascend`. -/
 scoped syntax:max (name := summedTerm) "summed[" term "] " term:max : term
 
+/-- `atomized% h`: push sums as `atom_sum` in a proof of `R lhs rhs`. -/
+scoped syntax:max (name := atomTerm) "atomized% " term:max : term
+
 /-- Batched side-goals tactic. Defaults to assumption on each. -/
 scoped syntax (name := batchTac) &"tally_batch" : tactic
 
@@ -191,6 +194,16 @@ def evalAtomTac : Tactic
   | _ => throwUnsupportedSyntax
 
 /-! ## Terms -/
+
+@[term_elab atomTerm]
+def elabAtomTerm : Term.TermElab
+  | `(atomized% $p), _ => do
+    let h ← completeTerm p
+    let r ← Rel.parse (← inferType h)
+    let (w,sides) ← run (← r.getScalars) {} (rewriteRelation r)
+    solveSides sides
+    return w.castProof h
+  | _, _ => throwUnsupportedSyntax
 
 /-- Read enough of a pointwise theorem to determine indexing type and
 pointwise relation, and flag to try `Along`. `lhs` and `rhs` of relation

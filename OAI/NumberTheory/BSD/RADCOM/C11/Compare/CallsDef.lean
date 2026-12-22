@@ -21,9 +21,6 @@ Both relative and absolute units.
 structure CallsAgree (d h : Deg L ℝ) (vis : Set L) : Prop where
   reg {x} : d.Reg x → h.Reg x
   deg {x} : d.Reg x → d.deg x = h.deg x
-  interval {a b} (ha : d.Reg a) (hb : d.Reg b) (hab : a ≤ b)
-    : letI : Fact (a ≤ b) := ⟨hab⟩
-      (d.interval a b).H = ((h.restrict (· ∈ vis)).interval a b).H
   absolute {a b} (ha : d.Reg a) (hb : d.Reg b) (hab : a ≤ b)
     : (d.restrict (· ∈ Icc a b)).H = ((h.restrict (· ∈ vis)).restrict (· ∈ Icc a b)).H
 

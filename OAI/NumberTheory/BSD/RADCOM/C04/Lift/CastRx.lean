@@ -176,16 +176,7 @@ theorem exists_receiver
       n,
       rk.trans total_arch.symm,
       (fun x => d.cut (dual w x)),
-      fun hx => d.reg (ind _) (finite w hΛ hx),
-      ?_,
-      ?_,
-      ?_,
-      ?_,
-      ?_,
-      ?_
-    ⟩,
-    ?_
-  ⟩
+      fun hx => d.reg (ind _) (finite w hΛ hx), ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro x hx
     have := d.le_deg (ind x) (finite w hΛ hx)
     rw [height_dual w hΛ hx, WithTop.untopD_coe, rk, one_mul] at this
@@ -196,8 +187,6 @@ theorem exists_receiver
     rw [dual_sup, d.cut_inf (ind x) (ind y)]
   · intro x y _ _
     rw [dual_inf, d.cut_sup (ind x) (ind y)]
-  · rw [dual_bot w hΛ, d.cut_one]
-  · rw [dual_top w hΛ, d.cut_zero]
   · intro i t x y ht hx hy
     dsimp only
     rw [union d i (wt i) ht.le (ind x) (ind y) (finite w hΛ hx) (finite w hΛ hy),

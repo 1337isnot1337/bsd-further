@@ -141,7 +141,6 @@ Ready to project: residual frame at a wall-list, in the coordinates
 used by the elliptic geometry.
 -/
 structure Ready (R : ℕ) (w : WI) (r : Frame g) : Prop extends r.Valid where
-  gpos : 0 < g
   Rpos : 0 < R
   legal : WI.Legal (Finset.range g) w
   balance : r.width + (∑ l ∈ w.support, w l • (prj g l.1).sq) = (R : ℝ) • (1 : HMat (Fin g))

@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Couple.SlotBasic
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PairsBasic
 import OAI.NumberTheory.BSD.RADCOM.QMat.Cast
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Density of paired diagonal tests in all active widths
@@ -86,10 +87,8 @@ theorem spectral_pair
   · rw [← he, ← HMat.pull_mul, ← HMat.pull_mul, ← QMat.mul_assoc, QMat.mul_inv (hy.mul hi),
       HMat.pull_one]
 
-theorem approx (x : ℝ) : ∃ f : ℕ → ℚ, Tendsto (fun n => (f n : ℝ)) atTop (𝓝 x) := by
-  obtain ⟨g, hr, hg⟩ := mem_closure_iff_seq_limit.mp (Rat.denseRange_cast x)
-  choose f hf using hr
-  exact ⟨f, (funext hf).symm ▸ hg⟩
+theorem approx (x : ℝ) : ∃ f : ℕ → ℚ, Tendsto (fun n => (f n : ℝ)) atTop (𝓝 x) :=
+  (Real.exists_seq_rat_strictMono_tendsto x).imp fun _ h => h.2.2
 
 theorem approx_matrix {X : QMat ι ι} (hr : X.EntriesIn qReal)
     : ∃ f : ℕ → QMat ι ι, (∀ n, (f n).EntriesIn qRat) ∧ Tendsto f atTop (𝓝 X) := by

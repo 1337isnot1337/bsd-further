@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Chime
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
 
 @[expose] public section
@@ -17,11 +18,10 @@ open scoped Quaternion RealInnerProductSpace
 
 namespace Score
 
-variable [GramTheory]
 variable (h : Score s W P) (g : Tuned t s)
 include h g
 
-theorem mixed : ∑ i, t.w.signal (t.tone P W i) • axis i = gram s P W t.y t.z := by
+theorem mixed [GramTheory] : ∑ i, t.w.signal (t.tone P W i) • axis i = gram s P W t.y t.z := by
   obtain ⟨J, j, x⟩ := h.system
   let q := gram s P W t.y t.z
   change _ = q
@@ -40,12 +40,34 @@ theorem casimir (f : Tuned u s) (a : Harmony t u)
       = - ((br t.y u.y * br t.z u.z) • P ∅) W / 2 := by
   obtain ⟨J, j, x⟩ := h.system
   simp_rw [h.duet_signal g f a, Draw.chord]
-  have r :=
-    x.casimir j h.supported (.unit' g.y t.ey) (.unit' f.y u.ey) (.unit' g.z t.ez) (.unit' f.z u.ez)
-      g.edge f.edge
-      (fun i => a i i)
-      t.ea t.eb u.ea u.eb (by simp_rw [t.q]; exact qb.orthonormal)
-      (fun i => by rw [t.q, u.q])
+  -- Each draw is fresh internally. Harmony supplies all the cross terms.
+  let draw : Bool → Draw := fun b => if b then u else t
+  have tuned (b) : Tuned (draw b) s := by
+    cases b
+    · exact g
+    · exact f
+  let F : QProof.Frame s .E .E qb := {
+    fam := fun k => (draw k.1).edge k.2
+    fresh := {
+      disjoint := fun k => (tuned k.1).edge k.2
+      pair := by
+        rintro ⟨b,i⟩ ⟨c,k⟩ ne
+        cases b <;> cases c
+        · exact t.fresh.pair (fun e => ne (congrArg (Prod.mk false) e))
+        · exact a i k
+        · exact (a k i).symm
+        · exact u.fresh.pair (fun e => ne (congrArg (Prod.mk true) e))
+    }
+    tail := fun k => (draw k.1).ea k.2
+    head := fun k => (draw k.1).eb k.2
+    label := fun k => (draw k.1).q k.2
+    orth := qb.orthonormal
+  }
+  have r := F.casimir x j h.supported (.unit' g.y t.ey) (.unit' f.y u.ey)
+    (.unit' g.z t.ez) (.unit' f.z u.ez)
+  have he (i) : F.e i = t.edge i := rfl
+  have hf (i) : F.f i = u.edge i := rfl
+  simp only [QProof.arc, he, hf] at r
   unfold br
   rw [← Finset.sum_div, ← r]
   ring
@@ -107,7 +129,6 @@ end Diamond
 open Chime
 
 theorem Score.paired
-    [GramTheory]
     (h : Score s W P) (g : Tuned t s) (f : Tuned u s) (a : Harmony t u) (v : Diamond t u (P ∅) W)
     : (∑ i, t.w.signal (fun b => u.w.signal (t.duet u P W i b)))
       = (((axisU t.y + axisU u.y) * (axisU t.z + axisU u.z)) • P ∅) W / 2 := by

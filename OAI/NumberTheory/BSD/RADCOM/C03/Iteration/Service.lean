@@ -6,7 +6,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.UP.GlueTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
-import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!
 # Iteration of limits
@@ -53,10 +52,11 @@ theorem Pass.eta_src (p : Pass (K := K) (L := L) A n C)
   filter_upwards [e,f] with j e f using f.trans e.symm
 
 theorem glue_of_flat (n : (Joined).UPLink) : ∃ l m, Glue l m n := by
-  have : ∀ᶠ i in U, ∃ l : (K i).g.UPLink, ∀ᶠ j in V i, n.src (z i j) = l.src j := by
+  have ex : ∀ᶠ i in U, ∃ l : (K i).g.UPLink, ∀ᶠ j in V i, n.src (z i j) = l.src j := by
     filter_upwards [n.fits.inner] with i h
     exact ⟨(K i).g.upLink h, .of_forall fun _ => rfl⟩
-  obtain ⟨l, hl⟩ := this.depChoice' (fun _ => 1)
+  have : ∀ i, Nonempty (K i).g.UPLink := fun _ => ⟨1⟩
+  obtain ⟨l, hl⟩ := skolem.mp ex
   obtain ⟨m, g, -⟩ :=
     UP.Glue.exists_outer (n := n) hl (Z := fun i => (l i).tgt) (.of_forall fun _ => rfl)
   exact ⟨l, m, g⟩
@@ -83,8 +83,9 @@ theorem exists_src (hz : fubiniOn.Inj z) (hc : Y.Bundle C)
     : ∃ A, ∃ (n : (Joined).UPLink), Pass A n C := by
   obtain ⟨B, m, p⟩ := L.passLaw.exists_src hc
   obtain ⟨adm, mid, -⟩ := L.passLaw.typed p
-  obtain ⟨b, hb⟩ := (adm.bundle.mono fun i => (K i).passLaw.exists_src).depChoice
-  obtain ⟨l, hl⟩ := hb.depChoice' (fun _ => 1)
+  have : ∀ i, Nonempty (K i).g.UPLink := fun _ => ⟨1⟩
+  obtain ⟨b, hb⟩ := skolem.mp (adm.bundle.mono fun i => (K i).passLaw.exists_src)
+  obtain ⟨l, hl⟩ := skolem.mp hb
   obtain ⟨A, e⟩ := hz.extend (X := fun ω => (W ω).C.Ob) b
   have mid' : ∀ᶠ i in U, (l i).tgt = m.src i := by
     filter_upwards [hl,mid] with i h hm

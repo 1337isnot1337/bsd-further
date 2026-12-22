@@ -113,12 +113,5 @@ class Energy.GradedEI : Prop where
     {w : ι → {r : ℝ // 0 < r}} {d : ∀ i, Deg (L i) (Form v)} {e : Euler v}
     : (∀ i, (d i).EBase) → (Deg.wprod w d).EIGood e
       → (Deg.wprod w d).HasBonus e (Deg.bonusEuler w d)
-  /-- Weighted product of EI systems. -/
-  wprod
-    {B : Blocks} {v : Dims B} {ι : Type} [Fintype ι]
-    {L : ι → Type u} [∀ i, RankLat (L i)]
-    (w : ι → {r : ℝ // 0 < r})
-    {d : ∀ i, Deg (L i) (Form v)} {e : ι → Euler v}
-    : (∀ i, (d i).EI (e i)) → (Deg.wprod w d).EI (∑ i, (w i).1 • e i)
 
 end OAI.NumberTheory.BSD.RADCOM

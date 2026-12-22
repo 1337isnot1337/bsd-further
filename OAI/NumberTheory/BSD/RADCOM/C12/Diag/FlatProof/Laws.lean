@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.FubiniLimit
-import OAI.NumberTheory.BSD.RADCOM.DepChoice
 
 /-!
 
@@ -31,7 +30,7 @@ variable
 namespace Taut
 
 theorem pass (h : Taut ν P m Q) : L.Pass (fun i => (P i).tgt) m Q.tgt := by
-  refine (h.glue.pass_iff ?_).mp Q.b.pass
+  refine (ν.glue_pass h.glue ?_).mp Q.b.pass
   filter_upwards [h.src] with i hi
   exact (P i).b.pass.congr (hi.mono fun _ => Eq.symm)
 
@@ -107,7 +106,7 @@ theorem price
     (h : Taut ν P m Q)
     {y c} (cut : m.Cut y x) (price : ∀ᶠ i in U, (P i).Price (y i) (c i)) (lim : Tendsto c U (𝓝 r))
     : Q.Price x r := by
-  obtain ⟨ys, hy⟩ := (price.mono fun _ hi => hi.exists_quote).depChoice
+  obtain ⟨ys, hy⟩ := skolem.mp (price.mono fun _ hi => hi.exists_quote)
   obtain ⟨xs, hx⟩ := ν.inj.extend (X := fun _ => W.G.Cut) ys
   have ev : ∀ᶠ i in U, ∃ s, (P i).Quote (fun j => xs (z i j)) (y i) s ∧ c i ≤ s := by
     filter_upwards [hy] with i hi

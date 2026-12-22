@@ -149,7 +149,6 @@ public theorem theory [Pen.Laws] : Theory := by
     rank_mono := fun h => h.rank_mono
     rank_scale := fun h hp hq d hu hv _ ht => h.rank_scale hp hq d hu hv ht
     tame_of_le := tame_of_le
-    hom_ext := fun hf hg ha hb e _ hu => anchor hf hg ha hb e hu
     closed_ent := fun _ _ => closed_ent _ _
     tensor_valid := tensor_valid
     tensor_ready := tensor_ready

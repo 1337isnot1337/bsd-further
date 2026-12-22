@@ -196,11 +196,8 @@ private theorem sandwich
 
 end Steps
 
-theorem tendsto_pos_mul {c : ℝ} (hc : 0 < c) : Tendsto (fun t => c * t) (𝓝[>] 0) (𝓝[>] 0) := by
-  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-    ((show ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < t from self_mem_nhdsWithin).mono fun t ht => mul_pos hc ht)
-  simpa using
-    (tendsto_id'.mpr nhdsWithin_le_nhds : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0)).const_mul c
+theorem tendsto_pos_mul {c : ℝ} (hc : 0 < c) : Tendsto (fun t => c * t) (𝓝[>] 0) (𝓝[>] 0) :=
+  fun _ h => eventually_nhdsGT_zero_mul_left hc h
 
 def Addable (P : E → Prop) : Prop := ∀ ⦃p q⦄, P p → P q → P (p + q)
 

@@ -42,7 +42,7 @@ public theorem company [Approximation] [First.Factory] [BookData.Creation] : Com
     let e (n) : Engine := ⟨F n, T n⟩
     refine ⟨e, ?_, hF, ?_⟩
     · intro n
-      refine ⟨good n, refined n, prod n, ?_⟩
+      refine ⟨refined n,prod n,?_⟩
       apply BookData.Creation.paged (fun i => Tape.n i * (M n).val i) _ (link n).some
       intro i
       dsimp only [WeightPlan.scale]

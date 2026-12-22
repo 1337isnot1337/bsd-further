@@ -54,7 +54,7 @@ lemma Reads.prec_tick {v : View F x r}
     (k : ℕ) :
     Prec p Height k d (seg (v.model s) v.base U (tick p m)) := by
   let w : View F y (F.site y) := Classical.ofNonempty
-  let n := s.dense w.place (s.den _ z)
+  let n := s.dense w.place ((s.yard _).value z)
   have hn : s.Reads w.place z n := ⟨hy.eval,rfl⟩
   have j : s.Joint w.place v.place n m := ⟨_,hn,h⟩
   refine move_prec w v hU (fun i => ?_) (seg_sube _ v.base hU hU le_rfl _)
