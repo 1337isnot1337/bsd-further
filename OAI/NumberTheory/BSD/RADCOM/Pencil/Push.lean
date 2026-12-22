@@ -164,19 +164,13 @@ theorem Ex.push [L.ExactOn] (h : F.Ex) (hf : F.All L.Dom) : (F.push L).Ex := by
 
 theorem RawLex.push [L.MidExact] (h : F.RawLex) (hf : F.All L.Dom) : (F.push L).RawLex :=
   { h.toGrid, h.toAct.push L hf with
-    exists_lex hi := by
-      obtain ⟨q,s,t,hq,hp,hj⟩ := h.exists_lex hi
-      refine ⟨q,s,t,hq,hp,fun u hu => ?_⟩
-      have hv := h.step hu hi hq.le
-      exact (hj u hu).push L (hf hu) (hf hv) (hf (h.step hv hi hq.le)) }
+    exists_lex := h.exists_lex.mono subset_rfl subset_rfl h.toGrid
+      fun hu hv hw _ _ _ hj => hj.push L (hf hu) (hf hv) (hf hw) }
 
 theorem RawEx.push [L.ExactOn] (h : F.RawEx) (hf : F.All L.Dom) : (F.push L).RawEx :=
   { h.toGrid, h.toAct.push L hf with
-    exists_ex hi := by
-      obtain ⟨q,s,t,hq,hp,hj⟩ := h.exists_ex hi
-      refine ⟨q,s,t,hq,hp,fun u hu => ?_⟩
-      have hv := h.step hu hi hq.le
-      exact (hj u hu).push L (hf hu) (hf hv) (hf (h.step hv hi hq.le)) }
+    exists_ex := h.exists_ex.mono subset_rfl subset_rfl h.toGrid
+      fun hu hv hw _ _ _ hj => hj.push L (hf hu) (hf hv) (hf hw) }
 
 section
 
@@ -258,12 +252,8 @@ theorem push_ex (hf : F.All L.Dom) : (F.push L).Ex ↔ F.Ex := by
 theorem push_rawEx (hf : F.All L.Dom) : (F.push L).RawEx ↔ F.RawEx := by
   refine ⟨fun h => ?_, fun h => h.push L hf⟩
   exact { h.toGrid, (push_act L hf).mp h.toAct with
-    exists_ex hi := by
-      obtain ⟨q,s,t,hq,hp,hj⟩ := h.exists_ex hi
-      refine ⟨q,s,t,hq,hp,fun u hu => ?_⟩
-      have hv := h.step hu hi hq.le
-      rw [← push_exAt L (hf hu) (hf hv) (hf (h.step hv hi hq.le))]
-      exact hj u hu }
+    exists_ex := h.exists_ex.mono subset_rfl subset_rfl h.toGrid
+      fun hu hv hw _ _ _ hj => (push_exAt L (hf hu) (hf hv) (hf hw)).mp hj }
 
 end Pen
 end OAI.NumberTheory.BSD.RADCOM

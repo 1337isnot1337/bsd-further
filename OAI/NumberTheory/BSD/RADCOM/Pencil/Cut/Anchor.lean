@@ -33,7 +33,7 @@ variable {ℓ : C.LocLen} [ℓ.Strict]
 lemma RawLex.rawEx_of_rank (h : F.RawLex) (hl : F.IsLocal ℓ)
     (he : DiagConcave F.supp F.dom (fun u => ℓ.obj (F.obj u))) :
     F.RawEx := { h with
-  exists_ex hi := by
+  exists_ex _ hi := by
     obtain ⟨q,s,t,hq,hp,hi'⟩ := h.exists_lex hi
     refine ⟨q,s,t,hq,hp,?_⟩
     intro u hu
