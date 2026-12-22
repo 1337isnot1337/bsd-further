@@ -62,14 +62,10 @@ structure Rel where
   lhs : Expr
   rhs : Expr
 
-def asRel? (p : Expr) : MetaM (Option Rel) := do
-  let .app (.app R lhs) rhs ← head p | return none
-  return some { R, lhs, rhs }
-
 def Rel.parse (p : Expr) : MetaM Rel := do
-  let some r ← asRel? (← settled p) |
+  let .app (.app R lhs) rhs ← head (← settled p) |
     throwError "tally expected a binary relation:{indentExpr p}"
-  return r
+  return { R, lhs, rhs }
 
 def Rel.expect (r : Rel) (s : Scalars) : MetaM Unit := do
   unless ← hasType r.R s.relType do

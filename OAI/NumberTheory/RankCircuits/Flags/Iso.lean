@@ -183,15 +183,52 @@ theorem plot {I : Probe} {v : I → A.Obj} {w : I → B.Obj} {t : ∀ i, (v i).I
 section
 variable {I : NSA.Obj.{3}} {v : I → A.Obj} {w : I → B.Obj} {t : ∀ i, (v i).Iso (w i)}
 
+set_option pp.explicit true in
+example (hv : Petit v) (hw : Petit w) (ht : Petit t) : True := by
+  have := hv.factor₃ hw ht
+  trivial
+
 @[rich] theorem rich_toFun (hv : Petit v) (hw : Petit w) (ht : Petit t)
     {x : ∀ i, (v i).Pt} (hx : Richly x) : Richly (fun i => t i (x i)) := by
-  obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := hv.factor₃ hw ht
-  exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx
+  first
+  | (trace "PROBE try g"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := Petit.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) hv hw ht
+     trace "PROBE ok g"
+     exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx)
+  | (trace "PROBE try u"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := Petit.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) (U := space A B) hv hw ht
+     trace "PROBE ok u"
+     exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx)
+  | (trace "PROBE try z"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := Petit.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) (z := t) hv hw ht
+     trace "PROBE ok z"
+     exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx)
+  | (trace "PROBE try i"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := @Petit.factor₃ I A.Obj B.Obj (fun (V : A.Obj) (W : B.Obj) => V.Iso W) _ _ (space A B) _ _ (fun _ _ => inferInstance)
+       v w t hv hw ht
+     trace "PROBE ok i"
+     exact (plot_iff_legal.mpr lt).2.1 I u (by is_internal) x hx)
 
 @[rich] theorem rich_invFun (hv : Petit v) (hw : Petit w) (ht : Petit t)
     {y : ∀ i, (w i).Pt} (hy : Richly y) : Richly (fun i => (t i).invFun (y i)) := by
-  obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := hv.factor₃ hw ht
-  exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy
+  first
+  | (trace "PROBE try g"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := Petit.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) hv hw ht
+     trace "PROBE ok g"
+     exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy)
+  | (trace "PROBE try u"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := Petit.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) (U := space A B) hv hw ht
+     trace "PROBE ok u"
+     exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy)
+  | (trace "PROBE try z"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := Petit.factor₃ (γ := fun (V : A.Obj) (W : B.Obj) => V.Iso W) (z := t) hv hw ht
+     trace "PROBE ok z"
+     exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy)
+  | (trace "PROBE try i"
+     obtain ⟨_,u,v,w,t,_,_,lt,rfl,rfl,rfl⟩ := @Petit.factor₃ I A.Obj B.Obj (fun (V : A.Obj) (W : B.Obj) => V.Iso W) _ _ (space A B) _ _ (fun _ _ => inferInstance)
+       v w t hv hw ht
+     trace "PROBE ok i"
+     exact (plot_iff_legal.mpr lt).2.2 I u (by is_internal) y hy)
 
 end
 

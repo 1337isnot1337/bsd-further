@@ -23,6 +23,9 @@ variable {g : Scale} {s k : ℝˢ} {x y : G.R}
 
 theorem vale.values (h : vale s x y) : x.val ≤ₐ[s] y.val := h
 
+/-- `0` is the value of the residue `0`. -/
+theorem vale.nonneg (h : vale s 0 y) : 0 ≤ₐ[s] y.val := h
+
 theorem vaeq.values (h : vaeq s x y) : x.val =ₐ[s] y.val := h
 
 theorem vgrow.values (h : vgrow s k x 0) : x.val ≼ₐ[s] k := h
@@ -118,13 +121,14 @@ namespace OAI.NumberTheory.RankCircuits.Tally
 open Lean.Parser.Tactic (optConfig)
 
 /-- Like `focus_sum`, for asymptotic relations between values of residues. -/
-scoped syntax (name := vfocusTac) &"vfocus_sum" optConfig (ppSpace "[" term "]")? : tactic
+scoped syntax &"vfocus_sum" optConfig (ppSpace "[" term "]")? : tactic
 
 macro_rules
   | `(tactic| vfocus_sum $config:optConfig $[[$op:term]]?) =>
     `(tactic|
       (with_reducible first
          | apply Val.vale.values
+         | apply Val.vale.nonneg
          | apply Val.vaeq.values
          | apply Val.vgrow.mod
          | apply Val.vtiny.tiny

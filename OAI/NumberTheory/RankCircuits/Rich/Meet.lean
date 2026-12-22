@@ -20,6 +20,16 @@ variable {D : I → NSA.Obj.{0}} [sm : ∀ i, G.Small (D i)]
 namespace Zone
 variable {A : ∀ i, D i → κ.Wire} {U : ∀ i k, C.Zone (A i k)}
 
+set_option pp.explicit true in
+example (hd : Petit D) (ha : Petit A) : True := by
+  have := hd.factor₂ ha
+  trivial
+
+set_option pp.explicit true in
+example (hd : Petit D) (ha : Petit A) : True := by
+  have := hd.factor₂ (β := fun D : NSA.Obj.{0} => D → κ.Wire) ha
+  trivial
+
 @[rich] theorem rich_pi (ha : Petit A) (hu : Richly (fun i k => U i k)) :
     Richly (fun i => pi (U i)) := by
   have hd := hu.petit_index
@@ -28,7 +38,7 @@ variable {A : ∀ i, D i → κ.Wire} {U : ∀ i k, C.Zone (A i k)}
   clear l
   refine rich_zone_iff.mpr ⟨by rich,?_⟩
   change Richly U at hu
-  obtain ⟨_,g,D,A,_,_,values,rfl,rfl⟩ := hd.factor₂ (β := fun D => D → κ.Wire) ha
+  obtain ⟨_,g,D,A,_,_,values,rfl,rfl⟩ := hd.factor₂ (β := fun D : NSA.Obj.{0} => D → κ.Wire) ha
   have small (p) : G.Small (D p) := by
     obtain ⟨i,e,_⟩ := values p
     rw [e]
