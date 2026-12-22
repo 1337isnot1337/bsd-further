@@ -574,7 +574,6 @@ esac
     emit { print }
     END { if (n!=1 || !body) exit 1 }
   ' "$service" "$new"
-  n=$(grep -Ec '^(public )?theorem ' "$new")
-  sed "s/NUMBER_REDUCED/$n/" tools/join_compare.lean.in
+  cat tools/join_compare.lean.in
 } >> "$work/Compare.lean"
 lean "${args[@]}" -R "$work" "$work/Compare.lean"
