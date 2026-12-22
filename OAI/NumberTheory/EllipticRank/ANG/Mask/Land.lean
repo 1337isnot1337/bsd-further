@@ -68,7 +68,7 @@ lemma rate [WAPI] (h : t.House) (s : CheapSource P) :
 
 lemma land [WAPI] [PrismAPI] (h : t.House) (A : t.Item) : InStock A F.Z := by
   obtain ⟨r,P,s⟩ := source h A
-  obtain ⟨α,d,z,c,e,inj,k⟩ := mint_shaded h.estate (F.good_test P) (F.live_out P)
+  obtain ⟨α,d,z,c,e,inj,k⟩ := mint_shaded' h.estate (F.good_test P) (F.live_out P)
     (k := fun _ => F.Z) (fun i => F.trail P i h)
   have coat (i) : Costume t.frame F.Z A.sku (room t) (cut t) (t.kit.box d)
       (fun u => z u i) := ⟨(k i).2.1,(k i).2.2⟩
