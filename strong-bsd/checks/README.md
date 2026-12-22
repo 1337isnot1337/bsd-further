@@ -522,6 +522,23 @@ To repeat **all local rank tests** from fresh traces, run the longer calculation
 
 The [table](dyadic-sieve-ranges.tsv) gives the candidate count and four counters per interval, followed by SHA-256 digests of the input and output. The 36 direct trace counts are included among the 10,833,484 primes. Expect six alternate additions, one referral to the separate check at 127 and zero unresolved cases. The replay regenerates the streams one block at a time, so it does not require any stored trace files. Use `--receipts DIRECTORY` instead of `--replay VERIFIER` to check existing pairs of `traces-START.bin` and `local-INDEX.out` files, with `START` equal to 100,000,000 times the zero-based index even in the first block. This last option only compares saved data.
 
+### Four rational twists at conductor 389
+
+Run these checks in this directory with Python 3.10 or later, using the standard library and leaving assertions enabled.
+
+```bash
+python3 -B -Werror dyadic-norm-seven.py
+python3 -B -Werror dyadic-base-direct.py
+```
+
+The [quartic test](../notes/dyadic-norm-seven.md) checks local signs at two, four roots at 331 and 416 eligible primes through 10,000. The proposed density is a separate claim. The [four-twist calculation](../notes/dyadic-base-direct.md) encloses two periods, two heights, two central values and two first derivatives. These checks leave the proposed pairing, CM trace and descent arguments for review.
+
+An optional floating-point check with PARI/GP 2.19.1 computes the periods and L-values independently and compares them with the Python intervals. It also checks each conductor, root number and Tamagawa product.
+
+```bash
+gp -q -f -s 100M dyadic-base-direct.gp
+```
+
 ### Real reflection and the quartics
 
 Run both commands with assertions enabled in Python 3.10 or later. They use the standard library.
