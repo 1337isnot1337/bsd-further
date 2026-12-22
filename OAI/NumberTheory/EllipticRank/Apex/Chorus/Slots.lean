@@ -116,7 +116,7 @@ variable (f : F.Slot → Row S L)
 
 /-- Voice for the slot. -/
 def sw (s : F.Slot) : T.Voice :=
-  fun u => (T.showAt u).val 0 (Cage.spawn f s)
+  fun u => ((T.showAt u).yard 0).value (Cage.spawn f s)
 
 variable {T f}
 variable {c : Cage D} {u : Log S L α}

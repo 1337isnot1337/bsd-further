@@ -42,7 +42,7 @@ structure Cue (B : XBlock R.J) (x : T.Voice) (z : Sig S L α) : Prop where
   own : B.Owns z
   tap : ∃ a : ℝ, ∀ t : XTrial R.J, t.Has B →
     t.W.Tap (signalPull t.f z) (rod (S.core 0) a)
-  voicing (u : Log S L α) : B.tape ≤ u.1 → (T.showAt u).val 0 z = x u
+  voicing (u : Log S L α) : B.tape ≤ u.1 → ((T.showAt u).yard 0).value z = x u
 
 lemma Cue.eval {B : XBlock R.J} {x : T.Voice} {z} (h : R.Cue B x z)
     {u : Log S L α} (l : B.tape ≤ u.1) : (T.showAt u).Eval 0 z := by
@@ -82,7 +82,8 @@ def Plays (x : T.Voice) := ∀ᶠ B in R.stage, ∃ z, R.Cue B x z
 
 lemma silence : R.Plays 0 :=
   .of_forall fun _ => ⟨0,by simp [XBlock.Owns,Own,vars],
-    ⟨0,fun t _ => by rw [map_zero]; exact t.W.tap_zero _⟩,fun u _ => (T.showAt u).val_zero _⟩
+    ⟨0,fun t _ => by rw [map_zero]; exact t.W.tap_zero _⟩,
+    fun u _ => ((T.showAt u).yard 0).val_zero⟩
 
 variable {R} {x y : T.Voice}
 

@@ -60,15 +60,15 @@ variable (s : Sat u) (q : Place r T)
 /-- Saturated signal reading a model value. -/
 structure Reads (x : s.R) (a : (s.model q).A) : Prop where
   eval : s.Eval r x
-  eq : s.dense q (s.den r x) = a
+  eq : s.dense q ((s.yard r).value x) = a
 
 lemma reads_one : s.Reads q 1 1 :=
-  ⟨s.eval_one r, by rw [den_one,map_one]⟩
+  ⟨(s.yard r).eval_one, by rw [Yard.val_one,map_one]⟩
 
 namespace Reads
 variable {s q} {x y : s.R} {a b : (s.model q).A}
 
-lemma norm (h : s.Reads q x a) : ‖s.den r x‖ = ‖a‖ := by
+lemma norm (h : s.Reads q x a) : ‖(s.yard r).value x‖ = ‖a‖ := by
   rw [← h.eq, norm_dense]
 
 lemma tap (h : s.Reads q x a) {d : ℝ} (ha : ‖a‖ < exp (-d)) :
@@ -81,18 +81,18 @@ lemma le (h : s.Reads q x a) {d : ℝ} (g : s.Tapped (flat r d) x) :
 
 lemma add (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x+y) (a+b) :=
-  ⟨h.eval.add g.eval, by rw [h.eval.den_add g.eval, map_add, h.eq, g.eq]⟩
+  ⟨h.eval.add g.eval, by rw [h.eval.val_add g.eval, map_add, h.eq, g.eq]⟩
 
 lemma sub (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x-y) (a-b) :=
-  ⟨h.eval.sub g.eval, by rw [h.eval.den_sub g.eval, map_sub, h.eq, g.eq]⟩
+  ⟨h.eval.sub g.eval, by rw [h.eval.val_sub g.eval, map_sub, h.eq, g.eq]⟩
 
 lemma mul (h : s.Reads q x a) (g : s.Reads q y b) :
     s.Reads q (x*y) (a*b) :=
-  ⟨h.eval.mul g.eval, by rw [h.eval.den_mul g.eval, map_mul, h.eq, g.eq]⟩
+  ⟨h.eval.mul g.eval, by rw [h.eval.val_mul g.eval, map_mul, h.eq, g.eq]⟩
 
 lemma smul (h : s.Reads q x a) (c : Cp p) : s.Reads q (c • x) (c • a) :=
-  ⟨h.eval.smul _, by rw [h.eval.den_smul, map_smul, h.eq]⟩
+  ⟨h.eval.smul _, by rw [h.eval.val_smul, map_smul, h.eq]⟩
 
 lemma pow (h : s.Reads q x a) (n : ℕ) : s.Reads q (x^n) (a^n) := by
   induction n with
@@ -189,7 +189,7 @@ lemma Held.eval (h : u.Held r f) (s : Sat u) : s.Eval r (s.val f) := by
     (by rw [neg_neg]; linarith [Real.add_one_le_exp c])).eval
 
 lemma Held.norm (h : u.Held r f) (s : Sat u) {c : ℝ} (hc : 0 ≤ c)
-    (hf : ∀ i, ‖f i‖ ≤ c) : ‖s.den r (s.val f)‖ ≤ c := by
+    (hf : ∀ i, ‖f i‖ ≤ c) : ‖(s.yard r).value (s.val f)‖ ≤ c := by
   refine le_of_forall_gt_imp_ge_of_dense fun d hd => ?_
   have e := Real.exp_log (hc.trans_lt hd)
   rw [← e, ← neg_neg (Real.log d)]
@@ -204,14 +204,14 @@ lemma rep_eval (f) : s.Eval r (s.val (f ∘ u.rep r)) :=
   ((u.held_rep r).comp f).eval s
 
 def leaf : (α → Cp p) →ₐ[Cp p] s.D r where
-  toFun f := s.den r (s.val (f ∘ u.rep r))
-  map_one' := by change s.den r (s.val 1) = 1; rw [map_one, den_one]
-  map_zero' := by change s.den r (s.val 0) = 0; rw [map_zero, den_zero]
-  map_add' f g := by rw [← (s.rep_eval r f).den_add (s.rep_eval r g), ← map_add]; rfl
-  map_mul' f g := by rw [← (s.rep_eval r f).den_mul (s.rep_eval r g), ← map_mul]; rfl
+  toFun f := (s.yard r).value (s.val (f ∘ u.rep r))
+  map_one' := by change (s.yard r).value (s.val 1) = 1; rw [map_one, Yard.val_one]
+  map_zero' := by change (s.yard r).value (s.val 0) = 0; rw [map_zero, Yard.val_zero]
+  map_add' f g := by rw [← (s.rep_eval r f).val_add (s.rep_eval r g), ← map_add]; rfl
+  map_mul' f g := by rw [← (s.rep_eval r f).val_mul (s.rep_eval r g), ← map_mul]; rfl
   commutes' c := by
-    change s.den r (s.val (algebraMap (Cp p) _ c)) = _
-    rw [AlgHom.commutes, den_scalar]
+    change (s.yard r).value (s.val (algebraMap (Cp p) _ c)) = _
+    rw [AlgHom.commutes, Yard.val_scalar]
 
 variable {r} (q : Place r T)
 
@@ -225,7 +225,7 @@ def symbol : (s.model q).Symbol α where
 lemma symbol_reads {f} (h : u.Held r f) :
     s.Reads q (s.val f) ((s.symbol q).val f) := by
   refine ⟨h.eval s,?_⟩
-  change _ = s.dense q (s.den r (s.val (f ∘ u.rep r)))
+  change _ = s.dense q ((s.yard r).value (s.val (f ∘ u.rep r)))
   rw [h.rep]
 
 lemma ghost_symbol_reads {f} (h : u.Held r f) (i : ℤ) :

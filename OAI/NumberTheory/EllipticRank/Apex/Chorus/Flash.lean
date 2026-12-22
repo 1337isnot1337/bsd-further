@@ -27,7 +27,7 @@ def LitVoice (T : Theater S v α) (c : Cage D) (f : F.Slot → Row S L)
     (z : Sig S L α) (x : T.Voice) :=
   Own (c.ignite f) z ∧
   ∀ u, c.ignite f ≤ u.1 →
-    (T.showAt u).Eval 0 z ∧ (T.showAt u).val 0 z = x u ∧
+    (T.showAt u).Eval 0 z ∧ ((T.showAt u).yard 0).value z = x u ∧
     (T.showAt u).Steep z 0 (west C c.r)
 
 lemma lit_slot (s) : T.LitVoice c f (Cage.spawn f s) (T.sw f s) :=
@@ -50,7 +50,7 @@ lemma LitVoice.sum {z : I → Sig S L α} {x : I → T.Voice} (s : Finset I)
   | empty =>
     simp only [Finset.sum_empty]
     exact ⟨by simp [Own,vars],fun u _ =>
-      ⟨eval_zero _ _,val_zero _ _,0,tap_zero _ _⟩⟩
+      ⟨((T.showAt u).yard 0).eval_zero,((T.showAt u).yard 0).val_zero,0,tap_zero _ _⟩⟩
   | cons i _ _ ih =>
     simp only [Finset.sum_cons]
     refine ⟨(g i).1.add ih.1,fun u h => ?_⟩

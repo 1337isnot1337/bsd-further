@@ -109,7 +109,7 @@ lemma Reads.tent_int (h : s.Reads v.place z m)
   have et := (eval.both (d:=w) zero_lt_one zero_lt_one
     (by simpa using lo.eval) (by simpa [sub_eq_add_neg] using hi.eval)).2
   rw [v.here] at et
-  let n := s.dense v.place (s.den r t)
+  let n := s.dense v.place ((s.yard r).value t)
   have rt : s.Reads v.place t n := ⟨et,rfl⟩
   have rl : s.Reads v.place l (m-n) := by rw [← add_sub_cancel_left t l, ← e]; exact h.sub rt
   refine ⟨n,rt,rl,?_⟩

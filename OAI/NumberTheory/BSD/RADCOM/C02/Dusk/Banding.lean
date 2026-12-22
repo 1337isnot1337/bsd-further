@@ -103,26 +103,27 @@ containing U. It will suffice to have just one plan.
 def band (W : Window r E) (U : Set E) : Submodule (Cp p) (s.D r) where
   carrier :=
     {a | ∀ t : Gates E, (∀ f ∈ t, U ⊆ f.side) →
-      ∃ x, s.Eval r x ∧ s.den r x = a ∧ s.Keeps W.c W.o t x}
-  zero_mem' := fun _ _ => ⟨0, s.eval_zero _, s.den_zero _, fun _ _ => ⟨0, s.tapped_zero _⟩⟩
+      ∃ x, s.Eval r x ∧ (s.yard r).value x = a ∧ s.Keeps W.c W.o t x}
+  zero_mem' := fun _ _ =>
+    ⟨0, (s.yard _).eval_zero, (s.yard _).val_zero, fun _ _ => ⟨0, s.tapped_zero _⟩⟩
   add_mem' := by
     intro a b ha hb t ht
     obtain ⟨x, hx, rfl, gx⟩ := ha t ht
     obtain ⟨y, hy, rfl, gy⟩ := hb t ht
-    exact ⟨_, hx.add hy, hx.den_add hy, fun f hf => (gx f hf).add (gy f hf)⟩
+    exact ⟨_, hx.add hy, hx.val_add hy, fun f hf => (gx f hf).add (gy f hf)⟩
   smul_mem' := by
     intro z a ha t ht
     obtain ⟨x, hx, rfl, gx⟩ := ha t ht
-    exact ⟨_, hx.smul z, hx.den_smul z, fun f hf => (gx f hf).smul z⟩
+    exact ⟨_, hx.smul z, hx.val_smul z, fun f hf => (gx f hf).smul z⟩
 
 variable {a : s.D r}
 
 lemma band_rep {W : Window r E} (ha : a ∈ s.band W U) (plan : Plan U t) :
-    ∃ x, s.Eval r x ∧ s.den r x = a ∧ s.Keeps W.c W.o t x :=
+    ∃ x, s.Eval r x ∧ (s.yard r).value x = a ∧ s.Keeps W.c W.o t x :=
   ha t (fun f hf _ h => (plan.mem_iff _).mp h f hf)
 
 lemma band_one (h : 0 ∈ U) : (1 : s.D r) ∈ s.band W U :=
-  fun _ ht => ⟨1,s.eval_one _,s.den_one _, fun f hf =>
+  fun _ ht => ⟨1,(s.yard _).eval_one,(s.yard _).val_one, fun f hf =>
     by simpa using steep_scalar (s:=s) (c:=W.c) (o:=W.o) 1 (f.zero_mem.mp (ht f hf h)).le⟩
 
 omit [InnerProductSpace ℝ E] in
@@ -143,12 +144,12 @@ lemma Captures.split_here {P : s.R → Prop} (f : Fence E)
   h.split W.chart f (by rw [W.eq]; exact hx)
 
 lemma Guards.zero_here (h : s.Guards W.c t x) (plan : Plan ∅ t) (hx : s.Eval r x) :
-    s.den r x = 0 := by
+    (s.yard r).value x = 0 := by
   cases W with | mk c o hc e => subst r; exact h.zero hc plan hx
 
 lemma wrong_zero (plan : Plan U t) (hx : s.Eval r x) (h : s.Guards W.c t x)
     (sub : U ⊆ f.side) (k : s.Steep W.c W.o f.flip x) :
-    s.den r x = 0 := by
+    (s.yard r).value x = 0 := by
   have p : Plan (U ∩ f.flip.side) (insert f.flip t) :=
     plan.cut f.flip ⟨plan.cell, f.flip.ne,
       fun e => neg_ne_zero.mpr (f.zero_mem.mp (sub e)).ne'⟩
@@ -156,9 +157,9 @@ lemma wrong_zero (plan : Plan U t) (hx : s.Eval r x) (h : s.Guards W.c t x)
   exact Guards.zero_here W (guards_insert.mpr ⟨⟨_,k⟩,h⟩) p hx
 
 lemma Guards.band_mem (h : s.Guards W.c t x) (plan : Plan U t) (hx : s.Eval r x) :
-    s.den r x ∈ s.band W U := by
+    (s.yard r).value x ∈ s.band W U := by
   intro t' ht'
-  suffices ∃ y, s.Eval r y ∧ s.den r y = s.den r x ∧ s.Guards W.c t y ∧
+  suffices ∃ y, s.Eval r y ∧ (s.yard r).value y = (s.yard r).value x ∧ s.Guards W.c t y ∧
       s.Keeps W.c W.o t' y from
     let ⟨y,e,g,_,k⟩ := this; ⟨y,e,g,k⟩
   induction t' using Finset.induction_on with
@@ -168,14 +169,14 @@ lemma Guards.band_mem (h : s.Guards W.c t x) (plan : Plan U t) (hx : s.Eval r x)
     obtain ⟨y,e,d,g,k⟩ := ih ht'.2
     obtain ⟨z,w,rfl,⟨ez,gz,kz⟩,⟨ew,gw,_⟩,sz,sw⟩ :=
       ((e.capture_here W).and (g.capture.and k.capture)).split_here W f e
-    rw [ez.den_add ew, wrong_zero W plan ew gw ht'.1 sw, add_zero] at d
+    rw [ez.val_add ew, wrong_zero W plan ew gw ht'.1 sw, add_zero] at d
     exact ⟨z,ez,d,gz,keeps_insert.mpr ⟨sz,kz⟩⟩
 
 lemma Keeps.band_mem (h : s.Keeps W.c W.o t x) (plan : Plan U t) (hx : s.Eval r x) :
-    s.den r x ∈ s.band W U := h.guards.band_mem W plan hx
+    (s.yard r).value x ∈ s.band W U := h.guards.band_mem W plan hx
 
 lemma band_all (a : s.D r) : a ∈ s.band W Set.univ :=
-  let ⟨_,e,h⟩ := s.exists_eval _ a
+  let ⟨_,e,h⟩ := (s.yard _).exists_eval a
   h ▸ keeps_empty.band_mem W .start e
 
 variable [Nontrivial E] {W}
@@ -192,7 +193,7 @@ lemma band_split (cut : IsCut U f.u f.b) (ha : a ∈ s.band W U) :
   obtain ⟨y,z,rfl,⟨ey,ky⟩,⟨ez,kz⟩,sy,sz⟩ :=
     ((hx.capture_here W).and k.capture).split_here W f hx
   exact ⟨_,(keeps_insert.mpr ⟨sy,ky⟩).band_mem W (plan.cut _ cut) ey,
-    _,(keeps_insert.mpr ⟨sz,kz⟩).band_mem W (plan.cut _ cut.flip) ez, (ey.den_add ez).symm⟩
+    _,(keeps_insert.mpr ⟨sz,kz⟩).band_mem W (plan.cut _ cut.flip) ez, (ey.val_add ez).symm⟩
 
 lemma band_disj (cut : IsCut U f.u f.b)
     (hl : a ∈ s.band W (U ∩ f.side)) (hr : a ∈ s.band W (U ∩ f.flip.side)) :
@@ -200,7 +201,8 @@ lemma band_disj (cut : IsCut U f.u f.b)
   obtain ⟨t,plan⟩ := exists_plan cut.cell
   obtain ⟨x,hx,rfl,kx⟩ := band_rep hl (plan.cut f cut)
   obtain ⟨y,hy,e,ky⟩ := band_rep hr (plan.cut f.flip cut.flip)
-  have high := (hx.sub hy).zero_iff.mp (by rw [hx.den_sub hy, e, sub_self])
+  have high : ∀ b, s.Tapped (flat r b) (x - y) :=
+    (hx.sub hy).zero_iff.mp (by rw [hx.val_sub hy, e, sub_self])
   refine norm_le_zero_iff.mp (exp_test le_rfl fun b _ => ?_)
   have kd := (keeps_insert.mp kx).2.sub (keeps_insert.mp ky).2
   obtain ⟨z,w,g,⟨tz,kz⟩,_,sz,sw⟩ :=
@@ -210,7 +212,7 @@ lemma band_disj (cut : IsCut U f.u f.b)
     exact (keeps_insert.mp ky).1.add sw
   have zero := wrong_zero W (plan.cut f cut) (hx.sub tz.eval)
     (kx.sub (keeps_insert.mpr ⟨sz,kz⟩)).guards Set.inter_subset_right s'
-  rw [hx.den_sub tz.eval, sub_eq_zero] at zero
+  rw [hx.val_sub tz.eval, sub_eq_zero] at zero
   rw [zero]; exact tz.norm_le
 
 lemma grains (s : Sat u) (W : Window r E) : Grains (s.band W) where
@@ -235,7 +237,7 @@ lemma band_mul {V D : Set E} (hU : IsCell U) (hV : IsCell V) (h : U + V ⊆ D)
 
   obtain ⟨y,hy,rfl,ky⟩ := hb (t.image fun f => f.change (f.b - d f))
     (fun g hg => by obtain ⟨f,hf,rfl⟩ := Finset.mem_image.mp hg; exact hd' f hf)
-  exact ⟨_,hx.mul hy,hx.den_mul hy,fun f hf =>
+  exact ⟨_,hx.mul hy,hx.val_mul hy,fun f hf =>
     steep_mul (kx _ (Finset.mem_image_of_mem _ hf))
       (ky _ (Finset.mem_image_of_mem _ hf)) (by ring)⟩
 
@@ -280,25 +282,25 @@ lemma Captures.pieces {P : s.R → Prop} (hx : s.Eval r x) (cp : s.Captures W.c 
 lemma proj_guards (plan : Plan U t) (hy : s.Eval r y) (ky : s.Guards W.c t y)
     (l : List s.R) (eq : x = y + l.sum)
     (h : ∀ z ∈ l, s.Eval r z ∧ ∃ V q, Plan V q ∧ Disjoint V U ∧ s.Guards W.c q z) :
-    s.proj W U (s.den r x) = s.den r y := by
+    s.proj W U ((s.yard r).value x) = (s.yard r).value y := by
   subst x
-  have hl : s.Eval r l.sum ∧ s.proj W U (s.den r l.sum) = 0 := by
+  have hl : s.Eval r l.sum ∧ s.proj W U ((s.yard r).value l.sum) = 0 := by
     induction l with
-    | nil => exact ⟨s.eval_zero _, by simp [den_zero]⟩
+    | nil => exact ⟨(s.yard _).eval_zero, by simp [Yard.val_zero]⟩
     | cons z l ih =>
       obtain ⟨⟨e,_,_,p,d,k⟩,h⟩ := List.forall_mem_cons.mp h
       obtain ⟨e',g⟩ := ih h
       rw [List.sum_cons]
       refine ⟨e.add e',?_⟩
-      rw [e.den_add e', map_add,g,add_zero]
+      rw [e.val_add e', map_add,g,add_zero]
       exact (s.grains W).kills plan.cell p.cell d (k.band_mem W p e)
-  rw [hy.den_add hl.1, map_add, hl.2, add_zero]
+  rw [hy.val_add hl.1, map_add, hl.2, add_zero]
   exact (s.grains W).fixes plan.cell (ky.band_mem W plan hy)
 
 lemma Captures.projection {P : s.R → Prop} (hx : s.Eval r x) (cp : s.Captures W.c x P)
     (plan : Plan U t) :
     ∃ y, s.Eval r y ∧ P y ∧ s.Keeps W.c W.o t y ∧
-      s.proj W U (s.den r x) = s.den r y := by
+      s.proj W U ((s.yard r).value x) = (s.yard r).value y := by
   obtain ⟨y,e,p,k,l,g,h⟩ := cp.pieces W hx plan
   refine ⟨_,e,p,k,proj_guards W plan e k.guards l g fun z hz => ?_⟩
   obtain ⟨e,_,_,_,p,d,k⟩ := h z hz
@@ -306,16 +308,16 @@ lemma Captures.projection {P : s.R → Prop} (hx : s.Eval r x) (cp : s.Captures 
 
 lemma norm_proj (h : IsCell U) (a : s.D r) : ‖s.proj W U a‖ ≤ ‖a‖ := by
   obtain ⟨t,plan⟩ := exists_plan h
-  obtain ⟨x,hx,rfl⟩ := s.exists_eval _ a
+  obtain ⟨x,hx,rfl⟩ := (s.yard _).exists_eval a
   refine exp_test (norm_nonneg _) fun b hb => ?_
-  obtain ⟨y,_,ty,_,e⟩ := ((hx.tap hb).capture_here W).projection W hx plan
+  obtain ⟨y,_,ty,_,e⟩ := ((Eval.tap hx hb).capture_here W).projection W hx plan
   rw [e]; exact ty.norm_le
 
 lemma joint {r' : S.Site} (W' : Window r' E) (eq : W'.c = W.c)
     (plan : Plan U t) (hx : s.Eval r x) (hx' : s.Eval r' x) :
     ∃ y, s.Guards W.c t y ∧
-      (s.Eval r y ∧ s.proj W U (s.den r x) = s.den r y) ∧
-      (s.Eval r' y ∧ s.proj W' U (s.den r' x) = s.den r' y) := by
+      (s.Eval r y ∧ s.proj W U ((s.yard r).value x) = (s.yard r).value y) ∧
+      (s.Eval r' y ∧ s.proj W' U ((s.yard r').value x) = (s.yard r').value y) := by
   have c := hx'.capture_here W'
   rw [eq] at c
   obtain ⟨y,e,e',k,l,g,h⟩ := c.pieces W hx plan
@@ -329,7 +331,7 @@ lemma joint {r' : S.Site} (W' : Window r' E) (eq : W'.c = W.c)
 lemma tap_proj (h : IsCell U) (hx : s.Eval r x)
     {o : E} {b d : ℝ} (src : s.Tapped (flat (W.c o) b) x)
     (dom : ∀ q ∈ U, d + ⟪W.o-o,q⟫ ≤ b) :
-    ‖s.proj W U (s.den r x)‖ ≤ Real.exp (-d) := by
+    ‖s.proj W U ((s.yard r).value x)‖ ≤ Real.exp (-d) := by
   cases W with
   | mk c z hc e =>
     subst r
