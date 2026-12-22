@@ -168,11 +168,11 @@ private lemma found {f k l h} (t : List.Pairwise Post.Twin [S.r,f,k,l,h]) :
 
 end Market
 
-public theorem propagationThm
+public theorem propagates
     [BackAPI] [Coh.FlagLattice] [PacketAPI] [AlignAPI] [Arithmetic] [WallGeometry]
-    : PropagationThm := by
-  constructor
-  intro T _ _ _ _ M _ _ _ _ _
+    {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [W.Zonal]
+    (M : Mix T W a) [M.Laws] [M.Action] [M.Energy] [M.Transfer] [M.Restores]
+    : M.Propagates := by
   refine ⟨max 1 (wallCost T.E / Market.δ), ?_⟩
   rintro R hR v weight ext c r f k l h t ⟨b, X, entry⟩
   obtain ⟨rp, cost⟩ := max_le_iff.mp hR

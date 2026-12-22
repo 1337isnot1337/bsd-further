@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs in C06, the C09 volume laws, the C07 batch, the C11 stage and the C13 bank."
+echo "Expanding local proofs in C06, the C09 volume laws, the C07 batch, the C11 stage, the C13 bank and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -357,6 +357,20 @@ BEGIN {
     "RankCircuits.Arithmetic C09.Energy.Statement Coh.Pan.Theory Coh.NSatTheory C08.CoreTheory " \
     "C08.SectionTheory C08.AlgebraTheory C08.RectangleTheory C08.StarTheory C09.SoftHard.Service " \
     "TensorPressureTheory C10.Room.Service"
+  expand["Mix.RestorationThm"] = 1
+  expand["Mix.PropagationThm"] = 1
+  expand["Mix.ComparisonThm"] = 1
+  expand["Mix.SupportThm"] = 1
+  expand["Mix.Independence"] = 1
+  expand["Compare.BeamService"] = 1
+  expand["Compare.HorizontalThm"] = 1
+  expand["C15.Endpoint.Splitting"] = 1
+  expand["C15.Endpoint.AxisPatch"] = 1
+  expand["C15.Endpoint.Rectangle"] = 1
+  expand["C15.Endpoint.Descent"] = 1
+  order["C15.Stage"] = "Mix.ReturnsThm Pen.Steps Sheet.BackAPI Coh.FlagLattice Mix.PacketAPI Mix.AlignAPI " \
+    "LitMult.Arithmetic LitMult.WallGeometry C14.Duo.API Cones.PairedThm Coh.BackLocal C14.DrumAPI " \
+    "C14.PacketAPI C14.OneTest Tower.BaseMultAPI Curve.RR AG.Kernel.DivLES CubeLaw Unary JetDivision"
   expand["C06.Transfer.Seed"] = 1
   expand["C06.Transfer.CashCompact"] = 1
   expand["C06.Transfer.Promotion"] = 1
@@ -484,7 +498,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=55 || decks!=1 || changed!=13) exit 1 }
+END { if (removed!=66 || decks!=1 || changed!=14) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

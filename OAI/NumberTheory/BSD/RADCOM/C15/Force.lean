@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C15.Support
+public import OAI.NumberTheory.BSD.RADCOM.C15.Found
+public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Goal
 public import OAI.NumberTheory.BSD.RADCOM.C15.Tick
 import OAI.NumberTheory.BSD.RADCOM.C15.ShortCharge
 import OAI.NumberTheory.BSD.RADCOM.Mix.RayEnergy
@@ -306,13 +307,5 @@ public lemma support (r : 0 < R) (xy : x.Apart y) (cmp : M.Comparable v R c x y)
 
 end Found
 end
-
-public theorem provideSupport [Arithmetic] [BackAPI] [BackLocal] [AlignAPI] :
-    SupportThm where
-  support := by
-    intros
-    rename_i r xy cmp prop
-    obtain ⟨b⟩ := prop
-    exact Found.support (b := b) r xy cmp
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

@@ -1,12 +1,27 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.SimultaneousReturns
-public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation
-public import OAI.NumberTheory.BSD.RADCOM.C15.Support
-public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Independence
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagLattice
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.OneTest
+public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
+public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Link
+public import OAI.NumberTheory.BSD.RADCOM.C14.Packets.Bank
+public import OAI.NumberTheory.BSD.RADCOM.C15.AlignAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Pairs
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.Mix.PacketAPI
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
+import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Proof
+import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Combine
+import OAI.NumberTheory.BSD.RADCOM.C15.Force
+import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Found
+import OAI.NumberTheory.BSD.RADCOM.Mix.Restoration
 
 namespace OAI.NumberTheory.BSD.RADCOM.C15
-open Mix Filter
+open Mix Filter Sheet LitMult C14
 
 variable {a : ℕ}
 
@@ -29,26 +44,28 @@ private lemma five (i : Fin a) : List.Pairwise Post.Twin
   exact List.pairwise_map.mpr (this.imp (fun h => twin h i))
 
 public theorem stage
-    [RestorationThm] [ReturnsThm] [PropagationThm] [ComparisonThm] [SupportThm] [Independence]
+    [ReturnsThm] [Pen.Steps] [BackAPI] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
+    [Arithmetic] [WallGeometry] [Duo.API] [Cones.PairedThm.{0, 1}] [Coh.BackLocal] [DrumAPI]
+    [C14.PacketAPI] [OneTest] [Tower.BaseMultAPI] [Curve.RR] [AG.Kernel.DivLES] [CubeLaw]
+    [Unary] [JetDivision]
     : Stage := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ h
-  have : M.Restores := RestorationThm.restores M h.scalars
-
-  apply independent M h.pos
+  have : M.Restores := Restoration.restores M h.scalars
+  apply Endpoint.independence M h.pos
   obtain ⟨p, hp⟩ := Ps.exists_mem
-  obtain ⟨R₁, prop⟩ := PropagationThm.propagates M
-  obtain ⟨R₂, comp⟩ := ComparisonThm.comparison Ps M h
+  obtain ⟨R₁, prop⟩ := propagates M
+  obtain ⟨R₂, comp⟩ := Compare.comparison Ps M
   have returns := ReturnsThm.simultaneous M h hp (200 * a) (post 1)
   have ready := (eventually_gt_atTop (0 : ℝ)).and
     ((eventually_ge_atTop R₁).and (eventually_ge_atTop R₂))
   obtain ⟨R, hc, rpos, r1, r2⟩ := (returns.and_eventually ready).exists
   refine ⟨R, rpos, fun i => ?_⟩
   obtain ⟨c, large, ret⟩ := hc i
-  have found := prop R r1 (W.place_weight _) (W.extended _) (five i) ret
+  obtain ⟨found⟩ := prop R r1 (W.place_weight _) (W.extended _) (five i) ret
   have pair : (post 3 i).Twin (post 4 i) := twin (by decide) _
   have cmp := comp R r2 p hp c pair
-  refine ⟨c, ?_, SupportThm.support Ps M h rpos pair.apart cmp found⟩
+  refine ⟨c, ?_, found.support rpos pair.apart cmp⟩
   simpa only [Rat.cast_intCast] using large.le
 
 end OAI.NumberTheory.BSD.RADCOM.C15

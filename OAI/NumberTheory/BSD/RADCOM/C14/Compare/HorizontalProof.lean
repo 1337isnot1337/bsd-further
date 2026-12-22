@@ -118,7 +118,7 @@ private lemma lit_test (xy : x.Apart y) (zx : z.Apart x) (zy : z.Apart y)
       (xl.le.trans (s.ker_le ..)) (.cons xl (.single xh))
   exact (le_inf (hit false) (hit true)).trans (twins.erase good gab).le
 
-private lemma horizontal : Horizontal M := by
+public theorem horizontal : Horizontal M := by
   intro c x y z xy zx zy n hn ρ pos le
   filter_upwards [T.E.eventually_good, pairing T.E] with q good h
   obtain ⟨R,hR,high,low⟩ := h
@@ -127,10 +127,5 @@ private lemma horizontal : Horizontal M := by
   exact ⟨R,hR,fun d => lit_test s c d xy zx zy hn high low⟩
 
 end
-
-public theorem provideHorizontal [BackAPI] [BackLocal] [AlignAPI] [Arithmetic] : HorizontalThm where
-  horizontal := by
-    intro _ _ _ _ _ _ _ _ _ _ _ M _ _ _ _ _
-    exact horizontal
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

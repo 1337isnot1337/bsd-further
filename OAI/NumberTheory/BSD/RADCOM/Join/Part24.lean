@@ -370,9 +370,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Output
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Stabilize
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Proof
-import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Beam.Proof
-import OAI.NumberTheory.BSD.RADCOM.C14.Compare.HorizontalProof
-import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Impact
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Echo
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Final
@@ -399,12 +396,6 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Shelf.Provider
 import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Placement
 import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Ridge
 import OAI.NumberTheory.BSD.RADCOM.C15.AlignProof
-import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Axis
-import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Combine
-import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Descent
-import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Splitting
-import OAI.NumberTheory.BSD.RADCOM.C15.Force
-import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Found
 import OAI.NumberTheory.BSD.RADCOM.C15.StageProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Kit
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Mirror
@@ -426,7 +417,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Ell.PositiveProof
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Detect
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.DivLES
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.DivisionProof
-import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Endpoint
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Model
@@ -467,7 +457,6 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.DisplaceProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.EnergySlope
 import OAI.NumberTheory.BSD.RADCOM.Mix.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.PacketProof
-import OAI.NumberTheory.BSD.RADCOM.Mix.Restoration
 import OAI.NumberTheory.BSD.RADCOM.Mix.ShearProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.TransferProof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Laws
@@ -966,21 +955,17 @@ theorem Join.Mix.AlignAPI : Mix.AlignAPI :=
     Join.Curve.RR AG.Kernel.divLES LitKernel.pencil Curve.Kernel.widthKernel cubeLaw
 
 theorem Join.C15.Stage : C15.Stage :=
-  from_providers C15.stage Mix.Restoration.restoration Pen.steps Join.Sheet.BackAPI
-    C14.Detect.conclusion Coh.Book.encAPI HeckeWeil.AR.strikeAPI Join.C14.StageExit
-    C14.Ridge.Wind.simultaneous Join.Coh.BackLocal Join.C14.DrumAPI C14.oneTag
-    C14.Ridge.Wind.ridgePack C14.Drum.reception C14.finiteSurvival C14.Reel.entropy
-    C14.Drum.tapeComparison C14.Drum.Lifting.liftBound C14.collision C14.shelf_collision
-    C14.Crash.Arena.impact ShaFiniteness.Thermal.packing C14.Detect.readout
+  from_providers C15.stage Pen.steps Join.Sheet.BackAPI C14.Detect.conclusion Coh.Book.encAPI
+    HeckeWeil.AR.strikeAPI Join.C14.StageExit C14.Ridge.Wind.simultaneous Join.Coh.BackLocal
+    Join.C14.DrumAPI C14.oneTag C14.Ridge.Wind.ridgePack C14.Drum.reception C14.finiteSurvival
+    C14.Reel.entropy C14.Drum.tapeComparison C14.Drum.Lifting.liftBound C14.collision
+    C14.shelf_collision C14.Crash.Arena.impact ShaFiniteness.Thermal.packing C14.Detect.readout
     C14.Detect.echoTheory C14.Detect.interference Join.Mix.PacketAPI Join.LitMult.Arithmetic
     LitKernel.Detect.kernel cubeLaw Join.Curve.RR AG.Kernel.divLES Join.Coh.HWallsAPI
-    Join.WallDetTheory Join.Mix.MarkerAPI Join.Coh.JetShortenAPI C14.Detect.resonance
-    Mix.shearAPI Join.Coh.MarkerAPI Join.Pen.Laws Mix.propagationThm Coh.prove_flagLattice
-    Join.Mix.AlignAPI Join.LitMult.WallGeometry Compare.providesComparison
-    Compare.BeamAux.beamService C14.Duo.api Cones.pairedThm C14.Packets.providePacketAPI
-    C14.Drum.oneTest Compare.provideHorizontal Mix.provideSupport C15.Endpoint.independence
-    C15.Endpoint.splitting C15.Endpoint.Axis.axisPatch Join.Tower.BaseMultAPI
-    LitKernel.Endpoint.rectangle Join.Unary jetDivision C15.Endpoint.descent
+    Join.WallDetTheory Join.Mix.MarkerAPI Join.Coh.JetShortenAPI C14.Detect.resonance Mix.shearAPI
+    Join.Coh.MarkerAPI Join.Pen.Laws Coh.prove_flagLattice Join.Mix.AlignAPI
+    Join.LitMult.WallGeometry C14.Duo.api Cones.pairedThm C14.Packets.providePacketAPI
+    C14.Drum.oneTest Join.Tower.BaseMultAPI Join.Unary jetDivision
 
 public theorem Join.ShortRank : ShortRank :=
   from_providers Spine.shortRank Sheet.upTheory Coh.Place.Evaluation.eval
