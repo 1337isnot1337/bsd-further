@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.SQ.Travel
@@ -84,15 +85,19 @@ theorem leak {U V} (u : k.Fixed U) (v' : k.Fixed V) (m : k.f.Mod (k.debt V)) :
   rw [Sub.leak_eq,Sub.leak_eq,sub_div,sub_div]
   trop -triggers only [a,h.upper (u.sup v'),h.dim v' m]
 
-open scoped OAI.NumberTheory.RankCircuits.Foam in
 theorem degree {U} (u : k.Clean C U) :
     k.globalSec.d U / z.G.res k.len ≤ₐ[z.G.res k.f.v]
       (z.sec v).d (k.source v U) / z.G.res v := by
-  foam only [h]
   have pos : 0 < v := by trop
   have tiny : k.f.Tiny v⁻¹ := by trop
   have gap : k.f.v ≼ k.W.v := by trop
-  xtrop -triggers only [pos,tiny,gap,Tight.source_lower u.toRegular h.1.1 (by trop),u.small,h.1.lossMod u.fixed u.mod_debt]
+  have source : ((z.sec v).d (k.source v U) / z.G.res v).val =ₐ[z.G.v]
+      ((z.sec v).d (k.source v U)).val / v := by xrtrop only [h]
+  have bound : (k.globalSec.d U).val / k.len ≤ₐ[k.f.v]
+      ((z.sec v).d (k.source v U)).val / v := by
+    xtrop -triggers only [pos, tiny, gap, Tight.source_lower u.toRegular h.1.1 (by trop),
+      u.small, h.1.lossMod u.fixed u.mod_debt]
+  rtrop only [bound, k.div_len_val (k.globalSec.d U), source]
 
 
 theorem tr (u : k.CleanFlag C Z) :

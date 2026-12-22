@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 
-open scoped Square.CastFees Foam
+open scoped Square.CastFees
 
 namespace Square.Curve.Bundle.Budget
 
@@ -26,8 +26,7 @@ theorem dg_aut_lower (h : a.Budget σ a u.hom c)
     (a.dg F).val ≤ₐ[σ.v] a.dg (u.move F) + 2*A*c := by
   have p := a.dg_move a u box (by cash only [nn]) t.fast
     (by trop only [h.1, m]) (by trop only [h.1, m])
-  foam only [h.1,m] at p
-  xtrop only [p, h.1, h.2, m, nn]
+  xrtrop only [p, h.1, h.2, m, nn]
 
 theorem dg_aut (h : a.Budget σ a u.hom c)
     {F : X.Flag} {A} (box : F.box A) (nn : 0 ≤ A) (m : σ.Mod A) :
@@ -57,8 +56,7 @@ theorem height_ver (ha : k.J.Mod (z.price A)) (hu : u.hom = z.ver k.B A)
   have p := k.global_ver ha
   rw [←hu] at p
   unfold height
-  foam only
-  xtrop only [p.dg_aut b nn m]
+  xrtrop only [p.dg_aut b nn m]
 
 theorem fixedFlag_ver_iff (ha : k.J.Mod (z.price A)) (hu : u.hom = z.ver k.B A) (F) :
     k.FixedFlag (u.move F) ↔ k.FixedFlag F := by

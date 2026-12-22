@@ -103,8 +103,7 @@ include h g le low x y
 theorem nowe_low (ma : k.f.Mod a.val) :
     (z.weave s U).nowe (z.weave s V) a =ₐ[z.G.res m.v] X.nowe Y a := by
   have t : ((k.height X + k.height Y) / z.G.res s.nu) ≺ₐ[z.G.res m.v] 1 := by
-    open scoped Foam in foam only [le, hs]
-    trop only [x, y, low]
+    rtrop only [le, hs, x, y, low]
   have v : z.G.res m.v ≼ₐ[z.G.res k.f.v] 1 := by rtrop only [le]
   trop only [h.nowe hs g ma, h.nowe_back hs g ma, v, t]
 
