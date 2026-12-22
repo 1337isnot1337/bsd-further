@@ -21,7 +21,7 @@ abbrev Shell.plates {q} (s : Shell q) : Plates true :=
   ⟨⟨⟨q,s.motor⟩,s.liner⟩,s.printing⟩
 
 structure Moor (t : Plates true) where
-  pages : Pages t
+  pages : TrialPages t
   unit_eq : t.unit = 1
   discount : t.rate.val ≺ₐ[t.h.v] 1
   price_page : PricePage t
@@ -46,7 +46,7 @@ namespace Archive
 
 abbrev main (z : Archive) := z.dock.station
 
-instance (z : Archive) : Pages z.main.toPlates := z.main.pages
+instance (z : Archive) : TrialPages z.main.toPlates := z.main.pages
 instance (z : Archive) : PricePage z.main.toPlates := z.main.price_page
 instance (z : Archive) : z.main.C.Compact := z.main.compact
 
