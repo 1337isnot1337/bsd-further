@@ -168,8 +168,8 @@ lemma draft_cog (F : Cab z) (g j) (hi : i < 8) {b} (hb : g.Fits b)
       (F.cog K g j i (d • (hpNode F.keys + iconst _ b))) := by
   cases g
   · exact Draft.comm (Commute.one_right _)
-  · exact (K.retag_tuned ..).draft_wheel_mul (by trop)
-      (F.keys_axle hi) le_rfl hb.raw d hd
+  · exact (K.retag_tuned ..).draft_wheel_slide (by trop)
+      (F.keys_axle hi) vol_volExtra (by trop) hb.raw d hd
 
 
 variable {K} (B : Boiler F K)
