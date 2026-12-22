@@ -362,6 +362,12 @@ BEGIN {
   order["Trials.BatchService"] = "Trials.Kit.FrameLaw Coh.MarkerAPI Pen.Laws VMark.PECTheory " \
     "Coh.HJetAPI Eul.GramTheory VMark.TwoPair Cones.LoomTheory Cones.CostTheory " \
     "PacketRF.Pricing SlotTheory PhaseV.MaskTheory"
+  # Supply, construction, readout, calibration and the loop are used directly by the rig.
+  n=split("SupplyThm BuiltThm ReadThm CalibrationThm LoopThm", rig, " ")
+  for (i=1; i<=n; i++) expand["Trials.Rig." rig[i]]=1
+  order["C07.RawThm"] = "Trials.BatchService C06.Transfer.Unfreeze PacketRF.VMarkSeed Trials.Decoder " \
+    "WallDetTheory PhaseV.CalibrationTheory PhaseRF.MoveTheory PhaseRF.LocalTheory " \
+    "PhaseRF.BridgeTheory Trials.SeparatorThm"
   # Expand assignment, comparison, padding and the moment and frame arguments at their callers.
   n=split("C11.AssignTheorem C11.GrAssign.UnaryService C11.MomentTheorem C11.DToE " \
     "Deg.CompareSheet Deg.CompareLimit Deg.CompareCalls C11.PowerRealService Realize.SplitService", local11, " ")
@@ -437,7 +443,8 @@ function omit(ref,    name) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls") exit 1
+    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
+        && key!="Trials.Rig.BuiltThm") exit 1
     if (++found[key]!=1) exit 1
     removed++
     next
@@ -466,7 +473,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=43 || decks!=1 || changed!=11) exit 1 }
+END { if (removed!=48 || decks!=1 || changed!=12) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
