@@ -139,6 +139,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, d26d5f85 | 13,522 | 1,815,548 | 69,698,968 | 273,420 (13.09%) |
 | Main, 6cc70ba7 | 13,522 | 1,813,554 | 69,618,239 | 275,414 (13.18%) |
 | Main, 77d51c67 | 13,520 | 1,812,461 | 69,578,192 | 276,507 (13.24%) |
+| Main, eabe5e6e | 13,493 | 1,809,965 | 69,498,949 | 279,003 (13.36%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -259,6 +260,10 @@ In [PR #422](https://github.com/1337isnot1337/bsd-further/pull/422), OpenAI Code
 In [PR #423](https://github.com/1337isnot1337/bsd-further/pull/423), Teran Upchurch characterized the relaxed degree as the greatest attainable limit. A single argument now applies to real and matrix degrees. The real case keeps its uniform bound. In [PR #427](https://github.com/1337isnot1337/bsd-further/pull/427), OpenAI Codex and Cinna Davis named the three obligations in a proof of iterated relaxation so that it also works with the shared structure.
 
 In [PR #425](https://github.com/1337isnot1337/bsd-further/pull/425), Teran Upchurch extended the absolute value by the localization theorem. In [PR #426](https://github.com/1337isnot1337/bsd-further/pull/426), Teran Upchurch obtained integral residues directly from the minimality of the valuation ring.
+
+In [PR #435](https://github.com/1337isnot1337/bsd-further/pull/435), OpenAI Codex and Cinna Davis completed work from earlier Codex and Claude sessions. A telescoping argument bounds the sum of the steps and gives a step at most as large as their mean. The packet interface lost three unused laws. The jet construction now uses the finite meet directly. The neutrality and diagonal comparisons use the metric where needed. The cylinder, slot, column and matrix estimates apply at their evaluation maps.
+
+The batch, comparison, padding, stage and bank proofs in RADCOM now supply their own local arguments. The rank circuits use the place and square bounds directly. Subtracting one diagonal identity from the identity for their sum gives the other one. The two rank arguments share a single packet estimate in `Sharp.gates`. The [build](https://github.com/1337isnot1337/bsd-further/actions/runs/51051726349) checked the full import closure and the weak BSD statement. The Join comparison checked 75 declarations through ShortRank.
 
 ## Where the savings came from
 
