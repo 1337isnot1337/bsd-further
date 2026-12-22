@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.SQ.Sampling.Panel
-public import OAI.NumberTheory.RankCircuits.Tally.Arithmetic
+public import OAI.NumberTheory.RankCircuits.Tally.NSA
+public import OAI.NumberTheory.RankCircuits.Cash.NSA
 
 @[expose] public section
 noncomputable section

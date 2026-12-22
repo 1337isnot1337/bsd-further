@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Mill.Run
@@ -110,8 +111,9 @@ theorem pass_full (i) :
     avg (fun α => 1 - B.len (z.pass ⊤ i α)) =ₐ[z.b] 0 := by
   have t := z.delta_lower z.base.top i
   rw [focus_top, pass_avg, leak_inf, Good.len z, top_inf_eq] at t
-  tally_trop only [t, z.Q_top_size, z.len_A i,
-    summed[avg] (fun α => (z.len_bounds (z.pass ⊤ i α)).2)]
+  atom_sum
+  trop only [atomized% t, z.Q_top_size, z.len_A i,
+    atomized% (summed[avg] (fun α => (z.len_bounds (z.pass ⊤ i α)).2))]
 
 
 /-- Payoff to integrate: interaction less energy. -/

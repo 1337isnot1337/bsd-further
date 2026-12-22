@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Kite.Charges
@@ -120,7 +121,8 @@ private theorem potential_scale (X) (s : G.R) (ns : 0 < s)
       s * k.potential F H X + k.bid * (s^2-s) * (dot X X / 2) := by
   simp only [potential, Levy.scale, dot_scale, Scale.res_val, max_eq_left ns.le]
   rw [dot_comm X (X.scale _ _), dot_scale,Scale.res_val,max_eq_left ns.le]
-  tally_cash only
+  atom_sum
+  cash only
 
 variable {k F H E}
 
