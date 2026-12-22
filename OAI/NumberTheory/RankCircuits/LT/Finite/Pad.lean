@@ -37,13 +37,4 @@ structure Pads (S : Set Nat.Primes) (W : ℕ → Amp (GL2 (Ade K))) : Prop where
   limit {f : GL2 (Ade K) → ℂ} (hf : Continuous f) (he : ∀ x g, f (upper x * g) = Ade.ψ x * f g)
     : Tendsto (fun n => W n f) atTop (𝓝 (f 1))
 
-class PadLaw : Prop where
-  paired
-    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-    (t : Flight F E) (ht : t.Guided)
-    (S : Set Nat.Primes) (hs : S ∈ cofinite)
-    : ∃ (W : ℕ → Amp (GL2 (Ade E))) (V : ℕ → Amp (GL2 (Ade F))),
-      Pads S W ∧ Pads S V ∧ (∀ n, t.Matches (W n) (V n))
-        ∧ (∀ n, (W n).push (GL2.map (Ade.map t.job)) = W n)
-
 end OAI.NumberTheory.RankCircuits.LT

@@ -13,7 +13,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 namespace Region
 
-variable [PlaceAPI]
 variable {z : Archive} {a : Flank} (r : Region z a)
 
 theorem expense_aut {u : (z.main.X r.slot).Aut} {c}

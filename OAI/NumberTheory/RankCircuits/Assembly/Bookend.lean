@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 set_option synthInstance.maxSize 4096
 
@@ -45,7 +45,6 @@ def toll (z : Archive) (k : Steps z) (i) :=
 def postage (z : Archive) (p : Param) (k : Steps z) :=
   z.main.G.ofReal (rate z p) * rexpect (HDist.unif z.Spect) (toll z k)
 
-omit [PlaceAPI] in
 lemma legal_toll (hk : LoadsRaw k) : Legal (toll z k) := by
   have t (f : z.Spect → z.main.G.R) (l : Legal f) : Legal (fun i => f i ^ 2) := by legal
   exact t _ (z.main.G.legal_res_of_mod (f:=fun i => phase 1 (k i)) (by legal)
@@ -54,7 +53,6 @@ lemma legal_toll (hk : LoadsRaw k) : Legal (toll z k) := by
 def bill (z : Archive) (p : Param) (k : Steps z) (i) :=
   z.main.G.ofReal (rate z p) * toll z k i
 
-omit [PlaceAPI] in
 lemma bill_postage (hk : LoadsRaw k) : ave (bill z p k) = postage z p k :=
   reval_mul (HDist.measure μ) (z.main.G.ofReal (rate z p)) (legal_toll hk)
 
@@ -116,7 +114,6 @@ def binderFolio (F : Cab z) (hk : LoadsRaw k) {cap : ℝˢ} (r : Quoin z.main.G 
 
 
 section
-omit [PlaceAPI]
 
 lemma toll_nn (k : Steps z) (i) : 0 ≤ toll z k i := sq_nonneg _
 

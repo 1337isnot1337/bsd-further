@@ -20,11 +20,9 @@ set_option synthInstance.maxSize 4096
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 section
-omit [PlaceAPI]
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
 
 lemma Dark.restrict {X X' : V.Flag} {Y : W.Flag}
@@ -75,7 +73,7 @@ lemma plays_head :
   rw [Iso.move_one, ← F.base_eq R.eps]
   exact .refl _
 
-lemma plays_input [SQ.Passage] :
+lemma plays_input :
     R.zoom.Plays 1 ((R.side P).vote s) (R.vote P s (iid lane)) := by
   rw [R.zoom.plays_iff,Iso.move_one]
   change Unison

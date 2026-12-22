@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.Square.Fields
 public import OAI.NumberTheory.RankCircuits.Place.API
+import OAI.NumberTheory.RankCircuits.Place.Complete
 
 @[expose] public section
 noncomputable section
@@ -133,7 +134,7 @@ theorem cost_arch {r} : (arch r).Cost x ↔ NF.Whole x ∧ (0 ≤ r → NF.home 
     · simp [h]
     exact Divisor.cost_arch.mpr ⟨i,(house_le.mp (e (n h))).2⟩
 
-theorem small [PlaceAPI] (D : Tariff k) (h : hurdle k ≤ D.deg) : ∃ x ≠ 0, D.Cost x := by
+theorem small (D : Tariff k) (h : hurdle k ≤ D.deg) : ∃ x ≠ 0, D.Cost x := by
   standardize with h
   exact D.small h
 

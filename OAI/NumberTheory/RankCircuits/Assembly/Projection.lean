@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 set_option synthInstance.maxSize 4096
 
@@ -31,7 +31,6 @@ namespace Projected
 
 variable {f : ∀ s, (z.main.X s).Aut}
 
-omit [PlaceAPI] in
 theorem act (p : Projected z f) {A} (h : Silhouette z A) :
     Silhouette z (fun s => f s • A s) :=
   h.move p.legal (fun hs ht e => p.across hs ht e)

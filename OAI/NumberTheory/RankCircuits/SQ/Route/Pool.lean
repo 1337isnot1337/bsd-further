@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse). -/
 module
 
@@ -25,7 +26,7 @@ abbrev pool (i j) := z.pool (q.s j) (q.s i)
 abbrev poolH (i j) : CutMap (z.X (q.s i)) (q.pool i j) := z.poolHigh _ _
 abbrev poolL (i j) : CutMap (z.X (q.s j)) (q.pool i j) := z.poolLow _ _
 
-variable [Soundness] {q}
+variable {q}
 
 namespace Run
 variable (u : q.Run) (d : I → q.game.D)
@@ -48,7 +49,7 @@ private theorem product {i j : I} {J : NSA.Obj.{0}} [z.G.Small J] (X : J → z.H
   focus_sum
   exact fun _ => rfl
 
-variable [Tight] (pd : u.Paid) {i j : I}
+variable (pd : u.Paid) {i j : I}
 include pd
 
 theorem signal_down (l : q.Link i j) :

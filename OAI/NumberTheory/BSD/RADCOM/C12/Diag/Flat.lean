@@ -89,16 +89,11 @@ class Laws : Prop where
   nl {P : Packs} {m Q} : Taut ν P m Q → (∀ᶠ i in U, (P i).NL) → Q.NL
   zero : Flat ν (0 : Packs) 0 0
   one : Flat ν (1 : Packs) 1 1
-  plus {P P' : Packs} {m m' Q Q'}
-    : Flat ν P m Q → Flat ν P' m' Q' → Flat ν (P + P') (m.plus m') (Q + Q')
   mul {P P' : Packs} {m m' Q Q'}
     : Flat ν P m Q → Flat ν P' m' Q' → Flat ν (P * P') (m * m') (Q * Q')
   unique {P : Packs} {m Q Q'} : Flat ν P m Q → Flat ν P m Q' → Q.Same Q'
   congr {P P' : Packs} {m Q Q'}
     : Flat ν P m Q → (∀ᶠ i in U, (P i).Same (P' i)) → Q.Same Q' → Flat ν P' m Q'
-  price_iff {P : Packs} {m Q x r}
-    : Flat ν P m Q
-      → (Q.Price x r ↔ ∃ y c, m.Cut y x ∧ (∀ᶠ i in U, (P i).Price (y i) (c i)) ∧ Tendsto c U (𝓝 r))
   price {P : Packs} {m Q y x c r}
     : Flat ν P m Q → m.Cut y x → (∀ᶠ i in U, (P i).Price (y i) (c i)) → Tendsto c U (𝓝 r)
       → Q.Price x r
@@ -110,10 +105,8 @@ class Laws : Prop where
   graph {P P' : Packs} {m m' Q Q' f g}
     : Flat ν P m Q → Flat ν P' m' Q' → m.Arr m' f g → (∀ᶠ i in U, (P i).Graph (P' i) (f i))
       → Q.Graph Q' g
-  arr {P P' : Packs} {m m' Q Q' f g} (h : Flat ν P m Q) (h' : Flat ν P' m' Q')
-    : h.link.Arr h'.link f g → (∀ᶠ i in U, (P i).Arr (P' i) (f i)) → Q.Arr Q' g
 
-export Laws (zero one plus mul unique congr price_iff price wit nl_wit_iff graph arr)
+export Laws (zero one mul unique congr price wit nl_wit_iff graph)
 
 end Flat
 

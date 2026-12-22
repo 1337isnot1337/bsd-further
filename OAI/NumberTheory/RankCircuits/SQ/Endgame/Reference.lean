@@ -112,8 +112,6 @@ theorem compare (F) (g : F.On t.rangeRail.grid) :
     price k t.lam (t.s i) (t.x i) F + t.b * t.toll i F := by
   xrtrop only [h.minimizes F g,t.objective_eq i R,t.objective_eq i F]
 
-variable [Soundness]
-
 theorem cost : t.m.Mod (k.energy (t.s i) R).val := by
   have f : (0 : t.Flag i).Fits t.m := by simp
   xtrop only [h.compare 0 (t.zero_feasible i),t.toll_pos i R,t.toll_size i f,t.price_zero i,

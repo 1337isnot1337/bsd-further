@@ -121,17 +121,17 @@ theorem controlled_map (hu : Form s Y u) (hc : Controlled (value u))
     inf_eq_left.mpr (hu.well.bound c), len_map_add]
 
 theorem controlled (hu : Form s Y u) : Controlled (value u) := by
-  induction hu using Form.induction with
+  induction hu with
   | sectionCut B hb => exact controlled_sectionCut s hb
   | inf hu hv ihu ihv =>
     exact (ihu.add ihv).summand (value_modular _ _) (hu.sup hv).invariant
   | sup hu hv ihu ihv =>
     exact (ihu.add ihv).summand
       (fun c => (add_comm ..).trans (value_modular _ _ c)) (hu.inf hv).invariant
-  | amp Z hu ih =>
+  | amp hu Z ih =>
     refine ih.mul Z.rk_nonneg fun c => ?_
     rw [value, value, Cut.len_mul (hu.well.bound_full c) le_rfl, len_full, mul_div_right_comm]
-  | map hf hu ih => exact hu.controlled_map ih hf
+  | map hu hf ih => exact hu.controlled_map ih hf
 
 end Form
 end
@@ -192,20 +192,20 @@ theorem reads_rk (U : Term s P Y) :
   obtain ⟨_, w⟩ := weighs_legal h
   rw [← hf w h, hr w h]
 
-variable (s I) in
-theorem rankLaws : RankLaws s I where
-  exists_ctx := weighs_legal
+variable (s) in
+theorem rankLaws : s.PPRank where
+  exists_ctx h := weighs_legal h
   core_pos w := Desk.len_core_pos s w.pos
-  rank U _ _ w h := by
+  len_eval w h U := by
     have hr := (reads_rk U).1 w h
     rwa [value, div_eq_iff (Desk.len_core_pos s w.pos).ne', mul_comm] at hr
-  anti U := Geometry.anti (Represented.of_term U).invariant (reads_rk U).1
+  antitoneOn_rk U := Geometry.anti (Represented.of_term U).invariant (reads_rk U).1
 
 end
 
 /-- PP transport and rank laws for a kit with calibrated atoms and ranks. -/
 public theorem laws (s : Kit) [s.AtomLaw] [s.RankLaw] :
     s.PPLaw ∧ s.PPRank ∧ s.PPLL :=
-  ⟨law s, ⟨fun I _ => rankLaws s I⟩, ⟨fun U => (reads_rk U).2⟩⟩
+  ⟨law s, rankLaws s, ⟨fun U => (reads_rk U).2⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10.PP

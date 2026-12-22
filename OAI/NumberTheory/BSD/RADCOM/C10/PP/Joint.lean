@@ -74,11 +74,6 @@ namespace Desk
 
 variable [Finite I]
 
-/-- Concrete joint atom (when tints are separate). -/
-@[instance_reducible]
-def combine (d : Desk) (f : I ↪ d.I) (B : Atom I) : Atom d.I :=
-  (B.map f).withPins d.P (pinTint d.paint)
-
 def joint (d : Desk) (f : I ↪ d.I) (B : Atom I) (h : Sep (pinTint d.paint) B.tint)
     : d.Joint f B (d.combine f B) where
   desk := (B.map f).inclPins _ _

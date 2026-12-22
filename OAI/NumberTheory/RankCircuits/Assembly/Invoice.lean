@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq St SQ
@@ -54,7 +54,6 @@ lemma token_ineq (z : Archive) :
   standardize
   field_simp
 
-omit [PlaceAPI] in
 lemma denomination :
     0 < μ ∧ 0 < e ∧ (μ) ≼ₐ[D] 1 ∧ 1 ≼ₐ[D] μ ∧ (e) ≼ₐ[D] 1 ∧ 1 ≼ₐ[D] e := by
   rtrop only [p,p.site q]

@@ -52,8 +52,6 @@ include l in
 lemma street_patrol (f) : z.Street s (patrol f) :=
   fun _ hp => patrol_poised (z.stop_harbor l hp) f
 
-variable [PlaceAPI]
-
 lemma poolOp_fixed (A) : z.poolOp s (fixedCar A) = z.poolAct s A :=
   congrArg (z.poolDrive s) <| Cab.ext fun _ _ => by rw [mobile_apply,fixedCar_apply,Cab.vert_apply]
 

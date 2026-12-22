@@ -16,7 +16,6 @@ open scoped Classical
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
-variable [Soundness]
 
 /-- Gate offered on each card, for each offset. -/
 @[ext] structure Profile where
@@ -53,7 +52,6 @@ theorem state_mono {f g} (le : f ≤ g) (d) : a.state f d ≤ a.state g d := by
   · exact le _ _
   · exact le_rfl
 
-omit [Soundness] in
 theorem apart_set (d) : a.b.Apart (a.set d) :=
   fun _ hi _ hj h => a.apart fun e =>
     h (a.unique ((a.mem_set ..).mp hi) ((a.mem_set ..).mp hj) e)
@@ -103,7 +101,6 @@ def value (c : z.G.R) (Z : k.space.Sub) :=
 def peak (c : z.G.R) (Z : k.space.Sub) :=
   a.avg fun d => a.b.flash (a.masks g d) c Z
 
-omit [Soundness] in
 @[legal] theorem legal_fee : Legal a.fee := by unfold fee; legal
 @[legal] theorem legal_tax : Legal a.tax := by unfold tax; legal
 @[legal] theorem legal_value : Legal a.value := by unfold value; legal
@@ -112,7 +109,6 @@ omit [Soundness] in
 theorem mask_charge (d Z i) :
     a.b.charge (a.masks g d) Z i = a.fee Z i (a.state g d i) := rfl
 
-omit [Soundness] in
 @[simp] theorem fee_top (Z i) : a.fee Z i ⊤ = 0 := Sub.leak_top _
 
 theorem charge_forced (P : a.D → k.space.Sub) (i) (l : Legal P := by legal) :
@@ -162,7 +158,6 @@ theorem tax_le {P Q} (p : k.Fixed P) (q : k.Fixed Q) (i) :
   exact fun _ => a.fee_le p q i _
 
 section
-omit [Soundness]
 
 def price (i) := a.p i * a.b.ν i
 def total := ∑ i, a.price i

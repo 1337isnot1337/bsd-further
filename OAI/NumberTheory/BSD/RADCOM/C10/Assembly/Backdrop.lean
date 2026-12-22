@@ -208,7 +208,7 @@ public theorem valid_record (π) (r : MRP.Record J)
 public theorem shows_local [Nonempty J] {y : Φ.Link} {U} (h : g.backdrop.Local J y U)
     : g.Shows (J × Bool) y U := by
   have amp (V : g.Tpl (J × Bool) 1) : g.Shows (J × Bool) y (g.eval 1 V * y.tgt.full) :=
-    ⟨_, g.natural.eval_coeff y V⟩
+    ⟨_, g.eval_coeff y V⟩
   induction h with
   | bot => exact g.shows_bot _
   | full =>
@@ -226,7 +226,7 @@ public theorem shows_local [Nonempty J] {y : Φ.Link} {U} (h : g.backdrop.Local 
     exact amp _
   | external V =>
     rw [g.slots_base, base, letter_one, ← y.cut_inf_src]
-    exact ⟨_, g.natural.eval_ext _ y inf_le_right⟩
+    exact ⟨_, g.natural.exterior _ y inf_le_right⟩
   | inf _ _ ih ik => exact ih.inf ik
   | sup _ _ ih ik => exact ih.sup ik
 

@@ -8,12 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Collision.Ideal
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth HX HX.Obj Square Igneous Freeze VF ScaleSeq Pas Prism Assembly Collision
-variable [PlaceAPI]
 variable {z : Archive} (F : Cab z)
 
 
 namespace Collision
-omit [PlaceAPI]
 variable {ε : ℝˢ}
 
 theorem unscale {G} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {a b : ℝˢ} {ma mb} (pa : 0 < a)
@@ -56,7 +54,7 @@ lemma page_hears (h : Spot ε y₀ s) (k : Spot ε y₀ t)
       (F.page d q j ε t) :=
   link.vote (F.sound h).toPrinted (F.sound k).toPrinted d q _ h.eps.2.1 _
 
-lemma wavy [SQ.Passage] (h : Rad ε) :
+lemma wavy (h : Rad ε) :
     F.Wavy d q j ε (F.ideal d q j ε) := by
   apply Classical.epsilon_spec
   let s := q.slot ε

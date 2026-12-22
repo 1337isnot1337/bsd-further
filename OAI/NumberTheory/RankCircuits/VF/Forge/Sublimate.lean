@@ -12,7 +12,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -23,7 +22,6 @@ def gap (p : Pair) (X : Wind z) (Y T : Flurries z p) (i) :=
 
 
 
-omit [PlaceAPI] in
 private theorem finance (s : Slot) (x y u v d : ℝˢ) :
     weight * (-y/(wickRatio*s.nu) + v/2 - (-x/(wickRatio*s.nu) + u/2) + d/2) =
       (αL s * (x - y) + αH * αL s * hiSlot.mu * s.nu * (v-u+d) / 2) / wickRatio := by
@@ -31,7 +29,6 @@ private theorem finance (s : Slot) (x y u v d : ℝˢ) :
   field_simp [(Q_pos 10000000).ne',hiSlot.mu_pos.ne',s.nu_pos.ne']
   ring
 
-omit [PlaceAPI] in
 private theorem melt (x y d : ℝˢ) :
     -y/hiSlot.mu + lever*d - -x/hiSlot.mu =
       (tilt*d + αH * (x-y)) / wickRatio := by
@@ -39,7 +36,6 @@ private theorem melt (x y d : ℝˢ) :
   field_simp [(Q_pos 10000000).ne',hiSlot.mu_pos.ne']
   ring
 
-omit [PlaceAPI] in
 /-- Both charge units have moderate reciprocals, so division commutes with
 passing to the residue field. -/
 private theorem cost_val {a : Flank} (r : Region z a) (x : z.main.G.R) :
@@ -113,7 +109,7 @@ theorem fuel_le : fuel Z R ≤ₐ[z.main.G.res mist.v] highCost z X := by
   have w : 0 ≤ z.main.G.res weight := by xrtrop
   trop -triggers only [r.gain false,w]
 
-theorem low_hazy [SQ.Passage] [SQ.Tight] (i) :
+theorem low_hazy (i) :
     (T i).Hazy mist (Y i) := by
   xrtrop only [r.gain i,r.sleet.height,high_fuel r.response.clean.fixed R,
     high_floor (R:=R) r.response.boxH]

@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 namespace Cab
 open ScaleSeq St Filter SQ Eng Collision
@@ -59,7 +59,7 @@ local notation "Y" => Param.y 0
 local notation "stampFor" q:max j:max => F.seal L.d q j c.pace.eps
 
 /-- Launch Award at every sufficiently slow stabilization. -/
-theorem prize [Soundness] [Engine] (q : Strip) (j : L.d.Reg)
+theorem prize [Engine] (q : Strip) (j : L.d.Reg)
     (legality : L.Legal (airspace z)) :
     let m := stampFor q j
     ∀ᶠ b in Swell,
@@ -90,7 +90,6 @@ def Tap (j : d.Reg) (R B : (V).Flag) :=
 
 variable {d q}
 
-omit [PlaceAPI] in
 lemma Tap.eased {j} {R B : (V).Flag} (t : Tap d q j R B) (p : Pace ε) :
     B.Nudged R (ε * std (d.radius q j) / 3) := by
   have k := mul_pos p.1 (std_strictMono (d.radius_pos q j))

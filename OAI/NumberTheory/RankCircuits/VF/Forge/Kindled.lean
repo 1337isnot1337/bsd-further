@@ -26,7 +26,6 @@ private theorem dial_extract {κ : HX.Sig Camp.main.G} {C : HX Camp.main.G κ} {
   rtrop only [top, bot, b, m]
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -58,8 +57,6 @@ variable (h : Kindled X Z)
 include h
 
 theorem box : Z.box amplitude := dial_box h.grid
-
-variable [SQ.Passage] [SQ.Tight]
 
 theorem scaled (t) : z.main.G.res lever * z.vf.debt (Z.cut t) ≤ z.main.G.res (Q 3600) := by
   obtain ⟨R,d,-,k⟩ := h.high

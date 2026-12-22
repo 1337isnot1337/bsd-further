@@ -9,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Collision.Troupe
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth HX HX.Obj Square Igneous Freeze VF ScaleSeq Pas Prism Assembly Collision
-variable [PlaceAPI]
 variable {z : Archive} (F : Cab z)
 
 
-omit [PlaceAPI] in
 lemma HX.Obj.Flag.Nudged.close_fit {G g} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y : V.Flag} {a}
     (h : X.Nudged Y a) (y : Y.Fits g) (m : g.Mod a) : X.Fits g := by
   obtain ⟨b,k,t⟩ := y
@@ -21,7 +19,6 @@ lemma HX.Obj.Flag.Nudged.close_fit {G g} {κC : HX.Sig G} {C : HX G κC} {V : C.
 
 namespace Collision
 
-omit [PlaceAPI] in
 lemma roomR {s} (h : s.Good gR) : Room gR (z.main.X s) where
   small := by trop
   lower := by rw [z.main.dim_X (by trop)]; rtrop
@@ -44,8 +41,6 @@ lemma fitPageR (he : Rad ε) (hs : s.Good gR) : (F.page d q j ε s).Fits gR :=
   (F.page_near d q j ⟨by trop, ns_std _, by trop⟩).close_fit
     (F.fitBaseR s he (ns_std _)) (by trop)
 
-
-variable [SQ.Passage]
 
 lemma fitIdealR (he : Rad ε) : (F.ideal d q j ε).Fits gR :=
   (F.wavy d q j he).near.close_fit (F.fitLampR _ (ns_std _)) (by trop)

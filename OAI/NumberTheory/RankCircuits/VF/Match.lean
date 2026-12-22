@@ -28,7 +28,6 @@ lemma eqAt_pi {F : I → C.Obj} (f : Legal F)
     exact fun i => (h i).2.tiny
 end
 
-variable [PlaceAPI]
 variable {z : Archive} {s t : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 variable {L H : Slot}
 

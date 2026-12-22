@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq St SQ
 
@@ -28,7 +28,6 @@ local notation "D" => z.main.G.res deskScale.v
 namespace Strip
 
 section
-omit [PlaceAPI]
 
 /-- Storage literal radius and grab radius. -/
 def grip (ε : ℝˢ) := ε * std q.store / 12

@@ -35,8 +35,6 @@ structure Base [ValLat L] [OrderBot L] [TopologicalSpace L] (R : Reading D L) (h
   cofinal
     : ∀ (i) {T : Stage s Ω col} (e : (r.stage i).Ext T), ∃ j, ∃ f : T.Ext (r.stage j),
       r.Fits i j (e.trans f)
-  bot : ∀ i, r.eval i ⊥ = ⊥
-  top : ∀ i, r.eval i ⊤ = host
   inf : ∀ i t u, r.eval i (t ⊓ u) = r.eval i t ⊓ r.eval i u
   sup : ∀ i t u, r.eval i (t ⊔ u) = r.eval i t ⊔ r.eval i u
   rank : ∀ i t, len (r.eval i t) = (r.stage i).ρ 0 t

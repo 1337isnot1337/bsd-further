@@ -15,12 +15,11 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open Filter
 
 section
-omit [PlaceAPI]
 
 /-- Comparator parameter. -/
 abbrev Gear.ex {r} (G : Gear r) : HParam := std (Param.x r G.m 0)

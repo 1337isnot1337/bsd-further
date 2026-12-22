@@ -18,10 +18,10 @@ structure Gallery
     {s : Kit} {G : Sheet} (Φ : s.N.Map G) [G.Tensor] [G.Rectangle] [G.Length] [Φ.Sym] [Φ.PP] where
   d : Site s
   S : Slots Φ
-  E : SlotEval d.r Φ
+  E : d.r.prog.Eval Φ
   laws : d.Laws
   slots : S.Law
-  natural : E.Natural S
+  natural : E.Natural S.M
   run : E.RunOK S
   split : S.SplitSlope
 
@@ -37,7 +37,7 @@ abbrev stage (a : D ↪ C) (y : Φ.Link) := g.d.r.stage a y.src
 abbrev host (C : Type) [Fintype C] (y : Φ.Link) := g.S.host C y
 
 /-- Evaluate a root template. -/
-def eval (y : Φ.Link) : g.Tpl C y → G.Cut := g.E.eval C y
+def eval (y : Φ.Link) : g.Tpl C y → G.Cut := g.E.atWord C y
 
 /-- The sublattice of evaluable cuts. -/
 def Shows (C : Type) [Fintype C] (y : Φ.Link) (A : G.Cut) : Prop :=

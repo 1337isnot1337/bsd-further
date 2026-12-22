@@ -157,7 +157,6 @@ end Page.Initial
 
 public theorem launchAPI
     [GeometryAPI] [AngleAPI.{1, 0}] [Curve.PacketFields] [JetRowThm] [RowContact]
-    [OAI.NumberTheory.RankCircuits.PlaceAPI]
     : LaunchAPI where
   charts h := ⟨_, h.charts⟩
   prices E C := by

@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq SQ
@@ -34,7 +34,7 @@ def Tow (F : Cab z) (G : Gear z.rankR) (ε : ℝˢ) :=
       Capped (F.score d q G ε none A B)
         (-(d.edge G * (q.hor/q.vol)) + fuel G * q.loss d)
 
-lemma Flight.tow [Passage] [PassagePlus]
+lemma Flight.tow
     (f : F.Flight ε) (r : Strut ε)
     (h : F.Hoard G G.v ε) (h₀ : F.Hoard G 0 ε) :
     F.Tow G ε := by

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Clef
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
+import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
 import OAI.NumberTheory.RankCircuits.LT.Base.Dial
 
 /-! Passing to a common deep level. -/
@@ -21,14 +22,14 @@ variable
 variable {a : Tones E}
 
 theorem deep
-    [PadLaw] [Lyric]
+    [Lyric]
     (dome : Dome E 1) (h : t.Summit S a)
     {s : Finset (Line F S)} (hs : ∀ l ∈ s, Lands t S a l)
     : ∃ p : Setup t S, Peak p a ∧ ∀ l ∈ s, ∃ f, p.down.Clef l f := by
   obtain ⟨q, hq, v, ns⟩ := h.escape
   obtain ⟨w, rfl⟩ := Spot.under_surjective t.i v
   obtain ⟨C, c⟩ := Cap.exists_cap dome
-  obtain ⟨W, V, hw, hv, e, r⟩ := PadLaw.paired t h.guided S h.cofin
+  obtain ⟨W, V, hw, hv, e, r⟩ := exists_pads t h.guided h.cofin
   let P (n : ℕ) : Setup t S := {
     freq := fun j => a _ j.v
     esc := ⟨q, hq, w⟩
@@ -77,7 +78,7 @@ def Count (p : Setup t S) : Prop :=
   (∃ l f, p.down.Clef l f) ∧ ∀ s : Finset (Line F S), (∀ l ∈ s, ∃ f, p.down.Clef l f) → s.card ≤ t.d
 
 theorem bundle_of
-    [PadLaw] [Lyric]
+    [Lyric]
     (dome : Dome E 1) (h : t.Summit S a) (count : ∀ p : Setup t S, Peak p a → Count p)
     : Bundle t S a where
   descend := by

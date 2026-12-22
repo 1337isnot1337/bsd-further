@@ -16,14 +16,14 @@ set_option synthInstance.maxSize 4096
 variable (z : Archive)
 
 open Arena Tunnel
-variable [PlaceAPI] [Rails] [z.Ukulele]
+variable [Rails] [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Harp Dynamo Crystal.Port
 variable {X : z.Z.Pt} {C : NSA.Obj.{0}} {c : ToneSpace z.E ⟶ᵢ C} {m n : Rod z.E}
 
 section
-omit [PlaceAPI] [Rails]
+omit [Rails]
 variable {z} {I : NSA.Obj.{0}} {P : Harp.Pool z.E I} {g : Scale} {q : ℝˢ}
 
 lemma Resonates.taps (h : z.Resonates g P X)
@@ -32,13 +32,11 @@ lemma Resonates.taps (h : z.Resonates g P X)
     g.Mod (z.tap (P.rod v) q (std i) X).val :=
   (h.costs_peep v (priced_basic _ (std i)) f m).mod
 
-variable [z.RichHarp]
-
 lemma Bass.guarded (h : z.Bass P X)
     {v : Slant I} (bass : BassMod v) (f : Fine z.E gS q)
     (m : ∀ b i, gS.Mod (P.factor q i * v b i)) :
     z.Guarded X (P.rod v) q :=
-  ⟨f, by trop [h.leash bass], h.toResonates.taps v f m⟩
+  ⟨f, by trop [z.cache_leash h bass], h.toResonates.taps v f m⟩
 
 end
 
@@ -52,8 +50,8 @@ structure Shelter (g : Scale) (X : z.Z.Pt) (m : Rod z.E) (q : ℝˢ) : Prop wher
 
 variable {z} {g : Scale} {q r : ℝˢ}
 
-omit [PlaceAPI] [Rails] in
-theorem StageRow.shelter [z.RichHarp] {a t} (h : z.StageRow a t X) (zone : Harp.Zone g)
+omit [Rails] in
+theorem StageRow.shelter {a t} (h : z.StageRow a t X) (zone : Harp.Zone g)
     {v} (bass : BassMod v) (f : Fine z.E gS q)
     (m : ∀ b i, g.Mod (profile z.E a t v q b i)) :
     z.Shelter g X (oneRow z.E a v) q := by
@@ -85,7 +83,7 @@ private lemma near_small_owe (hX : z.Exposed l X) (fits : X.Fits g) (le : g ≤ 
   rtrop
 
 /-- Tiny regime of coupon lemma; for freeze. -/
-theorem coupon_sheltered [z.RichHarp] (hX : z.Exposed l X)
+theorem coupon_sheltered (hX : z.Exposed l X)
     (hm : z.Shelter g X m q) (hn : z.Shelter g X n r)
     (hu : z.Badge u f) (hj : g.Tiny (j / tiltBudget))
     (each : ∀ p, z.Stop s p → ∃ d e, 0 ≤ d ∧ d ≤ roof z.E ∧ 0 ≤ e ∧ e ≤ roof z.E ∧

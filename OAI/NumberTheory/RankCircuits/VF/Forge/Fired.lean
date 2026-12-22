@@ -12,7 +12,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
@@ -41,7 +40,7 @@ theorem strike_pick {I : NSA.Obj.{0}} [Testable I] (W : I → Core z) (R : I →
     (((ha i).mono subset_union_left).mono subset_union_right).ceil ht,
     ((((hc i).mono subset_union_right).mono subset_union_right).mono subset_union_right).ceil ht]
 
-variable [SQ.Soundness] [SQ.VFSweep]
+variable [SQ.VFSweep]
 
 theorem fire {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z) (lx : Legal X) :
     ∃ Z : I → Core z, Legal Z ∧ ∀ j, Sleet (X j) → Fired (X j) (Z j) := by
@@ -52,8 +51,6 @@ theorem fire {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z) (lx : Legal X) :
   refine ⟨fun j => (W j).round (u j),by legal, fun j x => ?_⟩
   obtain ⟨_,q⟩ := r j x (fun _ => y j)
   exact ⟨_,_,_,_,_,q,_,k j,rfl⟩
-
-variable [SQ.Tight]
 
 theorem fuse {t} (l : Low s) (m : Low t) (x : Sleet X)
     {F F'} (f : Frost s X F) (f' : Frost t X F') :

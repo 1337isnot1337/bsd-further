@@ -41,8 +41,6 @@ def Remote (T : Torch z) (Y : Dome z.E → (wharf z s).Pt) :=
       (T.dock s le_rfl (T.rock (iconst _ j)) (Y p)).d (Y q) ≤ₐ[2]
         Camp.main.G.res (hdist (p.chamber (phase s.a j)) (q.chamber 0))
 
-variable [PlaceAPI]
-
 /-- Main signal (precision `Camp.main.G`, normalized by volume). -/
 structure Beacon (T : Torch z) (Y : Dome z.E → (wharf z s).Pt) : Prop where
   /-- Isometry. -/
@@ -58,7 +56,6 @@ structure Beacon (T : Torch z) (Y : Dome z.E → (wharf z s).Pt) : Prop where
     ∀ r, r ∣ masterN z.E → T.heat r ≼ 1 →
       (T.reef hs).Paid (Y p) r (Camp.main.G.res (chill + (20 * p.swap.charge) * T.heat r))
 
-omit [PlaceAPI] in
 theorem charge_rate {E} {p : Dome E} (hp : NS p) : p.charge ≼ 1 ∧ 1 ≼ p.charge := by
   have : Nonempty (Dot E) := ⟨⟨0,E.r_pos⟩⟩
   obtain ⟨p₀,h⟩ := hp

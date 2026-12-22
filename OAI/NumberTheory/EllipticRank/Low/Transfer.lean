@@ -21,7 +21,7 @@ variable {z : Plates false} {ρ : Scope z.toParams} {o : KitParts ρ.drop}
 variable (F : Render z ρ o)
 include F
 
-theorem pages [Pages z] (crew : Crew o.out) : Pages o.out where
+theorem pages [TrialPages z] (crew : Crew o.out) : TrialPages o.out where
   toSectionPage := F.getSectionPage crew
   toColdPage := F.getColdPage
   toFlightPage := F.getFlightPage

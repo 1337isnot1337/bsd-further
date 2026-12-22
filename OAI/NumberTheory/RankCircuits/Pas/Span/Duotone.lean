@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
 namespace Assembly.Cab
-variable [PlaceAPI]
 variable {z : Archive}
 
 namespace Voice

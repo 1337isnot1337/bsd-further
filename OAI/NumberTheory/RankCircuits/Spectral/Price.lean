@@ -3,8 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.SpectrumWard
 public import OAI.NumberTheory.RankCircuits.Place.API
-import OAI.NumberTheory.RankCircuits.Grid.Adelic
 import OAI.NumberTheory.RankCircuits.Place.Complete
+import OAI.NumberTheory.RankCircuits.Grid.Adelic
 
 public section
 noncomputable section
@@ -20,7 +20,6 @@ variable (s : Spectrum K L Ω)
 
 theorem price_bound (u : Ω → K) (a : Divisor K) (ha : 0 ≤ a) (h : ∀ x, a.Cost (u x))
     : rowPrice (s.mat u) ≤ a.deg + adelicCost K + 2 * log s.den := by
-  have := placeAPI
   let r := a.deg + adelicCost K
   have hr : 0 ≤ r := add_nonneg (by simpa using deg_mono ha) (adelicCost_nonneg _)
   obtain ⟨c, nz, hc⟩ := (Divisor.arch r - a).small (by simp [r])

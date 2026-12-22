@@ -2,7 +2,9 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
-public import OAI.NumberTheory.RankCircuits.SQ.Passage
+public import OAI.NumberTheory.RankCircuits.SQ.Bill
+public import OAI.NumberTheory.RankCircuits.SQ.Rate
+public import OAI.NumberTheory.RankCircuits.Lens.Stability
 public import OAI.NumberTheory.RankCircuits.Lens.HMass
 
 @[expose] public section
@@ -92,9 +94,5 @@ structure Carrier (s : Slot) : Prop where
     (((z.rad s).hlMass s U x y).val =ₐ[k.f.v] (Z.dim.val / k.B.mu) * s.nuOn x y)
 
 end Setup
-
-/-- Main cutwise transfer results (proved separately). -/
-class Soundness : Prop extends Passage where
-  carrier {z : Station} (k : Setup z) {s : Slot} (hs : s.Good k.f) : k.Carrier s
 
 end OAI.NumberTheory.RankCircuits.SQ

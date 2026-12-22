@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: sparse contracts.
 public import OAI.NumberTheory.RankCircuits.Veil.Fade
@@ -24,7 +25,7 @@ variable [z.Weld] [z.PrinterOK] {z} {p : Permit} {f : Fuel} {k : ℝˢ} {Y : z.Z
 
 theorem Node.fits_gS (h : z.Node p Y) : Y.Fits gS := ⟨_, by rtrop, h.visored⟩
 
-theorem Fired.hidden [z.RichHarp] (h : z.Fired p (.burn f k) Y)
+theorem Fired.hidden (h : z.Fired p (.burn f k) Y)
     {c} (d : c ∣ masterN z.E) {ρ : Registry z.E}
     (paid : ∀ i, ρ i ≠ 0 → ∃ t, f.Has (ifst i) t ∧
       gS.Tiny ((c:ℝˢ)^2 * price z.E (ifst i) t (isnd i))) :

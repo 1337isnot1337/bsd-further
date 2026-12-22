@@ -30,7 +30,7 @@ namespace Archive
 
 attribute [local instance] avenue
 
-variable [PlaceAPI] [SQ.Passage] (z : Archive) [z.main.C.FullStock]
+variable (z : Archive) [z.main.C.FullStock]
 
 private theorem free {b} (r : Region z b) (a : r.slot.Good z.main.u)
     (F : z.craft a) (h : z.Afloat a F) :

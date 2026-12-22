@@ -183,7 +183,8 @@ variable
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym] [F.LengthPreserving]
   {S : Finset TBin} {s : ℕ → Sample C β} {w : Step F β}
 
-public theorem corridor_valid (hu : (u : Filter ℕ) ≤ atTop) (hs : Sample.ValidSeq u S s) (h : w.Valid s)
+public theorem corridor_valid (hu : (u : Filter ℕ) ≤ atTop) (hs : Sample.ValidSeq u S s)
+    (h : w.Valid s)
     : (corridor I s w).Valid where
   stage i := stageValid I (s i) (hs.valid i) (h.seq.graded i) (h.seq.plane.stage i)
   src := (h.link_unc.word I).src

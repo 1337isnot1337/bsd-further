@@ -253,16 +253,13 @@ public theorem laws_pf : Flat.Laws F ν where
   nl h := h.nl_pf
   zero := Taut.zero.flat_pf
   one := Taut.one.flat_pf
-  plus h := h.plus_pf
   mul h := h.mul_pf
   unique h k := h.same_of k (.of_forall fun _ => Same.refl _)
   congr h := h.congr_pf
-  price_iff h := ⟨h.price_split, fun ⟨_, _, cut, ev, lim⟩ => h.price_pf cut ev lim⟩
   price h := h.price_pf
   wit h recov ev := ⟨h.price_pf recov.cut (ev.mono fun _ hi => hi.price) recov.lim⟩
   nl_wit_iff h := h.nl_wit_iff_pf
   graph h := h.graph_pf
-  arr h k a ev := ⟨a.on, h.graph_pf k a.eta (ev.mono fun _ hi => hi.graph)⟩
 
 end Flat
 

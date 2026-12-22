@@ -1,14 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
-public import OAI.NumberTheory.BSD.RADCOM.C11.DToE
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Expected
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
+public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
 
 /-!
 # Stage C to Stage E
 
-Main Gram assembly: independent single-word spectra suffice,
-using the moment comparison for each, then DToE (the part not
-requiring sample data).
+Use independent single-word spectra and their moment laws to construct frames.
 -/
 
 public section
@@ -35,15 +35,5 @@ class CToE : Prop where
     {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
     (hc : Fintype.card I = 4 * a)
     : ∃ e : StageE w.l.tgt a I, e.Valid w.cen.words Q
-
-theorem cToE [Spectrum.Theorem] [DToE] [CostBound] [Chart.FreeTheory] [Energy.GradedEI.{1}]
-    [Deg.MatrixLimitService.{0}] [Label.ColumnShift.API] [C11EC.IncidenceFacts] [C11EC.PathFacts]
-    : CToE where
-  exists_frames hu hs hw hl _ _ _ hq _ ha hb _ _ _ _ hc := by
-    choose J ht hcorr hshear using
-      Spectrum.Theorem.exists_label hw.cen hw.unc.toLaw hl.coupled hq.rich
-    refine DToE.exists_frames ha hb hw.cen hq.rich (j := ⟨J⟩)
-      ⟨hcorr, ht, hl.coupled.grade.gradeLaw, fun i => ?_⟩ hc
-    exact Moment.expected hu hs hw hl hq (ht i) (hcorr i) (hshear i)
 
 end OAI.NumberTheory.BSD.RADCOM.C11

@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Wild
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Price
 public import OAI.NumberTheory.RankCircuits.Place.API
 
@@ -7,14 +8,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open First OAI.NumberTheory.RankCircuits Filter OAI.NumberTheory.HeckeWeil
 
 /-- Field overhead for the packet tower grows at most linearly in k. -/
-public theorem packet_fieldLog [PlaceAPI] [PacketFields] (E : Curve)
+public theorem packet_fieldLog [PacketFields] (E : Curve)
     : ∃ C : ℝ, ∀ k, fieldLog (E.packetField k) ≤ C * (1 + k) := by
   classical
   let s := (mem_cofinite.mp E.eventually_pgood).toFinset
   let r := ∑ p ∈ s, Real.log p.val
   refine ⟨10 + |r|, fun k => ?_⟩
   have h : rdLog (E.packetField k) ≤ Real.log (absDeg (E.packetField k)) + r := by
-    refine PlaceAPI.rdLog_le _ s fun p hp => ?_
+    refine PadTrace.rd_bound s fun p hp => ?_
     simp [s] at hp
     exact hp.2 k
   have hlog : Real.log (absDeg (E.packetField k)) ≤ (4 * k + 2) * Real.log 2 := by

@@ -16,7 +16,6 @@ private lemma image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (
 
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 
 variable {R} {r : Grove} {S : Session R r}
@@ -104,7 +103,7 @@ lemma radio_y :
     ((F.dawn_ret (ns_std _)).stable (by trop [R.rad.good P.q]) x).weaken (by trop))
     (A.listen_y d)
 
-lemma radio_vote [SQ.Passage] :
+lemma radio_vote :
     R.zoom.Plays 1 ((A.broadcast (R.piece d)).map (F.ideal P.d P.q P.j ε)) (A.output P (iid lane)) :=
   A.broadcast_plays _ (F.fitIdealR _ _ _ R.rad) (F.wavy _ _ _ R.rad).steady (A.listen_vote d)
 

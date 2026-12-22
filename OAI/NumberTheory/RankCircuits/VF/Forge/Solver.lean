@@ -15,12 +15,9 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 
 variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
-
-variable [SQ.Soundness] [SQ.Tight]
 
 theorem Fired.chilled (h : Fired X Z) (hs : s.Good pin) (u) :
     Chilled (((extract Z).Y s).cut u) where

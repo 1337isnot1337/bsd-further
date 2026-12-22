@@ -112,7 +112,6 @@ private theorem cert
     bd.2.1,
     bd.2.2,
     a.eq,
-    b.eq,
     ?_,
     ?_
   ⟩

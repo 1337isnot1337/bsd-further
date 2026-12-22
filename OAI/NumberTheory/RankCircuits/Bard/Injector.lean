@@ -17,7 +17,7 @@ namespace Archive
 
 open Arena Dynamo Harp Hearth ScaleSeq
 variable
-  (z : Archive) [z.Ukulele] [z.PitchEngine] [z.Printer] [z.Weld]
+  (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
 
 private theorem price_fire {f : Fuel} (ok : f.OK) {X}
     (eq : X = (z.harp.dense (f.mock z.E)).prox .unary (fun _ => z.seed)) :

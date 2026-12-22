@@ -156,7 +156,7 @@ def toHW
   val_tmul := q.price.val_tmul
   val_smul := by intros; rw [v.scalar]; exact q.price.val_smul ..
   val_mv hA T := by
-    rw [← OAI.NumberTheory.HeckeWeil.T.Tariff.feeOp]
+    rw [← OAI.NumberTheory.HeckeWeil.T.Tariff.columnFee]
     exact v.local_fee t q.price hA T
   direct hs hL hT := by rw [q.price.direct hs hL hT, h _ hs]
   move _ _ _ _ := q.move_val ..

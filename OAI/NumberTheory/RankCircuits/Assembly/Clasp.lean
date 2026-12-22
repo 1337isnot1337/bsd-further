@@ -13,10 +13,9 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
-omit [PlaceAPI]
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {k : ℝˢ}
 
 def clasp (m : G.Mod k) (A B : V.Flag) :=

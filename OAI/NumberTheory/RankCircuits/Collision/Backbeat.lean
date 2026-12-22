@@ -92,8 +92,6 @@ lemma echo_span [Fintype I] (ε) :
   rw [e,← Real.exp_add,Real.exp_lt_exp]
   linarith only [(k i).2]
 
-variable [PlaceAPI]
-
 end Legal
 end Layout
 end Assembly
@@ -101,7 +99,6 @@ end Assembly
 
 namespace Collision.Compass
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
 include R
 

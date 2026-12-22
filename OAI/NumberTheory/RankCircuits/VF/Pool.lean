@@ -48,8 +48,6 @@ theorem pool_test (l : Low s) (hp : p ∈ z.main.hits s hiSlot) :
     TestPrime z.E p :=
   z.main_test p (z.main.hits_has hp) (by trop [z.pool_hits_num l hp])
 
-variable [PlaceAPI]
-
 theorem pool_pays (l : Low s) (hp : p ∈ z.main.hits s hiSlot) :
     p ∈ z.vf.roof.pays :=
   (z.vf.pays_iff p).mpr ⟨z.main.hits_has hp,fun h => by trop [h.1,z.pool_hits_num l hp]⟩

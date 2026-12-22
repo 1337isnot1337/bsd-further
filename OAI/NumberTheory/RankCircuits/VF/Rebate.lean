@@ -13,7 +13,6 @@ open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
 namespace Region
 
-variable [PlaceAPI]
 variable {z : Archive} {a : Flank} (r : Region z a)
 
 /-- Join deficiency in the pool fits under WC rebate. -/
@@ -38,7 +37,6 @@ theorem expense_rebate {U V} (u : z.main.r.Mod (r.body.d U).val) (v : z.main.r.M
     rtrop -triggers only [h,r.send_rebate U V,f_r z]
   rtrop -triggers only [r.base_div i,edge_v (f_G z)]
 
-variable [SQ.Passage]
 variable {r} {U V : (z.main.X r.slot).Sub} (u : r.Brisk U) (v : r.Brisk V)
 include u v
 

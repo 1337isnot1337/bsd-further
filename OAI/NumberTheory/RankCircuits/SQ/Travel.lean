@@ -76,7 +76,7 @@ theorem paidFlag_ver_iff (hs : s.Good k.f) (ha : k.f.Mod (z.price A)) (hv : v.ho
   exact ⟨fun h => ⟨b.mp h.fits, fun t => (k.paid_ver_iff hs ha hv _).mp (h.cut t)⟩,
     fun h => ⟨b.mpr h.fits, fun t => (k.paid_ver_iff hs ha hv _).mpr (h.cut t)⟩⟩
 
-theorem portrait_ver_iff [Soundness] (hs : s.Good k.f) (ha : k.f.Mod (z.price A))
+theorem portrait_ver_iff (hs : s.Good k.f) (ha : k.f.Mod (z.price A))
     (hu : u.hom = z.ver k.B A) (hv : v.hom = z.ver s A) (F U) :
     k.Portrait s (u.move F) (v.move U) ↔ k.Portrait s F U := by
   have a := fits_move_iff (g := k.f) u F

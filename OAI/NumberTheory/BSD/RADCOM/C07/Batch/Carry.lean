@@ -5,12 +5,13 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
+import OAI.NumberTheory.BSD.RADCOM.C07.Batch.ConeFold
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
 
 /-!
 # Vertical naturality laws
-
 -/
 
 @[expose] public section
@@ -28,7 +29,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {P : GoodSet} [W.RRegular P] {k : Kit T W P}
   {L : Arena T W P} {D : Finset Draw}
   [FrameLaw] [Coh.MarkerAPI]
-  [Coh.HJetAPI] [LoomTheory] [Pen.Laws] [VMark.PECTheory]
+  [Coh.HJetAPI] [LoomTheory]
 open Arr
 
 namespace Active
@@ -50,7 +51,7 @@ private theorem gen_carry
     (i s) :
     (f * (W.η.ob (k.ext D)).id).map (k.fire L D ⟨t,e,l⟩ i s * U.full) ≤
       k.fire L' D ⟨t,e',l⟩ i s * U'.full := by
-  rw [k.fire_live _ _ ⟨ht,hs.left⟩, k.fire_live _ _ ⟨ht,hs.right⟩]
+  rw [k.fire_live _ _ ⟨ht, hs.left⟩, k.fire_live _ _ ⟨ht, hs.right⟩]
   simp only [Cut.sup_mul_cut, map_sup]
 
   refine sup_le_sup (sup_le_sup ?_
@@ -62,7 +63,7 @@ private theorem gen_carry
 
 variable {p : Nat.Primes} {d : ℝ}
 
-private theorem spec_carry (hp : p ∈ P) (hd : 0 ≤ d)
+private theorem spec_carry [Pen.Laws] [VMark.PECTheory] (hp : p ∈ P) (hd : 0 ≤ d)
     (h : k.Active L D) (h' : k.Active L' D) (ht : t ∈ D)
     (hs : t.Shift L.B L'.B e e' l g)
     {f f' : W.C.Arr}
@@ -81,7 +82,8 @@ private theorem spec_carry (hp : p ∈ P) (hd : 0 ≤ d)
     (f * (k.ext D).id).map
         ((W.place p).spec d (k.host L D) (k.fire L D ⟨t,e,l⟩ i s)) ≤
       (W.place p).spec d (k.host L' D) (k.fire L' D ⟨t,e',l⟩ i s) := by
-  rw [h.spec ⟨ht, hs.left⟩ hp hd, h'.spec ⟨ht, hs.right⟩ hp hd, map_sup, map_sup]
+  rw [h.spec ⟨ht, hs.left⟩ hp hd,
+    h'.spec ⟨ht, hs.right⟩ hp hd, map_sup, map_sup]
   refine sup_le_sup (sup_le_sup ?_
     (h.plusAt_carry h' (Draw.yProbe_mem ht i s) on on' square))
     (h.plusAt_carry h' (Draw.zProbe_mem ht i) on on' square)
@@ -99,7 +101,8 @@ private theorem one_full (k : Kit T W P) (L : Arena T W P) (t) :
 
 end Active
 
-theorem natural (k : Kit T W P) : k.engine.Natural k.ready where
+theorem natural [Pen.Laws] [VMark.PECTheory] (k : Kit T W P) :
+    k.engine.Natural k.ready where
   le h e l i s := by
     rw [Active.one_full]
     exact Active.fire_le (Engine.active_one h) _ i s

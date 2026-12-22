@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 open ScaleSeq Param SQ Filter St
 
@@ -30,7 +30,7 @@ variable {ε : ℝˢ}
 
 variable {F : Cab z}
 
-theorem Lit.hoard [Soundness] [PassagePlus] [Tight]
+theorem Lit.hoard
     (r : F.Lit) (G : Gear z.rankR) (v) :
     ∀ᶠ ε in Slow, F.Hoard G v ε := by
   obtain ⟨s,h⟩ := needle_exists

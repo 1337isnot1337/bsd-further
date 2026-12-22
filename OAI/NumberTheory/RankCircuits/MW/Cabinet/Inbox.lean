@@ -108,8 +108,6 @@ theorem Sign.gentle (m : S.Modest D) (p : C.Sign D x) : C.Quiet S.k.f x := by
 theorem Sign.soft (m : S.Modest D) (p : C.Sign D x) : C.Soft x :=
   (p.gentle m).mono (by trop)
 
-variable [PlaceAPI] [SQ.Passage]
-
 theorem Sign.send (d : S.Modest D) (e : S.Modest D') (r : S.Spare R)
     (p : C.Sign (D'-D+R) x) : (S.adel D).Flow (S.adel D') (C.listen S.s x) := by
   have m := (e.sub d).add r.modest

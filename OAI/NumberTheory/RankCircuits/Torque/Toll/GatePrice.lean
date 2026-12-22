@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -40,7 +41,7 @@ lemma voucher_plain (w : D.Sized) :
   exact (h.voucher_sorted k hs _).unruffled.move l
     (h.readyEncode w).cheap _ (h.pulse w l)
 
-lemma voucher_gate [PlaceAPI] [Keeps z] (w : D.Sized) (T : Torch z) :
+lemma voucher_gate [Keeps z] (w : D.Sized) (T : Torch z) :
     k.Voucher s (D.gate T s) D.bill := by
   have l : z.main.Live s := by trop
   exact ⟨h.bill_pos.le, (h.gate_box l T).mono (by trop only [h.a]),

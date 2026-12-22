@@ -119,7 +119,6 @@ private theorem spend (E : EC.Env) (h : Kindling δ) {q x : ℝˢ}
       _ ≤ _ := by gcongr <;> first | exact (coarseK_bounds E).2 | trop
   rtrop
 
-variable [PlaceAPI]
 variable {T : Torch z} {Y : Dome z.E → (wharf z s).Pt} {p : Dome z.E}
 
 theorem Beacon.spray_coarse (b : Beacon T Y) (hs : z.main.Live s)

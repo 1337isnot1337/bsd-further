@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -10,7 +11,7 @@ open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF
 set_option synthInstance.maxSize 4096
 
 namespace Assembly.Cab
-variable [PlaceAPI] {z : Archive} (F : Cab z)
+variable {z : Archive} (F : Cab z)
 
 
 

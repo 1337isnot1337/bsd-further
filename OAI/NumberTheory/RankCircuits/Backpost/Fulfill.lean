@@ -26,7 +26,7 @@ end Backpost
 
 namespace VF
 
-variable [PlaceAPI] [Rails]
+variable [Rails]
   {z : Archive} {s : Slot} {o : Output z}
   {X : (z.main.X hiSlot).Flag} {x : (z.Pool s).Pt}
   (l : Low s)
@@ -66,7 +66,7 @@ theorem Forecast.arrives {F} (f : Forecast X o s F)
   exact ⟨u,v,_,h,t,by rtrop [(z.localTube l).symm.gap x t]⟩
 
 /-- VF production fulfills the Pool-side envelope up through mist. -/
-theorem Produced.pool_near [SQ.Passage] (d : Produced X o) (bx : X.box amplitude) :
+theorem Produced.pool_near (d : Produced X o) (bx : X.box amplitude) :
     mist.Tiny ((o.Poolpt s).d ((z.localTube l).symm.envelope.P x)).val := by
   obtain ⟨F,f⟩ := d.forecast l
   obtain ⟨u,v,c,h,t,n⟩ := f.arrives l p (p.box (by rtrop) (bx.map _))

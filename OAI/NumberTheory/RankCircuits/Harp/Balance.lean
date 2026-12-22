@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 
@@ -44,7 +45,6 @@ variable {g : Scale} {r : Row} {t : ℝˢ} {X Y : z.Z.Pt}
 
 namespace Recital
 
-variable [z.PitchEngine]
 variable {z} (a : z.Recital g r t X)
 
 include a

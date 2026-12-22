@@ -25,7 +25,7 @@ theorem seed_launch : z.harp.Launch z.seed :=
 
 theorem seed_warm : z.harp.WarmLaunch z.seed := warmLaunch_of_contracts t (z.liftOff i t) z.cooling
 
-theorem seed_engine [z.Weld] [z.PitchEngine] : z.harp.Engine z.seed where
+theorem seed_engine [z.Weld] : z.harp.Engine z.seed where
   toLaunch := z.seed_launch t i
   pen0 := Fired.penalty_zero
   mutuality := fun _ _ => z.mutual_prox (z.mute_dense _) (z.mute_dense _)

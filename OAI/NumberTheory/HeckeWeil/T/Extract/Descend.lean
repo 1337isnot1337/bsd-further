@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.T.Extract.Rules
+public import OAI.NumberTheory.HeckeWeil.T.Norm.Mass
 
 /-!
 # Local field extension does not lower distance to a finitely generated span

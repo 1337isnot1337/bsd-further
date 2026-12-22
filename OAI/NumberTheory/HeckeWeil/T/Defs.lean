@@ -79,8 +79,12 @@ def magnitude (t : X → ℝ) : ℝ := if C.arch then Real.sqrt (∑ᶠ x, t x ^
 /-- Entry-list norm: Euclidean at infinity, max otherwise. -/
 def F (T : X → K) : ℝ := C.magnitude (C.abv ∘ T)
 
-/-- Operator norm (for finite X, Y). -/
-def op (A : Matrix Y X K) : ℝ := ⨆ x : X → K, C.F (mv A x) / C.F x
+/--
+The largest column magnitude. If the absolute value of each finite sum is bounded by
+the magnitude of its summands, this agrees with the induced operator norm. For the
+usual Euclidean magnitude it can be strictly smaller.
+-/
+def columnNorm (A : Matrix Y X K) : ℝ := ⨆ x, C.F (fun y => A y x)
 
 end Tariff
 
@@ -97,7 +101,7 @@ Price for a given tariff.
   Reindexing the grouped bases locally and inserting/removing trivial legs preserve price
   by `val_mv` applied both ways.
 * Products are tensor products. `val_mv` bounds price change for local operations
-  (in particular with spectators: `A ⊗ I` is again local with op norm no larger).
+  Tensoring with the identity preserves locality without increasing `columnNorm`.
 * `direct`: summands already zero-padded into separate coordinate blocks at every
   site of the summing set; zero padding at individual sites preserves price by
   `val_mv` with inclusion and projection.
@@ -116,7 +120,7 @@ structure Price
     {X Y : Type} [Finite X] [Finite Y]
     {L : Layout E X} {M : Layout E Y} {A : Matrix Y X K} (h : IsLocal L M A)
     (T)
-    : val M (mv A T) ≤ val L T + C.charge (C.op A)
+    : val M (mv A T) ≤ val L T + C.charge (C.columnNorm A)
   direct
     {X I : Type} [Finite X] [Fintype I]
     {s : Finset E} {L : Layout E X} {T : I → X → K}

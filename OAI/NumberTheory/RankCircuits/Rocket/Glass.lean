@@ -10,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Arena Tunnel
 variable (z : Archive)
-variable [PlaceAPI] [Rails] {s : Slot}
+variable [Rails] {s : Slot}
 
 
 /-- Delivery from Sharp to the pool. Not necessarily surjective;

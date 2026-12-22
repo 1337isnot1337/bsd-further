@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Stages
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Whistle
+public import OAI.NumberTheory.RankCircuits.LT.Whit.Scale
+public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Center
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Satellite
 
@@ -63,7 +64,7 @@ lemma identify [CFT.Global] (k : Land K inside) (two : t.d = 2)
   · exact (sign_in ‹_›).symm
   · exact (sign_out ‹_›).symm
 
-theorem Plateau.satellite [Scout] [CFT.Global] [Descent] [Whistle] [PadLaw] (pl : Plateau)
+theorem Plateau.satellite [Scout] [CFT.Global] [Descent] (pl : Plateau)
     : Satellite := by
   intro o
   obtain ⟨K, f, n, k⟩ := land inside inside_open
@@ -76,19 +77,19 @@ theorem Plateau.satellite [Scout] [CFT.Global] [Descent] [Whistle] [PadLaw] (pl 
     d.occurs.recut Set.Subset.rfl (fun p _ _ => congrArg (b p) (Subsingleton.elim _ _))
   have nontriv : ∃ x, η x ≠ 1 := by
     by_contra! triv
-    obtain ⟨_, _, _, pads, _⟩ := PadLaw.paired t guide S ta.cofin
-    apply o.center ta.cofin (Whistle.band ta.cofin occ pads)
+    obtain ⟨_, _, _, pads, _⟩ := exists_pads t guide ta.cofin
+    apply o.center ta.cofin (occ.band pads)
     filter_upwards [ta.cofin] with p hp
     simpa only [triv] using r p hp default
   obtain ⟨odd, ez⟩ := identify k two d nontriv
   let S' := {p | p ∈ S ∧ p ≠ trio ∧ ∀ v : Spot ℚ (some p), η v.P = sign (fr p)}
   have cof : S' ∈ cofinite := inter_mem ta.cofin (inter_mem (eventually_cofinite_ne _) ez)
-  obtain ⟨_, _, _, pads, _⟩ := PadLaw.paired t guide S' cof
+  obtain ⟨_, _, _, pads, _⟩ := exists_pads t guide cof
   refine ⟨
     y,
     S',
     ⟨cof, fun h => h.2.1 rfl, fun p h => ?_⟩,
-    Whistle.goodOne cof (occ.recut (fun _ h => h.1) (by intros; rfl)) pads (square two d.norm) odd
+    Occurs.goodOne (occ.recut (fun _ h => h.1) (by intros; rfl)) pads cof (square two d.norm) odd
       ?_
   ⟩
   · simpa only [h.2.2] using! r p h.1 default

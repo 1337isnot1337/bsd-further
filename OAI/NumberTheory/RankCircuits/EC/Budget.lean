@@ -1,4 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.RankCircuits.Place.Complete
 public import OAI.NumberTheory.RankCircuits.EC.Spray
 public import OAI.NumberTheory.RankCircuits.EC.Overhead
 
@@ -31,8 +33,6 @@ lemma Fair.ultra {v} (f : J.Fair v) : Mist.Ultra v.abs := by
   rw [←J.world_v,←J.world_v,←J.world_v,map_add,world]
   mist only
 
-variable [PlaceAPI]
-
 open Classical in
 private lemma patch (D C : Divisor J.K) (pos : 0 ≤ D)
     (fair : ∀ v, 0 < D v → J.Fair v)
@@ -47,7 +47,7 @@ private lemma patch (D C : Divisor J.K) (pos : 0 ≤ D)
   let b v := if 0 < D v then Classical.epsilon (fun c ↦ v.abs c ≤ 1 ∧ valid v c) else 0
   have good v (h : 0 < D v) : v.abs (b v) ≤ 1 ∧ valid v (b v) := by
     simpa [b,h] using Classical.epsilon_spec (localizes v h)
-  obtain ⟨x,hx,e⟩ := PlaceAPI.approx (C-D) (by rwa [Divisor.deg_sub]) b
+  obtain ⟨x, hx, e⟩ := AdFrame.approx (C - D) (by rwa [Divisor.deg_sub]) b
     (by filter_upwards [D.cofinite] with v hv; simp [b,hv])
     (fun {v w} h ↦ by unfold b; rw [h,D.consistent h,respects v w h])
   simp only [Divisor.sub_apply] at e
@@ -65,11 +65,9 @@ variable {P : J.Palette} {I : Type*} {L : ℝ} (w : P.Web I L)
 
 def fare (i : I) := J.postage (E.height (pr (w.z i)) / 2)
 
-omit [PlaceAPI] in
 lemma fare_nonneg (i) : 0 ≤ w.fare i := J.postage_nonneg (by
   have := E.height_nonneg (pr (w.z i)); positivity)
 
-omit [PlaceAPI] in
 lemma eval_cost (i s q x) : (w.fare i).Cost (P.eval (w.z i) s q x) :=
   (P.eval_stamp (w.mem i) ..).cost
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -48,11 +49,9 @@ end Pas.Board.Covers
 
 namespace Ink
 
-variable [PlaceAPI]
 variable {z : Archive} {s : Slot}
 variable (p : Bit z.Spect)
 
-omit [PlaceAPI] in
 lemma Test.ver {f} (t : Test z s false f)
     (l : z.main.Live s) {A} (c : z.main.Cheap A) :
     f.comp (z.main.ver s A) = (z.main.ver s A).comp f := by
@@ -61,7 +60,6 @@ lemma Test.ver {f} (t : Test z s false f)
   · have d : z.main.Cheap (z.main.powMat q i) := by trop
     exact (z.main.ver_scalar_comm l d c).symm
 
-omit [PlaceAPI] in
 lemma price_leg (i j) : z.main.price (z.hawser.map (p.leg i j)) = 0 := by
   have h := z.hawser.price (p.leg i j)
   rw [p.ht_leg, zero_div] at h
@@ -78,8 +76,6 @@ lemma fixed_leg (r : s.Mod z.main.u) (i j) :
   have b := z.torque.slot_ver_price r z.main.u.mod_zero z.torque.ready_coat
     (A:=z.hawser.map (p.leg i j)) (by rw [price_leg]; trop)
   rwa [price_leg,mul_zero,zero_mul] at b
-
-omit [PlaceAPI]
 
 lemma Test.send {f} (t : Test z s false f) (l : z.main.Live s) {F : (z.main.X s).Flag}
     (e : F.leak f F = 0) :

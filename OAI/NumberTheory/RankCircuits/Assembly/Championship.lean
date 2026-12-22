@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 namespace Cab
 open ScaleSeq St Filter SQ Eng Collision
@@ -22,7 +22,7 @@ variable {F : Cab z} {G : Gear z.rankR} {K : ℝ}
 
 variable {ε ξ : ℝˢ} (M : Compass F ξ ε)
 
-variable [Soundness] [Engine] [Tight] [Setup.Resonance]
+variable [Engine] [Setup.Resonance]
 
 theorem Clutch.budget (c : F.Clutch G ε K)
     (u : Por.Span F ξ ε) :

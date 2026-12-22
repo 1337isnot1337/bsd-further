@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank. -/
 module
 public import OAI.NumberTheory.RankCircuits.Crystal.Pier
@@ -52,7 +53,7 @@ structure Lydian (X : z.Z.Pt) (a : Duet) (c : Clocks) : Prop where
   clocks : ∀ i, |tick c i| ≤ clockCap
   bass : z.Bass (pier z.E a c) X
 
-variable [z.PitchEngine] [z.Printer] [z.Weld]
+variable [z.Printer] [z.Weld]
 
 variable {z} {X : z.Z.Pt} {a : Duet} {c : Clocks}
 

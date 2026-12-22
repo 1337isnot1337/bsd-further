@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Echo.Scene
@@ -79,7 +80,7 @@ theorem solid (s : Sized f.ε f.ξ u) : (f.vat u).Solid z f.m :=
 
 
 /-- Spotlight at the low shot. -/
-theorem equip [Soundness] {l : Side z} (p : f.Face l) (s : Sized f.ε f.ξ u)
+theorem equip {l : Side z} (p : f.Face l) (s : Sized f.ε f.ξ u)
     (sub : u ≤ l.s) (base : l.y = t.y l.s) :
     ∃ A, t.Equipped u (l.shot (f.vat u) u) A := by
   have hu : u.Good k.f := by xtrop only [s,f.range]
@@ -123,7 +124,7 @@ theorem sound : (t.cellar u B A).Sound where
     dsimp only [cellar,Δ]
     xrtrop only [e.spot.trace,e.spot.base_trace,f.range]
 
-theorem rebate [Soundness] :
+theorem rebate :
     let k' := t.cellar u B A
     0 ⪯ₒ[k'.ν * k'.h] k'.r := by
   have h : Shell f.p u.a u.b := (solid e.size).ok.shell

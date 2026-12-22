@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Finite
 import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
@@ -32,26 +31,24 @@ public theorem unaryRegister (hw : 0 < w) : W.Register (W.unary t w) :=
 section
 variable [BackAPI] {C : Sheet} {X : C.Ob} (q : C.Charge)
 
-private theorem span (U : ι → C.Cut) (hz : meets X.full U = ⊥)
+private theorem span (U : ι → C.Cut) (hz : fmeet X.full Finset.univ U = ⊥)
     : Finset.univ.sup (fun i => X.perp (U i)) = X.back.full := by
   refine le_antisymm (Finset.sup_le (fun i _ => X.perp_le _)) ?_
   rw [← X.perp_bot, Ob.perp_le_iff, ← hz]
-  rw [le_meets_fin_iff]
-  exact ⟨
-    X.orth_le _,
-    fun i => Ob.perp_le_iff.mp (Finset.le_sup (f := fun i => X.perp (U i)) (Finset.mem_univ i))
-  ⟩
+  exact le_fmeet (X.orth_le _) fun i hi =>
+    Ob.perp_le_iff.mp (Finset.le_sup (f := fun i => X.perp (U i)) hi)
 
 /-- Charge criterion works in both generic and coherent/back sheets. -/
 private theorem direct
     [Nonempty ι]
     (U : ι → C.Cut)
     (s : q.Strict X.full) (hu : ∀ i, U i ≤ X.full)
-    (len : ∀ i, q.obj X - q (U i) = q.obj X / Fintype.card ι) (h : q (meets X.full U) = 0)
+    (len : ∀ i, q.obj X - q (U i) = q.obj X / Fintype.card ι)
+    (h : q (fmeet X.full Finset.univ U) = 0)
     : Direct X.back (fun i => X.perp (U i)) := by
-  have hz : meets X.full U = ⊥ := by
+  have hz : fmeet X.full Finset.univ U = ⊥ := by
     by_contra ne
-    exact (s (Set.mem_Iic.mpr bot_le) (Set.mem_Iic.mpr (meets_fin_le_self ..))
+    exact (s (Set.mem_Iic.mpr bot_le) (Set.mem_Iic.mpr (fmeet_le_self ..))
       (bot_lt_iff_ne_bot.mpr ne)).ne (q.zero.trans h.symm)
   have e := span U hz
   refine ⟨
@@ -116,7 +113,7 @@ public theorem jetSector_even (hw : 0 < w) (hi : Function.Injective P)
       (fun _ _ _ _ l => strictMono_len l)
       (fun i => (h i).le)
       (site_length W E t hw) ?_
-    change len (meets (X).full J) = 0
+    change len (fmeet (X).full Finset.univ J) = 0
     rw [W.len_meets_jet E t w hi (fun _ => d), sum_width hw, sub_self, max_self]
   · intro i
     exact (Ob.len_perp (h i).le).trans (site_length W E t hw i)

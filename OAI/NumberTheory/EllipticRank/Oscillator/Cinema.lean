@@ -10,7 +10,7 @@ open Square Igneous NSA Growth HX
 
 open Tunnel Playbill Ramp Leaf
 
-variable [PlaceAPI] [Rails] (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
+variable [Rails] (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
   {s : Slot} {l : Low s}
 
 /-- Pool a vertical permutation matching payloads locally in RMS. -/

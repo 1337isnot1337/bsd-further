@@ -24,12 +24,4 @@ structure Flight.FinitePair
   escapeDown (n : ℕ) (hn : 0 < n)
     : (v.CI t.d n).Within {g | Rooted {v.place} g ∧ w.Far n (t.castDown g)}
 
-class FiniteLaw : Prop where
-  pair
-    {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
-    (t : Flight K L)
-    {p : Nat.Primes} (good : Good L p)
-    {v : Spot K (some p)} {w : Spot L (some p)} (h : w.under t.i = v) (hs : ¬ t.Split v)
-    : t.FinitePair v w
-
 end OAI.NumberTheory.RankCircuits.LT

@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
 
 
 open ScaleSeq St SQ Collision Ballet
@@ -82,8 +82,6 @@ lemma change_eq (i) (R T : (obj).Flag) (m) :
       - F.score d q G ε i R T := by
   rw [changeOne,post_unit p d q F G i (m:=m),ante_unit p d q F G i (m:=m),
     unit_cost p,unit_cost p,score,tally,sub_div,neg_sub]
-
-variable [Passage]
 
 theorem exists_exit (K) (k : (dp).Perform (body) G.m K)
     (R : d.Reg → (obj).Flag) (r : Entrance d q F R) :

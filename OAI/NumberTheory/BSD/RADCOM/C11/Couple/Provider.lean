@@ -1,7 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Unary
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Minimal
+public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
+import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Main
+import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Match
+import OAI.NumberTheory.BSD.RADCOM.C11.XY.Anchor
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
@@ -22,20 +27,30 @@ extension to all words.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
-open Sheet C11EC GrAssign
+open Sheet C11EC GrAssign AG AG.Space
 
 public theorem opStepTheorem
-    [AssignTheorem] [CoupledPlane.API] [Label.ColumnShift.API] [UnaryService] [GaugeOp.SecService]
+    [PowerService] [CoupledPlane.API] [Label.ColumnShift.API] [GaugeOp.SecService]
     [Chart.FreeTheory] [Op.LiftService] [XY.ReadingService] [CodeFacts] [PathFacts] [AmpleFacts]
-    : OpStepTheorem := by
+    [CubeLaw] [Op.MinimalService] : OpStepTheorem := by
   constructor
-  intro _ u C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ _ _ _ _ β S _ s P w L hu hs hw
+  intro _ u C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ _ _ _ _ β S _ s P w L _ hs hw
     hp hl
-  obtain ⟨A, ha, d⟩ := AssignTheorem.exists_assign hu hs hw hp hl
+  obtain ⟨A, ha, d⟩ := Assign.exists_assign hs hw hp hl
   have pv n := (hp.valid n).plane
   have law n := (hw.seq.plane.stage n).law
-  obtain ⟨Q, minim, norm, c, m⟩ := UnaryService.interp ha.setup_letter hl.coupled.sel_det d
+  -- Interpolate on the letter assignment. Its determinant moment is zero.
+  let sel := L.gradeSel S
+  have h : XY.Sharp A.letter (fun n => (P n).point) sel (fun t => t.val) :=
+    ⟨⟨ha.setup_letter, d⟩, hl.coupled.sel_det⟩
+  obtain ⟨b, hb⟩ := XY.exists_long _ ha.setup_letter.symm
+  obtain ⟨Q, minim, norm, transfer, predict⟩ := XY.anchor_gauge (U := h.U) (h.grid hb)
+  have c (p) (hc : sel.Commutes p) (hk : A.letter.Keeps p) : Q.Comm p :=
+    transfer p (h.transfer_U hb p hc hk)
   have comm E : Q.Comm (L.event E) := c _ (fun _ => L.event_commute ..) (ha.keeps_letter E)
+  have pred : h.Predicts b Q := fun i a n hn => predict i a n hn (hb.one_le.trans hn)
+  have m (v) := h.matched hb pred (fun t => c _ (sel.commutes_event t)
+    (ha.setup_letter.keeps t)) (w := v)
   have read : Q.ReadLetter w.cen := by
     refine ⟨hw.cen, hw.scalars_cen, minim, norm, fun p a v hv hz => ?_⟩
     exact (hw.cen.transverse p).reading ha.setup_letter

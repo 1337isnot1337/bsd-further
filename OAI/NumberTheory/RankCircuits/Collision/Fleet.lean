@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -48,7 +49,6 @@ theorem canopy_well (D : Dial) {ξ : ℝˢ} (sx : Size ξ (D.n:ℝˢ)⁻¹)
     ring
 
 
-variable [PlaceAPI]
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ}
 
 namespace Compass

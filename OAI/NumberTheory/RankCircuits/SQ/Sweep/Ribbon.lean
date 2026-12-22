@@ -14,7 +14,6 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve Meter
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (q : Sweep k I)
-variable [Soundness]
 
 open Rail
 
@@ -80,7 +79,6 @@ theorem ribbon_eq (paid : x.Paid) {V : q.Card i}
 
 end Sheet
 
-omit [Soundness] in
 theorem owe_lip {G : Scale} {A : Arena G} {V : A.Obj} (X Y : V.Pt) (a b : G.R) :
     |X.owe Y a - X.owe Y b| ≤ |a-b| * V.mass := by
   rw [abs_le]

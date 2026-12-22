@@ -16,7 +16,7 @@ open Growth NSA St MeasureTheory Velo
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
 
-variable [PlaceAPI]
+variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}
 
 open Filter
@@ -24,7 +24,6 @@ open Filter
 namespace Oath
 variable (o : Oath F) {p : Nat.Primes}
 
-omit [PlaceAPI] in
 lemma threshold {q x y : ℝˢ} (hx : x ≼ 1) (hy : 0 ≤ y)
     (k : ∀ c, c ≼ₐ[q] 1 → c ≤ₐ[2] y ∨ x ≤ₐ[2] c) :
     x ≤ₐ[2] y := by
@@ -35,7 +34,6 @@ lemma pointer_nn (F : Cab z) (u : Aperture) (a) (x) : 0 ≤ (pointer F u a x).va
   sq_nonneg _
 
 
-variable [SQ.Passage] [SQ.PassagePlus]
 include o
 
 lemma macro_read (hp : p ∉ z.E.bad) (i : ℤ) :

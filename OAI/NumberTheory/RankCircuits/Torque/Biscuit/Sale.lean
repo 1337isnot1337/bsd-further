@@ -47,7 +47,7 @@ lemma Cheap.of_rate (q : Strip) (d : Recipe) (e : Oval ε)
   unfold Strip.premium
   exact le_of_eq (by ring)
 
-variable [PlaceAPI] {z : Archive} {q : Strip} {d : Recipe} {C : ℝ}
+variable {z : Archive} {q : Strip} {d : Recipe} {C : ℝ}
 
 def Major (z : Archive) (C : ℝ) := 1 ≤ C ∧ z.fixture.K ≤ std C
 
@@ -102,9 +102,6 @@ lemma Oven.post (e : Oven ε (q.slot ε))
   dsimp only [a] at h ⊢
   xrtrop only [h,e]
 
-variable [SQ.Passage] [SQ.PassagePlus]
-
-omit [PlaceAPI] [SQ.Passage] [SQ.PassagePlus] in
 private lemma claim {G g : Scale} (l : g ≤ G) {x : G.R} {a : ℝ} {b : ℝˢ}
     (p : 0 < ε) (m : ε ≺ 1) (f : g.Mod ε⁻¹) (h : |x.val| ≤ₐ[g.v] b) (w : b ≤ ε * std a) :
     Capped (x / G.res ε) a := by

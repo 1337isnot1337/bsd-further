@@ -142,7 +142,7 @@ public theorem closeBatches
     exists_cover a ht (Rig.flat_flatten ν (fun _ => N)) (Bank.law s T)
       ⟨fun j => (h g.Ω _).some⟩
   have hr' := hr.presses.stageLaw hr.port
-  obtain ⟨e, he', he''⟩ := hr'.extract_root g hi
+  obtain ⟨e, he', he''⟩ := hr'.extract hi
   exact ⟨_, e, _, hr.presses.slotsLaw hr.port, he', he'', hr.seated hr', hn⟩
 
 end Close

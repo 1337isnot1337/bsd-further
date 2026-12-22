@@ -15,10 +15,8 @@ open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck}
-variable [Soundness]
 
 section
-omit [Soundness]
 
 theorem c_space (k : Setup z) : k.corr.c * k.space.dim = (z.V k.W.v).dim := by
   have e := k.debt_eq ⊤

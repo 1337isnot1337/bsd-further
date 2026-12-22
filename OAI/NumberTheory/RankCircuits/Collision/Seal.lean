@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Register
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth HX HX.Obj Square Igneous Freeze VF ScaleSeq Pas Prism Assembly Collision
-variable [PlaceAPI]
 variable {z : Archive} (F : Cab z)
 
 

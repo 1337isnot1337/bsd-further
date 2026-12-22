@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 -- OAI.NumberTheory.EllipticRank changes: Ukulele; sparse.
 
@@ -17,7 +18,7 @@ set_option linter.unusedSectionVars false
 namespace Archive
 
 open MW Arena ScaleSeq
-variable [PlaceAPI] [SQ.Passage] (z : Archive)
+variable (z : Archive)
 
 open scoped Square.CastFees
 local notation "ρ" => topS.res

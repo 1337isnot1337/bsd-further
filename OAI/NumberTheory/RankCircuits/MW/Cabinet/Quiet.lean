@@ -2,6 +2,7 @@
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
+import OAI.NumberTheory.RankCircuits.Place.Complete
 public import OAI.NumberTheory.RankCircuits.MW.Cabinet.Box
 public import OAI.NumberTheory.RankCircuits.MW.Stage.Tariff
 public import OAI.NumberTheory.RankCircuits.Spectral.Price
@@ -139,7 +140,7 @@ def parts (x : K) : K := Classical.epsilon fun a =>
   a ≠ 0 ∧ (Divisor.arch (ht x + adelicCost K) - bill x).Cost a
 
 open Divisor in
-private theorem parts_spec [PlaceAPI] (x : K) {t : ℝ} (h : ht x ≤ t) :
+private theorem parts_spec (x : K) {t : ℝ} (h : ht x ≤ t) :
     let d := Divisor.arch (t + adelicCost K)
     parts x ≠ 0 ∧ d.Cost (parts x) ∧ d.Cost (parts x * x) := by
   have p : parts x ≠ 0 ∧ (Divisor.arch (ht x + adelicCost K) - bill x).Cost (parts x) :=
@@ -156,7 +157,7 @@ structure Reads (C : Cabinet) (x a : C.Line) : Prop where
   den : C.Clear a
   num : C.Clear (a*x)
 
-theorem Quiet.reads [PlaceAPI] (s : C.Soft x) : C.Reads x (C.mask x) := by
+theorem Quiet.reads (s : C.Soft x) : C.Reads x (C.mask x) := by
   obtain ⟨H,m,h⟩ := s.bound
   let D : Tariff C.k := arch (H + hurdle C.k)
   have p : C.Bright (C.mask x) ∧ C.Sign D (C.mask x) ∧ C.Sign D (C.mask x * x) := by

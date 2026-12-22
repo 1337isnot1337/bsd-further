@@ -15,8 +15,6 @@ open Arena Square HX Crystal.Deck VF Harp
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [PlaceAPI]
-
 def Embark (x : z.High.Pt) :=
   ∃ X, z.High.Projects X x ∧ X.box amplitude ∧ highCost z X =ₐ[2] 0
 

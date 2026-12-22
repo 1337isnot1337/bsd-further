@@ -39,14 +39,14 @@ variable {r : Row} {t : ℝˢ} {X : z.Z.Pt}
 
 variable {z}
 
-theorem Recital.inTune [z.PitchEngine] (a : z.Recital gS r t X) :
+theorem Recital.inTune (a : z.Recital gS r t X) :
     z.harp.InTune r t X where
   trace := a.trace
   scale hx hc := a.ax_scale hx hc
   para hx hy := a.ax_para hx hy
 
 -- Play records are literal here (defeq Bell).
-theorem StageRow.resonant [z.RichHarp] (s : z.StageRow r t X) :
+theorem StageRow.resonant (s : z.StageRow r t X) :
     z.harp.Resonant
       { toFun := z.motion, map_one' := z.motion_one, map_mul' := z.motion_mul } r t X where
   tune := s.recital.inTune
@@ -56,7 +56,7 @@ theorem StageRow.resonant [z.RichHarp] (s : z.StageRow r t X) :
   turnClose a _ hx near :=
     (s.recital.ax_near (s.recital.carry a a.mild.1) near hx).symm
 
-theorem harp_tuned (z : Archive) [z.Ukulele] [z.RichHarp] [z.Printer] [z.Weld] :
+theorem harp_tuned (z : Archive) [z.Ukulele] [z.Printer] [z.Weld] :
     z.harp.Tuned
       { toFun := z.motion, map_one' := z.motion_one, map_mul' := z.motion_mul } z.seed :=
   fun h u => (Fired.stageRow h u).resonant

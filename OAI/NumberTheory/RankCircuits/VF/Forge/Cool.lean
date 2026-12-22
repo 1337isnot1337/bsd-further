@@ -19,7 +19,6 @@ set_option synthInstance.maxSize 4096
 
 
 variable {z : Archive} {s : Slot}
-variable [PlaceAPI]
 variable {X X' : Wind z} {Y Y' : Snow z s}
 
 theorem outlook_round (x : X.box amplitude) (y : Y.box amplitude)

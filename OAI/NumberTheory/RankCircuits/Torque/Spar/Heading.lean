@@ -15,7 +15,7 @@ open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
 namespace Ink
 
 
-variable [PlaceAPI] {z : Archive}
+variable {z : Archive}
   {s : Slot} {F : Cab z} {q : HParam} {x : Paint z.Spect}
   {m : ℕˢ} {y : HP z.Spect (HFin m)} {b : Bit z.Spect} {h : Steps z}
 
@@ -96,13 +96,11 @@ end Stock
 @[internal] def dodge {S : NSA.Obj.{0}} (m : ℕˢ) (k : Shift S) : Shift S :=
   ★(fun i => if k i < 0 then k i - m else k i + m)
 
-omit [PlaceAPI] in
 lemma dodge_free {S A : NSA.Obj.{0}} {p : HP S A} {f : Paint S} (h : hpFree p f) :
     hpFree p (dodge m (tickMany f)) := by
   standardize with h
   intro i a; simp [h _ _]
 
-omit [PlaceAPI] in
 lemma dodge_step {S : NSA.Obj.{0}} (m) (k : Shift S) (i) :
     |(dodge m k i : ℝˢ) - k i| ≤ m ∧ (m : ℝˢ) ≤ |(dodge m k i : ℝˢ)| := by
   standardize
