@@ -5,12 +5,22 @@ public import OAI.NumberTheory.RankCircuits.Arithmetic
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Spine
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawService
-public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Service
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
+public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
+import OAI.NumberTheory.BSD.RADCOM.C09.Base.Shade
+import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Supply
+import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Proof
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 open Energy
@@ -42,10 +52,20 @@ private theorem transfer {G : QGroup} {h : Price G} (k : KernelPrice G) {a : ℕ
   rw [← he _ (p.lsc_profile G)]
   exact hb p ht
 
+private theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [L.Masked] (z)
+    : Weaver.Masked { L with second := z } where
+  clear_mask := L.clear_mask
+  mask_anti := L.mask_anti
+  len_mask := L.len_mask
+  pressure d w _ _ _ _ c _ hp _ hx _ hm _ _ hd _ hc :=
+    L.pressure d w ⟨c.color, c.width⟩ hp hx hm hd hc
+
 public theorem stage
     [EvalTheory] [Sheet.UPTheory] [C08.PhasePriceTheory] [C08.PriceTheory] [PhaseRF.CollisionThm]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
-    [Weaver.Service] [Sky.LawService] [Sky.MatrixService] [C10.Room.Service]
+    [Coh.Pan.Theory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory] [C08.AlgebraTheory]
+    [C08.RectangleTheory] [C08.StarTheory.{0}] [SoftHard.Service.{0}] [TensorPressureTheory]
+    [C10.Room.Service]
     : Spine := by
   constructor
   intro E a hord W _ _ _ _ _ _ P G hG R htrace hready
@@ -61,9 +81,13 @@ public theorem stage
   refine ⟨arithmetic.upper E a m hG.neg_one_mem htrace ramps, ?_⟩
   intro ha
   have bound := transfer R.rotor.price h.toPrefull.h_eq_price (energy ramps hG htrace hc hs)
-  obtain ⟨L, S, link, masked, basic⟩ := Weaver.Service.exists_link hG R.rotor ha bound
-  have laws := Sky.LawService.proveLaws link
-  have matrix := Sky.MatrixService.proveMatrix S
+  -- Build the tapes and masks first. The volume then supplies the second kernels.
+  obtain ⟨L₀, base, hn, hr, _⟩ := Masks.masks R.rotor
+  obtain ⟨z, S, link, basic⟩ := Weaver.Formula.exists_sky_link hG R.rotor ha bound L₀ base hn hr
+  let L : Weaver W G := { L₀ with second := z }
+  have masked : L.Masked := copy_masked L₀ z
+  have laws := link.laws
+  have matrix := S.matrixLaw
   exact ⟨tapes, C10.Room.Service.exists_room hG R.rotor L S link⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09

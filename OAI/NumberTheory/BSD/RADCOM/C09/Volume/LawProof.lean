@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawService
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
@@ -76,21 +77,21 @@ lemma focus [C08.CoreTheory] [C08.PriceTheory]
     simpa only [Z.R_one, one_mul, mul_one, inf_eq_right.mpr (hT.toBasic.ker_le _), ml, SLaw.dev]
       using (hf i).dev
 
-end Weaver.Link
-
-public theorem lawServiceProof
+/-- From section geometry to all raw numerical inequalities. -/
+public theorem laws
     [C08.CoreTheory] [C08.PriceTheory] [C08.RectangleTheory] [C08.StarTheory.{0}]
-    [TensorPressureTheory]
-    : Sky.LawService where
-  proveLaws {W} _ _ _ _ _ _ _ _ {S} _ h := by
-    have := h.shrinkLaw
-    have := h.zip
-    have : S.Wing := {
-      project := h.project
-      jensen := h.jensen
-      couple := h.couple
-      focus := h.focus
-    }
-    exact S.laws_raw h.twoRaw h.splitRaw h.doubleRaw h.threeRaw h.internalRaw
+    [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
+    (h : L.Link R S) : S.Laws := by
+  have := h.shrinkLaw
+  have := h.zip
+  have : S.Wing := {
+    project := h.project
+    jensen := h.jensen
+    couple := h.couple
+    focus := h.focus
+  }
+  exact S.laws_raw h.twoRaw h.splitRaw h.doubleRaw h.threeRaw h.internalRaw
+
+end Weaver.Link
 
 end OAI.NumberTheory.BSD.RADCOM.C09
