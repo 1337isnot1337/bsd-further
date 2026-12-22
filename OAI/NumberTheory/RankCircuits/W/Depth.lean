@@ -222,25 +222,25 @@ lemma Deep.of_dvd (hx : Deep k h x) (hxy : x ∣ y) : Deep k h y := by
   exact hx.mul_right z
 
 lemma deep_p_mul : Deep (k+1) h (pW*x) ↔ Deep k h x := by
-  have step {n} (hx : Deep n h x) : Deep n h (phi (-1) x ^ p.val) := by
+  have step {x : W p A} {n} (hx : Deep n h x) : Deep n h (phi (-1) x ^ p.val) := by
     rw [← map_pow]
     exact (deep_filtered n).down ((deep_filtered n).pow hx _)
   have aux {x : W p A} {n} (hx : Deep n h x) : Deep (n+1) h (pW*x) := by
     refine deep_succ.mpr ⟨?_, ?_⟩
     · rw [High, head_eq_zero.mpr (dvd_mul_right ..), map_zero, norm_zero]; positivity
-    rw [D_p_mul, ← map_pow]
-    exact hx.sub (((deep_filtered n).down ((deep_filtered n).pow hx _)).mul_left _)
+    rw [D_p_mul]
+    exact hx.sub ((step hx).mul_left _)
   refine ⟨?_,aux⟩
   induction k with
-  | zero => simp
+  | zero => exact fun _ => deep_empty
   | succ k ih =>
     intro hx
     have hy := deep_succ.mp hx |>.2
     rw [D_p_mul] at hy
-    obtain ⟨r,hr⟩ : pW ∣ pW ^ (p.val-1) :=
-      dvd_pow_self _ (by have := p.prop.two_le; omega)
-    rw [hr, mul_assoc] at hy
-    simpa using hy.add (aux ((step (ih hx.prev)).mul_left r))
+    have hd : pW ∣ pW ^ (p.val-1) :=
+      dvd_pow_self _ (Nat.sub_pos_of_lt p.prop.one_lt).ne'
+    have hz := aux (step (ih hx.prev))
+    simpa only [sub_add_cancel] using hy.add (hz.of_dvd (mul_dvd_mul_right hd _))
 
 lemma deep_of_p_pow_dvd (hx : pW^k ∣ x) : Deep k h x := by
   refine Deep.of_dvd ?_ hx
@@ -279,10 +279,8 @@ lemma deep_factor (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-h)) (hx : Deep 
     have dy : Deep k h y := by
       rw [← deep_p_mul, ← hy]
       exact hx.sub ((deep_teich ht hh).mul_right u)
-    obtain ⟨z,w,e⟩ := ih dy
+    obtain ⟨z,w,rfl⟩ := ih dy
     refine ⟨u + pW*z, w, ?_⟩
-    rw [pow_succ']
-    rw [e] at hy
     linear_combination hy
 
 lemma deep_ideal (ht : IsTeich t) (hh : ‖ghost 0 t‖ = exp (-h)) :

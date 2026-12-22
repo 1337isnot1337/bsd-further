@@ -55,8 +55,8 @@ lemma mem (g : Grid z) {j : ℕ} (hj : j < g.total) : g.point j ∈ Set.Icc 0 1 
   calc
     _ ≤ z * g.scale 0 * g.total := by gcongr
     _ = (1+z)*(g.scale 0 * (z*g.q)) := by rw [total_eq]; ring
-    _ = (1+z)*z^2 := by rw [g.ratio, scale, pow_zero, mul_one, div_mul_cancel₀]; positivity
-    _ ≤ (1+(1:ℝ)/2)*(1/2)^2 := by gcongr <;> exact g.small
+    _ = (1+z)*z^2 := by rw [ratio, ← last g, scale, scale, pow_zero, mul_one]
+    _ ≤ (1+1/2)*(1/2)^2 := by gcongr <;> exact g.small
     _ ≤ 1 := by norm_num
 
 lemma high (g : Grid z) {j : ℕ} (hj : j < g.q) : g.point j ∈ Set.Icc 0 1 :=
@@ -133,13 +133,12 @@ lemma initial (g : Grid z) (a : AtWidth H L X K) (hk : 1 ≤ K)
   unfold gap
   refine (sub_le_self _ (sum_nonneg fun j hj =>
     (okay_of (a.low _ (g.low (mem_range.mp hj)))).nonneg (by positivity))).trans ?_
-  conv_rhs => rw [← nsmul_eq_mul, ← card_range g.q, ← sum_const]
-  apply sum_le_sum
+  refine (sum_le_card_nsmul _ _ z ?_).trans (by simp)
   intro j hj
   have ll := hint _ (g.high (mem_range.mp hj))
   have hw := w_nonneg hz hz'.le hs (g.scale_le (Nat.zero_le _)) hk
   unfold margin
-  linear_combination (1-z)*ll + (1-z)*hw + sq_nonneg z
+  linear_combination (1-z)*(ll + hw) + sq_nonneg z
 
 lemma terminal (g : Grid z) (a : AtWidth H L X K) (hk : 1 ≤ K) (hx : 0 ≤ X)
     (highB : ∀ u ∈ Set.Icc 0 1, X + 100*z*(X+K) ≤ B (H u) (z^2)) :
