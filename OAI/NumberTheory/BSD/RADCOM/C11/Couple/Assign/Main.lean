@@ -265,11 +265,14 @@ private theorem exists_rel : ∃ a : Assign s w, a.ByGrade := by
       (w.l.tgt_word I)
 
 end ByGrade
+
+public theorem exists_assign [PowerService] [CoupledPlane.API]
+    (hs : Sample.ValidSeq u S s) (hw : w.Valid s) (hp : PiData.ValidSeq u S s P)
+    (hl : GradeStep S s w L) :
+    ∃ A : Assign s w,
+      A.Valid S s w L ∧ A.letter.Detect (fun n => (P n).point) (L.gradeSel S) (fun t => t.val) := by
+  obtain ⟨a, ha⟩ := ByGrade.exists_rel hw
+  exact ⟨a, ha.valid hw hp hl, ha.detect hs hp hl⟩
+
 end Assign
-
-public theorem assign_theorem [PowerService] [CoupledPlane.API] : AssignTheorem where
-  exists_assign _ hs hw hp hl := by
-    obtain ⟨a, ha⟩ := Assign.ByGrade.exists_rel hw
-    exact ⟨a, ha.valid hw hp hl, ha.detect hs hp hl⟩
-
 end OAI.NumberTheory.BSD.RADCOM.C11

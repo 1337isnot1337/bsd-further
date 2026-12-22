@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
@@ -625,7 +624,7 @@ end
 
 public theorem openBank
     [SlotAffine] [SlotTheory] [Pen.Laws] [RFTransport]
-    [JetLaw] [PacketRF.Pricing] [PacketRF.RetrofitTheory]
+    [JetLaw] [PacketRF.Pricing]
     [VMark.VerticalTheory] [Match.Service] :
     OpenBank where
   exists_opened := by

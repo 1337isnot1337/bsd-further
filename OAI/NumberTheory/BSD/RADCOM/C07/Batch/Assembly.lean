@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Carry
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rates
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Signal
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Subset
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Realize
 
@@ -12,9 +14,11 @@ noncomputable section
 set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
-open Kit
+open Kit Cones Eul
 
-variable [MotionLaw] [DisplayLaw] [RatesLaw] [NaturalLaw] [PriceLaw] [SignalLaw]
+variable [FrameLaw] [Coh.MarkerAPI] [Pen.Laws] [VMark.PECTheory] [Coh.HJetAPI]
+  [GramTheory] [VMark.TwoPair] [LoomTheory] [CostTheory] [PacketRF.Pricing] [SlotTheory]
+  [PhaseV.MaskTheory]
 
 private theorem done
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
@@ -22,11 +26,12 @@ private theorem done
     {P : GoodSet} [W.RRegular P]
     (k : Kit T W P)
     : k.engine.Furnished k.K k.Y := by
-  have rates := RatesLaw.get k
-  have motion := MotionLaw.get k
-  have short : k.engine.Short k.ready := ⟨rates.one, rates.two, (PriceLaw.get k).bound⟩
-  have runs := short.rounds motion.ext motion.timed (DisplayLaw.get k).panel
-  exact ⟨runs.laws motion.ext (NaturalLaw.get k), (SignalLaw.get k).read⟩
+  have runs := k.short.rounds k.extern
+    (fun _ _ h => Kit.Active.timed (k := k) h) (fun _ _ h => Kit.Active.panel (k := k) h)
+  refine ⟨runs.laws k.extern k.natural, ?_⟩
+  intro _ _ _ _ _ t e l _ hv hm ht _ hl hs
+  exact SignalAux.read (k := k) (a := ⟨t, e, l⟩) ⟨hv, .singleton ht, Finset.singleton_nonempty _⟩
+    ⟨Finset.mem_singleton_self _, hl⟩ hm hs
 
 public theorem batchService : BatchService where
   engine P _ K good Y hy tag := by

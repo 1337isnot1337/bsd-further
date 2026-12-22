@@ -1,5 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C11.CToE
+public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Passage
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Add
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
@@ -9,9 +11,11 @@ import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
 # Assemble the moment comparison
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
+namespace OAI.NumberTheory.BSD.RADCOM.C11
+open Moment
 open Sheet Energy Filter MeasureTheory
 
+namespace Moment
 variable {B : Blocks} {v : Dims B} {C D : Sheet}
 
 private theorem Stage.Valid.symm [C.Length] [C.Complete] {s : Stage C v} (h : s.Valid)
@@ -31,25 +35,37 @@ private theorem Corridor.Valid.symm
     (Euler.tendsto_apply h.e_lim tendsto_const_nhds tendsto_const_nhds)
     (.of_forall fun i => (h.stage i).symm _ _)
 
-public theorem momentTheorem [ProbeTheorem] [ChamberTheorem] [PassageTheorem] [CorridorTheorem]
-    : MomentTheorem where
-  expected := by
-    intro _ u C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ _ _ _ _ β S _ s w L hu hs hw
-      hl A p Q hq I _ _ _ J ht hc hshear ε hε
-    have : FreeUl u := .of_nat hu
+end Moment
+
+public theorem cToE [Spectrum.Theorem] [ProbeTheorem] [ChamberTheorem] [PassageTheorem]
+    [CorridorTheorem] [Album.CylinderTheorem] [Album.ThinTheorem] [Chart.FreeTheory] : CToE where
+  exists_frames hu hs hw hl _ _ _ hq _ ha hb _ _ _ _ card := by
+    choose labels tagged corr shear using
+      Spectrum.Theorem.exists_label hw.cen hw.unc.toLaw hl.coupled hq.rich
+    refine Album.assemble ha hb hw.cen hq.rich (j := ⟨labels⟩) ⟨corr, tagged, fun I => ?_⟩ card
+    intro _ _ _
+    let J := labels I
+    have ht := tagged I
+    have hc := corr I
+    have hshear := shear I
+    have := FreeUl.of_nat hu
     have hr := ProbeTheorem.valid hu hs hw I
-    have hlaw : MeasurePreserving Prod.snd J.law (L.power I).law :=
-      ⟨measurable_snd, by rw [← ht, Label.snd, Label.law_map _ measurable_snd]⟩
-    have hg : GradeLaw (Fintype.card I * (β : ℝ)⁻¹) (L.power I).law (fun x => ∑ i, x i) := by
-      rw [Label.law_power]
-      exact hl.coupled.grade.gradeLaw.piSum I
-    refine ChamberTheorem.claim (hg.comp hlaw) ?_ ?_ hr.symm ?_ ?_
+    have hlaw : MeasurePreserving Prod.snd J.law J.snd.law :=
+      ⟨measurable_snd, (Label.law_map J measurable_snd).symm⟩
+    have hg := hl.coupled.grade.gradeLaw.piSum I
+    rw [← Label.law_power, ← ht] at hg
+    have grade := hg.comp hlaw
+    refine ⟨?_, hc.mass, grade⟩
+    intro ε hε
+    refine ChamberTheorem.claim grade ?_ ?_ hr.symm ?_ ?_
     · let a : PairChannel I := (Channel.ofInt ε, 0)
       have hm := (hc.theta ones fstDir ⟨1, 0, by simp⟩ (FreeAbelianGroup.of a)).integrable
       simpa [a, zipChannel] using! hm
     · exact hc.mass.mono fun x hx => hx.nonneg _ _
-    · refine (integral_from_law hlaw (hg.integrable_q β)).trans ?_ |>.symm
-      simpa only [GVal.g, Prod.fst_sum] using! hl.euler I
+    · refine (integral_from_law hlaw (hg.integrable_q _)).trans ?_ |>.symm
+      dsimp only [J]
+      rw [ht]
+      simpa only [GVal.g, Prod.fst_sum, id_eq] using! hl.euler I
     · intro pos
       filter_upwards [PassageTheorem.passage hu hs hw hl hq ht hc hshear hr ε hε pos]
         with n hn
@@ -57,4 +73,4 @@ public theorem momentTheorem [ProbeTheorem] [ChamberTheorem] [PassageTheorem] [C
       obtain ⟨_, hp⟩ := hn htT hT
       exact CorridorTheorem.outcome htT hr hp
 
-end OAI.NumberTheory.BSD.RADCOM.C11.Moment
+end OAI.NumberTheory.BSD.RADCOM.C11

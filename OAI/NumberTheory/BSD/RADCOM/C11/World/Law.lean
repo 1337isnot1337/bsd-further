@@ -34,22 +34,6 @@ def Corr.on
     : ℝ :=
   Nat.card A.I * c.val p
 
-/-- Visibility sets; no closedness assumed until final limit. -/
-structure Vis (W : C.Ob) where
-  mem {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] : (W.word I).Col → C.Cut → Prop
-
-def Vis.lat {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (v : Vis W) (A : (W.word I).Col)
-    : Set A.total.Lat :=
-  {x | v.mem A x.val}
-
-structure Vis.Valid (v : Vis W) (w : Words W U) : Prop where
-  reg {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] {p : I → U} {A : (W.word I).Col} {x}
-    : (w.chart p).Reg A x → v.mem A x
-  inf {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] {A : (W.word I).Col} {x y}
-    : v.mem A x → v.mem A y → v.mem A (x ⊓ y)
-  sup {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] {A : (W.word I).Col} {x y}
-    : v.mem A x → v.mem A y → v.mem A (x ⊔ y)
-
 namespace Words
 
 variable (w : Words W U)

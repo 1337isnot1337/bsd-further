@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber.Algebra
-public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Expected
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Incidence
 
 /-!

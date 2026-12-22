@@ -58,13 +58,13 @@ private theorem switched (l : ℕ) :
   rw [xRect, k.vertical_eq]
   exact le_trans (mul_le_mul_left le_sup_right _) le_sup_left
 
-variable [W.TorComplete] [PacketRF.RetrofitTheory]
+variable [PacketRF.Shortening]
 
 private theorem arrow (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧
       W.pole (k.V * k.H) (k.V' * k.H) f ≤ W.r (k.V' * k.H) * k.P * (l+1 : ℝ)^2 ∧
       ∀ t (s : k.Sample l t), f.comap (k.xRect s) = k.yRect s := by
-  obtain ⟨r,hr,pull⟩ := PacketRF.RetrofitTheory.raise k.full k.retro
+  obtain ⟨r, hr, pull⟩ := k.full.raise k.retro
     k.p.dp k.p.enlarged k.le_enlarged k.B k.w
   obtain ⟨g,hg,pole,test⟩ := k.switched l
   have on : r :ₒ k.Vg ⟶ k.Vg' := by
@@ -79,7 +79,7 @@ private theorem arrow (l : ℕ) :
   rw [Arr.comap_comp (h.rational.on.tgt.trans hg.on.src.symm), test,
     comap_left on (k.vertical_bound ..) (k.horiz_bound _ _ s.ha), eq, k.yRect_eq]
 
-variable [LoomTheory] [PairedThm.{0,1}]
+variable [W.TorComplete] [LoomTheory] [PairedThm.{0, 1}]
 
 theorem arrows (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧

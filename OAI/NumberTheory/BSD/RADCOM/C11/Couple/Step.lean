@@ -110,22 +110,6 @@ structure OpStep (A : Assign s w) (P : ∀ n, WordOps (s n).W) (Q : WordOps w.l.
 
 end
 
-class AssignTheorem : Prop where
-  exists_assign
-    [UPTheory]
-    {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
-    [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
-    [D.Rectangle] [D.Biexact] [D.PureRects] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]
-    [D.Compatible KB] [D.Linear ℂ] [D.Compatible ℂ] [D.Tower KB ℂ]
-    {F : (UP u (fun _ => C)).Map D}
-    [F.Total] [F.PP] [F.Sym] [F.IsEquiv] [F.LengthPreserving] [F.Linear KB]
-    {β : Beta} {S : Finset TBin} [Nonempty S]
-    {s : ℕ → Sample C β} {P : ∀ n, PiData (s n).W} {w : Step F β} {L : Label w.l.tgt.End GVal}
-    (hu : (u : Filter ℕ) ≤ Filter.atTop) (hs : Sample.ValidSeq u S s) (hw : w.Valid s)
-    (hp : PiData.ValidSeq u S s P) (hl : GradeStep S s w L)
-    : ∃ A : Assign s w,
-      A.Valid S s w L ∧ A.letter.Detect (fun n => (P n).point) (L.gradeSel S) (fun t => t.val)
-
 class OpStepTheorem : Prop where
   exists_op
     [UPTheory]

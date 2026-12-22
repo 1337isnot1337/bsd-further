@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Album
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cocycle
-import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Add
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
 
@@ -74,19 +73,10 @@ private theorem profiles (h : j.Valid w P L) (hk : j.Coherent) (e : J ⊕ K ≃ 
     · exact he
     · exact m
 
-private theorem preserves_grade (h : j.Valid w P L)
-    : MeasurePreserving Prod.snd (j.spec I).law (Measure.pi (fun _ : I => L.law)) := by
-  refine ⟨measurable_snd, ?_⟩
-  rw [← Label.law_power, ← h.tagged I, Label.snd, Label.law_map _ measurable_snd]
-
 end
 
 private theorem series_valid (h : j.Valid w P L) (hk : j.Coherent) : (series j).Valid β where
-  stat i := {
-    expected := h.expected i
-    mass := (h.correct i).mass
-    grade := (h.grade.piSum i).comp (preserves_grade h)
-  }
+  stat := h.stat
   marginal e := by
     have he := (profiles h hk e).law_eq (W.wordSplit_iso e)
     rw [Label.law_map _ (measurable_parts e), Label.law_map _ measurable_twoProfiles,
@@ -117,7 +107,7 @@ private theorem gram_marg
 
 variable [C.Biexact] [C.PureRects] [C.Compatible KB]
 
-private theorem assemble
+public theorem assemble
     [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory]
     {a : ℕ} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
     (hw : w.Valid) (hP : P.Rich w.words) (h : j.Valid w P L) (hc : Fintype.card I = 4 * a)
@@ -134,8 +124,5 @@ private theorem assemble
       Measure.map_apply SVal.continuous_gram.measurable mp]
     exact hs
   exact ⟨_, stage_valid hw hP hcn h.correct hk ht hp (hk.cocycle s ht hcn)⟩
-
-public theorem fromDToE [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory] : DToE where
-  exists_frames ha hb _ _ _ _ _ hw hP h _ _ _ _ hc := assemble ha hb hw hP h hc
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Album

@@ -50,12 +50,12 @@ abbrev horizontalLat : Deg A.total.Lat ℝ := (r.horizontal A m).comap Subtype.v
 
 end
 
-structure Prefixes (w : Words X P) (v : Vis X) : Prop where
+structure Prefixes (w : Words X P) : Prop where
   prefixDistance
     {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (p : I → P) (A : (X.word I).Col) {a b}
     : (w.chart p).Reg A a → (w.chart p).Reg A b → a ≤ b
       → (r.horizontal A (fun i => .H (p i))).PrefixDistance (r.horizontal A (fun i => .V (p i) 1))
-        (v.mem A) (r.Out A) a b
+        ((w.chart p).Reg A) (r.Out A) a b
 
 variable [Zero P] (w : Words X P) (t : P → Z G → P)
 
@@ -79,19 +79,18 @@ structure Final : Prop where
     : ((w.chart p).D A).PrefixCall (r.horizontal A (fun i => .H (p i)))
       (r.horizontal A (fun i => .V (p i) 1)) (r.Out A)
 
-variable [D.G.Complete] (β : ℝ) (c : Corr P) (v : Vis X)
+variable [D.G.Complete] (β : ℝ) (c : Corr P)
 
 structure Compared : Prop where
   cmp {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (A : (X.word I).Col) (m)
-    : ((w.chart (WaveCfg.probes U t m)).lat A).Compare (r.horizontalLat A m) (v.lat A) β
-      (c.on (WaveCfg.probes U t m) A)
+    : let d := (w.chart (WaveCfg.probes U t m)).lat A
+      d.Compare (r.horizontalLat A m) {x | d.Reg x} β (c.on (WaveCfg.probes U t m) A)
 
 structure Sim : Prop where
   valid : r.Valid X
-  vis : v.Valid w
   agrees : r.Agrees w t
-  prefixes : r.Prefixes w v
-  compared : r.Compared w t β c v
+  prefixes : r.Prefixes w
+  compared : r.Compared w t β c
 
 end Realize
 end OAI.NumberTheory.BSD.RADCOM

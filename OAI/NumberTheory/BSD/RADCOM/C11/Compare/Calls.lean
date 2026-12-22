@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.CallsSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.CallsDef
+public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Bundles
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Clamp
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
@@ -58,41 +59,42 @@ private theorem dil_charge (d : Deg L ℝ) (A : F L) {r : ℝ} (hr : 0 ≤ r)
     : d.charge (dil r A) 1 = d.charge A r := by
   simp [charge, plus, pair_dil_left hr, mul_comm]
 
-public theorem provideCompareCalls : CompareCalls.{u} where
-  callsAgree := by
-    intro L _ d h vis β c q hb hd hh hu hv hle ht
-    let k := h.restrict (· ∈ vis)
-    have bt : Beats k d := by
-      intro x hx
-      obtain ⟨hx, hx', hle'⟩ := hle x hx
-      exact ⟨⟨hx', hx⟩, hle'⟩
-    have vb := (hle ⊥ hd.bot).1
-    have vt := (hle ⊤ hd.top).1
-    have hk : k.EBase := ⟨
-      hh.toLaw.restrict _ vb (fun _ _ x y => hv.supClosed x y) (fun _ _ x y => hv.infClosed x y),
-      hh.top,
-      vt
-    ⟩
-    have fk : k.Feasible := (q.eFin hb vb vt hd hh).feasible.restrict ⟨⊥, hh.bot, vb⟩
-    have dw : d.Weak := ⟨hd.toLaw, hu, hd.feasible.bdd, hd.feasible.host⟩
-    have ca {A} (hA : d.FinReg A) : (d.charge A 1).H = (k.charge A 1).H := by
-      refine call_eq (hd.charge A zero_le_one) (hk.charge A zero_le_one) ?_ ?_
-        (visible_energy q hd hh hA)
-      · exact fun x hx => ⟨(bt x hx).1, add_le_add_left (bt x hx).2 _⟩
-      · exact congrArg (· + _) ht
-    have abs {a b} (ha : d.Reg a) (hb : d.Reg b) (hab : a ≤ b)
-        : (d.restrict (· ∈ Icc a b)).H = (k.restrict (· ∈ Icc a b)).H := by
-      have ne : ∃ x, k.Reg x ∧ x ∈ Icc a b := ⟨a, (bt a ha).1, le_rfl, hab⟩
-      apply le_antisymm
-      · exact call_le (hd.feasible.restrict ⟨a, ha, le_rfl, hab⟩) (fk.restrict ne)
-          (fun x hx => ⟨⟨(bt x hx.1).1, hx.2⟩, (bt x hx.1).2⟩)
-      · refine dw.restrict_le_of_clamp ha hb hab fk ne (fun n hn => ?_)
-        rw [← dil_charge k _ hn, ← dil_charge d _ hn]
-        exact (ca ((hd.finReg_clampFlag ha hb).dil n)).ge
-    have sc {x} (hx : d.Reg x) (t) : d.score t x = k.score t x := by
-      rw [← H_restrict_singleton hx, ← H_restrict_singleton (bt x hx).1, abs hx hx le_rfl]
-    refine ⟨fun hx => (bt _ hx).1.1, ?_, abs⟩
-    · intro x hx
-      exact sub_left_inj.mp (sc hx 0)
+public theorem Compare.callsAgree (q : d.Compare h vis β c) (hb : 0 < β) (hd : d.EFin)
+    (hh : h.EBase) (hu : UpperSemicontinuousOn d.deg {x | d.Reg x}) (hv : IsSublattice vis)
+    (hle : ∀ x, d.Reg x → x ∈ vis ∧ h.Reg x ∧ d.deg x ≤ h.deg x) (ht : d.deg ⊤ = h.deg ⊤)
+    : d.CallsAgree h vis := by
+  let k := h.restrict (· ∈ vis)
+  have bt : Beats k d := by
+    intro x hx
+    obtain ⟨hx, hx', hle'⟩ := hle x hx
+    exact ⟨⟨hx', hx⟩, hle'⟩
+  have vb := (hle ⊥ hd.bot).1
+  have vt := (hle ⊤ hd.top).1
+  have hk : k.EBase := ⟨
+    hh.toLaw.restrict _ vb (fun _ _ x y => hv.supClosed x y) (fun _ _ x y => hv.infClosed x y),
+    hh.top,
+    vt
+  ⟩
+  have fk : k.Feasible := (q.eFin hb vb vt hd hh).feasible.restrict ⟨⊥, hh.bot, vb⟩
+  have dw : d.Weak := ⟨hd.toLaw, hu, hd.feasible.bdd, hd.feasible.host⟩
+  have ca {A} (hA : d.FinReg A) : (d.charge A 1).H = (k.charge A 1).H := by
+    refine call_eq (hd.charge A zero_le_one) (hk.charge A zero_le_one) ?_ ?_
+      (visible_energy q hd hh hA)
+    · exact fun x hx => ⟨(bt x hx).1, add_le_add_left (bt x hx).2 _⟩
+    · exact congrArg (· + _) ht
+  have abs {a b} (ha : d.Reg a) (hb : d.Reg b) (hab : a ≤ b)
+      : (d.restrict (· ∈ Icc a b)).H = (k.restrict (· ∈ Icc a b)).H := by
+    have ne : ∃ x, k.Reg x ∧ x ∈ Icc a b := ⟨a, (bt a ha).1, le_rfl, hab⟩
+    apply le_antisymm
+    · exact call_le (hd.feasible.restrict ⟨a, ha, le_rfl, hab⟩) (fk.restrict ne)
+        (fun x hx => ⟨⟨(bt x hx.1).1, hx.2⟩, (bt x hx.1).2⟩)
+    · refine dw.restrict_le_of_clamp ha hb hab fk ne (fun n hn => ?_)
+      rw [← dil_charge k _ hn, ← dil_charge d _ hn]
+      exact (ca ((hd.finReg_clampFlag ha hb).dil n)).ge
+  have sc {x} (hx : d.Reg x) (t) : d.score t x = k.score t x := by
+    rw [← H_restrict_singleton hx, ← H_restrict_singleton (bt x hx).1, abs hx hx le_rfl]
+  refine ⟨fun hx => (bt _ hx).1.1, ?_, abs⟩
+  · intro x hx
+    exact sub_left_inj.mp (sc hx 0)
 
 end OAI.NumberTheory.BSD.RADCOM.Deg

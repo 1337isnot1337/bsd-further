@@ -1,7 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Admissible
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.LimitSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.CallsDef
+import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Calls
+import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Recovery
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.FlatAmp
@@ -81,20 +85,58 @@ def bundle : M.BLink where
 theorem relax : Deg.Relax u c.cone.Rep (c.hor m) (c.horLim s m) :=
   ⟨c.link.ends.vRelax_rankCone (c.bundle s m).relax.toVRelax, (c.hor_net m).relaxBdd c.cone⟩
 
-variable [Deg.CompareLimit] [FreeUl u]
+variable [FreeUl u]
 
 theorem comparison
     : (c.dlim m).Compare (c.horLim s m) c.S β (c.corrLim m)
       ∧ (c.dlim m).CallsAgree (c.horLim s m) c.S := by
   rw [← c.mat_test]
-  refine (Deg.CompareLimit.theorem_all (c.limit m) (c.tight m) (c.tendsto_test m) (c.test_nonneg m)
-    (c.relax s m) (c.base_stage m) (.of_forall c.vis_stage) c.vis_lift c.vis_lat
-    (fun _ => c.vis_reg m)
-    β.pos (c.tendsto_corr m) (.of_forall fun i => ?_) (.of_forall fun i x hx => ?_)).2
-  · rw [c.matrix_test]
-    exact c.cmp_stage m i
-  · rw [c.matrix_test]
-    exact c.agree_stage m i hx
+  have hd := c.limit m
+  have hx := c.tendsto_test m
+  have px := c.test_nonneg m
+  have tight := c.tight m
+  have hv := hd.test_flow hx px
+  have hor : Deg.ELimit c.cone (c.hor m) (c.horLim s m) := ⟨c.hor_net m, c.relax s m⟩
+  have cmp : ((c.mat m).test (c.testLim m)).Compare (c.horLim s m) c.S β (c.corrLim m) := by
+    refine Deg.compare_limit (K := c.hor m) (V := c.vis) c.cone.BRep c.cone.bRep_zero
+      (fun a b => a.dist b) ?_ ?_ ?_ (c.tendsto_corr m) hv.fin hv.net.fin ?_
+    · -- Recover vertical, with charged energy
+      intro A hA
+      obtain ⟨As, hAs⟩ := hd.flagRec hA
+      have ht := hAs.test hx hd.net.base hd.base
+      refine ⟨As, ht.rep, ht.ev, ht.lim, ?_⟩
+      simp_rw [Deg.charge_eq_charges]
+      have r :=
+        hd.tendsto_s_side
+          (f := fun i (_ : Unit) => As i)
+          (g := fun _ => A)
+          (fun _ => hAs)
+          (hx.prodMk_nhds (tendsto_const_nhds (x := fun _ => (1 : ℝ))))
+          (px.mono fun _ hi => ⟨hi, fun _ => zero_le_one⟩) (tight.test hd.toEINet hx px)
+      exact r
+    · intro T hT
+      exact RankCone.bRep_simpleOn hT c.vis_lift (.of_forall fun i => (c.vis_stage i).2.1)
+        (.of_forall fun i => (c.vis_stage i).2.2)
+        (.of_forall fun i _ _ a b => (c.vis_stage i).1.supClosed a b)
+    · intro G hG
+      obtain ⟨Gs, g⟩ := hor.flagRec hG
+      exact ⟨Gs, g.rep, g.ev, g.lim⟩
+    · refine .of_forall fun i => ?_
+      rw [c.matrix_test]
+      exact c.cmp_stage m i
+  have usc := (hd.good tight).usc_test (ge_of_tendsto hx px)
+  have eq (i) {a} (ha : (c.matrix m i).Reg a) :
+      ((c.matrix m i).test (c.test m i)).deg a = (c.hor m i).deg a := by
+    rw [c.matrix_test]
+    exact (c.agree_stage m i ha).2
+  refine ⟨cmp, cmp.callsAgree β.pos hv.fin hor.base usc c.vis_lat ?_ ?_⟩
+  · intro a ha
+    obtain ⟨_, r⟩ := hd.relax.upper ha
+    exact ⟨c.vis_reg m ha, (c.relax s m).lower r.rep
+      (r.ev.mono fun i hi => (c.agree_stage m i hi).1)
+      ((r.test hx).lim.congr' (r.ev.mono fun i hi => eq i hi))⟩
+  · exact tendsto_nhds_unique_of_eventuallyEq hv.tendsto_top hor.flow.tendsto_top
+      (hd.net.base.mono fun i hi => eq i hi.top)
 
 theorem agree {x} (hx : (c.DV m).Reg x)
     : (s.r.horizontal c.A m).Reg x ∧ (c.DV m).deg x = (s.r.horizontal c.A m).deg x := by
@@ -110,7 +152,7 @@ theorem recovering {xs x} (h : c.VR m xs x) : (c.bundle s m).Recover xs x := by
 
 variable [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U] [FreeUl (jointU u U)]
 
-omit [DecidableEq I] [Nonempty I] [Deg.CompareLimit] in
+omit [DecidableEq I] [Nonempty I] in
 theorem pack : Pack.Flat ν (fun i => (b.r i).ampPack (c.a i) (row m i)) c.k (s.r.ampPack c.A m) :=
   (s.flat.wordPack m).amp c.link
 
@@ -126,7 +168,7 @@ theorem wit {x} (hm : ∀ j, (m j).IsH) (hx : (c.DV m).Reg x) : (s.r.ampPack c.A
 end Pair
 
 theorem Landing.agrees
-    [Deg.CompareLimit] [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U]
+    [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U]
     [FreeUl (jointU u U)]
     (s : b.Landing ν)
     : s.r.Agrees b.v.words PProbe.translate where

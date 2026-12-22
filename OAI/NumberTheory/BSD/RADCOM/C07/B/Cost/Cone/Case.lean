@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Simplex
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.RetroTheory
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Strip
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
@@ -178,7 +178,7 @@ theorem R_nn : 0 ≤ k.R := div_nonneg (mul_nonneg (Real.exp_pos _).le k.B.h_non
 def J := (k.K + 2) * k.R + k.F
 
 theorem X_fee
-    [Coh.HorizontalAPI] [Coh.HJetAPI] [PacketRF.RetrofitTheory] [W.TorComplete] {t} (ht : t ≤ k.T)
+    [Coh.HorizontalAPI] [Coh.HJetAPI] {t} (ht : t ≤ k.T)
     : W.Fee (k.V' * k.H) (k.X t) (k.J * W.r (k.V' * k.H)) := by
   rw [X, J, ← k.etaV', ← k.etaH]
   refine stair k.bundleV' k.neutralH.bundle k.pre_anti ?_

@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
@@ -94,7 +93,7 @@ theorem both (i)
   congr 2
   simp only [sup_comm, sup_assoc, sup_left_comm]
 
-theorem read
+public theorem read
     : ∑ i, a.t.w.signal (k.engine.both v A B w m a.t a.e a.l i) • axis i
       = v.calGram k.Y B w a.t.y a.t.z a.e a.l m (A + a.t.w.c • HMat.diagId {a.t.z}) a.t.y
         a.t.z := by
@@ -106,14 +105,6 @@ theorem read
   rfl
 
 end SignalAux
-
-theorem signal (k : Kit T W P) : k.Signal where
-  read {_G _v _A _B} _w {t e l _m} hv hm ht _ hl hs :=
-    SignalAux.read (a := ⟨t, e, l⟩) ⟨hv, .singleton ht, Finset.singleton_nonempty _⟩
-      ⟨Finset.mem_singleton_self _, hl⟩ hm hs
-
-public theorem signalLaw : SignalLaw where
-  get := signal
 
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials
