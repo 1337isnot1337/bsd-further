@@ -66,7 +66,7 @@ lemma rank (x) : G.arena.r x = len x := sub_eq_self.mpr len_bot
 lemma cost (M) : (G.arena.cost (G.run M)).toReal = G.amt w M :=
   congrArg ENNReal.toReal (G.cost_run M)
 
-lemma atMost [JetRowThm] (M) {u} (hw : M.B.mass ≤ w) (h : G.amt w M ≤ u) :
+lemma atMost (M) {u} (hw : M.B.mass ≤ w) (h : G.amt w M ≤ u) :
     G.arena.AtMost (G.run M) u :=
   ⟨(G.cost_run M).trans_ne (G.bill_finite _ hw hw), (G.cost M).le.trans h⟩
 
@@ -93,7 +93,7 @@ lemma shoot_run [GeometryAPI] (hw : B.mass ≤ w) (P : Label E k) {β : ℝ} (hb
     rw [mem_levelTest_single, lt_iff_le_and_ne, and_iff_left hz]
     rfl
 
-lemma box_cap [JetRowThm] (hw : B.mass ≤ w) :
+lemma box_cap (hw : B.mass ≤ w) :
     let x := (root G.p G.X).bareC k c B
     G.arena.AtMost x (G.arena.r x * boxRate D k B w) := by
   rw [G.root_run hw]
@@ -101,8 +101,7 @@ lemma box_cap [JetRowThm] (hw : B.mass ≤ w) :
   rw [G.rank]
   exact G.atMost _ hw (G.bare_bound B hw)
 
-lemma cone_cap [GeometryAPI] [JetRowThm] (hw : B.mass ≤ w) (P : Label E k)
-    {β} (hb : 0 < β) :
+lemma cone_cap [GeometryAPI] (hw : B.mass ≤ w) (P : Label E k) {β} (hb : 0 < β) :
     G.arena.AtMost ((shoot G.p G.X G.i).coneC k c P β B)
       (G.ρ * (menu E C D).cap k B a P β w) := by
   rw [G.shoot_run hw P hb]
@@ -129,7 +128,7 @@ lemma dyad_rate (ha : 0 < a) (hk : 0 < k) :
   apply mul_le_mul_of_nonneg_left _ (pitch_pos k ha).le
   push_cast; nlinarith
 
-variable [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul]
+variable [GeometryAPI] [AngleAPI.{1, 0}]
 
 lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Unary k B a P d β w := by
@@ -148,8 +147,6 @@ lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
   unfold UnaryCharge
   rw [G.rank, inf_comm, G.run_piece R _ hw', hD, ← height_vlabel P' (c := c)]
   exact hw G
-
-variable [AngleAPI.{1, 0}]
 
 lemma menu_grid (ceil : Ceiling E C D) (k : ℕ) (B : Box) (a : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Grid k B a β w := by
@@ -225,11 +222,11 @@ lemma covers (ceil : Ceiling E C D) : Covers C (menu E C D) where
 
 end Bargain
 
-public theorem costsAPI
-    [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul] [AngleAPI.{1, 0}]
-    : CostsAPI where
-  tariff E {C} _ := by
-    obtain ⟨D, h⟩ := exists_ceiling E C
-    exact ⟨_, Bargain.covers h⟩
+/-- One tariff covers all worlds with a given price constant. -/
+public theorem exists_tariff
+    [GeometryAPI] [AngleAPI.{1, 0}] (E : Curve) (C : ℝ) :
+    ∃ t : Tariff E, Covers C t := by
+  obtain ⟨D, h⟩ := exists_ceiling E C
+  exact ⟨_, Bargain.covers h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

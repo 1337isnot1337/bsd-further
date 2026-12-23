@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Lax
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.OverX
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandBasis
 
 /-! # Frames in dimension 0 and 1; goodness of frame sequences
 
@@ -37,10 +38,8 @@ theorem bandFrame_sec : (E.bandFrame n).sec = E.band KB n := by unfold bandFrame
 
 theorem bandFrame_synth : (E.bandFrame n).synth = E.bandSec KB n := by unfold bandFrame; rfl
 
-variable [BandBasis]
-
 theorem bandFrame_basis : (E.bandFrame n).Basis :=
-  Frame.basis_of_injective (BandBasis.injective E KB n)
+  Frame.basis_of_injective (E.bandSec_injective KB n)
 
 theorem bandFrame_proj : (E.bandFrame n).proj = 1 := (E.bandFrame_basis n).proj
 
@@ -55,7 +54,7 @@ theorem bandFrame_coord_bandSec (x : Fin n → KB)
 variable {n}
 
 theorem bandFrame_for (hn : 0 < n) : (E.bandFrame n).For (n • E.theta KB) :=
-  (E.bandFrame_basis n).isFor (E.band_mem KB n) (fun _ hs => BandBasis.surj E KB hn hs)
+  (E.bandFrame_basis n).isFor (E.band_mem KB n) (fun _ hs => E.exists_bandSec KB hn hs)
 
 theorem over_bandSec_iff (x : Fin n → KB) : (E.bandSec KB n x).Over F ↔ ∀ i, x i ∈ F := by
   constructor
@@ -64,7 +63,7 @@ theorem over_bandSec_iff (x : Fin n → KB) : (E.bandSec KB n x).Over F ↔ ∀ 
     intro σ hσ
     have hx := h σ hσ
     rw [twist_bandSec] at hx
-    exact congrFun (BandBasis.injective E KB n hx) i
+    exact congrFun (E.bandSec_injective KB n hx) i
   · rw [← bandFrame_synth]
     exact (E.bandFrame_over n).synth_over
 
@@ -73,7 +72,7 @@ theorem BandBound.loss {E : Curve} {r : RP} {v : Abs r} {K : ℝ} (h : E.BandBou
   nonneg := hK
   sec i := h.single i
   coord _ hs _ hb i := by
-    obtain ⟨x, rfl⟩ := BandBasis.surj E KB (Fin.pos i) hs
+    obtain ⟨x, rfl⟩ := E.exists_bandSec KB (Fin.pos i) hs
     simpa using h.lower hb i
 
 end Curve
@@ -165,8 +164,6 @@ theorem axisFrame_synth (x)
     : (E.axisFrame i n).synth x
       = (E.axis KB color i).comap (((color i).curve E).bandSec KB n x) := by
   rw [axisFrame, Frame.along_synth, bandFrame_synth]
-
-variable [BandBasis]
 
 theorem axisFrame_proj : (E.axisFrame i n).proj = 1 := by
   rw [axisFrame, Frame.along_proj _ (E.axisInsert_axis i), bandFrame_proj]

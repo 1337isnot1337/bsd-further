@@ -58,7 +58,7 @@ private theorem single [UPTheory] [Laws] [Eul.GramTheory]
 
 public theorem unaryTheory [UPTheory] [Laws] [Eul.GramTheory]
     [Coh.NSatTheory] [Coh.ReturnTheory.{0}]
-    [Coh.Limit.Theory.{0}] [Coh.Limit.DiagTheory.{0}] :
+    [Coh.Limit.Theory.{0}] :
     UnaryTheory where
   universal := by
     intro T _ W _ _ _ _ _ _ Y hy r

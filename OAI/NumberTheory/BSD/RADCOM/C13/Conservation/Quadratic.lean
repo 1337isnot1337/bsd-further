@@ -268,15 +268,13 @@ theorem second (h : Flat F X) (hb : b ∈ F.dom) (hx : Step (m ∪ u) x)
 end Engine
 
 /-- Discharge degree expansion from cut calculus. -/
-public theorem expansionService [RuleService] : ExpansionService where
-  expand h pow := by
-    have e := h.engine
-    exact {
-      free := fun hX _ hy => (h.free pow hX).const hy
-      quad := e.quadratic pow
-      mono := fun hh _ hb _ hx => e.q_mono pow hh hb hx
-      cross := fun hX _ hb _ _ _ hp hv => e.cross_eq pow hX hb hp hv
-      second := fun hX _ hb _ hx => e.second pow hX hb hx
-    }
+public theorem Mixed.expansion [Pen.Steps] {T : Tower} [T.Laws]
+    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] {F : Pen T W.C} {m u t}
+    (h : Mixed F m u t) (pow : Powered F m u) : Expansion F m u where
+  free hX _ hy := (h.free pow hX).const hy
+  quad := h.engine.quadratic pow
+  mono hh _ hb _ hx := h.engine.q_mono pow hh hb hx
+  cross hX _ hb _ _ _ hp hv := h.engine.cross_eq pow hX hb hp hv
+  second hX _ hb _ hx := h.engine.second pow hX hb hx
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

@@ -58,15 +58,4 @@ def HasSupply (D₀ : ℕ → ℕ) (b : Blocks) (q : PacketRF W P E) : Prop :=
     ∃ z,
       Sep.CatSep D₀ C ∧ Supplied b q Y F z
 
-class Supplier : Prop where
-  supply
-    {W : Coh} [W.Coords] [W.Scaled]
-    {P : GoodSet} [W.RRegular P]
-    {E : Curve} {D₀ : ℕ → ℕ}
-    (b : Blocks)
-    : Sep.CatSep D₀ W.N
-      → ∃ M, ∀ (d : State W P E),
-        d.Valid 1 → Optimization.Extreme (attainable W P E M) (d.cash M)
-          → HasSupply D₀ b (d.window b.s)
-
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

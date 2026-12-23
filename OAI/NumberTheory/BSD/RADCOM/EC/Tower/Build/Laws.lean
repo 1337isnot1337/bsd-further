@@ -42,7 +42,7 @@ private lemma back (hP : P.Allowed) (hQ : Q.Allowed) (e : P*Q = QMat.diagId I)
     T.pull Q (T.pull P s) = s := by
   rw [T.pull_pull hQ hP, e, T.pull_diagId hI hs]
 
-variable [Curve.WidthRank] [T.CoreBridge] [T.Levels]
+variable [T.CoreBridge] [T.Levels]
 
 private lemma nonneg_diag (hd : W.Diagonal) (ha : a ∈ T.H W) (hne : a ≠ 0) :
     0 ≤ W := by

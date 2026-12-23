@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Deck
 public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
 import OAI.NumberTheory.HeckeWeil.AR.Sun
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.OrdersProof
 
 /-!
 # Edge budgets: excess from sending prices
@@ -358,7 +359,7 @@ private lemma floor {a} (ha : a ∈ s.pool r.deck) {V}
   rw [excess] at pay
   linear_combination pay + a1 + a2 + c + loss - gap_eq V U
 
-private lemma attach [Bins] {V} (v : s.Light V) :
+private lemma attach {V} (v : s.Light V) :
     s.Light (s.peak r.deck z ⊔ V) ∧
       s.bill M (s.peak r.deck z ⊔ V) ≤
         s.bill M V + gap (s.peak r.deck z) V + s.weight r.todo * N s.n ^ (-0.27:ℝ) := by
@@ -381,7 +382,7 @@ private lemma attach [Bins] {V} (v : s.Light V) :
   · unfold peak
     linear_combination c + loss
 
-lemma upper [Bins] [Orders] (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
+lemma upper (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
     s.Light (s.peak r.deck z ⊔ s.hcut p.test u) ∧
       s.bill M (s.peak r.deck z ⊔ s.hcut p.test u) ≤
         β⁻¹ * (∫ t in u..u+β, gap (s.peak r.deck z) (s.hcut r.test t)) +
@@ -397,7 +398,7 @@ lemma upper [Bins] [Orders] (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
     sup_inf_self, gap_inf] at add
   have bp' : 0 < β := (one_div_pos.mpr h.np).trans_le bp
   have lr : u ≤ u+β := le_add_of_nonneg_right bp'.le
-  have o := Orders.hits s h good.toUsable hz
+  have o := h.hitOrders good.toUsable hz
   have pay := h.excess_level e.carry e.pos (inv_nonneg.mpr bp'.le) v l lr
     (fun b hb => (gap_integral_compare Y (s.H r.test) (s.H b) lr).trans
       (add_le_add le_rfl (o.order _ _ (h.unit_cap good.cap)
@@ -495,7 +496,7 @@ private lemma raise {a} (ha : a ∈ s.pool p.deck)
   linear_combination K s.n s.j i * (pay + c + nz) + loss +
     (mul_le_mul_of_nonneg_right target (gap_nonneg V U))
 
-lemma raise_peak [Bins] (ok : s.Sound p) {U} (l : s.Light U)
+lemma raise_peak (ok : s.Sound p) {U} (l : s.Light U)
     (incl : s.peak r.deck z ≤ U) :
     s.Light (s.peak p.deck (z+d) ⊔ U) ∧
       discount s.n * d * gap (s.peak p.deck (z+d)) U +

@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch
+public import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Coords
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
+public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.KernelPart
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Rational
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.RatMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Linear
@@ -267,9 +270,19 @@ lemma comap_eq {C : Sheet} {f g p : C.Arr} {x : C.Cut}
       comap_inf, comap_full ha, inf_eq_left.mpr (comap_le_full ..)]
   rw [← h hf, ← h hg, e]
 
-public theorem service : SpectralSwitch := by
-  constructor
-  intro W _ ι _ A Y ha hd hn k hp c cost n d comm ord
+/-- Commuting endomorphisms of 2-power order on a neutral `Y` can be switched between the
+cells of a kernel partition of `A` by one rational map of small pole. -/
+public theorem spectral_switch {W : Coh} [W.Coords] {ι : Type*} [Finite ι]
+    {A Y : W.C.Ob} (ha : W.Bundle A) (hd : 0 ≤ W.d A) (hn : W.Neutral Y)
+    {k : ι → W.G.Cut} (hp : KernelPart ⊥ (W.η.ob A).full k)
+    {c : ℝ}
+    (cost : ∀ S, W.Reg A (kerSet (W.η.ob A).full k S) ∧
+      W.qdeg A (kerSet (W.η.ob A).full k S) ≤ c)
+    {n : ℕ} {d : ι → Y.End} (comm : ∀ i j, Commute (d i) (d j))
+    (ord : ∀ i, d i ^ (2 ^ n : ℕ) = 1) :
+    ∃ f, W.Rational (A * Y) (A * Y) f ∧ W.pole (A * Y) (A * Y) f ≤ 2 * n * c * W.r Y ∧
+      ∀ i ⦃x : W.G.Cut⦄, k i * (W.η.ob Y).full ≤ x →
+        f.comap x = ((W.η.ob A).id * W.η.arr (d i).arr).comap x := by
   let r (i) := (W.η.ob A).proj (k i)
   let P (p : Y.End) := ∃ f, W.Rational (A * Y) (A * Y) f ∧
     W.pole (A * Y) (A * Y) f ≤ 2 * n * c * len (W.η.arr p.arr).im ∧

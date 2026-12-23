@@ -139,41 +139,7 @@ theorem after_before {Z} (h : Z ∈ f.arc) {M} (hp : (f.before Z M).PosDef) :
   have h3 := (f.H_pos h).inv_mul
   hblock
   simp only [qmat_simp, QMat.mul_assoc, h2, h3, QMat.mul_assoc_of_eq h3]
-  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · have : (1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))) = 1 := by
-      field_simp [hc]
-    trans (M.mat + (-1 + (1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) •
-        (S.B * ((f.H Z).mat * S.B.adj)))
-    · module
-    · rw [this, neg_add_cancel, zero_smul, add_zero]
-  · have hs1 : -2 * f.c + -((1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) = 0 := by
-      field_simp [hc]; ring
-    have hs2 : (1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))) = -2 / f.c := by
-      field_simp [hc]; ring
-    trans ((-2 * f.c + -((1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))))) •
-        ((f.H Z).mat * S.B.adj) +
-        ((1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) • S.B.adj)
-    · module
-    · rw [hs1, hs2, zero_smul, zero_add]
-  · have hs1 : -2 * f.c + -((1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) = 0 := by
-      field_simp [hc]; ring
-    have hs2 : (1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4)) = -2 / f.c := by
-      field_simp [hc]; ring
-    trans ((-2 * f.c + -((1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))))) •
-        (S.B * (f.H Z).mat) +
-        ((1 / 2 : ℝ) * (-2 * f.c) * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4))) • S.B)
-    · module
-    · rw [hs1, hs2, zero_smul, zero_add]
-  · have ha : (1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4)) = 4 * (f.c ^ 2)⁻¹ := by ring
-    have hb : (4 : ℝ) - 2 * ((1 / 2) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) = -4 := by
-      field_simp [hc]; ring
-    have hc0 : -(4 * f.c ^ 2) + (1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))) = 0 := by
-      field_simp [hc]; ring
-    trans (((1 / 2 : ℝ) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4))) • (f.H Z)⁻¹.mat +
-        ((4 : ℝ) - 2 * ((1 / 2) * 4 * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))))) • (1 : QMat D D) +
-        (-(4 * f.c ^ 2) + (1 / 2 : ℝ) * (4 * f.c ^ 2) * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) • (f.H Z).mat)
-    · module
-    · rw [ha, hb, hc0, zero_smul, add_zero]; module
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> match_scalars <;> field_simp <;> ring
 
 
 theorem res_le {Z} (h : Z ∈ f.arc) : f.res Z ≤ 1 := by
@@ -286,18 +252,7 @@ theorem after_link {Z} (h : Z ∈ f.arc) (ω) (x : QCol D) :
     have hhi : (f.H Z).mat * (f.H Z)⁻¹.mat = 1 := (f.H_pos h).mul_inv
     hblock
     simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hhi]
-    constructor
-    · trans ((1 + f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c)))) • (S.B * x))
-      · module
-      · rw [show (1 : ℝ) + f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (-2 * f.c))) = 0 by
-          field_simp [hc]; ring, zero_smul]
-    · trans ((2 * f.c - f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2)))) • x +
-          (f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4))) • ((f.H Z)⁻¹.mat * x))
-      · module
-      · rw [show 2 * f.c - f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * (4 * f.c ^ 2))) = 0 by
-            field_simp [hc]; ring,
-          show f.c * ((f.c ^ 2)⁻¹ * ((1 / 2) * 4)) = 2 / f.c by field_simp [hc]; ring,
-          zero_smul, zero_add]
+    constructor <;> match_scalars <;> field_simp <;> ring
   dsimp only [d]
   exact aux
 

@@ -2,13 +2,15 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Moves
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Moves
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.MapTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
+import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.First
 
 /-!
 # Promotion: from synthetic wall supply to hybrid markers
@@ -156,7 +158,7 @@ theorem promoted [C.Biexact] (has : HasSpectator T b.l b.r Y) (fac : Facility W 
 end
 
 /-- Promote an extreme state using its synthetic wall supply. -/
-public theorem promotion [UPTheory] [C05.Coupling] [First]
+public theorem promotion [UPTheory] [C05.Coupling] [WallFreezeTheory]
     (T : Tower) [T.Laws] [T.CouplingInput]
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
     {ctrl : Controls E} {D₀ : ℕ → ℕ} {b : Blocks} {q : PacketRF W P E}
@@ -169,7 +171,7 @@ public theorem promotion [UPTheory] [C05.Coupling] [First]
   have p : Pairable b.z b.l :=
     ⟨b.z_disj.mono_right b.left, b.z_card,
       fun _ _ hi hj => (b.z_color _ hi).trans (b.color_eq _ (b.left hj)).symm⟩
-  exact promoted hs (First.transfer p (b.z_disj.mono_right b.right)
+  exact promoted hs (hasSpectator p (b.z_disj.mono_right b.right)
     b.disj b.sub hs.std ext) fac
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Transfer

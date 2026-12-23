@@ -54,7 +54,7 @@ def pour (n : ℕ) (s : TPM.Sample B u v) (x : XCfg D.S K α) : ℝ :=
 /-- Ticket = mean of sample limits. -/
 def bill (n : ℕ) (v : Flavor K) (x : XCfg D.S K α) : ℝ := (T.mean v).avg fun s => pour M n s x
 
-variable [TPM.Buckets] [Nonempty α] {x : XCfg D.S K α} {n : ℕ} (hn : 0 < n)
+variable [Nonempty α] {x : XCfg D.S K α} {n : ℕ} (hn : 0 < n)
 include hn T
 
 private lemma envelope (hx : x.Valid) (v : Flavor K) :

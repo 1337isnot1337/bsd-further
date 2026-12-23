@@ -60,15 +60,6 @@ end Mixed
 
 def kappa (β : Beta) : Bool → ℝ := (Two.blocks β).κ
 
-class Supply : Prop where
-  inputs
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {β} {l : Filter ℕ} {A : ℕ → StageA C}
-    : StageA.ValidSeq β l A
-      → ∃ m : ∀ n, Mixed (A n),
-        (∀ n, (m n).Valid) ∧ (∀ n, (m n).JointGood β) ∧ Input l (kappa β) (fun n => (m n).frame β)
-
 end CAL
 
 end OAI.NumberTheory.BSD.RADCOM.C11

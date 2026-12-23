@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableUpper
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Local
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
@@ -164,7 +165,7 @@ private theorem mask_induction (A : Box) (good : Set (Z G) → Prop) (hδ : 0 < 
     (gx _ (hm.inter hx) inter_subset_right)
     (gy _ (hm.diff hx) (fun _ hz => (sub hz.1).resolve_left hz.2))
 
-variable [EvalTheory] [KernelTheory] [LocalTheory] {R : Rotation (W.evalBase S) G}
+variable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
 include hr hc
 

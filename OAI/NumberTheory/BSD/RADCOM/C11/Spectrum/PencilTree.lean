@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Scalar
-public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Pencil
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -82,7 +82,7 @@ private theorem tree (B : BiDir) (a : Channel I)
   exact .split (f.plus law f) (g.plus law g) (h.plus h) (t false) (t true)
 
 public theorem tree_good
-    [HiddenEI]
+    [Energy.GradedEI.{1}]
     (h : D.Centered)
     (B : BiDir) (a : Channel I) (X : β.Form (I × Fin 2))
     (pd : X.PD) (small : ∀ i, (((D.c.phase q).lat (D.leaf B a i)).test X).Small)

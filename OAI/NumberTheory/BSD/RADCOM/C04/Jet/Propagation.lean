@@ -141,7 +141,7 @@ private lemma index {M d : ℝ} (hM : 0 < M) {m : ℕ} {j k : Fin m}
   rw [← mul_div_assoc, div_le_iff₀ hM]
   linarith
 
-lemma Germ.turn_bound [RowContact] (h : p.Germ v) (hP : ∀ j, P j ∈ E.rational T.K)
+lemma Germ.turn_bound (h : p.Germ v) (hP : ∀ j, P j ∈ E.rational T.K)
     (hQ : ∀ j, Q j ∈ E.rational T.K) (e : ∀ j ≠ i, P j = Q j)
     (hc : 0 < c i) {σ : Emb KB (some v.1)}
     (contact : E.contact (Emb.av σ) (P i - Q i) = l) (hl : 0 ≤ l)
@@ -157,7 +157,7 @@ lemma Germ.turn_bound [RowContact] (h : p.Germ v) (hP : ∀ j, P j ∈ E.rationa
   · simp [he,Real.exp_nonneg]
   obtain ⟨hx,hxy,eq⟩ := p.turn_cases v.1 e _ k x y he
   rw [eq]
-  apply (RowContact.entry E (hP i) (hQ i) h.good (by simp) (Emb.av σ) ..).trans
+  apply (E.jetRows_entry_le (hP i) (hQ i) h.good (by simp) (Emb.av σ) ..).trans
   rw [Real.exp_le_exp, contact, neg_mul, neg_mul, neg_le_neg_iff]
   rw [div_right_comm, ← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ (n_pos_real k)] at hk
   apply hk.trans
@@ -215,8 +215,7 @@ lemma sweep [AngleAPI.{1,0}] (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
 
 variable [AngleAPI.{1, 0}]
 
-lemma contact_ray [RowContact] (hw : Wide v.1 z w B)
-    (ha : a ∈ Icc 0 B.h)
+lemma contact_ray (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
     (hP : ∀ j, P j ∈ E.rational T.K) (hQ : ∀ j, Q j ∈ E.rational T.K)
     (e : ∀ j ≠ i, P j = Q j)
     {σ : Emb KB (some v.1)} (ext : T.Extends v g σ)
@@ -288,7 +287,7 @@ lemma cross_ray (hA : Wide v.1 z w A) (hB : Wide v.1 z w B)
     exact hz
   · exact e
 
-variable [JetRowThm] {P Q : Labels T E ι} {C D : Set T.Color}
+variable {P Q : Labels T E ι} {C D : Set T.Color}
 
 lemma compare (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
     (hP : Named T P) (hQ : Named T Q) (hc : 0 ≤ c)
@@ -330,8 +329,7 @@ lemma cross (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
   exact h.cross_ray hA hB ha hs.le hst ht e
     (hZ.le.trans (hz (ha.1.trans hs))) _ c g
 
-lemma contact [RowContact] (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w)
-    (e : A.band = B.band)
+lemma contact (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 ≤ w) (e : A.band = B.band)
     (hP : Named T P) (hQ : Named T Q) (hc : 0 ≤ c) (hs : s ≤ B.h)
     (same : ∀ g ∈ C, ∀ j ≠ i, P g j = Q g j)
     (ct : ∀ g ∈ C, ∃ σ : Emb KB (some v.1),

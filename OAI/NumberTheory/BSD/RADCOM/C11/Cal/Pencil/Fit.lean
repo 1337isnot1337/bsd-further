@@ -19,7 +19,8 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR Filter
 
 def loss : ℝ := 2 * (thetaCost : ℝ) ^ 2 + 1
 
-private def Prices (K γ K' : ℝ) (N : ℕ) : Prop :=
+/-- `b` and `c` price errors in degree and time so that bounds with `K` give bounds with `K'`. -/
+def Prices (K γ K' : ℝ) (N : ℕ) : Prop :=
   ∀ (n : ℕ),
     0 < n
       → ∀ (ε : ℝ),
@@ -32,7 +33,7 @@ private def Prices (K γ K' : ℝ) (N : ℕ) : Prop :=
                   → w + c * t - b * (loss * d + 2) ≤ w' - b * d' + c * t'
                   → γ / 2 ≤ w' ∧ d' ≤ (K') ^ 2 ∧ -(K' * (ε + 1 / Real.sqrt n) * Real.sqrt n) ≤ t'
 
-private theorem prices {K γ : ℝ} (hK : 1 ≤ K) (hγ : 0 < γ)
+theorem prices {K γ : ℝ} (hK : 1 ≤ K) (hγ : 0 < γ)
     : ∃ (K' : ℝ) (N : ℕ), K ≤ K' ∧ Prices K γ K' N := by
   have hl : 0 ≤ loss := by unfold loss; positivity
   let D := loss * K ^ 2 + 3 + K
@@ -97,10 +98,10 @@ private lemma size_le (hrk : A.W.rk = 1) {y : A.W.Flag} {L} (hcap : InCap (-L) L
   have e : rate A.W.Flag = 1 := (total_obj (X := A.W.Flag)).symm.trans hrk
   simpa only [e, Real.sqrt_one, mul_one] using hcap.size_le_sqrt
 
-variable [C.Ab] [C.Rectangle] [SectionBasic] [SectionPencil]
+variable [C.Ab] [C.Rectangle] [C11EC.CodeFacts]
 variable {A} {K γ K' : ℝ} {N : ℕ} {β : Beta} {ε : ℝ}
 
-private lemma choose (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)
+theorem exists_bounds (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)
     (h : A.Valid β K γ ε) {c} (hc : Reels A c) (hw : Cover A) :
     ∃ m : Mixed A, m.Valid ∧
       (N ≤ A.n → m.Bounds K' (γ/2) (K' * (ε + 1 / Real.sqrt A.n))) := by
@@ -148,19 +149,5 @@ private lemma choose (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)
     exact (le_div_iff₀ hn).mp w
 
 end
-
-/-- Selection from local compatibilities. -/
-theorem selection
-    [SectionBasic] [SectionPencil]
-    (h : ∀ {C : Sheet} [C.Ab] [C.Linear KB] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle]
-        [C.Biexact] [C.ProductLength] [C.Compatible KB] {A : StageA C} {β : Beta} {K γ ε},
-      A.Valid β K γ ε → Cover A ∧ ∃ c, Reels A c)
-    : Selection where
-  choose K γ hK hγ := by
-    obtain ⟨K', N, hK', hp⟩ := prices hK hγ
-    refine ⟨K', N, hK.trans hK', ?_⟩
-    intro _ _ _ _ _ _ _ _ _ _ _ _ _ hε hA
-    obtain ⟨hw, c, hc⟩ := h hA
-    exact choose hK' hp hε hA hc hw
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL.Pencil

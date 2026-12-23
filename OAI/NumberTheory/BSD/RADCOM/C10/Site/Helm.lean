@@ -10,6 +10,8 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Cost
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.SmoothModel
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Service
 
 /-!
 # Driving a variation on a permanent-kernel interval
@@ -25,12 +27,12 @@ namespace Stage
 variable {Ω : Samples} {D : Type} {a : C → D}
 variable (S : Stage s Ω a)
 
-theorem h_of_flat [s.Law] [s.FirstVar] {Z} (hZ : Z ∈ S.dom) (T : S.Tpl)
+theorem h_of_flat [s.Law] {Z} (hZ : Z ∈ S.dom) (T : S.Tpl)
     (ht : ∀ᶠ W in 𝓝 Z, S.ρ W T = S.ρ Z T) (x) : S.h Z x T = 0 := by
   apply le_antisymm (S.h_nonpos hZ x T)
   by_contra! hn
   obtain ⟨r,hr,hr0⟩ := exists_between hn
-  have h := S.slope_upper hZ T (fun _ : Unit => x) (r := r) (by simpa)
+  have h := S.slope_upper (fun _ : Unit => x) hZ T (r := r) (by simpa)
   simp only [Fintype.sum_unique] at h
   have he : Tendsto (fun t : ℝ => Z + t • x.cov) (𝓝[>] 0) (𝓝 Z) := by
     apply tendsto_nhdsWithin_of_tendsto_nhds
@@ -43,7 +45,7 @@ end Stage
 
 namespace EndAt
 variable {Ω : Samples} {D : Type} {a : C → D} {S : Stage s Ω a}
-variable [s.Law] [s.FirstVar]
+variable [s.Law]
 variable {K T : S.Tpl} {Z M} (e : EndAt S K T Z M) (hZ : Z ∈ S.dom)
 include e hZ
 omit [Fintype C] in
@@ -170,8 +172,6 @@ theorem steady.flat (n : Air) {Z} (hz : Z ∈ (n.showAt C Y).dom) :
   ((n.showAt C Y).isOpen_dom.eventually_mem hz).mono fun _ hw =>
     (ht.rank n hw).trans (ht.rank n hz).symm
 
-variable [s.FirstVar]
-
 theorem steady.F_zero {S} (h : S ∈ region C) (x : QCol C) {t r : ℝ} (ht' : 0 ≤ t) (hr : 0 ≤ r) :
     T.F (X S) (B C * x) t r = 0 := by
   let D := dry.showAt C Y
@@ -213,7 +213,7 @@ variable {Y : s.N.Ob}
 def Air.helm (n : Air) (T : Term s (P C) Y) (η : ℝ) (Z : HMat C) : HMat C :=
   Classical.epsilon fun M => EndAt (n.showAt C Y) (T.erode η) T Z M
 
-variable (n : Air) [s.Law] [s.FirstVar] [s.OfSky] [s.Calib]
+variable (n : Air) [s.Law] [s.OfSky] [s.Calib]
   {T : Term s (P C) Y} {η : ℝ} (ht : T.steady) (hp : 0 < η) (hl : η ≤ 1)
 include ht hp hl
 
@@ -245,7 +245,7 @@ theorem Air.atHelm {Z} (hz : Z ∈ (n.showAt C Y).dom) :
       rw [Stage.mass,e]
     · rw [Stage.mass, zero_smul, add_zero]
 
-omit ht hp hl [s.FirstVar] [s.OfSky] [s.Calib] in
+omit ht hp hl [s.OfSky] [s.Calib] in
 theorem Noise.deriv_mass (n : Noise) (T : Term s (P C) Y) (η) {Z}
     (hz : Z ∈ (n.showAt C Y).dom) (i : C) :
     HasDerivAt (fun t : ℝ => (n.showAt C Y).mass (T.erode η) T (Z + t • axis i))

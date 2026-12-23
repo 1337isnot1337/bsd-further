@@ -111,10 +111,5 @@ structure Sale (f : Filter ℕ) (m : ℕ → Menu) (a : ℝ) (K : ℕ) (l : ℕ 
   cube (n r i) : |(l n).c r i| ≤ K
   corners (r) : Tendsto (fun n => (l n).avg fun i => (K - |(l n).c r i|) ^ 2) f (𝓝 0)
 
-class Closing : Prop where
-  sell {f : Filter ℕ} {m : ℕ → Menu} {P : ℕ → Lot → Time → Prop} {a : ℝ}
-    : f ≤ atTop → Input f m → (∀ n, (m n).Open (P n)) → 0 < a
-      → ∃ K l t, (∀ n, P n (l n) (t n)) ∧ Sale f m a K l t
-
 end Market
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

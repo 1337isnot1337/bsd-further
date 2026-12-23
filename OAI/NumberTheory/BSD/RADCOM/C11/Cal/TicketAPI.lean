@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Ticket
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.World.RawTest
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Twist
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
@@ -114,7 +115,7 @@ lemma Valid.vh_smul (q : ℝ) (x) :
 
 end
 
-variable [C.Ab] [SectionBasic]
+variable [C.Ab] [C11EC.CodeFacts]
 
 lemma d_base (y) : (p.d y).EBase :=
   D.g.price_base _ (p.test_nonneg _)

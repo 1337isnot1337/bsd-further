@@ -93,7 +93,7 @@ lemma predict_axis (t i c) {n : ℕ} (hn : b ≤ n) {f}
     eval_project (P.secMat (anchor i c) (dir i) (n • theta) n) (sel {t})
       (fun j z => (pred i c n hn j t z S).mem) (hf S)⟩
 
-variable [GaugeOp.SecService] [D.Ranked]
+variable [C11EC.PathFacts] [D.Ranked]
 include hb
 section
 variable {d : Size} (hd : ∀ i, b ≤ d i)
@@ -109,7 +109,7 @@ lemma predict_plane (t) {f}
   let S := R.image g
   have hi : ∀ x ∈ R, g x ∈ S := fun _ => Finset.mem_image_of_mem _
   rw [← rect_pull, ← rect_dir, ← sel_pack W f g hi]
-  exact ((GaugeOp.SecService.surf P).surf_path
+  exact (P.surfLaw.surf_path
     (isMat_thetaMat (rect_symm d)) (rect_pos (fun j => hb.one_le.trans (hd j)))
     (anchor i c) (dir i) (dir_prim i) (fun x : R => (⟨_,hi _ x.prop⟩ : S))
     (fun _ => rfl)).1 (Arr.mem_map.mpr ⟨_,hf S,rfl⟩)
@@ -123,7 +123,7 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
   obtain ⟨x,hx,rfl⟩ := Arr.mem_map.mp hy
   let S := R.image (pathT a w)
   have hi : ∀ j ∈ R, pathT a w j ∈ S := fun _ => Finset.mem_image_of_mem _
-  have on := ((GaugeOp.SecService.surf P).surf_path
+  have on := (P.surfLaw.surf_path
     (isMat_thetaMat (rect_symm d)) (rect_pos (fun i => hb.one_le.trans (hd i)))
     a w hw (fun x : R => (⟨_,hi _ x.prop⟩ : S)) (fun _ => rfl)).2 hp
   rw [adj, ← on] at hx

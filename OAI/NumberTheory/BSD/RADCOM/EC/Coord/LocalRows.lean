@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Round
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Transport
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
@@ -231,8 +232,7 @@ One scale, and seat-wise rows. The scalar is selected from
 the gauge; the operators over F are chosen per seat; monomial
 coordinates give actual row entries via the bands.
 -/
-public theorem families [CubeLaw] [BandAPI] (E : Curve)
-    : ∃ C : ℝ,
+public theorem families (E : Curve) : ∃ C : ℝ,
       0 ≤ C
         ∧ ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ,
           0 ≤ D
@@ -241,7 +241,7 @@ public theorem families [CubeLaw] [BandAPI] (E : Curve)
                 → ∃ τ,
                   Scale F S P n τ ∧ ∀ i < n, ∃ u : Seat F → Fin n → KB, Family F P τ i C D 1 u := by
   obtain ⟨C, hC, mono⟩ := mono_plus_five E
-  obtain ⟨B, hB, band⟩ := BandAPI.bound E
+  obtain ⟨B, hB, band⟩ := E.exists_bandBound
   obtain ⟨K, hK, tr⟩ := transport E
   refine ⟨C, hC, fun F S => ?_⟩
   obtain ⟨D, hD, sc⟩ := scale E F S hK hB.le

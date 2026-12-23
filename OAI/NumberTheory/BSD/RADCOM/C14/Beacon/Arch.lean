@@ -65,11 +65,4 @@ structure Fold.For (P : Fold W σ) (Z : σ → Zone none) : Prop
         (∀ j, x (D.parent j) ≤ y j ∨ D.op j ⊚ redArr W f = (red W T).zero (red W L)) →
         ∀ s, (P A x).cut s * (W.Harr f).im ≤ F.cut (s - t)
 
-class Arch : Prop where
-  fold {W : Coh} [W.Zonal] {σ : Type} [Fintype σ] [Nonempty σ]
-    (Z : σ → Zone none)
-    (orth : Pairwise (Function.onFun Disjoint Z))
-    (sup : Finset.univ.sup Z = ⊤) :
-    ∃ P : Fold W σ, P.For Z
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Beacon

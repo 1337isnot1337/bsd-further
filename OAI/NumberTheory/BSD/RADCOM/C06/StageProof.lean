@@ -8,13 +8,17 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputTask
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
+public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
+import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.AlignProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Synthesis
 
 namespace OAI.NumberTheory.BSD.RADCOM.C06
 
 public theorem stage
     [Sheet.UPTheory] [Coh.NSatTheory] [C05.CouplingInputTheory] [Transfer.Service]
-    [PacketRF.VMarkSeed] [Paired.Theory] [SplittingTheory] [Ori.Orientation]
+    [PacketRF.VMarkSeed] [Paired.Theory] [SplittingTheory]
+    [SF.JointTheory] [Pen.Laws] [Pen.WordService]
     : Stage where
   build T _ _ _ W P _ _ _ _ _ _ _ sep input := by
     obtain ⟨_, sep⟩ := sep
@@ -22,7 +26,7 @@ public theorem stage
     have := Coh.NSatTheory.sat W
     have := SplittingTheory.splitting W
     constructor
-    · apply Ori.Orientation.tests
+    · refine Ori.tests_of_anchors _ _ (Ori.anchors_of_seed _ _ ?_)
       refine Paired.Theory.seed T W P (fun h => (input h).1) ?_
       intro h y _ hy
       obtain ⟨good, K, q, hK, hq⟩ := input h

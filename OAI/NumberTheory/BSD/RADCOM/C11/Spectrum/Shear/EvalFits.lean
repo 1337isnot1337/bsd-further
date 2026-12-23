@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Fits
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
@@ -68,7 +68,6 @@ lemma Good.exists_scored_copies (h : P.Good c q F)
     ha.measurable (fun _ => ha)
 
 theorem Good.sandwich
-    [Label.Sandwich.API]
     (h : P.Good c q F) (hz : ∀ E, P.Centralizes (J.event E)) (hi : J.Integral c F)
     (hs : ∀ i, s.part i = W)
     {e} (he : P.Frame U e)

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Probe
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Scalar
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 
@@ -197,7 +197,6 @@ private lemma pd (he : W.mat = QMat.ofInt B) (h : BinPos B) : W.PosDef := by
   exact smul_nonneg (inv_nonneg.mpr hb.le) (add_nonneg (QMat.sq_nonneg _)
     (smul_nonneg hd.le (QMat.sq_nonneg _)))
 
-variable [Curve.RR]
 variable {φ : KB →+* F} {L : Line (surf.base φ)} (h : Wide φ L B)
 include h
 
@@ -230,7 +229,7 @@ lemma indefinite (hn : B.det < 0) :
 
 end Wide
 
-lemma IsMat.pos [Curve.RR] {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B) :
+lemma IsMat.pos {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B) :
     L.Acyclic ∧ Module.finrank KB (L.H 0) = B.det.toNat :=
   (h.wide (.id KB)).pos hp
 

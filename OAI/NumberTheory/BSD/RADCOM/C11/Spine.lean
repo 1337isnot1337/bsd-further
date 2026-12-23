@@ -2,14 +2,12 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C11.Installer
-public import OAI.NumberTheory.BSD.RADCOM.C11.World.GuardService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Stage
-public import OAI.NumberTheory.BSD.RADCOM.C11.CToE
+public import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeService
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Step
@@ -19,10 +17,12 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Real
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Seal
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Neutral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
+public import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Provider
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
-open Sheet Diag Filter
+open Sheet Coh Diag Filter
 
 private theorem validCenter
     {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Linear KB] [C.Complete]
@@ -33,11 +33,10 @@ private theorem validCenter
   ei q A := by simpa [Energy.Euler.amp, Energy.Euler.word] using hv.ei q A
 
 theorem stage
-    [Installer] [GuardService.{1}] [AtoB]
-    [PowerService] [PowerGradeService] [Energy.GradedEI.{1}] [UPTheory]
-    [PadTheory.{1}] [Deg.CompareGrade.{1}] [Deg.MatrixLimitService.{0}]
-    [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}]
-    [GradeStepTheorem] [OpStepTheorem] [CToE]
+    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [UPTheory]
+    [PadTheory.{1}] [Deg.MatrixLimitService.{0}] [Energy.GradedEI.{1}] [Clearance]
+    [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FrameBridge.Extraction.{1}]
+    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts]
     [BareTheory.{1}] [Coh.ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]
     : Stage where
   realize
@@ -53,8 +52,8 @@ theorem stage
       {_}
       hA hg := by
     have hu := FreeUl.le_atTop u
-    obtain ⟨S, s, P, _, hv, hg', hp⟩ := AtoB.produce hu (r.worldGuard_valid β) (hA.mono hu) hg
-    obtain ⟨hu', D, _, _, _, _, M, N, ν, R, r', _, _, hr, _, _, hf⟩ := Installer.install r u
+    obtain ⟨S, s, P, _, hv, hg', hp⟩ := CAL.exists_samples hu (r.worldGuard_valid β) (hA.mono hu) hg
+    obtain ⟨hu', D, _, _, _, _, M, N, ν, R, r', _, _, hr, _, _, hf⟩ := exists_outerLimit r u
     refine ⟨_, _, hu', D, inferInstance, inferInstance, N, inferInstance, inferInstance, r', ?_⟩
     -- Both limits live on the link of the same graded objects.
     obtain ⟨E, hE⟩ := hv.world
@@ -74,10 +73,10 @@ theorem stage
     let w : Step M.g β := ⟨link, v, z, E⟩
     have hw : w.Valid s :=
       ⟨hE, unc, validCenter cen hm.nonpos, h₂.cx, h₁.toLink, h₂.toLink⟩
-    obtain ⟨l, hl⟩ := GradeStepTheorem.exists_label hu hv hw
-    obtain ⟨A, p, Q, hq⟩ := OpStepTheorem.exists_op hu hv hw hp hl
+    obtain ⟨l, hl⟩ := exists_gradeStep hu hv hw
+    obtain ⟨A, p, Q, hq⟩ := exists_opStep hv hw hp hl
     have : NeZero (4 * a) := ⟨by omega⟩
-    obtain ⟨e, he⟩ := CToE.exists_frames hu hv hw hl hq ha hb (Fintype.card_fin (4 * a))
+    obtain ⟨e, he⟩ := exists_frames hu hv hw hl hq ha hb (Fintype.card_fin (4 * a))
     have := outDescent_const δ N
     obtain ⟨p, hp⟩ := hpad
     exact Ferry.calibration hw.cen hm hp hq.rich he

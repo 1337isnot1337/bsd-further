@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.AlgebraTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Defs
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.RectLimit
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
@@ -16,6 +16,32 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Ob Arr Filter Topology
 
 namespace Kernel
+
+public section
+
+variable {W : Coh} {G : QGroup}
+
+/-- Algebraic API for diagonals between basic tapes. -/
+structure DiagAlgebra (T S : Kernel W G) : Prop where
+  diag_le (P : Profile G) :
+    T.diag S P ≤ (W.η.ob (T.obj*S.obj)).full
+  diag_zero :
+    T.diag S 0 = (W.η.ob (T.obj*S.obj)).full
+  swap (P : Profile G) :
+    ((W.η.ob T.obj).swap (W.η.ob S.obj)).map (T.diag S P) = S.diag T P.rev
+  tendsto {p : ℕ → Profile G} {P : Profile G} (hp : ∀ n, (p n).Lsc)
+      (hm : Monotone p) (hl : ∀ z, Tendsto (fun n => p n z) atTop (𝓝 (P z))) :
+    Tendsto (fun n => T.diag S (p n)) atTop (𝓝 (T.diag S P))
+  map_iso {T' S' : Kernel W G} (hT' : T'.Basic) (hS' : S'.Basic) {f g : W.G.Arr}
+      (hf : f :ₒ W.η.ob T.obj ⟶ W.η.ob T'.obj) (hi : f.Iso)
+      (hk : ∀ P, f.map (T.ker P) = T'.ker P)
+      (hg : g :ₒ W.η.ob S.obj ⟶ W.η.ob S'.obj) (hj : g.Iso)
+      (hl : ∀ P, g.map (S.ker P) = S'.ker P) (P : Profile G) :
+    (f * g).map (T.diag S P) = T'.diag S' P
+  amplify (A : W.C.Ob) (P : Profile G) :
+    (T.amplify A).diag S P = (W.η.ob A).full * T.diag S P
+
+end
 
 variable {W : Coh} [W.Metric] {G : QGroup}
 variable {T S : Kernel W G} (hT : T.Basic) (hS : S.Basic)
@@ -61,7 +87,7 @@ private theorem continuous_diag
     exact (show U ≤ T.diag S (p n) from ciInf_le (by bddDefault) n).trans (T.diag_le_rect S hn)
 
 /-- Proof of algebraic properties. -/
-private theorem algebra [W.Strict] : T.DiagAlgebra S := by
+public theorem Basic.diag [W.Strict] : T.DiagAlgebra S := by
   have rect_le (F H : Profile G) : T.rect S F H ≤ ((W.η.ob T.obj) * (W.η.ob S.obj)).full :=
     cross_le_full (hT.ker_le _) (hS.ker_le _)
   have diag_le (P : Profile G) : T.diag S P ≤ (W.η.ob (T.obj * S.obj)).full := by
@@ -85,14 +111,14 @@ private theorem algebra [W.Strict] : T.DiagAlgebra S := by
       have r' := r.rev
       rw [Profile.rev_rev] at r'
       exact map_mono _ (T.diag_le_rect S r')
-    · conv_rhs => rw [diag]
+    · conv_rhs => rw [Kernel.diag]
       rw [(iso_swap ..).mono.map_iInf]
       apply le_ciInf
       intro b
       rw [e]
       exact S.diag_le_rect T b.rect.rev
   · intro T' S' _ _ f g hf hi hk hg hj hl P
-    rw [diag, (hi.mul hj).mono.map_iInf, diag]
+    rw [Kernel.diag, (hi.mul hj).mono.map_iInf, Kernel.diag]
     apply iInf_congr
     intro b
     have e :=
@@ -100,7 +126,7 @@ private theorem algebra [W.Strict] : T.DiagAlgebra S := by
     rw [hf.src, hf.tgt, hg.src, hg.tgt, hk, hl] at e
     exact e
   · intro A P
-    rw [diag, diag, Cut.mul_iInf_cut le_rfl (fun _ => rect_le ..)]
+    rw [Kernel.diag, Kernel.diag, Cut.mul_iInf_cut le_rfl (fun _ => rect_le ..)]
     apply iInf_congr
     intro b
     rw [rect, Coh.cyl, amplify_ker, amplify_obj, W.η.ob_mulT, ← cross_bot_left, cross_assoc,
@@ -108,8 +134,5 @@ private theorem algebra [W.Strict] : T.DiagAlgebra S := by
     rfl
 
 end Kernel
-
-public theorem algebraTheory : C08.AlgebraTheory where
-  diag_algebra hT hS := Kernel.algebra hT hS
 
 end OAI.NumberTheory.BSD.RADCOM

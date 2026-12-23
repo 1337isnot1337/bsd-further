@@ -98,8 +98,6 @@ lemma hull_eq {n} [(G.T n).Valid] (h : G.Here n) (hw : R.outer.mass ≤ v) :
   rw [← he, h.page.geo.packet_ageTest hw _ (named h.sub P) R.le.2]
   rfl
 
-variable [JetRowThm]
-
 lemma eq_joint (hw : R.outer.mass ≤ v) :
     ∀ᶠ n in G.U, G.cut v (R.sail P) n ⊔ G.cut v (bare R.B) n = G.cut v (R.joint P) n := by
   filter_upwards [G.base] with n ⟨_,h⟩

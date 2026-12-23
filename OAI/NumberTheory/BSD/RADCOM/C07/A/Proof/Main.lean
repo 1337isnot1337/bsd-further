@@ -29,9 +29,11 @@ theorem whole {Λ L : Type*} [Infinite Λ] [RankLat L] (S : Stage Λ L)
   subdivision _ ht _ _ hb := S.subdivision ht hb
   replacement _ ht sm _ hv hy _ _ pos lt bound := S.replacement ht sm hv hy pos lt bound
 
-public theorem pairedThm : PairedThm := by
-  constructor
-  intro Λ L _ _ _ _ _ n B sh rank m p h
+/-- The paired cut theorem. -/
+public theorem Net.Law.paired {Λ L : Type*}
+    [Infinite Λ] [Lattice L] [IsModularLattice L] [InfSet L] [SupSet L]
+    {n : Net Λ L} {B sh rank m p} (h : n.Law B sh rank m p) :
+    n.Paired B sh rank m p := by
   let M := RankWindow h.isRank
   let f := h.isRank.clip
   let n' : Net Λ M := {

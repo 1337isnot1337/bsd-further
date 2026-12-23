@@ -105,8 +105,6 @@ lemma Calibration.mono (m : Calibration) {J} (hJ : 0 < J) (h : 0 ≤ m.factor J)
 lemma Calibration.plus (m : Calibration) (J x y) :
     m.score J (x+y) = m.score J x + m.factor J * (J*y) := by unfold score; ring
 
-variable [Shear.Estimate]
-
 namespace Rise
 
 variable {g : Rise T k} {v : P} {j : R.outer.Sample i v}
@@ -116,7 +114,6 @@ def score
     : ℝ :=
   c.score (T.clock.J n) (((g.sweep m).band i).adj T long v l (.move e t n))
 
-omit [Shear.Estimate] in
 lemma score_step (g : Rise T k) (h : T.Ready) (e : E) (c : Calibration)
     (t n m i v l) (hc : 0 ≤ c.factor (T.clock.J n)) :
     g.score e c true t n m (i+1) v l ≤ avg R i (g.score e c false t n m i)
@@ -132,7 +129,7 @@ variable (p : g.Post i v j) (e : E) (c : Calibration)
 def value (long : Bool) (t n : ℕ) :=
   c.score (T.clock.J n) ((T.ticket long i v (.move e t n)).adjusted p.hand)
 
-omit [Nonempty P] [Shear.Estimate] in
+omit [Nonempty P] in
 lemma limit (h : T.Ready) (long : Bool) (t n : ℕ) :
     Tendsto (fun a : ℕ × R.Sample i v => g.score e c long t n a.1 i v a.2)
       j.1 (𝓝 (p.value e c long t n)) :=
@@ -171,7 +168,6 @@ lemma long (h : T.Ready) (t : ℕ) {ε : ℝ} (he : 0 < ε) :
 
 end Post
 
-omit [Shear.Estimate] in
 lemma outer_step (h : T.Ready) (i v) (j : R.outer.Sample (i+1) v)
     (p : g.Post _ _ j) (e : E) (c : Calibration) (t n : ℕ)
     (hc : 0 ≤ c.factor (T.clock.J n))
@@ -230,7 +226,7 @@ lemma transfers (h : T.Ready) (p : ∀ i v j, g.Post i v j) :
 
 end Rise
 
-theorem transfer [DigitMove] [FanBound] [SliceAPI] : Transfer := by
+theorem transfer [SliceAPI] : Transfer := by
   intro P _ _ ν R I τ D V hc A E T h k
   obtain ⟨g⟩ := Rise.make hc h k
   let p i v j := (g.post i v j).some

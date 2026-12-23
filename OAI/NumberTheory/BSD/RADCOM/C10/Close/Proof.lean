@@ -98,7 +98,7 @@ public theorem closeBatches
     {κ : Type} {U : Ultrafilter κ} [FreeUl U]
     {F : W.Strong V} [F.Here] {L : Joint U V D} [Shifted L] [L.Linear KB]
     {G : QGroup} {ρ : CoreAction W G} [ρ.Optimal] {N : Rig F L ρ}
-    {s : Kit} [s.N.Linear KB] [s.Law] [s.CostLimit] [s.Recovery]
+    {s : Kit} [s.N.Linear KB] [s.Law]
     {Φ : s.N.Map D.G} [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.LengthPreserving] [Φ.Linear KB]
     {ext : Φ.Link → Pack F L} (he : ExtLaw ext)
     (h : ∀ (Ω : Samples) (g : Prog s Ω), Nonempty (Batch ext N g)) :

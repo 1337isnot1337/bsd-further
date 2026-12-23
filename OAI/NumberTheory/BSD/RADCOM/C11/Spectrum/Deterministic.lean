@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.CutMass
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Pencil
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
@@ -109,8 +109,6 @@ private lemma nn (p : BVec) (a : Channel I) : 0 ≤ gain d 0 (letter p a) := by
   rw [letter_eq]
   exact h.theta_nonneg _ _
 
-variable [CubeLaw]
-
 private lemma para_right (p : BVec) :
     Para (fun a => gain d 0 (letter p a)) := by
   refine h.gain_para _ _ (fun _ => only_mem _ _) ?_
@@ -192,8 +190,6 @@ private lemma measures_eq (a x) :
     (D.mass K a).quad x = gain (D.d K x fstDir) 0 (letter fstDir a) := by
   rw [gain, zero_add, h.d_zero]; exact h.measures a x
 
-variable [AmpleFacts]
-
 private lemma vanishes_pull (u : I → BVec) (x z)
     (hp : ∀ i, IsCoprime (u i 0) (u i 1))
     (hy : ∀ i, u i ⬝ᵥ z = 0 ∨ x i () = 0) (L : Line (mp I)) :
@@ -208,7 +204,7 @@ private lemma vanishes_pull (u : I → BVec) (x z)
   let e := (D.sub h).splitter.edge u
   have f := e.spot.lframe_spec L
   have g := (D.sub h).good (probePhase x) (β.sq_nonneg (probeVec x z))
-  have a := g.isom_pull_line (AmpleFacts.presentable I) p f
+  have a := g.isom_pull_line (presentable I) p f
   rw [h.d_eq, gain, zero_add, sub_eq_zero]
   refine Eq.trans (g.d_objL (e.map.lframe f)).symm (Eq.trans ?_ g.lineDegree_zero.symm)
   exact (a.d_eq g.law).symm
@@ -233,8 +229,6 @@ private lemma transverse (x : QCol I) (a : Channel I)
     exact Finset.sum_congr rfl fun i _ => by
       by_cases g : a i = 0 <;> simp [u,g]
   rw [h.measures_eq, e, h.vanishes_pull _ _ _ hp hy]
-
-variable [CubeLaw]
 
 private lemma isMass : IsMass (D.mass K) where
   para x := by
@@ -276,7 +270,8 @@ private lemma pure_gain (B : BiDir) (x U V) :
   exact h.vanishes_pull (fun _ => B.r) _ _ (fun _ => B.swap.primitive_p)
     (fun _ => .inl B.rz) _
 
-private lemma finish : D.HasMass K where
+/-- An invariant cut has a mass giving every pure line degree increment. -/
+public theorem hasMass : D.HasMass K where
   isMass := h.isMass
   col B x U V := by
     rw [← h.pure_gain B x U V, gain, zero_add, h.d_zero, sub_add_cancel]
@@ -292,8 +287,5 @@ private lemma finish : D.HasMass K where
 
 end Invariant
 end Scene
-
-public theorem massTheorem [AmpleFacts] [CubeLaw] : MassTheorem where
-  holds h := h.finish
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

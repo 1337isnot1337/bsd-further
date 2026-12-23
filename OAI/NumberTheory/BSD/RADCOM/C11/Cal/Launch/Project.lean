@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Denominator
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
-public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Service
+public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Power
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
@@ -67,14 +67,15 @@ private theorem stable_slots (hr : p.Ready) {n} (s : Grid.Slots (Fin n)) (i j)
     (stabilizer (p.c.hi a)).mul_mem (hr.move _ a).2 (hr.touch _ a).2
   ⟩
 
-public theorem project [C.Ab] [Projection.Service] (h : p.Valid) (hr : p.Ready) (n : ℕ)
+public theorem project [C.Ab] [C11EC.CodeFacts] [C11EC.PathFacts]
+    (h : p.Valid) (hr : p.Ready) (n : ℕ)
     : ∃ m > n, ∃ P, p.Projected m P := by
   obtain ⟨m, mn, b, cols, iso⟩ := h.cols n
   have hm : 0 < m := lt_of_le_of_lt (Nat.zero_le n) mn
   have : NeZero (m ^ 4) := ⟨(pow_pos hm 4).ne'⟩
   obtain ⟨s⟩ := Grid.nonempty_slots (Fin (m ^ 4))
   obtain ⟨y, gauge, spec⟩ :=
-    Projection.Service.make D.g D.grid.power.act p.atlas b iso m hm (slots hD s)
+    Projection.exists_gauge D.g D.grid.power.act p.atlas b iso m hm (slots hD s)
   refine ⟨m, mn, ⟨_, D.grid.power, y, gauge⟩, ⟨hD.grid.power, hD.integral.power, ?_⟩, ?_⟩
   · intro x t
     have law := hD.raw.law.law_letter x

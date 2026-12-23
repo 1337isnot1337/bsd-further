@@ -257,10 +257,11 @@ end OAI.NumberTheory.BSD.RADCOM.C04.FA.Spring
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04.FA
 
-public theorem provideRipen : Ripen := by
-  constructor
-  intro _ M E p T h
-  obtain ⟨G⟩ := Spring.exists_bridge h
-  exact ⟨G.out, G.ripe⟩
+/-- The second side of an incoming diagram carries a diagram with the same laws. -/
+public theorem Bay.Incoming.exists_ripe [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}]
+    {B : Bay} {E : Curve} {p : Triple} {T : Tariff E} (h : B.Incoming p T) :
+    ∃ D : Diagram E B.L, D.Ripe p B.cost B.δ T :=
+  have ⟨G⟩ := Spring.exists_bridge h
+  ⟨G.out, G.ripe⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.FA

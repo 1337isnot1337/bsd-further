@@ -109,7 +109,7 @@ lemma isPure (c : Loom) : c.carpet.Pure where
     rw [Carpet.box,left]
     exact len_grid x y
 
-lemma grid (c : Loom) [Stage.GridTheory] : c.carpet.Grid where
+lemma grid (c : Loom) : c.carpet.Grid where
   reg_box {A B} _ _ hx hy := by
     rw [Carpet.box,left]
     exact (Ledger.grid A.pal B.pal hx hy).1

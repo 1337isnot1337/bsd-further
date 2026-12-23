@@ -4,10 +4,13 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.AssemblyTask
 import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Fusion
 
 namespace OAI.NumberTheory.BSD.RADCOM.C03.Casting
+open OAI.NumberTheory.HeckeWeil AR G C02
 
-public theorem assembly : Assembly := by
-  constructor
-  intro _ _ _ _ P ν S m
+/-- Construct a symbolic carpet on grades using exact models. -/
+public theorem exists_pattern [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
+    {P : Type} {ν : P → ℝ} (S : Stage ν) (h : S.Refined) :
+    ∃ (U : Studio) (Q : Carpet U) (D : Drawing Q ν), Pattern S D := by
+  obtain ⟨m⟩ := materialExists S h
   let c : Loom := {
     P := P
     ν := ν

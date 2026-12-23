@@ -84,34 +84,22 @@ lemma collar {X G A : Type*} [TopologicalSpace X]
     {c : A × G → X} (hc : Continuous c) (a : A) :
     ∃ (J : Set G) (U : Set G), IsCompact J ∧ IsOpen U ∧ J ⊆ U ∧
       ∀ᶠ s in 𝓝 a, ∀ g : G, (c (s,g) ∈ F → g ∈ J) ∧ (c (s,g) ∈ F' → g ∉ U) := by
-  let d : G → X := fun g => c (a,g)
-  have hd : Continuous d := hc.comp (continuous_const.prodMk continuous_id)
-  obtain ⟨U, hU, Fsub, clsub⟩ := normal_exists_closure_subset (hF.preimage hd)
+  have hd : Continuous fun g => c (a, g) := by fun_prop
+  obtain ⟨U, hU, FU, UF'⟩ := normal_exists_closure_subset (hF.preimage hd)
     (hF'.preimage hd).isOpen_compl (preimage_mono disj.subset_compl_right)
-  obtain ⟨W, hW, FW, JW⟩ := normal_exists_closure_subset (hF.preimage hd) hU Fsub
-  let S : Set (A × G) := ((c ⁻¹' F)ᶜ ∪ Prod.snd ⁻¹' W) ∩
-    ((c ⁻¹' F')ᶜ ∪ Prod.snd ⁻¹' (closure U)ᶜ)
-  have hS : IsOpen S :=
-    ((hF.preimage hc).isOpen_compl.union (hW.preimage continuous_snd)).inter
-      ((hF'.preimage hc).isOpen_compl.union
-        (isClosed_closure.isOpen_compl.preimage continuous_snd))
-  have h : {a} ×ˢ (univ : Set G) ⊆ S := by
-    rintro ⟨s,g⟩ ⟨hs, -⟩
-    obtain rfl : s = a := hs
-    refine ⟨?_, ?_⟩
-    · by_cases hg : d g ∈ F
-      · exact .inr (FW hg)
-      · exact .inl hg
-    · by_cases hg : g ∈ closure U
-      · exact .inl (clsub hg)
-      · exact .inr hg
-  obtain ⟨u,v,hou,_,hau,hv,hsub⟩ :=
-    generalized_tube_lemma isCompact_singleton isCompact_univ hS h
-  refine ⟨closure W, U, isClosed_closure.isCompact, hU, JW, ?_⟩
-  filter_upwards [hou.mem_nhds (hau rfl)] with s hs g
-  obtain ⟨h₁, h₂⟩ : (s,g) ∈ S := hsub ⟨hs, hv trivial⟩
-  exact ⟨fun h => h₁.elim (fun nh => False.elim (nh h)) (fun m => subset_closure m),
-    fun h => h₂.elim (fun nh => False.elim (nh h)) (fun nm m => nm (subset_closure m))⟩
+  obtain ⟨W, hW, FW, WU⟩ := normal_exists_closure_subset (hF.preimage hd) hU FU
+  -- A closed condition on `c` that puts `g` in an open set at `a` still does so near `a`.
+  have near {E : Set X} (hE : IsClosed E) {V : Set G} (hV : IsOpen V)
+      (h : ∀ g, c (a, g) ∈ E → g ∈ V) : ∀ᶠ s in 𝓝 a, ∀ g, c (s, g) ∈ E → g ∈ V := by
+    have := isCompact_univ.eventually_forall_of_forall_eventually (x₀ := a)
+      (P := fun s g => (s, g) ∈ (c ⁻¹' E)ᶜ ∪ Prod.snd ⁻¹' V) fun g _ =>
+      ((hE.preimage hc).isOpen_compl.union (hV.preimage continuous_snd)).eventually_mem
+        (or_iff_not_imp_left.mpr fun hg => h g (not_not.mp hg))
+    exact this.mono fun s h g k => (h g trivial).resolve_left (not_not.mpr k)
+  refine ⟨closure W, U, isClosed_closure.isCompact, hU, WU, ?_⟩
+  filter_upwards [near hF hW FW, near hF' isClosed_closure.isOpen_compl fun g h k => UF' k h]
+    with s h h' g
+  exact ⟨fun k => subset_closure (h g k), fun k l => h' g k (subset_closure l)⟩
 
 section Time
 

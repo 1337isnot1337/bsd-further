@@ -6,6 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.SandwichSpec
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Cloud
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.RankConeExist
+import OAI.NumberTheory.BSD.RADCOM.C04.First.ProjectionProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.WorldProjection
 
 /-!
 # Projections to residual pages
@@ -168,12 +170,9 @@ abbrev drop (i) := (s.tape i).drop (s.sourceAt i).dim (h.wide i) s.p.W
 
 abbrev down (i) := (s.tape i).mat ((h.M i).thenDig x.2) (h.wide i) (s.p.w x)
 
-variable [ProjectionAPI]
-
 lemma law : s.X.Projection h.Y h.M x.2 h.ε :=
-  ProjectionAPI.projection _ _ h.live.pos.le h.digit_nonneg budget_eq
-    (.of_forall fun _ => inferInstance) h.tendsto (.of_forall h.nonneg)
-    h.small (.of_forall h.full)
+  s.X.projection h.Y (.of_forall fun _ => inferInstance) h.live.pos.le h.digit_nonneg budget_eq
+    h.tendsto (.of_forall h.nonneg) h.small (.of_forall h.full)
 
 lemma epi : h.p.Epi := h.law.epi
 
@@ -186,11 +185,11 @@ lemma digit (d : DI) (hd : 0 ≤ d) :
     h.p.map (s.X.dcut (x.2 + d)) = h.Y.dcut d :=
   h.law.dcut d hd
 
-lemma delta_comap {F : NF} {q} (v : Sector F (some q))
+lemma delta_comap [AngleAPI.{1, 0}] {F : NF} {q} (v : Sector F (some q))
     {t} (ht : 0 ≤ t) (y z : h.Y.L) :
     s.X.delta q F v t (h.p.comap y) (h.p.comap z) =
       t * len h.p.ker + h.Y.delta q F v t y z :=
-  ProjectionAPI.delta_comap _ _ h.epi (s.broad F) v ht y z
+  s.X.delta_comap h.Y h.epi (s.broad F) v ht y z
 
 end Hatch
 

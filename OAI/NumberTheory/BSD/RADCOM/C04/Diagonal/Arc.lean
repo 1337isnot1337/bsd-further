@@ -46,18 +46,4 @@ structure Laws (A : W.C.Ob) : Prop where
 
 end Slice
 
-class ArcTheory : Prop where
-  laws {W : Coh} [W.Zonal] {Z : Slice W} {A} : W.Bundle A → 0 < Z.d → Z.Laws A
-  contact {W : Coh} [W.Zonal] {E Ps B a} {K : Kite W E}
-    : K.Laws Ps B a
-      → ∀ (g : Kite.Grade B) {P Q x y l δ d},
-        P ∈ E.labels → Q ∈ E.labels → 0 ≤ y → (g.v - g.u) + a * (y + δ) ≤ a * x → 0 < δ → 0 < l
-          → d = δ * (B.nuLo * a * l)
-          → ∀ {p},
-            p ∈ Ps
-              → ∀ {F : NF} (s : Sector F (some p)),
-                P ∈ E.rational F → Q ∈ E.rational F → E.contact s.lift (P - Q) = l
-                  → let Z : Slice W := ⟨some p, F, s, d⟩
-                    Z.take K.amb (K.gp g a P x) ≤ Z.take K.amb (K.gp g a Q y)
-
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

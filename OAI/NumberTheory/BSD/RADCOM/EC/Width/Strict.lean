@@ -39,8 +39,6 @@ theorem ready (h : E.StrictWidth I c L W)
     smul_zero]
   exact ⟨h.rigidified, h.double⟩
 
-variable [CubeLaw]
-
 theorem pull (h : E.StrictWidth I c L W) {B : QMat ι κ} (hb : B.Integral I.isSome c d)
     : E.StrictWidth I d (L.pull (E.lin I c d B)) (W.pull B) where
   integral := h.integral.pull hb
@@ -53,7 +51,7 @@ theorem pull (h : E.StrictWidth I c L W) {B : QMat ι κ} (hb : B.Integral I.isS
 
 end StrictWidth
 
-theorem strictWidth [CubeLaw] (E : Curve) [E.Smooth A] (I : OptI A) (h : W.Standard I.isSome c)
+theorem strictWidth (E : Curve) [E.Smooth A] (I : OptI A) (h : W.Standard I.isSome c)
     : E.StrictWidth I c (E.width I c W) W :=
   ⟨h.integral, E.pull_zero_width .., (Line.ready_sub.mp (E.ready_width_nsmul I h 2)).2⟩
 

@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.BSD.RADCOM.Midpoint
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Stage
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
+import OAI.NumberTheory.BSD.RADCOM.C04.First.KoszulProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
 
 /-!
 # Uniform width increments
@@ -47,7 +49,7 @@ variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) {v : ℝ}
+variable (G : Stage C D a c w) {v : ℝ}
 
 lemma lower_bound (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v)
     {q} (hq : E.PGood q) (hqv : 2 * M.B.h * lg q < v) :
@@ -71,20 +73,20 @@ lemma step (M) (p q) (hv : M.B.mass ≤ v) {s : ℝ} (hs : 0 ≤ s) :
   constructor <;> apply h.page.step_desc _ _ (fun _ => rational h.sub M.P) (M.desc _) hs
     <;> linarith
 
-variable [Koszul]
+variable [AngleAPI.{1, 0}]
 
 lemma concave (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v)
     {s} (hs : 0 ≤ s) : G.amt v M + G.amt (v+s+s) M ≤ 2 * G.amt (v+s) M := by
   obtain ⟨p,q,hpq⟩ := exists_pair_ne Nat.Primes
   have hb : G.bill v M + G.bill (v+s+s) M ≤ 2 * G.bill (v+s) M :=
-    Koszul.concave G.setup.valid hpq hs (M.B.mass_nonneg.trans hv) rfl rfl (G.step M p q hv hs)
+    fee_concave G.setup.valid hpq hs (M.B.mass_nonneg.trans hv) rfl rfl (G.step M p q hv hs)
   have h := ENNReal.toReal_mono
     (ENNReal.mul_ne_top (by simp) (G.bill_finite _ hw (by linarith))) hb
   rw [ENNReal.toReal_add (G.bill_finite _ hw hv) (G.bill_finite _ hw (by linarith)),
     ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
   exact h
 
-lemma increment [Curve.PacketFields]
+lemma increment
     (M : Motif E k) {s ε : ℝ} (hs : 0 ≤ s) (he : 0 < ε) :
     ∀ᶠ w in atTop, ∀ (G : Stage C D a c w) (v : ℝ), w ≤ v →
       let f := len (G.run M) * (M.B.avgNu * s)

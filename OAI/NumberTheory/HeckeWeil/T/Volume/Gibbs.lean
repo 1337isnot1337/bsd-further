@@ -1,6 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import Mathlib.Analysis.Calculus.DSlope
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Law
 
 /-!
@@ -27,17 +26,10 @@ private lemma scaled {f w x : ℝ → ℝ} {a b d : ℝ} (hf : HasDerivAt f d a)
     (hw : Tendsto w atTop atTop)
     (hx : Tendsto (fun J => w J * (x J - a)) atTop (𝓝 b)) :
     Tendsto (fun J => w J * (f (x J) - f a)) atTop (𝓝 (b * d)) := by
-  have ha : Tendsto x atTop (𝓝 a) := by
-    have H := (hx.div_atTop hw).add_const a
-    rw [zero_add] at H
-    refine H.congr' ?_
-    filter_upwards [hw.eventually (eventually_gt_atTop 0)] with J hJ
-    rw [mul_div_cancel_left₀ _ hJ.ne', sub_add_cancel]
-  have H := hx.mul ((continuousAt_dslope_same.mpr hf.differentiableAt).tendsto.comp ha)
-  rw [dslope_same, hf.deriv] at H
-  refine H.congr fun J => ?_
-  rw [Function.comp_apply, mul_assoc]
-  exact congrArg (w J * ·) (sub_smul_dslope f a (x J))
+  have ha : Tendsto (fun J => x J - a) atTop (𝓝 0) :=
+    (hx.div_atTop hw).congr'
+      ((hw.eventually_gt_atTop 0).mono fun J hJ => mul_div_cancel_left₀ _ hJ.ne')
+  simpa using hf.hasFDerivAt.hasFDerivWithinAt.lim ha (.of_forall fun _ => Set.mem_univ _) hx
 
 lemma expansion {w : ℝ → ℝ} (hw : Tendsto w atTop atTop)
     {x : ℝ → I → ℝ} {y : I → ℝ} (hx : ∀ i, Tendsto (fun J => x J i) atTop (𝓝 (y i))) :

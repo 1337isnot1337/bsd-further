@@ -23,7 +23,6 @@ set_option synthInstance.maxSize 2048
 namespace Data
 
 variable {c : Scale} (g : Data c) (f : Focus c)
-variable [PairAPI]
 
 /--
 Both panels with the assigned pins. Instead of explicitly
@@ -65,7 +64,6 @@ lemma coeff_bad (no : ¬ Function.Bijective x.1.dst) (s) : g.coeff f s x = 0 := 
     exact π.bijective
   simp [coeff, nj]
 
-omit [PairAPI] in
 lemma has_perm (h : Function.Bijective x.1.dst) : ∃ π, g.Matches f x π :=
   ⟨Equiv.ofBijective x.1.dst h, rfl⟩
 

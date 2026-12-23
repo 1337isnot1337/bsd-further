@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pad
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Has
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
@@ -50,8 +50,7 @@ theorem width_mask (I : OptI A) (h : W.On s)
   rw [Line.pull_comp, E.pull_width_pad I c _ Subtype.val_injective]
   exact E.width_restr_of_on I c h
 
-theorem standard [CubeLaw] (h : W.Standard I.isSome c) (hs : W.On s)
-    : Supported I s (E.width I c W) W where
+theorem standard (h : W.Standard I.isSome c) (hs : W.On s) : Supported I s (E.width I c W) W where
   has := E.hasWidth I h
   mask := width_mask I hs
 
@@ -65,15 +64,13 @@ theorem padHas (h : Supported I s L W)
   rw [← E.lin_select_adj I c Subtype.val_injective, W.restr_eq, ← HMat.pull_adj]
   exact h.has.pull (.adj (.select fun _ => rfl))
 
-variable [RR] [DivLES]
-
 theorem bpf
     (hN : Supported I s N T) (hL : Supported I s L W) (hM : Supported I s M V)
     (hpos : (T - W - V).PosDefOn s)
     {u v x : (E.powX A c).Fn}
     (hu : u ∈ L.sects) (hv : v ∈ M.sects) (hb : Bpf u v) (hx : x ∈ N.sects)
     : ∃ a ∈ (N - L).sects, ∃ b ∈ (N - M).sects, x = u * a + v * b := by
-  have := RR.projective E A (c ∘ (Subtype.val : s → ι))
+  have := E.projective_powX A (c ∘ (Subtype.val : s → ι))
   exact bpf_via _ _ fixes hL.mask hM.mask hN.mask (((hN.sub hL).sub hM).padHas.acyclic hpos.restr)
     hu hv hb hx
 
@@ -89,7 +86,7 @@ theorem cuts
     {x : (E.powX A c).Fn}
     (hx : x ∈ N.sects) (hz : ∀ ⦃R⦄ (P : E.powX A c R), (∀ j ∈ S, u j P = 0) → x P = 0)
     : ∃ z : J → (E.powX A c).Fn, (∀ j ∈ S, z j ∈ (N - L j).sects) ∧ x = ∑ j ∈ S, u j * z j := by
-  have := RR.projective E A (c ∘ (Subtype.val : s → ι))
+  have := E.projective_powX A (c ∘ (Subtype.val : s → ι))
   refine hc.decompose_via _ _ (E.pad_axes A c Subtype.val_injective) fixes hN.mask
     (fun j hj => (hL j hj).mask)
     hu ?_ hx hz
@@ -108,7 +105,7 @@ theorem divide_mask
     {u x : (E.powX A c).Fn} (hu : u ∈ L.sects) (hc : (E.powX A c).Cartier u) (hx : x ∈ N.sects)
     (hz : ∀ ⦃R⦄ (P : E.powX A c R), u P = 0 → x P = 0)
     : ∃ a ∈ (N - L).sects, x = u * a := by
-  have := RR.projective E A (c ∘ (Subtype.val : s → ι))
+  have := E.projective_powX A (c ∘ (Subtype.val : s → ι))
   let f := E.pad A c (Subtype.val : s → ι)
   let g := E.axes A c (Subtype.val : s → ι)
   have he : f ≫ g = 𝟙 _ := E.pad_axes A c Subtype.val_injective
@@ -122,7 +119,7 @@ theorem divide_mask
     · change IsRegular (g.comap (f.comap u) Q)
       rwa [eu]
   obtain ⟨a, ha, e⟩ :=
-    DivLES.div (L.comap_mem f hu) hc' (N.comap_mem f hx) (by ext R P; exact hz _ P.property)
+    exists_eq_mul (L.comap_mem f hu) hc' (N.comap_mem f hx) (by ext R P; exact hz _ P.property)
   refine ⟨g.comap a, ?_, by rw [← ex, e, map_mul, eu]⟩
   rw [← hN, ← hL]
   exact Line.comap_mem (N.pull f - L.pull f) g ha
@@ -130,8 +127,6 @@ theorem divide_mask
 end Supported
 
 /-! ## Specialization to standard widths -/
-
-variable [CubeLaw] [RR] [DivLES]
 
 theorem cuts_width
     (hT : T.Standard I.isSome c) (hs : T.On s)
@@ -151,7 +146,6 @@ theorem cuts_width
   rw [E.width_sub I (hw j hj)]
   exact hz j hj
 
-omit [CubeLaw] in
 theorem divide_width
     (hw : W.Standard I.isSome c)
     {u x} (hu : u ∈ (E.width I c W).sects) (hc : (E.powX A c).Cartier u)
@@ -172,7 +166,6 @@ def pair {α : Type*} (a b : α) (p : Bool) : α := if p then b else a
 /-- Two successive cuts. -/
 def Two {X : Space A} (u v : X.Fn) : Prop := Cuts (pair u v) Finset.univ (pair 0 1)
 
-omit [CubeLaw] [RR] [DivLES] in
 theorem Two.intro
     {X : Space A} {u v : X.Fn}
     (hu : CanCut (pair u v) ∅ false) (hv : CanCut (pair u v) {false} true)

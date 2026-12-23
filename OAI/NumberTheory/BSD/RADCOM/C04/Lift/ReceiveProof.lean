@@ -197,7 +197,7 @@ lemma receives_trim
 end
 
 public theorem receive_service
-    [ReceiveComponent] [CoordTheory] [TrimTheory] [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
+    [ReceiveComponent] [TrimTheory] [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
     [BookData.Compact.{0}] [BookData.Keep]
     : Receive where
   receive U _ D₀ K hK T href hprod hpaged Λ hΛ := by

@@ -252,11 +252,13 @@ lemma conditioning [W.TensorCompat] (hp : o.game.MaxLaw p)
 
 end Duel.Valid
 
-public theorem gameTheory : GameTheory where
-  play _ := {
-    regular := Duel.Valid.regular
-    pad h p q := ⟨h.pad p q, Duel.law_pad ..⟩
-    region hp h m x x' i y y' j := h.conditioning hp m ⟨x, x', i⟩ ⟨y, y', j⟩
-  }
+public theorem Root.Valid.play
+    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat]
+    {G : Type} [MeasurableSpace G] [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [MetrizableSpace G] [BorelSpace G]
+    {o : Root W G} (_ : o.Valid) : o.Play where
+  regular := Duel.Valid.regular
+  pad h p q := ⟨h.pad p q, Duel.law_pad ..⟩
+  region hp h m x x' i y y' j := h.conditioning hp m ⟨x, x', i⟩ ⟨y, y', j⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Split

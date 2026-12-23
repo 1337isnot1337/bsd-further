@@ -108,7 +108,7 @@ private lemma oneself {F : NF} [Normal ℚ F] (e : T.K = F) (σ : T.Color) :
   subst F
   exact ⟨σ, by ext; simp [colorsOver, restrict_lift_self]⟩
 
-variable [T.Valid] [JetRowThm]
+variable [T.Valid]
 
 lemma ht_level (c : Ceiling E C D) (price : T.Price C)
     (hs : s.Valid W k) {t} (ht : t ≤ s.box.h) (S : Set T.Color) :

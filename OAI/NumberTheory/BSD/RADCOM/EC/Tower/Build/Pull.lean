@@ -56,8 +56,6 @@ lemma pull_diag (hon : W.On I) (ha : a ∈ T.H W) :
   exact T.levelSection_inj hh hl (e.trans
     (T.E.width_sect_diagId kbI color (on_scale hon D) (T.levelSection_mem ..)))
 
-variable [CubeLaw]
-
 lemma pull_level (hD' : 0 < D') (hW : (D^2 • W).Doubled True color)
     (hB : B.Integral True color color) (e : D' • P = D • B)
     (ha : a ∈ T.level D W) :

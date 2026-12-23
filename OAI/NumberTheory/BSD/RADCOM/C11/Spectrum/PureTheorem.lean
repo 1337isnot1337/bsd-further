@@ -28,14 +28,4 @@ structure PureCorrect (P : WordOps W) (cen : Plane β W) (J : Label (W.word I).E
 
 end
 
-class PureTheorem : Prop where
-  exists_label
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {W : C.Ob} {P : WordOps W} {β : Beta}
-    {cen unc : Plane β W} {S : Finset TBin} {L : Label W.End GVal}
-    : cen.Valid → unc.Law → CoupledPlane S cen unc L → P.Rich cen.words
-      → ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I], ∃ J : Label (W.word I).End (SVal I),
-        Tagged L J ∧ PureCorrect P cen J
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

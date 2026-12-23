@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
@@ -127,7 +127,7 @@ theorem rack_box (h : F.Ready R) (B : Box) :
     F.prRack R B B.profile = F.boxRack R B := by
   rw [prRack, h.ps.slot_box]; rfl
 
-variable [HatTheory] [C08.CoreTheory] [W.Scaled] [W.TorComplete]
+variable [HatTheory] [W.Scaled] [W.TorComplete]
 
 omit [UPTheory] in
 theorem prValid (h : F.Ready R) {B P} (hp : F.Mark B P) :

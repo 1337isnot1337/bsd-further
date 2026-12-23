@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Tensor
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Sandwich
+public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.SandwichSpec
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Rows
 
 /-!
 # Mask cuts are Taylor tests
@@ -99,8 +100,6 @@ lemma score_error (h : TracksAge N M s) (a : Mask g (Site E)) (b j) :
   rw [Finset.sum_const, nsmul_eq_mul, drag]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hn) (by positivity)
 
-variable [JetDivision] [JetRowThm]
-
 lemma clears (h : TracksAge N M s) (hv : Killed v (a.rows E.adapt s t)) (b) :
     Clears (part E s v b) a.active a.label (N*t - drag g M) := by
   rw [killed_mask] at hv
@@ -108,8 +107,6 @@ lemma clears (h : TracksAge N M s) (hv : Killed v (a.rows E.adapt s t)) (b) :
   have hlo : t ≤ a.score (s.ages (b,j)) := le_of_not_gt fun he => hj (hv b j he)
   linarith [(abs_le.mp (h.score_error a b j)).2,
     mul_le_mul_of_nonneg_left hlo (Nat.cast_nonneg N)]
-
-variable [CubeLaw] [Unary] [BandBasis]
 
 lemma killed (h : TracksAge N M s)
     (hv : ∀ b, Clears (part E s v b) a.active a.label (N*t + drag g M)) :

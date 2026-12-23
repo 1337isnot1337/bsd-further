@@ -92,8 +92,6 @@ lemma visits_act {ι κ : Type} [Fintype ι] [Fintype κ] (A : QMat ι κ)
   rw [show (fun j => shade (x j)) = (fun j => shade (rise (p j))) from
     funext (fun j => hx j (Finset.mem_univ j))]
 
-variable [CubeLaw] [Unary] [JetDivision]
-
 /-- Complete a pullback to a sheet, targeting any path. -/
 private lemma pad {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] {n c : ℕ}
     (hn : 1 < n) (he : Even n)
@@ -123,7 +121,6 @@ private lemma pad {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] {n c 
     rw [map_mul, map_mul, rd_comap]
     exact ((h _ (visits_act A hy)).mul_right _).mul_left _
 
-omit [CubeLaw] [Unary] [JetDivision] in
 private lemma gridSize (E : Curve) (g c R : ℕ) (hδ : 0 < δ) :
     ∃ G : Finset (Site E), 0 < G.card ∧ (∀ p ∈ G, p ∈ E.dyadic) ∧
       ∀ N : ℕ, g * (((N*R*c : ℕ) : ℝ) / G.card) ≤ N * δ := by
@@ -139,8 +136,6 @@ private lemma gridSize (E : Curve) (g c R : ℕ) (hδ : 0 < δ) :
     _ = N * ((g:ℝ)*R*c) := by ring
     _ ≤ N * (G.card * δ) := mul_le_mul_of_nonneg_left ((div_lt_iff₀ hδ).mp hn).le (Nat.cast_nonneg _)
     _ = _ := by ring
-
-variable [BandBasis] [BandAPI] [WidthRank] [JetRowThm]
 
 private lemma ray (hR : 0 < R) (hδ : 0 < δ) (v : QRow ℕ) (hv : Ray g v) (p : Site E) :
     ∃ m, Samples R δ (.ray v p : Query g _) m := by
@@ -219,7 +214,6 @@ namespace Mist
 
 variable {sp : Spray E g} {N copies : ℕ} {q : Query g (Site E)} {t : ℝ}
 
-omit [CubeLaw] [Unary] [JetDivision] [BandBasis] [BandAPI] [WidthRank] [JetRowThm] in
 lemma closed (h : Mist sp R δ) : sp.Closed := by
   intro H hd q hq
   refine (h.samples q hq).closed H ?_
@@ -230,19 +224,16 @@ local notation "S" => sourceSlot g R N copies
 
 variable {v : (sourceSlot g R N copies).idx → KB}
 
-omit [CubeLaw] [Unary] [JetDivision] [BandBasis] [BandAPI] [WidthRank] [JetRowThm] in
 lemma killed_iff :
     Killed v (sp.rows E.adapt S q t) ↔ ∀ a ∈ sp.emit q, Killed v (a.rows E.adapt S t) := by
   simp only [Spray.rows, killed_iSup]
 
-omit [BandAPI] [WidthRank] in
 lemma killed (h : Mist sp R δ) (hN : 0 < N) (hq : q.Valid)
     (hv : ∀ b, Dark (part E S v b) q (N*t + drag g 0)) :
     Killed v (sp.rows E.adapt S q t) :=
   killed_iff.mpr fun a ha => (source_age hN).killed
     (fun b x hx => hv b x ((h.samples q hq).reaches a ha x hx))
 
-omit [CubeLaw] [Unary] in
 lemma dark (h : Mist sp R δ) (hN : 0 < N) (he : Even N) (hq : q.Valid)
     (hv : Killed v (sp.rows E.adapt S q t)) (b) :
     Dark (part E S v b) q (N*t - drag g 0 - (N*δ + g)) :=

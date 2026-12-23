@@ -39,20 +39,4 @@ def target (p : Param) (Z : Sector W (p.Labels (T.E.grid p.D))) (e : Fin p.d →
 
 end Optics
 
-class Resonance : Prop where
-  fire
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords]
-    {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [M.Restores]
-    {v : W.Place} (norm : v.Normal)
-    {o : Optics} (ok : o.Valid)
-    {p : Param} (size : o.Large p)
-    {e : Fin p.d → ℤ} (digit : IsEdge e)
-    (last : Post a) (k : Fin p.d → Post a)
-    (spread : Spread k) (apart : ∀ i, last.Apart (k i)) (dir : ∀ i, (k i).lane.1 = last.lane.1)
-    (dummy : o.dummyCost M last < δ * p.T) (t : Fin p.d → ℚ)
-    : let Z := M.stageZ p k t
-      Echo v p.T (o.Y M * Z.E) (o.target M p Z e) (δ * p.T)
-        → M.Returns v (o.rate p) (o.tune e t) last
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

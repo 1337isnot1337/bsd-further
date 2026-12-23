@@ -3,7 +3,6 @@ module
 import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Beam.Proof
 import OAI.NumberTheory.BSD.RADCOM.C14.Compare.HorizontalProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C15.AlignAPI
 public import OAI.NumberTheory.BSD.RADCOM.C15.Stage
@@ -42,7 +41,7 @@ private lemma ready {v : W.Place} {n : ℚ} {U}
     Ready (M.wing c x n) v (1/10^13 * R * n) U :=
   ⟨h.toRegular,h.rank, h.cost.trans (le_of_eq (by ring)),h.gap⟩
 
-variable [BackAPI] [Duo.API] [Cones.PairedThm.{0, 1}] [M.Energy]
+variable [BackAPI] [Duo.API] [M.Energy]
 
 private lemma side (o : k.Output M Ps C i 1 (fun _ : Fin 1 => c))
     (g : (k.packets Ps p p' 1).Good 1)

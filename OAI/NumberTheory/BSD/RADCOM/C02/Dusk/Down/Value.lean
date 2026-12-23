@@ -2,6 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Heights
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.March
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Laws
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Saturate
 
 /-!
@@ -150,7 +152,7 @@ structure Holds (l : Ledger S p α) (a : Sky Ω) : Prop where
   br (x : F.M) : branch F σ x z q (rel Ω a.j x) ≤ l + stamp S p (F.site x) z
   anchor : ∃ x : F.M, (∀ u, ⟪x,u⟫ ≤ a.h u) ∧ stamp S p (F.site x) z ≤ l
 
-variable [IsGalois ℚ K] [Finite α] [Nonempty α] [DigitAPI] [BranchAPI]
+variable [IsGalois ℚ K] [Finite α] [Nonempty α]
 
 lemma holds_spike (y : F.M) {f} (i : Licit f) :
     Holds F σ q z (branch F σ y z q f) (spike sh y i) := by
@@ -195,10 +197,9 @@ lemma union (hl : Holds F σ q z l a) (hm : Holds F σ q z m b) :
     refine (add_le_add (hl.br x) (hm.br x)).trans ?_
     rw [add_add_add_comm,token_sq]
 
-variable [BoxCopyAPI] [Token l] (dvd : p.val ^ q ∣ M) (fit : Fits M z)
+variable [Token l] (dvd : p.val ^ q ∣ M) (fit : Fits M z)
 include dvd fit
 
-omit [DigitAPI] [BranchAPI] in
 lemma postStamp (hl : Holds F σ q z l a) (y : F.M) :
     Deal l (stamp S p (F.site y) z) (a.due (spike sh y .zero) (gamma p K M q) q) := by
   obtain ⟨x,e,t⟩ := hl.anchor
@@ -210,7 +211,6 @@ lemma postStamp (hl : Holds F σ q z l a) (y : F.M) :
   have cheap := add_le_token (hl.ax x k) (hl.br x)
   exact add_le_add_left (cheap.trans (add_le_token le_rfl t)) _
 
-omit [DigitAPI] in
 lemma addSpike (hl : Holds F σ q z l a) (y : F.M) {f} (i : Licit f) (w : Within Ω f) :
     Deal l (l + branch F σ y z q f)
       (a.due (spike sh y i) (gamma p K M q) q) := by
@@ -233,17 +233,18 @@ lemma addSky (hl : Holds F σ q z l a) {s : Span F.M} (hs : s.OK Ω) :
 end Holds
 end
 
-variable [DigitAPI] [BranchAPI] [BoxCopyAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 include sh in
-lemma insertion (dvd : p.val ^ q ∣ M)
+/-- Insertion bill -/
+public theorem insertion (dvd : p.val ^ q ∣ M)
     {α : Type} [Finite α] [Nonempty α] {z : α → 𝓞 K} (fit : Fits M z)
     {a b : Span F.M} (ha : a.OK Ω) (hb : b.OK Ω) :
-    Deal (a.tag F σ q z) (a.tag F σ q z + b.tag F σ q z) (a.extra b p K M q Ω) :=
+    a.tag F σ q z + b.tag F σ q z ≤ a.tag F σ q z + cash (a.extra b p K M q Ω) :=
   ((holds_spike F σ q sh z a.x ha.1).union sh
     (holds_spike F σ q sh z a.y ha.2.1)).addSky sh dvd fit hb
 
-omit [DigitAPI] [BranchAPI] [BoxCopyAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 lemma launch {a : Span F.M} (ha : a.OK Ω) :
     (spike sh a.x .zero).due (Holds.skyOf sh ha) (gamma p K M q) q =
       a.quote p K M q Ω := by
@@ -269,7 +270,7 @@ lemma launch {a : Span F.M} (ha : a.OK Ω) :
 variable [NeZero M]
 local notation "readBox" => (Tile.read : Tile.Box K M → _)
 
-omit [DigitAPI] [BranchAPI] [BoxCopyAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 lemma markBox (s : S.Site) : stamp S p s readBox = stamp S p s id :=
   stamp_congr _ _ _ fun _ _ => Tile.read_inj.eq_iff
 
@@ -281,7 +282,6 @@ lemma upper (d : Day S p) (dvd : p.val ^ q ∣ M) {a : Span F.M} (ha : a.OK Ω) 
   have g := cost_mono d ((le_add_of_nonneg_left (token_nn _)).trans h)
   rwa [cost_cash, cost_stamp_id, zero_add] at g
 
-omit [DigitAPI] [BranchAPI] [BoxCopyAPI] in
 lemma fee_dom (G q r h j : ℝ) (hr : 0 ≤ r) :
     |(G + q) * r - (G * (r - h)⁺ + q * (r - j)⁺)| ≤ |G| * |h| + |q| * |j| := by
   have s (t : ℝ) : |r - (r - t)⁺| ≤ |t| := by
@@ -332,9 +332,9 @@ lemma lower (d : Day S p) (dvd : p.val ^ q ∣ M) {a : Span F.M} (ha : a.OK Ω) 
     unfold G
     ring
 
-public theorem boxPriceService : BoxPriceAPI where
-  cost_tag F _ _ _ _ _ σ d _ q _ dvd _ sh _ ha :=
-    le_antisymm (upper F σ q sh d dvd ha) (lower F σ q sh d dvd ha)
-  tag_extra F _ _ _ _ _ σ _ q dvd _ _ _ _ fit _ sh _ _ ha hb := insertion F σ q sh dvd fit ha hb
+include sh in
+public theorem cost_tag (d : Day S p) (dvd : p.val ^ q ∣ M) {a : Span F.M} (ha : a.OK Ω) :
+    cost d (a.tag F σ q readBox) = a.quote p K M q Ω :=
+  le_antisymm (upper F σ q sh d dvd ha) (lower F σ q sh d dvd ha)
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Down

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
-public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Strong
 import OAI.NumberTheory.BSD.RADCOM.C11.World.PSDTest
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
@@ -87,7 +87,7 @@ private theorem embed (A) : Neutral c.free (W.columnShell.embed A) where
     exact (h.neutral A).nonpos hy
   ei := by rw [h.lat]; exact (h.neutral A).ei
 
-private theorem strong [HiddenEI] : Strong c.free (W.columnShell.embed W.oneCol) where
+private theorem strong [Energy.GradedEI.{1}] : Strong c.free (W.columnShell.embed W.oneCol) where
   toNeutral := h.embed _
   amp := by
     intro ι _ s B hs
@@ -118,8 +118,14 @@ private theorem column
     ei := hw.ei q A
   }
 
-public theorem strongTheory [HiddenEI] [FreeTheory] : StrongTheory where
-  sub h ha _ hx hd := Strong.sub h ha hx hd
-  plane hw _ _ _ _ q := ⟨(column hw q).setup, (column hw q).strong⟩
+/-- Plane phases are strongly neutral on the base, in the free extension. -/
+public theorem strong_plane [GradedEI.{1}] [FreeTheory]
+    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Linear KB]
+    {W : C.Ob} {β : Beta} {w : Plane β W} (hw : w.Valid)
+    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+    (q : I → UQuat)
+    : Setup (w.phase q).free ((W.word I).columnShell.freeShapes (w.phase q).Reg)
+      ∧ Strong (w.phase q).free ((W.word I).columnShell.embed (W.word I).oneCol) :=
+  ⟨(column hw q).setup, (column hw q).strong⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

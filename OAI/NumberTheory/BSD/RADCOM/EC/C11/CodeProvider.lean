@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Deck
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
@@ -26,7 +26,7 @@ variable {I J K : Type} {X Y : Space KB} {R : LR KB}
 
 section
 
-variable [JetDivision] [CubeLaw] [Unary] {L : Line M} {d : ℤ}
+variable {L : Line M} {d : ℤ}
 
 lemma code_detect (h : IsTwist L d) {u} (hu : u ∈ code L)
     {S : Finset Γ} (hS : d < S.card) (hz : ∀ x ∈ S, u x = 0) : u = 0 := by
@@ -39,7 +39,6 @@ lemma code_detect (h : IsTwist L d) {u} (hu : u ∈ code L)
       rw [value_tor]; exact hz _ x.2)
   rw [show s = 0 from congrArg Subtype.val e, map_zero]
 
-omit [CubeLaw] [Unary] in
 lemma divide_divS {s : M.Fn} (hs : s ∈ L.sects) {D : Finset Γ}
     (hz : ∀ x ∈ D, evalT s x = 0) :
     ∃ a ∈ (L - divL D).sects, s = divS D * a := by
@@ -70,7 +69,6 @@ lemma code_div (h : IsTwist L d) {D : Finset Γ} (hD : (D.card : ℤ) = d)
 end
 
 public theorem provide_codeFacts
-    [Curve.ThetaPositive] [Curve.RR] [CubeLaw] [UnaryRR] [Unary] [JetDivision] [UnaryDeck]
     : CodeFacts where
   evalT_injective L := (evalTLin_bijective L).1
   code_detect := code_detect

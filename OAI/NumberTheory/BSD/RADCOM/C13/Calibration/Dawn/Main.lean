@@ -1,7 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Theory
+import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Density
+import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Form
+import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.PixelValues
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 
 /-!
@@ -88,21 +95,19 @@ lemma moments (p : x.Pair i j) :
 
 end Spot
 
-variable [FormTheory] [PixelService]
+variable [Pen.Laws] [Eul.GramTheory] [VMark.JointTheory] [VMark.PECTheory]
 
-omit [PhaseV.ProfileTheory] in
 lemma rule : PixelRule x.F b.Y.g x.X x.l x.r :=
-  PixelService.rule (FormTheory.form x).fine b.tests.good_g (FormTheory.form x).pixel
+  x.form.pixel.rule x.form.fine b.tests.good_g
 
 namespace Spot
 
 variable {x} (ha : x.Spot a)
 include ha
 
-omit [PhaseV.ProfileTheory] in
 lemma diag (hi : i ∈ x.axes) :
     (x.H a).diagonal i = x.rank (a + HMat.diagId {i}) - x.rank a :=
-  x.rule.diagonal ha.mem ((FormTheory.form x).supp.symm ▸ hi)
+  x.rule.diagonal ha.mem (x.form.supp.symm ▸ hi)
 
 lemma left (p : x.Pair i j) :
     (x.H a).diagonal i = ∫ z in b.region, x.dens i j a z * z.1.R ∂b.m := by
@@ -179,17 +184,17 @@ lemma unary {q ε} (h : b.Close q ε) :
 
 end Spot
 
-public theorem cell [ComparisonTheory] {r s : ℚ} {q ε}
+public theorem cell [Coh.MarkerAPI] [Coh.HJetAPI] {r s : ℚ} {q ε}
     (ha : x.Spot a) (p : x.Pair i j) (hr : a.diagonal i = r) (hs : a.diagonal j = s)
     (hm : j % 8 = 0) (off : ∃ t, ∀ g, x.p.tag i g = g + t) (close : b.Close q ε) :
     Conservation.CellCal i j ε q r s (x.rank a) (x.H a) (x.layer a) := by
   constructor
   · rw [← hr, ← hs, ha.left p, ha.right p]
     exact ha.moments p
-  obtain ⟨u, hz, hp, S, c, D, e, w, comp, hw, rfl, hw'⟩ := ComparisonTheory.compares x p ha off
+  obtain ⟨u, hz, hp, S, c, D, e, w, comp, hw, rfl, hw'⟩ := exists_comparesTo p ha off
   have pu : u.Pair i j := ⟨by simp [hp], by simp [hp]⟩
-  have hsupp := (FormTheory.form u).supp
-  exact u.rule.compare comp (FormTheory.form x).fine (FormTheory.form x).pixel hw
+  have hsupp := u.form.supp
+  exact u.rule.compare comp x.form.fine x.form.pixel hw
     (hsupp.symm ▸ pu.i_mem) (hsupp.symm ▸ pu.j_mem) (hw'.unary pu hz hp hm close)
 
 end Target

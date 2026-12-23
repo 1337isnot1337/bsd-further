@@ -2,8 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.SingleService
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.TensorDefs
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.ExpansionDefs
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Layer
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
@@ -86,7 +84,7 @@ theorem nonneg (l : Lift A H B X Y) (c : ∀ n, Cal M A ta tw G X (rate n) (P n)
 end Scene
 
 public theorem RawSeq.primary
-    [RuleService] [ExpansionService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
     (raw : RawSeq M B ta tw Q ν P) (out : EnergyOutput M B ν P)
     (h : Base M A H B ta tw Q) (t : TensorFacts M A H B ta tw Q) (p : Pairing M A H B ta tw G)
     (g : ∀ n, Good M A H B ta tw ν (rate n) (P n)) (lift : Lift A H B X Y)

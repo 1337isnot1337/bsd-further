@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Contacts
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import Mathlib.Tactic.LinearCombination
+import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.PanelProof
 
 /-!
 # Diagonal forcing
@@ -28,13 +29,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Duo
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 variable {W : Coh} [W.Zonal] {E : Curve}
-
-omit [W.Zonal] in
-private theorem reg_inf'
-    {ι : Type} {s : Finset ι} (hs : s.Nonempty)
-    {A : W.C.Ob} {f : ι → W.G.Cut} (hf : ∀ i ∈ s, W.Reg A (f i))
-    : W.Reg A (s.inf' hs f) :=
-  Finset.inf'_induction hs _ (fun _ h _ k => h.inf k) hf
 
 omit [W.Zonal] in
 private theorem gap_small
@@ -72,12 +66,6 @@ variable (I : D.Panel)
 private theorem bound (r) (hr : r ∈ I.stair.steps) : D.B.nuLo * (r.1 + r.2) ≤ I.t + I.margin :=
   (le_div_iff₀' D.B.nuLo_pos).mp (by rw [add_div]; exact I.good.bounds _ hr)
 
-public theorem reg_vert {P} (hp : P ∈ E.labels) : W.Reg D.V.amb (I.vert P) :=
-  reg_inf' I.stair.nonempty (fun _ hr => (D.v.reg_age (I.good.times _ hr)).sup (D.v.reg hp _))
-
-public theorem reg_block {P} (hp : P ∈ E.labels) (z : ℝ) : W.Reg D.amb (I.block P z) :=
-  D.reg_cross (I.reg_vert hp) (D.h.reg ..)
-
 private theorem block_eq {P} (hp : P ∈ E.labels) (z : ℝ)
     : I.block P z = I.stair.steps.inf' I.stair.nonempty (fun r => D.rect r.1 P r.2 z) :=
   Ob.cross_finset_inf'_left _
@@ -93,8 +81,6 @@ private theorem barrier {P} (hp : P ∈ E.labels) (z : ℝ)
   exact Barrier.rect D.flag_anti
     (fun _ _ h => D.cross_mono (D.v.anti hp h) le_rfl)
     (I.good.times _ hr) ((le_div_iff₀' D.B.nuLo_pos).mpr (I.bound _ hr))
-
-variable [Accounts] [Quota] [PanelTheory]
 
 /-- Moving block miss estimate, given anchors with enough rates. -/
 private theorem moving_gap
@@ -119,10 +105,9 @@ private theorem moving_gap
       (fun _ => D.h.reg ..)
       (fun n => D.reg_rect hv (m.mem n) ..)
   intro i n F hm hr p hp s l hl heq
-  exact PanelTheory.anchor (J i) (m.mem n) (hmem i) hv he (hd i) (hz i)
+  exact (J i).anchorLaw (m.mem n) (hmem i) hv he (hd i) (hz i)
     ((add_le_add (I.bound _ hrow) le_rfl).trans (ht i)) hx (ha i) hp s hm hr hl heq
 
-omit [Quota] in
 private theorem force
     {X} (hx : W.Reg D.amb X)
     {e : ℝ} (he : 0 < e)
@@ -142,7 +127,7 @@ private theorem force
     hg ?_
   intro P hP p hp F s l hr' hP' hl hc
   have hh' :=
-    PanelTheory.cloud I hr hP hh hy hz hd ((div_lt_iff₀ he).mp hk) he
+    I.cloudLaw hr hP hh hy hz hd ((div_lt_iff₀ he).mp hk) he
       (by dsimp only [d]; linarith only) hp s hr' hP' hl hc
   exact hh'
 
@@ -164,41 +149,45 @@ private theorem slack
   exact ((show ∀ᶠ e in 𝓝[>] (0:ℝ), 0 < e from self_mem_nhdsWithin).and
     (Eventually.and (mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hc)) (hp.and h))).exists
 
-public theorem provideForcing [Accounts] [Quota] [PanelTheory] : ForceTheory where
-  forces {W} _ {E} D := by
-    intro T s d hd hs
-    have Lpos : 0 < D.L := add_pos (mul_pos D.B.nuHi_pos D.v.apos) D.h.pos
-    have hne : s.Nonempty := by
-      by_contra h
-      exact not_le_of_gt (show 0 < ∑ i ∈ s, d i from Lpos.trans hs)
-        (by rw [Finset.not_nonempty_iff_eq_empty.mp h, Finset.sum_empty])
-    let R (i : s) := i.val.val
-    have hr : Function.Injective R := Subtype.val_injective.comp Subtype.val_injective
-    have hmem (i : E.dyadic) := E.dyadic_labels i.property
-    have hs' : D.L < ∑ i : s, d i := by simpa [Finset.sum_attach] using hs
-    obtain ⟨e, he, he', hd', hs''⟩ := slack _ (fun i : s => hd i i.property) hs' D.h.pos
-    obtain ⟨I, hi, hie⟩ := exists_panel D (T + e) he
-    choose J hj hje using fun i => exists_panel D (T+d i-e) he
-    let K i := (J i).block i.val (d i)
-    have hk i : W.Reg D.amb (K i) := (J i).reg_block (hmem i) _
-    refine ⟨K, fun i _ => ⟨by rw [D.flag_zero]; exact (hk i).le, ?_⟩, ?_⟩
-    · simpa only [hj i, hje i, sub_add_cancel] using (J i).barrier (hmem i) (d i)
-    let X := s.inf' hne K
-    have hx : W.Reg D.amb X := reg_inf' _ (fun i _ => hk i)
-    have hgap :=
-      I.moving_gap R hr
-        (fun i => hmem i)
-        (fun i => J i)
-        (fun i => d i)
-        (fun i => d i - 3 * e)
-        hd' hs'' he he'
-        (fun i => by linear_combination 2*he)
-        (fun i => by rw [hi, hie, hj]; exact le_of_eq (by ring))
-        hx
-        (fun i => Finset.inf'_le _ i.property)
-    intro Y hY i y z h hy hz hh ht
-    rw [D.rect_eq]
-    exact (Finset.le_inf' _ _ hY).trans
-      (I.force hx he hgap (hmem i) hh hy (ht.trans_lt (by rw [hi]; exact lt_add_of_pos_right _ he)))
+public theorem forces (D : Duo W E) : D.Forces := by
+  intro T s d hd hs
+  have Lpos : 0 < D.L := add_pos (mul_pos D.B.nuHi_pos D.v.apos) D.h.pos
+  have hne : s.Nonempty := by
+    by_contra h
+    exact not_le_of_gt (show 0 < ∑ i ∈ s, d i from Lpos.trans hs)
+      (by rw [Finset.not_nonempty_iff_eq_empty.mp h, Finset.sum_empty])
+  let R (i : s) := i.val.val
+  have hr : Function.Injective R := Subtype.val_injective.comp Subtype.val_injective
+  have hmem (i : E.dyadic) := E.dyadic_labels i.property
+  have hs' : D.L < ∑ i : s, d i := by simpa [Finset.sum_attach] using hs
+  obtain ⟨e, he, he', hd', hs''⟩ := slack _ (fun i : s => hd i i.property) hs' D.h.pos
+  obtain ⟨I, hi, hie⟩ := exists_panel D (T + e) he
+  choose J hj hje using fun i => exists_panel D (T+d i-e) he
+  let K i := (J i).block i.val (d i)
+  have hk i : W.Reg D.amb (K i) := (J i).reg_block (hmem i) _
+  refine ⟨K, fun i _ => ⟨by rw [D.flag_zero]; exact (hk i).le, ?_⟩, ?_⟩
+  · simpa only [hj i, hje i, sub_add_cancel] using (J i).barrier (hmem i) (d i)
+  let X := s.inf' hne K
+  have hx : W.Reg D.amb X := reg_inf' _ (fun i _ => hk i)
+  have hgap :=
+    I.moving_gap R hr
+      (fun i => hmem i)
+      (fun i => J i)
+      (fun i => d i)
+      (fun i => d i - 3 * e)
+      hd' hs'' he he'
+      (fun i => by linear_combination 2*he)
+      (fun i => by rw [hi, hie, hj]; exact le_of_eq (by ring))
+      hx
+      (fun i => Finset.inf'_le _ i.property)
+  intro Y hY i y z h hy hz hh ht
+  rw [D.rect_eq]
+  exact (Finset.le_inf' _ _ hY).trans
+    (I.force hx he hgap (hmem i) hh hy (ht.trans_lt (by rw [hi]; exact lt_add_of_pos_right _ he)))
+
+/-- The diagonal estimate, from forcing and the geometric bounds. -/
+public theorem result (D : Duo W E) (hu : D.V.Uniform D.B) (hb : 0 < D.B.h) : D.Result := by
+  obtain ⟨ρ, g⟩ := D.geometry hu hb
+  simpa only [Result, D.flag_zero, D.rect_eq] using estimate g D.forces (fun _ => True)
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Duo

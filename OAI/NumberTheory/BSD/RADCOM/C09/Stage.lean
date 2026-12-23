@@ -5,17 +5,17 @@ public import OAI.NumberTheory.RankCircuits.Arithmetic
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Spine
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Shade
 import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Supply
@@ -61,10 +61,9 @@ private theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [
     L.pressure d w ⟨c.color, c.width⟩ hp hx hm hd hc
 
 public theorem stage
-    [EvalTheory] [Sheet.UPTheory] [C08.PhasePriceTheory] [C08.PriceTheory] [PhaseRF.CollisionThm]
+    [EvalTheory] [Sheet.UPTheory] [C08.PhasePriceTheory] [PhaseRF.CollisionThm]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
-    [Coh.Pan.Theory] [Coh.NSatTheory] [C08.CoreTheory] [C08.SectionTheory] [C08.AlgebraTheory]
-    [C08.RectangleTheory] [C08.StarTheory.{0}] [SoftHard.Service.{0}] [TensorPressureTheory]
+    [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}] [TensorPressureTheory]
     [C10.Room.Service]
     : Spine := by
   constructor

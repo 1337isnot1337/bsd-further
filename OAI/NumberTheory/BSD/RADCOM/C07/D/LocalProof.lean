@@ -30,7 +30,7 @@ private theorem square {p : Nat.Primes} {d} {A B} {f g} {f' g'} {a : W.C.Arr}
   rw [sq]
   exact sa.comp sf (W.extended _)
 
-private theorem buildLocal (h : F.Valid) {p : Nat.Primes} {d} (hp : p ∈ P) (hd : 0 ≤ d) :
+public theorem Valid.local (h : F.Valid) {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d) :
     F.Local p d := by
   have e := W.extended p
   have masks B w :
@@ -77,8 +77,5 @@ private theorem buildLocal (h : F.Valid) {p : Nat.Primes} {d} (hp : p ∈ P) (hd
       square (h.specializes hp hd B w hm) (h'.specializes hp hd B w hm)
         (hf.fam.on _) (hf.proj B w hm)
   }
-
-public theorem localTheory : LocalTheory :=
-  ⟨fun h => buildLocal h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

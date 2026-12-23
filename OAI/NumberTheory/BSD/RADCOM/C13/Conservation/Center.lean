@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.EnergyDefs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.ExpansionDefs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Chain
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Quadratic
 
 /-!
 # Quadratic behavior under centering
@@ -29,10 +30,10 @@ structure Run (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) : Prop extends Ambient
   exp : Expansion B M.markers M.free
 
 theorem EnergyOutput.run
-    [ExpansionService] [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
     (k : EnergyOutput M B ν P) (h : Ambient M B ta tw)
     : Run M B ta tw :=
-  ⟨h, h.both.engine, ExpansionService.expand h.both k.powered⟩
+  ⟨h, h.both.engine, h.both.expansion k.powered⟩
 
 section
 variable (M : Marks d)

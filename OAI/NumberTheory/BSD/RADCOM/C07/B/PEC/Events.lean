@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Plot
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
@@ -47,7 +47,7 @@ private theorem contains (hd : D.DP (y ∪ z)) (he : e.Valid B m.s)
   rw [Net.anyRect_toRect p.pairs (Finset.Subset.refl _)]
   exact (p.law hd B).event_le_rect (Finset.Subset.refl _) he hr
 
-variable [Infinite Λ] [PairedThm.{0,1}]
+variable [Infinite Λ]
 
 private theorem generate (hd : D.DP (y ∪ z)) (he : e.Valid B m.s)
     {u} (hu : u ≤ ((F B).obj D).full)

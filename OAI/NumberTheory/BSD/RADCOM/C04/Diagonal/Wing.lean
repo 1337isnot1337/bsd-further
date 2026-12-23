@@ -96,10 +96,4 @@ def Result : Prop :=
 
 end Duo
 
-class ForceTheory : Prop where
-  forces {W : Coh} [W.Zonal] {E : Curve} (D : Duo W E) : D.Forces
-
-class DuoTheory : Prop where
-  result {W : Coh} [W.Zonal] {E : Curve} (D : Duo W E) : D.V.Uniform D.B → 0 < D.B.h → D.Result
-
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

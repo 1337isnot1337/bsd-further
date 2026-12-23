@@ -49,14 +49,14 @@ variable
 
 namespace Valid
 
-variable (h : s.Valid) [PowerService]
+variable (h : s.Valid)
 include h
 
 theorem slices_amp : (s.fil.power I).Amp (s.slices B) (s.baseCol B).stack B.stack :=
-  ((PowerService.facts h.filters.valid).valid I).amp_spec (fun _ => rfl) B.part
+  (h.filters.valid.powerFacts.valid I).amp_spec (fun _ => rfl) B.part
 
 theorem slices_col : (s.fil.power I).ColAmp (s.slices B) (s.baseCol B) B :=
-  ((PowerService.facts h.filters.valid).valid I).colAmp_toCol B
+  (h.filters.valid.powerFacts.valid I).colAmp_toCol B
 
 theorem slices_chain : ∃ _ : LinearOrder (I → s.chain.ι), (s.slices B).Chain :=
   let ⟨ord, hc⟩ := h.power_chain (I := I)
@@ -72,7 +72,7 @@ theorem slices_mass (x)
     ← Nat.card_eq_fintype_card]
   rfl
 
-variable [DecidableEq I] [PowerGradeService]
+variable [DecidableEq I]
 
 theorem slices_degree (x) (p : I → PProbe)
     : (s.plane.words.chart p).deg (s.baseCol B) ((s.slices B).hi x)
@@ -105,6 +105,8 @@ theorem filters_words (p) : ((s.plane.words.chart p).D (s.baseCol B)).Filters (s
 
 theorem filters_phase (q) : ((s.plane.phase q).D (s.baseCol B)).Filters (s.slices B) :=
   (h.filters_col B).map (· q)
+
+variable [Chart.FreeTheory]
 
 theorem total_unc : s.unc.words.ZeroTotal := by
   intro J _ _ _ p A

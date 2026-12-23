@@ -54,17 +54,4 @@ structure Posts
       → D.v.bar z (D.T d) (x.cut u) ⊔ (D.v.bar z (D.T d) (x.cut (u - B.mass)) ⊓ Q z d)
         ≤ D.v.bar z (D.T d) (target.cut u)
 
-class LiftBound : Prop where
-  bound
-    {W : Coh} [W.Here]
-    {D : Drum W} (h : D.Good)
-    {B : Box} {F : ℝ → Thread W} (f : D.Bright F)
-    {T d e : ℝ} (ht : 0 < T) (hd : 0 < d) (he : 0 ≤ e) (low : T ≤ B.lowDepth D.p e)
-    {x target : W.G.Back.NFlag} {G J : ℝ → Strip W} {Q : ℝ → ℝ → W.C.Back.Cut}
-    (light : D.Flood F d x) (lantern : D.Lantern B F d G) (posts : D.Posts B F d e x target Q J)
-    {V : Strip W} (v : D.Stable B V)
-    : D.ρ * D.v.liftPriceF T (D.T d) target
-      ≤ (2 / T) * (D.cost B V B.mass + D.bill B G V - D.bill B J V + d * D.rate B V)
-        + D.ρ * (target.mean - D.mean F + 2 * d) - len (V 0)
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum

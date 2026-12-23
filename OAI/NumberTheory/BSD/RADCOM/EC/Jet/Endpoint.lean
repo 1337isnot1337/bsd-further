@@ -31,7 +31,7 @@ private theorem standard (i : ℕ) : (QMat.unitRow i).sq.Standard True color := 
   rw [QMat.sq_unitRow]
   exact .diagId _
 
-private theorem diag_support [CubeLaw] (D : ℕ)
+private theorem diag_support (D : ℕ)
     : Supported kbI (axes z) (E.dLine D (diagonal z m)) (D ^ 2 • diagonal z m) := by
   apply Supported.standard
   · rw [diag_eq]
@@ -113,7 +113,7 @@ private def duo {M : Type*} (x y : M) : Coord → M
   | .X => x
   | .Y => y
 
-public theorem rectangle [RR] [DivLES] [CubeLaw] [Unary] [JetDivision]
+public theorem rectangle
     {a : ℕ} {E : Curve} {z m : Fin a → ℕ} {x : Fin a → Coord → Option KB} {P : Fin a → E.Point KB}
     (hz : Function.Injective z) (he : ∀ i, color (z i) = .E) (hm : ∀ i, 10 < m i)
     (hs : ∀ i, Site (x i) (P i)) :

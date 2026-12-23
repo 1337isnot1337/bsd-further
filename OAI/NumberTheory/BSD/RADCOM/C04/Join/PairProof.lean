@@ -1,12 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
-public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
-public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Found
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Company
-public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Transfer
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Recognition
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Iterate
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchCharts
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchProof
+import OAI.NumberTheory.BSD.RADCOM.C04.Lift.TransferProof
+import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Provider
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.FoundProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Join
@@ -111,7 +117,7 @@ structure Signal (s : Engine) (E : Curve) (g : ℕ) where
 abbrev Signal.input {s : Engine} (f : Signal s E g) : Input E g :=
   ⟨s.field, f.A, s.stage.arch f.r, f.S, f.G⟩
 
-variable [StrikeAPI] [FoundAPI] [Transfer]
+variable [StrikeAPI] [AngleAPI.{1, 0}] [LogChebot]
 
 lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => (s j).field) atTop atTop)
     (f : ∀ j, Signal (s j) E m.g) (C : ℝ)
@@ -127,7 +133,7 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
     (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i) ∧
     Sourced m E t (both m.g) (fun i => s (n i)) Λ := by
   let p j := (f j).input
-  obtain ⟨a,ha⟩ := FoundAPI.find p m.R m.W C (by exact_mod_cast m.Rpos)
+  obtain ⟨a,ha⟩ := exists_found p m.R m.W C (by exact_mod_cast m.Rpos)
     (by exact_mod_cast m.Wpos) (.of_forall hok) ε (by intro; unfold ε; positivity)
   have sound : (bothTrial p a).Sound := ha.sound.iterate _
   have height := (tendsto_inner (g := m.g)).eventually ha.height
@@ -137,7 +143,7 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
   obtain ⟨R,inst',d,hd⟩ := sound.exists_right
   obtain ⟨pair,hp⟩ := sound.exists_pairing c d
   obtain ⟨D,hD⟩ := diag L inst c hc
-  have tr := Transfer.transfer (both m.g) dataIdx (fun j => (s j.2).field)
+  have tr := transfers_of_paired (both m.g) dataIdx (fun j => (s j.2).field)
     (hs.comp tendsto_n)
     (fun j => (p j.2).A) (fun j => (p j.2).B) (fun j => (p j.2).G)
     (.of_forall fun _ => hn _) Λ (fun i => a i.2) sound _ tendsto_eps height
@@ -149,7 +155,7 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
 
 /-! ## Applying first diagram theorem -/
 
-variable [LaunchAPI]
+variable [GeometryAPI]
 
 lemma source (C : ℝ) (t : ∀ E, Tariff E)
     (first : ∀ s : Scene, (∀ n, (s.T n).Price C) →
@@ -174,17 +180,17 @@ lemma source (C : ℝ) (t : ∀ E, Tariff E)
   choose r G link hn using fun j => (hc j).joint _ (mass j)
   let f (j) : Signal (c j).engine E m.g :=
     ⟨(P j).A m.W, (P j).tuner m.W m.R, r j, G j⟩
-  obtain ⟨C',-,prices⟩ := LaunchAPI.prices E C
+  obtain ⟨C',-,prices⟩ := exists_prices E C
   apply source_signal m (t E) (fun j => (c j).engine) hbig f C' _ hn
   · intro L inst cone surj
     exact diag (both m.g) k n tendsto_k dominates ⟨L,cone,surj⟩
   · intro j
-    exact ⟨(init j).sub, prices (hc j).price (init j), LaunchAPI.charts (init j), link j⟩
+    exact ⟨(init j).sub, prices (hc j).price (init j), ⟨_, (init j).charts⟩, link j⟩
 
-public theorem pairSupply [Company] [FirstDiagramThm] : PairSupply where
+public theorem pairSupply [Company] : PairSupply where
   supply := by
-    obtain ⟨C, D₀, hC, engines⟩ := Company.group
-    obtain ⟨t, valid, first⟩ := FirstDiagramThm.success hC
+    obtain ⟨C, D₀, -, engines⟩ := Company.group
+    obtain ⟨t, valid, first⟩ := exists_tariffs C
     refine ⟨D₀, t, valid, ?_⟩
     intro s hs m
     obtain ⟨e, ok, big, cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos

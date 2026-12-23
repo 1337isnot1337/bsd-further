@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Stage
 
-/-! # Routes for simplex/digit tests -/
+/-! # Simplex and digit tests -/
 
 @[expose] public section
 noncomputable section
@@ -53,13 +53,5 @@ def Fits (depth n : ℕ) : Target E g → Prop
   | .digit p => Real.log p.val ≤ n
 
 end Target
-
-class Navigate : Prop where
-  route
-    {E : Curve} {g}
-    (s : Play E g) (h : s.Ready) (deck : Finset (Cluster E g)) (ok : s.Usable Finset.univ deck)
-    (tor : ∀ c ∈ deck, ∀ i, c.P i ∈ E.grid (2 ^ s.k)) (f : Target E g) (good : f.Allowed s.W)
-    (fits : f.Fits s.depth s.n) (bound : ∀ i, f.γ s.W i ≤ s.n)
-    : s.Route (f.β s.W s.n) ⟨Finset.univ, deck, f.val s.S⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Find

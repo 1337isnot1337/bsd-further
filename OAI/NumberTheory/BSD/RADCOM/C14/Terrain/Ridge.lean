@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Shale
+public import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Climb
+public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C14.Packets.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Grid
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
 import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Split
 import OAI.NumberTheory.BSD.RADCOM.C14.Terrain.Mosaic
@@ -204,14 +207,12 @@ theorem good (hm : 0 < m) : (ridge P w m).Good P.D (orbitRel p (E.grid p.D)) whe
 
 end Build
 
-public theorem shale [BackAPI] [DrumAPI] [BackLocal] : Shale := by
-  constructor
-  intro W _ p E w P h
-  exact {
-    toGood := h.vert
-    prime := rfl
-    mass B u t δ hδ := Build.constant h δ hδ t B u
-    ridge m hm := ⟨Build.ridge P w m, Build.good h hm, rfl, Build.tier_eq P w m⟩
-  }
+public theorem shale [BackAPI] [DrumAPI] [BackLocal] {W : Coh} [W.Zonal] {p : Param}
+    {E : Curve} {w : ℝ} (P : Packets W p.d E) (h : P.Good w) :
+    Cliff P.vert (orbitRel p (E.grid p.D)) (E.stageSites p) P.D.p w where
+  toGood := h.vert
+  prime := rfl
+  mass B u t δ hδ := Build.constant h δ hδ t B u
+  ridge m hm := ⟨Build.ridge P w m, Build.good h hm, rfl, Build.tier_eq P w m⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Terrain

@@ -62,8 +62,8 @@ theorem tendsto_ce (x) : Tendsto (fun i => (s i).ce x) u (𝓝 0) := by
     ((EReal.tendsto_toReal (by simp) (by simp)).comp (h.tendsto_withinV x)).div_const 2
 
 variable
-  [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB] [PowerService]
-  [PowerGradeService]
+  [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB]
+  [Chart.FreeTheory]
 
 theorem vanish : Plane.Vanish u (fun i => (s i).cen) := by
   intro p

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.VarE
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.Compare
@@ -77,7 +76,7 @@ lemma continuous_test_deg (X : Iic V.full) :
   simp_rw [Beta.sq_dot, Form.quad, Form.bilin_eq, SymMat.ev_eq]
   fun_prop
 
-variable [C.Complete] [Fintype Λ] [C.Ab] [Clamp] [CodeFacts] [DeltaQuad] [DeltaCalls]
+variable [C.Complete] [Fintype Λ] [C.Ab] [CodeFacts]
 
 lemma readout {X Y} (le : X ≤ Y)
     (hx : (g.dLat A).Reg X) (hy : (g.dLat A).Reg Y)

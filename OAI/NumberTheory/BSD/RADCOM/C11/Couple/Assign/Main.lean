@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
-public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Core
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColOver
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColAmp
@@ -180,8 +180,6 @@ private theorem detect
       rw [e', hrt]
   · exact siteLoss_nonneg _ _ _ _ ((s n).chain.le i)
 
-variable [PowerService]
-
 private theorem cut_unique
     (I : Type) [Fintype I] [DecidableEq I] [Unique I]
     {ι : Type} [Finite ι]
@@ -190,7 +188,7 @@ private theorem cut_unique
   have hg := (ha.word I).graded ι U
   rw [show w.l.word I = w.l from Finset.ten_univ_unique _ default] at hg
   refine (hg.congr ?_).unique (ha.letter.graded ι U)
-  exact .of_forall fun n => (PowerService.facts (ha.letter.fil n)).unique I ι (U n) (hu n)
+  exact .of_forall fun n => (ha.letter.fil n).powerFacts.unique I ι (U n) (hu n)
 
 private theorem unique (I : Type) [Fintype I] [DecidableEq I] [Unique I]
     : a.letter.Reindex (a.word I) (fun n => (s n).W.id) w.l.tgt.id := by
@@ -220,10 +218,10 @@ private theorem product
   simp only [split_map _ he]
   refine (ha.word K).cut_tensor (ha.word I) (ha.word J) (he.ten (fun _ => w.l)) _ _ _ _ _
     (fun n => ?_)
-  exact (PowerService.facts (ha.letter.fil n)).rowsTensor he ι κ (hu n) (hv n)
+  exact (ha.letter.fil n).powerFacts.rowsTensor he ι κ (hu n) (hv n)
 
 include hw hp hl in
-private theorem valid [CoupledPlane.API] : a.Valid S s w L where
+private theorem valid : a.Valid S s w L where
   setup_letter := {
     valid := ha.letter.valid KB
     keeps _ := ha.keeps_letter hl _
@@ -259,14 +257,14 @@ private theorem exists_rel : ∃ a : Assign s w, a.ByGrade := by
       GrAssign.byGrade_spec (fun n => ⟨_, chain n⟩) (fun _ => rfl) (congrFun hw.link_unc.src) rfl
   · intro I _ _ _
     exact GrAssign.byGrade_spec
-      (fun n => (PowerService.facts (chain n).toValid).chain (chain n) I)
+      (fun n => (chain n).toValid.powerFacts.chain (chain n) I)
       (fun _ => rfl)
       (fun n => by rw [w.l.src_word I, hw.link_unc.src]; rfl)
       (w.l.tgt_word I)
 
 end ByGrade
 
-public theorem exists_assign [PowerService] [CoupledPlane.API]
+public theorem exists_assign
     (hs : Sample.ValidSeq u S s) (hw : w.Valid s) (hp : PiData.ValidSeq u S s P)
     (hl : GradeStep S s w L) :
     ∃ A : Assign s w,

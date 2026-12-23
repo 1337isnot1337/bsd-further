@@ -135,8 +135,6 @@ include h
 private lemma Ready.disc : discount s.n ∈ Set.Icc (0:ℝ) 1 := by
   rw [discount]; constructor <;> lcash only [h.pos]
 
-variable [Bins]
-
 private lemma probe_mono (p : s.Panel) (z) :
     Monotone (probe s p z) :=
   fun _ _ hu => div_le_div_of_nonneg_right (gap_mono_hcut _ _ hu) (h.wp _).le
@@ -149,7 +147,7 @@ private lemma watch_right (p : s.Panel) (z) : Monotone (s.watch p z) :=
 private def cost (s : Play E g) (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :=
   (∑ j ∈ Finset.range k, gap (s.peak p.deck (z + ((j:ℝ)+1)/b)) U) / b
 
-omit h [Bins] in
+omit h in
 private lemma cost_triangle (p : s.Panel) (z : ℝ) (b k : ℕ) (V U : s.B.L) :
     cost s p z b k U ≤ cost s p z b k (V ⊔ U) + k * gap V U / b := by
   rw [cost,cost,← add_div,← nsmul_eq_mul,← Finset.card_range k,← Finset.sum_const]
@@ -158,7 +156,7 @@ private lemma cost_triangle (p : s.Panel) (z : ℝ) (b k : ℕ) (V U : s.B.L) :
   refine div_le_div_of_nonneg_right (Finset.sum_le_sum (fun _ _ => ?_)) (by positivity)
   exact (gap_triangle _ (V ⊔ U) _).trans_eq (by rw [gap_sup])
 
-omit h [Bins] in
+omit h in
 private lemma cost_succ (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :
     let V := s.peak p.deck (z + ((k:ℝ)+1)/b)
     cost s p z b (k+1) U ≤ cost s p z b k (V ⊔ U) + ((k:ℝ)+1)/b * gap V U := by
@@ -195,7 +193,7 @@ private lemma pay (k : ℕ) (le : k ≤ b^2) (U) (l : s.Light U)
     rw [Nat.cast_succ]
     linear_combination cp + c
 
-variable [Orders] (bp : 1 / (s.n:ℝ) ≤ β)
+variable (bp : 1 / (s.n:ℝ) ≤ β)
 include bp
 
 private lemma probe_step (u : ℝ) :
@@ -243,15 +241,15 @@ end Edge
 
 /-! ## Iteration along routes -/
 
-omit h [Bins] in
+omit h in
 private lemma todo_card (p : s.Panel) : p.todo.card ≤ g+1 := by
   simpa [Axis] using Finset.card_le_univ p.todo
 
-omit h [Bins] in
+omit h in
 private lemma Route.sound {β} {p : s.Panel} (r : s.Route β p) : s.Sound p := by
   cases r <;> assumption
 
-private lemma iterate [AngleAPI.{1,0}] [Orders] {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
+private lemma iterate [AngleAPI.{1,0}] {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
     {β} (hβ : ∀ i, 1 / (s.n:ℝ) ≤ β i) {p : s.Panel} (r : s.Route β p)
     {z u : ℝ} (hz : |z| ≤ log s.n) (hu : 0 ≤ u) :
     discount s.n ^ p.todo.card * smooth b p.todo.card (fun t => s.watch p t u) z ≤
@@ -304,9 +302,14 @@ private lemma iterate [AngleAPI.{1,0}] [Orders] {b : ℕ} (hb : (b:ℝ) ∈ Set.
 
 end Play
 
-public theorem advance [AngleAPI.{1,0}] [Bins] [Orders] : Advance where
-  bound s h β hβ p r b hb hb' z hz u hu :=
-    (Play.iterate h ⟨by exact_mod_cast hb,hb'⟩ (fun i => (hβ i).1) r hz hu).trans
-      (add_le_add le_rfl (by lcash only [h.huge, h.g_le, (growth h.huge).2, h.n_pow, Play.todo_card p]))
+/-- Smoothed bound via advancing panels. -/
+public theorem Play.Ready.advance [AngleAPI.{1,0}] {E : Curve} {g} {s : Play E g} (h : s.Ready)
+    {β : Axis g → ℝ} (hβ : ∀ i, β i ∈ Set.Icc (1 / (s.n : ℝ)) (2 * s.n))
+    {p : s.Panel} (r : s.Route β p) {b : ℕ} (hb : 0 < b) (hb' : (b : ℝ) ≤ Real.log s.n)
+    {z : ℝ} (hz : |z| ≤ Real.log s.n) {u : ℝ} (hu : 0 ≤ u) :
+    discount s.n ^ p.todo.card * smooth b p.todo.card (fun t => s.watch p t u) z
+      ≤ Real.exp (-z) * (1 - Cube.moment 1 p.todo β u) + 1 / s.n :=
+  (Play.iterate h ⟨by exact_mod_cast hb,hb'⟩ (fun i => (hβ i).1) r hz hu).trans
+    (add_le_add le_rfl (by lcash only [h.huge, h.g_le, (growth h.huge).2, h.n_pow, Play.todo_card p]))
 
 end OAI.NumberTheory.BSD.RADCOM.Find

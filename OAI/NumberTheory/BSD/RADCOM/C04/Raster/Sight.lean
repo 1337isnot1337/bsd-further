@@ -68,7 +68,7 @@ end Study
 namespace Hatch
 variable (h : Hatch s x)
 
-lemma map_strict [ProjectionAPI] {m : s.Mesh} (hm : s.MeshOK m)
+lemma map_strict {m : s.Mesh} (hm : s.MeshOK m)
     (t : ℝ) (f : ℝ → ∀ i, (s.sourceAt i).L (h.wide i))
     (hd : ∀ u, t < u → ∀ᶠ i in s.U,
       (h.drop i).map (f u i) = strictCut (s.meshAt m i) u) :
@@ -115,7 +115,7 @@ private lemma eventually_small (q : s.Addr) {b} (hb : 0 < b) :
   exact ((ho.neg.add s.tendsto_slack).eventually_le_const (by simpa)).and
     ((ho.add s.tendsto_slack).eventually_le_const (by simpa))
 
-lemma map_profile [ProjectionAPI] (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E)
+lemma map_profile (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E)
     (hq : q.Test) (ha : q.Attached h.r a) (hb : 0 < β) {t} (ht : 0 ≤ t) :
     h.p.map (strictCut (s.profile B c q β) t) = h.atLevel B c a β t := by
   have hw' := hw.trans h.width_le

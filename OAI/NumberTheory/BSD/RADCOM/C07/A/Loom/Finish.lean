@@ -42,26 +42,28 @@ private theorem enlarge
   have le := (div_le_iff₀ (pos x hx)).mp ((b (mem_image_of_mem _ hx)).trans zc.le)
   linarith only [le]
 
-public theorem threadTheory : ThreadTheory where
-  law := by
-    intro W _ _ Ps s Λ _ v z a c w rc hc
-    have steady := w.steady rc hc
-    refine ⟨steady.direct,steady.rank,
-      fun _ hD _ hp _ g _ => steady.tangent hD hp g,
-      ?_
-    ⟩
-    intro D hD P hp g d hd small
-    obtain ⟨C, rC, le, big⟩ := enlarge steady.a_pos hc hp small
-    have hC := hc.trans le
-    obtain ⟨i, ne⟩ := exists_ne g
-    obtain ⟨f, hem⟩ := w.hem rC hC (rC.sub rc) (sub_nonneg.mpr le.le) (sub_lt_self _ hc) i
-    rw [sub_sub_cancel] at hem
-    have discount : ∀ u ∈ Icc 0 d, (v.frame (z c)).Discount D P .vert g u := fun u hu =>
-      hem.inherit_discount hD hp ne.symm
-        ((w.steady rC hC).tangent hD hp g hu.1 (big.mono hu.2 le_rfl)).2.2
-    exact ⟨
-      discount d ⟨hd, le_rfl⟩,
-      fun bal => steady.touchRank_of_discount hD hp g hd bal (big.depth steady.a_pos hC) discount
-    ⟩
+/-- The mixed law of a warp with a shuttle of threads. -/
+public theorem Weaves.law {W : Coh} [W.Here] [W.TorComplete] {Ps : GoodSet} {s : CombStage W Ps}
+    {Λ : Type*} [Infinite Λ] {v : Warp W Λ} {z : ℝ → Weft s Λ} {a c : ℝ}
+    (w : Weaves v z a) (rc : RatReal c) (hc : 0 < c) :
+    (v.frame (z c)).Law v.B s.q (v.mass s (z c).obj) a c := by
+  have steady := w.steady rc hc
+  refine ⟨steady.direct,steady.rank,
+    fun _ hD _ hp _ g _ => steady.tangent hD hp g,
+    ?_
+  ⟩
+  intro D hD P hp g d hd small
+  obtain ⟨C, rC, le, big⟩ := enlarge steady.a_pos hc hp small
+  have hC := hc.trans le
+  obtain ⟨i, ne⟩ := exists_ne g
+  obtain ⟨f, hem⟩ := w.hem rC hC (rC.sub rc) (sub_nonneg.mpr le.le) (sub_lt_self _ hc) i
+  rw [sub_sub_cancel] at hem
+  have discount : ∀ u ∈ Icc 0 d, (v.frame (z c)).Discount D P .vert g u := fun u hu =>
+    hem.inherit_discount hD hp ne.symm
+      ((w.steady rC hC).tangent hD hp g hu.1 (big.mono hu.2 le_rfl)).2.2
+  exact ⟨
+    discount d ⟨hd, le_rfl⟩,
+    fun bal => steady.touchRank_of_discount hD hp g hd bal (big.depth steady.a_pos hC) discount
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Cones

@@ -21,11 +21,4 @@ structure Orchard (V : Coh) [V.Zonal] (P : GoodSet) (E : Curve) where
   ripe (i) : (D i).Ripe i.t (B i).cost (B i).δ T
   R : Relay U B V
 
-class Harvest : Prop where
-  harvest
-    {V : Coh} [V.Zonal] [V.FormComplete] [V.TorComplete] [V.Scaled]
-    {P : GoodSet} [V.RRegular P]
-    {E : Curve} (o : Orchard V P E)
-    : ∃ H : Recovery.Hamper V P E, H.Family o.T.C
-
 end OAI.NumberTheory.BSD.RADCOM.C04.FA

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Operations
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Calibrate
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
@@ -99,7 +99,9 @@ open PhaseV
 
 public theorem stage
     [EvalTheory] [RawThm] [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
-    [ST.FinishService] [PhaseRF.PushThm] [RFTransport] [OperationTheory]
+    [ST.FinishService] [PhaseRF.PushThm] [RFTransport]
+    [JetLaw] [Coh.HJetAPI] [Coh.MarkerAPI] [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory]
+    [MaskTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
     have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩

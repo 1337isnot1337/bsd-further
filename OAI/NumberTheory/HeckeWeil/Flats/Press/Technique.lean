@@ -84,9 +84,4 @@ structure Strategy (const : Market → ℕ) where
   move (i) : Move k (D i) (D (nextPhase i))
   sound (i) : Sound const (weight i) (weight (nextPhase i)) (ratio i) (move i)
 
-/-- Geometric contraction strategy available under dimension failure. -/
-class Technique : Prop where
-  exists_strategy {n : ℕ} (npos : 0 < n) (fail : ¬ Euc.Flat n) (const : Market → ℕ)
-    : Nonempty (Strategy const)
-
 end OAI.NumberTheory.HeckeWeil.Flats.Press

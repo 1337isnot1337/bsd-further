@@ -29,7 +29,7 @@ open scoped Classical
 
 def U (i : Fin 2) (c : Γ) (n : ℕ) : Set (Γ → W.End) := {x | Agg sel (h.ax i c n) x}
 
-variable [GaugeOp.SecService] [D.Ranked] [D.Ab]
+variable [C11EC.PathFacts] [D.Ranked] [D.Ab]
 include hb
 
 lemma code_U (i c) {n} (hn : b ≤ n) : Code n (h.U i c n) where

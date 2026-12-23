@@ -60,12 +60,11 @@ lemma Strict.ready (h : T.Strict L) (k : T.Strict M) (e : L.pic = M.pic) :
   h.elim fun _ h => k.elim fun _ k =>
     Line.ready_sub.mpr ⟨h.rigidified.trans k.rigidified.symm, e⟩
 
-lemma Strict.pull [CubeLaw] {B : QMat ℕ ℕ} (h : T.Strict L)
-    (hB : B.Integral True color color) :
+lemma Strict.pull {B : QMat ℕ ℕ} (h : T.Strict L) (hB : B.Integral True color color) :
     T.Strict (L.pull (T.E.lin kbI color color B)) :=
   h.elim fun _ h => ⟨_, h.pull hB⟩
 
-lemma Strict.pull_nsmul [CubeLaw] (h : T.Strict L) (n : ℕ) :
+lemma Strict.pull_nsmul (h : T.Strict L) (n : ℕ) :
     T.Strict (L.pull (n • 𝟙 T.X)) :=
   h.elim fun _ h => ⟨_, h.pull_nsmul n⟩
 

@@ -208,7 +208,7 @@ lemma sunTheory (X Y : Type*) [Cone X] [Cat Y] : SunTheory X Y where
 
 end Tra
 
-theorem transverseAPI : TransverseAPI where
+instance transverseAPI : TransverseAPI where
   longitude := Tra.longitudeTheory
   solar := Tra.sunTheory
   axialSolar_sun := fun hR => fun hd => Tra.Spot.axial hR hd

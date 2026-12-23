@@ -22,7 +22,7 @@ variable [∀ ω, (C ω).Length] [D.Length]
 variable {Λ : Type} [Fintype Λ] {sel : Selector W.End Λ} {T : Λ → BMat}
 variable {ops : (ω : Ω) → GaugeOp (X ω) (Fin 2)}
 variable {w : BVec} {L : Line M} {d : ℤ}
-variable [D.Ranked] [GaugeOp.SecService]
+variable [D.Ranked] [C11EC.PathFacts]
 
 open XY
 

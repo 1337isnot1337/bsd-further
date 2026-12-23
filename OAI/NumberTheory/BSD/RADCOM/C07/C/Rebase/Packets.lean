@@ -115,7 +115,7 @@ lemma tails (h : Series Y p.r U l) (hc : p.v.toVMark.PacketCuts p.y) :
       (fun _ hd => hc.dp hi (dp_add p.hx hd.1 hb) ..)
   · exact fun _ _ _ hd => p.masks.proj_packet (dp_add p.hx hd.1 hb) B w (p.piece_meas ..) hi g a
 
-variable [PhaseV.OperationTheory]
+variable [JetLaw]
 
 namespace Action
 variable {p R} (h : p.Action R)

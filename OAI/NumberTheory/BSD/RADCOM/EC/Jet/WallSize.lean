@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.LitMult
 
 open Curve Filter AG AG.Space
 
-variable [CubeLaw] (E : Curve) {a : Color} {v : QRow ℕ}
+variable (E : Curve) {a : Color} {v : QRow ℕ}
 
 theorem size_rowPull
     (hv : v.Integral True (fun _ => a) color)

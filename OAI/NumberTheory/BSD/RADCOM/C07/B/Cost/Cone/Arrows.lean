@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Samples
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch
-
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Switch.Proof
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
@@ -25,7 +24,7 @@ open Sheet
 variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : Type}
   (k : Case W Ps E ι)
 
-variable [SlotTheory] [SpectralSwitch.{0}]
+variable [SlotTheory]
   [Coh.MarkerAPI] [Coh.HJetAPI]
 
 private theorem switched (l : ℕ) :
@@ -37,7 +36,7 @@ private theorem switched (l : ℕ) :
   obtain ⟨d,comm,pow,shift⟩ := deck_shifts W E k.M k.p.horiz k.p.axes
     (n := 2 ^ k.n l) (by positivity)
     (k.shift (l := l)) (fun _ _ _ => k.label_mem ..)
-  obtain ⟨f,hf,hpole,hs⟩ := SpectralSwitch.switch
+  obtain ⟨f,hf,hpole,hs⟩ := Switch.spectral_switch
     k.bundleV' k.d_nonneg k.neutralH (k := k.cell l)
     (by rw [k.etaV']; exact k.cellPart _)
     (c := k.cellFee l) (by
@@ -79,7 +78,7 @@ private theorem arrow (l : ℕ) :
   rw [Arr.comap_comp (h.rational.on.tgt.trans hg.on.src.symm), test,
     comap_left on (k.vertical_bound ..) (k.horiz_bound _ _ s.ha), eq, k.yRect_eq]
 
-variable [W.TorComplete] [LoomTheory] [PairedThm.{0, 1}]
+variable [W.TorComplete] [LoomTheory]
 
 theorem arrows (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧

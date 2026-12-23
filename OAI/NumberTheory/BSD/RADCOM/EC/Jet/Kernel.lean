@@ -2,37 +2,13 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
 public import OAI.NumberTheory.BSD.RADCOM.EC.H.Defs
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.DivLES
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.AG.Kernel
 
 open CategoryTheory Space
-
-/-- Cohomological inputs. -/
-class DivLES : Prop where
-  /-- Division by a Cartier section if vanishing everywhere on its locus. -/
-  div
-    {A : Type} [CommRing A]
-    {X : Space A} [X.Admissible]
-    {L M : Line X} {u x : X.Fn}
-    (hu : u ∈ L.sects) (h : X.Cartier u) (hx : x ∈ M.sects) (hz : (L.V hu).ι.comap x = 0)
-    : ∃ y ∈ (M - L).sects, x = u * y
-  /-- Restriction surjectivity, acyclicity. -/
-  cut
-    {A : Type} [CommRing A]
-    {X : Space A} [X.Admissible]
-    {L M : Line X} {u : X.Fn}
-    (hu : u ∈ L.sects) (h : X.Cartier u) (hac : M.Acyclic) (hac' : (M - L).Acyclic)
-    : (L.V hu).space.Admissible ∧ (M.pull (L.V hu).ι).Acyclic
-      ∧ ∀ y ∈ (M.pull (L.V hu).ι).sects, ∃ z ∈ M.sects, (L.V hu).ι.comap z = y
-  /-- Koszul sequence. -/
-  bpf
-    {A : Type} [CommRing A]
-    {X : Space A} [X.Admissible]
-    {L M N : Line X} {u v x : X.Fn} (hu : u ∈ L.sects) (hv : v ∈ M.sects) (h : Bpf u v)
-    (hac : (N - L - M).Acyclic) (hx : x ∈ N.sects)
-    : ∃ a ∈ (N - L).sects, ∃ b ∈ (N - M).sects, x = u * a + v * b
 
 variable {A : Type} [CommRing A] {X Y : Space A} {I : Type} {u : I → X.Fn}
 
@@ -92,8 +68,6 @@ theorem Cuts.retract
   · change IsRegular (f.comap (u i) (g x))
     rwa [hu' i hi]
 
-variable [DivLES]
-
 /--
 Vanishing on all test points of simultaneous cuts suffices to express
 a section through the cutting sections.
@@ -121,7 +95,7 @@ theorem Cuts.decompose
     have hci := hc.first hi hmin
     let f := ((L i).V hv).ι
     have cut (q : Finset I) (hqt : q ⊆ t) :=
-      DivLES.cut hv hci (hac q (hqt.trans ht.1)) (by
+      restrict_wall hv hci (hac q (hqt.trans ht.1)) (by
         have := hac (insert i q) (Finset.insert_subset hi (hqt.trans ht.1))
         rw [Finset.sum_insert (fun h => hit (hqt h)), add_comm, ← sub_sub] at this
         exact this)
@@ -151,7 +125,7 @@ theorem Cuts.decompose
       refine sub_mem hx (sum_mem fun j hj => ?_)
       simpa using Line.mul_mem (hu _ (ht.1 hj)) (hg j hj)
     obtain ⟨a, ha, ea⟩ :=
-      DivLES.div hv hci hx' (by
+      exists_eq_mul hv hci hx' (by
         change f.comap _ = _
         rw [map_sub, sub_eq_zero, e', map_sum]
         refine Finset.sum_congr rfl fun j hj => ?_
@@ -174,7 +148,6 @@ variable {L M N : Line X}
 /-- Strict line invariance implies section invariance. -/
 def Fixes (r : X ⟶ X) : Prop := ∀ ⦃L : Line X⦄, L.pull r = L → ∀ ⦃x⦄, x ∈ L.sects → r.comap x = x
 
-omit [DivLES] in
 private theorem comap_back
     {f : Y ⟶ X} {g : X ⟶ Y} (hL : L.pull (g ≫ f) = L) (hM : M.pull (g ≫ f) = M)
     {y} (hy : y ∈ (M.pull f - L.pull f).sects)
@@ -182,7 +155,6 @@ private theorem comap_back
   have h : g.comap y ∈ (M.pull (g ≫ f) - L.pull (g ≫ f)).sects := Line.comap_mem _ g hy
   rwa [hM, hL] at h
 
-omit [DivLES] in
 private theorem Fixes.two
     {f : Y ⟶ X} {g : X ⟶ Y} (h : Fixes (g ≫ f)) (hL : L.pull (g ≫ f) = L) {x} (hx : x ∈ L.sects)
     : g.comap (f.comap x) = x :=
@@ -221,7 +193,7 @@ theorem bpf_via
     {u v x : X.Fn} (hu : u ∈ L.sects) (hv : v ∈ M.sects) (hb : Bpf u v) (hx : x ∈ N.sects)
     : ∃ a ∈ (N - L).sects, ∃ b ∈ (N - M).sects, x = u * a + v * b := by
   obtain ⟨a, ha, b, hb, e⟩ :=
-    DivLES.bpf (N := N.pull f) (L.comap_mem f hu) (M.comap_mem f hv)
+    exists_mul_add_mul (N := N.pull f) (L.comap_mem f hu) (M.comap_mem f hv)
       (fun _ P => hb (f P))
       hac (N.comap_mem f hx)
   refine ⟨_, comap_back hL hN ha, _, comap_back hM hN hb, ?_⟩

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.WingReturn
+public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
 import OAI.NumberTheory.BSD.RADCOM.C10.Geo.Append
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
@@ -17,8 +17,6 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 Above an extension of a shifted geometry, shave off an increment
 of covariance extending the shift, selected by the positive margin
 matrix. Reinstall that increment by clear dock.
-
-Discharges both return services.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10
@@ -111,21 +109,30 @@ private lemma resetWing {S H : Stage s Ω a} {z : ℝ} (hz : 0 < z)
     abel
 
 
-public theorem wingReturn (s : Kit) [s.Law] : s.WingReturn where
-  reset S z hz H e U := by
-    obtain ⟨T,f,r,hr,le,w⟩ := resetWing hz e
-    refine ⟨T, f, r U, fun _ hZ => w _ hZ U, fun V => ?_⟩
-    have h := T.zero_mem_dom
-    refine (T.dist_triangle h _ (r (e.lift V)) _).trans ?_
-    rw [T.dist_of_le _ (le V), f.ρ_lift h, w _ le_rfl,
-      e.ρ_lift H.zero_mem_dom, shift_ρ, add_zero, ← add_sub_assoc]
-    refine sub_le_sub ?_ le_rfl
-    refine add_le_add ?_ le_rfl
-    unfold dist
-    rw [← w _ le_rfl, ← w _ le_rfl]
-    exact sub_le_sub
-      (T.ρ_mono h (sup_le (hr le_sup_left) (hr le_sup_right)))
-      (T.ρ_mono h (le_inf (hr inf_le_left) (hr inf_le_right)))
+/--
+A template over an extension of a shifted stage may be brought back to an
+extension of the original stage, preserving ranks with control of distance to
+any template from that stage.
+-/
+public theorem exists_unshift (S : Stage s Ω a) {z : ℝ} (hz : 0 < z)
+    {H : Stage s Ω a} (e : (S.shift z hz.le).Ext H) (U : H.Tpl) :
+    ∃ (T : Stage s Ω a) (f : S.Ext T) (U' : T.Tpl),
+      (∀ Z : HMat D, 0 ≤ Z → T.ρ Z U' = H.ρ Z U)
+        ∧ ∀ V : S.Tpl,
+          T.dist 0 U' (f.lift V) ≤ H.dist 0 U (e.lift V) + S.ρ 0 V - S.ρ (z • 1) V := by
+  obtain ⟨T,f,r,hr,le,w⟩ := resetWing hz e
+  refine ⟨T, f, r U, fun _ hZ => w _ hZ U, fun V => ?_⟩
+  have h := T.zero_mem_dom
+  refine (T.dist_triangle h _ (r (e.lift V)) _).trans ?_
+  rw [T.dist_of_le _ (le V), f.ρ_lift h, w _ le_rfl,
+    e.ρ_lift H.zero_mem_dom, shift_ρ, add_zero, ← add_sub_assoc]
+  refine sub_le_sub ?_ le_rfl
+  refine add_le_add ?_ le_rfl
+  unfold dist
+  rw [← w _ le_rfl, ← w _ le_rfl]
+  exact sub_le_sub
+    (T.ρ_mono h (sup_le (hr le_sup_left) (hr le_sup_right)))
+    (T.ρ_mono h (le_inf (hr inf_le_left) (hr inf_le_right)))
 
 end Stage
 

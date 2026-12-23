@@ -2,12 +2,14 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Pairing.Flag
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Pairing.Gleam
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.ExpansionDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Shell
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Basic
 import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Homog
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Basic
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Quadratic
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Rule
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 
@@ -71,10 +73,10 @@ theorem patch (hx : x ∈ F.dom)
 
 variable [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
 
-theorem rank_clip [RuleService] (hx : x ∈ F.dom) : W.r (F.obj (clip u x)) = W.r (F.obj x) := by
+theorem rank_clip [Pen.Steps] (hx : x ∈ F.dom) : W.r (F.obj (clip u x)) = W.r (F.obj x) := by
   rw [s.clip_eq hx]
   obtain ⟨_, mixed, h, _⟩ := s.patch f hx
-  have r := RuleService.mixed mixed
+  have r := mixed.rule
   exact r.rank r.full.lex (mixedDom.onSet_markers h _) h (by simp)
 
 end Spare
@@ -128,7 +130,7 @@ private theorem second
   linear_combination (h - diag hx - diag hy) / 2
 
 theorem Good.reads
-    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] [ExpansionService] [EnergyService]
+    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] [Pen.Steps]
     (a : A.Good) (g : Gleam A.F m u)
     : A.Reads m u := by
   have patch {b} (hb : b ∈ A.dom)
@@ -139,7 +141,7 @@ theorem Good.reads
       _,
       h,
       r,
-      ExpansionService.expand M (EnergyService.of_pure M p),
+      M.expansion (M.powered p),
       fun _ hy => a.flat.reg (r hy),
       a.flat.flat.over r
     ⟩

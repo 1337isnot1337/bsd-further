@@ -19,7 +19,7 @@ variable
   {Z : Type*} {s : Z → ℍ} {c : CalBase D a I Z}
   {L : c.FineLabel} {d : c.Condition} {g : Gauges c.S Z}
 
-variable [CubeLaw] [D.Core] [D.C.Linear KB]
+variable [D.Core] [D.C.Linear KB]
 
 section
 open CategoryTheory

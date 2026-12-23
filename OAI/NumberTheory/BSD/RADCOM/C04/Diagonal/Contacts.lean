@@ -6,6 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Slice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Quota
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import Mathlib.Tactic.LinearCombination
+import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Accounts
+import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Take
 
 /-!
 # Accounting on contacts, and limits
@@ -28,7 +30,7 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
-variable {W : Coh} [W.Zonal] [Accounts] {A : W.C.Ob} {E : Curve} {X Y : W.G.Cut}
+variable {W : Coh} [W.Zonal] {A : W.C.Ob} {E : Curve} {X Y : W.G.Cut}
 variable {ι : Type} [Fintype ι]
 
 /-- Account against a family of contacts, pairwise disjoint. -/
@@ -45,7 +47,7 @@ theorem pay_many
     : ∑ i, c i * (fee S (P i) (Q i)).deg ≤ loss A X Y := by
   classical
   suffices (∑ i, c i • fee S (P i) (Q i)).deg ≤ loss A X Y by simpa
-  apply Accounts.pay hx hy
+  apply claims_le_loss hx hy
   have ht
       : ∀ᶠ F in atTop, ∀ i, 0 < c i → ∀ p ∈ S,
         ∀ (s : Sector F (some p)) l, 0 < l → E.contact s.lift (P i - Q i) = l →
@@ -84,13 +86,11 @@ theorem pay
       (fun _ _ _ _ _ _ h => (h (Subsingleton.elim ..)).elim)
       (fun _ => hc)
 
-omit [Accounts] in
 theorem cost_floor (ha : W.Bundle A) : ∃ c, ∀ X, W.Reg A X → c ≤ W.qdeg A X := by
   obtain ⟨c, h⟩ := Coh.Metric.bdd ha
   exact ⟨W.d A - c, fun _ hx => sub_le_sub le_rfl (h hx)⟩
 
-omit [Accounts] in
-private theorem loss_le [Quota] (hx : W.Reg A X)
+private theorem loss_le (hx : W.Reg A X)
     : ∃ c, ∀ Y, W.Reg A Y → ∀ T, loss A X Y ≤ c + excess A T Y + gap X Y * T := by
   obtain ⟨l, hl⟩ := cost_floor hx.bundle
   refine ⟨W.qdeg A X - l, fun Y hy T => ?_⟩
@@ -99,7 +99,6 @@ private theorem loss_le [Quota] (hx : W.Reg A X)
 
 /-- Anchors drive the miss dimension to zero. -/
 theorem anchor_gap
-    [Quota]
     (hx : W.Reg A X)
     (Ps : GoodSet)
     (R : ι → E.Point KB) (hr : Function.Injective R)
@@ -173,7 +172,7 @@ theorem cloud_forces
     filter_upwards [eventually_rational R, hev] with F hr' hp' p hs s l hl he
     rw [sub_zero] at he
     have hi :=
-      Accounts.force (Z := ⟨some p, F, s, d * l⟩) (M := M ∘ P n) hx hy
+      Slice.force ⟨some p, F, s, d * l⟩ (M := M ∘ P n) hx hy
         (fun i => hm _ (hp n i))
         (mul_pos ht hl) (mul_le_mul_of_nonneg_right htd hl.le)
         (hc _ (hp n) _ (hS hs) _ _ _ hr' hp' hl (hc' _ _ hs _ _ hl he))

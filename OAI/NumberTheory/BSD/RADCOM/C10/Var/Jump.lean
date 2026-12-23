@@ -126,7 +126,7 @@ lemma jump_anti {A B : S.Tpl} (hle : A ≤ B)
   exact mul_le_mul_of_nonneg_left
     (T.antitoneOn_ρ (U B) hz (T.mem_dom_of_le hz hz') hz') hl.le
 
-lemma jumpLim_anti [s.CostLimit] {K T A B : S.Tpl} (hK : K ≤ T) (hle : A ≤ B)
+lemma jumpLim_anti {K T A B : S.Tpl} (hK : K ≤ T) (hle : A ≤ B)
     (x : QCol D) (t : ℝ) (w : QCol D) {Y : HMat D} (hy : 0 ≤ Y) :
     S.jumpLim K T p l A B (Z + Y) (x + Y.mat * w) (t - s.a * Y.quad w) ≤
       S.jumpLim K T p l A B Z x t := by

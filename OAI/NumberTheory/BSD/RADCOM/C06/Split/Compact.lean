@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Compactness for splitting
@@ -216,12 +217,12 @@ private lemma get [FreeUl U] [W.Scaled] (D : L.Const) (ret : Returns D.toStrong)
 
 end
 
-public theorem compactTheory [UPTheory] [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}]
-    : CompactTheory where
-  compact W _ _ _ _ _ := by
-    let U : Ultrafilter ℕ := Ultrafilter.of atTop
-    have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ ↦ W)
-    exact get L.const (ReturnTheory.returns _ _)
+public theorem compact
+    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    (W : Coh) [W.Here] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster] : Compactness W := by
+  let U : Ultrafilter ℕ := Ultrafilter.of atTop
+  have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
+  obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ ↦ W)
+  exact get L.const (ReturnTheory.returns _ _)
 
 end OAI.NumberTheory.BSD.RADCOM.Split.Round

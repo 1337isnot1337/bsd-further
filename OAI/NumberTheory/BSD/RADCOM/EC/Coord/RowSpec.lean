@@ -68,10 +68,3 @@ def JetDOK (C D : ℝ) (F : NF) (S : Finset Nat.Primes) : Prop :=
 def JetCOK (C : ℝ) : Prop := ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ, 0 ≤ D ∧ E.JetDOK C D F S
 
 end OAI.NumberTheory.BSD.RADCOM.Curve
-
-namespace OAI.NumberTheory.BSD.RADCOM
-
-class JetRowThm : Prop where
-  exists_jetRows (E : Curve) : ∃ C : ℝ, 0 ≤ C ∧ E.JetCOK C
-
-end OAI.NumberTheory.BSD.RADCOM

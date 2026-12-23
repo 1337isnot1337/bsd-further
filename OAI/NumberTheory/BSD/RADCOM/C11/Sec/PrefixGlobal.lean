@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.PrefixTail
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTail
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
 
 /-! Convolution law after independent endpoint penalties. -/
 
@@ -99,15 +100,15 @@ lemma deg_pen :
     h.len₁ ha, h.len₁ hb, h.len₂ hx, h.len₂ hy]
   ring
 
-variable [C.PureRects] [C.Complete] [Clamp]
+variable [C.PureRects] [C.Complete]
 include hi hj
 
 lemma slope_pen :
     ((d.penalizeSeg (h.cyl₂ x) (h.cyl₂ y) j).penalizeSeg (h.cyl₁ a) (h.cyl₁ b) i).slope =
       (d₁.penalizeSeg a b i).slope * (d₂.penalizeSeg x y j).slope := by
-  have g₁ := Clamp.penalizeSeg h.full₁ a b hi
-  have g₂ := Clamp.penalizeSeg h.full₂ x y hj
-  have g := Clamp.penalizeSeg (Clamp.penalizeSeg h.full (h.cyl₂ x) (h.cyl₂ y) hj)
+  have g₁ := Deg.FullOn.penalizeSeg h.full₁ a b hi
+  have g₂ := Deg.FullOn.penalizeSeg h.full₂ x y hj
+  have g := Deg.FullOn.penalizeSeg (Deg.FullOn.penalizeSeg h.full (h.cyl₂ x) (h.cyl₂ y) hj)
     (h.cyl₁ a) (h.cyl₁ b) hi
   have tail := Deg.tailLE_of_prefix g₁ g₂ g h.on.src h.iso.mono
     (h.inclusion_pen ha hb hx hy hi hj)
@@ -122,7 +123,7 @@ end OAI.NumberTheory.BSD.RADCOM.C11.PrefixCompat
 namespace OAI.NumberTheory.BSD.RADCOM.C11.PrefixCompat
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} [C.Length] [C.Complete] [Clamp]
+variable {C : Sheet} [C.Length] [C.Complete]
 variable {d : Deg C.Cut ℝ} {V : C.Cut}
 
 section
@@ -136,7 +137,7 @@ lemma reg_of_point {x : C.Cut} (k : ℝ)
     d.Reg x := by
   refine ((hd.closedLaw.pinCost_diag_le_iff (x := x) (c := -k)).mp ?_).1
   intro i hi
-  have opt := (Clamp.penalizeSeg hd x x hi).hi_opt 0
+  have opt := (Deg.FullOn.penalizeSeg hd x x hi).hi_opt 0
   have lb := (p i hi).trans_eq opt.2.symm
   rw [Deg.score_zero, Deg.penalizeSeg_deg] at lb
   linarith only [lb, hd.feasible.pinCost_le x i i (y := (d.penalizeSeg x x i).hi 0) opt.1]
@@ -149,8 +150,8 @@ lemma reg_of_factor {x y : C.Cut} {d₁ : Deg C.Cut ℝ} {V₁}
     d.Reg y := by
   apply reg_of_point hd (d₁.deg x * a.mass - len V₁ * a.put 0)
   intro i hi
-  have g := Clamp.penalizeSeg hd₁ x x hi
-  rw [ly, ← (Clamp.penalizeSeg hd y y hi).call, p i hi]
+  have g := Deg.FullOn.penalizeSeg hd₁ x x hi
+  rw [ly, ← (Deg.FullOn.penalizeSeg hd y y hi).call, p i hi]
   have h := (d₁.penalizeSeg x x i).slope.call_mul_ge a 0 0
   rw [add_zero, g.mass, g.call] at h
   refine le_trans ?_ h
@@ -160,7 +161,7 @@ lemma reg_of_factor {x y : C.Cut} {d₁ : Deg C.Cut ℝ} {V₁}
 
 end
 
-omit [C.Complete] [Clamp] in
+omit [C.Complete] in
 private lemma pen_zero (d : Deg C.Cut ℝ) (x y : C.Cut) : d.penalizeSeg x y 0 = d := by
   ext
   · rfl

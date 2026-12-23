@@ -102,7 +102,6 @@ theorem Motion.win (h : r.Motion B B' u v R) (hb : r.Built)
     · rw [gt.src]
       exact hb.win_le da ..
 
-variable [Decoder]
 
 theorem Motion.proj (h : r.Motion B B' u v R) (hb : r.Built)
     (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j)) (hf : R j A A' f)
@@ -131,7 +130,6 @@ lemma proj_gfold (hb : r.Built) (ha : A.DP (r.y j)) (B u) {M} (hm : MeasurableSe
     wins := fun _ _ _ _ _ _ _ => le_rfl
   }
 
-omit [Decoder] in
 lemma good_extra (hb : r.Built) {t} (ht : r.Extra A t) (B u) :
     (r.extra A B u t).Good :=
   r.furnished.good (hb.extra ht ..)

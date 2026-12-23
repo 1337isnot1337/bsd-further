@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Pressure
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Visible
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
 
 /-!
 # Platen
@@ -68,10 +69,10 @@ public theorem stageLaw (hp : p.Law) : r.StageLaw S where
   law := h.run_law hp
 
 omit [G.Ranked] in
-public theorem slotsLaw [s.CostLimit] [s.Recovery] [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law)
+public theorem slotsLaw [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law)
     : S.Law where
   rk := h.rk
-  read a y := (Kit.Recovery.out (h.run_law hp a y)).toLaw
+  read a y := (h.run_law hp a y).recovery.toLaw
   continuous_P := h.continuous_P
   scale_P := h.scale_P
   vis_map hf hU := h.vis_map hf hU

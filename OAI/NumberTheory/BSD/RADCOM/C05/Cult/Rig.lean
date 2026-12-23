@@ -42,21 +42,12 @@ private theorem width_aux (x y z : QCol ℕ) (n h r s : ℝ)
     h⁻¹ • x.cov + r⁻¹ • (x + z).cov = s⁻¹ • (y + z).cov + n⁻¹ • z.cov := by
   have iy : y = (n * h⁻¹) • x := by
     rw [mul_comm, mul_smul, ← ey, inv_smul_smul₀ ph.ne']
-  have ixy : s⁻¹ * (n * h⁻¹) = r⁻¹ := by
-    field_simp [ph.ne', ps.ne', pr.ne']; linarith
-  have ix : h⁻¹ + r⁻¹ = r⁻¹ * n * h⁻¹ := by
-    field_simp [ph.ne', pr.ne']; linarith
-  have iz : r⁻¹ = s⁻¹ + n⁻¹ := by
-    field_simp [pn.ne', pr.ne', ps.ne']; nlinarith
+  obtain rfl : h = n - r := by linarith
+  obtain rfl : s = n * r / (n - r) := by rw [eq_div_iff ph.ne', mul_comm, es]
   rw [iy]
   apply HMat.ext
   simp only [qmat_simp]
-  have ixy' : s⁻¹ * (n * h⁻¹ * (n * h⁻¹)) = h⁻¹ + r⁻¹ := by
-    have : s⁻¹ * (n * h⁻¹) * (n * h⁻¹) = r⁻¹ * (n * h⁻¹) := congrArg (· * (n * h⁻¹)) ixy
-    linarith [ix, show r⁻¹ * (n * h⁻¹) = r⁻¹ * n * h⁻¹ by ring,
-      show s⁻¹ * (n * h⁻¹ * (n * h⁻¹)) = s⁻¹ * (n * h⁻¹) * (n * h⁻¹) by ring]
-  rw [ixy', ixy, iz]
-  module
+  match_scalars <;> field_simp <;> ring
 
 theorem compare {i j : Stage} {q : QCol ℕ} (pos : 0 < L)
     (e : i.border.Update j.border q L⁻¹)
@@ -75,13 +66,9 @@ theorem compare {i j : Stage} {q : QCol ℕ} (pos : 0 < L)
     simp only [td, sd, Dial.K, t]
     have hDq : (1 + L⁻¹ * i.border.D.quad q) * j.border.D.quad q = i.border.D.quad q := e.Dq
     rw [HMat.quad_smul, HMat.quad_smul]
-    have hq : L * (1 + L⁻¹ * i.border.D.quad q) * ((w.N : ℝ) ^ 2 * ((L⁻¹) ^ 2 * j.border.D.quad q)) =
-        (w.N : ℝ) ^ 2 * L⁻¹ * i.border.D.quad q := by
-      have : L * ((w.N : ℝ) ^ 2 * (L⁻¹) ^ 2) * ((1 + L⁻¹ * i.border.D.quad q) * j.border.D.quad q) =
-          L * (1 + L⁻¹ * i.border.D.quad q) * ((w.N : ℝ) ^ 2 * ((L⁻¹) ^ 2 * j.border.D.quad q)) := by ring
-      rw [← this, hDq]; field_simp [pos.ne']
-    rw [mul_sub, mul_sub, hq]
-    field_simp [pos.ne']; ring
+    have hL := pos.ne'
+    field_simp at hDq ⊢
+    linear_combination -(w.N : ℝ) ^ 2 * hDq
   have ks : 0 < (w.sd q L).K j.border :=
     (mul_pos_iff_of_pos_left (mul_pos pos pt)).mp (sk.symm ▸ mul_pos w.pos kt)
   refine ⟨ks, ?_, ?_⟩

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.LocalRows
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandJets
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandStack
 
 /-! # Gluing local jet rows
 
@@ -32,8 +33,7 @@ public lemma descend_rows {I J : Type*} [Fintype J] {u : I → J → KB}
   rw [← fix k, ← hx k, dotProduct, dotProduct, map_sum]
   exact Finset.sum_congr rfl fun l _ => (map_smul f (⟨u k l, hu k l⟩ : F) (x l)).symm
 
-private lemma pivot [BandStack] (hp : P ∈ E.rational F)
-    (hτ : Scale F S P n τ) (hj : j+1 < n) :
+private lemma pivot (hp : P ∈ E.rational F) (hτ : Scale F S P n τ) (hj : j+1 < n) :
     ∃ x : Fin n → KB, (∀ l, x l ∈ F) ∧ E.Van P.toProj j (E.bandSec KB n x) ∧
       E.jet P.toProj j (E.bandSec KB n x) = τ⁻¹ := by
   let J := E.bandJets P.toProj n (j+1)
@@ -84,7 +84,7 @@ private def Matches (P : E.Point KB) (j : ℕ) (u : Seat F → Fin n → KB) : P
 -- a(s) = u(s) · z ∈ F is to be matched for a pivot column
 -- z in tail j. Row w(s) pairs to one with z, so we add the
 -- needed multiple y - a(s) of w(s).
-private lemma match_step [BandStack] (hp : P ∈ E.rational F)
+private lemma match_step (hp : P ∈ E.rational F)
     (hτ : Scale F S P n τ) (hC : 0 ≤ C) (hi : i < n) (hj : j < i)
     (hu : Family F P τ i C D m u) (hw : Family F P τ j C D 1 w)
     (eq : Matches P (j+1) u) :
@@ -137,7 +137,6 @@ public theorem Global.mono
   ⟨h.field, h.integral, fun t => (h.arch t).trans (t.allow_le hi hc hd)⟩
 
 private theorem glue
-    [BandStack]
     (hp : P ∈ E.rational F) (hτ : Scale F S P n τ) (hC : 0 ≤ C) (hi : i < n)
     (h : ∀ j < n, ∃ u : Seat F → Fin n → KB, Family F P τ j C D 1 u)
     : ∃ a : Fin n → KB, Global F P i C (D + (fee F ∅ + 2)) a ∧ Leading P τ i a := by
@@ -171,8 +170,7 @@ private theorem glue
     simp only [m, Nat.cast_zero, sub_zero]
     linarith only [he1, mul_le_mul_of_nonneg_right he2 (exp_nonneg (fee F ∅))]
 
-public theorem globals [CubeLaw] [BandAPI] [BandStack] (E : Curve)
-    : ∃ C : ℝ,
+public theorem globals (E : Curve) : ∃ C : ℝ,
       0 ≤ C
         ∧ ∀ (F : NF) (S : Finset Nat.Primes), ∃ D : ℝ,
           0 ≤ D

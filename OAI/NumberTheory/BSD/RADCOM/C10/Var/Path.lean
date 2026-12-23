@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Var.Jump
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
 
 /-!
 # Template paths
@@ -87,13 +88,13 @@ namespace Frame
 
 variable (F : Frame S g)
 
-lemma output [Finite C] [s.EndpointLaw] : EndpointOut S F.K F.T F.M :=
-  Kit.EndpointLaw.out F.input
+lemma output [s.Law] [Finite C] : EndpointOut S F.K F.T F.M :=
+  F.input.out
 
-lemma reg [Finite C] [s.EndpointLaw] : Hess.Reg F.mfun :=
+lemma reg [s.Law] [Finite C] : Hess.Reg F.mfun :=
   F.output.reg
 
-lemma grad [Finite C] [s.EndpointLaw] (X : HMat D) :
+lemma grad [s.Law] [Finite C] (X : HMat D) :
     fderiv ℝ F.mfun 0 X = F.mfun 0 * ⟪g, X⟫ := by
   unfold mfun
   rw [F.output.grad.self_of_nhds, F.center, real_inner_smul_left]
@@ -101,7 +102,7 @@ lemma grad [Finite C] [s.EndpointLaw] (X : HMat D) :
 lemma lipAt [s.Law] : LipAt F.mfun 0 :=
   (lipAt_rank S.zero_mem_dom _).sub (lipAt_rank S.zero_mem_dom _)
 
-variable [Fintype N] [s.Law] [s.CostLimit]
+variable [Fintype N] [s.Law]
 
 lemma pressure_state [LinearOrder N] {m : Move N} (hm : m.Ok)
     (B : N → S.Tpl) (n : N) {q : Space D} (hq : q.1 ∈ S.dom) :
@@ -133,7 +134,7 @@ def Falls (S : Stage s Ω a) (g : HMat D) (f : Space D → ℝ) : Prop :=
 
 variable {F : Frame S g}
 
-lemma Frame.falls [Fintype N] [s.Law] [s.CostLimit] [Nonempty D] (F : Frame S g)
+lemma Frame.falls [Fintype N] [s.Law] [Nonempty D] (F : Frame S g)
     {p : Pens N S.Tpl} (hp : p.Nonneg)
     {l : ℝ} (hl : 0 < l) {A U : S.Tpl} (hle : A ≤ U) :
     Falls S g (F.jump p l A U) := by
@@ -179,7 +180,7 @@ lemma open_region (c t : ℝ) : IsOpen (region (D := D) c t) :=
   (isOpen_lt (by fun_prop) continuous_snd).inter (isOpen_lt continuous_snd (by fun_prop))
 
 variable
-  [s.Law] [s.CostLimit] [Finite C] [s.EndpointLaw] [Fintype N] [Fintype I] [LinearOrder N]
+  [s.Law] [Finite C] [Fintype N] [Fintype I] [LinearOrder N]
   [OrderBot N] [OrderTop N]
   {m : I → Move N} {B : N → S.Tpl} {t : ℝ}
 

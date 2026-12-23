@@ -32,7 +32,7 @@ variable {K α β : Type} [Field K] [NumberField K]
 variable {D : Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+}
 variable (T : TPM.Table B u)
 
-variable [Finite α] [Nonempty α] [TPM.Buckets]
+variable [Finite α] [Nonempty α]
 
 namespace Retail
 

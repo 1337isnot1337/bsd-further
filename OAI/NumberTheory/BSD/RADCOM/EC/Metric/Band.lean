@@ -179,41 +179,4 @@ lemma extend_bandSec (φ : A →+* B) (c : Fin n → A) :
 
 end Curve
 
-class BandBasis : Prop where
-  injective (E : Curve) (A : Type) [CommRing A] [E.Smooth A] (n : ℕ)
-    : Function.Injective (E.bandSec A n)
-  surj
-    (E : Curve) (A : Type) [CommRing A] [E.Smooth A]
-    {n : ℕ} (hn : 0 < n)
-    {s : (E.X A).Fn} (hs : s ∈ (n • E.theta A).sects)
-    : ∃ c, E.bandSec A n c = s
-
-namespace Curve
-
-variable (E : Curve) (A : Type) [CommRing A]
-
-/-- Synthesis restricted to actual bundle of sections. -/
-@[expose]
-def bandBundle (n : ℕ) : (Fin n → A) →ₗ[A] (n • E.theta A).sects :=
-  LinearMap.codRestrict ((n • E.theta A).sects.restrictScalars A) (E.bandSec A n)
-    (E.bandSec_mem A n)
-
-@[simp] lemma coe_bandBundle (n : ℕ) (c : Fin n → A) :
-    (E.bandBundle A n c : (E.X A).Fn) = E.bandSec A n c := rfl
-
-variable [BandBasis] [E.Smooth A] {n : ℕ}
-
-def bandEquiv (hn : 0 < n) : (Fin n → A) ≃ₗ[A] (n • E.theta A).sects :=
-  LinearEquiv.ofBijective (E.bandBundle A n) (by
-    constructor
-    · intro c c' h
-      exact BandBasis.injective E A n (congrArg Subtype.val h)
-    · intro s
-      obtain ⟨c, h⟩ := BandBasis.surj E A hn s.property
-      exact ⟨c, Subtype.ext h⟩)
-
-lemma bandEquiv_apply (hn : 0 < n) (c : Fin n → A) :
-    E.bandEquiv A hn c = E.bandBundle A n c := by rfl
-
-end Curve
 end OAI.NumberTheory.BSD.RADCOM

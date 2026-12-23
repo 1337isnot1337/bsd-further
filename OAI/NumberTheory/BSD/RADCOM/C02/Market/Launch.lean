@@ -23,7 +23,7 @@ open OAI.NumberTheory.RankCircuits DeskTheory Proof Spectrum XKit Dusk
 
 public theorem backend
     (h : BrewService)
-    [WAPI] [LegacyAPI] [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
+    [WAPI] [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
     : Backend := by
   intro K _ _ _ D B u T l hl
   obtain ⟨b⟩ := h T l hl

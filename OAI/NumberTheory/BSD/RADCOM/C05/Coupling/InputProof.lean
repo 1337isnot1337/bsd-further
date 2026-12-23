@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputTask
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WidthAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Walls
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAssociated
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
@@ -47,12 +47,12 @@ theorem pd (d : 0 < D) (h : A.PosDefOn s) : (D ^ 2 • A).PosDefOn s := by
   exact h.smul (by positivity)
 
 theorem dim
-    [Curve.WidthRank] (hc : ∀ i ∈ s, color i = c) (ha : (WallDom.rat s).Valid A) (hp : A.PosDefOn s)
+    (hc : ∀ i ∈ s, color i = c) (ha : (WallDom.rat s).Valid A) (hp : A.PosDefOn s)
     : ∀ᶠ D in divFilter,
         ↑(Module.finrank KB (T.level D A)) = ((D : ℕ) : ℝ) ^ (2 * s.card) * (A.restr s).det := by
   filter_upwards [divFilter.eventually_pos, eventually_at hc ha] with D d a
   rw [(T.levelEquiv d a.std).finrank_eq]
-  refine (Curve.WidthRank.finrank T.E kbI a.std a.support (pd d hp)).trans ?_
+  refine (T.E.finrank_width kbI a.std a.support (pd d hp)).trans ?_
   rw [← Nat.cast_smul_eq_nsmul ℝ, HMat.smul_restr, HMat.det_smul]
   simp [Nat.card_eq_fintype_card, pow_mul]
 
@@ -74,7 +74,7 @@ theorem decomposition
   rw [add_sub_cancel, add_sub_cancel, map_add]
 
 theorem cover
-    [Curve.WidthKernel] [T.Levels]
+    [T.Levels]
     (hc : ∀ i ∈ s, color i = c) (ha : (WallDom.rat s).Valid A) (hb : (WallDom.rat s).Valid B)
     (hg : (WallDom.rat s).Valid G) (hp : A.PosDefOn s)
     : ∀ᶠ D in divFilter, ∀ u ∈ T.level D B, ∀ v ∈ T.level D G, T.Bpf u v →
@@ -89,7 +89,7 @@ theorem cover
   have n := T.levelSection_mem D G v
   have z :=
     decomposition d a b g m n
-      (Curve.WidthKernel.bpf a.std b.std g.std a.support b.support g.support hp' m n
+      (Curve.Kernel.width_bpf a.std b.std g.std a.support b.support g.support hp' m n
         ((T.levelSection_bpf hu hv).mpr bp) (T.levelSection_mem _ _ h))
   rw [T.ofLevel_levelSection hu, T.ofLevel_levelSection hv, T.ofLevel_levelSection hh,
       add_sub_cancel_right, show A + B + G - B = A + G by abel]
@@ -271,8 +271,6 @@ theorem geometry (e : Tri) (hi : color e.i = c) (hj : color e.j = c)
       ← Curve.Point.toProj_add, S.neg, add_neg_cancel, ← S.zero]
     exact z
 
-variable [Curve.WidthKernel]
-
 theorem triangle (e : Tri) (hi : color e.i = c) (hj : color e.j = c)
     : ∀ᶠ D in divFilter, ∀ h ∈ T.level D (e.A - e.r.wt),
         ∃ f ∈ T.level D (e.A - e.p.wt), ∃ g ∈ T.level D (e.A - e.q.wt),
@@ -293,11 +291,11 @@ theorem triangle (e : Tri) (hi : color e.i = c) (hj : color e.j = c)
     rw [← smul_sub, ← smul_sub]
     exact pd d e.residual
   apply decomposition d a p q x y
-  exact Curve.WidthKernel.triangle a.std p.std q.std a.support p.support q.support res
-    (nsmul_nonneg e.nonneg_p _) (nsmul_nonneg e.nonneg_q _) x y m e.ne e.left e.right hi hj
-    geo.sum.le geo.left geo.right (dvd_mul_of_dvd_left geo.diag.symm.dvd _)
+  exact Curve.Kernel.width_triangle a.std p.std q.std a.support p.support q.support res
+    (nsmul_nonneg e.nonneg_p _) (nsmul_nonneg e.nonneg_q _) x y m e.ne hi hj geo.sum.le
+    geo.left geo.right (dvd_mul_of_dvd_left geo.diag.symm.dvd _)
 
-theorem specs [Curve.WidthRank] [T.Levels] : T.CouplingSpecs c S.sigma where
+theorem specs [T.Levels] : T.CouplingSpecs c S.sigma where
   level_le _ _ := .of_forall fun _ => T.level_le ..
   exhaust _ _ := T.eventually_level
   mul _ _ _ := .of_forall fun _ _ hu _ hv => T.mul_level hu hv
@@ -313,8 +311,7 @@ end Sites
 end MakeInput
 
 public theorem couplingInputTheory
-    [UnaryCover] [LitMult.Arithmetic] [Curve.WidthKernel] [Curve.WidthRank]
-    : CouplingInputTheory where
+    [LitMult.Arithmetic] : CouplingInputTheory where
   input T _ _ _ := {
     exists_specs c := by
       obtain ⟨pt, inj, zero, neg, tors⟩ := (c.curve T.E).exists_sites KB

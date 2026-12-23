@@ -7,6 +7,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.HandEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
+import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Main
+public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 /-!
 # Extracting pairs
@@ -32,7 +35,7 @@ lemma polar_lane (A : FrameBridge.Data) (L : Axis →ₗ[ℝ] Param A.r) (x y : 
 namespace Hand
 
 variable
-  [SectionBasic]
+  [C11EC.CodeFacts]
   {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle] [C.Ab]
   {G : Guard C} {β : Beta}
 
@@ -84,14 +87,14 @@ lemma sequence {f : Filter ℕ} {α M} {H : ℕ → Hand C β}
 
 end Hand
 
-public lemma pairs [SectionBasic] [Supply] [FrameBridge.Extraction.{1}]
+public lemma pairs [C11EC.CodeFacts] [Clearance] [FrameBridge.Extraction.{1}]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}
     (hu : (u : Filter ℕ) ≤ atTop)
     (ha : StageA.ValidSeq β u A) (hg : ∀ n, G.Holds (A n).raw) :
     ∃ α b, Pair.Sequence u β G α b := by
-  obtain ⟨m,hm,hj,input⟩ := Supply.inputs ha
+  obtain ⟨m,hm,hj,input⟩ := exists_input ha
   obtain ⟨α,M,pos,h⟩ := FrameBridge.Extraction.extract hu input
   obtain ⟨c,W,dense,out⟩ := h 2 le_rfl (fun n => Hand.dense (m n))
     (fun n => Hand.dense_dense (hm n))

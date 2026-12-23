@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Fine
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMake
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Visible
+public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Reach
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordHull
@@ -125,7 +126,7 @@ private theorem rows {r : RowActor P I} (hr : r.Smallest) (p : I → PProbe)
   exact (hw.law p).embed_integral.mpr
     (hw.slot_integral p i ((hw.law_letter (p i)).embed_integral.mp ha))
 
-variable [C.Ranked] [C.Tower KB ℂ] [Op.LiftService]
+variable [C.Ranked] [C.Tower KB ℂ]
 include hs
 
 theorem robust (p : PProbe) : P.Robust (w.letterChart p) w.letterShapes W.familyBase :=

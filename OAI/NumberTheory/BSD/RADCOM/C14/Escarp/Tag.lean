@@ -7,11 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Optic
 # Ridge scores and one-tag inequality
 
 `Ridge.crown` gives a flag on the slots. `Ridge.score` combines a ridge
-and an offer on an external register. `RidgePack` supplies coherence
+and an offer on an external register. `Scores` records coherence
 and mean.
-
-`OneTag` controls the price given by tape comparison in presence
-of a placement.
 -/
 
 @[expose] public section
@@ -112,13 +109,6 @@ structure Scores (Z : Ridge W R) (D : Drum W) (rel : Setoid R) : Prop where
 
 end Ridge
 
-class RidgePack : Prop where
-  scores
-    {W : Coh} [W.Here]
-    {R : Type} [Fintype R] [Nonempty R]
-    {Z : Ridge W R} {D : Drum W} {rel : Setoid R} (h : D.Good) (z : Z.Good D rel)
-    : Z.Scores D rel
-
 /-- One coefficient at one ridge. -/
 structure Note (W : Coh) [W.Here] (R : Type*) where
   L : Lodge W R
@@ -160,11 +150,5 @@ structure Good : Prop where
   budget : n.Z.M + 3 * n.A ≤ n.budget
 
 end Note
-
-class OneTag : Prop where
-  bound
-    {W : Coh} [W.Here] {R : Type} [Fintype R] [AddCommGroup R] {n : Note W R} (g : n.Good) (k : ℝ)
-    : n.L.due n.D.v n.p.T (n.D.T n.d) ((n.p.P / (0.1 * n.c)) • n.raw.shift k)
-      ≤ W.fee n.p.T n.L.sep n.L.X + 10 * n.ρ + 1 / n.p.L
 
 end OAI.NumberTheory.BSD.RADCOM.C14

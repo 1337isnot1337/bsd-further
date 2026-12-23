@@ -5,12 +5,14 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Blocks
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Thin
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Continuity
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
+import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Second
 
 /-!
 # Exit via second diagonal transfer
@@ -138,7 +140,7 @@ theorem detects_rat
   h.map_cut_le hA hv h.toCore hA' hv fun d hr hd => e d ⟨hr, hd⟩
 
 /-- Apply the second diagonal transfer using the same facility as the optimizer. -/
-theorem exit [UPTheory] [Second] [JetLaw] [PacketRF.Shortening]
+theorem exit [UPTheory] [WallFreezeTheory] [JetLaw] [PacketRF.Shortening]
     {T : Tower} [T.Laws] {W : Coh} [W.Coords] [W.Scaled]
     {P : GoodSet} [W.RRegular P] {E : Curve} {C : Controls E}
     {K : ℝ} {b : Blocks} {s : Finset ℕ} {q₀ : PacketRF W P E} {m₀ : MarkMap T (W.R P)}
@@ -148,7 +150,7 @@ theorem exit [UPTheory] [Second] [JetLaw] [PacketRF.Shortening]
   obtain ⟨M, hM⟩ := H.simple U
   choose q m hf hh using Exit.inflate hf₀ hh₀
   have acts (i) : Acts b.s b.l (q i).toWallRep (m i) := ⟨(hh i).laws, (hh i).linear, (hh i).cover⟩
-  obtain ⟨n, tr⟩ := Second.transfer U b.pairable (fun i => (hf i).wall) acts
+  obtain ⟨n, tr⟩ := exists_transfer U b.pairable (fun i => (hf i).wall) acts
   have hn : UltraMarkedOn U b.r (Exit.frozen b q) (WallDom.rat b.r).Valid
       (fun _ _ => True)
       (fun d => RatReal d ∧ 0 ≤ d)

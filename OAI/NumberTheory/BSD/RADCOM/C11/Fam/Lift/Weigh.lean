@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Weight
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
@@ -186,8 +187,6 @@ def weight (h : P.Liftable c q F) : Weight I where
   shear := h.shears
   compare A B := h.compare A B
   change := h.turn
-
-variable [AmpleFacts]
 
 theorem d_met :
     (c z).d (h.met a A) = (h.weight.val U).ev z z := by

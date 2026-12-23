@@ -142,7 +142,7 @@ theorem bound {S} (h : S ∈ region Bool)
     div_mul_cancel₀ _ (scale_pos s.a).ne', mul_comm _ (d.weight s), mul_assoc]
   rfl
 
-theorem track [s.FirstVar] : d.Track s (d.meter s) where
+theorem track : d.Track s (d.meter s) where
   regular := by
     refine LipAt.locallyLipschitzOn fun S h => ?_
     unfold meter; simp only [div_eq_mul_inv]

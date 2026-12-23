@@ -26,9 +26,7 @@ private theorem pic_const [IsLocalRing A] {Y Z : Space A} (L : Line Z) (t : pt A
   rw [comp_pic, ← Line.pic_pull, Line.pic_eq_zero.mpr ⟨s, h.mem, h.unit⟩, map_zero]
 
 variable
-  (E : Curve) [E.Smooth A] [CubeLaw]
-  (I : OptI A)
-  {ι : Type} {c : ι → Color} {a : Color} {v : QRow ι}
+  (E : Curve) [E.Smooth A] (I : OptI A) {ι : Type} {c : ι → Color} {a : Color} {v : QRow ι}
 
 /-- Transpose a linear form in the Poincaré pairing. -/
 theorem row_poincare
@@ -59,7 +57,6 @@ private theorem double_affine
 
 variable {E I} {W : HMat ι}
 
-omit [CubeLaw] in
 theorem _root_.OAI.NumberTheory.BSD.RADCOM.HMat.Graded.doubled_four {g : Prop} (h : W.Integral g c)
     : ((4 : ℕ) • W).Doubled g c := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, mul_smul]

@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawNegative
@@ -35,7 +35,7 @@ open Filter Topology
 
 variable
   {D : Coh} [EvalTheory] [UPTheory] [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm]
-  [KernelTheory] [PrSlotTheory] [C08.SectionTheory] [HatTheory]
+  [KernelTheory] [PrSlotTheory] [HatTheory]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   [R.rotor.Law] [R.rotor.HasTapes]
   (h : F.Ready R)
@@ -150,7 +150,7 @@ end Renew.RawProof
 universe u
 
 public theorem Renew.rawTheory
-    [EvalTheory] [C08.PhasePriceTheory] [InputThm] [KernelTheory] [PrSlotTheory] [C08.SectionTheory]
+    [EvalTheory] [C08.PhasePriceTheory] [InputThm] [KernelTheory] [PrSlotTheory]
     [HatTheory]
     : RawTheory.{u} where
   law h := by

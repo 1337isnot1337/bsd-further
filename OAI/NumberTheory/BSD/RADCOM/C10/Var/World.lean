@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Path
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Law
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Dini
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
@@ -11,6 +10,8 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reading
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ReadingAPI
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Clamped
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
 # Fixed ambient data for variation
@@ -76,7 +77,7 @@ lemma H_feasible (F : w.frame i) (x : QCol D) : (w.H F x).Feasible :=
 
 variable [s.Law]
 
-lemma upper [s.FirstVar] {f : T.Tpl → G.Cut} (hh : w.r.Contains T f) (A) :
+lemma upper {f : T.Tpl → G.Cut} (hh : w.r.Contains T f) (A) :
     Upper (fun t : ℝ => T.ρ (t • w.Y) A) 0 (w.v.deg (f A)) := by
   let := Fintype.ofFinite D
   obtain ⟨x, hx⟩ := HMat.exists_sum_cov_fintype w.hy
@@ -85,16 +86,16 @@ lemma upper [s.FirstVar] {f : T.Tpl → G.Cut} (hh : w.r.Contains T f) (A) :
     simp_rw [← hh.deg w.law]
     rw [← w.recover.toLaw.vdeg_sum _ _ (hh.ok w.law A), hx]
     exact hb
-  simpa only [hx, zero_add, zero_smul] using T.slope_upper T.zero_mem_dom A x h
+  simpa only [hx, zero_add, zero_smul] using T.slope_upper x T.zero_mem_dom A h
 
-lemma return_at [Finite C] [s.FirstVar] [s.PosReturn]
+lemma return_at [Finite C]
     (e : (w.r.stage i).Ext T) {Z : HMat D} (hz : Z.PosDef) :
     ∃ f : T.Tpl → G.Cut,
       Monotone f ∧ (∀ B, f (e.lift B) ≤ w.r.eval i B) ∧
       (∀ A, w.v.Reg (f A)) ∧
       (∀ A, len (f A) = T.ρ Z A) ∧
       ∀ A, Upper (fun t : ℝ => T.ρ (Z + t • w.Y) A) 0 (w.v.deg (f A)) := by
-  obtain ⟨S, d, r, hm, hle, he⟩ := Kit.PosReturn.reset T hz
+  obtain ⟨S, d, r, hm, hle, he⟩ := T.exists_reset hz
   obtain ⟨g, hh, hg⟩ := w.law.extend i (e.trans d)
   have hn := hh.mono w.law
   refine ⟨fun A => g (r A), hn.comp hm, ?_, fun A => hh.ok w.law _, ?_, ?_⟩
@@ -107,7 +108,7 @@ lemma return_at [Finite C] [s.FirstVar] [s.PosReturn]
     refine (w.upper hh (r A)).shift fun t ht => ?_
     rw [zero_add, he _ (smul_nonneg ht w.hy)]
 
-variable [s.CostLimit] {N : Type} [Fintype N]
+variable {N : Type} [Fintype N]
 
 lemma pressure (F : w.frame i) {p : Pens N (w.r.stage i).Tpl}
     (hp : p.Nonneg) (q : Pair D) :

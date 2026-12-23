@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
@@ -32,7 +32,7 @@ variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
 
 namespace Valid
 
-variable [LocalTheory] {F : PhaseRF W P G} (h : F.Valid) {p : Nat.Primes} {d : ℝ}
+variable {F : PhaseRF W P G} (h : F.Valid) {p : Nat.Primes} {d : ℝ}
   (hp : p ∈ P) (hd : 0 < d) {m n r s : Set (Z G)}
 include h hp hd
 
@@ -109,7 +109,7 @@ public lemma loop_union_right (hn : MeasurableSet n) (hs : MeasurableSet s)
 section
 variable [EvalTheory]
 
-omit h hp hd hc [LocalTheory] in
+omit h hp hd hc in
 private lemma of_im {a b e : W.C.Arr} (h1 : a.tgt = b.src) (h2 : e.tgt = b.src)
     (he : e.Epi) (eq : b ⊚ a = b ⊚ e)
     (hl : (W.place p).Local b.src)
@@ -284,12 +284,11 @@ private lemma mask_spec (hm : MeasurableSet m) (g) :
 
 section Low
 
-variable [BridgeTheory]
 include he
 
 private lemma bridge_spec (hn : MeasurableSet n) (g) :
     (F.bridge p d B w n).map (pkt (B.early p d) g) ≤ pkt B g :=
-  BridgeTheory.packet h.valid hp hd.le he h.packet B w hn g 1
+  bridge_packet h.valid hp hd.le he h.packet B w hn g 1
     (fun C j => h.mask hn C w j)
 
 /-- At integer width, the loop splits in packet blocks. -/

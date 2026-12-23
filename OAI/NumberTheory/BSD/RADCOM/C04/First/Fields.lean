@@ -83,17 +83,5 @@ instance packetField_galois (k) : IsGalois ℚ (E.packetField k) := by
   rw [E.packetField_of_pos h]
   infer_instance
 
-open Filter
-
-/--
-Inputs about all packet fields deferred from their definitions.
-To be discharged once.
--/
-class PacketFields : Prop where
-  cof (E : Curve) : ∀ᶠ p in cofinite, E.PGood p
-  degree (E : Curve) (k : ℕ) : Module.finrank ℚ (E.packetField k) ≤ 2 ^ (4 * k + 2)
-
-theorem eventually_pgood [PacketFields] : ∀ᶠ p in cofinite, E.PGood p := PacketFields.cof E
-
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

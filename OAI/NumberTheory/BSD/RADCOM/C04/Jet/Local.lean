@@ -54,15 +54,4 @@ structure Local (p : Page T E ι) (w : ℝ) (v : T.Place) (i : ι) : Prop where
 
 end Page
 
-class LocalAPI : Prop where
-  laws
-    [AngleAPI.{1, 0}]
-    {T : First} [T.Valid]
-    {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} (hp : p.Valid)
-    (w : ℝ)
-    (v : T.Place) (hg : E.PGood v.1) (hu : Unram T.K v.1)
-    (i)
-    : p.Local w v i
-
 end OAI.NumberTheory.BSD.RADCOM.Jet

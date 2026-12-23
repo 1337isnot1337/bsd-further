@@ -2,9 +2,9 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveComponent
-public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Spec
+public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.SpecProof
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Service
-public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Calibrate
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CalibrateProof
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.CastGoal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Cast
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCasting
@@ -31,7 +31,6 @@ open OAI.NumberTheory.HeckeWeil AR G Sheet C03.Casting
 
 section
 variable
-  [SpecTheory]
   {P : Type} {ν : P → ℝ} {S : Stage ν} {W : Coh} [W.Strict]
   {A : S.F} {B : W.C.Ob} {v : P → W.Place} (d : Item S (fun i => (v i).shift) A B)
   (p : P) (wt : (v p).weight = ν p)
@@ -161,7 +160,7 @@ lemma total_arch : total (T.arch A).L = 1 :=
 variable {W : Coh} {v : FinPlace K → W.Place} {B : W.C.Ob}
 
 theorem exists_receiver
-    [W.Strict] [SpecTheory]
+    [W.Strict]
     (rk : W.r B = 1) (wt : ∀ i, (v i).weight = Tape.weight K i)
     (d : Item ((T.scaled Λ⁻¹).rev w) (fun i => (v i).shift) A B)
     : ∃ r : Receiver W (rxCost (T.arch A) Λ), ∀ i,
@@ -239,7 +238,7 @@ lemma calibrated {p : Nat.Primes} (s : Sector K (some p)) (q : W.Place)
 
 include cop
 
-lemma lit [CalibrateLit] :
+lemma lit :
     ∃ L : W.Lit K, ∀ (p : Nat.Primes) (F : NF) (s : Sector F (some p)), F ≤ K →
       (L.sectorPlace s).Groups (s.fiber K) v := by
   have ex {p : Nat.Primes} (s : Sector K (some p)) :=
@@ -249,7 +248,7 @@ lemma lit [CalibrateLit] :
     obtain ⟨s⟩ := (inferInstance : Nonempty (Sector K (some p)))
     obtain ⟨q, g⟩ := ex s
     exact ⟨p, s.lift, q, calibrated wt P reads s q g⟩
-  obtain ⟨L, hL⟩ := CalibrateLit.run P ready
+  obtain ⟨L, hL⟩ := ready.exists_lit
   refine ⟨L, ?_⟩
   intro p F s hf
   have hf' : (F : Ground) ≤ K := WithTop.coe_le_coe.mpr hf
@@ -303,7 +302,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Lift
 open OAI.NumberTheory.HeckeWeil AR G Coh C03.Casting OAI.NumberTheory.RankCircuits
 
 public theorem receiveComponent_service
-    [Theory] [SpecTheory] [Graph.CastGoal] [CalibrateLit] [BookData.Casting] [Sep.Casting]
+    [Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
     [RescaleAPI.{1}]
     : ReceiveComponent where
   receive D₀ K T href hprod hpaged Λ hΛ := by

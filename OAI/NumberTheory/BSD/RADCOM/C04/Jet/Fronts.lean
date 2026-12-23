@@ -82,15 +82,15 @@ namespace Page.Valid
 
 open MeasureTheory
 variable
-  [JetRowThm] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} (hp : p.Valid)
+  {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι} (hp : p.Valid)
 
 include hp
 
-omit [T.Valid] [JetRowThm] in
+omit [T.Valid] in
 lemma finger_mono (i P) : Monotone (p.finger i P) :=
   fun _ _ h => hp.rows_le _ fun _ _ hx => monotone_axisTest _ h hx
 
-omit [T.Valid] [JetRowThm] in
+omit [T.Valid] in
 lemma finger_ratio (i P) {d} (hd : d ∈ Icc 0 (p.span i)) :
     (p.finger i P d).ratio = p.dim.ratio * (d / p.span i) := by
   have hm := (axes_refresh (hp.pos i)).measure_preimage
@@ -124,8 +124,6 @@ lemma front_eq (hw : B.mass ≤ w) (C i)
   rw [iSup_subtype]
   exact iSup_congr fun g => iSup_congr fun _ =>
     T.paint_const hw g (hp.finger_good i (hP g) d)
-
-variable [RowStackThm.{0}]
 
 lemma independent_finger_cyl (hw : B.mass ≤ w) (g i)
     (P : κ → E.Point KB) (hP : ∀ j, P j ∈ E.rational T.K)

@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.WholeFreeze
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Cell
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
+import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.FreezesInside
 
 /-!
 # Cylindrical pressure for vertical tests
@@ -27,7 +28,6 @@ variable [Nonempty I] [Nonempty J] [Nonempty K]
 variable [DecidableEq I] [DecidableEq J] [DecidableEq K]
 open Transfer
 
-variable [IntervalTheorems]
 variable (e : J ⊕ K ≃ I)
 
 /-- Joint column. -/
@@ -78,7 +78,7 @@ private theorem freeze
     Pens.ext rfl (funext fun i => h.pull e k (hv i))
   have mix : L.Frame r (L.joint e A B) := h.mix k e
   rw [mix.test_P (HMat.pull_nonneg hY _), h.test_P hY, pens, lo, hi, ← k.on.obj, k.on.slice.rk_obj]
-  exact IntervalTheorems.freezesInside (L.wholeFreeze e p.y q.y hY) p.s.lo_le_hi q.s.lo_le_hi
+  exact (L.wholeFreeze e p.y q.y hY).inside p.s.lo_le_hi q.s.lo_le_hi
     h.live.lo h.live.hi k.live.lo k.live.hi (nn.map p.s.pull)
     (fun i => (h.reg.mp (hv i)).2)
     (fun _ => ⟨p.s.lo_le_pull _, p.s.pull_le_hi _⟩)

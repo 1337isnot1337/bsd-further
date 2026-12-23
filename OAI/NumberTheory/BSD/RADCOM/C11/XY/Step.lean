@@ -23,7 +23,7 @@ local notation "X" => M.prod (mp I)
 def increment : Line X :=
   family (path a w) theta - theta.pull (fst _ _ + (snd _ _ ≫ row 0 w)) - (leg a w 0).pull (snd _ _)
 
-lemma increment_pic [CubeLaw] : (increment a w).pic = 0 := by
+lemma increment_pic : (increment a w).pic = 0 := by
   rw [increment, family, leg, Line.pull_sub, pull_torLine, ← Line.pull_comp]
   rw [path_eq a, Hom.comp_add, comp_tors]
   simp only [map_add,map_sub,pic_Psum_add_left,pic_Psum_path,C11EC.P]
@@ -42,7 +42,7 @@ lemma increment_at (r : Γ) :
 omit [Fintype I] in
 lemma path_zero : pathT a w 0 = a := by simp
 
-lemma exists_link [CubeLaw] :
+lemma exists_link :
     ∃ g, (increment a w).Frame g ∧ (restriction 0).comap g = 1 := by
   obtain ⟨g,hg,hu⟩ := Line.pic_eq_zero.mp (increment_pic a w)
   have h : (increment a w).Frame g := ⟨hg,hu⟩
@@ -82,12 +82,12 @@ lemma liftLink_frame {g} (h : (increment a w).Frame g) {b} (k : P.LFrame (leg a 
   rw [e]
   exact z
 
-lemma bridge [CubeLaw] :
+lemma bridge :
     ∃ s, ∀ d : ℕ, (actual P a w (d • theta) - canon (walk P w) d).Frame s := by
   obtain ⟨_,h,_⟩ := exists_link a w
   exact ⟨_, liftLink_frame P a w h (P.lframe_spec _)⟩
 
-lemma gen_walk [PathFacts] [CubeLaw] {d : ℕ} (hd : 1 ≤ d) :
+lemma gen_walk [PathFacts] {d : ℕ} (hd : 1 ≤ d) :
     Generated (canon (walk P w) d) d := by
   obtain ⟨_,h⟩ := bridge P 0 w
   simpa only [Int.toNat_natCast] using

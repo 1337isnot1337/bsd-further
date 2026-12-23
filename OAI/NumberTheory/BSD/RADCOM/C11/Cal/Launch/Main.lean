@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
-public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Sample
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Project
@@ -10,6 +9,9 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Calls
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.Matrix
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Loss
+public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
@@ -18,7 +20,8 @@ open scoped Topology
 
 namespace Calibrated
 variable
-  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Ab] [SectionBasic] [C.Rectangle]
+  {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+  [C11EC.CodeFacts] [C.Rectangle]
   {β : Beta} {G : Guard C} {u : Ultrafilter ℕ} {K : ℕ} {D : ℕ → Desk C} {p : ∀ n, Ticket (D n)}
   (h : Calibrated β G u K D p)
 include h
@@ -72,21 +75,25 @@ theorem loss
 
 end Calibrated
 
-public theorem launch [SectionBasic] [Projection.Service] : Launch where
-  produce := by
-    intro C _ _ _ _ _ _ _ _ _ _ β G u K D p free h
-    choose m hm P proj using
-      (fun n => Ticket.project (h.desk n) (h.valid n) (h.ready n) n)
-    have inf : Tendsto m u atTop :=
-      (tendsto_atTop_mono (fun n => (hm n).le) tendsto_id).mono_left free
-    exact ⟨
-      _,
-      fun n => (p n).sample β K,
-      P,
-      shades_nonempty K,
-      h.sample,
-      fun n => (h.desk n).guard,
-      h.loss (tendsto_natCast_atTop_atTop.comp inf) proj
-    ⟩
+public theorem Calibrated.exists_samples [C11EC.CodeFacts] [C11EC.PathFacts]
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
+    {β} {G : Guard C} {u : Ultrafilter ℕ} {K D p}
+    (h : Calibrated β G u K D p) (free : (u : Filter ℕ) ≤ atTop)
+    : ∃ (S : Finset TBin) (s : ℕ → Sample C β) (P : (i : ℕ) → PiData (s i).W),
+        Nonempty S ∧ Sample.ValidSeq u S s ∧ (∀ i, G.Holds (s i).raw)
+          ∧ PiData.ValidSeq u S s P := by
+  choose m hm P proj using
+    (fun n => Ticket.project (h.desk n) (h.valid n) (h.ready n) n)
+  have inf : Tendsto m u atTop :=
+    (tendsto_atTop_mono (fun n => (hm n).le) tendsto_id).mono_left free
+  exact ⟨
+    _,
+    fun n => (p n).sample β K,
+    P,
+    shades_nonempty K,
+    h.sample,
+    fun n => (h.desk n).guard,
+    h.loss (tendsto_natCast_atTop_atTop.comp inf) proj
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

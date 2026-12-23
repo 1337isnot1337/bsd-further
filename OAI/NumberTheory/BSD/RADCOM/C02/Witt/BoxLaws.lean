@@ -1,10 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
-public import OAI.NumberTheory.RankCircuits.Prism
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Box
+public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Maps
+public import OAI.NumberTheory.RankCircuits.Place.Frobenius
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxProduct
+import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitProvider
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.ActiveIntegral
 
 noncomputable section
@@ -12,7 +14,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
 
 open OAI.NumberTheory.RankCircuits
-namespace BoxProof
+namespace BoxLaws
 open Length Tape NumberField Filter Topology
 open Digit.Pos (pull)
 open PosLat (Same)
@@ -122,7 +124,8 @@ lemma safe (hw : Precise p w B t) (ht : 0 ≤ t) :
   exact (hi.2 m j hj).trans (mul_le_mul_of_nonneg_right
     (le_add_of_nonneg_right zero_le_one) (lg_pos p).le)
 
-variable [DigitAPI] [PrismAPI] [IsGalois ℚ F]
+
+variable [IsGalois ℚ F]
 variable (d : Dim M)
 
 lemma coord_tight (B : Box) (t : ℝ) {i : ℕ} (m : Mesh p i) :
@@ -134,12 +137,13 @@ lemma coord_tight (B : Box) (t : ℝ) {i : ℕ} (m : Mesh p i) :
   · rw [boxCoord_inactive σ t h]
     exact Tight.refl _
 
-omit [NumberField F] [PrismAPI] [IsGalois ℚ F] in
+omit [NumberField F] [IsGalois ℚ F] in
 lemma coord_shift_le (B : Box) (t : ℝ) {i : ℕ} (m : Mesh p i) :
     shift ⊤ (m.depth t) ≤ boxCoord σ B t m :=
   le_iInf₂ fun _ _ => shift_top_le_jet (DigitAPI.attain_depth m t)
 
-lemma box_val (w : ℝ) (B : Box) (t : ℝ) :
+/-- Actual model lattice. -/
+public lemma box_val (w : ℝ) (B : Box) (t : ℝ) :
     (box σ d w B t).val = boxRaw σ d w B t := by
   rw [box]
   refine Digit.Pos.val_of ⟨max t 0, le_max_right _ _, ?_⟩
@@ -152,14 +156,16 @@ lemma box_packed (w : ℝ) (B : Box) (t : ℝ) (i : ℕ) (m : Mesh p i) :
   rw [box_val]
   rfl
 
-lemma box_le (w : ℝ) (B : Box) (ht : 0 ≤ t) :
+/-- Anchor bound. -/
+public lemma box_le (w : ℝ) (B : Box) (ht : 0 ≤ t) :
     box σ d w B t ≤ PosLat.shift ⊥ t := by
   rw [Digit.Pos.le_iff]
   refine Eventually.of_forall fun i m => ?_
   rw [box_packed, DigitAPI.val_shift _ ht, Digit.Pos.val_bot]
   exact packed_shift_le (coord_shift_le ..)
 
-lemma box_mono (w : ℝ) (hAB : A ≤ B) (hst : s ≤ t) :
+/-- Monotonicity in box and duration. -/
+public lemma box_mono (w : ℝ) (hAB : A ≤ B) (hst : s ≤ t) :
     box σ d w A s ≤ box σ d w B t := by
   rw [Digit.Pos.le_iff]
   filter_upwards [eventually_depth_mono p hst] with i hi m
@@ -168,7 +174,8 @@ lemma box_mono (w : ℝ) (hAB : A ≤ B) (hst : s ≤ t) :
   rw [boxCoord_active σ _ (hj.mono hAB.1)]
   exact (jet_pow_mono (layers_mono hAB.2 i)).trans (jet_anti _ _ _ (hi m))
 
-lemma box_cross (hu : Unram F p) (v : FinEmb F p) (g : Gal(F/ℚ)) (w : ℝ) (k : ℤ)
+/-- Crossing to a thicker, translated box. -/
+public lemma box_cross (hu : Unram F p) (v : FinEmb F p) (g : Gal(F/ℚ)) (w : ℝ) (k : ℤ)
     (hb : A.band.translate (-(k:ℝ) * lg p) ≤ B.band)
     (hh : A.h < B.h) (ht : 0 ≤ t)
     (hl : t < (B.h - A.h)*lg p * min A.nuLo (A.nuLo / (p.val:ℝ)^k)) :
@@ -182,14 +189,14 @@ lemma box_cross (hu : Unram F p) (v : FinEmb F p) (g : Gal(F/ℚ)) (w : ℝ) (k 
   exact jet_cross hu v g j k (DigitAPI.attain_depth m t)
     (layers_mono hh.le i) (hi m j hj)
 
-omit [DigitAPI] [PrismAPI] in
 lemma pos_same {D : Digit p M} {x y : D.Pos}
     (h : ∀ᶠ i in limFilter, ∀ m, x.val i m = y.val i m) :
     Same x y :=
   ⟨(Digit.Pos.le_iff ..).mpr (h.mono fun _ hi m => (hi m).ge),
    (Digit.Pos.le_iff ..).mpr (h.mono fun _ hi m => (hi m).le)⟩
 
-lemma box_suffix (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : Precise p w B (s+t)) :
+/-- Suffix cutting. -/
+public lemma box_suffix (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : Precise p w B (s+t)) :
     Same (box σ d w B (s+t) ⊔ PosLat.shift ⊥ s) (PosLat.shift (box σ d w B t) s) := by
   apply pos_same
   filter_upwards [eventually_depth_add p hs ht, safe σ hw (add_nonneg hs ht)]
@@ -200,7 +207,8 @@ lemma box_suffix (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : Precise p w B (s+t)) :
   simp only [boxCoord, Submodule.mem_iInf, hadd m,
     smul_mem_jet (DigitAPI.attain_depth m s) (DigitAPI.attain_depth m t)]
 
-lemma pull_box_change (ht : 0 ≤ t) (hw : Precise p w B t) (hw' : w ≤ w') :
+/-- Change of precision. -/
+public lemma pull_box_change (ht : 0 ≤ t) (hw : Precise p w B t) (hw' : w ≤ w') :
     Same (pull (tapeDigit p F d w') ((Op.id F d).reduce (radix p w') (radix p w))
         (box σ d w B t))
       (box σ d w' B t) := by
@@ -210,8 +218,9 @@ lemma pull_box_change (ht : 0 ≤ t) (hw : Precise p w B t) (hw' : w ≤ w') :
   rw [DigitAPI.val_pull, box_packed, box_packed]
   exact packed_change hd (hi m)
 
-omit [PrismAPI] [IsGalois ℚ F] in
-lemma pull_box_other (w : ℝ) {q : Nat.Primes} (h : p ≠ q) (s : ℝ) (B : Box) (t : ℝ) :
+omit [IsGalois ℚ F] in
+/-- Other-prime radix. -/
+public lemma pull_box_other (w : ℝ) {q : Nat.Primes} (h : p ≠ q) (s : ℝ) (B : Box) (t : ℝ) :
     Same (pull (tapeDigit p F d w)
         ((Op.scalar F d (radix q s).val).reduce (radix p w) (radix p w)) (box σ d w B t))
       (box σ d w B t) := by
@@ -219,7 +228,8 @@ lemma pull_box_other (w : ℝ) {q : Nat.Primes} (h : p ≠ q) (s : ℝ) (B : Box
   rw [DigitAPI.val_pull, ambMap_scalar, radix_val q]
   exact comap_other _ h _
 
-lemma pull_box_early (w : ℝ) (ht : 0 ≤ t) (hlt : t < (s - B.h*lg p)*B.nuLo) :
+/-- Early death under the radix. -/
+public lemma pull_box_early (w : ℝ) (ht : 0 ≤ t) (hlt : t < (s - B.h*lg p)*B.nuLo) :
     pull (tapeDigit p F d w)
       ((Op.scalar F d (radix p s).val).reduce (radix p w) (radix p w))
         (box σ d w B t) ≤ ⊥ := by
@@ -235,7 +245,8 @@ lemma pull_box_early (w : ℝ) (ht : 0 ≤ t) (hlt : t < (s - B.h*lg p)*B.nuLo) 
 variable {d} {e : Dim M}
 open scoped Classical
 
-lemma pull_box_field {G : Type} [Field G] [NumberField G] [IsGalois ℚ G]
+/-- Restriction of color. -/
+public lemma pull_box_field {G : Type} [Field G] [NumberField G] [IsGalois ℚ G]
     (f : F →+* G) (τ : FinEmb G p) (C : Op F d G e)
     (hC : ∀ i (a : 𝓞 F) x, C i (a • x) = RingOfIntegers.mapRingHom f a • C i x)
     (w : ℝ) (B : Box) (t : ℝ) :
@@ -267,13 +278,15 @@ lemma pull_matrix_of (C : Mat F d e) (w : ℝ)
   rw [← Nat.sub_add_cancel (layers_mono hh i)]
   exact jet_mul (hi m l hl j k) (hx l hl)
 
-lemma pull_box_matrix (C : Mat F d e) (w : ℝ) (B : Box) (t : ℝ) :
+/-- Internal integral matrix pull. -/
+public lemma pull_box_matrix (C : Mat F d e) (w : ℝ) (B : Box) (t : ℝ) :
     pull (tapeDigit p F d w) ((Op.ofMatrix C).reduce (radix p w) (radix p w))
         (box σ e w B t) ≤ box σ d w B t := by
   apply pull_matrix_of _ _ _ rfl le_rfl
   simp [jet_pow_zero]
 
-lemma pull_box_deep (C : Mat F d e)
+/-- With coefficients of high valuation one can move into thinner boxes. -/
+public lemma pull_box_deep (C : Mat F d e)
     (hC : ∀ᶠ i in limFilter, ∀ j k, ‖σ (C i j k)‖ ≤ Real.exp (-s * n i))
     (w : ℝ) (hb : A.band = B.band) (hh : A.h ≤ B.h)
     (ht : 0 ≤ t) (hl : t < B.nuLo * (s - lg p * (B.h - A.h))) :
@@ -288,18 +301,19 @@ lemma pull_box_deep (C : Mat F d e)
   · rw [Nat.cast_sub (layers_mono hh i), mul_comm _ (Real.log _)]
     exact hbudget m l hl
 
-end BoxProof
+end BoxLaws
 end OAI.NumberTheory.BSD.RADCOM.Witt
 
-/-! ## Lengths and service -/
+/-! ## Lengths -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
-namespace BoxProof
+namespace BoxLaws
 
 open OAI.NumberTheory.RankCircuits
 open Length Tape NumberField Filter Topology
 open Digit.Pos (pull)
 open PosLat (Same)
+
 
 variable {p : Nat.Primes} {M : WeightPlan}
 
@@ -314,7 +328,7 @@ lemma HasCost.sub (h : HasCost M f a) (k : HasCost M g b) :
   unfold HasCost at *
   simpa only [Mesh.avg_sub, sub_div] using h.sub k
 
-variable [DigitAPI] {D : Digit p M} (x : D.Pos)
+variable {D : Digit p M} (x : D.Pos)
 
 lemma HasCost.eq (h : HasCost M f a)
     (he : ∀ᶠ i in limFilter, ∀ m, colength (x.val i m) = f i m) :
@@ -359,11 +373,11 @@ lemma cost_vol (p : Nat.Primes) (ht : 0 ≤ t) :
     HasCost M (bill d B p t (density p B.band (fun _ => 1))) (t * (d.ratio * B.vol)) :=
   cost_bill d B ht (Folding.tendsto_one p B.band)
 
-variable [PrismAPI] [DigitAPI]
 variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F] (σ : FinEmb F p)
 variable {w : ℝ}
 
-theorem len_box (ht : 0 ≤ t) (hw : Precise p w B t)
+/-- Box length. -/
+public theorem len_box (ht : 0 ≤ t) (hw : Precise p w B t)
     : PosLat.len (box σ d w B t) = t * (d.ratio * B.mass) := by
   apply (cost_mass d B p ht).eq
   filter_upwards [safe σ hw ht] with i hi m
@@ -375,7 +389,8 @@ theorem len_box (ht : 0 ≤ t) (hw : Precise p w B t)
   · rw [boxCoord_inactive σ t h, colength_top, Folding.inactive _ h]
     ring
 
-theorem len_pull_box (hs : 0 ≤ s) (hl : (s + B.h * lg p) * B.nuHi < t) (hw : Precise p w B t)
+/-- Exact radix loss at sufficiently large durations. -/
+public theorem len_pull_box (hs : 0 ≤ s) (hl : (s + B.h * lg p) * B.nuHi < t) (hw : Precise p w B t)
     : PosLat.len (pull (tapeDigit p F d w)
         ((Op.scalar F d (radix p s).val).reduce (radix p w) (radix p w)) (box σ d w B t))
       = t * (d.ratio * B.mass) - s * (d.ratio * B.vol) := by
@@ -397,7 +412,8 @@ theorem len_pull_box (hs : 0 ≤ s) (hl : (s + B.h * lg p) * B.nuHi < t) (hw : P
 open PrismRaw (changeColor)
 variable {d}
 
-lemma len_period (hu : Unram F p) (v : FinEmb F p)
+/-- Period joint length (lower bound formulation). -/
+public lemma len_period (hu : Unram F p) (v : FinEmb F p)
     {a h : ℝ} (hh : 0 ≤ h) {ι : Type} [Finite ι]
     {f : ι → Band} (hf : Band.Partition a (a + lg p) f)
     (ht : 0 ≤ t) (hw : ∀ r, Precise p w ((f r).box h) t)
@@ -432,24 +448,6 @@ lemma len_period (hu : Unram F p) (v : FinEmb F p)
   rw [m.depth_eq]
   exact le_of_eq (by unfold degree; ring)
 
-end BoxProof
-
-open OAI.NumberTheory.RankCircuits
-
-public theorem boxAPI [DigitAPI] [PrismAPI] : BoxAPI where
-  box_val σ d w B t := BoxProof.box_val σ d w B t
-  box_le σ d w B _ ht := BoxProof.box_le σ d w B ht
-  box_mono σ d w _ _ hAB _ _ _ hst := BoxProof.box_mono σ d w hAB hst
-  box_cross hu v g d w k _ _ hb hh _ ht hl := BoxProof.box_cross d hu v g w k hb hh ht hl
-  box_suffix σ d _ _ _ _ hs ht hw := BoxProof.box_suffix σ d hs ht hw
-  pull_box_change σ d _ _ _ _ ht hw hw' := BoxProof.pull_box_change σ d ht hw hw'
-  pull_box_matrix σ _ _ C w B t := BoxProof.pull_box_matrix σ C w B t
-  pull_box_deep σ _ _ C _ hC w _ _ hb hh _ ht hl := BoxProof.pull_box_deep σ C hC w hb hh ht hl
-  pull_box_field f τ _ _ C hC w B t := BoxProof.pull_box_field f τ C hC w B t
-  pull_box_other σ d w _ h s B t := BoxProof.pull_box_other σ d w h s B t
-  pull_box_early σ d w _ _ _ _ ht hlt := BoxProof.pull_box_early σ d w ht hlt
-  len_box σ d _ B _ ht hw := BoxProof.len_box d B σ ht hw
-  len_pull_box σ d _ B _ _ hs hl hw := BoxProof.len_pull_box d B σ hs hl hw
-  len_period hu v _ _ _ _ hh _ _ _ hf _ ht hw _ hx := BoxProof.len_period hu v hh hf ht hw hx
+end BoxLaws
 
 end OAI.NumberTheory.BSD.RADCOM.Witt

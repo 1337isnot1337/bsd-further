@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Band
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Gauge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
 
-/-! # Conditioning estimate (signature) -/
+/-! # Conditioning estimate: definitions -/
 
 @[expose] public section
 noncomputable section
@@ -99,15 +99,5 @@ lemma BandBound.mono (b : E.BandBound n v K) (hK : K ≤ K') :
     (b.lower h i).trans (mul_le_mul_of_nonneg_right hK ((Line.size_nonneg ..).trans (h 0)))
 
 end Curve
-
-class BandAPI : Prop where
-  bound (E : Curve)
-    : ∃ C : ℝ, 0 < C ∧ ∀ n r (v : Abs r), E.BandBound n v (E.clip r (Real.exp (C * Real.sqrt n)))
-
-lemma Curve.bandBound_good [BandAPI] (E : Curve) (n : ℕ) {p : Nat.Primes}
-    (hp : E.Good p) (v : Abs (some p)) :
-    E.BandBound n v 1 := by
-  obtain ⟨_,_,h⟩ := BandAPI.bound E
-  simpa only [E.clip_good hp] using h n _ v
 
 end OAI.NumberTheory.BSD.RADCOM

@@ -62,7 +62,7 @@ lemma competitor {U : G.Cut} {o : Offer D G.Cut J} (A : G.Cut) (X : J → G.Cut)
   rw [mul_add, Finset.mul_sum]
   exact congrArg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun _ _ => by ring)
 
-variable [s.Law] [s.FirstVar] [s.PosReturn] [Finite C] {i : w.r.Idx}
+variable [s.Law] [Finite C] {i : w.r.Idx}
 
 lemma decay_of_rank {T : Stage s Ω a} (e : (w.r.stage i).Ext T)
     {o : Offer D (w.r.stage i).Tpl J} (ho : o.pen.Nonneg)

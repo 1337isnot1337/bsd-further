@@ -286,7 +286,7 @@ structure Holds (z : Session c k) (F : Hand s D) : Prop where
   step : (s.raw D).Step z.a F
   upper (o) : o ∈ z.m → o.q.total F ≤ Money.cast s.u o.v
 
-lemma first [FanBound] [SliceAPI] (z : Session c k) (h : s.Common c) :
+lemma first [SliceAPI] (z : Session c k) (h : s.Common c) :
     ∃ F : Hand s D, z.Holds F := by
   have adm := (Offer.fair_iff h).mp z.max.1
   obtain ⟨F,step,ok⟩ := adm.extend (Hand.stage_raw s D z.pos) (by

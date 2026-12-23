@@ -38,7 +38,7 @@ private lemma sky_raw {ι : Type} [Finite ι] (E : Edges ι (Profile G)) (w) :
   change vol L _ _ = _
   rw [vol, sub_add_cancel]
 
-variable [W.Scaled] [C08.PriceTheory] [R.Law] [R.HasTapes]
+variable [W.Scaled] [R.Law] [R.HasTapes]
 
 private lemma price (h : L.Normal R) (c w : ℝ) {P} (hP : R.price.Regular P) :
     (sky L R a C).price w P = -W.deg (L.tape c w).obj ((L.tape c w).ker P) := by
@@ -89,7 +89,7 @@ private lemma layer_law (h : L.Normal R) {P Q}
     rw [hb.slope_moment, (hi.reg hQ).d_cell (hi.reg hP) hl, price h 0 w hQ, price h 0 w hP]
     ring
 
-variable [C08.StarTheory.{0}] [L.Ready]
+variable [L.Ready]
 
 private lemma link (h : L.Normal R) (hs : L.Shaded) (hm : Mixed L) :
     L.Link R (sky L R a C) where

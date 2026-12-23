@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Screen
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
 
 /-!
 # Asymptotic specialization comparison on initial pages
@@ -67,8 +68,6 @@ private lemma len_width (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) :
   rw [h.cut_width hs hw hα ht.1, level, h.valid.geo.len_event (hs.mass.trans hw) _
     (h.named hs.rational) (lower_levelTest (h.slopes_nonneg hs) _), h.scale hs.depth]
 
-variable [JetRowThm]
-
 private lemma cut_drop (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) (t) (ht : 0 < t)
     (_ : t ≤ α) :
     (T.drop p.dim w W).map (cut (dil α ((p.tuner w R).sim s)) t) ≤
@@ -110,7 +109,7 @@ private lemma loss (hs : s.Valid W k) :
   · rw [p.drop_red_full (h.unram hv) h.width.le hw wide, T.len_iSup_slot _ (hs.mass.trans hw)]
     exact hC v (h.unram hv) α
 
-theorem eventually_close [Curve.PacketFields] (hs : s.Valid W k) {ε : ℝ} (hε : 0 < ε)
+theorem eventually_close (hs : s.Valid W k) {ε : ℝ} (hε : 0 < ε)
     : ∀ᶠ q in cofinite, E.PGood q ∧
         ∀ (v : OAI.NumberTheory.RankCircuits.FinEmb T.big q) {s' α}, Coupling p W R k ⟨q,v⟩ s s' α →
           Close (p.A W) ⟨q,v⟩ ((p.tuner W R).sim s) ((p.tuner W R).sim s') α ε := by

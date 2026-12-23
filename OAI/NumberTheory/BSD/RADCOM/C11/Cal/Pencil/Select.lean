@@ -86,18 +86,5 @@ structure Bounds (K γ ε : ℝ) : Prop where
 
 end Mixed
 
-namespace Pencil
-
-class Selection : Prop where
-  choose (K γ : ℝ) (hK : 1 ≤ K) (hγ : 0 < γ)
-    : ∃ (K' : ℝ) (N : ℕ),
-      1 ≤ K'
-        ∧ ∀ {C : Sheet} [C.Ab] [C.Linear KB] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle]
-            [C.Biexact] [C.ProductLength] [C.Compatible KB] {A : StageA C} {β : Beta} {ε},
-          0 ≤ ε → A.Valid β K γ ε
-            → ∃ m : Mixed A,
-              m.Valid ∧ (N ≤ A.n → m.Bounds K' (γ / 2) (K' * (ε + 1 / Real.sqrt A.n)))
-
-end Pencil
 end CAL
 end OAI.NumberTheory.BSD.RADCOM.C11

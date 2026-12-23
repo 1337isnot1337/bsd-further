@@ -289,7 +289,7 @@ lemma trees : BranchLaws F σ α where
       ((Screen.one i).lim σ x f q)
       (.of_forall fun n => ask_neg F x f (.uniform _ ((Screen.one i).cut n)))
 
-public theorem branchService : BranchAPI where
+public instance branchService : BranchAPI where
   branchLaw F _ _ _ _ _ σ _ _ _ := trees F σ
 
 end OAI.NumberTheory.BSD.RADCOM.Dusk.Down

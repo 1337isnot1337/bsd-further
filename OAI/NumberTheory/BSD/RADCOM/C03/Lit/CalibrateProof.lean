@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Calibrate
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Prim
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Lit
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zone
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Port
 
 /-! # Proof of calibrated literal coordinates
@@ -252,10 +254,11 @@ private lemma expand_raw [W.Strict] (L : W.RawLit g) :
     integral := fun m hd pay => (h m.src).integral (h m.tgt) (m.global pay) hd pay
   }, rfl⟩
 
-public theorem calibrateLit : CalibrateLit where
-  run P h := by
-    obtain ⟨L,hL⟩ := P.exists_rawLit h
-    obtain ⟨R,e⟩ := expand_raw L
-    exact ⟨R, fun v q h t => by rw [e]; exact hL v q h t⟩
+public theorem Prim.Ready.exists_lit {W : Coh} [W.Strict] {F : NF} {P : W.Prim F} (h : P.Ready) :
+    ∃ L : W.Lit F, ∀ {p : Nat.Primes} (v : Abs (some p)) (q : W.Place),
+      P.Calibrated v q → ∀ t : ℝ, L.line (t • (v.restr F).zone.bill) = q.line t := by
+  obtain ⟨L,hL⟩ := P.exists_rawLit h
+  obtain ⟨R,e⟩ := expand_raw L
+  exact ⟨R, fun v q h t => by rw [e]; exact hL v q h t⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

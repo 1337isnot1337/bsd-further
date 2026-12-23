@@ -119,7 +119,7 @@ lemma Spins.scale (h : Spins x S p D) {a : ℤ} (ha : a ≠ 0) :
 def Clears (s : (Box E ι).Fn) (S : Finset ι) (p : ι → Site E) (r : ℝ) : Prop :=
   ∀ x, Visits x S p → High (rd x s) r
 
-variable [JetDivision] [JetRowThm] {r : ℝ} {v : Ix n → KB}
+variable {r : ℝ} {v : Ix n → KB}
 
 lemma clears_make (h : ∀ j, stamp v p j ≠ 0 → r ≤ mass S p j) :
     Clears (make E n v) S p r := by
@@ -137,8 +137,6 @@ lemma clears_make (h : ∀ j, stamp v p j ≠ 0 → r ≤ mass S p j) :
   · rename_i hi
     exact high_readPath (bit_mem ..) (van_skip ..) (hx i hi)
   · exact .nonneg
-
-variable [CubeLaw] [Unary] [BandBasis]
 
 open PowerSeries
 open scoped Matrix
@@ -180,7 +178,6 @@ lemma Clears.mass (h : Clears (make E n v) S p r) {j} (hj : stamp v p j ≠ 0) :
 
 /-! ### Thick grid continuation -/
 
-omit [JetDivision] [JetRowThm] [CubeLaw] [Unary] [BandBasis] in
 private lemma patch (v : Ix n → KB) (p : ι → Site E) (j : Ix n) (i : ι) :
     ∃ u, ∀ q k, stamp v (Function.update p i q) (Function.update j i k) =
       (E.adapt (n i) q *ᵥ u) k := by

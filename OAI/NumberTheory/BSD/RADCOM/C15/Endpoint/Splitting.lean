@@ -143,7 +143,7 @@ lemma pull_rep (p : Patch T L Ω C) (hB : B.Integral True color color) (i : Bool
   rw [rep, dbl, ← HMat.add_pull]
   exact T.baseMult_pull hB (p.allowed.add p.allowed) (p.mem i)
 
-variable [T.Laws] [CubeLaw] [Arithmetic]
+variable [T.Laws] [Arithmetic]
 
 lemma substitute (p : Patch T L Ω C) (hB : B.Integral True color color)
     (hΩ : ∀ D, 0 < D → ∀ {R : LR KB} (w : T.E.world R),
@@ -235,8 +235,8 @@ lemma pair (p : Patch T L Ω C) (s : Absorbs T Ω A d m) :
 
 end Patch
 
-public theorem splitting [Tower.BaseMultAPI] [Curve.RR] [AG.Kernel.DivLES] [CubeLaw] [Unary]
-    [JetDivision] [Arithmetic] (T : Tower) [T.Laws] [T.Levels] [T.Bridge] {a : ℕ} (ha : 0 < a) :
+public theorem splitting [Tower.BaseMultAPI]
+    [Arithmetic] (T : Tower) [T.Laws] [T.Levels] [T.Bridge] {a : ℕ} (ha : 0 < a) :
     ∃ C, ∀ (v : Fin a → ℤ) (m : Fin a → ℕ) (x : Fin a → Coord → Option KB)
       (P : Fin a → T.E.Point KB),
       (∀ i, 10 < m i) → (∀ i, Site (x i) (P i)) → ∑ i, v i • P i = 0 →

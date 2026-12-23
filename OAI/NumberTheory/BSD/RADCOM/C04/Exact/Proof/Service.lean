@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.KD
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Plus
@@ -21,7 +20,7 @@ public theorem rfTransport : RFTransport where
   map F := IsRF.map F
   reflect F := IsRF.of_map F
 
-public theorem rTheory [SlotTheory] [SlotAffine] : RTheory where
+public theorem rTheory [SlotTheory] : RTheory where
   regular _ _ P _ := regular_of_ops (IsRF.zero P) (fun {_ _} => IsRF.plus) (fun {_ _} => IsRF.right)
 
 public theorem restrictionTheory [RFTransport] [RTheory] [KDTheory] : RestrictionTheory where

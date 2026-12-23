@@ -42,10 +42,6 @@ def Universal : Prop :=
     F.Simulation → P.Realizes F → P.Realizes G
       → ∃ (H : C.Map D) (_ : H.PP) (_ : H.Sym), H.Total ∧ H.StrictMul ∧ H.Rect ∧ F.Relates G H
 
-class SimulationTheory : Prop where
-  simulation {S : Studio} (P : Carpet S) : P.Pure → P.HasSimulation
-  universal {S : Studio} (P : Carpet S) : P.Universal
-
 theorem preservesLen_map
     [C.Length] [D.Length]
     {F : P.toSeed.Display C} {G : P.toSeed.Display D} {H : C.Map D} [H.PP]

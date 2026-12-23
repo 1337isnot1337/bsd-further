@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cube
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 public import Mathlib.LinearAlgebra.Trace
+import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Stable
 
 /-!
 # Trace basis by torsion translations
@@ -72,7 +73,7 @@ lemma valNorm_pos (v : Abs r) (s : V E n) (a : E.Point KB) :
 def Shift (v : Abs r) (T : E.Point KB) (u : End KB (V E n)) : Prop :=
   ∀ s a, valNorm v (u s) a = valNorm v s (a + T)
 
-theorem shift_exists [CubeLaw] (hn : 0 < n) (v : Abs r) (T : Tor E n)
+theorem shift_exists (hn : 0 < n) (v : Abs r) (T : Tor E n)
     : ∃ u : End KB (V E n), Shift v T.val u := by
   let θ := E.theta KB
   let L := n • θ
@@ -106,8 +107,6 @@ variable {v : Abs r} {T : E.Point KB} {u : End KB (V E n)}
 lemma Shift.ev_zero_iff (h : Shift v T u) (s : V E n) (a : E.Point KB) :
     ev a (u s) = 0 ↔ ev (a + T) s = 0 := by
   rw [← not_ne_iff, ← valNorm_pos v, h, valNorm_pos, not_ne_iff]
-
-variable [UnaryStable]
 
 private lemma stable (hn : 0 < n) (hT : n • T = 0) :
     ∃ (S : Finset (E.Point KB)) (b : Basis S KB (V E n)),
@@ -182,9 +181,6 @@ private theorem expansion
       one_smul]
     using LinearMap.congr_fun H x
 
-variable [CubeLaw] [UnaryStable] [UnaryCover]
-
-omit [CubeLaw] [UnaryStable] in
 lemma card_tor (E : Curve) (hn : 0 < n) : Nat.card (Tor E n) = n^2 :=
   E.card_nsmul_fiber KB (by exact_mod_cast hn.ne') 0
 

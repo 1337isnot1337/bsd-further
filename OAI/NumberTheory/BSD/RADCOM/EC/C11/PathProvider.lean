@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
@@ -19,8 +19,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11EC
 
 open CategoryTheory AG AG.Space
-
-variable [Curve.ThetaPositive] [Curve.RR]
 
 namespace IsMat
 open PathDivisor
@@ -40,8 +38,7 @@ lemma surj_path {F : Type} [Field F] (q : FiberPt surf F)
   rw [show L' = _ - _ from rfl, sub_sub_cancel]
   exact Line.extend_mem _ _ (PathDivisor.mem a w)
 
-lemma row_path [CubeLaw] [UnaryRR] (hp : BinPos B)
-    (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1)) :
+lemma row_path (hp : BinPos B) (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1)) :
     ∃ f ∈ (surfVB L B).hom (pathVB a w (L.pull (path a w)) (qval B w)),
       (BinPos (B - outer (perp w)) → Mat.SplitEpi f) ∧
       ∀ x, pathRow a w (L.pull (path a w)) (qval B w) x * f =
@@ -62,7 +59,7 @@ lemma row_path [CubeLaw] [UnaryRR] (hp : BinPos B)
 
 end IsMat
 
-public theorem provide_pathFacts [CubeLaw] [UnaryRR] [Unary] [JetDivision] : PathFacts where
+public theorem provide_pathFacts : PathFacts where
   hasRel_path h hd a w := h.hasRel a w hd
   hasRel_surf h := h.hasRel
   pathRows_left h hd a w := h.rows_left hd a w

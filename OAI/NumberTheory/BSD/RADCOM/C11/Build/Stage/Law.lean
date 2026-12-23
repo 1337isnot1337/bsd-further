@@ -37,7 +37,7 @@ theorem weak_plane (p : I → PProbe) : (s.plane.words.chart p).Weak := by
   rw [plane_words, ← separate_combine (PProbe.image s.A ∘ p), ← s.raw.real_test_coord β]
   exact (h.raw.ei I A).weak_test (β.sq_nonneg _)
 
-variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [PowerService] [PowerGradeService]
+variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength]
 
 theorem weak_unc (p : I → PProbe) : (s.unc.words.chart p).Weak := by
   intro B _
@@ -81,7 +81,7 @@ theorem compatible_cen : s.cen.Compatible := by
       (h.shift_coherent B x _ (sub_nonneg.mpr (len_mono ((s.slices B).lo_le_pull x X)))
         (sub_le_sub_right (len_mono ((s.slices B).pull_le_hi x X)) _))
 
-variable [C.Compatible KB]
+variable [C.Compatible KB] [Chart.FreeTheory]
 
 theorem law_unc : s.unc.Law where
   law := h.facts_unc.law

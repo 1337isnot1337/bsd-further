@@ -69,12 +69,4 @@ structure MixedRule [W.Linear KB] (m u : Finset ℕ) : Prop where
     : Lex F X
       → ∀ ⦃c p v⦄, Row m c p → Row u c v → MixedStep F.dom p.sq v.sq (p.cross v) (cutMeter F X)
 
-class RuleService : Prop where
-  interval (W : Coh) [W.Strict] [W.Metric] : IntervalRule W
-  mixed
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {F : Pen T W.C} {m u t}
-    : Mixed F m u t → MixedRule F m u
-
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
@@ -15,7 +15,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-variable {W : Coh} [W.Metric] {G : QGroup}
+variable {W : Coh} [W.Core] {G : QGroup}
 
 namespace CoreAction.Code
 variable {Φ : CoreAction W G} [Φ.PScaling] {A : W.C.Ob} {a b : W.G.Cut}
@@ -46,8 +46,7 @@ end CoreAction.Code
 namespace Kernel.GoodFocus
 
 variable
-  [W.Strict]
-  {R : Rotor W G} [R.KernelRules] [R.action.PScaling]
+  {R : Rotor W G} [R.Law] [R.action.PScaling]
   {T : Kernel W G} {F : Profile G} {z : Z G} {M : W.G.Cut} {ε : ℝ}
 
 lemma tr (h : T.GoodFocus F z M ε) (hT : T.Input R)

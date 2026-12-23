@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Tag
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Legacy
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Horizon
 import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
 import OAI.NumberTheory.RankCircuits.Virtual.Dominated
 
@@ -126,7 +127,7 @@ private lemma gets_uniform (x : Clock → Ledger D.S p Ω) (a : Ω → 𝓞 F)
     exact (paid r List.mem_cons_self).add (ih fun _ hr => paid _ (List.mem_cons_of_mem _ hr))
 
 public theorem paid_of_seesWorst
-    [LegacyAPI] [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
+    [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
     {K : Type} [Field K] [NumberField K]
     {v : K →+* Cp p} {c : Clock → Config D.S K Ω} {x : Clock → Ledger D.S p Ω} {port : Ω → α}
     (see : SeesWorst v horizon c port w)
@@ -147,7 +148,7 @@ public theorem paid_of_seesWorst
     refine Gets.sum fun j _ => ?_
     apply truncate (digitLaw D.frm).toDemandLaws i
     intro g ig hg b hb
-    refine (LegacyAPI.digit see D.frm (entry p j f) k ig b (local_deep _ w fw _ _ _ _ hb ?_)).more
+    refine (Inner.packet_digit see D.frm (entry p j f) k ig b (local_deep _ w fw _ _ _ _ hb ?_)).more
       extra
     filter_upwards [off,a] with q ho ha pos hq
     obtain ⟨V, hV, h⟩ := ho pos (ha (hg q hq))
@@ -163,7 +164,7 @@ public theorem paid_of_seesWorst
     have kernel : Witt.jet σ 0 m b ≤ r.ker b := by
       rw [← hrs b le_rfl]
       exact fun y hy => (Witt.Rows.mem_ker _).mp hy (r, b) (List.mem_map.mpr ⟨r, hr, rfl⟩)
-    refine (LegacyAPI.digit see D.frm (r.val ∘ f) r.k ig b (local_deep _ w fw _ _ _ _ hb ?_)).more
+    refine (Inner.packet_digit see D.frm (r.val ∘ f) r.k ig b (local_deep _ w fw _ _ _ _ hb ?_)).more
       extra
     filter_upwards [off,onCone,a] with q ho hn ha pos hq
     by_cases hin : q ∈ cone

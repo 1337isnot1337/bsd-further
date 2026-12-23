@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.CutMass
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Deterministic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Split
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
@@ -37,7 +37,7 @@ public def scalar (D : Scene S β I) (l : Lens I) (a : Channel I) : Deg D.W.Lat 
   Reg x := D.Flat x
   deg x := 2 * l.value (D.mass x) (FreeAbelianGroup.of a)
 
-public theorem Flat.scalar_nonneg [MassTheorem] {x : D.W.Lat} (hx : D.Flat x)
+public theorem Flat.scalar_nonneg {x : D.W.Lat} (hx : D.Flat x)
     : 0 ≤ (D.scalar l a).deg x := by
   have h := hx.hasMass.isMass
   apply mul_nonneg (by norm_num)
@@ -49,24 +49,26 @@ public theorem Flat.scalar_nonneg [MassTheorem] {x : D.W.Lat} (hx : D.Flat x)
 public def signed (a : Channel I) (i : Bool) : MonoWord I :=
   if i then 2 • FreeAbelianGroup.of a else -(2 • FreeAbelianGroup.of a)
 
-public theorem Flat.lens [MassTheorem] {x} (hx : D.Flat x) (B : BiDir) (U V)
+public theorem Flat.lens {x} (hx : D.Flat x) (B : BiDir) (U V)
     : (D.lens l B.z).deg (D.line (B.pureLine U V)) x = l.value (D.mass x) U := by
   rw [hx.hasMass.lens, hx.test, add_zero]
 
-public theorem Flat.signed_lens [MassTheorem] {x : D.W.Lat} (hx : D.Flat x) (B : BiDir) (i V)
+public theorem Flat.signed_lens
+    {x : D.W.Lat} (hx : D.Flat x) (B : BiDir) (i V)
     : (D.lens l B.z).deg (D.line (B.pureLine (signed a i) V)) x
       = Split.sign i * (D.scalar l a).deg x := by
   rw [hx.lens]
   cases i <;> simp [signed, Split.sign, scalar, two_mul]
 
-private theorem pos_realization [MassTheorem] {x : D.W.Lat} (hx : D.Flat x) (B : BiDir)
+private theorem pos_realization
+    {x : D.W.Lat} (hx : D.Flat x) (B : BiDir)
     : (D.scalar l a).deg x = (D.lens l B.z).deg (D.line (B.pureLine (signed a true) 0)) x := by
   rw [hx.signed_lens]
   simp [Split.sign]
 
 /-! ## Interval scene -/
 
-variable [StrongTheory]
+variable [Energy.GradedEI.{1}]
 
 private theorem comap_flat (h : D.Centered) {x y} (hx : D.Flat x) (hy : D.Flat y) (le : x ≤ y)
     : (D.sub hy.toInvariant).Flat ((D.W.incl y).comap x) := by
@@ -82,7 +84,7 @@ private theorem comap_flat (h : D.Centered) {x y} (hx : D.Flat x) (hy : D.Flat y
     rw [e, hx.test]
 
 public theorem Centered.interval
-    [MassTheorem] (h : D.Centered) {x y : D.W.Lat} [Fact (x ≤ y)] (hx : D.Flat x) (hy : D.Flat y)
+    (h : D.Centered) {x y : D.W.Lat} [Fact (x ≤ y)] (hx : D.Flat x) (hy : D.Flat y)
     : ∃ (E : Scene S β I) (e : Set.Icc x y ≃o E.W.Lat),
       E.Centered ∧ (∀ z, len (e z) = len z)
         ∧ ((D.scalar l a).interval x y).Same ((E.scalar l a).comap e) := by
@@ -153,8 +155,6 @@ public theorem Centered.interval
 
 /-! ## Fullness and regularity -/
 
-variable [MassTheorem]
-
 private theorem mono (h : D.Centered) {x y : D.W.Lat} (hx : D.Flat x) (hy : D.Flat y) (le : x ≤ y)
     : (D.scalar l a).deg x ≤ (D.scalar l a).deg y := by
   have : Fact (x ≤ y) := ⟨le⟩
@@ -165,7 +165,7 @@ private theorem mono (h : D.Centered) {x y : D.W.Lat} (hx : D.Flat x) (hy : D.Fl
   rw [t.eq (x := z) hy]
   exact Flat.scalar_nonneg l a (x := e z) ((t.iff z).mp hy)
 
-omit [StrongTheory] in
+omit [Energy.GradedEI.{1}] in
 private theorem full (h : D.Centered) (f : ℝ → ℝ) (i) (hf : ∀ r, f r = Split.sign i * r)
     : ((D.scalar l a).map f).Full := by
   let B := BiDir.std

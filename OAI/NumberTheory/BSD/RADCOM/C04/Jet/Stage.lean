@@ -135,8 +135,6 @@ lemma len_bare (hw : B.mass ≤ w) : len (G.run (bare B)) = G.scale * B.mass := 
   filter_upwards [G.base] with n ⟨_,h⟩
   rw [G.cut_bare n hw, (G.p n).packet_len hw, h.scale]
 
-variable [JetRowThm]
-
 lemma tendsto_len (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v) :
     Tendsto (fun n => len (G.cut v M n)) G.U (𝓝 (len (G.run M))) := by
   refine (G.X.cone.tendsto_len' _).congr' ?_
@@ -166,7 +164,7 @@ lemma std_nonneg (hc : Ceiling E C D) (ha : 0 ≤ a)
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) {v : ℝ}
+variable (G : Stage C D a c w) {v : ℝ}
 
 lemma bill_std (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v) :
     G.bill v M ≤ ENNReal.ofReal (len (G.run M) * std D a M.B M.P v) := by

@@ -32,15 +32,4 @@ def q
   P.score ((View.atom (J • e) R).prod (V.prod (View.atom 0 Z))) (fun p => s p.2.1 + t p.2.2) T
     + ↑(-(J * Real.log (Nat.card R)) : ℝ)
 
-class Estimate : Prop where
-  bound
-    {K : Type} [Field K] [CharZero K]
-    {C : Tariff K} (na : ¬C.arch) (P : Price Site C)
-    {R X Z : Type} [Finite R] [Finite X] [Finite Z] [Nonempty R]
-    {V : View Site X} {s : X → ℝ} (hV : V.Separates) (hs : V.Score s)
-    {t : Z → ℝ} {T : R × X × Z → K} {B : ℝ} (hB : 0 ≤ B) (mob : Mobile C t T (2 * B))
-    {e : Site} (unit : ‖e‖ = 1)
-    {J H : ℝ} (hJ : 0 < J) (h : J ≤ H)
-    : q P V s t T e H ≤ q P V s t T e J ∧ q P V s t T e J ≤ q P V s t T e H + ↑(8 * B ^ 2 / J : ℝ)
-
 end OAI.NumberTheory.BSD.RADCOM.Stamp.Shear

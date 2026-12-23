@@ -4,11 +4,14 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Lanes
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
+import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Main
+import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Main
 
 /-!
 # Frame theorem inputs from pencil selection
@@ -18,7 +21,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
 open Energy OAI.NumberTheory.HeckeWeil.AR FrameBridge Filter
 
-variable [SectionBasic]
+variable [C11EC.CodeFacts]
 
 section
 
@@ -27,7 +30,7 @@ variable
   {A : StageA C} {m : Mixed A} {K γ ε : ℝ} {β : Beta}
   (h : A.Valid β K γ ε) (hm : m.Valid) (good : m.JointGood β)
 
-omit [SectionBasic] [C.Ab] [C.Rectangle] in
+omit [C11EC.CodeFacts] [C.Ab] [C.Rectangle] in
 private lemma fin (hm : m.Valid) : (m.joint β).FinReg m.X :=
   (m.fin β _).mpr ⟨hm.h, hm.sectionReg⟩
 
@@ -93,31 +96,37 @@ private lemma bounds [Clearance] {K' γ' δ} (hK' : 1 ≤ K') (hε : 0 ≤ ε) (
 
 end
 
-public theorem supply [Pencil.Selection] [Clearance] [JointEI] : Supply where
-  inputs {C} _ _ _ _ _ _ _ _ _ _ {β l A} hs := by
-    obtain ⟨K, γ, ε, hK, hγ, small, h⟩ := hs.valid
-    obtain ⟨K', N, hK', pick⟩ := Pencil.Selection.choose K γ hK hγ
-    choose m hm b using fun n => pick (h n).1 (h n).2
-    have good (n) : (m n).JointGood β :=
-      JointEI.theorem_all (h n).2.raw ((h n).2.integral.select (A n).coords).letter _
-    refine ⟨m, hm, good, fun n => valid (h n).2 (hm n) (good n), fun _ _ => rfl, hs.large, ?_⟩
-    refine ⟨
-      100 * K',
-      γ / 2,
-      fun n => K' * (ε n + 1 / Real.sqrt (A n).n),
-      by positivity,
-      by positivity,
-      ?_,
-      ?_
-    ⟩
-    · have hl : Tendsto (fun n => Real.sqrt (A n).n) l atTop :=
-        Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hs.large)
-      simpa only [add_zero, mul_zero] using
-        (small.add (tendsto_const_nhds.div_atTop hl)).const_mul K'
-    · filter_upwards [hs.large.eventually (eventually_ge_atTop N)] with n hn
-      have hε := (h n).1
-      refine ⟨by positivity, bounds (h n).2 (hm n) (good n) hK' hε ?_ (b n hn)⟩
-      exact (le_add_of_nonneg_right (by positivity)).trans
-        (le_mul_of_one_le_left (by positivity) hK')
+public theorem exists_input [Clearance]
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.Length] [C.ProductLength]
+    [C.Complete] [C.Linear KB] [C.Compatible KB]
+    {β} {l : Filter ℕ} {A : ℕ → StageA C}
+    (hs : StageA.ValidSeq β l A)
+    : ∃ m : ∀ n, Mixed (A n),
+        (∀ n, (m n).Valid) ∧ (∀ n, (m n).JointGood β) ∧
+        Input l (kappa β) (fun n => (m n).frame β) := by
+  obtain ⟨K, γ, ε, hK, hγ, small, h⟩ := hs.valid
+  obtain ⟨K', N, hK', pick⟩ := Pencil.exists_mixed K γ hK hγ
+  choose m hm b using fun n => pick (h n).1 (h n).2
+  have good (n) : (m n).JointGood β :=
+    (h n).2.raw.joint _ ((h n).2.integral.select (A n).coords).letter
+  refine ⟨m, hm, good, fun n => valid (h n).2 (hm n) (good n), fun _ _ => rfl, hs.large, ?_⟩
+  refine ⟨
+    100 * K',
+    γ / 2,
+    fun n => K' * (ε n + 1 / Real.sqrt (A n).n),
+    by positivity,
+    by positivity,
+    ?_,
+    ?_
+  ⟩
+  · have hl : Tendsto (fun n => Real.sqrt (A n).n) l atTop :=
+      Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hs.large)
+    simpa only [add_zero, mul_zero] using
+      (small.add (tendsto_const_nhds.div_atTop hl)).const_mul K'
+  · filter_upwards [hs.large.eventually (eventually_ge_atTop N)] with n hn
+    have hε := (h n).1
+    refine ⟨by positivity, bounds (h n).2 (hm n) (good n) hK' hε ?_ (b n hn)⟩
+    exact (le_add_of_nonneg_right (by positivity)).trans
+      (le_mul_of_one_le_left (by positivity) hK')
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

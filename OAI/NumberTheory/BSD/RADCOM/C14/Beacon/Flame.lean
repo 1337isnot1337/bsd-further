@@ -55,29 +55,6 @@ end Pad
 
 namespace Beacon
 
-/-- Seeded binned inputs. -/
-class Seeds : Prop where
-  seed
-    {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
-    {G : Type} [AddCommGroup G] [Fintype G]
-    {D : ℕ} {σ : Type} [Fintype σ] [Nonempty σ]
-    (q : Param) (reach : ∃ j, N q j = D)
-    (book : W.Bookable)
-    {J : ℝ} (hJ : J ≤ q.t)
-    (p : Polar W G D σ) (ready : p.Ready J)
-    : ∃ (S : Pad W G) (x : σ → Fl W), S.Bright q p x 1e-18 ∧ S.Calm q 1e-23 x
-
-/-- Stabilization. -/
-class Stabilize : Prop where
-  calm
-    {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
-    {G : Type} [AddCommGroup G]
-    {D : ℕ} {σ : Type} [Fintype σ]
-    {q : Param} {p : Polar W G D σ} (valid : p.P.Valid)
-    {S : Pad W G} {x : σ → Fl W} (bright : S.Bright q p x 1e-18) (calm : S.Calm q 1e-23 x)
-    {τ : ℝ} (pos : 0 < τ)
-    : ∃ (S' : Pad W G) (x' : σ → Fl W), S'.Bright q p x' 1e-19 ∧ S'.Calm q τ x'
-
 /-- Conclusion for controlled lenses. -/
 structure Flare
     (q : Param)
@@ -93,17 +70,6 @@ structure Flare
     {t err : ℝ} (fit : Fits q J d a w p.D t err)
     {α : Type} (e : g.book.Enc α) (z : α → Fin d → ℤ) (hz : ∀ r i, |(z r i : ℝ)| ≤ a)
     : L.Bound (e.box * g.sep) (fun h => g.out e (fun r => dot (z r) h)) t (g.theta + err)
-
-class Flame : Prop where
-  kindle
-    {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
-    {G : Type} [AddCommGroup G] [Fintype G]
-    {σ : Type} [Fintype σ] [Nonempty σ]
-    (q p : Param) (reach : ∃ j, N q j = p.D)
-    (book : W.Bookable)
-    {J : ℝ} (hJ : J ≤ q.t)
-    (P : Polar W G p.D σ) (ready : P.Ready J)
-    : ∃ (g : Gadget W p G) (b : g.book.Enc (ZMod (B q))), g.Spark b ∧ Flare q P g
 
 end Beacon
 end OAI.NumberTheory.BSD.RADCOM.C14

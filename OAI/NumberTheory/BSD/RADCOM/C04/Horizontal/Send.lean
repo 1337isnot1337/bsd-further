@@ -18,7 +18,7 @@ attribute [local wt] Coh.Reading.map_src Coh.Reading.map_tgt
 variable (W : Coh) [W.Coords] (E : Curve)
 variable {A B C : HMat ℕ} {s t : Finset ℕ}
 
-variable [FrameAPI] [Kit] [Curve.WidthRank]
+variable [Kit]
 
 lemma Pos.iso (ha : Pos A) : W.Isom (raw W E A) (W.horiz E A) (g W E A) :=
   ha.elim fun _ ha => g_iso W E ha
@@ -35,7 +35,6 @@ lemma send_id (ha : A.PD s) :
   have a := (g_iso W E ha).on
   rwₒ [send, mat_id, W.lit.map_id (good E ha), id_comp, (g_iso W E ha).iso.comp_inv, a.tgt]
 
-omit [Curve.WidthRank] in
 lemma valid_id (ha : Pos A) : Valid E A A (fun _ => LinearMap.id) := by
   refine ⟨ha, ha, .of_forall (fun _ _ => id), ?_⟩
   rw [mat_id]
@@ -50,14 +49,12 @@ lemma conj (hf : Valid E A B f) :
   send_conj W E hf.src hf.tgt f
 
 section
-omit [Kit] [Curve.WidthRank]
+omit [Kit]
 
 lemma send_congr (hf : Valid E A B f)
     (h : ∀ᶠ D in divFilter, ∀ x ∈ (E.dLine D A).sects, f D x = k D x) :
     W.hsend E A B f = W.hsend E A B k := by
   rw [send, send, W.lit.map_congr hf.ok (hf.src.mat_congr B h)]
-
-omit [FrameAPI]
 
 lemma send_add (hf : Valid E A B f) (hk : Valid E A B k) :
     W.hsend E A B (f+k) = W.hsend E A B f + W.hsend E A B k := by
@@ -121,7 +118,7 @@ lemma arr_send {W V : Coh} [W.Coords] [V.Coords] (F : W.Map V) [F.Coords]
 
 /-! ## Transfer -/
 
-omit [FrameAPI] [Kit] [Curve.WidthRank] in
+omit [Kit] in
 private lemma conj_pair {C : Sheet} {a b x y x' y' : C.Arr}
     (h : Conj a b x x') (k : Conj a b y y') :
     Conj a (b ⊞ b) (x.pair y) (x'.pair y') where
@@ -169,8 +166,6 @@ abbrev axis (i : ℕ) (p : ℚ) := p • HMat.diagId {i}
 lemma pd_axis (i : ℕ) (hp : 0 < p) : (axis i p).PD {i} :=
   (HMat.PD.diagId _).rat_smul hp
 
-variable [BandBasis]
-
 lemma reg_axis (i : ℕ) (hp : 0 < p) :
     reg E (axis i p) = ⟨.unary p, fun D => E.axisFrame i (usize p D)⟩ := by
   rw [reg_eq E (pd_axis i hp), Finset.card_singleton,
@@ -190,8 +185,6 @@ lemma Valid.axMat {E : Curve} {i j : ℕ} {f} (hp : 0 < p) (hq : 0 < q)
   rw [reg_axis E i hp, reg_axis E j hq] at h
   exact h
 
-variable [FrameAPI]
-
 lemma axisFrame_for (i : ℕ) (hp : 0 < p) :
     ∀ᶠ D in divFilter, (E.axisFrame i (usize p D)).For (E.dLine D (axis i p)) := by
   have h := frame_for E (pd_axis i hp)
@@ -199,7 +192,7 @@ lemma axisFrame_for (i : ℕ) (hp : 0 < p) :
   rw [reg_axis E i hp] at h
   exact h
 
-variable [Kit] [Curve.WidthRank]
+variable [Kit]
 
 lemma e_axis (i : ℕ) (hp : 0 < p) :
     e W E (axis i p) = W.unaryIn i p := by

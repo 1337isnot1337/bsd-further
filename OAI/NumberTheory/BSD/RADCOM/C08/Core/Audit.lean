@@ -207,7 +207,7 @@ lemma disc_cheap_zero [R.Atlas] [W.Metric] (g : R.rotation.Germ) (a : W.Neutral 
 
 end Rotor
 
-public theorem Rotor.audit {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G)
+public instance Rotor.audit {W : Coh} [W.Core] {G : QGroup} (R : Rotor W G)
     [R.Law] [R.Atlas] : R.Audit where
   disc_const g {_ _ _ _} hb := R.disc_fixed hb g
   disc_cheap g {_ _ _ _} hb a := R.disc_cheap_zero hb g a

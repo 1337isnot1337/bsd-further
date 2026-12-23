@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
-public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
+public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Service
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
@@ -12,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 The two variable hypotheses of `Liftable` concerning actor
 behavior — edge purity and rationality — both persist under
 twists and regular invariant subquotients. Consequently
-`LiftService` gives full robustness, by induction.
+`Liftable.good` gives full robustness, by induction.
 -/
 
 public section
@@ -140,11 +140,9 @@ theorem of_epi
     (fun z => (h.rational z).of_epi (h.law z) i (t z).toRational ef)
     (fun z _ _ hp => hp.of_epi (h.law z) i (t z) ef)
 
-variable [LiftService] [C.Length] [C.Ranked] [Nonempty I]
-
 theorem twist (h : P.Liftable c q F) {L u} (hu : P.LFrame L u)
     : P.Liftable c q (P.objL q F L u) := by
-  have g := LiftService.good h
+  have g := h.good
   exact h.transfer (b := P.act) ((g 0).ok_objL hu) (g 0).eta_objL
     (fun z => (h.rational z).twist (g z) hu)
     (fun z _ _ hp => hp.twist (g z) hu)
@@ -173,7 +171,7 @@ theorem reach (h : P.Liftable c q F) {z} (r : P.Reach (c z) q F b G)
 
 theorem robust (h : P.Liftable c q F) (z) : P.Robust (c z) q F := by
   intro V b G r
-  exact ⟨LiftService.good (h.reach r) z, (h.reach r).rational z⟩
+  exact ⟨(h.reach r).good z, (h.reach r).rational z⟩
 
 end Liftable
 end OAI.NumberTheory.BSD.RADCOM.C11.Op

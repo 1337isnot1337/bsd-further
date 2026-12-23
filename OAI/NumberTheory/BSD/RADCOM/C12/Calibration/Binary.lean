@@ -19,8 +19,6 @@ variable
   {Z : Type*} {s : Z → ℍ} {c : CalBase D a I Z}
   {L : c.FineLabel} {d : c.Condition} {g : Gauges c.S Z}
 
-variable [CubeLaw]
-
 open AG.Space
 
 private theorem pic_aux (c : CalBase D a I Z) (x : I → ℤ) (n k : ℤ)
