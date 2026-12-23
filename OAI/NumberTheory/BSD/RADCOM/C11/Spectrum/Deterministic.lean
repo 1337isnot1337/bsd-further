@@ -109,8 +109,6 @@ private lemma nn (p : BVec) (a : Channel I) : 0 ≤ gain d 0 (letter p a) := by
   rw [letter_eq]
   exact h.theta_nonneg _ _
 
-variable [CubeLaw]
-
 private lemma para_right (p : BVec) :
     Para (fun a => gain d 0 (letter p a)) := by
   refine h.gain_para _ _ (fun _ => only_mem _ _) ?_
@@ -234,8 +232,6 @@ private lemma transverse (x : QCol I) (a : Channel I)
       by_cases g : a i = 0 <;> simp [u,g]
   rw [h.measures_eq, e, h.vanishes_pull _ _ _ hp hy]
 
-variable [CubeLaw]
-
 private lemma isMass : IsMass (D.mass K) where
   para x := by
     simp only [h.measures_eq]
@@ -293,7 +289,7 @@ private lemma finish : D.HasMass K where
 end Invariant
 end Scene
 
-public theorem massTheorem [AmpleFacts] [CubeLaw] : MassTheorem where
+public theorem massTheorem [AmpleFacts] : MassTheorem where
   holds h := h.finish
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

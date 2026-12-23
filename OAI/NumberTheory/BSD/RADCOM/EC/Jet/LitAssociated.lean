@@ -44,16 +44,5 @@ theorem eventually_bpf_wall
   filter_upwards [wall_associated E hv hP hr, wall_associated E hv hQ hs] with D h k
   exact ((bpf_param E hne).pow _ _).of_dvd h.dvd k.dvd
 
-class SingleWall : Prop where
-  imgLE
-    {E : Curve} {A L : HMat ℕ} {m : LitMult E} {a : Color} {v : QRow ℕ} {P : (a.curve E).Point KB}
-    {r : ℚ} (hA : A.Allowed) (hL : L.Allowed) (hv : v.Integral True (fun _ => a) color)
-    (hv1 : ∃ i, v () i = 1) (hP : IsOfFinAddOrder P) (hr : 0 ≤ r)
-    (hm : ∀ᶠ D in divFilter, m D ∈ (E.dLine D L).sects)
-    (h
-      : ∀ᶠ D in divFilter, ∀ {R : LR KB} (x : E.world R),
-        wall E a v P r D x = 0 → m D x = 0)
-    : ImgLE A L m (fun _ : Unit => r • v.sq) (fun _ => wall E a v P r)
-
 end LitMult
 end OAI.NumberTheory.BSD.RADCOM

@@ -154,7 +154,7 @@ private lemma allocation (s : Slot ι) (i : ι) (hi : 0 < s.span i)
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
-private lemma pick_packet [JetRowThm] {T : First} [T.Valid]
+private lemma pick_packet {T : First} [T.Valid]
     {p : Page T E ι} (hp : p.Valid) {B : Box} (hw : B.mass ≤ w) (S : Set T.Color)
     (P : κ → E.Point KB) (hP : ∀ j, P j ∈ E.rational T.K) {i : ι}
     {s e d : ℝ} (hs : 0 ≤ s) (hs' : ∀ j, Jet.rate E (p.span i) (P j) d ≤ s)
@@ -195,7 +195,7 @@ private lemma pick_packet [JetRowThm] {T : First} [T.Valid]
     exact allocation (κ := κ) (p.slot m) i (hp.pos i) e (by simpa [Page.sizes] using! hm.le)
   · exact fun _ _ _ hx => mask_neg _ hx
 
-lemma Stage.harvest [JetRowThm] [AngleAPI.{1,0}] (G : Stage C D a c w)
+lemma Stage.harvest [AngleAPI.{1,0}] (G : Stage C D a c w)
     (B : Box) (hw : B.mass ≤ w) (P : κ → Label E k)
     {e d s} (hs : 0 ≤ s) (hr : ∀ j, Jet.rate E a (P j) d ≤ s)
     (he : 0 ≤ e) (hed : e ≤ d) (hd : d ≤ a)

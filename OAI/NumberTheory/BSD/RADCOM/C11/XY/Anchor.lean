@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.PathRow
@@ -48,7 +49,7 @@ lemma actual_anchor (p : GaugeOp W (Fin 2)) (hz : ∀ i, Avoids (p.y ≫ axis i)
   · simp
 
 variable {b : ℕ} {U : Fin 2 → Γ → ℕ → Set (Γ → W.End)}
-variable [CodeFacts] [PathFacts] [CubeLaw]
+variable [CodeFacts] [PathFacts]
 
 lemma anchor_member (p : GaugeOp W (Fin 2)) (hz : ∀ i, Avoids (p.y ≫ axis i))
     (base : ∀ a, p.base a = 1)

@@ -88,16 +88,4 @@ structure EnergyOutput (ν : ℝ) (P : ℕ → Partition W) : Prop where
   reference {X}
     : Lex B X → ∀ ⦃b⦄, b ∈ B.dom → ∀ i, diff (B.cutDeg X) b (QMat.unitRow (M.vr i)).sq = len (X b)
 
-class EnergyService : Prop where
-  of_pure
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {F : Pen T W.C} {m u t Q}
-    : Mixed F m u t → Pure F u Q → Powered F m u
-  of_seq
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {d : ℕ} {M : Marks d} {B : Pen T W.C} {ta tw Q ν P}
-    : RawSeq M B ta tw Q ν P → EnergyOutput M B ν P
-
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

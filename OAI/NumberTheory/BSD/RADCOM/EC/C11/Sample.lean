@@ -72,7 +72,6 @@ def Degree (L : Line (M.base φ)) (d : ℤ) : Prop :=
   let := Curve.aux.smooth_map φ
   ∃ a : Curve.aux.Point F, Line.HasDiv L d a
 
-variable [CubeLaw] [Unary] [JetDivision]
 variable {φ} {L : Line (M.base φ)} {d : ℤ} {S : Finset Γ}
 
 lemma Degree.detect (h : Degree φ L d) (hS : d < S.card) :

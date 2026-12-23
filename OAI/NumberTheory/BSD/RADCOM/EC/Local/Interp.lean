@@ -83,7 +83,7 @@ lemma sub_mem_iff (s : κ → (E.X A).Fn) (t : (E.X A).Fn)
   rw [e]
   exact M.sub_mem_iff_left (M.smul_mem _ hb)
 
-lemma divide_family [JetDivision] {L : Line (E.X A)} (s : κ → (E.X A).Fn)
+lemma divide_family {L : Line (E.X A)} (s : κ → (E.X A).Fn)
     (h : ∃ t ∈ L.sects, IsUnit (E.jet P 0 t)) (hs : ∀ k, s k ∈ L.sects)
     (h0 : row a P s 0 ∈ M) :
     ∃ s' : κ → (E.X A).Fn, (∀ k, s' k ∈ (L-E.thetaAt P).sects) ∧
@@ -93,7 +93,7 @@ lemma divide_family [JetDivision] {L : Line (E.X A)} (s : κ → (E.X A).Fn)
   have aux (k) : ∃ r ∈ (L-E.thetaAt P).sects, s k - b k • t = E.zAt P * r := by
     have hm : s k - b k • t ∈ L.sects :=
       L.sects.sub_mem (hs k) ((L.sects.restrictScalars A).smul_mem _ ht)
-    refine JetDivision.divide P hm ?_
+    refine Curve.divide_zAt P hm ?_
     rw [←van_one_iff_eval P hm, van_one, map_sub, map_smul, ←hu]
     simp [b, row, mul_right_comm]
   choose s' hs' es' using aux
@@ -123,11 +123,7 @@ lemma xy (T : E.Proj A) :
 end Interp
 
 open Interp in
-public theorem interp_jets
-    [JetDivision]
-    {ι : Type*} [Fintype ι]
-    (P : ι → E.Proj A)
-    (Q : E.Proj A)
+public theorem interp_jets {ι : Type*} [Fintype ι] (P : ι → E.Proj A) (Q : E.Proj A)
     (ha : ¬ IsUnit a) (hP : ∀ i j, i ≠ j → Associated (P i - P j).z a)
     (hQ : ∀ i, Associated (Q - P i).z a)
     (m : ℕ) (l : ι → ℕ) (hm : ∑ i, l i = m)

@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 
@@ -186,7 +186,7 @@ private theorem mult (hf : f.Valid s) : Mult s f.dec f.m :=
 
 end
 
-public theorem kernel [Arithmetic] [CubeLaw] [RR] [DivLES] : C14.Detect.Kernel where
+public theorem kernel [Arithmetic] : C14.Detect.Kernel where
   rectangle := by
     intro E J _ _ f h s A _ hf hh hi hit w pd
     apply img_cuts w (mult hf) (fun j => mult (hh j)) pd

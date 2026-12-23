@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Sandwich
+public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Provision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
@@ -65,12 +65,12 @@ theorem diagram_valid : s.D.Valid s.p s.X.cost s.X.delta s.Z t where
 
 end Study
 
-public theorem firstDiagramThm [SandwichThm] [CostsAPI] : FirstDiagramThm where
+public theorem firstDiagramThm [CostsAPI] : FirstDiagramThm where
   success hC := by
     choose t ht using fun E => CostsAPI.tariff E hC
     refine ⟨t, fun E => (ht E).valid, fun s hc => ⟨s.source, s.initial, ?_⟩⟩
     intro Ω U k n hk hl X
-    obtain ⟨plans, geo⟩ := SandwichThm.spec s.E _ _ s.p.gpos s.p.Rpos
+    obtain ⟨plans, geo⟩ := Sand.sandwich s.E _ _ s.p.gpos s.p.Rpos
     let u : Study := ⟨s, Ω, U, k, n, hk, hl, X, plans, geo⟩
     exact ⟨u.D, u.diagram_valid (ht u.E) hc⟩
 

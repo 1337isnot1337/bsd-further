@@ -20,7 +20,7 @@ variable
   {L : c.FineLabel} {d : c.Condition} {g : Gauges c.S Z}
 
 open Filter Set
-variable [CubeLaw] [D.Core] [D.C.Linear KB]
+variable [D.Core] [D.C.Linear KB]
 
 private theorem profile
     (hd : d.Good L) (hg : g.Sound s) (ha : Accounts L d g)

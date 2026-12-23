@@ -48,8 +48,6 @@ theorem thetaDeck_degree_zero (t : pt A ⟶ E.X A) (s : (E.X A).Fn)
     : E.thetaDeck 0 t s = (translate t).comap s := by
   simp [thetaDeck]
 
-variable [CubeLaw]
-
 theorem ready_theta_deg (n m : ℕ)
     : ((n ^ 2 * m) • E.theta A - (m • E.theta A).pull (n • 𝟙 _)).Ready 0 := by
   have h := (E.ready_theta_nsmul A n).nsmul m

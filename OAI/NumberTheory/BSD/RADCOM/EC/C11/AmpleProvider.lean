@@ -138,8 +138,6 @@ lemma presentable_of_ample {L : Line X} (h : L.AmpleCover) : C11.Presentable X :
   exact ⟨⟨_,_,U,p * Mat.perm X.Fn e,f⟩,
     ⟨mul_mem hp (perm_mem U e),hm'⟩,hf,he⟩
 
-variable [Curve.ThetaPositive]
-
 lemma polar : (boxL x).Polar := by
   rw [boxL_pullback]
   apply Line.Polar.pull _ (asIso (axes x))

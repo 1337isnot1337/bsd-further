@@ -46,11 +46,4 @@ structure Expansion (m u : Finset ℕ) : Prop where
             Step (m ∪ u) x
               → d2 (F.cutDeg X) b x x = d2 (F.cutDeg X) (b.onSet m) (x.onSet m) (x.onSet m)
 
-class ExpansionService : Prop where
-  expand
-    {T : Tower} [T.Laws]
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
-    {F : Pen T W.C} {m u t}
-    : Mixed F m u t → Powered F m u → Expansion F m u
-
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

@@ -172,13 +172,11 @@ private lemma pull_keep_zero (h : A.On s) (hs : ∀ i ∈ s, i ∉ S) :
   · intro i hi
     rw [E.keep_axis, ite_eq_right (hs i hi)]
 
-variable [WidthRank]
-
 /-- Multiplication is bijective on disjoint supports. -/
 theorem kunneth_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t)
     : Function.Bijective (TensorProduct.lift ((E.width I c A).Γmul (E.width I c B))) := by
   classical
-  have := WidthRank.finite E I c A
+  have := E.finite_width I c A
   apply Line.kunneth_aux (E.dense_powX_kb c) _ _ (E.keep c s) (E.keep c (s : Set ι)ᶜ)
   · intro x y
     funext i

@@ -47,7 +47,7 @@ variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) {v : ℝ}
+variable (G : Stage C D a c w) {v : ℝ}
 
 lemma lower_bound (M) (hw : M.B.mass ≤ w) (hv : M.B.mass ≤ v)
     {q} (hq : E.PGood q) (hqv : 2 * M.B.h * lg q < v) :

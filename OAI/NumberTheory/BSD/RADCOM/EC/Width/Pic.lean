@@ -53,8 +53,6 @@ theorem pairing_zero_right : E.pairing c x 0 = 0 := by
 
 end
 
-variable [CubeLaw]
-
 theorem pic_cross (a b : Color) (x : Y ⟶ (a.curve E).X A) (y : Y ⟶ (b.curve E).X A) (q : ℍ)
     : (E.cross I a b x y q).pic = ((a.curve E).poincare x (y ≫ E.scalar I a b q)).pic := by
   rw [cross, scalar, map_add, map_zsmul, map_zsmul, Hom.comp_add, Hom.comp_zsmul, Hom.comp_zsmul,

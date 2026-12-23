@@ -40,7 +40,7 @@ theorem d_theta_nonneg {E : Curve} (x : X ⟶ E.X KB) : 0 ≤ W.d (F.obj ((E.the
   rw [← gain_zero h0]
   exact h.pencilDegree.theta_nonneg 0 x
 
-theorem d_theta_para [CubeLaw] (E : Curve) [E.Smooth KB]
+theorem d_theta_para (E : Curve) [E.Smooth KB]
     : C11.Para (fun x : X ⟶ E.X KB => W.d (F.obj ((E.theta KB).pull x))) := by
   have t :=
     h.pencilDegree.gain_para 0

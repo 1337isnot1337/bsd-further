@@ -104,7 +104,6 @@ theorem integral_mat (D i j) : IsIntegral ℤ (E.jetMat F S w P b D i j) := by
   · exact isIntegral_zero
 
 section
-variable [JetRowThm]
 
 private theorem eventually_arch (S : Finset Nat.Primes) (hP : P ∈ E.rational F) (w b : ℝ)
     : ∀ᶠ D in divFilter, ∀ i j (v : Abs none), v.abs (E.jetMat F S w P b D i j) ≤

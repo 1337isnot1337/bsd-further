@@ -5,6 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowSpec
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.GlueRows
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Model
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandStack
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 /-! # The global adapted jet row theorem
 
@@ -44,8 +46,7 @@ private structure Success
       (∀ l, w.lift.abs (x l) ≤ 1) ∧ E.Van P.toProj i.val (E.bandSec KB n x)
         ∧ w.lift.abs (a ⬝ᵥ x) = 1
 
-private lemma success_lead [BandStack] {i : Fin n} {a : Fin n → KB}
-    (hτ : Scale F S P n τ) (hi : i.val+1 < n)
+private lemma success_lead {i : Fin n} {a : Fin n → KB} (hτ : Scale F S P n τ) (hi : i.val+1 < n)
     (ha : Global F P i.val C D a) (hl : Leading P τ i.val a) :
     Success F S P τ i C D a := by
   refine ⟨ha,fun _ => hl,?_⟩
@@ -289,12 +290,12 @@ private lemma arch {B : ℝ} (hB : 0 ≤ B) (band : HasBand E n B) :
 
 omit hJ
 
-public theorem jetRow_service [CubeLaw] [BandAPI] [BandStack] : JetRowThm := by
-  constructor
-  intro E
+/-- Global adapted jet rows. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Curve.exists_jetRows (E : Curve) :
+    ∃ C : ℝ, 0 ≤ C ∧ E.JetCOK C := by
   obtain ⟨p, hp⟩ := E.eventually_good.exists
   obtain ⟨C, hC, g⟩ := globals E
-  obtain ⟨B, hB, b⟩ := BandAPI.bound E
+  obtain ⟨B, hB, b⟩ := E.exists_bandBound
   refine ⟨max C torusCost, hC.trans (le_max_left ..), fun F S => ?_⟩
   let T := insert p S
   obtain ⟨D, hD, f⟩ := g F T

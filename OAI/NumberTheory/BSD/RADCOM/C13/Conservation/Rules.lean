@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
+public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Rule
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Basic
 
 /-!
@@ -27,9 +27,9 @@ variable {m u s : Finset ℕ} {t b x y : HMat ℕ} {c : Color} {p v : QRow ℕ}
 variable {T : Tower} {W : Coh} {F : Pen T W.C} {L H X : HMat ℕ → W.G.Cut}
 
 theorem Mixed.engine
-    [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] (h : Mixed F m u t)
+    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] (h : Mixed F m u t)
     : Engine F m u t :=
-  ⟨h, RuleService.mixed h, RuleService.interval W⟩
+  ⟨h, h.rule, intervalRule⟩
 
 def pairMeter (F : Pen T W.C) (L H : HMat ℕ → W.G.Cut) : Meter (HMat ℕ) where
   r b := len (H b) - len (L b)

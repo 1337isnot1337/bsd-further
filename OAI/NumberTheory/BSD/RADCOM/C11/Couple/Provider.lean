@@ -32,7 +32,7 @@ open Sheet C11EC GrAssign AG AG.Space
 public theorem opStepTheorem
     [PowerService] [CoupledPlane.API] [Label.ColumnShift.API] [GaugeOp.SecService]
     [Chart.FreeTheory] [Op.LiftService] [XY.ReadingService] [CodeFacts] [PathFacts] [AmpleFacts]
-    [CubeLaw] [Op.MinimalService] : OpStepTheorem := by
+    [Op.MinimalService] : OpStepTheorem := by
   constructor
   intro _ u C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ _ _ _ _ β S _ s P w L _ hs hw
     hp hl

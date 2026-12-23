@@ -67,8 +67,6 @@ private lemma len_width (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) :
   rw [h.cut_width hs hw hα ht.1, level, h.valid.geo.len_event (hs.mass.trans hw) _
     (h.named hs.rational) (lower_levelTest (h.slopes_nonneg hs) _), h.scale hs.depth]
 
-variable [JetRowThm]
-
 private lemma cut_drop (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) (t) (ht : 0 < t)
     (_ : t ≤ α) :
     (T.drop p.dim w W).map (cut (dil α ((p.tuner w R).sim s)) t) ≤

@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Laws
 
 namespace OAI.NumberTheory.BSD.RADCOM.Tower.Construction
 
-public theorem existence [CubeLaw] [UnaryCover] [Curve.WidthRank] : Tower.Existence := by
+public theorem existence : Tower.Existence := by
   constructor
   intro E
   obtain ⟨T, hE, c, s⟩ := Raw.exists_seeds E

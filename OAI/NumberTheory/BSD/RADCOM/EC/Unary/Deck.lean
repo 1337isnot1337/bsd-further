@@ -38,10 +38,4 @@ structure DeckFacts {F : Type} [Field F] (X : Space F) [X.Group] (r : ℕ) : Pro
     : let A : Matrix J I F := Matrix.of (fun j i => u i (z j))
       ∃ B : Matrix I J F, B * A = 1 ∧ A * B = 1
 
-class UnaryDeck : Prop where
-  pi
-    {ι : Type} [Finite ι] (E : ι → Curve) (F : Type) [Field F] [IsAlgClosed F] [∀ i, (E i).Smooth F]
-    : DeckFacts (Space.pi fun i => (E i).X F) (Nat.card ι)
-  curve (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F] : DeckFacts (E.X F) 1
-
 end OAI.NumberTheory.BSD.RADCOM

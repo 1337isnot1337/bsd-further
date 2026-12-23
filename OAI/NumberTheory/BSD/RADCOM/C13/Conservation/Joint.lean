@@ -2,8 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.JointService
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.EnergyDefs
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.ExpansionDefs
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Center
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
@@ -51,7 +49,7 @@ theorem joint {N} (hn : Amp.Joint M B ta tw N) : Amp.Conserved M ta tw (B.cutDeg
 end Run
 
 public theorem RawSeq.strong
-    [ExpansionService] [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
     (h : RawSeq M B ta tw Q ν P) (k : EnergyOutput M B ν P) :
     Strong M B ta tw ν :=
   ⟨h.toAmbient, k.energy, (k.run h.toAmbient).joint⟩

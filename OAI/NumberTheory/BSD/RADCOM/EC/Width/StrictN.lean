@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open AG AG.Space CategoryTheory
 
 variable
-  [CubeLaw]
   {E : Curve} {A : Type} [CommRing A] [E.Smooth A]
   {I : OptI A} {ι : Type} {c : ι → Color} {L : Line (E.powX A c)} {W : HMat ι}
 

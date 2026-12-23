@@ -39,8 +39,7 @@ variable
   [Fintype I] [DecidableEq I] [Nonempty I]
   {J : Label (W.word I).End (SVal I)} [Label.Sandwich.API] [AmpleFacts]
 
-lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
-    (v : P.Valid cen.words) : Correct P cen J where
+lemma PureCorrect.correct (h : PureCorrect P cen J) (v : P.Valid cen.words) : Correct P cen J where
   adm := h.adm
   mass := h.mass
   theta x z hz T := by
@@ -87,8 +86,7 @@ lemma PureCorrect.sheared [C.Rectangle]
 end
 
 public theorem spectrum_service
-    [PureTheorem] [CubeLaw] [AmpleFacts] [Chart.FreeTheory] [Label.ColumnShift.API]
-    [Label.Sandwich.API]
+    [PureTheorem] [AmpleFacts] [Chart.FreeTheory] [Label.ColumnShift.API] [Label.Sandwich.API]
     : Theorem where
   exists_label hc hu coup rich I _ _ _ := by
     obtain ⟨J, tag, h⟩ := PureTheorem.exists_label hc hu coup rich I

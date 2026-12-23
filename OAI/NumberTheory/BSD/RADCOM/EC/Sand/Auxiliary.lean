@@ -39,13 +39,10 @@ lemma spot_comap {ι κ : Type} [Fintype κ] (A : QMat ι κ)
   rw [spot, spot, h]; rfl
 
 section
-variable [CubeLaw]
 
 lemma tracks_header (E : Curve) (hr : r.Valid) (m : ℕ) :
     Tracks (header E r m) ((8*m) • r.φ.sq) :=
   tracks_flat_pull E ((show Even 8 from ⟨4,rfl⟩).mul_right m) hr.int
-
-variable [BandBasis] [BandAPI] [WidthRank] [Unary] [JetDivision]
 
 private lemma choose_cols {ι I : Type} [Fintype ι] [DecidableEq ι] [Fintype I] [DecidableEq I]
     (p : I → ι → Site E) (hp : Function.Injective p)
@@ -173,8 +170,6 @@ private lemma table_det (z : Fin g → Path E) :
     rd (act J.mat z) H.mat.det = (H.table J z).det := by
   rw [AlgHom.map_det]
   rfl
-
-variable [BandBasis] [BandAPI] [WidthRank] [Unary] [JetDivision] [CubeLaw] [JetRowThm]
 
 lemma low_table {z : Fin g → Path E} {p : Fin g → Site E} {S} {D}
     (hz : Spins z S p D) (hd : H.degree ≤ D) :

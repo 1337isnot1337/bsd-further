@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.TensorDefs
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.RuleDefs
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Rule
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Chain
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
@@ -47,18 +47,16 @@ private lemma iCallMul (x : W.Reg A X) (y : W.Reg A Y) (l : X ≤ Y)
 end
 
 variable {d : ℕ} {M : Marks d} {A H B : Pen T W.C} {ta tw : ℚ} {Q : HMat ℕ}
-variable [W.Linear KB] [T.Laws] [RuleService]
+variable [W.Linear KB] [T.Laws] [Pen.Steps]
 
 section
 
 variable (base : Base M A H B ta tw Q) {x : HMat ℕ}
 include base
 
-omit [RuleService] in
 private theorem raw
     {P : Partition W} {ν ε} {x₀ : HMat ℕ} (g : Good M A H B ta tw ν ε P) (hx : x₀ ∈ A.dom)
     (hz : 0 ∈ H.dom)
-    [Pen.Steps]
     : RawGood M B ta tw Q ν ε P where
   lex k := (g.lift k).both.lex
   lower := g.lower
@@ -93,7 +91,7 @@ private theorem raw
     rw [e (base.ref.mem (mixedDom.mem_empty_left.mpr hwid)) s]
     simpa using (e hz (s + ⟪x, Q⟫)).symm
 
-public theorem tensor [Pen.Steps] : TensorFacts M A H B ta tw Q := by
+public theorem tensor : TensorFacts M A H B ta tw Q := by
   obtain ⟨x, hx⟩ : A.dom.Nonempty := by rw [base.left.dom]; exact mixedDom.nonempty ..
   have hz := base.ref.mem (mixedDom.mem_empty_left.mpr HMat.Width.zero)
   have len_mul {p} (_hp : p ∈ A.dom) {U} (l : U ≤ A.gen.full p)
@@ -116,7 +114,7 @@ public theorem tensor [Pen.Steps] : TensorFacts M A H B ta tw Q := by
   have mask {x} (hx : x ∈ B.dom) : x.onSet M.markers ∈ A.dom :=
     base.left.mem (mixedDom.onSet_markers (base.both.mixed hx) _)
   have w {x} (hx : x ∈ B.dom) : len ((X' ⊓ Y') x) = len ((X ⊓ Y) (x.onSet M.markers)) := by
-    rw [(RuleService.mixed base.both).rank r hx (base.joint.mem (mask hx) hz) (by simp),
+    rw [base.both.rule.rank r hx (base.joint.mem (mask hx) hz) (by simp),
       split (mask hx) hz, len_mul (mask hx) (hxy.le (mask hx))]
   intro u hu d hon hd
   have v := base.both.add_step hu hon hd
@@ -132,7 +130,7 @@ section
 
 variable (b : Ambient M B ta tw) {S : W.C.Ob} (s : W.Neutral S)
 include b s
-omit [RuleService] [T.Laws]
+omit [Pen.Steps] [T.Laws]
 
 private theorem ambientR : Ambient M (B.tensR S) ta tw where
   pos := b.pos
@@ -225,7 +223,7 @@ public theorem primaryR
     {S : W.C.Ob} {X K} (s : W.Neutral S) (k : W.Reg S K) (p : Amp.Primary M B ta tw X)
     : Amp.Primary M (B.tensR S) ta tw (fun x => X x * (W.η.ob S).full ⊔ B.gen.full x * K) := by
   let Y x := X x * (W.η.ob S).full ⊔ B.gen.full x * K
-  have r := RuleService.mixed b.both
+  have r := b.both.rule
   have f : Flat B X := ⟨p.reg, p.flat⟩
   have e {x} (hx : x ∈ B.dom)
       : (B.tensR S).cutDeg Y x

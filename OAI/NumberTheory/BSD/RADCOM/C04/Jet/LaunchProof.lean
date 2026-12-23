@@ -75,7 +75,7 @@ private lemma rats (hs : s.Valid W k) (i) : s.P i ∈ E.rational T.K :=
 
 private lemma germ (hv : E.PGood v.1) : p.Germ v := ⟨h.valid,hv.1,h.unram hv⟩
 
-variable [T.Valid] [JetRowThm] [AngleAPI.{1, 0}]
+variable [T.Valid] [AngleAPI.{1, 0}]
 
 private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     (σ : Gal(KB/ℚ)) (hσ : σ.restrictNormal T.K = T.frob v) :
@@ -103,8 +103,6 @@ private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     · intro _
       rw [min_eq_left low]
       exact hz.trans_eq (by field_simp [hs.pos.ne'])
-
-variable [RowContact]
 
 private lemma replace_point (hv : E.PGood v.1) (hs : s.Valid W k)
     (i) (hi : 0 < s.c i) (hi' : s.box.h ≤ R / s.c i)
@@ -156,8 +154,7 @@ private theorem prices
 end Page.Initial
 
 public theorem launchAPI
-    [GeometryAPI] [AngleAPI.{1, 0}] [Curve.PacketFields] [JetRowThm] [RowContact]
-    : LaunchAPI where
+    [GeometryAPI] [AngleAPI.{1, 0}] [Curve.PacketFields] : LaunchAPI where
   charts h := ⟨_, h.charts⟩
   prices E C := by
     obtain ⟨D, c⟩ := exists_ceiling E C

@@ -119,7 +119,7 @@ private theorem feasible (law : c.MatrixLaw) {v : SVal I} (hv : v ∈ μ.support
   exact @out.1
 
 private theorem rank
-    [CodeFacts] [CubeLaw]
+    [CodeFacts]
     (pieces : ∀ E : Event I, Nonempty (Piece x c q (μ.restrict E.1))) (law : c.MatrixLaw)
     {v : SVal I} (hv : v ∈ μ.support) (hm : IsMass v.1)
     {a : ℕ} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
@@ -183,7 +183,7 @@ private theorem piece
 
 end Piece
 
-variable [CodeFacts] [CubeLaw] [HiddenEI] [CostBound] [StrongTheory]
+variable [CodeFacts] [HiddenEI] [CostBound] [StrongTheory]
 
 private theorem thin
     [C.Tensor] [C.Rectangle] [Nonempty I]

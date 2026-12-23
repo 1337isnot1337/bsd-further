@@ -52,7 +52,6 @@ lemma readAt_spec {L : Line X} {x : Y ⟶ M}
   rw [hx, Line.mem_zero] at h
   exact (Spec.coord_coeff h).symm
 
-variable [CubeLaw]
 open Finset
 
 lemma separate_extend (hz : Avoids z) (D : Finset Γ) (hd : D.card = d) (v : D → A) :
@@ -144,7 +143,6 @@ def Tracks (z : Y ⟶ M) (d : ℕ) (u : Γ → A) (a : A) : Prop :=
 
 namespace Tracks
 
-omit [CubeLaw] in
 lemma exists_of_mem (hz : Avoids z) {u} (h : u ∈ canonCode z d) :
     ∃ a, Tracks z d u a := by
   obtain ⟨_,hf,ef⟩ := h
@@ -163,7 +161,6 @@ lemma unique (h : Tracks z d u a) (k : Tracks z d v b)
     have hn := ne_of_mem_of_not_mem hr d0
     rw [ef r hn, eg r hn, e r hn])]
 
-omit [CubeLaw]
 local notation "ι" => algebraMap KB A
 
 lemma add (h : Tracks z d u a) (k : Tracks z d v b) :

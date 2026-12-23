@@ -2,12 +2,16 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sow
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sprout
-public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.TransferService
-public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.PairingService
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Single
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Joint
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Energy
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Transfer
+import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Pairing.Main
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Deck.Relay
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Base
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
@@ -36,8 +40,8 @@ private theorem fromP_cal {X X₀} (h : s.A.gen.FlatCut X) (k : s.fromP X X₀)
     dsimp only at this
     rwa [zero_add] at this
 
-variable [Calibration.TransferService] [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory]
-variable [Calibration.PixelService] [Pen.Laws]
+variable [PhaseV.ProfileTheory] [VMark.JointTheory] [VMark.PECTheory] [Coh.MarkerAPI]
+variable [Coh.HJetAPI] [Eul.GramTheory] [Pen.Laws]
 
 private theorem to_cal
     {ε} (u : Tiling s ε)
@@ -51,13 +55,11 @@ private theorem to_cal
     ⟨hm.ex.gen, hm.linear.gen, hm.disjoint, hm.tail, hm.supp, hm.dom⟩
   have pk (k) := s.fromP_cal (good.lift k).left.flat (hp k)
   have cell (k) :=
-    Calibration.TransferService.transfer s.marks s.axis.goodQ'.good_g hgen s.relay.source_mixed
-      s.relay.iso (s.fromP_cal hflat hy) (pk k) (pk (k + 1)) (s.qualified u k safe τ)
+    Calibration.transfer hgen s.marks s.axis.goodQ'.good_g s.relay.source_mixed s.relay.iso
+      (s.fromP_cal hflat hy) (pk k) (pk (k + 1)) (s.qualified u k safe τ)
   exact ⟨fun k => (cell k).left_meet, fun ha hw i k _ => (cell k).cell ha hw i⟩
 
-variable [TilingTheory] [VMark.JointTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory]
-variable [PhaseRF.PrSlotTheory] [PairingService]
-variable [RuleService] [ExpansionService] [Conservation.EnergyService]
+variable [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory]
 
 private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
   -- At each scale the same partition calibrates every safe lifted cut.
@@ -72,23 +74,21 @@ private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
   have t := Conservation.tensor s.base
   have raw : RawSeq s.m s.F s.ta s.tw s.Cov s.B.nuLo P :=
     ⟨s.base.toAmbient, s.base.entry, fun n => t.raw (good n)⟩
-  have out := Conservation.EnergyService.of_seq raw
+  have out := raw.output
   refine ⟨⟨?_, primaryR s.base.toAmbient⟩, ?_⟩
   · intro S hs
     obtain ⟨_, r⟩ := raw.spectator hs
-    exact r.strong (Conservation.EnergyService.of_seq r)
+    exact r.strong r.output
   intro τ e L X Y safe hy lift
-  have pair := PairingService.pairing s.axis.goodQ' s.base (s.axis.cal.gram rfl)
+  have pair := s.base.pairing s.axis.goodQ' (s.axis.cal.gram rfl)
   exact raw.primary out s.base t pair good lift fun n => cal n safe hy lift.left.flat
 
 end Scene
 
 public theorem grade
-    [Calibration.TransferService] [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory]
-    [Pen.Laws] [VMark.JointTheory] [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory]
-    [Calibration.PixelService] [PhaseRF.PrSlotTheory]
-    [RuleService] [ExpansionService] [Conservation.EnergyService] [PairingService]
-    : Grade where
+    [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory] [Pen.Laws] [VMark.JointTheory]
+    [VMark.PECTheory] [PhaseV.ProfileTheory] [Coh.MarkerAPI] [Coh.HJetAPI] [Eul.GramTheory]
+    [PhaseRF.PrSlotTheory] : Grade where
   prepare := by
     intro _ x B ta tw axis gen ok bh bal ta_pos tw_pos
     have vt := axis.vertical

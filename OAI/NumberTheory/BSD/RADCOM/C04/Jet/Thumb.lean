@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Draw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Blade
+import OAI.NumberTheory.BSD.RADCOM.EC.Coord.StackProof
 
 /-!
 # Unary prefix projection matrices
@@ -84,8 +85,7 @@ lemma Valid.sum_sizes (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
   unfold sizes
   exact_mod_cast hk
 
-lemma Valid.pile_right [JetRowThm] [RowStackThm.{0}]
-    (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
+lemma Valid.pile_right (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
     (hP : Function.Injective P) :
     ∀ᶠ k in limFilter, ∃ B : p.RackBack i d k, p.pile i none P d k * B = 1 := by
   filter_upwards [hp.sum_sizes i d hd hs] with k hk
@@ -131,8 +131,7 @@ private lemma row_sum_rank {n K : Type*} [Field K] [Fintype n]
       ← Submodule.finrank_sup_add_finrank_inf_eq, hd.eq_bot, finrank_bot, add_zero]
 
 omit [DecidableEq κ] in
-lemma Valid.ratio_fingers [JetRowThm] [RowStackThm.{0}]
-    (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
+lemma Valid.ratio_fingers (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
     (hP : Function.Injective P) :
     Row.ratio (⨆ j, p.finger i (P j) (d j)) =
       ∑ j, (p.finger i (P j) (d j)).ratio := by

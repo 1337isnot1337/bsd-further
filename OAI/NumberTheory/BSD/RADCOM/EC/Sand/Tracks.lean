@@ -61,7 +61,7 @@ lemma nsmul (h : Tracks L w) (n : ℕ) : Tracks (n • L) (n • w) := by
   | zero => rw [zero_smul, zero_smul]; exact zero
   | succ n ih => rw [succ_nsmul, succ_nsmul]; exact ih.add h
 
-lemma pull [Fintype κ] [CubeLaw] (h : Tracks L w) {A : QMat ι κ} (ha : A.EntriesIn qInt) :
+lemma pull [Fintype κ] (h : Tracks L w) {A : QMat ι κ} (ha : A.EntriesIn qInt) :
     Tracks (L.pull (beam E A)) (w.pull A) where
   field := h.field.pull (over_beam E A)
   even := h.even.pull (int_mat ha)
@@ -74,7 +74,7 @@ end Tracks
 
 variable [Fintype ι] {n : ℕ}
 
-lemma tracks_scan [CubeLaw] {v : QRow ι} (hv : v.EntriesIn qInt) (hn : Even n) :
+lemma tracks_scan {v : QRow ι} (hv : v.EntriesIn qInt) (hn : Even n) :
     Tracks ((n • E.theta KB).pull (scan E v)) (n • v.sq) where
   field := (E.over_theta.nsmul n).pull (over_scan E v)
   even := by
@@ -125,8 +125,7 @@ lemma tracks_flat (h : Even n) :
   rw [←board_const]
   exact tracks_sheet E _ (fun _ => h)
 
-lemma tracks_flat_pull [CubeLaw] [Fintype κ] (h : Even n) {A : QMat ι κ}
-    (ha : A.EntriesIn qInt) :
+lemma tracks_flat_pull [Fintype κ] (h : Even n) {A : QMat ι κ} (ha : A.EntriesIn qInt) :
     Tracks ((sheet E (fun _ => n)).pull (beam E A)) (n • A.sq) := by
   simpa only [width_nsmul_pull, HMat.one_pull] using (tracks_flat E h).pull ha
 

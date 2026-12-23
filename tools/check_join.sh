@@ -565,7 +565,81 @@ END {
   if (removed!=17 || core!=1 || tasks!=8 || splitargs!=2) exit 1
   if (size!=6 || old!=9 || n!=3 || ext!=5) exit 1
 }
-' "$work/renew" > "$work/original"
+' "$work/renew" > "$work/core"
+# The curve, jet, band and Riemann-Roch steps and the C13 grade steps are ordinary theorems now.
+# Drop them from the original proof, and give their outside inputs to the statements that used
+# them. Inputs keep the order of first use, except where the new theorem lists them differently.
+echo "Applying the EC curve, jet, band and Riemann-Roch theorems and the C13 grade steps directly."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j="OAI.NumberTheory.BSD.RADCOM.Join."
+  n=split("AG.Kernel.DivLES BandAPI BandBasis BandStack C04.Raster.SandwichThm " \
+    "C13.Calibration.Dawn.ComparisonTheory C13.Calibration.Dawn.FormTheory " \
+    "C13.Calibration.PixelService C13.Calibration.TransferService " \
+    "C13.Conservation.EnergyService C13.Conservation.ExpansionService " \
+    "C13.Conservation.PairingService C13.Conservation.RuleService CubeLaw " \
+    "Curve.RR Curve.ThetaPositive Curve.WidthKernel Curve.WidthRank FrameAPI " \
+    "JetDivision JetRowThm LitMult.Pencil LitMult.SingleWall PeakAPI RRAux.Coh " \
+    "RRAux.DiagInput RRAux.EllInput RRAux.WidthInput RowContact RowLocal " \
+    "RowSplitThm RowStackThm Unary UnaryCoh UnaryCover UnaryDeck UnaryRR " \
+    "UnaryStable", names, " ")
+  for (i=1; i<=n; i++) direct[names[i]]=1
+  order["C13.Cube.Grade"]="EvalTheory C13.Cube.Grading.TilingTheory PhaseRF.PushThm " \
+    "PhaseRF.KernelTheory Pen.Laws VMark.JointTheory VMark.PECTheory PhaseV.ProfileTheory " \
+    "Coh.MarkerAPI Coh.HJetAPI Eul.GramTheory PhaseRF.PrSlotTheory"
+}
+function bare(ref) {
+  sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  sub(/[)]$/,"",ref)
+  sub(/[.]\{.*/,"",ref)
+  return ref
+}
+function expand(arg,    name,i) {
+  name=bare(arg)
+  # Pen.Laws extends Pen.Steps.
+  if (key=="C13.Cube.Grade" && name=="Pen.Steps") return
+  if (!(name in direct)) {
+    if (!(arg in seen)) { seen[arg]=1; args[++size]=arg }
+    return
+  }
+  if (!(name in arity)) exit 1
+  for (i=1; i<=arity[name]; i++) expand(dep[name,i])
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  for (head=2; $(head-1) !~ / :=$/; head++) {}
+  if (key in direct) {
+    arity[key]=NF-head
+    for (i=head+1; i<=NF; i++) dep[key,i-head]=$i
+    removed++
+    next
+  }
+  uses=0
+  for (i=head+1; i<=NF; i++) if (bare($i) in direct) uses=1
+  if (uses) {
+    split("", seen); split("", args); size=0
+    body=$1
+    for (i=2; i<=head; i++) body=body "\n" $i
+    for (i=head+1; i<=NF; i++) expand($i)
+    if (key in order) {
+      n=split(order[key], seq, " ")
+      if (n!=size) exit 1
+      for (i=1; i<=n; i++) {
+        found=0
+        for (k=1; k<=size; k++) if (bare(args[k])==seq[i]) { body=body "\n" args[k]; found++ }
+        if (found!=1) exit 1
+      }
+    } else for (i=1; i<=size; i++) body=body "\n" args[i]
+    print body
+    users++
+    next
+  }
+}
+{ print }
+END { if (removed!=38 || users!=31) exit 1 }
+' "$work/core" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

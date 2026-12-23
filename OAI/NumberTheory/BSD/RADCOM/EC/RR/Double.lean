@@ -3,6 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Axis
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Frame
+import OAI.NumberTheory.BSD.RADCOM.EC.H.Higher
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
 
 /-!
 # The doubling trick
@@ -81,8 +83,6 @@ private lemma extLine_pic : (extLine d t).pic = ∑ j, term d j (t j) := by
 
 section Twist
 
-variable [CubeLaw]
-
 omit [Fintype ι] in
 private lemma pic_wall (j : ι) (b : pt F ⟶ (coord E c j).X F) :
     ((wall E c j b).pull (2 • 𝟙 _)).pic =
@@ -124,32 +124,27 @@ private lemma twist_model
 
 end Twist
 
-variable [EllInput] [IsAlgClosed F]
+variable [IsAlgClosed F]
 
 private lemma good_twist (a : pt F ⟶ E.X F) :
     ∃ b, a - (2:ℕ) • b ≠ 0 := by
   by_cases h : a = 0
-  · obtain ⟨b,hb⟩ := EllInput.nonzero_double E F
+  · obtain ⟨b,hb⟩ := nonzero_double E F
     exact ⟨b, by rw [h, zero_sub, neg_ne_zero]; exact hb⟩
   · exact ⟨0, by rw [smul_zero, sub_zero]; exact h⟩
-
-variable [Coh]
-attribute [local instance] EllInput.projective
 
 private lemma descend {q : ℕ} {M : Line (E.powX F c)}
     (h : (L.pull (2 • 𝟙 _)).pic = M.pic) (hM : Subsingleton (M.H q)) :
     Subsingleton (L.H q) := by
-  have := power_projective E F c
-  exact subsingleton_double _ (Coh.of_pic h hM)
-
-variable [UnaryRR]
+  have := E.projective_powX F c
+  exact subsingleton_double _ (subsingleton_of_pic h hM)
 
 public lemma DoubleModel.concentrated (h : DoubleModel L d) (hd : ∀ j, d j ≠ 0) :
     L.Concentrated (index d) := by
   obtain ⟨t,ht⟩ := h
   have hp : (L.pull (2 • 𝟙 _)).pic = (extLine d t).pic := ht.trans extLine_pic.symm
   have hm : (extLine d t).Concentrated (index d) := by
-    refine Coh.external_concentrated (fun j => factor (d j) (t j)) (fun j => if d j < 0 then 1 else 0) ?_
+    refine Line.concentrated_pi (fun j => factor (d j) (t j)) (fun j => if d j < 0 then 1 else 0) ?_
     intro j
     split
     · exact (hasDiv ..).concentrated_one ‹_›
@@ -157,14 +152,13 @@ public lemma DoubleModel.concentrated (h : DoubleModel L d) (hd : ∀ j, d j ≠
   intro i hi
   exact descend hp (hm i hi)
 
-public lemma DoubleModel.twist [CubeLaw] (h : DoubleModel L d)
-    (j : ι) (h0 : d j = 0) :
+public lemma DoubleModel.twist (h : DoubleModel L d) (j : ι) (h0 : d j = 0) :
     ∃ b, (L - wall E c j 0 + wall E c j b).Vanishes := by
   obtain ⟨t,ht⟩ := h
   obtain ⟨b,hb⟩ := good_twist (t j)
   obtain ⟨t',hj,hp⟩ := twist_model ht j b
   have hm : (extLine d t').Vanishes := by
-    refine Coh.external_vanishes (fun i => factor (d i) (t' i)) j
+    refine Line.vanishes_pi (fun i => factor (d i) (t' i)) j
       ((hasDiv ..).vanishes h0 ?_)
     simpa only [Ne, AddEquiv.map_eq_zero_iff, neg_eq_zero, hj] using hb
   exact ⟨b, fun i => descend hp (hm i)⟩

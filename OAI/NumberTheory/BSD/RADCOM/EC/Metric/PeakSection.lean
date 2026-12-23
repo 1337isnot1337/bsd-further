@@ -181,7 +181,7 @@ private lemma center (m : ℕ) (R : E.Point KB) :
 
   exact ⟨a, fun P => (le_ciSup b P).trans (show _ ≤ 2 * f a by linarith only [h])⟩
 
-private lemma raw_peak [CubeLaw] {m n : ℕ} (hn : n = 4*m) (hm : 0 < m) (he : 2 ∣ m) :
+private lemma raw_peak {m n : ℕ} (hn : n = 4*m) (hm : 0 < m) (he : 2 ∣ m) :
     ∃ (s : V E n) (a : E.Point KB), 0 < valNorm σ.av s a ∧
       ∀ P, valNorm σ.av s P ^ 2 ≤
         2 * valNorm σ.av s a ^ 2 *
@@ -228,8 +228,7 @@ private lemma scale (v : Abs none) {x : ℝ} (hx : 0 < x) :
   exact ⟨(div_le_iff₀ hx).mp hq.le, (le_div_iff₀ hx).mp hq'.le⟩
 
 /-- A peaked section in each permitted degree and archimedean embedding. -/
-public theorem single [CubeLaw] (E : Curve)
-    : ∃ c : ℝ,
+public theorem single (E : Curve) : ∃ c : ℝ,
       0 < c ∧ c ≤ 1
         ∧ ∀ (n : ℕ),
           0 < n → 8 ∣ n

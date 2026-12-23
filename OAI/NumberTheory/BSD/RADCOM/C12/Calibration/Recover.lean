@@ -146,7 +146,7 @@ private theorem thick_ball (ha : Accounts L d g) {p} (hp : p ∈ L.law.support) 
   apply ne_of_gt
   exact (Measure.mem_support_iff_forall _).mp hp _ (Metric.ball_mem_nhds p h)
 
-public theorem calibrate [CubeLaw] [One Z] {Out : D.G.Cut → Prop}
+public theorem calibrate [One Z] {Out : D.G.Cut → Prop}
     (hs : ∀ z, s z ≠ 0) (hs' : s 1 = 1) (hc : c.Good s) (hl : c.FineAction L)
     (hd : d.Good L) (pre : c.Prefix Out) (out : ∀ J, Out (L.cut J)) :
     ∃ g R l, Calibrated L d g s R l := by
