@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Link
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Detector
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.ClashProof
@@ -94,7 +93,7 @@ end
 
 variable
   [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI]
-  [WallDetTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI] [Cones.PairedThm.{0, 1}]
+  [WallDetTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI]
   [VMark.PECTheory] [VMark.JointTheory]
 
 namespace Ready
@@ -159,7 +158,7 @@ end Leg
 
 public theorem proveAntiTheory
     [EvalTheory] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory] [LitMult.Arithmetic]
-    [Tower.BaseMultAPI] [Cones.PairedThm.{0, 1}] [VMark.PECTheory] [VMark.JointTheory]
+    [Tower.BaseMultAPI] [VMark.PECTheory] [VMark.JointTheory]
     : AntiTheory := by
   constructor
   intro T _ _ _ W P _ _ _ _ _ _ _ v p K k k' q σ A sess g g' dub good inert sound sound' fit

@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Reconstruct
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Transport
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
@@ -27,7 +27,6 @@ section
 include h full
 
 public theorem coset
-    [LocalTheory]
     (U : Ultrafilter ℝ) (hU : U.toFilter ≤ atTop)
     (H : Subgroup (Z G)) (hH : IsClosed (H : Set (Z G))) (hs : (R.σ U).support ⊆ H)
     : ∀ x, R.α x ∈ H := by
@@ -63,7 +62,7 @@ public theorem hasTurns {H : QGroup} (s : CosetGauge G H) (mem : ∀ p ω, (R.h 
   exact split h hU full hc inv (hf hm)
 end
 
-public theorem provide [LocalTheory] : CosetService where
+public theorem provide : CosetService where
   hasTurns h full := hasTurns h full
   coset h full := coset h full
 

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.SimultaneousReturns
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagLattice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.OneTest
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
@@ -45,7 +44,7 @@ private lemma five (i : Fin a) : List.Pairwise Post.Twin
 
 public theorem stage
     [ReturnsThm] [Pen.Steps] [BackAPI] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
-    [Arithmetic] [WallGeometry] [Duo.API] [Cones.PairedThm.{0, 1}] [Coh.BackLocal] [DrumAPI]
+    [Arithmetic] [WallGeometry] [Duo.API] [Coh.BackLocal] [DrumAPI]
     [C14.PacketAPI] [OneTest] [Tower.BaseMultAPI] : Stage := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ h

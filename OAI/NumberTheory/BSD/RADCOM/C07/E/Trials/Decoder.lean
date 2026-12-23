@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 
 Phase masks are complemented accessible events; this yields
 projectors. Prove calibration from the quadratic inequality for all
-such masks. Packages the Decoder service.
+such masks.
 -/
 
 open MeasureTheory Set Filter
@@ -330,23 +330,22 @@ lemma unit (he : t.l * c.box.h < t.e) : ∀ᵐ s ∂c.law, ‖s.1.2‖ = 1 := by
     rw [mul_one]; exact (sub_eq_zero.mp hω).symm
   nlinarith only [s, norm_nonneg (c.model.g ω)]
 
-end Cell.Good
+omit ht hp in
+/-- Decoding theorem. -/
+public theorem decoded : c.Decoded where
+  proj_spec := fun m => (h.proj m).1
+  ker_proj := fun m => (h.proj m).2
+  proj_univ := h.proj_univ
+  proj_compl := h.proj_compl
+  proj_inter := h.proj_inter
+  finite := h.finite_law
+  base_law := h.base_law
+  len_proj := h.len_proj
+  mass_clock := h.mass_clock
+  mask_limit := fun m => h.closure_cut (h.access_mask m)
+  calibration := fun t p _ m => (h.saturated t p m).1
+  unit := h.unit
 
-public theorem provideDecoder : Decoder where
-  decoded h := {
-    proj_spec := fun m => (h.proj m).1
-    ker_proj := fun m => (h.proj m).2
-    proj_univ := h.proj_univ
-    proj_compl := h.proj_compl
-    proj_inter := h.proj_inter
-    finite := h.finite_law
-    base_law := h.base_law
-    len_proj := h.len_proj
-    mass_clock := h.mass_clock
-    mask_limit := fun m => h.closure_cut (h.access_mask m)
-    calibration := fun t p _ m => (h.saturated t p m).1
-    unit := h.unit
-  }
-  simultaneous h h' _ _ _ m := m.simultaneous h h'
+end Cell.Good
 
 end OAI.NumberTheory.BSD.RADCOM.Trials

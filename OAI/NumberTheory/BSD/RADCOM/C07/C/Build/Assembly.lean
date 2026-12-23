@@ -129,7 +129,7 @@ end
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
 variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
   [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-  [PhaseV.CalibrationTheory] [VMark.VerticalTheory] [PhaseRF.BridgeTheory] [PhaseRF.LocalTheory]
+  [VMark.VerticalTheory]
   [Eul.GramTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
@@ -155,7 +155,7 @@ end
 public theorem crossingTheory
     [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
     [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-    [PhaseV.CalibrationTheory] [VMark.VerticalTheory] [PhaseRF.BridgeTheory] [PhaseRF.LocalTheory]
+    [VMark.VerticalTheory]
     [Eul.GramTheory]
     : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by

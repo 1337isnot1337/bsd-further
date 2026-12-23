@@ -45,7 +45,7 @@ theorem spec_rect {s : Finset ℕ} {r : Grant Λ} (hs : s ⊆ p.s) (hr : r.Valid
   rw [h.rect_eq hs, h'.rect_eq hs]
   exact h.spec_anyRect h'.toUniform c hf (hr.toRect h.pairing hs)
 
-variable [IsModularLattice L] [IsModularLattice M] [PairedThm.{u, v}] [PairedThm.{u, w}]
+variable [IsModularLattice L] [IsModularLattice M]
 
 theorem spec_event {e : Event} (he : e.Valid B p.s) : f (n.event B p e) = n'.event B p e := by
   have mem := h.event_mem he

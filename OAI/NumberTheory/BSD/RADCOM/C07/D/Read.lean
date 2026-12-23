@@ -37,7 +37,7 @@ private lemma clip {C : Sheet} [C.Length] {X Y : C.Ob} {p q f : C.Arr}
   rwₒ [sup_comm, ← sm.symm.comap, ← ker_comp, ← epi.len_comp, sub_eq_iff_eq_add,
     len_add_ker, src_comp, hf.src]
 
-variable {r} [Decoder] (hb : r.Built)
+variable {r} (hb : r.Built)
 include hb
 
 

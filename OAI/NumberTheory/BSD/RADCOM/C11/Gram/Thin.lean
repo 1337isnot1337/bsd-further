@@ -187,7 +187,7 @@ private theorem piece
 
 end Piece
 
-    variable [CodeFacts] [Energy.GradedEI.{1}] [Chart.FreeTheory]
+variable [CodeFacts] [Energy.GradedEI.{1}] [Chart.FreeTheory]
 
 private theorem thin
     [C.Tensor] [C.Rectangle] [Nonempty I]

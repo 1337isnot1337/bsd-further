@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.API
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
 
@@ -203,7 +203,7 @@ private lemma integral_bounds :
 
 end Prob
 
-variable [W.TorComplete] [LoomTheory] [Coh.HorizontalAPI] [PairedThm.{0, 1}]
+variable [W.TorComplete] [LoomTheory] [Coh.HorizontalAPI]
 
 lemma estimates (S : Session v p K) (g : k.Good) (f : Split p A C) (sub : q ⊆ p) :
     (obj v k A C).codim (cut v k p q A C) / k.unit p ∈
