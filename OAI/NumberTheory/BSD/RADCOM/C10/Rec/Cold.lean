@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Frost
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
 
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
@@ -12,6 +12,8 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Service
 
 /-!
 # First variation for the freeze geometry
@@ -115,7 +117,7 @@ lemma bare_raw {Z} (h : Z ∈ f.arc) (x : QCol D) {r : ℝ} (hr : 0 ≤ r) :
   rw [f.res_cov, f.cov_after h, f.after_link h, f.R_link, f.M_eq h, zero_add] at h'
   exact h'
 
-lemma bare [s.CostLimit] {Z P} (h : Z ∈ f.arc)
+lemma bare {Z P} (h : Z ∈ f.arc)
     (hp : f.J.Slope (f.ψ Z) (f.d.ker U) P) (x) :
     f.d.T.Bare Z (f.d.descend U) x ((f.Q U Z P).quad x) := by
   intro b hb
@@ -225,7 +227,7 @@ lemma deriv_w {Z P} (h : Z ∈ f.arc) (hp : f.J.Slope (f.ψ Z) (f.d.ker U) P)
 lemma continuous_w {Z} (h : Z ∈ f.arc) : ContinuousAt (f.w U) Z :=
   f.d.T.continuousAt_ρ h.1 _
 
-private lemma lsc_cov [s.CostLimit] (P : HMat D → HMat D)
+private lemma lsc_cov (P : HMat D → HMat D)
     (hp : ∀ Z ∈ f.arc, f.J.Slope (f.ψ Z) (f.d.ker U) (P Z))
     {Z} (h : Z ∈ f.arc) (x : QCol D) :
     LowerSemicontinuousAt (fun V => ⟪f.Q U V (P V), x.cov⟫) Z := by
@@ -258,7 +260,7 @@ private lemma lsc_cov [s.CostLimit] (P : HMat D → HMat D)
     with V hv ha hb
   exact (iff hv).mpr (ha.trans hb)
 
-private lemma lsc [s.CostLimit] (P : HMat D → HMat D)
+private lemma lsc (P : HMat D → HMat D)
     (hp : ∀ Z ∈ f.arc, f.J.Slope (f.ψ Z) (f.d.ker U) (P Z))
     {Z} (h : Z ∈ f.arc) {Y} (hy : 0 ≤ Y) :
     LowerSemicontinuousAt (fun V => ⟪f.Q U V (P V),Y⟫) Z := by
@@ -294,7 +296,7 @@ lemma fderiv_w {Z P} (h : Z ∈ f.arc)
     (f.deriv_w U h hp hy).derivWithin (uniqueDiffWithinAt_Ici _)]
 
 /-- Frozen templates have reached slope bounds all along the open arc. -/
-theorem strong_deriv [s.FirstVar] :
+theorem strong_deriv :
     ∃ Q : HMat D → HMat D, ∀ Z ∈ f.arc,
       f.d.T.Strong Z (f.d.descend U) (Q Z) ∧
       ∀ Y, 0 ≤ Y →

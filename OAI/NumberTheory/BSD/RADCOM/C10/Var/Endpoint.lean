@@ -46,7 +46,7 @@ variable
 
 def corrected (Z : HMat D) : HMat D := M Z + ((s.a : ℝ) * S.ρ Z K) • 1
 
-variable {S K T M} [s.Law] [s.CostLimit]
+variable {S K T M} [s.Law]
 
 lemma anti_corrected (hle : K ≤ T) {Y Z : HMat D} (hy : Y ∈ S.dom) (hyz : 0 ≤ Z - Y)
     (hy' : EndAt S K T Y (M Y)) (hz' : EndAt S K T Z (M Z)) :
@@ -83,7 +83,7 @@ lemma lip_M (h : EndpointIn S K T M) : LipAt M 0 := by
   rw [dist_comm, dist_eq_norm, ← HMat.tr_sub]
   exact HMat.norm_le_tr (sub_nonneg.mpr (anti_corrected h.le hy.1 hyz hy.2 hz.2))
 
-lemma endpoint (h : EndpointIn S K T M) : EndpointOut S K T M := by
+public theorem EndpointIn.out (h : EndpointIn S K T M) : EndpointOut S K T M := by
   have hl := lip_M h
   let df (Z) := innerSL ℝ (M Z)
   have hld : LipAt df 0 := (innerSL ℝ).lipschitzWith.lipAt.comp hl
@@ -103,8 +103,5 @@ lemma endpoint (h : EndpointIn S K T M) : EndpointOut S K T M := by
     }
     grad := hd.mono fun _ hz Y => by rw [hz.fderiv]; rfl
   }
-
-public theorem endpointLaw (s : Kit) [s.Law] [s.CostLimit] : s.EndpointLaw :=
-  ⟨endpoint⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C10

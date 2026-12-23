@@ -214,9 +214,9 @@ theorem prepare (f : Frame D) (a : Tune s p) :
 
 end Rig
 
-public theorem rotorLaw (s : Kit) [s.Law] : s.RotorLaw := by
-  constructor
-  intro D _ f p
+public theorem Frame.exists_rotor {D : Type} [Fintype D] (f : Frame D) (p : Params D) :
+    ∃ T > p.t, ∀ {g : Frame D} (e : Ext f g 0), ∃ r : Rotor s f p.z,
+      ∀ {N : HMat f.I} (h : 0 ≤ N) {Y} (U : Term s f.P Y), Good p T e r h U := by
   obtain ⟨a⟩ := exists_tune s p
   obtain ⟨l, hl, n, hn, hd⟩ := Rig.prepare f a
   obtain ⟨T, hT⟩ := a.exists_high hn

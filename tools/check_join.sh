@@ -622,7 +622,44 @@ END {
   if (removed!=17 || core!=1 || tasks!=8 || splitargs!=2) exit 1
   if (size!=6 || old!=9 || n!=3 || ext!=5) exit 1
 }
-' "$work/renew" > "$work/original"
+' "$work/renew" > "$work/core"
+# The C08 laws and the C10 interval transfer are ordinary theorems now. Beyond each other,
+# their proofs use only tensor pressure and the C09 star estimate, both without inputs.
+echo "Expanding the C08 core, section, diagonal and persistence laws and the C10 interval transfer."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j="OAI.NumberTheory.BSD.RADCOM.Join."
+  n=split("CoreTheory AlgebraTheory SectionTheory RectangleTheory OptimizerTheory StarTheory " \
+    "PriceTheory SectionDiagTheory PadTheory Persistence", laws, " ")
+  for (i=1; i<=n; i++) direct["C08." laws[i]]=1
+  direct["C10.Transfer.IntervalTheorems"]=1
+  outside["TensorPressureTheory"]=outside["C09.SoftHard.Service"]=1
+}
+function bare(ref) {
+  sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  sub(/([.]\{.*)?[)]$/,"",ref)
+  return ref
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  if (key in direct) {
+    for (i=4; i<=NF; i++) if (!(bare($i) in direct || bare($i) in outside)) exit 1
+    removed++
+    next
+  }
+  body=$1
+  for (i=2; i<=NF; i++) {
+    if (bare($i) in direct) uses++
+    else body=body "\n" $i
+  }
+  print body
+  next
+}
+{ print }
+END { if (removed!=11 || uses!=20) exit 1 }
+' "$work/core" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

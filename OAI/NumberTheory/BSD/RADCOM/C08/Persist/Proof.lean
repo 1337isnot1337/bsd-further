@@ -1,13 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rotation
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Rotor
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
@@ -98,18 +99,17 @@ lemma family {x} (h : R.rotor.Family A x) :
     exact m _ _ _ hb h'
 
 end Strong
+
+public theorem Strong.preserveCore (F : W.Strong V) [F.Here] {P : GoodSet}
+    (R : Rotation (W.evalBase P) G) (S : Rotation (V.evalBase P) G) (hs : S.Haar)
+    (compat : ∀ p ω, S.h p ω = R.h p (F.toMap.eval (some p.val) ω)) :
+    F.PreserveCore R.rotor.action S.rotor.action := by
+  have := Rotation.rotor_law hs
+  apply Strong.PreserveCore.mk'
+  have eq : S = R.push F := by
+    cases S
+    exact Rotation.mk.injEq .. |>.mpr (funext fun p => funext (compat p))
+  subst S
+  exact fun _ _ => F.family
+
 end OAI.NumberTheory.BSD.RADCOM.Coh
-
-namespace OAI.NumberTheory.BSD.RADCOM.C08
-
-public theorem persistence [CoreTheory] : Persistence where
-  preserve F _ _ _ R S _ hs compat := by
-    have := Rotation.rotor_law hs
-    apply Coh.Strong.PreserveCore.mk'
-    have eq : S = R.push F := by
-      cases S
-      exact Rotation.mk.injEq .. |>.mpr (funext fun p => funext (compat p))
-    subst S
-    exact fun _ _ => F.family
-
-end OAI.NumberTheory.BSD.RADCOM.C08

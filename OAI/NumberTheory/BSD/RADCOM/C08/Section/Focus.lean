@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
@@ -100,7 +100,7 @@ local notation "Kf" => T.ker F
 local notation "test" => W.cyl T.obj A Kf
 
 section Upper
-variable [TensorPressureTheory] [R.GainRules]
+variable [TensorPressureTheory] [R.Law]
 
 lemma upper (h : T.GoodFocus F z M ε) (hT : T.Normal R)
     (hA : W.Neutral A) (hx : X ≤ e[A]) {N : ℝ} (hN : 0 ≤ N) (t : ℝ)
@@ -177,7 +177,7 @@ private lemma dist_sort {Z : W.G.Cut} (l : K ≤ Z) :
     ← sup_assoc, ← inf_sup_assoc_of_le Y l]
 
 /-- For optimizer transport. Both `N` and `t` are raw quantities. -/
-lemma compare [TensorPressureTheory] [R.GainRules]
+lemma compare [TensorPressureTheory] [R.Law]
     (h : T.GoodFocus F z e[T.obj] ε) (hT : T.Normal R)
     (hA : W.Neutral A) (hx : X ≤ e[A])
     (hH : W.Reg A H) (l : H ≤ X)

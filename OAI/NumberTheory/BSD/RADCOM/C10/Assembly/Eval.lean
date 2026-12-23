@@ -110,8 +110,6 @@ theorem pinCost_eval (U : g.Tpl C y) (x) {t r} (ht : 0 ≤ t) (hr : 0 ≤ r)
     : ((g.S.read a y).h x).pinCost (g.eval y U) t r = (g.stage a y).F 0 x U t r := by
   obtain ⟨_, l, h⟩ := g.run_eval a y; exact h.pin l U x ht hr
 
-variable [s.CostLimit]
-
 theorem ok_eval (U : g.Tpl C y) : (g.S.read a y).OK (g.eval y U) := by
   obtain ⟨_, r, h⟩ := g.run_eval a y; exact h.ok r _
 

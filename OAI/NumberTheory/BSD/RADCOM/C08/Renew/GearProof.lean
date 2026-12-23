@@ -217,7 +217,7 @@ end
 
 /-! ### Simultaneous renewal -/
 
-variable [PushThm] [ST.UpgradeService] [HatTheory] [C08.CoreTheory]
+variable [PushThm] [ST.UpgradeService] [HatTheory]
   [RawTheory.{u}] [RFUITheory.{u}]
 
 variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
@@ -306,7 +306,7 @@ private theorem Line.result (l : Line C) :
 end
 
 public theorem abilityTheory [EvalTheory] [C08.PhasePriceTheory] [PushThm] [ST.UpgradeService]
-    [HatTheory] [C08.CoreTheory] [RawTheory.{u}] [RFUITheory.{u}] : AbilityTheory.{u} where
+    [HatTheory] [RawTheory.{u}] [RFUITheory.{u}] : AbilityTheory.{u} where
   ability := by
     intro up ev ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
     obtain ⟨n, hn⟩ := FreeUl.exists_tendsto (U := U)

@@ -18,8 +18,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Service
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Pads
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Service
 
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
@@ -110,8 +110,7 @@ public theorem shortRank
     -- additional inputs
     [PermService] [RestrictionTheory] [Coh.CoordTheory] [Coh.Limit.Theory.{0}]
     [Coh.Limit.DiagTheory.{0}] [PhaseRF.PushThm] [BookData.Keep] [Coh.IsoSatService.{1}]
-    [Split.Spine.{1}] [C08.OptimizerTheory] [C08.PadTheory]
-    [C08.Persistence] [C08.PhasePriceTheory] :
+    [Split.Spine.{1}] [C08.PhasePriceTheory] :
     ShortRank := by
   classical
   intro E a hord
@@ -155,7 +154,7 @@ public theorem shortRank
   have haar' : R'.Haar := haar.push F
   have trc' := trc.push F
   have primed' := C07.Stage.push primed (primes .E) F
-  have pres := C08.Persistence.preserve F R R' haar haar' (fun _ _ => rfl)
+  have pres := F.preserveCore R R' haar' (fun _ _ => rfl)
   have law' := Rotation.rotor_law haar'
   have tapes' : R'.rotor.HasTapes := (ready.push F).toPrefull.hasTapes
 

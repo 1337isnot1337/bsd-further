@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Variation
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Cold
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
@@ -12,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
-# Freeze service
+# Freeze
 
 Locate on the return arc a point with strong slope, then apply
 clear return at its scalar offset.
@@ -57,7 +57,7 @@ private lemma reset_strong {S : Stage s Ω a} {z : ℝ} (hz : 0 ≤ z)
   refine ⟨_, d.extn, _, hd.strong d.G.zero_mem_dom (by simpa using h), d.descend_le V, ?_⟩
   rw [hd.ρ_pos d.G.zero_mem_dom, add_zero]
 
-private lemma Frost.freeze [s.FirstVar] {S : Stage s Ω a} (f : S.Frost) (U : S.Tpl)
+private lemma Frost.freeze {S : Stage s Ω a} (f : S.Frost) (U : S.Tpl)
     {L δ : ℝ} (ht : f.t * L < f.τ * (L+δ))
     (h : -f.t * L ≤ S.ρ (f.t • 1) U - S.ρ 0 U) :
     ∃ (T : Stage s Ω a) (e : S.Ext T) (V : T.Tpl) (Q : HMat D),
@@ -91,13 +91,13 @@ private lemma Frost.freeze [s.FirstVar] {S : Stage s Ω a} (f : S.Frost) (U : S.
       (smul_le_smul_of_nonneg_right hz.2 HMat.posDef_one.nonneg)
   linarith
 
-end Stage
 open Filter Topology
 
-public theorem freezeLaw (s : Kit) [s.Law] [s.FirstVar] : s.Freeze := by
-  constructor
-  intro Ω D C _ _ _ a S U t L δ ht _ h hδ
-  let := Fintype.ofFinite D
+/-- Freeze a finite secant to reach a strong degree bound. -/
+public theorem freeze [Finite C] [Nonempty D] (S : Stage s Ω a) (U : S.Tpl)
+    {t L δ : ℝ} (ht : 0 < t) (h : -t * L ≤ S.ρ (t • 1) U - S.ρ 0 U) (hδ : 0 < δ) :
+    ∃ (T : Stage s Ω a) (e : S.Ext T) (V : T.Tpl) (Q : HMat D),
+      T.Strong 0 V Q ∧ -L - δ ≤ Q.tr ∧ T.dist 0 V (e.lift U) ≤ t * L := by
   have w : t * L < t * (L + δ) := mul_lt_mul_of_pos_left (lt_add_of_pos_right _ hδ) ht
   have he : ∀ᶠ τ in 𝓝[<] t, t * L < τ * (L+δ) :=
     ((continuous_id.mul continuous_const).tendsto t).mono_left nhdsWithin_le_nhds
@@ -105,7 +105,9 @@ public theorem freezeLaw (s : Kit) [s.Law] [s.FirstVar] : s.Freeze := by
   obtain ⟨τ, h1, h2, h3⟩ :=
     (he.and (eventually_mem_nhdsWithin.and ((lt_mem_nhds ht).filter_mono
       nhdsWithin_le_nhds))).exists
-  obtain ⟨f, rfl, rfl⟩ := Stage.Frost.exists_data S h3 h2
+  obtain ⟨f, rfl, rfl⟩ := Frost.exists_data S h3 h2
   exact f.freeze U h1 h
+
+end Stage
 
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -135,7 +135,7 @@ private theorem cost (x : QCol Bool) (ht : 0 ≤ t) (hu : 0 ≤ u)
 
 open MeasureTheory
 
-private theorem hit [s.FirstVar] (hf : 0 < f.W.rk) : ∃ q, n.Hit T d.η ε q := by
+private theorem hit (hf : 0 < f.W.rk) : ∃ q, n.Hit T d.η ε q := by
   let c := d.factor s * f.W.rk
   have cp : 0 < c := mul_pos (d.factor_pos s) hf
   have tone (w) : n.tone ((T).swell d.η) w (base Bool) = n.tone (d.meter s) w (base Bool) * c := by
@@ -189,7 +189,7 @@ private theorem hit [s.FirstVar] (hf : 0 < f.W.rk) : ∃ q, n.Hit T d.η ε q :=
 
 end
 
-theorem hit_pair (s : Kit) [s.Law] [s.OfSky] [s.Calib] [s.FirstVar] {ε : ℝ} (he : 0 < ε)
+theorem hit_pair (s : Kit) [s.Law] [s.OfSky] [s.Calib] {ε : ℝ} (he : 0 < ε)
     : ∃ (n : Noise) (d : Dial), ∀ {Y : s.N.Ob} (f : Fat ((d.pair s).tray s) Y),
       0 < f.W.rk → ∃ q, n.Hit ((d.raw s).fat f) d.η ε q := by
   obtain ⟨n, d, _, h⟩ := tune s he

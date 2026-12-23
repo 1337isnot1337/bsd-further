@@ -17,14 +17,7 @@ import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterLinear
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.RoomLinear
-import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
-import OAI.NumberTheory.BSD.RADCOM.C10.First.Service
-import OAI.NumberTheory.BSD.RADCOM.C10.First.Lift
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Return
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
-import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Proof
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
@@ -58,7 +51,7 @@ public theorem spine
     [Coh.ChartTheory]
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
     [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
-    [Transfer.IntervalTheorems] [BareTheory.{1}] (matcher : Matcher)
+    [BareTheory.{1}] (matcher : Matcher)
     [StageA.GoodStep] [HasPerm.MapService] [GridRich.Service.{0}]
     : Spine := by
   constructor
@@ -66,14 +59,6 @@ public theorem spine
 
   have := Room.limitLaw r
   have := r.limit.fullScale
-  have := Wing.rotorLaw r.limit
-  have := firstVar r.limit
-  have := Stage.wingReturn r.limit
-  have := wingLift (s := r.limit)
-  have := recoveryLaw r.limit
-  have := endpointLaw r.limit
-  have := Stage.posReturn r.limit
-  have := var_law r.limit
   have sites := Isle.provideSites r.limit
 
   -- Choose one joint system for the lens and all finite programs, then close the batches.
@@ -103,7 +88,7 @@ public theorem spine
       ι, U, W, V, D, F := δ.toStrong, L, G, N := r.limit.N,
       Φ, ext, S, r := u, external := hext, law := slots, seated := seat }
     have gate : S.Gateway r.limit.beta gd :=
-      @Engine.gateway _ _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
+      @Engine.gateway _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
         (inferInstanceAs (r.limit.N.Linear KB)) (inferInstanceAs (Φ.Linear KB)) r.Φ
         (inferInstanceAs r.Φ.Optimal) M ready _
     let g : Gallery Φ := ⟨d, S, E, hd, slots, nat, run, gate.split⟩

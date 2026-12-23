@@ -155,7 +155,7 @@ lemma tendsto_fee (m : Move N)
     (tendsto_const_nhds.mul ((continuous_len.tendsto _).comp hb))).sub hd)
 
 variable
-  [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw] [Finite C] [Nonempty D]
+  [s.Law] [Finite C] [Nonempty D]
   {U : Ultrafilter (HMat D)} {k : w.r.Idx} [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
 
 /-- Ambient vertical pressure and interval horizontal pressure,

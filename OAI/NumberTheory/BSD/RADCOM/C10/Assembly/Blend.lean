@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Budget
 import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
 # Mixing lanes
@@ -128,7 +129,7 @@ omit h [s.Law] in
 theorem contact_zero (a : D ↪ C) (p : Λ → R × Bool ≃ D) : Contact d a p 0 :=
   (contact hd a p).self_of_nhds
 
-variable [s.CostLimit] (hz : Contact d a p Z)
+variable (hz : Contact d a p Z)
 include hz
 
 private theorem scaled (i) : Lane.ScaledAt d a (p i) (w i) (v i) Z :=
@@ -198,7 +199,7 @@ theorem hT : (S).h Z x T = 0 := by
   exact tendsto_const_nhds.congr' ((eventually_ge_atTop 0).mono fun _ ht =>
     (h.fee_hi hd hz x ht ht).symm)
 
-omit [Fintype Λ] hd h [s.Law] in
+omit [Fintype Λ] hd h in
 private theorem tendsto_joint (i)
     : Tendsto
       (fun t => (L).F (Z.select (p i)) (QMat.select (p i) * x) (d.joint R).K t t)

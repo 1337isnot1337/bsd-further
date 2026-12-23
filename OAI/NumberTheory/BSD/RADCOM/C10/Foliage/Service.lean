@@ -3,15 +3,13 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.LimitAtom
 import OAI.NumberTheory.BSD.RADCOM.C10.Calib.Proof
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Code
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Grow
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open C09 Weaver
-
-variable [C08.CoreTheory] [C08.StarTheory.{0}]
 
 public theorem Room.service : Room.Service where
   exists_room := by

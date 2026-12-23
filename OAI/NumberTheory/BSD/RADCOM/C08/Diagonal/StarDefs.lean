@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.NetDefs
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.CapAt
@@ -55,23 +56,4 @@ structure StarSpec (T : Kernel W G) (R : Rotor W G) : Prop where
 
 end Kernel
 
-namespace C08
-
-class StarTheory : Prop where
-  spec {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
-    {R : Rotor W G} [R.Law] [R.HasTapes]
-    {T : Kernel W G} : T.Normal R → Kernel.StarSpec.{u} T R
-
-end C08
-
-namespace Kernel.Normal
-
-theorem star_spec [C08.StarTheory.{u}]
-    {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
-    {R : Rotor W G} [R.Law] [R.HasTapes]
-    {T : Kernel W G} (hT : T.Normal R) :
-    Kernel.StarSpec.{u} T R :=
-  C08.StarTheory.spec hT
-
-end Kernel.Normal
 end OAI.NumberTheory.BSD.RADCOM

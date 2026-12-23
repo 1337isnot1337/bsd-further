@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Cell
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.MeshAPI
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Scaling
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -114,7 +114,7 @@ private lemma MeshApprox.of_refine {n : ℕ} (hn : 0 < n) {S D}
     simpa only [trPens,Pens.map_refine,Pens.scale_refine,Deg.pObj_refine _ _ hn]
       using h.lift z ht hy l
 
-variable [C08.CoreTheory] [C08.SectionTheory] [W.Core] [W.Scaled] [R.Law] [R.HasTapes]
+variable [W.Core] [W.Scaled] [R.Law] [R.HasTapes]
 
 private lemma exists_cells (hp : p.Nonneg) :
     ∃ (T : ι → W.C.Ob) (J : ι → W.G.Cut),

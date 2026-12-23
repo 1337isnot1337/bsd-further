@@ -2,11 +2,12 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Endpoint
-public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.FreezeLaw
+public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Ambient
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.DivBasic
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.HessAPI
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Clamped
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
 
 /-!
 # Variational theorem
@@ -77,7 +78,7 @@ lemma restrict_cost (hK : w.v.Reg K) (hT : w.v.Reg T) (hle : K ≤ T)
     sub_sub_sub_cancel_right, add_right_comm o.rate r (-w.c)]
 
 variable
-  [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw] [Finite C] [Nonempty D]
+  [s.Law] [Finite C] [Nonempty D]
   {U : Ultrafilter (HMat D)} {k : w.r.Idx} [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
 
 lemma generic (F : w.frame k) (hk : K = w.r.eval k F.K) (ht : T = w.r.eval k F.T)
@@ -128,7 +129,7 @@ namespace World
 
 variable
   (w : World s Ω a G)
-  [s.Law] [s.FirstVar] [s.PosReturn] [s.EndpointLaw] [Finite C] [Nonempty D]
+  [s.Law] [Finite C] [Nonempty D]
   {k : w.r.Idx} [LinearOrder N] [OrderBot N] [OrderTop N] [Nontrivial N]
 
 lemma final_bound (F : w.frame k) (hk : K = w.r.eval k F.K) (ht : T = w.r.eval k F.T)
@@ -157,16 +158,21 @@ end Walk
 
 open Walk
 
-public theorem var_law (s : Kit) [s.Law] [s.FirstVar] [s.Recovery]
-    [s.PosReturn] [s.EndpointLaw] : s.Var := by
-  constructor
-  intro Ω D C _ _ _ a G _ _ r R host S K T M f g hr hf h hm h0 hb
+public theorem Run.Law.dualVar {s : Kit} [s.Law]
+    {Ω : Samples} {D C : Type} [Finite D] [Finite C] [Nonempty D]
+    {a : D → C} {G : Sheet} [G.Length]
+    {r : Run s Ω a G.Cut} {R : Reading D G.Cut} {host} {S : Stage s Ω a}
+    {K T : S.Tpl} {M} {f : S.Tpl → G.Cut} {g : HMat D}
+    (hr : r.Law R host) (hf : r.Contains S f) (h : EndpointIn S K T M)
+    (hm : M 0 = S.mass K T 0 • g) (h0 : 0 ≤ g) (hb : g ≤ (s.a : ℝ) • 1) :
+    DualVar s.a (fun x Y => S.euler K T g x.cov Y)
+      (R.vCentered (f K) (f T) g) (R.hCentered (f K) (f T) g) (f K) (f T) := by
   obtain ⟨k, e, he⟩ := hf
   let F : Frame S g := ⟨K, T, M, h, hm, h0, hb⟩
   change DualVar _ (fun x Y => S.euler F.K F.T g x.cov Y) _ _ _ _
   simp_rw [← F.euler_lift e]
   intro Y hy N I J _ _ _ _ _ _ _ t m B o hp hB ho
-  let w : World s Ω a G := ⟨r, R, host, hr, Kit.Recovery.out hr, g, Y, hy⟩
+  let w : World s Ω a G := ⟨r, R, host, hr, hr.recovery, g, Y, hy⟩
   exact w.final_bound (k := k) (F.lift e) (he K).symm (he T).symm hp hB ho
 
 end OAI.NumberTheory.BSD.RADCOM.C10

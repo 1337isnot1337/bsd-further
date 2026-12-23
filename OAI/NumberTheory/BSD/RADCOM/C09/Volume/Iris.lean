@@ -235,7 +235,7 @@ theorem len_probe_field
   have := h.shaded
   simpa [inf_eq_left.mpr (c.field_le E F)] using c.len_probe h hE hq hz t F 0
 
-variable [C08.StarTheory.{0}] [W.Scaled] [R.Law] [R.HasTapes]
+variable [W.Scaled] [R.Law] [R.HasTapes]
 
 theorem cap_field_shades (h : L.Link R S) (hE : E.Lsc) (hq : ∀ i, (q i).Lsc) (H t)
     : W.cap c.obj (c.fieldCut E q ⊓ c.shades H) t
