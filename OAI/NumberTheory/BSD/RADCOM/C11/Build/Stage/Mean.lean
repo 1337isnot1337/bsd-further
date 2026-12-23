@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Grade
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Coherent
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Mean
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.WordForm
@@ -107,16 +107,17 @@ theorem centeredE_word
 variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [Nonempty I]
 
 omit [DecidableEq I] in
-theorem power_chain [PowerService] : ∃ _ : LinearOrder (I → s.chain.ι), (s.fil.power I).Chain :=
-  (PowerService.facts h.filters.valid).chain s.fil_chain I
+theorem power_chain : ∃ _ : LinearOrder (I → s.chain.ι), (s.fil.power I).Chain :=
+  h.filters.valid.powerFacts.chain s.fil_chain I
 
 omit [DecidableEq I] in
-theorem power_mass [PowerService] (x : I → s.chain.ι)
+theorem power_mass (x : I → s.chain.ι)
     : len ((s.fil.power I).hi x) - len ((s.fil.power I).lo x) = s.weight x := by
-  simp only [(PowerService.facts h.filters.valid).mass, fil_hi, fil_lo]
+  simp only [h.filters.valid.powerFacts.mass, fil_hi, fil_lo]
   rfl
 
-theorem power_degree [PowerGradeService] (x : I → s.chain.ι) (p : I → PProbe)
+omit [C.PureRects] in
+theorem power_degree (x : I → s.chain.ι) (p : I → PProbe)
     : (s.plane.words.chart p).row.deg ((s.fil.power I).hi x)
         - (s.plane.words.chart p).row.deg ((s.fil.power I).lo x)
       = s.weight x * (s.wordG x).quad (PProbe.xs p) := by

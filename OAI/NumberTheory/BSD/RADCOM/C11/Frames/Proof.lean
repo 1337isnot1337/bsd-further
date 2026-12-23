@@ -5,6 +5,11 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Score.PowerLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cocycle
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
+import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cyl
+import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Thin
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 
 /-!
 # Assembly: theta spectra to frames
@@ -105,15 +110,15 @@ private theorem gram_marg
     at eq
   exact eq
 
-variable [C.Biexact] [C.PureRects] [C.Compatible KB]
+variable [C.Biexact]
 
 public theorem assemble
-    [CylinderTheorem] [ThinTheorem] [Chart.FreeTheory]
+    [C11EC.CodeFacts] [CubeLaw] [Energy.GradedEI.{1}] [Chart.FreeTheory]
     {a : ℕ} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
     (hw : w.Valid) (hP : P.Rich w.words) (h : j.Valid w P L) (hc : Fintype.card I = 4 * a)
     : ∃ e : StageE W a I, e.Valid w.words P := by
-  have hk : j.Coherent := CylinderTheorem.coherent hw hP h.correct
-  have ht := ThinTheorem.thin ha hb hw hP h.correct
+  have hk : j.Coherent := coherent hw hP h.correct
+  have ht := thin ha hb hw hP h.correct
   have hcn : Nat.card I = 4 * a := Nat.card_eq_fintype_card.trans hc
   obtain ⟨s, hs⟩ :=
     Selector.positive hcn isOpen_full (gram_marg hk) ((series_valid h hk).fill ha hb hc) (ht _)

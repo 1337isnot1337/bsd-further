@@ -48,12 +48,4 @@ structure Liftable : Prop where
 
 end
 
-class LiftService : Prop where
-  good
-    {C : Sheet} [C.Ab] [C.Length] [C.Ranked] [C.Linear KB]
-    {W : C.Ob} {S : Shell C} {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-    {P : Op W (mp I)} {c : (I → ℝ) → Chart S ℝ} {q : S.Shapes} {F : S.F} (h : P.Liftable c q F)
-    (z)
-    : P.Good (c z) q F
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Op

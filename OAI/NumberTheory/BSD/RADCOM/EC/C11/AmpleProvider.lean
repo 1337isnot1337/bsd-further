@@ -12,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.AG.Tensor
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Serre
 import OAI.NumberTheory.BSD.RADCOM.EC.H.TwistExtension
 
-/-! AmpleFacts provider. -/
+/-! Box products of theta are ample; their sections are spanned by products. -/
 
 noncomputable section
 
@@ -91,7 +91,7 @@ lemma gen_delta [DecidableEq (I → J)] (j : I → J) :
   rw [Pi.single_eq_of_ne hne]
   exact Finset.prod_eq_zero (Finset.mem_univ i) (Pi.single_eq_of_ne hi _)
 
-lemma box_span :
+public lemma box_span :
     (n • boxL x).sects.restrictScalars KB =
       Submodule.span KB (Set.range (boxGen x n)) := by
   classical
@@ -140,18 +140,14 @@ lemma presentable_of_ample {L : Line X} (h : L.AmpleCover) : C11.Presentable X :
 
 variable [Curve.ThetaPositive]
 
-lemma polar : (boxL x).Polar := by
+public lemma polar : (boxL x).Polar := by
   rw [boxL_pullback]
   apply Line.Polar.pull _ (asIso (axes x))
   exact Line.polar_pi (fun _ => 2 • theta) (fun _ =>
     (Curve.aux.theta_polar KB).nsmul (by decide))
 
-public theorem provide_ampleFacts : AmpleFacts where
-  presentable _ _ {_} _ _ V := presentable_of_ample (polar axis).ample V
-  span := box_span
-  mono x _ := (polar x).ample.eventually_mono
-  epi x _ := (polar x).ample.eventually_epi
-  extend x _ := (polar x).eventually_extend
-  lift x _ := (polar x).eventually_lift
+public theorem presentable (I : Type) [Fintype I] : C11.Presentable (mp I) := by
+  intro _ _ _ V
+  exact presentable_of_ample (polar axis).ample V
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

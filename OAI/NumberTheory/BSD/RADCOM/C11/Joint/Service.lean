@@ -112,13 +112,4 @@ structure JointGood : Prop where
 
 end Raw
 
-class JointEI : Prop where
-  theorem_all
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {W : C.Ob} {σ I Λ : Type}
-    [Fintype σ] [DecidableEq σ] [Fintype I] [DecidableEq I] [Fintype Λ] [DecidableEq Λ]
-    {w : Raw W σ} {β : Beta} {g : Grid W I Λ}
-    : w.Valid β → (∀ x, g.Integral (w.words.letter x)) → ∀ A, w.JointGood β g A
-
 end OAI.NumberTheory.BSD.RADCOM.C11

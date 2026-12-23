@@ -38,25 +38,4 @@ structure Grid.DFacts : Prop where
     (D : (1 : Beta).Form I) (hD : ∀ i ∈ s, A'.cost i - A.cost i = D)
     : (g.d A').Reg Y ∧ (g.d A').deg Y = (g.d A).deg Y + len Y • D
 
-class SectionBasic : Prop where
-  main
-    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-    (g : Grid V I Λ) (A : Atlas I Λ)
-    : g.DFacts A
-  zero
-    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-    (g : Grid V I Λ)
-    {Y} (hY : Y ≤ V.full) (hs : ∀ a, (g.σ a).arr.map Y ≤ Y)
-    : (g.d 0).Reg Y ∧ (g.d 0).deg Y = 0
-
-variable [SectionBasic] [C.Complete] [C.Ab]
-
-theorem Grid.dFacts : g.DFacts A := SectionBasic.main g A
-
-theorem Grid.d_zero {Y} (hY : Y ≤ V.full) (hs : ∀ a, (g.σ a).arr.map Y ≤ Y)
-    : (g.d 0).Reg Y ∧ (g.d 0).deg Y = 0 :=
-  SectionBasic.zero g hY hs
-
 end OAI.NumberTheory.BSD.RADCOM.C11

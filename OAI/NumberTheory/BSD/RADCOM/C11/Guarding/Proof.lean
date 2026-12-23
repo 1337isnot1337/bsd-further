@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.World.GuardService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Guard
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleAppend
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
@@ -14,6 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Grouping
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.HBounds
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.RigGuard
 
 /-!
 # Validity of the arithmetic guard
@@ -96,7 +97,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {β : Beta}
 
 section HV
-variable [Deg.CompareGrade.{1}] [D.G.Linear KB]
+variable [D.G.Linear KB]
     {X : D.G.Ob} {σ : Type} [Fintype σ] [DecidableEq σ] {w : Raw X σ}
     {r : Realize G F L (QCol σ)}
     (hw : w.Valid β)
@@ -141,8 +142,10 @@ lemma hv : ∃ V : HV X σ, V.Valid w β := by
 
 end HV
 
-lemma valid [Pack.Theory.{u}] [Deg.CompareGrade.{1}] [FreeUl U] [D.G.Linear KB]
-    {Φ : CoreAction W G} (M : Rig F L Φ) :
+/-- The arithmetic guard of a rig is valid. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Diag.Rig.worldGuard_valid
+    [Pack.Theory.{u}] [FreeUl U] [D.G.Linear KB]
+    {Φ : CoreAction W G} (M : Rig F L Φ) (β : Beta) :
     (M.worldGuard β).Valid β where
   hv := by
     rintro X σ _ _ w hw ⟨r, h, -⟩
@@ -155,12 +158,3 @@ lemma valid [Pack.Theory.{u}] [Deg.CompareGrade.{1}] [FreeUl U] [D.G.Linear KB]
     exact (h.group J).pull separate rfl (fun x z => funext (Quat.separate_translate x z))
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Guarding
-
-namespace OAI.NumberTheory.BSD.RADCOM.C11
-universe u
-
-public theorem guardService [Diag.Pack.Theory.{u}] [Deg.CompareGrade.{1}] :
-    GuardService.{u} where
-  worldGuard_valid M _ := Guarding.valid M
-
-end OAI.NumberTheory.BSD.RADCOM.C11

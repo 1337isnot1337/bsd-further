@@ -56,14 +56,5 @@ structure Spec
       ∑ k, siteLoss W S K (R k) (c.lo k) (c.hi k)
         ≤ (∑ k, (D.interval (c.lo k) (c.hi k)).H (t k)) + 2 * W.rk / (m : ℝ) ^ 2
 
-class Service : Prop where
-  make
-    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-    {W : C.Ob} {I Λ Ω : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-    (g : Grid W I Λ) (act : (Ω → KB) →ₐ[KB] W.End)
-    (A : Atlas I Λ) (b : Matrix I (Fin 2) ℤ) (iso : ∀ l, bᵀ * A.T l * b = 0)
-    (m : ℕ) (hm : 0 < m) (s : Slots g act (m ^ 4))
-    : ∃ y gauge, Spec g act A b m s y gauge
-
 end Projection
 end OAI.NumberTheory.BSD.RADCOM.C11

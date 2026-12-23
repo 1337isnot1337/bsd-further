@@ -18,9 +18,9 @@ obtain extending Rig.
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet Coh Diag
 
-public class Installer : Prop where
-  install
-    [UPTheory]
+/-- The outer limit of a rig, equipped with compatible linear structures over `KB` and `ℂ`. -/
+public theorem exists_outerLimit
+    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [FlatTheory.{0, 1, 1}] [UPTheory]
     {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
     {G : QGroup} {F : W.Strong V} {Φ : CoreAction W G} {L : Joint U V D} [Shifted L] [L.Linear KB]
@@ -32,42 +32,38 @@ public class Installer : Prop where
           ∃ ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N, ∃ R : ScalarReps u KB ℂ,
             ∃ rig' : Rig F N Φ,
               Shifted M ∧ M.Linear KB ∧ R.Compatible M.g ∧ Shifted N ∧ N.Linear KB
-                ∧ Rig.Flat ν (fun _ => rig) rig'
-
-public theorem installer [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [FlatTheory.{0, 1, 1}]
-    : Installer where
-  install {_ ι U} _ {W V D} _ _ _ _ _ {_ _ _ L} _ _ rig u _ := by
-    have : FreeUl (fubiniOn u (fun _ => U) Prod.mk) := fubiniOn.free fubiniOn.inj_prod
-    obtain ⟨D', _, ⟨M⟩⟩ := Limit.Theory.exists_limit u (fun _ => D)
-    obtain ⟨p, hp⟩ := M.exists_here
-    let := p.here
-    have : M.Here := hp
-    have : Shifted M := ⟨(M.place none).toLines⟩
-    obtain ⟨b, _⟩ := M.exists_linear KB
-    obtain ⟨R⟩ := ScalarReps.exists_complex (U := u) (k := KB) FreeUl.exists_tendsto
-    obtain ⟨c, t, hR⟩ := M.exists_extension R
-    obtain ⟨N, ⟨ν⟩⟩ :=
-      Limit.FlattenTheory.exists_flatten fubiniOn.inj_prod (fun _ => V) (fun _ => L) M
-    refine ⟨
-      inferInstance,
-      D',
-      p.here,
-      b,
-      c,
-      t,
-      M,
-      N,
-      ν,
-      R,
-      Rig.flatten ν (fun _ => rig),
-      inferInstance,
-      inferInstance,
-      hR,
-      ⟨?_⟩,
-      ?_,
-      Rig.flat_flatten _ _
-    ⟩
-    · exact (ν.lines_iff (fun _ => Shifted.lines)).mpr Shifted.lines
-    · exact (ν.linear_iff KB).mpr inferInstance
+                ∧ Rig.Flat ν (fun _ => rig) rig' := by
+  have : FreeUl (fubiniOn u (fun _ => U) Prod.mk) := fubiniOn.free fubiniOn.inj_prod
+  obtain ⟨D', _, ⟨M⟩⟩ := Limit.Theory.exists_limit u (fun _ => D)
+  obtain ⟨p, hp⟩ := M.exists_here
+  let := p.here
+  have : M.Here := hp
+  have : Shifted M := ⟨(M.place none).toLines⟩
+  obtain ⟨b, _⟩ := M.exists_linear KB
+  obtain ⟨R⟩ := ScalarReps.exists_complex (U := u) (k := KB) FreeUl.exists_tendsto
+  obtain ⟨c, t, hR⟩ := M.exists_extension R
+  obtain ⟨N, ⟨ν⟩⟩ :=
+    Limit.FlattenTheory.exists_flatten fubiniOn.inj_prod (fun _ => V) (fun _ => L) M
+  refine ⟨
+    inferInstance,
+    D',
+    p.here,
+    b,
+    c,
+    t,
+    M,
+    N,
+    ν,
+    R,
+    Rig.flatten ν (fun _ => rig),
+    inferInstance,
+    inferInstance,
+    hR,
+    ⟨?_⟩,
+    ?_,
+    Rig.flat_flatten _ _
+  ⟩
+  · exact (ν.lines_iff (fun _ => Shifted.lines)).mpr Shifted.lines
+  · exact (ν.linear_iff KB).mpr inferInstance
 
 end OAI.NumberTheory.BSD.RADCOM.C11

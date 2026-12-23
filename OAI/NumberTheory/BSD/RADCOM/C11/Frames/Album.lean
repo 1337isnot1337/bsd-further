@@ -15,9 +15,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Algebra
 
 Given single-word labels, read Gram matrices. Two facts yield frames:
 
-* `Album.CylinderTheorem`: Gram labels are exactly coherent for
+* `Album.coherent`: Gram labels are exactly coherent for
   principal blocks.
-* `Album.ThinTheorem`: real rank bound in all directions.
+* `Album.thin`: real rank bound in all directions.
 
 Also here: integer theta scores at first-column probes,
 to use both for coherence and Stage E.
@@ -69,23 +69,6 @@ def Thin (a : ℕ) : Prop :=
   ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I], ∀ᵐ v ∂(j.spec I).law, Frames.Thin a v.gram
 
 end System
-
-class CylinderTheorem : Prop where
-  coherent
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {β : Beta} {W : C.Ob} {w : Plane β W} {P : WordOps W} {j : Album W}
-    (hw : w.Valid) (hP : P.Rich w.words) (hj : j.Correct w P)
-    : j.Coherent
-
-class ThinTheorem : Prop where
-  thin
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {a : ℕ} {β : Beta} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
-    {W : C.Ob} {w : Plane β W} {P : WordOps W} {j : Album W}
-    (hw : w.Valid) (hP : P.Rich w.words) (hj : j.Correct w P)
-    : j.Thin a
 
 section Scores
 

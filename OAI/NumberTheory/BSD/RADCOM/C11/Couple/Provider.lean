@@ -1,26 +1,24 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Minimal
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Match
 import OAI.NumberTheory.BSD.RADCOM.C11.XY.Anchor
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
-public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift
-public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
-public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Reading
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Service
+public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Initial
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Finish
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Upgrade
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.SelMoment
 
 /-!
-# OpStep provider
+# Existence of the word families
 
 Combining unary interpolation with the transverse upgrade and
 extension to all words.
@@ -29,13 +27,20 @@ extension to all words.
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet C11EC GrAssign AG AG.Space
 
-public theorem opStepTheorem
-    [PowerService] [CoupledPlane.API] [Label.ColumnShift.API] [GaugeOp.SecService]
-    [Chart.FreeTheory] [Op.LiftService] [XY.ReadingService] [CodeFacts] [PathFacts] [AmpleFacts]
-    [CubeLaw] [Op.MinimalService] : OpStepTheorem := by
-  constructor
-  intro _ u C D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ _ _ _ _ β S _ s P w L _ hs hw
-    hp hl
+public theorem exists_opStep
+    [Chart.FreeTheory] [Curve.ThetaPositive] [CodeFacts] [PathFacts] [CubeLaw]
+    [UPTheory]
+    {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
+    [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
+    [D.Rectangle] [D.Biexact] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]
+    [D.Compatible KB] [D.Linear ℂ] [D.Compatible ℂ] [D.Tower KB ℂ]
+    {F : (UP u (fun _ => C)).Map D}
+    [F.Total] [F.PP] [F.Sym] [F.LengthPreserving] [F.Linear KB]
+    {β : Beta} {S : Finset TBin} [Nonempty S]
+    {s : ℕ → Sample C β} {P : ∀ n, PiData (s n).W} {w : Step F β} {L : Label w.l.tgt.End GVal}
+    (hs : Sample.ValidSeq u S s) (hw : w.Valid s)
+    (hp : PiData.ValidSeq u S s P) (hl : GradeStep S s w L)
+    : ∃ A p Q, OpStep S s w L A p Q := by
   obtain ⟨A, ha, d⟩ := Assign.exists_assign hs hw hp hl
   have pv n := (hp.valid n).plane
   have law n := (hw.seq.plane.stage n).law

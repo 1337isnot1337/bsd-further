@@ -45,7 +45,7 @@ lemma vh (k x) : (H.p k).vh x = 2 * H.price k false x - H.b.g k false x x := by
   rw [price, Data.gradedTest, H.m.test_false, ← Deg.grade_test]
   exact h.joint.energy_left (h.reg k) _ (H.a.hTest_nonneg _ _)
 
-variable [SectionBasic] [C.Ab]
+variable [C11EC.CodeFacts] [C.Ab]
 
 lemma vd (k x) : (H.p k).vd x = 2 * H.price k true x - H.b.g k true x x := by
   rw [Ticket.vd, Deg.withinV, Ticket.d_gram]

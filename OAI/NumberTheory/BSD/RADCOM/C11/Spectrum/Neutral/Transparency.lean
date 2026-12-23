@@ -67,7 +67,8 @@ end
 variable [C.Ab] [C.Complete] {b : Blocks} {v : Dims b}
 variable {c : Chart S (Form v)} {q : S.Shapes} {X X' Y : Form v}
 
-private theorem common
+/-- Two tests agreeing on the kernel of `Y` have a common greatest maximizer at each charge. -/
+public theorem transparency
     (h : Setup c q) (hx : 0 ≤ X) (hx' : 0 ≤ X') (hy : 0 ≤ Y) (pd : (X + Y).PD) (pd' : (X' + Y).PD)
     (agree : ∀ D : Form v, D ≤ 0 → Y.dot D = 0 → X.dot D = X'.dot D)
     {f g : C.Arr}
@@ -104,9 +105,5 @@ private theorem common
   refine ⟨s.push x, push (h.law.test hx) (sl X) ux, push (h.law.test hx') (sl X') ux', ?_⟩
   rw [(sl Y).deg_push law ux.reg.1 ux.reg.2.1 ux.reg.2.2, zl, sub_zero]
   exact hz
-
-public theorem transparency : TransparencyTheorem where
-  common h _ _ _ hx hx' hy pd pd' agree _ _ _ _ _ ha hf m hg e bz fz _ hk kz _ hr t :=
-    common h hx hx' hy pd pd' agree ha hf m hg e bz fz hk kz hr t
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

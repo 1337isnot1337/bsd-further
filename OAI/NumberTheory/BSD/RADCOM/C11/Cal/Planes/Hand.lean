@@ -128,7 +128,7 @@ lemma valid (k) : (H.p k).Valid where
     simp only [map_sum,map_smul]
     simp [hz,hq]
 
-variable [SectionBasic] [C.Ab]
+variable [C11EC.CodeFacts] [C.Ab]
 
 lemma top (y) : (H.m.p.test (H.z true y)).dot (H.m.d.deg ⊤) = 0 :=
   (h.valid false).d_top y

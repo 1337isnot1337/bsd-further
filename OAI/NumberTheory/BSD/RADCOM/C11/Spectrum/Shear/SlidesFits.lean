@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Fits
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.FitsAmple
 
 /-!
@@ -79,7 +79,7 @@ variable
   {κ : Type} [Fintype κ] [DecidableEq κ]
   {U : Bundle (mp (I × Fin 2)) κ} {B : BiDir} {D : ℤ} {T : MonoWord I}
 
-theorem Slides.fits [AmpleFacts] (h : Slides U B D T)
+theorem Slides.fits [Curve.ThetaPositive] (h : Slides U B D T)
     : ∃ R, ∀ n : ℕ, 1 ≤ n → U.Fits (B.band D T (-R) n) (B.band D T R n) := by
   obtain ⟨F, hF⟩ := h
   obtain ⟨a, ha⟩ := fits_twists_box (U.pull B.subst) F

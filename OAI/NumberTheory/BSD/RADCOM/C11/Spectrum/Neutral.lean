@@ -45,35 +45,4 @@ structure Strong (c : Chart S (Form v)) (A : S.F) : Prop extends Neutral c A whe
 
 end
 
-local macro "aux " C:ident S:ident v:ident c:ident q:ident ", " p:term : term =>
-  `(∀ {$C : Sheet} [Sheet.Ab $C] [Sheet.Length $C] [Sheet.Complete $C] {$S : Shell $C}
-    {b : Blocks} {$v : Dims b} {$c : Chart $S (Form $v)} {$q : Shell.Shapes $S}, $p)
-
-class StrongTheory : Prop where
-  sub
-    : aux C S v c q,
-      ∀ {A}, Setup c q → Strong c A →
-      ∀ {x}, c.Reg A x → c.deg A x = 0 → Strong c (q.sub A x) ∧ Strong c (q.quot A x)
-  plane
-    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Linear KB]
-    {W : C.Ob} {β : Beta} {w : Plane β W} (hw : w.Valid)
-    {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-    (q : I → UQuat)
-    : Setup (w.phase q).free ((W.word I).columnShell.freeShapes (w.phase q).Reg)
-      ∧ Strong (w.phase q).free ((W.word I).columnShell.embed (W.word I).oneCol)
-
-class TransparencyTheorem : Prop where
-  common
-    : aux C S v c q,
-      Setup c q →
-      ∀ {X X' Y : Form v}, 0 ≤ X → 0 ≤ X' → 0 ≤ Y →
-      (X + Y).PD → (X' + Y).PD →
-      (∀ D : Form v, D ≤ 0 → Y.dot D = 0 → X.dot D = X'.dot D) →
-      ∀ {A B F : S.F} {f g : C.Arr}, Neutral c A →
-      (c.test 1).Tight B A f → f.Mono → (c.test 1).Tight B F g → g.Epi →
-      (c.test Y).d B = 0 → (c.test Y).d F = 0 →
-      ∀ {K}, c.Reg F K → (c.test Y).deg F K = 0 → ∀ {r}, 0 ≤ r → ∀ t,
-      ∃ U, Best ((c.test X).D F) K r t U ∧ Best ((c.test X').D F) K r t U ∧
-        (c.test Y).deg F U = 0
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

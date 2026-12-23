@@ -11,6 +11,8 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Column
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Lift
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -23,17 +25,17 @@ variable
 
 local notation "sqZ" x:max => Beta.sq 1 (fun i => ((x : I → ℤ) i : ℝ))
 
-variable [SectionEval]
+variable [C11EC.CodeFacts]
 
 /-- Version of the criterion with target a form. -/
-public theorem SectionEval.bound
+public theorem Grid.eval_bound
     (g : Grid W I Λ) (A : Atlas I Λ) (P : F W.Lat) (b : Beta.Form 1 I)
     (test : ∀ x h (c : W.Col) [Nonempty c.I] (X : c.total.Lat),
       g.EvalShape A x h c X
         → (∀ Q, (g.dLat A).Adm Q → (sqZ x).dot ((g.dLat A).fd Q) ≤ evalScore h c X Q)
         → (sqZ x).dot b ≤ evalScore h c X P)
     : (g.dLat A).Adm P ∧ b ≤ (g.dLat A).fd P := by
-  obtain ⟨ha, hb⟩ := SectionEval.criterion g A P (fun x => (sqZ x).dot b) test
+  obtain ⟨ha, hb⟩ := g.eval_criterion A P (fun x => (sqZ x).dot b) test
   refine ⟨ha, Form.le_iff.mpr (fun _ => SymMat.le_of_ev_int fun x => ?_)⟩
   specialize hb x
   rw [Beta.sq_dot, Beta.sq_dot] at hb
@@ -66,7 +68,7 @@ private theorem scalar_bound
       smul_smul, ← Finset.sum_smul]
     rw [kz, zero_smul, sub_zero, ← add_sub_assoc]
     exact sub_le_sub_right b _
-  apply SectionEval.bound
+  apply Grid.eval_bound
   intro x h c _ X hX hu
   obtain ⟨reg, deg⟩ := hg.mask_deg hd hc hX
   have fee : (sqZ x).dot (∑ i, k i • A.cost i) = (d.lat c).deg X := by

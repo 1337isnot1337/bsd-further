@@ -3,17 +3,19 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureTheorem
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShift
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
-import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
+import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesWord
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesRow
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.ObjShift
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlideScore
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureProof
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 
 /-!
 # From the pure spectrum theorem to the full spectrum theorem
@@ -37,7 +39,7 @@ variable
   {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
   {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W} {I : Type}
   [Fintype I] [DecidableEq I] [Nonempty I]
-  {J : Label (W.word I).End (SVal I)} [Label.Sandwich.API] [AmpleFacts]
+  {J : Label (W.word I).End (SVal I)} [Curve.ThetaPositive]
 
 lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     (v : P.Valid cen.words) : Correct P cen J where
@@ -52,7 +54,7 @@ lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     rw [← J.column_oneCol]
     exact t
 
-omit [Nonempty I] [Label.Sandwich.API] [AmpleFacts] in
+omit [Nonempty I] [Curve.ThetaPositive] in
 lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
     shearScore x z ε B = fun r =>
       ((B.det : ℝ)⁻¹^2 * monoScore r.1 x
@@ -64,7 +66,7 @@ lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
   push_cast
   field_simp
 
-variable [Label.ColumnShift.API] [Chart.FreeTheory]
+variable [Chart.FreeTheory]
 
 lemma PureCorrect.sheared [C.Rectangle]
     (h : PureCorrect P cen J) (v : P.Valid cen.words)
@@ -86,12 +88,16 @@ lemma PureCorrect.sheared [C.Rectangle]
 
 end
 
-public theorem spectrum_service
-    [PureTheorem] [CubeLaw] [AmpleFacts] [Chart.FreeTheory] [Label.ColumnShift.API]
-    [Label.Sandwich.API]
-    : Theorem where
-  exists_label hc hu coup rich I _ _ _ := by
-    obtain ⟨J, tag, h⟩ := PureTheorem.exists_label hc hu coup rich I
-    exact ⟨J, tag, h.correct rich.toValid, h.sheared rich.toValid hc.toLaw hu tag coup⟩
+/-- Word labels carrying the grade, theta and shear scores of the plane. -/
+public theorem exists_label [Energy.GradedEI.{1}] [Curve.ThetaPositive] [CubeLaw] [Chart.FreeTheory]
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
+    {W : C.Ob} {P : WordOps W} {β : Beta}
+    {cen unc : Plane β W} {S : Finset TBin} {L : Label W.End GVal}
+    (hc : cen.Valid) (hu : unc.Law) (g : CoupledPlane S cen unc L) (hp : P.Rich cen.words)
+    (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
+    : ∃ J : Label (W.word I).End (SVal I),
+      Tagged L J ∧ Correct P cen J ∧ Sheared P unc J := by
+  obtain ⟨J, tag, h⟩ := exists_pureLabel hc hu g hp I
+  exact ⟨J, tag, h.correct hp.toValid, h.sheared hp.toValid hc.toLaw hu tag g⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

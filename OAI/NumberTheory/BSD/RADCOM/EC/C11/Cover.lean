@@ -128,7 +128,4 @@ structure GaugeCover (L : Line surf) (n : ℕ) [NeZero n] where
         F (pathT a w (n • s)) (slot n a w c s) j * pathRow a w H d (n • s) () l (torspt (y j)))
       ∈ code (L.pull (path (start n a w c) w) + H.pull (stepM 0 n))
 
-class CoverFacts : Prop where
-  exists_cover {L : Line surf} (h : IsMat L 0) (n : ℕ) [NeZero n] : Nonempty (GaugeCover L n)
-
 end OAI.NumberTheory.BSD.RADCOM.C11EC

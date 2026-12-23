@@ -115,7 +115,7 @@ private lemma r_sum (ha : ∀ j, 0 ≤ a j) (n) (f : J → ℝ) (hf : ∀ j, 0 �
     (mul_le_mul_of_nonneg_right (count_le (ha j) n) (mul_nonneg (sq_nonneg _) (hf j))).trans_eq
       (by ring)
 
-lemma eventually_strip [Clamp] (ha : ∀ j, 0 ≤ a j)
+lemma eventually_strip (ha : ∀ j, 0 ≤ a j)
     (T : Trial A p.y) (hk : T.H.deg + 4 ≤ p.k) (t : ℝ) {ε} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ i ≥ count (t+p.k) n,
       p.strip g A F a n i ≤ p.cap g A F a T (((g.delta A p.x).addCuts F a).hi t) + ε := by

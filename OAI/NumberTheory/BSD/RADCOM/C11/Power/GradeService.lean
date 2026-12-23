@@ -29,18 +29,4 @@ structure Words.GradeFacts (w : Words W U) (f : C.Fil γ) (σ : U → γ → ℝ
       → w.Spectator → σ 0 = 0
       → w'.Spectator
 
-class PowerGradeService : Prop where
-  powers
-    {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.Ab] [C.Biexact] [C.PureRects] [C.Complete]
-    [C.ProductLength]
-    {γ : Type} [Finite γ]
-    {U : Type} {W : C.Ob} {w : Words W U} {f : C.Fil γ}
-    : w.Law → w.Filters f → w.PowerFacts f
-  grades
-    {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.Ab] [C.Biexact] [C.PureRects] [C.Complete]
-    [C.ProductLength]
-    {γ : Type} [Finite γ]
-    {U : Type} {W V : C.Ob} {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
-    : w.Law → w.Grades f σ w' → w.GradeFacts f σ w'
-
 end OAI.NumberTheory.BSD.RADCOM.C11

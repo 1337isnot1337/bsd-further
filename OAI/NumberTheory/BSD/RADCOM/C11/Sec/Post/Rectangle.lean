@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Scores
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
+public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Theorem
 
 /-!
 Cancel the rectangle occupancy terms in the section surface inequality.
@@ -213,10 +213,14 @@ theorem parallelogram (hW : (g.dLat A).Reg W) :
 
 end SurfaceData
 
-theorem provide_deltaQuad [SurfaceTheorem] : DeltaQuad := by
-  constructor
-  intro C _ _ _ _ V I Λ _ _ _ g A Y hY x
-  obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
+/-- Reconstruction. -/
+theorem deg_quad [C11EC.CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    {g : Grid V I Λ} {A : Atlas I Λ} {Y} (hY : (g.d A).Reg Y)
+    (x : I → ℤ)
+    : ((g.d A).deg Y).quad (fun i ↦ x i) = (g.delta A x).deg Y := by
+  obtain ⟨h⟩ := (g.surface A).data
   have hpara : Para (fun z : I → ℤ ↦ (g.delta A z).deg Y) := fun u v ↦ by
     have hp := h.parallelogram u v (W := ⟨Y, d_le hY⟩) hY
     rw [smul_eq_mul, mul_add]

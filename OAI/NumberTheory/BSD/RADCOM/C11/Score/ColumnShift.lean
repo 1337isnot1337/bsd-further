@@ -37,45 +37,4 @@ structure ColumnShift (L : Label X.End α) (c d : Chart X.columnShell ℝ) (g : 
 def free (L : Label X.End α) (A : X.columnShell.Free) : Label A.obj.End α :=
   ((L.column A.base).pull A.slice.i.src A.slice.i).push A.obj A.slice.p
 
-namespace ColumnShift
-
-local macro "params " x:ident l:ident p:ident q:ident g:ident ", " t:term : term =>
-  `(∀ {C : Sheet} [C.Ab] [C.Length] [C.Complete]
-      {α : Type} [MeasurableSpace α] [Nonempty α] {$x : C.Ob}
-      {$l : Label (Ob.End $x) α} {$p $q : Chart (Ob.columnShell $x) ℝ}
-      {$g : α → ℝ}, ColumnShift $l $p $q $g → $t)
-
-class API : Prop where
-  symm : params X L c d g, L.ColumnShift d c (fun x => -g x)
-  inter
-    : params X L c d g, ∀ {A B f},
-      c.Rational A B f → (L.column A).Intertwines (L.column B) f
-  reg_eq : params X L c d g, c.Reg = d.Reg
-  free_int
-    : params X L c d g, ∀ {A B f},
-      c.free.Integral A B f ↔ d.free.Integral A B f
-  free_tight
-    : params X L c d g, ∀ {A B f},
-      c.free.Tight A B f ↔ d.free.Tight A B f
-  embed
-    : params X L c d g, ∀ A,
-      L.free (X.columnShell.embed A) = L.column A
-  free_integral
-    : params X L c d g, ∀ {A}, (X.columnShell.free c.Reg).Ok A →
-      (L.free A).Integral c.free A
-  free_shifted
-    : params X L c d g, ∀ {A}, (X.columnShell.free c.Reg).Ok A →
-      (L.free A).Shifted (c.free.D A) (d.free.D A) g
-  free_inter
-    : params X L c d g, ∀ {A B f},
-      c.free.Rational A B f → (L.free A).Intertwines (L.free B) f
-  shifted_of_rational
-    : params X L c d g, ∀ {A} {B : X.Col},
-      c.free.Rational (X.columnShell.embed B) A B.total.id →
-      (L.column B).Shifted (c.free.D A) (d.free.D A) g
-
-export API (symm inter reg_eq free_int
-  free_tight embed free_integral free_shifted free_inter shifted_of_rational)
-
-end ColumnShift
 end OAI.NumberTheory.BSD.RADCOM.Label

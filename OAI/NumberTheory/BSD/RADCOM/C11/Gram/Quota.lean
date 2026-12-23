@@ -137,7 +137,6 @@ private def bill (β : Beta) (x : QCol I) (T : ThetaWord I) (v : SVal I) : ℝ :
   f x T fstDir v * f x T sndDir v - (β : ℝ) * cross x T v ^ 2
 
 private theorem integrated
-    [CostBound]
     (law : c.MatrixLaw)
     {X : C.Ob} {L : Label X.End (SVal I)} {T : ι → ThetaWord I} {F : ι → S.F}
     (s : ∀ i, Slot x c (F i) L (T i)) (h : (c.latProd F).Ineq 0) (bd : ∀ i, Bounded x (T i) L.law)
@@ -186,7 +185,6 @@ private theorem near_bd (v : SVal I) (x : QCol I) (T : ThetaWord I)
 
 /-- If slots can be hosted on every event, cost has nonnegative sum. -/
 public theorem quota
-    [CostBound]
     (law : c.MatrixLaw)
     (T : ι → ThetaWord I)
     {μ : Measure (SVal I)} [IsFiniteMeasure μ]

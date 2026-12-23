@@ -116,8 +116,13 @@ theorem ThinGrades.gradeFacts : w.GradeFacts f σ w' where
 
 end C11.Words
 
-public theorem C11.powerGradeService [Chart.FreeTheory] : C11.PowerGradeService where
-  powers hw := hw.powerFacts
-  grades hw h := (h.thinGrades hw).gradeFacts hw
+public theorem C11.Words.Grades.gradeFacts
+    [C.Tensor] [C.Length] [C.Rectangle] [C.Ab] [C.Biexact] [C.PureRects] [C.Complete]
+    [C.ProductLength] [Chart.FreeTheory]
+    {γ : Type} [Finite γ]
+    {U : Type} {W V : C.Ob} {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
+    (h : w.Grades f σ w') (hw : w.Law)
+    : w.GradeFacts f σ w' :=
+  (h.thinGrades hw).gradeFacts hw
 
 end OAI.NumberTheory.BSD.RADCOM

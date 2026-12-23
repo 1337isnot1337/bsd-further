@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
-public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
+public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenProof
 import OAI.NumberTheory.BSD.RADCOM.C11.World.TestPD
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Product
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -14,7 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 
 For a tight SES, if the middle object is neutral and the
 subobject has trace zero, both subobject and quotient are neutral.
-Use HiddenEI at the two-leaf tree: both leaves automatically
+Use `HiddenEI.grade` at the two-leaf tree: both leaves automatically
 have uncharged energy zero for every PSD test, whence the product
 gives EI on each leaf by charging only there.
 
@@ -86,7 +86,7 @@ private theorem base (h : Setup c q) (ok : S.Ok A) : (c.lat A).EBase where
   supermod := h.law.supermod
   top := h.law.full ok
 
-variable [HiddenEI]
+variable [Energy.GradedEI.{1}]
 
 public theorem exact
     (h : Setup c q) (hB : Neutral c B) (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
@@ -140,7 +140,7 @@ private theorem exists_amp (h : Setup c q) (ok : S.Ok A) (ι : Type) [Fintype ι
   (h.full Form.pd_one.nonneg).amp (h.law.test Form.pd_one.nonneg) ok (fun _ => rfl)
 ⟩
 
-variable [HiddenEI]
+variable [Energy.GradedEI.{1}]
 
 section
 variable

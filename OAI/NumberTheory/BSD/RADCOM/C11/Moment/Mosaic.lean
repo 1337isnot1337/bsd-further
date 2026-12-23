@@ -7,7 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Patch
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
-public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
+import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
+public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
@@ -146,7 +147,7 @@ lemma Y_sel (t E) :
   rwₒ [Arr.id_comp, Arr.comp_id] at hh
   exact hh
 
-theorem exists_mosaic [Label.ColumnShift.API] [PathFacts]
+theorem exists_mosaic [PathFacts]
     {cen : Plane β W} (hc : cen.words.Law) (hw : w.Law)
     (hl : CoupledPlane S cen w L) (hq : Q.Valid w.words)
     (hs : ∀ t : I → S, (wordBin t).IsSymm) :
@@ -165,7 +166,7 @@ theorem exists_mosaic [Label.ColumnShift.API] [PathFacts]
   · intro ι _
     apply Selector.ext; intro E; apply Ob.Hom.ext
     change ((L.power I).free ((W.word I).columnShell.embed ((W.word I).colsCol ι))).proj (GVal.bins S ⁻¹' E) = _
-    rw [(h 0).embed]
+    rw [Label.ColumnShift.embed]
     exact Label.proj_column _ _ _
 
 end Mosaic

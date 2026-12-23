@@ -18,7 +18,7 @@ private theorem len_cell [C.Length] (hf : f.Valid) (i : γ)
 
 variable [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength]
 
-private theorem powerFacts (hf : f.Valid) : f.PowerFacts where
+public theorem powerFacts (hf : f.Valid) : f.PowerFacts where
   valid := hf.power
   mass {I} _ _ x := by
     rw [(hf.power I).len_cell, power_stack, Stack.word, Stack.tensors_part,
@@ -31,8 +31,5 @@ private theorem powerFacts (hf : f.Valid) : f.PowerFacts where
     exact (hf.power J).lex_rowsTensor (hf.power K) ι κ hu hv
 
 end Sheet.Fil.Valid
-
-public theorem C11.powerService : C11.PowerService where
-  facts := Sheet.Fil.Valid.powerFacts
 
 end OAI.NumberTheory.BSD.RADCOM

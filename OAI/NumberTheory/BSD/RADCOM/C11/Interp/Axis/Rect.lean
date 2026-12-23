@@ -147,7 +147,7 @@ lemma ax_sep (i c) {n} (hn : b ≤ n) {S : Finset Γ} (hc : S.card = n) (t) :
   h.curve_sep _ (dir_prim i) (ax_twist (h.symm t) ..)
     (hb.ax_pos hn i t) t (by rw [axD, sub_add_cancel, hc])
 
-variable [GaugeOp.SecService]
+variable [C11EC.PathFacts]
 
 lemma ax_perfect (i c) {n} (hn : b ≤ n) (t) :
     Perfect sel (h.ax i c n t) (Large T (dir i) (axD (T t) i n))

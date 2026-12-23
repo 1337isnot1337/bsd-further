@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Single
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Deterministic
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Transparency
 
 /-!
 # Proof of single column theorem
@@ -129,7 +130,7 @@ private lemma both_stable {B : BiDir} {L}
 
 section Presentation
 
-variable [AmpleFacts]
+variable [Curve.ThetaPositive]
 
 /-- Presentation of a first-column line evaluation by tight mono into a
 neutral amplification, tight epi to the evaluation. The middle frame
@@ -144,7 +145,7 @@ private lemma presentation (h : D.Centered) (l : Lens I) (B : BiDir) (U) :
   intro q
   let e := D.splitter.edge (fun _ => B.p)
   let π := pick (fun _ : I => B.p)
-  have hy := AmpleFacts.presentable I
+  have hy := presentable I
   obtain ⟨R,r⟩ := hy (monoLine U).bundle
   let s := D.W.colsStack R.m
   let v := D.W.colsStack R.n
@@ -176,7 +177,7 @@ private lemma presentation (h : D.Centered) (l : Lens I) (B : BiDir) (U) :
 
 end Presentation
 
-variable [AmpleFacts]
+variable [Curve.ThetaPositive]
 
 private lemma forget (D : Scene S β I) (l : Lens I) (B : BiDir) (U V) :
     ∃ a, (D.lens l B.z).Isom (D.line (B.pureLine U V)) (D.line (onlyLine B.p U))
@@ -187,22 +188,20 @@ private lemma forget (D : Scene S β I) (l : Lens I) (B : BiDir) (U V) :
   have fv := e.map.lframe fr
   have h := D.robust (probePhase l.x) (l.nonneg β B.z)
   have edge := D.pure l B.swap.primitive_p B.rz
-  have i := (h.twist fu).good.isom_pull_line (AmpleFacts.presentable I)
+  have i := (h.twist fu).good.isom_pull_line (presentable I)
     (edge.twist h.good fu) fr
   have j := h.isom_objL_twist fu fv
   have k := h.good.isom_change_line (D.op.lframe_spec (B.pureLine U V))
     (fu.mul fv)
   exact ⟨_, (k.change_tgt h.good.law (j.symm h.good.law)).change_tgt h.good.law i⟩
 
-variable [MassTheorem]
+variable [CubeLaw]
 
-omit [AmpleFacts] in
 private lemma deg_z (hx : D.Invariant x) (l : Lens I) (B : BiDir) (U) :
     (D.lens l B.z).deg (D.line (onlyLine B.p U)) x =
     l.value (D.mass x) U + (D.lens l B.z).deg D.base x := by
   simpa [BiDir.pureLine] using hx.hasMass.lens B l U 0
 
-omit [AmpleFacts] in
 private lemma deg_w (hx : D.Invariant x) (l : Lens I) (B : BiDir) (U) :
     (D.lens l B.w).deg (D.line (onlyLine B.p U)) x = (D.lens l B.w).deg D.base x := by
   simpa [BiDir.pureLine, BiDir.swap] using hx.hasMass.lens B.swap l 0 U
@@ -211,8 +210,6 @@ private def firstDeg (D : Scene S β I) (l : Lens I) (B : BiDir) (U) :=
   (D.lens l B.z).D (D.line (onlyLine B.p U))
 
 namespace Centered
-
-variable [TransparencyTheorem]
 
 private lemma optimum (h : D.Centered) (l : Lens I) (B : BiDir) (U)
     (hk : D.Flat K) (hr : 0 ≤ r) (t : ℝ) :
@@ -223,7 +220,7 @@ private lemma optimum (h : D.Centered) (l : Lens I) (B : BiDir) (U)
   have e : (D.lens l B.w).d (D.line (onlyLine B.p U)) = 0 := by
     rw [Chart.d, D.eta_line, deg_w h.full.toInvariant]
     exact h.full.test _ _
-  obtain ⟨x,best,next,z⟩ := TransparencyTheorem.common (D.setup _)
+  obtain ⟨x,best,next,z⟩ := transparency (D.setup _)
     (l.nonneg β B.z) (l.nonneg β (B.slide 1).z) (l.nonneg β B.w)
     (l.pd β B) (l.pd β (B.slide 1))
     (fun _ hx hz => by
@@ -233,7 +230,6 @@ private lemma optimum (h : D.Centered) (l : Lens I) (B : BiDir) (U)
   have hx := both_stable hk hr best next
   exact ⟨x, hx, (deg_w hx l B U).symm.trans z, best⟩
 
-omit [AmpleFacts] [TransparencyTheorem] in
 private lemma prize_swap (hx : D.Invariant x) (B : BiDir) (U)
     (ex : (D.lens l B.w).deg D.base x = 0) :
     prize (D.firstDeg l B U) K r t x =
@@ -264,7 +260,9 @@ private lemma flat_first (h : D.Centered) (l : Lens I) (B : BiDir) (U)
   rw [map_add, LinearMap.add_apply, ex, add_zero]
   exact le
 
-private lemma finish (h : D.Centered) (l : Lens I) (B : BiDir) (U V)
+/-- At a lens test along the first direction, calls on a pure-line evaluation are computed on
+flats, even when charging positively for overlap with a given flat. -/
+public theorem exists_optimum (h : D.Centered) (l : Lens I) (B : BiDir) (U V)
     (hk : D.Flat K) (hr : 0 ≤ r) (t : ℝ) :
     let d := (D.lens l B.z).D (D.line (B.pureLine U V))
     ∃ x, D.Flat x ∧ ∀ y, D.c.Reg D.base y → prize d K r t y ≤ prize d K r t x := by
@@ -281,8 +279,5 @@ private lemma finish (h : D.Centered) (l : Lens I) (B : BiDir) (U V)
 
 end Centered
 end Scene
-
-public theorem singleTheorem [AmpleFacts] [MassTheorem] [TransparencyTheorem] : SingleTheorem where
-  optimum h l B U V := by exact fun hk _ hr t => h.finish l B U V hk hr t
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

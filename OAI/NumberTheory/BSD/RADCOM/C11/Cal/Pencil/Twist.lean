@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Gain
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
 import OAI.NumberTheory.BSD.RADCOM.Selector.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 
@@ -77,7 +79,7 @@ variable [C.Complete]
 
 def ZonedF (x : V.Flag) : Prop := ∀ t, g.Zoned (cut x t)
 
-variable [C.Ab] [SectionBasic] [Fintype Λ] {X : (1 : Beta).Form I}
+variable [C.Ab] [C11EC.CodeFacts] [Fintype Λ] {X : (1 : Beta).Form I}
 
 lemma section_base : (g.dLat A).EBase where
   inf h k := (g.dFacts A).law.inf h k

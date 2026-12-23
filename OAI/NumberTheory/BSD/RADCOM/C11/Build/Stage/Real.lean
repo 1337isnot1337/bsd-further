@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Mean
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.RealProvider
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Correction
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Compare
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Prefixes
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Pull
@@ -37,7 +37,7 @@ theorem corr_unc : s.e.correction.Grades β s.plane.words s.fil 0 s.e.correction
 
 variable [C.Rectangle] [C.Linear KB] [C.Biexact] [C.PureRects] [C.ProductLength] {s}
 
-theorem Valid.corr_cen [PowerService] [PowerGradeService] (h : s.Valid)
+theorem Valid.corr_cen (h : s.Valid)
     : s.e.correction.Grades β s.plane.words s.fil s.shift s.centeredE.correction where
   eq {I} _ _ _ p := by
     let X := β.sq (PProbe.xs p)
@@ -52,8 +52,8 @@ theorem Valid.corr_cen [PowerService] [PowerGradeService] (h : s.Valid)
 end
 
 theorem Valid.realize
-    [PowerService] [PowerGradeService] [UPTheory] [PadTheory.{1}] [BareTheory.{1}]
-    [Deg.CompareGrade.{1}] [Coh.ChartTheory]
+    [Chart.FreeTheory] [UPTheory] [PadTheory.{1}] [Pack.Theory.{1}] [BareTheory.{1}]
+    [Coh.ChartTheory]
     {W T D : Coh} [W.Here] [T.Here] [D.Here] [D.G.Linear KB]
     {Φ : CoreAction W G} [Φ.Optimal]
     (hs : Φ.PadSupply)
