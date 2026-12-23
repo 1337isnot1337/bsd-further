@@ -7,6 +7,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
@@ -15,6 +17,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SeedProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PromotionProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Exit
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.Cost
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SupplyProof
 
 /-!
 # Convex optimization over states and the hybrid competitors
@@ -99,7 +102,7 @@ theorem convex
   exact add_le_add (mul_le_mul_of_nonneg_left (hx p hp) ha) (mul_le_mul_of_nonneg_left (hy p hp) hd)
 
 theorem dominates
-    [UPTheory] [C05.Coupling] [Diagonal.First] [JetLaw] [PacketRF.Pricing]
+    [UPTheory] [C05.Coupling] [WallFreezeTheory] [JetLaw] [PacketRF.Pricing]
     [T.Laws] [T.CouplingInput] [W.Scaled] {D₀ : ℕ → ℕ}
     {C : Controls E} (H : Facility W P C)
     (hp : ∀ d : State W P E, d.Valid 1 →
@@ -119,13 +122,13 @@ theorem dominates
 end Optimize
 
 /-- Use one facility for seeding, promotion, optimization and return. -/
-theorem by_rounds [Supplier] [UPTheory] [C05.Coupling] [Diagonal.First] [MachineTheory]
-    [JetLaw] [PacketRF.Pricing] [Diagonal.Second] [PacketRF.Shortening] : Service where
+theorem by_rounds [Builder.Whiskering.Available] [WallTheory] [WallFreezeTheory] [UPTheory]
+    [C05.Coupling] [MachineTheory] [JetLaw] [PacketRF.Pricing] [PacketRF.Shortening] : Service where
   lift := by
     intro T _ _ W _ _ _ _ _ _ P _ E K D q good sep init _ _ hc
     obtain ⟨b, -, sub⟩ := Blocks.covering hc
     obtain ⟨C, H⟩ := MachineTheory.facility W P E good
-    obtain ⟨M, supply⟩ := Supplier.supply (W := W) (P := P) (E := E) b sep
+    obtain ⟨M, supply⟩ := exists_supply (W := W) (P := P) (E := E) b sep
     obtain ⟨d, hd, hf⟩ := seed H init
     obtain ⟨r, m, hr, hm, h⟩ := Optimize.dominates (T := T) (b := b) H supply ⟨d, hd, rfl⟩
     have full : r.Full b.s 1 K :=

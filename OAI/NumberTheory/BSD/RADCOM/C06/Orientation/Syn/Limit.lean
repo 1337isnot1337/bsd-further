@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Table
-public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.PDClosure
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
+import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.ClosureProof
 
 /-!
 # A limiting operation on the universal palette
@@ -83,7 +83,7 @@ end
 
 section
 variable
-  [T.Laws] [Pen.Laws] [UPTheory] [PDClosure] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
+  [T.Laws] [Pen.Laws] [UPTheory] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
   [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
 
 /-- Make a new edge as limit of substituted, shifted and scaled pages. -/
@@ -109,7 +109,7 @@ lemma realize (e : Face)
     (valid n).1 (valid n).2.1 (valid n).2.2.1 (valid n).2.2.2.1 (valid n).2.2.2.2
   unfold page at hm
   rw [(word_append pat).ep_rank] at hm
-  obtain ⟨F,pd,eF,eG⟩ := PDClosure.realize ha g d p q
+  obtain ⟨F,pd,eF,eG⟩ := exists_pd_limit ha g d p q
     (fun W hw => (hl W hw).congr (fun n => (ea n W hw).symm))
     (fun W hw => (hm W hw).congr (fun n => (eb n W hw).symm))
   have single : Single e F := by

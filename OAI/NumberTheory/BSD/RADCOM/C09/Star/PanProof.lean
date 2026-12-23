@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 Proof of pan service. Compose diagonal UP links with the return span;
@@ -142,11 +143,11 @@ private def fromReturn : Pan W U where
 
 end
 
-public theorem theory [UPTheory] [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}] :
+public theorem theory [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}] :
     Theory where
   exists_pan W _ _ U _ _ h := by
     obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ => W)
-    obtain ⟨δ⟩ := Limit.DiagTheory.nonempty L (fun _ => Strong.id W)
+    let δ := L.diag (fun _ => Strong.id W)
     obtain ⟨_, _, _, _, r, hr⟩ := ReturnTheory.returns L δ h
     exact ⟨fromReturn r, hr⟩
 

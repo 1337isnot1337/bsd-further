@@ -2,16 +2,17 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Extend
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Natural
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.MonoCheck
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.ExtendSym
-public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Exact
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.StrictBuilder
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
+import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
 
 -- uniform strict setup throughout
 set_option linter.unusedSectionVars false
@@ -333,11 +334,11 @@ theorem adjust (rk : ∀ X, (g.ob X).rk = X.rk) :
 
 end Good
 
-theorem move [Coh.Strictifier] (rk : ∀ X, (g.ob X).rk = X.rk) :
+theorem move (rk : ∀ X, (g.ob X).rk = X.rk) :
     ∃ K : W.Map V, K.Over g ∧ ∀ ⦃A B⦄, r.rel A B → K.c.ob A = B := by
   obtain ⟨H, _, _, _, h⟩ := r.good
   obtain ⟨i, k, id⟩ := h.adjust rk
-  obtain ⟨K, τ, over, iso, _, e⟩ := Coh.Strictifier.adjust k
+  obtain ⟨K, τ, over, iso, _, e⟩ := k.exists_map
   refine ⟨K, over, ?_⟩
   intro A B p
   have a := r.book.left p
@@ -348,13 +349,18 @@ theorem move [Coh.Strictifier] (rk : ∀ X, (g.ob X).rk = X.rk) :
 end Route
 end Move
 
-public section
+/-- Degree-preserving relation extends to an exact symmetric monoidal
+functor on the coherent categories. -/
+public theorem Logbook.extend {W V : Coh} [W.Strict] [V.Strict]
+    {g : W.G.Map V.G} [g.Total] [g.PP] [g.Sym] [g.Strict]
+    {R : W.C.Ob → V.C.Ob → Prop}
+    (h : Logbook W V g R)
+    (rk : ∀ X, (g.ob X).rk = X.rk)
+    (pres : ∀ ⦃A B X⦄, R A B → W.Reg A X →
+      V.Reg B (g.cut X) ∧ V.deg B (g.cut X) = W.deg A X) :
+    ∃ F : W.Map V, F.Over g ∧ ∀ ⦃A B⦄, R A B → F.c.ob A = B := by
+  obtain ⟨r, incl⟩ := Move.enlarge h pres
+  obtain ⟨K, over, eq⟩ := r.move rk
+  exact ⟨K, over, fun _ _ p => eq (incl p)⟩
 
-theorem transports [Coh.Strictifier] : Transports where
-  extend h rk pres := by
-    obtain ⟨r, incl⟩ := Move.enlarge h pres
-    obtain ⟨K, over, eq⟩ := r.move rk
-    exact ⟨K, over, fun _ _ p => eq (incl p)⟩
-
-end
 end OAI.NumberTheory.BSD.RADCOM.Envelope

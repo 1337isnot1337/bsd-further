@@ -208,9 +208,13 @@ end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
-public theorem joinTheory [Pen.Laws] : JoinTheory := by
-  constructor
-  intros
-  exact { join := exists_join, weave := weave_join, initial := initial_exists }
+public theorem joinLaws
+    [Sheet.UPTheory] [Pen.Laws] (T : Tower) [T.Laws] (C : Sheet)
+    [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
+    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]
+    [Laws T C] : JoinLaws T C where
+  join := exists_join
+  weave := weave_join
+  initial := initial_exists
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame

@@ -36,34 +36,4 @@ def Anchors (T : Tower) (C : Sheet) [C.Linear KB] [C.Length] [C.Tensor] : Prop :
     e.shape = ⟨c, .M⟩ ∧ f.shape = ⟨c, .M⟩ ∧ Disjoint e.supp f.supp ∧ Single e F
       ∧ gap e f (F.prod (place F e f)) 1 = 0 ∧ (c = .M → 0 < gap e f (F.prod (place F e f)) qi)
 
-/-- Alignment theorem. -/
-class AlignTheory : Prop where
-  anchors
-    [UPTheory]
-    (T : Tower) [T.Laws]
-    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
-    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat] [Splitting C]
-    : SF.Seed T C → Anchors T C
-
-/-- Synthesis theorem. -/
-class SynthesisTheory : Prop where
-  tests
-    [UPTheory]
-    (T : Tower) [T.Laws]
-    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
-    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]
-    : Anchors T C → ∃ Y : Tests T C, Y.Good ∧ Y.Tagged
-
-/-- Construction of quaternionic tests. -/
-class Orientation : Prop where
-  tests
-    [UPTheory]
-    (T : Tower) [T.Laws]
-    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
-    [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat] [Splitting C]
-    : SF.Seed T C → ∃ Y : Tests T C, Y.Good ∧ Y.Tagged
-
-theorem orientation [AlignTheory] [SynthesisTheory] : Orientation where
-  tests := fun T => fun C => fun seed => SynthesisTheory.tests T C (AlignTheory.anchors T C seed)
-
 end OAI.NumberTheory.BSD.RADCOM.Ori

@@ -3,12 +3,10 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Defs
 
 /-!
-# Conditioning proof milestones
+# Product compatibility
 
-Tasks for assembling the proof of `Carpet.Theory`. They include
-an ultralimit existence principle for winning scores, the main
-conditioning argument yielding product compatibility, and a final
-step of exposing intervals in that compatibility.
+Rules for cylinders and jointly tilted degrees, proved for a winner by the
+conditioning argument and used to expose intervals.
 -/
 
 @[expose] public section
@@ -33,25 +31,5 @@ def joint {A B} (s : Tint (Q.Cut A)) (t : Tint (Q.Cut B)) :=
 structure Product : Prop extends Q.Cylinders, Q.Pure where
   call {A B} (s : Tint (Q.Cut A)) (t : Tint (Q.Cut B))
     : (Q.joint s t).slope.CallLE ((s.add (Q.D _)).slope * (t.add (Q.D _)).slope)
-
-namespace Win
-
-class Closedness : Prop where
-  realize
-    {S : Studio} {P : Carpet S} (σ : Setup P) (v : Ticket P → ℝ)
-    (h : ∀ ε : ℝ,
-      0 < ε → ∀ s : Finset (Ticket P), ∃ B : Ballot σ, B.tol ≤ ε ∧ ∀ i ∈ s, v i ≤ B.score i + ε)
-    : ∃ B : Ballot σ, B.tol = 0 ∧ ∀ i, v i ≤ B.score i
-
-class Existence : Prop where
-  winner {S : Studio} {P : Carpet S} (σ : Setup P) : ∃ W : Ballot σ, W.Winner
-
-class Conditioning : Prop where
-  product {S : Studio} {P : Carpet S} {σ : Setup P} (W : Ballot σ) : W.Winner → W.Q.Product
-
-class Peeling : Prop where
-  peel {S : Studio} (Q : Carpet S) : Q.Product → Q.Grid ∧ Q.Upper
-
-end Win
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet

@@ -155,11 +155,16 @@ end OAI.NumberTheory.BSD.RADCOM.Paired
 
 namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
-public theorem proveLast [Pen.Steps] : Last where
-  raw h := by
-    obtain ⟨P, hP⟩ := h.approach
-    let U := Ultrafilter.of (Filter.atTop (α := ℕ))
-    have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
-    exact hP.limit U
+/-- A test yields a raw pen, as a limit of approximations. -/
+public theorem Test.raw
+    [Sheet.UPTheory] [Pen.Steps]
+    {T : Tower} [T.Laws]
+    {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
+    [C.Length] [C.ProductLength] [C.FullScale] [C.Sat]
+    {F G : Pen T C} {p} (h : Test F G p) : ∃ P : Pen T C, SF.Raw P p (level / 2) := by
+  obtain ⟨P, hP⟩ := h.approach
+  let U := Ultrafilter.of (Filter.atTop (α := ℕ))
+  have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)
+  exact hP.limit U
 
 end OAI.NumberTheory.BSD.RADCOM.Paired

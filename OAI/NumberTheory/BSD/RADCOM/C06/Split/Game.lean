@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Duel
 
 /-!
-# Conditioning in the two-anchor game (service)
+# Conditioning in the two-anchor game (definitions)
 -/
 
 @[expose] public section
@@ -31,13 +31,5 @@ structure Root.Play (o : Root W G) : Prop where
     : o.game.MaxLaw p → d.Valid → o.game.Matches p d → d.l.Inv x → d.l.Inv x' → x ≤ x' → d.r.Inv y
       → d.r.Inv y' → y ≤ y' → MeasurableSet E
       → d.region x x' y y' E = p E • (cellLaw d.l.B x x' * cellLaw d.r.B y y')
-
-class GameTheory : Prop where
-  play
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat]
-    {G : Type} [MeasurableSpace G] [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    [CompactSpace G] [MetrizableSpace G] [BorelSpace G]
-    {o : Root W G} (h : o.Valid)
-    : o.Play
 
 end OAI.NumberTheory.BSD.RADCOM.Split

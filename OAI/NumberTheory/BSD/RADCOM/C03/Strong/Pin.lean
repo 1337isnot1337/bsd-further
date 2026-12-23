@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Strong
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.PressureIso
+import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Move
 
 /-!
 # Pinning under strong maps
@@ -93,9 +94,8 @@ theorem preserves (r : R A B) (hx : W.Reg A X)
 
 variable [W.Strict] [V.Strict]
 
-theorem build_of_transport [Envelope.Transports]
-    : ∃ F : Strong W V, F.toMap.Over g ∧ ∀ ⦃A B⦄, R A B → F.c.ob A = B := by
-  obtain ⟨F, hF, e⟩ := Envelope.Transports.extend h.logbook h.rk (fun _ _ _ => h.preserves)
+theorem build : ∃ F : Strong W V, F.toMap.Over g ∧ ∀ ⦃A B⦄, R A B → F.c.ob A = B := by
+  obtain ⟨F, hF, e⟩ := h.logbook.extend h.rk (fun _ _ _ => h.preserves)
   refine ⟨⟨F, ?_⟩, hF, e⟩
   intro A ha
   change F.Uniform A
@@ -106,9 +106,6 @@ theorem build_of_transport [Envelope.Transports]
   exact h.P_fin r p t hp le
 
 end Builder
-
-theorem buildTheory [Envelope.Transports] : BuildTheory where
-  build h := h.build_of_transport
 
 end Strong
 end OAI.NumberTheory.BSD.RADCOM.Coh

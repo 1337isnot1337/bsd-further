@@ -83,7 +83,4 @@ lemma call (s : Tint (W.Q.Cut A)) (t : Tint (W.Q.Cut B)) :
 
 end Ballot.Winner
 
-theorem conditioning : Win.Conditioning where
-  product _ hw := ⟨hw.cylinders, hw.pure, hw.call⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Carpet

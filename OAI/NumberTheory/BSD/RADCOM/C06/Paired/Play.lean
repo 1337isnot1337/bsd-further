@@ -124,11 +124,4 @@ structure Displays
   dom : F.dom = high p
   tends {A} : A ∈ high p → Tendsto (fun i => (R i).whole A) l (𝓝 (F.obj A).rk)
 
-/-- Saturation reduction. -/
-class Play : Prop where
-  test
-    {T : Tower} {C : Sheet} [C.Linear KB] [C.Length]
-    {F G : Pen T C} {p} {R S : ℕ → Readings p} {l : Filter ℕ} [l.NeBot]
-    : Series R l → Series S l → Signal R S l → Displays R l F → Displays S l G → Test F G p
-
 end OAI.NumberTheory.BSD.RADCOM.Paired

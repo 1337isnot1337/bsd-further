@@ -21,6 +21,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitAction
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.CoverDiag
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SquareCompare
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
@@ -379,7 +380,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Coh Filter
 
 public theorem machineTheory
-    [UPTheory] [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}] [CoordTheory]
+    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
     [RLimitTheory.{0}] [JetLaw] [PacketRF.Pricing] :
     MachineTheory where
   facility W _ _ _ _ _ _ P _ E _ := by

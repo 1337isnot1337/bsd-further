@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Installing the last extension
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12
 open Sheet Coh Diag
 
 public theorem installer
-    [Limit.Theory.{1}] [Limit.DiagTheory.{1}] [Limit.FlattenTheory.{1, 1, 1}] [CoordTheory]
+    [Limit.Theory.{1}] [Limit.FlattenTheory.{1, 1, 1}]
     : Installer where
   install {_ ι U} _ {V D₀} _ _ _ L _ _ := by
     obtain ⟨H, hH⟩ := exists_goodUl

@@ -42,12 +42,17 @@ private theorem ink_transfer
       at e
     exact e
 
-public theorem second [UPTheory] [WallFreezeTheory] : Second where
-  transfer := by
-    intro T _ C _ _ _ _ U _ l r W m pair std acts
-    obtain ⟨g, rfl, rfl, _⟩ := pair.chart (Finset.Subset.refl r) pair.disj
-    obtain ⟨B⟩ := Batch.build_std g.minScope std
-    obtain ⟨I⟩ := B.ink acts
-    exact ⟨_, ink_transfer I U⟩
+/-- Final diagonal transfer to the rank ultrapower, preserving images of
+translated systems. -/
+public theorem exists_transfer [UPTheory] [WallFreezeTheory]
+    {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
+    (U : Ultrafilter ℕ) [FreeUl U] {l r : Finset ℕ}
+    {W : ℕ → WallRep C ℤ} {m : ℕ → MarkMap T C}
+    (pair : Pairable l r) (std : ∀ i, (W i).IsRat (l ∪ r) (scale l i))
+    (acts : ∀ i, Acts (l ∪ r) l (W i) (m i)) : ∃ n, Transfer U l r W m n := by
+  obtain ⟨g, rfl, rfl, _⟩ := pair.chart (Finset.Subset.refl r) pair.disj
+  obtain ⟨B⟩ := Batch.build_std g.minScope std
+  obtain ⟨I⟩ := B.ink acts
+  exact ⟨_, ink_transfer I U⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Diagonal
