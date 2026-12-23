@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Read
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PlaneFamily
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
@@ -53,7 +53,7 @@ end Op
 
 namespace GaugeOp
 
-variable [C.Linear ℂ] [C.Tower KB ℂ] [C.Length] [C.Ranked] [AmpleFacts]
+variable [C.Linear ℂ] [C.Tower KB ℂ] [C.Length] [C.Ranked] [Curve.ThetaPositive]
 variable {Q : GaugeOp W (Fin 2)}
 
 section
@@ -75,7 +75,7 @@ private theorem leg (fin : ∀ r, FiniteXY (Q.y ≫ row r v)) (a r)
     have k := Op.edge_finite he.strong f (by rw [Category.assoc, eq]; exact fin r)
     rw [Spot.LFrame, Line.pull_neg, ← Line.pull_comp, k.pull_theta, neg_zero]
     exact Line.Frame.one
-  have g := Op.legIso hr pp (AmpleFacts.presentable _) (Q.base_spec a) kh
+  have g := Op.legIso hr pp (presentable _) (Q.base_spec a) kh
   rw [Line.pull_neg, ← Line.pull_comp, eq] at g
   rw [XY.leg, sub_eq_add_neg]
   exact g
@@ -220,7 +220,7 @@ private def Station (Q : GaugeOp W (Fin 2)) (w : Plane β W) (a : Fin 2 → Γ) 
     (w.letterChart p).Isom (Q.objL w.letterShapes W.familyBase (torLine a) (Q.base a)) W.familyBase
       (Q.arrow a)
 
-variable [C.Tower KB ℂ] [Op.LiftService]
+variable [C.Tower KB ℂ] [Curve.ThetaPositive]
 include h
 
 private theorem robust (p : PProbe) : Q.Robust (w.letterChart p) w.letterShapes W.familyBase :=
@@ -231,8 +231,6 @@ private theorem zero : Station Q w 0 := by
   rw [torLine_zero, h.norm.base, arrow, h.norm.gauge]
   have g := (h.robust p).good
   exact g.isom_zero.symm g.law
-
-variable [AmpleFacts]
 
 private theorem step (m : ℤ) (r : Γ) {a} (s : Station Q w a) : Station Q w (pathT a ![1,m] r) := by
   intro p

@@ -8,6 +8,8 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Reach
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Strong
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 
 /-!
 # Local scene for spectrum
@@ -140,11 +142,11 @@ theorem flat (q) (hX : X.PD) (hk : D.Invariant K) (e : 0 ≤ (D.test q X).deg D.
     (hX.eq_of_le_of_dot (h.nonpos hk.reg q) (by rw [map_zero]; exact e))
 ⟩
 
-theorem sub [StrongTheory] (hk : D.Flat K) : (D.sub hk.toInvariant).Centered := fun q =>
-  (StrongTheory.sub (D.setup q) (h q) hk.reg (congrFun hk.zero q)).1
+theorem sub [Energy.GradedEI.{1}] (hk : D.Flat K) : (D.sub hk.toInvariant).Centered := fun q =>
+  (Strong.sub (D.setup q) (h q) hk.reg (congrFun hk.zero q)).1
 
-theorem quot [StrongTheory] (hk : D.Flat K) : (D.quot hk.toInvariant).Centered := fun q =>
-  (StrongTheory.sub (D.setup q) (h q) hk.reg (congrFun hk.zero q)).2
+theorem quot [Energy.GradedEI.{1}] (hk : D.Flat K) : (D.quot hk.toInvariant).Centered := fun q =>
+  (Strong.sub (D.setup q) (h q) hk.reg (congrFun hk.zero q)).2
 
 private theorem lattice (hk : D.Flat K) (hm : D.Flat M) : D.Flat (K ⊓ M) ∧ D.Flat (K ⊔ M) := by
   have l := D.law 1 Form.pd_one.nonneg

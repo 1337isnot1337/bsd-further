@@ -33,20 +33,4 @@ structure Reading : Prop where
               ∧ let v := P.gauge b * u * (P.gauge a)⁻¹
                 (v : W.End) ∈ S ∧ (↑(v⁻¹) : W.End) ∈ S
 
-class ReadingService : Prop where
-  read
-    {C : Sheet} [C.Length] [C.Ranked] [C.Linear KB]
-    {W : C.Ob} {I : Type} [Fintype I]
-    (P : GaugeOp W I)
-    (a : I → Γ) (w : I → ℤ) (S : Subalgebra KB W.End)
-    (hp : P.Reflects)
-    (d : ℤ) (hd : 4 ≤ d)
-    (h
-      : let m := P.secMat a w (d • theta) d
-        ∀ D : Finset Γ,
-          (D.card : ℤ) = d
-            → ∃ n : Matrix (Fin d.toNat) D W.End,
-              n * m.submatrix (fun i : D => i.val) id = 1 ∧ ∀ t j, (m * n) t j ∈ S)
-    : Reading P a w S
-
 end OAI.NumberTheory.BSD.RADCOM.C11.XY

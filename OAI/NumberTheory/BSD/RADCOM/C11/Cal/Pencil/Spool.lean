@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Atlas
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Pencil
+public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.PencilProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.GridNull
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
@@ -110,7 +110,7 @@ private lemma evalK (o i a l x) :
       kum a (torpt (x (i,false) + direction o • x (s.π l i,true))) := by
   rw [sectionK, evalTs_row, Function.comp_apply, rowT_root, evalT_apply]
 
-variable [Fintype Λ] [C.Ab] [SectionPencil]
+variable [Fintype Λ] [C.Ab] [C11EC.CodeFacts]
 
 private lemma fork_cut (o i) (A : Atlas (I × Bool) Λ)
     {Y} (hy : (s.g.dLat A).Reg Y) :
@@ -122,7 +122,7 @@ private lemma fork_cut (o i) (A : Atlas (I × Bool) Λ)
   let f := (s.beam o).fork i
   have mem (a l) : s.sectionK o i a l ∈ ((J s.π o i).L l).sects :=
     AG.Line.comap_mem _ _ (kum_mem a)
-  refine SectionPencil.fork s.g A (J s.π o i) (s.P.wireUnits i) (s.commute_units i)
+  refine s.g.pencil_fork A (J s.π o i) (s.P.wireUnits i) (s.commute_units i)
     (s.sectionK o i 0) (s.sectionK o i 1) (mem _) (mem _) ?_
     (p := s.P.B fun w => ((s.beam o).f i w).p)
     (q := s.P.B fun w => ((s.beam o).f i w).q) ?_ ?_ hy
@@ -146,11 +146,8 @@ private lemma fork_cut (o i) (A : Atlas (I × Bool) Λ)
     exact (by cases a; exact le_sup_left; exact le_sup_right :
       act (f.hi.i a) Y ≤ act (f.hi.i false) Y ⊔ act (f.hi.i true) Y)
 
-variable [SectionBasic]
-
 def d (o u t) := s.g.price (path s.π o u t) (audit I)
 
-omit [SectionPencil] in
 lemma base (o u t) : (s.d o u t).EBase := s.g.price_base _ audit_nonneg
 
 lemma d_gain (o) {u : Finset I} (t) {i} (hi : i ∈ u) :

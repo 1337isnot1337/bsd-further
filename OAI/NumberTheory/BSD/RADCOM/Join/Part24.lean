@@ -282,51 +282,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
 import OAI.NumberTheory.BSD.RADCOM.C10.Foliage.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.IntervalTheorems
 import OAI.NumberTheory.BSD.RADCOM.C10.Wiring
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Market.Sell
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
-import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Proof
-import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Provider
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Hull
-import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Service
-import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cyl
-import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
-import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Thin
-import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Proof
-import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
-import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Match.Selection
-import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceStep
-import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
-import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
-import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeProvider
-import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Provider
-import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.ClampProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntervalProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.PencilProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Lift
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Rectangle
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.PrefixProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Product.Theorem
-import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Theorem
-import OAI.NumberTheory.BSD.RADCOM.C11.SpectralSplit.Resolve
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Deterministic
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Plane
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Transparency
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureProof
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Main
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SingleProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Spine
-import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Amplification
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Audit
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Balance
@@ -334,7 +290,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Knot
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variational
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.RichProof
-import OAI.NumberTheory.BSD.RADCOM.C11.XY.ReadProof
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Run
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
@@ -396,10 +351,8 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Mirror
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringService
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Existence
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeProvider
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.Diagram
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathProvider
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.FrameProof
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RankProof
@@ -836,47 +789,24 @@ theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
     Coh.chartTheory Diag.flatTheory C10.Transfer.intervalTheorems
     Variation.matcher Variation.auditBound Variation.variational Variation.knotTheorem
     Variation.finiteBalance Variation.calc_service Variation.amplification
-    C11.StageA.goodStep C11.Choose.selection MRP.recordLaws
-    MRP.recordEstimate MRP.projection MRP.recordSelection HasPerm.mapService
+    MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection HasPerm.mapService
     C11.GridRich.gridRich_service
 
 theorem Join.C11EC.CodeFacts : C11EC.CodeFacts :=
   from_providers C11EC.provide_codeFacts Curve.thetaPositive Join.Curve.RR cubeLaw
     unaryRR Join.Unary jetDivision Join.UnaryDeck
 
-theorem Join.C11.DeltaQuad : C11.DeltaQuad :=
-  from_providers C11.Grid.provide_deltaQuad C11.surfaceTheorem Join.C11EC.CodeFacts C11.clamp
-
 theorem Join.C11EC.PathFacts : C11EC.PathFacts :=
   from_providers C11EC.provide_pathFacts Curve.thetaPositive Join.Curve.RR cubeLaw
     unaryRR Join.Unary jetDivision
 
-theorem Join.C11.AtoB : C11.AtoB :=
-  from_providers C11.CAL.calibrated C11.CAL.planes C11.sectionBasic Join.C11EC.CodeFacts
-    Join.C11.DeltaQuad C11.CAL.supply C11.CAL.Pencil.select C11.sectionPencil clearanceProof
-    C11.jointEI_proof C11.Grid.provide_sectionEI C11.surfaceTheorem C11.clamp
-    C11.Grid.provide_sectionEval FrameBridge.extraction Energy.gradedEI
-    Frames.frames C11.CAL.products C11.sectionProduct C11.Grid.provide_deltaCalls C11.prefixCell
-    C11.CAL.Market.closing C11.CAL.launch C11.Projection.initialGauge Join.C11EC.PathFacts
-    C11EC.coverFacts cubeLaw Join.Unary Join.UnaryDeck C11.sectionInterval
-
 theorem Join.C11.Stage : C11.Stage :=
-  from_providers C11.stage C11.installer Join.Coh.Limit.Theory
-    Coh.Limit.FlattenProof.flattenTheory Diag.flatTheory Join.Diag.Pack.Theory C11.guardService
-    Deg.compareGrade Join.C11.AtoB C11.powerService
-    C11.powerGradeService Chart.freeTheory Energy.gradedEI Sheet.upTheory
-    Join.Diag.BareTheory Coh.chartTheory Diag.Padding.padTheory Deg.matrixLimitService
-    C11.gradeStep_service C11.opStepTheorem
-    C11.CoupledPlane.api Label.ColumnShift.proof C11.GaugeOp.secService
-    Join.C11EC.PathFacts Join.C11EC.CodeFacts cubeLaw
-    C11.Op.minimalService C11.Op.liftService C11EC.provide_ampleFacts
-    Curve.thetaPositive C11.XY.readingService C11.cToE C11.Spectrum.spectrum_service
-    C11.Spectrum.pureTheorem C11.Spectrum.strongTheory C11.HiddenEI.supply
-    C11.Spectrum.massTheorem C11.Spectrum.singleTheorem C11.Spectrum.transparency
-    C11.Spectrum.Split.solution
-    Label.Sandwich.sandwichService C11EC.provide_incidenceFacts
-    Join.Curve.RR unaryRR C11.Cost.bound
-    C11.Album.cylinderTheorem C11.Gram.proveThin tensorPressureTheory
+  from_providers C11.stage Join.Coh.Limit.Theory Coh.Limit.FlattenProof.flattenTheory
+    Sheet.upTheory Diag.Padding.padTheory Deg.matrixLimitService Energy.gradedEI clearanceProof
+    Join.Diag.Pack.Theory Diag.flatTheory FrameBridge.extraction Frames.frames
+    Join.C11EC.CodeFacts Join.C11EC.PathFacts C11EC.provide_incidenceFacts Join.Curve.RR unaryRR
+    Curve.thetaPositive cubeLaw Join.Unary Join.UnaryDeck Join.Diag.BareTheory Coh.chartTheory
+    Chart.freeTheory tensorPressureTheory
 
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration Join.Diag.Pack.Theory

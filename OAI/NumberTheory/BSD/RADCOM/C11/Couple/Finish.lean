@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Sections
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMake
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Binary
+import OAI.NumberTheory.BSD.RADCOM.C11.GVal.WordLemmas
 
 /-!
 # Finishing OpStep from word families and primitive unary matching
@@ -29,7 +30,7 @@ variable
   {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal} {A : Assign s w}
 
 variable [D.ProductLength]
-variable [CoupledPlane.API] [C11EC.CodeFacts]
+variable [C11EC.CodeFacts]
 variable
   (ha : A.Valid S s w L) (hl : GradeStep S s w L)
   {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt} {p : ∀ n, GaugeOp (s n).W (Fin 2)}
@@ -37,9 +38,9 @@ variable
   (m : ∀ v, IsCoprime (v 0) (v 1) → A.letter.MatchAt p (L.gradeSel S) (fun t => t.val) q v)
 include ha hl xp xq m
 
-omit [D.Linear ℂ] [C.Complete] in
+omit [D.Ab] [D.Linear ℂ] [C.Complete] hl in
 theorem match_words
-    [GaugeOp.SecService] [C11EC.PathFacts]
+    [C11EC.PathFacts]
     (comm
       : ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] E, (Q.point I).Comm (L.wordSel S I E))
     : ∀ (I : Type) [Fintype I] [Nonempty I] [DecidableEq I] {v},
@@ -55,15 +56,13 @@ theorem match_words
       (fun n => (xp n I).some)
       (xq I).some ?_ ?_ (comm I) v ?_
     · intro t
-      have h := hl.coupled.sel_rename e ((unaryLabel S).symm t)
+      have h := L.wordSel_wordRename_inv S e ((unaryLabel S).symm t)
       have id : (w.l.tgt.wordRename e).inv = w.l.tgt.id := by
         rw [Ob.wordRename_unique, Ob.word_unique]
         exact (Ob.iso_id _).inv_eq_of_left rfl (Arr.comp_id rfl)
       rw [id] at h
-      rw [hl.coupled.sel_unary, Equiv.trans_apply, ← h]
-      have f := (L.wordSel S Unit {(unaryLabel S).symm t}).on
-      exact (Arr.comp_id (f.src.trans (Ob.word_unary _))).trans
-        (Arr.id_comp (f.tgt.trans (Ob.word_unary _))).symm
+      rw [← L.wordSel_unary]
+      exact h
     · intro t
       ext i j
       simp [wordBin, renameLabel_symm, unaryLabel_symm_apply]
@@ -76,11 +75,11 @@ theorem match_words
     exact productMatch (ha.setup I) (ha.setup J) (ha.setup K) (splitCoord e _) (splitLabel e S).symm
       (ha.product he)
       (fun n => (P n).product e)
-      (Q.product e) (hl.coupled.sel_split e) (wordBin_split e) (comm I) v
+      (Q.product e) (L.wordSel_wordSplit_inv S e) (wordBin_split e) (comm I) v
       (ihj (fun j => hv (e (.inl j)))) (ihk (fun k => hv (e (.inr k))))
 
 theorem opStep
-    [Chart.FreeTheory] [GaugeOp.SecService] [C11EC.PathFacts] [Label.ColumnShift.API]
+    [Chart.FreeTheory] [C11EC.PathFacts]
     (hw : w.Valid s) (pv : ∀ n, (P n).Valid (s n).plane.words)
     (pi : ∀ n, (P n).Integral (s n).plane.words) (qr : Q.Rich w.cen.words)
     : OpStep S s w L A P Q := by
@@ -88,7 +87,7 @@ theorem opStep
       : (Q.point I).Comm ((L.power I).event E) :=
     (qr.toValid.fine (PProbe.arr 1 0)).comm_shift (hl.coupled.columnShift hw.cen.law hw.unc.law _ _)
       E
-  have mets := ha.match_words hl xp xq m (fun I _ _ _ _ => comm I _)
+  have mets := ha.match_words xp xq m (fun I _ _ _ _ => comm I _)
   refine ⟨ha,pv,pi,WordOps.valid_of_fine ?_,qr,fun hv => mets _ hv,?_,?_⟩
   · intro I _ _ _ x
     exact (qr.toValid.fine x).of_shift

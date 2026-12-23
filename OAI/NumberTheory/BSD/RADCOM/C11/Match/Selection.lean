@@ -105,14 +105,24 @@ private theorem quality (h : T.arena.lane.total.rk = 1) : Quality B T.arena K γ
 
 end Trial
 
-public theorem selection [RecordLaws] [RecordEstimate] [RecordSelection] : Selection where
-  choose C N _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp hg := by
-    let := C.restrictLinear ℚ KB
-    obtain ⟨K, γ, hK, hγ, d⟩ := draft C hp
-    refine ⟨K, γ, hK, hγ, ?_⟩
-    intro Φ _ _ _ _ _ _ B g η hη n₀
-    obtain ⟨n, hn, J, Λ, f, j, m, l, o, r, hr, T, w⟩ := d Φ B g η hη n₀
-    obtain ⟨T', w', rk, sp⟩ := w.normalize hg
-    exact ⟨n, hn, J, Λ, f, j, m, l, r, hr, T'.arena, T'.G, Trial.quality w' g rk, sp⟩
+public theorem exists_chosen [RecordLaws] [RecordEstimate] [RecordSelection]
+    (C N : Sheet)
+    [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
+    [C.ProductLength] [C.Linear KB] [C.Compatible KB]
+    [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact] [N.Length] [N.Complete]
+    [N.ProductLength] [N.Linear KB] [N.Compatible KB]
+    [C.Catalytic]
+    (hp : HasPerm N) (hg : GridRich N) :
+    ∃ K γ : ℝ, 1 ≤ K ∧ 0 < γ ∧
+      ∀ (Φ : N.Map C) [Φ.Total] [Φ.PP] [Φ.Sym] [Φ.Rect] [Φ.LengthPreserving]
+        [Φ.Linear KB] (B : Backdrop C), B.Good → ∀ η : ℝ, 0 < η →
+        ∀ n₀ : ℕ, ∃ n ≥ n₀, Chosen Φ B K γ η n := by
+  let := C.restrictLinear ℚ KB
+  obtain ⟨K, γ, hK, hγ, d⟩ := draft C hp
+  refine ⟨K, γ, hK, hγ, ?_⟩
+  intro Φ _ _ _ _ _ _ B g η hη n₀
+  obtain ⟨n, hn, J, Λ, f, j, m, l, o, r, hr, T, w⟩ := d Φ B g η hη n₀
+  obtain ⟨T', w', rk, sp⟩ := w.normalize hg
+  exact ⟨n, hn, J, Λ, f, j, m, l, r, hr, T'.arena, T'.G, Trial.quality w' g rk, sp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Choose

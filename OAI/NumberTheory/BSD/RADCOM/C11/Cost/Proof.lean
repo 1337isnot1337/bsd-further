@@ -143,10 +143,11 @@ private theorem cost_eq
   · exact sl.integrable_mul sr
   · exact (sb.integrable_mul sb).const_mul _
 
-private theorem result
+/-- Recovery of the quadratic cost from scores via mixed charges. -/
+public theorem bound
     [C.Ab]
     {p q : Probe v} {l r b : α → ℝ} (s : CostCert L d p q l r b)
-    {e : ℝ} (cb : CrossBound (onX X d) p q e)
+    {e : ℝ} (cb : CrossBound (d.comap (Subtype.val : Set.Iic X.full → C.Cut)) p q e)
     : e ≤ ∫ x, l x * r x - p.k q * b x ^ 2 ∂L.law := by
   rw [cost_eq s.sl s.sr s.sb]
   apply recover
@@ -183,9 +184,6 @@ private theorem result
       EReal.coe_le_coe_iff]
     at h0
   exact h0
-
-public theorem bound : CostBound where
-  bound s _ cb := result s cb
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C11.Cost

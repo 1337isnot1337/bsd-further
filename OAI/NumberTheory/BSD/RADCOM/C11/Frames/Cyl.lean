@@ -236,7 +236,7 @@ private theorem left_marginal
     simpa only [u, castTimes_one] using hj.scored_int 1 u n
 
 
-private theorem coherent
+public theorem coherent
     (hw : w.Valid) (h : P.Rich w.words) (hj : j.Correct w P) :
     j.Coherent := by
   intro U A B _ _ _ _ _ _ _ _ _ e
@@ -252,8 +252,5 @@ private theorem coherent
       exact se
     rw [← swap]
     exact ((j.gram B).swap_tensorRight _).comp (left_marginal hw h hj e')
-
-public theorem cylinderTheorem : CylinderTheorem where
-  coherent hw h hj := coherent hw h hj
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Album

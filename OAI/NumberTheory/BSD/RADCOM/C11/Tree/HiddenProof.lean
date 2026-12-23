@@ -313,9 +313,22 @@ lemma Trail.graded [LinearOrder I] (t : Trail d ⊥ ⊤ c F) (hc : c.MatrixLaw) 
     change d.deg ((p i).f _) - d.deg ((p i).f _) = (1:ℝ) • _
     rw [(p i).deg (hx i),add_sub_cancel_right,one_smul]
 
-public theorem supply [GradedEI.{1}] : HiddenEI := by
-  constructor
-  intro C _ _ _ S b v c A I _ F e law good tree
+/--
+EI persists along iterated splitting by tight exact sequences.
+
+Untyped choices of carriers, no rehost links required: use `Tree.isom`
+along reframings. The SESs are in the scalar chart at the trace test,
+equivalently simultaneously at all PSD tests.
+-/
+public theorem grade [GradedEI.{1}]
+    {C : Sheet} [C.Length] [C.Complete]
+    {S : Shell C} {b : Blocks} {v : Dims b} {c : Chart S (Form v)} {A : S.F} {ι : Type} [Fintype ι]
+    (F : ι → S.F)
+    {e : Euler v}
+    (law : ∀ X : Form v, 0 ≤ X → (c.map X.dot).Law) (good : (c.lat A).EIGood e)
+    (tree : (c.map (1 : Form v).dot).Tree A (Finset.univ.val.map F))
+    : (c.latProd F).Ineq e
+      ∧ ∀ X : Form v, X.PD → (∀ i, ((c.lat (F i)).test X).Small) → (c.latProd F).EIGood e := by
   have hc : c.MatrixLaw := .of_pd (fun X hx => law X hx.nonneg)
   have tr : Traced (c.lat A) ⊥ ⊤ c _ := trace_tree hc tree (Bind.id good.deg_bot)
   obtain ⟨_, ⟨t⟩⟩ := tr.trail

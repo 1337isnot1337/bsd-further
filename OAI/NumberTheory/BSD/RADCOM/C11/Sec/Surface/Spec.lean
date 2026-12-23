@@ -63,11 +63,4 @@ structure Surface : Prop where
 
 end Grid
 
-class SurfaceTheorem : Prop where
-  surface
-    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
-    (g : Grid V I Λ) (A : Atlas I Λ)
-    : g.Surface A
-
 end OAI.NumberTheory.BSD.RADCOM.C11

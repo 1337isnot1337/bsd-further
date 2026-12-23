@@ -56,9 +56,4 @@ structure Resolution (b : Deg W.Lat ℝ) (J : Label W.End ℝ) : Prop where
   stable {x} : b.Reg x → J.Stable x
   integral {x} : b.Reg x → b.deg x = ∫ y, y ∂(J.sub x).law
 
-class Theorem : Prop where
-  resolve {C : Sheet} [C.Ab] [C.Length] [C.Complete] {W : C.Ob} {b : Deg W.Lat ℝ}
-    : Regular b → (∀ {x y} [Fact (x ≤ y)], b.Reg x → b.Reg y → Four (b.interval x y))
-      → ∃ J, Resolution b J
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Split

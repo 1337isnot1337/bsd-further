@@ -1,10 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Model
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SymSpan
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Square
+import OAI.NumberTheory.BSD.RADCOM.EC.H.TwistExtension
 
 public section
 noncomputable section
@@ -71,8 +72,9 @@ private lemma iter (A : Embed U) (t : Finset I) :
     · rw [Finset.prod_insert hi]
       exact mul_gen (hgen s) (r.twist_gen _ B _)
 
-variable [AmpleFacts] [IsIso (axes (fun i => row 0 (d i)))]
+variable [Curve.ThetaPositive] [IsIso (axes (fun i => row 0 (d i)))]
 
+omit [Curve.ThetaPositive] in
 private lemma whole (A : Embed U) :
     let H := n • boxL (fun i => row 0 (d i))
     ∃ B : Embed (U.twist (-H)), m (w.D A) = m (w.D B) ∧
@@ -87,16 +89,16 @@ private lemma whole (A : Embed U) :
   obtain ⟨B,hB,hgen⟩ := it
   refine ⟨B,hB, ?_⟩
   change (n • boxL (fun i => row 0 (d i))).sects.restrictScalars KB ≤ gen A.j B.j
-  rw [AmpleFacts.span, Submodule.span_le]
+  rw [box_span, Submodule.span_le]
   rintro _ ⟨s,rfl⟩
   exact hgen s
 
 omit r in
 private lemma read_eq (A B : Embed U) :
     m (w.D A) = m (w.D B) := by
-  obtain ⟨n,hA,hB⟩ := ((AmpleFacts.extend (fun i => row 0 (d i))
+  obtain ⟨n,hA,hB⟩ := (((polar (fun i => row 0 (d i))).eventually_extend
     (.free _ Unit) A.mem A.mono).and
-    (AmpleFacts.extend (fun i => row 0 (d i)) (.free _ Unit) B.mem B.mono)).exists
+    ((polar (fun i => row 0 (d i))).eventually_extend (.free _ Unit) B.mem B.mono)).exists
   obtain ⟨r⟩ := powers_exists n
   obtain ⟨A',hA',gA⟩ := w.whole r d hd m hm A
   obtain ⟨B',hB',gB⟩ := w.whole r d hd m hm B
@@ -147,7 +149,7 @@ private lemma axes_shear {i j : I} (h : i ≠ j) :
         sub_add_cancel]
     next hki => rw [row_axis, axes_axis, ite_eq_right hki]
 
-variable [AmpleFacts]
+variable [Curve.ThetaPositive]
 
 theorem unique (A B : Embed U) : w.D A = w.D B := by
   have off {i j : I} (h : i ≠ j) : entry i j (w.D A) = entry i j (w.D B) := by
@@ -248,7 +250,7 @@ lemma diff_transport (H K : Line (mp I)) {s : (mp I).Fn} (hs : s ∈ (K-H).sects
   rw [Algebra.smul_def, mul_one]
   exact hu.map _
 
-omit [AmpleFacts] in
+omit [Curve.ThetaPositive] in
 private lemma square (n : ℕ) (i j : I) :
     let V := L n (e i)
     let W := L n (e i + Pi.single j 2)

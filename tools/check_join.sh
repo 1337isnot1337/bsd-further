@@ -23,7 +23,7 @@ echo "The C07 rotation and the C09 ramp law serve both rank bounds on one short 
 echo "The old modularity, Rankin, PNT and analytic providers are excluded."
 echo "Split.theory now takes the four original external inputs to the splitting construction."
 echo "Capacity lemmas are applied directly. The old RegionTheory argument is omitted."
-echo "Binary matching uses CodeFacts directly in C11.opStepTheorem."
+echo "Binary matching uses CodeFacts directly in C11.exists_opStep."
 echo "Abelization and extension up to isomorphism use the concrete theorems."
 echo "Cone estimates use the stair and fee comparison lemmas directly."
 echo "The C10 platen and C11 grid proofs now apply spectator stability and installation directly."
@@ -565,7 +565,86 @@ END {
   if (removed!=17 || core!=1 || tasks!=8 || splitargs!=2) exit 1
   if (size!=6 || old!=9 || n!=3 || ext!=5) exit 1
 }
-' "$work/renew" > "$work/original"
+' "$work/renew" > "$work/core"
+# The C11 steps are ordinary theorems now, apart from the code, path and incidence facts.
+# Keep the outside inputs of the matching stage in place, and those of the C11 stage in order.
+echo "Expanding the matching stage in the C10 spine and the C11 section, calibration, coupling and spectrum laws."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j="OAI.NumberTheory.BSD.RADCOM.Join."
+  n=split("C11.Choose.Selection C11.StageA.GoodStep C11.Installer Deg.CompareGrade C11.GuardService " \
+    "C11.Clamp C11.SurfaceTheorem C11.DeltaQuad C11.DeltaCalls C11.PrefixCell C11.SectionBasic " \
+    "C11.SectionPencil C11.SectionEI C11.SectionEval C11.SectionProduct C11.SectionInterval C11.JointEI " \
+    "C11.CAL.Pencil.Selection C11.CAL.Supply C11.CAL.Planes C11.CAL.Products C11.CAL.Market.Closing " \
+    "C11.CAL.Launch C11EC.CoverFacts C11.Projection.Service C11.AtoB C11.PowerService C11.PowerGradeService " \
+    "C11.GradeStepTheorem C11.CoupledPlane.API Label.ColumnShift.API Label.Sandwich.API C11.GaugeOp.SecService " \
+    "C11.Op.MinimalService C11.Op.LiftService C11EC.AmpleFacts C11.XY.ReadingService C11.OpStepTheorem " \
+    "C11.HiddenEI C11.Spectrum.StrongTheory C11.Spectrum.MassTheorem C11.Spectrum.TransparencyTheorem " \
+    "C11.Spectrum.SingleTheorem C11.Spectrum.PureTheorem C11.Spectrum.Theorem C11.Spectrum.Split.Theorem " \
+    "C11.CostBound C11.Album.CylinderTheorem C11.Album.ThinTheorem C11.CToE", names, " ")
+  for (i=1; i<=n; i++) direct[names[i]]=1
+  order="Coh.Limit.Theory Coh.Limit.FlattenTheory Sheet.UPTheory Diag.PadTheory Deg.MatrixLimitService " \
+    "Energy.GradedEI Clearance Diag.Pack.Theory Diag.FlatTheory FrameBridge.Extraction C11EC.CodeFacts " \
+    "C11EC.PathFacts C11EC.IncidenceFacts Curve.ThetaPositive CubeLaw Unary UnaryDeck Diag.BareTheory " \
+    "Coh.ChartTheory Chart.FreeTheory TensorPressureTheory"
+}
+function level(ref) {
+  sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  sub(/[)]$/,"",ref)
+  return ref
+}
+function bare(ref) { ref=level(ref); sub(/[.]\{.*/,"",ref); return ref }
+function expand(arg,    name,i,d) {
+  name=bare(arg)
+  if (!(name in direct)) {
+    if (name in args && args[name]!=arg) exit 1
+    if (!(name in args)) { args[name]=arg; found[++count]=name }
+    return
+  }
+  if (!(name in arity)) exit 1
+  for (i=1; i<=arity[name]; i++) {
+    d=dep[name,i]
+    gsub(/jv0/,"(0 + 1)",d)
+    expand(d)
+  }
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  if (key in direct) {
+    arity[key]=NF-3
+    for (i=4; i<=NF; i++) dep[key,i-3]=$i
+    removed++
+    next
+  }
+  body=$1
+  if (key=="C11.Stage") {
+    body=body "\n" $2 "\n" $3
+    delete args; count=0
+    for (i=4; i<=NF; i++) expand($i)
+    n=split(order, seq, " ")
+    for (i=1; i<=n; i++) {
+      if (!(seq[i] in args)) exit 1
+      body=body "\n" args[seq[i]]
+      delete args[seq[i]]
+    }
+    for (i in args) exit 1
+    stages++
+  } else for (i=2; i<=NF; i++) {
+    if (!(bare($i) in direct)) { body=body "\n" $i; continue }
+    if (key!="C10.Spine" || bare($i)!="C11.StageA.GoodStep") exit 1
+    delete args; count=0
+    expand($i)
+    for (n=1; n<=count; n++) body=body "\n" args[found[n]]
+    spines++
+  }
+  print body
+  next
+}
+{ print }
+END { if (removed!=50 || stages!=1 || spines!=1) exit 1 }
+' "$work/core" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

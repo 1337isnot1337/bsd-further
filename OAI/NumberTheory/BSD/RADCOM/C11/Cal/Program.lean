@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Ticket
-public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Stage
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Guard
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 
 @[expose] public section
 noncomputable section
@@ -64,30 +65,5 @@ structure Prepared (β : Beta) (G : Guard C) (f : Filter ℕ) (α : ℝ) (P : �
     : Tendsto (fun n => ((P n).menu (none, true)).gram false true x y) f (𝓝 (α * (x ⬝ᵥ y) ^ 2))
 
 end
-
-class Planes : Prop where
-  prepare
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}
-    : (u : Filter ℕ) ≤ atTop → StageA.ValidSeq β u A → (∀ n, G.Holds (A n).raw)
-      → ∃ α P, Prepared β G u α P
-
-class Products : Prop where
-  run
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {P : Program C} {G : Guard C} {β}
-    : G.Valid β → P.Valid β G → ∃ R, P.menu.Open R ∧ ∀ l t, R l t → P.Claim β G l t
-
-class Launch : Prop where
-  produce
-    {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
-    [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
-    {β} {G : Guard C} {u : Ultrafilter ℕ} {K D p}
-    : (u : Filter ℕ) ≤ atTop → Calibrated β G u K D p
-      → ∃ (S : Finset TBin) (s : ℕ → Sample C β) (P : (i : ℕ) → PiData (s i).W),
-        Nonempty S ∧ Sample.ValidSeq u S s ∧ (∀ i, G.Holds (s i).raw)
-          ∧ PiData.ValidSeq u S s P
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL

@@ -46,9 +46,9 @@ theorem within_coe (x) : ((2 * s.ce x : ℝ) : EReal) = s.withinV x := by
   rw [ce, mul_div_cancel₀ _ (by norm_num)]
   exact EReal.coe_toReal (h.finite x) (ne_bot_of_le_ne_bot (by simp) (h.within_nonneg x))
 
-variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [PowerGradeService]
+variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [Chart.FreeTheory]
 
-omit h [PowerGradeService] in
+omit h [Chart.FreeTheory] in
 private theorem half {x : EReal} {y : ℝ} (e : 2 * x = ((2 * y : ℝ) : EReal)) : x = y := by
   have t := congrArg (((1 / 2 : ℝ) : EReal) * ·) e
   rw [← mul_assoc, ← EReal.coe_mul, ← show ((2 : ℝ) : EReal) = 2 from @EReal.coe_natCast 2,
@@ -72,7 +72,7 @@ theorem letter_ue (p) : (s.unc.words.letter p).single.energy = s.ue p.x := by
   exact congrArg (2 * ·)
     (Deg.energy_toFil_zero (h.letter_base p) (h.filters.filters p) (h.graded.letter_unc p).row)
 
-variable [PowerService] [C.Compatible KB] {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
+variable [C.Compatible KB] {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 
 theorem isolated_ce (q : I → UQuat) (A) (x : I × Fin 2 → ℝ) (i : I) (hx : ∀ a, x a ≠ 0 → a.1 = i)
     : ((s.cen.probe q x).lat A).energy

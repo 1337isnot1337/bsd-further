@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.VarianceDefs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Subdegree
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Variance
@@ -75,7 +75,6 @@ theorem VarCmp.vanish
   exact le_of_not_gt fun hn => (EReal.mul_pos (by exact_mod_cast h.pos) hn).not_ge s
 
 theorem Compare.varCmp
-    [CompareGrade.{u}]
     {vis : Set L} (q : d.Compare e vis β c)
     (hb : 0 < β) (hd : d.EBase) (he : e.EBase) (g : d.Subdegree e) (hv : ∀ x, d.Reg x → x ∈ vis)
     : d.VarCmp e β c where
@@ -118,7 +117,7 @@ theorem Valid.eBaseHorizontal (hr : r.Valid X) (A : (X.word I).Col) (m)
 
 namespace Sim
 variable
-  [Deg.CompareGrade.{1}] [Zero P]
+  [Zero P]
   {w : Words X P} [DecidableEq I] [Nonempty I]
   {t : P → Z G → P} {β : ℝ} {c : Corr P} (h : r.Sim w t β c) (hb : 0 < β)
   (hw : w.Law)

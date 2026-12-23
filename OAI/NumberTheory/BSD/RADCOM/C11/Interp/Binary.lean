@@ -20,7 +20,7 @@ variable {Λ : Type} [Fintype Λ] {X : (ω : Ω) → (C ω).Ob}
 variable {gr : GrAssign X W} {ops : (ω : Ω) → GaugeOp (X ω) I}
 variable {sel : Selector W.End Λ} {T : Λ → Matrix I I ℤ}
 variable {P : GaugeOp W I}
-variable [GaugeOp.SecService]
+variable [C11EC.PathFacts]
 variable {I₁ Λ₁ : Type} [Fintype I₁] [Fintype Λ₁]
 variable {X₁ : (ω : Ω) → (C ω).Ob} {W₁ : D.Ob}
 variable {gr₁ : GrAssign X₁ W₁} {ops₁ : (ω : Ω) → GaugeOp (X₁ ω) I₁}
@@ -28,9 +28,8 @@ variable {sel₁ : Selector W₁.End Λ₁} {T₁ : Λ₁ → Matrix I₁ I₁ �
 variable {P₁ : GaugeOp W₁ I₁}
 variable {f : ∀ ω, (C ω).Arr} {F : D.Arr}
 
-
 section
-omit [D.Linear KB] [D.Length] [GaugeOp.SecService]
+omit [D.Linear KB] [D.Length] [C11EC.PathFacts]
 
 theorem arr_cols_eq {ι : Type} [Finite ι] (p : W.End) : (p.cols ι).arr = p.arr.cols ι :=
   W.colsMap_eq _ p.on
@@ -46,7 +45,7 @@ theorem extend {p : W.End} (hf : F :ₒ W₁ ⟶ W) (q : W₁.End)
 end
 
 omit [Fintype Λ₁] in
-public theorem reindexMatch [PathFacts] [D.Ranked]
+public theorem reindexMatch [D.Ranked]
     (h : gr.Setup sel T)
     (e : I₁ ≃ I) (l : Λ₁ ≃ Λ)
     (gb : gr₁.Reindex gr f F)
@@ -85,7 +84,7 @@ variable {gr₂ : GrAssign X₂ W₂} {ops₂ : (ω : Ω) → GaugeOp (X₂ ω) 
 variable {sel₂ : Selector W₂.End Λ₂} {T₂ : Λ₂ → Matrix I₂ I₂ ℤ}
 variable {P₂ : GaugeOp W₂ I₂}
 
-omit [D.Linear KB] [D.Length] [GaugeOp.SecService] in
+omit [D.Linear KB] [D.Length] [C11EC.PathFacts] in
 theorem extendTensor {p : W.End} (hf : F :ₒ W₁ * W₂ ⟶ W)
     (q₁ : W₁.End) (q₂ : W₂.End)
     (h : F ⊚ (q₁.arr * q₂.arr) = p.arr ⊚ F) {ι : Type} [Finite ι] {U V : D.Cut}
@@ -98,7 +97,6 @@ theorem extendTensor {p : W.End} (hf : F :ₒ W₁ * W₂ ⟶ W)
     extend hf (q₁.tensor q₂) h]
   simp only [arr_cols_eq, Ob.Hom.arr_tensor, W₁.map_cols_rowsTensor W₂ _ _ q₁.on q₂.on hu hv]
 
-variable [PathFacts]
 variable (h : gr.Setup sel T) (h₁ : gr₁.Setup sel₁ T₁) (h₂ : gr₂.Setup sel₂ T₂)
 variable (e : I₁ ⊕ I₂ ≃ I) (l : Λ₁ × Λ₂ ≃ Λ)
 variable (gb : gr₁.Product gr₂ gr f F)
@@ -117,7 +115,6 @@ variable (w : I → ℤ)
 
 include gb ob
 
-omit [GaugeOp.SecService] in
 theorem combine_grSec (valid : gr.Valid KB)
     (a : I → Γ) {L₁ L₂ d₁ d₂} (hL₁ : IsTwist L₁ d₁) (hL₂ : IsTwist L₂ d₂)
     (hd : 2 ≤ d₁) (lt : d₁ < d₂) (S : Finset Γ) :

@@ -29,25 +29,4 @@ def latProd {b : Blocks} {v : Dims b} (c : Chart S (Form v)) {ι : Type} [Fintyp
 
 end Chart
 
-namespace C11
-
-/--
-EI persists along iterated splitting by tight exact sequences.
-
-Untyped choices of carriers, no rehost links required: use `Tree.isom`
-along reframings. The SESs are in the scalar chart at the trace test,
-equivalently simultaneously at all PSD tests.
--/
-class HiddenEI : Prop where
-  grade
-    {C : Sheet} [C.Ab] [C.Length] [C.Complete]
-    {S : Shell C} {b : Blocks} {v : Dims b} {c : Chart S (Form v)} {A : S.F} {ι : Type} [Fintype ι]
-    (F : ι → S.F)
-    {e : Euler v}
-    (law : ∀ X : Form v, 0 ≤ X → (c.map X.dot).Law) (good : (c.lat A).EIGood e)
-    (tree : (c.map (1 : Form v).dot).Tree A (Finset.univ.val.map F))
-    : (c.latProd F).Ineq e
-      ∧ ∀ X : Form v, X.PD → (∀ i, ((c.lat (F i)).test X).Small) → (c.latProd F).EIGood e
-
-end C11
 end OAI.NumberTheory.BSD.RADCOM

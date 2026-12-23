@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
-public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.API
+public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Fine
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
@@ -11,6 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Letter
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
+import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecCom
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Tight
 
@@ -35,7 +36,7 @@ variable [Chart.FreeTheory]
 variable {I : Type} [Fintype I] {P : GaugeOp W I} {c : Chart W.columnShell ℝ}
 
 theorem GaugeOp.Fine.sec_nonneg
-    [SecService] [PathFacts]
+    [PathFacts]
     (h : P.Fine c) (hc : c.Law) (col : c.Columns) (zero : ∀ A, c.d A = 0)
     (hi : P.Integral c.free W.familyBase) (a v)
     {B d} (ht : IsTwist B d) (hd : 0 < d)
@@ -49,10 +50,10 @@ theorem GaugeOp.Fine.sec_nonneg
   have tight :=
     P.tight_secArr_integral hc ii ht hd a v hv (col.stable (W.colsCol (Fin d.toNat)))
       (col.stable (W.colsCol V)) ig
-  have mono := (SecService.sec P).mono_secArr ht hd a v hv
+  have mono := P.secLaw.mono_secArr ht hd a v hv
   exact ⟨tight.im hc, ((tight.deg_im_mono hc mono).trans (zero _)).ge⟩
 
-variable [C.Length] [C.Complete] [Label.ColumnShift.API]
+variable [C.Length] [C.Complete]
 variable
   {α : Type} [MeasurableSpace α] [Nonempty α]
   {L : Label W.End α} {d : Chart W.columnShell ℝ} {g : α → ℝ}
@@ -80,7 +81,7 @@ variable
   {L : Label W.End α} {T : Λ → Matrix I I ℤ}
 
 theorem GrAssign.MatchAt.eventRanks
-    [GaugeOp.SecService]
+    [C11EC.PathFacts]
     {v} (m : gr.MatchAt P sel T Q v)
     (sym : ∀ t, (T t).IsSymm) (comm : ∀ E, Q.Comm (L.event E)) (a)
     {B d V} (ht : IsTwist B d) (h : Large T v d V)
@@ -107,7 +108,7 @@ variable
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]
   {β : Beta} {S : Finset TBin} [Nonempty S]
   {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal} {A : Assign s w}
-variable [Chart.FreeTheory] [GaugeOp.SecService] [PathFacts] [Label.ColumnShift.API]
+variable [Chart.FreeTheory] [PathFacts]
 variable (ha : A.Valid S s w L) (hw : w.Valid s) (hl : GradeStep S s w L)
 include ha hw hl
 
@@ -137,7 +138,7 @@ theorem nonneg
     (hl.coupled.columnShift hw.cen.law hw.unc.law (PProbe.qs p) (PProbe.xs p)).reg_eq
   exact ⟨r, by rwa [e], g⟩
 
-variable [D.ProductLength] [CoupledPlane.API]
+variable [D.ProductLength]
 
 theorem transverse
     {Q : GaugeOp (w.l.tgt.word I) (I × Fin 2)} (comm : ∀ E, Q.Comm ((L.power I).event E))
@@ -160,7 +161,7 @@ theorem transverse
 
 end Word
 
-variable [D.ProductLength] [CoupledPlane.API]
+variable [D.ProductLength]
 
 theorem letter_transverse
     {P : ∀ n, GaugeOp (s n).W (Fin 2)} (hp : ∀ n p, (P n).Fine ((s n).plane.words.letter p))

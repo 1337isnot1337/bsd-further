@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Amp
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
 
 /-!
-# Service: categorical API of power filtrations
+# Categorical facts on power filtrations
 
 For any good split of nonempty words,
 `splitTen` acts by identities. `rowsTensor` gives the column-cuts product
@@ -44,13 +44,5 @@ structure PowerFacts (f : C.Fil γ) : Prop where
       ≤ ((f.power I).cols (ι × κ)).cut ((f.power J).base.rowsTensor (f.power K).base ι κ U V)
 
 end Sheet.Fil
-
-class C11.PowerService : Prop where
-  facts
-    {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.PureRects] [C.Complete]
-    [C.ProductLength]
-    {γ : Type} [Finite γ]
-    {f : C.Fil γ}
-    : f.Valid → f.PowerFacts
 
 end OAI.NumberTheory.BSD.RADCOM

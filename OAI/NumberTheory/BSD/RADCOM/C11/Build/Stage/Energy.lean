@@ -74,7 +74,7 @@ namespace Sample.Valid
 
 variable
   {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.Complete] [C.Linear KB] [C.Ab]
-  [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB] [PowerService] [PowerGradeService]
+  [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB] [Chart.FreeTheory]
   {s : Sample C β} (h : s.Valid)
 include h
 
@@ -112,7 +112,7 @@ namespace Sample.Valid
 
 variable
   {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.Complete] [C.Linear KB] [C.Ab]
-  [C.Biexact] [C.PureRects] [C.ProductLength] [PowerService] [PowerGradeService]
+  [C.Biexact] [C.PureRects] [C.ProductLength] [Chart.FreeTheory]
   {s : Sample C β} (h : s.Valid)
   {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 include h

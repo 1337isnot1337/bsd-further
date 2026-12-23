@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Close.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Provider
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Response
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Beta
-public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
+public import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceStep
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Image
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Rich
@@ -35,14 +35,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag Filter C11 Variation
 
 private theorem record
-    [StageA.GoodStep]
+    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
     (C N : Sheet) [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB] [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact]
     [N.Length] [N.Complete] [N.ProductLength] [N.Linear KB] [N.Compatible KB] [C.Catalytic]
     (hp : HasPerm N) (hg : GridRich N)
     (β : Beta) (G : Guard C) (h : ∀ ε > 0, StageA.Request C N β ε G)
     : ∃ A : ℕ → StageA C, StageA.ValidSeq β atTop A ∧ ∀ n, G.Holds (A n).raw := by
-  obtain ⟨K, γ, hK, hγ, hget⟩ := StageA.GoodStep.exists_stage C N hp hg
+  obtain ⟨K, γ, hK, hγ, hget⟩ := StageA.exists_stage C N hp hg
   obtain ⟨ε, _, hε, hsmall⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
   choose A grow val gd using fun n => hget (hε n) (h _ (hε n)) n
   exact ⟨
@@ -59,7 +59,8 @@ public theorem spine
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
     [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
     [Transfer.IntervalTheorems] [BareTheory.{1}] (matcher : Matcher)
-    [StageA.GoodStep] [HasPerm.MapService] [GridRich.Service.{0}]
+    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection] [HasPerm.MapService]
+    [GridRich.Service.{0}]
     : Spine := by
   constructor
   intro W V _ _ _ _ _ hp Uj _ J _ δ _ _ G _ a r _ _

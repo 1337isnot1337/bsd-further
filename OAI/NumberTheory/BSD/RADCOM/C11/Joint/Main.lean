@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.EI
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Eval
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Center
 import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Forward
@@ -125,9 +125,9 @@ variable
   {g : Grid W I Λ}
   (A : Atlas I Λ)
 variable [C.Tensor] [C.Rectangle] {σ : Type} [Fintype σ] [DecidableEq σ] {w : Raw W σ} {β : Beta}
-variable [SectionBasic] [SectionEI] [SectionEval]
+variable [C11EC.CodeFacts]
 
-theorem Raw.Valid.joint (hw : w.Valid β) (hg : ∀ x, g.Integral (w.words.letter x))
+public theorem Raw.Valid.joint (hw : w.Valid β) (hg : ∀ x, g.Integral (w.words.letter x))
     : w.JointGood β g A := by
   have hd := hw.ei_letter_single
   have hc := g.centered_good A hw.rk
@@ -139,8 +139,5 @@ theorem Raw.Valid.joint (hw : w.Valid β) (hg : ∀ x, g.Integral (w.words.lette
     refine Deg.ext (fun _ => .rfl) fun x => ?_
     rw [Deg.deg_test, Deg.deg_test, Grid.centered_deg, map_sub, map_smul, h0, smul_zero, sub_zero]
   rw [Deg.grade_test, Deg.grade_test, e]
-
-public theorem jointEI_proof : JointEI where
-  theorem_all hw hg A := hw.joint A hg
 
 end OAI.NumberTheory.BSD.RADCOM.C11

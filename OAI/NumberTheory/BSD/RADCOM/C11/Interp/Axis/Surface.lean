@@ -82,7 +82,7 @@ lemma Well.cofinal (ha : Well T L B) (S : Finset Tor2) :
 end Shape
 
 namespace Test
-variable [GaugeOp.SecService]
+variable [C11EC.PathFacts]
 variable (h : Test gr ops sel T)
 variable {L : Line surf} {B : BMat} {t : Λ} {f : Tor2 → D.El}
 include h
@@ -100,7 +100,7 @@ lemma surf_here_path (ha : Well T L B) {S}
       (fun ω => (ops ω).sec_le_full ..)
       (fun x : R => (⟨_, hi x x.prop⟩ : S))
     · intro ω
-      exact ((GaugeOp.SecService.surf (ops ω)).surf_path ha.mat ha.dom.pos a w hw _
+      exact ((ops ω).surfLaw.surf_path ha.mat ha.dom.pos a w hw _
         (fun _ => rfl)).1
     · exact Arr.mem_map.mpr ⟨_, hf.mem, rfl⟩
 
@@ -148,7 +148,7 @@ end Test
 
 namespace Sharp
 
-variable [GaugeOp.SecService] {L : Line surf} {B : BMat}
+variable [C11EC.PathFacts] {L : Line surf} {B : BMat}
 
 lemma surf_perfect (h : Sharp gr ops sel T) (ha : Well T L B) :
     Perfect sel (gr.grSurfSec ops L B) (surfBig T B) (fun t => (B + T t).det) where

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Cover
@@ -123,7 +124,7 @@ private lemma gauge_unit (y : Fin (n^4) → Tor2) (hy : Function.Injective y)
     (fun j => by rw [natCast_zsmul, ← torspt_nsmul, branch_spec])
   exact ⟨⟨_,v,hv',hv⟩,rfl⟩
 
-private lemma exists_gauge [PathFacts] (h : IsMat L 0) :
+lemma exists_gaugeCover [PathFacts] (h : IsMat L 0) :
     Nonempty (GaugeCover L n) := by
   obtain ⟨b,hb⟩ := h.exists_torLine
   let y := branch n b
@@ -138,8 +139,5 @@ private lemma exists_gauge [PathFacts] (h : IsMat L 0) :
     unitF := gauge_unit n y (branch_injective n b) u hu hu'
     to_code := fun h hd a w j => upstairs_code n (evalTs_mem (hu j)) h hd a w
   }⟩
-
-theorem coverFacts [PathFacts] : CoverFacts where
-  exists_cover h n := exists_gauge n h
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC
