@@ -114,7 +114,4 @@ structure Pace (P : GoodSet) (U : Ultrafilter Plan) : Prop where
   covers {X Y e} : Edge P X Y e → ∀ᶠ b : Plan in U, b.Covers X Y e
   volume {X} : Allowed X → Tendsto (fun b : Plan => ((b.keys X).card : ℝ) * b.t.scale) U (𝓝 1)
 
-class Pacer : Prop where
-  pace (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P U
-
 end OAI.NumberTheory.BSD.RADCOM.C04.FA

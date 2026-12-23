@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Morphism
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Balanced
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
@@ -51,7 +50,7 @@ def pack : W.RPack P where
 
 end RRack
 
-variable [W.KD P] [SlotTheory] [SlotAffine] {F G : W.C.RF} {m : SlotV → W.C.Arr}
+variable [W.KD P] [SlotTheory] {F G : W.C.RF} {m : SlotV → W.C.Arr}
 
 lemma image_balanced (f : F.IsRF P) (g : G.IsRF P) (h : F.IsHom G m) :
     W.Balanced G (fun i => (m i).im) := by

@@ -152,7 +152,7 @@ theorem cover_rf : Y.IsRF P where
       h.cover_degree a, mul_add]
 
 omit a in
-theorem pass [FreeUl U] [SlotCompletion] : PassRF L.toUltra P X where
+theorem pass [FreeUl U] [SlotTheory] : PassRF L.toUltra P X where
   adm := h.adm lines
   valid e := h.valid.mono fun _ t => t e
   rf a := h.cover_rf a lines

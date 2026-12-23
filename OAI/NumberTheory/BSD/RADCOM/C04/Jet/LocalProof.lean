@@ -267,7 +267,10 @@ lemma local_laws [RowContact] : p.Local w v i where
 end Germ
 end Page
 
-public theorem localAPI [JetRowThm] [RowContact] [RowLocal.{0}] : LocalAPI where
-  laws hp _ _ hg hu i := Page.Germ.local_laws ⟨hp, hg.1, hu⟩ i
+public theorem Page.Valid.local_laws [AngleAPI.{1, 0}] [JetRowThm] [RowContact] [RowLocal.{0}]
+    {T : First} [T.Valid] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
+    {p : Page T E ι} (hp : p.Valid) (w : ℝ)
+    (v : T.Place) (hg : E.PGood v.1) (hu : Unram T.K v.1) (i) : p.Local w v i :=
+  Page.Germ.local_laws ⟨hp, hg.1, hu⟩ i
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

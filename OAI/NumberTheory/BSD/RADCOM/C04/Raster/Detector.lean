@@ -156,8 +156,6 @@ private lemma strip_stencil (hd : d.Valid) {i : s.Ω} {w : ℝ} (a b)
 private def marks (d : Detector s) (h : Hatch s x) (i : s.Ω) (t : ℝ) : (h.page i).L (s.p.w x) :=
   ⨆ a, ⨆ b, (h.down i).map (d.strip i (h.wide i) a b t)
 
-variable [ProjectionAPI]
-
 private lemma expose_marks (hd : d.Valid) (h : Hatch s x) :
     h.p.map d.cut = ⨆ t > 0, h.Y.cone.lim (fun i => d.marks h i t) := by
   let lift t i := ⨆ a, ⨆ b, d.strip i (h.wide i) a b t
@@ -196,7 +194,7 @@ lemma Valid.kill (hd : d.Valid) (h : Hatch s x)
 
 variable {B : Box}
 
-omit [GeometryAPI] [ProjectionAPI] in
+omit [GeometryAPI] in
 private lemma named (hd : d.Valid) (h : Hatch s x) (a : ∀ k, d.ι k → s.Patch)
     (ha : ∀ k j, (d.q k j).Attached h.r (a k j)) :
     ∀ᶠ i in s.U, ∀ j, s.IsNamed i (a (s.k i) j) :=
@@ -204,7 +202,7 @@ private lemma named (hd : d.Valid) (h : Hatch s x) (a : ∀ k, d.ι k → s.Patc
     (fun k => eventually_all.mpr (fun j =>
       s.mask_eventually ((hd.test k j).attached (ha k j))))
 
-omit [GeometryAPI] [ProjectionAPI] in
+omit [GeometryAPI] in
 private lemma eventually_room (hd : d.Valid) (x : TI) {T : ℝ}
     (hc : ∀ᶠ k in atTop, ∀ j, s.bill x.1 k (d.q k j) + T ≤ d.charge k j)
     (B : Box) {t e : ℝ} (he : t < T - e) :

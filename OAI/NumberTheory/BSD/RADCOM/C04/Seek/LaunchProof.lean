@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Starting
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.Age.Measure
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxBasic
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-!
 # Launch: providing the multiscale search input
@@ -453,7 +454,7 @@ private lemma high_eq (s : Play E g) (b : s.Book) (l p t z) :
       s.hit z (s.card (b.seedGroup s.j l) p t) := by
   rw [initial, canonLift_canonical, cut_canonical]; rfl
 
-private lemma input [Bins] (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
+private lemma input (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
     Search.Input s.j b.atlas (canonLift s.G) z (s.price z)
       (s.peak (b.deck s.j) z) (initial s b) where
   atlas := b.atlas_ok h.toBasic
@@ -487,15 +488,17 @@ private lemma input [Bins] (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
 
 end Play
 
-public theorem launch [AngleAPI.{1,0}] [Bins] : Launch where
-  prepare s h ε he := by
-    obtain ⟨x,hx⟩ := s.start ε he
-    obtain ⟨b,hb⟩ := h.book x
-    refine ⟨b.plan,fun j ready =>
-      ⟨b.usable j,b.tor j,fun hz => ⟨_,Play.input ready b hz⟩,?_⟩⟩
-    apply hx j ready (b.usable j) (b.tor j)
-    intro c hc
-    obtain ⟨_,rfl⟩ := b.deck_mem.mp hc
-    exact (Play.center_le ready _).trans (hb _)
+/-- Initial decks for all scales that are ready at the stage. -/
+public theorem Stage.Basic.prepare [AngleAPI.{1,0}] {E : Curve} {g} {s : Stage E g} (h : s.Basic)
+    (ε : (Axis g → ℕ) → ℝ) (he : ∀ j, 0 < ε j) :
+    ∃ p : Plan s, ∀ j, (s.play j).Ready → (s.play j).Starts p (ε j) := by
+  obtain ⟨x,hx⟩ := s.start ε he
+  obtain ⟨b,hb⟩ := h.book x
+  refine ⟨b.plan,fun j ready =>
+    ⟨b.usable j,b.tor j,fun hz => ⟨_,Play.input ready b hz⟩,?_⟩⟩
+  apply hx j ready (b.usable j) (b.tor j)
+  intro c hc
+  obtain ⟨_,rfl⟩ := b.deck_mem.mp hc
+  exact (Play.center_le ready _).trans (hb _)
 
 end OAI.NumberTheory.BSD.RADCOM.Find

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Bracket
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Paint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxPartition
@@ -202,22 +202,20 @@ private lemma flat (hw : B.mass ≤ w) (g)
     · refine le_iSup₂_of_le B.h ⟨h,le_rfl⟩ ?_
       rw [Box.box_h]
 
-public theorem drawingStage : DrawingStage where
-  drawing T _ _ := {
-    epi_mat := T.raw_epi
-    map_slot := fun hA => T.as_cyl hA (.of_forall fun _ => rfl)
-    cyl_top := fun d _ _ hw => T.raw_top d hw
-    paint_const := fun hw g _ h => T.flat hw g h
-    len_paint := fun hw g _ h => T.volume_len hw g h
-    paint_mono := fun h hw g _ _ hs => T.incl h hw g hs
-    paint_sup := fun hw g _ _ hs => T.join_rule hw g hs
-    paint_inf := fun hw g _ _ hs => T.meet_rule hw g hs
-    paint_restrict := fun h hw g _ hs => T.restrict_rule h hw g hs
-    paint_subdivide := fun hw g _ _ _ _ _ hs => T.split_rule hw g _ hs
-    map_paint := by
-      intro d e A w u B hA hu hw g S hS
-      simp only [paint, Pull.map_iSup]
-      exact iSup_congr fun _ => iSup_congr fun ht => T.raw_map hA (usable hu ht.2) hw g (hS.good ht)
-  }
+public theorem drawing_of_seed : T.Drawing where
+  epi_mat := T.raw_epi
+  map_slot := fun hA => T.as_cyl hA (.of_forall fun _ => rfl)
+  cyl_top := fun d _ _ hw => T.raw_top d hw
+  paint_const := fun hw g _ h => T.flat hw g h
+  len_paint := fun hw g _ h => T.volume_len hw g h
+  paint_mono := fun h hw g _ _ hs => T.incl h hw g hs
+  paint_sup := fun hw g _ _ hs => T.join_rule hw g hs
+  paint_inf := fun hw g _ _ hs => T.meet_rule hw g hs
+  paint_restrict := fun h hw g _ hs => T.restrict_rule h hw g hs
+  paint_subdivide := fun hw g _ _ _ _ _ hs => T.split_rule hw g _ hs
+  map_paint := by
+    intro d e A w u B hA hu hw g S hS
+    simp only [paint, Pull.map_iSup]
+    exact iSup_congr fun _ => iSup_congr fun ht => T.raw_map hA (usable hu ht.2) hw g (hS.good ht)
 
 end OAI.NumberTheory.BSD.RADCOM.First

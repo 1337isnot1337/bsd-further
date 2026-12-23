@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Slice
+import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 
 /-!
 # Panels for anchor forcing
@@ -18,6 +19,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Duo
 
 variable {W : Coh} [W.Zonal] {E : Curve}
 
+omit [W.Zonal] in
+theorem reg_inf'
+    {ι : Type} {s : Finset ι} (hs : s.Nonempty)
+    {A : W.C.Ob} {f : ι → W.G.Cut} (hf : ∀ i ∈ s, W.Reg A (f i))
+    : W.Reg A (s.inf' hs f) :=
+  Finset.inf'_induction hs _ (fun _ h _ k => h.inf k) hf
+
 structure Panel (D : Duo W E) where
   t : ℝ
   margin : ℝ
@@ -31,6 +39,12 @@ variable {D : Duo W E} (I : D.Panel)
 def vert (P) := I.stair.cut D.V.age (D.V.pkt P)
 
 def block (P z) := D.cross (I.vert P) (D.H.pkt P z)
+
+theorem reg_vert {P} (hp : P ∈ E.labels) : W.Reg D.V.amb (I.vert P) :=
+  reg_inf' I.stair.nonempty (fun _ hr => (D.v.reg_age (I.good.times _ hr)).sup (D.v.reg hp _))
+
+theorem reg_block {P} (hp : P ∈ E.labels) (z : ℝ) : W.Reg D.amb (I.block P z) :=
+  D.reg_cross (I.reg_vert hp) (D.h.reg ..)
 
 /--
 A local contact implication. An anchor at label Q with horizontal
@@ -66,9 +80,5 @@ def CloudLaw : Prop :=
                 (D.rect h R y z)
 
 end Panel
-
-class PanelTheory : Prop where
-  anchor {W : Coh} [W.Zonal] {E : Curve} {D : Duo W E} (I : D.Panel) : I.AnchorLaw
-  cloud {W : Coh} [W.Zonal] {E : Curve} {D : Duo W E} (I : D.Panel) : I.CloudLaw
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Duo

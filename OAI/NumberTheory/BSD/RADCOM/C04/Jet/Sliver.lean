@@ -120,7 +120,7 @@ lemma allocate (f : κ → Label E k) (card : Fintype.card κ * R.d = a)
     rw [add_sub_cancel_left, ← mul_assoc _ _ (deal R.B w), ← mul_div_assoc _ R.d,
       card, div_self G.pos.ne', one_mul]
 
-variable [Koszul] [RowSplitThm] [Curve.PacketFields]
+variable [RowSplitThm]
 
 omit hw in
 lemma invoice (f : κ → Label E k) (card : Fintype.card κ * R.d = a)

@@ -6,9 +6,13 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enhanced
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
+public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 import OAI.NumberTheory.BSD.RADCOM.C04.Workshop.Seed
 import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldOK
 import OAI.NumberTheory.RankCircuits.Place.Basic
+import OAI.NumberTheory.BSD.RADCOM.C04.First.CanvasProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.SlotProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
 
 /-!
 # Factory: field transfer, fiber price and conclusion
@@ -268,12 +272,12 @@ lemma fiber_price [E.T.Slots] (hc : 0 < C) : E.T.FiberPrice C :=
 end Env
 
 public theorem factory
-    [RecognitionAPI.{1}] [Enhanced] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [SeedThm]
+    [RecognitionAPI.{1}] [Enhanced] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [LogChebot]
     : Factory where
   get {F M C S} hc _ hs t {K} ok h := by
     let E : Env S C K := ⟨t, ok, h⟩
     have := E.seed hc
-    have := SeedThm.valid E.T
-    exact ⟨E.kit, this, SeedThm.price E.T hc (E.fiber_price hc)⟩
+    have := E.T.slots_of_seed
+    exact ⟨E.kit, E.T.valid_of_seed, E.T.price_of_seed hc (E.fiber_price hc)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.First.Workshop

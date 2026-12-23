@@ -2,9 +2,10 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineThm
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Engine
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Pay
+import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Table.MaxRank
@@ -154,7 +155,7 @@ private theorem paid (hw : 0 < w) :
     ⟨_,gt,period h hw hp⟩
   pays := pays h hw
 
-variable [EngineThm.{1,0}] (pnt : LogDensity pWeight 1)
+variable (pnt : LogDensity pWeight 1)
 include h pnt
 
 private theorem joint_len {B : ι → Box}
@@ -166,7 +167,7 @@ private theorem joint_len {B : ι → Box}
     rw [max_eq_right hw, min_eq_left (Finset.sum_nonneg fun _ _ ↦ Box.mass_nonneg _), mul_zero]
     exact le_antisymm hi (Cut.len_nonneg _)
   rw [← span_size h B (fun _ ↦ ()), max_eq_left hw.le]
-  simpa using EngineThm.full (windows P pnt) (paid h hw) B (fun _ ↦ ())
+  simpa using (paid h hw).full (windows P pnt) B (fun _ ↦ ())
     (fun _ _ ne _ ↦ disj ne)
 
 private theorem joint_epi {B : ι → Box}

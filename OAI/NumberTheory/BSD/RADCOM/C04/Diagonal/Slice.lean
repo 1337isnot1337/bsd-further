@@ -77,16 +77,4 @@ end
 def loss {W : Coh} (A : W.C.Ob) (X Y : W.G.Cut) :=
   W.qdeg A X + W.qdeg A Y - (W.qdeg A (X ⊓ Y) + W.qdeg A (X ⊔ Y))
 
-/-- Accounting for claims. -/
-class Accounts : Prop where
-  pay {W : Coh} [W.Zonal] {A X Y}
-    : W.Reg A X → W.Reg A Y
-      → ∀ b : Bill,
-        (∀ᶠ F in atTop, ∀ (r : RP) (s : Sector F r),
-          0 < b s.lift → Claim A X Y s (b s.lift))
-          → b.deg ≤ loss A X Y
-  force {W : Coh} [W.Zonal] {Z : Slice W} {A X Y t} {ι : Type} [Fintype ι] {M : ι → W.G.Cut}
-    : W.Reg A X → W.Reg A Y → (∀ i, W.Reg A (M i)) → 0 < t → t ≤ Z.d → Z.Force A t M Y
-      → Claim A X Y Z.s (t * gap X Y - Z.d * ∑ i, gap X (M i))
-
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Required
+public import OAI.NumberTheory.BSD.RADCOM.C04.Search.Statement
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Density
 import OAI.NumberTheory.BSD.RADCOM.C04.Search.Return
 
@@ -243,7 +243,5 @@ theorem yield_done [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] : HighYield :
 /-- Search bound: the integrated gap estimate. -/
 public theorem search [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}] : Statement :=
   statement_of_yield yield_done
-
-public theorem required : Required := ⟨search⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

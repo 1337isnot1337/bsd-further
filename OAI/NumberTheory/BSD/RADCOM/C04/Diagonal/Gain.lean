@@ -1,52 +1,27 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-import OAI.NumberTheory.BSD.RADCOM.Subdivision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Thin
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Move
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 import Mathlib.Tactic.LinearCombination
 
 /-!
 # Three-point gain bound
 
-As interface to the local argument, we keep track of the main term
-`award`, a linear combination of the three pairwise contact bills
-(on a slightly smaller good set where disjointness is assured). The
-grade bound works up to a constant that may depend on the grade and the
-fixed third label. It holds with any two moving labels and a tested cut
-in a depth step.
+The main term `award` is a linear combination of the three pairwise
+contact bills (on a slightly smaller good set where disjointness is
+assured). The bound on a thin age grade, `thin_gain`, works up to a
+constant that may depend on the grade and the fixed third label. It
+holds with any two moving labels and a tested cut in a depth step.
 
-Here we assemble this bound from grades, leaving the grade bound itself
-as a separate service.
+Here we assemble the bound from grades.
 -/
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Kite
 open Filter OAI.NumberTheory.HeckeWeil.AR
-
-/--
-Estimated gain at a triple, given ambient rank r and partial
-rank x.
--/
-def award (S : GoodSet) (B : Box) (a : ℝ) (t : Step) {E : Curve} (P Q R : E.Point KB) (r x : ℝ)
-    : ℝ :=
-  t.gain (B.nuLo * a * (fee S P Q).deg) (B.nuLo * a * (fee S P R).deg)
-    (B.nuLo * a * (fee S Q R).deg) r x
-
-/-- Gain inequality on a thin age grade. -/
-class ThinGain : Prop where
-  bound {W : Coh} [W.Zonal] {E Ps B a} {K : Kite W E}
-    : K.Laws Ps B a
-      → ∀ {S},
-        S ≤ Ps
-          → ∀ (t : Step) (g : Grade B),
-            g.v - g.u ≤ a * t.s ^ 2
-              → ∀ R, ∃ c, ∀ P Q,
-                Triple S P Q R
-                  → ∀ D,
-                    W.Reg K.amb D → K.gp g a P t.y ≤ D → D ≤ K.gp g a P (t.y - t.s)
-                      → award S B a t P Q R (K.mass g) (K.vol g D)
-                        ≤ K.cost D + K.cost (K.gp g a Q t.z) + c
 
 variable {W : Coh} [W.Zonal] {E : Curve} {Ps S : GoodSet} {B : Box} {a : ℝ} {K : Kite W E}
 
@@ -68,9 +43,6 @@ private theorem through_zero (h : K.Laws Ps B a) (t : Step) (R : E.Point KB)
     K.cost_full]
   simp [award, Step.gain]
 
-variable [ThinGain]
-
-omit [ThinGain] in
 private theorem award_step
     (h : K.Laws Ps B a) (t : Step) (P Q R : E.Point KB) (g : Grade B) (D : W.G.Cut)
     : award S B a t P Q R (K.cod (K.age g.v)) (K.cod (K.age g.v ⊔ D))
@@ -85,7 +57,7 @@ private theorem through_step
     (hg : g.v - g.u ≤ a * t.s ^ 2) (ih : Through K S B a t R g.u)
     : Through K S B a t R g.v := by
   obtain ⟨c, hc⟩ := ih
-  obtain ⟨d, hd⟩ := ThinGain.bound h hs t g hg R
+  obtain ⟨d, hd⟩ := thin_gain h hg hs R
   refine ⟨c + d + 2 * K.cost (K.base g), ?_⟩
   intro P Q ht D hr hl hu
   specialize hd P Q ht (K.gr g D) (h.reg_gr g hr) (K.gr_mono g hl) (K.gr_mono g hu)

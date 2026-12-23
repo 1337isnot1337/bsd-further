@@ -40,25 +40,4 @@ structure Projection : Prop where
 
 end World
 
-class ProjectionAPI : Prop where
-  projection
-    {ι : Type} {U : Ultrafilter ι} {T : ι → First} {d e} {w u}
-    (X : World U T d w) (Y : World U T e u)
-    {A : ∀ i, IMat (d i) (e i)} {x : DI} {s : ι → ℝ}
-    (hu : 0 ≤ u) (hx : 0 ≤ x) (hw : u + DI.wt x = w) (hT : ∀ᶠ i in U, (T i).Valid)
-    (hs : Tendsto s U (𝓝 0)) (hn : ∀ᶠ i in U, 0 ≤ s i) (hA : ∀ᶠ i in U, (A i).Small (T i).K (s i))
-    (hf : ∀ᶠ i in U, (A i).Full)
-    : X.Projection Y A x s
-  /-- Local preservation under projection by any epic matrix. -/
-  delta_comap
-    {ι : Type} {U : Ultrafilter ι} {T : ι → First} {d e} {w u}
-    (X : World U T d w) (Y : World U T e u)
-    {A : ∀ i, IMat (d i) (e i)} (he : (X.mat Y A).Epi)
-    {F : NF} (hF : ∀ᶠ i in U, F ≤ (T i).big)
-    {p} (v : Sector F (some p))
-    {t} (ht : 0 ≤ t)
-    (y z : Y.L)
-    : X.delta p F v t ((X.mat Y A).comap y) ((X.mat Y A).comap z)
-      = t * len (X.mat Y A).ker + Y.delta p F v t y z
-
 end OAI.NumberTheory.BSD.RADCOM.First

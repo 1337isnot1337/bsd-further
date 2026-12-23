@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineThm
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Engine
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.BoxPartition
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
@@ -206,7 +206,8 @@ lemma filler (B : ι → Box) {m : ℝ} (hm : 0 ≤ m) :
   exact ⟨⟨I, m / I.ell, by positivity⟩,
     fun i => .inl (hx ⟨i, rfl⟩), div_mul_cancel₀ _ I.ell_pos.ne'⟩
 
-lemma Paid.full (hp : Paid pl ρ w len packet) (hw : Windows pl) :
+/-- Maximal rank engine. -/
+public theorem Paid.full (hp : Paid pl ρ w len packet) (hw : Windows pl) :
     Full ρ w len packet := by
   intro ι _ B b hdis
   let m := ∑ i, (B i).mass
@@ -252,8 +253,5 @@ lemma Paid.full (hp : Paid pl ρ w len packet) (hw : Windows pl) :
   rw [massT] at gain
   change ρ * (m - e) ≤ len X
   linear_combination gain + fill
-
-public theorem engineThm : EngineThm.{u, v} where
-  full hw hp := hp.full hw
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Engine

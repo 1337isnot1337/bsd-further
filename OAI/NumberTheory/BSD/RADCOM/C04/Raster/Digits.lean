@@ -140,7 +140,7 @@ lemma dcut_single (p : Nat.Primes) (t : ℝ) :
       (s.tape i).pcut (h.page i).dim p t (s.p.w x)) := by
   simp_rw [World.dcut, First.dcut_single _ _ _ _ h.live.pos.le]
 
-lemma dcut_le_ker [ProjectionAPI] :
+lemma dcut_le_ker :
     s.X.dcut x.2 ≤ h.p.ker := by
   have hd := h.digit 0 le_rfl
   rwa [add_zero, h.dcut_zero, Pull.map_eq_bot_iff] at hd
@@ -154,7 +154,7 @@ lemma cost_bot : h.Y.cost ⊥ = 0 := by
 lemma cost_ker : s.X.cost h.p.ker = 0 :=
   h.p.cost_ker s.cost_top h.cost_bot
 
-lemma cost_comap [ProjectionAPI] (y : h.Y.L) :
+lemma cost_comap (y : h.Y.L) :
     s.X.cost (h.p.comap y) = h.Y.cost y :=
   h.p.cost_comap h.epi s.cost_top h.cost_bot y
 

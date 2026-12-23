@@ -52,7 +52,7 @@ abbrev ar (i) := (h.page i).A (s.p.w x)
 /-- Reduction in a residual component. -/
 abbrev red {i : s.Ω} (σ : PrimeEmb (s.tape i).big p) := (h.ar i).red (atEmb σ)
 
-variable [GeometryAPI] [ProjectionAPI] (v : Sector F (some p))
+variable [GeometryAPI] (v : Sector F (some p))
 
 private lemma read_delta (hz : 0 < z) (f g : h.Batch) {b : s.Ω → ℝ} {d : ℝ}
     (hb : Tendsto b s.U (𝓝 d))

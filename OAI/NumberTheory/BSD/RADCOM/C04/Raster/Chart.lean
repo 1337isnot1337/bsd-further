@@ -34,7 +34,7 @@ private lemma scale_color :
 private def event (B : Box) (M : s.Ax → s.Pt) (V : Jet.Event s.Ax) : s.L :=
   h.take (fun n => (h.page n).event (s.p.w x) B (colorsOver _ c) (horiz _ M) V)
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 include hw hm
 
 private def chart : Prechart s.L (Age.law B h.r.a) where
