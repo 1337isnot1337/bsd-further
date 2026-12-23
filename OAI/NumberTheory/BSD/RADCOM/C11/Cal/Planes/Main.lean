@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Sequence
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Fee
@@ -194,7 +194,7 @@ lemma Sequence.prepared (v : Sequence f β G α p) :
 
 end Pair
 
-public theorem planes [SectionBasic] [Supply] [FrameBridge.Extraction.{1}] : Planes where
+public theorem planes [SectionBasic] [Supply] [Energy.GradedEI.{1}] : Planes where
   prepare hu ha hg := by
     obtain ⟨α, b, v⟩ := pairs hu ha hg
     exact ⟨_, _, v.prepared⟩

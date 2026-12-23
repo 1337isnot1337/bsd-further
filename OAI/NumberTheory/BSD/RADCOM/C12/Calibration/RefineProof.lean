@@ -8,6 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotLift
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotAction
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Cylinder
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterProof
 
 /-! Fine label with witnesses. -/
 
@@ -51,10 +52,10 @@ private theorem combine
       exact Pack.Graph.id _
 
 theorem exists_fineLabel
-    [TensorPressureTheory] [OuterTheorem.{1}] [Split.RepSplitting (UP U (fun _ => W.N))]
+    [TensorPressureTheory] [Split.RepSplitting (UP U (fun _ => W.N))]
     (hc : c.Good s) (hp : p.Valid R)
     : ∃ l, c.FineAction l ∧ FineWitness p l := by
-  obtain ⟨o⟩ := OuterTheorem.exists_outer F L
+  obtain ⟨o⟩ := Diag.exists_outer F L
   obtain ⟨K, h, k⟩ := rot_split o hc hp
   obtain ⟨l, r, rfl⟩ := refines hc h
   exact ⟨l, combine hc hp r k⟩

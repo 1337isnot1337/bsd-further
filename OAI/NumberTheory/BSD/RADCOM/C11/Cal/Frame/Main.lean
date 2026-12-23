@@ -3,12 +3,12 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Lanes
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
+import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
 
 /-!
 # Frame theorem inputs from pencil selection
@@ -59,7 +59,7 @@ private lemma tr {Y} (hy : (m.joint β).FinReg Y) :
       A.tr Y + (m.d.test m.p.tr).fd Y :=
   m.tr_eq β h good (A.paper.letter.top_of_zero hm.hits.tr_zero) hy
 
-private lemma bounds [Clearance] {K' γ' δ} (hK' : 1 ≤ K') (hε : 0 ≤ ε) (hδ : ε ≤ δ)
+private lemma bounds {K' γ' δ} (hK' : 1 ≤ K') (hε : 0 ≤ ε) (hδ : ε ≤ δ)
     (b : m.Bounds K' γ' δ) :
     (m.frame β).Bounds (100 * K') γ' δ where
   e_error i j z u :=
@@ -80,7 +80,7 @@ private lemma bounds [Clearance] {K' γ' δ} (hK' : 1 ≤ K') (hε : 0 ≤ ε) (
     rw [h.raw.rk, mul_one] at w
     refine w.trans_eq (Finset.expect_congr rfl fun _ _ => A.P.X.width_eq m.X _)
   clear z := by
-    obtain ⟨_,_,_,clear⟩ := Clearance.gives (C.noTwo_of_linear KB) hK' b.width
+    obtain ⟨_,_,_,clear⟩ := b.width.exists_clearance (C.noTwo_of_linear KB) hK'
     obtain ⟨Y,_,_,d,w⟩ := clear z ⊤ (fun _ => trivial) (fun _ => trivial)
     change _ ≤ _ * Real.sqrt A.W.rk at d
     rw [h.raw.rk, Real.sqrt_one, mul_one] at d
@@ -93,7 +93,7 @@ private lemma bounds [Clearance] {K' γ' δ} (hK' : 1 ≤ K') (hε : 0 ≤ ε) (
 
 end
 
-public theorem supply [Pencil.Selection] [Clearance] [JointEI] : Supply where
+public theorem supply [Pencil.Selection] [JointEI] : Supply where
   inputs {C} _ _ _ _ _ _ _ _ _ _ {β l A} hs := by
     obtain ⟨K, γ, ε, hK, hγ, small, h⟩ := hs.valid
     obtain ⟨K', N, hK', pick⟩ := Pencil.Selection.choose K γ hK hγ

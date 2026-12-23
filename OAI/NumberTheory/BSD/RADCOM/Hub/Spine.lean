@@ -14,7 +14,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C15.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Keep
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Service
+public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Pads
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
@@ -27,6 +27,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
+import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 
 namespace OAI.NumberTheory.BSD.RADCOM.Spine
 
@@ -34,10 +35,10 @@ open Sheet Diag
 
 /-! ### Some side conditions -/
 
-theorem perm [PermService] (W : Coh) [W.Coords] (sep : ∃ d, Sep.CatSep d W.N) : HasPerm W.N := by
+theorem perm (W : Coh) [W.Coords] (sep : ∃ d, Sep.CatSep d W.N) : HasPerm W.N := by
   let := W.N.restrictLinear ℚ KB
   obtain ⟨_, h⟩ := sep
-  exact PermService.hasPerm h
+  exact Permutations.hasPerm h
 
 theorem saturated
     [UPTheory] [Coh.IsoSatService.{1}]
@@ -108,7 +109,7 @@ public theorem shortRank
     [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C09.Spine] [C10.Spine] [C11.Stage]
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]
     -- additional inputs
-    [PermService] [RestrictionTheory] [Coh.CoordTheory] [Coh.Limit.Theory.{0}]
+    [RestrictionTheory] [Coh.CoordTheory] [Coh.Limit.Theory.{0}]
     [Coh.Limit.DiagTheory.{0}] [PhaseRF.PushThm] [BookData.Keep] [Coh.IsoSatService.{1}]
     [Split.Spine.{1}] [C08.OptimizerTheory] [C08.PadTheory]
     [C08.Persistence] [C08.PhasePriceTheory] :

@@ -10,7 +10,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 /-!
 # Diagram retention
 
-`Bake` furnishes ovens. This file specifies the task of proving it,
+`Bake` furnishes ovens. This file states what they provide,
 in just the setting needed (horizontal or vertical, identity-base).
 -/
 
@@ -43,18 +43,5 @@ structure ReadyOvens
   heat_h (Y : Tests T W.N) : (horizontal T L).Heat ((Y.push W.NIncl).push i.c)
   heat_v (Y : Tests T W.N) : (M.vertical T).Heat ((Y.push W.NIncl).push i.c)
   stable : (M.vertical T).Stable (fun z => (z.lim U).s)
-
-class BakeTheory : Prop where
-  ready
-    [UPTheory]
-    {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
-    {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
-    {G : QGroup}
-    (T : Tower) [T.Laws]
-    {L : Joint U W D} [Shifted L]
-    (i : L.Const)
-    {Φ : CoreAction W G} [Φ.Optimal]
-    (M : Rig (Strong.id W) L Φ)
-    : ReadyOvens T i M
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

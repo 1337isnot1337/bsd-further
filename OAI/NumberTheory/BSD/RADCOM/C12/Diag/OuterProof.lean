@@ -101,12 +101,8 @@ private theorem exists_outer : Nonempty (Outer F L) := by
     same := o.same }⟩
 
 end OuterData
-end OAI.NumberTheory.BSD.RADCOM.Diag
 
-namespace OAI.NumberTheory.BSD.RADCOM.Diag
-
-public theorem outerTheorem [Pack.Theory.{u}] : OuterTheorem.{u} where
-  exists_outer F L :=
-    (OuterBuild.exists_data F L).elim OuterData.exists_outer
+public theorem exists_outer (F : W.Strong V) (L : Joint U V D) : Nonempty (Outer F L) :=
+  (OuterBuild.exists_data F L).elim OuterData.exists_outer
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

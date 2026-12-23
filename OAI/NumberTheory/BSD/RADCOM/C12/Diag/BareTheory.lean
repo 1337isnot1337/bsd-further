@@ -42,20 +42,6 @@ namespace Bare
 export SlideOps (of_isom move mul_seed)
 end Bare
 
-class SlideTheory : Prop where
-  ops
-    [UPTheory]
-    {ι : Type u} [Small.{1} ι]
-    {U : Ultrafilter ι} [FreeUl U]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here]
-    {G : QGroup}
-    (F : W.Strong V) [F.Here]
-    (L : Joint U V D) [Shifted L]
-    (Φ : CoreAction W G) [Φ.Optimal]
-    : SlideOps F L Φ
-
-attribute [instance] SlideTheory.ops
-
 namespace Slide.Shows
 
 /-- Principal witness existence theorem. -/
@@ -162,6 +148,7 @@ end Rig.Ready
 variable (F L Φ)
 
 class BareFamily : Prop where
+  slide : SlideOps F L Φ
   witness : Slide.Shows.Laws F L Φ
   bare : Bare.Laws F L Φ
   closure : Bare.Closure F L Φ
@@ -169,11 +156,11 @@ class BareFamily : Prop where
   ready (M : Rig F L Φ) : Rig.Ready.Laws M
 
 attribute [instance]
-  BareFamily.witness BareFamily.bare BareFamily.closure BareFamily.rig BareFamily.ready
+  BareFamily.slide BareFamily.witness BareFamily.bare BareFamily.closure BareFamily.rig
+  BareFamily.ready
 
 class BareTheory : Prop where
   pack : Pack.Theory.{u}
-  slide : SlideTheory.{u}
   family
     [UPTheory]
     {ι : Type u} [Small.{1} ι]
@@ -185,6 +172,6 @@ class BareTheory : Prop where
     (Φ : CoreAction W G) [Φ.Optimal]
     : BareFamily F L Φ
 
-attribute [instance] BareTheory.pack BareTheory.slide BareTheory.family
+attribute [instance] BareTheory.pack BareTheory.family
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

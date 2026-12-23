@@ -144,7 +144,7 @@ lemma reserve_jump {r : ι → ℕ} (hr : r.Injective) :
 end
 
 section
-variable {S} [S.BaseLaw] {B : Edges ι Packet} {r : ι → ℕ} (T : Tangent S B r) (hr : r.Injective)
+variable {S} [S.Laws] {B : Edges ι Packet} {r : ι → ℕ} (T : Tangent S B r) (hr : r.Injective)
 
 def net (n : ℕ) := T.phiP W b p n - T.lin (potential S W b p) - T.N * reserve p r
 

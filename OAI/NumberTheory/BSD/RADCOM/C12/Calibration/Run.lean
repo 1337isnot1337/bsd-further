@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12
 open CalBase Filter Topology Coh Diag
 
 public theorem calibration
-    [Pack.Theory.{1}] [TensorPressureTheory] [OuterTheorem.{1}] [CubeLaw] [BareTheory.{1}]
+    [Pack.Theory.{1}] [TensorPressureTheory] [CubeLaw] [BareTheory.{1}]
     [ChartTheory] [Pen.Laws] [FlatTheory.{1, 1, 1}]
     : Calibration := by
   constructor

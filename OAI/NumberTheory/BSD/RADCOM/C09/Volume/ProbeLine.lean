@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Recover
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Projection centering helpers
@@ -104,12 +105,12 @@ lemma probe (h : Centering a l r A k D) (hp : ProbeLines l r s p x) (t : ℝ) :
     (fun i => (hp i).comass) (fun i => (hp i).mass)
 
 lemma probe_vol (h : Centering a l r A k D) (hp : ProbeLines l r s p x) (t : ℝ)
-    (S : Sky G a) [S.BaseLaw] (B : Edges ι Packet) :
+    (S : Sky G a) [S.Laws] (B : Edges ι Packet) :
     Tendsto (fun n => S.v ((B + A n).aug (p n)) (vaug (k n) t))
       l (𝓝 (S.center (B.aug 0) (D.aug x (t/a)))) := by
   simpa only [← Edges.aug_add, zero_add] using (h.probe hp t).vol S (B.aug 0)
 
-lemma vol0 (h : Centering a l r A k D) (S : Sky G a) [S.BaseLaw] :
+lemma vol0 (h : Centering a l r A k D) (S : Sky G a) [S.Laws] :
     Tendsto (fun n => S.v (A n) (k n)) l (𝓝 (S.center 0 D)) := by
   simpa only [zero_add] using h.vol S 0
 

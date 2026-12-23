@@ -133,14 +133,4 @@ structure Contract
 
 end
 
-/-- The saturation construction. -/
-class Saturation [UPTheory] : Prop where
-  produce
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
-    [C.Linear KB] [C.Compatible KB]
-    (U : Ultrafilter ℕ) [FreeUl U]
-    {k : Kinds} (d : Dial k)
-    : ∃ S, Contract (T := T) (C := C) U d S
-
 end OAI.NumberTheory.BSD.RADCOM.C05.Sat

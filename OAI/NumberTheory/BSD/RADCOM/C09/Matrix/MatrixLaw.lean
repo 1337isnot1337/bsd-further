@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.CenterLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Expand
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.SpreadVol
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Matrix volume laws
@@ -22,7 +23,7 @@ namespace Sky
 variable {G : QGroup} {a : ℕ}
 
 /-- Late volume laws: repeated and spread indices. -/
-class MatrixLaw (S : Sky G a) : Prop extends CenterLaw S where
+class MatrixLaw (S : Sky G a) : Prop extends Laws S where
   /-- Repeat the spread indices exactly `a` times each. -/
   center_repeat
     {J K L : Type} [Finite J] [Finite K] [Finite L]
