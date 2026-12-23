@@ -320,9 +320,6 @@ private meta def assemble : TermElab := fun stx goal? => do
 theorem Join.HW.AR.RecognitionAPI.{u} : HeckeWeil.AR.RecognitionAPI.{u} :=
   from_providers HeckeWeil.AR.recognitionAPI
 
-theorem Join.HW.AR.TransverseAPI.{u} : HeckeWeil.AR.TransverseAPI.{u} :=
-  from_providers HeckeWeil.AR.transverseAPI
-
 theorem Join.Dusk.CellAPI : Dusk.CellAPI :=
   from_providers Dusk.Inner.cells Witt.rowAPI Witt.transferAPI
 
@@ -370,7 +367,7 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
   from_providers C04.Join.pairSupply Join.HW.AR.RecognitionAPI HeckeWeil.AR.strikeAPI
     HeckeWeil.AR.instAngleAPI logChebot Jet.geometryAPI HeckeWeil.AR.cutAPI C04.Join.company
     HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism
-    HeckeWeil.AR.rescaleAPI HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI C02.Gaussian.Focus.api
+    HeckeWeil.AR.rescaleAPI HeckeWeil.G.resetAPI HeckeWeil.AR.transverseAPI C02.Gaussian.Focus.api
     C02.festival Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
     HeckeWeil.Ent.Both.provide BookData.creation HeckeWeil.AR.productDisplAPI
 

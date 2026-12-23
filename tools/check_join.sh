@@ -338,8 +338,8 @@ awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
   j = "OAI.NumberTheory.BSD.RADCOM.Join."
-  # The market, box, stamp and tape proofs use these C02 theorems directly. Three of them need no inputs.
-  n=split("TPM.ArchMotion Stamp.Shear.Estimate Stamp.FanBound", c02, " ")
+  # The market, box, stamp and tape proofs use these C02 theorems directly. Five of them need no inputs.
+  n=split("TPM.ArchMotion Stamp.Shear.Estimate Stamp.FanBound Graph.Service C02.WindowsService", c02, " ")
   for (i=1; i<=n; i++) expand[c02[i]]=closed[c02[i]]=1
   n=split("TPM.Buckets Dusk.LegacyAPI Dusk.BoxCopyAPI Dusk.BoxPriceAPI Dusk.RealizeAPI Witt.BoxAPI " \
     "Stamp.DigitMove Enlarge.Start C02.ProductiveService", c02, " ")
@@ -548,8 +548,6 @@ function omit(ref,    name) {
     omit("HW.AR.RescaleAPI.{(0 + 1)}")
     omit("HW.G.ResetAPI")
     omit("HW.AR.TransverseAPI.{(0 + 1)}")
-    omit("Graph.Service")
-    omit("C02.WindowsService")
   }
   # The joint estimate uses the section lemmas directly.
   if (key=="C11.JointEI") omit("Deg.CompareGrade.{(0 + 1)}")
@@ -565,7 +563,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=109 || decks!=1 || changed!=31) exit 1 }
+END { if (removed!=111 || decks!=1 || changed!=31) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
@@ -890,10 +888,10 @@ index($1, "public theorem " j)==1 {
 { print }
 END { if (removed!=44 || users!=25) exit 1 }
 ' "$work/c04" > "$work/c03"
-# The curve, jet, band and Riemann-Roch steps and the C13 grade steps are ordinary theorems now.
+# The curve, jet, band and Riemann-Roch steps, the C13 grade steps and the C07 laws are ordinary theorems now.
 # Drop them from the original proof, and give their outside inputs to the statements that used
 # them. Inputs keep the order of first use, except where the new theorem lists them differently.
-echo "Applying the EC curve, jet, band and Riemann-Roch theorems and the C13 grade steps directly."
+echo "Applying the EC curve, jet, band and Riemann-Roch theorems, the C13 grade steps and the C07 laws directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -907,11 +905,22 @@ BEGIN {
     "JetDivision JetRowThm LitMult.Pencil LitMult.SingleWall PeakAPI RRAux.Coh " \
     "RRAux.DiagInput RRAux.EllInput RRAux.WidthInput RowContact RowLocal " \
     "RowSplitThm RowStackThm Unary UnaryCoh UnaryCover UnaryDeck UnaryRR " \
-    "UnaryStable", names, " ")
+    "UnaryStable Cones.JetAxesThm Cones.PairedThm Cones.ThreadTheory PhaseRF.BridgeTheory " \
+    "PhaseRF.LocalTheory PhaseRF.MoveTheory PhaseV.CalibrationTheory PhaseV.OperationTheory " \
+    "PhaseV.SpectatorTheory SpectralSwitch Trials.Decoder", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
   order["C13.Cube.Grade"]="EvalTheory C13.Cube.Grading.TilingTheory PhaseRF.PushThm " \
     "PhaseRF.KernelTheory Pen.Laws VMark.JointTheory VMark.PECTheory PhaseV.ProfileTheory " \
     "Coh.MarkerAPI Coh.HJetAPI Eul.GramTheory PhaseRF.PrSlotTheory"
+  order["PhaseV.RebaseTheory"]="Rot.UnaryTheory Rot.RTheory Pen.Laws Eul.GramTheory PhaseV.MaskTheory " \
+    "VMark.PECTheory Coh.HJetAPI VMark.JointTheory Coh.MarkerAPI VMark.VerticalTheory JetLaw"
+  order["C07.Stage"]="EvalTheory C07.RawThm PhaseV.CrossingTheory PhaseV.RebaseTheory ST.CosetService " \
+    "ST.UpgradeService ST.FinishService PhaseRF.PushThm RFTransport JetLaw Coh.HJetAPI Coh.MarkerAPI " \
+    "Pen.Laws VMark.JointTheory VMark.PECTheory PhaseV.MaskTheory"
+  order["C13.Translate"]="C13.OpenBank Cones.LoomTheory Mix.MarkerAPI Mix.PacketAPI Mix.DisplaceAPI " \
+    "C13.Cube.Grade VMark.PECTheory Pen.Laws C13.Match.Service Cones.CostTheory C13.Amp.Service " \
+    "EvalTheory C13.Vertical.Service PhaseRF.PushThm RFTransport JetLaw Coh.HJetAPI Coh.MarkerAPI " \
+    "VMark.JointTheory PhaseV.MaskTheory"
 }
 function bare(ref) {
   sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
@@ -962,7 +971,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=38 || users!=22) exit 1 }
+END { if (removed!=49 || users!=41) exit 1 }
 ' "$work/c03" > "$work/original"
 case "${2:-}" in
   --wiring)

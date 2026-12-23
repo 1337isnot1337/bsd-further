@@ -129,8 +129,7 @@ end
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
 variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
   [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-  [VMark.VerticalTheory]
-  [Eul.GramTheory]
+  [Eul.GramTheory] [VMark.VerticalTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     (hs : ∀ ⦃y⦄, PhaseV.Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y) :
@@ -155,8 +154,7 @@ end
 public theorem crossingTheory
     [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
     [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-    [VMark.VerticalTheory]
-    [Eul.GramTheory]
+    [Eul.GramTheory] [VMark.VerticalTheory]
     : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by
     obtain ⟨R, trace, t⟩ := (tested h hs).exists_rotation

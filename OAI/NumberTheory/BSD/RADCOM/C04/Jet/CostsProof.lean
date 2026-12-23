@@ -128,7 +128,7 @@ lemma dyad_rate (ha : 0 < a) (hk : 0 < k) :
   apply mul_le_mul_of_nonneg_left _ (pitch_pos k ha).le
   push_cast; nlinarith
 
-    variable [GeometryAPI] [AngleAPI.{1, 0}]
+variable [GeometryAPI] [AngleAPI.{1, 0}]
 
 lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Unary k B a P d β w := by

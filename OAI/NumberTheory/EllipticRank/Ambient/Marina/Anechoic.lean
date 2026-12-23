@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import OAI.NumberTheory.EllipticRank.ANG.Pads
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Baffle
 public import OAI.NumberTheory.EllipticRank.Ambient.Marina.Sounding
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Fresh
@@ -43,7 +44,7 @@ lemma anechoic (E : XEstate z.desk) (s : z.Stops T) (w : ℝ) :
   refine ⟨c,x,⟨inj,(fun a j i => (in_put _).abs.le),?_⟩,?_,?_⟩
   · intro j
     have hh : Hue z.chart (XKit.item c j) (s j) id :=
-      Hue.of_faces fun _ m => (chamber j).ray _ (mem j m)
+      fresh_hue z.costs z.chart (s j) A
     exact (hue_sym _ c j g).mpr (hh.by_eq fun _ _ => congrArg g)
   · rw [taper,stopMass,finsum_eq_sum_of_fintype, Finset.sum_mul,Finset.mul_sum,c.ent_inj inj]
     refine Finset.sum_le_sum (fun j _ => ?_)

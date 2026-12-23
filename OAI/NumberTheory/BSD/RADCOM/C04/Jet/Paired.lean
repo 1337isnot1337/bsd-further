@@ -31,7 +31,7 @@ lemma flaw_eq (G : Stage C D a c w) (R : Rig a) (P : Label E k) (hw : R.outer.ma
   rw [flaw, Arena.flaw, sup_comm, G.run_joint R P hw]
   simp only [arena, World.arena, cost_run, amt]
 
-    variable [AngleAPI.{1, 0}]
+variable [AngleAPI.{1, 0}]
 
 /-- Pair defect has arbitrarily small ratio to stage scale, uniformly. -/
 lemma paired (R : Rig a) (P : Label E k) {ε : ℝ} (hε : 0 < ε) :
