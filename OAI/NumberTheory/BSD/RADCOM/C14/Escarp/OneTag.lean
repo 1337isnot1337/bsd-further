@@ -5,6 +5,7 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Pitch
 import OAI.NumberTheory.BSD.RADCOM.C14.Escarp.Panel
 import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Cell
 import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Basic
+import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Thicken
 
 /-!
 # Active comparison
@@ -146,12 +147,12 @@ theorem k_nn (i) : 0 ≤ n.P.k i := h.lodge.theta_nonneg.trans (h.k i)
 
 theorem dall [DrumAPI] : n.Dall.Good := h.drum.extend h.reg
 
-theorem scores [RidgePack] : n.Z.Scores n.D n.L.rel :=
-  RidgePack.scores h.drum h.ridge
+theorem scores [BackLocal] [DrumAPI] : n.Z.Scores n.D n.L.rel :=
+  Ridge.Wind.scores h.ridge h.drum
 
 end Good
 
-variable [BackAPI] [DrumAPI] [RidgePack]
+variable [BackAPI] [DrumAPI]
 
 theorem dall_full (n : Note W R) (B w) :
     n.Dall.full B w = n.D.full B w * (W.H n.L.U).full :=
@@ -163,8 +164,8 @@ theorem dall_rank (n : Note W R) (B w) :
 
 end Note
 
-variable [BackAPI] [BackLocal] [DrumAPI] [RidgePack]
-variable [Reception] [FiniteSurvival] [Reel.Entropy] [TapeComparison] [LiftBound]
+variable [BackAPI] [BackLocal] [DrumAPI]
+variable [Reception] [FiniteSurvival] [Reel.Entropy] [TapeComparison]
 
 namespace Note
 variable {W : Coh} [W.Here] {R : Type} [Fintype R] [AddCommGroup R] (n : Note W R)
@@ -653,7 +654,8 @@ lemma total :
   rw [mul_add (K),mul_assoc _ _ (_ / n.box.mass),mul_div_cancel₀ _ h.mass.ne']
   exact le_of_eq (by ring)
 
-theorem bound (k) :
+/-- The price given by tape comparison in presence of a placement. -/
+public theorem bound (k) :
     n.L.due n.D.v n.p.T (n.D.T n.d)
         ((n.p.P / (0.1*n.c)) • n.raw.shift k)
       ≤ W.fee n.p.T n.L.sep n.L.X + 10*n.ρ + 1/n.p.L := by
@@ -668,8 +670,5 @@ theorem bound (k) :
 
 end Good
 end Note
-
-public theorem oneTag : OneTag where
-  bound := Note.Good.bound
 
 end OAI.NumberTheory.BSD.RADCOM.C14

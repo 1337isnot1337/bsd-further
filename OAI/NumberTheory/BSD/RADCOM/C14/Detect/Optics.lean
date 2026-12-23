@@ -220,12 +220,4 @@ end
 
 end Optics
 
-class Interference : Prop where
-  ready
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords]
-    {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
-    {o : Optics} (ok : o.Valid)
-    : o.Ready M
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect
