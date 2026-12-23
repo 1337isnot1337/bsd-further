@@ -20,15 +20,8 @@ lemma allocate (n : J → ℕ) (total : (∑ j, n j) ≤ Nat.card I) :
   let := Fintype.ofFinite I
   obtain ⟨e⟩ : Nonempty ((Σ j, Fin (n j)) ↪ I) :=
     Function.Embedding.nonempty_of_card_le (by simpa [Nat.card_eq_fintype_card] using total)
-  let h j : Fin (n j) ↪ I := ⟨fun a => e ⟨j,a⟩,
-    fun _ _ u => by simpa using e.injective u⟩
-  refine ⟨fun j => univ.map (h j), by simp, ?_⟩
-  intro j k ne
-  apply Finset.disjoint_left.mpr
-  intro i x y
-  obtain ⟨a,_,rfl⟩ := mem_map.mp x
-  obtain ⟨b,_,u⟩ := mem_map.mp y
-  exact ne (congrArg Sigma.fst (e.injective u.symm))
+  refine ⟨fun j => (univ.map (.sigmaMk j)).map e, by simp, fun j k ne => ?_⟩
+  simp [Function.onFun, Finset.disjoint_left, ne.symm]
 
 omit [Fintype J] in
 lemma mutual_read {s : J → Finset I} (d : Pairwise (Function.onFun Disjoint s)) :

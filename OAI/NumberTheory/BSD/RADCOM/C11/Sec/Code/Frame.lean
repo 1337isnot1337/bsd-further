@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Defs
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Algebra.Module.Projective
 
 /-! Finite sampling and chosen scalar interpolation matrices. -/
 
@@ -61,18 +62,11 @@ theorem Frame.replay_eq (h : Frame D e u) (hd : Separates D (Set.range e)) (w v)
 private theorem exists_columns {M : Type} [AddCommGroup M] [Module K M] (f : M →ₗ[K] (J → K))
     : ∃ u : J → M, ∀ v : M, f (∑ j, f v j • u j) = f v := by
   classical
-  let z (j : J) : J → K := Pi.single j 1
-  obtain ⟨r, hr⟩ := (LinearMap.id : f.range →ₗ[K] f.range).exists_extend
-  let p := f.range.subtype.comp r
-  have he (j) : ∃ a, f a = p (z j) := (r (z j)).property
-  choose u hu using he
-  refine ⟨u, fun v ↦ ?_⟩
-  have heq : (∑ j, f v j • z j) = f v := by
-    funext i
-    simp [Finset.sum_apply, z, Pi.single_apply]
-  rw [map_sum]
-  simp_rw [map_smul, hu, ← map_smul p]
-  rw [← map_sum, heq]
+  obtain ⟨r, hr⟩ := f.rangeRestrict.exists_rightInverse_of_surjective f.range_rangeRestrict
+  obtain ⟨g, hg⟩ := r.exists_extend
+  refine ⟨fun j => g fun i => if j = i then 1 else 0, fun v => ?_⟩
+  have gf : g (f v) = r (f.rangeRestrict v) := LinearMap.congr_fun hg (f.rangeRestrict v)
+  rw [← g.pi_apply_eq_sum_univ, gf]
   exact congrArg Subtype.val (LinearMap.congr_fun hr (f.rangeRestrict v))
 
 theorem exists_frame (D : W → Submodule K (T → K)) (e : J → T) : ∃ u, Frame D e u := by

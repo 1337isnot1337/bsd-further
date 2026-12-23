@@ -64,17 +64,10 @@ private theorem ring_lift
     (f : B →+* D) (inj : Function.Injective f)
     (g : A →+* D) (h : ∀ a, g a ∈ Set.range f)
     : ∃ φ : A →+* B, ∀ a, f (φ a) = g a := by
-  choose b hb using h
-  exact ⟨
-    {
-      toFun := b
-      map_one' := inj (by simp [hb])
-      map_zero' := inj (by simp [hb])
-      map_mul' := fun _ _ => inj (by simp [hb])
-      map_add' := fun _ _ => inj (by simp [hb])
-    },
-    hb
-  ⟩
+  let e := RingEquiv.ofBijective f.rangeRestrict
+    ⟨fun _ _ h => inj (congrArg Subtype.val h), f.rangeRestrict_surjective⟩
+  exact ⟨e.symm.toRingHom.comp (g.codRestrict f.range h), fun a =>
+    congrArg Subtype.val (e.apply_symm_apply ⟨g a, h a⟩)⟩
 
 section
 variable {C : Sheet} [C.Linear KB] [C.Linear ℂ] {W : C.Ob}

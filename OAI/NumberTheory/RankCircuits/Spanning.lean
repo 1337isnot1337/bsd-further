@@ -31,6 +31,19 @@ theorem finite_tests
     Submodule.span_le.mpr (by simpa [Set.subset_def] using hv)
   exact le (e ▸ Submodule.subset_span ⟨i, rfl⟩)
 
+/-- A separating family of functionals gives coordinates: every vector is recovered
+linearly from the values of finitely many of them. -/
+theorem finite_coordinates
+    {K ι V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (l : ι → (V →ₗ[K] K)) (sep : ∀ v, (∀ i, l i v = 0) → v = 0) :
+    ∃ (s : Finset ι) (u : s → V), ∀ v, ∑ i : s, l i v • u i = v := by
+  classical
+  obtain ⟨s, h⟩ := finite_tests l sep
+  obtain ⟨g, hg⟩ := (LinearMap.pi fun i : s => l i).exists_leftInverse_of_injective
+    (LinearMap.ker_eq_bot'.mpr fun v hv => h v fun i hi => congrFun hv ⟨i, hi⟩)
+  refine ⟨s, fun i => g fun j => if i = j then 1 else 0, fun v => ?_⟩
+  exact (g.pi_apply_eq_sum_univ _).symm.trans (LinearMap.congr_fun hg v)
+
 open Matrix in
 /-- A family of vectors in `ι → K` that is orthogonal to no nonzero vector contains the
 rows of an invertible matrix: it spans, so it contains a basis. -/

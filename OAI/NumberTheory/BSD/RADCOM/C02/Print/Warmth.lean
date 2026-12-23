@@ -59,20 +59,12 @@ theorem nonneg : 0 ≤ b := (abs_nonneg _).trans (h.abs_q d one_pos)
 end Collar
 
 private theorem exp_remainder (t : ℝ) : exp t - 1 - t ≤ exp |t| * t ^ 2 := by
-  have tan : exp t - 1 ≤ exp t * t := by
-    have p := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-t)) (Real.exp_pos t).le
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at p
-    linarith
-  calc
-    _ ≤ (exp t - 1) * t := by linarith
-    _ ≤ _ := ?_
-  rcases le_total 0 t with ht | ht
-  · rw [abs_of_nonneg ht, sq, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right tan ht
-  apply le_trans (b := t ^ 2)
-  · rw [sq]
-    exact mul_le_mul_of_nonpos_right (by linarith [Real.add_one_le_exp t]) ht
-  · exact le_mul_of_one_le_left (sq_nonneg _) (Real.one_le_exp (abs_nonneg t))
+  have h := Complex.norm_exp_sub_sum_le_norm_mul_exp t 2
+  rw [mul_comm, Complex.norm_real, Real.norm_eq_abs, sq_abs] at h
+  refine le_trans ?_ h
+  refine le_trans (le_abs_self _) (le_of_eq ?_)
+  rw [← Real.norm_eq_abs, ← Complex.norm_real]
+  simp [Finset.sum_range_succ, sub_sub]
 
 /-- First-order estimate. -/
 theorem exp_residual {J q b : ℝ} (hJ : 1 ≤ J) (h : |q| ≤ b)

@@ -40,28 +40,13 @@ theorem prim_smul_unique
 
 theorem exists_prim {x : n → ℤ} (hx : x ≠ 0)
     : ∃ (y : n → ℤ) (d : ℤ), Prim y ∧ 0 < d ∧ x = d • y := by
-  classical
-  have pos : 0 < x ⬝ᵥ x :=
-    lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (x i))
-      (Ne.symm (dotProduct_self_eq_zero.not.mpr hx))
-  obtain ⟨d, ⟨hd, u, hu⟩, least⟩ :=
-    Int.exists_least_of_bdd
-      (P := fun d => 0 < d ∧ ∃ u, x ⬝ᵥ u = d)
-      ⟨0, fun _ h => h.1.le⟩ ⟨_, pos, x, rfl⟩
-  let y := fun i => x i / d
-  have e : x = d • y := by
-    ext i
-    have mod : x i % d ≤ 0 := by
-      by_contra! h
-      apply (Int.emod_lt_of_pos _ hd).not_ge
-      refine least _ ⟨h, Pi.single i 1 - (y i) • u, ?_⟩
-      rw [dotProduct_sub, dotProduct_smul, hu, dotProduct_single, Int.emod_def, smul_eq_mul,
-        mul_comm _ d, mul_one]
-    have r := le_antisymm mod (Int.emod_nonneg _ hd.ne')
-    exact (Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero r)).symm
-  refine ⟨y, d, ⟨u, ?_⟩, hd, e⟩
-  rw [e, smul_dotProduct, smul_eq_mul] at hu
-  exact mul_left_cancel₀ hd.ne' (hu.trans (mul_one d).symm)
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
+  obtain ⟨y, hy, one⟩ := Finset.univ.extract_gcd x ⟨i, Finset.mem_univ i⟩
+  obtain ⟨u, hu⟩ := Finset.univ.gcd_eq_sum_mul y
+  refine ⟨y, Finset.univ.gcd x, ⟨u, hu.symm.trans one⟩, lt_of_le_of_ne ?_ (Ne.symm ?_),
+    funext fun i => hy i (Finset.mem_univ i)⟩
+  · exact Int.nonneg_of_normalize_eq_self Finset.normalize_gcd
+  · exact fun h => hi (Finset.gcd_eq_zero_iff.mp h i (Finset.mem_univ i))
 
 theorem sup_le_sqrt_dot (x : n → ℝ) : ‖x‖ ≤ √(x ⬝ᵥ x) := by
   rw [pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)]
