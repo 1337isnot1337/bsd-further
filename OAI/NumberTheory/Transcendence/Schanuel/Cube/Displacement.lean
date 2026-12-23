@@ -92,44 +92,29 @@ private lemma halve {m n : ℕ} {p : ι → ℝ} {h : ι → ℕ} (k : ι) {g : 
     rw [coe_halfTime]
     linear_combination h0/2 + h1 bound /2
 
+omit [Fintype ι] in
+private lemma update_add_step (h : ι → ℕ) (i : ι) (a : ℕ) :
+    Function.update h i a + step i a = Function.update h i (a * 2) := by
+  ext j
+  by_cases hj : j = i <;> simp [step, hj, mul_two]
+
+/-- Halve one coordinate at a time down to 1, then treat the coordinates in turn. -/
 private lemma descent {l : ℕ} (hl : ∃ k : ℕ, l = 2^k) (P : (ι → ℕ) → Prop)
     (base : P (fun _ => l))
     (move : ∀ h i, P (h + step i (h i)) → P h) :
     P (fun _ => 1) := by
-  obtain ⟨a,ha⟩ := hl
-  have lp : 0 < l := by rw [ha]; positivity
-  by_contra bad
-  let ok (h : ι → ℕ) := ∀ i, ∃ k : ℕ, h i * 2^k = l
-  let s := (box ι l).filter fun h => ok h ∧ ¬ P h
-  have mem (h) : h ∈ s ↔ ok h ∧ ¬ P h := by
-    rw [mem_filter, and_iff_right_iff_imp]
-    intro hh
-    refine mem_box.mpr fun i => ?_
-    obtain ⟨k,e⟩ := hh.1 i
-    exact e ▸ Nat.le_mul_of_pos_right _ (by positivity)
-  obtain ⟨h, hh, hmax⟩ := exists_maximal (s := s)
-    ⟨fun _ => 1, (mem _).mpr ⟨fun i => ⟨a, by rw [one_mul, ha]⟩, bad⟩⟩
-  obtain ⟨okh, nh⟩ := (mem _).mp hh
-  obtain ⟨i, ne⟩ : ∃ i, h i ≠ l := by
-    by_contra! e
-    exact nh (funext e ▸ base)
-  obtain ⟨_ | k,e⟩ := okh i
-  · simp at e; contradiction
-  let h' := h + step i (h i)
-  have ok' : ok h' := by
-    intro j
-    by_cases he : j = i
-    · subst j
-      refine ⟨k, (?_ : _ = _).trans e⟩
-      rw [show h' i = h i + h i by simp [h'], pow_succ]
-      ring
-    · simpa [h', step_of_ne he] using okh j
-  have hle : h ≤ h' := fun _ => Nat.le_add_right ..
-  have hh' : h' ∈ s := (mem _).mpr ⟨ok', mt (move h i) nh⟩
-  have hle' := hmax hh' hle i
-  simp [h'] at hle'
-  rw [hle', zero_mul] at e
-  omega
+  obtain ⟨k, rfl⟩ := hl
+  have one (h i) (k : ℕ) (hk : P (Function.update h i (2^k))) : P (Function.update h i 1) := by
+    induction k with
+    | zero => exact hk
+    | succ k ih => exact ih (move _ i (by rwa [Function.update_self, update_add_step, ← pow_succ]))
+  have all (s : Finset ι) : P (s.piecewise (fun _ => 1) (fun _ => 2^k)) := by
+    induction s using Finset.induction_on with
+    | empty => simpa using base
+    | insert i s hi ih =>
+      rw [piecewise_insert]
+      exact one _ i k (by rwa [Function.update_eq_self_iff.mpr (by simp [hi])])
+  simpa using all univ
 
 lemma smooth {m n l : ℕ} {p : ι → ℝ} {f : Mesh ι X}
     (hl : ∃ k : ℕ, l = 2^k) (hf : Axis m n p (fun _ => l) f) :
