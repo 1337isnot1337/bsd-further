@@ -159,9 +159,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.Stamp.Digit
 open OAI.NumberTheory.HeckeWeil.T
 open scoped Classical
 
-public theorem digitMove [Shear.Estimate] : DigitMove := by
-  constructor
-  intro K _ _ C na τ D ι _ L R _ _ H x y b nn close J A pos le
+public theorem bound {K : Type} [Field K] [CharZero K] {C : Tariff K} (na : ¬C.arch)
+    {τ : Type} {D : Decor τ} {ι : Type} [Fintype ι]
+    {L : ι → Layout τ} {R : ι → Type} [∀ i, Fintype (R i)] [∀ i, Nonempty (R i)]
+    (H : ι → ℝ) (x : ∀ i, Gen K (R i))
+    {y : ∀ i, Gen K (R i × D.Let (L i))} {b : ι → ℝ}
+    (nn : ∀ i, 0 ≤ b i) (close : ∀ i, Gen.Close C (y i) (Gen.wire K _ 0) (b i))
+    {J A : ℝ} (pos : 0 < J) (le : J ≤ A) :
+    let g := D.pi (fun i => Gen.contract D.dir (H i) (x i) (y i))
+    Gen.Cheaper C (D.mark J g) (D.mark A g)
+      (rent J (Layout.join L) - rent A (Layout.join L) + ∑ i, cutLoss (L i) (b i) J) := by
   change Gen.Cheaper C (D.mark J (bundle H x y)) (D.mark A (bundle H x y)) _
   intro P z
   obtain ⟨E, σ, fin, ne, sm⟩ := code (L := Layout.join L) (fun s => b s.1)

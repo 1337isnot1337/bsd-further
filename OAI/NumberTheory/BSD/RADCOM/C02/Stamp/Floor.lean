@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.PileTurn
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Fan.Proof
 
 @[expose] public noncomputable section
 
@@ -237,7 +238,7 @@ lemma fee_le_iff {A : Type*} [AddCommGroup A] [PartialOrder A] [IsOrderedAddMono
   rw [← WithBot.add_le_add_iff_right (WithBot.coe_ne_bot (a := -v)),
     add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero, add_zero]
 
-lemma stage_raw [SliceAPI] [FanBound] (s : Spec S) (D : Decor τ) (ha : 0 < a) :
+lemma stage_raw [SliceAPI] (s : Spec S) (D : Decor τ) (ha : 0 < a) :
     Stage (s.raw D) a := by
   refine ⟨ha, SliceAPI.picker (fun _ => rfl), ?_⟩
   rintro ⟨g⟩
@@ -245,9 +246,9 @@ lemma stage_raw [SliceAPI] [FanBound] (s : Spec S) (D : Decor τ) (ha : 0 < a) :
   change s.ordinary D g.card + ↑(s.mkMoney (fun _ => rent a g.lay)) ≤
     s.ordinary D (g.tag a).card
   rw [Spec.ordinary, Spec.ordinary, Spec.mkMoney, ← Money.bill_coe, ← Money.bill_add]
-  exact Money.bill_mono (Eventually.of_forall fun _ => FanBound.quote (S.na _) _ id _ ha)
+  exact Money.bill_mono (Eventually.of_forall fun _ => Fan.quote_bound _ (S.na _) id _ ha)
 
-lemma floor_anti [FanBound] (E : Hand s D) {b : ℝ} (h : a ≤ b) (x : Pile S D) :
+lemma floor_anti (E : Hand s D) {b : ℝ} (h : a ≤ b) (x : Pile S D) :
     E.floor b x ≤ E.floor a x := by
   have le : E.price (x.tag b) ≤ E.price (x.tag a) +
       ↑(Money.cast s.u (x.rent b - x.rent a)) := by
@@ -255,7 +256,7 @@ lemma floor_anti [FanBound] (E : Hand s D) {b : ℝ} (h : a ≤ b) (x : Pile S D
     refine E.cheaper (c := fun _ => rent b g.lay - rent a g.lay)
       (g.tag b).caged (g.tag a).caged (Eventually.of_forall fun i => ?_)
     rw [rent, rent, ← sub_mul]
-    exact FanBound.movement (S.na i) id _ h
+    exact Fan.movement id _ h
   rw [floor, floor]
   refine (add_le_add le le_rfl).trans ?_
   rw [add_assoc, ← WithBot.coe_add, map_sub,
@@ -266,7 +267,7 @@ lemma floor_relay (ha : 0 < a) (r : E.Relay a) (x : Pile S D) :
   rw [floor, price_tag ha r, add_assoc, ← WithBot.coe_add, add_neg_cancel, WithBot.coe_zero,
     add_zero]
 
-lemma stage_of_relay [FanBound] {b : ℝ} (ha : 0 < a) (h : a ≤ b)
+lemma stage_of_relay {b : ℝ} (ha : 0 < a) (h : a ≤ b)
     (r : E.Relay b) (p : E.Picker) : Stage E a :=
   ⟨ha, p, fun x => (floor_relay (ha.trans_le h) r x).ge.trans (E.floor_anti h x)⟩
 

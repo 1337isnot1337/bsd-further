@@ -4,7 +4,6 @@ module
 import Lean
 public import OAI.NumberTheory.BSD.RADCOM.ShortRank
 import OAI.NumberTheory.BSD.RADCOM.C02.ApproximationProof
-import OAI.NumberTheory.BSD.RADCOM.C02.ArchMotion.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Casting
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Encode
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.EnterStage
@@ -20,17 +19,12 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Secant
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Sound
 import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Tour
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.CopyGroup
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.March
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Price
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Trees
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Value
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ExtendAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ExtendPay
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.CellProvider
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Horizon
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Residue
-import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Wing
-import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Attach
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Drop.Grow
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Garden
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Harvest
@@ -42,9 +36,7 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Focus
 import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Decode
 import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Ink
 import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Song.Proof
-import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Stable
 import OAI.NumberTheory.BSD.RADCOM.C02.Keep
-import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Service
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Launch
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Sources
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Cellar
@@ -55,7 +47,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Panorama
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Apartment
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Foundry
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.PaintDistance
-import OAI.NumberTheory.BSD.RADCOM.C02.Produce
 import OAI.NumberTheory.BSD.RADCOM.C02.ProveEnhanced
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Stage
@@ -70,17 +61,13 @@ import OAI.NumberTheory.BSD.RADCOM.C02.SepNeutral
 import OAI.NumberTheory.BSD.RADCOM.C02.SepUP
 import OAI.NumberTheory.BSD.RADCOM.C02.Slide.Service
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Calibrate
-import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.DigitMove.Service
-import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Fan.Proof
-import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear.Book
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Slice.Stage
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Service
 import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Representation
-import OAI.NumberTheory.BSD.RADCOM.C02.Window.Preserve
-import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxProvider
+import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitProvider
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetProviders
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowProviders
@@ -532,16 +519,13 @@ theorem Join.Dusk.BranchAPI : Dusk.BranchAPI :=
     Join.Dusk.CellAPI Witt.rowAPI Dusk.digit_api
 
 theorem Join.Rostrum.MarketTheorem : Rostrum.MarketTheorem :=
-  from_providers Rostrum.marketTheorem Rostrum.backend Rostrum.Winery.provide
-    TPM.Bucketing.serviceBuckets TPM.Motion.arch_motion Rostrum.wapi Rostrum.prism
-    Dusk.Inner.legacy Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.jetForceAPI
-    Witt.jetRowAPI Rostrum.Bureau.panorama Dusk.Down.boxCopyService Dusk.Inner.residues
-    Dusk.pay_api Witt.rowAPI Fan.density_service Rostrum.supplied
+  from_providers Rostrum.marketTheorem Rostrum.backend Rostrum.Winery.provide Rostrum.wapi
+    Rostrum.prism Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.jetForceAPI
+    Witt.jetRowAPI Rostrum.Bureau.panorama Fan.density_service Rostrum.supplied
 
 theorem Join.CT.SlideAPI : CT.SlideAPI :=
-  from_providers CT.slide_provider Fan.density_service Dusk.digit_api Join.Dusk.CellAPI
-    Join.Dusk.BranchAPI Dusk.Down.boxCopyService Dusk.Inner.residues Dusk.pay_api Witt.rowAPI
-    Witt.jetRowAPI Rostrum.prism Dusk.Down.boxPriceService
+  from_providers CT.slide_provider Fan.density_service Join.Dusk.CellAPI Dusk.digit_api
+    Join.Dusk.BranchAPI
 
 theorem Join.CT.TradeAPI : CT.TradeAPI :=
   from_providers CT.tradeProof CT.wardAPI CT.weatherAPI CT.doubleAPI CT.economics CT.secantAPI
@@ -554,20 +538,19 @@ theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
     Join.CT.TradeAPI Join.Dusk.BranchAPI Join.CT.SlideAPI
 
 theorem Join.Rays.Material : Rays.Material :=
-  from_providers Rays.material_service Fan.density_service Dusk.realize_provider
-    Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.rowAPI Witt.boxAPI Witt.digitAPI
-    Rostrum.prism Witt.jetRowAPI Dusk.Down.boxPriceService Dusk.Down.boxCopyService
-    Dusk.Inner.residues Dusk.pay_api Dusk.provideAskCopy Dusk.Down.askCostService
+  from_providers Rays.material_service Fan.density_service Join.Dusk.CellAPI Dusk.digit_api
+    Join.Dusk.BranchAPI Witt.rowAPI Witt.digitAPI Rostrum.prism Witt.jetRowAPI Dusk.Inner.residues
+    Dusk.pay_api Dusk.provideAskCopy Dusk.Down.askCostService
 
 theorem Join.C02.Opening : C02.Opening :=
   from_providers CT.opening Sep.victoryAPI Sep.panelAPI
     Sep.Hall.segment_api Join.CT.ArithmeticAPI Print.printers Print.Table.factory
     Moment.Glue.api Moment.momentGoal HeckeWeil.AR.displAPI HeckeWeil.AR.revalAPI
     HeckeWeil.AR.productDisplAPI PP.Target.realizes Print.saneGoal Stamp.transfer
-    Stamp.Shear.estimate Stamp.Digit.digitMove Stamp.Fan.bounds Stamp.sliceAPI Stamp.readout
-    HeckeWeil.AR.strikeAPI Print.paintLawsAPI Print.paintDistAPI CT.radio Rays.play
+    Stamp.sliceAPI Stamp.readout HeckeWeil.AR.strikeAPI Print.paintLawsAPI Print.paintDistAPI
+    CT.radio Rays.play
     Rays.deliverRecords Join.Rays.Material Witt.digitAPI Graph.Song.sampleGoal Print.apartment
-    Enlarge.provideStart Enlarge.provideEnlargeAPI Enlarge.provideRaising
+    Enlarge.provideEnlargeAPI Enlarge.provideRaising
     Enlarge.providePlanting Enlarge.provideCombining Enlarge.provideAssignment
     Enlarge.provideTransfer
 
@@ -579,8 +562,8 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     Curve.rowStack bandStack cubeLaw Join.Unary jetDivision Curve.BandChange.basis
     Curve.Lattes.api Curve.packetFields rowContact C04.Join.company
     HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation
-    Witt.digitAPI Witt.boxAPI Rostrum.prism C02.produce HeckeWeil.AR.rescaleAPI
-    HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI Graph.service_proof C02.provideWindows
+    Witt.digitAPI Rostrum.prism HeckeWeil.AR.rescaleAPI
+    HeckeWeil.G.resetAPI Join.HW.AR.TransverseAPI
     C02.Gaussian.Focus.api C02.festival Join.C02.Opening C02.Sync.sync C02.Sync.core
     First.Workshop.factory HeckeWeil.Ent.Both.provide First.seed_thm First.slotStage
     C04.Engine.engineThm First.drawingStage First.canvasStage First.lowerStage First.digitStage

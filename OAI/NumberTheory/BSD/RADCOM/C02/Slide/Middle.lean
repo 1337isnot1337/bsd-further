@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Slide.Setup
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxPrice
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.Value
 
 /-!
 # Middle slide valuation
@@ -248,7 +249,7 @@ lemma holder_eq [BranchAPI] (σ : K →+* Cp p) (s : ℝ) (x : α → 𝓞 K) :
   congrArg (_ + ·) ((branchLaw D.frm σ).zero _ x a.m)
 
 namespace Valid
-variable {a} (ha : a.Valid) [BoxPriceAPI]
+variable {a} (ha : a.Valid)
 include ha
 
 lemma long_ledger (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s)
@@ -257,13 +258,13 @@ lemma long_ledger (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s
   rw [leg_tag, cash_move, neg_neg, mul_one, add_assoc, ← map_add, mul_sub, sub_add_cancel,
     ← ha.extra_long p K hs]
   exact (le_add_of_nonneg_left (token_nn _)).trans
-    (tag_extra D.frm σ dvd hx (a.isShell p) (a.ok_middle p s) (a.ok_endpoint p s 1))
+    (Down.insertion D.frm σ _ (a.isShell p) dvd hx (a.ok_middle p s) (a.ok_endpoint p s 1))
 
 lemma short_ledger [Density] (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (hs : 0 < s)
     {x : α → 𝓞 K} (hx : Fits a.side x) :
     a.holder D σ s x ≤ a.leg D σ s a.κ x + cash (s * (a.loss + a.bias K - a.charge)) := by
   rw [leg_tag, add_assoc, ← map_add]
-  have h := tag_extra D.frm σ dvd hx (a.isShell p) (a.ok_endpoint p s a.κ) (a.ok_middle p s)
+  have h := Down.insertion D.frm σ _ (a.isShell p) dvd hx (a.ok_endpoint p s a.κ) (a.ok_middle p s)
   refine (le_add_of_nonneg_left (token_nn _)).trans (h.trans (add_le_add le_rfl (cash_le_cash ?_)))
   linear_combination ha.extra_sum p K hs
 
@@ -277,7 +278,7 @@ lemma leg_price [BranchAPI] (σ : K →+* Cp p) (dvd : p.val ^ a.m ∣ a.side) (
   rw [leg, ← e, add_right_comm, cost_cash]
   change cost d ((a.calibrate s t).tag D.frm σ a.m (OAI.NumberTheory.HeckeWeil.Tile.read : OAI.NumberTheory.HeckeWeil.Tile.Box K a.side → _))
     + _ = _
-  rw [cost_tag D.frm σ d dvd (a.isShell p) (a.ok_calibrate p s t),
+  rw [Down.cost_tag D.frm σ _ (a.isShell p) d dvd (a.ok_calibrate p s t),
     ha.calibrate_quote p K hs ht, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]
 
 end Valid

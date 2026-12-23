@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Realize
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Launch
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Extend
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Laws
 
 /-! # Flying a coil program -/
 
@@ -157,9 +158,13 @@ lemma index (k : ℕ) (C : ℝ) :
 
 end Wing
 
-theorem realize_provider [CellAPI] : RealizeAPI := by
-  constructor
-  intro p α _ _ f k a b s ha hb hs R
+theorem realize {p : Nat.Primes} {α : Type} [Finite α] [Nonempty α]
+    (f : α → Ainf p) (k : ℕ) {a b s : ℝ} (ha : 0 < a) (hb : a < b) (hs : 0 < s) (R : ℝ) :
+    ∃ D : ℕ → Device ℝ (α → Cp p),
+      (∀ t, Countable (D t).X) ∧ (∀ t, (D t).loc.supp ⊆ {0, s, -s}) ∧
+        ∀ {S : Scene} (F : Spectrum.Frame S) (x v : F.M), ‖v‖ = 1 → ∀ d ∈ Set.Icc 0 R,
+          stamp S p (F.site x) f + flown F D x v d
+            = digit F x f k (fun q => d * tent a b s ⟪v,q⟫) := by
   obtain ⟨j, hj⟩ := Wing.index p k (R * (s * (b - a) / 2))
   have gj := scale_pos p j
   obtain ⟨D, cnt, supp, eq⟩ :=

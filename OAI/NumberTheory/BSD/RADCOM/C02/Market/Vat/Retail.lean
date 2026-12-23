@@ -37,7 +37,7 @@ def retail (v : Flavor K) (x : XCfg D.S K α) : ℝ :=
 
 namespace Retail
 
-variable [TPM.Buckets] [Nonempty α] {x : XCfg D.S K α}
+variable [Nonempty α] {x : XCfg D.S K α}
 
 lemma cold (hx : x.Valid) (s : TPM.Sample B u .cold) :
     retail T .cold x = (coldRep s).price x :=

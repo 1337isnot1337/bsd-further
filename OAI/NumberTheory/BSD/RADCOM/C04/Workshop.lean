@@ -4,7 +4,7 @@ public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Factory
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enhanced
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Workshop.Seed
 import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldOK
@@ -124,7 +124,7 @@ end
 namespace Env
 variable {F K L : NF}
 
-variable [RecognitionAPI.{1}] [Enhanced] [BoxAPI]
+variable [RecognitionAPI.{1}] [Enhanced]
 variable {S : Sys M.scale (Tape.weight F)} [S.FullEA] {C : ℝ} (E : Env S C K)
 
 lemma cost_slot (hc : 0 < C) (d w B g) (hw : 0 ≤ w)
@@ -150,7 +150,7 @@ variable [IsGalois ℚ L] (hL : NF.imag ≤ L) (h : L ≤ K)
 
 abbrev sub : Env S C L := ⟨E.t, NF.fieldOK hL, h.trans E.le⟩
 
-omit [Enhanced] [BoxAPI] [S.FullEA] in
+omit [Enhanced] [S.FullEA] in
 lemma color_sub (v σ) :
     (E.sub hL h).color v (NF.restrictGal h σ) =
       (E.color v σ).comp (NF.incl h).toRingHom := by
@@ -172,7 +172,7 @@ lemma loc_slot {w} (ha : A.Bound 0)
     (E.sub hL h).beta_precise _ _ _ _ ht hb]
   apply E.monotone_project
   rw [node, E.color_sub]
-  exact BoxAPI.pull_box_field (NF.incl h).toRingHom (E.color v σ) A hl _ _ _
+  exact BoxLaws.pull_box_field (NF.incl h).toRingHom (E.color v σ) A hl _ _ _
 
 variable [AngleAPI.{1, 0}] [DigitAPI]
 
@@ -268,7 +268,7 @@ lemma fiber_price [E.T.Slots] (hc : 0 < C) : E.T.FiberPrice C :=
 end Env
 
 public theorem factory
-    [RecognitionAPI.{1}] [Enhanced] [BoxAPI] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [SeedThm]
+    [RecognitionAPI.{1}] [Enhanced] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [SeedThm]
     : Factory where
   get {F M C S} hc _ hs t {K} ok h := by
     let E : Env S C K := ⟨t, ok, h⟩

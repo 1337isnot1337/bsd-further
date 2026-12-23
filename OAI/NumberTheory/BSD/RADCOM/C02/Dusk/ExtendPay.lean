@@ -215,7 +215,7 @@ end ExtendPay
 
 open ExtendPay
 
-theorem pay_api [CellAPI] [RowAPI] : PayAPI where
+instance pay_api [CellAPI] [RowAPI] : PayAPI where
   pay F _ _ _ _ _ _ x f l k hl hk := by
     obtain ⟨m, a⟩ := approx hl
     obtain ⟨s, b⟩ := approx hk

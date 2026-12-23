@@ -333,11 +333,30 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13, C14 (stage, returns and ridges) and the C15 stage."
+echo "Expanding local proofs for unary covers, C02, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13, C14 (stage, returns and ridges) and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
   j = "OAI.NumberTheory.BSD.RADCOM.Join."
+  # The market, box, stamp and tape proofs use these C02 theorems directly. Three of them need no inputs.
+  n=split("TPM.ArchMotion Stamp.Shear.Estimate Stamp.FanBound", c02, " ")
+  for (i=1; i<=n; i++) expand[c02[i]]=closed[c02[i]]=1
+  n=split("TPM.Buckets Dusk.LegacyAPI Dusk.BoxCopyAPI Dusk.BoxPriceAPI Dusk.RealizeAPI Witt.BoxAPI " \
+    "Stamp.DigitMove Enlarge.Start C02.ProductiveService", c02, " ")
+  for (i=1; i<=n; i++) expand[c02[i]]=1
+  order["Rostrum.BrewService"] = ""
+  order["Rostrum.Backend"] = "Rostrum.BrewService RankCircuits.Spectrum.WAPI Dusk.DigitAPI Dusk.BranchAPI " \
+    "Witt.JetForceAPI Witt.JetRowAPI"
+  order["Rostrum.Panorama"] = "RankCircuits.PrismAPI RankCircuits.Spectrum.WAPI Dusk.DigitAPI Dusk.BranchAPI " \
+    "Fan.Density Rostrum.Supplied"
+  order["CT.SlideAPI"] = "Fan.Density Dusk.DigitAPI Dusk.BranchAPI"
+  order["Stamp.Transfer"] = "Stamp.SliceAPI"
+  order["Rays.Material"] = "Fan.Density Dusk.DigitAPI Dusk.BranchAPI Witt.RowAPI Witt.JetRowAPI Witt.DigitAPI " \
+    "Dusk.AskCopyAPI Dusk.AskCostAPI Dusk.PayAPI"
+  order["C02.Opening"] = "Sep.VictoryAPI CT.ArithmeticAPI Print.Goal Print.SaneGoal Stamp.Transfer Stamp.Readout " \
+    "Print.PaintLawsAPI Print.PaintDistAPI HW.AR.DisplAPI CT.Radio CT.LocalRays Graph.SampleGoal Enlarge.EnlargeAPI"
+  order["Tape.Approximation"] = "HW.AR.RecognitionAPI HW.AR.DisplAPI Witt.DigitAPI C02.LiftAPI C02.FestivalTheorem"
+  order["First.Factory"] = "HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.DigitAPI HW.AR.CutAPI HW.AR.AngleAPI First.SeedThm"
   expand["C06.Transfer.Sight"] = 1
   expand["C06.Transfer.Casting"] = 1
   expand["C06.Transfer.Foundation"] = 1
@@ -499,7 +518,7 @@ function omit(ref,    name) {
     dep[key,++arity[key]]=arg
   }
   if (key in expand) {
-    if (!arity[key] && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
+    if (!arity[key] && !(key in closed) && key!="C06.Transfer.Sight" && key!="C06.Transfer.UsePress" && key!="Deg.CompareCalls" \
         && key!="Trials.Rig.BuiltThm" && key!="C11.Moment.ProbeTheorem" \
         && key!="C11.Moment.ChamberTheorem" && key!="C09.Sky.MiddleService") exit 1
     if (++found[key]!=1) exit 1
@@ -516,6 +535,22 @@ function omit(ref,    name) {
     omit("PacketRF.Shortening")
   }
   if (key=="C13.OpenBank") omit("PacketRF.Shortening")
+  # The C02 theorems take only the inputs they use, fewer than the old interfaces took.
+  if (key=="Rostrum.Backend" || key=="Rays.Material") omit("Dusk.CellAPI")
+  if (key=="Rostrum.Panorama" || key=="CT.SlideAPI") {
+    omit("Dusk.PayAPI")
+    omit("Witt.RowAPI")
+    omit("Witt.JetRowAPI")
+  }
+  if (key=="Rostrum.Panorama" || key=="CT.SlideAPI" || key=="Rays.Material") omit("Dusk.ResidueAPI")
+  if (key=="Rays.Material" || key=="Tape.Approximation" || key=="First.Factory") omit("RankCircuits.PrismAPI")
+  if (key=="Tape.Approximation") {
+    omit("HW.AR.RescaleAPI.{(0 + 1)}")
+    omit("HW.G.ResetAPI")
+    omit("HW.AR.TransverseAPI.{(0 + 1)}")
+    omit("Graph.Service")
+    omit("C02.WindowsService")
+  }
   # The joint estimate uses the section lemmas directly.
   if (key=="C11.JointEI") omit("Deg.CompareGrade.{(0 + 1)}")
   # Pen.Laws extends Pen.Steps.
@@ -530,7 +565,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=97 || decks!=1 || changed!=22) exit 1 }
+END { if (removed!=109 || decks!=1 || changed!=31) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

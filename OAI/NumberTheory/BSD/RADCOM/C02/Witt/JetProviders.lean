@@ -251,7 +251,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Witt
 open OAI.NumberTheory.RankCircuits NumberField
 open scoped TensorProduct
 
-public theorem jetRowAPI [PrismAPI] : JetRowAPI where
+public instance jetRowAPI [PrismAPI] : JetRowAPI where
   length := jet_length
   increment σ q rs hrs _ _ := jet_increment σ q rs hrs
   conversion := conversion

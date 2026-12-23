@@ -196,7 +196,7 @@ private lemma errors (B : Box) {C G : ℝ} (hC : 1 ≤ C) (hG : 1 ≤ G)
     ring
 
 public theorem panorama
-    [PrismAPI] [WAPI] [DigitAPI] [BranchAPI] [BoxCopyAPI] [Density] (supply : Supplied)
+    [PrismAPI] [WAPI] [DigitAPI] [BranchAPI] [Density] (supply : Supplied)
     : Panorama := by
   obtain ⟨C, hC, hs⟩ := supply
   refine ⟨coeff C, by unfold coeff; linarith, ?_⟩

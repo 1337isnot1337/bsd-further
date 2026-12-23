@@ -92,7 +92,7 @@ def observe (v : Flavor K) (x : XCfg D.S K α) : ℕ → TPM.Sample B u v → B.
   | .fin _ => fun _ s _ => (hotRep s).price x
   | .arch _ => fun n _ i => high standard n i.2 x
 
-lemma drip [Nonempty α] [TPM.Buckets] (v : Flavor K) {x : XCfg D.S K α} (hx : x.Valid) :
+lemma drip [Nonempty α] (v : Flavor K) {x : XCfg D.S K α} (hx : x.Valid) :
     Drip T v (observe v x) (retail T v x) := by
   cases v with
   | cold => exact .on_sample T ((Frost.bounded _ hx).comp coldRep)

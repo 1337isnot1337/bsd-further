@@ -24,7 +24,7 @@ variable {K : Type} [Field K] [NumberField K]
 variable {D : Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+}
 
 section
-variable (T : TPM.Table B u) [TPM.Buckets]
+variable (T : TPM.Table B u)
 
 def system : Costs D.S K where
   cost := retail T
@@ -69,13 +69,13 @@ def complete (l : Lift B u) (hl : l.Good) : Brew T l where
 end
 
 /-- The finite-place prices of the system are the averages of the sample prices. -/
-public theorem realized [TPM.Buckets] (T : TPM.Table B u) :
+public theorem realized (T : TPM.Table B u) :
     ∃ C : XCfg.Costs D.S K, ∀ (v : FinPlace K)
       {α : Type} [Finite α] [Nonempty α] (x : XCfg D.S K α),
       C.cost (.fin v) x = (T.mean (.fin v)).avg fun s => (hotRep s).price x :=
   ⟨system T, fun _ _ _ _ _ => rfl⟩
 
-public theorem provide [TPM.Buckets] : BrewService :=
+public theorem provide : BrewService :=
   fun T l hl => ⟨complete T l hl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery

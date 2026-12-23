@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Normalization
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear
+import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Shear.Book
 import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
 
 @[expose] public noncomputable section
@@ -97,8 +98,8 @@ lemma fees {G : Type*} [AddCommGroup G] [PartialOrder G] [IsOrderedAddMonoid G]
     add_assoc, ← WithBot.coe_add, neg_add_cancel, WithBot.coe_zero, add_zero,
     add_assoc y, ← WithBot.coe_add, add_assoc y, ← WithBot.coe_add]
 
-lemma cheaper_pair [Estimate] [CharZero K] [Nonempty R]
-    (na : ¬ C.arch) {g : Gen K (R × A)} (hb : 0 ≤ b)
+lemma cheaper_pair [CharZero K] [Nonempty R]
+    (na : ¬ C.arch) {g : Gen K (R × A)}
     (close : Gen.Close C g (Gen.wire K _ 0) b)
     {dir : Plane} (unit : ‖dir‖ = 1) {J H : ℝ} (hJ : 0 < J) (h : J ≤ H) :
     let x t := Gen.contract dir t (Gen.wire K R 0) g
@@ -109,7 +110,7 @@ lemma cheaper_pair [Estimate] [CharZero K] [Nonempty R]
   have e : ‖cloud 1 (-dir)‖ = 1 := by simp [cloud, unit]
   constructor <;> intro P z
   all_goals
-    have p := Estimate.bound na P (z.sep.map (cloud 1)) (z.hs.map _) hb
+    have p := estimate P na (z.sep.map (cloud 1)) (z.hs.map _)
       (mobile_columns na close z) e hJ h
     rw [q_pin P dir _ z close.fwd.left, q_pin P dir _ z close.fwd.left] at p
     rw [← fees]
@@ -180,8 +181,6 @@ lemma adj_le (hJ : 0 < J) (hH : 0 < H) (c : ℝ)
   apply le_of_eq
   unfold adj; simp only [ticket]; abel
 
-variable [Shear.Estimate]
-
 lemma shear (hJ : 0 < J) (h : J ≤ H) :
     g.adj F H ≤ g.adj F J ∧ g.adj F J ≤ g.adj F H + 8*g.b^2/J := by
   constructor
@@ -189,7 +188,7 @@ lemma shear (hJ : 0 < J) (h : J ≤ H) :
     rw [← add_zero (g.adj F J)]
     apply g.adj_le F (hJ.trans_le h) hJ
     filter_upwards [g.close c hc] with i p
-    exact (Shear.cheaper_pair (S.na i) (g.nonneg.trans hc.le) p D.unit hJ h).1
+    exact (Shear.cheaper_pair (S.na i) p D.unit hJ h).1
   · have t : Tendsto (fun c => g.adj F H + 8*c^2/J) (𝓝[>] g.b) (𝓝 (g.adj F H + 8*g.b^2/J)) :=
       tendsto_const_nhds.add ((tendsto_const_nhds.mul (tendsto_nhdsWithin_of_tendsto_nhds
         tendsto_id |>.pow 2)).div_const J)
@@ -197,11 +196,10 @@ lemma shear (hJ : 0 < J) (h : J ≤ H) :
     filter_upwards [self_mem_nhdsWithin] with c (hc : g.b < c)
     apply g.adj_le F hJ (hJ.trans_le h)
     filter_upwards [g.close c hc] with i p
-    exact (Shear.cheaper_pair (S.na i) (g.nonneg.trans hc.le) p D.unit hJ h).2
+    exact (Shear.cheaper_pair (S.na i) p D.unit hJ h).2
 
 def limit : ℝ := limUnder atTop (g.adj F)
 
-omit [Shear.Estimate] in
 lemma tendsto_helper {u : ℝ → ℝ} {b : ℝ} (anti' : ∀ x, 0 < x → ∀ y, x ≤ y → u y ≤ u x)
     (lower : ∀ x, 0 < x → b ≤ u x) :
     Tendsto u atTop (𝓝 (limUnder atTop u)) := by
