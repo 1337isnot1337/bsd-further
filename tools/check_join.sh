@@ -333,7 +333,7 @@ END {
 }
 ' "$work/packets" > "$work/bank"
 # Derive each new list of inputs from the old providers. Reject extra or missing inputs.
-echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13, C14 (returns and ridges) and the C15 stage."
+echo "Expanding local proofs for unary covers, C06, the C09 volume laws, C07 (batch, raw proof and crossing), C11 (stage and moments), C13, C14 (stage, returns and ridges) and the C15 stage."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -428,6 +428,12 @@ BEGIN {
   n=split("Detect.EchoTheory Detect.Readout Detect.Interference Detect.Resonance OneTag RidgePack " \
     "Drum.LiftBound", ridge, " ")
   for (i=1; i<=n; i++) expand["C14." ridge[i]]=1
+  # The stage exit uses its climb, cliff and beacon theorems directly.
+  n=split("Terrain.Shale Terrain.Climb Beacon.JetBeacon Beacon.Lit Beacon.Arch Beacon.Flame " \
+    "Beacon.Seeds Beacon.Stabilize", stage, " ")
+  for (i=1; i<=n; i++) expand["C14." stage[i]]=1
+  order["C14.StageExit"] = "C14.Duo.API C14.Duo.Advance Sheet.BackAPI C14.PacketAPI C14.DrumAPI " \
+    "Coh.BackLocal C14.Stage.Shelf Coh.Book.EncAPI Coh.Affordable.API JetRowThm PeakAPI JetLaw"
   order["Mix.ReturnsThm"] = "Sheet.BackAPI Coh.Book.EncAPI C14.StageExit C14.Simultaneous C14.Collision " \
     "Coh.BackLocal Mix.PacketAPI LitMult.Arithmetic C14.Detect.Kernel Coh.HWallsAPI WallDetTheory " \
     "Mix.MarkerAPI Coh.JetShortenAPI Mix.ShearAPI"
@@ -524,7 +530,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=89 || decks!=1 || changed!=21) exit 1 }
+END { if (removed!=97 || decks!=1 || changed!=22) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
