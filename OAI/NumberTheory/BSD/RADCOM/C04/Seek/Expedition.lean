@@ -3,6 +3,10 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Target
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Launch
+public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
+public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.LaunchProof
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.NavigateProof
 
 /-!
 # From input sequence to initial decks
@@ -79,7 +83,7 @@ private lemma exists_depth (E : Curve) (g : ℕ) :
   · exact_mod_cast (show Module.finrank ℚ (E.packetField (d n)) ≤ n from
       Nat.findGreatest_spec h.1 h.2)
 
-lemma reduce [Launch] (p : ℕ → Input E g)
+lemma reduce [AngleAPI.{1,0}] (p : ℕ → Input E g)
     (R W C : ℝ) (hR : 1 ≤ R) (hW : 1 ≤ W)
     (hp : ∀ᶠ n in hyperfilter ℕ, (p n).Ok R W C (torStage g n))
     (ε : SeekIdx g → ℝ) (hε : ∀ i, 0 < ε i)
@@ -101,7 +105,7 @@ lemma reduce [Launch] (p : ℕ → Input E g)
       ∃ a : Plan (s n), (s n).Basic →
         ∀ j, ((s n).play j).Ready → ((s n).play j).Starts a (ε (j,n) / 2) := by
     by_cases h : (s n).Basic
-    · obtain ⟨a, ha⟩ := Launch.prepare (s n) h (fun j => ε (j,n) / 2)
+    · obtain ⟨a, ha⟩ := h.prepare (fun j => ε (j,n) / 2)
         (fun _ => half_pos (hε _))
       exact ⟨a, fun _ => ha⟩
     · exact ⟨Classical.ofNonempty, fun hh => (h hh).elim⟩
@@ -142,7 +146,7 @@ omit h in
 lemma nLarge : Tendsto (fun i : SeekIdx g => N i.2) (seekFilter g) atTop :=
   (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 4)).comp tendsto_snd_findUF
 
-lemma route [Navigate] {f : Target E g} (hf : f.Allowed e.W) :
+lemma route [AngleAPI.{1,0}] [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
     ∀ᶠ i in seekFilter g,
       (∀ t, f.β e.W i.2 t ∈ Set.Icc (1 / (i.2:ℝ)) (2 * i.2)) ∧
       (e.play i).Route (f.β e.W i.2) (e.panel f i) := by
@@ -150,9 +154,9 @@ lemma route [Navigate] {f : Target E g} (hf : f.Allowed e.W) :
     eventually_all.mpr fun t => high.eventually (eventually_ge_atTop _)
   filter_upwards [h.ready, h.starts, h.fits hf, bound] with i hr hs hfit hb
   exact ⟨hf.beta_bounds h.wpos hr.pos hb,
-    Navigate.route (e.play i) hr (e.deck i) hs.ok hs.tor f hf hfit hb⟩
+    hr.route hs.ok hs.tor hf hfit hb⟩
 
-lemma sound [Navigate] {f : Target E g} (hf : f.Allowed e.W) :
+lemma sound [AngleAPI.{1,0}] [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
     ∀ᶠ i in seekFilter g, (e.play i).Sound (e.panel f i) := by
   refine (h.route hf).mono fun i hi => ?_
   generalize e.panel f i = p at hi ⊢

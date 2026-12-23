@@ -1,14 +1,15 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.RankCircuits.Place.Wild
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Price
 public import OAI.NumberTheory.RankCircuits.Place.API
+import OAI.NumberTheory.RankCircuits.Place.Wild
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 open First OAI.NumberTheory.RankCircuits Filter OAI.NumberTheory.HeckeWeil
 
 /-- Field overhead for the packet tower grows at most linearly in k. -/
-public theorem packet_fieldLog [PacketFields] (E : Curve)
+public theorem packet_fieldLog (E : Curve)
     : ∃ C : ℝ, ∀ k, fieldLog (E.packetField k) ≤ C * (1 + k) := by
   classical
   let s := (mem_cofinite.mp E.eventually_pgood).toFinset
@@ -23,7 +24,7 @@ public theorem packet_fieldLog [PacketFields] (E : Curve)
       unfold absDeg
       apply Real.log_le_log
       · exact Nat.cast_pos.mpr Module.finrank_pos
-      · exact_mod_cast PacketFields.degree E k
+      · exact_mod_cast E.packetField_degree k
     rw [Real.log_pow] at this
     push_cast at this
     exact this

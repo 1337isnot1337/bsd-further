@@ -193,16 +193,27 @@ private theorem one_sector
 
 end
 
-public theorem provide_transfer : Transfer := by
-  constructor
-  intro _ ι κ U _ k K hK A B G hn Λ C S ε hε height L R _ _ c hc d hd p hp
-  have good := good_right S hd ε hε height
+/-- Height and local transfer for any compatible pairing. -/
+public theorem transfers_of_paired
+    [FlagTheory.{1}]
+    {ι κ : Type} (U : Ultrafilter ι) [FreeUl U]
+    (k : ι → κ) (K : κ → NF)
+    (hK : Tendsto (fun i => K (k i)) U atTop) (A B : ∀ n, Arith.{1} (Tape.weight (K n)))
+    (G : ∀ n, (A n).X → (B n).X) (hn : ∀ᶠ i in U, (A (k i)).MapsHN (B (k i)) (G (k i)))
+    (Λ : ι → ℝ) (C : ∀ i, (B (k i)).L) (sound : (liftTrial U k A B G Λ C).Sound)
+    (ε : ι → ℝ)
+    (hε : Tendsto ε U (𝓝 0)) (height : ∀ᶠ i in U, (B (k i)).ht (C i) ≤ ↑(ε i * Λ i * len (C i) : ℝ))
+    {L R : Type 1} [RankLat L] [RankLat R]
+    (c : (liftTrial U k A B G Λ C).LeftCone L) (hc : Function.Surjective c.lim)
+    (d : (liftTrial U k A B G Λ C).RightCone R) (hd : Function.Surjective d.lim)
+    (p : Pairing L R) (hp : (liftTrial U k A B G Λ C).Paired c d p)
+    : p.Transfers (c.relax fun i => (A (k i)).eht)
+      (d.relax fun i => (B (k i)).restrictedCost (Λ i) (C i)) (c.delta fun i => (A (k i)).delta)
+      (d.delta fun i => (B (k i)).restrictedDelta (Λ i) (C i)) := by
+  have good := good_right sound hd ε hε height
   have one (q : Nat.Primes) (D : NF) (s : Sector D (some q)) :=
-    one_sector S hn s (hK.eventually (eventually_ge_atTop _)) hc hd p hp good
-  refine ⟨
-    good,
-    (one (Classical.ofNonempty) (Classical.ofNonempty) (Classical.ofNonempty)).1,
-    fun q D s => (one q D s).2
-  ⟩
+    one_sector sound hn s (hK.eventually (eventually_ge_atTop _)) hc hd p hp good
+  exact ⟨good, (one (Classical.ofNonempty) (Classical.ofNonempty) (Classical.ofNonempty)).1,
+    fun q D s => (one q D s).2⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Lift

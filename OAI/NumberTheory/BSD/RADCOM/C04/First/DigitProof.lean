@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-import OAI.NumberTheory.HeckeWeil.AR.Sun
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+import OAI.NumberTheory.HeckeWeil.AR.Sun
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Generation
 
@@ -193,7 +193,7 @@ lemma witness (d : Dim T.M) (p : Nat.Primes) (hp : Unram T.K p)
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (hx i))
         (mul_nonneg (sub_nonneg.mpr hab.le) hw)
 
-lemma all_radices : T.Radices := by
+public theorem radices_of_seed : T.Radices := by
   have := T.pcIndependent_of_fill Seed.pcut_fill
   have := T.radixLaws
   refine ⟨?_, ?_, ?_, ?_, T.witness⟩
@@ -211,9 +211,7 @@ lemma all_radices : T.Radices := by
     refine le_antisymm ?_ ((T.arith d w).arith.nonneg _)
     simpa using Jet.height_le (T.arith d w) zero_le_one hu.cap 0 fun t ht ht' =>
       (by rw [hu.cut_at ⟨ht,ht'⟩, T.ht_pcut, mul_zero, WithTop.coe_zero])
-end
 
-public theorem digitStage [AngleAPI.{1, 0}] : DigitStage where
-  digit T _ _ _ := T.all_radices
+end
 
 end OAI.NumberTheory.BSD.RADCOM.First

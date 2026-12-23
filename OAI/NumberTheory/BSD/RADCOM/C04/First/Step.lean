@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.First.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Rules
 
 /-!
-# Koszul cost inequality
+# Steps along radices
 -/
 
 @[expose] public section
@@ -34,28 +34,5 @@ structure TwoStep (p q : Nat.Primes) (s : ℝ) {w''} (x : T.L d w) (y : T.L d w'
   qyz : T.Step q s y z
 
 end
-
-class Koszul : Prop where
-  concave
-    {ι : Type} {U : Ultrafilter ι} {T : ι → First} {d : ∀ i, Dim (T i).M}
-    (hT : ∀ᶠ i in U, (T i).Valid)
-    {p q} (hpq : p ≠ q)
-    {s : ℝ} (hs : 0 ≤ s)
-    {w w' w'' : ℝ} (hw : 0 ≤ w) (hw' : w + s = w') (hw'' : w' + s = w'')
-    {x : ∀ i, (T i).L (d i) w} {y : ∀ i, (T i).L (d i) w'} {z : ∀ i, (T i).L (d i) w''}
-    (hstep : ∀ᶠ i in U, (T i).TwoStep p q s (x i) (y i) (z i))
-    : fee U T x + fee U T z ≤ 2 * fee U T y
-  split
-    {ι : Type} {U : Ultrafilter ι} {T : ι → First} {d : ∀ i, Dim (T i).M}
-    (hT : ∀ᶠ i in U, (T i).Valid)
-    {p q} (hpq : p ≠ q)
-    {s : ℝ} (hs : 0 ≤ s)
-    {w w' w'' : ℝ} (hw : 0 ≤ w) (hw' : w + s = w') (hw'' : w' + s = w'')
-    {x : ∀ i, (T i).L (d i) w} {y : ∀ i, (T i).L (d i) w'} {z : ∀ i, (T i).L (d i) w''}
-    (hstep : ∀ᶠ i in U, (T i).TwoStep p q s (x i) (y i) (z i))
-    {a b : ∀ i, (T i).L (d i) w}
-    (hab : ∀ᶠ i in U, a i ⊔ b i = x i) (hp : ∀ᶠ i in U, (T i).Fork p s (a i) (b i) (y i))
-    (hq : ∀ᶠ i in U, (T i).Fork q s (a i) (b i) (y i))
-    : fee U T a + fee U T b + fee U T z ≤ 2 * fee U T y + fee U T (fun i => a i ⊓ b i)
 
 end OAI.NumberTheory.BSD.RADCOM.First

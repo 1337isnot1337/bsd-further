@@ -39,13 +39,3 @@ structure LateKernels (T : W.C.Radial) (P : GoodSet) (c : ℝ) (K : Box → ℝ 
         (W.place p).spec (B.lowDepth p s) (T.obj (w+s)) (K B (w+s))
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Table
-
-namespace OAI.NumberTheory.BSD.RADCOM
-
-class SlotCompletion : Prop where
-  exists_rf
-    {W : Coh} [W.Here] [W.FormComplete] [W.TorComplete]
-    {T : W.C.Radial} {P : GoodSet} {c : ℝ} {K : Box → ℝ → W.G.Cut} (h : T.LateKernels P c K)
-    : ∃ F : W.C.RF, F.IsRF P ∧ F.tape = T ∧ F.Bound c ∧ ∀ B, ∀ᶠ w in atTop, F.evalKer B w = K B w
-
-end OAI.NumberTheory.BSD.RADCOM

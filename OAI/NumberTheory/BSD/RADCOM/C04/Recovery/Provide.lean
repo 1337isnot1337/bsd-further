@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Theorem
-public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Criterion
+public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Hamper
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Full
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Diagonal
 import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Unpack
@@ -100,7 +101,7 @@ lemma gridBound [SlotTheory] :
 
 end
 
-lemma full [SlotTheory] [Diagonal.Criterion] : H.recover.Full s 1 (2 + 4*C) where
+lemma full [SlotTheory] [JetLaw] : H.recover.Full s 1 (2 + 4*C) where
   toBasic := h.basic
   K_nonneg := by have := h.nonneg; positivity
   priceBound := by
@@ -110,8 +111,10 @@ lemma full [SlotTheory] [Diagonal.Criterion] : H.recover.Full s 1 (2 + 4*C) wher
 
 end Hamper.Valid
 
-public theorem provide [SlotTheory] [Diagonal.Criterion] : Theorem where
-  recover {_} _ {_} _ {_ H C} h :=
-    ⟨H.recover, rfl, 2 + 4 * C, (h ∅).full.K_nonneg, fun s => (h s).full⟩
+/-- A valid family of hampers gives full packet systems, with one constant for all axes. -/
+public theorem exists_full [SlotTheory] [JetLaw] {H : Hamper W Ps E} (h : H.Family C) :
+    ∃ q : PacketRF W Ps E,
+      q.toWallRep = H.toWallRep ∧ ∃ K, 0 ≤ K ∧ ∀ s, (q.shift (- HMat.diagId s)).Full s 1 K :=
+  ⟨H.recover, rfl, 2 + 4 * C, (h ∅).full.K_nonneg, fun s => (h s).full⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Recovery

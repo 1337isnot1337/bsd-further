@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.LaunchBasic
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Calibration
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Screen
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
 
 /-!
 # Asymptotic specialization comparison on initial pages
@@ -110,7 +111,7 @@ private lemma loss (hs : s.Valid W k) :
   · rw [p.drop_red_full (h.unram hv) h.width.le hw wide, T.len_iSup_slot _ (hs.mass.trans hw)]
     exact hC v (h.unram hv) α
 
-theorem eventually_close [Curve.PacketFields] (hs : s.Valid W k) {ε : ℝ} (hε : 0 < ε)
+theorem eventually_close (hs : s.Valid W k) {ε : ℝ} (hε : 0 < ε)
     : ∀ᶠ q in cofinite, E.PGood q ∧
         ∀ (v : OAI.NumberTheory.RankCircuits.FinEmb T.big q) {s' α}, Coupling p W R k ⟨q,v⟩ s s' α →
           Close (p.A W) ⟨q,v⟩ ((p.tuner W R).sim s) ((p.tuner W R).sim s') α ε := by

@@ -1,11 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Stages
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineThm
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 import OAI.NumberTheory.BSD.RADCOM.ST.SectorChebot
 import OAI.NumberTheory.RankCircuits.Place.API
+import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineProof
 
 /-!
 # Maximal rank of first packets
@@ -198,7 +198,7 @@ lemma paid (hw : 0 < w) : C04.Engine.Paid T.enginePlaces d.ratio w len (T.slot d
   periods := T.periods d hw.le
   pays := T.pays d hw
 
-variable [EngineThm.{1, 0}] [LogChebot]
+variable [LogChebot]
 
 lemma max_rank (hw : 0 ≤ w)
     (B : ι → Box) (g : ι → T.Color)
@@ -211,15 +211,16 @@ lemma max_rank (hw : 0 ≤ w)
     refine le_antisymm ((len_mono le_top).trans_eq ?_) (len_nonneg _)
     rw [len_top, T.total_eq d hw, mul_zero, mul_zero]
   · rw [← T.card_color, ← Finset.sup_univ_eq_iSup]
-    exact EngineThm.full T.windows (T.paid d hw') B g h
+    exact (T.paid d hw').full T.windows B g h
 
-omit [EngineThm.{1, 0}] [LogChebot] [AngleAPI.{1, 0}] [T.Seed] in
+omit [LogChebot] [AngleAPI.{1, 0}] [T.Seed] in
 lemma usable_le {B : Box} (hw : B.mass ≤ w) : B.mass ≤ OAI.NumberTheory.HeckeWeil.absDeg T.K * w := by
   rw [← T.card_color]
   exact hw.trans (le_mul_of_one_le_left (B.mass_nonneg.trans hw)
     (Nat.one_le_cast.mpr Fintype.card_pos))
 
-lemma slots_seed : T.Slots := by
+/-- Tapes have packets of maximal rank. -/
+public theorem slots_of_seed : T.Slots := by
   obtain ⟨p,hp⟩ := (cofinite_unram T.K).exists
   refine ⟨fun d _ hw _ _ h => T.slot_mono_seed d p hp hw h, ?_,
     fun d _ hw _ _ => T.max_rank d hw, ?_⟩
@@ -234,9 +235,5 @@ lemma slots_seed : T.Slots := by
     rw [T.max_rank d h0 _ _ (fun _ _ h _ => hs.disj h), hs.sum_withBand_mass,
       min_eq_right (T.usable_le hw)]
     exact Seed.len_slot_le d h0 B g
-
-public theorem slotStage : SlotStage where
-  slots T _ := T.slots_seed
-  localData T _ _ := T.local_of_seed
 
 end OAI.NumberTheory.BSD.RADCOM.First

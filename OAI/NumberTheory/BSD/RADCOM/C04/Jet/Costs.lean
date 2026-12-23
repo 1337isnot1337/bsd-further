@@ -63,7 +63,4 @@ structure Covers (C : ℝ) (t : Tariff E) : Prop where
     {i ρ a} (h : Setup U p i C ρ a)
     : UnaryCosts t (X.arena ρ) a (root p X) (shoot p X i)
 
-class CostsAPI : Prop where
-  tariff (E : Curve) {C : ℝ} (hC : 0 < C) : ∃ t : Tariff E, Covers C t
-
 end OAI.NumberTheory.BSD.RADCOM.Jet

@@ -50,12 +50,4 @@ structure Found (W : ℝ) (ε : SeekIdx g → ℝ) (c : ∀ i : SeekIdx g, (p i.
   scale : ∀ᶠ i in seekFilter g, 1 ≤ lam i.2 i.1
   height : ∀ᶠ i in seekFilter g, (p i.2).B.ht (c i) ≤ ↑(ε i * lam i.2 i.1 * len (c i) : ℝ)
 
-class FoundAPI : Prop where
-  find
-    {E : Curve} {g : ℕ} (p : ℕ → Input E g)
-    (R W C : ℝ)
-    (hR : 1 ≤ R) (hW : 1 ≤ W) (hp : ∀ᶠ n in hyperfilter ℕ, (p n).Ok R W C (torStage g n))
-    (ε : SeekIdx g → ℝ) (hε : ∀ i, 0 < ε i)
-    : ∃ c, Found p W ε c
-
 end OAI.NumberTheory.BSD.RADCOM.Find

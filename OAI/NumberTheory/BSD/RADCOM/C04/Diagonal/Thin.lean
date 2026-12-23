@@ -1,8 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Gain
+public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Move
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Arc
+import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.ArcProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Contacts
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import Mathlib.Tactic.LinearCombination
@@ -25,6 +27,15 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Kite
 open Sheet OAI.NumberTheory.HeckeWeil.AR Set Filter
 
+/--
+Estimated gain at a triple, given ambient rank r and partial
+rank x.
+-/
+@[expose] public def award (S : GoodSet) (B : Box) (a : ℝ) (t : Step) {E : Curve} (P Q R : E.Point KB) (r x : ℝ)
+    : ℝ :=
+  t.gain (B.nuLo * a * (fee S P Q).deg) (B.nuLo * a * (fee S P R).deg)
+    (B.nuLo * a * (fee S Q R).deg) r x
+
 variable
   {W : Coh} [W.Zonal]
   {E : Curve} {Ps S : GoodSet} {B : Box} {a : ℝ} {K : Kite W E} (h : K.Laws Ps B a)
@@ -41,10 +52,8 @@ private theorem arcLaw (Z : Slice W) (hz : Z.Laws K.amb) (hp : P ∈ E.labels)
     rw [hz.rate (h.reg_base _) (h.reg_gp _ hp _) hx, ← vol, h.vol_gp _ hp]
     ring
 
-variable [Accounts] [ArcTheory]
 include hw
 
-omit [Accounts] in
 private theorem first_loc
     (hp : P ∈ E.labels) (hq : Q ∈ E.labels)
     {D} (hd : W.Reg K.amb D) (hl : K.gp g a P t.y ≤ D) (hu : D ≤ K.gp g a P (t.y - t.s))
@@ -57,7 +66,7 @@ private theorem first_loc
   let Z : Slice W := ⟨some p, F, s, B.nuLo * a * l⟩
   have hd' : 0 < Z.d := mul_pos (mul_pos B.nuLo_pos h.apos) hpos
   refine ⟨_, hd', ?_⟩
-  have hz := ArcTheory.laws (Z := Z) h.bundle hd'
+  have hz := Z.laws K.amb hd'
   have line := hz.line (h.reg_base g)
   change _ ≤ Z.reward ..
   rw [hz.reward hd (h.reg_gp _ hq _), hs]
@@ -68,7 +77,7 @@ private theorem first_loc
     rcases le_or_gt u v with le | lt
     · exact inf_le_left.trans ((line.anti hu hv le).trans le_sup_left)
     exact hz.sub (h.reg_gp _ hp _) (h.reg_gp _ hq _) hv.1 lt hu.2
-      (ArcTheory.contact h g hp hq (sub_nonneg.mpr hu.2) (by linear_combination hw) (sub_pos.mpr lt)
+      (h.grade_contact g hp hq (sub_nonneg.mpr hu.2) (by linear_combination hw) (sub_pos.mpr lt)
         hpos rfl hp0 s hp' hq' he)
   have hn := mul_nonneg hz.pos.le (h.mass_nonneg g)
   refine le_trans ?_
@@ -80,7 +89,6 @@ private theorem first_loc
     simp [Slice.scale, Slice.wt, Z]; ring]
   linear_combination (t.s^2/2)*hn
 
-omit [Accounts] in
 private theorem second_loc
     (hS : S ≤ Ps) (hp : P ∈ E.labels) (hr : R ∈ E.labels)
     {X} (hx : W.Reg K.amb X)
@@ -98,8 +106,8 @@ private theorem second_loc
   let Z : Slice W := ⟨some p, F, s, (v - 3 * t.s) * (B.nuLo * a * l)⟩
   have hz : 0 < Z.d := mul_pos hd (mul_pos hn hl)
   rw [mul_assoc, mul_assoc (v - 3 * t.s), mul_comm]
-  refine Slice.claim Z hz (((ArcTheory.laws h.bundle hz).mono hx (h.reg_gp _ hp _) hu).trans ?_)
-  exact ArcTheory.contact h g hp hr t.spos.le (by linear_combination hw + a*t.sq_le + a*hv) hd hl
+  refine Slice.claim Z hz (((Z.laws K.amb hz).mono hx (h.reg_gp _ hp _) hu).trans ?_)
+  exact h.grade_contact g hp hr t.spos.le (by linear_combination hw + a*t.sq_le + a*hv) hd hl
     rfl (hS hp0) s hp' hr' he
 
 private theorem second
@@ -126,7 +134,8 @@ private theorem second
     · exact second_loc h hw hS k.qmem k.rmem hx hq (sub_le_self _ t.spos.le)
     · exact second_loc h hw hS k.pmem k.rmem hx hp le_rfl
 
-private theorem thin (hS : S ≤ Ps) (R : E.Point KB)
+/-- Gain inequality on a thin age grade. -/
+public theorem thin_gain (hS : S ≤ Ps) (R : E.Point KB)
     : ∃ c : ℝ, ∀ P Q,
       Triple S P Q R
         → ∀ D,
@@ -171,9 +180,5 @@ private theorem thin (hS : S ≤ Ps) (R : E.Point KB)
   unfold loss at h1 h2
   linear_combination h1 + h2 + hfloor _ (hd.sup hy)
     + hfloor _ ((hd.inf hy).inf hm) + hfloor _ ((hd.inf hy).sup hm)
-
-omit h hw in
-public theorem provideThinGain : ThinGain where
-  bound h _ hS _ _ hw := thin h hw hS
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Kite

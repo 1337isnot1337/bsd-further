@@ -129,7 +129,7 @@ lemma dyad_rate (ha : 0 < a) (hk : 0 < k) :
   apply mul_le_mul_of_nonneg_left _ (pitch_pos k ha).le
   push_cast; nlinarith
 
-variable [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul]
+variable [GeometryAPI] [JetRowThm] [RowSplitThm] [AngleAPI.{1, 0}]
 
 lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Unary k B a P d β w := by
@@ -148,8 +148,6 @@ lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
   unfold UnaryCharge
   rw [G.rank, inf_comm, G.run_piece R _ hw', hD, ← height_vlabel P' (c := c)]
   exact hw G
-
-variable [AngleAPI.{1, 0}]
 
 lemma menu_grid (ceil : Ceiling E C D) (k : ℕ) (B : Box) (a : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Grid k B a β w := by
@@ -225,11 +223,11 @@ lemma covers (ceil : Ceiling E C D) : Covers C (menu E C D) where
 
 end Bargain
 
-public theorem costsAPI
-    [GeometryAPI] [JetRowThm] [RowSplitThm] [Curve.PacketFields] [Koszul] [AngleAPI.{1, 0}]
-    : CostsAPI where
-  tariff E {C} _ := by
-    obtain ⟨D, h⟩ := exists_ceiling E C
-    exact ⟨_, Bargain.covers h⟩
+/-- One tariff covers all worlds with a given price constant. -/
+public theorem exists_tariff
+    [GeometryAPI] [JetRowThm] [RowSplitThm] [AngleAPI.{1, 0}] (E : Curve) (C : ℝ) :
+    ∃ t : Tariff E, Covers C t := by
+  obtain ⟨D, h⟩ := exists_ceiling E C
+  exact ⟨_, Bargain.covers h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

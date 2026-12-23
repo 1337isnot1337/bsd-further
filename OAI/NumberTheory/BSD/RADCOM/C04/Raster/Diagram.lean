@@ -85,8 +85,6 @@ private lemma dye_empty (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E) :
   rw [Mask.coef_empty]
   exact (h.valid i).geo.level_zero_self hw _ (named_horiz (fun _ => (s.E.rational _).zero_mem))
 
-variable [ProjectionAPI]
-
 lemma digit_read (q : Nat.Primes) {t : ℝ} (ht : 0 ≤ t) :
     (s.arena x).digit q t =
       h.take (fun i => (s.tape i).pcut (h.page i).dim q t (s.p.w x)) :=
@@ -139,7 +137,7 @@ lemma span : s.p.span x v = h.r.a j := by rw [← hf.row, h.span_row]
 
 lemma span_page (i) : (h.page i).span j = s.p.span x v := by rw [h.span, hf.span]
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
 lemma shoot (hw : B.mass ≤ s.p.w x) (hp : P ∈ s.E.labels) (hb : 0 < β) :
     (s.D.shoot x v).cone P β B = h.take (h.cone j P β B) :=
@@ -178,7 +176,7 @@ lemma focus (hx : s.p.Live s.E x) (hv : Probe s.p.axes v) :
 
 open QMat
 
-variable [GeometryAPI] [ProjectionAPI] {P Q : s.Pt}
+variable [GeometryAPI] {P Q : s.Pt}
 
 lemma pair_swatch (hx : s.p.Live s.E x) (hw : B.mass ≤ s.p.w x) (c : FA.Color s.E k)
     {i j : s.Ax} (hij : i ≠ j) (hp : P ∈ fieldLabels s.E k) (hq : Q ∈ fieldLabels s.E k)

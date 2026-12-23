@@ -117,8 +117,7 @@ lemma Sim.score_mono {a f : Sim E g} (box : a.box ≤ f.box) (coeff : f.c ≤ a.
 
 namespace Stage.Basic
 
-variable
-  {s : Stage E g} (h : s.Basic)
+variable {s : Stage E g} (h : s.Basic)
   {a f : Sim E g} (ha : a.Valid s.W s.k) (hf : f.Valid s.W s.k) (box : a.box ≤ f.box)
   (color : a.color.colors ⊆ f.color.colors) (labels : ∀ i, 0 < f.c i → f.P i = a.P i)
 include h ha hf box color labels

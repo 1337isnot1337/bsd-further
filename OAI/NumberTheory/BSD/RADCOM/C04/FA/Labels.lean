@@ -63,6 +63,4 @@ theorem gal_labels (g : Gal(KB/ℚ)) {P} (h : P ∈ E.labels) : E.gal g P ∈ E.
 instance : Infinite E.labels := by
   exact Infinite.of_injective _ (AddSubgroup.inclusion_injective E.dyadic_labels)
 
-variable [PacketFields]
-
 end OAI.NumberTheory.BSD.RADCOM.Curve

@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Period
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM
-open Coh Completion
+open Coh Completion Filter
 
 private theorem isRF [SlotTheory] {W : Coh} [W.Here] [W.FormComplete] [W.TorComplete] (s : Seed W)
     : s.rf.IsRF s.P where
@@ -22,10 +22,13 @@ private theorem isRF [SlotTheory] {W : Coh} [W.Here] [W.FormComplete] [W.TorComp
   crossing {_} hp {_} hd {_ _} align := s.rf_crossing hp hd align
   full := s.rf_full
 
-public theorem slotCompletion [SlotTheory] : SlotCompletion where
-  exists_rf {W} _ _ _ {T P c K} h := by
-    obtain ⟨a, ha, b, hb, ab⟩ := P.exists_pair
-    let s : Seed W := ⟨T, P, c, K, h, a, b, ha, hb, ab⟩
-    exact ⟨s.rf, isRF s, rfl, s.bound, fun B ↦ (s.late B).mono fun _ ↦ Seed.evalKer⟩
+/-- Late kernels are the kernels of a radial family. -/
+public theorem Sheet.Table.LateKernels.exists_rf [SlotTheory]
+    {W : Coh} [W.Here] [W.FormComplete] [W.TorComplete]
+    {T : W.C.Radial} {P : GoodSet} {c : ℝ} {K : Box → ℝ → W.G.Cut} (h : T.LateKernels P c K) :
+    ∃ F : W.C.RF, F.IsRF P ∧ F.tape = T ∧ F.Bound c ∧ ∀ B, ∀ᶠ w in atTop, F.evalKer B w = K B w := by
+  obtain ⟨a, ha, b, hb, ab⟩ := P.exists_pair
+  let s : Seed W := ⟨T, P, c, K, h, a, b, ha, hb, ab⟩
+  exact ⟨s.rf, isRF s, rfl, s.bound, fun B ↦ (s.late B).mono fun _ ↦ Seed.evalKer⟩
 
 end OAI.NumberTheory.BSD.RADCOM

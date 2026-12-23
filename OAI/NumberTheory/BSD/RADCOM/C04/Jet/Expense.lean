@@ -30,7 +30,7 @@ variable {E : Curve} {C D : ℝ}
 lemma Ceiling.pos (c : Ceiling E C D) : 0 < D :=
   lt_of_lt_of_le (by have := E.jetC_nonneg; positivity) c.jet
 
-lemma exists_ceiling [Curve.PacketFields] (E : Curve) (C : ℝ) :
+lemma exists_ceiling (E : Curve) (C : ℝ) :
     ∃ D, Ceiling E C D := by
   obtain ⟨r,hr⟩ := E.packet_fieldLog
   have hr0 : 0 ≤ r := by simpa using (fieldLog_nonneg _).trans (hr 0)

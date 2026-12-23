@@ -120,7 +120,7 @@ private lemma remainder_loss {j} (hj : h.r.row j = l.1) (t : ℝ) :
   rw [s.remainder_live h.live, Study.remainder, s.p.w_wall, max_eq_left h.live.pos.le]
   exact h.loss hj t
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
 private lemma le_ker (hy : s.p.Index s.E y) (hyx : y ≤ x) :
     s.stem y ≤ h.p.ker := by
@@ -140,7 +140,7 @@ private lemma exact_ker_of_ge (hx : 1 - s.remainder x ≤ len (s.stem x)) :
 end Hatch
 
 namespace Study
-variable [GeometryAPI] [ProjectionAPI] (s : Study)
+variable [GeometryAPI] (s : Study)
 
 private lemma step (hx : s.p.Index s.E x) (hr : Ray s.p.g l.1) (hl : x.1 l = 0)
     {t : ℝ} (ht : 0 < t)
@@ -181,7 +181,7 @@ lemma stem_top (hx : s.p.Index s.E x) (hd : ¬ s.p.Live s.E x) :
 
 end Study
 
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
 lemma Hatch.ker (h : Hatch s x) : h.p.ker = s.stem x :=
   (h.exact_ker_of_ge (s.stem_lower h.live.index)).symm
@@ -275,7 +275,7 @@ namespace Faced
 variable {h} {j : s.Ax} {t : ℝ} (hf : h.Faced l j t)
 include hf
 
-omit [GeometryAPI] [ProjectionAPI] in
+omit [GeometryAPI] in
 lemma index : s.p.Index s.E (x + TI.wall l.1 l.2 t) :=
   h.live.index.add (TI.legal_wall hf.ray.toNormed hf.ray.cols l.2 hf.pos.le hf.rat)
 

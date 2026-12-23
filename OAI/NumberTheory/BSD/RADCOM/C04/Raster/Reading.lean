@@ -42,8 +42,6 @@ lemma take_inf (f g) : h.take (fun i => f i ⊓ g i) = h.take f ⊓ h.take g := 
   rw [take, h.Y.cone.lim_inf, h.p.comap_inf]
   rfl
 
-variable [ProjectionAPI]
-
 lemma take_sup (f g) : h.take (fun i => f i ⊔ g i) = h.take f ⊔ h.take g := by
   rw [take, h.Y.cone.lim_sup, h.epi.comap_sup]
   rfl
@@ -166,7 +164,7 @@ lemma swatchC_tagged (hx : s.p.Index s.E x) (hw : B.mass ≤ s.p.w x)
   have hw' := hw.trans (sub_le_self _ (DI.wt_nonneg hx.di.nonneg))
   exact .sup (s.stem_tagged hx) (.level (s.tint_listed hw' hq hb c) 0)
 
-lemma swatch_le [ProjectionAPI] {y} (hx : s.p.Index s.E x) (hy : s.p.Index s.E y)
+lemma swatch_le {y} (hx : s.p.Index s.E x) (hy : s.p.Index s.E y)
     (h : x ≤ y) (q β B) :
     s.swatch x q β B ≤ s.swatch y q β B :=
   sup_le_sup (s.stem_mono hx hy h) le_rfl
@@ -186,7 +184,7 @@ variable (h : Hatch s x)
 def dye (c : Find.Color s.E) (a : s.Patch) (β : ℝ) (B : Box) (r : ℝ) : s.L :=
   h.take (fun i => (h.page i).level (s.p.w x) B (colorsOf _ c) (horiz _ a.label) (a.coef β) r)
 
-variable [GeometryAPI] [ProjectionAPI] {q : s.Addr} {a : s.Patch}
+variable [GeometryAPI] {q : s.Addr} {a : s.Patch}
 
 omit [GeometryAPI] in
 lemma dye_colors (k : ℕ) (a β B r) :

@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Launch
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.World
 
 /-!
-# First diagram service
+# First tapes and pages for one triple
 -/
 
 @[expose] public noncomputable section
@@ -39,10 +39,5 @@ def Success (s : Scene) (P : s.Pages) (t : Tariff s.E) : Prop :=
           ∃ D : Diagram s.E X.L,
             D.Valid s.p X.cost X.delta (Listed (fun m => (P m).tuner s.p.W s.p.R) s.p.W k n X.cone)
               t
-
-class FirstDiagramThm : Prop where
-  success {C : ℝ} (hC : 0 < C)
-    : ∃ t : ∀ E, Tariff E,
-      (∀ E, (t E).Valid) ∧ ∀ s : Scene, (∀ n, (s.T n).Price C) → ∃ P : s.Pages, Success s P (t s.E)
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Raster

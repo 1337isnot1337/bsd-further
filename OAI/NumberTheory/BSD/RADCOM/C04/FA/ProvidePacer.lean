@@ -252,7 +252,8 @@ lemma exists_satisfies (S : Finset (Arrow P)) (n) {ε} (hε : 0 < ε) :
 
 abbrev Request (P : GoodSet) := Finset (Arrow P) × ℕ × (Set.Ioi (0 : ℝ))ᵒᵈ
 
-lemma pace_exists (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P U := by
+/-- Some ultrafilter of plans exhausts all the allowed widths. -/
+public theorem exists_pace (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P U := by
   choose f hf using fun j : Request P => exists_satisfies j.1 j.2.1 j.2.2.ofDual.2
   obtain ⟨U, hU⟩ := Ultrafilter.exists_le (Filter.map f atTop)
   have up (p : Plan → Prop) (j : Request P) (h : ∀ k ≥ j, p (f k)) : ∀ᶠ b in U, p b :=
@@ -271,7 +272,5 @@ lemma pace_exists (P : GoodSet) : ∃ U : Ultrafilter Plan, FreeUl U ∧ Pace P 
   · intro X _
     exact Metric.tendsto_nhds.mpr fun ε hε => up _ (∅, 0, ⟨ε, hε⟩) fun j hj =>
       ((hf j).volume X).trans_le hj.2.2
-
-public theorem providePacer : Pacer := ⟨pace_exists⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.FA.Folner

@@ -68,9 +68,4 @@ def FiberPrice (C : ℝ) : Prop :=
         (T.arith d w).eht x
           ≤ ENNReal.ofReal (len x * B.avgNu * (w + C * B.h * (fieldLog F + Real.log (2 / B.ell))))
 
-/-- Maximal rank and other component laws. -/
-class SeedThm : Prop where
-  valid (T : First) [T.Seed] : T.Valid
-  price (T : First) [T.Seed] {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) : T.Price C
-
 end OAI.NumberTheory.BSD.RADCOM.First

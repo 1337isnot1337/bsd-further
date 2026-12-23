@@ -147,11 +147,4 @@ structure Ripe (D : Diagram E L) (p : Triple) (h : L → ℝ≥0∞) (δ : Delta
 
 end Diagram
 
-class Ripen : Prop where
-  ripe
-    [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}]
-    (B : Bay)
-    {E : Curve} {p : Triple} {T : Tariff E}
-    : B.Incoming p T → ∃ D : Diagram E B.L, D.Ripe p B.cost B.δ T
-
 end OAI.NumberTheory.BSD.RADCOM.C04.FA

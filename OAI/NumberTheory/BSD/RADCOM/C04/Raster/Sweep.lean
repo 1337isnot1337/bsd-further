@@ -136,8 +136,6 @@ private lemma veil_le (hw : B.mass ≤ s.p.w x) {j} {y : h.Y.L}
       simpa only [Pi.mul_apply, id_eq, h.len_veil hw l j hr (hrt.le.trans ha)] using
         len_mono (le_inf (h.veil_mono hw l j hrt.le) (hy r hrt))
 
-variable [ProjectionAPI]
-
 lemma sweep_kill (I) (hr : Ray s.p.g l.1) (hd : 0 < D) (hx : D ≤ x.1 l) :
     (s.sweep I l D).cut ≤ h.p.ker := by
   apply (s.sweep_valid I hr hd).kill h

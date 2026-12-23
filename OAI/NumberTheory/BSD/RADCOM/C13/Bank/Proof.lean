@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Affine
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
@@ -24,6 +23,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxSubmodel
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 
 /-!
 # Numbers on the mixed vertical pencil
@@ -121,7 +121,7 @@ theorem put [SlotTheory] (ha : ∀ i, 0 < a i) (B) :
   rw [zero_mul]
   exact mass_nonneg f hZ
 
-private theorem degree [SlotAffine] (ha : ∀ i, 0 < a i) (B r) (c : ℚ) :
+private theorem degree (ha : ∀ i, 0 < a i) (B r) (c : ℚ) :
     D.d ((V.pen B r).obj (yWidth a + c • (QMat.unitRow va).sq)) =
       (∏ i, (a i : ℝ)) * (D.d ((Vertical.base v o (anchor d 1)).S B r) + B.vol * c) := by
   have p := yDP ha
@@ -151,7 +151,7 @@ theorem input (B r) : Match.Input (Y d) {va} (V.pen B r) where
     rw [e, rank h (fun _ => hq), mul_comm]
     simp
 
-theorem vertical [SlotAffine] (B r) :
+theorem vertical (B r) :
     Center.Vertical (@y d) va (V.pen B r) B.mass
       (D.d ((Vertical.base v o (anchor d 1)).S B r)) B.vol where
   toEx := (h.vertical.mixed B r).toEx
@@ -166,7 +166,7 @@ theorem vertical [SlotAffine] (B r) :
   deg ha := degree h ha B r
 
 
-variable [SlotAffine] [Pen.Steps] [T.Laws]
+variable [Pen.Steps] [T.Laws]
 
 theorem straight (p : D.IsoSatParams) (ha : ∀ i, 0 < a i) (t) :
     ∃ S, Center.Straight D.place p (fun j : Slot => V.pen j.1 j.2) (yWidth a) (yCenter a t) S :=
@@ -288,7 +288,7 @@ private theorem straight_path {A C} (ha : A ∈ dom d) (hc : C ∈ dom d)
     exact p.natural_red _ _ _ hs.hh (shifting h s hs) (ca ..) (ca ..)
 
 
-theorem back [SlotAffine] [Pen.Steps] [T.Laws] {w : ℚ} (hw : 0 < w)
+theorem back [Pen.Steps] [T.Laws] {w : ℚ} (hw : 0 < w)
     (t : Fin d → ℚ) :
     ∃ f : Slot → D.C.Arr,
       (∀ j, (f j :ₒ (pen V j).obj (off w t) ⟶
@@ -447,7 +447,7 @@ variable {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ)
 
 include hw fi
 
-theorem cheap [SlotAffine] [Pen.Steps] [T.Laws] [SlotTheory] [RFTransport] [PacketRF.Pricing]
+theorem cheap [Pen.Steps] [T.Laws] [SlotTheory] [RFTransport] [PacketRF.Pricing]
     {k} (hk : k ∈ Y d) (g b)
     (cuts : ∀ B r, (V.pen B r).gen.LexCut (Z B r) ∧ (V.pen B r).RegCut (Z B r) ∧
       ∀ (A : HMat ℕ), A.DP (Y d) → Z B r A = (model h).axes A k B r g b) :
@@ -470,7 +470,7 @@ theorem cheap [SlotAffine] [Pen.Steps] [T.Laws] [SlotTheory] [RFTransport] [Pack
 end
 
 
-theorem opens [SlotAffine] [Pen.Steps] [Match.Service] [T.Laws]
+theorem opens [Pen.Steps] [Match.Service] [T.Laws]
     [SlotTheory] [RFTransport] [PacketRF.Pricing] [JetLaw]
     (ext : Through h) {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ) :
     ∃ b, Opened (model h) b w t V := by
@@ -623,7 +623,7 @@ end
 
 
 public theorem openBank
-    [SlotAffine] [SlotTheory] [Pen.Laws] [RFTransport]
+    [SlotTheory] [Pen.Laws] [RFTransport]
     [JetLaw] [PacketRF.Pricing]
     [VMark.VerticalTheory] [Match.Service] :
     OpenBank where

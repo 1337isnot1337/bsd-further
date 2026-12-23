@@ -565,7 +565,85 @@ END {
   if (removed!=17 || core!=1 || tasks!=8 || splitargs!=2) exit 1
   if (size!=6 || old!=9 || n!=3 || ext!=5) exit 1
 }
-' "$work/renew" > "$work/original"
+' "$work/renew" > "$work/core"
+# The C04 steps are ordinary theorems now. Drop them from the original proof, and give
+# their outside inputs to the statements that used them, in the order of the new theorems.
+echo "Applying the C04 search, diagonal, recovery, first tape and limit theorems directly."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j="OAI.NumberTheory.BSD.RADCOM.Join."
+  n=split("C04.Diagonal.Accounts C04.Diagonal.ArcTheory C04.Diagonal.Criterion C04.Diagonal.Duo.PanelTheory " \
+    "C04.Diagonal.DuoTheory C04.Diagonal.ForceTheory C04.Diagonal.Kite.ThinGain C04.Diagonal.Quota " \
+    "C04.Diagonal.ThreePoint C04.Engine.EngineThm C04.FA.Assembly C04.FA.Harvest C04.FA.Pacer " \
+    "C04.FA.Ripen C04.FA.Stitch C04.Lift.Transfer C04.Raster.FirstDiagramThm C04.Recovery.Theorem " \
+    "Curve.PacketFields Find.Advance Find.Bins Find.Catalog Find.FoundAPI Find.Launch Find.Navigate " \
+    "Find.Orders Find.Search.Required First.CanvasStage First.DigitStage First.DrawingStage " \
+    "First.Koszul First.LowerStage First.ProjectionAPI First.SeedThm First.SlotStage Jet.CostsAPI " \
+    "Jet.LaunchAPI Jet.LocalAPI SlotAffine SlotCompletion", names, " ")
+  for (i=1; i<=n; i++) direct[names[i]]=1
+  order["First.Factory"]="HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.BoxAPI Witt.DigitAPI HW.AR.CutAPI " \
+    "HW.AR.AngleAPI LogChebot"
+  order["C04.PairSupply"]="HW.AR.RecognitionAPI HW.AR.StrikeAPI HW.AR.AngleAPI LogChebot " \
+    "Jet.GeometryAPI JetRowThm RowContact C04.Company C04.Raster.SandwichThm RowLocal RowSplitThm"
+  order["SlotTheory"]=""
+  order["Coh.RTheory"]="SlotTheory"
+  order["C04.Construction"]="HW.AR.RecognitionAPI C04.PairSupply C04.Lift.Receive C04.Lift.Outer " \
+    "SlotTheory Sheet.UPTheory Coh.SatTheory Coh.ReturnTheory Coh.CoordTheory RestrictionTheory " \
+    "JetLaw BookData.Keep Sep.Keep"
+  order["Coh.RFUITheory"]="SlotTheory Coh.KDTheory"
+  order["C13.OpenBank"]="SlotTheory Pen.Laws RFTransport JetLaw PacketRF.Pricing VMark.VerticalTheory " \
+    "C13.Match.Service"
+}
+function bare(ref) {
+  sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  sub(/[)]$/,"",ref)
+  sub(/[.]\{.*/,"",ref)
+  return ref
+}
+function expand(arg,    name,i) {
+  name=bare(arg)
+  if (!(name in direct)) {
+    if (name in args && args[name]!=arg) exit 1
+    args[name]=arg
+    return
+  }
+  if (!(name in arity)) exit 1
+  for (i=1; i<=arity[name]; i++) expand(dep[name,i])
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  for (head=2; $(head-1) !~ / :=$/; head++) {}
+  if (key in direct) {
+    arity[key]=NF-head
+    for (i=head+1; i<=NF; i++) dep[key,i-head]=$i
+    removed++
+    next
+  }
+  uses=0
+  for (i=head+1; i<=NF; i++) if (bare($i) in direct) uses=1
+  if (uses) {
+    if (!(key in order)) exit 1
+    delete args
+    body=$1
+    for (i=2; i<=head; i++) body=body "\n" $i
+    for (i=head+1; i<=NF; i++) expand($i)
+    n=split(order[key], seq, " ")
+    for (i=1; i<=n; i++) {
+      if (!(seq[i] in args)) exit 1
+      body=body "\n" args[seq[i]]
+      delete args[seq[i]]
+    }
+    for (i in args) exit 1
+    print body
+    users++
+    next
+  }
+}
+{ print }
+END { if (removed!=40 || users!=7) exit 1 }
+' "$work/core" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."
