@@ -154,9 +154,9 @@ theorem scalar_inv {r : ℝ} (h : 0 < r) :
 
 theorem after (hr : 1 ≤ r) (hx : o.P.Legal (o.pre r X)) :
     o.R.after (o.pre r X) = o.post (a.step / a.w r) X := by
-  have hsq : Real.sqrt a.step * Real.sqrt a.step = a.step := Real.mul_self_sqrt a.step_pos.le
-  have hs : Real.sqrt a.step ≠ 0 := (Real.sqrt_pos.mpr a.step_pos).ne'
-  have e : a.w r = r - a.θ := rfl
+  have hs : √a.step ≠ 0 := (Real.sqrt_pos.mpr a.step_pos).ne'
+  have hsq : a.step = √a.step ^ 2 := (Real.sq_sqrt a.step_pos.le).symm
+  have e : r = a.w r + a.θ := (sub_add_cancel r a.θ).symm
   have hl : o.l ≠ 0 := o.lmem.1.ne'
   have hw : a.w r ≠ 0 := (a.w_pos hr).ne'
   rw [Pins.after_eq _ hx.pos (o.pre_res_pos hr), pre_res, scalar_inv (o.v_pos hr)]
@@ -165,43 +165,10 @@ theorem after (hr : 1 ≤ r) (hx : o.P.Legal (o.pre r X)) :
   unfold pre post Tune.link shelf v B
   hblock
   simp only [qmat_simp]
-  have h1 : (1 / 2 : ℝ) * (2 * o.l * √a.step) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (2 * o.l * √a.step))) =
-      a.step / a.w r := by
-    calc _ = (√a.step * √a.step) * (o.l ^ 2 * (o.l ^ 2 * a.w r)⁻¹) := by ring
-      _ = a.step / a.w r := by rw [hsq]; field_simp [hl, hw]
-  have h2 : (1 / 2 : ℝ) * (2 * o.l * √a.step) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (-2 * o.l * a.w r))) =
-      -√a.step := by field_simp [hl, hw]
-  have h2' : (1 / 2 : ℝ) * (-2 * o.l * a.w r) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (2 * o.l * √a.step))) =
-      -√a.step := by field_simp [hl, hw]
-  have h3 : (1 / 2 : ℝ) * (2 * o.l * √a.step) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (4 * (1 - o.l ^ 2 * a.w r)))) =
-      a.step / a.w r * (2 / (o.l * √a.step)) - 2 * o.l * √a.step := by
-    apply mul_right_cancel₀ hs
-    have : a.step / a.w r * (2 / (o.l * √a.step)) * √a.step = 2 * a.step / (o.l * a.w r) := by
-      field_simp [hl, hw, hs]
-    rw [sub_mul, this]
-    calc _ = (√a.step * √a.step) * (2 * o.l * (1 - o.l ^ 2 * a.w r) * (o.l ^ 2 * a.w r)⁻¹) := by ring
-      _ = 2 * a.step / (o.l * a.w r) - 2 * o.l * (√a.step * √a.step) := by
-          rw [hsq]; field_simp [hl, hw]
-      _ = _ := by ring
-  have h3' : (1 / 2 : ℝ) * (4 * (1 - o.l ^ 2 * a.w r)) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (2 * o.l * √a.step))) =
-      a.step / a.w r * (2 / (o.l * √a.step)) - 2 * o.l * √a.step := by linarith [h3]
-  have h4 : (1 / 2 : ℝ) * (-2 * o.l * a.w r) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (-2 * o.l * a.w r))) =
-      a.w r := by field_simp [hl, hw]
-  have h5 : (1 / 2 : ℝ) * (-2 * o.l * a.w r) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (4 * (1 - o.l ^ 2 * a.w r)))) =
-      -(2 / o.l) + 2 * o.l * a.w r := by field_simp [hl, hw]; ring
-  have h5' : (1 / 2 : ℝ) * (4 * (1 - o.l ^ 2 * a.w r)) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (-2 * o.l * a.w r))) =
-      -(2 / o.l) + 2 * o.l * a.w r := by field_simp [hl, hw]; ring
-  have h6 : (1 / 2 : ℝ) * (4 * (1 - o.l ^ 2 * a.w r)) * ((o.l ^ 2 * a.w r)⁻¹ * ((1 / 2 : ℝ) * (4 * (1 - o.l ^ 2 * a.w r)))) =
-      4 * ((o.l ^ 2 * a.w r)⁻¹ - 1) - 4 * (1 - o.l ^ 2 * a.w r) := by field_simp [hl, hw]; ring
-  have h7 : a.step / a.w r * (2 / (o.l * √a.step) * (2 / (o.l * √a.step))) =
-      4 * (o.l ^ 2 * a.w r)⁻¹ := by
-    have : 2 / (o.l * √a.step) * (2 / (o.l * √a.step)) = 4 / (o.l ^ 2 * a.step) := by
-      rw [div_mul_div_comm, show (o.l * √a.step) * (o.l * √a.step) = o.l ^ 2 * (√a.step * √a.step) by ring, hsq]
-      norm_num
-    rw [this]; field_simp [hl, hw, a.step_pos.ne']
-  simp only [h1, h2, h2', h3, h3', h4, h5, h5', h6, h7]
-  simp only [e]
-  repeat (first | apply And.intro | trivial | module)
+  generalize √a.step = q at *
+  generalize a.w r = w at *
+  rw [hsq, e]
+  repeat (first | apply And.intro | trivial | (match_scalars <;> field_simp <;> ring))
 
 theorem pre_legal_mono {Y : HMat f.I} (hx : o.P.Legal (o.pre r X)) (h : X ≤ Y) :
     o.P.Legal (o.pre r Y) :=

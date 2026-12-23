@@ -55,47 +55,16 @@ lemma spreadVol_dup (s : Interval) {c : ℝ} (hc : 0 < c) (b : QCol K) (C : HMat
     HMat.detP_scalar, max_eq_left hg.le]
   congr 2
   rw [HMat.schur, HMat.inv_scalar_of_ne_zero hg.ne', test]
-  simp only [rate, path] at *
-  have hsq : Real.sqrt (s : ℝ) * Real.sqrt (s : ℝ) = (s : ℝ) := Real.mul_self_sqrt s.prop.1
-  have h1 : Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) =
-      (s : ℝ) / (1 + (s : ℝ) * (c - 1)) := by
-    calc Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ))
-        = (Real.sqrt (s : ℝ) * Real.sqrt (s : ℝ)) * (1 + (s : ℝ) * (c - 1))⁻¹ := by ring
-      _ = (s : ℝ) / (1 + (s : ℝ) * (c - 1)) := by rw [hsq, div_eq_mul_inv]
-  have h2 : Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
-      Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) =
-      (s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1)) := by
-    calc _ = (c - 1) * (Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ))) := by ring
-      _ = _ := by rw [h1]; ring
+  have hs : (s : ℝ) = √(s : ℝ) ^ 2 := (Real.sq_sqrt s.prop.1).symm
   have hne : 1 + (s : ℝ) * (c - 1) ≠ 0 := hg.ne'
-  have h3 : 1 - (s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1)) = (1 + (s : ℝ) * (c - 1))⁻¹ := by
-    apply mul_right_cancel₀ hne
-    rw [sub_mul, one_mul, div_mul_cancel₀ _ hne, inv_mul_cancel₀ hne]; ring
-  have h4 : (c - 1) - (r - 1) / (1 + (s : ℝ) * (r - 1)) -
-      (c - 1) * ((s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1))) =
-      (c - 1) / (1 + (s : ℝ) * (c - 1)) - (r - 1) / (1 + (s : ℝ) * (r - 1)) := by
-    have hcp : (c - 1) - (c - 1) * ((s : ℝ) * (c - 1) / (1 + (s : ℝ) * (c - 1))) =
-        (c - 1) / (1 + (s : ℝ) * (c - 1)) := by
-      apply mul_right_cancel₀ hne
-      rw [sub_mul, mul_assoc, div_mul_cancel₀ _ hne, div_mul_cancel₀ _ hne]; ring
-    linarith
+  generalize rate r s = ρ
+  simp only [rate, path]
   hblock
   simp only [qmat_simp]
-  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · rw [h1]
-  · trans ((1 - (Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
-        Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)))) • b.adj)
-    · module
-    · rw [h2, h3]
-  · trans ((1 - (Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
-        Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)))) • b)
-    · module
-    · rw [h2, h3]
-  · trans ((c - 1 - (r - 1) / (1 + (s : ℝ) * (r - 1)) -
-        (c - 1) * (Real.sqrt (s : ℝ) * c * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)) -
-          Real.sqrt (s : ℝ) * ((1 + (s : ℝ) * (c - 1))⁻¹ * Real.sqrt (s : ℝ)))) • (1 : QMat Unit Unit))
-    · module
-    · rw [h2, h4]; module
+  generalize √(s : ℝ) = q at *
+  rw [hs] at hne ⊢
+  have hne' : 1 + (c - 1) * q ^ 2 ≠ 0 := by rwa [mul_comm]
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> match_scalars <;> field_simp <;> ring
 
 lemma doubled_zero (D : HMat (I ⊕ (K ⊕ Unit))) (i : (I ⊕ Unit) ⊕ (K ⊕ Unit)) :
     (doubled r 0 D - 1) (.inl (.inr ())) i = 0 := by
