@@ -7,6 +7,8 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Widths
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Build
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import Mathlib.NumberTheory.LSeries.PrimesInAP
+import OAI.NumberTheory.BSD.RADCOM.C06.Paired.LastProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Paired.PlayProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
@@ -16,7 +18,7 @@ lemma inert (P : GoodSet) : ∃ q ∈ P, q.val % 4 = 3 := by
   exact ⟨⟨q,prime⟩, by_contra fun h => good ⟨⟨q,prime⟩, h, rfl⟩, mod⟩
 
 public theorem proveTheory
-    [Sheet.UPTheory] [Coh.NSatTheory] [Last] [Play] [StageTheory] [AntiTheory]
+    [Sheet.UPTheory] [Coh.NSatTheory] [Pen.Steps] [StageTheory] [AntiTheory]
     : Theory where
   seed T _ _ _ W P _ _ _ _ _ _ _ good mark := by
     refine ⟨level / 2, half_pos level_pos, ?_⟩
@@ -34,7 +36,7 @@ public theorem proveTheory
     obtain ⟨s, F, d⟩ := StageTheory.stage sess g
     obtain ⟨s', F', d'⟩ := StageTheory.stage sess g'
     let := Coh.NSatTheory.sat W
-    refine Last.raw (Play.test s s' ?_ d d')
+    refine (test_of_displays s s' ?_ d d').raw
     intro σ test A fit _
     have eh : h = .M := (sess.color σ.x_mem).symm.trans test
     subst h

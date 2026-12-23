@@ -32,5 +32,5 @@ run_cmd do
     unless before == after do throwError "Proof mismatch at {n}\n{before}\n{after}"
     count := count + 1
   -- Keep the expected coverage independent of the file under test.
-  unless count == 75 do throwError "Expected 75 Join declarations, checked {count}."
+  unless count == 74 do throwError "Expected 74 Join declarations, checked {count}."
   logInfo m!"Checked expanded type and proof expressions for {count} declarations."

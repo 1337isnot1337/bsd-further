@@ -202,7 +202,7 @@ theorem realize : ∃ r : Realization W c P I, r.Onto := by
 end Port
 
 /-- The full case. -/
-theorem realize_onto [Coh.Strictifier]
+theorem realize_onto
     [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.StrictZero] [G.Tag]
     [G.Length] [G.Ranked] [G.ProductLength]
     {S : Shell G} {c : Chart S ℝ} {P : S.Box S S} {I : S.F} {q : S.Shapes}
@@ -246,7 +246,7 @@ theorem restrict [Chart.FreeTheory]
 
 public section
 
-theorem available [Coh.Strictifier] [Chart.FreeTheory] : Available where
+theorem available [Chart.FreeTheory] : Available where
   realize_onto := realize_onto
   realize hc m := by
     obtain ⟨O, _, build, r, h⟩ :=

@@ -55,16 +55,6 @@ structure Test (F G : Pen T C) (p : Finset Pos) : Prop where
       Gaps (fun W => read F p n W + read G p n W)
         p (level * (stretch n : ℝ) ^ p.card)
 
-/-- Last scaling and return. -/
-class Last : Prop where
-  raw
-    [UPTheory]
-    {T : Tower} [T.Laws]
-    {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
-    [C.Length] [C.ProductLength] [C.FullScale] [C.Sat]
-    {F G : Pen T C} {p}
-    : Test F G p → ∃ P : Pen T C, Raw P p (level / 2)
-
 lemma meter_one_le (n : ℕ) : 1 ≤ meter n := by
   exact le_add_of_nonneg_left (by positivity)
 

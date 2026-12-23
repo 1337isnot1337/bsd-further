@@ -565,7 +565,80 @@ END {
   if (removed!=17 || core!=1 || tasks!=8 || splitargs!=2) exit 1
   if (size!=6 || old!=9 || n!=3 || ext!=5) exit 1
 }
-' "$work/renew" > "$work/original"
+' "$work/renew" > "$work/core"
+# The C03 and C06 steps are ordinary theorems now. Drop them from the original proof, and
+# give their outside inputs to the statements that used them. Inputs keep the order of first
+# use, except where the new theorem lists them differently.
+echo "Applying the C03 carpet, casting, coordinate and envelope theorems and the C06 steps directly."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j="OAI.NumberTheory.BSD.RADCOM.Join."
+  n=split("C03.Casting.Assembly C03.Casting.PatternTheory C03.Casting.SpecTheory C06.Diagonal.First " \
+    "C06.Diagonal.Second C06.PP.TensorTheory C06.Transfer.Supplier Carpet.SimulationTheory " \
+    "Carpet.Theory Carpet.Win.Closedness Carpet.Win.Conditioning Carpet.Win.Existence " \
+    "Carpet.Win.Peeling Coh.CalibrateLit Coh.CoordTheory Coh.Freshness Coh.Limit.DiagTheory " \
+    "Coh.Strictifier Coh.Strong.BuildTheory Coh.Ultra.ArrowTheory Coh.Ultra.CutTheory " \
+    "Coh.Ultra.FormTheory Coh.Ultra.FractionTheory Coh.Ultra.PlaceTheory Envelope.Transports " \
+    "HW.G.Stage.GridTheory Ori.AlignTheory Ori.Orientation Ori.PDClosure Ori.SingleClosure " \
+    "Ori.SynthesisTheory Paired.Last Paired.Play SF.Frame.JoinTheory SF.Frame.Theory " \
+    "Split.BackTheory Split.BaseTheory Split.CompactTheory Split.GameTheory Split.GenTheory " \
+    "Split.KeepTheory Split.RetentionTheory Split.SightTheory Split.ViewTheory", names, " ")
+  for (i=1; i<=n; i++) direct[names[i]]=1
+  order["C06.Transfer.Service"]="Builder.Whiskering.Available WallTheory WallFreezeTheory Sheet.UPTheory " \
+    "C05.Coupling C06.Transfer.MachineTheory JetLaw PacketRF.Pricing PacketRF.Shortening"
+  order["C06.Stage"]="Sheet.UPTheory Coh.NSatTheory C05.CouplingInputTheory C06.Transfer.Service " \
+    "PacketRF.VMarkSeed Paired.Theory SplittingTheory SF.JointTheory Pen.Laws Pen.WordService"
+}
+function bare(ref) {
+  sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  sub(/[)]$/,"",ref)
+  sub(/[.]\{.*/,"",ref)
+  return ref
+}
+function expand(arg,    name,i) {
+  name=bare(arg)
+  if (!(name in direct)) {
+    if (!(arg in seen)) { seen[arg]=1; args[++size]=arg }
+    return
+  }
+  if (!(name in arity)) exit 1
+  for (i=1; i<=arity[name]; i++) expand(dep[name,i])
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  for (head=2; $(head-1) !~ / :=$/; head++) {}
+  if (key in direct) {
+    arity[key]=NF-head
+    for (i=head+1; i<=NF; i++) dep[key,i-head]=$i
+    removed++
+    next
+  }
+  uses=0
+  for (i=head+1; i<=NF; i++) if (bare($i) in direct) uses=1
+  if (uses) {
+    split("", seen); split("", args); size=0
+    body=$1
+    for (i=2; i<=head; i++) body=body "\n" $i
+    for (i=head+1; i<=NF; i++) expand($i)
+    if (key in order) {
+      n=split(order[key], seq, " ")
+      if (n!=size) exit 1
+      for (i=1; i<=n; i++) {
+        found=0
+        for (k=1; k<=size; k++) if (bare(args[k])==seq[i]) { body=body "\n" args[k]; found++ }
+        if (found!=1) exit 1
+      }
+    } else for (i=1; i<=size; i++) body=body "\n" args[i]
+    print body
+    users++
+    next
+  }
+}
+{ print }
+END { if (removed!=44 || users!=25) exit 1 }
+' "$work/core" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

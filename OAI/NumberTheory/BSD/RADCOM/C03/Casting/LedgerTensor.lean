@@ -130,7 +130,6 @@ lemma len_grid (x : Ledger X) (y : Ledger Y) :
     ((tally_len x).mul (tally_len y)) (fun _ => Chip.mass_grid ..)
 
 theorem grid
-    [Stage.GridTheory]
     (u : Palette X) (v : Palette Y)
     {x : Ledger X} {y : Ledger Y} (hx : x.Reg) (hy : y.Reg)
     : let d := deg (Palette.tensor u v)

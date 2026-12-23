@@ -85,32 +85,12 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitProvider
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetProviders
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowProviders
 import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Make.Service
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Service
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Conditioning
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Existence
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Peeling
-import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.UltraTrial
-import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Reduction
-import OAI.NumberTheory.BSD.RADCOM.C03.Casting.SpecProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Exists
-import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Move
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Service
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.ArrowProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.CutProof
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FormComplete
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FractionProof
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.PlaceProof
-import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CalibrateProof
-import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheoryProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagRules
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FreshProof
-import OAI.NumberTheory.BSD.RADCOM.C03.StageRef.Grid
-import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Proof
-import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Pin
 import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Service
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Accounts
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.ArcProof
@@ -186,33 +166,16 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ClearanceProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
 import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Proof
-import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.First
-import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Second
-import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Fresh
-import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Initial
 import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Joint
-import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.AlignProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.ClosureProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Synthesis
-import OAI.NumberTheory.BSD.RADCOM.C06.PP.Coherence
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Proof
-import OAI.NumberTheory.BSD.RADCOM.C06.Paired.LastProof
-import OAI.NumberTheory.BSD.RADCOM.C06.Paired.PlayProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Split.Close
-import OAI.NumberTheory.BSD.RADCOM.C06.Split.Compact
-import OAI.NumberTheory.BSD.RADCOM.C06.Split.GameFinish
-import OAI.NumberTheory.BSD.RADCOM.C06.Split.Keep
-import OAI.NumberTheory.BSD.RADCOM.C06.Split.Return.Assembly
-import OAI.NumberTheory.BSD.RADCOM.C06.Split.SightFinish
-import OAI.NumberTheory.BSD.RADCOM.C06.Split.ViewFinish
 import OAI.NumberTheory.BSD.RADCOM.C06.StageProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine.Via
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Optimize
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SupplyProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.UnfreezeProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Finish
@@ -609,20 +572,15 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     Curve.RowAux.rowSplit_service First.koszul
 
 theorem Join.Carpet.RealizationTheory : Carpet.RealizationTheory :=
-  from_providers Carpet.realizationService Carpet.simulationTheory Builder.whiskering_available
-    Sheet.freeReplacement Envelope.available Coh.SF.strictifier
-    Chart.freeTheory
+  from_providers Carpet.realizationService Builder.whiskering_available Sheet.freeReplacement
+    Envelope.available Chart.freeTheory
 
 theorem Join.Coh.ComparisonTheory : Coh.ComparisonTheory :=
-  from_providers Coh.Comparison.theory Coh.genericViaTheory
-    Carpet.simulationTheory Builder.whiskering_available Envelope.transports
-    Coh.SF.strictifier
+  from_providers Coh.Comparison.theory Coh.genericViaTheory Builder.whiskering_available
 
 theorem Join.Coh.Limit.Theory.{u} : Coh.Limit.Theory.{u} :=
-  from_providers Coh.Limit.theory Coh.Ultra.fractionTheory Coh.Ultra.cutTheory
-    Coh.Ultra.ArrowProofs.arrowTheory Coh.Ultra.PlaceProofs.placeTheory Coh.Ultra.formTheory
-    Envelope.available Coh.SF.strictifier Chart.freeTheory
-    Sheet.freeReplacement Coh.chartTheory
+  from_providers Coh.Limit.theory Envelope.available Chart.freeTheory Sheet.freeReplacement
+    Coh.chartTheory
 
 theorem Join.SlotTheory : SlotTheory := from_providers provideSlotTheory C04.Engine.engineThm
 
@@ -661,35 +619,26 @@ theorem Join.JetLaw : JetLaw :=
   from_providers JetProof.provideJetLaw Join.JetRowThm rowContact bandStack cubeLaw Join.Unary
     jetDivision Curve.BandChange.basis Curve.Lattes.api rowLocal
 
-theorem Join.Coh.Limit.DiagTheory.{u} : Coh.Limit.DiagTheory.{u} :=
-  from_providers Coh.Limit.diagTheory Coh.Strong.buildTheory Envelope.transports
-    Coh.SF.strictifier
-
 theorem Join.Coh.ReturnTheory.{u} : Coh.ReturnTheory.{u} :=
   from_providers Coh.provideReturnTheory Coh.provideConstSpect Sheet.upTheory
-    Join.Coh.Limit.Theory Join.Coh.Limit.DiagTheory
+    Join.Coh.Limit.Theory
 
 theorem Join.C04.Construction : C04.Construction :=
-  from_providers C04.construction Curve.packetFields Join.HW.AR.RecognitionAPI
-    Join.C04.PairSupply C04.Lift.receive_service C04.Lift.receiveComponent_service
-    C03.Casting.theory C03.Casting.patternTheory HeckeWeil.AR.cutAPI C02.Cell.exactTheory
-    HeckeWeil.G.Stage.gridTheory C03.Casting.assembly Carpet.Win.theory Carpet.Win.existence
-    Carpet.Win.closedness Carpet.conditioning Carpet.peeling Join.Carpet.RealizationTheory
-    Coh.prove_freshness C03.Casting.specTheory Graph.castGoal Graph.decode Coh.calibrateLit
-    BookData.casting HeckeWeil.AR.strikeAPI Sep.casting_proof HeckeWeil.AR.scoreAPI
-    HeckeWeil.AR.rescaleAPI Coh.coordTheory Coh.provideTrim Coh.Alias.provideAliasTheory
-    Join.Coh.ComparisonTheory Coh.SF.strictifier Coh.Alias.provideBase Sheet.freeReplacement
-    Coh.Alias.reflection Coh.Alias.spectators Coh.provide_weakTrim Coh.provide_hull
-    Sheet.upTheory Join.Coh.Limit.Theory Sep.keepLimit Sep.transfer_proof Sep.upTransfer_proof
-    BookData.compact BookData.keep C04.FA.assembly C04.FA.Folner.providePacer
-    C04.FA.provideRipen C04.FA.Relay.provide C04.Lift.outer_service Join.RestrictionTheory
-    C04.FA.harvest slotCompletion Join.SlotTheory C04.Recovery.provide
+  from_providers C04.construction Curve.packetFields Join.HW.AR.RecognitionAPI Join.C04.PairSupply
+    C04.Lift.receive_service C04.Lift.receiveComponent_service C03.Casting.theory
+    HeckeWeil.AR.cutAPI C02.Cell.exactTheory Join.Carpet.RealizationTheory Graph.castGoal
+    Graph.decode BookData.casting HeckeWeil.AR.strikeAPI Sep.casting_proof HeckeWeil.AR.scoreAPI
+    HeckeWeil.AR.rescaleAPI Coh.provideTrim Coh.Alias.provideAliasTheory Join.Coh.ComparisonTheory
+    Coh.Alias.provideBase Sheet.freeReplacement Coh.Alias.reflection Coh.Alias.spectators
+    Coh.provide_weakTrim Coh.provide_hull Sheet.upTheory Join.Coh.Limit.Theory Sep.keepLimit
+    Sep.transfer_proof Sep.upTransfer_proof BookData.compact BookData.keep C04.FA.assembly
+    C04.FA.Folner.providePacer C04.FA.provideRipen C04.FA.Relay.provide C04.Lift.outer_service
+    Join.RestrictionTheory C04.FA.harvest slotCompletion Join.SlotTheory C04.Recovery.provide
     C04.Diagonal.provideCriterion Join.JetLaw C04.Diagonal.Duo.provideDuo
     C04.Diagonal.Duo.provideForcing C04.Diagonal.provideAccounts C04.Diagonal.provideQuota
     C04.Diagonal.Duo.Panel.providePanelTheory C04.Diagonal.provideThreePoint
     C04.Diagonal.Kite.provideThinGain C04.Diagonal.provideArcTheory Coh.provideSaturation
-    Coh.Ink.provideCompactness Positive.Theory.positiveLemma Join.Coh.ReturnTheory
-    Sep.keep
+    Coh.Ink.provideCompactness Positive.Theory.positiveLemma Join.Coh.ReturnTheory Sep.keep
 
 theorem Join.LitMult.Arithmetic : LitMult.Arithmetic :=
   from_providers LitMult.arithmetic cubeLaw Join.Curve.WidthRank
@@ -710,10 +659,9 @@ theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
 
 theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTheory :=
   from_providers C06.Transfer.machineTheory Sheet.upTheory Join.Coh.Limit.Theory
-    Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory Coh.coordTheory rLimitTheory
-    Join.RestrictionTheory rfUITheory slotCompletion Join.SlotTheory Coh.kdTheory
-    Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory Join.ST.UpgradeService
-    Join.C08.PhasePriceTheory Join.JetLaw Join.PacketRF.Pricing
+    Join.Coh.ReturnTheory rLimitTheory Join.RestrictionTheory rfUITheory slotCompletion
+    Join.SlotTheory Coh.kdTheory Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
+    Join.ST.UpgradeService Join.C08.PhasePriceTheory Join.JetLaw Join.PacketRF.Pricing
 
 theorem Join.Pen.Laws : Pen.Laws := from_providers Pen.laws Pen.steps
 
@@ -765,28 +713,21 @@ theorem Join.VMark.PECTheory : VMark.PECTheory :=
     Join.LitMult.Arithmetic Join.Pen.Laws Cones.pairedThm
 
 theorem Join.SplittingTheory : SplittingTheory :=
-  from_providers Split.splittingTheory Split.genTheory Split.backTheory
-    Split.Round.compactTheory Sheet.upTheory Join.Coh.Limit.Theory Join.Coh.Limit.DiagTheory
-    Join.Coh.ReturnTheory Split.baseTheory Split.gameTheory Split.keepTheory Split.viewTheory
-    Split.sightTheory Split.retentionTheory Join.Coh.ComparisonTheory
-    Join.Carpet.RealizationTheory Coh.prove_freshness
+  from_providers Split.splittingTheory Sheet.upTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory
+    Join.Coh.ComparisonTheory Join.Carpet.RealizationTheory
 
 theorem Join.C06.Stage : C06.Stage :=
   from_providers C06.stage Sheet.upTheory Coh.nSatTheory Join.Coh.Limit.Theory
-    Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory C05.couplingInputTheory Join.UnaryCover
-    Join.LitMult.Arithmetic Curve.Kernel.widthKernel Join.Curve.RR cubeLaw AG.Kernel.divLES
-    Join.Curve.WidthRank C06.Transfer.by_rounds C06.Transfer.supplier
-    C06.PP.tensor_theory Builder.whiskering_available Join.WallDetTheory
-    Join.JetLaw Join.PacketRF.Pricing wall_theory
-    Join.C05.Coupling C06.Diagonal.first wall_freeze_theory wall_ray_theory
-    Join.C06.Transfer.MachineTheory C06.Diagonal.second PacketRF.shortening
-    PacketRF.vMarkSeed Join.Pen.Laws Paired.proveTheory Paired.proveLast Pen.steps
-    Paired.provePlay Paired.Stage.proveTheory Join.VMark.JointTheory Join.VMark.PECTheory
-    SecondDiff.twoPair Join.Cones.LoomTheory Cones.pairedThm Join.Tower.BaseMultAPI
-    Join.Coh.MarkerAPI Join.Coh.HJetAPI Join.Coh.HorizontalAPI Join.SlotTheory
-    Paired.proveClearTheory Paired.proveAntiTheory Coh.Place.Evaluation.eval Join.Coh.HWallsAPI
-    Join.SplittingTheory Ori.orientation Ori.alignTheory SF.Frame.theory SF.Frame.joinTheory
-    SF.jointTheory Ori.singleClosure Ori.synthesisTheory Ori.pdClosure Pen.wordService
+    Join.Coh.ReturnTheory C05.couplingInputTheory Join.UnaryCover Join.LitMult.Arithmetic
+    Curve.Kernel.widthKernel Join.Curve.RR cubeLaw AG.Kernel.divLES Join.Curve.WidthRank
+    C06.Transfer.by_rounds Builder.whiskering_available Join.WallDetTheory Join.JetLaw
+    Join.PacketRF.Pricing wall_theory Join.C05.Coupling wall_freeze_theory wall_ray_theory
+    Join.C06.Transfer.MachineTheory PacketRF.shortening PacketRF.vMarkSeed Join.Pen.Laws
+    Paired.proveTheory Pen.steps Paired.Stage.proveTheory Join.VMark.JointTheory
+    Join.VMark.PECTheory SecondDiff.twoPair Join.Cones.LoomTheory Cones.pairedThm
+    Join.Tower.BaseMultAPI Join.Coh.MarkerAPI Join.Coh.HJetAPI Join.Coh.HorizontalAPI
+    Join.SlotTheory Paired.proveClearTheory Paired.proveAntiTheory Coh.Place.Evaluation.eval
+    Join.Coh.HWallsAPI Join.SplittingTheory SF.jointTheory Pen.wordService
 
 theorem Join.PhaseV.MaskTheory : PhaseV.MaskTheory :=
   from_providers PhaseV.maskTheory Join.Pen.Laws Cones.pairedThm Join.Coh.HJetAPI
@@ -805,22 +746,19 @@ theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
     PhaseRF.moveTheory tensorPressureTheory
 
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
-  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm
-    Join.Trials.BatchService C06.Transfer.unfreeze Sheet.upTheory
-    Join.C06.Transfer.MachineTheory Join.JetLaw PacketRF.vMarkSeed
-    Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
-    Trials.provideDecoder
-    PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory
+  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Join.Trials.BatchService
+    C06.Transfer.unfreeze Sheet.upTheory Join.C06.Transfer.MachineTheory Join.JetLaw
+    PacketRF.vMarkSeed Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
+    Trials.provideDecoder PhaseV.provideCalibrationTheory Join.PhaseV.MaskTheory Eul.gramTheory
     PhaseRF.moveTheory PhaseRF.localTheory PhaseRF.bridgeTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
     Braid.HTriple.horizontalTheory Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Tower.BaseMultAPI
     Join.LitMult.Arithmetic Coh.Place.Evaluation.evalFlat Join.Coh.HJetAPI Braid.benchTheory
     Braid.priceTheory Join.VMark.JointTheory Join.VMark.PECTheory Braid.Setup.Pin.verticalTheory
     VMark.verticalTheory Pen.steps Braid.motor PhaseRF.support_service PhaseV.RebaseTheory.built
-    Rot.unaryTheory Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.Limit.DiagTheory
-    Join.Coh.ReturnTheory Rot.rfRotation PhaseV.Move.spectator PhaseV.Move.operation
-    ST.Coset.provide ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm
-    rfTransport
+    Rot.unaryTheory Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Rot.rfRotation
+    PhaseV.Move.spectator PhaseV.Move.operation ST.Coset.provide ST.cheapProof
+    Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm rfTransport
 
 theorem Join.Diag.Pack.Theory.{u} : Diag.Pack.Theory.{u} :=
   from_providers Diag.Pack.theory Coh.chartTheory
@@ -967,10 +905,10 @@ public theorem Join.ShortRank : ShortRank :=
     Join.C08.PriceTheory PhaseRF.collisionThm Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory PhaseRF.localTheory Join.SlotTheory EllipticRank.arithmetic
     C09.Energy.numeric Coh.Pan.theory Join.Coh.Limit.Theory
-    Join.Coh.Limit.DiagTheory Join.Coh.ReturnTheory Coh.nSatTheory Join.C08.CoreTheory
+    Join.Coh.ReturnTheory Coh.nSatTheory Join.C08.CoreTheory
     C08.sectionTheory tensorPressureTheory algebraTheory C08.rectangleTheory Join.C08.StarTheory
     C09.SoftHard.service C10.Room.service Join.C10.Spine Join.C11.Stage
-    C12.installer Coh.Limit.FlattenProof.flattenTheory Coh.coordTheory Join.C12.Stage
+    C12.installer Coh.Limit.FlattenProof.flattenTheory Join.C12.Stage
     Join.C13.Stage Join.C15.Stage Permutations.permService Join.RestrictionTheory
     Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof Split.spine Split.theory
     Split.venue_provider Join.SplittingTheory

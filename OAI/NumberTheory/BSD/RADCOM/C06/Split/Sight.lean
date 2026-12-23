@@ -73,10 +73,4 @@ end Sight
 def Sight.Scales (L : Sight B) (p : Scale) : Prop :=
   ∀ ⦃P x⦄, L.Sees P x → ∀ n, len (L.view P x n) = len x * p.mass n
 
-class SightTheory : Prop where
-  apply
-    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat]
-    {B C D : W.C.Ob} {L : Sight B} {R : Sight C} {u} {p} (h : L.Coupled R D u p)
-    : L.Scales p ∧ R.Scales p ∧ (L.retain R p).Good
-
 end OAI.NumberTheory.BSD.RADCOM.Split

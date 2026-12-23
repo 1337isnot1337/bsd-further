@@ -20,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Alias
 
 open Sheet
 
-theorem provideBase [Strictifier] [FreeReplacement] [Reflection] : Base where
+theorem provideBase [FreeReplacement] [Reflection] : Base where
   aliasing {V W} _ _ _ _ H := by
     obtain ⟨G, _, _, _, _, _, p, _, _, _, _, _, _, h, _, _, _, _, fib, α, a⟩ :=
       FreeReplacement.aliasing H.g

@@ -171,11 +171,8 @@ lemma good : (L.retain R p).Good where
     exact ⟨⟨_, o.1.2⟩, ⟨_, h.compare_peak a b v w t⟩, (d.seg.opt_interval _).mpr o⟩
   grid := by rintro _ _ _ _ _ _ ⟨_, a⟩ ⟨_, b⟩ l; exact h.grid ⟨a.left, b.left, l⟩
 
+/-- Coupled sights scale lengths, and the cuts seen from both sides form a good retention. -/
+public theorem retention : L.Scales p ∧ R.Scales p ∧ (L.retain R p).Good :=
+  ⟨h.exLeft.scales, h.exRight.scales, h.good⟩
+
 end OAI.NumberTheory.BSD.RADCOM.Split.Sight.Coupled
-
-namespace OAI.NumberTheory.BSD.RADCOM.Split
-
-public theorem sightTheory : SightTheory where
-  apply h := ⟨h.exLeft.scales, h.exRight.scales, h.good⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Split

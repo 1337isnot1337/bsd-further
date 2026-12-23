@@ -50,7 +50,7 @@ variable {V : Coh} [V.Strict]
 
 namespace Map
 
-lemma infPlaces (F : W.Map V) (h : W.InfPlaces) : V.InfPlaces := by
+public lemma infPlaces (F : W.Map V) (h : W.InfPlaces) : V.InfPlaces := by
   obtain ⟨v,fresh⟩ := h
   exact ⟨fun i => F.pushPlace (v i), fun _ _ ne =>
     (F.places_pushPlace _).coprime (F.places_pushPlace _) (fresh ne)⟩
@@ -97,7 +97,7 @@ lemma tilt_all (a : W.Bundle A) {n : ℕ} (x : Fin n → (W.η.ob A).Flag) :
     (a.continuous_slope_tilt rfl) ?_) x
   exact fun _ h => F.tilt_rational fresh hs a (fun i => h i trivial)
 
-lemma P_fresh (a : W.Bundle A) {n : ℕ} (p : Pens (Fin n) W.G.Cut) (t : ℝ)
+public lemma P_fresh (a : W.Bundle A) {n : ℕ} (p : Pens (Fin n) W.G.Cut) (t : ℝ)
     (nn : p.Nonneg) (le : ∀ i, p.tgt i ≤ (W.η.ob A).full) :
     (V.D (F.c.ob A)).P (p.map F.g.cut) t = (W.D A).P p t := by
   have via := F.g.via_flag (Sheet.Map.Total.all (W.η.ob A))
@@ -105,13 +105,19 @@ lemma P_fresh (a : W.Bundle A) {n : ℕ} (p : Pens (Fin n) W.G.Cut) (t : ℝ)
   rw [((F.bundle a).fullOn' (F.eta_ob A)).P_tilt nm, (a.fullOn' rfl).P_tilt nn,
       p.asFlags_map via.toVia le, F.tilt_all fresh hs a]
 
+/--
+Over dense categories with infinitely many places, slope preservation
+suffices for a strong map.
+-/
+public abbrev asStrong : W.Strong V where
+  toMap := F
+  P_fin a _ p t := F.P_fresh fresh hs a p t
+
 end Map
 
-public theorem prove_freshness : Freshness where
-  tilt h := by
-    obtain ⟨_, h⟩ := h
-    exact tilt_fresh h
-  push := Map.infPlaces
-  P_fin F h hs _ a := F.P_fresh h hs a
+public theorem InfPlaces.tiltCompat [W.Metric] [W.Dense] [W.TensorCompat] (h : W.InfPlaces) :
+    W.TiltCompat := by
+  obtain ⟨_, h⟩ := h
+  exact tilt_fresh h
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

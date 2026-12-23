@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinkOps
 import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Shear
@@ -145,7 +145,7 @@ private theorem cutSquare {f f' g g'}
       exact liftGraph p.2.1 q.2.1 h t.1 t.2
     · exact liftGraph x.frac.on y.frac.on u.on on comm
 
-private theorem cuts : L.CutLaws where
+public theorem cutLaws : L.CutLaws where
   total x := cutTotal x
   mono {x _ _ _ _} h k e := by
     have m := h.lift.mono k.lift (e.mono fun _ p => Arr.comap_mono _ p)
@@ -178,9 +178,5 @@ private theorem cuts : L.CutLaws where
   square := cutSquare
 
 end
-
-public theorem cutTheory : CutTheory := by
-  intro _ _ _ _ _ _ _ _ _ _ _ _
-  exact cuts
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

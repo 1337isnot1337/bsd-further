@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagNeutral
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Neutral
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Ret
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 /-!
 # Saturation on the neutral category
@@ -19,7 +20,7 @@ roundtrip on constants.
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Map Filter
 
-public theorem nSatTheory [Limit.Theory.{0}] [Limit.DiagTheory.{0}] [ReturnTheory.{0}]
+public theorem nSatTheory [Limit.Theory.{0}] [ReturnTheory.{0}]
     : NSatTheory where
   sat W := by
     intro _ _

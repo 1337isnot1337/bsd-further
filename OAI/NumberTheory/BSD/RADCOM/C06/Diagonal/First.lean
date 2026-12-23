@@ -110,14 +110,20 @@ private theorem flatten
 
 end
 
-public theorem first [UPTheory] [WallFreezeTheory] : First where
-  transfer := by
-    intro T _ C _ _ _ _ _ _ _ _ _ l r t Y pool U W pair lt rt sub hy h
-    obtain ⟨g, rfl, rfl, e⟩ :=
-      pair.chart Finset.subset_union_left (Finset.disjoint_union_right.mpr ⟨pair.disj, lt⟩)
-    rw [← e] at sub h
-    obtain ⟨s⟩ := stages g ((hy.mono sub).map (UP.diag U C) (UP.injective_diag_ob U)) h
-    have ht : t ⊆ g.env := by rw [e]; exact Finset.subset_union_right
-    exact flatten U (Filter.hyperfilter ℕ) (s.spectator _ ht rt)
+public theorem hasSpectator [UPTheory] [WallFreezeTheory]
+    {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab]
+    [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
+    [C.Linear KB] [C.Compatible KB]
+    {l r t : Finset ℕ} {Y : TensorWalls C} {pool : Set ℕ}
+    {U : Ultrafilter ℕ} {W : C05.Padded T (UP U (fun _ => C))}
+    (pair : Pairable l r) (lt : Disjoint l t) (rt : Disjoint r t) (sub : ↑(r ∪ t) ⊆ pool)
+    (hy : Y.IsStd pool false) (h : W.IsExtension l (r ∪ t) (Y.map (UP.diag U C))) :
+    HasSpectator T r t Y := by
+  obtain ⟨g, rfl, rfl, e⟩ :=
+    pair.chart Finset.subset_union_left (Finset.disjoint_union_right.mpr ⟨pair.disj, lt⟩)
+  rw [← e] at sub h
+  obtain ⟨s⟩ := stages g ((hy.mono sub).map (UP.diag U C) (UP.injective_diag_ob U)) h
+  have ht : t ⊆ g.env := by rw [e]; exact Finset.subset_union_right
+  exact flatten U (Filter.hyperfilter ℕ) (s.spectator _ ht rt)
 
 end OAI.NumberTheory.BSD.RADCOM.C06.Diagonal

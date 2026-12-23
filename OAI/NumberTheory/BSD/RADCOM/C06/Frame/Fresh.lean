@@ -142,19 +142,20 @@ end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
-public theorem theory [Pen.Laws] : Theory := by
-  constructor
-  intro _ T _ C _ _ _ _ _ _ _ _ _ _
-  exact {
-    rank_mono := fun h => h.rank_mono
-    rank_scale := fun h hp hq d hu hv _ ht => h.rank_scale hp hq d hu hv ht
-    tame_of_le := tame_of_le
-    closed_ent := fun _ _ => closed_ent _ _
-    tensor_valid := tensor_valid
-    tensor_ready := tensor_ready
-    closed_sample := closed_sample
-    fresh_mono := fresh_mono
-    fresh_epi := fresh_epi
-  }
+/-- Basic frame theory over any suitable category. -/
+public theorem laws
+    [Sheet.UPTheory] [Pen.Laws]
+    (T : Tower) [T.Laws]
+    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
+    [C.Length] [C.ProductLength] [C.Complete] [C.Sat] : Laws T C where
+  rank_mono := fun h => h.rank_mono
+  rank_scale := fun h hp hq d hu hv _ ht => h.rank_scale hp hq d hu hv ht
+  tame_of_le := tame_of_le
+  closed_ent := fun _ _ => closed_ent _ _
+  tensor_valid := tensor_valid
+  tensor_ready := tensor_ready
+  closed_sample := closed_sample
+  fresh_mono := fresh_mono
+  fresh_epi := fresh_epi
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame

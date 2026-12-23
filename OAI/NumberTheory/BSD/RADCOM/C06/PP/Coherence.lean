@@ -248,12 +248,20 @@ lemma tensor [C.Ranked] [Whiskering.Available] :
 
 end Data
 
-theorem tensor_theory [Builder.Whiskering.Available] :
-    TensorTheory where
-  tensor M _ valid zero unit co grid := by
-    obtain ⟨C,_,_,c,h⟩ := raw valid zero
-    obtain ⟨b,d⟩ := h.data co unit grid
-    obtain ⟨_,_,_,_,s⟩ := d.tensor
-    exact h.result s
+theorem exists_tensor [Builder.Whiskering.Available]
+    {Q : Shape} [Monoid Q.Lane] {R : Sheet} [R.Ab] [R.Length] [R.Ranked]
+    (M : Braid Q) {e : Rep Q R}
+    (valid : e.Valid) (zero : ∃ x, (e.ob x).rk = 0)
+    (unit : (e.ob 1).rk = 1) (co : M.Coherent e)
+    (grid : ∀ {B : Sheet} [B.Ab] [B.Length] [B.Ranked] {b : Rep Q B},
+      Free e b → M.Grid e b) :
+    ∃ (B : Sheet) (_ : B.Ab) (_ : B.Length) (_ : B.Ranked)
+      (_ : B.Tensor) (_ : B.Rectangle) (_ : B.Biexact) (_ : B.ProductLength)
+      (b : Rep Q B),
+      Free e b ∧ M.Strict b := by
+  obtain ⟨C,_,_,c,h⟩ := raw valid zero
+  obtain ⟨b,d⟩ := h.data co unit grid
+  obtain ⟨_,_,_,_,s⟩ := d.tensor
+  exact h.result s
 
 end OAI.NumberTheory.BSD.RADCOM.C06.PP
