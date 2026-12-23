@@ -8,7 +8,7 @@ import all OAI.NumberTheory.BSD.RADCOM.EC.Coord.Rows
 
 /-! # API for global jet rows
 
-Also the scalar-splitting service.
+Also the statement of scalar splitting, proved in `SplitProof`.
 -/
 
 public section
@@ -30,7 +30,6 @@ theorem jetRows_det_abs {p} (hp : E.Good p) (hS : p ∈ S) (v : Abs (some p))
     : v.abs (E.jetRows F P S n).det = 1 :=
   (E.jetRows_int ..).det_abs hp hS v
 
-variable [JetRowThm]
 variable {F P}
 
 theorem jetRows_flag (hp : P ∈ E.rational F) : E.JetRowsFlag P (E.jetRows F P S n) :=
@@ -105,19 +104,6 @@ structure PrefixSplit
   kills {x} (h : cutRows k J *ᵥ x = 0) : M *ᵥ x = 0
   left : cutRows k J * M = z • cutRows k J
 
-class RowSplitThm : Prop where
-  splits (E : Curve) {F : NF} {P : E.Point KB} (hp : P ∈ E.rational F) {t : ℝ} (ht : t < 1)
-    : ∃ C : ℝ,
-      0 ≤ C
-        ∧ ∀ {n k : ℕ},
-          k ≤ t * (n : ℝ)
-            → ∀ {z : KB},
-              z ∈ F → IsIntegral ℤ z
-                → ∃ M : Matrix (Fin n) (Fin n) KB,
-                  PrefixSplit (E.adapt n P) k z M ∧ (∀ i j, M i j ∈ F)
-                    ∧ (∀ i j, IsIntegral ℤ (M i j))
-                    ∧ (∀ (v : Abs none) i j, v.abs (M i j) ≤ v.abs z + Real.exp (C * n))
-
 namespace PrefixSplit
 
 open Matrix
@@ -143,32 +129,5 @@ theorem left_row (h : PrefixSplit J k z M) {i : Fin n} (hi : i.val < k) (j)
   exact e
 
 end PrefixSplit
-
-/--
-Proper jet length stacked rows surjective. See also Local (#24) for the
-strengthening over good model.
--/
-class RowStackThm : Prop where
-  surjective
-    {ι : Type*} [Fintype ι]
-    {E : Curve} {P : ι → E.Point KB} (hp : Function.Injective P)
-    {n : ℕ} {J : ι → Matrix (Fin n) (Fin n) KB} (hJ : ∀ i, E.JetRowsFlag (P i) (J i))
-    {k : ι → ℕ} (hk : ∑ i, k i < n)
-    : Function.Surjective (stackRows k J).mulVec
-
-universe u
-
-theorem stackRows_right
-    [RowStackThm.{u}]
-    {ι : Type u} [Fintype ι] [DecidableEq ι]
-    {E : Curve} {P : ι → E.Point KB} (hp : Function.Injective P)
-    {n : ℕ} {J : ι → Matrix (Fin n) (Fin n) KB} (hJ : ∀ i, E.JetRowsFlag (P i) (J i))
-    {k : ι → ℕ} (hk : ∑ i, k i < n)
-    : ∃ B : Matrix (Fin n) ((i : ι) × Fin (k i)) KB, stackRows k J * B = 1 := by
-  choose x hx using fun j => RowStackThm.surjective hp hJ hk (Pi.single j 1)
-  refine ⟨Matrix.of (fun i j => x j i), ?_⟩
-  ext i j
-  rw [Matrix.one_apply, ← Pi.single_apply]
-  exact congrFun (hx j) i
 
 end OAI.NumberTheory.BSD.RADCOM

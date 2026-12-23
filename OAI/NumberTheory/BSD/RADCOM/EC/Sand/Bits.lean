@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Contact
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Rank
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandBasis
 
 /-!
 # Unary adapted basis
@@ -44,8 +45,6 @@ lemma skip_injective : Function.Injective (skip p (n := n)) := by
   unfold skip at h
   split_ifs at h <;> omega
 
-variable [JetRowThm]
-
 lemma van_skip (j : Fin n) : E.Van p.toProj (skip p j) (bit p j) := by
   rw [skip]
   split
@@ -53,15 +52,13 @@ lemma van_skip (j : Fin n) : E.Van p.toProj (skip p j) (bit p j) := by
     exact h.2
   · exact (E.adapt_van n p j.isLt _).mp (cutRowsInv (E.adapt_unit ..) j le_rfl)
 
-variable [BandBasis] [JetDivision] [Unary] [CubeLaw]
-
 lemma not_van_skip (j : Fin n) : ¬ E.Van p.toProj (skip p j + 1) (bit p j) := by
   rw [skip]
   split
   · intro h
     have hz := (Line.HasDiv.nsmul_theta n).eq_zero_of_van (by omega) (bit_mem ..) h
     rw [bit] at hz
-    have hh := BandBasis.injective E KB n (hz.trans (map_zero _).symm)
+    have hh := E.bandSec_injective KB n (hz.trans (map_zero _).symm)
     have := congrArg (fun x => E.adapt n p *ᵥ x) hh
     simp only [mulVec_zero, mulVec_mulVec, mul_nonsing_inv _ (E.adapt_unit_det ..),
       one_mulVec] at this
@@ -98,7 +95,7 @@ lemma exists_early (G : Finset (Site E)) (hG : 0 < G.card)
   rcases le_or_gt n k with hs | hs
   · obtain ⟨p,hp⟩ := Finset.card_pos.mp hG
     exact (cutRowsLarge (E.adapt_unit ..) v hs).mp (cut p hp)
-  apply BandBasis.injective E KB n
+  apply E.bandSec_injective KB n
   rw [map_zero]
   refine (Line.HasDiv.nsmul_theta n).eq_zero_of_van_many
     (fun p : G => (p.val).toProj) ((E.project KB).injective.comp Subtype.val_injective)

@@ -37,7 +37,7 @@ public def scalar (D : Scene S β I) (l : Lens I) (a : Channel I) : Deg D.W.Lat 
   Reg x := D.Flat x
   deg x := 2 * l.value (D.mass x) (FreeAbelianGroup.of a)
 
-public theorem Flat.scalar_nonneg [Curve.ThetaPositive] [CubeLaw] {x : D.W.Lat} (hx : D.Flat x)
+public theorem Flat.scalar_nonneg {x : D.W.Lat} (hx : D.Flat x)
     : 0 ≤ (D.scalar l a).deg x := by
   have h := hx.hasMass.isMass
   apply mul_nonneg (by norm_num)
@@ -49,19 +49,18 @@ public theorem Flat.scalar_nonneg [Curve.ThetaPositive] [CubeLaw] {x : D.W.Lat} 
 public def signed (a : Channel I) (i : Bool) : MonoWord I :=
   if i then 2 • FreeAbelianGroup.of a else -(2 • FreeAbelianGroup.of a)
 
-public theorem Flat.lens [Curve.ThetaPositive] [CubeLaw] {x} (hx : D.Flat x) (B : BiDir) (U V)
+public theorem Flat.lens {x} (hx : D.Flat x) (B : BiDir) (U V)
     : (D.lens l B.z).deg (D.line (B.pureLine U V)) x = l.value (D.mass x) U := by
   rw [hx.hasMass.lens, hx.test, add_zero]
 
 public theorem Flat.signed_lens
-    [Curve.ThetaPositive] [CubeLaw]
     {x : D.W.Lat} (hx : D.Flat x) (B : BiDir) (i V)
     : (D.lens l B.z).deg (D.line (B.pureLine (signed a i) V)) x
       = Split.sign i * (D.scalar l a).deg x := by
   rw [hx.lens]
   cases i <;> simp [signed, Split.sign, scalar, two_mul]
 
-private theorem pos_realization [Curve.ThetaPositive] [CubeLaw]
+private theorem pos_realization
     {x : D.W.Lat} (hx : D.Flat x) (B : BiDir)
     : (D.scalar l a).deg x = (D.lens l B.z).deg (D.line (B.pureLine (signed a true) 0)) x := by
   rw [hx.signed_lens]
@@ -85,7 +84,6 @@ private theorem comap_flat (h : D.Centered) {x y} (hx : D.Flat x) (hy : D.Flat y
     rw [e, hx.test]
 
 public theorem Centered.interval
-    [Curve.ThetaPositive] [CubeLaw]
     (h : D.Centered) {x y : D.W.Lat} [Fact (x ≤ y)] (hx : D.Flat x) (hy : D.Flat y)
     : ∃ (E : Scene S β I) (e : Set.Icc x y ≃o E.W.Lat),
       E.Centered ∧ (∀ z, len (e z) = len z)
@@ -156,8 +154,6 @@ public theorem Centered.interval
     exact p.symm
 
 /-! ## Fullness and regularity -/
-
-variable [Curve.ThetaPositive] [CubeLaw]
 
 private theorem mono (h : D.Centered) {x y : D.W.Lat} (hx : D.Flat x) (hy : D.Flat y) (le : x ≤ y)
     : (D.scalar l a).deg x ≤ (D.scalar l a).deg y := by

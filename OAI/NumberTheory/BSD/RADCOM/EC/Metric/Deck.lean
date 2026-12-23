@@ -12,9 +12,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
 open CategoryTheory AG AG.Space
-variable
-  [CubeLaw]
-  (E : Curve) (I : OptI KB)
+variable (E : Curve) (I : OptI KB)
   {ι κ : Type} {c : ι → Color} {d : κ → Color} {r : RP} {W : HMat ι} {B : QMat ι κ} {g : Prop}
 
 theorem size_widthPull

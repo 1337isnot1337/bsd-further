@@ -113,7 +113,7 @@ private theorem gram_marg
 variable [C.Biexact]
 
 public theorem assemble
-    [C11EC.CodeFacts] [CubeLaw] [Energy.GradedEI.{1}] [Chart.FreeTheory]
+    [C11EC.CodeFacts] [Energy.GradedEI.{1}] [Chart.FreeTheory]
     {a : ℕ} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
     (hw : w.Valid) (hP : P.Rich w.words) (h : j.Valid w P L) (hc : Fintype.card I = 4 * a)
     : ∃ e : StageE W a I, e.Valid w.words P := by

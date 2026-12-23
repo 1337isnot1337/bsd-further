@@ -38,7 +38,7 @@ lemma read_link (hz : Avoids (walk P w)) {b r} {f}
   rw [IsUnit.unit_spec,ce,← mul_assoc,← mul_assoc,
     Ring.mul_inverse_cancel _ (P.base_spec b).unit, one_mul]
 
-lemma readPath [PathFacts] [CubeLaw] [CodeFacts] (S : Subalgebra KB W.End) {d : ℕ} (hd : 4 ≤ d)
+lemma readPath [PathFacts] [CodeFacts] (S : Subalgebra KB W.End) {d : ℕ} (hd : 4 ≤ d)
     (obs : Observes P a w d S) (hz : Avoids (walk P w)) :
     Reading P a w S := by
   obtain ⟨root,hx,hy⟩ := canon_root hz (fun _ => gen_walk P w)
@@ -83,7 +83,7 @@ lemma readPath [PathFacts] [CubeLaw] [CodeFacts] (S : Subalgebra KB W.End) {d : 
     · change (↑((p r * (P.gauge a)⁻¹)⁻¹) : W.End) ∈ S
       simpa [p0] using hs r 0
 
-theorem reading [PathFacts] [CubeLaw] [CodeFacts]
+theorem reading [PathFacts] [CodeFacts]
     {C : Sheet} [C.Length] [C.Ranked] [C.Linear KB]
     {W : C.Ob} {I : Type} [Fintype I]
     (P : GaugeOp W I)

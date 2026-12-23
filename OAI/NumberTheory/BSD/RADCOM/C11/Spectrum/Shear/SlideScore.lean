@@ -52,8 +52,6 @@ private lemma band_limit (μ : Measure (SVal I)) (D : ℤ) (T R : MonoWord I) :
   simpa only [value, nsmul_eq_mul, Nat.cast_pow]
     using l1_slide_limit μ D (value x T) (value x R)
 
-variable [Curve.ThetaPositive]
-
 theorem PureCorrect.slide_score
     (h : PureCorrect P cen J) (v : P.Valid cen.words)
     {κ : Type} [Fintype κ] [DecidableEq κ]

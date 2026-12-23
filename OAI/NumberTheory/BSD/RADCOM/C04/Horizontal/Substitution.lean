@@ -22,14 +22,12 @@ open Filter Sheet CategoryTheory AG Space Curve
 variable (W : Coh) [W.Coords] (E : Curve)
 variable {s t : Finset ℕ} {A B : HMat ℕ} {P Q : QMat ℕ ℕ}
 
-variable [Kit] [FrameAPI]
+variable [Kit]
 
 lemma validPull (hp : Coh.CanPull A P) :
     Valid E A (A.pull P) (pull E A P) := by
   obtain ⟨_, _, ha, hb, h⟩ := hp.pd
   exact valid_pull E ha hb h hp.integral
-
-variable [Curve.WidthRank]
 
 private lemma pull_int (hp : Coh.CanPull A P) :
     W.Integral (W.horiz E A) (W.horiz E (A.pull P))
@@ -52,8 +50,6 @@ lemma eta_deck (ha : A.PD s) {x : pt KB ⟶ E.world} (hx : IsOfFinAddOrder x) :
 
 lemma bundle (ha : A.PD s) : W.Bundle (W.horiz E A) := (neutral_horiz W E ha).bundle
 
-variable [CubeLaw]
-
 lemma hpull_comp (hp : Coh.CanPull A P) (hq : Coh.CanPull (A.pull P) Q) :
     W.hpull E (A.pull P) Q ⊚ W.hpull E A P = W.hpull E A (P * Q) := by
   obtain ⟨s, t, ha, hb, hst⟩ := hp.pd
@@ -72,7 +68,6 @@ lemma hpull_comp (hp : Coh.CanPull A P) (hq : Coh.CanPull (A.pull P) Q) :
     exact E.widthPull_widthPull kbI hd hp.integral hq.integral x
   · wt
 
-omit [CubeLaw] in
 lemma hpull_diagId (ha : A.PD s) :
     W.hpull E A (.diagId s) = (W.horiz E A).id := by
   have h : Coh.CanPull A (.diagId s) :=
@@ -89,7 +84,7 @@ lemma hpull_diagId (ha : A.PD s) :
   · rw [← Nat.cast_smul_eq_nsmul ℝ]
     exact ha.on.smul _
 
-omit [Kit] [FrameAPI] [Curve.WidthRank] in
+omit [Kit] in
 private lemma pull_mul (ha : A.Allowed) (hb : B.Allowed) (hp : P.Integral True color color) :
     ∀ᶠ D in divFilter, ∀ x y,
       pull E (A+B) P D (x*y) = pull E A P D x * pull E B P D y := by
@@ -99,7 +94,7 @@ private lemma pull_mul (ha : A.Allowed) (hb : B.Allowed) (hp : P.Integral True c
 
 variable {x y : pt KB ⟶ E.world}
 
-omit [Kit] [FrameAPI] [Curve.WidthRank] in
+omit [Kit] in
 private lemma deck_mul (ha : A.Allowed) (hb : B.Allowed) (hx : IsOfFinAddOrder x) :
     ∀ᶠ D in divFilter, ∀ a b,
       deck E (A+B) x D (a*b) = deck E A x D a * deck E B x D b := by
@@ -109,7 +104,6 @@ private lemma deck_mul (ha : A.Allowed) (hb : B.Allowed) (hx : IsOfFinAddOrder x
   rw [deck, smul_add]
   exact E.deck_mul kbI hn h.standard k.standard hx' a b
 
-omit [CubeLaw] in
 lemma deck_zero (ha : A.PD s) : W.deck E A 0 = (W.horiz E A).id := by
   have h : IsOfFinAddOrder (0 : pt KB ⟶ E.world) := .zero
   apply (bundle W E ha).ext (W.deck_on ..) (by wt)
@@ -142,7 +136,7 @@ lemma deck_iso (ha : A.PD s) (hx : IsOfFinAddOrder x) :
 
 variable [LitMult.Arithmetic] {m : LitMult E}
 
-omit [Kit] [FrameAPI] [WidthRank] [CubeLaw] [LitMult.Arithmetic] in
+omit [Kit] [LitMult.Arithmetic] in
 lemma act_eq (A B m) : W.act E A B m = W.hsend E A B (mul m) := rfl
 
 lemma deck_act (ha : A.PD s) (hb : B.PD s) (hm : LitMult.Adm (B-A) m)

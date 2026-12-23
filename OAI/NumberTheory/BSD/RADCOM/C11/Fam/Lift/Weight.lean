@@ -72,9 +72,8 @@ private lemma iter (A : Embed U) (t : Finset I) :
     · rw [Finset.prod_insert hi]
       exact mul_gen (hgen s) (r.twist_gen _ B _)
 
-variable [Curve.ThetaPositive] [IsIso (axes (fun i => row 0 (d i)))]
+variable [IsIso (axes (fun i => row 0 (d i)))]
 
-omit [Curve.ThetaPositive] in
 private lemma whole (A : Embed U) :
     let H := n • boxL (fun i => row 0 (d i))
     ∃ B : Embed (U.twist (-H)), m (w.D A) = m (w.D B) ∧
@@ -148,8 +147,6 @@ private lemma axes_shear {i j : I} (h : i ≠ j) :
       rw [he, Space.Hom.comp_add, axes_axis, axes_axis, ite_eq_left rfl, ite_eq_right h.symm,
         sub_add_cancel]
     next hki => rw [row_axis, axes_axis, ite_eq_right hki]
-
-variable [Curve.ThetaPositive]
 
 theorem unique (A B : Embed U) : w.D A = w.D B := by
   have off {i j : I} (h : i ≠ j) : entry i j (w.D A) = entry i j (w.D B) := by
@@ -250,7 +247,6 @@ lemma diff_transport (H K : Line (mp I)) {s : (mp I).Fn} (hs : s ∈ (K-H).sects
   rw [Algebra.smul_def, mul_one]
   exact hu.map _
 
-omit [Curve.ThetaPositive] in
 private lemma square (n : ℕ) (i j : I) :
     let V := L n (e i)
     let W := L n (e i + Pi.single j 2)

@@ -74,7 +74,7 @@ private theorem recovery
   linear_combination k + opp r
 
 namespace RawSeq
-variable [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
+variable [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
 variable (w : RawSeq M B ta tw Q ν P)
 include w
 
@@ -208,8 +208,15 @@ theorem powered : Powered F m u := by
 
 end Pure
 
-public theorem energyService [RuleService] : EnergyService where
-  of_pure h p := p.powered h.engine
-  of_seq w := ⟨w.powered, w.energy, fun hx _ => w.vertical hx, fun hx _ => w.reference hx⟩
+public theorem Mixed.powered [Pen.Steps] {T : Tower} [T.Laws]
+    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] {F : Pen T W.C} {m u t Q}
+    (h : Mixed F m u t) (p : Pure F u Q) : Powered F m u :=
+  p.powered h.engine
+
+public theorem RawSeq.output [Pen.Steps] {T : Tower} [T.Laws]
+    {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
+    {d : ℕ} {M : Marks d} {B : Pen T W.C} {ta tw Q ν P}
+    (w : RawSeq M B ta tw Q ν P) : EnergyOutput M B ν P :=
+  ⟨w.powered, w.energy, fun hx _ => w.vertical hx, fun hx _ => w.reference hx⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Conservation

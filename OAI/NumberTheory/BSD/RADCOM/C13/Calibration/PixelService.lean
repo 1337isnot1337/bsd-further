@@ -58,8 +58,4 @@ structure PixelRule
                   → deficit (gram G Y X' l' r' (b + c)) y z q
                     ≤ ε ^ 2 * (layer G Y l' r' (b + c)).diagonal z
 
-class PixelService : Prop where
-  rule {T : Tower} [T.Laws] {W : Coh} [W.Linear KB] {F : Pen T W.G} {Y : Tests T W.G} {X l r}
-    : F.Fine → Y.Good → Pixel F X l r → PixelRule F Y X l r
-
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration

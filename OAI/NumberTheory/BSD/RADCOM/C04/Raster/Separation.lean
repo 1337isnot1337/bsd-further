@@ -92,7 +92,7 @@ private lemma ledge_eq {ι : Type} [Fintype ι] {d} {f : ι → Box}
     · filter_upwards [s.known l] with i hi
       exact (h.indep_packet hw.le hb i).mono (fun k => h.sheet_le (hm k) hi j t)
 
-variable [AngleAPI.{1, 0}] [JetRowThm] [RowContact] [RowLocal.{0}]
+variable [AngleAPI.{1, 0}]
 
 omit [GeometryAPI] in
 private lemma disjoint_sheet (hp : s.E.PGood p)
@@ -136,7 +136,7 @@ end Faced
 end Hatch
 
 namespace Study
-variable [AngleAPI.{1, 0}] [JetRowThm] [RowContact] [RowLocal.{0}]
+variable [AngleAPI.{1, 0}]
 variable (s : Study) (hx : s.p.Live s.E x) (hp : s.E.PGood p)
 variable (v : Sector F (some p)) (hm : A.h * logPrime p ≤ s.p.w x)
 variable (hb : 0 < β) (hr : RatReal t) (ht : 0 < t) {P : s.Pt} {u : QRow ℕ}

@@ -109,7 +109,7 @@ private lemma synthesize
 
 /-- Stage A to stage B. -/
 public theorem exists_samples
-    [C11EC.CodeFacts] [C11EC.PathFacts] [CubeLaw] [Unary] [UnaryDeck] [Clearance]
+    [C11EC.CodeFacts] [C11EC.PathFacts] [Clearance]
     [FrameBridge.Extraction.{1}]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
     [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]

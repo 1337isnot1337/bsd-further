@@ -94,7 +94,7 @@ private theorem aligned_of_resolution {l a} {J} (h : Split.Resolution (D.scalar 
     exact g
   stable hx := h.stable (x := ⟨_, hx.le⟩) hx
 
-variable [Curve.ThetaPositive] [CubeLaw] [Energy.GradedEI.{1}]
+variable [Energy.GradedEI.{1}]
 variable (hc : D.Centered)
 include hc
 

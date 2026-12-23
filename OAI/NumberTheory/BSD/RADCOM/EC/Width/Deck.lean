@@ -22,7 +22,7 @@ variable (E : Curve) {A : Type} [CommRing A] [E.Smooth A] (I : OptI A) {ι : Typ
 @[simp]
 theorem deck_zero (W : HMat ι) (s : (E.powX A c).Fn) : E.deck I c W 0 s = s := Line.shift_zero ..
 
-variable [CubeLaw] {c} {W V : HMat ι} {g : Prop} {n : ℕ} {t u : pt A ⟶ E.powX A c}
+variable {c} {W V : HMat ι} {g : Prop} {n : ℕ} {t u : pt A ⟶ E.powX A c}
 
 theorem ready_lower (hn : 0 < n) (h : (W.lower n).Standard g c)
     : (E.width I c W - (E.width I c (W.lower n)).pull (n • 𝟙 _)).Ready 0 := by

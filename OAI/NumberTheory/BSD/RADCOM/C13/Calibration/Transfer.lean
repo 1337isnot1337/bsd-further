@@ -75,8 +75,7 @@ private theorem pixel_of_slice
     fun h => r'.le_all hl ha.toDomain (by simpa using hb.2) (p.le hb) _ h
   ⟩
 
-private theorem transfer
-    [Eul.GramTheory]
+public theorem transfer [Eul.GramTheory]
     (m : M.Valid) (y : Y.Good) (hp : P.IsMixed M.markers ∅ (M.tail ta tw))
     (iso : A.IsoOn (P.tensR S) e (tail M ta tw)) (x : From M ta tw A S e X X₀)
     (hl : From M ta tw A S e l l₀) (hr : From M ta tw A S e r r₀)
@@ -121,12 +120,5 @@ private theorem transfer
   dsimp [F] at g₂ l₂
   rw [← g, ← l, g₂, l₂, r₂, g₁, l₁, r₁]
   exact (cal.cell ha' hw j).smul S.rk_nonneg
-
-end OAI.NumberTheory.BSD.RADCOM.C13.Calibration
-
-namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration
-
-public theorem transferService [Pen.Laws] [Eul.GramTheory] : TransferService where
-  transfer m y ha hp i x l r c := transfer ha m y hp i x l r c
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration

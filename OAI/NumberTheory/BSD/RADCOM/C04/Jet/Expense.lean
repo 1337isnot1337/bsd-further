@@ -55,7 +55,7 @@ lemma rate_nonneg {a d : ℝ} (P : E.Point KB) (hd : 0 ≤ d) (ha : d ≤ a) :
 
 namespace Page.Valid
 
-variable [JetRowThm] {T : First} {ι : Type} [Fintype ι] [DecidableEq ι]
+variable {T : First} {ι : Type} [Fintype ι] [DecidableEq ι]
 variable {p : Page T E ι} (hp : p.Valid) {B : Box} {w : ℝ} {U : Event ι}
 variable {P : ι → E.Point KB}
 

@@ -16,7 +16,7 @@ variable {P : E.Proj F} {a b : ℕ}
 
 section Unary
 
-variable [IsAlgClosed F] [CubeLaw] [Unary] [JetDivision]
+variable [IsAlgClosed F]
 
 /-- Remove the common point from two vanishing conditions to get BPF. -/
 theorem factor_pair
@@ -82,7 +82,6 @@ theorem axis_thetaAt_supported
 /-! ## Paired cuts -/
 
 variable {J : Type} [Fintype J] {N : Line (E.powX F c)} {T : HMat ι}
-variable [RR] [DivLES]
 
 /--
 Paired axes rectangle. Assume total decrement by all degrees lands
@@ -91,8 +90,7 @@ the first degree in each pair (first member assumed nonzero).
 Then write it as a sum over all members.
 -/
 theorem paired_rectangle
-    [IsAlgClosed F] [CubeLaw] [Unary] [JetDivision]
-    (hN : Supported I s N T)
+    [IsAlgClosed F] (hN : Supported I s N T)
     {z : J → ι} {a b : J → ℕ} (hz : Function.Injective z) (hzs : ∀ j, z j ∈ s)
     (he : ∀ j, c (z j) = e) (hp : (T - ∑ j, (a j + b j) • (QMat.unitRow (z j)).sq).PosDefOn s)
     {u v : J → ((e.curve E).X F).Fn} {P : J → (e.curve E).Proj F}

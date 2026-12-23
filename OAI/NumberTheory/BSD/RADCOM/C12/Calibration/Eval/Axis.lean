@@ -54,7 +54,7 @@ private lemma integr1 : (QMat.unitRow 1).Integral True (fun _ => .M) color :=
 private lemma integr3 : (QMat.unitRow 3).Integral True (fun _ => .M) color :=
   QMat.Graded.unitRow (c := color) _
 
-private lemma pic_std [CubeLaw] {v : QRow ℕ} {N : ℕ} {X : Space KB}
+private lemma pic_std {v : QRow ℕ} {N : ℕ} {X : Space KB}
     {f : X ⟶ T.X} (m : ℕ) (hv : v.Integral True (fun _ => .M) color)
     (hN : Even N) {x : X ⟶ (Color.M.curve T.E).X KB}
     (hx : x = (m * N) • (f ≫ T.E.row kbI .M color v)) :
@@ -80,8 +80,6 @@ variable [W.C.Linear KB]
 
 lemma even (h : p.Good r H s) : ∀ᶠ k in H, Even (p.n k) :=
   (h.level 2 (by decide)).mono fun _ => even_iff_two_dvd.mpr
-
-variable [CubeLaw]
 
 lemma unary_pic (h : p.Good r H s) (i) (m : ℕ) :
     ∀ᶠ k in H,

@@ -109,8 +109,6 @@ private lemma nn (p : BVec) (a : Channel I) : 0 ≤ gain d 0 (letter p a) := by
   rw [letter_eq]
   exact h.theta_nonneg _ _
 
-variable [CubeLaw]
-
 private lemma para_right (p : BVec) :
     Para (fun a => gain d 0 (letter p a)) := by
   refine h.gain_para _ _ (fun _ => only_mem _ _) ?_
@@ -192,8 +190,6 @@ private lemma measures_eq (a x) :
     (D.mass K a).quad x = gain (D.d K x fstDir) 0 (letter fstDir a) := by
   rw [gain, zero_add, h.d_zero]; exact h.measures a x
 
-variable [Curve.ThetaPositive]
-
 private lemma vanishes_pull (u : I → BVec) (x z)
     (hp : ∀ i, IsCoprime (u i 0) (u i 1))
     (hy : ∀ i, u i ⬝ᵥ z = 0 ∨ x i () = 0) (L : Line (mp I)) :
@@ -233,8 +229,6 @@ private lemma transverse (x : QCol I) (a : Channel I)
     exact Finset.sum_congr rfl fun i _ => by
       by_cases g : a i = 0 <;> simp [u,g]
   rw [h.measures_eq, e, h.vanishes_pull _ _ _ hp hy]
-
-variable [CubeLaw]
 
 private lemma isMass : IsMass (D.mass K) where
   para x := by

@@ -68,7 +68,6 @@ theorem eventually_mult
   simpa using Line.mul_mem hx hf
 
 section Cuts
-variable [CubeLaw] [RR] [DivLES]
 
 theorem img_cuts
     {y : J → LitMult E} {M : J → HMat ℕ}
@@ -165,22 +164,28 @@ theorem rect
 
 end Match
 
-/-! ## Single wall service -/
+/-! ## Single wall -/
 
-theorem singleWall [RR] [DivLES] [Arithmetic] : SingleWall where
-  imgLE := by
-    intro E A L m a v P r _ hL hv hv1 hP hr hm h
-    obtain ⟨i, hi⟩ := hv1
-    have had := adm_wall E hv hP hr
-    filter_upwards [eventually_mult hL hm A, standard had.allowed, had.mem,
-      wall_associated E hv hP hr, h] with D hm hs hw hu h f hf
-    rw [param_eq] at hu
-    have hc := cartier_direction (dir_additive ..) (moved_row hv hi hu)
-    obtain ⟨z, hz, e⟩ :=
-      divide_width (I := kbI) hs hw hc (hm f hf)
-        (fun _ x hx => by rw [Fn.mul_apply, h x hx, zero_mul])
-    refine ⟨fun _ => z, fun _ => ?_, by simpa using e⟩
-    rw [dLine, smul_sub]
-    exact hz
+theorem single_imgLE [Arithmetic]
+    {E : Curve} {A L : HMat ℕ} {m : LitMult E} {a : Color} {v : QRow ℕ} {P : (a.curve E).Point KB}
+    {r : ℚ} (hL : L.Allowed) (hv : v.Integral True (fun _ => a) color)
+    (hv1 : ∃ i, v () i = 1) (hP : IsOfFinAddOrder P) (hr : 0 ≤ r)
+    (hm : ∀ᶠ D in divFilter, m D ∈ (E.dLine D L).sects)
+    (h
+      : ∀ᶠ D in divFilter, ∀ {R : LR KB} (x : E.world R),
+        wall E a v P r D x = 0 → m D x = 0)
+    : ImgLE A L m (fun _ : Unit => r • v.sq) (fun _ => wall E a v P r) := by
+  obtain ⟨i, hi⟩ := hv1
+  have had := adm_wall E hv hP hr
+  filter_upwards [eventually_mult hL hm A, standard had.allowed, had.mem,
+    wall_associated E hv hP hr, h] with D hm hs hw hu h f hf
+  rw [param_eq] at hu
+  have hc := cartier_direction (dir_additive ..) (moved_row hv hi hu)
+  obtain ⟨z, hz, e⟩ :=
+    divide_width (I := kbI) hs hw hc (hm f hf)
+      (fun _ x hx => by rw [Fn.mul_apply, h x hx, zero_mul])
+  refine ⟨fun _ => z, fun _ => ?_, by simpa using e⟩
+  rw [dLine, smul_sub]
+  exact hz
 
 end OAI.NumberTheory.BSD.RADCOM.LitKernel

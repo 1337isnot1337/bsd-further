@@ -17,8 +17,6 @@ open CategoryTheory AG AG.Space
 
 variable {I J K : Type} {X Y : Space KB} {R : LR KB}
 
-variable [Curve.ThetaPositive] [CubeLaw] [UnaryRR]
-
 lemma Degree.multiply {F : Type} [Field F] {φ : KB →+* F}
     {L₁ L₂ : Line (M.base φ)} {d₁ d₂}
     (h₁ : Degree φ L₁ d₁) (h₂ : Degree φ L₂ d₂) (hd : 2 ≤ d₁) (hlt : d₁ < d₂)

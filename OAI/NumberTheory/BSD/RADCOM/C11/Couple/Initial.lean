@@ -79,8 +79,6 @@ include p hw
 theorem integral_point (x : U) : P.point.Integral (w.letter x).free W.familyBase := fun a =>
   (hw.law_letter x).embed_integral.mpr (p.integral.letter x a)
 
-variable [Curve.ThetaPositive]
-
 theorem fine (x : U) : P.point.Fine (w.letter x) :=
   GaugeOp.fine_of_integral (hw.law_letter x) (presentable _) (p.integral_point hw x)
     (fun t => (p.iso x t).toIntegral)

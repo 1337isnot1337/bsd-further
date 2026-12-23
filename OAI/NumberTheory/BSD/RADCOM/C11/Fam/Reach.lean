@@ -140,8 +140,6 @@ theorem of_epi
     (fun z => (h.rational z).of_epi (h.law z) i (t z).toRational ef)
     (fun z _ _ hp => hp.of_epi (h.law z) i (t z) ef)
 
-variable [Curve.ThetaPositive]
-
 theorem twist (h : P.Liftable c q F) {L u} (hu : P.LFrame L u)
     : P.Liftable c q (P.objL q F L u) := by
   have g := h.good

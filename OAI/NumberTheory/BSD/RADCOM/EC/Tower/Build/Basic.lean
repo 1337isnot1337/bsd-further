@@ -50,8 +50,6 @@ private lemma diagram (h : Valid D W) (k : Valid D V)
     exact (T.ofSection_mul h.1 (T.levelLine_strict h.2) (T.levelLine_strict k.2)
       s.property t.property).symm
 
-variable [Curve.WidthRank]
-
 private lemma injective (hW : W.Width I) (hV : V.Width J) (hd : Disjoint I J) :
     Function.Injective (T.tensorMul W V) := by
   rw [injective_iff_map_eq_zero]
@@ -89,7 +87,7 @@ private lemma range_eq (hW : W.Width I) (hV : V.Width J) (hd : Disjoint I J) :
       (fun v => T.ofSection D (T.levelLine D W + T.levelLine D V) (Subtype.val v))
       hx).trans he)⟩
 
-public lemma basic [CubeLaw] : T.BasicLaws where
+public lemma basic : T.BasicLaws where
   pts_ext := Seeds.pts_ext
   H_zero := h_zero
   mul_mem := mul_mem

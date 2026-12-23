@@ -87,8 +87,6 @@ private theorem event (U) {E} (m : MeasurableSet E)
 
 /-! ## Mass axioms almost everywhere -/
 
-variable [Curve.ThetaPositive] [CubeLaw]
-
 private theorem inequality
     {v} (hv : v ∈ (J.law.map Prod.fst).support)
     (U V) (hyp : ∀ w : Mass I, IsMass w → monoScore w x U ≤ monoScore w x V)

@@ -53,7 +53,7 @@ end Op
 
 namespace GaugeOp
 
-variable [C.Linear ℂ] [C.Tower KB ℂ] [C.Length] [C.Ranked] [Curve.ThetaPositive]
+variable [C.Linear ℂ] [C.Tower KB ℂ] [C.Length] [C.Ranked]
 variable {Q : GaugeOp W (Fin 2)}
 
 section
@@ -220,7 +220,7 @@ private def Station (Q : GaugeOp W (Fin 2)) (w : Plane β W) (a : Fin 2 → Γ) 
     (w.letterChart p).Isom (Q.objL w.letterShapes W.familyBase (torLine a) (Q.base a)) W.familyBase
       (Q.arrow a)
 
-variable [C.Tower KB ℂ] [Curve.ThetaPositive]
+variable [C.Tower KB ℂ]
 include h
 
 private theorem robust (p : PProbe) : Q.Robust (w.letterChart p) w.letterShapes W.familyBase :=

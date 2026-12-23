@@ -40,7 +40,7 @@ theorem realizes_met (a : Stage P U) (A : Embed U) : h.Realizes z a (h.met a A) 
   rw [a.one, ← h.eta_met a A]
   exact ((h.law z).isom_id (h.ok_met a A)).toTight
 
-theorem realizes_obj [Curve.ThetaPositive] (a : Stage P U) :
+theorem realizes_obj (a : Stage P U) :
     h.Realizes z a (P.obj q F a.s U a.mat) := by
   have hd := (presentable I).core U
   exact .of (base P _) ⟨_,_,hd.model.mem,hd.model.mono⟩ hd.mem hd.epi
@@ -50,8 +50,6 @@ variable {h z} {a : Stage P U} {b : Stage P V} {M N : S.F}
 
 theorem Realizes.eta (ha : h.Realizes z a M) : S.η M = a.ob := by
   cases ha with | of _ _ _ _ ht => exact ht.on.tgt.symm
-
-variable [Curve.ThetaPositive]
 
 def Receives (h : P.Liftable c q F) (z : I → ℝ) (b : Stage P V) (N : S.F)
     (U : Bundle (mp I) ι) : Prop :=
@@ -132,7 +130,6 @@ theorem tight_epi (ha : h.Realizes z a M) (hb : h.Realizes z b N)
       i.on.src (i.ker (h.law z))
     exact t.change_tgt (h.law z) (isom (.of s A (Bundle.mul_mem hf hp) (ef.mul ep) t) hb)
 
-omit [Curve.ThetaPositive] in
 private theorem chain {G : Sheet} {R : Shell G} {d : Chart R ℝ} {A B D : R.F}
     {i p : G.Arr} (hc : d.Law) (hi : d.Tight A B i) (hp : d.Tight B D p) (he : p.ker ≤ i.im) :
     d.Tight A D (p ⊚ i) := by

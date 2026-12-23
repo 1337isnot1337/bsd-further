@@ -129,7 +129,6 @@ lemma of_regular (ok : b.OK A) (hc : W.Regular (M.obj b A) U)
 
 end Ticket
 
-
 lemma rational_site {E : Curve} {x : Coord → Option KB}
     (hx : ∀ d, RationalLabel (x d)) :
     ∃ P : E.Point ℚ, Site x (E.map (algebraMap ℚ KB) P) := by
@@ -185,8 +184,7 @@ private lemma enough {R : ℝ} (hR : 0 < R) (ha : 0 < a) (C : ℝ) :
 /-- One positive rate suffices. Once a relation has been scaled far enough,
 combine the tickets at that scale and compare the descent and gain bounds. -/
 public theorem independence
-    [BackAPI] [Arithmetic] [Tower.BaseMultAPI] [Curve.RR] [AG.Kernel.DivLES] [CubeLaw] [Unary]
-    [JetDivision]
+    [BackAPI] [Arithmetic] [Tower.BaseMultAPI]
     {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
     (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
     (ha : 0 < a) (h : M.Supported) :

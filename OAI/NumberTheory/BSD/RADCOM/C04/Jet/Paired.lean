@@ -24,14 +24,14 @@ namespace Stage
 def flaw (G : Stage C D a c w) (R : Rig a) (P : Label E k) :=
   G.arena.flaw (G.run (bare R.B)) (G.run (R.sail P))
 
-variable [GeometryAPI] [JetRowThm]
+variable [GeometryAPI]
 
 lemma flaw_eq (G : Stage C D a c w) (R : Rig a) (P : Label E k) (hw : R.outer.mass ≤ w) :
     G.flaw R P = G.amt w (bare R.B) + G.amt w (R.sail P) - G.amt w (R.joint P) := by
   rw [flaw, Arena.flaw, sup_comm, G.run_joint R P hw]
   simp only [arena, World.arena, cost_run, amt]
 
-variable [AngleAPI.{1, 0}] [RowSplitThm]
+    variable [AngleAPI.{1, 0}]
 
 /-- Pair defect has arbitrarily small ratio to stage scale, uniformly. -/
 lemma paired (R : Rig a) (P : Label E k) {ε : ℝ} (hε : 0 < ε) :

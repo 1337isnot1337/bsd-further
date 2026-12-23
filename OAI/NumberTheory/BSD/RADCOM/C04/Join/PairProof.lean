@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Company
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Sandwich
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Recognition
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Iterate
@@ -156,7 +155,7 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
 
 /-! ## Applying first diagram theorem -/
 
-variable [GeometryAPI] [JetRowThm] [RowContact]
+variable [GeometryAPI]
 
 lemma source (C : ℝ) (t : ∀ E, Tariff E)
     (first : ∀ s : Scene, (∀ n, (s.T n).Price C) →
@@ -188,7 +187,7 @@ lemma source (C : ℝ) (t : ∀ E, Tariff E)
   · intro j
     exact ⟨(init j).sub, prices (hc j).price (init j), ⟨_, (init j).charts⟩, link j⟩
 
-public theorem pairSupply [Company] [SandwichThm] [RowLocal.{0}] [RowSplitThm] : PairSupply where
+public theorem pairSupply [Company] : PairSupply where
   supply := by
     obtain ⟨C, D₀, -, engines⟩ := Company.group
     obtain ⟨t, valid, first⟩ := exists_tariffs C

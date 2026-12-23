@@ -79,7 +79,7 @@ variable
   {κ : Type} [Fintype κ] [DecidableEq κ]
   {U : Bundle (mp (I × Fin 2)) κ} {B : BiDir} {D : ℤ} {T : MonoWord I}
 
-theorem Slides.fits [Curve.ThetaPositive] (h : Slides U B D T)
+theorem Slides.fits (h : Slides U B D T)
     : ∃ R, ∀ n : ℕ, 1 ≤ n → U.Fits (B.band D T (-R) n) (B.band D T R n) := by
   obtain ⟨F, hF⟩ := h
   obtain ⟨a, ha⟩ := fits_twists_box (U.pull B.subst) F

@@ -36,8 +36,7 @@ theorem stage
     [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [UPTheory]
     [PadTheory.{1}] [Deg.MatrixLimitService.{0}] [Energy.GradedEI.{1}] [Clearance]
     [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FrameBridge.Extraction.{1}]
-    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts] [Curve.ThetaPositive] [CubeLaw]
-    [Unary] [UnaryDeck]
+    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts]
     [BareTheory.{1}] [Coh.ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]
     : Stage where
   realize

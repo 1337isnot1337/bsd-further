@@ -24,7 +24,7 @@ structure Datum (K : NF) (P : E.Point KB) (q : Option Nat.Primes) (D : ℝ) : Pr
   integral (m i j) : IsIntegral ℤ (jets K P m q i j)
   bound (m) : E.JetRowsArch P E.jetC D (jets K P m q)
 
-lemma exists_datum [JetRowThm] {K : NF} {P : E.Point KB} (hP : P ∈ E.rational K) (q) :
+lemma exists_datum {K : NF} {P : E.Point KB} (hP : P ∈ E.rational K) (q) :
     ∃ D, Datum K P q D := by
   cases q with
   | none =>
@@ -97,8 +97,6 @@ lemma slice_cases (p : Page T E ι) (q I P S k) (x y : (p.slot k).idx) :
 
 namespace Valid
 
-variable [JetRowThm]
-
 lemma small_slice (hp : p.Valid) (q I) {P} (hP : ∀ i, P i ∈ E.rational T.K)
     {d} (hd : d ≤ p.span) {S : ∀ k, Set (p.dim.idx k)}
     (hle : ∀ k x, x ∈ S k → ∀ i ∈ I, (p.slot k).ages x i ≤ d i) :
@@ -141,8 +139,7 @@ def Desc {κ : Type} (U : Event κ) : Prop := ∀ ⦃u t y⦄, t ≤ u → (u, y
 lemma desc {κ : Type} {U : Event κ} (h : IsLowerSet U) : Desc U :=
   fun u t y le hu => h (show (t,y) ≤ (u,y) from ⟨le,le_rfl⟩) hu
 
-lemma Valid.portrait [JetRowThm] (hp : p.Valid) {P} (hP : ∀ i, P i ∈ E.rational T.K)
-    {U} (hU : Desc U) (h : ℝ) :
+lemma Valid.portrait (hp : p.Valid) {P} (hP : ∀ i, P i ∈ E.rational T.K) {U} (hU : Desc U) (h : ℝ) :
     Portrait T.K h (p.rows P U) :=
   ⟨fun _ => hp.rows_good hP _ _,
     fun _ huv _ => .of_forall (hp.rows_le _ fun _ _ => hU huv)⟩

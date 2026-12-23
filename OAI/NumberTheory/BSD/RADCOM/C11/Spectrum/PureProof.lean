@@ -94,7 +94,7 @@ private theorem grade (hu : unc.Law) (g : CoupledPlane S cen unc L)
     rw [grade_eq] at t
     exact t.stable hx.reg
 
-public theorem exists_pureLabel [Curve.ThetaPositive] [CubeLaw]
+public theorem exists_pureLabel
     {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
     {W : C.Ob} {P : WordOps W} {β : Beta}
     {cen unc : Plane β W} {S : Finset TBin} {L : Label W.End GVal}

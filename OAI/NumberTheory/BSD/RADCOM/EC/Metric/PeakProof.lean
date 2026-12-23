@@ -1,7 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Green
+public import OAI.NumberTheory.BSD.RADCOM.EC.Width.KbI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.PeakSection
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandBasis
+import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 import OAI.NumberTheory.RankCircuits.Spanning
 
 /-!
@@ -127,8 +131,7 @@ variable {E : Curve} {σ : Emb KB none} {n : ℕ} {K c : ℝ}
 private def gauss (σ : Emb KB none) (n : ℕ) (c : ℝ) (P : E.Point KB) (a : Pt) : ℝ :=
   Real.exp (-c * n * dist (E.arch σ P) a ^ 2)
 
-private lemma raw_matrix [CubeLaw] [UnaryStable] [UnaryCover] [BandBasis]
-    (hn : 0 < n) (hk : 0 ≤ K) (h : E.BandBound n σ.av K)
+private lemma raw_matrix (hn : 0 < n) (hk : 0 ≤ K) (h : E.BandBound n σ.av K)
     (hc : 0 < c) {s : V E n} {a : E.Point KB} (ha : 1/2 ≤ valNorm σ.av s a)
     (peak : ∀ P, valNorm σ.av s P ≤ 2 * gauss σ n c P (E.arch σ a)) :
     ∃ (A : Matrix (Fin n) (Fin n) KB) (site : Fin n → Pt),
@@ -187,57 +190,69 @@ private lemma loss (C : ℝ) (hn : 0 < n) (hk : 1 ≤ K)
     _ ≤ Real.exp (2 * Real.sqrt n) * (Real.exp (4 * Real.sqrt n) * K) := by gcongr
     _ = _ := by rw [hk', ← Real.exp_add, ← Real.exp_add]; ring_nf
 
-public theorem peaks [CubeLaw] [UnaryStable] [UnaryCover] [BandBasis] [BandAPI] : PeakAPI where
-  exists_peak E := by
-    obtain ⟨C, hC, band⟩ := BandAPI.bound E
-    obtain ⟨c, hc, hc1, pk⟩ := single E
-    refine ⟨c, C + 6, hc, hc1, by positivity, ?_⟩
-    intro n hd σ F hF
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · refine ⟨1, 1, 0, mul_one _, mul_one _, ?_⟩
-      simp
-    obtain ⟨s, a, ha, h⟩ := pk n hn hd σ
-    let K := Real.exp (C * Real.sqrt n)
-    have bb : E.BandBound n σ.av K := band n _ _
-    have hk : 1 ≤ K := Real.one_le_exp (by positivity)
-    obtain ⟨A, t, u, hA, hI, hpk⟩ := raw_matrix hn (by positivity) bb hc ha h
-    let ε := Real.exp (-c * n) / K
-    have he : 0 < ε := by unfold ε; positivity
-    have he1 : ε ≤ 1 :=
-      (div_le_one (by positivity)).mpr
-        (le_trans (Real.exp_le_one_iff.mpr (by rw [neg_mul, neg_nonpos]; positivity)) hk)
-    obtain ⟨B, D, m, b, d, hB, hD⟩ := approx σ F hF u he
-    refine ⟨B, D, t, m, mul_eq_one_comm.mp m, b, d, ?_, ?_, ?_⟩
+/-- Unary peaks at archimedean embeddings. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Curve.exists_peaks (E : Curve) : ∃ c C : ℝ,
+      0 < c ∧ c ≤ 1 ∧ 0 < C
+        ∧ ∀ n : ℕ,
+          8 ∣ n
+            → ∀ (σ : Emb KB none) (F : NF),
+              kbRootI.val ∈ F
+                → ∃ (A B : Matrix (Fin n) (Fin n) KB) (a : Fin n → Pt),
+                  A * B = 1 ∧ B * A = 1 ∧ (∀ i j, A i j ∈ F) ∧ (∀ i j, B i j ∈ F)
+                    ∧ (∀ i j, σ.av.abs (A i j) ≤ Real.exp (C * Real.sqrt n))
+                    ∧ (∀ i j, σ.av.abs (B i j) ≤ Real.exp (C * Real.sqrt n))
+                    ∧ ∀ i (P : E.Point KB),
+                      (n • E.theta KB).size σ.av (E.bandSec KB n (fun j => A j i)) P.toProj
+                        ≤ 10 * Real.exp (-c * n * dist (E.arch σ P) (a i) ^ 2) := by
+  obtain ⟨C, hC, band⟩ := E.exists_bandBound
+  obtain ⟨c, hc, hc1, pk⟩ := single E
+  refine ⟨c, C + 6, hc, hc1, by positivity, ?_⟩
+  intro n hd σ F hF
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · refine ⟨1, 1, 0, mul_one _, mul_one _, ?_⟩
+    simp
+  obtain ⟨s, a, ha, h⟩ := pk n hn hd σ
+  let K := Real.exp (C * Real.sqrt n)
+  have bb : E.BandBound n σ.av K := band n _ _
+  have hk : 1 ≤ K := Real.one_le_exp (by positivity)
+  obtain ⟨A, t, u, hA, hI, hpk⟩ := raw_matrix hn (by positivity) bb hc ha h
+  let ε := Real.exp (-c * n) / K
+  have he : 0 < ε := by unfold ε; positivity
+  have he1 : ε ≤ 1 :=
+    (div_le_one (by positivity)).mpr
+      (le_trans (Real.exp_le_one_iff.mpr (by rw [neg_mul, neg_nonpos]; positivity)) hk)
+  obtain ⟨B, D, m, b, d, hB, hD⟩ := approx σ F hF u he
+  refine ⟨B, D, t, m, mul_eq_one_comm.mp m, b, d, ?_, ?_, ?_⟩
 
-    · intro i j
-      rw [← sub_add_cancel (B i j) (A i j)]
-      refine (σ.av.abs.add_le _ _).trans
-        (le_trans (add_le_add ((hB i j).trans he1) ((hA i j).trans ?_)) (loss C hn hk rfl))
-      rw [mul_comm K]
-      exact le_mul_of_one_le_left (by positivity) (one_le_pow₀ (by exact_mod_cast hn))
-    · intro i j
-      rw [← sub_add_cancel (D i j) (A⁻¹ i j)]
-      exact (σ.av.abs.add_le _ _).trans
-        ((add_le_add ((hD i j).trans he1) (hI i j)).trans (loss C hn hk rfl))
-    · intro i P
-      let g := gauss σ n c P (t i)
-      have pg : 0 < g := Real.exp_pos _
-      have eg : K * ε ≤ g := by
-        unfold ε g gauss
-        rw [mul_div_cancel₀ _ (Real.exp_ne_zero _), Real.exp_le_exp, neg_mul, neg_mul,
-          neg_le_neg_iff, dist_eq_norm]
-        exact mul_le_of_le_one_right (by positivity)
-          (pow_le_one₀ (norm_nonneg _) ((Pt.norm_le _).trans (by norm_num)))
-      change (n • E.theta KB).size σ.av (E.bandSec KB n (B.col i)) _ ≤ 10 * g
-      rw [← sub_add_cancel (B.col i) (A.col i), map_add]
-      refine (Line.size_add_le ..).trans ?_
-      rw [archLoss_none]
-      refine (mul_le_mul_of_nonneg_left
-        (max_le
-          (le_trans (bb.upper he.le (c := B.col i - A.col i) (fun j => hB j i) _)
-            (eg.trans (show g ≤ 2 * g by linarith only [pg])))
-          (hpk i P))
-        (by norm_num)).trans ?_
-      linarith only [pg]
+  · intro i j
+    rw [← sub_add_cancel (B i j) (A i j)]
+    refine (σ.av.abs.add_le _ _).trans
+      (le_trans (add_le_add ((hB i j).trans he1) ((hA i j).trans ?_)) (loss C hn hk rfl))
+    rw [mul_comm K]
+    exact le_mul_of_one_le_left (by positivity) (one_le_pow₀ (by exact_mod_cast hn))
+  · intro i j
+    rw [← sub_add_cancel (D i j) (A⁻¹ i j)]
+    exact (σ.av.abs.add_le _ _).trans
+      ((add_le_add ((hD i j).trans he1) (hI i j)).trans (loss C hn hk rfl))
+  · intro i P
+    let g := gauss σ n c P (t i)
+    have pg : 0 < g := Real.exp_pos _
+    have eg : K * ε ≤ g := by
+      unfold ε g gauss
+      rw [mul_div_cancel₀ _ (Real.exp_ne_zero _), Real.exp_le_exp, neg_mul, neg_mul,
+        neg_le_neg_iff, dist_eq_norm]
+      exact mul_le_of_le_one_right (by positivity)
+        (pow_le_one₀ (norm_nonneg _) ((Pt.norm_le _).trans (by norm_num)))
+    change (n • E.theta KB).size σ.av (E.bandSec KB n (B.col i)) _ ≤ 10 * g
+    rw [← sub_add_cancel (B.col i) (A.col i), map_add]
+    refine (Line.size_add_le ..).trans ?_
+    rw [archLoss_none]
+    refine (mul_le_mul_of_nonneg_left
+      (max_le
+        (le_trans (bb.upper he.le (c := B.col i - A.col i) (fun j => hB j i) _)
+          (eg.trans (show g ≤ 2 * g by linarith only [pg])))
+        (hpk i P))
+      (by norm_num)).trans ?_
+    linarith only [pg]
 
 end OAI.NumberTheory.BSD.RADCOM.Peak

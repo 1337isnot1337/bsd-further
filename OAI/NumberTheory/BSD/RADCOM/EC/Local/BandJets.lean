@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Band
 
 Rows are actual jet functionals in the model's normalized local frames.
 Proper-length prefixes are split-surjective; also stacked prefixes for
-distinct reductions and proper total length. See service `BandStack`.
+distinct reductions and proper total length: see `Local.BandStack`.
 -/
 
 public section
@@ -47,43 +47,4 @@ theorem bandJets_van_map {f : A →+* B} (hf : Function.Injective f) (x)
 
 end Curve
 
-/-- Stacked rank theorem for unary jets over local models. -/
-class BandStack : Prop where
-  surj
-    {ι : Type} [Fintype ι]
-    (E : Curve)
-    {A : Type} [CommRing A] [IsLocalRing A] [E.Smooth A]
-    (P : ι → E.Proj A) (hP : Function.Injective fun i => (P i).map (IsLocalRing.residue A))
-    {n : ℕ} (k : ι → ℕ) (hk : ∑ i, k i < n) (y : ∀ i, Fin (k i) → A)
-    : ∃ x, ∀ i, E.bandJets (P i) n (k i) *ᵥ x = y i
-
-namespace Curve
-
-variable [BandStack] {n k : ℕ}
-
-theorem bandJets_surjective (hk : k < n) : Function.Surjective (E.bandJets P n k).mulVec := by
-  intro y
-  obtain ⟨x, hx⟩ :=
-    BandStack.surj E
-      (fun _ : Unit => P)
-      (Function.injective_of_subsingleton _)
-      (fun _ => k)
-      (by simpa using hk)
-      (fun _ => y)
-  exact ⟨x, hx ()⟩
-
-theorem bandJets_stack_surjective
-    {ι : Type*} [Fintype ι]
-    (P : ι → E.Proj A) (hP : Function.Injective fun i => (P i).map (IsLocalRing.residue A))
-    (k : ι → ℕ) (hk : ∑ i, k i < n) (y : ∀ i, Fin (k i) → A)
-    : ∃ x, ∀ i, E.bandJets (P i) n (k i) *ᵥ x = y i := by
-  let e := (Fintype.equivFin ι).symm
-  obtain ⟨x, hx⟩ :=
-    BandStack.surj E (P ∘ e) (hP.comp e.injective)
-      (fun j => k (e j))
-      ((e.sum_comp _).trans_lt hk)
-      (fun j => y (e j))
-  exact ⟨x, fun i => by obtain ⟨j, rfl⟩ := e.surjective i; exact hx j⟩
-
-end Curve
 end OAI.NumberTheory.BSD.RADCOM

@@ -123,7 +123,7 @@ end
 
 public theorem assembly
     [Duo.API] [Duo.Advance] [BackAPI] [PacketAPI] [DrumAPI] [BackLocal] [Shelf]
-    [Book.EncAPI] [Affordable.API] [JetRowThm] [PeakAPI] [JetLaw]
+    [Book.EncAPI] [Affordable.API] [JetLaw]
     : StageExit := by
   constructor
   intro T _ _ _ W _ a M _ _ _ Ps _ sat book good pr mem

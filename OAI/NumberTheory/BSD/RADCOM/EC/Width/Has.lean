@@ -142,8 +142,6 @@ theorem hasWidth_diag (h : W.Integral I.isSome c) (hd : W.Diagonal)
   rw [← hb, Int.floor_intCast, Int.cast_smul_eq_zsmul]
   exact (HasWidth.axis i).zsmul _
 
-variable [CubeLaw]
-
 private theorem hasWidth_twice (h : W.Integral I.isSome c)
     : E.HasWidth I c (E.width I c ((2 : ℕ) • W)) ((2 : ℕ) • W) := by
   obtain ⟨s, hs⟩ := W.exists_on

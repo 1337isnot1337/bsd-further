@@ -36,7 +36,7 @@ lemma jets_unit (K : NF) (P : E.Point KB) (n q) : IsUnit (jets K P n q) := by
   · exact E.adapt_unit ..
   · exact E.jetRows_unit ..
 
-lemma jets_flag [JetRowThm] {K : NF} {P : E.Point KB} (hP : P ∈ E.rational K)
+lemma jets_flag {K : NF} {P : E.Point KB} (hP : P ∈ E.rational K)
     (n q) : E.JetRowsFlag P (jets K P n q) := by
   cases q
   · exact E.adapt_flag ..
@@ -95,7 +95,6 @@ lemma event_congr' (w B) {C} {P Q : Labels T E ι} {U I}
     congrArg _ (p.rows_congr h (he g hg))
 
 section Prime
-variable [JetRowThm]
 
 lemma ops_triangular (q r I) {P} (hP : ∀ i, P i ∈ E.rational T.K) (k i j l) (h : j < l) :
     (p.ops q I P k i * (p.ops r I P k i)⁻¹) j l = 0 := by

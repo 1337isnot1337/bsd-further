@@ -75,7 +75,7 @@ private lemma rats (hs : s.Valid W k) (i) : s.P i ∈ E.rational T.K :=
 
 private lemma germ (hv : E.PGood v.1) : p.Germ v := ⟨h.valid,hv.1,h.unram hv⟩
 
-variable [T.Valid] [JetRowThm] [AngleAPI.{1, 0}]
+variable [T.Valid] [AngleAPI.{1, 0}]
 
 private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     (σ : Gal(KB/ℚ)) (hσ : σ.restrictNormal T.K = T.frob v) :
@@ -103,8 +103,6 @@ private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     · intro _
       rw [min_eq_left low]
       exact hz.trans_eq (by field_simp [hs.pos.ne'])
-
-variable [RowContact]
 
 private lemma replace_point (hv : E.PGood v.1) (hs : s.Valid W k)
     (i) (hi : 0 < s.c i) (hi' : s.box.h ≤ R / s.c i)
@@ -156,7 +154,7 @@ private theorem prices
 end Page.Initial
 
 /-- Initial pages have uniform prices. -/
-public theorem exists_prices [GeometryAPI] [AngleAPI.{1, 0}] [JetRowThm] [RowContact]
+public theorem exists_prices [GeometryAPI] [AngleAPI.{1, 0}]
     (E : Curve) (C₀ : ℝ) :
     ∃ C > 0,
       ∀ {T : First} [T.Valid] (_ : T.Price C₀) {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ}

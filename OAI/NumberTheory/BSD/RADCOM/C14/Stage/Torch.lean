@@ -89,7 +89,7 @@ private lemma noon (sp : g.Spark b) (fg : Flare q P g)
     refine ⟨Y, hY.trans ?_, cell⟩
     exact mul_le_mul_of_nonneg_left (add_le_add le_rfl (Terrain.err p)) (W.r_nonneg _)
 
-public lemma torch [BackLocal] [JetRowThm] [PeakAPI] [JetLaw]
+public lemma torch [BackLocal] [JetLaw]
     (E : Curve) (book : W.Bookable) :
     ∃ (m f : ℕ) (h : ℚ), 0 < m ∧ 0 < f ∧ h ∈ Set.Ioo 0 0.01 ∧
       ∀ᶠ p : Param in large, ∃ (g : Gadget W p (E.grid p.D))

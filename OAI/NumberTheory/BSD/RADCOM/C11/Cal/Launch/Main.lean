@@ -76,7 +76,6 @@ theorem loss
 end Calibrated
 
 public theorem Calibrated.exists_samples [C11EC.CodeFacts] [C11EC.PathFacts]
-    [CubeLaw] [Unary] [UnaryDeck]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
     {β} {G : Guard C} {u : Ultrafilter ℕ} {K D p}
     (h : Calibrated β G u K D p) (free : (u : Filter ℕ) ≤ atTop)

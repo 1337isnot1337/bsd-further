@@ -113,7 +113,7 @@ lemma tor_separate {Z : Space KB} {R : LR KB} (p : Z R) {r t : Γ}
   rw [a,a,evalT_pointS_one hn,(evalT_pointS_zero t t).mpr rfl,map_one,map_zero] at e
   exact one_ne_zero e
 
-lemma Observes.avoids [CodeFacts] [CubeLaw] [PathFacts] [IsDedekindFiniteMonoid W.End]
+lemma Observes.avoids [CodeFacts] [PathFacts] [IsDedekindFiniteMonoid W.End]
     (obs : Observes P a w d S)
     (hp : P.Reflects) (hd : 4 ≤ d) :
     Avoids (walk P w) := by

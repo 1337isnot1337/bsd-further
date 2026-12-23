@@ -36,8 +36,6 @@ lemma zero : Degree φ 0 0 :=
 
 section
 
-variable [CubeLaw]
-
 lemma add (h : Degree φ L d) (k : Degree φ L' d') :
     Degree φ (L+L') (d+d') := by
   let := Curve.aux.smooth_map φ
@@ -83,8 +81,6 @@ lemma step_diff (b : Γ) (n : ℤ) (y : pt F ⟶ M.base φ) :
 
 end
 
-variable [UnaryRR]
-
 lemma pos (h : Degree φ L d) (hd : 0 < d) :
     L.Acyclic ∧ Module.finrank F (L.H 0) = d.toNat := by
   let := Curve.aux.smooth_map φ
@@ -99,17 +95,17 @@ lemma neg (h : Degree φ L d) (hd : d < 0) :
 
 end Degree
 
-lemma proj_M [Curve.ThetaPositive] {S : Type} [CommRing S] (φ : KB →+* S) :
+lemma proj_M {S : Type} [CommRing S] (φ : KB →+* S) :
     (M.base φ).Projective :=
   inferInstanceAs (Curve.aux.X S).Projective
 
-lemma proj_surf [Curve.ThetaPositive] {S : Type} [CommRing S] (φ : KB →+* S) :
+lemma proj_surf {S : Type} [CommRing S] (φ : KB →+* S) :
     (surf.base φ).Projective :=
   inferInstanceAs (Space.pi (fun _ : Fin 2 => Curve.aux.X S)).Projective
 
 namespace IsTwist
 
-variable [CubeLaw] {L : Line M} (h : IsTwist L d)
+variable {L : Line M} (h : IsTwist L d)
 variable (a : I → Γ) (w : I → ℤ)
 include h
 
@@ -124,8 +120,6 @@ lemma degree_family (q : FiberPt (mp I) F) :
   rw [path_axis]
   exact .step_diff ..
 
-variable [UnaryRR]
-
 lemma relative_pos (hd : 0 < d) :
     (family (path a w) L).Relative 0 d.toNat :=
   fun _ => (h.degree_family ..).pos hd
@@ -134,7 +128,7 @@ lemma relative_neg (hd : d < 0) :
     (family (path a w) L).Relative 1 (-d).toNat :=
   fun _ => (h.degree_family ..).neg hd
 
-lemma hasRel [Curve.ThetaPositive] (hd : 0 < d) :
+lemma hasRel (hd : 0 < d) :
     HasRel (family (path a w) L) d.toNat :=
   Line.Relative.hasRel proj_M (h.relative_pos a w hd)
 
@@ -142,7 +136,7 @@ end IsTwist
 
 namespace IsMat
 
-variable [Curve.RR] {L : Line surf} {B} (h : IsMat L B)
+variable {L : Line surf} {B} (h : IsMat L B)
 include h
 
 lemma relative_indefinite (hn : B.det < 0) :
@@ -153,7 +147,7 @@ lemma relative_pos (hp : BinPos B) :
     (family (𝟙 _) L).Relative 0 B.det.toNat :=
   fun _ => (h.wide_family _).pos hp
 
-lemma hasRel [Curve.ThetaPositive] (hp : BinPos B) :
+lemma hasRel (hp : BinPos B) :
     HasRel (family (𝟙 _) L) B.det.toNat :=
   Line.Relative.hasRel proj_surf (h.relative_pos hp)
 

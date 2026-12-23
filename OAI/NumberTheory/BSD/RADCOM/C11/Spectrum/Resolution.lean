@@ -70,7 +70,6 @@ private theorem score {W : C.Ob} (e : RIso L W.Lat) (d : Deg C.Cut ℝ) (x : L) 
 
 namespace Scene
 
-variable [Curve.ThetaPositive] [CubeLaw]
 variable (h : D.Centered)
 variable {l : Lens I} {a : Channel I} {b : Deg L ℝ}
 variable (e : RIso L D.W.Lat) (same : b.Same ((D.scalar l a).comap e))

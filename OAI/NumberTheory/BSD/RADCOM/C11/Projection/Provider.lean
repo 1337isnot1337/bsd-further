@@ -25,7 +25,7 @@ variable (m : ℕ) [NeZero m]
 private abbrev Cover :=
   (u : GridBase I Λ) → GaugeCover ((A.L u.1).pull (aff u.2 b)) m
 
-private lemma exists_cover [PathFacts] [CubeLaw] [Unary] [UnaryDeck]
+private lemma exists_cover [PathFacts]
     (iso : ∀ l, bᵀ * A.T l * b = 0) :
     Nonempty (Cover A b m) := by
   refine ⟨fun u => Classical.choice (exists_gaugeCover _ ?_)⟩
@@ -199,7 +199,7 @@ end
 
 open C11EC Matrix
 
-public theorem exists_gauge [CodeFacts] [PathFacts] [CubeLaw] [Unary] [UnaryDeck]
+public theorem exists_gauge [CodeFacts] [PathFacts]
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {W : C.Ob} {I Λ Ω : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid W I Λ) (act : (Ω → KB) →ₐ[KB] W.End)

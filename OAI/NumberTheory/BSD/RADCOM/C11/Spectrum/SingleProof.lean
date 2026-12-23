@@ -130,8 +130,6 @@ private lemma both_stable {B : BiDir} {L}
 
 section Presentation
 
-variable [Curve.ThetaPositive]
-
 /-- Presentation of a first-column line evaluation by tight mono into a
 neutral amplification, tight epi to the evaluation. The middle frame
 has degree zero at the second lens. Cf. `exhibits_pull` (Fam.Naturality)
@@ -177,8 +175,6 @@ private lemma presentation (h : D.Centered) (l : Lens I) (B : BiDir) (U) :
 
 end Presentation
 
-variable [Curve.ThetaPositive]
-
 private lemma forget (D : Scene S β I) (l : Lens I) (B : BiDir) (U V) :
     ∃ a, (D.lens l B.z).Isom (D.line (B.pureLine U V)) (D.line (onlyLine B.p U))
       (D.op.act a).arr := by
@@ -194,8 +190,6 @@ private lemma forget (D : Scene S β I) (l : Lens I) (B : BiDir) (U V) :
   have k := h.good.isom_change_line (D.op.lframe_spec (B.pureLine U V))
     (fu.mul fv)
   exact ⟨_, (k.change_tgt h.good.law (j.symm h.good.law)).change_tgt h.good.law i⟩
-
-variable [CubeLaw]
 
 private lemma deg_z (hx : D.Invariant x) (l : Lens I) (B : BiDir) (U) :
     (D.lens l B.z).deg (D.line (onlyLine B.p U)) x =

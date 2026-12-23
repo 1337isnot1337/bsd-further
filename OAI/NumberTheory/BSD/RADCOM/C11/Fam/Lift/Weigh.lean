@@ -188,8 +188,6 @@ def weight (h : P.Liftable c q F) : Weight I where
   compare A B := h.compare A B
   change := h.turn
 
-variable [Curve.ThetaPositive]
-
 theorem d_met :
     (c z).d (h.met a A) = (h.weight.val U).ev z z := by
   rw [h.weight.val_eq A]

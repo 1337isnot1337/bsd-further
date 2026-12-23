@@ -59,7 +59,7 @@ theorem jetSeqs_eq_zero (s : L.sects) : L.jetSeqs P r s = 0 ↔ ∀ i, E.Van (P 
   rw [funext_iff]
   simp [jetSeq_eq_zero]
 
-variable [JetDivision] [Fintype ι]
+variable [Fintype ι]
 
 theorem ker_equiv_of_van
     (hinj : Injective fun i => (P i).map (residue A))
@@ -91,10 +91,7 @@ end Local
 
 namespace HasDiv
 
-variable
-  [CubeLaw] [Unary] [JetDivision]
-  {F : Type} [Field F] [E.Smooth F]
-  {L : Line (E.X F)} {d : ℤ} {a : E.Point F} [Fintype ι]
+variable {F : Type} [Field F] [E.Smooth F] {L : Line (E.X F)} {d : ℤ} {a : E.Point F} [Fintype ι]
   (h : L.HasDiv d a)
   (P : ι → E.Point F) (hinj : Injective P)
   (r : ι → ℕ)

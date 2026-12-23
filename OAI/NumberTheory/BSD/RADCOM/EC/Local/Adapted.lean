@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Interp
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Contact
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandStack
 
 /-!
 # Prefix estimates over smooth local models
@@ -97,7 +98,7 @@ def LocalFlag (E : Curve) [E.Smooth A] (P : E.Proj A) (J : Matrix (Fin n) (Fin n
 
 namespace LocalFlag
 
-variable [BandStack] {P Q : E.Proj A} {J K : Matrix (Fin n) (Fin n) A}
+variable {P Q : E.Proj A} {J K : Matrix (Fin n) (Fin n) A}
 
 theorem factors (hJ : E.LocalFlag P J) (hk : k < n)
     : ∃ C : Matrix (Fin k) (Fin k) A, cutRows k J = C * (E.bandJets P n k) :=
@@ -122,8 +123,6 @@ theorem stack
   have e : cutRows (k i) (J i) *ᵥ w = (fun j => y ⟨i, j⟩) := by
     rw [← hx, hC, ← mulVec_mulVec, hw, mulVec_mulVec]
   exact congrFun e j
-
-variable [JetDivision]
 
 theorem dvd
     (hJ : E.LocalFlag P J) (hK : E.LocalFlag Q K) (hu : IsUnit K.det) (hk : k ≤ n) (hl : l ≤ n)

@@ -52,7 +52,6 @@ end AG.Bundle.Fits
 namespace C11EC
 open AG Filter
 
-variable [Curve.ThetaPositive]
 variable {I ι : Type} [Fintype I] [Fintype ι] [DecidableEq ι] (U : Bundle (mp I) ι)
 
 lemma fits_box :

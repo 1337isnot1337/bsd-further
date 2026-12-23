@@ -32,7 +32,7 @@ private lemma width : sumWidth.Width {1,3} :=
 
 namespace Good
 
-variable [CubeLaw] [T.Bridge] [W.Linear KB] (h : p.Good r H s)
+variable [T.Bridge] [W.Linear KB] (h : p.Good r H s)
 include h
 
 private lemma unary_d (i ρ) :

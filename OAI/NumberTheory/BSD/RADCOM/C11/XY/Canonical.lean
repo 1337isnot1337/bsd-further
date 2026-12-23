@@ -100,8 +100,6 @@ lemma canon_formula (hz : FiniteXY z) (d) :
   rw [canon, shifted, Curve.aux.pull_theta_add, Line.pull_comp, hz.pull_theta, Line.pull_zero]
   abel
 
-variable [CubeLaw]
-
 lemma canon_step (hz : Avoids z) (d) (t : Γ) :
     ((pointL t).pull (fst _ _) + canon (tor t + z) d).pic =
       (canon z (d+1)).pic := by

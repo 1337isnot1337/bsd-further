@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
-variable [UnaryCover] (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
+variable (E : Curve) (F : Type) [Field F] [IsAlgClosed F] [E.Smooth F]
 
 theorem exists_addOrderOf_prime_pow {p : ℕ} (hp : p.Prime) (h : (p : F) ≠ 0) (n : ℕ)
     : ∃ x : E.Point F, addOrderOf x = p ^ n := by

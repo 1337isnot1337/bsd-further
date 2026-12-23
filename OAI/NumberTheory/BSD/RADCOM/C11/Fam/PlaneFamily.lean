@@ -126,7 +126,7 @@ private theorem rows {r : RowActor P I} (hr : r.Smallest) (p : I → PProbe)
   exact (hw.law p).embed_integral.mpr
     (hw.slot_integral p i ((hw.law_letter (p i)).embed_integral.mp ha))
 
-variable [C.Ranked] [C.Tower KB ℂ] [Curve.ThetaPositive]
+variable [C.Ranked] [C.Tower KB ℂ]
 include hs
 
 theorem robust (p : PProbe) : P.Robust (w.letterChart p) w.letterShapes W.familyBase :=

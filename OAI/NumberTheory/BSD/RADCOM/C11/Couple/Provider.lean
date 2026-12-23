@@ -28,8 +28,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet C11EC GrAssign AG AG.Space
 
 public theorem exists_opStep
-    [Chart.FreeTheory] [Curve.ThetaPositive] [CodeFacts] [PathFacts] [CubeLaw]
-    [UPTheory]
+    [Chart.FreeTheory] [CodeFacts] [PathFacts] [UPTheory]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
     [D.Rectangle] [D.Biexact] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]

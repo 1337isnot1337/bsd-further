@@ -92,7 +92,7 @@ lemma indep_packet_red {t} {f : ι → Box}
   simp_rw [packet_slots]
   exact indep_red_slot_bare _ _ (atEmb σ) (s.unram hp _) hf hw z
 
-lemma loc [JetRowThm] [RowContact] [RowLocal.{0}] {i} (σ : PrimeEmb (s.tape i).big p) (j) :
+lemma loc {i} (σ : PrimeEmb (s.tape i).big p) (j) :
     (h.page i).Local (s.p.w x) (atEmb σ) j :=
   (h.valid i).local_laws _ _ hp (s.unram hp _) j
 
@@ -166,7 +166,7 @@ private lemma flows_bare {I : Band} {n : ℤ}
   exact red_slot_bare_cross _ _ (atEmb σ) (s.unram hp _) hw he hs.thick (hs.enough ha).le
 
 namespace Focus
-variable [JetRowThm] [RowContact] [RowLocal.{0}] {h} {j : s.Ax} {u : QRow ℕ} (hf : h.Focus j u)
+variable {h} {j : s.Ax} {u : QRow ℕ} (hf : h.Focus j u)
 include hf
 
 lemma unaryLocal :

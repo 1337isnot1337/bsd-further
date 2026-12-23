@@ -39,10 +39,9 @@ variable
   {C : Sheet} [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Linear KB]
   {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W} {I : Type}
   [Fintype I] [DecidableEq I] [Nonempty I]
-  {J : Label (W.word I).End (SVal I)} [Curve.ThetaPositive]
+  {J : Label (W.word I).End (SVal I)}
 
-lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
-    (v : P.Valid cen.words) : Correct P cen J where
+lemma PureCorrect.correct (h : PureCorrect P cen J) (v : P.Valid cen.words) : Correct P cen J where
   adm := h.adm
   mass := h.mass
   theta x z hz T := by
@@ -54,7 +53,7 @@ lemma PureCorrect.correct [CubeLaw] (h : PureCorrect P cen J)
     rw [← J.column_oneCol]
     exact t
 
-omit [Nonempty I] [Curve.ThetaPositive] in
+omit [Nonempty I] in
 lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
     shearScore x z ε B = fun r =>
       ((B.det : ℝ)⁻¹^2 * monoScore r.1 x
@@ -89,7 +88,7 @@ lemma PureCorrect.sheared [C.Rectangle]
 end
 
 /-- Word labels carrying the grade, theta and shear scores of the plane. -/
-public theorem exists_label [Energy.GradedEI.{1}] [Curve.ThetaPositive] [CubeLaw] [Chart.FreeTheory]
+public theorem exists_label [Energy.GradedEI.{1}] [Chart.FreeTheory]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
     {W : C.Ob} {P : WordOps W} {β : Beta}
     {cen unc : Plane β W} {S : Finset TBin} {L : Label W.End GVal}
