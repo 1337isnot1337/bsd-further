@@ -43,8 +43,8 @@ theorem widths (k H : ℕ) (hk : 1 ≤ k) (hH : 1 ≤ H)
     rw [show g.R ^ 17 * (k * H) = g.R * (g.R * (g.R ^ 15 * (k * H))) by ring]
     refine add (add (hd.trans ?_) ?_) (by apply Nat.succ_le_of_lt; positivity)
     · gcongr
-    · decide
-    · exact Nat.le_mul_of_pos_right _ hH
+      · decide
+      · exact Nat.le_mul_of_pos_right _ hH
     · rw [show g.R ^ 15 * (k * H) = g.R * (g.R ^ 6 * g.R * (g.R ^ 7 * (k * H))) by ring]
       gcongr
   rw [show k * (H * g.R ^ 20) = g.R * (g.R ^ 19 * (k * H)) by ring]
