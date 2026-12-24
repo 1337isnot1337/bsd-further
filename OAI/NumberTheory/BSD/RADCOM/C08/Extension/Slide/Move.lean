@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Graph
@@ -13,7 +14,6 @@ Retargeting presentations and moving shifts.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Sheet Coh Filter Topology

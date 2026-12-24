@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Fine
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMake
@@ -17,7 +18,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.GoodSplit
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11

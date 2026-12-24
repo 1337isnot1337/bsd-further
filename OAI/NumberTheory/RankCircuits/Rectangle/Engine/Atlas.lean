@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 structure Atlas (k₀ : StationField) (p : Nat.Primes) (n : ℕ) (b : ℝ) where
   g : Mesh p

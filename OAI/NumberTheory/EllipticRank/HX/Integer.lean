@@ -7,11 +7,9 @@ public import Mathlib.Algebra.Ring.Subring.Defs
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA.Scale
 
-set_option synthInstance.maxSize 4096
 variable {G H : Scale}
 
 def intRing (G : Scale) : Subring ℤˢ where

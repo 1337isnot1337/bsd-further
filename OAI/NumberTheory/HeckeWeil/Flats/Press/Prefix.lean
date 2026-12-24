@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Deploy.Scan
 
 /-! Unkeyed prefix packing and its local certificate. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

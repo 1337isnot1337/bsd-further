@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 
@@ -11,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Por
 open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable {ξ ε : ℝˢ} {s t : Slot}
 

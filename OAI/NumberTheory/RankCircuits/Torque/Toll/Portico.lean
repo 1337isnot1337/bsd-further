@@ -11,13 +11,11 @@ public import OAI.NumberTheory.RankCircuits.WFlags.Home
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open scoped Square.CastFees
-set_option synthInstance.maxSize 4096
 
 namespace SQ.Fixture
 

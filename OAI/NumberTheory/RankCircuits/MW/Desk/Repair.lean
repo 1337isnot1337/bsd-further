@@ -9,12 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Flags.Mesh
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.MW.Desk
 
 open NSA Growth HX HX.Obj Square Square.Curve
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} [C.Compact]

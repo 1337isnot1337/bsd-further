@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Play
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Spectral.Shift
 open EC

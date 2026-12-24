@@ -4,11 +4,9 @@ public import OAI.NumberTheory.EllipticRank.Apex.Radar.Surface
 public import OAI.NumberTheory.EllipticRank.ANG.Crossing
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 open scoped Classical
 
 namespace OAI.NumberTheory.EllipticRank.Apex

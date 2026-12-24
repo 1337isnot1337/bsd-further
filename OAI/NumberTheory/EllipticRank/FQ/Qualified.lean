@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Frame
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank
 open Gems OAI.NumberTheory.RankCircuits Flow NSA
-set_option synthInstance.maxSize 4096
 
 namespace Gems.Qualified
 

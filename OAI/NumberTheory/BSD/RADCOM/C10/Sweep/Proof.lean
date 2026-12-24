@@ -5,7 +5,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Deletion
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 namespace Sweep

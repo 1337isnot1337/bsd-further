@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Output
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 namespace Sigma
 

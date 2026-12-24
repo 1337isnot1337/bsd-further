@@ -12,7 +12,6 @@ list. They encode the kernel of the model lattice exactly there,
 and shifting depths slightly yields the actual rows of the piece.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Witt

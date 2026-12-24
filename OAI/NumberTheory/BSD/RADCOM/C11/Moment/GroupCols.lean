@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
 /-! Group sigma-indexed columns. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Ob

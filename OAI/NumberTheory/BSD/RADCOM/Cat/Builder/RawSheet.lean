@@ -11,7 +11,6 @@ Externalize the element groups and globalize admitted arrows.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

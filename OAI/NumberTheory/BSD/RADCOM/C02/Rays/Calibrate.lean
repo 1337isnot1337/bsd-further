@@ -13,7 +13,6 @@ Directly from real Dusk crossings, by iterating neighborhood estimates
 subtraction are paid *before* passing to any real quantities.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open OAI.NumberTheory.RankCircuits Filter Topology

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Sheets
 public import OAI.NumberTheory.RankCircuits.Glaze.Trim
@@ -8,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX Glaze NumberField
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)

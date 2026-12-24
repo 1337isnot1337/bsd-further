@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Linear
 # Assemble the incidence passage
 -/
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Sheet C11EC
 

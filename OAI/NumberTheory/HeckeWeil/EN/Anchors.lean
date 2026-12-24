@@ -1,10 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Frame
 public import OAI.NumberTheory.HeckeWeil.EN.Geometry
 public import OAI.NumberTheory.HeckeWeil.G.Center
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

@@ -17,7 +17,6 @@ tracing and length-pricing errors therefore have no role in proving the
 shear).
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Witt Fan Dusk Filter OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Rows
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Jet
 public import OAI.NumberTheory.HeckeWeil.Tile.Box
 
-set_option autoImplicit false
 noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Weave.High
 public import OAI.NumberTheory.EllipticRank.Apex.Chorus.Base
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

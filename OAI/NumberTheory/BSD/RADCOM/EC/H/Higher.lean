@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.H.Products
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 /- Products are projective by the product polarizations. -/
 namespace OAI.NumberTheory.BSD.RADCOM.AG

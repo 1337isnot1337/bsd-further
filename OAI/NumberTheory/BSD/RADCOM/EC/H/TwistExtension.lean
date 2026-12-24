@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.H.KoszulSections
 /-! Lifting and extending bundle maps after a high twist. -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 

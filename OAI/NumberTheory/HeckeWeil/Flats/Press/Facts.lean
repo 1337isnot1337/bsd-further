@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Net
 
 /-! Basic fabric identities. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Inv.API.Scene
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Press
 open Gems OAI.NumberTheory.RankCircuits.Flow
-set_option synthInstance.maxSize 4096
 
 variable {W : Type} {α : W → Type}
 

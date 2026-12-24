@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Collision.SpinPlay
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Prism Square Igneous Por Assembly Window MeasureTheory Velo

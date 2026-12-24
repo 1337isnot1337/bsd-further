@@ -17,7 +17,6 @@ Support restriction plus finite-dimensional Riemann-Roch.
 Used for horizontal frames and literal multipliers etc.
 -/
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 
 open AG

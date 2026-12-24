@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Desk.Music
 open OAI.NumberTheory.RankCircuits XTR HX HX.Obj
 open NSA Growth ScaleSeq
-set_option synthInstance.maxSize 4096
 
 abbrev depth := QN 508500000
 abbrev step := (Q 508500000)⁻¹

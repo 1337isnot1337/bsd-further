@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Burke.Coupon
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Income
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

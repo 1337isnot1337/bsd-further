@@ -19,7 +19,6 @@ public import OAI.NumberTheory.RankCircuits.Keelson.Luff
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-set_option synthInstance.maxSize 4096
 open Square Igneous NSA
 
 open Tunnel

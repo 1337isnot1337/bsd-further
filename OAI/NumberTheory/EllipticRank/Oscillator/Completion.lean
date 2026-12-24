@@ -13,7 +13,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Gaze.Final
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Down
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 /--
 The ticket is determined by the curve. Its album already supplies

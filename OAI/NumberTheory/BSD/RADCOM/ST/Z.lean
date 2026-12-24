@@ -10,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.ST.QGroup
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory
 open scoped Quaternion
 

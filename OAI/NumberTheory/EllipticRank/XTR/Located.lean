@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.XTR.Cube
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA Growth
-set_option synthInstance.maxSize 4096
 
 variable {U R : Obj.{0}} {G : Scale} {κ : HX.Sig G} {C : HX G κ} [HFinite U] [HFinite R]
 
