@@ -168,13 +168,15 @@ lemma cap [Fintype C] {v} (le : v ≤ S.f₁ ⊔ S.f₂) :
   rfl
 
 lemma earn_le : r.earn j S.rent ≤ S.b - S.a := by
+  -- Apply the same tax bound to the constant lower test.
   let m : Offset g n := ⟨0, S.grid_pos⟩
   unfold earn
   apply Finset.expect_le Finset.univ_nonempty
   intro i _
-  exact S.pays.tax_le S.pos (fun x => (D.tracks i).step (h.cells i x))
-    (((D.tracks i).captured (h.target m) (h.inj i) (h.cells i) (credit_mem g)
-      (fun x => h.solid i x m)).trans_eq (S.input.avg ..))
+  have bound := (D.tracks i).tax_bound S.pos (h.target m) (S.input.avg ..)
+    (h.inj i) (h.cells i) (fun x => h.solid i x m) S.cap.1 S.cap.2
+  rw [(D.tracks i).sum_earn_anchor (h.target m), S.input.avg, mul_comm S.a] at bound
+  exact le_sub_comm.mp (le_of_mul_le_mul_left bound (mass_pos S.pos j))
 
 end Ready
 
