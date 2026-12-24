@@ -34,6 +34,10 @@ variable (b : Budget) (i : ℕ)
 
 @[brief] theorem brief_rack : Brief b rack := by unfold rack; brief
 
+@[brief] theorem brief_Packet (E : EC.Env) : Brief b (Packet E) := by brief
+@[brief] theorem brief_Feed (E : EC.Env) : Brief b (Radio.Feed E) := by brief
+@[brief] theorem brief_Blob (E : EC.Env) : Brief b (Radio.Blob E) := by brief
+
 end Any
 
 theorem terse_info {I : Obj.{0}} (h : Terse I) [HFinite I]

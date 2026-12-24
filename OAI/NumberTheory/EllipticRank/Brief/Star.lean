@@ -65,8 +65,9 @@ theorem Brief.standard₀ (b : Budget) (α : Type u) (x : α)
     : @Brief b (fixed α) (GermKit.U.standard x) :=
   standard b x
 
-theorem Brief.rewrite (b : Budget) (A : Obj) (x y : A) (h : x = y) (p : Brief b y) : Brief b x :=
-  h.symm ▸ p
+theorem brief_ite {b : Budget} {X : Obj} {p : Prop} [Decidable p] {x y : X}
+    (hx : Brief b x) (hy : Brief b y) : Brief b (if p then x else y) := by
+  split <;> assumption
 
 -- opack: recover the payload by the parsed shadow and its captures.
 open ShelfModel GermKit Transfer.Prog in
@@ -83,6 +84,3 @@ theorem Brief.rebuild
     rfl
   rw [Brief, eq, Lift.map_eq]
   exact he.has.map g
-
-theorem Budget.refl (b : Budget) : b ≤ b := le_rfl
-theorem Budget.trans (a b c : Budget) (h : a ≤ b) (f : b ≤ c) : a ≤ c := le_trans h f
