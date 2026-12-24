@@ -208,46 +208,74 @@ private theorem contrast [W.Metric] {p : Param} {G : Type} [AddCommGroup G] [Fin
     rw [mul_right_comm]
     exact mul_le_mul_of_nonneg_right sens v.pos.le
 
-private theorem fee_bound {t : ℝ} {A X} (a : W.Register A) {h : ℝ} (hh : 0 < h)
-    (tn : 0 ≤ t) (x : W.Affordable A t X) :
-    W.fee h A X ≤ 2 * t / h := by
-  have d := x.diff a.bundle.regular_bot bot_le
-  rw [W.cost_bot, sub_zero, Cut.len_bot, sub_zero] at d
-  have le : len X ≤ W.r A := by
-    simpa only [Ob.len_full, Coh.rk_H] using len_mono x.le
-  rw [Coh.fee, div_le_iff₀ (mul_pos hh a.pos), ← mul_assoc, div_mul_cancel₀ _ hh.ne']
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (d.trans (mul_le_mul_of_nonneg_left le tn)) (by norm_num)
-
 end
 
-/-! ## Price from collision -/
+/-! ## One error bound for the probes and the beam -/
 
-private theorem cheap_edge [Collision] [Simultaneous] [BackAPI]
-    {W : Coh} [W.Here] {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
+/-- The join gains at least one increment over a single probe, but still fits
+in the ambient space. This bounds the occupied fraction on both sides. -/
+private theorem occupied [BackAPI] {W : Coh} [W.Here]
+    {p : Param} {G : Type} [AddCommGroup G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
-    {pr : Nat.Primes} {Z : Sector W (p.Labels G)}
-    (norm : (W.place pr).Normal)
+    (a : W.Register g.sep) (reg : W.Register (b.box * g.sep))
+    (below : ∀ u, g.probe b u ≤ (W.H (b.box * g.sep)).full) (s : g.Spark b) :
+    1e-21 ≤ g.theta ∧ g.theta + 1e-21 ≤ 1 := by
+  obtain ⟨t, ht⟩ := s.sensitive
+  have small (u : G) : len (g.probe b u) ≤ W.r (b.box * g.sep) * g.theta := by
+    unfold Gadget.probe Gadget.out
+    refine (Arr.len_map_le ..).trans ?_
+    rw [Cut.len_mul le_rfl s.affordable.le, Ob.len_full, Coh.rk_H, Coh.r_mul,
+      Gadget.theta, mul_assoc, mul_div_cancel₀ _ a.pos.ne']
+  constructor
+  · have h := ht.trans ((Cut.len_sup_le ..).trans (add_le_add (small 0) (small t)))
+    apply le_of_mul_le_mul_left _ reg.pos
+    linarith only [h]
+  · have h := len_mono (sup_le (below 0) (below t))
+    rw [Ob.len_full, Coh.rk_H] at h
+    exact le_of_mul_le_mul_left (by rw [mul_one]; exact ht.trans h) reg.pos
+
+private theorem beam_bound [BackAPI] {W : Coh} [W.Here]
+    {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
+    {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
+    {V : W.C.Ob} {J : G → W.G.Back.Cut}
+    (a : W.Register (b.box * g.sep * V)) (x : g.Detects b V J) :
+    W.fee p.T (b.box * g.sep * V) (g.beam b J) ≤ 6 * (g.theta + 1e-21 / 2) / p.T := by
+  have d := x.affordable.diff a.bundle.regular_bot bot_le
+  rw [W.cost_bot, sub_zero, Cut.len_bot, sub_zero] at d
+  rw [Coh.fee, div_le_iff₀ (mul_pos p.T_pos a.pos), ← mul_assoc, div_mul_cancel₀ _ p.T_pos.ne']
+  linarith only [d, x.len]
+
+/-- Choose the edge once. Keep the occupied fraction when charging each probe. -/
+private theorem scaled_probe [BackAPI] [Collision] [Simultaneous]
+    {W : Coh} [W.Here] {pr : Nat.Primes} (n : (W.place pr).Normal)
+    {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
+    {g : Gadget W p G} {τ : ℝ}
+    {Z : Sector W (p.Labels G)}
     (esc : (g.lodge Z).Escarp p pr)
-    (spark : g.Spark b)
-    {o : Optics} (digit : ∀ i : o.Arm, ∀ a : ZMod B,
-      |(((a.val : ℤ) * o.ray i : ℤ) : ℝ)| ≤ Real.sqrt p.P) :
-    ∃ e : Fin p.d → ℤ, IsEdge e ∧
-      ∀ i, Z.price (W.place pr) p.T (motion g b).B
-        (fun r => (motion g b).X (o.ray i • p.dotE e r)) ≤ err p := by
-  have ht : 1 / p.L ≤ τ p :=
-    div_le_div_of_nonneg_right (by norm_num) p.L_pos.le
-  have h0 : 0 ≤ τ p := le_trans (div_nonneg zero_le_one p.L_pos.le) ht
-  obtain ⟨e,ne,win⟩ := Collision.edge norm ht spark.good esc.toGood
+    (hτ : 1 / p.L ≤ τ) (h : g.Good τ) :
+    ∃ e : Fin p.d → ℤ, IsEdge e ∧ ∀ t : ℝ, W.Affordable g.sep t g.X →
+      ∀ {B : ℕ} (b : g.book.Enc (ZMod B)) (k : ℤ),
+      (∀ a : ZMod B, |(((a.val : ℤ) * k : ℤ) : ℝ)| ≤ Real.sqrt p.P) →
+      Z.price (W.place pr) p.T (b.box * g.sep)
+        (fun r => g.probe b (k • p.dotE e r)) ≤ 22 * t * g.theta / p.T + 130 * τ + 1 / p.L := by
+  have h0 : 0 ≤ τ := (div_nonneg zero_le_one p.L_pos.le).trans hτ
+  obtain ⟨e, ne, win⟩ := Collision.edge n hτ h esc.toGood
     (Simultaneous.winPrice esc (by positivity))
-  refine ⟨e,ne,fun i => ?_⟩
-  have sep : W.Register g.sep := esc.sep
-  have fee := fee_bound sep p.T_pos (by norm_num) spark.affordable
-  have h := win b (fun a => (a.val : ℤ) * o.ray i) (digit i)
+  refine ⟨e, ne, fun t x {_} b k digit => ?_⟩
+  have fee : W.fee p.T g.sep g.X ≤ 2 * t * g.theta / p.T := by
+    have a : W.Register g.sep := esc.sep
+    have d := x.diff a.bundle.regular_bot bot_le
+    rw [W.cost_bot, sub_zero, Cut.len_bot, sub_zero] at d
+    rw [Coh.fee, Gadget.theta, div_le_iff₀ (mul_pos p.T_pos a.pos)]
+    have hr := a.pos
+    have hp := p.T_pos
+    calc
+      2 * W.cost g.sep g.X ≤ 2 * (t * len g.X) := mul_le_mul_of_nonneg_left d (by norm_num)
+      _ = _ := by field_simp
+  have h := win b (fun a => (a.val : ℤ) * k) digit
   simp only [mul_smul] at h
   refine le_trans h ?_
   change _ + (W.fee p.T g.sep g.X + _ + _) ≤ _
-  unfold err
   simp only [div_eq_mul_inv] at fee ⊢
   linarith only [fee]
 
@@ -287,8 +315,6 @@ public theorem conclusion
   obtain ⟨ε,hε,test⟩ := readout o.ray (η := η)
     (by unfold η; norm_num) ok.fraction_pos δ_pos
 
-  have pay : Tendsto (fun p : Param => 2 * 3 / p.T) large (nhds 0) :=
-    tendsto_const_nhds.div_atTop Param.tendsto_T
   have dummy : ∀ᶠ p : Param in large, ∀ i, o.dummyCost M (post i) < δ * p.T :=
     eventually_all.mpr fun i =>
       (Param.tendsto_T.const_mul_atTop δ_pos).eventually (eventually_gt_atTop _)
@@ -300,8 +326,8 @@ public theorem conclusion
   apply Eventually.frequently
   filter_upwards [supply, eventually_large o, eventually_digit o B,
     err_vanish.eventually (ge_mem_nhds hε), eventual_jet_fee ready hε,
-    pay.eventually (ge_mem_nhds hε), dummy]
-    with p stage size digit err_ok jet_fee pay_ok dummy_ok
+    dummy]
+    with p stage size digit err_ok jet_fee dummy_ok
   intro i
   obtain ⟨g,b,spark,rays,ranges⟩ := stage
   obtain ⟨t,far⟩ := far o p (C * o.rate p)
@@ -309,20 +335,39 @@ public theorem conclusion
   have esc := ranges posts t
 
   -- Successful signed direction.
-  obtain ⟨e,edge,price⟩ := cheap_edge norm esc spark digit
+  have ht : 1 / p.L ≤ τ p := div_le_div_of_nonneg_right (by norm_num) p.L_pos.le
+  obtain ⟨e, edge, price⟩ := scaled_probe norm esc ht spark.good
+  have a : W.Register g.sep := esc.sep
+  have move := motion_good g b esc.sep esc.regular
+  obtain ⟨low, high⟩ := occupied a move.register (fun u => (move.regular u).le) spark
+  -- The lower bound absorbs the beam increment. The upper bound recovers err.
+  have beam : 6 * (g.theta + 1e-21 / 2) / p.T ≤
+      44 * g.theta / p.T + 130 * τ p + 1 / p.L := by
+    have nn := (div_nonneg zero_le_one p.L_pos.le).trans ht
+    exact (div_le_div_of_nonneg_right (by linarith only [low] :
+      6 * (g.theta + 1e-21 / 2) ≤ 44 * g.theta) p.T_pos.le).trans
+      ((le_add_of_nonneg_right (mul_nonneg (by norm_num) nn)).trans
+        (le_add_of_nonneg_right (one_div_pos.mpr p.L_pos).le))
+  have budget : 44 * g.theta / p.T + 130 * τ p + 1 / p.L ≤ ε := by
+    refine le_trans ?_ err_ok
+    unfold err
+    exact add_le_add (add_le_add (div_le_div_of_nonneg_right
+      (by linarith only [high]) p.T_pos.le) le_rfl) le_rfl
 
   -- Footprint and lens.
   have detect_ok := detect ready rays
   have lens := ready.good (T.E.stageLabel p)
-  have move := motion_good g b esc.sep esc.regular
   have contrast_ok := contrast spark detect_ok move lens.fst
-  have fee := (fee_bound (move.register.mul lens.fst) p.T_pos
-    (by norm_num) detect_ok.affordable).trans pay_ok
+  have fee := (beam_bound (move.register.mul lens.fst) detect_ok).trans
+    (beam.trans budget)
 
   -- Cheap echo, then transfer.
   have echo := test norm p.T_pos _ _ _ (M.stageZ p k t) (p.dotE e)
     lens move contrast_ok esc.even esc.here (fun _ => jet_fee _)
-    fee (fun i => (price i).trans err_ok)
+    fee (fun i => by
+      have h := price 2 spark.affordable b (o.ray i) (digit i)
+      rw [show (22 : ℝ) * 2 = 44 by norm_num] at h
+      exact h.trans budget)
   have ret := resonance M norm ok size edge (post i) k
     posts.spread apart posts.dir (dummy_ok i) t echo
   obtain ⟨c,eq,growth⟩ := far e edge
