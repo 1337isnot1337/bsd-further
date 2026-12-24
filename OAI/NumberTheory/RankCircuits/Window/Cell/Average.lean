@@ -3,6 +3,8 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Window.Cell.Reward
 public import OAI.NumberTheory.RankCircuits.Window.Thin.Lift
+public import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.Probability.Independence.Basic
 
 noncomputable section
 
@@ -61,7 +63,7 @@ lemma mean_cellScore (R : Tracks S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     (x y i : ℝ) :
     TwinMean law (cellScore X R x y i) (cellAvg X S θ i (y-x)) := by
   let d := y-x
-  have sum := TwinMean.sum (s := patch S d) (fun q hq =>
+  have sum := IntegralMean.sum (s := patch S d) (fun q hq =>
     (mean_reward X R q ((mem_patch S).mp hq).1
       (ht _ ((mem_patch S).mp hq).1) x y i).mul (weight q))
   convert! sum.sub (mean_charge X d) using 1
@@ -81,7 +83,8 @@ lemma mean_echoScore (R : Tracks S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
       (echoAvg X S θ ζ g i (y-x)) := by
   have h := mean_cellScore X R ht
   rw [echoAvg, show g+(y-x) = y-(x-g) by ring, show g-(y-x) = x-(y-g) by ring]
-  exact (h x y i).add (((h (x-g) y (ζ*i)).add (h (y-g) x (ζ*i)).swap).mul _)
+  have echoes := (h (x - g) y (ζ * i)).add ((h (y - g) x (ζ * i)).comp swap)
+  exact (h x y i).add (echoes.mul _)
 
 lemma mean_sortedScore (R : Tracks S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
     (ζ g x y i : ℝ) :
@@ -92,9 +95,22 @@ lemma mean_sortedScore (R : Tracks S θ) (ht : ∀ p ∈ S, TraceAngle p (θ p))
   · rw [abs_sub_comm, abs_of_pos (sub_pos.mpr h)]
     simpa only [h, ↓reduceIte] using mean_echoScore X R ht ζ g x y i
   · rw [abs_of_nonneg (sub_nonneg.mpr (not_lt.mp h))]
-    simpa only [h, ↓reduceIte] using (mean_echoScore X R ht ζ g y x i).swap
+    simpa only [h, ↓reduceIte] using (mean_echoScore X R ht ζ g y x i).comp swap
 
 end Palette
+
+/-- Distinct coordinates of a product sample have the product of their two laws. -/
+lemma mp_eval_pair {ι : Type*} [Fintype ι] {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)]
+    (μ : ∀ i, Measure (Ω i)) [∀ i, IsProbabilityMeasure (μ i)] {i j : ι} (h : i ≠ j) :
+    MeasurePreserving (fun x => (x i, x j)) (Measure.pi μ) ((μ i).prod (μ j)) := by
+  have indep := ProbabilityTheory.iIndepFun_pi (μ := μ) (X := fun _ => id)
+    (fun _ => aemeasurable_id)
+  have hi := measurePreserving_eval μ i
+  have hj := measurePreserving_eval μ j
+  refine ⟨hi.measurable.prodMk hj.measurable, ?_⟩
+  rw [← hi.map_eq, ← hj.map_eq]
+  exact (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map
+    hi.measurable.aemeasurable hj.measurable.aemeasurable).mp (indep.indepFun h)
 
 lemma LayoutBound.sep {S θ X U D c g}
     (h : LayoutBound S θ X U D c g)
@@ -103,11 +119,13 @@ lemma LayoutBound.sep {S θ X U D c g}
       Palette.echoAvg X S θ 1 g 1 d + (width^2*c - X⁻¹/4)) := by
   obtain ⟨R,hR⟩ := h
   intro n x hx hsep
-  exact TwinMean.random (s := (Finset.univ : Finset (Fin (n+1))).offDiag) Prod.fst Prod.snd
-    (fun _ hp => (Finset.mem_offDiag.mp hp).2.2)
-    (fun p _ =>
-      (Palette.mean_sortedScore X R ht 1 g (x p.1) (x p.2) 1).add
-        (.const _ (width^2*c - X⁻¹/4)))
-    (hR n x hx hsep)
+  -- Average each pair on the same space of style assignments.
+  let pairs := (Finset.univ : Finset (Fin (n + 1))).offDiag
+  have pairMean (p) (hp : p ∈ pairs) :=
+    (Palette.mean_sortedScore X R ht 1 g (x p.1) (x p.2) 1).comp
+      (mp_eval_pair (fun _ => Palette.law) (Finset.mem_offDiag.mp hp).2.2)
+  have total := IntegralMean.sum (s := pairs) fun p hp =>
+    (pairMean p hp).add (.const _ (width ^ 2 * c - X⁻¹ / 4))
+  exact total.le (hR n x hx hsep)
 
 end OAI.NumberTheory.RankCircuits.Window
