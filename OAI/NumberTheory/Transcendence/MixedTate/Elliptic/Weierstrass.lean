@@ -162,19 +162,18 @@ lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = 
     ((ana_X hz).sub analyticAt_const).inv (sub_ne_zero.mpr (h z hz))
   have hm : MeromorphicAt f 0 :=
     ((L.meromorphic_weierstrassP 0).sub analyticAt_const.meromorphicAt).inv
-  have ho : meromorphicOrderAt f 0 = 2 := by
-    have hsub : meromorphicOrderAt (℘[L] + fun _ => -c) 0 = -2 := by
-      rw [meromorphicOrderAt_add_eq_left_of_lt (analyticAt_const (v := -c)).meromorphicAt,
-        L.order_weierstrassP 0 L.lattice.zero_mem]
-      rw [L.order_weierstrassP 0 L.lattice.zero_mem]
-      exact lt_of_lt_of_le (by decide) (analyticAt_const (v := -c)).meromorphicOrderAt_nonneg
-    rw [show f = (℘[L] + fun _ => -c)⁻¹ by ext z; simp [f, sub_eq_add_neg],
-      meromorphicOrderAt_inv, hsub]; rfl
-  have h0 : ExtHol f 0 := hm.meromorphicOrderAt_nonneg_iff.mp (by rw [ho]; decide)
+  -- At the pole of ℘ the reciprocal tends to zero, so it extends across zero.
+  have hpole : meromorphicOrderAt ℘[L] 0 < 0 := by
+    rw [L.order_weierstrassP 0 L.lattice.zero_mem]
+    decide
+  have ht : Tendsto f (𝓝[≠] 0) (𝓝 0) :=
+    tendsto_inv₀_cobounded.comp ((tendsto_sub_const_cobounded c).comp
+      (tendsto_cobounded_of_meromorphicOrderAt_neg hpole))
+  have h0 : ExtHol f 0 := hm.meromorphicOrderAt_nonneg_iff.mp
+    ((tendsto_nhds_iff_meromorphicOrderAt_nonneg hm).mp ⟨0, ht⟩)
   obtain ⟨z, hz⟩ := (punct_off L 0).exists
   have he := elliptic_const L h₁ h₂ (ext_lattice h₁ h₂ h0 fun t ht => .analytic (hf t ht)) z 0
-  rw [fill_apply (hf z hz).continuousAt, fill,
-    ((tendsto_zero_iff_meromorphicOrderAt_pos hm).mpr (by rw [ho]; decide)).limUnder_eq] at he
+  rw [fill_apply (hf z hz).continuousAt, fill, ht.limUnder_eq] at he
   exact inv_ne_zero (sub_ne_zero.mpr (h z hz)) he
 
 lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
@@ -186,16 +185,18 @@ lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
   · exact ⟨-z, by simpa, L.weierstrassP_neg z, by rw [derivWeierstrassP_neg, he, neg_neg]⟩
 
 lemma punct_Y (L : PeriodPair) (x : ℂ) : ∀ᶠ t in 𝓝[≠] x, ℘'[L] t ≠ 0 := by
-  refine (L.meromorphic_derivWeierstrassP x).eventually_eq_zero_or_eventually_ne_zero.resolve_left ?_
-  intro h
-  have hc c : 0 = 4*c^3 - L.g₂*c - L.g₃ := by
-    obtain ⟨z,hz,rfl⟩ := surj_X L c
-    rw [← L.derivWeierstrassP_sq z hz, ← fill_apply (ana_Y hz).continuousAt]
-    have e := meromorphic_id L.meromorphic_derivWeierstrassP
-      (hg := show Meromorphic (fun _ => (0 : ℂ)) from fun _ => analyticAt_const.meromorphicAt) h z
-    rw [fill_of_eq continuousAt_const e]; norm_num
-  have : (0 : ℂ) = 24 := by linear_combination hc 2 - 2 * hc 1 + hc 0
-  norm_num at this
+  -- The double pole of ℘ at zero gives a triple pole of ℘'.
+  have h : meromorphicOrderAt ℘'[L] 0 = ↑(-3 : ℤ) := by
+    rw [← L.deriv_weierstrassP]
+    apply meromorphicOrderAt_deriv
+    · norm_num
+    · rw [L.order_weierstrassP 0 L.lattice.zero_mem]
+      norm_num
+  rw [← meromorphicOrderAt_ne_top_iff_eventually_ne_zero (L.meromorphic_derivWeierstrassP x)]
+  apply L.meromorphic_derivWeierstrassP.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
+    isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ x)
+  rw [h]
+  exact WithTop.coe_ne_top
 
 lemma deriv_Y (h : x ∉ L.lattice) :
     HasDerivAt ℘'[L] (6 * ℘[L] x ^ 2 - L.g₂ / 2) x := by
