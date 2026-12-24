@@ -162,50 +162,20 @@ theorem twist_index {i j : ℕ} (hi : i < m q) (hj : j < m q) {s t} (e : S.twist
   rw [pow_zero, one_mul] at e
   exact ⟨rfl, Units.ext (congrArg GL2.a e)⟩
 
-theorem central_form (hx : Commute S.B X) : ∃ i < m q, ∃ s, X = S.twist i s := by
-  let col (Y : G q) : {v : k q × k q // v ≠ 0} := ⟨
-    act Y (1, 0),
-    by
-      intro h
-      simp [act] at h
-      exact (upper_diag h.2).1 h.1
-  ⟩
-  have inj {X Y} (u : Commute S.B X) (v : Commute S.B Y) (e : col X = col Y) : X = Y :=
-    S.central_eq u v (v := (1, 0)) (by simp) (congrArg Subtype.val e)
-  have b : Function.Bijective (fun z : Fin (m q) × (k q)ˣ => col (S.twist z.1 z.2)) := by
-    rw [Fintype.bijective_iff_injective_and_card]
-    constructor
-    · rintro ⟨⟨i, hi⟩, s⟩ ⟨⟨j, hj⟩, t⟩ e
-      obtain ⟨rfl, rfl⟩ := S.twist_index hi hj (inj (S.twist_comm i s) (S.twist_comm j t) e)
-      rfl
-    · rw [Fintype.card_subtype_compl (· = 0), Fintype.card_prod, Fintype.card_fin, card_units,
-        Fintype.card_prod, card_k, mul_comm, ← sq, ← period]
-      simp
-  obtain ⟨⟨i, s⟩, e⟩ := b.2 (col X)
-  exact ⟨i, i.isLt, s, inj hx (S.twist_comm ..) e.symm⟩
-
-theorem B_pow : ∃ t, S.B ^ m q = scalar t := by
-  obtain ⟨i, hi, t, e⟩ := S.central_form ((Commute.refl S.B).pow_right (m q))
-  have f : S.B ^ (m q - i) = scalar t := by
-    apply mul_left_cancel (a := S.B ^ i)
-    rw [← pow_add, Nat.add_sub_cancel' hi.le]
-    exact e
-  have g := Nat.le_of_dvd (Nat.sub_pos_of_lt hi) (S.scalar_index f)
-  exact ⟨t, by rwa [← (show m q - i = m q by omega)]⟩
-
 theorem B_big {i} (pos : 0 < i) (l : i < m q) : (S.B ^ i).c ≠ 0 := by
   intro z
   obtain ⟨t, e⟩ := S.upper_central ((Commute.refl _).pow_right _) z
   exact Nat.not_le_of_gt l (Nat.le_of_dvd pos (S.scalar_index e))
 
-theorem a_bij : Function.Bijective (fun i : Fin (n q) => S.a ^ i.val) := by
+theorem generator_bij {a : (k q)ˣ} (ha : orderOf a = n q) :
+    Function.Bijective (fun i : Fin (n q) => a ^ i.val) := by
   rw [Fintype.bijective_iff_injective_and_card, card_units, Fintype.card_fin]
-  exact ⟨
-    fun i j e =>
-      Fin.ext (pow_injOn_Iio_orderOf (by rw [S.split]; exact i.isLt) (by rw [S.split]; exact j.isLt)
-        e),
-    rfl
-  ⟩
+  refine ⟨?_, rfl⟩
+  have bound (i : Fin (n q)) : i.val < orderOf a := ha.symm ▸ i.isLt
+  exact fun i j e => Fin.ext (pow_injOn_Iio_orderOf (bound i) (bound j) e)
+
+theorem a_bij : Function.Bijective (fun i : Fin (n q) => S.a ^ i.val) :=
+  generator_bij S.split
 
 end Strings
 end OAI.NumberTheory.RankCircuits.XL.DL
