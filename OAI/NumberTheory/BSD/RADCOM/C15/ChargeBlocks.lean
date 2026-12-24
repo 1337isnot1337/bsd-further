@@ -85,17 +85,17 @@ public theorem exists_noChain
     : ∃ L > 0, ∃ S : Finset Nat.Primes,
       (∀ q ∈ S, P q) ∧ (∃ h f, SmallPolynomial S L h f)
         ∧ ∃ᶠ l in atTop, NoChain σ ρ C R M S n L l := by
-  obtain ⟨L, hL⟩ := exists_nat_gt (max 3 ((4 * (R + M) + C) * n / (σ * ρ)))
+  obtain ⟨L, hL⟩ := exists_nat_gt (max 0 ((4 * (R + M) + C) * n / (σ * ρ)))
   rcases max_lt_iff.mp hL with ⟨hL₀, hprice⟩
-  have L4 : 3 < L := by exact_mod_cast hL₀
-  obtain ⟨S, hS, hmass, hPoly⟩ := SmallPolynomial.exists_many hp L4
-  refine ⟨L, by omega, S, hS, hPoly, frequently_atTop'.mpr fun i => ?_⟩
+  have hpos : 0 < L := by exact_mod_cast hL₀
+  obtain ⟨S, hS, hmass, hPoly⟩ := SmallPolynomial.exists_many hp hpos
+  refine ⟨L, hpos, S, hS, hPoly, frequently_atTop'.mpr fun i => ?_⟩
   have hb : 0 < ∏ q ∈ S, block n L q :=
     prod_pos fun q _ => by have := q.property.pos; unfold block; positivity
   refine ⟨
     (i + 1) * ∏ q ∈ S, block n L q,
     Nat.lt_of_succ_le (Nat.le_mul_of_pos_right _ hb),
-    noChain hσ hρ hR hM hn (by omega) (by positivity) ((div_lt_iff₀ (by positivity)).mp hprice)
+    noChain hσ hρ hR hM hn hpos (by positivity) ((div_lt_iff₀ (by positivity)).mp hprice)
       hmass (fun q hq => dvd_mul_of_dvd_right (dvd_prod_of_mem _ hq) _)
   ⟩
 
