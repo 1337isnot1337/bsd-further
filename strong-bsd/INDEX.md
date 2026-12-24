@@ -146,6 +146,7 @@ The first draft of a calculation may use different notation from its review. A l
 - [Growing odd levels in the prime test for global torsors](notes/incidence-character-pencil-modular-uniform.md) (draft)
 - [Odd prime-power Selmer groups from a dual-row field](notes/incidence-character-pencil-modular-class-field.md) (draft)
 - [An order-five class in the dual-row field at conductor 19040](notes/row-five.md)
+- [The first two jumps in the dual-row class group through norm 500](notes/row-ten.md)
 - [A point and a dual row at every odd prime](notes/incidence-character-pencil-modular-incidence.md) (draft)
 
 ## Plane cubic congruences
