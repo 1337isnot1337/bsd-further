@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.KernelLaw
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 theorem Kit.sweepLaw (s : Kit) [s.OfSky] :

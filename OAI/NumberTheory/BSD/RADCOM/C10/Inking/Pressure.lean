@@ -17,7 +17,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Filter
 
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 namespace Portfolio.Record.Presses

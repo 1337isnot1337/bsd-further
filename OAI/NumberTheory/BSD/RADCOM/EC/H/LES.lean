@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.H.Cx
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 open Function

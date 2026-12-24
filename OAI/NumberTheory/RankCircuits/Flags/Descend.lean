@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.Flags.Reads
@@ -13,7 +14,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 open HX.Obj

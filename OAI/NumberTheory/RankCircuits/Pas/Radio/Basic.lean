@@ -7,10 +7,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Hot
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 

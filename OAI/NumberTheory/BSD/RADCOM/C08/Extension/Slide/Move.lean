@@ -14,7 +14,6 @@ Retargeting presentations and moving shifts.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Sheet Coh Filter Topology

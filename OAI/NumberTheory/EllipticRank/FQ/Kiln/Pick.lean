@@ -6,9 +6,7 @@ public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Stamp
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Forge
 open FQ Gems OAI.NumberTheory.RankCircuits NSA Growth Flow Press Engine
-set_option synthInstance.maxSize 4096
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 set_option allowUnsafeReducibility true
 attribute [local reducible] Shape.prod Shape.code Catalog.Fork.child
 

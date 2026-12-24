@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Shell
 # Bookkeeping of positive heights and bisection
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 

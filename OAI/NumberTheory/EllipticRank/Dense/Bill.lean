@@ -7,11 +7,9 @@ public import OAI.NumberTheory.RankCircuits.HX.SumHom
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square.Plates
 open NSA HX
-set_option synthInstance.maxSize 4096
 
 variable {plain : Bool} (z : Plates plain)
   {I : NSA.Obj.{0}} [z.G.Small I]

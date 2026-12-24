@@ -11,7 +11,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
-set_option synthInstance.maxSize 4096
 
 open NSA Growth HX ScaleSeq
 set_option allowUnsafeReducibility true

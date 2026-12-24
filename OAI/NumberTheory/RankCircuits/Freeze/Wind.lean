@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Pilot
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
@@ -30,7 +29,6 @@ theorem Safe.ready (h : Safe u) :
   ⟨h.price T,Signal.full T h⟩
 
 open HX
-set_option synthInstance.maxSize 4096
 
 namespace Torch
 open HX.Obj.Iso

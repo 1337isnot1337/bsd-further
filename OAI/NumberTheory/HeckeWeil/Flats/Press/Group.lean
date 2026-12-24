@@ -6,7 +6,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Wire.Derive
 
 /-! Regrouping pointwise products summing local variables. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

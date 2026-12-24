@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Cymbal
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 open Tunnel Playbill Crystal.Deck
 set_option linter.unusedSectionVars false

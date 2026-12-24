@@ -19,7 +19,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet Diag Filter Topology

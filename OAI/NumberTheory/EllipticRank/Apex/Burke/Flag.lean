@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Shape
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

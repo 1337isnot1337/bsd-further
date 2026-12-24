@@ -10,7 +10,6 @@ slightly to positive rationals (positive integer lengths unchanged), and finally
 large catalyst weight `h` to handle the case of significant deficit.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

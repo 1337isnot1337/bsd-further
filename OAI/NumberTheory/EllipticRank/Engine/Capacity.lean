@@ -7,7 +7,6 @@ public import Mathlib.SetTheory.Cardinal.Arithmetic
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine.Alphabet
 open Cardinal Function Classical
-set_option synthInstance.maxSize 4096
 
 universe u v
 variable {s : Alphabet}

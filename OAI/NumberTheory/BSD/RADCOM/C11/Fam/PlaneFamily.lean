@@ -20,7 +20,6 @@ operators are robust and, if also gauged, extend to rich word systems.
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11

@@ -10,13 +10,10 @@ public import Mathlib.Algebra.Group.Prod
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 
 open NSA
-
-set_option synthInstance.maxSize 4096
 
 structure Knobs where
   Wire : Type 1

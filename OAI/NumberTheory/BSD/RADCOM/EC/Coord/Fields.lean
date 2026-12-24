@@ -19,7 +19,6 @@ Tuple points (torsion, or on finitely many axes) also descend.
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
 

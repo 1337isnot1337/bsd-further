@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.PacketLane
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} {s : Slot} {p : HPrime} {e : ℕˢ}
 

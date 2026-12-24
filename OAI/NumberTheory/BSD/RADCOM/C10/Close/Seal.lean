@@ -23,7 +23,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Filter Topology

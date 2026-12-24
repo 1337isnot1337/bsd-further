@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PosSum
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Energy Sheet C11EC

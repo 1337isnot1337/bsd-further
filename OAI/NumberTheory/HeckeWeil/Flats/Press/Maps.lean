@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Format
 
 /-! Common low-level gates. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

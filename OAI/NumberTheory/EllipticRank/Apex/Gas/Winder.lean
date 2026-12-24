@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Gas.Vapor
 public import OAI.NumberTheory.RankCircuits.Aero.Spool
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

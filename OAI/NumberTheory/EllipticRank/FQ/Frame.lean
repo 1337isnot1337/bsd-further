@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank
 open Gems OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA
   OAI.NumberTheory.RankCircuits.Growth
-set_option synthInstance.maxSize 4096
 
 namespace Gems
 

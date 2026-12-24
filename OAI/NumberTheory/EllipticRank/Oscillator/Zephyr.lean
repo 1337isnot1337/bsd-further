@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Indicator
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 open MW ScaleSeq Arena
 open scoped Square.CastFees

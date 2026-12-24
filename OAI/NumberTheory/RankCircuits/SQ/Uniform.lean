@@ -9,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.Cash.NSA
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ
 
 open NSA Tally
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {I J : NSA.Obj.{0}}
 

@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 namespace Station
 open Params Chassis Sheets Plates Trial Factory

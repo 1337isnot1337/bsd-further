@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Bundle
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11

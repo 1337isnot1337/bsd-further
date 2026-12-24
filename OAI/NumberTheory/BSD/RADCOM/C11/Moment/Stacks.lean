@@ -16,7 +16,6 @@ the stages, and have the transverse vanishing. This follows from
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet C11EC
 

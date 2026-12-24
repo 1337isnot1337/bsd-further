@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 public import Mathlib.Algebra.Order.BigOperators.Expect
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

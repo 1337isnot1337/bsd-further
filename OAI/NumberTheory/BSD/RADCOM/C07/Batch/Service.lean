@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Tagged
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR

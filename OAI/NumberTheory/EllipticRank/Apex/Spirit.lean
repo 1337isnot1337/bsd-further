@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.ANG.Projection
 public import OAI.NumberTheory.EllipticRank.LEX.Price
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

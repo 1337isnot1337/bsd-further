@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NumberField WPrism DeskTheory Gate Gems FQ Spectrum
-set_option synthInstance.maxSize 4096
 
 namespace Production.Panel
 variable

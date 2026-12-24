@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Inv.API.Reindex
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Gems.Ctx
 open Reindex
-set_option synthInstance.maxSize 4096
 
 variable {W : Type*} {α : W → Type}
 

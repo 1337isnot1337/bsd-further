@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 
 open Collision Window Classical
 
-set_option synthInstance.maxSize 4096
-
 def AirBudget (z : Archive) :=
   Budgets (airspace z) z.E.θ z.rankR
 

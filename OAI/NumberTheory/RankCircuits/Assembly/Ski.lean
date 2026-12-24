@@ -16,8 +16,6 @@ open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
 variable {z : Archive}
 
-set_option synthInstance.maxSize 4096
-
 open ScaleSeq St SQ
 
 local notation "D" => z.main.G.res deskScale.v

@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.DrivePerm
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open Square Igneous NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 abbrev Igneous.Span (E : EC.Env) := Facade E ×ᵢ Actor E
 
