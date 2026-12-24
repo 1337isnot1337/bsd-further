@@ -103,20 +103,19 @@ lemma ρ_k (j) : P.ρ j ^ P.k j = padRadius K p := by
 lemma ρ_e (j) : P.ρ j ^ P.e j = ‖(p.val : Cp p)‖ := by
   rw [e,pow_mul,P.ρ_k]; exact padRadius_pow
 
-lemma ρ_lt (j) : P.ρ j < 1 :=
-  lt_of_not_ge (fun h => (P.ρ_k j |>.trans_lt padRadius_lt).not_ge (one_le_pow₀ h))
+lemma ρ_eq (j) : P.ρ j = exp (-(q ^ j.val * P.μ)) :=
+  P.teich.ghost_norm P.teich_norm j.val
+
+lemma ρ_lt (j) : P.ρ j < 1 := by
+  rw [P.ρ_eq, exp_lt_one_iff]
+  exact neg_neg_of_pos (mul_pos (W.qpow_pos p _) P.μ_pos)
 
 lemma ρ_pos (j) : 0 < P.ρ j := by
-  apply (norm_nonneg _).lt_of_ne
-  intro h
-  exact padRadius_pos.ne (by rw [← P.ρ_k j,ρ,← h,zero_pow (P.k_pos _).ne'])
+  rw [P.ρ_eq]
+  exact exp_pos _
 
 lemma log_ρ (j) : log (P.ρ j) = - P.μ / q ^ (-j.val) := by
-  have h := congrArg log (P.ρ_e j)
-  rw [log_pow, cp_norm_p, log_inv] at h
-  apply (eq_div_iff (zpow_pos (W.q_pos p) _).ne').mpr
-  apply mul_left_cancel₀ (Nat.cast_pos (α:=ℝ) |>.mpr (P.e_pos j)).ne'
-  rw [← mul_assoc,h,mul_neg,P.e_mul]; ring
+  rw [P.ρ_eq, log_exp, zpow_neg, div_inv_eq_mul, neg_mul, mul_comm]
 
 private lemma has_mark (j : Shift J) : ∃ x, P.ζ j x = v P.t ∧
     Base.age j.val (con x) = W.ghost 0 P.c := by
@@ -198,18 +197,12 @@ lemma Xi_cross {j j'} (hne : j ≠ j') :
     rw [map_mul,map_pow,norm_mul,norm_pow,((P.strand _).unit_norm _).mp hb,mul_one,ρ]
   have hg : StrictMono (fun i => P.ρ j ^ P.e i) :=
     fun _ _ e => pow_right_strictAnti₀ (P.ρ_pos _) (P.ρ_lt _) (P.e_anti e)
-  rw [h,map_sub]
-
-
-  rcases lt_or_gt_of_ne hne with e|e
-  · rw [norm_sub_rev,max_eq_right e.le,← hb']
-    apply cp_norm_eq_of_sub_lt
-    rw [sub_right_comm,sub_self,zero_sub,norm_neg,ha',hb']
-    exact hg e
-  · rw [max_eq_left e.le,← ha']
-    apply cp_norm_eq_of_sub_lt
-    rw [sub_right_comm,sub_self,zero_sub,norm_neg,ha',hb']
-    exact hg e
+  have hne' : ‖P.ζ j ((p.val : R) * a)‖ ≠ ‖-P.ζ j (u ^ P.e j' * b)‖ := by
+    rw [norm_neg, ha', hb']
+    exact hg.injective.ne hne
+  rw [h, map_sub, sub_eq_add_neg, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hne',
+    norm_neg, ha', hb']
+  exact hg.monotone.map_max.symm
 
 end Loom
 end OAI.NumberTheory.RankCircuits.Spindle
