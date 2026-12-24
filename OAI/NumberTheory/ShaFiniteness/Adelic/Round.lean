@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.ShaFiniteness.Adelic.Modulus
 public import OAI.NumberTheory.RankCircuits.Place.API
 import OAI.NumberTheory.RankCircuits.Place.Complete
 
@@ -23,6 +22,36 @@ namespace OAI.NumberTheory.ShaFiniteness
 open Divisor
 
 variable {K : Type} [Field K] [NumberField K]
+
+/-- Log integral modulus as a divisor. -/
+def modulus (S : Finset Nat.Primes) : Divisor K :=
+  ∑ p ∈ S, (arch (log p.val) - prin (p.val : K))
+
+theorem modulus_deg (S : Finset Nat.Primes) :
+    (modulus (K := K) S).deg = ∑ p ∈ S, log p.val := by
+  simp only [modulus, deg_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [← degree_apply, degree_apply, deg_sub, deg_arch, deg_prin, sub_zero]
+
+theorem modulus_arch (S : Finset Nat.Primes) (σ : Arch K) :
+    modulus S (.arch σ) = 0 := by
+  simp [modulus, prin_apply]
+
+theorem modulus_fin (S : Finset Nat.Primes) {p : Nat.Primes} (e : FinEmb K p) :
+    modulus S (.fin ⟨p, e⟩) = if p ∈ S then log p.val else 0 := by
+  simp only [modulus, Divisor.sum_apply, Divisor.sub_apply, arch_fin, prin_apply,
+    Place.fin_abs, map_natCast, zero_sub]
+  have h (q : Nat.Primes) :
+      -log ‖(q.val : Cp p)‖ = if q = p then log p.val else 0 := by
+    split
+    · subst q
+      rw [cp_norm_p, log_inv, neg_neg]
+    · rename_i hn
+      rw [cp_norm_nat_unit.mpr, log_one, neg_zero]
+      intro hd
+      exact hn (Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.property q.property).mp hd).symm)
+  simp_rw [h]
+  simp
 
 /--
 Dominate a real-valued adelic budget by a divisor, at the cost of a
@@ -69,7 +98,7 @@ theorem exists_budget_divisor
       split
       · exact (div_le_iff₀ (hp p)).mp (Int.le_ceil _)
       · exact le_rfl
-  · let M := modulus K S (fun _ => 1)
+  · let M := modulus (K := K) S
     have he : psum M = ∑ p ∈ S, log p.val := by simp [← deg_def, M, modulus_deg]
     rw [← he, ← psum_add hf M.cofinite]
     apply psum_mono hg
