@@ -21,10 +21,6 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 def Supermodular {α β : Type*} [Lattice α] [Add β] [LE β] (h : α → β) : Prop :=
   ∀ a b, h a + h b ≤ h (a ⊓ b) + h (a ⊔ b)
 
-/-- Intersection first. -/
-def Submodular {α β : Type*} [Lattice α] [Add β] [LE β] (h : α → β) : Prop :=
-  ∀ a b, h (a ⊓ b) + h (a ⊔ b) ≤ h a + h b
-
 namespace HX.Obj.Flag
 
 variable (X Y : V.Flag) (h : V.Sub → G.R)
@@ -64,21 +60,6 @@ theorem lift_shift (a) (ma : G.Mod a := by score_mod) (l : Legal h := by legal) 
 end HX.Obj.Flag
 
 variable {h : V.Sub → G.R}
-
-theorem Submodular.neg (s : Submodular h) : Supermodular (fun a => -h a) :=
-  fun a b => by linarith [s a b]
-theorem Supermodular.neg (s : Supermodular h) : Submodular (fun a => -h a) :=
-  fun a b => by linarith [s a b]
-
-theorem Supermodular.lift (s : Supermodular h) (l : Legal h := by legal) :
-    Supermodular (fun X : V.Flag => X.lift h) := by
-  intro X Y; layer t; simp only [Obj.Flag.cut_inf,Obj.Flag.cut_sup]
-  linarith [s (X.cut t) (Y.cut t)]
-
-theorem Submodular.lift (s : Submodular h) (l : Legal h := by legal) :
-    Submodular (fun X : V.Flag => X.lift h) := by
-  intro X Y; layer t; simp only [Obj.Flag.cut_inf,Obj.Flag.cut_sup]
-  linarith [s (X.cut t) (Y.cut t)]
 
 theorem Supermodular.defect (s : Supermodular h) (F : V.Frame) (a)
     (l : Legal h := by legal) : 0 ≤ F.defect h a := by

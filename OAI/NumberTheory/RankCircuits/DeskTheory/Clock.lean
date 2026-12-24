@@ -41,8 +41,6 @@ lemma le_iff : x ≤ y ↔ x.now ≤ y.now ∧ x.rest ≤ y.rest :=
 
 lemma parts_nonneg : 0 ≤ x ↔ 0 ≤ x.now ∧ 0 ≤ x.rest := le_iff 0 x
 
-@[simp] lemma now_zero : now 0 = 0 := rfl
-@[simp] lemma rest_zero : rest 0 = 0 := rfl
 @[simp] lemma now_add : now (x+y) = x.now + y.now := rfl
 @[simp] lemma rest_add : rest (x+y) = x.rest + y.rest := rfl
 @[simp] lemma now_sub : now (x-y) = x.now - y.now := rfl

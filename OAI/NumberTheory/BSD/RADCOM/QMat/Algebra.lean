@@ -200,15 +200,6 @@ instance : StarRing (QMat ι ι) where
   star_add := adj_add
   star_mul := adj_mul
 
-instance : StarModule ℝ (QMat ι ι) where
-  star_smul r A := by rw [star_trivial r]; exact adj_smul r A
-
-instance : IsScalarTower ℝ (QMat ι ι) (QMat ι ι) where
-  smul_assoc := smul_mul
-
-instance : SMulCommClass ℝ (QMat ι ι) (QMat ι ι) where
-  smul_comm _ _ _ := (mul_smul _ _ _).symm
-
 instance [Finite ι] : Ring (QMat ι ι) where
   one_mul := one_mul
   mul_one := mul_one

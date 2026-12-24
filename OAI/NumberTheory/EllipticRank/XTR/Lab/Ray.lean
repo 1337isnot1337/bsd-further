@@ -24,8 +24,6 @@ instance : AllLegal E.Cut := ⟨fun x => x.legal⟩
 @[legal] theorem legal_val : Legal (val (E := E)) := by
   legal_intro I x hx; exact hx
 
-@[labEval] theorem eval_mk (x l) (w) : mk (E := E) x l w = x w := rfl
-
 theorem injective : Function.Injective (val (E := E)) := by
   rintro ⟨⟩ ⟨⟩ rfl; rfl
 
@@ -59,20 +57,6 @@ instance : AllLegal E.Ray := ⟨fun x => x.legal⟩
   legal_intro I x hx; exact hx
 
 @[labEval] theorem eval_mk (x l) (w) : mk (E := E) x l w = x w := rfl
-
-theorem injective : Function.Injective (val (E := E)) := by
-  rintro ⟨⟩ ⟨⟩ rfl; rfl
-
-instance : Min E.Ray := ⟨fun x y => ⟨fun w => x w ⊓ y w, by legal⟩⟩
-instance : Max E.Ray := ⟨fun x y => ⟨fun w => x w ⊔ y w, by legal⟩⟩
-instance : LE E.Ray := ⟨fun x y => x.val ≤ y.val⟩
-instance : LT E.Ray := ⟨fun x y => x.val < y.val⟩
-instance : Lattice E.Ray := injective.lattice _ Iff.rfl Iff.rfl (fun _ _ => rfl) (fun _ _ => rfl)
-
-@[simp, labEval] theorem sup_val (x y : E.Ray) (w) : (x ⊔ y) w = x w ⊔ y w := rfl
-@[simp, labEval] theorem inf_val (x y : E.Ray) (w) : (x ⊓ y) w = x w ⊓ y w := rfl
-
-@[legal] theorem legal_inf : Legal (· ⊓ · : E.Ray → _ → _) := by legal
 
 end Ray
 
@@ -134,9 +118,6 @@ def bend (X : E.Ray) (f : Curve G) : E.Ray := ⟨fun w => (X w).rescore f f.mono
 /-- Multiply scores by a (clipped to nonnegative). -/
 def scale (X : E.Ray) (a : ℝˢ) (m : G.Mod a := by score_mod) : E.Ray := ⟨fun w => (X w).scale a m, by legal⟩
 @[labEval] theorem scale_val (X : E.Ray) (a : ℝˢ) (m : G.Mod a) (w) : scale X a m w = (X w).scale a m := rfl
-
-def shift (X : E.Ray) (a : ℝˢ) (m : G.Mod a := by score_mod) : E.Ray := ⟨fun w => (X w).shift a m, by legal⟩
-@[labEval] theorem shift_val (X : E.Ray) (a : ℝˢ) (m : G.Mod a) (w) : shift X a m w = (X w).shift a m := rfl
 
 def d2 (X Y : E.Ray) := E.mean (fun w => (X w).d (Y w) ^ 2)
 @[legal] theorem legal_d2 : Legal (@d2 G κ C E) := by unfold d2; legal

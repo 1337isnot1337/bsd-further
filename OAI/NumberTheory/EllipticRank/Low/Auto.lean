@@ -61,11 +61,7 @@ variable {V : Y.Sub} {v : y.Sub}
 
 @[aesop unsafe 70% apply (rule_sets := [relay])] theorem span_eq {A B m n} (h : t.Span A m) (k : t.Span B n) :
     Sends t (A = B) (m = n) := h.eq k
-@[aesop unsafe 70% apply (rule_sets := [relay])] theorem span_le {A B m n} (h : t.Span A m) (k : t.Span B n) :
-    Sends t (A ≤ B) (m ≤ n) := h.le k
 
-@[aesop unsafe 70% apply (rule_sets := [relay])] theorem mono (h : a.Maps b F f) :
-    Sends t F.Injective f.Injective := h.mono
 @[aesop unsafe 70% apply (rule_sets := [relay])] theorem epi (h : a.Maps b F f) :
     Sends t F.Surjective f.Surjective := h.epi
 @[aesop unsafe 70% apply (rule_sets := [relay])] theorem bij (h : a.Maps b F f) :
@@ -82,12 +78,6 @@ variable {V : Y.Sub} {v : y.Sub}
   rintro ⟨s,e⟩
   exact ⟨(h.image hU).le hV s,
     (r.comp (h.subMap hU hV s _)).eq (k.comp l) e⟩
-
-@[aesop unsafe 70% apply (rule_sets := [relay])] theorem free [C.Rolls] [D.Rolls]
-    (h : a.Gentle) (k : a.Matches U u)
-    {B s M m} (d : t.Fix B s) (n : t.Span M m) :
-    Sends t (U.Free B M) (u.Free s m) :=
-  h.free k d n
 
 end Rules
 

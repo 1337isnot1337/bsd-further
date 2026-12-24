@@ -20,8 +20,5 @@ variable {I : NSA.Obj.{3}} {v : I → A.Obj} {x y : ∀ i, (v i).Pt} {t : I → 
   · intro i; rw [← d_sq_pair]; exact sq_nonneg _
   · rich
 
-@[rich] theorem penalty_tail (hx : Richly x) (hy : Richly y) (ht : Petit t) :
-    Penalty (fun i => (x i).tail (y i) (t i)) := by unfold tail; rich
-
 end Pt
 end OAI.NumberTheory.RankCircuits.Arena

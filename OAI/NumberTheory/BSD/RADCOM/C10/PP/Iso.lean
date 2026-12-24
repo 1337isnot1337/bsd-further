@@ -105,38 +105,12 @@ def Emb.trans (e : a.Emb b) (f : b.Emb c) : a.Emb c := ⟨
   fun j => (f.paint_eq _).trans (e.paint_eq j)
 ⟩
 
-instance : Subsingleton (a.Emb b) where
-  allEq e f := by
-    apply Emb.ext
-    · ext i; exact b.shade.injective ((e.shade_eq i).trans (f.shade_eq i).symm)
-    · ext j; exact b.paint.injective ((e.paint_eq j).trans (f.paint_eq j).symm)
-
-def Emb.toIso (e : a.Emb b) (ha : Function.Surjective e.anc) (hp : Function.Surjective e.pin)
-    : a.Iso b :=
-  ⟨e.toPinEmb, ha, hp⟩
-
-@[simp]
-theorem Emb.trans_toPinEmb (e : a.Emb b) (f : b.Emb c)
-    : (e.trans f).toPinEmb = e.toPinEmb.trans f.toPinEmb :=
-  rfl
-
-@[simp]
-theorem Emb.refl_toPinEmb (a : Desk) : (Emb.refl a).toPinEmb = .refl _ := rfl
-
 namespace Iso
 
 def refl (a : Desk) : a.Iso a := ⟨.refl _, Function.surjective_id, Function.surjective_id⟩
 
 def trans (e : a.Iso b) (f : b.Iso c) : a.Iso c :=
   ⟨e.toPinEmb.trans f.toPinEmb, f.anc_surj.comp e.anc_surj, f.pin_surj.comp e.pin_surj⟩
-
-@[simp]
-theorem trans_toPinEmb (e : a.Iso b) (f : b.Iso c)
-    : (e.trans f).toPinEmb = e.toPinEmb.trans f.toPinEmb :=
-  rfl
-
-@[simp]
-theorem refl_toPinEmb (a : Desk) : (refl a).toPinEmb = .refl _ := rfl
 
 theorem free (e : a.Iso b) : e.toPinEmb.Free := e.free_of_surjective e.pin_surj
 
@@ -161,15 +135,6 @@ theorem trans_symm_toPinEmb (e : a.Iso b) : e.toPinEmb.trans e.symm.toPinEmb = .
   beta_reduce
   rw [PinEmb.trans_assoc, symm_trans_toPinEmb, PinEmb.trans_refl, PinEmb.refl_trans]
 
-theorem ext_pinEmb {e f : a.Iso b} (h : e.toPinEmb = f.toPinEmb) : e = f :=
-  Iso.ext (congrArg PinEmb.anc h) (congrArg PinEmb.pin h)
-
-@[simp]
-theorem symm_trans (e : a.Iso b) : e.symm.trans e = refl _ := ext_pinEmb e.symm_trans_toPinEmb
-
-@[simp]
-theorem trans_symm (e : a.Iso b) : e.trans e.symm = refl _ := ext_pinEmb e.trans_symm_toPinEmb
-
 end Iso
 
 /-- Change colors only. -/
@@ -189,9 +154,6 @@ variable {a b c : Ctx P}
 
 def refl (a : Ctx P) : a.Iso a := ⟨.refl _, rfl⟩
 
-def trans (e : a.Iso b) (f : b.Iso c) : a.Iso c :=
-  ⟨e.toIso.trans f.toIso, by rw [Desk.Iso.trans_toPinEmb, ← PinEmb.trans_assoc, e.comm, f.comm]⟩
-
 def symm (e : a.Iso b) : b.Iso a := ⟨
   e.toIso.symm,
   by rw [← e.comm, PinEmb.trans_assoc, Desk.Iso.trans_symm_toPinEmb, PinEmb.trans_refl]
@@ -199,10 +161,6 @@ def symm (e : a.Iso b) : b.Iso a := ⟨
 
 @[simp]
 theorem refl_toIso (a : Ctx P) : (refl a).toIso = .refl _ := rfl
-@[simp]
-theorem symm_toIso (e : a.Iso b) : e.symm.toIso = e.toIso.symm := rfl
-@[simp]
-theorem trans_toIso (e : a.Iso b) (f : b.Iso c) : (e.trans f).toIso = e.toIso.trans f.toIso := rfl
 
 def restrict (e : a.Iso b) (f : PinEmb Q P) : (a.restrict f).Iso (b.restrict f) := ⟨
   e.toIso,
@@ -210,9 +168,6 @@ def restrict (e : a.Iso b) (f : PinEmb Q P) : (a.restrict f).Iso (b.restrict f) 
     change (f.trans a.incl).trans _ = f.trans b.incl
     rw [PinEmb.trans_assoc, e.comm]
 ⟩
-
-@[simp]
-theorem restrict_toIso (e : a.Iso b) (f : PinEmb Q P) : (e.restrict f).toIso = e.toIso := rfl
 
 end Iso
 

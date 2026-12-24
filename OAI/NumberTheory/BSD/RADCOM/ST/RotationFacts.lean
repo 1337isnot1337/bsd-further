@@ -93,9 +93,6 @@ lemma β_band_lt_top (n a b : ℝ) : B.β (B.band n a b) < ∞ := by
   rw [B.β_band]
   exact ENNReal.sum_lt_top.mpr fun _ _ ↦ ENNReal.ofReal_lt_top
 
-instance (n a b : ℝ) : IsFiniteMeasure (B.β.restrict (B.band n a b)) := by
-  constructor; rw [Measure.restrict_apply_univ]; apply β_band_lt_top
-
 lemma integral_band {n a b : ℝ} {f : B.Site → ℝ} (hf : IntegrableOn f (B.band n a b) B.β) :
     ∫ x in B.band n a b, f x ∂B.β =
       ∑ p ∈ B.bandPrimes n a b, pWeight p * ∫ ω, f ⟨p, ω⟩ ∂(B.μ p) := by

@@ -46,10 +46,6 @@ variable (u : Line)
     u.g (fun n => -(f n)) = -(u.g f) :=
   map_neg u.pkg.g f
 
-@[g_pull] theorem c_neg (x : ℝ) :
-    u.c (-x) = -(u.c x) :=
-  u.g_neg (fun _ => x)
-
 @[g_pull] theorem g_inv (f : ℕ → ℝ) :
     u.g (fun n => (f n)⁻¹) = (u.g f)⁻¹ :=
   u.pkg.inv f

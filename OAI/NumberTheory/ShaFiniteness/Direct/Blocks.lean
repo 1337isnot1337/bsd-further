@@ -215,17 +215,6 @@ lemma mask_coarsen (p : ι → κ) (s : Set κ) :
   · refine iSup₂_le fun i hi => le_trans ?_ ((b.coarsen p).block_le_mask hi)
     exact b.block_le_mask (show p i = p i from rfl)
 
-/-- Common refinement. -/
-@[simps]
-def joint (c : Blocks L κ) (h : ∀ j, b.Split (c.block j)) : Blocks L (ι × κ) where
-  block ij := b.block ij.1 ⊓ c.block ij.2
-  cover :=
-    top_unique (c.cover.ge.trans (iSup_le fun j =>
-      (h j).ge.trans (b.glue_le fun i => le_iSup_of_le (i, j) le_rfl)))
-  mass := by
-    rw [Fintype.sum_prod_type, Finset.sum_comm, ← c.mass]
-    exact Finset.sum_congr rfl fun j _ => (h j).len_eq.symm
-
 section Grade
 variable [LinearOrder ι]
 

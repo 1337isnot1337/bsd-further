@@ -19,12 +19,6 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet Sheet.Arr Sheet.Ob Sheet.Cut
 universe u v
 variable {C : Sheet} {I J : Type u} {K L : Type v}
 
-@[simp, wt] theorem l_reindex (P : Pack C I J) (s : K → I) (t : L → J) (k : K) :
-    (P.reindex s t).l k = P.l (s k) := rfl
-
-@[simp, wt] theorem r_reindex (P : Pack C I J) (s : K → I) (t : L → J) (l : L) :
-    (P.reindex s t).r l = P.r (t l) := rfl
-
 variable [C.Tensor]
 variable (P Q R : Pack C I J) (i : I) (j : J)
 

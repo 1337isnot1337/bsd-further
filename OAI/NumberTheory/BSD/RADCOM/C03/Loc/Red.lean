@@ -107,11 +107,6 @@ theorem redArr_eq (a : v.Killed h A) (b : v.Killed h B) (hf : f :ₒ A ⟶ B) :
   apply v.redArr_eq_of_reduce h hf (hf.src.trans a.red_eq.symm)
   rwₒ [a.reduce_eq, b.reduce_eq, comp_id, id_comp]
 
-/-- If the target is killed, redArr already gives the descended map. -/
-theorem redArr_reduce (b : v.Killed h B) (hf : f :ₒ A ⟶ B) :
-    v.redArr h f ⊚ v.reduce h A = f := by
-  rw [v.redArr_reduce h hf, b.reduce_eq, id_comp hf.tgt]
-
 theorem tape_mul (a : v.Killed h A) {U} (u : U ≤ A.full) :
     (v.tape h).full * U = U := by
   rw [← v.map_reduce _ u, a.reduce_eq, map_id, inf_of_le_left u]

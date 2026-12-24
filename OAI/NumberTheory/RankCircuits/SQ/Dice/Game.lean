@@ -34,7 +34,6 @@ namespace Game
 variable (a : Game k I)
 
 @[legal] theorem legal_group : Legal a.group := legal_all _
-@[legal] theorem legal_p : Legal a.p := legal_all _
 
 theorem prob (i) : 0 < a.p i ∧ a.p i ≤ 1/3 ∧ k.W.Mod (a.p i).val⁻¹ := by
   xrtrop only [(a.ok i).pos,(a.ok i).bound,(a.ok i).small]

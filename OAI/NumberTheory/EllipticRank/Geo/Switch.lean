@@ -39,9 +39,6 @@ def rev : Switch p where
     rw [S.right_inv' h] at e
     exact e
 
-@[simp]
-theorem rev_rev : S.rev.rev = S := rfl
-
 def op : ChipScalar p := fun z x => if S.src x ∧ z = S.toFun x then 1 else 0
 
 variable {x z : Slot p}

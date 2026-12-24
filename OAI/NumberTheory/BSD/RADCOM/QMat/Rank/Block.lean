@@ -47,35 +47,6 @@ theorem rank_vcat_le (A : QMat ι κ) (B : QMat η κ) :
   rw [← rowSpace_vcat, finrank_rowSpace, finrank_rowSpace, finrank_rowSpace] at h
   omega
 
-@[simp] theorem isFullRow_vcat :
-    (vcat A B).IsFullRow ↔ A.IsFullRow ∧ B.IsFullRow ∧ Disjoint A.rowSpace B.rowSpace := by
-  constructor
-  · intro h
-    have := h.finite
-    have : Finite ι := Finite.of_injective (Sum.inl : ι → ι ⊕ η) Sum.inl_injective
-    have : Finite η := Finite.of_injective (Sum.inr : η → ι ⊕ η) Sum.inr_injective
-    rw [← rank_eq_card_row_iff, ← rank_eq_card_row_iff, ← rank_vcat_eq_add]
-    have hr := h.rank_eq
-    rw [Nat.card_sum] at hr
-    have ha := A.rank_le_card_row
-    have hb := B.rank_le_card_row
-    have hv := rank_vcat_le A B
-    omega
-  · rintro ⟨ha,hb,hd⟩
-    have := ha.finite
-    have := hb.finite
-    rw [← rank_eq_card_row_iff, rank_vcat_eq_add.mpr hd, ha.rank_eq, hb.rank_eq, Nat.card_sum]
-
-variable {M : QMat (ι ⊕ η) κ}
-
-@[simp] theorem top_rowLE (M : QMat (ι ⊕ η) κ) : M.top.RowLE M := by
-  simpa using rowLE_vcat_left M.top M.bot
-
-@[simp] theorem bot_rowLE (M : QMat (ι ⊕ η) κ) : M.bot.RowLE M := by
-  simpa using rowLE_vcat_right M.top M.bot
-
-variable {N : QMat (ι ⊕ η) δ}
-
 end Stack
 
 section Stack
@@ -109,22 +80,6 @@ theorem rank_hcat_eq_add :
 theorem rank_hcat_le (A : QMat κ ι) (B : QMat κ η) :
     (hcat A B).rank ≤ A.rank + B.rank := by
   simpa only [← adj_hcat, rank_adj] using rank_vcat_le A.adj B.adj
-
-@[simp] theorem isFullCol_hcat :
-    (hcat A B).IsFullCol ↔ A.IsFullCol ∧ B.IsFullCol ∧ Disjoint A.colSpace B.colSpace := by
-  -- Taking adjoints turns horizontal concatenation into vertical concatenation.
-  have h := isFullRow_vcat (A := A.adj) (B := B.adj)
-  rw [← rank_vcat_eq_add, ← adj_hcat] at h
-  rw [← rank_hcat_eq_add]
-  simpa only [← isFullCol_adj, adj_adj, rank_adj] using h
-
-variable {M : QMat κ (ι ⊕ η)}
-
-@[simp] theorem left_colLE (M : QMat κ (ι ⊕ η)) : M.left.ColLE M := by
-  simpa using colLE_hcat_left M.left M.right
-
-@[simp] theorem right_colLE (M : QMat κ (ι ⊕ η)) : M.right.ColLE M := by
-  simpa using colLE_hcat_right M.left M.right
 
 end Stack
 
@@ -171,8 +126,6 @@ variable {A D} {σ : Type}
   hblock
 
 end BlockDiag
-
-
 
 section Disjoint
 
@@ -236,7 +189,6 @@ theorem disjoint_rowSpace_of_rank_add_eq (h : (A+C).rank = A.rank + C.rank) :
   exact ((rowLE_vcat_left _ _).add (rowLE_vcat_right _ _)).rank_le
 
 end Disjoint
-
 
 section Disjoint
 

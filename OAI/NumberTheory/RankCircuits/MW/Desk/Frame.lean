@@ -75,8 +75,6 @@ def product : D.Label (X ×ₕ Y) :=
 
 @[legal] theorem legal_product : Legal (fun {X Y} => @product G _ C _ H t W X Y D) := by unfold product; legal
 
-@[simp] theorem product_a : (A.product B).a = (A.a ×ᵥ B.a) := rfl
-
 @[simp] theorem product_frame_apply {s} (x : (X ×ₕ Y).El s) :
     (A.product B).frame x = (A.frame x.fst).pair (B.frame x.snd) :=
   Hom.prod_apply ..

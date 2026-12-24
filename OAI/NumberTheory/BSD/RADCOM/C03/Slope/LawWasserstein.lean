@@ -26,16 +26,6 @@ variable {ι : Type*} {l : Filter ι} {f : ι → SLaw}
 lemma qdist_int : Integrable (fun r ↦ |a.quant r - b.quant r|) volume :=
   (a.quant_int.sub b.quant_int).abs
 
-lemma TailLE.qdist {a b : SLaw} (h : a.TailLE b) (hm : a.mass = b.mass) :
-    a.qdist b = b.moment - a.moment := by
-  rw [SLaw.qdist, ← a.integral_quant_eq, ← b.integral_quant_eq,
-    ← integral_sub b.quant_int a.quant_int]
-  congr 1; funext r
-  rw [abs_sub_comm]
-  by_cases hr : r ∈ Ioo 0 a.mass
-  · exact abs_of_nonneg (sub_nonneg.mpr (h.quant hr))
-  · rw [a.quant_of_notMem hr, b.quant_of_notMem (hm ▸ hr), sub_self, abs_zero]
-
 lemma integral_quant_center {φ : ℝ → ℝ} (hφ : Integrable φ a.μ) :
     (∫ r, φ (a.quant r) - φ 0) = (∫ x, φ x ∂a.μ) - a.mass * φ 0 := by
   rw [mass, ← smul_eq_mul, ← integral_const, ← integral_sub hφ (integrable_const _)]
@@ -168,8 +158,6 @@ lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l 
 instance : ContinuousMul SLaw where
   continuous_mul := continuous_iff_continuousAt.mpr fun _ ↦
     tendsto_mul (continuous_fst.tendsto _) (continuous_snd.tendsto _)
-
-instance : IsTopologicalSemiring SLaw where
 
 private lemma tendsto_dilate_pos (h : Tendsto f l (𝓝 a)) {g : ι → ℝ} {c : ℝ}
     (hg : Tendsto g l (𝓝 c)) (hc : 0 < c) :

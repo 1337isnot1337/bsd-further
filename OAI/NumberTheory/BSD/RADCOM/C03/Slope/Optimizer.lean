@@ -116,11 +116,6 @@ namespace SortLe
 section
 omit [OrderBot L] [LenZero L]
 
-lemma refl (h : D.Sortable) : D.SortLe D 0 where
-  inf := h.inf
-  sup := h.sup
-  le hx hy := by simpa using h.supermod hx hy
-
 lemma of_increment (hd : D.Sortable) (e : ∀ x, D.Reg x ↔ E.Reg x)
     (inc : ∀ ⦃x y⦄, D.Reg x → D.Reg y → x ≤ y →
       b * (len y - len x) ≤ E.deg y - D.deg y - (E.deg x - D.deg x)) :
@@ -134,11 +129,6 @@ lemma of_increment (hd : D.Sortable) (e : ∀ x, D.Reg x ↔ E.Reg x)
 
 variable (h : D.SortLe E b)
 include h
-
-lemma mono {a : ℝ} (hab : a ≤ b) : D.SortLe E a where
-  inf := h.inf
-  sup := h.sup
-  le hx hy := (add_le_add le_rfl (mul_le_mul_of_nonneg_right hab (gap_nonneg ..))).trans (h.le hx hy)
 
 lemma sort (hx : D.Reg x) (hy : E.Reg y) (s t : ℝ) :
     D.score s x + E.score t y + (s+b-t) * gap x y ≤

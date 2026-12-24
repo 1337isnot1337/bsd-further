@@ -37,7 +37,6 @@ variable (F : Pen T C) (u d : HMat ℕ) (s t : T.A)
 attribute [wt] src_map tgt_map
 
 @[simp, wt] theorem src_id : (F.id u).src = F.obj u := rfl
-@[simp, wt] theorem tgt_id : (F.id u).tgt = F.obj u := rfl
 
 @[simp] theorem map_mem (u v s) (x : C.El) :
     F.map u v s x ∈ (F.obj v).full := by wt

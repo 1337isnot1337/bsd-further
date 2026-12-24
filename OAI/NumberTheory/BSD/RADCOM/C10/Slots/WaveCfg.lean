@@ -44,13 +44,7 @@ def map (f : Z → Z') (g : U → U') : WaveCfg Z U → WaveCfg Z' U'
   | H u => H (g u)
 
 @[simp]
-theorem isV_map (f : Z → Z') (g : U → U') (x) : (map f g x).IsV ↔ x.IsV := by cases x <;> rfl
-
-@[simp]
 theorem isH_map (f : Z → Z') (g : U → U') (x) : (map f g x).IsH ↔ x.IsH := by cases x <;> rfl
-
-@[simp]
-theorem map_id (x : WaveCfg Z U) : map id id x = x := by cases x <;> rfl
 
 end WaveCfg
 

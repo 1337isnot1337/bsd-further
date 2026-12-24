@@ -127,17 +127,6 @@ lemma Same.trans (h : Same P D E) (i : Same P E F) : Same P D F :=
   ⟨fun r => (h.test r).trans (i.test r)⟩
 lemma Same.symm (h : Same P D E) : Same P E D := ⟨fun r => (h.test r).symm⟩
 
-lemma Le.map [AddCommMonoid B] [Module K B] (h : Le P D E)
-    {H : Type*} [FunLike H A B] [LinearMapClass H K A B] (f : H) :
-    Le P (D.map f) (E.map f) := by
-  refine ⟨fun r => ?_⟩
-  exact h.test (r.map fun l => l.comp (LinearMap.ofClass f))
-
-lemma Same.map [AddCommMonoid B] [Module K B] (h : Same P D E)
-    {H : Type*} [FunLike H A B] [LinearMapClass H K A B] (f : H) :
-    Same P (D.map f) (E.map f) :=
-  (h.le.map f).antisymm (h.ge.map f)
-
 lemma bill_bonus (R : Reader S K A) (D : Device S A) (c : ℝ) :
     bill P R (D.bonus c) = bill P R D + c := by
   unfold bill

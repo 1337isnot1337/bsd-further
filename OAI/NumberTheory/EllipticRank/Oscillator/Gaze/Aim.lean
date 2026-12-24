@@ -51,11 +51,6 @@ def aim (F : Shape) := c.rise (intentKeys F 1)
 
 variable [Oven V]
 
-@[legal] theorem legal_intentKeys : Legal (@intentKeys E) := by
-  let f : Shape ⟶ᵢ ReadPerm E ⟶ᵢ Keys E := opack fun F => opack (intentKeys F)
-  rw [show @intentKeys E = (fun F o => f F o) by funext; standardize; rfl]
-  legal
-
 /-- Refined radius. -/
 theorem rise_sized {k : Keys E} (w : Playable k) {g : Scale} (gains : g.Mod U)
     (h : ∀ j < 2^tickDepth, g.Mod (info (out (k j)))) :
@@ -66,9 +61,3 @@ theorem rise_sized {k : Keys E} (w : Playable k) {g : Scale} (gains : g.Mod U)
   rw [bake_const w.full] at e
   change (c.rise k).d c.center ≤ _ at e
   rtrop [d_nonneg (c.rise k) c.center,c.leaf_le (w.ok j hj),h j hj]
-
-@[legal] theorem legal_bow : Legal (@bow E) := by
-  let f : (Packet E ⟶ᵢ Tone E) ⟶ᵢ ℕˢ ⟶ᵢ fixed ℝ ⟶ᵢ Keys E :=
-    opack fun x => opack fun t => opack (bow x t)
-  rw [show @bow E = (fun x t z => f x t z) by funext; standardize; rfl]
-  legal

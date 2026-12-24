@@ -42,11 +42,6 @@ variable [Fintype Y] {c d : ℝ} {f : Y → K}
 
 @[simp] lemma false_iff : ColumnBound v false c f ↔ ∑ y, v (f y) ≤ c := Iff.rfl
 
-lemma mono (h : ColumnBound v na c f) (hle : c ≤ d) : ColumnBound v na d f := by
-  cases na with
-  | false => exact false_iff.mpr ((false_iff.mp h).trans hle)
-  | true => exact true_iff.mpr fun y => (true_iff.mp h y).trans hle
-
 lemma of_sum (h : ∑ y, v (f y) ≤ c) : ColumnBound v na c f := by
   cases na with
   | false => exact false_iff.mpr h

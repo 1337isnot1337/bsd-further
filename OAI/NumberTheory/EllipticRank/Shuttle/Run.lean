@@ -105,8 +105,6 @@ theorem run_comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) :
 
 @[simp] theorem run_id : p.run p (Hom.id _) = Hom.id _ := (Knot.id _).run
 
-@[simp] theorem run_zero : p.run q 0 = 0 := (Knot.zero ..).run
-
 @[simp] theorem run_fst : (p.prod q).run p (Hom.fst _ _) = Hom.fst _ _ :=
   (Knot.fst ..).run
 

@@ -97,8 +97,6 @@ lemma rt_sup (x : Z G) : (P ⊔ Q).rt x = P.rt x ⊔ Q.rt x := rfl
 
 lemma rt_inf (x : Z G) : (P ⊓ Q).rt x = P.rt x ⊓ Q.rt x := rfl
 
-@[simp] lemma ltv_zero (x : Z G) : (0 : Profile G).ltv x = 0 := rfl
-
 lemma rev_mono {P Q : Profile G} (h : P ≤ Q) : P.rev ≤ Q.rev :=
   fun z => mul_le_mul_of_nonneg_left (h _) z⁻¹.R_pos.le
 

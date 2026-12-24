@@ -25,7 +25,6 @@ variable (X Y Z W : V.Flag)
 theorem d_triangle : X.d Z ≤ X.d Y + Y.d Z := Pt.d_triangle ..
 theorem d_nonneg : 0 ≤ X.d Y := Pt.d_nonneg ..
 theorem d_comm : X.d Y = Y.d X := Pt.d_comm ..
-@[simp] theorem d_self : X.d X = 0 := Pt.d_self ..
 
 theorem pair_diff_cs :
     X.pair Z + Y.pair W - X.pair W - Y.pair Z ≤ X.d Y * Z.d W := by

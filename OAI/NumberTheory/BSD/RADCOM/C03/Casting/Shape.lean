@@ -65,8 +65,6 @@ lemma live_slot (a : X.live) : Nonempty (X.Slot a) :=
 def castSlot {X Y : Shape c} (h : X = Y) (a) : X.Slot a ≃ Y.Slot a :=
   Equiv.cast (congrArg (Slot · a) h)
 
-@[simp] lemma cast_rfl (a) : castSlot (rfl : X = X) a = .refl _ := rfl
-
 @[simp] lemma cast_val {X Y : Shape c} (h : X = Y) (a) (i : X.Slot a) :
     (castSlot h a i).val = i.val := by subst Y; rfl
 

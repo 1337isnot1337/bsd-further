@@ -48,12 +48,7 @@ instance : Summator (heval μ) where
   map_add := heval_add μ
   map_mul x {_} := heval_mul μ x
 
-instance (priority := low) : Display (heval μ) (mass μ) := ⟨rfl⟩
-
 instance (P : HDist I) [SlimSupport (HDist.measure P)] : Display (hexpect P) 1 := ⟨(HDist.mass_eq P).symm⟩
-
-instance (s : HFinset I) [SlimSupport (count s)] : Display (hsumOn s) (HFinset.card s : ℝˢ) :=
-  ⟨(mass_count s).symm⟩
 
 instance (priority := high) [HFinite I] [Testable I] : Display (hsum (I:=I)) (hcard I : ℝˢ) :=
   ⟨(by rw [← HFinset.card_univ]; exact (mass_count _).symm)⟩
@@ -64,11 +59,6 @@ instance {s} [h : Support μ s] : Attains (heval μ) false (fun p => ∀ i ∈ s
     rcases heval_bounds μ hf with b | ⟨pos,_,_,i,hi,_,b⟩
     · exact .inl b
     · exact .inr ⟨pos,i,hp i (h.eq ▸ hi),b⟩
-
-instance (ν : HMeasure J) [SlimSupport ν] :
-    Exchange (heval μ) (heval ν) where
-  Side := Legal
-  swap {f} h _ := ⟨by change Legal _; legal, (heval_comm ν μ h).symm⟩
 
 end Hyper
 

@@ -31,8 +31,6 @@ variable {z}
 instance : Law z.Stage (z.H.zoneSpace.prod z.H.zoneSpace) :=
   Law.pull (fun X => (X.num,X.den))
 
-instance : AllLegal z.Stage := ⟨fun X I => ⟨legal_all X.num I,legal_all X.den I⟩⟩
-
 @[legal] lemma legal_mk : Legal (mk (z := z)) := by
   legal_intro I x hx y hy l hl; exact ⟨hx,hy⟩
 

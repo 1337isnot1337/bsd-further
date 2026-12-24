@@ -156,9 +156,6 @@ theorem ColLE.colProj_mul (h : A.ColLE B) : B.colProj * A = A := by
 theorem colLE_iff_colProj_mul : A.ColLE B ↔ B.colProj * A = A :=
   ⟨ColLE.colProj_mul, fun h => ⟨B.pinv * A, by rw [← mul_assoc]; exact h.symm⟩⟩
 
-theorem ColLE.factor (h : A.ColLE B) : B * (B.pinv * A) = A := by
-  rw [← mul_assoc]; exact h.colProj_mul
-
 @[simp]
 theorem mul_colLE (B : QMat κ η) (X : QMat η ι) : (B * X).ColLE B := ⟨X, rfl⟩
 

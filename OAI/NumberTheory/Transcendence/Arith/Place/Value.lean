@@ -214,18 +214,6 @@ lemma abv_injective :
 
 end PPlace
 
-lemma FinPlace.rat_resPrime_injective : Function.Injective (resPrime (K := ℚ)) := by
-  intro v w h
-  apply HeightOneSpectrum.ext
-  refine Ideal.ext fun x => ?_
-  let n := Rat.ringOfIntegersEquiv x
-  have e : x = (n : 𝓞 ℚ) := Rat.ringOfIntegersEquiv.injective (by rw [map_intCast]; rfl)
-  rw [e, intCast_mem, intCast_mem, h]
-
-instance : Subsingleton (PPlace ℚ p) :=
-  ⟨fun v w =>
-    Subtype.ext (FinPlace.rat_resPrime_injective (Subtype.ext (v.property.trans w.property.symm)))⟩
-
 namespace Place
 
 lemma finite_isInf : {v : Place K | v.IsInf}.Finite := by
@@ -263,34 +251,5 @@ lemma hasFiniteMulSupport {x : K} (hx : x ≠ 0) :
   eventually_cofinite.mp (eventually_one hx)
 
 end Place
-
-lemma FinPlace.finite_resPrime (K : Type*) [Field K] [NumberField K] (p : ℕ) :
-    {v : FinPlace K | v.resPrime.val = p}.Finite := by
-  by_cases h : p.Prime
-  · have hf := Place.eventually_iff_fin.mp
-      (Place.eventually_one (x := (p : K)) (by exact_mod_cast h.ne_zero))
-    apply (Filter.eventually_cofinite.mp hf).subset
-    rintro v rfl
-    exact v.abv_resPrime_lt_one.ne
-  · apply Set.finite_empty.subset
-    rintro v rfl
-    exact (h v.resPrime.property).elim
-
-instance : Fintype (PPlace K p) := (FinPlace.finite_resPrime K p).fintype
-
-lemma Place.finite_base (K : Type*) [Field K] [NumberField K] (b : Option Nat.Primes) :
-    {v : Place K | v.base = b}.Finite := by
-  cases b with
-  | none => exact finite_isInf
-  | some p =>
-    apply ((FinPlace.finite_resPrime K p.val).image fin).subset
-    rintro (_ | w) h
-    · cases h
-    · exact ⟨w, congrArg Subtype.val (Option.some.inj h), rfl⟩
-
-instance (b : Option Nat.Primes) : Finite {v : Place K // v.base = b} :=
-  (Place.finite_base K b).to_subtype
-
-instance : Countable (Place K) := Countable.of_equiv _ (Equiv.sigmaFiberEquiv Place.base)
 
 end OAI.NumberTheory.Transcendence.Arith

@@ -45,7 +45,6 @@ abbrev P := E.kit.setup
 abbrev flow := E.kit.flow
 
 instance (k : E.Kind) : Nonempty (E.Pad k) := (E.pad k).nonempty
-instance (k : E.Kind) : Finite (E.Pad k) := (E.pad k).finite
 
 /-- Palette of ordinary desks. -/
 structure Color where
@@ -123,7 +122,6 @@ def st : (p : E.Spot) → XStation E.C p.Sym
 abbrev bundle (p : E.Spot) : E.flow.Desk := ⟨p.Sym, E.kit.box p.st⟩
 
 instance (p : E.Spot) : Nonempty p.Sym := p.st.nonempty
-instance (p : E.Spot) : Finite p.Sym := p.st.finite
 
 end Spot
 

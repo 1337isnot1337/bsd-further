@@ -17,7 +17,6 @@ namespace Test
 
 variable {r : Read P Ω} {S T U : Test P Ω} {a b : Ω}
 
-
 @[simp] theorem notMem_zero : r ∉ (0 : Test P Ω) := Multiset.notMem_zero _
 @[simp] theorem mem_singleton {s} : r ∈ ({s} : Test P Ω) ↔ r = s := Multiset.mem_singleton
 
@@ -37,7 +36,6 @@ variable {r : Read P Ω} {S T U : Test P Ω} {a b : Ω}
 
 section
 variable (r S T d e)
-
 
 section
 variable (g : X → Ω)
@@ -67,8 +65,6 @@ section
 variable (g : ℝ → ℝ)
 
 @[simp] theorem zero_retime : (0 : Test P Ω).retime g = 0 := rfl
-@[simp] theorem singleton_retime :
-    ({r} : Test P Ω).retime g = {r.retime g} := rfl
 
 @[simp] theorem exact_retime (f : Ω → A) :
     (exact d f : Test P Ω).retime g = exact (g d) f := rfl
@@ -179,7 +175,6 @@ theorem Bounded.retime (h : T.Bounded d) {g} (hg : Monotone g) :
 theorem Bounded.shift (h : T.Bounded d) (e) :
     (T.shift e).Bounded (d + e) :=
   h.retime (fun _ _ l ↦ add_le_add_left l _)
-
 
 @[elab_as_elim] theorem induction {motive : Test P Ω → Prop} (T : Test P Ω)
     (zero : motive 0) (step : ∀ r T, motive T → motive ({r} + T)) : motive T := by

@@ -123,11 +123,6 @@ theorem tr (p : x.Fits g) : Tracks x.tr (D x).tr := by
   rw [Pt.tr,Pt.tr, ← D.const k]
   exact D.pair p (Pt.fits_const _ k.mod)
 
-include D in
-theorem mass : Tracks V.mass W.mass := by
-  have k : Tracks (1:h.R) (1:g.R) := by rtrop
-  simpa [D.const k] using D.tr (Pt.fits_const _ k.mod)
-
 theorem d (p : x.Fits g) (q : y.Fits g) : Tracks (x.d y) ((D x).d (D y)) := by
   unfold Pt.d
   have s (z : h.R) (w : g.R) (t : Tracks z w) : Tracks z.sqrt w.sqrt := by

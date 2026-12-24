@@ -210,10 +210,6 @@ lemma cut (h : Tight L U) (hle : V ≤ U) (hfg : V.FG) :
   obtain ⟨_,_,g,g',_⟩ := h.len_spec.cut hle (fun _ => hfg)
   exact ⟨g.tight,g'.tight⟩
 
-lemma lower (h : Tight L U) (hl : L ≤ V) (hu : V ≤ U) (hfg : V.FG) :
-    Tight L V := by
-  simpa only [sup_eq_right.mpr hl] using (h.cut hu hfg).1
-
 lemma upper (h : Tight L U) (hl : L ≤ V) (hu : V ≤ U) (hfg : V.FG) :
     Tight V U := by
   simpa only [sup_eq_right.mpr hl] using (h.cut hu hfg).2

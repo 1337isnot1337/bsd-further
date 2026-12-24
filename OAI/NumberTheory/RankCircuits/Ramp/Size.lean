@@ -192,18 +192,6 @@ instance : Testable (Packet E) :=
 instance : Testable (Marks E) :=
   info_testable (by trop [info_marks E])
 
-instance : Testable (Bits E) :=
-  info_testable (by trop [info_bits_bound E])
-
-instance : Testable (Letters E) :=
-  info_testable (by trop [info_letters_bound E])
-
-instance : Testable (Dummy E) :=
-  info_testable (by trop [info_dummy E])
-
-instance : Testable (GridM E) :=
-  info_testable (by rw [GridM,info_grid,master_cast]; trop)
-
 instance : Testable (HZMod (masterN E)) :=
   info_testable (by rw [info_zmod,master_cast]; trop)
 
@@ -215,12 +203,6 @@ instance : Testable (Pod E) :=
 
 instance : Testable Dirt :=
   info_testable (by trop [info_pow_two dirty,hlog_two])
-
-instance : Testable Coin :=
-  info_testable (by trop [info_pow_two flips,hlog_two])
-
-instance : Testable Bank :=
-  info_testable (by trop [info_bank,hlog_two])
 
 instance : Testable (Feedstock E) :=
   info_testable (by trop [info_stock E])

@@ -37,9 +37,6 @@ variable {C D : Type} [Fintype C]
 def tileEmbed (I : Type) {D C : Type} (a : D ↪ C) : (I × D) ↪ I × C :=
   (Function.Embedding.refl I).prodMap a
 
-@[simp] theorem tileEmbed_apply {I D C : Type} (a : D ↪ C) (p : I × D) :
-    tileEmbed I a p = (p.1, a p.2) := rfl
-
 /-- Entry condition for using a slot interval as a letter, with active
 slots given by `a`. -/
 structure Entry (β : Beta) [Finite D] (W : G.Ob) (a : D ↪ C) (y : Φ.Link)

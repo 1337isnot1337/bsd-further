@@ -32,17 +32,6 @@ theorem FullAt.startsGE {x : Deck F A} (h : x.FullAt d) : x.StartsGE d := by
   obtain ⟨c, f, _, rfl⟩ := h
   exact ⟨c, _, f, fun _ ↦ le_rfl, rfl⟩
 
-theorem FullAt.prod {x : Deck F A} {y : Deck F B} (h : x.FullAt d) (k : y.FullAt d)
-    : (x.prod y).FullAt d := by
-  obtain ⟨c, f, hi, rfl⟩ := h
-  obtain ⟨c', g, ki, rfl⟩ := k
-  refine ⟨c.prod c', (fun p ↦ (f p.1, g p.2)), ?_, ?_⟩
-  · exact fun _ _ e ↦ Prod.ext (hi (congrArg Prod.fst e)) (ki (congrArg Prod.snd e))
-  · rw [prod_mk]
-    congr 1
-    funext i
-    cases i <;> rfl
-
 theorem FullAt.retime {x : Deck F A} (h : x.FullAt d) (g) : (x.retime g).FullAt (g d) := by
   obtain ⟨c, f, hi, rfl⟩ := h
   exact ⟨c, f, hi, rfl⟩
@@ -120,13 +109,6 @@ theorem ent_push_eq {f : A → B} (h : Function.Injective f) : (x.push f).ent = 
   rw [push_mk, ent_mk, ent_mk]
   exact Ctx.ent_comp_eq _ h _
 
-@[simp]
-theorem ent_prod : (x.prod y).ent = x.ent + y.ent := by
-  obtain ⟨c, s, f, rfl⟩ := x.exists_mk
-  obtain ⟨c', s', g, rfl⟩ := y.exists_mk
-  rw [prod_mk, ent_mk, ent_mk, ent_mk]
-  exact c.ent_prod c' f g
-
 theorem ent_pair_le (x : Deck F (A × B))
     : x.ent ≤ (x.push Prod.fst).ent + (x.push Prod.snd).ent := by
   obtain ⟨c, s, f, rfl⟩ := x.exists_mk
@@ -176,11 +158,6 @@ def Full (x : Deck F A) : Prop := (x.retime (fun _ ↦ 0)).FullAt 0
 omit [Laws F] [AddCommGroup A] in
 theorem FullAt.full {x : Deck F A} (h : x.FullAt d) : x.Full := h.retime _
 
-omit [Laws F] [AddCommGroup A] [AddCommGroup B] in
-theorem Full.prod {x : Deck F A} {y : Deck F B} (h : x.Full) (k : y.Full) : (x.prod y).Full := by
-  rw [Full, retime_prod]
-  exact FullAt.prod h k
-
 theorem Full.ent_dpi {y : Deck F A} (h : y.Full) (x : Deck F A) (b : Deck F B) (f : A →+ B)
     : (b + y.map f + x.map f).ent ≤ (b + y.map f).ent + ((y + x).ent - y.ent) := by
   have l :=
@@ -205,10 +182,6 @@ theorem ent_flip : x.flip.ent = x.ent := x.ent_map_eq (f := - AddMonoidHom.id A)
 theorem ent_le_add (z : Deck F A) : x.ent ≤ (x + z).ent := by
   rw [ent, ent, retime_add]
   exact rank_le_add _ _ _ Test.additive_exact_id
-
-theorem ent_le_add' (z : Deck F A) : z.ent ≤ (x + z).ent := by
-  rw [add_comm]
-  exact z.ent_le_add x
 
 theorem ent_fst_snd (z : Deck F (A × B)) : z.ent ≤ (z.map (.fst ..)).ent + (z.map (.snd ..)).ent :=
   z.ent_pair_le
@@ -273,10 +246,5 @@ theorem ruzsa (x z w : Deck F A) : x.ent + (z + w).ent ≤ (x + z).ent + (x.flip
 def defect (x : Deck F A) : ℝ := (x + x).ent - x.ent
 
 theorem defect_nonneg : 0 ≤ x.defect := sub_nonneg.mpr (x.ent_le_add x)
-
-omit [Laws F] in
-theorem StartsGE.map {x : Deck F A} (h : x.StartsGE d) (f : A →+ B) : (x.map f).StartsGE d := by
-  obtain ⟨c, s, g, hs, rfl⟩ := h
-  exact ⟨c, s, f ∘ g, hs, rfl⟩
 
 end OAI.NumberTheory.RankCircuits.Flow.Deck

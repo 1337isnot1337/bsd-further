@@ -15,8 +15,6 @@ namespace Obj
 
 abbrev crop (X : C.Obj) (a b : G.R) := ((X.rollIm a).obj.rollIm b).quo
 
-@[legal] theorem legal_crop : Legal (@crop G kx C _) := by unfold crop; legal
-
 abbrev cropProj (X : C.Obj) (a b : G.R) := ((X.rollIm a).obj.rollIm b).proj
 
 theorem Free.crop {a b B m} (h : X.Free B m)

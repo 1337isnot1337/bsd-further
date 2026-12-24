@@ -65,12 +65,6 @@ def Cut.ofCuts (U : C.Cut) (g : ℝ → C.Cut) : U.Flag := assemble _ fun t => U
 /-- Assemble a flag from cuts in the object. -/
 abbrev Ob.ofCuts (X : C.Ob) := X.full.ofCuts
 
-/--
-Push cuts along a given map. Use for appropriate `Push`es that stay below
-the given endpoint.
--/
-def Cut.via (V : C.Cut) (f : C.Cut → C.Cut) (x : U.Flag) : V.Flag := V.ofCuts fun t => f (x.atCut t)
-
 /-- Reindex along a (possibly nondefinitional) equality X = Y. -/
 def Ob.Flag.rebase (x : X.Flag) (Y : C.Ob) : Y.Flag := Y.ofCuts x.atCut
 

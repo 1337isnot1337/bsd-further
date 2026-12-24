@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth
 open Arena St
 
-
 variable {g : Scale} {A : Arena g} {V : A.Obj}
 variable {n : Type} [Fintype n] [DecidableEq n]
 
@@ -60,27 +59,6 @@ theorem mirror (h : HMirror Y) : Mirror fun p => Y (std p) := by
 
 theorem near (h : HMirror Y) {p a} (hp : Near p a) :
     (Y p).d (Y (std a)) ≺ 1 := by rtrop [hp.hdist,h hp.ns (ns_std a)]
-
-/-- Isometry from standard parameters plus continuity. -/
-theorem mk (h : Mirror fun p => Y (std p))
-    (c : ∀ ⦃p a⦄, Near p a → (Y p).d (Y (std a)) ≺ 1) : HMirror Y := by
-  rintro p q ⟨a,ha⟩ ⟨b,hb⟩
-  let hp := c ha; let hq := c hb
-  have m' := h a b
-  rw [← Panel.dist_sq] at m'
-  have m : (Y (std a)).d (Y (std b)) =ₐ[2] g.res (hdist p q) := by
-    have k := Mine.nearby (ha.dist hb) g
-    have i := (m'.eq (k.pow 2)).mp rfl
-    have n : 0 ≤ g.res (hdist p q) := by rtrop [ha.ns.hdist hb.ns]
-    suffices ∀ x y : g.R, 0 ≤ x → 0 ≤ y → x^2 =ₐ[2] y^2 → x =ₐ[2] y from
-      this _ _ (Pt.d_nonneg ..) n i
-    intro x y hx hy h
-    have : (x-y)^2 ≤ |x^2-y^2| := by cash only [hx,hy]
-    trop only [h,this]
-  refine AlmostEq.trans ?_ m
-  trop only [hp,hq,(Y p).abs_d_sub (Y (std a)) (Y q),
-    (Y q).abs_d_sub (Y (std b)) (Y (std a)),
-    (Y q).d_comm (Y (std a)), (Y (std a)).d_comm (Y (std b))]
 
 end HMirror
 

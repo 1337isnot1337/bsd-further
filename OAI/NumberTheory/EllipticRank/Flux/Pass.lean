@@ -167,8 +167,6 @@ theorem dim_kernel (f : Little.Arr A B) (hx : b.Tight x) :
     w.act (g.comp f) = (w.act g).comp (w.act f) :=
   byMap_comp (w.room A) (w.room B) (w.room C) f g
 
-@[simp] theorem act_id : w.act (Little.id A) = Hom.id (w.room A) := rfl
-
 @[simp] theorem act_zero : w.act (0 : Little.Arr A B) = 0 := rfl
 
 @[simp] theorem act_add (f g : Little.Arr A B) : w.act (f+g) = w.act f + w.act g :=

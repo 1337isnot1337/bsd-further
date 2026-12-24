@@ -90,11 +90,6 @@ lemma Open.grows {f m} (hx : x.Open h a) (g : x.Grows f m y') (vy : y'.valid) :
   rw [hc, ← Scene.shift_core]
   exact ((hx.held.shift m).pull f).add
 
-lemma Sub.trans (a : x.Sub y) (b : y.Sub z) : x.Sub z := by
-  obtain ⟨⟨d,d'⟩,u,u'⟩ := a
-  obtain ⟨⟨e,e'⟩,w,w'⟩ := b
-  exact ⟨⟨d+e,by rw [e',d',add_assoc]⟩,u+w,by rw [w',u',add_assoc]⟩
-
 lemma Sub.grows (q : x.Sub y) : x.Grows id 0 y where
   surj := Function.surjective_id
   cfg := by rw [XCfg.shift_zero,XCfg.pull_id]; exact q.1

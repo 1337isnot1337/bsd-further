@@ -28,13 +28,6 @@ def Map.comp {ρ : Z ⟶ Y} (f : P.Map Q π) (g : Q.Map R ρ) : P.Map R (ρ ≫ 
     change (Spec.map g.φ ≫ Spec.map f.φ) ≫ P.y = _
     rw [Category.assoc, f.compat, ← Category.assoc, g.compat, Category.assoc]
 
-/-- Transport edge along another map of operator points. -/
-def Edge.comp {ρ : Z ⟶ Y} (e : Q.Edge π) (g : Q.Map R ρ) : R.Edge (ρ ≫ π) := ⟨e.spot, e.map.comp g⟩
-
-/-- Congruence. -/
-def Edge.congr {π' : Y ⟶ X} (e : Q.Edge π) (h : π = π') : Q.Edge π' :=
-  ⟨e.spot, e.map.φ, h ▸ e.map.compat⟩
-
 /-- Restrict operating point to coordinates π without changing algebra. -/
 def restrict (Q : Spot Y) (π : Y ⟶ X) : Spot X where
   A := Q.A

@@ -51,7 +51,6 @@ theorem add (h : V.Reads x a) (k : V.Reads y b) : V.Reads (x+y) (a+b) := by
   rw [V.reads_iff,Chart.rel,add_div,Scale.R.val_add]; rtrop
 theorem sub (h : V.Reads x a) (k : V.Reads y b) : V.Reads (x-y) (a-b) := by
   rw [V.reads_iff,Chart.rel,sub_div,Scale.R.val_sub]; rtrop
-theorem neg (h : V.Reads x a) : V.Reads (-x) (-a) := by simpa using V.reads_zero.sub h
 
 theorem mul (h : V.Reads x a) (k : g.Tiny (y.val - b.val)) : V.Reads (y*x) (b*a) := by
   rw [Reads,Chart.Small,Chart.read,Chart.rel,mul_div_assoc,Scale.R.val_mul,
@@ -102,7 +101,6 @@ theorem over (h : V.Projects X p) (k : V.Projects Y q) :
     V.Reads (X.over Y) (p.owe q 0) :=
   ⟨V.small_over h.fits k.fits, by rw [← h.eq, ← k.eq,V.owe_zero_project]⟩
 
-
 theorem tr (h : V.Projects X p) : V.Reads X.tr p.tr :=
   ⟨V.small_tr h.fits, by rw [← h.eq,V.tr_project]⟩
 
@@ -117,7 +115,6 @@ theorem inf (h : V.Projects X p) (k : V.Projects Y q) :
 theorem sup (h : V.Projects X p) (k : V.Projects Y q) :
     V.Projects (X ⊔ Y) (p ⊔ q) :=
   ⟨h.fits.sup k.fits, by rw [V.project_sup h.fits k.fits,h.eq,k.eq]⟩
-
 
 theorem zero (V : (C.views g).Obj) : V.Projects 0 0 := ⟨Flag.fits_zero,V.project_zero⟩
 
@@ -146,7 +143,6 @@ theorem seg (h : V.Projects X p) (k : V.Projects Y q) (e : g.Tiny (t - a.val))
   have m : g.Mod t := by rtrop
   exact ⟨h.fits.seg k.fits t, by
     rw [V.project_seg h.fits k.fits m,h.eq,k.eq,show g.res t = a by rtrop]⟩
-
 
 theorem clip (h : V.Projects X p) (e : g.Tiny (t - a.val))
     (mt : G.Mod t := by score_mod) : V.Projects (X.clip t mt) (p.clip a) :=

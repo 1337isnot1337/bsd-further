@@ -43,13 +43,6 @@ def tag (F : Pen T C) (r : ℝ) : Pen T C :=
 
 variable (F) (r : ℝ)
 
-@[simp]
-theorem tag_supp : (F.tag r).supp = F.supp := rfl
-@[simp]
-theorem tag_dom : (F.tag r).dom = F.dom := rfl
-@[simp]
-theorem tag_obj (u) : (F.tag r).obj u = (F.obj u).tag r := rfl
-
 theorem isoOn_tag (D) : F.IsoOn (F.tag r) (fun u => (F.obj u).enter r) D :=
   F.isoOn_relabelTo (fun _ _ => Ob.enter_on ..) (fun _ _ => Ob.iso_enter ..)
 
@@ -62,14 +55,6 @@ variable {F}
 variable [T.BasicLaws]
 
 theorem Ex.tag (h : F.Ex) : (F.tag r).Ex := (F.isoOn_tag r _).symm.ex_congr h rfl rfl
-
-omit [T.BasicLaws] in
-theorem All.tag (h : F.All V) (hv : KClosed V) : (F.tag r).All V := by
-  intro u hu
-  rw [tag_obj, ← Ob.tgt_enter]
-  apply hv.iso (Ob.iso_enter ..)
-  rw [Ob.src_enter]
-  exact h hu
 
 variable [C.Linear KB]
 

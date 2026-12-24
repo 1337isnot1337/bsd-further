@@ -206,9 +206,6 @@ namespace Sound
 variable (hp : p.Sound μ)
 include hp
 
-lemma top (h : Shadow μ p.x p.k V) : p.Has μ V 0 :=
-  ⟨p.k, ⟨h,.of_forall fun _ => (hp.good _).top⟩, hp.low⟩
-
 lemma inf_sup (hv : p.Has μ V a) (hw : p.Has μ Z b) :
     p.Has μ (V ⊓ Z) (a+b) ∧ p.Has μ (V ⊔ Z) (a+b) := by
   obtain ⟨v,⟨hvr,hv⟩,ha⟩ := hv

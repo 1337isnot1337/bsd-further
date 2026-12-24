@@ -55,10 +55,6 @@ lemma sub_deg_top_le (hr : d.Reg U) :
   exact hf
 end
 
-omit h in
-lemma zero : (0 : Deg L V).EBound 0 := by
-  exact ⟨.zero, le_rfl, by simp⟩
-
 lemma map [CompleteSpace V]
     {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PartialOrder W] [One W]
     [CompleteSpace W] [PosSMulMono ℝ W]

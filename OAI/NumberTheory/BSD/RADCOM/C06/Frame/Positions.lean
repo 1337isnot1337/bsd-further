@@ -71,9 +71,6 @@ def cloud (c : Set ℕ) : Set Pos := {x | x.copy ∈ c}
 
 lemma cloud_mono : Monotone cloud := fun _ _ h _ hx => h hx
 
-@[simp] lemma cloud_empty : cloud ∅ = ∅ := rfl
-@[simp] lemma cloud_union (a b : Set ℕ) : cloud (a ∪ b) = cloud a ∪ cloud b := rfl
-
 namespace Pos
 
 /-- Either mark of a position. -/
@@ -237,9 +234,6 @@ lemma Shift.comp (hg : Shift j k g) (hf : Shift i j f) : Shift i k (g ∘ f) :=
 
 lemma Shift.mono_left (hf : Shift j k f) (h : i ⊆ j) : Shift i k f :=
   hf.comp (Shift.same h)
-
-lemma Shift.mono_right (hf : Shift i j f) (h : j ⊆ k) : Shift i k f :=
-  (Shift.same h).comp hf
 
 lemma Sw.mono (h : Sw i x y) (e : i ⊆ j) : Sw j x y :=
   ⟨e h.left, e h.right, h.kind⟩

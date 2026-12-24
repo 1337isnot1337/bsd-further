@@ -23,7 +23,6 @@ open NSA
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
-
 structure Obj.Iso (X Y : C.Obj) extends hom : Hom X Y where
   bijective : hom.Bijective
 
@@ -37,7 +36,6 @@ namespace Obj.Iso
 instance : Coe (X ≃ₕ Y) (X ⟶ₕ Y) := ⟨hom⟩
 instance : CoeFun (X ≃ₕ Y) (fun _ => ∀ {s}, X.El s → Y.El s) :=
   ⟨fun u => @Hom.apply _ _ _ _ _ u.hom⟩
-
 
 instance : Law (X ≃ₕ Y) C.zoneSpace := Law.pull hom
 instance : AllLegal (X ≃ₕ Y) := ⟨fun u => legal_all u.hom⟩
@@ -75,7 +73,6 @@ variable (u : X ≃ₕ Y)
 theorem injective : u.hom.Injective := u.bijective.1
 theorem surjective : u.hom.Surjective := u.bijective.2
 
-
 @[simp] theorem apply_inj {x y : X.El s} : u x = u y ↔ x = y := u.injective.eq_iff
 
 @[simp] theorem apply_eq_zero {x : X.El s} : u x = 0 ↔ x = 0 :=
@@ -98,7 +95,6 @@ theorem hom_trans (v : Y ≃ₕ Z) : (u.trans v).hom = v.hom.comp u := rfl
 
 @[simp] theorem symm_trans (v : Y ≃ₕ Z) : (u.trans v).symm = v.symm.trans u.symm := by
   ext z; apply (u.trans v).injective; simp
-
 
 @[simp] theorem refl_trans : (refl X).trans u = u := by ext; simp
 @[simp] theorem trans_refl : u.trans (refl Y) = u := by ext; simp
@@ -131,7 +127,6 @@ theorem preimage_eq (V : Y.Sub) : u.preimage V = u.symm.image V :=
 @[simp] theorem image_symm_image (V : Y.Sub) :
     u.image (u.symm.image V) = V := by rw [image_symm,u.surjective.image_preimage]
 
-
 @[simp] theorem preimage_image (U : X.Sub) : u.preimage (u.image U) = U :=
   u.injective.preimage_image U
 @[simp] theorem image_preimage (V : Y.Sub) : u.image (u.preimage V) = V :=
@@ -155,21 +150,9 @@ theorem preimage_eq (V : Y.Sub) : u.preimage V = u.symm.image V :=
     (u.trans v).image U = v.image (u.image U) :=
   Hom.image_comp ..
 
-
 theorem image_inf (U U' : X.Sub) :
     u.image (U ⊓ U') = u.image U ⊓ u.image U' := by
   ext; simp [mem_image]
-
-def orderIso : X.Sub ≃o Y.Sub where
-  toFun := u.image
-  invFun := u.symm.image
-  left_inv := u.symm_image_image
-  right_inv := u.image_symm_image
-  map_rel_iff' := u.image_le_image
-
-@[simp] theorem orderIso_apply (U : X.Sub) : u.orderIso U = u.image U := rfl
-@[simp] theorem orderIso_symm_apply (V : Y.Sub) :
-    u.orderIso.symm V = u.symm.image V := rfl
 
 /-! ## Automorphism group -/
 
@@ -191,7 +174,6 @@ instance : Group X.Aut where
   mul_one _ := refl_trans _
   mul_assoc _ _ _ := by ext; simp
   inv_mul_cancel _ := self_trans_symm _
-
 
 @[simp] theorem inv_apply_apply (x : X.El s) : u⁻¹ (u x) = x := symm_apply_apply ..
 @[simp] theorem apply_inv_apply (x : X.El s) : u (u⁻¹ x) = x := apply_symm_apply ..
@@ -215,7 +197,6 @@ instance : MulAction X.Aut X.Sub where
 
 end Obj.Iso
 
-
 namespace Hom
 
 instance : One X.End := ⟨id X⟩
@@ -234,11 +215,9 @@ instance : Ring X.End where
   left_distrib _ _ _ := by ext; simp
   right_distrib _ _ _ := by ext; simp
 
-@[legal] theorem legal_one : Legal (fun X : C.Obj => (1 : X.End)) := by legal
 @[legal] theorem legal_mul : Legal (fun (X : C.Obj) (f g : X.End) => f*g) := by legal
 
 end Hom
-
 
 namespace Obj.Iso
 
@@ -252,9 +231,6 @@ def unitsEquiv (X : C.Obj) : X.Aut ≃* X.Endˣ where
   left_inv _ := hom_injective rfl
   right_inv _ := Units.ext rfl
   map_mul' _ _ := Units.ext rfl
-
-@[simp] theorem coe_unitsEquiv (u : X.Aut) : (unitsEquiv X u : X.End) = u.hom := rfl
-@[simp] theorem hom_unitsEquiv_symm (a : X.Endˣ) : ((unitsEquiv X).symm a).hom = a := rfl
 
 end Obj.Iso
 

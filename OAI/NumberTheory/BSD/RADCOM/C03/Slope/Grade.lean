@@ -80,9 +80,6 @@ variable [AddCommGroup V] [Module ℝ V] (d : Deg L V) (c : FChain L)
 
 def grade : Deg c.Gr V := wprod _ (fun i => d.interval (c.lo i) (c.hi i))
 
-@[simp] lemma reg_grade (x : c.Gr) :
-    (d.grade c).Reg x ↔ ∀ i, d.Reg (x i) := Iff.rfl
-
 lemma deg_grade (x : c.Gr) :
     (d.grade c).deg x = ∑ i, (d.deg (x i) - d.deg (c.lo i)) := by
   simp [grade, deg_wprod]

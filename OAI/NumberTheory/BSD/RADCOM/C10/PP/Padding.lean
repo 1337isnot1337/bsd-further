@@ -108,10 +108,6 @@ theorem pad_incl_anc (c : Ctx P) (f : c.I ↪ J) (σ : J ↪ ℕ)
     : (c.pad f σ).incl.anc = c.incl.anc.trans f :=
   rfl
 
-@[simp]
-theorem pad_incl_pin (c : Ctx P) (f : c.I ↪ J) (σ : J ↪ ℕ) : (c.pad f σ).incl.pin = c.incl.pin :=
-  rfl
-
 theorem Weighs.pad {c : Ctx P} (w : c.Weighs X) (f : c.I ↪ J) (σ : J ↪ ℕ)
     : (c.pad f σ).Weighs X := by
   rw [weighs_iff, pad_incl_anc, Desk.seen_trans]

@@ -27,9 +27,4 @@ def pull (a : ℝ) (f : Value A B) (y : Em G B) : Em G A :=
 def push (b : ℝ) (f : Value A B) (x : Em G A) : Em G B :=
   (twist f x (anchor b)).port
 
-/-- Quotient grade for surjections. -/
-def project (p : Value A B) (x : Em G A) : Em G B :=
-  letI : Nonempty (Em G B) := ⟨0⟩
-  limUnder atTop fun b => push b p x
-
 end OAI.NumberTheory.HeckeWeil.Ent

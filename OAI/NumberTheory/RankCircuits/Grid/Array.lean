@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Grid.Index
@@ -76,9 +77,6 @@ instance [Ring R] : Ring (I ⟶ᵢ fixed R) where
   intCast k := ★(↑k)
   intCast_ofNat k := by standardize; exact Int.cast_natCast k
   intCast_negSucc k := by standardize; exact AddGroupWithOne.intCast_negSucc k
-
-instance [CommSemiring R] : CommSemiring (I ⟶ᵢ fixed R) where
-  mul_comm := by standardize; exact mul_comm
 
 instance [CommRing R] : CommRing (I ⟶ᵢ fixed R) where
   mul_comm := by standardize; exact mul_comm

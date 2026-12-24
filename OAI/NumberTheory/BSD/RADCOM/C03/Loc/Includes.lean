@@ -68,10 +68,6 @@ theorem reduce_spec {X} (a : W.Reg A X) :
     (w.reduce h (v.red h A)).map (v.spec h A X) = w.spec h A X := by
   rwₒ [a.spec_eq_reduce v p, a.spec_eq_reduce w p, ← map_comp, i.reduce_reduce p]
 
-theorem pos : W.Below (w.line h) (v.line h) := by
-  have e := ((v.isLine h).below (i p)).mul (w.isLine h).bundle.below
-  rwa [← v.add, add_neg_cancel, v.zero, one_mul, mul_assoc, ← w.add, neg_add_cancel, w.zero, mul_one] at e
-
 omit p
 
 end Includes

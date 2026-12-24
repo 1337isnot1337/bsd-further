@@ -44,32 +44,8 @@ instance : InfSet (CompleteSublattice L) where
 @[simp] lemma Family.mem_sInf {x : L} {t : Set (CompleteSublattice L)} :
     x ∈ sInf t ↔ ∀ s ∈ t, x ∈ s := Iff.rfl
 
-instance : CompleteLattice (CompleteSublattice L) where
-  __ :=
-    completeLatticeOfInf _ fun _ => ⟨
-      fun s hs _ h => Family.mem_sInf.mp h s hs,
-      fun _ h _ hx => Family.mem_sInf.mpr fun _ hs => h hs hx
-    ⟩
-  top := ⊤
-  le_top _ _ _ := mem_univ _
-  inf s t :=
-    mk' (s ∩ t : Set L)
-      (fun _ h => ⟨sSupClosed fun _ hu => (h hu).1, sSupClosed fun _ hu => (h hu).2⟩)
-      (fun _ h => ⟨sInfClosed fun _ hu => (h hu).1, sInfClosed fun _ hu => (h hu).2⟩)
-  inf_le_left _ _ _ h := h.1
-  inf_le_right _ _ _ h := h.2
-  le_inf _ _ _ h k _ hx := ⟨h hx, k hx⟩
-
 @[simp] lemma Family.mem_iInf {x : L} {ι : Sort*} {f : ι → CompleteSublattice L} :
     x ∈ ⨅ i, f i ↔ ∀ i, x ∈ f i := by simp [iInf]
-
-@[simp] lemma Family.mem_inf {x : L} {s t : CompleteSublattice L} :
-    x ∈ s ⊓ t ↔ x ∈ s ∧ x ∈ t := Iff.rfl
-
-@[simp] lemma Family.mem_top (x : L) : x ∈ (⊤ : CompleteSublattice L) := mem_univ _
-
-@[ext] lemma Family.ext {s t : CompleteSublattice L} (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t :=
-  SetLike.ext h
 
 end
 end CompleteSublattice

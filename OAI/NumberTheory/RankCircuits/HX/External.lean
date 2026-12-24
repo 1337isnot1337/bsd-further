@@ -61,9 +61,6 @@ theorem neg (h : Descends X Y f) : Descends X Y (-f) := by
   · exact h.num hp
   · exact h.den hp
 
-theorem sub {g : kx.Arr X.wire Y.wire} (hf : Descends X Y f) (hg : Descends X Y g) :
-    Descends X Y (f-g) := sub_eq_add_neg f g ▸ hf.add hg.neg
-
 end Descends
 
 namespace Obj

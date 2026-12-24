@@ -43,7 +43,6 @@ theorem On.res (h : W.On r t F A) (hG : W.IsFace (r.tail t) G)
     W.Active r t (.res F G A) :=
   ⟨h.axes, .res h.face hG hr h.valid⟩
 
-
 namespace Action
 
 variable [C.Tensor]
@@ -61,7 +60,6 @@ def Right (W : World T C) (r : Scope) (P : PadGrid T C) : Prop :=
     (P.grid (t ∪ u)).arrow (e.freeze G B) ⊚ P.mul t u e.srcF G e.srcA B
 
 variable {P : PadGrid T C}
-
 
 theorem comm_left (h : W.Action r P) : Left W r P := by
   intro _ _ _ _ _ hf he hd
@@ -137,11 +135,6 @@ theorem Active.freeze_of_on {r' : Scope} (he : W.Active r t e) (htu : t ⊆ u)
 theorem On.freeze (h : W.Test s t F A) (hu : W.Above t u) :
     (W.fresh t u).Freeze F A (W.fresh s u) :=
   freeze_of_on hu le_rfl fun _ _ => h.trans
-
-theorem Active.trans (h : W.TestEdge t u e) (g : W.Test s t F A) :
-    W.TestEdge s u (e.freeze F A) :=
-  h.freeze_of_on le_rfl (fun _ _ => g.trans)
-
 
 theorem Active.plug (h : W.TestEdge s t e) (g : W.At s F A) :
     W.Edge t (e.freeze F A) :=

@@ -9,7 +9,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
 
-
 namespace Aperture
 
 variable {z : Station} {s t : Slot} {p : HPrime} {k : ℕˢ}
@@ -29,16 +28,6 @@ theorem lens_match_iff (g : z.Pairing s t p k) {x} (hx : z.Width x)
 variable {r : Aperture}
 
 @[internal] def paired (z : Params) (s t : Slot) (p : HPrime) := ∃ k, z.Pairing s t p k
-
-@[legal] theorem legal_paired (z : Params) : Legal (paired z) := by
-  legal_intro I s hs t ht p hp
-  obtain ⟨s,rfl⟩ := hs.internal
-  obtain ⟨t,rfl⟩ := ht.internal
-  obtain ⟨p,rfl⟩ := hp.internal
-  rw [plot_prop]
-  unfold IsPredicate
-  standardize
-  exact ⟨_,fun _ => Iff.rfl⟩
 
 def Sees (r : Aperture) (z : Station) (s t : Slot) :=
   r.Fits z s ∧ r.Fits z t ∧ paired z.toParams s t r.p

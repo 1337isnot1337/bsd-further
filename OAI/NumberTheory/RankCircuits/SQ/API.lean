@@ -31,18 +31,4 @@ theorem flies_base (a : Fixture z) {p : HPrime} (hne : p ≠ z.q)
 
 end Fixture
 
-namespace Setup
-
-variable (k : Setup z)
-
-theorem slot_br {x y M N A} (hs : s.Mod z.u) (hx : z.u.Mod x) (hy : z.u.Mod y)
-    (hm : k.Ready M) (hn : k.Ready N)
-    (ha : z.OkB A) (w : x + z.htB A ≤ₐ[z.u.v] y) (h : z.Route s M N A) :
-    (k.slot s x M).Budget z.u (k.slot s y N) (z.br s A) (6 * z.tax s) :=
-  k.copy_bill (k.compatible_br (by trop) x y hm hn
-    (by trop [z.priceB_le ha]) (fun p hp => h p hp.has))
-    (z.slot_br hs hx hy hm.worn hn.worn ha w h) (by trop)
-
-end Setup
-
 end OAI.NumberTheory.RankCircuits.SQ

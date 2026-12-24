@@ -335,7 +335,6 @@ variable {f : Ω' → Ω}
 
 @[simp] lemma pull_id : pull id x = x := by ext1 <;> simp
 @[simp] lemma shift_zero : shift 0 x = x := by ext1 <;> simp
-@[simp] lemma scale_one : scale 1 x = x := by ext1 <;> simp
 
 lemma pull_pull {g : β → Ω'} : pull g (pull f x) = pull (f ∘ g) x := by
   ext1 <;> simp [XCfg.pull_pull]

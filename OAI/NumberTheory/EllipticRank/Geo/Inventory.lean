@@ -84,9 +84,6 @@ theorem cable_eq (x z : Slot p) (a) (h : GoodBrick p.e (Cable.plug x.booth z.boo
     p.stock.brick (.inl (x,z,a) : Label p) = Cable.plug x.booth z.booth a :=
   ite_eq_left h
 
-@[simp] theorem flash_eq (y : Flash p) :
-    p.stock.brick (.inr y : Label p) = flashBrick y := rfl
-
 namespace Stage
 
 @[scoped lcash_rule lhs] theorem card_pitch (f : Step p) :

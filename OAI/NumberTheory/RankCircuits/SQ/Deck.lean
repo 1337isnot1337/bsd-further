@@ -141,14 +141,6 @@ scoped instance (k : K) : Ascend s.sum (AlmostEq k) where
 scoped instance {G : Scale} (k : ℝˢ) (m : G.R) : Val.SmallMass s.sum k m True where
   elim _ _ := small_nat k s.card
 
-scoped instance {G : Scale} {D : Obj} [Testable D] (μ : HMeasure D) [G.ModMass μ] :
-    Exchange s.sum (reval (G := G) μ) where
-  Side f := ∀ i, Legal (fun j => f j i)
-  swap h _ := by
-    constructor
-    · trivial
-    · exact (Sums.sum (reval μ) s (fun i _ => Sums.self _ _ (h i))).eq.symm
-
 end DeckSums
 
 variable {I : Type*} {G : Scale}

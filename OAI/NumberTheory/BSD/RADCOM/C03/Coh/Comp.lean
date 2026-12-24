@@ -53,40 +53,4 @@ def comp (G : W.Map V) (F : U.Map W) : U.Map V where
   bundle h := G.bundle (F.bundle h)
   roof _ := (congrArg G.c.arr (F.roof _)).trans (G.roof _)
 
-variable (W)
-
-@[simp]
-theorem id_c_ob (x) : (id W).c.ob x = x := rfl
-@[simp]
-theorem id_c_arr (x) : (id W).c.arr x = x := rfl
-@[simp]
-theorem id_c_cut (x) : (id W).c.cut x = x := rfl
-@[simp]
-theorem id_g_ob (x) : (id W).g.ob x = x := rfl
-@[simp]
-theorem id_g_arr (x) : (id W).g.arr x = x := rfl
-@[simp]
-theorem id_g_cut (x) : (id W).g.cut x = x := rfl
-
-variable {W} (H : V.Map Z) (G : W.Map V) (F : U.Map W)
-
-@[simp]
-theorem comp_c_ob (x) : (G.comp F).c.ob x = G.c.ob (F.c.ob x) := rfl
-@[simp]
-theorem comp_c_arr (x) : (G.comp F).c.arr x = G.c.arr (F.c.arr x) := rfl
-@[simp]
-theorem comp_c_cut (x) : (G.comp F).c.cut x = G.c.cut (F.c.cut x) := rfl
-@[simp]
-theorem comp_g_ob (x) : (G.comp F).g.ob x = G.g.ob (F.g.ob x) := rfl
-@[simp]
-theorem comp_g_arr (x) : (G.comp F).g.arr x = G.g.arr (F.g.arr x) := rfl
-@[simp]
-theorem comp_g_cut (x) : (G.comp F).g.cut x = G.g.cut (F.g.cut x) := rfl
-
-@[simp]
-theorem comp_id : F.comp (id U) = F := by apply ext <;> intro <;> rfl
-
-@[simp]
-theorem id_comp : (id W).comp F = F := by apply ext <;> intro <;> rfl
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Map

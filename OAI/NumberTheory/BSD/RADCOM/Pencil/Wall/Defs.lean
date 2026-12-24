@@ -38,14 +38,10 @@ variable (W : WallRep C J) (m : MarkMap T C)
 def markPen (s : Finset ℕ) (U : Set (HMat ℕ)) (b : HMat ℕ) : Pen T C :=
   .of s U (fun A => W.X (b + A)) (fun A B => m (B - A) (b + A))
 
-@[simp] lemma markPen_supp (s U b) : (W.markPen m s U b).supp = s := rfl
-@[simp] lemma markPen_dom (s U b) : (W.markPen m s U b).dom = U := rfl
 @[simp] lemma markPen_obj (s U b A) : (W.markPen m s U b).obj A = W.X (b+A) := rfl
 
 /-- Completion of the marker pencil over the wall-PD domain. -/
 def wallPD (s : Finset ℕ) : Pen T C := (W.markPen m s (Pen.wallDom s) 0).up
-
-@[simp] lemma wallPD_supp (s) : (W.wallPD m s).supp = s := rfl
 
 end WallRep
 

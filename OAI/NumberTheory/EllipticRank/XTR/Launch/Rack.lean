@@ -47,7 +47,6 @@ variable (G : Scale) [Deep G]
 
 scoped instance : G.Small Level := Scale.small_hFin (by xtrop +cash)
 scoped instance : G.Small Jog := Scale.small_hFin (by trop)
-scoped instance : G.Small Throw := Scale.small_hFin (by trop)
 
 scoped instance : Testable Level := Fits.test (.of (by xtrop +cash))
 scoped instance : Testable Jog := Fits.test (.of (by trop))

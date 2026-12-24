@@ -35,42 +35,18 @@ variable (A : W.C.Ob)
 theorem host_slice (x y : W.G.Cut) : (W.slice A x y).host = A := rfl
 
 @[simp]
-theorem mid_slice (x y : W.G.Cut) : (W.slice A x y).mid = W.pre A y := rfl
-
-@[simp]
 theorem obj_slice (x y : W.G.Cut) : (W.slice A x y).obj = W.cell A x y := rfl
-
-@[simp]
-theorem i_slice (x y : W.G.Cut) : (W.slice A x y).i = W.inc A y := rfl
 
 @[simp]
 theorem host_preSlice (x : W.G.Cut) : (W.preSlice A x).host = A := rfl
 
 @[simp]
-theorem mid_preSlice (x : W.G.Cut) : (W.preSlice A x).mid = W.pre A x := rfl
-
-@[simp]
 theorem obj_preSlice (x : W.G.Cut) : (W.preSlice A x).obj = W.pre A x := rfl
-
-@[simp]
-theorem i_preSlice (x : W.G.Cut) : (W.preSlice A x).i = W.inc A x := rfl
-
-@[simp]
-theorem p_preSlice (x : W.G.Cut) : (W.preSlice A x).p = (W.pre A x).id := rfl
 
 @[simp]
 theorem host_postSlice (x : W.G.Cut) : (W.postSlice A x).host = A := rfl
 
 @[simp]
-theorem mid_postSlice (x : W.G.Cut) : (W.postSlice A x).mid = A := rfl
-
-@[simp]
 theorem obj_postSlice (x : W.G.Cut) : (W.postSlice A x).obj = W.post A x := rfl
-
-@[simp]
-theorem i_postSlice (x : W.G.Cut) : (W.postSlice A x).i = A.id := rfl
-
-@[simp]
-theorem p_postSlice (x : W.G.Cut) : (W.postSlice A x).p = W.proj A x := rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

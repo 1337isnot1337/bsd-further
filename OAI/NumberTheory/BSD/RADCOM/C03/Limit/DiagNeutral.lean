@@ -37,9 +37,6 @@ theorem n_exists (X : Z.N.Ob) :
 def nlink (X : Z.N.Ob) : L.neutral.UPLink :=
   (D.n_exists X).choose.link
 
-@[simp] theorem src_nlink (X) : (D.nlink X).src = fun i => (F i).n.ob X := rfl
-@[simp] theorem tgt_nlink (X) : (D.nlink X).tgt = D.n.ob X := rfl
-
 @[simp] theorem nSquare_nlink (X) :
     L.nSquare.send (D.nlink X) = D.link (Z.νη.ob X) :=
   (D.n_exists X).choose_spec

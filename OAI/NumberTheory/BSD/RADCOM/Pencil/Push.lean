@@ -162,11 +162,6 @@ theorem Ex.push [L.ExactOn] (h : F.Ex) (hf : F.All L.Dom) : (F.push L).Ex := by
   have hv := h.add_step hu hon hs
   exact (h.exAt hu hon hs hp).push L (hf hu) (hf hv) (hf (h.add_step hv hon hs))
 
-theorem RawLex.push [L.MidExact] (h : F.RawLex) (hf : F.All L.Dom) : (F.push L).RawLex :=
-  { h.toGrid, h.toAct.push L hf with
-    exists_lex := h.exists_lex.mono subset_rfl subset_rfl h.toGrid
-      fun hu hv hw _ _ _ hj => hj.push L (hf hu) (hf hv) (hf hw) }
-
 theorem RawEx.push [L.ExactOn] (h : F.RawEx) (hf : F.All L.Dom) : (F.push L).RawEx :=
   { h.toGrid, h.toAct.push L hf with
     exists_ex := h.exists_ex.mono subset_rfl subset_rfl h.toGrid
@@ -187,9 +182,6 @@ theorem Lex.pushT [L.MidExact] (h : F.Lex) : (F.push L).Lex :=
   h.push L (F.all_dom L)
 
 theorem Ex.pushT [L.ExactOn] (h : F.Ex) : (F.push L).Ex :=
-  h.push L (F.all_dom L)
-
-theorem RawLex.pushT [L.MidExact] (h : F.RawLex) : (F.push L).RawLex :=
   h.push L (F.all_dom L)
 
 theorem RawEx.pushT [L.ExactOn] (h : F.RawEx) : (F.push L).RawEx :=

@@ -10,9 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.Housing
 
 def ballast {d : ℕ} (p : Momentum d) : Point d := fun i => p (some (.inl i))
 
-@[simp] theorem ballast_add {d : ℕ} (p q : Momentum d) :
-    ballast (p+q) = ballast p + ballast q := rfl
-
 @[fun_prop] theorem continuous_ballast {d : ℕ} :
     Continuous (ballast (d:=d)) := by unfold ballast; fun_prop
 

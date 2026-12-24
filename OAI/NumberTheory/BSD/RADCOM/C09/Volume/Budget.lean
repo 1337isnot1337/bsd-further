@@ -52,13 +52,6 @@ lemma budget_mono {k l : ι → ℝ} (h : k ≤ l) : budget k ≤ budget l := by
   rw [budget_eq, budget_eq, Real.exp_le_exp]
   exact Finset.sum_le_sum fun i _ => sub_le_sub_right (h i) 1
 
-@[simp] lemma budget_sum (k : ι → ℝ) (l : κ → ℝ) :
-    budget (Sum.elim k l) = budget k * budget l := by
-  let := Fintype.ofFinite ι
-  let := Fintype.ofFinite κ
-  simp only [budget_eq, Fintype.sum_sum_type, Real.exp_add]
-  rfl
-
 lemma budget_verase (k : ι → ℝ) (i : ι) :
     budget (verase k i) = budget k * Real.exp (1 - k i) := by
   classical

@@ -21,7 +21,6 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {A B D : kx.Wire}
 
 variable {I : NSA.Obj.{0}}
 
-
 namespace Pin
 
 variable {W : I → kx.Wire}
@@ -37,7 +36,6 @@ def eval (x : C.Pin s (Knobs.pi W)) (i : I) : C.Pin s (W i) :=
 variable (x y : C.Pin s (Knobs.pi W)) (i : I)
 @[simp] theorem eval_zero : (0 : C.Pin s (Knobs.pi W)).eval i = 0 := act_zero _
 @[simp] theorem eval_add : (x+y).eval i = x.eval i + y.eval i := C.act_add ..
-@[simp] theorem eval_neg : (-x).eval i = -x.eval i := act_neg ..
 @[simp] theorem eval_sub : (x-y).eval i = x.eval i - y.eval i := act_sub ..
 
 variable [s.q.Small I]
@@ -52,12 +50,6 @@ def pi (p : ∀ i, C.Pin s (W i)) : C.Pin s (Knobs.pi W) := C.tuple p
 theorem pi_ext {x y : C.Pin s (Knobs.pi W)}
     (h : ∀ i, x.eval i = y.eval i) (hW : Legal W := by legal) : x = y :=
   C.tuple_ext hW _ _ h
-
-
-@[simp] theorem pi_eta (hW : Legal W := by legal) : pi (fun i => x.eval i) = x := by
-  refine pi_ext ?_
-  have := s.small I
-  simp (disch := licit)
 
 @[simp] theorem pi_zero (hW : Legal W := by legal) :
     pi (fun i => (0 : C.Pin s (W i))) = 0 := by
@@ -97,7 +89,6 @@ theorem image_eval_pi_le (U : ∀ i, C.Zone (W i)) (i : I) :
   rw [pi, ite_eq_right h, mem_bot] at hx
   simp [hx]
 
-
 theorem eval_mem {x : C.Pin s (Knobs.pi W)} (h : x ∈ₕ pi U) (i : I) :
     x.eval i ∈ₕ U i :=
   image_eval_pi_le U i (act_mem_image _ h)
@@ -135,7 +126,6 @@ def piNum (X : I → C.Obj) : C.Zone (Knobs.pi fun i => (X i).wire) :=
   simp only [piNum,ite_eq_left (hX.legal _)]
   legal
 
-
 /-- Hyperproduct, notation `Πₕ i, X i`. Arity small at the finest
 precision; also need small at `s` to observe product semantics at `s`.
 The operation is total, but intended for legal families. -/
@@ -152,7 +142,6 @@ abbrev pi (X : I → C.Obj) : C.Obj where
 @[legal] theorem legal_pi : Legal (@pi G kx C) := by unfold pi; legal
 
 end Obj
-
 
 scoped notation3 "Πₕ " (...) ", " r:(scoped f => Obj.pi f) => r
 
@@ -196,7 +185,6 @@ def eval (x : (Πₕ i, X i).El s) (i : I) : (X i).El s :=
 
 @[legal] theorem legal_eval : Legal (@eval G kx C s) := by unfold eval; legal
 
-
 @[simp] theorem _root_.OAI.NumberTheory.RankCircuits.HX.Hom.eval_apply
     (x : (Πₕ i, X i).El s) (i : I) :
     Hom.eval X i x = x.eval i := rfl
@@ -216,7 +204,6 @@ variable (x y : (Πₕ i, X i).El s) (i : I)
 
 end
 
-
 @[ext] theorem pi_ext [s.q.Small I] {x y : (Πₕ i, X i).El s}
     (h : ∀ i, x.eval i = y.eval i) : x = y := by
   induction x using El.ind with | view p hp =>
@@ -227,7 +214,6 @@ end
     simpa using h
   · rw [← pi_num_not hX]
     exact Zone.sub_mem _ hp hr
-
 
 open Classical in
 def pi [s.q.Small I] (x : ∀ i, (X i).El s) : (Πₕ i, X i).El s :=
@@ -244,7 +230,6 @@ theorem pi_eq {x : ∀ i, (X i).El s} {y : (Πₕ i, X i).El s}
   pi_eq fun _ => rfl
 
 @[simp] theorem pi_zero : pi (fun i => (0 : (X i).El s)) = 0 := pi_eq fun i => eval_zero i
-
 
 theorem pi_mem_num {p : ∀ i, C.Pin s (X i).wire}
     (k : ∀ i, p i ∈ₕ (X i).num)
@@ -265,7 +250,6 @@ theorem pi_view (p : ∀ i, C.Pin s (X i).wire) (k : ∀ i, p i ∈ₕ (X i).num
   obtain ⟨p,hp,k,rfl⟩ := lift_view hx
   rw [pi_view p k]
   simp (disch := licit)
-
 
 end Obj.El
 
@@ -292,7 +276,6 @@ theorem lift_view₂ {T : Probe} {J : T → NSA.Obj.{0}} {Y : ∀ t, J t → C.O
   have hpp := plot_iff_legal.mpr hp
   simp only [El.pi_view (hX := hY.legal _) (hp := hpp.legal _)]
   legal
-
 
 end Obj
 

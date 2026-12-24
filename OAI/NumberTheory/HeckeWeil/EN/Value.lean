@@ -59,9 +59,6 @@ namespace Value
 @[simp] lemma pair_apply (f : Value A B) (g : Value A C) (i) (a) :
     f.pair g i a = (f i a, g i a) := rfl
 
-@[simp] lemma prod_apply (f : Value A B) (g : Value C D) (i) (x) :
-    f.prod g i x = (f i x.1, g i x.2) := rfl
-
 @[simp] lemma fst_apply (A B : Reg s) (i) (x) : fst A B i x = x.1 := rfl
 @[simp] lemma snd_apply (A B : Reg s) (i) (x) : snd A B i x = x.2 := rfl
 @[simp] lemma inl_apply (A B : Reg s) (i) (a) : inl A B i a = (a, 0) := rfl

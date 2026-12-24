@@ -49,8 +49,6 @@ theorem four {motive : Test P Ω → Prop} (T : Test P Ω)
     ({r} : Test P Ω).stamp a = {r.retime (fun _ => a)} := rfl
 @[simp] lemma exact_stamp (d) (f : Ω → A) :
     (exact d f : Test P Ω).stamp a = exact a f := rfl
-@[simp] lemma probe_stamp (d p f) :
-    (probe d p f : Test P Ω).stamp a = probe a p f := rfl
 @[simp] lemma add_stamp : (T + U).stamp a = T.stamp a + U.stamp a := add_retime ..
 @[simp] lemma sum_stamp (s : Finset ι) (T : ι → Test P Ω) :
     (∑ i ∈ s, T i).stamp a = ∑ i ∈ s, (T i).stamp a := sum_retime ..
@@ -65,8 +63,6 @@ theorem four {motive : Test P Ω → Prop} (T : Test P Ω)
     ({r} : Test P Ω).dil a = {r.retime (a * ·)} := rfl
 @[simp] lemma exact_dil (d) (f : Ω → A) :
     (exact d f : Test P Ω).dil a = exact (a*d) f := rfl
-@[simp] lemma probe_dil (d p f) :
-    (probe d p f : Test P Ω).dil a = probe (a*d) p f := rfl
 @[simp] lemma add_dil : (T + U).dil a = T.dil a + U.dil a := add_retime ..
 @[simp] lemma sum_dil (s : Finset ι) (T : ι → Test P Ω) :
     (∑ i ∈ s, T i).dil a = ∑ i ∈ s, (T i).dil a := sum_retime ..
@@ -102,16 +98,11 @@ lemma dil_mono {T U : Test P Ω} (p : 0 ≤ a) (h : T ≤ U) : T.dil a ≤ U.dil
   retime_mono (fun _ _ l => mul_le_mul_of_nonneg_left l p) h
 
 @[simp] lemma zero_solid : (0 : Test P Ω).solid = 0 := rfl
-@[simp] lemma singleton_solid : ({r} : Test P Ω).solid = exact r.depth r.fn := rfl
 
 @[simp] lemma exact_solid (d) (f : Ω → A) :
     (exact d f : Test P Ω).solid = exact d f := rfl
 @[simp] lemma probe_solid (d p f) : (probe d p f : Test P Ω).solid = exact d f := rfl
 @[simp] lemma add_solid : (T + U).solid = T.solid + U.solid := Multiset.map_add ..
-@[simp] lemma sum_solid (s : Finset ι) (T : ι → Test P Ω) :
-    (∑ i ∈ s, T i).solid = ∑ i ∈ s, (T i).solid := by
-  let h : Test P Ω →+ Exact Ω := ⟨⟨solid,rfl⟩,add_solid⟩
-  exact map_sum h T s
 
 @[simp] lemma pull_solid (f : B → Ω) : (T.pull f).solid = T.solid.pull f := by
   induction T using four <;> simp [*]
@@ -225,7 +216,6 @@ variable {s : Set E.Root}
   induction T using Test.four <;> simp [*]
 
 @[simp] lemma stamp_iff : Based s (T.stamp a) ↔ Based s T := retime_iff
-@[simp] lemma dil_iff : Based s (T.dil a) ↔ Based s T := retime_iff
 
 end Based
 

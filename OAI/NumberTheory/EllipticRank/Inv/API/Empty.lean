@@ -24,9 +24,6 @@ def stub (a : Bundle C α) : Bundle C (α.prod (.empty g)) :=
     map_smul' _ _ := Prod.ext rfl (smul_zero _).symm
   }
 
-@[slot_simp]
-theorem l_stub (a : Bundle C α) : a.stub.l = a.l := rfl
-
 theorem proj_empty (b : Bundle C (α.prod (.empty g))) (d : ℝ)
     : (b.proj (P := P) 0 d).Same (.noop b.ctx) :=
   Block.Same.tap_noop (c := b.ctx) d

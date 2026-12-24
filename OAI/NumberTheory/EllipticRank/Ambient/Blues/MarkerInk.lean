@@ -39,8 +39,6 @@ lemma note_axis (p : (z.V x).El ⊤) (h : z.cfg.Strip x) :
   Zone.val_add ..
 lemma note_injective : Function.Injective (z.note (x := x)) :=
   fun _ _ h => (z.sheets.v x).val_inj.mp h
-@[simp] lemma note_view (a : z.Note) (h : a ∈ₕ (z.V x).num) :
-    z.note ((z.V x).view a h) = a := rfl
 
 lemma pair_sub {R : (z.V x ×ₕ z.V y).Sub}
     {p : (z.V x).El ⊤} {q : (z.V y).El ⊤} :

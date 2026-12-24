@@ -39,9 +39,6 @@ theorem finrank [Finite ι] [Finite κ]
 def mulLinear : QMat ι κ →ₗ[ℝ] QMat κ γ →ₗ[ℝ] QMat ι γ :=
   LinearMap.mk₂ ℝ (fun A B => A * B) add_mul smul_mul mul_add (fun r A => mul_smul A r)
 
-@[simp]
-theorem mulLinear_apply (A : QMat ι κ) (B : QMat κ γ) : mulLinear A B = A * B := rfl
-
 def adjLinearEquiv : QMat ι κ ≃ₗ[ℝ] QMat κ ι where
   toFun := adj
   invFun := adj
@@ -58,16 +55,10 @@ def entry (i : ι) (j : κ) : QMat ι κ →ₗ[ℝ] ℍ where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-@[simp]
-theorem entry_apply (i : ι) (j : κ) (A : QMat ι κ) : entry i j A = A i j := rfl
-
 def trLinear : QMat ι ι →ₗ[ℝ] ℝ where
   toFun := tr
   map_add' := tr_add
   map_smul' := tr_smul
-
-@[simp]
-theorem trLinear_apply (A : QMat ι ι) : trLinear A = A.tr := rfl
 
 variable {α : Type*}
 
@@ -369,10 +360,6 @@ theorem scalar_add (p q : ℍ) : scalar (p + q) = scalar p + scalar q := rfl
 
 @[simp]
 theorem scalar_neg (p : ℍ) : scalar (-p) = - scalar p := rfl
-
-@[simp]
-theorem scalar_sub (p q : ℍ) : scalar (p - q) = scalar p - scalar q := by
-  simp only [sub_eq_add_neg, scalar_add, scalar_neg]
 
 theorem scalar_mul (p q : ℍ) : scalar (p * q) = scalar p * scalar q :=
   ext fun _ _ => by simp [mul_apply_fintype]

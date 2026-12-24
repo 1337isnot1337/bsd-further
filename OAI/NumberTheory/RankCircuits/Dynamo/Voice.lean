@@ -52,9 +52,6 @@ def defect (e : Template) (K i : ℕˢ) (t) := (v.knot e t).d (v.guess e K i t)
 @[legal] theorem legal_guess : Legal v.guess := by unfold guess; legal
 @[legal] theorem legal_defect : Legal v.defect := by unfold defect; legal
 
-@[trop_trigger defect, cash_rule rhs]
-theorem defect_nonneg (e K i t) : 0 ≤ v.defect e K i t := Pt.d_nonneg ..
-
 @[simp] theorem guess_left (e K t) : v.guess e K 0 t = v.knot e t := by simp [guess,pred]
 @[simp] theorem guess_right (e K t) : v.guess e K K t = v.knot e t := by simp [guess,pred]
 

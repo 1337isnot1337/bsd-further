@@ -44,8 +44,6 @@ def renAdd : Pen T C where
   map u v s := F.map (u.ren f + b) (v.ren f + b) (T.ren f s)
   map_on _ _ _ := F.map_on ..
 
-@[simp] lemma renAdd_supp : (F.renAdd S f b).supp = S := rfl
-
 @[simp] lemma mem_renAdd_dom (u) :
     u ∈ (F.renAdd S f b).dom ↔ u.Width S ∧ u.ren f + b ∈ F.dom := Iff.rfl
 

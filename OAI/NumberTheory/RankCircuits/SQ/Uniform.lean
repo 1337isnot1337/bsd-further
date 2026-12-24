@@ -31,10 +31,6 @@ abbrev avg : (I → G.R) → G.R := rexpect (HDist.unif I)
 
 variable [Testable I] [Testable J]
 
-@[legal] theorem legal_avg : Legal (avg (G:=G) (I:=I)) := by
-  unfold avg
-  legal
-
 omit [Testable J] in
 theorem map_unif (e : I → J) (he : Function.Bijective e)
     (le : Legal e := by legal) :
