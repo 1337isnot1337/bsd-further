@@ -61,36 +61,40 @@ lemma prob_shift (h : MeasurableSet A) :
   simp_rw [one_mul, ← exp_sub]
   exact ENNReal.toReal_ofReal (integral_nonneg (fun ω => (exp_pos _).le))
 
+/-- A lower bound on the likelihood on `A` bounds the probability of its pullback. -/
+lemma le_prob_shift {c : ℝ} (h : MeasurableSet A)
+    (low : ∀ ω ∈ A, c ≤ exp (X ω - S.c X X / 2)) :
+    c * S.P.real A ≤ S.P.real (S.shift X ⁻¹' A) := by
+  rw [S.prob_shift X h]
+  apply setIntegral_ge_of_const_le_real h (measure_ne_top _ _) low
+  simp_rw [exp_sub]
+  have hi : Integrable (fun ω => exp (X ω)) S.P := by
+    simpa using (S.normal X).exp_int 1
+  exact (hi.div_const _).integrableOn
+
 /-- Cost an event by its pullback, via likelihood lower bound. -/
 lemma upper {B : Set (Sample ι)} {u : ℝ} (h : MeasurableSet A)
     (high : ∀ ω ∈ A, S.c X X / 2 - X ω ≤ u)
     (inc : ∀ ω, S.shift X ω ∈ A → ω ∈ B) :
     S.P.real A ≤ exp u * S.P.real B := by
   rw [← inv_mul_le_iff₀ (exp_pos _), ← exp_neg]
-  calc
-    exp (-u) * S.P.real A = ∫ _ in A, exp (-u) ∂S.P := by
-      rw [setIntegral_const, smul_eq_mul, mul_comm]
-    _ ≤ S.P.real (S.shift X ⁻¹' A) := by
-      rw [S.prob_shift X h]
-      refine setIntegral_mono_on (integrableOn_const ..) ?_ h
-        (fun ω hw => exp_le_exp.mpr (by linarith [high ω hw]))
-      simp_rw [exp_sub]
-      apply Integrable.integrableOn
-      apply Integrable.div_const
-      simpa using (S.normal X).exp_int 1
-    _ ≤ _ := measureReal_mono (fun ω => inc ω)
+  refine (S.le_prob_shift X h ?_).trans (measureReal_mono (fun ω => inc ω))
+  intro ω hw
+  exact exp_le_exp.mpr (by simpa only [neg_sub] using neg_le_neg (high ω hw))
 
 /-- Lower bound for probability of a translated event. -/
 lemma lower {B : Set (Sample ι)} {u : ℝ} (h : MeasurableSet A)
     (low : ∀ ω ∈ A, u ≤ -(S.c X X / 2) - X ω)
     (inc : ∀ ω ∈ A, S.shift X ω ∈ B) :
     exp u * S.P.real A ≤ S.P.real B := by
-  rw [← le_inv_mul_iff₀ (exp_pos _), ← exp_neg]
-  refine S.upper (-X) h (fun ω hw => ?_) ?_
-  · simp
+  refine (S.le_prob_shift (-X) h ?_).trans (measureReal_mono ?_)
+  · intro ω hw
+    rw [exp_le_exp, RV.neg_eval, c_neg_left, c_neg_right, neg_neg]
     linarith [low ω hw]
   · intro ω hw
-    have e : S.shift X (S.shift (-X) ω) = ω := by ext; simp [shift]
+    have e : S.shift X (S.shift (-X) ω) = ω := by
+      ext
+      simp [shift]
     exact e ▸ inc _ hw
 
 lemma chernoff {u : ℝ} (high : ∀ ω ∈ A, S.c X X / 2 - X ω ≤ u) :

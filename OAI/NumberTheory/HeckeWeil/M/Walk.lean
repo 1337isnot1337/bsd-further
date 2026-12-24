@@ -127,17 +127,11 @@ lemma power_unit (hw : w.Brownian S) :
       refine Finset.sum_le_sum (fun k hk => ?_)
       have he := shift_reject h hw 1 hk
       rw [one_smul, one_smul] at he
-      rw [he]
-      rw [mul_comm]
-      refine S.upper (-(w.X k)) ((S.shift_meas _) (w.reject_meas _ hk (by fun_prop))) ?_ ?_
-      · intro ω hω
-        have hh : w.X k (S.shift (w.X k) ω) < _ := hω.1
-        rw [S.eval_shift, hw _ hk _ hk le_rfl] at hh
-        rw [RV.neg_eval, S.c_neg_left, S.c_neg_right, hw _ hk _ hk le_rfl]
-        linarith
-      · intro ω hω
-        rwa [mem_preimage, show S.shift (w.X k) (S.shift (-w.X k) ω) = ω by
-          ext; simp [Model.shift]] at hω
+      rw [he, S.prob_shift _ (w.reject_meas _ hk (by fun_prop)), hw _ hk _ hk le_rfl]
+      rw [← smul_eq_mul, ← setIntegral_const]
+      refine setIntegral_mono_of_nonneg (fun _ _ => (exp_pos _).le) ?_ (integrableOn_const ..)
+      intro ω hω
+      exact exp_le_exp.mpr (by linarith [hω.1])
     _ ≤ _ := by
       rw [← Finset.sum_mul, reject_sum]
       exact mul_le_of_le_one_left (exp_pos _).le (sub_le_self _ measureReal_nonneg)
@@ -188,19 +182,13 @@ private lemma cost_piece {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
   rw [← measureReal_inter_add_sdiff m, mul_add]
   apply add_le_add
   · rw [shift_reject _ hw α hk]
-    let z := -(α * (h + ε + w.dt / 2)) + α * (1 - α) / 2 * w.time k
-    calc
-      _ ≤ exp z * S.P.real (w.reject h k ∩ A) := mul_le_mul_of_nonneg_right
-        (by apply le_trans _ (add_one_le_exp z); unfold z; exact le_of_eq (by ring))
-        measureReal_nonneg
-      _ ≤ _ := by
-        rw [← le_inv_mul_iff₀ (exp_pos _), ← exp_neg]
-        apply S.upper (α • w.X k) ((w.reject_meas _ hk (by fun_prop)).inter m) _ (fun _ h => h.1)
-        rintro ω ⟨_, hA⟩
-        rw [S.c_smul_left, S.c_smul_right, hw _ hk _ hk le_rfl, RV.smul_eval]
-        unfold z
-        simp only [A, mem_ofPred_eq] at hA
-        linear_combination α * hA
+    have good : MeasurableSet (w.reject h k ∩ A) := (w.reject_meas h hk (by fun_prop)).inter m
+    refine (S.le_prob_shift (α • w.X k) good ?_).trans (measureReal_mono fun _ hω => hω.1)
+    rintro ω ⟨_, hA⟩
+    apply le_trans _ (add_one_le_exp _)
+    rw [S.c_smul_left, S.c_smul_right, hw _ hk _ hk le_rfl, RV.smul_eval]
+    simp only [A, mem_ofPred_eq] at hA
+    linear_combination α * hA
   · have := w.dt_pos
     refine mul_le_mul ?_ (overshoot hw h0 ε0 hk) measureReal_nonneg
       (add_nonneg zero_le_one (w.time_pos w.last).le)
