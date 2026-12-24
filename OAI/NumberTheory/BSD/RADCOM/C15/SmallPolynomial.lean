@@ -236,11 +236,11 @@ public theorem exists_many_tight {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cof
   ⟩
 
 /-- The coefficient estimate required by the multiplier construction. -/
-public theorem exists_many {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q) {L : ℕ} (hL : 0 < L)
+public theorem exists_many {P : Nat.Primes → Prop} (hP : ∀ᶠ q in cofinite, P q) {L : ℕ} (hL : 4 ≤ L)
     : ∃ S : Finset Nat.Primes,
       (∀ q ∈ S, P q) ∧ (L : ℝ) ^ 2 ≤ ∑ q ∈ S, Real.log q.val / q.val
         ∧ ∃ h f, SmallPolynomial S L h f := by
-  obtain ⟨S, hS, hm, h, f, hf, _⟩ := exists_many_tight hP hL
+  obtain ⟨S, hS, hm, h, f, hf, _⟩ := exists_many_tight (L := L) hP (by omega)
   exact ⟨S, hS, hm, h, f, hf⟩
 
 end SmallPolynomial

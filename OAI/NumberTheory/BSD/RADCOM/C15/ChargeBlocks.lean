@@ -88,8 +88,8 @@ public theorem exists_noChain
   obtain ⟨L, hL⟩ := exists_nat_gt (max 0 ((4 * (R + M) + C) * n / (σ * ρ)))
   rcases max_lt_iff.mp hL with ⟨hL₀, hprice⟩
   have hpos : 0 < L := by exact_mod_cast hL₀
-  obtain ⟨S, hS, hmass, hPoly⟩ := SmallPolynomial.exists_many hp hpos
-  refine ⟨L, hpos, S, hS, hPoly, frequently_atTop'.mpr fun i => ?_⟩
+  obtain ⟨S, hS, hmass, h, f, hf, _⟩ := SmallPolynomial.exists_many_tight hp hpos
+  refine ⟨L, hpos, S, hS, ⟨h, f, hf⟩, frequently_atTop'.mpr fun i => ?_⟩
   have hb : 0 < ∏ q ∈ S, block n L q :=
     prod_pos fun q _ => by have := q.property.pos; unfold block; positivity
   refine ⟨
