@@ -18,9 +18,9 @@ example (h : Brief b x) : Brief b x ∧ True := by
 variable {A : Type} {S : Space} [Law A S]
 
 -- A rule that asks for the original plot should fail locally.
-example {I : Probe} (x : I → A) (p : Plot x ∧ True) (cycle : Plot x → Plot x) : Plot x := by
+example {I : Probe} (x : I → A) (p : Plot x ∧ True) (_cycle : Plot x → Plot x) : Plot x := by
   first | legal | exact p.1
 
 -- The unused argument of the newer rule cannot be inferred. Try the earlier rule.
-example (x : A) (hx : Legal x) (h : Legal (fun _ : A => x)) : Legal x := by
+example (x : A) (hx : Legal x) (_unusedArg : Legal (fun _ : A => x)) : Legal x := by
   legal
