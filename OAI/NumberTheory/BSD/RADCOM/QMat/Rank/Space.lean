@@ -173,6 +173,9 @@ theorem ColLE.adj (h : A.ColLE B) : A.adj.RowLE B.adj := by
   obtain ⟨X, rfl⟩ := h
   exact ⟨X.adj, by rw [adj_mul]⟩
 
+theorem rowLE_adj_adj : A.adj.RowLE B.adj ↔ A.ColLE B :=
+  ⟨fun h => by simpa only [adj_adj] using h.adj, ColLE.adj⟩
+
 theorem ColLE.add (h : A.ColLE B) (h' : A'.ColLE B) : (A + A').ColLE B := by
   rw [colLE_iff_colProj_mul, mul_add, h.colProj_mul, h'.colProj_mul]
 
@@ -214,11 +217,7 @@ theorem ColLE.proj_mul_proj' (h : A.ColLE B) : A.colProj * B.colProj = A.colProj
   rw [← adj_eq_iff, adj_mul, adj_colProj, adj_colProj, h.proj_mul_proj]
 
 theorem colProj_eq_iff : A.colProj = B.colProj ↔ A.ColLE B ∧ B.ColLE A := by
-  constructor
-  · intro h
-    exact ⟨colLE_colProj.mp (by rw [← h]; simp), colLE_colProj.mp (by rw [h]; simp)⟩
-  · rintro ⟨h, h'⟩
-    exact h.proj_mul_proj.symm.trans h'.proj_mul_proj'
+  rw [← rowProj_adj, ← rowProj_adj, rowProj_eq_iff, rowLE_adj_adj, rowLE_adj_adj]
 
 theorem IsFullRow.colLE (h : B.IsFullRow) (A : QMat κ ι) : A.ColLE B := by
   have := h.finite
@@ -232,15 +231,30 @@ theorem colLE_iff_mem : v.ColLE A ↔ v ∈ A.colSpace := by
   rw [ColLE, mem_colSpace]
   exact exists_congr fun _ => eq_comm
 
-theorem colLE_iff_cols : A.ColLE B ↔ ∀ i : ι, (A * unitCol i).ColLE B := by
-  refine ⟨fun h i => h.mul_right _, fun h => ?_⟩
-  rw [colLE_iff_colProj_mul]
-  exact ext_col fun i => by rw [mul_assoc, (h i).colProj_mul]
+/-- The adjoint maps the row space of `A.adj` onto the column space of `A`. -/
+theorem colSpace_eq_map (A : QMat κ ι) :
+    A.colSpace = A.adj.rowSpace.map adjLinearEquiv.toLinearMap := by
+  ext v
+  rw [Submodule.mem_map_equiv, ← colLE_iff_mem, ← rowLE_iff_mem]
+  exact rowLE_adj_adj.symm
 
-theorem colLE_iff_space_le : A.ColLE B ↔ A.colSpace ≤ B.colSpace := ⟨
-  fun h _ hv => colLE_iff_mem.mp ((colLE_iff_mem.mpr hv).trans h),
-  fun h => colLE_iff_cols.mpr fun _ => colLE_iff_mem.mpr (h (mem_colSpace.mpr ⟨_, rfl⟩))
-⟩
+theorem colLE_iff_cols : A.ColLE B ↔ ∀ i : ι, (A * unitCol i).ColLE B := by
+  simpa only [← adj_unitCol, ← adj_mul, rowLE_adj_adj] using
+    rowLE_iff_rows (A := A.adj) (B := B.adj)
+
+theorem colLE_iff_space_le : A.ColLE B ↔ A.colSpace ≤ B.colSpace := by
+  rw [← rowLE_adj_adj, rowLE_iff_space_le, colSpace_eq_map, colSpace_eq_map]
+  exact (Submodule.orderIsoMapComap adjLinearEquiv).le_iff_le.symm
+
+theorem colSpace_eq_sup_iff {D : QMat κ δ} :
+    D.colSpace = A.colSpace ⊔ B.colSpace ↔ D.adj.rowSpace = A.adj.rowSpace ⊔ B.adj.rowSpace := by
+  rw [colSpace_eq_map, colSpace_eq_map, colSpace_eq_map, ← Submodule.map_sup]
+  exact (Submodule.orderIsoMapComap adjLinearEquiv).injective.eq_iff
+
+theorem disjoint_rowSpace_adj_adj :
+    Disjoint A.adj.rowSpace B.adj.rowSpace ↔ Disjoint A.colSpace B.colSpace := by
+  rw [colSpace_eq_map, colSpace_eq_map]
+  exact (disjoint_map_orderIso_iff (Submodule.orderIsoMapComap adjLinearEquiv)).symm
 
 theorem ColLE.space_le (h : A.ColLE B) : A.colSpace ≤ B.colSpace := colLE_iff_space_le.mp h
 
@@ -323,10 +337,7 @@ theorem ColLE.isFullRow (h : A.ColLE B) (hA : A.IsFullRow) : B.IsFullRow := fun 
 
 @[simp]
 theorem colSpace_eq_top : A.colSpace = ⊤ ↔ A.IsFullRow := by
-  refine ⟨fun h x hx => ?_, IsFullRow.colSpace_eq_top⟩
-  refine ext_col fun i => ?_
-  have hi : (unitCol i).ColLE A := by rw [colLE_iff_mem, h]; exact trivial
-  rw [hi.mul_eq_zero hx, zero_mul]
+  rw [colSpace_eq_map, Submodule.map_eq_top_iff, rowSpace_eq_top, isFullCol_adj]
 
 end
 
@@ -350,8 +361,7 @@ instance (A : QMat ι κ) : FiniteDimensional ℝ A.rowSpace := by
   infer_instance
 
 instance (A : QMat ι κ) : FiniteDimensional ℝ A.colSpace := by
-  obtain ⟨s, h⟩ := A.exists_cols
-  rw [← h.colSpace_pick, colSpace]
+  rw [colSpace_eq_map]
   infer_instance
 
 @[simp]
