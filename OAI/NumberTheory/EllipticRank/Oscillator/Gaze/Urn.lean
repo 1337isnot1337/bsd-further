@@ -32,6 +32,9 @@ theorem hears_beacon (F) :
   have h := (Prod.mk.inj e).2
   simp [h]
 
+@[brief] theorem brief_markerGL (b : Budget) : Brief b (HGL Marker ℝ) := by brief
+@[brief] theorem brief_frame (b : Budget) : Brief b frame := by brief
+
 abbrev Enamel := FuelObj ⟶ᵢ Schema E ⟶ᵢ Tile ⟶ᵢ Sheet E
 
 namespace Console
