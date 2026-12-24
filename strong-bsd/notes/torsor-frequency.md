@@ -121,7 +121,7 @@ alone contributes m, and bounded orders lie in one finite torsion group.
 
 ## Reproduce
 
-Run `python3 -IB torsor-frequency.py` in [checks](../checks/torsor-frequency.py).
+Run `python3 -IB torsor-frequency.py` in the [checks directory](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/checks).
 The script enumerates all 3,888 invertible matrices modulo nine and
 all maps from C₉ × C₉ × C₃ to C₉², merging equal row masks with exact
 multiplicities. The 229,582,512 cases give 51839/157464 for F. It also
