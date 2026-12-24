@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
 
 /-!
 # Lipschitz estimates on center and spread volumes
@@ -60,7 +61,7 @@ end Sky
 
 namespace Sky
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 variable {J K : Type} [Finite J] [Finite K]
 
 lemma locallyLipschitz_spreadVol (B : Edges K Packet) :

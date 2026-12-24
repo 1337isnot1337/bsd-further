@@ -973,16 +973,20 @@ index($1, "public theorem " j)==1 {
 { print }
 END { if (removed!=49 || users!=41) exit 1 }
 ' "$work/c03" > "$work/ec"
-# The clearance, saturation, frame and permutation steps of C05 and the slide, outer and oven steps
-# of C12 are ordinary theorems now. Drop them from the original proof, and give their outside
-# inputs to the statements that used them, in the order of first use.
+# The clearance, saturation, frame and permutation steps of C05, the slide, outer and oven steps of
+# C12, and the chart, pack, graded energy and coupling input laws are ordinary theorems now. Drop
+# them from the original proof, and give their outside inputs to the statements that used them, in
+# the order of first use.
 echo "Applying the C05 clearance, saturation, frame and permutation theorems and the C12 slide, outer and oven theorems directly."
+echo "Applying the chart, pack, graded energy and coupling input theorems directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
   j="OAI.NumberTheory.BSD.RADCOM.Join."
   n=split("C05.Sat.Saturation Clearance Diag.BakeTheory Diag.OuterTheorem Diag.SlideTheory " \
-    "FrameBridge.Extraction Frames.Claim HasPerm.MapService PermService", names, " ")
+    "FrameBridge.Extraction Frames.Claim HasPerm.MapService PermService C05.CouplingInputTheory " \
+    "Chart.FreeTheory Coh.ChartTheory Deg.MatrixLimitService Diag.BareTheory Diag.FlatTheory " \
+    "Diag.Pack.Theory Energy.GradedEI", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1031,7 +1035,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=9 || users!=7) exit 1 }
+END { if (removed!=17 || users!=10) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

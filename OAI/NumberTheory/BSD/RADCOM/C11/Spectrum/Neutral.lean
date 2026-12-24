@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Plane
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.TestLaw
 
 @[expose] public section

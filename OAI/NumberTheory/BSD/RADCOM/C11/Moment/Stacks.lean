@@ -65,7 +65,7 @@ def woven
     : D.Cut :=
   ((L.wordSel S I).cols z.ambient).glue (fun t => z.sec (Q.point I) (wordBin t))
 
-lemma woven_spec [Chart.FreeTheory] (h : OpStep S s w L A P Q)
+lemma woven_spec (h : OpStep S s w L A P Q)
     (hw : w.unc.Law) (ε : I → ℤ) (he : ∀ i, ε i ^ 2 = 1)
     {d : BVec} (hd : IsCoprime (d 0) (d 1))
     (z : C11EC.Stack ((rowProj ε).mulVec d))

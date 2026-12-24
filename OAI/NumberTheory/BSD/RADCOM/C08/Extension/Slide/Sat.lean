@@ -117,7 +117,7 @@ theorem postHi (hs : W.Sat s) (hx : W.Reg s.obj x) :
 
 end
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 variable {P Q : Pack F L} {x : D.G.Cut} {r : ι → W.G.Cut}
 
 theorem clear_rec (hn : Q.NL) (hw : Q.Wit x)

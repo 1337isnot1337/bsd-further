@@ -29,7 +29,7 @@ variable {R S : Pack F L} {f g : D.G.Arr} {x y : D.G.Cut} {t : ℝ}
 
 private theorem d_eq (A : D.C.Ob) : D.chart.d A = D.d A := D.deg_full _
 
-variable [ChartTheory] [Pack.Laws F L] [Graph.Laws F L]
+variable [Pack.Laws F L] [Graph.Laws F L]
 
 private theorem Graph.ci (h : P.Graph Q f) : D.chart.Integral P.tgt Q.tgt f :=
   D.chart_integral.mpr h.integral

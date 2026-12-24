@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Test
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Word
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkCols
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 
 /-!
 # Moment comparison corridor

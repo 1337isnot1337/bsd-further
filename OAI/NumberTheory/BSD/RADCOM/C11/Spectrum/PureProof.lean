@@ -28,12 +28,10 @@ open Sheet Energy
 variable {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
 variable {W : C.Ob} {P : WordOps W} {β : Beta} {cen unc : Plane β W}
 variable {S : Finset TBin} {L : Label W.End GVal}
-variable [Energy.GradedEI.{1}] [Chart.FreeTheory]
 variable (hc : cen.Valid) (hp : P.Rich cen.words)
 variable (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
 
-omit [C.Ab] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB] [Energy.GradedEI.{1}]
-  [Chart.FreeTheory] in
+omit [C.Ab] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB] in
 private theorem probe (cen : Plane β W) (q : I → UQuat) (x)
     : (cen.probe q x).free = ((cen.chart I).free.phase q).test (β.sq x) :=
   (cen.free_probe q x).trans ((cen.phase q).free.test_sq (β.probe x)).symm

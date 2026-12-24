@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Guard
 public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.RigGuard
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleAppend
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntervalIntegral
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
@@ -14,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Grouping
 import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.HBounds
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.World.RigGuard
 
 /-!
 # Validity of the arithmetic guard
@@ -144,7 +144,7 @@ end HV
 
 /-- The arithmetic guard of a rig is valid. -/
 public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Diag.Rig.worldGuard_valid
-    [Pack.Theory.{u}] [FreeUl U] [D.G.Linear KB]
+    [FreeUl U] [D.G.Linear KB]
     {Φ : CoreAction W G} (M : Rig F L Φ) (β : Beta) :
     (M.worldGuard β).Valid β where
   hv := by

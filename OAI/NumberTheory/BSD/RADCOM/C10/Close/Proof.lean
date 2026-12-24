@@ -41,8 +41,7 @@ variable
   [Preorder I] {G : QGroup} {ρ : CoreAction W G} {N : Rig F L ρ} {Ω : Samples} {p : Portfolio s Ω I}
 
 variable
-  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] [Pack.Theory.{0}]
-  [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
+  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
 
 variable [s.Law] {N' : Rig F L' ρ}
 
@@ -92,7 +91,6 @@ portfolio, take the arithmetic ultralimit and flatten it, then apply recovery
 and the spectator theorem. -/
 public theorem closeBatches
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
-    [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
     [UPTheory]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
     {κ : Type} {U : Ultrafilter κ} [FreeUl U]

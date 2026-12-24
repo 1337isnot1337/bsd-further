@@ -15,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlidesRow
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.ObjShift
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlideScore
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureProof
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 
 /-!
 # From the pure spectrum theorem to the full spectrum theorem
@@ -65,8 +64,6 @@ lemma shearScore_eq (x : QCol I) (z : BVec) (ε : I → ℤ) (B : BMat) :
   push_cast
   field_simp
 
-variable [Chart.FreeTheory]
-
 lemma PureCorrect.sheared [C.Rectangle]
     (h : PureCorrect P cen J) (v : P.Valid cen.words)
     (hc : cen.Law) (hu : unc.Law)
@@ -88,7 +85,7 @@ lemma PureCorrect.sheared [C.Rectangle]
 end
 
 /-- Word labels carrying the grade, theta and shear scores of the plane. -/
-public theorem exists_label [Energy.GradedEI.{1}] [Chart.FreeTheory]
+public theorem exists_label
     {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
     {W : C.Ob} {P : WordOps W} {β : Beta}
     {cen unc : Plane β W} {S : Finset TBin} {L : Label W.End GVal}

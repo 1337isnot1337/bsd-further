@@ -72,10 +72,11 @@ theorem Valid.plane {β : Beta} {s : Sample C β} {P : PiData s.W} (p : P.Valid 
   iso x t := by rw [s.plane_words_letter]; exact p.iso _ _
 
 namespace Valid
-variable [C.Ab] [C.Rectangle] [C.Length] [Chart.FreeTheory]
+variable [C.Ab] [C.Rectangle] [C.Length]
 variable {U : Type} {w : Words W U} (p : P.Valid w) (hw : w.Law)
 include p hw
 
+omit [C.Ab] in
 theorem integral_point (x : U) : P.point.Integral (w.letter x).free W.familyBase := fun a =>
   (hw.law_letter x).embed_integral.mpr (p.integral.letter x a)
 

@@ -70,7 +70,7 @@ variable
   {G : QGroup} {T : Tower} [T.Laws]
   {L : Joint U W D} [Shifted L]
   {Φ : CoreAction W G} [Φ.Optimal]
-  {x : ℕ} {K : ZSeq G ι → Pen T D.C} [BareTheory.{u}] [Pen.Laws]
+  {x : ℕ} {K : ZSeq G ι → Pen T D.C} [Pen.Laws]
 
 /--
 Normalize the vertical pitch to literal generic compatibility

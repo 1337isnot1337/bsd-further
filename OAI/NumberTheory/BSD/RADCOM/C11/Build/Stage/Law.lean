@@ -81,7 +81,7 @@ theorem compatible_cen : s.cen.Compatible := by
       (h.shift_coherent B x _ (sub_nonneg.mpr (len_mono ((s.slices B).lo_le_pull x X)))
         (sub_le_sub_right (len_mono ((s.slices B).pull_le_hi x X)) _))
 
-variable [C.Compatible KB] [Chart.FreeTheory]
+variable [C.Compatible KB]
 
 theorem law_unc : s.unc.Law where
   law := h.facts_unc.law

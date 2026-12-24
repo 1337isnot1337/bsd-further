@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Ready
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
 
 /-!
 # Flat link on realization data

@@ -54,7 +54,7 @@ end Pr
 
 open Diag
 namespace Engine.Letter
-variable [UPTheory] [Pack.Theory.{1}] [Coh.ChartTheory]
+variable [UPTheory]
 variable {E : Engine} (L : Letter E)
 
 theorem make_one

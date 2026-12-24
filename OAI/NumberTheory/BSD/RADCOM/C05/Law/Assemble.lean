@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Photo
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
@@ -126,7 +125,7 @@ private theorem promising
     refine e.congr fun i => ?_
     rw [(p i).gram, (p i).cgram]
 
-public theorem assemble [Energy.GradedEI.{uL}]
+public theorem assemble
     (l : Ultrafilter ℕ) (hl : (l : Filter ℕ) ≤ atTop)
     {R : ℕ → ℕ} (hr : ∀ i, 2 ≤ R i) (O : ∀ i, Orchard.{uI, uL} (launchDims (R i)))
     (good : ∀ i, (O i).Good) (calls : ∀ i, (O i).Calls)

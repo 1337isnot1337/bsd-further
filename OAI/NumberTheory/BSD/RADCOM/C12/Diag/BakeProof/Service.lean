@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeTheory
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Ops
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.HereComp
@@ -17,7 +17,7 @@ open Sheet Coh
 set_option linter.unusedSectionVars false
 
 section
-variable [BareTheory.{1}] [ChartTheory] [UPTheory]
+variable [UPTheory]
 variable {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
 variable {W D : Coh} [W.Here] [D.Here] {G : QGroup}
 variable {L : Joint U W D} [Shifted L] (i : L.Const)

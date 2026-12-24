@@ -386,15 +386,9 @@ theorem ineq_grade (hi : d.Ineq e) : (d.grade c).Ineq e := by
       ring
   }
 
+theorem EBase.grade_bonus (h : (d.grade c).EIGood e)
+    : (d.grade c).HasBonus e (d.chainBonus c) := by
+  rw [chainBonus_eq]
+  exact hasBonus_wprod (fun i => ⟨hd.interval (hc.lo i), hc.hi i⟩) h
+
 end OAI.NumberTheory.BSD.RADCOM.Deg
-
-namespace OAI.NumberTheory.BSD.RADCOM.Energy
-
-universe u
-
-theorem gradedEI : GradedEI.{u} where
-  grade hd hi hc := Deg.ineq_grade hd hc hi
-  shift := Deg.ei_wprod_shift
-  bonus := Deg.hasBonus_wprod
-
-end OAI.NumberTheory.BSD.RADCOM.Energy

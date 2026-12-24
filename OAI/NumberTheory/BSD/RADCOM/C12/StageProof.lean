@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C13.BuildMix.Realize
@@ -91,7 +91,7 @@ private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws] [Eul.GramTheory]
     eval_single, ← add_smul, d.L.norm_smul, ho.norm, mul_one]
 
 /-- Alignment given witnessed basis stage. -/
-private lemma apply_synthesis [Pack.Theory.{1}] [BareTheory.{1}] [ChartTheory]
+private lemma apply_synthesis
     [Eul.GramTheory] [Pen.Laws] [T.Laws] [V.Linear KB] [D.Linear KB]
     [FreeUl U] [Shifted N] [Ψ.Optimal]
     (hG : G.Full)
@@ -128,7 +128,7 @@ private lemma apply_synthesis [Pack.Theory.{1}] [BareTheory.{1}] [ChartTheory]
 
 end
 
-public theorem stage [Calibration] [Pack.Theory.{1}] [BareTheory.{1}] [ChartTheory]
+public theorem stage [Calibration]
     [Pen.Laws] [Eul.GramTheory] [ExtensionTheory.{1}]
     : Stage := by
   constructor

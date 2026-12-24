@@ -48,12 +48,10 @@ private theorem record
 
 public theorem spine
     [UPTheory] [TensorPressureTheory]
-    [Coh.Limit.Theory.{0}] [Pack.Theory.{0}]
-    [Coh.Limit.FlattenTheory.{0, 0, 0}] [BareTheory.{0}]
-    [Coh.ChartTheory]
+    [Coh.Limit.Theory.{0}]
+    [Coh.Limit.FlattenTheory.{0, 0, 0}]
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
-    [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
-    [BareTheory.{1}] (matcher : Matcher)
+    (matcher : Matcher)
     [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
     [GridRich.Service.{0}]
     : Spine := by
@@ -91,7 +89,7 @@ public theorem spine
       ι, U, W, V, D, F := δ.toStrong, L, G, N := r.limit.N,
       Φ, ext, S, r := u, external := hext, law := slots, seated := seat }
     have gate : S.Gateway r.limit.beta gd :=
-      @Engine.gateway _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
+      @Engine.gateway _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
         (inferInstanceAs (r.limit.N.Linear KB)) (inferInstanceAs (Φ.Linear KB)) r.Φ
         (inferInstanceAs r.Φ.Optimal) M ready _
     let g : Gallery Φ := ⟨d, S, E, hd, slots, nat, run, gate.split⟩

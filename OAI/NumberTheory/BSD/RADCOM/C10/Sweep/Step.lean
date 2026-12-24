@@ -11,7 +11,7 @@ namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {I J K : Type} {n : ℕ}
 variable (f : I ↪ J) (q : J) (i : Fin n)

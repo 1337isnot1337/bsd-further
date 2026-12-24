@@ -13,8 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet Coh OAI.NumberTheory.HeckeWeil.AR Diag
 universe u
 
-variable [Coh.ChartTheory]
-
 section
 variable
   {D : Coh} [D.Here]
@@ -76,7 +74,7 @@ variable
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
   {G : QGroup} {P γ : Type} [Zero P] [Fintype γ]
   {f : D.G.Fil γ} {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P} {w : Words f.base P}
-  {w' : Words f.gr P} [FreeUl U] [Pack.Theory.{u}]
+  {w' : Words f.gr P} [FreeUl U]
 
 lemma RealStep.compared {β : ℝ} {c c' : Corr P}
     (h : RealStep f t σ w w' r r') (hf : f.Chainable)

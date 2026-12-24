@@ -37,7 +37,7 @@ As in C03 Stack Unzip, with packs.
 -/
 
 section
-variable {κ : Type} [UPTheory] {U : Ultrafilter κ} [FreeUl U] [Pack.Theory.{0}]
+variable {κ : Type} [UPTheory] {U : Ultrafilter κ} [FreeUl U]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
 
 theorem id_pack {P : Pack F L} {X} (h : P.base = X) : P.Isom P X.id :=
@@ -182,7 +182,7 @@ theorem eval [Nonempty C]
 
 end Album
 
-variable [FreeUl U] [Pack.Theory.{0}]
+variable [FreeUl U]
 
 theorem extTen (he : ExtLaw ext) (x : C → Φ.Link) :
     (ext (Finset.univ.ten x)).Same (Finset.univ.ten (ext ∘ x)) := by
@@ -239,7 +239,6 @@ end Album
 end
 
 public theorem Lens.camera
-    [BareTheory.{0}]
     [s.RankLaw] [s.AtomLaw] [s.PPLaw] [s.PPRank]
     [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
     [Φ.Total] [Φ.LengthPreserving]

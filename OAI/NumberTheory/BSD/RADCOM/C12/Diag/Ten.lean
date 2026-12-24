@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Perm
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Univ
 
@@ -37,7 +37,7 @@ lemma tgt_ten : (s.ten P).tgt = s.ten (fun i => (P i).tgt) :=
 
 end
 
-variable [Theory.{u}] [FreeUl U] [W.Here] [V.Here] [D.Here]
+variable [FreeUl U] [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 
 lemma base_list_ten (l : List I) (P : I → Pack F L) :

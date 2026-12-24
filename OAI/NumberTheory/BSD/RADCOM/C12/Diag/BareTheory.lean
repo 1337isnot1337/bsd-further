@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Bare
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 
 @[expose] public section
@@ -158,20 +158,5 @@ class BareFamily : Prop where
 attribute [instance]
   BareFamily.slide BareFamily.witness BareFamily.bare BareFamily.closure BareFamily.rig
   BareFamily.ready
-
-class BareTheory : Prop where
-  pack : Pack.Theory.{u}
-  family
-    [UPTheory]
-    {ι : Type u} [Small.{1} ι]
-    {U : Ultrafilter ι} [FreeUl U]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here]
-    {G : QGroup}
-    (F : W.Strong V) [F.Here]
-    (L : Joint U V D) [Shifted L]
-    (Φ : CoreAction W G) [Φ.Optimal]
-    : BareFamily F L Φ
-
-attribute [instance] BareTheory.pack BareTheory.family
 
 end OAI.NumberTheory.BSD.RADCOM.Diag
