@@ -93,81 +93,15 @@ theorem At.haze {m} (hf : (S.soft n).At d f) (hm : m ≤ n) : (S.soft m).At d f 
   obtain ⟨_, ha, h⟩ := hf
   exact ⟨_, ha, fun x => (h x).mono (by omega)⟩
 
-/-- Ratio with a denominator that is a unit everywhere. -/
-def Fr (S : Series p X D) (d : D) (f : X → ℂ) :=
-  ∃ b, (∀ x, p.Tight 0 (b x)) ∧ S.At d b ∧ S.At d (b * f)
-
-theorem At.fr (hf : S.At d f) : S.Fr d f := ⟨1, fun _ => p.t1, at_one, by simpa⟩
-
-theorem Fr.valid (hf : S.Fr d f) (x) : p.B 0 (f x) := by
-  obtain ⟨b, hb, _, hv⟩ := hf
-  have h := (hv.valid x).div₀ (hb x)
-  simpa [(hb x).ne] using h
-
-theorem Fr.inflate (hf : S.Fr d f) (h : d ≤ e) : S.Fr e f :=
-  let ⟨_, hv, hb, hf⟩ := hf
-  ⟨_, hv, hb.inflate h, hf.inflate h⟩
-
-theorem Fr.add (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f + g) := by
-  obtain ⟨a, ha, ha', hf⟩ := hf
-  obtain ⟨b, hb, hb', hg⟩ := hg
-  refine ⟨a * b, fun x => (ha x).mul₀ (hb x), ha'.mul hb', ?_⟩
-  rw [mul_add, mul_right_comm a b f, mul_assoc a b g]
-  exact (hf.mul hb').add (ha'.mul hg)
-
-theorem Fr.neg (hf : S.Fr d f) : S.Fr d (-f) :=
-  let ⟨_, hv, hb, hf⟩ := hf
-  ⟨_, hv, hb, by rw [mul_neg]; exact hf.neg⟩
-
-theorem Fr.sub (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f - g) :=
-  sub_eq_add_neg f g ▸ hf.add hg.neg
-
-theorem Fr.mul (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f * g) := by
-  obtain ⟨a, ha, ha', hf⟩ := hf
-  obtain ⟨b, hb, hb', hg⟩ := hg
-  refine ⟨a * b, fun x => (ha x).mul₀ (hb x), ha'.mul hb', ?_⟩
-  rw [mul_mul_mul_comm]
-  exact hf.mul hg
-
-theorem Fr.pow (hf : S.Fr d f) (n : ℕ) : S.Fr (n • d) (f ^ n) := by
-  obtain ⟨a, ha, ha', hf⟩ := hf
-  exact ⟨a ^ n, fun x => (ha x).pow₀ _, ha'.pow n, by rw [← mul_pow]; exact hf.pow n⟩
-
-theorem Fr.smul (hf : S.Fr d f) (ha : p.B 0 a) : S.Fr d (a • f) := by
-  obtain ⟨b, hb, hb', hf⟩ := hf
-  exact ⟨
-    _,
-    hb,
-    hb',
-    by
-      rw [show b * a • f = a • (b * f) from funext fun x => mul_left_comm (b x) a (f x)]
-      exact hf.smul ha
-  ⟩
-
-theorem Fr.inv (hf : S.Fr d f) (hu : ∀ x, p.Tight 0 (f x)) : S.Fr d f⁻¹ := by
-  obtain ⟨b, hb, hb', hf⟩ := hf
-  refine ⟨b * f, fun x => (hb x).mul₀ (hu x), hf, ?_⟩
-  rw [mul_assoc, show f * f⁻¹ = 1 from funext fun x => mul_inv_cancel₀ (hu x).ne, mul_one]
-  exact hb'
-
-theorem Fr.near (hf : (S.soft n).Fr d f) (hg : ∀ x, p.Same n (g x) (f x)) : (S.soft n).Fr d g :=
-  let ⟨_, hv, hb, hf⟩ := hf
-  ⟨_, hv, hb, hf.near fun x => (hb.valid x).same (hg x)⟩
-
-theorem Fr.soft (hf : S.Fr d f) : (S.soft n).Fr d f :=
-  let ⟨_, hv, hb, hf⟩ := hf
-  ⟨_, hv, hb.soft, hf.soft⟩
-
-theorem Fr.haze {m} (hf : (S.soft n).Fr d f) (hm : m ≤ n) : (S.soft m).Fr d f :=
-  let ⟨_, hv, hb, hf⟩ := hf
-  ⟨_, hv, hb.haze hm, hf.haze hm⟩
-
+/--
+`b` is a common denominator for `f` at degree `d`: `b` is a unit everywhere
+and both `b` and `b * f` lie in `S` at degree `d`.
+-/
 def Pack (S : Series p X D) (d : D) (b f : X → ℂ) :=
   (∀ x, p.Tight 0 (b x)) ∧ S.At d b ∧ S.At d (b * f)
 
 variable {b c : X → ℂ}
 
-theorem Pack.solo (h : S.Pack d b f) : S.Fr d f := ⟨_, h⟩
 theorem Pack.one (h : S.Pack d b f) : S.Pack d b 1 := ⟨h.1, h.2.1, by simpa using h.2.1⟩
 theorem Pack.add (hf : S.Pack d b f) (hg : S.Pack d b g) : S.Pack d b (f + g) :=
   ⟨hf.1, hf.2.1, by rw [mul_add]; exact hf.2.2.add hg.2.2⟩
@@ -197,6 +131,78 @@ theorem Pack.pow_of_le (hf : S.Pack d b f) {i j : ℕ} (h : i ≤ j)
     : S.Pack (j • d) (b ^ j) (f ^ i) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
   simpa [add_nsmul, pow_add] using (hf.pow i).mul (hf.one.pow k)
+
+theorem Pack.near {b g} (hf : (S.soft n).Pack d b f) (h : ∀ x, p.Same n (g x) (f x))
+    : (S.soft n).Pack d b g :=
+  ⟨hf.1, hf.2.1, hf.2.2.near (fun x => (hf.2.1.valid x).same (h x))⟩
+
+theorem Pack.soft {b} (hf : S.Pack d b f) : (S.soft n).Pack d b f :=
+  ⟨hf.1, hf.2.1.soft, hf.2.2.soft⟩
+
+/--
+Ratio with a denominator that is a unit everywhere: `f` has some common
+denominator `b` at degree `d`.
+-/
+def Fr (S : Series p X D) (d : D) (f : X → ℂ) :=
+  ∃ b, S.Pack d b f
+
+theorem Pack.solo (h : S.Pack d b f) : S.Fr d f := ⟨_, h⟩
+
+theorem At.fr (hf : S.At d f) : S.Fr d f := ⟨1, fun _ => p.t1, at_one, by simpa⟩
+
+theorem Fr.valid (hf : S.Fr d f) (x) : p.B 0 (f x) := by
+  obtain ⟨b, hb, _, hv⟩ := hf
+  have h := (hv.valid x).div₀ (hb x)
+  simpa [(hb x).ne] using h
+
+theorem Fr.inflate (hf : S.Fr d f) (h : d ≤ e) : S.Fr e f :=
+  let ⟨_, hf⟩ := hf
+  (hf.inflate h).solo
+
+theorem Fr.add (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f + g) := by
+  obtain ⟨a, ha, ha', hf⟩ := hf
+  obtain ⟨b, hb, hb', hg⟩ := hg
+  refine ⟨a * b, fun x => (ha x).mul₀ (hb x), ha'.mul hb', ?_⟩
+  rw [mul_add, mul_right_comm a b f, mul_assoc a b g]
+  exact (hf.mul hb').add (ha'.mul hg)
+
+theorem Fr.neg (hf : S.Fr d f) : S.Fr d (-f) :=
+  let ⟨_, hv, hb, hf⟩ := hf
+  ⟨_, hv, hb, by rw [mul_neg]; exact hf.neg⟩
+
+theorem Fr.sub (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f - g) :=
+  sub_eq_add_neg f g ▸ hf.add hg.neg
+
+theorem Fr.mul (hf : S.Fr d f) (hg : S.Fr e g) : S.Fr (d + e) (f * g) :=
+  let ⟨_, hf⟩ := hf
+  let ⟨_, hg⟩ := hg
+  (hf.mul hg).solo
+
+theorem Fr.pow (hf : S.Fr d f) (n : ℕ) : S.Fr (n • d) (f ^ n) :=
+  let ⟨_, hf⟩ := hf
+  (hf.pow n).solo
+
+theorem Fr.smul (hf : S.Fr d f) (ha : p.B 0 a) : S.Fr d (a • f) :=
+  let ⟨_, hf⟩ := hf
+  (hf.smul ha).solo
+
+theorem Fr.inv (hf : S.Fr d f) (hu : ∀ x, p.Tight 0 (f x)) : S.Fr d f⁻¹ := by
+  obtain ⟨b, hb, hb', hf⟩ := hf
+  refine ⟨b * f, fun x => (hb x).mul₀ (hu x), hf, ?_⟩
+  rw [mul_assoc, show f * f⁻¹ = 1 from funext fun x => mul_inv_cancel₀ (hu x).ne, mul_one]
+  exact hb'
+
+theorem Fr.near (hf : (S.soft n).Fr d f) (hg : ∀ x, p.Same n (g x) (f x)) : (S.soft n).Fr d g :=
+  let ⟨_, hf⟩ := hf
+  (hf.near hg).solo
+
+theorem Fr.soft (hf : S.Fr d f) : (S.soft n).Fr d f :=
+  let ⟨_, hf⟩ := hf
+  hf.soft.solo
+
+theorem Fr.haze {m} (hf : (S.soft n).Fr d f) (hm : m ≤ n) : (S.soft m).Fr d f :=
+  let ⟨_, hv, hb, hf⟩ := hf
+  ⟨_, hv, hb.haze hm, hf.haze hm⟩
 
 theorem harden {n} (hn : 0 < n) (h : (S.soft n).Fr d f)
     : ∃ a b, S.At d a ∧ S.At d b ∧ (∀ x, p.Tight 0 (b x)) ∧ ∀ x, p.Same n ((b * f) x) (a x) := by
