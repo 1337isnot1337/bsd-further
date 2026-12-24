@@ -103,10 +103,10 @@ private theorem mass_of_close {ι : Type} [Fintype ι] (K : Sector ι) {a M : �
 /-- The logarithmic errors from the density, the d ballast widths and the six
 tag widths add. Each trim fraction must lie between zero and one half. -/
 theorem trimmed_mass (v : e.Valid) {r R V s t : ℝ}
-    (hd : Close (e.s^498) r R) (hV : 0 ≤ V)
+    (hd : Close (e.s ^ 498) r R) (hV : 0 ≤ V)
     (hs : s ∈ Icc (0 : ℝ) (1 / 2)) (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
-    Close (e.s^498 + (e.d * (2 * s) + 6 * (2 * t)))
-      (r * ((1 - s)^e.d * V * ((1 - t) * e.eps)^6)) (R * (V * e.eps^6)) := by
+    Close (e.s ^ 498 + (e.d * (2 * s) + 6 * (2 * t)))
+      (r * ((1 - s) ^ e.d * V * ((1 - t) * e.eps) ^ 6)) (R * (V * e.eps ^ 6)) := by
   have trim {u : ℝ} (hu : u ∈ Icc (0 : ℝ) (1 / 2)) : Close (2 * u) (1 - u) 1 := by
     apply Close.of_unit (by linarith only [hu.2])
     rw [abs_le]
@@ -122,7 +122,7 @@ include hx v
 
 private theorem core_mass_close {s t : ℝ}
     (hs : s ∈ Icc (0 : ℝ) (1 / 2)) (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
-    Close (e.s^498 + (e.d * (2 * s) + 6 * (2 * t)))
+    Close (e.s ^ 498 + (e.d * (2 * s) + 6 * (2 * t)))
       (cellSector e (x.core s) t).mass (e.factor * x.payload) := by
   have hs' := hs.2.trans_lt one_half_lt_one
   have ht' := ht.2.trans_lt one_half_lt_one
@@ -135,7 +135,7 @@ private theorem core_mass_close {s t : ℝ}
   exact trimmed_mass v (dens_close v (hx.radius v (sub hq))) (hx.vol_pos v).le hs ht
 
 /-- Tight model mass approximation. -/
-theorem mass_close : Close (e.s^498) (cellSector e x).mass (e.factor * x.payload) := by
+theorem mass_close : Close (e.s ^ 498) (cellSector e x).mass (e.factor * x.payload) := by
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) := ⟨le_rfl, by norm_num⟩
   simpa [Cell.core, Rect.core] using hx.core_mass_close v h0 h0
 
@@ -171,16 +171,16 @@ theorem mass_lower (h : e.M ^ (100000 * e.d) ≤ e.eps⁻¹) :
     apply le_trans _ (normalizer_lower _)
     rw [one_div, inv_pow]
     exact reciprocal (by norm_num) (by housing v) le_rfl
-  have ratio {a b : ℝ} (ha : e.eps ≤ a) (hb : e.eps ≤ b⁻¹) : e.eps^2 ≤ a / b := by
+  have ratio {a b : ℝ} (ha : e.eps ≤ a) (hb : e.eps ≤ b⁻¹) : e.eps ^ 2 ≤ a / b := by
     rw [sq, div_eq_mul_inv]
     exact mul_le_mul ha hb v.eps_pos.le (v.eps_pos.le.trans ha)
-  have hp : e.eps^2 ≤ x.payload :=
+  have hp : e.eps ^ 2 ≤ x.payload :=
     ratio hw (reciprocal (hx.z_pos v) hx.z_hi le_rfl)
   have hf : e.eps^8 ≤ e.factor := by
     have hr := reciprocal (Real.sqrt_pos.mpr v.d_real_pos) (by housing v) le_rfl
     rw [Env.factor, dens, axis_dim]
     calc
-      e.eps^8 = e.eps^2 * e.eps^6 := pow_add e.eps 2 6
+      e.eps ^ 8 = e.eps ^ 2 * e.eps ^ 6 := pow_add e.eps 2 6
       _ ≤ _ := mul_le_mul_of_nonneg_right (ratio hn hr) (pow_nonneg v.eps_pos.le 6)
   apply le_trans _ (hx.mass_close v).down.lower
   housing v [hf,hp]

@@ -21,7 +21,7 @@ def value (A : Panel e S) :=
 
 theorem prod_width (A : Panel e S) :
     ∏ i, A.width (some i) =
-      (1 - e.s^4)^e.d * (∏ i, A.w i) * ((1 - e.s^4) * e.eps)^6 := by
+      (1 - e.s ^ 4) ^ e.d * (∏ i, A.w i) * ((1 - e.s ^ 4) * e.eps) ^ 6 := by
   simp [Axis, Fintype.prod_sum_type, width, Tag, Finset.prod_mul_distrib, mul_pow]
 
 /-- Even with trimming, nearly enough to cover these slots. -/
@@ -30,7 +30,7 @@ theorem Valid.load {P : Piece S} {A : Panel e S} (ha : A.Valid P) (v : e.Valid)
     Up (e.s^2) (e.factor * S.weight (A.X i j)) A.value := by
   have hw := (ha.room i j).mul_left v.factor_pos.le
   rw [payload, factor_eq] at hw
-  have trim : e.s^4 ∈ Set.Icc (0 : ℝ) (1 / 2) := ⟨(pow_pos v.s_pos _).le, by housing v⟩
+  have trim : e.s ^ 4 ∈ Set.Icc (0 : ℝ) (1 / 2) := ⟨(pow_pos v.s_pos _).le, by housing v⟩
   have vol : 0 ≤ ∏ i, A.w i := Finset.prod_nonneg fun i _ => (ha.w_pos v i).le
   have model := trimmed_mass v (Frame.dens v (ha.z_pos v).le) vol trim trim
   unfold value

@@ -88,7 +88,7 @@ lemma Move.chain {A : Type} [Fintype A] (Q : A → Desk P α → Prop) (slip los
     rw [Finset.sum_insert ha, Finset.sum_insert ha, add_comm (slip a), add_comm (loss a)]
     refine ⟨z, m.trans n, ?_⟩
     intro c hc
-    rcases Finset.mem_insert.mp hc with rfl|hc
+    rcases Finset.mem_insert.mp hc with rfl | hc
     · exact hz
     · exact keep c n (hy c hc)
 
@@ -131,13 +131,13 @@ lemma Offer.collection [Fintype J] (q : Offer P e b σ r)
       ∀ j, y.Tag b (hue σ ∘ f j) := by
   -- Sense the columns one at a time; every move keeps the vineyard and earlier tags.
   have step (j : J) (y : Desk P α) (g h : ℝ) (m : Move x y d g h) :
-      ∃ z, Move y z d (100 * Real.exp (-w)/b.a) b.ell ∧ z.Tag b (hue σ ∘ f j) := by
-    obtain ⟨z,tj,n⟩ := q.move (fun i => m.keep vine i j) hB (hw j) wg rate
-    exact ⟨z,n,tj⟩
-  obtain ⟨y,m,t⟩ := Move.chain (fun j y => y.Tag b (hue σ ∘ f j))
-    (fun _ => 100 * Real.exp (-w)/b.a) (fun _ => b.ell) (fun _ _ _ _ _ n t => n.tag t) step
+      ∃ z, Move y z d (100 * Real.exp (-w) / b.a) b.ell ∧ z.Tag b (hue σ ∘ f j) := by
+    obtain ⟨z, tj, n⟩ := q.move (fun i => m.keep vine i j) hB (hw j) wg rate
+    exact ⟨z, n, tj⟩
+  obtain ⟨y, m, t⟩ := Move.chain (fun j y => y.Tag b (hue σ ∘ f j))
+    (fun _ => 100 * Real.exp (-w) / b.a) (fun _ => b.ell) (fun _ _ _ _ _ n t => n.tag t) step
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at m
-  exact ⟨y,m,t⟩
+  exact ⟨y, m, t⟩
 
 end Fieldwork
 
