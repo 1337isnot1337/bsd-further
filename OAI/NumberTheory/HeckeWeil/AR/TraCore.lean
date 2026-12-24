@@ -104,22 +104,14 @@ lemma isClosed_carrier (D : Tits X) : IsClosed (carrier D) := by
     UL.tendsto_of_representative_approx (fun j => (hlim j).dist ha)
       (fun ε hε => (hd ε hε).imp fun _ hN j hj => (hN j hj).filter_mono sky_le)⟩
 
-end Tra
-
-namespace Tra
 open scoped unitInterval
 
-variable {X : Type*} [Cat X] {D : Tits X} {p q : ℝ → X}
-
-/-- Tail pairs s ≤ t, s large. -/
-private def tail : Filter (ℝ × ℝ) := (atTop.comap Prod.fst) ⊓ 𝓟 {r | r.1 ≤ r.2}
+/-- For all sufficiently large s, take all later times t ≥ s. -/
+private def tail : Filter (ℝ × ℝ) :=
+  atTop.bind fun s => (𝓟 (Set.Ici s)).map (Prod.mk s)
 
 private lemma event_tail {P : ℝ × ℝ → Prop} :
-    (∀ᶠ r in tail, P r) ↔ (∀ᶠ s in atTop, ∀ t ≥ s, P (s, t)) := by
-  rw [tail, eventually_inf_principal, eventually_comap]
-  apply eventually_congr
-  exact .of_forall fun s => ⟨fun h t => h (a := (s, t)) rfl, by
-    rintro h ⟨s, t⟩ rfl; exact h t⟩
+    (∀ᶠ r in tail, P r) ↔ (∀ᶠ s in atTop, ∀ t ≥ s, P (s, t)) := Iff.rfl
 
 private lemma fst_tail : Tendsto Prod.fst tail atTop := fun _ h =>
   event_tail.mpr (Eventually.mono h fun _ hs _ _ => hs)
@@ -145,47 +137,26 @@ lemma Good.combo (hp : Good D p) (hq : Good D q)
     Good D (fun t => f (p t) (q t)) := by
   obtain ⟨a, ha⟩ := hp.near.lim
   obtain ⟨b, hb⟩ := hq.near.lim
-  have k := tendsto_final_dist hp hq (ha.dist hb)
-  have k₁ := k.comp fst_tail
+  have hd := tendsto_final_dist hp hq (ha.dist hb)
   let g (r : ℝ × ℝ) x := flow D x (r.2 - r.1)
-  have E := (good_iff.mp hp).add (good_iff.mp hq)
-  rw [zero_add] at E
-  have k₂ : Tendsto (fun r : ℝ × ℝ => dist (g r (p r.1)) (g r (q r.1))) tail (𝓝 (dist a b)) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le
-      (sub_zero (dist a b) ▸ (k.comp snd_tail).sub E) k₁ ?_ (fun _ => dist_flow_le ..)
-    intro r
-    have l := dist_triangle4 (p r.2) (g r (p r.1)) (g r (q r.1)) (q r.2)
-    rw [dist_comm (p r.2) (g ..)] at l
-    simp only [Function.comp_apply]
-    linarith
-  have k₃ := (((k₁.pow 2).sub (k₂.pow 2)).sqrt).add E
-  rw [sub_self, Real.sqrt_zero, zero_add] at k₃
+  have err := (good_iff.mp hp).add (good_iff.mp hq)
+  rw [zero_add] at err
+  -- Moving both endpoints by vanishing errors preserves the limiting distance.
+  have moved : Tendsto (fun r => dist (g r (p r.1)) (g r (q r.1))) tail (𝓝 (dist a b)) := by
+    apply (hd.comp snd_tail).congr_dist
+    refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) err
+    rw [dist_comm]
+    exact dist_dist_dist_le ..
+  have bound := ((((hd.comp fst_tail).pow 2).sub (moved.pow 2)).sqrt).add err
+  rw [sub_self, Real.sqrt_zero, zero_add] at bound
   apply good_iff.mpr
-  refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) k₃
+  refine squeeze_zero (fun _ => dist_nonneg) (fun r => ?_) bound
   exact (dist_triangle _ (f (g r (p r.1)) (g r (q r.1))) _).trans
     (add_le_add (Real.le_sqrt_of_sq_le (hh ..)) (h ..))
 
-lemma _root_.OAI.NumberTheory.HeckeWeil.AR.chord_map_slack {Y : Type*} [Cat Y] (f : X → Y)
-    (h : ∀ x y, dist (f x) (f y) ≤ dist x y) (x y : X) (u : I) :
-    dist (f (chord x y u)) (chord (f x) (f y) u) ^ 2 ≤
-      dist x y ^ 2 - dist (f x) (f y) ^ 2 := by
-  have hu := u.property.1
-  have hv := sub_nonneg.mpr u.property.2
-  apply (cn ..).trans
-  calc
-    _ ≤ (1 - (u : ℝ)) * dist (chord x y u) x ^ 2 + u * dist (chord x y u) y ^ 2 -
-        (1 - (u : ℝ)) * u * dist (f x) (f y) ^ 2 := by
-      gcongr <;> apply h
-    _ = (1 - (u : ℝ)) * u * (dist x y ^ 2 - dist (f x) (f y) ^ 2) := by
-      rw [dist_chord_left, dist_chord_right]; ring
-    _ ≤ _ := mul_le_of_le_one_left (sub_nonneg.mpr (by gcongr; apply h)) (by
-      nlinarith [u.property.2])
-
 lemma Good.chord (hp : Good D p) (hq : Good D q) (u : I) :
     Good D (fun t => chord (p t) (q t) u) :=
-  hp.combo hq (fun x y => AR.chord x y u) (fun _ _ _ _ => (dist_chord_le ..).trans
-      (add_le_add (mul_le_of_le_one_left dist_nonneg (sub_le_self _ u.property.1))
-        (mul_le_of_le_one_left dist_nonneg u.property.2)))
+  hp.combo hq (fun x y => AR.chord x y u) (fun x y z w => dist_chord_le_add u x z y w)
     fun x y t => chord_map_slack (fun z => flow D z t) (fun _ _ => dist_flow_le ..) x y u
 
 instance : Region.Geo (carrier D) where
