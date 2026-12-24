@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.OfChain
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainOrder
-public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Telesc
 
 /-!
 # Chains of slices as chains in the cut lattice
@@ -45,7 +44,7 @@ theorem mono_hi : Monotone f.hi := by
 theorem telesc [inst : Fintype γ] {A : Type*} [AddCommGroup A] (p : C.Cut → A)
     : ∑ i, (p (f.hi i) - p (f.lo i)) = p f.base.full - p ⊥ := by
   rw [Subsingleton.elim inst hf.fchain.finite]
-  exact hf.fchain.telesc_add (p ∘ Subtype.val)
+  exact hf.fchain.telesc' (p ∘ Subtype.val)
 
 end Sheet.Fil.Chain
 
