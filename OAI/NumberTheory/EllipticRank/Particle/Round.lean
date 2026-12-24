@@ -10,93 +10,60 @@ namespace Game
 
 variable (g : Game)
 
-theorem widths (k H : ℕ) (hk : 0 < k) (hH : 1 ≤ H) :
-    g.docketWidth (g.R ^ 2 * (g.n * (k + 1))) H ≤ g.R ^ 20 * H ∧
-    g.rowWidth (g.R ^ 2 * (g.n * (k + 1))) H ≤ g.R ^ 19 * H := by
+theorem widths {k H : ℕ} (hk : 1 ≤ k) (hH : 1 ≤ H) :
+    let d := g.R * (g.n * k); g.docketWidth d H ≤ g.R ^ 20 * H ∧ g.rowWidth d H ≤ g.R ^ 19 * H := by
   have hR : 2 ≤ g.R := g.ok.two
-  have hnR : g.n < g.R := by
-    calc g.n < g.n + g.p := by have := g.ppos; omega
+  have hR1 : 1 ≤ g.R := by omega
+  have hkn : k ≤ g.n := by
+    have := g.ok.k_le_n
+    omega
+  have hnR : g.n ≤ g.R := by
+    calc g.n ≤ g.n + g.p := Nat.le_add_right _ _
       _ = g.R := by unfold R; ring
-  have hsize : g.R ^ 2 * (g.n * (k + 1)) ≤ g.R ^ 3 * k := by
-    calc g.R ^ 2 * (g.n * (k + 1)) = (g.R ^ 2 * g.n) * (k + 1) := by ring
-      _ ≤ (g.R ^ 2 * (g.R - 1)) * (k + 1) := by gcongr; omega
-      _ = (g.R ^ 3 - g.R ^ 2) * (k + 1) := by
-          have : g.R ^ 2 * (g.R - 1) = g.R ^ 3 - g.R ^ 2 := by
-            rw [Nat.mul_sub, pow_succ]; ring_nf
-          rw [this]
-      _ ≤ g.R ^ 3 * k := by
-          rw [Nat.sub_mul]
-          have h1 : (g.R ^ 3 - g.R ^ 2) * (k + 1) = g.R ^ 3 * (k + 1) - g.R ^ 2 * (k + 1) :=
-            Nat.sub_mul _ _ _
-          rw [h1, Nat.sub_le_iff_le_add]
-          have h2 : g.R ^ 2 * (k + 1) ≤ g.R ^ 3 := by
-            have : g.R ^ 2 * (k + 1) ≤ g.R ^ 2 * (g.R) := by
-              apply Nat.mul_le_mul_left; omega
-            calc g.R ^ 2 * (k + 1) ≤ g.R ^ 2 * g.R := this
-              _ = g.R ^ 3 := by ring
-          calc g.R ^ 3 * (k + 1) = g.R ^ 3 * k + g.R ^ 3 := by ring
-            _ ≤ g.R ^ 3 * k + g.R ^ 2 * (k + 1) := by omega
+  have hsize : g.R * (g.n * k) ≤ g.R ^ 3 := by
+    calc g.R * (g.n * k) ≤ g.R * (g.R * g.R) := by gcongr
+      _ = g.R ^ 3 := by ring
+  have e1 : g.docketWidth (g.R * (g.n * k)) H = (2 * g.n + 1) * (g.R * (g.n * k) + H) := by
+    simp [docketWidth]; ring
+  have e2 : g.rowWidth (g.R * (g.n * k)) H = g.R * (g.n * k) + H := by
+    simp [rowWidth]
+  have hcoeff : 2 * g.n + 1 ≤ g.R ^ 2 := by nlinarith [hnR, hR]
+  have hpow1 : g.R ^ 5 ≤ g.R ^ 19 * H := by
+    calc g.R ^ 5 ≤ g.R ^ 19 := Nat.pow_le_pow_right hR1 (by norm_num)
+      _ ≤ g.R ^ 19 * H := Nat.le_mul_of_pos_right _ hH
+  have hpow2 : g.R ^ 2 * H ≤ g.R ^ 19 * H := by
+    apply Nat.mul_le_mul_right
+    exact Nat.pow_le_pow_right hR1 (by norm_num)
+  have hpow3 : g.R ^ 19 * H + g.R ^ 19 * H ≤ g.R ^ 20 * H := by
+    have : g.R ^ 19 * H + g.R ^ 19 * H = 2 * (g.R ^ 19 * H) := by ring
+    rw [this]
+    calc 2 * (g.R ^ 19 * H) ≤ g.R * (g.R ^ 19 * H) := by
+          apply Nat.mul_le_mul_right; exact hR
+      _ = g.R ^ 20 * H := by ring
+  have hpow4 : g.R ^ 3 ≤ g.R ^ 18 * H := by
+    calc g.R ^ 3 ≤ g.R ^ 18 := Nat.pow_le_pow_right hR1 (by norm_num)
+      _ ≤ g.R ^ 18 * H := Nat.le_mul_of_pos_right _ hH
+  have hpow5 : H ≤ g.R ^ 18 * H := by
+    nth_rewrite 1 [← one_mul H]
+    apply Nat.mul_le_mul_right
+    exact Nat.one_le_pow _ _ (by omega)
+  have hpow6 : g.R ^ 18 * H + g.R ^ 18 * H ≤ g.R ^ 19 * H := by
+    have : g.R ^ 18 * H + g.R ^ 18 * H = 2 * (g.R ^ 18 * H) := by ring
+    rw [this]
+    calc 2 * (g.R ^ 18 * H) ≤ g.R * (g.R ^ 18 * H) := by
+          apply Nat.mul_le_mul_right; exact hR
+      _ = g.R ^ 19 * H := by ring
   constructor
-  · calc g.docketWidth (g.R ^ 2 * (g.n * (k + 1))) H
-        = (2 * g.n + 1) * (g.R ^ 2 * (g.n * (k + 1)) + H) := by
-          simp [docketWidth]; ring
-      _ ≤ g.R ^ 2 * (g.R ^ 3 * k + H) := by
-          apply Nat.mul_le_mul _ (Nat.add_le_add_right hsize H)
-          have : 2 * g.n + 1 ≤ g.R ^ 2 := by nlinarith [hnR, hR]
-          exact this
-      _ = g.R ^ 5 * k + g.R ^ 2 * H := by ring
-      _ ≤ g.R ^ 5 * (g.R - 1) + g.R ^ 2 * H := by
-          have : k ≤ g.R - 1 := by omega
-          have := Nat.mul_le_mul_left (g.R ^ 5) this
-          omega
-      _ ≤ g.R ^ 20 * H := by
-          have h1 : g.R ^ 5 * (g.R - 1) ≤ g.R ^ 6 := by
-            calc g.R ^ 5 * (g.R - 1) ≤ g.R ^ 5 * g.R := by gcongr; omega
-              _ = g.R ^ 6 := by ring
-          have h2 : g.R ^ 6 + g.R ^ 2 * H ≤ g.R ^ 20 * H := by
-            have h3 : g.R ^ 6 ≤ g.R ^ 19 * H := by
-              calc g.R ^ 6 ≤ g.R ^ 19 := by
-                    apply Nat.pow_le_pow_right (by omega) (by norm_num)
-                _ ≤ g.R ^ 19 * H := Nat.le_mul_of_pos_right _ hH
-            have h4 : g.R ^ 2 * H ≤ g.R ^ 19 * H := by
-              apply Nat.mul_le_mul_right
-              apply Nat.pow_le_pow_right (by omega) (by norm_num)
-            have h5 : g.R ^ 19 * H + g.R ^ 19 * H ≤ g.R ^ 20 * H := by
-              have : g.R ^ 19 * H + g.R ^ 19 * H = 2 * (g.R ^ 19 * H) := by ring
-              rw [this]
-              calc 2 * (g.R ^ 19 * H) ≤ g.R * (g.R ^ 19 * H) := by
-                    apply Nat.mul_le_mul_right; exact hR
-                _ = g.R ^ 20 * H := by ring
-            omega
-          omega
-  · calc g.rowWidth (g.R ^ 2 * (g.n * (k + 1))) H
-        = g.R ^ 2 * (g.n * (k + 1)) + H := by simp [rowWidth]
-      _ ≤ g.R ^ 3 * k + H := Nat.add_le_add_right hsize H
-      _ ≤ g.R ^ 3 * (g.R - 1) + H := by
-          have : k ≤ g.R - 1 := by omega
-          have := Nat.mul_le_mul_left (g.R ^ 3) this
-          omega
-      _ ≤ g.R ^ 19 * H := by
-          have h1 : g.R ^ 3 * (g.R - 1) ≤ g.R ^ 4 := by
-            calc g.R ^ 3 * (g.R - 1) ≤ g.R ^ 3 * g.R := by gcongr; omega
-              _ = g.R ^ 4 := by ring
-          have h2 : g.R ^ 4 + H ≤ g.R ^ 19 * H := by
-            have h3 : g.R ^ 4 ≤ g.R ^ 18 * H := by
-              calc g.R ^ 4 ≤ g.R ^ 18 := by
-                    apply Nat.pow_le_pow_right (by omega) (by norm_num)
-                _ ≤ g.R ^ 18 * H := Nat.le_mul_of_pos_right _ hH
-            have h4 : H ≤ g.R ^ 18 * H := by
-              nth_rewrite 1 [← one_mul H]
-              apply Nat.mul_le_mul_right
-              calc (1:ℕ) ≤ g.R ^ 18 := Nat.one_le_pow _ _ (by omega)
-            have h5 : g.R ^ 18 * H + g.R ^ 18 * H ≤ g.R ^ 19 * H := by
-              have : g.R ^ 18 * H + g.R ^ 18 * H = 2 * (g.R ^ 18 * H) := by ring
-              rw [this]
-              calc 2 * (g.R ^ 18 * H) ≤ g.R * (g.R ^ 18 * H) := by
-                    apply Nat.mul_le_mul_right; exact hR
-                _ = g.R ^ 19 * H := by ring
-            omega
-          omega
+  · calc g.docketWidth (g.R * (g.n * k)) H
+        = (2 * g.n + 1) * (g.R * (g.n * k) + H) := e1
+      _ ≤ g.R ^ 2 * (g.R ^ 3 + H) :=
+          Nat.mul_le_mul hcoeff (Nat.add_le_add_right hsize H)
+      _ = g.R ^ 5 + g.R ^ 2 * H := by ring
+      _ ≤ g.R ^ 20 * H := by omega
+  · calc g.rowWidth (g.R * (g.n * k)) H
+        = g.R * (g.n * k) + H := e2
+      _ ≤ g.R ^ 3 + H := Nat.add_le_add_right hsize H
+      _ ≤ g.R ^ 19 * H := by omega
 
 private theorem reduce {z c : ℝ} (h : (1 + g.e) * c ≤ g.R * (z + 1 / 2) + g.n * g.M)
     : c + g.n * g.M ≤ g.R * (z / (1 + g.e) + 1 / 2) := by
