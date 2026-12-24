@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCatService
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Assembly
@@ -62,7 +61,6 @@ variable
   [C.Compatible KB]
 variable {W : World T C} [W.Good]
 
-variable [Energy.GradedEI.{1}]
 variable [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
 
 private theorem of_world

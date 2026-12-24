@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomLaws
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Star
@@ -72,7 +72,7 @@ export TrialLaw (query_pressure)
 variable [UPTheory]
 
 class Good (r : Room W G a) : Prop extends QueryLaw r, TrialLaw r, Secants r where
-  skyLaw : r.sky.MatrixLaw
+  skyLaw : r.sky.Laws
   atomLaw : r.limit.AtomLaw
   calib : r.limit.Calib
 

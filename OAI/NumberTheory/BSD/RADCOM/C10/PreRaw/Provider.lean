@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinearDefs
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Engine
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Pressure
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Ready
 import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Prefixes
@@ -16,8 +16,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Dual
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag C11
-
-variable [BareTheory.{1}] [Coh.ChartTheory]
 
 namespace Engine
 

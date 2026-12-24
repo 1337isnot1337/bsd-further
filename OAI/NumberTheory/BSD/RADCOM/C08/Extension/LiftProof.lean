@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Lift
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Vertical
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Invoice
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Arrow
@@ -28,7 +28,6 @@ variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}
 variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 local notation "ℓ" => p.loom Φ c S ρ P
 variable [D.Here] [FreeUl U] [Shifted L] [Φ.Optimal]
-variable [BareTheory.{u}]
 variable (hp : p.Valid Φ c S ρ P)
 include hp
 

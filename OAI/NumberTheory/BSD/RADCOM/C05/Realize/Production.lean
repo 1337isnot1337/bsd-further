@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Realize.Reel
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Empty
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
 public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C05.Cult.Service
 import OAI.NumberTheory.BSD.RADCOM.C05.Law.Assemble
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.Assembly
@@ -190,7 +189,7 @@ private lemma runs [C.Tensor] (hp : p.Valid k pool) (hl : (l : Filter ℕ) ≤ a
 end Album
 
 /-- Realize both laws for the sequence of seeded groves along one free ultrafilter. -/
-public theorem production [UPTheory] [Energy.GradedEI.{1}]
+public theorem production [UPTheory]
     [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]

@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Rounded
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
-public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Centering
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
@@ -262,7 +262,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Calib
 open C09 Filter Topology
 open scoped Quaternion
 
-variable {a : ℕ} {G : QGroup} (S : Sky G a) [S.MatrixLaw]
+variable {a : ℕ} {G : QGroup} (S : Sky G a) [S.Laws]
 variable {I : Type} [Fintype I] (A : Atom I) (σ : I → Signal)
 
 /-- Center at fixed spread size. -/
@@ -342,7 +342,7 @@ theorem step_limit (hbg : A.bg = 0) (n : ℕ) (i : Fin (n+1)) :
     (A.lastLeaf j i) (Sweep.length a u i)
   simpa [stepHere, step, Atom.leafEdges, hbg] using! h'.vol S 0
 
-omit [S.MatrixLaw] in
+omit [S.Laws] in
 theorem step_sum_le {n : ℕ} {b : ℝ}
     (h : Sweep.StepLE (bare S) a (n+1) (mat a A n) (.inr j) u b) :
     ∑ i, step S A j u n i ≤ b := by
@@ -406,7 +406,7 @@ private theorem atom_volume (x : NW) :
   rw [← r.query_volume x t A 0, r.query_zero]
   exact (W.νη.len_cut (W.νη.dom_all _) ((r.kit x).atom_le t A)).symm
 
-variable [UPTheory] [r.sky.MatrixLaw]
+variable [UPTheory] [r.sky.Laws]
 
 private theorem atom_eq :
     len (r.limit.atom t A) = r.sky.spreadVol A.bg (A.raw a) :=
@@ -428,7 +428,7 @@ public theorem secants : r.Secants where
     obtain ⟨b, hb, h⟩ := hx
     exact (flip hb).trans_le (r.query_deg x t A (signals σ x) h)
 
-omit [r.QueryLaw] [r.Rounded] in
+omit [r.QueryLaw] [r.Rounded] [r.sky.Laws] in
 private theorem bare_eq : @bare _ _ r.sky = @Kit.bareVol r.limit := by
   funext K _ D
   change _ = r.sky.spreadVol (J := Empty) 0 (.block 1 0 D)

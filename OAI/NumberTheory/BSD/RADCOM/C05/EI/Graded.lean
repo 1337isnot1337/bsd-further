@@ -58,13 +58,4 @@ theorem chainBonus_sq (p q : Probe v)
   simp only [one_mul]
   rfl
 
-variable {d c} [GradedEI.{u}]
-
-theorem EBase.grade_bonus (hd : d.EBase) (hc : d.ChainReg c) (h : (d.grade c).EIGood e)
-    : (d.grade c).HasBonus e (d.chainBonus c) := by
-  have base i : (d.layerD c i).EBase := ⟨hd.interval (hc.lo i), hc.hi i⟩
-  rw [chainBonus_eq]
-  intro ι _ f hf
-  exact GradedEI.bonus (d := d.layerD c) (w := fun _ => ⟨1, one_pos⟩) base h hf
-
 end OAI.NumberTheory.BSD.RADCOM.Deg

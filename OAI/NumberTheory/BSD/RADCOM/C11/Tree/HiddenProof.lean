@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenEI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferEI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ProductSystem
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.World.TestPD
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 
 /-!
 # EI survives nested tight splittings
@@ -320,7 +320,7 @@ Untyped choices of carriers, no rehost links required: use `Tree.isom`
 along reframings. The SESs are in the scalar chart at the trace test,
 equivalently simultaneously at all PSD tests.
 -/
-public theorem grade [GradedEI.{1}]
+public theorem grade
     {C : Sheet} [C.Length] [C.Complete]
     {S : Shell C} {b : Blocks} {v : Dims b} {c : Chart S (Form v)} {A : S.F} {ι : Type} [Fintype ι]
     (F : ι → S.F)
@@ -336,7 +336,7 @@ public theorem grade [GradedEI.{1}]
   have q : (c.latProd F).Ineq e :=
     (hf.ineq _).mp (by
       rw [one_smul]
-      exact GradedEI.grade good.toEBase good.ineq hr)
+      exact Deg.ineq_grade good.toEBase hr good.ineq)
   refine ⟨q, fun X hx sm => ⟨?_, hf.eClosed.mp (good.closed_grade hr)⟩⟩
   have base (i) : (c.lat (F i)).EBase :=
     ⟨(hc.law (t.ok i)).comap Subtype.val rfl (fun _ _ => rfl) (fun _ _ => rfl), hc.full (t.ok i)⟩

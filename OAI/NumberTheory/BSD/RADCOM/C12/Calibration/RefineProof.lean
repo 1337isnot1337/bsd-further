@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Refine
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotLift
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotAction
@@ -24,7 +24,7 @@ variable
   {I : Type} [Fintype I]
   {c : CalBase D a I (ZSeq G ι)} {s : ZSeq G ι → ℍ} {p : c.Packs F L}
 
-variable [FreeUl U] [Pack.Theory.{1}]
+variable [FreeUl U]
 
 private theorem closed_graph (P : Pack F L) : EndClosed (P.Graph P) :=
   ⟨Pack.Graph.closed P P, fun f g _ => f.sub g, fun f g => f.comp g⟩

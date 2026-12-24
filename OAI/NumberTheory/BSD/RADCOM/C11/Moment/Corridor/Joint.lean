@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.StageFrame
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.MatrixChart
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.TestPD
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.SumEnergy
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.GradeEI
@@ -49,7 +48,7 @@ theorem plus_cost {a b : ℝ} (ha : A.cost ≤ (a : EReal)) (hb : B'.cost ≤ (b
   exact le_trans ((A.valid.chart_law 1 zero_le_one).energy_plus (A.feas ha) (B'.feas hb)).le
     (add_le_add ha hb)
 
-theorem ei [GradedEI.{1}] {X : Form v} (hX : X.PD) (hs : (A.lat.test X).Small)
+theorem ei {X : Form v} (hX : X.PD) (hs : (A.lat.test X).Small)
     : A.lat.EI (A.gr.rk • s.e) := by
   rw [A.rk]
   apply Deg.ei_gradeFil A.chain _ A.filters (Deg.Same.refl _) hX hs
@@ -103,7 +102,7 @@ variable [D.Length] [F.PP] [F.LengthPreserving]
 theorem Joint.tendsto_rk (a : r.Joint) : Tendsto (fun i => (a.A i).gr.rk) u (𝓝 a.obj.rk) :=
   a.ends.full.len
 
-theorem Joint.eiNet [GradedEI.{1}] (a : r.Joint) (h : r.Valid)
+theorem Joint.eiNet (a : r.Joint) (h : r.Valid)
     : Deg.EINet u (fun i => (a.A i).lat) (fun i => (a.A i).gr.rk • (r.s i).e) (a.obj.rk • r.e) := by
   have ht := a.tendsto_rk.smul h.e_lim
   obtain ⟨b, hb⟩ := a.bdd
@@ -117,7 +116,7 @@ theorem Joint.eiNet [GradedEI.{1}] (a : r.Joint) (h : r.Valid)
   filter_upwards [hb,he,hc] with i hcost hei hbound
   exact (Deg.Ineq.bound_of_pd hei.ineq hei.toEBase zero_lt_one (one_smul ℝ _).le hcost).mono hbound
 
-theorem Joint.matrixNet [GradedEI.{1}] (a : r.Joint) (h : r.Valid)
+theorem Joint.matrixNet (a : r.Joint) (h : r.Valid)
     : Deg.MatrixNet u (fun i => (a.A i).D) (fun i => (a.A i).gr) where
   host := .of_forall fun _ _ hx => Stage.Frame.host _ hx
   eiNet := ⟨_, _, a.eiNet h⟩
@@ -129,7 +128,7 @@ structure Limit (r : Corridor F v) where
 
 variable [D.Complete]
 
-theorem Valid.limit [GradedEI.{1}] [Deg.MatrixLimitService.{0}] [FreeUl u] (h : r.Valid)
+theorem Valid.limit [FreeUl u] (h : r.Valid)
     : Nonempty r.Limit := by
   have ex (a : r.Joint) := (a.matrixNet h).exists_relax a.ends
   choose d hd using ex

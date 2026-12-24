@@ -36,7 +36,7 @@ variable {I : Type} [Fintype I]
 namespace Moment
 namespace EvalHyp
 
-variable [Chart.FreeTheory] [C.Ab] {P : GaugeOp W I}
+variable [C.Ab] {P : GaugeOp W I}
   {d : Chart W.columnShell ℝ} (h : EvalHyp P d)
 include h
 
@@ -139,8 +139,6 @@ private def full (reg : W.Col → C.Cut → Prop) : Ribbon C W.columnShell.Free 
   f := (raw r P).f
   g := (raw r P).g
 
-variable [Chart.FreeTheory]
-
 private theorem exact_full {d : Chart W.columnShell ℝ} (h : EvalHyp P d) :
     (full r P d.Reg).Exact d.free := by
   have col (ι : Type) [Finite ι] : ∀ i, (W.colsStack ι).part i = W := fun _ => rfl
@@ -211,7 +209,7 @@ end BuildEvaluator
 
 open BuildEvaluator
 
-theorem evaluate [PathFacts] [Chart.FreeTheory] [C.Ab] [C.Length] [C.Complete]
+theorem evaluate [PathFacts] [C.Ab] [C.Length] [C.Complete]
     [DecidableEq I] [DecidableEq Γ] {A p q} {c : Incidence A p q} {B T}
     (r : Realization c B T) (hs : T.IsSymm) (P : GaugeOp W I)
     (reg : W.Col → C.Cut → Prop) :

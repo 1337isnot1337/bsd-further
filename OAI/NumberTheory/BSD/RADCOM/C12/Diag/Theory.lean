@@ -372,12 +372,4 @@ attribute [instance]
   Family.lawsStable
   Family.lawsTotal
 
-class Theory : Prop where
-  family [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here]
-    (F : W.Strong V) (L : Joint U V D) : Family F L
-
-attribute [instance] Theory.family
-
-
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

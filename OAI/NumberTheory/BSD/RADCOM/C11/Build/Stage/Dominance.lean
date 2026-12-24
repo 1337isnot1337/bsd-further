@@ -68,12 +68,10 @@ def mixLaw (n : ℕ) (a b : SLaw) : SLaw := (((a + b.scale n).dilate 2).scale (1
 namespace Sample.Valid
 
 variable
-  [C.Ab] [C.Biexact] [C.PureRects] [C.Compatible KB] [Chart.FreeTheory]
-  [GradedEI.{1}]
+  [C.Ab] [C.Biexact] [C.PureRects] [C.Compatible KB]
   {s : Sample C β} (h : s.Valid)
   (p : I → PProbe) (A : (s.gr.word I).Col)
 
-omit [Chart.FreeTheory] [GradedEI] in
 private theorem tail_term (z d g t b m : ℝ) (hz : 0 ≤ z) (hle : z ≤ b * m)
     : d - 2 * t * z ≤ d + z * -g - t * z + b * (m * max (g - t) 0) := by
   have : z * (g - t) ≤ b * m * max (g - t) 0 :=

@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Unary
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.GradeEI
@@ -74,15 +73,13 @@ namespace Sample.Valid
 
 variable
   {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.Complete] [C.Linear KB] [C.Ab]
-  [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB] [Chart.FreeTheory]
+  [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB]
   {s : Sample C β} (h : s.Valid)
 include h
 
 theorem unc_iso : s.unc.Isolated s.ue := fun {_ _ _ _} q B x i hx => (h.isolated_ue q B x i hx).le
 
 theorem cen_iso : s.cen.Isolated s.ce := fun {_ _ _ _} q B x i hx => (h.isolated_ce q B x i hx).le
-
-variable [GradedEI.{1}]
 
 theorem unc : s.unc.WithEI s.e where
   toLaw := h.law_unc
@@ -112,7 +109,7 @@ namespace Sample.Valid
 
 variable
   {β : Beta} {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.Complete] [C.Linear KB] [C.Ab]
-  [C.Biexact] [C.PureRects] [C.ProductLength] [Chart.FreeTheory]
+  [C.Biexact] [C.PureRects] [C.ProductLength]
   {s : Sample C β} (h : s.Valid)
   {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
 include h

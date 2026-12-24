@@ -57,7 +57,7 @@ theorem wind_center' (ha : 0 < a)
 
 section repeatVol
 
-variable {G : QGroup} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} (S : Sky G a) [S.Laws]
 
 private theorem center_copy {d : HMat Axes} (hd : d.PosDef)
     : S.center 0 (d.select (Prod.fst : Leaves a → Axes)) = copies a * d.det ^ a := by

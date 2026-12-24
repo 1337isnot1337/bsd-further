@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputTask
+public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Input
+public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Cover
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Walls
@@ -310,13 +311,11 @@ theorem specs [T.Levels] : T.CouplingSpecs c S.sigma where
 end Sites
 end MakeInput
 
-public theorem couplingInputTheory
-    [LitMult.Arithmetic] : CouplingInputTheory where
-  input T _ _ _ := {
-    exists_specs c := by
-      obtain ⟨pt, inj, zero, neg, tors⟩ := (c.curve T.E).exists_sites KB
-      let S : MakeInput.Sites T c := ⟨pt, inj, zero, neg, tors⟩
-      exact ⟨_, S.specs⟩
-  }
+public theorem couplingInput [LitMult.Arithmetic] (T : Tower) [T.Levels] [T.Bridge] :
+    T.CouplingInput where
+  exists_specs c := by
+    obtain ⟨pt, inj, zero, neg, tors⟩ := (c.curve T.E).exists_sites KB
+    let S : MakeInput.Sites T c := ⟨pt, inj, zero, neg, tors⟩
+    exact ⟨_, S.specs⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C05

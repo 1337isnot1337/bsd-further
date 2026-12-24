@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C12.Nearest.Limit
@@ -73,7 +73,7 @@ private theorem close_cylinder
   simpa only [D_deg, hy.eq, neg_zero, zero_add] using
     hy.reg.bundle.good.feasible.pinCost_le_d1 (X.full * xs j) t hy.reg
 
-public theorem outDescent_const [FreeUl U] [Pack.Theory.{u}] (δ : J.Const) (L : Joint U V D)
+public theorem outDescent_const [FreeUl U] (δ : J.Const) (L : Joint U V D)
     : OutDescent δ.toStrong L where
   wit {P Q x} hp hq hpos hx h := by
     refine hq.closed.closure_subset ?_

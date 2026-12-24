@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.RawProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TiltProof
@@ -41,7 +41,7 @@ theorem complete (L : Ultra U W V) : Complete L := by
   exact { formComplete := this, torComplete := V.torComplete }
 
 omit [UPTheory] in
-public theorem theory [Envelope.Available] [FreeReplacement] [ChartTheory] : Theory.{u} where
+public theorem theory [Envelope.Available] [FreeReplacement] : Theory.{u} where
   complete := complete
   exists_limit U _ W _ := by
     obtain ⟨V, _, _, _, ⟨L⟩⟩ := Ultra.exists_ultra U W

@@ -31,7 +31,7 @@ variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {f : D.G.Arr} {x y : D.G.Cut}
 
-variable [Pack.Laws F L] [Graph.Laws F L] [ChartTheory]
+variable [Pack.Laws F L] [Graph.Laws F L]
 
 section Neutral
 

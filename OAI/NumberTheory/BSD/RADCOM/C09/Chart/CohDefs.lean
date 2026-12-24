@@ -58,17 +58,4 @@ theorem shapes_move : W.shapes.move = W.transport := rfl
 @[simp]
 theorem shellBox_box : W.shellBox.box = ((· * ·) : W.C.Ob → _ → _) := rfl
 
-class ChartTheory : Prop where
-  chart_law (W : Coh) [W.Strict] : W.chart.Law
-  chart_full (W : Coh) [W.Strict] : W.chart.Full W.shapes
-  chart_closed (W : Coh) [W.Strict] [W.Metric] : W.chart.Closed
-  chart_monoidal (W : Coh) [W.Strict] : W.chart.Monoidal W.shellBox (1 : W.C.Ob)
-  chart_integral (W : Coh) [W.Strict] {A B g} : W.chart.Integral A B g ↔ W.Integral A B g
-  chart_tight (W : Coh) [W.Strict] {A B g}
-    : W.chart.Tight A B g ↔ W.Integral A B g ∧ W.Saturated B (W.lift A B g).im
-  chart_isom_eq (W : Coh) [W.Strict] {A B} : W.chart.Isom A B (W.η.ob A).id → A = B
-
-export ChartTheory
-  (chart_law chart_full chart_closed chart_monoidal chart_integral chart_tight chart_isom_eq)
-
 end OAI.NumberTheory.BSD.RADCOM.Coh
