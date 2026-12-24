@@ -40,42 +40,37 @@ variable {i : ∀ n, A n →ₗ[R] B n} {p : ∀ n, B n →ₗ[R] C n} {δ : ∀
 variable {i' : ∀ n, A' n →ₗ[R] B' n} {p' : ∀ n, B' n →ₗ[R] C' n}
 variable {δ' : ∀ n, C' n →ₗ[R] A' (n+1)}
 
-lemma exact_transport {M N P M' N' P' : Type*} [Zero P] [Zero P']
-    {f : M → N} {g : N → P} {f' : M' → N'} {g' : N' → P'} (h : Exact f g)
-    {a : M → M'} {b : N → N'} {c : P → P'}
-    (ha : Surjective a) (hb : Surjective b) (hc : Injective c)
-    (hf : ∀ x, f' (a x) = b (f x)) (hg : ∀ y, g' (b y) = c (g y))
-    (hz : c 0 = 0) : Exact f' g' := by
-  intro y'
-  constructor
-  · obtain ⟨y,rfl⟩ := hb y'
-    rw [hg, ← hz, hc.eq_iff, h]
-    rintro ⟨x,rfl⟩
-    exact ⟨_,hf x⟩
-  · rintro ⟨x',rfl⟩
-    obtain ⟨x,rfl⟩ := ha x'
-    rw [hf,hg,(h _).mpr ⟨x,rfl⟩,hz]
-
-lemma inj_transport {M N M' N' : Type*} {f : M → N} {f' : M' → N'} (h : Injective f)
-    {a : M → M'} {b : N → N'} (ha : Surjective a) (hb : Injective b)
-    (hf : ∀ x, f' (a x) = b (f x)) : Injective f' := by
-  intro x' y' he
-  obtain ⟨x,rfl⟩ := ha x'
-  obtain ⟨y,rfl⟩ := ha y'
-  rw [hf,hf] at he
-  exact congrArg a (h (hb he))
-
+/--
+A long exact sequence can be transported along termwise linear isomorphisms
+commuting with the maps. Each exactness condition is Mathlib's
+`Function.Exact.of_ladder_linearEquiv_of_exact` for the corresponding commutative ladder.
+-/
 lemma LES.transport (h : LES i p δ)
     (a : ∀ n, A n →ₗ[R] A' n) (b : ∀ n, B n →ₗ[R] B' n) (c : ∀ n, C n →ₗ[R] C' n)
     (ha : ∀ n, Bijective (a n)) (hb : ∀ n, Bijective (b n)) (hc : ∀ n, Bijective (c n))
     (hi : ∀ n x, i' n (a n x) = b n (i n x))
     (hp : ∀ n x, p' n (b n x) = c n (p n x))
     (hd : ∀ n x, δ' n (c n x) = a (n+1) (δ n x)) :
-    LES i' p' δ' where
-  inj_zero := inj_transport h.inj_zero (ha _).2 (hb _).1 (hi _)
-  exact_b n := exact_transport (h.exact_b n) (ha _).2 (hb _).2 (hc _).1 (hi n) (hp n) (map_zero _)
-  exact_c n := exact_transport (h.exact_c n) (hb _).2 (hc _).2 (ha _).1 (hp n) (hd n) (map_zero _)
-  exact_a n := exact_transport (h.exact_a n) (hc _).2 (ha _).2 (hb _).1 (hd n) (hi _) (map_zero _)
+    LES i' p' δ' := by
+  let a' n := LinearEquiv.ofBijective (a n) (ha n)
+  let b' n := LinearEquiv.ofBijective (b n) (hb n)
+  let c' n := LinearEquiv.ofBijective (c n) (hc n)
+  -- The three commuting squares of the ladder.
+  have si (n) : i' n ∘ₗ (a' n).toLinearMap = (b' n).toLinearMap ∘ₗ i n := LinearMap.ext (hi n)
+  have sp (n) : p' n ∘ₗ (b' n).toLinearMap = (c' n).toLinearMap ∘ₗ p n := LinearMap.ext (hp n)
+  have sd (n) : δ' n ∘ₗ (c' n).toLinearMap = (a' (n+1)).toLinearMap ∘ₗ δ n :=
+    LinearMap.ext (hd n)
+  refine ⟨?_, fun n => ?_, fun n => ?_, fun n => ?_⟩
+  · -- `i' 0 = b 0 ∘ i 0 ∘ (a 0)⁻¹` is a composite of injective maps.
+    have e (y : A' 0) : i' 0 y = b 0 (i 0 ((a' 0).symm y)) := by
+      rw [← hi 0]
+      exact congrArg (i' 0) ((a' 0).apply_symm_apply y).symm
+    intro y y' hy
+    rw [e, e] at hy
+    exact (a' 0).symm.injective (h.inj_zero ((hb 0).1 hy))
+  · exact Exact.of_ladder_linearEquiv_of_exact (si n) (sp n) (h.exact_b n)
+  · exact Exact.of_ladder_linearEquiv_of_exact (sp n) (sd n) (h.exact_c n)
+  · exact Exact.of_ladder_linearEquiv_of_exact (sd n) (si (n+1)) (h.exact_a n)
 
 end
 
