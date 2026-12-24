@@ -138,22 +138,22 @@ private theorem thickness (l : Large C d) (g : D.Good)
     exact le_trans (b B (width d))
       (mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg g.pos.le B.vol_nonneg))
 
-/--
-Low slot B and duration coefficient chosen before second prime q,
-and high slot A after.
--/
-theorem Large.pair (l : Large C d) (g : D.Good) (hn : 0 < n)
-    : ∃ B ρ,
-      Trim D d n B ∧ 0 < ρ ∧ ρ ≤ 0.0001
-        ∧ ∀ q ∈ D.primes, ∃ A, Trim D d (q.val * n) A ∧ Link D q (ρ * logPrime q) A B := by
+/-- One duration for every frequency above a fixed positive floor. -/
+theorem Large.uniformPair (l : Large C d) (g : D.Good) {N : ℝ} (floor : 0 < N) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 0.0001 ∧ ∀ n : ℝ, N ≤ n →
+      ∃ B, Trim D d n B ∧ ∀ q ∈ D.primes, ∃ A,
+        Trim D d (q.val * n) A ∧ Link D q (ρ * logPrime q) A B := by
   obtain ⟨H, h, t⟩ := thickness l g
+  let ρ := min (0.1 * N * H) 0.0001
+  have rp : 0 < ρ := lt_min (by positivity) (by norm_num)
+  refine ⟨ρ, rp, min_le_right .., ?_⟩
+  intro n hN
+  have hn := floor.trans_le hN
   let B : Box := ⟨Band.ofEll (Real.log n) ell ep es, H, h.le⟩
   have bh : B.h = H := rfl
   have be : B.ell = ell := Band.ell_ofEll _ _ ep es
   have bn : B.nuLo = n := Real.exp_log hn
-  let ρ := min (0.1 * n * H) 0.0001
-  have rp : 0 < ρ := lt_min (by positivity) (by norm_num)
-  refine ⟨B, ρ, t bn be h le_rfl, rp, min_le_right .., ?_⟩
+  refine ⟨B, t bn be h le_rfl, ?_⟩
   intro q hq
   let A : Box := ⟨B.band.translate (logPrime q), 0.9 * H, by positivity⟩
   have ah : A.h = 0.9 * H := rfl
@@ -170,8 +170,19 @@ theorem Large.pair (l : Large C d) (g : D.Good) (hn : 0 < n)
     ?_
   ⟩
   · rw [an, bn, min_eq_right (by nlinarith), ah, bh]
-    apply le_trans (mul_le_mul_of_nonneg_right (min_le_left ..) (logPrime_pos _).le)
+    have upper : ρ ≤ 0.1 * n * H :=
+      (min_le_left ..).trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hN (by norm_num)) h.le)
+    apply le_trans (mul_le_mul_of_nonneg_right upper (logPrime_pos _).le)
     exact le_of_eq (by ring)
   · rw [Box.mass, Box.mass, ae, be, ah, bh, mul_assoc]
+
+theorem Large.pair (l : Large C d) (g : D.Good) (hn : 0 < n)
+    : ∃ B ρ,
+      Trim D d n B ∧ 0 < ρ ∧ ρ ≤ 0.0001
+        ∧ ∀ q ∈ D.primes, ∃ A, Trim D d (q.val * n) A ∧ Link D q (ρ * logPrime q) A B := by
+  obtain ⟨ρ, rp, rs, u⟩ := l.uniformPair g hn
+  obtain ⟨B, t, k⟩ := u n le_rfl
+  exact ⟨B, ρ, t, rp, rs, k⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Compare
