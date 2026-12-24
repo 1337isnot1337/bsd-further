@@ -33,16 +33,16 @@ theorem ofNat (n : ℕ) [n.AtLeastTwo] : RatReal ofNat(n) := natCast n
 
 variable {x y : ℝ}
 
-theorem neg (hx : RatReal x) : RatReal (-x) :=
-  let ⟨a, ha⟩ := hx
-  ⟨-a, by rw [Rat.cast_neg, ha]⟩
+theorem neg (hx : RatReal x) : RatReal (-x) := by
+  obtain ⟨a, rfl⟩ := hx
+  exact ⟨-a, Rat.cast_neg a⟩
 
 @[simp]
 theorem neg_iff : RatReal (-x) ↔ RatReal x := by exact ⟨fun h => neg_neg x ▸ h.neg, neg⟩
 
-theorem inv (hx : RatReal x) : RatReal x⁻¹ :=
-  let ⟨a, ha⟩ := hx
-  ⟨a⁻¹, by rw [Rat.cast_inv, ha]⟩
+theorem inv (hx : RatReal x) : RatReal x⁻¹ := by
+  obtain ⟨a, rfl⟩ := hx
+  exact ⟨a⁻¹, Rat.cast_inv a⟩
 
 @[simp]
 theorem inv_iff : RatReal x⁻¹ ↔ RatReal x := by exact ⟨fun h => inv_inv x ▸ h.inv, inv⟩
@@ -73,9 +73,8 @@ theorem div (hx : RatReal x) (hy : RatReal y) : RatReal (x / y) := by
 
 @[simp]
 theorem pow (hx : RatReal x) (n : ℕ) : RatReal (x ^ n) := by
-  induction n with
-  | zero => rw [pow_zero]; exact one
-  | succ n ih => rw [pow_succ]; exact ih.mul hx
+  obtain ⟨a, rfl⟩ := hx
+  exact ⟨a ^ n, map_pow (Rat.castHom ℝ) a n⟩
 
 @[simp]
 theorem max (hx : RatReal x) (hy : RatReal y) : RatReal (max x y) := by
