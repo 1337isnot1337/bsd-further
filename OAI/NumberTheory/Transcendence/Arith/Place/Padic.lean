@@ -80,14 +80,17 @@ theorem exists_common_principal_pow (K : Type*) [Field K] [NumberField K]
 
 open IsDedekindDomain
 
-lemma abv_of_span_eq_pow (v : FinPlace K) {x : 𝓞 K} {n : ℕ}
+/-- If `(x) = v ^ n`, then `|x|_v ^ deg v = N(v) ^ (-n)`. -/
+lemma abv_pow_deg_of_span_eq_pow (v : FinPlace K) {x : 𝓞 K} {n : ℕ}
     (h : Ideal.span {x} = v.asIdeal ^ n) :
-    v.abv x = (v.step ^ n)⁻¹ := by
+    v.abv x ^ v.deg = ((v.asIdeal.absNorm : ℝ) ^ n)⁻¹ := by
   have hx : x ≠ 0 :=
     mt Ideal.span_singleton_eq_bot.mpr (h.symm ▸ pow_ne_zero _ v.ne_bot)
-  rw [← zpow_natCast, ← zpow_neg, abv_eq_step_zpow_iff, RingOfIntegers.coe_eq_algebraMap,
-    HeightOneSpectrum.valuation_of_algebraMap, v.intValuation_eq_exp_neg_multiplicity hx,
-    h, multiplicity_pow_self v.ne_bot v.irreducible.not_isUnit]
+  have hv : v.valuation K x = WithZero.exp (-(n : ℤ)) := by
+    rw [RingOfIntegers.coe_eq_algebraMap,
+      HeightOneSpectrum.valuation_of_algebraMap, v.intValuation_eq_exp_neg_multiplicity hx,
+      h, multiplicity_pow_self v.ne_bot v.irreducible.not_isUnit]
+  rw [v.abv_pow_deg_of_valuation hv, zpow_neg, zpow_natCast]
 
 lemma abv_of_span_eq_pow_ne {v w : FinPlace K} {x : 𝓞 K} {n : ℕ}
     (h : Ideal.span {x} = v.asIdeal ^ n) (hw : w ≠ v) :
@@ -109,22 +112,17 @@ lemma card_fiber (F : Type*) [NormedField F] [NormedAlgebra ℚ_[p] F]
     (RingHom.charZero_iff (algebraMap ℚ_[p] F).injective).mp inferInstance
   obtain ⟨n, hn, h⟩ := FinPlace.exists_common_principal_pow K
   obtain ⟨x, hx⟩ := h v.val
+  have hx0 : x ≠ 0 :=
+    mt Ideal.span_singleton_eq_bot.mpr (hx.symm ▸ pow_ne_zero _ v.val.ne_bot)
   have hp : ‖(p : F)‖ = (p : ℝ)⁻¹ := by
     rw [← map_natCast (algebraMap ℚ_[p] F), norm_algebraMap', Padic.norm_p]
   have hq : ‖(v.val.asIdeal.absNorm : F)‖ = (v.val.asIdeal.absNorm : ℝ)⁻¹ := by
     rw [v.val.absNorm_eq, v.property, Nat.cast_pow, Nat.cast_pow, norm_pow, hp, inv_pow]
-  have hz (z : ℤ) : ‖(z : F)‖ = ‖(z.natAbs : F)‖ := by
-    rcases Int.natAbs_eq z with h | h
-    · exact congrArg norm (by conv => lhs; rw [h, Int.cast_natCast])
-    · calc ‖(z : F)‖ = ‖-(z.natAbs : F)‖ := congrArg norm (by
-              conv => lhs; rw [h, Int.cast_neg, Int.cast_natCast])
-           _ = _ := norm_neg _
   rw [Nat.card_eq_fintype_card]
   refine (pow_right_strictAnti₀ (a := v.val.abv x) ?_ ?_).injective ?_
-  · rw [v.val.abv_of_span_eq_pow hx]
-    exact inv_pos.mpr (pow_pos v.val.step_pos n)
-  · rw [v.val.abv_of_span_eq_pow hx]
-    exact inv_lt_one_of_one_lt₀ (one_lt_pow₀ v.val.one_lt_step hn.ne')
+  · exact v.val.abv.pos (by exact_mod_cast hx0)
+  · rw [FinPlace.abv_lt_one_iff, ← Ideal.span_singleton_le_iff_mem, hx]
+    exact Ideal.pow_le_self hn.ne'
   calc
     _ = ∏ _ : {σ : K →+* F // ofHom p σ = v}, v.val.abv x := by simp
     _ = ∏ σ : K →+* F, ‖σ x‖ := by
@@ -140,9 +138,8 @@ lemma card_fiber (F : Type*) [NormedField F] [NormedAlgebra ℚ_[p] F]
         ← Equiv.prod_comp (RingHom.equivRatAlgHom K F)]
       rfl
     _ = _ := by
-      rw [← Algebra.coe_norm_int, map_intCast, hz, ← Ideal.absNorm_span_singleton, hx, map_pow,
-        Nat.cast_pow, norm_pow, hq, v.val.abv_of_span_eq_pow hx, inv_pow, inv_pow,
-        ← v.val.step_pow_deg, ← pow_mul, ← pow_mul, mul_comm]
+      rw [← Algebra.coe_norm_int, map_intCast, ← norm_natAbs, ← Ideal.absNorm_span_singleton, hx,
+        map_pow, Nat.cast_pow, norm_pow, hq, v.val.abv_pow_deg_of_span_eq_pow hx, inv_pow]
 
 end PPlace
 
