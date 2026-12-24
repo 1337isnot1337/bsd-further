@@ -67,8 +67,8 @@ initialize registerBuiltinAttribute {
 
 structure Frame where
   rules : Rules := {}
-  /-- Proofs found so far, by probe and point expression. -/
-  cache : Std.HashMap (Expr × Expr) Expr := {}
+  /-- Proofs by probe and point expression. A `none` entry marks a goal being solved. -/
+  cache : Std.HashMap (Expr × Expr) (Option Expr) := {}
 
 abbrev M := StateT Frame MetaM
 
@@ -146,6 +146,7 @@ def apply? (goal body h : Expr) (binders extra : Nat) : MetaM (Option (Expr × A
       if p.getAppFn.isMVar then withDefault <| isDefEq t goal
       else unifyArgs p ((body.getBoundedAppFn extra).instantiate1 x)
     unless ok do return none
+    -- A rule such as `Legal (fun (I : Obj) [Testable I] => @op I)` may need an instance.
     for p in ps ++ xs do
       unless ← p.mvarId!.isAssigned do
         let t ← instantiateMVars (← inferType p)
@@ -154,6 +155,8 @@ def apply? (goal body h : Expr) (binders extra : Nat) : MetaM (Option (Expr × A
             trace[NSA.legal] "instance not found ({h}):{indentExpr t}"
             return none
           unless ← isDefEq p inst do return none
+    -- An unused binder leaves no family to pass to Plot.app. Try the next rule.
+    if ← xs.anyM (fun x => return !(← x.mvarId!.isAssigned)) then return none
     -- Apply `h` to the families and to the remaining arguments.
     let mut pf ← instantiateMVars (mkAppN h ps)
     let mut premises := ps
@@ -203,9 +206,15 @@ where
     if isPlot goal then
       let i := goal.getArg! 0
       let body ← canon i (mkApp goal.appArg! (.bvar 0))
-      let pf ← (← get).cache[(i, body)]?.getDM <| solvePlot (mkApp goal.appFn! (fam i body)) i body
+      let key := (i, body)
+      if let some cached := (← get).cache[key]? then
+        let some pf := cached | throwError "cycle in legality rules:{indentExpr goal}"
+        expect goal pf
+        return pf
+      modify fun s => { s with cache := s.cache.insert key none }
+      let pf ← solvePlot (mkApp goal.appFn! (fam i body)) i body
       expect goal pf
-      modify fun s => { s with cache := s.cache.insert (i, body) pf }
+      modify fun s => { s with cache := s.cache.insert key (some pf) }
       return pf
     let t := goal.getForallBody.consumeMData
     if isLegal t || isPlot t then return ← underBinders run goal
@@ -223,7 +232,10 @@ partial def solvePlot (goal i body : Expr) : M Expr := do
   let mut eta := body.isLambda
   if let some k := getKey? body then
     let find (s : Rules) := (s.find? k).getD []
-    for r in find (← get).rules ++ find (ext.getState (← getEnv)) do
+    let env ← getEnv
+    for r in find (← get).rules ++ find (ext.getState env) do
+      if let .const c _ := r.proof then
+        unless env.contains c do continue
       if r.arity > n then eta := true
       else
         let h ← if let .const c _ := r.proof then mkConstWithFreshMVarLevels c else pure r.proof

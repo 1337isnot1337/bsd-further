@@ -67,15 +67,21 @@ Prove `Brief b x`, or `BriefArrow b f` field by field, by repeating these steps:
 * split a `★` term into the data it captures;
 * open the head of `x`, see `briefOpen`.
 
-`brief [h, ...]` adds the terms `h, ...` as hypotheses. Tag a definition's `Brief` theorem with
-`@[brief]` if goals keep unfolding that definition.
+`brief [h, ...]` adds the terms `h, ...` as hypotheses. When lowering the budget,
+the search follows the first edge it finds. Supply the proof at the desired budget
+explicitly if several edges are available.
+
+Transfer of `★` terms and `opack` can expand a term past an available `Brief` hypothesis.
+For a captured arrow `A ⟶ᵢ B`, supply proofs for `A` and `B` too, or prove a lemma with
+the objects as variables. Tag a definition's `Brief` theorem with `@[brief]` if goals
+keep unfolding that definition.
 -/
 scoped syntax (name := briefTac) &"brief" (" [" term,* "]")? : tactic
 macro_rules
   | `(tactic| brief [$hs,*]) => do
     let hs ← hs.getElems.mapM fun h => `(tactic| have := $h)
     `(tactic| (($[$hs];*); brief))
-  | `(tactic| brief) => `(tactic| first
+  | `(tactic| brief) => `(tactic| next => first
       | with_reducible assumption
       | (try refine BriefArrow.mk ?_ ?_ ?_) <;>
         repeat' first
