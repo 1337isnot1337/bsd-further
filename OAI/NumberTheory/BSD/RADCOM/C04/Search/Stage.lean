@@ -79,8 +79,6 @@ lemma pays : Rent S.rent (S.b - S.a) :=
 lemma width : S.b - S.a ≤ 2 * log k := by
   linarith only [S.hi, S.lo]
 
-lemma root_nonneg : 0 ≤ S.root := S.pays.diff_nonneg Step.full_valid
-
 lemma root_le : S.root ≤ S.b - S.a := by
   apply (S.pays.cap Step.full_valid).trans
   rw [Step.full_rank, S.one, mul_one]
