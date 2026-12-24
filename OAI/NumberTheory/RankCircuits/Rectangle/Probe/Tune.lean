@@ -50,17 +50,7 @@ lemma pay_row {t w} (att : Attest C v t w) (x : C.Ω → ι → ℤ) (r)
     Pays C v t (.probe h R.label (P.tone x r)) (R.c.mu * P.μ) := by
   rw [R.heard, tone_smul, map_natCast, hit_p] at pHit
   rw [R.heard, tone_smul, hit_teich P.teich P.teich_norm, zero_sub] at uHit
-  intro z
-  refine (att.add_probe z h R.label _ P.μ 0 (R.label.k-1) (Nat.sub_le ..)
-    (fun _ _ => by simpa using P.μ_pos.le) (by simpa only [sub_zero]) (by simpa)).trans
-      (add_le_add le_rfl ?_)
-  rw [mul_zero, add_zero]
-  calc
-    _ ≤ _ * (R.c.mu * P.μ) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (slab_est R.E R.c)
-        P.μ_pos.le) (by positivity)
-    _ ≤ _ := mul_le_of_le_one_left (mul_nonneg R.c.mu_pos.le P.μ_pos.le)
-      (by exact_mod_cast show R.label.k - (R.label.k - 1) ≤ 1 by omega)
+  exact att.pay_level P.μ_pos.le (slab_est R.E R.c) pHit uHit
 
 variable (h v) in
 /-- A price per probe row: every row probe that both test hits allow costs at most `κ * P.μ`
