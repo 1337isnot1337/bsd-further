@@ -34,6 +34,7 @@ lemma total (f : Nat.Primes → G) (p) :
 
 variable {f : Nat.Primes → G} {t : Nat.Primes → H}
 
+omit [Fintype G] in
 private lemma fiber_card (r : H →* G) (hr : Function.Surjective r) (g : G) :
     (Finset.univ.filter fun h => r h = g).card = Nat.card r.ker := by
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]

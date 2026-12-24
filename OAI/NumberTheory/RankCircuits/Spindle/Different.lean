@@ -84,7 +84,7 @@ private lemma flag_expansion (s : Finset G) (y : T) :
     obtain ⟨x, w, rfl⟩ := P.div_beta (j, h) y
     obtain ⟨a, z, rfl⟩ := ih w
     have first : P.flag j (insert h s) h = 1 := by
-      rw [flag, Finset.filter_insert, if_neg (lt_irrefl _),
+      rw [flag, Finset.filter_insert, ite_eq_right (lt_irrefl _),
         Finset.filter_false_of_mem (fun τ ht => (lt τ ht).not_gt), Finset.prod_empty]
     refine ⟨Function.update a h x, z, ?_⟩
     rw [Finset.sum_insert nh, first, one_mul, Function.update_self, Finset.prod_insert nh,
@@ -93,7 +93,7 @@ private lemma flag_expansion (s : Finset G) (y : T) :
     apply Finset.sum_congr rfl
     intro τ ht
     have skip : h ∉ s.filter (· < τ) := by simp [nh]
-    simp only [flag, Finset.filter_insert, if_pos (lt τ ht), Finset.prod_insert skip,
+    simp only [flag, Finset.filter_insert, ite_eq_left (lt τ ht), Finset.prod_insert skip,
       Function.update_of_ne (lt τ ht).ne', mul_assoc]
 
 private lemma flag_discr :
