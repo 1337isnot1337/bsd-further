@@ -58,9 +58,6 @@ def equivProd : Z G ≃ᵢ ℝ × G where
   toEquiv := equivProdAux
   isometry_toFun := fun _ _ ↦ rfl
 
-@[simp] lemma equivProd_apply (z : Z G) : equivProd z = (z.t, z.g) := rfl
-@[simp] lemma equivProd_symm_apply (p : ℝ × G) : equivProd.symm p = mk p.1 p.2 := rfl
-
 instance : ProperSpace (Z G) :=
   LipschitzWith.properSpace (f := equivProd) equivProd.toHomeomorph.isProperMap
     equivProd.isometry.lipschitzWith

@@ -104,9 +104,6 @@ theorem dawn_pi : (pi u).dawn (P := P) = ∑ i, (u i).dawn.pull (fun t => t i) :
   simp [dawn, pi, reveals_pi _ (fun i => (u i).s)]
   rfl
 
-@[simp]
-theorem code_pi (p) (i) : (pi u).code p i = (u i).code (p i) := rfl
-
 theorem reveals_shift (c : Ctx α) (s : c.I → ℝ) (d : ℝ)
     : c.reveals (P := P) (fun i => s i + d) = (c.reveals s).shift d := by
   simp [Ctx.reveals]

@@ -31,10 +31,6 @@ lemma subdegree_restrict (d : Deg L V) (p) : (d.restrict p).Subdegree d :=
 
 namespace Subdegree
 
-lemma trans {d' : Deg L V} (h : d.Subdegree e) (g : e.Subdegree d') :
-    d.Subdegree d' :=
-  ⟨fun {_} hx => g.reg (h.reg hx), fun {_} hx => (h.eq hx).trans (g.eq (h.reg hx))⟩
-
 lemma plus [Add V] (h : d.Subdegree e) (f : L → V) :
     (d.plus f).Subdegree (e.plus f) :=
   ⟨h.reg, fun {_} hx => congrArg (· + _) (h.eq hx)⟩
@@ -51,10 +47,6 @@ lemma weak [Lattice L] [OrderBot L] [TopologicalSpace L] {s t : Deg L ℝ}
   host := ht.host.imp fun _ hu _ hx => hu (h.reg hx)
 
 variable [RankLat L]
-
-lemma charge [Add V] [SMul ℝ V] (h : d.Subdegree e) (x : F L) (a : V) :
-    (d.charge x a).Subdegree (e.charge x a) :=
-  h.plus _
 
 lemma charges [AddCommMonoid V] [SMul ℝ V] {ι : Type*} [Fintype ι]
     (h : d.Subdegree e) (x : ι → F L) (a : ι → V) :

@@ -177,11 +177,6 @@ namespace PadGrid
 
 variable {p a : Finset ℕ} {W Y : PadGrid T C}
 
-@[simp]
-theorem after_zero (W : PadGrid T C) : W.after (0 : Slot k) = W := by
-  cases W
-  simp [after, freeze]
-
 variable [C.Tensor]
 
 theorem Split.rebase (g : W.Split s rw p Y) (h : s.Same t) : W.Split t rw p Y where

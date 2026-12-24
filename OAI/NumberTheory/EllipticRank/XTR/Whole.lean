@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.Int.Interval
@@ -33,9 +34,6 @@ variable {a b : ℤˢ}
     val (mk x l r) = x := by standardize; rfl
 theorem lo (i : ZSeg a b) : a ≤ val i := by standardize; exact (Finset.mem_Icc.mp i.2).1
 theorem hi (i : ZSeg a b) : val i ≤ b := by standardize; exact (Finset.mem_Icc.mp i.2).2
-
-@[simp] theorem eta (i : ZSeg a b) : mk (val i) (lo i) (hi i) = i := by
-  standardize; rfl
 
 theorem val_injective : Function.Injective (@val a b) := by
   unfold Function.Injective; standardize; exact fun _ _ => Subtype.ext
@@ -190,7 +188,6 @@ theorem ZOn.add_cut (h : X.ZOn a b) [G.Small (ZSeg a b)] (l : a ≤ b) (Y : V.Fl
       rw [hintCast_sub,sub_le_iff_le_add']
       exact e.trans (add_le_add (hceil_le.mp (le_max_right ..)) le_rfl)
   · exact Sub.join_le (fun i => le_cut_add (by push_cast; apply le_of_eq; ring))
-
 
 /-- Floor the scores. -/
 def zfloor (X : V.Flag) : V.Flag :=

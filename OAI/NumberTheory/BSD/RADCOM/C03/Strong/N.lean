@@ -27,9 +27,6 @@ def n : W.N.Map V.N := F.nAux
 instance : F.n.Total := by unfold n; infer_instance
 instance : F.n.PP := by unfold n; infer_instance
 instance : F.n.Reflects := inferInstanceAs F.nAux.Reflects
-instance : F.n.StrictAdd := by unfold n; infer_instance
-instance : F.n.StrictSub := inferInstanceAs F.nAux.StrictSub
-instance : F.n.StrictQuot := inferInstanceAs F.nAux.StrictQuot
 
 instance {K : Type*} [Field K] [W.C.Linear K] [V.C.Linear K] [F.c.Linear K] : F.n.Linear K := by
   unfold n; infer_instance
@@ -45,13 +42,7 @@ theorem widen_n_ob (a) : (F.n.ob a).widen = F.c.ob a.widen := rfl
 
 theorem νη_ob (a) : V.νη.ob (F.n.ob a) = F.g.ob (W.νη.ob a) := F.eta_ob _
 
-@[simp]
-theorem widen_n_arr (a) : (F.n.arr a).widen = F.c.arr a.widen := rfl
-
 theorem νη_arr (a) : V.νη.arr (F.n.arr a) = F.g.arr (W.νη.arr a) := F.eta_arr _
-
-@[simp]
-theorem widen_n_cut (a) : (F.n.cut a).widen = F.c.cut a.widen := rfl
 
 instance : F.n.LengthPreserving := .of_rk fun A _ => by rw [← V.r_widen, widen_n_ob, F.r, W.r_widen]
 
@@ -59,21 +50,5 @@ theorem NIncl_comp_n : V.NIncl.comp F.n = F.c.comp W.NIncl := by
   apply Sheet.Map.ext_total; intros; rfl
 
 theorem νη_comp_n : V.νη.comp F.n = F.g.comp W.νη := by apply Sheet.Map.ext_total; exact F.νη_arr
-
-@[simp]
-theorem id_n_ob (a) : (id V).n.ob a = a := rfl
-@[simp]
-theorem id_n_arr (a) : (id V).n.arr a = a := rfl
-@[simp]
-theorem id_n_cut (a) : (id V).n.cut a = a := rfl
-
-variable {U : Coh} [U.Strict] [W.Metric] (F' : U.Strong W)
-
-@[simp]
-theorem comp_n_ob (a) : (F.comp F').n.ob a = F.n.ob (F'.n.ob a) := rfl
-@[simp]
-theorem comp_n_arr (a) : (F.comp F').n.arr a = F.n.arr (F'.n.arr a) := rfl
-@[simp]
-theorem comp_n_cut (a) : (F.comp F').n.cut a = F.n.cut (F'.n.cut a) := rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Strong

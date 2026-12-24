@@ -231,9 +231,6 @@ theorem Critical.face (h : s.Critical F P A) : s.IsFace F := h.large.face
 
 theorem Critical.refines (h : s.Critical F P A) : P.Refines F := h.large.refines
 
-theorem Critical.congr (h : s.Critical F P A) (he : F.cost.TEq A B) : s.Critical F P B :=
-  ⟨h.point, h.subset, he.symm.trans h.teq⟩
-
 theorem Critical.mono (h : s.Critical F P A) (hg : F ⊆ G) (hp : G ⊆ P) : s.Critical G P A :=
   ⟨h.point, hp, h.teq.mono ((h.point.face.subset hp).subset_rowLE hg)⟩
 

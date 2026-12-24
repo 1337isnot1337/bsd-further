@@ -326,11 +326,6 @@ namespace Based
 @[simp] lemma retime_iff {k} : Based s (T.retime k) ↔ Based s T := by
   simp [Based, Read.retime]
 
-lemma pull (h : On s f) (T : Test P A) : Based s (T.pull f) := by
-  intro r m
-  obtain ⟨_,_,rfl⟩ := Test.mem_pull.mp m
-  exact h.map _
-
 end Based
 
 lemma Scoped.emb (h : Scoped c T) : (T.pull c.emb).pull c.read = T := by

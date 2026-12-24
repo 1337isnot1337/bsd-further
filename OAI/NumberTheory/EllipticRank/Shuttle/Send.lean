@@ -96,11 +96,6 @@ theorem id : p.Knot p (Hom.id X) (Hom.id x) := by
   change M.C.act p.out (M.C.act (Knobs.id _) u) = M.C.act (Knobs.id _) (M.C.act p.out u)
   simp
 
-theorem zero : p.Knot q 0 0 := by
-  refine ⟨Spell.zero _ _, Spell.zero _ _, fun u => ?_⟩
-  change M.C.act q.out (M.C.act 0 u) = M.C.act 0 (M.C.act p.out u)
-  simp
-
 theorem fst : (p.prod q).Knot p (Hom.fst X Y) (Hom.fst x y) := by
   refine ⟨Spell.fst .., Spell.fst .., fun u => ?_⟩
   change M.C.act p.out u.fst = (M.C.act (p.out.prod q.out) u).fst

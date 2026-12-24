@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Prod
 
@@ -25,8 +26,6 @@ abbrev obj (X : Band C A) : C.Obj := ⟨A,X.n,X.d,X.le⟩
 -- Legal via endpoints
 instance : Law (Band C A) (C.zoneSpace.prod C.zoneSpace) :=
   Law.pull (fun X => (X.n,X.d))
-
-instance : AllLegal (Band C A) := ⟨fun X => (show Legal (X.n,X.d) from by legal)⟩
 
 @[legal] theorem legal_mk : Legal (@mk G K C) := by
   legal_intro I a ha n hn d hd e he

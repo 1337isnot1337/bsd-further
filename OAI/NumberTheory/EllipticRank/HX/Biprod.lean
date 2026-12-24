@@ -152,12 +152,6 @@ variable [G.Small I] [G.Small J] {X : C.Obj}
 @[simp] theorem repow_eval (x : (X.pow I).El s) (e : HEquiv I J) (j : J) :
     ((X.repow e) x).eval j = x.eval (hsymm e j) := by simp (disch := licit) [repow]
 
-@[simp] theorem repow_trans [G.Small K] (e : HEquiv I J) (f : HEquiv J K) :
-    (X.repow e).trans (X.repow f) = X.repow (hetrans e f) := by
-  ext x k
-  have : hsymm (hetrans e f) k = hsymm e (hsymm f k) := by standardize; rfl
-  simp [this]
-
 end
 
 @[internal] def turn (I J : NSA.Obj.{0}) : HEquiv (I ×ᵢ J) (J ×ᵢ I) :=
@@ -191,14 +185,6 @@ def powUnit (X : C.Obj) : X.pow (fixed Unit) ≃ₕ X where
     intro x; ext i
     have : i = std () := by standardize; rfl
     subst i; simp) (by intro; simp)
-
-@[simp] theorem powUnit_apply {X : C.Obj} (x : (X.pow (fixed Unit)).El s) :
-    X.powUnit x = x.eval (std ()) := rfl
-
-@[simp] theorem powUnit_symm_eval {X : C.Obj} (x : X.El s) (i : fixed Unit) :
-    (X.powUnit.symm x).eval i = x := by
-  have : i = std () := by standardize; rfl
-  rw [this, ← powUnit_apply, Iso.apply_symm_apply]
 
 end Obj
 end OAI.NumberTheory.RankCircuits.HX

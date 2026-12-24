@@ -34,24 +34,7 @@ open scoped Polynomial RatFunc
 
 variable {R S K : Type*} [CommRing R] [CommRing S] [Field K]
 
-scoped instance [Algebra S R] : IsScalarTower S R⟦X⟧ R⸨X⸩ :=
-  .of_algebraMap_eq fun s => ((ofPowerSeriesAlg ℤ S).commutes s).symm
-
-scoped instance : IsScalarTower R[X] R⟦X⟧ R⸨X⸩ := .of_algebraMap_eq fun _ => rfl
-
-scoped instance [Algebra S R] : IsScalarTower S R[X] R⸨X⸩ :=
-  .of_algebraMap_eq fun s =>
-    show C (algebraMap S R s) = (ofPowerSeries ℤ R) (Polynomial.C (algebraMap S R s) : R[X]) by
-      rw [Polynomial.coe_C, ofPowerSeries_C]
-
-scoped instance [Algebra S K] : IsScalarTower S K⟮X⟯ K⸨X⸩ := .to₁₃₄ S K[X] K⟮X⟯ K⸨X⸩
-
-scoped instance : FaithfulSMul R R⸨X⸩ := (faithfulSMul_iff_algebraMap_injective ..).mpr C_injective
-
 scoped instance [CharZero R] : CharZero R⸨X⸩ := charZero_of_injective_ringHom (C_injective (R := R))
-
-scoped instance (p : ℕ) [CharP R p] : CharP R⸨X⸩ p :=
-  charP_of_injective_ringHom (C_injective (R := R)) _
 
 end Algebra
 

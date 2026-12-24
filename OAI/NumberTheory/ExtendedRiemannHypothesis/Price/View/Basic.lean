@@ -55,12 +55,6 @@ theorem has_copy (s : S) (f : X → A) : (copy s f).Has s f := copy_le_iff.mp le
 theorem has_copies {t : Finset S} (hs : s ∈ t) (f : X → A) : (copies t f).Has s f :=
   copies_le_iff.mp le_rfl _ hs
 
-@[simp]
-theorem has_atom (s : S) (f : X → A) : (atom s X).Has s f := fun _ _ h => congrArg f (h rfl)
-
-@[simp]
-theorem has_const (V : View S X) (s : S) (a : A) : V.Has s (fun _ => a) := fun _ _ _ => rfl
-
 theorem Has.copy_le (h : V.Has s f) : copy s f ≤ V := copy_le_iff.mpr h
 
 theorem Has.mono (h : V.Has s f) (he : V ≤ W) : W.Has s f := fun _ _ k => h (he k)
@@ -68,15 +62,6 @@ theorem Has.mono (h : V.Has s f) (he : V ≤ W) : W.Has s f := fun _ _ k => h (h
 theorem Has.sup_left (h : V.Has s f) : (V ⊔ W).Has s f := h.mono le_sup_left
 
 theorem Has.sup_right (h : W.Has s f) : (V ⊔ W).Has s f := h.mono le_sup_right
-
-theorem Has.comp (h : V.Has s f) (a : A → B) : V.Has s (fun x => a (f x)) := fun _ _ k =>
-  congrArg a (h k)
-
-theorem Has.pair (hf : V.Has s f) (hg : V.Has s g) : V.Has s (fun x => (f x, g x)) := fun _ _ h =>
-  Prod.ext (hf h) (hg h)
-
-theorem Has.comap (h : V.Has s f) (r : Y → X) : (V.comap r).Has s (fun y => f (r y)) := fun _ _ k =>
-  h k
 
 theorem Has.map (h : V.Has s f) (r : S → S') : (V.map r).Has (r s) f := fun _ _ k => h (k s rfl)
 
@@ -88,21 +73,7 @@ theorem copies_eq_sup (t : Finset S) (f : X → A) : copies t f = t.sup (copy ·
 @[simp]
 theorem copies_singleton (s : S) (f : X → A) : copies {s} f = copy s f := by ext; simp
 
-
-
 /-! ## Label changes and site changes -/
-
-@[gcongr]
-theorem comap_mono (h : V ≤ W) (r : Y → X) : V.comap r ≤ W.comap r := fun _ _ _ k => h k
-
-@[simp]
-theorem comap_id (V : View S X) : V.comap id = V := rfl
-
-@[simp]
-theorem comap_bot (r : Y → X) : (⊥ : View S X).comap r = ⊥ := rfl
-
-@[gcongr]
-theorem map_mono (h : V ≤ W) (p : S → S') : V.map p ≤ W.map p := fun _ _ _ k s e => h (k s e)
 
 @[simp]
 theorem map_id (V : View S X) : V.map id = V := by ext; simp
@@ -111,15 +82,8 @@ theorem map_map (V : View S X) (p : S → S') (q : S' → S'') : (V.map p).map q
   ext t x y
   exact ⟨fun h s e => h (p s) e s rfl, fun h _ e s e' => h s ((congrArg q e').trans e)⟩
 
-@[simp]
-theorem map_bot (p : S → S') : (⊥ : View S X).map p = ⊥ := by ext; simp
-
 theorem map_sup (V W : View S X) (p : S → S') : (V ⊔ W).map p = V.map p ⊔ W.map p := by
   ext; simp [forall_and]
-
-theorem map_join [Finite I] (V : I → View S X) (p : S → S')
-    : (join V).map p = join fun i => (V i).map p :=
-  ext fun _ _ _ => ⟨fun h i s e => h s e i, fun h s e i => h i s e⟩
 
 theorem map_finset_sup {J : Type*} (t : Finset J) (V : J → View S X) (p : S → S')
     : (t.sup V).map p = t.sup fun j => (V j).map p := by
@@ -138,24 +102,9 @@ theorem map_atom (s : S) (X : Type) (p : S → S') : (atom s X).map p = atom (p 
 
 /-! ## Products -/
 
-@[gcongr]
-theorem prod_mono (h : V ≤ W) {V' W' : View S Y} (h' : V' ≤ W') : V.prod V' ≤ W.prod W' :=
-  sup_le_sup (comap_mono h _) (comap_mono h' _)
-
 theorem map_prod (V : View S X) (W : View S Y) (p : S → S')
     : (V.prod W).map p = (V.map p).prod (W.map p) :=
   map_sup _ _ _
-
-section
-variable {J : Type} [Finite J] {D : J → Type}
-
-theorem map_pi (V : ∀ j, View S (D j)) (p : S → S') : (pi V).map p = pi fun j => (V j).map p :=
-  map_join _ _
-
-end
-
-theorem map_pow (V : View S X) (n : ℕ) (p : S → S') : (V.pow n).map p = (V.map p).pow n :=
-  map_pi _ _
 
 /-! ## Separation -/
 
@@ -172,19 +121,8 @@ theorem separates_map_iff (V : View S X) (p : S → S') : (V.map p).Separates �
 theorem Separates.map (h : V.Separates) (p : S → S') : (V.map p).Separates :=
   (separates_map_iff ..).mpr h
 
-theorem Separates.comap (h : V.Separates) (r : Y → X) (hr : Function.Injective r)
-    : (V.comap r).Separates := fun _ _ k =>
-  hr (h k)
-
 theorem Separates.prod (h : V.Separates) {W : View S Y} (h' : W.Separates) : (V.prod W).Separates :=
   fun _ _ k => Prod.ext (h fun s => (k s).1) (h' fun s => (k s).2)
-
-theorem separates_pi
-    {J : Type} [Finite J] {D : J → Type} {V : ∀ j, View S (D j)} (h : ∀ j, (V j).Separates)
-    : (pi V).Separates := fun _ _ k =>
-  funext fun j => h j fun s => k s j
-
-theorem Separates.pow (h : V.Separates) (n : ℕ) : (V.pow n).Separates := separates_pi fun _ => h
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
@@ -251,17 +189,6 @@ theorem supp_pi {J : Type} [Finite J] {D : J → Type} (V : ∀ j, View S (D j))
 theorem supp_pow (V : View S X) (n : ℕ) : (V.pow n).supp ⊆ V.supp :=
   (supp_pi _).trans (Set.iUnion_subset fun _ => Set.Subset.refl _)
 
-/-- Relocating sites only depends on the map on the support. -/
-theorem map_congr (V : View S X) {p q : S → S'} (h : Set.EqOn p q V.supp) : V.map p = V.map q := by
-  ext t x y
-  constructor <;> intro k s e
-  · by_cases hs : s ∈ V.supp
-    · exact k s ((h hs).trans e)
-    · exact V.rel_of_notMem hs _ _
-  · by_cases hs : s ∈ V.supp
-    · exact k s ((h hs).symm.trans e)
-    · exact V.rel_of_notMem hs _ _
-
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 /-! ## Compatibility with layout operations -/
@@ -270,12 +197,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis
 variable {S S' X Y : Type} [Finite X] [Finite Y]
-
-@[simp]
-theorem separates_view (L : Layout S X) : L.view.Separates := fun _ _ => L.separate
-
-@[simp]
-theorem supp_view (L : Layout S X) : L.view.supp = L.supp := rfl
 
 theorem view_atom (s : S) (X : Type) [Finite X] : (atom s X).view = View.atom s X := rfl
 

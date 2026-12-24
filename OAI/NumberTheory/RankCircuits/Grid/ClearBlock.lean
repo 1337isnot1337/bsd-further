@@ -14,7 +14,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
-
 section
 
 variable {K : Type*} [Field K] [NumberField K]
@@ -32,15 +31,6 @@ theorem clear_bundle [Nonempty S] {A : S → Matrix I I K}
     g.house, e.symm ▸ Pas.rowHt_bundle g.nonneg (fun s => (h s).row)⟩
 
 variable (I)
-
-theorem Clear.strand {A : Matrix S S K} (h : Clear A b r) :
-    Clear (Pas.strand I A) b r := by
-  have e : b • Pas.strand I A = Pas.strand I (b • A) := by
-    classical
-    ext i j; simp only [Matrix.smul_apply,Pas.strand_apply]
-    split <;> simp
-  exact ⟨h.ne,h.whole,e.symm ▸ Pas.integral_strand _ h.integral,h.house,
-    e.symm ▸ (Pas.rowHt_strand ..).trans h.row⟩
 
 end
 

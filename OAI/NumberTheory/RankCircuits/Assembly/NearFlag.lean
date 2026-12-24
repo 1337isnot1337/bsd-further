@@ -47,13 +47,7 @@ theorem nd₁ (h : X.Nudged Y k) (m : G.Mod k := by score_mod) :
 
 end Nudged
 
-
 namespace Close
-
-theorem refl (X : V.Flag) : X.Close X := (Nudged.refl X).close (by trop)
-
-theorem symm : X.Close Y → Y.Close X
-  | ⟨k,p,f,h⟩ => ⟨k,p,f,h.symm⟩
 
 theorem trans : X.Close Y → Y.Close Z → X.Close Z
   | ⟨_,_,_,h⟩,⟨_,_,_,i⟩ => (h.trans i).close (by trop)

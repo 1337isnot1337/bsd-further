@@ -19,9 +19,6 @@ variable {E : Env} {C : Obj.{0}}
     (d e m n : ℕˢ) (u : Line E) :=
   ★[j := job E](Spectral.ColoredDraw j c s t d e m n u)
 
-@[internal] def Distinct (T H : Pick E) :=
-  ★(pr T.label ≠ pr H.label)
-
 theorem voucher_probe_smul (T : Pick E) (c : ToneSpace E ⟶ᵢ C) (s t : Rod E)
     (a : ℤˢ) :
     Voucher c s t (2*★(a.natAbs^2)) 0 0 0 (probeLine (a • s) T) := by

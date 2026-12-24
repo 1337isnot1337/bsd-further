@@ -216,15 +216,6 @@ theorem ex (hf : F.Ex) (hg : G.Ex) : (F.prod G).Ex :=
 theorem linear : (F.prod G).Linear :=
   h.box_rawLex.up_linear h.box_linear
 
-theorem obj (hu : u ∈ F.dom) (hv : v ∈ G.dom) :
-    (F.prod G).obj (u+v) = F.obj u * G.obj v :=
-  h.product.obj hu hv
-
-theorem map (hu : u ∈ F.dom) (hu' : u' ∈ F.dom) (hv : v ∈ G.dom) (hv' : v' ∈ G.dom)
-    (hs : s ∈ T.H (u'-u)) (ht : t ∈ T.H (v'-v)) :
-    (F.prod G).map (u+v) (u'+v') (s*t) = F.map u u' s * G.map v v' t :=
-  h.product.map hu hu' hv hv' hs ht
-
 end Ready
 
 /-! ## Valuedness -/

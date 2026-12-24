@@ -140,7 +140,4 @@ instance : CoeOut (Em G A) (G A) := ⟨Em.val⟩
 /-- Raw emitter as a point of the completion. -/
 def IsEmitter.em {x : G A} (hx : IsEmitter x) : Em G A := ⟨x, subset_closure hx⟩
 
-@[simp] lemma IsEmitter.val_em {x : G A} (hx : IsEmitter x) :
-    hx.em.val = x := rfl
-
 end OAI.NumberTheory.HeckeWeil.Ent

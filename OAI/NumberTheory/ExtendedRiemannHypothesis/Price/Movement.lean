@@ -22,16 +22,4 @@ private lemma unit_dist (a b : S) : (QPrice.ofUnitPrice p).dist a b = W {a,b} :=
   rw [QPrice.dist_eq]
   exact QPrice.ofPrice_width (v := v) p zero_le_one (by simp) (by simp)
 
-lemma move_leg_left (L : Layout S Y) (T : X × Y → K) (a b : S) :
-    |p.real ((atom a X).prod L) T - p.real ((atom b X).prod L) T| ≤
-      W {a,b} * Real.log (Nat.card X) := by
-  rw [← unit_dist p a b]
-  exact (QPrice.ofUnitPrice p).move_leg_left L T a b
-
-lemma move_le (L : Layout I X) (T : X → K) (f g : I → S)
-    {d : ℝ} (hd : ∀ i ∈ L.supp, W {f i,g i} ≤ d) :
-    |p.real (L.map f) T - p.real (L.map g) T| ≤ d * Real.log (Nat.card X) := by
-  apply (QPrice.ofUnitPrice p).move_le L T f g
-  simpa only [unit_dist] using hd
-
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price

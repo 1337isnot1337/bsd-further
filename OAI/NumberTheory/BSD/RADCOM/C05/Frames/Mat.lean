@@ -40,8 +40,6 @@ namespace MatMeasure
 
 scoped instance : MeasurableSpace (Mat m) := borel _
 
-scoped instance : BorelSpace (Mat m) := ⟨rfl⟩
-
 end MatMeasure
 
 open scoped MatMeasure

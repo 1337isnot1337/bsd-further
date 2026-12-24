@@ -60,8 +60,6 @@ theorem stacked_stackPen : (stackPen S D F).Stacked F (fun u => stack fun i => (
 
 @[simp]
 theorem stackPen_supp : (stackPen S D F).supp = S := rfl
-@[simp]
-theorem stackPen_dom : (stackPen S D F).dom = D := rfl
 theorem stackPen_obj (u) : (stackPen S D F).obj u = (stack fun i => (F i).obj u).total := rfl
 theorem stackPen_map (u v s)
     : (stackPen S D F).map u v s

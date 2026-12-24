@@ -14,7 +14,6 @@ local notation "ρ" => topS.res
 namespace Hist
 
 @[simp] theorem len_empty : empty.len = 0 := by standardize; rfl
-@[simp] theorem retire_empty : empty.retire = 0 := by standardize; rfl
 
 variable (h : Hist)
 @[simp] theorem len_snoc (c) : (h.snoc c).len = h.len + 1 := by standardize; simp

@@ -260,9 +260,6 @@ end
 
 variable {E : Frame} (W) (r : Recode E F)
 
-instance [Curved W] : Curved (W.pull r) where
-  ambient A := Curved.ambient (W := W) (r A)
-
 instance [CompleteCat W] : CompleteCat (W.pull r) where
   comparison A := CompleteCat.comparison (W := W) (r A)
   complete A := CompleteCat.complete (W := W) (r A)
@@ -278,9 +275,6 @@ instance [Lat W] : Lat (W.pull r) where
   shift_ten := by
     intro A B x y z
     exact (congrArg (W.act _) (Lat.shift_ten (W := W) x y z)).trans (Lat.act_shift ..)
-
-instance [Lat W] [Conic W] : Conic (W.pull r) where
-  cone A := ConeKit.of (W (r A))
 
 instance [Lat W] [AllTight W] : AllTight (W.pull r) where
   tight x := AllTight.tight (W := W) x

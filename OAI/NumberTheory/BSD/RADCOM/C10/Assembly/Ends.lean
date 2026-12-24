@@ -30,9 +30,6 @@ theorem map_lo (e : Ends L) (f : L → M) : (e.map f).lo = f e.lo := rfl
 @[simp]
 theorem map_hi (e : Ends L) (f : L → M) : (e.map f).hi = f e.hi := rfl
 
-@[simp]
-theorem map_id (e : Ends L) : e.map id = e := rfl
-
 structure Valid [LE L] (e : Ends L) (a : L) : Prop where
   le : e.lo ≤ e.hi
   hi : e.hi ≤ a

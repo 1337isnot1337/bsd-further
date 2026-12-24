@@ -365,11 +365,6 @@ theorem IsFullRow.mul (ha : A.IsFullRow) (hb : B.IsFullRow) : (A * B).IsFullRow 
   rw [← mul_assoc] at hx
   exact ha _ (hb _ hx)
 
-theorem IsFullCol.mul (ha : A.IsFullCol) (hb : B.IsFullCol) : (A * B).IsFullCol := by
-  intro x hx
-  rw [mul_assoc] at hx
-  exact hb _ (ha _ hx)
-
 theorem IsFullRow.of_mul (h : (A * B).IsFullRow) : A.IsFullRow := fun x hx =>
   h x (by rw [← mul_assoc, hx, zero_mul])
 

@@ -115,9 +115,6 @@ def Owner.socket (o : s.Owner) : s.Socket :=
   let f : s.Store ↪ s.Fund := Classical.choice Fits.store
   ⟨fun x => ⟨o, f x⟩, fun _ _ h => f.injective (congrArg Store.localId h)⟩
 
-@[simp]
-theorem Owner.socket_owner (o : s.Owner) (x : s.Store) : (o.socket x).owner = o := rfl
-
 def messageCode (s : Alphabet) : s.Message ↪ s.Fund := Classical.choice Fits.message
 
 /-! Memory partitioning -/

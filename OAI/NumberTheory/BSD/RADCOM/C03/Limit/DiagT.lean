@@ -60,15 +60,6 @@ theorem plus (ha : D.IsB a A) (hb : D.IsB b B) :
   tgt := by rw [BLink.tgt_plus, ha.tgt, hb.tgt, D.c.ob_plusT]
   g := by rw [BLink.g_plus, ha.g, hb.g, Z.η.ob_plusT, D.link_plus]
 
-theorem mul (ha : D.IsB a A) (hb : D.IsB b B) :
-    D.IsB (a * b) (A * B) where
-  bundle := ha.bundle.mul hb.bundle
-  src := by
-    filter_upwards [ha.src,hb.src] with i h k
-    simp only [BLink.src_mul, Pi.mul_apply, h, k, (F i).c.ob_mulT]
-  tgt := by rw [BLink.tgt_mul, ha.tgt, hb.tgt, D.c.ob_mulT]
-  g := by rw [BLink.g_mul, ha.g, hb.g, Z.η.ob_mulT, D.link_mul]
-
 variable [L.BundleLaws]
 
 theorem fullCut (ha : D.IsB a A) (h : J ≤ A.full)
@@ -144,28 +135,6 @@ theorem arr [L.BundleLaws] [L.FractionLaws] (hx : D.IsT x X) (hy : D.IsT y Y)
 end IsT
 
 variable (D) [L.BundleLaws]
-
-theorem fraction (ha : Z.Bundle A) (hf : f :ₒ A ⟶ X) (e : f.Epi) (hx : Z.Tor X) :
-    L.Fraction (D.blink ha) (fun i => (F i).c.ob X) (D.c.ob X)
-      (fun i => (F i).c.arr f) (D.c.arr f) where
-  host := .of_forall fun i => ⟨(F i).tor hx, (F i).c.arr_on hf, (F i).c.epi_arrT e⟩
-  tor := D.tor hx
-  on := D.c.arr_on hf
-  epi := D.c.epi_arrT e
-  ker := by
-    simpa only [Sheet.Arr.comap_bot, Sheet.Map.cut_kerT] using
-      (D.isB_blink ha).fullCut_comap hf hx bot_le
-
-/-- One choice of torsion link. -/
-def tlink (hx : Z.Tor X) : L.TLink :=
-  ⟨_,_,_,_,_, D.fraction (Strict.roof_src X)
-    ⟨rfl, Strict.roof_tgt X⟩ (Strict.roof_epi X) hx⟩
-
-@[simp] theorem src_tlink (hx : Z.Tor X) :
-    (D.tlink hx).src = fun i => (F i).c.ob X := rfl
-
-@[simp] theorem tgt_tlink (hx : Z.Tor X) :
-    (D.tlink hx).tgt = D.c.ob X := rfl
 
 variable {v : ∀ i, (W i).Place} {w : V.Place} {z : Z.Place}
 

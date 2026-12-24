@@ -131,18 +131,12 @@ theorem res_eq (i) : x.res i = G.res (x.val i) := rfl
 
 @[simp] theorem val_zero (i) : (F.zero).val i = 0 := rfl
 @[simp] theorem val_const (a ma i) : (F.const a ma).val i = a := rfl
-@[simp] theorem val_inf (i) : (x.inf y).val i = min (x.val i) (y.val i) := rfl
 @[simp] theorem val_sup (i) : (x.sup y).val i = max (x.val i) (y.val i) := rfl
 @[simp] theorem val_add (i) : (x.add y).val i = x.val i + y.val i := rfl
 @[simp] theorem val_shift (a ma i) : (x.shift a ma).val i = x.val i + a := rfl
 @[simp] theorem val_scale (a ma i) : (x.scale a ma).val i = max a 0 * x.val i := rfl
-@[simp] theorem val_clamp (a b ma mb i) : (x.clamp a b ma mb).val i = min (max (x.val i) a) b :=
-  rfl
-@[simp] theorem val_clip (b mb i) : (x.clip b mb).val i = min (max (x.val i) (-b)) b := rfl
-@[simp] theorem val_combine (f h i) : (x.combine y f h).val i = f (x.val i) (y.val i) := rfl
 @[simp] theorem val_rescore (f m b l i) : (x.rescore f m b l).val i = f (x.val i) := rfl
 
-@[simp] theorem res_zero (i) : (F.zero).res i = 0 := Scale.res_zero
 @[simp] theorem res_const (a ma i) : (F.const a ma).res i = (G.res a) := rfl
 @[simp] theorem res_inf (i) : (x.inf y).res i = min (x.res i) (y.res i) :=
   Scale.res_min (x.mod i) (y.mod i)

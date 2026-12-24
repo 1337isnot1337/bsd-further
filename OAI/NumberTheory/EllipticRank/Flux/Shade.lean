@@ -74,8 +74,6 @@ def preimage {f : X ⟶ₕ Y} (d : Shade r V) (p : Spell f) (cx : Shade r (⊤ :
 
 @[legal] theorem legal_pi : Legal (@pi z m r) := by unfold pi; legal
 
-@[legal] theorem legal_pow : Legal (@pow z m r) := by unfold pow; legal
-
 @[legal] theorem legal_image : Legal (@image z m r) := by unfold image; legal
 
 @[legal] theorem legal_preimage : Legal (@preimage z m r) := by unfold preimage; legal

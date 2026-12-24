@@ -230,9 +230,6 @@ namespace Comm
 variable (h : W.Comm A B)
 include h
 
-theorem host_iff : W.Host A X ↔ W.Host B X :=
-  h.meet_left.host_iff.symm.trans h.meet_right.host_iff
-
 theorem reg_iff : W.Reg A X ↔ W.Reg B X :=
   h.meet_left.reg_iff.symm.trans h.meet_right.reg_iff
 

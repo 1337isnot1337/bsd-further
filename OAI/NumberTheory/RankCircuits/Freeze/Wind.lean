@@ -17,7 +17,6 @@ open Square
 
 variable {z : Archive}
 
-
 private theorem local_mul (s : Station) (p) (A B : s.branch) :
     s.atPrime p (A*B) = s.atPrime p A * s.atPrime p B := by standardize; rfl
 
@@ -36,7 +35,6 @@ namespace Torch
 open HX.Obj.Iso
 
 section
-
 
 def cold (s : Slot) (u : Swarm z) : (z.main.X s).Aut :=
   z.main.pilot s (T.branch u)
@@ -76,12 +74,9 @@ end
 
 section
 
-
 def hot (s : Slot) (p : HPrime) (m : Mode) (u : Swarm z) :
     (z.main.Y s p m).Aut :=
   z.main.pilotY s p m (z.main.atPrime p (T.branch u))
-
-@[legal] theorem legal_hot : Legal T.hot := by unfold hot; legal
 
 end
 end Torch

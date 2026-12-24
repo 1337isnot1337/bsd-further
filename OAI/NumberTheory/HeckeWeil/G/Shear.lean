@@ -57,10 +57,6 @@ lemma forall_two {p : two → Prop} : (∀ i, p i) ↔ p false ∧ p true :=
   rw [pairStack_eq, pairStack_eq, stack_eq_iff, forall_two]
   rfl
 
-@[simp] lemma pairStack_le_iff : x ⊕ᵍ y ≤ z ⊕ᵍ w ↔ x ≤ z ∧ y ≤ w := by
-  rw [pairStack_eq, pairStack_eq, stack_le_iff, forall_two]
-  rfl
-
 lemma pairStack_inf : (x ⊕ᵍ y) ⊓ (z ⊕ᵍ w) = (x ⊓ z) ⊕ᵍ (y ⊓ w) := by
   rw [pairStack_eq, pairStack_eq, ← stack_inf, stack_two]; rfl
 

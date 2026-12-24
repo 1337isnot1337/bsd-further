@@ -153,11 +153,6 @@ def spec : Spectrum K L (B × G) where
     · exact kern_fin χ v hv (fun p => hu (s.color i, p)) z
     · rw [mul_zero, map_zero]; exact (v.nonneg _).trans (hu (s.color i, z))
 
-@[simp]
-theorem spec_mat (u) : (s.spec hp).mat u = s.mat χ u := rfl
-@[simp]
-theorem spec_den : (s.spec hp).den = Fintype.card G := rfl
-
 end Shift
 
 end OAI.NumberTheory.RankCircuits.Spectral

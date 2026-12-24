@@ -11,14 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Flow
 
 variable {F : Flow} {A B : Type}
 
-namespace Ctx
-
-@[simp]
-theorem height_prod (c c' : F.Ctx) : (c.prod c').height = c.height + c'.height := by
-  rw [height, Fintype.sum_sum_type]; rfl
-
-end Ctx
-
 namespace Deck
 
 /-! Entropy preorder -/
@@ -51,12 +43,6 @@ instance : AddLeftMono (Deck F A) := by
   rw [add_map, add_map, add_assoc, add_assoc]
   exact h _ _
 
-@[simp]
-theorem nonneg [Laws F] (x : Deck F A) : 0 ≤ x := by
-  intro _ _ f z
-  rw [zero_map, zero_add]
-  exact ent_le_add' ..
-
 theorem mk_le [Laws F] {c c' : F.Ctx} {f : c.Ω → A} {f' : c'.Ω → A} (h : c.Dom f c' f') (s s')
     : mk c s f ≤ mk c' s' f' := by
   intro _ _ g z
@@ -79,15 +65,8 @@ theorem deck_full : p.deck.Full := p.deck_fullAt.full
 @[simp]
 theorem ent_deck [Laws F] : p.deck.ent = F.e p.desk := by rw [deck, Deck.ent_mk, p.ent]
 
-@[simp]
-theorem support_deck : p.deck.support = Set.range p.signal := rfl
-
 def map (f : A → B) (inj : Function.Injective f) : Packet F B :=
   ⟨p.desk, f ∘ p.signal, inj.comp p.inj⟩
-
-@[simp]
-theorem deck_map (f : A → B) (inj : Function.Injective f) : (p.map f inj).deck = p.deck.push f :=
-  rfl
 
 end Packet
 end OAI.NumberTheory.RankCircuits.Flow

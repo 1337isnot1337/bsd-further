@@ -61,11 +61,6 @@ theorem N_pos : 0 < p.N := by mcash only
 theorem L_pos : 0 < p.L := by mcash only
 theorem A_pos' : 0 < (p.A : ℝ) := by mcash only
 
-/-- Also positivity in variable exponent rules. -/
-@[scoped lcash_rule] theorem power_sign (x : ℝ) (m : ℕ) :
-    x ^ m = x ^ m ∧ (x ≤ 0 ∨ 0 < x^m) := by
-  exact ⟨rfl,(le_or_gt x 0).imp_right (fun h => pow_pos h m)⟩
-
 open Lean.Parser.Tactic
 /-- Scale arithmetic, uses scoped lcash rules (Stage). -/
 syntax &"grows" optConfig (" [" term,* "]")? (colGt " unfold" " [" ident,* "]")? : tactic

@@ -21,14 +21,6 @@ variable
   {L M N V V' : Type*} [RankLat L] [RankLat M] [RankLat N]
   {d : Deg L V} {e : Deg M V} {c : ℝ} {f : L → M}
 
-lemma Same.transfer [MulAction ℝ V] {e : Deg L V} (h : d.Same e) :
-    d.Transfer e 1 id where
-  toEmbed := .id
-  pos := zero_lt_one
-  iff x := (h.iff x).symm
-  deg hx := by rw [one_smul, h.eq hx]; rfl
-  range := fun {y} _ => ⟨y,rfl⟩
-
 namespace Transfer
 
 section
@@ -90,16 +82,6 @@ lemma comap_iso (e : Deg M V) (g : RIso L M) : (e.comap g).Transfer e 1 g where
   deg _ := (one_smul ℝ _).symm
   range {_} _ := g.toOrderIso.surjective _
 
-lemma trans {e' : Deg N V} {b : ℝ} {g : M → N} (h : d.Transfer e c f)
-    (h' : e.Transfer e' b g) : d.Transfer e' (b*c) (g ∘ f) where
-  toEmbed := h'.toEmbed.comp h.toEmbed
-  pos := mul_pos h'.pos h.pos
-  iff x := (h'.iff _).trans (h.iff _)
-  deg hx := by rw [Function.comp_apply, h'.deg (h.reg hx), h.deg hx, mul_smul]
-  range hz := by
-    obtain ⟨y,hy,rfl⟩ := h'.exists_reg hz
-    obtain ⟨x,rfl⟩ := h.range hy
-    exact ⟨x,rfl⟩
 end
 
 section
@@ -109,14 +91,6 @@ include h
 lemma map [AddCommMonoid V'] [Module ℝ V'] (g : V →ₗ[ℝ] V') :
     (d.map g).Transfer (e.map g) c f :=
   h.map_of_smul (g.map_smul c)
-
-lemma add {d' e'} (h' : Transfer d' e' c f) :
-    (d+d').Transfer (e+e') c f where
-  toEmbed := h.toEmbed
-  pos := h.pos
-  iff x := and_congr (h.iff x) (h'.iff x)
-  deg hx := (congrArg₂ (· + ·) (h.deg hx.1) (h'.deg hx.2)).trans (smul_add _ _ _).symm
-  range hy := h.range hy.1
 
 lemma plus {g : L → V} {g' : M → V}
     (he : ∀ x, d.Reg x → g' (f x) = c • g x) :

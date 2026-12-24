@@ -31,9 +31,6 @@ abbrev blocks : Blocks where
   pos _ := β.pos
   le _ := β.le
 
-@[simp]
-theorem blocks_κ (i : β.blocks) : β.blocks.κ i = β.val := rfl
-
 variable (R S : Type) [Fintype R] [DecidableEq R] [Fintype S] [DecidableEq S]
 
 abbrev dims : Dims β.blocks where
@@ -59,10 +56,6 @@ def sq (x : R → ℝ) : β.Form R := Energy.Form.sq (β.dims R) () x
 
 def probe (x : R → ℝ) : Probe (β.dims R) := ⟨(), x⟩
 
-@[simp]
-theorem form_apply (M : SymMat R) (i : β.blocks) : β.form M i = M := rfl
-@[simp]
-theorem form_block (g : β.Form R) (i : β.blocks) : β.form (g i) = g := rfl
 @[simp]
 theorem xy_self (x : R → ℝ) : β.xy x x = β.sq x := rfl
 @[simp]

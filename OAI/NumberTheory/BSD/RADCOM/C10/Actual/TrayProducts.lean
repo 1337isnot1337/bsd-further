@@ -147,17 +147,6 @@ variable (d : A.K ↪ ℕ) (l r l' r' : A.K → ℝ)
   (h₂ : ∀ k, A.ink (e₂.ind k) = A₂.ink k)
 include h h₁ h₂
 
-lemma tray_split :
-    s.tray A =
-      s.tray A₁ *
-      s.tray A₂ := by
-  unfold tray
-  refine Finset.ten_univ_split e₁.ind e₂.ind h.disj h.cover (s.commuteTrayFull A) ?_ ?_
-  · intro k
-    rw [e₁.verts, h₁, full_map]
-  · intro k
-    rw [e₂.verts, h₂, full_map]
-
 lemma trayProject_split :
     s.trayProject A l r =
       s.trayProject A₁ (l ∘ e₁.ind) (r ∘ e₁.ind) *

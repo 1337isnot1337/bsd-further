@@ -35,17 +35,6 @@ theorem UnderBox.onExtend {P} (hf : UnderBox D f P)
 
 namespace RichRules
 
-@[rich] theorem reval_global (hD : IsInternal D) (hμ : Boxed μ)
-    (hf : UnderBox D f (fun _ => Global)) :
-    Global (fun i => reval (μ i) (f i)) := by
-  obtain ⟨D,rfl⟩ := hD
-  obtain ⟨c,u,rfl⟩ := hμ.sections
-  let hD := isInternal_arr D
-  obtain ⟨r,hr⟩ := hf.onExtend hD
-  refine Global.of_approx (fun i => heval (u.sec c i) (fun k => r (hD.pair i k)))
-    (fun i => reval_approx _ (by legal) (fun k => ?_))
-  simpa only [hD.apply_pair f] using hr (hD.pair i k)
-
 /-- Measure integration for a varying family of domains. Summand as
 reward on the extended context gives a family of menus compatible
 with `offers_mix`. -/

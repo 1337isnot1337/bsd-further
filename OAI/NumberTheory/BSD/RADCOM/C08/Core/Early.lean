@@ -31,10 +31,6 @@ lemma tendsto_early_iff :
     Tendsto f l early ↔ Tendsto (fun i => (f i).t) l atBot :=
   tendsto_comap_iff
 
-lemma tendsto_late_iff :
-    Tendsto f l late ↔ Tendsto (fun i => (f i).t) l atTop :=
-  tendsto_comap_iff
-
 lemma tendsto_tau_early : Tendsto (tau : ℝ → Z G) atBot early :=
   tendsto_early_iff.mpr tendsto_id
 
@@ -43,21 +39,8 @@ lemma tendsto_tau_neg_early : Tendsto (fun x => tau (-x) : ℝ → Z G) atTop ea
 
 instance : (early : Filter (Z G)).NeBot := tendsto_tau_early.neBot
 
-instance : (early : Filter (Z G)).IsCountablyGenerated := by
-  unfold early
-  infer_instance
-
 lemma tendsto_mul_left_early (z : Z G) : Tendsto (z * ·) early early :=
   tendsto_early_iff.mpr (tendsto_atBot_add_const_left _ z.t tendsto_t_early)
-
-lemma tendsto_tau_late : Tendsto (tau : ℝ → Z G) atTop late :=
-  tendsto_late_iff.mpr tendsto_id
-
-instance : (late : Filter (Z G)).NeBot := tendsto_tau_late.neBot
-
-instance : (late : Filter (Z G)).IsCountablyGenerated := by
-  unfold late
-  infer_instance
 
 end Z
 

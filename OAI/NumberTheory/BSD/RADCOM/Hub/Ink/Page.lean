@@ -98,9 +98,6 @@ def pull : Page W X where
 @[simp] lemma pull_mark (x a) :
     (R.pull f).mark x a = R.mark (rename f x) (label f a) := rfl
 
-@[simp] lemma pull_pull (g : Z → X) : (R.pull f).pull g = R.pull (f ∘ g) :=
-  ext rfl (by ext; simp)
-
 end Page
 
 /-- A valid wire; we store its syntax rather than its image in `Hom`. -/

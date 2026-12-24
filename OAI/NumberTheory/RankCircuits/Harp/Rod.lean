@@ -59,10 +59,7 @@ open Igneous
 -- Two-index vectors (e.g. `Cols` row co-vectors and `Cord` all)
 section
 variable {I J : Obj} {R S : Type}
-scoped instance [Zero R] : Zero (I ⟶ᵢ J ⟶ᵢ fixed R) := ⟨★(0)⟩
 scoped instance [Add R] : Add (I ⟶ᵢ J ⟶ᵢ fixed R) := ⟨fun x y => ★(x+y)⟩
-scoped instance [Sub R] : Sub (I ⟶ᵢ J ⟶ᵢ fixed R) := ⟨fun x y => ★(x-y)⟩
-scoped instance [Neg R] : Neg (I ⟶ᵢ J ⟶ᵢ fixed R) := ⟨fun x => ★(-x)⟩
 scoped instance [SMul S R] : SMul (Hy S) (I ⟶ᵢ J ⟶ᵢ fixed R) := ⟨fun a x => ★(a • x)⟩
 end
 

@@ -33,8 +33,6 @@ def width : ℤ := qval (A.T i) x
 
 lemma l_mat : (A.l i).mat = (A.T i).map (↑) := rfl
 
-lemma width_eq : A.width i x = qval (A.T i) x := rfl
-
 lemma l_ev : (A.l i).ev (fun j ↦ x j) (fun j ↦ x j) = A.width i x := by
   simp [SymMat.ev_eq, l_mat, width, qval, Matrix.mulVec, dotProduct]
 

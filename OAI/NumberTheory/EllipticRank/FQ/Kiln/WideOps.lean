@@ -30,15 +30,6 @@ theorem both (h : Wide E) (k : Wide F) : Wide (fun i => (E i).both (F i)) := by
     obtain ⟨_,_,rfl⟩ := ha.pack
     unfold Boxed; is_internal
 
-theorem move (h : Wide E) {d : I → ℝˢ} (hd : IsInternal d) (m : ∀ i, z.G.Mod (d i)) :
-    Wide (fun i => (E i).move (m i)) := by
-  obtain ⟨_,_,rfl⟩ := ha.pack
-  obtain ⟨_,_,_,_,_,rfl⟩ := h.unwrap
-  obtain ⟨_,rfl⟩ := hd
-  constructor <;> dsimp only [Card.move]
-  · is_internal
-  · unfold Boxed; is_internal
-
 theorem meters (τ : Method z) (h : Wide E) :
     IsInternal (fun i => τ.lengthRead (E i)) := by
   suffices aux : ∀ g k : I → Guard (abc z), IsInternal g → IsInternal k →

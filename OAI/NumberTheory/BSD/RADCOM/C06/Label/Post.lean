@@ -86,26 +86,6 @@ end Law
 
 variable (L : Label R α)
 
-section Subring
-
-/-- Regard label in subring containing all events. -/
-def toSubring (A : Subring R) (h : ∀ s, L.event s ∈ A) : Label A α where
-  event s := ⟨_, h s⟩
-  law := L.law
-  event_univ := Subtype.ext L.event_univ
-  event_compl hs := Subtype.ext (L.event_compl hs)
-  event_inter hs ht := Subtype.ext (L.event_inter hs ht)
-  event_nonmeas hs := Subtype.ext (L.event_nonmeas hs)
-  law_apply hs := L.law_apply hs
-
-@[simp] lemma event_toSubring (A : Subring R) (h) (s) :
-    ((L.toSubring A h).event s : R) = L.event s := rfl
-
-@[simp] lemma law_toSubring (A : Subring R) (h) :
-    (L.toSubring A h).law = L.law := rfl
-
-end Subring
-
 variable {f : R →+* S}
 
 lemma post_eq {L : Label R α} {M : Label S α} (h : ∀ s, M.event s = f (L.event s)) :
@@ -113,11 +93,6 @@ lemma post_eq {L : Label R α} {M : Label S α} (h : ∀ s, M.event s = f (L.eve
   have h' : ∀ s, (L.post f).event s = f (L.event s) :=
     pick_spec (p := fun N ↦ ∀ s, N.event s = f (L.event s)) ⟨M, h⟩
   exact ext fun s _ ↦ (h' s).trans (h s).symm
-
-@[simp] lemma post_toSubring (A : Subring R) (h) :
-    (L.toSubring A h).post A.subtype = L := post_eq fun _ ↦ rfl
-
-@[simp] lemma post_id : L.post (.id R) = L := post_eq fun _ ↦ rfl
 
 lemma post_const (x : α) (f : R →+* S) : (const R x).post f = const S x :=
   post_eq fun s ↦ by

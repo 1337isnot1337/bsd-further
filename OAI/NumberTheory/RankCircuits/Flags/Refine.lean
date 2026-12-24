@@ -30,7 +30,6 @@ abbrev refine : C.View h :=
 
 @[legal] theorem legal_refine : Legal (@refine G g κ C h) := by unfold refine; legal
 
-@[simp] theorem carrier_refine : (V.refine e).carrier = V.carrier := rfl
 @[simp] theorem unit_refine : (V.refine e).unit = V.unit := rfl
 
 theorem tracks_refine {x a b} (p : (V.refine e).Reads x a) (q : V.Reads x b) :

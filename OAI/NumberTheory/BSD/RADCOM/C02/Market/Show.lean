@@ -17,8 +17,6 @@ structure Note (α : Type) where
   Y : Type
   read : α → Y
 
-def Note.pre (g : β → α) (n : Note α) : Note β := ⟨n.p, n.Y, n.read ∘ g⟩
-
 /-- Disjoint outputs for two given fresh symbols. -/
 def Note.Apart (n : Note (α × ξ)) (a b : ξ) : Prop := ∀ x y : α, n.read (x, a) ≠ n.read (y, b)
 
@@ -30,8 +28,6 @@ structure Hit (K : Type) [Field K] (α : Type) where
   col : Fan.Base
   row : Fan.Base
   width : dist col row = card.H
-
-def Hit.pre (g : β → α) (h : Hit K α) : Hit K β := { h with sym := h.sym ∘ g }
 
 /--
 A submission under packet(s) with joint alphabet `α`.

@@ -37,9 +37,6 @@ theorem map_map {V : Type*} (g : W' → V) (l : SlotList W)
     : (l.map f).map g = l.map (fun w => g (f w)) :=
   rfl
 
-@[slot_simp]
-theorem slots_ctx (l : SlotList W) : (l.ctx α).toSlotList = l := rfl
-
 end SlotList
 
 namespace Ctx
@@ -47,21 +44,7 @@ namespace Ctx
 @[slot_simp]
 theorem slots_single (w : W) : (single α w).toSlotList = .single w := rfl
 
-@[slot_simp]
-theorem slots_ofFamily (t : ι → W) : (ofFamily α t).toSlotList = .ofFamily t := rfl
-
-@[slot_simp]
-theorem slots_prod (c d : Ctx α) : (c.prod d).toSlotList = c.toSlotList.prod d.toSlotList := rfl
-
-@[slot_simp]
-theorem slots_pi (t : ι → Ctx α) : (pi t).toSlotList = .pi (fun i => (t i).toSlotList) := rfl
-
 end Ctx
-
-@[slot_simp]
-theorem Rename.slots_ctx (ρ : Rename α β) (c : Ctx α)
-    : (ρ.ctx c).toSlotList = c.toSlotList.map ρ.slot :=
-  rfl
 
 variable {P : Ports}
 
@@ -71,12 +54,6 @@ namespace Block
 theorem slots_nil : (nil : Block α P).slots = .nil _ := rfl
 
 @[slot_simp]
-theorem slots_noop (c : Ctx α) : (noop (P := P) c).slots = c.toSlotList := rfl
-
-@[slot_simp]
-theorem slots_mk (c : Ctx α) (s) (t : Test P c.Ω) : (mk c s t).slots = c.toSlotList := rfl
-
-@[slot_simp]
 theorem slots_prod (A B : Block α P) : (A.prod B).slots = A.slots.prod B.slots := rfl
 
 @[slot_simp]
@@ -84,9 +61,6 @@ theorem slots_pi (A : ι → Block α P) : (pi A).slots = .pi (fun i => (A i).sl
 
 @[slot_simp]
 theorem slots_map (ρ : Rename α β) (A : Block α P) : (A.map ρ).slots = A.slots.map ρ.slot := rfl
-
-@[slot_simp]
-theorem slots_c (A : Block α P) : A.c.toSlotList = A.slots := rfl
 
 end Block
 
@@ -117,14 +91,6 @@ theorem l_turn (e : X.Iso Y) : (x.turn e).l = x.l := rfl
 @[slot_simp]
 theorem slots_ctx : x.ctx.toSlotList = x.slots := rfl
 
-@[slot_simp]
-theorem slots_proj (b : Bundle C (X.prod Y)) (s d : ℝ) : (b.proj (P := P) s d).slots = b.slots :=
-  rfl
-
-@[slot_simp]
-theorem slots_read {Λ : Type} (d : ℝ) (f : X.Label → Λ) : (x.read (P := P) d f).slots = x.slots :=
-  rfl
-
 theorem slots_prod (y : Bundle C Y) : (x.prod y).slots = x.slots.prod y.slots :=
   SlotList.map_prod ..
 
@@ -133,9 +99,6 @@ theorem slots_pi {Z : ι → Shape g} (z : ∀ i, Bundle C (Z i))
   rfl
 
 end Bundle
-
-@[slot_simp]
-theorem SlotList.l_wrap (l : SlotList C.Key) : (l.wrap C).l = l := rfl
 
 @[slot_simp]
 theorem Catalog.Fork.l_input {C : Catalog.{0, 0} g} (f : C.Fork) : f.input.l = f.src := rfl

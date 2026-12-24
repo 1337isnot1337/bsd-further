@@ -207,13 +207,6 @@ lemma m_profile : i.m B.profile = B.mass := by
     max_eq_left (sub_nonneg.mpr B.lo_lt_hi.le)] using
     i.integral_profile B (f := fun _ => 1) measurable_const
 
-lemma M_profile : i.M B.profile = B.vol := by
-  unfold M Z.R
-  rw [integral_profile i B Real.measurable_exp,
-    ← integral_Ioc_eq_integral_Ioo,
-    ← intervalIntegral.integral_of_le B.lo_lt_hi.le, integral_exp]
-  rfl
-
 variable {B} {P : Profile G}
 
 lemma m_le_mass (h : P ≤ B.profile) : i.m P ≤ B.mass := (i.m_mono h).trans (i.m_profile _).le
@@ -240,9 +233,6 @@ namespace Box
 
 @[simp] lemma mass_profile (B : Box) : (B.profile (G := G)).mass = B.mass := by
   rw [← Intensity.m_haar, Intensity.m_profile]
-
-@[simp] lemma comass_profile (B : Box) : (B.profile (G := G)).comass = B.vol := by
-  rw [← Intensity.M_haar, Intensity.M_profile]
 
 end Box
 end OAI.NumberTheory.BSD.RADCOM

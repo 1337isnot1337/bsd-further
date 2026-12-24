@@ -16,7 +16,6 @@ open scoped Square.CastFees HX.Sizes DeckSums
 
 variable {z : Station} {k : Setup z} {I : Deck} (q : Sweep k I)
 
-
 namespace SumPlus
 
 variable {J K : Type*} [Field K] [LinearOrder K]
@@ -35,7 +34,6 @@ variable {J K : Type*} [Field K] [LinearOrder K]
 
 variable [IsStrictOrderedRing K] (s : Finset J) (k : K)
 scoped instance : Ascend s.sum (PlusBound k) := cone (PlusBound.cone k) s
-scoped instance : Ascend s.sum (TotLittle k) := cone (TotLittle.cone k) s
 
 end SumPlus
 

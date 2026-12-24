@@ -58,9 +58,6 @@ theorem push_d (x : X) : push L (d x) = d (L x) :=
 theorem push_id : push (ContinuousLinearMap.id ..) A = A := by
   induction A using DiffOp.induction <;> simp [*]
 
-theorem push_comp (M : Y →L[ℝ] Z) : push (M.comp L) A = push M (push L A) := by
-  induction A using DiffOp.induction <;> simp [*]
-
 open scoped IsMulCommutative in
 private def repSpec
     : {f : SymmetricAlgebra ℝ X →ₐ[ℝ] Module.End ℝ (Poly X)
@@ -186,14 +183,6 @@ theorem split_sum
     rw [add_right_comm, h₁, sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [smul_apply, mul_comm]
-
-/-- Split rule for evaluation on affine subspaces. -/
-theorem split
-    {l : Poly Y} {r : Poly Z} (h : ∀ y z, p (x + L y + M z) = l y * r z)
-    (A : DiffOp Y) (B : DiffOp Z) (y : Y) (z : Z)
-    : ((push L A * push M B) • p) (x + L y + M z) = (A • l) y * (B • r) z := by
-  simpa only [Finset.sum_singleton] using
-    split_sum (p := p) L M x {()} (fun _ => l) (fun _ => r) (by simpa) A B y z
 
 end Split
 

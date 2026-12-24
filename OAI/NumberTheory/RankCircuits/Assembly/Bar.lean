@@ -65,8 +65,6 @@ def barDesc (h : X.rollIm a ≤ f.ker) : X.bar a ⟶ₕ Y := f.desc _ h
 def bar (a : G.R) : X.bar a ⟶ₕ Y.bar a :=
   f.quoMap _ _ (by rw [image_rollIm]; exact Sub.roll_le_rollIm ..)
 
-@[legal] theorem legal_bar : Legal (@bar G _ C _) := by unfold bar; legal
-
 @[simp] theorem bar_toBar (a : G.R) (x : X.El s) :
     f.bar a (X.toBar a x) = Y.toBar a (f x) := f.quoMap_proj ..
 
@@ -101,12 +99,7 @@ def bar (f : X ≃ₕ Y) (a : G.R) : X.bar a ≃ₕ Y.bar a :=
     (by intro x; obtain ⟨x,rfl⟩ := X.toBar_surjective a x; simp)
     (by intro y; obtain ⟨y,rfl⟩ := Y.toBar_surjective a y; simp)⟩
 
-@[legal] theorem legal_bar : Legal (@bar G _ C _) := by unfold bar; legal
-
 theorem bar_hom (f : X ≃ₕ Y) (a : G.R) : (f.bar a).hom = f.hom.bar a := rfl
-
-@[simp] theorem bar_toBar (f : X ≃ₕ Y) (a : G.R) (x : X.El s) :
-    f.bar a (X.toBar a x) = Y.toBar a (f x) := Hom.bar_toBar ..
 
 end Obj.Iso
 
@@ -119,11 +112,6 @@ variable (X) (h : a ≤ b)
 
 @[simp] theorem barCut_toBar (x : X.El s) :
     X.barCut h (X.toBar b x) = X.toBar a x := Hom.barDesc_toBar ..
-
-@[simp] theorem barCut_surjective : (X.barCut h).Surjective := by
-  intro s y
-  obtain ⟨x,rfl⟩ := X.toBar_surjective a y
-  exact ⟨_,barCut_toBar ..⟩
 
 @[simp] theorem barCut_ker : (X.barCut h).ker = (X.bar b).rollIm a := by
   ext y

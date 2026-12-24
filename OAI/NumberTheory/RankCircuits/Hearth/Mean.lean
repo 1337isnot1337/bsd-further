@@ -49,7 +49,6 @@ def rate (f : Fuel) := D.dense (f.total (j E))
 def penalty (f : Fuel) := D.dense (f.total (fun r _ => pen E r))
 
 @[legal] theorem legal_fire : Legal (@fire A E V) := by unfold fire dense; legal
-@[legal] theorem legal_rate : Legal (@rate A E V) := by unfold rate Fuel.total dense; legal
 theorem cost_eq (d : Tag) : D.cost d = D.dense (d.score E) := rfl
 
 variable (r : Row) (t : ℝˢ) (s : Row) (u : ℝˢ)

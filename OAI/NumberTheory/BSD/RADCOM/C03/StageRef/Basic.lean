@@ -42,14 +42,6 @@ theorem Valid.ten (h : S.Valid z) (k : S.Valid w) :
     (h.eventually_zero.and k.eventually_zero).mono fun v hv => by simp [hv.1, hv.2]
   cap v := (h.cap v).gten (k.cap v)
 
-theorem Valid.mix {I : Slots} {z : S.Ref (S.F.copy I ▣ A)} (h : S.Valid z)
-    (g : I.GLQ) : S.Valid (fun v => mix I g (z v)) where
-  finite := show (∀ᶠ v in cofinite, G.mix I g (z v) = 0) from
-    h.eventually_zero.mono fun v hv => by simp [hv]
-  cap v := by
-    obtain ⟨a, b, hlo, hhi⟩ := h.cap v
-    refine ⟨a, b, ?_, ?_⟩ <;> rw [← mix_anchor I g] <;> simpa only [mix_le_iff]
-
 theorem valid_stack (I : Slots) {z : I → S.Ref A} (h : ∀ i, S.Valid (z i)) :
     S.Valid (fun v => stack I (fun i => z i v)) where
   finite := show (∀ᶠ v in cofinite, stack I (fun i => z i v) = 0) from

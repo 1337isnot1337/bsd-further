@@ -65,11 +65,6 @@ theorem shows_hi : g.Shows C y e.hi := by obtain ⟨_, _, rfl⟩ := h; exact g.s
 
 variable [Nonempty C]
 
-omit [s.Law] in
-theorem valid : e.Valid (g.host C y).full := by
-  obtain ⟨_, hv, rfl⟩ := h
-  exact g.valid_ends y (hv.le g.laws)
-
 variable [Nonempty D]
 local notation "σ" => g.slope a y e
 

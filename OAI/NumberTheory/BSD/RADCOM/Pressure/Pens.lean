@@ -41,11 +41,6 @@ theorem w_push : (p.push w x).w = Sum.elim p.w (fun _ ↦ w) := rfl
 @[simp]
 theorem tgt_push : (p.push w x).tgt = Sum.elim p.tgt (fun _ ↦ x) := rfl
 
-@[simp]
-theorem w_reindex (r : κ → ι) : (p.reindex r).w = (fun i ↦ p.w (r i)) := rfl
-@[simp]
-theorem tgt_reindex (r : κ → ι) : (p.reindex r).tgt = (fun i ↦ p.tgt (r i)) := rfl
-
 end Projections
 
 section Algebra
@@ -63,8 +58,6 @@ theorem map_append : (p.append q).map f = (p.map f).append (q.map f) := by ext i
 theorem map_push : (p.push w x).map f = (p.map f).push w (f x) := map_append ..
 
 theorem map_map (g : M → N) : (p.map f).map g = p.map (fun i ↦ g (f i)) := rfl
-@[simp]
-theorem map_id : p.map (fun x ↦ x) = p := rfl
 
 @[simp]
 theorem scale_empty : scale (L := L) empty c = empty := eq_empty _
@@ -83,8 +76,6 @@ theorem empty_nonneg : (empty (L := L)).Nonneg := fun i ↦ i.elim
 @[simp]
 theorem single_nonneg : (single w x).Nonneg ↔ 0 ≤ w := by simp [Nonneg]
 @[simp]
-theorem map_nonneg : (p.map f).Nonneg ↔ p.Nonneg := .rfl
-@[simp]
 theorem append_nonneg : (p.append q).Nonneg ↔ p.Nonneg ∧ q.Nonneg := by simp [Nonneg, Sum.forall]
 @[simp]
 theorem push_nonneg : (p.push w x).Nonneg ↔ p.Nonneg ∧ 0 ≤ w := by simp [push]
@@ -102,11 +93,6 @@ end Algebra
 
 section Sum
 variable [Fintype ι] [Fintype κ] (p : Pens ι L) (q : Pens κ L) (w : ℝ) (x : L)
-
-@[simp]
-theorem mass_map (f : L → M) : (p.map f).mass = p.mass := rfl
-@[simp]
-theorem mass_scale : (p.scale w).mass = w * p.mass := by simp [mass, Finset.mul_sum]
 
 variable [ValLat L]
 
@@ -262,10 +248,6 @@ lemma continuous_map [TopologicalSpace M] {f : α → L → M}
     Continuous (fun x ↦ (p x).map (f x)) :=
   continuous_mk (continuous_w.comp hp) (continuous_pi fun i ↦
     hf.comp (continuous_id.prodMk ((continuous_apply i).comp (continuous_tgt.comp hp))))
-
-@[fun_prop] lemma continuous_mass [Fintype ι] (hp : Continuous p) :
-    Continuous (fun x ↦ (p x).mass) :=
-  continuous_finsetSum _ (fun i _ ↦ (continuous_apply i).comp (continuous_w.comp hp))
 
 @[fun_prop] lemma continuous_loss [Fintype ι] [ValLat L]
     [ContinuousInf L] [ContinuousLen L] {x : α → L}

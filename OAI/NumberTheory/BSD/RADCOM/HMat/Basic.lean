@@ -26,9 +26,6 @@ section
 def trLinear : HMat ι →ₗ[ℝ] ℝ := QMat.trLinear.comp matLinear
 
 @[simp]
-theorem trLinear_apply (A : HMat ι) : trLinear A = tr A := rfl
-
-@[simp]
 theorem tr_zero : tr (0 : HMat ι) = 0 := map_zero trLinear
 
 @[simp]
@@ -57,9 +54,6 @@ def diagonalL : HMat ι →L[ℝ] ℝ where
   map_add' _ _ := by simp [diagonal]
   map_smul' _ _ := by simp [diagonal]
   cont := continuous_diagonal i
-
-@[simp]
-theorem diagonalL_apply (A : HMat ι) : diagonalL i A = diagonal A i := rfl
 
 @[simp]
 theorem diagonal_zero : diagonal (0 : HMat ι) i = 0 := map_zero (diagonalL i)
@@ -126,9 +120,6 @@ def pushL : HMat ι →L[ℝ] HMat κ where
   map_add' _ _ := ext (by simp only [mat_push, mat_add, QMat.mul_add, QMat.add_mul])
   map_smul' _ _ := ext (by simp)
   cont := by fun_prop
-
-@[simp]
-theorem pushL_apply (A : HMat ι) : pushL M A = push A M := rfl
 
 @[simp]
 theorem zero_push : push (0 : HMat ι) M = 0 := map_zero (pushL M)
@@ -413,16 +404,10 @@ def scalarL : ℝ →L[ℝ] HMat Unit where
   cont := continuous_scalar
 
 @[simp]
-theorem scalarL_apply (A : ℝ) : scalarL A = scalar A := rfl
-
-@[simp]
 theorem scalar_zero : scalar (0 : ℝ) = 0 := map_zero scalarL
 
 @[simp]
 theorem scalar_add (A B : ℝ) : scalar (A + B) = scalar A + scalar B := map_add scalarL A B
-
-@[simp]
-theorem scalar_neg (A : ℝ) : scalar (-A) = - scalar A := map_neg scalarL A
 
 @[simp]
 theorem scalar_sub (A B : ℝ) : scalar (A - B) = scalar A - scalar B := map_sub scalarL A B

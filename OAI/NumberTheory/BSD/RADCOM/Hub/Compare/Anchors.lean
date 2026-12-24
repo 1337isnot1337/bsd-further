@@ -200,11 +200,6 @@ lemma inj (h : U ≤ A.top x) (h' : U' ≤ A.top x) :
     P.cut x U = P.cut x U' ↔ U = U' := by
   rw [← dist_eq_zero, P.dist_cut h h', dist_eq_zero]
 
-include P in
-lemma rk (x) : (B.host x).rk = (A.host x).rk := by
-  change len (B.top x) = len (A.top x)
-  rw [← P.top, P.len_cut le_rfl]
-
 variable [W.Strict] [V.Strict]
 
 end Coh.Comparison

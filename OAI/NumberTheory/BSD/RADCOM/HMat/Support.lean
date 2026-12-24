@@ -28,9 +28,6 @@ theorem EntriesIn.mono {T : Type} [SetLike T ℍ] {R' : T} (h : A.EntriesIn R) (
     : A.EntriesIn R' := fun i j =>
   hs (h i j)
 
-@[simp]
-theorem entriesIn_scalar {x : ℝ} : (scalar x).EntriesIn R ↔ (x : ℍ) ∈ R := QMat.entriesIn_scalar
-
 theorem EntriesIn.diagonal (h : A.EntriesIn R) (i) : (A.diagonal i : ℍ) ∈ R := by
   rw [coe_diagonal]; exact h _ _
 
@@ -45,9 +42,6 @@ variable [SubringClass S ℍ]
 
 @[simp]
 theorem entriesIn_zero (R : S) : (0 : HMat ι).EntriesIn R := QMat.entriesIn_zero _
-
-@[simp]
-theorem entriesIn_one [Finite ι] (R : S) : (1 : HMat ι).EntriesIn R := QMat.entriesIn_one _
 
 @[simp]
 theorem entriesIn_diagId (R : S) (s : Finset ι) : (diagId s).EntriesIn R :=
@@ -198,9 +192,6 @@ variable (s : Finset ι)
 def restrL : HMat ι →L[ℝ] HMat s := selectL Subtype.val
 
 @[simp]
-theorem restrL_apply (A : HMat ι) : restrL s A = restr A s := rfl
-
-@[simp]
 theorem zero_restr : restr (0 : HMat ι) s = 0 := map_zero (restrL s)
 
 @[simp]
@@ -259,23 +250,6 @@ theorem On.norm_restr (ha : A.On s) : ‖A.restr s‖ = ‖A‖ := by
 
 @[simp]
 theorem on_pull_pick (A : HMat s) : (A.pull (.pick s)).On s := on_pull _ (QMat.cols_pick _)
-
-/-- Identify matrices on fewer axes with a subspace. -/
-def supportedEquiv (s : Finset ι) : HMat s ≃ₗᵢ[ℝ] supported s where
-  toFun A := ⟨A.pull (.pick s), on_pull_pick _⟩
-  invFun A := A.val.restr s
-  left_inv := pull_pick_restr
-  right_inv A := Subtype.ext (On.restr_pull_pick A.property)
-  map_add' _ _ := Subtype.ext (add_pull ..)
-  map_smul' _ _ := Subtype.ext (smul_pull ..)
-  norm_map' _ := norm_pull_eq _ (QMat.pick_mul_adj s)
-
-@[simp]
-theorem supportedEquiv_apply_val (A : HMat s) : (supportedEquiv s A).val = A.pull (.pick s) := rfl
-
-@[simp]
-theorem supportedEquiv_symm_apply (A : supported s) : (supportedEquiv s).symm A = A.val.restr s :=
-  rfl
 
 theorem posDef_restr_iff : (A.restr s).PosDef ↔ A.PosDefOn s := by
   rw [restr_eq]

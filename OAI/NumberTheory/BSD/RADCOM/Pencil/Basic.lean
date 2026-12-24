@@ -58,15 +58,9 @@ theorem over_dom : (F.over D).dom = D := rfl
 theorem over_obj (u) : (F.over D).obj u = F.obj u := rfl
 @[simp]
 theorem over_map (u v s) : (F.over D).map u v s = F.map u v s := rfl
-@[simp]
-theorem over_col (u d s t) : (F.over D).col u d s t = F.col u d s t := rfl
-@[simp]
-theorem over_row (u d s t) : (F.over D).row u d s t = F.row u d s t := rfl
 
 @[simp]
 theorem over_self : F.over F.dom = F := rfl
-@[simp]
-theorem over_over : (F.over D).over E = F.over E := rfl
 
 theorem eqOn_over : (F.over D).EqOn F E := ⟨fun _ => rfl, fun _ _ _ => rfl⟩
 
@@ -211,13 +205,6 @@ theorem ex
     exact hg.epi (hd hu) (hon.mono hs) hd' hp
 }
 
-theorem rawLex
-    (h : F.EqOn G F.dom) (hg : G.RawLex) (hs : F.supp ⊆ G.supp) (hd : F.dom ⊆ G.dom)
-    (hw : Grid F.supp F.dom)
-    : F.RawLex :=
-  { hw, h.act hg.toAct hd hw.toWidths with
-    exists_lex := hg.exists_lex.mono hs hd hw fun hu hv hw _ _ hp => (h.lexAt hu hv hw hp).mpr }
-
 theorem rawEx
     (h : F.EqOn G F.dom) (hg : G.RawEx) (hs : F.supp ⊆ G.supp) (hd : F.dom ⊆ G.dom)
     (hw : Grid F.supp F.dom)
@@ -236,11 +223,6 @@ theorem lex_congr (h : F.EqOn G F.dom) (hg : G.Lex) (hs : F.supp = G.supp) (hd :
 theorem ex_congr (h : F.EqOn G F.dom) (hg : G.Ex) (hs : F.supp = G.supp) (hd : F.dom = G.dom)
     : F.Ex :=
   h.ex hg (le_of_eq hs) (le_of_eq hd) (by rw [hs, hd]; exact hg.toDomain)
-
-theorem rawLex_congr
-    (h : F.EqOn G F.dom) (hg : G.RawLex) (hs : F.supp = G.supp) (hd : F.dom = G.dom)
-    : F.RawLex :=
-  h.rawLex hg (le_of_eq hs) (le_of_eq hd) (by rw [hs, hd]; exact hg.toGrid)
 
 theorem rawEx_congr (h : F.EqOn G F.dom) (hg : G.RawEx) (hs : F.supp = G.supp) (hd : F.dom = G.dom)
     : F.RawEx :=

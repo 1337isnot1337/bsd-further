@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Space
 public import OAI.NumberTheory.EllipticRank.Oracle.Defs
@@ -46,9 +47,6 @@ def TokenRack.pull (h : TokenRack α) (f : J → I) (hf : IsInternal f := by is_
   get j := h.get (f j)
   rich _ t hg ht := h.rich _ t (IsInternal.comp hf hg) ht
   surj _ := h.surj _
-
-theorem Stocked.pull (h : Stocked α) (f : J → I) (hf : IsInternal f := by is_internal) :
-    Stocked (fun j => α (f j)) := Nonempty.map (fun q => q.pull f hf) h
 
 def TokenMint.pull (h : TokenMint α) (f : J → I) (hf : IsInternal f := by is_internal) :
     TokenMint (fun j => α (f j)) where

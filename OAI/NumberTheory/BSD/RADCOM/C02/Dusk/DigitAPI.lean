@@ -22,9 +22,6 @@ def Licit (h : E → ℝ) : Prop := Integrable (fun q => (h q)⁺) (Λ E)
 lemma Licit.of_int {h : E → ℝ} (i : Integrable h (Λ E)) : Licit h :=
   i.pos_part
 
-lemma Licit.pos {h : E → ℝ} (i : Licit h) : Licit (fun q => (h q)⁺) :=
-  .of_int i
-
 @[simp] lemma Licit.zero : Licit (0 : E → ℝ) := .of_int (integrable_zero _ _ _)
 
 lemma Licit.max {h g : E → ℝ} (i : Licit h) (j : Licit g) :

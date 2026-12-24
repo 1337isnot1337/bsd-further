@@ -75,8 +75,6 @@ def sym (c : Ctx α) (i : c.I) (x : c.Ω) : α (c.slot i) := c.symbols x i
 def reveals (c : Ctx α) {P : Ports} (s : c.I → ℝ) : Test P c.Ω := ∑ i, Test.exact (s i) (c.sym i)
 
 instance (c : Ctx α) [∀ w, Finite (α w)] : Finite c.Ω := .of_equiv _ c.symbols.symm
-instance (c : Ctx α) [∀ w, Nonempty (α w)] : Nonempty c.Ω :=
-  c.symbols.nonempty_congr.mpr inferInstance
 
 @[implicit_reducible]
 def ofFamily (α : W → Type) {I : Type} [Fintype I] (f : I → W) : Ctx α where
@@ -109,20 +107,6 @@ def pi {J : Type} [Fintype J] (d : J → Ctx α) : Ctx α where
   symbols :=
     (Equiv.piCongrRight fun j => (d j).symbols).trans
       (Equiv.piCurry (fun j i => α ((d j).slot i))).symm
-
-@[simp]
-theorem single_sym (s : W) (i : Unit) (x) : (single α s).sym i x = x := rfl
-@[simp]
-theorem ofFamily_sym {I : Type} [Fintype I] (f : I → W) (i) (x) : (ofFamily α f).sym i x = x i :=
-  rfl
-@[simp]
-theorem prod_sym_inl (c c' : Ctx α) (i) (x) : (c.prod c').sym (.inl i) x = c.sym i x.1 := rfl
-@[simp]
-theorem prod_sym_inr (c c' : Ctx α) (i) (x) : (c.prod c').sym (.inr i) x = c'.sym i x.2 := rfl
-@[simp]
-theorem pi_sym {J : Type} [Fintype J] (d : J → Ctx α) (s) (x)
-    : (pi d).sym s x = (d s.1).sym s.2 (x s.1) :=
-  rfl
 
 end Ctx
 
@@ -199,9 +183,6 @@ def Sym (C : Catalog g) : C.Slot → Type
 instance (C : Catalog g) (s : C.Slot) : Finite (C.Sym s) := by
   cases s <;> unfold Sym <;> infer_instance
 
-instance (C : Catalog g) (s : C.Slot) : Nonempty (C.Sym s) := by
-  cases s <;> unfold Sym <;> infer_instance
-
 end Catalog
 
 namespace SlotList
@@ -221,9 +202,6 @@ def lot : Ctx C.Sym where
   toSlotList := l.map Catalog.Slot.key
   Ω := (l.bundle C).Label
   symbols := { toFun x i r := x r i, invFun x r i := x i r, left_inv _ := rfl, right_inv _ := rfl }
-
-@[simp]
-theorem lot_sym (x : (l.bundle C).Label) (i : l.I) (r) : (l.lot C).sym i x r = x r i := rfl
 
 end SlotList
 end OAI.NumberTheory.EllipticRank.Gems

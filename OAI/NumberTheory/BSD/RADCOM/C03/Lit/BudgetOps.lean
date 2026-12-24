@@ -211,8 +211,6 @@ instance : Stable (Low v u) where
       (mul_le_of_le_one_right (mul_nonneg (dsq_nonneg _) (half_pos he).le) this))
     exact le_of_eq (by ring)
 
-instance : HasOne (Low v 0) := ⟨low_one⟩
-
 lemma abs_mul_le (hx : v.abs x ≤ exp u) (hy : v.abs y ≤ exp w) :
     v.abs (x*y) ≤ exp (u+w) := by
   rw [map_mul, exp_add]

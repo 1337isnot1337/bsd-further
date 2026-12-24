@@ -25,8 +25,6 @@ instance : SetLike (Zone r) (Abs r) := ⟨carrier, by rintro ⟨⟩ ⟨⟩ e; ca
 
 instance : PartialOrder (Zone r) := .lift _ SetLike.coe_injective
 
-instance : IsConcreteLE (Zone r) (Abs r) := ⟨Iff.rfl⟩
-
 variable {S T : Zone r}
 
 @[ext] lemma ext (h : ∀ v : Abs r, v ∈ S ↔ v ∈ T) : S = T := SetLike.ext h
@@ -84,13 +82,8 @@ variable {v : Abs r}
 @[simp] lemma mem_sup : v ∈ S ⊔ T ↔ v ∈ S ∨ v ∈ T := Iff.rfl
 @[simp] lemma mem_inf : v ∈ S ⊓ T ↔ v ∈ S ∧ v ∈ T := Iff.rfl
 @[simp] lemma mem_compl : v ∈ Sᶜ ↔ v ∉ S := Iff.rfl
-@[simp] lemma mem_sdiff : v ∈ S \ T ↔ v ∈ S ∧ v ∉ T := Iff.rfl
 
 @[simp] lemma over_top : (⊤ : Zone r).Over g := fun _ _ _ => Iff.rfl
-@[simp] lemma over_bot : (⊥ : Zone r).Over g := fun _ _ _ => Iff.rfl
-
-lemma Over.inf (hS : S.Over g) (hT : T.Over g) : (S ⊓ T).Over g :=
-  fun _ _ e => and_congr (hS e) (hT e)
 
 lemma disjoint_iff : Disjoint S T ↔ ∀ ⦃v : Abs r⦄, v ∈ S → v ∉ T := by
   rw [disjoint_iff_inf_le]

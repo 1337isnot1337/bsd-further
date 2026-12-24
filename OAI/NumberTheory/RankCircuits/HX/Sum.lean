@@ -47,7 +47,6 @@ theorem sum_add (hx : Legal x := by legal) (hy : Legal y := by legal) :
   simp only [sum, ← Hom.apply_add]
   exact congrArg _ (pi_ext (by simp (disch := licit)))
 
-
 theorem sum_neg (hx : Legal x := by legal) :
     (∑ₑ i, -x i) = -(∑ₑ i, x i) := by
   have := s.small I
@@ -70,15 +69,6 @@ theorem sum_eq_single (i : I) (h : ∀ j, j ≠ i → x j = 0) :
     · rw [Hom.eval_single_of_ne hj,h j hj]
   rw [k,Hom.codiag_single]
 
-@[simp] theorem sum_ite_eq [DecidableEq I] (i : I) (f : I → X.El s) :
-    (∑ₑ j, if j = i then f j else 0) = f i := by
-  rw [sum_eq_single i (by simp +contextual),ite_eq_left rfl]
-
-
-@[simp] theorem sum_ite_eq' [DecidableEq I] (i : I) (f : I → X.El s) :
-    (∑ₑ j, if i = j then f j else 0) = f i := by
-  rw [sum_eq_single i (by intro j h; simp [Ne.symm h]),ite_eq_left rfl]
-
 theorem sum_view {p : I → C.Pin s X.wire} {k : ∀ i, p i ∈ₕ X.num}
     (hp : Legal p := by legal) :
     (∑ₑ i, X.view (p i) (k i)) = X.view (∑ₚ i, p i) (Zone.sum_mem k hp) := by
@@ -96,7 +86,6 @@ theorem sum_view {p : I → C.Pin s X.wire} {k : ∀ i, p i ∈ₕ X.num}
     (∑ₑ i, z i).snd = ∑ₑ i, (z i).snd := by
   obtain ⟨p,hp,k,rfl⟩ := lift_view hz
   simp (disch := licit) [sum_view]
-
 
 end Obj.El
 
@@ -126,7 +115,6 @@ variable {J : NSA.Obj.{0}}
     {j : J} (hx : Legal x := by legal) :
     (∑ₑ i, x i).eval j = ∑ₑ i, (x i).eval j :=
   Hom.apply_sum _ hx
-
 
 theorem sum_comm [s.q.Small J] {x : I → J → X.El s} (hx : Legal x := by legal) :
     (∑ₑ i, ∑ₑ j, x i j) = ∑ₑ j, ∑ₑ i, x i j := by

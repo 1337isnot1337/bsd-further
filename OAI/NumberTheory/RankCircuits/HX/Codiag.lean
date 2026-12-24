@@ -88,22 +88,6 @@ def Pin.sum [s.q.Small I] (x : I → C.Pin s A) : C.Pin s A :=
 
 scoped notation3 "∑ₚ " (...) ", " r:67:(scoped f => Pin.sum f) => r
 
-
-namespace Pin
-
-@[legal] theorem legal_sum : Legal (@sum G kx C s) := by
-  legal_intro J A hA I hI m _hm x hx
-  have : ∀ j, G.Small (I j) := fun j => s.small _
-  unfold sum; legal
-
-variable [s.q.Small I] {x y : I → C.Pin s A}
-
-@[simp] theorem sum_zero : (∑ₚ _ : I, (0 : C.Pin s A)) = 0 := by
-  simp (disch := licit) [sum]
-
-end Pin
-
-
 theorem Zone.sum_mem [s.q.Small I] {U : C.Zone A} {x : I → C.Pin s A}
     (h : ∀ i, x i ∈ₕ U) (hx : Legal x := by legal) :
     (∑ₚ i, x i) ∈ₕ U := by

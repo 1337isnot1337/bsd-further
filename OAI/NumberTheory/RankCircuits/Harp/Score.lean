@@ -95,8 +95,6 @@ def atom (i : Note E) : Score E :=
 @[legal] theorem legal_scale : Legal (@scale E) := by unfold scale; legal
 @[legal] theorem legal_atom : Legal (@atom E) := by unfold atom; legal
 
-@[simp] theorem atBand_zero (a : Audible G b) : atBand (0 : Score E) a = 0 := rfl
-
 variable {I : Obj.{0}} [gS.Small I]
 
 def sum (s : I → Score E) (h : Legal s := by legal) : Score E :=

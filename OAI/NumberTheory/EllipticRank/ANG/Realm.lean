@@ -148,8 +148,6 @@ lemma of_eq (h : x = y) : Agree x y := by rw [h]
 lemma trans (h : Agree x y) (j : Agree y z) : Agree x z := fun _ _ => by
   simpa using (h ..).add (j ..)
 
-instance : Trans Agree Agree (Agree (E := E) (A := A)) := ⟨trans⟩
-
 lemma holds (h : Agree x y) (j : R.Holds x p) : R.Holds y p := by
   simpa using j.sub (h R p)
 

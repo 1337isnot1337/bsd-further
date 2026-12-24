@@ -48,10 +48,6 @@ theorem note_same {X : Read E B} {Y : Read E C} (e : hSame X Y) :
   standardize with e
   exact ⟨fun _ _ h => e.1 h,fun _ _ h => e.2 h⟩
 
-@[simp] theorem note_nil : q.note (nilRead (Feed E)) = 0 := by
-  rw [note, show primary (nilRead (Feed E)) = nilRead (Source E) by standardize; rfl]
-  exact q.pos_nil
-
 open Stove Arena.Pt
 
 theorem note_sq {X : Read E B} (x : WideArrow X) :

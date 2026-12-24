@@ -185,7 +185,6 @@ variable [K.Coherent]
 @[legal] theorem legal_Arr_prod : Legal (@Arr.prod K) := by legal
 @[legal] theorem legal_add : Legal (@add K) := by legal
 @[legal] theorem legal_sub : Legal (@sub K) := by legal
-@[legal] theorem legal_block : Legal (fun I [K.Ar I] => @block K I) := by legal
 @[legal] theorem legal_codiag : Legal (fun I [K.Ar I] => @codiag K I) := by legal
 
 end Knobs

@@ -81,7 +81,6 @@ theorem repair_cells (s : Grain G) (small : G.res (hcard s.cell) ≼ₐ[G.res t.
 
 /-- Raw normalized flag height as seen by this label. -/
 def cost (F : X.Flag) := -F.lift A.raw
-@[legal] theorem legal_cost : Legal A.cost := by unfold cost; legal
 
 namespace Home
 variable {A} (h : A.Home)
@@ -155,7 +154,6 @@ private theorem grid {r : ℝˢ} (pos : 0 ≤ r) (m : r ≼ₐ[D.r.val] 1) :
     standardize with fin
     exact_mod_cast Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
   rtrop only [m,card,cc,ep,me]
-
 
 /-- Lift reclipped costs back to raw ones (for height-bounded inputs, this
 also recovers the point through any precision much smaller than slope). -/

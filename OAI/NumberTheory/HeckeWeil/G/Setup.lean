@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 
@@ -63,16 +64,5 @@ structure Setup where
   beam : Beam X Y
   h : HeightFn (beam.bare pos)
   isHeight : IsHeight (beam.bare pos) h
-
-@[implicit_reducible] def Setup.stage (s : Setup X Y ν) : Stage ν where
-  toBare := s.beam.bare s.pos
-  h := s.h
-  isHeight := s.isHeight
-
-abbrev Stage.setup (S : Stage ν) : Setup S.X S.Y ν where
-  pos := S.pos
-  beam := S.beam
-  h := S.h
-  isHeight := S.isHeight
 
 end OAI.NumberTheory.HeckeWeil.G

@@ -69,18 +69,6 @@ end
 def Match (g : Scale) (A B : X.Flag) :=
   ∀ t, A.cut t ≡ₐ[g] B.cut t
 
-namespace Match
-variable {g : Scale} {A B K : X.Flag}
-
-@[refl] lemma refl (A : X.Flag) : Match g A A := fun _ => .refl _
-
-@[symm] lemma symm (h : Match g A B) : Match g B A := fun t => (h t).symm
-
-lemma trans (h : Match g A B) (k : Match g B K) : Match g A K :=
-  fun t => (h t).trans (k t)
-
-end Match
-
 lemma Board.near (P : Board G) (s : P.Sized X) {A B : X.Flag}
     (h : Match P.g A B) (a : A.Fits P.g) (b : B.Fits P.g) :
     A.nd B ≺ₐ[P.prec] 1 := by

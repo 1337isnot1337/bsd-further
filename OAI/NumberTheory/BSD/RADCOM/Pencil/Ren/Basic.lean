@@ -76,14 +76,6 @@ lemma Ex.ren (h : F.Ex) (hf : ∀ i ∈ S, color (f i) = color i)
 
 variable {a : HMat ℕ → C.Arr} {D E : Set (HMat ℕ)}
 
-lemma EqOn.renAdd (h : F.EqOn G D) (hf : ∀ i ∈ S, color (f i) = color i) (b)
-    (hw : Widths S E) (he : ∀ ⦃u⦄, u ∈ E → u.ren f + b ∈ D) :
-    (F.renAdd S f b).EqOn (G.renAdd S f b) E where
-  obj hu := h.obj (he hu)
-  map hu hv hs := h.map (he hu) (he hv)
-    (by rw [add_sub_add_right_eq_sub]
-        exact T.ren_mem_on_at hs (hw.width hu).on (hw.width hv).on hf)
-
 lemma HomOn.renAdd (h : F.HomOn G a D) (hf : ∀ i ∈ S, color (f i) = color i) (b)
     (hw : Widths S E) (he : ∀ ⦃u⦄, u ∈ E → u.ren f + b ∈ D) :
     (F.renAdd S f b).HomOn (G.renAdd S f b) (fun u => a (u.ren f + b)) E where

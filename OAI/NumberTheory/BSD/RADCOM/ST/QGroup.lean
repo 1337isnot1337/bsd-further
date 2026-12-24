@@ -39,8 +39,6 @@ instance : SetLike QGroup ℍ where
   coe := carrier
   coe_injective := by rintro ⟨⟩ ⟨⟩ rfl; rfl
 
-@[ext] lemma ext {G H : QGroup} (h : ∀ q, q ∈ G ↔ q ∈ H) : G = H := SetLike.ext h
-
 instance : PartialOrder QGroup := .ofSetLike QGroup ℍ
 
 instance : SubgroupClass QGroup ℍ where
@@ -80,8 +78,6 @@ instance : Group G where
       (fun _ _ => rfl)
       fun _ _ => rfl
   inv_mul_cancel q := Subtype.ext (inv_mul_cancel₀ (coe_ne_zero q))
-
-@[simp, norm_cast] lemma coe_div (x y : G) : ↑(x / y : G) = (x : ℍ) / (y : ℍ) := rfl
 
 @[simp, norm_cast] lemma coe_inv (x : G) : ↑(x⁻¹ : G) = (x : ℍ)⁻¹ := rfl
 

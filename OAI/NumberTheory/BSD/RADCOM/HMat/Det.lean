@@ -49,8 +49,6 @@ theorem isUnit_iff_isFullCol : IsUnit A ↔ A.IsFullCol := by
       rw [colMap_apply, colMap_apply, ← mul_assoc, ← mul_assoc, he]
     exact IsUnit.isUnit_iff_mulLeft_bijective.mpr ⟨hi, LinearMap.injective_iff_surjective.mp hi⟩
 
-theorem IsFullCol.isUnit (h : A.IsFullCol) : IsUnit A := isUnit_iff_isFullCol.mpr h
-
 @[simp]
 theorem isUnit_adj : IsUnit A.adj ↔ IsUnit A := by
   constructor
@@ -60,8 +58,6 @@ theorem isUnit_adj : IsUnit A.adj ↔ IsUnit A := by
 
 theorem isUnit_iff_isFullRow : IsUnit A ↔ A.IsFullRow := by
   rw [← isUnit_adj, isUnit_iff_isFullCol, isFullCol_adj]
-
-theorem IsFullRow.isUnit (h : A.IsFullRow) : IsUnit A := isUnit_iff_isFullRow.mpr h
 
 theorem isUnit_of_mul_eq_one (h : A * B = 1) : IsUnit A := by
   rw [isUnit_iff_isFullRow]

@@ -54,11 +54,6 @@ and note the usual caution about composing data instances (non-defeq diamonds). 
 @[implicit_reducible] def HIdx.classical (I : Obj) [i : HFinite I] : HIdx I :=
   ⟨★(letI := i; Fintype.ofFinite I), ★(Classical.typeDecidableEq I)⟩
 
-instance (I : Obj) : Subsingleton (HIdx I) := by
-  constructor
-  rintro ⟨f,d⟩ ⟨f',d'⟩
-  congr 1 <;> standardize <;> exact Subsingleton.elim ..
-
 instance (I : Obj.{u}) :
     Law (HIdx I) ((internalSpace Dyn.{u}).prod (internalSpace Dyn.{u})) :=
   Law.pull fun i => (@idxFin I i, @idxDec I i)

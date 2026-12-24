@@ -172,9 +172,6 @@ lemma pair_eq {L : Label R α} {M : Label R β}
     pick_spec (p := fun X ↦ X.fst = L ∧ X.snd = M) ⟨J, h, k⟩
   exact ext_prod (e.1.trans h.symm) (e.2.trans k.symm)
 
-@[simp] lemma pair_fst_snd (J : Label R (α × β)) : J.fst.pair J.snd = J :=
-  pair_eq rfl rfl
-
 lemma pair_map_map (L : Label R γ) {f : γ → α} {g : γ → β}
     (hf : Measurable f) (hg : Measurable g) :
     (L.map f).pair (L.map g) = L.map (fun x ↦ (f x, g x)) :=
@@ -231,9 +228,6 @@ lemma pi_eq {M : ∀ i, Label R (X i)}
   have e : ∀ i, (pi M).coord i = M i :=
     pick_spec (p := fun K ↦ ∀ i, K.coord i = M i) ⟨J, h⟩
   exact ext_pi (fun i ↦ (e i).trans (h i).symm)
-
-@[simp] lemma pi_coord : pi J.coord = J :=
-  pi_eq fun _ ↦ rfl
 
 end Pi
 
