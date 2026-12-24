@@ -24,7 +24,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.GridSelection
 
 open Filter Sheet
 
-variable [UPTheory]
 variable {T : Tower} {C : Sheet} [C.Length]
 
 variable [C.Reg] [C.Linear KB] [C.Tensor]
@@ -60,7 +59,7 @@ variable
   {T : Tower} {C : Sheet} {k : Kinds} {U V : Ultrafilter ℕ}
   {W : ℕ → Grid T C} {s : Shape k} {g : HMat ℕ}
 
-variable [UPTheory] [T.Laws] [C.Length] [C.Ab] [C.Linear KB]
+variable [T.Laws] [C.Length] [C.Ab] [C.Linear KB]
 
 theorem good_pre
     [FreeUl U]
@@ -82,14 +81,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.GridSelection
 
 open Filter Sheet
 
-variable [UPTheory]
 variable {T : Tower} {C : Sheet} [C.Length]
 
 variable
   [C.Ab] [C.Linear KB] [C.Tensor]
   {k : Kinds} {p : Pairs} {pool : Set ℕ} {Y : PadGrid T C} {n : ℕ} {S : ScoreTest} {ε B : ℝ}
 
-omit [UPTheory] in
 theorem coord_diff (k : Kinds) {a b : Finset ℕ} (h : a ⊆ b)
     : k.coord (b \ a) + k.coord a = k.coord b := by
   rw [add_comm, ← k.coord_union Finset.disjoint_sdiff, Finset.union_sdiff_of_subset h]

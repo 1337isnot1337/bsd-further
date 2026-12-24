@@ -11,7 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Filter Topology
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Strict]
 
 /-- Vertical presentation data (validity separate). -/
@@ -31,7 +31,7 @@ structure Placed (P : Pack F L) (B : ZSeq G ι → D.C.Ob) : Prop where
   eta (z) : D.η.ob (B z) = P.base
 
 section
-omit [UPTheory] [Small.{1} ι]
+omit [Small.{1} ι]
 
 /-- A choice of termwise code cut and all its translates. -/
 structure Dancing

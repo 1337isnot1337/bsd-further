@@ -22,7 +22,7 @@ open Lift Sheet
 
 /-- One system receives the diagrams of all triples and gives wall data for all the curves. -/
 public theorem exists_hampers
-    [UPTheory] [Outer.{0}] [RestrictionTheory] [SlotTheory]
+    [Outer.{0}] [RestrictionTheory] [SlotTheory]
     [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}]
     {ι : Type} (E : ι → Curve) (T : ∀ i, Tariff (E i)) (valid : ∀ i, (T i).Valid)
     (P : GoodSet) (hp : ∀ i p, p ∈ P → (E i).PGood p)

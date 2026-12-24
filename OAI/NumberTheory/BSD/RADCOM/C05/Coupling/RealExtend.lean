@@ -156,7 +156,7 @@ theorem standard : Padded.EStandard U (r.applyW W) pool (D k) k.Allows where
       Eventually.of_forall fun i ↦ h.coherent.comm hs ht st (r.valid i a) (r.valid i b)
   }
 
-variable [UPTheory] [C.Ab] [C.Rectangle] [C.ProductLength]
+variable [C.Ab] [C.Rectangle] [C.ProductLength]
 
 theorem two : (Padded.ultra U (r.applyW W)).IsTwo k pool true := by
   have t {s : Finset ℕ} {A} (hs : ↑s ⊆ pool) (a : (D k s).Valid A)
@@ -171,7 +171,7 @@ theorem two : (Padded.ultra U (r.applyW W)).IsTwo k pool true := by
 end Round
 
 public theorem realExtend
-    [UPTheory] [C.Ab] [C.Rectangle] [C.ProductLength]
+    [C.Ab] [C.Rectangle] [C.ProductLength]
     {W : Padded T C} (h : W.IsTwo k pool false)
     (U : Ultrafilter ℕ) [FreeUl U]
     : ∃ V : Padded T (UPow U C),

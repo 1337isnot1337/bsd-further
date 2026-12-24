@@ -36,7 +36,7 @@ theorem ValCone.congr_host
 namespace Coh.Ultra.BLink
 open Sheet
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 variable (a : L.BLink)
 variable {xs ys zs : ∀ i, (W i).G.Cut} {x y z : V.G.Cut}

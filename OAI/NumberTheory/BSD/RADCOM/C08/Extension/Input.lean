@@ -9,7 +9,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here] [D.C.Linear KB]
 variable {S : GoodSet} {G : QGroup} {T : Tower}
 variable {L : Joint U W D} {Φ : CoreAction W G}

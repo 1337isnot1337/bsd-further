@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 open Filter MeasureTheory Set
 open scoped Topology ENNReal
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Ranked]
 variable {D : Sheet} [D.Length] [D.Ranked] {F : (UP U C).Map D}
 variable {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
@@ -159,7 +159,7 @@ end Existence
 
 section Cut
 
-omit [UPTheory] [TopologicalSpace α]
+omit [TopologicalSpace α]
 variable {κ : Type*} [Countable κ] {s : κ → Set α}
 
 lemma _root_.OAI.NumberTheory.BSD.RADCOM.Label.tendsto_cut_iUnion [Preorder κ] (M : Label Y.End α)

@@ -23,7 +23,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag OAI.NumberTheory.HeckeWeil.AR Filter Topology
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 
@@ -125,7 +125,7 @@ public theorem Sync.right (ha : a.Valid p c) (h : a.Sync p Φ x y) :
 
 section
 variable {A B J : W.C.Ob} {X Z : W.G.Cut} {hat : Hat W} {s : W.C.Slice}
-omit hp [UPTheory]
+omit hp
 
 theorem hat_right (hi : Induces Φ J ρ P hat)
     (x : Φ.Code A X) (y : W.Clear B Z) :

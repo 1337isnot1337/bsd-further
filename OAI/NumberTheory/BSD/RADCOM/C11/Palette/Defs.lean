@@ -42,7 +42,7 @@ variable {ι : Type*} {G : QGroup}
 
 section Pack
 
-variable [UPTheory] [Small.{1} ι] {U : Ultrafilter ι} {W V : Coh} [W.Strict] [V.Strict]
+variable [Small.{1} ι] {U : Ultrafilter ι} {W V : Coh} [W.Strict] [V.Strict]
 variable {F : W.Strong V} {L : Joint U V D}
 
 /-- Packs for a displayed chart. -/
@@ -107,7 +107,7 @@ structure PrefixAt
   rhs : v.lo t = v.hi t
   call {x} : out x → h.Opt t x → v.Opt t x → h.H t = d.H t
 
-variable [UPTheory] [Small.{1} ι] {U : Ultrafilter ι} {W V : Coh} [W.Here] [V.Strict]
+variable [Small.{1} ι] {U : Ultrafilter ι} {W V : Coh} [W.Here] [V.Strict]
 
 /--
 A family of unary and pair displays, with witnessing packs

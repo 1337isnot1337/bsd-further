@@ -71,7 +71,7 @@ end
 namespace Ultra
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} (L : Ultra U W V) [L.BundleLaws]
   {r : RP}
 
@@ -176,7 +176,7 @@ open Coh Sheet Filter
 universe u
 
 variable
-  {ι : Type u} [Small.{1} ι] [UPTheory]
+  {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Core]
   {V : Coh} [V.Core]
   (L : Limit U W V)
@@ -250,7 +250,6 @@ public theorem inner_trim {g : ι → Ground} (hg : Ultra.Exhaust U g) (R : ∀ 
 
 end
 
-omit [UPTheory] in
 public theorem outer_service [Limit.Theory.{u}] : Outer.{u} where
   limit U _ W _ D h := by
     obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U W

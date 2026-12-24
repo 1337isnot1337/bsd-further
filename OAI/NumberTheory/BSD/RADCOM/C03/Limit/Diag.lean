@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter
 
 universe u
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W : ι → Coh} {V Z : Coh}
 variable [Z.Strict] [∀ i, (W i).Strict] [V.Strict]
 variable (L : Ultra U W V) (F : ∀ i, Z.Strong (W i))

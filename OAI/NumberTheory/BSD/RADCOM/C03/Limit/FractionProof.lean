@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology
 
 section
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable [L.BundleLaws] [∀ i, (W i).Core] [V.Core]

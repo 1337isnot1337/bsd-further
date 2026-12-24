@@ -19,11 +19,10 @@ open Sheet Energy Filter
 open scoped Topology
 
 variable
-  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [UPTheory]
+  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ}
   {C D : Sheet} [C.Length] [C.Complete]
   {F : (UP u (fun _ => C)).Map D} {r : Corridor F v}
 
-omit [UPTheory] in
 theorem netCost
     {L : ℕ → Type*} [∀ i, OAI.NumberTheory.HeckeWeil.AR.RankLat (L i)]
     {d : ∀ i, Deg (L i) (Form v)} (h : Deg.ENet u d)
@@ -48,7 +47,6 @@ theorem plus (h' : r.Keep a' z') : r.Keep (a.plus a') (z.plus z') :=
 
 end Keep
 
-omit [UPTheory] in
 private theorem cost_eq {s : Stage C v} {A : s.Frame} {a : s.W'.Col} (h : A.Amp a)
     : A.cost = ((s.gr.lat a).test 1).energy := by
   change ((A.D.comap (Subtype.val : Set.Iic A.gr.full → _)).test 1).energy = _

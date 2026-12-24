@@ -47,7 +47,7 @@ def stage (s : Sample C β) : Stage C (β.dims (Fin 2)) where
 
 variable [C.Rectangle] [C.ProductLength]
 variable
-  [UPTheory] {u : Ultrafilter ℕ} {D : Sheet} [D.Tensor] {F : (UP u (fun _ => C)).Map D} [F.Sym]
+  {u : Ultrafilter ℕ} {D : Sheet} [D.Tensor] {F : (UP u (fun _ => C)).Map D} [F.Sym]
 
 def corridor (s : ℕ → Sample C β) (w : Step F β) : Corridor F (β.dims (Fin 2)) where
   s i := stage I (s i)

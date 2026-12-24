@@ -68,7 +68,7 @@ theorem Near.image (h : Near U s t)
     ((b.and (mg.and hi')).mono fun _ e => e.1.map_lo e.2.1 e.2.2)
   hi := (h.hi_close.map j).cong hi hi'
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {D : Sheet} {F : (UP U C).Map D}
 variable {l m n p : F.UPLink}
 variable {a b : D.Arr}

@@ -15,7 +15,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 open Filter OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {ι : Type*} {U : Ultrafilter ι} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} {U : Ultrafilter ι} [Small.{1} ι]
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {D : Sheet} [D.Length] {F : (UP U C).Map D} [F.PP] [F.LengthPreserving]
 variable (l : F.UPLink)

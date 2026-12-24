@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Sheet Coh Ultra Filter
 
 variable {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
-variable [Small.{1} ι] [UPTheory] {T : Tower} [∀ i, (W i).Metric]
+variable [Small.{1} ι] {T : Tower} [∀ i, (W i).Metric]
 
 variable (L : Ultra U W V) (F : ∀ i, Pen T (W i).C)
 

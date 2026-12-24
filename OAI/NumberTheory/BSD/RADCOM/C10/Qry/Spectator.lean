@@ -47,7 +47,7 @@ lemma testD_amp (d : Desk) (i p y z)
 end
 
 section
-variable [UPTheory] [TensorPressureTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
+variable [TensorPressureTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
 theorem amp_result
     {I : Type} [Fintype I]
@@ -152,7 +152,7 @@ theorem testD_sum
 
 end
 
-variable [UPTheory] [TensorPressureTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
+variable [TensorPressureTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
 theorem spectator_result
     {I J K : Type} [Fintype I] [Fintype J] [Fintype K]

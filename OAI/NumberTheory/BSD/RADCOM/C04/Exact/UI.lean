@@ -44,7 +44,7 @@ structure TestRF (P : GoodSet) (X : ∀ i, (W i).C.RF)
     ∀ᶠ i in U, (((W i).place p).redArr d ((X i).eval B w)).ker ≤
       (((W i).place p).redArr d ((X i).eval A w)).ker
 
-variable {U} [Small.{1} ι] [UPTheory]
+variable {U} [Small.{1} ι]
 
 /-- Criterion conclusion. -/
 structure PassRF (L : Ultra U W V) (P : GoodSet) (X : ∀ i, (W i).C.RF) : Prop where
@@ -54,13 +54,13 @@ structure PassRF (L : Ultra U W V) (P : GoodSet) (X : ∀ i, (W i).C.RF) : Prop 
   rf {Y} (a : L.Cover X Y) : Y.IsRF P
 
 class RFUITheory : Prop where
-  criterion {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+  criterion {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
       {W : ι → Coh} [∀ i, (W i).Here] {V : Coh} [V.Here] [V.Scaled]
       (L : Limit U W V)
       (lines : ∀ p : Nat.Primes, L.Lines (fun i => (W i).place p) (V.place p))
       {P : GoodSet} {X : ∀ i, (W i).C.RF} {R : V.C.RF} {c : ℝ} :
     TestRF U P X R c → PassRF L.toUltra P X
-  cross {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+  cross {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
       {W : ι → Coh} [∀ i, (W i).Here] {V : Coh} [V.Here]
       {L : Limit U W V}
       {P : GoodSet} {X : ∀ i, (W i).C.RF} {Y : V.C.RF}

@@ -70,7 +70,7 @@ end Thin
 
 section Preserve
 
-variable [UPTheory] {U : Ultrafilter ℕ}
+variable {U : Ultrafilter ℕ}
 
 theorem lift (W : Coh) [W.Coords] (P : GoodSet) [W.RRegular P] (U : Ultrafilter ℕ) (j : SlotV)
     : Lift U (W.gv P j) (ugv W P U j) where
@@ -140,7 +140,7 @@ theorem detects_rat
   h.map_cut_le hA hv h.toCore hA' hv fun d hr hd => e d ⟨hr, hd⟩
 
 /-- Apply the second diagonal transfer using the same facility as the optimizer. -/
-theorem exit [UPTheory] [WallFreezeTheory] [JetLaw] [PacketRF.Shortening]
+theorem exit [WallFreezeTheory] [JetLaw] [PacketRF.Shortening]
     {T : Tower} [T.Laws] {W : Coh} [W.Coords] [W.Scaled]
     {P : GoodSet} [W.RRegular P] {E : Curve} {C : Controls E}
     {K : ℝ} {b : Blocks} {s : Finset ℕ} {q₀ : PacketRF W P E} {m₀ : MarkMap T (W.R P)}

@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Filter Topology
 
 variable {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 namespace Ultra.TLink
 
@@ -100,7 +100,7 @@ include h
 theorem adm_T (w : ℝ) : Adm U W (fun i => (X i).T w) :=
   Adm.of_neutral (h.neutral w) ⟨_, (h.rank_T w).eventually (ge_mem_nhds (lt_add_one _))⟩
 
-variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
+variable [Small.{1} ι] {L : Limit U W V}
 
 theorem exists_tape (L : Limit U W V) :
     ∃ T, Nonempty (L.Cover (fun i => (X i).tape) T) := by
@@ -162,7 +162,7 @@ variable {ι : Type*} {U : Ultrafilter ι}
   {W : ι → Coh} [∀ i, (W i).Here] {V : Coh} [V.Here]
   {P : GoodSet} {X : ∀ i, (W i).C.RF} {R : V.C.RF} {c : ℝ}
 
-variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
+variable [Small.{1} ι] {L : Limit U W V}
 
 variable (h : TestRF U P X R c)
 
@@ -248,7 +248,7 @@ variable {ι : Type*} {U : Ultrafilter ι}
   {W : ι → Coh} [∀ i, (W i).Here] {V : Coh} [V.Here]
   {P : GoodSet} {X : ∀ i, (W i).C.RF} {R : V.C.RF} {c : ℝ}
 
-variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
+variable [Small.{1} ι] {L : Limit U W V}
 
 variable (h : TestRF U P X R c)
 

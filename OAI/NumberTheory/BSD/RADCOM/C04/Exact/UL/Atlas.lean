@@ -26,7 +26,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalReflection
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 theorem BBind.eq_of_id {X Y} {a b : L.BBind X Y}
@@ -198,7 +198,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open Sheet Filter Topology
 
 universe u
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V : Coh} [W.Here] [V.Here] {P : GoodSet} [W.RRegular P] [V.RRegular P]
   {L : Limit U (fun _ => W) V}
 
@@ -258,7 +258,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open Sheet Filter Topology
 
 universe u
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V : Coh} [W.Here] [V.Here] {P : GoodSet} [W.RRegular P] [V.RRegular P]
   {L : Limit U (fun _ => W) V}
 

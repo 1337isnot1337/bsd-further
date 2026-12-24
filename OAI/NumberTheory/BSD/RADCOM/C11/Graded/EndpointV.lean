@@ -11,7 +11,7 @@ public section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink.Endpoints
 open Filter Set Deg
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {u : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {u : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet} [D.Length] [D.Complete]
 variable {F : (UP u C).Map D} [F.PP] [F.LengthPreserving] {m : F.UPLink}
 variable {x : ∀ i, (C i).Ob} {X : D.Ob} (h : m.Endpoints x X)

@@ -136,7 +136,7 @@ class RawTheory : Prop where
         Hatted (F.PS B P (w+c i)) (F.hat R B P (w+c i)) (s i) (t i))
     : ∀ ε : ℝ, 0 < ε → ∃ a, ∀ᶠ i in U, (W.slope (t i).obj).put a ≤ ε
   test
-    [EvalTheory] [UPTheory]
+    [EvalTheory]
     {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
     (i : W.Strong D) [i.Here]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Ready R)

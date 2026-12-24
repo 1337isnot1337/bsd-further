@@ -22,7 +22,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Filter
 
 variable {W D : Coh} [W.Here] [D.Here] {S : GoodSet} {G : QGroup}
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 
 def Ability
     (L : Ultra U (fun _ => W) D) (i : W.Map D) (Φ : CoreAction W G) (old : PhaseRF W S G → Prop)

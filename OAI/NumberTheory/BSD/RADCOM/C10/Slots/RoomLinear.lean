@@ -10,7 +10,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
 open Sheet
 
 variable
-  [UPTheory]
   {W : Coh} [W.Core]
   {G : QGroup} {a : ℕ} (r : Room W G a)
   (K : Type) [Field K] [W.N.Linear K]

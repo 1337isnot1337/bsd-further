@@ -76,7 +76,7 @@ lemma hatted_sum {s s' t t' : W.C.Slice} (x : Coded Φ s) (y : Coded Φ s')
 end
 
 /-! ## Rehosting alignments -/
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh}
 variable {G : QGroup} {L : Joint U W D}
 
@@ -85,7 +85,6 @@ structure Rehost {C : Sheet} (s t : C.Slice) (f g : C.Arr) : Prop where
   iso : g.Iso
   hi : f.map s.hi = t.hi
 
-omit [UPTheory] in
 lemma rehost_sum (Z : W.G.Ob) {s t : W.G.Slice} (x : s.Valid) (y : t.Valid) :
     Rehost (Z.whole * s ⊞ Z.whole * t) (Z.whole * (s ⊞ t))
       (Z.mulPlus s.host t.host).inv (Z.mulPlus s.obj t.obj).inv := by

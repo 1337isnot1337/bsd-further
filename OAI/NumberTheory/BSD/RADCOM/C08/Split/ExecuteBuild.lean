@@ -82,8 +82,7 @@ theorem meanDist_zero {L M : Label X.End K} (h : L.Commutes M) :
 
 /-! ## Label limits -/
 
-variable [UPTheory]
-  {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
+variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
   {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {F : (UP U (fun _ => C)).Map D} [F.Total] [F.PP] [F.LengthPreserving] [F.Sym]
 
@@ -225,7 +224,7 @@ end Exec
 
 open Exec
 
-public theorem execute [UPTheory] [VenueTask]
+public theorem execute [VenueTask]
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
     (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]

@@ -26,7 +26,7 @@ class Keep : Prop where
 
 class LimitKeep : Prop where
   limitTrim
-    {ι : Type u} [Small.{1} ι] [UPTheory]
+    {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U]
     {W : ι → Coh} [∀ i, (W i).Core]
     {V : Coh} [V.Core]

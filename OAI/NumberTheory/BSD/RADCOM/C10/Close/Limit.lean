@@ -28,7 +28,6 @@ open Sheet Diag Filter Topology
 namespace Close
 
 variable
-  [UPTheory]
   {κ : Type} {U : Ultrafilter κ} {I : Type 1} {A : Ultrafilter (I × ℕ)} {W V D E : Coh}
   [W.Here] [V.Here] [D.Here] [E.Here]
   {F : W.Strong V} {L : Joint U V D} {K : Joint A D E}
@@ -79,7 +78,7 @@ end
 
 variable [Fintype C]
 
-omit [Preorder I] [UPTheory] in
+omit [Preorder I] in
 open scoped Quaternion in
 theorem probe_limit (c : C → Cfg G ((I × ℕ) × κ))
     : Tendsto
@@ -128,7 +127,6 @@ def travel (p : Portfolio s Ω I) {i j} (h : i ≤ j) (C : Type) [Fintype C] (Y)
     : ((p.prog i).allStage C Y).Ext ((p.prog j).allStage C Y) :=
   (p.step h).ext (.refl C) Y
 
-omit [UPTheory] in
 theorem later {i j : I} (h : i ≤ j) {Y} : (fun T => p.later T j) = (travel p h C Y).lift :=
   funext (p.later_of_le h)
 

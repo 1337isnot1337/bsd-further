@@ -9,7 +9,7 @@ open Sheet
 
 universe u
 
-public class Service [UPTheory] : Prop where
+public class Service : Prop where
   rich
     {ι : Type u} [Small.{1} ι]
     (U : Ultrafilter ι) [FreeUl U]

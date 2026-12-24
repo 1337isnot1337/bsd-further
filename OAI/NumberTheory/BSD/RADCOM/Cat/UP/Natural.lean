@@ -19,7 +19,7 @@ variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {X Y Z : ∀ i, (C i).Ob}
 variable {A B : ∀ i, (C i).Cut}
 variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 variable [∀ i, (C i).Reg]
 

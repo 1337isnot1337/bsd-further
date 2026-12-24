@@ -22,7 +22,7 @@ variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {s t u v : ∀ i, (C i).Slice}
 variable {A B : ∀ i, (C i).Cut}
 variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {D : Sheet} {F : (UP U C).Map D}
 variable {l m n p : F.UPLink}
 

@@ -27,7 +27,6 @@ namespace Germ
 namespace Usable
 
 variable
-  [UPTheory]
   {T : Tower} {ι κ : Type 1} {U : Ultrafilter ι} {H : Ultrafilter κ} {W V D₀ D : Coh} [D₀.Here]
   {G : QGroup} {a : ℕ} {I : Type} [Fintype I]
   {c : CalBase D₀ a I (ZSeq G ι)} {p : c.Germ κ} {e : I → κ → Stencil T c.X} (h : p.Usable row e H)

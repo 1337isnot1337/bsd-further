@@ -51,7 +51,7 @@ private lemma pair_d (i j ρ τ) :
   exact ((h.ex_pair ..).d_congr e).symm
 
 variable
-  [Pen.Laws] [UPTheory] [Small.{1} κ] [T.Laws] [T.Levels] [W.Core] [D.Core] [D.Linear KB]
+  [Pen.Laws] [Small.{1} κ] [T.Laws] [T.Levels] [W.Core] [D.Core] [D.Linear KB]
   (M : Limit H (fun _ => W) D) [M.Linear KB]
 
 public lemma stage : (p.stage r (p.unaryE T) M).Good s := by

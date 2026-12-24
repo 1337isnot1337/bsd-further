@@ -24,7 +24,6 @@ universe u v w
 
 section
 
-variable [UPTheory]
 variable
   {ι : Type u} {κ : ι → Type v} {Ω : Type w} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
   {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω} {W : Ω → Coh} {X : ι → Coh}
@@ -218,7 +217,7 @@ end
 
 public theorem flattenTheory [Theory.{w}] : FlattenTheory.{u, v, w} where
   exists_flatten := by
-    intro ι κ Ω _ _ _ _ U V _ _ z hz W _ X _ Y _ K L
+    intro ι κ Ω _ _ _ U V _ _ z hz W _ X _ Y _ K L
     have : FreeUl (fubiniOn U V z) := fubiniOn.free hz
     exact ⟨_, ⟨certificate hz⟩⟩
 

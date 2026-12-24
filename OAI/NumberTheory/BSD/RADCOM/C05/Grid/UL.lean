@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {T : Tower} {C : ι → Sheet} [∀ i, (C i).Length]
   (U : Ultrafilter ι)
 

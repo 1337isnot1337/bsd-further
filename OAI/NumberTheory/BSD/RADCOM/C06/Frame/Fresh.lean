@@ -62,7 +62,7 @@ lemma freezes_fin (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c)
     rw [← HMat.ren_sub]
     exact T.ren_mem_on hs (hv.width.sub hu.width).on (axisMap_color_on hf.src)
 
-variable [UPTheory] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Compatible KB] [C.Sat]
+variable [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Compatible KB] [C.Sat]
 
 lemma freezes_cloud (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) :
     ∃ Y P, Freezes F p (cloud c) Y P := by
@@ -144,7 +144,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 /-- Basic frame theory over any suitable category. -/
 public theorem laws
-    [Sheet.UPTheory] [Pen.Laws]
+    [Pen.Laws]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Complete] [C.Sat] : Laws T C where

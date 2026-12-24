@@ -17,7 +17,7 @@ open Sheet Filter Topology
 open BLink.FullCut
 
 section
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 
@@ -108,7 +108,6 @@ private theorem cutMul (h : x.Cut F G) (k : y.Cut H K) :
       exact (p.2.2.comap_mul_mul q.2.2 l m).symm
     · exact (x.frac.epi.comap_mul_mul y.frac.epi (le_q h) (le_q k)).symm
 
-omit [UPTheory] in
 private theorem liftGraph {S : Sheet} {a b c d : S.Ob} {p q f g : S.Arr}
     (hp : p :ₒ a ⟶ c) (hq : q :ₒ b ⟶ d)
     (hf : f :ₒ a ⟶ b) (hg : g :ₒ c ⟶ d)

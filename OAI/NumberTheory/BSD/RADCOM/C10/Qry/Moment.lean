@@ -24,7 +24,7 @@ comes from secants. The latter also works when introducing an orthogonal atom.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology C09
 
-variable [UPTheory] {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a) [r.Good]
+variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a) [r.Good]
 
 variable {d : Desk}
 
@@ -69,7 +69,6 @@ private lemma tendsto_call (hd : d.P.base.PosDef) (σ : d.I → Signal)
     Pens.ext rfl (funext fun j => Empty.elim j)
   rw [e, Deg.P_empty, neg_zero]
 
-omit [UPTheory] in
 private lemma secSlope (v q : ℝ) (n : ℕ) :
     Tendsto (fun t => - ((v * (1 + t*q) ^ n - v) / t))
       (𝓝[>] 0) (𝓝 (-(n*q*v))) := by
@@ -106,7 +105,6 @@ private lemma lower (d : Desk) (A : Atom d.I) (σ : d.I → Signal)
   rw [shift, add_mul, ← add_assoc]
   exact (sub_lt_iff_lt_add'.mp gi).trans (add_lt_add_left hi _)
 
-omit [UPTheory] in
 private lemma update {I : Type} [Fintype I] {B : HMat I} (h : B.PosDef)
     (x : QCol I) {t : ℝ} (ht : 0 < t) :
     (B + t • x.cov).PosDef ∧

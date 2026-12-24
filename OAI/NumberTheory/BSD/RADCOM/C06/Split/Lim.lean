@@ -10,7 +10,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink.Lim
 open Filter TopologicalSpace Label
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
     {C : ι → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Ranked]
     {D : Sheet} [D.Length] [D.Ranked] {F : (UP U C).Map D} [F.PP]
     {G : Type*} [TopologicalSpace G] [MeasurableSpace G] [BorelSpace G]

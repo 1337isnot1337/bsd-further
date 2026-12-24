@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.Cover
 open Sheet Filter
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V} {P : GoodSet}
 
 section Radial

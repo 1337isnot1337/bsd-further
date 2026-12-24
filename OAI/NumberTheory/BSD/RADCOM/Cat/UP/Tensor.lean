@@ -68,7 +68,7 @@ public theorem Fits.swap (hx : Fits U X) (hy : Fits U Y) :
 namespace Put
 set_option linter.unusedSectionVars false
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 variable {x y z : (UP U C).Ob}
 variable {a b : (UP U C).Arr}
@@ -359,7 +359,7 @@ theorem braid_nat (a b : (UP U C).Arr) :
 end Put
 
 public section
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [∀ i, (C i).Reg]
 
 @[instance_reducible, instance] def instTensor : (UP U C).Tensor := Put.tensor

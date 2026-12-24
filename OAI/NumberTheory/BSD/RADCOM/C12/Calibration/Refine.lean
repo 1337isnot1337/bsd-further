@@ -16,7 +16,6 @@ open scoped Quaternion
 
 section
 variable
-  [UPTheory]
   {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Strict]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {a : ℕ} {I : Type} [Fintype I]

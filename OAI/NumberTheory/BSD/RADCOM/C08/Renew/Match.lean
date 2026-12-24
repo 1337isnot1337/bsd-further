@@ -23,7 +23,7 @@ open Sheet Coh Filter
 universe u
 
 namespace Line
-variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [UPTheory] [EvalTheory]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [EvalTheory]
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}
   {S : GoodSet} {G : QGroup}
   {C : Clock L S G}
@@ -83,7 +83,7 @@ theorem localMatch (B w) :
     filter_upwards [l.j.eta_src] with k e
     rwₒ [dropMap, W.η.arr_mul, W.η.arr_id, e]
 
-omit h hp hd [UPTheory] [EvalTheory] [W.Here] in
+omit h hp hd [EvalTheory] [W.Here] in
 private theorem cylOver (v : W.Place) (d) {X Y : W.C.Ob} {s : W.C.Slice} (hs : s.Valid)
     (vx : (v.redSlice d (X.whole * s)).Valid)
     (vy : (v.redSlice d (Y.whole * s)).Valid)

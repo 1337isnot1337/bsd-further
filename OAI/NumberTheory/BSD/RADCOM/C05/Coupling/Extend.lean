@@ -18,8 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Sheet
 
-variable [UPTheory]
-
 /-- Existence of the desired extension in a rank ultrapower. -/
 @[expose] def CanExtend
     (T : Tower)

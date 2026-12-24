@@ -10,7 +10,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open Sheet
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V : Coh} [W.Here] [V.Here]
 variable (L : Limit U (fun _ => W) V)
 variable (P : GoodSet) [W.RRegular P] [V.RRegular P] [L.RFRegular P]

@@ -85,7 +85,6 @@ private theorem split_map
   rw [eq, iid, Arr.cols_id, Ob.map_id, inf_eq_left.mpr (Ob.rowsTensor_le_full ..)]
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects] [C.Length]
   [C.ProductLength] [C.Complete] [C.Linear KB] [D.Ab] [D.Tensor] [D.Rectangle] [D.Length]
   [D.ProductLength] [D.Complete] [D.Linear KB] [D.Linear ℂ]

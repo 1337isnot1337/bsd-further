@@ -26,7 +26,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter Topology
 
 variable
-  [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh} {L : Limit U W X}
+  {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh} {L : Limit U W X}
 
 namespace Row
 

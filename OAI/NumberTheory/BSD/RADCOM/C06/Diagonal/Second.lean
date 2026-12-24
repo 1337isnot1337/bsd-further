@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Diagonal
 open Sheet
 
 private theorem ink_transfer
-    [UPTheory] [WallFreezeTheory]
+    [WallFreezeTheory]
     {T : Tower} [T.BasicLaws]
     {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
     {g : Chart} {W : ℕ → WallRep C ℤ} {B : Batch g g.r W} {m : ℕ → MarkMap T C} (I : B.Ink m)
@@ -44,7 +44,7 @@ private theorem ink_transfer
 
 /-- Final diagonal transfer to the rank ultrapower, preserving images of
 translated systems. -/
-public theorem exists_transfer [UPTheory] [WallFreezeTheory]
+public theorem exists_transfer [WallFreezeTheory]
     {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Linear KB]
     (U : Ultrafilter ℕ) [FreeUl U] {l r : Finset ℕ}
     {W : ℕ → WallRep C ℤ} {m : ℕ → MarkMap T C}

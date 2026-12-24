@@ -39,7 +39,7 @@ theorem FitsCut.inner (ha : FitsCut W A)
   | sup _ _ h k => exact (h.and k).mono fun _ hk => hk.1.sup hk.2
   | mono _ h k => exact (k.and (fubiniOn.eventually.mp h)).mono fun _ hk => hk.1.mono hk.2
 
-variable [UPTheory] [∀ i, Small.{1} (κ i)]
+variable [∀ i, Small.{1} (κ i)]
 
 theorem Fits.outer (hx : Fits W X) : Fits U (fun i => ob (V i) (fun j => X (z i j))) := by
   obtain ⟨r, h⟩ := hx

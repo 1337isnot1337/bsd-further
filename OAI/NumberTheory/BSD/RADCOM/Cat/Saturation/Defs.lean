@@ -22,7 +22,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open Filter
 
 variable
-  [UPTheory] {ι : Type} (C : Sheet) [C.Length] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
+  {ι : Type} (C : Sheet) [C.Length] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
 
 /--
 A return map for rank-ultraproducts back to the same category,

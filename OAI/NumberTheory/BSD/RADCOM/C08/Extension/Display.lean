@@ -13,7 +13,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag Filter
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {Φ : CoreAction W G} {c : ι → ℝ} {A : Part L} {B : ZSeq G ι → D.C.Ob}

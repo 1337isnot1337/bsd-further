@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Arr
 set_option linter.unusedSectionVars false
 
-variable [UPTheory] {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh}
+variable {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh}
 variable [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D} [Pack.Family F L]
 variable {Z : Type 1} [One Z] {S : Flavor F L Z}
 

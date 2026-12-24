@@ -13,7 +13,7 @@ open C09 Weaver
 
 public theorem Room.service : Room.Service where
   exists_room := by
-    intro _ W _ _ G _ a R _ _ L _ S hS link
+    intro W _ _ G _ a R _ _ L _ S hS link
     let h : Hut W G a := { R, L, S, link, short := Cloth.shortening link }
     have := h.queryLaw
     have := h.rounded

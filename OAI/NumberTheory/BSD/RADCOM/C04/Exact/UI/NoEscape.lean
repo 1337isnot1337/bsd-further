@@ -105,7 +105,7 @@ variable
   {V : Coh} [V.Here]
   {P : GoodSet} {X : ∀ i, (W i).C.RF} {R : V.C.RF} {c : ℝ}
 
-variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
+variable [Small.{1} ι] {L : Limit U W V}
 
 variable (h : TestRF U P X R c)
 

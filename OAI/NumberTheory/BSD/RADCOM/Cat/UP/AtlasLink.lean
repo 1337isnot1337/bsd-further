@@ -14,7 +14,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
 universe v
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet} [D.Length]
 
 namespace Atlas
@@ -22,7 +22,7 @@ variable (A : Atlas U C D)
 
 section
 
-omit [Small.{1} ι] [UPTheory]
+omit [Small.{1} ι]
 
 theorem reverse {X X' : ∀ i, (C i).Ob} {Y Y'}
     {a : A.Bind X Y} {b : A.Bind X' Y'} {j}

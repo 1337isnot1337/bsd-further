@@ -28,7 +28,6 @@ namespace Close
 
 section
 variable
-  [UPTheory]
   {κ : Type} {U : Ultrafilter κ} {I : Type 1} {A : Ultrafilter (I × ℕ)} {W V D E : Coh}
   [W.Here] [V.Here] [D.Here] [E.Here]
   {F : W.Strong V} {L : Joint U V D} {K : Joint A D E}
@@ -91,7 +90,6 @@ portfolio, take the arithmetic ultralimit and flatten it, then apply recovery
 and the spectator theorem. -/
 public theorem closeBatches
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
-    [UPTheory]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
     {κ : Type} {U : Ultrafilter κ} [FreeUl U]
     {F : W.Strong V} [F.Here] {L : Joint U V D} [Shifted L] [L.Linear KB]

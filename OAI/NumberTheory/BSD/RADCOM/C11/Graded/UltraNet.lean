@@ -22,7 +22,7 @@ open Filter Energy Sheet
 open scoped Topology
 
 universe u
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} {D : Sheet} [∀ i, (C i).Length] [∀ i, (C i).Complete] {F : (UP U C).Map D}
 variable {P : Type*} {B : Blocks} {v : Dims B}
 variable {x : ∀ i, (C i).Ob}

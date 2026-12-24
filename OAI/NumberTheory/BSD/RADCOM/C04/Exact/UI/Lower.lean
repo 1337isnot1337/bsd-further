@@ -55,7 +55,7 @@ end
 
 namespace Ultra.BLink
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {W : ι → Coh} {V : Coh} {L : Ultra U W V}
   {a : L.BLink} {B : ∀ i, (W i).C.Ob}
   {f : ∀ i, (W i).G.Arr} {Y : ∀ i, (W i).G.Cut} {K : V.G.Cut}

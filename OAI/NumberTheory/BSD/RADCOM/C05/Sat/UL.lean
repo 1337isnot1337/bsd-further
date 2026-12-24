@@ -19,7 +19,7 @@ open Filter Topology
 
 variable
   {ι : Type*} [Small.{1} ι]
-  {C : ι → Sheet} [∀ i, (C i).Length] [UPTheory]
+  {C : ι → Sheet} [∀ i, (C i).Length]
   {U : Ultrafilter ι} {D : GridDom} {W : ∀ i, Grid T (C i)}
   {w : Grid T (UP U C)} {r : Trial T} {F : Face}
 

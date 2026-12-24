@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
 open Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
     {C : ι → Sheet} [∀ i, (C i).Length]
     {X : ∀ i, (C i).Ob}
 
@@ -37,7 +37,7 @@ theorem arr_sca_rat [∀ i, (C i).Linear ℚ] [(UP U C).Linear ℚ]
   simpa [h] using congrArg Ob.Hom.arr hq
 
 section Fits
-omit [Small.{1} ι] [UPTheory]
+omit [Small.{1} ι]
 
 variable {J K : Type*} [Finite J] [Finite K] {s t : ∀ i, (C i).Stack J}
   {r : ∀ i, (C i).Stack K} {a : ∀ i, J → (C i).Arr}
@@ -88,7 +88,7 @@ end
 section
 variable {J : Type*} {W : ∀ i, J → (C i).Cut}
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem FitsCut.finset_sup {u : Finset J}
     (h : ∀ j ∈ u, FitsCut U (fun i => W i j)) :
     FitsCut U (fun i => u.sup (W i)) := by

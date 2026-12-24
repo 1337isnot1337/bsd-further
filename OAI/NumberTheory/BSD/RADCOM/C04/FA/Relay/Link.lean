@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.FA.Relay
 open Sheet Coh Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 
-variable {ι : Type} [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type} {U : Ultrafilter ι}
 variable {W : ι → Coh} [∀ i, (W i).Zonal]
 variable {V T : Coh} [V.Zonal] [T.Zonal]
 

@@ -17,7 +17,7 @@ bundle arrows transport linearly, too.
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
 
 /-- Abbreviation for linearity of the generic comparison. -/
 abbrev Linear (L : Ultra U W V) (K : Type*) [Field K] [∀ i, (W i).G.Linear K] [V.G.Linear K] :=

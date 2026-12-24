@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Sheet
 
-public class Coupling [UPTheory] : Prop where
+public class Coupling : Prop where
   extension
     (T : Tower) [T.Laws] [T.CouplingInput]
     {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]

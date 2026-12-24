@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Filter
 
 /-- Seed a fully symmetric state with the required price bounds. -/
-public theorem seed [UPTheory] [JetLaw] {W : Coh} [W.Coords] [W.Scaled]
+public theorem seed [JetLaw] {W : Coh} [W.Coords] [W.Scaled]
     {P : GoodSet} [W.RRegular P] {E : Curve} {C : Controls E} {K : ℝ} {q : PacketRF W P E}
     (H : Facility W P C)
     (init : ∀ s, let w := q.shift (- HMat.diagId s); w.Full s 1 K ∧ w.Triangle s) :

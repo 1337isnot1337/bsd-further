@@ -18,8 +18,6 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory]
-
 structure Letter (E : Engine) where
   C : Type
   σ : Type

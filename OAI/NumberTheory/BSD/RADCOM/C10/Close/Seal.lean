@@ -92,7 +92,6 @@ namespace Close
 section Letter
 universe u
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {r : Realize G F L ℍ} {M : D.G.Ob} {C : Type}
@@ -104,7 +103,6 @@ public theorem nl_blank [FreeUl U] (hr : r.Valid M) {P : Pack F L} (hp : P.NL)
 
 end Letter
 variable
-  [UPTheory]
   {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {I : Type 1} [Preorder I]
   {s : Kit} {Ω : Samples} {Φ : s.N.Map D.G}

@@ -162,7 +162,7 @@ lemma anchors_of_lit {A : Color → Pen T C} (h : ∀ c, Single (edge c 0) (A c)
     simpa only [score,src,phase] using lit.pos
 
 variable
-  [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [UPTheory] [C.Sat]
+  [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [C.Sat]
   [Pen.Laws]
 
 /-- If a lit target is a limit of single-pen gap scores, then aligned anchors exist. -/
@@ -203,7 +203,7 @@ open SF
 
 /-- Alignment theorem. -/
 public theorem anchors_of_seed
-    [Sheet.UPTheory] [JointTheory] [Pen.Laws]
+    [JointTheory] [Pen.Laws]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
     [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat] [Splitting C]

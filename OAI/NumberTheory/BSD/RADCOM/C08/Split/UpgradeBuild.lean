@@ -19,7 +19,7 @@ open scoped Topology
 
 namespace Upgrade
 
-variable [UPTheory] {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
   [C.Ab] [C.Complete] [C.FullScale] [C.Sat] (U : Ultrafilter ℕ) [FreeUl U]
 set_option linter.unusedSectionVars false
 

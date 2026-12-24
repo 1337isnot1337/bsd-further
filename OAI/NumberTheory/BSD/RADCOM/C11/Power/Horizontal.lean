@@ -61,7 +61,7 @@ lemma deg (hx : ((D.D A).gradeFil f s).Reg x) :
 end BundleGrade
 end
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} {L : Joint U T D} [Shifted L]
   {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
@@ -106,7 +106,7 @@ private lemma PairGrade.agrees {d d' : Deg D.G.Cut ℝ} {s : γ → ℝ} {H : Pr
 
 namespace Words.Grades
 
-omit [UPTheory] [D.Here] [Zero P]
+omit [D.Here] [Zero P]
 variable (h : w.Grades f σ w') {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
   (p : I → P) (B : (f.gr.word I).Col)
 include h

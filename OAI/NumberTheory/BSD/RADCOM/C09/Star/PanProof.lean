@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Pan
 open Sheet Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 section
-variable [UPTheory] {W : Coh} [W.Core] {U : Ultrafilter ℕ}
+variable {W : Coh} [W.Core] {U : Ultrafilter ℕ}
 variable {V D : Coh} [V.Core] [D.Core] [D.Dense] [D.Trimmed]
 variable {L : Ultra U (fun _ => W) V} {δ : L.Const}
 variable (r : Return δ.toStrong D)
@@ -143,7 +143,7 @@ private def fromReturn : Pan W U where
 
 end
 
-public theorem theory [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}] :
+public theorem theory [Limit.Theory.{0}] [ReturnTheory.{0}] :
     Theory where
   exists_pan W _ _ U _ _ h := by
     obtain ⟨V, _, ⟨L⟩⟩ := Limit.Theory.exists_limit U (fun _ => W)

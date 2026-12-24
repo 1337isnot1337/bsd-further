@@ -18,7 +18,6 @@ open scoped Topology
 
 section
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {β : Beta} {C D : Sheet}
   [C.Ab] [C.Tensor] [C.Length] [C.Complete] [C.Rectangle] [C.ProductLength] [C.Linear KB] [D.Tensor]
   {f : (UP u (fun _ => C)).Map D} [f.Sym]
@@ -198,7 +197,6 @@ end Candidate
 end
 
 public theorem exists_vertical
-    [UPTheory]
     {u : Ultrafilter ℕ} (hu : (u : Filter ℕ) ≤ atTop)
     {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects] [C.Length]
     [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor] [D.Rectangle]

@@ -19,7 +19,7 @@ open Filter UP
 open scoped Topology
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
+  {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
 
 theorem tendsto_distSq
     {n : ℕ}
@@ -39,7 +39,7 @@ theorem tendsto_distSq
 
 variable {A : ∀ i, (C i).Ob} {k D : ℕ}
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem fits_row (ha : Fits U A) (D : ℕ) : FitsStack U (fun i => row (A i) D) :=
   fitsStack_stack _ (fun _ => ha)
 
@@ -50,7 +50,7 @@ theorem ob_row (ha : Fits U A) (D : ℕ)
     : ob U (fun i => (row (A i) D).total) = (row (ob U A) D).total :=
   congrArg Stack.total (up_row ha D)
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem fits_rows (ha : Fits U A) (k D : ℕ) : FitsStack U (fun i => rows (A i) k D) :=
   fits_row (fits_row ha D).total k
 
@@ -102,7 +102,6 @@ theorem up_catMeets (h : ∀ᶠ i in (U : Filter _), CatMeets r (A i) (x i))
     lower := ge_of_tendsto (tendsto_catDispl ha hx _) (h.mono fun _ hi => hi.lower)
   }
 
-omit [UPTheory] in
 theorem upTransfer_proof : UPTransfer where
   up U C _ _ c h b := by
     let := fun i => (c i).some

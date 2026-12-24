@@ -48,7 +48,7 @@ private lemma tapeIso {A X : W.C.Ob} {f : W.G.Arr}
 variable (R : Rotor W G) [R.HasTapes]
 
 include R in
-private lemma absorber [UPTheory] [W.Monster] [Coh.NSatTheory]
+private lemma absorber [W.Monster] [Coh.NSatTheory]
     (A : ℕ → W.C.Ob) (hne : ∀ n, W.Neutral (A n))
     (hr : ∀ n, W.r (A n) = 1) :
     ∃ Y : W.C.Ob, let X := Y.tag 0
@@ -74,7 +74,7 @@ private def auxTape {n} (i : Spot n) : Kernel W G := (R.tape 1).tag (Real.exp i.
 private def product (n : ℕ) : W.C.Ob := Finset.univ.ten fun i : Spot n => (auxTape R i).obj
 
 variable [W.Scaled] [R.Law] [W.Monster]
-variable [UPTheory] [Coh.NSatTheory]
+variable [Coh.NSatTheory]
 
 private lemma supply : ∃ L : Weaver W G, (∀ w, (L.base w).Normal R) ∧
     ∀ w n, Nonempty (Reel R (L.base w) n) := by
@@ -143,7 +143,7 @@ private lemma ready
 
 /-- Tapes and masks, prior to second-generation kernels. -/
 public theorem masks
-    [Sheet.UPTheory] [Coh.Pan.Theory] [Coh.NSatTheory]
+    [Coh.Pan.Theory] [Coh.NSatTheory]
     [SoftHard.Service.{0}]
     {W : Coh} [W.Core] [W.Scaled] [W.Dense] [W.Trimmed] [W.Monster]
     {G : QGroup} (R : Rotor W G) [R.Law] [R.HasTapes]

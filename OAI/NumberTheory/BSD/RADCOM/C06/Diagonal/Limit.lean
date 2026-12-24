@@ -91,7 +91,7 @@ theorem Leg.good (a : Leg g) (hp : g.Scope p) (t : ℚ) : g.Good p (a.degree t) 
 
 variable {C : Sheet} [C.Length] {W : ℕ → WallRep C ℤ}
 
-abbrev Limit [UPTheory] (U : Ultrafilter ℕ) (C : Sheet) [C.Length] :=
+abbrev Limit (U : Ultrafilter ℕ) (C : Sheet) [C.Length] :=
   UP U (fun _ => C)
 
 namespace Batch
@@ -121,8 +121,6 @@ theorem fits [FreeUl U] (hx : g.Good p X) :
   let ⟨_,e⟩ := hx.converges
   .of_tendsto (B.tendsto U hx e)
 
-variable [UPTheory]
-
 /-- Limit object at an admissible width array. -/
 def obj (X : Widths) : (Limit U C).Ob :=
   UP.ob U (fun i => (B.D i).X (X i))
@@ -139,7 +137,7 @@ theorem proj_on (ha : (R p).Valid A) :
     B.proj U A :ₒ (narrow U g.l W).X A ⟶ B.obj U (g.strip A) :=
   UP.arr_on (.of_forall fun i => (B.frozen i).hom.on (g.strip_valid ha i))
 
-omit [C.Length] [UPTheory] in
+omit [C.Length] in
 private theorem d_on (t : ∀ i, (W i).Typed (g.dom p))
     {w : Wall ℤ} (ha : (R p).Valid A) (hw : (R p).Step w) (i) :
     (W i).d w (g.strip A i) :ₒ (W i).X (g.strip A i) ⟶ (W i).X (g.strip (A + w.wt) i) := by
@@ -159,7 +157,6 @@ theorem frozen_typed : (narrow U g.l B.D).Typed (R p) :=
 
 variable [FreeUl U]
 
-omit [UPTheory] in
 theorem fits_q (ha : (R p).Valid A) :
     UP.FitsArr U (fun i => B.q i (g.strip A i)) :=
   .of_on (B.strip_fit U ha) (B.fits U (B.scope.strip ha))

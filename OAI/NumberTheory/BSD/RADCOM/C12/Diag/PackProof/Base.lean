@@ -16,7 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
@@ -110,7 +110,7 @@ private theorem closed_price_pf [FreeUl U] (P : Pack F L)
 section
 omit [D.Here]
 
-omit [UPTheory] [Small.{1} ι] in
+omit [Small.{1} ι] in
 private theorem ae_of_fit {n b} (h : Fit F U n b)
     : ∀ᶠ i in U, W.Neutral (n i) ∧ V.η.ob (b i) = F.g.ob (W.η.ob (n i)) := by
   induction h with

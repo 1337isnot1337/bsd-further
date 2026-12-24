@@ -32,11 +32,11 @@ private theorem validCenter
   ei q A := by simpa [Energy.Euler.amp, Energy.Euler.word] using hv.ei q A
 
 theorem stage
-    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [UPTheory] [PadTheory.{1}]
+    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [PadTheory.{1}]
     [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts] [TensorPressureTheory]
     : Stage where
   realize
-      _ {_}
+      {_}
       {_ _ _} _ _ _ _ _ _ {_} _
       hs
       {u} _ {_}

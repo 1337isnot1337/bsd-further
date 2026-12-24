@@ -34,7 +34,7 @@ private theorem Stage.Valid.symm [C.Length] [C.Complete] {s : Stage C v} (h : s.
   simpa using this
 
 private theorem Corridor.Valid.symm
-    [UPTheory] [C.Length] [C.Complete]
+    [C.Length] [C.Complete]
     {u : Ultrafilter ℕ} [D.Length]
     {F : (UP u (fun _ => C)).Map D} [F.PP]
     {r : Corridor F v} (h : r.Valid)
@@ -50,7 +50,6 @@ end Moment
 The album construction uses these bounds and the grade laws to build the frames. -/
 public theorem exists_frames
     [C11EC.CodeFacts] [C11EC.IncidenceFacts] [C11EC.PathFacts]
-    [UPTheory]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
     [D.Rectangle] [D.Biexact] [D.PureRects] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]

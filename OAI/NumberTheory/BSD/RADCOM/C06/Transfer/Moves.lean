@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Filter UP
 
 
-variable [UPTheory] {ι : Type} {U : Ultrafilter ι} {C D : Sheet} [C.Length] [D.Length]
+variable {ι : Type} {U : Ultrafilter ι} {C D : Sheet} [C.Length] [D.Length]
 
 /-- Functorial compatibility, including bounds on objects and arrows. -/
 structure Moves (F : C.Map D)

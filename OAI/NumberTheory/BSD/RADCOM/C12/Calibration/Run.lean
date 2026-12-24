@@ -20,7 +20,7 @@ public theorem calibration
     [Pen.Laws]
     : Calibration := by
   constructor
-  intro _ T _ _ _ ι κ U H _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ G _ _ _ _ _ M _ _ _ _ _ _ _ _ c _ ν
+  intro T _ _ _ ι κ U H _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ G _ _ _ _ _ M _ _ _ _ _ _ _ _ c _ ν
     hc
   obtain ⟨P, hP, hpre⟩ := hc.witnesses
   obtain ⟨l, hl, hw⟩ := exists_fineLabel hc.good hP

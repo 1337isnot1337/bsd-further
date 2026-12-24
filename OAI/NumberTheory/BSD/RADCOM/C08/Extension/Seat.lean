@@ -12,7 +12,7 @@ open Sheet Coh Diag
 universe u
 
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here] [D.Linear KB]
 variable {G : QGroup} {T : Tower} [T.Laws]
 variable {L : Joint U W D} {p : Loom L G}

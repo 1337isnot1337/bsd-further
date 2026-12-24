@@ -18,7 +18,6 @@ universe u
 
 section
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}

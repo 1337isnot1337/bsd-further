@@ -42,7 +42,7 @@ private lemma compare {V : Coh} [V.Metric] {A : V.C.Ob} {u x y : V.G.Cut} {t : �
   unfold d1
   linarith
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {W : ι → Coh} {V : Coh} [∀ i, (W i).Metric] {L : Ultra U W V}
 
 /-- With suitably chosen costs `t`, any termwise optimizer recovers. -/

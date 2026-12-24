@@ -177,7 +177,6 @@ theorem stageValid (s : Sample C β) (hs : s.Valid) (hg : s.Graded) (h : s.plane
     exact strike_good (hs.raw.ei I A) ((s.wordSubst 1).push_nonneg ((squash).push_nonneg hX))
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {D : Sheet}
   [D.Tensor] [D.Rectangle] [D.Length] [D.Complete] [D.Linear KB] [D.Linear ℂ]
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym] [F.LengthPreserving]

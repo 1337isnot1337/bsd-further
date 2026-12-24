@@ -31,7 +31,7 @@ universe u
 
 namespace Padding
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
@@ -115,7 +115,7 @@ open OAI.NumberTheory.HeckeWeil.AR
 
 public theorem padTheory : PadTheory.{u} where
   exists_pads := by
-    intro _ ι _ U _ W V D _ _ _ F L G Φ _ supply
+    intro ι _ U _ W V D _ _ _ F L G Φ _ supply
     obtain ⟨A, hA, hr, hx⟩ := supply
     let P : Pack F L :=
       ⟨L.bLink (.const U (F.bundle hA.bundle)), fun _ => A,

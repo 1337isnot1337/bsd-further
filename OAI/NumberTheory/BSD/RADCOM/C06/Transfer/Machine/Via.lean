@@ -28,7 +28,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Coh Filter Topology
 
 variable {W V : Coh} [W.Coords] [V.Coords] {P : GoodSet} [W.RRegular P] [V.RRegular P]
-variable {ι : Type} [UPTheory] {U : Ultrafilter ι} {L : Limit U (fun _ => W) V} [L.RFRegular P]
+variable {ι : Type} {U : Ultrafilter ι} {L : Limit U (fun _ => W) V} [L.RFRegular P]
 variable {j : SlotV} {x y : ι → (W.R P).Ob} {s t : ι → W.G.Cut}
 
 lemma CanSend.map (hs : CanSend L j x s) (ht : CanSend L j y t)
@@ -114,7 +114,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Coh Filter Topology
 
 variable {W V : Coh} [W.Coords] [V.Coords] {P : GoodSet} [W.RRegular P] [V.RRegular P]
-variable {ι : Type} [UPTheory] {U : Ultrafilter ι} {L : Limit U (fun _ => W) V} [L.RFRegular P]
+variable {ι : Type} {U : Ultrafilter ι} {L : Limit U (fun _ => W) V} [L.RFRegular P]
 variable {j : SlotV} {x y : ι → (W.R P).Ob} {s t : ι → W.G.Cut}
 
 variable {J : Coh} [J.Coords] [J.RRegular P] [J.Dense] [J.Trimmed] [RFTransport]
@@ -155,12 +155,11 @@ lemma exists_leg [L.g.Linear KB] : Nonempty (Leg P r) := by
 section
 variable (e : W.Strong V)
 
-omit [RFTransport] [UPTheory] in
+omit [RFTransport] in
 lemma neutral_ob (N : W.N.Ob) :
     e.g.ob (W.νη.ob N) = V.νη.ob (e.n.ob N) :=
   (e.eta_ob N.widen).symm
 
-omit [UPTheory] in
 lemma act_n [e.Here] :
     (W.ract P).To (V.ract P) (e.rf P) e.n :=
   e.to_rf_of_widen P _ (fun _ => rfl)
@@ -380,7 +379,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Coh Filter
 
 public theorem machineTheory
-    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [Limit.Theory.{0}] [ReturnTheory.{0}]
     [RLimitTheory.{0}] [JetLaw] [PacketRF.Pricing] :
     MachineTheory where
   facility W _ _ _ _ _ _ P _ E _ := by

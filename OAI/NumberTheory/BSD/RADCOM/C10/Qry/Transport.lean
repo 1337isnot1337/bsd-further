@@ -21,7 +21,7 @@ local notation "Idx" => NW × ℕ
 local notation "u₀" => (NW.ul : Filter NW)
 local notation "flt " μ:arg => (NW.total μ : Filter (NW × ℕ))
 
-variable [UPTheory] {μ : Ultrafilter ℕ}
+variable {μ : Ultrafilter ℕ}
     {v w : Idx → W.G.Cut} {V Z : (limN W).Cut}
 
 namespace Pool

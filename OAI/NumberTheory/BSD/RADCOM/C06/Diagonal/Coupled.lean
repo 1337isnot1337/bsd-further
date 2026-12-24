@@ -67,8 +67,6 @@ theorem tendsto : Tendsto (fun i => (s.core i).rk) U (𝓝 1) := by
 
 theorem fits : UP.Fits U s.core := .of_tendsto (s.tendsto U)
 
-variable [UPTheory]
-
 def S : (Limit U C).Ob := UP.ob U s.core
 
 theorem rank_S : (s.S U).rk = 1 :=
@@ -86,10 +84,8 @@ namespace Seat
 variable {s} (a : s.Seat p)
 include a
 
-omit [UPTheory] in
 theorem sub : p ⊆ g.env := a.batch.scope.upper
 
-omit [UPTheory] in
 theorem on (ha : (R p).Valid A) (i) :
     s.identify p A i :ₒ s.core i * Y.X p A ⟶ (s.W i).X p (g.strip A i) := by
   have h := (s.laws i).action.on (Finset.empty_subset _) a.sub (by simp) (thin_ok g i) ha
@@ -98,7 +94,6 @@ theorem on (ha : (R p).Valid A) (i) :
 
 variable [C.Rectangle] [C.ProductLength]
 
-omit [UPTheory] in
 theorem fit (ha : (R p).Valid A) : UP.FitsArr U (s.identify p A) :=
   .of_on ((s.fits U).mul (.const ..)) (a.batch.strip_fit U ha) (.of_forall (a.on ha))
 

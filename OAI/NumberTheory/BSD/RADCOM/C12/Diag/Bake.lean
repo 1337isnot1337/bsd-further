@@ -9,7 +9,7 @@ open Sheet Coh
 
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Strict]
 variable (F : W.Strong V) (L : Joint U V D)
 

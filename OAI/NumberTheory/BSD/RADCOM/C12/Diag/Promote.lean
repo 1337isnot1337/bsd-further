@@ -23,12 +23,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Filter
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Here]
 variable {F : W.Strong V} {L : Joint U V D} {G : QGroup}
 variable {Φ : CoreAction W G} {Ψ : CoreAction V G}
 
-omit [UPTheory] [Small.{1} ι] in
+omit [Small.{1} ι] in
 lemma Dancing.promote {A x} {y : ZSeq G ι → ι → V.G.Cut}
     (h : Dancing Φ U A x) (pres : F.PreserveCore Φ Ψ)
     (map : ∀ z, ∀ᶠ i in U, y z i = F.g.cut (x z i)) :

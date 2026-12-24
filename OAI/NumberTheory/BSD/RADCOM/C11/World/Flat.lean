@@ -37,7 +37,6 @@ theorem isH_comp : (m.comp f).IsH ↔ m.IsH := isH_map ..
 
 end WaveCfg
 
-variable [UPTheory]
 variable
   {ι : Type*} {κ : ι → Type*} {Ω : Type*} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
   {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω} {W T : Coh} [W.Here] [T.Here]

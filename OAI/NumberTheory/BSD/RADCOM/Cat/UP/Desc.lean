@@ -21,7 +21,7 @@ variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {X Y Z : ∀ i, (C i).Ob}
 variable {A B : ∀ i, (C i).Cut}
 variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 open Sheet.Arr
 
@@ -86,7 +86,6 @@ variable [∀ i, (C i).Reg]
 
 /-! ## Clearing denominators -/
 
-omit [UPTheory] in
 private theorem fraction_aux {D : Sheet} [D.Length] [D.Ranked]
     {a b : D.Arr} {x y} (ha : a :ₒ x ⟶ y) (hm : b.Mono) (he : b.im = a.graph) :
     (x.fst y ⊚ b).Iso ∧ a ⊚ x.fst y ⊚ b = x.snd y ⊚ b := by
@@ -127,7 +126,6 @@ theorem exists_fraction (a : (UP U C).Arr) :
       arr_fst hx hy, arr_snd hx hy]
     exact he
 
-omit [UPTheory] in
 private theorem equalizer_aux {D : Sheet} [D.Reg] {a b : D.Arr} (h : a.Par b) :
     a ⊚ (a-b).src.incl (a-b).ker = b ⊚ (a-b).src.incl (a-b).ker := by
   refine Arr.ext rfl h.tgt fun v => ?_

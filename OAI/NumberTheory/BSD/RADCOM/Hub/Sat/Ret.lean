@@ -70,7 +70,7 @@ public theorem replace_along
   · intro X Y
     rwₒ [idt.split mt, comp_split, G.split_id, arr_id, comp_id]
 
-variable [UPTheory] {ι : Type} (U : Ultrafilter ι)
+variable {ι : Type} (U : Ultrafilter ι)
   [C.Length] [C.Reg] [C.Rectangle] [C.ProductLength]
 
 public theorem ret_of_iso

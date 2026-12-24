@@ -15,7 +15,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink.Lim
 open Filter MeasureTheory TopologicalSpace
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {D : Sheet} [D.Length] {F : (UP U C).Map D} [F.PP]
 variable {α : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]

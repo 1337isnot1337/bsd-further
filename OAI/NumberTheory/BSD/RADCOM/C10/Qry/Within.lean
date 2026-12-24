@@ -87,13 +87,13 @@ lemma probe_support (hq : Cfg.probe NW.ul q = (QMat.select e).adj * x)
 
 end
 
-variable {W : Coh} [W.Core] {a : ℕ} (r : Room W G a) [UPTheory] [r.Good]
+variable {W : Coh} [W.Core] {a : ℕ} (r : Room W G a) [r.Good]
 
 theorem toLen (Uj : Ultrafilter ℕ) (d : Desk) (q : d.I → Cfg G NW)
     : Tendsto (fun ij => len (r.zCut d q ij)) (NW.total Uj) (𝓝 (len (d.core r.limit))) :=
   NW.tendsto_total_of_all Uj fun j => r.tendsto_len_zone d (fun k => pulseSeq (q k) j)
 
-omit [UPTheory] [r.Good] in
+omit [r.Good] in
 theorem toDev
     [r.Moments]
     (Uj : Ultrafilter ℕ)

@@ -37,7 +37,6 @@ private theorem neutral_lat {D : Coh} [D.Metric] {A : D.C.Ob} {X : D.G.Ob} (ha :
     exact hh
 
 variable
-  [UPTheory]
   {W T D D' : Coh}
   [W.Here] [T.Here] [D.Here] [D'.Here] [D.G.Linear KB] [D'.G.Linear KB] [D'.G.Linear ℂ]
   {ι : Type 1} {U : Ultrafilter ι} {u : Ultrafilter ℕ}

@@ -10,7 +10,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkOps
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Ret
 
-variable [UPTheory] {ι : Type} {C : Sheet} [C.Length] [C.Reg]
+variable {ι : Type} {C : Sheet} [C.Length] [C.Reg]
   [C.Tensor] [C.Rectangle] [C.ProductLength] {U : Ultrafilter ι}
   (r : C.Ret U) {X Y : C.Ob}
 

@@ -69,7 +69,7 @@ theorem Display.build [D.Strict] (hc : c.Law) (rk : Q.rk = 1)
     fun h => (chart_integral D).mp (integ h), tight,
     fun h => D.chart_isom.mp ⟨tight h.toTight, (iso_id Q).mul h.iso⟩⟩
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W V : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
   {p : S.F → Pack F L}
 
@@ -127,7 +127,7 @@ theorem isom [D.Strict] {A B A' B'}
   D.chart_isom.mp (w.chart (chart_law D) hs ht (D.chart_isom.mpr hf))
 
 theorem pack
-    [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+    {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W V : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
     {A B A' B' : Pack F L}
     (w : CompareSlices s t f g)
@@ -272,7 +272,7 @@ theorem Pairs.extend (h : Pairs Q Q' b d d' m)
 
 end Display
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W V : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
   {p : S.F → Pack F L} {p' : T.F → Pack F L} {n : R.F → Pack F L}
 

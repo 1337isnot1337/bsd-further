@@ -16,7 +16,7 @@ open scoped Quaternion
 
 namespace Gear
 variable
-  {T : Tower} {C : Sheet} {r : Recipe} [UPTheory] [C.Length] [C.Tensor]
+  {T : Tower} {C : Sheet} {r : Recipe} [C.Length] [C.Tensor]
   {u : Ultrafilter ℕ} {g : Gear T C r} {D : Set (HMat ℕ)} {F H : Pen T C}
   {G : Pen T (UP u (fun _ => C))} {a : HMat ℕ → ℕ → C.Arr}
 

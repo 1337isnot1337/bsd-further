@@ -409,7 +409,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05.Couple
 open Optimize Grid
 
 /-- Extract bounded witnesses for every round with a uniform gap from one. -/
-public theorem finiteWitness [Sheet.UPTheory]
+public theorem finiteWitness
     {T : Tower} [T.Laws]
     {C : Sheet} [Ambient C]
     {k pool} {q : Pairs} (hp : q.Valid k pool)

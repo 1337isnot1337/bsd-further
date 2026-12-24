@@ -37,7 +37,7 @@ As in C03 Stack Unzip, with packs.
 -/
 
 section
-variable {κ : Type} [UPTheory] {U : Ultrafilter κ} [FreeUl U]
+variable {κ : Type} {U : Ultrafilter κ} [FreeUl U]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] {F : W.Strong V} {L : Joint U V D}
 
 theorem id_pack {P : Pack F L} {X} (h : P.base = X) : P.Isom P X.id :=
@@ -127,7 +127,7 @@ theorem zip_back (X J Y : A.Ob) :
 end Optic
 
 open Optic
-variable {κ : Type} [UPTheory] {U : Ultrafilter κ}
+variable {κ : Type} {U : Ultrafilter κ}
     {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
     {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G}
     {s : Kit} {Φ : s.N.Map D.G} [Φ.PP] [Φ.Sym]

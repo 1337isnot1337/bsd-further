@@ -20,7 +20,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V Z : Coh}
 variable [∀ i, (W i).Core] [V.Core] [Z.Core]
 

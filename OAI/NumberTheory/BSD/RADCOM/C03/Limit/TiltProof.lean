@@ -21,7 +21,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology OAI.NumberTheory.ShaFiniteness
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W : ι → Coh} [∀ i, (W i).Metric] {V : Coh} [V.Metric]
 variable {L : Ultra U W V} (l m : L.g.UPLink)
 

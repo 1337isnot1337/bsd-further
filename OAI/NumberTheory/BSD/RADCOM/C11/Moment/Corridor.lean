@@ -61,7 +61,7 @@ structure Stage.Valid [C.Complete] (s : Stage C v) : Prop where
   raw_ei (A : s.W.Col) : (s.raw.lat A).EI ((Nat.card A.I : ℝ) • s.e)
   strike (A) (X : Form v) (h : 0 ≤ X) : Strike ((s.raw.lat A).test X)
 
-variable [UPTheory] {u : Ultrafilter ℕ} {F : (UP u (fun _ => C)).Map D}
+variable {u : Ultrafilter ℕ} {F : (UP u (fun _ => C)).Map D}
 
 /-- The setup common to all trials on a fixed plane. -/
 structure Corridor (F : (UP u (fun _ => C)).Map D) (v : Dims B) where

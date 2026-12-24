@@ -140,7 +140,7 @@ theorem map_eq [C.Length] [C.Ranked] {A B : C.Ob} {f : C.Arr}
 
 open Ultra
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 variable {a b : L.BLink}
 

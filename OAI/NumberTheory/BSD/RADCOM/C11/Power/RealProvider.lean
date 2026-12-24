@@ -27,8 +27,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.RealStep
 open Sheet Coh Diag Realize
 universe u
 
-variable [UPTheory]
-  {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} [F.Here] {L : Joint U T D} [Shifted L]
   {G : QGroup} {Φ : CoreAction W G} [Φ.Optimal]

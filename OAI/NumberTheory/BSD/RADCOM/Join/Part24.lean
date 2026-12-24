@@ -198,7 +198,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Kit
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Mirror
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringService
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
-import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Existence
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeProvider
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.Diagram
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathProvider
@@ -388,8 +387,7 @@ theorem Join.RestrictionTheory : RestrictionTheory :=
 theorem Join.JetLaw : JetLaw := from_providers JetProof.provideJetLaw
 
 theorem Join.Coh.ReturnTheory.{u} : Coh.ReturnTheory.{u} :=
-  from_providers Coh.provideReturnTheory Coh.provideConstSpect Sheet.upTheory
-    Join.Coh.Limit.Theory
+  from_providers Coh.provideReturnTheory Coh.provideConstSpect Join.Coh.Limit.Theory
 
 theorem Join.C04.Construction : C04.Construction :=
   from_providers C04.construction Join.HW.AR.RecognitionAPI Join.C04.PairSupply
@@ -398,7 +396,7 @@ theorem Join.C04.Construction : C04.Construction :=
     Graph.decode BookData.casting HeckeWeil.AR.strikeAPI Sep.casting_proof HeckeWeil.AR.scoreAPI
     HeckeWeil.AR.rescaleAPI Coh.provideTrim Coh.Alias.provideAliasTheory Join.Coh.ComparisonTheory
     Coh.Alias.provideBase Sheet.freeReplacement Coh.Alias.reflection Coh.Alias.spectators
-    Coh.provide_weakTrim Coh.provide_hull Sheet.upTheory Join.Coh.Limit.Theory Sep.keepLimit
+    Coh.provide_weakTrim Coh.provide_hull Join.Coh.Limit.Theory Sep.keepLimit
     Sep.transfer_proof Sep.upTransfer_proof BookData.compact BookData.keep C04.Lift.outer_service
     Join.RestrictionTheory Join.SlotTheory Join.JetLaw Coh.provideSaturation
     Coh.Ink.provideCompactness Positive.Theory.positiveLemma Join.Coh.ReturnTheory Sep.keep
@@ -412,12 +410,12 @@ theorem Join.PacketRF.Pricing : PacketRF.Pricing :=
   from_providers PacketRF.pricing Join.SlotTheory PacketRF.shortening wall_theory
     Join.WallDetTheory
 
-theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
-  from_providers C05.coupling Sheet.upTheory MRP.recordLaws MRP.recordEstimate MRP.projection
+theorem Join.C05.Coupling : C05.Coupling :=
+  from_providers C05.coupling MRP.recordLaws MRP.recordEstimate MRP.projection
     MRP.recordSelection wall_freeze_theory wall_ray_theory Sep.transfer_proof
 
-theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTheory :=
-  from_providers C06.Transfer.machineTheory Sheet.upTheory Join.Coh.Limit.Theory
+theorem Join.C06.Transfer.MachineTheory : C06.Transfer.MachineTheory :=
+  from_providers C06.Transfer.machineTheory Join.Coh.Limit.Theory
     Join.Coh.ReturnTheory rLimitTheory Join.RestrictionTheory rfUITheory Join.SlotTheory
     Coh.kdTheory Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory Join.ST.UpgradeService
     Join.C08.PhasePriceTheory Join.JetLaw Join.PacketRF.Pricing
@@ -462,11 +460,11 @@ theorem Join.VMark.PECTheory : VMark.PECTheory :=
     Join.LitMult.Arithmetic Join.Pen.Laws
 
 theorem Join.SplittingTheory : SplittingTheory :=
-  from_providers Split.splittingTheory Sheet.upTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory
+  from_providers Split.splittingTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory
     Join.Coh.ComparisonTheory Join.Carpet.RealizationTheory
 
 theorem Join.C06.Stage : C06.Stage :=
-  from_providers C06.stage Sheet.upTheory Coh.nSatTheory Join.Coh.Limit.Theory
+  from_providers C06.stage Coh.nSatTheory Join.Coh.Limit.Theory
     Join.Coh.ReturnTheory Join.LitMult.Arithmetic C06.Transfer.by_rounds
     Builder.whiskering_available Join.WallDetTheory Join.JetLaw Join.PacketRF.Pricing wall_theory
     Join.C05.Coupling wall_freeze_theory wall_ray_theory Join.C06.Transfer.MachineTheory
@@ -495,7 +493,7 @@ theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
 
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
   from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Join.Trials.BatchService
-    C06.Transfer.unfreeze Sheet.upTheory Join.C06.Transfer.MachineTheory Join.JetLaw
+    C06.Transfer.unfreeze Join.C06.Transfer.MachineTheory Join.JetLaw
     PacketRF.vMarkSeed Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
     Join.PhaseV.MaskTheory Eul.gramTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
@@ -505,8 +503,8 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Rot.rfRotation ST.Coset.provide
     ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm rfTransport
 
-theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
-  from_providers C10.spine Sheet.upTheory tensorPressureTheory Join.Coh.Limit.Theory
+theorem Join.C10.Spine : C10.Spine :=
+  from_providers C10.spine tensorPressureTheory Join.Coh.Limit.Theory
     Coh.Limit.FlattenProof.flattenTheory Variation.matcher Variation.auditBound
     Variation.variational Variation.knotTheorem Variation.finiteBalance Variation.calc_service
     Variation.amplification MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
@@ -518,7 +516,7 @@ theorem Join.C11EC.PathFacts : C11EC.PathFacts := from_providers C11EC.provide_p
 
 theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage Join.Coh.Limit.Theory Coh.Limit.FlattenProof.flattenTheory
-    Sheet.upTheory Diag.Padding.padTheory Join.C11EC.CodeFacts Join.C11EC.PathFacts
+    Diag.Padding.padTheory Join.C11EC.CodeFacts Join.C11EC.PathFacts
     C11EC.provide_incidenceFacts tensorPressureTheory
 
 theorem Join.C12.Stage : C12.Stage :=
@@ -580,7 +578,7 @@ theorem Join.C15.Stage : C15.Stage :=
     C14.Packets.providePacketAPI C14.Drum.oneTest Join.Tower.BaseMultAPI
 
 public theorem Join.ShortRank : ShortRank :=
-  from_providers Spine.shortRank Sheet.upTheory Coh.Place.Evaluation.eval
+  from_providers Spine.shortRank Coh.Place.Evaluation.eval
     Tower.Construction.existence Join.C04.Construction Join.C06.Stage Join.C07.Stage C09.stage
     Join.C08.PhasePriceTheory PhaseRF.collisionThm Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory Join.SlotTheory EllipticRank.arithmetic C09.Energy.numeric

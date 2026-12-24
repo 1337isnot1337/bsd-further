@@ -24,7 +24,7 @@ universe u
 
 class AbilityTheory : Prop where
   ability
-    [UPTheory] [EvalTheory]
+    [EvalTheory]
     {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U]
     {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]

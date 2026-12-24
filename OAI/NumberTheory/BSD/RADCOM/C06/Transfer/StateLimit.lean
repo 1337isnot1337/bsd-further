@@ -72,7 +72,7 @@ end Admissible
 
 namespace Machine
 
-variable [UPTheory] (M : Machine W P U)
+variable (M : Machine W P U)
 
 /-- Limit on raw data. -/
 def state (d : ι → State W P E) : State W P E where

@@ -16,7 +16,7 @@ universe u v w
 
 variable
   {ι : Type u} {κ : ι → Type v} {Ω : Type w}
-  [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω] [UPTheory]
+  [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
   {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)}
   (z : ∀ i, κ i → Ω) (W : Ω → Coh)
   {X : ι → Coh} {Y : Coh} (K : ∀ i, Limit (V i) (fun j => W (z i j)) (X i)) (L : Limit U X Y)

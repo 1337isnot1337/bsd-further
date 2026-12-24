@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
 open Ob Finset
 
-variable {I : Type*} [Small.{1} I] [UPTheory] {U : Ultrafilter I}
+variable {I : Type*} [Small.{1} I] {U : Ultrafilter I}
 variable {C : I → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Reg]
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 variable {D : Sheet} [D.Tensor] {F : (UP U C).Map D} [F.Sym]

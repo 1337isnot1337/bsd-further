@@ -20,7 +20,7 @@ degree separately bounded above.
 namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
@@ -127,7 +127,6 @@ public theorem price_box (hx : P.Price x s) (hy : Q.Price y t)
     rw [e]
     exact (ar.deg_box br).symm
 
-omit [UPTheory] in
 private theorem clear_project
     {A B : W.C.Ob} (ha : W.Neutral A) (hb : W.Neutral B) {x} (h : W.Clear (A ⊞ B) x)
     : W.Clear A (((W.η.ob A).fst (W.η.ob B)).map x)

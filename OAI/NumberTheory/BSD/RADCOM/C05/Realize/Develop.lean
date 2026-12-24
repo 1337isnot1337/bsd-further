@@ -63,7 +63,6 @@ variable [C.Length]
 
 /-- Left scales divided by the weights of the deck. -/
 private theorem factors
-    [UPTheory]
     (h : Scales C) (U : Ultrafilter ℕ)
     {μ : ℝ} (hμ : 0 ≤ μ)
     (D : Deck) (pos : ∀ i, 0 < D.w i)
@@ -93,7 +92,7 @@ private theorem Raw.nodes (i) : (R i).Regular ((k.coord r).dom true) :=
   (raw.reg i).restrict (Shape.dom_le_all ..)
 
 variable
-  [UPTheory] [T.BasicLaws] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
+  [T.BasicLaws] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
   {U : Ultrafilter ℕ}
   {M : Finset ℕ → Grid T C → Grid T (UP U (fun _ => C))}
 
@@ -151,7 +150,7 @@ private theorem Raw.motion
 end Levels
 
 public theorem Negative.film
-    [UPTheory] [T.Laws] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
+    [T.Laws] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
     [C.Biexact] [C.Compatible KB]
     {s pad : Finset ℕ} {Y : PadGrid T C} {R S} (neg : Negative Y p μ P d s pad R S)
     (scales : Scales C)

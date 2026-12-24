@@ -44,7 +44,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Sheet
 
-variable [UPTheory] {T : Tower} [T.Laws] {p : Pairs} {b : ℕ} {c : Color}
+variable {T : Tower} [T.Laws] {p : Pairs} {b : ℕ} {c : Color}
 
 private theorem up_sep [Sep.Transfer] {D₀ : ℕ → ℕ}
     {C : Sheet} [C.Length] [C.Ab] [C.Linear KB]
@@ -52,7 +52,6 @@ private theorem up_sep [Sep.Transfer] {D₀ : ℕ → ℕ}
   fun r hr => Sep.Transfer.map (UP.diag U C) ⟨C.restrictLinear ℚ KB⟩
     ⟨(UPow U C).restrictLinear ℚ KB⟩ (h r hr)
 
-omit [UPTheory] in
 private theorem exists_ul : ∃ U : Ultrafilter ℕ, FreeUl U :=
   ⟨Ultrafilter.of Filter.atTop, FreeUl.of_nat (Ultrafilter.of_le _)⟩
 

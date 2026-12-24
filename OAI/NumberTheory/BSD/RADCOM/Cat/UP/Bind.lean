@@ -13,7 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 open UP
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
 
 structure Bind (F : (UP U C).Map D) (A : ∀ i, (C i).Ob) (B : D.Ob) where

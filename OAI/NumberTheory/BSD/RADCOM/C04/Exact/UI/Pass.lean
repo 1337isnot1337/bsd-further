@@ -14,7 +14,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI.NoEscape
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.BLink.Arr
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {W : ι → Coh} {V : Coh} {L : Ultra U W V}
   {a b c : L.BLink} {f g : ∀ i, (W i).C.Arr} {f' g' : V.C.Arr}
 
@@ -71,7 +71,7 @@ variable {ι : Type*} {U : Ultrafilter ι}
   {W : ι → Coh} [∀ i, (W i).Here] {V : Coh} [V.Here]
   {P : GoodSet} {X : ∀ i, (W i).C.RF} {R : V.C.RF} {c : ℝ}
 
-variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
+variable [Small.{1} ι] {L : Limit U W V}
 
 variable (h : TestRF U P X R c)
 

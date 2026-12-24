@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag OAI.NumberTheory.HeckeWeil.AR Filter Topology
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 

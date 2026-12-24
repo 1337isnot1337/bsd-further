@@ -58,7 +58,6 @@ end
 
 namespace Land
 
-variable [UPTheory]
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here] [D.Linear KB]
 variable {ι : Type 1} {U : Ultrafilter ι}
 variable {F : W.Strong V} {L : Joint U V D}

@@ -16,7 +16,6 @@ Use reversal and composition. -/
 
 public theorem tests_of_anchors
     [Pen.Laws] [WordService]
-    [UPTheory]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
     [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]

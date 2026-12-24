@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
     {W V D : Coh} [W.Strict] [V.Strict] {F : W.Strong V} {L : Joint U V D}
     {N : Sheet} [N.Tensor] {Φ : N.Map D.G} [Φ.PP] [Φ.Sym]
 

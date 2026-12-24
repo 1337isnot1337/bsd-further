@@ -20,7 +20,7 @@ open Sheet Coh Diag
 
 /-- The outer limit of a rig, equipped with compatible linear structures over `KB` and `ℂ`. -/
 public theorem exists_outerLimit
-    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [UPTheory]
+    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}]
     {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] [V.Linear KB] [D.Linear KB]
     {G : QGroup} {F : W.Strong V} {Φ : CoreAction W G} {L : Joint U V D} [Shifted L] [L.Linear KB]

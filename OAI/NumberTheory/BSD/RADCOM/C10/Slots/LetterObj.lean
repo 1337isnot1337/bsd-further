@@ -18,7 +18,6 @@ open scoped Quaternion
 universe u
 
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} {W V D : Coh} {G : QGroup} {M : D.G.Ob} {C C' J : Type}
   [Fintype C] [Fintype C'] [Fintype J]

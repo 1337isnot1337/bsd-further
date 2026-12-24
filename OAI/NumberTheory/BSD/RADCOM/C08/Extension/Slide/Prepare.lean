@@ -63,7 +63,6 @@ theorem commonShift
 section
 
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} [FreeUl U]
   {W D : Coh} [W.Here] [D.Here] [D.Linear KB]

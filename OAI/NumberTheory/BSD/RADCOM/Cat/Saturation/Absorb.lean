@@ -83,7 +83,7 @@ private theorem simultaneous {ι : Type} (X : ι → C.Ob) (hX : ∀ i, (X i).rk
     · exact g.left hu
     · exact (f j hj).right hv
 
-variable [UPTheory] [C.Reg]
+variable [C.Reg]
 
 /-- The absorbing arrows in UP. -/
 private theorem up {κ : Type} {p : Ultrafilter κ}

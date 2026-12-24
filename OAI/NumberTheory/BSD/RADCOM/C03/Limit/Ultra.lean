@@ -17,7 +17,7 @@ structure Adm (A : ∀ i, (W i).C.Ob) : Prop where
   bundle : ∀ᶠ i in U, (W i).Bundle (A i)
   ui : SLaw.UI (fun i => (W i).slope (A i)) U
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 /-- Raw criterion on the bundle passing relation relative to a
 prescribed generic cone. -/

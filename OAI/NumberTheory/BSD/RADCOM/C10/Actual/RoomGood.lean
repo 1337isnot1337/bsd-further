@@ -69,8 +69,6 @@ class TrialLaw (r : Room W G a) : Prop where
 
 export TrialLaw (query_pressure)
 
-variable [UPTheory]
-
 class Good (r : Room W G a) : Prop extends QueryLaw r, TrialLaw r, Secants r where
   skyLaw : r.sky.Laws
   atomLaw : r.limit.AtomLaw

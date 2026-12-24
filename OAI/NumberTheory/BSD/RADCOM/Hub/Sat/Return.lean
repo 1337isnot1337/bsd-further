@@ -55,7 +55,7 @@ private lemma decoder {T : Type 1} (s : Set T) (h : #s ≤ k) [Nonempty T] :
   refine ⟨Function.extend e Subtype.val (fun _ => Classical.ofNonempty), fun t ht => ?_⟩
   exact ⟨e ⟨t,ht⟩, e.injective.extend_apply ..⟩
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable (L : Limit U (fun _ => W) V)
 
 omit [Small.{0} ι] [W.Core] [V.Core] in
@@ -174,18 +174,18 @@ end completeness
 
 /-- The constant strong embedding preserves spectator tests. -/
 public class ConstSpect : Prop where
-  spect {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+  spect {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W V : Coh} [W.Core] [V.Core]
     (L : Limit U (fun _ => W) V) (D : L.Const) : D.toStrong.Spect
 
 private lemma const_returns [W.Monster] [ConstSpect.{u}]
-    {ι : Type u} [Small.{0} ι] [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+    {ι : Type u} [Small.{0} ι] [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     (L : Limit U (fun _ => W) V) (D : L.Const) :
     Returns D.toStrong := by
   obtain ⟨_,h⟩ := Monster.some (W := W)
   exact h.returns _ (ConstSpect.spect L D) (limit_weight L h.toSaturationCard h.weight)
 
-public theorem provideReturnTheory [ConstSpect.{u}] [ConstSpect.{0}] [UPTheory]
+public theorem provideReturnTheory [ConstSpect.{u}] [ConstSpect.{0}]
     [Limit.Theory.{0}] : ReturnTheory.{u} where
   returns L D := const_returns.{u} L D
   complete W _ _ := by

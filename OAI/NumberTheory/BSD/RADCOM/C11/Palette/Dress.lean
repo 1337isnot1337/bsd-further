@@ -24,7 +24,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Realize.Pad
 open Sheet Diag Coh C11 C11.Ferry Finset Ob Arr
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {Φ : CoreAction W G} {M : Rig F L Φ}
 
@@ -77,7 +77,7 @@ private theorem pairForm (m : I ⊕ I → WaveMode G ι PProbe) :
   (h.pairIso hr m).form_right
     ((p.base.wordSplit_on _).mul (show (X.word (I ⊕ I)).id :ₒ _ ⟶ _ from ⟨rfl,rfl⟩)).tgt
 
-omit h hr [FreeUl U] [UPTheory] [D.Here] in
+omit h hr [FreeUl U] [D.Here] in
 private theorem cancel {A B C : D.C.Ob} {f g k : D.G.Arr}
     (hf : D.Isom A B f) (hg : D.Isom A C g) (m : k.src = f.tgt) (e : k ⊚ f = g) :
     D.Isom B C k := by

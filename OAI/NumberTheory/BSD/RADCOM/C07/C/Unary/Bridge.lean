@@ -38,7 +38,7 @@ open scoped Quaternion
 
 namespace Bridge
 
-variable [UPTheory] {u : Ultrafilter ℕ} {W V : Coh} [W.Core] [V.Core]
+variable {u : Ultrafilter ℕ} {W V : Coh} [W.Core] [V.Core]
   {L : Coh.Limit u (fun _ => W) V} (D : L.Const)
 
 private lemma section_exists :
@@ -135,7 +135,7 @@ lemma of_push [F.n.Full] {S' : Pose W.νη E.g T r U} (h : S'.Lifts Z.νη E.n) 
 
 end
 
-variable [UPTheory] {u : Ultrafilter ℕ}
+variable {u : Ultrafilter ℕ}
 variable [W.Linear KB] {Y : Tests T W.G}
 
 /-- A trip through an endomap. -/
@@ -231,7 +231,7 @@ end ToPortal
 
 open ToPortal
 
-public theorem exists_portal [UPTheory] [Coh.ReturnTheory.{0}]
+public theorem exists_portal [Coh.ReturnTheory.{0}]
     [Coh.Limit.Theory.{0}]
     {W : Coh} [W.Core] [W.Monster] [W.Linear KB]
     {T : Tower} [T.Laws] [Laws]

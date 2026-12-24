@@ -11,7 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet Filter
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {C : Sheet} [C.Length] {D : Sheet}
   {F : (UP U (fun _ => C)).Map D}
 

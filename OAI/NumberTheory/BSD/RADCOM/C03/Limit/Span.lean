@@ -17,12 +17,11 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable [L.BundleLaws] [∀ i, (W i).Strict] [V.Strict]
 
-omit [UPTheory] in
 private theorem projections {S : Sheet} [S.Reg] {A B : S.Ob} {f i : S.Arr}
     (on : f :ₒ A ⟶ B) (t : i.tgt = A ⊞ B) (m : i.Mono) (e : i.im = f.graph) :
     (A.fst B ⊚ i).Iso ∧ f ⊚ (A.fst B ⊚ i) = A.snd B ⊚ i := by

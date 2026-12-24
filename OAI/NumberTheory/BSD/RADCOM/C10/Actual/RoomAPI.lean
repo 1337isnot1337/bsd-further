@@ -54,7 +54,7 @@ end Kit
 namespace Room
 variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
 
-variable [UPTheory] [r.Atoms]
+variable [r.Atoms]
 
 local notation "Rob" => UP.RepOb (U := NW.ul) (C := fun _ => W.N)
 local notation "Rarr" => UP.RepArr (U := NW.ul) (C := fun _ => W.N)

@@ -10,8 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.KB
 namespace OAI.NumberTheory.BSD.RADCOM.C05
 open Sheet
 
-variable [UPTheory]
-
 /-- Rank ultrapower (extension) over ℕ. -/
 abbrev UPow (U : Ultrafilter ℕ) (C : Sheet) [C.Length] : Sheet := UP U (fun _ => C)
 

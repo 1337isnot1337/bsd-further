@@ -68,7 +68,6 @@ private lemma BundleGrade.compared (h : BundleGrade f s A B) (hc : f.Chainable)
 end
 
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} {L : Joint U T D} [Shifted L]

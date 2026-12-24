@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.BasisStage
 open Coh Diag Sheet
 
 variable
-  [UPTheory]
   {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Strict]
   {f : W.Strong V} {L : Joint U V D} {G : QGroup} {Φ : CoreAction W G}

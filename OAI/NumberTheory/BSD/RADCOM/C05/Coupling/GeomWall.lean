@@ -17,7 +17,7 @@ variable {T : Tower} {C : Sheet} [C.Length] [C.Tensor] [C.Linear KB]
 
 namespace Geom
 
-variable [UPTheory] [T.Laws] [C.Ab] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Compatible KB]
+variable [T.Laws] [C.Ab] [C.Ranked] [C.Rectangle] [C.ProductLength] [C.Compatible KB]
 
 private theorem ultra (G : Geom T C) {U : Ultrafilter ℕ} (e : G.F = U)
     : (Padded.ultra U G.W).IsMarked G.pool

@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Split
 
 open Sheet
 
-class Theory [UPTheory] : Prop where
+class Theory : Prop where
   splitting
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     [C.FullScale] [C.Sat] [Splitting C]

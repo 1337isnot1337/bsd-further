@@ -52,7 +52,7 @@ theorem split_congr {X' Y'} (hx : Fits U X) (hy : Fits U Y)
   have hs' : (p.split X' Y').src = p.ob (fun i => X' i * Y' i) := (Sym.split_on hx' hy').src
   rwa [ef, eg, ← Ob.id_mul, em, id_comp hs, comp_id hs'] at e
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 private def sp (x y : (UP U C).Ob) : D.Arr := p.split (rep x) (rep y)
 

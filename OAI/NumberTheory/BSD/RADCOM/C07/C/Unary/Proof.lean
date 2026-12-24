@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 open Sheet Pen Filter Topology
 open scoped Quaternion
 
-private theorem single [UPTheory] [Laws] [Eul.GramTheory]
+private theorem single [Laws] [Eul.GramTheory]
     {T : Tower} {r : Recipe} {N G : Sheet} [T.Laws]
     [N.Tensor] [N.Linear KB] [N.Ab] [N.Length] [N.Rectangle] [N.Biexact]
     [N.Compatible KB] [N.ProductLength] [N.Ranked]
@@ -56,7 +56,7 @@ private theorem single [UPTheory] [Laws] [Eul.GramTheory]
   exact (k hv).accepts hg' hu hc.stage hc.flat
     (fun hm => (hc.axes hm).2.2.1 rfl) (fun hm => (hc.axes hm).2.2.2 rfl)
 
-public theorem unaryTheory [UPTheory] [Laws] [Eul.GramTheory]
+public theorem unaryTheory [Laws] [Eul.GramTheory]
     [Coh.NSatTheory] [Coh.ReturnTheory.{0}]
     [Coh.Limit.Theory.{0}] :
     UnaryTheory where

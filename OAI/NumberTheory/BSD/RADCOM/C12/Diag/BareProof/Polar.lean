@@ -30,7 +30,7 @@ open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
   {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G}
 variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}

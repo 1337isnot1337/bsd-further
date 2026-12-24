@@ -36,7 +36,7 @@ structure UAdd : Prop extends ULaws U W D where
 
 end WallRep
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 def WallRep.ultra : WallRep (UP U C) J where
   X A := UP.ob U (fun i => (W i).X A)
@@ -51,7 +51,7 @@ variable {U : Ultrafilter ι}
 
 namespace Sheet.UP
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {X : ∀ i, (C i).Ob} {f g : ∀ i, (C i).Arr}
 
 theorem eventually_full_ne (hx : Fits U X) (h : (ob U X).full ≠ ⊥) :
@@ -87,7 +87,7 @@ theorem UAdd.fits_mark (h : UAdd U W D P m) (a : D.Valid A) (b : P H) (g : s ∈
     UP.FitsArr U (fun i => m i H A s) :=
   .of_on (h.fits a) (h.fits (h.markClosed.valid a b)) (h.markAdd.on a b g)
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 theorem ultra_X (U W A) : (ultra (C := C) (J := J) U W).X A =
     UP.ob U (fun i => (W i).X A) := rfl

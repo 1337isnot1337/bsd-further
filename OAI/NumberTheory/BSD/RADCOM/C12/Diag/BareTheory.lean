@@ -9,7 +9,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Filter Topology
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
 variable (F : W.Strong V) (L : Joint U V D) (Φ : CoreAction W G)
 

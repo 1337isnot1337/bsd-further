@@ -20,7 +20,7 @@ variable {C : Ω → Sheet} [∀ w, (C w).Length]
 variable {X Y : ∀ w, (C w).Ob}
 variable {A : ∀ w, (C w).Cut}
 variable {f g : ∀ w, (C w).Arr}
-variable [UPTheory] [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
+variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
 variable [∀ w, (C w).Reg]
 local notation "W" => fubiniOn U V z
 variable {D : ι → Sheet} [∀ i, (D i).Length]

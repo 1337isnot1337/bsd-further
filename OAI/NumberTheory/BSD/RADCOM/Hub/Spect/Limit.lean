@@ -10,7 +10,7 @@ open scoped Topology
 
 variable
   {ι : Type*} [Small.{1} ι]
-  {U : Ultrafilter ι} {C : ι → Sheet} [UPTheory] [∀ i, (C i).Length] [∀ i, (C i).Tensor]
+  {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Tensor]
   [∀ i, (C i).Reg] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
   {E : Sheet} [E.Tensor] [E.Rectangle]
   {F : (UP U C).Map E} [F.PP] [F.Sym] [F.Rect]

@@ -29,7 +29,7 @@ structure MatrixNet (U : Ultrafilter ι) (d : ∀ i, Deg (C i).Cut (Form v)) (x 
   eiNet : ∃ e E, EINet U (fun i => d i ↾ₗ x i) e E
 
 namespace MatrixNet
-variable [_root_.Small.{1} ι] [UPTheory] {D : Sheet} [D.Length] [D.Complete]
+variable [_root_.Small.{1} ι] {D : Sheet} [D.Length] [D.Complete]
 variable {F : (UP U C).Map D} [F.PP] [F.LengthPreserving] {m : F.UPLink}
 variable {x : ∀ i, (C i).Ob} {X : D.Ob} (hx : m.Endpoints x X)
 variable {d : ∀ i, Deg (C i).Cut (Form v)} (h : MatrixNet U d x)

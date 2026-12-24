@@ -20,7 +20,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit.FlattenProof
 open Sheet Filter Topology
 universe u v w
 
-variable [UPTheory]
 variable
   {ι : Type u} {κ : ι → Type v} {Ω : Type w} [∀ i, Small.{1} (κ i)]
   {U : Ultrafilter ι} {V : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω} {W : Ω → Coh} {X : ι → Coh}
@@ -73,7 +72,6 @@ theorem exists_of
     with i e hd hc hb
   exact MPass.exists_of_row ⟨l i, fun j => A (z i j), hb, e, d i, hd, c, hc⟩
 
-omit [UPTheory] in
 private theorem escape
     {p : ι → ℝ} {f : ι → ℝ → ℝ} {g : ℝ → ℝ} {S : Filter ℝ} [S.NeBot]
     (hp : ∀ᶠ i in U, 0 ≤ p i) (hf : ∀ i t, 0 ≤ f i t)

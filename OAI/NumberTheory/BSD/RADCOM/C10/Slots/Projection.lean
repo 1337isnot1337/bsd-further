@@ -74,7 +74,7 @@ theorem due (ha : D.Stable s a A) (hb : D.Stable s b B) (hp : p.Nonneg)
 
 end StackPay
 
-variable {κ : Type} [UPTheory] {U : Ultrafilter κ}
+variable {κ : Type} {U : Ultrafilter κ}
     {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
     {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G}
     {s : Kit} {Φ : s.N.Map D.G} [Φ.PP] [Φ.Sym]

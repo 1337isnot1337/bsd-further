@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 namespace Lace
 open Filter
-variable {ι : Type*} {u : Ultrafilter ι} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} {u : Ultrafilter ι} [Small.{1} ι]
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
 variable {F : (UP u C).Map D} [F.PP] {l m n : F.UPLink}
 variable {p x : ∀ i, (C i).Ob} {P X : D.Ob} (hp : l.Endpoints p P) (hx : m.Endpoints x X)

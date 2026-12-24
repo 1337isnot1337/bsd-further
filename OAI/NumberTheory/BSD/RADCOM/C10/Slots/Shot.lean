@@ -26,7 +26,7 @@ the zone dev estimate.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
+variable {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -96,7 +96,6 @@ theorem Shot.retag {d' : Desk} (w : d.Iso d') {q : d'.I → Cfg G NW}
       rwₒ [Room.zCut, r.zone_iso w, W.νη.arr_compT, Arr.comp_assoc, Arr.im_comp, l.range]
       rfl
 
-omit [UPTheory] in
 theorem range_mul {f f' : W.N.Arr} {g g' : W.G.Arr}
     (h : g.tgt = W.νη.ob f.src) (h' : g'.tgt = W.νη.ob f'.src) :
     (W.νη.arr (f*f') ⊚ (g*g')).im = (W.νη.arr f ⊚ g).im * (W.νη.arr f' ⊚ g').im := by

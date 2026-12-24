@@ -33,7 +33,7 @@ structure Draft (W : Coh) [W.Core] where
 
 def draft {W : Coh} [W.Core] (b : W.Book) : Draft W := ⟨b.bit, b.perm, fun {n} => (b.page n).read⟩
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Core] {V : Coh}
 variable (L : Coh.Ultra U W V)
 
@@ -44,7 +44,6 @@ structure Net where
   src (i : ι) : bit.src i = (data i).bit
   gsrc (i : ι) : bit.g.src i = (W i).η.ob (data i).bit
 
-omit [UPTheory] in
 lemma sk {I : Type*} {l : Filter I} {A : I → Type*} [∀ i, Nonempty (A i)]
     {p : ∀ i, A i → Prop} (h : ∀ᶠ i in l, ∃ a, p i a) :
     ∃ a : ∀ i, A i, ∀ᶠ i in l, p i (a i) :=

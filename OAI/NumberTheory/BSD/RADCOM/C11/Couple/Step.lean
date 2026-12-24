@@ -23,7 +23,6 @@ open Sheet C11EC AG
 
 section
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete]
   [C.ProductLength] [D.Ab] [D.Tensor] [D.Rectangle] [D.Length] [D.Complete]
 variable {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]

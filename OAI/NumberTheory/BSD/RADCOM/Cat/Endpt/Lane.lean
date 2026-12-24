@@ -114,7 +114,7 @@ theorem dist_rk (h : Near U s t) :
   squeeze_zero' (.of_forall fun _ => dist_nonneg)
     ((h.src.and h.tgt).mono fun _ e => e.1.dist_rk e.2) (h.hi_close.tendsto_add h.lo_close)
 
-theorem fits [Small.{1} ι] [UPTheory] (h : Near U s t)
+theorem fits [Small.{1} ι] (h : Near U s t)
     (hs : UP.Fits U (fun i => (s i).obj)) : UP.Fits U (fun i => (t i).obj) :=
   .of_tendsto ((UP.ob_rk hs).congr_dist h.dist_rk)
 
@@ -174,7 +174,7 @@ theorem coker (h : Lane U s t) :
   rw [hi.obj.tgt]
   exact hi.tgt_sub_len.trans (gap_le_d1 ..)
 
-theorem iso [Small.{1} ι] [UPTheory] (h : Lane U s t)
+theorem iso [Small.{1} ι] (h : Lane U s t)
     (hs : UP.Fits U (fun i => (s i).obj)) : (UP.arr U (via s t)).Iso :=
   UP.Denom.iso ⟨.of_on hs (h.near.fits hs) h.on, h.ker, h.coker⟩
 

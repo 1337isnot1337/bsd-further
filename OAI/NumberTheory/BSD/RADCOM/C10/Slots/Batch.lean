@@ -58,7 +58,7 @@ def dueReplay
   h.clamped p t c c m + v.clamped p t c c m - (v.P p (t + m) + v.P p (t - m)) / 2
 
 variable
-  {κ : Type} [UPTheory]
+  {κ : Type}
   {U : Ultrafilter κ} {W V D : Coh} [W.Here] [V.Strict]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G} {Φ : s.N.Map D.G}
 

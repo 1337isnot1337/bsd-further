@@ -211,7 +211,7 @@ lemma solved_of_kept (ret : ReturnsRetained W) {G : Type} [MeasurableSpace G] [G
     exact cyl _ (u E)
 
 private theorem splitGen
-    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [Limit.Theory.{0}] [ReturnTheory.{0}]
     [ComparisonTheory] [Carpet.RealizationTheory]
     (W : Coh) [W.Here] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster] : SplitGen W where
   descent := DescProof.quantDesc (Round.compact W).desc
@@ -257,7 +257,7 @@ lemma SplitGen.splitting (h : SplitGen W) : Splitting W.N where
     exact q
 
 public theorem splittingTheory
-    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [Limit.Theory.{0}] [ReturnTheory.{0}]
     [ComparisonTheory] [Carpet.RealizationTheory] : SplittingTheory where
   splitting W _ _ _ _ _ := (splitGen W).splitting
 

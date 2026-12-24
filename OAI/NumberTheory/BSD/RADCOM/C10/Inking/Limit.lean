@@ -28,7 +28,7 @@ open Finset Ob
 
 variable {C C' J : Type*} [Fintype C] [Fintype C'] [Fintype J] {D : Sheet} [D.Tensor]
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {G : ι → Sheet} [∀ i, (G i).Length] [∀ i, (G i).Reg]
 variable [∀ i, (G i).Tensor] [∀ i, (G i).Rectangle] [∀ i, (G i).ProductLength]
 variable {F : (UP U G).Map D} [F.Sym] (m : F.UPLink)
@@ -77,7 +77,7 @@ set_option linter.unusedSectionVars false
 open Map UPLink
 
 variable {s : Kit} {Ω : Samples} {C : Type} [Fintype C] [Nonempty C]
-  {ι : Type 1} [UPTheory] {U : Ultrafilter ι} {G J : Sheet}
+  {ι : Type 1} {U : Ultrafilter ι} {G J : Sheet}
   [G.Reg] [G.Tensor] [G.Rectangle] [G.Length] [G.ProductLength] [J.Tensor] [J.Rectangle]
   {Φ : s.N.Map G} {F : (UP U (fun _ => G)).Map J} {Ψ : s.N.Map J}
   [Φ.PP] [Φ.Sym] [F.Total] [F.PP] [F.Sym] [Ψ.PP] [Ψ.Sym]

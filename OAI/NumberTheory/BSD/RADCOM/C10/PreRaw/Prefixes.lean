@@ -17,8 +17,6 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory]
-
 open Set Transfer
 
 private theorem replay_shift

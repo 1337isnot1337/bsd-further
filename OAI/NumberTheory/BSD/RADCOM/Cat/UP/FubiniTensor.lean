@@ -19,7 +19,7 @@ variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {X Y Z : ∀ i, (C i).Ob}
 variable {A B : ∀ i, (C i).Cut}
 variable {f g : ∀ i, (C i).Arr}
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [∀ i, (C i).Reg]
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 
@@ -52,7 +52,7 @@ variable {C : Ω → Sheet} [∀ w, (C w).Length]
 variable {X Y : ∀ w, (C w).Ob}
 variable {A : ∀ w, (C w).Cut}
 variable {f g : ∀ w, (C w).Arr}
-variable [UPTheory] [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
+variable [∀ i, Small.{1} (κ i)] [Small.{1} ι] [Small.{1} Ω]
 variable [∀ w, (C w).Reg]
 local notation "W" => fubiniOn U V z
 

@@ -100,7 +100,7 @@ def Left (D : GridDom) (W Z V : Grid T C) : Prop :=
 
 section
 variable
-  [UPTheory] [C.Length] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
+  [C.Length] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
   [C.Linear KB] [C.Compatible KB]
 
 /-- Contract for the output grid, at one level. -/

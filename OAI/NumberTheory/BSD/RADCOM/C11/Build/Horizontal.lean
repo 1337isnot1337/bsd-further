@@ -13,7 +13,6 @@ open Sheet Diag Filter Topology
 
 namespace Route.Landing
 variable
-  [UPTheory]
   {W T D D' : Coh}
   [W.Here] [T.Here] [D.Here] [D'.Here] [D.G.Linear KB] [D'.G.Linear KB] [D'.G.Linear ℂ]
   {ι : Type 1} {U : Ultrafilter ι} {u : Ultrafilter ℕ}
@@ -37,7 +36,6 @@ private theorem final
 end Route.Landing
 
 public theorem horizontal
-    [UPTheory]
     {G : QGroup}
     {W T D D' : Coh} [W.Here] [T.Here] [D.Here] [D'.Here] [W.Linear KB] [T.Linear KB] [D.Linear KB]
     [D'.Linear KB] [D'.G.Linear ℂ] [D'.G.Compatible ℂ] [D'.G.Tower KB ℂ]

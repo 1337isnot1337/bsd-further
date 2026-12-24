@@ -60,7 +60,7 @@ private theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [
     L.pressure d w ⟨c.color, c.width⟩ hp hx hm hd hc
 
 public theorem stage
-    [EvalTheory] [Sheet.UPTheory] [C08.PhasePriceTheory] [PhaseRF.CollisionThm]
+    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.CollisionThm]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
     [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}] [TensorPressureTheory]
     [C10.Room.Service]

@@ -19,7 +19,7 @@ private lemma over_both {B : Bay} {b x y : B.L} (hx : B.Over b x) (hy : B.Over b
 
 section Build
 
-variable {ι : Type} [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type} {U : Ultrafilter ι}
 variable {W : ι → Coh} [∀ i, (W i).Zonal]
 variable {V T : Coh} [V.Zonal] [T.Zonal]
 
@@ -135,7 +135,7 @@ end Build
 end Build
 
 /-- One system relays all the bays received along a family of systems. -/
-public theorem exists_relays [UPTheory] [Outer.{0}]
+public theorem exists_relays [Outer.{0}]
     {ι : Type} (U : Ultrafilter ι) [FreeUl U] (D₀ : ℕ → ℕ)
     (W : ι → Coh) [∀ i, (W i).Coords] (hw : ∀ i, LitReady D₀ (W i)) :
     ∃ V : Coh, ∃ _ : V.Coords,

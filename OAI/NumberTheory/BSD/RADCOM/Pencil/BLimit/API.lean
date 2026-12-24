@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Sheet Coh Ultra Filter Topology
 
 variable
-  {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} [Small.{1} ι] [UPTheory]
+  {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} [Small.{1} ι]
   {T : Tower} {L : Ultra U W V}
   {F : ∀ i, Pen T (W i).C} {G G' : Pen T V.C} {b b' : HMat ℕ → L.BLink} {D : Set (HMat ℕ)}
 

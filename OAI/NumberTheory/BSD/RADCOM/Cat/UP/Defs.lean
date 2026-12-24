@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
 public import Mathlib.Logic.Small.Defs
+import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Existence
 
 noncomputable section
 open OAI.NumberTheory.HeckeWeil.AR Filter
@@ -90,7 +91,7 @@ private theorem exists_of_equiv (e : κ ≃ ι) (m : Model V (fun j => C (e j)))
 end
 
 public theorem exists_model
-    {ι : Type*} [Small.{1} ι] [UPTheory] (U : Ultrafilter ι) (C : ι → Sheet) [∀ i, (C i).Length]
+    {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι) (C : ι → Sheet) [∀ i, (C i).Length]
     : Nonempty (Model U C) := by
   let e := equivShrink.{1} ι
   have h : ((U.map e).map e.symm) = U := by
@@ -98,13 +99,13 @@ public theorem exists_model
     rw [Ultrafilter.coe_map, Ultrafilter.coe_map, map_map]
     simp
   rw [← h]
-  exact exists_of_equiv e.symm (UPTheory.exists_model _ _).some
+  exact exists_of_equiv e.symm Build.exists_model.some
 
 end UP
 
 public section
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] (U : Ultrafilter ι)
+variable {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι)
 variable (C : ι → Sheet) [∀ i, (C i).Length]
 
 def UP.model : UP.Model U C := (UP.exists_model U C).some

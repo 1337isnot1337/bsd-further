@@ -220,7 +220,7 @@ end
 variable [PushThm] [ST.UpgradeService] [HatTheory]
   [RawTheory.{u}] [RFUITheory.{u}]
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
   {L : Limit U (fun _ => W) D} [L.Here]
   {C : Clock L S G} [C.i.Here]
@@ -308,7 +308,7 @@ end
 public theorem abilityTheory [EvalTheory] [C08.PhasePriceTheory] [PushThm] [ST.UpgradeService]
     [HatTheory] [RawTheory.{u}] [RFUITheory.{u}] : AbilityTheory.{u} where
   ability := by
-    intro up ev ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
+    intro ev ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
     obtain ⟨n, hn⟩ := FreeUl.exists_tendsto (U := U)
     let f := Infinite.natEmbedding S
     have ht : Tendsto (fun k => (f (n k)).val) U cofinite :=

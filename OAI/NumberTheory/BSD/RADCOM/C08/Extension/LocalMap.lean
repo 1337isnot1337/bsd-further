@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew.LocalMatch
 open Sheet Coh Filter
 
 variable {W : Coh} [W.Strict] {v : W.Place} {d : ℝ}
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {D : Coh} {L : Ultra U (fun _ => W) D}
 variable {a b a' b' : L.BLink}
   {x y x' y' : ι → W.C.Slice} {e e' : ι → W.C.Arr} {l l' : L.g.UPLink}

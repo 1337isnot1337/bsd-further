@@ -25,7 +25,7 @@ and shot readings.
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
+variable {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}

@@ -36,7 +36,7 @@ private lemma spans (U : Ultrafilter ι) (hG : G.Full) :
     obtain ⟨n,_,g,rfl⟩ := hG.sum q
     exact ⟨n,fun i => ZSeq.const ⟨0,g i⟩, by simp [Z.s], by simp [Z.s]⟩
 
-variable [UPTheory] {V D : Coh} [V.Here] [D.Here]
+variable {V D : Coh} [V.Here] [D.Here]
 variable {N : Joint U V D} {Ψ : CoreAction V G}
 variable {T : Tower} {a : ℕ}
 
@@ -132,7 +132,7 @@ public theorem stage [Calibration]
     [Pen.Laws] [Eul.GramTheory] [ExtensionTheory.{1}]
     : Stage := by
   constructor
-  intro _ _ T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L
+  intro _ T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L
     _ _ r I _ c hc H _ M _ _ N _ _ ν i _ _ Y hY
   have : Shifted N := ⟨(N.place none).toLines⟩
   obtain ⟨_, _, hb⟩ := Calibration.run T ν hc

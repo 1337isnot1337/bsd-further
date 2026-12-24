@@ -23,7 +23,7 @@ variable {D : ι → Sheet} [∀ i, (D i).Length] (F : ∀ i, (C i).Map (D i))
 variable [∀ i, (F i).Total] [∀ i, (F i).PP] [Uniform U F]
 
 section
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [∀ i, (C i).Reg] [∀ i, (D i).Reg]
 
 variable {K : Type*} [Field K] [∀ i, (C i).Linear K] [∀ i, (D i).Linear K]
@@ -40,7 +40,7 @@ variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLen
 variable [∀ i, (D i).Tensor] [∀ i, (D i).Rectangle] [∀ i, (D i).ProductLength]
 
 section
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [∀ i, (C i).Reg] [∀ i, (D i).Reg]
 variable [∀ i, (C i).Tag] [∀ i, (D i).Tag]
 
@@ -60,7 +60,7 @@ theorem fits_unit : FitsArr U (fun i => (F i).unit) :=
 theorem fits_split (hx : Fits U X) (hy : Fits U Y) : FitsArr U (fun i => (F i).split (X i) (Y i)) :=
   .of_on ((hx.mul hy).ob F) ((hx.ob F).mul (hy.ob F)) (.of_forall fun _ => Map.split_on ..)
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [∀ i, (D i).Reg]
 
 instance : (mapPre U F).Sym where

@@ -11,7 +11,6 @@ open C09 Sheet
 class Service : Prop where
   /-- A Kit realization system on the given arithmetic category. -/
   exists_room
-    [UPTheory]
     {W : Coh} [W.Core] [W.Scaled]
     {G : QGroup} (hG : G.Full)
     {a : ℕ}

@@ -57,7 +57,7 @@ public theorem Sheet.free_rank [FreeReplacement]
 
 namespace Coh.Ultra
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W : ι → Coh} [∀ i, (W i).Core] {V : Coh} [V.Strict]
 
 /-- Exact realization of a limit kit gives a raw limit. -/

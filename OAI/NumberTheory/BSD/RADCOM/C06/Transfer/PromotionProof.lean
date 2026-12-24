@@ -49,7 +49,7 @@ theorem acts_of_agree {C : Sheet} [C.Linear KB] {w w' : WallRep C ℤ} {m : Mark
     rw [← e.X hA, ← e.X (b.closed.valid (b.closed.valid hA hH) hH)]
     exact h.cover hA hH step pencil
 
-variable [UPTheory] {ι : Type} {U : Ultrafilter ι} {ctrl : Controls E}
+variable {ι : Type} {U : Ultrafilter ι} {ctrl : Controls E}
 variable {C : Sheet} [C.Ab] [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLength]
   {q : PacketRF W P E} {Y : TensorWalls C} {F : C.Map (W.R P)}
   {z : C.Ob → PacketRF W P E}
@@ -158,7 +158,7 @@ theorem promoted [C.Biexact] (has : HasSpectator T b.l b.r Y) (fac : Facility W 
 end
 
 /-- Promote an extreme state using its synthetic wall supply. -/
-public theorem promotion [UPTheory] [C05.Coupling] [WallFreezeTheory]
+public theorem promotion [C05.Coupling] [WallFreezeTheory]
     (T : Tower) [T.Laws] [T.CouplingInput]
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
     {ctrl : Controls E} {D₀ : ℕ → ℕ} {b : Blocks} {q : PacketRF W P E}

@@ -9,6 +9,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 
 class NSatTheory : Prop where
-  sat [Sheet.UPTheory] (W : Coh) [W.Core] [W.Monster] : W.N.Sat
+  sat (W : Coh) [W.Core] [W.Monster] : W.N.Sat
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

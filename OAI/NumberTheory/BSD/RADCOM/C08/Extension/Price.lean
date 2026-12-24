@@ -59,7 +59,7 @@ lemma shorter_bound {W : Coh} [W.Here] {A : W.C.Ob} {x y : W.G.Cut}
   change _ ≤ _ + (_ - (W.deg A y - t * len y))
   linarith only [l]
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}

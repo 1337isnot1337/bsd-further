@@ -17,8 +17,6 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory]
-
 namespace Letter
 variable {E : Engine} (L : Letter E) [E.F.toMap.Here]
 variable {φ : CoreAction E.W E.G} [φ.Optimal] {M : Rig E.F E.L φ}

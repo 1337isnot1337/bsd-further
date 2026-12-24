@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Engine
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR C11 Word Cfg
 open scoped Quaternion
 
-variable [UPTheory]
 namespace Letter
 variable {E : Engine} (L : Letter E)
 variable {I J K : Type} [Fintype I] [Fintype J] [Fintype K]

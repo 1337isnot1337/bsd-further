@@ -22,8 +22,7 @@ namespace Lift
 
 variable {C : Sheet}
 
-variable [UPTheory]
-  [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
+variable [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
   {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {D : Sheet} [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]
   {F : (UP U (fun _ => C)).Map D} [F.Total] [F.PP] [F.LengthPreserving] [F.Sym] [F.IsEquiv]
@@ -138,7 +137,7 @@ theorem decode [Nonempty I]
 
 end Lift
 
-public theorem lift [UPTheory]
+public theorem lift
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
     (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]

@@ -44,8 +44,6 @@ def zDeg (y : W.N.Ob) : Deg W.G.Cut ℝ :=
   ((W.D (d.board (r.kit ij.1) * y).widen).restrict (· ≤ r.zCut d q ij * (W.νη.ob y).full)).shift
     (r.zShift d q ij)
 
-variable [UPTheory]
-
 /--
 Exterior cut representatives used as targets on board-times-exterior.
 

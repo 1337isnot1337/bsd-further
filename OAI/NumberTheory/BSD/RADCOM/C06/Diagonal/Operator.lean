@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Batch
 open Sheet Sheet.Arr
 
 variable {g : Chart} {p : Finset ℕ} {C : Sheet} [C.Length] {W : ℕ → WallRep C ℤ}
-    [UPTheory] (B : Batch g p W) (U : Ultrafilter ℕ)
+    (B : Batch g p W) (U : Ultrafilter ℕ)
 
 /-- Operator with admissible degree. Values off admissible inputs are
 irrelevant; canonically set them to an identity arrow. -/
@@ -137,7 +137,6 @@ structure Admitted (g : Chart) (p : Finset ℕ) (v : ℕ → Wall ℤ) : Prop wh
 
 variable {v w : ℕ → Wall ℤ} {X : Widths}
 
-omit [UPTheory] in
 theorem Admitted.mono {p'} (hv : Admitted g p v) (h : p ⊆ p') :
     Admitted g p' v :=
   ⟨fun i => (hv.step i).mono (Finset.union_subset_union_right h), hv.good.mono h⟩
@@ -155,7 +154,6 @@ theorem run_wall (hv : Admitted g p v) (hx : g.Good p X) :
 
 variable [FreeUl U]
 
-omit [UPTheory] in
 theorem fits_wall (hv : Admitted g p v) (hx : g.Good p X) :
     UP.FitsArr U (fun i => (B.D i).d (v i) (X i)) :=
   .of_on (B.fits U hx) (B.fits U (hx.add hv.good)) (.of_forall fun i =>
@@ -176,7 +174,6 @@ theorem commute_wall (hv : Admitted g p v) (hw : Admitted g p w) :
     (B.frozen i).laws.comm (hx.ok i) (hw.step i) (hv.step i))
 
 include B in
-omit [UPTheory] in
 theorem admitted_leg (a : Leg g) {t : ℚ} (ht : 0 ≤ t) :
     Admitted g p (a.wall t) :=
   ⟨a.step B.scope ht, a.good B.scope t⟩

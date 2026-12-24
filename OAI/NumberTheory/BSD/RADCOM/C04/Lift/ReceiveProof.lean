@@ -156,7 +156,7 @@ section
 
 variable
   {ι : Type} {U : Ultrafilter ι} [FreeUl U]
-  {K : ι → NF} {B : ∀ i, Arith.{1} (Tape.weight (K i))} {Λ : ι → ℝ} [UPTheory]
+  {K : ι → NF} {B : ∀ i, Arith.{1} (Tape.weight (K i))} {Λ : ι → ℝ}
   {W : ι → Coh} [∀ i, (W i).Core]
   {L : ∀ i, (W i).Lit (K i)} {V : Coh} [V.Core]
   (D : Limit U W V)
@@ -197,7 +197,7 @@ lemma receives_trim
 end
 
 public theorem receive_service
-    [ReceiveComponent] [TrimTheory] [UPTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
+    [ReceiveComponent] [TrimTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
     [BookData.Compact.{0}] [BookData.Keep]
     : Receive where
   receive U _ D₀ K hK T href hprod hpaged Λ hΛ := by

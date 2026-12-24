@@ -57,7 +57,7 @@ end Dancing
 
 public theorem align_change {ι : Type*} {U : Ultrafilter ι} {C : ι → Sheet}
     [∀ i, (C i).Length] {s t u v : (i : ι) → (C i).Slice}
-    [Small.{1} ι] [UPTheory] {D : Sheet} {F : (UP U C).Map D} {l m : F.UPLink}
+    [Small.{1} ι] {D : Sheet} {F : (UP U C).Map D} {l m : F.UPLink}
     (h : Endpt.Align l s m t) (e : ∀ᶠ i in U, u i = s i) (d : ∀ᶠ i in U, v i = t i) :
     Endpt.Align l u m v :=
   h.replace ((h.src.valid.and e).mono fun _ a => a.2.symm ▸ a.1.same)
@@ -83,7 +83,7 @@ end
 universe u
 
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]

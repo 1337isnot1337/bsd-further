@@ -31,7 +31,7 @@ structure Controlled (C : Controls E) (U : Ultrafilter ι) (s : Finset ℕ)
   lim : Tendsto a U (𝓝 c)
   bdd : ∀ r ∈ C.tests s, ∃ t, ∀ᶠ i in U, (q i).price s r ≤ t
 
-variable [UPTheory] {U : Ultrafilter ι}
+variable {U : Ultrafilter ι}
 
 /-- Rank ultrapower. -/
 abbrev ultrapower (U : Ultrafilter ι) (C : Sheet) [C.Length] : Sheet :=
@@ -135,7 +135,7 @@ def Facility (W : Coh) [W.Coords] (P : GoodSet) [W.RRegular P] {E : Curve}
     (pins : Set W.N.Arr) [Small.{0} pins],
     ∃ M : Machine W P U, M.Laws C pins
 
-class MachineTheory [UPTheory] : Prop where
+class MachineTheory : Prop where
   facility
     (W : Coh) [W.Coords] [W.Scaled] [W.TorComplete] [W.Dense] [W.Trimmed] [W.Monster]
     (P : GoodSet) [W.RRegular P] (E : Curve) :
@@ -145,13 +145,11 @@ class MachineTheory [UPTheory] : Prop where
 variable {s : Finset ℕ} {q : ι → PacketRF W P E} {C : Controls E} {a : ι → ℝ}
   {c K : ℝ}
 
-omit [UPTheory] in
 theorem Controlled.fits (h : Controlled C U s q a c) {A}
     (hA : (WallDom.rat s).Valid A) : UP.Fits U (fun i => (q i).X A) :=
   .of_tendsto ((h.lim.mul_const (A.restr s).detP).congr'
     (h.basic.mono fun _ hi => (hi.wall.rk hA).symm))
 
-omit [UPTheory] in
 theorem full_controlled (C : Controls E)
     (h : ∀ᶠ i in U, (q i).Full s c K) :
     Controlled C U s q (fun _ => c) c where

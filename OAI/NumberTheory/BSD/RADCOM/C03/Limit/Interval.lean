@@ -39,7 +39,7 @@ end Reg
 
 namespace Ultra.BLink
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 variable {a b : L.BLink} {xs ys : ∀ i, (W i).G.Cut} {x y : V.G.Cut}
 

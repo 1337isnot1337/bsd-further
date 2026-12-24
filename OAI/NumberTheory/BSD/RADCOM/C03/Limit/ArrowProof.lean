@@ -36,7 +36,7 @@ theorem vertical (h : f :ₒ A ⟶ B) (k : g :ₒ C ⟶ D) :
 end
 
 section
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable [L.FractionLaws] [L.CutLaws]

@@ -46,7 +46,7 @@ theorem fits_of_typed
 
 end Grid
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 theorem up_pullback
     {f g h k : ∀ i, (C i).Arr} (hf : UP.FitsArr U f) (hg : UP.FitsArr U g) (hh : UP.FitsArr U h)
@@ -232,7 +232,7 @@ variable
   [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength] [∀ i, (C i).Reg]
   {k : Kinds} {s : Shape k} {rw : Bool} {p : Finset ℕ} {P Y : ∀ i, PadGrid T (C i)}
 
-omit [Small.{1} ι] [UPTheory] [∀ i, (C i).Reg] in
+omit [Small.{1} ι] [∀ i, (C i).Reg] in
 theorem fits_mul
     (d : s.Apart (k.coord p))
     (w : ∀ ⦃a⦄, a ⊆ p → Grid.Fits U (fun i => (P i).grid a) ((s + k.coord a).dom rw))
@@ -275,17 +275,17 @@ namespace ResTest.Valid
 
 variable {τ : ResTest} {A : HMat ℕ} {w : Grid T (UP U C)}
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem fits_domain (h : τ.Valid D.Node) (p : Grid.Fits U W D) (a : D.Valid A)
     : UP.FitsStack U (fun i => τ.domain (W i) A) :=
   .of_part (fun j => p.fits_X (h.src j) a)
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem fits_range (h : τ.Valid D.Node) (p : Grid.Fits U W D) (a : D.Valid A)
     : UP.FitsStack U (fun i => τ.range (W i) A) :=
   .of_part (fun j => p.fits_X (h.tgt j) a)
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem fits_matrix (h : τ.Valid D.Node) (p : Grid.Fits U W D) (a : D.Valid A)
     : UP.FitsArr U (fun i => τ.matrix (W i) A) :=
   (h.fits_domain p a).mat (h.fits_range p a)

@@ -98,9 +98,4 @@ attribute [instance] Model.length Model.ranked Model.honestMeets
 
 end UP
 
-/-- Existence interface (implemented separately). -/
-class UPTheory : Prop where
-  exists_model {ι : Type 1} (U : Ultrafilter ι)
-    (C : ι → Sheet) [∀ i, (C i).Length] : Nonempty (UP.Model U C)
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet

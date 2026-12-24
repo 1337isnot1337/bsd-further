@@ -12,7 +12,7 @@ universe u
 
 namespace Coh.Ultra
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W : ι → Coh} [∀ i, (W i).Zonal] {V : Coh} [V.Zonal]
 variable (L : Ultra U W V) [L.FractionLaws] [L.Here]
 
@@ -40,7 +40,7 @@ namespace C04.Lift
 /-- Arithmetic system ultraproduct with compatible trim. -/
 class Outer : Prop where
   limit
-    {ι : Type u} [Small.{1} ι] [UPTheory]
+    {ι : Type u} [Small.{1} ι]
     (U : Ultrafilter ι) [FreeUl U]
     (W : ι → Coh) [∀ i, (W i).Coords]
     (D₀ : ℕ → ℕ) (h : ∀ i, LitReady D₀ (W i))

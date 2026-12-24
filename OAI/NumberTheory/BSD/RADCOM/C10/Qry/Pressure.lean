@@ -73,7 +73,7 @@ lemma testD_tr (p y) {ι : Type} [Fintype ι] {u : Pens ι W.G.Cut}
 
 end
 
-variable [UPTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
+variable [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
 theorem R_tr
     {I ι : Type} [Fintype I] [Fintype ι]

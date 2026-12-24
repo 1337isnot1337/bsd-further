@@ -17,7 +17,7 @@ universe u
 
 class ExtensionTheory : Prop where
   extension
-    [UPTheory] [EvalTheory]
+    [EvalTheory]
     {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U]
     {W D : Coh}

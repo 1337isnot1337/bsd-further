@@ -22,7 +22,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04
 open Join FA Lift OAI.NumberTheory.HeckeWeil AR Coh Filter
 
 public theorem construction
-    [RecognitionAPI.{1}] [PairSupply] [Receive] [Outer.{0}] [SlotTheory] [Sheet.UPTheory]
+    [RecognitionAPI.{1}] [PairSupply] [Receive] [Outer.{0}] [SlotTheory]
     [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [JetLaw]
     [BookData.Keep] [Sep.Keep]
     : Construction where

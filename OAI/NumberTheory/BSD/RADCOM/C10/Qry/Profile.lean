@@ -143,7 +143,7 @@ lemma exists_ctx_signal (s : Kit) [s.PPRank] {I : Type} [Fintype I] {P : Pins I}
     fun _ hj => Function.extend_apply' _ _ _ hj,
     funext fun i => (c.incl.anc.injective.extend_apply ..).symm⟩
 
-variable {W : Coh} [UPTheory]
+variable {W : Coh}
 
 lemma tendsto_len_clear {x : NW → W.N.Cut} {X} (hx : UP.RepCut (U := NW.ul) x X)
     {y : NW → W.N.Ob} (h : ∀ᶠ i in (NW.ul : Filter NW), x i ≤ (y i).full) :

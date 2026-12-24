@@ -92,7 +92,7 @@ lemma within_append {D : Coh} [D.Metric] [D.Strict] [D.TensorCompat]
   rfl
 
 universe u
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {β : Beta}
 

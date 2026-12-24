@@ -18,7 +18,7 @@ lemma inert (P : GoodSet) : ∃ q ∈ P, q.val % 4 = 3 := by
   exact ⟨⟨q,prime⟩, by_contra fun h => good ⟨⟨q,prime⟩, h, rfl⟩, mod⟩
 
 public theorem proveTheory
-    [Sheet.UPTheory] [Coh.NSatTheory] [Pen.Steps] [StageTheory] [AntiTheory]
+    [Coh.NSatTheory] [Pen.Steps] [StageTheory] [AntiTheory]
     : Theory where
   seed T _ _ _ W P _ _ _ _ _ _ _ good mark := by
     refine ⟨level / 2, half_pos level_pos, ?_⟩

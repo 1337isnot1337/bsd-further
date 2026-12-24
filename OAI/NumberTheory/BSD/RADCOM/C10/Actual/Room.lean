@@ -51,8 +51,6 @@ def kit (x : NW) : Kit where
   passive := r.passive x
   vol := r.sky.spreadVol
 
-variable [UPTheory]
-
 /-- Kit in UP neutral sheet. -/
 @[instance_reducible]
 def limit : Kit where

@@ -71,7 +71,7 @@ theorem stepMixTensor (ne : x ≠ y) (col : color x = color y)
 
 end
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
     {G : QGroup} {T : Tower} [T.Laws]
     {L : Joint U W D} [Shifted L]

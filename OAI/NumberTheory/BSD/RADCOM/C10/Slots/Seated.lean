@@ -12,7 +12,7 @@ open Sheet Diag C10
 open scoped Quaternion
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W V D : Coh} [W.Strict] [V.Strict]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup}
 

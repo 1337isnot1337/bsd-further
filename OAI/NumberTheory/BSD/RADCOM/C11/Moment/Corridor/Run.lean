@@ -17,7 +17,7 @@ open Sheet Energy Filter
 open scoped Topology
 
 variable
-  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [UPTheory]
+  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ}
   {C D : Sheet} [C.Length] [C.Complete]
   {F : (UP u (fun _ => C)).Map D} {r : Corridor F v} [D.Length] [D.Complete] [F.PP]
   {α : Type} [MeasurableSpace α]
@@ -35,7 +35,6 @@ open OAI.NumberTheory.HeckeWeil.AR
 def δ (i : ℕ) : ℝ := (Trial.K i)⁻¹
 
 section number
-omit [UPTheory]
 
 theorem K_one (i) : 1 ≤ Trial.K i := by simp [Trial.K]
 

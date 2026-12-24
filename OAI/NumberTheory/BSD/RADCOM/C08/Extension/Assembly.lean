@@ -18,7 +18,7 @@ universe u
 variable [Pen.Laws]
 
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W D : Coh} [W.Here] [D.Here] [D.Linear KB]
 variable {S : GoodSet} {G : QGroup} {T : Tower} [T.Laws]
 variable {L : Joint U W D} [Shifted L]

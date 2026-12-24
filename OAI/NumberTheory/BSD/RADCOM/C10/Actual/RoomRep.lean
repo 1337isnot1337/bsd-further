@@ -15,7 +15,7 @@ in the rank ultraproduct. Use `r.rep_board t A` etc.;
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
 open Sheet
-variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} [UPTheory]
+variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ}
 variable (r : Room W G a) [r.Atoms]
 
 local notation "Rob" => UP.RepOb (U := NW.ul) (C := fun _ => W.N)

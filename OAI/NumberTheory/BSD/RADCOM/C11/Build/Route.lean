@@ -19,7 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Build
 open Sheet Diag Filter Topology
 
 variable
-  [UPTheory]
   {W T D D' : Coh} [W.Here] [T.Here] [D.Here] [D.G.Linear KB] [D'.G.Linear KB] [D'.G.Linear ℂ]
   {ι : Type 1} {U : Ultrafilter ι} {u : Ultrafilter ℕ}
 

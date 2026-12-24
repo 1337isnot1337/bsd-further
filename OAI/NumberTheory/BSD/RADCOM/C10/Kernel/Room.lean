@@ -18,8 +18,6 @@ lemma stamp_kit (x) : (r.kit x).Stamp r.sky := fun _ _ => rfl
 instance [r.sky.Laws] (x) : (r.kit x).OfSky :=
   ⟨G, r.sky, (inferInstanceAs r.sky.Laws), r.stamp_kit x⟩
 
-variable [UPTheory]
-
 lemma stamp_limit : r.limit.Stamp r.sky := fun _ _ => rfl
 
 instance [r.sky.Laws] : r.limit.OfSky :=

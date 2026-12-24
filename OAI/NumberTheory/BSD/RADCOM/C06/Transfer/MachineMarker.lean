@@ -17,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 
 open Sheet Filter
 
-variable [UPTheory]
-  {ι : Type} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
+variable {ι : Type} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
   {E : Curve} {T : Tower}
   {U : Ultrafilter ι} {s : Finset ℕ} {q : ι → PacketRF W P E}
   {C : Controls E} {a : ι → ℝ} {c : ℝ}
@@ -26,7 +25,6 @@ variable [UPTheory]
 local notation "D" => WallDom.rat s
 local notation "R" => W.R P
 
-omit [UPTheory] in
 theorem rat_mark_closed (s : Finset ℕ) :
     (WallDom.rat s).MarkClosed (WallDom.rat s).Valid :=
   WallDom.markClosed_rat false (Finset.Subset.refl s)
@@ -57,7 +55,6 @@ structure UltraMarkedOn (grades : HMat ℕ → Prop)
 
 end
 
-omit [UPTheory] in
 theorem Controlled.uLaws (h : Controlled C U s q a c) :
     WallRep.ULaws U (fun i => (q i).toWallRep) D :=
   ⟨.of_eventually (h.basic.mono fun _ hi => hi.wall.laws), WallDom.rat_closed s, h.fits⟩
@@ -72,7 +69,6 @@ def SeesMarks (r : PacketRF W P E) (s₀ : Finset ℕ) (depth : ℝ → Prop) : 
         r.cut A' B w v g b
       (∀ b, depth b → ok b) → ∀ b, ok b
 
-omit [UPTheory] in
 theorem SeesMarks.all (r : PacketRF W P E) (s₀) : SeesMarks r s₀ (fun _ => True) :=
   fun _ _ _ _ _ _ _ _ _ _ _ h b => h b trivial
 
@@ -92,7 +88,6 @@ theorem Machine.Laws.send_marker {M : Machine W P U} {pins} (h : M.Laws C pins)
     (qf (gc.valid hA hH) hv B w g b)
     (hm.laws.on hA hH hf) (hm.map_cut hA hH hf hv hd B w g b hb)
 
-omit [UPTheory] in
 theorem Controlled.fitsCut (h : Controlled C U s q a c) {A v}
     (hA : (D).Valid A) (hv : PacketRow s v) (B w g b) :
     UP.FitsCut U (fun i => (q i).cut A B w v g b) :=

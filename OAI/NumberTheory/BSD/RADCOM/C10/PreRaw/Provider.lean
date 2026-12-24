@@ -19,7 +19,7 @@ open Sheet Diag C11
 
 namespace Engine
 
-variable [UPTheory] {E : Engine} [E.F.toMap.Here] [E.D.Linear KB]
+variable {E : Engine} [E.F.toMap.Here] [E.D.Linear KB]
 variable [E.N.Linear KB] [E.Φ.Linear KB]
 variable {φ : CoreAction E.W E.G} [φ.Optimal] {M : Rig E.F E.L φ}
 

@@ -28,7 +28,7 @@ private instance (M : Meter W) : Small.{0} (arrows M) := by
   unfold arrows; infer_instance
 
 variable [W.Coords] {P : GoodSet} [W.RRegular P]
-  [UPTheory] {ι : Type} {U : Ultrafilter ι}
+  {ι : Type} {U : Ultrafilter ι}
 
 private theorem star_fit {X : ι → (W.R P).Ob}
     (hx : UP.Fits U X) (Y : W.N.Ob) :

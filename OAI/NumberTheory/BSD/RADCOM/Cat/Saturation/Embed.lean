@@ -12,7 +12,7 @@ public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Sat
 
 variable {C : Sheet} [C.Tensor] [C.Length] [C.Rectangle] [C.ProductLength]
-  [UPTheory] [C.Reg] [C.Sat] [C.Biexact]
+  [C.Reg] [C.Sat] [C.Biexact]
 
 theorem embed_small (supply : ∀ r : ℝ, 0 < r → ∃ X : C.Ob, X.rk = r)
     {ι : Type*} [Small.{0} ι] (X : ι → C.Ob) (hX : ∀ i, (X i).rk ≤ 1) :

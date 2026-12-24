@@ -28,7 +28,6 @@ through D₀.
 -/
 class Installer : Prop where
   install
-    [UPTheory]
     {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
     {V D₀ : Coh} [V.Coords] [D₀.Here] [D₀.Linear KB]
     (L : Joint U V D₀) [Shifted L] [L.Linear KB]
@@ -45,7 +44,7 @@ renewal; no rotation data through D₀ needed.
 -/
 class Stage : Prop where
   align
-    [UPTheory] [EvalTheory]
+    [EvalTheory]
     (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     {a : ℕ}
     {G : QGroup} (hG : G.Full)

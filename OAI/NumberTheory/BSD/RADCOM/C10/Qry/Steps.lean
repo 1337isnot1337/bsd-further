@@ -25,7 +25,6 @@ def testD (d : Desk) (i : NW) (p : d.I → Pulse) (y : W.N.Ob) : Deg W.G.Cut ℝ
 def ask {I : Type} (σ : I → Signal) (i : NW) : I → Pulse := fun k => (σ k).val i
 
 section
-variable [UPTheory]
 
 /-- First-moment rules. -/
 class Moments : Prop where

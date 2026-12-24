@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Diag Coh
 universe u
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory]
+variable {ι : Type u} [Small.{1} ι]
 
 theorem Diag.exists_joint_exp
     [Limit.Theory.{u}]

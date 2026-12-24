@@ -50,8 +50,7 @@ theorem mesh {r : ℝ} (hr : 0 < r) :
     fun x => (Nat.find_spec (e x)).le⟩
   exact Metric.isOpen_ball.measurableSet
 
-variable [UPTheory]
-  {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
   {D : Sheet} [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]
   {F : (UP U (fun _ => C)).Map D} [F.Total] [F.PP] [F.LengthPreserving] [F.Sym] [F.IsEquiv]
@@ -289,7 +288,7 @@ end Install
 
 universe u
 open Install in
-public theorem install [UPTheory] [VenueTask]
+public theorem install [VenueTask]
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type u} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
     (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]

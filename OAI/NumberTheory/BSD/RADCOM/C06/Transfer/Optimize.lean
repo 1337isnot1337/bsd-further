@@ -56,7 +56,7 @@ def pool (P : GoodSet) [W.RRegular P] (E : Curve) (T : Tower) (b : Blocks) (M : 
   { x | ∃ (q : PacketRF W P E) (m : MarkMap T (W.R P)), q.Basic b.s 1 ∧ b.Hybrid q m ∧
     ∀ r : PRTest E, ∀ hr : r.Valid b.s, q.price b.s r ≤ x (.price b.s r hr) }
 
-theorem closed [UPTheory] {C : Controls E} (H : Facility W P C) :
+theorem closed {C : Controls E} (H : Facility W P C) :
     IsClosed (pool P E T b M) := by
   apply isClosed_of_closure_subset
   intro x hx
@@ -102,7 +102,7 @@ theorem convex
   exact add_le_add (mul_le_mul_of_nonneg_left (hx p hp) ha) (mul_le_mul_of_nonneg_left (hy p hp) hd)
 
 theorem dominates
-    [UPTheory] [C05.Coupling] [WallFreezeTheory] [JetLaw] [PacketRF.Pricing]
+    [C05.Coupling] [WallFreezeTheory] [JetLaw] [PacketRF.Pricing]
     [T.Laws] [T.CouplingInput] [W.Scaled] {D₀ : ℕ → ℕ}
     {C : Controls E} (H : Facility W P C)
     (hp : ∀ d : State W P E, d.Valid 1 →
@@ -122,7 +122,7 @@ theorem dominates
 end Optimize
 
 /-- Use one facility for seeding, promotion, optimization and return. -/
-theorem by_rounds [Builder.Whiskering.Available] [WallTheory] [WallFreezeTheory] [UPTheory]
+theorem by_rounds [Builder.Whiskering.Available] [WallTheory] [WallFreezeTheory]
     [C05.Coupling] [MachineTheory] [JetLaw] [PacketRF.Pricing] [PacketRF.Shortening] : Service where
   lift := by
     intro T _ _ W _ _ _ _ _ _ P _ E K D q good sep init _ _ hc
