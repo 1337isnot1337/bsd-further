@@ -3,6 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Repeat
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Leaves
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Simultaneous spread limit
@@ -225,7 +227,7 @@ namespace Sky
 
 open Foam
 
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 
 private theorem spread_rest (B : Edges K Packet) (D : HMat (J ⊕ K)) (j : J) :
     S.spreadVol B D =

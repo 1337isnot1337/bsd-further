@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Width
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Single-width operations and deletion bounds
@@ -84,7 +85,7 @@ theorem without_add (B : Edges ι Packet) (D : HMat ι) (i : ι) (s : ℝ)
   rintro ⟨j, hj⟩
   exact j.2 hj
 
-variable [S.BaseLaw]
+variable [S.Laws]
 
 theorem center_congr
     [Finite κ]
@@ -185,7 +186,7 @@ theorem center_le_select_finset
 
 end
 
-variable [S.BaseLaw]
+variable [S.Laws]
 
 theorem center_le_select
     [Fintype ι] [Finite κ]

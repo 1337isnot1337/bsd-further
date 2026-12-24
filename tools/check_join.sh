@@ -972,7 +972,67 @@ index($1, "public theorem " j)==1 {
 }
 { print }
 END { if (removed!=49 || users!=41) exit 1 }
-' "$work/c03" > "$work/original"
+' "$work/c03" > "$work/ec"
+# The clearance, saturation, frame and permutation steps of C05 and the slide, outer and oven steps
+# of C12 are ordinary theorems now. Drop them from the original proof, and give their outside
+# inputs to the statements that used them, in the order of first use.
+echo "Applying the C05 clearance, saturation, frame and permutation theorems and the C12 slide, outer and oven theorems directly."
+awk '
+BEGIN {
+  RS=""; FS="\n"; ORS="\n\n"
+  j="OAI.NumberTheory.BSD.RADCOM.Join."
+  n=split("C05.Sat.Saturation Clearance Diag.BakeTheory Diag.OuterTheorem Diag.SlideTheory " \
+    "FrameBridge.Extraction Frames.Claim HasPerm.MapService PermService", names, " ")
+  for (i=1; i<=n; i++) direct[names[i]]=1
+}
+function bare(ref) {
+  sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  sub(/[)]$/,"",ref)
+  sub(/[.]\{.*/,"",ref)
+  return ref
+}
+function expand(arg,    name,level,input,i) {
+  name=bare(arg)
+  if (!(name in direct)) {
+    if (!(arg in seen)) { seen[arg]=1; args[++size]=arg }
+    return
+  }
+  if (!(name in arity)) exit 1
+  # Pass on the universe level at which the statement is used.
+  level="jv0"
+  if (match(arg, /[.]\{.*\}/)) level=substr(arg,RSTART+2,RLENGTH-3)
+  for (i=1; i<=arity[name]; i++) {
+    input=dep[name,i]
+    if (level!="jv0") gsub(/jv0/, level, input)
+    expand(input)
+  }
+}
+index($1, "public theorem " j)==1 {
+  key=substr($1,length("public theorem " j)+1)
+  sub(/([.]\{.*)? :$/,"",key)
+  for (head=2; $(head-1) !~ / :=$/; head++) {}
+  if (key in direct) {
+    arity[key]=NF-head
+    for (i=head+1; i<=NF; i++) dep[key,i-head]=$i
+    removed++
+    next
+  }
+  uses=0
+  for (i=head+1; i<=NF; i++) if (bare($i) in direct) uses=1
+  if (uses) {
+    split("", seen); split("", args); size=0
+    body=$1
+    for (i=2; i<=head; i++) body=body "\n" $i
+    for (i=head+1; i<=NF; i++) expand($i)
+    for (i=1; i<=size; i++) body=body "\n" args[i]
+    print body
+    users++
+    next
+  }
+}
+{ print }
+END { if (removed!=9 || users!=7) exit 1 }
+' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)
     echo "Abstract wiring only. Imports, provider visibility, upstream proofs and the endpoint are unchecked."

@@ -4,10 +4,11 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Launched
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Strong
 public import OAI.NumberTheory.BSD.RADCOM.KB
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Stock
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Basic
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.WidthBasic
+import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
 
 /-!
 # Retaining launch properties
@@ -194,16 +195,16 @@ lemma match_lower {G} (e : (W.transfer g h0).Match F G) (h : H.data.FinReg G) :
 
 end Launch
 
-public theorem retention [Clearance]
+public theorem retention
     {B : Blocks} {v : Dims B} {O : Orchard v} {C : Sheet}
-    [C.Length] [C.Complete] [C.Ab] [C.Linear KB]
+    [C.Length] [C.Complete] [C.Linear KB]
     {I : Type} [Fintype I] [DecidableEq I]
     {K γ : ℝ} {n : ℕ} {τ : ℝ} {Z : PermObj C O.Lane I}
     (hK : 1 ≤ K) (hw : Z.GoodWidth K γ n) (W : O.Launch Z.X Z.F (-τ * Real.sqrt n))
     {P : O.Path} {H : P.Hull}
     (h0 : P.stage 0 = W.stage) (hn : ∀ t, P.Named (W.lifts t)) (g : H.Best)
     : (H.band g.toBasic).Strong Z.π K γ n τ := by
-  obtain ⟨b, hb, width, clr⟩ := Clearance.gives (C.noTwo_of_linear KB) hK hw
+  obtain ⟨b, hb, width, clr⟩ := hw.exists_clearance (C.noTwo_of_linear KB) hK
   let T := W.transfer g h0
   have cut_mem t : cut Z.F t ∈ T.domain := ⟨_, W.transfer_cut g h0 hn t⟩
   let c := H.blocks g.toBasic

@@ -2,6 +2,10 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Pivot
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Attain
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 @[expose] public noncomputable section
 
@@ -50,7 +54,7 @@ namespace Sky
 
 open Foam
 
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 
 theorem center_le_of_cap [Finite I] (B : Edges I Packet) {D : HMat I} {M : ℝ}
     (h : cap a D ≤ M) : S.center B D ≤ Real.exp M :=
@@ -74,7 +78,7 @@ private theorem sparse (M b : ℝ) {s ε : ℝ} (hs : 0 < s) (hε : 0 < ε) :
     have hf : f 0 < ε := by simpa [f]
     exact ((show ∀ᶠ η : ℝ in 𝓝[>] 0, 0 < η from self_mem_nhdsWithin).and
       ((h.continuousWithinAt (x := 0) (s := Set.Ioi 0)).eventually (gt_mem_nhds hf))).exists
-  obtain ⟨T, hT, h⟩ := S.rate_le_loss_add b hη
+  obtain ⟨T, hT, h⟩ := S.attainment b hη hη
   filter_upwards [eventually_ge_atTop T] with t ht
   intro I _ B D x hD hx
   let d := HMat.diag (fun i => ‖x i ()‖)
@@ -84,7 +88,7 @@ private theorem sparse (M b : ℝ) {s ε : ℝ} (hs : 0 < s) (hε : 0 < ε) :
   have hr : S.rate B A x ≤ S.loss B D x t + η * Real.exp M := by
     refine (h B A x hx).trans ?_
     rw [show A + η • d = D from sub_add_cancel ..]
-    exact add_le_add (S.loss_mono_width B D x hT.le ht)
+    exact add_le_add (S.loss_monotone B D x ht)
       (mul_le_mul_of_nonneg_left (budget_le ((cap_mono a hA).trans hD)) hη.le)
   have hc : S.center B A - S.center B (D - s • x.cov) ≤
       s * (S.loss B D x t + η * Real.exp M) :=

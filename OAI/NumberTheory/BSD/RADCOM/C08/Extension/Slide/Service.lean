@@ -6,7 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Boost
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Sat
 
 /-!
-SlideTheory service.
+Geometric operations on slide presentations.
 -/
 
 noncomputable section
@@ -36,17 +36,15 @@ theorem bare_seed {t : Seed F L G} {c P B} (k : t.Shows Φ c P B) : Bare Φ c P 
   have h : Bare Φ 0 (1 : Pack F L) 1 := Pack.NL.one.bare_blank
   simpa only [zero_add, one_mul] using mul_seed h k
 
-end
+public theorem slideOps [F.Here] [Shifted L] [ChartTheory] : SlideOps F L Φ where
+  plus := Slide.Shows.addDiag
+  sat h hw w := ⟨h.bare_pre hw w, h.bare_post hw w⟩
+  of_isom h n f e := h.isoDiag n f e
+  move h k := h.moveDiag k
+  bare := bare_seed
+  mul_seed := mul_seed
 
-public theorem provideSlide [Pack.Theory.{u}] [ChartTheory] : SlideTheory.{u} where
-  ops _ _ _ _ _ _ := {
-    plus := Slide.Shows.addDiag
-    sat h hw w := ⟨h.bare_pre hw w, h.bare_post hw w⟩
-    of_isom h n f e := h.isoDiag n f e
-    move h k := h.moveDiag k
-    bare := bare_seed
-    mul_seed := mul_seed
-  }
+end
 
 end Diag
 

@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Pivot
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Expand
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.SpreadVol
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Repeated block elimination
@@ -43,7 +44,7 @@ def fiberEquiv (K : Type) (f : L → J) (j : J) : {x // f x = j} ⊕ ({x // f x 
 namespace Sky
 
 variable {G : QGroup} {a : ℕ}
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 variable [Finite I] [Finite J] [Finite K] [Finite L]
 
 theorem center_split_empty [IsEmpty J] (B : Edges K Packet) (D : HMat (J ⊕ K))
@@ -64,12 +65,12 @@ theorem center_fiber (B : Edges K Packet) (M : HMat (L ⊕ K)) (f : L → J) (j 
 
 /-! ## Spread block calculus -/
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 theorem spreadVol_reduce (B : Edges K Packet) (D : HMat (J ⊕ K))
     : S.spreadVol B D = D.ul.detP ^ a * S.center B D.reduce :=
   rfl
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 theorem spreadVol_empty [IsEmpty J] (B : Edges K Packet) (D : HMat (J ⊕ K))
     : S.spreadVol B D = S.center B D.lr := by
   rw [spreadVol_reduce, HMat.detP_of_isEmpty, HMat.reduce_of_isEmpty, one_pow, one_mul]

@@ -2,12 +2,12 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Photo
 public import OAI.NumberTheory.BSD.RADCOM.C05.Law.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Good
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.KB
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIContinuity
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.WidthBasic
@@ -16,6 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Law.Recover
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Central
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
+import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Extraction
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Law
@@ -125,11 +126,11 @@ private theorem promising
     refine e.congr fun i => ?_
     rw [(p i).gram, (p i).cgram]
 
-public theorem assemble [Clearance] [Extraction.{uL}]
+public theorem assemble [Energy.GradedEI.{uL}]
     (l : Ultrafilter ℕ) (hl : (l : Filter ℕ) ≤ atTop)
     {R : ℕ → ℕ} (hr : ∀ i, 2 ≤ R i) (O : ∀ i, Orchard.{uI, uL} (launchDims (R i)))
     (good : ∀ i, (O i).Good) (calls : ∀ i, (O i).Calls)
-    {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Linear KB]
+    {C : Sheet} [C.Length] [C.Complete] [C.Linear KB]
     {K γ : ℝ} {n : ℕ → ℕ} {τ : ℕ → ℝ} (hK : 1 ≤ K) (hg : 0 < γ) (large : Tendsto n l atTop)
     (small : Tendsto τ l (𝓝 0)) (seed : ∀ i, (O i).Seeded C K γ (n i) (τ i))
     : ∃ (β : ℝ) (M : ℕ → ℝ),
@@ -155,7 +156,7 @@ public theorem assemble [Clearance] [Extraction.{uL}]
       .of_forall fun i => ⟨abs_nonneg _, bounds i⟩
     ⟩
   }
-  obtain ⟨α, M, ha, out⟩ := Extraction.extract hl input
+  obtain ⟨α, M, ha, out⟩ := extraction hl input
   refine ⟨
     _,
     _,

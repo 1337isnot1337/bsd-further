@@ -109,12 +109,6 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputProof
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitProvider
-import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Extraction
-import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
-import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ClearanceProof
-import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
-import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
-import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Joint
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Proof
@@ -153,7 +147,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Padding
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Service
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.GearProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawProof
@@ -177,10 +170,8 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Knot
 import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Variational
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.RichProof
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Run
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterProof
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Install
 import OAI.NumberTheory.BSD.RADCOM.C12.StageProof
@@ -431,11 +422,8 @@ theorem Join.PacketRF.Pricing : PacketRF.Pricing :=
     Join.WallDetTheory
 
 theorem Join.C05.Coupling : @C05.Coupling Sheet.upTheory :=
-  from_providers C05.coupling Sheet.upTheory
-    clearanceProof FrameBridge.extraction Energy.gradedEI Frames.frames C05.Sat.saturation
-    MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
-    wall_freeze_theory wall_ray_theory Permutations.permService
-    Sep.transfer_proof
+  from_providers C05.coupling Sheet.upTheory Energy.gradedEI MRP.recordLaws MRP.recordEstimate
+    MRP.projection MRP.recordSelection wall_freeze_theory wall_ray_theory Sep.transfer_proof
 
 theorem Join.C06.Transfer.MachineTheory : @C06.Transfer.MachineTheory Sheet.upTheory :=
   from_providers C06.Transfer.machineTheory Sheet.upTheory Join.Coh.Limit.Theory
@@ -530,16 +518,13 @@ theorem Join.Diag.Pack.Theory.{u} : Diag.Pack.Theory.{u} :=
 
 theorem Join.Diag.BareTheory.{u} : Diag.BareTheory.{u} :=
   from_providers Diag.BareProof.bareTheory Coh.chartTheory Join.Diag.Pack.Theory
-    Diag.provideSlide
 
 theorem Join.C10.Spine : @C10.Spine Sheet.upTheory :=
-  from_providers C10.spine Sheet.upTheory tensorPressureTheory
-    Join.Coh.Limit.Theory Diag.outerTheorem
+  from_providers C10.spine Sheet.upTheory tensorPressureTheory Join.Coh.Limit.Theory
     Join.Diag.Pack.Theory Coh.Limit.FlattenProof.flattenTheory Join.Diag.BareTheory
-    Coh.chartTheory Diag.flatTheory Variation.matcher Variation.auditBound
-    Variation.variational Variation.knotTheorem
-    Variation.finiteBalance Variation.calc_service Variation.amplification
-    MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection HasPerm.mapService
+    Coh.chartTheory Diag.flatTheory Variation.matcher Variation.auditBound Variation.variational
+    Variation.knotTheorem Variation.finiteBalance Variation.calc_service Variation.amplification
+    MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
     C11.GridRich.gridRich_service
 
 theorem Join.C11EC.CodeFacts : C11EC.CodeFacts := from_providers C11EC.provide_codeFacts
@@ -548,18 +533,19 @@ theorem Join.C11EC.PathFacts : C11EC.PathFacts := from_providers C11EC.provide_p
 
 theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage Join.Coh.Limit.Theory Coh.Limit.FlattenProof.flattenTheory
-    Sheet.upTheory Diag.Padding.padTheory Deg.matrixLimitService Energy.gradedEI clearanceProof
-    Join.Diag.Pack.Theory Diag.flatTheory FrameBridge.extraction Frames.frames Join.C11EC.CodeFacts
-    Join.C11EC.PathFacts C11EC.provide_incidenceFacts Join.Diag.BareTheory
-    Coh.chartTheory Chart.freeTheory tensorPressureTheory
+    Sheet.upTheory Diag.Padding.padTheory Deg.matrixLimitService Energy.gradedEI
+    Join.Diag.Pack.Theory Diag.flatTheory Join.C11EC.CodeFacts Join.C11EC.PathFacts
+    C11EC.provide_incidenceFacts Join.Diag.BareTheory Coh.chartTheory Chart.freeTheory
+    tensorPressureTheory
 
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration Join.Diag.Pack.Theory tensorPressureTheory
-    Diag.outerTheorem Join.Diag.BareTheory Coh.chartTheory Join.Pen.Laws Diag.flatTheory
-    Diag.bakeTheory Eul.gramTheory Renew.extensionTheory Diag.Padding.padTheory Renew.abilityTheory
-    Renew.hatTheory Coh.Place.Evaluation.eval Join.ST.UpgradeService Join.PhaseRF.KernelTheory
+    Join.Diag.BareTheory Coh.chartTheory Join.Pen.Laws Diag.flatTheory Eul.gramTheory
+    Renew.extensionTheory Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory
+    Coh.Place.Evaluation.eval Join.ST.UpgradeService Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory PhaseRF.inputThm Join.SlotTheory Join.C08.PhasePriceTheory
-    Renew.StableProof.stableRankTheory Renew.rawTheory rfUITheory Coh.kdTheory Join.PhaseRF.PushThm
+    Renew.StableProof.stableRankTheory Renew.rawTheory rfUITheory Coh.kdTheory
+    Join.PhaseRF.PushThm
 
 theorem Join.Sheet.BackAPI : Sheet.BackAPI :=
   from_providers Sheet.BackAPI.proved Builder.mirrorExists
@@ -619,7 +605,7 @@ public theorem Join.ShortRank : ShortRank :=
     Coh.Pan.theory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Coh.nSatTheory tensorPressureTheory
     C09.SoftHard.service C10.Room.service Join.C10.Spine Join.C11.Stage C12.installer
     Coh.Limit.FlattenProof.flattenTheory Join.C12.Stage Join.C13.Stage Join.C15.Stage
-    Permutations.permService Join.RestrictionTheory Join.PhaseRF.PushThm BookData.keep
-    Coh.IsoSatProof.serviceProof Split.spine Split.theory Split.venue_provider Join.SplittingTheory
+    Join.RestrictionTheory Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof
+    Split.spine Split.theory Split.venue_provider Join.SplittingTheory
 
 end OAI.NumberTheory.BSD.RADCOM

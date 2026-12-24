@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
+import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Service
 
 /-!
 # Ready families: elementary closure properties
@@ -260,14 +261,13 @@ theorem readyLaws (M : Rig F L Φ) : Rig.Ready.Laws M where
 end Polar
 
 omit [UPTheory] in
-public theorem bareTheory [ChartTheory] [Pack.Theory.{u}] [SlideTheory.{u}] :
-    BareTheory.{u} where
+public theorem bareTheory [ChartTheory] [Pack.Theory.{u}] : BareTheory.{u} where
   pack := inferInstance
-  slide := inferInstance
   family F _ L _ Φ _ := by
+    have : SlideOps F L Φ := slideOps
     have : Bare.Laws F L Φ := laws
     have : Bare.Closure F L Φ := closure
     have : Rig.Laws F L Φ := Polar.rigLaws
-    exact ⟨witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
+    exact ⟨inferInstance, witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.BareProof

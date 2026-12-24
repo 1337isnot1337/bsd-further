@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Join
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
 import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Rectangle
+import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Proof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Realize
@@ -150,14 +151,14 @@ private theorem Raw.motion
 end Levels
 
 public theorem Negative.film
-    [UPTheory] [Saturation] [T.Laws] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
+    [UPTheory] [T.Laws] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
     [C.Biexact] [C.Compatible KB]
     {s pad : Finset ℕ} {Y : PadGrid T C} {R S} (neg : Negative Y p μ P d s pad R S)
     (scales : Scales C)
     (U : Ultrafilter ℕ) [FreeUl U]
     (hd : Disjoint s pad) (tail : Y.Tail k true pad)
     : ∃ R' S', Film (Y.map (UP.diag U C)) k s pad P p R' S' := by
-  obtain ⟨M, sat⟩ := Saturation.produce (T := T) (C := C) U d
+  obtain ⟨M, sat⟩ := exists_contract (T := T) (C := C) U d
   obtain ⟨F, f⟩ := factors scales U neg.pos.le p.lane p.basic.w_pos
   obtain ⟨G, g⟩ := factors scales U neg.pos.le p.step p.pos
   choose Z split level using fun e : p.step.α => sat.pad hd

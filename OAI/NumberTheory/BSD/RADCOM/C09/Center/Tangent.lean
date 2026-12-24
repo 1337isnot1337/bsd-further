@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Moving
 public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Peak
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.CostProfile
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Recover
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -30,7 +31,7 @@ public structure Tangent (S : Sky G a) (B : Edges ι Packet) (r : ι → ℕ)
     (fun x => x.1.err r)
     (fun x => S.v (B + x.1) x.2) where
 
-public lemma centered (S : Sky G a) [S.BaseLaw] (B : Edges ι Packet)
+public lemma centered (S : Sky G a) [S.Laws] (B : Edges ι Packet)
     {r : ι → ℕ} (hr : r.Injective) :
     IsCentered
       (fun x : Edges ι Packet × (ι → ℝ) => x.1.coeff a x.2) (fun x => x.1.err r)
@@ -131,7 +132,7 @@ lemma ale_integral {μ : Measure ℝ} [IsFiniteMeasure μ] (hi : Integrable id �
   rw [sub_zero, ← integral_sub (hf _) hg]
   exact integral_mono ((hf n).sub hg) (hF n) (fun x => le_max_left ..)
 
-variable [S.BaseLaw]
+variable [S.Laws]
 
 public lemma k_lim : Tendsto T.k atTop (𝓝 (widths a T.point)) := by
   unfold k
