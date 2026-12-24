@@ -92,9 +92,7 @@ lemma fit (g : H.Best) (hd : D.PD)
   · intro t x m hx
     rw [val]
     exact (le t x m hx).trans (hs.score_le_H t hx.regular)
-  · have hn : ∀ᵐ t ∂volume, DifferentiableAt ℝ d.H t :=
-      ae_iff.mpr ((countable_not_diff hs.convexOn_H).measure_zero volume)
-    filter_upwards [hn] with t ht
+  · filter_upwards [hs.feasible.ae_differentiableAt_H] with t ht
     refine ⟨(hp t).1, ?_⟩
     intro r hr
     obtain ⟨δ, hδ, h⟩ := hs.sortable.stable ht hr
