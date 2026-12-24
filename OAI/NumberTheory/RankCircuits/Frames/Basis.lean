@@ -34,16 +34,18 @@ private def Good (n : Type*) [Fintype n] [DecidableEq n] (B : ℝ) : Prop :=
   ∀ E : SPD n, ∃ k,
     minSq E⁻¹ * (E.pull (zg k)).mat.trace ≤ B ∧ minSq E * (E.pull (zg k))⁻¹.mat.trace ≤ B
 
-theorem frob_sq_le_of_entry (A : Matrix n n ℝ) (h : ∀ i j, |A i j| ≤ 1)
-    : ‖A‖ ^ 2 ≤ (Fintype.card n : ℝ) ^ 2 := by
+/-- If every entry of a square matrix has absolute value at most `c`, then its
+Frobenius norm is at most `card n * c` (stated for squares). -/
+theorem frob_sq_le_of_entry (A : Matrix n n ℝ) {c : ℝ} (h : ∀ i j, |A i j| ≤ c)
+    : ‖A‖ ^ 2 ≤ (Fintype.card n * c) ^ 2 := by
   rw [frob_sq]
   calc
-    _ ≤ ∑ _ : n, ∑ _ : n, (1:ℝ)^2 :=
+    _ ≤ ∑ _ : n, ∑ _ : n, c ^ 2 :=
       Finset.sum_le_sum fun i _ =>
         Finset.sum_le_sum fun j _ => by
           rw [← sq_abs]
           exact pow_le_pow_left₀ (abs_nonneg _) (h i j) _
-    _ = _ := by simp [sq]
+    _ = _ := by simp; ring
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
@@ -55,7 +57,7 @@ private theorem upper_bounds
       ∧ (p.upper q C)⁻¹.mat.trace ≤ (p⁻¹.mat.trace + q⁻¹.mat.trace) * D ^ 2 := by
   have f (C : Matrix n m ℝ) (h : ∀ i j, |C i j| ≤ 1) : ‖(upperGL C).val‖ ^ 2 ≤ D ^ 2 := by
     apply le_trans _ (pow_le_pow_left₀ (Nat.cast_nonneg _) hD _)
-    rw [val_upperGL]
+    rw [val_upperGL, ← mul_one (Fintype.card (n ⊕ m) : ℝ)]
     apply frob_sq_le_of_entry
     rintro (i | i) (j | j) <;> simp [h, Matrix.one_apply] <;> split <;> simp
   have t (p : SPD n) (q : SPD m) : p.mat.trace + q.mat.trace = (p.block q).mat.trace := by
