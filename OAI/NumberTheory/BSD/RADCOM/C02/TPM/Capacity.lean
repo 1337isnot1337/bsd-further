@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fabric
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Tangent
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Resource
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.IceLimits
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Restrict
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
 /-!
 # Capacity theorem
