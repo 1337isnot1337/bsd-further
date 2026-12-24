@@ -47,9 +47,10 @@ private theorem gradeNear {C : Sheet} [C.Length] [C.Complete] {ι : Type} [Finty
   have hz := b.simpleOn_grF lat block (x := x) ⟨sx, hx⟩
 
   refine ⟨b.grF x, hz.simple, hz.mem, ?_, ?_⟩
-  · have d := le_of_sq_le_sq (b.dist_sq_grF y x) dist_nonneg
-    rw [show b.grF y = y from hy.grF, dist_comm y x] at d
-    exact (dist_triangle _ y _).trans (by linarith)
+  · rw [two_mul]
+    refine (dist_triangle _ y _).trans (add_le_add le_rfl ?_)
+    have d := le_of_sq_le_sq (b.dist_sq_grF y x) dist_nonneg
+    rwa [show b.grF y = y from hy.grF, dist_comm y x] at d
   · rw [Stack.width_eq]
     change s.blocks.width _ (c ∘ p) ≤ 0
     rw [← Blocks.width_coarsen]

@@ -31,8 +31,15 @@ universe u
 variable
   {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L] (D : Input p ι L)
 
+/-!
+### Selecting a block near the supremal variance
 
-section
+Call a block high if its game value is at least `exp ((1/2 + δ) * B)`.
+The moment bound leaves room to extend a high block by a probe.
+Choose its variance `B` so close to the supremum that every such extension
+exceeds the supremum. The extended block can no longer be high, which
+gives the upper bound on its game value used in `select`.
+-/
 namespace Input
 variable [Nonempty ι] {B : ℝ} {k : ℕ} {X : Lab p ι L}
 
@@ -125,8 +132,6 @@ lemma select (hN : p.P^95 ≤ log (N ι)) (t : ℝ) (ht : 0 < t) (ht' : t ≤ mi
   exact le_of_eq (by ring)
 
 end Input
-end
-
 
 /-- A normalized thermal bin with an infinite supply of probes. -/
 structure Bin where

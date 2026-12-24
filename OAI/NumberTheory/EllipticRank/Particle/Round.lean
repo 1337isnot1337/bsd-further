@@ -10,10 +10,15 @@ namespace Game
 
 variable (g : Game)
 
+/-- One round needs room both for the docket and for each new support.
+Starting with `k` tests and width `H`, the vertex and row bounds cost factors
+of `R ^ 7` and `R ^ 17`, respectively. Two more factors of `R` cover the
+row contribution to the support, and one absorbs the extra point since
+`2 ≤ R`. Thus both bounds fit the same width for the next round. -/
 theorem widths (k H : ℕ) (hk : 1 ≤ k) (hH : 1 ≤ H)
     : let d := g.R * (g.n * k)
-      g.docketWidth d H ≤ k * (H * g.R ^ 20)
-      ∧ 1 + g.R * (g.rowWidth d H * g.R) ≤ k * (H * g.R ^ 20) := by
+      g.docketWidth d H ≤ k * (H * g.R ^ 20) ∧
+        1 + g.R * (g.rowWidth d H * g.R) ≤ k * (H * g.R ^ 20) := by
   intro d
   have two := g.ok.two
   have nr : g.n ≤ g.R := g.ok.many
@@ -89,6 +94,7 @@ theorem step {H z} (hH : 1 ≤ H) (can : g.Can (z + 1 / 2) H)
       g.x t i
   have rel t (ht : t < g.R) i : (y t i).toFMeasure = g.float D t i := by simp [y, ht]
 
+  -- The extra test (`none`) preserves the total mass of each measure.
   obtain ⟨wd, ws⟩ := g.widths (Fintype.card K + 1) H (by omega) hH
   have size : Fintype.card L = g.R * (g.n * (Fintype.card K + 1)) := by simp [L, n]
   rw [size] at s hd

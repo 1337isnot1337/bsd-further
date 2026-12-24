@@ -23,7 +23,7 @@ open Divisor
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-- Log integral modulus as a divisor. -/
+/-- The rounding allowance is one `log p` above each prime in `S` and zero elsewhere. -/
 def modulus (S : Finset Nat.Primes) : Divisor K :=
   ∑ p ∈ S, (arch (log p.val) - prin (p.val : K))
 
@@ -31,7 +31,7 @@ theorem modulus_deg (S : Finset Nat.Primes) :
     (modulus (K := K) S).deg = ∑ p ∈ S, log p.val := by
   simp only [modulus, deg_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [← degree_apply, degree_apply, deg_sub, deg_arch, deg_prin, sub_zero]
+  rw [deg_sub, deg_arch, deg_prin, sub_zero]
 
 theorem modulus_arch (S : Finset Nat.Primes) (σ : Arch K) :
     modulus S (.arch σ) = 0 := by

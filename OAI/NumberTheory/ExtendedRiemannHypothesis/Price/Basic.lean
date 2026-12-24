@@ -7,8 +7,8 @@ public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 /-!
 # Elementary price operations
 
-Basic reasoning with prices that does not need the direct sum law.
-In particular, variable reindexing and n-ary tensor products.
+Reindexing variables and forming n-ary tensor products only use the core
+price laws. Restriction of scalars also transports the direct sum law.
 -/
 
 @[expose] public section
@@ -396,7 +396,10 @@ section Restrict
 
 variable {A : Type} [Field A] {W : Finset S → ℝ} {v : AbsoluteValue A ℝ} {w : AbsoluteValue K ℝ}
 
-/-- Restriction along any valuation-preserving field embedding. -/
+/-- Price a tensor over `K` by applying the embedding to each entry and pricing
+the result over `A`. Preservation of absolute values transports the column bounds.
+Injectivity preserves the support of each tensor, so a block decomposition
+over `K` remains a block decomposition over `A` with the same widths. -/
 def Price.restrict (P : Price W v) (i : K →+* A) (h : ∀ x, v (i x) = w x) : Price W w where
   width_nonneg := P.width_nonneg
   width_singleton := P.width_singleton
@@ -410,7 +413,7 @@ def Price.restrict (P : Price W v) (i : K →+* A) (h : ∀ x, v (i x) = w x) : 
   val_smul L c T := by
     rw [show i ∘ (c • T) = i c • (i ∘ T) from funext fun _ => map_mul i _ _, P.toPriceCore.val_smul, h]
   mono_kernel hf hi hTU :=
-    P.mono_kernel (hf.hom i) (fun x y => (h _).le.trans (ColumnBound.true_iff.mp (hi x) y))
+    P.mono_kernel (hf.hom i) (fun x y => (h _).le.trans (hi x y))
       (by simp [hTU])
   direct := by
     intro X I _ _ s L T hs hL hT

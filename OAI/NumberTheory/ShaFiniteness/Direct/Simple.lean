@@ -5,7 +5,15 @@ public import OAI.NumberTheory.ShaFiniteness.Direct.Metric
 public import OAI.NumberTheory.ShaFiniteness.Flags.SimpleDensity
 
 /-!
-# Stability of simplicity under mixing and descent
+# Grading a simple flag along blocks
+
+Grading acts on each cut separately. It sends flags to block-split flags,
+fixes those already split and cannot increase distance. Thus if `y` splits,
+the path from `x` to `b.grF x` through `y` has length at most twice `dist x y`.
+
+To keep the graded flag simple in the same basis lattice, it suffices to
+keep each graded cut there. The masks and gluing below use only joins and
+meets of the old cuts and blocks.
 -/
 
 public section
@@ -15,14 +23,15 @@ universe u
 variable {L : Type u} [RankLat L] {ι : Type} [Fintype ι] (b : Blocks L ι)
 
 section
-variable [FlagTheory.{u}] [LinearOrder ι]
+variable [LinearOrder ι]
 
-omit [FlagTheory.{u}] in
 lemma grade_grade : Grade 1 b.grade where
   nonneg := zero_le_one
   top := b.split_top.grade
   mono := b.mono_grade
   len_eq _ := by rw [len_grade, one_mul]
+
+variable [FlagTheory.{u}]
 
 lemma cut_grF (x : F L) (t : ℝ) : cut (b.grF x) t = b.grade (cut x t) :=
   b.grade_grade.toPush.cut_push x t
@@ -52,16 +61,12 @@ lemma mask_mem (s : Set ι) : b.mask s ∈ D :=
 
 lemma grade_mem [LinearOrder ι] {X} (h : X ∈ D) : b.grade X ∈ D :=
   b.glue_mem hD hb fun _ => hD.supClosed (b.mask_mem hD hb _) h
-end
 
-variable [FlagTheory.{u}]
-
-variable {D : Set L} (hD : IsBasisLattice D) (hb : ∀ i, b.block i ∈ D)
-include hD hb
-
-variable [LinearOrder ι]
+variable [FlagTheory.{u}] [LinearOrder ι]
 
 lemma simpleOn_grF {x} (hx : SimpleOn D x) : SimpleOn D (b.grF x) :=
   hx.push b.grade_grade.toPush fun _ => b.grade_mem hD hb
+
+end
 
 end OAI.NumberTheory.ShaFiniteness.Blocks
