@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
+import OAI.NumberTheory.BSD.RADCOM.AffineRate
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Bounds
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Residual
 
@@ -50,15 +51,15 @@ lemma polar_zero (e : QEuler I) (x z y : QCol I)
     (h : e z.cov y.cov = 0) (hb : ∃ C, ∀ t : ℝ, e (x + t • z).cov y.cov ≤ C) :
     e (polar x z) y.cov = 0 := by
   obtain ⟨C,hC⟩ := hb
-  by_contra hn
-  let t := (C - e x.cov y.cov + 1) / (2 * e (polar x z) y.cov)
-  have ht : t * (2 * e (polar x z) y.cov) = _ :=
-    div_mul_cancel₀ _ (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hn)
-  specialize hC t
-  rw [cov_add, map_smul, ← polar_self (t • z), map_smul, map_smul, LinearMap.smul_apply,
-    polar_self] at hC
-  simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h] at hC
-  linarith only [ht, hC]
+  -- Along x + t z the test is affine in t, since `h` kills the quadratic term.
+  -- An affine function bounded above on the whole line has slope zero.
+  have line (t : ℝ) : e x.cov y.cov + t * (2 * e (polar x z) y.cov) ≤ C + t * 0 := by
+    have hCt := hC t
+    rw [cov_add, map_smul, ← polar_self (t • z), map_smul, map_smul, LinearMap.smul_apply,
+      polar_self] at hCt
+    simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h] at hCt
+    linarith only [hCt]
+  linarith only [HasRate.slope_eq line]
 
 lemma polar_abs_aux {e : QEuler I} {X Y A B : HMat I} {ε : ℝ} (hε : 0 ≤ ε)
     (hd : -(4 * ε) ≤ e X Y)
