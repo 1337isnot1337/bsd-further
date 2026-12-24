@@ -105,6 +105,17 @@ lemma intervalLaw_ae : ∀ᵐ u ∂intervalLaw, u ∈ Ioo 0 1 := by
   rw [intervalLaw_eq]
   exact ae_restrict_mem measurableSet_Ioo
 
+/-- If the event on the uniform interval is `u < s` with `s ≤ 1`, its mass is `ofReal s`. -/
+lemma intervalLaw_map_tail {g : ℝ → ℝ} (hg : Measurable g) {s : ℝ} (hs : s ≤ 1)
+    (h : ∀ u ∈ Ioo (0 : ℝ) 1, x < g u ↔ u < s) :
+    intervalLaw.map g (Ioi x) = ENNReal.ofReal s := by
+  rw [Measure.map_apply hg measurableSet_Ioi]
+  have event : g ⁻¹' Ioi x =ᵐ[intervalLaw] Iio s := by
+    filter_upwards [intervalLaw_ae] with u hu
+    exact propext (h u hu)
+  rw [measure_congr event, intervalLaw_eq, Measure.restrict_apply measurableSet_Iio,
+    Iio_inter_Ioo, min_eq_left hs, volume_Ioo, sub_zero]
+
 @[fun_prop] lemma measurable_rayleigh : Measurable rayleigh := by unfold rayleigh; fun_prop
 
 lemma rayleigh_pos {u} (hu : u ∈ Ioo 0 1) : 0 < rayleigh u :=
@@ -129,8 +140,6 @@ instance (t) : SFinite (radialLaw t) := by rw [radialLaw_eq]; infer_instance
 lemma radius_tail (ht : 0 < t) (hx : 0 < x) (n) :
     intervalLaw.map (radius t n) (Ioi x) =
       ENNReal.ofReal (Theta.f (x / (t * √(2*π))) n) := by
-  rw [Measure.map_apply (by fun_prop) measurableSet_Ioi, intervalLaw_eq,
-    Measure.restrict_apply (measurableSet_Ioi.preimage (measurable_radius ..))]
   set y := x * (n+1:ℝ) / t
   have yp : 0 < y := by unfold y; positivity
   have hf : Theta.f (x / (t * √(2*π))) n = exp (-(y^2)/2) := by
@@ -139,15 +148,11 @@ lemma radius_tail (ht : 0 < t) (hx : 0 < x) (n) :
     unfold y
     field_simp
     rw [sq_sqrt (by positivity)]
-  rw [hf, ← sub_zero (exp _), ← volume_Ioo]
-  congr 1
-  ext u
-  simp only [mem_inter_iff, mem_preimage, mem_Ioi, mem_Ioo]
+  rw [hf]
+  refine intervalLaw_map_tail (measurable_radius t n) (exp_le_one_iff.mpr (by nlinarith)) ?_
+  intro u hu
   rw [radius, lt_div_iff₀ (by positivity), ← div_lt_iff₀' ht]
-  constructor
-  · exact fun ⟨h,hu,_⟩ => ⟨hu,(rayleigh_lt hu yp).mp h⟩
-  · exact fun ⟨hu,h⟩ => ⟨(rayleigh_lt hu yp).mpr h, hu,
-      h.trans_le (exp_le_one_iff.mpr (by nlinarith))⟩
+  exact rayleigh_lt hu.1 yp
 
 lemma radialLaw_tail (ht : 0 < t) (hx : 0 < x) :
     radialLaw t (Ioi x) =
@@ -160,10 +165,9 @@ lemma radialLaw_tail (ht : 0 < t) (hx : 0 < x) :
 lemma ae_pos_radialLaw (ht : 0 < t) : ∀ᵐ r ∂radialLaw t, 0 < r := by
   rw [radialLaw_eq]
   apply ae_pos_smul
-  rw [ae_iff, Measure.sum_apply _ (show MeasurableSet {a : ℝ | ¬0 < a} from measurableSet_Ioi.compl)]
-  apply ENNReal.tsum_eq_zero.mpr
+  rw [Measure.ae_sum_iff]
   intro n
-  rw [← ae_iff, ae_map_iff (by fun_prop) measurableSet_Ioi]
+  rw [ae_map_iff (by fun_prop) measurableSet_Ioi]
   filter_upwards [intervalLaw_ae] with u hu
   exact div_pos (mul_pos ht (rayleigh_pos hu)) (by positivity)
 
@@ -219,11 +223,7 @@ lemma ν_le_Λ (t) : ν E t ≤ Λ E := by
   · rw [Λ_eq E ht]; intro s; rw [Measure.add_apply]; exact le_self_add
   · rw [ν_of_nonpos E ht]; exact bot_le
 
-instance (t) : SigmaFinite (ν E t) := ⟨⟨⟨
-  spanningSets (Λ E),
-  fun _ => trivial,
-  fun n => (ν_le_Λ E t _).trans_lt (measure_spanningSets_lt_top _ n),
-  iUnion_spanningSets _
-⟩⟩⟩
+instance (t) : SigmaFinite (ν E t) :=
+  Measure.sigmaFinite_of_le (Λ E) (ν_le_Λ E t)
 
 end OAI.NumberTheory.RankCircuits.Momentum
