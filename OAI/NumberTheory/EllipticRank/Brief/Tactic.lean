@@ -39,10 +39,17 @@ def briefOpen (goal : MVarId) : MetaM (List MVarId) := goal.withContext do
 
 @[inherit_doc briefOpen] scoped elab "brief_open" : tactic => liftMetaTactic briefOpen
 
-/-- Rules for the operations that `★` terms are built from. -/
-scoped macro "brief_star" : tactic => `(tactic| first
-  | assumption | exact brief_empty | exact Brief.standard₀ .. | apply brief_read
-  | apply brief_push | apply brief_readType | apply brief_assumeProof | apply brief_ite)
+/-- Split a goal `Brief b x` where `x` is one of the operations that `★` terms are built from. -/
+def briefStar (goal : MVarId) : MetaM (List MVarId) := do
+  let t ← withReducible <| whnf (← instantiateMVars (← goal.getType))
+  let_expr Brief _ _ x := t | throwError "expected a goal Brief b x"
+  let rules := [(``empty, ``brief_empty), (``GermKit.U.standard, ``Brief.standard₀),
+    (``Transfer.Prog.read, ``brief_read), (``push, ``brief_push), (``readType, ``brief_readType),
+    (``assumeProof, ``brief_assumeProof), (``ite, ``brief_ite)]
+  let some (_, rule) := rules.find? (x.isAppOf ·.1) | throwError "no ★ operation{indentExpr x}"
+  goal.applyConst rule
+
+@[inherit_doc briefStar] scoped elab "brief_star" : tactic => liftMetaTactic briefStar
 
 /-- Close the goal by hypotheses and `@[brief]` rules, at its own budget or a lower one. -/
 scoped syntax "brief_rules" : tactic
@@ -68,12 +75,14 @@ macro_rules
   | `(tactic| brief [$hs,*]) => do
     let hs ← hs.getElems.mapM fun h => `(tactic| have := $h)
     `(tactic| (($[$hs];*); brief))
-  | `(tactic| brief) => `(tactic|
-      ((try refine BriefArrow.mk ?_ ?_ ?_) <;>
+  | `(tactic| brief) => `(tactic| first
+      | with_reducible assumption
+      | (try refine BriefArrow.mk ?_ ?_ ?_) <;>
         repeat' first
-          | with_reducible brief_star
+          | with_reducible assumption
+          | brief_star
           | brief_rules
           | brief_open
-          | brief_star))
+          | assumption)
 
 end OAI.NumberTheory.RankCircuits.NSA

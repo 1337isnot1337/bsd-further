@@ -26,6 +26,8 @@ abbrev HalfSlip := Coin ×ᵢ Coin
 abbrev Coupon := HalfSlip ×ᵢ HalfSlip
 abbrev DrawSpace (E : EC.Env) := Packet E ×ᵢ Coupon
 
+@[brief] theorem brief_DrawSpace (b : Budget) (E : EC.Env) : Brief b (DrawSpace E) := by brief
+
 /-- Read the Packet plus one coupon. -/
 abbrev Draw (E : EC.Env) (B : Obj.{0}) := DrawSpace E ⟶ᵢ B
 

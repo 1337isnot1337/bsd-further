@@ -34,6 +34,11 @@ variable (b : Budget) (i : ℕ)
 
 @[brief] theorem brief_rack : Brief b rack := by unfold rack; brief
 
+@[brief] theorem brief_Marker : Brief b Marker := by brief
+@[brief] theorem brief_Bit : Brief b Bit := by brief
+@[brief] theorem brief_Marks (E : EC.Env) : Brief b (Marks E) := by brief
+@[brief] theorem brief_Bits (E : EC.Env) : Brief b (Bits E) := by brief
+@[brief] theorem brief_Letters (E : EC.Env) : Brief b (Letters E) := by brief
 @[brief] theorem brief_Packet (E : EC.Env) : Brief b (Packet E) := by brief
 @[brief] theorem brief_Feed (E : EC.Env) : Brief b (Radio.Feed E) := by brief
 @[brief] theorem brief_Blob (E : EC.Env) : Brief b (Radio.Blob E) := by brief
