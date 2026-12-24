@@ -186,7 +186,8 @@ lemma seen_pred {w : Width} {e} (hc : w.Legal p.c.box e p.l)
   have hy k : p.d'.Legal (y k) := by simpa only [Cell.Legal, y, (g k).2.1] using hd
   let A k := joint (success (x k) i s) (success (y k) i s)
   let F k := (A k).indicator (fun _ => (1 : ℝ))
-  apply p.seeds.seen_limit (F := fun n ω => av n (fun k => F k ω)) _ (p.pred_meas ..)
+  apply p.seeds.seen_limit (F := fun n ω => Split.Exchange.blockAvg (fun k => F k ω) n) _
+    (p.pred_meas ..)
   · rw [p.ae]
     exact ⟨ae_limit p.left p.left.laws x hx ha.injective (fun k => (g k).1)
         tendsto_const_nhds tendsto_const_nhds i s,
