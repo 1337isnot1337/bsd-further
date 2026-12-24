@@ -11,8 +11,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration
 
-open Sheet Conservation
-open scoped Quaternion
+open Sheet
 
 variable {T : Tower} {C : Sheet}
 
@@ -35,27 +34,5 @@ structure Compare
   cone {b} : b ∈ D → (e b).map (X b * S.full) ≤ X' (b + c)
   left {b} : b ∈ D → (e b).map (l b * S.full) = l' (b + c)
   right {b} : b ∈ D → (e b).map (r b * S.full) = r' (b + c)
-
-/-- Rank Gram rules for the grades of F. -/
-structure PixelRule
-    [C.Linear KB] [C.Ab] [C.Tensor] [C.Rectangle] [C.Length]
-    (F : Pen T C) (Y : Tests T C) (X l r : HMat ℕ → C.Cut)
-    : Prop where
-  diagonal {b i}
-    : b ∈ F.dom → i ∈ F.supp
-      → (gram F Y X l r b).diagonal i = rk X l r (b + HMat.diagId {i}) - rk X l r b
-  quotient {b}
-    : b ∈ F.dom → F.FlatCut (l ⊔ X) → F.FlatCut (r ⊔ X)
-      → gram F Y X l r b = (F.quot (r ⊔ X)).gram Y Ob.rk b - (F.quot (l ⊔ X)).gram Y Ob.rk b
-  compare {G X' l' r' S c D e}
-    : Compare F X l r S G X' l' r' c D e → G.Fine → Pixel G X' l' r'
-      → ∀ ⦃b⦄,
-        b ∈ D
-          → ∀ ⦃y z⦄,
-            y ∈ F.supp → z ∈ F.supp
-              → ∀ ⦃ε : ℝ⦄ ⦃q : ℍ⦄,
-                deficit (gram F Y X l r b) y z q ≤ ε ^ 2 * (gram F Y X l r b).diagonal z
-                  → deficit (gram G Y X' l' r' (b + c)) y z q
-                    ≤ ε ^ 2 * (layer G Y l' r' (b + c)).diagonal z
 
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration
