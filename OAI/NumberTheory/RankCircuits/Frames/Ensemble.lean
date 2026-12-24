@@ -123,16 +123,14 @@ private theorem close {p : Idx n} {x y : GL n ℝ} (hx : x ∈ cell p) (hy : y �
     : ‖x.val - y.val‖ ≤ d * error d := by
   have e0 := error_pos d
   apply le_of_sq_le_sq _ (by positivity)
-  rw [frob_sq]
-  calc
-    _ ≤ ∑ _ : n, ∑ _ : n, error d ^ 2 := by
-      refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-      rw [Matrix.sub_apply, sq_le_sq, abs_of_pos e0, abs_le]
-      have a := Int.floor_eq_iff.mp (hx.2 i j)
-      have b := Int.floor_eq_iff.mp (hy.2 i j)
-      rw [scaleEntry, le_div_iff₀ e0, div_lt_iff₀ e0] at a b
-      constructor <;> linarith
-    _ = _ := by simp; ring
+  -- Entries of `x` and `y` lie in the same bin of width `error d`.
+  apply frob_sq_le_of_entry
+  intro i j
+  rw [Matrix.sub_apply, abs_le]
+  have a := Int.floor_eq_iff.mp (hx.2 i j)
+  have b := Int.floor_eq_iff.mp (hy.2 i j)
+  rw [scaleEntry, le_div_iff₀ e0, div_lt_iff₀ e0] at a b
+  constructor <;> linarith
 
 theorem exists_ensemble : ∃ f : Fin (length d) → GL n ℝ, Ensemble f := by
   obtain ⟨f, hf, h⟩ :=
