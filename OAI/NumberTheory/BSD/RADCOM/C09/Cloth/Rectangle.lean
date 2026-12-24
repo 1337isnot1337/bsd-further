@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Clear
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.RectTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
 
 @[expose] public section
 

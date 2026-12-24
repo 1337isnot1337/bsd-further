@@ -25,8 +25,6 @@ def z : G := -1
 def t := u * j
 def b := j * t * u * t
 
-lemma u_cube : u ^ 3 = 1 := by decide
-lemma j_sq : j ^ 2 = 1 := by decide
 lemma t_four : t ^ 4 = z := by decide
 
 lemma bu : b * u * b⁻¹ = u ^ 2 := by decide
@@ -74,40 +72,6 @@ lemma tally (f : G → ℂ) (cf : ∀ h g, f (h * g * h⁻¹) = f g) :
   simp only [List.map_cons,List.map_append,List.sum_cons,List.sum_append,e]
   rw [show U.length = 8 from rfl, show T.length = 6 from rfl,show J.length = 12 from rfl]
   push_cast; ring
-
-private def Good (D : Subgroup G) (l : List G) : Prop := ∀ g ∈ l, g ∈ D
-
-private lemma via_univ {α : Type} [DecidableEq α] [Fintype α] (l : List α)
-    (h : l.toFinset = Finset.univ) (a : α) : a ∈ l := by
-  rw [← List.mem_toFinset, h]; exact Finset.mem_univ a
-
-lemma generated (D : Subgroup G) (hu : u ∈ D) (hj : j ∈ D) (g : G) : g ∈ D := by
-  have one := D.one_mem
-  have ht : t ∈ D := D.mul_mem hu hj
-  have hz : z ∈ D := t_four ▸ D.pow_mem ht _
-  have hb : b ∈ D := D.mul_mem (D.mul_mem (D.mul_mem hj ht) hu) ht
-  have com {l m} (hl : Good D l) (hm : Good D m) : Good D (combine l m) := by
-    simp only [Good,combine,List.mem_flatMap,List.mem_map]
-    rintro _ ⟨x,hx,y,hy,rfl⟩
-    exact D.mul_mem (hl x hx) (hm y hy)
-  have ha : Good D A := by simp [Good,A,hu,D.pow_mem hu]
-  have hc : Good D B := by simp [Good,B,ht,D.pow_mem ht]
-  have hh : Good D H := by simp [Good,H,hb]
-  have row' {x l} (hx : x ∈ D) (hl : Good D l) : Good D (row x l) := by
-    simp only [Good,row,List.mem_map]
-    rintro _ ⟨a,h,rfl⟩
-    exact D.mul_mem (D.mul_mem (hl a h) hx) (D.inv_mem (hl a h))
-  have hg : g ∈ table := via_univ table table_univ g
-  simp only [table,List.mem_cons,List.mem_append,or_assoc] at hg
-  rcases hg with rfl|rfl|e|e|e|e|e|e
-  · exact one
-  · exact hz
-  · exact row' hu (com hc hh) g e
-  · exact row' (D.mul_mem hz hu) (com hc hh) g e
-  · exact row' ht (com ha hh) g e
-  · exact row' (D.mul_mem hz ht) (com ha hh) g e
-  · exact row' (D.pow_mem ht 2) (com ha hh) g e
-  · exact row' hj (com (com ha hc) (show Good D [u^2] by simp [Good,D.pow_mem hu])) g e
 
 def Frost (a : G) : Prop := ∀ i : ℕ, i < orderOf a → (a ^ i) ^ 2 = 1 → (a ^ i).val.det = 1
 

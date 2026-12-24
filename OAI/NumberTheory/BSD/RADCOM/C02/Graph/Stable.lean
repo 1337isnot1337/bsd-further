@@ -16,7 +16,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Graph
 
-theorem service_proof : Service where
+instance service_proof : Service where
   stable _ _ _ _ := {
     trim := Has.trim
     reset := Has.reset

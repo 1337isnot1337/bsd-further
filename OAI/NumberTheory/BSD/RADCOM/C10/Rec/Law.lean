@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Reached
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
-# Recovery interface
+# Recovery
 -/
 
 @[expose] public noncomputable section
@@ -69,12 +69,5 @@ structure Recovery (R : Reading D L) (host : L) : Prop extends R.Law host where
           ∧ Tendsto (fun n => R.q (r.eval (i n) (t n))) atTop (𝓝 (R.q A))
 
 end Run
-
-class Kit.Recovery (s : Kit) : Prop where
-  out
-    {Ω : Samples} {D C : Type} [Finite D] [Finite C] [Nonempty D]
-    {a : D → C} {G : Sheet} [G.Length] [G.Complete]
-    {r : Run s Ω a G.Cut} {R host}
-    : r.Law R host → r.Recovery R host
 
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -53,8 +53,7 @@ private theorem pays
   unfold envelope
   cases r <;> simp [Bill.atRP_apply, mul_comm c]
 
-private theorem loss [FrameAPI] (E : Curve) (ha : A.PD s)
-    : ∃ n : ℕ,
+private theorem loss (E : Curve) (ha : A.PD s) : ∃ n : ℕ,
       0 < n
         ∧ ∀ᶠ D in divFilter, ∀ ⦃r⦄ (v : Abs r),
           (fr E A D).Loss v (E.dLine D A) (envelope n 0 D r) := by
@@ -117,14 +116,13 @@ private theorem clear_mult (ι : ℕ → Type) {m : LitMult E} (hm : LitMult.Goo
     exact mul_le_mul_of_nonneg_right (le_self_pow₀ (one_le_kCost _ hn) hd.ne')
       (archLoss_nonneg _ (Real.exp_nonneg _))
 
-private theorem clear_sec [FrameAPI] (E : Curve) (ha : A.PD s)
-    : Clear A (fun D => (fr E A D).sec) 0 where
+private theorem clear_sec (E : Curve) (ha : A.PD s) : Clear A (fun D => (fr E A D).sec) 0 where
   mem := (frame_for E ha).mono fun _ h => h.sec_mem
   «over» := ⟨iField, (frame_over E ha).mono fun _ h => h.sec_over⟩
   bound := (loss E ha).imp fun _ h => ⟨h.1, h.2.mono fun _ h _ v i => (h v).sec i⟩
 
 private theorem cost_coord
-    [FrameAPI] {x : (D : ℕ) → X.ix D → E.world.Fn} (ha : A.PD s) (hx : Clear A x c)
+    {x : (D : ℕ) → X.ix D → E.world.Fn} (ha : A.PD s) (hx : Clear A x c)
     : Cost (Y := sh E A) (X := X) (fun D => Matrix.of fun i j => (fr E A D).coord (x D j) i) c where
   based := by
     obtain ⟨F, h⟩ := hx.over
@@ -141,12 +139,11 @@ private theorem cost_coord
     simpa only [← envelope_mul, zero_add] using! (h v).coord (xm j) (h' v j) i
 
 private theorem cost_mat
-    [FrameAPI] {g : Op E} (hb : B.PD t) (hx : Clear B (fun D i => g D ((fr E A D).sec i)) c)
+    {g : Op E} (hb : B.PD t) (hx : Clear B (fun D i => g D ((fr E A D).sec i)) c)
     : Cost (mat E A B g) c :=
   cost_coord hb hx
 
 private theorem isometry
-    [FrameAPI]
     {g : Op E}
     (ha : A.PD s) (hb : B.PD t) (run : Runs E A B g)
     (F : NF) (hi : iField ≤ F) (field : ∀ D, ∀ x : E.world.Fn, x.Over F → (g D x).Over F)
@@ -168,7 +165,7 @@ private theorem isometry
 
 open Curve
 
-public theorem kit [FrameAPI] [CubeLaw] : Kit where
+public theorem kit : Kit where
   unit E := cost_coord (HMat.pd_empty.mpr rfl) (clear_mult _ (LitMult.Good.one (E := E)))
   proj E {s A} ha := by
     rw [← mat_id]

@@ -3,8 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Construction
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Receive
-public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Assembly
-public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Theorem
+public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Outer
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
@@ -14,13 +14,16 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Keep
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
+import OAI.NumberTheory.BSD.RADCOM.C04.FA.AssemblyProof
+import OAI.NumberTheory.BSD.RADCOM.C04.First.FieldProof
+import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Provide
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04
 open Join FA Lift OAI.NumberTheory.HeckeWeil AR Coh Filter
 
 public theorem construction
-    [Curve.PacketFields] [RecognitionAPI.{1}] [PairSupply] [Receive] [Assembly] [Recovery.Theorem]
-    [SatTheory] [ReturnTheory.{0}] [CoordTheory] [RestrictionTheory] [JetLaw]
+    [RecognitionAPI.{1}] [PairSupply] [Receive] [Outer.{0}] [SlotTheory] [Sheet.UPTheory]
+    [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [JetLaw]
     [BookData.Keep] [Sep.Keep]
     : Construction where
   simultaneous s ne := by
@@ -29,7 +32,7 @@ public theorem construction
     let P : GoodSet := ⟨{p | ∀ E ∈ s, E.PGood p}, hp⟩
     obtain ⟨D₀, t, valid, supply⟩ := PairSupply.supply
     obtain ⟨W, w, ready, r, hamper⟩ :=
-      Assembly.assemble (ι := ↥s) (↑·)
+      exists_hampers (ι := ↥s) (↑·)
         (fun i => t i)
         (fun i => valid i)
         P
@@ -66,7 +69,7 @@ public theorem construction
       fun E hE => ?_
     ⟩
     obtain ⟨H, h⟩ := hamper ⟨E, hE⟩
-    obtain ⟨q, e, K, hK, f⟩ := Recovery.Theorem.recover h
+    obtain ⟨q, e, K, hK, f⟩ := Recovery.exists_full h
     refine ⟨fun p hp => (hp E hE).1, K, q.map F, hK, fun a => ⟨(f a).map F, ?_⟩⟩
     change ((q.toWallRep.shift (- HMat.diagId a)).map (F.rf P)).Triangle a
     rw [e]

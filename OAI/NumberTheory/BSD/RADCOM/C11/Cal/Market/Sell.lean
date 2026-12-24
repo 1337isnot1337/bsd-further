@@ -98,56 +98,57 @@ theorem rounded
 
 open Filter Topology
 
-public theorem closing : Closing where
-  sell {f m P a} hf input hop ha := by
-    obtain ⟨C₀, δ, pos, event⟩ := input.bounds
-    let C := max C₀ 0
-    have hn : 0 ≤ C := le_max_right ..
-    have good : ∀ᶠ n in f, (m n).Bounds C δ :=
-      event.mono fun _ h => ⟨fun _ _ _ => (h.upper ..).trans (le_max_left ..), h.lower⟩
-    obtain ⟨K, large⟩ := exists_nat_gt (side a C)
-    let ε (n : ℕ) := 1 / ((n : ℝ) + 1)
-    have lim : Tendsto ε f (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hf
-    have pick (n)
-        : ∃ l t,
-          Ur (m n) (P n) K l t
-            ∧ ((m n).Bounds C δ
-              → State (m n) (P n) K a C l t ∧ a - ε n ≤ t A
-                ∧ ∀ r, corner K l r ≤ ε n ^ 2 + (K : ℝ) ^ 2 * ε n) := by
-      by_cases h : (m n).Bounds C δ
-      · have he : 0 < ε n := by unfold ε; positivity
-        obtain ⟨l, t, s, out⟩ :=
-          rounded (hop n) (input.valid n) h pos ha hn large.le (Nat.cast_nonneg _) he
-        exact ⟨l, t, s.toUr, fun _ => ⟨s, out⟩⟩
-      · obtain ⟨l, u, _⟩ := start (hop n) (Nat.cast_nonneg K)
-        exact ⟨l, 0, u, fun e => (h e).elim⟩
-    choose l t u ok using pick
-    refine ⟨K, l, t, fun n => (u n).paid, ?_⟩
-    refine {
-      valid := fun n => (u n).valid
-      gram := fun n => (u n).gram
-      nonneg := fun n => (u n).nonneg
-      cube := fun n => (u n).cube
-      time := ?_
-      bounded := ?_
-      fourth := ?_
-      corners := ?_
-    }
-    · have below : Tendsto (fun n => a - ε n) f (𝓝 a) := by simpa using lim.const_sub a
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le' below tendsto_const_nhds
-        (good.mono fun n h => (ok n h).2.1) (good.mono fun n h => (ok n h).1.cap)
-    · exact fun s hs => ⟨_, good.mono fun n h => (ok n h).1.live (input.valid n) h pos s hs⟩
-    · exact fun r => ⟨
-        bound a (slope a C),
-        good.mono fun n h =>
-          ((ok n h).1.fourth r).trans (bound_mono (ok n h).1.cap (slope_nonneg ha hn))
-      ⟩
-    · intro r
-      have above : Tendsto (fun n => ε n ^ 2 + (K : ℝ) ^ 2 * ε n) f (𝓝 0) := by
-        simpa using (lim.pow 2).add (lim.const_mul ((K : ℝ) ^ 2))
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds above ?_
-        (good.mono fun n h => (ok n h).2.2 r)
-      exact Eventually.of_forall fun n =>
-        ((u n).valid.const 0).ge.trans ((u n).valid.mono fun _ => sq_nonneg _)
+public theorem exists_sale {f : Filter ℕ} {m : ℕ → Menu} {P : ℕ → Lot → Time → Prop} {a : ℝ}
+    (hf : f ≤ atTop) (input : Input f m) (hop : ∀ n, (m n).Open (P n)) (ha : 0 < a)
+    : ∃ K l t, (∀ n, P n (l n) (t n)) ∧ Sale f m a K l t := by
+  obtain ⟨C₀, δ, pos, event⟩ := input.bounds
+  let C := max C₀ 0
+  have hn : 0 ≤ C := le_max_right ..
+  have good : ∀ᶠ n in f, (m n).Bounds C δ :=
+    event.mono fun _ h => ⟨fun _ _ _ => (h.upper ..).trans (le_max_left ..), h.lower⟩
+  obtain ⟨K, large⟩ := exists_nat_gt (side a C)
+  let ε (n : ℕ) := 1 / ((n : ℝ) + 1)
+  have lim : Tendsto ε f (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hf
+  have pick (n)
+      : ∃ l t,
+        Ur (m n) (P n) K l t
+          ∧ ((m n).Bounds C δ
+            → State (m n) (P n) K a C l t ∧ a - ε n ≤ t A
+              ∧ ∀ r, corner K l r ≤ ε n ^ 2 + (K : ℝ) ^ 2 * ε n) := by
+    by_cases h : (m n).Bounds C δ
+    · have he : 0 < ε n := by unfold ε; positivity
+      obtain ⟨l, t, s, out⟩ :=
+        rounded (hop n) (input.valid n) h pos ha hn large.le (Nat.cast_nonneg _) he
+      exact ⟨l, t, s.toUr, fun _ => ⟨s, out⟩⟩
+    · obtain ⟨l, u, _⟩ := start (hop n) (Nat.cast_nonneg K)
+      exact ⟨l, 0, u, fun e => (h e).elim⟩
+  choose l t u ok using pick
+  refine ⟨K, l, t, fun n => (u n).paid, ?_⟩
+  refine {
+    valid := fun n => (u n).valid
+    gram := fun n => (u n).gram
+    nonneg := fun n => (u n).nonneg
+    cube := fun n => (u n).cube
+    time := ?_
+    bounded := ?_
+    fourth := ?_
+    corners := ?_
+  }
+  · have below : Tendsto (fun n => a - ε n) f (𝓝 a) := by simpa using lim.const_sub a
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' below tendsto_const_nhds
+      (good.mono fun n h => (ok n h).2.1) (good.mono fun n h => (ok n h).1.cap)
+  · exact fun s hs => ⟨_, good.mono fun n h => (ok n h).1.live (input.valid n) h pos s hs⟩
+  · exact fun r => ⟨
+      bound a (slope a C),
+      good.mono fun n h =>
+        ((ok n h).1.fourth r).trans (bound_mono (ok n h).1.cap (slope_nonneg ha hn))
+    ⟩
+  · intro r
+    have above : Tendsto (fun n => ε n ^ 2 + (K : ℝ) ^ 2 * ε n) f (𝓝 0) := by
+      simpa using (lim.pow 2).add (lim.const_mul ((K : ℝ) ^ 2))
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds above ?_
+      (good.mono fun n h => (ok n h).2.2 r)
+    exact Eventually.of_forall fun n =>
+      ((u n).valid.const 0).ge.trans ((u n).valid.mono fun _ => sq_nonneg _)
 
 end OAI.NumberTheory.BSD.RADCOM.C11.CAL.Market

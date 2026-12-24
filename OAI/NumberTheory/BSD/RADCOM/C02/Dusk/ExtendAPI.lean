@@ -188,5 +188,5 @@ lemma digit_from_cell : DigitLaws F p α where
       (fun _ => simple_congr _ _ _ _ _ _ he)
 
 
-theorem digit_api : DigitAPI where
+instance digit_api : DigitAPI where
   digitLaw F := by intros; exact digit_from_cell F

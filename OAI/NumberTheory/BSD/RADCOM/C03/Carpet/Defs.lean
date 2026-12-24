@@ -198,11 +198,6 @@ structure Emb.Better {Q : Carpet S} (e : P.Emb Q) : Prop where
       → ∀ ⦃x : P.Cut A⦄,
         P.Reg x → Q.deg (e.cut (P.map f x)) - Q.deg (e.cut x) = P.deg (P.map f x) - P.deg x
 
-/-- Conditioning theorem (proof separate). -/
-class Theory : Prop where
-  extend {S : Studio} {P : Carpet S} {N}
-    : P.Input N → ∃ Q : Carpet S, Q.Input N ∧ Q.Upper ∧ ∃ e : P.Emb Q, e.Better
-
 end Carpet
 
 end OAI.NumberTheory.BSD.RADCOM

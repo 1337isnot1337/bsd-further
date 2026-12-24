@@ -12,13 +12,17 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
+import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenProof
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Plane
+import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Strong
 
 /-!
 # The rank bound on spectral systems
 
 Apply `Gram.rank_bound` at a support point. States are evaluation classes
 restricted to events, with moves from `Gram.Moves`. At every restriction,
-a reachable tree has neutral root carrying the energy inequality; HiddenEI
+a reachable tree has neutral root carrying the energy inequality; `HiddenEI.grade`
 propagates an inequality to the leaves. Thus `quota` for the leaf scores.
 -/
 
@@ -98,7 +102,7 @@ private theorem states_zero (E) : states g r 0 E = g.val (r E).base := by
   rw [map_zero, g.val_eq h.isom_zero]
   exact g.val_eq (h.isom_change_line ((r E).point.lframe_spec _) (r E).point.lframe_one)
 
-variable [HiddenEI] [CostBound] [IsFiniteMeasure μ]
+variable [Energy.GradedEI.{1}] [IsFiniteMeasure μ]
 
 private theorem feasible (law : c.MatrixLaw) {v : SVal I} (hv : v ∈ μ.support)
     : GradesTo.Feasible (states g r 0) (states g r) (cost (fun u => (v.1 u).quad x) β) := by
@@ -119,7 +123,7 @@ private theorem feasible (law : c.MatrixLaw) {v : SVal I} (hv : v ∈ μ.support
   exact @out.1
 
 private theorem rank
-    [CodeFacts] [CubeLaw]
+    [CodeFacts]
     (pieces : ∀ E : Event I, Nonempty (Piece x c q (μ.restrict E.1))) (law : c.MatrixLaw)
     {v : SVal I} (hv : v ∈ μ.support) (hm : IsMass v.1)
     {a : ℕ} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
@@ -135,7 +139,7 @@ end General
 
 section Piece
 
-variable [StrongTheory]
+variable [Energy.GradedEI.{1}]
 variable {S : Shell C} {c : Chart S (β.Form (I × Fin 2))} {q : S.Shapes}
 variable {A : S.F} {X : C.Ob}
 
@@ -166,7 +170,7 @@ private theorem piece
         _ ≤ _ := add_le_of_nonpos_left (strong.nonpos (hp.ker law)))
   refine ⟨{
     base := q.sub A (J.cut E)
-    strong := (StrongTheory.sub setup strong r zero).1
+    strong := (Strong.sub setup strong r zero).1
     X := X.sub (J.cut E)
     point := P.sub s
     good := (h.sub r s).good
@@ -183,7 +187,7 @@ private theorem piece
 
 end Piece
 
-variable [CodeFacts] [CubeLaw] [HiddenEI] [CostBound] [StrongTheory]
+variable [CodeFacts] [Energy.GradedEI.{1}] [Chart.FreeTheory]
 
 private theorem thin
     [C.Tensor] [C.Rectangle] [Nonempty I]
@@ -194,7 +198,7 @@ private theorem thin
   filter_upwards [Measure.support_mem_ae, h.mass] with v hv hm
   refine ⟨mass_nonneg hm _, fun u => ?_⟩
   let x : QCol I := QMat.ofMatrix (Matrix.of fun i _ => u i)
-  obtain ⟨setup, strong⟩ := StrongTheory.plane hw (probePhase x)
+  obtain ⟨setup, strong⟩ := strong_plane hw (probePhase x)
   refine rank (x := x) (q := (w.phase (probePhase x)).famShapes) ?_ setup.law hv hm ha hb
   intro E
   refine piece (P := (P.point I).toOp) setup strong ?_ ?_ E (h.adm.centralizes E) ?_
@@ -208,7 +212,12 @@ private theorem thin
     rw [← Chart.free_probe]
     exact h.adm.integral (PProbe.arr (probePhase x) p.vec) E
 
-public theorem proveThin : Album.ThinTheorem where
-  thin ha hb _ _ _ _ hw hP hj _ _ _ _ := thin ha hb hw hP (hj _)
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.C11.Album.thin
+    {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.Linear KB]
+    {a : ℕ} {β : Beta} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
+    {W : C.Ob} {w : Plane β W} {P : WordOps W} {j : Album W}
+    (hw : w.Valid) (hP : P.Rich w.words) (hj : j.Correct w P)
+    : j.Thin a :=
+  fun I _ _ _ => Gram.thin ha hb hw hP (hj I)
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Gram

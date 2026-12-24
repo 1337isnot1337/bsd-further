@@ -40,8 +40,6 @@ private lemma adj {ι : Type} [Fintype ι] [DecidableEq ι]
     Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul] at hx
   exact hx.cancel hl
 
-variable [BandBasis] [BandAPI] [WidthRank] [CubeLaw] [Unary] [JetDivision] [JetRowThm]
-
 lemma lower (P : Projects H W pair M)
     (hr : r.Valid) (hq : q.Valid) (h : q.Attached r a)
     (hv : ∀ c, Dark (part E s (M *ᵥ v) c) q d) (ct) :
@@ -97,7 +95,6 @@ lemma full (P : Projects H W pair M) (hr : r.Valid) (ht : ∀ i, 0 < t.deg i) :
 end Projects
 
 variable
-  [BandBasis] [BandAPI] [WidthRank] [CubeLaw] [Unary] [JetDivision] [JetRowThm]
   {E : Curve} {g R L N copies : ℕ} {δ budget : ℝ}
   {sp : Spray E g} {b : WallId → Site E} {r : Chart g} {w : WI} {t : Slot (Fin g)}
 

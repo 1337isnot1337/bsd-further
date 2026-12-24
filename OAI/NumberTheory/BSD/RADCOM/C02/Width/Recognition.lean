@@ -66,9 +66,8 @@ class Inputs : Prop where
   recg : RecognitionAPI.{1}
   displ : DisplAPI.{1}
   digit : DigitAPI
-  box : BoxAPI
 
-attribute [scoped instance] Inputs.recg Inputs.displ Inputs.digit Inputs.box
+attribute [scoped instance] Inputs.recg Inputs.displ Inputs.digit
 
 def Usable (R : Request F M) (N : Modulus) (p : Nat.Primes) : Prop :=
   R.B.h * lg p ≤ N.width

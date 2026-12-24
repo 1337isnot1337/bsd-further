@@ -1,22 +1,24 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Sandwich
+public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Provision
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Triangle
 import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Chart
 import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Fees
 import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Separation
+import OAI.NumberTheory.BSD.RADCOM.C04.Jet.CostsProof
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Raster
 
 open Filter OAI.NumberTheory.HeckeWeil.AR Jet FA First
 
-variable [GeometryAPI] [LocalAPI] [ProjectionAPI] [AngleAPI.{1, 0}]
+variable [GeometryAPI] [AngleAPI.{1, 0}]
 
 namespace Study
 variable (s : Study) {t : Tariff s.E} {C : ℝ}
@@ -65,13 +67,16 @@ theorem diagram_valid : s.D.Valid s.p s.X.cost s.X.delta s.Z t where
 
 end Study
 
-public theorem firstDiagramThm [SandwichThm] [CostsAPI] : FirstDiagramThm where
-  success hC := by
-    choose t ht using fun E => CostsAPI.tariff E hC
-    refine ⟨t, fun E => (ht E).valid, fun s hc => ⟨s.source, s.initial, ?_⟩⟩
-    intro Ω U k n hk hl X
-    obtain ⟨plans, geo⟩ := SandwichThm.spec s.E _ _ s.p.gpos s.p.Rpos
-    let u : Study := ⟨s, Ω, U, k, n, hk, hl, X, plans, geo⟩
-    exact ⟨u.D, u.diagram_valid (ht u.E) hc⟩
+/-- Uniform tariffs for the first diagrams of all scenes with a given price constant. -/
+public theorem exists_tariffs (C : ℝ) :
+    ∃ t : ∀ E, Tariff E,
+      (∀ E, (t E).Valid) ∧
+        ∀ s : Scene, (∀ n, (s.T n).Price C) → ∃ P : s.Pages, Success s P (t s.E) := by
+  choose t ht using fun E => exists_tariff E C
+  refine ⟨t, fun E => (ht E).valid, fun s hc => ⟨s.source, s.initial, ?_⟩⟩
+  intro Ω U k n hk hl X
+  obtain ⟨plans, geo⟩ := Sand.sandwich s.E _ _ s.p.gpos s.p.Rpos
+  let u : Study := ⟨s, Ω, U, k, n, hk, hl, X, plans, geo⟩
+  exact ⟨u.D, u.diagram_valid (ht u.E) hc⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Raster

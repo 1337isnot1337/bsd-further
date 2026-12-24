@@ -213,7 +213,7 @@ private lemma partial_fee (hb : ∀ᶠ i in U, b i ≤ x i) :
     rw [Pull.map_inf_comap, (exact_pair (T i) hpq hs hw hw' hw'' h).1,
       inf_eq_right.mpr hbi]
 
-private lemma concave_aux :
+public theorem fee_concave :
     fee U T x + fee U T z ≤ 2 * fee U T y := by
   rw [add_comm]
   apply (partial_fee hT hpq hs hw hw' hw'' hstep (b := x) (.of_forall fun _ => le_rfl)).trans
@@ -224,7 +224,7 @@ private lemma concave_aux :
   rw [inf_eq_left, ← Pull.map_le_iff]
   exact (exact_pair (T i) hpq hs hw hw' hw'' h).1.le
 
-private lemma split_aux
+public theorem fee_split
     (hab : ∀ᶠ i in U, a i ⊔ b i = x i)
     (hp : ∀ᶠ i in U, (T i).Fork p s (a i) (b i) (y i))
     (hq : ∀ᶠ i in U, (T i).Fork q s (a i) (b i) (y i)) :
@@ -254,13 +254,5 @@ private lemma split_aux
     _ ≤ _ := add_le_add (pair_fee U y) le_rfl
 
 end Families
-
-public theorem koszul [AngleAPI.{1, 0}] : Koszul where
-  concave := by
-    intro _ _ _ _ hT _ _ hpq _ hs _ _ _ hw hw' hw'' _ _ _ hstep
-    exact concave_aux hT hpq hs hw hw' hw'' hstep
-  split := by
-    intro _ _ _ _ hT _ _ hpq _ hs _ _ _ hw hw' hw'' _ _ _ hstep _ _ hab hp hq
-    exact split_aux hT hpq hs hw hw' hw'' hstep hab hp hq
 
 end OAI.NumberTheory.BSD.RADCOM.First

@@ -17,13 +17,13 @@ variable {j : ℕ} {A A' : HMat ℕ} {B B' : Box} {u v : ℝ}
 
 variable {r}
 
-lemma Built.decoded [Decoder] (hb : r.Built) (ha : A.DP (r.y j)) (B u) :
+lemma Built.decoded (hb : r.Built) (ha : A.DP (r.y j)) (B u) :
     (r.cell j A B u).Decoded :=
-  Decoder.decoded (hb.good ha ..)
+  (hb.good ha ..).decoded
 
-lemma Built.decoded_extra [Decoder] (hb : r.Built) {t} (ht : r.Extra A t) (B u) :
+lemma Built.decoded_extra (hb : r.Built) {t} (ht : r.Extra A t) (B u) :
     (r.extra A B u t).Decoded :=
-  Decoder.decoded (hb.good_extra ht ..)
+  (hb.good_extra ht ..).decoded
 
 lemma Built.exact (hb : r.Built) (ha : A.DP (r.y j)) {p d} (hp : p ∈ P) (hd : 0 ≤ d)
     (B u) :

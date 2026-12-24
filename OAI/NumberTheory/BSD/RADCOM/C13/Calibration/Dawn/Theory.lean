@@ -30,13 +30,4 @@ def ComparesTo (u : Target b) (a : HMat ℕ) : Prop :=
 
 end Target
 
-class FormTheory : Prop where
-  form {b : Bank} (x : Target b) : x.Form
-
-class ComparisonTheory : Prop where
-  compares
-    {b : Bank} (x : Target b)
-    {i j a} (p : x.Pair i j) (s : x.Spot a) (off : ∃ t, ∀ g, x.p.tag i g = g + t)
-    : ∃ u : Target b, u.z = {j} ∧ u.p = .one i j ∧ x.ComparesTo u a
-
 end OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn

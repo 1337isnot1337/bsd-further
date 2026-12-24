@@ -262,20 +262,23 @@ private lemma digit_send (h : s.Ready) (p : Nat.Primes)
 end Ready
 end Play
 
-public theorem navigate [AngleAPI.{1,0}] [LogChebot] : Navigate where
-  route s h deck ok tor f good fits bound := by
-    cases f with
-    | sim f => exact h.sim_route ok tor f good fits bound
-    | digit p =>
-      rename_i E g
-      let β := (Target.digit (g := g) (E := E) p).β s.W s.n
-      have hb : s.Fares β := good.beta_bounds h.Wp h.pos bound
-      have one : 1 ≤ β 0 := (good.one_le_gamma h.Wp).trans
-        (le_add_of_nonneg_right (one_div_pos.mpr h.np).le)
-      refine h.enter ok tor hb _ (h.prices.digit_cap p good)
-        (h.prices.digit_split p good) (h.eventually_cheap (h.prices.digit_height p good))
-        (.of_forall fun x => ?_)
-      have legal : s.Legal ⟨x,0⟩ := fun _ => s.rational.zero_mem
-      exact ⟨_,rfl,legal,h.digit_send p good fits hb one legal⟩
+/-- Every admissible test has a route from the panel on all groups. -/
+public theorem Play.Ready.route [AngleAPI.{1,0}] [LogChebot] {E : Curve} {g} {s : Play E g}
+    (h : s.Ready) {deck : Finset (Cluster E g)} (ok : s.Usable Finset.univ deck)
+    (tor : ∀ c ∈ deck, ∀ i, c.P i ∈ E.grid (2 ^ s.k)) {f : Target E g} (good : f.Allowed s.W)
+    (fits : f.Fits s.depth s.n) (bound : ∀ i, f.γ s.W i ≤ s.n) :
+    s.Route (f.β s.W s.n) ⟨Finset.univ, deck, f.val s.S⟩ := by
+  cases f with
+  | sim f => exact h.sim_route ok tor f good fits bound
+  | digit p =>
+    let β := (Target.digit (g := g) (E := E) p).β s.W s.n
+    have hb : s.Fares β := good.beta_bounds h.Wp h.pos bound
+    have one : 1 ≤ β 0 := (good.one_le_gamma h.Wp).trans
+      (le_add_of_nonneg_right (one_div_pos.mpr h.np).le)
+    refine h.enter ok tor hb _ (h.prices.digit_cap p good)
+      (h.prices.digit_split p good) (h.eventually_cheap (h.prices.digit_height p good))
+      (.of_forall fun x => ?_)
+    have legal : s.Legal ⟨x,0⟩ := fun _ => s.rational.zero_mem
+    exact ⟨_,rfl,legal,h.digit_send p good fits hb one legal⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Find

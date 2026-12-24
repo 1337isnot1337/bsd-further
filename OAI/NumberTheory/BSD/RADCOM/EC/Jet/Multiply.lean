@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open AG Line Curve Function Module
 
 variable
-  [Unary] [CubeLaw]
   {E : Curve} {F : Type} [Field F] [E.Smooth F]
   {L M N : Line (E.X F)} {d e n : ℤ} {p q r : E.Point F}
 
@@ -32,8 +31,6 @@ theorem AG.Bpf.split_unary
   rw [hn.finrank_pos hn₀, h₁.finrank_pos (by omega), h₂.finrank_pos (by omega),
     h₃.finrank_pos (by omega)]
   omega
-
-variable [JetDivision]
 
 theorem AG.Line.HasDiv.exists_eval_one (h : L.HasDiv d p) (hd : 1 < d) (Q : E.Proj F)
     : ∃ s : L.sects, s.val (R := LR.self F) Q = 1 := by
@@ -63,19 +60,19 @@ open scoped Pointwise
 
 variable {P : E.Proj F}
 
-omit [Unary] [CubeLaw] [JetDivision] [IsAlgClosed F] in
+omit [IsAlgClosed F] in
 theorem zAt_pow_mul_mem_VanSub (i n : ℕ) {s} (hs : s ∈ (n • E.theta F - i • E.thetaAt P).sects)
     : E.zAt P ^ i * s ∈ E.VanSub P i n :=
   mem_VanSub.mpr ⟨by simpa using mul_mem (pow_mem (E.zAt_mem P) i) hs, van_zAt_pow.mul_right _⟩
 
-omit [Unary] [CubeLaw] [JetDivision] [IsAlgClosed F] in
+omit [IsAlgClosed F] in
 theorem VanSub_mul_le (i j m n : ℕ)
     : E.VanSub P i m * E.VanSub P j n ≤ E.VanSub P (i + j) (m + n) := by
   rw [Submodule.mul_le]
   simp only [mem_VanSub, add_smul]
   exact fun _ h _ k => ⟨mul_mem h.1 k.1, h.2.mul k.2⟩
 
-omit [Unary] [JetDivision] [IsAlgClosed F] in
+omit [IsAlgClosed F] in
 theorem residual_hasDiv (P : E.Proj F) (i n : ℕ)
     : (n • E.theta F - i • E.thetaAt P).HasDiv (n - i : ℤ) (-(i • ((E.project F).symm P))) := by
   have hp (q : E.Point F) : (E.thetaAt q.toProj).HasDiv 1 q := HasDiv.translate_theta_neg q

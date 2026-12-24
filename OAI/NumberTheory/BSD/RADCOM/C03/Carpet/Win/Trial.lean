@@ -271,17 +271,4 @@ def trivial (σ : Setup P) : Ballot σ := ⟨σ.refl, fun _ => ⊥, fun _ => P.r
 
 end Ballot
 
-namespace Win
-
-/-- Assembly of conditioning theorem from milestones. -/
-theorem theory [Existence] [Conditioning] [Peeling] : Theory := by
-  constructor
-  intro S' P' N h
-  obtain ⟨W, hw⟩ := Existence.winner (Setup.mk N h)
-  have prod := Conditioning.product W hw
-  obtain ⟨grid, upper⟩ := Peeling.peel _ prod
-  exact ⟨W.Q, W.input hw.zero prod.toPure grid hw.dense_reg, upper, W.e, W.better⟩
-
-end Win
-
 end OAI.NumberTheory.BSD.RADCOM.Carpet

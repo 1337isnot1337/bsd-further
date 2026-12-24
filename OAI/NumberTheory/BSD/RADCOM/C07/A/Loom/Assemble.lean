@@ -9,6 +9,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
+import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Finish
+import OAI.NumberTheory.BSD.RADCOM.C07.A.Reed.Provide
 
 /-!
 # Loom service
@@ -73,12 +75,12 @@ include good
 
 variable [HorizontalAPI] [HJetAPI] [JetShortenAPI]
 
-lemma jet_shuttle [JetAxesThm] [W.TorComplete] (s : CombStage W Ps) :
+lemma jet_shuttle [HWallsAPI] [W.TorComplete] (s : CombStage W Ps) :
     Shuttle (jetWeft s E 0) where
   good _ := jetWeft_zero_good E good s
   rank _ _ hc := (W.r_unary ..).trans (max_eq_left hc.le)
   shorten _ _ := jetWeft_shorten E good s 0
-  axes _ _ := JetAxesThm.axes s E good
+  axes _ _ := jetWeft_axes s E good
 
 variable [W.RRegular Ps] (q : PacketRF W Ps (h.curve E)) (A : HMat ℕ) {C : HMat ℕ} {Z : Finset ℕ}
 
@@ -105,7 +107,7 @@ end Assemble
 open Assemble
 
 public theorem loomTheory
-    [PacketRF.Pricing] [HorizontalAPI] [HJetAPI] [JetShortenAPI] [JetAxesThm] [ThreadTheory.{0}]
+    [PacketRF.Pricing] [HorizontalAPI] [HJetAPI] [JetShortenAPI] [HWallsAPI]
     : LoomTheory := by
   constructor
   intro W _ _ Ps _ E h q Y Z A C m c K full good axes ha hc vp signed
@@ -132,7 +134,7 @@ public theorem loomTheory
   have t := signed i hi
   have pos := hc.pos hj
   have rat := hc.rat (m.j i)
-  have core := ThreadTheory.law weave rat pos
+  have core := weave.law rat pos
   have tagGood := taggedJet_good (h.curve E) gv s rat pos (m.j i) t
   obtain ⟨_, iso⟩ := jetWeft_iso (h.curve E) gv s rat pos (m.j i) t
   have tagLaw := hv.law_iso (sh.good rat pos) iso tagGood.bundle core

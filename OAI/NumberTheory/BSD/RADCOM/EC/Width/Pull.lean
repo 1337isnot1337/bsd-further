@@ -46,8 +46,6 @@ theorem widthPull_diagId (W : HMat ι) (t : Finset ι) (s : (E.powX A c).Fn)
 
 end
 
-variable [CubeLaw]
-
 theorem widthPull_mem
     (h : W.Doubled I.isSome c) (hb : B.Integral I.isSome c d) {s} (hs : s ∈ (E.width I c W).sects)
     : E.widthPull I c d W B s ∈ (E.width I d (W.pull B)).sects :=

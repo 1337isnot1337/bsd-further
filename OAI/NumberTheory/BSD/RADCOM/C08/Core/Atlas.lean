@@ -175,7 +175,7 @@ lemma window_chart [W.Strict] [R.Law] (g : R.rotation.Germ) (b : ℝ) (A : W.C.O
     (fun _ => ⊥) (fun _ => LocLen.local_bot _) 0 (fun _ => by simp)
   exact ⟨c, fun hb a => (h ⟨hb,a⟩).elim⟩
 
-public theorem atlas [W.Strict] [R.Law] : Nonempty R.Atlas := by
+private theorem exists_atlas [W.Strict] [R.Law] : Nonempty R.Atlas := by
   choose c hc using window_chart (R := R)
   let cut (b : ℝ) (A) (x : ℝ → W.G.Cut) (i : ℝ × R.base.Site) :=
     R.spec i.2.1 b A (x i.1)
@@ -233,5 +233,7 @@ public theorem atlas [W.Strict] [R.Law] : Nonempty R.Atlas := by
       ← (c g b A).lim_inf (le g hb hx') (le g hb hy'), ok.map_lim src,
       ← gap_eq_zero]
     exact ⟨tendsto_nhds_unique t, fun e => t.trans (le_of_eq (congrArg _ e))⟩
+
+@[no_expose] public instance atlas [W.Strict] [R.Law] : R.Atlas := Classical.choice exists_atlas
 
 end OAI.NumberTheory.BSD.RADCOM.Rotor

@@ -111,7 +111,7 @@ lemma beam_exists (p : Nat.Primes) (I : Band) {D : ℝ} (hD : 0 ≤ D) (H : ℝ)
 
 namespace Prefull
 
-variable [EvalTheory] [KernelTheory] [LocalTheory] [SlotTheory]
+variable [EvalTheory] [KernelTheory] [SlotTheory]
 variable
   {W : Coh} [W.Here] [W.TorComplete]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
@@ -298,7 +298,7 @@ lemma inf_piece (P : Profile G) {s t : Set (Z G)}
 
 namespace Prefull
 
-variable [EvalTheory] [KernelTheory] [LocalTheory] [SlotTheory]
+variable [EvalTheory] [KernelTheory] [SlotTheory]
 variable
   {W : Coh} [W.Here] [W.TorComplete]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)

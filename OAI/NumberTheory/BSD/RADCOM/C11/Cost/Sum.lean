@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Statement
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.ProductSystem
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Routing
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
+import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Proof
 
 /-!
 # Mixed charges over a graded product
@@ -151,14 +152,13 @@ variable {C : Sheet} [C.Ab] [C.Length] [C.Complete]
 variable {X : I → C.Ob} {α : Type} [MeasurableSpace α]
 
 public theorem total
-    [CostBound]
     {L : ∀ i, Label (X i).End α} {d : I → Deg C.Cut (Form v)} {p q : Probe v} {l r b : I → α → ℝ}
     (s : ∀ i, CostCert (L i) (d i) p q (l i) (r i) (b i))
     (h : (Deg.wprod
       (fun _ => ⟨1, one_pos⟩)
       (fun i => (d i).comap (Subtype.val : Set.Iic (X i).full → C.Cut))).Ineq 0)
     : 0 ≤ ∑ i, ∫ x, l i x * r i x - p.k q * b i x ^ 2 ∂(L i).law :=
-  sum_limit (fun i => (s i).base) h _ (fun i _ => CostBound.bound (s i))
+  sum_limit (fun i => (s i).base) h _ (fun i _ => Cost.bound (s i))
 
 end
 end OAI.NumberTheory.BSD.RADCOM.C11.Cost

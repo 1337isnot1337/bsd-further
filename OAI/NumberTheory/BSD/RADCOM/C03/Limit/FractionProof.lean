@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.FullOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Reduction
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.EpiKernel
@@ -64,7 +64,7 @@ private theorem red {v w} (p : L.Lines v w) {h : ℝ} (hh : 0 ≤ h) (a : L.BLin
       rw [Place.ker_reduce, Place.power, (v i).incoming_eq_incl hh b]; rfl
     · rw [Place.ker_reduce, Place.power, w.incoming_eq_incl hh a.bundle_tgt]; rfl
 
-private theorem fracs : L.FractionLaws where
+public theorem fractionLaws : L.FractionLaws where
   zero := {
     host := .of_forall fun i => ⟨(W i).tor_zero, ⟨rfl, rfl⟩, Ob.epi_id _⟩
     tor := V.tor_zero
@@ -116,9 +116,5 @@ private theorem fracs : L.FractionLaws where
   red := Ultra.red
 
 end
-
-public theorem fractionTheory : FractionTheory := by
-  intro _ _ _ _ _ _ _ _ _ _ _
-  exact fracs
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Cloth
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.AlgebraTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.Weaver

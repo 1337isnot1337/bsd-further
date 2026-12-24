@@ -9,6 +9,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Interval
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.KD
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Plus
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Service
 
 /-!
 # Escape of positive tail means positive degree on small cuts
@@ -110,7 +112,7 @@ variable (h : TestRF U P X R c)
 variable {T : V.C.Radial} (a : L.Cover (fun i => (X i).tape) T)
 variable (lines : ∀ p : Nat.Primes, L.Lines (fun i => (W i).place p) (V.place p))
 
-variable [V.KD P] [SlotCompletion]
+variable [V.KD P] [SlotTheory]
 include h a lines
 
 theorem no_escape
@@ -121,7 +123,7 @@ theorem no_escape
   have := L.formComplete
   have := L.torComplete
   obtain ⟨b, hb⟩ := h.refRF.bound
-  obtain ⟨F, f, e, _, ker⟩ := SlotCompletion.exists_rf (h.late a lines hb)
+  obtain ⟨F, f, e, _, ker⟩ := (h.late a lines hb).exists_rf
   subst T
   obtain ⟨p, hp⟩ := P.exists_mem
   have t := (h.refRF.full B).const_mul c

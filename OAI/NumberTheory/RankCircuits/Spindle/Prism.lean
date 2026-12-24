@@ -52,7 +52,7 @@ private def prismOfLoom
   c_norm := P.overlap_same_norm
   c_frob := P.overlap_frob
 
-theorem prismAPI : PrismAPI where
+instance prismAPI : PrismAPI where
   fine v J ε h := by
     obtain ⟨P, hP⟩ := Loom.fine v J ε h
     exact ⟨prismOfLoom P, hP⟩

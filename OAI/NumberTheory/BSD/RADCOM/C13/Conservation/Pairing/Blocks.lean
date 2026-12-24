@@ -50,7 +50,7 @@ end Reference
 namespace Flag.Product
 
 variable {T : Tower} {W : Coh} [W.Strict] [W.Linear KB] [W.Metric] [W.TensorCompat]
-variable [T.Laws] [RuleService]
+variable [T.Laws] [Pen.Laws]
 
 open OAI.NumberTheory.HeckeWeil.AR in
 theorem eval_right
@@ -71,11 +71,10 @@ variable {A B : Flag T W} {H : Pen T W.C} {u : Finset ℕ} {Q : HMat ℕ}
 variable (p : B.Product A H) (r : Reference H u Q)
 include p r
 
-omit [RuleService] [W.Strict] [T.Laws] in
+omit [Pen.Laws] [W.Strict] [T.Laws] in
 theorem gleam : Gleam B.F A.supp u := by
   simpa using (Gleam.of_reference r).right p.toProduct p.left.sound p.right
 
-variable [Pen.Laws] [ExpansionService] [EnergyService]
 variable {Y : Tests T W.N} (h : Y.Good)
 include h
 

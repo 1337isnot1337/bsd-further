@@ -35,7 +35,6 @@ theorem spec_anyRect {R : Rect Λ} (hr : R.Valid B sh.axes)
   (h.generic B w).spec_anyRect (h.loc B w hp hd).toUniform (carries_spec sh b p hd)
     (Coh.monoScaleOn_spec p hd b) hr
 
-variable [PairedThm.{u, 1}]
 
 theorem spec_event {e : Event} (he : e.Valid B m.s)
     : (W.place p).spec d (l.obj B w) ((l.net B w).event B m e) = (l.locNet B w p d).event B m e :=

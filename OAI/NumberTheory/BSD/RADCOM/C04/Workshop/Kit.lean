@@ -111,7 +111,7 @@ structure Env (S : Sys M.scale (weight F)) (C : ℝ) (K : NF) where
   le : K ≤ F
 
 namespace Env
-variable {S} {C : ℝ} (E : Env S C K) [Witt.BoxAPI]
+variable {S} {C : ℝ} (E : Env S C K)
 
 abbrev req (d : Dim M) (B : Box) (g : Gal(K/ℚ)) : Request F M :=
   ⟨K, E.ok, (NF.incl E.le).toRingHom.comp g.toAlgHom.toRingHom, d, B⟩
@@ -178,11 +178,11 @@ def project (v : FinPlace F) (K' : NF) (d : Dim M) (w b : ℝ) (z : (tapeDigit v
     : (obj S K' d w).Y v :=
   Ent.pull 0 (Tape.digit K' d (standard w) v.1 b) ((E.t.model v).send z)
 
-omit [Enhanced] [BoxAPI] in
+omit [Enhanced] in
 lemma monotone_project (v K' d w b) : Monotone (E.project v K' d w b) :=
   fun _ _ hz => (quasi_digit ..).pull_mono _ ((E.t.model _).mono hz)
 
-omit [Enhanced] [BoxAPI] in
+omit [Enhanced] in
 lemma project_bot (v K' d w b) : E.project v K' d w b ⊥ = 0 := by
   rw [project, Model.bot, ← anchor_zero, (quasi_digit ..).pull_anchor, anchor_zero]
 
@@ -243,7 +243,7 @@ lemma radial_beta (v : FinPlace F) {w t B}
   rw [E.radial, Workshop.radial]
   rw [← Win.val_le_val]
   rw [E.swing_beta _ _ _ ht hw, E.beta_precise _ _ _ _ ht hw]
-  exact E.monotone_project _ _ _ _ _ (BoxAPI.pull_box_matrix _ _ _ _ _)
+  exact E.monotone_project _ _ _ _ _ (BoxLaws.pull_box_matrix _ _ _ _ _)
 
 lemma radial_beta_deep (v : FinPlace F) {w t} {B B' : Box}
     (hw : Precise v.1 w B t) (hb : B'.band = B.band) (hh : B'.h ≤ B.h)
@@ -262,7 +262,7 @@ lemma radial_beta_deep (v : FinPlace F) {w t} {B B' : Box}
   rw [E.radial, Workshop.radial, ← Win.val_le_val,
     E.swing_beta _ _ _ ht hw, E.beta_precise _ _ _ _ ht hw']
   refine E.monotone_project _ _ _ _ _
-    (BoxAPI.pull_box_deep (E.color v g) (pm K v.1 w A) ?_ w hb hh ht ht')
+    (BoxLaws.pull_box_deep (E.color v g) (pm K v.1 w A) ?_ w hb hh ht ht')
   filter_upwards [pm_spec hA w, hdeep] with i hi hd j k
   rw [← show ∀ x : K, τ x = E.color v g x from hτ]
   exact (hi j k τ).2.trans_le (hd j k)

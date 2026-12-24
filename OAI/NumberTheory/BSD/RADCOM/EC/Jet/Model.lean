@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WidthAPI
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAPI
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Bpf
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.V
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ModelWidth
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Extend
@@ -22,7 +22,7 @@ At good model places, where size agrees with model coordinates.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.LitKernel
 
-open Curve AG Space IsLocalRing
+open Curve Curve.Kernel LitMult AG Space IsLocalRing
 
 section
 variable {E : Curve}
@@ -106,7 +106,6 @@ private theorem unit_of_size
   (v.V_unit _).mpr ((E.width_size_extend v kbI color W hs x).symm.trans h)
 
 theorem decompose_small
-    [WidthKernel]
     {s : Finset ℕ}
     (hW : W.Standard True color) (hL : L.Standard True color) (hM : M.Standard True color)
     (hWs : W.On s) (hLs : L.On s) (hMs : M.On s) (hp : (W - L - M).PosDefOn s)
@@ -120,50 +119,61 @@ theorem decompose_small
   have hu' : Bpf u t :=
     bpf_of_unit v hu ht fun _ => (hb _).imp (unit_of_size v hu) (unit_of_size v ht)
   obtain ⟨a, ha, b, hb, e⟩ :=
-    WidthKernel.bpf (I := kbI.valRestrict v.V) hW hL hM hWs hLs hMs hp hu ht hu' hx
+    width_bpf (I := kbI.valRestrict v.V) hW hL hM hWs hLs hMs hp hu ht hu' hx
   exact ⟨_, _, generic_small v ha, generic_small v hb, by rw [e, map_add, map_mul, map_mul]⟩
 
 end
 
-theorem pencil [WidthKernel] : LitMult.Pencil where
-  cover := by
-    intro E s A L M u v hA hL hM hp hu hv hb
-    filter_upwards [divFilter.eventually_pos, standard hA.allowed, standard hL.allowed,
-      standard hM.allowed, hu,hv,hb] with D hD hAs hLs hMs hu hv hb x hx
-    rw [sub_zero] at hx
-    have hp' := pos_nat hp (pow_pos hD 2)
-    rw [smul_sub, smul_sub] at hp'
-    have h := (bpf_iff_point hu hv).mpr fun y hz => (hb y).resolve_left (· hz)
-    obtain ⟨a, ha, b, hb, e⟩ :=
-      WidthKernel.bpf (I := kbI) hAs hLs hMs (on_nat hA.on _) (on_nat hL.on _) (on_nat hM.on _) hp'
-        hu hv h hx
-    refine ⟨![a,b], fun j => ?_, ?_⟩
-    · rw [dLine, smul_sub]
-      fin_cases j
-      · exact ha
-      · exact hb
-    · rw [Pi.one_apply, one_mul, Fin.sum_univ_two]
-      exact e
-  cover_at := by
-    intro E s A L M u v p w hg _ hA hL hM hp hu hv hb
-    have := hg.smooth_V w
-    filter_upwards [divFilter.eventually_pos, standard hA.allowed, standard hL.allowed,
-      standard hM.allowed, hu,hv,hb] with D hD hAs hLs hMs hu hv hb x hx
-    rw [sub_zero] at hx
-    have hp' := pos_nat hp (pow_pos hD 2)
-    rw [smul_sub, smul_sub] at hp'
-    obtain ⟨a, b, ha, hb, e⟩ :=
-      decompose_small w hAs hLs hMs (on_nat hA.on _) (on_nat hL.on _) (on_nat hM.on _) hp' hu hv hb
-        hx
-    refine ⟨![a,b], fun j => ?_, ?_⟩
-    · rw [dLine, smul_sub]
-      fin_cases j
-      · exact ha
-      · exact hb
-    · rw [Pi.one_apply, one_mul, Fin.sum_univ_two]
-      intro y
-      change (E.dLine D A).size w (x - (u D * a + v D * b)) y ≤ _
-      rw [← e, sub_self, Line.size_zero]
-      exact (Real.exp_pos _).le
+theorem cover {E : Curve} {s : Finset ℕ} {A L M : HMat ℕ} {u v : LitMult E}
+    (hA : A.Width s) (hL : L.Width s) (hM : M.Width s) (hpos : (A - L - M).PosDefOn s)
+    (hu : ∀ᶠ D in divFilter, u D ∈ (E.dLine D L).sects)
+    (hv : ∀ᶠ D in divFilter, v D ∈ (E.dLine D M).sects)
+    (hb : ∀ᶠ D in divFilter, ∀ x : E.world (LR.self KB), u D x ≠ 0 ∨ v D x ≠ 0)
+    : ImgLE A 0 1 ![L,M] ![u,v] := by
+  filter_upwards [divFilter.eventually_pos, standard hA.allowed, standard hL.allowed,
+    standard hM.allowed, hu,hv,hb] with D hD hAs hLs hMs hu hv hb x hx
+  rw [sub_zero] at hx
+  have hp' := pos_nat hpos (pow_pos hD 2)
+  rw [smul_sub, smul_sub] at hp'
+  have h := (bpf_iff_point hu hv).mpr fun y hz => (hb y).resolve_left (· hz)
+  obtain ⟨a, ha, b, hb, e⟩ :=
+    width_bpf (I := kbI) hAs hLs hMs (on_nat hA.on _) (on_nat hL.on _) (on_nat hM.on _) hp'
+      hu hv h hx
+  refine ⟨![a,b], fun j => ?_, ?_⟩
+  · rw [dLine, smul_sub]
+    fin_cases j
+    · exact ha
+    · exact hb
+  · rw [Pi.one_apply, one_mul, Fin.sum_univ_two]
+    exact e
+
+theorem cover_at {E : Curve} {s : Finset ℕ} {A L M : HMat ℕ} {u v : LitMult E} {p : Nat.Primes}
+    {w : Abs (some p)} (hg : E.Good p)
+    (b : ℝ) (hA : A.Width s) (hL : L.Width s) (hM : M.Width s) (hpos : (A - L - M).PosDefOn s)
+    (hu : ∀ᶠ D in divFilter, (E.dLine D L).Small w (u D))
+    (hv : ∀ᶠ D in divFilter, (E.dLine D M).Small w (v D))
+    (hb
+      : ∀ᶠ D in divFilter, ∀ x : E.world (LR.self KB),
+        (E.dLine D L).size w (u D) x = 1 ∨ (E.dLine D M).size w (v D) x = 1)
+    : ImgLEAt w b A 0 1 ![L,M] ![u,v] := by
+  have := hg.smooth_V w
+  filter_upwards [divFilter.eventually_pos, standard hA.allowed, standard hL.allowed,
+    standard hM.allowed, hu,hv,hb] with D hD hAs hLs hMs hu hv hb x hx
+  rw [sub_zero] at hx
+  have hp' := pos_nat hpos (pow_pos hD 2)
+  rw [smul_sub, smul_sub] at hp'
+  obtain ⟨a, b, ha, hb, e⟩ :=
+    decompose_small w hAs hLs hMs (on_nat hA.on _) (on_nat hL.on _) (on_nat hM.on _) hp' hu hv hb
+      hx
+  refine ⟨![a,b], fun j => ?_, ?_⟩
+  · rw [dLine, smul_sub]
+    fin_cases j
+    · exact ha
+    · exact hb
+  · rw [Pi.one_apply, one_mul, Fin.sum_univ_two]
+    intro y
+    change (E.dLine D A).size w (x - (u D * a + v D * b)) y ≤ _
+    rw [← e, sub_self, Line.size_zero]
+    exact (Real.exp_pos _).le
 
 end OAI.NumberTheory.BSD.RADCOM.LitKernel

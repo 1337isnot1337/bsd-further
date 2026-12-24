@@ -110,8 +110,6 @@ lemma domain_meets (hM : M ≤ host v.obj) (z) :
     rfl
   exact fun _ => v.c.kAt_le ..
 
-variable [C08.AlgebraTheory]
-
 lemma beam_le (hT : T.Basic) (i) : v.beam T i ≤ host T.obj * host v.obj := by
   rw [v.peel i, host_mul, ← mul_assoc, ← host_mul]
   exact mul_le_mul' ((hT.diag (v.c.basic i)).diag_le _) le_rfl

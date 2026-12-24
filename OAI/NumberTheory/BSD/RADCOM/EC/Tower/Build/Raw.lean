@@ -85,8 +85,6 @@ private def ev (W : HMat ℕ) : Submodule KB A where
     simp only [Set.mem_ofPred_eq] at *
     exact Eventually.mono hs fun _ h => Submodule.smul_mem _ c h
 
-variable [CubeLaw]
-
 open scoped Classical in
 private def pull (P : QMat ℕ ℕ) : A →ₐ[KB] A :=
   if h : P.Allowed then
@@ -132,7 +130,7 @@ private def raw : Raw (model e) where
   sx _ := rfl
   sz _ := rfl
 
-public lemma exists_raw [UnaryCover] [Curve.WidthRank] (E : Curve) :
+public lemma exists_raw (E : Curve) :
     ∃ T : Tower, T.E = E ∧ Nonempty (Raw T) := by
   have := compatible_nonempty E
   have := total_countable E

@@ -26,7 +26,7 @@ def Rig.flake (R : Rig a) (P : Label E k) (e : ℝ) : Motif E k := {
 
 namespace Stage
 
-variable [JetRowThm] (G : Stage C D a c w) (R : Rig a) (hw : R.B.mass ≤ w) (P : Label E k)
+variable (G : Stage C D a c w) (R : Rig a) (hw : R.B.mass ≤ w) (P : Label E k)
 include hw
 
 private lemma flake_sup {e} (hed : e ≤ R.d) :
@@ -119,8 +119,6 @@ lemma allocate (f : κ → Label E k) (card : Fintype.card κ * R.d = a)
   · unfold u
     rw [add_sub_cancel_left, ← mul_assoc _ _ (deal R.B w), ← mul_div_assoc _ R.d,
       card, div_self G.pos.ne', one_mul]
-
-variable [Koszul] [RowSplitThm] [Curve.PacketFields]
 
 omit hw in
 lemma invoice (f : κ → Label E k) (card : Fintype.card κ * R.d = a)

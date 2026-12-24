@@ -32,8 +32,7 @@ private lemma size_sz_le {r} (v : Abs r) (x) :
 
 private def wallAt (P : Site E) (d : ℕ) := E.thetaDeck d (-(E.points KB P)) (E.sz KB ^ d)
 
-private lemma paid_wallAt [CubeLaw] {P : Site E} {d : ℕ}
-    (hL : 0 < L) (hP : P ∈ E.grid L) (hd : L^2 ∣ d) :
+private lemma paid_wallAt {P : Site E} {d : ℕ} (hL : 0 < L) (hP : P ∈ E.grid L) (hd : L^2 ∣ d) :
     Paid E (fun F => P ∈ E.rational F) (d • E.theta KB) (wallAt P d) (d*szRate E) := by
   have ht : L • (-E.points KB P) = 0 := by
     rw [smul_neg, ← map_nsmul, E.mem_grid.mp hP, map_zero, neg_zero]
@@ -78,8 +77,7 @@ structure Mortar (g L N : ℕ) (b : WallId → Site E) (w : WI) where
 variable {N : ℕ} {w : WI} {b : WallId → Site E}
 
 open scoped Classical in
-lemma mortar_exists [CubeLaw] (hw : WI.Legal (Finset.range g) w)
-    (hL : 0 < L) (hb : ∀ l, b l ∈ E.grid L)
+lemma mortar_exists (hw : WI.Legal (Finset.range g) w) (hL : 0 < L) (hb : ∀ l, b l ∈ E.grid L)
     (d : WallId → ℕ)
     (hd : ∀ l ∈ w.support, L^2 ∣ d l ∧ Even (d l) ∧ (d l:ℝ) = N * (w l / L^2)) :
     Nonempty (Mortar g L N b w) := by

@@ -124,7 +124,7 @@ private lemma capAt_clip {A} (hA : W.Neutral A) (X : W.G.Cut) {q : ℝ} (hq : 0 
       hA.cap_nonpos _ (mul_nonpos_of_nonneg_of_nonpos hq.le h)]
   · rw [max_eq_left h]
 
-variable {L} [W.Scaled] {R : Rotor W G} [R.Law] [R.HasTapes] [C08.StarTheory.{0}]
+variable {L} [W.Scaled] {R : Rotor W G} [R.Law] [R.HasTapes]
 variable {E : Edges ι (Profile G)}
 
 lemma integrate (h : L.Normal R) (hE : E.Lsc) (i : ι) (w) (z : Z G) :

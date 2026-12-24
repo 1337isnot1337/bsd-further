@@ -4,15 +4,10 @@ module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Frame
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Square
 import OAI.NumberTheory.HeckeWeil.Flats.Barrier
-import OAI.NumberTheory.HeckeWeil.Flats.Stamp
 import OAI.NumberTheory.HeckeWeil.Flats.Diag.Close
 import OAI.NumberTheory.HeckeWeil.Flats.Press.Iteration
 import OAI.NumberTheory.HeckeWeil.Flats.Press.Finale
-import OAI.NumberTheory.HeckeWeil.Flats.Press.Geo.Strategy
 import OAI.NumberTheory.HeckeWeil.Flats.Deploy.Result
-import OAI.NumberTheory.HeckeWeil.Flats.Euc.Orientation
-import OAI.NumberTheory.HeckeWeil.Flats.Euc.MeshProof
-import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Proof
 import OAI.NumberTheory.HeckeWeil.Flats.Speed.Box
 import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble
 

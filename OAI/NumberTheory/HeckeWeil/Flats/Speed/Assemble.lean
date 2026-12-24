@@ -9,7 +9,7 @@ import OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble.Compile
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Speed.Assemble
 
-variable [PairAPI] [RadixAPI] {c : Scale}
+variable {c : Scale}
 
 /-- Plug together one stage of advancement -/
 theorem advance
@@ -32,7 +32,6 @@ public theorem speed (large : radixFee (radixD c.M) ≤ c.r0) (boxed : Boxed c) 
 
 open Filter
 
-omit [PairAPI] [RadixAPI] in
 public theorem large (k : ℕ) : Scale.Large k (fun c => radixFee (radixD c.M) ≤ c.r0) := by
   refine Eventually.of_forall fun M =>
     (eventually_ge_atTop (radixFee (radixD M))).mono fun R0 h =>

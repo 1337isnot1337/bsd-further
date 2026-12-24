@@ -140,17 +140,13 @@ theorem card_ballPts (g : GL n ℝ)
   -- Translate `F` by each `g z ∈ g(ℤⁿ)` with `‖g z‖ ≤ R`; these are disjoint inside `closedBall 0 (2R)`.
   let v (z : ballPts g R) : frameLat g := ⟨g.val *ᵥ zv z.val, (frameLat_mem g _).mpr ⟨z.val, rfl⟩⟩
   let f (z : ballPts g R) := v z +ᵥ F
-  have meas z : MeasurableSet (f z) := (ZSpan.fundamentalDomain_measurableSet b).const_vadd _
+  have meas z : NullMeasurableSet (f z) volume :=
+    ((ZSpan.fundamentalDomain_measurableSet b).const_vadd _).nullMeasurableSet
   have vol z : volume (f z) = ENNReal.ofReal |g.val.det| := by rw [measure_vadd, vol_fund]
-  have disj : Pairwise (Function.onFun Disjoint f) := fun z w ne =>
-    Set.disjoint_left.mpr fun p ⟨x, hx, hxp⟩ ⟨y, hy, hyp⟩ => by
-      have eqv : v z = v w :=
-        neg_injective <| ((ZSpan.vadd_mem_fundamentalDomain b (- v z) p).mp
-            (by rw [← hxp, vadd_vadd, neg_add_cancel, zero_vadd]; exact hx)).trans
-          ((ZSpan.vadd_mem_fundamentalDomain b (- v w) p).mp
-            (by rw [← hyp, vadd_vadd, neg_add_cancel, zero_vadd]; exact hy)).symm
-      exact ne (Subtype.ext (zv_injective (by
-        simpa [v, mulVec_mulVec] using congrArg (g⁻¹.val *ᵥ ·) (congrArg Subtype.val eqv))))
+  have inj : Function.Injective v := fun z w eqv => Subtype.ext (zv_injective (by
+    simpa [v, mulVec_mulVec] using congrArg (g⁻¹.val *ᵥ ·) (congrArg Subtype.val eqv)))
+  have disj : Pairwise (Function.onFun (AEDisjoint volume) f) :=
+    (ZSpan.isAddFundamentalDomain' b volume).aedisjoint.comp_of_injective inj
   have sub : (⋃ z, f z) ⊆ Metric.closedBall (0 : n → ℝ) (2 * R) := by
     refine Set.iUnion_subset fun z => ?_
     rintro _ ⟨y, hy, rfl⟩
@@ -158,7 +154,7 @@ theorem card_ballPts (g : GL n ℝ)
     simpa [Metric.mem_closedBall, dist_zero_right, v, two_mul] using
       (norm_add_le _ _).trans (add_le_add z.property (hy'.trans hR))
   have bound := measure_mono (μ := volume) sub
-  rw [measure_iUnion disj meas, tsum_fintype, Real.volume_pi_closedBall 0 (by linarith),
+  rw [measure_iUnion₀ disj meas, tsum_fintype, Real.volume_pi_closedBall 0 (by linarith),
       show 2 * (2 * R) = 4 * R by ring]
     at bound
   simp only [vol, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at bound

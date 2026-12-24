@@ -62,7 +62,7 @@ private lemma lim_indep {Ω : Type} {l : Filter Ω} [l.NeBot] {L : Ω → Type*}
 namespace Stage
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
-variable [JetRowThm] [GeometryAPI]
+variable [GeometryAPI]
 variable (G : Stage C D a c w) (R : Rig a) (hw : R.outer.mass ≤ w)
 include hw
 

@@ -57,7 +57,7 @@ structure Build (a : L.Cover (l.raw F) Y) : Prop where
 variable (l)
 
 theorem build [L.Here] [C.i.Here] [FreeUl U] [W.Scaled] [D.Scaled]
-    [W.TorComplete] [D.TorComplete] [HatTheory] [C08.CoreTheory]
+    [W.TorComplete] [D.TorComplete] [HatTheory]
     [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] [RawTheory.{u}] [RFUITheory.{u}]
     (h : F.Ready C.R) :
     ∃ Y, ∃ a : L.Cover (l.raw F) Y, Build a := by

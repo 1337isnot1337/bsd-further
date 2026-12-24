@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Slide.Setup
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.BoxCopy
+import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Down.March
 import OAI.NumberTheory.BSD.RADCOM.C02.Fan.Content
 
 /-!
@@ -206,7 +207,7 @@ lemma transfer (h : a.Stock D σ V 0 x (v+w)) (hx : Has V (post D p w x)) :
 end
 
 /-- From stock one can acquire a fresh copy, keeping the whole purse. -/
-lemma copy [BoxCopyAPI] (h : a.Stock D σ V w x v)
+lemma copy (h : a.Stock D σ V w x v)
     (ha : a.Valid) (dvd : p.val ^ a.m ∣ a.side) (hv : a.Ahead v)
     (hx : Fits (2 * a.wide) x) (w') (ew : w' - w = v) :
     V + haze (post D p w' x) ≤ V + cash (a.tariff K v) := by
@@ -214,7 +215,7 @@ lemma copy [BoxCopyAPI] (h : a.Stock D σ V w x v)
   intro b hb
   have hd : p.val ^ a.m ∣ 2 * a.wide :=
     dvd_mul_of_dvd_right (dvd.trans ha.dvd) _
-  obtain ⟨k, hk⟩ := boxCopy D.frm σ hd (a.isShell p) w w'
+  obtain ⟨k, hk⟩ := Down.boxCopy D.frm σ hd (a.isShell p) w w'
     (a.outskirts_licit p v) (a.window_licit v) (sub_pos.mpr hb)
   apply ((h.ax k).add h.br).purchase
   have g := hk x hx

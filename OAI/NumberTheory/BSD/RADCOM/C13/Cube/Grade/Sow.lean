@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Main
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
+import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Form
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Over
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Range
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Base
@@ -64,13 +66,13 @@ private abbrev tgt : Target (s.bank u k safe) where
   signed _ _ := SignedTag.plus _
 
 include safe in
-public theorem qualified [Pen.Laws] [PhaseV.ProfileTheory] [FormTheory] [ComparisonTheory]
-    [Calibration.PixelService]
+public theorem qualified [Pen.Laws] [PhaseV.ProfileTheory] [VMark.JointTheory]
+    [VMark.PECTheory] [Coh.MarkerAPI] [Coh.HJetAPI] [Eul.GramTheory]
     : Calibration.Calibrated s.P s.Q'.g s.m s.ta s.tw (s.cut τ e L) (s.profilePrefix (u.f k))
       (s.profilePrefix (u.f (k + 1))) ε (quat (u.q k)) := by
   let x := s.tgt u k safe τ
   let D := tail s.p s.ta s.tw
-  have law := FormTheory.form x
+  have law := x.form
   have hd : D ⊆ x.F.dom := x.dom.symm ▸ safe.event_tail s.ok.spread τ
   refine ⟨law.pixel.over hd, ?_⟩
   intro a w ha hw i

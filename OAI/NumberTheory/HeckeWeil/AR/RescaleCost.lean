@@ -86,7 +86,7 @@ lemma arithmetic_cost [BTCone X] [∀ v, WBT (Y v)] (H : Arithmetic ν R h) :
 
 end Rescale
 
-theorem rescaleAPI : RescaleAPI where
+instance rescaleAPI : RescaleAPI where
   arithmetic := fun c => fun H => Rescale.arithmetic_cost c H
 
 end OAI.NumberTheory.HeckeWeil.AR

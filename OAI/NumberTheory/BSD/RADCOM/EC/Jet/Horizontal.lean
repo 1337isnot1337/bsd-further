@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
-public import OAI.NumberTheory.BSD.RADCOM.EC.RR.API
+public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.LitAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Model
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WallSize
@@ -58,7 +58,6 @@ private theorem theta_unit
 
 /-- Eventually the two walls have unit size between them. -/
 private theorem wall_unit
-    [CubeLaw]
     (hv : v.Integral True (fun _ => a) color)
     {P Q : (a.curve E).Point KB}
     (hP : P ∈ (a.curve E).dyadic) (hQ : Q ∈ (a.curve E).dyadic) (hne : P ≠ Q)
@@ -113,8 +112,7 @@ private theorem sends_matched
     Hom.sum_apply]
   exact Finset.sum_congr rfl fun i hi => by rw [comp_apply, comp_apply, he i hi]
 
-public theorem wallGeometry [CubeLaw] [RR] [DivLES] [Arithmetic] [LitMult.Pencil]
-    : WallGeometry where
+public theorem wallGeometry [Arithmetic] : WallGeometry where
   imgLE_matched := by
     intro E A s t a v P g r d ht hc hv hvt hne hP hg hm hr hd hk hA _ hp
     have : Nonempty t := by
@@ -145,7 +143,7 @@ public theorem wallGeometry [CubeLaw] [RR] [DivLES] [Arithmetic] [LitMult.Pencil
     intro E A s a v P r p w b hp hv hvs _ hP hne hr hA hpd
     have ht (i) : IsOfFinAddOrder (P i) := (a.curve E).dyadic_le_tors (hP i)
     have hL (i) := (Mult.wall hv hvs (ht i) (hr i)).width
-    refine fin_to_bool (LitMult.Pencil.cover_at hp b hA.toWidth (hL false) (hL true) hpd.pd ?_ ?_
+    refine fin_to_bool (LitKernel.cover_at hp b hA.toWidth (hL false) (hL true) hpd.pd ?_ ?_
       (wall_unit hp w hv (hP false) (hP true) hne (hr false) (hr true)))
     · exact (eventually_wall_small E hv (ht false) (hr false)).mono fun _ h => h w
     · exact (eventually_wall_small E hv (ht true) (hr true)).mono fun _ h => h w

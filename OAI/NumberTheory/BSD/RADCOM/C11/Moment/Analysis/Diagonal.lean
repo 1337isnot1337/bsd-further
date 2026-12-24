@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TailUI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Cross
+import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Proof
 
 noncomputable section
 
@@ -196,7 +197,7 @@ variable
   [∀ i, RankLat (M i)]
   {raw : ∀ i, Deg (M i) ℝ} (sys : T.Assay u d e E raw)
 
-variable [FreeUl u] [CostBound]
+variable [FreeUl u]
 include sys h
 
 /--
@@ -243,7 +244,7 @@ private theorem run {rate base : ℝ} (lt : rate < 1) (cap : Cap T E rate base)
   -- Apply the cost inequality.
   intro l2
   rw [← law] at l2 ⊢
-  exact CostBound.bound (certificate lim.base host score l2) (cross lim _ _ tight)
+  exact Cost.bound (certificate lim.base host score l2) (cross lim _ _ tight)
 
 public theorem outcome [Nonempty α] : T.Outcome E := by
   -- First pass.

@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Gauss
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Four
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The Poincaré line and cube identities
@@ -9,8 +11,7 @@ Over an arbitrary smooth base. We use Picard classes for identities;
 rigidifying gives coherent identifications (see `Width.Canon`).
 Sign convention: θ(x+y) = θ(x) + θ(y) + P(x,y).
 
-* `OAI.NumberTheory.BSD.RADCOM.CubeLaw`: additivity in Pic of P(x,-), service by #23.
-* `E.pic_poincare_*`: bilinearity.
+* `E.pic_poincare_*`: bilinearity, from the theorem of the cube.
 * `E.pic_theta_*`: quadraticity.
 -/
 
@@ -77,21 +78,19 @@ theorem pic_theta_neg : (-x).pic (E.theta A).pic = x.pic (E.theta A).pic := by
   have hn : -x = x ≫ (-1 : Rot E A).hom := Hom.ext _ _ fun _ => (Rot.neg_one_hom_apply _).symm
   rw [hn, comp_pic, Rot.pic_theta]
 
-end Curve
-
-/-- The theorem of the cube, in bilinearity form. -/
-class CubeLaw : Prop where
-  pic_add_right (E : Curve) {A : Type} [CommRing A] [E.Smooth A] {Y : Space A} (x y z : Y ⟶ E.X A)
-    : (E.poincare x (y + z)).pic = (E.poincare x y).pic + (E.poincare x z).pic
-
-namespace Curve
-
-variable [CubeLaw]
 variable (x y z : Y ⟶ E.X A)
 
+/-- The theorem of the cube, in bilinearity form. -/
 theorem pic_poincare_add_right
-    : (E.poincare x (y + z)).pic = (E.poincare x y).pic + (E.poincare x z).pic :=
-  CubeLaw.pic_add_right ..
+    : (E.poincare x (y + z)).pic = (E.poincare x y).pic + (E.poincare x z).pic := by
+  have h := Curve.Triple.four_walls x y z
+  have h₁ := Curve.Triple.four_walls x y 0
+  have h₂ := Curve.Triple.four_walls x z 0
+  have h₃ := Curve.Triple.four_walls y z 0
+  dsimp only at h h₁ h₂ h₃
+  simp only [add_zero, sub_zero, Curve.pic_theta_zero] at h₁ h₂ h₃
+  rw [E.pic_poincare, E.pic_poincare, E.pic_poincare, ← add_assoc x]
+  linear_combination (norm := abel) h₁ + h₂ + h₃ - h
 
 theorem pic_poincare_add_left
     : (E.poincare (x + y) z).pic = (E.poincare x z).pic + (E.poincare y z).pic := by

@@ -44,10 +44,4 @@ structure SurfLaw (P : GaugeOp W (Fin 2)) : Prop where
       let V := P.sec a w (L.pull (path a w)) (qval B w) T
       U ≤ V ∧ (BinPos (B - outer (perp w)) → U = V)
 
-class SecService : Prop where
-  sec {C : Sheet} [C.Linear KB] {W : C.Ob} {I : Type} [Fintype I] (P : GaugeOp W I) : P.SecLaw
-  surf {C : Sheet} [C.Linear KB] {W : C.Ob} (P : GaugeOp W (Fin 2)) : P.SurfLaw
-
--- Reindex/product proved privately for compatibility theorem.
-
 end OAI.NumberTheory.BSD.RADCOM.C11.GaugeOp

@@ -97,7 +97,6 @@ private lemma pack_rank {I : Finset (h.curve T.E).dyadic} (hne : I.Nonempty)
   · obtain ⟨i, hi⟩ := hne
     exact (Finset.inf'_le _ hi).trans (r.nested_rect.bound le_rfl).2
 
-variable [PairedThm.{0, 1}]
 
 private lemma cone_bound :
     (obj v k A C).codim (coneIdx v k p A C x.b) / k.unit p ≤
@@ -139,7 +138,7 @@ private lemma comap_sup {D : Sheet} {f : D.Arr} (iso : f.Iso) {ι : Type*}
   | empty => simpa using iso.mono.ker
   | @insert i s hi ih => rw [Finset.sup_insert, Finset.sup_insert, iso.epi.comap_sup, ih]
 
-variable [Coh.HorizontalAPI] [PairedThm.{0, 1}]
+variable [Coh.HorizontalAPI]
 
 /-- Approximate clearance from through-box rectangles. -/
 lemma almostCheap (S : Session v p K) (f : Split p A C)

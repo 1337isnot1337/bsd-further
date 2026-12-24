@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Close.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Provider
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Response
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Beta
-public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Request
+public import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceStep
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Rich
@@ -17,14 +17,7 @@ import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterLinear
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.RoomLinear
-import OAI.NumberTheory.BSD.RADCOM.C10.Wing.Decouple
-import OAI.NumberTheory.BSD.RADCOM.C10.First.Service
-import OAI.NumberTheory.BSD.RADCOM.C10.First.Lift
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Return
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
-import OAI.NumberTheory.BSD.RADCOM.C10.Var.Proof
 import OAI.NumberTheory.BSD.RADCOM.C10.Site.Proof
-import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Product
 import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
@@ -37,14 +30,14 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag Filter C11 Variation
 
 private theorem record
-    [StageA.GoodStep]
+    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
     (C N : Sheet) [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB] [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact]
     [N.Length] [N.Complete] [N.ProductLength] [N.Linear KB] [N.Compatible KB] [C.Catalytic]
     (hp : HasPerm N) (hg : GridRich N)
     (β : Beta) (G : Guard C) (h : ∀ ε > 0, StageA.Request C N β ε G)
     : ∃ A : ℕ → StageA C, StageA.ValidSeq β atTop A ∧ ∀ n, G.Holds (A n).raw := by
-  obtain ⟨K, γ, hK, hγ, hget⟩ := StageA.GoodStep.exists_stage C N hp hg
+  obtain ⟨K, γ, hK, hγ, hget⟩ := StageA.exists_stage C N hp hg
   obtain ⟨ε, _, hε, hsmall⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
   choose A grow val gd using fun n => hget (hε n) (h _ (hε n)) n
   exact ⟨
@@ -60,22 +53,15 @@ public theorem spine
     [Coh.ChartTheory]
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
     [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
-    [Transfer.IntervalTheorems] [BareTheory.{1}] (matcher : Matcher)
-    [StageA.GoodStep] [GridRich.Service.{0}]
+    [BareTheory.{1}] (matcher : Matcher)
+    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+    [GridRich.Service.{0}]
     : Spine := by
   constructor
   intro W V _ _ _ _ _ hp Uj _ J _ δ _ _ G _ a r _ _
 
   have := Room.limitLaw r
   have := r.limit.fullScale
-  have := Wing.rotorLaw r.limit
-  have := firstVar r.limit
-  have := Stage.wingReturn r.limit
-  have := wingLift (s := r.limit)
-  have := recoveryLaw r.limit
-  have := endpointLaw r.limit
-  have := Stage.posReturn r.limit
-  have := var_law r.limit
   have sites := Isle.provideSites r.limit
 
   -- Choose one joint system for the lens and all finite programs, then close the batches.
@@ -105,7 +91,7 @@ public theorem spine
       ι, U, W, V, D, F := δ.toStrong, L, G, N := r.limit.N,
       Φ, ext, S, r := u, external := hext, law := slots, seated := seat }
     have gate : S.Gateway r.limit.beta gd :=
-      @Engine.gateway _ _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
+      @Engine.gateway _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
         (inferInstanceAs (r.limit.N.Linear KB)) (inferInstanceAs (Φ.Linear KB)) r.Φ
         (inferInstanceAs r.Φ.Optimal) M ready _
     let g : Gallery Φ := ⟨d, S, E, hd, slots, nat, run, gate.split⟩

@@ -25,7 +25,7 @@ open Ends Filter Topology
 variable
   {C D R Λ : Type} [Fintype C] [Fintype D] [Fintype R] [Nonempty R] [Fintype Λ]
   {a : D ↪ C} {y : Φ.Link} {p : Λ → R × Bool ≃ D} {w : Λ → ℝ}
-variable [s.Law] [s.CostLimit]
+variable [s.Law]
 
 theorem jointSlope_mass (x : QCol (R × Bool)) : (g.jointSlope x).mass = (g.d.joint R).mass 0 :=
   ((g.hinge_joint R).slope_mass x).trans (g.mass_joint R)
@@ -44,7 +44,7 @@ theorem quad_driver_zero (x : QCol D)
   simp only [Site.driver, HMat.zero_select, Assembly.sum_quad, HMat.smul_quad, HMat.pull_quad,
     g.jointSlope_moment]
 
-theorem hinge_blend [s.EndpointLaw] {v : Λ → Ends (g.Tpl C y)} (hv : g.d.Blend a p w v)
+theorem hinge_blend {v : Λ → Ends (g.Tpl C y)} (hv : g.d.Blend a p w v)
     : g.Hinge a y (mix v) (g.d.driver p w 0) :=
   ⟨hv.le g.laws, (hv.profile g.laws).near.self_of_nhds⟩
 
@@ -52,22 +52,20 @@ namespace Paint
 variable {g} {e} (h : g.Paint a y p w e)
 include h
 
-omit [s.CostLimit] in
 theorem nonneg (i) : 0 ≤ w i := by obtain ⟨_, hv, rfl⟩ := h; exact hv.nonneg g.laws i
 
-omit [s.CostLimit] in
 theorem ratio_nonneg (i) : 0 ≤ g.d.ratio R (w i) := by
   obtain ⟨_, hv, rfl⟩ := h; exact (hv.lane i).ratio_nonneg g.laws
 
-omit [s.Law] [s.CostLimit] in
+omit [s.Law] in
 theorem shows_lo : g.Shows C y e.lo := by obtain ⟨_, _, rfl⟩ := h; exact g.shows ..
 
-omit [s.Law] [s.CostLimit] in
+omit [s.Law] in
 theorem shows_hi : g.Shows C y e.hi := by obtain ⟨_, _, rfl⟩ := h; exact g.shows ..
 
 variable [Nonempty C]
 
-omit [s.Law] [s.CostLimit] in
+omit [s.Law] in
 theorem valid : e.Valid (g.host C y).full := by
   obtain ⟨_, hv, rfl⟩ := h
   exact g.valid_ends y (hv.le g.laws)
@@ -75,12 +73,9 @@ theorem valid : e.Valid (g.host C y).full := by
 variable [Nonempty D]
 local notation "σ" => g.slope a y e
 
-omit [s.CostLimit] in
 theorem mass : e.mass = ∑ i, w i := by
   obtain ⟨_, hv, rfl⟩ := h
   exact (g.mass_ends a y _).trans (hv.mass g.laws)
-
-variable [s.EndpointLaw]
 
 theorem lower (x) : (σ x).Lower 0 := by obtain ⟨_, hv, rfl⟩ := h; exact (g.hinge_blend hv).lower x
 

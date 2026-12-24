@@ -138,8 +138,7 @@ include v
 lemma turn_cost [SlotTheory] {E : Set ℍ} (he : MeasurableSet E) :
     c.rate F B (c.maskEvent (turn ⁻¹' E)) ≤
       .ofReal (W.d (F.fam.S B B.mass) / F.fam.ρ) := by
-  let := provideDecoder
-  rw [rate, ← mask, ← (Decoder.decoded h.good).ker_proj (h.measurable_turn he)]
+  rw [rate, ← mask, ← h.good.decoded.ker_proj (h.measurable_turn he)]
   exact EReal.toENNReal_le_toENNReal (integral_bound v (h.integral he))
 
 private lemma level (Q : Profile G) (s : ℝ) (hs : s ∈ Icc 0 B.h) :

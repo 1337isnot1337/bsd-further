@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.BeamService
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Paired
 import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Beam.Dual
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetSpec
@@ -148,7 +147,6 @@ theorem matched (w : ℝ) (r : Nat.Primes) (hd : 0 ≤ d)
     rw [bar_perp hx, dom.spec_red_full_mul hd (h.bundle_S w), ← v.red_mul_red]
     exact (Ob.perp_full_mul _ (dom.spec_le hd)).symm
 
-variable [PairedThm.{0, 1}]
 
 theorem bar_cut (w : ℝ) (hr : r ∈ Ps) (hd : 0 ≤ d)
     : (W.place r).bar d (l.obj B w) (cut l j B b e w)
@@ -191,7 +189,7 @@ end Setup
 open Mix
 
 /-- Existence of thin cones, costing at most C*b per ambient rank at mass. -/
-public theorem exists_beam [BackAPI] [Duo.API] [PairedThm.{0, 1}]
+public theorem exists_beam [BackAPI] [Duo.API]
     {T : Tower} {W : Coh} [W.Zonal]
     {a : ℕ} {M : Mix T W a} {Ps : GoodSet} {p q : Nat.Primes} {k : Bank W T.E} {C : ℝ} {c : ℚ}
     {i : Fin a} {x : Post a} {b : ℚ} {B : Box}

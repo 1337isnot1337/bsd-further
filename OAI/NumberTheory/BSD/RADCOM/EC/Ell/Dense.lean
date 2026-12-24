@@ -6,7 +6,7 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.DenseSpec
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.ChartDense
-import Mathlib.RingTheory.SimpleModule.Basic
+import OAI.NumberTheory.RankCircuits.Spanning
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Kummer
 
 /-!
@@ -25,6 +25,9 @@ open AG CategoryTheory AG.Space IsLocalRing
 
 variable {A B : Type} [CommRing A] [CommRing B]
 
+open Matrix in
+/-- Rows with full rank after reduction contain a square matrix with nonzero reduced determinant.
+It is invertible over `A`, so it stays invertible after base change. -/
 private theorem lift_rank
     [IsLocalRing A]
     {ι : Type} [Fintype ι]
@@ -34,39 +37,16 @@ private theorem lift_rank
     (i : ι)
     : b i = 0 := by
   classical
-  let := φ.toAlgebra
-  let f : (ι → A) →ₗ[A] B := {
-    toFun := fun v => ∑ i, b i * φ (v i)
-    map_add' := by simp [mul_add, Finset.sum_add_distrib]
-    map_smul' := by
-      intro a v
-      change _ = φ a * _
-      rw [Finset.mul_sum]
-      simp only [Pi.smul_apply, smul_eq_mul, map_mul]
-      exact Finset.sum_congr rfl fun i _ => mul_left_comm ..
-  }
-  rcases IsCoatomic.eq_top_or_exists_le_coatom f.ker with h | ⟨M, hM, hle⟩
-  · have e := DFunLike.congr_fun (LinearMap.ker_eq_top.mp h) (Pi.single i 1)
-    simpa [f, Pi.single_apply, apply_ite φ] using e
-  obtain ⟨I, hI, ⟨e⟩⟩ := isSimpleModule_iff_quot_maximal.mp (isSimpleModule_iff_isCoatom.mpr hM)
-  obtain rfl := eq_maximalIdeal hI
-  let g : (ι → A) →ₗ[A] ResidueField A := e.toLinearMap.comp M.mkQ
-  let c := fun i => g (Pi.single i 1)
-  have hg (v : ι → A) : g v = ∑ i, c i * residue A (v i) := by
-    conv => lhs; rw [← Finset.univ_sum_single v, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [show Pi.single i (v i) = v i • (Pi.single i (1 : A) : ι → A) by ext; simp [Pi.single_apply],
-      map_smul, Algebra.smul_def, mul_comm]
-    rfl
-  have hc : ∀ i, c i = 0 := by
-    refine hx _ fun j => ?_
-    rw [← hg]
-    have : M.mkQ (x j) = 0 := (Submodule.Quotient.mk_eq_zero _).mpr (hle (hb j))
-    change e (M.mkQ (x j)) = 0
-    rw [this, map_zero]
-  obtain ⟨v, hv⟩ := (show Function.Surjective g from e.surjective.comp M.mkQ_surjective) 1
-  rw [hg] at hv
-  simp [hc] at hv
+  obtain ⟨s, hs⟩ := RankCircuits.exists_det_ne_zero (fun j i => residue A (x j i))
+    fun c hc => funext (hx c hc)
+  let M : Matrix ι ι A := .of fun k => x (s k)
+  have hM : IsUnit M.det := by
+    rw [← residue_ne_zero_iff_isUnit, RingHom.map_det]
+    exact hs
+  have hu : IsUnit (φ.mapMatrix M) := (M.isUnit_iff_isUnit_det.mpr hM).map φ.mapMatrix
+  have hz : φ.mapMatrix M *ᵥ b = 0 := funext fun k => by
+    simpa [M, mulVec, dotProduct, mul_comm] using hb (s k)
+  exact congrFun (mulVec_injective_of_isUnit hu (hz.trans (mulVec_zero _).symm)) i
 
 variable {E : Curve} {J : Type*} {F : Type} [Field F]
 

@@ -125,25 +125,3 @@ theorem const_blink {A B f} (ha : Z.Bundle A) (hb : Z.Bundle B) (hf : f :ₒ A �
 end Const
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
-
-namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
-open Sheet
-universe u
-
-/-- Service to construct diagonal extensions. -/
-class DiagTheory : Prop where
-  nonempty {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
-    {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core]
-    (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) :
-    Nonempty (L.Diag F)
-
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
-    {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core] [DiagTheory.{u}]
-
-def diag (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) : L.Diag F :=
-  (DiagTheory.nonempty L F).some
-
-def const (L : Limit U (fun _ => Z) V) : L.Const :=
-  L.diag _
-
-end OAI.NumberTheory.BSD.RADCOM.Coh.Limit

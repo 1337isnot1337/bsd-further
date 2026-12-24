@@ -54,7 +54,7 @@ namespace Model
 variable {p : Nat.Primes} {M : WeightPlan}
 variable {G : Geo M.scale} [GroupLaw G] [EA G] (m : Model p G)
 variable {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
-variable (d : Dim M) (N : Modulus) [BoxAPI]
+variable (d : Dim M) (N : Modulus)
 
 /-- Lower bound on length of a joint observation, at one duration. -/
 private def Lower {ι : Type} (σ : ι → FinEmb F p) (I : ι → Band) (h r t : ℝ) : Prop :=
@@ -150,7 +150,7 @@ lemma len_beta (σ : FinEmb F p) (d : Dim M) {B : Box} (hw : B.h * lg p ≤ N.wi
     ?_ B.h_nonneg hw ht _ (m.beta_nonneg ..) (by simp)
   intro h hh b u hu hp x hx
   refine le_trans ?_ (PosLat.len_mono (hx ()))
-  rw [BoxAPI.len_box σ d hu (hp ()), Box.mass, Band.h_box_of_nonneg _ hh, Band.band_box]
+  rw [BoxLaws.len_box d _ σ hu (hp ()), Box.mass, Band.h_box_of_nonneg _ hh, Band.band_box]
   exact le_of_eq (by ring)
 
 /-- Joint length lower bound for period partitions. -/
@@ -166,7 +166,7 @@ lemma len_beta_period (hu : Unram F p) (v : FinEmb F p)
     (fun i => f i.2) _ ?_ hh hw ht z hz (fun i => hb i.1 i.2)
   intro h' hh' b u hu' hp x hx
   rw [mul_assoc (d.ratio * _), mul_comm (lg p)]
-  exact BoxAPI.len_period hu v hh' hf hu' (fun i => hp (1,i)) (fun g i => hx (g,i))
+  exact BoxLaws.len_period hu v hh' hf hu' (fun i => hp (1,i)) (fun g i => hx (g,i))
 
 end Model
 end OAI.NumberTheory.BSD.RADCOM.Tape

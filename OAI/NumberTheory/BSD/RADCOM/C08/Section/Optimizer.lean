@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Mesh
@@ -16,6 +16,8 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Hard
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
 
 /-!
 # Extremal optimizers are codes
@@ -57,7 +59,7 @@ private lemma bot_opt (n : W.Neutral A) (hp : p.Nonneg) (hw : w ≤ 0) :
 
 /-- To get code closure for both extremal optimizers, it suffices
 to prove cancellation at positive differentiability widths. -/
-lemma Core.code_of_cancel [R.ActionRules] (hx : R.action.Core A X) (hp : p.Nonneg)
+lemma Core.code_of_cancel [R.Law] (hx : R.action.Core A X) (hp : p.Nonneg)
     (hc : ∀ i, R.action.Core A (p.tgt i))
     (cancel : ∀ w : ℝ, 0 < w → DifferentiableAt ℝ (((W.D A).restrict (· ≤ X)).P p) w →
       ∀ x : Z G → W.G.Cut,
@@ -116,7 +118,7 @@ private lemma two_small {a b : ℝ} (h : a < b) (M N : ℝ) :
   exact (pos.and ((t.eventually (ge_mem_nhds hσ)).and (l.eventually (ge_mem_nhds e)))).exists
 
 variable
-  [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes]
+  [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes]
   [R.action.PScaling]
 
 /-- Hard optimizer: spectator is a tape of the optimizer's width. The
@@ -242,7 +244,7 @@ lemma MeshApprox.compare [Φ.PScaling] (hx : Φ.Code A X) (hp : p.Nonneg)
   linear_combination o + ew + ep + em + sort + z.R*t*tri
 
 variable
-  [C08.CoreTheory] [C08.SectionTheory] [TensorPressureTheory] [C09.SoftHard.Service.{0}] [W.Scaled]
+  [TensorPressureTheory] [C09.SoftHard.Service.{0}] [W.Scaled]
   [R.Law] [R.HasTapes] [R.action.PScaling]
 
 /-- Soft optimizer: spectator is the mesh product; approximating core
@@ -297,13 +299,12 @@ end OAI.NumberTheory.BSD.RADCOM.CoreAction
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
-public theorem optimizerTheory
-    [TensorPressureTheory] [CoreTheory] [SectionTheory] [C09.SoftHard.Service.{0}]
-    : OptimizerTheory where
-  optimal R := by
-    intro _ _
-    let scaling := CoreAction.mesh_scaling R
-    exact { toPScaling := scaling
-            upper := fun ha hb l _ _ hp hc t => ha.interval_upper hb l hp hc t }
+attribute [local instance] tensorPressureTheory C09.SoftHard.service
+
+public instance optimal {W : Coh} [W.Core] [W.Scaled] {G : QGroup} (R : Rotor W G)
+    [R.Law] [R.HasTapes] : R.action.Optimal :=
+  let scaling := CoreAction.mesh_scaling R
+  { toPScaling := scaling
+    upper := fun ha hb l _ _ hp hc t => ha.interval_upper hb l hp hc t }
 
 end OAI.NumberTheory.BSD.RADCOM.C08

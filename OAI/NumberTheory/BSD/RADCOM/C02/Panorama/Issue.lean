@@ -97,7 +97,7 @@ private lemma offer (o : Office A P)
     rw [o.h]
     exact hy.h
 
-variable {J : Type} [Fintype J] {N : J → Finset Base} [BoxCopyAPI]
+variable {J : Type} [Fintype J] {N : J → Finset Base}
 
 omit [DigitAPI] [BranchAPI] [WAPI] [Nonempty I] in
 private lemma sum_price (o : Office A P) (σ : F →+* K)

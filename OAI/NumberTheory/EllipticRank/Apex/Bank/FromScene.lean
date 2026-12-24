@@ -17,7 +17,7 @@ open Virtual Aero Aero.Inner
 open OAI.NumberTheory.BSD.RADCOM Rostrum.Winery
 
 /-- Build costs with Bank arenas at every finite place. -/
-theorem from_table [TPM.Buckets] {K : Type} [Field K] [NumberField K]
+theorem from_table {K : Type} [Field K] [NumberField K]
     {D : Rostrum.Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+} (T : TPM.Table B u) :
     ∃ C : XCfg.Costs D.S K, ∀ (p : Nat.Primes) (v : FinEmb K p),
       ∃ R : XArena C v, Bank R := by

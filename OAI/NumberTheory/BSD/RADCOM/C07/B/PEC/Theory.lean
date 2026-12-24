@@ -15,7 +15,7 @@ set_option linter.unusedSectionVars false
 
 variable
   [JointTheory] [Coh.MarkerAPI] [LoomTheory] [Coh.HJetAPI] [Coh.HWallsAPI] [Tower.BaseMultAPI]
-  [LitMult.Arithmetic] [Pen.Laws] [PairedThm.{0, 1}]
+  [LitMult.Arithmetic] [Pen.Laws]
 
 namespace Setup
 variable

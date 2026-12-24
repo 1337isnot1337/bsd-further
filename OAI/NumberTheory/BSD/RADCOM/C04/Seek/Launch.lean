@@ -28,9 +28,4 @@ structure Play.Starts (s : Play E g) (p : Plan s.toStage) (ε : ℝ) : Prop wher
       → ∃ t, Search.Input s.j p.atlas (canonLift s.G) z (s.price z) (s.peak (p.deck s.j) z) t
   height : s.B.ht (s.peak (p.deck s.j) 0) ≤ ↑(ε * s.weight Finset.univ : ℝ)
 
-class Launch : Prop where
-  prepare
-    {E : Curve} {g} (s : Stage E g) (basic : s.Basic) (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j)
-    : ∃ p : Plan s, ∀ j, (s.play j).Ready → (s.play j).Starts p (ε j)
-
 end OAI.NumberTheory.BSD.RADCOM.Find

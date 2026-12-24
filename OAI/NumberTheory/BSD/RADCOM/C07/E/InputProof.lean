@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Input
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Hermite
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Dense
@@ -198,7 +198,7 @@ lemma fusion_of_nonpos (g : R.Germ) (w : ℝ) (hw : w ≤ 0)
   refine tendsto_const_nhds.congr fun i => ?_
   rw [h.toValid.twoGap_zero _ _ (mul_nonneg hB (pWeight_pos _).le) hw, zero_div]
 
-variable [LocalTheory] [W.TorComplete] [SlotTheory]
+variable [W.TorComplete] [SlotTheory]
 
 lemma fusion (g : R.Germ) (w : ℝ) (I : Band) {U : Set (Z G)} (hU : MeasurableSet U)
     {a t r B b : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (hr : 0 ≤ r)
@@ -269,7 +269,7 @@ lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
 
 end Prefull
 
-public theorem inputThm [KernelTheory] [LocalTheory] [SlotTheory] [ST.UpgradeService]
+public theorem inputThm [KernelTheory] [SlotTheory] [ST.UpgradeService]
     : InputThm where
   input h := h.supply
 

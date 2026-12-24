@@ -3,13 +3,12 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Direction
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Supported
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Thick
-public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.WidthAPI
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
 
 /-!
 # Axis directions and wall cutting
 
-Also provides service WidthKernel.
+Also the kernel lemmas `width_bpf` and `width_triangle` for widths.
 -/
 
 @[expose] public section
@@ -132,16 +131,33 @@ theorem thick_zAt
   intro S x
   simpa only [Hom.comap_apply, zAt_eq_zero] using hz x
 
-theorem widthKernel [RR] [CubeLaw] [DivLES] : WidthKernel where
-  bpf := by
-    intro E A _ _ I _ _ _ T L M hT hL hM hs hLs hMs hpos u v x hu hv hb hx
-    rw [E.width_sub I hL, E.width_sub I hM]
-    exact Supported.bpf (.standard hT hs) (.standard hL hLs) (.standard hM hMs) hpos hu hv hb hx
-  triangle := by
-    intro E A _ _ _ I ι c s T L M hT hL hM hs hLs hMs hpos hLn hMn u v x hu hv hx d i j hij _ _ hi
-      hj P Q r t k hk hur hvt hxk
-    refine (Two.axis hij hi hj hur hvt).width hT hs hL hLs hM hMs hpos hLn hMn hu hv hx ?_
-    intro S
-    exact thick_zAt hur hvt hxk hk (fun _ _ h h' => by rw [Hom.add_apply, h, h', Proj.map_add])
+/-- Koszul surjectivity in the acyclic range. No positivity on L,M required. -/
+theorem width_bpf {E : Curve} {A : Type} [CommRing A] [E.Smooth A]
+    {I : OptI A} {ι : Type} {c : ι → Color} {s : Finset ι} {T L M : HMat ι}
+    (hT : T.Standard I.isSome c) (hL : L.Standard I.isSome c) (hM : M.Standard I.isSome c)
+    (hTs : T.On s) (hLs : L.On s) (hMs : M.On s) (hpos : (T - L - M).PosDefOn s)
+    {u v x : (E.powX A c).Fn} (hu : u ∈ (E.width I c L).sects) (hv : v ∈ (E.width I c M).sects)
+    (hb : Bpf u v) (hx : x ∈ (E.width I c T).sects)
+    : ∃ a ∈ (E.width I c (T - L)).sects, ∃ b ∈ (E.width I c (T - M)).sects, x = u * a + v * b := by
+  rw [E.width_sub I hL, E.width_sub I hM]
+  exact Supported.bpf (.standard hT hTs) (.standard hL hLs) (.standard hM hMs) hpos hu hv hb hx
+
+/-- Triangle through two independent coordinate walls. -/
+theorem width_triangle {E : Curve} {A : Type} [CommRing A] [IsLocalRing A] [E.Smooth A]
+    {I : OptI A} {ι : Type} {c : ι → Color} {s : Finset ι} {T L M : HMat ι}
+    (hT : T.Standard I.isSome c) (hL : L.Standard I.isSome c) (hM : M.Standard I.isSome c)
+    (hTs : T.On s) (hLs : L.On s) (hMs : M.On s) (hpos : (T - L - M).PosDefOn s) (hL0 : 0 ≤ L)
+    (hM0 : 0 ≤ M)
+    {u v x : (E.powX A c).Fn} (hu : u ∈ (E.width I c L).sects) (hv : v ∈ (E.width I c M).sects)
+    (hx : x ∈ (E.width I c T).sects)
+    {d : Color} {i j : ι} (hij : i ≠ j) (hi : c i = d) (hj : c j = d)
+    {P Q : (d.curve E).Proj A} {r t k : ℕ}
+    (hk : r + t ≤ k) (hur : Associated u ((E.axisAt A d c i).comap ((d.curve E).zAt P) ^ r))
+    (hvt : Associated v ((E.axisAt A d c j).comap ((d.curve E).zAt Q) ^ t))
+    (hxk : (E.axisAt A d c i + E.axisAt A d c j).comap ((d.curve E).zAt (P + Q)) ^ k ∣ x)
+    : ∃ a ∈ (E.width I c (T - L)).sects, ∃ b ∈ (E.width I c (T - M)).sects, x = u * a + v * b := by
+  refine (Two.axis hij hi hj hur hvt).width hT hTs hL hLs hM hMs hpos hL0 hM0 hu hv hx ?_
+  intro S
+  exact thick_zAt hur hvt hxk hk (fun _ _ h h' => by rw [Hom.add_apply, h, h', Proj.map_add])
 
 end OAI.NumberTheory.BSD.RADCOM.Curve.Kernel

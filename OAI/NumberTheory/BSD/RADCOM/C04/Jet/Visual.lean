@@ -37,12 +37,12 @@ lemma event_paint_congr (p : Page T E ι) (w) (B : Box) (C P) {U V}
 
 namespace Valid
 
-variable [JetRowThm] {p : Page T E ι} (hp : p.Valid)
+variable {p : Page T E ι} (hp : p.Valid)
 variable {P : Labels T E ι} {U V : Event ι}
 
 include hp
 
-omit [T.Valid] [JetRowThm] in
+omit [T.Valid] in
 lemma event_eq (w) (B : Box) (C P) {U V}
     (h : ∀ u ∈ Ioc 0 B.h, ∀ y, indoor p.span y → ((u,y) ∈ U ↔ (u,y) ∈ V)) :
     p.event w B C P U = p.event w B C P V :=
@@ -189,9 +189,7 @@ private lemma score {X : Type*} [Flags X] [CutTheory X]
   · simp [h t (by exact not_le.mp (by assumption))]
 
 theorem Valid.cut_simplex
-    [CutAPI.{1}] [JetRowThm]
-    {p : Page T E ι} (hp : p.Valid)
-    (hw : B.mass ≤ w) (C)
+    [CutAPI.{1}] {p : Page T E ι} (hp : p.Valid) (hw : B.mass ≤ w) (C)
     {P b} (hP : Named T P) (hb : 0 ≤ b)
     {t} (ht : 0 < t)
     : cut (p.simplex w B C P b) t = p.level w B C P b (B.h - t) := by

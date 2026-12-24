@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Ten
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Basic
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
+import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
 
 /-!
 # A good cover gives the seated slots
@@ -238,14 +239,14 @@ theorem pressure_vis
   have hw' : (w n).Nonneg := fun k => (hw n).symm ▸ hb k
   exact (hr.pressure _ _ _ hw' t).trans (hr.pressureH _ _ _ hw' t).symm
 
-variable [s.Recovery] [FreeUl U] [Pack.Theory.{1}]
+variable [FreeUl U] [Pack.Theory.{1}]
 
-theorem wit
+theorem wit [s.Law]
     {A : Type} [Fintype A] [Nonempty A]
     {a : A ↪ C} {y u} (hu : (R.slots.read a y).OK u)
     (x : QCol A)
     : (R.pack (allH ((QMat.select a).adj * x)) y).Wit u := by
-  have h := Kit.Recovery.out (hs.law a y)
+  have h := (hs.law a y).recovery
   obtain ⟨i, T, Q, hQ, ht, hq, -⟩ := h.recover hu
   let P := R.pack (allH ((QMat.select a).adj * x)) y
   have he : ((R.slots.read a y).q u).quad x = D.deg P.tgt u := by

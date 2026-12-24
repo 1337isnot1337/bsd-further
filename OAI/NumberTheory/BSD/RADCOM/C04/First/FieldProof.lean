@@ -85,25 +85,26 @@ private theorem packet_eq_sup (E : Curve) {k : ℕ} (hk : 0 < k)
   have := NF.gal_sup (NF.imag ⊔ E.seedField) (E.dyadicField k)
   rw [E.packetField_of_pos hk, NF.galoisEnv_eq]
 
-public theorem packetFields : PacketFields where
-  cof E := by
-    filter_upwards [E.eventually_good, cofinite_unram NF.imag, cofinite_unram E.seedField]
-      with p hp hi hs
-    refine ⟨hp, fun k => ?_⟩
-    change Unram (E.packetField k) p
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · rw [packetField_zero]; exact hi
-    · rw [packet_eq_sup E hk]
-      have := NF.gal_sup NF.imag E.seedField
-      exact NF.unram_sup _ _ (NF.unram_sup _ _ hi hs) (E.dyadicField_unram hp k)
-  degree E k := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · rw [packetField_zero]
-      exact NF.degree_imag.trans (by norm_num)
-    rw [packet_eq_sup E hk, pow_add, mul_comm]
-    exact (NF.degree_sup _ _).trans
-      (Nat.mul_le_mul ((NF.degree_sup _ _).trans (Nat.mul_le_mul NF.degree_imag E.seedField_degree))
-        (E.dyadicField_degree k))
+public theorem eventually_pgood (E : Curve) : ∀ᶠ p in cofinite, E.PGood p := by
+  filter_upwards [E.eventually_good, cofinite_unram NF.imag, cofinite_unram E.seedField]
+    with p hp hi hs
+  refine ⟨hp, fun k => ?_⟩
+  change Unram (E.packetField k) p
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [packetField_zero]; exact hi
+  · rw [packet_eq_sup E hk]
+    have := NF.gal_sup NF.imag E.seedField
+    exact NF.unram_sup _ _ (NF.unram_sup _ _ hi hs) (E.dyadicField_unram hp k)
+
+public theorem packetField_degree (E : Curve) (k : ℕ) :
+    Module.finrank ℚ (E.packetField k) ≤ 2 ^ (4 * k + 2) := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [packetField_zero]
+    exact NF.degree_imag.trans (by norm_num)
+  rw [packet_eq_sup E hk, pow_add, mul_comm]
+  exact (NF.degree_sup _ _).trans
+    (Nat.mul_le_mul ((NF.degree_sup _ _).trans (Nat.mul_le_mul NF.degree_imag E.seedField_degree))
+      (E.dyadicField_degree k))
 
 end Curve
 end OAI.NumberTheory.BSD.RADCOM

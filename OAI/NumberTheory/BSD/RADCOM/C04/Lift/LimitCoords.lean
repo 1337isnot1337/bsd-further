@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TArr
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PartCharge
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Includes
+import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Install
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Arr Ob Cut Filter
@@ -150,7 +151,7 @@ lemma parts : L.Parts where
 
 end Twists
 
-public theorem exists_coords [CoordTheory] [V.Core] [L.PlaceLaws]
+public theorem exists_coords [V.Core] [L.PlaceLaws]
     : ∃ c : V.CoordsData, let := c.coords; ∃ _ : L.Here, L.Parts := by
   obtain ⟨d, hd⟩ := L.exists_here
   let := d.here
@@ -159,7 +160,7 @@ public theorem exists_coords [CoordTheory] [V.Core] [L.PlaceLaws]
   have hl r (t : ℝ) : S.line (t • Bill.atRP r) = (V.place r).line t := by
     apply BundleLaws.unique (T _) ((L.place r).pass t)
     exact .of_forall fun i => (W i).lit_line r t
-  obtain ⟨e, he⟩ := CoordTheory.install S hl
+  obtain ⟨e, he⟩ := S.install hl
   let := e.coords
   have he : V.lit = S := he
   subst S
@@ -195,7 +196,7 @@ lemma scaled_target (scale : ∀ i, (W i).Scaled) : V.Scaled where
     exact tendsto_nhds_unique a.r (tendsto_const_nhds.congr' (.of_forall fun i => (hA₁ i).symm))
 
 variable
-  [CoordTheory] [TrimTheory] [BookData.Compact.{u}] [BookData.Keep] [Sep.LimitKeep.{u}] [FreeUl U]
+  [TrimTheory] [BookData.Compact.{u}] [BookData.Keep] [Sep.LimitKeep.{u}] [FreeUl U]
   [∀ i, (W i).C.Linear ℚ]
   (scale : ∀ i, (W i).Scaled) (book : ∀ i, (W i).Bookable)
   {D₀ : ℕ → ℕ} (sep : ∀ i, Sep.CatSep D₀ (W i).N)
@@ -204,7 +205,7 @@ section
 
 include scale book sep
 
-omit [CoordTheory] [TrimTheory] in
+omit [TrimTheory] in
 include L in
 lemma litReady_trim
     {T : Coh} [T.Coords] [T.Dense] [T.Trimmed]

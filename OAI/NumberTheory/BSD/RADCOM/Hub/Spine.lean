@@ -18,8 +18,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Pads
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Proof
+public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Service
 
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
@@ -28,6 +28,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Scaled
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.Spine
 
@@ -60,7 +61,7 @@ theorem scalars
 
 /-- The W→V extension with coordinates. -/
 theorem inner
-    [UPTheory] [Coh.CoordTheory] [Coh.Limit.Theory.{0}] [Coh.Limit.DiagTheory.{0}]
+    [UPTheory] [Coh.Limit.Theory.{0}]
     (W : Coh) [W.Coords]
     : ∃ (Uj : Ultrafilter ℕ),
       FreeUl Uj
@@ -109,10 +110,8 @@ public theorem shortRank
     [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C09.Spine] [C10.Spine] [C11.Stage]
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]
     -- additional inputs
-    [RestrictionTheory] [Coh.CoordTheory] [Coh.Limit.Theory.{0}]
-    [Coh.Limit.DiagTheory.{0}] [PhaseRF.PushThm] [BookData.Keep] [Coh.IsoSatService.{1}]
-    [Split.Spine.{1}] [C08.OptimizerTheory] [C08.PadTheory]
-    [C08.Persistence] [C08.PhasePriceTheory] :
+    [RestrictionTheory] [Coh.Limit.Theory.{0}] [PhaseRF.PushThm] [BookData.Keep]
+    [Coh.IsoSatService.{1}] [Split.Spine.{1}] [C08.PhasePriceTheory] :
     ShortRank := by
   classical
   intro E a hord
@@ -156,7 +155,7 @@ public theorem shortRank
   have haar' : R'.Haar := haar.push F
   have trc' := trc.push F
   have primed' := C07.Stage.push primed (primes .E) F
-  have pres := C08.Persistence.preserve F R R' haar haar' (fun _ _ => rfl)
+  have pres := F.preserveCore R R' haar' (fun _ _ => rfl)
   have law' := Rotation.rotor_law haar'
   have tapes' : R'.rotor.HasTapes := (ready.push F).toPrefull.hasTapes
 

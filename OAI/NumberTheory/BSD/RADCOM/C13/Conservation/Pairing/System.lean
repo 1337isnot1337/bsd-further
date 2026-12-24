@@ -60,7 +60,7 @@ theorem rank_test
   obtain ⟨hx', e⟩ := a.prod_rank p.right p.disjoint k f hx
   exact (f.ex.ep_rank hx').trans e
 
-variable [ExpansionService] [EnergyService]
+variable [Pen.Laws]
 
 include a g h
 
@@ -80,8 +80,6 @@ theorem split
     (Y.neutral ..).eq, h.r_c hs hy, r.eval hx]
   · ring
   · rw [clip_add, ec]; exact p.mem (g.clip_mem hx) hy
-
-variable [Pen.Laws]
 
 theorem reads_test (hs : Fresh A.supp S) : (A.prod (Y.c S)).Reads (m ∪ (Y.c S).supp) u :=
   let p := a.product_test h hs

@@ -1,11 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Single
+public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.SingleProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PencilTree
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferEI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Charges
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Indic
+import OAI.NumberTheory.BSD.RADCOM.C11.SpectralSplit.Resolve
 
 /-!
 # Resolution theorem for scalar spectrum
@@ -69,7 +70,6 @@ private theorem score {W : C.Ob} (e : RIso L W.Lat) (d : Deg C.Cut ℝ) (x : L) 
 
 namespace Scene
 
-variable [MassTheorem] [SingleTheorem]
 variable (h : D.Centered)
 variable {l : Lens I} {a : Channel I} {b : Deg L ℝ}
 variable (e : RIso L D.W.Lat) (same : b.Same ((D.scalar l a).comap e))
@@ -87,7 +87,7 @@ private theorem exposed (B : BiDir) (i V)
     rw [same.eq hx]
     exact ((reg x).mp hx).signed_lens l a B i V
   · intro x r hx hr t
-    obtain ⟨y, hy, opt⟩ := SingleTheorem.optimum h l B (signed a i) V ((reg x).mp hx) hr t
+    obtain ⟨y, hy, opt⟩ := h.exists_optimum l B (signed a i) V ((reg x).mp hx) hr t
     obtain ⟨w, eq⟩ := e.toOrderIso.surjective ⟨y, hy.le⟩
     have eq' : (e w).val = y := congrArg Subtype.val eq
     refine ⟨w, (reg w).mpr (eq'.symm ▸ hy), ?_⟩
@@ -95,7 +95,7 @@ private theorem exposed (B : BiDir) (i V)
     rw [score, score, eq']
     exact opt _ ((D.reg_line (B.pureLine (signed a i) V)).mp hz)
 
-variable [HiddenEI]
+variable [Energy.GradedEI.{1}]
 
 private theorem four (B : BiDir) : Four b := by
   let q := probePhase l.x
@@ -128,9 +128,9 @@ private theorem four (B : BiDir) : Four b := by
 
 omit same
 
-public theorem Centered.resolution [StrongTheory] [Split.Theorem] (l : Lens I) (a : Channel I)
+public theorem Centered.resolution (l : Lens I) (a : Channel I)
     : ∃ J, Resolution (D.scalar l a) J := by
-  refine Split.Theorem.resolve (h.scalar_regular l a) ?_
+  refine Split.exists_resolution (h.scalar_regular l a) ?_
   intro x y _ hx hy
   obtain ⟨E, f, hE, len, t⟩ := h.interval l a (x := x) (y := y) hx hy
   exact four hE ⟨f, len⟩ (l := l) (a := a) t BiDir.std

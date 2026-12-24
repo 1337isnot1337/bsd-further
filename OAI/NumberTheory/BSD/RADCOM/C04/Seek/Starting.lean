@@ -139,7 +139,7 @@ private lemma join_bill {ι : Type*} (f : ι → s.B.L) {p : ℝ}
       (le _ (Finset.mem_insert_self ..))
       (ih (fun _ hj => le _ (Finset.mem_insert_of_mem hj))))
 
-lemma tiny [Bins] {ε : ℝ} (he : 0 < ε) :
+lemma tiny {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ x in atBot, ∀ {todo deck}, s.Usable todo deck →
       (∀ c ∈ deck, s.Tor c) → (∀ c ∈ deck, c.x ≤ x) →
       s.B.ht (s.peak deck 0) ≤ ↑(ε * s.weight todo : ℝ) := by
@@ -176,7 +176,7 @@ lemma finite_ready : {j | (s.play j).Ready}.Finite := by
   change (s.play j).Ready at hj
   exact_mod_cast (hj.scale i).trans (Real.log_le_self hj.np.le)
 
-theorem start [AngleAPI.{1,0}] [Bins] (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j) :
+theorem start [AngleAPI.{1,0}] (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j) :
     ∃ x, ∀ j, (s.play j).Ready →
       ∀ {todo deck}, (s.play j).Usable todo deck →
       (∀ c ∈ deck, s.Tor c) → (∀ c ∈ deck, c.x ≤ x) →

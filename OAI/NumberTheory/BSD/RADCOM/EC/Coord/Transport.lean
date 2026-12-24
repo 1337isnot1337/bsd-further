@@ -51,7 +51,7 @@ private lemma pull_tgt (f : Y ⟶ X) :
     (tgt n p z).pull f = tgt n (f ≫ p) (f ≫ z) := by
   rw [tgt, Line.pull_add, pull_src, ← Line.pull_comp, Hom.comp_zero, tgt]
 
-private lemma iso_ready [CubeLaw] (o : pt KB ⟶ X) :
+private lemma iso_ready (o : pt KB ⟶ X) :
     (tgt n p z - src n p z).Ready o := by
   rw [Line.ready_sub, pull_src, pull_tgt]
   constructor
@@ -81,7 +81,7 @@ private lemma gauge_tgt (hp : p.Additive) (hz : z.Additive) (x) :
     gauge_src n p _ v hp .zero]
   rfl
 
-private lemma gauge_iso [CubeLaw] (hp : p.Additive) (hz : z.Additive)
+private lemma gauge_iso (hp : p.Additive) (hz : z.Additive)
     (o : pt KB ⟶ X) (ho : z (o («R» := R) ⟨⟩) = 0) (x : X R) :
     v.abs ((tgt n p z - src n p z).canon o x) *
       (((n+5) • θ).gauge v (z x) * mass n v (p x) 0) =
@@ -127,10 +127,10 @@ private lemma isoLine_eq :
   rw [isoLine, tgt, e0, add_zero, Line.pull_id]
   simp [unarySrc, tr, src, constP]
 
-private lemma isoLine_ready [CubeLaw] : (isoLine n P).Ready 0 :=
+private lemma isoLine_ready : (isoLine n P).Ready 0 :=
   isoLine_eq n P ▸ iso_ready ..
 
-private lemma iso_gauge [CubeLaw] {r : RP} (v : Abs r) (x : C R) :
+private lemma iso_gauge {r : RP} (v : Abs r) (x : C R) :
     v.abs ((isoLine n P).canon 0 x) * (((n+5) • θ).gauge v x * mass n v P.toProj 0) =
       mass n v P.toProj x := by
   let f := (constP P).pair (𝟙 C)
@@ -155,8 +155,7 @@ private lemma carry_def (f g s) :
 
 variable {n P} {f g s : (E.X KB).Fn}
 
-private lemma carry_mem [CubeLaw] (hf : f ∈ (2 • θ).sects)
-    (hg : g ∈ (3 • θ).sects) (hs : s ∈ (n • θ).sects) :
+private lemma carry_mem (hf : f ∈ (2 • θ).sects) (hg : g ∈ (3 • θ).sects) (hs : s ∈ (n • θ).sects) :
     carry n P f g s ∈ ((n+5) • θ).sects := by
   rw [carry_def]
   exact (isoLine_ready n P).canon_mul_mem_iff.mpr
@@ -174,8 +173,7 @@ private lemma carry_van {i} (hs : E.Van P.toProj i s) :
     E.Van 0 i (carry n P f g s) :=
   ((van_tr hs).mul_right _).mul_left _
 
-private lemma carry_jet [CubeLaw]
-    (hf : f ∈ (2 • θ).sects) (hg : g ∈ (3 • θ).sects)
+private lemma carry_jet (hf : f ∈ (2 • θ).sects) (hg : g ∈ (3 • θ).sects)
     (ef : @f R (n • P).toProj = 1)
     (eg : @g R (-(n • P)).toProj = 1)
     {i} (hs : E.Van P.toProj i s) :
@@ -211,7 +209,7 @@ private lemma carry_over (hp : P ∈ E.rational F)
 
 variable (n P f g s)
 
-private lemma carry_size [CubeLaw] {r : RP} (v : Abs r) (Q : E.Point KB) :
+private lemma carry_size {r : RP} (v : Abs r) (Q : E.Point KB) :
     ((n+5) • θ).size v (carry n P f g s) Q.toProj *
       (E.greenV v P ^ n *
         (E.greenV v (n • P) ^ 2 * E.greenV v (-(n • P)) ^ 3)) =
@@ -319,8 +317,7 @@ public structure Transport
     : ((n + 5) • θ).size w (L s) Q.toProj
       ≤ (E.clip r (Real.exp K) / E.greenV w P ^ n) * (n • θ).size w s (Q + P).toProj
 
-public theorem transport [CubeLaw] (E : Curve)
-    : ∃ K : ℝ,
+public theorem transport (E : Curve) : ∃ K : ℝ,
       0 ≤ K
         ∧ ∀ {F : NF} {P : E.Point KB},
           P ∈ E.rational F → ∀ (n : ℕ) {r : RP} (v : Abs r), ∃ L, Transport n P F v K L := by

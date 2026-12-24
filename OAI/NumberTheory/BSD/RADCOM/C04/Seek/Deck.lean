@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Regression
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Watch
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.BinProof
 
 /-! # Union bounds on usable decks of clusters -/
 
@@ -23,14 +24,11 @@ lemma Edge.weight_eq {p r i β M y} (e : s.Edge p r i β M y) :
 
 namespace Ready
 
-variable [Bins] (h : s.Ready)
+variable (h : s.Ready)
 include h
-
-lemma bins : s.BinPrices := Bins.bounds s h
 
 lemma wp (todo) : 0 < s.weight todo := weight_pos h todo
 
-omit [Bins] in
 private lemma prod_one (todo : Finset (Axis g)) :
     1 ≤ ∏ i ∈ todo, K s.n s.j i :=
   Finset.one_le_prod₀ (fun i _ => by lcash only [h.huge, h.g_le, h.K_lo i, h.K_hi i, h.T_lo, h.T_hi, h.N_lo])

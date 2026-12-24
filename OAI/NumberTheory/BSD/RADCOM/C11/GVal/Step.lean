@@ -49,15 +49,4 @@ structure GradeStep
 
 end
 
-class GradeStepTheorem : Prop where
-  exists_label
-    [UPTheory]
-    {u : Ultrafilter ℕ} {C D : Sheet}
-    [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength] [D.Ab] [D.Tensor]
-    [D.Rectangle] [D.Length] [D.Complete] [D.ProductLength] [C.Linear KB] [D.Linear KB] [D.Linear ℂ]
-    {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.Sym] [F.IsEquiv] [F.LengthPreserving]
-    {β : Beta} {S : Finset TBin} [Nonempty S]
-    {s : ℕ → Sample C β} {w : Step F β}
-    : (u : Filter ℕ) ≤ Filter.atTop → Sample.ValidSeq u S s → w.Valid s → ∃ L, GradeStep S s w L
-
 end OAI.NumberTheory.BSD.RADCOM.C11

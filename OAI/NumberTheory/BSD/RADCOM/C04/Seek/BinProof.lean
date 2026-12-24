@@ -214,7 +214,7 @@ private lemma quote_ratio {z} (hz : Window s.n z) :
       (mul_le_mul_of_nonneg_left a (exp_pos _).le) h.price_p.le) le_rfl)
     linear_combination s.price 0 * err
 
-private lemma binPrices : s.BinPrices where
+public theorem bins : s.BinPrices where
   bin hc b z := by
     obtain ⟨D,d⟩ := h.by_scan hc b
     rw [d,h.price_eq D]
@@ -231,8 +231,5 @@ private lemma binPrices : s.BinPrices where
     lcash only [a, h.qt, h.exp_half_le, h.qp, h.T_lo, h.N_huge]
 
 end Ready
-
-public theorem bins : Bins where
-  bounds _ h := h.binPrices
 
 end OAI.NumberTheory.BSD.RADCOM.Find.Play

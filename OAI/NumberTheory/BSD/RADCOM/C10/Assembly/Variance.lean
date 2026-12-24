@@ -25,7 +25,7 @@ variable (g : Gallery Φ)
 
 open Ends C11.Word
 
-variable [s.Law] [s.CostLimit]
+variable [s.Law]
 
 theorem varGood_pair (x : QCol Bool)
     : (g.pairSlope x).VarGood (g.d.P.err * ‖x‖ ^ 4) (g.d.P.q.quad x) := by
@@ -43,7 +43,7 @@ theorem varGood_pair (x : QCol Bool)
     ring
   · exact half_le_self (by positivity)
 
-omit [s.Law] [s.CostLimit] in
+omit [s.Law] in
 private theorem refl {C : Type} [Fintype C] (x : QCol C) (y : Φ.Link)
     : (g.S.read (.refl C) y).h x = g.S.h C y x := by
   change g.S.h C y ((1 : QMat C C).adj * x) = _
@@ -132,7 +132,6 @@ theorem tag {v : Λ → Ends (g.Tpl C y)} (hv : g.d.Blend a p w v) (i)
     HMat.smul_quad, ← mul_assoc, g.laws.ratio_mul, HMat.smul_quad, Site.shade, HMat.pull_quad]
 
 namespace Paint
-variable [s.EndpointLaw]
 variable {g} {e} (h : g.Paint a y p w e)
 include h
 

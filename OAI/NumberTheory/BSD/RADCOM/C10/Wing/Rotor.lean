@@ -139,12 +139,4 @@ structure Good
 
 end Wing
 
-open Wing
-
-class Kit.RotorLaw (s : Kit) : Prop where
-  exists_rotor {D : Type} [Fintype D] (f : Frame D) (p : Params D)
-    : ∃ T > p.t, ∀ {g : Frame D} (e : Ext f g 0), ∃ r : Rotor s f p.z,
-      ∀ {N : HMat f.I} (h : 0 ≤ N) {Y} (U : Term s f.P Y),
-        Good p T e r h U
-
 end OAI.NumberTheory.BSD.RADCOM.C10

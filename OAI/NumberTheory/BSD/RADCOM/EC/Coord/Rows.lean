@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.NF
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowCut
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowSpec
+import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowsProof
 
 /-! # Global jet rows: data
 
@@ -39,14 +40,14 @@ public def jetC : ℝ := (pick inh E.JetCOK).1
 
 public theorem jetC_nonneg : 0 ≤ E.jetC := (pick inh E.JetCOK).2
 
-private theorem chosenC [JetRowThm] : E.JetCOK E.jetC := pick_spec inh (JetRowThm.exists_jetRows E)
+private theorem chosenC : E.JetCOK E.jetC := pick_spec inh (E.exists_jetRows)
 
 /-- Cost constant for lower-order term. -/
 public def jetD : ℝ := (pick inh (fun x => E.JetDOK E.jetC x F S)).1
 
 public theorem jetD_nonneg : 0 ≤ E.jetD F S := (pick inh (fun x => E.JetDOK E.jetC x F S)).2
 
-private theorem chosenD [JetRowThm] : E.JetDOK E.jetC (E.jetD F S) F S :=
+private theorem chosenD : E.JetDOK E.jetC (E.jetD F S) F S :=
   pick_spec (q := fun x => E.JetDOK E.jetC x F S) inh (E.chosenC F S)
 
 private def picked : {J : Matrix (Fin n) (Fin n) KB // E.JetRowsInt F S J} :=
@@ -60,8 +61,7 @@ public def jetRows : Matrix (Fin n) (Fin n) KB := (E.picked F P S n).1
 
 theorem picked_int : E.JetRowsInt F S (E.jetRows F P S n) := (E.picked ..).2
 
-theorem picked_spec [JetRowThm] (hp : P ∈ E.rational F)
-    : E.JetRowsFlag P (E.jetRows F P S n)
+theorem picked_spec (hp : P ∈ E.rational F) : E.JetRowsFlag P (E.jetRows F P S n)
       ∧ E.JetRowsArch P E.jetC (E.jetD F S) (E.jetRows F P S n) :=
   pick_spec _ (E.chosenD F S P hp n)
 

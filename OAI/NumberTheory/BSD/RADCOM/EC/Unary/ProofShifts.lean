@@ -57,7 +57,7 @@ private theorem shifts {u : X ⟶ X} {T : Line X} (h : T.Polar) (hu : (T.pull u)
   ⟩
 
 /-- Cohomological input for multiplication: embedding and degree shifting. -/
-public theorem shifts_pi [Curve.ThetaPositive] [CubeLaw] {ι : Type} [Fintype ι] (E : ι → Curve)
+public theorem shifts_pi {ι : Type} [Fintype ι] (E : ι → Curve)
     [IsAlgClosed F] [∀ i, (E i).Smooth F] {n : ℤ} (hn : (n : F) ≠ 0) :
     Shifts (n • 𝟙 _) (box (fun i => (E i).theta F)) := by
   have hn' : n ≠ 0 := by rintro rfl; simp at hn

@@ -1,15 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
-import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.UpToIso
-import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.GenericSpec
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Spec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
+import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.UpToIso
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Subcarpet
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Square
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Simulation
+import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Universal
 
 /-!
 # Extending generic comparisons
@@ -132,7 +135,7 @@ lemma realizes : P.Realizes v.display := by
 lemma exactCopy (h : v.Exact) : v.display.ExactCopy :=
   ⟨v.cut_le_cut, h.surj⟩
 
-lemma fromSimulation [SimulationTheory]
+lemma fromSimulation
     {C : Sheet} [C.Tensor] [C.Rectangle] [C.PureRects] [C.Length]
     (d : P.toSeed.Display C) (hs : d.Simulation) (hz : d.obj (studio I).zero = 0)
     (hr : P.Realizes d) (hl : P.PreservesLen d) :
@@ -140,7 +143,7 @@ lemma fromSimulation [SimulationTheory]
       (_ : F.StrictMul) (_ : F.StrictAdd) (_ : F.Rect) (_ : F.LengthPreserving),
       d.Relates v.display F := by
   obtain ⟨F,p,s,t,m,r,h⟩ :=
-    SimulationTheory.universal P d v.display hs hr v.realizes
+    universal P d v.display hs hr v.realizes
   have l : P.PreservesLen v.display := fun {_} => v.len_cut
   exact ⟨F,t,p,s,m,h.strictAdd hs v.strict (h.ob_zero hz A.host_zero),r,
     preservesLen_map _ h hs hl l,h⟩
@@ -179,12 +182,12 @@ end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.Trans
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Carpet
 
-public theorem genericViaTheory [SimulationTheory] :
+public theorem genericViaTheory [Builder.Whiskering.Available] :
     GenericViaTheory where
   generic {I W V} _ _ _ _ _ _ {A B} p cover := by
     obtain ⟨P,pure,v,hv⟩ := A.exists_full_carpet
     obtain ⟨C,t,r,l,d,pureC,_,_,sim,zero,real,len⟩ :=
-      SimulationTheory.simulation P pure
+      simulate pure
     let w := v.push p
     obtain ⟨j,jt,jp,js,jm,ja,jr,jl,hj⟩ := v.fromSimulation d sim zero real len
     obtain ⟨k,kt,kp,ks,km,ka,kr,kl,hk⟩ := w.fromSimulation d sim zero real len

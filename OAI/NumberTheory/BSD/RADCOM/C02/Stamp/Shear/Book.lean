@@ -243,9 +243,12 @@ lemma extend (f : ℝ → WithBot ℝ) (hf : Antitone f) (B : ℝ)
 
     rw [add_assoc, ← WithBot.coe_add, show 8*B^2/(2*J) + 4*B^2/J = 8*B^2/J by ring]
 
-public theorem estimate : Estimate := by
-  constructor
-  intro K _ _ C na P R X Z _ _ _ _ V s hV hs t T B _ mob e he J H hJ h
+public theorem estimate [CharZero K] (na : ¬C.arch) [Nonempty R]
+    {V : View Site X} {s : X → ℝ} (hV : V.Separates) (hs : V.Score s)
+    {t : Z → ℝ} {T : R × X × Z → K} {B : ℝ} (mob : Mobile C t T (2 * B))
+    {e : Site} (he : ‖e‖ = 1) {J H : ℝ} (hJ : 0 < J) (h : J ≤ H) :
+    q P V s t T e H ≤ q P V s t T e J ∧
+      q P V s t T e J ≤ q P V s t T e H + ↑(8 * B ^ 2 / J : ℝ) := by
   have m := movement P hs t T he
   exact ⟨m h, extend _ m B (fun _ => doubling P na hV hs mob he) hJ⟩
 

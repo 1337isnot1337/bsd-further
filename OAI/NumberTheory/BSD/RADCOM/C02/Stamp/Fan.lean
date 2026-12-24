@@ -31,20 +31,4 @@ def Decor.fanView
 def Decor.fan (D : Decor τ) (a : ℝ) (σ : B → Hom L L) (g : Card K D L) : Card K D L :=
   D.fanView (two 0 (D.spot a) B) ((View.separates_atom 0 B).mono le_sup_left) σ g
 
-class FanBound : Prop where
-  quote
-    {K : Type} [Field K]
-    {C : Tariff K} (na : ¬C.arch) (P : Price Site C)
-    {τ : Type} {D : Decor τ} {L : Layout τ} {B : Type} [Finite B] [Nonempty B]
-    (σ : B → Hom L L) (g : Card K D L)
-    {a : ℝ} (ha : 0 < a)
-    : D.quote P g + ↑(a * Real.log (Nat.card B) : ℝ) ≤ D.quote P (D.fan a σ g)
-  movement
-    {K : Type} [Field K]
-    {C : Tariff K} (na : ¬C.arch)
-    {τ : Type} {D : Decor τ} {L : Layout τ} {B : Type} [Finite B] [Nonempty B]
-    (σ : B → Hom L L) (g : Card K D L)
-    {a b : ℝ} (h : a ≤ b)
-    : Gen.Cheaper C (D.fan b σ g) (D.fan a σ g) ((b - a) * Real.log (Nat.card B))
-
 end OAI.NumberTheory.BSD.RADCOM.Stamp

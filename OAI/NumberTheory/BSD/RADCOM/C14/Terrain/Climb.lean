@@ -75,16 +75,4 @@ structure Summit (L : Lodge W R) (V : Vt W p Λ) (H : Hz W p Λ) (atSite : R →
       let bundle := V.D.S B B.mass * H.E * (L.pkt * L.sep)
       W.Regular bundle U ∧ W.cost bundle U ≤ p.L * W.r bundle
 
-class Climb : Prop where
-  escarp
-    {W : Coh} [W.Here]
-    {Λ R : Type} [AddCommGroup Λ] [Infinite Λ] [Fintype R] [AddCommGroup R]
-    {p : Param} {L : Lodge W R} {pr : Nat.Primes} (lg : L.Good (W.place pr))
-    (lp : logPrime pr ≤ p.T * p.P) (H : Hz W p Λ) (atSite : R →+ Sites p Λ) (site : Site L H atSite)
-    (matched : ∀ (w : ℚ),
-      0 < w
-        → ∃ V : Vt W p Λ,
-          Cliff V L.rel atSite pr w ∧ ∀ ⦃c h : ℝ⦄, Wide p w c h → ∃ e, Summit L V H atSite w c e)
-    : L.Escarp p pr
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Terrain

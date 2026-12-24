@@ -169,7 +169,7 @@ public theorem sub_paint (i v)
 
 open C11 Variation
 variable
-  [s.CostLimit] [G.Linear KB] [DecidableEq R]
+  [G.Linear KB] [DecidableEq R]
   {gd : Guard G} {w : Quat A.lane.total (R × Bool)} {d : w.Display}
   (pass : g.S.Pass s.beta gd A.axis A.y A.s (g.d.P.mean A.laneMatch) d)
 

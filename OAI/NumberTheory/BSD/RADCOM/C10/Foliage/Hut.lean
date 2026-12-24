@@ -202,7 +202,7 @@ lemma len_q (p) : len (h.q x t A p) = len (h.asked x t A p) := by
   rw [((h.c x t A).out_on ..).src]
   exact (h.c x t A).field_le ..
 
-lemma cap_asked [W.Scaled] [C08.StarTheory.{0}] (p) (u : ℝ) :
+lemma cap_asked [W.Scaled] (p) (u : ℝ) :
     W.cap (h.c x t A).obj (h.asked x t A p) (u + h.room.due x p) =
       h.S.v ((A.leafEdges x).aug (A.probe x p)) (vaug (A.leafWidths x p) u) := by
   rw [asked, (h.c x t A).cap_field h.link ((A.leafEdges x).profile_lsc G),

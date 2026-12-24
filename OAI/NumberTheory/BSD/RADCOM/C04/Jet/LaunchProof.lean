@@ -75,7 +75,7 @@ private lemma rats (hs : s.Valid W k) (i) : s.P i ∈ E.rational T.K :=
 
 private lemma germ (hv : E.PGood v.1) : p.Germ v := ⟨h.valid,hv.1,h.unram hv⟩
 
-variable [T.Valid] [JetRowThm] [AngleAPI.{1, 0}]
+variable [T.Valid] [AngleAPI.{1, 0}]
 
 private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     (σ : Gal(KB/ℚ)) (hσ : σ.restrictNormal T.K = T.frob v) :
@@ -103,8 +103,6 @@ private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     · intro _
       rw [min_eq_left low]
       exact hz.trans_eq (by field_simp [hs.pos.ne'])
-
-variable [RowContact]
 
 private lemma replace_point (hv : E.PGood v.1) (hs : s.Valid W k)
     (i) (hi : 0 < s.c i) (hi' : s.box.h ≤ R / s.c i)
@@ -136,7 +134,7 @@ private lemma replace_point (hv : E.PGood v.1) (hs : s.Valid W k)
       ring
 
 private theorem prices
-    [GeometryAPI] [Curve.PacketFields] {C D} (c : Ceiling E C D) (price : T.Price C)
+    [GeometryAPI] {C D} (c : Ceiling E C D) (price : T.Price C)
     : Prices (p.A W) (p.tuner W R) R W D k h.sub where
   sim_cap s _ := p.tuner_sim_cap s
   sim_split _ := h.split_sim
@@ -155,12 +153,14 @@ private theorem prices
 
 end Page.Initial
 
-public theorem launchAPI
-    [GeometryAPI] [AngleAPI.{1, 0}] [Curve.PacketFields] [JetRowThm] [RowContact]
-    : LaunchAPI where
-  charts h := ⟨_, h.charts⟩
-  prices E C := by
-    obtain ⟨D, c⟩ := exists_ceiling E C
-    exact ⟨D, c.pos, fun price _ _ _ _ _ h => h.prices c price⟩
+/-- Initial pages have uniform prices. -/
+public theorem exists_prices [GeometryAPI] [AngleAPI.{1, 0}]
+    (E : Curve) (C₀ : ℝ) :
+    ∃ C > 0,
+      ∀ {T : First} [T.Valid] (_ : T.Price C₀) {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ}
+          (h : p.Initial W R k),
+        Prices (p.A W) (p.tuner W R) R W C k h.sub := by
+  obtain ⟨D, c⟩ := exists_ceiling E C₀
+  exact ⟨D, c.pos, fun price _ _ _ _ _ h => h.prices c price⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

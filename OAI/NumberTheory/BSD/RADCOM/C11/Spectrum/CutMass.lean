@@ -41,15 +41,4 @@ structure HasMass (K : C.Cut) : Prop where
 
 end Scene
 
-class MassTheorem : Prop where
-  holds
-    {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB]
-    {S : Shell C} {β : Beta} {I : Type} [Fintype I] [DecidableEq I]
-    {D : Scene S β I} {K}
-    : D.Invariant K → D.HasMass K
-
-theorem Scene.Invariant.hasMass [MassTheorem] {D : Scene S β I} {K} (h : D.Invariant K)
-    : D.HasMass K :=
-  MassTheorem.holds h
-
 end OAI.NumberTheory.BSD.RADCOM.C11.Spectrum

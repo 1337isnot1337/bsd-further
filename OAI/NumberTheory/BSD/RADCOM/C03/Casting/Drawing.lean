@@ -150,8 +150,6 @@ lemma scale (c : Loom) (t : ℝ) (ht : 0 < t) :
   exact ⟨_,_,bare (Shape.dot a),bare (Shape.dot b),(rk_dot a).trans w,
     Shape.blank_mul (Shape.dot_mul e)⟩
 
-variable [Stage.GridTheory]
-
 lemma input (c : Loom) : c.carpet.Input Bare where
   toSym := c.sym
   toPure := c.isPure

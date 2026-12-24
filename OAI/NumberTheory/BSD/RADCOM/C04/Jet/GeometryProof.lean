@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [CutAPI.{1}] [JetRowThm] [RowStackThm.{0}]
+variable [CutAPI.{1}]
 
 lemma assemble_geometry {T : First} [T.Valid] {E : Curve}
     {ι : Type} [Fintype ι] [DecidableEq ι]

@@ -116,7 +116,7 @@ theorem assay (A : ∀ i, ℕ → (r.s i).Frame) (ha : ∀ i k, z.Mod i k (A i k
   lifts := z.lifts A ha _ _
 
 include z in
-theorem outcome [C.Ab] [CostBound] : T.Outcome (T.rank • r.e) := by
+theorem outcome [C.Ab] : T.Outcome (T.rank • r.e) := by
   choose A ha using z.mod_exists
   exact (z.assay A ha).outcome z.ht
 
@@ -128,10 +128,10 @@ open Sheet Energy
 
 /-- A trial with a valid passage works: its outcome is the scaled limiting Euler form. -/
 public theorem Corridor.Valid.outcome
-    [CostBound] [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}] [UPTheory]
+    [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}] [UPTheory]
     {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [FreeUl u]
     {C D : Sheet} [C.Ab] [C.Length] [C.Complete] [D.Ab] [D.Length] [D.Complete]
-    {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.IsEquiv] [F.LengthPreserving]
+    {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.LengthPreserving]
     {α : Type} [MeasurableSpace α] [Nonempty α]
     {r : Corridor F v} (hr : r.Valid)
     {T : Trial v α} (ht : T.Valid)

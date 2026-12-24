@@ -233,9 +233,15 @@ private lemma capBound {t : ℕ+} {m C v : ℝ} (hm : 0 ≤ m) (h : m*C ≤ log 
     _ = _ := by rw [mul_left_comm, ← exp_add, add_halves, exp_log (by positivity)]
 
 /-- Quantitative asymptotic archimedean convexity. -/
-public theorem arch_motion : ArchMotion := by
-  constructor
-  intro E _ _ _ D K _ _ B u hu σ s J _ τ hτ l r m hm C ε hC hε
+public theorem arch_motion [NumberField K]
+    {B : Board D K} {u : Ultrafilter ℕ+} (hu : u.toFilter ≤ atTop) (s : Sample B u (.arch σ))
+    {J : Type} [Finite J] {τ : ℝ} (hτ : τ ∈ Set.Icc 0 1)
+    {l r m : J → D.S.Site} (hm : ∀ j, Scene.Mix τ (l j) (r j) (m j))
+    {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) :
+    ∀ᶠ i in s.f.toFilter, ∀ {A : Type} [Finite A] (N : Layout J A),
+      Mobile (D := D) C i.1 l r N → ∀ T : A → ℂ,
+      i.2.price.real (N.map m) T ≤ (1-τ) * i.2.price.real (N.map l) T +
+        τ * i.2.price.real (N.map r) T + ε := by
   rcases hτ.1.eq_or_lt with he | ht
   · subst τ
     have : m = l := funext fun j => zero_mix (hm j)

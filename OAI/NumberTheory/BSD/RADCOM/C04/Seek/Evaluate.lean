@@ -32,27 +32,7 @@ structure HitOrders (s : Play E g) (todo : Finset (Axis g)) (deck : Finset (Clus
 
 end Play
 
-class Bins : Prop where
-  bounds {E : Curve} {g} (s : Play E g) (ready : s.Ready) : s.BinPrices
-
-class Orders : Prop where
-  hits
-    {E : Curve} {g} (s : Play E g) (ready : s.Ready)
-    {todo deck z} (use : s.Usable todo deck) (hz : Window s.n z)
-    : s.HitOrders todo deck z
-
 /-- Step discount factor; absorbs errors from coefficient and shifted threshold. -/
 def discount (n : ℕ) : ℝ := 1 - 1 / Real.sqrt n
-
-/-- Smoothed bound via advancing panels. -/
-class Advance : Prop where
-  bound
-    {E : Curve} {g} (s : Play E g) (ready : s.Ready) (β : Axis g → ℝ)
-    (hβ : ∀ i, β i ∈ Set.Icc (1 / (s.n : ℝ)) (2 * s.n)) (p : s.Panel) (route : s.Route β p)
-    (b : ℕ) (hb : 0 < b) (hb' : (b : ℝ) ≤ Real.log s.n)
-    (z : ℝ) (hz : |z| ≤ Real.log s.n)
-    (u : ℝ) (hu : 0 ≤ u)
-    : discount s.n ^ p.todo.card * smooth b p.todo.card (fun t => s.watch p t u) z
-      ≤ Real.exp (-z) * (1 - Cube.moment 1 p.todo β u) + 1 / s.n
 
 end OAI.NumberTheory.BSD.RADCOM.Find

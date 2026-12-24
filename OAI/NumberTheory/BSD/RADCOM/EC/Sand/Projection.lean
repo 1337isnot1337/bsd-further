@@ -22,9 +22,7 @@ structure Financed (b : WallId → Site E) (budget : ℝ) {ι κ : Type} (M : Ma
   field (K) (h : ok b K) (i j) : M i j ∈ K
   arch (σ : KB →+* ℂ) (i j) : ‖σ (M i j)‖ ≤ Real.exp budget
 
-private lemma weave [BandBasis] [BandAPI] [WidthRank] {cost : ℝ}
-    (hs : ∀ i, 0 < s.deg i)
-    (pay : Funds E (price E s.deg + cost) budget)
+private lemma weave {cost : ℝ} (hs : ∀ i, 0 < s.deg i) (pay : Funds E (price E s.deg + cost) budget)
     {ι : Type} [Fintype ι] (pair : ι × Fin s.aux ≃ Fin t.aux)
     (f : ι → (Box E (Fin g)).Fn →ₗ[KB] (Box E (Fin g)).Fn)
     (hf : ∀ j k, Paid E (ok b) (sheet E s.deg)
@@ -79,7 +77,7 @@ variable {L N : ℕ} {r : Chart g} {w : WI}
 
 abbrev Pairing (r : Chart g) (s t : Slot (Fin g)) := Fin r.b × Fin s.aux ≃ Fin t.aux
 
-def quote [BandAPI] (H : Header E r) (w : WI) (L N : ℕ) (s t : Slot (Fin g)) : ℝ :=
+def quote (H : Header E r) (w : WI) (L N : ℕ) (s t : Slot (Fin g)) : ℝ :=
   price E s.deg + (N * ((total w * szRate E) / L ^ 2) + (H.cost + price E t.deg))
 
 def Projects
@@ -99,8 +97,7 @@ structure Fit (H : Header E r) (w : WI) (N : ℕ) (s t : Slot (Fin g)) : Prop wh
   teven (i) : Even (t.deg i)
   balance : N • wallWidth g w + ((8 * H.m) • r.φ.sq + (board t.deg).pull r.φ) = board s.deg
 
-lemma projection [BandBasis] [BandAPI] [WidthRank] [CubeLaw]
-    (H : Header E r) (W : Mortar g L N b w) (pair : Pairing r s t)
+lemma projection (H : Header E r) (W : Mortar g L N b w) (pair : Pairing r s t)
     (fit : Fit H w N s t) (pay : Funds E (quote H w L N s t) budget) :
     ∃ M : Matrix s.idx t.idx KB, Financed b budget M ∧ Projects H W pair M := by
   let φ := beam E r.φ

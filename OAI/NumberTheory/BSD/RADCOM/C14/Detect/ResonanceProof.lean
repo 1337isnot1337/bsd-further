@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
+import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Echo
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Landing
 import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
 
@@ -154,12 +155,24 @@ theorem returns
 
 end Device
 
+open OAI.NumberTheory.ShaFiniteness in
 public theorem resonance
-    [Kernel] [LitMult.Arithmetic] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal] [EchoTheory]
-    : Resonance where
-  fire M _ _ _ _ _ norm _ ok _ size _ digit last k spread apart dir dummy t := by
-    intro Z e
-    let d : Device _ := ⟨_, ok, _, size, _, digit, last, k, spread, apart, dir, t⟩
-    exact d.returns M (EchoTheory.rules norm d.p.T_pos) dummy e
+    [Kernel] [LitMult.Arithmetic] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords]
+    {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [M.Restores]
+    {v : W.Place} (norm : v.Normal)
+    {o : Optics} (ok : o.Valid)
+    {p : Param} (size : o.Large p)
+    {e : Fin p.d → ℤ} (digit : IsEdge e)
+    (last : Post a) (k : Fin p.d → Post a)
+    (spread : Spread k) (apart : ∀ i, last.Apart (k i)) (dir : ∀ i, (k i).lane.1 = last.lane.1)
+    (dummy : o.dummyCost M last < δ * p.T) (t : Fin p.d → ℚ)
+    : let Z := M.stageZ p k t
+      Echo v p.T (o.Y M * Z.E) (o.target M p Z e) (δ * p.T)
+        → M.Returns v (o.rate p) (o.tune e t) last := by
+  intro Z e
+  let d : Device _ := ⟨_, ok, _, size, _, digit, last, k, spread, apart, dir, t⟩
+  exact d.returns M (.of_normal norm d.p.T_pos) dummy e
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Detect

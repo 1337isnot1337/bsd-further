@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMake
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Fine
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.SamplePlanes
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordMetric
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
@@ -79,10 +79,8 @@ include p hw
 theorem integral_point (x : U) : P.point.Integral (w.letter x).free W.familyBase := fun a =>
   (hw.law_letter x).embed_integral.mpr (p.integral.letter x a)
 
-variable [AmpleFacts]
-
 theorem fine (x : U) : P.point.Fine (w.letter x) :=
-  GaugeOp.fine_of_integral (hw.law_letter x) (AmpleFacts.presentable _) (p.integral_point hw x)
+  GaugeOp.fine_of_integral (hw.law_letter x) (presentable _) (p.integral_point hw x)
     (fun t => (p.iso x t).toIntegral)
 
 theorem extend [C.Compatible KB]
@@ -93,7 +91,7 @@ theorem extend [C.Compatible KB]
     exact (hw.law x).embed_integral.mpr (p.integral.word x a)
   refine ⟨r.ops, r.extends_ops, WordOps.valid_of_fine ?_, int⟩
   intro I _ _ _ x
-  refine GaugeOp.fine_of_integral (hw.law x) (AmpleFacts.presentable _) (int x) ?_
+  refine GaugeOp.fine_of_integral (hw.law x) (presentable _) (int x) ?_
   intro t
   change (w.chart x).Integral _ _ ((r.rows I).point.arrow t)
   rw [RowActor.arrow]

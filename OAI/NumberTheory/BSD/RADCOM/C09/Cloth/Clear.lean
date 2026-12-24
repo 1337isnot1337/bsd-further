@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Cloth.Net
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.StarTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 
 @[expose] public section

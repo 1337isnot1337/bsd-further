@@ -87,8 +87,6 @@ private theorem event (U) {E} (m : MeasurableSet E)
 
 /-! ## Mass axioms almost everywhere -/
 
-variable [MassTheorem]
-
 private theorem inequality
     {v} (hv : v ∈ (J.law.map Prod.fst).support)
     (U V) (hyp : ∀ w : Mass I, IsMass w → monoScore w x U ≤ monoScore w x V)
@@ -136,8 +134,8 @@ public theorem isMass : ∀ᵐ r ∂J.law, IsMass r.1 := by
 
 variable (B : BiDir) (U V : MonoWord I)
 
-omit h [MassTheorem] in
-private theorem extend_bound [SingleTheorem] (hc : D.Centered) (t r : ℝ)
+omit h in
+private theorem extend_bound (hc : D.Centered) (t r : ℝ)
     : let d := (D.col x B.z).D (D.line (B.pureLine U V))
       (∀ y, D.Flat y → d.score t y ≤ r) → ∀ y, d.Reg y → d.score t y ≤ r := by
   intro d g y hy
@@ -154,7 +152,7 @@ private theorem extend_bound [SingleTheorem] (hc : D.Centered) (t r : ℝ)
   refine closure_minimal ?_ closed zero
   intro c (hc' : 0 < c)
   let l : Lens I := ⟨x, c, hc'⟩
-  obtain ⟨w, hw, opt⟩ := SingleTheorem.optimum hc l B U V D.flat_bot le_rfl t
+  obtain ⟨w, hw, opt⟩ := hc.exists_optimum l B U V D.flat_bot le_rfl t
   let T := β.sq (probeVec x B.z)
   have mix (u) : prize ((D.lens l B.z).D F) ⊥ 0 t u = d.score t u + c * e u := by
     rw [prize, zero_mul, add_zero]
@@ -166,7 +164,7 @@ private theorem extend_bound [SingleTheorem] (hc : D.Centered) (t r : ℝ)
   exact opt.trans (add_le_add (g w hw)
     (mul_le_mul_of_nonneg_left (hs _ ((D.reg_line _).mpr hw.reg)) hc'.le))
 
-public theorem scored [SingleTheorem] (hc : D.Centered)
+public theorem scored (hc : D.Centered)
     : J.Scored ((D.col x B.z).D (D.line (B.pureLine U V))) (fun r => monoScore r.1 x U) := by
   have d (y) (hy : D.Flat y)
       : ((D.col x B.z).D (D.line (B.pureLine U V))).deg y = monoScore (D.mass y) x U := by

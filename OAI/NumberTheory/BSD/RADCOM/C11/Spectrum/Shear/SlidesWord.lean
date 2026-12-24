@@ -47,7 +47,7 @@ lemma slide_pairMark (n : ℤ) (c : PairChannel I) :
     map_zsmul, AddMonoidHom.add_apply, AddMonoidHom.smul_apply, smul_add]
   abel
 
-lemma slide_word_pic [CubeLaw] (T : ThetaWord I) :
+lemma slide_word_pic (T : ThetaWord I) :
     ∃ F : Line (mp (I × Fin 2)), ∀ n : ℤ,
       ((wordLine T).pull (B.slide n).subst).pic =
       n • F.pic + n^2 • (axisLine (zipWord B.w T)).pic + ((wordLine T).pull B.subst).pic := by
@@ -78,8 +78,7 @@ private lemma line_iso {X : Space KB} {L M : Line X} (e : L.pic = M.pic) :
     simpa [Algebra.algebraMap_eq_smul_one] using hs,
     es.map _⟩
 
-theorem slides_word [CubeLaw] (T : ThetaWord I)
-    : Slides (wordLine T).bundle B 1 (zipWord B.w T) := by
+theorem slides_word (T : ThetaWord I) : Slides (wordLine T).bundle B 1 (zipWord B.w T) := by
   obtain ⟨F, hF⟩ := slide_word_pic B T
   refine ⟨F, fun n => ?_⟩
   rw [mul_one, Line.pull_bundle, Line.pull_bundle, Line.twist_bundle]

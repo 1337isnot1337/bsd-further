@@ -83,7 +83,7 @@ private theorem call_shift (hz : Root M ta tw z) (hy : y.Width M.refs) (k : ℕ)
   rw [add_assoc, h.shift ha hw k hl (hx.add hy), h.shift ha hw k hl hx, inner_add_left, ← add_assoc,
     add_right_comm s]
 
-variable [RuleService] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
+variable [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
 variable (amb : Ambient M B ta tw)
 include amb
 

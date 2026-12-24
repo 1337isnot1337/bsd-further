@@ -49,7 +49,7 @@ lemma pair_slope (i j ρ τ) {u v : HMat ℕ} (hu : u.Width {1}) (hv : v.Width {
   rw [e]
   exact (h.product k _ _).choose_spec.slope (h.ex ..) (h.ex ..) _ _
 
-variable [CubeLaw] [T.Levels]
+variable [T.Levels]
 
 lemma sandwich (i ρ) : Sandwich W H (p.unaryPen T r i ρ) {1} where
   toEvEx := Stencil.evEx _ h.tendsto (fun k => h.ex k _)

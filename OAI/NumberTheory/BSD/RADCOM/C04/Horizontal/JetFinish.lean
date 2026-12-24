@@ -36,8 +36,7 @@ private lemma each (hb : ∑ i, max (b i) 0 < w) (i : ι) : b i ≤ w :=
 local notation "U" => fun i => bud W t w p h (P i) (b i)
 
 section Small
-variable [RowLocal.{0}]
-  (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hi : Function.Injective P)
+variable (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hi : Function.Injective P)
   (hc : ∀ x : Abs (some p), ∀ i j, i ≠ j → E.contact x (P i - P j) = 0)
   (hb : ∑ i, max (b i) 0 < w)
 include hp hP hi hc hb
@@ -49,7 +48,7 @@ private lemma split_sector (s : Sector F p) (i : ι) :
   classical
   choose! M hfield hunit he using
     fun D (hD : ∑ i, usize (b i) D < usize w D) =>
-      RowLocal.stack E hP hp (Finset.mem_singleton_self p) s.lift hi (hc _) hD
+      E.jetRows_stack hP hp (Finset.mem_singleton_self p) s.lift hi (hc _) hD
   refine ⟨fun D => (M D).submatrix _root_.id (fun l => ⟨i,l⟩), ?_, ?_, ?_⟩
   · refine (local_of_one ?_).2
     filter_upwards [size_stack hb] with D hD k l
@@ -64,7 +63,7 @@ private lemma split_sector (s : Sector F p) (i : ι) :
     refine (congrArg (fun N => N ⟨j,k⟩ ⟨i,l⟩) (he D hD)).trans ?_
     simp [hj]
 
-variable [JetRowThm] (hh : 0 ≤ h)
+variable (hh : 0 ≤ h)
 include hh
 
 private lemma onto_fmeet {s : Finset ι} {i : ι} (hs : i ∉ s) :
@@ -119,10 +118,7 @@ private lemma limit_left (h w : ℝ) :
   have ht : Tendsto (fun z => z) (𝓝[<] w) (𝓝 w) := tendsto_id.mono_left nhdsWithin_le_nhds
   simpa only [sub_self, mul_zero] using (ht.const_sub w).const_mul h
 
-variable [JetRowThm]
-
-private lemma charge_meets [RowLocal.{0}]
-    (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h)
+private lemma charge_meets (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h)
     (hc : ∀ x : Abs (some p), ∀ i j, i ≠ j → E.contact x (P i - P j) = 0) :
     W.charge (fmeet ((v).red h A).full Finset.univ U) =
       h * max (w - ∑ i, max (b i) 0) 0 := by
@@ -149,7 +145,7 @@ private lemma charge_meets [RowLocal.{0}]
   exact st.mono_le (fmeet_le_self ..)
     (fmeet_mono le_rfl (fun i _ => bud_anti W t hh (dec i)))
 
-private lemma charge_meets_dyadic [RowLocal.{0}]
+private lemma charge_meets_dyadic
     (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h) (hP : ∀ i, P i ∈ E.dyadic) :
     W.charge (fmeet ((v).red h A).full Finset.univ U) =
       h * max (w - ∑ i, max (b i) 0) 0 :=
@@ -181,13 +177,12 @@ private lemma len_lower (s : Finset ι) :
     rw [Finset.sum_insert hs, fmeet_insert, inf_comm]
     linarith only [hv, hm, ih, le_max_left (w - max (b i) 0) 0]
 
-omit [JetRowThm] in
 private lemma separating (P : ι → E.Point KB) :
     ∃ p, E.Good p ∧ ∀ i j, ∀ x : Abs (some p), E.contact x (P i - P j) = 0 :=
   (E.eventually_good.and (eventually_all.mpr fun i =>
     eventually_all.mpr fun j => RP.cofinite_iff.mp (E.contact_cofinite (P i - P j)))).exists
 
-private lemma len_meets [RowLocal.{0}] (hi : Function.Injective P) :
+private lemma len_meets (hi : Function.Injective P) :
     len (fmeet (W.η.ob A).full Finset.univ J) = max (w - ∑ i, max (b i) 0) 0 := by
   apply le_antisymm
   · obtain ⟨q,hq,hc⟩ := separating P
@@ -239,8 +234,7 @@ private lemma fee (s : Sector F p) (hz : 0 ≤ z)
     filter_upwards with D x hx
     rw [show x = (a ^ usize z D)⁻¹ from hx, map_inv₀, map_pow, hv, ← Real.exp_nat_mul, ← Real.exp_neg]
 
-variable [RowLocal.{0}] (s : Sector F p)
-  (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hQ : Q ∈ E.rational F)
+variable (s : Sector F p) (hp : E.Good p) (hP : ∀ i, P i ∈ E.rational F) (hQ : Q ∈ E.rational F)
   (hl : 0 < l)
   (hc : ∀ i j, i ≠ j → E.contact s.lift (P i - P j) = l)
   (hc' : ∀ i, E.contact s.lift (Q - P i) = l)
@@ -272,7 +266,7 @@ private lemma interpolate_mat (hb : b < w) (hbz : b ≤ z) :
   have Dlarge := (size_lt hb (he.trans hew)).and (size_lt hew (he.trans hew))
   choose! N hfield hunit herr using
     fun D (hD : usize b D < usize w D ∧ usize e D < usize w D) =>
-      RowLocal.interpolation E hP hQ hp (Finset.mem_singleton_self p) s.lift
+      E.jetRows_interpolation hP hQ hp (Finset.mem_singleton_self p) s.lift
         hl hc hc' ha hv hD.1 hD.2 ((size_le hbz D).trans (Nat.le_succ _))
   let M (j) : (Mold.unary e).Mat B := fun D => N D j
   have hm (j) := local_of_one (s := s) (M := M j)
@@ -296,7 +290,6 @@ private lemma interpolate_mat (hb : b < w) (hbz : b ≤ z) :
   exact herr D hD
 
 open Mold.Mat (local_zero local_id local_num)
-variable [JetRowThm]
 include hzd
 
 private lemma interpolate_down (hb : b < w) (hbz : b ≤ z)
@@ -339,8 +332,7 @@ private lemma interpolate_down (hb : b < w) (hbz : b ≤ z)
 end
 
 include hp hP hQ hl hc hc' hz hzd hd in
-private lemma interpolate [JetRowThm]
-    {U : W.C.Cut} (hu : ∀ j, U ≤ bud W t w p (d₀) (P j) e) :
+private lemma interpolate {U : W.C.Cut} (hu : ∀ j, U ≤ bud W t w p (d₀) (P j) e) :
     W.part s.zone X U ≤
       (v).power ((d-z)*l) X ⊔ bud W t w p (d₀) Q z := by
   have hd₀ : 0 ≤ d₀ := mul_nonneg (hz.le.trans hzd.le) hl.le
@@ -375,7 +367,7 @@ end OAI.NumberTheory.BSD.RADCOM.JetProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.JetProof
 
-public theorem provideJetLaw [JetRowThm] [RowContact] [RowLocal.{0}] :
+public theorem provideJetLaw :
     JetLaw where
   reg_jet := fun W _ _ t => reg_jet W t
   jet_antitone := fun W _ _ t => jet_anti W t

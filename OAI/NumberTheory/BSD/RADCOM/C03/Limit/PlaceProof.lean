@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Tasks
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LineProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.SpecProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.PlaceArr
@@ -138,17 +138,17 @@ private theorem specializes : L.Specializes v w where
 
 end
 
-public theorem placeTheory : PlaceTheory := by
-  intro ι _ _ U _ W _ V _ L _ _ _ _
-  exact {
-    exists_lines := getLines L
-    coprime := coprime
-    red_surj {_ _} p {_} hh a := surjRed p hh a
-    spec_reg {_ _} p {_} hh a {_ _} xc xd y := (proposedReg p hh a y).cut xc xd
-    exists_specializes v r hr e := by
-      obtain ⟨w, p⟩ := getLines L v r hr
-      obtain ⟨w', _, acc⟩ := getAccepts p
-      exact ⟨w', specializes acc e⟩
-  }
+public theorem laws {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+    {W : ι → Coh} {V : Coh} [∀ i, (W i).Core] [V.Strict]
+    {L : Ultra U W V} [L.BundleLaws] [L.FractionLaws] [L.CutLaws] [L.ArrowLaws] :
+    L.PlaceLaws where
+  exists_lines := getLines L
+  coprime := coprime
+  red_surj {_ _} p {_} hh a := surjRed p hh a
+  spec_reg {_ _} p {_} hh a {_ _} xc xd y := (proposedReg p hh a y).cut xc xd
+  exists_specializes v r hr e := by
+    obtain ⟨w, p⟩ := getLines L v r hr
+    obtain ⟨w', _, acc⟩ := getAccepts p
+    exact ⟨w', specializes acc e⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.PlaceProofs

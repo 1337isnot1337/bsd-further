@@ -152,7 +152,7 @@ lemma total_order_le {ι : Type*} {s : Finset ι} {x : ι → Path E}
   simpa [order_mul, order_zero_of_isUnit hu', order_zero_of_isUnit hv',
     secOrd_mul, secOrd_unit hu', secOrd_unit hv'] using ord_add e'
 
-variable [JetDivision] {L : Line (E.X KB)} {s : (E.X KB).Fn} {m : ℕ}
+variable {L : Line (E.X KB)} {s : (E.X KB).Fn} {m : ℕ}
 
 lemma high_readPath (hs : s ∈ L.sects) (hv : E.Van p.toProj m s)
     (hx : shade x = shade (rise p)) : High (readPath x s) m := by

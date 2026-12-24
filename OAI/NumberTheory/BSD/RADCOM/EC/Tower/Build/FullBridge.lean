@@ -61,7 +61,7 @@ private lemma sect_ren {a} (hon : W.On I)
   rw [T.ren_eq (T.level_le D W ha) hon hc]
   exact pull_plain h hr (.selectOn hc) (line_ren T D hon hc hi) ha
 
-public lemma full_bridge [CubeLaw] : Nonempty T.Bridge :=
+public lemma full_bridge : Nonempty T.Bridge :=
   ⟨{
     toCoreBridge := core
     levelSection_transition hn ha := (transition hn ha).2

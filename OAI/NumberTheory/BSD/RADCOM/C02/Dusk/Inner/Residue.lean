@@ -110,7 +110,7 @@ lemma copy_bit [CellAPI] [DigitAPI] (sh : Shell p Ω) (x w : F.M) (f : α → �
     change b < ⟪w,q⟫
     linarith [le_of_le_min_left (g q hq)]
 
-public theorem residues [CellAPI] [DigitAPI] : ResidueAPI where
+public instance residues [CellAPI] [DigitAPI] : ResidueAPI where
   residue {S} F {p α} _ _ {Ω} sh x y f k := by
     classical
     let := Fintype.ofFinite α

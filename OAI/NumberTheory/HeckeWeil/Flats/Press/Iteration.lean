@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Step
 
@@ -145,7 +146,7 @@ lemma finish : At s τ g (steps s c) 0 (target c) := by
 
 omit h in
 /-- Expansions achieving target potential. -/
-theorem compressed [Technique] [Stamp.API] (k : ℕ) (fail : ¬ Euc.Flat (k + 1)) :
+theorem compressed (k : ℕ) (fail : ¬ Euc.Flat (k + 1)) :
     Scale.Large k Compressed := by
   refine (armed k fail).mono ?_
   rintro c _ ⟨_, s, _, h⟩ g

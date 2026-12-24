@@ -151,7 +151,7 @@ private lemma height_mark [Density] (r : Arrangement a g) (hG : 1 ≤ G) (hg : g
     (mul_le_mul_of_nonneg_left hX (by positivity))) _
 
 variable [Density] [IsGalois ℚ F] [Laws A] [Harvest A]
-variable [PrismAPI] [WAPI] [DigitAPI] [BranchAPI] [BoxCopyAPI]
+variable [PrismAPI] [WAPI] [DigitAPI] [BranchAPI]
 
 lemma finite_terms (o : Office A P) (hG : 1 ≤ G) (hg : g.Fits G a)
     {B : Box} (bw : b = band a B) (hb : b.b ≤ 2*b.a)

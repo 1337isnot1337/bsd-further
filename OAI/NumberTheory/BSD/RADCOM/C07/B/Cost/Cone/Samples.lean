@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
+import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 
 /-!
 # Expansion over a common index of grid rectangles
@@ -168,7 +169,6 @@ theorem Y_le (s : k.Sample l t) : k.Y (t + k.δ l) ≤ k.yRect s :=
     le_rfl
 
 theorem le_Y
-    [PairedThm.{0, 1}]
     (ht : t ≤ k.T)
     {x} (hx : x ≤ (k.ambient * k.Mg).full) (h : ∀ s : k.Sample l t, x ≤ k.yRect s)
     : x ≤ k.Y (t - k.δ l) := by

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
@@ -30,7 +30,7 @@ private theorem Valid.basis [SlotTheory] (h : F.Valid) : F.Basis where
 
 namespace Basis
 
-variable [LocalTheory] (h : F.Basis) {p : Nat.Primes} (hp : p ∈ S) {d : ℝ} (hd : 0 ≤ d)
+variable (h : F.Basis) {p : Nat.Primes} (hp : p ∈ S) {d : ℝ} (hd : 0 ≤ d)
 include h hp hd
 
 private theorem locSplit (B w)
@@ -62,7 +62,7 @@ private theorem loc : F.LocalLaw p d where
 
 end Basis
 
-public theorem kernelTheory [SlotTheory] [LocalTheory] : KernelTheory where
+public theorem kernelTheory [SlotTheory] : KernelTheory where
   law h := {
     toSlotLaw := h.basis.slotLaw
     toTapeLaw := h.basis.tapeLaw

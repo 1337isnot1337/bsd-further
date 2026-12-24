@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Correction
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Grade
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Move
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.EmbedTransfer
@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet Coh OAI.NumberTheory.HeckeWeil.AR Diag
 universe u
 
-variable [Coh.ChartTheory] [Deg.CompareGrade.{1}]
+variable [Coh.ChartTheory]
 
 section
 variable

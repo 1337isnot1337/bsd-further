@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Compare
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Degree
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Pens
+import OAI.NumberTheory.BSD.RADCOM.C10.First.Average
 
 /-!
 # Clamped pressure
@@ -67,7 +68,7 @@ lemma profile_bot_le (g : GapProfile (S.ρ Z)) (U : S.Tpl) :
 
 include hp
 
-lemma W_lower [s.CostLimit] (U : S.Tpl) :
+lemma W_lower (U : S.Tpl) :
     S.h Z x U + t * S.ρ Z U - S.loss Z p U ≤ S.W Z x p t := by
   let u := max t 0
   let v := p.mass + (u - t)
@@ -89,7 +90,7 @@ lemma W_lower [s.CostLimit] (U : S.Tpl) :
   unfold v at hf
   linear_combination hf + hl + (u - t) * S.profile_bot_le hZ g U + u * g.nonneg U
 
-lemma clamped_lower [s.CostLimit] {U : S.Tpl} (hK : K ≤ U) (hT : U ≤ T) {r} (hr : 0 ≤ r) :
+lemma clamped_lower {U : S.Tpl} (hK : K ≤ U) (hT : U ≤ T) {r} (hr : 0 ≤ r) :
     S.h Z x U + t * S.ρ Z U - S.loss Z p U ≤ S.clamped K T Z x p t r := by
   have h := S.W_lower hZ x ((hp.push hr K).push hr T) (t + r) U
   rw [loss_push, loss_push, sup_eq_right.mpr hK, sup_eq_left.mpr hT] at h
@@ -107,8 +108,6 @@ lemma clamped_anti (K T) {r r'} (hr : 0 ≤ r) (hle : r ≤ r') :
   unfold GapProfile.payoff at *
   have hnn : 0 ≤ r' - r := sub_nonneg.mpr hle
   linear_combination h + (r' - r) * S.profile_bot_le hZ g K + (r' - r) * g.nonneg T
-
-variable [s.CostLimit]
 
 lemma tendsto_clamped (hle : K ≤ T) :
     Tendsto (S.clamped K T Z x p t) atTop (𝓝 (S.clamp K T Z x p t)) := by
@@ -135,7 +134,6 @@ lemma clamp_le_clamped (hle : K ≤ T) {r} (hr : 0 ≤ r) :
   le_of_tendsto (S.tendsto_clamped hZ x hp t hle)
     ((eventually_ge_atTop r).mono fun _ => S.clamped_anti hZ x hp t K T hr)
 
-omit [s.CostLimit] in
 lemma W_eq {q : Pens κ S.Tpl} (hq : q.Nonneg)
     (he : ∀ g : GapProfile (S.ρ Z), g.payoff p t = g.payoff q t) :
     S.W Z x p t = S.W Z x q t := by

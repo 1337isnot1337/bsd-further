@@ -45,7 +45,7 @@ def Seen (c : ℕ → PhaseRF W P ⊤ → Prop) (ω : (W.place p).Ev) (i : ℕ) 
 
 section Extraction
 
-variable [LocalTheory] (t : Tested tr c) (hp : p ∈ P) {ω : (W.place p).Ev} {i j : ℕ} {z z' : Space}
+variable (t : Tested tr c) (hp : p ∈ P) {ω : (W.place p).Ev} {i j : ℕ} {z z' : Space}
 include t hp
 
 theorem relation (ij : i ≠ j) (h : Seen c ω i z) (h' : Seen c ω j z')
@@ -133,7 +133,7 @@ public structure Carries {G : QGroup} (F : PhaseRF W P G) (R : Rotation (W.evalB
     {ω : (W.place p).Ev} {B w a b} (h : F.Witness ω d B w a b)
     : a⁻¹ * b = R.α ⟨⟨p, hp⟩, ω⟩
 
-public theorem select [LocalTheory] (t : Tested tr c)
+public theorem select (t : Tested tr c)
     : ∃ R : Rotation (W.evalBase P) ⊤, R.Trace tr ∧ ∀ {i F}, c i F → Carries F R := by
   let R : Rotation (W.evalBase P) ⊤ := {
     h := fun p ω ↦ (displacement t (p := p.val) p.property ω).g

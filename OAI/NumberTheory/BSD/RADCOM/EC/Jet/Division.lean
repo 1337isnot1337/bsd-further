@@ -1,6 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Natural
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.Grid
+import OAI.NumberTheory.BSD.RADCOM.EC.AG.Divide
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Ample
+import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Cartier
 
 /-!
 # Division by point sections
@@ -9,13 +13,13 @@ Vanishing jets are equivalent to divisibility by powers of point sections,
 including simultaneously at any finite set of disjoint points.
 
 All over local base. This reduces to the single-point Cartier divisor
-sequence at H⁰, here isolated as the task `OAI.NumberTheory.BSD.RADCOM.JetDivision`.
+sequence at H⁰.
 -/
 
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
-open AG
+open CategoryTheory AG
 
 variable {A : Type} [CommRing A]
 
@@ -67,14 +71,9 @@ theorem prod {ι : Type*} (S : Finset ι) {f : ι → X.Fn} (h : ∀ i ∈ S, X.
 end Monic
 end AG.Space
 
-class JetDivision : Prop where
-  monic
-    : ∀ {E : Curve} {A : Type} [CommRing A] [IsLocalRing A] [E.Smooth A] (P : E.Proj A),
-      (E.X A).Monic (E.zAt P)
-  divide
-    : ∀ {E : Curve} {A : Type} [CommRing A] [IsLocalRing A] [E.Smooth A] (P : E.Proj A)
-        {L : Line (E.X A)} {s},
-      s ∈ L.sects → @s (LR.self A) P = 0 → ∃ t ∈ (L - E.thetaAt P).sects, s = E.zAt P * t
+private theorem cartier_zAt
+    {E : Curve} [IsLocalRing A] [E.Smooth A] (P : E.Proj A) : (E.X A).Cartier (E.zAt P) :=
+  (E.cartier_sz A).iso (asIso (E.minusProj P))
 
 namespace Curve
 
@@ -105,16 +104,24 @@ theorem isUnit_jet_zAt_pow (hne : Q.map (residue A) ≠ P.map (residue A)) (r : 
   rw [h]
   exact (isUnit_jet_zAt.mpr hne).pow r
 
-variable [JetDivision]
+theorem monic_zAt (P : E.Proj A) : (E.X A).Monic (E.zAt P) :=
+  ⟨⟨_, E.zAt_mem P⟩, (cartier_zAt P).cancel_line⟩
 
-theorem monic_zAt (P : E.Proj A) : (E.X A).Monic (E.zAt P) := JetDivision.monic P
+/-- A section vanishing at a point is divisible by its point section. -/
+theorem divide_zAt (P : E.Proj A) (hs : s ∈ L.sects) (hz : @s (LR.self A) P = 0) :
+    ∃ t ∈ (L - E.thetaAt P).sects, s = E.zAt P * t := by
+  have hz' {R} (x : E.X A R) (hx : E.zAt P x = 0) : s x = 0 := by
+    have : x = (E.X A).mapOne (R := LR.self A) (Algebra.ofId A R) P := (E.zAt_eq_zero _ _).mp hx
+    rw [this, L.map_sect_one hs, hz, map_zero, mul_zero]
+  obtain ⟨t, ht, e⟩ := (cartier_zAt P).divide_line (E.zAt_mem P) hs hz'
+  exact ⟨t, ht, e.symm⟩
 
 theorem Van.divide (h : E.Van P r s) (hs : s ∈ L.sects)
     : ∃ t ∈ (L - r • E.thetaAt P).sects, s = E.zAt P ^ r * t := by
   induction r generalizing s L with
   | zero => exact ⟨s, by simpa, by simp⟩
   | succ r ih =>
-    obtain ⟨u, hu, rfl⟩ := JetDivision.divide P hs ((van_one_iff_eval P hs).mp (h.mono (by omega)))
+    obtain ⟨u, hu, rfl⟩ := divide_zAt P hs ((van_one_iff_eval P hs).mp (h.mono (by omega)))
     have hv : E.Van P r u := by
       apply (van_zAt_pow_mul_iff (r := 1)).mp
       simpa [add_comm 1] using h

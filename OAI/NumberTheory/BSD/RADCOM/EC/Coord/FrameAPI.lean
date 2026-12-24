@@ -78,41 +78,4 @@ theorem frame_other
 
 end Curve
 
-class FrameAPI : Prop where
-  ok (E : Curve) {A : HMat ℕ} {s : Finset ℕ} (h : A.Width s) (hp : A.PosDefOn s)
-    : E.FramesOK A s (E.frame A)
-  rank (E : Curve) {A : HMat ℕ} {s : Finset ℕ} (h : A.Width s) (hp : A.PosDefOn s)
-    : ∀ᶠ D in divFilter, ((E.frame A D).frame.proj.rank : ℝ) =
-        (A.restr s).det * D ^ (2 * s.card)
-
-namespace Curve
-
-variable [FrameAPI]
-variable (E : Curve) {A : HMat ℕ} {s : Finset ℕ}
-variable (h : A.Width s) (hp : A.PosDefOn s)
-
-include h hp
-
-theorem frame_good
-    : ∃ C : ℝ,
-      0 < C
-        ∧ ∀ᶠ D in divFilter,
-          (E.frame A D).Good E (E.dLine D A) s.card C D :=
-  FrameAPI.ok E h hp
-
-theorem frame_for : ∀ᶠ D in divFilter, (E.frame A D).frame.For (E.dLine D A) := by
-  obtain ⟨_, _, H⟩ := E.frame_good h hp
-  exact H.mono fun _ hd => hd.toFor
-
-theorem frame_over : ∀ᶠ D in divFilter, (E.frame A D).frame.Over iField := by
-  obtain ⟨_, _, H⟩ := E.frame_good h hp
-  exact H.mono fun _ hd => hd.toOver
-
-theorem frame_loss_good {p} (hgood : E.Good p)
-    : ∀ᶠ D in divFilter, ∀ v : Abs (some p),
-        (E.frame A D).frame.Loss v (E.dLine D A) 1 := by
-  obtain ⟨_, _, H⟩ := E.frame_good h hp
-  exact H.mono fun _ hd => hd.loss_good hgood
-
-end Curve
 end OAI.NumberTheory.BSD.RADCOM

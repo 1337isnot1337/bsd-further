@@ -145,10 +145,3 @@ lemma upper : Q.Upper where
     linarith only [mod, step]
 
 end OAI.NumberTheory.BSD.RADCOM.Carpet.Product
-
-namespace OAI.NumberTheory.BSD.RADCOM.Carpet
-
-theorem peeling : Win.Peeling where
-  peel _ p := ⟨p.grid, p.upper⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Carpet

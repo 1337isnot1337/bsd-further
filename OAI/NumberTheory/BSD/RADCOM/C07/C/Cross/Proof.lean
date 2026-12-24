@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Bound
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Glow
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Read
@@ -105,7 +105,8 @@ private lemma large (k : ℕ) (hk : 0 < (k : ℝ)) {g : ℝ} (hg : 0 < g) (z : �
   exact ⟨N, by exact_mod_cast hN.1,
     (lt_div_iff₀ hk).mpr ((div_lt_iff₀ hg).mp ((lt_div_iff₀ hk).mpr hN.2))⟩
 
-theorem test
+/-- Five-cable test criterion. -/
+public theorem test
     (links : F.Links d ω Y a p) (left : F.L.Visible ω F.x.y (s 0) (s 1))
     (right : F.R.Visible ω F.x.w (s 2) (s 3)) (hs : s 0 ≠ 0) (hT : s 3 ≠ 0)
     : gap a p s = 0 := by
@@ -129,10 +130,5 @@ theorem test
   exact big.not_ge le
 
 end Bench.Valid
-
-public theorem benchTheory [EvalTheory] [EvalFlatTheory] [Pen.Laws] : BenchTheory where
-  test := by
-    intro T₀ _ W _ _ _ v ω d Y J _ F e h a p links s S t T left right hs hT
-    exact h.test (s := ![s,S,t,T]) e links left right hs hT
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

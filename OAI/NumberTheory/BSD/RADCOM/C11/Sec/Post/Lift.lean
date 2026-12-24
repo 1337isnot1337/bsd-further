@@ -3,14 +3,16 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Compare
-public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.EI
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Subdegree
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Integral
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
+import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Theorem
 
 noncomputable section
 
@@ -88,11 +90,11 @@ lemma delta_lift (P : F V.Lat) (b : ℝ)
   have he : r =ᵐ[volume] (g.deltaLat A x).slab P := key.mono fun _ ht ↦ ht.2
   exact ⟨⟨key.mono (fun _ ht ↦ ht.1),hi.congr he⟩,hr.trans_eq (integral_congr_ae he)⟩
 
-variable [C.Ab] [DeltaQuad]
+variable [C.Ab] [C11EC.CodeFacts]
 
 lemma delta_dot {Y} (hY : (g.dLat A).Reg Y) :
     (zSq x).dot ((g.dLat A).deg Y) = (g.deltaLat A x).deg Y :=
-  (Beta.sq_dot ..).trans (DeltaQuad.quad hY x)
+  (Beta.sq_dot ..).trans (deg_quad hY x)
 
 include h in
 lemma d_closed : (g.dLat A).EClosed := by
@@ -114,8 +116,6 @@ lemma d_closed : (g.dLat A).EClosed := by
   exact isClosed_iInter fun z ↦
     (h.deltaLat_full z).closed.preimage (continuous_fst.prodMk
       ((zSq z).dot.continuous_of_finiteDimensional.comp continuous_snd))
-
-variable [SectionBasic]
 
 include h in
 lemma d_system : (g.dLat A).ESystem := by
@@ -156,7 +156,7 @@ lemma d_system : (g.dLat A).ESystem := by
 
 include h
 
-omit h [SectionBasic] in
+omit h in
 lemma test_subdegree :
     ((g.dLat A).test (zSq x)).Subdegree (g.deltaLat A x) where
   reg hy := hy x
@@ -200,10 +200,19 @@ theorem d_lift (P : F V.Lat) (b : (I → ℤ) → ℝ) (hb : ∀ z n, b z ≤ (h
 
 end SurfaceData
 
-public theorem provide_sectionEval [SurfaceTheorem] [DeltaQuad] [SectionBasic] : SectionEval := by
-  constructor
-  intro C _ _ _ _ V I Λ _ _ _ g A P b test
-  obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
+public theorem eval_criterion [C11EC.CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    (g : Grid V I Λ) (A : Atlas I Λ)
+    (P : F V.Lat) (b : (I → ℤ) → ℝ)
+    (test : ∀ (x : I → ℤ) (h : ℕ) (c : V.Col) [Nonempty c.I] (X : c.total.Lat),
+      g.EvalShape A x h c X →
+      (∀ Q, (g.dLat A).Adm Q →
+        ((1 : Beta).sq (fun i ↦ x i)).dot ((g.dLat A).fd Q) ≤ evalScore h c X Q) →
+      b x ≤ evalScore h c X P) :
+    (g.dLat A).Adm P ∧ ∀ x : I → ℤ,
+      b x ≤ ((1 : Beta).sq (fun i ↦ x i)).dot ((g.dLat A).fd P) := by
+  obtain ⟨h⟩ := (g.surface A).data
   refine h.d_lift P b (fun z n ↦ ?_)
   obtain ⟨s, c, hc, X, hX, hU⟩ := h.U_presentation z n
   rw [(hU _).2]
@@ -211,7 +220,7 @@ public theorem provide_sectionEval [SurfaceTheorem] [DeltaQuad] [SectionBasic] :
 
 namespace SurfaceData
 
-variable (h : g.SurfaceData A) [C.Ab] [DeltaQuad] [SectionBasic]
+variable (h : g.SurfaceData A) [C.Ab] [C11EC.CodeFacts]
 
 include h
 
@@ -258,17 +267,29 @@ theorem integralBound : (g.dLat A).IntegralBound (g.euler A) () := by
 
 end SurfaceData
 
-public theorem provide_sectionEI [SurfaceTheorem] [DeltaQuad] [SectionBasic] : SectionEI := by
-  constructor
-  intro C _ _ _ _ V I Λ _ _ _ g A
-  obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
+public theorem d_good [C11EC.CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    (g : Grid V I Λ) (A : Atlas I Λ)
+    : (g.dLat A).EIGood (g.euler A) := by
+  obtain ⟨h⟩ := (g.surface A).data
   refine ⟨h.integralBound.ei h.d_system.toEGrowth ?_ rfl, h.d_system.closed⟩
   exact Euler.IsSymm.sum fun _ _ ↦ (Form.Q_symm _ _).smul _
 
-public theorem provide_deltaCalls [SurfaceTheorem] [DeltaQuad] [SectionBasic] : DeltaCalls := by
-  constructor
-  intro C _ _ _ _ V I Λ _ _ _ g A x J _ Z a hZ ha
-  obtain ⟨h⟩ := (SurfaceTheorem.surface g A).data
+/--
+Passing from the scalar domain to the d domain does not change
+charged calls for charges on d-regular cuts.
+-/
+public theorem addCuts_H_delta [C11EC.CodeFacts]
+    {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
+    {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
+    (g : Grid V I Λ) (A : Atlas I Λ)
+    (x : I → ℤ)
+    {J : Type} [Fintype J]
+    (Z : J → C.Cut) (a : J → ℝ) (hZ : ∀ j, (g.d A).Reg (Z j)) (ha : ∀ j, 0 ≤ a j)
+    : (((g.d A).test ((1 : Beta).sq (fun i ↦ x i))).addCuts Z a).H =
+      ((g.delta A x).addCuts Z a).H := by
+  obtain ⟨h⟩ := (g.surface A).data
   let Y (j) : V.Lat := ⟨Z j, d_le (hZ j)⟩
   have hY (j) : (g.dLat A).Reg (Y j) := hZ j
   have ht := addCuts_H ((g.d A).test (zSq x)) Y a (fun _ hy ↦ d_le hy)

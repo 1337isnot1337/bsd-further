@@ -52,31 +52,4 @@ structure NetPF (pc : B.Panel .cold t) (N : Layout J X) (l : J → D.S.Site) (w 
     : ∑ v ∈ s, (pc.net (N.map l) w T - (B.μ _ t).avg (g (.fin v)))
       ≤ ∑ σ, ((B.μ _ t).avg (g (.arch σ)) - pc.net (N.map l) w T)
 
-class Buckets : Prop where
-  pf
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    {D : Deck E} {K : Type} [Field K] [NumberField K]
-    {B : Board D K} {t : ℕ+} (pc : B.Panel .cold t)
-    {J X : Type} [Fintype J] [Finite X]
-    (N : Layout J X)
-    (l : J → D.S.Site)
-    (w : X → ℝ) (T : X → K) (hw : N.IsScore w) (hne : T ≠ 0) (hi : ∀ x, IsIntegral ℤ (T x))
-    : NetPF pc N l w T
-  convex
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    {D : Deck E} {K : Type} [Field K] [NumberField K]
-    {B : Board D K} {u : Ultrafilter ℕ+} (hu : u.toFilter ≤ atTop)
-    {σ : Arch K} (s : Sample B u (.arch σ))
-    {J : Type} [Fintype J]
-    {τ : ℝ} (hτ : τ ∈ Set.Icc 0 1)
-    {l r m : J → D.S.Site} (hm : ∀ j, Scene.Mix τ (l j) (r j) (m j))
-    {C ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε)
-    : ∀ᶠ i in s.f.toFilter, ∀ {X : Type} [Finite X] (N : Layout J X),
-        Mobile (D := D) C i.1 l r N →
-        ∀ (w z : X → ℝ), N.IsScore w → N.IsScore z →
-        (∀ x y, w x - w y ≤ C) → (∀ x y, z x - z y ≤ C) →
-          ∀ T : X → ℂ,
-          archNet i.2 (N.map m) (fun x => (1-τ)*w x + τ*z x) T ≤
-            (1-τ) * archNet i.2 (N.map l) w T + τ * archNet i.2 (N.map r) z T + ε
-
 end OAI.NumberTheory.BSD.RADCOM.TPM

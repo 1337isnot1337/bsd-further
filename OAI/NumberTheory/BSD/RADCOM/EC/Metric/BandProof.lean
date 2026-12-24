@@ -16,7 +16,8 @@ odd parts.
 -/
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Curve.Lattes
+namespace OAI.NumberTheory.BSD.RADCOM.Curve
+namespace Lattes
 
 variable {E : Curve} {r : RP} {v : Abs r} {M : ℝ}
 variable {d h : ℕ} {P T : E.Point KB}
@@ -286,14 +287,24 @@ lemma bandBound_zero (E : Curve) (v : Abs r) : E.BandBound 0 v 1 where
   upper hB _ P := by simpa [bandSec_eq_sum]
   lower _ i := Fin.elim0 i
 
-public theorem api : BandAPI where
-  bound E := by
-    obtain ⟨C, hc, R⟩ := ready_budget E
-    refine ⟨815 * C, by positivity, fun n r v => ?_⟩
-    by_cases hz : n = 0
-    · simpa [hz] using bandBound_zero E v
-    refine ((R _ v).conditioned (Nat.lt_pow_succ_log_self (by decide) n)).mono ?_
-    rw [← clip_pow]
-    exact E.clip_mono r (allowance hc (Nat.pow_log_le_self _ hz))
+end Lattes
 
-end OAI.NumberTheory.BSD.RADCOM.Curve.Lattes
+/-- Conditioning estimate for the recursive band. -/
+public theorem exists_bandBound (E : Curve) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n r (v : Abs r),
+      E.BandBound n v (E.clip r (Real.exp (C * Real.sqrt n))) := by
+  obtain ⟨C, hc, R⟩ := Lattes.ready_budget E
+  refine ⟨815 * C, by positivity, fun n r v => ?_⟩
+  by_cases hz : n = 0
+  · simpa [hz] using Lattes.bandBound_zero E v
+  refine ((R _ v).conditioned (Nat.lt_pow_succ_log_self (by decide) n)).mono ?_
+  rw [← clip_pow]
+  exact E.clip_mono r (Lattes.allowance hc (Nat.pow_log_le_self _ hz))
+
+public lemma bandBound_good (E : Curve) (n : ℕ) {p : Nat.Primes}
+    (hp : E.Good p) (v : Abs (some p)) :
+    E.BandBound n v 1 := by
+  obtain ⟨_,_,h⟩ := E.exists_bandBound
+  simpa only [E.clip_good hp] using h n _ v
+
+end OAI.NumberTheory.BSD.RADCOM.Curve

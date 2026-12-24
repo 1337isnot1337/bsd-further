@@ -43,8 +43,6 @@ private theorem rate_at (m : Move E) {y : ℝ} (hy : 0 < y) (hy' : y < 1)
   rw [h.cod_at (m.mem n), unitCut_of_mem ⟨hy.le, hy'.le⟩, mul_comm y]
   rfl
 
-variable [ThinGain] [Quota]
-
 private theorem exact_estimate (hs : S ≤ Ps) (R : E.Point KB) (t : Step) (p q : Move E)
     : ∃ C, ∀ n,
       let P := p.point n
@@ -77,13 +75,13 @@ private theorem exact_estimate (hs : S ≤ Ps) (R : E.Point KB) (t : Step) (p q 
   change t.gain (feeAt S B a P Q) (feeAt S B a P R) (feeAt S B a Q R) K.rank (K.cod D) ≤ _ at hg
   linear_combination hg + hc n + hd n
 
-omit h [ThinGain] [Quota] in
+omit h in
 private theorem scaled
     {f H : ℕ → ℝ} {r : ℝ} (c : ℝ) (h : Tendsto (fun n => f n / H n) highFilter (𝓝 r))
     : Tendsto (fun n => c * f n / H n) highFilter (𝓝 (c * r)) := by
   simpa only [← mul_div_assoc] using h.const_mul c
 
-omit h [ThinGain] [Quota] in
+omit h in
 private theorem scaled_one {f H : ℕ → ℝ} (c : ℝ) (h : Tendsto (fun n => f n / H n) highFilter (𝓝 1))
     : Tendsto (fun n => c * f n / H n) highFilter (𝓝 c) := by
   simpa using scaled c h

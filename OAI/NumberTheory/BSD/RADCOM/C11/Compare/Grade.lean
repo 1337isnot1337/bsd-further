@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.GradeSig
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.Compare
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grade
+public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.ChainAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Grade
 
@@ -95,25 +97,44 @@ private theorem cmpShift
   simp only [smul_eq_mul, mul_one]
   linear_combination hP
 
-public theorem compareGrade : CompareGrade where
-  theorem_all {L _ d h vis β c k} q hb hd hh rd rh hv he := by
-    have hc (s) : (d.grade k).fd (k.center s) = (h.grade k).fd (k.center s) := by
-      rw [hd.fd_center rd, hh.fd_center rh]
-      exact Finset.sum_congr rfl fun i _ => by rw [he _ (rd.hi i), he _ (rd.lo i)]
-    have q' : (d.grade k).Compare (h.grade k) (k.grOn vis) β c :=
-      cmpGrade q hd hh rd rh (hv _ hd.bot) hc
-    refine ⟨q', ?_, fun s => ?_⟩
-    · exact q'.energy_le hb
-        (fun i => hv _ (rd.lo i))
-        (fun i => hv _ (rd.hi i))
-        (hd.eBase_grade rd) (hh.eBase_grade rh)
-    · have e
-          : ∑ i, (2 * s i * (d.deg (k.hi i) - d.deg (k.lo i)) + s i ^ 2 * k.mass i)
-            = 2 * (d.grade k).fd (k.center s) + size (k.center s) ^ 2 := by
-        rw [hd.fd_center rd, k.size_center_sq, Finset.mul_sum, ← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul]; ring
-      rw [e]
-      exact @cmpShift L _ d h vis β c k q' hb hd hh rd rh hc s
+private theorem fd_center_eq
+    (hd : d.EBase) (hh : h.EBase) (rd : d.ChainReg k) (rh : h.ChainReg k)
+    (he : ∀ x, d.Reg x → d.deg x = h.deg x) (s : k.ι → ℝ)
+    : (d.grade k).fd (k.center s) = (h.grade k).fd (k.center s) := by
+  rw [hd.fd_center rd, hh.fd_center rh]
+  exact Finset.sum_congr rfl fun i _ => by rw [he _ (rd.hi i), he _ (rd.lo i)]
 
+namespace Compare
+
+variable
+  (q : d.Compare h vis β c) (hb : 0 < β) (hd : d.EBase) (hh : h.EBase) (rd : d.ChainReg k)
+  (rh : h.ChainReg k) (hv : ∀ x, d.Reg x → x ∈ vis) (he : ∀ x, d.Reg x → d.deg x = h.deg x)
+include q hb hd hh rd rh hv he
+
+public theorem grade_energy_le : c + 2 * β * (h.grade k).energy ≤ 2 * (d.grade k).energy := by
+  have q' : (d.grade k).Compare (h.grade k) (k.grOn vis) β c :=
+    cmpGrade q hd hh rd rh (hv _ hd.bot) (fd_center_eq hd hh rd rh he)
+  exact q'.energy_le hb
+    (fun i => hv _ (rd.lo i))
+    (fun i => hv _ (rd.hi i))
+    (hd.eBase_grade rd) (hh.eBase_grade rh)
+
+public theorem grade_charge (s : k.ι → ℝ) :
+    ((d.grade k).charge (k.center s) 1).Compare
+      ((h.grade k).charge (k.center s) 1) (k.grOn vis) β
+      (c + (1-β) * ∑ i, (2 * s i * (d.deg (k.hi i) - d.deg (k.lo i))
+        + s i ^ 2 * k.mass i)) := by
+  have hc := fd_center_eq hd hh rd rh he
+  have e
+      : ∑ i, (2 * s i * (d.deg (k.hi i) - d.deg (k.lo i)) + s i ^ 2 * k.mass i)
+        = 2 * (d.grade k).fd (k.center s) + size (k.center s) ^ 2 := by
+    rw [hd.fd_center rd, k.size_center_sq, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul]; ring
+  rw [e]
+  have q' : (d.grade k).Compare (h.grade k) (k.grOn vis) β c :=
+    cmpGrade q hd hh rd rh (hv _ hd.bot) hc
+  exact @cmpShift L _ d h vis β c k q' hb hd hh rd rh hc s
+
+end Compare
 end
 end OAI.NumberTheory.BSD.RADCOM.Deg

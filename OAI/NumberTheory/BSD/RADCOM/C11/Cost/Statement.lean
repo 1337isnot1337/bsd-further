@@ -56,14 +56,4 @@ lemma CostCert.right {L : Label X.End α} {d : Deg C.Cut (Form v)} {p q : Probe 
 
 end C11Part
 
-/-- Recovery of the quadratic cost from scores via mixed charges. -/
-class CostBound : Prop where
-  bound
-    {B : Blocks} {v : Dims B} {C : Sheet} [C.Ab] [C.Length] [C.Complete]
-    {X : C.Ob} {α : Type} [MeasurableSpace α]
-    {L : Label X.End α} {d : Deg C.Cut (Form v)} {p q : Probe v} {l r b : α → ℝ}
-    (scores : CostCert L d p q l r b)
-    {e : ℝ} (cb : CrossBound (d.comap (Subtype.val : Set.Iic X.full → C.Cut)) p q e)
-    : e ≤ ∫ x, l x * r x - p.k q * b x ^ 2 ∂L.law
-
 end OAI.NumberTheory.BSD.RADCOM.C11

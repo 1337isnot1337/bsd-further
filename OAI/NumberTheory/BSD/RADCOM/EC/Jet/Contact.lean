@@ -35,7 +35,6 @@ private theorem coeff_dvd {A : Type} [CommRing A] (f g : A⟦X⟧) (r i : ℕ)
         (dvd_mul_of_dvd_right (ih k) _)
 
 variable
-  [OAI.NumberTheory.BSD.RADCOM.JetDivision]
   {E : Curve} {A : Type} [CommRing A] [IsLocalRing A] [E.Smooth A]
   {Q : E.Proj A} {r : ℕ} {L : Line (E.X A)} {s : (E.X A).Fn}
 

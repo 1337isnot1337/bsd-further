@@ -99,9 +99,8 @@ lemma hitS (k) (n : c.Nodes k) : Hit (spread k) (badge s.E k) (c.q k n) c.S :=
 def witness : s.L := s.stem x ⊔ c.detector.cut
 
 section
-variable [GeometryAPI] [ProjectionAPI]
+variable [GeometryAPI]
 
-omit [ProjectionAPI] in
 lemma tagged : Tagged s.Z c.witness :=
   .sup (s.stem_tagged c.live.index) (.level c.valid.listed _)
 
@@ -167,7 +166,7 @@ lemma len_mass (h : Hatch s x) {B : Box} (hw : B.mass ≤ s.p.w x)
     simp only [P, mask, Mask.label_pair_right c.ne]
     exact Subtype.val_injective
 
-lemma gain [ProjectionAPI]
+lemma gain
     (h : Hatch s x) (hid : h.r.φ = 1) (hi : h.r.a c.i = 4) (hj : h.r.a c.j = 4) :
     s.p.ρ x * s.p.w x / 32 ≤ len c.witness - len (s.stem x) := by
   obtain ⟨B, hb, hw⟩ := box_of_mass c.detector.band c.live.pos.le
@@ -188,7 +187,7 @@ lemma gain [ProjectionAPI]
 
 end Corner
 
-public lemma Study.triangle [GeometryAPI] [ProjectionAPI] (s : Study)
+public lemma Study.triangle [GeometryAPI] (s : Study)
     (hx : s.p.Live s.E x) {i j : ℕ} (z : ℤ)
     (hi : i ∈ s.p.axes) (hj : j ∈ s.p.axes) (hne : i ≠ j)
     (hd : s.p.A x = HMat.diagId s.p.axes + (3 : ℝ) • HMat.diagId {i,j}) :

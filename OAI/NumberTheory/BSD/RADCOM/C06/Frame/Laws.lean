@@ -49,15 +49,6 @@ class Laws (T : Tower) (C : Sheet) [C.Linear KB] [C.Tensor] [C.Length] : Prop wh
       → ∃ (Y : Frame T C) (r : ℝ),
         Y.Ready (cloud c) ∧ 0 < r ∧ F.Fresh (cloud c) p u Y r ∧ Y.Generated (cloud c) F
 
-/-- Supplies basic theory. -/
-class Theory : Prop where
-  build
-    [UPTheory]
-    (T : Tower) [T.Laws]
-    (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
-    [C.Length] [C.ProductLength] [C.Complete] [C.Sat]
-    : Laws T C
-
 variable
   {T : Tower} {C : Sheet} [C.Linear KB] [C.Tensor] [C.Length] [Laws T C]
   {F G : Frame T C} {Ω : Set Pos}

@@ -1,11 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Plane
-public import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeProvider
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Step
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Chain
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.LinkMk
 import OAI.NumberTheory.BSD.RADCOM.C11.GVal.WordForm
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.PowerFacts
 
 /-!
 # Grading links on the sample filtration and its powers
@@ -53,9 +54,9 @@ theorem filters : s.plane.words.Filters s.fil where
     · intro i; rw [fil_lo]; exact h.regular.lo i
     · intro i; rw [fil_hi]; exact h.regular.hi i
 
-variable [C.Biexact] [C.PureRects] [C.ProductLength] [PowerGradeService] [Nonempty I]
+variable [C.Biexact] [C.ProductLength] [Nonempty I]
 
-theorem powers : s.plane.words.PowerFacts s.fil := PowerGradeService.powers h.plane.law h.filters
+theorem powers : s.plane.words.PowerFacts s.fil := h.plane.law.powerFacts h.filters
 
 theorem link (v)
     : Chart.GradeLink (s.fil.power I) (s.plane.chart I) v
@@ -88,11 +89,13 @@ theorem grades_cen : s.plane.words.Grades s.fil s.shift s.cen.words where
     rw [eq]
     exact (h.link v).map (evalP β p)
 
+variable [C.PureRects] [Chart.FreeTheory]
+
 theorem facts_unc : s.plane.words.GradeFacts s.fil 0 s.unc.words :=
-  PowerGradeService.grades h.plane.law h.grades_unc
+  h.grades_unc.gradeFacts h.plane.law
 
 theorem facts_cen : s.plane.words.GradeFacts s.fil s.shift s.cen.words :=
-  PowerGradeService.grades h.plane.law h.grades_cen
+  h.grades_cen.gradeFacts h.plane.law
 
 theorem graded : s.Graded where
   fil := s.fil_chain

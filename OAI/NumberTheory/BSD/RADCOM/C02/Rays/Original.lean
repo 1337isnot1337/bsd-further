@@ -137,7 +137,7 @@ lemma mesh_cell_piece [RowAPI]
       apply Witt.Rows.ker_of_nonpos
       intro _ hz; obtain ⟨_,_,rfl⟩ := List.mem_map.mp hz; exact le_rfl
 
-lemma sketch_exists [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI] [Density] [RealizeAPI]
+lemma sketch_exists [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI] [Density]
     (D : TPM.Deck E) {M : Tape.WeightPlan} (G : Digit p M) (a : G.Pos) : ∃ x, Sketch D a x := by
   obtain ⟨t,ht,V⟩ := a.valid
   let C := (t+1) * (p.val : ℝ)

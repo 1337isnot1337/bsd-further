@@ -124,7 +124,7 @@ lemma radial_le_red (hw : Wide v.1 t w B) (g) {M : IMat p.dim p.dim} {d}
     ← T.map_slot hm hw.fit hu g]
   exact (T.mat M u w).loc_red ..
 
-variable [JetRowThm] {P : ι → E.Point KB}
+variable {P : ι → E.Point KB}
 
 lemma calibrate (hw : Wide v.1 t w B) (g I) (hP : ∀ i, P i ∈ E.rational T.K) (S) :
     p.ray w B g v t I P S = (p.A w).red v t (T.cyl w B g (p.slice v.1 I P S).row) ∧
@@ -159,7 +159,7 @@ lemma len_ray (hw : Wide v.1 t w B) (g) (hP : ∀ i, P i ∈ E.rational T.K)
   rw [h.ray_pick hw g hP hU hi, Arith.len_red _ _ _ hw.nonneg,
     T.len_cyl hw.fit g (h.rows_good hP ..)]
 
-omit h [AngleAPI] [JetRowThm] in
+omit h [AngleAPI] in
 private lemma support {L : Type*} [RankLat L] (f : ℝ → ℝ) (x y : ℝ → L) {d : ℝ}
     (hf : Antitone f) (hd : 0 ≤ d) (hy : MonotoneOn y (Icc 0 d))
     (hx : ∀ b ∈ Ioc 0 d, x b ≤ y b)
@@ -248,8 +248,6 @@ lemma len_drop_full [AngleAPI.{1,0}] (p : Page T E ι) (hv : Unram T.K v.1)
   simp_rw [← T.red_slot p.dim v hv hu]
   rw [← T.red_iSup_slot p.dim v hv hu, Arith.len_red', Arith.len_red',
     T.len_iSup_slot _ f, T.len_iSup_slot _ (f.trans hw)]
-
-variable [JetRowThm]
 
 lemma Valid.event_le_full (h : p.Valid) (hw : B.mass ≤ w) (C) (hP : Named T P) (hU : Desc U) :
     p.event w B C P U ≤ ⨆ g, T.slot p.dim w B g :=

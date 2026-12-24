@@ -69,7 +69,7 @@ private theorem cod_cross (hx : X ≤ D.V.gen.full) (hy : Y ≤ D.H.gen.full)
   unfold Ob.rk
   linear_combination -he
 
-private theorem geometry (hu : D.V.Uniform D.B) (hb : 0 < D.B.h)
+theorem geometry (hu : D.V.Uniform D.B) (hb : 0 < D.B.h)
     : ∃ ρ, Geometry D.B D.a D.c ρ len D.flag (fun i : E.dyadic => D.dual i.val) := by
   have ha := D.v.apos
   let ρ := D.V.rank / D.B.h / D.a
@@ -109,11 +109,5 @@ private theorem geometry (hu : D.V.Uniform D.B) (hb : 0 < D.B.h)
     exact mul_le_mul (mul_le_mul_of_nonneg_left hm hρ)
       (mul_le_mul_of_nonneg_left hy (sub_nonneg.mpr h2)) (mul_nonneg (sub_nonneg.mpr h2) hp)
       (mul_nonneg hρ hz)
-
-theorem provideDuo [ForceTheory] : DuoTheory where
-  result D hu hb := by
-    obtain ⟨ρ, g⟩ := D.geometry hu hb
-    simpa only [Result, D.flag_zero, D.rect_eq] using
-      estimate g (ForceTheory.forces D) (fun _ => True)
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Duo

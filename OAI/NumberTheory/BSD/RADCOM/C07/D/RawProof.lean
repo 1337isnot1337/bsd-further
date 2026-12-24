@@ -4,10 +4,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Service
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.BridgeTask
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Local
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Cal
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Loop
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Read
@@ -109,9 +108,9 @@ private theorem raw
       have h := v.rf.bundle_S B B.mass
       exact W.integral h h (hf.on _) (eq B B.mass)
 
-public theorem rawThm [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed] [Decoder]
-    [WallDetTheory] [PhaseV.CalibrationTheory] [PhaseRF.MoveTheory] [PhaseRF.LocalTheory]
-    [PhaseRF.BridgeTheory] [SeparatorThm] : C07.RawThm where
+public theorem rawThm [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+    [WallDetTheory] [PhaseV.MaskTheory] [Pen.Laws] [Eul.GramTheory]
+    [SeparatorThm] : C07.RawThm where
   raw h _ hy := by
     obtain ⟨r, rfl, rfl, rfl⟩ := supply h hy
     have hb := built r

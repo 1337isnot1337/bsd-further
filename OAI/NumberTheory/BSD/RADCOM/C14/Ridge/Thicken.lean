@@ -137,9 +137,4 @@ theorem scores : Z.Scores D rel where
     rw [e, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun r _ => pay_branch z h (offer.test r) offer.register r
 
-omit z h
-
-theorem ridgePack : RidgePack where
-  scores h z := scores z h
-
 end OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Wind

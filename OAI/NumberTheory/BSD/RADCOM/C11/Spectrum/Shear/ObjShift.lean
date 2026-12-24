@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShift
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordOps
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ScoreProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
@@ -41,7 +41,6 @@ lemma rational_cols_obj (hl : c.Law) (hs : c.Columns)
       (hl.embed_stable.mpr st))).swap_id h.law
 
 lemma scored_shift_obj [C.Length] [C.Complete]
-    [Label.ColumnShift.API]
     {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [Nonempty α] [Nonempty β]
     {J : Label W.End α} {s : α → ℝ} {g : β → ℝ} {f : α → β} (hf : Measurable f)
     (shift : (J.map f).ColumnShift c d g)

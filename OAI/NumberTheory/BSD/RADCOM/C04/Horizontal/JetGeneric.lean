@@ -37,7 +37,6 @@ theorem jet_min (w : ℝ) (P : E.Point KB) (b : ℝ) :
   rw [Coh.jet, Coh.jet, min_eq_right (min_le_left ..)]
 
 section
-variable [JetRowThm]
 
 private theorem mat_spec (hP : P ∈ E.rational F) (w b : ℝ) :
     E.JetSpec w P b (E.jetMat F S w P b) := by
@@ -50,7 +49,6 @@ private theorem choice_spec (w : ℝ) (P : E.Point KB) (b : ℝ) :
     E.JetSpec w P b (E.jetChoice w P b) :=
   Classical.epsilon_spec ⟨_, mat_spec ∅ (E.rational_pointField P) w b⟩
 
-omit [JetRowThm] in
 private theorem ker_le_of_spec {A B : (Mold.unary w).Mat (.unary b)}
     (a : E.JetSpec w P b A) (k : E.JetSpec w P b B) :
     (W.lit.map A).ker ≤ (W.lit.map B).ker :=
@@ -86,7 +84,7 @@ theorem tag (t' w : ℝ) (P : E.Point KB) (b : ℝ) :
     (W.η.arr (W.unaryTag t t' w)).map (W.jet E t w P b) = W.jet E t' w P b := by
   rwₒ [by_choice, by_choice, ← Arr.map_comp, ← W.η.arr_compT, W.unaryTag_unaryIn]
 
-theorem map_jet [JetRowThm] {W V : Coh} [W.Coords] [V.Coords] (L : W.Map V) [L.Coords]
+theorem map_jet {W V : Coh} [W.Coords] [V.Coords] (L : W.Map V) [L.Coords]
     (E : Curve) (t w : ℝ) (P : E.Point KB) (b : ℝ) :
     L.g.cut (W.jet E t w P b) = V.jet E t w P b := by
   rwₒ [by_choice, by_choice, L.g.cut_mapT, L.g.cut_kerT, ← L.eta_arr,
@@ -111,7 +109,7 @@ local notation "J" => E.jetMat F S w P b
 
 @[wt] theorem tgt_sprout : (φ).tgt = W.η.ob (plane W b) := by unfold sprout plane; wt
 
-theorem epi_matrix [JetRowThm] (hP : P ∈ E.rational F) (hb : b ≤ w) :
+theorem epi_matrix (hP : P ∈ E.rational F) (hb : b ≤ w) :
     (W.lit.map J).Epi := by
   rw [Arr.epi_iff_len, Coh.Reading.map_tgt, W.rk_eta, W.r_literal_unary]
   exact tendsto_nhds_unique (W.lit.rank (global_mat hP S w b))
@@ -119,12 +117,12 @@ theorem epi_matrix [JetRowThm] (hP : P ∈ E.rational F) (hb : b ≤ w) :
 
 variable (S)
 
-theorem epi_sprout [JetRowThm] (hP : P ∈ E.rational F) (hb : b ≤ w) :
+theorem epi_sprout (hP : P ∈ E.rational F) (hb : b ≤ w) :
     (φ).Epi := by
   unfold sprout
   apply (epi_matrix W hP hb).comp <;> wt
 
-theorem ker_sprout [JetRowThm] (hP : P ∈ E.rational F) (hb : b ≤ w) :
+theorem ker_sprout (hP : P ∈ E.rational F) (hb : b ≤ w) :
     (φ).ker = W.jet E t w P b := by
   rwₒ [sprout, Arr.ker_comp, untag, W.η.arr_invT, Arr.Iso.comap_inv, jet_eq W t S hP hb]
 
@@ -142,8 +140,6 @@ theorem semi_shift (r : RP) (c : ℝ) {A : W.C.Ob} (a : W.Neutral A) :
 local notation "v" => W.place none
 local notation "c" => E.jetCost w P b
 local notation "Y" => Coh.Place.shift v c (plane W b)
-
-variable [JetRowThm]
 
 theorem integral_matrix (hP : P ∈ E.rational F) (hb : b ≤ w) :
     W.Integral (plane W w) Y (W.lit.map J) := by

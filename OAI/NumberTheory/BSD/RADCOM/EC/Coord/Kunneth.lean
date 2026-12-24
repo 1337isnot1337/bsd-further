@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.KB
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Detect
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Rename
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
+import OAI.NumberTheory.RankCircuits.Spanning
 
 /-!
 # Künneth for width sections
@@ -22,31 +23,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 open CategoryTheory AG AG.Space
 open scoped TensorProduct
-
-private lemma interpolate {k : Type} [Field k] {M : Type*} [AddCommGroup M] [Module k M]
-    [FiniteDimensional k M] {ι : Type*} (ev : ι → M →ₗ[k] k)
-    (detect : ∀ x, (∀ i, ev i x = 0) → x = 0) :
-    ∃ s : Finset ι, ∃ u : s → M, ∀ x : M, ∑ i : s, ev i x • u i = x := by
-  classical
-  let f (s : Finset ι) : M →ₗ[k] (s → k) :=
-    LinearMap.pi (fun i : s => ev i)
-  have mem (s : Finset ι) (x) : x ∈ (f s).ker ↔ ∀ i ∈ s, ev i x = 0 :=
-    LinearMap.mem_ker.trans (funext_iff.trans Subtype.forall)
-  obtain ⟨_, ⟨s,rfl⟩, h⟩ := WellFoundedLT.exists_minimal inferInstance
-    (Set.range (fun s => (f s).ker)) ⟨_,∅,rfl⟩
-  have hz : (f s).ker = ⊥ := by
-    refine le_bot_iff.mp fun x hx => detect x (fun i => ?_)
-    have le : (f s).ker ≤ (f (insert i s)).ker :=
-      h ⟨_,rfl⟩ (fun y hy => (mem _ y).mpr fun j hj =>
-        (mem _ y).mp hy j (Finset.mem_insert_of_mem hj))
-    exact (mem _ x).mp (le hx) i (Finset.mem_insert_self ..)
-  obtain ⟨g,hg⟩ := (f s).exists_leftInverse_of_injective hz
-  refine ⟨s, fun i => g (Pi.single i 1), fun x => ?_⟩
-  simp only [← map_smul, ← map_sum]
-  refine (congrArg g ?_).trans (LinearMap.congr_fun hg x)
-  funext j
-  change _ = ev j x
-  simp [Pi.single_apply]
 
 namespace AG.Line
 
@@ -79,7 +55,7 @@ private lemma kunneth_aux (hX : X.Dense Set.univ) (L M : Line X)
     (left : ∀ x y (s : L.sects), ε L (g x y) s = ε L x s)
     (right : ∀ x y (t : M.sects), ε M (g x y) t = ε M y t) :
     Function.Bijective (TensorProduct.lift (L.Γmul M)) := by
-  obtain ⟨S,u,hu⟩ := interpolate (ε L)
+  obtain ⟨S,u,hu⟩ := NumberTheory.RankCircuits.finite_coordinates (ε L)
     (fun s hs => ε_inj hX (fun p => by rw [hs, map_zero]))
   let inv (z : (L+M).sects) : L.sects ⊗[k] M.sects :=
     ∑ i : S, u i ⊗ₜ slice (g i) (hg i) z
@@ -172,13 +148,11 @@ private lemma pull_keep_zero (h : A.On s) (hs : ∀ i ∈ s, i ∉ S) :
   · intro i hi
     rw [E.keep_axis, ite_eq_right (hs i hi)]
 
-variable [WidthRank]
-
 /-- Multiplication is bijective on disjoint supports. -/
 theorem kunneth_width (hA : A.On s) (hB : B.On t) (hd : Disjoint s t)
     : Function.Bijective (TensorProduct.lift ((E.width I c A).Γmul (E.width I c B))) := by
   classical
-  have := WidthRank.finite E I c A
+  have := E.finite_width I c A
   apply Line.kunneth_aux (E.dense_powX_kb c) _ _ (E.keep c s) (E.keep c (s : Set ι)ᶜ)
   · intro x y
     funext i

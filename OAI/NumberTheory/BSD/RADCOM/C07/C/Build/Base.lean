@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJet
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Marker
@@ -52,18 +52,5 @@ structure Rail.Horizontal
   read {c} : Above 1 c → ∀ j, A.read j c = ((line T W p d z).obj c).proj (hPkt T W p d z (site j) c)
 
 end
-
-/-- Three horizontal markers linked by a horizontal wall. -/
-class HorizontalTheory [EvalTheory] : Prop where
-  triple
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
-    {p : Nat.Primes} {ω : (W.place p).Ev} {d : ℝ} {Y : Tests T W.C}
-    (hp : T.E.Good p) (e : Motor d ω Y)
-    {z₀ z₁ z₂ : ℕ} (nd : [z₀, z₁, z₂].Nodup) (col : ∀ i ∈ ({z₀,z₁,z₂} : Finset ℕ), color i = .E)
-    {a b : ℤ} {i j k : T.E.dyadic → T.E.dyadic} (rel : ∀ g, i g - a • j g + b • k g = 0)
-    : ∃ A B C : Rail T W.C T.E.dyadic,
-      A.Horizontal d ω z₀ i ∧ B.Horizontal d ω z₁ j ∧ C.Horizontal d ω z₂ k
-        ∧ Triple d ω Y a b z₀ z₁ z₂ A B C
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

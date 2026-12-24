@@ -138,7 +138,7 @@ private lemma forced_here (s : Corner → ℝ) (k) :
   rfl
 
 variable {n x f}
-variable [TPM.Buckets] {u : Ultrafilter ℕ+}
+variable {u : Ultrafilter ℕ+}
 
 lemma high_charge (hu : u.toFilter ≤ atTop)
     (hn : 0 < n) (hx : x.Valid) (hf : x.Holds 0 f) {r : ℝ} (hr : 1 ≤ r)

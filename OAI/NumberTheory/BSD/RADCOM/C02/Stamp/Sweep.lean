@@ -184,7 +184,7 @@ lemma respects (h : T.Ready) (F : Hand s D)
   exact (total_mono hy hx q hp _).trans
     ((b.holds v j).upper ⟨⟨⟨L,r,x,hx⟩,H,hp⟩,val⟩ ho)
 
-variable [SliceAPI] [FanBound]
+variable [SliceAPI]
 
 lemma next (hc : V.Common) (h : T.Ready) :
     ∃ d : Band V z (i+1), ∀ v j x, d.price T true v j x ≤ b.nextPrice T x := by
@@ -215,7 +215,7 @@ structure Sweep (T : Tour V A E) (k : Contact D) where
   band (i : ℕ) : Band V z i
   step (i v j x) : (band (i + 1)).price T true v j x ≤ (band i).nextPrice T x
 
-lemma Sweep.make [SliceAPI] [FanBound] (hc : V.Common) (h : T.Ready)
+lemma Sweep.make [SliceAPI] (hc : V.Common) (h : T.Ready)
     (k : Contact D) {a : ℝ} (ha : 0 < a) :
     ∃ g : Sweep T k, g.z.a = a := by
   let v := Classical.arbitrary P

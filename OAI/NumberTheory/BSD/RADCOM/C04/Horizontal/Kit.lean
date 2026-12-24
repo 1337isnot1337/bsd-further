@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.FrameAPI
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.FrameProof
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Mold
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Defs
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.BlockLA
@@ -120,8 +120,6 @@ class Kit : Prop where
 
 end
 
-variable [FrameAPI]
-
 lemma frame_for (ha : A.PD s) :
     ∀ᶠ D in divFilter, (fr E A D).For (E.dLine D A) :=
   E.frame_for ha.width ha.pd
@@ -143,7 +141,7 @@ lemma frame_loss_good (ha : A.PD s) {p} (hp : E.Good p) (v : Abs (some p)) :
 lemma rank (ha : A.PD s) :
     ∀ᶠ D in divFilter, (((sh E A).id D).rank : ℝ) =
       (A.restr s).det * D ^ (2 * s.card) :=
-  FrameAPI.rank E ha.width ha.pd
+  E.frame_rank ha.width ha.pd
 
 lemma good_of_cost (ha : A.PD s) (h : Cost (sh E A).id 0) :
     (sh E A).Good ⊤ := by

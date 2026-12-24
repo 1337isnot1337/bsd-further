@@ -3,8 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.Slide
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.PureTheorem
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleFacts
-public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Sandwich
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
+public import OAI.NumberTheory.BSD.RADCOM.C11.Score.SandwichProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Shear.SlideLimits
@@ -51,8 +51,6 @@ private lemma band_limit (μ : Measure (SVal I)) (D : ℤ) (T R : MonoWord I) :
   simp only [bandValue, value, map_add, map_nsmul]
   simpa only [value, nsmul_eq_mul, Nat.cast_pow]
     using l1_slide_limit μ D (value x T) (value x R)
-
-variable [Label.Sandwich.API] [AmpleFacts]
 
 theorem PureCorrect.slide_score
     (h : PureCorrect P cen J) (v : P.Valid cen.words)
