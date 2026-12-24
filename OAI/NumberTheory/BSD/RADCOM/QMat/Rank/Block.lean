@@ -79,6 +79,7 @@ theorem rank_hcat_eq_add :
 
 theorem rank_hcat_le (A : QMat κ ι) (B : QMat κ η) :
     (hcat A B).rank ≤ A.rank + B.rank := by
+  -- Taking adjoints turns horizontal concatenation into vertical concatenation.
   simpa only [← adj_hcat, rank_adj] using rank_vcat_le A.adj B.adj
 
 end Stack
