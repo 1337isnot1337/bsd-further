@@ -30,6 +30,15 @@ lemma extend {ι X Y : Type*} [MetricSpace X] [MetricSpace Y] [CompleteSpace Y]
   refine (Dense.extend_eq hj e.continuous x).trans ?_
   exact dist_le_zero.mp ((h (s x) a).trans_eq (by rw [t]; simp [x]))
 
+/-- Test a continuous identity on a dense range. For several inputs
+use the product of the dense ranges, one for each input. -/
+private lemma dense_eq {ι X Z : Type*} [TopologicalSpace X] [TopologicalSpace Z] [T2Space Z]
+    {j : ι → X} (d : DenseRange j) {f g : X → Z}
+    (h : ∀ i, f (j i) = g (j i))
+    (hf : Continuous f := by fun_prop) (hg : Continuous g := by fun_prop) :
+    ∀ x, f x = g x :=
+  congrFun (d.equalizer hf hg (funext h))
+
 variable (p : prism W)
 
 /-- Valuation from prism point. -/
@@ -149,60 +158,52 @@ omit [DisplAPI.{1}] in
 lemma read_congr {x y : Bnd (W A)} (h : x.val = y.val) : read p x = read p y :=
   congrArg _ (Region.ext h)
 
-local macro "pass " p:term:max x:ident : tactic =>
-  `(tactic|(
-    induction $x:ident using DenseRange.induction_on $p
-    · apply isClosed_eq <;> fun_prop
-    rename_i $x:ident))
-
 /-- Revalued web. All equations checked on the dense subspace. -/
 def web : Web F where
   Pt := Y p
   act g x := rotate p g x
   ten x y := merge p (x, y)
-  act_id x := by
-    pass (dense p) x
+  act_id {A} := by
+    refine dense_eq (dense p) fun x => ?_
     rw [rotate_apply]
-    apply read_congr; simp
-  act_seq g h x := by
-    pass (dense p) x
-    rw [rotate_apply, rotate_apply, rotate_apply]
-    apply read_congr; simp
-  act_par g h x y := by
-    pass (dense p) x
-    pass (dense p) y
-    rw [merge_apply, rotate_apply, rotate_apply, rotate_apply, merge_apply]
-    apply read_congr; simp
-  act_swap x y := by
-    pass (dense p) x
-    pass (dense p) y
-    rw [merge_apply, rotate_apply, merge_apply]
-    apply read_congr; simp
-  act_assoc x y z := by
-    pass (dense p) x
-    pass (dense p) y
-    pass (dense p) z
-    rw [merge_apply, merge_apply, rotate_apply, merge_apply, merge_apply]
-    apply read_congr; simp
-  act_unitor x := by
-    pass (dense p) x
+    exact read_congr p (W.act_id x.val)
+  act_seq g h := by
+    refine dense_eq (dense p) fun x => ?_
+    simp only [rotate_apply]
+    exact read_congr p (W.act_seq g h x.val)
+  act_par g h := by
+    rw [← Prod.forall']
+    refine dense_eq ((dense p).prodMap (dense p)) fun ⟨x, y⟩ => ?_
+    simp only [Prod.map_apply, merge_apply, rotate_apply]
+    exact read_congr p (W.act_par g h x.val y.val)
+  act_swap {A B} := by
+    rw [← Prod.forall']
+    refine dense_eq ((dense p).prodMap (dense p)) fun ⟨x, y⟩ => ?_
+    simp only [Prod.map_apply, merge_apply, rotate_apply]
+    exact read_congr p (W.act_swap x.val y.val)
+  act_assoc {A B C} := by
+    rw [← Prod.forall', ← Prod.forall']
+    refine dense_eq (((dense p).prodMap (dense p)).prodMap (dense p)) fun ⟨⟨x, y⟩, z⟩ => ?_
+    simp only [Prod.map_apply, merge_apply, rotate_apply]
+    exact read_congr p (W.act_assoc x.val y.val z.val)
+  act_unitor {A} := by
+    refine dense_eq (dense p) fun x => ?_
     rw [← read0 p, merge_apply, rotate_apply]
-    apply read_congr; simp
+    exact read_congr p (W.act_unitor x.val)
   act_zero g := by
     rw [← read0 p, rotate_apply, ← read0 p]
-    apply read_congr; simp
-  dist_act g x y := by
-    pass (dense p) x
-    pass (dense p) y
-    rw [rotate_apply, rotate_apply, actIsom]
+    exact read_congr p (W.act_zero g)
+  dist_act g := by
+    rw [← Prod.forall']
+    refine dense_eq ((dense p).prodMap (dense p)) fun ⟨x, y⟩ => ?_
+    simp only [Prod.map_apply, rotate_apply, actIsom]
   ten_zero A B := by
     rw [← read0 p, ← read0 p, merge_apply, ← read0 p]
-    apply read_congr; simp
-  dist_ten_r x y z := by
-    pass (dense p) x
-    pass (dense p) y
-    pass (dense p) z
-    rw [merge_apply, merge_apply, tenIsom]
+    exact read_congr p (W.ten_zero A B)
+  dist_ten_r {A B} := by
+    rw [← Prod.forall', ← Prod.forall']
+    refine dense_eq (((dense p).prodMap (dense p)).prodMap (dense p)) fun ⟨⟨x, y⟩, z⟩ => ?_
+    simp only [Prod.map_apply, merge_apply, tenIsom]
 
 instance : CompleteCat (web p) where
   comparison A := Cat.comparison (X := Y p A)
@@ -241,25 +242,26 @@ lemma seeCongr {x y : Bnd (W A)} (h : x.val = y.val) : see p x = see p y :=
 
 instance : Lat (web p) where
   rate_one A := readRate p A
-  act_inf g x y := by
-    pass (seeDense p) x
-    pass (seeDense p) y
-    rw [← seeInf, ← seeAct, ← seeAct, ← seeAct, ← seeInf]
+  act_inf g := by
+    rw [← Prod.forall']
+    refine dense_eq ((seeDense p).prodMap (seeDense p)) fun ⟨x, y⟩ => ?_
+    simp only [Prod.map_apply, ← seeInf, ← seeAct]
     exact seeCongr p (Lat.act_inf g x.val y.val)
   act_shift g x t := by
-    pass (seeDense p) x
-    rw [← seeShift, ← seeAct, ← seeAct, ← seeShift]
+    revert x
+    refine dense_eq (seeDense p) fun x => ?_
+    simp only [← seeShift, ← seeAct]
     exact seeCongr p (Lat.act_shift g x.val t)
-  inf_ten x y z := by
-    pass (seeDense p) x
-    pass (seeDense p) y
-    pass (seeDense p) z
-    rw [← seeInf, ← seeTen, ← seeTen, ← seeTen, ← seeInf]
+  inf_ten {A B} := by
+    rw [← Prod.forall', ← Prod.forall']
+    refine dense_eq (((seeDense p).prodMap (seeDense p)).prodMap (seeDense p)) fun ⟨⟨x, y⟩, z⟩ => ?_
+    simp only [Prod.map_apply, ← seeInf, ← seeTen]
     exact seeCongr p (Lat.inf_ten x.val y.val z.val)
   shift_ten x t y := by
-    pass (seeDense p) x
-    pass (seeDense p) y
-    rw [← seeShift, ← seeTen, ← seeTen, ← seeShift]
+    revert x y
+    rw [← Prod.forall']
+    refine dense_eq ((seeDense p).prodMap (seeDense p)) fun ⟨x, y⟩ => ?_
+    simp only [Prod.map_apply, ← seeShift, ← seeTen]
     exact seeCongr p (Lat.shift_ten x.val t y.val)
 
 instance : AllTight (web p) where
