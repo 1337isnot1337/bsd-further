@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Cash.L.Law
-import OAI.NumberTheory.RankCircuits.Cash.Field
+import Mathlib.Tactic.NormNum
 
 /-! Numerical lemmas for log bounds and rational multiplicative dependencies. -/
 
@@ -49,8 +50,9 @@ theorem log2Upper (m d : K) (h : Link (cn 2) m)
   unfold Link at h
   rw [diffEq g, ← h, cn, ← normNat]
   apply sub_pos.mpr
-  simp [boundQ, leaf, val, eps]
-  cash [Law.two (K := K)]
+  have upper := (Law.two (K := K)).2
+  norm_num [boundQ, leaf, val, eps] at upper ⊢
+  exact upper
 
 theorem log2Lower (m d : K) (h : Link (cn 2) m)
     (g : Diff m (boundQ 34657359 49999999) d) :
@@ -58,8 +60,9 @@ theorem log2Lower (m d : K) (h : Link (cn 2) m)
   unfold Link at h
   rw [diffEq g, ← h, cn, ← normNat]
   apply sub_pos.mpr
-  simp [boundQ, leaf, val, eps]
-  cash [Law.two (K := K)]
+  have lower := (Law.two (K := K)).1
+  norm_num [boundQ, leaf, val, eps] at lower ⊢
+  exact lower
 
 def pow3 (x n : Nat) : Nat :=
   ((x^(n/4096))^64 * x^(n/64%64))^64 * x^(n%64)

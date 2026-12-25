@@ -52,10 +52,13 @@ theorem intersect (x : K) (a b : Nat) (ha : D x a) (hb : D x b) : D x (a &&& b) 
   unfold D at *
   simp [ha, hb]
 
-theorem refute (x : K) (a : Nat) (h : D x a → False) : D x (7 ^^^ a) := by
+theorem complD_iff (x : K) (a : Nat) : D x (7 ^^^ a) ↔ ¬ D x a := by
   have t := topD x
   unfold D at *
-  simp [t, Bool.eq_false_iff.mpr h]
+  simp [t]
+
+theorem refute (x : K) (a : Nat) (h : D x a → False) : D x (7 ^^^ a) :=
+  (complD_iff x a).2 h
 
 def maskOf : Kind → Nat
   | .eq => 4
@@ -72,6 +75,10 @@ theorem holds_mask (k : Kind) (x : K) : Holds k x ↔ D x (maskOf k) := by
 
 theorem unpackD (x : K) (k : Kind) (h : D x (maskOf k)) : Holds k x := (holds_mask k x).2 h
 theorem packD (x : K) (k : Kind) (h : Holds k x) : D x (maskOf k) := (holds_mask k x).1 h
+
+theorem unpackNot (x : K) (k : Kind) (h : D x (7 ^^^ maskOf k)) : ¬ Holds k x := by
+  rw [holds_mask]
+  exact (complD_iff x _).1 h
 
 /-- swap the positive and negative bits in a mask -/
 @[inline]
@@ -141,12 +148,8 @@ theorem step {a b c d} (h : Below a b) (g : Below c d) : Below (a &&& c) (b &&& 
   exact fun ⟨e, f⟩ => ⟨h i e, g i f⟩
 
 theorem done {a b} (hne : a ≠ 0) (h : Below a b) (k : b == 0) : False := by
-  apply hne
-  apply Nat.eq_of_testBit_eq
-  intro i
-  specialize h i
-  simp [eq_of_beq k] at h
-  simp [h]
+  obtain ⟨i, hi⟩ := Nat.exists_testBit_of_ne_zero hne
+  simpa [eq_of_beq k] using h i hi
 
 end Row
 
@@ -162,35 +165,8 @@ def right : Row := ⟨21, 41, 3⟩
 def out : Row := ⟨36, 24, 3⟩
 
 theorem sat (x y : K) : left.obs x &&& right.obs y &&& out.obs (x * y) ≠ 0 := by
-  unfold Row.obs
-  rcases lt_trichotomy 0 x with a | a | a
-  · rw [ite_eq_left a]
-    rcases lt_trichotomy 0 y with b | b | b
-    · rw [ite_eq_left b, ite_eq_left (mul_pos a b)]
-      decide
-    · subst y
-      rw [mul_zero]
-      simp only [lt_self_iff_false, ↓ reduceIte]
-      decide
-    · have c := mul_neg_of_pos_of_neg a b
-      rw [ite_eq_right (not_lt_of_gt b), ite_eq_left b, ite_eq_right (not_lt_of_gt c),
-        ite_eq_left c]
-      decide
-  · subst x
-    rw [zero_mul]
-    simp only [lt_self_iff_false, ↓ reduceIte]
-    split_ifs <;> decide
-  · rw [ite_eq_right (not_lt_of_gt a), ite_eq_left a]
-    rcases lt_trichotomy 0 y with b | b | b
-    · have c := mul_neg_of_neg_of_pos a b
-      rw [ite_eq_left b, ite_eq_right (not_lt_of_gt c), ite_eq_left c]
-      decide
-    · subst y
-      rw [mul_zero]
-      simp only [lt_self_iff_false, ↓ reduceIte]
-      decide
-    · rw [ite_eq_right (not_lt_of_gt b), ite_eq_left b, ite_eq_left (mul_pos_of_neg_of_neg a b)]
-      decide
+  simp only [Row.obs, mul_pos_iff, mul_neg_iff, left, right, out]
+  grind only
 
 theorem conflict
     (x y t : K) (e : MulOK x y t)
@@ -207,9 +183,5 @@ end Product
 theorem orClash
     (x y : K) (j k : Kind)
     (h : Holds j x ∨ Holds k y) (a : D x (7 ^^^ maskOf j)) (b : D y (7 ^^^ maskOf k))
-    : False := by
-  rcases h with h | h
-  · have g := intersect x _ _ ((holds_mask _ _).1 h) a
-    cases j <;> exact botD _ g
-  · have g := intersect y _ _ ((holds_mask _ _).1 h) b
-    cases k <;> exact botD _ g
+    : False :=
+  h.elim (unpackNot x j a) (unpackNot y k b)

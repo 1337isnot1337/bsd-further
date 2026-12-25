@@ -68,42 +68,30 @@ theorem prodLinked
     (e : AddOK l m s) (ed : Diff n s d)
     : Holds .eq t ∨ Holds .eq d := by
   change t = 0 ∨ d = 0
-  unfold MulOK at h
   unfold Link at *
-  subst t
-  rcases eq_or_ne x 0 with rfl | p
-  · exact Or.inl (zero_mul _)
-  rcases eq_or_ne y 0 with rfl | q
-  · exact Or.inl (mul_zero _)
-  right
-  rw [diffEq ed, ← ht, Law.prod x y p q, hx, hy, e, sub_self]
+  rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx, ← hy]
+  apply or_iff_not_imp_left.mpr
+  intro hxy
+  obtain ⟨p, q⟩ := mul_ne_zero_iff.mp hxy
+  exact Law.prod x y p q
 
 /-- Unconditional for squaring. -/
 theorem sqLinked
     (x t l n s d : K)
     (hx : Link x l) (ht : Link t n) (h : MulOK x x t) (e : AddOK l l s) (ed : Diff n s d)
     : Holds .eq d := by
-  rcases prodLinked x x t l l n s d hx hx ht h e ed with r | r
-  swap
-  exact r
   change d = 0
-  change t = 0 at r
-
-  have g : x = 0 := by
-    have : x * x = 0 := Eq.trans h r
-    exact (mul_eq_zero.mp this).elim id id
-  unfold AddOK at e
   unfold Link at *
-  rw [diffEq ed, ← e, ← hx, ← ht, r, g, Law.zero, add_zero, sub_self]
+  rw [diffEq ed, sub_eq_zero, ← ht, ← h, ← e, ← hx]
+  rcases eq_or_ne x 0 with rfl | hne
+  · rw [zero_mul, Law.zero, add_zero]
+  exact Law.prod x x hne hne
 
 theorem atZero (x l : K) (h : Link x l) (a : D x 4) (b : D l 3) : False := by
   have e : x = 0 := unpackD x .eq a
-  subst x
-  unfold Link at h
-  rw [Law.zero] at h
-  subst l
-  have q : D (0 : K) 4 := packD _ .eq rfl
-  exact botD _ (intersect _ _ _ b q)
+  apply unpackNot l .eq b
+  rw [← h, e]
+  exact Law.zero
 
 namespace OrderBox
 
@@ -126,47 +114,11 @@ def eRow : Row := ⟨977, 970, 2020⟩
 
 theorem sat (x y : K)
     : xRow.obs x &&& yRow.obs y &&& dRow.obs (x - y) &&& eRow.obs (log x - log y) ≠ 0 := by
-  unfold Row.obs
-  simp only [sub_pos, sub_neg]
-  rcases lt_trichotomy x y with h | rfl | h
-  · rw [ite_eq_right h.not_gt, ite_eq_left h]
-    rcases lt_or_ge 0 x with xp | xp
-    · have g := Law.strict x y xp h
-      rw [ite_eq_left xp, ite_eq_left (xp.trans h), ite_eq_right g.not_gt, ite_eq_left g]
-      decide
-    rw [ite_eq_right xp.not_gt]
-    rcases lt_or_ge y 0 with yn | yn
-    · have g := Law.strict (-y) (-x) (neg_pos.mpr yn) (neg_lt_neg h)
-      rw [Law.neg, Law.neg] at g
-      rw [ite_eq_left (h.trans yn), ite_eq_right yn.not_gt, ite_eq_left yn, ite_eq_left g]
-      decide
-    rcases yn.eq_or_lt with e | p
-    · subst y
-      rw [ite_eq_left h]
-      simp only [lt_self_iff_false, ↓ reduceIte]
-      split_ifs <;> decide
-    rw [ite_eq_left p]
-    split_ifs <;> decide
-  · simp only [lt_self_iff_false, ↓ reduceIte]
-    split_ifs <;> decide
-  · rw [ite_eq_left h]
-    rcases lt_or_ge 0 y with yp | yp
-    · rw [ite_eq_left (yp.trans h), ite_eq_left yp, ite_eq_left (Law.strict y x yp h)]
-      decide
-    rw [ite_eq_right yp.not_gt]
-    rcases lt_or_ge x 0 with xn | xn
-    · have g := Law.strict (-x) (-y) (neg_pos.mpr xn) (neg_lt_neg h)
-      rw [Law.neg, Law.neg] at g
-      rw [ite_eq_right xn.not_gt, ite_eq_left xn, ite_eq_left (h.trans xn), ite_eq_right g.not_gt,
-        ite_eq_left g]
-      decide
-    rcases xn.eq_or_lt with e | p
-    · subst x
-      rw [ite_eq_left h]
-      simp only [lt_self_iff_false, ↓ reduceIte]
-      split_ifs <;> decide
-    rw [ite_eq_left p]
-    split_ifs <;> decide
+  -- Log reverses strict order on the negative half-line.
+  have negStrict (a b : K) (hb : b < 0) (h : a < b) : log b < log a := by
+    simpa only [Law.neg] using Law.strict (-b) (-a) (neg_pos.mpr hb) (neg_lt_neg h)
+  simp only [Row.obs, sub_pos, sub_neg, xRow, yRow, dRow, eRow]
+  grind only [Law.strict]
 
 theorem conflict
     (x l y m d e : K) (hx : Link x l) (hy : Link y m) (hd : Diff x y d) (he : Diff l m e)
@@ -194,23 +146,19 @@ theorem tangent
     : False := by
   have xp : 0 < x := unpackD x .gt p
   have hd : d = x - 1 := by rw [diffEq hd, oneK, ← normOne]
-  have ne : x ≠ 1 := by
-    intro eq
-    have g : Holds .eq d := show d = 0 by rw [hd, eq, sub_self]
-    exact botD _ (intersect _ _ _ (packD _ _ g) q)
-  have t : Holds .gt e := by
-    rw [diffEq he, hd, ← show log x = l from h]
-    exact sub_pos.mpr (Law.tangent x xp ne)
-  exact botD _ (intersect _ _ _ (packD _ _ t) r)
+  have dn : d ≠ 0 := unpackNot d .eq q
+  rw [hd, sub_ne_zero] at dn
+  apply unpackNot e .gt r
+  rw [diffEq he, hd, ← h]
+  exact sub_pos.mpr (Law.tangent x xp dn)
 
 theorem tangentWeak
     (x l d e : K) (h : Link x l) (hd : Diff x oneK d) (he : Diff d l e) (p : D x 1) (r : D e 2)
     : False := by
   have xp : 0 < x := unpackD x .gt p
-  have t : Holds .ge e := by
-    rw [diffEq he, diffEq hd, oneK, ← normOne, ← show log x = l from h]
-    apply sub_nonneg.mpr
-    rcases eq_or_ne x 1 with eq | ne
-    · rw [eq, Law.one, sub_self]
-    exact (Law.tangent x xp ne).le
-  exact botD _ (intersect _ _ _ (packD _ _ t) r)
+  apply unpackNot e .ge r
+  rw [diffEq he, diffEq hd, oneK, ← normOne, ← h]
+  apply sub_nonneg.mpr
+  rcases eq_or_ne x 1 with eq | ne
+  · rw [eq, Law.one, sub_self]
+  exact (Law.tangent x xp ne).le
