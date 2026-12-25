@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Basic
 public import OAI.NumberTheory.RankCircuits.ScoreSector.Rectangle
 public import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
+public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
 
 /-! ## Slicing by histograms -/
 
@@ -59,7 +59,12 @@ lemma eventually_log_types (I : Type) [Finite I] {c ε : ℝ} (hc : 0 ≤ c) (h�
   rwa [mul_comm]
 
 namespace Slice
-variable {n : ℕ}
+variable {J : Type} {n : ℕ}
+
+/-- Finite partition into rectangles. -/
+structure Bin (N : Layout J X) (I : Type) where
+  code : X → I
+  rect (i) : N.Rectangle {x | code x = i}
 
 abbrev Bins (L : Layout S X) := (s : L.supp) × L.Leg s
 
@@ -75,10 +80,10 @@ lemma sameHist_of_counts {x y : Fin n → X} (h : counts L x = counts L y) :
     exact ⟨σ, fun i => (L.coord_eq_iff ..).mp (hσ i).symm⟩
   · exact ⟨.refl _, fun _ => L.rel_of_notMem hs _ _⟩
 
-def countsFiber (b : Bins L → Fin (n + 1)) : Set (Fin n → X) := {x | counts L x = b}
-
-lemma rectangle_part (b : Bins L → Fin (n+1)) : (L.pow n).Rectangle (countsFiber b) :=
-  fun _ x hx => funext fun ⟨s,j⟩ => by
+/-- Partition of words by their local histograms. -/
+def histBin (L : Layout S X) (n : ℕ) : Bin (L.pow n) (Bins L → Fin (n + 1)) where
+  code := counts L
+  rect b _ x hx := funext fun ⟨s, j⟩ => by
     obtain ⟨y, hy, h⟩ := hx s
     have e : (fun i => L.coord s (x i)) = fun i => L.coord s (y i) :=
       funext fun i => L.at_coord s _ _ (h i)
@@ -86,17 +91,97 @@ lemma rectangle_part (b : Bins L → Fin (n+1)) : (L.pow n).Rectangle (countsFib
       _ = counts L y ⟨s,j⟩ := congrFun (congrArg wordType e) j
       _ = _ := congrFun (show counts L y = b from hy) _
 
+variable {N : Layout J X} [Field K] {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ}
+  (p : QPrice S v na k) (l : J → S) {s : Finset S}
+
 variable [Finite X]
 
-def trial [NeZero n] (b : Bins L → Fin (n + 1)) : Trial L where
-  I := Fin n
-  A := countsFiber b
-  M := (rectangle_part b).layout
-  word := Subtype.val
-  loc i _ _ _ h := h i
+private lemma value_restrict {d : Set X} (hd : N.Rectangle d)
+    (T : X → K) :
+    p.val (N.map l) (d.indicator T) ≤
+      p.val (hd.layout.map l) (T ∘ Subtype.val) := by
+  let := Fintype.ofFinite d
+  refine p.val_le_of_push (hd.local_val.map l) fun y => ?_
+  by_cases hy : y ∈ d
+  · rw [Fintype.sum_eq_single (⟨y, hy⟩ : d)]
+    · simp [hy]
+    · intro x hx
+      exact ite_eq_right fun h => hx (Subtype.ext h)
+  · rw [Set.indicator_of_notMem hy]
+    symm
+    refine Finset.sum_eq_zero fun x _ => ite_eq_right fun h => hy ?_
+    exact h ▸ x.property
 
-lemma hist_trial [NeZero n] (b : Bins L → Fin (n+1)) : (trial b).Hist :=
-  fun x y => sameHist_of_counts (Eq.trans x.property (Eq.symm y.property))
+private lemma capture [Finite I] (c : Bin N I)
+    (hT : T ≠ 0) (hs : s.Nonempty) (hl : (N.map l).supp ⊆ s) :
+    ∃ i, T ∘ (Subtype.val : {x | c.code x = i} → X) ≠ 0 ∧
+      p.real (N.map l) T ≤
+        p.real ((c.rect i).layout.map l) (T ∘ Subtype.val) + p.width s * Real.log (Nat.card I) := by
+  let := Fintype.ofFinite I
+  have : Nonempty I := ⟨c.code (Function.ne_iff.mp hT).choose⟩
+  obtain ⟨i, -, himax⟩ := Finset.exists_max_image Finset.univ
+    (fun i => p.val ((c.rect i).layout.map l) (T ∘ Subtype.val)) Finset.univ_nonempty
+  have h := p.val_sum_le hs hl fun j =>
+    (value_restrict p l (c.rect j) T).trans (himax j (Finset.mem_univ j))
+  have hs : ∑ j, {x | c.code x = j}.indicator T = T := by
+    funext x
+    simp [Set.indicator]
+  rw [hs, p.val_eq_real _ hT] at h
+  have hi : T ∘ (Subtype.val : {x | c.code x = i} → X) ≠ 0 := by
+    intro e
+    rw [e, p.val_zero] at h
+    simp at h
+  rw [p.val_eq_real _ hi, ← WithBot.coe_add, WithBot.coe_le_coe,
+    ← Nat.card_eq_fintype_card] at h
+  exact ⟨i, hi, h⟩
+
+def Bin.trial [NeZero n] (c : Bin (N.pow n) I) (i : I) : Trial N where
+  I := Fin n
+  A := {x | c.code x = i}
+  M := (c.rect i).layout
+  word := Subtype.val
+  loc j _ _ _ h := h j
+
+lemma Bin.inj [NeZero n] (c : Bin (N.pow n) I) (i : I) :
+    Function.Injective (c.trial i).word := Subtype.val_injective
+
+lemma Bin.len [NeZero n] (c : Bin (N.pow n) I) (i : I) :
+    (c.trial i).len = n := Fintype.card_fin _
+
+/-- Amplifying and partitioning, some canonical trial captures the price except a
+logarithmic toll. -/
+lemma amplify [Finite I] [NeZero n] (c : Bin (N.pow n) I)
+    (hT : T ≠ 0) (hs : s.Nonempty) (hl : (N.map l).supp ⊆ s) :
+    ∃ i, (c.trial i).read T ≠ 0 ∧
+      n * p.real (N.map l) T ≤
+        p.real ((c.trial i).M.map l) ((c.trial i).read T)
+          + p.width s * Real.log (Nat.card I) := by
+  have e : (N.pow n).map l = (N.map l).pow n := Layout.map_pi ..
+  obtain ⟨i, hi, hi'⟩ :=
+    capture p l c (OAI.NumberTheory.ExtendedRiemannHypothesis.tpow_ne_zero hT n) hs (by
+      rw [e]
+      exact ((N.map l).supp_pow n).trans hl)
+  refine ⟨i, hi, ?_⟩
+  refine le_trans (le_of_eq ?_) hi'
+  rw [e, tpow, Layout.pow, p.real_tpi _ (fun _ => hT)]
+  simp
+
+/-- Full local histograms have subexponential cardinality; so injective
+histogram trials approximate price arbitrarily well. -/
+lemma amplify_hist [Nonempty S] (hT : T ≠ 0) {ε : ℝ} (hε : 0 < ε) :
+    ∃ d : Trial N, Function.Injective d.word ∧ d.Hist ∧ d.read T ≠ 0 ∧
+      d.len * p.real (N.map l) T ≤ p.real (d.M.map l) (d.read T) + d.len * ε := by
+  let s := insert (Classical.arbitrary S) (N.map l).finite_supp.toFinset
+  have : Finite ↥N.supp := N.finite_supp
+  obtain ⟨n, hn, hnε⟩ := ((eventually_gt_atTop 0).and
+    (eventually_log_types (Bins N) (p.width_nonneg s) hε)).exists
+  have : NeZero n := ⟨hn.ne'⟩
+  obtain ⟨i, hi, hi'⟩ := amplify p l (histBin N n) hT (s := s)
+    (Finset.insert_nonempty ..) (by simp [s])
+  refine ⟨(histBin N n).trial i, (histBin N n).inj i,
+    fun x y => sameHist_of_counts (Eq.trans x.property (Eq.symm y.property)), hi, ?_⟩
+  rw [Bin.len]
+  exact le_trans hi' (add_le_add le_rfl hnε)
 
 end Slice
 end OAI.NumberTheory.RankCircuits.ScoreSector
@@ -105,58 +190,20 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 open Trial
 variable [Field K] {v : AbsoluteValue K ℝ} (P : Price W v)
 
-open Slice in
-/-- A nonzero ordinary price can be approximated by histogram trials. -/
-lemma exists_hist_trial [Finite X] (L : Layout S X) (hT : T ≠ 0) {ε : ℝ} (hε : 0 < ε) :
-    ∃ t : Trial L, t.Hist ∧ t.read T ≠ 0 ∧
-      (t.len : ℝ) * (P.real L T - ε) ≤ P.real t.M (t.read T) := by
-  rcases isEmpty_or_nonempty S with h | ⟨⟨s⟩⟩
-  · refine ⟨single L, fun _ _ s => isEmptyElim s, by rwa [read_single], ?_⟩
-    rw [len_single, read_single, Nat.cast_one, one_mul]
-    exact sub_le_self _ hε.le
-  have : Finite ↥L.supp := L.finite_supp
-  let s' := insert s L.finite_supp.toFinset
-  have hs : s'.Nonempty := Finset.insert_nonempty ..
-  have hL : L.supp ⊆ s' := by simp [s']
-  obtain ⟨n, hn, hnε⟩ := ((eventually_gt_atTop 0).and
-    (eventually_log_types (Bins L) (P.width_nonneg _ hs) hε)).exists
-  have : NeZero n := ⟨hn.ne'⟩
-  let := Fintype.ofFinite (Bins L)
-  let D (b : Bins L → Fin (n+1)) := (countsFiber b).indicator (tpow T n)
-  have hd : ∑ b, D b = tpow T n := by
-    funext x
-    simp only [Finset.sum_apply, D, Set.indicator, countsFiber, Set.mem_ofPred_eq]
-    classical
-    rw [Finset.sum_eq_single (counts L x)]
-    · exact ite_eq_left rfl
-    · intro b _ hb
-      exact ite_eq_right (Ne.symm hb)
-    · exact fun h => (h (Finset.mem_univ _)).elim
-
-  obtain ⟨b, hb, hp⟩ := P.exists_term_real hs ((L.supp_pow n).trans hL)
-    (T := D) (hd ▸ tpow_ne_zero hT n)
-  refine ⟨trial b, hist_trial b, ?_, ?_⟩
-  · apply (P.val_eq_bot (L := (rectangle_part b).layout)).not.mp
-    rw [show (trial b).read T = fun x : countsFiber b => tpow T n x from rfl, P.val_rectangle]
-    exact P.val_eq_bot.not.mpr hb
-  · have hpow : P.real (L.pow n) (tpow T n) = n * P.real L T := by
-      simpa using P.real_tpi (fun _ : Fin n => L) (fun _ => hT)
-    rw [show (trial b).len = n from Fintype.card_fin n]
-    change _ ≤ P.real (rectangle_part b).layout (fun x => tpow T n x)
-    rw [P.real_rectangle, mul_sub, sub_le_iff_le_add]
-    rw [hd, hpow, ← Nat.card_eq_fintype_card] at hp
-    exact hp.trans (add_le_add le_rfl hnε)
-
 /-- To bound sector price it's enough to bound trials with fixed histograms. -/
 lemma sector_le_of_hist_flat {z : EReal}
     (h : ∀ t : Trial L, t.Hist → t.Flat w → ∀ a, t.read T a ≠ 0 → ↑(t.payoff P w T a) ≤ z) :
     P.sector L w T ≤ z := by
   refine P.sector_le fun t ht a ha => ?_
+  rcases isEmpty_or_nonempty S with hS | hS
+  · exact h t (fun _ _ s => isEmptyElim s) ht a ha
   by_contra! hlt
   obtain ⟨y, hy, hyy⟩ := EReal.exists_between_coe_real hlt
   rw [EReal.coe_lt_coe_iff, payoff, lt_div_iff₀ t.cast_len_pos] at hyy
-  obtain ⟨r, hr, hne, hp⟩ := P.exists_hist_trial t.M
-    (show t.read T ≠ 0 from fun e => ha (congrFun e _)) (sub_pos.mpr hyy)
+  obtain ⟨r, _, hr, hne, hp⟩ := Slice.amplify_hist (RankCircuits.QPrice.ofUnitPrice P) id
+    (N := t.M) (show t.read T ≠ 0 from fun e => ha (congrFun e _)) (sub_pos.mpr hyy)
+  rw [Layout.map_id, Layout.map_id] at hp
+  change r.len * P.real t.M (t.read T) ≤ P.real r.M (r.read (t.read T)) + r.len * _ at hp
   obtain ⟨b, hb⟩ := Function.ne_iff.mp hne
   have hscore (x) : (t.comp r).score w x = r.len * t.score w a := by
     conv_lhs => rw [score_comp, show t.score w = fun _ => t.score w a from funext fun j => ht j a]

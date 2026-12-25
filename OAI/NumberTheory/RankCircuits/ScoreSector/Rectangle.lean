@@ -33,29 +33,3 @@ lemma local_val (h : L.Rectangle s) : h.layout.Local L Subtype.val := fun _ _ _ 
 
 end Rectangle
 end OAI.NumberTheory.Transcendence.Tensor.Layout
-
-namespace OAI.NumberTheory.ExtendedRiemannHypothesis.FlexPrice
-variable [Field K] {v : AbsoluteValue K ℝ} [Finite X] (P : FlexPrice S v) {s : Set X}
-
-lemma val_rectangle (h : L.Rectangle s) (T : X → K) :
-    P.val h.layout (fun x => T x) = P.val L (s.indicator T) := by
-  apply le_antisymm
-  · exact P.val_le_of_pull h.local_val fun x => (Set.indicator_of_mem x.property _).symm
-  · let := Fintype.ofFinite s
-    refine P.val_le_of_push h.local_val fun x => ?_
-    by_cases hx : x ∈ s
-    · rw [Set.indicator_of_mem hx, Finset.sum_eq_single (⟨x,hx⟩ : s)]
-      · simp
-      · exact fun _ _ ne => ite_eq_right fun e => ne (Subtype.ext e)
-      · simp
-    · rw [Set.indicator_of_notMem hx]
-      symm
-      apply Finset.sum_eq_zero
-      intro y _
-      exact ite_eq_right fun (e : ↑y = x) => hx (e ▸ y.property)
-
-lemma real_rectangle (h : L.Rectangle s) (T : X → K) :
-    P.real h.layout (fun x => T x) = P.real L (s.indicator T) := by
-  rw [PriceCore.real, val_rectangle]; rfl
-
-end OAI.NumberTheory.ExtendedRiemannHypothesis.FlexPrice

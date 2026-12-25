@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Slices
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
 
 /-!
 # Coarse binning of joint scores
@@ -16,7 +16,7 @@ noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Filter
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Slice Filter
 open scoped Classical
 
 variable {J X : Type} [Fintype J] {N : Layout J X} {w z : X → ℝ}
@@ -137,7 +137,7 @@ lemma Uniform.pair [Finite X] (u : Uniform J C ε I) (n : ℕ) [NeZero n]
       Range (n * ε) ((c.trial i).score w) ∧ Range (n * ε) ((c.trial i).score z) := by
   obtain ⟨c, hc⟩ := u.power (NeZero.pos n) hw hb
   obtain ⟨c', hc'⟩ := u.power (NeZero.pos n) hz hb'
-  refine ⟨c.join c', fun i => ⟨fun x y => ?_, fun x y => ?_⟩⟩
+  refine ⟨Bin.join c c', fun i => ⟨fun x y => ?_, fun x y => ?_⟩⟩
   · exact hc x.val y.val (congrArg Prod.fst (Eq.trans x.property (Eq.symm y.property)))
   · exact hc' x.val y.val (congrArg Prod.snd (Eq.trans x.property (Eq.symm y.property)))
 
