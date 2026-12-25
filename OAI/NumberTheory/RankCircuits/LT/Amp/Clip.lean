@@ -132,7 +132,7 @@ lemma induct_at {P : G → Prop} (one : P 1)
 
 lemma induct {P : G → Prop} (one : P 1)
     (send : ∀ i x, P (b.send i x))
-    (mul : ∀ x y, P x → P y → P (x*y))
+    (mul : ∀ x y, P x → P y → P (x * y))
     (closed : IsClosed {x | P x}) (g : G) : P g :=
   b.induct_at one mul closed g (fun i => send i _)
 
