@@ -6,7 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.CastingProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Generate
-import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.FoundationProof
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.ProjRight
+import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Inherited
+import OAI.NumberTheory.BSD.RADCOM.C04.Exact.ActionLength
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PropagationProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SightProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PadSteps
@@ -23,17 +25,51 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 
 open Sheet PP
 
+/-!
+# Base lanes are stars
+-/
+
+public theorem foundation [JetLaw]
+    {W : Coh} [W.Coords]
+    {P : GoodSet} [W.RRegular P] {E : Curve} {M : Meter W} {d : State W P E}
+    {C : Sheet} [C.Length] {r : PP.Rep M.Q C}
+    {π : Projections W E} {k : Deck C W P} {x : Movie k E}
+    (hd : d.Valid 1) (sharp : π.Sharp d) (hx : Records d r π x) :
+    ∀ S, Base r S → x.Star M (d.cash M) S := by
+  rintro _ ⟨l, eq, rfl⟩
+  let e := (Lane.arity l.1).up
+  let Y := M.coeff.ob l.2
+  have stack (A) : Lane.stack l.1 A = A.ren e := by rw [Lane.stack, eq, zero_add]
+  have base : x.Inherits (r.ob l) (d.right Y) (π.right Y) Y.rk e := by
+    refine ⟨by simpa using hd.right Y, sharp.right hd Y, ⟨?_, ?_⟩, ?_⟩
+    · intro A v
+      have h : Realizes (k.pad A) r _ := (hx.pads v).rep
+      refine (h.ob l).trans ?_
+      change d.ob (Lane.stack l.1 A) ⋆[W.ract P] Y = _
+      rw [stack]
+    · intro u
+      refine ⟨?_⟩
+      rw [State.view_ren, State.cash_ren]
+    · intro A v ha
+      rw [hx.view ha]
+      refine base.star ?_ ?_
+      have h : (k.pads v).1 = 0 := by
+        have o : (k.pads v).2 = 1 := by omega
+        change pad (k.pads v).2 _ _ = _
+        rw [o, pad_one, zero_add]
+      exact h ▸ ha
+
 section
 
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
 
 variable
-  {C : Sheet} [C.Length]
+   {C : Sheet} [C.Length]
   {M : Meter W} {d : State W P E} {r : Rep M.Q C} (hd : d.Valid 1) (free : Free (d.play M) r)
 
 include hd in
 theorem Pads.ranks {k : Deck C W P} (hk : Pads d r k) : k.Ranks := by
-  intro S s A hA
+   intro S s A hA
   rw [(hk (offset_width hA)).rk, hd.rk hA, one_mul]
 
 include hd free
