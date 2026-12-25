@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Pith
-public import OAI.NumberTheory.RankCircuits.XL.Gal.Twist
+public import OAI.NumberTheory.RankCircuits.XL.Gal.GRep
 
 @[expose] public section
 noncomputable section

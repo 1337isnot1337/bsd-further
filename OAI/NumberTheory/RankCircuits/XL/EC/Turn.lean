@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.EC.Cusp
@@ -86,33 +87,38 @@ lemma second (m : Meridian A B) : Forecast (crest A B) where
 
 end Turn
 
-open Turn _root_.OAI.NumberTheory.RankCircuits.XL.EC.Star Reef
+open Turn _root_.OAI.NumberTheory.RankCircuits.XL.EC.Star Reef Gal
 
-theorem spinnaker [Geometry] [Ledge] : Spinnaker where
-  light := by
-    intro E _ _ h k F _ _ l
-    exact luminous h k l
-  turn := by
-    intro E _ _ V hv
-    obtain ⟨A,B,a,b,m⟩ := compass E
-    have n : shock (A.eval 0) (B.eval 0) ≠ 0 := by
-      rw [a,b,shock,← E.Δ_of_isShortNF]
-      exact edisc E
-    obtain ⟨t,ht,kt⟩ := Halcyon.two (first n m) (second n m)
-    let D := short (A.eval t) (B.eval t)
-    have dry (y : ℚ) : y^3 ≠ D.Δ := by
-      rw [D.Δ_of_isShortNF]
-      specialize ht y
-      rw [ahead] at ht
-      change y^3 ≠ shock (A.eval t) (B.eval t)
-      simpa [sub_eq_zero] using ht
-    have : D.IsElliptic := ⟨isUnit_iff_ne_zero.mpr (by simpa using (dry 0).symm)⟩
-    refine ⟨D,inferInstance,inferInstance,?_,Harbor.ferry m (Harbor.pier a b) hv
-      (Harbor.pier (s := t) rfl rfl)⟩
-    by_contra no
-    rcases Catch.three_cases no with ⟨s,hs⟩ | ⟨x,hx⟩
-    · exact dry _ hs
-    · apply kt (3*x)
-      rw [splash]
-      change psi (A.eval t) (B.eval t) x = 0 at hx
-      simp [hx]
+/-- The exceptional cases of the 3–5 switch. -/
+theorem beacon_of_not_clear [Geometry] [Ledge] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+    (h : ¬ Clear p3 E) (k : ¬ Clear p5 E) : Beacon E := by
+  intro F _ _ l
+  exact luminous h k l
+
+/-- The 3–5 switch itself. -/
+theorem exists_switch [Geometry] [Ledge] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+    {V : GRep p5} (hv : Realizes E V) :
+    ∃ D : WeierstrassCurve ℚ,
+      D.IsShortNF ∧ D.IsElliptic ∧ Clear p3 D ∧ ∃ W : GRep p5, Realizes D W ∧ W.bar = V.bar := by
+  obtain ⟨A,B,a,b,m⟩ := compass E
+  have n : shock (A.eval 0) (B.eval 0) ≠ 0 := by
+    rw [a,b,shock,← E.Δ_of_isShortNF]
+    exact edisc E
+  obtain ⟨t,ht,kt⟩ := Halcyon.two (first n m) (second n m)
+  let D := short (A.eval t) (B.eval t)
+  have dry (y : ℚ) : y^3 ≠ D.Δ := by
+    rw [D.Δ_of_isShortNF]
+    specialize ht y
+    rw [ahead] at ht
+    change y^3 ≠ shock (A.eval t) (B.eval t)
+    simpa [sub_eq_zero] using ht
+  have : D.IsElliptic := ⟨isUnit_iff_ne_zero.mpr (by simpa using (dry 0).symm)⟩
+  refine ⟨D,inferInstance,inferInstance,?_,Harbor.ferry m (Harbor.pier a b) hv
+    (Harbor.pier (s := t) rfl rfl)⟩
+  by_contra no
+  rcases Catch.three_cases no with ⟨s,hs⟩ | ⟨x,hx⟩
+  · exact dry _ hs
+  · apply kt (3*x)
+    rw [splash]
+    change psi (A.eval t) (B.eval t) x = 0 at hx
+    simp [hx]

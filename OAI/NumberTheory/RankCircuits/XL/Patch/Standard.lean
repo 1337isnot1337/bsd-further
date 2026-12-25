@@ -148,17 +148,5 @@ structure Spring : Prop where
   base {U} (h : U ⊆ R) : Base a wheel tr (V U)
   seasons : ∃ loss, ∀ n ≥ 1, ∀ Q, a.Aux S n Q → Nonempty (Season a S R wheel tr V loss n Q)
 
-/-- The finite patching claim, with Euler-trace precision and depth controlled. -/
-class Standard : Prop where
-  lift
-    {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
-    {a : Anchor p} {S R : Finset Primes} (zone : Zone a S R)
-    {wheel : Kq p →* End ℤ_[p] H} {tr : GQ → End ℤ_[p] H} {V : Finset Primes → Submodule ℤ_[p] H}
-    (spring : Spring a S R wheel tr V)
-    {Z Y : Packet a} {U L : Finset Primes}
-    (start : Endpt R Z U) (detect : Visible tr (V U) Z) (goal : Endpt R Y L) (solid : Y.Solid)
-    (good : ∀ q ∉ S, Y.Ur q) (profiles : ∀ q ∈ S, q ∉ R → q ≠ p → Z.profile q = Y.profile q)
-    : Sun wheel tr (V L) Y
-
 end
 end OAI.NumberTheory.RankCircuits.XL.Patch

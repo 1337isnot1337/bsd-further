@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Loom
 public import OAI.NumberTheory.RankCircuits.XL.Gal.TW
+public import OAI.NumberTheory.RankCircuits.XL.Seed.Auxiliary
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Spray
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Thin
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Trace
@@ -228,7 +229,6 @@ lemma power {e : ℕ} (h : Thin p e (jets b Q)) :
     (T.jet_trace (gs j)).zero_d (hk ⟨(T.jet_trace _).mem, ht j⟩))
 
 theorem auxiliary
-    [TW]
     (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5)
     (a : Anchor p) (had : a.bar.Adequate)
     (S : Finset Nat.Primes) (hm : p ∈ S) (hur : ∀ q ∉ S, a.bar.Ur q) (b : Charts a S)
@@ -238,7 +238,7 @@ theorem auxiliary
           1 ≤ n
             → ∃ Q : Finset Nat.Primes,
               Q.card = h ∧ a.Aux S n Q ∧ ∃ gs : Fin e → GQ, Anchor.Power b Q gs := by
-  obtain ⟨h, he⟩ := TW.primes hp a had S hm hur
+  obtain ⟨h, he⟩ := Seed.exists_auxiliary_primes hp a had S hm hur
   have one (n) (hn : 1 ≤ n)
       : ∃ Q : Finset Nat.Primes,
         Q.card = h ∧ a.Aux S n Q ∧ still a S + 1 ≤ h ∧ Thin p (h - (still a S + 1)) (jets b Q) := by

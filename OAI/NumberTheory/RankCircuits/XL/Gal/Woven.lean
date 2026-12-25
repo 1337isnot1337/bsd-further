@@ -88,7 +88,7 @@ theorem away (hp : 3 ≤ (p : ℕ)) (hne : q ≠ p) (r : LRes p q) : ∃ b : Gau
 
 end Still
 
-theorem loom [TW] : Loom where
+theorem loom : Loom where
   trace_gen := Packet.trace_gen
   gauges {p q} hp r := by
     by_cases he : q = p
