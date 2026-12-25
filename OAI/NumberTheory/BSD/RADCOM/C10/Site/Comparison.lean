@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.Site.SmoothModel
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Dini
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cone
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
@@ -81,29 +82,6 @@ theorem le_test {C : Type} {A B : HMat C} (h : ∀ x, ‖x‖ = 1 → A.quad x �
   rw [HMat.quad_smul, HMat.quad_smul] at t
   exact le_of_mul_le_mul_left t (by positivity)
 
-private theorem step_mvt
-    {f : ℝ → ℝ} {b : ℝ} (hf : ContinuousOn f (Set.Icc 0 1))
-    (h : ∀ t ∈ Set.Ico (0 : ℝ) 1, ∃ v ≤ b, HasDerivWithinAt (fun u => f (t + u)) v (Set.Ici 0) 0)
-    : f 1 ≤ f 0 + b := by
-  let B (t : ℝ) := f 0 + b * t
-  choose! v hv hd using h
-  have hB : Continuous B := by unfold B; fun_prop
-  have d t : HasDerivAt B b t := by simpa [B] using ((hasDerivAt_id' t).const_mul b).const_add (f 0)
-  have df t (ht : t ∈ Set.Ico (0 : ℝ) 1) : HasDerivWithinAt f (v t) (Set.Ici t) t := by
-    have hr : HasDerivWithinAt (fun u => f (t + u)) (v t) (Set.Ici 0) (t - t) := by
-      rw [sub_self]; exact hd t ht
-    simpa [Function.comp_def] using
-      hr.comp t
-        (h := fun x => x - t)
-        (s := Set.Ici t) ((hasDerivAt_id' t).sub_const t).hasDerivWithinAt
-        (fun x hx => show 0 ≤ x - t from sub_nonneg.mpr hx)
-  simpa [B] using
-    image_le_of_deriv_right_le_deriv_boundary hf df
-      (B' := fun _ => b)
-      (by simp [B]) hB.continuousOn
-      (fun t _ => (d t).hasDerivWithinAt)
-      hv (Set.right_mem_Icc.mpr zero_le_one)
-
 namespace Dial
 variable {d : Dial} {s : Kit} {m : Mat → ℝ}
 
@@ -151,14 +129,15 @@ private theorem Track.fence
       ((goal_cont _).comp lc).continuousOn (fun _ ht => (goal_pos (region_pd (hr _ ht)) _).ne')
   rw [show d.corner = l 1 by simp [l, Y]]
   rw [show T = l 0 by simp [l]]
-  apply step_mvt hc
-  intro t ht
+  rw [← sub_le_iff_le_add', ← one_mul (e * _)]
+  refine Walk.Upper.segment zero_le_one hc fun t ht => ?_
   have ts := Set.Ico_subset_Icc_self ht
   obtain ⟨v, hv, hd⟩ := h.step (hr _ ts) hY (err _ (hl _ ts))
   have hyy : Y ≤ l 1 := by
     simpa only [l, one_smul] using
       le_add_of_nonneg_left (a := Y) (region_pd (mem_region hT.1)).nonneg
-  refine ⟨v, hv.trans (mul_le_mul_of_nonneg_left (HMat.tr_mono hyy) he.le), ?_⟩
+  refine (Walk.Upper.of_deriv ?_).mono
+    (hv.trans (mul_le_mul_of_nonneg_left (HMat.tr_mono hyy) he.le))
   simpa only [l, add_smul, add_assoc] using hd
 
 private theorem corner_goal : d.weight s * goal s.a d.corner = (1 + d.η • offset).det ^ s.a := by

@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Law
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Cold
 import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Dini
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -27,22 +28,10 @@ private lemma exists_slope {w g : ℝ → ℝ} {τ c : ℝ} (ht : 0 < τ)
       HasDerivWithinAt (fun r => w (z+r)) (g z) (Set.Ici 0) 0)
     (hsec : w 0 < w τ - τ*c) :
     ∃ z ∈ Set.Icc 0 τ, c ≤ g z := by
-  have v : ContinuousOn (fun x => w x - x*c) (Set.Icc 0 τ) :=
-    hw.sub (continuousOn_id.mul continuousOn_const)
-  have h0 : (0:ℝ) ∈ Set.Icc 0 τ := ⟨le_rfl,ht.le⟩
-  obtain ⟨z,hz,hm⟩ := isCompact_Icc.exists_isMinOn ⟨_,h0⟩ v
-  have hlt : z < τ := lt_of_le_of_ne hz.2 (by
-    rintro rfl
-    exact hsec.not_ge (by simpa using hm h0))
-
-  refine ⟨z,hz,ge_of_tendsto ((hasDerivWithinAt_iff_tendsto_slope'
-    (show (0:ℝ) ∉ Set.Ioi 0 by simp)).mp (h z hz).Ioi_of_Ici) ?_⟩
-  filter_upwards [eventually_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
-    (gt_mem_nhds (sub_pos.mpr hlt))] with r (hr : 0 < r) (hlt : r < τ - z)
-  rw [slope_def_field, sub_zero, le_div_iff₀ hr, add_zero]
-  have hr' : z+r ∈ Set.Icc 0 τ := ⟨add_nonneg hz.1 hr.le, by linarith⟩
-  have : w z - z*c ≤ w (z+r) - (z+r)*c := hm hr'
-  linarith
+  by_contra! hg
+  linarith [Walk.Upper.segment ht.le hw fun z hz =>
+    (Walk.Upper.of_deriv (h z (Set.Ico_subset_Icc_self hz))).mono
+      (hg z (Set.Ico_subset_Icc_self hz)).le]
 
 variable {s : Kit} [s.Law] {Ω : Samples} {D C : Type} [Fintype D] {a : D → C}
 
