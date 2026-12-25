@@ -216,7 +216,7 @@ private theorem mem_hull_of_forall_unit
   -- Write `f` as the inner product with a vector `w`.
   let w := (InnerProductSpace.toDual ℝ E).symm f
   have hw (y : E) : f y = ⟪w, y⟫ := InnerProductSpace.toDual_symm_apply.symm
-  simp only [Set.mem_setOf_eq, hw]
+  simp only [Set.mem_ofPred_eq, hw]
   rcases eq_or_ne w 0 with hw0 | hw0
   · -- The zero functional is tested by any vertex.
     obtain ⟨t, ht⟩ := hT
