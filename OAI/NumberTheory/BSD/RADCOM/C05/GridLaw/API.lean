@@ -42,14 +42,8 @@ theorem add (h : TailBound l f) (h' : TailBound l g)
 
 theorem sum {ι : Type*} (s : Finset ι) {F : ι → View D} (h : ∀ j ∈ s, TailBound l (F j))
     : TailBound l (fun i a ↦ ∑ j ∈ s, F j i a) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    intro ε he
-    exact ⟨0, by simpa using he.le⟩
-  | @insert j s hj ih =>
-    simp only [Finset.sum_insert hj]
-    exact (h j (by simp)).add (ih (fun k hk ↦ h k (Finset.mem_insert_of_mem hk)))
+  simpa only [Finset.sum_fn] using!
+    Finset.sum_induction F (TailBound l) (fun _ _ => .add) (fun ε he => ⟨0, by simpa using he.le⟩) h
 
 theorem const_mul (hf : TailBound l f) (c : ℝ) : TailBound l (fun i a ↦ c * f i a) := by
   obtain ⟨n, hn⟩ := exists_nat_gt |c|

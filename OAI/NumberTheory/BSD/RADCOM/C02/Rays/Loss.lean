@@ -47,12 +47,8 @@ lemma Loss.const {e : ℕ → ℝ} (hn : ∀ n, 0 ≤ e n)
 
 lemma Loss.sum {ι : Type*} {e : ι → ℕ → ℝ → ℝ} {s : Finset ι}
     (h : ∀ i ∈ s, Loss p (e i)) : Loss p (fun n r => ∑ i ∈ s, e i n r) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using zero (p:=p)
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih (fun j hj => h _ (Finset.mem_insert_of_mem hj)))
+  simpa only [Finset.sum_fn] using!
+    Finset.sum_induction e (Loss p) (fun _ _ => .add) (zero (p := p)) h
 
 lemma dR_mesh (n : ℕ) (f : Mesh p n → ℝ) :
     Mesh.avg f = ∫ r in dial p, f (Mesh.snap p n r) ∂dR :=

@@ -33,12 +33,8 @@ variable {f : G → ℝ}
 lemma zero (h : Sublinear f) : f 0 = 0 := by simpa using h.smul 0 0
 
 lemma sum {I : Type*} (h : Sublinear f) (s : Finset I) (g : I → G) :
-    f (∑ i ∈ s, g i) ≤ ∑ i ∈ s, f (g i) := by
-  induction s using Finset.induction_on with
-  | empty => simp [h.zero]
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h.add ..).trans (add_le_add le_rfl ih)
+    f (∑ i ∈ s, g i) ≤ ∑ i ∈ s, f (g i) :=
+  Finset.le_sum_of_subadditive f h.zero.le h.add _ _
 
 /-- Derivative at `v` in direction `x`, via translation to infinity. -/
 def tilt (f : G → ℝ) (v x : G) := ⨅ n : ℕ, (f (x + n • v) - n * f v)

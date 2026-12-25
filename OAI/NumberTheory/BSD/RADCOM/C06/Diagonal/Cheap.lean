@@ -107,11 +107,8 @@ private theorem Paid.add {M N}
 
 private theorem Paid.sum {s : Finset ℕ} {M : ℕ → HMat ℕ → QMat ℕ ℕ}
     (h : ∀ i ∈ s, Paid g (M i)) : Paid g (fun H => ∑ i ∈ s, M i H) := by
-  induction s using Finset.induction with
-  | empty => simpa using Paid.zero
-  | insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ (Paid g) (fun _ _ => .add) .zero h
 
 open scoped Quaternion
 

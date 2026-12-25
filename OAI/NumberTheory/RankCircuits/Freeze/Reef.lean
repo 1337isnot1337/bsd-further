@@ -106,13 +106,9 @@ theorem thru_self (hu : Buoy u) : R.thru u X X = R.splash X u := by
   rw [R.cost hu,splash_eq]
 
 theorem thru_sum {I : Type*} {f : I → Wave E} (hf : ∀ i, Thin (f i)) (s : Finset I) (Y) :
-    R.thru (∑ i ∈ s, f i) X Y ≤ ∑ i ∈ s, R.thru (f i) X Y := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [R.zero]
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (R.sum (hf _) (.sum hf _) X Y).trans (add_le_add le_rfl ih)
+    R.thru (∑ i ∈ s, f i) X Y ≤ ∑ i ∈ s, R.thru (f i) X Y :=
+  Finset.le_sum_of_subadditive_on_pred (R.thru · X Y) Thin (by simp [R.zero])
+    (fun _ _ hu hv => R.sum hu hv X Y) (fun _ _ => .add) f fun i _ => hf i
 
 /-- Approximate scalar invariance. -/
 def Calm (δ : g.R) :=

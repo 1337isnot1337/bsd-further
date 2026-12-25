@@ -45,11 +45,9 @@ lemma cost_sum {A : Type} (na : ¬ C.arch) (s : Finset A)
     {f : A → K} {v : WithBot ℝ} (h : ∀ a, C.scalar (f a) ≤ v) :
     C.scalar (∑ a ∈ s, f a) ≤ v := by
   simp_rw [Tariff.scalar, C.charge_le (C.abv.nonneg _)] at h ⊢
-  induction s using Finset.induction_on with
-  | empty => rw [sum_empty, map_zero]; exact C.uncharge_nonneg _
-  | insert a s ha ih =>
-    rw [sum_insert ha]
-    exact (C.ultra na _ _).trans (max_le (h a) ih)
+  exact Finset.sum_induction _ (C.abv · ≤ _)
+    (fun _ _ hx hy => (C.ultra na _ _).trans (max_le hx hy))
+    (by simpa using C.uncharge_nonneg _) fun a _ => h a
 
 /-- Single local test, optionally inactive. -/
 lemma localTest {R : Type} [Finite R] (y : Gen K R) {b : ℝ}

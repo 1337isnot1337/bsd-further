@@ -141,12 +141,8 @@ lemma scan_add (v : QRow κ) : (scan E v).Additive :=
 
 variable {F : NF}
 
-private lemma over_int_sum (z : κ → ℤ) : (∑ i, z i • coord E i).Over F := by
-  induction (Finset.univ : Finset κ) using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty]; exact .zero
-  | cons i s hi ih =>
-    rw [Finset.sum_cons]
-    exact ((Hom.Over.proj i).zsmul _).add ih
+private lemma over_int_sum (z : κ → ℤ) : (∑ i, z i • coord E i).Over F :=
+  Finset.sum_induction _ (Hom.Over F) (fun _ _ => .add) .zero fun i _ => (Hom.Over.proj i).zsmul _
 
 lemma over_scan (v : QRow κ) : (scan E v).Over F := by
   rw [scan_def]
