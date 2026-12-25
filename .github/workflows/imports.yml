@@ -40,11 +40,13 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/closure
-          key: closure-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'checks/Closure.lean', 'scripts/check-imports.sh') }}
+          key: closure-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'checks/Closure.lean', 'scripts/check-imports.sh', '.github/workflows/imports.yml') }}
       - name: Install Lean without Mathlib
         if: steps.closure.outputs.cache-hit != 'true'
         working-directory: ${{ runner.temp }}
         run: |
+          # A partial cache match must not skip compilation.
+          rm -f -- closure
           curl --fail --location --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst
           echo '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean.tar.zst' | sha256sum --check
           tar --zstd -xf lean.tar.zst
