@@ -28,7 +28,7 @@ variable
   {L : Type*} [ValLat L] [OrderBot L]
   {w ρ : ℝ} {i : Intensity G} {K : Profile G → L} (laws : TapeLaws w ρ i K)
   {m : Set (Z G)} (hm : MeasurableSet m)
-  {B : Box} (hB : B.mass = w)
+  {B : Box}
 include laws hm
 
 private lemma blind_lat (eq : ∀ (D : Box), D.mass = w →
@@ -51,29 +51,6 @@ private lemma blind_lat (eq : ∀ (D : Box), D.mass = w →
     exact le_trans inf_le_right (Box.profile_mono sub z)
   · simp [hz]
 
-include hB
-variable [Strict L]
-
-private lemma pair_lat :
-    Disjoint (K (B.profile.piece m)) (K (B.profile.piece mᶜ)) ∧
-    K (B.profile.piece m) ⊔ K (B.profile.piece mᶜ) = K 0 := by
-  have d : Disjoint (K (B.profile.piece m)) (K (B.profile.piece mᶜ)) := by
-    have e : B.profile.piece m ⊔ B.profile.piece mᶜ = B.profile := by
-      ext z
-      rw [Profile.sup_apply, Profile.piece_apply _ hm, Profile.piece_apply _ hm.compl]
-      by_cases hz : z ∈ m <;> simp [hz] <;> exact B.profile.nonneg z
-    rw [disjoint_iff, ← laws.sup, e]
-    symm
-    apply eq_of_len_eq bot_le
-    rw [laws.bot, laws.frame hB le_rfl, i.m_profile, hB, sub_self, mul_zero]
-  refine ⟨d, eq_of_len_eq (sup_le (laws.le_total _) (laws.le_total _)) ?_⟩
-  have v := len_val (K (B.profile.piece m)) (K (B.profile.piece mᶜ))
-  have a := mass_two i measurable_id B.profile hm
-  rw [i.m_profile, hB, preimage_id, preimage_id] at a
-  rw [d.eq_bot, laws.bot, laws.frame hB (piece_le _ hm),
-    laws.frame hB (piece_le _ hm.compl), ← mul_add] at v
-  rw [laws.total]
-  linear_combination v - ρ * a
 end Lat
 
 variable {W : Coh} [W.Here] {S : GoodSet} {F : PhaseRF W S G} [KernelTheory]
@@ -126,6 +103,6 @@ public theorem split
   }
   refine ⟨_, _, blind hA, blind hA.compl, ?_⟩
   rw [← h.k.ker_zero]
-  exact pair_lat laws (hc.measurable hA) hB
+  exact frame_pair laws (hc.measurable hA) hB
 
 end OAI.NumberTheory.BSD.RADCOM.ST.Coset

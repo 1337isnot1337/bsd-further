@@ -76,14 +76,4 @@ lemma triple_limit (A B C : L)
   exact (gap_inf_le ..).trans ((add_le_add ((gap_sup_le ..).trans (add_le_add hA hB)) hC).trans
     (by linarith))
 
-lemma le_of_triple {A B C T : L}
-    (hA : A ≤ T) (hB : B ≤ T) (hC : C ≤ T)
-    (full : len T + len (⊥ : L) ≤ len A + len C)
-    (transverse : (A ⊔ B) ⊓ C = ⊥) : B ≤ A := by
-  apply le_of_gap
-  rw [gap_eq_sup, sup_comm]
-  have hv := len_val (A ⊔ B) C
-  rw [transverse] at hv
-  linarith [len_mono (sup_le (sup_le hA hB) hC)]
-
 end OAI.NumberTheory.BSD.RADCOM.ST.Coset

@@ -23,6 +23,33 @@ def TripleKill (σ : Measure (Z G)) (w : ℝ) (K : Profile G → L) : Prop :=
       → (K P ⊔ K Q) ⊓ K R = ⊥
 
 variable [Strict L]
+
+/-- On a box of mass `w`, complementary masks give complementary kernels in `K 0`. -/
+lemma frame_pair {w ρ : ℝ} {i : Intensity G} {K : Profile G → L}
+    (laws : TapeLaws w ρ i K) {m : Set (Z G)} (hm : MeasurableSet m)
+    {B : Box} (hB : B.mass = w) :
+    Disjoint (K (B.profile.piece m)) (K (B.profile.piece mᶜ)) ∧
+    K (B.profile.piece m) ⊔ K (B.profile.piece mᶜ) = K 0 := by
+  have pieces : B.profile.piece m ⊔ B.profile.piece mᶜ = B.profile := by
+    refine le_antisymm (sup_le B.profile.piece_le B.profile.piece_le) ?_
+    intro z
+    by_cases hz : z ∈ m
+    · exact le_sup_of_le_left (B.profile.piece_apply_of_mem hm hz).ge
+    · exact le_sup_of_le_right (B.profile.piece_apply_of_mem hm.compl hz).ge
+  have d : Disjoint (K (B.profile.piece m)) (K (B.profile.piece mᶜ)) := by
+    rw [disjoint_iff, ← laws.sup, pieces]
+    symm
+    apply eq_of_len_eq bot_le
+    rw [laws.bot, laws.frame hB le_rfl, i.m_profile, hB, sub_self, mul_zero]
+  refine ⟨d, eq_of_len_eq (sup_le (laws.le_total _) (laws.le_total _)) ?_⟩
+  have mass := mass_two i measurable_id B.profile hm
+  rw [i.m_profile, hB, preimage_id, preimage_id] at mass
+  have lengths := len_val (K (B.profile.piece m)) (K (B.profile.piece mᶜ))
+  rw [d.eq_bot, laws.bot, zero_add, laws.frame hB B.profile.piece_le,
+    laws.frame hB B.profile.piece_le, ← mul_add] at lengths
+  rw [lengths, laws.total]
+  exact congrArg (ρ * ·) (by linarith only [mass])
+
 section Factor
 
 variable
@@ -40,16 +67,11 @@ include marginal laws kill hc inv
 private lemma frame_le {A : Set X} (hA : MeasurableSet A)
     {B D : Box} (hB : B.mass = w) (hD : D.mass = w) :
     K (D.profile.piece (c ⁻¹' A)) ≤ K (B.profile.piece (c ⁻¹' A)) := by
-  refine le_of_triple (laws.le_total _) (laws.le_total _)
-    (laws.le_total (B.profile.piece (c ⁻¹' Aᶜ))) ?_ ?_
-  · rw [laws.total, laws.bot,
-      laws.frame hB (piece_le _ (hc.measurable hA)),
-      laws.frame hB (piece_le _ (hc.measurable hA.compl))]
-    have h := mass_two i hc.measurable B.profile hA
-    rw [i.m_profile, hB] at h
-    rw [← mul_add, add_zero]
-    exact le_of_eq (congrArg (ρ * ·) (by linarith))
-  · refine triple_limit _ _ _ (fun ε hε => ?_)
+  let X₁ := K (B.profile.piece (c ⁻¹' A))
+  let X₂ := K (D.profile.piece (c ⁻¹' A))
+  let Y := K (B.profile.piece (c ⁻¹' Aᶜ))
+  have transverse : (X₁ ⊔ X₂) ⊓ Y = ⊥ := by
+    refine triple_limit _ _ _ (fun ε hε => ?_)
     obtain ⟨P, Q, R, hP, hQ, hR, mP, mQ, mR, cover⟩ :=
       cover_approx marginal i hc inv hB hD hA (div_pos hε laws.ρ_pos)
     exact ⟨K P, K Q, K R,
@@ -57,6 +79,15 @@ private lemma frame_le {A : Set X} (hA : MeasurableSet A)
       (laws.gap_le ..).trans ((le_div_iff₀' laws.ρ_pos).mp mQ),
       (laws.gap_le ..).trans ((le_div_iff₀' laws.ρ_pos).mp mR),
       kill P Q R hP hQ hR (fun z _ => cover z trivial)⟩
+  -- Adjoining X₂ preserves disjointness from the complement of X₁.
+  -- Modularity forces the join to be X₁ itself.
+  have full : X₁ ⊔ Y = K 0 := (frame_pair laws (hc.measurable hA) hB).2
+  have bound : X₁ ⊔ X₂ ≤ X₁ ⊔ Y := by
+    rw [full]
+    exact sup_le (laws.le_total _) (laws.le_total _)
+  have eq : X₁ = X₁ ⊔ X₂ :=
+    eq_of_le_of_inf_le_of_le_sup le_sup_left (transverse.trans_le bot_le) bound
+  exact le_sup_right.trans eq.ge
 
 /-- Tape kernel for a mask lifted from an invariant factor does not
 depend on the frame (single box of mass equal to tape width). -/
@@ -75,8 +106,7 @@ lemma factorMeasure_eq {B D : Box} (hB : B.mass = w) (hD : D.mass = w) :
   rw [← Measure.real_def, ← Measure.real_def,
     factor_real i hc.measurable _ hA, factor_real i hc.measurable _ hA]
   have e := congrArg len (frame_eq marginal laws kill hc inv hA hB hD)
-  rw [laws.frame hB (piece_le _ (hc.measurable hA)),
-    laws.frame hD (piece_le _ (hc.measurable hA))] at e
+  rw [laws.frame hB B.profile.piece_le, laws.frame hD D.profile.piece_le] at e
   exact sub_right_injective (mul_left_cancel₀ laws.ρ_pos.ne' e)
 
 /-- Arbitrarily cheap approximations to the common frame kernel. -/
@@ -110,7 +140,7 @@ lemma cheap_approx {cost : Profile G → EReal} (sep : NegativeSep w cost)
   rw [factorMeasure_eq marginal laws kill hc inv hB hD] at loss
   have hm := hc.measurable hA
   have hp := hi.trans (D.sector_le_profile U)
-  have hq := piece_le D.profile hm
+  have hq : D.profile.piece (c ⁻¹' A) ≤ D.profile := D.profile.piece_le
   refine (δ_on i hc.measurable hq hp (hF.union hF').measurableSet ?_).trans_lt loss
   intro z hz
   by_cases hd : z ∈ D.strip
@@ -158,20 +188,17 @@ private lemma box_le (I : Band) (b d : Profile G)
     (cover : ∀ z ∈ I.strip, b z = 1 ∨ d z = 1) (t : ℝ) {r : ℝ} (hr : 0 < r) :
     ((I.translate t).box r).profile ≤
       (b.rt (Z.tau t)).scale r ⊔ (d.rt (Z.tau t)).scale r := by
-  intro z
-  by_cases hz : z ∈ ((I.translate t).box r).strip
-  · rw [Box.profile_of_mem _ hz, Band.h_box_of_nonneg _ hr.le, Profile.sup_apply,
-      Profile.scale_apply_of_nonneg _ hr.le, Profile.scale_apply_of_nonneg _ hr.le,
-      Profile.rt_apply, Profile.rt_apply]
-    have h : z * (Z.tau t)⁻¹ ∈ I.strip := by
-      change (z * (Z.tau t)⁻¹).t ∈ Ioo I.lo I.hi
-      change z.t ∈ Ioo (I.lo + t) (I.hi + t) at hz
-      rw [Z.t_mul, Z.t_inv]
-      exact ⟨lt_sub_iff_add_lt.mpr hz.1, sub_lt_iff_lt_add.mpr hz.2⟩
-    rcases cover _ h with e | e
-    · rw [e, mul_one]; exact le_sup_left
-    · rw [e, mul_one]; exact le_sup_right
-  · exact (Box.profile_of_notMem _ hz).trans_le (Profile.nonneg _ _)
+  refine Profile.step_le _ ?_
+  intro z hz
+  have mem : z * (Z.tau t)⁻¹ ∈ I.strip := (I.mem_strip_translate (Z.tau t)).mp hz
+  rw [Band.h_box_of_nonneg _ hr.le, Profile.sup_apply,
+    Profile.scale_apply_of_nonneg _ hr.le, Profile.scale_apply_of_nonneg _ hr.le,
+    Profile.rt_apply, Profile.rt_apply]
+  rcases cover _ mem with e | e
+  · rw [e, mul_one]
+    exact le_sup_left
+  · rw [e, mul_one]
+    exact le_sup_right
 
 variable {B : EvalBase} {R : Rotation B G} {U : Ultrafilter ℝ}
 
@@ -185,8 +212,14 @@ lemma tripleKill_of_cheap (hU : U.toFilter ≤ atTop)
   have ho := (hopen _ hP).inter (hopen _ hQ)
   obtain ⟨C, D, hC, hD, sC, sD, eq⟩ :=
     compact.binary_compact_cover ho (hopen _ hS) (fun z hz => cover z hz)
-  obtain ⟨b, -, hb, sb, b1⟩ := profile_taper hC ho sC zero_le_one
-  obtain ⟨d, -, hd, sd, d1⟩ := profile_taper hD (hopen _ hS) sD zero_le_one
+  -- The added test in Cheap need not be continuous. Use the compact pieces themselves.
+  have indicator {E U : Set (Z G)} (hE : IsCompact E) (sub : E ⊆ U) :
+      ∃ b : Profile G, (∀ z, b z ≤ 1) ∧ closure b.support ⊆ U ∧ ∀ z ∈ E, b z = 1 :=
+    ⟨Profile.step E 1, Profile.step_apply_le zero_le_one E,
+      (closure_minimal Profile.support_step_subset hE.isClosed).trans sub,
+      fun _ => Profile.step_apply_of_mem hE.measurableSet hE.isBounded zero_le_one⟩
+  obtain ⟨b, hb, sb, b1⟩ := indicator hC sC
+  obtain ⟨d, hd, sd, d1⟩ := indicator hD sD
   let I : Band := ⟨0, 0.5, by norm_num, by norm_num⟩
   have full : ∀ z ∈ I.strip, b z = 1 ∨ d z = 1 := by
     intro z hz

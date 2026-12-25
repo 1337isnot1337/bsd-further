@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.BoxProfile
 public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Topology
+import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 
 @[expose] public section
 noncomputable section
@@ -50,24 +51,22 @@ lemma mass_two (i : Intensity G) {c : Z G → X} (hc : Measurable c)
   ext x
   simp [P.piece_apply MeasurableSet.univ]
 
+/-- The symmetric difference of the hypographs lies over the exceptional set
+and below the common bound `V`. -/
 lemma δ_on (i : Intensity G) {c : Z G → X} (hc : Measurable c)
     {P Q V : Profile G} (hp : P ≤ V) (hq : Q ≤ V) {F : Set X} (hF : MeasurableSet F)
     (he : ∀ z, c z ∈ F → P z = Q z) :
     i.δ P Q ≤ (factorMeasure i c V).real Fᶜ := by
-  let W := V.piece (c ⁻¹' Fᶜ)
-  have hj : P ⊔ Q ≤ P ⊓ Q ⊔ W := by
-    intro z
-    simp only [Profile.sup_apply, Profile.inf_apply]
-    by_cases hz : c z ∈ F
-    · simp [he z hz]
-    · refine le_sup_of_le_right ?_
-      rw [show W z = V z by
-        unfold W
-        rw [V.piece_apply (hc hF.compl), indicator_of_mem (show _ from hz)]]
-      exact sup_le (hp z) (hq z)
-  rw [Intensity.δ_eq, factor_real i hc V hF.compl]
-  change _ ≤ i.m W
-  linarith [i.m_mono hj, i.m_sup_add_m_inf (P ⊓ Q) W, i.m_nonneg ((P ⊓ Q) ⊓ W)]
+  have hm : Measurable (fun x : Z G × ℝ => c x.1) := hc.comp measurable_fst
+  rw [Intensity.δ, factorMeasure, map_measureReal_apply hm hF.compl,
+    measureReal_restrict_apply (hm hF.compl)]
+  refine measureReal_mono (subset_inter ?_ ?_)
+    (measure_ne_top_of_subset inter_subset_right (i.finite V))
+  · intro x hx hz
+    have eq : x ∈ P.hypo ↔ x ∈ Q.hypo := by
+      rw [Profile.mem_hypo, Profile.mem_hypo, he x.1 hz]
+    exact (mem_symmDiff.mp hx).elim (fun h => h.2 (eq.mp h.1)) (fun h => h.2 (eq.mpr h.1))
+  · exact symmDiff_subset_union.trans (union_subset (Profile.hypo_mono hp) (Profile.hypo_mono hq))
 
 lemma extra_on (i : Intensity G) {c : Z G → X} (hc : Measurable c)
     {P Q V W : Profile G} (hp : P ≤ V) (hq : Q ≤ W) (hvw : V ≤ W)
@@ -123,19 +122,19 @@ lemma profile_taper {K S : Set (Z G)} (hK : IsCompact K) (hS : IsOpen S)
     change h * b z = h
     rw [show b z = 1 from h1 hz, mul_one]⟩
 
-open Filter Topology in
+/-- Choose the length first, then fit a closed interval of that length inside the band. -/
 lemma inner_slab (B : Box) {h : ℝ} (hh : B.h < h) :
     ∃ a b : ℝ, a ≤ b ∧ Icc a b ⊆ B.carrier ∧ B.mass < (b-a) * h := by
-  have hpos : B.mass < (B.hi - 0 - (B.lo + 0)) * h := by
-    rw [sub_zero, add_zero, mul_comm]
+  have hp := B.h_nonneg.trans_lt hh
+  have room : B.mass / h < B.ell := by
+    rw [div_lt_iff₀ hp, mul_comm B.ell]
     exact mul_lt_mul_of_pos_right hh B.ell_pos
-  have hlt : B.lo + 0 < B.hi - 0 := by simpa using B.lo_lt_hi
-  have h₁ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), B.lo + δ < B.hi - δ := mem_nhdsWithin_of_mem_nhds <|
-    (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds hlt
-  have h₂ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), B.mass < (B.hi - δ - (B.lo + δ)) * h :=
-    mem_nhdsWithin_of_mem_nhds <| (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds hpos
-  obtain ⟨δ, ⟨h₁, h₂⟩, hδ⟩ := ((h₁.and h₂).and self_mem_nhdsWithin).exists
-  exact ⟨_, _, h₁.le, Icc_subset_Ioo (lt_add_of_pos_right _ hδ) (sub_lt_self _ hδ), h₂⟩
+  obtain ⟨d, hd, hd'⟩ := exists_between room
+  obtain ⟨a, ha, ha'⟩ := exists_between (lt_sub_comm.mp hd')
+  have hd0 := (div_nonneg B.mass_nonneg hp.le).trans hd.le
+  refine ⟨a, a + d, le_add_of_nonneg_right hd0, Icc_subset_Ioo ha (lt_sub_iff_add_lt.mp ha'), ?_⟩
+  rw [add_sub_cancel_left]
+  exact (div_lt_iff₀ hp).mp hd
 
 lemma excess_taper {σ : Measure (Z G)} [IsFiniteMeasureOnCompacts σ]
     (marginal : MeasurePreserving Z.t σ volume)
@@ -155,11 +154,6 @@ lemma excess_taper {σ : Measure (Z G)} [IsFiniteMeasureOnCompacts σ]
   refine ⟨P, hp, bound, fun _ hz => supp (subset_closure hz), ?_⟩
   exact fun z hz => slab_excess marginal P z hab hw fun y hy hy' =>
     full _ ⟨hy', show c (z/y) ∈ J by rw [inv y hy]; exact hz⟩
-
-lemma piece_le (P : Profile G) {A : Set (Z G)} (hA : MeasurableSet A) : P.piece A ≤ P := by
-  intro z
-  rw [P.piece_apply hA]
-  exact indicator_le_self' (fun x _ => P.nonneg x) _
 
 /--
 Simultaneous excess cover over a set: everywhere in the set, either
@@ -194,38 +188,24 @@ lemma mask_approx (marginal : MeasurePreserving Z.t σ volume)
     rw [← sub_mul, show h - B.h = _ from add_sub_cancel_left ..,
       div_mul_cancel₀ _ B.ell_pos.ne']
   obtain ⟨Q, hQ, bound, supp, excess⟩ := excess_taper marginal hc inv B hh hJ hU sub
-  have hle : Q ≤ D.profile := by
-    intro z
-    by_cases hz : Q z = 0
-    · rw [hz]; exact D.profile.nonneg _
-    · rw [D.profile_of_mem (supp z hz).1]; exact bound z
+  have hle : Q ≤ D.profile :=
+    D.le_profile_iff.mpr ⟨fun z hz => (supp z hz).1, bound⟩
+  have hBD : B ≤ D := ⟨le_rfl, hh.le⟩
   refine ⟨Q, hQ, ?_, excess⟩
-  have hm := hc.measurable hA
-  refine (extra_on i hc.measurable (piece_le _ hm) hle (Box.profile_mono (show B ≤ D from ⟨le_rfl, hh.le⟩))
+  refine (extra_on i hc.measurable B.profile.piece_le hle (Box.profile_mono hBD)
     (hU.measurableSet.diff hA).compl ?_).trans ?_
   · intro z hz
     by_cases hq : Q z = 0
     · exact inf_le_left.trans (hq.le.trans (Profile.nonneg _ _))
-    have ha : z ∈ c ⁻¹' A := by
+    have ha : c z ∈ A := by
       by_contra hn
       exact hz ⟨(supp z hq).2, hn⟩
-    rw [Profile.piece_apply _ hm, indicator_of_mem ha]
+    rw [Profile.piece_apply_of_mem _ (hc.measurable hA) ha]
     exact inf_le_right
-  · rw [compl_compl, growth]; linarith
+  · rw [compl_compl, growth]
+    exact (add_le_add_left loss _).trans_eq (add_halves ε)
 
 variable [T2Space X] [CompactSpace X] [SecondCountableTopology X]
-
-private lemma open_pair (ν ν' : Measure X) [IsFiniteMeasure ν] [IsFiniteMeasure ν']
-    {A : Set X} (hA : MeasurableSet A) {ε : ℝ} (hε : 0 < ε) :
-    ∃ U ⊇ A, IsOpen U ∧ ν.real (U \ A) ≤ ε ∧ ν'.real (U \ A) ≤ ε := by
-  obtain ⟨U, hUA, hU, -, h⟩ := hA.exists_isOpen_sdiff_lt (measure_ne_top (ν + ν') _)
-    (ENNReal.ofReal_pos.mpr hε).ne'
-  rw [Measure.add_apply] at h
-  refine ⟨U, hUA, hU, ?_, ?_⟩ <;>
-    rw [Measure.real, ← ENNReal.toReal_ofReal hε.le] <;>
-    apply ENNReal.toReal_mono ENNReal.ofReal_ne_top
-  · exact le_self_add.trans h.le
-  · exact le_add_self.trans h.le
 
 lemma cover_approx (marginal : MeasurePreserving Z.t σ volume)
     (i : Intensity G) {c : Z G → X}
@@ -242,13 +222,30 @@ lemma cover_approx (marginal : MeasurePreserving Z.t σ volume)
       TripleCover σ w P Q R univ := by
   let ν := factorMeasure i c B.profile
   let ν' := factorMeasure i c D.profile
-  obtain ⟨U, sU, hU, p, q⟩ := open_pair ν ν' hA (half_pos hε)
-  obtain ⟨V, sV, hV, r, -⟩ := open_pair ν ν' hA.compl (half_pos hε)
-  have cover : univ ⊆ U ∪ V := by simpa using union_subset_union sU sV
-  obtain ⟨J, T, hJ, hT, sJ, sT, he⟩ := isCompact_univ.binary_compact_cover hU hV cover
-  obtain ⟨P, hP, mP, xP⟩ := mask_approx marginal i hc inv B hA hJ.isClosed hU sJ hε p
-  obtain ⟨Q, hQ, mQ, xQ⟩ := mask_approx marginal i hc inv D hA hJ.isClosed hU sJ hε q
-  obtain ⟨R, hR, mR, xR⟩ := mask_approx marginal i hc inv B hA.compl hT.isClosed hV sT hε r
+  -- The same two closed cores control both frames and both sides of the mask.
+  obtain ⟨F, sF, F', sF', hF, hF', loss⟩ := two_cores (ν + ν') hA (half_pos hε)
+  rw [measureReal_add_apply] at loss
+  have small : ν.real (F ∪ F')ᶜ ≤ ε / 2 :=
+    (le_add_of_nonneg_right measureReal_nonneg).trans loss.le
+  have small' : ν'.real (F ∪ F')ᶜ ≤ ε / 2 :=
+    (le_add_of_nonneg_left measureReal_nonneg).trans loss.le
+  have left : F'ᶜ \ A ⊆ (F ∪ F')ᶜ :=
+    fun _ hx h => h.elim (fun hf => hx.2 (sF hf)) hx.1
+  have right : Fᶜ \ Aᶜ ⊆ (F ∪ F')ᶜ :=
+    fun _ hx h => h.elim hx.1 (fun hf => hx.2 (sF' hf))
+  have cover : univ ⊆ F'ᶜ ∪ Fᶜ := by
+    intro x _
+    by_cases hx : x ∈ A
+    · exact .inl (fun hf => sF' hf hx)
+    · exact .inr (fun hf => hx (sF hf))
+  obtain ⟨J, T, hJ, hT, sJ, sT, he⟩ :=
+    isCompact_univ.binary_compact_cover hF'.isOpen_compl hF.isOpen_compl cover
+  obtain ⟨P, hP, mP, xP⟩ := mask_approx marginal i hc inv B hA hJ.isClosed hF'.isOpen_compl sJ
+    hε ((measureReal_mono left).trans small)
+  obtain ⟨Q, hQ, mQ, xQ⟩ := mask_approx marginal i hc inv D hA hJ.isClosed hF'.isOpen_compl sJ
+    hε ((measureReal_mono left).trans small')
+  obtain ⟨R, hR, mR, xR⟩ := mask_approx marginal i hc inv B hA.compl hT.isClosed hF.isOpen_compl sT
+    hε ((measureReal_mono right).trans small)
   refine ⟨P, Q, R, hP, hQ, hR, mP, mQ, mR, fun z _ => ?_⟩
   rcases he.subset (mem_univ (c z)) with hj|ht
   · exact .inl ⟨hB.symm.trans_lt (xP z hj), hD.symm.trans_lt (xQ z hj)⟩
