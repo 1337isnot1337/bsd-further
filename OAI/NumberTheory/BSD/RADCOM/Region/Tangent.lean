@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Region.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Support
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Graded
+import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Positive
 
 /-!
 # Tangent projection in a region
@@ -27,10 +28,8 @@ theorem isCost_self (hi : 0 ≤ I) : I.IsCost I := ⟨hi, hi, QMat.RowLE.refl _�
 theorem IsCost.trans (h : I.IsCost J) (k : J.IsCost C) : I.IsCost C :=
   ⟨h.ref_nonneg, k.nonneg, k.rowLE.trans h.rowLE⟩
 
-theorem isCost_of_le (hc : 0 ≤ C) (hle : C ≤ I) : I.IsCost C := by
-  have hi := hc.trans hle
-  refine ⟨hi, hc, QMat.rowLE_iff_kernel.mpr fun x hx => (quad_eq_zero hc).mp ?_⟩
-  exact le_antisymm ((quad_le hle x).trans_eq ((quad_eq_zero hi).mpr hx)) (quad_nonneg hc x)
+theorem isCost_of_le (hc : 0 ≤ C) (hle : C ≤ I) : I.IsCost C :=
+  ⟨hc.trans hle, hc, rowLE_of_le hc hle⟩
 
 theorem IsCost.add (h : I.IsCost C) (k : I.IsCost D) : I.IsCost (C + D) :=
   ⟨h.ref_nonneg, add_nonneg h.nonneg k.nonneg, h.rowLE.add k.rowLE⟩
@@ -47,11 +46,8 @@ theorem isCost_sq (hi : 0 ≤ I) {v : QMat κ ι} (hv : v.RowLE I.mat) : I.IsCos
 
 theorem pull_region_rowLE (hi : 0 ≤ I) (hw : W.mat.RowLE I.mat) (X : QMat ι κ)
     : (W.pull X).mat.RowLE (I.pull X).mat := by
-  refine QMat.rowLE_iff_kernel.mpr fun x hx => ?_
-  have h0 := (quad_eq_zero (pull_nonneg hi X)).mpr hx
-  rw [pull_quad] at h0
-  rw [mat_pull, QMat.mul_assoc, QMat.mul_assoc, hw.mul_eq_zero ((quad_eq_zero hi).mp h0),
-    QMat.mul_zero]
+  rw [mat_pull, QMat.mul_assoc, QMat.rowLE_iff_space_le, rowSpace_pull hi]
+  exact ((hw.mul_right X).mul_left X.adj).space_le
 
 theorem IsCost.pull (h : I.IsCost C) (X : QMat ι κ) : (I.pull X).IsCost (C.pull X) :=
   ⟨pull_nonneg h.ref_nonneg _, pull_nonneg h.nonneg _, pull_region_rowLE h.ref_nonneg h.rowLE X⟩
@@ -71,20 +67,16 @@ theorem TLe.pull (h : C.TLe W Z) (hc : 0 ≤ C) (X : QMat ι κ)
   intro x hx
   rw [pull_quad, pull_quad]
   apply h
-  apply (quad_eq_zero hc).mp
-  rw [← pull_quad]
-  exact (quad_eq_zero (pull_nonneg hc X)).mpr hx
+  rw [← QMat.mul_assoc]
+  exact (QMat.rowSpace_eq_iff.mp (rowSpace_pull hc X)).2.mul_eq_zero hx
 
 theorem TEq.pull (h : C.TEq W Z) (hc : 0 ≤ C) (X : QMat ι κ)
     : (C.pull X).TEq (W.pull X) (Z.pull X) :=
   (h.tle.pull hc X).antisymm (h.symm.tle.pull hc X)
 
 theorem pull_eq_support (hw : W.mat.RowLE I.mat) {X Y : QMat ι κ} (he : I.mat * X = I.mat * Y)
-    : W.pull X = W.pull Y := by
-  have h := hw.mul_eq he
-  have h' := congrArg QMat.adj h
-  rw [QMat.adj_mul, QMat.adj_mul, adj_mat] at h'
-  exact ext (by rw [mat_pull, mat_pull, h', QMat.mul_assoc, h, ← QMat.mul_assoc])
+    : W.pull X = W.pull Y :=
+  pull_eq_of_mul_eq (hw.mul_eq he)
 
 theorem quad_eq_support (hw : W.mat.RowLE I.mat) {x y : QCol ι} (he : I.mat * x = I.mat * y)
     : W.quad x = W.quad y :=
@@ -110,18 +102,15 @@ theorem IsCost.tproj_orthogonal (h : I.IsCost C) : I.tproj C * C.mat = 0 := by
 
 theorem tproj_mul_tangent (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0)
     : I.tproj C * X = I.mat.colProj * X := by
-  have hir := I.mat.rowProj_adj
-  rw [adj_mat] at hir
-  rw [tproj, QMat.sub_mul, hir, QMat.rowProj, QMat.mul_assoc, ht, QMat.mul_zero, sub_zero]
+  rw [tproj, QMat.sub_mul, rowProj_eq_colProj I, QMat.rowProj, QMat.mul_assoc, ht,
+    QMat.mul_zero, sub_zero]
 
 theorem tproj_mul {X : QMat ι κ} (hs : X.ColLE I.mat) (ht : C.mat * X = 0) : I.tproj C * X = X := by
   rw [tproj_mul_tangent _ ht, hs.colProj_mul]
 
 theorem tproj_mul_same (I : HMat ι) {X : QMat ι κ} (ht : C.mat * X = 0)
     : I.mat * (I.tproj C * X) = I.mat * X := by
-  have hir := I.mat.rowProj_adj
-  rw [adj_mat] at hir
-  rw [tproj_mul_tangent _ ht, ← hir, ← QMat.mul_assoc, QMat.mul_rowProj]
+  rw [tproj_mul_tangent _ ht, ← rowProj_eq_colProj, ← QMat.mul_assoc, QMat.mul_rowProj]
 
 theorem IsCost.tproj_idem (h : I.IsCost C) : I.tproj C * I.tproj C = I.tproj C :=
   tproj_mul h.tproj_colLE h.tproj_tangent
@@ -133,13 +122,8 @@ theorem IsCost.colLE_tproj (h : I.IsCost C) {X : QMat ι κ}
 ⟩
 
 theorem IsCost.disjoint_tproj (h : I.IsCost C) : Disjoint C.mat.rowSpace (I.tproj C).rowSpace := by
-  rw [Submodule.disjoint_def]
-  intro x hx hy
-  have hx' := QMat.rowLE_iff_mem.mpr hx
-  have hy' := QMat.rowLE_iff_mem.mpr hy
-  obtain ⟨Y, hy'⟩ := hy'
-  have eq : x * I.tproj C = x := by rw [hy', QMat.mul_assoc, h.tproj_idem]
-  exact eq.symm.trans (hx'.mul_eq_zero h.tproj_tangent)
+  exact (QMat.disjoint_rowSpace_iff_split.mpr
+    ⟨I.tproj C, h.tproj_idem, h.tproj_tangent⟩).symm
 
 theorem IsCost.tproj_pinv (h : I.IsCost C) : (I.tproj C).pinv = I.tproj C :=
   QMat.IsPinv.pinv_eq (by constructor <;> simp only [h.tproj_idem, adj_tproj])
@@ -217,7 +201,7 @@ theorem IsCost.tinv_mul_tproj (h : I.IsCost C) (W : HMat ι)
 
 theorem IsCost.tcompress_tinv (h : I.IsCost C) (W : HMat ι)
     : I.tcompress C (I.tinv C W) = I.tinv C W :=
-  ext (by rw [tcompress, mat_pull, adj_tproj, h.tproj_mul_tinv, h.tinv_mul_tproj])
+  pull_eq_self_of_mul_eq (h.tinv_mul_tproj W)
 
 theorem IsCost.tinv_tinv (h : I.IsCost C) (W : HMat ι) : I.tinv C (I.tinv C W) = I.tcompress C W :=
   ext (by rw [mat_tinv, h.tcompress_tinv, mat_tinv, QMat.pinv_pinv])
