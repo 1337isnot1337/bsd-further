@@ -32,6 +32,32 @@ instance (d z) : FiniteDimensional ℂ (T.space d z) := by
   exact Subtype.ext ((space_sec f).ext_finset (space_sec g) s (by omega)
     (fun p hp ↦ ⟨p.up, pr_up p, congrFun h ⟨p, hp⟩⟩))
 
+/-- Prescribe a value at x in degree m + 1. For m = 0 we assume that
+x and -z have different images on the torus. -/
+private lemma interpolate_one {m : ℤ} (hm : 0 ≤ m) (z x : Z)
+    (hz : m = 0 → pr (z + x) ≠ 0) (c : ℂ) :
+    ∃ g, T.Sec (m + 1) z g ∧ g x = c := by
+  lift m to ℕ using hm
+  induction m generalizing z c with
+  | zero =>
+    have ne : T.psi z x ≠ 0 := by
+      rw [Ne, psi_eq_zero, add_comm, ← map_add]
+      exact hz rfl
+    exact ⟨_, ((T.sec_psi z).const_mul (c / T.psi z x)).adjust (by simp) rfl,
+      div_mul_cancel₀ _ ne⟩
+  | succ m ih =>
+    -- Choose a factor nonzero at x and leave a label that also avoids -x.
+    obtain ⟨b, hb, h⟩ := ((generic_ne (-pr x)).and (generic_ne (pr (z + x)))).exists
+    have ne : T.psi b x ≠ 0 := by
+      rw [Ne, psi_eq_zero]
+      exact fun e => hb (eq_neg_of_add_eq_zero_right e)
+    have rest : pr (z - b + x) ≠ 0 := by
+      rw [sub_add_eq_add_sub, map_sub]
+      exact sub_ne_zero.mpr h.symm
+    obtain ⟨g, hg, eg⟩ := ih (z - b) (c / T.psi b x) (fun _ => rest)
+    refine ⟨_, (hg.mul (T.sec_psi b)).adjust (by simp) (sub_add_cancel ..), ?_⟩
+    rw [eg, div_mul_cancel₀ _ ne]
+
 lemma exists_sample (n : ℕ) (z : Z) (hz : n = 0 → pr z ≠ 0)
     (P : Z → Prop) (hP : ∀ᶠ x in generic, P x) :
     ∃ u : Fin n → Z, Bijective (T.sample n z u) ∧ ∀ i, P (u i) := by
@@ -44,7 +70,7 @@ lemma exists_sample (n : ℕ) (z : Z) (hz : n = 0 → pr z ≠ 0)
       ((space_sec f).zero_of_nonperiod (hz rfl) x).trans
         ((space_sec g).zero_of_nonperiod (hz rfl) x).symm)
   | succ n ih =>
-    obtain ⟨a,ha,haz,ha0⟩ := (hP.and ((generic_psi_ne T z).and (generic_psi_ne T 0))).exists
+    obtain ⟨a, ha, haz⟩ := (hP.and (generic_psi_ne T z)).exists
     have nw : pr (z - -a) ≠ 0 := by
       rw [sub_neg_eq_add,add_comm,map_add]
       exact (T.psi_eq_zero z a).not.mp haz
@@ -64,11 +90,9 @@ lemma exists_sample (n : ℕ) (z : Z) (hz : n = 0 → pr z ≠ 0)
       exact Subtype.ext (funext fun x ↦ by
         rw [eq, show v x = 0 from congrFun (congrArg Subtype.val e) x,mul_zero]; rfl)
     · intro c
-      let h := fun x ↦ T.psi 0 x ^ n * T.psi z x
-      let g := fun x ↦ c 0 / h a * h x
-      have hg : T.Sec (n+1:ℕ) z g :=
-        ((((T.sec_psi 0).pow n).mul (T.sec_psi z)).const_mul _).adjust (by simp) (by simp)
-      have g0 : g a = c 0 := div_mul_cancel₀ _ (mul_ne_zero (pow_ne_zero n ha0) haz)
+      obtain ⟨g, hg, g0⟩ := T.interpolate_one (m := n) (by omega) z a
+        (fun _ => by simpa using nw) (c 0)
+      rw [← Nat.cast_succ] at hg
       obtain ⟨v,hv⟩ := surj fun i ↦ (c i.succ - g (u i)) / T.psi (-a) (u i)
       refine ⟨⟨fun x ↦ v.val x * T.psi (-a) x + g x,
         ((((space_sec v).mul (T.sec_psi _)).adjust (by simp) (by abel)).add hg)⟩, ?_⟩
@@ -115,11 +139,36 @@ lemma interpolation (z : Z) (hd : 0 < d) :
 
 variable {T} {e : ℤ} {z w : Z} {s t f : Z → ℂ}
 
-def multiply (hs : T.Sec d z s) {j : ℤ} {u : Z} (hd : d + e = j) (hz : z + w = u)
-    : T.space e w →ₗ[ℂ] T.space j u where
-  toFun a := ⟨_, (hs.mul (space_sec a)).adjust hd hz⟩
-  map_add' _ _ := Subtype.ext <| funext fun x ↦ mul_add (s x) _ _
-  map_smul' c _ := Subtype.ext <| funext fun x ↦ mul_left_comm (s x) c _
+/-- Solve modulo a product of n theta factors. The coefficient of t has degree
+k + n and label u plus the sum of the factor labels. The factors may repeat. -/
+private lemma pencil_prod (ht : T.Sec d z t) {k : ℤ} (hk : 0 ≤ k) {u : Z}
+    (hu : k = 0 → pr u ≠ 0) {n : ℕ} (p : Fin n → Z) (hp : ∀ i, t (-p i) ≠ 0)
+    (hf : T.Sec (d + (k + n)) (z + (u + ∑ i, p i)) f) :
+    ∃ a b, T.Sec (d + k) (z + u) a ∧ T.Sec (k + n) (u + ∑ i, p i) b ∧
+      ∀ x, f x = (∏ i, T.psi (p i) x) * a x + t x * b x := by
+  induction n generalizing f with
+  | zero =>
+    exact ⟨f, _, hf.adjust (by simp) (by simp), T.sec_zero _ _, by simp⟩
+  | succ n ih =>
+    let v := u + ∑ i : Fin n, p i.succ
+    have label : u + ∑ i, p i = v + p 0 := by
+      rw [Fin.sum_univ_succ, add_comm (p 0), ← add_assoc]
+    rw [Nat.cast_succ, ← add_assoc k, label] at hf ⊢
+    -- Match f at the first zero before dividing the difference by its factor.
+    have avoid (h : k + n = 0) : pr (v + p 0 + -p 0) ≠ 0 := by
+      have hn : n = 0 := by omega
+      subst n
+      simpa [v] using hu (by omega)
+    obtain ⟨g, hg, eg⟩ := T.interpolate_one (m := k + n) (by omega) (v + p 0) (-p 0)
+      avoid (f (-p 0) / t (-p 0))
+    have van : f (-p 0) - t (-p 0) * g (-p 0) = 0 := by
+      rw [eg, mul_div_cancel₀ _ (hp 0), sub_self]
+    obtain ⟨r, hr, eq⟩ := (hf.sub (ht.mul hg)).divide_psi van
+    rw [← add_assoc d, add_sub_cancel_right, ← add_assoc z, add_sub_cancel_right] at hr
+    obtain ⟨a, b, ha, hb, er⟩ := ih (fun i => p i.succ) (fun i => hp i.succ) hr
+    refine ⟨a, _, ha, (hb.mul (T.sec_psi (p 0))).add hg, fun x => ?_⟩
+    rw [Fin.prod_univ_succ, sub_eq_iff_eq_add.mp (eq x), er]
+    ring
 
 /-- Base point free pencil trick. -/
 lemma pencil_trick (hs : T.Sec d z s) (ht : T.Sec d z t)
@@ -127,51 +176,27 @@ lemma pencil_trick (hs : T.Sec d z s) (ht : T.Sec d z t)
     (he : d ≤ e) (hne : e = d → pr w ≠ pr z)
     (hf : T.Sec (d+e) (z+w) f) :
     ∃ a b, T.Sec e w a ∧ T.Sec e w b ∧ ∀ x, f x = s x * a x + t x * b x := by
-  let row : (T.space e w × T.space e w) →ₗ[ℂ] T.space (d+e) (z+w) :=
-    (multiply hs rfl rfl).coprod (multiply ht rfl rfl)
-  let col : T.space (e-d) (w-z) →ₗ[ℂ] (T.space e w × T.space e w) :=
-    (multiply ht (add_sub_cancel ..) (add_sub_cancel ..)).prod
-      (-multiply hs (add_sub_cancel ..) (add_sub_cancel ..))
-  have le : LinearMap.ker row ≤ LinearMap.range col := by
-    rintro ⟨a,b⟩ hab
-    rw [LinearMap.mem_ker] at hab
-    have eq (x) : s x * a.val x + t x * b.val x = 0 :=
-      congrArg (fun y ↦ y.val x) hab
-    let g : Bool → Z → ℂ := fun i ↦ if i then s else t
-    let h : Bool → Z → ℂ := fun i ↦ if i then (fun x ↦ -b.val x) else a.val
-
-    have hg : ∀ i, T.Sec d z (g i) := by rintro (_|_); exact ht; exact hs
-    have hh : ∀ i, T.Sec (e-d+d) (w-z+z) (h i) := by
-      rw [sub_add_cancel,sub_add_cancel]
-      rintro (_|_)
-      · exact space_sec a
-      · exact (space_sec b).neg
-    have compat : ∀ i j x, h i x * g j x = h j x * g i x := by
-      rintro (_|_) (_|_) x <;> simp [h,g]
-      · linear_combination eq x
-      · linear_combination -eq x
-    obtain ⟨v,hv,ev⟩ := sec_glue hg hh compat fun x ↦
-      (cover x).elim (fun hx ↦ ⟨true,hx⟩) (fun hx ↦ ⟨false,hx⟩)
-    refine ⟨⟨v,hv⟩, Prod.ext (Subtype.ext (funext fun x ↦ ?_)) (Subtype.ext (funext fun x ↦ ?_))⟩
-    · exact (mul_comm (t x) (v x)).trans (ev false x).symm
-    · change -(s x * v x) = b.val x
-      rw [neg_eq_iff_eq_neg, mul_comm]
-      exact (ev true x).symm
-
-  have surj : Surjective row := by
-    rw [←LinearMap.range_eq_top]
-    refine Submodule.eq_top_of_finrank_eq (row.range.finrank_le.antisymm ?_)
-    have h0 := (Submodule.finrank_mono le).trans col.finrank_range_le
-    have h1 := row.finrank_range_add_finrank_ker
-    rw [finrank_prod] at h1
-    have h2 := T.finrank_space (w-z) (sub_nonneg.mpr he) fun h ↦ by
-      rw [map_sub]
-      exact sub_ne_zero.mpr (hne (by omega))
-    have h3 := T.rr w (hd.trans_le he)
-    have h4 := T.rr (z+w) (show 0 < d+e by omega)
-    omega
-  obtain ⟨⟨a,b⟩,e⟩ := surj ⟨f,hf⟩
-  exact ⟨_,_,space_sec a, space_sec b, fun x ↦ congrArg (fun y ↦ y.val x) e.symm⟩
+  lift d to ℕ using hd.le
+  obtain ⟨p, c, sum, eq⟩ := hs.factor_pos (by omega)
+  -- The cover makes t nonzero at every root of s and s nonzero at a root of t.
+  have hp (i) : t (-p i) ≠ 0 := by
+    apply (cover _).resolve_left
+    apply not_not.mpr
+    rw [eq, Finset.prod_eq_zero (Finset.mem_univ i) (by simp), mul_zero]
+  have hc : c ≠ 0 := by
+    obtain ⟨x, hx⟩ := ht.exists_zero hd
+    have nz := (cover x).resolve_right (not_not.mpr hx)
+    rw [eq] at nz
+    exact left_ne_zero_of_mul nz
+  have hu : e - d = 0 → pr (w - z) ≠ 0 := by
+    intro h
+    rw [map_sub]
+    exact sub_ne_zero.mpr (hne (by omega))
+  obtain ⟨a, b, ha, hb, rep⟩ := pencil_prod ht (sub_nonneg.mpr he) hu p hp
+    (hf.adjust (by omega) (by rw [sum, sub_add_cancel]))
+  rw [sum, sub_add_cancel, sub_add_cancel] at hb
+  refine ⟨_, b, (ha.div_const c).adjust (by omega) (add_sub_cancel ..), hb, fun x => ?_⟩
+  rw [rep, eq, mul_comm c, mul_assoc, mul_div_cancel₀ _ hc]
 
 end Theta
 end OAI.NumberTheory.RankCircuits.EC
