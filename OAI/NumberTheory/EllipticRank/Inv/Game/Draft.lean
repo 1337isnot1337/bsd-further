@@ -62,7 +62,7 @@ theorem round_dual (bad : ¬B.Solved E) :
 
       (fun t => by
         have nn : -((P.s.M : ℝ)^30) ≤ B.excess p h t := t.val.excess_low q.blanket cap
-        pay (products := 2) [nn,lo t,up t])
+        pay [nn, lo t, up t])
     rw [← Finset.mul_sum] at a
     simp only [b,map_sum,map_nsmul,dot_singleton,nsmul_eq_mul]
     pay [ct,a,g p h q cap]

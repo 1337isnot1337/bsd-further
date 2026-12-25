@@ -38,7 +38,7 @@ theorem round (t : Tower C μ x d)
   have cost_le (n : ℕ) (hn : n ≤ s.card) :
       n * (u * (P.s.T : ℝ)) ≤ r/2 := by
     unfold r
-    pay (products := 2) [room, hn.trans small]
+    pay [room, hn.trans small]
 
   have half : u * (P.s.T : ℝ) ≤ r/2 := by unfold r; pay [room]
   have tiny : r ≤ d/8 := by unfold r; pay [room]

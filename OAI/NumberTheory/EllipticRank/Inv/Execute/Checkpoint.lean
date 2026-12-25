@@ -79,9 +79,13 @@ theorem shortfall (x : State W) :
     s.allowance σ σ.units σ.units σ.runs x ≤
       s.base.pot + σ.mass * s.proceeds r x - σ.tank / (P.s.G : ℝ)^3 := by
   have h : ((σ.units : ℝ) + σ.runs) * σ.tank ≤ (P.s.G : ℝ)^10 * σ.tank := by
-    pay (products := 2) [σ.few,σ.runs_le,σ.tank_ge]
+    pay [σ.few, σ.runs_le, σ.tank_ge]
   unfold allowance capital target
-  pay [h,σ.tank_ge] unfold [Schedule.tank, Schedule.mass]
+  have e : σ.tank / (P.s.G : ℝ) ^ 4 + (σ.units + σ.runs) * (σ.tank / (P.s.G : ℝ) ^ 40) +
+      σ.tank / (P.s.G : ℝ) ^ 3 ≤ σ.tank / (P.s.G : ℝ) ^ 2 / 2 := by
+    pay [h, σ.tank_ge]
+  simp only [Schedule.tank, Schedule.mass, Nat.cast_mul] at e ⊢
+  linear_combination e
 
 variable {s σ} {i j k : ℕ} {c : P.Cargo}
 
@@ -97,7 +101,7 @@ theorem Checkpoint.near (h : s.Checkpoint σ i j k x c)
 theorem haze_le (hi : i ≤ σ.units) (hk : k ≤ P.s.l^2) :
     haze σ i k ≤ σ.tank / (P.s.G : ℝ)^48 := by
   unfold haze
-  pay (products := 2) [hi,hk,σ.few,σ.tank_ge]
+  pay [hi, hk, σ.few, σ.tank_ge]
 
 end Seal
 end OAI.NumberTheory.EllipticRank.Inv.Palette
