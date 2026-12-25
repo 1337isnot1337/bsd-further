@@ -189,37 +189,38 @@ variable [Steps] {P : HMat ℕ → Prop}
 
 /--
 Walk from one width up to another. The step rule goes from the
-middle to the end of a pencil progression; we can stay in the interval
-for these endpoints.
+middle `w + d` to the end `w + d + d` of a pencil progression. Each
+step `d` from a width `a ≥ u` is at most the lower reserve of `u`, so
+the start `w = a - d` of the progression still lies in the domain.
 -/
-theorem Domain.walk_between
-    (h : Domain S D) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v) (base : P u)
-    (step : ∀ w ∈ D, ∀ d : HMat ℕ,
-      d.On S → d.Step → u ≤ w + d → w + d + d ≤ v → P (w + d) → P (w + d + d))
-    : P v := by
-  obtain ⟨q, hq, hl⟩ := h.lower hu
-  apply Steps.walk (h.width hu) (h.width hv) hle hq base
-  intro a d ha hon hs hd ha' hb hP
-  have hw : a - d ∈ D := h.upper hl (ha.sub (hs.width hon)) (sub_le_sub ha' hd)
-  have hh := step (a - d) hw d hon hs
-  rw [sub_add_cancel] at hh
-  exact hh ha' hb hP
-
 theorem Domain.walk
     (h : Domain S D) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v) (base : P u)
     (step : ∀ w ∈ D, ∀ d : HMat ℕ, d.On S → d.Step → P (w + d) → P (w + d + d))
-    : P v :=
-  h.walk_between hu hv hle base (fun w hw d hon hs _ _ => step w hw d hon hs)
+    : P v := by
+  obtain ⟨q, hq, hl⟩ := h.lower hu
+  apply Steps.walk (h.width hu) (h.width hv) hle hq base
+  intro a d ha hon hs hd ha' _ hP
+  have hw : a - d ∈ D := h.upper hl (ha.sub (hs.width hon)) (sub_le_sub ha' hd)
+  have hh := step (a - d) hw d hon hs
+  rw [sub_add_cancel] at hh
+  exact hh hP
 
+/--
+Walk down from `v` to `u ≤ v`. Walking up from `u`, every width `a`
+we pass lies above `u`, so it is in the domain by upward closure and
+the step rule applies at `a` itself. Unlike `Domain.walk`, this needs
+no reserve below `u`.
+-/
 theorem Domain.walk_down
     (h : Domain S D) (hu : u ∈ D) (hv : v ∈ D) (hle : u ≤ v) (base : P v)
     (step : ∀ w ∈ D, ∀ d : HMat ℕ, d.On S → d.Step → P (w + d) → P w)
-    : P u :=
-  h.walk
-    (P := fun a => P a → P u)
-    hu hv hle _root_.id
-    (fun _ hw _ hon hs ih hw' => ih (step _ (h.add_step hw hon hs) _ hon hs hw'))
-    base
+    : P u := by
+  -- Carry the implication `P a → P u` up from `a = u` to `a = v`.
+  refine Steps.walk (P := fun a => P a → P u)
+    (h.width hu) (h.width hv) hle one_pos _root_.id ?_ base
+  intro a d ha hon hs _ hua _ ih hP
+  have ha' : a ∈ D := h.upper hu ha hua
+  exact ih (step a ha' d hon hs hP)
 
 /-- Propagate from any starting point to the whole domain. -/
 theorem Domain.propagate
