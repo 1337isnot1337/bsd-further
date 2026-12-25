@@ -105,7 +105,7 @@ lemma send_band (i) :
 lemma band_dim (i) :
     (b.band p i).dim + (b.band p i).dim = V.dim := by
   have e := congrArg Flag.tr (h.send_band p i)
-  rw [send_def,Iso.tr_move,Flag.tr_prod,Sub.tr_flag] at e
+  rw [send_def, Iso.tr_move, Flag.tr_prod, Sub.tr_flag] at e
   cases i <;> simpa using e
 
 /-- Send the transformed bit-zero header to a graph. -/

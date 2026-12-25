@@ -29,7 +29,7 @@ variable (a : c.Bundle V V') (b : c.Bundle W W')
 theorem dg_indicator (v : V.Sub) (s : t.Speed := t.fast) :
     a.dg v.flag s = a.d v s := by
   have : Legal V' := a.legal_hot
-  rw [dg,v.lift_flag _,d_bot _ s,sub_zero]
+  rw [dg, v.lift_flag _, d_bot _ s, sub_zero]
 
 variable [c.Graded]
 variable {X : V.Flag} {Y : W.Flag} {Z : (V ×ₕ W).Flag} {k : ℝˢ}

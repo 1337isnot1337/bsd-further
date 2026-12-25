@@ -27,7 +27,7 @@ theorem lift_flag (u : V.Sub) (f : V.Sub → G.R) (l : Legal f := by legal) :
   split_ifs <;> rtrop
 
 theorem tr_flag (u : V.Sub) : u.flag.tr = u.dim := by
-  rw [Flag.tr, u.lift_flag _,dim_bot,sub_zero]
+  rw [Flag.tr, u.lift_flag _, dim_bot, sub_zero]
 
 theorem pair_flag (u : V.Sub) (X : V.Flag) : u.flag.pair X = X.moment u := by
-  rw [Flag.pair,u.lift_flag _,Flag.moment_bot,sub_zero]
+  rw [Flag.pair, u.lift_flag _, Flag.moment_bot, sub_zero]

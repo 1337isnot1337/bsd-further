@@ -24,7 +24,7 @@ private theorem origin {G g : Scale} {κ κ' : Sig G} {C : HX G κ} {D : HX G κ
       ext1 a; rw [CutMap.cut_map,Sub.cut_flag,Sub.cut_flag]
       split_ifs <;> simp
     rw [t]; exact W.projects_flashFlag _
-  · rw [Bar.charge,Sub.lift_flag _ _ (by legal)]; rtrop [k.gap,k.bot]
+  · rw [Bar.charge, Sub.lift_flag _ _ (by legal)]; rtrop [k.gap, k.bot]
 
 namespace Archive
 
