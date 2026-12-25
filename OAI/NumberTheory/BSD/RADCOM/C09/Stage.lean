@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.Arithmetic
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Spine
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.CollisionLoss
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
@@ -60,7 +60,8 @@ private theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [
     L.pressure d w ⟨c.color, c.width⟩ hp hx hm hd hc
 
 public theorem stage
-    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.CollisionThm]
+    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.KernelTheory]
+    [PhaseRF.PrSlotTheory] [SlotTheory]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
     [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}] [TensorPressureTheory]
     [C10.Room.Service]
@@ -72,7 +73,7 @@ public theorem stage
   have law := Rotation.rotor_law h.rotation_haar
   -- Form the ramp law once for this rotation. It rules out excess rank
   -- and controls the cost of constructing independent points.
-  have hc := PhaseRF.CollisionThm.collision h
+  have hc := h.collision
   have hs := scaling R.rotor.price h.toPrefull.h_eq_price
   let m : Model (W.evalBase P) G := ⟨R, _, _, hc, hs⟩
   have ramps := hord.ramps m hG.neg_one_mem htrace arithmetic.rh

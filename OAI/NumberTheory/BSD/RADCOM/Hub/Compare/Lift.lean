@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.GenericSpec
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Generic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.IntMul
@@ -99,13 +99,13 @@ theorem Via.uniform {P : Comparison A B} {F : W.Map V}
     Pens.ext rfl (funext fun j => v.cut (le j))
   rw [← (F.bundle (A.bundle x)).P_iso (v.on x) (v.isIso x), eq, deep x _ _ hp le]
 
-public theorem theory [GenericViaTheory] :
+public theorem theory [Builder.Whiskering.Available] :
     ComparisonTheory where
   extend P cover := by
-    obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := GenericViaTheory.generic P cover
+    obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := P.exists_via cover
     exact v.lift cover rk
   strong P cover deep := by
-    obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := GenericViaTheory.generic P cover
+    obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := P.exists_via cover
     obtain ⟨F,⟨w⟩⟩ := v.lift cover rk
     exact ⟨⟨F, fun h => w.uniform cover deep h⟩, ⟨w⟩⟩
 

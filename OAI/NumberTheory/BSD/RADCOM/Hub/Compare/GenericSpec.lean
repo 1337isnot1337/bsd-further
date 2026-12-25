@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Defs
 
@@ -22,14 +23,5 @@ structure Comparison.GenericVia (P : Comparison A B) (g : W.G.Map V.G) [g.PP] wh
   plus (x y) : iso (x ⊞ y) = iso x ⊞ iso y
   mul (x y) : iso (x * y) = iso x * iso y
   cut {x U} : U ≤ A.top x → (iso x).map (g.cut U) = P.cut x U
-
-class GenericViaTheory : Prop where
-  generic {I : Type 1} {W V : Coh} [W.Strict] [W.Metric] [W.Trimmed] [W.G.FreeShape]
-      [V.Strict] [V.Metric]
-      {A : W.Anchors I} {B : V.Anchors I}
-      (P : Comparison A B) :
-    A.Covers →
-    ∃ (g : W.G.Map V.G) (_ : g.Total) (_ : g.PP) (_ : g.Sym) (_ : g.Strict),
-      (∀ X, (g.ob X).rk = X.rk) ∧ Nonempty (P.GenericVia g)
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

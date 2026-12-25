@@ -108,18 +108,23 @@ private theorem raw
       have h := v.rf.bundle_S B B.mass
       exact W.integral h h (hf.on _) (eq B B.mass)
 
-public theorem rawThm [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [PhaseV.MaskTheory] [Pen.Laws] [Eul.GramTheory]
-    [SeparatorThm] : C07.RawThm where
-  raw h _ hy := by
-    obtain ⟨r, rfl, rfl, rfl⟩ := supply h hy
-    have hb := built r
-    obtain ⟨f, hr⟩ := readout hb
-    have hc := Setup.calibrated hb hr
-    exact ⟨
-      r.phase 0 (f 0) .clamp,
-      ⟨(r.armed 0).toStrong, hr.masks .., hc.calibration, fun _ ha => commutes hb hr ha _⟩,
-      fun _ => raw hb hr hc
-    ⟩
+/-- Permanent trials give markers with the separation properties. -/
+public theorem exists_raw [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+    [WallDetTheory] [PhaseV.MaskTheory] [Pen.Laws] [Eul.GramTheory] [SeparatorThm]
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]
+    {P : GoodSet} [W.RRegular P]
+    {Y : Tests T W.N} {K : ℝ} (h : C07.Input P Y K)
+    {y} (hy : PhaseV.Axes y)
+    : ∃ v : PhaseV T W P ⊤, v.Raw y K Y := by
+  obtain ⟨r, rfl, rfl, rfl⟩ := supply h hy
+  have hb := built r
+  obtain ⟨f, hr⟩ := readout hb
+  have hc := Setup.calibrated hb hr
+  exact ⟨
+    r.phase 0 (f 0) .clamp,
+    ⟨(r.armed 0).toStrong, hr.masks .., hc.calibration, fun _ ha => commutes hb hr ha _⟩,
+    fun _ => raw hb hr hc
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Trials.Rig

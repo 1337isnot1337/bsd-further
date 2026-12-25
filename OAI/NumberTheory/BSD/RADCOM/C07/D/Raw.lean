@@ -28,16 +28,4 @@ structure PhaseV.Raw
     extends v.Prepared y K Y where
   raw : ∀ ⦃A : HMat ℕ⦄, A.DP y → (v.phase A).Raw
 
-namespace C07
-
-class RawThm : Prop where
-  raw
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]
-    {P : GoodSet} [W.RRegular P]
-    {Y : Tests T W.N} {K : ℝ} (h : Input P Y K)
-    {y} (hy : PhaseV.Axes y)
-    : ∃ v : PhaseV T W P ⊤, v.Raw y K Y
-
-end C07
 end OAI.NumberTheory.BSD.RADCOM
