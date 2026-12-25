@@ -65,7 +65,7 @@ end Order
 
 private theorem br_other (Y X : B.Pt) : br Y X Y = 0 := by rw [br_comm,br_self]
 
-theorem doublet {s : ℝ} (eq : B.rate = P.ρ*s)
+theorem doublet {s : ℝ} (eq : B.rate = P.ρ * s)
     {W} (v : Permits C W) (L : Pole ι) (Y : B.Pt) :
     Doublet Y (Bid (pigment C.E) P.Reg P.spot W L) (P.spot W) (P.Energy s L) := by
   intro I _ w z F h p m A D plus minus nn mp ac bc ap dp
@@ -88,7 +88,7 @@ theorem doublet {s : ℝ} (eq : B.rate = P.ρ*s)
     total_pos := by simpa [bc, two_mul, mass_neg] using dp
     offers := by rintro (i|i); exact plus i; exact minus i
   }
-  obtain ⟨X,H,J,a,b,t⟩ := O.fill
+  obtain ⟨X, H, J, a, b, t⟩ := O.fill
   refine ⟨X,H,J,a,b,?_⟩
   have e : O.A = A := by simp [Order.A,O,ac,two_mul]
   have d : O.D = D := by simp [Order.D, O, bc, two_mul, mass_neg]

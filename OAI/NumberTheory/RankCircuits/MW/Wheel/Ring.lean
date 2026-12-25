@@ -92,7 +92,7 @@ theorem geometry (b c : ℝ) : Geometry (fun q x => Y (ring b c q x)) where
 /-- Wheel inputs in the recentered chart. -/
 theorem wheel (b c : ℝ) (eq : B.rate = P.ρ * exp (b + c)) {k}
     (r : Lets S B.c (fun p => (Y p).flag) k) :
-    Wheel (P.market eq) (fun q x => Y (ring b c q x)) (k*exp c/B.rate) where
+    Wheel (P.market eq) (fun q x => Y (ring b c q x)) (k * exp c / B.rate) where
   hub := (l.geometry b c).hub
   tangent := (l.geometry b c).tangent
   panel q := {

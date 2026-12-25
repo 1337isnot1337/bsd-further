@@ -120,7 +120,7 @@ theorem split
       B.rate * (h₁ + h₂) ≤ 2*(B.rate*h + P.ρ*mass z*J) := by
   obtain ⟨Y,d,c,b⟩ := cart v g p
   have kz := P.ink_mark a
-  obtain ⟨F,G,q⟩ := R.brokers _ B.cap kz (P.show_box ..) (c.ready L)
+  obtain ⟨F, G, q⟩ := R.brokers _ B.cap kz (P.show_box ..) (c.ready L)
   have t : Capped (S.height F + S.height G) (2*(B.rate*h + P.ρ*mass z*J)) := by
     have l := through q.main
     unfold showFlag at l

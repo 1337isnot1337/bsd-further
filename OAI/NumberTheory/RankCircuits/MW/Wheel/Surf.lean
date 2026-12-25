@@ -77,7 +77,7 @@ theorem supports (L : Pole ι) (p) (hs : s = p.price L.real) {t : ℝ} (ht : 0 <
   have h := (mul_le_mul_iff_right₀ (p.price_pos (real_ne L))).mp (l.bracket L p ht e)
   cash only [h,ht]
 
-theorem post (eq : B.rate = P.ρ * s) (p L J) (hJ : p.price L.real = s*J) :
+theorem post (eq : B.rate = P.ρ * s) (p L J) (hJ : p.price L.real = s * J) :
     (P.market eq).Post (Y p) L J := by
   refine P.post eq (l.reg p) (hJ ▸ l.lit.matches_price L p false) ?_
   have pos := (P.scale_pos eq).2

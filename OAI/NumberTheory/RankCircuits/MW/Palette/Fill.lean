@@ -94,7 +94,7 @@ variable (O)
 theorem fill :
     ∃ X : B.Pt, ∃ H J, P.spot O.W X H ∧ P.Energy O.s O.L X J ∧ O.Wins X H J := by
   choose F h Z z p using fun i => place (L:=O.L) O.valid (O.valid_z i) (O.offers i).2.1 (O.offers i).2.2
-  obtain ⟨x,t,q⟩ := R.bg (P.loop O.L) (P.works O.valid) B.cap O.table z
+  obtain ⟨x, t, q⟩ := R.bg (P.loop O.L) (P.works O.valid) B.cap O.table z
   have a : Capped (O.Actual F x t) (O.M * O.bank) :=
     (O.bank_cap _ p).down (through q.main)
   obtain ⟨b,d,m⟩ := bounded h a
