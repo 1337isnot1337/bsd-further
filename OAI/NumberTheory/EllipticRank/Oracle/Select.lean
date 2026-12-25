@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Oracle.Realize
+public import OAI.NumberTheory.EllipticRank.Oracle.Defs
 
 @[expose] public section
 noncomputable section
