@@ -91,6 +91,27 @@ theorem out.cm_move (σ : Equiv.Perm ℕ) (f g : R) (U : Cut R)
     : out (cm (ren σ f) (ren σ g)) (U.move σ) = out (cm f g) U := by
   simp only [cm, ← map_mul, ← map_sub, out.move]
 
+/-- If the operators indexed by `s` fix `U`, the cost of imposing their fixed-point
+equations on any subcut of `U.map f` is bounded by the commutator ranks on `U`. -/
+theorem Cut.mass_fixed_le {I : Type*} {D W : Cut R} (hd : D ≤ U.map f)
+    (s : Finset I) (a : I → R) (fix : ∀ i ∈ s, U.Fixed (a i))
+    (into : ∀ x ∈ D, (∀ i ∈ s, a i * x = x) → x ∈ W) :
+    mass D ≤ mass W + ∑ i ∈ s, out (cm (a i) f) U := by
+  refine (D.mass_inf_kers s (fun i => a i - 1)).trans ?_
+  refine add_le_add (mass_mono ?_) (Finset.sum_le_sum ?_)
+  · intro x hx
+    apply into x hx.1
+    intro i hi
+    have h := mem_ker.mp (Cut.mem_inf_finset.mp hx.2 i hi)
+    rwa [sub_mul, one_mul, sub_eq_zero] at h
+  · intro i hi
+    -- On U the defect (a i - 1) f is exactly the commutator.
+    refine (out.mono _ hd).trans_eq ?_
+    rw [← out.mul]
+    apply out.congr
+    intro x hx
+    simp only [cm, sub_mul, one_mul, mul_assoc, fix i hi hx]
+
 /-- Block sum value. -/
 def Cells.roll {I : Type*} [Fintype I] {j : ℕ} (C : Cells R I j) (v : I → R) : R :=
   ∑ i, C.cell i * v i
