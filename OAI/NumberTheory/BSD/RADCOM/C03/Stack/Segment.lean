@@ -2,14 +2,13 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
-import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Echelon
+import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureStack
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Attainment
 
 /-!
 # Intervals with split endpoints on a stable stack
 
-* `H_box`: interval optimum is additive, by the pinching
-  principle applied to competitors in that interval.
+* `H_box`: interval optimum is additive, as for every stable stack of a chart.
 * `opt_box`: optimizers assemble.
 * `seg_box`: interval slope adds.
 -/
@@ -18,12 +17,13 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Stable
 open Sheet
 
-variable {W : Coh} {ι : Type*} [Fintype ι]
+variable {W : Coh} [W.Strict] {ι : Type*} [Fintype ι]
 variable {s : W.G.Stack ι} {a : ι → W.C.Ob} {A : W.C.Ob} (h : W.Stable s a A)
 variable {x y z : ι → W.G.Cut}
 
 include h
 
+omit [W.Strict] in
 theorem parts_le (hx : ∀ i, W.Reg (a i) (x i)) (i) : x i ≤ (s.part i).full :=
   (h.part i).eta ▸ (hx i).le
 
@@ -48,37 +48,14 @@ theorem segment_box : (W.D A).Segment (s.box x) (s.box y) :=
   (h.reg_box fun i => (hs i).left).segment (h.reg_box fun i => (hs i).right)
     (s.box_mono fun i => (hs i).le)
 
+omit [W.Metric] in
 theorem H_box (t)
     : ((W.D A).onSeg (s.box x) (s.box y)).H t = ∑ i, ((W.D (a i)).onSeg (x i) (y i)).H t := by
-  apply le_antisymm
-  · rw [(h.segment_box hs).H_le_iff]
-    rintro u ⟨hu, l, r⟩
-    change W.Reg A u at hu
-    have le := h.eta ▸ hu.le
-    obtain ⟨hv, deg⟩ := h.echelon hu
-    let z i := (s.pr i).map (s.echelon u)
-    have hz : ∀ i, W.Reg (a i) (z i) := h.reg_pr hv
-    have e : s.box z = s.echelon u := s.split_echelon le
-    have l' := s.echelon_mono l
-    have r' := s.echelon_mono r
-    rw [(s.split_box _).echelon_eq, ← e, s.box_le_box_iff (h.parts_le fun i => (hs i).left)] at l'
-    rw [(s.split_box _).echelon_eq, ← e, s.box_le_box_iff (h.parts_le hz)] at r'
-    calc
-      (W.D A).score t u
-      _ ≤ (W.D A).score t (s.echelon u) := by
-        rw [Deg.score, Deg.score, s.len_echelon le]
-        exact sub_le_sub deg le_rfl
-      _ ≤ _ := by
-        rw [← e, h.score_box hz]
-        exact Finset.sum_le_sum fun i _ => (hs i).score_le ⟨hz i, l' i, r' i⟩ _
-  · have ho := fun i => (hs i).closedLaw.lo_opt t
-    have hz := fun i => (ho i).1
-    exact le_trans
-      (by
-        rw [h.onSeg_score_box hz]
-        exact Finset.sum_le_sum fun i _ => (ho i).2.ge)
-      ((h.segment_box hs).feasible.score_le_H _ (h.onSeg_reg_box hz))
+  simpa only [Pens.map_empty, Deg.P_empty, neg_neg, chart_D] using
+    (W.chart_stable.mpr h).P_restrict_box W.chart_law (fun i => (hs i).good.feasible)
+      (fun i => (hs i).left) (fun i => (hs i).le) (p := .empty) (fun i => i.elim) (-t)
 
+omit [W.Metric] in
 theorem opt_box {t} (hz : ∀ i, ((W.D (a i)).onSeg (x i) (y i)).Opt t (z i))
     : ((W.D A).onSeg (s.box x) (s.box y)).Opt t (s.box z) := by
   refine ⟨h.onSeg_reg_box (fun i => (hz i).1), ?_⟩

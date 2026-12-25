@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 
@@ -9,11 +10,10 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 # The total bundle
 
 * `stable_stack`: actual bundle stacks induce stable generic stacks.
-  `Stable.eta_stack`: all stable stacks arise this way.
 * `stable_total`: any tuple of forms on the summands induces a stable
   form on the total of a stack (strictness).
-* `Stable.reg_box_iff`, `Stable.sat_box`, `Stable.deg_box`: compatibility
-  with rational cuts.
+* `chart_stable`: stable stacks are those of the tautological chart, which gives
+  `Stable.reg_box_iff`, `Stable.deg_box` and `Stable.echelon`.
 -/
 
 public section
@@ -56,97 +56,72 @@ theorem stable_total (s : W.G.Stack ι) (h : ∀ i, W.Form (a i) (s.part i)) :
 
 end
 
-/-! ## The lifted stack -/
+/-! ## Regular cuts and degrees
 
-namespace Stable
-variable {W} [Finite ι] [Finite κ]
-variable {s t : W.G.Stack ι} {a b : ι → W.C.Ob} {u : W.G.Stack κ} {c : κ → W.C.Ob}
+A stable bundle stack is a stable stack of the tautological chart, so the chart
+theorems about regular boxes, degrees and echelons apply. -/
 
-theorem eta_stack (h : W.Stable s a A) : h.stack.map W.η = s := by
-  apply Stack.ext
-  · exact funext (fun i => (h.part i).eta)
-  · exact h.eta
-  · exact funext h.eta_inc
-  · exact funext h.eta_pr
+section
+variable [W.Strict]
 
-end Stable
+theorem chart_stable [Finite ι] {s : W.G.Stack ι} {a : ι → W.C.Ob} :
+    W.chart.Stable s a A ↔ W.Stable s a A := by
+  constructor
+  · intro h
+    have hi : ∀ i, W.Integral (a i) A (s.inc i) :=
+      fun i => (chart_integral W).mp (h.inc i)
+    exact ⟨⟨h.ok, h.total.symm⟩,
+      fun i => (hi i).form_left (s.inc_on i).src,
+      hi, fun i => (chart_integral W).mp (h.pr i)⟩
+  · intro h
+    exact ⟨h.bundle, h.eta.symm, fun i => (chart_integral W).mpr (h.inc i),
+      fun i => (chart_integral W).mpr (h.pr i)⟩
 
-/-! ## Saturation and rationality -/
+end
 
-theorem saturated_box [Finite ι] (r : W.C.Stack ι)
-    {U : ι → W.C.Cut} (h : ∀ i, W.Saturated (r.part i) (U i)) :
-    W.Saturated r.total (r.box U) := by
-  refine W.saturated_of_le (r.box_le_full _) ?_
-  intro V hV e
-  rw [r.le_box_iff hV]
-  intro i
-  rw [(h i).le_iff (by wt), ← r.map_pr_box (fun j => (h j).le) i]
-  rwₒ [W.η.cut_mapT, W.η.cut_mapT]
-  exact Arr.map_mono _ e
-
-namespace Stable
-variable {W} [Finite ι]
-variable {s : W.G.Stack ι} {a : ι → W.C.Ob}
-variable {U : ι → W.G.Cut}
-
-theorem eta_box (h : W.Stable s a A)
-    {V : ι → W.C.Cut} (hv : ∀ i, V i ≤ (a i).full) :
-    W.η.cut (h.stack.box V) = s.box (fun i => W.η.cut (V i)) := by
-  rw [W.η.cut_stack_boxT h.stack hv, h.eta_stack]
-
-theorem eta_box_sat (h : W.Stable s a A)
-    (hu : ∀ i, W.Reg (a i) (U i)) :
-    W.η.cut (h.stack.box (fun i => W.sat (a i) (U i))) = s.box U := by
-  rw [h.eta_box (fun i => (hu i).sat_le), funext (fun i => (hu i).eta_sat)]
-
-theorem sat_box (h : W.Stable s a A)
-    (hu : ∀ i, W.Reg (a i) (U i)) :
-    W.sat A (s.box U) = h.stack.box (fun i => W.sat (a i) (U i)) :=
-  (W.saturated_box h.stack (fun i => (hu i).saturated)).sat_eq (h.eta_box_sat hu)
-
-theorem reg_box (h : W.Stable s a A)
-    (hu : ∀ i, W.Reg (a i) (U i)) :
-    W.Reg A (s.box U) :=
-  h.bundle.reg_of_eq (h.stack.box_le_full _) (h.eta_box_sat hu)
-
-theorem reg_pr (h : W.Stable s a A)
-    {Y : W.G.Cut} (hy : W.Reg A Y) (i) :
-    W.Reg (a i) ((s.pr i).map Y) := by
-  rw [← h.eta_pr]
-  exact hy.map (h.part i).bundle (h.stack.pr_on i)
-
-theorem reg_box_iff (h : W.Stable s a A)
-    (hu : ∀ i, U i ≤ (s.part i).full) :
-    W.Reg A (s.box U) ↔ ∀ i, W.Reg (a i) (U i) := by
-  refine ⟨fun r i => ?_, h.reg_box⟩
-  rw [← s.map_pr_box hu i]
-  exact h.reg_pr r i
-
-end Stable
-
-/-! ## Degrees -/
-
-variable [Fintype ι]
-
-theorem r_stack (r : W.C.Stack ι) :
+theorem r_stack [Fintype ι] (r : W.C.Stack ι) :
     W.r r.total = ∑ i, W.r (r.part i) :=
   (r.map W.η).rk_total
 
-theorem d_stack (r : W.C.Stack ι) :
+theorem d_stack [Fintype ι] (r : W.C.Stack ι) :
     W.d r.total = ∑ i, W.d (r.part i) :=
   r.charge_total W.charge
 
 namespace Stable
-variable {W} {s : W.G.Stack ι} {a : ι → W.C.Ob}
+variable {W} [W.Strict] {a : ι → W.C.Ob} {U : ι → W.G.Cut} {Y : W.G.Cut}
 
-theorem d_eq (h : W.Stable s a A) : W.d A = ∑ i, W.d (a i) :=
+section
+variable [Finite ι] {s : W.G.Stack ι} (h : W.Stable s a A)
+include h
+
+omit [W.Strict] in
+theorem reg_pr (hy : W.Reg A Y) (i) : W.Reg (a i) ((s.pr i).map Y) :=
+  (h.pr i).reg_map hy
+
+theorem reg_box (hu : ∀ i, W.Reg (a i) (U i)) : W.Reg A (s.box U) :=
+  (W.chart_stable.mpr h).box W.chart_law hu
+
+theorem reg_box_iff (hu : ∀ i, U i ≤ (s.part i).full) :
+    W.Reg A (s.box U) ↔ ∀ i, W.Reg (a i) (U i) :=
+  (W.chart_stable.mpr h).reg_box_iff W.chart_law hu
+
+theorem echelon (hy : W.Reg A Y) :
+    W.Reg A (s.echelon Y) ∧ W.deg A Y ≤ W.deg A (s.echelon Y) :=
+  have k := W.chart_stable.mpr h
+  ⟨k.echelon W.chart_law hy, k.le_echelon W.chart_law hy⟩
+
+end
+
+variable [Fintype ι] {s : W.G.Stack ι} (h : W.Stable s a A)
+include h
+
+theorem deg_box (hu : ∀ i, W.Reg (a i) (U i)) :
+    W.deg A (s.box U) = ∑ i, W.deg (a i) (U i) :=
+  (W.chart_stable.mpr h).deg_box W.chart_law hu
+
+omit [W.Strict] in
+theorem d_eq : W.d A = ∑ i, W.d (a i) :=
   W.d_stack h.stack
-
-theorem deg_box (h : W.Stable s a A)
-    {U : ι → W.G.Cut} (hu : ∀ i, W.Reg (a i) (U i)) :
-    W.deg A (s.box U) = ∑ i, W.deg (a i) (U i) := by
-  rw [deg, h.sat_box hu]
-  exact h.stack.charge_box W.charge (fun i => (hu i).sat_le)
 
 end Stable
 
