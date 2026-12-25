@@ -67,29 +67,20 @@ theorem sum_compare
     (step : ∀ (i : ι) (X : Block α P),
       (X.slots.prod (A i).slots).bag ≤ (pi A).slots.bag → f (X.prod (A i)) ≤ f X + g i)
     : f (pi A) ≤ f nil + ∑ i, g i := by
-  classical
-  suffices h
-      : ∀ (s : Finset ι) (X : Block α P),
-        X.pile = ∑ i ∈ s, (A i).pile → X.slots.bag ≤ (pi A).slots.bag
-          → f X ≤ f nil + ∑ i ∈ s, g i from
-    h _ _ (pi_pile _) le_rfl
-  intro s
-  induction s using Finset.induction with
-  | empty =>
-    intro X e _
-    rw [Finset.sum_empty] at e ⊢
-    rw [congr X _ (pile_eq.mp (e.trans nil_pile.symm)), add_zero]
-  | @insert i s hi ih =>
-    intro X e b
-    let Y := (∑ j ∈ s, (A j).pile).out
-
-    have ey : Y.pile = _ := Pile.pile_out _
-    have r : X.Same (Y.prod (A i)) :=
-      pile_eq.mp (by rw [e, Finset.sum_insert hi, prod_pile, ey, add_comm])
-    rw [r.bag, slots_prod] at b
-    rw [congr X _ r, Finset.sum_insert hi, add_comm (g i), ← add_assoc]
-    refine (step _ _ b).trans (add_le_add (ih Y ey ?_) le_rfl)
-    exact le_trans (by rw [SlotList.bag_prod]; exact le_self_add) b
+  -- Carry the bag bound as a hypothesis on each partial juxtaposition.
+  refine pi_induction A g (fun X b => X.slots.bag ≤ (pi A).slots.bag → f X ≤ f nil + b)
+    ?_ ?_ ?_ le_rfl
+  · intro X Y b h ih
+    rw [congr X Y h, h.bag]
+    exact ih
+  · intro _
+    rw [add_zero]
+  · intro i X b ih bound
+    have sub : X.slots.bag ≤ (pi A).slots.bag := by
+      rw [slots_prod, SlotList.bag_prod] at bound
+      exact le_self_add.trans bound
+    rw [← add_assoc]
+    exact (step i X bound).trans (add_le_add (ih sub) le_rfl)
 
 theorem sum_lower
     (A : ι → Block α P) (f : Block α P → ℝ) (g : ι → ℝ)

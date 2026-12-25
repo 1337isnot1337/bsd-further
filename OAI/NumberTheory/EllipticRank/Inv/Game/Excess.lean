@@ -100,8 +100,10 @@ theorem excess_low {p : P.Table} {h : P.Heights} (hp : P.Blanket p) (cap : P.Cap
 
 /-- Excess affine in prices and heights. -/
 theorem excess_blend {p q : P.Table} {h k : P.Heights} (t : P.Trade) (m : Blend) :
-    m.Mix (t.excess p h) (t.excess q k) (t.excess (m.of p q) (m.of h k)) :=
-  Blend.sub (Blend.sub (t.payoff_blend m) (by unfold debt; price_blend)) (Blend.const _)
+    m.Mix (t.excess p h) (t.excess q k) (t.excess (m.of p q) (m.of h k)) := by
+  have debit : m.Mix (t.debt h) (t.debt k) (t.debt (m.of h k)) :=
+    Blend.sub (m.slotTotal t.input) (Blend.mul (m.slotTotal t.output))
+  exact Blend.sub (Blend.sub (t.payoff_blend m) debit) (Blend.const _)
 
 end Trade
 end OAI.NumberTheory.EllipticRank.Inv.Palette

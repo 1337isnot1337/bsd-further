@@ -32,11 +32,6 @@ theorem induction {motive : Pile α P → Prop} (x : Pile α P) (h : ∀ A, moti
     : motive x :=
   Quotient.inductionOn x h
 
-def out (x : Pile α P) : Block α P := Quotient.out x
-
-@[simp]
-theorem pile_out (x : Pile α P) : x.out.pile = x := Quotient.out_eq x
-
 instance : Zero (Pile α P) := ⟨Block.nil.pile⟩
 
 instance : Add (Pile α P) :=
@@ -83,38 +78,29 @@ variable [Fintype ι]
 /-- Split one block from an indexed juxtaposition. -/
 theorem split [DecidableEq ι] (A : ι → Block α P) (j : ι)
     : Same (pi A) ((A j).prod (pi (fun i : {i // i ≠ j} => A i))) := by
-  let e := splitEquiv (fun i => (A i).c.I) j
+  let B := (A j).prod (pi fun i : {i // i ≠ j} => A i)
+  let e : (pi A).c.I ≃ B.c.I := splitEquiv (fun i => (A i).c.I) j
   let f := Equiv.piSplitAt j (fun i => (A i).c.Ω)
+  -- In the reverse direction each summand keeps its original slot, symbol and start.
+  have matchSlot (i : (pi A).c.I) :
+      (pi A).c.slot i = B.c.slot (e i) ∧ (pi A).s i = B.s (e i) ∧
+        ∀ x, Ctx.Reindex.cell (pi A).c i x = Ctx.Reindex.cell B.c (e i) (f x) := by
+    obtain ⟨k, rfl⟩ := e.symm.surjective i
+    rw [e.apply_symm_apply]
+    cases k
+    all_goals exact ⟨rfl, rfl, fun _ => rfl⟩
+  let r : (pi A).c.Reindex B.c :=
+    .ofCell e f (fun i => (matchSlot i).1) (fun i => (matchSlot i).2.2)
+  refine Same.of_eq r (fun i => (matchSlot i).2.1) ?_
+  change (∑ i, (A i).t.pull (fun x : (∀ i, (A i).c.Ω) => x i))
+    = ((A j).t.pull Prod.fst
+      + (∑ i : {i // i ≠ j}, (A i).t.pull
+          (fun x : (∀ i : {i // i ≠ j}, (A i).c.Ω) => x i)).pull Prod.snd).pull f
 
-  let C := (pi A).c
-  let B := ((A j).prod (pi (fun i : {i // i ≠ j} => A i)))
-  have slots (i : B.c.I) : C.slot (e.symm i) = B.c.slot i := by cases i <;> rfl
-  have cells (i : B.c.I) (x : C.Ω)
-      : Ctx.Reindex.cell C (e.symm i) x = Ctx.Reindex.cell B.c i (f x) := by
-    cases i <;> rfl
-  have starts (i : B.c.I) : (pi A).s (e.symm i) = B.s i := by cases i <;> rfl
-  let e' : C.I ≃ B.c.I := e
-  change Same (pi A) B
-  let r : C.Reindex B.c :=
-    .ofCell e' f
-      (fun i =>
-        (show C.slot i = C.slot (e'.symm (e' i)) by rw [e'.symm_apply_apply]).trans (slots _))
-      (fun i x => by
-        have h : Ctx.Reindex.cell C (e'.symm (e' i)) x = Ctx.Reindex.cell B.c (e' i) (f x) :=
-          cells _ _
-        rwa [e'.symm_apply_apply] at h)
-  refine Same.of_eq r (fun i => ?_) ?_
-  · have h : (pi A).s (e'.symm (e' i)) = B.s (e' i) := starts _
-    rwa [e'.symm_apply_apply] at h
-  · change (∑ i, (A i).t.pull (fun x : (∀ i, (A i).c.Ω) => x i))
-      = ((A j).t.pull Prod.fst
-        + (∑ i : {i // i ≠ j}, (A i).t.pull
-            (fun x : (∀ i : {i // i ≠ j}, (A i).c.Ω) => x i)).pull Prod.snd).pull f
-
-    rw [Fintype.sum_eq_add_sum_subtype_ne _ j, Test.add_pull, Test.pull_pull, Test.pull_pull,
-      Test.sum_pull]
-    simp only [Test.pull_pull]
-    rfl
+  rw [Fintype.sum_eq_add_sum_subtype_ne _ j, Test.add_pull, Test.pull_pull, Test.pull_pull,
+    Test.sum_pull]
+  simp only [Test.pull_pull]
+  rfl
 
 theorem pi_empty [IsEmpty ι] (A : ι → Block α P) : Same (pi A) nil := by
   let C := (pi A).c
@@ -131,29 +117,37 @@ theorem pi_empty [IsEmpty ι] (A : ι → Block α P) : Same (pi A) nil := by
   refine Same.of_eq r (fun i => isEmptyElim (α := C.I) i) ?_
   exact Fintype.sum_empty _
 
-private theorem pi_pile_aux (n : ℕ) (h : Fintype.card ι ≤ n) (A : ι → Block α P)
-    : (pi A).pile = ∑ i, (A i).pile := by
+/-- Induct on a juxtaposition and a sum over the same indices.
+Appending one block adds its summand. The relation must respect `Block.Same`. -/
+theorem pi_induction {ι : Type} [Fintype ι] {M : Type*} [AddCommMonoid M]
+    (A : ι → Block α P) (g : ι → M) (R : Block α P → M → Prop)
+    (congr : ∀ {X Y : Block α P} {b}, X.Same Y → R Y b → R X b)
+    (base : R nil 0)
+    (step : ∀ i X b, R X b → R (X.prod (A i)) (b + g i)) :
+    R (pi A) (∑ i, g i) := by
   classical
-  induction n generalizing ι with
-  | zero =>
-    have := Fintype.card_eq_zero_iff.mp (Nat.eq_zero_of_le_zero h)
-    rw [Fintype.sum_empty, ← nil_pile]
-    exact pile_eq.mpr (pi_empty A)
-  | succ n ih =>
-    cases isEmpty_or_nonempty ι with
-    | inl _ =>
-      rw [Fintype.sum_empty, ← nil_pile]
-      exact pile_eq.mpr (pi_empty A)
-    | inr hne =>
-      let j := hne.some
-      have lt := Fintype.card_subtype_lt (p := fun i => i ≠ j) (x := j) (by simp)
-
-      rw [pile_eq.mpr (split A j), prod_pile, Fintype.sum_eq_add_sum_subtype_ne _ j,
-        ih (Nat.le_of_lt_succ (lt.trans_le h))]
+  cases isEmpty_or_nonempty ι with
+  | inl _ =>
+    rw [Fintype.sum_empty]
+    exact congr (pi_empty A) base
+  | inr h =>
+    obtain ⟨j⟩ := h
+    rw [Fintype.sum_eq_add_sum_subtype_ne _ j, add_comm]
+    refine congr ((split A j).trans (prod_comm ..)) (step j _ _ ?_)
+    exact pi_induction (fun i : {i // i ≠ j} => A i) (fun i => g i) R congr base
+      (fun i => step i)
+termination_by Fintype.card ι
+decreasing_by
+  classical
+  exact Fintype.card_subtype_lt (x := j) (fun h => h rfl)
 
 /-- Indexed juxtaposition computes monoid sum. -/
 @[simp]
-theorem pi_pile (A : ι → Block α P) : (pi A).pile = ∑ i, (A i).pile := pi_pile_aux _ le_rfl A
+theorem pi_pile (A : ι → Block α P) : (pi A).pile = ∑ i, (A i).pile := by
+  refine pi_induction A (fun i => (A i).pile) (fun X b => X.pile = b) ?_ nil_pile ?_
+  · exact fun h e => (pile_eq.mpr h).trans e
+  · intro i X b e
+    rw [prod_pile, e]
 
 end Block
 end OAI.NumberTheory.EllipticRank.Gems

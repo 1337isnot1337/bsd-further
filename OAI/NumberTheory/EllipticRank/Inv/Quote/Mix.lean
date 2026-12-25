@@ -35,7 +35,7 @@ theorem convex (p : X → Prop) (c : ∀ (m : Blend) {x y}, p x → p y → p (m
     : Convex ℝ {x | p x} := fun _ hx _ hy _ _ a b e =>
   c ⟨_, _, a, b, e⟩ hx hy
 
-/-- Predicate that z blends x,y; `do_blend` tactic for affine expressions. -/
+/-- The scalar `z` is the weighted average of `x` and `y` with weights from `m`. -/
 def Mix (x y z : ℝ) : Prop := z = m.a * x + m.b * y
 
 variable {x y z u v w : ℝ}
@@ -50,8 +50,6 @@ theorem le (hx : x ≤ u) (hy : y ≤ v) (h : m.Mix x y z) (g : m.Mix u v w) : z
 variable {m}
 
 theorem const (x : ℝ) : m.Mix x x x := by rw [Mix, ← add_mul, m.sum, one_mul]
-
-theorem val {x y : ℝ} : m.Mix x y (m.a * x + m.b * y) := rfl
 
 theorem neg (h : m.Mix x y z) : m.Mix (-x) (-y) (-z) := by rw [h, Mix]; ring
 
@@ -81,11 +79,11 @@ theorem abs (hx : |x| ≤ u) (hy : |y| ≤ v) (h : m.Mix x y z) (g : m.Mix u v w
   abs_le.mpr
     ⟨m.le (abs_le.mp hx).1 (abs_le.mp hy).1 (neg g) h, m.le (abs_le.mp hx).2 (abs_le.mp hy).2 h g⟩
 
-macro "do_blend" : tactic =>
-  `(tactic| with_reducible_and_instances
-      repeat' first
-        | apply const | apply val | apply add | apply sub | apply mul
-        | apply div | apply neg | apply total | apply avg | intro)
+/-- A slot total commutes with pointwise blending, including repeated slots. -/
+theorem slotTotal {W : Type*} (l : SlotList W) {f g : W → ℝ} :
+    m.Mix (l.total f) (l.total g) (l.total (m.of f g)) := by
+  unfold SlotList.total
+  exact total fun _ => rfl
 
 end Blend
 

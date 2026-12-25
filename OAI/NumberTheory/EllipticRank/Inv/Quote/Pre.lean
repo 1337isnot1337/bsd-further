@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Quote.Aligned
@@ -30,7 +31,7 @@ theorem pre_convex : Convex ℝ {p | s.Pre x p} := by
   intro m p q l r
   refine ⟨?_,l.blanket.blend m r.blanket,fun h => (l.menu h).blend m (r.menu h)⟩
   intro A h
-  apply m.eq (l.aligned A h) (r.aligned A h) <;> price_blend
+  exact m.eq (l.aligned A h) (r.aligned A h) rfl (Blend.const _)
 
 /-- Suffices to add hot joints. -/
 theorem Pre.quote {p} (h : s.Pre x p) (n : s.Near x)
