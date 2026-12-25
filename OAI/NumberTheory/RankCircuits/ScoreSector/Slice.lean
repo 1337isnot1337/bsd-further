@@ -81,9 +81,9 @@ lemma sameHist_of_counts {x y : Fin n → X} (h : counts L x = counts L y) :
   · exact ⟨.refl _, fun _ => L.rel_of_notMem hs _ _⟩
 
 /-- Partition of words by their local histograms. -/
-def histBin (L : Layout S X) (n : ℕ) : Bin (L.pow n) (Bins L → Fin (n+1)) where
+def histBin (L : Layout S X) (n : ℕ) : Bin (L.pow n) (Bins L → Fin (n + 1)) where
   code := counts L
-  rect b _ x hx := funext fun ⟨s,j⟩ => by
+  rect b _ x hx := funext fun ⟨s, j⟩ => by
     obtain ⟨y, hy, h⟩ := hx s
     have e : (fun i => L.coord s (x i)) = fun i => L.coord s (y i) :=
       funext fun i => L.at_coord s _ _ (h i)
@@ -103,7 +103,7 @@ private lemma value_restrict {d : Set X} (hd : N.Rectangle d)
   let := Fintype.ofFinite d
   refine p.val_le_of_push (hd.local_val.map l) fun y => ?_
   by_cases hy : y ∈ d
-  · rw [Fintype.sum_eq_single (⟨y,hy⟩ : d)]
+  · rw [Fintype.sum_eq_single (⟨y, hy⟩ : d)]
     · simp [hy]
     · intro x hx
       exact ite_eq_right fun h => hx (Subtype.ext h)
@@ -157,9 +157,10 @@ lemma amplify [Finite I] [NeZero n] (c : Bin (N.pow n) I)
         p.real ((c.trial i).M.map l) ((c.trial i).read T)
           + p.width s * Real.log (Nat.card I) := by
   have e : (N.pow n).map l = (N.map l).pow n := Layout.map_pi ..
-  obtain ⟨i, hi, hi'⟩ := capture p l c (OAI.NumberTheory.ExtendedRiemannHypothesis.tpow_ne_zero hT n) hs (by
-    rw [e]
-    exact ((N.map l).supp_pow n).trans hl)
+  obtain ⟨i, hi, hi'⟩ :=
+    capture p l c (OAI.NumberTheory.ExtendedRiemannHypothesis.tpow_ne_zero hT n) hs (by
+      rw [e]
+      exact ((N.map l).supp_pow n).trans hl)
   refine ⟨i, hi, ?_⟩
   refine le_trans (le_of_eq ?_) hi'
   rw [e, tpow, Layout.pow, p.real_tpi _ (fun _ => hT)]
