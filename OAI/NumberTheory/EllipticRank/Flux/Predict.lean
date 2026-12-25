@@ -52,6 +52,6 @@ theorem prediction (m : Mill z) (r : Pool z) : r.Prediction m := by
     rfl
   rw [e] at ok
   obtain ⟨W,hW⟩ := ok.lower
-  rw [meanRoll_const, Zone.travel_comm] at hW
+  rw [meanRoll_const, Zone.delta_comm] at hW
   exact ⟨sm, (m.ht_change (d.read m) W).trans hW,
     by simpa [meanRoll_const] using ok.upper (d.read m)⟩

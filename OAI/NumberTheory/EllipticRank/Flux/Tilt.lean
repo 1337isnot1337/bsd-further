@@ -32,7 +32,7 @@ theorem charge_tray (ci : hcard I = EjN 21) (x : d.Trial) :
 private theorem quoted_tray (ci : hcard I = EjN 21)
     {N : (d.tray I).carrier.Sub} {v : z.G.R} (q : Solo (d.tray I) N v)
     {r s t c : z.G.R}
-    (e : ∀ x, ((d.tray I).cut x).travel N = d.tariff r s t x + c) :
+    (e : ∀ x, ((d.tray I).cut x).delta N = d.tariff r s t x + c) :
     d.Quoted p.base r s t (v - m.lip * c) where
   lower := by
     obtain ⟨⟨U,V,W⟩,h⟩ := q.lower
@@ -41,13 +41,13 @@ private theorem quoted_tray (ci : hcard I = EjN 21)
     refine ⟨U,V,?_⟩
     rw [invoice,heat,← charge_probe]
     have g := charge_change (d.probe V) W
-    rw [HX.Obj.Sub.travel_comm] at g
+    rw [HX.Obj.Sub.delta_comm] at g
     linarith
   upper U V := by
     have h := q.upper ⟨U,V,d.probe V⟩
     rw [costOne,e,tariff,charge_tray d ci] at h
     dsimp only at h
-    rw [HX.Obj.Sub.travel_self,d.charge_probe] at h
+    rw [HX.Obj.Sub.delta_self,d.charge_probe] at h
     unfold invoice heat
     linarith
 

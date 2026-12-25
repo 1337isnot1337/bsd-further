@@ -58,7 +58,7 @@ variable {X : m.C.Obj} (w : Sweep X)
 
 theorem submod (U V N : X.Sub) :
     costOne N (U ⊓ V) + costOne N (U ⊔ V) ≤ costOne N U + costOne N V := by
-  have h := U.travel_sort V N N
+  have h := U.delta_sort V N N
   rw [inf_idem,sup_idem] at h
   unfold costOne
   linarith [mul_le_mul_of_nonneg_left h m.lip_nonneg, charge_submod U V]
@@ -140,7 +140,7 @@ theorem cost_pull (hb : Bare X) (U N : X.Sub) :
     ← meanRoll_add (by legal) (by legal)]
   congr 1
   funext a
-  rw [pull,← (w.inj a).travel_image,((w.inj a).bijective le_rfl).2.image_preimage,costOne]
+  rw [pull,← (w.inj a).delta_image,((w.inj a).bijective le_rfl).2.image_preimage,costOne]
   have c := Clean.spell (w.spell a) hb hb
   rw [le_antisymm (c.charge_image_le U) (by
     simpa only [(w.inj a).preimage_image] using c.charge_preimage_le ((w.s a).image U))]
@@ -155,19 +155,19 @@ theorem orbit (hb : Bare X) (U N : X.Sub) :
     (by legal) (f := w.tick) w.schematic
   obtain ⟨a,ha⟩ := mean_select (fun a => costOne N (y w.D a))
   refine ⟨y w.D a, fun g => ?_,ha.trans ?_⟩
-  · have h := w.saving (fun k a => ((w.s g).image (y k a)).travel (y k (w.braid g k a)))
+  · have h := w.saving (fun k a => ((w.s g).image (y k a)).delta (y k (w.braid g k a)))
       (fun k hk b l => by
         simp only [next k hk,w.braid_tick g hk,w.image_tick]
         rw [tick,tick,tick,tick]
         simp only [l, w.mate_low hk, w.inv hk, ite_true, not_true_eq_false, ite_false]
         rw [sup_comm,sup_comm (y k _)]
-        exact HX.Obj.Sub.travel_sort ..)
-    simp only [w.done, first, w.start, Hom.image_comp, HX.Obj.Sub.travel_self] at h
-    rw [← HX.Obj.Sub.travel_zero]
+        exact HX.Obj.Sub.delta_sort ..)
+    simp only [w.done, first, w.start, Hom.image_comp, HX.Obj.Sub.delta_self] at h
+    rw [← HX.Obj.Sub.delta_zero]
     by_contra e
     exact not_lt_of_ge h (mean_strict (by legal) (by legal)
-      (fun _ => HX.Obj.Sub.travel_nonneg ..)
-      ⟨a,(HX.Obj.Sub.travel_nonneg ..).lt_of_ne (Ne.symm e)⟩)
+      (fun _ => HX.Obj.Sub.delta_nonneg ..)
+      ⟨a,(HX.Obj.Sub.delta_nonneg ..).lt_of_ne (Ne.symm e)⟩)
   · simp only [w.cost_pull hb,← congrFun first]
     apply w.saving (fun k a => costOne N (y k a))
     intro k hk b l

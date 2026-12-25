@@ -21,21 +21,21 @@ theorem Bare.charge_hull_le (h : Bare X) (W : m.C.Zone X.wire) :
   rw [h.2,add_zero]
   exact (m.ht_isWeight.inf_le ..).trans_eq (by rw [h.1,add_zero])
 
-theorem travel_hull_le (U : X.Sub) (W : m.C.Zone X.wire) :
-    (X.hull W).travel U ≤ W.travel U.zone := by
-  have s := Zone.travel_sort W X.num U.zone X.num
-  have k := Zone.travel_sort (W ⊓ X.num) X.den U.zone X.den
-  rw [inf_eq_left.mpr U.hi,Zone.travel_self,add_zero] at s
-  rw [sup_eq_left.mpr U.lo,Zone.travel_self,add_zero] at k
-  rw [← HX.Obj.Sub.travel_zone]
-  exact ((le_add_of_nonneg_left (Zone.travel_nonneg ..)).trans k).trans
-    ((le_add_of_nonneg_right (Zone.travel_nonneg ..)).trans s)
+theorem delta_hull_le (U : X.Sub) (W : m.C.Zone X.wire) :
+    (X.hull W).delta U ≤ W.delta U.zone := by
+  have s := Zone.delta_sort W X.num U.zone X.num
+  have k := Zone.delta_sort (W ⊓ X.num) X.den U.zone X.den
+  rw [inf_eq_left.mpr U.hi,Zone.delta_self,add_zero] at s
+  rw [sup_eq_left.mpr U.lo,Zone.delta_self,add_zero] at k
+  rw [← HX.Obj.Sub.delta_zone]
+  exact ((le_add_of_nonneg_left (Zone.delta_nonneg ..)).trans k).trans
+    ((le_add_of_nonneg_right (Zone.delta_nonneg ..)).trans s)
 
 variable [z.G.Small z.Ω]
 
 /-- Cost of a cut against rolling noise. -/
 def cost (N : z.Ω → X.Sub) (U : X.Sub) :=
-  charge m U + m.lip * z.meanRoll (fun i => U.travel (N i))
+  charge m U + m.lip * z.meanRoll (fun i => U.delta (N i))
 
 /-- Quote for cut cost, as in `Stamp.Aware`. -/
 structure Approved (N : z.Ω → X.Sub) (v : z.G.R) : Prop where
@@ -57,7 +57,7 @@ theorem approved {N : z.Ω → X.Sub} (d : ∀ i, Shade r (N i))
   rw [show (fun i => (d i).val.read m) = fun i => (N i).zone from funext fun i => (d i).prop] at h
   obtain ⟨W,hw⟩ := h.lower
   refine ⟨fun U => (h.upper U.zone).trans_eq ?_,X.hull W, le_trans ?_ hw⟩
-  · simp only [cost,HX.Obj.Sub.travel_zone, charge]; ring
+  · simp only [cost,HX.Obj.Sub.delta_zone, charge]; ring
   · unfold cost
     exact add_le_add (hx.charge_hull_le _) (mul_le_mul_of_nonneg_left
-      (meanRoll_mono (by legal) (by legal) (fun i => travel_hull_le ..)) m.lip_nonneg)
+      (meanRoll_mono (by legal) (by legal) (fun i => delta_hull_le ..)) m.lip_nonneg)

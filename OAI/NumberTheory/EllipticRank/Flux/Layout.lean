@@ -83,7 +83,7 @@ abbrev tray (I : NSA.Obj.{0}) [z.G.Small I] : Mold m d.Trial :=
 /-- Intended travel charge up to a constant:
   `ask` terms plus distance of bin cut to probe. -/
 def tariff (r s t : z.G.R) (x : d.Trial) :=
-  ask p.base r s t x.1 x.2.1 + x.2.2.travel (d.probe x.2.1)
+  ask p.base r s t x.1 x.2.1 + x.2.2.delta (d.probe x.2.1)
 
 /-- Aside from reserved `need` slots, accommodate guard links and
   fill all remaining slots to charge a desired signed rate (rounded). -/

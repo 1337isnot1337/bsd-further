@@ -20,8 +20,8 @@ variable {I : NSA.Obj.{0}} [z.G.Small I] {A : I → m.C.Obj}
 theorem charge_nonneg (U : X.Sub) : 0 ≤ charge m U := m.ht_isWeight.nonneg _
 
 theorem charge_change (U V : X.Sub) :
-    charge m U ≤ charge m V + m.lip * U.travel V := by
-  rw [←HX.Obj.Sub.travel_zone]
+    charge m U ≤ charge m V + m.lip * U.delta V := by
+  rw [←HX.Obj.Sub.delta_zone]
   exact m.ht_change ..
 
 theorem charge_submod (U V : X.Sub) :

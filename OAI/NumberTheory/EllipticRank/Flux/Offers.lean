@@ -27,12 +27,12 @@ abbrev MoldV (p : Job m) (u : α → p.V.Sub) : Mold m α := ⟨p.V,u⟩
 /-- Use identity graph to charge travel (up to additive constant, per slot pair). -/
 theorem edge_offer (I : NSA.Obj.{0}) [z.G.Small I] (u v : α → p.V.Sub) :
     Offer p.pool (((p.MoldV u).pow I).prod ((p.MoldV v).pow I))
-      (fun (_ : T) x => z.G.res (hcard I) * (u x).travel (v x)) := by
+      (fun (_ : T) x => z.G.res (hcard I) * (u x).delta (v x)) := by
   apply Offer.const ((p.canvas.pow I).graph (p.canvas.pow I) (.id _)) (p.V.pow I).dim
   intro x
-  change (((u x).pow I).prod ((v x).pow I)).travel _ = _
-  rw [travel_graph_epi (f := Hom.id _) (by intro _ y; exact ⟨y,by simp⟩),
-      Hom.id_preimage, travel_pow]
+  change (((u x).pow I).prod ((v x).pow I)).delta _ = _
+  rw [delta_graph_epi (f := Hom.id _) (by intro _ y; exact ⟨y,by simp⟩),
+      Hom.id_preimage, delta_pow]
 
 abbrev Repeat := HFin (EjN 20)
 instance : z.G.Small Repeat := Scale.small_hFin (by xrtrop)
@@ -53,8 +53,8 @@ theorem guard_offer (u : α → p.V.Sub) :
   refine Offer.const (Shade.block (f := f) (fun i => ⟨_,w (isnd i)⟩) (cv.prod cv))
     (p.V.pow p.Links).dim ?_
   intro x
-  change (((u x).pow p.Links).prod ((u x).pow p.Links)).travel _ = _
-  rw [travel_graph_guard,spill_block f (fun _ => u x)]
+  change (((u x).pow p.Links).prod ((u x).pow p.Links)).delta _ = _
+  rw [delta_graph_guard,spill_block f (fun _ => u x)]
   unfold f
   rw [Scale.sum_prod (by legal)]
   simp only [isnd_ipair]
@@ -92,7 +92,7 @@ abbrev moldBin (z : α → d.Bin.Sub) : Mold m α := ⟨_,z⟩
 /-- Joint graph charges travel to probe. -/
 theorem tube_offer (v : α → p.V.Sub) (w : α → d.Bin.Sub) :
     Offer p.pool (((p.MoldV v).pow (Cells p)).prod (d.moldBin w))
-      (fun (_ : T) x => (w x).travel (d.probe (v x))) := by
+      (fun (_ : T) x => (w x).delta (d.probe (v x))) := by
   obtain ⟨cb⟩ := d.has_canvas
   refine Offer.via ?_ ((Mold.Folds.flip _ _).trans
     (.prod (.refl _) (.block _ _ _))) ((p.canvas.pow _).prod cb)
@@ -106,6 +106,6 @@ theorem tube_offer (v : α → p.V.Sub) (w : α → d.Bin.Sub) :
     rw [← Hom.range_eq_top_iff, Hom.range_block]
     simp (disch := licit) [f,(p.ok.epi _).range]
   intro x
-  change ((w x).prod (((v x).pow p.K).pow Page)).travel _ = _
-  rw [travel_graph_epi epi, Hom.preimage_block_pi]
+  change ((w x).prod (((v x).pow p.K).pow Page)).delta _ = _
+  rw [delta_graph_epi epi, Hom.preimage_block_pi]
   rfl
