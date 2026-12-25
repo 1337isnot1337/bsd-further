@@ -148,7 +148,7 @@ theorem sweep {t U V} (best : z.Best t U) (u : z.a.Cheap U) (v : z.a.Cheap V)
       focus.eq_def z U, ← meet_telescope (z.score t) (fun j => (z.f j).preimage U)]
     focus_sum
     intro j
-    have d : z.s.Cheap (z.focus V ⊓ strip (fun k => (z.f k).preimage U) (past j)) :=
+    have d : z.s.Cheap (z.focus V ⊓ Sub.meetOn (fun k => (z.f k).preimage U) (past j)) :=
       z.source.inf (z.cheap_focus v) (cheap_strip z.source z.J_mod
         (fun k => z.source.preimage z.base (Good.core k) u) _)
     rw [← Hom.stop]
