@@ -89,7 +89,7 @@ theorem run_stop (f : z.V ⟶ₕ X) (U : X.Sub) :
 theorem run_replace (j) (h : i ∉ P) :
     z.run D P (replace α i j) = z.run D P α := by
   classical
-  simp only [run,Sub.meetOn]
+  simp only [run, Sub.meetOn]
   congr 2
   ext1 k
   split

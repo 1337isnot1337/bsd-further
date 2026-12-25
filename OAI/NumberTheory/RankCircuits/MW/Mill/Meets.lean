@@ -55,8 +55,8 @@ theorem Solid.meet (sa : a.Solid)
     rw [sum_avg f]
     obtain ⟨_,i,_,le⟩ := avg_range (f := f) (by legal)
     exact ⟨i, mul_le_mul_of_nonneg_left le (G.small_card_pos I).le⟩
-  trop only [le,a.supermod (Sub.meetOn U (past i)) (U i),
-    sa.upper (Sub.meetOn U (past i) ⊔ U i),u i,G.small_card_pos I,small,
+  trop only [le, a.supermod (Sub.meetOn U (past i)) (U i),
+    sa.upper (Sub.meetOn U (past i) ⊔ U i), u i, G.small_card_pos I, small,
     sa.top, sa.upper (Sub.meet U)]
 
 end Book.Label
