@@ -108,7 +108,7 @@ lemma Bi.rix_box_mul (h : Bi x y) (z : R) :
   exact box_of_dvd _ (dvd_mul_right ..)
 
 lemma Bi.mult_mul (h : Bi x y) (z : R) :
-    mult x (y*z) = mult x y * mult x z := by
+    mult x (y * z) = mult x y * mult x z := by
   have k := box_mono (dvd_refl x) (dvd_mul_right y z)
   rw [mul_comm (mult x y), ← h.rix_box_mul z]
   exact (rix_mul k le_top).symm
