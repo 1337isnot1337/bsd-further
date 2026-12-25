@@ -89,12 +89,6 @@ lemma eval_bound (i) (x) : ‖P.eval i x‖ ≤ 1 := by
   rw [← e]
   exact (P.strand _).bound _
 
-lemma beta_unit (i) (x) (h : ‖P.eval i x‖ = 1) : ∃ y, P.β i ∣ x*y - 1 := by
-  obtain ⟨a,e⟩ := P.eval_range i x
-  obtain ⟨b,eq⟩ := (((P.strand _).unit_norm a).mpr (e ▸ h)).exists_right_inv
-  exact ⟨Over.ofL K b,(P.beta_dvd ..).mpr (by
-    rw [map_sub,map_one,map_mul,eval_ofL,← e,← map_mul,eq,map_one,sub_self])⟩
-
 lemma pair (i) (x y) :
     x ∈ Ideal.span {P.β i,y} ↔ ‖P.eval i x‖ ≤ ‖P.eval i y‖ := by
   rw [Ideal.mem_span_pair]
@@ -109,6 +103,13 @@ lemma pair (i) (x y) :
   obtain ⟨d, e⟩ : P.β i ∣ x - Over.ofL K c * y := by
     rw [P.beta_dvd, map_sub, map_mul, eval_ofL, ← ea, ← eb, ec, sub_self]
   exact ⟨d,Over.ofL K c, by rw [mul_comm d,← e,sub_add_cancel]⟩
+
+lemma beta_unit (i) (x) (h : ‖P.eval i x‖ = 1) : ∃ y, P.β i ∣ x * y - 1 := by
+  have h1 : (1 : T) ∈ Ideal.span {P.β i, x} := (P.pair ..).mpr (by simp [h])
+  obtain ⟨a, b, e⟩ := Ideal.mem_span_pair.mp h1
+  refine ⟨b, dvd_sub_comm.mpr ?_⟩
+  rw [mul_comm x, ← e, add_sub_cancel_right]
+  exact dvd_mul_left _ _
 
 open IsLocalRing
 
@@ -129,10 +130,7 @@ lemma beta_card (i) :
     constructor
     · intro h hu
       exact (h.trans_lt (P.ρ_lt _)).ne (((P.strand _).unit_norm _).mp hu)
-    intro h
-    obtain ⟨a,b,rfl⟩ := (P.strand i.1).peel x h
-    rw [map_add,map_mul,map_mul,(P.strand _).zero,zero_mul,add_zero,norm_mul]
-    exact mul_le_of_le_one_right (norm_nonneg _) ((P.strand _).bound _)
+    exact fun h => (P.strand i.1).norm_le_u h
   rw [← hk]
   exact Nat.card_congr (RingHom.quotientKerEquivOfSurjective hs).toEquiv.symm
 
