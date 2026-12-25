@@ -37,21 +37,19 @@ theorem geom_first (ha : 0 ≤ a) : (geom a).Mean (fun n => n) a := by
   · cash unfold [ratio]
 
 theorem geom_second (ha : 0 ≤ a) : (geom a).Mean (fun n => ((n:ℝ)-a)^2) (a*(a+1)) := by
-  have h := hasSum_choose_mul_geometric_of_norm_lt_one 2
-    (show ‖ratio a‖ < 1 by simpa using ratio_lt a)
-  have k : (geom a).Mean (fun n => ((n:ℝ)+2)*(n+1)) (2*(a+1)^2) := by
-    simp only [Mean,geom]
-    convert! h.mul_left (2*(1-ratio a)) using 1
+  have second : (geom a).Mean (fun n => (n : ℝ) ^ 2) (a * (2 * a + 1)) := by
+    have h := hasSum_sq_mul_geometric_of_norm_lt_one
+      (show ‖ratio a‖ < 1 by simpa using ratio_lt a)
+    simp only [Mean, geom]
+    convert! h.mul_left (1 - ratio a) using 1
     · ext n
-      have eq : (n+2).choose 2 * 2 = (n+2)*(n+1) := by
-        simpa [mul_comm] using (Nat.add_one_mul_choose_eq (n+1) 1).symm
-      rw [← show (((n+2).choose 2:ℕ):ℝ)*2 = ((n:ℝ)+2)*(n+1) by exact_mod_cast eq]
       ring
-    · rw [show 1-ratio a = 1/(a+1) by cash unfold [ratio]]
-      norm_num
+    · rw [show 1 - ratio a = 1 / (a + 1) by cash unfold [ratio], ratio, max_eq_left ha]
       field_simp
-  convert! (k.sub ((geom_first ha).scale (3+2*a))).add (mean_const _ (a^2-2)) using 1
-  · ext; ring
+      ring
+  convert! (second.sub ((geom_first ha).scale (2 * a))).add (mean_const _ (a ^ 2)) using 1
+  · ext n
+    ring
   · ring
 
 variable {I J : Type} [Fintype I] [Fintype J] {A : I → ℝ}
@@ -78,17 +76,6 @@ theorem iid_second (h : ∀ i, 0 ≤ A i) {s : J → I} (inj : Function.Injectiv
     · simpa [iid] using at2_mean (p := geom ∘ A) (inj.ne ‹_›) (zero (s j)) (zero (s k))
   simp only [←Finset.sum_sub_distrib, pow_two, Finset.sum_mul_sum]
   simpa using Mean.sum fun j => Mean.sum (step j)
-
-/-- Total geometric tail. -/
-theorem geom_tail (a : ℝ) (k : ℕ) :
-    (geom a).Mean (fun n => if k ≤ n then 1 else 0) (ratio a ^ k) := by
-  unfold Mean
-  rw [←hasSum_nat_add_iff' k]
-  have e : ∑ n ∈ Finset.range k,
-      (geom a).w n * (if k ≤ n then 1 else 0) = 0 :=
-    Finset.sum_eq_zero fun n hn => by simp [(Finset.mem_range.mp hn).not_ge]
-  rw [e]
-  simpa [geom, pow_add, ←mul_assoc] using (geom a).total.mul_right (ratio a ^ k)
 
 end Burke
 end OAI.NumberTheory.EllipticRank.Apex
