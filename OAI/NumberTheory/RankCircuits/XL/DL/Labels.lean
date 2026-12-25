@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Strings
+import Mathlib.LinearAlgebra.Matrix.Charpoly.FiniteField
 
 /-!
 # Two torus labels per characteristic polynomial
@@ -18,6 +19,16 @@ variable {q : Primes}
 abbrev Key (q : Primes) := k q × (k q)ˣ
 
 def key (X : G q) : Key q := (X.a + X.d, det X)
+
+/-- Raising a matrix over the prime field to the q-th power preserves its trace and determinant. -/
+theorem key_pow_card (X : G q) : key (X ^ q.val) = key X := by
+  apply Prod.ext
+  · have h := ZMod.trace_pow_card (mat X)
+    rw [ZMod.pow_card, ← map_pow, Matrix.trace_fin_two, Matrix.trace_fin_two] at h
+    exact h
+  · change det (X ^ q.val) = det X
+    rw [map_pow]
+    exact Units.ext (ZMod.pow_card (det X : k q))
 
 /-- Action relation equivalent to the characteristic polynomial vanishing on X. -/
 def Root (l : Key q) (X : G q) : Prop := ∀ v, act X (act X v) + act (scalar l.2) v = l.1 • act X v
@@ -51,6 +62,32 @@ theorem root_pair
   have k := congrArg (act X) (sum v)
   rw [map_add, map_smul, ← x v] at k
   exact add_left_cancel k
+
+/-- The two roots B and B^q give the scalar norm of the nonsplit generator. -/
+theorem B_pow : S.B ^ m q = scalar (det S.B) := by
+  have ne : S.B ≠ S.B ^ q.val := by
+    intro e
+    have lt : n q < orderOf S.B := by
+      rw [S.nonsplit]
+      exact lt_mul_of_one_lt_right (NeZero.pos _) (Nat.lt_succ_of_le q.property.pos)
+    apply pow_ne_one_of_lt_orderOf (NeZero.ne _) lt
+    apply mul_right_cancel (b := S.B)
+    rw [← pow_succ, n_add, one_mul]
+    exact e.symm
+  have root : Root (key S.B) (S.B ^ q.val) := by
+    rw [← key_pow_card S.B]
+    exact root_key _
+  rw [m, pow_succ']
+  have c := (Commute.refl S.B).pow_right q.val
+  exact S.root_pair (.refl _) c c (root_key _) root ne
+
+/-- The determinant generates the multiplicative group of the prime field. -/
+theorem orderOf_det_B : orderOf (det S.B) = n q := by
+  have inj : Function.Injective (scalar (R := k q)) :=
+    fun _ _ e => Units.ext (congrArg GL2.a e)
+  have d : m q ∣ orderOf S.B := S.nonsplit.symm ▸ dvd_mul_left _ _
+  rw [← orderOf_injective scalar inj, ← S.B_pow, orderOf_pow_of_dvd (NeZero.ne _) d,
+    S.nonsplit, Nat.mul_div_cancel _ (NeZero.pos _)]
 
 end Strings
 
@@ -160,25 +197,6 @@ theorem sum_label {R : Type} [CommSemiring R] (f : Key q → R)
   calc
     _ = ∑ _x ∈ {x | S.label x = l}, f l := sum_congr rfl fun _ h => by rw [(mem_filter.mp h).2]
     _ = _ := by rw [sum_const, S.labels_count, nsmul_eq_mul, Nat.cast_ofNat]
-
-theorem det_twist (y : (k q)ˣ) : ∃ (i : ℕ) (s : (k q)ˣ), y = det S.B ^ i * s ^ 2 := by
-  by_contra! h
-  have many : Function.Surjective (fun s : (k q)ˣ => ((y * s⁻¹ : (k q)ˣ) : k q) + s) := by
-    intro t
-    obtain ⟨⟨i | i, s⟩, e⟩ := S.has_label (t, y)
-    · refine ⟨s, ?_⟩
-      have d := congrArg Prod.snd e
-      rw [S.det_split] at d
-      have u : y * s⁻¹ = S.a ^ i.val * s := by
-        change _ = y at d
-        rw [← d, pow_two, mul_assoc, mul_inv_cancel_right]
-      dsimp only
-      rw [u]
-      simpa [label, D, ← map_pow, key] using congrArg Prod.fst e
-    · exact False.elim (h i.val s (by simpa [label, key, twist] using congrArg Prod.snd e.symm))
-  have := Fintype.card_le_of_surjective _ many
-  rw [card_k, card_units, ← n_add] at this
-  omega
 
 end Strings
 end OAI.NumberTheory.RankCircuits.XL.DL

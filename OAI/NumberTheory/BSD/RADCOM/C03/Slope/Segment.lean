@@ -305,9 +305,5 @@ lemma FullOn.split_iff (h : D.FullOn u) (hx : D.Reg x) :
     D.Opt t x ↔ (D.seg ⊥ x).Lower t ∧ (D.seg x u).Upper t := by
   rw [← (h.left hx).opt_iff (h.right hx), h.onSeg.opt]
 
-lemma FullOn.split (h : D.FullOn u) (hx : D.Opt t x) :
-    D.slope = D.seg ⊥ x + D.seg x u :=
-  h.seg.symm.trans ((h.left hx.1).add_of_opt (h.right hx.1) hx)
-
 end Deg
 end OAI.NumberTheory.BSD.RADCOM

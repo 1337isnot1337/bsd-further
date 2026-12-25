@@ -10,11 +10,9 @@ public import OAI.NumberTheory.RankCircuits.Square.WC.Spec
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Tally HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 namespace HX.CutMap
 

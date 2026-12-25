@@ -42,10 +42,6 @@ variable (p : LabelPrice K S)
 
 attribute [simp] LabelPrice.zero
 
-@[simp] lemma one : p 1 = 0 := by
-  have := p.mul (x := 1) (y := 1) one_ne_zero one_ne_zero
-  rwa [one_mul, eq_comm, add_eq_left] at this
-
 lemma mul_le (x y) : p (x*y) ≤ p x + p y := by
   by_cases hx : x = 0
   · simpa [hx] using p.nonneg y

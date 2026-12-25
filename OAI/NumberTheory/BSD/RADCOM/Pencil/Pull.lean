@@ -31,8 +31,6 @@ section
 variable (F S P b)
 
 @[simp]
-theorem pull_supp : (F.pull S P b).supp = S := rfl
-@[simp]
 theorem mem_pull : u ∈ (F.pull S P b).dom ↔ u.Width S ∧ u.pull P + b ∈ F.dom := Iff.rfl
 
 @[simp]
@@ -152,21 +150,6 @@ theorem Ex.slice (h : F.Ex) (hs : S ⊆ F.supp) (b) : (F.slice S b).Ex := {
   epi hu hon hd hp := by rw [slice_row]; exact h.epi hu.2 (hon.mono hs) hd hp
 }
 
-open HMat in
-theorem Grid.slice {U : Finset ℕ} {D} (h : Grid U D) (hs : S ⊆ U) (b : HMat ℕ)
-    : Grid S {u | u.Width S ∧ u+b ∈ D} where
-  width hu := hu.1
-  lower {u} hu := by
-    obtain ⟨q, hq, hl⟩ := h.lower hu.2
-    refine ⟨q, hq, hu.1.sub ((Width.diagId _).rat_smul _), ?_⟩
-    convert h.add_diag_subset hl (show U \ S ⊆ U from Finset.sdiff_subset) hq.le using 1
-    rw [diagId_sdiff hs, smul_sub]
-    abel
-  step hu hi _ hq := by
-    refine ⟨hu.1.add (((Width.diagId _).mono (Finset.singleton_subset_iff.mpr hi)).rat_smul _), ?_⟩
-    rw [add_right_comm]
-    exact h.step hu.2 (hs hi) hq
-
 theorem HomOn.slice
     {a D} (h : F.HomOn G a D) (S) (b : HMat ℕ) {E : Set (HMat ℕ)} (hE : ∀ u ∈ E, u + b ∈ D)
     : (F.slice S b).HomOn (G.slice S b) (fun u => a (u + b)) E where
@@ -212,8 +195,6 @@ theorem eqOn_pull_diagId [T.BasicLaws] (F : Pen T C) (hs : S ⊆ U) (b)
     rw [mem_all] at hu hv
     rw [pull_map, slice_map, (hu.mono hs).on.pull_diagId, (hv.mono hs).on.pull_diagId,
       T.pull_diagId (((hv.sub hu).mono hs).on) ht]
-
-theorem All.pull {R} (h : F.All R) (S P b) : (F.pull S P b).All R := fun _ hu => h hu.2
 
 theorem All.slice {R} (h : F.All R) (S b) : (F.slice S b).All R := fun _ hu => h hu.2
 

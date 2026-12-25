@@ -87,13 +87,23 @@ lemma checks (fit : M.Fits h) (x : C.Ω → ι → ℤ) (X) :
 
 variable [Probing G]
 
-lemma tune (fit : M.Fits h) (x : C.Ω → ι → ℤ) (hx : M.floor ι ≤ X) (hy : X ≤ Y) :
-    Pays C v (M.scan h x Y) (M.scan h x X)
-      (∑ i, (g.cell i).mu * P.len (X i) (Y i)) := by
+/-- Scanner upgrade for any price per tile: if each row on tile `i` costs `κ i * P.μ`, then
+lowering the scan from `Y` to `X` costs `∑ i, κ i * P.len (X i) (Y i)`. Each tile is one ray
+climb `Ray.tune`, read in the dual subspace. -/
+lemma tune_of_row {κ : g.Tile → ℝ} (fit : M.Fits h) (x : C.Ω → ι → ℤ)
+    (row : ∀ i, (M.ray i).RowPays h v x (κ i)) (hx : M.floor ι ≤ X) (hy : X ≤ Y) :
+    Pays C v (M.scan h x Y) (M.scan h x X) (∑ i, κ i * P.len (X i) (Y i)) := by
   refine Pays.sum (fun i => ?_) _
   rw [← (M.pane i).len_dual (hx i) (hy i)]
-  exact ((M.ray i).tune (fit i) x ((M.pane i).floor_dual _) ((M.pane i).dual_anti (hy i))).enlarge
+  exact ((M.ray i).tune (fit i) x (row i) ((M.pane i).floor_dual _)
+    ((M.pane i).dual_anti (hy i))).enlarge
     (Test.le_total (fun j => (M.ray j).radio h x ((M.pane j).dual (Y j))) i)
+
+/-- The plain scanner, where each row on tile `i` costs `(g.cell i).mu * P.μ`. -/
+lemma tune (fit : M.Fits h) (x : C.Ω → ι → ℤ) (hx : M.floor ι ≤ X) (hy : X ≤ Y) :
+    Pays C v (M.scan h x Y) (M.scan h x X)
+      (∑ i, (g.cell i).mu * P.len (X i) (Y i)) :=
+  M.tune_of_row fit x (fun i => fun att r => (M.ray i).pay_row att x r) hx hy
 
 end Scanner
 end OAI.NumberTheory.RankCircuits.WPrism

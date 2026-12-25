@@ -60,13 +60,6 @@ private theorem frameLat_mem (g : GL n ℝ) (x : n → ℝ)
     ext i; simp [frameBasis_apply, mulVec_single, mulVec, dotProduct, mul_comm]
   rw [h, eq_comm]
 
-private theorem frameLat_countable (g : GL n ℝ) : Countable (frameLat g) :=
-  Function.Surjective.countable
-    (f := fun z : n → ℤ => ⟨g.val *ᵥ zv z, (frameLat_mem g _).mpr ⟨z, rfl⟩⟩)
-    fun x => by
-      obtain ⟨z, hz⟩ := (frameLat_mem g x).mp x.2
-      exact ⟨z, Subtype.ext hz.symm⟩
-
 theorem minkowski [Nonempty n] (p : SPD n)
     : (minSq p / Fintype.card n) ^ Fintype.card n ≤ p.mat.det := by
   obtain ⟨g, rfl⟩ := exists_pull_one p
@@ -90,7 +83,9 @@ theorem minkowski [Nonempty n] (p : SPD n)
     refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr ?_
     rw [mul_pow, mul_comm (2 ^ _)]
     exact mul_lt_mul_of_pos_right hlt (by positivity)
-  have := frameLat_countable g
+  -- The `ℤ`-span of a basis is a discrete subgroup, hence countable (Mathlib).
+  have : Countable (frameLat g) :=
+    inferInstanceAs (Countable (Submodule.span ℤ (Set.range (frameBasis g))))
   obtain ⟨x, hx0, hx⟩ :=
     exists_ne_zero_mem_lattice_of_measure_mul_two_pow_lt_measure
       (ZSpan.isAddFundamentalDomain' (frameBasis g) volume)

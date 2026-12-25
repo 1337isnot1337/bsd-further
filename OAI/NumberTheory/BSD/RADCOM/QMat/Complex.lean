@@ -37,12 +37,6 @@ theorem complexProj_im (q : ℍ) : (complexProj q).im = q.imI := rfl
 theorem complexProj_coe (z : ℂ) : complexProj (z : ℍ) = z := rfl
 
 @[simp]
-theorem complexProj_zero : complexProj 0 = 0 := rfl
-
-@[simp]
-theorem complexProj_one : complexProj 1 = 1 := rfl
-
-@[simp]
 theorem complexProj_star (q : ℍ) : complexProj (star q) = star (complexProj q) := by
   apply Complex.ext <;> simp
 
@@ -63,28 +57,7 @@ def real (A : QMat ι κ) : Matrix ι κ ℝ := Matrix.of fun i j => (A i j).re
 def complex (A : QMat ι κ) : Matrix ι κ ℂ := Matrix.of fun i j => complexProj (A i j)
 
 @[simp]
-theorem real_apply (A : QMat ι κ) (i j) : A.real i j = (A i j).re := rfl
-
-@[simp]
 theorem complex_apply (A : QMat ι κ) (i j) : A.complex i j = complexProj (A i j) := rfl
-
-@[simp]
-theorem real_zero : (0 : QMat ι κ).real = 0 := rfl
-
-@[simp]
-theorem real_one [Finite ι] [DecidableEq ι] : (1 : QMat ι ι).real = 1 := by
-  refine Matrix.ext fun i j => ?_
-  rw [real_apply, one_apply, Matrix.one_apply]
-  split <;> rfl
-
-@[simp]
-theorem real_add (A B : QMat ι κ) : (A + B).real = A.real + B.real := rfl
-
-@[simp]
-theorem real_neg (A : QMat ι κ) : (-A).real = -A.real := rfl
-
-@[simp]
-theorem real_smul (r : ℝ) (A : QMat ι κ) : (r • A).real = r • A.real := rfl
 
 section
 
@@ -115,9 +88,6 @@ theorem complex_one [Finite ι] [DecidableEq ι] : (1 : QMat ι ι).complex = 1 
 theorem complex_add (A B : QMat ι κ) : (A + B).complex = A.complex + B.complex := rfl
 
 @[simp]
-theorem complex_neg (A : QMat ι κ) : (-A).complex = -A.complex := rfl
-
-@[simp]
 theorem complex_adj (A : QMat ι κ) : A.adj.complex = A.complexᴴ :=
   Matrix.ext fun _ _ => complexProj_star _
 
@@ -128,19 +98,7 @@ variable [Finite ι] [Finite κ]
 @[simp]
 theorem complex_ofComplex (A : Matrix ι κ ℂ) : (ofComplex A).complex = A := rfl
 
-@[simp]
-theorem ofComplex_complex_eq_self {A : QMat ι κ}
-    : ofComplex A.complex = A ↔ A.EntriesIn qComplex := by
-  rw [← exists_ofComplex_iff]
-  refine ⟨fun h => ⟨_, h⟩, ?_⟩
-  rintro ⟨M, rfl⟩
-  rw [complex_ofComplex]
-
 end
-
-@[simp]
-theorem complex_ofReal [Finite ι] [Finite κ] (A : Matrix ι κ ℝ) : (ofReal A).complex = A.map (↑) :=
-  rfl
 
 section Mul
 

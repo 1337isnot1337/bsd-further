@@ -7,7 +7,6 @@ public import Mathlib.Analysis.Real.Cardinality
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open OAI.NumberTheory.RankCircuits NSA ShelfModel Cardinal
-set_option synthInstance.maxSize 4096
 
 /-- Small enough for a fixed alphabet. -/
 def Space (n : ℕ) (α : Type) : Prop := #α ≤ #(Alphabet n)

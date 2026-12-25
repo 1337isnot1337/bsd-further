@@ -54,14 +54,6 @@ theorem feasible_src : ∀ᶠ i in U, (d i).Feasible := by
   filter_upwards [h.host, hxs.ev, hC] with i hi hx hc
   exact ⟨⟨xs i, hx⟩, ⟨C, hc⟩, us i, hi⟩
 
-theorem congr
-    {d' : ∀ i, Deg (L i) ℝ} {D' : Deg M ℝ} (e : ∀ᶠ i in U, (d i).Same (d' i)) (E : D.Same D')
-    : Relaxed U us u R d' D' where
-  relax := h.relax.congr e E
-  cone := h.cone
-  host := (h.host.and e).mono fun _ hi _ hx => hi.1 ((hi.2.iff _).mpr hx)
-  nonempty := h.nonempty.imp fun _ => (E.iff _).mp
-
 section Plus
 variable {f : ∀ i, L i → ℝ} {F : M → ℝ}
 

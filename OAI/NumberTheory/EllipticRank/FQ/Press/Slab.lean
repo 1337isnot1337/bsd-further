@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Inv.API.Scene
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Press
 open Gems OAI.NumberTheory.RankCircuits.Flow
-set_option synthInstance.maxSize 4096
 
 variable {W : Type} {α : W → Type}
 
@@ -103,9 +102,6 @@ def pi : Slab α where
 theorem dawn_pi : (pi u).dawn (P := P) = ∑ i, (u i).dawn.pull (fun t => t i) := by
   simp [dawn, pi, reveals_pi _ (fun i => (u i).s)]
   rfl
-
-@[simp]
-theorem code_pi (p) (i) : (pi u).code p i = (u i).code (p i) := rfl
 
 theorem reveals_shift (c : Ctx α) (s : c.I → ℝ) (d : ℝ)
     : c.reveals (P := P) (fun i => s i + d) = (c.reveals s).shift d := by

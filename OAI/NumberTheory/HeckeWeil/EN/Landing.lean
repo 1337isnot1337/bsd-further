@@ -117,8 +117,6 @@ instance : Conical L.xx.geo where
   dist_scale ht x y := dist_dil ht (L.xx.val x) (L.xx.val y)
   radial ht hr x := dist_dil_self ht hr (L.xx.val x)
 
-@[simp] lemma val_dil (t : ℝ) (x : L.X A) : L.xx.val (dil t x) = dil t (L.xx.val x) := rfl
-
 /-- Solar map restricted to fitting core. -/
 def R (v) (x : L.X A) : L.Y v A :=
   (L.yy v).pack (U.T.R v (L.xx.val x)) ⟨U.solar v (L.xx.mem x).1,

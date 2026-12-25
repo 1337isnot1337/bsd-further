@@ -11,17 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Velo
 variable {P : Type*} [Lattice P] [Zero P] [Kit P] {Q : Type*} [Lattice Q] [Zero Q] [Kit Q]
 variable {f g : Label} {x y : P}
 
-lemma D_seg_left (x y : P) {t} (ht : UnitSeg t) :
-    D (seg x y t) x ≤ t^2 * D x y := by
-  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
-  rw [D_self,D_sym y x]
-  ring
-lemma D_seg_right (x y : P) {t} (ht : UnitSeg t) :
-    D (seg x y t) y ≤ (1-t)^2 * D x y := by
-  refine le_trans (cat _ _ _ ht) (le_of_eq ?_)
-  rw [D_self]
-  ring
-
 lemma D_chain {z : P} (h : x ≤ y) (k : y ≤ z) :
     D x y + D y z ≤ D x z := by
   have m := sorting x y z y

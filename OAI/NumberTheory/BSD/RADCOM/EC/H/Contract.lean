@@ -15,7 +15,6 @@ is split in the middle, via lifting homotopies and a determinant trick.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG.Web
 open Function

@@ -24,8 +24,6 @@ lemma mate_mem (h : i ∈ yAxes p) : mate i ∈ zAxes p := by
   obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp h
   simpa
 
-@[simp] lemma pairing_s (p) : (pairing (Λ := Λ) p).s = yAxes p := rfl
-
 @[simp] lemma pairing_j (p) : (pairing (Λ := Λ) p).j = mate := rfl
 
 @[simp] lemma pairing_tag (p) : (pairing (Λ := Λ) p).tag = fun _ g => g := rfl

@@ -265,8 +265,6 @@ instance : Zero (Price K S) := ⟨⟨
 
 @[simp] lemma zero_apply (x) : (0 : Price K S) x = 0 := rfl
 
-instance : Nonempty (Price K S) := ⟨0⟩
-
 /-! ### Pointwise topology -/
 
 lemma continuous_val : Continuous (fun p : Price K S => (p : Obj K S → ℝ)) :=

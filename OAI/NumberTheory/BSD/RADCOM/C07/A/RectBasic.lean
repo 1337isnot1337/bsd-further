@@ -24,10 +24,6 @@ namespace Shape
 theorem inl_axes : Sum.inl i ∈ sh.axes ↔ i ∈ sh.Y := by simp [axes]
 @[simp]
 theorem inr_axes : Sum.inr i ∈ sh.axes ↔ i ∈ sh.Z := by simp [axes]
-@[simp]
-theorem width_inl : sh.width (.inl i) = sh.a i := rfl
-@[simp]
-theorem width_inr : sh.width (.inr i) = sh.c i := rfl
 end Shape
 
 namespace Pairing
@@ -69,16 +65,6 @@ end Pairing
 
 namespace Grant
 
-@[simp]
-theorem b_toRect : (r.toRect p s).b = r.b := rfl
-@[simp]
-theorem axes_toRect : (r.toRect p s).axes = p.axes s := rfl
-
-@[simp]
-theorem g_toRect_inl : (r.toRect p s).g (.inl i) = r.g i := rfl
-@[simp]
-theorem d_toRect_inl : (r.toRect p s).d (.inl i) = r.y i := rfl
-
 theorem g_toRect_inr (hp : p.Valid Y Z) (hi : i ∈ p.s)
     : (r.toRect p s).g (.inr (p.j i)) = p.tag i (r.g i) := by
   simp [toRect, hp.inv_j hi]
@@ -102,11 +88,6 @@ variable {R R' : Rect Λ}
 namespace Net
 
 variable {n : Net Λ L} {u : L} {k : ℕ ⊕ ℕ}
-
-@[simp]
-theorem packet_inl : n.packet (.inl i) = n.y i := rfl
-@[simp]
-theorem packet_inr : n.packet (.inr i) = n.z i := rfl
 
 variable [Lattice L]
 
@@ -139,9 +120,6 @@ theorem z_le_rect (hi : i ∈ s) : n.z (p.j i) (p.tag i (r.g i)) (r.z i) ≤ n.r
 
 theorem rect_subset (hs : s ⊆ s') : n.rect p s r ≤ n.rect p s' r :=
   rect_le box_le_rect (fun _ hi => y_le_rect (hs hi)) (fun _ hi => z_le_rect (hs hi))
-
-@[simp]
-theorem rect_empty : n.rect p ∅ r = n.box r.b := rfl
 
 theorem rect_union : n.rect p (s ∪ s') r = n.rect p s r ⊔ n.rect p s' r := fjoin_union ..
 

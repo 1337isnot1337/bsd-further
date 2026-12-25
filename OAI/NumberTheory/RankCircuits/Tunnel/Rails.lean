@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-set_option synthInstance.maxSize 4096
 variable [Rails]
 variable (z : Archive) {s : Slot}
 

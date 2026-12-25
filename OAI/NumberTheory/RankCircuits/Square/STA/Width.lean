@@ -77,7 +77,6 @@ section
 
 /-- Small self-penalty unit at a slot. -/
 @[trop_unfold] def tax (z : Station) (s : Slot) := (z.K0 + 2) * s.self
-@[legal] theorem legal_tax : Legal z.tax := by unfold tax; legal
 
 theorem tax_covers (s : Slot) : z.K0 * s.self + s.mu * s.nu ≤ z.tax s := by
   rw [tax,add_mul]

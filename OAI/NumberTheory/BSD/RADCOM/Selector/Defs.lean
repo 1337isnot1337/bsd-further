@@ -98,11 +98,6 @@ def map (f : α → β) : Selector R β where
   event_compl _ := P.event_compl _
   event_inter _ _ := P.event_inter _ _
 
-@[simp]
-theorem map_id : P.map id = P := rfl
-
-theorem map_map (f : α → β) (g : β → γ) : (P.map f).map g = P.map (g ∘ f) := rfl
-
 section
 variable {F : Type*} [FunLike F R S] [RingHomClass F R S]
 

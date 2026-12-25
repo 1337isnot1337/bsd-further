@@ -12,7 +12,6 @@ Busemann flows towards the two ends realize translation.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

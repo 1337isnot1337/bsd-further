@@ -15,7 +15,6 @@ all positive-degree Čech cohomology for a basic cover vanishes.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 

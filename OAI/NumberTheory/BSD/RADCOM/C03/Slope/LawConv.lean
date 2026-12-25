@@ -135,9 +135,6 @@ lemma antisymm (h : a.CallLE b) (h' : b.CallLE a) : a = b :=
 lemma mul_right (h : a.CallLE b) (c : SLaw) : (a * c).CallLE (b * c) := by
   rw [mul_comm a, mul_comm b]; exact h.mul_left _
 
-lemma mul (h : a.CallLE b) (k : c.CallLE d) : (a * c).CallLE (b * d) :=
-  (h.mul_right _).trans (k.mul_left _)
-
 end CallLE
 
 lemma PutLE.mul_left {a b : SLaw} (h : a.PutLE b) (c : SLaw) : (c * a).PutLE (c * b) := by
@@ -152,9 +149,6 @@ lemma trans (h : a.PutLE b) (h' : b.PutLE c) : a.PutLE c :=
   fun _ ↦ le_trans (h _) (h' _)
 lemma mul_right (h : a.PutLE b) (c : SLaw) : (a * c).PutLE (b * c) := by
   rw [mul_comm a, mul_comm b]; exact h.mul_left _
-
-lemma mul (h : a.PutLE b) (k : c.PutLE d) : (a * c).PutLE (b * d) :=
-  (h.mul_right _).trans (k.mul_left _)
 
 end PutLE
 
@@ -184,11 +178,6 @@ lemma CallLE.moment (h : a.CallLE b) (hm : a.mass = b.mass) : a.moment ≤ b.mom
   rw [hm] at this
   linarith [h t, b.parity t]
 
-lemma CallLE.upper (h : a.CallLE b) (hb : b.Upper t) : a.Upper t :=
-  (a.upper_iff _).mpr (le_antisymm ((h t).trans_eq hb.call) (a.call_nonneg t))
-lemma PutLE.lower (h : a.PutLE b) (hb : b.Lower t) : a.Lower t :=
-  (a.lower_iff _).mpr (le_antisymm ((h t).trans_eq hb.put) (a.put_nonneg t))
-
 end
 
 @[simp] lemma mass_shift (s) : (a.shift s).mass = a.mass := by simp [shift]
@@ -203,9 +192,6 @@ end
 @[simp] lemma shift_shift (s t) : (a.shift s).shift t = a.shift (s + t) := by
   simp [shift, mul_assoc]
 @[simp] lemma μ_shift (t) : (a.shift t).μ = a.μ.map (· + t) := Measure.conv_dirac ..
-
-instance : NoZeroDivisors SLaw where
-  eq_zero_or_eq_zero_of_mul_eq_zero h := by simpa using congrArg mass h
 
 lemma scale_mul_scale {s t : ℝ} (h : 0 ≤ s) :
     a.scale s * b.scale t = (a * b).scale (s * t) := by

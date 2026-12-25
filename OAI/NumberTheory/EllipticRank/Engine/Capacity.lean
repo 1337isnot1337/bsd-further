@@ -7,7 +7,6 @@ public import Mathlib.SetTheory.Cardinal.Arithmetic
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine.Alphabet
 open Cardinal Function Classical
-set_option synthInstance.maxSize 4096
 
 universe u v
 variable {s : Alphabet}
@@ -114,9 +113,6 @@ instance : Inhabited s.Owner := ⟨⟨0, 0, 0, Sum.inl 0⟩⟩
 def Owner.socket (o : s.Owner) : s.Socket :=
   let f : s.Store ↪ s.Fund := Classical.choice Fits.store
   ⟨fun x => ⟨o, f x⟩, fun _ _ h => f.injective (congrArg Store.localId h)⟩
-
-@[simp]
-theorem Owner.socket_owner (o : s.Owner) (x : s.Store) : (o.socket x).owner = o := rfl
 
 def messageCode (s : Alphabet) : s.Message ↪ s.Fund := Classical.choice Fits.message
 

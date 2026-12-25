@@ -95,12 +95,4 @@ lemma approx (hf : Entire f) (hs : SmallGrowth f) {a b : ℂ} (ha : f a ≠ 0) (
 
 end Entire
 
-open scoped ComplexConjugate
-
-/-- Reflection about Re = 1/2. -/
-def reflect (s : ℂ) := 1 - conj s
-
-/-- Difference kernel for `s` and its reflection. -/
-def splitKernel (s ρ : ℂ) : ℂ := (s - ρ)⁻¹ - (reflect s - ρ)⁻¹
-
 end OAI.NumberTheory.HeckeWeil.E1

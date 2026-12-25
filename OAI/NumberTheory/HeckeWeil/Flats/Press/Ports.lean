@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Tree
 
 /-! Assign named input ports in a job. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

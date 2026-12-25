@@ -96,10 +96,6 @@ variable [C.Reg]
 section
 variable (F X)
 
-@[simp] lemma sub_supp : (F.sub X).supp = F.supp := rfl
-
-@[simp] lemma sub_dom : (F.sub X).dom = F.dom := rfl
-
 lemma sub_obj (u) : (F.sub X).obj u = (F.obj u).sub (X u) := rfl
 
 lemma sub_map (u v s) : (F.sub X).map u v s = (F.map u v s).subMap (X u) (X v) := rfl
@@ -130,12 +126,6 @@ lemma Linear.sub [T.BasicLaws] [C.Linear KB] (hF : F.Linear) (h : F.Stable X) :
     (F.sub X).Linear :=
   h.incl.linear_of_mono (fun _ _ => F.mono_incl ..) (fun _ h' => h') hF
 
-/-- Equality on a restricted domain. -/
-lemma EqOn.sub (h : F.EqOn G D) (h' : D.EqOn X Y) :
-    (F.sub X).EqOn (G.sub Y) D where
-  obj hu := by rw [sub_obj, sub_obj, h.obj hu, h' hu]
-  map hu hv hs := by rw [sub_map, sub_map, h.map hu hv hs, h' hu, h' hv]
-
 lemma HomOn.sub (ha : F.HomOn G a D)
     (hx : (F.over D).Stable X) (hy : (G.over D).Stable Y)
     (h : ∀ u ∈ D, (a u).map (X u) ≤ Y u) :
@@ -162,10 +152,6 @@ section
 variable [C.Coker]
 section
 variable (F X)
-
-@[simp] lemma quot_supp : (F.quot X).supp = F.supp := rfl
-
-@[simp] lemma quot_dom : (F.quot X).dom = F.dom := rfl
 
 lemma quot_obj (u) : (F.quot X).obj u = (F.obj u).quot (X u) := rfl
 
@@ -247,16 +233,10 @@ variable [C.Ab]
 section
 variable (F X Y)
 
-@[simp] lemma cell_supp : (F.cell X Y).supp = F.supp := rfl
-
-@[simp] lemma cell_dom : (F.cell X Y).dom = F.dom := rfl
-
 lemma cls_on (u) : F.cls X Y u :ₒ (F.sub Y).obj u ⟶ (F.cell X Y).obj u :=
   ⟨Ob.src_cls .., Ob.tgt_cls ..⟩
 
 @[simp] lemma src_cls (u) : (F.cls X Y u).src = (F.sub Y).obj u := (F.cls_on X Y u).src
-
-@[simp] lemma tgt_cls (u) : (F.cls X Y u).tgt = (F.cell X Y).obj u := (F.cls_on X Y u).tgt
 
 lemma epi_cls (u) : (F.cls X Y u).Epi := Ob.epi_cls ..
 

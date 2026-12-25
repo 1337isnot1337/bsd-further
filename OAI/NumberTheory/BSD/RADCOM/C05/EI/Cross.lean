@@ -70,11 +70,6 @@ theorem cons_snd (c : ℝ) (a : Side v ι) : (cons c a).2 = prepend c a.2 := rfl
 theorem cons_nonneg {c : ℝ} {a : Side v ι} (hc : 0 ≤ c) (ha : 0 ≤ a) : 0 ≤ cons c a :=
   ⟨ha.1, prepend_nonneg hc ha.2⟩
 
-@[simp]
-theorem cons_zero_zero : cons 0 (0 : Side v ι) = 0 := by
-  refine Prod.ext rfl (funext ?_)
-  rintro (_ | _) <;> rfl
-
 theorem cons_add (c d : ℝ) (a b : Side v ι) : cons c a + cons d b = cons (c + d) (a + b) := by
   refine Prod.ext rfl (funext ?_)
   rintro (_ | _) <;> rfl

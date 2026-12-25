@@ -30,9 +30,6 @@ def tangent (p : Poly E) (x : E) : E →L[ℝ] ℝ where
   map_smul' r v := by rw [map_smul, smul_assoc, smul_apply]; rfl
   cont := (p.isPoly_d (fun _ => .const _) IsPoly.lin).continuous
 
-@[simp] lemma tangent_apply (p : Poly E) (x v : E) :
-    p.tangent x v = (d v • p) x := rfl
-
 @[expose]
 def Homog (p : Poly E) (k : ℕ) : Prop := ∀ (r : ℝ) (x : E), p (r • x) = r ^ k * p x
 

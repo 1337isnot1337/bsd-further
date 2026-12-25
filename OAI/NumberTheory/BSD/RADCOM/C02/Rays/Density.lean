@@ -50,7 +50,6 @@ def speed (y : ℝ) : ℝ := (Real.sqrt (1 + y ^ 2) ^ 3)⁻¹
 
 def slope : Measure ℝ := volume.withDensity (fun y => ENNReal.ofReal (speed y / 2))
 
-instance : NullSingletonClass slope := by unfold slope; infer_instance
 instance : SFinite slope := by unfold slope; infer_instance
 
 lemma speed_pos (y : ℝ) : 0 < speed y := by unfold speed; positivity

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.PowerData
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sample
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11

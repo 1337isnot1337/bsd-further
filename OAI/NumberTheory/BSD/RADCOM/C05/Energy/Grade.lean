@@ -168,9 +168,6 @@ lemma chainReg_congr {A' : Type*} {e : Deg L A'} (h : ∀ x, d.Reg x ↔ e.Reg x
 
 variable [AddCommMonoid A] [SMul ℝ A]
 
-@[simp] lemma chainReg_charge (x : F L) (a : A) : (d.charge x a).ChainReg c ↔ d.ChainReg c :=
-  chainReg_congr fun _ => .rfl
-
 @[simp] lemma chainReg_charges {ι : Type*} [Fintype ι] (x : ι → F L) (a : ι → A) :
     (d.charges x a).ChainReg c ↔ d.ChainReg c :=
   chainReg_congr fun _ => .rfl

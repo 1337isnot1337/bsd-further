@@ -169,8 +169,6 @@ lemma token_of (h : ∀ᶠ i in l, Token (x i)) : Token (of l x) where
     rw [← of_add]
     exact mk_congr (h.mono fun _ hi => hi.idem)
 
-instance [∀ i, Token (x i)] : Token (of l x) := token_of (.of_forall fun _ => inferInstance)
-
 section
 variable
   (l) {B : Type w} [PartialOrder B] (f : (∀ i, A i) → B) (h : ∀ ⦃x y⦄, of l x ≤ of l y → f x ≤ f y)

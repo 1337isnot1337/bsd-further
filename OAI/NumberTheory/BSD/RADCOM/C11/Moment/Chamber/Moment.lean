@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber.Algebra
 
 noncomputable section
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber
 open Matrix MeasureTheory Filter Energy
 open scoped Matrix.Norms.Frobenius Topology ENNReal

@@ -97,9 +97,6 @@ theorem Flat.lex (h : Flat F X) : Lex F X := ⟨h.reg, h.flat.toLexCut⟩
 
 theorem Lex.le (h : Lex F X) (hb : b ∈ F.dom) : X b ≤ F.gen.full b := h.lex.le hb
 
-theorem Pair.trans (h : Pair F L X) (k : Pair F X H) : Pair F L H :=
-  ⟨h.lo, k.hi, fun hb => (h.le hb).trans (k.le hb)⟩
-
 theorem deg_full (F : Pen T W.C) (b : HMat ℕ) : F.cutDeg F.gen.full b = W.d (F.obj b) :=
   W.deg_full _
 

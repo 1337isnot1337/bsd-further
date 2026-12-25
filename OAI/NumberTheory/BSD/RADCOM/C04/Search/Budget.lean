@@ -136,12 +136,10 @@ lemma Fine.fee_nonneg (h : Fine g k) {price} (nn : 0 ≤ price) : 0 ≤ fee g k 
 
 variable (S)
 
-lemma Leaf.charge_nonneg {C : Type} [Fintype C] (l : Leaf L g n k C) :
-    0 ≤ l.charge S.price :=
-  mul_nonneg (Load.mass_nonneg ..) (S.env.fee_nonneg S.price_nonneg)
-
+/-- Keep the positive part from the integral: a transcript with earnings below
+the error threshold contributes zero, so lower bounds on weights suffice. -/
 lemma Stage.budget [Fintype U] (tree : Tree r) (good : ∀ u, (r u).Good j S.f) :
-    ∑ u, (r u).charge S.price * ((r u).earn j S.rent - η k) ≤ S.value + η k * S.W := by
+    ∑ u, (r u).charge S.price * max ((r u).earn j S.rent - η k) 0 ≤ S.value + η k * S.W := by
   choose D ready using good
   let q u := S.b - (r u).earn j S.rent
   have fl u : S.a ≤ q u + η k := by
@@ -152,8 +150,7 @@ lemma Stage.budget [Fintype U] (tree : Tree r) (good : ∀ u, (r u).Good j S.f) 
     (fun u => (ready u).cap le_sup_left) (fun u => (ready u).cap le_sup_right)
     (S.var S.cap₁) (S.var S.cap₂) S.at_le S.tb fl
   rw [S.diag, S.diag] at h
-  refine le_trans ?_ (h.trans (add_le_add le_rfl S.exception_cost))
-  exact Finset.sum_le_sum fun u _ => mul_le_mul_of_nonneg_left
-    (le_max_of_le_left (by unfold q; linarith)) ((r u).charge_nonneg S)
+  simp only [q, sub_add_eq_sub_sub, sub_sub_cancel] at h
+  exact h.trans (add_le_add le_rfl S.exception_cost)
 
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

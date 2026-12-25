@@ -46,9 +46,6 @@ namespace HMat
 theorem pleasant_mat : Pleasant (mat : HMat ι → QMat ι ι) := Pleasant.clm matL
 
 @[fun_prop]
-theorem pleasant_tr [Finite ι] : Pleasant (tr : HMat ι → ℝ) := QMat.pleasant_tr.comp pleasant_mat
-
-@[fun_prop]
 theorem pleasant_quad : Pleasant (fun p : HMat ι × QCol ι ↦ p.1.quad p.2) := by
   unfold quad
   fun_prop

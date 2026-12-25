@@ -18,8 +18,6 @@ open Sheet Arr Ob
 variable {W : Coh} (v : W.Place) (s t : ℝ)
 variable {A B : W.C.Ob} {f g : W.C.Arr} {U V : W.C.Cut}
 
-@[simp] theorem shift_one : v.shift t 1 = v.line t := mul_one _
-
 @[simp] theorem shift_line : v.shift s (v.line t) = v.line (s+t) :=
   (v.add ..).symm
 
@@ -225,17 +223,5 @@ instance : (v.shiftMap t).PP where
 
 end
 end
-
-theorem shiftMap_ob (A) : (v.shiftMap t).ob A = v.shift t A := rfl
-
-instance : (v.shiftMap t).IsEquiv where
-  le_of _ _ _ _ _ h := (v.shiftCut_le_shiftCut t).mp h
-  cut_surj _ _ U h := by
-    rw [shiftMap_ob] at h
-    refine ⟨v.shiftCut (-t) U, ?_, shiftCut_shift_neg ..⟩
-    simpa only [shift_neg_shift] using v.shiftCut_le_full (-t) h
-  ess_surj A := by
-    have e : (v.shiftMap t).ob (v.shift (-t) A) = A := shift_shift_neg ..
-    exact ⟨⟨v.shift (-t) A, A, trivial, A.id, by wt, iso_id _⟩, rfl⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

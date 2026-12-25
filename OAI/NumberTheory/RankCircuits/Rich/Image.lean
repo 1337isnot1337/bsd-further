@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} [C.Wealth] {I : NSA.Obj.{3}}
 
 -- Keep ambient assumptions uniform
@@ -41,8 +40,6 @@ include hx hy hr
 @[rich] theorem rich_range : Richly (fun i => (R i).range) := by unfold range; rich
 
 @[rich] theorem rich_inv : Richly (fun i => (R i).inv) := by unfold inv; rich
-
-@[rich] theorem rich_ker : Richly (fun i => (R i).ker) := by unfold ker; rich
 
 include hu in
 @[rich] theorem rich_relImage : Richly (fun i => (R i).relImage (U i)) := by unfold relImage; rich

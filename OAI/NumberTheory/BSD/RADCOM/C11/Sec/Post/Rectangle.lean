@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Scores
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
+import OAI.NumberTheory.BSD.RADCOM.AffineRate
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Theorem
 
 /-!
@@ -159,19 +160,14 @@ private lemma two_charge (hW : (g.dLat A).Reg W)
   rw [dist_sq_eq, size_dil hR, mul_pow, size_sq_indic, pair_dil_left hR]
   linear_combination hpay + hsz
 
-private lemma slope {d e : ℝ} (C : ℝ) (h : ∀ R : ℝ, 0 ≤ R → R * (d-e) ≤ C) : d ≤ e := by
-  by_contra! he
-  obtain ⟨R,hR⟩ := exists_gt (max 0 (C / (d-e)))
-  obtain ⟨h0,h1⟩ := max_lt_iff.mp hR
-  exact (h R h0.le).not_gt ((div_lt_iff₀ (sub_pos.mpr he)).mp h1)
-
 private lemma avg_le_U (hW : (g.dLat A).Reg W)
     (n m : ℕ) :
     avg g A x y W ≤ (h.U x n).deg W + (h.U y m).deg W := by
   obtain ⟨k,hk⟩ := h.U_lipschitz x n
   obtain ⟨l,hl⟩ := h.U_lipschitz y m
   let K : ℝ := (k+l : NNReal)
-  refine slope (K^2/4 - g.euler A (zSq x) (zSq y)) (fun R hR ↦ ?_)
+  -- For every dilation R ≥ 0, `R * avg` stays below the line `C + R * (deg + deg)`.
+  refine HasRate.slope_le (a := 0) (b := K^2/4 - g.euler A (zSq x) (zSq y)) (fun R hR ↦ ?_)
   obtain ⟨P,hP⟩ := h.two_charge x y hW n m hR
   let Q := dil R (indic W)
   have hb := (hk.add hl).dist_le_mul P (dil R (indic W))

@@ -127,8 +127,6 @@ def dotEquiv : Form v ≃ₗ[ℝ] (Form v →ₗ[ℝ] ℝ) :=
   LinearEquiv.ofBijective dot ⟨dot_injective, dot_surjective⟩
 
 @[simp]
-theorem dotEquiv_apply (A : Form v) : dotEquiv A = A.dot := rfl
-@[simp]
 theorem dot_dotEquiv_symm (f : Form v →ₗ[ℝ] ℝ) : (dotEquiv.symm f).dot = f :=
   dotEquiv.apply_symm_apply f
 

@@ -44,20 +44,6 @@ variable {A : DiffOp (HMat ℕ)}
 lemma On.via_diagId (h : A.On s) : via (.diagId s) A = A :=
   h fun _ hw => hw.pull_diagId
 
-lemma On.push_eq (ha : A.On s)
-    {f g : HMat ℕ →L[ℝ] HMat ℕ} (h : ∀ W, W.On s → f W = g W) :
-    push f A = push g A := by
-  rw [← ha.via_diagId, via, ← push_comp, ← push_comp]
-  congr 2
-  exact ContinuousLinearMap.ext fun W => h _ (W.on_pull_diagId s)
-
-lemma On.push (ha : A.On s)
-    {f : HMat ℕ →L[ℝ] HMat ℕ} (h : ∀ W, W.On s → (f W).On t) :
-    (push f A).On t := by
-  intro g hg
-  rw [← push_comp]
-  exact ha.push_eq fun W hw => hg _ (h _ hw)
-
 end DiffOp
 
 namespace Poly

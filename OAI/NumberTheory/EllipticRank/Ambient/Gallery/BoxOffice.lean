@@ -10,7 +10,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run

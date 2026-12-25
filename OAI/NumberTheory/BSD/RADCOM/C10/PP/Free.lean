@@ -178,26 +178,5 @@ theorem Pair.free_iff {t : PinSplit P R Q} {α : R.J ↪ ℕ} {c : Ctx P} {d : C
     : c.incl.Free ↔ d.incl.Free :=
   t.free_iff_install j.toPinEmb j.comm j.split
 
-namespace Square
-
-variable
-  [Finite J]
-  {P' R' Q' : Pins J} {t : PinSplit P R Q} {t' : PinSplit P' R' Q'} {e : PinEmb P P'}
-  {f : PinEmb Q Q'} (p : t.Square t' e f)
-include p
-
-theorem split : Split t'.left.pin (t.right.pin.trans f.pin) := by
-  constructor
-  · intro j i
-    change _ ≠ f.pin (t.right.pin i)
-    rw [p.full_pin_right]
-    exact t'.pin.disj _ _
-  · intro k
-    rcases t'.pin.cover k with hk | ⟨i', rfl⟩
-    · exact .inl hk
-    obtain ⟨i, rfl⟩ := p.surj i'
-    exact .inr ⟨i, p.full_pin_right i⟩
-
-end Square
 end PinSplit
 end OAI.NumberTheory.BSD.RADCOM.C10

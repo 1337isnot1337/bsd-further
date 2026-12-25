@@ -199,14 +199,14 @@ def info (d : s.Lost) := B.info d.fst (a.pos d.fst d.snd.val)
 
 def prob (t : s.Time) : ℝ := Load.mass k (s.info a B) t
 
-lemma total_prob [FlagTheory.{1}] [RankLat L] {f} (ok : B.Ok j f)
+lemma total_prob_ge [FlagTheory.{1}] [RankLat L] {f} (ok : B.Ok j f)
     (cap : a.Cap B) (h : EnvJ n k j) :
-    (∑ t : Subtype (s.Fit a), s.prob a B t.val) ∈ Set.Icc (1 - η k) 1 := by
+    1 - η k ≤ ∑ t : Subtype (s.Fit a), s.prob a B t.val := by
   have tr d : Trial g n (s.info a B d) := ok.trial cap _ _
-  refine ⟨Load.fit tr h.toEnv (s.lost_card h) h.addr_size
+  refine Load.fit tr h.toEnv (s.lost_card h) h.addr_size
     (fun p => s.pool a p.1 p.2) (fun p => B.info p.1 p.2) ?_
     (fun p => (s.pool_card a p.1 p.2).trans (cap _ _)) (s.Fit a)
-    (fun _ e i p => e ⟨i,p⟩), Load.mass_hi tr k _⟩
+    (fun _ e i p => e ⟨i, p⟩)
   rintro ⟨i,p⟩ d hd
   obtain ⟨c, hc, rfl⟩ := Finset.mem_map.mp hd
   exact congrArg (B.info i) (Finset.mem_filter.mp hc).2

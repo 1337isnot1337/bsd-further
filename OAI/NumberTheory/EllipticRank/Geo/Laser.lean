@@ -34,7 +34,6 @@ def retained := p.band ^ p.e.d
 @[scoped lcash_rule lhs] theorem swing_eq : p.swing = p.cut / 5 := rfl
 
 instance : NeZero p.K := ⟨by grows⟩
-instance : NeZero p.tests := ⟨by grows⟩
 instance : NeZero p.samples := ⟨by grows⟩
 
 theorem cut_pos : 0 < p.cut := by grows

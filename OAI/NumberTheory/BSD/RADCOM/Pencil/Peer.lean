@@ -59,8 +59,6 @@ lemma trans (p : F.Peer G) (q : G.Peer H) : F.Peer H := by
   exact of_isoOn p.left q.right (p.supp.trans q.supp) (fun _ h => ⟨h.1,h.2.2⟩) co
     ((b.mono Set.inter_subset_right).comp (a.mono fun _ h => ⟨h.1,h.2.1⟩))
 
-instance : Trans (Peer (T := T) (C := C)) Peer Peer := ⟨trans⟩
-
 end
 
 section Pull

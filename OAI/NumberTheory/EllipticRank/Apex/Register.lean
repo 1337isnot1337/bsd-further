@@ -5,7 +5,6 @@ public import Mathlib.Data.Sym.Card
 public import Mathlib.Data.Nat.Choose.Multinomial
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

@@ -7,13 +7,11 @@ public import OAI.NumberTheory.RankCircuits.VF.Talus
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-set_option synthInstance.maxSize 4096
 variable {z : Archive} {s t : Slot} {x y : ℝˢ} {p : HPrime} {o : Output z}
 open Square.Curve
 

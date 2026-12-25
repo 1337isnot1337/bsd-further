@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Projection
 /-! Transfer of cohomology bundle realizations. -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG

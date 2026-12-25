@@ -78,11 +78,6 @@ theorem subArr (ha : F.HomOn G a D) (hb : F.HomOn G b D) :
     F.HomOn G (fun u => a u - b u) D :=
   ha.add hb.neg
 
-theorem smul {K : Type*} [Field K] [C.Linear K] (ha : F.HomOn G a D) (c : K) :
-    F.HomOn G (fun u => c • a u) D where
-  on hu := ⟨by rw [src_smul, ha.src hu], by rw [tgt_smul, ha.tgt hu]⟩
-  natural hu hv hs := by rw [comp_smul, smul_comp, ha.natural hu hv hs]
-
 end HomOn
 
 namespace IsoOn
@@ -222,15 +217,6 @@ theorem Iso.right (h : F.Iso G a) (hd : G.dom ⊆ F.dom) : F.IsoOn G a G.dom :=
 
 theorem Hom.refl (F : Pen T C) : F.Hom F F.id := HomOn.refl ..
 theorem Iso.refl (F : Pen T C) : F.Iso F F.id := IsoOn.refl ..
-
-theorem Iso.comp (hb : G.Iso H b) (ha : F.Iso G a) (hd : F.dom ∩ H.dom ⊆ G.dom) :
-    F.Iso H (fun u => b u ⊚ a u) :=
-  (hb.mono (Set.subset_inter hd Set.inter_subset_right)).comp
-    (ha.mono (Set.subset_inter Set.inter_subset_left hd))
-
-theorem Iso.trans (ha : F.Iso G a) (hb : G.Iso H b) (hd : F.dom ∩ H.dom ⊆ G.dom) :
-    F.Iso H (fun u => b u ⊚ a u) :=
-  hb.comp ha hd
 
 theorem Iso.symm (h : F.Iso G a) : G.Iso F (fun u => (a u).inv) :=
   (IsoOn.symm h).mono (Set.inter_comm ..).subset

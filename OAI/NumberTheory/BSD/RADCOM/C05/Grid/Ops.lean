@@ -82,12 +82,6 @@ theorem map_X (F A) : (W.map φ).X F A = φ.ob (W.X F A) := rfl
 @[simp]
 theorem map_d (F p A) : (W.map φ).d F p A = φ.arr (W.d F p A) := rfl
 
-@[simp]
-theorem map_mark (F H A t) : (W.map φ).mark F H A t = φ.arr (W.mark F H A t) := rfl
-
-@[simp]
-theorem map_res (F G A) : (W.map φ).res F G A = φ.arr (W.res F G A) := rfl
-
 theorem map_arrow (e) : (W.map φ).arrow e = φ.arr (W.arrow e) := by
   unfold map
   rw [make_arrow]
@@ -101,9 +95,6 @@ theorem tensorLeft_X (F A) : (W.tensorLeft X).X F A = X * W.X F A := rfl
 
 @[simp]
 theorem tensorLeft_d (F p A) : (W.tensorLeft X).d F p A = X.id * W.d F p A := rfl
-
-@[simp]
-theorem tensorLeft_mark (F H A t) : (W.tensorLeft X).mark F H A t = X.id * W.mark F H A t := rfl
 
 @[simp]
 theorem tensorLeft_res (F G A) : (W.tensorLeft X).res F G A = X.id * W.res F G A := rfl
@@ -181,16 +172,6 @@ end
 
 section
 variable {ι : Type*} [Finite ι] (s : C.StackShape ι) (Z : ι → Grid T C)
-
-@[simp]
-theorem stack_X (F A) : (stack s Z).X F A = (stackAt s Z F A).total := rfl
-
-@[simp]
-theorem stack_d (F p A) : (stack s Z).d F p A = s.block (fun i => (Z i).d F p A) := rfl
-
-@[simp]
-theorem stack_mark (F H A t) : (stack s Z).mark F H A t = s.block (fun i => (Z i).mark F H A t) :=
-  rfl
 
 @[simp]
 theorem stack_res (F G A) : (stack s Z).res F G A = s.block (fun i => (Z i).res F G A) := rfl

@@ -54,11 +54,6 @@ def Pins.slot (P : Pins I) [Fintype C] (c : C) : PinEmb P (P.repeat C) where
   pin := .sectR c P.J
   compat := QMat.blockDiag_mul_slot_adj (fun _ => P.mat) c
 
-@[simp]
-theorem Pins.slot_anc (P : Pins I) [Fintype C] (c : C) : (P.slot c).anc = .sectR c I := rfl
-@[simp]
-theorem Pins.slot_pin (P : Pins I) [Fintype C] (c : C) : (P.slot c).pin = .sectR c P.J := rfl
-
 theorem select_prod (e : I ↪ I') (C : Type) [Finite C]
     : QMat.select ((Embedding.refl C).prodMap e) = QMat.blockDiag (fun _ => QMat.select e) :=
   (QMat.blockDiag_select (fun _ : C => (e : I → I'))).symm
@@ -107,10 +102,6 @@ def Pins.repeatEmb (P : Pins I) [Fintype C] [Fintype D] (u : C ↪ D)
 @[simp]
 theorem Pins.repeatEmb_anc (P : Pins I) [Fintype C] [Fintype D] (u : C ↪ D)
     : (P.repeatEmb u).anc = u.prodMap (.refl _) :=
-  rfl
-@[simp]
-theorem Pins.repeatEmb_pin (P : Pins I) [Fintype C] [Fintype D] (u : C ↪ D)
-    : (P.repeatEmb u).pin = u.prodMap (.refl _) :=
   rfl
 
 end Pins
@@ -190,9 +181,6 @@ def Ext.word (e : Ext G H) (a : D ↪ C) : Ext (G.word a) (H.word a) where
   noise_eq ω := by
     rw [word_noise, word_noise, PinEmb.repeat_anc, select_prod, ← HMat.blockDiag_pull]
     simp only [e.noise_eq]
-
-@[simp]
-theorem word_refl : (Ext.refl G).word a = .refl _ := rfl
 
 end Word
 

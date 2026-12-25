@@ -14,11 +14,9 @@ public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 open HX.Obj
@@ -30,7 +28,6 @@ abbrev refine : C.View h :=
 
 @[legal] theorem legal_refine : Legal (@refine G g κ C h) := by unfold refine; legal
 
-@[simp] theorem carrier_refine : (V.refine e).carrier = V.carrier := rfl
 @[simp] theorem unit_refine : (V.refine e).unit = V.unit := rfl
 
 theorem tracks_refine {x a b} (p : (V.refine e).Reads x a) (q : V.Reads x b) :

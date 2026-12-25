@@ -32,17 +32,6 @@ theorem FullAt.startsGE {x : Deck F A} (h : x.FullAt d) : x.StartsGE d := by
   obtain ⟨c, f, _, rfl⟩ := h
   exact ⟨c, _, f, fun _ ↦ le_rfl, rfl⟩
 
-theorem FullAt.prod {x : Deck F A} {y : Deck F B} (h : x.FullAt d) (k : y.FullAt d)
-    : (x.prod y).FullAt d := by
-  obtain ⟨c, f, hi, rfl⟩ := h
-  obtain ⟨c', g, ki, rfl⟩ := k
-  refine ⟨c.prod c', (fun p ↦ (f p.1, g p.2)), ?_, ?_⟩
-  · exact fun _ _ e ↦ Prod.ext (hi (congrArg Prod.fst e)) (ki (congrArg Prod.snd e))
-  · rw [prod_mk]
-    congr 1
-    funext i
-    cases i <;> rfl
-
 theorem FullAt.retime {x : Deck F A} (h : x.FullAt d) (g) : (x.retime g).FullAt (g d) := by
   obtain ⟨c, f, hi, rfl⟩ := h
   exact ⟨c, f, hi, rfl⟩
@@ -120,13 +109,6 @@ theorem ent_push_eq {f : A → B} (h : Function.Injective f) : (x.push f).ent = 
   rw [push_mk, ent_mk, ent_mk]
   exact Ctx.ent_comp_eq _ h _
 
-@[simp]
-theorem ent_prod : (x.prod y).ent = x.ent + y.ent := by
-  obtain ⟨c, s, f, rfl⟩ := x.exists_mk
-  obtain ⟨c', s', g, rfl⟩ := y.exists_mk
-  rw [prod_mk, ent_mk, ent_mk, ent_mk]
-  exact c.ent_prod c' f g
-
 theorem ent_pair_le (x : Deck F (A × B))
     : x.ent ≤ (x.push Prod.fst).ent + (x.push Prod.snd).ent := by
   obtain ⟨c, s, f, rfl⟩ := x.exists_mk
@@ -176,11 +158,6 @@ def Full (x : Deck F A) : Prop := (x.retime (fun _ ↦ 0)).FullAt 0
 omit [Laws F] [AddCommGroup A] in
 theorem FullAt.full {x : Deck F A} (h : x.FullAt d) : x.Full := h.retime _
 
-omit [Laws F] [AddCommGroup A] [AddCommGroup B] in
-theorem Full.prod {x : Deck F A} {y : Deck F B} (h : x.Full) (k : y.Full) : (x.prod y).Full := by
-  rw [Full, retime_prod]
-  exact FullAt.prod h k
-
 theorem Full.ent_dpi {y : Deck F A} (h : y.Full) (x : Deck F A) (b : Deck F B) (f : A →+ B)
     : (b + y.map f + x.map f).ent ≤ (b + y.map f).ent + ((y + x).ent - y.ent) := by
   have l :=
@@ -206,10 +183,6 @@ theorem ent_le_add (z : Deck F A) : x.ent ≤ (x + z).ent := by
   rw [ent, ent, retime_add]
   exact rank_le_add _ _ _ Test.additive_exact_id
 
-theorem ent_le_add' (z : Deck F A) : z.ent ≤ (x + z).ent := by
-  rw [add_comm]
-  exact z.ent_le_add x
-
 theorem ent_fst_snd (z : Deck F (A × B)) : z.ent ≤ (z.map (.fst ..)).ent + (z.map (.snd ..)).ent :=
   z.ent_pair_le
 
@@ -220,48 +193,31 @@ theorem ent_triangular (z : Deck F (A × B))
   rw [map_mk, map_mk, add_mk, ent_mk, ent_mk, ent_mk]
   simpa [Function.comp_def, Prod.add_def] using c.ent_triangular c' f (Prod.fst ∘ g) (Prod.snd ∘ g)
 
-private theorem ent_shear (z : Deck F (A × B)) (f : A →+ B)
-    : z.ent ≤ (z.map (.fst ..)).ent + (z.map (.snd .. - f.comp (.fst ..))).ent := by
-  let g : A × B →+ A × B := (AddMonoidHom.fst ..).prod (AddMonoidHom.snd .. - f.comp (.fst ..))
-  have inj : Function.Injective g := by
-    rintro ⟨a, b⟩ ⟨c, d⟩ h
-    change (a, b - f a) = (c, d - f c) at h
-    obtain ⟨rfl, h⟩ := Prod.mk.inj h
-    simp_all
-  nth_rw 1 [← z.ent_map_eq inj]
-  have l := (z.map g).ent_fst_snd
-  rw [map_map, map_map] at l
-  exact l
-
 /--
 Key mixed Ruzsa inequality, entropy of independent sum.
 No fullness or grading.
 -/
 theorem ruzsa_map (x z : Deck F A) (b : Deck F B) (f : A →+ B)
     : x.ent + (z.map f + b).ent ≤ (x + z).ent + ((x.map f).flip + b).ent := by
-  let i := AddMonoidHom.inl A B
-  let j := AddMonoidHom.inr A B
-  let k := (AddMonoidHom.id A).prod f
-  let r := AddMonoidHom.snd A B - f.comp (.fst ..)
-  let p := z.map k + b.map j
-  have l := (x.ent_triangular p).trans ((x.map i + p).ent_shear f)
-  have s : p.map (.snd ..) = z.map f + b := by
-    unfold p
-    rw [add_map, map_map, map_map]
-    exact congrArg (z.map f + ·) b.map_id
-  have h : (x.map i + p).map (.fst ..) = x + z := by
-    unfold p
-    rw [add_map, add_map, map_map, map_map, map_map]
-    change x.map (.id A) + (z.map (.id A) + b.map 0) = _
-    simp
-  have hr : (x.map i + p).map r = (x.map f).flip + b := by
-    unfold p
-    rw [add_map, add_map, map_map, map_map, map_map]
-    rw [show r.comp i = -f by ext; simp [r, i], show r.comp k = 0 by ext; simp [r, k],
-      show r.comp j = .id B by ext; simp [r, j]]
-    rw [map_opposite, map_bot, map_id, zero_add]
-  rw [s, h, hr] at l
-  exact l
+  obtain ⟨cx, sx, X, rfl⟩ := x.exists_mk
+  obtain ⟨cz, sz, Z, rfl⟩ := z.exists_mk
+  obtain ⟨cb, sb, Y, rfl⟩ := b.exists_mk
+  let c := cz.prod cb
+  let sum (p : (cx.prod c).Ω) := X p.1 + Z p.2.1
+  let diff (p : (cx.prod c).Ω) := -f (X p.1) + Y p.2.2
+  -- The two signals recover f(Z) + Y by adding f(X + Z) to the difference.
+  have recover (p : (cx.prod c).Ω) : f (sum p) + diff p = f (Z p.2.1) + Y p.2.2 := by
+    simp only [sum, diff, map_add]
+    rw [add_add_add_comm, add_neg_cancel, zero_add]
+  rw [ent_mk, map_mk, add_mk, ent_mk]
+  -- Put both marginals on the same product by adjoining their unused factor.
+  rw [← fst cz cb sz sb Z, ← snd cz cb sz sb Y]
+  simp only [flip, map_mk, add_mk, ent_mk]
+  apply (cx.ent_triangular c X (fun p ↦ Z p.1) (fun p ↦ f (Z p.1) + Y p.2)).trans
+  refine le_trans ?_ ((cx.prod c).ent_pair_le sum diff)
+  simpa only [Function.comp_def, recover] using
+    (cx.prod c).ent_comp_le (fun q : A × B ↦ (q.1, f q.1 + q.2)) (fun p ↦ (sum p, diff p))
+
 theorem ent_change (x z : Deck F A) (f : A →+ B)
     : x.ent + (z.map f).ent ≤ (x + z).ent + (x.map f).ent := by
   simpa using ruzsa_map x z 0 f
@@ -273,10 +229,5 @@ theorem ruzsa (x z w : Deck F A) : x.ent + (z + w).ent ≤ (x + z).ent + (x.flip
 def defect (x : Deck F A) : ℝ := (x + x).ent - x.ent
 
 theorem defect_nonneg : 0 ≤ x.defect := sub_nonneg.mpr (x.ent_le_add x)
-
-omit [Laws F] in
-theorem StartsGE.map {x : Deck F A} (h : x.StartsGE d) (f : A →+ B) : (x.map f).StartsGE d := by
-  obtain ⟨c, s, g, hs, rfl⟩ := h
-  exact ⟨c, s, f ∘ g, hs, rfl⟩
 
 end OAI.NumberTheory.RankCircuits.Flow.Deck

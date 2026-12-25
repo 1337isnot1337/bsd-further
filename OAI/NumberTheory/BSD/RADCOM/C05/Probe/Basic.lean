@@ -164,9 +164,6 @@ theorem col_rows (i x) : (P.col i x).Rows P.axes := by
   rw [col_eq]
   exact (P.proj_cols i).adj.mul _
 
-@[simp]
-theorem read_col (i x) : P.read i (P.col i x) = x := by funext a; rw [read_eq, col_apply]; rfl
-
 theorem frame_mul_col (M : BlockPair v w) (i x)
     : P.frame Q M * Q.col i x = P.col i ((M i) *ᵥ x) := by
   rw [col_eq, ← QMat.mul_assoc, frame_mul_adj_proj, QMat.mul_assoc, ← QMat.vec_def, QMat.ofReal_vec]

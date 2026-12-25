@@ -63,15 +63,6 @@ theorem cyl_equiv (e : I ≃ J) (U : r.Tpl I Y) :
       (U.lift (r.geo.P.repeatEmb e.toEmbedding)).map _ (r.Cf.rename e Y).inv := by
   rw [cyl, letter_empty (I := Rest e.toEmbedding), Term.amp_one, Term.map_cast, extract_equiv]
 
-theorem map_rename_cyl (e : I ≃ J) (U : r.Tpl I Y) :
-    (r.cyl e.toEmbedding U).map _ (r.Cf.rename e Y) = U.lift (r.geo.P.repeatEmb e.toEmbedding) := by
-  rwₒ [cyl_equiv, Term.map_map, (iso_rename ..).comp_inv, tgt_rename, Term.map_id]
-
-@[simp] theorem cyl_refl (U : r.Tpl I Y) : r.cyl (.refl I) U = U := by
-  have h := r.map_rename_cyl (.refl I) U
-  rw [rename_refl, Term.map_id] at h
-  exact h
-
 attribute [local wt] Term.eval_le_full
 
 private theorem board_restrict {P : Pins I} {Q : Pins J} (e : PinEmb P Q) (c : Ctx Q) :

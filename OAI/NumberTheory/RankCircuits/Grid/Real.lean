@@ -25,8 +25,6 @@ variable {I J K : Obj}
 
 section Cast
 
-@[simp] theorem hzv_apply (x : I ⟶ᵢ ℤˢ) (i : I) : hzv x i = (x i : ℝˢ) := by
-  standardize; rfl
 @[simp] theorem hzm_apply (A : HMatrix I J ℤ) (i : I) (j : J) :
     hzm A i j = (A i j : ℝˢ) := by standardize; rfl
 

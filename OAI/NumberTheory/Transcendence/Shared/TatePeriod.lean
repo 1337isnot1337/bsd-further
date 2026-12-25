@@ -17,11 +17,6 @@ def tatePeriod : ℂ := 2 * (Real.pi : ℂ) * Complex.I
 lemma tatePeriod_ne_zero : tatePeriod ≠ 0 :=
   mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero
 
-def tatePeriodUnit : ℂˣ := Units.mk0 _ tatePeriod_ne_zero
-
-@[simp]
-lemma val_tatePeriodUnit : (tatePeriodUnit : ℂ) = tatePeriod := rfl
-
 @[simp]
 lemma exp_tatePeriod : Complex.exp tatePeriod = 1 := Complex.exp_two_pi_mul_I
 

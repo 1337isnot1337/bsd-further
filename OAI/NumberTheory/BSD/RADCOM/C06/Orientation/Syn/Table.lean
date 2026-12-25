@@ -44,12 +44,7 @@ def Kind.atFace (k : K) {f : Face} (s : f.shape = shape k) : TK := ⟨k, ⟨f, s
 
 def Kind.home (k : K) : TK := k.atFace (f := k.face) rfl
 
-@[simp] lemma Kind.kind_atFace (k : K) {f : Face} (s : f.shape = shape k) :
-    (k.atFace s).kind = k := rfl
-@[simp] lemma Kind.face_atFace (k : K) {f : Face} (s : f.shape = shape k) :
-    (k.atFace s).face = f := rfl
 @[simp] lemma Kind.kind_home (k : K) : k.home.kind = k := rfl
-@[simp] lemma Kind.face_home (k : K) : k.home.face = k.face := rfl
 
 def ink (x : TK) : Pen T C := place x.kind.pen x.kind.face x.face
 

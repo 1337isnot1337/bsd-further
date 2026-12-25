@@ -178,43 +178,48 @@ def codeIso (α : Shape g) : α.Iso α.code.shape := (iso (Finite.equivFin _).sy
 theorem vol_code (α : Shape g) : α.code.shape.vol = α.vol :=
   vol_eq (Finite.equivFin _).symm (fun _ => rfl)
 
-theorem card_le (f : α.Hom β) (hf : Function.Injective f) (c : g.C)
-    : Nat.card {s // α.cell s = c} ≤ Nat.card {s // β.cell s = c} := by
-  classical
-  let X := {s // α.cell s = c} → g.R
-  let Y := {s // β.cell s = c} → g.R
-  let input (x : X) : α.Sig := α.coord.symm fun s => if h : α.cell s = c then x ⟨s, h⟩ else 0
-  have recov (x : X) (s : {s // α.cell s = c}) : α.coord (input x) s.val = x s := by
-    simp [input, s.2]
-  let send (x : X) : Y := fun s => β.coord (f (input x)) s
-  let r : g.𝕜 := fun c' => if c' = c then 1 else 0
-  have cut (x : X) : r • input x = input x := by
-    apply α.coord.injective
-    funext s
-    by_cases h : α.cell s = c <;> simp [coord_smul, input, r, h]
-  have key : Function.Injective send := by
-    intro x y h
-    have H : input x = input y := by
-      apply hf
-      rw [← cut x, ← cut y, map_smul, map_smul]
-      apply β.coord.injective
+open scoped Classical in
+/--
+The signals living on cell `c`, i.e. those fixed by the indicator function of `c`,
+are arbitrary labelings of the slots of `c`. So their number determines the number of slots.
+-/
+theorem card_fixed (α : Shape g) (c : g.C) :
+    Nat.card {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} =
+      g.m ^ Nat.card {s // α.cell s = c} := by
+  let restrict : {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} ≃
+      ({s // α.cell s = c} → g.R) := {
+    toFun x s := α.coord x.val s
+    invFun y := ⟨α.coord.symm fun s => if h : α.cell s = c then y ⟨s, h⟩ else 0, by
+      apply α.coord.injective
       funext s
-      rw [coord_smul, coord_smul]
-      by_cases hs : β.cell s = c
-      · exact congrArg (_ • ·) (congrFun h ⟨s, hs⟩)
-      · simp [r, hs]
-    funext s
-    rw [← recov x s, ← recov y s, H]
-  apply (Nat.pow_le_pow_iff_right g.m_big).mp
-  simpa only [X, Y, Grid.R, Nat.card_fun, Nat.card_eq_fintype_card, ZMod.card] using
-    Nat.card_le_card_of_injective send key
+      by_cases h : α.cell s = c <;> simp [coord_smul, h]⟩
+    left_inv x := by
+      apply Subtype.ext
+      apply α.coord.injective
+      funext s
+      by_cases h : α.cell s = c
+      · simp [h]
+      · -- A fixed signal vanishes off `c`.
+        rw [← x.property]
+        simp [coord_smul, h]
+    right_inv y := by
+      funext s
+      simp [s.property]
+  }
+  rw [Nat.card_congr restrict, Nat.card_fun, Nat.card_zmod]
 
 /-- Isomorphic shapes have the same number of slots of each color. -/
 theorem relabel_of_iso (e : α.Iso β) : ∃ i : α.slot ≃ β.slot, ∀ s, β.cell (i s) = α.cell s := by
-  let r (c : g.C) : {s // α.cell s = c} ≃ {s // β.cell s = c} :=
-    (Finite.equivFin _).trans <| (finCongr (le_antisymm (card_le e.toLinearMap e.injective c)
-      (card_le e.symm.toLinearMap e.symm.injective c))).trans (Finite.equivFin _).symm
-  exact ⟨_, Equiv.ofFiberEquiv_map r⟩
+  classical
+  -- A linear isomorphism matches the signals fixed by any given scalar.
+  have fixed (c : g.C) : {x : α.Sig // (Pi.single c 1 : g.𝕜) • x = x} ≃
+      {y : β.Sig // (Pi.single c 1 : g.𝕜) • y = y} :=
+    e.toEquiv.subtypeEquiv fun x => by
+      simp [← map_smul]
+  have count (c : g.C) : Nat.card {s // α.cell s = c} = Nat.card {s // β.cell s = c} :=
+    Nat.pow_right_injective g.m_big <| by
+      simpa only [card_fixed] using Nat.card_congr (fixed c)
+  exact ⟨_, Equiv.ofFiberEquiv_map fun c => (Finite.card_eq.mp (count c)).some⟩
 
 theorem vol_eq_of_iso (e : α.Iso β) : α.vol = β.vol := by
   obtain ⟨i, hi⟩ := relabel_of_iso e

@@ -53,11 +53,6 @@ def tensor (M : Scale s) (W : s.N.Ob) (hW : 0 < W.rk) : Amp M (M.tensor W hW) wh
 
 theorem trans_toFat (u : Amp M N) (v : Amp N P) : (u.trans v).toFat = u.toFat.trans v.toFat := rfl
 
-@[simp]
-theorem refl_trans (u : Amp M N) : (refl M).trans u = u := Amp.ext (Fat.refl_trans u.toFat)
-@[simp]
-theorem trans_refl (u : Amp M N) : u.trans (.refl N) = u := Amp.ext (Fat.trans_refl u.toFat)
-
 theorem pos (u : Amp M N) : 0 < u.W.rk := pos_of_mul_pos_right (u.r_eq ▸ N.r_pos) M.r_pos.le
 
 end Amp
@@ -99,41 +94,16 @@ namespace Ext
 
 def refl : Ext S S := ⟨.refl _, .refl _⟩
 
-theorem refl_geo : (refl S).geo = .refl _ := rfl
-theorem refl_amp : (refl S).amp = .refl _ := rfl
-
 variable {S} {T T' T'' : Stage s Ω a}
 
 def trans (e : Ext S T) (f : Ext T T') : Ext S T' := ⟨e.geo.trans f.geo, e.amp.trans f.amp⟩
 
-theorem trans_geo (e : Ext S T) (f : Ext T T') : (e.trans f).geo = e.geo.trans f.geo := rfl
 theorem trans_amp (e : Ext S T) (f : Ext T T') : (e.trans f).amp = e.amp.trans f.amp := rfl
-
-@[simp]
-theorem refl_trans (e : Ext S T) : (refl S).trans e = e := by
-  apply Ext.ext
-  · rw [trans_geo, refl_geo, Geo.Ext.refl_trans]
-  · rw [trans_amp, refl_amp, Scale.Amp.refl_trans]
-
-@[simp]
-theorem trans_refl (e : Ext S T) : e.trans (.refl T) = e := by
-  apply Ext.ext
-  · rw [trans_geo, refl_geo, Geo.Ext.trans_refl]
-  · rw [trans_amp, refl_amp, Scale.Amp.trans_refl]
 
 /-- Extensions are similar when same on geometry and isomorphic on amplification. -/
 structure Sim (e f : Ext S T) : Prop where
   geo : e.geo = f.geo
   amp : e.amp.toFat.Sim f.amp.toFat
-
-@[refl]
-theorem Sim.refl (e : Ext S T) : e.Sim e := ⟨rfl, .refl _⟩
-@[symm]
-theorem Sim.symm {e f : Ext S T} (h : e.Sim f) : f.Sim e := ⟨h.geo.symm, h.amp.symm⟩
-theorem Sim.trans {e f g : Ext S T} (h : e.Sim f) (k : f.Sim g) : e.Sim g :=
-  ⟨h.geo.trans k.geo, h.amp.trans k.amp⟩
-
-instance : Trans (Sim (S := S) (T := T)) Sim Sim := ⟨Sim.trans⟩
 
 /-- Lift a template along an extension. -/
 def lift (e : Ext S T) (U : S.Tpl) : T.Tpl := (U.lift e.geo.pe).fat e.amp.toFat
@@ -144,8 +114,6 @@ end Ext
 @[instance_reducible]
 def withGeo {Ω' : Samples} {D' C' : Type} {a' : D' → C'} (g : Geo Ω' a') : Stage s Ω' a' :=
   ⟨g, S.toScale⟩
-
-def geoExt {g : Geo Ω a} (e : S.toGeo.Ext g) : Ext S (S.withGeo g) := ⟨e, .refl _⟩
 
 end Stage
 end OAI.NumberTheory.BSD.RADCOM.C10

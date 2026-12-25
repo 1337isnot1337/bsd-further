@@ -39,26 +39,12 @@ instance : AddCommGroup Twist :=
 
 variable (H G : Twist)
 
-def degHom : Twist →+ ℤ where
-  toFun := deg
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
-@[simp] lemma degHom_apply : degHom H = H.deg := rfl
 @[simp] lemma deg_zero : (0 : Twist).deg = 0 := rfl
 @[simp] lemma deg_add : (H + G).deg = H.deg + G.deg := rfl
-@[simp] lemma deg_neg : (-H).deg = -H.deg := rfl
 @[simp] lemma deg_sub : (H - G).deg = H.deg - G.deg := rfl
 
-def LHom : Twist →+ Line M where
-  toFun := L
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
-@[simp] lemma LHom_apply : LHom H = H.L := rfl
 @[simp] lemma L_zero : (0 : Twist).L = 0 := rfl
 @[simp] lemma L_add : (H + G).L = H.L + G.L := rfl
-@[simp] lemma L_neg : (-H).L = -H.L := rfl
 @[simp] lemma L_sub : (H - G).L = H.L - G.L := rfl
 
 instance : Countable Twist := by

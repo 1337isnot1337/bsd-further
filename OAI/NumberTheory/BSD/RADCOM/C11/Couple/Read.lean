@@ -24,7 +24,6 @@ on a neutral transverse column system, we derive:
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11

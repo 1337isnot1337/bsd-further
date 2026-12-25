@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Dice
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Butterfly
 open NSA Growth HX HX.Obj HX.Swatch Dice
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {X : C.Obj} {n : ℕˢ}
 

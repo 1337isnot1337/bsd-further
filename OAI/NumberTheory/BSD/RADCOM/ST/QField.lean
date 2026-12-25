@@ -38,8 +38,6 @@ instance : SubfieldClass QField ℍ where
 instance : StarMemClass QField ℍ where
   star_mem := @star_mem'
 
-@[ext] lemma ext {F G : QField} (h : ∀ q, q ∈ F ↔ q ∈ G) : F = G := SetLike.ext h
-
 instance : OrderTop QField where
   top := ⟨⊤, fun _ => trivial⟩
   le_top _ := fun _ _ => trivial
@@ -78,7 +76,6 @@ lemma qRat_le (F : QField) : qRat ≤ F := by
 
 @[simp] lemma coe_mem_qReal (x : ℝ) : (x : ℍ) ∈ qReal := ⟨_, rfl⟩
 @[simp] lemma coe_mem_qComplex (x : ℝ) : (x : ℍ) ∈ qComplex := qReal_le_qComplex (coe_mem_qReal _)
-@[simp] lemma coeComplex_mem_qComplex (x : ℂ) : (x : ℍ) ∈ qComplex := ⟨_, rfl⟩
 
 lemma mem_qReal_iff_star {x : ℍ} : x ∈ qReal ↔ star x = x :=
   Quaternion.eq_re_iff_mem_range_coe.symm.trans Quaternion.star_eq_self.symm

@@ -69,12 +69,6 @@ variable [L.ArrowLaws]
 
 namespace Same
 
-theorem trans (h : x.Same y) (k : y.Same z) : x.Same z := by
-  have t := k.id.comp h.id
-  rw [← h.tgt] at t
-  rw [id_comp (show x.tgt.id.tgt = x.tgt from rfl)] at t
-  exact ⟨t.congr (h.src.mono fun _ hi => by simp [hi])⟩
-
 theorem symm (h : x.Same y) : y.Same x := by
   constructor
   refine h.id.of_epi (Ob.iso_id _).epi (h.src.mono fun _ hi => ⟨rfl, hi.symm⟩) ⟨rfl, h.tgt.symm⟩ ?_

@@ -110,9 +110,4 @@ theorem split_mul_adj [Finite ι] : split ι * (split ι).adj = (4 : ℝ) • (1
     exact (map_ofNat (algebraMap ℝ ℍ) 4).symm
   · simp [h, Ne.symm h]
 
-@[simp]
-theorem select_vec [Finite ι] [Finite κ] (f : ι → κ) (x : κ → ℝ)
-    : (select f).vec x = realCol (x ∘ f) := by
-  exact ext fun i j => by rw [vec_def, select_mul_apply]; rfl
-
 end OAI.NumberTheory.BSD.RADCOM.QMat

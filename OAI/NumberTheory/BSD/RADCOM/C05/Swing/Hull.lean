@@ -75,8 +75,6 @@ namespace Charge
 
 variable {O : Orchard v} (Q : Charge O)
 
-def pay (r : O.Term → ℝ) (U : O.Term) : ℝ := (∑ i, Q.c i * r (U ⊓ Q.cut i)) + Q.b * r U
-
 def Fresh (i : O.Stage) : Prop := ∀ j, O.Fresh i (Q.cut j)
 
 def Named (P : O.Path) : Prop := ∀ j, P.Named (Q.cut j)

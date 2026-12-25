@@ -221,16 +221,10 @@ def adds : c.toDesk.Adds d.toDesk c.incl.anc R α where
   split := j.split
 
 include j in
-theorem fresh : c.Fresh α := j.adds.sep
-
-include j in
 theorem colors_left : c.colors = t.left.pin.trans d.colors := by
   ext k
   change c.paint _ = d.paint (d.incl.pin (t.left.pin k))
   rw [← j.pin_incl k, j.paint_eq]
-
-include j in
-theorem sep : Sep c.colors α := fun _ _ => j.fresh _ _
 
 end PinSplit.Pair
 

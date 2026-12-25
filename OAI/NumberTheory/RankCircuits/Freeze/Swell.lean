@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Safe
-public import OAI.NumberTheory.RankCircuits.HGridArray2
+public import OAI.NumberTheory.RankCircuits.HGridArray
 
 @[expose] public section
 noncomputable section

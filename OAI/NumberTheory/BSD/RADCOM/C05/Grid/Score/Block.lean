@@ -43,9 +43,6 @@ theorem ext {U V : Block} (a : U.a = V.a) (b : U.b = V.b) (x : U.x = V.x) : U = 
   rw [← U.eta, a, b, x, V.eta]
 
 @[simp]
-theorem zero_x : (0 : Block).x = 0 := rfl
-
-@[simp]
 theorem add_a : (U + V).a = U.a + V.a := add_add_add_comm ..
 @[simp]
 theorem add_b : (U + V).b = U.b + V.b := add_add_add_comm ..
@@ -65,7 +62,6 @@ theorem det_smul (t : ℝ) : (t • U).det = t ^ 2 * U.det := by
 
 variable {U V} {m n : ℝ}
 
-theorem In.a (h : U.In S) : U.a ∈ S := S.add_mem (h _) (h _)
 theorem In.x (h : U.In S) : U.x ∈ S := h _
 
 theorem In.add (h : U.In S) (k : V.In S) : (U + V).In S := fun i => S.add_mem (h i) (k i)

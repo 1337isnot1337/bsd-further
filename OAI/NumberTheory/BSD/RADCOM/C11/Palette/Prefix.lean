@@ -21,11 +21,6 @@ open Sheet Coh MeasureTheory
 
 variable {D : Coh} [D.Here] {Q : D.G.Ob} {s : D.G.Slice} {d d' : Deg D.G.Cut ℝ}
 
-omit [D.Here] in
-private theorem ae_diff {a : Deg D.G.Cut ℝ} (h : a.ClosedLaw)
-    : ∀ᵐ t : ℝ, DifferentiableAt ℝ a.H t :=
-  ae_iff.mpr ((countable_not_diff h.convexOn_H).measure_zero volume)
-
 private theorem ae_opt
     {A B : D.C.Ob} {b : Deg D.G.Cut ℝ}
     (hs : d.Sliced s d') (ha : D.Shadowing Q A B d.Reg) (hb : (D.D B).Sliced (Q.whole * s) b)
@@ -46,7 +41,8 @@ private theorem ae_opt
   have g := (hb.good GB.closedLaw).closedLaw
   have el : (Q.whole * s).lo = Q.full * s.lo := hs.valid.lo_whole_mul Q
   have eu : (Q.whole * s).hi = Q.full * s.hi := by rw [Slice.hi_mul, Ob.hi_whole]
-  filter_upwards [ae_diff ga.closedLaw, ae_diff gb.closedLaw, ae_diff g] with t da db diff
+  filter_upwards [ga.feasible.ae_differentiableAt_H,
+    gb.feasible.ae_differentiableAt_H, g.ae_differentiableAt_H] with t da db diff
   refine ⟨
     (ga.closedLaw.differentiableAt_H_iff.mp da).symm,
     (g.differentiableAt_H_iff.mp diff).symm,

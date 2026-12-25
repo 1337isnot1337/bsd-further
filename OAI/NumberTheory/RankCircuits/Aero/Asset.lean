@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Device
-public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Movement
+public import OAI.NumberTheory.RankCircuits.QPrice.Movement
 public import OAI.NumberTheory.RankCircuits.QPrice.Operations
 public import OAI.NumberTheory.RankCircuits.QPrice.Nonarch
 

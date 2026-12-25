@@ -43,7 +43,6 @@ def row : Φ.Link :=
 def col : F.UPLink :=
   ⟨fun _ => w.mid, y.tgt, w.fits, w.colDom, w.colIso, w.colOn, w.colIsIso⟩
 
-@[simp] theorem src_row : w.row.src = y.src := rfl
 @[simp] theorem tgt_row : w.row.tgt = w.mid := rfl
 @[simp] theorem src_col : w.col.src = (fun _ => w.mid) := rfl
 @[simp] theorem tgt_col : w.col.tgt = y.tgt := rfl

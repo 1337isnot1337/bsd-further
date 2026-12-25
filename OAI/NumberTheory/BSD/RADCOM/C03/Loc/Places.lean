@@ -42,10 +42,6 @@ theorem places_id (v : W.Place) : (id W).Places v v := ⟨fun _ => rfl⟩
 
 namespace Places
 
-theorem comp (q : G.Places w z) (p : F.Places v w) :
-    (G.comp F).Places v z where
-  line t := by rw [comp_c_ob, p.line, q.line]
-
 variable (p : F.Places v w)
 include p
 
@@ -126,22 +122,10 @@ theorem winSpec_reg {l u} (e : l ≤ u) (x : W.Reg A X) :
   unfold Place.winSpec
   rw [p.shiftCut, p.spec_reg (sub_nonneg.mpr e) x]
 
-theorem bound {l u} (b : v.Bound l u A B) :
-    w.Bound l u (F.c.ob A) (F.c.ob B) where
-  le := b.le
-  bundle := F.bundle b.bundle
-  lo := p.shift l A ▸ F.below b.lo
-  hi := p.shift u A ▸ F.below b.hi
-
 theorem latticeOf {l u U} (e : U ≤ (v.win l u A).full) :
     F.c.ob (v.latticeOf l u A U) = w.latticeOf l u (F.c.ob A) (F.c.cut U) := by
   unfold Place.latticeOf
   rwₒ [F.c.ob_subT, F.c.cut_comapT, p.shift, p.winProj]
-
-theorem val (A B) :
-    w.val (F.c.ob A) (F.c.ob B) = v.val A B := by
-  unfold Place.val
-  rw [F.d, F.d, p.weight]
 
 end Places
 

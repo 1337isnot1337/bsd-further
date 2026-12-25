@@ -58,7 +58,6 @@ def link (X : Z.G.Ob) : L.g.UPLink where
   iso_on := by rw [← D.law.src, ← D.law.tgt]; exact (D.l X).iso_on
   isIso := (D.l X).isIso
 
-@[simp] theorem src_link (X) : (D.link X).src = fun i => (F i).g.ob X := rfl
 @[simp] theorem tgt_link (X) : (D.link X).tgt = D.g.ob X := rfl
 
 theorem l_eq_link : D.l = D.link :=
@@ -85,8 +84,6 @@ def blink {A} (h : Z.Bundle A) : L.BLink where
   g := D.link (Z.η.ob A)
   pass := D.l_eq_link ▸ D.passes h
 
-@[simp] theorem src_blink {A} (h : Z.Bundle A) : (D.blink h).src = fun i => (F i).c.ob A := rfl
-@[simp] theorem tgt_blink {A} (h : Z.Bundle A) : (D.blink h).tgt = D.c.ob A := rfl
 @[simp] theorem g_blink {A} (h : Z.Bundle A) : (D.blink h).g = D.link (Z.η.ob A) := rfl
 
 theorem blink_arr {A B f} (ha : Z.Bundle A) (hb : Z.Bundle B) (hf : f :ₒ A ⟶ B) :
@@ -96,13 +93,6 @@ theorem blink_arr {A B f} (ha : Z.Bundle A) (hb : Z.Bundle B) (hf : f :ₒ A ⟶
   eta := by
     simp only [g_blink, Coh.Map.eta_arr]
     exact D.link_arr (Z.η.arr_on hf)
-
-@[simp] theorem link_zero : D.link 0 = 0 := by
-  have hs : (D.link 0).src = (0 : L.g.UPLink).src := funext fun i => (F i).g.ob_zero
-  apply Sheet.Map.UPLink.ext_link hs
-  rw [Sheet.Map.UPLink.toLink_zero]
-  apply Sheet.Map.Link.eq_zero _ D.g.ob_zero
-  rw [Sheet.Map.UPLink.src_toLink, hs, Sheet.Map.UPLink.src_zero, UP.ob_zero]
 
 @[simp] theorem blink_one : D.blink Z.bundle_one = 1 :=
   BLink.ext (funext fun i => (F i).c.ob_one) D.c.ob_one (by simp [Z.η.ob_one])

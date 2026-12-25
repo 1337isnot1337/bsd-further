@@ -69,8 +69,6 @@ def refl (P : Pins I) : PinEmb P P := ⟨.refl _, .refl _, by simp⟩
 
 @[simp]
 theorem refl_anc (P : Pins I) : (refl P).anc = .refl _ := rfl
-@[simp]
-theorem refl_pin (P : Pins I) : (refl P).pin = .refl _ := rfl
 
 /-- A pin-bijective embedding is free. -/
 theorem free_of_surjective (e : PinEmb P P') (h : Function.Surjective e.pin) : e.Free := by
@@ -106,9 +104,6 @@ theorem trans_assoc [Finite I''] (e : PinEmb P P') (f : PinEmb P' P'') (g : PinE
 
 @[simp]
 theorem trans_anc (e : PinEmb P P') (f : PinEmb P' P'') : (e.trans f).anc = e.anc.trans f.anc := rfl
-
-@[simp]
-theorem trans_pin (e : PinEmb P P') (f : PinEmb P' P'') : (e.trans f).pin = e.pin.trans f.pin := rfl
 
 theorem Free.trans {e : PinEmb P P'} {f : PinEmb P' P''} (he : e.Free) (hf : f.Free)
     : (e.trans f).Free := by

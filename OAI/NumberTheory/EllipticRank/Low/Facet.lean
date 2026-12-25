@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Low
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA OAI.NumberTheory.RankCircuits.Growth
 open OAI.NumberTheory.RankCircuits.HX
-set_option synthInstance.maxSize 4096
 
 open Obj Cable
 namespace Booth
@@ -31,9 +30,6 @@ def space (b : Booth) := ((b.Q.H.zoneSpace.prod b.Q.H.zoneSpace).prod
 instance : Law (b.Facet p a X) (space b) :=
   Law.pull (β := Σ z : Band b.Q.H (core a) × Band b.H a, X ≃ₕ z.1.obj)
     (fun h => ⟨(h.high,h.low),h.plate⟩)
-
-instance : AllLegal (b.Facet p a X) := ⟨fun h I =>
-  ⟨⟨legal_all h.high I,legal_all h.low I⟩,legal_all h.plate I⟩⟩
 
 @[legal] theorem legal_mk : Legal (@mk b) := by
   legal_intro I p hp a ha X hX u hu v hv k hk F hF

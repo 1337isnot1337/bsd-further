@@ -294,18 +294,4 @@ theorem Valid.add_mark (h : k.Valid s rw A) (g : k.Allows s H) : k.Valid s rw (A
 theorem Mono.allows (hs : k.Mono true s) (h : (WallDom.rat s).Valid H) : k.Allows s H :=
   ⟨h.1, h.2, fun _ _ nz => hs (h.1.cols nz)⟩
 
-@[simp]
-theorem valid_empty : k.Valid ∅ rw A ↔ A = 0 := by
-  constructor
-  · intro h
-    apply HMat.ext_apply
-    intro i j
-    change A i j = 0
-    exact h.on.rows.eq_zero (by simp) j
-  · rintro rfl; exact .zero
-
-@[simp]
-theorem allows_empty : k.Allows ∅ H ↔ H = 0 :=
-  ⟨fun h => valid_empty.mp (h.valid false), by rintro rfl; exact .zero⟩
-
 end OAI.NumberTheory.BSD.RADCOM.C05.Kinds

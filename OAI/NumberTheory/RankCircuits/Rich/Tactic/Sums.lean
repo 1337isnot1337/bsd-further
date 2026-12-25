@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.RSum
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -34,17 +33,6 @@ theorem UnderBox.onExtend {P} (hf : UnderBox D f P)
   hf _ _ h.index_internal _ h.boxed_slot
 
 namespace RichRules
-
-@[rich] theorem reval_global (hD : IsInternal D) (hμ : Boxed μ)
-    (hf : UnderBox D f (fun _ => Global)) :
-    Global (fun i => reval (μ i) (f i)) := by
-  obtain ⟨D,rfl⟩ := hD
-  obtain ⟨c,u,rfl⟩ := hμ.sections
-  let hD := isInternal_arr D
-  obtain ⟨r,hr⟩ := hf.onExtend hD
-  refine Global.of_approx (fun i => heval (u.sec c i) (fun k => r (hD.pair i k)))
-    (fun i => reval_approx _ (by legal) (fun k => ?_))
-  simpa only [hD.apply_pair f] using hr (hD.pair i k)
 
 /-- Measure integration for a varying family of domains. Summand as
 reward on the extended context gives a family of menus compatible

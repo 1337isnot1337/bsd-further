@@ -41,7 +41,6 @@ instance : CompleteLattice (WProd L w) := inferInstanceAs (CompleteLattice (∀ 
 lemma le_iff (x y : WProd L w) : x ≤ y ↔ ∀ i, x i ≤ y i := Iff.rfl
 
 @[simp] lemma bot_apply (i : ι) : (⊥ : WProd L w) i = ⊥ := rfl
-@[simp] lemma top_apply (i : ι) : (⊤ : WProd L w) i = ⊤ := rfl
 
 @[simp] lemma inf_apply (x y : WProd L w) (i : ι) : (x ⊓ y) i = x i ⊓ y i := rfl
 @[simp] lemma sup_apply (x y : WProd L w) (i : ι) : (x ⊔ y) i = x i ⊔ y i := rfl

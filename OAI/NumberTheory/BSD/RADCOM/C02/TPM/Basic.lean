@@ -91,8 +91,6 @@ lemma core_dist (x y : ℝ) :
     WithLp.prod_dist_eq_of_L2]
   simp [Scene.xy, Real.sqrt_sq dist_nonneg]
 
-@[simp] lemma state_t : p.state.t = (t : ℕ) := rfl
-
 end Panel
 
 variable [NumberField K] {B : Board D K} {u : Ultrafilter ℕ+}

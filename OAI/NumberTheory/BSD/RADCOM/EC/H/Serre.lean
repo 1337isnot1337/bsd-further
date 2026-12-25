@@ -13,7 +13,6 @@ of any bundle have vanishing positive cohomology.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 

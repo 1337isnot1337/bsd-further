@@ -71,13 +71,9 @@ private theorem pack
     apply mul_le_mul_of_nonneg_left _ hc
     rw [← hT.measureReal_preimage (hs i).nullMeasurableSet]
     exact measureReal_mono (Set.iUnion_subset fun j => by simpa [j.property] using sub j)
-  let packAll : ((i : I) × tickets m c (block i)) ↪ tickets m c S := ⟨
-    fun t => ⟨t.1, (packs t.1).some t.2⟩,
-    by
-      rintro ⟨i, x⟩ ⟨j, y⟩ e
-      obtain ⟨rfl, he⟩ := Sigma.mk.inj_iff.mp e
-      exact Sigma.mk.inj_iff.mpr ⟨rfl, heq_of_eq ((packs i).some.injective (eq_of_heq he))⟩
-  ⟩
+  -- Pack each fiber `p⁻¹ i` into the tickets of `S i`, fiberwise.
+  let packAll : ((i : I) × tickets m c (block i)) ↪ tickets m c S :=
+    Function.Embedding.sigmaMap (Function.Embedding.refl I) fun i => (packs i).some
   let forget : ((i : I) × tickets m c (block i)) → tickets m c B := fun t => ⟨t.2.1.val, t.2.2⟩
   let lift : tickets m c B ↪ ((i : I) × tickets m c (block i)) :=
     ⟨fun t => ⟨p t.1, ⟨t.1, rfl⟩, t.2⟩, fun _ _ e => congrArg forget e⟩

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.G.TailSupport
 public import OAI.NumberTheory.HeckeWeil.AR.Calibrate
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

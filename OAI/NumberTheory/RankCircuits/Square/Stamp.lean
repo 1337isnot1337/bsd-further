@@ -31,7 +31,6 @@ abbrev HB := Hy Band
 @[internal] def HB.b (I : HB) : ℝˢ := ★(I.b)
 @[internal] def HB.ell (I : HB) : ℝˢ := ★(I.ell)
 
-instance : Membership ℝˢ HB := ⟨fun I x => ★(x ∈ I)⟩
 instance : HasSubset HB := ⟨fun I J => ★(I ⊆ J)⟩
 
 @[internal] def HB.mk (a b : ℝˢ) (ha : 0 < a) (hab : a < b) : HB := ★(Band.mk a b ha hab)

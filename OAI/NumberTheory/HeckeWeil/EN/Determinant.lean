@@ -5,7 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.EN.EmArithmetic
 public import OAI.NumberTheory.HeckeWeil.AR.Angle
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

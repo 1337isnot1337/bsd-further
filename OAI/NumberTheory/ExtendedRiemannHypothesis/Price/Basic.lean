@@ -7,8 +7,8 @@ public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 /-!
 # Elementary price operations
 
-Basic reasoning with prices that does not need the direct sum law.
-In particular, variable reindexing and n-ary tensor products.
+Reindexing variables and forming n-ary tensor products only use the core
+price laws. Restriction of scalars also transports the direct sum law.
 -/
 
 @[expose] public section
@@ -41,11 +41,6 @@ variable [Fintype Y] {c d : ℝ} {f : Y → K}
 @[simp] lemma true_iff : ColumnBound v true c f ↔ ∀ y, v (f y) ≤ c := Iff.rfl
 
 @[simp] lemma false_iff : ColumnBound v false c f ↔ ∑ y, v (f y) ≤ c := Iff.rfl
-
-lemma mono (h : ColumnBound v na c f) (hle : c ≤ d) : ColumnBound v na d f := by
-  cases na with
-  | false => exact false_iff.mpr ((false_iff.mp h).trans hle)
-  | true => exact true_iff.mpr fun y => (true_iff.mp h y).trans hle
 
 lemma of_sum (h : ∑ y, v (f y) ≤ c) : ColumnBound v na c f := by
   cases na with
@@ -396,4 +391,37 @@ lemma real_nonneg (P : FlexPrice S (trivAV K)) (L : Layout S X) (T) :
 end
 
 end FlexPrice
+
+section Restrict
+
+variable {A : Type} [Field A] {W : Finset S → ℝ} {v : AbsoluteValue A ℝ} {w : AbsoluteValue K ℝ}
+
+/-- Price a tensor over `K` by applying the embedding to each entry and pricing
+the result over `A`. Preservation of absolute values transports the column bounds.
+Injectivity preserves the support of each tensor, so a block decomposition
+over `K` remains a block decomposition over `A` with the same widths. -/
+def Price.restrict (P : Price W v) (i : K →+* A) (h : ∀ x, v (i x) = w x) : Price W w where
+  width_nonneg := P.width_nonneg
+  width_singleton := P.width_singleton
+  val L T := P.val L (i ∘ T)
+  ultra x y := by
+    simp only [← h, map_add]
+    exact P.ultra _ _
+  val_eq_bot := by simp [P.val_eq_bot, funext_iff]
+  val_tmul L M T U := by
+    rw [show i ∘ tmul T U = tmul (i ∘ T) (i ∘ U) from funext fun _ => map_mul i _ _, P.val_tmul]
+  val_smul L c T := by
+    rw [show i ∘ (c • T) = i c • (i ∘ T) from funext fun _ => map_mul i _ _, P.toPriceCore.val_smul, h]
+  mono_kernel hf hi hTU :=
+    P.mono_kernel (hf.hom i) (fun x y => (h _).le.trans (hi x y))
+      (by simp [hTU])
+  direct := by
+    intro X I _ _ s L T hs hL hT
+    rw [show i ∘ (∑ j, T j) = ∑ j, i ∘ T j from funext (by simp)]
+    apply P.direct hs hL
+    intro a ha j k x y e hx hy
+    exact hT a ha j k x y e (by simpa using hx) (by simpa using hy)
+
+end Restrict
+
 end OAI.NumberTheory.ExtendedRiemannHypothesis

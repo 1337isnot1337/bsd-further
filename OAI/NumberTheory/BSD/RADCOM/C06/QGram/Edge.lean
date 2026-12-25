@@ -42,7 +42,6 @@ def rev : Edge := ⟨e.b, e.a, star e.q, e.ne.symm, by rw [norm_star, e.unit]⟩
 @[simp] lemma rev_a : e.rev.a = e.b := rfl
 @[simp] lemma rev_b : e.rev.b = e.a := rfl
 @[simp] lemma rev_q : e.rev.q = star e.q := rfl
-@[simp] lemma rev_rev : e.rev.rev = e := by ext1 <;> simp
 @[simp] lemma rev_supp : e.rev.supp = e.supp := by ext; simp [supp, or_comm]
 
 /--
@@ -57,11 +56,6 @@ lemma reads_rev : e.Reads e.rev := .inr rfl
 variable {e f : Edge}
 
 lemma Reads.supp (h : e.Reads f) : f.supp = e.supp := by rcases h with rfl | rfl <;> simp
-lemma Reads.rev (h : e.Reads f) : e.Reads f.rev := by
-  rcases h with rfl | rfl
-  · exact reads_rev _
-  rw [rev_rev]
-  exact reads_self _
 
 end Edge
 

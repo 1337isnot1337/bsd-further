@@ -41,10 +41,6 @@ namespace Net
 
 @[simp]
 theorem grid_frame : (n.frame p i).toGrid = n.toGrid := rfl
-@[simp]
-theorem y_frame : (n.frame p i).y = n.y i := rfl
-@[simp]
-theorem z_frame : (n.frame p i).z = fun g => n.z (p.j i) (p.tag i g) := rfl
 
 variable [Lattice L]
 
@@ -56,14 +52,9 @@ variable [InfSet L]
 @[simp]
 theorem atom_cone : n.atom B p (.cone t) = n.cone B p t := rfl
 @[simp]
-theorem atom_box : n.atom B p (.box A) = n.box A := rfl
-@[simp]
 theorem event_cone : n.event B p (.cone t) = n.cone B p t := rfl
 @[simp]
 theorem event_box : n.event B p (.box A) = n.box A := rfl
-@[simp]
-theorem event_coneConst {a b : ℝ} : n.event B p (.coneConst s a b) = n.cone B p (.const s a b) :=
-  rfl
 
 /-- Bridge from net cone on a singleton to single-pair cone. -/
 theorem cone_singleton (n : Net Λ L) (p : Pairing Λ) (i : ℕ) (hp : P.Valid B.band)

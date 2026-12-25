@@ -289,9 +289,6 @@ def renRLinear (g : κ → δ) : QMat ι κ →ₗ[ℝ] QMat ι δ where
   map_smul' _ _ := renR_smul ..
 
 @[simp]
-theorem renRLinear_apply (g : κ → δ) (A : QMat ι κ) : renRLinear g A = A.renR g := rfl
-
-@[simp]
 theorem renR_zero (g : κ → δ) : (0 : QMat ι κ).renR g = 0 := map_zero (renRLinear (ι := ι) g)
 
 @[simp]
@@ -304,9 +301,6 @@ def renLLinear (f : ι → γ) : QMat ι κ →ₗ[ℝ] QMat γ κ where
   map_smul' _ _ := renL_smul ..
 
 @[simp]
-theorem renLLinear_apply (f : ι → γ) (A : QMat ι κ) : renLLinear f A = A.renL f := rfl
-
-@[simp]
 theorem renL_zero (f : ι → γ) : (0 : QMat ι κ).renL f = 0 := map_zero (renLLinear (κ := κ) f)
 
 def renLinear (f : ι → γ) (g : κ → δ) : QMat ι κ →ₗ[ℝ] QMat γ δ where
@@ -315,24 +309,7 @@ def renLinear (f : ι → γ) (g : κ → δ) : QMat ι κ →ₗ[ℝ] QMat γ �
   map_smul' _ _ := ren_smul ..
 
 @[simp]
-theorem renLinear_apply (f : ι → γ) (g : κ → δ) (A : QMat ι κ) : renLinear f g A = A.ren f g := rfl
-
-@[simp]
 theorem ren_zero (f : ι → γ) (g : κ → δ) : (0 : QMat ι κ).ren f g = 0 := map_zero (renLinear f g)
-
-@[simp]
-theorem ren_neg (A : QMat ι κ) (f : ι → γ) (g : κ → δ) : (-A).ren f g = - A.ren f g :=
-  map_neg (renLinear f g) A
-
-@[simp]
-theorem ren_sub (A B : QMat ι κ) (f : ι → γ) (g : κ → δ)
-    : (A - B).ren f g = A.ren f g - B.ren f g :=
-  map_sub (renLinear f g) A B
-
-@[simp]
-theorem ren_rat_smul (q : ℚ) (A : QMat ι κ) (f : ι → γ) (g : κ → δ)
-    : (q • A).ren f g = q • A.ren f g :=
-  map_rat_smul (renLinear f g) q A
 
 @[simp]
 theorem ren_sum {α : Type*} (s : Finset α) (A : α → QMat ι κ) (f : ι → γ) (g : κ → δ)

@@ -99,7 +99,6 @@ lemma IsInterval.cutSize_le {W : Coh} {A B} (h : W.IsInterval A B) :
   exact (W.cutSize_epi hf h'f.epi).trans <|
     (W.cutSize_epi (W.proj_on (W.pre A x) y) (by wt)).trans (W.cutSize_pre ..)
 
-
 variable {k : Cardinal.{1}}
 
 /-- Weight shortcut if isomorphism-class cover with bounded cut lattices. -/
@@ -187,22 +186,6 @@ lemma Spans.interval_of_cover (h : R.Spans)
     (i := (f ⊚ f') ⊚ i) (by wt) (by wt) ?_ hp ep⟩
   rw [Arr.im_comp]
   exact si.map_of_iso hm him
-
-lemma Spans.interval (h : R.Spans) (s : ∀ a, R.Link a)
-    {B} (b : W.Bundle B) :
-    ∃ a, W.IsInterval (R.bun (s a)) B :=
-  h.interval_of_cover _ (fun a => ⟨s a,a,(R.bun (s a)).id, by wt, by wt⟩) b
-
-/-- To check a property on bundles. Can choose links. -/
-lemma Spans.induction (h : R.Spans) (s : ∀ a, R.Link a)
-    (Q : W.C.Ob → Prop)
-    (base : ∀ a, Q (R.bun (s a)))
-    (pre : ∀ ⦃A x⦄, W.Reg A x → Q A → Q (W.pre A x))
-    (post : ∀ ⦃A x⦄, W.Reg A x → Q A → Q (W.post A x))
-    (iso : ∀ ⦃A B f⦄, W.Bundle A → (f :ₒ A ⟶ B) → f.Iso → Q A → Q B)
-    {B} (b : W.Bundle B) : Q B := by
-  obtain ⟨a,x,y,hx,hy,f,hf,h'f⟩ := h.interval s b
-  exact iso hy.bundle_post hf h'f (post hy (pre hx (base a)))
 
 open Cardinal hiding mk
 

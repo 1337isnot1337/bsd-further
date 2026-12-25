@@ -52,9 +52,6 @@ instance (priority := low) (s : ℝˢ) (m : G.R) :
 instance (s : ℝˢ) : SmallMass S s 1 True where
   elim _ h := by rw [← h]; rtrop
 
-instance (m : G.R) : SmallMass S G.v m True where
-  elim _ _ := by rtrop
-
 instance (s : Scale) (m : G.R) {I : Obj} (μ : HMeasure I) [HMeasure.SlimSupport μ]
     [G.ModMass μ] [s.ModMass μ] :
     SmallMass (reval μ) s.v m True where

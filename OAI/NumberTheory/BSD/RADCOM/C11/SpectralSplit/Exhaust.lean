@@ -70,7 +70,7 @@ private lemma clean_of_diff (h : d.Full) (hc : ContinuousOn d.deg {x | d.Reg x})
     (hd : ∀ {t}, DifferentiableAt ℝ d.H t →
       ∀ {x y}, d.Reg x → d.Reg y → x ≤ y → cleanScore d t x y) : Clean d := by
   intro t
-  obtain ⟨u, -, hu, tu⟩ := (dense_diff h.feasible.convexOn_H).exists_seq_strictMono_tendsto t
+  obtain ⟨u, -, hu, tu⟩ := h.feasible.dense_differentiableAt_H.exists_seq_strictMono_tendsto t
   have t' := (h.hi_left t).comp (tendsto_nhdsWithin_iff.mpr ⟨tu, .of_forall fun i => (hu i).1⟩)
   have hs {x y} (hx : d.Reg x) (hy : d.Reg y) (hxy : x ≤ y) : cleanScore d t x y :=
     clean_score_limit h hc tu hx hy (fun _ => hx) (fun _ => hy) (fun _ => h.hi_reg _)

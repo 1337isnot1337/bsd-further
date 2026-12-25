@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Shuttle.Send
 
@@ -5,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Shuttle.Send
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open OAI.NumberTheory.RankCircuits NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 attribute [local implicit_reducible] Knobs.prod Knobs.pi
 variable {z : Input} {r : Zoom z} {m : Mill z} {M : Mill r.high}
@@ -104,8 +104,6 @@ theorem run_comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) :
   Hom.graph_injective (p.send_after q k _ _)
 
 @[simp] theorem run_id : p.run p (Hom.id _) = Hom.id _ := (Knot.id _).run
-
-@[simp] theorem run_zero : p.run q 0 = 0 := (Knot.zero ..).run
 
 @[simp] theorem run_fst : (p.prod q).run p (Hom.fst _ _) = Hom.fst _ _ :=
   (Knot.fst ..).run

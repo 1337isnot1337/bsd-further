@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Profile
 
 variable {G : QGroup} {P Q R S : Profile G}
 
-
 /-- Open strict hypograph allowing negative heights. -/
 lemma Lsc.isOpen_under (h : P.Lsc) :
     IsOpen {p : Z G × ℝ | p.2 < P p.1} := by
@@ -50,8 +49,6 @@ lemma le (h : P ≪ₚ Q) : P ≤ Q := hypo_subset_iff.mp (subset_closure.trans 
 
 lemma trans_le (h : P ≪ₚ Q) (hle : Q ≤ R) : P ≪ₚ R :=
   Set.Subset.trans h (hypo_mono hle)
-
-lemma trans (h : P ≪ₚ Q) (h' : Q ≪ₚ R) : P ≪ₚ R := h.trans_le h'.le
 
 lemma sup_left (h : P ≪ₚ R) (h' : Q ≪ₚ R) : P ⊔ Q ≪ₚ R := by
   rw [CompactlyBelow, hypo_sup, closure_union]

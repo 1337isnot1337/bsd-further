@@ -8,10 +8,8 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Caravan
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Assembly.Cab
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} {p : HPrime} {X : z.main.H.Obj}
 

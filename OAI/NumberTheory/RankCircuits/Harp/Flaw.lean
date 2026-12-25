@@ -9,12 +9,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Leash
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 
 namespace Harp
 
@@ -52,9 +50,6 @@ variable (P : Pool E I)
 
 @[internal] def accent (v : Slant I) : Book E I :=
   opack fun i => syllable E v i * tiltLine (P.root i)
-
-@[simp] theorem accent_apply (v i) : P.accent v i = syllable E v i * tiltLine (P.root i) := by
-  standardize; rfl
 
 end Pool
 end Harp

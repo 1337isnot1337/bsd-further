@@ -26,11 +26,6 @@ theorem diag_apply_same (d : ι → ℍ) (i) : diag d i i = d i := by
   simp [diag_apply]
 
 @[simp]
-theorem diag_zero : diag (0 : ι → ℍ) = 0 := by
-  classical
-  exact ext (by simp [diag_apply])
-
-@[simp]
 theorem diag_one : diag (1 : ι → ℍ) = 1 := by
   classical
   exact ext (by simp [diag_apply, one_apply])
@@ -121,9 +116,6 @@ def diagL : (ι → ℝ) →L[ℝ] HMat ι where
     rw [Algebra.smul_def]
     rfl
   cont := continuous_diag
-
-@[simp]
-theorem diagL_apply (A : (ι → ℝ)) : diagL A = diag A := rfl
 
 @[simp]
 theorem diag_zero : diag (0 : (ι → ℝ)) = 0 := map_zero diagL
@@ -231,26 +223,6 @@ theorem diagOn_apply [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i j)
 theorem diagonal_diagOn [DecidableEq ι] (s : Finset ι) (d : ι → ℝ) (i)
     : (diagOn s d).diagonal i = if i ∈ s then d i else 0 := by
   by_cases hi : i ∈ s <;> simp [diagonal, diagOn_apply, hi]
-
-section
-variable (s : Finset ι)
-
-def diagOnL : (ι → ℝ) →L[ℝ] HMat ι where
-  toFun := diagOn s
-  map_add' d e := by
-    change (diag ((fun i : s => d i) + (fun i : s => e i))).pull _ = _
-    rw [diag_add, add_pull]
-    rfl
-  map_smul' t d := by
-    change (diag (t • (fun i : s => d i))).pull _ = _
-    rw [diag_smul, smul_pull]
-    rfl
-  cont := by unfold diagOn; fun_prop
-
-@[simp]
-theorem diagOnL_apply (A : (ι → ℝ)) : diagOnL s A = diagOn s A := rfl
-
-end
 
 theorem posDefOn_diagOn {s : Finset ι} {d : ι → ℝ}
     : (diagOn s d).PosDefOn s ↔ ∀ i ∈ s, 0 < d i := by

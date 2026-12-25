@@ -50,9 +50,6 @@ theorem independent_add
 
 namespace Independent
 
-@[simp]
-theorem zero : (0 : Slot k).Independent := Shape.dim_zero
-
 theorem dim (h : L.Independent) : L.shape.dim = L.size := h
 
 theorem left (h : (L + R).Independent) : L.Independent := (independent_add.mp h).1
@@ -103,8 +100,6 @@ theorem symm (h : L.Same R) : R.Same L := ⟨h.shape.symm, h.pair.symm, h.size.s
 
 theorem trans (h : L.Same R) (g : R.Same R') : L.Same R' :=
   ⟨h.shape.trans g.shape, h.pair.trans g.pair, h.size.trans g.size⟩
-
-instance : Trans (Same (k := k)) Same Same := ⟨trans⟩
 
 theorem add (h : L.Same R) (g : L'.Same R') : (L + L').Same (R + R') := ⟨
   h.shape.add g.shape,

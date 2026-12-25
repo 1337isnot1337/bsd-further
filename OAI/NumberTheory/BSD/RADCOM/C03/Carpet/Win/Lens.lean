@@ -164,9 +164,6 @@ def raw (A) := (T.Q.dyed (T.Q.row L.s A)).shift (-L.price)
 lemma full_raw (A) : (L.raw A).Full :=
   (T.Q.full_dyed _).shift _
 
-@[simp] lemma reg_raw (x : T.Q.Cut (H*A)) :
-    (L.raw A).Reg x ↔ T.Q.Reg x := Iff.rfl
-
 lemma raw_deg (x : T.Q.Cut (H*A)) :
     (L.raw A).deg x = T.Q.deg x + (T.Q.row L.s A).val x - L.price * len x := by
   rw [sub_eq_add_neg, ← neg_mul]
@@ -181,8 +178,6 @@ lemma raw_right {x} (hx : T.Q.SharpCut (H := H) x) (A) :
 def D (A) : Deg (L.Cut A) ℝ where
   Reg x := T.Q.Reg x.val
   deg x := L.width⁻¹ * ((L.raw A).deg x.val - (L.raw A).deg (T.Q.right L.a A))
-
-@[simp] lemma reg (x : L.Cut A) : (L.D A).Reg x ↔ T.Q.Reg x.val := Iff.rfl
 
 lemma deg (x : L.Cut A) :
     (L.D A).deg x =

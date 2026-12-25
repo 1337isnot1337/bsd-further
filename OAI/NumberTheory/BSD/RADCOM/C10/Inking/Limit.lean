@@ -70,7 +70,6 @@ end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Filter
 
-set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 

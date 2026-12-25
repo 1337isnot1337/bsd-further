@@ -159,9 +159,6 @@ abbrev finite {X : Type} [Finite X] (L : Layout S X) (w : X → ℝ) (hw : L.IsS
   good _ := ⟨L, rfl⟩
   exhaust x := .of_forall fun _ => ⟨x, rfl⟩
 
-abbrev pure (a : A) : Flight S A :=
-  finite (.subsingle S Unit) (fun _ => 0) (.const _ _) (fun _ => a)
-
 abbrev atom {X : Type} [Finite X] (s : S) (w : X → ℝ) (f : X → A) : Flight S A :=
   finite (.atom s X) w (Layout.isScore_atom s w) f
 

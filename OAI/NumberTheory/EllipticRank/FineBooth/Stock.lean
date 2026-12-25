@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 
 open NSA Growth ScaleSeq Arena Square HX HX.Obj VF Film Tunnel
 
-set_option synthInstance.maxSize 4096
 variable {z : Archive}
 
 def Oiled (x : z.High.Pt) (cost : ℝ) :=

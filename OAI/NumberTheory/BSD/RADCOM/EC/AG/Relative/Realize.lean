@@ -13,7 +13,6 @@ a bundle together with an isomorphism of families.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG

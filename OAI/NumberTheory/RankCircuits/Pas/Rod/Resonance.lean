@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Rod.Gear
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX Pas
-set_option synthInstance.maxSize 4096
 
 namespace Pas
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {z : G.R} {X Y : V.Flag} {s u v u' v' : V.Aut}

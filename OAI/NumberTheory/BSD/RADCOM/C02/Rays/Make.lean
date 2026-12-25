@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Wing
 # Making prescribed row-ledgers
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

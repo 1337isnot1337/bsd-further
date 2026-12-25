@@ -146,7 +146,6 @@ lemma isEmbedding_rat :
     exact congrFun (Rat.denseRange_cast.equalizer a.call_continuous b.call_continuous
       (funext (fun q ↦ congrArg Prod.fst (congrFun h q))))
 
-instance : SecondCountableTopology SLaw := isEmbedding_rat.secondCountableTopology
 instance : TopologicalSpace.MetrizableSpace SLaw := isEmbedding_rat.metrizableSpace
 
 lemma continuous_iff {X : Type*} [TopologicalSpace X] {f : X → SLaw} :

@@ -46,8 +46,6 @@ def symm : Track W V where
   sort := t.sort
   owe_zero h k := (t.owe_zero h k).symm
 
-@[simp] theorem symm_symm : t.symm.symm = t := rfl
-
 variable {t} {x x' : V.Pt} {y y' : W.Pt} {c c' : g.R}
 
 namespace Ticket

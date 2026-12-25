@@ -69,8 +69,6 @@ variable {κ : Type*}
 /-- Add phase at output (used if output M and unphased). -/
 def Move.lit (x : Move κ) : Move κ := ⟨x.edge, x.pin, x.pout.lit⟩
 
-@[simp] lemma Move.lit_mk (k : κ) (i o) : (mk k i o).lit = mk k i o.lit := rfl
-
 variable [Deck κ]
 
 lemma Move.turn_out {x : Mark κ} (h : tgt x = .M) (hp : x.pout.phased = false) :

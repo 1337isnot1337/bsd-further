@@ -97,11 +97,6 @@ lemma logBot_mul (a b : ℝ) : logBot (a * b) = logBot a + logBot b := by
   · simp [hb]
   simp [logBot, ha, hb, Real.log_mul ha hb]
 
-lemma logBot_prod {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
-    logBot (∏ i ∈ s, f i) = ∑ i ∈ s, logBot (f i) := by
-  classical
-  induction s using Finset.induction_on <;> simp_all [logBot_mul]
-
 /-! ## Scaling -/
 
 @[simp] lemma scaleBot_bot (a) : scaleBot a ⊥ = ⊥ := rfl

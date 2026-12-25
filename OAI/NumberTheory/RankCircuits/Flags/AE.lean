@@ -68,8 +68,6 @@ theorem ae_neBot_iff : (G.ae μ).NeBot ↔ 0 < G.res (mass μ) := by
   rw [ae_iff_legal (by legal)]
   simp
 
-instance (P : HDist I) : (G.ae (HDist.measure P)).NeBot := by simp [ae_neBot_iff]
-
 /-! ## Detecting almost equality -/
 
 theorem ae_tiny_of_nonneg {f : I → ℝˢ} (lf : Legal f) (p : ∀ i, 0 ≤ f i)

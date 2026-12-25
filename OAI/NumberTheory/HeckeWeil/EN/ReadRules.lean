@@ -11,7 +11,6 @@ inequalities using contraction under grading.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

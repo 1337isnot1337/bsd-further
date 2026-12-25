@@ -193,10 +193,8 @@ lemma dist (hx : Heads x a) (hy : Heads y b) :
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   rw [Real.dist_eq, ← sub_div, abs_div, abs_of_nonneg ht, ← add_div]
   refine div_le_div_of_nonneg_right ?_ ht
-  have hi := abs_le.mp (abs_dist_sub_le (x t) (a t) (b t))
-  have hj := abs_le.mp (abs_dist_sub_le (y t) (b t) (x t))
-  rw [dist_comm (y t) (x t), dist_comm (b t) (x t)] at hj
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
+  rw [abs_sub_comm, ← Real.dist_eq]
+  exact dist_dist_dist_le ..
 
 end Heads
 

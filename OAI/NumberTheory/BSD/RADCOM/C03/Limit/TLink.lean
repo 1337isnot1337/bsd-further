@@ -123,8 +123,6 @@ variable {L} [L.FractionLaws]
 
 namespace TLink
 
-instance : Zero L.TLink := ⟨⟨_, _, _, _, _, FractionLaws.zero⟩⟩
-
 instance : Mul L.TLink :=
   ⟨fun x y => ⟨_, _, _, _, _, FractionLaws.mul x y⟩⟩
 

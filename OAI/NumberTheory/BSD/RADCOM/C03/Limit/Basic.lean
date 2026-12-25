@@ -79,14 +79,6 @@ theorem host_src (h : a.g.Cut X Y) : ∀ᶠ i in U, (W i).Host (a.src i) (X i) :
 
 theorem host_tgt (h : a.g.Cut X Y) : V.Host a.tgt Y := h.eq ▸ a.host_cut X
 
-variable {a} in
-theorem Recover.congr (h : a.Recover X Y) (e : ∀ᶠ i in U, X i = X' i) : a.Recover X' Y := ⟨
-  h.cut.congr e,
-  h.reg,
-  (h.ev.and e).mono (fun _ ⟨hi, he⟩ => he ▸ hi),
-  h.lim.congr' (e.mono fun _ he => congrArg _ he)
-⟩
-
 variable [L.BundleLaws]
 
 theorem d : Tendsto (fun i => (W i).d (a.src i)) U (𝓝 (V.d a.tgt)) := BundleLaws.d a
@@ -168,15 +160,6 @@ theorem cut_restrict (A : ∀ i, (W i).C.Cut) : x.Cut (fun i => A i ⊓ (x.src i
 
 theorem cut_self (h : ∀ᶠ i in U, A i ≤ (x.src i).full) : x.Cut A (x.cut A) :=
   (x.cut_restrict A).congr (h.mono fun _ hi => inf_eq_left.mpr hi)
-
-variable {x} in
-theorem Cut.eq (h : x.Cut A B) : x.cut A = B := (x.cut_self h.host).unique h
-
-@[simp]
-theorem cut_bot : x.cut (fun _ => ⊥) = ⊥ := (Cut.bot x).eq
-
-@[simp]
-theorem cut_full : x.cut (fun i => (x.src i).full) = x.tgt.full := (Cut.full x).eq
 
 end TLink
 

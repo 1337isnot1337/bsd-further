@@ -77,8 +77,6 @@ end Monoid
 @[simp]
 theorem Ob.widen_one : (1 : (D).Ob).widen = 1 := rfl
 @[simp]
-theorem Arr.widen_one : (1 : (D).Arr).widen = 1 := rfl
-@[simp]
 theorem Ob.widen_mul (X : (D).Ob) (Y : (D).Ob) : (X * Y).widen = X.widen * Y.widen := rfl
 @[simp]
 theorem Arr.widen_mul (f : (D).Arr) (g : (D).Arr) : (f * g).widen = f.widen * g.widen := rfl
@@ -88,12 +86,6 @@ theorem Ob.widen_swap (X : (D).Ob) (Y : (D).Ob) : (X.swap Y).widen = X.widen.swa
 instance [C.RightExact] : (D).RightExact where
   epi X _ e := widen_epi.mp (RightExact.epi X.widen (widen_epi.mpr e))
   exact X _ _ h e := widen_exact.mp (RightExact.exact X.widen (widen_exact.mpr h) (widen_epi.mpr e))
-
-theorem Ob.flat_of_widen {X : (D).Ob} (h : X.widen.Flat) : X.Flat := fun _ _ e =>
-  widen_exact.mp (h (widen_exact.mpr e))
-
-instance [C.Biexact] : (D).Biexact where
-  flat X := flat_of_widen (Biexact.flat X.widen)
 
 theorem apart_widen {X Y : (D).Ob} : X.widen.Apart Y.widen ↔ X.Apart Y := by
   rw [Apart, Apart, ← widen_swap, ← Ob.widen_mul, ← widen_id, Arr.widen_inj]
@@ -109,11 +101,6 @@ instance : (D).Tag where
   enter_on X r := widen_on.mp (Tag.enter_on X.widen r)
   enter_iso X r := widen_iso.mp (Tag.enter_iso X.widen r)
   apart X Y _ _ h := apart_widen.mp (Tag.apart X.widen Y.widen h)
-
-@[simp]
-theorem Ob.widen_tag (X : (D).Ob) (r) : (X.tag r).widen = X.widen.tag r := rfl
-@[simp]
-theorem Ob.widen_enter (X : (D).Ob) (r) : (X.enter r).widen = X.widen.enter r := rfl
 
 end Tag
 
@@ -146,8 +133,6 @@ local instance : Monoid (D).Cut where
   mul_assoc a b c := Cut.widen_injective (mul_assoc a.widen b.widen c.widen)
 
 @[simp]
-theorem Cut.widen_one : (1 : (D).Cut).widen = 1 := rfl
-@[simp]
 theorem Cut.widen_mul (U : (D).Cut) (V : (D).Cut) : (U * V).widen = U.widen * V.widen := rfl
 
 instance : (D).Rectangle where
@@ -169,20 +154,5 @@ instance : (D).Rectangle where
     exact Cut.widen_injective this
 
 end Rectangle
-
-instance [C.FlatRects] : (D).FlatRects where
-  inf_mul {X Y U V W} u v w := by
-    have :=
-      FlatRects.inf_mul (X := X.widen) (Y := Y.widen) (U := U.widen) (V := V.widen) (W := W.widen) u
-        v w
-    exact Cut.widen_injective this
-  comap_mul {f Y U V} u v := by
-    have := FlatRects.comap_mul (f := f.widen) (Y := Y.widen) (U := U.widen) (V := V.widen) u v
-    exact Cut.widen_injective this
-
-instance [C.PureRects] : (D).PureRects where
-  exchange {X Y U V} u v := by
-    have := PureRects.exchange (X := X.widen) (Y := Y.widen) (U := U.widen) (V := V.widen) u v
-    exact Cut.widen_injective this
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

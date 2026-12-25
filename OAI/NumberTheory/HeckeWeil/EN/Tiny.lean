@@ -186,10 +186,6 @@ lemma comp (hf : Quasi f) {g : Value C A} (hg : Quasi g) : Quasi (f ∘ₑ g) :=
 
 @[simp] lemma snd : Quasi (Value.snd A B) := of_add fun _ _ _ => rfl
 
-@[simp] lemma inl : Quasi (Value.inl A B) := id.pair zero
-
-@[simp] lemma inr : Quasi (Value.inr A B) := zero.pair id
-
 lemma row (hf : Quasi f) {g : Value C B} (hg : Quasi g) : Quasi (f.row g) :=
   (hf.comp fst).add (hg.comp snd)
 
@@ -238,18 +234,5 @@ lemma Quasi.monoMap_of (hf : Quasi f) (h : ∀ g : Value A A, Tiny (f ∘ₑ g) 
 lemma MonoMap.comp (hf : MonoMap f) {g : Value C A} (hg : MonoMap g) :
     MonoMap (f ∘ₑ g) :=
   (hf.quasi.comp hg.quasi).monoMap_of (fun _ h => hg.unTiny (hf.unTiny h))
-
-@[simp] lemma Onto.id : Onto (Value.id A) := Quasi.id.onto fun _ => Function.surjective_id
-
-@[simp] lemma MonoMap.id : MonoMap (Value.id A) := Quasi.id.monoMap fun _ => Function.injective_id
-
-@[simp] lemma Onto.fst : Onto (Value.fst A B) := Quasi.fst.onto fun _ _ => ⟨(_, 0), rfl⟩
-@[simp] lemma Onto.snd : Onto (Value.snd A B) := Quasi.snd.onto fun _ _ => ⟨(0, _), rfl⟩
-
-@[simp] lemma MonoMap.inl : MonoMap (Value.inl A B) :=
-  Quasi.inl.monoMap fun _ _ _ h => congrArg Prod.fst h
-
-@[simp] lemma MonoMap.inr : MonoMap (Value.inr A B) :=
-  Quasi.inr.monoMap fun _ _ _ h => congrArg Prod.snd h
 
 end OAI.NumberTheory.HeckeWeil.Ent

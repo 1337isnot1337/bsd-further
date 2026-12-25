@@ -30,10 +30,6 @@ lemma Fine.push (h : F.Fine) (hd : F.All L.Dom) : (F.push L).Fine :=
 lemma Fine.pushT [L.Total] (h : F.Fine) : (F.push L).Fine :=
   h.push L (F.all_dom _)
 
-lemma Sound.push (h : F.Sound P) (hd : ∀ X, P X → L.Dom X)
-    (hr : ∀ X, P X → R (L.ob X)) : (F.push L).Sound R :=
-  (h.fine.push L (fun _ hu => hd _ (h.all hu))).sound fun _ hu => hr _ (h.all hu)
-
 end Push
 
 section Product
