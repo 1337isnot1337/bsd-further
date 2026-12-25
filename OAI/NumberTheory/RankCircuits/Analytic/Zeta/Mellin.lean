@@ -31,33 +31,27 @@ lemma k_cases : k K = 1 ∨ k K = 2 := by unfold k; split <;> simp
 
 lemma k_pos : 0 < (k K : ℝ) := by cash [k_cases K]
 
-lemma k_rat : k ℚ = 2 := ite_eq_left ⟨.mk (Rat.castHom _),
-  InfinitePlace.isReal_mk_iff.mpr (ComplexEmbedding.isReal_iff.mpr (Subsingleton.elim ..))⟩
+lemma k_rat : k ℚ = 2 := ite_eq_left ⟨default, IsTotallyReal.isReal _⟩
 
 lemma k_complex [IsTotallyComplex K] : k K = 1 := by
   refine ite_eq_right ?_
-  rintro ⟨w,h⟩
-  have : w.mult = 2 := IsTotallyComplex.mult_eq w
-  exact (by decide : ¬ (1:ℕ) = 2) ((InfinitePlace.mult_isReal ⟨w,h⟩).symm.trans this)
+  rintro ⟨w, hw⟩
+  exact InfinitePlace.not_isReal_iff_isComplex.mpr (IsTotallyComplex.isComplex w) hw
 
 variable [IsGalois ℚ K]
 
 lemma mult_k (w : InfinitePlace K) : w.mult * k K = 2 := by
-  classical
-  unfold k
-  split
-  · next h =>
-      obtain ⟨v,hv⟩ := h
-      have hw : w.IsReal := by
-        obtain ⟨σ,h⟩ := ComplexEmbedding.exists_comp_symm_eq_of_comp_eq (k := ℚ)
-          v.embedding w.embedding (Subsingleton.elim ..)
-        rw [← InfinitePlace.mk_embedding v, InfinitePlace.isReal_mk_iff] at hv
-        rw [← InfinitePlace.mk_embedding w, ← h, InfinitePlace.isReal_mk_iff]
-        exact hv.comp _
-      simp [InfinitePlace.mult, hw]
-  · next h =>
-      have hw : ¬ w.IsReal := fun hw ↦ h ⟨w,hw⟩
-      simp [InfinitePlace.mult, hw]
+  -- All infinite places lie over the unique infinite place of ℚ.
+  have real : (∃ v : InfinitePlace K, v.IsReal) ↔ w.IsReal := by
+    refine ⟨?_, fun hw ↦ ⟨w, hw⟩⟩
+    rintro ⟨v, hv⟩
+    obtain ⟨σ, rfl⟩ := InfinitePlace.exists_smul_eq_of_comap_eq
+      (k := ℚ) (w := v) (w' := w) (Subsingleton.elim ..)
+    exact InfinitePlace.isReal_smul_iff.mpr hv
+  by_cases hw : w.IsReal
+  · rw [hw.mult_eq_one, k, ite_eq_left (real.mpr hw), one_mul]
+  · rw [k, ite_eq_right (mt real.mp hw), mul_one]
+    exact (InfinitePlace.not_isReal_iff_isComplex.mp hw).mult_eq_two
 
 lemma copies_eq : (copies K : ℝ) = d K * k K / 2 := by
   rw [eq_div_iff (by norm_num)]
@@ -96,32 +90,45 @@ lemma infFactor_pos {s : ℝ} (hs : 0 < s) : 0 < infFactor K s := by
   have := Gamma_pos_of_pos (div_pos hs (k_pos K))
   unfold infFactor; positivity
 
+omit [IsGalois ℚ K] in
+/-- For positive s and common place multiplicity 2 / k, each infinite place
+contributes the same gamma integral. -/
+lemma arch_mellin (hm : ∀ w : InfinitePlace K, (w.mult : ℝ) = 2 / k K)
+    {s : ℝ} (hs : 0 < s) :
+    (∫ y : Y K, exp (s * sumArch y) * Point.weight y) =
+      (exp (-(s / k K) * log (2 * π / k K)) * Gamma (s / k K) / 2) ^ copies K := by
+  let a := s / k K
+  let r := 2 * π / k K
+  have ha : 0 < a := div_pos hs (k_pos K)
+  have hr : 0 < r := div_pos (by positivity) (k_pos K)
+  have factor (y : Y K) : exp (s * sumArch y) * Point.weight y =
+      ∏ w, exp (2 * a * y w - r * (exp (y w)) ^ 2) := by
+    rw [Point.weight, ← exp_add, ← exp_sum, sumArch, sumArch,
+      Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun w _ ↦ ?_
+    rw [hm]
+    unfold a r
+    ring
+  simp_rw [factor]
+  rw [integral_fintype_prod_volume_eq_prod
+    (f := fun (_ : InfinitePlace K) x ↦ exp (2 * a * x - r * (exp x) ^ 2)),
+    Finset.prod_const, Finset.card_univ, log_integral ha hr, copies]
+
 lemma cell_mellin (J : FI K) {s : ℝ} (hs : 0 < s) :
     (∫ y : Y K, exp (s * deg J y) * Point.weight y) =
       infFactor K s * exp (s * mass J) := by
-  let r := 2*π / k K
-  have hr : 0 < r := by have := k_pos K; unfold r; positivity
-  let a := s / k K
-  have ha : 0 < a := div_pos hs (k_pos K)
-  let c := s * (offset K + mass J)
-  have cell (y) : exp (s * deg J y) * Point.weight y = exp c *
-      ∏ w, exp (2*a*y w - r*(exp (y w))^2) := by
-    rw [Point.weight, ← exp_add, ← exp_sum, ← exp_add, deg,
-      mul_add, add_assoc, sumArch, sumArch,
-      Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    congr 2
-    exact Finset.sum_congr rfl fun w _ ↦ by rw [mult_val]; unfold a r; ring
-  simp_rw [cell]
-  rw [integral_const_mul, integral_fintype_prod_volume_eq_prod
-    (f := fun (_ : InfinitePlace K) x ↦ exp (2*a*x - r*(exp x)^2))]
-  rw [Finset.prod_const, Finset.card_univ, log_integral ha hr, mul_div_assoc, mul_pow,
+  -- The ideal contributes only a constant to the degree.
+  simp_rw [deg, mul_add s (offset K + mass J), exp_add, mul_assoc]
+  rw [integral_const_mul, arch_mellin K (mult_val K) hs, mul_div_assoc, mul_pow,
     ← exp_nat_mul, ← mul_assoc, ← exp_add, infFactor, mul_right_comm (exp (C K * s)),
     ← exp_add]
   congr 2
-  rw [← copies, copies_eq]
-  unfold c a r C offset d
+  rw [copies_eq]
+  unfold C offset d
   have := k_pos K
-  field_simp; ring
+  field_simp
+  ring
 
 open Classical in
 lemma cell_charge (J : FI K) {s : ℝ} (hs : 0 < s) :
@@ -130,9 +137,9 @@ lemma cell_charge (J : FI K) {s : ℝ} (hs : 0 < s) :
   simp only [Point.W]
   split
   · have hi : Integrable (fun y ↦ exp (s * deg J y) * Point.weight y) := by
-      by_contra hn
+      apply Integrable.of_integral_ne_zero
+      rw [cell_mellin K J hs]
       exact (mul_pos (infFactor_pos K hs) (exp_pos _)).ne'
-        ((cell_mellin K J hs).symm.trans (integral_undef hn))
     rw [ep, ← ENNReal.ofReal_mul (infFactor_pos K hs).le, ← cell_mellin K J hs,
       ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall fun _ ↦
         mul_nonneg (exp_pos _).le (exp_pos _).le)]
