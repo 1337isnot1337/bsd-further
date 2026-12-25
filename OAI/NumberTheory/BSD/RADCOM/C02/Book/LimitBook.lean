@@ -81,10 +81,8 @@ lemma src_pow (n : ℕ) (i : ι) : (N.bit ^ n).src i = (N.data i).bit ^ n := by
   | zero => rw [pow_zero, pow_zero]; rfl
   | succ n ih => rw [pow_succ, pow_succ, BLink.src_mul, Pi.mul_apply, ih, N.src]
 
-lemma tgt_pow (n : ℕ) : (N.bit ^ n).tgt = N.bit.tgt ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero]; rfl
-  | succ n ih => rw [pow_succ, pow_succ, BLink.tgt_mul, ih]
+lemma tgt_pow (n : ℕ) : (N.bit ^ n).tgt = N.bit.tgt ^ n :=
+  map_pow (⟨⟨BLink.tgt, rfl⟩, BLink.tgt_mul⟩ : _ →* _) _ n
 
 lemma gsrc_pow (n : ℕ) (i : ι) :
     (N.bit ^ n).g.src i = (W i).η.ob ((N.data i).bit ^ n) := by

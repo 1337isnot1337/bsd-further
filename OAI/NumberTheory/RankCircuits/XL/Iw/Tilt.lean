@@ -28,12 +28,8 @@ lemma Tilt.apply (hf : Tilt D m f) (hx : Cool D d x) : Cool D d (f x) := by
 lemma Tilt.mul (hf : Tilt D m f) (hg : Tilt D m g) : Tilt D m (f * g) :=
   fun _ _ hx => (hf (hg.apply hx)).trans (hg hx)
 
-lemma Tilt.pow (hf : Tilt D m f) (n : ℕ) : Tilt D m (f ^ n) := by
-  induction n with
-  | zero =>
-    intro d x _
-    simp [End.one_apply]
-  | succ n ih => rw [pow_succ]; exact ih.mul hf
+lemma Tilt.pow (hf : Tilt D m f) (n : ℕ) : Tilt D m (f ^ n) :=
+  Submonoid.pow_mem ⟨⟨{f | Tilt D m f}, Tilt.mul⟩, fun d x _ => by simp [End.one_apply]⟩ hf n
 
 lemma tilt_pow (i) {k : ℕ} (hk : p.val ^ n ∣ k) : Tilt D (n+1) ((D i + 1) ^ k) := by
   obtain ⟨m, rfl⟩ := hk

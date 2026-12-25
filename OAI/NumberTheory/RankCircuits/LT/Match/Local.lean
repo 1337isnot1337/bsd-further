@@ -79,10 +79,8 @@ lemma star (h : A.Local S) : (star A).Local S := h.within.star.mono fun _ hx => 
 lemma mul (h : A.Local S) (h' : B.Local S) : (A*B).Local S :=
   (h.within.mul h'.within).mono (by rintro _ ⟨x,hx,y,hy,rfl⟩; exact Rooted.mul hx hy)
 
-lemma pow (h : A.Local S) (n : ℕ) : (A^n).Local S := by
-  induction n with
-  | zero => rw [pow_zero]; exact one S
-  | succ n ih => rw [pow_succ]; exact ih.mul h
+lemma pow (h : A.Local S) (n : ℕ) : (A^n).Local S :=
+  Submonoid.pow_mem ⟨⟨{A : Amp (GL2 (Ade K)) | A.Local S}, mul⟩, one S⟩ h n
 
 lemma list_prod {L : List (Amp (GL2 (Ade K)))} (h : ∀ A ∈ L, A.Local S) : L.prod.Local S := by
   induction L with

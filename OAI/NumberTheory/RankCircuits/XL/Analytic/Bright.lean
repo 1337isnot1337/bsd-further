@@ -80,10 +80,8 @@ lemma inv (hx : Bright x) : Bright x⁻¹ :=
 lemma div (hx : Bright x) (hy : Bright y) : Bright (x/y) :=
   (div_eq_mul_inv x y).symm ▸ hx.mul hy.inv
 
-lemma pow (hx : Bright x) (n : ℕ) : Bright (x^n) := by
-  induction n with
-  | zero => rw [pow_zero]; exact one
-  | succ _ ih => rw [pow_succ]; exact ih.mul hx
+lemma pow (hx : Bright x) (n : ℕ) : Bright (x^n) :=
+  Submonoid.pow_mem ⟨⟨{x | Bright x}, mul⟩, one⟩ hx n
 
 lemma of_shape {f} (hf : Works f) (hn : ∀ τ, f τ ≠ 0) : Bright (shape f) where
   light := hf.light

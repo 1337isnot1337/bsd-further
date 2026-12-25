@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Oracle.Defs
 public import OAI.NumberTheory.EllipticRank.Oracle.AutoInt
@@ -91,10 +92,8 @@ theorem neg (hf : Global f) : Global (fun i => -f i) :=
 theorem abs (hf : Global f) : Global (fun i => |f i|) :=
   hf.max hf.neg
 
-theorem pow (hf : Global f) (n : ℕ) : Global (fun i => f i ^ n) := by
-  induction n with
-  | zero => simp only [pow_zero]; exact const _
-  | succ n ih => simp only [pow_succ]; exact ih.mul hf
+theorem pow (hf : Global f) (n : ℕ) : Global (fun i => f i ^ n) :=
+  Submonoid.pow_mem ⟨⟨{f | Global f}, mul⟩, const 1⟩ hf n
 
 theorem div_const (hf : Global f) (x : G.R) : Global (fun i => f i / x) := by
   simp only [div_eq_mul_inv]

@@ -185,10 +185,8 @@ lemma begin_at (q) (w : V p) (j : ℕ) :
   exact ⟨_,o,_,r,_,mono_n l,m⟩
 
 omit [FiberAPI] in
-lemma Mild.pow (h : A.Mild n f) (d : ℕ) : A.Mild n (f^d) := by
-  induction d with
-  | zero => rw [pow_zero]; exact one
-  | succ d ih => rw [pow_succ]; exact ih.mul h
+lemma Mild.pow (h : A.Mild n f) (d : ℕ) : A.Mild n (f^d) :=
+  Submonoid.pow_mem ⟨⟨{f | A.Mild n f}, Mild.mul⟩, one⟩ h d
 
 lemma lower (pq : p ≠ q) (h : Glacier.Held q (ball q j) w)
     (b) (fees : ∀ A : Page q, 1 ≤ A.n → Fees q b (Nat.card (A.Fleet j))) :

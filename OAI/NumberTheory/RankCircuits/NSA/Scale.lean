@@ -166,10 +166,8 @@ theorem Tiny.neg (h : G.Tiny x) : G.Tiny (-x) := by trop
 theorem Tiny.abs (h : G.Tiny x) : G.Tiny |x| := by trop
 theorem Tiny.add (h : G.Tiny x) (j : G.Tiny y) : G.Tiny (x+y) := by trop
 theorem Tiny.sub (h : G.Tiny x) (j : G.Tiny y) : G.Tiny (x-y) := by trop
-theorem Mod.pow (h : G.Mod x) (n : ℕ) : G.Mod (x^n) := by
-  induction n with
-  | zero => rw [pow_zero]; exact mod_one G
-  | succ n ih => rw [pow_succ]; exact ih.mul h
+theorem Mod.pow (h : G.Mod x) (n : ℕ) : G.Mod (x^n) :=
+  Submonoid.pow_mem ⟨⟨{x | G.Mod x}, Mod.mul⟩, mod_one G⟩ h n
 
 end Scale
 

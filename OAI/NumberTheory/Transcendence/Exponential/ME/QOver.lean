@@ -78,10 +78,8 @@ lemma sub (hf : QOver R f) (hg : QOver R g) : QOver R (f - g) := by
   rw [sub_eq_add_neg, ← neg_one_smul ℂ]
   exact hf.add (hg.smul (R.neg_mem R.one_mem))
 
-lemma pow (hf : QOver R f) (n : ℕ) : QOver R (f ^ n) := by
-  induction n with
-  | zero => rw [pow_zero]; exact const R.one_mem
-  | succ n ih => rw [pow_succ]; exact ih.mul hf
+lemma pow (hf : QOver R f) (n : ℕ) : QOver R (f ^ n) :=
+  Submonoid.pow_mem ⟨⟨{f | QOver R f}, mul⟩, const R.one_mem⟩ hf n
 
 variable (R)
 

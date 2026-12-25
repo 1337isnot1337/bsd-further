@@ -191,10 +191,8 @@ lemma IsTeich.one : IsTeich (1 : W p A) := by simp [iff]
 lemma IsTeich.mul {x y : W p A} (hx : IsTeich x) (hy : IsTeich y) : IsTeich (x*y) := by
   rw [IsTeich, hx.D_mul, hy, mul_zero]
 
-lemma IsTeich.power {x : W p A} (h : IsTeich x) (n : ℕ) : IsTeich (x ^ n) := by
-  induction n with
-  | zero => simpa using one
-  | succ n ih => simpa [pow_succ] using ih.mul h
+lemma IsTeich.power {x : W p A} (h : IsTeich x) (n : ℕ) : IsTeich (x ^ n) :=
+  Submonoid.pow_mem ⟨⟨{x | IsTeich x}, IsTeich.mul⟩, IsTeich.one⟩ h n
 
 lemma phi_scalar (x : Ainf p) (i : ℤ) :
     phi i (scalar A x) = scalar A (phi i x) := by ext; simp

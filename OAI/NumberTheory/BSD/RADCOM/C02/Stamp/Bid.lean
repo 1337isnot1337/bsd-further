@@ -135,10 +135,8 @@ lemma Full.one (h : Full E a m) : 1 ∈ m := h.prod [] (by simp)
 lemma Full.mul (h : Full E a m) (hb : b ∈ m) (hc : c ∈ m) : b * c ∈ m := by
   simpa using h.prod [b,c] (by simp [hb,hc])
 
-lemma Full.pow (h : Full E a m) (hb : b ∈ m) (n : ℕ) : b ^ n ∈ m := by
-  induction n with
-  | zero => rw [pow_zero]; exact h.one
-  | succ _ ih => rw [pow_succ]; exact h.mul ih hb
+lemma Full.pow (h : Full E a m) (hb : b ∈ m) (n : ℕ) : b ^ n ∈ m :=
+  Submonoid.pow_mem ⟨⟨m, h.mul⟩, h.one⟩ hb n
 
 lemma Full.mem (h : Full E a m)
     (ok : ∀ n : ℕ, ∀ c ∈ m, E.Safe a (b ^ n * c)) : b ∈ m := by

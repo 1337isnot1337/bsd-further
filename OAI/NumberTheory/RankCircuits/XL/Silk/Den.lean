@@ -35,10 +35,8 @@ namespace Denom
 variable (d : Denom R s)
 include d
 
-lemma pow (hx : x ∈ s) (n : ℕ) : x ^ n ∈ s := by
-  induction n with
-  | zero => simpa using d.one
-  | succ n ih => rw [pow_succ]; exact d.mul ih hx
+lemma pow (hx : x ∈ s) (n : ℕ) : x ^ n ∈ s :=
+  Submonoid.pow_mem ⟨⟨s, fun h k => d.mul h k⟩, d.one⟩ hx n
 
 lemma le_den : M ≤ den M s := fun _ h => mem_den d.one (by silk)
 
