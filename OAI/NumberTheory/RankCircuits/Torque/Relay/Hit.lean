@@ -28,7 +28,7 @@ lemma dim_graph_inf (A B : V.Sub) :
 
 lemma pair_graph (X Y : V.Flag) :
     (X.prod Y).pair u.graph.flag = (u.move X ⊓ Y).tr := by
-  rw [pair_comm,Sub.indicator_pair,moment]
+  rw [pair_comm, Sub.pair_flag, moment]
   layer t
 
   rw [cut_prod, inf_comm, dim_graph_inf, cut_inf,Iso.cut_move,cut_zero,cut_zero]

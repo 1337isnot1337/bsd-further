@@ -17,7 +17,7 @@ variable (z : Archive) [z.main.C.FullStock]
 theorem panel_clearHarp (F : z.craft z.mastHigh) (h : z.Afloat z.mastHigh F) :
     z.ClearHarp (z.Z.flashFlag (z.armada _ F)) := by
   apply z.clearHarp_of_invoice (z.Z.projects_flashFlag _)
-  rw [Stage.invoice,HX.Obj.Sub.indicator_lift _ _]
+  rw [Stage.invoice, HX.Obj.Sub.lift_flag _ _]
   simp only [Square.Curve.Bundle.d_bot,sub_zero,z.harpFloor.mult_def]
   have b := z.main.panel_charge _ (z.dues _ _ h) z.harpFloor.k z.harpFloor.good
     (z.steady _ _ h (by trop))

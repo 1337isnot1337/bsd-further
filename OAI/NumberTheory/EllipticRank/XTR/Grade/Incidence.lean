@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Grade.Moment
+public import OAI.NumberTheory.RankCircuits.Assembly.Indicator
 
 @[expose] public section
 noncomputable section
@@ -15,25 +16,9 @@ namespace Sub
 
 variable (A B : V.Sub)
 
-theorem lift_flag (f : V.Sub → G.R) (l : Legal f := by legal) :
-    A.flag.lift f = f A - f ⊥ := by
-  have h := Piece.integral_pulse 0 1 (by trop) (by trop) (f A - f ⊥)
-  simp at h
-  rw [← h]; layer t; rw [cut_flag,Flag.cut_zero]
-  rcases lt_or_ge 1 t with k|k
-  · simp [k, k.not_ge, show ¬t ≤ 0 by trop]
-  rcases le_or_gt t 0 with q|q
-  · simp [k,k.not_gt,q,q.not_gt]
-  · simp [k,k.not_gt,q,q.not_ge]
-
 theorem moment_flag : A.flag.moment B = (B ⊓ A).dim := by
   rw [Flag.moment, lift_flag A (fun x => (B ⊓ x).dim)]
   simp
-
-theorem tr_flag : A.flag.tr = A.dim := by rw [← Flag.moment_top,moment_flag,top_inf_eq]
-
-theorem pair_flag (X : V.Flag) : A.flag.pair X = X.moment A := by
-  rw [Flag.pair,lift_flag A X.moment,Flag.moment_bot,sub_zero]
 
 theorem d₁_flag_zero : A.flag.d₁ 0 = A.dim := by
   have e := (Sub.flag_le_flag.mpr (show ⊥ ≤ A from bot_le))
