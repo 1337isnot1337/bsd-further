@@ -15,9 +15,9 @@ namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open scoped Classical Kronecker
+open scoped Classical
 
-variable {E K X Y Z : Type} [NormedAddCommGroup E] [Field K]
+variable {E K X Y : Type} [NormedAddCommGroup E] [Field K]
 variable {C : Tariff K} {p : Book E K}
 variable [Finite X] [Finite Y]
 
@@ -53,16 +53,6 @@ lemma finset_sup {I : Type} (s : Finset I) (v w : I → View E X) (r : I → ℝ
 
 end Change
 
-lemma mv_push [DecidableEq Z] (f : X → Y) (g : X → Z) (A : Matrix Z Y K) (T : X → K)
-    (h : ∀ x z, A z (f x) = if g x = z then 1 else 0) :
-    mv A (View.push f T) = View.push g T := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite Y
-  ext z
-  rw [mv_apply, Finset.sum_congr rfl (fun y _ => mul_comm (A z y) _), View.sum_push_mul,
-    View.push_apply]
-  simp [h]
-
 namespace Rules
 
 variable (h : Rules C p)
@@ -76,24 +66,10 @@ lemma change_copy (a b : E) (f : X → Y) :
     h.vval_encode _ (by simp) T
   rw [e, e]; exact h.move ..
 
-lemma drop_copy (a : E) (f : X → Y) :
-    Change p (View.copy a f) ⊥ 0 := by
+lemma drop (V : View E X) : Change p V ⊥ 0 := by
   intro B T
-  rw [bot_sup_eq]
-  let A : Matrix Unit Y K := Matrix.of fun _ _ => 1
-  let A' := A ⊗ₖ (1 : Matrix B.Space B.Space K)
-  have ha : IsLocal ((Layout.atom a Y).prod B.layout)
-      ((Layout.atom a Unit).prod B.layout) A' :=
-    (IsLocal.atom a A).kron (.one _)
-  have hc : C.columnFee A' ≤ 0 :=
-    (C.feeOp_kron_one A).trans (C.feeOp_sparse (fun _ _ _ _ _ => rfl) (by simp [A]))
-  rw [h.vval_encode (V := B) (M := (Layout.atom a Unit).prod B.layout)
-      (fun x => ((), B.encode x)) (by simp),
-    h.vval_encode (M := (Layout.atom a Y).prod B.layout) (fun x => (f x, B.encode x))
-      (by simp),
-    ← mv_push (fun x => (f x, B.encode x)) _ A']
-  · exact (h.val_mv ha _).trans (add_le_add le_rfl (by simpa using hc))
-  · rintro x ⟨⟨⟩, z⟩; simp [A', A, Matrix.one_apply, eq_comm]
+  rw [bot_sup_eq, WithBot.coe_zero, add_zero]
+  exact h.vmono le_sup_right T
 
 end Rules
 
@@ -144,15 +120,6 @@ lemma upper (L : Layout E X) (T) :
       (r e.symm).symm ▸ L.refl ..⟩
   rw [Layout.map_id, e] at hm
   exact hm.trans (add_le_add (h.atom_upper ..) le_rfl)
-
-lemma drop (V : View E X) : Change p V ⊥ 0 := by
-  rw [← V.map_id, map_signals]
-  have hd (a : E) := h.drop_copy (id a) (Quotient.mk (V.setoid a))
-  simpa using Change.finset_sup V.finite_supp.toFinset _ _ _ (fun a _ => hd a)
-
-lemma vmono {V W : View E X} (hv : V ≤ W) (T) :
-    p.vval V T ≤ p.vval W T := by
-  simpa [sup_eq_left.mpr hv] using h.drop W V T
 
 end Rules
 

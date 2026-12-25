@@ -5,9 +5,10 @@ public import OAI.NumberTheory.HeckeWeil.T.Core.Book
 /-!
 # Sparse view values
 
-Sparse tensors are priced via expansion onto a layout. Invariance under
-sitewise matching (including zero padding/reindexing and pushing along
-a map preserving site information on support).
+Sparse tensors are priced via expansion onto a layout. Forgetting information
+site by site cannot increase the price. Matching the information in both
+directions gives invariance under zero padding, reindexing and pushforward
+along a map preserving site information on the support.
 -/
 
 @[expose] public noncomputable section
@@ -22,6 +23,22 @@ variable {E K X Y Z : Type} [NormedAddCommGroup E] [Field K]
 variable {C : Tariff K} {p : Book E K}
 variable [Finite X] [Finite Y] [Finite Z]
 
+omit [Finite Z] in
+/-- To carry one pushforward of `T` to the other, it suffices that column
+`f i` of `A` is the basis vector at `g i` whenever `T i ≠ 0`. -/
+lemma mv_push [DecidableEq Z] (f : X → Y) (g : X → Z) (A : Matrix Z Y K) (T : X → K)
+    (h : ∀ i, T i ≠ 0 → ∀ z, A z (f i) = if g i = z then 1 else 0) :
+    mv A (View.push f T) = View.push g T := by
+  let := Fintype.ofFinite X
+  let := Fintype.ofFinite Y
+  ext z
+  rw [mv_apply, Finset.sum_congr rfl (fun y _ => mul_comm (A z y) _), View.sum_push_mul,
+    View.push_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  by_cases hi : T i = 0
+  · simp [hi]
+  · simp [h i hi]
+
 namespace Rules
 
 variable (h : Rules C p)
@@ -29,27 +46,28 @@ include h
 
 private lemma match_le {L : Layout E X} {M : Layout E Y} {f : Z → X} {g : Z → Y}
     {T : Z → K} (r : ∀ i, T i ≠ 0 → ∀ j, T j ≠ 0 → ∀ a,
-      L.rel a (f i) (f j) ↔ M.rel a (g i) (g j)) :
+      L.rel a (f i) (f j) → M.rel a (g i) (g j)) :
     p.val M (View.push g T) ≤ p.val L (View.push f T) := by
-  let := Fintype.ofFinite X
-  let := Fintype.ofFinite Z
   obtain ⟨A, hA, ha, e⟩ := match_local f g (Function.support T) r C
-  have hm : View.push g T = mv A (View.push f T) := by
-    ext y
-    rw [View.push_apply, mv_apply, Finset.sum_congr rfl (fun x _ => mul_comm (A y x) _),
-      View.sum_push_mul]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    by_cases h0 : T z = 0
-    · simp [h0]
-    · simp [e z h0]
-  rw [hm]
+  rw [← mv_push f g A T e]
   exact h.mono_mv hA ha _
+
+/-- Forgetting information cannot increase the price. -/
+lemma vmono {V W : View E X} (hv : V ≤ W) (T) :
+    p.vval V T ≤ p.vval W T := by
+  unfold Book.vval View.expand
+  refine h.match_le fun x _ y _ a hxy => ?_
+  rw [W.rel_layout_encode] at hxy
+  rw [V.rel_layout_encode]
+  exact hv hxy
 
 lemma val_match {L : Layout E X} {M : Layout E Y} {f : Z → X} {g : Z → Y}
     {T : Z → K} (r : ∀ i, T i ≠ 0 → ∀ j, T j ≠ 0 → ∀ a,
       L.rel a (f i) (f j) ↔ M.rel a (g i) (g j)) :
     p.val L (View.push f T) = p.val M (View.push g T) :=
-  le_antisymm (h.match_le fun i hi j hj a => (r i hi j hj a).symm) (h.match_le r)
+  le_antisymm
+    (h.match_le fun i hi j hj a => (r i hi j hj a).mpr)
+    (h.match_le fun i hi j hj a => (r i hi j hj a).mp)
 
 lemma vval_encode (f : X → Y) {V : View E X} {M : Layout E Y}
     (r : ∀ a x y, V.rel a x y ↔ M.rel a (f x) (f y)) (T) :
