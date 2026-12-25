@@ -31,7 +31,7 @@ private theorem pair_push (W : Mark ι) (L : Pole ι) (y z : ι → ℝ)
   ext; simp [push, mul_add, add_assoc]
 
 theorem free_push
-    (br : R.Brokers) (zero : P.ρ = 0)
+    (zero : P.ρ = 0)
     {X : B.Pt} (g : P.Reg X)
     {W} (v : Permits C W)
     (L)
@@ -49,7 +49,7 @@ theorem free_push
   obtain ⟨k, ⟨y, r, q⟩, l⟩ :=
     exists_lt_of_csInf_lt (show D.Nonempty from ⟨_, d⟩) (show sInf D < sInf D + ε / 2 by linarith)
   have b' := add_allowed r.neg a
-  obtain ⟨u, w, r₁, r₂, t⟩ := split br (v.add (r.push L)) b' g q (Capped.st (has_sts (g L false)))
+  obtain ⟨u, w, r₁, r₂, t⟩ := split (v.add (r.push L)) b' g q (Capped.st (has_sts (g L false)))
   rw [pair_push, add_neg_cancel_left] at r₁
   rw [pair_push] at r₂
   refine ⟨X, u, r₁, by rwa [dist_self], ?_⟩
@@ -59,7 +59,7 @@ theorem free_push
 
 /-- Each mark can be bought for no extra cost. -/
 theorem collapsed
-    (br : R.Brokers) (zero : P.ρ = 0)
+    (zero : P.ρ = 0)
     {X : B.Pt} (g : P.Reg X)
     {h} (p : P.spot 0 X h)
     {W} (v : Permits C W)
@@ -70,6 +70,6 @@ theorem collapsed
     | empty => simpa using And.intro (show Permits C (0 : Mark ι) from Valid.zero) p
     | @insert i m e ih =>
       rw [Finset.sum_insert e, add_comm]
-      exact ⟨ih.1.add ((v i).push _), free_push br zero g ih.1 _ (v i) ih.2⟩
+      exact ⟨ih.1.add ((v i).push _), free_push zero g ih.1 _ (v i) ih.2⟩
   rw [← panel_push .straight W]
   exact (s _).2
