@@ -94,19 +94,24 @@ lemma mult_comm (x y : R) : mult x y = mult y x := by
 lemma mult_one (x : R) : mult x 1 = 1 :=
   rix_of_le fun a _ => box_of_dvd_right x (one_dvd a)
 
-lemma Bi.mult_mul (h : Bi x y) (z : R) :
-    mult x (y*z) = mult x y * mult x z := by
-  unfold mult
-  have k := box_mono (dvd_refl x) (dvd_mul_right y z)
-  rw [← rix_mul k le_top, mul_comm]
-  refine congrArg (_ * ·) ?_
+/-- Multiplication by y identifies R/(x, z) with (x, y)/(x, yz). -/
+lemma Bi.rix_box_mul (h : Bi x y) (z : R) :
+    rix (box x (y * z)) (box x y) = mult x z := by
   symm
   refine rix_via (y • LinearMap.id) (fun _ _ => h.box_cancel.symm)
     (fun a _ => box_of_dvd_right _ (dvd_mul_right y a)) ?_
   intro w hw
   obtain ⟨a,b,rfl⟩ := mem_box.mp hw
-  exact ⟨b, trivial, show x*a+y*b-y*b ∈ _ by
-    rw [add_sub_cancel_right]; exact box_of_dvd _ (dvd_mul_right ..)⟩
+  refine ⟨b, trivial, ?_⟩
+  change x * a + y * b - y * b ∈ box x (y * z)
+  rw [add_sub_cancel_right]
+  exact box_of_dvd _ (dvd_mul_right ..)
+
+lemma Bi.mult_mul (h : Bi x y) (z : R) :
+    mult x (y * z) = mult x y * mult x z := by
+  have k := box_mono (dvd_refl x) (dvd_mul_right y z)
+  rw [mul_comm (mult x y), ← h.rix_box_mul z]
+  exact (rix_mul k le_top).symm
 
 lemma Bi.mult_pow (h : Bi x y) (n : ℕ) : mult x (y^n) = mult x y ^ n := by
   induction n with

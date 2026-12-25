@@ -69,14 +69,6 @@ lemma Step.rix_annex (h : Step A x) : rix A (annex A x) = P.q := by
 lemma Step.len_annex (h : Step A x) : P.len A (annex A x) = P.μ := by
   simpa using P.len_pow (n := 1) (by rw [h.rix_annex, pow_one])
 
-lemma rix_annex_le (hp : (p.val : P.R) • x ∈ A) (hu : P.u • x ∈ A) :
-    rix A (annex A x) ≠ 0 ∧ rix A (annex A x) ≤ P.q := by
-  by_cases hx : x ∈ A
-  · rw [rix_of_le (annex_le.mpr ⟨le_rfl,hx⟩)]
-    exact ⟨one_ne_zero,P.q_gt.le⟩
-  · rw [(Step.mk hx hp hu).rix_annex]
-    exact ⟨P.q_ne,le_rfl⟩
-
 private lemma last {r : P.R} (hx : x ∉ A) {k : ℕ} (h : r^k • x ∈ A) :
     ∃ i : ℕ, r^i • x ∉ A ∧ r • (r^i • x) ∈ A := by
   induction k with
