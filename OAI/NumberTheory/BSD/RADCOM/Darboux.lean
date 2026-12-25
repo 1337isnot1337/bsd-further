@@ -32,15 +32,23 @@ lemma march_trans (hd : 0 < d) {P : ℝ → ℝ → Prop} (hab : a ≤ b)
 
 variable {f : ℝ → ℝ}
 
+private lemma integral_bounds (hf : AntitoneOn f (Icc a b)) (hab : a ≤ b) :
+    (∫ u in a..b, f u) ∈ Icc ((b - a) * f b) ((b - a) * f a) := by
+  have int : IntervalIntegrable f volume a b :=
+    (show AntitoneOn f (uIcc a b) by rwa [uIcc_of_le hab]).intervalIntegrable
+  constructor
+  · simpa using intervalIntegral.integral_mono_on hab intervalIntegrable_const int
+      fun u hu => hf hu (right_mem_Icc.mpr hab) hu.2
+  · simpa using intervalIntegral.integral_mono_on hab int intervalIntegrable_const
+      fun u hu => hf (left_mem_Icc.mpr hab) hu hu.1
+
 lemma upper (hf : Antitone f) (hab : a ≤ b) :
-    (∫ u in a..b, f u) ≤ (b - a) * f a := by
-  simpa using intervalIntegral.integral_mono_on (μ := volume)
-    hab hf.intervalIntegrable intervalIntegrable_const fun u hu => hf hu.1
+    (∫ u in a..b, f u) ≤ (b - a) * f a :=
+  (integral_bounds (hf.antitoneOn _) hab).2
 
 lemma lower (hf : Antitone f) (hab : a ≤ b) :
-    (b - a) * f b ≤ ∫ u in a..b, f u := by
-  simpa using intervalIntegral.integral_mono_on (μ := volume)
-    hab intervalIntegrable_const hf.intervalIntegrable fun u hu => hf hu.2
+    (b - a) * f b ≤ ∫ u in a..b, f u :=
+  (integral_bounds (hf.antitoneOn _) hab).1
 
 lemma telescope (hf : Antitone f) (a b c : ℝ) :
     (∫ u in a..b, f u) + (∫ u in b..c, f u) = ∫ u in a..c, f u :=
@@ -58,6 +66,16 @@ theorem integral_le_increment (hf : Antitone f) (ℓ : ℝ → ℝ) (hab : a ≤
   rw [intervalIntegral.integral_same, sub_zero] at e
   linarith only [e]
 
+/-- For an antitone function on an interval, the change in its integral
+from a fixed base point lies between the two endpoint rectangles. -/
+private lemma primitive_bounds {s : Set ℝ} [hs : OrdConnected s] {c : ℝ}
+    (hf : AntitoneOn f s) (hc : c ∈ s) (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) :
+    (∫ u in c..b, f u) - (∫ u in c..a, f u) ∈ Icc ((b - a) * f b) ((b - a) * f a) := by
+  have int {x y : ℝ} (hx : x ∈ s) (hy : y ∈ s) : IntervalIntegrable f volume x y :=
+    (hf.mono (hs.uIcc_subset hx hy)).intervalIntegrable
+  rw [intervalIntegral.integral_interval_sub_left (int hc hb) (int hc ha)]
+  exact integral_bounds (hf.mono (hs.out ha hb)) hab
+
 /-- Compare two antitone families against the drop of a fixed antitone profile.
 On each short interval the error is bounded by the mesh times the drop,
 plus the endpoint tolerance times the length. Both quantities telescope. -/
@@ -69,30 +87,20 @@ theorem integral_sub_lt {ι : Type*} {L : Filter ι} {u v : ι → ℝ → ℝ} 
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ i in L, (∫ t in a..b, u i t) - (∫ t in a..b, v i t) < ε := by
   obtain ⟨d, hd, small⟩ := exists_pos_mul_lt hε (f a - f b + (b - a))
-  have int {g : ℝ → ℝ} (hg : AntitoneOn g (Ici a)) {x y : ℝ} (hx : a ≤ x) (hxy : x ≤ y) :
-      IntervalIntegrable g volume x y :=
-    (hg.mono (by
-      rw [uIcc_of_le hxy]
-      exact fun _ ht => hx.trans ht.1)).intervalIntegrable
-  let P (x y : ℝ) := ∀ᶠ i in L, (∫ t in x..y, u i t) - (∫ t in x..y, v i t) ≤
-    (f x - f y + (y - x)) * d
-  suffices P a b from this.mono fun _ h => h.trans_lt small
-  refine march_trans hd hab ?_ ?_
-  · intro x y hx hxy width
-    filter_upwards [hu, hv, point x y hx hxy _ (lt_add_of_pos_right _ hd)] with i h k gap
-    rw [← intervalIntegral.integral_sub (int h hx hxy) (int k hx hxy)]
-    have top : (∫ t in x..y, u i t - v i t) ≤ ∫ _ in x..y, f x - f y + d :=
-      intervalIntegral.integral_mono_on hxy ((int h hx hxy).sub (int k hx hxy))
-        intervalIntegrable_const fun t ht =>
-          (sub_le_sub (h hx (hx.trans ht.1) ht.1) (k (hx.trans ht.1) (hx.trans hxy) ht.2)).trans gap
-    rw [intervalIntegral.integral_const, smul_eq_mul] at top
-    have drop := sub_nonneg.mpr (hf hx (hx.trans hxy) hxy)
-    linarith only [top, mul_le_mul_of_nonneg_right width drop]
-  · intro x y hx hxy left right
-    filter_upwards [hu, hv, left, right] with i h k l r
-    rw [← intervalIntegral.integral_add_adjacent_intervals (int h le_rfl hx) (int h hx hxy),
-      ← intervalIntegral.integral_add_adjacent_intervals (int k le_rfl hx) (int k hx hxy)]
-    linarith only [l, r]
+  -- Keep the base point fixed so each new increment adds to the previous bound.
+  let P (x : ℝ) := ∀ᶠ i in L, (∫ t in a..x, u i t) - (∫ t in a..x, v i t) ≤
+    (f a - f x + (x - a)) * d
+  suffices P b from this.mono fun _ h => h.trans_lt small
+  refine Subdivision.advance (P := P) hd hab (by simp [P]) ?_
+  intro x y hx hxy _ width prev
+  filter_upwards [hu, hv, prev, point x y hx hxy.le _ (lt_add_of_pos_right _ hd)]
+    with i h k left gap
+  have hy := hx.trans hxy.le
+  have top := (primitive_bounds h self_mem_Ici hx hy hxy.le).2
+  have bot := (primitive_bounds k self_mem_Ici hx hy hxy.le).1
+  have drop := sub_nonneg.mpr (hf hx hy hxy.le)
+  linarith only [left, top, bot, mul_le_mul_of_nonneg_left gap (sub_nonneg.mpr hxy.le),
+    mul_le_mul_of_nonneg_right width drop]
 
 /-- Pointwise limits commute with integration on a finite interval for eventually
 antitone profiles. A single finite subdivision works for the whole filter. -/
@@ -123,43 +131,32 @@ theorem quadrature {a b δ r : ℝ} {f g F : ℝ → ℝ}
     (hd : 0 ≤ δ) (hr : 0 < r) {t u : ℝ} (ht : a ≤ t) (le : t ≤ u) (hu : u ≤ b) :
     F t - F u ≤ (∫ v in t..u, f v - g v) +
       r * ((f t - f u) + (g t - g u)) + (1 + (u - t) / r) * δ := by
-  have hi {x y} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) :
-      IntervalIntegrable (fun v => f v - g v) volume x y := by
-    have sub : uIcc x y ⊆ Icc a b := by
-      rw [uIcc_of_le hxy]
-      exact Icc_subset_Icc hx hy
-    exact (hf.mono sub).intervalIntegrable.sub (hg.mono sub).intervalIntegrable
+  -- After subtracting the endpoint correction, each short step costs at most δ.
+  let D (x : ℝ) := F x + ((∫ v in t..x, f v) - (∫ v in t..x, g v)) - r * (f x + g x)
+  have tm : t ∈ Icc a b := ⟨ht, le.trans hu⟩
   have short {x y} (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) (hs : y - x ≤ r) :
-      F x - F y ≤ (∫ v in x..y, f v - g v) +
-        r * ((f x - f y) + (g x - g y)) + δ := by
+      D x ≤ D y + δ := by
     have xm : x ∈ Icc a b := ⟨hx, hxy.trans hy⟩
     have ym : y ∈ Icc a b := ⟨hx.trans hxy, hy⟩
-    have bnd := intervalIntegral.integral_mono_on hxy
-      (intervalIntegrable_const (c := f y - g x)) (hi hx hxy hy) (by
-        intro v hv
-        have vm := Icc_subset_Icc hx hy hv
-        exact sub_le_sub (hf vm ym hv.2) (hg xm vm hv.1))
-    rw [intervalIntegral.integral_const, smul_eq_mul] at bnd
-    linarith only [h hx hxy hy, bnd,
-      mul_le_mul_of_nonneg_right hs (add_nonneg
-        (sub_nonneg.mpr (hf xm ym hxy)) (sub_nonneg.mpr (hg xm ym hxy)))]
-  let P (x : ℝ) : Prop := x ≤ u →
-    F t - F x ≤ (∫ v in t..x, f v - g v) +
-      r * ((f t - f x) + (g t - g x)) + (1 + (x - t) / r) * δ
-  refine (march hr (P := P) le ?_ ?_) le_rfl
-  · intro x hx hx' hxu
-    have hδ := mul_nonneg (div_nonneg (sub_nonneg.mpr hx) hr.le) hd
-    linarith only [short ht hx (hxu.trans hu) (by linarith), hδ]
-  · intro x hx ih hxu
-    have hxy : x ≤ x + r := le_add_of_nonneg_right hr.le
-    have hxb : x ≤ b := hxy.trans (hxu.trans hu)
-    have hstep := short (ht.trans hx) hxy (hxu.trans hu) (by linarith)
-    have h₀ := ih (hxy.trans hxu)
-    have he : (x + r - t) / r = (x - t) / r + 1 := by
+    have drop := add_nonneg (sub_nonneg.mpr (hf xm ym hxy)) (sub_nonneg.mpr (hg xm ym hxy))
+    unfold D
+    linarith only [h hx hxy hy, (primitive_bounds hf tm xm ym hxy).1,
+      (primitive_bounds hg tm xm ym hxy).2, mul_le_mul_of_nonneg_right hs drop]
+  -- Allow one initial short step and one more δ for each full step of length r.
+  have bound : D t ≤ D u + (1 + (u - t) / r) * δ := by
+    refine march (P := fun x => x ≤ u → D t ≤ D x + (1 + (x - t) / r) * δ) hr le ?_ ?_ le_rfl
+    · intro x hx near hxu
+      have hδ := mul_nonneg (div_nonneg (sub_nonneg.mpr hx) hr.le) hd
+      linarith only [short ht hx (hxu.trans hu) (by linarith), hδ]
+    · intro x hx ih hxu
+      have hxy : x ≤ x + r := le_add_of_nonneg_right hr.le
+      have step := short (ht.trans hx) hxy (hxu.trans hu) (by linarith)
       rw [show x + r - t = x - t + r by ring, add_div, div_self hr.ne']
-    rw [← intervalIntegral.integral_add_adjacent_intervals
-      (hi ht hx hxb) (hi (ht.trans hx) hxy (hxu.trans hu)), he]
-    linarith only [h₀, hstep]
+      linarith only [ih (hxy.trans hxu), step]
+  have sub : uIcc t u ⊆ Icc a b := ordConnected_Icc.uIcc_subset tm ⟨ht.trans le, hu⟩
+  rw [intervalIntegral.integral_sub (hf.mono sub).intervalIntegrable (hg.mono sub).intervalIntegrable]
+  simp only [D, intervalIntegral.integral_same] at bound
+  linarith only [bound]
 
 
 end OAI.NumberTheory.BSD.RADCOM.Darboux
