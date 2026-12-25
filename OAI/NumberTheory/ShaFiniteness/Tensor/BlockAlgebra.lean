@@ -81,13 +81,15 @@ variable {A B : Set ℕ} {x x' y y' : F L}
 
 lemma pair_eq (h : Disjoint A B) (hx : S.On A x) (hy : S.On B y) :
     pair x y = len x * len y := by
-  have ht (z : F L) : pair (ind (⊤ : Obj (F L))) z = total (Obj (F L)) * len z := by
-    rw [ind_top, pair_comm, pair_anchor, one_mul,
-      show total (Obj (F L)) = total L from rfl, S.total_eq, one_mul]
-  refine pair_eq_of_cut (ht y) fun s => ?_
-  rw [pair_comm, mul_comm, ← len_ind]
-  exact pair_eq_of_cut (ht _) fun t => by
-    rw [pair_ind, len_ind, inf_comm, S.indep h (hx s) (hy t), mul_comm]
+  -- The block contains both the flag's cuts and the top cut in the layer formula.
+  have fromCuts {C : Set ℕ} {w z : F L} {c : ℝ} (hw : S.On C w)
+      (hp : ∀ U ∈ S.lattice C, pair (indic U) z = len U * c) :
+      pair w z = len w * c :=
+    pair_eq_of_cut (hp ⊤ (S.lattice C).top_mem) fun t => hp _ (hw t)
+  refine fromCuts hx fun U hu => ?_
+  rw [pair_comm, mul_comm]
+  refine fromCuts hy fun V hv => ?_
+  exact (pair_ind (X := F L) V U).trans (S.indep h.symm hv hu)
 
 lemma rotates (h : Disjoint A B) (hx : S.On A x) (hx' : S.On A x') (hy : S.On B y) :
     Rotates x x' y := by
