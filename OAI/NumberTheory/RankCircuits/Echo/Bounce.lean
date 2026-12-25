@@ -29,7 +29,7 @@ structure Bounce (f : k.Fund m p w Z) (a b : ℝˢ) (s : Slot) (V : (z.X s).Flag
   portrait : k.Portrait s Z V
   receives : k.Receives s Z V
 
-theorem bounce (s : Shell p a b) (mass : ¬m.Tiny (Square.Aperture.fraction p a b)) (narrow : b ≤ 2*a) :
+theorem bounce (s : VF.SliceOK p a b) (mass : ¬m.Tiny (VF.share p a b)) (narrow : b ≤ 2 * a) :
     ∃ u V, Bounce f a b u V := by
   have g := f.range
   have solid : (pane a b).Solid z m :=
@@ -81,12 +81,11 @@ theorem owes {h} (u : (pane a b).CanTrim z w h)
 
 end Bounce
 
-theorem nonneg (s : Shell p a b) : 0 ≤ₐ[z.G.res m.v] f.grant a b := by
-  have i := Shell.sweep (f := fun a b => - f.grant a b) (by trop only [f.range])
-    f.small
+theorem nonneg (s : VF.SliceOK p a b) : 0 ≤ₐ[z.G.res m.v] f.grant a b := by
+  have i := VF.SliceOK.sweep (f := fun a b => - f.grant a b) f.small (by trop only [f.range])
     (fun h ax xb => by trop only [f.grows h ax xb])
     (fun {x y} h n => by
-      by_cases t : m.Tiny (Square.Aperture.fraction p x y)
+      by_cases t : m.Tiny (VF.share p x y)
       · trop only [f.tiny h t]
       · obtain ⟨_,_,c⟩ := f.bounce h t n
         trop only [c.nonneg]) s
@@ -95,7 +94,7 @@ theorem nonneg (s : Shell p a b) : 0 ≤ₐ[z.G.res m.v] f.grant a b := by
 
 theorem pay {J : Type*} (t : Finset J) (s : J → Slot)
     (apart : Pairwise fun i j => (s i).Apart (s j))
-    (h : Shell p a b) (span : ∀ i ∈ t, a ≤ (s i).a ∧ (s i).b ≤ b) :
+    (h : VF.SliceOK p a b) (span : ∀ i ∈ t, a ≤ (s i).a ∧ (s i).b ≤ b) :
     ∑ i ∈ t, f.grant (s i).a (s i).b ≤ₐ[z.G.res m.v] f.grant a b := by
   classical
   induction t using Finset.strongInductionOn generalizing a with

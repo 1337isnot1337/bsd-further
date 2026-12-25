@@ -58,7 +58,7 @@ theorem shares :
   obtain ⟨a,ha,span⟩ := h.flash.span
   have budget : ∑ i, t.share Q i ≤ₐ[z.G.res f.m.v] t.fund.balance := by
     rw [←t.fund.full ha]
-    apply t.fund.pay _ (fun i => Q.s (i,true)) _ (Shell.full _ ha) (fun i _ => span i)
+    apply t.fund.pay _ (fun i => Q.s (i, true)) _ (VF.SliceOK.shell _ ha) (fun i _ => span i)
     exact fun i j n => h.flash.fair.apart (fun e => n (congrArg Prod.fst e))
   have s : (∑ i, t.share Q i).val = ∑ i, (t.share Q i).val :=
     map_sum z.G.coefficient.subtype (t.share Q) _

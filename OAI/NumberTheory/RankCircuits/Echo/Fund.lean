@@ -65,10 +65,10 @@ theorem full (ha : 0 < a) : f.grant a (a*p.num) = f.balance := by
       viewer_dim,viewer_dim]
     dsimp only
     rw [f.screen.focus_full ha,Screen.image_id,Screen.image_id]
-  rw [grant,balance,e,f.screen.chamber_dim (Shell.full p ha), Shell.fraction_full p ha,
+  rw [grant, balance, e, f.screen.chamber_dim (VF.SliceOK.shell p ha), VF.SliceOK.share_shell p ha,
     mul_one,one_mul,sub_div, mul_div_cancel_left₀ _ f.pos.ne']
 
-theorem grows (s : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) :
+theorem grows (s : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) :
     f.grant a x + f.grant x b ≤ f.grant a b := by
   unfold grant
   rw [f.screen.chamber_dim_step s ax xb, add_mul, ←add_div,
@@ -86,7 +86,7 @@ theorem grows (s : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) :
 theorem image_fits (a b) : (f.image a b).Fits m :=
   f.fits.map (viewer_surj z (pane a b)).cutMap
 
-theorem tiny (s : Shell p a b) (t : m.Tiny (Square.Aperture.fraction p a b)) :
+theorem tiny (s : VF.SliceOK p a b) (t : m.Tiny (VF.share p a b)) :
     f.grant a b =ₐ[z.G.res m.v] 0 := by
   let V := (pane a b).chamber z
   have d : m.Tiny V.dim.val := by
