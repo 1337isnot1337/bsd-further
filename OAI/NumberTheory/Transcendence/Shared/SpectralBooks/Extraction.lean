@@ -85,7 +85,7 @@ section -- Fermion/WickCommutator
 
 /-! # The finite supercommutator as a single sum over matchings
 
-Reversing the second Wick expansion matches its terms with those of the first.
+Expanding both products from the same word gives the same set of matchings.
 The unmatched normal matrix entry is common to both terms, leaving the difference
 of their scalar kernel products.
 -/
@@ -101,14 +101,12 @@ theorem supercommutator_apply_eq_sum (N : ℕ) (l r : List FieldLabel) (α β : 
             (p.weight (contractionPolynomial N) - p.weight (fun x y ↦ -contractionPolynomial N y x)) *
               mixedNormal p.residual α.val β.val := by
   let n := normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N)
-  have h lr rr : n lr * n rr = wickSum (contractionPolynomial N) n lr rr :=
-    finite_normal_mul_normal N lr rr
-  have hrev :=
-    wickSum_reverse _ _ (creationField_anticommute N) (annihilationField_anticommute N)
-      (contractionPolynomial N) r l
-  rw [Nat.mul_comm r.length l.length] at hrev
+  have hf : n l * n r = wickSum (contractionPolynomial N) n l r :=
+    finite_normal_mul_normal N l r
+  have hrev := normal_mul_normal_reverse _ _ _ (annihilationField_creationField N)
+    (creationField_anticommute N) l r
   change (n l * n r - _ • (n r * n l)) α β = _
-  rw [h, h, ← hrev]
+  rw [hf, hrev]
   simp only [wickSum, Matrix.sub_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
     ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
@@ -159,10 +157,9 @@ theorem fullContractions_cons (κ : α → α → k) (x : α) (l r : List α)
     : fullContractions κ (x :: l) r
       = ∑ j : Fin r.length, ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) *
           fullContractions κ l (r.eraseIdx j.val) := by
-  unfold fullContractions
-  change (∑ p : Matching l r ⊕ (Σ j : Fin r.length, Matching l (r.eraseIdx j.val)), _) = _
-  rw [Fintype.sum_sum_type, Fintype.sum_sigma]
-  simp [Matching.residual, Matching.weight, Finset.mul_sum, mul_ite]
+  -- The empty-word indicator kills the term that retains the head.
+  simpa [wickSum, fullContractions, smul_eq_mul, mul_ite] using
+    wickSum_cons κ (fun w ↦ if w.isEmpty then (1 : k) else 0) x l r
 
 private theorem eraseIdx_ofFn {n : ℕ} (r : Fin (n + 1) → α) (j : Fin (n + 1))
     : (List.ofFn r).eraseIdx j.val = List.ofFn (fun t ↦ r (j.succAbove t)) := by
