@@ -30,11 +30,12 @@ theorem dot_map (f : β → A) (b : Multiset α) (g : α → β)
   simp [dot]
 
 theorem dot_add (f g : α → A) (b : Multiset α)
-    : dot (fun x => f x + g x) b = dot f b + dot g b := by
-  induction b using Multiset.induction <;> simp [*, add_add_add_comm]
+    : dot (fun x => f x + g x) b = dot f b + dot g b :=
+  Multiset.sum_map_add
 
+/-- A constant summand: mapping gives `replicate b.card a`, whose sum is `b.card • a`. -/
 theorem dot_const (a : A) (b : Multiset α) : dot (fun _ => a) b = b.card • a := by
-  induction b using Multiset.induction <;> simp [*, succ_nsmul']
+  simp [dot, Multiset.map_const', Multiset.sum_replicate]
 
 @[simp]
 theorem dot_bag (f : α → A) (l : SlotList α) : dot f l.bag = l.total f := (l.total_bag f).symm
@@ -47,10 +48,8 @@ theorem dot_congr (h : ∀ i ∈ b, f i = g i) : dot f b = dot g b :=
 section order
 variable [PartialOrder A] [IsOrderedAddMonoid A]
 
-theorem dot_le (h : ∀ i ∈ b, f i ≤ g i) : dot f b ≤ dot g b := by
-  obtain ⟨l, rfl⟩ := SlotList.bag_onto b
-  rw [dot_bag, dot_bag]
-  exact SlotList.total_le (fun i => h _ (l.slot_mem i))
+theorem dot_le (h : ∀ i ∈ b, f i ≤ g i) : dot f b ≤ dot g b :=
+  Multiset.sum_map_le_sum_map f g h
 
 theorem dot_nn (h : ∀ i ∈ b, 0 ≤ f i) : 0 ≤ dot f b := by
   simpa [dot_const] using dot_le (f := fun _ => 0) h
@@ -65,11 +64,11 @@ end order
 
 variable (f g : α → ℝ) (b : Multiset α)
 
-theorem dot_sub : dot (fun x => f x - g x) b = dot f b - dot g b := by
-  rw [eq_sub_iff_add_eq, ← dot_add]; simp
+theorem dot_sub : dot (fun x => f x - g x) b = dot f b - dot g b :=
+  Multiset.sum_map_sub
 
-theorem dot_mul (r : ℝ) : dot (fun x => r * f x) b = r * dot f b := by
-  induction b using Multiset.induction <;> simp [*, mul_add]
+theorem dot_mul (r : ℝ) : dot (fun x => r * f x) b = r * dot f b :=
+  Multiset.sum_map_mul_left
 
 theorem dot_div (r : ℝ) : dot (fun x => f x / r) b = dot f b / r := by
   simp [div_eq_inv_mul, dot_mul]
