@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Surface
-import Mathlib.RingTheory.Noetherian.Basic
+import Mathlib.RingTheory.Filtration
 
 @[expose] public section
 
@@ -31,63 +31,53 @@ omit H in
 lemma p_lt : ‖(p.val : Cp p)‖ < 1 := by
   rw [cp_norm_p]; exact inv_lt_one_of_one_lt₀ (W.q_gt p)
 
-lemma pivot : ∃ a, IsUnit a ∧ con ξ = (p.val : Base p f) * a := by
-  obtain ⟨i,hi⟩ := H.mass
-  obtain ⟨a,e⟩ := (Base.p_dvd (con ξ)).mpr
+lemma pivot : Associated (con ξ) (p.val : Base p f) := by
+  obtain ⟨i, hi⟩ := H.mass
+  obtain ⟨a, e⟩ := (Base.p_dvd (con ξ)).mpr
     (mt (Base.unit _ i).mp (hi.trans_lt p_lt).ne)
-
-
-  rw [e,map_mul,map_natCast,norm_mul] at hi
-  exact ⟨a,(Base.unit _ i).mpr ((mul_eq_left₀ (norm_ne_zero_iff.mpr
-    (W.p_unit p).ne_zero)).mp hi),e⟩
+  rw [e, map_mul, map_natCast, norm_mul] at hi
+  rw [e]
+  apply associated_mul_unit_left
+  rw [Base.unit a i]
+  exact (mul_eq_left₀ (norm_ne_zero_iff.mpr (W.p_unit p).ne_zero)).mp hi
 
 lemma regular : IsRegular ξ := by
   rw [isRegular_iff_ne_zero]
-  rintro rfl
-  obtain ⟨a,u,e⟩ := H.pivot
-  exact mul_ne_zero Base.p_prime.ne_zero u.ne_zero (by rw [← e,map_zero])
+  intro h
+  exact (H.pivot.ne_zero_iff.mpr Base.p_prime.ne_zero) (by rw [h, map_zero])
 
 lemma peel (x : R) (hx : ¬ IsUnit x) : ∃ a b, x = u * a + ξ * b := by
-  obtain ⟨y,hy,e⟩ := H.pivot
-  obtain ⟨c,h⟩ : con ξ ∣ con x := by
-    rw [e, ← hy.dvd_mul_right]
-    apply mul_dvd_mul_right
-    exact (Base.p_dvd _).mpr (mt (unit x).mpr hx)
-  obtain ⟨a,ha⟩ := (u_dvd (x - ξ * inB c)).mpr (by simp [h])
-  exact ⟨a,inB c,sub_eq_iff_eq_add.mp ha⟩
+  have hm : x ∈ maximalIdeal R := hx
+  rw [maximal_of_con H.pivot, Ideal.mem_span_pair] at hm
+  obtain ⟨a, b, h⟩ := hm
+  exact ⟨b, a, by rw [← h, mul_comm a, mul_comm b, add_comm]⟩
 
-omit H in
-/-- Removing a factor of `u` modulo `ξ` strictly enlarges the ideal
-when the remaining factor is nonzero modulo `ξ`. -/
-private lemma peel_lt {a : R} (ha : ¬ ξ ∣ a) :
-    Ideal.span {u * a, ξ} < Ideal.span {a, ξ} := by
-  refine lt_of_le_not_ge ?_ (fun h => ?_)
-  · rw [Ideal.span_insert, Ideal.span_insert a]
-    exact sup_le_sup (Ideal.span_singleton_le_span_singleton.mpr (dvd_mul_left _ _)) le_rfl
-  have mem : a ∈ Ideal.span {a, ξ} := Ideal.subset_span (by simp)
-  obtain ⟨c, d, e⟩ := Ideal.mem_span_pair.mp (h mem)
-  have hu : IsUnit (1 - c * u) :=
-    isUnit_one_sub_self_of_mem_nonunits _ (fun h =>
-      u_prime.not_isUnit (isUnit_of_mul_isUnit_right h))
-  apply ha
-  apply hu.dvd_mul_left.mp
-  rw [sub_mul, one_mul, mul_assoc, sub_eq_iff_eq_add'.mpr e.symm]
-  exact dvd_mul_left _ _
-
+/-- Modulo `ξ`, every nonzero class is a power of `u` times a unit. -/
 lemma form (x : R) (hx : ¬ ξ ∣ x) :
-    ∃ (n : ℕ) (a : R), IsUnit a ∧ ξ ∣ x - u^n * a := by
-  induction e : Ideal.span {x, ξ} using IsNoetherian.induction generalizing x with
-  | hgt I ih =>
-    by_cases h : IsUnit x
-    · exact ⟨0, x, h, by simp⟩
-    obtain ⟨a, b, rfl⟩ := H.peel x h
-    have ha : ¬ ξ ∣ a := fun d =>
-      hx (dvd_add (dvd_mul_of_dvd_right d _) (dvd_mul_right _ _))
-    rw [Ideal.span_pair_add_right_mul] at e
-    obtain ⟨n, c, hc, hd⟩ := ih _ (e ▸ peel_lt ha) a ha rfl
-    refine ⟨n + 1, c, hc, ?_⟩
-    rw [pow_succ', mul_assoc, add_sub_right_comm, ← mul_sub]
-    exact dvd_add (dvd_mul_of_dvd_right hd _) (dvd_mul_right _ _)
+    ∃ (n : ℕ) (a : R), IsUnit a ∧ ξ ∣ x - u ^ n * a := by
+  let π := Ideal.Quotient.mk (Ideal.span {ξ})
+  -- Krull intersection on the finite R-module R/(ξ) bounds the exponent.
+  have hfin : FiniteMultiplicity (π u) (π x) := by
+    by_contra h
+    apply hx
+    have hu : Ideal.span {(u : R)} ≠ ⊤ :=
+      mt Ideal.span_singleton_eq_top.mp u_prime.not_isUnit
+    rw [← Ideal.Quotient.eq_zero_iff_dvd, ← Submodule.mem_bot R,
+      ← Ideal.iInf_pow_smul_eq_bot_of_isLocalRing _ hu, Submodule.mem_iInf]
+    intro n
+    obtain ⟨a, ha⟩ := FiniteMultiplicity.not_iff_forall.mp h n
+    rw [ha, ← map_pow]
+    have hu_mem := Ideal.pow_mem_pow (Ideal.mem_span_singleton_self (u : R)) n
+    exact Submodule.smul_mem_smul hu_mem (Submodule.mem_top (x := a))
+  obtain ⟨b, e, hb⟩ := hfin.exists_eq_pow_mul_and_not_dvd
+  obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
+  refine ⟨multiplicity (π u) (π x), a, ?_, ?_⟩
+  · by_contra hn
+    obtain ⟨c, d, rfl⟩ := H.peel a hn
+    apply hb
+    exact ⟨π c, by simp [π]⟩
+  · rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq, map_mul, map_pow]
+    exact e
 
 lemma kills {x} (h : ξ ∣ x) : ζ x = 0 := by
   obtain ⟨_,rfl⟩ := h
@@ -101,6 +91,11 @@ lemma dvd (x : R) : ξ ∣ x ↔ ζ x = 0 := by
   rw [map_sub,sub_eq_zero,h,map_mul,map_pow] at e'
   exact mul_ne_zero (pow_ne_zero _ (norm_pos_iff.mp H.pos)) (ha.map _).ne_zero e'.symm
 
+lemma norm_le_u {x : R} (hx : ¬ IsUnit x) : ‖ζ x‖ ≤ ‖ζ u‖ := by
+  obtain ⟨a, b, rfl⟩ := H.peel x hx
+  rw [map_add, map_mul, map_mul, H.zero, zero_mul, add_zero, norm_mul]
+  exact mul_le_of_le_one_right H.pos.le (H.bound a)
+
 lemma unit_norm (x : R) : IsUnit x ↔ ‖ζ x‖ = 1 := by
   constructor
   · intro h
@@ -110,9 +105,7 @@ lemma unit_norm (x : R) : IsUnit x ↔ ‖ζ x‖ = 1 := by
     exact mul_le_of_le_one_right (norm_nonneg _) (H.bound _)
   · intro h
     by_contra hn
-    obtain ⟨a,b,rfl⟩ := H.peel x hn
-    rw [map_add,map_mul,map_mul,H.zero,zero_mul,add_zero,norm_mul] at h
-    exact ((mul_le_of_le_one_right H.pos.le (H.bound a)).trans_lt H.lt).ne h
+    exact ((H.norm_le_u hn).trans_lt H.lt).ne h
 
 lemma normalized (x : R) (hx : ζ x ≠ 0) :
     ∃ (n : ℕ) (a : R), IsUnit a ∧ ζ x = ζ u ^ n * ζ a := by
@@ -130,16 +123,16 @@ lemma equation (e : ℕ) (he : e ≠ 0) (hv : ‖ζ u‖^e = ‖(p.val:Cp p)‖)
   rw [norm_mul, norm_pow, (H.unit_norm _).mp hc, mul_one, map_natCast, ← hv] at en
   obtain rfl := (pow_right_strictAnti₀ H.pos H.lt).injective en.symm
 
-  -- Taking constant terms gives p = p * (y * con d).
+  -- Taking constant terms gives p = con ξ * con d. Since con ξ is
+  -- associated to p, irreducibility forces con d to be a unit.
   obtain ⟨d, hd⟩ := hd
   have g := congrArg con hd
-  obtain ⟨y, -, hy⟩ := H.pivot
   rw [map_sub, map_natCast, map_mul, map_pow, con_u, zero_pow he, zero_mul,
-    sub_zero, map_mul, hy, mul_assoc] at g
-  have hinv : y * con d = 1 := by
-    apply mul_left_cancel₀ Base.p_prime.ne_zero
-    rw [mul_one, ← g]
-  have du := (unit d).mpr (IsUnit.of_mul_eq_one_right y hinv)
+    sub_zero, map_mul] at g
+  have du : IsUnit d := by
+    rw [unit]
+    exact (Base.p_prime.irreducible.isUnit_or_isUnit g).resolve_left
+      (mt H.pivot.isUnit Base.p_not_unit)
   obtain ⟨a, ea⟩ := du.exists_right_inv
   have ha := IsUnit.of_mul_eq_one_right d ea
   exact ⟨a, c * a, ha, hc.mul ha, by rw [← mul_assoc, ← sub_mul, hd, mul_assoc, ea, mul_one]⟩

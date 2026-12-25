@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Spindle.Base
 import OAI.NumberTheory.RankCircuits.Place.Uniformizer
+import Mathlib.RingTheory.LocalRing.RingHom.Basic
 
 public section
 
@@ -63,27 +64,23 @@ lemma u_dvd (x : R) : u ∣ x ↔ con x = 0 := by
   change constantCoeff a = _
   rw [← con_map,← e,map_mul,h,zero_mul]
 
-lemma u_prime : Prime (u : R) := by
+/-- A prime polynomial in the center stays prime after localization. -/
+private lemma prime_map {g : B[X]} (hg : Prime g) (hc : ¬ IsUnit (constantCoeff g)) :
+    Prime (algebraMap B[X] R g) := by
   have inj := IsLocalization.injective R (center p f).primeCompl_le_nonZeroDivisors
-  refine ⟨(map_ne_zero_iff _ inj).mpr X_ne_zero, fun h => (h.map con).ne_zero con_u, ?_⟩
-  intro a b; simp [u_dvd]
+  apply (Ideal.span_singleton_prime ((map_ne_zero_iff _ inj).mpr hg.ne_zero)).mp
+  have : (Ideal.span {g}).IsPrime := Ideal.isPrime_span_singleton_of_prime hg
+  have hle : Ideal.span {g} ≤ center p f := (Ideal.span_singleton_le_iff_mem _).mpr hc
+  have h : ((Ideal.span {g}).map (algebraMap B[X] R)).IsPrime :=
+    (center p f).isPrime_map_of_isLocalizationAtPrime hle
+  simpa only [Ideal.map_span, Set.image_singleton] using h
+
+lemma u_prime : Prime (u : R) :=
+  prime_map prime_X (by simp)
 
 lemma p_prime : Prime (p.val : R) := by
-  apply (Ideal.span_singleton_prime ?_).mp
-  · have hp : Prime (p.val : B[X]) := by simpa using prime_C_iff.mpr (Base.p_prime (p:=p) (f:=f))
-    have h := IsLocalization.isPrime_of_isPrime_disjoint S R _
-      ((Ideal.span_singleton_prime hp.ne_zero).mpr hp)
-    rw [Ideal.map_span,Set.image_singleton,map_natCast] at h
-    apply h
-    rw [Set.disjoint_left]
-    intro x hx hm
-    apply hx
-    have : (p.val : B[X]) ∈ center p f := by
-      apply Ideal.mem_comap.mpr
-      rw [map_natCast]
-      exact Base.p_not_unit
-    exact (Ideal.span_singleton_le_iff_mem _).mpr this hm
-  · intro h; apply (Base.p_prime (p:=p) (f:=f)).ne_zero; rw [← map_natCast con,h,map_zero]
+  have hp := prime_C_iff.mpr (Base.p_prime (p := p) (f := f))
+  simpa using prime_map hp (by simpa using (Base.p_not_unit (p := p) (f := f)))
 
 lemma u_ndvd : ¬ u ∣ (p.val : R) := by
   rw [u_dvd,map_natCast]; exact Base.p_prime.ne_zero
@@ -92,22 +89,26 @@ lemma p_ndvd : ¬ (p.val : R) ∣ u :=
   mt (p_prime.irreducible.dvd_symm u_prime.irreducible) u_ndvd
 
 lemma unit (x : R) : IsUnit x ↔ IsUnit (con x) := by
-  refine ⟨fun h => h.map _, fun h => notMem_maximalIdeal.mp (fun hm => ?_)⟩
-  apply notMem_maximalIdeal.mpr (h.map inB)
-  obtain ⟨b,e⟩ := (u_dvd (inB (con x) - x)).mpr (by simp)
-  rw [sub_eq_iff_eq_add.mp e]
-  exact add_mem (Ideal.mul_mem_right _ _ u_prime.not_isUnit) hm
+  have := IsLocalHom.of_surjective (con : R →+* B) (fun a => ⟨inB a, con_inB a⟩)
+  exact (isUnit_map_iff con x).symm
 
-lemma maximal : maximalIdeal R = Ideal.span {(p.val : R), u} := by
-  refine le_antisymm ?_ (Ideal.span_le.mpr ?_)
-  · intro x hx
-    obtain ⟨a,e⟩ := (Base.p_dvd (con x)).mpr (mt (unit x).mpr hx)
-    obtain ⟨b,h⟩ := (u_dvd (x - (p.val : R) * inB a)).mpr (by simp [e])
-    exact Ideal.mem_span_pair.mpr ⟨inB a,b,by rw [mul_comm b,← h]; ring⟩
-  · rintro _ (rfl|h)
-    · exact p_prime.not_isUnit
-    rw [Set.mem_singleton_iff.mp h]
-    exact u_prime.not_isUnit
+/-- If the constant term of `y` generates `(p)`, then `y` and `u` generate
+the maximal ideal. -/
+lemma maximal_of_con {y : R} (hy : Associated (con y) (p.val : B)) :
+    maximalIdeal R = Ideal.span {y, u} := by
+  ext x
+  change ¬ IsUnit x ↔ _
+  rw [unit, ← Base.p_dvd, ← hy.dvd_iff_dvd_left, Ideal.mem_span_pair]
+  constructor
+  · rintro ⟨a, ha⟩
+    obtain ⟨b, hb⟩ := (u_dvd (x - y * inB a)).mpr (by simp [ha])
+    refine ⟨inB a, b, ?_⟩
+    rw [mul_comm _ y, mul_comm b, ← hb, add_comm, sub_add_cancel]
+  · rintro ⟨a, b, rfl⟩
+    simp
+
+lemma maximal : maximalIdeal R = Ideal.span {(p.val : R), u} :=
+  maximal_of_con (by simp)
 
 lemma residue_card : 1 < Nat.card (R ⧸ maximalIdeal R) := by
   let : Field (R ⧸ maximalIdeal R) := Ideal.Quotient.field _
@@ -124,22 +125,15 @@ lemma exists_map (t : Ainf p) (ht : ‖W.ghost 0 t‖ < 1) :
     ∃ F : R →+* Ainf p, F u = t ∧ ∀ a, F (inB a) = Base.inc a := by
   let g := eval₂RingHom (Base.inc (f:=f)) t
   have h (y : S) : IsUnit (g y.val) := by
-    let a := constantCoeff y.val
-    have hC : g (C a) = Base.inc a := by simp [g]
+    -- The constant term has norm one and the multiple of X has smaller norm.
+    have hC : ‖W.ghost 0 (g (C (y.val.coeff 0)))‖ = 1 := by
+      rw [← W.unit_ghost]
+      have ha : IsUnit (y.val.coeff 0) := coeff_unit y
+      simpa [g] using ha.map Base.inc
     have hX : g X = t := by simp [g]
-    have d : X ∣ (y.val - C a) :=
-      X_dvd_iff.mpr (by change constantCoeff (y.val - C a) = _; simp [a])
-    have d' := _root_.map_dvd g d
-    rw [hX,map_sub,hC] at d'
-    obtain ⟨b,e⟩ := d'
-    rw [W.unit_ghost _ 0]
-    have ha : ‖W.ghost 0 (Base.inc a)‖ = 1 :=
-      (W.unit_ghost _ _).mp ((coeff_unit y).map _)
-
-
-    rw [← ha]
+    rw [← X_mul_divX_add y.val, map_add, W.unit_ghost _ 0, map_add, ← hC]
     apply cp_norm_eq_of_sub_lt
-    rw [ha,← map_sub,e,map_mul,norm_mul]
+    rw [add_sub_cancel_right, hC, map_mul, hX, map_mul, norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg _) (W.norm_ghost_le ..)).trans_lt ht
   refine ⟨IsLocalization.lift h, ?_, ?_⟩
   · rw [u,IsLocalization.lift_eq]; simp [g]
