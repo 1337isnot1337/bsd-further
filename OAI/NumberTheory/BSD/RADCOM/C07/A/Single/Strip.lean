@@ -27,6 +27,19 @@ def Side.flip : Side → Side
   | .vert => .horiz
   | .horiz => .vert
 
+/-- If the part of `k` in `x` lies in `y`, shrinking `k` to `k'` loses at most
+as much rank outside `y` as outside `x`. We shrink a slab here and a cone in Sweep. -/
+lemma gap_inc {lo hi x y k k' : L} {r : L → ℝ} (v : IsValOn lo hi r)
+    (hx : x ∈ Icc lo hi) (hy : y ∈ Icc lo hi)
+    (hk : k ∈ Icc lo hi) (hk' : k' ∈ Icc lo hi)
+    (le : k' ≤ k) (discount : k ⊓ x ≤ y) :
+    rankGap r k y - rankGap r k' y ≤ r (k ⊔ x) - r (k' ⊔ x) := by
+  have a := v.gap_mono (inf_mem_Icc hk hx) hk' (inf_mem_Icc hk hy) hk'
+    (le_inf inf_le_left discount) le_rfl
+  rw [rankGap, rankGap, inf_right_comm, inf_right_comm k y, inf_eq_right.mpr le] at a
+  unfold rankGap
+  linarith only [a, v.val hk hx, v.val hk' hx]
+
 namespace Frame.Regular
 variable
   [SupSet L] [InfSet L] [Infinite Λ] [IsModularLattice L]
@@ -171,22 +184,21 @@ lemma earn_increment {T} (hp : P.Valid D.band) (bal : Balance P D a c)
   have b := f.strip_lower hD hp bal g hu uv vw
   rw [eq] at b
   apply b.trans
-  let x (d) := F.onCell (F.slab s g d) D
-  let K := F.onCell (F.cone T) D
-  let y := F.onCell (F.strip (bump T s u) s g v) D
-  have le : x v ≤ x u := Grid.onCell_mono (f.slab_anti uv)
-  have m' : x u ∈ Icc F.lo F.hi := f.nested_slab.onCell_mem f.grid hD
-  have k : K ⊔ x v ∈ Icc F.lo F.hi := f.touch_mem hD
-  have s' : y ∈ Icc F.lo F.hi := f.nested_strip.onCell_mem f.grid hD
-  rw [earn,earn,sub_sub_sub_cancel_left]
-  change r (x u) - r (x u ⊓ y) ≤ r (K ⊔ x u) - r (K ⊔ x v)
-  have vl := f.val.val k m'
-  rw [sup_assoc, sup_eq_right.mpr le] at vl
-  have le' : (K ⊔ x v) ⊓ x u ≤ y := by
-    rw [sup_comm,sup_inf_assoc_of_le _ le]
-    exact sup_le (Grid.onCell_mono (f.slab_le_strip hD))
-      (discount.trans (Grid.onCell_mono (f.triangle_le_strip hD)))
-  linarith only [vl, f.val.mono (inf_mem_Icc k m') (inf_mem_Icc m' s') (le_inf inf_le_right le')]
+  have slab (d) : F.onCell (F.slab s g d) D ∈ Icc F.lo F.hi :=
+    f.nested_slab.onCell_mem f.grid hD
+  have inside : F.onCell (F.slab s g v) D ≤ F.onCell (F.strip (bump T s u) s g v) D :=
+    Grid.onCell_mono (f.slab_le_strip hD)
+  have covered : F.onCell (F.slab s g u) D ⊓ F.onCell (F.cone T) D ≤
+      F.onCell (F.strip (bump T s u) s g v) D := by
+    rw [inf_comm]
+    exact discount.trans (Grid.onCell_mono (f.triangle_le_strip hD))
+  have bound := gap_inc f.val (f.nested_cone.onCell_mem f.grid hD)
+    (f.nested_strip.onCell_mem f.grid hD) (slab u) (slab v)
+    (Grid.onCell_mono (f.slab_anti uv)) covered
+  -- The deeper slab misses none of the strip.
+  rw [rankGap_of_le r inside, sub_zero, sup_comm, sup_comm (F.onCell (F.slab s g v) D)] at bound
+  rw [earn, earn, sub_sub_sub_cancel_left]
+  exact bound
 
 end Frame.Regular
 end OAI.NumberTheory.BSD.RADCOM.Cones.Single

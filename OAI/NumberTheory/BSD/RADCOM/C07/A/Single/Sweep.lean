@@ -46,34 +46,36 @@ private lemma rate_eq (ha : 0 < a) (hc : 0 < c)
     Cell.integral_sub (continuous_touchDensity hq ha hc).continuousOn
       (continuous_touchDensity hp ha hc).continuousOn, mul_sub]
 
+/-- Compare two changes in rate by comparing the changes in positive
+surplus, each weighted by the physical depth of its slab. -/
+lemma rate_diff_le {P' Q' : Price} {s' : Side} {d' : ℝ}
+    (ha : 0 < a) (hc : 0 < c) (hm : 0 ≤ m)
+    (hp : P.Valid D.band) (hq : Q.Valid D.band) (hp' : P'.Valid D.band) (hq' : Q'.Valid D.band)
+    (le : ∀ x ∈ D.closed, (Q.q x - P.q x) * (s.scale x.1 * d) ≤
+      (Q'.q x - P'.q x) * (s'.scale x.1 * d')) :
+    d * (rate Q s D m a c - rate P s D m a c) ≤
+      d' * (rate Q' s' D m a c - rate P' s' D m a c) := by
+  rw [rate_eq ha hc hp hq, rate_eq ha hc hp' hq']
+  apply mul_le_mul_of_nonneg_left _ hm
+  apply Cell.integral_mono
+    ((continuous_touchDensity hq ha hc).sub (continuous_touchDensity hp ha hc)).continuousOn
+    ((continuous_touchDensity hq' ha hc).sub (continuous_touchDensity hp' ha hc)).continuousOn
+  intro x hx
+  simp only [Pi.sub_apply, touchDensity]
+  rw [← sub_div, ← sub_div, ← sub_mul, ← sub_mul]
+  exact div_le_div_of_nonneg_right (le x hx) (by positivity)
+
 private lemma via_horiz (ha : 0 < a) (hc : 0 < c) (hm : 0 ≤ m)
     (hp : P.Valid D.band) (hq : Q.Valid D.band) (pq : ∀ x, P.surplus x ≤ Q.surplus x)
     {b} (le : ∀ t ∈ D.cc, b ≤ s.scale t * d) :
     b * (rate Q .horiz D m a c - rate P .horiz D m a c) ≤
       d * (rate Q s D m a c - rate P s D m a c) := by
-  rw [rate_eq ha hc hp hq, rate_eq ha hc hp hq]
-  have con (s d) : Continuous (fun x => touchDensity Q s d a c x - touchDensity P s d a c x) :=
-    (continuous_touchDensity hq ha hc).sub (continuous_touchDensity hp ha hc)
-  refine mul_le_mul_of_nonneg_left (Cell.integral_mono
-    (con _ _).continuousOn (con _ _).continuousOn ?_) hm
+  refine rate_diff_le ha hc hm hp hq hp hq ?_
   intro x hx
-  simp only [touchDensity, Side.scale, one_mul]
-  rw [← sub_div, ← sub_div, ← sub_mul, ← sub_mul]
-  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (le _ hx.1)
-    (sub_nonneg.mpr (max_le_max (pq _) le_rfl))) (by positivity)
+  rw [Side.scale, one_mul]
+  exact mul_le_mul_of_nonneg_left (le _ hx.1) (sub_nonneg.mpr (max_le_max (pq _) le_rfl))
 
 variable {Λ L : Type*} [Lattice L]
-
-private lemma gap_inc {lo hi x y k k' : L} {r : L → ℝ} (v : IsValOn lo hi r)
-    (hx : x ∈ Icc lo hi) (hy : y ∈ Icc lo hi)
-    (hk : k ∈ Icc lo hi) (hk' : k' ∈ Icc lo hi)
-    (le : k' ≤ k) (discount : k ⊓ x ≤ y) :
-    rankGap r k y - rankGap r k' y ≤ r (k ⊔ x) - r (k' ⊔ x) := by
-  have a := v.gap_mono (inf_mem_Icc hk hx) hk' (inf_mem_Icc hk hy) hk'
-    (le_inf inf_le_left discount) le_rfl
-  rw [rankGap,rankGap,inf_right_comm,inf_right_comm k y,inf_eq_right.mpr le] at a
-  unfold rankGap
-  linarith only [a, v.val hk hx, v.val hk' hx]
 
 namespace Frame.Steady
 

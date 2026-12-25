@@ -6,22 +6,18 @@ import OAI.NumberTheory.BSD.RADCOM.Midpoint
 /-!
 # Tangency
 
-At price Q and depth r, observe
-the rank missed by Q-cone tests of a triangle at a final price T.
-Here Q is adjusted with r so that T = Q with bump r.
+For 0 ≤ d with `TangentSmall`, fix T at the price after a bump of depth d.
+Write Q(u) for the price that reaches T after a bump of depth u.
+At depth u subtract two terms from the strip rank, the rank missed
+by the Q(u)-cone on the triangle at T and u times the rate at Q(u).
 
-Sweep bounds the increments of missed rank. Strip bounds the
-increments of triangle rank with a slab cap r imposed (strip rank).
-Consequently
+For 0 ≤ u ≤ v ≤ d the sweep and strip estimates bound the drop of this
+quantity by (v - u) times the drop in rate. Bisection halves the
+length while the rate drops telescope. Thus the quantity cannot
+decrease. It starts nonnegative and the touch bound forces equality.
 
-    missed rank + r * rate(Q) - strip rank
-
-is nonincreasing (its increments bounded above quadratically),
-so nonpositive, but also nonnegative by the upper bound on slab
-touch. This forces tangency.
-
-A separate vertical integration in a larger range gives the touch
-formula once discount is known.
+With discount at every depth in [0,d], the same bisection gives
+the touch formula at a fixed balanced price for d below half-width.
 -/
 
 @[expose] public section
@@ -29,40 +25,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single
 open Set
 
-variable {d : ℝ}
-
-private lemma descend (hd : 0 ≤ d) (f : ℝ → ℝ) (C : ℝ)
-    (step : ∀ u v, 0 ≤ u → u ≤ v → v ≤ d → f v - f u ≤ (v - u) ^ 2 * C) :
-    f d ≤ f 0 := by
-  -- The quadratic error is the length times the drop of a linear profile.
-  have h := le_of_drop_bound (fun t => -f t) (fun t => -C * t) hd (by
-    intro u v hu uv vd
-    linear_combination step u v hu uv vd)
-  exact neg_le_neg_iff.mp h
-
-variable {P : Price} {D : Cell} {s : Side} {m a c : ℝ}
-
-/-- Lipschitz coefficient for the rate as a function of bump. -/
-private def speed (s : Side) (D : Cell) (m a c : ℝ) :=
-  m * D.integral (fun x => (s.scale x.1) ^ 2 / (Real.exp x.1 * a * c))
-
-private lemma rate_lip (ha : 0 < a) (hc : 0 < c) (hm : 0 ≤ m)
-    (hp : P.Valid D.band) (hd : 0 ≤ d) :
-    rate (bump P s d) s D m a c - rate P s D m a c ≤ d * speed s D m a c := by
-  have cp := continuous_touchDensity (s := s) (d := 1) hp ha hc
-  have cq := continuous_touchDensity (s := s) (d := 1) (bump_valid hp s d) ha hc
-  rw [rate,rate, ← mul_sub, speed, mul_left_comm d m,
-    ← Cell.integral_sub cq.continuousOn cp.continuousOn, ← D.integral_const_mul d]
-  refine mul_le_mul_of_nonneg_left (Cell.integral_mono (cq.sub cp).continuousOn ?_ ?_) hm
-  · apply Continuous.continuousOn
-    have := s.continuous_scale
-    fun_prop (disch := intro; dsimp; positivity)
-  · intro x _
-    simp only [touchDensity,mul_one]
-    rw [← sub_div, ← mul_div_assoc]
-    apply div_le_div_of_nonneg_right _ (by positivity)
-    linarith only [mul_le_mul_of_nonneg_right (q_bump (s := s) (P := P) x hd)
-      (s.scale_pos x.1).le]
+variable {P : Price} {D : Cell} {s : Side} {d m a c : ℝ}
 
 lemma TangentSmall.depth (small : TangentSmall P s d D a c)
     (ha : 0 < a) (hc : 0 < c) :
@@ -104,31 +67,27 @@ private lemma missed_strip (g) (hd : 0 ≤ d) (small : TangentSmall P s d D a c)
   have qval u : (Q u).Valid D.band := bump_valid hp ..
   have bal {u} (hu : 0 ≤ u) : Balance (Q u) D a c :=
     Balance.back (by rw [final]; exact small.final_balance hd) hu
-  let value u := F.miss r (F.cone (Q u)) (F.triangle T g) D + u * rate (Q u) s D m a c -
-    F.amount r (F.strip T s g u) D
-  have start : value 0 ≤ 0 := by
+  let value u := F.amount r (F.strip T s g u) D -
+    (F.miss r (F.cone (Q u)) (F.triangle T g) D + u * rate (Q u) s D m a c)
+  have start : 0 ≤ value 0 := by
     have le : F.onCell (F.cone T) D ≤ F.onCell (F.triangle T g) D :=
       Grid.onCell_mono (h.cone_le_span hD)
     unfold value
-    rw [show Q 0 = T by unfold Q; rw [sub_zero],
-      miss, rankGap_of_le r le, zero_mul, add_zero, sub_nonpos]
+    rw [show Q 0 = T by simp [Q, T], miss, rankGap_of_le r le, zero_mul, add_zero, sub_zero]
     exact Grid.amount_nonneg h.grid h.val h.nested_strip hD
-  suffices value d ≤ value 0 by
-    have e := sub_nonpos.mp (this.trans start)
-    rw [show Q d = P by unfold Q; rw [sub_self,bump_zero]] at e
-    exact e
-  apply descend hd _ (speed s D m a c)
+  suffices value 0 ≤ value d by
+    have e := sub_nonneg.mp (start.trans this)
+    rwa [show Q d = P by simp [Q, bump_zero]] at e
+  apply le_of_drop_bound value (fun u => rate (Q u) s D m a c) hd
   intro u v hu uv vd
   have hv := hu.trans uv
   have width : v ≤ s.width a c :=
     vd.trans ((small.depth h.a_pos h.c_pos).le.trans
       (half_le_self (h.fan s).pos.le))
   have amount := h.amount_increment hD (qval v) (bal hv) g hu uv width (final v)
-  have nonneg := sub_nonneg.mpr uv
-  have q : bump (Q v) s (v-u) = Q u := by
-    unfold Q; rw [bump_twice, show d-v+(v-u)=d-u by ring]
-  have pq : ∀ x, (Q v).surplus x ≤ (Q u).surplus x := fun x => by
-    rw [← q]; exact surplus_bump _ nonneg
+  have pq (x) : (Q v).surplus x ≤ (Q u).surplus x := by
+    simp only [Q, bump_surplus]
+    exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (sub_le_sub_left uv d) (s.scale_pos _).le)
   have room t (ht : t ∈ D.cc) : s.scale t * v < c/2 :=
     (mul_le_mul_of_nonneg_left vd (s.scale_pos t).le).trans_lt
       ((le_add_of_nonneg_left Price.q_nonneg).trans_lt
@@ -136,10 +95,8 @@ private lemma missed_strip (g) (hd : 0 ≤ d) (small : TangentSmall P s d D a c)
           (div_lt_div_of_pos_right (cap_lt_horiz h.a_pos h.c_pos _) (by norm_num))))
   have miss := h.sweep (g := g) hD (qval v) (qval u) (bal hv) (bal hu) pq hv room
   rw [final] at miss
-  have lip := rate_lip (s := s) h.a_pos h.c_pos h.mass.nonneg (qval v) nonneg
-  rw [q] at lip
   unfold value
-  linarith only [miss, amount, mul_le_mul_of_nonneg_left lip nonneg]
+  linear_combination miss + amount
 
 omit h hD hp [IsModularLattice L] [SupSet L] [InfSet L] in
 private lemma squeeze {lo hi k w x y : L} (v : IsStrictOn lo hi r)
@@ -172,6 +129,25 @@ theorem tangent (g) (hd : 0 ≤ d) (small : TangentSmall P s d D a c)
     (Grid.onCell_mono (h.triangle_le_strip hD)) _ _ (h.missed_strip hD hp g hd small)
     (h.upper hD hp ((small.final_balance hd).back hd) g hd (small.depth h.a_pos h.c_pos))
 
+omit hD [Infinite Λ] [IsModularLattice L] in
+/-- For 0 ≤ u ≤ v, the rate gains at least as much from u to v as from u - v to zero.
+Pointwise this is convexity of the positive part of the surplus. -/
+private lemma rate_step {u v : ℝ} (hu : 0 ≤ u) (uv : u ≤ v) :
+    rate P s D m a c - rate (bump P s (u - v)) s D m a c ≤
+      rate (bump P s v) s D m a c - rate (bump P s u) s D m a c := by
+  rw [← one_mul (rate P s D m a c - _), ← one_mul (rate (bump P s v) s D m a c - _)]
+  refine rate_diff_le h.a_pos h.c_pos h.mass.nonneg (bump_valid hp s (u - v)) hp
+    (bump_valid hp s u) (bump_valid hp s v) ?_
+  intro x _
+  rw [mul_one]
+  apply mul_le_mul_of_nonneg_right _ (s.scale_pos _).le
+  -- If the surplus at u is nonpositive, the earlier step gains zero.
+  -- Otherwise the later step gains the full increase in surplus.
+  have left := mul_nonneg (s.scale_pos x.1).le hu
+  have right := mul_le_mul_of_nonneg_left uv (s.scale_pos x.1).le
+  simp only [Price.q, bump_surplus, mul_sub, max_def]
+  grind only
+
 theorem touchRank_of_discount
     (g)
     (hd : 0 ≤ d) (bal : Balance P D a c) (hd' : d < s.width a c / 2)
@@ -179,14 +155,14 @@ theorem touchRank_of_discount
     : F.TouchRank r m a c D P s g d := by
   rw [touch_iff]
   refine (h.upper hD hp bal g hd hd').antisymm ?_
-  let deficit u := u * rate P s D m a c - F.earn r P s g u D
-  have start : deficit 0 ≤ 0 := by
-    unfold deficit
-    rw [zero_mul, sub_nonpos, earn, sub_nonneg]
+  let value u := F.earn r P s g u D - u * rate P s D m a c
+  have start : 0 ≤ value 0 := by
+    unfold value
+    rw [zero_mul, sub_zero, earn, sub_nonneg]
     exact h.val.mono (h.touch_mem hD) (h.grid.bound (D.floor_le.trans hD))
       (sup_le Grid.onCell_le Grid.onCell_le)
-  apply sub_nonpos.mp
-  refine (descend hd deficit (speed s D m a c) ?_).trans start
+  apply sub_nonneg.mp
+  refine start.trans (le_of_drop_bound value (fun u => -rate (bump P s u) s D m a c) hd ?_)
   intro u v hu uv vd
   have width : v ≤ s.width a c := vd.trans (hd'.le.trans (half_le_self (h.fan s).pos.le))
   let Q := bump P s (u - v)
@@ -197,10 +173,10 @@ theorem touchRank_of_discount
   have qb : Balance Q D a c := Balance.back (by rw [q]; exact bal) nonneg
   have eq : bump Q s v = bump P s u := by unfold Q; rw [bump_twice, sub_add_cancel]
   have inc := h.earn_increment hD qval qb g hu uv width eq (discount u ⟨hu, uv.trans vd⟩)
-  have lip := rate_lip (s := s) h.a_pos h.c_pos h.mass.nonneg qval nonneg
-  rw [q] at lip
-  unfold deficit
-  linarith only [inc,mul_le_mul_of_nonneg_left lip nonneg]
+  have step := h.rate_step (s := s) hp hu uv
+  unfold value
+  unfold Q at inc
+  linear_combination inc + (v - u) * step
 
 end Frame.Steady
 end OAI.NumberTheory.BSD.RADCOM.Cones.Single
