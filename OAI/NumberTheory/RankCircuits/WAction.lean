@@ -68,29 +68,48 @@ private def seqAct : Action S (Cp p) (ℤ → M.A) where
     ext j
     have t := scale_pos p j
     apply M.act.mul F (h₁.smul t) (h₂.smul t) (h₃.smul t) _ (congrFun ha j) (congrFun hb j)
-    rintro _ ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨x + y, h ⟨_, hx, _, hy, rfl⟩, smul_add _ _ _⟩
+    rw [← smul_add]
+    exact smul_set_mono h
   cross h _ ha := by
     ext j
     exact M.act.cross (h.smul (scale_pos p j)) (congrFun ha j)
 
 open W
 
+/-- Shifting a projected sequence by i scales the cell by p^i. -/
+private lemma shift_e (F : Frame S) (U : Set F.M) (x : ℤ → M.A) (i : ℤ) :
+    shift i (M.seqAct.e F U x) = M.seqAct.e F (((p.val : ℝ) ^ i) • U) (shift i x) := by
+  ext j
+  have hp : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr p.property.ne_zero
+  simp [shift, seqAct, smul_smul, zpow_add₀ hp]
+
 private lemma delta_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x} (hx : M.seqAct.e F U x = x) :
     M.seqAct.e F U (delta p x) = delta p x := by
   rw [delta, map_smul, map_sub, hx]
   congr 2
-  ext j
-  have t := scale_pos p (j + -1)
-  have g := M.act.pow_support F (h.smul t)
-    (show M.act.e F _ (x (j + -1)) = _ from congrFun hx (j + -1)) p.val p.property.ne_zero
-  have pp : (p.val : ℝ) ≠ 0 := by exact_mod_cast p.property.ne_zero
-  have eq : (p.val : ℝ) * (p.val : ℝ)^(j + -1) = (p.val : ℝ)^j := by
-    rw [mul_comm, ← zpow_add_one₀ pp]
-    simp
-  rw [smul_smul, eq] at g
-  exact g
+  -- The backward shift scales the cell by 1/p and the p-th power restores it.
+  have prev : M.seqAct.e F (((p.val : ℝ) ^ (-1 : ℤ)) • U) (shift (-1) x) = shift (-1) x := by
+    rw [← M.shift_e, hx]
+  have support := M.seqAct.pow_support F (h.smul (scale_pos p (-1))) prev p.val p.property.ne_zero
+  have hp : (p.val : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr p.property.ne_zero
+  rwa [smul_smul, zpow_neg_one, mul_inv_cancel₀ hp, one_smul] at support
+
+/-- For sequences valid to depth n, the correction in the addition law for delta
+is valid to the same depth. Thus we can remove it from the validity test. -/
+private lemma valid_delta_sum {n : ℕ} {y z : ℤ → M.A}
+    (hy : Valid p n y) (hz : Valid p n z) :
+    Valid p n (delta p (y + z)) ↔ Valid p n (delta p y + delta p z) := by
+  let R : Subring (ℤ → M.A) := finiteRing p n
+  simp only [← mem_finiteRing p] at hy hz ⊢
+  rw [delta_add, sub_eq_add_neg]
+  apply add_mem_cancel_right
+  apply R.neg_mem
+  rw [mem_finiteRing]
+  apply Valid.shift
+  rw [← mem_finiteRing]
+  exact R.sum_mem fun _ _ =>
+    R.mul_mem (R.mul_mem (R.pow_mem hy _) (R.pow_mem hz _)) (natCast_mem R _)
 
 private lemma seq_valid (F : Frame S) {n} {U : Set F.M} (h : IsCell U)
     {x} (hx : Valid p n x) : Valid p n (M.seqAct.e F U x) := by
@@ -98,39 +117,27 @@ private lemma seq_valid (F : Frame S) {n} {U : Set F.M} (h : IsCell U)
   | zero => simp [Valid]
   | succ n ih =>
     have old : Valid p n x := fun i hi => hx i (Nat.lt_succ_of_lt hi)
+    obtain ⟨bound, hdelta⟩ := (valid_succ p).mp hx
+    rw [valid_succ]
+    refine ⟨fun j => (M.contraction F (h.smul (scale_pos p j)) (x j)).trans (bound j), ?_⟩
     induction h with
     | univ => rwa [M.seqAct.univ]
     | empty =>
-      rw [M.seqAct.empty]
-      exact (mem_finiteRing p).mp (finiteRing p _).zero_mem
+      rw [M.seqAct.empty, delta_zero, ← mem_finiteRing]
+      exact (finiteRing p n).zero_mem
     | @cut U h u b hu hb cutIH =>
-      have H : IsCut U u b := ⟨h,hu,hb⟩
-      rw [valid_succ]
-      refine ⟨fun j => (M.contraction F (H.left.smul (scale_pos p j)) (x j)).trans
-        (((valid_succ p).mp hx).1 j), ?_⟩
-      let y := M.seqAct.e F (U ∩ half u b) x
-      let z := M.seqAct.e F (U ∩ half (-u) (-b)) x
-      have hv : Valid p n (delta p (y + z)) := by
-        rw [show y + z = M.seqAct.e F U x from M.seqAct.cut F H x]
-        exact ((valid_succ p).mp cutIH).2
-      let R : Subring (ℤ → M.A) := finiteRing p n
-      have hy : y ∈ R := (mem_finiteRing p).mpr (ih H.left old)
-      have hz : z ∈ R := (mem_finiteRing p).mpr (ih H.flip.left old)
-      have v : Valid p n (delta p y + delta p z) := by
-        rw [← mem_finiteRing]
-        rw [← mem_finiteRing, delta_add] at hv
-        have c {x y} (h : x - y ∈ R) (h' : y ∈ R) : x ∈ R := by
-          simpa using R.add_mem h h'
-        exact c hv <| (mem_finiteRing p).mpr <| Valid.shift p _ <| (mem_finiteRing p).mp <|
-          R.sum_mem fun _ _ => R.mul_mem (R.mul_mem (R.pow_mem hy _) (R.pow_mem hz _))
-            (natCast_mem _ _)
+      have H : IsCut U u b := ⟨h, hu, hb⟩
+      -- The parent gives validity of the sum of the two differentials.
+      rw [← M.seqAct.cut F H, M.valid_delta_sum (ih H.left old) (ih H.flip.left old)] at cutIH
+      -- Each differential stays on its own side, so projecting recovers the left one.
       have dy := M.delta_support F H.left (M.seqAct.idempotent F H.left x)
       have dz := M.delta_support F H.flip.left (M.seqAct.idempotent F H.flip.left x)
-      have disj : Disjoint (U ∩ half u b) (U ∩ half (-u) (-b)) :=
-        disjoint_left.mpr (by simp; exact fun _ _ ht _ => ht.le)
-      have g := ih H.left v
-      rw [map_add, dy, M.seqAct.disjoint_range F H.left H.flip.left disj dz, add_zero] at g
-      exact g
+      have disj : Disjoint (U ∩ half u b) (U ∩ half (-u) (-b)) := by
+        apply disjoint_left.mpr
+        simp
+        exact fun _ _ ht _ => ht.le
+      have left := ih H.left cutIH
+      rwa [map_add, dy, M.seqAct.disjoint_range F H.left H.flip.left disj dz, add_zero] at left
 
 instance instWA : Algebra (Ainf p) (W p M.A) := (scalar M.A).toAlgebra
 
@@ -182,26 +189,28 @@ def wact : Action S (Ainf p) (W p M.A) where
       apply M.seqAct.cross h
       rw [← M.seq_lift _ h.cell, hx])
 
+private lemma seq_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) :
+    seq (M.wact.e F U x) = M.seqAct.e F U (seq x) :=
+  M.seq_lift F h x
+
 lemma ghost_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (j : ℤ) :
     ghost j (M.wact.e F U x) = M.act.e F (((p.val : ℝ)^j) • U) (ghost j x) := by
   rw [ghost_eq,ghost_eq]
-  exact congrFun (M.seq_lift F h x) j
+  exact congrFun (M.seq_e F h x) j
 
 lemma D_support (F : Frame S) {U : Set F.M} (h : IsCell U)
     {x : W p M.A} (hx : M.wact.e F U x = x) :
     M.wact.e F U (D x) = D x := by
-  change M.lift F U x = x at hx
   apply seq_inj
-  change seq (M.lift _ _ _) = _
-  rw [M.seq_lift F h,seq_D]
+  rw [M.seq_e F h, seq_D]
   apply M.delta_support F h
-  rw [← M.seq_lift F h,hx]
+  rw [← M.seq_e F h, hx]
 
 lemma phi_e (F : Frame S) {U : Set F.M} (h : IsCell U) (x : W p M.A) (i : ℤ) :
     phi i (M.wact.e F U x) = M.wact.e F (((p.val : ℝ)^i) • U) (phi i x) := by
-  ext j
-  rw [ghost_phi,M.ghost_e F h,M.ghost_e F (h.smul (scale_pos p i)),ghost_phi,
-    smul_smul,zpow_add₀ (by exact_mod_cast p.property.ne_zero)]
+  apply seq_inj
+  rw [seq_phi, M.seq_e F h, M.seq_e F (h.smul (scale_pos p i)), seq_phi]
+  exact M.shift_e F U (seq x) i
 
 namespace Symbol
 
