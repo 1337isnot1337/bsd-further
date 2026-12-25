@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Oracle.Realize
+public import OAI.NumberTheory.EllipticRank.Oracle.Defs
 public import OAI.NumberTheory.RankCircuits.Grid.Array
 
 @[expose] public section
@@ -12,25 +12,70 @@ universe u v w
 namespace Oracle
 variable {full : Prop} (ω : Observer full)
 
+/-! ## Realizing evaluations by internal forms
+
+Request all readers in an identity at once, so the same linear form
+evaluates both sides.
+-/
+
+@[internal] def applyForm (σ : Hy Form) (f : Read) : ℝˢ := ★(σ f)
+
+theorem fits_read (f : Read) : Fits (★(({f} : Finset Reader))) := by
+  apply Fits.ofBound (b := 1) (by trop)
+  standardize
+  simp
+
+/-- A single set of polynomial size contains a testable family of readers. -/
+theorem fits_readers {I : Obj} [Testable I] (f : I ⟶ᵢ Read) :
+    ∃ s : Hy (Finset Reader), Fits s ∧ ∀ i : I, ★(f i ∈ s) := by
+  obtain ⟨s, hs, mem⟩ := fits_range (★(f) : I ⟶ᵢ fixed Reader)
+  refine ⟨s, hs, fun i => ?_⟩
+  standardize with mem
+  exact (mem _).mpr ⟨i, rfl⟩
+
+@[legal] theorem Observer.legal_eval : Legal ω.eval := by
+  legal_intro I f hf
+  obtain ⟨f, rfl⟩ := hf.internal
+  obtain ⟨s, hs, mem⟩ := fits_readers f
+  obtain ⟨σ, _, _, e⟩ := ω.realize s _ hs fits_empty
+  have h (i) : ω.eval (f i) = applyForm σ (f i) := by
+    apply e
+    standardize with mem
+    exact mem i
+  rw [funext h]
+  legal
+
 /-! The master oracle evaluates linearly. -/
 
 @[simp] theorem Observer.eval_const (x : ℝˢ) : ω.eval (iconst _ x) = x := by
-  obtain ⟨σ,h,e⟩ := (ω.normal.and (ω.see (iconst _ x))).exists
-  rw [e]
+  obtain ⟨σ, h, _, e⟩ := ω.realize _ _ (fits_read (iconst _ x)) fits_empty
+  rw [e (iconst _ x) (by
+    standardize
+    simp)]
   standardize with h
   exact h.const x
 
 @[simp] theorem Observer.eval_add (f g : Read) : ω.eval (f + g) = ω.eval f + ω.eval g := by
-  obtain ⟨σ,h,a,b⟩ := ((ω.see (f+g)).and ((ω.see f).and (ω.see g))).exists
-  rw [h,a,b]
-  standardize
-  exact σ.map_add _ _
+  classical
+  have hs := (fits_read (f + g)).union ((fits_read f).union (fits_read g))
+  obtain ⟨σ, _, _, e⟩ := ω.realize _ _ hs fits_empty
+  rw [e (f + g) ?_, e f ?_, e g ?_]
+  · standardize
+    exact σ.map_add _ _
+  all_goals
+    standardize
+    simp
 
 @[simp] theorem Observer.eval_smul (x : ℝˢ) (f : Read) : ω.eval (x • f) = x * ω.eval f := by
-  obtain ⟨σ,h,e⟩ := ((ω.see (x • f)).and (ω.see f)).exists
-  rw [h,e]
-  standardize
-  exact σ.map_smul _ _
+  classical
+  have hs := (fits_read (x • f)).union (fits_read f)
+  obtain ⟨σ, _, _, e⟩ := ω.realize _ _ hs fits_empty
+  rw [e (x • f) ?_, e f ?_]
+  · standardize
+    exact σ.map_smul _ _
+  all_goals
+    standardize
+    simp
 
 def Observer.functional : Read →ₗ[ℝˢ] ℝˢ where
   toFun := ω.eval
@@ -75,9 +120,11 @@ variable {t : Worlds}
 
 theorem Observer.eval_nonneg_on (ready : full) (ht : Fits t) (hf : Bounded f)
     (h : ∀ w, Good t w → 0 ≤ f w) : 0 ≤ ω.eval f := by
-  obtain ⟨σ,n,e⟩ := ((ω.honors ready ht).and (ω.see f)).exists
-  rw [e]
-  unfold Honors at n
+  obtain ⟨σ, _, support, e⟩ := ω.realize _ t (fits_read f) ht
+  have n := support ready
+  rw [e f (by
+    standardize
+    simp)]
   standardize with n hf h
   obtain ⟨b,hb⟩ := hf
   exact n.positive _ b hb h

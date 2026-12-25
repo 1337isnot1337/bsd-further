@@ -34,7 +34,18 @@ variable [SlimSupport μ]
     ω.eval (blend μ r) = heval μ (fun i => ω.eval (r i)) := by
   have := SlimSupport.test (μ := μ)
   obtain ⟨s,rfl'⟩ : IsInternal (fun x : SupportObj μ => r (ival x)) := by is_internal
-  obtain ⟨σ,e,h⟩ := ((ω.see (blend μ r)).and (ω.seeAll s)).exists
+  classical
+  obtain ⟨t, ht, mem⟩ := fits_readers s
+  have hs := (fits_read (blend μ r)).union ht
+  obtain ⟨σ, _, _, eval⟩ := ω.realize _ _ hs fits_empty
+  have e : ω.eval (blend μ r) = applyForm σ (blend μ r) := by
+    apply eval
+    standardize
+    simp
+  have h (i) : ω.eval (s i) = applyForm σ (s i) := by
+    apply eval
+    standardize with mem
+    exact Finset.mem_union_right _ (mem i)
   rw [← rfl'] at h
   have e' : heval μ (fun i => ω.eval (r i)) = heval μ (fun i => applyForm σ (r i)) := by
     refine heval_congr _ (by legal) (by legal) (fun i hi => ?_)
