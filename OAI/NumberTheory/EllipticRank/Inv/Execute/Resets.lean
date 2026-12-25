@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Execute.Proceeds
@@ -72,8 +73,14 @@ theorem Aligned.slow (e : s.Aligned x p) (n : s.Near x) (j : B.Job false) :
     change -P.s.L * (2 * p.diff a b - a.l.total p.rkey - b.l.total p.rkey) ≤
       -P.s.L * s.charge a b + _
     rw [e.diff a b g]
-    pay [e.wr_err n _ ga,e.wr_err n _ gb,n.we_small _ ga,n.we_small _ gb,n.charge h]
-      unfold [delta]
+    have c := n.charge h
+    unfold delta at c
+    have d : s.charge a b - (2 * x.w.q.diff (s.mask.portfolio a) (s.mask.portfolio b) -
+        a.l.total p.rkey - b.l.total p.rkey) ≤ 23 * (1 / (P.s.T : ℝ)^400) := by
+      linarith only [(abs_le.mp c).1, (abs_le.mp (e.wr_err n _ ga)).2,
+        (abs_le.mp (e.wr_err n _ gb)).2, n.we_small _ ga, n.we_small _ gb]
+    have t : P.s.L * (23 * (1 / (P.s.T : ℝ)^400)) ≤ 1 / (P.s.T : ℝ)^300 := by pay
+    linarith only [mul_le_mul_of_nonneg_left d (show 0 ≤ P.s.L by pay), t]
   | split =>
     change 0 ≤ -P.s.L * 0 + _
     pay

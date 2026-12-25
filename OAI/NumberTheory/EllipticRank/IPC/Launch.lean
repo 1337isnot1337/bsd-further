@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Floor
@@ -86,7 +87,9 @@ lemma linear : (A.cut.post T).Linear A.head.ticket := by
   refine (Cut.secant (h.lift j) g).trans ?_
   unfold purse
   rw [Shape.vol_prod]
-  pay [h.floor,K.vol_nonneg,I.vol_nonneg,(abs_le.mp j).2]
+  have e : 16 * P.s.fee I.vol + (d + 5 * 1) * P.s.dust ≤ P.s.G * P.s.fee (K.vol + I.vol) := by
+    pay [K.vol_nonneg, I.vol_nonneg, (abs_le.mp j).2]
+  linarith only [h.floor, e]
 
 lemma sound : A.cut.Sound T where
   toFeasible := h.feasible

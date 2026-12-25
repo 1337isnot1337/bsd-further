@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Execute.Represents
@@ -40,7 +41,9 @@ def weight (P : Palette) (i : ℕ) := P.s.L - i * (P.s.l : ℝ)^2
 theorem weight_le (P : Palette) (i) : P.weight i ≤ P.s.L := by unfold weight; pay
 
 theorem weight_low {i} (le : i ≤ P.s.l^2) : P.s.L / (1 + P.s.disc) ≤ P.weight i := by
-  unfold weight; pay [le]
+  have e : i * (P.s.l : ℝ)^2 * (1 + P.s.disc) ≤ P.s.L * P.s.disc := by pay [le]
+  rw [weight, div_le_iff₀ (by pay)]
+  linarith only [e]
 
 /-- Keep this low: potential plus toll for actual cargo plus weighted discrepancy
 between actual and reference. Weight decreases on fast steps. -/

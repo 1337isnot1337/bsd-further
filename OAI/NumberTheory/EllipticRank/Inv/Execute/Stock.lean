@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Execute.Piece
@@ -90,7 +91,11 @@ theorem stock (c : P.Cargo) (on : B.On c) (size : c.card ≤ P.s.T^40) :
       nsmul_eq_mul,← Finset.mul_sum,← Finset.sum_mul] at c
     rw [State.equity,weight,Bundle.slots_pi,SlotList.total_pi,dot_bag,volume,dot_bag]
     conv_rhs => simp only [SlotList.total]
-    pay [d,c,count]
+    change _ ≤ ∑ j, s.base.w.delta (a j) (s.port (l.slot j)) at d
+    have m := mul_le_mul_of_nonneg_left d (show 0 ≤ P.s.L by pay)
+    have t : Fintype.card l.I * (1 * ((P.s.T : ℝ)^300)⁻¹) ≤ 1 / (P.s.T : ℝ)^200 := by pay [count]
+    rw [Nat.cast_zero, zero_mul, sub_zero, div_eq_mul_inv _ ((P.s.G : ℝ)^57)]
+    linarith only [m, c, t]
 
 end Seal
 end OAI.NumberTheory.EllipticRank.Inv.Palette

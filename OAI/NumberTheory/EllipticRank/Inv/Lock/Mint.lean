@@ -76,7 +76,7 @@ theorem fork_err (h : Feed C f) :
   refine (SlotList.total_bound (r := P.precision (f.depth-1)) ?_).trans ?_
   · intro i
     exact (r.sharp (hv i)).trans (prec_mono (Nat.le_sub_one_of_lt (f.arg_lt i)))
-  · pay (products := 2) [P.prec_low (f.depth-1),h.good.size]
+  · pay [P.prec_low (f.depth-1),h.good.size]
 
 /-- Batch fine within new precision: use calmness on blueprint to bound loss. -/
 theorem batch_fines (h : Feed C f) (b : Bool) (sf : x.Safe)
@@ -89,7 +89,7 @@ theorem batch_fines (h : Feed C f) (b : Bool) (sf : x.Safe)
   have rich : x.w.Rich (u * (P.s.M : ℝ)^2) A.slots :=
     (r.fork h).mono (by pay [le])
   have loss := sf.loss A rich (show 2 ≤ 2*u by pay [big])
-    (by pay (products := 2) [size]) (by pay) low (fun y e =>
+    (by pay [size]) (by pay) low (fun y e =>
       calm (x.below_refl.mono (by pay)) e)
   have depth := P.prec_succ (f.depth-1)
   rw [Nat.sub_add_cancel (show 1 ≤ f.depth by unfold Catalog.Fork.depth; omega)] at depth
@@ -165,7 +165,7 @@ theorem Ready.mint (r : Ready C μ x d)
       ((A.copies m).slots.size : ℝ) ≤ u * (P.s.M : ℝ)^2 := by
     simp only [Block.slots_copies,SlotList.size_pi,Finset.sum_const,Finset.card_univ,
       Fintype.card_fin,smul_eq_mul]
-    pay (products := 2) [show A.slots.size ≤ P.s.M from h.good.size,hm,big]
+    pay [show A.slots.size ≤ P.s.M from h.good.size,hm,big]
 
   obtain ⟨w,s,good,prod⟩ := W.produce x.good (μ.portfolio f.input) b (2*u)
     (by pay [big]) h.vol (r.fork h).hero

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Route.Grow
@@ -64,11 +65,11 @@ theorem mass_ge : P.s.T^12 ≤ s.mass := by
 
 theorem tank_ge : (P.s.T : ℝ)^12 ≤ s.tank := by
   unfold tank
-  pay (products := 2) [s.mass_ge,r.bulk_one]
+  pay [s.mass_ge,r.bulk_one]
 
 theorem tank_le : s.tank ≤ (P.s.T : ℝ)^20 := by
   unfold tank
-  pay (products := 2) [s.mass_le,r.bulk_high]
+  pay [s.mass_le,r.bulk_high]
 
 theorem dues : s.mass • r.lots ≤ s.last := by
   rw [mass,mul_smul]; exact s.due
@@ -89,7 +90,7 @@ theorem card : s.first.card ≤ P.s.T^25 := by
   rw [Multiset.card_add,Multiset.card_add,Multiset.card_nsmul,Multiset.card_nsmul]
   refine (add_le_add le_rfl f).trans ?_
   rw [Multiset.card_nsmul]
-  pay (products := 2) [r.unload_card false,r.unload_card true,s.mass_le,r.demand_card]
+  pay [r.unload_card false,r.unload_card true,s.mass_le,r.demand_card]
 
 theorem route_card {b i j k} (p : r.Route s.first b i j k)
     (hi : i ≤ s.units) (hj : j ≤ s.units) :
@@ -99,7 +100,7 @@ theorem route_card {b i j k} (p : r.Route s.first b i j k)
 theorem seed_vol : volume (r.seed false + r.seed true) ≤ s.tank / (P.s.G : ℝ)^8 := by
   rw [seed,seed,← smul_add,map_nsmul,nsmul_eq_mul]
   unfold tank mass stride
-  pay (products := 2) [r.unloads,s.large,r.bulk_nn]
+  pay [r.unloads,s.large,r.bulk_nn]
 
 theorem vol : volume s.first ≤ 2 * s.tank := by
   have f := volume_mono s.fuel

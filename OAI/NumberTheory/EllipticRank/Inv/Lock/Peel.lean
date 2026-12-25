@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Lock.State
@@ -60,7 +61,7 @@ theorem loss (sf : x.Safe) (A : Cold P)
         x.w.cold (A.copies (m+1)) + (P.s.F : ℝ)⁻¹ := by
     obtain ⟨y,b,c⟩ := sf.peel (A.copies m) A ((rich_pi (fun _ => rich)).prod rich) (by
       simp only [slot_simp,Finset.sum_const,Finset.card_univ,Fintype.card_fin,smul_eq_mul]
-      pay (products := 2) [hm,size]) room low
+      pay [hm,size]) room low
     have e : ((A.copies m).prod A).Same (A.copies (m+1)) :=
       Block.pile_eq.mp (by simp [Block.copies,add_nsmul])
 

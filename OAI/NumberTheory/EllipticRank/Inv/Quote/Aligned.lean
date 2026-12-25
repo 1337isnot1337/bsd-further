@@ -129,7 +129,12 @@ theorem cut {f} (hf : B.Knows f) : Cut p f := by
   refine ⟨?_,?_,?_,?_⟩
   · rw [e.proj _ hf.small]
     pay [ir,ei]
-  · pay [en,ek,ei,kr,ir]
+  · change |(s.mask.tag f.k).rate - _| ≤ _ at kr
+    change |(s.mask.tag f.i).rate - _| ≤ _ at ir
+    have t : 1 / (P.s.T : ℝ)^500 ≤ 1 / (P.s.T : ℝ)^400 := by pay
+    have u : 5 * (1 / (P.s.T : ℝ)^400) ≤ (P.s.M : ℝ)⁻¹ := by pay
+    rw [abs_le] at en ek ei kr ir ⊢
+    constructor <;> linarith only [en.1, en.2, ek.1, ek.2, ei.1, ei.2, kr.1, kr.2, ir.1, ir.2, t, u]
   · rw [e.minusK]
     · exact (k.kernel rfl).trans (by pay [en,v, Shape.vol_eq_of_iso f.e])
     · refine ⟨?_,hf.small.fits.prod (Cabinet.small_key hk).fits⟩
@@ -154,7 +159,11 @@ theorem upper (c : Ctx P.C.tokens.Sym) (small : B.Small c.toSlotList)
   refine (sum_add_err (g := fun i => r i * p.rate (c.slot i)) (r := 1 / (P.s.T : ℝ)^400) ?_).trans
     (add_le_add le_rfl (by change (c.toSlotList.size : ℝ) * _ ≤ _; pay [small.size]))
   intro i
-  pay (products := 2) [e.rate_err n _ (small.fits i),h i,n.ready.slot_err _ (small.fits i)]
+  have m := (le_abs_self _).trans ((abs_mul (r i) _).trans_le
+    ((mul_le_of_le_one_left (abs_nonneg _) (h i)).trans
+      ((abs_sub_comm ..).trans_le (e.rate_err n _ (small.fits i)))))
+  have t : 2 * (1 / (P.s.T : ℝ)^500) ≤ 1 / (P.s.T : ℝ)^400 := by pay
+  linarith only [m, n.ready.slot_err _ (small.fits i), t]
 
 end Aligned
 end Seal

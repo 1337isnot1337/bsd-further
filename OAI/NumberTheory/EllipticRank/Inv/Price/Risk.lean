@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.API.Fusion
@@ -30,7 +31,13 @@ theorem Execution.delta {K I : Shape P.g} {a b : Bundle P.W (K.prod I)}
       (P.s.G : ℝ)^2 * (we a + we b + we (k.prod i) + P.s.fee (K.prod I).vol) := by
   unfold Wallet.delta risk
   rw [wr_one,we_one,wr_prod,we_prod]
-  pay [e.rate,e.err,e.diff,we_nn a,we_nn b,we_nn k,we_nn i,(K.prod I).vol_nonneg]
+  have g : (0 : ℝ) ≤ P.s.G := Nat.cast_nonneg _
+  have c : 12 * (P.s.G : ℝ) + 10 ≤ (P.s.G : ℝ)^2 := by pay
+  have f : 0 ≤ P.s.fee (K.prod I).vol := by pay [(K.prod I).vol_nonneg]
+  have n : 0 ≤ we a + we b + we k + we i :=
+    add_nonneg (add_nonneg (add_nonneg (we_nn a) (we_nn b)) (we_nn k)) (we_nn i)
+  linarith only [e.rate, e.err, e.diff, we_nn a, we_nn b, f, mul_nonneg g n,
+    mul_le_mul_of_nonneg_right c (add_nonneg n f)]
 
 namespace Sound
 

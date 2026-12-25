@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Quote.Expect
@@ -67,7 +68,7 @@ theorem noise_bound (b : Box P ι) : (noise b).card ≤ P.s.T ^ 8 := by
 theorem ray_bound {m} (h : m ≤ w.k) :
     (m • w.ray).card ≤ P.s.T ^ 33 := by
   rw [Multiset.card_nsmul]
-  pay (products := 2) [h.trans w.hi,w.size]
+  pay [h.trans w.hi,w.size]
 
 /-- Resulting background (warm-up) bag. -/
 def back (t : w.Spin) : Multiset ι := noise t.2 + t.1.val • w.ray
@@ -178,7 +179,13 @@ theorem telescope :
 theorem batch :
     |w.k * (w.ray.map fun i => w.marg {i}).sum - w.cost (w.k • w.ray)| ≤
       w.k / (P.s.T : ℝ)^2 := by
-  pay (products := 2) [w.telescope,w.additive w.size,w.lo]
+  have k : (0 : ℝ) ≤ w.k := Nat.cast_nonneg _
+  have t := abs_le.mp w.telescope
+  have a := abs_le.mp (w.additive w.size)
+  have e : w.k * (2 / (P.s.T : ℝ)^3) + 2 * (P.s.T : ℝ)^9 ≤ w.k / (P.s.T : ℝ)^2 := by pay [w.lo]
+  rw [abs_le]
+  constructor <;> linarith only [t.1, t.2, mul_le_mul_of_nonneg_left a.1 k,
+    mul_le_mul_of_nonneg_left a.2 k, e]
 
 end Window
 end OAI.NumberTheory.EllipticRank.Inv.Palette

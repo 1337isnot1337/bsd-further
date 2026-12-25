@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Execute.Move
@@ -34,7 +35,10 @@ theorem we_step :
 theorem post_pot :
     y.pot ≤ x.pot + a.slots.total toll - x.w.q.rebate P.s.B a +
       tank / (P.s.G : ℝ)^60 := by
-  pay [g.walk.pot,g.exe.spent,g.free.size,low,vol]
+  have e : P.s.G * P.s.fee p.shape.vol + a.slots.size / (P.s.T : ℝ)^300 ≤
+      tank / (P.s.G : ℝ)^60 := by
+    pay [g.free.size, low, vol]
+  linarith only [g.walk.pot, g.exe.spent, e]
 
 variable (n : s.Near x) (b : s.Frame p.b) (r : s.Frame p.result)
 variable (clear : we a ≤ tank / (P.s.G : ℝ)^48)
@@ -44,7 +48,12 @@ include n b r clear
 theorem delta_step {f} (h : s.Covered p f) :
     y.w.delta (t.one p.shape) p.result ≤
       x.w.delta a p.b + f + tank / (P.s.G : ℝ)^44 := by
-  pay [g.exe.delta,h b r n g.alt,low,vol,b.we_low,r.we_low,clear]
+  have d := g.exe.delta
+  change _ ≤ _ + _ + (P.s.G : ℝ)^2 * (we a + we p.b + we p.result + P.s.fee p.shape.vol) at d
+  have e : (P.s.G : ℝ)^2 * (we a + we p.b + we p.result + P.s.fee p.shape.vol) +
+      p.shape.vol / (P.s.G : ℝ)^58 + 1 / (P.s.T : ℝ)^200 ≤ tank / (P.s.G : ℝ)^44 := by
+    pay [low, vol, b.we_low, r.we_low, clear]
+  linarith only [d, h b r n g.alt, e]
 
 /-- One-step equity update for instruction with net-risk charge f:
 allow L⋅f and fees; subtract booked earnings (at most reference rebate
@@ -64,7 +73,12 @@ theorem equity {i j : ℕ} (few : j ≤ P.s.l^2) {f} (hf : 0 ≤ f) (h : s.Cover
       exact gain.trans (x.sound.rebate_exchange a _ (g.free.available n b))
   have charge : P.weight j * y.w.delta (t.one p.shape) p.result ≤
       P.weight j * x.w.delta a p.b + P.s.L * f + tank / (P.s.G : ℝ)^42 := by
-    pay (products := 2) [g.delta_step low vol n b r clear h,P.weight_le j,weight_low few,hf,low]
+    have nn : 0 ≤ P.weight j := le_trans (by pay) (weight_low few)
+    have d := mul_le_mul_of_nonneg_left (g.delta_step low vol n b r clear h) nn
+    have m := mul_le_mul_of_nonneg_right (P.weight_le j)
+      (show 0 ≤ f + tank / (P.s.G : ℝ)^44 by pay [hf, low])
+    have e : P.s.L * (tank / (P.s.G : ℝ)^44) ≤ tank / (P.s.G : ℝ)^42 := by pay [low]
+    linarith only [d, m, e]
   unfold State.equity
   pay [charge,earn,g.post_pot low vol,g.toll_zero,low]
 
