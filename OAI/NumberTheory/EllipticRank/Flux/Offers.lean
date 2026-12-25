@@ -31,7 +31,7 @@ theorem edge_offer (I : NSA.Obj.{0}) [z.G.Small I] (u v : α → p.V.Sub) :
   apply Offer.const ((p.canvas.pow I).graph (p.canvas.pow I) (.id _)) (p.V.pow I).dim
   intro x
   change (((u x).pow I).prod ((v x).pow I)).delta _ = _
-  rw [delta_graph_epi (f := Hom.id _) (by intro _ y; exact ⟨y,by simp⟩),
+  rw [delta_graph_epi (f := Hom.id _) (by intro _ y; exact ⟨y, by simp⟩),
       Hom.id_preimage, delta_pow]
 
 abbrev Repeat := HFin (EjN 20)
@@ -54,7 +54,7 @@ theorem guard_offer (u : α → p.V.Sub) :
     (p.V.pow p.Links).dim ?_
   intro x
   change (((u x).pow p.Links).prod ((u x).pow p.Links)).delta _ = _
-  rw [delta_graph_guard,spill_block f (fun _ => u x)]
+  rw [delta_graph_guard, spill_block f (fun _ => u x)]
   unfold f
   rw [Scale.sum_prod (by legal)]
   simp only [isnd_ipair]

@@ -140,7 +140,7 @@ theorem cost_pull (hb : Bare X) (U N : X.Sub) :
     ← meanRoll_add (by legal) (by legal)]
   congr 1
   funext a
-  rw [pull,← (w.inj a).delta_image,((w.inj a).bijective le_rfl).2.image_preimage,costOne]
+  rw [pull, ← (w.inj a).delta_image, ((w.inj a).bijective le_rfl).2.image_preimage, costOne]
   have c := Clean.spell (w.spell a) hb hb
   rw [le_antisymm (c.charge_image_le U) (by
     simpa only [(w.inj a).preimage_image] using c.charge_preimage_le ((w.s a).image U))]
@@ -167,7 +167,7 @@ theorem orbit (hb : Bare X) (U N : X.Sub) :
     by_contra e
     exact not_lt_of_ge h (mean_strict (by legal) (by legal)
       (fun _ => HX.Obj.Sub.delta_nonneg ..)
-      ⟨a,(HX.Obj.Sub.delta_nonneg ..).lt_of_ne (Ne.symm e)⟩)
+      ⟨a, (HX.Obj.Sub.delta_nonneg ..).lt_of_ne (Ne.symm e)⟩)
   · simp only [w.cost_pull hb,← congrFun first]
     apply w.saving (fun k a => costOne N (y k a))
     intro k hk b l

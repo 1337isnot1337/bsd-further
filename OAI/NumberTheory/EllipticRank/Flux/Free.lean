@@ -21,7 +21,7 @@ variable (d : Menu p) (t : z.G.R) (a : p.Seat)
 
 /-- Free two-cut objective, using a travel penalty. -/
 def free (U V : a.X.Sub) :=
-  d.B a U + d.B a V + d.D a V - U.delta V - t*(U.dim+V.dim)
+  d.B a U + d.B a V + d.D a V - U.delta V - t * (U.dim + V.dim)
 
 def sorted (U V : a.X.Sub) : a.X.Sector :=
   ⟨U ⊓ V,U ⊔ V,inf_le_left.trans le_sup_left⟩
@@ -30,13 +30,13 @@ def sorted (U V : a.X.Sub) : a.X.Sector :=
 
 theorem free_pot (x : a.X.Sector) :
     d.free t a x.lo x.hi = d.pot t a x := by
-  rw [free,Sub.delta_of_le x.le,pot,left,right]
+  rw [free, Sub.delta_of_le x.le, pot, left, right]
   ring
 
 theorem sorted_pot (U V) :
     d.free t a U V ≤
       d.pot t a (sorted a U V) + (d.D a V - d.D a (U ⊔ V)) := by
-  rw [free,pot,left,right,Sub.delta_sup]
+  rw [free, pot, left, right, Sub.delta_sup]
   dsimp [sorted]
   have e := U.dim_inf_add_sup V
   linarith [congrArg (t * ·) e,d.score_B.supermod U V]

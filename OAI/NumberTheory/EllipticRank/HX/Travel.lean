@@ -33,13 +33,13 @@ theorem delta_comm (U V : C.Zone A) : U.delta V = V.delta U := add_comm ..
 @[simp] theorem delta_self (U : C.Zone A) : U.delta U = 0 := delta_zero.mpr rfl
 
 theorem delta_sup (U V : C.Zone A) :
-    U.delta V = 2*(U ⊔ V).dim - U.dim - V.dim := by
-  rw [delta,leak_eq,leak_eq,sup_comm V]
+    U.delta V = 2 * (U ⊔ V).dim - U.dim - V.dim := by
+  rw [delta, leak_eq, leak_eq, sup_comm V]
   ring
 
 theorem delta_inf (U V : C.Zone A) :
-    U.delta V = U.dim + V.dim - 2*(U ⊓ V).dim := by
-  rw [delta,leak,leak,inf_comm V]
+    U.delta V = U.dim + V.dim - 2 * (U ⊓ V).dim := by
+  rw [delta, leak, leak, inf_comm V]
   ring
 
 theorem delta_sort (U V W Z : C.Zone A) :
@@ -62,17 +62,17 @@ variable {U V : X.Sub}
     leak_eq_zero, le_antisymm_iff.symm]
 
 theorem delta_sup (U V : X.Sub) :
-    U.delta V = 2*(U ⊔ V).dim - U.dim - V.dim := by
-  rw [delta,leak_eq,leak_eq,sup_comm V]
+    U.delta V = 2 * (U ⊔ V).dim - U.dim - V.dim := by
+  rw [delta, leak_eq, leak_eq, sup_comm V]
   ring
 
 theorem delta_inf (U V : X.Sub) :
-    U.delta V = U.dim + V.dim - 2*(U ⊓ V).dim := by
-  rw [delta,leak,leak,inf_comm V]
+    U.delta V = U.dim + V.dim - 2 * (U ⊓ V).dim := by
+  rw [delta, leak, leak, inf_comm V]
   ring
 
 @[simp] theorem delta_zone (U V : X.Sub) :
-    U.zone.delta V.zone = U.delta V := by rw [Zone.delta,leak_zone,leak_zone]; rfl
+    U.zone.delta V.zone = U.delta V := by rw [Zone.delta, leak_zone, leak_zone]; rfl
 
 theorem delta_sort (U V W Z : X.Sub) :
     (U ⊓ V).delta (W ⊓ Z) + (U ⊔ V).delta (W ⊔ Z) ≤ U.delta W + V.delta Z := by
@@ -81,13 +81,13 @@ theorem delta_sort (U V W Z : X.Sub) :
 
 theorem delta_prod (U : X.Sub) (V : Y.Sub) (W : X.Sub) (Z : Y.Sub) :
     (U.prod V).delta (W.prod Z) = U.delta W + V.delta Z := by
-  simp only [delta,leak_prod]
+  simp only [delta, leak_prod]
   ring
 
-@[simp] theorem delta_top (U : X.Sub) : U.delta ⊤ = X.dim-U.dim := by simp [delta]
+@[simp] theorem delta_top (U : X.Sub) : U.delta ⊤ = X.dim - U.dim := by simp [delta]
 
-theorem delta_of_le (h : U ≤ V) : U.delta V = V.dim-U.dim := by
-  rw [delta_inf,inf_eq_left.mpr h]
+theorem delta_of_le (h : U ≤ V) : U.delta V = V.dim - U.dim := by
+  rw [delta_inf, inf_eq_left.mpr h]
   ring
 
 end Obj.Sub
@@ -97,4 +97,4 @@ variable {X Y : C.Obj}
 
 theorem Surjective.delta_preimage {f : X ⟶ₕ Y} (h : f.Surjective) (U V : Y.Sub) :
     (f.preimage U).delta (f.preimage V) = U.delta V := by
-  simp [Obj.Sub.delta,h.leak_preimage]
+  simp [Obj.Sub.delta, h.leak_preimage]

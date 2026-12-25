@@ -69,7 +69,7 @@ theorem dim_throw (U : C.Zone A) (N : C.Zone B) (f : kx.Arr B A) (g : kx.Arr B D
   have ki : ((U.prod N).ker (g.comp (snd ..))).image (fst .. + f.comp (snd ..)) =
       U ⊔ (N.ker g).image f := by
     ext; simp [hx_mem,Pin.exists_pair,and_assoc]
-  rw [throwMap,dim_pair,dim_pair,im,ki,Zone.delta_sup]
+  rw [throwMap, dim_pair, dim_pair, im, ki, Zone.delta_sup]
   ring
 
 end
@@ -151,7 +151,7 @@ theorem ask_test (U : m.C.Zone a) :
   exact dim_throw ..
 
 theorem split_formula (U : m.C.Zone a) (r : z.G.R) :
-    r * m.ht U + m.lip*z.meanRoll (fun i => U.delta (mist y f g m i)) =
+    r * m.ht U + m.lip * z.meanRoll (fun i => U.delta (mist y f g m i)) =
     -(m.lip * (echo y g m + echo y (joint f g) m)) - score m y (test f g) U r := by
   rw [score]
   linear_combination -m.lip * ask_test y f g m U
@@ -160,8 +160,8 @@ theorem split_formula (U : m.C.Zone a) (r : z.G.R) :
   at least some cost but at most all boosted costs. -/
 structure Aware (N : z.Ω → m.C.Zone a) (v : z.G.R) : Prop where
   upper (U : m.C.Zone a) :
-    v ≤ (1+m.δ)*m.ht U + m.lip*z.meanRoll (fun i => U.delta (N i))
-  lower : ∃ W : m.C.Zone a, m.ht W + m.lip*z.meanRoll (fun i => W.delta (N i)) ≤ v
+    v ≤ (1 + m.δ) * m.ht U + m.lip * z.meanRoll (fun i => U.delta (N i))
+  lower : ∃ W : m.C.Zone a, m.ht W + m.lip * z.meanRoll (fun i => W.delta (N i)) ≤ v
 
 /-- Via split formula and blank quotes, `ink` gets the desired quote. -/
 theorem aware (r : Pool z) (hy : z.Fine y) (he : Eligible y r) :

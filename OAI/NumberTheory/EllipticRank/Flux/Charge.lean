@@ -21,7 +21,7 @@ theorem charge_nonneg (U : X.Sub) : 0 ≤ charge m U := m.ht_isWeight.nonneg _
 
 theorem charge_change (U V : X.Sub) :
     charge m U ≤ charge m V + m.lip * U.delta V := by
-  rw [←HX.Obj.Sub.delta_zone]
+  rw [← HX.Obj.Sub.delta_zone]
   exact m.ht_change ..
 
 theorem charge_submod (U V : X.Sub) :

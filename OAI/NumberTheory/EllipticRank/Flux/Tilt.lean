@@ -47,7 +47,7 @@ private theorem quoted_tray (ci : hcard I = EjN 21)
     have h := q.upper ⟨U,V,d.probe V⟩
     rw [costOne,e,tariff,charge_tray d ci] at h
     dsimp only at h
-    rw [HX.Obj.Sub.delta_self,d.charge_probe] at h
+    rw [HX.Obj.Sub.delta_self, d.charge_probe] at h
     unfold invoice heat
     linarith
 
