@@ -2,6 +2,8 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Wash
 public import Mathlib.Algebra.Order.Group.PiLex
+import Mathlib.Data.Int.Interval
+import Mathlib.Order.Interval.Finset.Nat
 
 /-! Ordering monomials by mass, then color. -/
 
@@ -87,37 +89,35 @@ theorem low_mono : Monotone t.low := fun _ _ h _ hx => ⟨hx.1.trans_le h, hx.2�
 
 variable [Finite α] [Finite β]
 
-private theorem box_est (U D : ℕ) (S : Set (Tag β)) (h : ∀ r ∈ S, r ∈ t.low U ∧ U ≤ r.mass + D)
-    : S.Finite ∧ S.ncard ≤ D * (2 * (U * t.bound) + 1) ^ Nat.card β := by
+/-- Count labels with mass in `[V, U)` by keeping their mass and color coordinates. -/
+private theorem box_est (U V : ℕ) (S : Set (Tag β)) (h : ∀ r ∈ S, r ∈ t.low U ∧ V ≤ r.mass)
+    : S.Finite ∧ S.ncard ≤ (U - V) * (2 * (U * t.bound) + 1) ^ Nat.card β := by
   let T := U * t.bound
-  have hM (r : S) : U - (r.val.mass + 1) < D := by
-    have h1 := (h _ r.property).1.1
-    have h2 := (h _ r.property).2
+  let colors := Finset.Icc (-(T : ℤ)) (T : ℤ)
+  have size : colors.card = 2 * T + 1 := by
+    unfold colors
+    rw [Int.card_Icc]
     omega
-  have hT (r : S) (j : β) : (r.val.tail j).natAbs ≤ T := by
-    rcases r with ⟨r, hr⟩
-    obtain ⟨hu, l, rfl⟩ := (h r hr).1
-    exact (t.tail_le l j).trans (Nat.mul_le_mul_right _ hu.le)
-  let f (r : S) : Fin D × (β → Fin (2 * T + 1)) :=
-    (⟨_, hM r⟩, fun j => ⟨(r.val.tail j + T).toNat, by have := hT r j; omega⟩)
-
-  have inj : Function.Injective f := by
+  have within (r : S) (j : β) : r.val.tail j ∈ colors := by
+    obtain ⟨hu, l, eq⟩ := (h _ r.property).1
+    rw [← eq] at hu ⊢
+    have bound : (t.tail l j).natAbs ≤ T := (t.tail_le l j).trans (Nat.mul_le_mul_right _ hu.le)
+    unfold colors
+    rw [tag_tail, Finset.mem_Icc]
+    omega
+  let coords (r : S) : Finset.Ico V U × (β → colors) :=
+    (⟨r.val.mass, Finset.mem_Ico.mpr ⟨(h _ r.property).2, (h _ r.property).1.1⟩⟩,
+      fun j => ⟨r.val.tail j, within r j⟩)
+  have inj : Function.Injective coords := by
     intro r s e
-    refine Subtype.ext (Tag.ext ?_ (funext fun j => ?_))
-    · have ee : U - (r.val.mass + 1) = U - (s.val.mass + 1) := congrArg (fun x => x.1.val) e
-      have hr := (h _ r.property).1.1
-      have hs := (h _ s.property).1.1
-      omega
-    · have ee : (r.val.tail j + T).toNat = (s.val.tail j + T).toNat :=
-        congrArg (fun x => (x.2 j).val) e
-      have hr := hT r j
-      have hs := hT s j
-      omega
-  refine ⟨Finite.of_injective f inj, ?_⟩
-  simpa [Nat.card_prod, Nat.card_fun] using Nat.card_le_card_of_injective f inj
+    exact Subtype.ext (Tag.ext (congrArg (fun x => x.1.val) e)
+      (funext fun j => congrArg (fun x => (x.2 j).val) e))
+  refine ⟨Finite.of_injective coords inj, ?_⟩
+  simpa only [Nat.card_coe_set_eq, Nat.card_prod, Nat.card_fun, Nat.card_eq_finsetCard,
+    Nat.card_Ico, size, T] using Nat.card_le_card_of_injective coords inj
 
 theorem low_finite (U : ℕ) : (t.low U).Finite :=
-  (t.box_est U U _ fun _ hr => ⟨hr, Nat.le_add_left ..⟩).1
+  (t.box_est U 0 _ fun _ hr => ⟨hr, Nat.zero_le _⟩).1
 
 /--
 Thin boundary: deleting all translates by one label of bounded mass loses
@@ -138,11 +138,10 @@ theorem boundary
     rw [tag_mass, Weight.mass_append]
     omega
   have hsdiff :=
-    (t.box_est U D (t.low U \ t.low (U - D)) (by
+    (t.box_est U (U - D) (t.low U \ t.low (U - D)) (by
       rintro r ⟨hr, hn⟩
-      refine ⟨hr, ?_⟩
-      by_contra! hs
-      exact hn ⟨by omega, hr.2⟩)).2
+      exact ⟨hr, le_of_not_gt fun lt => hn ⟨lt, hr.2⟩⟩)).2
+  replace hsdiff := hsdiff.trans (Nat.mul_le_mul_right _ (show U - (U - D) ≤ D by omega))
   rw [Set.ncard_sdiff (t.low_mono (Nat.sub_le ..)) (t.low_finite _)] at hsdiff
   rw [Set.ncard_sdiff hS ((t.low_finite _).subset hS)] at inj
   have := Set.ncard_le_ncard hS (t.low_finite _)
