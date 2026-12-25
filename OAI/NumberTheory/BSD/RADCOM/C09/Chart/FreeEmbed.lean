@@ -2,7 +2,9 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Induced
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
 
 /-!
 # Embedding into the free chart
@@ -25,57 +27,36 @@ variable {S : Shell G}
   {A B : S.F} {X : G.Cut} {f : G.Arr}
 include hc
 
-theorem embed_reg : c.free.Reg (S.embed A) X ↔ c.Reg A X :=
-  (FreeTheory.embed_same hc A).iff X
+/-- A lawful chart is induced by its free chart along `S.embed`. -/
+theorem embed_induced : c.Induced c.free S.embed where
+  ok := FreeTheory.embed_ok hc
+  eta _ := rfl
+  same A := (FreeTheory.embed_same hc A).symm
+  plus := S.embed_plus
 
-theorem embed_deg (h : c.Reg A X) :
-    c.free.deg (S.embed A) X = c.deg A X :=
-  (FreeTheory.embed_same hc A).eq (hc.embed_reg.mpr h)
+theorem embed_reg : c.free.Reg (S.embed A) X ↔ c.Reg A X := hc.embed_induced.reg.symm
+
+theorem embed_deg (h : c.Reg A X) : c.free.deg (S.embed A) X = c.deg A X :=
+  (hc.embed_induced.deg h).symm
 
 theorem embed_d (a : S.Ok A) : c.free.d (S.embed A) = c.d A :=
-  hc.embed_deg (hc.full a)
+  (hc.embed_induced.d (FreeTheory.law hc) a).symm
 
 theorem embed_rational :
-    c.free.Rational (S.embed A) (S.embed B) f ↔ c.Rational A B f := by
-  have q : c.free.Reg ((S.free c.Reg).plus (S.embed A) (S.embed B)) f.graph ↔
-      c.Reg (S.plus A B) f.graph := by
-    rw [Shell.free_plus, ← Shell.embed_plus]
-    exact hc.embed_reg
-  constructor
-  · intro h
-    exact ⟨(FreeTheory.embed_ok hc).mpr h.ok_src,
-      (FreeTheory.embed_ok hc).mpr h.ok_tgt, h.on, q.mp h.reg⟩
-  · intro h
-    exact ⟨(FreeTheory.embed_ok hc).mp h.ok_src,
-      (FreeTheory.embed_ok hc).mp h.ok_tgt, h.on, q.mpr h.reg⟩
+    c.free.Rational (S.embed A) (S.embed B) f ↔ c.Rational A B f :=
+  hc.embed_induced.rational.symm
 
 theorem embed_pole (h : c.Rational A B f) :
-    c.free.pole (S.embed A) (S.embed B) f = c.pole A B f := by
-  rw [Chart.pole, Chart.pole, Shell.free_plus, ← Shell.embed_plus,
-      hc.embed_d h.ok_src, hc.embed_deg h.reg]
+    c.free.pole (S.embed A) (S.embed B) f = c.pole A B f :=
+  (hc.embed_induced.pole (FreeTheory.law hc) h).symm
 
 theorem embed_integral :
-    c.free.Integral (S.embed A) (S.embed B) f ↔ c.Integral A B f := by
-  constructor
-  · intro h
-    have g := hc.embed_rational.mp h.toRational
-    exact ⟨g, (hc.embed_pole g).symm.trans h.pole_eq⟩
-  · intro h
-    exact ⟨hc.embed_rational.mpr h.toRational,
-      (hc.embed_pole h.toRational).trans h.pole_eq⟩
+    c.free.Integral (S.embed A) (S.embed B) f ↔ c.Integral A B f :=
+  (hc.embed_induced.integral (FreeTheory.law hc)).symm
 
 theorem embed_tight :
-    c.free.Tight (S.embed A) (S.embed B) f ↔ c.Tight A B f := by
-  constructor
-  · intro h
-    have g := hc.embed_integral.mp h.toIntegral
-    refine ⟨g, ?_⟩
-    rw [← hc.embed_deg (g.ker hc), ← hc.embed_deg (g.im hc), ← hc.embed_d g.ok_src]
-    exact h.deg_ker_im
-  · intro h
-    refine ⟨hc.embed_integral.mpr h.toIntegral, ?_⟩
-    rw [hc.embed_deg (h.ker hc), hc.embed_deg (h.im hc), hc.embed_d h.ok_src]
-    exact h.deg_ker_im
+    c.free.Tight (S.embed A) (S.embed B) f ↔ c.Tight A B f :=
+  (hc.embed_induced.tight (FreeTheory.law hc)).symm
 
 theorem embed_isom :
     c.free.Isom (S.embed A) (S.embed B) f ↔ c.Isom A B f :=

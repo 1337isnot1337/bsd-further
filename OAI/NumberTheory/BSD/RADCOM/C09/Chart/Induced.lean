@@ -1,23 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureDefs
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Ops
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Host
 
 /-!
 # Induced charts
 
-A criterion via a relation (rather than function) on frames.
-We think of `c.Induced e R` as: each `c` frame is realized by some
-`e` frame, with matching degree on all cuts. Realization closed
-under direct sums.
-
-Then matching degrees applies on the sums so matches graphs of
-arrows. All basic axioms descend, boxes if realization closed
-under boxes.
+A chart `c` is induced by `e` along an additive map `φ` of frames if validity, objects, and
+degrees on all cuts of `A` are those of `φ A`. Since `φ` commutes with direct sums, degrees
+of graphs agree as well, so rational, integral and tight arrows for `c` are those for `e`.
 -/
 
 public section
@@ -26,89 +17,70 @@ open Sheet
 
 variable {G : Sheet} {S T : Shell G}
 
-/-- `c` induced by `e` on realizing frames. -/
-structure Induced {V : Type*} (c : Chart S V) (e : Chart T V) (R : S.F → T.F → Prop) : Prop where
-  ok {A X} : c.Reg A X → S.Ok A
-  total {A} : S.Ok A → ∃ A', R A A'
-  src {A A'} : R A A' → S.Ok A
-  tgt {A A'} : R A A' → T.Ok A'
-  eta {A A'} : R A A' → S.η A = T.η A'
-  same {A A'} : R A A' → (c.D A).Same (e.D A')
-  plus {A A' B B'} : R A A' → R B B' → R (S.plus A B) (T.plus A' B')
+/-- `c` is the pullback of `e` along the map `φ` of frames. -/
+structure Induced {V : Type*} (c : Chart S V) (e : Chart T V) (φ : S.F → T.F) : Prop where
+  ok {A} : S.Ok A ↔ T.Ok (φ A)
+  eta (A) : S.η A = T.η (φ A)
+  same (A) : (c.D A).Same (e.D (φ A))
+  plus (A B) : φ (S.plus A B) = T.plus (φ A) (φ B)
 
 namespace Induced
 
-variable {R : S.F → T.F → Prop} {A B : S.F} {A' B' : T.F} {X : G.Cut}
+variable {φ : S.F → T.F} {A B : S.F} {X : G.Cut}
 
 section
-variable {V : Type*} {c : Chart S V} {e : Chart T V} (h : c.Induced e R)
+variable {V : Type*} {c : Chart S V} {e : Chart T V} (h : c.Induced e φ)
 include h
 
-theorem reg (ha : R A A') : c.Reg A X ↔ e.Reg A' X := (h.same ha).iff _
+theorem reg : c.Reg A X ↔ e.Reg (φ A) X := (h.same A).iff X
 
-theorem deg (ha : R A A') (hx : c.Reg A X) : c.deg A X = e.deg A' X := (h.same ha).eq hx
+theorem deg (hx : c.Reg A X) : c.deg A X = e.deg (φ A) X := (h.same A).eq hx
 
-theorem deg' (ha : R A A') (hx : e.Reg A' X) : c.deg A X = e.deg A' X :=
-  h.deg ha ((h.reg ha).mpr hx)
+theorem deg' (hx : e.Reg (φ A) X) : c.deg A X = e.deg (φ A) X := h.deg (h.reg.mpr hx)
 
 end
 
-variable {c : Chart S ℝ} {e : Chart T ℝ} {f : G.Arr}
-
-section
-variable (h : c.Induced e R)
+variable {c : Chart S ℝ} {e : Chart T ℝ} {f : G.Arr} (h : c.Induced e φ)
 include h
 
-theorem rational (ha : R A A') (hb : R B B') : c.Rational A B f ↔ e.Rational A' B' f := ⟨
-  fun hf => ⟨
-    h.tgt ha,
-    h.tgt hb,
-    by rw [← h.eta ha, ← h.eta hb]; exact hf.on,
-    (h.reg (h.plus ha hb)).mp hf.reg
-  ⟩,
-  fun hf =>
-    ⟨h.src ha, h.src hb, by rw [h.eta ha, h.eta hb]; exact hf.on, (h.reg (h.plus ha hb)).mpr hf.reg⟩
-⟩
+theorem rational : c.Rational A B f ↔ e.Rational (φ A) (φ B) f := by
+  have q : c.Reg (S.plus A B) f.graph ↔ e.Reg (T.plus (φ A) (φ B)) f.graph := by
+    rw [h.reg, h.plus]
+  constructor
+  · intro hf
+    exact ⟨h.ok.mp hf.ok_src, h.ok.mp hf.ok_tgt,
+      by rw [← h.eta, ← h.eta]; exact hf.on, q.mp hf.reg⟩
+  · intro hf
+    exact ⟨h.ok.mpr hf.ok_src, h.ok.mpr hf.ok_tgt,
+      by rw [h.eta, h.eta]; exact hf.on, q.mpr hf.reg⟩
 
 variable (he : e.Law)
 include he
 
-theorem d (ha : R A A') : c.d A = e.d A' := by
-  rw [Chart.d, Chart.d, h.eta ha, h.deg' ha (he.full (h.tgt ha))]
+theorem d (ha : S.Ok A) : c.d A = e.d (φ A) := by
+  rw [Chart.d, Chart.d, h.eta, h.deg' (he.full (h.ok.mp ha))]
 
-theorem pole (ha : R A A') (hb : R B B') (hf : c.Rational A B f)
-    : c.pole A B f = e.pole A' B' f := by
-  rw [Chart.pole, Chart.pole, h.d he ha, h.deg (h.plus ha hb) hf.reg]
+theorem pole (hf : c.Rational A B f) : c.pole A B f = e.pole (φ A) (φ B) f := by
+  rw [Chart.pole, Chart.pole, h.d he hf.ok_src, h.deg hf.reg, h.plus]
 
-theorem integral (ha : R A A') (hb : R B B') : c.Integral A B f ↔ e.Integral A' B' f := ⟨
-  fun hf =>
-    ⟨(h.rational ha hb).mp hf.toRational, (h.pole he ha hb hf.toRational).symm.trans hf.pole_eq⟩,
-  fun hf =>
-    let r := (h.rational ha hb).mpr hf.toRational
-    ⟨r, (h.pole he ha hb r).trans hf.pole_eq⟩
-⟩
-
-theorem tight (ha : R A A') (hb : R B B') : c.Tight A B f ↔ e.Tight A' B' f := by
+theorem integral : c.Integral A B f ↔ e.Integral (φ A) (φ B) f := by
   constructor
   · intro hf
-    have hi := (h.integral he ha hb).mp hf.toIntegral
-    refine ⟨hi, ?_⟩
-    rw [← h.deg' ha (hi.ker he), ← h.deg' hb (hi.im he), hf.deg_ker_im, h.d he ha]
+    exact ⟨h.rational.mp hf.toRational, (h.pole he hf.toRational).symm.trans hf.pole_eq⟩
   · intro hf
-    refine ⟨(h.integral he ha hb).mpr hf.toIntegral, ?_⟩
-    rw [h.deg' ha (hf.ker he), h.deg' hb (hf.im he), hf.deg_ker_im, h.d he ha]
+    have r := h.rational.mpr hf.toRational
+    exact ⟨r, (h.pole he r).trans hf.pole_eq⟩
 
-end
+theorem tight : c.Tight A B f ↔ e.Tight (φ A) (φ B) f := by
+  constructor
+  · intro hf
+    have hi := (h.integral he).mp hf.toIntegral
+    refine ⟨hi, ?_⟩
+    rw [← h.deg' (hi.ker he), ← h.deg' (hi.im he), hf.deg_ker_im, h.d he hf.ok_src]
+  · intro hf
+    have hi := (h.integral he).mpr hf.toIntegral
+    refine ⟨hi, ?_⟩
+    rw [h.deg' (hf.ker he), h.deg' (hf.im he), hf.deg_ker_im, h.d he hi.ok_src]
 
-section
-variable
-  [G.Length] [G.Tensor] [G.Rectangle]
-  {Sm Sn Tm Tn : Shell G} {cm : Chart Sm ℝ} {cn : Chart Sn ℝ} {em : Chart Tm ℝ} {en : Chart Tn ℝ}
-  {Rm : Sm.F → Tm.F → Prop} {Rn : Sn.F → Tn.F → Prop} {P : Sm.Box Sn S} {Q : Tm.Box Tn T}
-  (h : c.Induced e R) (he : e.Law) (hm : cm.Induced em Rm) (hn : cn.Induced en Rn)
-  (box : ∀ {A A' B B'}, Rm A A' → Rn B B' → R (P.box A B) (Q.box A' B')) (hb : em.Boxed en e Q)
-include h he hm hn box hb
-
-end
 end Induced
 end OAI.NumberTheory.BSD.RADCOM.Chart
