@@ -130,12 +130,9 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Separation
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Padding
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.GearProof
-import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawProof
-import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Combine
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.SpineBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueBuild
@@ -507,10 +504,10 @@ theorem Join.C11.Stage : C11.Stage :=
 
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration tensorPressureTheory Join.Pen.Laws Eul.gramTheory
-    Renew.extensionTheory Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory
+    Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory
     Coh.Place.Evaluation.eval Join.ST.UpgradeService Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory PhaseRF.inputThm Join.SlotTheory Join.C08.PhasePriceTheory
-    Renew.StableProof.stableRankTheory Renew.rawTheory rfUITheory Coh.kdTheory
+    rfUITheory Coh.kdTheory
     Join.PhaseRF.PushThm
 
 theorem Join.Sheet.BackAPI : Sheet.BackAPI :=

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Task
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Input
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Pad
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
@@ -94,10 +94,16 @@ theorem extension [PadTheory.{u}] (pad : Φ.PadSupply) (ability : Ability L.toUl
 
 end
 
-public theorem extensionTheory [PadTheory.{u}] [AbilityTheory.{u}] : ExtensionTheory.{u} where
-  extension L _ i _ _ _ R _ pad T _ := by
-    let : Shifted L := ⟨(L.place none).toLines⟩
-    intro x K h
-    exact extension (T := T) pad (AbilityTheory.ability L i R) h
+/-- Vertical families over a joint limit extend along a rotation. -/
+public theorem extension_of_joint [PadTheory.{u}] [AbilityTheory.{u}] [EvalTheory]
+    {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+    {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
+    [D.Linear KB] (L : Joint U W D) [L.Here] (i : L.Const) [i.Here]
+    {S : GoodSet} {G : QGroup} (R : Rotation (W.evalBase S) G) [R.rotor.action.Optimal]
+    (pad : R.rotor.action.PadSupply) (T : Tower) [T.Laws] :
+    Extension T L i.toMap R.rotor.action (·.Ready R) (·.Ready (R.push i.toStrong)) := by
+  let : Shifted L := ⟨(L.place none).toLines⟩
+  intro x K h
+  exact extension (T := T) pad (AbilityTheory.ability L i R) h
 
 end OAI.NumberTheory.BSD.RADCOM.Renew

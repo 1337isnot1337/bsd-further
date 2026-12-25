@@ -161,7 +161,7 @@ private theorem split (hs : B.Split boxes) :
 
 end Split
 
-private theorem stable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
+public theorem stable_rank [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) :
     len (x w) * h ≤ len (U B w ⊓ x w * cyl) := by
@@ -187,9 +187,6 @@ private theorem stable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) 
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (split_back hr.toValid hx w s) (nonneg hc))
   rw [eq_sub_of_add_eq (len_val ..), hc.len_U, Cut.len_mul (hx.reg w).le le_rfl, show len cyl = W.r C from rfl]
   linear_combination k
-
-public theorem stableRankTheory [KernelTheory] : StableRankTheory where
-  le hr _ _ _ _ hc := stable hr hc
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Renew.StableProof

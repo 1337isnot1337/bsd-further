@@ -58,11 +58,12 @@ variable (l)
 
 theorem build [L.Here] [C.i.Here] [FreeUl U] [W.Scaled] [D.Scaled]
     [W.TorComplete] [D.TorComplete] [HatTheory]
-    [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] [RawTheory.{u}] [RFUITheory.{u}]
+    [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] [C08.PhasePriceTheory]
+    [PhaseRF.InputThm] [RFUITheory.{u}]
     (h : F.Ready C.R) :
     ∃ Y, ∃ a : L.Cover (l.raw F) Y, Build a := by
   have test : TestRF U S (l.raw F) (C.i.c.table F.fam) 1 :=
-    RawTheory.test C.i.toStrong h C.high l.input
+    raw_test C.i.toStrong h C.high l.input
   have pass := RFUITheory.criterion L (fun p => (L.place p).toLines) test
   choose box pin using fun B w => l.pin w (h.boxValid B)
   have fits (j) : UP.Fits U (fun k => W.η.ob ((l.raw F k).obj j)) := .of_tendsto (test.rank j)
@@ -83,7 +84,7 @@ theorem build [L.Here] [C.i.Here] [FreeUl U] [W.Scaled] [D.Scaled]
   obtain ⟨Y,a,e⟩ := L.exists_cover (l.raw F) pass.adm pass.valid link src
   refine ⟨Y,a,h,?_,test,pass.rf a,?_⟩
   · filter_upwards [l.input.code] with k c
-    exact RawTheory.law.{u} h c
+    exact raw_law h c
   · intro B w
     rw [e, link_slot]
     exact pin B w

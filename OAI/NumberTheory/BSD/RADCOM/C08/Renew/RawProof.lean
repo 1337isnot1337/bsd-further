@@ -147,23 +147,41 @@ theorem test (i : W.Strong D) [i.Here] : TestRF U S (fun k => X k) (i.c.table F.
 
 end Renew.RawProof
 
-universe u
+namespace Renew
+open Filter
 
-public theorem Renew.rawTheory
-    [EvalTheory] [C08.PhasePriceTheory] [InputThm] [KernelTheory] [PrSlotTheory]
-    [HatTheory]
-    : RawTheory.{u} where
-  law h := by
-    have := Rotation.rotor_law h.rotation_haar
-    have := h.hasTapes
-    exact fun _ c => h.rawLaw c
-  negative h _ _ m w _ _ _ hc _ _ boost code adm hat := by
-    have := Rotation.rotor_law h.rotation_haar
-    have := h.hasTapes
-    exact h.rawNegative m w hc boost code adm hat
-  test i _ _ _ _ _ h _ _ _ _ _ hc _ _ _ _ _ l := by
-    have := Rotation.rotor_law h.rotation_haar
-    have := h.hasTapes
-    exact RawProof.test h hc l i
+variable [EvalTheory] [C08.PhasePriceTheory] [InputThm] [KernelTheory] [PrSlotTheory] [HatTheory]
+  [W.Here] [W.Scaled] [W.TorComplete]
+  {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
+/-- The arrows of the raw diagram are induced on slices. -/
+public theorem raw_law (h : F.Ready R) {s} (hs : Coded R.rotor.action s) : F.RawLaw R s := by
+  have := Rotation.rotor_law h.rotation_haar
+  have := h.hasTapes
+  exact h.rawLaw hs
+
+/-- The negative slope tail bound needed for spools, for general coded interval sequences. -/
+public theorem raw_negative (h : F.Ready R) {B P} (hP : F.Mark B P) (w : ℝ)
+    {ι : Type*} {U : Ultrafilter ι} {c : ι → ℝ} (hc : Tendsto c U atTop)
+    {s t : ι → W.C.Slice} (boost : Boosted U c s) (code : ∀ᶠ i in U, Coded R.rotor.action (s i))
+    (adm : Adm U (fun _ => W) (fun i => (W.place none).shift (c i) (s i).obj))
+    (hat : ∀ᶠ i in U, Hatted (F.PS B P (w+c i)) (F.hat R B P (w+c i)) (s i) (t i)) :
+    ∀ ε : ℝ, 0 < ε → ∃ a, ∀ᶠ i in U, (W.slope (t i).obj).put a ≤ ε := by
+  have := Rotation.rotor_law h.rotation_haar
+  have := h.hasTapes
+  exact h.rawNegative hP w hc boost code adm hat
+
+/-- The raw diagrams for vertical input yield a test family. -/
+public theorem raw_test {D : Coh} [D.Here] [D.Scaled] [D.TorComplete]
+    (i : W.Strong D) [i.Here] (h : F.Ready R)
+    {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+    {c : ι → ℝ} (hc : Tendsto c U atTop)
+    {L : Limit U (fun _ => W) D} {s n} {j : L.BLink} {t}
+    (line : LineInput R.rotor.action c s n j t) :
+    TestRF U S (fun k => F.raw R (s k) (c k - t)) (i.c.table F.fam) 1 := by
+  have := Rotation.rotor_law h.rotation_haar
+  have := h.hasTapes
+  exact RawProof.test h hc line i
+
+end Renew
 end OAI.NumberTheory.BSD.RADCOM

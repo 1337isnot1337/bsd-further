@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawProof
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
@@ -137,7 +138,8 @@ theorem boxValid [KernelTheory] (h : F.Ready R) (B) :
     (F.boxRack R B).Valid R :=
   h.rack_box B ▸ h.prValid (h.mark_box B)
 
-theorem valid_spool [RawTheory.{u}] (C : Clock L S G) (h : F.Ready C.R)
+theorem valid_spool [C08.PhasePriceTheory] [KernelTheory] [InputThm]
+    (C : Clock L S G) (h : F.Ready C.R)
     {B P} (hp : F.Mark B P) (w) :
     (C.spool (F.prRack C.R B P) w).Valid C.R.rotor.action C.c
       (C.i.c.ob (F.PS B P w)) F.fam.ρ P where
@@ -145,7 +147,7 @@ theorem valid_spool [RawTheory.{u}] (C : Clock L S G) (h : F.Ready C.R)
   eta_tgt := (C.i.eta_ob _).trans (C.winds w (h.prValid hp)).tgt.symm
   d k := by rw [C.i.d]; exact (h.d_PS hp w (C.c k) : _)
   indu k := h.hats.indu hp (C.width w k)
-  negative boost code adm hat := RawTheory.negative h hp w C.high boost code adm hat
+  negative boost code adm hat := raw_negative h hp w C.high boost code adm hat
 
 end Ready
 end PhaseRF
