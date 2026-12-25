@@ -7,9 +7,10 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 /-!
 # Uniform energy tails
 
-`UI2` handles square-tightness along filters. For ultrafilters this is
-equivalent to convergence with second moments. Also second moment
-lower semicontinuity and square integrability at limits.
+`UI2` handles square-tightness along filters. For convergent families this is
+equivalent to convergence of second moments. Sums, scalings and dilations are
+bounded directly on tails. Also second moment lower semicontinuity and square
+integrability at limits.
 -/
 
 @[expose] public section
@@ -18,7 +19,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace SLaw
 open OAI.NumberTheory.HeckeWeil.AR Set MeasureTheory Filter
-open scoped unitInterval Topology ENNReal
+open scoped unitInterval Topology ENNReal NNReal
 
 variable {a b : SLaw} {r s t : ℝ} {ι : Type*} {l : Filter ι} {f g : ι → SLaw}
 
@@ -82,6 +83,26 @@ lemma fee_le_tailReal (ha : a.Square) (h : r ≤ s) :
       measurableSet_Ioc fun _ ht => a.fee_antitone ht.2
   _ ≤ _ := setIntegral_mono_set (ha.int_fee r) (.of_forall fun t => a.fee_nonneg t)
     (Eventually.of_forall Ioc_subset_Ioi_self)
+
+lemma tail_add (a b : SLaw) (r : ℝ) : (a + b).tail r = a.tail r + b.tail r := by
+  have h (t) : (a + b).fee t = a.fee t + b.fee t := by
+    simp only [fee, call_add, put_add, add_add_add_comm]
+  simp only [tail_def, h, ENNReal.ofReal_add (a.fee_nonneg _) (b.fee_nonneg _)]
+  exact lintegral_add_left (by have := a.fee_continuous; fun_prop) _
+
+lemma tail_smul (c : ℝ≥0) (a : SLaw) (r : ℝ) : (c • a).tail r = c * a.tail r := by
+  simp only [tail_def, fee, call_smul, put_smul, ← mul_add]
+  simp_rw [ENNReal.ofReal_mul c.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+  exact lintegral_const_mul' _ _ ENNReal.coe_ne_top
+
+lemma tail_dilate_le (a : SLaw) {c : ℝ} {C : ℝ≥0} (hc : |c| ≤ C) (hr : 0 ≤ r) :
+    (a.dilate c).tail (C * r) ≤ ↑(C ^ 2) * a.tail r := by
+  rw [tail_eq _ (by positivity), tail_eq _ hr, μ_dilate, lintegral_map (by fun_prop) (by fun_prop),
+    ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
+  refine lintegral_mono fun x => ?_
+  rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul (by positivity), NNReal.coe_pow,
+    ← mul_div_assoc, ← mul_pow, mul_max_of_nonneg _ _ C.coe_nonneg, mul_zero, mul_sub, abs_mul]
+  gcongr
 
 namespace UI2
 
@@ -180,17 +201,6 @@ lemma iff_tendsto (ht : Tendsto f l (𝓝 a)) (hs : ∀ᶠ i in l, (f i).Square)
     UI2 f l ↔ Tendsto (fun i => (f i).ms) l (𝓝 a.ms) :=
   ⟨fun h => h.tendsto_ms ht, of_tendsto ht hs⟩
 
-lemma const (ha : a.Square) : UI2 (fun _ => a) l :=
-  of_tendsto tendsto_const_nhds (.of_forall fun _ => ha) tendsto_const_nhds
-
-lemma comp (h : UI2 f l) {κ : Type*} {l' : Filter κ} {g : κ → ι}
-    (hg : Tendsto g l' l) : UI2 (fun i => f (g i)) l' :=
-  ⟨h.1.imp (fun _ => hg.eventually), fun ε hε =>
-    (h.2 ε hε).imp fun _ hr => ⟨hr.1, hg.eventually hr.2⟩⟩
-
-lemma mono (h : UI2 f l) {l' : Filter ι} (hle : l' ≤ l) : UI2 f l' :=
-  h.comp (tendsto_id'.mpr hle)
-
 lemma of_dom (h : UI2 g l) (he : ∀ᶠ i in l, (f i).CallLE (g i) ∧ (f i).PutLE (g i)) :
     UI2 f l := by
   refine ⟨(h.ui.of_dom he).mass, fun ε hε => ?_⟩
@@ -199,85 +209,46 @@ lemma of_dom (h : UI2 g l) (he : ∀ᶠ i in l, (f i).CallLE (g i) ∧ (f i).Put
   filter_upwards [he, hr] with i hi hi'
   exact (tail_mono_fee (fun t _ => add_le_add (hi.1 t) (hi.2 (-t)))).trans hi'
 
-variable {u : Ultrafilter ι}
-
-lemma ultralimit (h : UI2 f u) :
-    ∃ a, Tendsto f u (𝓝 a) ∧ a.Square ∧ Tendsto (fun i => (f i).ms) u (𝓝 a.ms) := by
-  obtain ⟨a, ht⟩ := h.ui.ultralimit
-  exact ⟨a, ht, h.square_limit ht, h.tendsto_ms ht⟩
-
-lemma of_ultra (h : ∀ u : Ultrafilter ι, (u : Filter ι) ≤ l → UI2 f u) : UI2 f l := by
-  refine ⟨(UI.of_ultra (fun u hu => (h u hu).ui)).mass, fun ε hε => ?_⟩
-  -- as in UI
-  by_contra! hn
-  let F (t : ℝ) := l ⊓ 𝓟 {i | ENNReal.ofReal ε < (f i).tail (max 0 t)}
-  have hd : Antitone F := fun _ _ hst => inf_le_inf le_rfl (principal_mono.mpr fun i hi =>
-    lt_of_lt_of_le hi ((f i).tail_antitone (max_le_max le_rfl hst)))
-  have : (⨅ t, F t).NeBot :=
-    iInf_neBot_of_directed' hd.directed_ge (fun t =>
-      frequently_iff_neBot.mp (hn _ (le_max_left _ _)))
-  obtain ⟨u, hu⟩ := Ultrafilter.exists_le (⨅ t, F t)
-  obtain ⟨t, ht0, ht⟩ := (h u (hu.trans ((iInf_le F 0).trans inf_le_left))).2 ε hε
-  have bad := le_principal_iff.mp (hu.trans ((iInf_le F t).trans inf_le_right))
-  rw [max_eq_right ht0] at bad
-  obtain ⟨i, hi, hi'⟩ := (ht.and bad).exists
-  exact hi.not_gt hi'
-
 lemma add (hf : UI2 f l) (hg : UI2 g l) : UI2 (fun i => f i + g i) l := by
-  apply of_ultra
-  intro u hu
-  obtain ⟨a, hta, ha, hma⟩ := (hf.mono hu).ultralimit
-  obtain ⟨b, htb, hb, hmb⟩ := (hg.mono hu).ultralimit
-  have hs := (hf.mono hu).square.and (hg.mono hu).square
-  refine of_tendsto (hta.add htb) (hs.mono fun i hi => hi.1.add hi.2) ?_
-  rw [ms_add ha hb]
-  apply (hma.add hmb).congr'
-  exact hs.mono fun i hi => (ms_add hi.1 hi.2).symm
+  obtain ⟨M, hM⟩ := hf.mass
+  obtain ⟨N, hN⟩ := hg.mass
+  refine ⟨⟨M + N, (hM.and hN).mono fun i hi => (mass_add ..).trans_le (add_le_add hi.1 hi.2)⟩,
+    fun ε hε => ?_⟩
+  obtain ⟨r, hr0, hr⟩ := hf.2 _ (half_pos hε)
+  obtain ⟨s, -, hs⟩ := hg.2 _ (half_pos hε)
+  refine ⟨max r s, hr0.trans (le_max_left ..), (hr.and hs).mono fun i hi => ?_⟩
+  rw [tail_add, ← add_halves ε, ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le]
+  exact add_le_add (((f i).tail_antitone (le_max_left ..)).trans hi.1)
+    (((g i).tail_antitone (le_max_right ..)).trans hi.2)
 
-lemma mul (hf : UI2 f l) (hg : UI2 g l) : UI2 (fun i => f i * g i) l := by
-  apply of_ultra
-  intro u hu
-  obtain ⟨a, hta, ha, hma⟩ := (hf.mono hu).ultralimit
-  obtain ⟨b, htb, hb, hmb⟩ := (hg.mono hu).ultralimit
-  have hs := (hf.mono hu).square.and (hg.mono hu).square
-  refine of_tendsto (hta.mul htb) (hs.mono fun i hi => hi.1.mul hi.2) ?_
-  rw [ms_mul ha hb]
-  apply (((hma.mul htb.slMass).add (hta.slMass.mul hmb)).add
-    ((hta.slMoment.const_mul 2).mul htb.slMoment)).congr'
-  exact hs.mono fun i hi => (ms_mul hi.1 hi.2).symm
+/-- Tails controlled by a fixed multiple of tight tails, at a rescaled cutoff. -/
+private lemma of_tail_le (h : UI2 f l) (hm : ∃ M, ∀ᶠ i in l, (g i).mass ≤ M) (K c : ℝ≥0)
+    (ht : ∀ᶠ i in l, ∀ r ≥ 0, (g i).tail (c * r) ≤ K * (f i).tail r) : UI2 g l := by
+  refine ⟨hm, fun ε hε => ?_⟩
+  obtain ⟨r, hr0, hr⟩ := h.2 (ε / (K + 1)) (by positivity)
+  refine ⟨c * r, by positivity, (ht.and hr).mono fun i hi => (hi.1 r hr0).trans ?_⟩
+  refine (mul_le_mul_right hi.2 _).trans ?_
+  rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul K.coe_nonneg, mul_div_left_comm]
+  exact ENNReal.ofReal_le_ofReal
+    (mul_le_of_le_one_right hε.le (div_le_one_of_le₀ (by simp) (by positivity)))
 
 variable {x : ι → ℝ} {C : ℝ}
 
 lemma scale (hf : UI2 f l) (h : ∀ᶠ i in l, x i ≤ C) :
     UI2 (fun i => (f i).scale (x i)) l := by
-  have hu := (const (square_one.scale C)).mul hf
-  simp only [SLaw.scale, smul_mul_assoc, one_mul] at hu
-  apply hu.of_dom
-  filter_upwards [h] with i hi
-  have hc : ((x i).toNNReal : ℝ) ≤ C.toNNReal :=
-    max_le_max hi le_rfl
-  constructor <;> intro t <;> rw [SLaw.scale]
-  · rw [call_smul, call_smul]
-    exact mul_le_mul_of_nonneg_right hc ((f i).call_nonneg t)
-  · rw [put_smul, put_smul]
-    exact mul_le_mul_of_nonneg_right hc ((f i).put_nonneg t)
-
-private lemma extract (h : ∀ᶠ i in (u : Filter ι), |x i| ≤ C) :
-    ∃ b ∈ Icc (-C) C, Tendsto x u (𝓝 b) :=
-  isCompact_Icc.ultrafilter_le_nhds (u.map x)
-    (le_principal_iff.mpr (show ∀ᶠ i in (u : Filter ι), x i ∈ Icc (-C) C from
-      h.mono fun _ hi => abs_le.mp hi))
+  obtain ⟨M, hM⟩ := hf.mass
+  refine hf.of_tail_le ⟨C.toNNReal * M, ?_⟩ C.toNNReal 1 ?_
+  · filter_upwards [h, hM] with i hi hm
+    rw [SLaw.scale, mass_smul]
+    exact mul_le_mul (Real.toNNReal_mono hi) hm (f i).mass_nonneg (NNReal.coe_nonneg _)
+  · filter_upwards [h] with i hi r _
+    rw [SLaw.scale, tail_smul, NNReal.coe_one, one_mul]
+    gcongr
 
 lemma dilate (hf : UI2 f l) (h : ∀ᶠ i in l, |x i| ≤ C) :
-    UI2 (fun i => (f i).dilate (x i)) l := by
-  apply of_ultra
-  intro u hu
-  obtain ⟨b, -, ht⟩ := extract (h.filter_mono hu)
-  obtain ⟨a, hta, _, hma⟩ := (hf.mono hu).ultralimit
-  refine of_tendsto (hta.slDilate ht)
-    ((hf.mono hu).square.mono fun _ hi => hi.dilate _) ?_
-  simp_rw [ms_dilate]
-  exact (ht.pow 2).mul hma
+    UI2 (fun i => (f i).dilate (x i)) l :=
+  hf.of_tail_le (by simpa only [mass_dilate] using hf.mass) (C.toNNReal ^ 2) C.toNNReal
+    (h.mono fun i hi _ hr => (f i).tail_dilate_le (hi.trans (Real.le_coe_toNNReal C)) hr)
 
 end UI2
 end SLaw
