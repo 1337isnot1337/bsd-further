@@ -371,133 +371,169 @@ structure Fits (q : Param) (J d b w n a err : ℝ) : Prop where
   small : ∃ r : ℝ, 0 < r ∧
     (1e-21:ℝ)⁻¹ * (loss J d w a + r) + fee q J d b w n / r ≤ err
 
+/-- Suppose `d, b > 0`, `1 ≤ J ≤ T` and `1728000 ≤ T`. If `R` bounds `H * d`, `b` and
+`T ^ 5`, then at width `w ≥ R ^ 16` the two fourth roots together contribute at most
+`1 / (R * T ^ 2)`. The remaining factor is at most `1728000 * R`. -/
+private lemma eta_le_of_width {J d b w R T : ℝ} (hJ : J ∈ Set.Icc 1 T)
+    (hd : 0 < d) (hb : 0 < b) (hHd : H q * d ≤ R) (hbR : b ≤ R)
+    (hw : R ^ 16 ≤ w) (hT : 1728000 ≤ T) (hR : T ^ 5 ≤ R) :
+    eta q J d b w ≤ 1 / T := by
+  have hT0 : 0 < T := by linarith
+  have h16 : 16 ≤ T := by linarith
+  have hJT := hJ.2
+  have hR0 := hb.trans_le hbR
+  have hJ0 := zero_lt_one.trans_le hJ.1
+  have hH := one_le_H q
+  have hlog : log ((H q : ℝ) ^ 2) + 1 ≤ 3 * H q := by
+    rw [Real.log_pow]
+    push_cast
+    linarith [Real.log_le_self (Nat.cast_nonneg (H q) : (0 : ℝ) ≤ H q)]
+  have hs : R ^ 8 ≤ √w := by
+    apply Real.le_sqrt_of_sq_le
+    rw [← pow_mul]
+    exact hw
+  have hroot : √√(4 * (H q : ℝ) * d * b) * √√(4 * J / √w) ≤ 1 / (R * T ^ 2) := by
+    rw [← Real.sqrt_mul (Real.sqrt_nonneg _), ← Real.sqrt_mul (by positivity)]
+    apply sqrt_sqrt_le (by positivity)
+    rw [← mul_div_assoc, div_pow, one_pow,
+      div_le_div_iff₀ ((pow_pos hR0 8).trans_le hs) (by positivity), one_mul]
+    calc 4 * (H q : ℝ) * d * b * (4 * J) * (R * T ^ 2) ^ 4
+        = 16 * (H q * d) * b * J * (R * T ^ 2) ^ 4 := by ring
+      _ ≤ T * R * R * T * (R * T ^ 2) ^ 4 := by gcongr
+      _ = (T ^ 5) ^ 2 * R ^ 6 := by ring
+      _ ≤ R ^ 2 * R ^ 6 := by gcongr
+      _ = R ^ 8 := by ring
+      _ ≤ √w := hs
+  have hc : 576000 * (log ((H q : ℝ) ^ 2) + 1) * d ≤ T * R := by
+    calc _ ≤ 576000 * (3 * H q) * d := by gcongr
+      _ = 1728000 * (H q * d) := by ring
+      _ ≤ T * R := by gcongr
+  calc eta q J d b w = 576000 * (log ((H q : ℝ) ^ 2) + 1) * d *
+        (√√(4 * (H q : ℝ) * d * b) * √√(4 * J / √w)) := by
+          unfold eta scale
+          ring
+    _ ≤ T * R * (1 / (R * T ^ 2)) :=
+        mul_le_mul hc hroot (by positivity) (by positivity)
+    _ = 1 / T := by field_simp
+
+private lemma inv_X_pow_small (p : Param) {n : ℕ} (hn : n ≠ 0) :
+    1 / p.X ^ n ≤ 1e-100 := by
+  rw [div_le_iff₀ (pow_pos p.X_pos _)]
+  linarith [X_ge p, le_self_pow₀ p.one_lt_X.le hn]
+
 lemma eta_detect {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
     eta q J 1 (B q) (f q) ≤ 1e-100 := by
-  -- With `J ≤ t < X`, `H ≤ B`, `B ≥ X ^ 20` and `√f = B ^ 8`:
-  -- `log (H ^ 2) ≤ 2 * X ^ 2`, `√√(4 * H * B) ≤ B` and `√√(4 * J / B ^ 8) ≤ 1 / (X ^ 4 * B)`,
-  -- so `eta ≤ 576000 * (2 * X ^ 2 + 1) / X ^ 4 ≤ 1728000 / X ^ 2` with `X ≥ 10 ^ 120`.
-  have hX := X_ge q
-  have hX0 : 0 < q.X := q.X_pos
-  have hX1 : 1 ≤ q.X := q.one_lt_X.le
-  have hBX := X_pow_le_B q
-  have hB0 : 0 < (B q : ℝ) := lt_of_lt_of_le (by positivity) hBX
-  have hHB : (H q : ℝ) ≤ B q := by exact_mod_cast Nat.le_of_dvd (NeZero.pos _) (H_dvd_B q)
-  have hH0 : 0 ≤ (H q : ℝ) := by positivity
-  have hJ : J ≤ q.X := hJ.2.trans (t_lt_X q).le
-  have hl : log ((H q : ℝ) ^ 2) ≤ 2 * q.X ^ 2 := by
-    rw [H_real, ← pow_mul, Real.log_pow]
-    push_cast
-    nlinarith [t_lt_X q, Real.log_le_self hX0.le, half_le_log_X q,
-      mul_le_mul (t_lt_X q).le (Real.log_le_self hX0.le) (by linarith [half_le_log_X q]) hX0.le]
-  have hl0 : 0 ≤ log ((H q : ℝ) ^ 2) := Real.log_nonneg (one_le_pow₀ (one_le_H q))
-  have hs1 : √√(4 * (H q : ℝ) * 1 * B q) ≤ B q := by
-    apply sqrt_sqrt_le hB0.le
-    have hB : 2 ≤ (B q : ℝ) :=
-      le_trans (by linarith) ((le_self_pow₀ hX1 (by norm_num)).trans hBX)
-    have hB2 : 4 ≤ (B q : ℝ) ^ 2 := by nlinarith
-    calc 4 * (H q : ℝ) * 1 * B q ≤ 4 * B q * 1 * B q := by gcongr
-      _ ≤ (B q : ℝ) ^ 4 := by nlinarith
-  have hf : √(f q : ℝ) = (B q : ℝ) ^ 8 := by
-    rw [f_real, show (B q : ℝ) ^ 16 = ((B q : ℝ) ^ 8) ^ 2 by ring, Real.sqrt_sq (by positivity)]
-  have hs2 : √√(4 * J / √(f q : ℝ)) ≤ 1 / (q.X ^ 4 * B q) := by
-    apply sqrt_sqrt_le (by positivity)
-    have h1 : 4 * J * q.X ^ 16 ≤ (B q : ℝ) ^ 4 :=
-      calc 4 * J * q.X ^ 16 ≤ q.X ^ 2 * q.X ^ 16 := by gcongr; nlinarith
-        _ = q.X ^ 18 := by ring
-        _ ≤ q.X ^ 80 := pow_le_pow_right₀ hX1 (by norm_num)
-        _ = (q.X ^ 20) ^ 4 := by ring
-        _ ≤ (B q : ℝ) ^ 4 := by gcongr
-    rw [hf, div_pow, one_pow, mul_pow, div_le_div_iff₀ (by positivity) (by positivity)]
-    linear_combination mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℝ) ≤ (B q : ℝ) ^ 4)
-  have hs1' : 0 ≤ √√(4 * (H q : ℝ) * 1 * B q) := Real.sqrt_nonneg _
-  have hs2' : 0 ≤ √√(4 * J / √(f q : ℝ)) := Real.sqrt_nonneg _
-  have hX2 : (10 : ℝ) ^ 240 ≤ q.X ^ 2 := by nlinarith
-  calc eta q J 1 (B q) (f q)
-        = 576000 * (log ((H q : ℝ) ^ 2) + 1) * √√(4 * (H q : ℝ) * 1 * B q)
-          * √√(4 * J / √(f q : ℝ)) := by unfold eta scale; ring
-    _ ≤ 576000 * (2 * q.X ^ 2 + 1) * B q * (1 / (q.X ^ 4 * B q)) := by
-        gcongr
-    _ = 576000 * (2 * q.X ^ 2 + 1) / q.X ^ 4 := by field_simp
-    _ ≤ 1e-100 := by
-        rw [div_le_iff₀ (by positivity)]
-        nlinarith [mul_le_mul_of_nonneg_right hX2 (sq_nonneg q.X)]
+  have hHB : (H q : ℝ) ≤ B q := by
+    exact_mod_cast Nat.le_of_dvd (NeZero.pos _) (H_dvd_B q)
+  have hB : q.X ^ 5 ≤ B q :=
+    (pow_le_pow_right₀ q.one_lt_X.le (by norm_num : 5 ≤ 20)).trans (X_pow_le_B q)
+  have hX : 1728000 ≤ q.X := by linarith [X_ge q]
+  have h := eta_le_of_width q ⟨hJ.1, hJ.2.trans (t_lt_X q).le⟩ zero_lt_one
+    ((pow_pos q.X_pos 5).trans_le hB) (by rwa [mul_one]) le_rfl (f_real q).ge hX hB
+  exact h.trans (by simpa using inv_X_pow_small q (n := 1) one_ne_zero)
 
 lemma loss_detect {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
     loss J 1 (f q) (2 * (h₀ q : ℝ)) ≤ 1e-100 := by
-  -- `loss = J * (2 / f) * (1 + log (f ^ 2))` with `J ≤ t < X`,
-  -- `log (f ^ 2) = 32 * (t + 1) * log X ≤ 64 * X ^ 2` and `f = B ^ 16 ≥ X ^ 5`,
-  -- so `loss ≤ 130 * X ^ 3 / X ^ 5` with `X ≥ 10 ^ 120`.
-  have hX := X_ge q
-  have hX0 : 0 < q.X := q.X_pos
-  have hX1 : 1 ≤ q.X := q.one_lt_X.le
-  have hJ' : J ≤ q.X := hJ.2.trans (t_lt_X q).le
-  have hF : q.X ^ 5 ≤ (f q : ℝ) := by
-    have h20 : q.X ^ 5 ≤ q.X ^ 20 := pow_le_pow_right₀ hX1 (by norm_num)
-    have hB1 : 1 ≤ (B q : ℝ) := (one_le_pow₀ hX1).trans (X_pow_le_B q)
-    rw [f_real]; exact (h20.trans (X_pow_le_B q)).trans (le_self_pow₀ hB1 (by norm_num))
-  have hF0 : 0 < (f q : ℝ) := lt_of_lt_of_le (by positivity) hF
-  have hl : log ((f q : ℝ) ^ 2) ≤ 64 * q.X ^ 2 := by
-    have hL := half_le_log_X q
-    rw [f_real, B_real, ← pow_mul, ← pow_mul, Real.log_pow]
+  -- At depth 2 / f the logarithm is log (f ^ 2) = 32 * log B.
+  -- Bounding J and log B by B gives at most 66 / B ^ 14.
+  have hB : q.X ≤ B q :=
+    (le_self_pow₀ q.one_lt_X.le (by norm_num)).trans (X_pow_le_B q)
+  have hB0 := q.X_pos.trans_le hB
+  have hB1 := q.one_lt_X.le.trans hB
+  have hJB := hJ.2.trans ((t_lt_X q).le.trans hB)
+  have hJ0 := zero_lt_one.trans_le hJ.1
+  have hl : 1 + log (((B q : ℝ) ^ 16) ^ 2) ≤ 33 * B q := by
+    rw [Real.log_pow, Real.log_pow]
     push_cast
-    nlinarith [mul_le_mul (by linarith [t_lt_X q] : (q.t : ℝ) + 1 ≤ 2 * q.X)
-      (Real.log_le_self hX0.le) (by linarith) (by linarith)]
-  have hl0 : 0 ≤ log ((f q : ℝ) ^ 2) :=
-    Real.log_nonneg (one_le_pow₀ (le_trans (one_le_pow₀ hX1) hF))
-  have hX2 : (10 : ℝ) ^ 240 ≤ q.X ^ 2 := by nlinarith
-  rw [h₀_real]
-  calc loss J 1 (f q) (2 * (1 / f q))
-        = J * (2 / f q) * (1 + log ((f q : ℝ) ^ 2)) := by
-          unfold loss; congr 2
-          · ring
-          · congr 1; field_simp
-    _ ≤ q.X * (2 / f q) * (1 + 64 * q.X ^ 2) := by gcongr
-    _ = (2 * q.X + 128 * q.X ^ 3) / f q := by ring
-    _ ≤ 1e-100 := by
-        rw [div_le_iff₀ hF0]
-        nlinarith [mul_le_mul_of_nonneg_right hX2 (pow_nonneg hX0.le 3),
-          le_self_pow₀ hX1 (by norm_num : 3 ≠ 0)]
+    linarith [Real.log_le_self hB0.le]
+  rw [loss, h₀_real, f_real, show 2 * 1 * (B q : ℝ) ^ 16 / (2 * (1 / (B q : ℝ) ^ 16)) =
+    ((B q : ℝ) ^ 16) ^ 2 by field_simp]
+  calc _ ≤ J * (2 * (1 / (B q : ℝ) ^ 16)) * (33 * B q) :=
+        mul_le_mul_of_nonneg_left hl (by positivity)
+    _ ≤ B q * (2 * (1 / (B q : ℝ) ^ 16)) * (33 * B q) := by gcongr
+    _ = 66 / (B q : ℝ) ^ 14 := by
+        field_simp
+        norm_num
+    _ ≤ 1 / (B q : ℝ) := by
+        rw [div_le_div_iff₀ (by positivity) hB0, one_mul]
+        calc 66 * (B q : ℝ) ≤ B q * (B q : ℝ) := by
+                gcongr
+                linarith [X_ge q]
+          _ = (B q : ℝ) ^ 2 := (sq _).symm
+          _ ≤ (B q : ℝ) ^ 14 := pow_le_pow_right₀ hB1 (by norm_num)
+    _ ≤ 1 / q.X := one_div_le_one_div_of_le q.X_pos hB
+    _ ≤ 1e-100 := by simpa using inv_X_pow_small q (n := 1) one_ne_zero
+
+/-- For any positive dimension and width, the logarithm in the loss is largest
+at the grid depth among all depths at least that large. There its argument is
+`2 * D ^ 2`, independent of the dimension and width. -/
+private lemma loss_le_of_depth_le (p : Param) {J d w a : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
+    (hd : 0 < d) (hw : 0 < w) (ha : depth d w p.D ≤ a) :
+    loss J d w a ≤ 2 * p.X ^ 3 * a := by
+  have hX := X_ge p
+  have hX0 := p.X_pos
+  have hD : (0 : ℝ) < p.D := Nat.cast_pos.mpr p.D_pos
+  have hdep : 0 < depth d w p.D := mul_pos hd (div_pos hw (pow_pos hD 2))
+  have ha0 := hdep.trans_le ha
+  have harg : 2 * d * w / a ≤ 2 * (p.D : ℝ) ^ 2 := by
+    calc _ ≤ 2 * d * w / depth d w p.D := div_le_div_of_nonneg_left (by positivity) hdep ha
+      _ = 2 * (p.D : ℝ) ^ 2 := by
+          unfold depth
+          field_simp
+  have hl : log (2 * (p.D : ℝ) ^ 2) ≤ p.X ^ 2 := by
+    have h2 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    rw [Real.log_mul two_ne_zero (pow_pos hD 2).ne', Real.log_pow, p.D_real, Real.log_pow]
+    simp only [Param.B]
+    push_cast
+    nlinarith [Real.log_le_self hX0.le, mul_le_mul_of_nonneg_right hX hX0.le]
+  have hlog := (Real.log_le_log (by positivity) harg).trans hl
+  have hJ0 := zero_lt_one.trans_le hJ.1
+  have hJX := hJ.2.trans (t_lt_X p).le
+  calc loss J d w a ≤ J * a * (1 + p.X ^ 2) :=
+        mul_le_mul_of_nonneg_left (add_le_add le_rfl hlog) (by positivity)
+    _ ≤ p.X * a * (p.X ^ 2 + p.X ^ 2) := by
+        gcongr
+        exact one_le_pow₀ p.one_lt_X.le
+    _ = 2 * p.X ^ 3 * a := by ring
+
+/-- Both grids have `0 < d ≤ p.d` and `0 < w ≤ X ^ 2000000001`.
+The denominator `D ^ 2` then leaves at least 50 powers of `X` to spare. -/
+private lemma grid_bounds (p : Param) {J d w : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
+    (hd : d ∈ Set.Ioc 0 (p.d : ℝ)) (hw : w ∈ Set.Ioc 0 (p.X ^ 2000000001)) :
+    0 < depth d w p.D ∧ depth d w p.D ≤ 1 / p.X ^ 50 ∧
+      loss J d w (depth d w p.D) ≤ 1 / p.X ^ 40 := by
+  have hX := p.one_lt_X.le
+  have hX0 := p.X_pos
+  have hD : (0 : ℝ) < p.D := Nat.cast_pos.mpr p.D_pos
+  obtain ⟨hd0, hd⟩ := hd
+  obtain ⟨hw0, hw⟩ := hw
+  have hdep : depth d w p.D ≤ 1 / p.X ^ 50 := by
+    rw [depth, ← mul_div_assoc, div_le_div_iff₀ (pow_pos hD 2) (pow_pos hX0 _), one_mul,
+      p.D_real, ← pow_mul]
+    rw [p.d_real] at hd
+    calc d * w * p.X ^ 50 ≤ p.X ^ 10000 * p.X ^ 2000000001 * p.X ^ 50 := by gcongr
+      _ = p.X ^ (10000 + 2000000001 + 50) := by rw [pow_add, pow_add]
+      _ ≤ p.X ^ (100 * Param.B * 2) := pow_le_pow_right₀ hX (by norm_num [Param.B])
+  have hpos : 0 < depth d w p.D := mul_pos hd0 (div_pos hw0 (pow_pos hD 2))
+  refine ⟨hpos, hdep, ?_⟩
+  calc loss J d w (depth d w p.D) ≤ 2 * p.X ^ 3 * depth d w p.D :=
+        loss_le_of_depth_le p hJ hd0 hw0 le_rfl
+    _ ≤ p.X * p.X ^ 3 * (1 / p.X ^ 50) := by
+        gcongr
+        linarith [X_ge p]
+    _ = 1 / p.X ^ 46 := by field_simp
+    _ ≤ 1 / p.X ^ 40 :=
+        one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ hX (by norm_num))
 
 lemma loss_detect_grid (p : Param) {w J : ℝ}
     (hw : w ∈ Set.Icc 1 (p.t : ℝ)) (hJ : J ∈ Set.Icc 1 (p.t : ℝ)) :
     depth 1 w p.D ∈ Set.Ioc 0 0.1 ∧ loss J 1 w (depth 1 w p.D) ≤ 1e-100 := by
-  -- `depth 1 w D = w / D ^ 2` with `w, J ≤ t < X`, `D = X ^ (100 * B) ≥ X ^ 3` and
-  -- `log (2 * D ^ 2) = log 2 + 2 * 100 * B * log X ≤ X ^ 2`, so
-  -- `loss ≤ (X ^ 2 + X ^ 4) / X ^ 6` with `X ≥ 10 ^ 120`.
-  have hX := X_ge p
-  have hX0 : 0 < p.X := p.X_pos
-  have hX1 : 1 ≤ p.X := p.one_lt_X.le
-  have hw0 : 0 < w := by linarith [hw.1]
-  have hw' : w ≤ p.X := hw.2.trans (t_lt_X p).le
-  have hJ' : J ≤ p.X := hJ.2.trans (t_lt_X p).le
-  have hD : p.X ^ 3 ≤ (p.D : ℝ) := by
-    rw [Param.D_real]; exact pow_le_pow_right₀ hX1 (by norm_num [Param.B])
-  have hD0 : 0 < (p.D : ℝ) := lt_of_lt_of_le (by positivity) hD
-  have hD2 : p.X ^ 6 ≤ (p.D : ℝ) ^ 2 := by
-    calc p.X ^ 6 = (p.X ^ 3) ^ 2 := by ring
-      _ ≤ (p.D : ℝ) ^ 2 := by gcongr
-  have hX2 : (10 : ℝ) ^ 240 ≤ p.X ^ 2 := by nlinarith
-  have hdepth : depth 1 w p.D = w / (p.D : ℝ) ^ 2 := by rw [depth, one_mul]
-  have hl : log (2 * (p.D : ℝ) ^ 2) ≤ p.X ^ 2 := by
-    have h2 : log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-    rw [Real.log_mul two_ne_zero (by positivity), Real.log_pow, Param.D_real, Real.log_pow]
-    simp only [Param.B]
-    push_cast
-    nlinarith [Real.log_le_self hX0.le, mul_le_mul_of_nonneg_right hX hX0.le]
-  have hl0 : 0 ≤ log (2 * (p.D : ℝ) ^ 2) :=
-    Real.log_nonneg (by nlinarith [one_le_pow₀ (n := 3) hX1])
-  refine ⟨⟨by rw [hdepth]; positivity, ?_⟩, ?_⟩
-  · rw [hdepth, div_le_iff₀ (by positivity)]
-    nlinarith [pow_le_pow_right₀ hX1 (by norm_num : 2 ≤ 6), mul_le_mul_of_nonneg_right hX hX0.le]
-  calc loss J 1 w (depth 1 w p.D)
-        = J * (w / (p.D : ℝ) ^ 2) * (1 + log (2 * (p.D : ℝ) ^ 2)) := by
-          rw [loss, hdepth]; congr 3; field_simp
-    _ ≤ p.X * (p.X / (p.D : ℝ) ^ 2) * (1 + p.X ^ 2) := by gcongr
-    _ = (p.X ^ 2 + p.X ^ 4) / (p.D : ℝ) ^ 2 := by ring
-    _ ≤ 1e-100 := by
-        rw [div_le_iff₀ (by positivity)]
-        nlinarith [mul_le_mul_of_nonneg_right hX2 (pow_nonneg hX0.le 4),
-          pow_le_pow_right₀ hX1 (by norm_num : 2 ≤ 4)]
+  have hwX := hw.2.trans (t_lt_X p).le
+  obtain ⟨hpos, hdep, hloss⟩ := grid_bounds p hJ
+    ⟨zero_lt_one, Nat.one_le_cast.mpr p.d_pos⟩
+    ⟨zero_lt_one.trans_le hw.1, hwX.trans (le_self_pow₀ p.one_lt_X.le (by norm_num))⟩
+  exact ⟨⟨hpos, hdep.trans ((inv_X_pow_small p (by norm_num)).trans (by norm_num))⟩,
+    hloss.trans (inv_X_pow_small p (by norm_num))⟩
 
 lemma detect (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ))
     (hp : (f q : ℝ) ≤ p.t) (hp' : J ≤ p.t) :
@@ -538,130 +574,50 @@ lemma strike_bounds (p : Param) {w : ℝ} (hw : w ∈ Set.Icc (p.A0/2 : ℝ) (2*
   · refine hw.2.trans ?_
     rw [hA']; nlinarith
 
-/-- The tail term of `high`: the strike `w ≥ X ^ (2 * 10 ^ 9 - 1)` beats every other factor. -/
+/-- For the high strike take `R = W` and `T = X ^ 40`. -/
 lemma eta_high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
     (hp : (H q : ℝ) ≤ p.t) {w : ℝ} (hw : p.X ^ 1999999999 ≤ w) :
     eta q J p.d p.W w ≤ 1 / p.X ^ 40 := by
-  have hX := X_ge p
-  have hX0 := p.X_pos
-  have hX1 := p.one_lt_X.le
-  have hH1 := one_le_H q
-  have hHX : (H q : ℝ) ≤ p.X := hp.trans (t_lt_X p).le
-  have hJX : J ≤ p.X := hJ.2.trans (t_lt_X p).le
-  have hl : log ((H q : ℝ) ^ 2) ≤ 2 * p.X := by
-    rw [Real.log_pow]; push_cast
-    linarith [Real.log_le_self (by linarith : (0 : ℝ) ≤ H q)]
-  have hl0 : 0 ≤ log ((H q : ℝ) ^ 2) := Real.log_nonneg (one_le_pow₀ hH1)
-  have hs1 : √√(4 * (H q : ℝ) * p.d * p.W) ≤ p.X ^ 1502526 := by
-    apply sqrt_sqrt_le (pow_nonneg hX0.le _)
-    rw [p.d_real, p.W_real, ← pow_mul]
-    calc 4 * (H q : ℝ) * p.X ^ 10000 * p.X ^ 6000100
-        ≤ p.X * p.X * p.X ^ 10000 * p.X ^ 6000100 := by gcongr; linarith
-      _ = p.X ^ (1 + 1 + 10000 + 6000100) := by rw [pow_add, pow_add, pow_add, pow_one]
-      _ ≤ p.X ^ (1502526 * 4) := pow_le_pow_right₀ hX1 (by norm_num)
-  have hsw : p.X ^ 900000000 ≤ √w := by
-    refine Real.le_sqrt_of_sq_le (le_trans ?_ hw)
-    rw [← pow_mul]; exact pow_le_pow_right₀ hX1 (by norm_num)
-  have hs2 : √√(4 * J / √w) ≤ 1 / p.X ^ 100000000 := by
-    apply sqrt_sqrt_le (one_div_nonneg.mpr (pow_nonneg hX0.le _))
-    rw [div_pow, one_pow, ← pow_mul,
-      div_le_div_iff₀ (lt_of_lt_of_le (pow_pos hX0 _) hsw) (pow_pos hX0 _), one_mul]
-    refine le_trans ?_ hsw
-    calc 4 * J * p.X ^ (100000000 * 4) ≤ p.X * p.X * p.X ^ (100000000 * 4) := by
-          gcongr
-          · linarith [hJ.1]
-          · linarith
-      _ = p.X ^ (1 + 1 + 100000000 * 4) := by rw [pow_add, pow_add, pow_one]
-      _ ≤ p.X ^ 900000000 := pow_le_pow_right₀ hX1 (by norm_num)
-  have hc : 576000 * (log ((H q : ℝ) ^ 2) + 1) ≤ p.X ^ 2 := by nlinarith
-  calc eta q J p.d p.W w = 576000 * (log ((H q : ℝ) ^ 2) + 1) * p.d *
-        √√(4 * (H q : ℝ) * p.d * p.W) * √√(4 * J / √w) := by unfold eta scale; ring
-    _ ≤ p.X ^ 2 * p.X ^ 10000 * p.X ^ 1502526 * (1 / p.X ^ 100000000) := by
-        rw [p.d_real] at hs1 ⊢
-        generalize 576000 * (log ((H q : ℝ) ^ 2) + 1) = c at hc ⊢
-        gcongr
-    _ = p.X ^ (2 + 10000 + 1502526) / p.X ^ 100000000 := by
-        rw [pow_add, pow_add, mul_one_div]
-    _ ≤ 1 / p.X ^ 40 := by
-        rw [div_le_div_iff₀ (pow_pos hX0 _) (pow_pos hX0 _), one_mul, ← pow_add]
-        exact pow_le_pow_right₀ hX1 (by norm_num)
+  have hX := p.one_lt_X.le
+  have h40 : p.X ≤ p.X ^ 40 := le_self_pow₀ hX (by norm_num)
+  have ht := (t_lt_X p).le
+  refine eta_le_of_width q ⟨hJ.1, hJ.2.trans (ht.trans h40)⟩
+    (Nat.cast_pos.mpr p.d_pos) (Nat.cast_pos.mpr p.W_pos) ?_ le_rfl ?_ ?_ ?_
+  · rw [p.d_real, p.W_real]
+    calc (H q : ℝ) * p.X ^ 10000 ≤ p.X * p.X ^ 10000 :=
+          mul_le_mul_of_nonneg_right (hp.trans ht) (pow_nonneg p.X_pos.le _)
+      _ = p.X ^ (10000 + 1) := (pow_succ' _ _).symm
+      _ ≤ p.X ^ 6000100 := pow_le_pow_right₀ hX (by norm_num)
+  · rw [p.W_real, ← pow_mul]
+    exact (pow_le_pow_right₀ hX (by norm_num : 6000100 * 16 ≤ 1999999999)).trans hw
+  · linarith [X_ge p]
+  · rw [p.W_real, ← pow_mul]
+    exact pow_le_pow_right₀ hX (by norm_num)
 
-/-- On the grid `D = X ^ (2 * 10 ^ 10)`, `depth = d * w / D ^ 2` is a tiny power of `X`,
-and `log (2 * D ^ 2) ≤ X ^ 2`. -/
+/-- Apply the grid estimate at the full dimension `p.d`. -/
 lemma grid_high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ)) {w : ℝ} (hw0 : 0 < w)
     (hw : w ≤ p.X ^ 2000000001) :
     0 < depth p.d w p.D ∧ depth p.d w p.D ≤ 1 / p.X ^ 50 ∧
-      loss J p.d w (depth p.d w p.D) ≤ 1 / p.X ^ 40 := by
-  have hX := X_ge p
-  have hX0 := p.X_pos
-  have hX1 := p.one_lt_X.le
-  have hJX : J ≤ p.X := hJ.2.trans (t_lt_X p).le
-  have hd0 : (0 : ℝ) < p.d := by rw [p.d_real]; exact pow_pos hX0 _
-  have hD0 : (0 : ℝ) < p.D := by rw [p.D_real]; exact pow_pos hX0 _
-  have hdep0 : 0 < depth p.d w p.D := mul_pos hd0 (div_pos hw0 (pow_pos hD0 2))
-  have hdep : depth p.d w p.D ≤ 1 / p.X ^ 50 := by
-    rw [depth, ← mul_div_assoc, div_le_div_iff₀ (pow_pos hD0 2) (pow_pos hX0 _), one_mul,
-      p.d_real, p.D_real, ← pow_mul]
-    calc p.X ^ 10000 * w * p.X ^ 50 ≤ p.X ^ 10000 * p.X ^ 2000000001 * p.X ^ 50 := by gcongr
-      _ = p.X ^ (10000 + 2000000001 + 50) := by rw [pow_add, pow_add]
-      _ ≤ p.X ^ (100 * Param.B * 2) := pow_le_pow_right₀ hX1 (by norm_num [Param.B])
-  have hl : log (2 * (p.D : ℝ) ^ 2) ≤ p.X ^ 2 := by
-    have h2 : log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-    rw [Real.log_mul two_ne_zero (pow_pos hD0 2).ne', Real.log_pow, Param.D_real, Real.log_pow]
-    simp only [Param.B]
-    push_cast
-    nlinarith [Real.log_le_self hX0.le, mul_le_mul_of_nonneg_right hX hX0.le]
-  have hl0 : 0 ≤ log (2 * (p.D : ℝ) ^ 2) := by
-    refine Real.log_nonneg ?_
-    have : (1 : ℝ) ≤ (p.D : ℝ) ^ 2 := one_le_pow₀ (by rw [p.D_real]; exact one_le_pow₀ hX1)
-    linarith
-  refine ⟨hdep0, hdep, ?_⟩
-  have harg : 2 * p.d * w / depth p.d w p.D = 2 * (p.D : ℝ) ^ 2 := by
-    rw [depth]; field_simp
-  rw [loss, harg]
-  calc J * depth p.d w p.D * (1 + log (2 * (p.D : ℝ) ^ 2))
-      ≤ p.X * (1 / p.X ^ 50) * (p.X ^ 2 + p.X ^ 2) := by
-        gcongr; exact one_le_pow₀ hX1
-    _ = 2 / p.X ^ 47 := by field_simp; ring
-    _ ≤ 1 / p.X ^ 40 := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [pow_pos hX0 40, le_self_pow₀ hX1 (by norm_num : 7 ≠ 0),
-          show p.X ^ 47 = p.X ^ 7 * p.X ^ 40 by ring]
+      loss J p.d w (depth p.d w p.D) ≤ 1 / p.X ^ 40 :=
+  grid_bounds p hJ ⟨Nat.cast_pos.mpr p.d_pos, le_rfl⟩ ⟨hw0, hw⟩
 
-/-- `loss J d w (1 / X ^ 20) ≤ 2 / X ^ 17`: the logarithm is at most `(2 * 10 ^ 9 + 10022) * X`,
-which is below `X ^ 2`. -/
+/-- The depth `1 / X ^ 20` exceeds the grid depth, so the same logarithm bound applies. -/
 lemma loss_high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ)) {w : ℝ} (hw1 : 1 ≤ w)
     (hw : w ≤ p.X ^ 2000000001) : loss J p.d w (1 / p.X ^ 20) ≤ 2 / p.X ^ 17 := by
-  have hX := X_ge p
   have hX0 := p.X_pos
-  have hX1 := p.one_lt_X.le
-  have hJX : J ≤ p.X := hJ.2.trans (t_lt_X p).le
-  have hd1 : (1 : ℝ) ≤ p.d := by rw [p.d_real]; exact one_le_pow₀ hX1
-  have ha : 1 / p.X ^ 20 ∈ Set.Ioc (0 : ℝ) 1 :=
-    ⟨by positivity, div_le_one_of_le₀ (one_le_pow₀ hX1) (by positivity)⟩
-  have hl0 := log_nonneg₂ hd1 hw1 ha
-  have hl : log (2 * p.d * w / (1 / p.X ^ 20)) ≤ p.X ^ 2 := by
-    have hle : 2 * p.d * w / (1 / p.X ^ 20) ≤ p.X ^ 2000010022 := by
-      rw [div_div_eq_mul_div, div_one, p.d_real]
-      calc 2 * p.X ^ 10000 * w * p.X ^ 20
-          ≤ p.X * p.X ^ 10000 * p.X ^ 2000000001 * p.X ^ 20 := by gcongr; linarith
-        _ = p.X ^ (1 + 10000 + 2000000001 + 20) := by rw [pow_add, pow_add, pow_add, pow_one]
-    have hpos : 0 < 2 * p.d * w / (1 / p.X ^ 20) := by positivity
-    refine (Real.log_le_log hpos hle).trans ?_
-    rw [Real.log_pow]; push_cast
-    nlinarith [Real.log_le_self hX0.le, mul_le_mul_of_nonneg_right hX hX0.le]
-  calc loss J p.d w (1 / p.X ^ 20)
-      = J * (1 / p.X ^ 20) * (1 + log (2 * p.d * w / (1 / p.X ^ 20))) := rfl
-    _ ≤ p.X * (1 / p.X ^ 20) * (p.X ^ 2 + p.X ^ 2) := by
-        gcongr; exact one_le_pow₀ hX1
-    _ = 2 / p.X ^ 17 := by field_simp; ring
+  have hw0 := zero_lt_one.trans_le hw1
+  have hdep : depth p.d w p.D ≤ 1 / p.X ^ 20 :=
+    (grid_high p hJ hw0 hw).2.1.trans
+      (one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ p.one_lt_X.le (by norm_num)))
+  calc _ ≤ 2 * p.X ^ 3 * (1 / p.X ^ 20) :=
+          loss_le_of_depth_le p hJ (Nat.cast_pos.mpr p.d_pos) hw0 hdep
+    _ = 2 / p.X ^ 17 := by field_simp
 
 /-- Take the slack `r = 1 / X ^ 20`. The first term is at most `3 * 10 ^ 21 / X ^ 17` and
 the fee divided by `r` is at most `3 / X ^ 20`; the target is `1 / X ^ 10`. -/
 lemma high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
     (hp : (H q : ℝ) ≤ p.t) {w : ℝ} (hw : w ∈ Set.Icc (p.A0/2 : ℝ) (2*(p.A0:ℝ))) :
     Fits q J p.d p.W w p.D (p.P^(-0.2:ℝ)) (p.P^(-0.1:ℝ)) := by
-  have hX := X_ge p
   have hX0 := p.X_pos
   have hX1 := p.one_lt_X.le
   obtain ⟨hwl, hwu⟩ := strike_bounds p hw
@@ -669,14 +625,11 @@ lemma high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
   obtain ⟨hg0, hg, hgl⟩ := grid_high p hJ (by linarith) hwu
   have hl := loss_high p hJ hw1 hwu
   have he := eta_high q p hJ hp hwl
-  have small {n : ℕ} (hn : n ≠ 0) : 1 / p.X ^ n ≤ 1e-100 := by
-    rw [div_le_iff₀ (by positivity)]
-    linarith [le_self_pow₀ hX1 hn]
   rw [P_rpow_neg p 20 (by norm_num), P_rpow_neg p 10 (by norm_num)]
-  refine ⟨hw1, ⟨hg0, hg.trans ((small (by norm_num)).trans (by norm_num))⟩,
-    ⟨by positivity, (small (by norm_num)).trans (by norm_num)⟩, hl.trans ?_,
+  refine ⟨hw1, ⟨hg0, hg.trans ((inv_X_pow_small p (by norm_num)).trans (by norm_num))⟩,
+    ⟨by positivity, (inv_X_pow_small p (by norm_num)).trans (by norm_num)⟩, hl.trans ?_,
     1 / p.X ^ 20, by positivity, ?_⟩
-  · have := small (n := 17) (by norm_num)
+  · have := inv_X_pow_small p (n := 17) (by norm_num)
     rw [show 2 / p.X ^ 17 = 2 * (1 / p.X ^ 17) by ring]; linarith
   have h20 : 1 / p.X ^ 20 ≤ 1 / p.X ^ 17 :=
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ hX1 (by norm_num))
@@ -691,7 +644,7 @@ lemma high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
     _ = (3e21 + 3) * (1 / p.X ^ 7) * (1 / p.X ^ 10) := by field_simp; ring
     _ ≤ 1 * (1 / p.X ^ 10) := by
         gcongr
-        linarith [small (n := 7) (by norm_num)]
+        linarith [inv_X_pow_small p (n := 7) (by norm_num)]
     _ = 1 / p.X ^ 10 := one_mul _
 
 lemma outer (J : ℝ) (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
