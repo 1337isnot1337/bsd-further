@@ -59,17 +59,8 @@ lemma select {I O : Type*} [Fintype I] [Fintype O]
     (x) (hx : ∀ a, r.p.B 0 (L a x)) :
     ∃ y, (∀ i, y i ∈ J.S) ∧ (∀ a, r.p.B 0 (L a y)) ∧
       ∀ a, r.p.Tight 0 (L a x) → r.p.Tight 0 (L a y) := by
-  classical
-  let δ (i j : I) : ℂ := if i=j then 1 else 0
-  let A a i := L a (δ i)
-  have sub a i := mem (δ i) (by intro j; unfold δ; split <;> simp) a
-  have eq a y : ∑ i, A a i * y i = L a y :=
-    calc
-      _ = L a (∑ i, y i • δ i) := by simp [A,mul_comm]
-      _ = _ := congrArg (L a) (by ext; simp [δ])
-  obtain ⟨s,b,m,h⟩ := r.straw
-  simpa only [eq] using Fog.descend J.S (by simpa) s b m h Finset.univ A sub x
-    (by simpa only [eq])
+  obtain ⟨s, b, m, h⟩ := r.straw
+  exact Fog.descend J.S (by simpa using card) s b m h L mem x hx
 
 lemma qnat (j : ℕ) : r.p.Tight (16*j) (r.q.val^j) := by
   rw [← r.sq_val, ←pow_mul]
