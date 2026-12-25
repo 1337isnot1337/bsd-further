@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.Determinant
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
+public import OAI.NumberTheory.BSD.RADCOM.C02.ProveEnhanced
 
 @[expose] public section
 noncomputable section
@@ -12,67 +11,11 @@ open AR
 
 variable {s : Scale} {G : Geo s} {A B : Reg s}
 
-/-- Right adjoint to image, for generic indicators. -/
-def pushObj [ProjLaw G] [Conical G] [RecognitionAPI.{1}] (f : Value A B)
-    (Y : Obj (Em G A)) : Obj (Em G B) :=
-  cut (push 1 f (ind Y)) 1
-
-class Enhanced : Prop where
-  pullObj_id [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A : Reg s} (X : Obj (Em G A)) :
-    pullObj (Value.id _) X = X
-  pullObj_zero [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} (X : Obj (Em G B)) :
-    pullObj (0 : Value A B) X = ⊥
-  pullObj_bot [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f) :
-    pullObj f (G := G) ⊥ = ⊥
-  pullObj_tiny [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f)
-      {g : Value A B} (ht : Tiny (f - g)) (X : Obj (Em G B)) :
-    pullObj f X = pullObj g X
-  pullObj_add [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f)
-      {g : Value A B} (hg : Quasi g) (X : Obj (Em G B)) :
-    pullObj (f + g) X ≤ pullObj f X ⊔ pullObj g X
-  pullObj_comp [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f)
-      {C} {g : Value C A} (hg : Quasi g) (X : Obj (Em G B)) :
-    pullObj (f ∘ₑ g) X = pullObj g (pullObj f X)
-  ind_pushObj [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f) (Y : Obj (Em G A)) :
-    ind (pushObj f Y) = push 1 f (ind Y)
-  gap_pullObj_pushObj [RecognitionAPI.{1}]
-      {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f)
-      (X : Obj (Em G B)) (Y : Obj (Em G A)) :
-    gap (pullObj f X) Y = gap X (pushObj f Y)
-  enhanced [RecognitionAPI.{1}]
-      {s : Scale} {ι : Type} {ν : ι → ℝ} (S : Sys s ν) [S.FullEA]
-      {A B : Reg s} {f : Value A B} (hf : Quasi f)
-      (X : (S.arith B).L) (Y : (S.arith A).L)
-      (V : Finset ι) (t : ι → ℝ) (ht : ∀ v ∈ V, 0 ≤ t v) :
-    (S.arith B).eht (X ⊓ pushObj f Y) + (S.arith A).eht (pullObj f X ⊔ Y) +
-      ENNReal.ofReal (∑ v ∈ V, ν v * (t v * gap (pullObj f X) Y -
-        gap (pull 0 f ((S.arith B).spec v X (t v))) ((S.arith A).spec v Y (t v)))) ≤
-      (S.arith B).eht X + (S.arith A).eht Y
-
-export Enhanced (pullObj_id pullObj_zero)
-
 open OAI.NumberTheory.BSD.RADCOM.First
 
 variable {f : Value A B}
 
 namespace Quasi
-export Enhanced (pullObj_bot pullObj_tiny pullObj_add pullObj_comp ind_pushObj
-  gap_pullObj_pushObj)
 
 variable [ProjLaw G] [EA G]
 
@@ -86,9 +29,7 @@ def winPull (hf : Quasi f) (t : ℝ) :
 end Quasi
 
 namespace Sys
-export Enhanced (enhanced)
-
-variable [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}]
     {ι : Type} {ν : ι → ℝ} (S : Sys s ν) [S.FullEA]
 
 /-- The arrow associated to a quasi-additive label map. Pull on cuts acts

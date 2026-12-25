@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Enhanced
+public import OAI.NumberTheory.HeckeWeil.EN.Determinant
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
 
 /-!
 # Prove enhanced determinant
@@ -9,9 +10,14 @@ Apply the two-cost grading bound to a twist. The port is expressed via the
 right adjoint of pull, which preserves indicators by truncation.
 -/
 
-namespace OAI.NumberTheory.HeckeWeil.Ent.Both
+namespace OAI.NumberTheory.HeckeWeil.Ent
 
 open AR
+
+/-- Right adjoint to image, for generic indicators. -/
+@[expose] public noncomputable def pushObj {s : Scale} {G : Geo s} {A B : Reg s} [ProjLaw G]
+    [Conical G] [RecognitionAPI.{1}] (f : Value A B) (Y : Obj (Em G A)) : Obj (Em G B) :=
+  cut (push 1 f (ind Y)) 1
 
 section
 variable {s : Scale} {A B : Reg s} {f : Value A B}
@@ -35,7 +41,7 @@ lemma dil_push (hf : Quasi f) {t : ℝ} (ht : 0 < t) (x : Em G A) :
 
 variable [RecognitionAPI.{1}]
 
-lemma ind_pushObj (hf : Quasi f) (Y : Obj (Em G A)) :
+public theorem Quasi.ind_pushObj (hf : Quasi f) (Y : Obj (Em G A)) :
     ind (pushObj f Y) = push 1 f (ind Y) := by
   have hc := hf.push_cap zero_le_one (ENProof.cap_ind Y)
   refine ENProof.ind_of_scale_inf hc (fun t ht ht' => ?_)
@@ -44,11 +50,11 @@ lemma ind_pushObj (hf : Quasi f) (Y : Obj (Em G A)) :
   rw [hf.push_lowering ht', dil_push hf ht, ← dil_ind_inf Y ht.le ht',
     dil_one, hf.push_inf, hf.push_anchor, inf_eq_left.mpr (hf.push_upper ..)]
 
-lemma gap_pullObj_pushObj (hf : Quasi f)
+public theorem Quasi.gap_pullObj_pushObj (hf : Quasi f)
     (X : Obj (Em G B)) (Y : Obj (Em G A)) :
     gap (pullObj f X) Y = gap X (pushObj f Y) := by
   rw [← ENProof.gap_indicator, ← ENProof.gap_indicator X,
-    hf.ind_pullObj, ind_pushObj hf]
+    hf.ind_pullObj, hf.ind_pushObj]
   exact hf.gap_pull_push (ENProof.cap_ind Y).1 (ENProof.cap_ind X).2
 
 end Push
@@ -90,7 +96,7 @@ lemma enhancedWT (hf : Quasi f) (X : Obj (Em S.G B)) (Y : Obj (Em S.G A))
     simp [ind_size_sq, ind_len]
   have h : S.emH (twist f (ind Y) (ind X)) = S.emH (ind X) + S.emH (ind Y) := by
     rw [Sys.emH, hf.val_twist, S.h_act, S.h_tensor, add_comm]
-  rw [← h, ind_meet, ind_pushObj hf, ← hf.port_twist _ cx.2,
+  rw [← h, ind_meet, hf.ind_pushObj, ← hf.port_twist _ cx.2,
     ind_join, hf.ind_pullObj, sup_comm, ← hf.ker_twist cy.1]
   refine le_trans (add_le_add le_rfl (WithTop.coe_le_coe.mpr (le_of_eq ?_)))
     (ENProof.grade_both S (hf.twist_cap cy cx) k V t ht)
@@ -130,35 +136,51 @@ lemma nn_move {a b c d : WithTop ℝ} {s : ℝ}
     ← nn_add (add_nonneg ha hb) (WithTop.coe_le_coe.mpr hs)]
   exact nn_mono h
 
-public theorem provide : Enhanced where
-  pullObj_id := by
-    intro _ _ _ _ _ _ A X
-    rw [← ind_inj, Quasi.id.ind_pullObj, pull_id, sup_eq_left]
-    exact (ENProof.cap_ind X).1
-  pullObj_zero := by
-    intro _ _ _ _ _ _ A B X
-    rw [← ind_inj, Quasi.zero.ind_pullObj, pull_zero, anchor_zero, ind_bot]
-  pullObj_bot := by
-    intro _ _ _ _ _ _ A B f hf
-    rw [← ind_inj, hf.ind_pullObj, ind_bot, ind_bot]
-    simpa only [anchor_zero] using hf.pull_anchor 0
-  pullObj_tiny := by
-    intro _ _ _ _ _ _ A B f hf g ht X
-    unfold pullObj
-    rw [hf.pull_tiny ht]
-  pullObj_add := by
-    intro _ _ _ _ _ _ A B f hf g hg X
-    rw [← ind_le_ind_iff, (hf.add hg).ind_pullObj, ind_join, hf.ind_pullObj, hg.ind_pullObj]
-    exact hf.pull_add hg _ _
-  pullObj_comp := by
-    intro _ _ _ _ _ _ A B f hf C g hg X
-    rw [← ind_inj, (hf.comp hg).ind_pullObj, hg.ind_pullObj, hf.ind_pullObj, hf.pull_comp hg]
-  ind_pushObj hf := ind_pushObj hf
-  gap_pullObj_pushObj hf := gap_pullObj_pushObj hf
-  enhanced := by
-    intro _ _ _ _ S _ A B f hf X Y V t ht
-    refine nn_move ((S.arithmetic B).nonneg _) ((S.arithmetic A).nonneg _)
-      ((S.arithmetic B).nonneg _) ((S.arithmetic A).nonneg _) (enhancedWT S hf X Y V t ht) ?_
-    simpa using enhancedWT S hf X Y ∅ (fun _ => 0) (fun _ _ => le_rfl)
+section
+variable [RecognitionAPI.{1}] {s : Scale} {G : Geo s} [ProjLaw G] [Conical G] [EA G]
+  {A B : Reg s} {f : Value A B}
 
-end OAI.NumberTheory.HeckeWeil.Ent.Both
+public theorem pullObj_id (X : Obj (Em G A)) : pullObj (Value.id _) X = X := by
+  rw [← ind_inj, Quasi.id.ind_pullObj, pull_id, sup_eq_left]
+  exact (ENProof.cap_ind X).1
+
+public theorem pullObj_zero (X : Obj (Em G B)) : pullObj (0 : Value A B) X = ⊥ := by
+  rw [← ind_inj, Quasi.zero.ind_pullObj, pull_zero, anchor_zero, ind_bot]
+
+namespace Quasi
+
+public theorem pullObj_bot (hf : Quasi f) : pullObj f (G := G) ⊥ = ⊥ := by
+  rw [← ind_inj, hf.ind_pullObj, ind_bot, ind_bot]
+  simpa only [anchor_zero] using hf.pull_anchor 0
+
+public theorem pullObj_tiny (hf : Quasi f) {g : Value A B} (ht : Tiny (f - g))
+    (X : Obj (Em G B)) : pullObj f X = pullObj g X := by
+  unfold pullObj
+  rw [hf.pull_tiny ht]
+
+public theorem pullObj_add (hf : Quasi f) {g : Value A B} (hg : Quasi g) (X : Obj (Em G B)) :
+    pullObj (f + g) X ≤ pullObj f X ⊔ pullObj g X := by
+  rw [← ind_le_ind_iff, (hf.add hg).ind_pullObj, ind_join, hf.ind_pullObj, hg.ind_pullObj]
+  exact hf.pull_add hg _ _
+
+public theorem pullObj_comp (hf : Quasi f) {C} {g : Value C A} (hg : Quasi g)
+    (X : Obj (Em G B)) : pullObj (f ∘ₑ g) X = pullObj g (pullObj f X) := by
+  rw [← ind_inj, (hf.comp hg).ind_pullObj, hg.ind_pullObj, hf.ind_pullObj, hf.pull_comp hg]
+
+end Quasi
+end
+
+public theorem Sys.enhanced [RecognitionAPI.{1}]
+    {s : Scale} {ι : Type} {ν : ι → ℝ} (S : Sys s ν) [S.FullEA]
+    {A B : Reg s} {f : Value A B} (hf : Quasi f)
+    (X : (S.arith B).L) (Y : (S.arith A).L)
+    (V : Finset ι) (t : ι → ℝ) (ht : ∀ v ∈ V, 0 ≤ t v) :
+    (S.arith B).eht (X ⊓ pushObj f Y) + (S.arith A).eht (pullObj f X ⊔ Y) +
+      ENNReal.ofReal (∑ v ∈ V, ν v * (t v * gap (pullObj f X) Y -
+        gap (pull 0 f ((S.arith B).spec v X (t v))) ((S.arith A).spec v Y (t v)))) ≤
+      (S.arith B).eht X + (S.arith A).eht Y := by
+  refine nn_move ((S.arithmetic B).nonneg _) ((S.arithmetic A).nonneg _)
+    ((S.arithmetic B).nonneg _) ((S.arithmetic A).nonneg _) (enhancedWT S hf X Y V t ht) ?_
+  simpa using enhancedWT S hf X Y ∅ (fun _ => 0) (fun _ _ => le_rfl)
+
+end OAI.NumberTheory.HeckeWeil.Ent
