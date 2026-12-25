@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.NSA.IPredTelescope
 @[expose] public section
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
 namespace OAI.NumberTheory.RankCircuits.HX.Obj.Sub
 open NSA IPred
 open scoped Classical
@@ -21,6 +20,8 @@ variable {I : NSA.Obj.{0}} [G.Small I]
 /-- Intersection of the cuts with index in `P`. -/
 def meetOn (U : I → X.Sub) (P : IPred I) : X.Sub := ⋀ₕ i, (if i ∈ P then U i else ⊤)
 
+-- Inferring the Law of the full dependent function needs to unfold its argument types.
+set_option backward.isDefEq.respectTransparency false in
 @[legal] theorem legal_meetOn : Legal (@meetOn G κ C) := by unfold meetOn; legal
 
 @[simp] theorem meetOn_empty (U : I → X.Sub) : meetOn U emptyP = ⊤ := by simp [meetOn]
