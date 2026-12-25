@@ -19,21 +19,13 @@ def Tag.shape : C.Tag → Shape g
   | .seed x => C.shape x
   | .code k => k.shape
 
-structure Tip (C : Catalog.{0, 0} g) where
-  n : ℕ
-  src : Fin n → C.Tag
-  k : Shape.Code g
-  i : Shape.Code g
-  e : (Shape.pi (fun j => (src j).shape)).Iso (k.shape.prod i.shape)
-
-@[reducible]
-def Tip.out (t : C.Tip) : Bool → C.Tag
-  | false => .code t.k
-  | true => .code t.i
-
+/-- A node splits the product of its input shapes into a kernel and an image.
+The Boolean selects the image when true and the kernel when false. -/
 inductive Tree (C : Catalog.{0, 0} g) : C.Tag → Type
   | leaf (x : C.Key) : Tree C (.seed x)
-  | node (t : C.Tip) (arg : ∀ j, Tree C (t.src j)) (b : Bool) : Tree C (t.out b)
+  | node {n : ℕ} {src : Fin n → C.Tag} (arg : ∀ j, Tree C (src j))
+      (K I : Shape.Code g) (e : (Shape.pi fun j => (src j).shape).Iso (K.shape.prod I.shape))
+      (b : Bool) : Tree C (.code (bif b then I else K))
 
 /-- A token. Its catalog shape is `Tok.shape`. -/
 structure Tok (C : Catalog.{0, 0} g) where
@@ -78,11 +70,10 @@ abbrev shape (f : C.Fork) := f.src.bundle C.tokens
 
 abbrev ctx (f : C.Fork) := f.src.lot C.tokens
 
-abbrev tip (f : C.Fork) : C.Tip := ⟨f.n, fun j => (f.arg j).tag, f.K, f.I, f.e⟩
-
 /-- Both results. `false`: kernel. `true`: image. -/
 @[implicit_reducible]
-def child (f : C.Fork) (b : Bool) : C.Tok := ⟨_, .node f.tip (fun j => (f.arg j).tree) b⟩
+def child (f : C.Fork) (b : Bool) : C.Tok :=
+  ⟨_, .node (src := fun j => (f.arg j).tag) (fun j => (f.arg j).tree) f.K f.I f.e b⟩
 
 abbrev k (f : C.Fork) := f.child false
 abbrev i (f : C.Fork) := f.child true
@@ -111,9 +102,25 @@ end Fork
 
 namespace Tok
 
-def view : C.Tok → C.Key ⊕ (C.Fork × Bool)
-  | ⟨_, .leaf x⟩ => .inl x
-  | ⟨_, .node t arg b⟩ => .inr (⟨t.n, fun j => ⟨_, arg j⟩, t.k, t.i, t.e⟩, b)
+/-- Recursion on tokens, with the input trees of each node bundled as a fork. -/
+@[elab_as_elim]
+def induction
+    {motive : C.Tok → Sort*} (seed : ∀ x : C.Key, motive (.seed x))
+    (child : ∀ (f : C.Fork) (b : Bool), (∀ j, motive (f.arg j)) → motive (f.child b))
+    (x : C.Tok) : motive x :=
+  Tree.rec
+    (motive := fun tag tree => motive ⟨tag, tree⟩)
+    seed
+    (fun {n src} arg K I e => child ⟨n, fun j => ⟨src j, arg j⟩, K, I, e⟩)
+    x.tree
+
+/-- Evaluate tokens recursively. Reduction on both forms by rfl. -/
+def fold {β : Sort*} (x₀ : C.Key → β) (child : (f : C.Fork) → Bool → (Fin f.n → β) → β) (x : C.Tok)
+    : β :=
+  induction (motive := fun _ => β) x₀ child x
+
+def view : C.Tok → C.Key ⊕ (C.Fork × Bool) :=
+  fold Sum.inl (fun f b _ => .inr (f, b))
 
 @[simp]
 theorem view_seed (x : C.Key) : (seed x).view = Sum.inl x := rfl
@@ -127,29 +134,6 @@ def unroll : C.Tok ≃ C.Key ⊕ (C.Fork × Bool) where
     | ⟨_, .leaf _⟩ | ⟨_, .node ..⟩ => rfl
   right_inv
     | .inl _ | .inr _ => rfl
-
-@[elab_as_elim]
-theorem induction
-    {motive : C.Tok → Prop} (seed : ∀ x : C.Key, motive (.seed x))
-    (child : ∀ (f : C.Fork) (b : Bool), (∀ j, motive (f.arg j)) → motive (f.child b))
-    (x : C.Tok)
-    : motive x := by
-  obtain ⟨_, t⟩ := x
-  induction t with
-  | leaf x => exact seed x
-  | node t arg b ih => exact child ⟨t.n, fun j => ⟨_, arg j⟩, t.k, t.i, t.e⟩ b ih
-end Tok
-
-namespace Tok
-
-/-- Evaluate tokens recursively. Reduction on both forms by rfl. -/
-def fold {β : Sort*} (x₀ : C.Key → β) (child : (f : C.Fork) → Bool → (Fin f.n → β) → β) (x : C.Tok)
-    : β :=
-  Tree.rec
-    (motive := fun _ _ => β)
-    x₀
-    (fun t arg => child ⟨t.n, fun j => ⟨_, arg j⟩, t.k, t.i, t.e⟩)
-    x.tree
 
 def depth : C.Tok → ℕ := fold (fun _ => 0) (fun _ _ d => Finset.univ.sup d + 1)
 

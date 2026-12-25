@@ -178,43 +178,44 @@ def codeIso (α : Shape g) : α.Iso α.code.shape := (iso (Finite.equivFin _).sy
 theorem vol_code (α : Shape g) : α.code.shape.vol = α.vol :=
   vol_eq (Finite.equivFin _).symm (fun _ => rfl)
 
+/-- An injective signal map cannot decrease the number of slots at any cell. -/
 theorem card_le (f : α.Hom β) (hf : Function.Injective f) (c : g.C)
     : Nat.card {s // α.cell s = c} ≤ Nat.card {s // β.cell s = c} := by
   classical
-  let X := {s // α.cell s = c} → g.R
-  let Y := {s // β.cell s = c} → g.R
-  let input (x : X) : α.Sig := α.coord.symm fun s => if h : α.cell s = c then x ⟨s, h⟩ else 0
-  have recov (x : X) (s : {s // α.cell s = c}) : α.coord (input x) s.val = x s := by
-    simp [input, s.2]
-  let send (x : X) : Y := fun s => β.coord (f (input x)) s
-  let r : g.𝕜 := fun c' => if c' = c then 1 else 0
-  have cut (x : X) : r • input x = input x := by
-    apply α.coord.injective
+  let Values (δ : Shape g) := {s // δ.cell s = c} → g.R
+  let read (δ : Shape g) (x : δ.Sig) : Values δ := fun s => δ.coord x s
+  let extend (δ : Shape g) (v : Values δ) : δ.Sig :=
+    δ.coord.symm fun s => if h : δ.cell s = c then v ⟨s, h⟩ else 0
+  have recover (δ : Shape g) : Function.LeftInverse (read δ) (extend δ) := by
+    intro v
     funext s
-    by_cases h : α.cell s = c <;> simp [coord_smul, input, r, h]
-  have key : Function.Injective send := by
-    intro x y h
-    have H : input x = input y := by
-      apply hf
-      rw [← cut x, ← cut y, map_smul, map_smul]
-      apply β.coord.injective
-      funext s
-      rw [coord_smul, coord_smul]
-      by_cases hs : β.cell s = c
-      · exact congrArg (_ • ·) (congrFun h ⟨s, hs⟩)
-      · simp [r, hs]
+    simp [read, extend, s.property]
+
+  -- Restriction followed by extension by zero is multiplication by the cell indicator.
+  let r : g.𝕜 := fun d => if d = c then 1 else 0
+  have project (δ : Shape g) (x : δ.Sig) : extend δ (read δ x) = r • x := by
+    apply δ.coord.injective
     funext s
-    rw [← recov x s, ← recov y s, H]
+    simp [extend, read, coord_smul, r, ite_smul]
+
+  let send (v : Values α) := read β (f (extend α v))
+  have commute (v : Values α) : extend β (send v) = f (extend α v) := by
+    unfold send
+    rw [project, ← map_smul, ← project, recover α v]
+  have inj : Function.Injective send := by
+    intro v w h
+    apply (recover α).injective
+    apply hf
+    rw [← commute, ← commute, h]
   apply (Nat.pow_le_pow_iff_right g.m_big).mp
-  simpa only [X, Y, Grid.R, Nat.card_fun, Nat.card_eq_fintype_card, ZMod.card] using
-    Nat.card_le_card_of_injective send key
+  simpa only [Values, Grid.R, Nat.card_fun, Nat.card_eq_fintype_card, ZMod.card] using
+    Nat.card_le_card_of_injective send inj
 
 /-- Isomorphic shapes have the same number of slots of each color. -/
 theorem relabel_of_iso (e : α.Iso β) : ∃ i : α.slot ≃ β.slot, ∀ s, β.cell (i s) = α.cell s := by
-  let r (c : g.C) : {s // α.cell s = c} ≃ {s // β.cell s = c} :=
-    (Finite.equivFin _).trans <| (finCongr (le_antisymm (card_le e.toLinearMap e.injective c)
-      (card_le e.symm.toLinearMap e.symm.injective c))).trans (Finite.equivFin _).symm
-  exact ⟨_, Equiv.ofFiberEquiv_map r⟩
+  have counts (c : g.C) : Nat.card {s // α.cell s = c} = Nat.card {s // β.cell s = c} :=
+    le_antisymm (card_le e.toLinearMap e.injective c) (card_le e.symm.toLinearMap e.symm.injective c)
+  exact ⟨_, Equiv.ofFiberEquiv_map fun c => (Finite.card_eq.mp (counts c)).some⟩
 
 theorem vol_eq_of_iso (e : α.Iso β) : α.vol = β.vol := by
   obtain ⟨i, hi⟩ := relabel_of_iso e
