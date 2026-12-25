@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Monotone
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.MeasureTheory.Measure.Support
 import Mathlib.Topology.Compactification.StoneCech
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -10,11 +11,10 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Probability on point ultrafilters
 
-We first obtain a regular Borel probability on the compact space of
-ultrafilters. The argument via Riesz–Markov for arbitrary compact
-Hausdorff spaces is similar to Mathlib's Prokhorov theorem; here we
-retain regularity. On the support every L¹-infinitesimal observation
-has pointwise zero ultralimit.
+Probability measures on the compact space of ultrafilters form a compact
+space. The averages of point masses therefore have a limit there, which we
+replace by a regular measure with the same integrals. On the support every
+L¹-infinitesimal observation has pointwise zero ultralimit.
 -/
 
 noncomputable section
@@ -23,7 +23,7 @@ open scoped ENNReal
 
 namespace OAI.NumberTheory.BSD.RADCOM.C05.GridLaw
 
-variable {X : Type} {l : Ultrafilter ℕ} {D : ℕ → Deck}
+variable {l : Ultrafilter ℕ} {D : ℕ → Deck}
 
 theorem exists_real_lim
     {α : Type} (u : Ultrafilter α) {f : α → ℝ} (hb : ∃ B, ∀ᶠ a in (u : Filter α), |f a| ≤ B)
@@ -33,49 +33,6 @@ theorem exists_real_lim
     (isCompact_Icc (a := -B) (b := B)).ultrafilter_le_nhds' (u.map f)
       (show f ⁻¹' Icc (-B) B ∈ (u : Filter α) from h.mono fun _ ↦ abs_le.mp)
   exact ⟨r, hr⟩
-
-section
-
-variable [TopologicalSpace X] [MeasurableSpace X]
-
-theorem regular_limit
-    [CompactSpace X] [T2Space X] [BorelSpace X] (l : Ultrafilter ℕ) (r : (i : ℕ) → (D i).α → X)
-    : ∃ μ : Measure X,
-      μ.Regular ∧ IsProbabilityMeasure μ
-        ∧ ∀ f : X → ℝ,
-          Continuous f → Tendsto (fun i ↦ (D i).avg (f ∘ r i)) l (𝓝 (∫ x, f x ∂μ)) := by
-  have lim (f : CompactlySupportedContinuousMap X ℝ)
-      : ∃ c, Tendsto (fun i ↦ (D i).avg (f ∘ r i)) l (𝓝 c) := by
-    let F := f.toBoundedContinuousFunction
-    refine exists_real_lim l ⟨‖F‖, ?_⟩
-    filter_upwards with i
-    exact ((D i).abs_avg _).trans
-      (((D i).avg_le (g := fun _ ↦ ‖F‖) (fun a ↦ F.norm_coe_le_norm (r i a))).trans_eq
-        ((D i).avg_const _))
-  choose A h using lim
-  let Λ : CompactlySupportedContinuousMap X ℝ →ₚ[ℝ] ℝ := {
-    toFun := A
-    map_add' f g :=
-      tendsto_nhds_unique (h _) <| ((h f).add (h g)).congr (fun i ↦ ((D i).avg_add _ _).symm)
-    map_smul' c f :=
-      tendsto_nhds_unique (h _) <|
-        ((h f).const_mul c).congr (fun i ↦ ((D i).avg_const_mul _ _).symm)
-    monotone' f g hfg :=
-      le_of_tendsto_of_tendsto' (h f) (h g) (fun i ↦ (D i).avg_le fun a ↦ hfg (r i a))
-  }
-  let μ := RealRMK.rieszMeasure Λ
-  have test (f : X → ℝ) (hf : Continuous f)
-      : Tendsto (fun i ↦ (D i).avg (f ∘ r i)) l (𝓝 (∫ x, f x ∂μ)) := by
-    let F : CompactlySupportedContinuousMap X ℝ := ⟨⟨f, hf⟩, HasCompactSupport.of_compactSpace _⟩
-    rw [show (∫ x, f x ∂μ) = Λ F from RealRMK.integral_rieszMeasure Λ F]
-    exact h F
-  refine ⟨μ, inferInstance, ⟨?_⟩, test⟩
-  have h1 := test (fun _ ↦ 1) continuous_const
-  simp only [Function.comp_def, Deck.avg_const, integral_const, smul_eq_mul, mul_one] at h1
-  have e : μ.real univ = 1 := tendsto_nhds_unique h1 tendsto_const_nhds
-  rw [← ofReal_measureReal (μ := μ), e, ENNReal.ofReal_one]
-
-end
 
 abbrev Draw (D : ℕ → Deck) := (i : ℕ) × (D i).α
 abbrev Stone (D : ℕ → Deck) := Ultrafilter (Draw D)
@@ -125,9 +82,22 @@ namespace Model
 variable (M : Model l D)
 
 theorem exists_model (l : Ultrafilter ℕ) (D : ℕ → Deck) : Nonempty (Model l D) := by
-  obtain ⟨μ, r, p, h⟩ := regular_limit (D := D) l (fun i a ↦ (pure ⟨i, a⟩ : Stone D))
+  let m i : Measure (Stone D) :=
+    ∑ a, ENNReal.ofReal ((D i).w a) • Measure.dirac (pure ⟨i, a⟩)
+  have p i : IsProbabilityMeasure (m i) := ⟨by
+    simp [m, ← ENNReal.ofReal_sum_of_nonneg fun a _ ↦ (D i).nonneg a, (D i).sum]⟩
+  let ν i : ProbabilityMeasure (Stone D) := ⟨m i, p i⟩
+  have lim := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp
+    (show Tendsto ν l (𝓝 (l.map ν).lim) from (l.map ν).le_nhds_lim)
+  obtain ⟨μ, _, _, e⟩ := Measure.exists_regular_eq_of_compactSpace (l.map ν).lim.toMeasure
+  have : IsProbabilityMeasure μ := isProbabilityMeasure_iff_real.mpr (by simpa using (e 1).symm)
   refine ⟨⟨μ, fun {f} b ↦ ?_⟩⟩
-  simpa only [Function.comp_def, obs_pure, evalDraw] using h _ b.continuous
+  have h := lim (.mkOfCompact ⟨obs f, b.continuous⟩)
+  rw [e] at h
+  refine h.congr fun i ↦ ?_
+  change ∫ x, obs f x ∂m i = _
+  rw [integral_finsetSum_measure fun a _ ↦ (b.int _).smul_measure ENNReal.ofReal_ne_top]
+  simp [Deck.avg, integral_smul_measure, (D i).nonneg, obs_pure, evalDraw]
 
 theorem infinitesimal
     {x : Stone D} (hx : x ∈ M.μ.support) (h : Tendsto (fun i ↦ (D i).avg (fun a ↦ |f i a|)) l (𝓝 0))
