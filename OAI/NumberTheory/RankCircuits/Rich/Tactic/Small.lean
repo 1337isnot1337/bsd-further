@@ -71,15 +71,14 @@ attribute [rich high] isInternal_const
   (predicate_iff _).mpr (((predicate_iff _).mp h).comp hf)
 
 @[rich 710] theorem IsPredicate.petit {p : I → Prop} (h : IsPredicate p) : Petit p := by
-  refine ⟨h.legal,?_⟩
-  obtain ⟨q,h⟩ := h
-  apply OnKernel.split q
-  · apply OnKernel.all
-    intro i j
-    rw [h, h, eq_true (ival_mem i), eq_true (ival_mem j)]
-  · apply OnKernel.all
-    intro i j
-    rw [h, h, eq_false (mem_other.mp (ival_mem i)), eq_false (mem_other.mp (ival_mem j))]
+  -- The truth value itself is a finite test.
+  have : Testable (fixed Prop) := by
+    refine ⟨inferInstance, 1, ?_⟩
+    have bound := horizonN_gt (Nat.card Prop)
+    standardize with bound
+    simpa only [pow_one] using bound.le
+  refine ⟨h.legal, (OnKernel.test ((predicate_iff p).mp h)).mp ?_⟩
+  exact fun _ _ e => heq_of_eq (std_inj.mp e)
 
 @[rich 100] theorem Petit.predicate {p : I → Prop} (h : Petit p) : IsPredicate p := by
   obtain ⟨_,r,q,l,rfl⟩ := h.factor

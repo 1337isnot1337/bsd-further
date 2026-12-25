@@ -60,55 +60,42 @@ theorem DifRule.ifRule (rule : DifRule α P)
 
 end
 
-/-- For nondependent data, upgrade ite + pullback rules to splitting:
-if both pieces nonempty, use retractions. -/
-theorem split_of_ifRule {I : Obj.{u}} {α : Sort v}
-    (P : ∀ J : Obj.{u}, (J → α) → Prop)
-    (hi : IfRule (fun _ => α) (P I))
-    (pull : ∀ {J x}, P J x → ∀ r : I ⟶ᵢ J, P I (fun i => x (r i)))
-    (q : IPred I) {x : I → α}
-    (l : P (ISub q) (fun a => x (ival a))) (r : P (ISub (otherSide q)) (fun a => x (ival a))) :
-    P I x := by
-  classical
-  have full {p : IPred I} (h : P (ISub p) (fun a => x (ival a))) (e : ∀ i, i ∈ p) :
-      P I x := by
-    obtain ⟨r,er⟩ : ∃ r : I ⟶ᵢ ISub p, ∀ i, ival (r i) = i := by
-      standardize with e; exact ⟨fun i => ⟨i,e i⟩,fun _ => rfl⟩
-    simpa only [er] using pull h r
-  by_cases h : ∀ i, i ∈ q
-  · exact full l h
-  by_cases g : ∀ i, i ∈ otherSide q
-  · exact full r g
-  obtain ⟨a,b,ha,hb⟩ :
-      ∃ a : I ⟶ᵢ ISub q, ∃ b : I ⟶ᵢ ISub (otherSide q),
-        (∀ i, i ∈ q → ival (a i) = i) ∧ (∀ i, i ∉ q → ival (b i) = i) := by
-    standardize with h g
-    classical
-    push Not at h g
-    obtain ⟨j,hj⟩ := g
-    obtain ⟨k,hk⟩ := h
-    refine ⟨fun i => if hi : q i then ⟨i,hi⟩ else ⟨j,hj⟩,
-      fun i => if hi : q i then ⟨k,hk⟩ else ⟨i,hi⟩,?_,?_⟩
-    · intro i e; simp [e]
-    · intro i e; simp [e]
-  have eq : (fun i => if i ∈ q then x (ival (a i)) else x (ival (b i))) = x := by
-    funext i; split
-    · exact congrArg x (ha i ‹_›)
-    · exact congrArg x (hb i ‹_›)
-  exact eq ▸ hi (fun i => i ∈ q) _ _ ⟨q, fun _ => .rfl⟩ (pull l a) (pull r b)
-
 end RichRules
 
 open RichRules
 universe u v
 variable {I : Obj} {G : Scale}
 
+/-- Glue internal witnesses on complementary pieces. The condition on each
+witness can be external, as it is for the value offered by a menu. -/
+private theorem glue_internal {M : Obj} (q : IPred I) (P : I → M → Prop)
+    (f : ISub q ⟶ᵢ M) (g : ISub (otherSide q) ⟶ᵢ M)
+    (l : ∀ a, P (ival a) (f a)) (r : ∀ a, P (ival a) (g a)) :
+    ∃ t : I ⟶ᵢ M, ∀ i, P i (t i) := by
+  obtain ⟨t, left, right⟩ : ∃ t : I ⟶ᵢ M,
+      (∀ a, t (ival a) = f a) ∧ (∀ a, t (ival a) = g a) := by
+    standardize
+    classical
+    refine ⟨fun i => if h : q i then f ⟨i, h⟩ else g ⟨i, h⟩, ?_, ?_⟩
+    · intro a
+      simp [a.property]
+    · intro a
+      simp [a.property]
+  refine ⟨t, fun i => ?_⟩
+  by_cases h : i ∈ q
+  · rw [← ival_isub i h, left]
+    exact l _
+  · rw [← ival_isub i (mem_other.mpr h), right]
+    exact r _
+
 theorem Reward.split (q : IPred I) {x : I → G.R}
     (l : Reward (fun a : ISub q => x (ival a)))
-    (r : Reward (fun a : ISub (otherSide q) => x (ival a))) : Reward x :=
-  split_of_ifRule (fun _ => Reward)
-    (fun _ _ _ _ hp ha hb => Reward.ite ha hb hp)
-    (fun h r => Reward.pull h r) q l r
+    (r : Reward (fun a : ISub (otherSide q) => x (ival a))) : Reward x := by
+  obtain ⟨S, f, hf⟩ := l
+  obtain ⟨T, g, hg⟩ := r
+  refine ⟨S.inter T, ?_⟩
+  exact glue_internal q (fun i m => Oracle.Offers (S.inter T) m (x i)) f g
+    (fun a => (hf a).left T) (fun a => (hg a).right S)
 
 theorem Penalty.split (q : IPred I) {x : I → G.R}
     (l : Penalty (fun a : ISub q => x (ival a)))
@@ -123,12 +110,10 @@ theorem TwoWay.split (q : IPred I) {x : I → G.R}
 theorem IsInternal.split {M : Obj} (q : IPred I) {x : I → M}
     (l : IsInternal (fun a : ISub q => x (ival a)))
     (r : IsInternal (fun a : ISub (otherSide q) => x (ival a))) : IsInternal x := by
-  refine split_of_ifRule (fun _ => IsInternal) ?_
-    (fun h r => IsInternal.comp h (isInternal_arr r)) q l r
-  rintro p _ _ _ ⟨p',hp⟩ ⟨a,rfl⟩ ⟨b,rfl⟩
-  classical
-  simpa only [hp] using
-    show IsInternal (fun i => if i ∈ p' then a i else b i) from (by is_internal)
+  obtain ⟨f, hf⟩ := l
+  obtain ⟨g, hg⟩ := r
+  obtain ⟨t, ht⟩ := glue_internal q (fun i y => x i = y) f g (congrFun hf) (congrFun hg)
+  exact ⟨t, funext ht⟩
 
 theorem Boxed.split {D : I → Obj} (q : IPred I) {x : ∀ i, D i}
     (l : Boxed (fun a : ISub q => x (ival a)))
