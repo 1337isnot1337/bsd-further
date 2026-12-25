@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Induction
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
@@ -55,17 +56,11 @@ theorem Grid.eqOn (hd : ∀ ⦃u⦄, u ∈ D → u.Diagonal)
     F.EqOn G D where
   obj hu := obj hu
   map hu hv hs := by
-    refine hg.induction_sections (fun u v s => F.map u v s = G.map u v s)
-      ?_ ?_ axis ?_ ?_ hu hv ((hd hv).sub (hd hu)) hs
-    · intro u v hu hv
-      rw [hf.map_zero (hF hu) (hF hv), hk.map_zero (hG hu) (hG hv), obj hu, obj hv]
-    · intro u hu x
-      rw [hfl.map_sca (hF hu), hkl.map_sca (hG hu), obj hu]
-    · intro u v s t hu hv hs ht h1 h2
-      rw [hf.map_add (hF hu) (hF hv) hs ht, hk.map_add (hG hu) (hG hv) hs ht, h1, h2]
-    · intro u v w s t hu hv hw hs ht h1 h2
-      rw [← hf.map_comp (hF hu) (hF hv) (hF hw) hs ht, h1, h2,
-        hk.map_comp (hG hu) (hG hv) (hG hw) hs ht]
+    have unit {u v s} (hu : u ∈ D) : G.map u v s ⊚ F.id u = F.id v ⊚ F.map u v s ↔
+        G.map u v s = F.map u v s := by
+      rw [id, id, Arr.comp_id ((G.src_map ..).trans (obj hu).symm), Arr.id_comp (F.tgt_map ..)]
+    exact ((unit hu).mp ((hg.homOn hd hf hfl hF hk hkl hG (fun _ hu => ⟨rfl, obj hu⟩)
+      fun _ _ _ _ hu hi hq hs => (unit hu).mpr (axis hu hi hq hs).symm).natural hu hv hs)).symm
 
 /-- Check stability on positive single-coordinate steps. -/
 theorem Grid.stable {X : HMat ℕ → C.Cut} (hd : ∀ ⦃u⦄, u ∈ D → u.Diagonal)

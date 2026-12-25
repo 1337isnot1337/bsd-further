@@ -136,35 +136,31 @@ lemma Contact.sub (h : W.Contact z x f) (g : W.Contact w x f) : W.Contact (z-w) 
 
 variable {r : ℝ}
 
-lemma Steep.right (h : W.Steep z x (east F r)) (hx : W.Eval x z)
-    {y} (hy : x < y) : W.Eval y z := by
+/-- Evaluability spreads along a ray that is steep at infinity. -/
+private lemma Eval.along {σ c b d : ℝ} (hx : W.Eval x z) (hd : 0 < d)
+    (hb : W.Tap z (fun n => ⟨S.core (σ * n + x), b - n * c⟩)) : W.Eval (x + σ * d) z := by
   obtain ⟨a,ha⟩ := hx
-  obtain ⟨b,hb⟩ := h
-  have hb' : W.Tap z (fun n => ⟨S.core (n+x), b-n*r⟩) :=
-    hb.weaken (Eventually.of_forall fun n =>
-      ⟨by change _ = F.site ((east F r).loc x n); rw [east_loc,site_core], le_rfl⟩)
-  refine ⟨min a b - (y-x)*r-1, ha.bridge hb' ?_⟩
-  filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop (y-x))] with n hn
-  let t := (y-x)/n
+  refine ⟨min a b - d * c - 1, ha.bridge hb ?_⟩
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop d)] with n hn
+  let t := d / n
   have ht : 0 < t := by cash
   have hg : t < 1 := by cash
-  have he : t*n = y-x := by cash
-  exact ⟨t,⟨ht,hg⟩, by cash -zeta, by cash -zeta⟩
+  have he : t * n = d := by cash
+  exact ⟨t, ⟨ht, hg⟩, by linear_combination -σ * he, by cash -zeta⟩
+
+lemma Steep.right (h : W.Steep z x (east F r)) (hx : W.Eval x z)
+    {y} (hy : x < y) : W.Eval y z := by
+  obtain ⟨b, hb⟩ := h
+  convert hx.along (σ := 1) (sub_pos.mpr hy) (hb.weaken (Eventually.of_forall fun n =>
+    ⟨by change _ = F.site ((east F r).loc x n); rw [east_loc, site_core, one_mul], le_rfl⟩)) using 1
+  ring
 
 lemma Steep.left (h : W.Steep z x (west F r)) (hx : W.Eval x z)
     {y} (hy : y < x) : W.Eval y z := by
-  obtain ⟨a,ha⟩ := hx
   obtain ⟨b,hb⟩ := h
-  have hb' : W.Tap z (fun n => ⟨S.core (-(n:ℝ)+x), b-n*(-r)⟩) :=
-    hb.weaken (Eventually.of_forall fun n =>
-      ⟨by change _ = F.site ((west F r).loc x n); rw [west_loc,site_core], le_rfl⟩)
-  refine ⟨min a b - (x-y)*(-r)-1, ha.bridge hb' ?_⟩
-  filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop (x-y))] with n hn
-  let t := (x-y)/n
-  have ht : 0 < t := by cash
-  have hg : t < 1 := by cash
-  have he : t*n = x-y := by cash
-  exact ⟨t,⟨ht,hg⟩, by cash -zeta, by cash -zeta⟩
+  convert hx.along (σ := -1) (sub_pos.mpr hy) (hb.weaken (Eventually.of_forall fun n =>
+    ⟨by change _ = F.site ((west F r).loc x n); rw [west_loc, site_core, neg_one_mul], le_rfl⟩)) using 1
+  ring
 
 end XWorld
 end OAI.NumberTheory.RankCircuits.Virtual
