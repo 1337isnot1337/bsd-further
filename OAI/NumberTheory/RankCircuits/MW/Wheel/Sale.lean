@@ -5,7 +5,6 @@ module
 public import OAI.NumberTheory.RankCircuits.MW.Wheel.Ring
 public import OAI.NumberTheory.RankCircuits.MW.Palette.Insert
 import OAI.NumberTheory.RankCircuits.MW.Palette.Zero
-import OAI.NumberTheory.RankCircuits.MW.Rotor.Main
 
 @[expose] public section
 noncomputable section
@@ -27,9 +26,6 @@ variable
 open Real (exp)
 open Tango.Panel (straight)
 open Basin
-
-theorem fair {B : Basin R} {s : ℝ} (e : B.rate = P.ρ*s) (pos : 0 < s) :
-    P.Fair B s := ⟨e,pos,R.bg,R.brokers⟩
 
 /-- Full positive mark applied. -/
 abbrev stake := carry S P.mark
@@ -53,8 +49,8 @@ theorem terms {k} (r : Lets S B.c (fun p => (Y p).flag) k)
   · rw [z,zero_mul,zero_div]
     simp only [add_zero]
     exact ⟨fun h t => mul_nonneg B.pos.le (Price.nn t),
-      fun _ t => collapsed R.brokers z (l.reg p) t v⟩
-  let f := P.fair (B:=B) (s:=exp (0+0)) (by simp [base z]) (Real.exp_pos _)
+      fun _ t => collapsed z (l.reg p) t v⟩
+  have scale : B.rate = P.ρ * exp (0 + 0) := by simp [base z]
 
   let x : Cell ι := ⟨p.a,p.b,p.logDiag⟩
   have q : ring 0 0 straight x = p := by simpa [ring_straight,x] using d.eq
@@ -62,7 +58,7 @@ theorem terms {k} (r : Lets S B.c (fun p => (Y p).flag) k)
     have e : p.swap = Panel.diag x.v x.u x.c := (congrArg Panel.swap d.eq).symm
     simp_rw [tariff,load_straight,signed_mass,e,Panel.charge_diag,
       Real.exp_add,one_mul,Finset.mul_sum]
-  have w := (l.wheel 0 0 f r).panel straight
+  have w := (l.wheel 0 0 scale r).panel straight
   have free := w.live_zero x
   obtain ⟨paid,eq⟩ := w.spot_price (W:=signed ε) v x
   rw [q] at free paid eq

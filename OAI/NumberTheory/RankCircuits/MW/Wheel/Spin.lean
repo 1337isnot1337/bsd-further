@@ -45,9 +45,7 @@ theorem ray (pos : 0 < P.ρ) {k} (r : Lets S c Y k) (a b x : ℝ) {t} (tp : 0 < 
     S.Moreau (P.stake (Y (spin a b x t))) (P.ρ*exp (b+x)/(2*t))
       (P.ρ*exp (b+x)*Fintype.card ι*(1+(Fintype.card ι+2 : ℝ)*t/2)) := by
   have p := mul_pos pos (Real.exp_pos (b+x))
-  let B := l.basin p
-  let f := P.fair (B:=B) rfl (Real.exp_pos (b+x))
-  let w := (l.surf p).wheel b x f r
+  let w := (l.surf p).wheel b x rfl r
   rw [← ring_spin]
 
   refine moreau (X:=l.map p _) (div_pos p (by positivity)) ?_

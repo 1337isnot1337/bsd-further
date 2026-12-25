@@ -5,6 +5,7 @@ module
 public import OAI.NumberTheory.RankCircuits.MW.Palette.Gate
 public import OAI.NumberTheory.RankCircuits.MW.Basin.Restore
 public import OAI.NumberTheory.RankCircuits.MW.Rotor.Interface
+import OAI.NumberTheory.RankCircuits.MW.Rotor.Flight
 
 @[expose] public section
 noncomputable section
@@ -112,14 +113,14 @@ theorem Cart.moved (c : P.Cart W Y h) (d : dist X Y = 0)
   exact ⟨Z,by cash only [dist_triangle X Y Z,d,e,dist_nonneg (x:=X) (y:=Z)],r⟩
 
 /-- Quadratic upper split, for any pigment strength (including zero). -/
-theorem split (br : R.Brokers)
+theorem split
     (v : Permits C W) (a : Allowed C z) (g : P.Reg X) (p : P.spot W X h)
     {J : ℝ} (r : Capped (R.pulse (P.loop L) false X.flag) J) :
     ∃ h₁ h₂, P.spot (W + push L z) X h₁ ∧ P.spot (W + push L (-z)) X h₂ ∧
       B.rate * (h₁ + h₂) ≤ 2*(B.rate*h + P.ρ*mass z*J) := by
   obtain ⟨Y,d,c,b⟩ := cart v g p
   have kz := P.ink_mark a
-  obtain ⟨F,G,q⟩ := br _ B.cap kz (P.show_box ..) (c.ready L)
+  obtain ⟨F,G,q⟩ := R.brokers _ B.cap kz (P.show_box ..) (c.ready L)
   have t : Capped (S.height F + S.height G) (2*(B.rate*h + P.ρ*mass z*J)) := by
     have l := through q.main
     unfold showFlag at l

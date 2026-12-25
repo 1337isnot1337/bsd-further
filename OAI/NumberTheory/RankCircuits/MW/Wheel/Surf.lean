@@ -76,18 +76,20 @@ theorem supports (L : Pole ι) (p) (hs : s = p.price L.real) {t : ℝ} (ht : 0 <
   intro X J e
   have h := (mul_le_mul_iff_right₀ (p.price_pos (real_ne L))).mp (l.bracket L p ht e)
   cash only [h,ht]
-theorem post (f : P.Fair B s) (p L J) (hJ : p.price L.real = s*J) :
-    f.market.Post (Y p) L J := by
-  refine f.post (l.reg p) (hJ ▸ l.lit.matches_price L p false) ?_
+
+theorem post (eq : B.rate = P.ρ * s) (p L J) (hJ : p.price L.real = s*J) :
+    (P.market eq).Post (Y p) L J := by
+  refine P.post eq (l.reg p) (hJ ▸ l.lit.matches_price L p false) ?_
+  have pos := (P.scale_pos eq).2
   have x := p.price_pos (real_ne L)
-  have j : 0 < J := by cash only [x,hJ,f.pos]
+  have j : 0 < J := by cash only [x, hJ, pos]
   intro q h
   refine ⟨(J-q)/(2*J),by positivity,?_⟩
   intro X K e d
   rw [lt_div_iff₀ (by positivity)] at d
   have low := l.bracket L p (t:=1) zero_lt_one e
   rw [hJ,mul_assoc,div_one] at low
-  have le := (mul_le_mul_iff_right₀ f.pos).mp low
+  have le := (mul_le_mul_iff_right₀ pos).mp low
   have b : 1 - 2*dist (Y p) X ≤ 1 + br (Y p) (Y (p.flow L.real 1)) X := by
     cash only [dist_nonneg (x:=Y p) (y:=X),l.speed L p 1,
       br_bound (Y p) (Y (p.flow L.real 1)) X]

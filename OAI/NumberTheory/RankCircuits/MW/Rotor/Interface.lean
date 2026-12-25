@@ -58,15 +58,6 @@ structure Receipt (X : S.V.Flag) (e : Test C.E) : Prop where
       S.height ((C.play S.s u).move X) + (∑ i, w i * r i * sqDist X (F i) / 2)
     ≤ₐ[R.B] S.height ((C.play S.s u).move Y) + (∑ i, w i * r i * sqDist Y (F i) / 2)
 
-/-- Flag BG target. -/
-def BG : Prop :=
-  ∀ {I : Type} [Fintype I] (x : C.Loop) {u : C.Line} {c z} {w r : I → C.G.R} {t m n F P},
-    C.Works u → R.Cap c →
-    R.Table z w r t m n →
-    (∀ i, R.Places x c u (z i) (F i) (P i)) →
-    ∃ X e, R.Receipt x w r t m n c u F P X e
-
-
 variable (S) in
 /-- Observer allowed in spectator conclusions: commutes with axis
 operators reading brightly within a positive postage budget. -/
@@ -88,9 +79,3 @@ structure Deal (z : Ink) (F P N : S.V.Flag) : Prop where
     2 * (S.height F + R.charge z * R.pulse x false F)
   leak (d) : Observer S x d →
     P.leak d P + N.leak d N ≤ 2 * F.leak d F
-
-/-- One-axis Koszul target. -/
-def Brokers : Prop :=
-  ∀ (x : C.Loop) {c z F}, R.Cap c → R.Mark z →
-    (F : S.V.Flag).box c → R.Ready x F →
-    ∃ P N, R.Deal x c z F P N

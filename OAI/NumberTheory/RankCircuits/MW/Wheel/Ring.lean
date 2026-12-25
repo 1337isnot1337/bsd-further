@@ -90,9 +90,9 @@ theorem geometry (b c : ℝ) : Geometry (fun q x => Y (ring b c q x)) where
     ring
 
 /-- Wheel inputs in the recentered chart. -/
-theorem wheel (b c : ℝ) (f : P.Fair B (exp (b+c))) {k}
+theorem wheel (b c : ℝ) (eq : B.rate = P.ρ * exp (b + c)) {k}
     (r : Lets S B.c (fun p => (Y p).flag) k) :
-    Wheel f.market (fun q x => Y (ring b c q x)) (k*exp c/B.rate) where
+    Wheel (P.market eq) (fun q x => Y (ring b c q x)) (k*exp c/B.rate) where
   hub := (l.geometry b c).hub
   tangent := (l.geometry b c).tangent
   panel q := {
@@ -105,7 +105,7 @@ theorem wheel (b c : ℝ) (f : P.Fair B (exp (b+c))) {k}
         cash only [B.pos] unfold [rent]
       rw [e]
       exact r.2 _)
-    post x i := l.post f _ _ _ (ring_price ..)
+    post x i := l.post eq _ _ _ (ring_price ..)
   }
   energy i a t ht := by
     rw [ring_axis]

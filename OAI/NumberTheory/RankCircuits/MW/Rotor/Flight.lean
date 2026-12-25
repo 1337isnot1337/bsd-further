@@ -194,8 +194,10 @@ theorem size :
     exact raw_size _ _ p q
   exact ⟨n,o,d,by trop⟩
 
-theorem brokers : R.Brokers := by
-  intro x c z F k m f h
+/-- The one-axis Koszul bound gives a pair of flags for opposite charges. -/
+theorem brokers (x : C.Loop) {c : ℝˢ} {z : Ink} {F : S.V.Flag}
+    (k : R.Cap c) (m : R.Mark z) (f : F.box c) (h : R.Ready x F) :
+    ∃ P N, R.Deal x c z F P N := by
   obtain ⟨n,p,d,size⟩ := R.size
   have pn : 1 ≤ (n:ℝˢ) := by standardize with p; exact_mod_cast p
   have r : S.r.Mod n := by trop
