@@ -15,7 +15,7 @@ variable {m : Mill z} {α : Type*} {X : m.C.Obj}
 
 /-- Single-noise cost. -/
 def costOne (N U : X.Sub) :=
-  charge m U + m.lip * U.travel N
+  charge m U + m.lip * U.delta N
 
 @[legal] theorem legal_costOne : Legal (@costOne z m) := by unfold costOne; legal
 

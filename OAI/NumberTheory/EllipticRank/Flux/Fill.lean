@@ -79,9 +79,9 @@ theorem unary_offer [Testable T] (u : α → p.V.Sub)
     fun t => Shade.pi (fun i => (d t i).2),
     fun t => Scale.sum (fun i => (d t i).1.dim),by legal, by legal,by legal,fun t a => ?_⟩
   · legal
-  change ((u a).pow I).travel _ = _
+  change ((u a).pow I).delta _ = _
   dsimp only
-  rw [travel_pi (fun _ => u a) (fun i => (d t i).1),
+  rw [delta_pi (fun _ => u a) (fun i => (d t i).1),
     mul_comm,←Scale.sum_mul _ (by legal),←Scale.sum_add (by legal) (by legal)]
   congr 1
   funext i

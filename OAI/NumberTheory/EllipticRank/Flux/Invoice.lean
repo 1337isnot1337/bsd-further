@@ -21,7 +21,7 @@ variable (d : Menu p)
 
 /-- Deterministic noise distance, omitting tube test and an additive constant. -/
 def ask (a : p.Seat) (r s t : z.G.R) (U V : a.X.Sub) :=
-  2 * tier z 20 * (a.leaks U + a.leaks V) + r * U.travel V + s * U.dim + t * V.dim
+  2 * tier z 20 * (a.leaks U + a.leaks V) + r * U.delta V + s * U.dim + t * V.dim
 
 /-- On the base seat, charge of tray trial (layout slot count) with probe as bin cut. -/
 def heat (a : p.Seat) (U V : a.X.Sub) :=
@@ -49,7 +49,7 @@ structure Quoted (a : p.Seat) (r s t v : z.G.R) : Prop where
 theorem normalized (τ r s t : z.G.R) (a : p.Seat) (U V : a.X.Sub) :
     d.invoice a r s t U V / d.denom =
       d.testCost a ⊥ / d.denom - d.free τ a U V +
-      (m.lip * r / d.denom - 1) * U.travel V +
+      (m.lip * r / d.denom - 1) * U.delta V +
       (m.lip * s / d.denom - τ) * U.dim +
       (m.lip * t / d.denom - (τ + d.rate / d.denom)) * V.dim := by
   rw [free,D_formula]
@@ -64,8 +64,8 @@ theorem normalize_approx (n : d.Numbers τ r s t) (ha : a.Rated) (U V) :
     (d.invoice a r s t U V / d.denom).val =ₐ[feeScale.v]
       (d.testCost a ⊥ / d.denom - d.free τ a U V).val := by
   rw [d.normalized τ]
-  have m_tr : payScale.Mod (U.travel V).val := by
-    rw [Sub.travel_inf]
+  have m_tr : payScale.Mod (U.delta V).val := by
+    rw [Sub.delta_inf]
     xrtrop only [ha.mass]
   xrtrop only [n.edge,n.lo,n.hi,m_tr,ha.mass]
 

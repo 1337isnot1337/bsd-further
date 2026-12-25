@@ -63,13 +63,13 @@ private theorem dim_pair (N : C.Zone B) (f : kx.Arr B A) (g : kx.Arr B D) :
 
 theorem dim_throw (U : C.Zone A) (N : C.Zone B) (f : kx.Arr B A) (g : kx.Arr B D) :
     2 * ((U.prod N).image (throwMap f g)).dim =
-    (U.travel ((N.ker g).image f) + U.dim) + ((N.image g).dim + (N.image (f.pair g)).dim) := by
+    (U.delta ((N.ker g).image f) + U.dim) + ((N.image g).dim + (N.image (f.pair g)).dim) := by
   have im : (U.prod N).image (g.comp (snd ..)) = N.image g := by
     rw [Zone.image_comp,Zone.prod_image_snd]
   have ki : ((U.prod N).ker (g.comp (snd ..))).image (fst .. + f.comp (snd ..)) =
       U ⊔ (N.ker g).image f := by
     ext; simp [hx_mem,Pin.exists_pair,and_assoc]
-  rw [throwMap,dim_pair,dim_pair,im,ki,Zone.travel_sup]
+  rw [throwMap, dim_pair, dim_pair, im, ki, Zone.delta_sup]
   ring
 
 end
@@ -137,7 +137,7 @@ omit [z.G.Small z.Ω] in
 
 theorem ask_test (U : m.C.Zone a) :
     2 * z.gaugeAsk m.toQGauge U (m.ingot y) (test f g) =
-    (z.meanRoll (fun i => U.travel (mist y f g m i)) + U.dim) +
+    (z.meanRoll (fun i => U.delta (mist y f g m i)) + U.dim) +
       (echo y g m + echo y (joint f g) m) := by
   rw [Input.gaugeAsk, ←meanRoll_mul 2 (by legal)]
   unfold echo
@@ -151,7 +151,7 @@ theorem ask_test (U : m.C.Zone a) :
   exact dim_throw ..
 
 theorem split_formula (U : m.C.Zone a) (r : z.G.R) :
-    r * m.ht U + m.lip*z.meanRoll (fun i => U.travel (mist y f g m i)) =
+    r * m.ht U + m.lip * z.meanRoll (fun i => U.delta (mist y f g m i)) =
     -(m.lip * (echo y g m + echo y (joint f g) m)) - score m y (test f g) U r := by
   rw [score]
   linear_combination -m.lip * ask_test y f g m U
@@ -160,8 +160,8 @@ theorem split_formula (U : m.C.Zone a) (r : z.G.R) :
   at least some cost but at most all boosted costs. -/
 structure Aware (N : z.Ω → m.C.Zone a) (v : z.G.R) : Prop where
   upper (U : m.C.Zone a) :
-    v ≤ (1+m.δ)*m.ht U + m.lip*z.meanRoll (fun i => U.travel (N i))
-  lower : ∃ W : m.C.Zone a, m.ht W + m.lip*z.meanRoll (fun i => W.travel (N i)) ≤ v
+    v ≤ (1 + m.δ) * m.ht U + m.lip * z.meanRoll (fun i => U.delta (N i))
+  lower : ∃ W : m.C.Zone a, m.ht W + m.lip * z.meanRoll (fun i => W.delta (N i)) ≤ v
 
 /-- Via split formula and blank quotes, `ink` gets the desired quote. -/
 theorem aware (r : Pool z) (hy : z.Fine y) (he : Eligible y r) :
