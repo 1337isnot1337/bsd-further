@@ -17,27 +17,6 @@ open scoped Classical ComplexOrder
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {r : Row} {p : Primes}
 
-namespace Bank
-
-variable {G : Type} [Group G] [TopologicalSpace G]
-variable {ι : Type} {X : ι → Type} [∀ i, Group (X i)] [∀ i, TopologicalSpace (X i)]
-variable (b : Bank G X)
-
-/-- Like `induct`, requiring only the sends of the given point's own coordinates. -/
-lemma induct_at {P : G → Prop} (one : P 1)
-    (mul : ∀ x y, P x → P y → P (x*y))
-    (closed : IsClosed {x | P x}) (g : G) (send : ∀ i, P (b.send i (b.get i g))) :
-    P g := by
-  refine closed.mem_of_tendsto (b.finite_clip g) (Eventually.of_forall fun s => ?_)
-  change P _
-  induction s using Finset.induction_on with
-  | empty => simpa
-  | @insert i s h ih =>
-    rw [Finset.coe_insert, ← Set.singleton_union, b.clip_union (by simpa), clip_singleton]
-    exact mul _ _ (send _) ih
-
-end Bank
-
 namespace Theta.Duet
 
 structure Baton (t : Duet K L) where
@@ -86,19 +65,13 @@ structure Clean (p : Primes) : Prop where
 
 lemma clean : ∀ᶠ p in cofinite, b.Clean p := by
   let bank := Ade.placeU L
-  obtain ⟨W,⟨hw,late⟩,sub⟩ :=
-    (bank.basis_box 1).mem_iff.mp ((b.lc {1}).mem_nhds (map_one _))
+  obtain ⟨t, ht, sub⟩ := bank.exists_patch_subset ((b.lc {1}).mem_nhds (map_one _))
+  have late : ∀ᶠ v in cofinite, v ∈ t := ht
   rw [Place.cofinite_iff, cofinite_row] at late
   filter_upwards [late, b.res, good_late L] with p hp hr hg
-  refine ⟨hg,hr,fun w u h => sub (a:=bank.send w.place u) ?_⟩
-  intro i
-  by_cases hi : i = w.place
-  · subst i
-    rw [bank.get_send,hp]
-    change u ∈ w.ballU
-    rwa [Spot.ballU_some, Spot.intU_iff]
-  · rw [bank.get_send_of_ne hi]
-    simpa using mem_of_mem_nhds (hw i)
+  refine ⟨hg, hr, fun w u h => sub (bank.send_mem_patch (hp w) ?_)⟩
+  change u ∈ w.ballU
+  rwa [Spot.ballU_some, Spot.intU_iff]
 
 private lemma radius_aux (p : Primes) :
     ∃ R : ℝ, 0 < R ∧ R ≤ 1 ∧ (b.Clean p → R = 1) ∧

@@ -118,38 +118,5 @@ lemma open_box {W : ∀ i, Set (X i)}
     IsOpen (b.box W) :=
   isOpen_iff_mem_nhds.mpr fun _ hg => b.box_mem_nhds (fun i => (h i).mem_nhds (hg i)) e
 
-lemma basis_box (g : G) : (𝓝 g).HasBasis
-    (fun W => (∀ i, W i ∈ 𝓝 (b.get i g)) ∧ ∀ᶠ i in cofinite, W i = (b.std i : Set (X i))) b.box := by
-  classical
-  rw [hasBasis_iff]
-  intro S
-  refine ⟨fun h => ?_, ?_⟩
-  · let T := {i | (b.std i : Set (X i)) ∈ 𝓝 (b.get i g)}
-    have t : T ∈ cofinite := by
-      filter_upwards [b.late g,b.open_std] with i hg hi using hi.mem_nhds hg
-    let U := {x | ∀ i ∈ T, b.get i x ∈ b.std i}
-    let p (x : G) := fun i => b.get i x
-    let L := comap p (𝓝 (p g)) ⊓ 𝓟 U
-    have tp : Tendsto p L (𝓝 (p g)) := tendsto_comap.mono_left inf_le_left
-    have l : L ≤ 𝓝 g := tendsto_id'.mp <| b.tendsto.mpr
-      ⟨tendsto_pi_nhds.mp tp, mem_prod_iff.mpr
-        ⟨U,mem_inf_of_right (mem_principal_self _),T,t,fun _ h => h.1 _ h.2⟩⟩
-    obtain ⟨V,hv,v⟩ := mem_comap.mp (mem_inf_principal.mp (l h))
-    rw [nhds_pi] at hv
-    obtain ⟨I,fi,W,w,i⟩ := Filter.mem_pi.mp hv
-    let W' (j) := {x | (j ∈ T → x ∈ b.std j) ∧ (j ∈ I → x ∈ W j)}
-    refine ⟨W',⟨fun j => ?_, ?_⟩, fun x hx => ?_⟩
-    · by_cases hj : j ∈ T
-      · filter_upwards [show (b.std j : Set (X j)) ∈ _ from hj, w j]
-          with _ a c using ⟨fun _ => a,fun _ => c⟩
-      · filter_upwards [w j] with _ c using ⟨fun u => (hj u).elim,fun _ => c⟩
-    · filter_upwards [t, (show ∀ᶠ j in cofinite, j ∉ I by simpa using fi)]
-        with j a c
-      ext
-      simp [W',a,c]
-    · exact v (show p x ∈ V from i (fun j hj => (hx j).2 hj)) (fun j hj => (hx j).1 hj)
-  · rintro ⟨W,⟨w,t⟩,s⟩
-    exact mem_of_superset (b.box_mem_nhds w (t.mono fun _ e => by rw [e]; exact fun _ => id)) s
-
 end Bank
 end OAI.NumberTheory.RankCircuits.LT

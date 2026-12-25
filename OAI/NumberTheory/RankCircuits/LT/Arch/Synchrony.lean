@@ -30,27 +30,21 @@ lemma globalize (H : Subgroup (Ade E)ˣ) (hc : IsClosed (H : Set (Ade E)ˣ))
     (y : (Ade E)ˣ)
     (hy : ∀ p : Nat.Primes, ∀ v : Spot E (some p), v.place.postU (v.place.readU y) ∈ H) :
     y / (∏ v : Spot E none, v.place.postU (v.place.readU y)) ∈ H := by
-  let A := (_root_.Set.range (Spot.place (r:=none) (K:=E)))
   let b := Ade.placeU E
-  have i : Function.Injective (Spot.place (r:=none) (K:=E)) := by
-    intro v w h; simpa [Spot.place] using h
-  have a := b.batch_clip i Finset.univ y
-  rw [Bank.batch, Finset.coe_univ, image_univ, Finset.noncommProd_eq_prod] at a
   change y / (∏ v : Spot E none, b.send v.place (b.get v.place y)) ∈ H
-  simp only [Bank.read_apply] at a
-  rw [a]
-  convert show b.clip Aᶜ y ∈ H from ?_ using 1
-  · exact (div_eq_iff_eq_mul').mpr (b.clip_mul_compl A y).symm
-  refine hc.mem_of_tendsto (b.finite_clip (b.clip Aᶜ y)) (.of_forall fun s => ?_)
-  rw [b.clip_noncommProd, Finset.noncommProd_eq_prod]
-  refine H.prod_mem fun v _ => ?_
-  rw [b.get_clip]
-  split
-  · rename_i hv
-    rcases v with ⟨_|p,v⟩
-    · exact (hv ⟨v,rfl⟩).elim
+  refine b.induct_at (P := fun x => x ∈ H) H.one_mem (fun _ _ => H.mul_mem) hc _ ?_
+  rintro ⟨_ | p, v⟩
+  · -- At an infinite place exactly one factor cancels the coordinate of y.
+    rw [map_div, map_prod, Finset.prod_eq_single_of_mem v (Finset.mem_univ _)]
+    · rw [b.get_send, div_self', map_one]
+      exact H.one_mem
+    · intro w _ hw
+      exact b.get_send_of_ne (by simpa [Spot.place] using hw.symm) _
+  · -- At a finite place the denominator has coordinate one.
+    rw [map_div, map_prod, Finset.prod_eq_one, div_one]
     · exact hy p v
-  · rw [map_one]; exact H.one_mem
+    · intro w _
+      exact b.get_send_of_ne (by simp [Spot.place]) _
 
 variable {S : Set Nat.Primes} {P : ∀ p : Nat.Primes, Spot E (some p) → Prop} {t : Flight F E}
 
