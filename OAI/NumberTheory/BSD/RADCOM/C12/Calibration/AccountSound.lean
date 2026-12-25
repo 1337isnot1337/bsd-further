@@ -3,8 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Rigidity
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Marks
-import OAI.NumberTheory.BSD.RADCOM.C12.ParaSeminorm
-import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 import OAI.NumberTheory.BSD.RADCOM.C12.Line.Product
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw

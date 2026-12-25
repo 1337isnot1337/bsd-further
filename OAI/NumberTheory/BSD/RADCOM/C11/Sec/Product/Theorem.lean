@@ -28,8 +28,8 @@ lemma cell_readout {I L₁ L₂ L : Type*} [RankLat L₁] [RankLat L₂] [RankLa
       (∃ (z : I → ℤ) (c : ℝ), 0 < c ∧ ∀ i, (z i : ℝ) = c * x i) := by
   refine ⟨hx,hy,?_,?_⟩
   · clear hx hy
-    induction x using dense_pos_mul_int with
-    | hc =>
+    induction x using of_scaled_integers with
+    | hclosed =>
       exact isClosed_eq ((h Y).sub (h X))
         ((continuous_const.mul ((h₁ Y₁).sub (h₁ X₁))).add
           (continuous_const.mul ((h₂ Y₂).sub (h₂ X₂))))

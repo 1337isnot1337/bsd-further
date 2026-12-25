@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Routing
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 
 /-!
 * `IntegralBound.ei`: single-block case with κ=1. Suppose the optimizer
@@ -19,7 +20,7 @@ public section
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Deg
-open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Energy Filter Topology
+open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Energy
 
 variable {B : Blocks} {v : Dims B} {L : Type*} [RankLat L]
 variable {d : Deg L (Form v)} {e : Euler v}
@@ -146,21 +147,6 @@ private theorem paid
 
 private def castZ {S : Type*} (r : S → ℤ) : S → ℝ := fun j => r j
 
-private def grid {S : Type*} (x : S → ℝ) (t : ℝ) : S → ℝ := t⁻¹ • castZ (fun j => ⌊t * x j⌋)
-
-private theorem tendsto_grid {S : Type*} (x : S → ℝ) : Tendsto (grid x) atTop (𝓝 x) := by
-  refine tendsto_pi_nhds.mpr fun j => ?_
-  have hlo : Tendsto (fun t : ℝ => x j - t⁻¹) atTop (𝓝 (x j)) := by
-    simpa using (tendsto_const_nhds (x := x j)).sub tendsto_inv_atTop_zero
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    change x j - t⁻¹ ≤ t⁻¹ * ⌊t * x j⌋
-    rw [le_inv_mul_iff₀ ht, mul_sub, mul_inv_cancel₀ ht.ne']
-    exact (Int.sub_one_lt_floor _).le
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-    change t⁻¹ * ⌊t * x j⌋ ≤ x j
-    exact (inv_mul_le_iff₀ ht).mpr (Int.floor_le _)
-
 variable {a : J → ℝ} {x : v i → ℝ}
 
 private def Bound
@@ -186,33 +172,23 @@ private theorem Bound.smul
 private theorem Bound.extend
     (hu : d.Adm u) (h : ∀ y r, Bound d e f u x a (castZ y) (castZ r)) (y : v i → ℝ) (r : J → ℝ)
     : Bound d e f u x a y r := by
-  have hb : Tendsto
-      (fun t => (Form.sq v i (grid y t), back a (grid r t)))
-      atTop (𝓝 (Form.sq v i y, back a r)) := by
-    apply ((Form.continuous_sq v i).continuousAt.tendsto.comp (tendsto_grid y)).prodMk_nhds
-    exact tendsto_pi_nhds.mpr fun j =>
-      tendsto_const_nhds.mul ((tendsto_pi_nhds.mp (tendsto_grid r) j).pow 2)
-  have hz : Tendsto
-      (fun t => (Form.xy v i x (grid y t), mix a (grid r t)))
-      atTop (𝓝 (Form.xy v i x y, mix a r)) := by
-    apply ((Form.xy v i x).continuous_of_finiteDimensional.continuousAt.tendsto.comp
-      (tendsto_grid y)).prodMk_nhds
-    exact tendsto_pi_nhds.mpr fun j =>
-      (tendsto_const_nhds.mul (tendsto_pi_nhds.mp (tendsto_grid r) j)).neg
-  have tc
-      (E : Euler v)
-      {A C : ℝ → Side v J} {b c} (ha : Tendsto A atTop (𝓝 b)) (hc : Tendsto C atTop (𝓝 c))
-      : Tendsto (fun t => d.cross E f (A t) (C t)) atTop (𝓝 (d.cross E f b c)) :=
-    tendsto_payment tendsto_const_nhds
-      (fun _ => tendsto_const_nhds)
-      (fun _ _ => tendsto_const_nhds)
-      ha hc
-  unfold Bound adjust
-  apply le_of_tendsto_of_tendsto
-    ((tc e tendsto_const_nhds hb).sub (tendsto_const_nhds.mul (tc 0 hz hz)))
-    (hu.tendsto_fd_side tendsto_const_nhds hb)
-  filter_upwards [eventually_ge_atTop (0:ℝ)] with t ht
-  exact (h _ _).smul (inv_nonneg.mpr ht)
+  refine of_scaled_integers_prod (Bound d e f u x a) ?_
+    (fun t ht y r => (h y r).smul ht.le) y r
+  have hy : Continuous (fun p : (v i → ℝ) × (J → ℝ) => (Form.sq v i p.1, back a p.2)) :=
+    ((Form.continuous_sq v i).comp continuous_fst).prodMk
+      (continuous_pi fun j =>
+        continuous_const.mul (((continuous_apply j).comp continuous_snd).pow 2))
+  have hz : Continuous (fun p : (v i → ℝ) × (J → ℝ) => (Form.xy v i x p.1, mix a p.2)) :=
+    ((Form.xy v i x).continuous_of_finiteDimensional.comp continuous_fst).prodMk
+      (continuous_pi fun j => (continuous_const.mul ((continuous_apply j).comp continuous_snd)).neg)
+  have hc (E : Euler v) {A C : (v i → ℝ) × (J → ℝ) → Side v J}
+      (ha : Continuous A) (hc : Continuous C) : Continuous (fun p => d.cross E f (A p) (C p)) :=
+    continuous_iff_continuousAt.mpr fun p =>
+      tendsto_payment tendsto_const_nhds (fun _ => tendsto_const_nhds)
+        (fun _ _ => tendsto_const_nhds) (ha.tendsto p) (hc.tendsto p)
+  exact isClosed_le ((hc e continuous_const hy).sub (continuous_const.mul (hc 0 hz hz)))
+    (continuous_iff_continuousAt.mpr fun p =>
+      hu.tendsto_fd_side tendsto_const_nhds (hy.tendsto p))
 
 private theorem probe
     (h : d.IntegralBound e i) (hd : d.EGrowth) (hi : B.κ i = 1) (x : v i → ℤ) (y : v i → ℝ)
@@ -247,11 +223,10 @@ theorem ei
   intro i'
   obtain rfl : i = i' := Subsingleton.elim ..
   intro x
-  apply mem_closure_of_tendsto (tendsto_grid x)
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  refine of_scaled_integers (· ∈ closure _) isClosed_closure (fun t ht z => subset_closure ?_) x
   rintro ⟨j, y⟩ J _ A hA
   obtain rfl : i = j := Subsingleton.elim ..
-  exact ProbeAt.smul hd he (probe h hd hi (fun k => ⌊t * x k⌋) y hA) (inv_pos.mpr ht)
+  exact ProbeAt.smul hd he (probe h hd hi z y hA) ht
 
 end IntegralBound
 end OAI.NumberTheory.BSD.RADCOM.Deg

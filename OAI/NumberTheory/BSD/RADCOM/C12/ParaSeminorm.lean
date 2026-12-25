@@ -45,22 +45,3 @@ theorem exists_seminorm_prod {f : (ι → ℤ) × (κ → ℤ) → ℝ} (h : Par
   exact z
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Para
-
-namespace OAI.NumberTheory.BSD.RADCOM
-variable {ι κ : Type*}
-
-theorem of_scaled_integers_prod
-    (P : (ι → ℝ) → (κ → ℝ) → Prop) (hclosed : IsClosed {u : (ι → ℝ) × (κ → ℝ) | P u.1 u.2})
-    (h : ∀ (r : ℝ),
-      0 < r → ∀ (x : ι → ℤ) (y : κ → ℤ), P (r • (fun i => (x i : ℝ))) (r • (fun i => (y i : ℝ))))
-    (x : ι → ℝ) (y : κ → ℝ)
-    : P x y := by
-  refine of_scaled_integers
-    (fun z : ι ⊕ κ → ℝ => P (fun i => z (.inl i)) (fun i => z (.inr i)))
-    ?_ ?_ (Sum.elim x y)
-  · have hc : Continuous (fun z : ι ⊕ κ → ℝ => ((fun i => z (.inl i)), (fun i => z (.inr i)))) := by
-      fun_prop
-    exact hclosed.preimage hc
-  · exact fun r hr z => h r hr (fun i => z (.inl i)) (fun i => z (.inr i))
-
-end OAI.NumberTheory.BSD.RADCOM
