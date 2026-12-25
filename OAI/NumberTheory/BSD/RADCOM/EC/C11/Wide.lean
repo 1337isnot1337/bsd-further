@@ -81,11 +81,9 @@ lemma sub_same (h : Wide φ L B) (k : Wide φ L' B) : Wide φ (L-L') 0 := by
 
 lemma sum_zero {α : Type*} (s : Finset α) (L : α → Line ((mp I).base φ))
     (h : ∀ i, Wide φ (L i) 0) :
-    Wide φ (∑ i ∈ s, L i) 0 := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | @insert i s hi ih => rw [Finset.sum_insert hi]; simpa using (h i).add ih
+    Wide φ (∑ i ∈ s, L i) 0 :=
+  Finset.sum_induction _ (Wide φ · 0) (fun _ _ hK hL => by simpa using hK.add hL) zero
+    fun i _ => h i
 
 private def qrow (v : I → ℤ) : QRow I := QMat.ofInt (Matrix.of fun _ => v)
 

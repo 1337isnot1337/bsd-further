@@ -248,14 +248,8 @@ theorem sub (hu : Pleasant u) (hv : Pleasant v) : Pleasant (fun x ↦ u x - v x)
 @[fun_prop]
 theorem sum {ι : Type*} (s : Finset ι) {g : ι → X → E} (hg : ∀ i ∈ s, Pleasant (g i))
     : Pleasant (fun x ↦ ∑ i ∈ s, g i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact const _
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hg i (by simp)).add (ih (fun j hj ↦ hg j (Finset.mem_insert_of_mem hj)))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (const 0) hg
 
 theorem of_mul_bound {g : E × F → Y} (hg : Continuous g) (h : ∀ p, dist (g p) 0 ≤ ‖p.1‖ * ‖p.2‖)
     : Pleasant g := by

@@ -36,13 +36,8 @@ theorem leeward_bot : Leeward D ⊥ where
   up _ _ := by simp
 
 theorem leeward_sup {ι : Type*} {s : Finset ι} {U : ι → Thread W} (x : ∀ i, Leeward D (U i))
-    : Leeward D (s.sup U) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact leeward_bot h
-  | insert a s ha ih =>
-    rw [Finset.sup_insert]
-    exact (x a).sup h ih
+    : Leeward D (s.sup U) :=
+  Finset.sup_induction (leeward_bot h) (fun _ hU _ hV => hU.sup h hV) fun i _ => x i
 
 end
 

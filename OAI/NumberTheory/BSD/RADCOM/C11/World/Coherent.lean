@@ -160,13 +160,8 @@ theorem smul (h : Coherent G) (c : ℝ) : Coherent (c • G) := by
 theorem neg (h : Coherent G) : Coherent (-G) := by simpa using h.smul (-1)
 theorem sub (h : Coherent G) (k : Coherent H) : Coherent (G - H) := sub_eq_add_neg G H ▸ h.add k.neg
 
-theorem sum {s : Finset α} (h : ∀ i ∈ s, Coherent (g i)) : Coherent (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using zero (I := I) (β := β)
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (h _ (by simp)).add (ih fun i hi => h _ (by simp [hi]))
+theorem sum {s : Finset α} (h : ∀ i ∈ s, Coherent (g i)) : Coherent (∑ i ∈ s, g i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero h
 
 end Plane.Coherent
 end C11

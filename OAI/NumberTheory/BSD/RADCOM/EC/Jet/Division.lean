@@ -59,14 +59,8 @@ theorem pow (hs : X.Monic s) (n : ℕ) : X.Monic (s ^ n) := by
   | succ n ih => rw [pow_succ]; exact ih.mul hs
 
 theorem prod {ι : Type*} (S : Finset ι) {f : ι → X.Fn} (h : ∀ i ∈ S, X.Monic (f i))
-    : X.Monic (∏ i ∈ S, f i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => rw [Finset.prod_empty]; exact one
-  | @insert i S hi ih =>
-    rw [Finset.prod_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact h.1.mul (ih h.2)
+    : X.Monic (∏ i ∈ S, f i) :=
+  Finset.prod_induction _ _ (fun _ _ => .mul) one h
 
 end Monic
 end AG.Space

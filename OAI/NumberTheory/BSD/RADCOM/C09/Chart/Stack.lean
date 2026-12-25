@@ -29,16 +29,8 @@ include hc
 
 theorem finset_sup (oa : S.Ok A) {s : Finset ι} {U : ι → G.Cut}
     (h : ∀ i ∈ s, c.Reg A (U i)) :
-    c.Reg A (s.sup U) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sup_empty]
-    exact hc.bot oa
-  | @insert _ _ _ ih =>
-    rw [Finset.sup_insert]
-    exact hc.sup (h _ (Finset.mem_insert_self ..))
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
+    c.Reg A (s.sup U) :=
+  Finset.sup_induction (hc.bot oa) (fun _ hU _ hV => hc.sup hU hV) h
 
 theorem add_le_sup (hx : c.Reg A X) (hy : c.Reg A Y) (d : Disjoint X Y) :
     c.deg A X + c.deg A Y ≤ c.deg A (X ⊔ Y) := by

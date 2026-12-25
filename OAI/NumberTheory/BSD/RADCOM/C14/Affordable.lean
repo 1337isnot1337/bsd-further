@@ -56,14 +56,8 @@ theorem bot {A : W.C.Ob} (ha : W.Bundle A) (t : ℝ) : W.Affordable A t ⊥ := b
 
 theorem finset_sup {ι : Type*} {A : W.C.Ob} (ha : W.Bundle A) (s : Finset ι)
     {t : ℝ} {f : ι → W.G.Back.Cut} (hf : ∀ i ∈ s, W.Affordable A t (f i)) :
-    W.Affordable A t (s.sup f) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sup_empty]; exact bot ha _
-  | @insert i s h ih =>
-    rw [Finset.sup_insert]
-    exact sup (hf _ (Finset.mem_insert_self ..))
-      (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
+    W.Affordable A t (s.sup f) :=
+  Finset.sup_induction (bot ha _) (fun _ hU _ hV => sup hU hV) hf
 
 end Affordable
 

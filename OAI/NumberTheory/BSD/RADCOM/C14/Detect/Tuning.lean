@@ -132,11 +132,8 @@ theorem final_fits : d.hall.Fits d.finalQ (d.depth • d.z.sq) :=
   (d.end_ok.fits d.depth_lt).add_left d.pad_ok d.sep'
 
 private theorem cols_sum {ι : Type} {t : Finset ι} {f : ι → QRow ℕ} {s} (h : ∀ i, (f i).Cols s)
-    : (∑ i ∈ t, f i).Cols s := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | @insert i t hi ih => rw [Finset.sum_insert hi]; exact (h i).add ih
+    : (∑ i ∈ t, f i).Cols s :=
+  Finset.sum_induction _ (QMat.Cols · s) (fun _ _ hx hy => hx.add hy) (by simp) fun i _ => h i
 
 theorem can : d.hall.CanShear d.last.z d.slant := by
   have y := d.o.row_ok (a := a)
