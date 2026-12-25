@@ -67,16 +67,15 @@ variable {k S : Type*} [CommSemiring k] [Semiring S] [Algebra k R] [Algebra k S]
 variable (B : S →ₐ[k] R)
 
 def act (hc : ∀ i j s, Commute (m.e i j) (B s)) : Matrix I I S →ₐ[k] R where
-  toFun A := m.op (A.map B)
-  map_one' := by rw [Matrix.map_one, m.op_one] <;> simp
-  map_zero' := by rw [Matrix.map_zero, map_zero]; exact map_zero B
-  map_add' _ _ := by rw [Matrix.map_add, map_add]; exact map_add B
-  map_mul' _ _ := by rw [Matrix.map_mul]; exact m.op_mul _ _ (fun _ _ _ _ => hc ..)
+  toFun A := m.op (B.mapMatrix A)
+  __ := m.op.comp B.mapMatrix.toAddMonoidHom
+  map_one' := by rw [map_one, m.op_one]
+  map_mul' A C := by
+    rw [map_mul]
+    exact m.op_mul _ _ (fun _ _ _ _ => hc ..)
   commutes' x := by
-    have e : (algebraMap k (Matrix I I S) x).map B = scalar I (algebraMap k R x) := by
-      ext i j
-      simp [Matrix.algebraMap_matrix_apply, scalar_apply, diagonal_apply, apply_ite B]
-    rw [e, m.op_scalar]
+    rw [AlgHom.commutes]
+    exact m.op_scalar (algebraMap k R x)
 
 variable (hc : ∀ i j s, Commute (m.e i j) (B s))
 
@@ -85,7 +84,8 @@ lemma act_apply (A : Matrix I I S) :
 
 lemma act_diagonal (f : I → S) :
     m.act B hc (diagonal f) = ∑ i, B (f i) * m.e i i := by
-  simp [act_apply, diagonal_apply, apply_ite B, ite_mul]
+  change m.op ((diagonal f).map B) = _
+  rw [diagonal_map (map_zero B), m.op_diagonal]
 
 lemma e_mul_act (A : Matrix I I S) (i j : I) :
     m.e i j * m.act B hc A = ∑ k, B (A j k) * m.e i k :=
