@@ -25,40 +25,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 
 open Sheet PP
 
-/-!
-# Base lanes are stars
--/
-
-public theorem foundation [JetLaw]
-    {W : Coh} [W.Coords]
-    {P : GoodSet} [W.RRegular P] {E : Curve} {M : Meter W} {d : State W P E}
-    {C : Sheet} [C.Length] {r : PP.Rep M.Q C}
-    {π : Projections W E} {k : Deck C W P} {x : Movie k E}
-    (hd : d.Valid 1) (sharp : π.Sharp d) (hx : Records d r π x) :
-    ∀ S, Base r S → x.Star M (d.cash M) S := by
-  rintro _ ⟨l, eq, rfl⟩
-  let e := (Lane.arity l.1).up
-  let Y := M.coeff.ob l.2
-  have stack (A) : Lane.stack l.1 A = A.ren e := by rw [Lane.stack, eq, zero_add]
-  have base : x.Inherits (r.ob l) (d.right Y) (π.right Y) Y.rk e := by
-    refine ⟨by simpa using hd.right Y, sharp.right hd Y, ⟨?_, ?_⟩, ?_⟩
-    · intro A v
-      have h : Realizes (k.pad A) r _ := (hx.pads v).rep
-      refine (h.ob l).trans ?_
-      change d.ob (Lane.stack l.1 A) ⋆[W.ract P] Y = _
-      rw [stack]; rfl
-    · intro u hu A v
-      refine (hx.step hu v l).trans ?_
-      rw [State.atStep, stack]; rfl
-    · intro A v ha hv B w g b
-      rw [hx.view ha hv, atView, stack]; rfl
-  refine base.star ?_ (hd.cash_right Y M)
-  have h := (hx.pads Width.zero).rk (r.ob l)
-  have o := base.agree.ob Width.zero
-  change (k.pad 0).ob (r.ob l) = d.ob ((0 : HMat ℕ).ren e) ⋆[W.ract P] Y at o
-  rw [o, HMat.ren_zero, Action.rk_star, hd.rk_zero, one_mul, mul_one] at h
-  exact h.symm
-
 section
 
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
@@ -111,6 +77,38 @@ theorem records {k : Deck C W P} (hk : Pads d r k) {π : Projections W E} (spot 
     fun hA hv _ _ _ _ => (hp _ _ _ _ _ _ hA hv).2
   ⟩
 
+/-- The stars generate because every base lane has zero deviation. Stacking on such a lane
+only renames the axes, so the recorded movie inherits the right action on its coefficient. -/
+private theorem generates_stars [JetLaw] {π : Projections W E} {k : Deck C W P} {x : Movie k E}
+    (ids : IdEdges M.coeff) (sharp : π.Sharp d) (hx : Records d r π x) :
+    Generates (x.Star M (d.cash M)) := by
+  intro p init
+  refine generates_base hd ids free p ?_
+  intro S hS
+  refine init S ?_
+  obtain ⟨l, eq, rfl⟩ := hS
+  let e := (Lane.arity l.1).up
+  let Y := M.coeff.ob l.2
+  have stack (A) : Lane.stack l.1 A = A.ren e := by rw [Lane.stack, eq, zero_add]
+  have base : x.Inherits (r.ob l) (d.right Y) (π.right Y) Y.rk e := by
+    refine ⟨by simpa using hd.right Y, sharp.right hd Y, ⟨?_, ?_⟩, ?_⟩
+    · intro A v
+      have h : Realizes (k.pad A) r _ := (hx.pads v).rep
+      refine (h.ob l).trans ?_
+      change d.ob (Lane.stack l.1 A) ⋆[W.ract P] Y = _
+      rw [stack]; rfl
+    · intro u hu A v
+      refine (hx.step hu v l).trans ?_
+      rw [State.atStep, stack]; rfl
+    · intro A v ha hv B w g b
+      rw [hx.view ha hv, atView, stack]; rfl
+  refine base.star ?_ (hd.cash_right Y M)
+  have h := (hx.pads Width.zero).rk (r.ob l)
+  have o := base.agree.ob Width.zero
+  change (k.pad 0).ob (r.ob l) = d.ob ((0 : HMat ℕ).ren e) ⋆[W.ract P] Y at o
+  rw [o, HMat.ren_zero, Action.rk_star, hd.rk_zero, one_mul, mul_one] at h
+  exact h.symm
+
 public theorem studio [JetLaw] [PacketRF.Pricing] [WallTheory]
     [W.Scaled] [C.Ab] [C.Ranked]
     (ext : Optimization.Extreme (attainable W P E M) (d.cash M)) (ids : IdEdges M.coeff) :
@@ -118,10 +116,7 @@ public theorem studio [JetLaw] [PacketRF.Pricing] [WallTheory]
   refine ⟨deck_exists hd free, fun k hk => ?_⟩
   obtain ⟨π, sharp, spot⟩ := sight M hd
   obtain ⟨x, hx⟩ := records hd free hk spot
-  have base := foundation hd sharp hx
-  have gen : Generates (x.Star M (d.cash M)) :=
-    fun p init => generates_base hd ids free p (fun S h => init S (base S h))
-  exact ⟨π, x, hx, Movie.Origin.all ⟨ext, hk.ranks hd, gen⟩⟩
+  exact ⟨π, x, hx, Movie.Origin.all ⟨ext, hk.ranks hd, generates_stars hd free ids sharp hx⟩⟩
 
 end
 
