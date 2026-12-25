@@ -91,10 +91,9 @@ theorem intertwine (σ : J.Gal)
     : R.insertion y h (σ * π) * pm J.K (R.slope π j)
       = (mat R.action (tilt J c y σ j) * R.insertion y h (σ * π))
         * R.woven (splice J y h c π d j) := by
-  have aj : ∀ x z, J.bow (j • d x) z = J.bow x ((j • (J.strain π).toAddMonoidHom) z) := by
-    intro x z; rw [Bichar.zsmul_left, adj, ← Bichar.zsmul_right]; rfl
-  rw [insertion_eq, ← mul_assoc (mat _ _), decorated, ← ver_wave, ← woven_v, ← woven_v, ← woven_h,
-    mul_assoc (pm _ _), slope, woven_pitch R _ _ (fun x => j • d x) aj]
+  rw [insertion_eq, ← mul_assoc (mat _ _), decorated]
+  rw [mul_assoc (pm _ _), horizontal_slope R _ _ _ d adj]
+  rw [← ver_wave, ← woven_v, ← woven_v, ← woven_h]
   simp only [mul_assoc, ← woven_mul]
   congr 3
   funext x
@@ -103,7 +102,6 @@ theorem intertwine (σ : J.Gal)
     rw [Pi.smul_apply, map_zsmul]; exact J.main.zsmul_mem (hy i) _
   have h1 := thread_ne J y h hy (x 0)
   have h2 := thread_ne J (j • y) c hy' (x 1)
-  change thread J y h (x 0 + j • (d ∘ x 1)) = _
   field_simp
 
 theorem intertwine_high (σ : J.Gal)
@@ -114,11 +112,11 @@ theorem intertwine_high (σ : J.Gal)
   rw [perm, pm_mul, insertion_eq, insertion_eq, mul_assoc, ← mul_assoc (R.horizontal _),
     R.horizontal_place _ _ _ d adj, mul_assoc (pm _ _), ← mul_assoc, ← pm_mul, ← place_mul,
     mul_inv_cancel_right, ← hor_wave, mul_assoc]
-  simp only [← woven_h, ← woven_mul]
+  simp only [← horizontal_mul]
   congr 2
   funext x
   simp only [Pi.mul_apply, spliceLow_eq, Bichar.neg_right]
-  have h1 := thread_ne J y c hy (x 0)
+  have h1 := thread_ne J y c hy x
   field_simp
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze.Keys.Reel

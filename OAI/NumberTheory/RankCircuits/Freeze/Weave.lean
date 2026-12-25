@@ -63,6 +63,10 @@ def vertical (u : Pad J → J.K) := render (threadTone J) R.vAct u
 theorem woven_mul [Fintype L] (u v : Web J → J.K) : R.woven (u * v) = R.woven u * R.woven v :=
   render_mul (web_perfect J) u v
 
+theorem horizontal_mul [Fintype L] (u v : Pad J → J.K)
+    : R.horizontal (u * v) = R.horizontal u * R.horizontal v :=
+  render_mul (thread_perfect J) u v
+
 theorem woven_h (u : Pad J → J.K) : R.woven (fun x => u (x 0)) = R.horizontal u :=
   render_restrict (web_perfect J) (thread_perfect J)
     (fun x => x 0)
@@ -88,28 +92,26 @@ theorem vertical_place [Fintype L] (u : Pad J → J.K) (y : Fin E.r → Z) (σ :
     ?_ u
   exact fun z i => DFunLike.congr_fun (R.ver_place y z σ).eq i
 
-theorem ago_pitch (z : Web J) (f : End J)
-    : R.ago z * R.pitch f = R.pitch f * R.ago ![z 0,z 1 + braid J f (z 0)] := by
-  rw [ago, mul_assoc, hor_pitch, mul_assoc, (R.ver_pitch ..).left_comm]
-  simp [ago, ver_add, mul_assoc]
+/-- The adjoint relation on the grid extends coordinatewise to the pad. -/
+theorem threadTone_braid (π : J.Gal) (d : Grid J.d → Grid J.d)
+    (h : ∀ x z, J.bow (d x) z = J.bow x (J.strain π z)) (x z : Pad J)
+    : threadTone J (d ∘ x) z = threadTone J x (braid J (J.strain π).toAddMonoidHom z) := by
+  simp [threadTone, Bichar.pi_apply, h, braid]
 
-/-- Conjugate across an arbitrary shear. The adjoint d acts on spectral points. -/
-theorem woven_pitch
-    [Fintype L]
-    (u : Web J → J.K)
-    (f : End J) (d : Grid J.d → Grid J.d) (h : ∀ x z, J.bow (d x) z = J.bow x (f z))
-    : R.woven u * pm J.K (R.pitch f)
-      = pm J.K (R.pitch f) * R.woven (fun x => u ![x 0 + d ∘ x 1, x 1]) := by
-  refine render_pm (A := R.weave) (B := R.weave) (web_perfect J) (web_perfect J) _
-    (fun x => ![x 0 + d ∘ x 1, x 1])
-    (fun z => ![z 0,z 1 + braid J f (z 0)])
+/-- The shear adds the scaled adjoint of the vertical coordinate to the horizontal one. -/
+theorem horizontal_slope [Fintype L] (u : Pad J → J.K) (π : J.Gal) (j : ℤ)
+    (d : Grid J.d → Grid J.d) (h : ∀ x z, J.bow (d x) z = J.bow x (J.strain π z))
+    : R.horizontal u * pm J.K (R.slope π j)
+      = pm J.K (R.slope π j) * R.woven (fun x => u (x 0 + j • (d ∘ x 1))) := by
+  refine render_pm (A := R.weave) (B := R.hAct) (web_perfect J) (thread_perfect J) _
+    (fun x => x 0 + j • (d ∘ x 1)) (fun z => ![z, j • braid J (J.strain π).toAddMonoidHom z])
     ?_ ?_ u
   · intro x z
-    have adj : threadTone J (d ∘ x 1) (z 0) = threadTone J (x 1) (braid J f (z 0)) := by
-      simp [threadTone, Bichar.pi_apply, h, braid]
-    simp [webTone_eq, Bichar.add_left, Bichar.add_right, adj]
-    ac_rfl
-  · exact fun z i => DFunLike.congr_fun (R.ago_pitch z f) i
+    simp [webTone_eq, Bichar.add_left, Bichar.zsmul_left, Bichar.zsmul_right,
+      threadTone_braid π d h]
+  · intro z i
+    exact DFunLike.congr_fun ((R.hor_pitch z (j • (J.strain π).toAddMonoidHom)).trans
+      (mul_assoc ..)) i
 
 /--
 For horizontal transport, move around the full corrected placement
@@ -122,13 +124,12 @@ theorem horizontal_place
     : R.horizontal u * pm J.K (R.place y π⁻¹)
       = pm J.K (R.place y π⁻¹) * R.horizontal (fun x => u (d ∘ x)) := by
   refine render_pm (A := R.hAct) (B := R.hAct) (thread_perfect J) (thread_perfect J) (R.place y π⁻¹)
-    (fun x => d ∘ x)
-    (braid J (J.strain π).toAddMonoidHom) (by simp [threadTone, Bichar.pi_apply, braid, h]) ?_ u
+    (fun x => d ∘ x) (braid J (J.strain π).toAddMonoidHom) (threadTone_braid π d h) ?_ u
   intro z i
-  have e : R.place y π * R.hor z = R.hor (braid J (J.strain π).toAddMonoidHom z) * R.place y π := by
-    rw [place, mul_assoc, ← hor_add, add_comm, hor_add, ← mul_assoc, spin_hor, mul_assoc]
-  rw [← mul_inv_eq_iff_eq_mul, mul_assoc, ← eq_inv_mul_iff_mul_eq] at e
+  have e : SemiconjBy (R.place y π) (R.hor z) (R.hor (braid J (J.strain π).toAddMonoidHom z)) := by
+    refine SemiconjBy.mul_left (R.spin_hor (J.strain π) z) ?_
+    rw [SemiconjBy, ← hor_add, ← hor_add, add_comm]
   rw [place_inv]
-  exact DFunLike.congr_fun e i
+  exact DFunLike.congr_fun e.inv_symm_left.eq.symm i
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze.Keys.Reel
