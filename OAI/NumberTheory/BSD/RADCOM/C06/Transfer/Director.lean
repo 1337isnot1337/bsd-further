@@ -46,18 +46,18 @@ public theorem foundation [JetLaw]
       have h : Realizes (k.pad A) r _ := (hx.pads v).rep
       refine (h.ob l).trans ?_
       change d.ob (Lane.stack l.1 A) ⋆[W.ract P] Y = _
-      rw [stack]
-    · intro u
-      refine ⟨?_⟩
-      rw [State.view_ren, State.cash_ren]
-    · intro A v ha
-      rw [hx.view ha]
-      refine base.star ?_ ?_
-      have h : (k.pads v).1 = 0 := by
-        have o : (k.pads v).2 = 1 := by omega
-        change pad (k.pads v).2 _ _ = _
-        rw [o, pad_one, zero_add]
-      exact h ▸ ha
+      rw [stack]; rfl
+    · intro u hu A v
+      refine (hx.step hu v l).trans ?_
+      rw [State.atStep, stack]; rfl
+    · intro A v ha hv B w g b
+      rw [hx.view ha hv, atView, stack]; rfl
+      refine base.star ?_ (hd.cash_right Y M)
+      have h := (hx.pads Width.zero).rk (r.ob l)
+      have o := base.agree.ob Width.zero
+      change (k.pad 0).ob (r.ob l) = d.ob ((0 : HMat ℕ).ren e) ⋆[W.ract P] Y at o
+      rw [o, HMat.ren_zero, Action.rk_star, hd.rk_zero, one_mul, mul_one] at h
+      exact h.symm
 
 section
 
