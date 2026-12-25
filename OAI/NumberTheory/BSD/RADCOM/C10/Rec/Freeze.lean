@@ -10,7 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Reset
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Dini
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Rank
 import OAI.NumberTheory.BSD.RADCOM.C10.Stage.Lift
-import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Freeze

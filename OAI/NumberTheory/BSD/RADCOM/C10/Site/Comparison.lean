@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Site.SmoothModel
 import OAI.NumberTheory.BSD.RADCOM.C10.Var.Dini
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cone
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Reverse comparison
