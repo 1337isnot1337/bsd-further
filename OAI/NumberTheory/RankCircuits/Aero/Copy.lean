@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Alphabet
 public import OAI.NumberTheory.RankCircuits.Bose.Assembly
+import OAI.NumberTheory.Amortize
 
 /-! # Sharp copy estimate -/
 
@@ -118,14 +119,13 @@ private lemma amortize {x y : EReal} {c : ℝ}
   by_contra! lt
   obtain ⟨a,ha1,ha2⟩ := EReal.exists_between_coe_real lt
   obtain ⟨b,hb1,hb2⟩ := EReal.exists_between_coe_real ha2
-  obtain ⟨n,hn⟩ := exists_nat_gt (c/(b-a))
-  rw [div_lt_iff₀ (sub_pos.mpr (EReal.coe_lt_coe_iff.mp hb1))] at hn
+  refine (EReal.coe_lt_coe_iff.mp hb1).not_ge (le_of_amortized c fun n _ => ?_)
   have h' := (nsmul_le_nsmul_right hb2.le n).trans ((h n).trans
     (add_le_add_left (nsmul_le_nsmul_right ha1.le n) _))
 
   rw [← EReal.coe_nsmul,← EReal.coe_nsmul,← EReal.coe_add,
     EReal.coe_le_coe_iff,nsmul_eq_mul,nsmul_eq_mul] at h'
-  linarith
+  exact h'
 
 variable [IsAlgClosed K] [Finite α] [Nonempty α]
 

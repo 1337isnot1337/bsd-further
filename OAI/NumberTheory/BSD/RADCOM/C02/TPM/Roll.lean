@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Bench
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Shear
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fabric
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fees
+import OAI.NumberTheory.Amortize
 
 /-!
 # The shear schedule
@@ -287,12 +288,7 @@ lemma coarse (cap : Tile.Capacity) [CharZero K] (r : Rich S K)
 public theorem bonus (cap : Tile.Capacity) : Bonus := by
   intro K S _ _ _ _ _ _ r b hb
   obtain ⟨c, -, hc⟩ := hb
-  have target : R * Real.log 2 ≤ b := by
-    by_contra! h
-    obtain ⟨m, hm⟩ := exists_nat_gt (max 0 (c * R * Real.log 2 / (R * Real.log 2 - b)))
-    obtain ⟨pos, g⟩ := max_lt_iff.mp hm
-    rw [div_lt_iff₀ (sub_pos.mpr h), mul_sub, lt_sub_iff_add_lt'] at g
-    exact (coarse cap r @hc (m := m) (by exact_mod_cast pos)).not_gt g
+  have target : R * Real.log 2 ≤ b := le_of_amortized _ fun _ hm => coarse cap r @hc hm
   rw [Slot, Nat.card_prod, Nat.cast_mul, mul_assoc] at target
   simpa [Side] using target
 

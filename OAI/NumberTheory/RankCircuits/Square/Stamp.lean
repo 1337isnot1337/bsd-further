@@ -130,6 +130,23 @@ theorem nu_pos : 0 < s.nu := by
     apply le_of_eq
     field_simp [s.pos'.ne',s.pos.ne']
 
+/-- For `v` in the band, `mu / v` agrees with `nu` up to the relative width of the band. -/
+theorem mu_div_div_nu_sub_one_le {v : ℝˢ} (va : s.a ≤ v) (vb : v ≤ s.b) :
+    |s.mu / v / s.nu - 1| ≤ s.ell := by
+  have a := s.a_pos
+  have l := s.nu_bounds
+  have n := s.nu_pos
+  have m := s.mu_pos
+  have eq : (s.mu / s.a - s.mu / s.b) / s.nu = s.ell := by
+    apply (div_eq_iff n.ne').mpr
+    rw [mu,nu]
+    ring
+  have av : s.mu / v ≤ s.mu / s.a := div_le_div_of_nonneg_left m.le a va
+  have bv : s.mu / s.b ≤ s.mu / v := div_le_div_of_nonneg_left m.le (a.trans_le va) vb
+  rw [← eq,← div_self n.ne',← sub_div,abs_div,abs_of_pos n]
+  refine div_le_div_of_nonneg_right ?_ n.le
+  exact abs_le.mpr ⟨by linarith only [bv,l.2],by linarith only [av,l.1]⟩
+
 @[trop_trigger self] theorem self_bounds :
     s.t * s.nu / 2 ≤ s.self ∧ s.self ≤ s.t * (s.t * 2 / s.a) := by
   have h : 2 < 2/s.ell := (lt_div_iff₀ s.ell_pos).2 (by trop)

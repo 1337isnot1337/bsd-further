@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+import OAI.NumberTheory.Amortize
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Topology.Instances.RealVectorSpace
 import Mathlib.Tactic.Linarith
@@ -33,16 +34,8 @@ theorem id : HasRate (fun x ↦ x) 1 :=
 
 /-- An upper bound by a line on a positive ray bounds the slope. -/
 theorem slope_le {a r b s : ℝ}
-    (h : ∀ t : ℝ, 0 ≤ t → a + t * r ≤ b + t * s) : r ≤ s := by
-  by_contra! lt
-  have ab : a ≤ b := by simpa using h 0 le_rfl
-  have pos := sub_pos.mpr lt
-  let t := (b - a + 1) / (r - s)
-  have : t * (r - s) = b - a + 1 := div_mul_cancel₀ _ pos.ne'
-  have ht : 0 ≤ t := by
-    unfold t
-    positivity
-  linarith only [this, h t ht]
+    (h : ∀ t : ℝ, 0 ≤ t → a + t * r ≤ b + t * s) : r ≤ s :=
+  le_of_amortized (b - a) fun n _ ↦ by linarith only [h n n.cast_nonneg]
 
 /-- The bound in the other direction of the line gives the reverse inequality. -/
 theorem slope_eq {a r b s : ℝ}

@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.C.Variation.Base
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Variation.Induct
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Exact
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
+import OAI.NumberTheory.Amortize
 
 /-!
 # Variation theorem from test-extension and Gram rules
@@ -102,15 +103,11 @@ end
 
 omit hy in
 private theorem unbounded {x b c y : ℝ} (h : ∀ t : ℚ, 0 < t → t * x ≤ b * (c + t * y))
-    : x ≤ b * y := by
-  by_contra! h'
-  obtain ⟨t, hq⟩ := exists_rat_gt (max 0 (b * c / (x - b * y)))
-  have hp : (0 : ℝ) < (t : ℝ) := (le_max_left ..).trans_lt hq
-  have hx := (div_lt_iff₀ (sub_pos.mpr h')).mp ((le_max_right ..).trans_lt hq)
-  have he := h t (by exact_mod_cast hp)
-  rw [mul_add, mul_left_comm b t y] at he
-  rw [mul_sub] at hx
-  exact (not_lt_of_ge (sub_le_iff_le_add.mpr he)) hx
+    : x ≤ b * y :=
+  le_of_amortized (b * c) fun n hn => by
+    have he := h n (by exact_mod_cast hn)
+    push_cast at he
+    linarith only [he]
 
 variable [C.Rectangle] [T.Laws] [Pen.Laws]
 

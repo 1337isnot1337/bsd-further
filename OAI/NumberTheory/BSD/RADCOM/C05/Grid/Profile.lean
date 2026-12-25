@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeCap
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 public import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
+import OAI.NumberTheory.Amortize
 
 /-!
 # Midpoint-convex length profiles
@@ -96,16 +97,16 @@ namespace Profile
 
 theorem step (h : s.Profile rw f) (ha : s.Valid rw A) (hw : s.Step rw w) : f A ≤ f (A + w.wt) := by
   obtain ⟨K, hk⟩ := h.bounded ha
-  by_contra! lt
-  obtain ⟨t, ht⟩ := exists_rat_lt (min 0 ((f A - K) / (f A - f (A + w.wt))))
-  obtain ⟨tz, ht⟩ := lt_min_iff.mp ht
-  have hn : t ≤ 0 := by exact_mod_cast tz.le
+  refine le_of_amortized (K - f A) fun n _ => ?_
+  have hn : (-n : ℚ) ≤ 0 := neg_nonpos.mpr n.cast_nonneg
   have hb :=
-    hk (ha.add (hw.valid_wt.rat_smul t))
+    hk (ha.add (hw.valid_wt.rat_smul (-n)))
       (add_le_of_nonpos_right <| by
         rw [← Rat.cast_smul_eq_qsmul ℝ]
-        exact smul_nonpos_of_nonpos_of_nonneg tz.le hw.steps.nonneg)
-  linarith only [hb, h.mid.line_left ha hw hn, (lt_div_iff₀ (sub_pos.mpr lt)).mp ht]
+        exact smul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hn) hw.steps.nonneg)
+  have hl := h.mid.line_left ha hw hn
+  push_cast at hl
+  linarith only [hb, hl]
 
 theorem steps (h : s.Profile rw f) (ha : s.Valid rw A) (hd : s.Steps rw D) : f A ≤ f (A + D) := by
   induction hd with

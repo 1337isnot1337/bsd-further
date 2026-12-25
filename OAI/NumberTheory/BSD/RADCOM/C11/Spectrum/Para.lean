@@ -5,7 +5,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import OAI.NumberTheory.Amortize
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
@@ -156,9 +156,7 @@ variable {p : G → ℝ}
 lemma polar_zero (h : Para p) (hp : ∀ x, 0 ≤ p x) {y} (hy : p y = 0) (x : G) :
     polar p x y = 0 := by
   have nn (z : G) : 0 ≤ polar p z y := by
-    by_contra! hn
-    obtain ⟨n, hlt⟩ := exists_nat_gt (p z / (-2 * polar p z y))
-    rw [div_lt_iff₀ (by linarith)] at hlt
+    refine le_of_amortized (p z / 2) fun n _ => ?_
     have he := hp (z + n • y)
     rw [← plus_two_polar p, h.nsmul, hy, smul_zero, h.polar_nsmul_right,
       nsmul_eq_mul, smul_eq_mul] at he

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Counters
+import OAI.NumberTheory.Amortize
 
 /-! # Secant bound: convexity under a change of scores at a single site -/
 
@@ -57,15 +58,9 @@ lemma pump {a b : WithBot ℝ} {c : ℝ} (h : ∀ n : ℕ, n • a ≤ n • b +
   · exact bot_le
   cases b
   · simpa using h 1
-  rename_i a b
-  rw [WithBot.coe_le_coe]
-  by_contra! hba
-  obtain ⟨n,hn⟩ := exists_nat_gt (c / (a - b))
-  rw [div_lt_iff₀ (sub_pos.mpr hba)] at hn
-  specialize h n
-  rw [← WithBot.coe_nsmul, ← WithBot.coe_nsmul, ← WithBot.coe_add,
-    WithBot.coe_le_coe, nsmul_eq_mul, nsmul_eq_mul] at h
-  linarith
+  refine WithBot.coe_le_coe.mpr (le_of_amortized c fun n _ => ?_)
+  simpa only [← WithBot.coe_nsmul, ← WithBot.coe_add, WithBot.coe_le_coe,
+    nsmul_eq_mul] using h n
 
 lemma val_slope (ht : 0 < t) (hf : L.At p f) (T : X → ℂ)
     {r : ℝ} (hr : 1 ≤ r)

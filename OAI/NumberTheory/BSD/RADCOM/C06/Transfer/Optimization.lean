@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Order.UpperLower.Basic
+import OAI.NumberTheory.Amortize
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Order.PiLex
 
@@ -249,17 +250,12 @@ public theorem dominates [Countable K]
     obtain ⟨z, hz, -⟩ := extreme_near hc nn 0 (fun _ _ _ => le_rfl) hx (lt_add_one _)
     have wz := dom z hz
     intro y y' hy
-    by_contra! hy'
-    have less := lb z wz
-    let a := (φ z - s) / (φ y - φ y')
-    have pos : 0 < a := div_pos (sub_pos.mpr less) (sub_pos.mpr hy')
-    have hloc : s < φ (z - a • (y - y')) :=
+    refine le_of_amortized (φ z - s) fun n _ => ?_
+    have hloc : s < φ (z - (n : ℝ) • (y - y')) :=
       lb _ (up (le_sub_iff_add_le.mpr (add_le_of_nonpos_right
-        (smul_nonpos_of_nonneg_of_nonpos pos.le (sub_nonpos.mpr hy)))) wz)
-    rw [map_sub, map_smul, map_sub, smul_eq_mul, show a = _ from rfl,
-        div_mul_cancel₀ _ (sub_pos.mpr hy').ne', sub_sub_cancel]
-      at hloc
-    exact lt_irrefl _ hloc
+        (smul_nonpos_of_nonneg_of_nonpos n.cast_nonneg (sub_nonpos.mpr hy)))) wz)
+    rw [map_sub, map_smul, map_sub, smul_eq_mul] at hloc
+    linarith only [hloc]
   obtain ⟨y, hy, le⟩ := extreme_near hc nn φ mono hx hs
   exact le.not_gt (lb y (dom y hy))
 

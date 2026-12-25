@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
+import OAI.NumberTheory.Amortize
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -133,13 +134,11 @@ lemma line (h : Beam s D f) (ha : A ∈ D) (hd : Ray s d) {t : ℚ} (ht : 0 ≤ 
 
 lemma le_add (h : Beam s D f) (ha : A ∈ D) (hd : Ray s d) :
     f A ≤ f (A + d) := by
-  by_contra! hlt
-  have hpos : 0 < f A - f (A + d) := sub_pos.mpr hlt
-  obtain ⟨n,hn⟩ := exists_nat_gt (f A / (f A - f (A + d)))
-  have hn' : (0:ℚ) ≤ n := Nat.cast_nonneg _
-  have h0 := h.nonneg (h.advance ha (hd.smul hn'))
-  rw [h.line ha hd hn', Rat.cast_natCast] at h0
-  linarith only [h0, (div_lt_iff₀ hpos).mp hn]
+  refine le_of_amortized (f A) fun n _ => ?_
+  have hn : (0:ℚ) ≤ n := Nat.cast_nonneg _
+  have h0 := h.nonneg (h.advance ha (hd.smul hn))
+  rw [h.line ha hd hn, Rat.cast_natCast] at h0
+  linarith only [h0]
 
 lemma mono [Pen.Steps] (h : Beam s D f) : MonotoneOn f D := by
   intro A ha B hb hle

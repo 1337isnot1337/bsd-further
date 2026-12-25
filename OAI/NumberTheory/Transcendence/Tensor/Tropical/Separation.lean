@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Topology.Algebra.Ring.Real
+public import OAI.NumberTheory.Amortize
 import Mathlib.Order.Zorn
 
 @[expose] public section
@@ -232,16 +233,6 @@ private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
     (hu _ (hS.imposed b a).toCompatible (.inr g)))
 
 /-! ### Normalization in a total preorder -/
-
-/-- Pass Archimedean estimates to a bare inequality. -/
-lemma le_of_amortized {x y : ℝ} (c : ℝ)
-    (h : ∀ n : ℕ, 0 < n → n * x ≤ n * y + c) : x ≤ y := by
-  by_contra! hy
-  obtain ⟨n, hn⟩ := exists_nat_gt (max 0 (c / (x - y)))
-  have hpos : 0 < n := by exact_mod_cast (le_max_left _ _).trans_lt hn
-  have hlt : c < n * (x - y) :=
-    (div_lt_iff₀ (sub_pos.mpr hy)).mp ((le_max_right _ _).trans_lt hn)
-  linarith [h n hpos]
 
 namespace TotalOrder
 
