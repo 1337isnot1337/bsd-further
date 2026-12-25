@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Below
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Cells
+import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 
 /-!
 # Cell geometry for cumulative gain
@@ -208,27 +209,29 @@ lemma drip_induction (hf : f ≪ₚ F) (hl : F.Lsc)
     (P : Profile G) : p P := by
   obtain ⟨ε,hε,h⟩ := drip_small hf hl P
   rw [← piece_support P]
-  apply cell_induction P.measurableSet_support (measurable_id.prodMk P.measurable)
-    _ hε (fun a => p (P.piece a))
-  · intro a b _ _ ha hb dis h1 h2
+  have empty : p (P.piece ∅) := by
+    rwa [show P.piece ∅ = 0 from ext fun _ => piece_apply_of_notMem _ (Set.notMem_empty _)]
+  refine C12.of_local_preimage (measurable_id.prodMk P.measurable)
+    (P.isCompact_closure_support.prod (isCompact_Icc (a := 0) (b := P.height)))
+    P.measurableSet_support (fun x hx => ⟨subset_closure hx, P.nonneg _, P.le_height _⟩)
+    (fun a => p (P.piece a)) empty ?_
+    fun c _ => ⟨Metric.ball c (ε / 2), Metric.ball_mem_nhds c (half_pos hε), ?_⟩
+  · intro a b ha hb _ _ dis h1 h2
     rw [piece_union P ha hb]
     refine sup _ _ ?_ h1 h2
     rw [disjoint_iff_support_disjoint, support_piece P ha, support_piece P hb]
     exact dis.mono Set.inter_subset_left Set.inter_subset_left
-  · intro a sub ha osc
+  · intro a ha sub near
     rcases a.eq_empty_or_nonempty with rfl | ⟨u,hu⟩
-    · rwa [show P.piece ∅ = 0 from ext fun _ => piece_apply_of_notMem _ (Set.notMem_empty _)]
+    · exact empty
     have e := P.piece_apply_of_mem ha hu
     have small y (hy : y ∈ (P.piece a).support) :
         dist u y ≤ ε ∧ |P.piece a u - P.piece a y| ≤ ε := by
       rw [support_piece P ha] at hy
       rw [e, P.piece_apply_of_mem ha hy.1]
-      exact max_le_iff.mp (osc hu hy.1).le
+      exact max_le_iff.mp ((dist_triangle_right _ _ c).trans
+        ((add_lt_add (near hu) (near hy.1)).trans_eq (add_halves ε)).le)
     obtain ⟨N,q,d⟩ := h P.piece_le u (by rw [e]; exact P.mem_support.mp (sub hu)) small
     exact cell _ _ _ _ d
-  · refine (P.isCompact_closure_support.prod
-      (isCompact_Icc (a := 0) (b := P.height))).totallyBounded.subset ?_
-    rintro _ ⟨x,hx,rfl⟩
-    exact ⟨subset_closure hx, P.nonneg _, P.le_height _⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Profile
