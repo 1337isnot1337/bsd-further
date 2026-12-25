@@ -20,7 +20,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Pads
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
-public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Service
+public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Conclusion
 
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
@@ -42,12 +42,11 @@ theorem perm (W : Coh) [W.Coords] (sep : ∃ d, Sep.CatSep d W.N) : HasPerm W.N 
   exact Permutations.hasPerm h
 
 theorem saturated
-    [Coh.IsoSatService.{1}]
     {ι : Type 1} {U : Ultrafilter ι} {V D : Coh} [V.Here] [D.Here]
     (N : Joint U V D) [N.Here]
     (good : IsGoodUl U)
     : D.IsoSat D.place :=
-  Coh.IsoSatService.sat N good D.place fun r => ⟨_, N.place r⟩
+  Coh.IsoSatProof.sat good fun r => ⟨_, N.place r⟩
 
 theorem scalars
     {ι : Type 1} {U : Ultrafilter ι} {V D : Coh} [V.Coords] [D.Coords]
@@ -110,7 +109,7 @@ public theorem shortRank
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]
     -- additional inputs
     [RestrictionTheory] [Coh.Limit.Theory.{0}] [PhaseRF.PushThm] [BookData.Keep]
-    [Coh.IsoSatService.{1}] [Split.Spine.{1}] [C08.PhasePriceTheory] :
+    [Split.Spine.{1}] [C08.PhasePriceTheory] :
     ShortRank := by
   classical
   intro E a hord

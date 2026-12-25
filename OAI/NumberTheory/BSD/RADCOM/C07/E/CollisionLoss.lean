@@ -4,7 +4,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Collision
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
+public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Input
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.ST.SepTheory
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Savings
@@ -208,7 +209,8 @@ lemma Seeded.bump (h : F.Seeded R) {U : Set (Z G)} (hU : U ∈ 𝓝 (1 : Z G)) :
     rw [A.sector_apply p.compact.measurableSet, Set.indicator_of_mem hn]
     exact zero_lt_one
 
-lemma Ready.collision_aux [W.TorComplete]
+/-- The collision law of a ready phase. -/
+public theorem Ready.collision [W.TorComplete]
     [KernelTheory] [PrSlotTheory] [SlotTheory] (h : F.Ready R) :
     CollisionLaw R F.h (fun B => F.charge B 0) where
   ae {P Q} heq {w} _ := by
@@ -241,9 +243,5 @@ lemma Ready.collision_aux [W.TorComplete]
     rw [Profile.mass_add] at hw
     rw [pq, add_assoc, add_comm _ (F.charge A 0 Q), ← c]
     exact h.toPrefull.collision_le ha hd hw.le s
-
-public theorem collisionThm [KernelTheory] [PrSlotTheory] [SlotTheory]
-    : CollisionThm where
-  collision := Ready.collision_aux
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

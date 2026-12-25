@@ -114,11 +114,8 @@ import OAI.NumberTheory.BSD.RADCOM.C07.Batch.FrameProof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Build
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Main
-import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Proof
-import OAI.NumberTheory.BSD.RADCOM.C07.D.RawProof
 import OAI.NumberTheory.BSD.RADCOM.C07.D.StageProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Calibration
-import OAI.NumberTheory.BSD.RADCOM.C07.E.CollisionLoss
 import OAI.NumberTheory.BSD.RADCOM.C07.E.InputProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KDProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
@@ -190,7 +187,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Build.Finish
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.BaseChange
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.Hub.Alias.Inputs
-import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Generic
 import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Lift
 import OAI.NumberTheory.EllipticRank.Main
 import OAI.NumberTheory.BSD.RADCOM.Hub.Hull.Realize
@@ -201,7 +197,6 @@ import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Return
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ConstSpect
 import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NProof
 import OAI.NumberTheory.BSD.RADCOM.Hub.Spine
-import OAI.NumberTheory.BSD.RADCOM.IsoSat.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Proof
 import OAI.NumberTheory.BSD.RADCOM.MRP.Projection
 import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Estimate
@@ -329,7 +324,7 @@ theorem Join.Carpet.RealizationTheory : Carpet.RealizationTheory :=
     Envelope.available
 
 theorem Join.Coh.ComparisonTheory : Coh.ComparisonTheory :=
-  from_providers Coh.Comparison.theory Coh.genericViaTheory Builder.whiskering_available
+  from_providers Coh.Comparison.theory Builder.whiskering_available
 
 theorem Join.Coh.Limit.Theory.{u} : Coh.Limit.Theory.{u} :=
   from_providers Coh.Limit.theory Envelope.available Sheet.freeReplacement
@@ -466,14 +461,14 @@ theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
     tensorPressureTheory
 
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
-  from_providers C07.stage Coh.Place.Evaluation.eval Trials.Rig.rawThm Join.Trials.BatchService
+  from_providers C07.stage Coh.Place.Evaluation.eval Join.Trials.BatchService
     C06.Transfer.unfreeze Join.C06.Transfer.MachineTheory Join.JetLaw
     PacketRF.vMarkSeed Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
     Join.PhaseV.MaskTheory Eul.gramTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
     Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Coh.HJetAPI Join.Tower.BaseMultAPI
     Join.LitMult.Arithmetic Coh.Place.Evaluation.evalFlat Join.VMark.JointTheory
-    Join.VMark.PECTheory VMark.verticalTheory Pen.steps PhaseV.RebaseTheory.built Rot.unaryTheory
+    Join.VMark.PECTheory VMark.verticalTheory Pen.steps PhaseV.RebaseTheory.built
     Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Rot.rfRotation ST.Coset.provide
     ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm rfTransport
 
@@ -554,12 +549,12 @@ theorem Join.C15.Stage : C15.Stage :=
 public theorem Join.ShortRank : ShortRank :=
   from_providers Spine.shortRank Coh.Place.Evaluation.eval
     Tower.Construction.existence Join.C04.Construction Join.C06.Stage Join.C07.Stage C09.stage
-    Join.C08.PhasePriceTheory PhaseRF.collisionThm Join.PhaseRF.KernelTheory
+    Join.C08.PhasePriceTheory Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory Join.SlotTheory EllipticRank.arithmetic C09.Energy.numeric
     Coh.Pan.theory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Coh.nSatTheory tensorPressureTheory
     C09.SoftHard.service C10.Room.service Join.C10.Spine Join.C11.Stage C12.installer
     Coh.Limit.FlattenProof.flattenTheory Join.C12.Stage Join.C13.Stage Join.C15.Stage
-    Join.RestrictionTheory Join.PhaseRF.PushThm BookData.keep Coh.IsoSatProof.serviceProof
+    Join.RestrictionTheory Join.PhaseRF.PushThm BookData.keep
     Split.spine Split.theory Split.venue_provider Join.SplittingTheory
 
 end OAI.NumberTheory.BSD.RADCOM

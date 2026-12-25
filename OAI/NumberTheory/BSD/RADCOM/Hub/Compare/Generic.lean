@@ -182,45 +182,49 @@ end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.Trans
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Carpet
 
-public theorem genericViaTheory [Builder.Whiskering.Available] :
-    GenericViaTheory where
-  generic {I W V} _ _ _ _ _ _ {A B} p cover := by
-    obtain ⟨P,pure,v,hv⟩ := A.exists_full_carpet
-    obtain ⟨C,t,r,l,d,pureC,_,_,sim,zero,real,len⟩ :=
-      simulate pure
-    let w := v.push p
-    obtain ⟨j,jt,jp,js,jm,ja,jr,jl,hj⟩ := v.fromSimulation d sim zero real len
-    obtain ⟨k,kt,kp,ks,km,ka,kr,kl,hk⟩ := w.fromSimulation d sim zero real len
-    have emb := hj.embeds sim (v.exactCopy hv)
-    have span := v.spans cover hj
-    obtain ⟨g,gt,gp,gs,gd,η,yi,ym,yr,rk⟩ := Sheet.Map.extend_strict j k
-    refine ⟨g,gt,gp,gs,gd,rk, ⟨{
-      iso x := η.app (d.obj x)
-      on x := ?_
-      isIso x := yi _ (by wt)
-      one := ?_
-      plus := ?_
-      mul := ?_
-      cut := ?_
-    }⟩⟩
-    · have h := η.on (d.obj x)
-      rw [Sheet.Map.comp_ob, hj.ob, hk.ob] at h
-      exact h
-    · have e : d.obj 1 = 1 := real.obj_one
-      rw [e, ym.app_one]
-    · intro x y
-      have e : d.obj (x ⊞ y) = _ := sim.obj_plus x y
-      rw [e, η.app_plus_aux]
-    · intro x y
-      rwₒ [real.obj_mul, ym.app_mul]
-    · intro x U hu
-      obtain ⟨a,rfl⟩ := hv.surj hu
-      have le : d.cut a ≤ (d.obj x).full := by
-        rw [← d.cut_top, sim.cut_le]
-        exact le_top
-      have e := yr.map_cut (by wt) le
-      rw [Sheet.Map.comp_cut, hj.cut, hk.cut] at e
-      exact e
+public theorem Comparison.exists_via [Builder.Whiskering.Available]
+    {I : Type 1} {W V : Coh} [W.Strict] [W.Metric] [W.Trimmed] [W.G.FreeShape]
+    [V.Strict] [V.Metric]
+    {A : W.Anchors I} {B : V.Anchors I}
+    (p : Comparison A B) (cover : A.Covers) :
+    ∃ (g : W.G.Map V.G) (_ : g.Total) (_ : g.PP) (_ : g.Sym) (_ : g.Strict),
+      (∀ X, (g.ob X).rk = X.rk) ∧ Nonempty (p.GenericVia g) := by
+  obtain ⟨P,pure,v,hv⟩ := A.exists_full_carpet
+  obtain ⟨C,t,r,l,d,pureC,_,_,sim,zero,real,len⟩ :=
+    simulate pure
+  let w := v.push p
+  obtain ⟨j,jt,jp,js,jm,ja,jr,jl,hj⟩ := v.fromSimulation d sim zero real len
+  obtain ⟨k,kt,kp,ks,km,ka,kr,kl,hk⟩ := w.fromSimulation d sim zero real len
+  have emb := hj.embeds sim (v.exactCopy hv)
+  have span := v.spans cover hj
+  obtain ⟨g,gt,gp,gs,gd,η,yi,ym,yr,rk⟩ := Sheet.Map.extend_strict j k
+  refine ⟨g,gt,gp,gs,gd,rk, ⟨{
+    iso x := η.app (d.obj x)
+    on x := ?_
+    isIso x := yi _ (by wt)
+    one := ?_
+    plus := ?_
+    mul := ?_
+    cut := ?_
+  }⟩⟩
+  · have h := η.on (d.obj x)
+    rw [Sheet.Map.comp_ob, hj.ob, hk.ob] at h
+    exact h
+  · have e : d.obj 1 = 1 := real.obj_one
+    rw [e, ym.app_one]
+  · intro x y
+    have e : d.obj (x ⊞ y) = _ := sim.obj_plus x y
+    rw [e, η.app_plus_aux]
+  · intro x y
+    rwₒ [real.obj_mul, ym.app_mul]
+  · intro x U hu
+    obtain ⟨a,rfl⟩ := hv.surj hu
+    have le : d.cut a ≤ (d.obj x).full := by
+      rw [← d.cut_top, sim.cut_le]
+      exact le_top
+    have e := yr.map_cut (by wt) le
+    rw [Sheet.Map.comp_cut, hj.cut, hk.cut] at e
+    exact e
 
 end OAI.NumberTheory.BSD.RADCOM.Coh
 end

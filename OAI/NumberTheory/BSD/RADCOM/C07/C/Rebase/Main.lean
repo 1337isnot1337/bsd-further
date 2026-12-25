@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Approx
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
@@ -164,15 +164,15 @@ end Rot
 open PhaseV Rot
 
 theorem PhaseV.RebaseTheory.built
-    [UnaryTheory] [RTheory]
-    [Laws] [Eul.GramTheory] [MaskTheory] [VMark.PECTheory] [Coh.HJetAPI] [VMark.JointTheory]
+    [Laws] [Eul.GramTheory] [Coh.NSatTheory] [Coh.ReturnTheory.{0}] [Coh.Limit.Theory.{0}]
+    [RTheory] [MaskTheory] [VMark.PECTheory] [Coh.HJetAPI] [VMark.JointTheory]
     [Coh.MarkerAPI] [VMark.VerticalTheory] [JetLaw] :
     RebaseTheory where
   rebase := by
     intro T _ _ _ W _ _ _ _ _ _ P _ Y K cal y hy v hv H s ht
     have start := Partial.initial hv.toValid hv.toMasks hv.toCalibration ht
     have good := cal.good.good_g
-    have hu := UnaryTheory.universal cal.good
+    have hu := universal_neutral cal.good
     have primes : ∀ q ∈ P, T.E.Good q := cal.primes .E
     obtain ⟨d⟩ : Nonempty (Dial ⊤) := inferInstance
     have ih (a) (h : a ⊆ y) : Nonempty (Partial v s Y K y a) := by
