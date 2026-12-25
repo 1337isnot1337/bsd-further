@@ -82,20 +82,6 @@ lemma standard (hs : P.Standard) : Q.Standard where
   disLeft _ _ _ := h.integral (hs.disLeft ..)
   disRight _ _ _ := h.integral (hs.disRight ..)
 
-omit h in
-lemma refl (P : Carpet S) : (refl P).Better :=
-  ⟨fun _ => rfl, fun h => h, fun _ => le_rfl, fun h => h, fun _ _ _ => rfl⟩
-
-lemma trans {f : Q.Emb R} (k : f.Better) : (e.trans f).Better where
-  total A := (k.total A).trans (h.total A)
-  reg hx := k.reg (h.reg hx)
-  deg hx := (h.deg hx).trans (k.deg (h.reg hx))
-  glide hg := k.glide (h.glide hg)
-  diff hg _ hx := by
-    refine Eq.trans ?_ (h.diff hg hx)
-    simp only [Emb.trans, e.map]
-    exact k.diff (h.glide hg) (h.reg hx)
-
 end Better
 
 end Emb

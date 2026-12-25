@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Mill
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open Gems OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi Input.pair Input.pairShape Input.reg

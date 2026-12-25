@@ -89,8 +89,6 @@ lemma map_cap (x : F.Track a) (e : a.Hom b) : (x.map e).H ≤ x.H :=
 
 @[simp] lemma map_zero (x : F.Track a) : x.map (0 : a.Hom b) = 0 := rfl
 
-@[simp] lemma map_id (x : F.Track a) : x.map LinearMap.id = x := rfl
-
 @[simp] lemma map_neg (x : F.Track a) (e : a.Hom b) : x.map (-e) = -x.map e := rfl
 
 lemma map_comp (x : F.Track a) (e : a.Hom b) (f : b.Hom c) :

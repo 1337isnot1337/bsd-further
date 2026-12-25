@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
 
-
 namespace Station
 open Params Chassis Sheets Plates Trial Factory
 
@@ -62,18 +61,10 @@ variable {z}
 theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Pairing.loOn_self (h : z.Pairing s t p k) : z.loOn s t s p = z.lo s t p := by
   rw [loOn,z.resY_self h.low h.has z.valid_canon,Hom.comp_id]
 
-theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Pairing.hiOn_self (h : z.Pairing s t p k) : z.hiOn s t t p = z.hi s t p := by
-  rw [hiOn,z.resY_self h.high h.has z.valid_canon,Hom.comp_id]
-
 theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Pairing.lowProjection (h : z.Pairing s t p k) :
     z.LowProjection s t p k (z.radY s p .canon) (z.lo s t p) := by
   rw [← h.loOn_self]
   exact z.lowProjection h h.low (.refl _)
-
-theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Pairing.highProjection (h : z.Pairing s t p k) :
-    z.HighProjection s t p k (z.radY t p .canon) (z.powY t p .canon) (z.hi s t p) := by
-  rw [← h.hiOn_self]
-  exact z.highProjection h h.high (.refl _)
 
 end Pairing
 end Station

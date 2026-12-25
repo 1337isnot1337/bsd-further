@@ -10,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Block
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Carpet

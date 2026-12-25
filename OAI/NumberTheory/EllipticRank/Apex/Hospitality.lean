@@ -9,7 +9,6 @@ import OAI.NumberTheory.EllipticRank.Apex.Relay.Call
 import OAI.NumberTheory.EllipticRank.Apex.Bank.FromScene
 
 public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

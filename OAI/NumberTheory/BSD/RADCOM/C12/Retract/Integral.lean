@@ -46,9 +46,6 @@ theorem gen : Retract (W.η.ob A) (W.η.ob B) i p := ⟨R.inc.on, R.proj.on, R.c
 theorem lift : Retract A B (W.lift A B i) (W.lift B A p) :=
   ⟨by wt, by wt, by rw [← R.proj.lift_comp R.inc, R.comp, W.lift_id R.left]⟩
 
-theorem trans (S : W.IRetract B C j q) : W.IRetract A C (j ⊚ i) (p ⊚ q) :=
-  ⟨S.inc.comp R.inc, R.proj.comp S.proj, (R.gen.trans S.gen).comp⟩
-
 theorem mul [W.Strict] (S : W.IRetract C D j q) :
     W.IRetract (A * C) (B * D) (i * j) (p * q) := by
   refine ⟨R.inc.mul S.inc, R.proj.mul S.proj, ?_⟩

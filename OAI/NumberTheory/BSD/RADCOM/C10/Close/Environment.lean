@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Wire
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ExtLaw
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Prog
 
 /-!
@@ -16,7 +16,6 @@ all final coefficient links that are pack limits through
 -/
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet Diag Filter Topology
@@ -74,7 +73,6 @@ theorem exists_cursor (I : Type 1) [Preorder I] [Nonempty I] [IsDirectedOrder I]
 
 
 variable [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
-  [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1,0,1}]
 
 variable (t ν)
 

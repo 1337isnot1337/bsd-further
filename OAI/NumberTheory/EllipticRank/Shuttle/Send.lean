@@ -8,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.HX.Matrix
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open OAI.NumberTheory.RankCircuits NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 attribute [local implicit_reducible] Knobs.prod Knobs.pi
 variable {z : Input} {r : Zoom z} {m : Mill z} {M : Mill r.high}
@@ -94,11 +93,6 @@ namespace Knot
 theorem id : p.Knot p (Hom.id X) (Hom.id x) := by
   refine ⟨Spell.id X, Spell.id x, fun u => ?_⟩
   change M.C.act p.out (M.C.act (Knobs.id _) u) = M.C.act (Knobs.id _) (M.C.act p.out u)
-  simp
-
-theorem zero : p.Knot q 0 0 := by
-  refine ⟨Spell.zero _ _, Spell.zero _ _, fun u => ?_⟩
-  change M.C.act q.out (M.C.act 0 u) = M.C.act 0 (M.C.act p.out u)
   simp
 
 theorem fst : (p.prod q).Knot p (Hom.fst X Y) (Hom.fst x y) := by

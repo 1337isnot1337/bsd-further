@@ -119,11 +119,6 @@ theorem r_obj : W.r s.obj = len (W.η.slice s).hi - len (W.η.slice s).lo :=
 
 theorem r_mid : W.r s.mid = len (W.η.slice s).hi := h.eta.rk_mid
 
-theorem same (e : s.Same t) : W.Sat t := by
-  refine ⟨e.tgt, e.host ▸ h.host, e.obj ▸ h.obj, ?_⟩
-  rw [← e.host, ← e.hi]
-  exact h.hi
-
 theorem flatten (k : W.Sat t) (e : s.Flatten t u) : W.Sat u := by
   refine ⟨e.tot, e.host.symm ▸ h.host, e.obj.symm ▸ k.obj, ?_⟩
   rw [e.host, e.hi]
@@ -160,34 +155,6 @@ theorem span (a : f :ₒ s.host ⟶ t.host)
   refine ⟨h.valid, k.valid, a, ?_, ?_⟩
   · rwa [k.lo.map_le_iff a h.lo.le, h.eta_lo, k.eta_lo]
   · rwa [k.hi.map_le_iff a h.hi.le, h.eta_hi, k.eta_hi]
-
-theorem span_of_eta (a : f :ₒ s.host ⟶ t.host)
-    (e : (W.η.slice s).Span (W.η.slice t) (W.η.arr f)) : s.Span t f :=
-  h.span k a e.lo e.hi
-
-/-- Generic action on endpoints carries integrality of the host arrow
-to integrality on the slice. -/
-theorem integral {f g : W.G.Arr} (a : W.Integral s.host t.host f)
-    (e : (W.η.slice s).Over (W.η.slice t) f g) :
-    W.Integral s.obj t.obj g := by
-  obtain ⟨r,b,rfl⟩ := a.lift
-  have p := (h.span_of_eta k b e.span).over
-  exact ⟨h.obj,k.obj,e.obj,_,p.obj,(p.map W.η).unique e⟩
-
-theorem same_of_eta [W.Strict] (a : s.host = t.host)
-    (e : (W.η.slice s).Same (W.η.slice t)) : s.Same t := by
-  obtain ⟨g,p,i⟩ := h.exists_over_iso k a e.lo e.hi
-  have m := p.map W.η
-  rwₒ [Map.arr_id] at m
-  have z : g = s.obj.id := by
-    rw [← p.obj.1]
-    refine Strict.compare i ?_ ?_
-    · rw [p.obj.1]
-      exact m.unique e.over
-    · rw [p.obj.1]
-      simp [h.obj]
-  rw [z] at p
-  exact p.same (h.hi_eq k a e.hi)
 
 end Sat
 

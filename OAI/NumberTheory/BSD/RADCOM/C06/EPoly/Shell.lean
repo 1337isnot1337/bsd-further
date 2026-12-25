@@ -77,9 +77,6 @@ lemma one : (1 : Poly (HMat ℕ)).Shell s :=
 lemma add (hp : p.Shell s) (hq : q.Shell s) : (p+q).Shell s :=
   ⟨hp.pins.add hq.pins, fun h => (hp.along h).add (hq.along h)⟩
 
-lemma sub (hp : p.Shell s) (hq : q.Shell s) : (p-q).Shell s :=
-  ⟨hp.pins.sub hq.pins, fun h => (hp.along h).sub (hq.along h)⟩
-
 lemma smul (hp : p.Shell s) (r : ℝ) : (r • p).Shell s :=
   ⟨hp.pins.smul _, fun h => (hp.along h).smul _⟩
 
@@ -96,8 +93,6 @@ lemma here (hp : p.Sunny W) : 0 ≤ p W := hp le_rfl
 
 lemma mono (hp : p.Sunny W) (h : W ≤ V) : p.Sunny V := fun _ h' => hp (h.trans h')
 
-lemma one : (1 : Poly (HMat ℕ)).Sunny W := fun _ _ => by simp
-
 lemma smul (hp : p.Sunny W) {r : ℝ} (hr : 0 ≤ r) : (r • p).Sunny W :=
   fun _ h => by rw [smul_apply]; exact mul_nonneg hr (hp h)
 
@@ -110,8 +105,6 @@ def subspace (s : Finset ℕ) : Submodule ℝ (Poly (HMat ℕ)) where
   zero_mem' := Poly.Shell.zero
   add_mem' := Poly.Shell.add
   smul_mem' r _ h := Poly.Shell.smul h r
-
-@[simp] lemma mem_subspace {s p} : p ∈ subspace s ↔ p.Shell s := Iff.rfl
 
 /-- Shell polynomial fitting prescribed values, when possible. -/
 def fit (s : Finset ℕ) (D : Set (HMat ℕ)) (f : HMat ℕ → ℝ) : Poly (HMat ℕ) :=

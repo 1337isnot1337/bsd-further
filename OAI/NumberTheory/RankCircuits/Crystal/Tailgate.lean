@@ -9,7 +9,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 namespace Cab
 variable {k : NF} {I : NSA.Obj.{0}} {p : HPrime} {e : ℕˢ} {w w' : Cab k I}

@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Column
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 
 /-!
 # Central column degree shift

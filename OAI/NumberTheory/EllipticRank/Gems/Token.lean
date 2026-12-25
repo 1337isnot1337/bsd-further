@@ -78,11 +78,6 @@ def child (f : C.Fork) (b : Bool) : C.Tok :=
 abbrev k (f : C.Fork) := f.child false
 abbrev i (f : C.Fork) := f.child true
 
-@[simp]
-theorem shape_k (f : C.Fork) : f.k.shape = f.K.shape := rfl
-@[simp]
-theorem shape_i (f : C.Fork) : f.i.shape = f.I.shape := rfl
-
 theorem vol (f : C.Fork) : f.shape.vol = f.k.shape.vol + f.i.shape.vol := by
   rw [Shape.vol_eq_of_iso f.e, Shape.vol_prod]; rfl
 
@@ -91,12 +86,6 @@ theorem vol_child_le (f : C.Fork) (b) : (f.child b).shape.vol ≤ f.shape.vol :=
   cases b with
   | false => exact le_add_of_nonneg_right (Shape.vol_nonneg _)
   | true => exact le_add_of_nonneg_left (Shape.vol_nonneg _)
-
-/-- Projection to image shape. -/
-def proj (f : C.Fork) : f.shape.Hom f.i.shape := (LinearMap.snd _ _ _).comp f.e.toLinearMap
-
-/-- Inclusion from kernel shape. -/
-def inc (f : C.Fork) : f.k.shape.Hom f.shape := f.e.symm.toLinearMap.comp (LinearMap.inl _ _ _)
 
 end Fork
 
@@ -143,8 +132,6 @@ def Fits (m : ℕ) : C.Tok → Prop :=
 
 @[simp]
 theorem depth_seed (x : C.Key) : (seed x).depth = 0 := rfl
-@[simp]
-theorem fits_seed (m : ℕ) (x : C.Key) : (seed x).Fits m ↔ (C.shape x).vol ≤ m := .rfl
 
 end Tok
 

@@ -101,9 +101,6 @@ theorem domain (A f) : S.η (q.domain A f) = f.src :=
 theorem range (A f) : S.η (q.range A f) = f.tgt :=
   (h.move ..).trans (Arr.tgt_outOf ..)
 
-theorem total (O) (t : G.Stack ι) (A) : S.η (q.total O t A) = t.total :=
-  h.move _ _
-
 end Strict
 end Shell.Shapes
 end OAI.NumberTheory.BSD.RADCOM

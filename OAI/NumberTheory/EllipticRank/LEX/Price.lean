@@ -81,7 +81,6 @@ def rootsTest (s : Finset E.Root) (d : ℝ) : Exact E.Ω :=
 namespace Trace
 
 def start (s : Finset E.Root) : E.Trace := ⟨s, [], 0⟩
-def nil (E : Env) : E.Trace := start ∅
 
 variable (τ : E.Trace)
 

@@ -7,9 +7,10 @@ import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Gap
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Room
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneMoment
-import OAI.NumberTheory.BSD.RADCOM.C05.EI.Graded
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIContinuity
 import OAI.NumberTheory.BSD.RADCOM.C05.Gauss.Quadratic
+import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Theorem
 
 /-!
 # Arena assembly and frame extraction
@@ -140,8 +141,6 @@ private theorem sharp (G : Grade A) (i) {m} (L : Param m →ₗ[ℝ] Param A.r)
   exact SharpCalc.sharp (v := A.v) (L := G.L) (E := Param m)
     ⟨G.d, A.e, G.good, A.idx i, (A.vec i).comp L⟩
 
-variable [GradedEI.{u}]
-
 private theorem bonus (G : Grade A) {X Y} (hX : 0 ≤ X) (hY : 0 ≤ Y)
     : A.e X Y + A.d.chainBonus G.c X Y ≤ G.degree (G.best X 0 0 0) Y := by
   rw [G.degree_apply, G.best_zero hX]
@@ -229,7 +228,7 @@ end Data
 
 variable {l : Ultrafilter ℕ} {κ : Bool → ℝ} {A : ℕ → Data.{u}}
 
-private theorem to_arena [GradedEI.{u}] (h : Input l κ A)
+private theorem to_arena (h : Input l κ A)
     : ∃ (ε : ℕ → ℝ) (G : ∀ n, Grade (A n)), Frames.Input l (fun n ↦ (A n).arena κ (ε n)) G := by
   obtain ⟨G, δ, hδ, hgap, hslope⟩ := gap h
   obtain ⟨C, γ, ε, _, _, hε, hb⟩ := h.bounds
@@ -287,18 +286,18 @@ private theorem of_arena
     simp_rw [← Grade.residual_sq, fun n ↦ (A n).arena_residual κ (ε n)]
     simpa using! (out.residual i s).pow 2
 
-public theorem extraction
-    [GradedEI.{u}] (claim : Frames.Claim.{u, max 1 u, 0})
-    : Extraction.{u} where
-  extract := by
-    intro l κ A hl h
-    obtain ⟨ε, G, hG⟩ := to_arena h
-    have hv (n) : ((A n).arena κ (ε n)).Valid := by
-      rw [← show (A n).κ = κ from funext (h.kappa n)]
-      exact (A n).arena_valid _ (h.valid n)
-    obtain ⟨α, M, hα, hframe⟩ := claim l hl _ hv G hG
-    refine ⟨α, M, hα, fun m hm S hS ↦ ?_⟩
-    obtain ⟨G', W, hW, hout⟩ := hframe m hm S hS
-    exact ⟨_, W, hW, of_arena h hout⟩
+/-- Simultaneous Gaussian frames (applied form). -/
+public theorem extraction {l : Ultrafilter ℕ} {κ : Bool → ℝ} {A : ℕ → Data.{u}}
+    (hl : (l : Filter ℕ) ≤ atTop) (h : Input l κ A) :
+    ∃ (α : ℝ) (M : ℕ → ℝ), 0 < α ∧ ∀ m : ℕ, 2 ≤ m → ∀ S : (n : ℕ) → Set (Col (A n).r m),
+      (∀ n, Dense (S n)) → ∃ c W, (∀ n, W n ∈ S n) ∧ Output l κ A α M c W := by
+  obtain ⟨ε, G, hG⟩ := to_arena h
+  have hv (n) : ((A n).arena κ (ε n)).Valid := by
+    rw [← show (A n).κ = κ from funext (h.kappa n)]
+    exact (A n).arena_valid _ (h.valid n)
+  obtain ⟨α, M, hα, hframe⟩ := Frames.frames l hl _ hv G hG
+  refine ⟨α, M, hα, fun m hm S hS ↦ ?_⟩
+  obtain ⟨G', W, hW, hout⟩ := hframe m hm S hS
+  exact ⟨_, W, hW, of_arena h hout⟩
 
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

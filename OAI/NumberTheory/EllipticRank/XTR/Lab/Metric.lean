@@ -128,8 +128,6 @@ variable {X Y Z W : E.Ray} {p q : G.R}
 theorem Near.trans (h : X ≈ᵣ[p] Y) (k : Y ≈ᵣ[p] Z) : X ≈ᵣ[p] Z := by
   trop only [X.triangle Y Z,h,k]
 
-instance : Trans (Near (E := E) p) (Near p) (Near p) := ⟨Near.trans⟩
-
 theorem Near.mono (h : X ≈ᵣ[p] Y) (g : q ≼ₐ[p] 1) : X ≈ᵣ[q] Y := by trop
 
 theorem Near.add (h : X ≈ᵣ[p] Y) (k : Z ≈ᵣ[p] W) : X + Z ≈ᵣ[p] Y + W := by

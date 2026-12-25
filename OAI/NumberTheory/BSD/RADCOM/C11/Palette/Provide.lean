@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Descent
 public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Land
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Load
@@ -111,8 +111,6 @@ lemma boxed (q q') : (uc q).Boxed (uc q') (pc q q') box :=
       show pairProbe q q' ∘ Equiv.refl (I ⊕ I) ∘ Sum.inr = unaryProbe q' from rfl] at h
     exact h
 
-variable [Chart.FreeTheory]
-
 include hw in
 lemma ok :
     (box).FreeOK (w.chart I).Reg (w.chart I).Reg (w.chart (I ⊕ I)).Reg :=
@@ -136,7 +134,7 @@ lemma boxLaws :
     rw [Chart.free_deg, z hx, z ((law hw 0).sliced_free ha).lo, sub_zero]
 
 variable
-  [UPTheory] [FreeUl U] [BareTheory.{1}] [ChartTheory]
+  [UPTheory] [FreeUl U]
   {W V : Coh} [W.Here] [V.Here]
   {F : W.Strong V} [F.Here]
   {L : Joint U V D} [Shifted L]
@@ -153,7 +151,7 @@ local notation "pP" m:arg n:arg => p.pairInk r X (dual (I := I) m n)
 include hw hr hp
 
 section
-omit [Chart.FreeTheory] [F.Here] [Shifted L] [Φ.Optimal]
+omit [F.Here] [Shifted L] [Φ.Optimal]
 
 lemma showU (m : Dial G ι) : Display Q (uc (m.val U)) (uD m) ∧
     (m.IsH → Packed Q (uc (m.val U)) (uD m) (uP m)) :=
@@ -165,7 +163,7 @@ lemma showP (m n : Dial G ι) : Display (Q * Q) (pc (m.val U) (n.val U)) (pD m n
   let h := hp.pair_display hr hw.law (dual (I := I) m n) (dual_probe m n)
   ⟨h.1, fun hm hn => h.2 (dual_h m n hm hn)⟩
 
-omit hw [ChartTheory] [D.Linear KB] [DecidableEq I] [Nonempty I] in
+omit hw [D.Linear KB] [DecidableEq I] [Nonempty I] in
 lemma pairs (m n : Dial G ι) :
     Pairs Q Q box (uD m) (uD n) (pD m n) := by
   have := hp.pairs hr (dual (I := I) m n)
@@ -173,7 +171,7 @@ lemma pairs (m n : Dial G ι) :
     show dual (I := I) m n ∘ Sum.inr = unary n from rfl] at this
   exact this
 
-omit hw hp [ChartTheory] [D.Linear KB] [DecidableEq I] [Nonempty I] in
+omit hw hp [D.Linear KB] [DecidableEq I] [Nonempty I] in
 lemma packPairs (m n : Dial G ι) :
     PackPairs Q Q box (uP m) (uP n) (pP m n) := by
   have := Works.packPairs (p := p) hr (dual (I := I) m n)

@@ -148,12 +148,6 @@ lemma On.perm {f : E.Ω → A} (h : On s f) (π : E.Perm) :
   obtain ⟨c,g,w,u⟩ := h
   exact ⟨_,g.perm _,w.perm _,π.uses _ u⟩
 
-lemma Based.perm {P : Flow.Ports} {T : Test P E.Ω} (h : Based s T) (π : E.Perm) :
-    Based (π.root '' s) (T.pull π.act) := by
-  intro r m
-  obtain ⟨_,t,rfl⟩ := Test.mem_pull.mp m
-  exact (h _ t).perm _
-
 lemma Perm.tendsto_chart (π : E.Perm) : Tendsto π.chart E.charts E.charts := by
   let C := {c : E.Chart // c.Sound}
   let F (c : C) : C := ⟨_,c.2.perm π⟩

@@ -38,9 +38,6 @@ def atPoint (x : Y ⟶ M) : Y ⟶ X := x.pair (𝟙 _)
 @[simp] lemma atPoint_fst (x : Y ⟶ M) :
     atPoint x ≫ fst _ _ = x := rfl
 
-@[simp] lemma atPoint_snd (x : Y ⟶ M) :
-    atPoint x ≫ snd _ _ = 𝟙 _ := rfl
-
 @[simp] lemma atPoint_snd_assoc {Z} (x : Y ⟶ M) (f : Y ⟶ Z) :
     atPoint x ≫ snd _ _ ≫ f = f := rfl
 

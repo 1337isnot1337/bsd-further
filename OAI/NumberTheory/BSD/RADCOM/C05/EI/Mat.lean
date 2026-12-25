@@ -66,8 +66,6 @@ theorem add_apply (A C : Form v) (i : B) : (A + C) i = A i + C i := rfl
 @[simp]
 theorem sub_apply (A C : Form v) (i : B) : (A - C) i = A i - C i := rfl
 @[simp]
-theorem neg_apply (A : Form v) (i : B) : (-A) i = -(A i) := rfl
-@[simp]
 theorem smul_apply (c : ℝ) (A : Form v) (i : B) : (c • A) i = c • A i := rfl
 
 instance : AddCommGroup (Form v) :=
@@ -91,9 +89,6 @@ def proj (v : Dims B) (i : B) : Form v →ₗ[ℝ] SymMat (v i) where
   toFun A := A i
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-
-@[simp]
-theorem proj_apply (A : Form v) (i : B) : proj v i A = A i := rfl
 
 @[simp]
 theorem sum_apply {α : Type*} (s : Finset α) (f : α → Form v) (i : B)
@@ -217,10 +212,6 @@ end Form
 structure Probe (v : Dims B) where
   idx : B
   vec : v idx → ℝ
-
-instance : Nonempty (Probe v) := by
-  obtain ⟨i⟩ := (inferInstance : Nonempty B)
-  exact ⟨⟨i, 0⟩⟩
 
 namespace Probe
 

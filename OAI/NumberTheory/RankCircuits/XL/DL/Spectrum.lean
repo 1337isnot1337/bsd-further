@@ -52,8 +52,7 @@ theorem D_pow (S : Strings q) : N.r S.D ^ n q = 1 := by
   rw [← map_pow,S.D_pow,map_one]
 
 theorem B_pow (S : Strings q) : N.r S.B ^ m q = 1 := by
-  obtain ⟨s,e⟩ := S.B_pow
-  rw [← map_pow,e,N.plain]
+  rw [← map_pow, S.B_pow, N.plain]
 
 
 theorem D_symm (S : Strings q) : Mirrors (N.r S.D) (n q) := by
@@ -62,10 +61,9 @@ theorem D_symm (S : Strings q) : Mirrors (N.r S.D) (n q) := by
   exact N.central.symm_pow (S.D_pow.trans (map_one scalar).symm) hi
 
 theorem B_symm (S : Strings q) : Mirrors (N.r S.B) (m q) := by
-  obtain ⟨s,e⟩ := S.B_pow
   intro i hi
-  rw [← map_pow,← map_pow]
-  exact N.central.symm_pow e hi
+  rw [← map_pow, ← map_pow]
+  exact N.central.symm_pow S.B_pow hi
 
 def e : End K N.V := (q.val : K)⁻¹ • whistle N.r
 

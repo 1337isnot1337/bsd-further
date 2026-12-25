@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.ShadowLimit
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Link
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Lift
 import OAI.NumberTheory.BSD.RADCOM.C11.World.FlatAmp
@@ -35,7 +35,7 @@ variable
 variable [∀ i, (X i).Here]
 
 theorem existsPadFlat
-    [∀ i, FreeUl (S i)] [Pack.Theory.{v}] [FlatFamily F K L N]
+    [∀ i, FreeUl (S i)] [FlatFamily F K L N]
     (hv : ∀ i, (r i).Valid (l.src i)) (hf : Flat ν r l r')
     (hp : ∀ i, (p i).Works (r i) (M i) (l.src i) (R i))
     : ∃ (s : L.g.UPLink) (p' : Pad G F N P),
@@ -113,7 +113,7 @@ theorem shadowFlat
 
 /-- The flattened realization inherits padding from the stage realizations. -/
 public theorem padded
-    [FreeUl U] [∀ i, FreeUl (S i)] [Pack.Theory.{v}] [FlatTheory.{u, v, v}]
+    [FreeUl U] [∀ i, FreeUl (S i)]
     {M' : Rig F N Φ} (hm : Rig.Flat ν M M')
     (hv : ∀ i, (r i).Valid (l.src i)) (hv' : r'.Valid l.tgt) (hf : Flat ν r l r')
     {R' : Distinguish l.tgt}

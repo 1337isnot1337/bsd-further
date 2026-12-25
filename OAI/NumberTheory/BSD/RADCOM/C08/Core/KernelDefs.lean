@@ -58,17 +58,5 @@ def map (B : W.C.Ob) (f : W.G.Arr) : Kernel W G where
 /-- Tagged copy of a tape. -/
 def tag [W.Strict] (r : ℝ) : Kernel W G := T.map (T.obj.tag r) ((W.η.ob T.obj).enter r)
 
-section
-variable [W.Strict] (r : ℝ)
-@[simp]
-theorem tag_obj : (T.tag r).obj = T.obj.tag r := rfl
-@[simp]
-theorem tag_ker (P) : (T.tag r).ker P = ((W.η.ob T.obj).enter r).map (T.ker P) := rfl
-@[simp]
-theorem tag_width : (T.tag r).width = T.width := rfl
-@[simp]
-theorem tag_ρ : (T.tag r).ρ = T.ρ := rfl
-end
-
 end Kernel
 end OAI.NumberTheory.BSD.RADCOM

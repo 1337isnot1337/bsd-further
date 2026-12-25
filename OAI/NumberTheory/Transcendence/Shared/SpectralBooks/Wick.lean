@@ -36,32 +36,40 @@ def normal (k : Type*) [CommRing k] [Algebra k E] (C A : α → E) : List α →
   | [] => 1
   | f :: r => C f * normal k C A r + (-1 : k) ^ r.length • (normal k C A r * A f)
 
-private def contractions (C A : α → E) (κ : α → α → k) (x : α) (r : List α) : E :=
-  ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val)
+/--
+Contract a scalar `φ` against each position of `l` in turn. The summand at
+position `i` has sign `(-1) ^ i` and evaluates `F` on the word with that field erased.
+-/
+private def contractAt (φ : α → k) (l : List α) (F : List α → E) : E :=
+  ∑ i : Fin l.length, ((-1 : k)^i.val * φ l[i.val]) • F (l.eraseIdx i.val)
 
-private theorem contractions_cons (C A : α → E) (κ : α → α → k) (x f : α) (r : List α)
-    : contractions C A κ x (f :: r)
-      = κ x f • normal k C A r - C f * contractions C A κ x r
-        + (-1 : k) ^ r.length • (contractions C A κ x r * A f) := by
-  classical
-  unfold contractions
+private lemma contractAt_cons (φ : α → k) (x : α) (l : List α) (F : List α → E) :
+    contractAt φ (x :: l) F =
+      φ x • F l - contractAt φ l (fun u => F (x :: u)) := by
+  unfold contractAt
   simp only [List.length_cons]
   rw [Fin.sum_univ_succ]
-  simp only [Fin.val_zero, pow_zero, one_mul, List.getElem_cons_zero, List.eraseIdx_zero,
-    Fin.val_succ, List.getElem_cons_succ, List.eraseIdx_cons_succ, normal, Finset.mul_sum,
-    Finset.sum_mul, Finset.smul_sum, ← Finset.sum_neg_distrib, sub_eq_add_neg, add_assoc,
-    ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro j _
-  have hlen : (r.eraseIdx j.val).length + 1 = r.length := by
-    have hj := j.isLt
-    rw [List.length_eraseIdx_of_lt j.isLt]
+  simp [pow_succ, sub_eq_add_neg, Finset.sum_neg_distrib]
+
+private lemma sign_erase (l : List α) (i : Fin l.length) :
+    (-1 : k)^(l.eraseIdx i.val).length = -((-1 : k)^l.length) := by
+  have h : (l.eraseIdx i.val).length + 1 = l.length := by
+    have := i.isLt
+    rw [List.length_eraseIdx_of_lt i.isLt]
     omega
-  have hsign : (-1 : k) ^ r.length = -((-1 : k) ^ (r.eraseIdx j.val).length) := by
-    conv_lhs => rw [← hlen, pow_succ]
-    simp
-  simp [hsign, pow_succ, smul_add, smul_smul, mul_comm, mul_left_comm]
+  conv_rhs => rw [← h, pow_succ]
+  simp
+
+/-- Contracting against a word whose head is a normal-ordered field. -/
+private theorem contractAt_normal_cons (C A : α → E) (φ : α → k) (f : α) (r : List α)
+    : contractAt φ (f :: r) (normal k C A)
+      = φ f • normal k C A r - C f * contractAt φ r (normal k C A)
+        + (-1 : k) ^ r.length • (contractAt φ r (normal k C A) * A f) := by
+  rw [contractAt_cons]
+  simp only [contractAt, normal, sign_erase, smul_add, neg_smul, smul_neg, Finset.sum_add_distrib,
+    Finset.sum_neg_distrib, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum, mul_smul_comm,
+    smul_mul_assoc, smul_comm ((-1 : k) ^ r.length)]
+  abel
 
 /--
 The one-annihilator Wick identity. The summand with index `j` contracts
@@ -74,13 +82,13 @@ theorem ann_mul_normal
       = (-1 : k) ^ r.length • (normal k C A r * A x)
         + ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) :=
   by
-    change _ = _ + contractions C A κ x r
+    change _ = _ + contractAt (κ x) r (normal k C A)
     induction r with
-    | nil => simp [normal, contractions]
+    | nil => simp [normal, contractAt]
     | cons f r ih =>
       have hc := eq_sub_of_add_eq (hac x f)
       have ha := eq_neg_of_add_eq_zero_left (haa x f)
-      rw [contractions_cons, normal, List.length_cons, pow_succ]
+      rw [contractAt_normal_cons, normal, List.length_cons, pow_succ]
       simp only [mul_neg, mul_one, neg_smul, mul_add, mul_smul_comm, ← mul_assoc (A x), hc, sub_mul,
         mul_assoc (C f), ih, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, add_mul,
         smul_add, mul_assoc, ha, mul_neg, smul_neg]
@@ -248,31 +256,11 @@ commute, while the unpaired heads anticommute inside the normal product.
 
 variable {k}
 
-private def contractAt (φ : α → k) (l : List α) (F : List α → E) : E :=
-  ∑ i : Fin l.length, ((-1 : k)^i.val * φ l[i.val]) • F (l.eraseIdx i.val)
-
-private lemma contractAt_cons (φ : α → k) (x : α) (l : List α) (F : List α → E) :
-    contractAt φ (x :: l) F =
-      φ x • F l - contractAt φ l (fun u => F (x :: u)) := by
-  unfold contractAt
-  simp only [List.length_cons]
-  rw [Fin.sum_univ_succ]
-  simp [pow_succ, sub_eq_add_neg, Finset.sum_neg_distrib]
-
 private lemma contractAt_sub (φ : α → k) (l : List α) (c : k) (F G : List α → E) :
     contractAt φ l (fun u => c • (F u - G u)) =
       c • (contractAt φ l F - contractAt φ l G) := by
   simp only [contractAt, ← Finset.sum_sub_distrib, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [smul_comm, smul_sub (_ * _)]
-
-private lemma sign_erase (l : List α) (i : Fin l.length) :
-    (-1 : k)^(l.eraseIdx i.val).length = -((-1 : k)^l.length) := by
-  have h : (l.eraseIdx i.val).length + 1 = l.length := by
-    have := i.isLt
-    rw [List.length_eraseIdx_of_lt i.isLt]
-    omega
-  conv_rhs => rw [← h, pow_succ]
-  simp
 
 private def expansion (κ : α → α → k) (p l r : List α) : E :=
   wickSum κ (fun w => normal k C A (p ++ w)) l r

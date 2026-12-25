@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Glissando
 
 
 open NSA Growth Square HX HX.Obj Igneous VF Pas Tally
-set_option synthInstance.maxSize 4096
 
 section
 variable {G : Scale}

@@ -44,7 +44,7 @@ theorem VR_switch (p : I → PProbe) {xs x} (h : c.VR (fun j => .H (p j)) xs x)
   rw [funext hs, DV, he]
   exact h
 
-variable [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U] [FreeUl (jointU u U)]
+variable [FreeUl u] [FreeUl U] [FreeUl (jointU u U)]
 
 theorem out_between
     {as' a bs' d x} (ha : c.VR m as' a) (hd : c.VR m bs' d) (hle : as' ≤ bs') (ho : s.r.Out c.A x)

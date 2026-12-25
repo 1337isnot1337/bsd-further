@@ -9,15 +9,12 @@ public import OAI.NumberTheory.RankCircuits.WFlags.Reserve
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
 namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth HX HX.Obj Square
-
-set_option synthInstance.maxSize 4096
 
 namespace Square.Curve.Bundle
 

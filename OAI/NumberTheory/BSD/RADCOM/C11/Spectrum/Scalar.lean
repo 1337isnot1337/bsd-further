@@ -68,8 +68,6 @@ private theorem pos_realization
 
 /-! ## Interval scene -/
 
-variable [Energy.GradedEI.{1}]
-
 private theorem comap_flat (h : D.Centered) {x y} (hx : D.Flat x) (hy : D.Flat y) (le : x ≤ y)
     : (D.sub hy.toInvariant).Flat ((D.W.incl y).comap x) := by
   have g := hy.toInvariant.sub 1 Form.pd_one.nonneg
@@ -165,7 +163,6 @@ private theorem mono (h : D.Centered) {x y : D.W.Lat} (hx : D.Flat x) (hy : D.Fl
   rw [t.eq (x := z) hy]
   exact Flat.scalar_nonneg l a (x := e z) ((t.iff z).mp hy)
 
-omit [Energy.GradedEI.{1}] in
 private theorem full (h : D.Centered) (f : ℝ → ℝ) (i) (hf : ∀ r, f r = Split.sign i * r)
     : ((D.scalar l a).map f).Full := by
   let B := BiDir.std

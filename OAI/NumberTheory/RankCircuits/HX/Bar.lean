@@ -23,8 +23,6 @@ def Sub.depth (U : X.Sub) (t : G.R) := U.dim - (U.roll t).dim
 /-- Self-depth: colength of roll. -/
 def depth (X : C.Obj) (t : G.R) := X.dim - (X.rollIm t).dim
 
-@[legal] theorem legal_depth : Legal (@depth G kx C _) := by unfold depth; legal
-
 theorem Sub.depth_top (t : G.R) : (⊤ : X.Sub).depth t = X.depth t := rfl
 
 theorem Sub.depth_ker (U : X.Sub) (t : G.R) :

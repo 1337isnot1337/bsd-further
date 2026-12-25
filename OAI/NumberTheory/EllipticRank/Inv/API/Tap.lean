@@ -16,9 +16,6 @@ variable {P : Ports} {c d : Ctx α} {X Y : Type}
 @[implicit_reducible]
 def Ctx.tap (c : Ctx α) (a : ℝ) (f : c.Ω → X) : Block α P := (Tape.tap c a f).block
 
-@[slot_simp]
-theorem Ctx.slots_tap (a : ℝ) (f : c.Ω → X) : (c.tap (P := P) a f).slots = c.toSlotList := rfl
-
 namespace Block.Same
 
 /-- Equivalent taps via matching fibers. -/

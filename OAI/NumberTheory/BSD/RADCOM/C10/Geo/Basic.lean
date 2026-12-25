@@ -105,13 +105,6 @@ theorem shift_base (Z : HMat D) : (G.shift z hz).base Z = G.base (z • 1 + Z) :
 theorem shift_cov (Z : HMat D) : (G.shift z hz).cov Z = G.cov (z • 1 + Z) := by
   funext ω; rw [cov, cov, shift_base]; rfl
 
-variable {G} {H : Geo Ω a}
-
-/-- Shift endpoints of an extension of geometry. -/
-def Ext.shift (e : Ext G H) : Ext (G.shift z hz) (H.shift z hz) where
-  __ := e
-  X_eq := e.base_eq _
-
 end Shift
 
 section Reprobe

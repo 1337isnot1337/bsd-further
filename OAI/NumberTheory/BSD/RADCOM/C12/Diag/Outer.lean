@@ -57,11 +57,6 @@ structure Outer (F : W.Strong V) (L : Joint U V D) extends OuterData F L where
   link_realize (l) : link (realize l) = l
   same {P Q : Pack F L} : P.NL → Q.NL → link P = link Q → P.Same Q
 
-class OuterTheorem : Prop where
-  exists_outer [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
-    {W V D : Coh} [W.Here] [V.Here] [D.Here]
-    (F : W.Strong V) (L : Joint U V D) : Nonempty (Outer F L)
-
 namespace Outer
 
 variable (o : Outer F L)

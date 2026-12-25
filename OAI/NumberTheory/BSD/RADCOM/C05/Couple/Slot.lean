@@ -46,8 +46,6 @@ instance : Zero (Slot k) := ⟨⟨0, 0, ∅, 0, .zero⟩⟩
 instance : Add (Slot k) := ⟨fun L R => ⟨_, _, _, _, L.valid.add R.valid⟩⟩
 
 @[simp]
-theorem shape_zero : (0 : Slot k).shape = 0 := rfl
-@[simp]
 theorem pair_zero : (0 : Slot k).pair = 0 := rfl
 @[simp]
 theorem anchor_zero : (0 : Slot k).anchor = ∅ := rfl

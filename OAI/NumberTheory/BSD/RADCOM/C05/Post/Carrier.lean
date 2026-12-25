@@ -45,12 +45,6 @@ theorem freeze_coeff : (l.freeze F H).coeff = l.coeff := rfl
 theorem freeze_face : (l.freeze F H).face = l.face ∪ F := rfl
 @[simp]
 theorem freeze_offset : (l.freeze F H).offset = l.offset + H := rfl
-@[simp]
-theorem shift_coeff : (l.shift H).coeff = l.coeff := rfl
-@[simp]
-theorem shift_face : (l.shift H).face = l.face := rfl
-@[simp]
-theorem shift_offset : (l.shift H).offset = l.offset + H := rfl
 
 @[simp]
 theorem freeze_empty : l.freeze ∅ H = l.shift H := by simp [freeze, shift]
@@ -110,18 +104,9 @@ variable (c d : Carrier C) (l : Lane C) (f : ι → Lane C)
 variable (F G : Face) (H K : HMat ℕ) (k : Kinds) (s : Finset ℕ)
 
 @[simp]
-theorem lane_single : l.single.lane = fun _ => l := rfl
-@[simp]
-theorem lane_family : (family f).lane = f := rfl
-@[simp]
-theorem lane_plus : (c ⊞ d).lane = Sum.elim c.lane d.lane := rfl
-@[simp]
 theorem lane_freeze : (c.freeze F H).lane = fun i => (c.lane i).freeze F H := rfl
 @[simp]
 theorem lane_shift : (c.shift H).lane = fun i => (c.lane i).shift H := rfl
-
-@[simp]
-theorem support_family : (family f).Support k s ↔ ∀ i, (f i).Support k s := Iff.rfl
 
 @[simp]
 theorem support_plus : (c ⊞ d).Support k s ↔ c.Support k s ∧ d.Support k s := Sum.forall
@@ -144,9 +129,6 @@ theorem freeze_empty : c.freeze ∅ H = c.shift H := by simp [freeze, shift]
 
 @[simp]
 theorem shift_zero : c.shift 0 = c := by simp [shift, relane_id]
-
-theorem freeze_freeze : (c.freeze F H).freeze G K = c.freeze (F ∪ G) (H + K) := by
-  simp [freeze, relane_relane, Lane.freeze_freeze]
 
 theorem shift_shift : (c.shift H).shift K = c.shift (H + K) := by
   simp [shift, relane_relane, Lane.shift_shift]

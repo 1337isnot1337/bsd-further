@@ -17,7 +17,6 @@ open NSA
 variable {G : Scale} {kx : Sig G} {C : HX G kx} [C.Rolls] {s : Obs G}
 variable {A B : kx.Wire} {X Y : C.Obj} {t u : G.R}
 
-
 namespace Obj.Sub
 
 variable {U V : X.Sub}
@@ -59,15 +58,11 @@ theorem back_sup_roll (t : G.R) : (U ⊔ V.roll t).back t = U.back t ⊔ V := by
 
 theorem roll_nonpos (h : t ≤ 0) : U.roll t = U := by
   ext; simp [hx_mem,El.roll_nonpos _ h]
-theorem back_nonpos (h : t ≤ 0) : U.back t = U := by
-  ext; simp [El.roll_nonpos _ h]
 @[simp] theorem roll_zero : U.roll 0 = U := U.roll_nonpos le_rfl
-@[simp] theorem back_zero : U.back 0 = U := U.back_nonpos le_rfl
 
 theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
     (U.roll t).roll u = U.roll (t+u) := by
   ext; simp [hx_mem,El.roll_roll _ ht hu]
-
 
 theorem roll_anti (h : t ≤ u) : U.roll u ≤ U.roll t := by
   rcases le_total t 0 with ht|ht
@@ -78,7 +73,6 @@ theorem roll_anti (h : t ≤ u) : U.roll u ≤ U.roll t := by
 theorem leak_roll_le (t : G.R) : (U.roll t).leak (V.roll t) ≤ U.leak V := by
   rw [leak_roll]
   exact leak_anti_right _ (roll_le.mp le_rfl)
-
 
 end Obj.Sub
 
@@ -120,7 +114,6 @@ end Sub
 
 end Obj
 
-
 theorem Descends.hom_roll {f : kx.Arr X.wire Y.wire} (h : Descends X Y f)
     (x : X.El s) (t : G.R) :
     h.hom (x.roll t) = (h.hom x).roll t := by
@@ -153,7 +146,6 @@ open Obj
 theorem image_roll (f : X ⟶ₕ Y) (U : X.Sub) (t : G.R) :
     f.image (U.roll t) = (f.image U).roll t := by
   ext; simp [hx_mem]
-
 
 theorem preimage_back (f : X ⟶ₕ Y) (V : Y.Sub) (t : G.R) :
     f.preimage (V.back t) = (f.preimage V).back t := by

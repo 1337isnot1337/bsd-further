@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Foil
 # Price at one index: an interaction of two pieces
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

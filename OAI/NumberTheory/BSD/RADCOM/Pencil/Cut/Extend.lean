@@ -210,54 +210,12 @@ lemma RawFlatCut.closeCut (h : (F.over D).RawFlatCut X) (hf : F.Lex)
     (F.over (hull F.supp D)).FlatCut (F.closeCut D X) :=
   (extend_aux hf hD hg h.toRawLexCut).2 h
 
-lemma RawLex.rawLexCut_iff (hf : F.RawLex) (hx : F.Stable X) :
-    F.RawLexCut X ↔ (F.sub X).RawLex := by
-  refine ⟨fun h => h.sub hf, fun h => { hx with axes := ?_ }⟩
-  exact h.exists_lex.mono subset_rfl subset_rfl hf.toGrid fun hu hv hw ho hd hp he =>
-    (hx.sub_lexAt_iff hu hv hw hp (hf.lexAt hu hv hw ho hd hp)).mp he
-
 lemma RawLex.rawFlatCut_iff (hf : F.RawLex) (hx : F.Stable X) :
     F.RawFlatCut X ↔ (F.sub X).RawEx := by
   refine ⟨fun h => h.sub hf, fun h => { hx with axes := ?_ }⟩
   exact h.exists_ex.mono subset_rfl subset_rfl hf.toGrid fun hu hv hw ho hd hp he =>
     ⟨(hx.sub_lexAt_iff hu hv hw hp (hf.lexAt hu hv hw ho hd hp)).mp he.lexAt,
       (hx.sub_epi_iff hv hw hp).mp he.epi⟩
-
-private lemma extend_fill_aux (hf : F.RawLex) (hx : F.RawLexCut X) :
-    let Y := F.fill.closeCut F.dom X
-    Set.EqOn Y X F.dom ∧ F.fill.LexCut Y ∧ (F.RawFlatCut X → F.up.FlatCut Y) := by
-  have hd : F.dom ⊆ F.fill.dom := hf.subset_all
-  let G := F.fill.over F.dom
-  have e : G.EqOn F G.dom := ⟨hf.fill_eqOn.obj, hf.fill_eqOn.map⟩
-  have hg : G.RawLex := e.rawLex_congr hf rfl rfl
-  have h : G.Stable X := hx.toStable.change (fun _ hu => hu) e.symm
-  have es : (G.sub X).EqOn (F.sub X) (G.sub X).dom := e.sub (fun _ _ => rfl)
-  have hl := (hg.rawLexCut_iff h).mpr (es.rawLex_congr (hx.sub hf) rfl rfl)
-  obtain ⟨hl',hf'⟩ := extend_aux hf.fill_lex hd hf.toGrid hl
-  exact ⟨fun _ => Stable.closeCut_apply h hf.fill_lex.toAct hd, hl',
-    fun hx' => hf' ((hg.rawFlatCut_iff h).mpr (es.rawEx_congr (hx'.sub hf) rfl rfl))⟩
-
-lemma RawLexCut.closeCut_eq (h : F.RawLexCut X) (hf : F.RawLex) :
-    Set.EqOn (F.fill.closeCut F.dom X) X F.dom :=
-  (extend_fill_aux hf h).1
-
-lemma RawLexCut.closeCut_fill (h : F.RawLexCut X) (hf : F.RawLex) :
-    F.fill.LexCut (F.fill.closeCut F.dom X) :=
-  (extend_fill_aux hf h).2.1
-
-lemma RawFlatCut.closeCut_up (h : F.RawFlatCut X) (hf : F.RawLex) :
-    F.up.FlatCut (F.up.closeCut F.dom X) :=
-  (extend_fill_aux hf h.toRawLexCut).2.2 h
-
-/-- The raw pencil test suffices on a grid. -/
-lemma RawLexCut.lexCut (h : F.RawLexCut X) (hf : F.RawLex) :
-    F.LexCut X :=
-  ((h.closeCut_fill hf).change hf.subset_all hf.fill_eqOn).congr (h.closeCut_eq hf)
-
-/-- The raw pencil test suffices on a grid. -/
-lemma RawFlatCut.flatCut (h : F.RawFlatCut X) (hf : F.RawLex) :
-    F.FlatCut X :=
-  ((h.closeCut_up hf).change hf.subset_up hf.up_eqOn).congr (h.toRawLexCut.closeCut_eq hf)
 
 /-- For a lex cut, flatness on the hull of a grid can be tested
 on the grid. -/

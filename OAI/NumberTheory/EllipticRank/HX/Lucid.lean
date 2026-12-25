@@ -47,14 +47,6 @@ def raw (x : X.El s) : C.Pin s X.wire :=
 @[simp] theorem raw_num (x : X.El s) : x.raw ∈ₕ X.num := by
   induction x using El.ind; assumption
 
-@[simp] theorem view_raw (x : X.El s) : X.view _ x.raw_num = x := by
-  induction x using El.ind; rfl
-
-@[legal] theorem legal_raw : Legal (@raw G kx C s) := by
-  legal_intro I X hX l hl x hx
-  obtain ⟨p,hp,h,rfl⟩ := plot_el hx
-  exact hp
-
 @[simp] theorem raw_inj {x y : X.El s} : x.raw = y.raw ↔ x = y := by
   induction x using El.ind; induction y using El.ind; simp [Lucid.den,sub_eq_zero]
 
@@ -94,8 +86,6 @@ def subzone (U : C.Zone X.wire) : X.Sub :=
   ⟨U,by rw [Lucid.den]; exact bot_le,Whole.le X U⟩
 
 @[legal] theorem legal_subzone : Legal (@subzone G kx C) := by unfold subzone; legal
-
-@[simp] theorem zone_subzone (U) : (X.subzone U).zone = U := rfl
 
 @[simp] theorem dim_subzone (U) : (X.subzone U).dim = U.dim := Sub.dim_zone _
 

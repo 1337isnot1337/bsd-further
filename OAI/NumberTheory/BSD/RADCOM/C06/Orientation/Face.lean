@@ -40,7 +40,6 @@ def rv : Face := ⟨e.b, e.a, e.ne.symm⟩
 /-- Diagonal width. -/
 def diag (x y : ℝ) : HMat ℕ := x • HMat.diagId {e.a} + y • HMat.diagId {e.b}
 
-@[simp] lemma shape_src : e.shape.src = color e.a := rfl
 @[simp] lemma shape_tgt : e.shape.tgt = color e.b := rfl
 
 @[simp] lemma rv_a : e.rv.a = e.b := rfl

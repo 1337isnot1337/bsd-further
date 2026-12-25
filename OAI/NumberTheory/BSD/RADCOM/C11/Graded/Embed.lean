@@ -27,9 +27,6 @@ def embed (W : hf.fchain.Gr) : Iic f.gr.full :=
 def pullGr (V : C.Cut) : hf.fchain.Gr :=
   WProd.mk fun i => ⟨⟨f.pull i V, hf.pull_le ..⟩, f.lo_le_pull .., f.pull_le_hi ..⟩
 
-@[simp]
-theorem coe_pullGr (V : C.Cut) (i : γ) : (hf.pullGr V i).val.val = f.pull i V := rfl
-
 variable (W : hf.fchain.Gr)
 
 theorem lo_le_val (i : γ) : f.lo i ≤ (W i).val.val := (W i).property.1

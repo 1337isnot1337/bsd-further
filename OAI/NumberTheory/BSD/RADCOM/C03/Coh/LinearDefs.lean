@@ -39,18 +39,6 @@ attribute [instance] Tower.c Tower.g
 
 variable [W.Linear L]
 
-@[instance_reducible]
-def restrictLinear : W.Linear K :=
-  let := W.C.restrictLinear K L
-  let := W.G.restrictLinear K L
-  let := W.C.tower_restrictLinear K L
-  let := W.G.tower_restrictLinear K L
-  {
-    c_compatible := Sheet.Tower.compatible _ _ L
-    g_compatible := Sheet.Tower.compatible _ _ L
-    η_linear := Sheet.Tower.mapLinear _ L _
-  }
-
 variable {W} {V : Coh} [W.Strict] [V.Strict]
 
 class Map.Linear (F : Map W V) (k : Type*) [Field k] [W.Linear k] [V.Linear k] : Prop where

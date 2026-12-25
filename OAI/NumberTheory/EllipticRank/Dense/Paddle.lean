@@ -9,10 +9,8 @@ public import OAI.NumberTheory.EllipticRank.Dense.GridOps
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Dense Obj
-set_option synthInstance.maxSize 4096
 
 namespace Params
 variable (z : Params)

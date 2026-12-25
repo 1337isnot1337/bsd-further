@@ -83,8 +83,6 @@ variable (t : Tube V W)
 
 def symm : Tube W V := ⟨t.toTrack.symm,t.backward,t.forward,t.pays',t.pays⟩
 
-@[simp] theorem symm_symm : t.symm.symm = t := rfl
-
 theorem exists_issue (x : V.Pt) :
     ∃ r : V.Pt × W.Pt × g.R, t.Best x r.1 r.2.1 r.2.2 :=
   let ⟨_,_,_,h⟩ := t.forward.exists_best x; ⟨(_,_,_),h⟩
@@ -161,7 +159,6 @@ def ship (x : V.Pt) := (t.issue x).2.1
   · intro J r; exact ht.1.2 J r (by is_internal)
 
 @[legal] theorem legal_ship : Legal (@ship _ A B) := by unfold ship; legal
-
 
 variable (x z : V.Pt)
 

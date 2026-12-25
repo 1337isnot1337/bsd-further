@@ -17,7 +17,6 @@ height increment. This proves insertion bounds; the quote is then exact
 by a saturation argument.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 

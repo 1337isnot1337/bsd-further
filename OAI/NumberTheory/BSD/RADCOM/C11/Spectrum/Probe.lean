@@ -49,13 +49,6 @@ def probeVec (x : QCol I) (z : Fin 2 → ℤ) (ij : I × Fin 2) : ℝ := z ij.2 
 
 def colProbe (x : QCol I) (z : Fin 2 → ℤ) : I → PProbe := PProbe.arr (probePhase x) (probeVec x z)
 
-@[simp]
-lemma colProbe_qs (x : QCol I) (z) :
-    PProbe.qs (colProbe x z) = probePhase x := rfl
-@[simp]
-lemma colProbe_xs (x : QCol I) (z) :
-    PProbe.xs (colProbe x z) = probeVec x z := rfl
-
 lemma probeVec_bothDir (x : QCol I) :
     probeVec x bothDir = probeVec x fstDir + probeVec x sndDir := by
   funext ij; simp [probeVec, bothDir_eq, add_mul]

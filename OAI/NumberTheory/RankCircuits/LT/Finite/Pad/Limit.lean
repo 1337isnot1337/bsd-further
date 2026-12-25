@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Pin
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.LT
 open XL Auto

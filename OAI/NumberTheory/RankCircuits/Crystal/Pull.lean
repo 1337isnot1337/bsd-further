@@ -54,13 +54,6 @@ theorem Fr.pull (hf : S.Fr d f) (h : S.Pull d k T e) : T.Fr e (f ∘ k) :=
 
 variable {n : ℕ}
 
-theorem Pack.near {b g} (hf : (S.soft n).Pack d b f) (h : ∀ x, p.Same n (g x) (f x))
-    : (S.soft n).Pack d b g :=
-  ⟨hf.1, hf.2.1, hf.2.2.near (fun x => (hf.2.1.valid x).same (h x))⟩
-
-theorem Pack.soft {b} (hf : S.Pack d b f) : (S.soft n).Pack d b f :=
-  ⟨hf.1, hf.2.1.soft, hf.2.2.soft⟩
-
 theorem Pull.soft_in (h : S.Pull d k (T.soft n) e) : (S.soft n).Pull d k (T.soft n) e := by
   obtain ⟨b, h⟩ := h
   refine ⟨b, fun hf => ?_⟩

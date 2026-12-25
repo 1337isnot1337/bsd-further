@@ -5,20 +5,19 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Installer
 public import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Main
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Step
+public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Real
+public import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Main
+public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Provide
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Net
-public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Real
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Seal
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Neutral
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
-public import OAI.NumberTheory.BSD.RADCOM.C11.GradeStep.Main
-public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Provider
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -33,11 +32,8 @@ private theorem validCenter
   ei q A := by simpa [Energy.Euler.amp, Energy.Euler.word] using hv.ei q A
 
 theorem stage
-    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [UPTheory]
-    [PadTheory.{1}] [Deg.MatrixLimitService.{0}] [Energy.GradedEI.{1}] [Clearance]
-    [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FrameBridge.Extraction.{1}]
-    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts]
-    [BareTheory.{1}] [Coh.ChartTheory] [Chart.FreeTheory] [TensorPressureTheory]
+    [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [UPTheory] [PadTheory.{1}]
+    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts] [TensorPressureTheory]
     : Stage where
   realize
       _ {_}

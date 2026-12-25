@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Cal
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Basic
@@ -24,7 +24,6 @@ open Diag
 
 section
 open Arr
-variable [Coh.ChartTheory]
 variable {D : Coh} [D.Strict]
 
 theorem retract_neutral {A B : D.C.Ob} {i r : D.G.Arr}
@@ -175,7 +174,7 @@ theorem packs_valid
   ⟩
 
 theorem result
-    [Coh.ChartTheory] [Pack.Same.Laws F L] [Pack.Graph.Laws F L] [Pack.Isom.Laws F L]
+    [Pack.Same.Laws F L] [Pack.Graph.Laws F L] [Pack.Isom.Laws F L]
     [Rig.Ready.Laws M]
     (hn : p.Neutral k.one.base)
     : (cal p k).Valid M where
@@ -188,7 +187,6 @@ end Valid
 /-- Restrict the neutral displayed object to the successful summand and use
 the induced calibration on that summand. -/
 public theorem realize [FreeUl U] [Shifted L] [F.Here] [Φ.Optimal]
-    [Coh.ChartTheory] [BareTheory.{1}]
     {p : Palette G F L S T} {k : Chest S T a I}
     {c : ℍ → Chart S ℝ} {d : ℍ → ℍ → Chart T ℝ} {b : S.Box S T}
     (hp : p.Valid M c d b) (hk : k.Valid c d b)

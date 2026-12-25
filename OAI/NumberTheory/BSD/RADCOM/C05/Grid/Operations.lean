@@ -164,23 +164,6 @@ theorem Stacked.isGrid (h : W.Stacked (s.dom rw) Y S)
     rw [← h.total, Sheet.Stack.rk_total, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => by rw [h.part, (g i).rk hf ha]
 
-theorem IsGrid.stack (σ : C.StackShape ι) (g : ∀ i, (Y i).IsGrid s rw (n i)) :
-    (stack σ Y).IsGrid s rw (∑ i, n i) :=
-  (stack_stacked σ (fun i => (g i).typed)).isGrid g
-
-theorem Stacked.isAllGrid (h : W.Stacked (s.all rw) Y S)
-    (g : ∀ i, (Y i).IsAllGrid s rw (n i)) :
-    W.IsAllGrid s rw (∑ i, n i) where
-  toRegular := h.regular (s.all_closed rw) (fun i => (g i).toRegular)
-  cuts := h.cuts (s.all_closed rw) (fun i => (g i).cuts)
-  rk hf ha := by
-    rw [← h.total, Sheet.Stack.rk_total, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun i _ => by rw [h.part, (g i).rk hf ha]
-
-theorem IsAllGrid.stack (σ : C.StackShape ι) (g : ∀ i, (Y i).IsAllGrid s rw (n i)) :
-    (stack σ Y).IsAllGrid s rw (∑ i, n i) :=
-  (stack_stacked σ (fun i => (g i).typed)).isAllGrid g
-
 end Stack
 
 omit [T.BasicLaws] in

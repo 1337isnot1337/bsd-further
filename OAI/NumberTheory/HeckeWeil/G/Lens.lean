@@ -5,7 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.AR.Reval
 public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

@@ -50,16 +50,6 @@ theorem Hom.res (h : W.Hom D V f) (n : D.Node F) (m : D.Node G) (r : G.Refines F
     f G A ⊚ W.res F G A = V.res F G A ⊚ f F A :=
   h.comm (.res n m r a)
 
-theorem Hom.wall (h : W.Hom D V f) (n : D.Node F) :
-    (W.wall F).Hom D.toWallDom (V.wall F) (f F) where
-  on := h.on n
-  comm := h.d n
-
-theorem Iso.wall (h : W.Iso D V f) (n : D.Node F) :
-    (W.wall F).Iso D.toWallDom (V.wall F) (f F) where
-  toHom := h.toHom.wall n
-  iso := h.iso n
-
 /-! ## Hom arithmetic -/
 
 theorem Hom.congr (h : W.Hom D V f) (d : D.Closed)
@@ -194,17 +184,6 @@ theorem Stable.congr (h : W.Stable D U) (d : D.Closed)
     W.Stable D P where
   le n a := k n a ▸ h.le n a
   map s := by rw [← k s.srcF s.srcA, ← k s.tgtF (s.tgtA d)]; exact h.map s
-
-theorem Stable.full (w : W.Typed D) : W.Stable D (fun F A => (W.X F A).full) where
-  le _ _ := le_rfl
-  map s := by have := w s; wt
-
-theorem Hom.map (h : W.Hom D V f) (u : W.Stable D U) :
-    V.Stable D (fun F A => (f F A).map (U F A)) where
-  le n a := by have := h.on n a; wt
-  map s := by
-    rw [← map_comp, ← h.comm s, map_comp]
-    exact map_mono _ (u.map s)
 
 theorem Hom.comap (h : W.Hom D V f) (d : D.Closed) (w : W.Typed D) (u : V.Stable D U) :
     W.Stable D (fun F A => (f F A).comap (U F A)) where

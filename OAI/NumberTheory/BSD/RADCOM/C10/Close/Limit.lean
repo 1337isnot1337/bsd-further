@@ -20,7 +20,6 @@ therefore suffices. This gives a good cover.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet Diag Filter Topology
@@ -221,11 +220,9 @@ theorem tendsto_due
 end
 
 variable
-  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] [Pack.Theory.{0}]
-  [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
+  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
 
 include a
-omit [Pack.Theory.{0}] in
 theorem price [Nonempty C] (i) {x : QCol C} {T d} (ht : ((p.prog i).allStage C y.src).Bare 0 T x d)
     : (R.pack (allH x) y).Price (R.eval i y T) d := by
   refine (R.pack (allH x) y).closed_price.mem_of_tendsto
@@ -240,7 +237,7 @@ theorem price [Nonempty C] (i) {x : QCol C} {T d} (ht : ((p.prog i).allStage C y
       exact (B.law q).price w.row (fun ω => (hh ω).lift (travel p hi C y.src)))
     (B.const_lim (q := id) a.refine hf)).mono hg.le
 
-omit [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] [Pack.Theory.{1}] in
+omit [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] in
 theorem ticket
     [s.Law] [Nonempty C]
     (i)
@@ -277,8 +274,7 @@ theorem ticket
 end LetterLimit
 
 variable
-  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)] [Pack.Theory.{0}]
-  [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
+  [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
 
 public theorem Cover.good
     [s.Law]

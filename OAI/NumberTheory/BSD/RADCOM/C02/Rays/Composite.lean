@@ -13,7 +13,6 @@ any means.
 Auxiliary lemmas to assemble such pieces by finite joins.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

@@ -86,10 +86,6 @@ def Admissible (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop :=
 lemma Admissible.safe (h : Admissible E a m) {b : Bid s D} (hb : b ∈ m) : E.Safe a b := by
   simpa using h [b] (by simpa)
 
-lemma Admissible.mono {n : Set (Bid s D)} (sub : n ⊆ m)
-    (h : Admissible E a m) : Admissible E a n :=
-  fun l hl => h l (fun b hb => sub (hl b hb))
-
 lemma admissible_range {ι : Type*} (f : ι → Bid s D) :
     Admissible E a (Set.range f) ↔ ∀ l : List ι, Safe E a (l.map f).prod := by
   constructor

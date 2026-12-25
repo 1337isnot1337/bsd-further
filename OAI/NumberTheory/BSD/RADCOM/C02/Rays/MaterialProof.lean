@@ -16,7 +16,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Original
 # Physical band caption and exact shear
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Witt Dusk Filter CT Fan OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil

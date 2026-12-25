@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.BasisWitness
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Visible
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Eval
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 
 /-!
@@ -44,7 +44,7 @@ lemma pass (i ρ) {u} (hu : u ∈ all {1}) :
   exact hp
 
 variable
-  [FlatTheory.{1, 1, 1}] [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
+  [FreeUl U] [FreeUl H] [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {Φ : CoreAction W G} {L : Joint U V D₀} {R₀ : Rig F L Φ} {M}
   {N : Joint (fubiniOn H (fun _ => U) Prod.mk) V D}
   (ν : Limit.Flatten Prod.mk (fun _ => V) (fun _ => L) M N) (vis : ∀ k, Visible R₀ (p.unary k))

@@ -13,7 +13,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Fam.GoodBasic
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Stack
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 import OAI.NumberTheory.BSD.RADCOM.C11.Tree.HiddenProof
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Plane
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Strong
 
@@ -102,7 +101,7 @@ private theorem states_zero (E) : states g r 0 E = g.val (r E).base := by
   rw [map_zero, g.val_eq h.isom_zero]
   exact g.val_eq (h.isom_change_line ((r E).point.lframe_spec _) (r E).point.lframe_one)
 
-variable [Energy.GradedEI.{1}] [IsFiniteMeasure μ]
+variable [IsFiniteMeasure μ]
 
 private theorem feasible (law : c.MatrixLaw) {v : SVal I} (hv : v ∈ μ.support)
     : GradesTo.Feasible (states g r 0) (states g r) (cost (fun u => (v.1 u).quad x) β) := by
@@ -139,7 +138,6 @@ end General
 
 section Piece
 
-variable [Energy.GradedEI.{1}]
 variable {S : Shell C} {c : Chart S (β.Form (I × Fin 2))} {q : S.Shapes}
 variable {A : S.F} {X : C.Ob}
 
@@ -187,7 +185,7 @@ private theorem piece
 
 end Piece
 
-variable [CodeFacts] [Energy.GradedEI.{1}] [Chart.FreeTheory]
+variable [CodeFacts]
 
 private theorem thin
     [C.Tensor] [C.Rectangle] [Nonempty I]

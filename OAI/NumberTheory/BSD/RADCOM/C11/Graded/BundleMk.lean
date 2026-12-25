@@ -106,33 +106,4 @@ theorem Valid.amp_single (hf : f.Valid) :
   inc _ := hf.over_id
   pr _ := hf.over_id
 
-namespace Bundle
-
-variable {m : ι → C.Fil γ} (hb : Bundle m f a b)
-include hb
-
-theorem prod {κ : Type*} [Finite κ]
-    {g : ι → κ → C.Fil γ} {a' b' : ι → C.Stack κ}
-    (hm : ∀ i, Bundle (g i) (m i) (a' i) (b' i)) :
-    Bundle (fun p : ι × κ => g p.1 p.2) f
-      (a.prod a' fun i => (hb.base_part i).trans (hm i).base.symm)
-      (b.prod b' fun i => (hb.gr_part i).trans (hm i).gr.symm) where
-  total := hb.total
-  valid p := (hm p.1).valid p.2
-  base := hb.base
-  gr := hb.gr
-  base_part p := (hm p.1).base_part p.2
-  gr_part p := (hm p.1).gr_part p.2
-  inc p := (hb.inc p.1).comp ((hm p.1).inc p.2)
-  pr p := ((hm p.1).pr p.2).comp (hb.pr p.1)
-
-end Bundle
-
-theorem Amp.trans {g h : C.Fil γ} {κ : Type*} [Finite κ] {a' b' : C.Stack κ}
-    (hfg : Amp f g a b) (hgh : Amp g h a' b') :
-    Amp f h
-      (a'.prod (fun _ => a) fun i => (hgh.base_part i).trans hfg.base.symm)
-      (b'.prod (fun _ => b) fun i => (hgh.gr_part i).trans hfg.gr.symm) :=
-  ⟨hgh.toBundle.prod (fun _ => hfg.toBundle), hfg.src⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Fil

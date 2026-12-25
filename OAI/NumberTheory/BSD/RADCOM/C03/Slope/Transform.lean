@@ -169,27 +169,6 @@ lemma score_le (hx : D.Opt t x) (hy : D.Reg y) :
     D.score t y ≤ D.score t x :=
   hx.2.symm ▸ h.score_le_H t hy
 
-variable [ContinuousLen L]
-
-open Filter in
-omit [LenZero L] in
-lemma usc_score {ι : Type*} {l : Filter ι} [l.NeBot] {p : ι → L} {z v : ι → ℝ}
-    (tp : Tendsto p l (𝓝 x)) (tz : Tendsto z l (𝓝 t)) (tv : Tendsto v l (𝓝 c))
-    (hp : ∀ᶠ i in l, D.Reg (p i) ∧ v i ≤ D.score (z i) (p i)) :
-    D.Reg x ∧ c ≤ D.score t x := by
-  rw [score, le_sub_iff_add_le]
-  exact h.closed.mem_of_tendsto (tp.prodMk_nhds (tv.add (tz.mul tp.len)))
-    (hp.mono fun _ ⟨a,b⟩ => ⟨a, le_sub_iff_add_le.mp b⟩)
-
-open Filter in
-lemma opt_limit {ι : Type*} {l : Filter ι} [l.NeBot] {p : ι → L} {z : ι → ℝ}
-    (tp : Tendsto p l (𝓝 x)) (tz : Tendsto z l (𝓝 t))
-    (reg : ∀ᶠ i in l, D.Reg (p i))
-    (top : Tendsto (fun i => D.score (z i) (p i)) l (𝓝 (D.H t))) :
-    D.Opt t x := by
-  obtain ⟨a,b⟩ := h.usc_score tp tz top (reg.mono fun _ r => ⟨r, le_rfl⟩)
-  exact ⟨a, (h.score_le_H t a).antisymm b⟩
-
 end Good
 
 end
@@ -260,7 +239,6 @@ lemma opt : D.Opt = E.Opt := by
   exact and_congr_right fun hx => by rw [e.score t hx]
 
 lemma hi [Nonempty L] : D.hi = E.hi := by unfold Deg.hi; rw [e.opt]
-lemma lo [Nonempty L] : D.lo = E.lo := by unfold Deg.lo; rw [e.opt]
 
 end Same
 end Deg

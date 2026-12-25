@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Digest
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ.Reader
 open _root_.OAI.NumberTheory.EllipticRank.Inv Palette OAI.NumberTheory.RankCircuits NSA
-set_option synthInstance.maxSize 4096
 
 variable {P : Palette} {E : P.Extra}
 

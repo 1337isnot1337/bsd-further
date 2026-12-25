@@ -236,30 +236,15 @@ section Continuity
 def mulL : QMat ι κ →L[ℝ] QMat κ γ →L[ℝ] QMat ι γ :=
   mulLinear.mkContinuous₂ 1 fun A B => by rw [_root_.one_mul]; exact norm_mul_le A B
 
-@[simp]
-theorem mulL_apply (A : QMat ι κ) (B : QMat κ γ) : mulL A B = A * B := rfl
-
 /-- Entry as continuous linear map. -/
 def entryL (i : ι) (j : κ) : QMat ι κ →L[ℝ] ℍ :=
   (entry i j).mkContinuous 1 fun A => by rw [_root_.one_mul]; exact norm_entry_le A i j
 
-@[simp]
-theorem entryL_apply (i : ι) (j : κ) (A : QMat ι κ) : entryL i j A = A i j := rfl
-
 /-- Trace on a finite-dimensional block. -/
 def trL [Finite ι] : QMat ι ι →L[ℝ] ℝ := trLinear.mkContinuous _ abs_tr_le
 
-@[simp]
-theorem trL_apply [Finite ι] (A : QMat ι ι) : trL A = A.tr := rfl
-
 /-- Adjoint as linear isometry. -/
 def adjₗᵢ : QMat ι κ ≃ₗᵢ[ℝ] QMat κ ι := ⟨adjLinearEquiv, norm_adj⟩
-
-@[simp]
-theorem adjₗᵢ_apply (A : QMat ι κ) : adjₗᵢ A = A.adj := rfl
-
-@[simp]
-theorem adjₗᵢ_symm : (adjₗᵢ : QMat ι κ ≃ₗᵢ[ℝ] QMat κ ι).symm = adjₗᵢ := rfl
 
 /-- Scalars as a linear isometry onto one-by-one matrices. -/
 def scalarₗᵢ : ℍ ≃ₗᵢ[ℝ] QMat Unit Unit where
@@ -273,9 +258,6 @@ def scalarₗᵢ : ℍ ≃ₗᵢ[ℝ] QMat Unit Unit where
 
 @[simp]
 theorem scalarₗᵢ_apply (q : ℍ) : scalarₗᵢ q = scalar q := rfl
-
-@[simp]
-theorem scalarₗᵢ_symm_apply (A : QMat Unit Unit) : scalarₗᵢ.symm A = A () () := rfl
 
 theorem continuous_mul : Continuous (fun p : QMat ι κ × QMat κ γ => p.1 * p.2) := mulL.continuous₂
 
@@ -318,14 +300,6 @@ end
 section
 variable {X : Type*} [TopologicalSpace X]
 
-theorem _root_.Continuous.qmat_entry {f : X → QMat ι κ} (hf : Continuous f) (i : ι) (j : κ)
-    : Continuous (fun x => f x i j) :=
-  ((continuous_entry i j).comp hf :)
-
-theorem _root_.Continuous.qmat_adj {f : X → QMat ι κ} (hf : Continuous f)
-    : Continuous (fun x => (f x).adj) :=
-  (continuous_adj.comp hf :)
-
 @[fun_prop]
 theorem _root_.Continuous.qmat_mul
     {f : X → QMat ι κ} {g : X → QMat κ γ} (hf : Continuous f) (hg : Continuous g)
@@ -338,64 +312,10 @@ section
 variable {X : Type*} [TopologicalSpace X] {x₀ : X}
 
 @[fun_prop]
-theorem _root_.ContinuousAt.qmat_entry {f : X → QMat ι κ} (hf : ContinuousAt f x₀) (i : ι) (j : κ)
-    : ContinuousAt (fun x => f x i j) x₀ :=
-  ((continuous_entry i j).continuousAt.comp hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousAt.qmat_adj {f : X → QMat ι κ} (hf : ContinuousAt f x₀)
-    : ContinuousAt (fun x => (f x).adj) x₀ :=
-  (continuous_adj.continuousAt.comp hf :)
-
-@[fun_prop]
 theorem _root_.ContinuousAt.qmat_mul
     {f : X → QMat ι κ} {g : X → QMat κ γ} (hf : ContinuousAt f x₀) (hg : ContinuousAt g x₀)
     : ContinuousAt (fun x => f x * g x) x₀ :=
   (continuous_mul.continuousAt.comp (hf.prodMk hg) :)
-
-end
-
-section
-variable {X : Type*} [TopologicalSpace X] {s : Set X} {x₀ : X}
-
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_entry
-    {f : X → QMat ι κ} (hf : ContinuousWithinAt f s x₀) (i : ι) (j : κ)
-    : ContinuousWithinAt (fun x => f x i j) s x₀ :=
-  ((continuous_entry i j).continuousAt.comp_continuousWithinAt hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_adj {f : X → QMat ι κ} (hf : ContinuousWithinAt f s x₀)
-    : ContinuousWithinAt (fun x => (f x).adj) s x₀ :=
-  (continuous_adj.continuousAt.comp_continuousWithinAt hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousWithinAt.qmat_mul
-    {f : X → QMat ι κ} {g : X → QMat κ γ}
-    (hf : ContinuousWithinAt f s x₀) (hg : ContinuousWithinAt g s x₀)
-    : ContinuousWithinAt (fun x => f x * g x) s x₀ :=
-  (continuous_mul.continuousAt.comp_continuousWithinAt (hf.prodMk hg) :)
-
-end
-
-section
-variable {X : Type*} [TopologicalSpace X] {s : Set X}
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_entry {f : X → QMat ι κ} (hf : ContinuousOn f s) (i : ι) (j : κ)
-    : ContinuousOn (fun x => f x i j) s :=
-  ((continuous_entry i j).comp_continuousOn hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_adj {f : X → QMat ι κ} (hf : ContinuousOn f s)
-    : ContinuousOn (fun x => (f x).adj) s :=
-  (continuous_adj.comp_continuousOn hf :)
-
-@[fun_prop]
-theorem _root_.ContinuousOn.qmat_mul
-    {f : X → QMat ι κ} {g : X → QMat κ γ} (hf : ContinuousOn f s) (hg : ContinuousOn g s)
-    : ContinuousOn (fun x => f x * g x) s :=
-  (continuous_mul.comp_continuousOn (hf.prodMk hg) :)
 
 end
 
@@ -475,16 +395,6 @@ def supportedEquiv : QMat (↑s) (↑t) ≃ₗᵢ[ℝ] supported s t where
   norm_map' A := by
     change ‖(pick s).adj * A * pick t‖ = ‖A‖
     rw [norm_mul_pick, norm_adj_pick_mul]
-
-@[simp]
-theorem supportedEquiv_apply_val (A : QMat (↑s) (↑t))
-    : (supportedEquiv s t A).val = (pick s).adj * A * pick t :=
-  rfl
-
-@[simp]
-theorem supportedEquiv_symm_apply (A : supported s t)
-    : (supportedEquiv s t).symm A = pick s * A.val * (pick t).adj :=
-  rfl
 
 instance : FiniteDimensional ℝ (supported s t) :=
   (supportedEquiv s t).toLinearEquiv.finiteDimensional

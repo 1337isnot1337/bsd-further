@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Close.Cover
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C10.Spectator.Approx
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Ten
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Batched
@@ -23,7 +23,6 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Rec.Recovery
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Filter Topology
@@ -98,7 +97,7 @@ variable
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {r : Realize G F L ℍ} {M : D.G.Ob} {C : Type}
   [Fintype C]
 
-public theorem nl_blank [FreeUl U] [Pack.Theory.{u}] (hr : r.Valid M) {P : Pack F L} (hp : P.NL)
+public theorem nl_blank [FreeUl U] (hr : r.Valid M) {P : Pack F L} (hp : P.NL)
     : (r.letterPack (C := C) 0 P).NL :=
   (Pack.NL.ten_univ (fun _ => hr.blank)).mul hp
 
@@ -137,7 +136,7 @@ theorem pressureH
 
 section
 
-variable [FreeUl U] [Pack.Theory.{1}]
+variable [FreeUl U]
 
 theorem neutral_letter (c : C → Cfg G ι) (y : Φ.Link) : D.Neutral (R.r.letterObj c (ext y)) :=
   (Coh.neutral_ten (fun i _ => hr.neutral (c i))).mul (hr.extLaw.nl y).neutral
@@ -239,7 +238,7 @@ theorem pressure_vis
   have hw' : (w n).Nonneg := fun k => (hw n).symm ▸ hb k
   exact (hr.pressure _ _ _ hw' t).trans (hr.pressureH _ _ _ hw' t).symm
 
-variable [FreeUl U] [Pack.Theory.{1}]
+variable [FreeUl U]
 
 theorem wit [s.Law]
     {A : Type} [Fintype A] [Nonempty A]

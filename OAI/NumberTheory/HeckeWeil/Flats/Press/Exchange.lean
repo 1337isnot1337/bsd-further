@@ -9,12 +9,10 @@ gates (`Cell`), width schedules match on opposite ends of a bundle (`table_move`
 files `Routes` and `Transfer` track the network value.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 open Finset
 

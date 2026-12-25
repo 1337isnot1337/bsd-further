@@ -126,6 +126,4 @@ lemma compact_prism : IsCompact (prism W) := by
   rintro φ (n : Node φ 1) A x
   exact n.range (h A x)
 
-instance : CompactSpace (prism W) := isCompact_iff_compactSpace.mp (compact_prism W)
-
 end OAI.NumberTheory.HeckeWeil.G.Optics

@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.DrivePerm
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 open NSA Igneous Harp Square Arena

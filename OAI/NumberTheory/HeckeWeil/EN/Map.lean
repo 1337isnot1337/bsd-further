@@ -51,18 +51,6 @@ variable (f : Mor G H)
 @[simp] lemma anchor (t) : f (AR.anchor t : G A) = AR.anchor t := by
   simp [AR.anchor]
 
-@[simp] lemma len (x : G A) : AR.len (f x) = AR.len x := by
-  have e := f.size (AR.shift x 1)
-  rw [shift] at e
-  have e' := congrArg (· ^ 2) e
-  dsimp [AR.size] at e'
-  rw [dist_sq_shift, dist_sq_shift] at e'
-  rw [G.rate_eq, H.rate_eq] at e'
-  have ez := f.size x
-  unfold AR.size at ez
-  rw [ez, Axis.len_zero, Axis.len_zero] at e'
-  linarith
-
 lemma continuous : Continuous (f.apply : G A → H A) :=
   (LipschitzWith.of_dist_le_mul (K := 1) (fun x y => by simpa using f.dist_le x y)).continuous
 
@@ -94,9 +82,6 @@ def em (x : Em G A) : Em H A where
 @[simp] lemma val_em (x : Em G A) : (f.em x).val = f x.val := rfl
 
 variable [ProjLaw G] [ProjLaw H]
-
-@[simp] lemma len_em (x : Em G A) : AR.len (f.em x) = AR.len x := by
-  rw [← Em.len_val, val_em, len, Em.len_val]
 
 @[simp] lemma size_em (x : Em G A) : AR.size (f.em x) = AR.size x := by
   rw [← Em.size_val, val_em, size, Em.size_val]

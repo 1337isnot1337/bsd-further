@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 open Filter Real
 open NSA Growth
 
-
 open Square Window
 
 namespace Mesh
@@ -32,11 +31,6 @@ lemma arc_subset (i x) : P.arc i x ⊆ fence x (std P.d) :=
 
 end Mesh
 
-lemma pp_scale (p : Nat.Primes) (k : ℕ) :
-    hexp (std (k * logp p)) = (p.val:ℝˢ) ^ k := by
-  standardize
-  rw [logp,exp_nat_mul,exp_log (by exact_mod_cast p.property.pos)]
-
 namespace Chart
 variable {D : Dial} (C : Chart D)
 
@@ -45,11 +39,6 @@ variable {D : Dial} (C : Chart D)
 @[internal] def high (a : D.Arc) := fence (C.hi a) C.mesh.ℓ
 
 lemma high_ell (a) : (C.high a).ell = C.mesh.ℓ := fence.ell C.mesh.short.1
-
-lemma scale (a) :
-    (C.low a).scale ((C.p.1.val:ℝˢ)^ppow C.p) = C.high a := by
-  rw [low,← pp_scale, fence.scale C.mesh.short.1]
-  rfl
 
 lemma low_subset (ε a) (h : C.Hit a) : C.low a ⊆ (C.q.slot ε).I := by
   rw [Strip.slot_I]

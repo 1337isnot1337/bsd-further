@@ -71,15 +71,4 @@ structure Output
   residual (i) (s : Param m) : Tendsto (fun n ↦ (A n).residual (c n) i (eval (W n) s)) l (𝓝 0)
   energy (i) (s : Param m) : Tendsto (fun n ↦ (A n).centeredEnergy (c n) i (eval (W n) s)) l (𝓝 0)
 
-/-- Simultaneous Gaussian frames (applied form). -/
-class Extraction : Prop where
-  extract {l : Ultrafilter ℕ} {κ : Bool → ℝ} {A : ℕ → Data.{u}}
-    : (l : Filter ℕ) ≤ atTop → Input l κ A
-      → ∃ (α : ℝ) (M : ℕ → ℝ),
-        0 < α
-          ∧ ∀ m : ℕ,
-            2 ≤ m
-              → ∀ S : (n : ℕ) → Set (Col (A n).r m),
-                (∀ n, Dense (S n)) → ∃ c W, (∀ n, W n ∈ S n) ∧ Output l κ A α M c W
-
 end OAI.NumberTheory.BSD.RADCOM.FrameBridge

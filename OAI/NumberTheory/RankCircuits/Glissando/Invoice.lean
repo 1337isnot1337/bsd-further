@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.Glissando
 
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous VF Pas Tally
-set_option synthInstance.maxSize 4096
 attribute [local trop_trigger hintCast] hintCast_hnatCast
 
 variable {z : Archive} {s : Slot} {p : HPrime} {r : ℝˢ} {S : HFinset hPrimes}

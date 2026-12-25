@@ -378,9 +378,6 @@ lemma embed (e : RIso L M) : Embed 1 e where
 
 lemma toPush (e : RIso L M) : Push 1 e := e.embed.toPush
 
-@[simp] lemma trans_apply (e : RIso L M) (f : RIso M N) (x : L) :
-    e.trans f x = f (e x) := rfl
-
 @[simp] lemma one_apply (x : L) : (1 : RIso L L) x = x := rfl
 
 @[simp] lemma mul_apply (e f : RIso L L) (x : L) : (e * f) x = e (f x) := rfl
@@ -389,9 +386,6 @@ lemma toPush (e : RIso L M) : Push 1 e := e.embed.toPush
   e.toOrderIso.symm_apply_apply _
 
 @[simp] lemma apply_symm_apply (e : RIso L M) (x : M) : e (e.symm x) = x :=
-  e.toOrderIso.apply_symm_apply _
-
-@[simp] lemma apply_inv_apply (e : RIso L L) (x : L) : e (e⁻¹ x) = x :=
   e.toOrderIso.apply_symm_apply _
 
 variable (e : RIso (Obj X) (Obj Y))

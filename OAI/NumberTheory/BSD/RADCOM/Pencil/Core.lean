@@ -85,10 +85,6 @@ def up (F : Pen T C) : Pen T C := F.fill.over (hull F.supp F.dom)
 theorem fill_supp (F : Pen T C) : F.fill.supp = F.supp := rfl
 @[simp]
 theorem fill_dom (F : Pen T C) : F.fill.dom = all F.supp := rfl
-@[simp]
-theorem up_supp (F : Pen T C) : F.up.supp = F.supp := rfl
-@[simp]
-theorem up_dom (F : Pen T C) : F.up.dom = hull F.supp F.dom := rfl
 
 variable [Laws] [T.Laws]
 

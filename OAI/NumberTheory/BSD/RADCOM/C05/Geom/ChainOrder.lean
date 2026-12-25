@@ -294,13 +294,6 @@ def Refine.of
     : Refine c d :=
   ⟨p, hp, lo, hi, telesc_children lo hi⟩
 
-def Refine.refl (c : FChain L) : Refine c c := .of id monotone_id (fun _ => le_rfl) fun _ => le_rfl
-
-def Refine.trans {e : FChain L} (r : Refine c d) (s : Refine d e) : Refine c e :=
-  .of (r.parent ∘ s.parent) (r.mono.comp s.mono)
-    (fun i => (r.lo_le _).trans (s.lo_le i))
-    fun i => (s.le_hi i).trans (r.le_hi _)
-
 theorem Refine.edge (r : Refine c d) {u} (hu : c.Edge u) : d.Edge u :=
   edge_of_side fun i =>
     (hu.side (r.parent i)).imp (fun h => (r.le_hi i).trans h) (fun h => h.trans (r.lo_le i))
@@ -312,10 +305,6 @@ theorem refine_of_edges (hd : d.Strict) (h : ∀ u, c.Edge u → d.Edge u) : Non
   have lo i : c.lo (p i) ≤ d.lo i := ((h _ (c.edge_lo _)).side i).resolve_left (hp i).1.not_ge
   have hi i : d.hi i ≤ c.hi (p i) := (hp i).2
   exact ⟨.of p (mono_of_parent lo hi hd) lo hi⟩
-
-@[ext]
-theorem Refine.ext (r s : Refine c d) (h : ∀ i, r.parent i = s.parent i) : r = s := by
-  cases r; cases s; congr; exact funext h
 
 variable (c)
 

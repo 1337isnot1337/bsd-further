@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Close.Bank
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 namespace Assembly.Cab
 open Shore
 variable {z : Archive} {F : Cab z} {s : Slot} {p : HPrime} {q r : HParam}

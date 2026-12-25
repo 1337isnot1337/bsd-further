@@ -30,7 +30,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 
 open Matrix Real AG
 open OAI.NumberTheory.RankCircuits.EC (Pt)
-set_option autoImplicit false
 
 variable {E : Curve} {P : E.Point KB} {F : NF} {S : Finset Nat.Primes}
 variable {n i j : ℕ} {τ : KB} {C D : ℝ}

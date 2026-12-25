@@ -32,8 +32,6 @@ def pull (K : Channel P) (S : Q → P) : Channel Q := ⟨K.Out, fun q => K.k (S 
 
 def prod (K L : Channel P) : Channel P := ⟨K.Out × L.Out, fun p => (K.k p).prod (L.k p)⟩
 
-def map (K : Channel P) [Finite A] (f : K.Out → A) : Channel P := ⟨A, fun p => (K.k p).map f⟩
-
 end Channel
 
 /-- Input-averaged total variation. -/

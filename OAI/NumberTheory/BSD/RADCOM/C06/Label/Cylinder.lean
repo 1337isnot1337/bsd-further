@@ -14,7 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 open Filter MeasureTheory Set
 
-
 namespace Sheet.Ob
 open Arr
 variable {C : Sheet} [C.Tensor]
@@ -26,10 +25,6 @@ def whiskerEndRight (X Y : C.Ob) : X.End →+* (X * Y).End where
   map_zero' := Hom.ext (zero_mul_arr ..)
   map_add' f g := Hom.ext (add_mul_arr (f.par g) _)
 
-@[simp] lemma arr_whiskerEndRight (X Y : C.Ob) (f : X.End) :
-    (X.whiskerEndRight Y f).arr = f.arr * Y.id := rfl
-
-
 def whiskerEndLeft (X Y : C.Ob) : X.End →+* (Y * X).End where
   toFun f := ⟨Y.id * f.arr, On.mul ⟨rfl,rfl⟩ f.on⟩
   map_one' := Hom.ext (id_mul ..).symm
@@ -37,16 +32,12 @@ def whiskerEndLeft (X Y : C.Ob) : X.End →+* (Y * X).End where
   map_zero' := Hom.ext (mul_zero_arr ..)
   map_add' f g := Hom.ext (mul_add_arr _ (f.par g))
 
-@[simp] lemma arr_whiskerEndLeft (X Y : C.Ob) (f : X.End) :
-    (X.whiskerEndLeft Y f).arr = Y.id * f.arr := rfl
-
 variable [C.Rectangle] [C.Length] [C.ProductLength]
 
 @[fun_prop] lemma continuous_whiskerEndRight (X Y : C.Ob) :
     Continuous (X.whiskerEndRight Y) :=
   Hom.isClosedEmbedding_arr.isInducing.continuous_iff.mpr
     (Hom.continuous_arr.mul continuous_const)
-
 
 @[fun_prop] lemma continuous_whiskerEndLeft (X Y : C.Ob) :
     Continuous (X.whiskerEndLeft Y) :=
@@ -77,7 +68,6 @@ variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.Ranked] [C.ProductLe
 lemma tensorRight_eq_post (Y : C.Ob) :
     L.tensorRight Y = L.post (X.whiskerEndRight Y) :=
   (post_eq fun s ↦ Ob.Hom.ext (L.proj_tensorRight Y s)).symm
-
 
 @[simp] lemma proj_tensorLeft (Y : C.Ob) :
     ∀ s, (L.tensorLeft Y).proj s = Y.id * L.proj s := by
@@ -137,7 +127,6 @@ lemma Stable.tensorRight (h : L.Stable U) (k : V ≤ Y.full) :
   · exact mul_le_mul' (h.map_le s) le_rfl
   · rw [src_proj]; exact h.le_full
   · exact k
-
 
 lemma Commutes.tensorLeft [Nonempty β] {M : Label X.End β}
     (h : L.Commutes M) (Y : C.Ob) :

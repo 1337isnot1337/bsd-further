@@ -39,22 +39,11 @@ end Form
 
 namespace Probe
 
-instance : MulAction ℝ (Probe v) where
-  one_smul p := congrArg (mk p.idx) (one_smul ℝ p.vec)
-  mul_smul c d p := congrArg (mk p.idx) (mul_smul c d p.vec)
-
-@[simp]
-theorem idx_smul (c : ℝ) (p : Probe v) : (c • p).idx = p.idx := rfl
 @[simp]
 theorem smul_mk (c : ℝ) (i : B) (x : v i → ℝ) : c • (mk (v := v) i x) = mk i (c • x) := rfl
 
 theorem xy_zero {p q : Probe v} (h : p.idx ≠ q.idx) : p.xy q = 0 := dite_eq_right h
 theorem k_zero {p q : Probe v} (h : p.idx ≠ q.idx) : p.k q = 0 := ite_eq_right h
-
-@[simp]
-theorem xy_self (p : Probe v) : p.xy p = p.sq := by cases p; simp
-@[simp]
-theorem k_self (p : Probe v) : p.k p = B.κ p.idx := ite_eq_left rfl
 
 /-- Case analysis on two probes. -/
 @[elab_as_elim]
@@ -146,12 +135,5 @@ theorem Probe.mix_nonneg
   rw [mul_comm b]
   exact det_pair_nonneg ha hb hz (Form.dot_nonneg p.sq_nonneg hx) (Form.dot_nonneg q.sq_nonneg hx)
     (p.cs q hx) hk
-
-namespace Euler
-
-/-- Nonnegativity on positive pairs. -/
-def Nonneg (e : Euler v) : Prop := ∀ ⦃X Y⦄, 0 ≤ X → 0 ≤ Y → 0 ≤ e X Y
-
-end Euler
 
 end OAI.NumberTheory.BSD.RADCOM.Energy

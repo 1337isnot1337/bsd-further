@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Stencil
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Fee
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Mesh
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

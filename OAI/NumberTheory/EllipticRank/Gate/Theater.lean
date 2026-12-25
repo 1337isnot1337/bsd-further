@@ -62,7 +62,4 @@ abbrev toTest {Ω : Type} : (v : Option t.clock.V) → Flow.Test (t.clock.ports 
   | none => id
   | some _ => id
 
-/-- Passage from normalized to raw depth. -/
-abbrev raw (d : ℝ) := d * t.n
-
 end Theater

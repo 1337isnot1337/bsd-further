@@ -17,7 +17,7 @@ class Service : Prop where
     {a : ℕ}
     (R : Rotor W G) [R.Law] [R.HasTapes]
     (L : Weaver W G) [L.Masked]
-    (S : Sky G a) [S.MatrixLaw]
+    (S : Sky G a) [S.Laws]
     (h : L.Link R S)
     : ∃ r : Room W G a, r.Φ = R.action ∧ r.Good
 

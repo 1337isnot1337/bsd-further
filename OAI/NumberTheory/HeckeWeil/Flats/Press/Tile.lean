@@ -5,7 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Fee
 
 /-! Network with layout, before (tiles) and after (sheets) transactions. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

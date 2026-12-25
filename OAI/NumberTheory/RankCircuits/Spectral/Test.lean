@@ -43,22 +43,6 @@ def flip (t : Test J) : Test J where
   read_ne p := t.read_ne _
   agree p := t.eval _ _ (by rw [map_neg, pr_up]; rfl)
 
-@[simp] lemma flip_label (t : Test J) : t.flip.label = -t.label := rfl
-@[simp] lemma flip_read (t : Test J) (p : Grid J.d) :
-    t.flip.read p = t.read (-p) := rfl
-
-/-- Multiply the numerator by a nonzero field scalar. -/
-def scale (t : Test J) (a : J.K) (h : a ≠ 0) : Test J where
-  label := t.label
-  den := t.den
-  num x := J.incl a * t.num x
-  den_sec := t.den_sec
-  num_sec := t.num_sec.const_mul _
-  cover x := (t.cover x).imp_right (mul_ne_zero ((map_ne_zero _).mpr h))
-  read p := a * t.read p
-  read_ne p := mul_ne_zero h (t.read_ne p)
-  agree p := by rw [Pencil.val, map_mul, ← t.agree, Pencil.val, ← mul_div_assoc]
-
 /--
 Cheap test on the master grid, in both directions. The
 unnormalized bound is ample on the log scale (job index reads

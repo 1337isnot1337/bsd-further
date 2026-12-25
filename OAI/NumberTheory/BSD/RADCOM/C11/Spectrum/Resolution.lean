@@ -95,8 +95,6 @@ private theorem exposed (B : BiDir) (i V)
     rw [score, score, eq']
     exact opt _ ((D.reg_line (B.pureLine (signed a i) V)).mp hz)
 
-variable [Energy.GradedEI.{1}]
-
 private theorem four (B : BiDir) : Four b := by
   let q := probePhase l.x
   let c := D.c.phase q

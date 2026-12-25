@@ -79,4 +79,11 @@ theorem collision [Nonempty ι] :
   linear_combination e + h
 
 end Frame
+
+universe u
+
+/-- Thermal packing rigorously, as used by the edge argument. -/
+theorem packing : Packing.{u} where
+  collision D h := (D.frame h).some.collision
+
 end OAI.NumberTheory.ShaFiniteness.Thermal

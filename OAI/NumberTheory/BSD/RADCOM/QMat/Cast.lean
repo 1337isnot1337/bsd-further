@@ -151,9 +151,6 @@ variable [Finite κ]
 theorem ofReal_apply (A : Matrix ι κ ℝ) (i j) : ofReal A i j = (A i j : ℍ) := rfl
 
 @[simp]
-theorem ofReal_zero : ofReal (0 : Matrix ι κ ℝ) = 0 := ofMap_zero _
-
-@[simp]
 theorem ofReal_add (A B : Matrix ι κ ℝ) : ofReal (A + B) = ofReal A + ofReal B := ofMap_add _ _ _
 
 @[simp]
@@ -180,9 +177,6 @@ variable [Finite ι]
 def ofComplex [Finite κ] (A : Matrix ι κ ℂ) : QMat ι κ := ofMap Quaternion.ofComplex.toRingHom A
 
 variable [Finite κ]
-
-@[simp]
-theorem ofComplex_apply (A : Matrix ι κ ℂ) (i j) : ofComplex A i j = (A i j : ℍ) := rfl
 
 theorem exists_ofComplex_iff (A : QMat ι κ) : (∃ M, ofComplex M = A) ↔ A.EntriesIn qComplex :=
   exists_ofMap_iff Quaternion.ofComplex.toRingHom A

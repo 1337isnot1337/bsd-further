@@ -12,7 +12,6 @@ probe pairings with h are on opposite sides of zero.
 
 @[expose] public noncomputable section
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber
 open Matrix MeasureTheory Filter Energy
 open scoped Matrix.Norms.Frobenius Topology ENNReal

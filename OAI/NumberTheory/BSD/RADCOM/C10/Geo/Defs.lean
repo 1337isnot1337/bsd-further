@@ -109,9 +109,6 @@ def refl : Ext G G where
     apply HMat.ext
     simp [select_emb_refl]
 
-@[simp]
-theorem refl_pe : (refl G).pe = .refl _ := rfl
-
 variable {G} {H I J : Geo Ω a}
 
 /-- Composite extension. -/
@@ -135,13 +132,6 @@ def trans (e : Ext G H) (f : Ext H I) : Ext G I where
     rw [f.noise_eq, e.noise_eq, ← QMat.select_mul]
     apply HMat.ext
     simp only [HMat.mat_pull, QMat.adj_mul, QMat.mul_assoc]
-
-@[simp]
-theorem trans_pe (e : Ext G H) (f : Ext H I) : (e.trans f).pe = e.pe.trans f.pe := rfl
-@[simp]
-theorem trans_refl (e : Ext G H) : e.trans (.refl H) = e := rfl
-@[simp]
-theorem refl_trans (e : Ext G H) : (refl G).trans e = e := rfl
 
 end Ext
 

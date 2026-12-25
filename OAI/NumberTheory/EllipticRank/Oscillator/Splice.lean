@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Wire
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Rack
 open Crystal.Deck
-set_option synthInstance.maxSize 4096
 
 open Equiv (Perm)
 variable

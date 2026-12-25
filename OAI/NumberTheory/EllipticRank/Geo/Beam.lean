@@ -64,9 +64,6 @@ theorem Owns.tag (h : b.Owns x) : (p.stock.place x).tag = x.node.s.paint := by r
 theorem Owns.unique (h : b.Owns x) (g : c.Owns x) : b = c :=
   congrArg Prod.fst (Sum.inr.inj (Eq.trans (Eq.symm h) g))
 
-@[simp]
-theorem owns (b : Batch p) (u : Node p) : b.Owns (stageSlot b u) := rfl
-
 end Batch
 
 namespace Step

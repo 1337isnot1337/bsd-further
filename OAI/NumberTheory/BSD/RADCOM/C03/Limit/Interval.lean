@@ -98,17 +98,9 @@ def post : L.BLink := ⟨_, _, _, h.pass_post⟩
 
 @[simp]
 theorem src_pre : h.pre.src = fun i => (W i).pre (a.src i) (xs i) := rfl
-@[simp]
-theorem tgt_pre : h.pre.tgt = V.pre a.tgt x := rfl
-@[simp]
-theorem g_pre : h.pre.g = a.g.sub xs := rfl
 
 @[simp]
 theorem src_post : h.post.src = fun i => (W i).post (a.src i) (xs i) := rfl
-@[simp]
-theorem tgt_post : h.post.tgt = V.post a.tgt x := rfl
-@[simp]
-theorem g_post : h.post.g = a.g.quot xs := rfl
 
 theorem inc : h.pre.Arr a (fun i => (W i).inc (a.src i) (xs i)) (V.inc a.tgt x) where
   host := .of_forall fun _ => inc_on ..

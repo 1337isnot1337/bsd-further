@@ -44,7 +44,6 @@ attribute [trop_trigger Ticket] Ticket.live Ticket.wide Ticket.seat
 
 @[simp] theorem seat_zero (z : Station) : z.Seat 0 := by unfold Seat; simp; trop
 
-theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Seat.cheap (hi : z.Seat i) : z.Cheap (z.powMat z.q i) := by trop
 theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Seat.cheapNeg (hi : z.Seat i) : z.Cheap (z.powMat z.q (-i)) := by trop
 
 theorem _root_.OAI.NumberTheory.RankCircuits.Square.Params.Seat.neg (hi : z.Seat i) : z.d.Mod (z.load (-i)) := by trop
@@ -71,13 +70,11 @@ theorem untwist_at (z : Station) (i M p) :
 theorem Worn.untwist {M} (hm : z.Worn M) (hi : z.Seat i) :
     z.Worn (z.untwist i M) := hm.twist _ hi.neg
 
-
 /-- Transform of evaluation. -/
 def perron (z : Station) (s : Slot) (x : ℝˢ) (i : ℕˢ) : z.V x ⟶ₕ z.X s :=
   (z.ver s (z.powMat z.q (-i))).comp (z.ev s x)
 
 @[legal] theorem legal_perron (z : Station) : Legal z.perron := by unfold perron; legal
-
 
 theorem index_untwist {M} (hs : z.Live s) (hi : z.Seat i) (hm : z.Worn M) :
     z.index s (z.untwist i M) = z.index s M + z.G.res (z.fare z.q i * s.nu) := by

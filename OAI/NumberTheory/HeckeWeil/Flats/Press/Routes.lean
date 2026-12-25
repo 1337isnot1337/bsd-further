@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Exchange
 
 /-! Path reindexing by outgoing pin labels. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

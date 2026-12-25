@@ -49,7 +49,7 @@ public lemma embed (L : Label X.End α) (A : X.Col) :
 abbrev middle (L : Label X.End α) (A : X.columnShell.Free) :=
   (L.column A.base).pull A.slice.i.src A.slice.i
 
-variable [Chart.FreeTheory] {A B : X.columnShell.Free}
+variable {A B : X.columnShell.Free}
 
 section
 variable (a : (X.columnShell.free c.Reg).Ok A)
@@ -129,7 +129,7 @@ public lemma free_integral : (L.free A).Integral c.free A := by
 
 end
 
-omit h [Chart.FreeTheory] in
+omit h in
 lemma graph_sublaw (w : L.Intertwines M f) :
     ((L.plus M).sub f.graph).law = L.law := by
   have sx := w.on.src
@@ -154,7 +154,6 @@ public lemma free_inter (p : c.free.Rational A B f) :
   · rw [on.src]; exact on_proj ..
   · rw [on.tgt]; exact on_proj ..
 
-omit [Chart.FreeTheory] in
 lemma rational :
     c.free.Rational A B f ↔ d.free.Rational A B f := by
   constructor
@@ -211,7 +210,7 @@ public lemma inter {A B : X.Col} (p : c.Rational A B f) :
   rw [embed, embed] at w
   exact w
 
-omit h [Chart.FreeTheory] in
+omit h in
 lemma transfer {s t} (w : L.Intertwines M X.id) (k : M.Shifted s t g) :
     L.Shifted s t g := by
   have eq : X = Y := w.on.tgt

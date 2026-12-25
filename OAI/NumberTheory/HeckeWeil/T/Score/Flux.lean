@@ -11,7 +11,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Score.Direct
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open Filter
 open scoped Classical
 
 variable
@@ -70,14 +69,7 @@ lemma bound (h : Flux P V W c) (T) : P.book.vval W T ≤ P.book.vval V T + ↑c 
 
 lemma score (h : Flux P V W c) {s} (hs : V.Score s) (T) :
     P.score W s T ≤ P.score V s T + ↑c := by
-  obtain ⟨u, hu, hv⟩ := finite_cover W.fin
-  have g := P.fold hu
-  refine le_of_thin fun ε he => ?_
-  filter_upwards [eventually_gt_atTop 0, marginal_light V g.nonneg he] with n hn l
-  refine (P.sc_nsmul_le _ _ _ hn).trans ?_
-  nth_rw 1 [← sum_cut V T]
-  refine (P.sc_cover g ((W.supp_pow n).trans hv) _ _ (fun m => m.mono hs _)).trans
-    (l.bound g.nonneg fun m => ?_)
+  refine P.le_of_cuts hs fun n hn m => ?_
   refine (add_le_add ((h.pow n).bound _) le_rfl).trans ?_
   rw [add_right_comm, nsmul_add, WithBot.coe_nsmul]
   exact add_le_add (P.cut_le hn hs m T) le_rfl

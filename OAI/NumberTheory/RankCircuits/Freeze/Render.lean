@@ -35,9 +35,6 @@ variable (g h : Equiv.Perm L)
 theorem pm_entry [DecidableEq L] (i j : L) : (pm K g i j : K) = if i = g j then 1 else 0 := by
   by_cases a : i = g j <;> simp [pm, a]
 
-@[simp]
-theorem pm_one [DecidableEq L] : pm K 1 = (1 : Matrix L L K) := by ext; simp [pm_entry, one_apply]
-
 variable [Fintype L]
 
 theorem pm_col (b : Matrix L L K) (i j : L) : (b * pm K g) i j = b i (g j) := by

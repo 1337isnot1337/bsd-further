@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Crystal.Deck
 open NSA
 
-set_option synthInstance.maxSize 4096
 open Igneous Leaf
 variable (E : EC.Env) {a b : Duet} (h : Adjacent a b) (t : CoupleAut E)
 
@@ -37,7 +36,6 @@ namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA
 
 open Growth ScaleSeq Square Igneous HX
-set_option synthInstance.maxSize 4096
 
 variable (z : Archive) [z.Ukulele]
 

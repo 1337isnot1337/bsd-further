@@ -166,6 +166,37 @@ end
 
 variable [Space X]
 
+lemma dist_chord_le_add (u : I) (x x' y y' : X) :
+    dist (chord x y u) (chord x' y' u) ≤ dist x x' + dist y y' :=
+  (dist_chord_le ..).trans (add_le_add
+    (mul_le_of_le_one_left dist_nonneg (sub_le_self _ u.2.1))
+    (mul_le_of_le_one_left dist_nonneg u.2.2))
+
+/-- The squared error in mapping a chord is bounded by the loss in squared
+endpoint distance relative to the Lipschitz bound, weighted by `(1 - u) * u`. -/
+lemma chord_map_slack_mul {Y : Type*} [MetricSpace Y] [Space Y] (f : X → Y) {c : ℝ}
+    (h : ∀ x y, dist (f x) (f y) ≤ c * dist x y) (x y : X) (u : I) :
+    dist (f (chord x y u)) (chord (f x) (f y) u) ^ 2 ≤
+      (1 - (u : ℝ)) * u * ((c * dist x y) ^ 2 - dist (f x) (f y) ^ 2) := by
+  apply (cn ..).trans
+  have hx := pow_le_pow_left₀ dist_nonneg (h (chord x y u) x) 2
+  have hy := pow_le_pow_left₀ dist_nonneg (h (chord x y u) y) 2
+  rw [dist_chord_left] at hx
+  rw [dist_chord_right] at hy
+  have left := mul_le_mul_of_nonneg_left hx (sub_nonneg.mpr u.2.2)
+  have right := mul_le_mul_of_nonneg_left hy u.2.1
+  linear_combination left + right
+
+lemma chord_map_slack {Y : Type*} [MetricSpace Y] [Space Y] (f : X → Y)
+    (h : ∀ x y, dist (f x) (f y) ≤ dist x y) (x y : X) (u : I) :
+    dist (f (chord x y u)) (chord (f x) (f y) u) ^ 2 ≤
+      dist x y ^ 2 - dist (f x) (f y) ^ 2 := by
+  have bound := chord_map_slack_mul f (c := 1) (by simpa using h) x y u
+  rw [one_mul] at bound
+  apply bound.trans
+  apply mul_le_of_le_one_left (sub_nonneg.mpr (pow_le_pow_left₀ dist_nonneg (h x y) 2))
+  exact (mul_le_of_le_one_left u.2.1 (sub_le_self _ u.2.1)).trans u.2.2
+
 lemma halfChord_eq (x y : X) : halfChord x y = chord x y halfTime := rfl
 
 lemma halfChord_comm (x y : X) : halfChord x y = halfChord y x :=

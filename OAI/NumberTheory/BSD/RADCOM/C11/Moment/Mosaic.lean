@@ -32,7 +32,7 @@ abbrev std (W : C.Ob) (ι : Type) [Finite ι] : W.columnShell.Free :=
 section
 variable {W : C.Ob} {I : Type} [Fintype I] {A : Matrix I (Fin 2) ℤ}
     {p q} [DecidableEq Γ] {c : Incidence A p q} {B T} {r : Realization c B T}
-    [Chart.FreeTheory] {P : GaugeOp W I} {d : Chart W.columnShell ℝ}
+    {P : GaugeOp W I} {d : Chart W.columnShell ℝ}
 
 omit [DecidableEq Γ] in
 theorem EvalHyp.rat_mtrx (h : EvalHyp P d)
@@ -103,8 +103,6 @@ lemma cutN (i) : (m.ribbon.b i).ker =
   exact (m.law 0).ker_glue (fun t => (m.eval t).N_eq i)
     (fun t => ((m.R_exact t 0).tight_b i).toRational)
 
-variable [Chart.FreeTheory]
-
 lemma coeff (i j) : m.ribbon.c i j = (W.word I).mtrx (sys.inc.coeff i j) :=
   (m.law 0).const (fun t => (m.eval t).P_eq i) (fun t => (m.eval t).N_eq j)
     (fun t => (m.eval t).coeff i j) ((m.hyp 0).rat_mtrx _)
@@ -115,7 +113,7 @@ lemma exact_word (p : I → PProbe) : m.ribbon.Exact (w.words.chart p).free := b
   rw [(m.eval t).P_eq, (m.eval t).N_eq, (m.eval t).coeff]
   exact (m.hyp p).rat_mtrx _
 
-omit [C.Ab] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle] [Chart.FreeTheory] [DecidableEq Γ] in
+omit [C.Ab] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle] [DecidableEq Γ] in
 lemma probe_test_sq_free (z) :
     ((probe I w).free.test (β.sq z) :
       Chart ((W.word I).columnShell.free (w.chart I).Reg) ℝ) =

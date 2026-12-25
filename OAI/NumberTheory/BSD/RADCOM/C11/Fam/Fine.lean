@@ -18,18 +18,16 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.HomExtra
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet
-variable {C : Sheet} [C.Ab]
+variable {C : Sheet}
 
 namespace Chart
 
 variable {S : Shell C} {c d : Chart S ℝ}
 
-omit [C.Ab] in
 theorem Sliced.integral_sca
     {K : Type*} [Field K] [C.Linear K]
     {r : K} {A B} {s} (h : c.Sliced A s B)
@@ -44,7 +42,7 @@ theorem Sliced.integral_sca
   rw [Arr.sca_comp r p.on.tgt, ← Arr.comp_sca r p.on.src]
   exact p.toIntegral.comp hc hm
 
-theorem Scalars.free [FreeTheory] {K : Type*} [Field K] [C.Linear K] (h : c.Scalars K) (hc : c.Law)
+theorem Scalars.free {K : Type*} [Field K] [C.Linear K] (h : c.Scalars K) (hc : c.Law)
     : c.free.Scalars K := by
   intro A ok r
   exact (FreeTheory.sliced hc ok).integral_sca (FreeTheory.law hc)
@@ -56,11 +54,10 @@ structure FamTransfer (c d : Chart S ℝ) : Prop where
   integral {A B f} : c.free.Integral A B f → d.free.Integral A B f
   tight {A B f} : c.free.Tight A B f → d.free.Tight A B f
 
-omit [C.Ab] in
 private theorem freeReg {A X} (h : c.Reg = d.Reg) : c.free.Reg A X ↔ d.free.Reg A X := by
   rw [free_reg, free_reg, h]
 
-theorem Same.famTransfer [FreeTheory] (h : c.Same d) (hc : c.Law) (hd : d.Law)
+theorem Same.famTransfer (h : c.Same d) (hc : c.Law) (hd : d.Law)
     : FamTransfer c d := by
   have r : c.Reg = d.Reg := funext fun A => funext fun X => propext ((h A).iff X)
   have k : c.free.Induced d.free (fun A B => (S.free c.Reg).Ok A ∧ A = B) := {
@@ -91,7 +88,6 @@ theorem Same.famTransfer [FreeTheory] (h : c.Same d) (hc : c.Law) (hd : d.Law)
 
 namespace FamTransfer
 
-omit [C.Ab]
 variable (h : FamTransfer c d) {A B : S.Free} {f : C.Arr}
 include h
 
@@ -110,7 +106,7 @@ end Chart
 namespace C11
 open C11EC AG
 
-variable [C.Linear KB] {W : C.Ob}
+variable [C.Ab] [C.Linear KB] {W : C.Ob}
 
 namespace Op
 variable {X : Space KB} {S : Shell C} {c d : Chart S ℝ}
@@ -127,7 +123,6 @@ theorem objL_eq_of_reg (h : c.Reg = d.Reg) (P : Op W X) (F : S.Free) (L x)
   P.obj_eq_of_reg h ..
 
 theorem Good.famTransfer
-    [Chart.FreeTheory]
     {P : Op W X} {F : S.Free} (h : P.Good c.free c.famShapes F)
     (t : c.FamTransfer d)
     : P.Good d.free d.famShapes F where
@@ -158,7 +153,6 @@ structure Fine (P : GaugeOp W I) (c : Chart W.columnShell ℝ) : Prop where
   gauged : P.Gauged c.free c.famShapes W.familyBase
 
 theorem Fine.transfer
-    [Chart.FreeTheory]
     {P : GaugeOp W I} {c d : Chart W.columnShell ℝ} (h : P.Fine c) (t : c.FamTransfer d)
     : P.Fine d where
   good := h.good.famTransfer t
@@ -168,7 +162,7 @@ theorem Fine.transfer
     rw [← P.objL_eq_of_reg t.reg]
     exact t.isom (h.gauged _)
 
-variable [Chart.FreeTheory] {P : GaugeOp W I} {c : Chart W.columnShell ℝ}
+variable {P : GaugeOp W I} {c : Chart W.columnShell ℝ}
 
 theorem Fine.rational_actor (h : P.Fine c) (hc : c.Law) : P.Rational c W.oneCol := fun a =>
   hc.embed_rational.mp (h.rational a)

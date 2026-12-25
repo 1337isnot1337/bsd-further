@@ -143,8 +143,12 @@ The first draft of a calculation may use different notation from its review. A l
 - [The rational dyadic test on sparse nonnegative coefficients](notes/incidence-character-pencil-modular-rational.md) (draft)
 - [Completing two arrays of point differences](notes/incidence-character-pencil-modular-divisors.md) (draft)
 - [A prime average for global completions and torsors supported at one prime](notes/incidence-character-pencil-modular-completions.md) (draft)
+- [Recovering lower layers from one torsor frequency](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/notes/torsor-frequency.md) (draft)
 - [Growing odd levels in the prime test for global torsors](notes/incidence-character-pencil-modular-uniform.md) (draft)
 - [Odd prime-power Selmer groups from a dual-row field](notes/incidence-character-pencil-modular-class-field.md) (draft)
+- [An order-five class in the dual-row field at conductor 19040](notes/row-five.md)
+- [The first two jumps in the dual-row class group through norm 500](notes/row-ten.md)
+- [A generation bound for the degree-24 row field](https://github.com/1337isnot1337/bsd-further/blob/main/strong-bsd/notes/row-generation.md) (draft)
 - [A point and a dual row at every odd prime](notes/incidence-character-pencil-modular-incidence.md) (draft)
 
 ## Plane cubic congruences

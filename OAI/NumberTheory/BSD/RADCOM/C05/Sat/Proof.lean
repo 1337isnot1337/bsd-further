@@ -71,7 +71,8 @@ theorem Mods.result (m : Mods d s W V) : Result U d s W (Grid.ul U V) := by
 
 variable [C.Ranked] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
 
-theorem produce_contract (d : Dial k) : ∃ S, Contract (T := T) (C := C) U d S := by
+/-- The saturation construction. -/
+public theorem exists_contract (d : Dial k) : ∃ S, Contract (T := T) (C := C) U d S := by
   choose V m using exists_mods (T := T) (C := C) d
   refine ⟨fun s W => Grid.ul U (V s W), ?_, ?_, ?_⟩
   · intro s W w
@@ -102,8 +103,5 @@ theorem produce_contract (d : Dial k) : ∃ S, Contract (T := T) (C := C) U d S 
       exact (a b hb).fits U
     · intro b _
       simp only [PadGrid.ul_grid, e]
-
-public theorem saturation : Saturation where
-  produce U _ _ d := produce_contract U d
 
 end OAI.NumberTheory.BSD.RADCOM.C05.Sat

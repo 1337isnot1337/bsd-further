@@ -19,7 +19,6 @@ and PromotionAPI for properties.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

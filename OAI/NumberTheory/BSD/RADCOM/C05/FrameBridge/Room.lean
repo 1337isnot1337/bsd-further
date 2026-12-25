@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Grade
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Grade
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Zoom
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
@@ -286,8 +285,6 @@ private theorem best_tr {X} (hX : 0 ≤ X) (a b c)
   have he : H.triple (G.tr H r a) (G.tr H r b) (G.tr H r c) = fun i ↦ r.trF (G.triple a b c i) := by
     funext i; fin_cases i <;> rfl
   rw [H.best_val hX, objective, he]
-
-variable [GradedEI.{u}]
 
 theorem refine {X} (hX : 0 ≤ X) (a b c) {ε : ℝ} (hε : 0 < ε)
     : let y := G.best X a b c

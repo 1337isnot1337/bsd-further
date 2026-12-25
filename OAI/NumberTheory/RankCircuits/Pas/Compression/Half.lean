@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Compression.Flake
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Assembly Pas
-set_option synthInstance.maxSize 4096
 namespace Assembly.Cab
 variable {z : Archive}
 open Shore

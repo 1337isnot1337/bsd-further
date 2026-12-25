@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Neutral.Strong
 import OAI.NumberTheory.BSD.RADCOM.C11.World.PSDTest
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
@@ -46,8 +45,6 @@ private theorem closed {X : Form v} (hX : X.PD) : (c.test X).Closed := by
   refine (Deg.good_comap_Iic_iff isClosed_Iic (fun _ => (h.law.test hX.nonneg).le)).mp ?_
   exact ((h.neutral A).ei.testPD hX).full.toGood
 
-variable [FreeTheory]
-
 private theorem setup : Setup c.free (W.columnShell.freeShapes c.Reg) where
   law p := by
     rw [← Chart.test_sq, test_free]
@@ -66,6 +63,7 @@ private theorem setup : Setup c.free (W.columnShell.freeShapes c.Reg) where
     rw [free_deg]
     exact sub_le_sub_right ((h.neutral A.base).nonpos_test hX hU.2.2) _
 
+omit [C.Ab] in
 private theorem lat (A) : c.free.lat (W.columnShell.embed A) = c.lat A := by
   ext x : 1
   · exact (h.law.test_zero).embed_reg
@@ -87,7 +85,7 @@ private theorem embed (A) : Neutral c.free (W.columnShell.embed A) where
     exact (h.neutral A).nonpos hy
   ei := by rw [h.lat]; exact (h.neutral A).ei
 
-private theorem strong [Energy.GradedEI.{1}] : Strong c.free (W.columnShell.embed W.oneCol) where
+private theorem strong : Strong c.free (W.columnShell.embed W.oneCol) where
   toNeutral := h.embed _
   amp := by
     intro ι _ s B hs
@@ -119,7 +117,7 @@ private theorem column
   }
 
 /-- Plane phases are strongly neutral on the base, in the free extension. -/
-public theorem strong_plane [GradedEI.{1}] [FreeTheory]
+public theorem strong_plane
     {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Linear KB]
     {W : C.Ob} {β : Beta} {w : Plane β W} (hw : w.Valid)
     {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]

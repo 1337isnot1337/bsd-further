@@ -84,9 +84,6 @@ def install (α : R.J ↪ ℕ) (c : Ctx P) : Ctx Q where
       (fun _ _ => Sum.inl_ne_inr)
 
 @[simp]
-theorem install_incl_anc (α : R.J ↪ ℕ) (c : Ctx P) : (t.install α c).incl.anc = c.incl.anc := rfl
-
-@[simp]
 theorem install_incl_right (α : R.J ↪ ℕ) (c : Ctx P) (i)
     : (t.install α c).incl.pin (t.right.pin i) = .inr i :=
   t.pin.glue_right _ _ _ i
@@ -129,12 +126,6 @@ def remove : Ctx P where
       rw [PinEmb.trans_anc, t.left_anc] at h
       exact h
   }
-
-@[simp]
-theorem remove_incl_anc : (t.remove d).incl.anc = d.incl.anc := rfl
-
-@[simp]
-theorem remove_incl_pin (i) : ((t.remove d).incl.pin i).val = d.incl.pin (t.left.pin i) := rfl
 
 end
 

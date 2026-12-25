@@ -73,9 +73,6 @@ def matL : SymMat ι →ₗ[ℝ] Matrix ι ι ℝ where
   map_smul' := mat_smul
 
 @[simp]
-theorem matL_apply (A : SymMat ι) : matL A = A.mat := rfl
-
-@[simp]
 theorem mat_sum {α : Type*} (s : Finset α) (f : α → SymMat ι)
     : (∑ i ∈ s, f i).mat = ∑ i ∈ s, (f i).mat :=
   map_sum matL f s
@@ -98,9 +95,6 @@ def sq (x : ι → ℝ) : SymMat ι := xy x x
 theorem mat_xy (x y : ι → ℝ) : (xy x y).mat = (1 / 2 : ℝ) • (vecMulVec x y + vecMulVec y x) := rfl
 
 theorem xy_comm (x y : ι → ℝ) : xy x y = xy y x := mat_injective (by rw [mat_xy, mat_xy, add_comm])
-
-@[simp]
-theorem xy_self (x : ι → ℝ) : xy x x = sq x := rfl
 
 theorem mat_sq (x : ι → ℝ) : (sq x).mat = vecMulVec x x := by
   rw [sq, mat_xy, ← two_smul ℝ, smul_smul]

@@ -79,7 +79,7 @@ theorem match_words
       (ihj (fun j => hv (e (.inl j)))) (ihk (fun k => hv (e (.inr k))))
 
 theorem opStep
-    [Chart.FreeTheory] [C11EC.PathFacts]
+    [C11EC.PathFacts]
     (hw : w.Valid s) (pv : ∀ n, (P n).Valid (s n).plane.words)
     (pi : ∀ n, (P n).Integral (s n).plane.words) (qr : Q.Rich w.cen.words)
     : OpStep S s w L A P Q := by

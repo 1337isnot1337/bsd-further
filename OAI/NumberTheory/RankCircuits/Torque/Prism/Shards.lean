@@ -9,14 +9,12 @@ public import OAI.NumberTheory.RankCircuits.Flags.Via
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 
 
 namespace OAI.NumberTheory.RankCircuits.Pas.Board
 
 open NSA Growth HX HX.Obj IPred
-set_option synthInstance.maxSize 4096
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {S : NSA.Obj.{0}} [HIdx S]
 variable {V : C.Obj}

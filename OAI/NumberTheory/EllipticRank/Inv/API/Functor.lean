@@ -20,9 +20,6 @@ def bag : Pile α P →+ Multiset W where
   map_zero' := SlotList.bag_nil
   map_add' x y := induction x fun A => induction y fun B => SlotList.bag_prod A.slots B.slots
 
-@[simp]
-theorem bag_pile (A : Block α P) : bag A.pile = A.slots.bag := rfl
-
 end Pile
 
 namespace Block
@@ -66,10 +63,6 @@ def map (ρ : Rename α β) : Pile α P →+ Pile β P where
     Quotient.lift (fun A => (A.map ρ).pile) (fun _ _ h => Block.pile_eq.mpr (Block.Same.map h ρ))
   map_zero' := Block.pile_eq.mpr (Block.map_nil ρ)
   map_add' x y := induction x fun A => induction y fun B => Block.pile_eq.mpr (Block.map_prod ρ A B)
-
-@[simp]
-theorem bag_map (ρ : Rename α β) (x : Pile α P) : bag (map ρ x) = (bag x).map ρ.slot :=
-  induction x fun A => A.slots.bag_map _
 
 end Pile
 

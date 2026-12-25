@@ -150,11 +150,6 @@ lemma Ready.publish (r : τ.Ready A B) {F : Type} {f : E.Ω → F} {d : ℝ}
 
 variable {C : Exact E.Ω} {s : Finset E.Root}
 
-lemma Ready.enlarge (r : τ.Ready A B) (h : (start s).Good C) (g : Disjoint τ.roots s) :
-    (τ.enlarge s).Ready A (B+C) := by
-  rw [Ready,← add_assoc]
-  exact Good.enlarge r h g
-
 lemma Good.spectate_gain (r : τ.Good A) (h : (start s).Good C) (g : Disjoint τ.roots s) :
     (τ.enlarge s).gain (A + C.stamp 0) = τ.gain A := by
   funext v

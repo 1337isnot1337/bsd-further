@@ -67,7 +67,7 @@ public theorem crossing
     hm.eventually_const_lt (sqrt_pos.mpr (by linarith only [hr])),
     hN.eventually (eventually_gt_atTop 0)] with n hx hy hp hm hn
   obtain ⟨B, hB⟩ := pairing_left_inverse (H n)
-  have h := coefficientIdentity_of_truncated (truncatedIdentity_of_laurent laurentCrossingIdentity)
+  have h := coefficientIdentity
   obtain ⟨F, hF⟩ :=
     exists_integral_factors h
       (fun i j hij => by simp [pairing, stateMinor, Ne.symm hij])

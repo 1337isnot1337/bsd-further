@@ -329,9 +329,6 @@ end
   change 0 - (if t ≤ 0 then 0 else 0) = (0 : V)
   simp
 
-@[simp] lemma adm_zero_degree [NormedAddCommGroup V] (x : F L) : (0 : Deg L V).Adm x :=
-  ⟨.of_forall (fun _ => trivial), by simp⟩
-
 @[simp] lemma fd_zero_degree [NormedAddCommGroup V] [NormedSpace ℝ V] (x : F L) :
     (0 : Deg L V).fd x = 0 := by simp [fd]
 

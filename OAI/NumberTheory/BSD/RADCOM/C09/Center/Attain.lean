@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.BaseLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Existence
 
@@ -19,7 +19,7 @@ lemma pigeon (f : ℕ → ℝ) {N : ℕ} (hN : 0 < N) {b : ℝ} (hb : f N - f 0 
   exact hb.not_gt h
 
 variable {G : QGroup} {a : ℕ} {ι : Type} [Fintype ι]
-variable (S : Sky G a) [S.BaseLaw] (B : Edges ι Packet)
+variable (S : Sky G a) [S.Laws] (B : Edges ι Packet)
 
 lemma width_tel {u v k l : ι → ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     {N : ℕ} (hN : 0 < N) (hkl : k + (N:ℝ) • v ≤ l) :
@@ -223,7 +223,7 @@ lemma iteration (D : HMat ι) {s : ℝ} (hs : 1 < s) (hsb : 96*b ≤ s) :
     linarith only [S.step B x hx D (hs.trans_le (hr n)) (hsb.trans (hr n))]
   have ht : Tendsto r atTop atTop :=
     (tendsto_pow_atTop_atTop_of_one_lt (by norm_num)).atTop_mul_const hs'
-  apply le_of_tendsto' ((S.loss_limit B D x).comp (tendsto_exp_atTop.comp
+  apply le_of_tendsto' ((S.tendsto_loss B D x).comp (tendsto_exp_atTop.comp
     (ht.const_mul_atTop (show (0:ℝ) < 4 by norm_num))))
   intro n
   have hm := hseq (Nat.zero_le n)

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.MatrixLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
 
 /-!
@@ -23,11 +23,11 @@ def Stamp (s : Kit) {G : QGroup} (S : Sky G s.a) : Prop :=
     s.vol B D = S.spreadVol B D
 
 class OfSky (s : Kit) : Prop where
-  sky : ∃ (G : QGroup) (S : Sky G s.a), S.MatrixLaw ∧ s.Stamp S
+  sky : ∃ (G : QGroup) (S : Sky G s.a), S.Laws ∧ s.Stamp S
 
 namespace Stamp
 
-variable {s : Kit} {G : QGroup} {S : Sky G s.a} [S.MatrixLaw]
+variable {s : Kit} {G : QGroup} {S : Sky G s.a}
 
 theorem indVol_eq (h : s.Stamp S) {K : Type} [Fintype K] (B : Edges K Packet) (D : HMat K)
     : s.indVol B D = S.center B D := by

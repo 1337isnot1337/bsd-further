@@ -54,8 +54,6 @@ def nil : Pile t r a where
       (XKit.st _).ready.roll.cold_zero
     exact Filter.Eventually.of_forall fun _ => XRD.holds (fun _ _ _ => rfl)
 
-instance : Nonempty (Pile t r a) := ⟨nil ..⟩
-
 lemma nil_pile : (nil t r a).pile = 0 :=
   Deck.mk_const ..
 
