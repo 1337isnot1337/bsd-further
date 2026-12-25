@@ -165,7 +165,7 @@ public theorem raw_negative (h : F.Ready R) {B P} (hP : F.Mark B P) (w : ℝ)
     {ι : Type*} {U : Ultrafilter ι} {c : ι → ℝ} (hc : Tendsto c U atTop)
     {s t : ι → W.C.Slice} (boost : Boosted U c s) (code : ∀ᶠ i in U, Coded R.rotor.action (s i))
     (adm : Adm U (fun _ => W) (fun i => (W.place none).shift (c i) (s i).obj))
-    (hat : ∀ᶠ i in U, Hatted (F.PS B P (w+c i)) (F.hat R B P (w+c i)) (s i) (t i)) :
+    (hat : ∀ᶠ i in U, Hatted (F.PS B P (w + c i)) (F.hat R B P (w + c i)) (s i) (t i)) :
     ∀ ε : ℝ, 0 < ε → ∃ a, ∀ᶠ i in U, (W.slope (t i).obj).put a ≤ ε := by
   have := Rotation.rotor_law h.rotation_haar
   have := h.hasTapes

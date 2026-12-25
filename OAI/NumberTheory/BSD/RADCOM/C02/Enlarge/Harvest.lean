@@ -332,8 +332,8 @@ public theorem exists_grove
     (hf : ∀ t, k.has (seed t)) (hc : ∀ t a, Capped (seed t a)) :
     ∃ g : Grove r D, (∀ L, k.has (g.y L)) ∧ ∀ t, g.apex (twig F D t) = seed t := by
   let s := fun t a => (leafGate F D t)⁻¹ᵍ ▷ᵍ seed t a
-  obtain ⟨g,hg,hy⟩ := grow k s (fun t => k.act _ (hf t)) (fun t a => (hc t a).gact _)
-  refine ⟨g,hg,fun t => funext fun a => (twig_apex g t a).trans ?_⟩
+  obtain ⟨g, hg, hy⟩ := grow k s (fun t => k.act _ (hf t)) (fun t a => (hc t a).gact _)
+  refine ⟨g, hg, fun t => funext fun a => (twig_apex g t a).trans ?_⟩
   rw [hy]
   exact Web.act_inv ..
 

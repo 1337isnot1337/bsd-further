@@ -208,8 +208,8 @@ public theorem nonempty_result
     fun a => (s a).center, fun a => (s a).windows, Dial.clear k s,
     Dial.sep k s D₀ ?_, ?_⟩⟩
   · intro q hq
-    obtain ⟨t,rfl⟩ := h.covers q hq
-    refine ⟨t,?_⟩
+    obtain ⟨t, rfl⟩ := h.covers q hq
+    refine ⟨t, ?_⟩
     rw [calibrate]
     exact ⟨p.sprout t hq⟩
   · intro Δ c hd hc

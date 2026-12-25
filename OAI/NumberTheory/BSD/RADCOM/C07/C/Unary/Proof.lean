@@ -69,15 +69,15 @@ public theorem universal_neutral [Laws] [Eul.GramTheory]
     Universal W.νη Y.g := by
   intro r
   let := Coh.NSatTheory.sat W
-  obtain ⟨U,hU,hg⟩ := exists_gears hy r (fun x hx => FullScale.has_scale x hx.le)
+  obtain ⟨U, hU, hg⟩ := exists_gears hy r (fun x hx => FullScale.has_scale x hx.le)
   let u : Ultrafilter ℕ := Ultrafilter.of atTop
   have hu : (u : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
   have : FreeUl u := FreeUl.of_nat hu
   have h : (Y.push W.νη).Valid := hy.toValid.pushT W.νη
-  obtain ⟨_,hl⟩ := exists_portal u h r U
+  obtain ⟨_, hl⟩ := exists_portal u h r U
   refine ⟨U, hl.rebase hu h ((W.νη.rk_ob (W.νη.dom_all U)).trans hU) ?_⟩
   intro j i
-  obtain ⟨g,v,e,t,q⟩ := hg _ (r.norm_q j i)
+  obtain ⟨g, v, e, t, q⟩ := hg _ (r.norm_q j i)
   rw [← t, ← e, ← q]
   exact single W.νη v hu
 

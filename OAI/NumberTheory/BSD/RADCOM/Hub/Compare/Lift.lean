@@ -102,10 +102,10 @@ theorem Via.uniform {P : Comparison A B} {F : W.Map V}
 public theorem theory [Builder.Whiskering.Available] :
     ComparisonTheory where
   extend P cover := by
-    obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := P.exists_via cover
+    obtain ⟨g, t, p, s, l, rk, ⟨v⟩⟩ := P.exists_via cover
     exact v.lift cover rk
   strong P cover deep := by
-    obtain ⟨g,t,p,s,l,rk,⟨v⟩⟩ := P.exists_via cover
+    obtain ⟨g, t, p, s, l, rk, ⟨v⟩⟩ := P.exists_via cover
     obtain ⟨F,⟨w⟩⟩ := v.lift cover rk
     exact ⟨⟨F, fun h => w.uniform cover deep h⟩, ⟨w⟩⟩
 

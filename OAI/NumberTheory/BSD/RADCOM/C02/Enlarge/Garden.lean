@@ -308,15 +308,15 @@ public theorem exists_plant
   have each (t) : ∃ (I : Slots) (y : Family r (I ▤ (F.unit ⌢ₘ Layout.one t))),
       k.has y ∧ (∀ a, Capped (y a)) ∧ (ok t → Nonempty (Sprout k (req t) y)) := by
     by_cases ht : ok t
-    · obtain ⟨a,ha⟩ := j.wins t ht
+    · obtain ⟨a, ha⟩ := j.wins t ht
       let d : Zone r := ⟨k, .one t, a, j.tight a, j.win a, tiny_unit F⟩
       obtain ⟨w⟩ := witness (q := req t) d hk j.box (by convert ha using 1)
       refine ⟨w.i, Pt.ev w.y, Pt.fixed w.y, fun b => ?_, fun _ => ⟨sprout w j.fuse⟩⟩
-      obtain ⟨_,_,lo,hi⟩ := w.capped
-      exact ⟨_,_,lo b, hi b⟩
-    · exact ⟨Slots.of Unit, 0, k.origin _ ⟨_,⟨(F.unitor _)⁻¹ᵍ⟩⟩, fun _ => capped_zero,
+      obtain ⟨_, _, lo, hi⟩ := w.capped
+      exact ⟨_, _, lo b, hi b⟩
+    · exact ⟨Slots.of Unit, 0, k.origin _ ⟨_, ⟨(F.unitor _)⁻¹ᵍ⟩⟩, fun _ => capped_zero,
         fun h => (ht h).elim⟩
   choose D y f c s using each
-  exact ⟨⟨D,y,f,c,fun t h => (s t h).some⟩⟩
+  exact ⟨⟨D, y, f, c, fun t h => (s t h).some⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

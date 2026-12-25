@@ -84,7 +84,7 @@ theorem ward (G : Gala c) (v : Tape.Local F A) (j) : Ward v.val (G.day v j) wher
   stamps := (weather G v j).stamps
   double_price ξ := tab_double _ _ ξ (G.day v j)
   double_cut o d e x k hk := by
-    obtain ⟨B,h⟩ := double_ctrl c.deck v.val.1 o d e x k
+    obtain ⟨B, h⟩ := double_ctrl c.deck v.val.1 o d e x k
     exact fade_day _ _ ((weather G v j).move_double o d e x) hk B h
   thump_cut {ξ} _ _ {q} hq x o d hd k hk :=
     fade_day _ _ ((weather G v j).move_thump q x o d) hk _ fun t ht =>

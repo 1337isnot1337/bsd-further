@@ -176,7 +176,7 @@ public theorem exists_fixed
     {D₀ : ℕ → ℕ} {req : τ → Sep.Request} {r : σ → Meter S τ}
     {pt : ∀ a, Paint (r a).W α}
     (j : Ready D₀ req r pt) : ∃ k : Fixed r, k.Supports pt ∧ k.Raises pt :=
-  let d : Ink r := ⟨α,pt,j.box,j.rigid,j.common,j.fuse,j.tight,j.center,j.clear⟩
+  let d : Ink r := ⟨α, pt, j.box, j.rigid, j.common, j.fuse, j.tight, j.center, j.clear⟩
   ⟨Finish.system d, Finish.supports d, Focus.raises d⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

@@ -189,16 +189,16 @@ public theorem Comparison.exists_via [Builder.Whiskering.Available]
     (p : Comparison A B) (cover : A.Covers) :
     ∃ (g : W.G.Map V.G) (_ : g.Total) (_ : g.PP) (_ : g.Sym) (_ : g.Strict),
       (∀ X, (g.ob X).rk = X.rk) ∧ Nonempty (p.GenericVia g) := by
-  obtain ⟨P,pure,v,hv⟩ := A.exists_full_carpet
-  obtain ⟨C,t,r,l,d,pureC,_,_,sim,zero,real,len⟩ :=
+  obtain ⟨P, pure, v, hv⟩ := A.exists_full_carpet
+  obtain ⟨C, t, r, l, d, pureC, _, _, sim, zero, real, len⟩ :=
     simulate pure
   let w := v.push p
-  obtain ⟨j,jt,jp,js,jm,ja,jr,jl,hj⟩ := v.fromSimulation d sim zero real len
-  obtain ⟨k,kt,kp,ks,km,ka,kr,kl,hk⟩ := w.fromSimulation d sim zero real len
+  obtain ⟨j, jt, jp, js, jm, ja, jr, jl, hj⟩ := v.fromSimulation d sim zero real len
+  obtain ⟨k, kt, kp, ks, km, ka, kr, kl, hk⟩ := w.fromSimulation d sim zero real len
   have emb := hj.embeds sim (v.exactCopy hv)
   have span := v.spans cover hj
-  obtain ⟨g,gt,gp,gs,gd,η,yi,ym,yr,rk⟩ := Sheet.Map.extend_strict j k
-  refine ⟨g,gt,gp,gs,gd,rk, ⟨{
+  obtain ⟨g, gt, gp, gs, gd, η, yi, ym, yr, rk⟩ := Sheet.Map.extend_strict j k
+  refine ⟨g, gt, gp, gs, gd, rk, ⟨{
     iso x := η.app (d.obj x)
     on x := ?_
     isIso x := yi _ (by wt)
@@ -218,7 +218,7 @@ public theorem Comparison.exists_via [Builder.Whiskering.Available]
   · intro x y
     rwₒ [real.obj_mul, ym.app_mul]
   · intro x U hu
-    obtain ⟨a,rfl⟩ := hv.surj hu
+    obtain ⟨a, rfl⟩ := hv.surj hu
     have le : d.cut a ≤ (d.obj x).full := by
       rw [← d.cut_top, sim.cut_le]
       exact le_top
