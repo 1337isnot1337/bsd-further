@@ -34,6 +34,11 @@ lint() {
     echo "The style violations in $bad were not reported." >&2
     return 1
   fi
+  # If the linter fails before checking the sample, show the original error.
+  if ! grep -qF "error: $bad:" "$work/log"; then
+    cat "$work/log" >&2
+    return 1
+  fi
   grep '^error' "$work/log"
 }
 lint '' > "$work/lake"
