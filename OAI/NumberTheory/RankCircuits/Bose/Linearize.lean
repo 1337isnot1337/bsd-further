@@ -35,38 +35,34 @@ lemma Extends.smul (hx : Extends S x) {t : ℝ} (ht : 0 < t) :
   rw [smul_smul]
   exact hx _ hz _ (mul_pos hr ht)
 
-private def rel (S : Set (V × ℝ)) (x : V × ℝ) : Submodule ℝ (V × ℝ) where
-  carrier := {y | ∃ a b, Extends S a ∧ Extends S b ∧ ∃ r : ℝ, y = a - b + r • x}
-  zero_mem' := ⟨0, 0, .zero, .zero, 0, by simp⟩
-  add_mem' := by
-    rintro _ _ ⟨a, b, ha, hb, r, rfl⟩ ⟨c, d, hc, hd, t, rfl⟩
-    exact ⟨_, _, ha.add hc, hb.add hd, r + t, by rw [add_smul]; abel⟩
-  smul_mem' := by
-    rintro r _ ⟨a, b, ha, hb, t, rfl⟩
-    rcases lt_trichotomy 0 r with h | rfl | h
-    · exact ⟨_, _, ha.smul h, hb.smul h, r * t, by rw [smul_add, smul_sub, smul_smul]⟩
-    · exact ⟨0, 0, .zero, .zero, 0, by simp⟩
-    · exact ⟨
-        _,
-        _,
-        hb.smul (neg_pos.mpr h),
-        ha.smul (neg_pos.mpr h),
-        r * t,
-        by rw [smul_add, smul_sub, smul_smul, neg_smul, neg_smul]; abel
-      ⟩
+private def rays (S : Set (V × ℝ)) : PointedCone ℝ (V × ℝ) :=
+  let C : ConvexCone ℝ (V × ℝ) :=
+    { carrier := {y | Extends S y}
+      smul_mem' := fun _ ht _ hy => Extends.smul hy ht
+      add_mem' := fun _ ha _ hb => Extends.add ha hb }
+  C.toPointedCone Extends.zero
 
+private def rel (S : Set (V × ℝ)) (x : V × ℝ) : Submodule ℝ (V × ℝ) :=
+  Submodule.span ℝ (insert x (rays S : Set (V × ℝ)))
+
+/-- Scale a vector in the span to a difference of points in the graph.
+The sign of the coefficient of `x` determines which point starts at `x`. -/
 private lemma rotate (h0 : 0 ∈ S) (hx : x ∈ S) (hy : y ∈ rel S x) :
     ∃ c ∈ S, ∃ d ∈ S, ∃ s : ℝ, 0 < s ∧ s • y = d - c := by
-  obtain ⟨a,b,ha,hb,r,rfl⟩ := hy
+  obtain ⟨r, z, hz, rfl⟩ := Submodule.mem_span_insert.mp hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := PointedCone.mem_span.mp hz
+  change Extends S a at ha
+  change Extends S b at hb
   rcases lt_trichotomy 0 r with h | rfl | h
   · have hp := inv_pos.mpr h
-    exact ⟨_,hb _ h0 _ hp,_,ha _ hx _ hp,_,hp, by
-      rw [smul_add,smul_sub,smul_smul,inv_mul_cancel₀ h.ne',one_smul]; abel⟩
-  · exact ⟨_,hb _ h0 _ zero_lt_one,_,ha _ h0 _ zero_lt_one,_,zero_lt_one,by simp⟩
+    refine ⟨_, hb _ h0 _ hp, _, ha _ hx _ hp, _, hp, ?_⟩
+    rw [smul_add, smul_sub, smul_smul, inv_mul_cancel₀ h.ne', one_smul]
+    abel
+  · exact ⟨_, hb _ h0 _ zero_lt_one, _, ha _ h0 _ zero_lt_one, _, zero_lt_one, by simp⟩
   · have hp : 0 < -r⁻¹ := neg_pos.mpr (inv_neg''.mpr h)
-    exact ⟨_,hb _ hx _ hp,_,ha _ h0 _ hp,_,hp,by
-      rw [smul_add,smul_sub,smul_smul,neg_mul,inv_mul_cancel₀ h.ne,neg_smul (1:ℝ),one_smul]
-      abel⟩
+    refine ⟨_, hb _ hx _ hp, _, ha _ h0 _ hp, _, hp, ?_⟩
+    rw [smul_add, smul_sub, smul_smul, neg_mul, inv_mul_cancel₀ h.ne, neg_smul (1 : ℝ), one_smul]
+    abel
 
 variable [PartialOrder V] [IsOrderedAddMonoid V] [PosSMulMono ℝ V]
 
@@ -86,7 +82,8 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     intro y hy he
     exact le_antisymm (neg_nonneg.mp (pos _ ((rel S x).neg_mem hy)
       (by simp [he]))) (pos _ hy he.ge)
-  have mem y (he : Extends S y) : y ∈ rel S x := ⟨y,0,he,.zero,0,by simp⟩
+  have mem y (he : Extends S y) : y ∈ rel S x :=
+    Submodule.subset_span (Set.mem_insert_of_mem _ he)
   obtain ⟨g,hg,hpos⟩ := riesz_extension (PointedCone.positive ℝ V) f
     (fun y hy => pos (y,f y) (by rw [← hf]; exact f.mem_graph y) hy)
     (fun v => by
@@ -99,7 +96,8 @@ lemma linearize (h0 : 0 ∈ S) (hx : x ∈ S)
     rw [← hf, f.mem_graph_iff] at hy
     obtain ⟨a,ha,he⟩ := hy
     rw [← ha,hg,he]
-  refine ⟨g,?_,hg' _ ⟨0,0,.zero,.zero,1,by simp⟩,fun y hy => hg' y (mem y hy)⟩
+  have hx' : x ∈ rel S x := Submodule.subset_span (Set.mem_insert x _)
+  refine ⟨g, ?_, hg' x hx', fun y hy => hg' y (mem y hy)⟩
   intro a b hab
   rw [← sub_nonneg, ← map_sub]
   exact hpos _ (sub_nonneg.mpr hab)
