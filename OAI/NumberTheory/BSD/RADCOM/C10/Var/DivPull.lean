@@ -224,72 +224,58 @@ lemma pull (h : DivBound Ω F c) (a : E) (L : Y →L[ℝ] E)
     (fun y hy => mollify_tendsto μ (hb.comp tendsto_fst) (h.cost.mono hKΩ) ic
       (hnear hy) (hpath y))
 
-private lemma nonneg_of_const {r : ℝ} (h : DivBound Ω (fun _ => 0) (fun _ => r))
-    {x : E} (hx : x ∈ interior Ω) : 0 ≤ r := by
-  borelize E
-  obtain ⟨k, hk, hc, hd, hnn, hkx⟩ :=
-    exists_contDiff_tsupport_subset (n := 1) (isOpen_interior.mem_nhds hx)
-  have ht : Test Ω k := ⟨hd, fun x => (hnn (mem_range_self x)).1, hc, hk⟩
-  let μ : Measure E := .addHaar
-  have hp : 0 < ∫ y, k y ∂μ := integral_pos_of_integrable_nonneg_nonzero hd.continuous
-    (hd.continuous.integrable_of_hasCompactSupport hc) ht.nonneg (by rw [hkx]; exact one_ne_zero)
-  have hw := h.weak ht μ
-  simp only [pairing, map_zero, zero_add, integral_mul_const] at hw
-  exact nonneg_of_mul_nonneg_right hw hp
-
-private lemma at_flat (h : DivBound Ω F c) {x : E} (hx : x ∈ interior Ω)
-    (hz : F x = 0) (hd : HasFDerivAt F (0 : E →L[ℝ] E) x) : 0 ≤ c x := by
-  let s := Metric.ball (0 : E) 1
-  let l := 𝓝[>] (0 : ℝ)
-  have hs : (0 : E) ∈ interior s := by simp [s, Metric.isOpen_ball.interior_eq]
-  have hmap : ∀ᶠ t in l, MapsTo (fun y : E => x + t • y) s (interior Ω) := by
-    obtain ⟨r,hr,hr'⟩ := Metric.mem_nhds_iff.mp (isOpen_interior.mem_nhds hx)
-    filter_upwards [Ioo_mem_nhdsGT hr] with t ht
-    intro y hy
-    apply hr'
-    rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.1.le]
-    have : ‖y‖ < 1 := by simpa [s] using hy
-    exact lt_of_le_of_lt (mul_le_of_le_one_right ht.1.le this.le) ht.2
-  have he : ∀ᶠ t in l, DivBound s (fun y => t⁻¹ • F (x + t • y)) (fun y => c (x + t • y)) := by
-    filter_upwards [hmap, self_mem_nhdsWithin] with t ht (ht' : 0 < t)
-    exact h.pull x (t • ContinuousLinearMap.id ℝ E) (G := fun z => t⁻¹ • F z)
-      (continuousOn_const.smul h.continuousOn) (fun z _ => smul_inv_smul₀ ht'.ne' _) ht
-  have ht y : Tendsto (fun p => x + p.1 • p.2) (l ×ˢ 𝓝[s] y) (𝓝 x) := by
-    have hf : Tendsto Prod.fst (l ×ˢ 𝓝[s] y) (𝓝 0) :=
+/-- On each compact set of directions, the difference quotients inherit the
+weak bound by affine pullback. Their limit is the derivative with cost `c x`. -/
+private lemma tangent (h : DivBound Ω F c) {x : E} (hx : x ∈ interior Ω)
+    (hd : DifferentiableAt ℝ F x) {K : Set E} (hK : IsCompact K) :
+    DivBound K (fderiv ℝ F x) (fun _ => c x) := by
+  have hmap : ∀ᶠ t : ℝ in 𝓝 0, MapsTo (fun y => x + t • y) K (interior Ω) := by
+    refine hK.eventually_forall_of_forall_eventually fun y _ => ?_
+    have hc : Continuous (fun p : ℝ × E => x + p.1 • p.2) := by fun_prop
+    exact hc.continuousAt.eventually (isOpen_interior.eventually_mem (by simpa using hx))
+  let l := 𝓝[≠] (0 : ℝ)
+  have hq : ∀ᶠ t in l, DivBound K (fun y => t⁻¹ • (F (x + t • y) - F x))
+      (fun y => c (x + t • y)) := by
+    have hsub : DivBound Ω (fun z => F z - F x) c := by
+      simpa only [sub_eq_add_neg, add_zero] using h.add (const (-F x))
+    filter_upwards [hmap.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with t ht ht0
+    exact hsub.pull x (t • ContinuousLinearMap.id ℝ E) (G := fun z => t⁻¹ • (F z - F x))
+      (continuousOn_const.smul hsub.continuousOn) (fun z _ => smul_inv_smul₀ ht0 _) ht
+  have step (y : E) : Tendsto (fun p => p.1 • p.2) (l ×ˢ 𝓝[K] y) (𝓝 (0 : E)) := by
+    have ht : Tendsto Prod.fst (l ×ˢ 𝓝[K] y) (𝓝 0) :=
       tendsto_fst.mono_right nhdsWithin_le_nhds
-    have hg : Tendsto Prod.snd (l ×ˢ 𝓝[s] y) (𝓝 y) :=
-      tendsto_snd.mono_right nhdsWithin_le_nhds
-    simpa using (hf.smul hg).const_add x
-  refine nonneg_of_const (r := c x) (of_tendsto he ?_ (fun y _ =>
-    (h.cost.continuousAt (mem_interior_iff_mem_nhds.mp hx)).tendsto.comp (ht y))) hs
-  intro y _
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  filter_upwards [(ht y).eventually (hd.isLittleO.def hε),
-    prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin]
-  rintro ⟨t,z⟩ hp ⟨ht : 0 < t,hz'⟩
-  have hb : ‖F (x + t • z)‖ ≤ ε * (t * ‖z‖) := by
-    simpa [hz, norm_smul, Real.norm_of_nonneg ht.le] using hp
-  change dist (t⁻¹ • F (x + t • z)) 0 < ε
-  rw [dist_zero_right, norm_smul, norm_inv, Real.norm_of_nonneg ht.le, inv_mul_lt_iff₀ ht]
-  refine hb.trans_lt ?_
-  rw [mul_comm t ε]
-  exact mul_lt_mul_of_pos_left (mul_lt_of_lt_one_right ht (by simpa [s] using hz')) hε
+    simpa using ht.smul (tendsto_snd.mono_right nhdsWithin_le_nhds)
+  refine of_tendsto hq ?_ ?_
+  · intro y _
+    refine hd.hasFDerivAt.hasFDerivWithinAt.lim (s := univ) (c := fun p => p.1⁻¹)
+      (step y) (Eventually.of_forall fun _ => trivial) ?_
+    refine (tendsto_snd.mono_right nhdsWithin_le_nhds).congr' ?_
+    filter_upwards [tendsto_fst.eventually self_mem_nhdsWithin] with p hp
+    exact (inv_smul_smul₀ hp p.2).symm
+  · intro y _
+    have hc := h.cost.continuousAt (mem_interior_iff_mem_nhds.mp hx)
+    exact hc.tendsto.comp (by simpa using (step y).const_add x)
 
 /-- Weak bound implies pointwise bound at any differentiability point. -/
 lemma le (h : DivBound Ω F c) {x : E} (hx : x ∈ interior Ω)
     {t : ℝ} (hd : HasDivAt F t x) : t ≤ c x := by
+  borelize E
+  let μ : Measure E := .addHaar
+  let b : ContDiffBump (0 : E) := ⟨1, 2, by norm_num, by norm_num⟩
+  let K := Metric.closedBall (0 : E) 3
+  have hb : Test K (b.normed μ) := by
+    refine ⟨b.contDiff_normed, b.nonneg_normed, b.hasCompactSupport_normed, ?_⟩
+    rw [b.tsupport_normed_eq]
+    exact (Metric.closedBall_subset_ball (by norm_num [b])).trans
+      Metric.ball_subset_interior_closedBall
+  -- Cancel the linear field and test the remaining constant against a bump of mass one.
   let L := fderiv ℝ F x
-  let G y := F x + L (y-x)
-  have hG y : HasFDerivAt G L y := by
-    exact (L.hasFDerivAt.comp y ((hasFDerivAt_id y).sub_const x)).const_add (F x)
-  have hbd : DivBound Ω (fun y => -G y) (fun _ => -t) :=
-    of_contDiff (contDiff_const.add (L.contDiff.comp (contDiff_id.sub contDiff_const))).neg
-      continuousOn_const (fun y _ => HasDivAt.neg (by
-        rw [← hd.trace]
-        exact .of_hasFDerivAt (hG y)))
-  rw [← sub_nonneg, sub_eq_add_neg]
-  refine (h.add hbd).at_flat hx (by simp [G]) ?_
-  change HasFDerivAt (F + -G) _ _
-  simpa [L] using hd.differentiableAt.hasFDerivAt.add (hG x).neg
+  have hneg : DivBound K (fun y => -L y) (fun _ => -t) := by
+    rw [← hd.trace]
+    exact of_contDiff L.contDiff.neg continuousOn_const fun _ _ =>
+      (HasDivAt.of_hasFDerivAt L.hasFDerivAt).neg
+  have ht := h.tangent hx hd.differentiableAt (isCompact_closedBall (0 : E) 3)
+  have hw := (ht.add hneg).weak hb μ
+  simpa [L, pairing, integral_mul_const, b.integral_normed, ← sub_eq_add_neg] using hw
 
 end OAI.NumberTheory.BSD.RADCOM.DivBound
