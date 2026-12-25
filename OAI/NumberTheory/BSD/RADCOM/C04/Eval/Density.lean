@@ -73,7 +73,7 @@ private theorem by_tail (hs : 0 < s) {P : W.C.Ob → Prop}
     (zero : P 0)
     (step : ∀ X, v.Local X → P (tail v s X) → P X)
     (hx : v.Local X) : P X := by
-  obtain ⟨t,k⟩ := hx
+  obtain ⟨t, k⟩ := hx
   refine Subdivision.advance (P := fun t => ∀ A, v.Killed t A → P A) hs k.nonneg
     (by simpa using zero) (fun x y hx _ _ gap ih A ha => ?_) X k
   replace ha := ha.of_le (sub_le_iff_le_add'.mp gap)
