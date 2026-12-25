@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Drip
@@ -55,22 +56,14 @@ def fringe (s : ℝ) (t : Y K) := exp (s * sumArch t) * Point.weight t
 
 variable [IsTotallyComplex K]
 
-/-- Cf. Zeta.Mellin. -/
+/-- The totally complex case of the archimedean Mellin integral for positive s. -/
 lemma fringe_int {s : ℝ} (hs : 0 < s) :
     (∫ t : Y K, (fringe s t : ℂ)) = diskGamma s ^ slots K / 2 ^ slots K := by
-  have cell (t : Y K) : fringe s t =
-      ∏ w, exp (2*s*t w - (2*π)*(exp (t w))^2) := by
-    rw [fringe, Point.weight, ← exp_add, ← exp_sum, sumArch, sumArch,
-      Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    congr 1
-    exact Finset.sum_congr rfl fun w _ ↦ by
-      rw [IsTotallyComplex.mult_eq]; push_cast; ring
-  rw [integral_complex_ofReal]
-  simp_rw [cell]
-  rw [integral_fintype_prod_volume_eq_prod
-    (f := fun (_ : InfinitePlace K) x ↦ exp (2*s*x - (2*π)*(exp x)^2)),
-    Finset.prod_const, Finset.card_univ, log_integral hs (by positivity),
-    diskGamma, Seed.wave, slots, ← div_pow]
+  have hm (w : InfinitePlace K) : (w.mult : ℝ) = 2 / k K := by
+    simp [IsTotallyComplex.mult_eq, k_complex]
+  unfold fringe
+  rw [integral_complex_ofReal, arch_mellin K hm hs, k_complex, Nat.cast_one, div_one, div_one,
+    diskGamma, Seed.wave, slots, copies, ← div_pow]
   push_cast
   rw [neg_mul, mul_neg]
   rw [Complex.Gamma_ofReal]
