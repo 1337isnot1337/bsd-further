@@ -110,8 +110,7 @@ lemma analyticOnNhd_ball_of_hasSum
 
 lemma eventually_hasSum_taylorSeries (hf : AnalyticAt ℂ f x) :
     ∀ᶠ z in 𝓝 x, HasSum (fun n => coeff n (taylorSeries x f) * (z - x) ^ n) (f z) := by
-  obtain ⟨r, hr, ha⟩ := nhds_basis_ball.eventually_iff.mp hf.eventually_analyticAt
-  exact mem_of_superset (ball_mem_nhds _ hr) fun z hz =>
-    hasSum_taylorSeries (AnalyticOnNhd.differentiableOn ha) hz
+  simpa only [coeff_taylorSeries, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+    using hf.hasFPowerSeriesAt.eventually_hasSum_sub
 
 end OAI.NumberTheory.Transcendence
