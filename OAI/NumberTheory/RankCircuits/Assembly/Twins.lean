@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.SQ.RawPts
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 @[expose] public section
 
@@ -17,8 +16,6 @@ namespace OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 open NSA Growth
 
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y Z : C.Obj}
-
-set_option synthInstance.maxSize 4096
 
 
 /-- Raw flags carried to an approximate direct sum by k. -/

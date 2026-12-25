@@ -121,21 +121,16 @@ theorem Q_dpi
     ⟩
   let h₀ (p : b.Ω) := k p.1 + l (f p.2)
   let T := t.pull (fun p : a.Ω ↦ h₀ p.1 + l (g p.2))
-  obtain ⟨u, hu⟩ := (c.reveals (P := F.ports v) s).exists_bounded
-  let e := max (d + w) u
+  -- Both the test and the mask read only the spectator and the sum.
+  let request : Test (F.ports v) (c.Ω × A) :=
+    t.pull (fun z ↦ k z.1 + l z.2) + ((c.reveals s).pull Prod.fst + Test.exact d Prod.snd)
+  have pull : request.pull joint = T + mask := by
+    simp only [request, Test.add_pull, Test.pull_pull, Test.exact_pull, Function.comp_def,
+      joint, mix, map_add, T, h₀, mask, C, p₁, add_assoc]
+  obtain ⟨e, he⟩ := request.exists_bounded
   have read : T + mask ≤ Test.exact e joint := by
-    refine Test.add_le.mpr ⟨?_, Test.add_le.mpr ⟨?_, ?_⟩⟩
-    · apply (bound.mono (le_max_left ..)).pull_le
-      intro p q h
-      have hj := h.eq (f := joint) le_rfl
-      change h₀ p.1 + l (g p.2) = h₀ q.1 + l (g q.2)
-      simpa [joint, mix, h₀, add_assoc] using congrArg (fun z ↦ k z.1 + l z.2) hj
-    · exact (hu.mono (le_max_right ..)).pull_le
-        (fun _ _ h ↦ congrArg (fun p : c.Ω × A ↦ p.1) (h.eq (f := joint) le_rfl))
-    · refine
-        (Test.exact_mono (show d ≤ e from (le_add_of_nonneg_right hw).trans (le_max_left ..))).trans
-          ?_
-      exact Test.exact_le.mpr fun _ _ h ↦ congrArg Prod.snd (h.eq (f := joint) le_rfl)
+    rw [← pull]
+    exact he.pull_le (Test.exact_le.mp le_rfl)
 
   have ej : a.ent joint = c.ent id + (y.prod x).ent (fun p ↦ f p.1 + g p.2) :=
     (c.ent_assoc y x (fun p ↦ (p.1, f p.2.1 + g p.2.2))).trans

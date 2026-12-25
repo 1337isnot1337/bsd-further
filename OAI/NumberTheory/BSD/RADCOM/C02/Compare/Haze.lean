@@ -51,14 +51,6 @@ lemma haze_free {x : Clock → Ledger S p α} {y : Ledger S p α} (h : Gets hori
     Free (haze y) (blur x) :=
   Gets.iff_free.mp h
 
-/-- Pull. -/
-def Haze.pre (f : β → α) : Haze S p α →+o Haze S p β :=
-  Fog.amap _ (fun _ => Dusk.pre f) (fun _ => pre_cash f)
-
-@[simp] lemma Haze.pre_cash (f : β → α) (c) :
-    Haze.pre f (cash c : Haze S p α) = cash c :=
-  Fog.amap_cash ..
-
 lemma blur_le {x y : Clock → Ledger S p α} :
     blur x ≤ blur y ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ j in horizon, x j ≤ y j + cash ε :=
   Fog.le_iff

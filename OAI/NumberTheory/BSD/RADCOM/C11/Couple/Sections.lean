@@ -25,14 +25,12 @@ the path. By centered neutrality this gives equality.
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet OAI.NumberTheory.HeckeWeil.AR C11EC AG
 
 section
 variable {C : Sheet} [C.Ab] [C.Linear KB] {W : C.Ob}
-variable [Chart.FreeTheory]
 variable {I : Type} [Fintype I] {P : GaugeOp W I} {c : Chart W.columnShell ℝ}
 
 theorem GaugeOp.Fine.sec_nonneg
@@ -108,7 +106,7 @@ variable
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]
   {β : Beta} {S : Finset TBin} [Nonempty S]
   {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal} {A : Assign s w}
-variable [Chart.FreeTheory] [PathFacts]
+variable [PathFacts]
 variable (ha : A.Valid S s w L) (hw : w.Valid s) (hl : GradeStep S s w L)
 include ha hw hl
 

@@ -17,10 +17,6 @@ variable {ι κ γ δ : Type}
 variable {S : Type} [SetLike S ℍ] {s : S}
 variable {A B : QMat ι κ}
 
-theorem EntriesIn.mono {t : S} (hA : A.EntriesIn s) (h : (s : Set ℍ) ⊆ t) :
-    A.EntriesIn t :=
-  fun i j => h (hA i j)
-
 @[simp] theorem entriesIn_scalar {q : ℍ} : (scalar q).EntriesIn s ↔ q ∈ s :=
   ⟨fun h => h () (), fun h _ _ => h⟩
 

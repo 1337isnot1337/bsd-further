@@ -93,15 +93,11 @@ namespace Atom
 @[simp]
 theorem valid_cone : (cone t).Valid B s ↔ t.Valid B s := Iff.rfl
 @[simp]
-theorem valid_box : (box b).Valid B s ↔ b ≤ B := Iff.rfl
-@[simp]
 theorem allows_cone : (cone t).Allows r ↔ t.Allows r := Iff.rfl
 @[simp]
 theorem allows_box : (box b).Allows r ↔ r.b ≤ b := Iff.rfl
 @[simp]
 theorem holds_cone : (cone t).Holds x n ↔ t.Holds x n := Iff.rfl
-@[simp]
-theorem holds_box : (box b).Holds x n ↔ x ∈ b.cell.half := Iff.rfl
 
 theorem Valid.mono (h : a.Valid B s) (hs : s ⊆ s') : a.Valid B s' := by
   match a with
@@ -137,25 +133,10 @@ theorem valid_cone : (cone t).Valid B s ↔ t.Valid B s := valid_var
 theorem valid_box : (box b).Valid B s ↔ b ≤ B := valid_var
 
 @[simp]
-theorem allows_var : Allows (.var a) r ↔ a.Allows r := Iff.rfl
-@[simp]
-theorem allows_top : Allows .top r := trivial
-@[simp]
-theorem allows_sup : Allows (.sup e f) r ↔ e.Allows r ∨ f.Allows r := Iff.rfl
-@[simp]
-theorem allows_inf : Allows (.inf e f) r ↔ e.Allows r ∧ f.Allows r := Iff.rfl
-@[simp]
-theorem allows_cone : (cone t).Allows r ↔ t.Allows r := Iff.rfl
-@[simp]
 theorem allows_box : (box b).Allows r ↔ r.b ≤ b := Iff.rfl
-@[simp]
-theorem allows_coneConst {p l : ℝ} : (coneConst s p l).Allows r ↔ (Test.const s p l).Allows r :=
-  Iff.rfl
 
 @[simp]
 theorem holds_var : Holds (.var a) x n ↔ a.Holds x n := Iff.rfl
-@[simp]
-theorem holds_top : Holds .top x n := trivial
 @[simp]
 theorem holds_bot : ¬ Holds .bot x n := id
 @[simp]
@@ -166,9 +147,6 @@ theorem holds_inf : Holds (.inf e f) x n ↔ e.Holds x n ∧ f.Holds x n := Iff.
 theorem holds_cone : (cone t).Holds x n ↔ t.Holds x n := Iff.rfl
 @[simp]
 theorem holds_box : (box b).Holds x n ↔ x ∈ b.cell.half := Iff.rfl
-@[simp]
-theorem holds_coneConst {p l : ℝ} : (coneConst s p l).Holds x n ↔ (Test.const s p l).Holds x n :=
-  Iff.rfl
 
 theorem Allows.holds (h : e.Allows r) (hx : x ∈ r.b.cell.half)
     : e.Holds x (fun i => Real.exp x.1 * r.y i + r.z i) := by

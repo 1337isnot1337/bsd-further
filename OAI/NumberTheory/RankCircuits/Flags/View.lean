@@ -174,16 +174,11 @@ abbrev fine : C.View G := ⟨V,1,zero_lt_one,by rtrop,le_rfl⟩
 
 @[legal] theorem legal_fine : Legal (@fine G κ C) := by unfold fine; legal
 
-@[simp] theorem carrier_fine : V.fine.carrier = V := rfl
-@[simp] theorem unit_fine : V.fine.unit = 1 := rfl
 @[simp] theorem read_fine (a) : V.fine.read a = a := by simp [Chart.read,Chart.rel]
 @[simp] theorem mass_fine : V.fine.mass = V.dim := by rw [Arena.Obj.mass_eq,read_fine]
 
 /-- Probability view on nonzero object. -/
 abbrev prob (g : Scale) (le : g ≤ G) (d : 0 < V.dim) : C.View g :=
   ⟨V,V.dim,d,by rw [div_self d.ne']; rtrop,le⟩
-
-@[simp] theorem carrier_prob (le d) : (V.prob g le d).carrier = V := rfl
-@[simp] theorem unit_prob (le d) : (V.prob g le d).unit = V.dim := rfl
 
 end OAI.NumberTheory.RankCircuits.HX.Obj

@@ -278,14 +278,15 @@ private lemma affordable (hk : 0 ≤ K) (hl : 0 ≤ L)
     Affordable (range c.token) (c.rate F B) (c.signalY label w e l q) (8 * (K + L)) := by
   have := h.good.finite
   let partialY n i s ω :=
-    weight q i s (turn (c.raw ω)) * av n (fun k => successInd (t k) i s ω)
+    weight q i s (turn (c.raw ω)) * Split.Exchange.blockAvg (fun k => successInd (t k) i s ω) n
   have one n i s :
       Affordable (range c.token) (c.rate F B) (partialY n i s) (K + L) := by
-    have a := (h.cost v).sum (block n) fun k =>
+    have a := (h.cost v).sum (Split.Exchange.block n) fun k =>
       h.single v hk hl bd (q := q) (b k i s) (r := ((4:ℝ)^n)⁻¹) (by positivity)
-    rw [card_block, Nat.cast_pow, Nat.cast_ofNat, mul_inv_cancel_left₀ (by positivity)] at a
+    rw [Split.Exchange.card_block, Nat.cast_pow, Nat.cast_ofNat,
+      mul_inv_cancel_left₀ (by positivity)] at a
     unfold partialY
-    simp_rw [← av_mul, av, smul_eq_mul, Finset.mul_sum]
+    simp_rw [← Split.Exchange.blockAvg_mul, Split.Exchange.blockAvg, smul_eq_mul, Finset.mul_sum]
     exact a
   have all n : Affordable (range c.token) (c.rate F B) (fun ω => ∑ i, ∑ s, partialY n i s ω)
       (8 * (K + L)) := by

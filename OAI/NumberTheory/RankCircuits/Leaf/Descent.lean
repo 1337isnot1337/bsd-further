@@ -53,9 +53,6 @@ abbrev HTree := Hy Tree
 abbrev HWeight := Hy (Set.Icc (0:ℝ) 1)
 
 @[internal] def HWeight.val (w : HWeight) : ℝˢ := ★(w.val)
-def HWeight.res (w : HWeight) (g : Scale) : g.R := g.res w.val
-theorem HWeight.bounds (w : HWeight) : 0 ≤ w.val ∧ w.val ≤ 1 := by
-  standardize; exact w.property
 
 namespace HTree
 
@@ -67,28 +64,10 @@ namespace HTree
 @[internal] def append (s t : HTree) : HTree := ★(s.append t)
 @[internal] def uniform (n : ℕˢ) : HTree := ★(Tree.uniform n)
 
-@[simp] theorem ht_nil : nil.ht = 0 := by standardize; rfl
-@[simp] theorem ht_cons (w t) : (cons w t).ht = t.ht + 1 := by standardize; rfl
-@[simp] theorem ht_append (s t) : (append s t).ht = s.ht + t.ht := by
-  standardize
-  induction s with
-  | nil => simp [Tree.append,Tree.depth]
-  | cons _ _ ih => simp [Tree.append,Tree.depth,ih]; omega
-
-@[simp] theorem size_nil : nil.size = 1 := by standardize; rfl
-@[simp] theorem size_append (s t) : (append s t).size = s.size * t.size := by
-  have h := ht_append s t
-  standardize with h
-  rw [Tree.size,h,pow_add]; rfl
-
 /-- Address reindex for leaves. -/
 abbrev Map := ℕˢ ⟶ᵢ ℕˢ
 
-@[internal] def left (k : Map) : Map := ★(fun i => k (2*i))
 @[internal] def right (k : Map) : Map := ★(fun i => k (2*i+1))
-
-@[simp] theorem left_apply (k : Map) (i : ℕˢ) : left k i = k (2*i) := by standardize; rfl
-@[simp] theorem right_apply (k : Map) (i : ℕˢ) : right k i = k (2*i+1) := by standardize; rfl
 
 end HTree
 end Leaf

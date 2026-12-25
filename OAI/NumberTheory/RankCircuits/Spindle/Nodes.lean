@@ -77,6 +77,13 @@ lemma eval_range (i) (x) : P.eval i x ∈ (P.ζ i.1).range := by
     rw [← Over.ofL_mul_ofR,map_mul,eval_ofL,eval_ofR]
     exact mul_mem ⟨_,rfl⟩ (P.ζ_lifts _ _ (finEmb_norm_le_one (padTwist v i.2) b))
 
+/-- Division by a branch factor leaves a remainder in the coefficient ring. -/
+lemma div_beta (i) (x : T) : ∃ (a : R) (y : T), x = Over.ofL K a + P.β i * y := by
+  obtain ⟨a, e⟩ := P.eval_range i x
+  obtain ⟨y, hy⟩ : P.β i ∣ x - Over.ofL K a :=
+    (P.beta_dvd ..).mpr (by simp [e])
+  exact ⟨a, y, sub_eq_iff_eq_add'.mp hy⟩
+
 lemma eval_bound (i) (x) : ‖P.eval i x‖ ≤ 1 := by
   obtain ⟨a,e⟩ := P.eval_range i x
   rw [← e]
@@ -98,12 +105,9 @@ lemma pair (i) (x y) :
   intro h
   obtain ⟨a,ea⟩ := P.eval_range i x
   obtain ⟨b,eb⟩ := P.eval_range i y
-  obtain ⟨c,ec⟩ := (P.strand _).quotient a b (by rwa [ea,eb])
-  obtain ⟨d,e⟩ : P.β i ∣ x - Over.ofL K c * y := by
-    rw [P.beta_dvd,map_sub,map_mul,eval_ofL,ec,ea,eb,sub_eq_zero]
-    by_cases hy : P.eval i y = 0
-    · simp [hy] at h; simp [hy,h]
-    · rw [div_mul_cancel₀ _ hy]
+  obtain ⟨c, ec⟩ := (P.strand _).mul_of_norm_le a b (by rwa [ea, eb])
+  obtain ⟨d, e⟩ : P.β i ∣ x - Over.ofL K c * y := by
+    rw [P.beta_dvd, map_sub, map_mul, eval_ofL, ← ea, ← eb, ec, sub_self]
   exact ⟨d,Over.ofL K c, by rw [mul_comm d,← e,sub_add_cancel]⟩
 
 open IsLocalRing
@@ -204,19 +208,18 @@ lemma clash {i k} (h : 0 < P.overlap i k) : ‖P.eval i (P.β k)‖ < 1 := by
 lemma clash_eval {i k} (h : 0 < P.overlap i k) (m : ℕ)
     (hm : k.1.val = i.1.val + m) (x : T) :
     ‖P.eval k x - P.eval i x ^ (p.val ^ m)‖ < 1 := by
-  obtain ⟨a,e⟩ := P.eval_range i x
-  obtain ⟨y,g⟩ : P.β i ∣ x - Over.ofL K a :=
-    (P.beta_dvd ..).mpr (by simp [e])
-  rw [← sub_add_sub_cancel _ (P.ζ k.1 a)]
+  obtain ⟨a, y, rfl⟩ := P.div_beta i x
+  rw [map_add, map_add, map_mul, map_mul, eval_ofL, eval_ofL, eval_zero, zero_mul,
+    add_zero, add_sub_right_comm]
   refine (IsUltrametricDist.norm_add_le_max ..).trans_lt (max_lt ?_ ?_)
-  · rw [← P.eval_ofL k,← map_sub,g,map_mul,norm_mul]
+  · obtain ⟨t, ht⟩ := residue_pow (P.map a) m
+    rw [norm_sub_rev]
+    simp only [ζ, RingHom.comp_apply, hm]
+    rw [← W.ghost_phi, ← map_pow, ← map_sub, ht, map_mul, map_natCast, norm_mul]
+    exact (mul_le_of_le_one_right (norm_nonneg _) (W.norm_ghost_le ..)).trans_lt (cp_p_lt p)
+  · rw [norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg _) (P.eval_bound ..)).trans_lt
       (P.clash (by rwa [P.overlap_symm]))
-  · obtain ⟨t,ht⟩ := residue_pow (P.map a) m
-    rw [norm_sub_rev,← e]
-    simp only [ζ,RingHom.comp_apply,hm]
-    rw [← W.ghost_phi,← map_pow,← map_sub,ht,map_mul,map_natCast,norm_mul]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (W.norm_ghost_le ..)).trans_lt (cp_p_lt p)
 
 lemma overlap_residue {i k} (h : 0 < P.overlap i k) (m : ℕ)
     (hm : k.1.val = i.1.val + m)

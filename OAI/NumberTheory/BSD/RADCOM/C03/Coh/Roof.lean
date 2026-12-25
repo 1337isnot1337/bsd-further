@@ -54,11 +54,6 @@ theorem roof_mul (h : ¬ W.Bundle (A * B)) :
 theorem roof_plus (A B) : W.roof (A ⊞ B) = W.roof A ⊞ W.roof B :=
   Strict.roof_plus A B
 
-theorem roof_tag (A : W.C.Ob) (r : ℝ) :
-    (W.roof (A.tag r)).src = (W.roof A).src.tag r ∧
-      W.roof (A.tag r) ⊚ (W.roof A).src.enter r = A.enter r ⊚ W.roof A :=
-  Strict.roof_tag A r
-
 theorem roof_quot (u : U ≤ A.full) (h : ¬ W.Bundle (A.quot U)) :
     W.roof (A.quot U) = A.proj U ⊚ W.roof A :=
   Strict.roof_quot u h

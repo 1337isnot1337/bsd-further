@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeTheory
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C13.BuildMix.Realize
@@ -11,6 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.Joint
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Promote
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BakeProof.Service
 
 /-!
 # Alignment, end to end
@@ -90,8 +91,8 @@ private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws] [Eul.GramTheory]
     eval_single, ← add_smul, d.L.norm_smul, ho.norm, mul_one]
 
 /-- Alignment given witnessed basis stage. -/
-private lemma apply_synthesis [Pack.Theory.{1}] [BakeTheory] [Eul.GramTheory] [Pen.Laws]
-    [T.Laws] [V.Linear KB] [D.Linear KB]
+private lemma apply_synthesis
+    [Eul.GramTheory] [Pen.Laws] [T.Laws] [V.Linear KB] [D.Linear KB]
     [FreeUl U] [Shifted N] [Ψ.Optimal]
     (hG : G.Full)
     {W : Coh} [W.Here] {F : W.Strong V} [F.Here] {Φ : CoreAction W G}
@@ -108,7 +109,7 @@ private lemma apply_synthesis [Pack.Theory.{1}] [BakeTheory] [Eul.GramTheory] [P
   have launch : Launch (horizontal T N) (M'.vertical T) (fun z => (z.lim U).s) c :=
     ⟨hc.good, fun j q => BakeH.promote (hc.bake_hor j q),
       fun j q => Bake.promote (hc.bake_vert j q) hM⟩
-  have ovens := BakeTheory.ready T i M'
+  have ovens := readyOvens i M' T
   have := ovens.hor
   have := ovens.vert
   have eq : (Y.push i.n).push D.NIncl = (Y.push V.NIncl).push i.c := rfl
@@ -127,8 +128,8 @@ private lemma apply_synthesis [Pack.Theory.{1}] [BakeTheory] [Eul.GramTheory] [P
 
 end
 
-public theorem stage [Calibration] [Pack.Theory.{1}] [BakeTheory]
-    [Eul.GramTheory] [Pen.Laws] [ExtensionTheory.{1}]
+public theorem stage [Calibration]
+    [Pen.Laws] [Eul.GramTheory] [ExtensionTheory.{1}]
     : Stage := by
   constructor
   intro _ _ T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L

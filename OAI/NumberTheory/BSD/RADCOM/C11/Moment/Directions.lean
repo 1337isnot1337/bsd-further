@@ -11,7 +11,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Incidence
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber

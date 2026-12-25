@@ -13,7 +13,6 @@ for the line to the untwisted case, which is just base change for `V`.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 

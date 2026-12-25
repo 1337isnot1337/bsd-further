@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Piece
 # Admissible depth losses
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

@@ -97,12 +97,6 @@ variable (P : Op W X)
 section
 omit [DecidableEq ι] [DecidableEq κ] [DecidableEq τ]
 
-@[simp] theorem src_actArr (M : Matrix κ ι P.A) :
-    (P.actArr s t M).src = s.total := rfl
-
-@[simp] theorem tgt_actArr (M : Matrix κ ι P.A) :
-    (P.actArr s t M).tgt = t.total := rfl
-
 theorem actArr_zero : P.actArr s t 0 = s.total.zero t.total := by
   rw [actArr, Matrix.map_zero _ (map_zero _), Stack.opMat_zero]
 

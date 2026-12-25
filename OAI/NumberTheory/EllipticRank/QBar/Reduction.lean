@@ -24,8 +24,6 @@ open Classical in
 /-- Effective width, zero at a missing label. -/
 def active (_q : QBar G P labels D sigX) (p : P) : G.R := if p ∈ labels then D else 0
 
-@[legal] theorem legal_active : Legal (q.active) := by unfold active; legal
-
 theorem dim_red (U : q.C.Zone A) : (q.red p U).dim = q.active p * U.dim := by
   unfold active
   split

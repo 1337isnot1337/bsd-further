@@ -210,13 +210,4 @@ lemma tendsto_avg {q : ι → Quad Ω} {l : Filter ι} {r : ι → ℝ}
 
 end Quad
 
-namespace Samples
-
-/-- The finite positive-weight quadrature rule. -/
-def quad (Ω : Samples) (δ : Ω → ℝ) (k : ℕ) : Quad Ω := (Quad.exists_quad Ω δ k).choose
-
-variable {ι Z : Type*} [TopologicalSpace Z] {C : Type} [Fintype C]
-
-end Samples
-
 end OAI.NumberTheory.BSD.RADCOM.C10

@@ -102,7 +102,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 @[expose] public def Slide.boost (s : Slide F L G) (p : Seed F L G) (Q : Pack F L) :
     Slide F L G where
@@ -121,7 +121,7 @@ include h k
 
 open Endpt
 
-omit [D.Here] [Φ.Optimal] [FreeUl U] [Pack.Theory.{u}] in
+omit [D.Here] [Φ.Optimal] [FreeUl U] in
 theorem aligned_boost (z : ZSeq G ι) :
     Align ((s.boost p Q).link z).g
       (fun i => F.g.slice ((s.boost p Q).interval z i))

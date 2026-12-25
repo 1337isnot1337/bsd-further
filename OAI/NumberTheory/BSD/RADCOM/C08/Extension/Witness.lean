@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Arena
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Price
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Display
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action

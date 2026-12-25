@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Grid.Array
@@ -59,15 +60,6 @@ variable {A : Type*}
 
 instance [SMul A R] : SMul (Hy A) (HMatrix I J R) := ⟨fun a b => ★(a • b)⟩
 
-instance [Semiring A] [AddCommMonoid R] [Module A R] :
-    Module (Hy A) (HMatrix I J R) where
-  one_smul := by standardize; exact one_smul _
-  mul_smul := by standardize; exact mul_smul
-  smul_zero := by standardize; exact smul_zero
-  smul_add := by standardize; exact smul_add
-  zero_smul := by standardize; exact zero_smul _
-  add_smul := by standardize; exact add_smul
-
 @[internal] def mul [Semiring R] [HIdx J]
     (x : HMatrix I J R) (y : HMatrix J K R) : HMatrix I K R :=
   ★ᵢ[J](x*y)
@@ -101,8 +93,6 @@ instance [Ring R] : Ring (HMatrix I I R) where
   intCast_ofNat k := by standardize; exact Int.cast_natCast k
   intCast_negSucc k := by standardize; exact AddGroupWithOne.intCast_negSucc k
 
-instance [CommRing R] : Inv (HMatrix I I R) := ⟨fun x => ★ᵢ[I](x⁻¹)⟩
-
 end
 end HMatrix
 
@@ -129,13 +119,9 @@ variable {I J K : Obj} {R : Type*}
   ★ᵢ[I](x.det)
 
 namespace HMatrix
-@[simp] theorem add_apply [Add R] (x y : HMatrix I J R) (i j) :
-    (x+y) i j = x i j + y i j := by standardize; rfl
 @[simp] theorem zero_apply [Zero R] (i : I) (j : J) : (0 : HMatrix I J R) i j = 0 := by
   standardize; rfl
 
-@[simp] theorem neg_apply [Neg R] (x : HMatrix I J R) (i j) :
-    (-x) i j = -x i j := by standardize; rfl
 @[simp] theorem sub_apply [Sub R] (x y : HMatrix I J R) (i j) :
     (x-y) i j = x i j - y i j := by standardize; rfl
 theorem smul_apply [Semiring R] (a : Hy R) (x : HMatrix I J R) (i j) :
@@ -144,8 +130,6 @@ end HMatrix
 
 @[simp] theorem htrans_apply (x : HMatrix I J R) (i j) :
     htrans x j i = x i j := by standardize; rfl
-@[simp] theorem hrow_apply (x : HMatrix I J R) (i j) :
-    hrow x i j = x i j := by standardize; rfl
 @[simp] theorem hcol_apply (x : HMatrix I J R) (i j) :
     hcol x j i = x i j := by standardize; rfl
 

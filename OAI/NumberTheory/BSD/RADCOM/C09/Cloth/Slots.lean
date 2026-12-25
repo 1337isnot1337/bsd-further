@@ -110,10 +110,6 @@ def needle (b : Bool) (i : ι) : Profile G → W.G.Cut :=
 def kAt (b : Bool) (i : ι) (P : Profile G) : W.G.Cut := c.cyl i (c.needle b i P)
 def kAll (b : Bool) (F : ι → Profile G) : W.G.Cut := batch fun i => c.needle b i (F i)
 
-omit [Finite ι] in
-@[simp]
-theorem needle_pull (b : Bool) (f : J ↪ ι) (i) : (c.pull f).needle b i = c.needle b (f i) := rfl
-
 theorem kAll_false : c.kAll false = c.kernels := rfl
 theorem kAll_true : c.kAll true = c.shades := rfl
 

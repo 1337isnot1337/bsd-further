@@ -3,8 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor
 public import OAI.NumberTheory.BSD.RADCOM.C11.Score.ChartProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cost.Statement
-public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitService
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Corridor.BatchLace
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Analysis.Diagonal
 
@@ -28,7 +26,7 @@ variable
   {T : Trial v α}
 
 namespace Run
-variable [D.Ab] [F.LengthPreserving] [Chart.FreeTheory] (z : Run r T)
+variable [D.Ab] [F.LengthPreserving] (z : Run r T)
 
 theorem decoration
     : ∃ Y s q,
@@ -102,8 +100,6 @@ theorem lifts
     h.large
   ⟩
 
-variable [GradedEI.{1}]
-
 theorem assay (A : ∀ i, ℕ → (r.s i).Frame) (ha : ∀ i k, z.Mod i k (A i k))
     : T.Assay u (fun i k => (A i k).lat) (fun i => T.rank • (r.s i).e) (T.rank • r.e) z.raw where
   raw_fin := z.raw_fin
@@ -128,7 +124,7 @@ open Sheet Energy
 
 /-- A trial with a valid passage works: its outcome is the scaled limiting Euler form. -/
 public theorem Corridor.Valid.outcome
-    [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}] [UPTheory]
+    [UPTheory]
     {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [FreeUl u]
     {C D : Sheet} [C.Ab] [C.Length] [C.Complete] [D.Ab] [D.Length] [D.Complete]
     {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.LengthPreserving]

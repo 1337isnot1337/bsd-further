@@ -11,7 +11,7 @@ public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 /-!
 # Uniform comparison at all large second primes
 
-The purely horizontal step is `Compare.horizontal`. Choose the drum
+Choose the horizontal pairing before the frequency. Choose the drum
 after center and posts but before any n, second prime or admissible cuts.
 -/
 
@@ -56,28 +56,33 @@ private lemma side (o : k.Output M Ps C i 1 (fun _ : Fin 1 => c))
 
 variable [BackLocal] [DrumAPI] [C14.PacketAPI] [OneTest] [M.Laws]
 
-private lemma compares (hz : Horizontal M) (t : Translation.At M Ps C)
+/-- Outside one finite set of primes, the same duration works for every
+positive frequency in the displayed range, including both admissible cuts. -/
+public theorem windowCompares [LitMult.Arithmetic] [M.Action] [M.Alignment] [M.Transfer]
+    (t : Translation.At M Ps C)
     (l : Large C (1/10^13 * R)) (hp : p ∈ Ps)
     (xy : x.Twin y) :
-    M.Comparable (W.place p) R c x y := by
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 0.0001 ∧ ∀ᶠ (q : Nat.Primes) in cofinite,
+      ∀ n : ℕ, 0 < n → 9001 * (1/10^13 * R) * ((n : ℚ) : ℝ) ≤ ρ * logPrime q →
+      ∀ X Y : W.G.Back.Cut,
+        M.Admissible (W.place p) R c x n X →
+        M.Admissible (W.place p) R c y (q.val * (n : ℚ)) Y →
+        ∀ d, M.Hit c x y n q (ρ * logPrime q) X Y d := by
   obtain ⟨z,xz,yz⟩ := surrogate_post xy
   obtain ⟨k,o⟩ := t x.lane.1 (d := 1) (w := 1) zero_lt_one zero_lt_one (fun _ => c)
   obtain ⟨p',hp',ne⟩ := Ps.exists_mem_ne p
   have g := C14.PacketAPI.good o.toVertical zero_lt_one hp hp' ne.symm
   rw [Rat.cast_one] at g
   obtain ⟨K⟩ := criterion l g
-  intro (n : ℕ) hn
+  obtain ⟨ρ, rp, rs, pairs⟩ := l.uniformPair g.drum (show (0 : ℝ) < 1 by norm_num)
+  refine ⟨ρ, rp, rs, ?_⟩
+  filter_upwards [Ps.eventually_mem, commonPairing T.E] with q hq hpair n hn hwindow U U' xadm yadm d
   have hnq : (0 : ℚ) < n := by exact_mod_cast hn
-  have hnr : (0 : ℝ) < (n : ℚ) := by exact_mod_cast hnq
-  obtain ⟨B,ρ,tb,rp,rs,link⟩ := l.pair g.drum hnr
-  refine ⟨ρ,rp,rs,?_⟩
-  filter_upwards [
-    Ps.eventually_mem,
-    K.eventually (tb.positive g) tb.small rp,
-    hz c xy.apart xz.symm.apart yz.symm.apart
-      (by exact_mod_cast hn : (1 : ℚ) ≤ n) rp rs]
-    with q hq sm lit U U' xadm yadm d
-  obtain ⟨R',r,ht⟩ := lit
+  obtain ⟨B, tb, link⟩ := pairs ((n : ℚ) : ℝ) (by exact_mod_cast hn : (1 : ℝ) ≤ ((n : ℚ) : ℝ))
+  have sm := K.inWindow g l tb rp q hwindow
+  obtain ⟨good, R', r, high, low⟩ := hpair
+  have ht := horizontalAt (M := M) good high low c xy.apart xz.symm.apart yz.symm.apart
+    (by exact_mod_cast hn : (1 : ℚ) ≤ n) rp rs
   obtain ⟨kle,test⟩ := ht d
   obtain ⟨A,ta,dn⟩ := link q hq
   rw [show q.val * ((n : ℚ) : ℝ) = ((q.val*n : ℚ) : ℝ) by simp] at ta
@@ -100,7 +105,14 @@ public theorem comparison [AlignAPI] [LitMult.Arithmetic]
     : ∃ R₀ : ℝ, ∀ R ≥ R₀, ∀ p ∈ Ps, ∀ (c : ℚ) {l h : Post a},
       l.Twin h → M.Comparable (W.place p) R c l h := by
   obtain ⟨C, one, t⟩ := M.translation Ps
-  refine ⟨10 ^ 93 * C, fun R hR _ hp _ _ _ xy => compares horizontal t ⟨one, ?_⟩ hp xy⟩
-  linear_combination (1/10^13) * hR
+  refine ⟨10 ^ 93 * C, ?_⟩
+  intro R hR p hp c x y xy
+  have l : Large C (1/10^13 * R) := ⟨one, by linear_combination (1/10^13) * hR⟩
+  obtain ⟨ρ, rp, rs, h⟩ := windowCompares (M := M) (c := c) (R := R) t l hp xy
+  intro n hn
+  refine ⟨ρ, rp, rs, ?_⟩
+  filter_upwards [h, (tendsto_logPrime.const_mul_atTop rp).eventually
+    (eventually_ge_atTop (9001 * (1/10^13 * R) * ((n : ℚ) : ℝ)))] with q hh hq
+  exact hh n hn hq
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

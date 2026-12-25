@@ -8,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Gate.Move.Virgin
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Gate
 
 namespace Theater

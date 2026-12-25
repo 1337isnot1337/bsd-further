@@ -10,7 +10,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Response
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Beta
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.TraceStep
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FullScale
-public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Image
+public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Rich
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Joint
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterLinear
@@ -23,6 +23,8 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 import OAI.NumberTheory.BSD.RADCOM.C11.Assembly.Catalyst
+import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag Filter C11 Variation
@@ -46,13 +48,11 @@ private theorem record
 
 public theorem spine
     [UPTheory] [TensorPressureTheory]
-    [Coh.Limit.Theory.{0}] [OuterTheorem.{0}]
-    [Coh.Limit.FlattenTheory.{0, 0, 0}] [BareTheory.{0}]
-    [Coh.ChartTheory]
+    [Coh.Limit.Theory.{0}]
+    [Coh.Limit.FlattenTheory.{0, 0, 0}]
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
-    [Pack.Theory.{0}] [Pack.Theory.{1}] [FlatTheory.{1, 0, 1}]
-    [BareTheory.{1}] (matcher : Matcher)
-    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection] [HasPerm.MapService]
+    (matcher : Matcher)
+    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
     [GridRich.Service.{0}]
     : Spine := by
   constructor
@@ -66,7 +66,7 @@ public theorem spine
   obtain ⟨ι, U, _, D, _, _, L, _, _, M, Φ, _, _, _, _, _, ext, hext, hall⟩ :=
     show r.limit.ProvidesSlots δ.toStrong r.Φ from by
       obtain ⟨D, hd, ld, L, sL, lL⟩ := exists_joint_exp NW.ul V KB
-      obtain ⟨o⟩ := OuterTheorem.exists_outer δ.toStrong L
+      obtain ⟨o⟩ := exists_outer δ.toStrong L
       obtain ⟨N⟩ := (inferInstance : Nonempty (Rig δ.toStrong L r.Φ))
       have := r.moments
       have := r.rawPress
@@ -89,7 +89,7 @@ public theorem spine
       ι, U, W, V, D, F := δ.toStrong, L, G, N := r.limit.N,
       Φ, ext, S, r := u, external := hext, law := slots, seated := seat }
     have gate : S.Gateway r.limit.beta gd :=
-      @Engine.gateway _ _ _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
+      @Engine.gateway _ eng (inferInstanceAs δ.toMap.Here) (inferInstanceAs (D.Linear KB))
         (inferInstanceAs (r.limit.N.Linear KB)) (inferInstanceAs (Φ.Linear KB)) r.Φ
         (inferInstanceAs r.Φ.Optimal) M ready _
     let g : Gallery Φ := ⟨d, S, E, hd, slots, nat, run, gate.split⟩
@@ -108,7 +108,7 @@ public theorem spine
       exact hA.response gate matcher off
 
   have := L.catalytic δ.toMap
-  have hp' : HasPerm r.limit.N := HasPerm.MapService.transfer (UP.diag NW.ul W.N) hp
+  have hp' : HasPerm r.limit.N := hp.send (UP.diag NW.ul W.N).scaleLen_one one_pos
   have hg : GridRich r.limit.N :=
     GridRich.Service.rich NW.ul W.N (by
       obtain ⟨X, h⟩ := W.N.exists_rk_eq (r := 1 / 2) (by norm_num)

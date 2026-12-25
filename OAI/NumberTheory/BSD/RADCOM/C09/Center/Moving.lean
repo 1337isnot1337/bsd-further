@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.CenterLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Attain
@@ -15,14 +15,6 @@ open scoped Topology
 variable {ι α : Type} {G : QGroup} {a : ℕ}
 variable (S : Sky G a)
 
-public theorem solveLoss [S.MiddleLaw] : S.LossLaw where
-  tendsto_center_add B _ _ _ _ _ _ h hf := by simpa using S.iterCenter B h hf
-  loss_mono_width B D x _ _ _ h := S.loss_monotone B D x h
-  rate_nonneg B D x := (S.loss_nonneg' B D x le_rfl).trans (S.loss_le' B D x le_rfl)
-  loss_le_rate B D x := S.loss_le' B D x
-  tendsto_loss B D x := S.loss_limit B D x
-  rate_le_loss_add b _ hη := S.attainment b hη hη
-
 public lemma aug_add (D D' : HMat ι) (x y : QCol ι) (s t : ℝ) :
     (D+D').aug (x+y) (s+t) = D.aug x s + D'.aug y t := by
   apply HMat.ext_apply
@@ -32,7 +24,7 @@ lemma aug_add_base (D D' : HMat ι) (x : QCol ι) (t : ℝ) :
     (D+D').aug x t = D'.aug x t + D.aug 0 0 := by
   rw [← aug_add, add_zero, add_zero, add_comm D D']
 
-variable [Finite ι] [S.LossLaw]
+variable [Finite ι] [S.Laws]
 
 section
 variable

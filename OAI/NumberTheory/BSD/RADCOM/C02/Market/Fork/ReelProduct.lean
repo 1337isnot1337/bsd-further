@@ -479,7 +479,6 @@ namespace XReel
 def unit (C : Costs S K) : XReel C Unit Unit := ⟨fun _ => 0, id⟩
 
 @[simp] lemma unit_shot (s) : (unit C).shot s = 0 := rfl
-@[simp] lemma unit_port : (unit C).port = id := rfl
 
 lemma stock_unit : (unit C).Stock where
   light := Light.const _

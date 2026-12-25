@@ -43,8 +43,6 @@ def vaug (k : ι → α) (x : α) : ι ⊕ Unit → α := Sum.elim k (fun _ => x
 
 @[simp] lemma vaug_inr (k : ι → α) (x : α) (u : Unit) : vaug k x (.inr u) = x := rfl
 
-@[simp] lemma vaug_zero [Zero α] : vaug (0 : ι → α) 0 = 0 := by funext i; cases i <;> rfl
-
 lemma vaug_add [Add α] (k l : ι → α) (x y : α) :
     vaug (k + l) (x + y) = vaug k x + vaug l y := by funext i; cases i <;> rfl
 
@@ -101,16 +99,11 @@ instance : AddCommMonoid (Edges ι M) :=
 
 @[simp] lemma add_apply (E F : Edges ι M) (i j : ι) : (E + F) i j = E i j + F i j := rfl
 
-@[simp] lemma nsmul_apply (n : ℕ) (E : Edges ι M) (i j : ι) :
-    (n • E) i j = n • E i j := rfl
-
 /-- Read one entry. -/
 def eval (i j : ι) : Edges ι M →+ M where
   toFun E := E i j
   map_zero' := rfl
   map_add' _ _ := rfl
-
-@[simp] lemma eval_apply (E : Edges ι M) (i j : ι) : eval i j E = E i j := rfl
 
 @[simp] lemma sum_apply {τ : Type*} (s : Finset τ) (E : τ → Edges ι M) (i j : ι) :
     (∑ t ∈ s, E t) i j = ∑ t ∈ s, E t i j := map_sum (eval i j) E s
@@ -128,8 +121,6 @@ def submatrix (E : Edges ι M) (f : κ → ι) : Edges κ M where
 
 @[simp] lemma submatrix_add (E F : Edges ι M) (f : κ → ι) :
     (E + F).submatrix f = E.submatrix f + F.submatrix f := rfl
-
-@[simp] lemma submatrix_id (E : Edges ι M) : E.submatrix id = E := rfl
 
 /-- Delete one vertex. -/
 def erase (E : Edges ι M) (i : ι) : Edges {j // j ≠ i} M := E.submatrix Subtype.val
@@ -151,9 +142,6 @@ def map (E : Edges ι M) (f : M → N) (h0 : f 0 = 0) (hs : ∀ x, f (star x) = 
 
 @[simp] lemma map_apply (E : Edges ι M) (f : M → N) (h0 hs) (i j : ι) :
     E.map f h0 hs i j = f (E i j) := rfl
-
-@[simp] lemma map_zero (f : M → N) (h0 hs) :
-    (0 : Edges ι M).map f h0 hs = 0 := by ext; simp [h0]
 
 /-- Concatenate, specifying forward edges between old and new. -/
 def block (E : Edges ι M) (F : Edges κ M) (g : ι → κ → M) : Edges (ι ⊕ κ) M where
@@ -182,10 +170,6 @@ variable (E E' : Edges ι M) (F F' : Edges κ M) (g g' : ι → κ → M)
 @[simp] lemma block_inr_inr (i j : κ) :
     E.block F g (.inr i) (.inr j) = F i j := rfl
 
-@[simp] lemma block_submatrix_inl : (E.block F g).submatrix Sum.inl = E := rfl
-
-@[simp] lemma block_submatrix_inr : (E.block F g).submatrix Sum.inr = F := rfl
-
 lemma block_add : block (E + E') (F + F') (g + g') = E.block F g + E'.block F' g' := by
   apply ext; rintro (_|_) (_|_) <;> simp
 
@@ -208,11 +192,6 @@ variable (E E' : Edges ι M) (p p' : ι → M)
 
 @[simp] lemma aug_inr_inl (i : Unit) (j : ι) :
     E.aug p (.inr i) (.inl j) = star (p j) := rfl
-
-@[simp] lemma aug_inr_inr (i j : Unit) :
-    E.aug p (.inr i) (.inr j) = 0 := rfl
-
-@[simp] lemma aug_submatrix_inl : (E.aug p).submatrix Sum.inl = E := rfl
 
 lemma aug_add : (E + E').aug (p + p') = E.aug p + E'.aug p' := by
   apply ext; rintro (_|_) (_|_) <;> simp
@@ -276,9 +255,6 @@ lemma sum_single (E : Edges ι M) (s : Finset (ι × ι))
 
 /-- Every coefficient. -/
 def All (E : Edges ι M) (p : M → Prop) : Prop := ∀ i j, p (E i j)
-
-lemma All.submatrix {E : Edges ι M} {p : M → Prop} (h : E.All p) (f : κ → ι) :
-    (E.submatrix f).All p := fun _ _ => h _ _
 
 end Edges
 end OAI.NumberTheory.BSD.RADCOM.C09

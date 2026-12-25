@@ -24,8 +24,6 @@ namespace C11
 structure Corr (U : Type) where
   val {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] : (I → U) → ℝ
 
-instance {U : Type} : Zero (Corr U) := ⟨⟨fun _ => 0⟩⟩
-
 variable [C.Tensor] {U : Type} {W : C.Ob}
 
 def Corr.on

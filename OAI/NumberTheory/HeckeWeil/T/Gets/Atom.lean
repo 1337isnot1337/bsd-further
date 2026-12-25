@@ -10,7 +10,6 @@ public import OAI.NumberTheory.HeckeWeil.T.Score.Slot
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.T
 

@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.EllipticRank.ANG.Dye
+public import OAI.NumberTheory.EllipticRank.ANG.Shade
+public import OAI.NumberTheory.EllipticRank.Gate.Dial
 public import OAI.NumberTheory.EllipticRank.ANG.Spill.Dyed
 
 @[expose] public section
@@ -9,7 +10,26 @@ public import OAI.NumberTheory.EllipticRank.ANG.Spill.Dyed
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.ANG
 
-open Wind Gate OAI.NumberTheory.RankCircuits DeskTheory.Proof Spectrum
+open Wind Gate OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof Spectrum
+
+section DyeDef
+
+variable [Spectrum.WAPI]
+
+/--
+Multiplication by a small (absolute value at most one) integral letter and sector projection, in specified dials.
+-/
+def Dye (d : Dial) (E : Studio (Housing.Axis d.d)) : Prop :=
+  ∀ {A : Type} [Finite A] {T : SKU E.K A} {trim side : ℝ} {τ : E.lex.Trace} {X : Exact E.Ω}
+      {k l z : Sector (Housing.Axis d.d)} {x : E.Ω → A → ℤ} {y : E.Ω → ℤ},
+    τ.Good X → τ.Live X x → τ.Live X y → Clear k T trim side x → Flake l y
+      → (∃ c w, z.carrier = rect c w) → Grazes k l z d.eps → (Nat.card A : ℝ) ≤ d.eps⁻¹ → 0 ≤ side
+      → (∀ i, side * Real.exp (T.width i) ≤ Real.exp d.eps⁻¹)
+      → ∀ m [NeZero m],
+        Shaded τ X z T (trim + 2 * d.eps) (side * Real.exp (d.N / 2)) (d.eps ^ 100000 * (E.D / E.Z))
+          (stroke z m x y)
+
+end DyeDef
 
 private lemma tiny (x : ℝ) (eps : 0 < x) (big : 1000000 ≤ x⁻¹) :
     x⁻¹ * x⁻¹ * (x⁻¹^2 / x⁻¹^100100) ≤ x^100000 := by lcash

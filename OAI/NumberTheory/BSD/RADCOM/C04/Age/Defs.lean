@@ -45,14 +45,9 @@ structure EventChart (L : Type*) [RankLat L] (μ : Measure Ω) extends Prechart 
 
 variable {L : Type*} [RankLat L] {μ : Measure Ω}
 
-/-- Event represented on a chart. -/
-def Prechart.HasEvent (C : Prechart L μ) (e : Set Ω) : Prop := ∃ x, C.Has e x
-
 namespace Prechart.Has
 
 variable {C : Prechart L μ} {e f : Set Ω} {x y : L}
-
-lemma hasEvent (h : C.Has e x) : C.HasEvent e := ⟨x, h⟩
 
 lemma nullMeasurable (h : C.Has e x) : NullMeasurableSet e μ := C.nullMeasurable h
 

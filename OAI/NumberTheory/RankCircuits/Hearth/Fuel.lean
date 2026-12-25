@@ -90,9 +90,7 @@ theorem cases {motive : Fuel → Prop} (f : Fuel)
 @[simp] theorem firstRow_pair : (pair r t s u).firstRow = r := by standardize; rfl
 @[simp] theorem firstTime_one : (one r t).firstTime = t := by standardize; rfl
 @[simp] theorem firstTime_pair : (pair r t s u).firstTime = t := by standardize; rfl
-@[simp] theorem lastRow_one : (one r t).lastRow = r := by standardize; rfl
 @[simp] theorem lastRow_pair : (pair r t s u).lastRow = s := by standardize; rfl
-@[simp] theorem lastTime_one : (one r t).lastTime = t := by standardize; rfl
 @[simp] theorem lastTime_pair : (pair r t s u).lastTime = u := by standardize; rfl
 
 variable {f r t}

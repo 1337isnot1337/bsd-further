@@ -17,7 +17,7 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory] [Pack.Theory.{1}] [Coh.ChartTheory]
+variable [UPTheory]
 
 open Set Transfer
 

@@ -26,8 +26,6 @@ def shrink (B : Edges ι Packet) (n : ℕ) : Edges ι Packet :=
 @[simp] lemma shrink_apply (B : Edges ι Packet) (n : ℕ) (i j : ι) :
     B.shrink n i j = (B i j).shrink n := rfl
 
-@[simp] lemma shrink_zero (n : ℕ) : (0 : Edges ι Packet).shrink n = 0 := map_zero ..
-
 @[simp] lemma shrink_add (A B : Edges ι Packet) (n : ℕ) :
     (A + B).shrink n = A.shrink n + B.shrink n := by ext; simp
 

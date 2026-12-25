@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Composite
 # Finding a sketch of any model lattice
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

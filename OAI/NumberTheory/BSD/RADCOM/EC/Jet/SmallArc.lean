@@ -16,7 +16,6 @@ fixed Noetherian ring in the base.
 In particular the origin arc can be run in such a ring.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.SmallArc
 

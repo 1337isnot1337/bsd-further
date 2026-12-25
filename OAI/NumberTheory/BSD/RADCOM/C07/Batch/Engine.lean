@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Separator
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Filter

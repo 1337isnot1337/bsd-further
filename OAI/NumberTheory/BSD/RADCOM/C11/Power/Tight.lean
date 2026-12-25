@@ -44,7 +44,7 @@ namespace Chart
 variable {S T : Shell C} {c : Chart S ℝ} {d e : Chart T ℝ} {s : γ → ℝ}
 
 theorem GradeFrame.same_of_over
-    [C.Ab] [FreeTheory]
+    [C.Ab]
     {A : S.F} {B : T.F} (hf : c.GradeFrame s d f A B) (hg : c.GradeFrame s e g A B)
     (hc : c.Law) (he : f.stack = g.stack) (h : f.Over g f.base.id f.gr.id)
     (hd : ∀ i, c.deg A (f.hi i) - c.deg A (f.lo i) = c.deg A (g.hi i) - c.deg A (g.lo i))
@@ -91,7 +91,7 @@ private theorem amp_same {ι : Type} [Finite ι] (a b : C.Stack ι) (he : f.stac
   cases f; cases g; cases he; rfl
 
 theorem GradeLink.same_of_over
-    [C.Ab] [FreeTheory]
+    [C.Ab]
     {c e : Chart Y.columnShell ℝ} (hf : GradeLink f d s c) (hg : GradeLink g d s e)
     (hl : d.Law) (hc : d.Columns) (he : f.stack = g.stack) (h : f.Over g f.base.id f.gr.id)
     (hd : ∀ i, d.row.deg (f.hi i) - d.row.deg (f.lo i) = d.row.deg (g.hi i) - d.row.deg (g.lo i))
@@ -132,7 +132,7 @@ namespace C11.Words
 open Chart
 
 theorem Grades.thinGrades
-    [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.ProductLength] [FreeTheory]
+    [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.ProductLength]
     {U : Type} {w : Words X U} {w' : Words Y U} {σ : U → γ → ℝ} (h : w.Grades f σ w') (hw : w.Law)
     : w.ThinGrades f σ w' where
   toGrades := h

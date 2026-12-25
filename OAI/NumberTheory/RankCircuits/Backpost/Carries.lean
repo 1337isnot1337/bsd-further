@@ -40,11 +40,6 @@ theorem smul (a : g.R) : t.Carries (a • L) (a • M) where
   passive x := by rw [Loss.smul_apply,Loss.smul_apply]; cash [h.passive x]
   passive' y := by rw [Loss.smul_apply,Loss.smul_apply]; cash [h.passive' y]
 
-theorem add {L' M'} (k : t.Carries L' M') : t.Carries (L+L') (M+M') where
-  equal l := by rw [Loss.add_apply,Loss.add_apply,h.equal l,k.equal l]
-  passive x := add_le_add (h.passive x) (k.passive x)
-  passive' y := add_le_add (h.passive' y) (k.passive' y)
-
 variable (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt}
 
 /-- Ship competitor and even pay its innovation: enough to spend the input fares. -/

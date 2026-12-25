@@ -89,11 +89,8 @@ def const (p : Pulse) : Signal := ⟨fun _ => p, ⟨_, fun _ => le_rfl⟩, ⟨_,
 instance : Zero Signal := ⟨const 0⟩
 
 @[simp] lemma val_zero (x) : val 0 x = 0 := rfl
-@[simp] lemma val_const (p : Pulse) (x) : (const p).val x = p := rfl
-@[simp] lemma const_zero : const 0 = 0 := rfl
 
 def std (q : ℍ) : Signal := const ⟨q, 0, fun _ => rfl⟩
-@[simp] lemma std_zero : std 0 = 0 := rfl
 
 /-- Limiting mixed quaternion. -/
 def q (s : Signal) : ℍ := limUnder NW.ul fun x => (s.val x).q

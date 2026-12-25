@@ -48,11 +48,6 @@ def reindex {C : Sheet} (F : C.RF) (b : ℝ) : C.RF where
 def hatSlice {W : Coh} (S : W.C.Ob) (hat : Hat W) (s : W.C.Slice) : W.C.Slice :=
   W.slice (S * s.host) (hat s.host (W.η.slice s).lo) (hat s.host (W.η.slice s).hi)
 
-@[simp]
-theorem host_hatSlice {W : Coh} (S : W.C.Ob) (hat : Hat W) (s : W.C.Slice)
-    : (hatSlice S hat s).host = S * s.host :=
-  rfl
-
 end Renew
 
 namespace PhaseRF

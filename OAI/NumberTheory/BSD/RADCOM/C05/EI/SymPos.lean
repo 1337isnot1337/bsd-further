@@ -95,16 +95,6 @@ theorem norm_le_of_sandwich {A B : SymMat ι} (l : -B ≤ A) (u : A ≤ B) : ‖
   rw [map_add, map_sub, LinearMap.sub_apply, LinearMap.sub_apply, dot_comm A B] at h
   linarith only [h]
 
-theorem norm_mono {A B : SymMat ι} (h : 0 ≤ A) (h' : A ≤ B) : ‖A‖ ≤ ‖B‖ :=
-  norm_le_of_sandwich ((neg_nonpos.mpr (h.trans h')).trans h) h'
-
-instance : CompactIccSpace (SymMat ι) where
-  isCompact_Icc {A B} :=
-    (isCompact_closedBall A ‖B-A‖).of_isClosed_subset isClosed_Icc fun X h =>
-      Metric.mem_closedBall.mpr <| by
-        rw [dist_eq_norm]
-        exact norm_mono (sub_nonneg.mpr h.1) (sub_le_sub h.2 le_rfl)
-
 theorem PD.smul {A : SymMat ι} (h : A.PD) {c : ℝ} (hc : 0 < c) : (c • A).PD := fun x hx => by
   rw [map_smul, LinearMap.smul_apply, LinearMap.smul_apply]
   exact mul_pos hc (h x hx)

@@ -94,8 +94,6 @@ namespace Batch
 
 @[internal] def pad (a : z.sig.Wire) := (Stamp.pad a).batch
 
-@[legal] theorem legal_pad : Legal (@pad z) := by legal
-
 theorem pad_ready (a : z.sig.Wire) : (pad a).Ready := Stamp.pad_ready _
 
 @[simp] theorem depth_pad : (pad a).depth = 0 := Stamp.depth_pad

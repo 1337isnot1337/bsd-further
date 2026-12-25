@@ -13,7 +13,6 @@ import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.XL.DL
 open Nat (Primes)

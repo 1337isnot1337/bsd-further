@@ -37,10 +37,7 @@ instance : Lattice (Ledger X) :=
 instance : BoundedOrder (Ledger X) :=
   inferInstanceAs (BoundedOrder ((a : c.g.G) → Chip c.S (c.g.R a) (X.Slot a)))
 
-@[simp] lemma bot_apply (a) : (⊥ : Ledger X) a = ⊥ := rfl
 @[simp] lemma top_apply (a) : (⊤ : Ledger X) a = ⊤ := rfl
-@[simp] lemma inf_apply (x y : Ledger X) (a) : (x ⊓ y) a = x a ⊓ y a := rfl
-@[simp] lemma sup_apply (x y : Ledger X) (a) : (x ⊔ y) a = x a ⊔ y a := rfl
 
 instance : Len (Ledger X) := ⟨fun x => ∑ᶠ a, c.g.weight a * (x a).mass⟩
 

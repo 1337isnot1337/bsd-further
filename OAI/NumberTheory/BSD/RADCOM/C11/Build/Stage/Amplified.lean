@@ -106,8 +106,6 @@ theorem filters_words (p) : ((s.plane.words.chart p).D (s.baseCol B)).Filters (s
 theorem filters_phase (q) : ((s.plane.phase q).D (s.baseCol B)).Filters (s.slices B) :=
   (h.filters_col B).map (· q)
 
-variable [Chart.FreeTheory]
-
 theorem total_unc : s.unc.words.ZeroTotal := by
   intro J _ _ _ p A
   obtain ⟨ord, hc⟩ := h.slices_chain A

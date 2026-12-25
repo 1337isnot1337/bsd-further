@@ -30,17 +30,6 @@ instance : SMul ℕ (Subst v w) := ⟨fun c A => ⟨c • A.mat⟩⟩
 instance : SMul ℤ (Subst v w) := ⟨fun c A => ⟨c • A.mat⟩⟩
 instance : SMul ℝ (Subst v w) := ⟨fun c A => ⟨c • A.mat⟩⟩
 
-@[simp]
-theorem mat_zero (i : B) : (0 : Subst v w).mat i = 0 := rfl
-@[simp]
-theorem mat_add (A C : Subst v w) (i : B) : (A + C).mat i = A.mat i + C.mat i := rfl
-@[simp]
-theorem mat_sub (A C : Subst v w) (i : B) : (A - C).mat i = A.mat i - C.mat i := rfl
-@[simp]
-theorem mat_neg (A : Subst v w) (i : B) : (-A).mat i = -(A.mat i) := rfl
-@[simp]
-theorem mat_smul (c : ℝ) (A : Subst v w) (i : B) : (c • A).mat i = c • A.mat i := rfl
-
 instance : AddCommGroup (Subst v w) :=
   fast_instance%
     mat_injective.addCommGroup mat rfl (fun _ _ => rfl) (fun _ => rfl)
@@ -58,24 +47,9 @@ def matsEquiv (v w : Dims B) : Subst v w ≃ₗ[ℝ] ((i : B) → Matrix (v i) (
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def proj (v w : Dims B) (i : B) : Subst v w →ₗ[ℝ] Matrix (v i) (w i) ℝ where
-  toFun A := A.mat i
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-@[simp]
-theorem proj_apply (A : Subst v w) (i : B) : proj v w i A = A.mat i := rfl
-
 instance : NormedAddCommGroup (Subst v w) :=
   fast_instance%
     NormedAddCommGroup.induced _ _ (matsEquiv v w) mat_injective
-
-instance : NormedSpace ℝ (Subst v w) :=
-  fast_instance%
-    NormedSpace.induced ℝ _ _ (matsEquiv v w)
-
-instance : FiniteDimensional ℝ (Subst v w) :=
-  .of_injective (matsEquiv v w).toLinearMap mat_injective
 
 theorem norm_mat_le (A : Subst v w) (i : B) : ‖A.mat i‖ ≤ ‖A‖ := norm_le_pi_norm A.mat i
 
@@ -94,11 +68,6 @@ theorem transpose_id (v : Dims B) : (id v).transpose = id v :=
 
 theorem transpose_comp : (S.comp T).transpose = T.transpose.comp S.transpose :=
   mat_injective (funext fun i => Matrix.transpose_mul (S.mat i) (T.mat i))
-
-@[simp]
-theorem id_comp : (id v).comp S = S := by ext; simp
-@[simp]
-theorem comp_id : S.comp (id w) = S := by ext; simp
 
 @[simp]
 theorem vec_id (v : Dims B) (i : B) : (id v).vec i = LinearMap.id :=
@@ -126,9 +95,6 @@ theorem ext_vec {S S' : Subst v w} (h : ∀ i x, S.vec i x = S'.vec i x) : S = S
 
 @[simp]
 theorem probe_mk (i : B) (x : w i → ℝ) : S.probe ⟨i, x⟩ = ⟨i, S.vec i x⟩ := rfl
-
-@[simp]
-theorem idx_probe (p : Probe w) : (S.probe p).idx = p.idx := rfl
 
 @[simp]
 theorem k_probe (p q : Probe w) : (S.probe p).k (S.probe q) = p.k q := rfl

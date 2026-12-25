@@ -45,8 +45,6 @@ lemma fst : MeasurePreserving Prod.fst R.μ volume := by
   have h := measurePreserving_fst.comp R.marginal
   exact h
 
-instance : SigmaFinite R.μ := R.fst.sigmaFinite
-
 lemma step (n : ℕ) : MeasurePreserving (railShift (n*d) (n*θ)) R.μ R.μ := by
   induction n with
   | zero =>

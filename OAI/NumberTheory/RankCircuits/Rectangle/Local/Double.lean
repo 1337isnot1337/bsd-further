@@ -55,16 +55,6 @@ lemma rix_double :
   exact rix_via ((P.focusOn x y) • LinearMap.id)
     (fun _ _ => h.lands.symm) (fun _ => h.goes) (fun _ => h.onto)
 
-/-- Gap equality is the criterion for joint lift of two inputs. -/
-lemma joint :
-    P.focusOn x y * a + P.focusOn y x * b ∈ P.lat (x*y) ↔
-      ∃ z ∈ P.lat (x*y), P.atX x z = P.atX x a ∧ P.atX y z = P.atX y b := by
-  constructor
-  · exact fun e => ⟨_,e, by simp [h.focus,h.symm.focus]⟩
-  · rintro ⟨z,g,l,r⟩
-    exact (P.on_lat _).of_eq (h.combine (by simp [h.focus,h.symm.focus,l])
-      (by simp [h.focus,h.symm.focus,r])) g
-
 lemma rix_relax (k : P.lat y ≤ L) :
     rix (P.lat (x*y)) (P.lat x ⊓ L) = mult x y * rix (P.lat y) L := by
   have m := (P.on_lat y).mono k

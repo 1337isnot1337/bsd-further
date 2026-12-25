@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
 
-
 open Arena
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
 variable {X Y Z T : V.Flag}
@@ -78,10 +77,7 @@ lemma seg (h : Unison X Y) (k : Unison Z T) {p : ℝˢ} (hp : 0 ≤ p ∧ p ≤ 
 
 end Unison
 
-
 namespace Audible
-
-lemma refl (X : V.Flag) : Audible X X := by unfold Audible; rw [Flag.nd_self]; trop
 
 lemma symm (h : Audible X Y) : Audible Y X := by unfold Audible; rwa [Y.nd_comm]
 

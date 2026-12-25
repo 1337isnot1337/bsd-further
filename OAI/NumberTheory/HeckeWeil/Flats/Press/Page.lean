@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Facts
 
 /-! Bounded wire assignments. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

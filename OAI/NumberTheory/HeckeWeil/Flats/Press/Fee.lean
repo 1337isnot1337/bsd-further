@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Pattern
 
 /-! Stamp fees and effect on load. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

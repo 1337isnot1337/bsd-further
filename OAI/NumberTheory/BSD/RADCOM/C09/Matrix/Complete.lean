@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Saturation
 import OAI.NumberTheory.BSD.RADCOM.HMat.Reduce
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 @[expose] public noncomputable section
 
@@ -16,7 +17,7 @@ open scoped Quaternion Topology Classical
 namespace Sky
 
 variable {G : QGroup} {a n : ℕ}
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 variable {I : Type} [Finite I]
 
 theorem center_scalar (d : ℝ) : S.center 0 (.scalar d) = max (a * d) 0 :=
@@ -72,7 +73,7 @@ private theorem good_zero : S.Good (0 : QCol I) := by
 
 private def Single (x : QCol I) (i : I) : Prop := ∀ k, k ≠ i → x k () = 0
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 private theorem good_add {p x : QCol I} {i : I} (hp : S.Good p) (hx : Single x i)
     (step : ∀ (D : HMat I) (d : ℝ), (D.aug p d).PosDef →
       S.Sat (D.aug p d) (.inr ()) →

@@ -64,23 +64,6 @@ theorem mul_adj_selectOn_apply (A : QMat ι δ) (g : κ → δ) (i) {j} (hj : j 
     : (A * (selectOn t g).adj) i j = A i (g j) := by
   rw [← adj_adj (A * _), adj_mul, adj_adj, adj_apply, selectOn_mul_apply hj, adj_apply, star_star]
 
-@[simp]
-theorem renR_select [Finite ι] (f : ι → κ) (g : κ → γ) : (select f).renR g = select (g ∘ f) := by
-  classical
-  apply ext_row
-  intro i
-  have aux {δ : Type} (h : ι → δ) : unitRow i * select h = unitRow (h i) :=
-    ext fun _ _ => by rw [unitRow_mul_apply, select_apply, unitRow_apply, eq_comm (a := h i)]
-  rw [← renR_mul, aux, renR_unitRow, aux]
-  rfl
-
-@[simp]
-theorem renR_selectOn (s : Finset ι) (f : ι → κ) (g : κ → γ)
-    : (selectOn s f).renR g = selectOn s (g ∘ f) := by
-  unfold selectOn
-  rw [renR_mul, renR_select]
-  rfl
-
 end Misc
 
 theorem selectOn_mul_adj (hf : Set.InjOn f s) : selectOn s f * (selectOn s f).adj = diagId s := by
@@ -183,13 +166,6 @@ def renEquiv (f : ι ≃ γ) (g : κ ≃ δ) : QMat ι κ ≃ₗ[ℝ] QMat γ δ
   right_inv B := by
     change (B.ren _ _).ren f g = _
     simp
-
-@[simp]
-theorem renEquiv_apply (f : ι ≃ γ) (g : κ ≃ δ) (A) : renEquiv f g A = A.ren f g := rfl
-
-@[simp]
-theorem symm_renEquiv (f : ι ≃ γ) (g : κ ≃ δ) : (renEquiv f g).symm = renEquiv f.symm g.symm :=
-  LinearEquiv.ext fun _ => rfl
 
 theorem ren_equiv_apply (A : QMat ι κ) (f : ι ≃ γ) (g : κ ≃ δ) (i j)
     : A.ren f g i j = A (f.symm i) (g.symm j) := by

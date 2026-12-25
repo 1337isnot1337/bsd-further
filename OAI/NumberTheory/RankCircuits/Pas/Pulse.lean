@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Rod.Roller
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous HX Pas
-set_option synthInstance.maxSize 4096
 
 
 namespace Assembly.Cab

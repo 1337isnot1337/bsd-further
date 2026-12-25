@@ -8,7 +8,6 @@ public import OAI.NumberTheory.EllipticRank.Low.Render
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth ScaleSeq HX
-set_option synthInstance.maxSize 4096
 
 open OAI.NumberTheory.EllipticRank
 

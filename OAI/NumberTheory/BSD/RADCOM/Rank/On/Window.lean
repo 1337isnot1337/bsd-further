@@ -73,10 +73,6 @@ end
 variable (x y : RankWindow h)
 
 @[simp]
-theorem val_bot : (⊥ : RankWindow h).val = a := rfl
-@[simp]
-theorem val_top : (⊤ : RankWindow h).val = b := rfl
-@[simp]
 theorem val_inf : (x ⊓ y).val = x.val ⊓ y.val := rfl
 @[simp]
 theorem val_sup : (x ⊔ y).val = x.val ⊔ y.val := rfl

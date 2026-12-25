@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.AlbumDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Panel
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C10.Inking.Row
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
@@ -76,7 +76,7 @@ theorem valid (i) : (a.r i).Valid (a.tgtStack.part i) where
   blank := ((ha.ready 0).choose_spec i).nl
   form := ha.form i
 
-variable [FreeUl U] [Pack.Theory.{0}]
+variable [FreeUl U]
 
 theorem packed (c) : Pack.Stable a.tgtStack (fun i => (a.r i).pack c) (a.shutter.pack c) := by
   rw [shutter_pack]
@@ -105,7 +105,7 @@ variable {a} (ha : a.Good ext N)
 include ha
 
 omit [Φ.PP] in
-private theorem bulb_ready [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
+private theorem bulb_ready [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
     (he : ExtLaw ext) (j : Φ.Link) : (a.bulb ext j).Ready N where
   ready x := by
     obtain ⟨fee,hfee⟩ := ha.ready x
@@ -122,7 +122,7 @@ private theorem rank [Φ.LengthPreserving]
   exact (Finset.sum_congr rfl fun i _ => ha.weight i).trans a.q.sum_one
 
 /-- Row letter law. -/
-theorem letter [FreeUl U] [BareTheory.{0}] [F.Here] [Shifted L] [ρ.Optimal]
+theorem letter [FreeUl U] [F.Here] [Shifted L] [ρ.Optimal]
     [Φ.Total] [Φ.LengthPreserving]
     (he : ExtLaw ext) (j : Φ.Link) (hj : j.src = g.Cf)
     {col : Collage a.islands} (hc : col.Natural) :

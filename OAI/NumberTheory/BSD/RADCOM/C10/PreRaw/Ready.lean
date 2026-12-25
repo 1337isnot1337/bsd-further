@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Letter
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Ready
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 
@@ -17,7 +17,7 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory] [BareTheory.{1}] [Coh.ChartTheory]
+variable [UPTheory]
 
 namespace Letter
 variable {E : Engine} (L : Letter E) [E.F.toMap.Here]

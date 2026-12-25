@@ -63,8 +63,6 @@ def Cell.core (x : Cell d) (s : ℝ) : Cell d :=
 @[simp] theorem Cell.withH_tag (x : Cell d) (h : ℝ) (i : Tag) :
     (x.withH h).tag i = if i = 0 then h else x.tag i := rfl
 @[simp] theorem Cell.withH_box (x : Cell d) (h : ℝ) : (x.withH h).box = x.box := rfl
-@[simp] theorem Cell.withH_z (x : Cell d) (h : ℝ) : (x.withH h).z = x.z := rfl
-@[simp] theorem Cell.withH_payload (x : Cell d) (h : ℝ) : (x.withH h).payload = x.payload := rfl
 
 variable {s : ℝ}
 

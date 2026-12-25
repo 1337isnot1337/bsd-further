@@ -9,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.HX.Weight
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.HX
 open NSA
-set_option synthInstance.maxSize 4096
 
 theorem Obj.Lucid.pow {G : Scale} {κ : Sig G} {C : HX G κ}
     (X : C.Obj) [X.Lucid] (I : NSA.Obj.{0}) [G.Small I] :
@@ -28,7 +26,6 @@ end OAI.NumberTheory.RankCircuits.HX
 
 namespace OAI.NumberTheory.EllipticRank.FQ
 open OAI.NumberTheory.RankCircuits NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 set_option allowUnsafeReducibility true
 attribute [local reducible] Zoom.high Knobs.prod Knobs.pi Input.pair Input.pairShape Input.reg

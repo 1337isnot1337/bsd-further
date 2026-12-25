@@ -197,7 +197,7 @@ end Candidate
 
 end
 
-public theorem exists_vertical [Deg.MatrixLimitService.{0}]
+public theorem exists_vertical
     [UPTheory]
     {u : Ultrafilter ℕ} (hu : (u : Filter ℕ) ≤ atTop)
     {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects] [C.Length]

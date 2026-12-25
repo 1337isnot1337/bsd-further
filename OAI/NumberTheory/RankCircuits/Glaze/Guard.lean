@@ -136,14 +136,5 @@ lemma pow [NormOneClass K] [Fintype I] [DecidableEq I] {A : Matrix I I K}
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact mul ih h
 
-lemma support [Fintype J] [DecidableEq K] (h : Guard u A) (i) :
-    ((Finset.univ.filter fun j => A i j ≠ 0).card : ℝ) ≤ exp u := by
-  rw [Finset.card_filter]
-  push_cast
-  refine le_trans (Finset.sum_le_sum fun j _ => ?_) (iff.mp h i)
-  split
-  · exact weight_ne ‹_›
-  exact weight_nn _
-
 end Guard
 end OAI.NumberTheory.RankCircuits.Glaze

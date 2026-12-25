@@ -120,8 +120,6 @@ def base (U : Ultrafilter ι) (o : ∀ i, X i) : UL U o := (Near.refl _).pt
 
 theorem lim_base : Lim o (base U o) := (Near.refl _).lim_pt
 
-instance : Nonempty (UL U o) := ⟨base U o⟩
-
 /-- Countable incompleteness (not just non-principality). -/
 class Free (U : Ultrafilter ι) : Prop where
   exists_tendsto : ∃ n : ι → ℕ, Tendsto n U atTop

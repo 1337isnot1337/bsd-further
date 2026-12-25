@@ -60,13 +60,6 @@ theorem zero_apply : (0 : Poly X) x = 0 := by rfl
 @[simp]
 theorem one_apply : (1 : Poly X) x = 1 := by rfl
 @[simp]
-theorem natCast_apply (n : ℕ) : (n : Poly X) x = n := map_natCast (ev x) _
-@[simp]
-theorem intCast_apply (n : ℤ) : (n : Poly X) x = n := map_intCast (ev x) _
-@[simp]
-theorem ofNat_apply (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : Poly X) x = OfNat.ofNat n :=
-  map_ofNat (ev x) _
-@[simp]
 theorem add_apply : (p + q) x = p x + q x := by rfl
 @[simp]
 theorem sub_apply : (p - q) x = p x - q x := by rfl
@@ -82,11 +75,6 @@ theorem smul_apply : (r • p) x = r * p x := by rfl
 @[simp]
 theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X) : (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x :=
   map_sum (ev x) f s
-
-@[simp]
-theorem prod_apply {ι : Type*} (s : Finset ι) (f : ι → Poly X)
-    : (∏ i ∈ s, f i) x = ∏ i ∈ s, f i x :=
-  map_prod (ev x) f s
 
 /-- Polynomial from a continuous linear form. -/
 def lin (L : X →L[ℝ] ℝ) : Poly X := ⟨⇑L, Algebra.subset_adjoin ⟨L, rfl⟩⟩
@@ -150,11 +138,6 @@ theorem poly_apply (hf : IsPoly f) (x : X) : hf.poly x = f x := congrFun hf.choo
 theorem add (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x + g x) :=
   ⟨hf.poly + hg.poly, funext fun _ => by simp⟩
 
-theorem neg (hf : IsPoly f) : IsPoly (fun x => - f x) := ⟨-hf.poly, funext fun _ => by simp⟩
-
-theorem sub (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x - g x) :=
-  ⟨hf.poly - hg.poly, funext fun _ => by simp⟩
-
 theorem mul (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x * g x) :=
   ⟨hf.poly * hg.poly, funext fun _ => by simp⟩
 
@@ -164,10 +147,6 @@ theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) :=
 theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i))
     : IsPoly (fun x => ∑ i ∈ s, f i x) :=
   (Finset.sum_induction f IsPoly (fun _ _ => add) (const 0) h).congr (Finset.sum_apply · s f)
-
-theorem prod {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i))
-    : IsPoly (fun x => ∏ i ∈ s, f i x) :=
-  (Finset.prod_induction f IsPoly (fun _ _ => mul) (const 1) h).congr (Finset.prod_apply · s f)
 
 theorem continuous (hf : IsPoly f) : Continuous f := hf.poly.continuous.congr hf.poly_apply
 
@@ -225,12 +204,6 @@ theorem shift_apply (y : Y) : shift v p y = p (y + v) := by simp [shift, add_com
 
 theorem comp_eq_aff : comp L = aff L 0 := by rfl
 theorem shift_eq_aff : shift v = aff (ContinuousLinearMap.id ..) v := by rfl
-
-@[simp]
-theorem shift_zero : shift 0 p = p := by ext; simp
-
-@[simp]
-theorem comp_id : comp (ContinuousLinearMap.id ..) p = p := by ext; simp
 
 theorem aff_lin (M : Y →L[ℝ] ℝ) : aff L v (lin M) = algebraMap _ _ (M v) + lin (M.comp L) := by
   ext; simp

@@ -124,9 +124,7 @@ variable (r : Channel)
 /-- Position. -/
 def point (i n : ℕ) : Pos := ⟨i, r.src, n⟩
 
-@[simp] lemma copy_point (i n) : (r.point i n).copy = i := rfl
 @[simp] lemma src_point (i n) : (r.point i n).src = r.src := rfl
-@[simp] lemma n_point (i n) : (r.point i n).n = n := rfl
 
 lemma probes (i j m) :
     (r.point i 0).face.Probes (r.point j m).face r.phase := by

@@ -12,7 +12,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open Gate Gems FQ NSA Growth HX ScaleSeq
 open scoped Performance
-set_option synthInstance.maxSize 4096
 set_option allowUnsafeReducibility true
 attribute [local reducible] snapshot
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
@@ -23,7 +22,6 @@ variable (z : Run) {R S : z.feed.sig.Wire}
 abbrev Both := z.feed.prodVoice (a := R) (b := S)
 abbrev Call := z.feed.Cmd (a := R)
 abbrev Valid := @FQ.Input.Valid z.feed R
-abbrev Clear := @FQ.Input.Clear z.feed R
 
 /-- Ready horn on a feed. -/
 structure Cued (x : z.Pool R) (r : z.Horn R) : Prop extends z.Feed x where

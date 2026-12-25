@@ -33,10 +33,6 @@ theorem ext {P Q : Profile G} (h : ∀ z, P z = Q z) : P = Q := by
 
 theorem coe_injective : Injective (toFun (G := G)) := fun _ _ h => ext (congrFun h)
 
-@[simp]
-theorem coe_mk (f : Z G → ℝ) (hf hg hh hi) : ((⟨f, hf, hg, hh, hi⟩ : Profile G) : Z G → ℝ) = f :=
-  rfl
-
 initialize_simps_projections Profile (toFun → apply)
 
 attribute [fun_prop] Profile.measurable
@@ -113,12 +109,6 @@ instance : AddCommMonoid (Profile G) where
   add_zero _ := ext fun _ => add_zero _
   zero_add _ := ext fun _ => zero_add _
   nsmul := nsmulRec
-
-@[simp]
-theorem nsmul_apply (n : ℕ) (z : Z G) : (n • P) z = n • P z := by
-  induction n with
-  | zero => rw [zero_smul, zero_smul]; rfl
-  | succ n ih => rw [succ_nsmul, succ_nsmul, add_apply, ih]
 
 /-- Builder for profiles dominated by a profile. -/
 def mkBelow (f : Z G → ℝ) (hf : ∀ z, 0 ≤ f z) (hg : ∀ z, f z ≤ P z) (hm : Measurable f)

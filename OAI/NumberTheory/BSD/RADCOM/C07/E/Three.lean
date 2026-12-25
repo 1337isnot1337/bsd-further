@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Stain
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
+import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 
 /-!
 # Three aligned cells
@@ -175,42 +176,6 @@ end Prefull
 
 open Filter Topology
 
-/-- A finitely additive goal on a measurable domain can be proved locally
-over a compact range. -/
-lemma patch {X : Type*} [MeasurableSpace X] {Y : Type*} [TopologicalSpace Y]
-    [MeasurableSpace Y] [OpensMeasurableSpace Y]
-    {s : Set X} (hs : MeasurableSet s) {f : X → Y} (hf : Measurable f)
-    {K : Set Y} (hK : IsCompact K) (h : s ⊆ f ⁻¹' K)
-    {p : Set X → Prop} (emp : p ∅)
-    (add : ∀ u v : Set X, MeasurableSet u → MeasurableSet v →
-      u ⊆ s → v ⊆ s → Disjoint u v → p u → p v → p (u ∪ v))
-    (loc : ∀ y ∈ K, ∃ t ∈ 𝓝 y, ∀ u, MeasurableSet u → u ⊆ s → u ⊆ f ⁻¹' t → p u) :
-    p s := by
-  have : ∃ o, IsOpen o ∧ K ⊆ o ∧ ∀ u, MeasurableSet u → u ⊆ s → u ⊆ f ⁻¹' o → p u := by
-    refine hK.induction_on ?_ ?_ ?_ ?_
-    · exact ⟨∅, isOpen_empty, Subset.rfl,
-        fun _ _ _ h => (subset_empty_iff.mp h).symm ▸ emp⟩
-    · rintro _ _ hst ⟨o, ho, hto, h⟩
-      exact ⟨o, ho, hst.trans hto, h⟩
-
-    · rintro _ _ ⟨o, ho, hso, h⟩ ⟨o', ho', hto', h'⟩
-      refine ⟨o ∪ o', ho.union ho', union_subset_union hso hto', fun u hu hus hf' => ?_⟩
-      have m := hu.inter (hf ho.measurableSet)
-      have n := hu.diff (hf ho.measurableSet)
-      have ms := (inter_subset_left (t := f ⁻¹' o)).trans hus
-      have ns := (sdiff_subset (t := f ⁻¹' o)).trans hus
-      rw [← inter_union_sdiff u (f ⁻¹' o)]
-      exact add _ _ m n ms ns (disjoint_sdiff_right.mono_left inter_subset_right)
-        (h _ m ms inter_subset_right)
-        (h' _ n ns (fun x hx => (hf' hx.1).resolve_left hx.2))
-    · intro y hy
-      obtain ⟨t, ht, H⟩ := loc y hy
-      obtain ⟨o, hot, ho, hy⟩ := mem_nhds_iff.mp ht
-      exact ⟨o, mem_nhdsWithin_of_mem_nhds (ho.mem_nhds hy), o, ho, Subset.rfl,
-        fun u hu hus h => H u hu hus (h.trans (preimage_mono hot))⟩
-  obtain ⟨o, _, hKo, H⟩ := this
-  exact H s hs Subset.rfl (h.trans (preimage_mono hKo))
-
 lemma corner {g : ℝ × ℝ × ℝ → ℝ} (hg : Continuous g)
     {y m : ℝ × ℝ × ℝ} (hy : y ∈ Icc 0 m) {ε : ℝ} (hε : 0 < ε) :
     ∃ c ∈ Icc 0 m, ∀ᶠ z in 𝓝 y, 0 ≤ z → c ≤ z ∧ g z < g c + ε := by
@@ -259,8 +224,8 @@ lemma cell_integral_le {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
   have bound (ε : ℝ) (hε : 0 < ε) :
       ∫ x in s, w x * g (f x) ∂μ ≤ v s + (∫ x in s, w x ∂μ) * ε := by
-    refine patch hs hf hk (fun x _ => h x)
-      (p := fun u => ∫ x in u, w x * g (f x) ∂μ ≤ v u + (∫ x in u, w x ∂μ) * ε)
+    refine C12.of_local_preimage hf hk hs (fun x _ => h x)
+      (fun u => ∫ x in u, w x * g (f x) ∂μ ≤ v u + (∫ x in u, w x ∂μ) * ε)
       (by simpa using emp) ?_ ?_
     · intro s t ms mt ss ts d a b
       rw [setIntegral_union d mt (hj.mono_set ss) (hj.mono_set ts),

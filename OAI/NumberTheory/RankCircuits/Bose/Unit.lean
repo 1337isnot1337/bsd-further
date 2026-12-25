@@ -67,18 +67,7 @@ lemma Scalar.left (h : Scalar P D a) (R) (E : Device S A) :
     Device.bill P R (D.prod E) = Device.bill P R E + a := by
   rw [(prod_comm ..).test,h.right]
 
-lemma Scalar.prod (h : Scalar P D a) (i : Scalar P E b) :
-    Scalar P (D.prod E) (a+b) := by
-  exact ⟨fun _ => by rw [i.right,h.bill,add_assoc]⟩
-
 lemma Scalar.same (h : Scalar P D a) (i : Same P D E) : Scalar P E a :=
   ⟨fun _ => by rw [← i.test,h.bill]⟩
-
-lemma Scalar.map [CommRing B] [Algebra K B] (h : Scalar P D a) (f : A →ₐ[K] B) :
-    Scalar P (D.map f) a := by
-  refine ⟨fun R => ?_⟩
-  rw [← (show Same P ((pure 1).map f) (pure 1) from
-    same_equiv (.refl _) (fun _ _ _ h => h) (fun _ => map_one f) (fun _ => rfl)).test]
-  exact h.bill (R.map fun l => l.comp f.toLinearMap)
 
 end Device

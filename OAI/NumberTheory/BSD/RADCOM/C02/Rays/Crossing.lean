@@ -14,7 +14,6 @@ Then it suffices to establish pointwise convergence of the
 values x = n v; also eventual bounded support in v.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open MeasureTheory Set Filter Topology CT Fan

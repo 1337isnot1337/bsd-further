@@ -1,11 +1,16 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C09.Center.CenterLaw
+public import OAI.NumberTheory.BSD.RADCOM.C09.Center.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Deletion
 public import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LiftProbe
 
 /-!
 # Saturation of deletion inequalities
@@ -96,7 +101,7 @@ def satGap (D : HMat I) (i : I) (s : ℝ) : ℝ :=
 /-- Saturated at an index (zero background). -/
 def Sat (D : HMat I) (i : I) : Prop := ∀ ⦃s⦄, 0 ≤ s → S.satGap D i s = 0
 
-variable [S.CenterLaw]
+variable [S.Laws]
 
 theorem satGap_nonneg (D : HMat I) (i : I) (hs : 0 ≤ s) : 0 ≤ S.satGap D i s :=
   sub_nonneg.mpr (S.center_secant 0 D i hs).2
@@ -111,7 +116,7 @@ theorem isClosed_sat (i : I) : IsClosed {D | S.Sat D i} := by
   exact isClosed_iInter fun s =>
     isClosed_iInter fun _ => isClosed_eq (S.continuous_satGap i s) continuous_const
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 theorem sat_iff
     : S.Sat D i
       ↔ ∀ s, 0 ≤ s → s * S.without 0 D i = S.center 0 (D + wdiag a (atOne i s)) - S.center 0 D := by
@@ -151,7 +156,7 @@ theorem sat_aug_iff (D : HMat I) (x : QCol I) {t : ℝ} (ht : 0 ≤ t)
     apply le_antisymm
     · rw [hh]
       exact S.loss_le_rate _ _ _ (add_nonneg ht hs)
-    · exact S.loss_mono_width _ _ _ ht (le_add_of_nonneg_right hs)
+    · exact S.loss_monotone _ _ _ (le_add_of_nonneg_right hs)
 
 theorem center_aug_lower (D : HMat I) (x : QCol I) {t : ℝ} (ht : 0 ≤ t)
     : t * S.center 0 D - S.rate 0 D x ≤ S.center 0 (D.aug x (t / a)) := by
@@ -171,7 +176,7 @@ abbrev cutMat (D : HMat I) (i : I) : HMat {j // j ≠ i} := D.select Subtype.val
 abbrev cutCol (x : QCol I) (i : I) : QCol {j // j ≠ i} :=
   QMat.select (Subtype.val : {j // j ≠ i} → I) * x
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 theorem without_eq (D : HMat I) (i : I) : S.without 0 D i = S.center 0 (cutMat D i) := rfl
 
 def satGapRate (D : HMat I) (i : I) (s : ℝ) (x : QCol I) : ℝ :=

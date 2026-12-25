@@ -24,7 +24,6 @@ variable {L M : Type*} (t : Tint L)
 @[simp] lemma map_u (f : L → M) : (t.map f).u = f t.u := rfl
 @[simp] lemma map_v (f : L → M) : (t.map f).v = f t.v := rfl
 @[simp] lemma map_w (f : L → M) : (t.map f).w = t.w := rfl
-@[simp] lemma zero_w [Bot L] : (0 : Tint L).w = 0 := rfl
 
 variable [RankLat L]
 
@@ -33,13 +32,7 @@ variable [RankLat L]
 
 lemma val_of_w_zero (h : t.w = 0) (x) : t.val x = 0 := by rw [val, h, zero_mul]
 
-lemma add_of_w_zero (h : t.w = 0) (D : Deg L ℝ) : t.add D = D := by
-  ext <;> simp [t.val_of_w_zero h]
-
 @[simp] lemma val_zero (x : L) : (0 : Tint L).val x = 0 := val_of_w_zero _ rfl x
-
-@[simp] lemma add_zero_tint (D : Deg L ℝ) : (0 : Tint L).add D = D :=
-  add_of_w_zero _ rfl D
 
 lemma monotone : Monotone t.val := fun _ _ h =>
   mul_le_mul_of_nonneg_left (add_le_add (len_mono (inf_le_inf_right _ h))
@@ -99,10 +92,8 @@ lemma full_dyed : (Q.dyed s).Full := s.full (Q.full A)
 lemma full_joint : (Q.joint s t).Full :=
   (Q.col A t).full (Q.full_dyed _)
 
-@[simp] lemma dyed_reg (x) : (Q.dyed s).Reg x ↔ Q.Reg x := Iff.rfl
 lemma dyed_deg (x) : (Q.dyed s).deg x = Q.deg x + s.val x := rfl
 
-@[simp] lemma joint_reg (x) : (Q.joint s t).Reg x ↔ Q.Reg x := Iff.rfl
 lemma joint_deg (x) : (Q.joint s t).deg x =
     Q.deg x + (Q.row s B).val x + (Q.col A t).val x := rfl
 

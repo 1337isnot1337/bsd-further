@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open Arena
 
-
 variable {A : Arena gS} {V : A.Obj}
 
 @[trop_unfold] def coin : gS.R := (gS.res U)^914
@@ -23,9 +22,7 @@ variable {A : Arena gS} {V : A.Obj}
 namespace Close
 variable {X Y Z : V.Pt}
 
-@[refl] theorem refl (X : V.Pt) : Close X X := by rw [Close,Pt.d_self]; rtrop
 @[symm] theorem symm (h : Close X Y) : Close Y X := by rwa [Close,Y.d_comm]
-theorem trans (h : Close X Y) (k : Close Y Z) : Close X Z := by rtrop [X.d_triangle Y Z]
 
 theorem iso (h : Close X Y) (j : V.Aut) : Close (j X) (j Y) := by rwa [Close,j.d]
 end Close
@@ -77,8 +74,6 @@ theorem Flat.balanced (f : Flat E c Z)
     Flat E c X ∧ (E.P X).d (E.P Y) =ₐ[2] X.d Y :=
   ⟨⟨h.1, by trop only [(f.pay m.symm).2,h.2,k.2,gain E X Y]⟩,
     by trop only [(f.pay m.symm).2,h.2,k.2,gain E X Y]⟩
-
-theorem Limit.zero : Limit 0 := by rtrop
 
 theorem Flat.self (h : Limit (E.D X)) : Flat E (E.D X) X :=
   ⟨h, by trop⟩

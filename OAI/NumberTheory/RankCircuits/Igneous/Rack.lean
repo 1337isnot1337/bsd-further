@@ -134,10 +134,6 @@ instance : HFinite Col := by standardize; infer_instance
 section
 variable (i : Level) (b : Hy Bool) (c : Copy)
 
-@[simp] theorem rowLevel_row : rowLevel (row i b c) = i := by standardize; rfl
-@[simp] theorem rowBit_row : rowBit (row i b c) = b := by standardize; rfl
-@[simp] theorem rowCopy_row : rowCopy (row i b c) = c := by standardize; rfl
-
 @[simp] theorem row_eta (r : Row) : row (rowLevel r) (rowBit r) (rowCopy r) = r := by
   standardize; rfl
 

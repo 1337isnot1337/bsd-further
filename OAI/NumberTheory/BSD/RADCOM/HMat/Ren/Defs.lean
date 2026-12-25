@@ -59,9 +59,6 @@ def renLinear (f : ι → κ) : HMat ι →ₗ[ℝ] HMat κ where
   map_smul' _ _ := ren_smul ..
 
 @[simp]
-theorem renLinear_apply (f : ι → κ) (A : HMat ι) : renLinear f A = A.ren f := rfl
-
-@[simp]
 theorem ren_zero (f : ι → κ) : (0 : HMat ι).ren f = 0 := map_zero (renLinear f)
 
 @[simp]

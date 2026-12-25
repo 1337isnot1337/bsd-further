@@ -33,19 +33,10 @@ variable (U : Ultrafilter ι)
 theorem value_blank : value (G := G) U .blank = 0 := rfl
 
 @[simp]
-theorem value_H (q) : value (G := G) U (.H q) = q := rfl
-
-@[simp]
 theorem value_V (q) (z : ZSeq G ι) : value U (.V q z) = q * (z.lim U).s := rfl
 
 theorem value_V_one (q) : value (G := G) U (.V q 1) = q := by
   rw [value_V, ZSeq.lim_one, Z.s_one, mul_one]
-
-@[simp]
-theorem actual_blank (i : ι) : actual (G := G) i .blank = 0 := rfl
-
-@[simp]
-theorem actual_H (i : ι) (q) : actual (G := G) i (.H q) = q := rfl
 
 @[simp]
 theorem actual_V (i : ι) (q) (z : ZSeq G ι) : actual i (.V q z) = q * (z i).s := rfl

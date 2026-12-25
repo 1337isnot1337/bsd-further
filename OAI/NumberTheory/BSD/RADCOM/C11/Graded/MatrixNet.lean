@@ -2,7 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.EndpointV
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.UltraPD
-public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimitService
+public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.MatrixLimit
 
 /-!
 # Single-frame matrix relaxation
@@ -42,10 +43,9 @@ theorem bdd : RelaxBdd U d := by
   intro a ha
   exact hi (x := ⟨_, hh ha⟩) ha
 
-theorem exists_relax [FreeUl U] [MatrixLimitService.{u}] : ∃ c, VRelax U m.Cut d c := by
+theorem exists_relax [FreeUl U] : ∃ c, VRelax U m.Cut d c := by
   obtain ⟨_, _, hn⟩ := h.eiNet
-  obtain ⟨_, hc⟩ := MatrixLimitService.vRelax hx.rankCone hn
-  exact ⟨_, hx.vRelax_relax hc⟩
+  exact ⟨_, hx.vRelax_relax (hn.limit hx.rankCone).relax⟩
 
 variable {c : Deg D.Cut (Form v)} (hc : VRelax U m.Cut d c)
 include hc

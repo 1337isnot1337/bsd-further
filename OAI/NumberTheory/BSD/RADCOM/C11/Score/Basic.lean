@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Score.Defs
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Lim
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Sorted
+import OAI.NumberTheory.BSD.RADCOM.AffineRate
 
 /-!
 # Basic consequences of scoring
@@ -40,14 +41,11 @@ omit h in
 public lemma fullMass (L : Label X.End α) :
     len X.full = L.law.real univ := L.cut_univ ▸ cutMass L MeasurableSet.univ
 
+/-- Testing the score bound at every negative threshold `-a` gives
+`deg U + a * len U ≤ ∫ s⁺ + a * len X.full` for all `a ≥ 0`. A line that stays
+below another line on a ray has the smaller slope. -/
 public lemma len_le' {U} (hu : D.Reg U) : len U ≤ len X.full := by
-  by_contra! hn
-  set z := (∫ x, (s x)⁺ ∂L.law) - D.deg U
-  set δ := len U - len X.full
-  have hδ : 0 < δ := sub_pos.mpr hn
-  obtain ⟨a, ha⟩ := exists_gt (max (z / δ) 0)
-  obtain ⟨haz, ha0⟩ := max_lt_iff.mp ha
-  have bad := (div_lt_iff₀ hδ).mp haz
+  refine HasRate.slope_le (a := D.deg U) (b := ∫ x, (s x)⁺ ∂L.law) fun a ha0 => ?_
   have hb : D.deg U - -a * len U ≤ (∫ x, (s x)⁺ ∂L.law) + len X.full * a := by
     refine (h.bound hu (-a)).trans ?_
     erw [fullMass L, ← smul_eq_mul, ← integral_const,
@@ -56,9 +54,8 @@ public lemma len_le' {U} (hu : D.Reg U) : len U ≤ len X.full := by
       (h.integrable.pos_part.add (integrable_const a)) ?_
     intro x
     change max (s x - -a) 0 ≤ (s x)⁺ + a
-    exact max_le (by linarith [le_posPart (s x)]) (add_nonneg (posPart_nonneg _) ha0.le)
-  dsimp only [δ, z] at bad
-  linarith
+    exact max_le (by linarith [le_posPart (s x)]) (add_nonneg (posPart_nonneg _) ha0)
+  linarith only [hb]
 
 public lemma le' (hd : D.Law) {U} (hu : D.Reg U) : U ≤ X.full := by
   have b := h.len_le' (hd.sup hu h.full')

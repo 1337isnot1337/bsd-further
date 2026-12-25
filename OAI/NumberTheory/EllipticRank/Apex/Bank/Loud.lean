@@ -6,7 +6,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Weave.Miss
 public import OAI.NumberTheory.EllipticRank.Apex.Weave.Book
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

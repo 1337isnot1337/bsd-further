@@ -144,8 +144,6 @@ instance : Module ℝ Bill :=
 @[simp] lemma sup_apply (a b : Bill) (v : Abs r) : (a ⊔ b) v = a v ⊔ b v := rfl
 @[simp] lemma inf_apply (a b : Bill) (v : Abs r) : (a ⊓ b) v = a v ⊓ b v := rfl
 @[simp] lemma neg_apply (a : Bill) (v : Abs r) : (-a) v = -a v := rfl
-@[simp] lemma nsmul_apply (c : ℕ) (a : Bill) (v : Abs r) : (c • a) v = c • a v := rfl
-@[simp] lemma zsmul_apply (c : ℤ) (a : Bill) (v : Abs r) : (c • a) v = c • a v := rfl
 @[simp] lemma smul_apply (c : ℝ) (a : Bill) (v : Abs r) : (c • a) v = c • a v := rfl
 
 lemma Over.add (ha : a.Over g) (hb : b.Over g) : (a + b).Over g :=
@@ -188,8 +186,6 @@ def eval (v : Abs r) : Bill →ₗ[ℝ] ℝ where
   toFun a := a v
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-
-@[simp] lemma eval_apply (v : Abs r) (a : Bill) : eval v a = a v := rfl
 
 variable {ι : Type*}
 

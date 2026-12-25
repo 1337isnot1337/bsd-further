@@ -16,7 +16,6 @@ pull to a point.
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM
 

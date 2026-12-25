@@ -111,9 +111,6 @@ def move (r : Routes g) (m : Plane → Plane) : Routes (g.move m) where
 lemma view_move (r : Routes g) (m : Plane → Plane) (i : Bool) :
     (r.move m).view i = (r.view i).map m := rfl
 
-lemma Flat.move {r : Routes g} (hr : r.Flat) (m : Plane → Plane) :
-    (r.move m).Flat := hr
-
 def prodWire (r : Routes g) (B : Type) [Finite B] (p : Plane)
     : Routes (g.prod (Gen.wire ℚ B p)) where
   x i ab := (r.x i ab.1, ab.2)

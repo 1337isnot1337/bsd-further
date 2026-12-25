@@ -121,7 +121,7 @@ theorem Correct.scored (hj : j.Correct w P) (x : I → ℤ) (z : I → ℍ)
   simpa only [one_smul] using hj.scored_int x z 1
 
 theorem eval_law
-    [C.Rectangle] [Chart.FreeTheory] (hw : w.Valid) (hP : P.Rich w.words) (v : I → PProbe) (M)
+    [C.Rectangle] (hw : w.Valid) (hP : P.Rich w.words) (v : I → PProbe) (M)
     : (P.evalD w.words v M).Law :=
   (Chart.FreeTheory.law (hw.law.law v)).law (hP.toValid.ok_evalL v M)
 

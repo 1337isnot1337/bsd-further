@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Realize
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Kit Cones Eul

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Biprod
 /-! # Koszul pencil sequence for bundles -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.AG

@@ -107,9 +107,6 @@ instance : Flat (X.pow I) where
     ext i
     exact smul_inj h (by simpa using congrArg (·.eval i) he)
 
-instance (U : X.Sub) : Flat U.obj where
-  inj {a} h _ _ _ he := U.inc_injective (smul_inj h (by rw [← map_smul, ← map_smul]; exact congrArg _ he))
-
 instance (U : X.Sub) : Flat U.quo where
   inj {a} h := by
     suffices hh : (Hom.scalar U.quo a).Surjective from (hh.bijective le_rfl).1

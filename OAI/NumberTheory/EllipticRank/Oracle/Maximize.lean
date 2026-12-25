@@ -108,23 +108,6 @@ theorem Reward.exists_max [Nonempty I] (hf : Reward f) : ∃ i, ∀ k, f k ≤ f
   obtain ⟨i,_,h⟩ := hf.exists_maxOn (fun _ => True) (by simp)
   exact ⟨i,fun k => h k trivial⟩
 
-/-- Arbitrarily many internal tasks for a Global family. -/
-theorem Global.maximize (hf : Global f) (p : J → I → Prop)
-    (ne : ∀ j, ∃ i, p j i)
-    (hp : IsPredicate (fun z : J ×ᵢ I => p (ifst z) (isnd z)) := by is_internal) :
-    ∃ g : J ⟶ᵢ I, ∀ j, p j (g j) ∧ ∀ i, p j i → f i ≤ f (g j) := by
-  obtain ⟨q,rfl⟩ := curry_pred hp
-  obtain ⟨r,hr⟩ := hf
-  have b (i : I) : r i ≤ horizonH := by trop only [hr i,G.below]
-  have pos : 0 < 1 / horizonH := by trop
-  obtain ⟨g,hg⟩ : ∃ g : J ⟶ᵢ I, ∀ j,
-      g j ∈ q j ∧ ∀ i ∈ q j, r i ≤ r (g j) + 1/horizonH := by
-    standardize with ne b pos
-    exact Classical.skolem.mp fun j =>
-      approx_exists _ r pos (ne j) ⟨_,fun i _ => b i⟩
-  refine ⟨g,fun j => ⟨(hg j).1,fun i hi => Scale.R.le_iff.mpr ?_⟩⟩
-  trop only [hr i, hr (g j), (hg j).2 i hi, G.below]
-
 variable {g : J → G.R}
 
 /-- Fiberwise maxima preserve Reward. -/

@@ -55,11 +55,6 @@ theorem AlmostEq.pow (h : x =ₐ[g] y) (a : x ≼ₐ[g] 1) (n : ℕ) :
     rw [pow_succ, pow_succ]
     exact ih.mul h (by simpa using a.pow n) a
 
-scoped instance : Trans (Grow g) (Grow g) (Grow g) := ⟨Grow.trans⟩
-scoped instance : Trans (Grow g) (Much g) (Much g) := ⟨Grow.trans_much⟩
-scoped instance : Trans (Much g) (Grow g) (Much g) := ⟨Much.trans_grow⟩
-scoped instance : Trans (Much g) (Much g) (Much g) := ⟨Much.trans⟩
-
 scoped instance : Trans (AlmostLE g) (AlmostLE g) (AlmostLE g) := ⟨AlmostLE.trans⟩
 scoped instance : Trans (AlmostEq g) (AlmostEq g) (AlmostEq g) := ⟨AlmostEq.trans⟩
 scoped instance : Trans (AlmostLE g) (AlmostEq g) (AlmostLE g) :=

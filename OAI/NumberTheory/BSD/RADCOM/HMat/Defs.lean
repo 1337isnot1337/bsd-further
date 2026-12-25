@@ -143,9 +143,6 @@ def matLinear : HMat ι →ₗ[ℝ] QMat ι ι where
   map_smul' := mat_smul
 
 @[simp]
-theorem matLinear_apply (A : HMat ι) : matLinear A = A.mat := rfl
-
-@[simp]
 theorem mat_sum {γ : Type*} (s : Finset γ) (f : γ → HMat ι)
     : (∑ i ∈ s, f i).mat = ∑ i ∈ s, (f i).mat :=
   map_sum matAddHom _ _

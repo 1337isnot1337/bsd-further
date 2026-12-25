@@ -5,10 +5,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Robust
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Splitter
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Probe
 public import OAI.NumberTheory.BSD.RADCOM.C11.Word.Equiv
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM

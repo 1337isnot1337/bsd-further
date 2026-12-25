@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.PressureDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.SlicedDefs
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 
@@ -38,12 +38,12 @@ namespace Chart
 variable {S T R : Shell G} {c : Chart S ℝ} {d : Chart T ℝ} {e : Chart R ℝ}
 
 omit [G.Length] in
-theorem Law.sliced_free [G.Ab] [FreeTheory] (hc : c.Law) {A} (oa : (S.free c.Reg).Ok A)
+theorem Law.sliced_free (hc : c.Law) {A} (oa : (S.free c.Reg).Ok A)
     : (c.D A.base).Sliced A.slice (c.free.D A) :=
   let h := (FreeTheory.ok_iff hc A).mp oa
   ⟨h.valid, h.lo, h.hi, fun _ => and_iff_right oa, fun _ => rfl⟩
 
-theorem Weak.free [G.Ab] [FreeTheory] (w : c.Weak) (hc : c.Law) : c.free.Weak := fun _ oa =>
+theorem Weak.free [G.Ab] (w : c.Weak) (hc : c.Law) : c.free.Weak := fun _ oa =>
   (hc.sliced_free oa).weak (w (hc.ok (hc.sliced_free oa).lo)).relativeLaw
 
 variable [G.Tensor] [G.Rectangle] {P : S.Box T R}
@@ -88,7 +88,6 @@ theorem Boxed.cyl_iff
   exact h
 
 theorem Cyl.free
-    [G.Ranked] [G.ProductLength] [FreeTheory]
     (h : c.Cyl d e P) (hc : c.Law) (hd : d.Law) (he : e.Law) (hb : c.Boxed d e P)
     {ok}
     : c.free.Cyl d.free e.free (P.free ok) := by

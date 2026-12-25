@@ -135,8 +135,6 @@ theorem choosePerturb (ha : 0 ≤ a) (hf : ∀ i, d.Adm (f i)) {ε : ℝ} (hε :
       _ ≤ ε / 4 + ε / 4 := add_le_add hx.le (Metric.mem_ball.mp hopt).le
       _ = _ := by ring
 
-variable [GradedEI.{u}]
-
 /-- Upgrade a window grading by first erasing the charges. -/
 theorem good
     {c} (hc : d.ChainReg c)

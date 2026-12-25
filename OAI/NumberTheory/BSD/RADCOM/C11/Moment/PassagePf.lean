@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Linear
 # Assemble the incidence passage
 -/
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open Sheet C11EC
 
@@ -37,7 +36,7 @@ theorem match_mtrx
 
 /-- For large `n`, every valid chamber trial of rank `n²` has a valid passage. -/
 public theorem exists_passage
-    [Chart.FreeTheory] [IncidenceFacts] [PathFacts]
+    [IncidenceFacts] [PathFacts]
     [UPTheory]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]

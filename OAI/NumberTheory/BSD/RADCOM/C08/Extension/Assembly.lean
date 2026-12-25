@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Pad
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Display
@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag Filter
 universe u
 
-variable [Pen.Laws] [BareTheory.{u}]
+variable [Pen.Laws]
 
 section
 variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]

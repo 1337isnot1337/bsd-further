@@ -48,7 +48,7 @@ end Moment
 
 /-- For each word, a valid corridor and its trial passages give the moment bound.
 The album construction uses these bounds and the grade laws to build the frames. -/
-public theorem exists_frames [Chart.FreeTheory] [GradedEI.{1}] [Deg.MatrixLimitService.{0}]
+public theorem exists_frames
     [C11EC.CodeFacts] [C11EC.IncidenceFacts] [C11EC.PathFacts]
     [UPTheory]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]

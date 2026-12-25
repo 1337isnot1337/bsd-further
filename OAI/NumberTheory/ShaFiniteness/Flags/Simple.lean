@@ -86,9 +86,6 @@ theorem Simple.capped (h : Simple x) : Capped x := by
 def Simple.cutFunc (hx : Simple x) : SimpleFunc ℝ (Obj X) :=
   ⟨cut x, fun _ => (measurable_cut x).measurableSet_eq_fun stronglyMeasurable_const, hx⟩
 
-@[simp]
-theorem Simple.cutFunc_apply (hx : Simple x) (t : ℝ) : hx.cutFunc t = cut x t := rfl
-
 theorem Simple.integrable₂
     (hx : Simple x) (hy : Simple y) {f : Obj X → Obj X → ℝ} (hb : f ⊥ ⊥ = 0) (ht : f ⊤ ⊤ = 0)
     : Integrable (fun t => f (cut x t) (cut y t)) := by

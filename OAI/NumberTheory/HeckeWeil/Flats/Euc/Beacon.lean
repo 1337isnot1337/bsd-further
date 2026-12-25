@@ -7,7 +7,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Parallel
 `Strip.lit` for finite palettes nearly saturating antipodal distances.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

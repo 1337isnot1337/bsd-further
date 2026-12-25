@@ -42,10 +42,6 @@ def bind (f : α → PosExpr β) : PosExpr α → PosExpr β
 /-- Relabel variables. -/
 def map (f : α → β) : PosExpr α → PosExpr β := bind fun a => var (f a)
 
-@[simp] lemma map_var (f : α → β) (a : α) : (var a).map f = var (f a) := rfl
-
-@[simp] lemma map_top (f : α → β) : map f top = top := rfl
-@[simp] lemma map_bot (f : α → β) : map f bot = bot := rfl
 @[simp] lemma map_sup (f : α → β) (e g : PosExpr α) :
     (sup e g).map f = sup (e.map f) (g.map f) := rfl
 @[simp] lemma map_inf (f : α → β) (e g : PosExpr α) :

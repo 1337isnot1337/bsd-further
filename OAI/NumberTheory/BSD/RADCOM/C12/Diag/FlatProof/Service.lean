@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Laws
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Align
 
@@ -177,20 +177,26 @@ theorem rig_flat (R : ∀ i, Rig F (K i) Φ) : Rig.Flat ν R (Rig.flatten ν R) 
 
 end
 
-public theorem flatTheory [Pack.Theory.{v}] [Pack.Theory.{w}] : FlatTheory.{u, v, w} where
-  family := by
-    intro _ ι κ Ω _ _ _ U S _ _ z W V _ _ X D _ _ F K L N
-    have fam (ν : Limit.Flatten _ _ K L N) : Pack.Family F N := by
-      have : FreeUl (fubiniOn U S z) := fubiniOn.free ν.inj
-      infer_instance
-    constructor
-    · exact Pack.intro_pf fam
-    · intro ν
-      have := fam ν
-      exact Pack.Flat.laws_pf
-    · intro G Φ ν R
-      have := fam ν
-      have : Pack.Flat.Laws F ν := Pack.Flat.laws_pf
-      exact rig_flat ν R
+public instance flatFamily
+    [UPTheory]
+    {ι : Type u} {κ : ι → Type v} {Ω : Type w} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
+    {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} [FreeUl U] [∀ i, FreeUl (S i)]
+    {z : ∀ i, κ i → Ω} {W V : Coh} [W.Here] [V.Here]
+    {X : ι → Coh} {D : Coh} [∀ i, (X i).Here] [D.Here]
+    (F : W.Strong V) (K : ∀ i, Joint (S i) V (X i)) (L : Limit U X D)
+    (N : Joint (fubiniOn U S z) V D)
+    : FlatFamily F K L N := by
+  have fam (ν : Limit.Flatten _ _ K L N) : Pack.Family F N := by
+    have : FreeUl (fubiniOn U S z) := fubiniOn.free ν.inj
+    infer_instance
+  constructor
+  · exact Pack.intro_pf fam
+  · intro ν
+    have := fam ν
+    exact Pack.Flat.laws_pf
+  · intro G Φ ν R
+    have := fam ν
+    have : Pack.Flat.Laws F ν := Pack.Flat.laws_pf
+    exact rig_flat ν R
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Rich.Tactic
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 universe u v w
@@ -67,10 +66,9 @@ theorem reduce (hd : Petit D) (hm : Petit μ) {P}
 
 @[rich 1100] theorem reval_twoway (hd : Petit D) (hm : Petit μ)
     (hf : OverPetit f (fun _ => TwoWay)) :
-    TwoWay (fun i => reval (μ i) (f i)) := by
-  obtain ⟨g,h,e⟩ := reduce hd hm hf (fun _ => TwoWay.difRule) (by rich)
-  rw [e]
-  exact RichRules.reval_twoway (by rich) (by rich) h
+    TwoWay (fun i => reval (μ i) (f i)) :=
+  ⟨reval_reward hd hm fun J r hr k hk => (hf J r hr k hk).1,
+    reval_penalty hd hm fun J r hr k hk => (hf J r hr k hk).2⟩
 
 end Mask
 end OAI.NumberTheory.RankCircuits.NSA

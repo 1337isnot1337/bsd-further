@@ -42,7 +42,4 @@ theorem Petit.factor₃ {α : Type u} {β : Type v} {γ : α → β → Type w} 
     funext fun i => (eq_of_heq (e i).2.1).symm,
     heq_family fun i => (e i).2.2.symm⟩
 
-@[rich high] theorem Knotted.proofs {I : Obj} {p : I → Prop} (x : ∀ i, p i) :
-    Knotted x := OnKernel.all fun _ _ => proof_irrel_heq ..
-
 end OAI.NumberTheory.RankCircuits.NSA

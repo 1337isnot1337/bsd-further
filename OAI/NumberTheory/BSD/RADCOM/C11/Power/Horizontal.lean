@@ -29,8 +29,6 @@ lemma echelon (hx : D.Reg B x) :
   let ⟨_, _, hb⟩ := h.slicing
   hb.echelon hx
 
-variable [Coh.ChartTheory]
-
 lemma filters : (D.D A).Filters f :=
   let ⟨_, ha, _⟩ := h.slicing
   ⟨h.valid, fun i => (ha i).lo D.chart_law, fun i => (ha i).hi D.chart_law⟩
@@ -69,7 +67,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {P γ : Type} [Zero P] [Finite γ] {f : D.G.Fil γ}
   {t : P → Z G → P} {σ : P → γ → ℝ} {r r' : Realize G F L P}
   {w : Words f.base P} {w' : Words f.gr P}
-  [Pack.Theory.{u}] [FreeUl U]
+  [FreeUl U]
 
 namespace PackGrade
 
@@ -92,8 +90,6 @@ lemma echelon (hn : Q'.NL) (hx : Q'.Wit x) : Q'.Wit (f.stack.echelon x) := by
 
 end PackGrade
 
-variable [Coh.ChartTheory]
-
 private lemma PairGrade.agrees {d d' : Deg D.G.Cut ℝ} {s : γ → ℝ} {H : Prop}
     {A A' : D.C.Ob} {Q Q' : Pack F L} (h : PairGrade f s H A A' Q Q')
     (hd : d'.Same (d.gradeFil f s)) (hf : d.Filters f)
@@ -110,7 +106,7 @@ private lemma PairGrade.agrees {d d' : Deg D.G.Cut ℝ} {s : γ → ℝ} {H : Pr
 
 namespace Words.Grades
 
-omit [UPTheory] [D.Here] [Zero P] [Pack.Theory.{u}] [Coh.ChartTheory]
+omit [UPTheory] [D.Here] [Zero P]
 variable (h : w.Grades f σ w') {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
   (p : I → P) (B : (f.gr.word I).Col)
 include h

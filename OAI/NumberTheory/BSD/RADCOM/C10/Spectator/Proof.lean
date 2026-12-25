@@ -250,9 +250,6 @@ def extend (σ : R → Ω) : (p.stage i.a Y).Ext (i.freeze p Y hz σ) where
         ← Nat.card_congr i.e, Nat.card_sum]
   }
 
-theorem lift_eq (σ : R → Ω) (T : p.Tpl C Y) :
-    (i.extend p Y hz σ).lift T = p.peel i.e Z T := rfl
-
 theorem spread_ρ [s.PPLL] (U : p.Tpl J (Y * Z)) :
     Spread (Ω.power R) Z.rk⁻¹ ((p.stage i.b (Y * Z)).ρ 0 U)
       (fun σ => (i.freeze p Y hz σ).ρ 0 U) := by

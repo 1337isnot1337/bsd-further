@@ -26,9 +26,6 @@ lemma Hand.more (h : Hand x y) : Hand (x + z) y := by rw [Hand, add_right_comm,h
 
 lemma Hand.before (h : Hand x y) : Hand (z + x) y := by rw [add_comm]; exact h.more
 
-lemma Hand.trans (h : Hand x y) (g : Hand y z) : Hand x z := by
-  rw [Hand,← h.eq,add_assoc,g.eq]
-
 lemma Hand.map (h : Hand x y) {N F : Type*} [AddCommMonoid N]
     [FunLike F M N] [AddMonoidHomClass F M N] (f : F) : Hand (f x) (f y) := by
   rw [Hand,← map_add,h.eq]

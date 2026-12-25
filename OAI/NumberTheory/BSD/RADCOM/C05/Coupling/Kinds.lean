@@ -17,9 +17,6 @@ instance : FunLike Kinds ℕ Bool where
   coe := kind
   coe_injective := by rintro ⟨_⟩ ⟨_⟩ rfl; rfl
 
-@[ext]
-theorem ext {k l : Kinds} (h : ∀ i, k i = l i) : k = l := DFunLike.ext _ _ h
-
 variable (k : Kinds)
 
 /-- Axes of kind `c` within `s`. -/

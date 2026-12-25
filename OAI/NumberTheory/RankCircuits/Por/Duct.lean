@@ -11,7 +11,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Cockpit.Taxi
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Por
 
@@ -20,7 +19,6 @@ open Growth NSA St MeasureTheory Velo
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
 variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}

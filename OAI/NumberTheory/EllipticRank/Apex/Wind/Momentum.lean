@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Wind.Radial
 public import OAI.NumberTheory.RankCircuits.Momentum.Defs
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

@@ -41,10 +41,6 @@ instance : AllLegal t.Speed := ⟨fun k => legal_all k.rate⟩
 
 @[legal] theorem legal_rate : Legal (@rate G t) := legal_fun (fun _ _ h => h)
 
-@[legal] theorem legal_mk : Legal (@mk G t) := by
-  legal_intro I r hr a ha b hb
-  exact hr
-
 end Speed
 end Roof
 

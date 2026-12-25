@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Board.Fits
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth
 
@@ -49,7 +48,6 @@ end Ready
 
 variable (b : Board S X) (d e : Dial S X)
 variable (x : HP S (HFin m)) (z : S ⟶ᵢ fixed ℤ)
-set_option synthInstance.maxSize 4096
 
 def Dial.Amity : Prop := ∀ ⦃k l⦄, LoadsRaw k → LoadsRaw l → Commute (d k) (e l)
 

@@ -16,15 +16,11 @@ def reindex : C.Fil α := ⟨f.base, fun i => f.cell (e i), f.stack.reindex e⟩
 @[simp, wt]
 theorem reindex_base : (f.reindex e).base = f.base := rfl
 @[simp]
-theorem reindex_gr : (f.reindex e).gr = f.gr := rfl
-@[simp]
 theorem reindex_cell (i : α) : (f.reindex e).cell i = f.cell (e i) := rfl
 @[simp]
 theorem reindex_stack : (f.reindex e).stack = f.stack.reindex e := rfl
 @[simp]
 theorem reindex_lo (i : α) : (f.reindex e).lo i = f.lo (e i) := rfl
-@[simp]
-theorem reindex_hi (i : α) : (f.reindex e).hi i = f.hi (e i) := rfl
 @[simp]
 theorem reindex_pull (i : α) : (f.reindex e).pull i = f.pull (e i) := rfl
 @[simp]

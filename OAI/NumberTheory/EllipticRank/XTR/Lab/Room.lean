@@ -37,11 +37,7 @@ namespace Cut
 variable (X Y : (room Ω pos).Cut)
 
 def pull : (room Ω pos).Cut := ⟨fun w => X (g w), by legal⟩
-@[legal] theorem legal_pull : Legal (pull (Ω := Ω) (pos := pos)) := by unfold pull; legal
 @[labEval] theorem pull_val (w) : X.pull g w = X (g w) := rfl
-
-@[simp] theorem pull_self : X.pull 1 = X := by
-  pilot (room Ω pos); intro w; rw [HPerm.one_apply]
 
 @[simp] theorem pull_leak : (X.pull g).leak (Y.pull g) = X.leak Y :=
   room_perm g pos (fun w => (X w).leak (Y w))
@@ -80,8 +76,6 @@ variable (X Y : (room Ω pos).Ray)
 @[simp] theorem zero_pull : (0 : (room Ω pos).Ray).pull g = 0 := rfl
 
 @[simp] theorem bend_pull (f) : (X.bend f).pull g = (X.pull g).bend f := rfl
-
-@[simp] theorem add_pull : (X + Y).pull g = X.pull g + Y.pull g := rfl
 
 variable {X Y}
 

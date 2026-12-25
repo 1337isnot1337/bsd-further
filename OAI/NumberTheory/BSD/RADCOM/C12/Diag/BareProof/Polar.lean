@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Laws
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Witness
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
@@ -12,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
+import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Service
 
 /-!
 # Ready families: elementary closure properties
@@ -34,7 +36,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
 namespace Polar
 
-variable [ChartTheory] [Φ.Optimal] [Pack.Family F L]
+variable [Φ.Optimal] [Pack.Family F L]
   [SlideOps F L Φ] [Bare.Laws F L Φ] [Bare.Closure F L Φ]
 variable {Q R : Pack F L} {d : ι → ℝ} {C : ZSeq G ι → D.C.Ob}
 
@@ -259,15 +261,11 @@ theorem readyLaws (M : Rig F L Φ) : Rig.Ready.Laws M where
 
 end Polar
 
-omit [UPTheory] in
-public theorem bareTheory [ChartTheory] [Pack.Theory.{u}] [SlideTheory.{u}] :
-    BareTheory.{u} where
-  pack := inferInstance
-  slide := inferInstance
-  family F _ L _ Φ _ := by
-    have : Bare.Laws F L Φ := laws
-    have : Bare.Closure F L Φ := closure
-    have : Rig.Laws F L Φ := Polar.rigLaws
-    exact ⟨witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
+public instance bareFamily [FreeUl U] [F.Here] [Shifted L] [Φ.Optimal] : BareFamily F L Φ := by
+  have : SlideOps F L Φ := slideOps
+  have : Bare.Laws F L Φ := laws
+  have : Bare.Closure F L Φ := closure
+  have : Rig.Laws F L Φ := Polar.rigLaws
+  exact ⟨inferInstance, witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.BareProof

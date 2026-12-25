@@ -198,15 +198,17 @@ structure ReadLetter (Q : GaugeOp W (Fin 2)) (w : Plane β W) : Prop where
 
 namespace ReadLetter
 
-variable [Chart.FreeTheory] {Q : GaugeOp W (Fin 2)}
+variable {Q : GaugeOp W (Fin 2)}
 variable (h : Q.ReadLetter w)
 
+omit [C.Ab] in
 include h in
 private theorem int (p : PProbe)
     : ∀ u ∈ (h.valid.transverse p).algebra,
       (w.letterChart p).Integral W.familyBase W.familyBase u.arr := fun _ j =>
   (h.valid.transverse p).law.embed_integral.mpr ((h.valid.transverse p).integral_of_mem j)
 
+omit [C.Ab] in
 include h in
 private theorem clear : Q.ClearLetter w where
   minimal := h.minimal
@@ -261,7 +263,7 @@ private theorem station (a) : Station Q w a := by
 theorem fine (p : PProbe) : Q.Fine (w.words.letter p) :=
   h.clear.fine h.valid.law h.scalars p (fun a => h.station a p)
 
-theorem extend [C.Compatible KB] [C.Compatible ℂ] [C.Biexact] [C.ProductLength]
+theorem extend [C.Compatible KB] [C.Compatible ℂ] [C.Biexact]
     : ∃ R : WordOps W, R.Extends Q ∧ R.Rich w.words :=
   h.clear.extend h.valid.law h.scalars h.fine
 

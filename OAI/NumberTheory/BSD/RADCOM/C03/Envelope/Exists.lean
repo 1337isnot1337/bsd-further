@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Signature
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Signature
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Realization
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Frame
 import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Port
@@ -218,7 +218,7 @@ theorem realize_onto
 open Chart.FreeTheory
 
 /-- Restrict a realization of the free chart. -/
-theorem restrict [Chart.FreeTheory]
+theorem restrict
     {W : Coh} [W.Strict] {S : Shell W.G} {c : Chart S ℝ}
     {P : S.Box S S} {I : S.F} {f : P.FreeOK c.Reg c.Reg c.Reg} (hc : c.Law)
     (r : Realization W c.free (P.free f) (S.embed I)) (h : r.Onto) :
@@ -246,7 +246,7 @@ theorem restrict [Chart.FreeTheory]
 
 public section
 
-theorem available [Chart.FreeTheory] : Available where
+theorem available : Available where
   realize_onto := realize_onto
   realize hc m := by
     obtain ⟨O, _, build, r, h⟩ :=

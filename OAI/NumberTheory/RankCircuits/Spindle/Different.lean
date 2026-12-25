@@ -72,43 +72,39 @@ variable [LinearOrder Gal(K/ℚ)]
 
 private def flag (s : Finset G) (σ : G) := ∏ τ ∈ s with τ < σ, P.β (j,τ)
 
+/-- Successive division by the branch factors gives an exact expansion in the
+tensor product. The remainder is a multiple of their product. -/
 private lemma flag_expansion (s : Finset G) (y : T) :
-    ∃ a : G → R, ∀ σ ∈ s, P.eval (j,σ) y =
-      ∑ τ ∈ s, P.eval (j,σ) (P.flag j s τ) * P.ζ j (a τ) := by
+    ∃ (a : G → R) (z : T), y =
+      (∑ τ ∈ s, P.flag j s τ * Over.ofL K (a τ)) + (∏ τ ∈ s, P.β (j, τ)) * z := by
   induction s using Finset.induction_on_min generalizing y with
-  | empty => exact ⟨0,by simp⟩
+  | empty => exact ⟨0, y, by simp⟩
   | insert h s lt ih =>
     have nh : h ∉ s := fun e => lt_irrefl _ (lt h e)
-    obtain ⟨x,hx⟩ := P.eval_range (j,h) y
-    obtain ⟨z,e⟩ : P.β (j,h) ∣ y - Over.ofL K x :=
-      (P.beta_dvd ..).mpr (by simpa [sub_eq_zero] using hx.symm)
-    obtain ⟨a,ha⟩ := ih z
-    have f0 : P.flag j (insert h s) h = 1 := by
+    obtain ⟨x, w, rfl⟩ := P.div_beta (j, h) y
+    obtain ⟨a, z, rfl⟩ := ih w
+    have first : P.flag j (insert h s) h = 1 := by
       rw [flag, Finset.filter_insert, ite_eq_right (lt_irrefl _),
         Finset.filter_false_of_mem (fun τ ht => (lt τ ht).not_gt), Finset.prod_empty]
-
-
-    refine ⟨Function.update a h x, fun σ hσ => ?_⟩
-    rw [Finset.sum_insert nh, f0,map_one,one_mul,Function.update_self,
-      sub_eq_iff_eq_add.mp e, map_add,map_mul,eval_ofL,add_comm]
-    apply congrArg (_ + ·)
-    trans P.eval (j,σ) (P.β (j,h)) *
-      ∑ τ ∈ s, P.eval (j,σ) (P.flag j s τ) * P.ζ j (a τ)
-    · rcases Finset.mem_insert.mp hσ with rfl|hs
-      · simp [P.eval_zero]
-      · rw [ha σ hs]
-    rw [Finset.mul_sum]
+    refine ⟨Function.update a h x, z, ?_⟩
+    rw [Finset.sum_insert nh, first, one_mul, Function.update_self, Finset.prod_insert nh,
+      mul_add, ← mul_assoc, ← add_assoc, Finset.mul_sum]
+    congr 2
     apply Finset.sum_congr rfl
     intro τ ht
-    have f : P.flag j (insert h s) τ = P.β (j,h) * P.flag j s τ := by
-      rw [flag,Finset.filter_insert,ite_eq_left (lt τ ht),Finset.prod_insert (by simp [nh]),flag]
-    rw [f,map_mul,mul_assoc,Function.update_of_ne (lt τ ht).ne']
+    have skip : h ∉ s.filter (· < τ) := by simp [nh]
+    simp only [flag, Finset.filter_insert, ite_eq_left (lt τ ht), Finset.prod_insert skip,
+      Function.update_of_ne (lt τ ht).ne', mul_assoc]
 
 private lemma flag_discr :
     (P.ρ j ^ (∑ σ : G, ∑ τ : G with τ < σ, P.overlap (j,σ) (j,τ))) ^ 2 =
       ‖(discr K : Cp p)‖ := by
   have hx : P.spans j (P.flag j Finset.univ) := by
-    intro y; simpa using P.flag_expansion j Finset.univ y
+    intro y
+    obtain ⟨a, z, rfl⟩ := P.flag_expansion j Finset.univ y
+    refine ⟨a, fun σ => ?_⟩
+    rw [P.prod_beta, map_add, map_mul, eval_ofL, (P.strand j).zero, zero_mul, add_zero]
+    simp only [map_sum, map_mul, eval_ofL]
   rw [← P.volume_sq j hx, Matrix.det_of_isLowerTriangular, norm_prod,
     ← Finset.prod_pow_eq_pow_sum]
 

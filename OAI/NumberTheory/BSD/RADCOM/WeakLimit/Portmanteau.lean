@@ -101,27 +101,6 @@ lemma map [OpensMeasurableSpace α] [BorelSpace β] (h : WeakLimit l μ ν)
     WeakLimit l (fun i ↦ (μ i).map f) (ν.map f) :=
   h.map_ae hf.measurable (Eventually.of_forall fun _ ↦ hf.continuousAt)
 
-omit [TopologicalSpace α] in
-/-- If total masses converge, the upper bound on the complement gives the lower
-bound on a measurable set. The masses need not be constant. -/
-private lemma le_liminf_of_compl [IsFiniteMeasure ν] {s : Set α} (hs : MeasurableSet s)
-    (hm : Tendsto (fun i ↦ μ i univ) l (𝓝 (ν univ)))
-    (hc : limsup (fun i ↦ μ i sᶜ) l ≤ ν sᶜ) :
-    ν s ≤ liminf (fun i ↦ μ i s) l := by
-  rcases l.eq_or_neBot with rfl | _
-  · simp
-  refine le_of_forall_gt_imp_ge_of_dense fun b hb ↦ ?_
-  -- Whenever the mass of s is below b, its complement carries at least the rest.
-  have hrest : ∃ᶠ i in l, μ i univ - b ≤ μ i sᶜ := by
-    refine (frequently_lt_of_liminf_lt (by isBoundedDefault) hb).mono fun i hi ↦ ?_
-    rw [tsub_le_iff_left, ← measure_add_measure_compl hs]
-    exact add_le_add hi.le le_rfl
-  have ht := ENNReal.Tendsto.sub hm (tendsto_const_nhds (x := b))
-    (Or.inl (measure_ne_top _ _))
-  apply ENNReal.le_of_add_le_add_right (measure_ne_top ν sᶜ)
-  rw [measure_add_measure_compl hs, ← tsub_le_iff_left, ← ht.liminf_eq]
-  exact (liminf_le_limsup_of_frequently_le hrest).trans hc
-
 lemma of_open_closed [IsFiniteMeasure ν]
     (ho : ∀ s, IsOpen s → ν s ≤ liminf (fun i ↦ μ i s) l)
     (hc : ∀ s, IsClosed s → limsup (fun i ↦ μ i s) l ≤ ν s) :
@@ -129,17 +108,38 @@ lemma of_open_closed [IsFiniteMeasure ν]
   ⟨inferInstance, fun hs ↦ tendsto_measure_of_le_liminf_measure_of_limsup_measure_le
     interior_subset subset_closure hs.null (ho _ isOpen_interior) (hc _ isClosed_closure)⟩
 
+omit [TopologicalSpace α] in
+/-- When the total masses converge, an asymptotic upper bound on the complement of a set
+is an asymptotic lower bound on the set. This turns the closed half of the portmanteau
+theorem into the open half. -/
+private lemma le_liminf_of_limsup_compl_le [IsFiniteMeasure ν] {s : Set α}
+    (hs : MeasurableSet s) (hm : Tendsto (fun i ↦ μ i univ) l (𝓝 (ν univ)))
+    (hc : limsup (fun i ↦ μ i sᶜ) l ≤ ν sᶜ) :
+    ν s ≤ liminf (fun i ↦ μ i s) l := by
+  rcases l.eq_or_neBot with rfl | _
+  · simp
+  -- For each `b > ν sᶜ` we eventually have `μ i univ - b ≤ μ i s`; take the limit in `i`.
+  have key : ν univ - liminf (fun i ↦ μ i s) l ≤ ν sᶜ := by
+    refine le_of_forall_gt_imp_ge_of_dense fun b hb ↦ ?_
+    rw [tsub_le_iff_tsub_le, ← (ENNReal.Tendsto.sub hm tendsto_const_nhds
+      (Or.inl (measure_ne_top ν univ))).liminf_eq]
+    refine liminf_le_liminf ?_
+    filter_upwards [eventually_lt_of_limsup_lt (hc.trans_lt hb)] with i hi
+    rw [tsub_le_iff_right, ← measure_add_measure_compl hs]
+    exact add_le_add le_rfl hi.le
+  refine ENNReal.le_of_add_le_add_right (measure_ne_top ν sᶜ) ?_
+  rw [measure_add_measure_compl hs]
+  exact tsub_le_iff_left.mp key
+
 lemma of_finiteMeasure [PseudoMetrizableSpace α] [BorelSpace α]
     {m : ι → FiniteMeasure α} {n : FiniteMeasure α} (h : Tendsto m l (𝓝 n)) :
     WeakLimit l (fun i ↦ (m i : Measure α)) n := by
   have hm : Tendsto (fun i ↦ (m i : Measure α) univ) l (𝓝 ((n : Measure α) univ)) := by
     simp only [← FiniteMeasure.ennreal_mass]
     exact (ENNReal.continuous_coe.comp FiniteMeasure.continuous_mass).continuousAt.tendsto.comp h
-  apply of_open_closed
-  · intro s hs
-    exact le_liminf_of_compl hs.measurableSet hm
-      (FiniteMeasure.limsup_measure_closed_le_of_tendsto h hs.isClosed_compl)
-  · exact fun _ hs ↦ FiniteMeasure.limsup_measure_closed_le_of_tendsto h hs
+  have hc (s : Set α) (hs : IsClosed s) := FiniteMeasure.limsup_measure_closed_le_of_tendsto h hs
+  exact of_open_closed
+    (fun s hs ↦ le_liminf_of_limsup_compl_le hs.measurableSet hm (hc _ hs.isClosed_compl)) hc
 
 omit [TopologicalSpace α] in
 lemma exists_finiteMeasure (hfin : ∀ᶠ i in l, IsFiniteMeasure (μ i)) :
@@ -147,27 +147,6 @@ lemma exists_finiteMeasure (hfin : ∀ᶠ i in l, IsFiniteMeasure (μ i)) :
   classical
   exact ⟨fun i ↦ if h : IsFiniteMeasure (μ i) then ⟨μ i,h⟩ else 0,
     hfin.mono fun i hi ↦ by dsimp only; rw [dite_eq_left hi]; rfl⟩
-
-lemma exists_isCompact [PseudoMetrizableSpace α] [BorelSpace α] [T2Space α]
-    {u : Ultrafilter ι} {c : ℝ≥0}
-    (h : ∀ᶠ i in u, μ i univ ≤ c) {K : Set α} (hK : IsCompact K)
-    (hs : ∀ᶠ i in u, ∀ᵐ x ∂μ i, x ∈ K) :
-    ∃ ν, WeakLimit u μ ν := by
-  obtain ⟨m,he⟩ := exists_finiteMeasure (μ := μ)
-    (h.mono fun _ hi ↦ ⟨hi.trans_lt ENNReal.coe_lt_top⟩)
-  obtain ⟨n, _, hn⟩ := (isCompact_setOfPred_finiteMeasure_le_of_isCompact c hK).ultrafilter_le_nhds
-      (u.map m) (le_principal_iff.mpr (show
-        ∀ᶠ i in u, (m i).mass ≤ c ∧ m i Kᶜ = 0 from by
-          filter_upwards [he,h,hs] with i he hi hs
-          rw [he] at hi hs
-          exact ⟨ENNReal.coe_le_coe.mp (FiniteMeasure.ennreal_mass.trans_le hi),
-            by simpa using (show (m i : Measure α) Kᶜ = 0 from ae_iff.mp hs)⟩))
-  exact ⟨_, (of_finiteMeasure (m := m) (n := n) hn).congr he.symm⟩
-
-lemma exists_compact [MetrizableSpace α] [BorelSpace α] [CompactSpace α]
-    {u : Ultrafilter ι} {c : ℝ≥0} (h : ∀ᶠ i in u, μ i univ ≤ c) :
-    ∃ ν, WeakLimit u μ ν :=
-  exists_isCompact h isCompact_univ (by simp)
 
 lemma eventually_le (h : WeakLimit l μ ν) : ∃ c : ℝ≥0, ∀ᶠ i in l, μ i univ ≤ c := by
   have := h.finite
@@ -232,13 +211,28 @@ lemma closed (h : WeakLimit l μ ν) {s} (hs : IsClosed s) :
 lemma isOpen (h : WeakLimit l μ ν) {s} (hs : IsOpen s) :
     ν s ≤ liminf (fun i ↦ μ i s) l := by
   have := h.finite
-  exact le_liminf_of_compl hs.measurableSet (h.apply .univ) (h.closed hs.isClosed_compl)
+  exact le_liminf_of_limsup_compl_le hs.measurableSet (h.apply .univ) (h.closed hs.isClosed_compl)
 
 lemma ae_closed [l.NeBot] (h : WeakLimit l μ ν) {s} (hs : IsClosed s)
     (hae : ∀ᶠ i in l, ∀ᵐ x ∂μ i, x ∈ s) : ∀ᵐ x ∂ν, x ∈ s := by
   rw [ae_iff]
   exact nonpos_iff_eq_zero.mp ((h.isOpen hs.isOpen_compl).trans
     (liminf_le_of_frequently_le <| hae.frequently.mono fun _ he ↦ (ae_iff.mp he).le))
+
+lemma exists_isCompact [T2Space α] {u : Ultrafilter ι} {c : ℝ≥0}
+    (h : ∀ᶠ i in u, μ i univ ≤ c) {K : Set α} (hK : IsCompact K)
+    (hs : ∀ᶠ i in u, ∀ᵐ x ∂μ i, x ∈ K) :
+    ∃ ν, WeakLimit u μ ν := by
+  obtain ⟨m,he⟩ := exists_finiteMeasure (μ := μ)
+    (h.mono fun _ hi ↦ ⟨hi.trans_lt ENNReal.coe_lt_top⟩)
+  obtain ⟨n, _, hn⟩ := (isCompact_setOfPred_finiteMeasure_le_of_isCompact c hK).ultrafilter_le_nhds
+      (u.map m) (le_principal_iff.mpr (show
+        ∀ᶠ i in u, (m i).mass ≤ c ∧ m i Kᶜ = 0 from by
+          filter_upwards [he,h,hs] with i he hi hs
+          rw [he] at hi hs
+          exact ⟨ENNReal.coe_le_coe.mp (FiniteMeasure.ennreal_mass.trans_le hi),
+            by simpa using (show (m i : Measure α) Kᶜ = 0 from ae_iff.mp hs)⟩))
+  exact ⟨_, (of_finiteMeasure (m := m) (n := n) hn).congr he.symm⟩
 
 omit [PseudoMetrizableSpace α] in
 lemma of_map [PseudoMetrizableSpace β] [BorelSpace β]
@@ -263,8 +257,9 @@ lemma exists_of_tight [PolishSpace α] {u : Ultrafilter ι} {c : ℝ≥0}
   let := metrizableSpaceMetric α
   obtain ⟨f,hf⟩ := Metric.PiNatEmbed.exists_embedding_to_hilbert_cube (X := α)
   have hm := hf.continuous.measurableEmbedding hf.injective
-  obtain ⟨ρ,hr⟩ := exists_compact (μ := fun i ↦ (μ i).map f)
-    (u := u) (c := c) (by simpa [Measure.map_apply hm.measurable] using h)
+  obtain ⟨ρ,hr⟩ := exists_isCompact (μ := fun i ↦ (μ i).map f)
+    (u := u) (c := c) (by simpa [Measure.map_apply hm.measurable] using h) isCompact_univ
+    (Eventually.of_forall fun _ ↦ Eventually.of_forall mem_univ)
   refine ⟨ρ.comap f, of_map hf.toIsInducing ?_⟩
   rw [hm.map_comap, Measure.restrict_eq_self_of_ae_mem]
   · exact hr

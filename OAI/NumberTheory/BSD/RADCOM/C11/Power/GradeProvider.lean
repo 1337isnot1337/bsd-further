@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.GradeService
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeDefs
+public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeBox
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Box
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.Tight
 import OAI.NumberTheory.BSD.RADCOM.C11.Power.PowerFacts
@@ -27,8 +27,7 @@ namespace C11.Words
 open Chart OAI.NumberTheory.HeckeWeil.AR
 
 variable
-  [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.PureRects] [C.Ranked] [C.ProductLength]
-  [FreeTheory]
+  [C.Tensor] [C.Rectangle] [C.Length] [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength]
   {γ : Type} [Finite γ]
   {U : Type} {W V : C.Ob} {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
   (h : w.ThinGrades f σ w') (hw : w.Law)
@@ -118,7 +117,7 @@ end C11.Words
 
 public theorem C11.Words.Grades.gradeFacts
     [C.Tensor] [C.Length] [C.Rectangle] [C.Ab] [C.Biexact] [C.PureRects] [C.Complete]
-    [C.ProductLength] [Chart.FreeTheory]
+    [C.ProductLength]
     {γ : Type} [Finite γ]
     {U : Type} {W V : C.Ob} {w : Words W U} {f : C.Fil γ} {σ : U → γ → ℝ} {w' : Words V U}
     (h : w.Grades f σ w') (hw : w.Law)

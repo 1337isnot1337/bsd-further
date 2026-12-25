@@ -22,8 +22,6 @@ def large : Filter Param := comap Param.t atTop
 
 namespace Param
 
-def a : ℕ := 200
-def A : ℕ := 2000
 def C : ℕ := 20000000
 def B : ℕ := 200000000
 
@@ -105,16 +103,6 @@ instance : NeZero u.W := ⟨u.W_pos.ne'⟩
 abbrev Γ (u : Param) := ZMod u.D × ZMod u.D
 
 abbrev Box (u : Param) := Fin u.d → Fin u.W
-
-theorem card_Γ : Nat.card u.Γ = u.D ^ 2 := by
-  rw [Γ, Nat.card_prod, Nat.card_eq_fintype_card, ZMod.card, pow_two]
-
-def g (u : Param) : ℝ := Real.log (Nat.card u.Γ)
-
-theorem g_eq : u.g = (200 * (B : ℝ)) * u.h := by
-  rw [g, card_Γ, Nat.cast_pow, D_real, Real.log_pow, Real.log_pow, h]
-  push_cast
-  ring
 
 theorem X_pos : 0 < u.X := by unfold X; exact_mod_cast u.r_pos
 
@@ -205,9 +193,6 @@ end Param
 variable {u : Param}
 
 def IsEdge (e : Fin u.d → ℤ) : Prop := (∀ i, |e i| ≤ 1) ∧ e ≠ 0
-
-def tag (q : Fin u.d → u.Γ) (e : Fin u.d → ℤ) (x : u.Box) (z : u.Γ) (b : Fin u.r) : u.Γ :=
-  (∑ i, ((x i : ℤ) + b * e i) • q i) + z
 
 def horiz (q : Fin u.d → u.Γ) (x : u.Box) : u.Γ := ∑ i, (x i : ℤ) • q i
 

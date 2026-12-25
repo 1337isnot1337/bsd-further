@@ -47,15 +47,4 @@ theorem post_mul (x : W.Reg A X) : W.post (L * A) X = L * W.post A X := by
 theorem visible (x : W.Visible A X) : W.Visible (L * A) X :=
   ⟨l.host_mul.mpr x.toHost, closure_mono (fun _ h => l.reg h) x.mem_closure⟩
 
-theorem rational (h : W.Rational A B g) : W.Rational (L * A) (L * B) g where
-  left := l.bundle_mul.mpr h.left
-  right := l.bundle_mul.mpr h.right
-  on := by rw [l.eta_ob, l.eta_ob]; exact h.on
-  graph := by rw [← l.mul_plus]; exact l.reg h.graph
-
-theorem comm (h : W.Comm A B) : W.Comm (L * A) (L * B) := by
-  constructor
-  rw [l.eta_ob]
-  exact l.rational h.toRational
-
 end OAI.NumberTheory.BSD.RADCOM.Coh.Line
