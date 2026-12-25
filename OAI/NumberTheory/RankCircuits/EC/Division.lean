@@ -89,34 +89,5 @@ lemma Sec.divide_psi (hf : T.Sec d z f) {a} (ha : f (-a) = 0) :
   rw [diff, (T.deriv_trace_psi_period (by rw [map_add,hx])).deriv]
   exact mul_ne_zero (eps_ne _) (phase.ne_zero _ _)
 
-lemma sec_local {f} (h : ∀ x, ∃ e w g, T.Sec e w g ∧
-    T.Sec (d+e) (z+w) (fun y ↦ f y * g y) ∧ g x ≠ 0) : T.Sec d z f where
-  per l hl x := by
-    obtain ⟨e,w,g,hg,hfg,hx⟩ := h x
-    apply mul_right_cancel₀ (mul_ne_zero (zpow_ne_zero e (mult_ne l x)) hx)
-    rw [←hg.per hl]
-    have a := hfg.per hl x
-    rw [a,zpow_add₀ (mult_ne l x), hg.per hl]; ac_rfl
-  hol x := by
-    obtain ⟨e,w,g,hg,hfg,hx⟩ := h x
-    have a := (hfg.hol x).div (hg.hol x) hx
-    rw [add_sub_cancel_right,add_sub_cancel_right] at a
-    exact a.congr (((hg.hol x).eventually_ne hx).mono fun _ hy ↦ mul_div_cancel_right₀ _ hy)
-
-/-- Gluing compatible fractions with no common base point. -/
-lemma sec_glue {ι : Type*} {e : ι → ℤ} {w : ι → Z} {g f : ι → Z → ℂ}
-    (hg : ∀ i, T.Sec (e i) (w i) (g i))
-    (hf : ∀ i, T.Sec (d+e i) (z+w i) (f i))
-    (compat : ∀ i j x, f i x * g j x = f j x * g i x)
-    (cover : ∀ x, ∃ i, g i x ≠ 0) :
-    ∃ v, T.Sec d z v ∧ ∀ i x, f i x = v x * g i x := by
-  choose k hk using cover
-  let v := fun x ↦ f (k x) x / g (k x) x
-  have eq (i x) : f i x = v x * g i x := by
-    unfold v
-    rw [div_mul_eq_mul_div, eq_div_iff (hk x)]
-    exact compat i (k x) x
-  exact ⟨v, sec_local fun x ↦ ⟨_,_,_,hg _,(hf _).congr (eq _),hk x⟩, eq⟩
-
 end Theta
 end OAI.NumberTheory.RankCircuits.EC
