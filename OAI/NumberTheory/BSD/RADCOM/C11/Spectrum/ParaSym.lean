@@ -2,12 +2,11 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.Para
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.SymMat
+public import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 
 /-!
 Polar matrix on a finite list of arguments and its positivity.
 Representation of a parallelogram function on integers as a `SymMat`.
-Approximation lemma `OAI.NumberTheory.BSD.RADCOM.of_scaled_integers` for extending inequalities.
 -/
 
 @[expose] public section
@@ -15,57 +14,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-open Filter Topology
-
-private lemma floor_grid_limit (x : ℝ) :
-    Tendsto (fun r : ℝ => r⁻¹ * (⌊r * x⌋ : ℝ)) atTop (𝓝 x) := by
-  have hl : Tendsto (fun r : ℝ => x - r⁻¹) atTop (𝓝 x) := by
-    simpa using (tendsto_const_nhds (x := x)).sub
-      (tendsto_inv_atTop_zero (𝕜 := ℝ))
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds
-  · filter_upwards [eventually_gt_atTop 0] with r hr
-    rw [le_inv_mul_iff₀ hr, mul_sub, mul_inv_cancel₀ hr.ne']
-    exact (Int.sub_one_lt_floor _).le
-  · filter_upwards [eventually_gt_atTop 0] with r hr
-    rw [inv_mul_le_iff₀ hr]
-    exact Int.floor_le _
-
 variable {ι : Type*}
-
-/-- To check a closed property on real arrays it suffices to check on integer arrays
-with one common positive real factor. -/
-lemma of_scaled_integers (P : (ι → ℝ) → Prop) (hclosed : IsClosed {x | P x})
-    (h : ∀ (r : ℝ), 0 < r → ∀ x : ι → ℤ, P (r • (fun i => (x i : ℝ)))) (x : ι → ℝ) :
-    P x := by
-  have ht : Tendsto
-      (fun r : ℝ => r⁻¹ • (fun i => (⌊r * x i⌋ : ℝ))) atTop (𝓝 x) :=
-    tendsto_pi_nhds.mpr fun i => floor_grid_limit (x i)
-  apply hclosed.mem_of_tendsto ht
-  filter_upwards [eventually_gt_atTop 0] with r hr
-  exact h _ (inv_pos.mpr hr) (fun i => ⌊r * x i⌋)
-
-namespace Energy.SymMat
-
-variable [Fintype ι] {A B : SymMat ι}
-
-lemma nonneg_of_ev_int
-    (h : ∀ x : ι → ℤ, 0 ≤ A.ev (fun i => x i) (fun i => x i)) : 0 ≤ A := by
-  apply nonneg_iff.mpr
-  refine of_scaled_integers _ ?_ ?_
-  · apply isClosed_le continuous_const
-    simp only [ev_eq, Matrix.mulVec, dotProduct]
-    fun_prop
-  · intro r hr x
-    rw [map_smul, map_smul, LinearMap.smul_apply]
-    exact mul_nonneg hr.le (mul_nonneg hr.le (h x))
-
-lemma le_of_ev_int
-    (h : ∀ x : ι → ℤ,
-      A.ev (fun i => x i) (fun i => x i) ≤ B.ev (fun i => x i) (fun i => x i)) : A ≤ B := by
-  apply sub_nonneg.mp
-  exact nonneg_of_ev_int (fun x => by simpa using h x)
-
-end Energy.SymMat
 
 namespace C11
 open Energy
