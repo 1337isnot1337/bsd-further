@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 
 /-!
 # Propagation of ray inclusions and contact
@@ -14,26 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 open Tape First Set OAI.NumberTheory.RankCircuits OAI.NumberTheory.HeckeWeil.AR Filter Topology
 
 variable {A B : Box} {w s t z : ℝ}
-
-private lemma step {a δ : ℝ} (ha : 0 ≤ a) (hδ : 0 < δ) (P : ℝ → Prop) (h0 : P 0)
-    (h : ∀ c b, 0 ≤ c → c < b → b ≤ a → b - c ≤ δ → P c → P b) : P a := by
-  obtain ⟨n,hn⟩ := exists_nat_ge (a / δ)
-  suffices ∀ n : ℕ, ∀ b ∈ Icc 0 a, b ≤ n * δ → P b from
-    this n a ⟨ha,le_rfl⟩ ((div_le_iff₀ hδ).mp hn)
-  intro n
-  induction n with
-  | zero =>
-    rintro b ⟨hb,-⟩ h
-    rw [le_antisymm (by simpa using h) hb]
-    exact h0
-  | succ n ih =>
-    rintro b ⟨hb,hba⟩ h'
-    rcases le_or_gt b (n * δ) with hle|hlt
-    · exact ih b ⟨hb,hba⟩ hle
-    · apply h _ b (by positivity) hlt hba
-      · rw [Nat.cast_succ] at h'
-        linarith
-      · exact ih _ ⟨by positivity,hlt.le.trans hba⟩ le_rfl
 
 private lemma mesh {a d r ν τ : ℝ} (hr : 0 < r) (hν : 0 < ν) (hτ : r ≤ τ) (hz : z < ν * (τ*d)) :
     ∃ δ > 0, ∀ c b, b ≤ a → b - c ≤ δ →
@@ -199,7 +180,7 @@ lemma sweep [AngleAPI.{1,0}] (hw : Wide v.1 z w B) (ha : a ∈ Icc 0 B.h)
     specialize H (fun _ => univ)
     rw [columns_univ] at H
     exact H (T.radial_beta v h.unram (hw.shrink ha.2).gt hd g)
-  apply step ha.1 hδ P
+  refine Subdivision.advance (P := P) hδ ha.1 ?_ ?_
   · intro S hS
     have eq0 : β 0 = ⊥ := h.beta_zero (B.mass_nonneg.trans hw.fit) ..
     rw [le_bot_iff.mp (hS.trans eq0.le), Pull.map_bot]

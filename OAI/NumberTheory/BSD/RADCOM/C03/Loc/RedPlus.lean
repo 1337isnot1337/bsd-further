@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 
 /-!
 # Strict additivity of reduction on bundles
@@ -33,19 +34,12 @@ namespace Place
 every nonnegative duration. -/
 theorem red_eq_zero_of_red_eq_zero {h} (p : 0 < h) (e : v.red h A = 0)
     {k} (q : 0 ≤ k) : v.red k A = 0 := by
-  have iff (t) : v.red t A = 0 ↔ v.power t A = A.full := by
-    rw [red_eq_quot, quot_eq_zero (v.power_le ..)]
-  have mul (n : ℕ) : v.power (n*h) A = A.full := by
-    induction n with
-    | zero => rw [Nat.cast_zero, zero_mul, power_zero]
-    | succ n ih =>
-      rw [Nat.cast_succ, add_mul, one_mul, add_comm,
-          v.power_add p.le (mul_nonneg (Nat.cast_nonneg n) p.le),
-          ih, power_one_mul, (iff h).mp e]
-  obtain ⟨n, hn⟩ := exists_nat_gt (k/h)
-  rw [iff]
-  apply le_antisymm (v.power_le ..)
-  exact le_trans (mul n).ge (v.power_anti q ((div_lt_iff₀ p).mp hn).le A)
+  rw [red_eq_quot, quot_eq_zero (v.power_le ..)] at e ⊢
+  refine Subdivision.advance (P := fun t => v.power t A = A.full) p q (v.power_zero ..)
+    fun x y hx lt _ gap ih => (v.power_le ..).antisymm ?_
+  calc
+    A.full = v.power (h + x) A := by rw [v.power_add p.le hx, ih, power_one_mul, e]
+    _ ≤ v.power y A := v.power_anti (hx.trans lt.le) (sub_le_iff_le_add.mp gap) A
 
 variable {v} in
 @[wt] theorem Local.live (a : v.Local A) : v.Live A := by

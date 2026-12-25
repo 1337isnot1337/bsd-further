@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Envelope
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 
 /-!
 # Product approximation on crossing states
@@ -71,17 +73,11 @@ private theorem by_tail (hs : 0 < s) {P : W.C.Ob → Prop}
     (zero : P 0)
     (step : ∀ X, v.Local X → P (tail v s X) → P X)
     (hx : v.Local X) : P X := by
-  suffices ∀ (n : ℕ) (A), v.Killed (n*s) A → P A by
-    obtain ⟨t,k⟩ := hx
-    obtain ⟨n,h⟩ := exists_nat_gt (t/s)
-    exact this n X (k.of_le ((div_lt_iff₀ hs).mp h).le)
-  intro n
-  induction n with
-  | zero => simpa using zero
-  | succ n ih =>
-    intro A ha
-    rw [Nat.cast_succ, add_mul, one_mul] at ha
-    exact step _ ha.isLocal (ih _ (killed_tail hs.le (by positivity) ha))
+  obtain ⟨t,k⟩ := hx
+  refine Subdivision.advance (P := fun t => ∀ A, v.Killed t A → P A) hs k.nonneg
+    (by simpa using zero) (fun x y hx _ _ gap ih A ha => ?_) X k
+  replace ha := ha.of_le (sub_le_iff_le_add'.mp gap)
+  exact step _ ha.isLocal (ih _ (killed_tail hs.le hx ha))
 
 private def Pairing (v : W.Place) (s : ℝ) (X Y : W.C.Ob) : Prop :=
   ∃ Z, v.Local Z ∧ ∀ ⦃L⦄, IsState v L → v.Crosses L →

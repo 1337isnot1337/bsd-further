@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Wing
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Zip
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Cells
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 
 /-!
 # Actual to effective width comparisons
@@ -439,21 +440,11 @@ private lemma telescope (f g : ℝ → ℝ) (b c : ℝ) {δ : ℝ} (hδ : 0 < δ
     (h : ∀ d ∈ Set.Icc 0 δ, ∀ u, b * (f u - f (u-d)) ≤ (g u - g (u-d)) * c)
     (u : ℝ) {s : ℝ} (hs : 0 ≤ s) :
     b * (f (u+s) - f u) ≤ (g (u+s) - g u) * c := by
-  obtain ⟨n,hn⟩ := exists_nat_gt (s/δ)
-  have npos : 0 < (n:ℝ) := (div_nonneg hs hδ.le).trans_lt hn
-  let d := s / n
-  have hd : d ∈ Set.Icc 0 δ := ⟨div_nonneg hs npos.le,
-    (div_le_iff₀ npos).mpr (by rw [mul_comm]; exact (div_le_iff₀ hδ).mp hn.le)⟩
-  let U (i : ℕ) := u + i*d
-  have H (i : ℕ) : b * (f (U i) - f u) ≤ (g (U i) - g u) * c := by
-    induction i with
-    | zero => simp [U]
-    | succ i ih =>
-      have h' := h d hd (U (i+1))
-      rw [show U (i+1) - d = U i by unfold U; push_cast; ring] at h'
-      linear_combination ih + h'
-  rw [← show U n = u+s by simp [U, d, mul_div_cancel₀ _ npos.ne']]
-  exact H n
+  refine Subdivision.advance (P := fun x => b * (f x - f u) ≤ (g x - g u) * c) hδ
+    (le_add_of_nonneg_right hs) (by simp) fun x y _ lt _ gap ih => ?_
+  have step := h (y - x) ⟨(sub_pos.mpr lt).le, gap⟩ y
+  rw [sub_sub_cancel] at step
+  linear_combination ih + step
 
 lemma full [S.Basic] (h : S.ThreeRaw)
     {P Q R : Profile G} (hp : P.Lsc) (hq : S.regular Q) (hr : S.regular R)
