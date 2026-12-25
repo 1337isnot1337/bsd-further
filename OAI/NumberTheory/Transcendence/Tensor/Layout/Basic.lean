@@ -50,15 +50,25 @@ theorem supp_map (f : S → S') : (L.map f).supp = f '' L.supp := by
   · rintro ⟨s, ⟨x, y, h⟩, rfl⟩
     exact ⟨x, y, fun h' => h (h' s rfl)⟩
 
+/-- Take the coordinate at `s` from `x` and all other coordinates from `y`. -/
+theorem glue_at (s : S) (x y : X) :
+    ∃ z, L.rel s z x ∧ ∀ t, t ≠ s → L.rel t z y := by
+  classical
+  obtain ⟨z, hz⟩ := L.glue x fun t => if t = s then x else y
+  refine ⟨z, ?_, ?_⟩
+  · simpa using hz s
+  · intro t ht
+    simpa [ht] using hz t
+
 /-- Support sites can be told apart by their agreement tests. -/
 theorem injOn_rel : Set.InjOn L.rel L.supp := by
-  classical
   rintro s ⟨x, y, h⟩ t - e
   by_contra hne
-  obtain ⟨z, hz⟩ := L.glue x fun i => if i = s then x else y
-  have hs : L.rel s z x := by simpa using hz s
-  have ht : L.rel s z y := by rw [e]; simpa [Ne.symm hne] using hz t
-  exact h (L.trans (L.symm hs) ht)
+  obtain ⟨z, hs, ht⟩ := L.glue_at s x y
+  apply h
+  apply L.trans (L.symm hs)
+  rw [e]
+  exact ht t (Ne.symm hne)
 
 theorem finite_supp [Finite X] : L.supp.Finite :=
   Set.finite_univ.of_injOn (fun _ _ => Set.mem_univ _) L.injOn_rel
@@ -102,15 +112,12 @@ theorem map_comap (f : S → S') (e : Y ≃ X) : (L.comap e).map f = (L.map f).c
 
 theorem map_congr {f g : S → S'} (h : Set.EqOn f g L.supp) : L.map f = L.map g := by
   ext s x y
-  constructor
-  · intro a t e
-    by_cases ht : t ∈ L.supp
-    · exact a t ((h ht).trans e)
-    · exact L.rel_of_notMem ht x y
-  · intro a t e
-    by_cases ht : t ∈ L.supp
-    · exact a t ((h ht).symm.trans e)
-    · exact L.rel_of_notMem ht x y
+  simp only [rel_map]
+  apply forall_congr'
+  intro t
+  by_cases ht : t ∈ L.supp
+  · rw [h ht]
+  · simp [L.rel_of_notMem ht]
 
 /-! ## Local maps -/
 
@@ -169,17 +176,14 @@ theorem Local.rel_iff {f : X → Y} (h : L.Local M f) (hf : Function.Injective f
     : M.rel s (f x) (f y) ↔ L.rel s x y := by
   refine ⟨?_, fun e => h s e⟩
   intro e
-  classical
-  obtain ⟨z, hz⟩ := L.glue x fun t => if t = s then x else y
-  have hs : L.rel s z x := by simpa using hz s
+  obtain ⟨z, hs, ht⟩ := L.glue_at s x y
   have he : f z = f y := by
     apply M.separate
     intro t
     by_cases et : t = s
     · subst t
       exact M.trans (h s hs) e
-    · apply h t
-      simpa [et] using hz t
+    · exact h t (ht t et)
   rw [← hf he]
   exact L.symm hs
 
@@ -210,6 +214,19 @@ def coord (s : S) (x : X) : L.Leg s := Quotient.mk _ x
 theorem coord_eq_iff (s : S) (x y : X) : L.coord s x = L.coord s y ↔ L.rel s x y :=
   ⟨Quotient.exact, @Quotient.sound _ (L.setoid s) x y⟩
 
+/-- Coordinates on any set containing the support determine the index. -/
+theorem coord_eq_on_iff {B : Set S} (hB : L.supp ⊆ B) (x y : X) :
+    (∀ s ∈ B, L.coord s x = L.coord s y) ↔ x = y := by
+  constructor
+  · intro h
+    apply L.separate
+    intro s
+    by_cases hs : s ∈ L.supp
+    · exact (L.coord_eq_iff s x y).mp (h s (hB hs))
+    · exact L.rel_of_notMem hs x y
+  · rintro rfl s _
+    rfl
+
 theorem coord_surjective (s : S) : Function.Surjective (L.coord s) := Quotient.mk_surjective
 
 theorem at_coord (s : S) : L.At s (L.coord s) := fun x y => (L.coord_eq_iff s x y).mpr
@@ -237,11 +254,7 @@ def legEquivOn [Nonempty X] (B : Set S) (hB : L.supp ⊆ B) : X ≃ ∀ s : B, L
     classical
     constructor
     · intro x y e
-      apply L.separate
-      intro s
-      by_cases hs : s ∈ L.supp
-      · exact (L.coord_eq_iff s x y).mp (congrFun e ⟨s, hB hs⟩)
-      · exact L.rel_of_notMem hs x y
+      exact (L.coord_eq_on_iff hB x y).mp fun s hs => congrFun e ⟨s, hs⟩
     · intro f
       let g (s : S) : L.Leg s := if hs : s ∈ B then f ⟨s, hs⟩ else Classical.arbitrary _
       obtain ⟨x, e⟩ := L.legEquiv.surjective g
