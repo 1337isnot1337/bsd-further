@@ -119,13 +119,6 @@ theorem d_mul : d v • (p * q) = (d v • p) * q + p * (d v • q) := by
   simpa only [d_eq_derivation, smul_eq_mul, mul_comm, add_comm] using
     (directionalDerivation v).leibniz p q
 
-/-- Polynomial dependence on argument and direction. -/
-theorem isPoly_d
-    {x v : Y → X} (hx : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (x y)))
-    (hv : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (v y)))
-    : IsPoly (fun y => (d (v y) • p) (x y)) := by
-  simpa only [coeff_one_line] using p.isPoly_coeff_line hx hv 1
-
 theorem d_aff (L : Y →L[ℝ] X) (x : X) (v : Y) : d v • aff L x p = aff L x (d (L v) • p) := by
   induction p using Poly.induction with
   | algebraMap r => simp

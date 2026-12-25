@@ -144,12 +144,6 @@ theorem mul (hf : IsPoly f) (hg : IsPoly g) : IsPoly (fun x => f x * g x) :=
 theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) :=
   ⟨hf.poly ^ n, funext fun _ => by simp⟩
 
-theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i))
-    : IsPoly (fun x => ∑ i ∈ s, f i x) :=
-  (Finset.sum_induction f IsPoly (fun _ _ => add) (const 0) h).congr (Finset.sum_apply · s f)
-
-theorem continuous (hf : IsPoly f) : Continuous f := hf.poly.continuous.congr hf.poly_apply
-
 theorem comp (hf : IsPoly f) {g : Y → X} (hg : ∀ L : X →L[ℝ] ℝ, IsPoly (fun y => L (g y)))
     : IsPoly (fun y => f (g y)) := by
   obtain ⟨p, rfl⟩ := hf
