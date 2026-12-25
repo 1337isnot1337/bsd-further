@@ -68,40 +68,14 @@ theorem finish (G : k.K) (p : Out k G G) : False := p rfl
 
 variable (b : Basis k)
 
-def Val (c : Pack) (x : k.K) : Prop :=
-  ∃ u : k.Kˣ, (u : k.K) = x ∧
-    Decode b.base (fun i => Additive.ofMul (unitOf (b.env i))) c (Additive.ofMul u)
+abbrev Val (c : Pack) (x : k.K) : Prop :=
+  Decode b.base (fun i => unitOf (b.env i)) c x
 
-section
-variable {c d : Pack} {x y : k.K}
-
-private theorem spotVal (h : Spot k b c x) (nz : x ≠ 0) : Val k b c x := by
+private theorem spotVal {c : Pack} {x : k.K} (h : Spot k b c x) (nz : x ≠ 0) :
+    Val k b c x := by
   obtain ⟨i, rfl, rfl⟩ := h
-  exact ⟨_,unitOf_val nz,Decode.spot _⟩
-
-variable {k b}
-
-private theorem Val.one : Val k b Pack.zero 1 := ⟨1,rfl,.nil _⟩
-
-private theorem Val.mul (p : Val k b c x) (q : Val k b d y) :
-    Val k b (c.plus d) (x*y) := by
-  obtain ⟨u,rfl,h⟩ := p; obtain ⟨v,rfl,g⟩ := q
-  exact ⟨u*v,rfl,h.plus g⟩
-
-private theorem Val.inv (p : Val k b c x) : Val k b c.swap x⁻¹ := by
-  obtain ⟨u,rfl,h⟩ := p
-  exact ⟨u⁻¹,Units.val_inv_eq_inv_val _,h.swap⟩
-
-private theorem Val.pow (p : Val k b c x) (n : Nat) : Val k b (c.times n) (x^n) := by
-  obtain ⟨u,rfl,h⟩ := p
-  exact ⟨u^n,Units.val_pow_eq_pow_val _ _,h.times n⟩
-
-private theorem Val.eq_one (p : Val k b c x) (check : Checked k b c) : x = 1 := by
-  obtain ⟨u,rfl,h⟩ := p
-  have : u = 1 := Additive.ofMul.injective (h.eq_zero check)
-  rw [this]; rfl
-
-end
+  simpa only [unitOf_val nz] using
+    (Decode.spot (b := b.base) (f := fun j => unitOf (b.env j)) i)
 
 -- Exact monomial equalities.
 def UnitEq (c : Pack) : Prop := Val k b c 1
@@ -134,7 +108,7 @@ theorem ofPow (x : k.K) (c : Pack) (hx : Spot k b c x)
     using ((spotVal k b hx nz).pow n).mul (spotVal k b hy ny).inv
 
 theorem negUnit (c : Pack) (h : UnitEq k b c) : UnitEq k b c.swap := by
-  simpa only [UnitEq, inv_one] using Val.inv h
+  simpa only [UnitEq, inv_one] using Decode.inv h
 
 variable (G : k.K)
 
@@ -144,7 +118,7 @@ def LB (c : Pack) : Prop := ∃ x : k.K, Val k b c x ∧ 1 ≼ₐ[G] x
 theorem ofUnit (c : Pack) (h : UnitEq k b c) : LB k b G c :=
   ⟨_,h,.rfl⟩
 
-theorem zero : LB k b G Pack.zero := ofUnit k b G _ Val.one
+theorem zero : LB k b G Pack.zero := ofUnit k b G _ (.nil _)
 
 theorem plus (c : Pack) (p : LB k b G c) (d : Pack) (q : LB k b G d) :
     LB k b G (c.plus d) := by
