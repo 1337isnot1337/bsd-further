@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Fixed
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepMetric
@@ -52,12 +53,5 @@ structure Plant (k : Fixed r) (D₀ : ℕ → ℕ) (req : τ → Sep.Request) wh
   fixed (t) : k.has (seed t)
   capped (t a) : Capped (seed t a)
   sprout (t : τ) (h : D₀ (req t).p ≤ (req t).D) : Sprout k (req t) (seed t)
-
-class Planting : Prop where
-  plant {F : Frame} [Copies F] [Full F] {S : Signals F}
-      {τ : Type} {α : τ → Type} [∀ t, Fintype (α t)] {σ : Type 1} [Nonempty σ]
-      {D₀ : ℕ → ℕ} {req : τ → Sep.Request} {r : σ → Meter S τ}
-      {pt : ∀ a, Paint (r a).W α} {k : Fixed r} :
-    Ready D₀ req r pt → k.Supports pt → Nonempty (Plant k D₀ req)
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

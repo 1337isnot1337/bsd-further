@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Ladder
+public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Gray
+public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Result
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Drop.Light
 
 noncomputable section
@@ -192,20 +194,26 @@ lemma sep [Nonempty σ] (D₀ : ℕ → ℕ)
 
 end Dial
 
-public theorem provideTransfer : Transfer where
-  extend := by
-    intro F _ _ S τ α _ σ _ D₀ req r pt h k hr p g fixed calibrate s recipes
-    let _ := h.center
-    refine ⟨⟨p.D, Dial.sigs k s, Dial.rooms k s, Dial.exp k s h.clear,
-      fun a => (s a).center, fun a => (s a).windows, Dial.clear k s,
-      Dial.sep k s D₀ ?_, ?_⟩⟩
-    · intro q hq
-      obtain ⟨t,rfl⟩ := h.covers q hq
-      refine ⟨t,?_⟩
-      rw [calibrate]
-      exact ⟨p.sprout t hq⟩
-    · intro Δ c hd hc
-      exact recipes.compares (p := Dial.run k s)
-        (fun x => Dial.Var.split x) h.clear fixed hd (hr Δ c hd hc)
+public theorem nonempty_result
+    {F : Frame} [Copies F] [Full F] {S : Signals F}
+    {τ : Type} {α : τ → Type} [∀ t, Fintype (α t)] {σ : Type 1} [Nonempty σ]
+    {D₀ : ℕ → ℕ} {req : τ → Sep.Request} {r : σ → Meter S τ}
+    {pt : ∀ a, Paint (r a).W α}
+    (h : Ready D₀ req r pt) {k : Fixed r} (hr : k.Raises pt) (p : Plant k D₀ req)
+    (g : Grove r p.D) (fixed : ∀ L, k.has (g.y L))
+    (calibrate : ∀ t, g.apex (twig F p.D t) = p.seed t) (s : ∀ a, Gray g a)
+    (recipes : Recipes s) : Nonempty (Result D₀ r pt) := by
+  let _ := h.center
+  refine ⟨⟨p.D, Dial.sigs k s, Dial.rooms k s, Dial.exp k s h.clear,
+    fun a => (s a).center, fun a => (s a).windows, Dial.clear k s,
+    Dial.sep k s D₀ ?_, ?_⟩⟩
+  · intro q hq
+    obtain ⟨t,rfl⟩ := h.covers q hq
+    refine ⟨t,?_⟩
+    rw [calibrate]
+    exact ⟨p.sprout t hq⟩
+  · intro Δ c hd hc
+    exact recipes.compares (p := Dial.run k s)
+      (fun x => Dial.Var.split x) h.clear fixed hd (hr Δ c hd hc)
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

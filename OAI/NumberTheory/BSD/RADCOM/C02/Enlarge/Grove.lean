@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plant
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Shape
@@ -115,12 +116,5 @@ variable {r : σ → Meter S τ}
 /-- Desired origin in each physical display. -/
 def Grove.apex (g : Grove r D) (X : Exp.frame F D) : Family r (face X) :=
   fun a => fit X ▷ᵍ paste (A := X.spine) 0 (g.y X.lay a)
-
-class Combining : Prop where
-  combine {F : Frame} [Copies F] [Full F] {S : Signals F}
-    {τ : Type} {σ : Type 1} {r : σ → Meter S τ}
-    (k : Fixed r) (D : τ → Slots) (seed : ∀ t, Family r (leaf F D t))
-    (hf : ∀ t, k.has (seed t)) (hc : ∀ t a, Capped (seed t a)) :
-    ∃ g : Grove r D, (∀ L, k.has (g.y L)) ∧ ∀ t, g.apex (twig F D t) = seed t
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge
