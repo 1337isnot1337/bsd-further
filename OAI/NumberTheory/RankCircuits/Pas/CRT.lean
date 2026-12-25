@@ -101,9 +101,7 @@ lemma small_lift_matrix {I J : Type*} [Finite I] [Finite J] [Nonempty J]
   let := Fintype.ofFinite J
   rw [rowHt_le,Nat.card_eq_fintype_card]
   refine ⟨?_,fun σ i => ?_⟩
-  · have a : 0 ≤ log p.val := log_nonneg (by exact_mod_cast p.prop.one_lt.le)
-    have b : 0 ≤ log (Fintype.card J) := log_nonneg (by exact_mod_cast Fintype.card_pos)
-    have := rdLog_nonneg K
+  · have := rdLog_nonneg K
     unfold adelicCost; positivity
   · rw [exp_add,exp_log (by positivity),mul_comm]
     exact (Finset.sum_le_sum (fun j _ => arch i j σ)).trans_eq (by simp)

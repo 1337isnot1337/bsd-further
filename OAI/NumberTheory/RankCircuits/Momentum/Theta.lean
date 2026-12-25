@@ -119,7 +119,6 @@ private lemma sum_w : HasSum w 1 := by
 
 private lemma f_large (hx : 2 ≤ x) (n) :
     4 * x * (c n * x^2) * f x n ≤ exp (-x) * w n := by
-  have xp : 0 < x := by linarith
   set A := c n * x^2
   have hA : 2 * (2*x + (n:ℝ) + 2) ≤ A := by
     unfold A c

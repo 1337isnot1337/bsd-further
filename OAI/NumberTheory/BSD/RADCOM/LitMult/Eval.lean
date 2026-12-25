@@ -75,8 +75,6 @@ private theorem closedAt (v : Abs (some q)) : SectionEval.Closed (SmallGrade (E 
   mul := by
     intro W V x y hx hy
     refine ⟨closed.mul hx.1 hy.1, fun _ => ?_⟩
-    rcases hx.1.2 with rfl | hW
-    · rw [zero_mul, Line.size_zero]; exact zero_le_one
     rcases hy.1.2 with rfl | hV
     · rw [mul_zero, Line.size_zero]; exact zero_le_one
     rw [add hV, Line.size_mul]

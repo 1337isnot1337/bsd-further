@@ -50,7 +50,6 @@ private lemma large (R C : ℝ) {ε : ℝ} (hε : 0 < ε) :
     rw [show f 0 = 0 by simp [f]] at e
     exact e
   obtain ⟨n, hn, h⟩ := ((eventually_ge_atTop 2).and (t.eventually (ge_mem_nhds hε))).exists
-  have : 0 < (n:ℝ) := by exact_mod_cast show 0 < n by omega
   refine ⟨n,hn, le_trans (le_of_eq ?_) h⟩
   unfold f
   field_simp

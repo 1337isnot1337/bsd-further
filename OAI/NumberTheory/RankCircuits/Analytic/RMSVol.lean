@@ -27,7 +27,6 @@ private theorem log_factorial_upper {n : ℕ} (hn : 0 < n)
   induction n, hn using Nat.le_induction with
   | base => norm_num
   | succ n hn ih =>
-    have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ,
       Real.log_mul (by positivity) (by positivity)]
     have h := Real.log_le_sub_one_of_pos (show 0 < (n : ℝ) / (n + 1) by positivity)

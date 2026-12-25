@@ -49,7 +49,6 @@ variable {σ₀ : Arch K} (A : Sky (Grove E) σ₀)
 def dawn := A.frost.pull Grove.base Grove.base_map
 
 lemma morning_eq {s : Finset E} (hs : s.Nonempty) : A.morning s = width s := by
-  have : CharZero K := σ₀.charZero
   exact Ice.gaussian_full A.dawn hs
 
 def base (v : Flavor K) (t : ℕ+) (ω : (A.law v t).Ω) :=
