@@ -55,6 +55,9 @@ attribute [local instance] Pin.fin
 
 def Pin.holds (i : Pin S K) : Prop := q.val (i.lay.map a) i.t = p.val i.lay i.t
 
+def Pin.prod (i j : Pin S K) : Pin S K :=
+  ⟨_, i.lay.prod j.lay, _, tmul_ne_zero i.nz j.nz⟩
+
 def Minor (q r : FlexPrice T v) : Prop :=
   ∀ {X : Type} [Finite X] (L : Layout T X) t, r.val L t ≤ q.val L t
 
@@ -84,39 +87,38 @@ lemma minor_one (i : Pin S K) :
     · exact le_rfl)
   exact ⟨W',r,h1,h2.trans (he _ _)⟩
 
-lemma minor_finite (s : Finset (Pin S K)) :
-    ∃ W' : Finset T → ℝ, ∃ r : Price W' v,
-      Minor q r.toFlexPrice ∧ ∀ i ∈ s, i.holds p r.toFlexPrice a := by
-  have claim : ∃ i : Pin S K, ∀ r : FlexPrice T v, Minor q r → i.holds p r a →
-      ∀ j ∈ s, j.holds p r a := by
-    induction s using Finset.induction_on with
-    | empty =>
-      exact ⟨⟨Unit, Layout.atom (Classical.arbitrary S) Unit, 1, one_ne_zero⟩,by simp⟩
-    | @insert j s _ ih =>
-      obtain ⟨i,ih⟩ := ih
-      refine ⟨⟨_,i.lay.prod j.lay, _, tmul_ne_zero i.nz j.nz⟩, ?_⟩
-      intro r hr h
-      simp only [Pin.holds, Layout.map_prod, r.val_tmul,p.val_tmul] at h
-      have hi := (hr _ _).trans_eq (he i.lay i.t)
-      have hj := (hr _ _).trans_eq (he j.lay j.t)
-      rcases hi.eq_or_lt with hi'|hi'
-      · rcases hj.eq_or_lt with hj'|hj'
-        · intro k hk
-          rcases Finset.mem_insert.mp hk with rfl|hk
-          · exact hj'
-          · exact ih r hr hi' _ hk
-        · exact False.elim ((WithBot.add_lt_add_of_le_of_lt
-            (mt r.val_eq_bot.mp i.nz) hi hj').ne h)
-      · exact False.elim ((WithBot.add_lt_add_of_lt_of_le
-          (mt r.val_eq_bot.mp j.nz) hi' hj).ne h)
-  obtain ⟨i,hi⟩ := claim
-  obtain ⟨_,r,hr,h⟩ := minor_one p q a he i
-  exact ⟨_,r,hr,hi _ hr h⟩
+omit [Nonempty S] in
+/-- If a minorant agrees on a tensor product of two nonzero tensors,
+it agrees on each factor. Both values are bounded above by the original prices. -/
+lemma holds_of_prod (i j : Pin S K) (r : FlexPrice T v) (hr : Minor q r)
+    (h : (i.prod j).holds p r a) : i.holds p r a ∧ j.holds p r a := by
+  simp only [Pin.prod, Pin.holds, Layout.map_prod, r.val_tmul, p.val_tmul] at h
+  have hi := (hr _ _).trans_eq (he i.lay i.t)
+  have hj := (hr _ _).trans_eq (he j.lay j.t)
+  constructor
+  · apply hi.antisymm
+    apply WithBot.le_of_add_le_add_right (show p.val j.lay j.t ≠ ⊥ from mt p.val_eq_bot.mp j.nz)
+    exact h.ge.trans (add_le_add le_rfl hj)
+  · apply hj.antisymm
+    apply WithBot.le_of_add_le_add_left (show p.val i.lay i.t ≠ ⊥ from mt p.val_eq_bot.mp i.nz)
+    exact h.ge.trans (add_le_add hi le_rfl)
 
 lemma minor_ext :
     ∃ W' : Finset T → ℝ, ∃ r : Price W' v, Minor q r.toFlexPrice ∧ r.Extends a p := by
-  choose Ws ps hps hi using minor_finite p q a he
-  let u : Ultrafilter (Finset (Pin S K)) := Ultrafilter.of atTop
+  choose Ws ps hps hi using minor_one p q a he
+  -- Each set of indices fixing a given tensor contains its own index.
+  -- Agreement on the product implies agreement on both factors.
+  let fixes (i : Pin S K) := {j | i.holds p (ps j).toFlexPrice a}
+  have directed : Directed (· ⊇ ·) fixes := by
+    intro i j
+    refine ⟨i.prod j, Set.subset_inter_iff.mp ?_⟩
+    exact fun l hl => holds_of_prod p q a he i j _ (hps l) hl
+  have : Nonempty (Pin S K) :=
+    ⟨⟨Unit, Layout.atom (Classical.arbitrary S) Unit, 1, one_ne_zero⟩⟩
+  let f := ⨅ i, principal (fixes i)
+  have basis : f.HasBasis (fun _ => True) fixes := hasBasis_iInf_principal directed
+  have : f.NeBot := basis.neBot_iff.mpr fun {i} _ => ⟨i, hi i⟩
+  let u := Ultrafilter.of f
   obtain ⟨_,r,hr,_⟩ := compact u ps (by
     intro x y
     refine ⟨q.real (Layout.wire x y (Fin 2)) (wire _ K) / Real.log 2, .of_forall fun s => ?_⟩
@@ -130,9 +132,7 @@ lemma minor_ext :
   · simp
   let i : Pin S K := ⟨X,L,t,ht⟩
   refine tendsto_nhds_unique_of_eventuallyEq (hr _ _) tendsto_const_nhds ?_
-  filter_upwards [show ∀ᶠ s : Finset (Pin S K) in u, {i} ≤ s from Ultrafilter.of_le _ (eventually_ge_atTop ({i} : Finset (Pin S K)))]
-    with s hs
-  exact hi s i (hs (Finset.mem_singleton_self i))
+  exact Ultrafilter.of_le f (basis.mem_of_mem (i := i) trivial)
 
 omit he
 
