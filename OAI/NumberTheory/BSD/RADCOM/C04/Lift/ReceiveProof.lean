@@ -99,18 +99,8 @@ variable
   {L : W.Lit K} {Λ ε : ℝ} (hΛ : 0 < Λ)
   {C : B.L} (hc : 0 < len C) (ht : B.ht C ≤ ↑(ε * Λ * len C : ℝ))
 
-include hΛ hc ht
+include hc ht
 
-lemma restrictedCost_le :
-    B.restrictedCost Λ C ⊤ ≤ ENNReal.ofReal ε := by
-  have he := WithTop.coe_le_coe.mp (show (↑(0:ℝ) : WithTop ℝ) ≤ _ from (B.ht_nonneg C).trans ht)
-  unfold Arith.restrictedCost
-  refine (mul_le_mul_right ((B.eht_le_ofReal C he).mpr ht) _).trans ?_
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  refine le_of_eq (congrArg _ ?_)
-  field_simp
-
-omit hΛ in
 lemma restrictedRx (hs : W.Scaled) (recHere : ReceivesHere B Λ L) :
     ∃ r : RawRx W (Set.Iic C),
       r.Good (len C)⁻¹ (B.restrictedCost Λ C) ∧
@@ -133,7 +123,7 @@ lemma restrictedRx (hs : W.Scaled) (recHere : ReceivesHere B Λ L) :
 omit hc ht
 variable {p : Nat.Primes} {F : NF} (s : Sector F (some p)) (hf : F ≤ K) {t : ℝ} (ht' : 0 < t)
 
-include hf ht'
+include hΛ hf ht'
 
 lemma restricted_bounds (x y : Set.Iic C) :
     B.restrictedDelta Λ C p F s t x y ∈ Set.Icc 0 (t * len x) := by
@@ -174,16 +164,9 @@ lemma receives_trim
       (h : (B i).ht (C i) ≤ ↑(ε i * Λ i * len (C i) : ℝ)) =>
       restrictedRx hc h (scale i) (hr i hi)
     have s : RawRx.Series d r (fun i => (B i).restrictedCost (Λ i) (C i)) := by
-      refine ⟨hd, ?_, .of_forall fun i x y => ?_, ?_⟩
-      · filter_upwards [hΛ, rk, ht] with i hi hc h using g i hi hc h
-      · unfold Arith.restrictedCost
-        rw [← mul_add, ← mul_add]
-        exact mul_le_mul_right ((B i).eht_submod x y) _
-      · have h := ENNReal.tendsto_ofReal hε
-        rw [ENNReal.ofReal_zero] at h
-        refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
-          (.of_forall fun _ => zero_le) ?_
-        filter_upwards [hΛ, rk, ht] with i hi hc ht using restrictedCost_le hi hc ht
+      refine ⟨hd, ?_, .of_forall fun i => (B i).restrictedCost_submod _ _,
+        Arith.tendsto_restrictedCost hΛ rk ht hε⟩
+      filter_upwards [hΛ, rk, ht] with i hi hc h using g i hi hc h
     obtain ⟨q, hq⟩ := s.receiver D
     refine q.trim_tuned F _ S p (fun v E z => ?_)
     have high : ∀ᶠ i in U, E ≤ K i := by simpa using hg E
