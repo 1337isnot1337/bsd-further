@@ -8,7 +8,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Restriction
 /-!
 # Stack and column bridge with chart language
 
-* `chart_stable`
 * `ampChart` is a restriction of `chart`, lawful with columns,
   compatible with box products.
 -/
@@ -19,25 +18,6 @@ open Sheet
 
 variable (W : Coh) [W.Strict]
 variable {A B C : W.C.Ob} {X Y Z : W.G.Ob}
-
-/-! ## Bundle chart -/
-
-section
-
-theorem chart_stable {ι : Type*} [Finite ι] {s : W.G.Stack ι} {a : ι → W.C.Ob} :
-    W.chart.Stable s a A ↔ W.Stable s a A := by
-  constructor
-  · intro h
-    have hi : ∀ i, W.Integral (a i) A (s.inc i) :=
-      fun i => (chart_integral W).mp (h.inc i)
-    exact ⟨⟨h.ok, h.total.symm⟩,
-      fun i => (hi i).form_left (s.inc_on i).src,
-      hi, fun i => (chart_integral W).mp (h.pr i)⟩
-  · intro h
-    exact ⟨h.bundle, h.eta.symm, fun i => (chart_integral W).mpr (h.inc i),
-      fun i => (chart_integral W).mpr (h.pr i)⟩
-
-end
 
 /-! ## Column chart -/
 
