@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Weather
+public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Wind
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Hit
 import OAI.NumberTheory.RankCircuits.Aero.Wire
 import OAI.NumberTheory.HeckeWeil.T.Width.Basic
@@ -118,13 +118,15 @@ lemma dcopy_triple (x y z : Base) :
   apply pack_le_coin (width_triple D p α x y z)
   exact .of_forall fun i => copy_triple i.price α _ _ _
 
-public theorem doubleAPI : DoubleAPI where
-  price g α _ _ o d e s k hs hk := by
-    rw [double, add_comm, ← add_assoc, ← add_assoc, tab_cash, dcost_triple, resize _ _ _ _ hs hk,
-      ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]
-  copy D p α _ _ o d e k hk := by
-    nth_rw 2 [← one_smul ℝ o]
-    rw [double, cash_move, neg_neg, ← resize α o d e zero_lt_one hk]
-    exact dcopy_triple ..
+public theorem tab_double (g : Day D.S p) (o d e : Base) {s k : ℝ} (hs : 0 < s) (hk : 0 < k) :
+    tab g (double D p o d e (@id α) s k + badge D p (s • o) id) = 0 := by
+  rw [double, add_comm, ← add_assoc, ← add_assoc, tab_cash, dcost_triple, resize _ _ _ _ hs hk,
+    ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]
+
+public theorem double_le_badge (o d e : Base) {k : ℝ} (hk : 0 < k) :
+    double D p o d e (@id α) 1 k ≤ badge D p o id := by
+  nth_rw 2 [← one_smul ℝ o]
+  rw [double, cash_move, neg_neg, ← resize α o d e zero_lt_one hk]
+  exact dcopy_triple ..
 
 end OAI.NumberTheory.BSD.RADCOM.CT

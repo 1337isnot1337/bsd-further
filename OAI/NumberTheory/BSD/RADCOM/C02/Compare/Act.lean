@@ -117,25 +117,4 @@ inductive Victory [Finite ξ] (G : Gala c) (s r : ℝ) (x : Play c ξ) (b : ℝ)
     (P : Package c.deck F α) (ok : G.prizes.ok P)
     (wins : Wins P G s r x Eq (fun i j => P.read i = P.read j) (b - packageFee P c.rhythm.mass r))
 
-class EconomicsAPI : Prop where
-  close
-    {F : NF} {M A} [Fintype (Tape.Local F A)]
-    (_hA : A.Nonempty)
-    {c : Camp F M A} {G : Gala c} {α : Type} [Finite α] [Nonempty α]
-    {s r k b : ℝ} (hs : 0 < s) (hr : 0 < r) (hk : 0 < k)
-    {x : Play c α} (win : Victory G s r x (k * b))
-    (z : Bool → ∀ v, c.Sample v → ℝ) (_bounded : ∀ l v, Mean.Bounded (z l v))
-    (_price : ∀ l v d, tab (G.day v d) (Play.glance l v x) = ↑(k * (factor s l * z l v d)))
-    (v : Tape.Local F A)
-    : (c.table.mean (.fin v.val)).avg (fun d => (z true v d - (c.pool (z false) + b))⁺) ≤ 0
-
-class ProduceAPI : Prop where
-  repeat_victory
-    {F : NF} {M A} [Fintype (Tape.Local F A)]
-    {c : Camp F M A} {G : Gala c} {α : Type} [Finite α] [Nonempty α]
-    {s u b : ℝ} (hs : 0 < s)
-    {x : Play c α} (trade : Trade G s u x Eq b)
-    : ∃ k : ℕ,
-      0 < k ∧ Victory G s (runup u) (∑ i : Fin k, Play.pull (fun f : Fin k → α => f i) x) (k * b)
-
 end OAI.NumberTheory.BSD.RADCOM.CT
