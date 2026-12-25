@@ -10,10 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
 
-
-private lemma image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (U : X.Sub) :
-    (Hom.id X).image U = U := by ext; simp [Hom.mem_image]
-
 open Prism Square Igneous Freeze VF ScaleSeq Por Assembly Window
 
 variable {z : Archive} {F : Cab z} {ξ ε : ℝˢ} (R : Compass F ξ ε)
@@ -52,7 +48,7 @@ lemma return_cut (U) :
   rw [A.read_cut,A.bcut]
   apply A.gate.image_mono
   refine le_trans ?_ ((z.main.resY ..).image_mono ((e.inc_spec (r.has z)).red_image U))
-  rw [← Hom.image_comp,e.undoY, image_id]; exact le_rfl
+  rw [← Hom.image_comp, e.undoY, Hom.id_image]; exact le_rfl
 
 
 
@@ -90,7 +86,7 @@ lemma broadcast_plays {u : V.Aut} {X : (z.main.X t).Flag} {Y}
     ⟨Hears.order (fun x => A.send e (X.cut x)),
      hears_of_cut (by trop) (f.map j) (f.map _) (by
        intro x
-       rw [image_id]
+       rw [Hom.id_image]
        exact A.rim e _ (h x))⟩
   exact ((d.scale m).unison v ((f.map _).scale m) ((f.map j).scale m)).trans p
 

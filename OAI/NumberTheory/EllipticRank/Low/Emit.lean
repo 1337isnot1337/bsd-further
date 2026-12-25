@@ -33,8 +33,7 @@ theorem zone_flash (U : (b.lane a p).Sub) (l) :
       if p = l then U.zone else (b.lane a l).den := by
   split
   · subst l; rw [flash_self]
-    have e : (Hom.id _).image U = U := by ext; simp [hx_mem]
-    rw [e]
+    rw [Hom.id_image]
   · rw [flash,dite_eq_right ‹_›]
     have e : (0 : _ ⟶ₕ b.lane a l).image U = ⊥ := by ext; simp [hx_mem,eq_comm]
     rw [e]; rfl

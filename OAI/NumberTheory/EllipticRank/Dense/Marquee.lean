@@ -148,7 +148,7 @@ lemma lower {U : m.hub.Sub} (contains : ∀ i, i < m.W → (m.bar i).range ≤ U
     rw [add_comm i,move_add,Hom.image_comp]
     linarith only [(m.move 1).dim_inf_ker_add_image ((m.move i).image U)]
   refine (mul_le_mul_of_nonneg_left dim (by rtrop [m.canopy.mod])).trans (low.trans ?_)
-  rw [move_zero,show (Hom.id _).image U = U by ext; simp [Hom.mem_image]]
+  rw [move_zero, Hom.id_image]
   linarith only [((m.move m.W).image U).dim_nonneg]
 
 /-- Digit assembly map. -/

@@ -113,8 +113,7 @@ theorem image_stop : f.image (f.stop U V) ≤ V := image_le.mpr inf_le_right
 
 @[simp] theorem id_stop : (id X).stop U U' = U ⊓ U' := by ext; simp
 @[simp] theorem id_pass : (id X).pass U U' = U ⊔ U' := by
-  have h : (id X).image U = U := by ext; simp [hx_mem]
-  rw [pass,h]
+  rw [pass, id_image]
 
 theorem Injective.delta_image {f : X ⟶ₕ Y} (h : f.Injective) :
     (f.image U).delta (f.image U') = U.delta U' := by simp [Sub.delta, h.leak_image]

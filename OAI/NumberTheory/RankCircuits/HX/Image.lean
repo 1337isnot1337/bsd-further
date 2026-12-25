@@ -112,10 +112,14 @@ theorem ker_le_preimage (V : Y.Sub) : f.ker ≤ f.preimage V :=
 
 theorem image_le_range (U : X.Sub) : f.image U ≤ f.range := f.image_mono le_top
 
+theorem id_image (U : X.Sub) : (id X).image U = U := by ext; simp [hx_mem]
+
 theorem image_comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) (U : X.Sub) :
     (g.comp f).image U = g.image (f.image U) := by
   ext
   simp [hx_mem]
+
+theorem id_preimage (U : X.Sub) : (id X).preimage U = U := by ext; simp
 
 theorem preimage_comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) (W : Z.Sub) :
     (g.comp f).preimage W = f.preimage (g.preimage W) := by ext; simp

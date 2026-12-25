@@ -52,13 +52,12 @@ theorem hl_lag (p : P.On s.a s.b) (U : X.Sub) :
     P.hl s U = s.hrate G * avg G (fun i => ((P (s.fcut (r i))).image U).dim)
       + s.hrate G * (N G)⁻¹ * U.dim := by
   have lp : Legal P := p.legal
-  have one : (Hom.id X).image U = U := by ext; simp [hx_mem]
   have zero : (0 : X ⟶ₕ X).image U = ⊥ := by
     apply bot_unique; rw [Hom.image_le]
     intro s x _
     simp
   rw [hl, lag (fun t => ((P (s.fcut t)).image U).dim), s.fcut_zero,s.fcut_one,
-    p.left,p.right,one,zero,Obj.Sub.dim_bot]
+    p.left, p.right, Hom.id_image, zero, Obj.Sub.dim_bot]
   ring
 
 theorem hl'_lag (p : P.On s.a s.b) (U : X.Sub) :

@@ -231,7 +231,7 @@ theorem drip_pour {q m} (hq : z.Seat q) (hm : z.Valid m) :
   apply Sub.eq_of_le_of_dim_ge
   · have e := z.pour_more hs hp z.zero_seat hq hm (by standardize; exact Nat.zero_le _)
     rw [show ((0:ℕˢ):ℤˢ) = 0 by standardize; rfl,sub_zero] at e
-    rw [← image_identity (z.knot U s p m)]
+    rw [← Hom.id_image (z.knot U s p m)]
     exact e.drip_le (u.ver₂_short hs hp (z.ok_powMat z.q q) (by trop [show z.Has z.q from z.q_mem]))
   · rw [((z.wrap_pour hs hp hq m).free_drip (z.free_Y₂_mass hs hp) (u.free_knot₂ hs hp)).dim,
       (u.free_knot hs hp m).dim]

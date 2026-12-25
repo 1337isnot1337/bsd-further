@@ -158,8 +158,7 @@ variable (Y : V.Flag)
 
 theorem stain_id (t u) : X.stain (Hom.id V) Y t u =
     if 0 < t then 2 * (X.cut (u+t)).leak (Y.cut u) else 0 := by
-  have e (u : V.Sub) : (Hom.id V).image u = u := by ext; simp [Hom.mem_image]
-  rw [stain,e]
+  rw [stain, Hom.id_image]
 
 theorem pondSq_nonneg : 0 ≤ X.pondSq Y := bleed_nonneg ..
 theorem chordSq_nonneg : 0 ≤ X.chordSq Y := add_nonneg (pondSq_nonneg ..) (pondSq_nonneg ..)

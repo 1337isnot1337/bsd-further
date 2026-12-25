@@ -154,7 +154,7 @@ theorem stays_cell [G.Small Ω] (h : OddStock V) (q : ∀ a, Stays W (w.row V b 
     standardize; simp
   have d := ipred_telescope (fun p => ((mask V (w.keeps b i p)).image W).leak W)
     (fun p a _ => step p a)
-  rw [e,f,Hom.image_comp,show (Hom.id _).image W = W by ext; simp [hx_mem]] at d
+  rw [e, f, Hom.image_comp, Hom.id_image] at d
   exact Sub.leak_eq_zero.mp (le_antisymm (by simpa using d) (Sub.leak_nonneg ..))
 
 /-- Stability under slot projectors gives product form;

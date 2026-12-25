@@ -65,11 +65,9 @@ private theorem tangent_refund {p} (hp : p ∈ t.primes) {Y : H.Obj} (q : X' p �
   have i : m (U ⊓ V) ≤ m U ⊓ m V := le_inf (mono inf_le_left) (mono inf_le_right)
 
   have r : (m (U ⊔ V)).leak (m U ⊔ m V) ≤ a.refund a (Hom.id X) U V p := by
-    have f : (Hom.id X).image U = U := by ext; simp [Hom.mem_image]
-    have g : (Hom.id _).image (a.red p U) = a.red p U := by ext; simp [Hom.mem_image]
     unfold m
     rw [←q.image_sup, (a.arrow_id.spec hp).refund_eq]
-    simp only [Hom.pass,f,g]
+    simp only [Hom.pass, Hom.id_image]
     exact q.leak_image_le _ _
   cash [(b.tangent i).1, b.tangent_leak (m (U ⊔ V)) (m U ⊔ m V), F.tangent_submod (m U) (m V)]
 

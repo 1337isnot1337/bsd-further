@@ -56,8 +56,7 @@ abbrev pale : Lamp b where
   natural f := by rw [Hom.comp_id,Hom.id_comp]; rfl
   echo := b.white
   montage {a U} k := by
-    have img {X : b.Q.C.Obj} (V : X.Sub) : (Hom.id X).image V = V := by ext; simp [hx_mem]
-    rw [img]
+    rw [Hom.id_image]
     unfold Tune.cell Film.montage
     have hk : (b.white U).still = fun _ => Band.box k := funext fun j =>
       Sub.zone_injective (b.frame_white k j)
