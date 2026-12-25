@@ -14,6 +14,14 @@ universe u v w
 
 theorem mem_other {I : Obj} {p : IPred I} {i : I} : i ∈ otherSide p ↔ i ∉ p := by standardize; rfl
 
+/-- Test a property of an internal map into `p` by factoring it through `ISub p`. -/
+private theorem on_isub {I J : Obj} {p : IPred I} {M : (J → I) → Prop} {f : J → I}
+    (l : ∀ r : J → ISub p, IsInternal r → M (fun j => ival (r j)))
+    (hf : IsInternal f) (h : ∀ j, f j ∈ p) : M f := by
+  obtain ⟨f, rfl⟩ := hf
+  have lift : IsInternal (fun j => isub (f j) (h j)) := by is_internal
+  simpa only [ival_isub] using l _ lift
+
 /-- The generic pullbacks after a split: pulling a split `p` of `I` back
 along an internal `f : J → I` gives the split `q = p ∘ f` of `J`, and
 each half of `q` maps into the corresponding half of `p`. So a property
@@ -26,16 +34,11 @@ theorem split_after {I J : Obj.{3}} (p : IPred I) {M : ∀ {K : Obj.{3}}, (K →
     ∃ q : IPred J, M (fun k : ISub q => f (ival k)) ∧
                     M (fun k : ISub (otherSide q) => f (ival k)) := by
   obtain ⟨f,rfl⟩ := hf
-  refine ⟨icomp p f,?_,?_⟩
-  · obtain ⟨v,e⟩ : ∃ v : ISub (icomp p f) ⟶ᵢ ISub p, ∀ j, ival (v j) = f (ival j) := by
-      standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
-    rw [←funext e]
-    exact l _ (by is_internal)
-  · obtain ⟨v,e⟩ : ∃ v : ISub (otherSide (icomp p f)) ⟶ᵢ ISub (otherSide p),
-        ∀ j, ival (v j) = f (ival j) := by
-      standardize; exact ⟨fun j => ⟨_,j.property⟩,fun _ => rfl⟩
-    rw [←funext e]
-    exact r _ (by is_internal)
+  refine ⟨icomp p f, on_isub l (by is_internal) ?_, on_isub r (by is_internal) ?_⟩
+  · standardize
+    exact fun k => k.property
+  · standardize
+    exact fun k => k.property
 
 /-- Splitting a legality problem along two branches. -/
 theorem Legal.split {I : Obj} {α : I → Type u} {S : Space} [∀ i, Law (α i) S]
@@ -46,13 +49,18 @@ theorem Legal.split {I : Obj} {α : I → Type u} {S : Space} [∀ i, Law (α i)
   obtain ⟨f,rfl⟩ := hf.internal
   have aux {p : IPred I} (l : Legal (fun j : ISub p => x (ival j))) (g : P ⟶ᵢ P)
       (h : ∀ j, f (g j) ∈ p) : Plot (fun j => x (f (g j))) := by
-    have k := l.map (x := fun j => isub _ (h j)) (by legal)
-    exact (congrArg (fun t : P → I => Plot (fun j => x (t j)))
-      (show (fun j => ival (isub _ (h j))) = fun j => f (g j) from
-       funext fun _ => ival_isub ..)).mp k
+    refine on_isub (M := fun u : P → I => Plot (fun j => x (u j)))
+      (f := fun j => f (g j)) ?_ (by is_internal) h
+    exact fun r hr => l.map ((plot_internal r).mpr hr)
   apply plot_locality (icomp p f)
-  · intro g h; exact aux l g (by standardize with h; exact h)
-  · intro g h; exact aux r g (by standardize with h; exact h)
+  · intro g h
+    apply aux l g
+    standardize with h
+    exact h
+  · intro g h
+    apply aux r g
+    standardize with h
+    exact h
 
 /-- A plot space for families on arbitrary internal domains (in the
 allowed universe). Like the probe plot formalism: closure under internal pullback
