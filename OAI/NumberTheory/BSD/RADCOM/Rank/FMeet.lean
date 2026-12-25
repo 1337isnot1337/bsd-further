@@ -65,9 +65,10 @@ theorem fmeet_insert [DecidableEq ι] (k : ι) : fmeet x (insert k s) f = f k �
 
 @[to_dual fjoin_union]
 theorem fmeet_union [DecidableEq ι] : fmeet x (s ∪ t) f = fmeet x s f ⊓ fmeet x t f :=
-  eq_of_forall_le_iff fun _ => by
-    simp only [le_fmeet_iff, le_inf_iff, Finset.mem_union, or_imp, forall_and]
-    exact ⟨fun ⟨h, h₁, h₂⟩ => ⟨⟨h, h₁⟩, h, h₂⟩, fun ⟨⟨h, h₁⟩, _, h₂⟩ => ⟨h, h₁, h₂⟩⟩
+  calc
+    _ = fmeet x (s ∪ t) f ⊓ fmeet x (s ∩ t) f :=
+      (inf_eq_left.mpr (fmeet_subset Finset.inter_subset_union)).symm
+    _ = _ := Finset.fold_union_inter
 
 @[to_dual fjoin_image]
 theorem fmeet_image [DecidableEq ι] (p : κ → ι) (u : Finset κ)
@@ -80,9 +81,7 @@ theorem fmeet_inf_left : fmeet (x ⊓ y) s f = x ⊓ fmeet y s f :=
 
 @[to_dual fjoin_sup_fjoin]
 theorem fmeet_inf_fmeet : fmeet x s f ⊓ fmeet y s g = fmeet (x ⊓ y) s (fun i => f i ⊓ g i) :=
-  eq_of_forall_le_iff fun _ => by
-    simp only [le_inf_iff, le_fmeet_iff, forall_and]
-    exact ⟨fun ⟨⟨a, b⟩, c, d⟩ => ⟨⟨a, c⟩, b, d⟩, fun ⟨⟨a, c⟩, b, d⟩ => ⟨⟨a, b⟩, c, d⟩⟩
+  Finset.fold_op_distrib.symm
 
 @[to_dual fjoin_eq_sup']
 theorem fmeet_eq_inf' {v : Finset ι} (h : v.Nonempty) : fmeet x v f = x ⊓ v.inf' h f :=
@@ -135,6 +134,6 @@ theorem map_fmeet
     (F : L → M) (hF : ∀ u v, F (u ⊓ v) = F u ⊓ F v)
     (x : L) (s : Finset ι) (f : ι → L)
     : F (fmeet x s f) = fmeet (F x) s (fun i => F (f i)) :=
-  map_fmeet_of_mem (P := fun _ => True) F (fun u v _ _ => hF u v) (by simp) trivial (by simp)
+  (Finset.fold_hom hF).symm
 
 end OAI.NumberTheory.BSD.RADCOM

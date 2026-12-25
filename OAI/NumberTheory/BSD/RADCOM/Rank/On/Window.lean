@@ -127,16 +127,12 @@ theorem tendsto_of_lub
     {f : ι → α} (hf : ∀ i, f i ∈ Icc a b)
     (hx : x ∈ Icc a b) (hm : Monotone f) (hl : IsLUB (range f) x)
     : Tendsto (fun i => rankDist r (f i) x) atTop (𝓝 0) := by
-  have e : (⨆ i, h.clip (f i)) = h.clip x := by
-    refine le_antisymm (iSup_le fun i => h.clip_mono (hl.1 (mem_range_self i))) ?_
-    rw [← RankWindow.val_le_val, h.val_clip hx]
-    apply hl.2
-    rintro _ ⟨i, rfl⟩
-    exact (h.val_clip (hf i)).ge.trans
-      ((RankWindow.val_le_val ..).mpr (le_iSup (fun i => h.clip (f i)) i))
-  have ht : Tendsto (fun i => h.clip (f i)) atTop (𝓝 (h.clip x)) :=
-    e ▸ tendsto_atTop_iSup (h.clip_mono.comp hm)
-  exact (tendsto_iff_dist_tendsto_zero.mp ht).congr (fun i => h.dist_clip (hf i) hx)
+  let g (i : ι) : RankWindow h := ⟨f i, hf i⟩
+  have mono : Monotone g := fun _ _ hij => hm hij
+  have lub : IsLUB (range g) (⟨x, hx⟩ : RankWindow h) := by
+    refine isLUB_iff_le_iff.mpr fun y => ?_
+    simpa only [mem_upperBounds, forall_mem_range] using! (isLUB_le_iff (b := y.val) hl)
+  exact tendsto_iff_dist_tendsto_zero.mp (tendsto_atTop_isLUB mono lub)
 
 theorem tendsto_fjoin {s : Set α} (hn : s.Nonempty) (hs : s ⊆ Icc a b)
     : Tendsto (fun t : Finset s => rankDist r (fjoin a t Subtype.val) (sSup s)) atTop (𝓝 0) := by
@@ -173,24 +169,19 @@ theorem tendsto
 theorem map_lub
     (hr : IsRankOn a b r) (hs : IsStrictOn c d s) {u : Set α} (hn : u.Nonempty) (hu : u ⊆ Icc a b)
     : IsLUB (f '' u) (f (sSup u)) := by
-  classical
   have hmem := hr.sSup_mem hn hu
   constructor
   · rintro _ ⟨x, hx, rfl⟩
     exact hf.mono (hu hx) hmem (hr.le_sSup hu hx)
   intro y hy
-  have hc : c ≤ y := (hf.mem (hu hn.some_mem)).1.trans (hy (mem_image_of_mem _ hn.some_mem))
-  have hy' : y ⊓ d ∈ Icc c d := ⟨le_inf hc hs.le, inf_le_right⟩
   have hm (t : Finset u) : fjoin a t Subtype.val ∈ Icc a b :=
     fjoin_mem_Icc hr.left fun i _ => hu i.property
   have ht := hf.tendsto (Eventually.of_forall hm) hmem (hr.tendsto_fjoin hn hu)
-  suffices f (sSup u) ≤ y ⊓ d from this.trans inf_le_left
-  refine hs.le_of_tendsto
-    (g := fun _ => y ⊓ d)
-    (hf.mem hmem) hy' ht (by rw [rankDist_self]; exact tendsto_const_nhds) ?_
-  refine Eventually.of_forall fun t => ⟨hf.mem (hm t), hy', le_inf ?_ (hf.mem (hm t)).2⟩
-  rw [hf.fjoin hr.left (fun i _ => hu i.property), hf.lo]
-  exact fjoin_le hc fun i _ => hy (mem_image_of_mem _ i.property)
+  refine hs.le_of_tendsto_of_le (hf.mem hmem) ht (Eventually.of_forall fun t => ⟨hf.mem (hm t), ?_⟩)
+  rw [hf.fjoin hr.left (fun i _ => hu i.property)]
+  obtain ⟨x, hx⟩ := hn
+  have ha : f a ≤ y := (hf.mono hr.left (hu hx) (hu hx).1).trans (hy (mem_image_of_mem _ hx))
+  exact fjoin_le ha fun i _ => hy (mem_image_of_mem _ i.property)
 
 theorem map_glb
     (hr : IsRankOn a b r) (hs : IsStrictOn c d s) {u : Set α} (hn : u.Nonempty) (hu : u ⊆ Icc a b)
