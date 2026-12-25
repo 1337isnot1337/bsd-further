@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.Flats.Oom.Forward
 public import OAI.NumberTheory.HeckeWeil.Flats.Oom.Template
 
 /-!
@@ -24,7 +23,7 @@ Special cases of note:
   (For V (clog x) instead we can just go to L x.)
 * `Binary` recognition gives improved lower bound on L of a quotient.
 
-The clauses get passed to a solver (Forward and/or FM).
+The clauses get passed to the solver (FM).
 -/
 
 public section
@@ -341,7 +340,7 @@ def search (d : Driver) (start : Array Tmpl) : MetaM (Except Failure Expr) := do
   let b ← collect d start
   let ⟨v, idx⟩ := orderVars b
   trace[hw.oom.engine] "{v.size} vars, {b.raws.size} clauses"
-  match ← FM.Forward.solve v (b.raws.map (compile v (fun k => idx[k]!))) with
+  match ← FM.solve v (b.raws.map (compile v (fun k => idx[k]!))) with
   | .sat tr => return .error ⟨v, tr⟩
   | .unsat p => return .ok p
 
