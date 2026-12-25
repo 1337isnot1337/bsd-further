@@ -60,18 +60,6 @@ private theorem maps
   rw [A.sectorHN_canonical, Find.canonLift_canonical, Find.canonLift_canonical,
     Find.canonLift_canonical, B.sectorHN_canonical, hn]
 
-private theorem cost_le
-    (B : Arith.{1} (Tape.weight K))
-    {Λ ε : ℝ} (hΛ : 0 < Λ)
-    {C : B.L} (hc : 0 < len C) (h : B.ht C ≤ ↑(ε * Λ * len C : ℝ))
-    : B.restrictedCost Λ C ⊤ ≤ ENNReal.ofReal ε := by
-  have he := WithTop.coe_le_coe.mp (show (↑(0 : ℝ) : WithTop ℝ) ≤ _ from (B.ht_nonneg C).trans h)
-  unfold Arith.restrictedCost
-  refine (mul_le_mul_right ((B.eht_le_ofReal C he).mpr h) _).trans ?_
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  refine le_of_eq (congrArg _ ?_)
-  field_simp
-
 end Component
 
 variable {ι κ : Type} {U : Ultrafilter ι} [FreeUl U]
@@ -91,19 +79,11 @@ private theorem good_right
     (ε : ι → ℝ)
     (hε : Tendsto ε U (𝓝 0)) (height : ∀ᶠ i in U, (B (k i)).ht (C i) ≤ ↑(ε i * Λ i * len (C i) : ℝ))
     : GoodCost (d.relax (fun i => (B (k i)).restrictedCost (Λ i) (C i))) := by
-  refine d.goodCost hd _ (.of_forall fun i x y => ?_) ?_ ?_
-  · unfold Arith.restrictedCost
-    rw [← mul_add, ← mul_add]
-    exact mul_le_mul_right ((B (k i)).eht_submod x y) _
-  · refine tendsto_const_nhds.congr fun i => ?_
-    change 0 = _ * (B (k i)).eht ⊥
-    rw [Arith.eht_bot, mul_zero]
-  · have h := (ENNReal.tendsto_ofReal hε)
-    rw [ENNReal.ofReal_zero] at h
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
-      (.of_forall fun _ => zero_le) ?_
-    filter_upwards [S.pos,S.rank,height] with i hi hc ht
-    exact cost_le _ hi hc ht
+  refine d.goodCost hd _ (.of_forall fun i => (B (k i)).restrictedCost_submod _ _) ?_
+    (Arith.tendsto_restrictedCost S.pos S.rank height hε)
+  refine tendsto_const_nhds.congr fun i => ?_
+  change 0 = _ * (B (k i)).eht ⊥
+  rw [Arith.eht_bot, mul_zero]
 
 private theorem one_sector
     (hn : ∀ᶠ i in U, (A (k i)).MapsHN (B (k i)) (G (k i))) (s : Sector D (some q))
