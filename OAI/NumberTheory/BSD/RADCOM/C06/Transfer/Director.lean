@@ -52,12 +52,12 @@ public theorem foundation [JetLaw]
       rw [State.atStep, stack]; rfl
     · intro A v ha hv B w g b
       rw [hx.view ha hv, atView, stack]; rfl
-      refine base.star ?_ (hd.cash_right Y M)
-      have h := (hx.pads Width.zero).rk (r.ob l)
-      have o := base.agree.ob Width.zero
-      change (k.pad 0).ob (r.ob l) = d.ob ((0 : HMat ℕ).ren e) ⋆[W.ract P] Y at o
-      rw [o, HMat.ren_zero, Action.rk_star, hd.rk_zero, one_mul, mul_one] at h
-      exact h.symm
+  refine base.star ?_ (hd.cash_right Y M)
+  have h := (hx.pads Width.zero).rk (r.ob l)
+  have o := base.agree.ob Width.zero
+  change (k.pad 0).ob (r.ob l) = d.ob ((0 : HMat ℕ).ren e) ⋆[W.ract P] Y at o
+  rw [o, HMat.ren_zero, Action.rk_star, hd.rk_zero, one_mul, mul_one] at h
+  exact h.symm
 
 section
 
