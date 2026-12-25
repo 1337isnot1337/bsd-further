@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Energy
+import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTail
 
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Filter MeasureTheory Set TopologicalSpace
@@ -23,38 +24,8 @@ end
 
 variable {S : Type*}
 
-private theorem small_res
-    {f : ℝ → Set ℝ} {l : Filter ℝ}
-    (σ : SLaw)
-    (C : ℝ) (lim : Tendsto (σ.μ ∘ f) l (𝓝 0))
-    {ε : ℝ} (hε : 0 < ε)
-    : ∀ᶠ t in l, C * (σ.restrict (f t)).mass < ε := by
-  have h := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp lim).const_mul C
-  rw [ENNReal.toReal_zero, mul_zero] at h
-  filter_upwards [h.eventually (gt_mem_nhds hε)] with t ht
-  change C * (σ.μ.restrict _).real univ < ε
-  rw [measureReal_restrict_apply_univ]
-  exact ht
-
-private theorem lim_low (σ : SLaw) : Tendsto (σ.μ ∘ Iio) atBot (𝓝 0) := by
-  have h : (⋂ t : ℝ, Iio t) = ∅ :=
-    eq_empty_iff_forall_notMem.mpr fun x hx => lt_irrefl x (mem_iInter.mp hx x)
-  rw [← measure_empty (μ := σ.μ), ← h]
-  exact tendsto_measure_iInter_atBot
-    (fun _ => measurableSet_Iio.nullMeasurableSet)
-    (fun _ _ => Iio_subset_Iio)
-    ⟨0, measure_ne_top _ _⟩
-
-private theorem lim_high (σ : SLaw) : Tendsto (σ.μ ∘ Ici) atTop (𝓝 0) := by
-  have h : (⋂ t : ℝ, Ici t) = ∅ :=
-    eq_empty_iff_forall_notMem.mpr fun x hx =>
-      not_lt_of_ge (mem_iInter.mp hx (x + 1)) (lt_add_one x)
-  rw [← measure_empty (μ := σ.μ), ← h]
-  exact tendsto_measure_iInter_atTop
-    (fun _ => measurableSet_Ici.nullMeasurableSet)
-    (fun _ _ => Ici_subset_Ici.mpr)
-    ⟨0, measure_ne_top _ _⟩
-
+/-- Cut off a small lower tail, then peel off intervals of width δ.
+If none has positive score, the remaining upper tail retains a positive score. -/
 private theorem narrow_one
     (σ : S → SLaw) (P : S → Prop) (f : S → ℝ) (C : ℝ) (bd : ∀ x, P x → f x ≤ C * (σ x).mass)
     (cut : ∀ x,
@@ -65,10 +36,14 @@ private theorem narrow_one
     {δ : ℝ} (hδ : 0 < δ)
     : ∃ y, P y ∧ 0 < f y ∧ Narrow (σ y) δ := by
   by_contra! bad
-  obtain ⟨t, ht⟩ := (small_res (σ x) C (lim_low _) hf).exists
+  have low : Tendsto (fun t => C * (σ x).μ.real (Iio t)) atBot (𝓝 0) := by
+    simpa only [SLaw.Iio_eq, sub_self, mul_zero] using
+      ((σ x).Ici_atBot.const_sub (σ x).mass).const_mul C
+  obtain ⟨t, ht⟩ := (low.eventually (gt_mem_nhds hf)).exists
   obtain ⟨y, z, hy, hz, hyz, ey, ez⟩ := cut x hx t
   have hfy : 0 < f y := by
-    rw [← ez] at ht
+    change C * (σ x).μ.real (Iio t) < f x at ht
+    rw [← SLaw.mass_restrict, ← ez] at ht
     linarith only [bd z hz, hyz, ht]
   let l (n : ℕ) := t + n * δ
   have step (n : ℕ) : l (n + 1) = l n + δ := by dsimp [l]; push_cast; ring
@@ -94,9 +69,13 @@ private theorem narrow_one
             (inter_eq_self_of_subset_left (Ici_subset_Ici.mpr (by rw [step]; simp [hδ.le]))))
   have hl : Tendsto l atTop atTop :=
     tendsto_atTop_add_const_left _ _ (tendsto_natCast_atTop_atTop.atTop_mul_const hδ)
-  obtain ⟨n, hn⟩ := (hl.eventually (small_res (σ x) C (lim_high _) hfy)).exists
+  have high := ((σ x).Ici_atTop.comp hl).const_mul C
+  rw [mul_zero] at high
+  obtain ⟨n, hn⟩ := (high.eventually (gt_mem_nhds hfy)).exists
   obtain ⟨a, ha, hfa, ea⟩ := seq n
-  exact not_lt_of_ge (hfa.trans (bd a ha)) (ea ▸ hn)
+  have bound := hfa.trans (bd a ha)
+  rw [ea, SLaw.mass_restrict] at bound
+  exact bound.not_gt hn
 
 namespace Contest
 
@@ -150,11 +129,7 @@ public theorem Regular.total_add (hc : c.Regular) (hx : c.Valid x) (h : c.Fork x
 
 public theorem Regular.total_mass (hc : c.Regular) (hx : c.Valid x)
     : (c.total x).mass = c.mass x := by
-  have add (σ τ : SLaw) : (σ + τ).mass = σ.mass + τ.mass := measureReal_add_apply
-  rw [← hc.part_compl hx .univ, add, compl_univ, hc.part_mass hx .empty, hc.part_mass hx .univ]
-  change (c.law x : Measure G).real _ + (c.law x : Measure G).real ∅ = _
-  rw [measureReal_empty, add_zero]
-  rfl
+  rw [total, SLaw.mass_mul, hc.mass hx]
 
 private theorem Regular.narrow
     (hc : c.Regular)
@@ -163,30 +138,26 @@ private theorem Regular.narrow
     (hp : P x) (hf : 0 < f x)
     {δ : ℝ} (hδ : 0 < δ)
     : ∃ y, c.Valid y ∧ P y ∧ 0 < f y ∧ Narrow (c.left y) δ ∧ Narrow (c.right y) δ := by
-  obtain ⟨w, ⟨hw, hpw, -⟩, hfw, hnw⟩ :=
-    narrow_one c.left
-      (fun y => c.Valid y ∧ P y ∧ c.right y = c.right x)
-      f (C * (c.right x).mass)
-      (fun y ⟨hy, hpy, he⟩ => by
-        rw [mul_right_comm, ← he, mul_assoc, ← hc.mass hy]; exact bd y hy hpy)
-      (fun _ ⟨hv, hp, he⟩ t => by
-        obtain ⟨y, z, h, ly, lz, ry, rz⟩ := hc.cut_left hv t
-        obtain ⟨hy, hz, hadd⟩ := cut _ _ _ hv hp h
-        exact
-          ⟨y, z, ⟨h.valid_left, hy, ry.trans he⟩, ⟨h.valid_right, hz, rz.trans he⟩, hadd, ly, lz⟩)
-      ⟨hx, hp, rfl⟩ hf hδ
-  obtain ⟨u, ⟨hu, hpu, e⟩, hfu, hnu⟩ :=
-    narrow_one c.right
-      (fun y => c.Valid y ∧ P y ∧ c.left y = c.left w)
-      f (C * (c.left w).mass)
-      (fun y ⟨hy, hpy, he⟩ => by rw [← he, mul_assoc, ← hc.mass hy]; exact bd y hy hpy)
-      (fun _ ⟨hv, hp, he⟩ t => by
-        obtain ⟨y, z, h, ly, lz, ry, rz⟩ := hc.cut_right hv t
-        obtain ⟨hy, hz, hadd⟩ := cut _ _ _ hv hp h
-        exact
-          ⟨y, z, ⟨h.valid_left, hy, ry.trans he⟩, ⟨h.valid_right, hz, rz.trans he⟩, hadd, ly, lz⟩)
-      ⟨hw, hpw, rfl⟩ hfw hδ
-  exact ⟨u, hu, hpu, hfu, e ▸ hnw, hnu⟩
+  -- Narrow one anchor while keeping the other law fixed.
+  have one (σ τ : S → SLaw)
+      (mass : ∀ {a}, c.Valid a → c.mass a = (σ a).mass * (τ a).mass)
+      (split : ∀ {a}, c.Valid a → ∀ t, ∃ y z, c.Fork a y z ∧
+        σ y = (σ a).restrict (Ici t) ∧ σ z = (σ a).restrict (Iio t) ∧ τ y = τ a ∧ τ z = τ a)
+      {a} (ha : c.Valid a) (hpa : P a) (hfa : 0 < f a) :
+      ∃ y, (c.Valid y ∧ P y ∧ τ y = τ a) ∧ 0 < f y ∧ Narrow (σ y) δ := by
+    refine narrow_one σ (fun y => c.Valid y ∧ P y ∧ τ y = τ a) f (C * (τ a).mass)
+      ?_ ?_ ⟨ha, hpa, rfl⟩ hfa hδ
+    · rintro y ⟨hy, hpy, he⟩
+      rw [mul_right_comm, ← he, mul_assoc, ← mass hy]
+      exact bd y hy hpy
+    · rintro b ⟨hb, hpb, he⟩ t
+      obtain ⟨y, z, h, ly, lz, ry, rz⟩ := split hb t
+      obtain ⟨hy, hz, hadd⟩ := cut b y z hb hpb h
+      exact ⟨y, z, ⟨h.valid_left, hy, ry.trans he⟩, ⟨h.valid_right, hz, rz.trans he⟩, hadd, ly, lz⟩
+  obtain ⟨w, ⟨hw, hpw, -⟩, hfw, hl⟩ := one c.left c.right hc.mass hc.cut_left hx hp hf
+  obtain ⟨u, ⟨hu, hpu, e⟩, hfu, hr⟩ :=
+    one c.right c.left (fun h => (hc.mass h).trans (mul_comm ..)) hc.cut_right hw hpw hfw
+  exact ⟨u, hu, hpu, hfu, e ▸ hl, hr⟩
 
 variable {p : ProbabilityMeasure G}
 
@@ -313,77 +284,22 @@ public theorem Regular.exists_max
   · rw [← h, zero_mul, zero_mul]
   · exact mul_le_mul_of_nonneg_left ((le_csSup bd ⟨y, ⟨hy, h⟩, rfl⟩).trans ge) h.le
 
-private theorem thin_eq
-    (σ τ : SLaw) (hm : σ.mass = τ.mass)
-    (h : ∀ K U ε, 0 < ε → Metric.thickening ε K ⊆ U → σ.μ.real K ≤ τ.μ.real U)
-    : σ = τ := by
-  refine SLaw.ext (Measure.eq_of_le_of_measure_univ_eq ?_
-    ((ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp hm))
-  refine Measure.le_iff.mpr fun A hA => ?_
-  by_contra! lt
-  obtain ⟨U, hu, ho, lt'⟩ := A.exists_isOpen_lt_of_lt _ lt
-  obtain ⟨K, hk, hc, lt''⟩ := Measure.InnerRegular.innerRegular hA _ lt'
-  obtain ⟨ε, hε, he⟩ := hc.exists_thickening_subset_open ho (hk.trans hu)
-  exact not_lt_of_ge (h _ _ _ hε he)
-    ((ENNReal.toReal_lt_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mpr lt'')
-
-private theorem mul_support {ε : ℝ} {σ τ : SLaw} (hσ : Narrow σ (ε / 3)) (hτ : Narrow τ (ε / 3))
-    : ∃ t, ∀ᵐ x ∂(σ*τ).μ, x ∈ Icc t (t + 2*(ε/3)) := by
-  obtain ⟨l, hl, hu⟩ := hσ
-  obtain ⟨r, hr, hv⟩ := hτ
-  unfold SLaw.Lower SLaw.Upper at *
-  refine ⟨
-    l + r,
-    (ae_map_iff (by fun_prop) measurableSet_Icc).mpr
-      ((Measure.ae_prod_iff_ae_ae (measurable_add measurableSet_Icc)).mpr ?_)
-  ⟩
-  filter_upwards [hl, hu] with x h₁ h₂
-  filter_upwards [hr, hv] with y h₃ h₄
-  exact ⟨add_le_add h₁ h₃, (add_le_add h₂ h₄).trans_eq (by ring)⟩
-
-private theorem thin_small
-    {σ τ : SLaw} {k : ℝ≥0} {K U : Set ℝ} {ε t : ℝ} (hm : σ.mass = (k • τ).mass) (hs : σ.μ ≤ τ.μ)
-    (hτ : ∀ᵐ x ∂τ.μ, x ∈ Icc t (t + 2*(ε/3))) (hε : 0 < ε) (hu : Metric.thickening ε K ⊆ U)
-    : σ.μ.real K ≤ (k • τ).μ.real U := by
-  by_cases h : ∃ a ∈ K, a ∈ Icc t (t + 2 * (ε / 3))
-  · obtain ⟨a, ha, ha₁, ha₂⟩ := h
-    refine (measureReal_mono (subset_univ K)).trans (hm.trans ?_).le
-    unfold SLaw.mass Measure.real
-    rw [SLaw.μ_smul, Measure.smul_apply, Measure.smul_apply]
-    have e : τ.μ univ = τ.μ U :=
-      measure_congr (hτ.mono fun x ⟨hx₁, hx₂⟩ => by
-        refine propext (iff_of_true (mem_univ x) (hu (Metric.mem_thickening_iff.mpr ⟨a, ha, ?_⟩)))
-        rw [Real.dist_eq, abs_lt]
-        constructor <;> linarith only [ha₁, ha₂, hx₁, hx₂, hε])
-    rw [e]
-  · have e : K =ᵐ[σ.μ] (∅ : Set ℝ) :=
-      ae_mono hs
-        (hτ.mono fun x hx => propext (iff_of_false (fun ha => h ⟨x, ha, hx⟩) (notMem_empty x)))
-    rw [measureReal_congr e, measureReal_empty]
-    exact measureReal_nonneg
-
-/-- Conditioning estimate: the slope law on the event summand is just scaled. -/
-public theorem Regular.part_eq
+/-- Compare the event and the scaled total at separated tail thresholds. -/
+private theorem Regular.part_tailLE
     (hc : c.Regular) (hp : c.MaxLaw p) (hx : c.Valid x) (hm : c.Matches p x)
-    {E : Set G} (hE : MeasurableSet E)
-    : c.part x E = (p E) • c.total x := by
-  have mass {y} (hy : c.Valid y) (h : c.Matches p y)
-      : (c.part y E).mass = (p E • c.total y).mass := by
-    rw [hc.part_mass hy hE, h.apply E, NNReal.coe_mul, mul_comm]
-    change _ * c.mass y = _
-    rw [← hc.total_mass hy]
-    generalize p E = k
-    simp [SLaw.mass, Measure.real]
-  refine thin_eq _ _ (mass hx hm) fun K U ε hε hu => ?_
+    {E : Set G} (hE : MeasurableSet E) :
+    (c.part x E).TailLE (p E • c.total x) := by
+  apply SLaw.tailLE_of_lt
+  intro s t hst
   by_contra! lt
-  obtain ⟨y, hy, hmy, pos, hl, hr⟩ :=
+  -- A strict excess survives cuts to half the gap on each anchor.
+  obtain ⟨y, hy, hmy, pos, ⟨l, hl, hu⟩, ⟨r, hr, hv⟩⟩ :=
     hc.narrow (c.Matches p)
-      (fun y => (c.part y E).μ.real K - (p E • c.total y).μ.real U)
+      (fun y => (c.part y E).μ.real (Ioi t) - (p E • c.total y).μ.real (Ici s))
       1
       (fun y hy _ => by
         refine sub_le_iff_le_add.mpr (le_add_of_le_of_nonneg ?_ measureReal_nonneg)
-        refine (measureReal_mono (subset_univ K)).trans ?_
-        change (c.part y E).mass ≤ _
+        refine ((c.part y E).measureReal_le_mass _).trans ?_
         rw [hc.part_mass hy hE, one_mul]
         exact measureReal_mono (subset_univ E))
       (fun _ _ _ hx hm h => by
@@ -391,11 +307,41 @@ public theorem Regular.part_eq
         refine ⟨my, mz, ?_⟩
         rw [h.part_add hE, hc.total_add hx h, smul_add, SLaw.μ_add, SLaw.μ_add,
           measureReal_add_apply, measureReal_add_apply, add_sub_add_comm])
-      hx hm (sub_pos.mpr lt) (show 0 < ε / 3 by positivity)
-  obtain ⟨_, ht⟩ := mul_support hl hr
-  refine not_lt_of_ge (thin_small (mass hy hmy) ?_ ht hε hu) (sub_pos.mp pos)
-  rw [← hc.part_compl hy hE, SLaw.μ_add]
-  exact fun _ => le_self_add
+      hx hm (sub_pos.mpr lt) (half_pos (sub_pos.mpr hst))
+  apply (sub_pos.mp pos).not_ge
+  -- The convolution has width at most t - s.
+  rcases le_total s (l + r) with h | h
+  · have lower : (c.total y).Lower s := (hl.mul hr).mono h
+    have full : (c.total y).μ.real (Ici s) = (c.total y).mass :=
+      measureReal_congr (eventuallyEqSet_univ.mpr lower)
+    rw [SLaw.μ_smul, measureReal_nnreal_smul_apply, full, hc.total_mass hy]
+    refine ((c.part y E).measureReal_le_mass _).trans_eq ?_
+    rw [hc.part_mass hy hE, hmy.apply, NNReal.coe_mul, mul_comm, Contest.mass]
+  · have upper : (c.total y).Upper t := (hu.mul hv).mono (by linarith only [h])
+    rw [← hc.part_compl hy hE, SLaw.upper_add_iff] at upper
+    have empty : (c.part y E).μ (Ioi t) = 0 := by
+      simpa only [ae_iff, not_le, Ioi] using (show ∀ᵐ u ∂(c.part y E).μ, u ≤ t from upper.1)
+    rw [Measure.real, empty, ENNReal.toReal_zero]
+    exact measureReal_nonneg
+
+/-- Conditioning estimate: the slope law on the event summand is just scaled. -/
+public theorem Regular.part_eq
+    (hc : c.Regular) (hp : c.MaxLaw p) (hx : c.Valid x) (hm : c.Matches p x)
+    {E : Set G} (hE : MeasurableSet E)
+    : c.part x E = (p E) • c.total x := by
+  apply (hc.part_tailLE hp hx hm hE).antisymm
+  intro t
+  -- The two event laws sum to the total, as do the two scaled laws.
+  have sum : p E + p Eᶜ = 1 := by
+    apply NNReal.eq
+    simpa using probReal_add_probReal_compl (μ := (p : Measure G)) hE
+  have split : p E • c.total x + p Eᶜ • c.total x = c.total x := by
+    rw [← add_smul, sum, one_smul]
+  have tails := congrArg (fun a : SLaw => a.μ.real (Ici t)) (split.trans (hc.part_compl hx hE).symm)
+  simp only [SLaw.μ_add] at tails
+  rw [measureReal_add_apply, measureReal_add_apply] at tails
+  have compl := hc.part_tailLE hp hx hm hE.compl t
+  exact le_of_add_le_add_right (tails.le.trans (add_le_add le_rfl compl))
 
 end Contest
 end
