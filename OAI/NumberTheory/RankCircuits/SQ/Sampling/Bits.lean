@@ -63,7 +63,11 @@ private theorem nat_bits (k : ℕ)
 
 open Finset
 
-private theorem powers (k : ℕ) (g : A) (d : List A)
+/--
+Adding the `k` colors `g ^ (2 ^ (k - 1)), …, g ^ 2, g` to `d` realizes every polynomial
+`∑ i < 2 ^ k, c i * g ^ i` whose coefficients `c i` all lie in `bits 1 d`.
+-/
+theorem powers (k : ℕ) (g : A) (d : List A)
     : ∃ l : List A,
       l.length = d.length + k
         ∧ ∀ c : ℕ → A, (∀ i, c i ∈ bits 1 d) → ∑ i ∈ range (2^k), c i * g^i ∈ bits 1 l := by
