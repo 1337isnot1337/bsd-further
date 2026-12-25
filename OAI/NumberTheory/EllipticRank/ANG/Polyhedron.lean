@@ -35,81 +35,71 @@ lemma preimage {s : Set A} (h : PolyCone s) (g : B →L[ℝ] A) :
   obtain ⟨F,h⟩ := h
   exact ⟨F.image (·.comp g), by simp [h]⟩
 
+/-- Eliminate one scalar by comparing each lower bound with each upper bound.
+Inequalities whose functionals vanish on `a` stay unchanged. -/
 lemma sweep {s : Set A} (h : PolyCone s) (a : A) :
     PolyCone {x | ∃ t : ℝ, x + t • a ∈ s} := by
-  obtain ⟨F,h⟩ := h
+  obtain ⟨F, h⟩ := h
   let Z := F.filter fun f => f a = 0
-  let n (f : A →L[ℝ] ℝ) := -(f a)⁻¹ • f
-  let L := (F.filter fun f => f a < 0).image n
-  let H := (F.filter fun f => 0 < f a).image n
-  refine ⟨Z ∪ Finset.image₂ (· - ·) L H, fun x => ?_⟩
-  have neg (t : ℝ) (f : A →L[ℝ] ℝ) (e : f a < 0) :
-      f (x + t • a) ≤ 0 ↔ n f x ≤ t := by
-    rw [map_add,map_smul]
-    simp only [n,smul_apply,smul_eq_mul,neg_mul]
-    rw [← mul_neg, ← div_eq_inv_mul, div_le_iff_of_neg e]
-    constructor <;> intro hle <;> linarith only [hle]
-  have pos (t : ℝ) (f : A →L[ℝ] ℝ) (e : 0 < f a) :
-      f (x + t • a) ≤ 0 ↔ t ≤ n f x := by
-    rw [map_add,map_smul]
-    simp only [n,smul_apply,smul_eq_mul,neg_mul]
-    rw [← mul_neg, le_inv_mul_iff₀ e]
-    constructor <;> intro hle <;> linarith only [hle]
+  let L := F.filter fun f => f a < 0
+  let H := F.filter fun f => 0 < f a
+  let bound (f : A →L[ℝ] ℝ) := (f a)⁻¹ • (-f)
+  refine ⟨Z ∪ Finset.image₂ (fun f g => bound f - bound g) L H, fun x => ?_⟩
+  rw [Finset.forall_mem_union, Finset.forall_mem_image₂]
+  simp only [sub_apply, sub_nonpos]
+  have lower (t : ℝ) (f : A →L[ℝ] ℝ) (e : f a < 0) :
+      f (x + t • a) ≤ 0 ↔ bound f x ≤ t := by
+    rw [map_add, map_smul, smul_eq_mul, ← le_neg_iff_add_nonpos_left]
+    simp only [bound, smul_apply, neg_apply, smul_eq_mul, ← div_eq_inv_mul,
+      div_le_iff_of_neg e]
+  have upper (t : ℝ) (f : A →L[ℝ] ℝ) (e : 0 < f a) :
+      f (x + t • a) ≤ 0 ↔ t ≤ bound f x := by
+    rw [map_add, map_smul, smul_eq_mul, ← le_neg_iff_add_nonpos_left]
+    simp only [bound, smul_apply, neg_apply, smul_eq_mul, ← div_eq_inv_mul,
+      le_div_iff₀ e]
   constructor
-  · rintro ⟨t,m⟩ r hr
-    rw [h] at m
-    rcases Finset.mem_union.mp hr with z | pair
-    · obtain ⟨u,e⟩ := Finset.mem_filter.mp z
-      simpa [e] using m _ u
-    · obtain ⟨l,ml,g,mg,rfl⟩ := Finset.mem_image₂.mp pair
-      simp only [L,H,Finset.mem_image,Finset.mem_filter] at ml mg
-      obtain ⟨_,⟨p,hp⟩,rfl⟩ := ml
-      obtain ⟨_,⟨q,hq⟩,rfl⟩ := mg
-      rw [sub_apply]
-      exact sub_nonpos.mpr (((neg t _ hp).mp (m _ p)).trans ((pos t _ hq).mp (m _ q)))
-  · intro g
-    obtain ⟨t,lo,hi⟩ : ∃ t, (∀ f ∈ L, f x ≤ t) ∧ ∀ f ∈ H, t ≤ f x := by
-      rcases L.eq_empty_or_nonempty with e | m
-      · obtain ⟨t,j⟩ := (H.image (· x)).bddBelow
-        exact ⟨t, by simp [e], fun _ p => j (Finset.mem_image_of_mem _ p)⟩
-      refine ⟨L.sup' m (· x), fun f p => Finset.le_sup' (f := (· x)) p, fun f p =>
-        Finset.sup'_le _ _ fun r q => ?_⟩
-      simpa using g (r-f) (Finset.mem_union_right _ (Finset.mem_image₂.mpr ⟨r,q,f,p,rfl⟩))
-    refine ⟨t,(h _).mpr fun f m => ?_⟩
-    rcases lt_trichotomy (f a) 0 with e|e|e
-    · exact (neg t f e).mpr (lo _ (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨m,e⟩)))
-    · simpa [e] using g f (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨m,e⟩))
-    · exact (pos t f e).mpr (hi _ (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨m,e⟩)))
+  · rintro ⟨t, ht⟩
+    rw [h] at ht
+    constructor
+    · intro f hf
+      obtain ⟨m, e⟩ := Finset.mem_filter.mp hf
+      simpa [e] using ht f m
+    · intro f hf g hg
+      obtain ⟨mf, ef⟩ := Finset.mem_filter.mp hf
+      obtain ⟨mg, eg⟩ := Finset.mem_filter.mp hg
+      exact ((lower t f ef).mp (ht f mf)).trans ((upper t g eg).mp (ht g mg))
+  · rintro ⟨fixed, compatible⟩
+    -- If L is empty, choose any t below all the upper bounds at x.
+    -- Otherwise the largest lower bound works.
+    obtain ⟨t, lo, hi⟩ : ∃ t, (∀ f ∈ L, bound f x ≤ t) ∧ ∀ g ∈ H, t ≤ bound g x := by
+      rcases L.eq_empty_or_nonempty with empty | nonempty
+      · obtain ⟨t, ht⟩ := (H.image fun g => bound g x).bddBelow
+        exact ⟨t, by simp [empty], fun g hg => ht (Finset.mem_image_of_mem _ hg)⟩
+      obtain ⟨f, hf, max⟩ := L.exists_max_image (fun f => bound f x) nonempty
+      exact ⟨bound f x, max, compatible f hf⟩
+    refine ⟨t, (h _).mpr fun f m => ?_⟩
+    rcases lt_trichotomy (f a) 0 with e | e | e
+    · exact (lower t f e).mpr (lo f (Finset.mem_filter.mpr ⟨m, e⟩))
+    · simpa [e] using fixed f (Finset.mem_filter.mpr ⟨m, e⟩)
+    · exact (upper t f e).mpr (hi f (Finset.mem_filter.mpr ⟨m, e⟩))
 
-private lemma span {I : Type} {s : Set A} (h : PolyCone s) (a : I → A)
-    (F : Finset I) :
-    PolyCone {x | ∃ t : I → ℝ, x + ∑ i ∈ F, t i • a i ∈ s} := by
-  induction F using Finset.induction with
-  | empty => simpa
-  | insert i F m ih =>
-    convert ih.sweep (a i) using 1
-    ext x
-    simp only [mem_ofPred, Finset.sum_insert m, add_assoc]
-    refine ⟨fun ⟨t,g⟩ => ⟨_,t,g⟩, fun ⟨v,t,g⟩ => ⟨Function.update t i v,?_⟩⟩
-    rw [Function.update_self,
-      Finset.sum_congr (g := fun i => t i • a i) rfl (fun j mj => by
-        rw [Function.update_of_ne (show j ≠ i by rintro rfl; contradiction)])]
-    exact g
+/-- Adjoining one generator to the subspace of allowed translations adds one sweep. -/
+private lemma sweep_subspace {s : Set (A × B)} (h : PolyCone s)
+    (V : Submodule ℝ B) (hV : V.FG) :
+    PolyCone {p : A × B | ∃ y ∈ V, (p.1, p.2 + y) ∈ s} := by
+  induction V, hV using Submodule.fg_sup_span_induction with
+  | bot => simpa
+  | sup V b _ ih =>
+    rw [sup_comm]
+    convert ih.sweep (0, b) using 1
+    ext p
+    simp [Submodule.exists_mem_sup, Submodule.mem_span_singleton, add_assoc]
 
 lemma proj {s : Set (A × B)} (h : PolyCone s) [FiniteDimensional ℝ B] :
     PolyCone {x | ∃ y, (x,y) ∈ s} := by
-  let b := Module.finBasis ℝ B
-  convert (h.span (fun i => ((0 : A),b i)) Finset.univ).preimage
-    (ContinuousLinearMap.inl ℝ A B) using 1
-  ext x
-  have eq (t : Fin (Module.finrank ℝ B) → ℝ) :
-      (x,(0:B)) + ∑ i, t i • ((0:A), b i) = (x, ∑ i, t i • b i) := by
-    ext <;> simp [Prod.fst_sum, Prod.snd_sum]
-  simp only [mem_ofPred,mem_preimage,ContinuousLinearMap.inl_apply,eq]
-  constructor
-  · rintro ⟨y,m⟩
-    exact ⟨b.repr y, by simpa only [b.sum_repr] using m⟩
-  · rintro ⟨_,m⟩; exact ⟨_,m⟩
+  -- Allow every translation in B, then restrict to the slice (x, 0).
+  simpa using (h.sweep_subspace ⊤ Module.Finite.fg_top).preimage
+    (ContinuousLinearMap.inl ℝ A B)
 
 open Wind
 
