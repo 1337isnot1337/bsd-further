@@ -233,6 +233,26 @@ theorem nonpos_of_small_rat (x y : ℝ) (h : ∀ r : ℚ, 0 < r → x ≤ r * y)
     simpa using ((Rat.continuous_coe_real.tendsto 0).mul_const y).mono_left nhdsWithin_le_nhds
   exact ge_of_tendsto lim (eventually_mem_nhdsWithin.mono h)
 
+/-- A linear function bounded above on the positive rationals has nonpositive slope. -/
+theorem rat_slope_nonpos (a C : ℝ) (h : ∀ t : ℚ, 0 < t → t * a ≤ C) : a ≤ 0 := by
+  apply nonpos_of_small_rat a C
+  intro r hr
+  have bound := h r⁻¹ (inv_pos.mpr hr)
+  rwa [Rat.cast_inv, inv_mul_le_iff₀ (show 0 < (r : ℝ) by exact_mod_cast hr)] at bound
+
+/-- Test both rays when an affine function is nonnegative on all of ℚ. -/
+theorem rat_slope_zero (a c : ℝ) (h : ∀ r : ℚ, 0 ≤ c + r * a) : a = 0 := by
+  apply le_antisymm
+  · apply rat_slope_nonpos a c
+    intro r _
+    have bound := h (-r)
+    rw [Rat.cast_neg] at bound
+    linear_combination bound
+  · apply neg_nonpos.mp
+    apply rat_slope_nonpos (-a) c
+    intro r _
+    linear_combination h r
+
 theorem concaveTest_of_growth
     (hD : Stable D L)
     (hg : ∀ b x,

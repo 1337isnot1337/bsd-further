@@ -127,24 +127,13 @@ theorem q_mono (h : Pair F L H) (hb : b ∈ F.dom) (hx : x ∈ shifts m u)
   rw [d2_eq_q, sub_q] at i
   linear_combination i/2
 
-omit e pow in
-theorem slope_zero (a c : ℝ) (h : ∀ r : ℚ, 0 ≤ c + r * a) : a = 0 := by
-  rcases lt_trichotomy a 0 with ha | ha | ha
-  · obtain ⟨r, hr⟩ := exists_rat_gt (c / -a)
-    have i := (div_lt_iff₀ (neg_pos.mpr ha)).mp hr
-    linarith [h r]
-  · exact ha
-  · obtain ⟨r, hr⟩ := exists_rat_lt (-c / a)
-    have i := (lt_div_iff₀ ha).mp hr
-    linarith [h r]
-
 /--
 Free increments are step affine: otherwise negative second
 differences could be forced at a large free twist.
 -/
 theorem d2_gain (h : Flat F X) (hb : b ∈ F.dom) (hx : Step (m ∪ u) x) (hy : y.Width u)
     : d2 (fun a => diff (F.cutDeg X) a y) b x x = 0 := by
-  refine slope_zero _ (d2 (F.cutDeg X) b x x) (fun r => ?_)
+  refine rat_slope_zero _ (d2 (F.cutDeg X) b x x) (fun r => ?_)
   have i := e.deg_convex h (e.twist hb (hy.rat_smul r)) hx
   have hb₁ := e.step hb hx
   have hb₂ := e.step hb₁ hx
@@ -211,35 +200,29 @@ private theorem step_poly
     : ∃ A : ℝ, ∀ n : ℚ,
       F.cutDeg X (b + s • (p + n • v).sq)
         = F.cutDeg X (b + s • p.sq) + n * A + (n : ℝ) ^ 2 * s * diff (F.cutDeg X) b v.sq := by
-  let g a := diff (F.cutDeg X) a v.sq
-  have hu := e.upward hp.sq.left
-  have hb₁ := hu hb hs
-  have k := e.along_gain pow h hp.sq.left hv.sq.width
-  have ga : g (b + s • p.sq) = g b + s * diff g b p.sq := k.secant hu hb hb₁
-  have qa : q (F.cutDeg X) (b + s • p.sq) (p.cross v) (p.cross v) = diff g b p.sq := by
-    rw [e.cross_eq pow h hb₁ hp hv]
-    change g _ - g _ = _
-    have gb : g (b + (s + 1) • p.sq) = g b + ((s + 1 : ℚ) : ℝ) * diff g b p.sq :=
-      k.secant hu hb (hu hb (show 0 ≤ s + 1 by positivity))
-    rw [add_smul, one_smul, ← add_assoc, Rat.cast_add, Rat.cast_one] at gb
-    rw [gb, ga]
-    ring
-
-  refine ⟨s * (diff (F.cutDeg X) (b + s • p.sq) (p.cross v) + diff g b p.sq), fun n => ?_⟩
-  have hw
-      : b + s • (p + n • v).sq = (b + s • p.sq) + ((s * n) • p.cross v + (s * n ^ 2) • v.sq) := by
-    rw [QMat.sq_add, QMat.sq_rat_smul, QMat.cross_rat_smul, smul_add, smul_add, smul_smul,
-      smul_smul]
-    abel
-  rw [hw, add_assoc (F.cutDeg X (b + s • p.sq))]
-  rw [← sub_eq_iff_eq_add', ← diff]
-  have hm := e.cross hp hv
-  have f := e.free pow h.lex
-  rw [f.add_shift hb₁ ((shifts m u).smul_mem _ hm) (hv.sq.width.rat_smul _), f.smul hb₁ hv.sq.width,
-    (e.quadratic pow h.lex).on_line hb₁ hm, qa]
-  unfold g at ga ⊢
-  rw [ga]
-  push_cast
+  let z := b + s • p.sq
+  have up := e.upward hp.sq.left
+  have hz : z ∈ F.dom := up hb hs
+  have hx := e.cross hp hv
+  have free := e.free pow h.lex
+  have quad := e.quadratic pow h.lex
+  obtain ⟨A, poly⟩ := free.on_parabola quad hz
+    ((shifts m u).smul_mem s hx) (hv.sq.width.rat_smul s)
+  -- Read the free gain at b by taking the secant from z back to b.
+  have back : z + (-s) • p.sq = b := by simp [z]
+  have gain := (e.along_gain pow h hp.sq.left hv.sq.width).secant up hz
+    (show z + (-s) • p.sq ∈ F.dom by rwa [back])
+  rw [back, Rat.cast_neg] at gain
+  change diff (F.cutDeg X) b v.sq = diff (F.cutDeg X) z v.sq +
+    -(s : ℝ) * (diff (F.cutDeg X) (z + p.sq) v.sq - diff (F.cutDeg X) z v.sq) at gain
+  refine ⟨A, fun n => ?_⟩
+  have step : b + s • (p + n • v).sq =
+      z + (n • s • p.cross v + n ^ 2 • s • v.sq) := by
+    rw [QMat.sq_add, QMat.sq_rat_smul, QMat.cross_rat_smul]
+    unfold z
+    module
+  rw [step, poly, free.smul hz hv.sq.width, quad.smul_self hz hx, e.cross_eq pow h hz hp hv,
+    gain]
   ring
 
 theorem mask_step (h : Flat F X) (hb : b ∈ F.dom) (hx : Step (m ∪ u) x)
@@ -254,7 +237,7 @@ theorem mask_step (h : Flat F X) (hb : b ∈ F.dom) (hx : Step (m ∪ u) x)
     rw [hB, hA, Rat.cast_add]
     ring
   have hz :=
-    slope_zero (B - 2 * A) C
+    rat_slope_zero (B - 2 * A) C
       (fun n => (hd n) ▸ e.deg_convex h hb ((hp.add_union (hv.smul n)).sq.smul hs.le))
   rw [HMat.onSet_rat_smul, HMat.onSet_sq, hp.cols_split hv e.disjoint]
   simpa [w, hz] using hd 1
