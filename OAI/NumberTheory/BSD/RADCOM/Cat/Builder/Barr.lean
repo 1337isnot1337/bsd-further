@@ -115,39 +115,29 @@ theorem patch
         ∀ k (e : s.Edge a.j k), Q (a.child e) (s.restrictData v e))
     : ∃ x : ∀ a, s.DataAt X a, ∀ᶠ a in s.denseFilter, Q a (x a) ∧ s.Compat x a := by
   classical
-  let fixAt (a) (v) :=
-    if Q a v then
-      v
-    else if h : ∃ v, Q a v then
-      h.choose
+  -- Choose a solution wherever one exists. Keep the restriction of the parent
+  -- whenever it already solves the problem at the child.
+  let D (a : s.Node) := {v : s.DataAt X a // (∃ w, Q a w) → Q a v}
+  let pick (a : s.Node) : D a :=
+    ⟨Classical.epsilon (Q a), fun h => Classical.epsilon_spec h⟩
+  let step (a : s.Node) (k) (e : s.Edge a.j k) (v : D a) : D (a.child e) :=
+    if h : Q (a.child e) (s.restrictData v.val e) then
+      ⟨_, fun _ => h⟩
     else
-      v
-  have spec a v (h : ∃ v, Q a v) : Q a (fixAt a v) := by
-    dsimp only [fixAt]
-    rw [dite_eq_left h]
-    split
-    · assumption
-    · exact h.choose_spec
-  obtain ⟨x, xroot, xstep⟩ :=
-    s.section_rec (s.DataAt X) (fun _ => fixAt _ 0) (fun _ _ e v => fixAt _ (s.restrictData v e))
-  have xp a (h : ∃ v, Q a v) : Q a (x a) := by
-    rcases a with ⟨j, p⟩
-    cases p with
-    | root => rw [xroot]; exact spec _ _ h
-    | step p e =>
-      change Q _ (x ((Node.mk _ p).child e))
-      rw [xstep]
-      exact spec _ _ h
-  refine ⟨x, s.eventually_denseFilter.mpr fun a => ?_⟩
+      pick (a.child e)
+  obtain ⟨d, _, child⟩ := s.section_rec D (fun _ => pick _) step
+  refine ⟨fun a => (d a).val, s.eventually_denseFilter.mpr fun a => ?_⟩
   obtain ⟨a', haa, H⟩ := s.eventually_denseFilter.mp persists a
-  obtain ⟨b, hb, v, hv⟩ := exists_loc a'
-  have pk : ∀ c ≥ b, Q c (x c) := by
-    refine Node.induction (xp b ⟨v, hv⟩) fun c hc ih k e => ?_
-    exact xp _ ⟨_, H _ (hb.trans hc) _ ih k e⟩
-  refine ⟨b, haa.trans hb, fun c hc => ⟨pk c hc, fun k e => ?_⟩⟩
-  rw [xstep]
-  dsimp only [fixAt]
-  rw [ite_eq_left (H c (hb.trans hc) _ (pk c hc) k e)]
+  obtain ⟨b, hb, sol⟩ := exists_loc a'
+  -- At b and all its extensions the chosen values solve Q and restrict compatibly.
+  have solves : ∀ c ≥ b, Q c (d c).val := by
+    refine Node.induction ((d b).property sol) fun c hc ih k e => ?_
+    exact (d (c.child e)).property ⟨_, H c (hb.trans hc) _ ih k e⟩
+  refine ⟨b, haa.trans hb, fun c hc => ⟨solves c hc, fun k e => ?_⟩⟩
+  change (d (c.child e)).val = s.restrictData (d c).val e
+  rw [child]
+  dsimp only [step]
+  rw [dite_eq_left (H c (hb.trans hc) _ (solves c hc) k e)]
 
 variable {A B : O}
 
