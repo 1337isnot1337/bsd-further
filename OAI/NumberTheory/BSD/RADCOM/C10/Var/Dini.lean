@@ -22,6 +22,13 @@ variable {f g : ℝ → ℝ} {t c d a : ℝ}
 lemma mono (hf : Upper f t c) (h : c ≤ d) : Upper f t d :=
   fun b hb => hf b (h.trans_lt hb)
 
+lemma of_deriv (hf : HasDerivWithinAt (fun x => f (t + x)) c (Ici 0) 0) : Upper f t c := by
+  intro b hb
+  filter_upwards [((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).mp
+    hf.Ioi_of_Ici).eventually_lt_const hb, self_mem_nhdsWithin] with x h (hx : 0 < x)
+  rw [slope_def_field, sub_zero, add_zero, div_lt_iff₀' hx] at h
+  exact h.le
+
 /-- Use a bound at zero for a shifted function. -/
 lemma shift (hf : Upper f 0 c) (he : ∀ x, 0 ≤ x → f x = g (t + x)) :
     Upper g t c := by
@@ -49,14 +56,14 @@ lemma slope (hf : Upper f t c) {b} (hb : c < b) :
   exact ((div_le_iff₀' hh).mpr hle).trans_lt h'b
 
 lemma segment (ht : 0 ≤ t) (hf : ContinuousOn f (Icc 0 t))
-    (h : ∀ x ∈ Icc 0 t, Upper f x c) :
+    (h : ∀ x ∈ Ico 0 t, Upper f x c) :
     f t - f 0 ≤ t*c := by
   suffices h : f t ≤ f 0 + t*c by linarith
   refine image_le_of_liminf_slope_right_le_deriv_boundary (B := fun x => f 0 + x*c)
     (B' := fun _ => c) hf (by simp) (by fun_prop) ?_ ?_ (right_mem_Icc.mpr ht)
   · exact fun x _ => HasDerivAt.hasDerivWithinAt
       (by simpa using ((hasDerivAt_id' x).mul_const c).const_add (f 0))
-  · exact fun x hx _ hr => ((h x (Ico_subset_Icc_self hx)).slope hr).frequently
+  · exact fun x hx _ hr => ((h x hx).slope hr).frequently
 
 end Upper
 
@@ -80,9 +87,9 @@ lemma secant (h : Decay b k w f g) (hw : ∀ j, 0 ≤ w j) {t} (ht : 0 ≤ t) :
     f t - f 0 ≤ t * (b - min (k * f 0) (k * f t) + ∑ j, w j * (f 0 - g j t)) := by
   refine Upper.segment ht (h.cont.mono Icc_subset_Ici_self) fun x hx => (h.upper x hx.1).mono ?_
   have hx0 := h.anti self_mem_Ici hx.1 hx.1
-  have hxt := h.anti hx.1 ht hx.2
+  have hxt := h.anti hx.1 ht hx.2.le
   refine add_le_add (sub_le_sub_left ?_ _) (Finset.sum_le_sum fun j _ =>
-    mul_le_mul_of_nonneg_left (sub_le_sub hx0 (h.aux j hx.1 ht hx.2)) (hw j))
+    mul_le_mul_of_nonneg_left (sub_le_sub hx0 (h.aux j hx.1 ht hx.2.le)) (hw j))
   rcases le_total k 0 with hk|hk
   exacts [(min_le_left ..).trans (mul_le_mul_of_nonpos_left hx0 hk),
     (min_le_right ..).trans (mul_le_mul_of_nonneg_left hxt hk)]

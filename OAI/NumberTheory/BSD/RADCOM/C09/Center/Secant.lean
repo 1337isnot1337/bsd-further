@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LiftProbe
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
+import OAI.NumberTheory.BSD.RADCOM.C10.Var.Dini
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
@@ -26,26 +27,15 @@ lemma segment {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h : ∀ u ∈ Icc 0 s, (fun _ => c) ≤ᵃ[𝓝[≠] (0:ℝ)] fun t =>
       (f (D + u • H + t • H) - f (D + u • H)) / t) :
     s * c ≤ f (D + s • H) - f D := by
-  rcases hs.eq_or_lt with e|hs
-  · simp [← e]
-  rw [← le_div_iff₀' hs]
-  by_contra! hn
-  obtain ⟨b,hb,hbc⟩ := exists_between hn
-  let g u := f (D + u • H) - u*b
-  have hg : Continuous g := by unfold g; fun_prop
-  obtain ⟨u,hu,hm⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr hs.le) hg.continuousOn
-  have hus : u < s := by
-    apply hu.2.lt_of_ne; rintro rfl
-    have h0 := hm (left_mem_Icc.mpr hs.le)
-    simp [g] at h0
-    linarith [(div_lt_iff₀ hs).mp hb]
-  obtain ⟨t, ht, hm'⟩ := ((eventually_mem_set.mpr
-    (Ioo_mem_nhdsGT (sub_pos.mpr hus))).and
-      (((h u hu).eventually_gt hbc).filter_mono (nhdsGT_le_nhdsNE _))).exists
-  have hi : u+t ∈ Icc 0 s := ⟨add_nonneg hu.1 ht.1.le, by linarith [ht.2]⟩
-  have hf' : g (u+t) ≤ g u := hm hi
-  simp only [g, add_smul, ← add_assoc] at hf'
-  linarith only [hf', (lt_div_iff₀ ht.1).mp hm']
+  have := C10.Walk.Upper.segment (f := fun u => -f (D + u • H)) (c := -c) hs (by fun_prop)
+    fun u hu b hb => by
+      filter_upwards [Filter.Eventually.filter_mono (nhdsGT_le_nhdsNE _)
+        (h u (Ico_subset_Icc_self hu) (b + c) (by linarith)),
+        self_mem_nhdsWithin] with t hc (ht : 0 < t)
+      rw [add_smul, ← add_assoc]
+      linarith [(le_div_iff₀ (a := -b) ht).mp (by linarith)]
+  simp only [zero_smul, add_zero] at this
+  linarith
 
 variable {ι : Type}
 
