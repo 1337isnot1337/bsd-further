@@ -65,7 +65,7 @@ theorem redeem_size (hi : k ≤ P.s.T^30) (size : pad.size ≤ P.s.T^40) :
     (s.redeem r k pad on).coupons.size ≤ P.s.T^50 := by
   change (manifest r k pad).size ≤ _
   rw [manifest,SlotList.size_deck]
-  pay [hi,size,r.sale_size]
+  pay [hi, size, r.sale_size]
 
 /-- Individual reference face value. -/
 def appraisal (x : State W) (j : LotItem B) :=
@@ -103,8 +103,8 @@ theorem Near.redeem (n : s.Near x) (hi : k ≤ P.s.T^30)
       (b.coupons.size * P.s.dust + b.ticket.src.vol / (P.s.G : ℝ)^64) :=
     x.sound.batch _ (coupons r k l on) _ ((s.frame rep active size).has n)
   rw [rep.vol] at price
-  have e : b.coupons.size * P.s.dust + l.size * (1 / (P.s.T : ℝ)^400) ≤ 1 := by pay [len, small]
-  exact ⟨b,rep,len,by linarith only [price, n.appraise_all r k l on, e]⟩
+  have e : b.coupons.size * P.s.dust + l.size * (1 / (P.s.T : ℝ) ^ 400) ≤ 1 := by pay [len, small]
+  exact ⟨b, rep, len, by linarith only [price, n.appraise_all r k l on, e]⟩
 
 end Seal
 end OAI.NumberTheory.EllipticRank.Inv.Palette

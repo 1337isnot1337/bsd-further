@@ -111,7 +111,7 @@ theorem Near.collect (n : s.Near x) (gap : s.base.w.Gap 0 x.w)
   change y.pot ≤ x.pot - (b.on a).claim x.w + b.coupons.size / _ at pot
   have low := s.minimum (x := y) (by rwa [e])
   have nn : 0 ≤ a.slots.total toll := Lot.bill_nn _
-  have t : b.coupons.size / (P.s.T : ℝ)^300 ≤ 1 := by pay [size]
+  have t : b.coupons.size / (P.s.T : ℝ) ^ 300 ≤ 1 := by pay [size]
   unfold State.equity at le
   linarith only [b.recover x.sound a (free.available n f) few, pot, low, t, le, nn]
 

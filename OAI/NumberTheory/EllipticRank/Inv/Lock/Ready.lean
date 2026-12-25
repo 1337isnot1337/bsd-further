@@ -143,7 +143,7 @@ theorem diag (ht : C.Visible t) :
       (by rw [SlotList.size_ofFamily,Fintype.card_fin]; pay [r.deep])
   · change (μ.tag t).rate + P.s.G * ((μ.tag t).err + P.s.fee t.shape.vol) ≤ _
     have e : P.s.G * ((μ.tag t).err + P.s.fee t.shape.vol) ≤
-        t.shape.vol / (P.s.G : ℝ)^60 + 1 / (P.s.T : ℝ)^400 := by
+        t.shape.vol / (P.s.G : ℝ) ^ 60 + 1 / (P.s.T : ℝ) ^ 400 := by
       pay [r.err ht, t.shape.vol_nonneg]
     linarith only [e]
 

@@ -32,7 +32,7 @@ theorem Execution.delta {K I : Shape P.g} {a b : Bundle P.W (K.prod I)}
   unfold Wallet.delta risk
   rw [wr_one,we_one,wr_prod,we_prod]
   have g : (0 : ℝ) ≤ P.s.G := Nat.cast_nonneg _
-  have c : 12 * (P.s.G : ℝ) + 10 ≤ (P.s.G : ℝ)^2 := by pay
+  have c : 12 * (P.s.G : ℝ) + 10 ≤ (P.s.G : ℝ) ^ 2 := by pay
   have f : 0 ≤ P.s.fee (K.prod I).vol := by pay [(K.prod I).vol_nonneg]
   have n : 0 ≤ we a + we b + we k + we i :=
     add_nonneg (add_nonneg (add_nonneg (we_nn a) (we_nn b)) (we_nn k)) (we_nn i)

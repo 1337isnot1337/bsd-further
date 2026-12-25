@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.EllipticRank.Inv.Palette
 open Lean Elab Tactic Meta OAI.NumberTheory.RankCircuits.Cash
 open Lean.Parser.Tactic
 
-/-- `pay [h,...]` proves an inequality from the facts `h,...` and the scale chain
+/-- `pay [h, ...]` proves an inequality from the facts `h, ...` and the scale chain
 `P.s.sizes`, unfolding `dust`, `fee`, `slack` and `disc`. It compares magnitudes and
 falls back on `lcash`. As with `mcash only`, it does not gather facts from ambient locals
 unless written `pay * ...`. The local variable `P` must be named literally. -/

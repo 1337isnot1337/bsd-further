@@ -131,7 +131,7 @@ theorem Route.card (p : r.Route a b s f i) :
     · rw [slow rfl]; simp
       pay [ih,r.unload_card false]
     · simp
-      pay [ih,r.unload_card true,k.zero_le]
+      pay [ih, r.unload_card true, k.zero_le]
 
 end Book.Play
 end OAI.NumberTheory.EllipticRank.Inv.Palette

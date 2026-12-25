@@ -68,7 +68,7 @@ theorem noise_bound (b : Box P ι) : (noise b).card ≤ P.s.T ^ 8 := by
 theorem ray_bound {m} (h : m ≤ w.k) :
     (m • w.ray).card ≤ P.s.T ^ 33 := by
   rw [Multiset.card_nsmul]
-  pay [h.trans w.hi,w.size]
+  pay [h.trans w.hi, w.size]
 
 /-- Resulting background (warm-up) bag. -/
 def back (t : w.Spin) : Multiset ι := noise t.2 + t.1.val • w.ray
@@ -182,7 +182,7 @@ theorem batch :
   have k : (0 : ℝ) ≤ w.k := Nat.cast_nonneg _
   have t := abs_le.mp w.telescope
   have a := abs_le.mp (w.additive w.size)
-  have e : w.k * (2 / (P.s.T : ℝ)^3) + 2 * (P.s.T : ℝ)^9 ≤ w.k / (P.s.T : ℝ)^2 := by pay [w.lo]
+  have e : w.k * (2 / (P.s.T : ℝ) ^ 3) + 2 * (P.s.T : ℝ) ^ 9 ≤ w.k / (P.s.T : ℝ) ^ 2 := by pay [w.lo]
   rw [abs_le]
   constructor <;> linarith only [t.1, t.2, mul_le_mul_of_nonneg_left a.1 k,
     mul_le_mul_of_nonneg_left a.2 k, e]

@@ -131,8 +131,8 @@ theorem cut {f} (hf : B.Knows f) : Cut p f := by
     pay [ir,ei]
   · change |(s.mask.tag f.k).rate - _| ≤ _ at kr
     change |(s.mask.tag f.i).rate - _| ≤ _ at ir
-    have t : 1 / (P.s.T : ℝ)^500 ≤ 1 / (P.s.T : ℝ)^400 := by pay
-    have u : 5 * (1 / (P.s.T : ℝ)^400) ≤ (P.s.M : ℝ)⁻¹ := by pay
+    have t : 1 / (P.s.T : ℝ) ^ 500 ≤ 1 / (P.s.T : ℝ) ^ 400 := by pay
+    have u : 5 * (1 / (P.s.T : ℝ) ^ 400) ≤ (P.s.M : ℝ)⁻¹ := by pay
     rw [abs_le] at en ek ei kr ir ⊢
     constructor <;> linarith only [en.1, en.2, ek.1, ek.2, ei.1, ei.2, kr.1, kr.2, ir.1, ir.2, t, u]
   · rw [e.minusK]
@@ -162,7 +162,7 @@ theorem upper (c : Ctx P.C.tokens.Sym) (small : B.Small c.toSlotList)
   have m := (le_abs_self _).trans ((abs_mul (r i) _).trans_le
     ((mul_le_of_le_one_left (abs_nonneg _) (h i)).trans
       ((abs_sub_comm ..).trans_le (e.rate_err n _ (small.fits i)))))
-  have t : 2 * (1 / (P.s.T : ℝ)^500) ≤ 1 / (P.s.T : ℝ)^400 := by pay
+  have t : 2 * (1 / (P.s.T : ℝ) ^ 500) ≤ 1 / (P.s.T : ℝ) ^ 400 := by pay
   linarith only [m, n.ready.slot_err _ (small.fits i), t]
 
 end Aligned

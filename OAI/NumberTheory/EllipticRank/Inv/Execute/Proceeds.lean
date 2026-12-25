@@ -53,9 +53,9 @@ theorem Aligned.sale (e : s.Aligned x p) (n : s.Near x) (j : B.Sale) :
     2 * P.s.L * j.d.ask P.C.offer p j.x - j.d.S) / (1+P.s.disc) ≤ _
   rw [e.ask _ _ j.small_ask]
   have c : 0 < 1 + P.s.disc := by pay
-  have d : 0 ≤ 1 / (P.s.T : ℝ)^300 * P.s.disc := by pay
+  have d : 0 ≤ 1 / (P.s.T : ℝ) ^ 300 * P.s.disc := by pay
   have t : P.s.L * (j.x.l.total p.rkey - wr (s.mask.portfolio j.x) + we (s.mask.portfolio j.x)) ≤
-      1 / (P.s.T : ℝ)^300 := by
+      1 / (P.s.T : ℝ) ^ 300 := by
     pay [e.wr_err n _ j.small, n.we_small _ j.small]
   rw [div_add' _ _ _ c.ne', div_le_div_iff_of_pos_right c]
   linarith only [d, t]

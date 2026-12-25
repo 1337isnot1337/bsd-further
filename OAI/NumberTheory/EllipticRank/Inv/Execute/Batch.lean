@@ -77,7 +77,7 @@ theorem rack_fee :
 theorem rack_size (hi : k ≤ P.s.T^30) (sz : pad.size ≤ P.s.T^40) :
     (rack r fast k pad).size ≤ P.s.T^50 := by
   rw [rack,SlotList.size_deck]
-  pay [hi,sz,r.job_size fast]
+  pay [hi, sz, r.job_size fast]
 
 /-- Batch net-risk bound with reset charges (zero for fast), plus slack. -/
 theorem batch_cover (hi : k ≤ P.s.T^30)

@@ -93,8 +93,8 @@ theorem stock (c : P.Cargo) (on : B.On c) (size : c.card ≤ P.s.T^40) :
     conv_rhs => simp only [SlotList.total]
     change _ ≤ ∑ j, s.base.w.delta (a j) (s.port (l.slot j)) at d
     have m := mul_le_mul_of_nonneg_left d (show 0 ≤ P.s.L by pay)
-    have t : Fintype.card l.I * (1 * ((P.s.T : ℝ)^300)⁻¹) ≤ 1 / (P.s.T : ℝ)^200 := by pay [count]
-    rw [Nat.cast_zero, zero_mul, sub_zero, div_eq_mul_inv _ ((P.s.G : ℝ)^57)]
+    have t : Fintype.card l.I * (1 * ((P.s.T : ℝ) ^ 300)⁻¹) ≤ 1 / (P.s.T : ℝ) ^ 200 := by pay [count]
+    rw [Nat.cast_zero, zero_mul, sub_zero, div_eq_mul_inv _ ((P.s.G : ℝ) ^ 57)]
     linarith only [m, c, t]
 
 end Seal

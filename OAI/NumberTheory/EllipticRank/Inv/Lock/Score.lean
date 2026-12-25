@@ -30,7 +30,7 @@ theorem settle (x : State W) {d : ℝ} (hd : 0 ≤ d) (f : State W → ℝ)
     | zero => exact ⟨x,x.below_refl.mono (by pay),by pay⟩
     | succ n ih =>
       obtain ⟨y,c,u⟩ := ih (by omega)
-      obtain ⟨z,c',u'⟩ := bad y (c.mono (by pay [hn,hd]))
+      obtain ⟨z, c', u'⟩ := bad y (c.mono (by pay [hn, hd]))
       exact ⟨z,(c.trans c').mono (by pay), by pay [u,u']⟩
   obtain ⟨y,c,u⟩ := loop _ le_rfl
   pay [bd x (x.below_refl.mono hd),bd y (c.mono (by pay [hd])),u]

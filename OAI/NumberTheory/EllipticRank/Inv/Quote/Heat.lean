@@ -99,7 +99,7 @@ theorem hot_batch (v) :
   · subst v
     have h := (n.hot_pre r).aligned.fare n (r.k • (r.row none).bag)
       (by rw [Multiset.card_nsmul,SlotList.card_bag]
-          pay [r.size none,r.hi])
+          pay [r.size none, r.hi])
     rw [Multiset.map_nsmul,Multiset.sum_nsmul,← SlotList.total_bag,nsmul_eq_mul] at h
     rw [abs_sub_comm]
     exact h.trans (by pay [r.lo])

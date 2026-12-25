@@ -41,7 +41,7 @@ def weight (P : Palette) (i : ℕ) := P.s.L - i * (P.s.l : ℝ)^2
 theorem weight_le (P : Palette) (i) : P.weight i ≤ P.s.L := by unfold weight; pay
 
 theorem weight_low {i} (le : i ≤ P.s.l^2) : P.s.L / (1 + P.s.disc) ≤ P.weight i := by
-  have e : i * (P.s.l : ℝ)^2 * (1 + P.s.disc) ≤ P.s.L * P.s.disc := by pay [le]
+  have e : i * (P.s.l : ℝ) ^ 2 * (1 + P.s.disc) ≤ P.s.L * P.s.disc := by pay [le]
   rw [weight, div_le_iff₀ (by pay)]
   linarith only [e]
 
