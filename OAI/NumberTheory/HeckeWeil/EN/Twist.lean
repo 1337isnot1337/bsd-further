@@ -23,12 +23,20 @@ lemma incoming_diff (x : G A) (f : Value A B) (y : G B) (z : G C) (g : Value C A
     disp z (h.pair g) (diff x f y) ≤ disp z g x +
       disp (z ⊗ₑ x) (fun i p => h i p.1 + f i (p.2 + g i p.1) - f i p.2) y := by
   let k : Value (C ×ₑ A) B := fun i p => h i p.1 + f i (p.2 + g i p.1) - f i p.2
-  have d := Trip.assoc ≫ₑ (Trip.act (Gate.difference f) (x ⊗ₑ y)).right z
-  apply (d.symm ≫ₑ Trip.shear _ k _ ≫ₑ (Trip.shear z g x).left _ ≫ₑ d).finish
-  · dsimp [k]; exact le_of_eq (by ring)
-  · apply Gate.ext
+  let d := (Gate.assoc C A B).trans ((Gate.refl C).prod (Gate.difference f))
+  let move := (Gate.shear g).prod (Gate.refl B)
+  -- In the original coordinates we add the carry before moving the A label.
+  have e : ((Gate.shear k).trans move).trans d = d.trans (Gate.shear (h.pair g)) := by
+    apply Gate.ext
     intro i p
-    ext <;> simp [k, -Equiv.addRight_add]; abel
+    ext <;> simp [d, move, k, -Equiv.addRight_add]
+    abel
+  have hd : d.act ((z ⊗ₑ x) ⊗ₑ y) = z ⊗ₑ diff x f y := by simp [d, diff]
+  rw [disp, ← Gate.disp_congr _ _ d _ e _ hd]
+  apply (Gate.disp_trans ..).trans
+  unfold move
+  rw [Gate.disp_prod_left, add_comm]
+  exact le_rfl
 
 variable [EA G] {f : Value A B} (hf : Quasi f)
 include hf

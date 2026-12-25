@@ -24,15 +24,18 @@ variable {s : Scale} {G : Geo s} {A B C : Reg s}
 
 lemma antisymm {x y : G A} (h : Emit x (Value.id _) y) (k : Emit y (Value.id _) x) :
     x = y := by
-  have e : (((Gate.swap A A).trans ((negGate A).prod (Gate.refl A)))).act
-      (x ⊗ₑ y) = x ⊗ₑ y := by
-    apply (h.trip ≫ₑ .swap ≫ₑ k.trip.symm ≫ₑ .swap ≫ₑ h.trip).close
-    · norm_num
-    · apply Gate.ext
-      intro i p
-      ext <;> simp [-Equiv.addRight_add]
-  rw [Gate.act_trans, Gate.act_swap, Gate.act_prod, Gate.act_refl, tensor_inj] at e
-  exact e.2
+  -- The two emissions fix the three shears giving the signed swap (a,b) ↦ (-b,a).
+  let shear := Gate.shear (Value.id A)
+  have e : (Gate.swap A A).trans ((negGate A).prod (Gate.refl A)) =
+      ((shear.trans (.swap A A)).trans (Gate.difference (Value.id A))).trans shear := by
+    apply Gate.ext
+    intro i p
+    ext <;> simp [shear, -Equiv.addRight_add]
+  have fixed := congrArg (fun g => g.act (x ⊗ₑ y)) e
+  unfold Emit at h
+  simp only [Gate.act_trans, Gate.act_swap, Gate.act_prod, Gate.act_refl, shear,
+    h, difference_emit k, tensor_inj] at fixed
+  exact fixed.2
 
 /-- Additivity. -/
 def Linear (f : Value A B) := ∀ i x y, f i (x + y) = f i x + f i y
