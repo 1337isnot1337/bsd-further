@@ -220,48 +220,31 @@ theorem ent_triangular (z : Deck F (A × B))
   rw [map_mk, map_mk, add_mk, ent_mk, ent_mk, ent_mk]
   simpa [Function.comp_def, Prod.add_def] using c.ent_triangular c' f (Prod.fst ∘ g) (Prod.snd ∘ g)
 
-private theorem ent_shear (z : Deck F (A × B)) (f : A →+ B)
-    : z.ent ≤ (z.map (.fst ..)).ent + (z.map (.snd .. - f.comp (.fst ..))).ent := by
-  let g : A × B →+ A × B := (AddMonoidHom.fst ..).prod (AddMonoidHom.snd .. - f.comp (.fst ..))
-  have inj : Function.Injective g := by
-    rintro ⟨a, b⟩ ⟨c, d⟩ h
-    change (a, b - f a) = (c, d - f c) at h
-    obtain ⟨rfl, h⟩ := Prod.mk.inj h
-    simp_all
-  nth_rw 1 [← z.ent_map_eq inj]
-  have l := (z.map g).ent_fst_snd
-  rw [map_map, map_map] at l
-  exact l
-
 /--
 Key mixed Ruzsa inequality, entropy of independent sum.
 No fullness or grading.
 -/
 theorem ruzsa_map (x z : Deck F A) (b : Deck F B) (f : A →+ B)
     : x.ent + (z.map f + b).ent ≤ (x + z).ent + ((x.map f).flip + b).ent := by
-  let i := AddMonoidHom.inl A B
-  let j := AddMonoidHom.inr A B
-  let k := (AddMonoidHom.id A).prod f
-  let r := AddMonoidHom.snd A B - f.comp (.fst ..)
-  let p := z.map k + b.map j
-  have l := (x.ent_triangular p).trans ((x.map i + p).ent_shear f)
-  have s : p.map (.snd ..) = z.map f + b := by
-    unfold p
-    rw [add_map, map_map, map_map]
-    exact congrArg (z.map f + ·) b.map_id
-  have h : (x.map i + p).map (.fst ..) = x + z := by
-    unfold p
-    rw [add_map, add_map, map_map, map_map, map_map]
-    change x.map (.id A) + (z.map (.id A) + b.map 0) = _
-    simp
-  have hr : (x.map i + p).map r = (x.map f).flip + b := by
-    unfold p
-    rw [add_map, add_map, map_map, map_map, map_map]
-    rw [show r.comp i = -f by ext; simp [r, i], show r.comp k = 0 by ext; simp [r, k],
-      show r.comp j = .id B by ext; simp [r, j]]
-    rw [map_opposite, map_bot, map_id, zero_add]
-  rw [s, h, hr] at l
-  exact l
+  obtain ⟨cx, sx, X, rfl⟩ := x.exists_mk
+  obtain ⟨cz, sz, Z, rfl⟩ := z.exists_mk
+  obtain ⟨cb, sb, Y, rfl⟩ := b.exists_mk
+  let c := cz.prod cb
+  let sum (p : (cx.prod c).Ω) := X p.1 + Z p.2.1
+  let diff (p : (cx.prod c).Ω) := -f (X p.1) + Y p.2.2
+  -- The two signals recover f(Z) + Y by adding f(X + Z) to the difference.
+  have recover (p : (cx.prod c).Ω) : f (sum p) + diff p = f (Z p.2.1) + Y p.2.2 := by
+    simp only [sum, diff, map_add]
+    rw [add_add_add_comm, add_neg_cancel, zero_add]
+  rw [ent_mk, map_mk, add_mk, ent_mk]
+  -- Put both marginals on the same product by adjoining their unused factor.
+  rw [← fst cz cb sz sb Z, ← snd cz cb sz sb Y]
+  simp only [flip, map_mk, add_mk, ent_mk]
+  apply (cx.ent_triangular c X (fun p ↦ Z p.1) (fun p ↦ f (Z p.1) + Y p.2)).trans
+  refine le_trans ?_ ((cx.prod c).ent_pair_le sum diff)
+  simpa only [Function.comp_def, recover] using
+    (cx.prod c).ent_comp_le (fun q : A × B ↦ (q.1, f q.1 + q.2)) (fun p ↦ (sum p, diff p))
+
 theorem ent_change (x z : Deck F A) (f : A →+ B)
     : x.ent + (z.map f).ent ≤ (x + z).ent + (x.map f).ent := by
   simpa using ruzsa_map x z 0 f

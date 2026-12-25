@@ -8,7 +8,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Theory
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Density
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Form
-import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.PixelValues
+import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Pixel
+import OAI.NumberTheory.BSD.RADCOM.C06.Euler.CutGram
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 
 /-!
@@ -97,8 +98,10 @@ end Spot
 
 variable [Pen.Laws] [Eul.GramTheory] [VMark.JointTheory] [VMark.PECTheory]
 
-lemma rule : PixelRule x.F b.Y.g x.X x.l x.r :=
-  x.form.pixel.rule x.form.fine b.tests.good_g
+omit [Eul.GramTheory] in
+lemma gram_eq :
+    x.H a = (x.Q b.g).gram b.Y.g Ob.rk a - (x.Q b.f).gram b.Y.g Ob.rk a :=
+  x.form.pixel.gram_quot b.tests.good_g x.form.fine a
 
 namespace Spot
 
@@ -106,8 +109,15 @@ variable {x} (ha : x.Spot a)
 include ha
 
 lemma diag (hi : i ∈ x.axes) :
-    (x.H a).diagonal i = x.rank (a + HMat.diagId {i}) - x.rank a :=
-  x.rule.diagonal ha.mem (x.form.supp.symm ▸ hi)
+    (x.H a).diagonal i = x.rank (a + HMat.diagId {i}) - x.rank a := by
+  -- Take the rank increment on the same two quotients as in the cross term.
+  have hi' : i ∈ x.F.supp := x.form.supp.symm ▸ hi
+  have diagQ {h} (hh : h ≤ b.B.profile) :
+      ((x.Q h).gram b.Y.g Ob.rk a).diagonal i =
+        ((x.Q h).obj (a + HMat.diagId {i})).rk - ((x.Q h).obj a).rk :=
+    b.tests.good_g.diagonal_gram (x.form.fine.fine_quot (x.event hh).flat_sup) ha.mem hi'
+  rw [x.gram_eq, HMat.diagonal_sub, diagQ b.le_top, diagQ b.below,
+    (ha.step hi).rank_eq, ha.rank_eq, sub_sub_sub_comm]
 
 lemma left (p : x.Pair i j) :
     (x.H a).diagonal i = ∫ z in b.region, x.dens i j a z * z.1.R ∂b.m := by
@@ -121,20 +131,10 @@ lemma right (p : x.Pair i j) :
     p.dens_step (Or.inr rfl)]
   simp [HMat.diagonal_diagId,p.ne,add_mul]
 
-lemma gram_eq :
-    x.H a = (x.Q b.g).gram b.Y.g Ob.rk a - (x.Q b.f).gram b.Y.g Ob.rk a := by
-  change _ = (x.F.quot (x.X ⊔ x.r)).gram b.Y.g Ob.rk a -
-    (x.F.quot (x.X ⊔ x.l)).gram b.Y.g Ob.rk a
-  rw [sup_comm x.X, sup_comm x.X]
-  apply x.rule.quotient ha.mem
-  · rw [sup_comm]
-    exact (x.event b.below).flat_sup
-  · rw [sup_comm]
-    exact (x.event b.le_top).flat_sup
-
 variable (p : x.Pair i j) (hz : x.z = {j}) (hp : x.p = .one i j) (hm : j % 8 = 0)
 include p hz hp hm
 
+omit [Eul.GramTheory] in
 lemma cross :
     x.H a i j = ∫ z in b.region, x.dens i j a z • z.1.s ∂b.m := by
   have cal : PhaseV.CalPair b.y b.B i j b.e b.L a := {
@@ -159,7 +159,7 @@ lemma cross :
     intro z _
     dsimp only
     rw [p.dens_one hz (by rw [hp]; rfl), mul_smul]
-  rw [ha.gram_eq, HMat.mat_sub,QMat.sub_apply, eq b.le_top, eq b.below]
+  rw [x.gram_eq, HMat.mat_sub,QMat.sub_apply, eq b.le_top, eq b.below]
   exact b.diff ((ha.continuous_dens i j).smul (by fun_prop))
 
 lemma unary {q ε} (h : b.Close q ε) :
@@ -194,7 +194,7 @@ public theorem cell [Coh.MarkerAPI] [Coh.HJetAPI] {r s : ℚ} {q ε}
   obtain ⟨u, hz, hp, S, c, D, e, w, comp, hw, rfl, hw'⟩ := exists_comparesTo p ha off
   have pu : u.Pair i j := ⟨by simp [hp], by simp [hp]⟩
   have hsupp := u.form.supp
-  exact u.rule.compare comp x.form.fine x.form.pixel hw
+  exact u.form.pixel.compare_deficit b.tests.good_g u.form.fine comp x.form.fine x.form.pixel hw
     (hsupp.symm ▸ pu.i_mem) (hsupp.symm ▸ pu.j_mem) (hw'.unary pu hz hp hm close)
 
 end Target

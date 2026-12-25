@@ -42,10 +42,6 @@ variable {I : Obj}
     {S : Space} [∀ i, Law (α i) S] {T : Space} [∀ i, Law (β i) T]
     {U : RSpace} [∀ i, RLaw (α i) U] {V : RSpace} [∀ i, RLaw (β i) V]
 
-theorem TokenRack.legal_get (a : TokenRack α) : Legal a.get := by
-  legal_intro P r hr t ht
-  exact plot_iff_legal.mpr (a.rich _ _ hr.internal ht.internal).legal
-
 @[rich_reduce] def SendsRich (f : ∀ i, α i → β i) :=
   ∀ (J : Obj.{3}) (r : J → I), IsInternal r → ∀ x : ∀ j, α (r j), Richly x →
     Richly (fun j => f (r j) (x j))

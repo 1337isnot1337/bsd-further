@@ -83,25 +83,22 @@ theorem ink_shift (i : ℕ) : S.InkRel K (S.D ^ (i + 2)) (S.D ^ i) := by
   rw [show S.D ^ (i + 2) = S.D ^ (i + m q) by
     rw [← n_add_two, add_comm (n q), ← add_assoc, pow_add _ (i + 2), S.D_pow, mul_one]]
   refine (S.ink_pair K _).trans (InkRel.trans ?_ (S.ink_pair K _).symm)
-  obtain ⟨s, e⟩ := S.B_pow
-  rw [pow_add, e]
+  rw [pow_add, S.B_pow]
   exact S.ink_scale K ..
 
 omit [CharZero K] [IsAlgClosed K] in
 theorem det_B : ∃ s, det S.B = S.a * s ^ 2 := by
   obtain ⟨i, h⟩ := S.a_bij.2 (det S.B)
   dsimp only at h
-  rcases Nat.even_or_odd i.val with ⟨j, e⟩ | ⟨j, e⟩
-  · obtain ⟨r, t, f⟩ := S.det_twist S.a
-    let x := (S.a ^ j) ^ r * t
-    have p : det S.B = (S.a ^ j) ^ 2 := by rw [← h, e, pow_add, pow_two]
-    have a : S.a = x ^ 2 := by
-      calc
-        _ = _ := f
-        _ = x ^ 2 := by rw [p]; dsimp [x]; rw [mul_pow, pow_right_comm _ 2 r]
-    refine ⟨x⁻¹ * S.a ^ j, ?_⟩
-    rw [mul_pow, inv_pow, ← a, mul_inv_cancel_left, p]
-  · exact ⟨S.a ^ j, by rw [← h, e, pow_succ', mul_comm 2 j, pow_mul]⟩
+  rcases Nat.even_or_odd i.val with even | ⟨j, e⟩
+  · -- If the determinant is a square, so is every power of this generator.
+    have hd : IsSquare (det S.B) := h ▸ even.isSquare_pow S.a
+    obtain ⟨r, hr⟩ := (generator_bij S.orderOf_det_B).2 S.a
+    have ha : IsSquare S.a := hr ▸ hd.pow r.val
+    obtain ⟨s, hs⟩ := (hd.div ha).exists_sq
+    exact ⟨s, by rw [← hs, mul_div_cancel]⟩
+  · refine ⟨S.a ^ j, ?_⟩
+    rw [← h, e, pow_succ', mul_comm 2 j, pow_mul]
 
 theorem ink_diag (a s : (k q)ˣ) : S.InkRel K (diagA a) (diagA (a * s ^ 2)) := by
   obtain ⟨i, rfl⟩ := S.a_bij.2 a
