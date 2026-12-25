@@ -64,12 +64,12 @@ section
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
 
 variable
-   {C : Sheet} [C.Length]
+  {C : Sheet} [C.Length]
   {M : Meter W} {d : State W P E} {r : Rep M.Q C} (hd : d.Valid 1) (free : Free (d.play M) r)
 
 include hd in
 theorem Pads.ranks {k : Deck C W P} (hk : Pads d r k) : k.Ranks := by
-   intro S s A hA
+  intro S s A hA
   rw [(hk (offset_width hA)).rk, hd.rk hA, one_mul]
 
 include hd free
