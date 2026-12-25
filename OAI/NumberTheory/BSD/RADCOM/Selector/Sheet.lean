@@ -124,10 +124,15 @@ theorem cut_finset (s : Finset α) :
     P.cut ↑s = s.sup (fun a ↦ P.cut {a}) := by
   simpa only [inf_eq_right.mpr (P.cut_le_full _)] using P.stable_full.inf_finset s
 
-theorem supIndep_cut (s : Finset α) : s.SupIndep (fun a ↦ P.cut {a}) := by
-  intro t _ a _ ha
-  rw [← P.cut_finset]
-  exact P.disjoint_cut (disjoint_singleton_left.mpr ha)
+/-- Cuts of disjoint events are independent: the others all lie in the complement's cut. -/
+theorem supIndep_cut_of_disjoint {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f))
+    (t : Finset ι) : t.SupIndep (fun i ↦ P.cut (f i)) := by
+  intro u _ i _ hi
+  refine (P.disjoint_cut disjoint_compl_right).mono_right (Finset.sup_le fun j hj ↦ ?_)
+  exact P.cut_mono (subset_compl_iff_disjoint_right.mpr (h (ne_of_mem_of_not_mem hj hi)))
+
+theorem supIndep_cut (s : Finset α) : s.SupIndep (fun a ↦ P.cut {a}) :=
+  P.supIndep_cut_of_disjoint (fun _ _ h ↦ disjoint_singleton.mpr h) s
 
 theorem direct [Fintype α] : Direct X (fun a ↦ P.cut {a}) where
   indep := P.supIndep_cut _
