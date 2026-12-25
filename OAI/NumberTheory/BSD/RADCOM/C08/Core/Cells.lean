@@ -4,67 +4,15 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
 
 /-!
-# Small cell induction
+# Frequency oscillation
 
-A convenient proof pattern for profiles: local to global arguments on a measurable
-domain, by decomposing it into finitely many measurable pieces on which a bounded
-function has small oscillation. We provide an elimination form: for proving that
-the domain has a property stable under finite disjoint unions, we may assume that
-the domain has small oscillation. No need to actually work with partitions.
-
-Also: uniform relative oscillation estimates for the frequency `Z.R`.
+Uniform relative oscillation estimates for the frequency `Z.R`.
 -/
 
 public section
 noncomputable section
-open Set Filter MeasureTheory Bornology
+open Set
 namespace OAI.NumberTheory.BSD.RADCOM
-
-/-- Measurable domain induction. -/
-theorem cell_induction
-    {α β : Type*}
-    [MeasurableSpace α] [PseudoMetricSpace β] [MeasurableSpace β] [OpensMeasurableSpace β]
-    {s : Set α} (hs : MeasurableSet s)
-    {f : α → β} (hf : Measurable f) (hb : TotallyBounded (f '' s))
-    {ε : ℝ} (hε : 0 < ε)
-    (P : Set α → Prop)
-    (union : ∀ ⦃a b⦄,
-      a ⊆ s → b ⊆ s → MeasurableSet a → MeasurableSet b → Disjoint a b → P a → P b → P (a ∪ b))
-    (small
-      : ∀ ⦃a⦄, a ⊆ s → MeasurableSet a → (∀ ⦃x⦄, x ∈ a → ∀ ⦃y⦄, y ∈ a → dist (f x) (f y) < ε) → P a)
-    : P s := by
-  obtain ⟨T, hT, h⟩ := Metric.totallyBounded_iff.mp hb (ε / 2) (half_pos hε)
-  suffices ∀ a ⊆ s, MeasurableSet a → (∀ x ∈ a, ∃ t ∈ T, dist (f x) t < ε / 2) → P a by
-    apply this _ le_rfl hs
-    intro x hx
-    obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.mp (h (mem_image_of_mem _ hx))
-    exact ⟨i, hi, hxi⟩
-  clear h
-  induction T, hT using Set.Finite.induction_on with
-  | empty =>
-    intro a ha hma hc
-    apply small ha hma
-    intro x hx
-    obtain ⟨_, ht, _⟩ := hc x hx
-    exact ht.elim
-  | @insert t T _ _ ih =>
-    intro a ha hma hc
-    let U := f ⁻¹' Metric.ball t (ε / 2)
-    have hm : MeasurableSet U := Metric.isOpen_ball.measurableSet.preimage hf
-    have ha₁ : a \ U ⊆ s := sdiff_subset.trans ha
-    have ha₂ : a ∩ U ⊆ s := inter_subset_left.trans ha
-    rw [← sdiff_union_inter a U]
-    apply union ha₁ ha₂ (hma.diff hm) (hma.inter hm) disjoint_sdiff_inter
-    · apply ih _ ha₁ (hma.diff hm)
-      intro x hx
-      obtain ⟨t', rfl | ht, hxt⟩ := hc x hx.1
-      · exact (hx.2 hxt).elim
-      · exact ⟨t', ht, hxt⟩
-    · apply small ha₂ (hma.inter hm)
-      intro x hx y hy
-      exact (dist_triangle_right _ _ t).trans_lt <|
-        (add_lt_add (show dist _ _ < ε / 2 from hx.2) (show dist _ _ < ε / 2 from hy.2)).trans_eq
-          (add_halves ε)
 
 /-- On a short log-shift a bounded thickness need increase only slightly
 to compensate for frequency. -/
