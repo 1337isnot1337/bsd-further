@@ -121,7 +121,7 @@ lemma rare {r s : α → β} (hr : Uniform r) (hs : Uniform s) :
   rw [show (fun a => r a ≠ s a) = (fun a => d a ≠ 0) by simp only [d, ne_eq, sub_eq_zero]]
   have hl : 0 ≤ Real.log (Nat.card β) := Real.log_nonneg (by exact_mod_cast Nat.card_pos (α := β))
   exact fourth (prob_nonneg _) (prob_le_one _) hl (pair.trans (mul_le_mul_of_nonneg_left
-    (info_le_sqrt d 0 (card_range_le_target d)) (by norm_num)))
+    (info_le_sqrt d 0) (by norm_num)))
 
 lemma laws [W.Strict] [W.TensorCompat] : Laws B where
   register e := register' e
