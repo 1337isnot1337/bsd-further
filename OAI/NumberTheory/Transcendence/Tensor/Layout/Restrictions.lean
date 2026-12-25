@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import Mathlib.Logic.Function.Const
+
 public import Mathlib.Data.Fintype.BigOperators
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -39,20 +41,33 @@ theorem At.pure {s : S} (h : L.At s T) : L.Pure T := by
   · subst i; exact h x y e
   · rfl
 
-theorem Pure.mul (h : L.Pure T) (k : L.Pure T') : L.Pure (fun x => T x * T' x) := by
+/-- A pure tensor has a factorization that works on every finite superset
+of some finite set of sites, with the same scalar and local factors. -/
+theorem Pure.factor_on_supersets (h : L.Pure T) :
+    ∃ (s : Finset S) (c : K) (f : S → X → K), (∀ i, L.At i (f i)) ∧
+      ∀ t : Finset S, s ⊆ t → ∀ x, T x = c * ∏ i ∈ t, f i x := by
   classical
   obtain ⟨s, c, f, hf, he⟩ := h
-  obtain ⟨t, d, g, hg, he'⟩ := k
-  refine
-    ⟨s ∪ t, c * d, fun i x => (if i ∈ s then f i x else 1) * (if i ∈ t then g i x else 1), ?_, ?_⟩
+  refine ⟨s, c, fun i x => if i ∈ s then f i x else 1, ?_, ?_⟩
   · intro i x y e
     dsimp only
-    rw [hf i x y e, hg i x y e]
+    rw [hf i x y e]
+  · intro t hst x
+    dsimp only
+    rw [Finset.prod_ite_mem, Finset.inter_eq_right.mpr hst]
+    exact he x
+
+theorem Pure.mul (h : L.Pure T) (k : L.Pure T') : L.Pure (fun x => T x * T' x) := by
+  classical
+  obtain ⟨s, c, f, hf, he⟩ := h.factor_on_supersets
+  obtain ⟨t, d, g, hg, he'⟩ := k.factor_on_supersets
+  refine ⟨s ∪ t, c * d, fun i x => f i x * g i x, ?_, ?_⟩
+  · intro i x y e
+    exact congrArg₂ (· * ·) (hf i x y e) (hg i x y e)
   · intro x
     dsimp only
-    rw [he, he', mul_mul_mul_comm, Finset.prod_mul_distrib, Finset.prod_ite_mem,
-      Finset.prod_ite_mem]
-    simp
+    rw [he (s ∪ t) Finset.subset_union_left, he' (s ∪ t) Finset.subset_union_right,
+      mul_mul_mul_comm, Finset.prod_mul_distrib]
 
 theorem pure_prod {J : Type*} {s : Finset J} {T : J → X → K} (h : ∀ i ∈ s, L.Pure (T i))
     : L.Pure (fun x => ∏ i ∈ s, T i x) := by
@@ -91,23 +106,18 @@ theorem Pure.hom
 theorem Pure.factor (h : L.Pure T) (s : Finset S) (hs : L.supp ⊆ s)
     : ∃ (c : K) (f : S → X → K), (∀ i, L.At i (f i)) ∧ ∀ x, T x = c * ∏ i ∈ s, f i x := by
   classical
-  obtain ⟨t, c, f, hf, e⟩ := h
-  rcases isEmpty_or_nonempty X with hem | ⟨⟨a⟩⟩
-  · exact ⟨c, f, hf, fun x => isEmptyElim x⟩
-  let v := t \ (s ∩ t)
-  refine ⟨c * ∏ i ∈ v, f i a, fun i x => if i ∈ t then f i x else 1, ?_, ?_⟩
-  · intro i x y he
-    dsimp only
-    rw [hf i x y he]
-  · intro x
-    have hv : ∏ i ∈ v, f i a = ∏ i ∈ v, f i x := by
-      apply Finset.prod_congr rfl
-      intro i hi
-      obtain ⟨hi, his⟩ := Finset.mem_sdiff.mp hi
-      apply hf i
-      exact L.rel_of_notMem (fun hj => his (Finset.mem_inter.mpr ⟨hs hj, hi⟩)) a x
-    dsimp only
-    rw [e, hv, Finset.prod_ite_mem, mul_assoc, Finset.prod_sdiff Finset.inter_subset_right]
+  obtain ⟨t, c, f, hf, e⟩ := h.factor_on_supersets
+  have outside : Function.IsConst (fun x => ∏ i ∈ (s ∪ t) \ s, f i x) := by
+    intro x y
+    apply Finset.prod_congr rfl
+    intro i hi
+    have his := (Finset.mem_sdiff.mp hi).2
+    exact hf i x y (L.rel_of_notMem (fun hj => his (hs hj)) x y)
+  obtain ⟨d, hd⟩ := Function.isConst_iff_exists_forall_eq.mp outside
+  refine ⟨c * d, f, hf, ?_⟩
+  intro x
+  rw [e (s ∪ t) Finset.subset_union_right, ← hd x, mul_assoc,
+    Finset.prod_sdiff Finset.subset_union_left]
 
 theorem Pure.factor_nonempty (h : L.Pure T) (s : Finset S) (hne : s.Nonempty) (hs : L.supp ⊆ s)
     : ∃ f : S → X → K, (∀ i, L.At i (f i)) ∧ ∀ x, T x = ∏ i ∈ s, f i x := by
@@ -140,16 +150,8 @@ theorem pure_eq
     dsimp only
     rw [(M.coord_eq_iff i ..).mpr (hf i e), (M.coord_eq_iff i ..).mpr (hg i e)]
   · intro x
-    have he : (∀ i ∈ s, M.coord i (f x) = M.coord i (g x)) ↔ f x = g x := by
-      constructor
-      · intro h
-        apply M.separate
-        intro i
-        by_cases hi : i ∈ M.supp
-        · exact (M.coord_eq_iff i ..).mp (h i (by simpa [s]))
-        · exact M.rel_of_notMem hi _ _
-      · intro h i _
-        rw [h]
+    have he : (∀ i ∈ s, M.coord i (f x) = M.coord i (g x)) ↔ f x = g x :=
+      M.coord_eq_on_iff (B := s) (by simp [s]) (f x) (g x)
     simp only [one_mul, Finset.prod_boole, he]
 
 variable [CommSemiring K]
@@ -177,27 +179,21 @@ theorem Pure.contract [Fintype Y] {T : X × Y → K} (h : (L.prod M).Pure T)
   classical
   rcases isEmpty_or_nonempty Y with hem | hn
   · simpa using L.pure_const (0 : K)
-  obtain ⟨s, c, f, hf, e⟩ := h
-  let s' := s ∪ M.finite_supp.toFinset
-  let g (x : X) (i : S) (y : Y) := if i ∈ s then f i (x, y) else (1 : K)
-  refine ⟨s', c, fun i x => ∑ᶠ z : M.Leg i, g x i z.out, ?_, ?_⟩
+  obtain ⟨s, c, f, hf, e⟩ := h.factor_on_supersets
+  let t := s ∪ M.finite_supp.toFinset
+  have ht : M.supp ⊆ t := by
+    intro i hi
+    exact Finset.mem_union_right _ (by simpa)
+  refine ⟨t, c, fun i x => ∑ᶠ z : M.Leg i, f i (x, z.out), ?_, ?_⟩
   · intro i x x' he
     apply finsum_congr
     intro z
-    simp only [g, hf i (x, z.out) (x', z.out) ⟨he, M.refl ..⟩]
+    exact hf i _ _ ⟨he, M.refl ..⟩
   · intro x
-    have hs' : M.supp ⊆ s' := by
-      intro i hi
-      exact Finset.mem_union_right _ (by simpa)
-    have hg : ∀ i, M.At i (g x i) := by
-      intro i y y' he
-      simp only [g, hf i (x, y) (x, y') ⟨L.refl .., he⟩]
-    dsimp only
-    rw [← M.sum_factor s' hs' (g x) hg, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro y _
-    simp only [g, e, Finset.prod_ite_mem]
-    simp [s']
+    have hy (i : S) : M.At i (fun y => f i (x, y)) :=
+      fun y y' he => hf i (x, y) (x, y') ⟨L.refl .., he⟩
+    simp_rw [e t Finset.subset_union_left]
+    rw [← Finset.mul_sum, M.sum_factor t ht (fun i y => f i (x, y)) hy]
 
 /-! ## Restriction calculus -/
 
@@ -297,20 +293,17 @@ theorem Res.tmul
 /-- Eliminating a shared label. -/
 theorem sum_shared_mul [Nonempty I] [Fintype X] [Fintype (I → X)] (g : (I → X) → K)
     : ∑ x, Tensor.shared I X K x * g x = ∑ a, g (fun _ => a) := by
-  classical
-  let i := Classical.arbitrary I
-  let f (a : X) (_ : I) := a
-  have h (x : I → X) : Tensor.shared I X K x * g x = ∑ a, if x = f a then g x else 0 := by
-    rw [Finset.sum_eq_single (x i)]
-    · have hx : (∀ i j, x i = x j) ↔ x = f (x i) :=
-        ⟨fun e => funext (fun _ => e _ _), fun e i j => (congrFun e i).trans (congrFun e j).symm⟩
-      simp [Tensor.shared, hx]
-    · intro b _ hb
-      exact ite_eq_right (fun e => hb (congrFun e i).symm)
-    · simp
-  simp_rw [h]
-  rw [Finset.sum_comm]
-  simp [f]
+  symm
+  apply Fintype.sum_of_injective (Function.const I) Function.const_injective
+  · intro x hx
+    have h : ¬ ∀ i j, x i = x j := by
+      intro he
+      obtain ⟨a, ha⟩ := (Function.isConst_iff_exists_eq_const_of_nonempty_domain (f := x)).mp he
+      exact hx ⟨a, ha.symm⟩
+    simp [Tensor.shared, h]
+  · intro a
+    simp [Tensor.shared]
+    rfl
 
 /--
 If every `U i` is a restriction of the same resource `T`, we can restrict
@@ -348,14 +341,12 @@ theorem res_sum_shared
       rw [e.1.2 a rfl]
       exact (hg _).1 _ _ _ ⟨e.1.1, e.2⟩
     · intro y
+      -- A constant control label selects the corresponding kernel at every site.
+      have diagonal (x : X) (i : I) : ∏ a, k a ((x, fun _ => i), y) = f i (x, y) := by
+        rw [(hg i).2, Finset.prod_subtype s (p := (· ∈ s)) (fun _ => Iff.rfl)]
       simp only [Fintype.sum_prod_type, tmul_apply, fun i => (hf i).2, mul_assoc, ← Finset.mul_sum,
-        sum_shared_mul]
+        sum_shared_mul, diagonal]
       rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro x _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [(hg i).2, Finset.prod_subtype s (p := (· ∈ s)) (fun _ => Iff.rfl)]
+      simp only [Finset.mul_sum]
 
 end OAI.NumberTheory.Transcendence.Tensor.Layout
