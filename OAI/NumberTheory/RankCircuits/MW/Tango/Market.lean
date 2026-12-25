@@ -292,7 +292,7 @@ lemma slope_blend (fx : M.Live W x) (fy : M.Live W y) (fu : M.Live W u)
       (1-t)*M.slope W x L z J + t*M.slope W y L z J := by
   have one (w : ι → ℝ) (hw : Admits M.R w) :
       M.slope W u L w J ≤ (1-t)*M.slope W x L w J + t*M.slope W y L w J := by
-    refine le_of_amortized ((1-t)*M.spot W x + t*M.spot W y - M.spot W u) fun n _ => ?_
+    refine le_of_amortized ((1 - t) * M.spot W x + t * M.spot W y - M.spot W u) fun n _ => ?_
     have nw := hw.smul (natCast_mem M.R n)
     have cv := spot_blend (px.add fx nw) (py.add fy nw) hb
     rw [pu.quad fu hw,px.quad fx hw,py.quad fy hw] at cv

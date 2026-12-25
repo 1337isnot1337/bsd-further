@@ -46,7 +46,7 @@ private lemma stamp_convoy [Finite α] [Nonempty α]
 lemma hit_convoy (C : Charge.Card K) (σ : K →+* L)
     (n : ℕ+) (f : α → C.X) {l r m l' r' m'}
     (hp : w.Paths l r m) (hq : w.Paths l' r' m')
-    {a b c a' b' c' : ℝ} (hc : c = (1-t)*a+t*b) (hc' : c' = (1-t)*a'+t*b') :
+    {a b c a' b' c' : ℝ} (hc : c = (1 - t) * a + t * b) (hc' : c' = (1 - t) * a' + t * b') :
     Convoy w (C.ledger σ _ n f l l' a a')
       (C.ledger σ _ n f r r' b b') (C.ledger σ _ n f m m' c c') 0 := by
   refine Convoy.plus ?_ ((convoy_coin ..).weaken (le_of_eq (by rw [hc]; ring)))
