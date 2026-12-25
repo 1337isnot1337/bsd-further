@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Lookup.Bisect
+public import Mathlib.SetTheory.Cardinal.NatCard
+public import Mathlib.Data.Setoid.Basic
 
 @[expose] public section
 noncomputable section
@@ -16,8 +18,7 @@ variable {A X Y : Type} (k : X → Y)
 lemma factors_keeps [Finite A] [Finite X] {n : ℕ}
     (bound : Nat.card X ≤ 2^n) (p : A → Perm X) (ok : ∀ a, Keeps k (p a)) :
     Factors (2*n) p (Keeps k) :=
-  factors_bucket k (fun _ q => factors
-    ((Nat.card_le_card_of_injective _ Subtype.val_injective).trans bound) q) p ok
+  factors_bucket k (fun _ q => factors ((Finite.card_subtype_le _).trans bound) q) p ok
 
 namespace Partition
 
@@ -26,8 +27,7 @@ def size (y : Y) := Nat.card (Bucket k y)
 variable [Finite X]
 
 def code (y) : Bucket k y ≃ Fin (size k y) :=
-  letI := Fintype.ofFinite (Bucket k y)
-  Fintype.equivOfCardEq (by rw [Fintype.card_fin, size, Nat.card_eq_fintype_card])
+  Finite.equivFin (Bucket k y)
 
 /-- Number each bucket. Permute equal-sized buckets without changing the numbers. -/
 private lemma action_exists :
@@ -44,61 +44,51 @@ private lemma action_exists :
   refine ⟨e.symm.permCongrHom.toMonoidHom.comp act, fun q x => ?_⟩
   exact congrArg Sigma.fst (e.apply_symm_apply (act q (e x)))
 
-variable [Finite Y]
-
 omit [Finite X] in
-lemma descend (surj : Function.Surjective k) (p : Perm X) (ok : Respects k p) :
-    ∃ g : Perm Y, ∀ x, k (p x) = g (k x) := by
-  obtain ⟨r,hr⟩ := surj.hasRightInverse
-  let f y := k (p (r y))
-  have i : Function.Injective f := by
-    intro y z e
-    have h := (ok _ _).mp e
-    rwa [hr, hr] at h
-  exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp i),
-    fun x => (ok _ _).mpr (hr _).symm⟩
-
-omit [Finite X] in
-private lemma reduce (surj : Function.Surjective k) (p : Perm X) (ok : Respects k p) :
-    ∃ q, ∀ x, k (p x) = join (size k) q (k x) := by
-  obtain ⟨g,h⟩ := descend k surj p ok
-  have same : Keeps (size k) g := by
+/-- A permutation respecting the partition permutes classes of each size. -/
+lemma descend (p : Perm X) (ok : Respects k p) :
+    let c := Quotient.mk (Setoid.ker k)
+    ∃ q, ∀ x, c (p x) = join (size c) q (c x) := by
+  intro c
+  let g : Perm (Quotient (Setoid.ker k)) := Quotient.congr p fun x y => (ok x y).symm
+  have act (x) : c (p x) = g (c x) := rfl
+  have same : Keeps (size c) g := by
     intro y
     symm
     apply Nat.card_congr
-    exact p.subtypeEquiv (fun x => by rw [h, g.injective.eq_iff])
-  obtain ⟨q,rfl⟩ := exists_grouped (size k) g same
-  exact ⟨q,h⟩
-
-private lemma via [Finite A] {n : ℕ} (surj : Function.Surjective k)
-    (bound : Nat.card X ≤ 2^n) (p : A → Perm X) (ok : ∀ a, Respects k (p a)) :
-    Factors (4*n) p (Respects k) := by
-  obtain ⟨m,hm⟩ := action_exists k
-  choose q h using fun a => reduce k surj (p a) (ok a)
-  have bY := (Nat.card_le_card_of_surjective k surj).trans bound
-  have layers : Factors (2*n) q :=
-    Factors.pi fun _ => factors
-      ((Nat.card_le_card_of_injective _ Subtype.val_injective).trans bY) _
-  have outer : Factors (2*n) (fun a => m (q a)) (Respects k) :=
-    layers.map m (fun r _ x z => by rw [hm,hm, (join (size k) r).injective.eq_iff])
-  let inside a := (m (q a))⁻¹ * p a
-  have iq a : Keeps k (inside a) := by
-    intro x
-    apply (join (size k) (q a)).injective
-    rw [← hm]; simp [inside,h]
-  have inner : Factors (2*n) inside (Respects k) :=
-    (factors_keeps k bound inside iq).mono fun _ => Keeps.respects k
-  simpa [inside, ← add_mul] using outer.mul inner
+    exact p.subtypeEquiv (fun x => by rw [act, g.injective.eq_iff])
+  obtain ⟨q, hq⟩ := exists_grouped (size c) g same
+  rw [← hq] at act
+  exact ⟨q, act⟩
 
 end Partition
 
+open Partition in
 /-- Factor keeping partition, by within-bucket and between-bucket permutations. -/
 lemma factors_respects [Finite A] [Finite X] {n : ℕ}
     (bound : Nat.card X ≤ 2^n) (p : A → Perm X) (ok : ∀ a, Respects k (p a)) :
     Factors (4*n) p (Respects k) := by
-  let r := Set.rangeFactorization k
-  have eq x z : r x = r z ↔ k x = k z := Subtype.ext_iff
-  have hr a : Respects r (p a) := fun x z => by rw [eq,eq]; exact ok a x z
-  refine (Partition.via r Set.rangeFactorization_surjective bound p hr).mono ?_
-  intro g hg x z
-  rw [← eq, ← eq]; exact hg x z
+  let c := Quotient.mk (Setoid.ker k)
+  have eq x y : c x = c y ↔ k x = k y := Quotient.eq
+  -- Factor the induced permutations in parallel, one family for each class size.
+  obtain ⟨lift, hlift⟩ := action_exists c
+  choose q h using fun a => descend k (p a) (ok a)
+  have count := (Nat.card_le_card_of_surjective c Quotient.mk_surjective).trans bound
+  have layers : Factors (2 * n) q :=
+    Factors.pi fun _ => factors ((Finite.card_subtype_le _).trans count) _
+  have outer : Factors (2 * n) (fun a => lift (q a)) (Respects k) := by
+    apply layers.map lift
+    intro r _ x y
+    rw [← eq, ← eq, hlift, hlift, (join (size c) r).injective.eq_iff]
+
+  -- Removing the class permutation leaves a permutation inside each class.
+  let inside a := (lift (q a))⁻¹ * p a
+  have fixed a : Keeps k (inside a) := by
+    intro x
+    apply (eq _ _).mp
+    apply (join (size c) (q a)).injective
+    rw [← hlift, ← h]
+    simp [inside, c]
+  have inner : Factors (2 * n) inside (Respects k) :=
+    (factors_keeps k bound inside fixed).mono fun _ => Keeps.respects k
+  simpa [inside, ← add_mul] using outer.mul inner

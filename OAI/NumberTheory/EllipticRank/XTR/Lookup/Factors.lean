@@ -115,25 +115,9 @@ lemma Keeps.respects {p : Perm X} (h : Keeps k p) : Respects k p :=
 abbrev Bucket (y : Y) := {x // k x = y}
 abbrev Grouped := ∀ y, Perm (Bucket k y)
 
-def joinFun (p : Grouped k) (x : X) := (p (k x) ⟨x, rfl⟩).val
-
-lemma joinFun_eq (p : Grouped k) {x y} (e : k x = y) :
-    joinFun k p x = (p y ⟨x,e⟩).val := by subst y; rfl
-
-lemma joinFun_mul (p q : Grouped k) (x) :
-    joinFun k (p*q) x = joinFun k p (joinFun k q x) :=
-  (joinFun_eq k p (q (k x) ⟨x,rfl⟩).property).symm
-
-/-- Combine within-bucket permutations. -/
-def join : Grouped k →* Perm X where
-  toFun p := {
-    toFun := joinFun k p
-    invFun := joinFun k p⁻¹
-    left_inv := fun x => by rw [← joinFun_mul, inv_mul_cancel]; rfl
-    right_inv := fun x => by rw [← joinFun_mul, mul_inv_cancel]; rfl
-  }
-  map_one' := Equiv.ext fun _ => rfl
-  map_mul' p q := Equiv.ext (joinFun_mul k p q)
+/-- Identify each point with its entry in its bucket and act on each bucket separately. -/
+def join : Grouped k →* Perm X :=
+  (sigmaFiberEquiv k).permCongrHom.toMonoidHom.comp (Perm.sigmaCongrRightHom (Bucket k))
 
 lemma keeps_join p : Keeps k (join k p) :=
   fun x => (p (k x) ⟨x,rfl⟩).property
