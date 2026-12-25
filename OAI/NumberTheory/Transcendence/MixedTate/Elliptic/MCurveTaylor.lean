@@ -94,10 +94,8 @@ lemma mul (hf : TaylorOver T f) (hg : TaylorOver T g) : TaylorOver T (f * g) whe
   analytic i := (hf.analytic i).mul (hg.analytic i)
   mem n := hf.mul_coeff hg.analytic n fun m _ _ => hg.mem m
 
-lemma pow (hf : TaylorOver T f) (n : ℕ) : TaylorOver T (f ^ n) := by
-  induction n with
-  | zero => rw [pow_zero]; exact one
-  | succ _ ih => rw [pow_succ]; exact ih.mul hf
+lemma pow (hf : TaylorOver T f) (n : ℕ) : TaylorOver T (f ^ n) :=
+  Submonoid.pow_mem ⟨⟨{f | TaylorOver T f}, mul⟩, one⟩ hf n
 
 lemma recursive (P : (ι → ℂ → ℂ) → Prop)
     (an : ∀ f, P f → ∀ i, AnalyticAt ℂ (f i) 0)

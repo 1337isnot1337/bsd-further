@@ -52,10 +52,8 @@ lemma Subexp.mul (hm : Subexp m) (hn : Subexp n) : Subexp (fun D => m D * n D) :
   rw [Nat.cast_mul, ← add_halves ε, mul_add, exp_add]
   exact mul_le_mul h1 h2 (Nat.cast_nonneg _) (exp_nonneg _)
 
-lemma Subexp.pow (hn : Subexp n) (k : ℕ) : Subexp (fun D => n D ^ k) := by
-  induction k with
-  | zero => simpa using subexp_const 1
-  | succ _ ih => simpa only [pow_succ] using ih.mul hn
+lemma Subexp.pow (hn : Subexp n) (k : ℕ) : Subexp (fun D => n D ^ k) :=
+  Submonoid.pow_mem ⟨⟨{f | Subexp f}, Subexp.mul⟩, subexp_const 1⟩ hn k
 
 /-- Sums of at most `n` elements. -/
 def sums (s : Set KB) (n : ℕ) : Set KB :=

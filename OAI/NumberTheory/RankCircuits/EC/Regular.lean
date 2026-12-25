@@ -106,10 +106,8 @@ lemma Ell.sub (hf : T.Ell s f) (hg : T.Ell s g) :
 lemma Ell.mul (hf : T.Ell s f) (hg : T.Ell s g) :
     T.Ell s fun x ↦ f x * g x := by simpa [Ell] using hf.regular.mul hg.regular
 
-lemma Ell.pow (hf : T.Ell s f) (n : ℕ) : T.Ell s fun x ↦ f x ^ n := by
-  induction n with
-  | zero => simpa using T.ell_const (s := s) 1
-  | succ n ih => simpa [pow_succ] using ih.mul hf
+lemma Ell.pow (hf : T.Ell s f) (n : ℕ) : T.Ell s fun x ↦ f x ^ n :=
+  Submonoid.pow_mem ⟨⟨{f | T.Ell s f}, Ell.mul⟩, T.ell_const 1⟩ hf n
 
 lemma Ell.translate (hf : T.Ell s f) (P : Pt) (h : ∀ x ∈ s', x+P ∈ s) :
     T.Ell s' fun x ↦ f (x+P) := by

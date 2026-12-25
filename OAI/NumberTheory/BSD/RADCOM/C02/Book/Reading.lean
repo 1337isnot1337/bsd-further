@@ -25,10 +25,8 @@ lemma r_bit (n : ℕ) : W.r (B.bit ^ n) = 1 := by
 
 lemma rk_bit (n : ℕ) : (W.η.ob (B.bit ^ n)).rk = 1 := r_bit B n
 
-lemma neutral_pow [W.TensorCompat] (n : ℕ) : W.Neutral (B.bit ^ n) := by
-  induction n with
-  | zero => rw [pow_zero]; exact W.neutral_one
-  | succ n ih => rw [pow_succ]; exact ih.mul B.neutral
+lemma neutral_pow [W.TensorCompat] (n : ℕ) : W.Neutral (B.bit ^ n) :=
+  Submonoid.pow_mem ⟨⟨{x | W.Neutral x}, fun h k => Neutral.mul h k⟩, W.neutral_one⟩ B.neutral n
 
 variable {B} {α β γ α' β' : Type} (e : B.Enc α) (f : B.Enc β)
 

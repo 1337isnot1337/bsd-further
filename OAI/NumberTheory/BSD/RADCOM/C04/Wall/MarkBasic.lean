@@ -21,10 +21,8 @@ variable {J : Type} {C : Sheet}
 
 namespace WallDom
 
-theorem MarkClosed.nsmul (h : D.MarkClosed P) (hH : P H) (n : ℕ) : P (n • H) := by
-  induction n with
-  | zero => simpa using h.zero
-  | succ n ih => rw [succ_nsmul]; exact h.add ih hH
+theorem MarkClosed.nsmul (h : D.MarkClosed P) (hH : P H) (n : ℕ) : P (n • H) :=
+  AddSubmonoid.nsmul_mem ⟨⟨{H | P H}, h.add⟩, h.zero⟩ hH n
 
 theorem axes_markClosed {s t : Finset ℕ} {rw rw' : Bool}
     (h : (axes t rw').Subdom (axes s rw)) :

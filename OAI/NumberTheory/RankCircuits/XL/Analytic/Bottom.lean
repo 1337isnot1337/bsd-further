@@ -125,10 +125,8 @@ private lemma mass_pos (a) : 0 ≤ mass a := mag_nonneg _
 private lemma mass_mul (a b) : mass (a*b) = mass a * mass b := by
   rw [mass,orderTop_mul,mag_add]; rfl
 
-private lemma mass_pow (a) (n : ℕ) : mass (a^n) = mass a ^ n := by
-  induction n with
-  | zero => simp [mass,mag_zero]
-  | succ n ih => rw [pow_succ,pow_succ,mass_mul,ih]
+private lemma mass_pow (a) (n : ℕ) : mass (a ^ n) = mass a ^ n :=
+  map_pow (⟨⟨mass, by simp [mass, mag_zero]⟩, mass_mul⟩ : _ →* _) a n
 
 private lemma mass_C {c : ℂ} (hc : c ≠ 0) : mass (C c) = 1 := by
   rw [mass,C_apply,orderTop_single hc,WithTop.coe_zero,mag_zero]

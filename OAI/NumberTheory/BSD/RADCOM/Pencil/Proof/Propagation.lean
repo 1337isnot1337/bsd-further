@@ -80,10 +80,8 @@ theorem Shift.add (ha : Shift S B a) (hd : Shift S B d) : Shift S B (a + d) wher
   nonneg := add_nonneg ha.nonneg hd.nonneg
   mem hu := by rw [← add_assoc]; exact hd.mem (ha.mem hu)
 
-theorem Shift.nsmul (ha : Shift S B a) (n : ℕ) : Shift S B (n • a) := by
-  induction n with
-  | zero => simpa using (Shift.zero (S := S) (B := B))
-  | succ n ih => rw [succ_nsmul]; exact ih.add ha
+theorem Shift.nsmul (ha : Shift S B a) (n : ℕ) : Shift S B (n • a) :=
+  AddSubmonoid.nsmul_mem ⟨⟨{a | Shift S B a}, Shift.add⟩, Shift.zero⟩ ha n
 
 /-- Good at all shifts. -/
 def Strong

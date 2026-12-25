@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Span
 public import Mathlib.Algebra.Field.Subfield.Basic
@@ -90,10 +91,8 @@ lemma Over.mul_mem (h : Over R M) (hx : x ∈ R) (hy : y ∈ M) : x * y ∈ M :=
 
 lemma Box.one_mem (r : Box R) : (1 : F) ∈ R := Span.one_le.mp r.one
 lemma Box.mul_mem (r : Box R) : x ∈ R → y ∈ R → x * y ∈ R := r.over.mul_mem
-lemma Box.pow_mem (r : Box R) (hx : x ∈ R) (n : ℕ) : x ^ n ∈ R := by
-  induction n with
-  | zero => simpa using r.one_mem
-  | succ n ih => rw [pow_succ]; exact r.mul_mem ih hx
+lemma Box.pow_mem (r : Box R) (hx : x ∈ R) (n : ℕ) : x ^ n ∈ R :=
+  Submonoid.pow_mem ⟨⟨{y | y ∈ R}, r.mul_mem⟩, r.one_mem⟩ hx n
 
 lemma safe_subfield (K : Subfield F) : Safe (subfield K) where
   box := ⟨Span.one_le.mpr (mem_subfield.mpr K.one_mem), Span.mul_le.mpr fun _ _ hx hy =>

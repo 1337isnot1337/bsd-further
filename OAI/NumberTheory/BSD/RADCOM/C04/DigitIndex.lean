@@ -73,10 +73,8 @@ lemma inf (hx : IndexLegal H G x) (hy : IndexLegal H G y) :
     IndexLegal H G (x ⊓ y) :=
   hx.of_select hy fun _ => min_choice _ _
 
-lemma nsmul (hx : IndexLegal H G x) (n : ℕ) : IndexLegal H G (n • x) := by
-  induction n with
-  | zero => rw [zero_smul]; exact zero
-  | succ n ih => rw [succ_nsmul]; exact ih.add hx
+lemma nsmul (hx : IndexLegal H G x) (n : ℕ) : IndexLegal H G (n • x) :=
+  AddSubmonoid.nsmul_mem ⟨⟨{x | IndexLegal H G x}, add⟩, zero⟩ hx n
 
 lemma sum {ι : Type*} {s : Finset ι} {f : ι → α →₀ ℝ}
     (h : ∀ i ∈ s, IndexLegal H G (f i)) : IndexLegal H G (∑ i ∈ s, f i) :=

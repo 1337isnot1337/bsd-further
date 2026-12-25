@@ -410,10 +410,8 @@ lemma Tight.erase (tight : Tight E F a) (x : Pile S D) (hx : x.Live)
 
 end Hand
 
-lemma Pile.Live.pow {x : Pile S D} (h : x.Live) (n : ℕ) : (x ^ n).Live := by
-  induction n with
-  | zero => rw [pow_zero]; exact live_one
-  | succ n ih => rw [pow_succ, live_mul]; exact ⟨ih,h⟩
+lemma Pile.Live.pow {x : Pile S D} (h : x.Live) (n : ℕ) : (x ^ n).Live :=
+  Submonoid.pow_mem ⟨⟨{x : Pile S D | x.Live}, fun h k => (live_mul ..).mpr ⟨h, k⟩⟩, live_one⟩ h n
 
 lemma Hand.picker_step {E F : Hand s D}
     (ha : 0 < a) (r : F.Relay a)

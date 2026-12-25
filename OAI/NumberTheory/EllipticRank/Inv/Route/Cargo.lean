@@ -37,10 +37,8 @@ theorem On.add (h : B.On a) (g : B.On b) : B.On (a+b) :=
 
 theorem on_zero : B.On 0 := by simp [On]
 
-theorem On.copies (h : B.On a) (n : ℕ) : B.On (n • a) := by
-  induction n with
-  | zero => rw [zero_smul]; exact on_zero
-  | succ n ih => rw [succ_nsmul]; exact ih.add h
+theorem On.copies (h : B.On a) (n : ℕ) : B.On (n • a) :=
+  AddSubmonoid.nsmul_mem ⟨⟨{a | B.On a}, On.add⟩, on_zero⟩ h n
 
 theorem on_bag {l} : B.On (SlotList.bag l) ↔ l.All (· ∈ B.tokens) :=
   (l.all_bag _).symm

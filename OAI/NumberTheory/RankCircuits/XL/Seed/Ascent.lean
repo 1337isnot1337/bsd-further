@@ -97,10 +97,8 @@ lemma bar (h : Anchor f) : Anchor (fun s ↦ conj (f (conj s))) :=
   let ⟨B,i⟩ := h
   ⟨B,fun s l ↦ by simpa [ramp] using i (conj s) l⟩
 
-lemma pow (h : Anchor f) (n : ℕ) : Anchor (fun s ↦ f s ^ n) := by
-  induction n with
-  | zero => simpa using one
-  | succ n ih => simpa only [pow_succ] using ih.mul h
+lemma pow (h : Anchor f) (n : ℕ) : Anchor (fun s ↦ f s ^ n) :=
+  Submonoid.pow_mem ⟨⟨{f | Anchor f}, mul⟩, one⟩ h n
 
 end Anchor
 
