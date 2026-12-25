@@ -155,12 +155,6 @@ include h
 lemma cap (x : W.G.Cut) (t : ℝ) :
     W.cap B (f.map x) t = W.cap A x t := h.capMono.cap x t
 
-lemma P (p : Pens ι W.G.Cut) (t : ℝ) :
-    (W.D B).P (p.map f.map) t = (W.D A).P p t := by
-  have e := h.capMono.P_le (W.η.ob A).full p t
-  rwa [Arr.map_full h.on.src,h.iso.epi.im,h.on.tgt,
-    restrict_le_full,restrict_le_full] at e
-
 lemma cap_comap (y : W.G.Cut) (t : ℝ) :
     W.cap A (f.comap y) t = W.cap B y t := by
   rw [← h.cap,f.map_comap,h.iso.epi.im,h.on.tgt,inf_comm,cap_inf_full]

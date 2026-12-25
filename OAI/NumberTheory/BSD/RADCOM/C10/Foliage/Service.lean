@@ -17,7 +17,7 @@ public theorem Room.service : Room.Service where
     let h : Hut W G a := { R, L, S, link, short := Cloth.shortening link }
     have := h.queryLaw
     have := h.rounded
-    have : h.room.sky.MatrixLaw := hS
+    have : h.room.sky.Laws := hS
     exact ⟨h.room, rfl, {
       toQueryLaw := h.queryLaw
       toTrialLaw := h.trialLaw

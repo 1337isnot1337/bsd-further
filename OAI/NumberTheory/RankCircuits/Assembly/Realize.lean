@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Price
@@ -13,7 +14,6 @@ namespace OAI.NumberTheory.RankCircuits.Assembly
 open Filter Real
 open NSA Growth
 open scoped Topology
-
 
 open Square
 
@@ -46,16 +46,6 @@ lemma subset (hl : 0 < l) (hp : y ≤ x) (hq : x+l ≤ y+m) :
   rw [HB.subset,a hm,a hl,b hl,b hm]
   standardize with hp hq
   exact ⟨exp_le_exp.mpr hp,exp_le_exp.mpr hq⟩
-
-lemma scale (hl : 0 < l) :
-    (fence x l).scale (hexp y) = fence (x+y) l := by
-  standardize with hl
-  simp only [logBand,dite_eq_left hl]
-  ext
-  · rw [Band.a_scale _ (exp_pos _)]
-    exact (mul_comm ..).trans (exp_add ..).symm
-  · rw [Band.b_scale _ (exp_pos _)]
-    simp [exp_add,mul_left_comm,mul_assoc]
 
 lemma apart (hl : 0 < l) (hm : 0 < m)
     (h : ∀ t, x < t ∧ t ≤ x+l → y < t ∧ t ≤ y+m → False) :
@@ -103,7 +93,6 @@ variable {ε : ℝˢ}
 lemma slot_t (he : 0 < ε) : (q.slot ε).t = ε*std q.amp := by
   standardize with he
   exact ite_eq_left he
-
 
 lemma slot_mu (he : 0 < ε) : (q.slot ε).mu = ε*std q.vol := by
   rw [Slot.mu,q.slot_t he,q.slot_ell,vol,std_mul,mul_assoc]

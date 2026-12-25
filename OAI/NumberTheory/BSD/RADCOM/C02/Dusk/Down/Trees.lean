@@ -13,7 +13,6 @@ formula. Any licit depth can be approximated by converting masked
 truncations; all laws pass to the limit (with common masks).
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 

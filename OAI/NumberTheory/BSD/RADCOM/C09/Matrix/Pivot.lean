@@ -6,6 +6,10 @@ import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LiftInternal
 
 @[expose] public noncomputable section
 
@@ -24,7 +28,7 @@ def onesCol (I : Type) [Finite I] : QCol I :=
 namespace Sky
 
 variable {G : QGroup} {a : ℕ}
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 variable {I J : Type} [Finite I] [Finite J]
 
 theorem center_smul_zero (D : HMat J) {u : ℝ} (hu : 0 ≤ u) :
@@ -57,7 +61,7 @@ theorem rate_cov (x : QCol J) {u : ℝ} (hu : 0 < u) :
   filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hu)] with v (hv : 0 < v)
     using S.center_smul_zero _ hv.le
 
-omit [S.CenterLaw] [Finite J] in
+omit [S.Laws] [Finite J] in
 private theorem aug_cov_nonneg (x : QCol J) {u : ℝ} (hu : 0 < u) :
     0 ≤ (u • x.cov).aug x u⁻¹ := by
   have e : (u • x.cov).aug x u⁻¹ =

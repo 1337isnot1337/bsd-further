@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.ShelfSpace
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ
 open Gems OAI.NumberTheory.RankCircuits Flow
-set_option synthInstance.maxSize 4096
 
 /--
 Certificate that a probe vocabulary uses not too many labels, each of bounded size.

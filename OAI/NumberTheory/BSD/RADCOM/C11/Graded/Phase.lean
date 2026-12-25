@@ -81,12 +81,6 @@ lemma VRelax.phase (h : VRelax u rep d D) (hb : PhaseBound u d) (p : P) :
     obtain ⟨hx,le⟩ := h.lower hr ev ht
     exact ⟨hx,le p⟩
 
-lemma VRelax.trace (h : VRelax u rep d D) (hb : PhaseBound u d)
-    (p q : P) (hx : D.Reg x) :
-    tr (D.deg x p) = tr (D.deg x q) := by
-  obtain ⟨_,hr⟩ := h.upper hx
-  exact hb.trace_lim p q hr.ev hr.lim
-
 lemma PhaseBound.exists_vRelax [Nonempty P] (hb : PhaseBound u d)
     (h : ∀ p, ∃ D, VRelax u rep (fun i => (d i).phase p) D) :
     ∃ D, VRelax u rep d D := by

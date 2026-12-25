@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Flux.Packing
 
@@ -5,11 +6,9 @@ public import OAI.NumberTheory.EllipticRank.Flux.Packing
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Flux
 
 open Gems FQ OAI.NumberTheory.RankCircuits NSA HX Growth
-set_option synthInstance.maxSize 4096
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 variable {z : FQ.Input}
@@ -33,20 +32,6 @@ variable {a b c : p.Seat}
 theorem score (e : Embed a b) {v : Form p} (h : Score v) (U) :
     v b (e.f.image U) = v a U :=
   h.inject e.forward e.backward e.back U
-
-def trans (e : Embed a b) (d : Embed b c) : Embed a c where
-  f := d.f.comp e.f
-  r := e.r.comp d.r
-  forward := d.forward.comp e.forward
-  backward := e.backward.comp d.backward
-  back := by rw [Hom.comp_assoc,←Hom.comp_assoc d.r,d.back,Hom.id_comp,e.back]
-
-def refl (a : p.Seat) : Embed a a where
-  f := Hom.id _
-  r := Hom.id _
-  forward := .id a
-  backward := .id a
-  back := Hom.id_comp _
 
 def single (a : p.Seat) (i : I) : Embed a (a.pow I) where
   f := Hom.single (fun _ => a.X) i

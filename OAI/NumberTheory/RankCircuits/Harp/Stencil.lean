@@ -25,7 +25,6 @@ namespace Stencil
 @[internal] def size (s : Stencil) : ℝˢ := isnd s
 @[internal] def mk (v : Cols) (d : ℝˢ) : Stencil := ipair v d
 
-@[simp] theorem vec_mk (v d) : vec (mk v d) = v := by standardize; rfl
 @[simp] theorem size_mk (v d) : size (mk v d) = d := by standardize; rfl
 
 /-- Resolution weight **per degree**, at row `r` and clock `t`. -/

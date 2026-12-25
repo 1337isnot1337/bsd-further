@@ -97,17 +97,6 @@ theorem desc (v : V.Typed D) (k : ∀ i, (Z i).Hom D V (u i)) :
 
 variable {Z' : ι → Grid T C} {S' : Face → HMat ℕ → C.Stack ι}
 
-theorem diag (h' : V.Stacked D Z' S') (k : ∀ i, (Z i).Hom D (Z' i) (u i)) :
-    W.Hom D V (fun F A => (S F A).diag (S' F A) (fun i => u i F A)) where
-  on _ _ := by rw [← h.total, ← h'.total]; wt
-  comm he := by
-    rw [(h.block he).diag, (h'.block he).diag,
-      Stack.diag_comp_diag _ _ _ (h.block he).part, Stack.diag_comp_diag]
-    · exact congrArg _ (funext fun i => (k i).comm he)
-    · intro i
-      rw [h.part, h'.part]
-      exact (k i).src he
-
 theorem cuts (d : D.Closed) (hz : ∀ i, (Z i).Cuts D) : W.Cuts D := by
   intro F A p n m a hp hi
   have hd := h.d n (d.wall.back a hp) hp

@@ -147,24 +147,12 @@ lemma perm_enlarge (s) :
 
 variable {τ} {X Y : Test (E.port v) E.Ω} {A B : Exact E.Ω}
 
-lemma Supported.perm (h : τ.Supported) : (τ.perm π).Supported := by
-  intro _ m
-  obtain ⟨_,n,rfl⟩ := List.mem_map.mp m
-  rw [roots_perm,Perm.coe_push]
-  exact (h _ n).perm π
-
 lemma Supported.congr (h : τ.Supported) (eq : Set.EqOn π.root ρ.root τ.roots) :
     τ.perm π = τ.perm ρ := by
   refine ext (π.push_congr ρ eq) (List.map_congr_left ?_) rfl
   intro r m
   unfold Perm.row
   rw [(h _ m).congr eq]
-
-lemma Valid.perm (h : τ.Valid v X) : (τ.perm π).Valid v (X.pull π.act) where
-  supported := h.supported.perm _
-  based := by rw [roots_perm,Perm.coe_push]; exact h.based.perm _
-  base := by rw [Test.pull_stamp,limit_perm]; exact h.base
-  solid := by rw [Test.pull_solid,Test.pull_stamp,limit_perm]; exact h.solid
 
 end Trace
 end Env

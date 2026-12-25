@@ -38,18 +38,9 @@ def ctx (x : Bundle C α) : Ctx C.Sym where
   Ω := α.Label
   symbols := (Equiv.arrowCongr (.refl _) x.coords.toEquiv).trans (x.l.lot C).symbols
 
-@[simp]
-theorem sym (x : Bundle C α) (j : x.l.I) (u : α.Label) (r) : x.ctx.sym j u r = x.coords (u r) j :=
-  rfl
-
 /-- Change of view to another shape via wiring. -/
 @[implicit_reducible]
 def turn (x : Bundle C α) (e : α.Iso β) : Bundle C β := ⟨x.l, e.symm.trans x.coords⟩
-
-@[simp]
-theorem turn_coords (x : Bundle C α) (e : α.Iso β) (v : β.Sig)
-    : (x.turn e).coords v = x.coords (e.symm v) :=
-  rfl
 
 @[implicit_reducible]
 def single (C : Catalog g) (k : C.Key) : Bundle C (C.shape k) where
@@ -63,25 +54,12 @@ def single (C : Catalog g) (k : C.Key) : Bundle C (C.shape k) where
     map_smul' _ _ := rfl
   }
 
-@[simp]
-theorem single_coords (C : Catalog g) (k : C.Key) (u) (j) : (single C k).coords u j = u := rfl
-
 @[implicit_reducible]
 def prod (x : Bundle C α) (y : Bundle C β) : Bundle C (α.prod β) where
   l := x.l.prod y.l
   coords :=
     (x.coords.prodCongr y.coords).trans <| LinearEquiv.symm (LinearEquiv.sumPiEquivProdPi g.𝕜 _ _
       (fun j => (C.shape ((x.l.prod y.l).slot j)).Sig))
-
-@[simp]
-theorem prod_coords_inl (x : Bundle C α) (y : Bundle C β) (u) (j)
-    : (x.prod y).coords u (.inl j) = x.coords u.1 j :=
-  rfl
-
-@[simp]
-theorem prod_coords_inr (x : Bundle C α) (y : Bundle C β) (u) (j)
-    : (x.prod y).coords u (.inr j) = y.coords u.2 j :=
-  rfl
 
 variable {γ : ι → Shape g}
 
@@ -91,11 +69,6 @@ def pi (z : ∀ i, Bundle C (γ i)) : Bundle C (Shape.pi γ) where
   coords :=
     (LinearEquiv.piCongrRight fun i => (z i).coords).trans
       (LinearEquiv.piCurry g.𝕜 (fun i j => (C.shape ((z i).l.slot j)).Sig)).symm
-
-@[simp]
-theorem pi_coords (z : ∀ i, Bundle C (γ i)) (u) (s)
-    : (pi z).coords u s = (z s.1).coords (u s.1) s.2 :=
-  rfl
 
 @[implicit_reducible]
 def nil (C : Catalog g) : Bundle C (Shape.empty g) where

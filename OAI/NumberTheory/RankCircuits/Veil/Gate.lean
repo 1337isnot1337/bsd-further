@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Spectral.Color
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace EC.Job
 variable {E : Env} (J : Job E)

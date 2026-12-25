@@ -50,21 +50,6 @@ lemma target [Φ.Basic] [Φ.Scaling] : Φ.Slice A t where
   lo := m.lower ▸ m.lo.tr z
   hi := m.upper ▸ m.hi.tr z
 
-variable [Φ.PScaling] [W.Metric]
-section
-variable
-  (hp : p.Nonneg) (hc : ∀ i, Φ.Code A ((W.η.slice s).pull (p.tgt i)))
-  (eq : Φ.trPens A (p.map (W.η.slice s).pull) z = q.map (W.η.slice t).pull)
-include hp hc eq
-
-lemma P (u : ℝ) :
-    (W.D t.obj).P q (z.R * u) = z.R * (W.D s.obj).P p u := by
-  rw [m.sat.P_pull, m.sat'.P_pull, m.host, m.host', ← m.lower, ← m.upper,
-    ← eq, m.lo.P_tr_Icc m.hi (Slice.lo_le_hi _) (hp.map (W.η.slice s).pull) hc,
-    ← mul_neg, m.lo.score_tr, mul_sub]
-
-end
-
 end MoveSlice
 end CoreAction
 

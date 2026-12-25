@@ -86,8 +86,6 @@ private theorem base (h : Setup c q) (ok : S.Ok A) : (c.lat A).EBase where
   supermod := h.law.supermod
   top := h.law.full ok
 
-variable [Energy.GradedEI.{1}]
-
 public theorem exact
     (h : Setup c q) (hB : Neutral c B) (hf : (c.test 1).Tight A B f) (hg : (c.test 1).Tight B D g)
     (ex : ShortExact f g) (hd : (c.test 1).d A = 0)
@@ -139,8 +137,6 @@ private theorem exists_amp (h : Setup c q) (ok : S.Ok A) (ι : Type) [Fintype ι
   _,
   (h.full Form.pd_one.nonneg).amp (h.law.test Form.pd_one.nonneg) ok (fun _ => rfl)
 ⟩
-
-variable [Energy.GradedEI.{1}]
 
 section
 variable

@@ -140,9 +140,6 @@ lemma over {D} (hD : D ⊆ F.dom) : (F.over D).IsLocal ℓ :=
 lemma slice (S) (d) : (F.slice S d).IsLocal ℓ :=
   fun _ hu => hl hu.2
 
-lemma pull (S P b) : (F.pull S P b).IsLocal ℓ :=
-  fun _ hu => hl hu.2
-
 lemma sub [C.Reg] (X) : (F.sub X).IsLocal ℓ := fun u hu => (hl hu).sub (X u)
 
 lemma quot [C.Coker] (X) : (F.quot X).IsLocal ℓ := fun u hu => (hl hu).quot (X u)

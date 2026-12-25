@@ -32,8 +32,6 @@ theorem travel_comm (U V : C.Zone A) : U.travel V = V.travel U := add_comm ..
 
 @[simp] theorem travel_self (U : C.Zone A) : U.travel U = 0 := travel_zero.mpr rfl
 
-@[simp] theorem travel_bot (U : C.Zone A) : U.travel ⊥ = U.dim := by simp [travel]
-
 theorem travel_sup (U V : C.Zone A) :
     U.travel V = 2*(U ⊔ V).dim - U.dim - V.dim := by
   rw [travel,leak_eq,leak_eq,sup_comm V]

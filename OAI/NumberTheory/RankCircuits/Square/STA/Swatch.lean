@@ -8,13 +8,10 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Permit
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj
-
-set_option synthInstance.maxSize 4096
 
 /-- Legal assignment of modes at all primes (values at omitted
 primes usually immaterial). -/
@@ -56,7 +53,6 @@ abbrev ratio := const .ratio
 @[simp] theorem const_at (m : Mode) (p : HPrime) : const m p = m := rfl
 @[simp] theorem canon_at (p : HPrime) : canon p = .canon := rfl
 @[simp] theorem sep_at (p : HPrime) : sep p = .sep := rfl
-@[simp] theorem ratio_at (p : HPrime) : ratio p = .ratio := rfl
 
 variable (M : Swatch)
 
@@ -93,7 +89,6 @@ theorem Worn.twist (h : z.Worn M) (p : HPrime) {e} (he : z.d.Mod (z.load e)) :
   intro q hq; rw [Swatch.twist_at]; split
   · exact (h q hq).twist he
   · exact h q hq
-
 
 /-- Global subordination (not including validity). -/
 def Under (z : Station) (s : Slot) (M N : Swatch) : Prop :=

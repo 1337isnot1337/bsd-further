@@ -18,7 +18,6 @@ the exact exponential moment in atom pricing. No CLT instance
 or additional limits needed.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Filter MeasureTheory

@@ -7,13 +7,10 @@ public import OAI.NumberTheory.RankCircuits.Square.STA.Ascend
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX HX.Obj Yard Curve Curve.Bundle
-
-set_option synthInstance.maxSize 4096
 
 open scoped CastFees
 

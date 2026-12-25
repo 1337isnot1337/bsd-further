@@ -9,7 +9,6 @@ Slide tensor with an NL pack.
 -/
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 open Sheet

@@ -3,6 +3,9 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.UniformLoss
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Loss
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.Secant
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 @[expose] public noncomputable section
 
@@ -106,7 +109,7 @@ private def front (J : Type) [Finite J] [Finite I] (B : Edges I Packet)
     (D : HMat I) (x : QCol I) (k m s : ℝ) : ℝ :=
   S.center (B.block 0 0) (state J a D x k m s)
 
-variable [S.CenterLaw] [Finite I] [Finite J] [Finite K]
+variable [S.Laws] [Finite I] [Finite J] [Finite K]
 variable (B : Edges I Packet) (D : HMat I) (x : QCol I)
 
 private theorem front_congr (hg : 0 < g k s) (h : Nat.card J = Nat.card K) :
@@ -272,7 +275,7 @@ private theorem leaves_zero (y : QCol J) :
   let := Fintype.ofFinite J
   have hc : S.center 0 ((a : ℝ)⁻¹ • (1 : HMat J)) = 1 := by
     simpa [wdiag, HMat.diag_const] using S.center_wdiag_zero (fun _ : J => 1)
-  simpa [foam] using (S.center_block B 0 D ((a : ℝ)⁻¹ • (1 : HMat J))).trans
+  simpa [foam] using (S.center_block B D 0 ((a : ℝ)⁻¹ • (1 : HMat J))).trans
     (by rw [hc, mul_one])
 
 /-- Spread one pivot; uniform on sets of bounded budget for the base matrix

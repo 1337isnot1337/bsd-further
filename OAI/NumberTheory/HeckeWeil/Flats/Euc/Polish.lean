@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Iterate
 
 /-! Smooth box prices by Kirszbraun extension. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

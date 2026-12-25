@@ -84,34 +84,4 @@ def bonusEuler : Euler v := ∑ i, (w i).1 • total (L i) • (d i).avg.bonus (
 
 end Deg
 
-/-- EI rules using graded products. Here product index in Type. -/
-class Energy.GradedEI : Prop where
-  /--
-  The inequality itself survives grading, even before checking
-  finiteness/growth on the new lattice. Combined with finiteness at
-  one PD test this will give EI there.
-  -/
-  grade
-    {B : Blocks} {v : Dims B} {L : Type u} [RankLat L]
-    {d : Deg L (Form v)} {e : Euler v} {c : FChain L}
-    : d.EBase → d.Ineq e → d.ChainReg c → (d.grade c).Ineq e
-  /--
-  Central shift in a product, preserving EI even without
-  closedness; requires `EI` including growth before shifting.
-  -/
-  shift
-    {B : Blocks} {v : Dims B} {ι : Type} [Fintype ι]
-    {L : ι → Type u} [∀ i, RankLat (L i)]
-    {w : ι → {r : ℝ // 0 < r}} {d : ∀ i, Deg (L i) (Form v)} {e : Euler v}
-    : (∀ i, (d i).EBase) → (Deg.wprod w d).EI e
-      → ∀ h : ι → Form v,
-        (Deg.wprod w (fun i => (d i).charge (indic ⊤) (h i))).EI (Deg.shiftEuler w d e h)
-  /-- Bonus bound on arbitrary products. -/
-  bonus
-    {B : Blocks} {v : Dims B} {ι : Type} [Fintype ι]
-    {L : ι → Type u} [∀ i, RankLat (L i)]
-    {w : ι → {r : ℝ // 0 < r}} {d : ∀ i, Deg (L i) (Form v)} {e : Euler v}
-    : (∀ i, (d i).EBase) → (Deg.wprod w d).EIGood e
-      → (Deg.wprod w d).HasBonus e (Deg.bonusEuler w d)
-
 end OAI.NumberTheory.BSD.RADCOM

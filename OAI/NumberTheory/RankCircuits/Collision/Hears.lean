@@ -23,15 +23,11 @@ theorem via (h : X.Via i Y) : Hears g X i Y := by
 
 theorem weaken {f : Scale} (h : Hears g X i Y) (hf : f ≤ g) : Hears f X i Y := by rtrop
 
-theorem zero (X : V.Flag) (Y : W.Flag) : Hears g X 0 Y := by
-  rtrop only [X.leak_zero Y]
-
 theorem add (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X+Z) i (Y+T) := by
   rtrop only [h, k, (X+Z).leak_nonneg i (Y+T), X.leak_add_add i Y Z T]
 
 theorem sup (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X⊔Z) i (Y⊔T) := by
   rtrop [Flag.leak_sort i X Z Y T, (X⊓Z).leak_nonneg i (Y⊓T), (X⊔Z).leak_nonneg i (Y⊔T)]
-
 
 theorem inf (h : Hears g X i Y) (k : Hears g Z i T) : Hears g (X⊓Z) i (Y⊓T) := by
   rtrop [Flag.leak_sort i X Z Y T, (X⊓Z).leak_nonneg i (Y⊓T), (X⊔Z).leak_nonneg i (Y⊔T)]
@@ -53,7 +49,6 @@ theorem plus (h : Hears g X i Y) (k : Hears g X i' Y) : Hears g X (i+i') Y := by
 theorem trans {S : U.Flag} {j : W ⟶ₕ U} (h : Hears g X i Y) (k : Hears g Y j S) :
     Hears g X (j.comp i) S := by
   rtrop [X.leak_comp i Y j S, X.leak_nonneg (j.comp i) S]
-
 
 theorem smul (h : Hears g X i Y) {u : V.Aut} {v : W.Aut}
     (eq : i.comp u.hom = v.hom.comp i) :

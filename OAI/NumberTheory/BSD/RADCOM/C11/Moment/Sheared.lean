@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 -/
 
 noncomputable section
-set_option autoImplicit false
 set_option synthInstance.maxSize 1024
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic
@@ -109,7 +108,6 @@ lemma law_sum (sys : c.System S ε) (ht : Spectrum.Tagged L J) (hg : GradeLabel 
 
 variable [C.Ab] [C.Linear KB] {w : Plane β W} {Q : WordOps W}
 variable (m : Mosaic sys w L Q)
-variable [Chart.FreeTheory]
 
 lemma piece (ht : Spectrum.Tagged L J) (hg : GradeLabel β S L.law)
     (hs : Spectrum.Sheared Q w J) (t : I → S) :

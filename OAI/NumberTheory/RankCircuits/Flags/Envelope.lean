@@ -116,7 +116,6 @@ def space (A : Arena g) :=
     ((A.ptSpace.hom (Space.witness (internalSpace Dyn.{0}))).prod (Loss.space A))
 
 instance : Law (Envelope V) (space A) := Law.pull (fun E => (E.P,E.rent,E.D))
-instance : AllLegal (Envelope V) := ⟨fun E I => ⟨E.lp I,E.lr I,legal_all E.D I⟩⟩
 
 @[legal] theorem legal_P : Legal (@P _ A) := by
   legal_intro I v _hv e he
@@ -238,18 +237,7 @@ def envelope : Envelope V where
   penalty _ _ hx := penalty_envelope (l := fun _ => L) (by rich) hx
   rep := ⟨_,fun _ => L.prox_best ..⟩
 
-@[legal] theorem legal_envelope :
-    Legal (fun (v : A.Obj) (l : Loss v) => l.envelope) := by
-  legal_intro I v hv l hl
-  apply Envelope.plot hv <;> dsimp only [envelope]
-  · legal
-  · legal
-  · intro _ _ _ hx
-    exact penalty_envelope (by rich) hx
-
 variable (X Y : V.Pt)
-
-@[simp] theorem rent_eq : L.envelope.rent X = L (L.envelope.P X) := rfl
 
 theorem envelope_eq :
     L.envelope.D X = L (L.envelope.P X) + (L.envelope.P X).d X ^ 2/2 := rfl

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Grade
-public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Services
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Zoom
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.GapTransfer
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
@@ -69,7 +68,7 @@ theorem width_prox (x u) : A.width (A.prox x) u ≤ A.width x u := by
     + h.support_prox x (h.adm_p (-u))
     + (mul_nonneg A.R_nonneg (h.add_K_p u))
 
-theorem successful [GradedEI.{u}] {η} (hη : 0 < η) : ∃ G : Grade A, A.Successful G η := by
+theorem successful {η} (hη : 0 < η) : ∃ G : Grade A, A.Successful G η := by
   obtain ⟨c, hs, hc, hg, hn⟩ := zoomGrade h.good A.side_nn (fun _ ↦ h.adm) hη
   exact ⟨⟨c, h, ⟨hs, hc, hg⟩⟩, hn⟩
 
@@ -221,7 +220,7 @@ end Grade
 open Data.Valid (error)
 
 /-- Initial grading preserving a gap and with small K slope. -/
-public theorem gap [GradedEI.{u}] {l : Ultrafilter ℕ} {κ} {A : ℕ → Data.{u}} (h : Input l κ A)
+public theorem gap {l : Ultrafilter ℕ} {κ} {A : ℕ → Data.{u}} (h : Input l κ A)
     : ∃ (G : ∀ n, Grade (A n)) (δ : ℝ),
       0 < δ ∧ (∀ᶠ n in (l : Filter ℕ), δ ≤ (G n).gap)
         ∧ Tendsto (fun n ↦ size ((G n).d.test (A n).K).opt) l (𝓝 0) := by

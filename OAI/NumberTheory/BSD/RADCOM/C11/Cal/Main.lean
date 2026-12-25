@@ -10,8 +10,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Market.Sell
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Main
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.StageA
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
@@ -109,8 +107,7 @@ private lemma synthesize
 
 /-- Stage A to stage B. -/
 public theorem exists_samples
-    [C11EC.CodeFacts] [C11EC.PathFacts] [Clearance]
-    [FrameBridge.Extraction.{1}]
+    [C11EC.CodeFacts] [C11EC.PathFacts]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
     [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β : Beta} {u : Ultrafilter ℕ} {G : Guard C} {A : ℕ → StageA C}

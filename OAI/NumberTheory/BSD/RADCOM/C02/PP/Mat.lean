@@ -135,10 +135,6 @@ theorem zero_val (i) : (0 : Mat A B) i = 0 := rfl
 @[simp]
 theorem add_val (f g : Mat A B) (i) : (f + g) i = f i + g i := rfl
 @[simp]
-theorem sub_val (f g : Mat A B) (i) : (f - g) i = f i - g i := rfl
-@[simp]
-theorem neg_val (f : Mat A B) (i) : (-f) i = - f i := rfl
-@[simp]
 theorem smul_val (q : ℚ) (f : Mat A B) (i) : (q • f) i = q • f i := rfl
 
 /-! ### Operations -/

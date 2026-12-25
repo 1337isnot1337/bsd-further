@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Step
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

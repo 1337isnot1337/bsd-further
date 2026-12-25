@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Hearth.Tag
 
@@ -20,7 +21,6 @@ namespace Permit
 @[internal] def rows (p : Permit) : IPred Row := ★(p.rows)
 @[internal] def retire (p : Permit) : ℕˢ := ★(p.retire)
 
-@[simp] theorem rows_mk (s k) : (mk s k).rows = s := by standardize; rfl
 @[simp] theorem retire_mk (s k) : (mk s k).retire = k := by standardize; rfl
 
 @[internal] def all (k : ℕˢ) : Permit := mk (★(fun _ => True)) k
@@ -30,10 +30,6 @@ namespace Permit
 
 instance : LE Permit :=
   ⟨fun p q => (∀ r, r ∈ p.rows → r ∈ q.rows) ∧ p.retire ≤ q.retire⟩
-
-instance : Preorder Permit where
-  le_refl _ := ⟨fun _ => id,le_rfl⟩
-  le_trans _ _ _ h g := ⟨fun r m => g.1 r (h.1 r m),h.2.trans g.2⟩
 
 theorem le_all (p : Permit) {k : ℕˢ} (h : p.retire ≤ k) : p ≤ all k :=
   ⟨fun _ _ => rows_all .., by rwa [retire_all]⟩

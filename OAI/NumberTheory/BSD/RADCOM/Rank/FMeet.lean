@@ -69,20 +69,10 @@ theorem fmeet_union [DecidableEq ι] : fmeet x (s ∪ t) f = fmeet x s f ⊓ fme
     simp only [le_fmeet_iff, le_inf_iff, Finset.mem_union, or_imp, forall_and]
     exact ⟨fun ⟨h, h₁, h₂⟩ => ⟨⟨h, h₁⟩, h, h₂⟩, fun ⟨⟨h, h₁⟩, _, h₂⟩ => ⟨h, h₁, h₂⟩⟩
 
-@[to_dual fjoin_disjUnion]
-theorem fmeet_disjUnion (h : Disjoint s t)
-    : fmeet x (s.disjUnion t h) f = fmeet x s f ⊓ fmeet x t f := by
-  classical
-  rw [Finset.disjUnion_eq_union, fmeet_union]
-
 @[to_dual fjoin_image]
 theorem fmeet_image [DecidableEq ι] (p : κ → ι) (u : Finset κ)
     : fmeet x (u.image p) f = fmeet x u (fun i => f (p i)) :=
   Finset.fold_image_idem
-
-@[to_dual fjoin_map]
-theorem fmeet_map (p : κ ↪ ι) (u : Finset κ) : fmeet x (u.map p) f = fmeet x u (fun i => f (p i)) :=
-  Finset.fold_map
 
 @[to_dual fjoin_sup_left]
 theorem fmeet_inf_left : fmeet (x ⊓ y) s f = x ⊓ fmeet y s f :=

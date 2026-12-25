@@ -117,11 +117,6 @@ instance : LinearOrder (Money U) where
 instance : IsOrderedAddMonoid (Money U) where
   add_le_add_left := by rintro _ _ ⟨a, h, e⟩ _; exact ⟨a, h, by simp [e]⟩
 
-instance : IsOrderedModule ℝ (Money U) :=
-  .of_smul_nonneg (by
-    rintro r hr _ ⟨a, h, e⟩
-    exact ⟨r • a, h.mono fun _ hi => smul_nonneg hr hi, by rw [map_smul, e, sub_zero, sub_zero]⟩)
-
 theorem cast_strictMono (U : Ultrafilter I) : StrictMono (cast U) := by
   intro r s h
   refine lt_of_le_of_ne (mk_mono (Eventually.of_forall fun _ => h.le)) ?_
@@ -180,17 +175,6 @@ theorem mk_le : mk U f ≤ mk U g ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ i in U, f 
     exact (eventually_mk_lt h').mono fun _ h => h.le
   · intro h
     exact le_of_eps fun ε he => by rw [← mk_const, ← map_add]; exact mk_mono (h ε he)
-
-instance : IsStrictOrderedModule ℝ (Money U) where
-  toPosSMulStrictMono := PosSMulMono.toPosSMulStrictMono
-  toSMulPosStrictMono := SMulPosMono.toSMulPosStrictMono
-
-instance : Nontrivial (Money U) := ⟨0, _, (cast_pos.mpr one_pos).ne⟩
-
-instance : DenselyOrdered (Money U) where
-  dense x y h := by
-    obtain ⟨_, he, hε⟩ := exists_cast_pos_lt (sub_pos.mpr h)
-    exact ⟨_, lt_add_of_pos_right _ (cast_pos.mpr he), lt_sub_iff_add_lt'.mp hε⟩
 
 theorem mk_add (f g : I → ℝ) : mk U (fun i => f i + g i) = mk U f + mk U g := map_add (mk U) f g
 

@@ -47,8 +47,6 @@ theorem symm (h : s.Same t) : t.Same s := ⟨h.2, h.1⟩
 
 theorem trans (h : s.Same t) (g : t.Same u) : s.Same u := ⟨h.1.trans g.1, g.2.trans h.2⟩
 
-instance : Trans (Same (k := k)) Same Same := ⟨trans⟩
-
 theorem add (h : s.Same t) (g : u.Same v) : (s + u).Same (t + v) := ⟨h.1.add g.1, h.2.add g.2⟩
 
 theorem dim (h : s.Same t) : s.dim = t.dim := h.1.dim_le.antisymm h.2.dim_le

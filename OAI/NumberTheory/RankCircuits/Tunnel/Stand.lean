@@ -13,7 +13,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Tunnel
 open NSA Growth Igneous Square HX VF ScaleSeq
-set_option synthInstance.maxSize 4096
 
 private theorem we_eq {G m g : Scale} (l : g ≤ m) (r : m ≤ G)
     {x y : G.R} (h : x =ₐ[G.res m.v] y) :

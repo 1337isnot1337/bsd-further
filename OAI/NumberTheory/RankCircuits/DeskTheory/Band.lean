@@ -76,8 +76,6 @@ theorem Inside.subset (h : I.Inside J) : I ⊆ J := subset_iff.mpr ⟨h.1.le, h.
 theorem Inside.trans_superset (h : I.Inside J) (h' : J ⊆ K) : I.Inside K :=
   ⟨(subset_iff.mp h').1.trans_lt h.1, h.2.trans_le (subset_iff.mp h').2⟩
 
-theorem Inside.trans (h : I.Inside J) (h' : J.Inside K) : I.Inside K := h.trans_superset h'.subset
-
 theorem scale_inside_scale (h : 0 < t) : (I.scale t).Inside (J.scale t) ↔ I.Inside J := by
   simp [Inside, a_scale _ h, b_scale _ h, mul_lt_mul_iff_right₀ h]
 

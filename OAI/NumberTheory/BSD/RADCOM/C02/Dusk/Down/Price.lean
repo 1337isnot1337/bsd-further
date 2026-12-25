@@ -11,7 +11,6 @@ Upper bound by payment oracle. Lower bound by saturation (see `Saturate`);
 copy to the far stamps by the same payment oracle.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 

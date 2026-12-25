@@ -16,6 +16,10 @@ variable {A : Arena topS} {V : A.Obj} {E : EC.Env}
 @[trop_unfold] abbrev pad := Q 1300000
 
 abbrev Recoder (E : EC.Env) := HPerm (Blob E)
+
+@[brief] theorem brief_Recoder (b : Budget) (E : EC.Env) : Brief b (Recoder E) := by brief
+@[brief] theorem brief_MaskBits (b : Budget) (E : EC.Env) : Brief b (MaskBits E) := by brief
+
 /-- Code (recoder and mask of bits). -/
 abbrev Block (E : EC.Env) := Recoder E ×ᵢ MaskBits E
 

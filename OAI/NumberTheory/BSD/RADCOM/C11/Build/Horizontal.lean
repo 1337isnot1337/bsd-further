@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Limit
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.ZeroEnergy
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Prefix
 
@@ -23,7 +23,7 @@ variable
 variable {N : Joint (jointU u U) T D'} {ν : Coh.Limit.Flatten Prod.mk (fun _ => T) (fun _ => L) M N}
 
 private theorem final
-    [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U]
+    [FreeUl u] [FreeUl U]
     [FreeUl (jointU u U)]
     (s : b.Landing ν) (he : b.E = 0) (hv : Plane.Vanish u b.w)
     : s.r.Final b.v.words PProbe.translate where
@@ -37,7 +37,6 @@ private theorem final
 end Route.Landing
 
 public theorem horizontal
-    [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}]
     [UPTheory]
     {G : QGroup}
     {W T D D' : Coh} [W.Here] [T.Here] [D.Here] [D'.Here] [W.Linear KB] [T.Linear KB] [D.Linear KB]

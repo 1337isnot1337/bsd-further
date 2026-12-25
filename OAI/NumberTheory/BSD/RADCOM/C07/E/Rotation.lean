@@ -28,8 +28,6 @@ def push : Rotation (V.evalBase P) G where
   h p ω := R.h p (f.eval (some p.val) ω)
   measurable p := (R.measurable p).comp (f.measurable_eval _)
 
-@[simp] lemma push_h (p ω) : (R.push f).h p ω = R.h p (f.eval (some p.val) ω) := rfl
-
 lemma Trace.push {R : Rotation (W.evalBase P) G} {a} (h : R.Trace a)
     (f : W.Strong V) [f.Here] : (R.push f).Trace a :=
   fun p ω => h p (f.eval _ ω)

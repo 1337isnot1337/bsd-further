@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shot
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Unspool
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomAPI
 import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Zone
@@ -159,7 +159,7 @@ private theorem exists_mount (pos : d.P.base.PosDef)
   obtain ⟨P, H, n, literal, -⟩ := o.surj e fx rep
   exact ⟨e, _, x, j, P, ⟨pos, t, ⟨fx, rep⟩, fj.rep⟩, ⟨H, .of_forall (congrFun literal)⟩, n, literal⟩
 
-theorem unary [BareTheory.{0}] [r.Moments] [δ.toStrong.Here] [D.Here] [Shifted L] [FreeUl U]
+theorem unary [r.Moments] [δ.toStrong.Here] [D.Here] [Shifted L] [FreeUl U]
     (M : Rig δ.toStrong L r.Φ)
     (d : Desk) (hd : d.P.base.PosDef) (v h : d.I)
     : ∃ (e : o.g.Link) (f : r.limit.N.Arr) (R : Realize G δ.toStrong L ℍ),

@@ -12,7 +12,6 @@ using normalized prices compatible by landing and taking
 trims as innermost limit.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open OAI.NumberTheory.RankCircuits Filter Topology

@@ -294,12 +294,6 @@ instance : Lattice (Cut R) where
 
 theorem mem_sup : x ∈ U ⊔ V ↔ ∃ a ∈ U, ∃ b ∈ V, a + b = x := Iff.rfl
 
-theorem Local.sup (hU : U.Local s) (hV : V.Local s) (hs : s.Nonempty) : (U ⊔ V).Local s := by
-  obtain ⟨_, hf, hp⟩ := hU.proj hs
-  have hc := (Lab.on_one s).sub hf
-  obtain ⟨_, hg, hq⟩ := (hV.map hc).proj hs
-  exact ⟨_, hf.add (hg.mul hc), ext fun _ => sum_gen hp hq⟩
-
 theorem map_sup (f : R) (U V : Cut R) : map f (U ⊔ V) = map f U ⊔ map f V := by
   refine le_antisymm ?_ (sup_le (map_mono _ le_sup_left) (map_mono _ le_sup_right))
   intro x hx

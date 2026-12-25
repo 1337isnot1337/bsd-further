@@ -86,8 +86,6 @@ def oppo : Wave := { w with q := -w.q, amp := by simpa only [norm_neg] using w.a
 
 @[simp] lemma right_oppo : (w.oppo).right = w.right := rfl
 
-@[simp] lemma L_oppo : (w.oppo).L = w.L := rfl
-
 @[simp] lemma δ_oppo : (w.oppo).δ = w.δ := rfl
 
 @[simp] lemma mass_oppo : (w.oppo).mass = w.mass := rfl
@@ -274,17 +272,10 @@ def comass : Packet → ℝ := fold (Wave.comass)
 
 lemma b_nonneg (p : Packet) : 0 ≤ p.b := fold_nonneg Wave.b_nonneg p
 
-@[simp] lemma b_star (p : Packet) : (star p).b = p.b := by
-  induction p <;> simp [*]
-
 lemma δ_nonneg (p : Packet) : 0 ≤ p.δ := fold_nonneg Wave.δ_nonneg p
 
 @[simp] lemma δ_star (p : Packet) : (star p).δ = p.δ := by
   induction p <;> simp [*]
-
-@[simp] lemma mass_sum {ι : Type*} (s : Finset ι) (f : ι → Packet) :
-    (∑ i ∈ s, f i).mass = ∑ i ∈ s, (f i).mass :=
-  map_sum (show Packet →+ ℝ from ⟨⟨mass, mass_zero⟩, mass_add⟩) f s
 
 lemma mass_nonneg (p : Packet) : 0 ≤ p.mass := fold_nonneg Wave.mass_nonneg p
 
@@ -295,14 +286,6 @@ lemma comass_nonneg (p : Packet) : 0 ≤ p.comass := fold_nonneg Wave.comass_non
 
 @[simp] lemma comass_star (p : Packet) : (star p).comass = p.mass := by
   induction p <;> simp [*]
-
-lemma amp (p : Packet) : 8 * ‖p.q‖ ≤ p.b := by
-  induction p with
-  | zero => simp
-  | wave w => simpa using w.amp
-  | add p t ih jh =>
-    rw [q_add, b_add]
-    linarith [norm_add_le p.q t.q]
 
 def oppo : Packet → Packet := fold (fun w => (w.oppo).packet)
 
@@ -354,13 +337,7 @@ end
 section
 variable (p : Packet) (c : ℝ)
 
-@[simp] lemma q_scale : (p.scale c).q = (max 0 c) • p.q := by
-  induction p <;> simp [*, smul_add]
-
 @[simp] lemma b_scale : (p.scale c).b = (max 0 c) * p.b := by
-  induction p <;> simp [*, mul_add]
-
-@[simp] lemma mass_scale : (p.scale c).mass = (max 0 c) * p.mass := by
   induction p <;> simp [*, mul_add]
 
 end
@@ -370,9 +347,6 @@ variable (p : Packet) (y : Z G)
 
 @[simp] lemma q_rt : (p.rt y).q = p.q * y.s := by
   induction p <;> simp [*, add_mul]
-
-@[simp] lemma b_rt : (p.rt y).b = Real.exp (y.t/2) * p.b := by
-  induction p <;> simp [*, mul_add]
 
 @[simp] lemma δ_rt : (p.rt y).δ = Real.exp (y.t/2) * p.δ := by
   induction p <;> simp [*, mul_add]

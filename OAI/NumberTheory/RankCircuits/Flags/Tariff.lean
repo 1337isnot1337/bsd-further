@@ -183,9 +183,6 @@ theorem shift_var (a : Pin → g.R) :
     show w.E (fun i => a i + b i) = w.E a + w.E b by atom_sum; rfl] at l
   simpa using congrArg (fun z => z.shift (-(w.E b))) l.symm
 
-theorem shift (a : g.R) : P (fun i => (X i).shift a) = (P X).shift a := by
-  rw [h.shift_var,Weights.E_const]
-
 theorem const_var (a : Pin → g.R) : P (fun i => V.const (a i)) = V.const (w.E a) := by
   simpa [h.zero] using h.shift_var (fun _ => 0) a
 

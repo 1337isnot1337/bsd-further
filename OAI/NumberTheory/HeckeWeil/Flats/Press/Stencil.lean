@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Pattern
 
 /-! How to specify a pattern with public locality. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

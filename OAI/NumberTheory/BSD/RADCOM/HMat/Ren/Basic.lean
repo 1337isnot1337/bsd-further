@@ -127,11 +127,4 @@ def renEquiv (f : ι ≃ κ) : HMat ι ≃ₗᵢ[ℝ] HMat κ where
     simp
   norm_map' A := norm_ren A f.injective
 
-@[simp]
-theorem renEquiv_apply (f : ι ≃ κ) (A) : renEquiv f A = A.ren f := rfl
-
-@[simp]
-theorem symm_renEquiv (f : ι ≃ κ) : (renEquiv f).symm = renEquiv f.symm :=
-  LinearIsometryEquiv.ext fun _ => rfl
-
 end OAI.NumberTheory.BSD.RADCOM.HMat

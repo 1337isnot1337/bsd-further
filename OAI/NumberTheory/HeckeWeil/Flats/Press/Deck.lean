@@ -5,7 +5,6 @@ public import Mathlib.Algebra.BigOperators.Fin
 
 /-! Short mixer deck by repeated greedy and exponential potentials. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

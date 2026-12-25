@@ -183,7 +183,6 @@ instance : BoundedOrder r.Tan where
   bot_le x b := (x.mem b).1
   le_top x b := (x.mem b).2
 
-@[simp] lemma val_inf (x y : r.Tan) (b) : (x ⊓ y).val b = x.val b ⊓ y.val b := rfl
 @[simp] lemma val_sup (x y : r.Tan) (b) : (x ⊔ y).val b = x.val b ⊔ y.val b := rfl
 @[simp] lemma val_bot (b) : (⊥ : r.Tan).val b = b.I.fst := rfl
 @[simp] lemma val_top (b) : (⊤ : r.Tan).val b = b.I.snd := rfl

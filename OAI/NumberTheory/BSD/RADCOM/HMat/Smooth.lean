@@ -32,21 +32,6 @@ theorem contDiffAt_inv [Finite ι] {X : QMat ι ι} (h : IsUnit X) : ContDiffAt 
 @[fun_prop]
 theorem contDiff_tr [Finite ι] : ContDiff ℝ n (tr : QMat ι ι → ℝ) := trL.contDiff
 
-@[fun_prop]
-theorem contDiff_scalar : ContDiff ℝ n scalar := scalarₗᵢ.contDiff
-
-@[fun_prop]
-theorem contDiff_vcat : ContDiff ℝ n (fun p : QMat ι γ × QMat κ γ => p.1.vcat p.2) := vcatL.contDiff
-
-@[fun_prop]
-theorem contDiff_hcat : ContDiff ℝ n (fun p : QMat γ ι × QMat γ κ => p.1.hcat p.2) := hcatL.contDiff
-
-@[fun_prop]
-theorem contDiff_block
-    : ContDiff ℝ n
-      (fun p : QMat ι γ × QMat ι δ × QMat κ γ × QMat κ δ => block p.1 p.2.1 p.2.2.1 p.2.2.2) := by
-  unfold block; fun_prop
-
 def hermL : QMat ι ι →L[ℝ] HMat ι where
   toFun := herm
   map_add' X Y := HMat.ext (by simp; module)
@@ -78,9 +63,6 @@ theorem contDiffAt_iff_mat {f : E → HMat ι} {x : E}
 theorem contDiff_scalar : ContDiff ℝ n scalar := scalarL.contDiff
 
 @[fun_prop]
-theorem contDiff_tr [Finite ι] : ContDiff ℝ n (tr : HMat ι → ℝ) := by unfold tr; fun_prop
-
-@[fun_prop]
 theorem contDiff_pull : ContDiff ℝ n (fun p : HMat ι × QMat ι κ => p.1.pull p.2) := by
   rw [contDiff_iff_mat]; simp only [mat_pull]; fun_prop
 
@@ -106,18 +88,6 @@ theorem contDiffAt_inv {A : HMat ι} (h : IsUnit A.mat) : ContDiffAt ℝ n Inv.i
 
 theorem PosDef.contDiffAt_inv {A : HMat ι} (h : A.PosDef) : ContDiffAt ℝ n Inv.inv A :=
   HMat.contDiffAt_inv h.isUnit
-
-@[fun_prop]
-theorem _root_.ContDiffWithinAt.hmat_inv
-    {x : E} {s : Set E} {f : E → HMat ι} (hf : ContDiffWithinAt ℝ n f s x) (h : IsUnit (f x).mat)
-    : ContDiffWithinAt ℝ n (fun y => (f y)⁻¹) s x :=
-  (contDiffAt_inv h).comp_contDiffWithinAt x hf
-
-@[fun_prop]
-theorem _root_.ContDiffOn.hmat_inv
-    {s : Set E} {f : E → HMat ι} (hf : ContDiffOn ℝ n f s) (h : ∀ x ∈ s, IsUnit (f x).mat)
-    : ContDiffOn ℝ n (fun y => (f y)⁻¹) s := fun x hx =>
-  (hf x hx).hmat_inv (h x hx)
 
 end HMat
 

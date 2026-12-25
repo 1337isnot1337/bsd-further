@@ -46,22 +46,7 @@ lemma FlatCut.pull (h : F.FlatCut X) (S) (hp : P.Allowed) (b) :
     simp only [Generate, pull_map, add_pull_add] at hv hw ⊢
     exact h.generate hu.2 hv hw (hd.pull hp) (hj.pull hp)
 
-lemma Separated.pull (h : F.Separated) {S} (hp : FitsPull S F.supp P) (b) :
-    (F.pull S P b).Separated :=
-  { h.toAct.pull S hp.allowed b, h.toDomain.pull hp b with
-    mono hu hon hd hj := by
-      rw [pull_col]
-      exact h.mono hu.2 (hp.width ⟨hd.allowed, hon⟩).on
-        (hd.pull hp.allowed) (hj.pull hp.allowed) }
-
 end
-
-lemma Separated.slice (h : F.Separated) {S} (hs : S ⊆ F.supp) (b) :
-    (F.slice S b).Separated :=
-  { h.toAct.slice S b, h.toDomain.slice hs b with
-    mono hu hon hd hj := by
-      rw [slice_col]
-      exact h.mono hu.2 (hon.mono hs) hd hj }
 
 /-! ## Pushforward -/
 

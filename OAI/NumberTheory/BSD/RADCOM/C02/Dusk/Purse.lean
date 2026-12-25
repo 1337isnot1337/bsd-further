@@ -105,9 +105,6 @@ lemma Free.le [Token y] (h : Free x y) : x ≤ y :=
 lemma free_iff [Token y] : Free x y ↔ x ≤ y :=
   ⟨Free.le, (free_refl y).weaken⟩
 
-lemma Free.trans [Token y] (h : Free x y) (g : Free y z) : Free x z :=
-  g.weaken h.le
-
 lemma add_le_token [Token z] (h : x ≤ z) (g : y ≤ z) : x + y ≤ z :=
   (add_le_add h g).trans_eq (token_sq z)
 

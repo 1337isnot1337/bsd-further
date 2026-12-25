@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Hoist.Forward
 public import OAI.NumberTheory.RankCircuits.W.Depth
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

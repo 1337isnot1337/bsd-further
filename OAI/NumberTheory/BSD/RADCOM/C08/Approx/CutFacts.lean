@@ -171,8 +171,6 @@ theorem proj (h : U.Proj g) (f : R) : leak f U = out ((1 - g) * f) U := by
   rw [leak, h.inf_eq, out.mul]
   exact sub_eq_of_eq_add' ((U.map f).mass_impose (1 - g)).symm
 
-theorem nn (f : R) (U : Cut R) : 0 ≤ leak f U := sub_nonneg.mpr (mass_mono inf_le_left)
-
 theorem sup (f : R) (U : Cut R) : leak f U + mass U = mass (U.map f ⊔ U) := by
   unfold leak out
   linarith only [Cut.mass_inf_sup (U.map f) U]

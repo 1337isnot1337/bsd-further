@@ -92,6 +92,4 @@ lemma basic_localizes (s : Bool) {n} [NeZero n] (hn : n ∣ J.d) :
     exact neg_injective.ne h
   · exact h
 
-instance : Nonempty (Test J) := ⟨basic J true⟩
-
 end OAI.NumberTheory.RankCircuits.Spectral

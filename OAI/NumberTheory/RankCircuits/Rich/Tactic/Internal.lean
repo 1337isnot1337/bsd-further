@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Rich.Tactic.Primitives
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.NSA
 
@@ -75,12 +74,6 @@ namespace IsPredicate
 
 variable {p q : I → Prop}
 
-theorem unary (hp : IsPredicate p) (f : Prop → Prop) :
-    IsPredicate (fun i => f (p i)) :=
-  have := hp.petit
-  have := legal_truth_unary f
-  (show Petit _ by rich).predicate
-
 theorem binary (hp : IsPredicate p) (hq : IsPredicate q) (f : Prop → Prop → Prop) :
     IsPredicate (fun i => f (p i) (q i)) :=
   have := hp.petit
@@ -88,33 +81,13 @@ theorem binary (hp : IsPredicate p) (hq : IsPredicate q) (f : Prop → Prop → 
   have := legal_truth_binary f
   (show Petit _ by rich).predicate
 
-@[rich] theorem neg (hp : IsPredicate p) : IsPredicate (fun i => ¬ p i) := hp.unary _
-
 @[rich] theorem and (hp : IsPredicate p) (hq : IsPredicate q) :
     IsPredicate (fun i => p i ∧ q i) := hp.binary hq _
-
-@[rich] theorem or (hp : IsPredicate p) (hq : IsPredicate q) :
-    IsPredicate (fun i => p i ∨ q i) := hp.binary hq _
 
 @[rich] theorem iff (hp : IsPredicate p) (hq : IsPredicate q) :
     IsPredicate (fun i => p i ↔ q i) := hp.binary hq _
 
 @[rich] theorem imp (hp : IsPredicate p) (hq : IsPredicate q) :
     IsPredicate (fun i => p i → q i) := hp.binary hq (fun a b => a → b)
-
-variable {p : ∀ i, D i → Prop}
-
-@[rich] theorem exists_ (hD : IsInternal D)
-    (h : ∀ (J : Obj.{max u v}) (r : J → I), IsInternal r →
-      ∀ k : ∀ j, D (r j), Boxed k → IsPredicate (fun j => p (r j) (k j))) :
-    IsPredicate (fun i => ∃ k, p i k) := by
-  obtain ⟨D,rfl⟩ := hD
-  let hD := isInternal_arr D
-  obtain ⟨q,e⟩ := h _ _ hD.index_internal _ hD.boxed_slot
-  have eq : p = fun i k => hD.pair i k ∈ q :=
-    funext fun i => funext fun k =>
-      (hD.apply_pair p i k).symm.trans (propext (e _))
-  rw [eq]
-  is_internal
 
 end IsPredicate

@@ -119,11 +119,6 @@ theorem exists_frame_first {E : SPD (n ⊕ m)} {a : GL n ℝ} (ha : E.first = (1
 
 variable (p : SPD n) (q : SPD m)
 
-@[simp]
-theorem first_block : (p.block q).first = p := SPD.ext rfl
-@[simp]
-theorem second_block : (p.block q).second = q := SPD.ext rfl
-
 theorem arrow_block (x : n → ℝ) (t : ℝ)
     : (p.block q).arrow (Sum.elim x 0) t = (p.arrow x t).block q := by
   ext (_ | _) (_ | _) <;> simp [mat_arrow, eval_block, mat_block, vecMulVec, blocks_apply]

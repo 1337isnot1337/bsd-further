@@ -26,10 +26,6 @@ structure Extends (τ σ : E.Trace) : Prop where
 
 variable {τ σ : E.Trace}
 
-lemma Extends.refl : τ.Extends τ := ⟨fun _ m => m,id⟩
-lemma Extends.trans {ρ} (h : τ.Extends σ) (j : σ.Extends ρ) : τ.Extends ρ :=
-  ⟨h.sub.trans j.sub, fun l => j.preserves (h.preserves l)⟩
-
 lemma Knows.persist {A B} (h : τ.Knows A B) (e : τ.Extends σ) : σ.Knows A B where
   based l := h.based (Set.Subset.trans e.sub l)
   free d v := e.preserves (h.free d v)

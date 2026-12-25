@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Mesh
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Polish
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

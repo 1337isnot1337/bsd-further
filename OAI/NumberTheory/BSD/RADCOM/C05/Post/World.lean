@@ -101,10 +101,7 @@ theorem Above.trans (h : W.Above s t) (g : W.Above t u) : W.Above s u :=
 theorem Above.union (h : W.Above s t) (g : W.Has u) : W.Above s (t ∪ u) :=
   ⟨h.has.union g, h.sub.trans Finset.subset_union_left⟩
 
-@[simp] theorem axes_all : W.all.axes = W.Has := rfl
 @[simp] theorem tail_all : W.all.tail t = t := rfl
-@[simp] theorem axes_over : (W.over s).axes = W.Above s := rfl
-@[simp] theorem tail_over : (W.over s).tail t = t \ s := rfl
 
 theorem over_empty (W : World T C) : W.over ∅ = W.all := by
   unfold over all

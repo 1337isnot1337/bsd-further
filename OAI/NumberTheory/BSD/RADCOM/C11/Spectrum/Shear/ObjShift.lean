@@ -26,8 +26,6 @@ variable
   {W : C.Ob} {P : Op W X} {κ : Type} [Fintype κ] [DecidableEq κ]
   {U : Bundle X κ} {e : Matrix κ κ P.aff.Fn} {c d : Chart W.columnShell ℝ}
 
-variable [Chart.FreeTheory]
-
 lemma rational_cols_obj (hl : c.Law) (hs : c.Columns)
     (h : P.Good c.free c.famShapes W.familyBase)
     (hr : P.Rational c.free W.familyBase) (he : P.Frame U e) :

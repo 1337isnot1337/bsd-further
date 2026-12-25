@@ -73,14 +73,6 @@ def val (m : Dial G ι) (U : Ultrafilter ι) : ℍ :=
   | .H q => q.val
   | .V q z => q.val * (z.lim U).s
 
-variable (U : Ultrafilter ι)
-
-@[simp] lemma val_blank : val (G := G) .blank U = 0 := rfl
-
-@[simp] lemma val_H (q) : val (G := G) (.H q) U = q.val := rfl
-
-@[simp] lemma val_V (q) (z : ZSeq G ι) : val (.V q z) U = q.val * (z.lim U).s := rfl
-
 end Dial
 
 @[simp]

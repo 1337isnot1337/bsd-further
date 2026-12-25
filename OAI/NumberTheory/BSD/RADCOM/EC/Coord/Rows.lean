@@ -19,7 +19,6 @@ Light data API to save imports in downstream statements.
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve
-set_option autoImplicit false
 
 variable (E : Curve) (F : NF) (P : E.Point KB) (S : Finset Nat.Primes) (n : ℕ)
 

@@ -19,7 +19,7 @@ This leaves open whether larger primes add more classes of order five.
 
 ## Checking the two generators
 
-Run `gp -fq row-ten.gp` in [the checks directory](../checks/row-ten.gp)
+Run `gp -fq row-ten.gp` in [the checks directory](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/checks)
 with PARI/GP (tested on 2.19.1). The script first runs the order-five
 check. The [additional rows](../checks/row-ten.txt) use the same
 power-basis convention, with coefficients in increasing order.

@@ -78,9 +78,6 @@ theorem of_iso (hf : f :ₒ A ⟶ B) (ha : W.Bundle A) (hi : f.Iso) :
     W.Isogeny A B f :=
   ⟨ha, ha.of_iso hf hi, hf, W.η.iso_arrT hi⟩
 
-theorem id (ha : W.Bundle A) : W.Isogeny A A A.id :=
-  of_iso ⟨rfl, rfl⟩ ha (by wt)
-
 theorem comp (hg : W.Isogeny B D g) (hf : W.Isogeny A B f) :
     W.Isogeny A D (g ⊚ f) :=
   of_mono (hg.on.comp hf.on) hg.target (hg.mono.comp hf.mono

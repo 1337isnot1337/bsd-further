@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Recovery
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Unary
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.ShotReading
@@ -99,7 +99,7 @@ private theorem push_limit {q B S} (h : Shot ν o r c.toDesk q e f B S) (hy : UP
 
 variable [FreeUl U] [r.Moments] [r.limit.Law] [r.limit.RawPress]
 
-public theorem lens [BareTheory.{0}] [δ.toStrong.Here] [D.Here] [Shifted L] [r.Φ.Optimal]
+public theorem lens [δ.toStrong.Here] [D.Here] [Shifted L] [r.Φ.Optimal]
     (N : Rig δ.toStrong L r.Φ)
     (ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K) :
     Nonempty (Lens (s := r.limit) (Φ := o.g) o.realize N) := by

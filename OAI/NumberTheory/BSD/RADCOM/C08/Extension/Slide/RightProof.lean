@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Right
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -88,7 +88,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 public theorem Pack.termNeutral (Q : Pack F L) :
     ∀ᶠ i in U, W.Neutral (Q.n i) :=

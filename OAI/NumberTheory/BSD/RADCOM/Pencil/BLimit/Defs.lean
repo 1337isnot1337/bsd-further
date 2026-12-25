@@ -38,13 +38,6 @@ structure BPass : Prop extends BSource L F D b where
 def blim : Pen T V.C :=
   Pen.of S D (fun u => (b u).tgt) (fun u v s => (b u).arr (b v) (fun i => (F i).map u v s))
 
-@[simp]
-theorem blim_supp : (blim L F S D b).supp = S := rfl
-@[simp]
-theorem blim_dom : (blim L F S D b).dom = D := rfl
-@[simp]
-theorem blim_obj (u) : (blim L F S D b).obj u = (b u).tgt := rfl
-
 /-- Stage values admissible at all widths in D. -/
 def Admissible (U : Ultrafilter ι) (F : ∀ i, Pen T (W i).C) (D : Set (HMat ℕ)) : Prop :=
   ∀ ⦃u⦄, u ∈ D → Adm U W (fun i => (F i).obj u)

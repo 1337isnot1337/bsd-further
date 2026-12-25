@@ -88,8 +88,6 @@ def eval (v : Place K) : Divisor K →+ ℝ where
   map_zero' := rfl
   map_add' _ _ := rfl
 
-@[simp] lemma eval_apply : eval v a = a v := rfl
-
 @[simp] lemma sub_apply : (a-b) v = a v - b v := map_sub (eval v) a b
 @[simp] lemma nsmul_apply (n : ℕ) : (n • a) v = n • a v := map_nsmul (eval v) n a
 @[simp] lemma sum_apply {ι : Type*} (s : Finset ι) (f : ι → Divisor K) :

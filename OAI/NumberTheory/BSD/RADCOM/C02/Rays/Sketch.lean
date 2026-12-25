@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Crossing
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Material
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

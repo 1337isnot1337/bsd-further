@@ -2,13 +2,13 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Admissible
 public import OAI.NumberTheory.BSD.RADCOM.C11.Compare.CallsDef
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
+public import OAI.NumberTheory.BSD.RADCOM.C11.World.FlatAmp
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Calls
 import OAI.NumberTheory.BSD.RADCOM.C11.Compare.Core
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Boundary
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.EIOpt
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
 import OAI.NumberTheory.BSD.RADCOM.C11.Build.Recovery
-public import OAI.NumberTheory.BSD.RADCOM.C11.World.FlatAmp
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 
 /-!
@@ -150,7 +150,7 @@ theorem recovering {xs x} (h : c.VR m xs x) : (c.bundle s m).Recover xs x := by
   rw [← eq]
   exact h.lim.congr' (h.ev.mono fun i hi => (b.sim i).agrees.eq _ _ hi)
 
-variable [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U] [FreeUl (jointU u U)]
+variable [FreeUl U] [FreeUl (jointU u U)]
 
 omit [DecidableEq I] [Nonempty I] in
 theorem pack : Pack.Flat ν (fun i => (b.r i).ampPack (c.a i) (row m i)) c.k (s.r.ampPack c.A m) :=
@@ -168,7 +168,7 @@ theorem wit {x} (hm : ∀ j, (m j).IsH) (hx : (c.DV m).Reg x) : (s.r.ampPack c.A
 end Pair
 
 theorem Landing.agrees
-    [FreeUl u] [Pack.Theory.{1}] [FlatTheory.{0, 1, 1}] [FreeUl U]
+    [FreeUl u] [FreeUl U]
     [FreeUl (jointU u U)]
     (s : b.Landing ν)
     : s.r.Agrees b.v.words PProbe.translate where

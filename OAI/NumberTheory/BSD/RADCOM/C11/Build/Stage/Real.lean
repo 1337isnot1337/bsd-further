@@ -52,8 +52,7 @@ theorem Valid.corr_cen (h : s.Valid)
 end
 
 theorem Valid.realize
-    [Chart.FreeTheory] [UPTheory] [PadTheory.{1}] [Pack.Theory.{1}] [BareTheory.{1}]
-    [Coh.ChartTheory]
+    [UPTheory] [PadTheory.{1}]
     {W T D : Coh} [W.Here] [T.Here] [D.Here] [D.G.Linear KB]
     {Φ : CoreAction W G} [Φ.Optimal]
     (hs : Φ.PadSupply)

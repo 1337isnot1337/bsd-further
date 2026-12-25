@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Pivot
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Expand
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.SpreadVol
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Repeated block elimination
@@ -43,7 +44,7 @@ def fiberEquiv (K : Type) (f : L → J) (j : J) : {x // f x = j} ⊕ ({x // f x 
 namespace Sky
 
 variable {G : QGroup} {a : ℕ}
-variable (S : Sky G a) [S.CenterLaw]
+variable (S : Sky G a) [S.Laws]
 variable [Finite I] [Finite J] [Finite K] [Finite L]
 
 theorem center_split_empty [IsEmpty J] (B : Edges K Packet) (D : HMat (J ⊕ K))
@@ -64,21 +65,21 @@ theorem center_fiber (B : Edges K Packet) (M : HMat (L ⊕ K)) (f : L → J) (j 
 
 /-! ## Spread block calculus -/
 
-omit [S.CenterLaw] in
+omit [S.Laws] in
 theorem spreadVol_reduce (B : Edges K Packet) (D : HMat (J ⊕ K))
     : S.spreadVol B D = D.ul.detP ^ a * S.center B D.reduce :=
   rfl
 
-omit [S.CenterLaw] in
-theorem spreadVol_empty [IsEmpty J] (B : Edges K Packet) (D : HMat (J ⊕ K))
+omit [S.Laws] in
+theorem spreadVol_no_spread [IsEmpty J] (B : Edges K Packet) (D : HMat (J ⊕ K))
     : S.spreadVol B D = S.center B D.lr := by
   rw [spreadVol_reduce, HMat.detP_of_isEmpty, HMat.reduce_of_isEmpty, one_pow, one_mul]
 
-theorem spreadVol_full [IsEmpty K] (B : Edges K Packet) (D : HMat (J ⊕ K))
+theorem spreadVol_all_spread [IsEmpty K] (B : Edges K Packet) (D : HMat (J ⊕ K))
     : S.spreadVol B D = D.ul.detP ^ a := by
   rw [spreadVol_reduce, S.center_isEmpty, mul_one]
 
-theorem spreadVol_equiv (B : Edges K Packet) (D : HMat (J ⊕ K)) (f : I ≃ J) (g : L ≃ K)
+theorem spreadVol_reindex (B : Edges K Packet) (D : HMat (J ⊕ K)) (f : I ≃ J) (g : L ≃ K)
     : S.spreadVol (B.submatrix g) (D.select (Sum.map f g)) = S.spreadVol B D := by
   rw [spreadVol_reduce, spreadVol_reduce, HMat.ul_select_sum_map, HMat.detP_select,
     HMat.reduce_select, S.center_reindex]
@@ -90,18 +91,24 @@ theorem spreadVol_assoc (B : Edges K Packet) (D : HMat (I ⊕ J ⊕ K))
   · rw [HMat.reduce_select_sumAssoc h]
   rw [HMat.detP_of_not_posDef h, zero_pow (Basic.pos' S).ne', zero_mul, zero_mul]
 
+theorem spreadVol_elim (B : Edges K Packet) (A : HMat I) (X : QMat I (J ⊕ K)) (D : HMat (J ⊕ K))
+    : S.spreadVol B ((A.block X D).select (Equiv.sumAssoc I J K))
+      = A.detP ^ a * S.spreadVol B (A.schur X D) := by
+  rw [S.spreadVol_assoc, HMat.reduce, HMat.ul_block, HMat.ur_block, HMat.lr_block]
+
 theorem spreadVol_one (B : Edges K Packet) (D : HMat (J ⊕ K)) (j : J)
     : S.spreadVol B D
       = (D.select (oneEquiv K j)).ul.detP ^ a * S.spreadVol B (D.select (oneEquiv K j)).reduce := by
   rw [← S.spreadVol_assoc, HMat.select_select]
-  refine (S.spreadVol_equiv B D (HMat.firstEquiv j) (Equiv.refl K)).symm.trans ?_
+  refine (S.spreadVol_reindex B D (HMat.firstEquiv j) (Equiv.refl K)).symm.trans ?_
   rw [show ((oneEquiv K j) ∘ Equiv.sumAssoc ..) = Sum.map (HMat.firstEquiv j) (Equiv.refl K) by
     funext x; simp [oneEquiv]]
   rfl
 
 /-! ## Repeating -/
 
-theorem center_repeat_eq
+/-- Repeat the spread indices exactly `a` times each. -/
+theorem center_repeat
     (B : Edges K Packet) (D : HMat (J ⊕ K)) (f : L → J) (hf : ∀ j, fiberSize f j = a)
     : S.center (Edges.block 0 B 0) (D.select (Sum.map f id))
       = (a.factorial : ℝ) ^ Nat.card J * S.spreadVol B D := by
@@ -109,8 +116,8 @@ theorem center_repeat_eq
   | zero =>
     have : IsEmpty J := Finite.card_eq_zero_iff.mp hcard
     have : IsEmpty L := Function.isEmpty f
-    rw [S.center_split_empty, HMat.lr_select_sum_map, HMat.select_id, S.spreadVol_empty, pow_zero,
-      one_mul]
+    rw [S.center_split_empty, HMat.lr_select_sum_map, HMat.select_id, S.spreadVol_no_spread,
+      pow_zero, one_mul]
   | succ n ih =>
     obtain ⟨j⟩ : Nonempty J := Finite.card_pos_iff.mp (by omega)
     rw [S.center_fiber _ _ f j, S.spreadVol_one _ _ j]

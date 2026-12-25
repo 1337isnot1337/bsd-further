@@ -18,9 +18,6 @@ variable
 def cont₂ (f : M →ₗ[ℝ] N →ₗ[ℝ] P) : M →L[ℝ] N →L[ℝ] P :=
   (LinearMap.toContinuousLinearMap.toLinearMap.comp f).toContinuousLinearMap
 
-@[simp]
-theorem cont₂_apply (f : M →ₗ[ℝ] N →ₗ[ℝ] P) (x : M) (y : N) : cont₂ f x y = f x y := rfl
-
 end
 
 variable {B : Blocks} {v : Dims B}

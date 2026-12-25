@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Gas.Cylinder
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Witness
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

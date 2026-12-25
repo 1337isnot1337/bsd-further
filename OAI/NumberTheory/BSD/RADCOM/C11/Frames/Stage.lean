@@ -174,7 +174,6 @@ private theorem high_event (j : Album W) (s : Selector a I) (x : I → ℤ) (t :
   rw [eq]
 
 variable [C.Ab] [C.Rectangle] [C.ProductLength] [C.Linear KB]
-variable [Chart.FreeTheory]
 
 theorem stage_valid
     {β : Beta} {w : Plane β W} {P : WordOps W} {s : Selector a I}

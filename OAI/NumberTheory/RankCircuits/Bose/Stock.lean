@@ -55,16 +55,9 @@ section Map
 variable [CommSemiring B] [Algebra K B]
 variable {H : Type*} [FunLike H A B] [AlgHomClass H K A B]
 
-lemma map_one_device (f : H) : Same P ((pure 1).map f) (pure 1) :=
-  same_equiv (.refl _) (fun _ _ _ h => h) (fun _ => map_one f) (fun _ => rfl)
-
 lemma map_prod_device (D E : Device S A) (f : H) :
     Same P ((D.prod E).map f) ((D.map f).prod (E.map f)) :=
   same_equiv (.refl _) (fun _ _ _ h => h) (fun _ => map_mul f ..) (fun _ => rfl)
-
-lemma Stock.map (h : Stock P D) (f : H) : Stock P (D.map f) :=
-  ⟨(map_one_device f).ge.trans (h.base.map f),
-   (map_prod_device ..).ge.trans (h.clone.map f)⟩
 
 end Map
 

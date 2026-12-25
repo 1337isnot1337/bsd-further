@@ -37,9 +37,6 @@ def Observer.functional : Read →ₗ[ℝˢ] ℝˢ where
   map_add' := ω.eval_add
   map_smul' := ω.eval_smul
 
-@[simp] theorem Observer.functional_apply (f : Read) : ω.functional f = ω.eval f := rfl
-
-@[simp] theorem Observer.eval_zero : ω.eval 0 = 0 := ω.functional.map_zero
 @[simp] theorem Observer.eval_neg (f : Read) : ω.eval (-f) = -ω.eval f := map_neg ω.functional f
 @[simp] theorem Observer.eval_sub (f g : Read) : ω.eval (f-g) = ω.eval f - ω.eval g := map_sub ω.functional f g
 

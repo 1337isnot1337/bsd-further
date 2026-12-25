@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Cue
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square Gate Gems FQ
-set_option synthInstance.maxSize 4096
 
 namespace Production
 variable (P : Production) {R S : P.Shape} (x : P.Ore R) (y : P.Ore S)

@@ -56,9 +56,6 @@ theorem le_cut_add (h : t ≤ a + b) : X.cut a ⊓ Y.cut b ≤ (X + Y).cut t :=
 
 theorem add_mono (h : X ≤ X') (k : Y ≤ Y') : X + Y ≤ X' + Y' := combine_mono h k
 
-theorem On.add (h : X.On s) (k : Y.On r) : (X + Y).On (s+r) :=
-  h.combine k fun _ x _ y => Grain.add_mem x y
-
 theorem Within.add (h : X.Within a b) (k : Y.Within c d) :
     (X + Y).Within (a+c) (b+d) := h.combine k
 
@@ -70,9 +67,6 @@ theorem box.add (h : X.box a) (k : Y.box b) : (X + Y).box (a+b) := by
 
 theorem shift_mono (h : X ≤ X') (k : a ≤ b) : X.shift a ma ≤ X'.shift b mb :=
   fun t => by rw [cut_shift,cut_shift]; exact (h _).trans (X'.antitone (by trop))
-
-theorem On.shift (hx : X.On s) (h : ∀ x ∈ s, x + a ∈ r) :
-    (X.shift a ma).On r := hx.rescore h
 
 theorem Within.shift (hx : X.Within c d) (a) (ma : G.Mod a := by score_mod) :
     (X.shift a ma).Within (c+a) (d+a) := hx.rescore

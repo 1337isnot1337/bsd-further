@@ -47,7 +47,6 @@ private theorem bridge_right [W.Here]
 
 end PhaseRF
 
-
 namespace Trials.Rig
 
 variable {T : Tower} [T.CoreBridge] [W.Coords] [W.RRegular P]
@@ -92,7 +91,6 @@ private abbrev res (j A B b w) := k.redArr (r.res j A B b w)
 private lemma slot_bundle (r : Rig T W P) (j A B w) :
     W.Bundle (r.arena j A B w).slot :=
   (r.rf_full ..).bundle_S ..
-
 
 /-! ## Clock compatibility -/
 
@@ -153,7 +151,6 @@ private lemma ker_bridge_lag (ha : A.DP (r.y j)) (B w) {b} (h : b ≤ B) :
   · rw [← k.lag_self]
     exact Box.box_le_box le_rfl (add_le_add le_rfl (add_le_add gap gap))
 
-
 /-! ## Fresh trial -/
 
 private lemma natural_mark (ha : A.DP (r.y j)) (ha' : A'.DP (r.y j))
@@ -190,13 +187,6 @@ end
 
 private abbrev fold (j A B w) := k.redArr (r.fold j A (.slot B w))
 
-private lemma fold_on (ha : A.DP (r.y j)) (B w) :
-    k.fold j A B w :ₒ (k.red (r.step j A B w).slot * r.x j) ⟶
-      k.red (r.arena j A B w).slot := by
-  have h := k.v.redArr_on k.d (r.fold_on ha B w)
-  rw [k.v.red_mul] at h
-  exact h
-
 private lemma step_bundle (r : Rig T W P) (j A B w) :
     W.Bundle ((r.step j A B w).slot * r.x j) :=
   (slot_bundle r ..).mul (r.x_bundle j)
@@ -207,7 +197,6 @@ private lemma spec_gfold (ha : A.DP (r.y j)) (B w)
       (k.fold j A B w).map (k.spec ((r.step j A B w).slot * r.x j) U) :=
   ((W.extended k.p).dom ⟨step_bundle r j A B w, by rwₒ [W.η.ob_mul]; exact hu⟩).spec_map_of_mono
     k.hd (slot_bundle ..) (r.fold_on ha B w) (k.v.iso_redArr k.d (r.fold_iso ha _)).mono
-
 
 private lemma bridge_fold (ha : A.DP (r.y j)) (B w) :
     k.bridge j A B w ⊚ k.fold j A (k.early B) w =

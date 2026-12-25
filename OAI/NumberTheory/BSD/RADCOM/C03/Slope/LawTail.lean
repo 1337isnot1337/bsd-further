@@ -99,11 +99,6 @@ lemma Ici_atBot : Tendsto (fun s ↦ a.μ.real (Ici s)) atBot (𝓝 a.mass) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le a.Ioi_atBot tendsto_const_nhds
     a.Ioi_le_Ici (fun _ ↦ a.measureReal_le_mass _)
 
-lemma upper_iff_Ioi (t) : a.Upper t ↔ a.μ.real (Ioi t) = 0 := by
-  rw [Upper, ae_iff, measureReal_eq_zero_iff]; simp [Ioi]
-lemma lower_iff_Ici (t) : a.Lower t ↔ a.μ.real (Ici t) = a.mass := by
-  rw [eq_comm, ← sub_eq_zero, ← Iio_eq, measureReal_eq_zero_iff, Lower, ae_iff]; simp [Iio]
-
 /-! ### Quantiles -/
 
 variable {r : ℝ}
@@ -192,23 +187,11 @@ lemma integral_quant_full {f : ℝ → ℝ} (hf : Integrable f a.μ) (h0 : f 0 =
   apply setIntegral_eq_integral_of_forall_compl_eq_zero
   intro r hr; rw [a.quant_of_notMem hr, h0]
 
-lemma integral_quant_eq : (∫ r, a.quant r) = a.moment :=
-  a.integral_quant_full a.integrable rfl
-
 lemma integral_abs_quant_eq : (∫ r, |a.quant r|) = a.dev 0 := by
   rw [a.integral_quant_full a.integrable.abs (by simp)]
   simp [dev]
 
 variable {a b}
-
-lemma Upper.quant (h : a.Upper t) (hr : r ∈ Ioo 0 a.mass) : a.quant r ≤ t := by
-  by_contra! hh
-  have hle := (a.quant_mem hr).2.trans (a.Ici_le_Ioi hh)
-  rw [(a.upper_iff_Ioi _).mp h] at hle
-  exact hr.1.not_ge hle
-lemma Lower.quant (h : a.Lower t) (hr : r ∈ Ioo 0 a.mass) : t ≤ a.quant r := by
-  rw [a.le_quant_iff hr, (a.lower_iff_Ici _).mp h]
-  exact hr.2.le
 
 lemma TailLE.mass (h : a.TailLE b) : a.mass ≤ b.mass :=
   le_of_tendsto_of_tendsto' a.Ici_atBot b.Ici_atBot h
@@ -258,8 +241,6 @@ lemma TailLE.eq (h : a.TailLE b) (hm : a.mass = b.mass)
   h.callLE.antisymm ((callLE_iff_putLE hm.symm hM.symm).mpr (h.putLE hm))
 
 lemma TailLE.rfl : a.TailLE a := fun _ ↦ le_rfl
-lemma TailLE.trans {c : SLaw} (h : a.TailLE b) (k : b.TailLE c) : a.TailLE c :=
-  fun _ ↦ le_trans (h _) (k _)
 lemma TailLE.antisymm (h : a.TailLE b) (k : b.TailLE a) : a = b :=
   h.callLE.antisymm k.callLE
 
@@ -279,13 +260,6 @@ lemma tailLE_iff_call_sub : a.TailLE b ↔
   filter_upwards [self_mem_nhdsWithin] with s hs
   exact div_le_div_of_nonneg_right (h _ _ (le_of_lt hs)) (sub_nonneg.mpr (le_of_lt hs))
 
-lemma TailLE.add {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
-    (a + c).TailLE (b + d) := by
-  intro t
-  simp only [μ_add, Measure.real, Measure.add_apply, ENNReal.toReal_add
-    (measure_ne_top _ _) (measure_ne_top _ _)]
-  exact add_le_add (h t) (k t)
-
 lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
   rw [tailLE_iff_call_sub]
   intro s t hst
@@ -298,9 +272,6 @@ lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
 
 lemma TailLE.mul_right (h : a.TailLE b) (c : SLaw) : (a * c).TailLE (b * c) := by
   rw [mul_comm a, mul_comm b]; exact h.mul_left c
-lemma TailLE.mul {c d : SLaw} (h : a.TailLE b) (k : c.TailLE d) :
-    (a * c).TailLE (b * d) :=
-  (h.mul_right _).trans (k.mul_left _)
 
 variable (a b)
 

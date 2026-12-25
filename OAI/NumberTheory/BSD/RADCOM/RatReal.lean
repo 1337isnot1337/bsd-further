@@ -76,18 +76,6 @@ theorem pow (hx : RatReal x) (n : ℕ) : RatReal (x ^ n) := by
   obtain ⟨a, rfl⟩ := hx
   exact ⟨a ^ n, map_pow (Rat.castHom ℝ) a n⟩
 
-@[simp]
-theorem max (hx : RatReal x) (hy : RatReal y) : RatReal (max x y) := by
-  rcases le_total x y with h | h
-  · rwa [max_eq_right h]
-  · rwa [max_eq_left h]
-
-@[simp]
-theorem min (hx : RatReal x) (hy : RatReal y) : RatReal (min x y) := by
-  rcases le_total x y with h | h
-  · rwa [min_eq_left h]
-  · rwa [min_eq_right h]
-
 end RatReal
 
 end OAI.NumberTheory.BSD.RADCOM

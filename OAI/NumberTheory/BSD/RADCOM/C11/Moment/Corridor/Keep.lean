@@ -105,7 +105,7 @@ theorem echo (X : Form v) (hX : 0 ≤ X) : EchoNet (r.d.test X) (w.c.test X) r.K
         (Deg.Same.refl _))
       X hX
 
-theorem echoFree [D.Ab] [Chart.FreeTheory] (X : Form v) (hX : 0 ≤ X)
+theorem echoFree [D.Ab] (X : Form v) (hX : 0 ≤ X)
     : EchoNet (r.d.free.test X) (w.c.free.test X)
       (EchoNet.FreeLift r.W.columnShell r.shell r.Keep) := by
   rw [Chart.test, Chart.test, Chart.map_free _ _ (map_sub _), Chart.map_free _ _ (map_sub _)]

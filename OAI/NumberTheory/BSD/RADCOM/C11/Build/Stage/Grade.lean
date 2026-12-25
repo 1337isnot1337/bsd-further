@@ -89,7 +89,7 @@ theorem grades_cen : s.plane.words.Grades s.fil s.shift s.cen.words where
     rw [eq]
     exact (h.link v).map (evalP β p)
 
-variable [C.PureRects] [Chart.FreeTheory]
+variable [C.PureRects]
 
 theorem facts_unc : s.plane.words.GradeFacts s.fil 0 s.unc.words :=
   h.grades_unc.gradeFacts h.plane.law

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Gas.Furnace
 public import OAI.NumberTheory.EllipticRank.Apex.Twist
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

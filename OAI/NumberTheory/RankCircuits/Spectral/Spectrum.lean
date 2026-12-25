@@ -41,30 +41,6 @@ def map (p : Ω → Ω') : Spectrum K L Ω' where
   fin v hv _ _ hu := s.fin v hv (fun x => hu (p x))
   arch v hv _ _ hu := s.arch v hv (fun x => hu (p x))
 
-@[simp]
-theorem map_mat (p : Ω → Ω') (u : Ω' → K) : (s.map p).mat u = s.mat (u ∘ p) := rfl
-
-@[simp]
-theorem map_den (p : Ω → Ω') : (s.map p).den = s.den := rfl
-
-/-- Diagonal action. -/
-def diag (K L : Type*) [Field K] [Fintype L] [DecidableEq L] : Spectrum K L L where
-  mat := Matrix.diagonalAlgHom K
-  den := 1
-  den_pos := Nat.one_pos
-  fin v _ u b hu i j := by
-    rw [Nat.cast_one, one_mul, Matrix.diagonalAlgHom_apply, Matrix.diagonal_apply]
-    split
-    · exact hu i
-    · rw [map_zero]
-      exact (v.nonneg _).trans (hu i)
-  arch v _ u b hu i := by simp [Matrix.diagonal_apply, apply_ite v, hu]
-
-@[simp]
-theorem diag_mat (u : L → K) : (diag K L).mat u = Matrix.diagonal u := rfl
-@[simp]
-theorem diag_den : (diag K L).den = 1 := rfl
-
 end Spectrum
 
 end OAI.NumberTheory.RankCircuits.Spectral

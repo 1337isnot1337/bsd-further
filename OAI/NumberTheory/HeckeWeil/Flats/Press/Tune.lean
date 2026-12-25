@@ -7,7 +7,6 @@ import OAI.NumberTheory.HeckeWeil.Flats.Stamp
 /-! Parameter ordering: fix stamp inflation rates before geometric strategy, strategy bounds
 before M, and stamp precision and tax before dS. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

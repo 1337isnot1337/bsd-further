@@ -39,15 +39,6 @@ theorem supp_pow (n : ℕ) : (L.pow n).supp ⊆ L.supp :=
   (supp_pi _).trans (Set.iUnion_subset fun _ => Set.Subset.rfl)
 
 @[simp]
-theorem supp_comap (e : Y ≃ X) : (L.comap e).supp = L.supp := by
-  ext s
-  constructor
-  · rintro ⟨x, y, h⟩
-    exact ⟨_, _, h⟩
-  · rintro ⟨x, y, h⟩
-    exact ⟨e.symm x, e.symm y, by simpa⟩
-
-@[simp]
 theorem supp_map (f : S → S') : (L.map f).supp = f '' L.supp := by
   ext t
   constructor
@@ -223,13 +214,6 @@ theorem coord_surjective (s : S) : Function.Surjective (L.coord s) := Quotient.m
 
 theorem at_coord (s : S) : L.At s (L.coord s) := fun x y => (L.coord_eq_iff s x y).mpr
 
-variable {L} in
-def At.lift {s : S} {f : X → K} (h : L.At s f) : L.Leg s → K := Quotient.lift f h
-
-variable {L} in
-@[simp]
-theorem At.lift_coord {s : S} {f : X → K} (h : L.At s f) (x : X) : h.lift (L.coord s x) = f x := rfl
-
 theorem coord_out (s : S) (x : L.Leg s) : L.coord s x.out = x := Quotient.out_eq _
 
 instance [Nonempty X] (s : S) : Nonempty (L.Leg s) := ⟨L.coord s (Classical.arbitrary X)⟩
@@ -262,11 +246,6 @@ def legEquivOn [Nonempty X] (B : Set S) (hB : L.supp ⊆ B) : X ≃ ∀ s : B, L
       let g (s : S) : L.Leg s := if hs : s ∈ B then f ⟨s, hs⟩ else Classical.arbitrary _
       obtain ⟨x, e⟩ := L.legEquiv.surjective g
       exact ⟨x, funext fun s => by simpa [g, s.property] using congrFun e s.val⟩)
-
-@[simp]
-theorem legEquivOn_apply [Nonempty X] (B : Set S) (hB : L.supp ⊆ B) (x : X) (s : B)
-    : L.legEquivOn B hB x s = L.coord s x :=
-  rfl
 
 theorem local_legEquiv [Nonempty X] : L.Local (pi fun s => atom s (L.Leg s)) L.legEquiv :=
   local_pi (fun s => (L.at_coord s).local_atom)

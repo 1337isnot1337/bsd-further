@@ -31,9 +31,6 @@ def mix (x : ι → F L) : F L := assemble (F L) (fun t => b.glue fun i => cut (
 /-- Scalar scores per block. -/
 def flag (s : ι → ℝ) : F L := b.mix fun i => anchor (s i)
 
-/-- Translation by a block score. -/
-def add (x : F L) (s : ι → ℝ) : F L := b.mix fun i => shift x (s i)
-
 /-- Grade in block order. -/
 def grF [LinearOrder ι] (x : F L) : F L := pushF b.grade x
 end

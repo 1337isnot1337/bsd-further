@@ -117,15 +117,6 @@ theorem half_mono (h : c ≤ d) : c.half ⊆ d.half :=
 
 variable {I J : Band}
 
-@[simp]
-theorem box_withBand : (c.withBand I).box = c.box.withBand I := rfl
-@[simp]
-theorem u_withBand : (c.withBand I).u = c.u := rfl
-@[simp]
-theorem withBand_band : c.withBand c.band = c := rfl
-@[simp]
-theorem withBand_withBand : (c.withBand I).withBand J = c.withBand J := rfl
-
 theorem withBand_le (h : I ≤ c.band) : c.withBand I ≤ c := ⟨⟨h, le_rfl⟩, le_rfl⟩
 
 theorem area_volume : volume.real c.half = c.area := by

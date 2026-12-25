@@ -108,15 +108,6 @@ def inr (P R : Pins I) : PinEmb R (P.cat R) := ⟨
     rfl
 ⟩
 
-@[simp]
-theorem inl_anc (P R : Pins I) : (P.inl R).anc = .refl _ := rfl
-@[simp]
-theorem inr_anc (P R : Pins I) : (P.inr R).anc = .refl _ := rfl
-@[simp]
-theorem inl_pin_apply (P R : Pins I) (j) : (P.inl R).pin j = .inl j := rfl
-@[simp]
-theorem inr_pin_apply (P R : Pins I) (j) : (P.inr R).pin j = .inr j := rfl
-
 end Pins
 
 namespace PinEmb
@@ -207,7 +198,6 @@ lemma ask_off (v : Ind I) (f : I ↪ I') {i} (h : i ∉ Set.range f) :
     (v.map f).ask i = 0 := Function.extend_apply' _ _ _ h
 
 @[simp] lemma b_map (v : Ind I) (f : I ↪ I') : (v.map f).b = v.b := rfl
-@[simp] lemma h_map (v : Ind I) (f : I ↪ I') : (v.map f).h = v.h := rfl
 
 @[simp] lemma map_refl (v : Ind I) : v.map (.refl _) = v :=
   Ind.ext (funext fun i => ask_map v (.refl _) i) rfl rfl
@@ -234,21 +224,6 @@ end Ind
 namespace Atom
 
 variable [Finite I]
-
-/-- Either side embeds in concatenation. -/
-def inl (A B : Atom I) : AtomEmb (.refl _) A (A.cat B) where
-  spr := .inl
-  ind := .inl
-  cols := (A.spr.inl B.spr).compat
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
-
-def inr (A B : Atom I) : AtomEmb (.refl _) B (A.cat B) where
-  spr := .inr
-  ind := .inr
-  cols := (A.spr.inr B.spr).compat
-  verts _ := (Ind.map_refl _).symm
-  edges _ _ := rfl
 
 def inclPins (A : Atom I) (P : Pins I) (t : P.J ↪ Shade)
     : AtomEmb (.refl _) (P.atom t) (A.withPins P t) where
@@ -324,9 +299,6 @@ variable {e : AtomEmb f A B} {b : AtomEmb g B C}
 theorem Preserving.trans (he : e.Preserving) (hb : b.Preserving) : (e.trans b).Preserving :=
   ⟨fun _ => (hb.tint _).trans (he.tint _), fun _ => (hb.ink _).trans (he.ink _)⟩
 
-theorem Full.trans (he : e.Full) (hb : b.Full) : (e.trans b).Full :=
-  ⟨hb.spr.comp he.spr, hb.ind.comp he.ind⟩
-
 end
 
 /-- Embeddings witnessing two independent atom chunks within the same larger atom. -/
@@ -334,22 +306,6 @@ structure Apart {A' : Atom I} (e : AtomEmb f A B) (e' : AtomEmb f A' B) : Prop w
   spread : Sep e.spr e'.spr
   individuals : Sep e.ind e'.ind
   cross : ∀ k l, B.bg (e.ind k) (e'.ind l) = 0
-
-variable {A' : Atom I} {e : AtomEmb f A B} {e' : AtomEmb f A' B}
-
-/-- Combine two embeddings into their concatenation. -/
-def sum (e : AtomEmb f A B) (e' : AtomEmb f A' B) (h : Apart e e') : AtomEmb f (A.cat A') B where
-  spr := stitch _ _ h.spread
-  ind := stitch _ _ h.individuals
-  cols := (e.pins.sum e'.pins rfl h.spread).compat
-  verts := by rintro (k | k); exact e.verts k; exact e'.verts k
-  edges := by
-    rintro (k | k) (l | l)
-    · exact e.edges k l
-    · exact h.cross ..
-    · rw [← B.bg.flip]
-      exact congrArg star (h.cross ..)
-    · exact e'.edges k l
 
 end AtomEmb
 

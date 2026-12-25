@@ -34,16 +34,6 @@ lemma AlmostCheap.congr (h : AlmostCheap L r A X) (e : X =ᶠ[L] Y) :
 
 namespace Cheap
 
-lemma congr (h : Cheap L r A X) (e : X =ᶠ[L] Y) :
-    Cheap L r A Y where
-  reg := by
-    filter_upwards [h.reg,e] with i x ei
-    rwa [← ei]
-  tends := by
-    apply h.tends.congr'
-    filter_upwards [e] with i ei
-    rw [ei]
-
 lemma almost (h : Cheap L r A X) : AlmostCheap L r A X :=
   fun _ he => ⟨_, h, .of_forall fun _ => by simpa using he.le⟩
 

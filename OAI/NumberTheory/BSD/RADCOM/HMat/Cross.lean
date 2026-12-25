@@ -83,9 +83,6 @@ def crossLinear : QMat ι κ →ₗ[ℝ] QMat ι κ →ₗ[ℝ] HMat κ where
   map_add' _ _ := LinearMap.ext fun _ => add_cross ..
   map_smul' _ _ := LinearMap.ext fun _ => smul_cross ..
 
-@[simp]
-theorem crossLinear_apply : crossLinear X Y = X.cross Y := rfl
-
 theorem cross_sum {α : Type*} (s : Finset α) (f : α → QMat ι κ)
     : X.cross (∑ i ∈ s, f i) = ∑ i ∈ s, X.cross (f i) :=
   map_sum (crossLinear X) _ _

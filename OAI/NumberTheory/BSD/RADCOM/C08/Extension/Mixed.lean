@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Plan
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Probe.Escape
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -19,7 +19,7 @@ variable {W D : Coh} [W.Here] [D.Here]
 variable {T : Tower} {G : QGroup} {L : Joint U W D}
 
 section
-variable [Pack.Theory.{w}] [FreeUl U]
+variable [FreeUl U]
 
 /-- Literal target form of BakeH. -/
 theorem present {H : Pen T D.C} (h : BakeH (Strong.id W) L H) :
@@ -137,7 +137,7 @@ theorem rank :
     h.anchor.rank, h.pair.rank, one_mul]
 
 /-- The cap computes an upper bound at any probe. -/
-theorem upper [Pack.Theory.{w}] [FreeUl U]
+theorem upper [FreeUl U]
     (b : Z G → ℝ) (cont : Continuous b)
     (agrees : ∀ z, D.d (((K z).prod H).obj q.w) = b (z.lim U)) :
     D.d ((F.prod H).obj q.w) ≤ p.invoice 1 b := by
@@ -192,7 +192,7 @@ theorem both {M : Pen T D.C} (m : Unary x M)
 
 open MeasureTheory
 
-public theorem eq [Pack.Theory.{w}] [FreeUl U] :
+public theorem eq [FreeUl U] :
     D.d ((F.prod H).obj (test x y)) =
       D.d (F.obj 0) + p.ρ * ∫ z, g z * p.profile z ∂kappa G := by
   obtain ⟨⟨q,e⟩,⟨q',e'⟩⟩ := plans T h.pair.ne h.pair.color

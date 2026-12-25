@@ -60,9 +60,6 @@ variable {s : ∀ A, Set (W A)} [∀ A, Region.Pointed (s A)] [Subweb s]
 @[simp] lemma val_act (g : A ⟶ᵍ B) (x : W.sub s A) :
     (g ▷ᵍ x).val = g ▷ᵍ x.val := rfl
 
-@[simp] lemma val_ten (x : W.sub s A) (y : W.sub s B) :
-    (x ⊗ᵍ y).val = x.val ⊗ᵍ y.val := rfl
-
 @[simp] lemma val_powPt (x : W.sub s A) (n : ℕ) :
     (powPt x n).val = powPt x.val n := by
   induction n with
@@ -72,11 +69,6 @@ variable {s : ∀ A, Set (W A)} [∀ A, Region.Pointed (s A)] [Subweb s]
     rw [ih]
 
 @[simp] lemma val_zero : (0 : W.sub s A).val = 0 := rfl
-
-instance [Curved W] : Curved (W.sub s) where
-  ambient A := by
-    obtain ⟨X, c, f, h⟩ := Curved.ambient (W := W) A
-    exact ⟨X, c, _, h.comp Region.isometry_val⟩
 
 instance [CompleteCat W] [∀ A, Region.Geo (s A)] : CompleteCat (W.sub s) where
   comparison A := inferInstanceAs (OAI.NumberTheory.Transcendence.Schanuel.CAT.Space (Region (s A)))
@@ -140,11 +132,6 @@ instance [TrivialCenter W] : TrivialCenter (W.sub s) where
 
 @[simp] lemma val_inf (x y : W.sub s A) : (x ⊓ y).val = x.val ⊓ y.val := rfl
 @[simp] lemma val_sup (x y : W.sub s A) : (x ⊔ y).val = x.val ⊔ y.val := rfl
-@[simp] lemma val_shift (x : W.sub s A) (t) : (shift x t).val = shift x.val t := rfl
-@[simp] lemma val_anchor (t) : (anchor t : W.sub s A).val = anchor t := rfl
-
-@[simp] lemma val_dil [Conic W] [∀ A, Region.DilClosed (s A)]
-    (t) (x : W.sub s A) : (dil t x).val = dil t x.val := rfl
 
 variable [Copies F] [Blocks W] [ArrayClosed s]
 
@@ -176,19 +163,6 @@ instance : Blocks (W.sub s) where
       simpa only [val_sup, shear, val_mix, val_pairStack] using h.2
 
 end Subweb
-
-/-- Center subset. -/
-def centerSet (W : Web F) (A : F) : Set (W A) := {x | Center x}
-
-instance : Region.Pointed (centerSet W A) := ⟨center_zero⟩
-instance [CompleteCat W] : Region.Geo (centerSet W A) :=
-  ⟨isClosed_center, fun _ h _ k t => Center.chord h k t⟩
-
-instance [CompleteCat W] : Subweb (centerSet W) where
-  act g _ h := Center.act h g
-  ten := Center.ten
-
-abbrev Web.center (W : Web F) [CompleteCat W] : Web F := W.sub (centerSet W)
 
 instance [Lat W] : Subweb (fun A => tightSet (W A)) where
   act g _ h := Tight.gact h g

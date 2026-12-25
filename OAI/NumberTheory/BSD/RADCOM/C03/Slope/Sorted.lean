@@ -151,19 +151,6 @@ lemma Sortable.plus (h : D.Sortable) (f : L → ℝ)
     simp only [deg_plus]
     linear_combination h.supermod hx hy + supermod x y
 
-lemma Sortable.smul (h : D.Sortable) {c : ℝ} (hc : 0 ≤ c) :
-    (c • D).Sortable where
-  nonempty := h.nonempty
-  bdd := by
-    obtain ⟨u,hu⟩ := h.bdd
-    exact ⟨c*u, fun _ hx ↦ mul_le_mul_of_nonneg_left (hu hx) hc⟩
-  host := h.host
-  sup := h.sup
-  inf := h.inf
-  supermod hx hy := by
-    simp only [deg_smul, smul_eq_mul, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (h.supermod hx hy) hc
-
 variable [TopologicalSpace L]
 
 lemma ClosedLaw.restrict_le [OrderClosedTopology L] (h : D.ClosedLaw)

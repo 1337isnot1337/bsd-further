@@ -75,8 +75,6 @@ theorem neg (j) : Lace.Neg (z.N j).obj X.obj (z.p.lim.b j).ker (z.RN X j) :=
   Lace.neg_UL (z.N j).ends X.ends (z.colLinkN j) ((z.N j).lace_link X _)
     (.of_forall fun i => (z.strict i).neg (z.colN i j) (h i).col)
 
-variable [D.Ab] [Chart.FreeTheory]
-
 theorem litP (j) : Lit (z.w.c.free.D ((z.P j).frame.plus X.frame)) (z.RP X j) :=
   z.w.lit_plus (z.P j) X ((z.P j).lace_link X _) (fun i => (z.strict i).litP (z.colP i j) (h i).col)
 

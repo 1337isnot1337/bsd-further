@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Sequence
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Fee
@@ -196,7 +195,7 @@ lemma Sequence.prepared (v : Sequence f β G α p) :
 
 end Pair
 
-public theorem exists_prepared [C11EC.CodeFacts] [Clearance] [FrameBridge.Extraction.{1}]
+public theorem exists_prepared [C11EC.CodeFacts]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
     [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}

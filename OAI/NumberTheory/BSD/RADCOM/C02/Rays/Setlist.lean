@@ -15,7 +15,6 @@ In particular the representative inputs are the same across **all**
 outer beats, not just modulo equality of points.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open CT C02 Fan

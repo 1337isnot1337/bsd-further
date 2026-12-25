@@ -157,8 +157,6 @@ lemma Ready.short_ht (hx : x.Ready) (hf : Function.Surjective f) :
 /-- Promotion. -/
 def promote (x : XReel C Ω α) := x.flight id 0
 
-@[simp] lemma promote_port : x.promote.port = x.port := rfl
-
 lemma Stock.promote (hx : x.Stock) : x.promote.Ready :=
   hx.flight Function.surjective_id good_zero
 
@@ -208,8 +206,6 @@ def pi (x : ∀ i, XReel C (Ω i) (α i)) : XReel C (∀ i, Ω i) (∀ i, α i) 
   port u i := (x i).port (u i)
 
 lemma pi_shot (s) : (pi x).shot s = ∑ i, XShot.pull (proj i) ((x i).shot s) := rfl
-
-@[simp] lemma pi_port (u i) : (pi x).port u i = (x i).port (u i) := rfl
 
 lemma pi_empty [IsEmpty I] (e : (∀ i, α i) ≃ Unit) (E : (∀ i, Ω i) ≃ Unit) :
     (pi x).Iso (unit C) e E :=

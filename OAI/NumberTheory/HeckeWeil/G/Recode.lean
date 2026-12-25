@@ -153,7 +153,4 @@ lemma trans_assoc {K : Frame} (t : Recode H K) :
 @[simp] lemma trans_refl : r.trans (refl G) = r := by
   refine ext rfl (fun _ => HEq.rfl) ?_ ?_ <;> simp [trans, refl]
 
-@[simp] lemma refl_trans : (refl F).trans r = r := by
-  refine ext rfl (fun _ => HEq.rfl) ?_ ?_ <;> simp [trans, refl, map_id]
-
 end OAI.NumberTheory.HeckeWeil.G.Recode

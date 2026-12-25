@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Euc.Fill
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

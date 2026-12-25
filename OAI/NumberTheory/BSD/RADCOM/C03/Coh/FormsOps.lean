@@ -30,19 +30,6 @@ include h
 /-! ## Biproducts -/
 
 section
-variable (k : W.Comm C D)
-include k
-
-/-! ## Products -/
-
-theorem mul : W.Comm (A * C) (B * D) := by
-  constructor
-  rw [W.η.ob_mulT, Ob.id_mul]
-  exact h.toRational.mul k.toRational
-
-end
-
-section
 variable (c : W.Bundle C)
 include c
 

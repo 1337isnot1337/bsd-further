@@ -9,7 +9,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Kiln.Hot
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank
 open FQ OAI.NumberTheory.RankCircuits NSA Growth
-set_option synthInstance.maxSize 4096
 
 namespace Forge
 

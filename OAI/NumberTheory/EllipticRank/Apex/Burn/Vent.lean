@@ -5,7 +5,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Gas.Element
 public import OAI.NumberTheory.RankCircuits.Aero.Rise
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

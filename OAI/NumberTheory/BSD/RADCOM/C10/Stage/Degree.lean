@@ -68,19 +68,6 @@ theorem h_lift {I' : Type} [Fintype I'] {P' : Pins I'}
   h_eq hx z ((U.tendsto_F_term (hx.select e) _).congr'
     ((eventually_ge_atTop 0).mono fun _ ht => (U.F_lift hx z he ht ht).symm))
 
-omit hx in
-theorem upperSemicontinuousAt_h (U : Term s P Y)
-    {v : HMat I × QCol I} (hx : P.Legal v.1) :
-    UpperSemicontinuousAt (fun w : HMat I × QCol I => U.h w.1 w.2) v := by
-  intro r hr
-  obtain ⟨t, ht, h⟩ := ((eventually_ge_atTop 0).and
-    ((U.tendsto_F_term hx v.2).eventually (lt_mem_nhds (neg_lt_neg hr)))).exists
-  have hl := ((Pins.isOpen_legal P).preimage
-    (continuous_fst (Y := QCol I))).mem_nhds (x := v) hx
-  have hf := (U.locallyLipschitzOn_F ht ht).continuousOn.continuousAt hl
-  filter_upwards [hl, hf.eventually (lt_mem_nhds h)] with w hw h
-  exact neg_lt_neg_iff.mp (h.trans_le (U.F_le_neg_h hw _ ht ht))
-
 end Term
 
 namespace Stage

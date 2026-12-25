@@ -6,7 +6,6 @@ import OAI.NumberTheory.HammingConcentration
 
 /-! Concentration for smoothed box prices. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

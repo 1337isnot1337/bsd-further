@@ -9,11 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Motorway
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-set_option synthInstance.maxSize 4096
 variable [Rails]
 variable (z : Archive) {s : Slot}
 

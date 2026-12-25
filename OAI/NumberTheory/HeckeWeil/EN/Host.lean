@@ -5,7 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.EN.Frame
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

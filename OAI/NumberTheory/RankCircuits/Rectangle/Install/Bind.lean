@@ -30,7 +30,6 @@ open NSA Growth
 namespace Boat
 
 open HX Flow
-set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 
@@ -88,7 +87,6 @@ open NSA Growth
 namespace Boat
 
 open HX Flow
-set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 
@@ -123,7 +121,6 @@ open NSA Growth
 namespace Boat
 
 open HX Flow
-set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 
@@ -191,7 +188,6 @@ open NSA Growth
 namespace Boat
 
 open HX Flow
-set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 
@@ -222,7 +218,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 section
 
 variable {k₀ : StationField} {p : Nat.Primes} {n : ℕ} {b : ℝ}
@@ -298,7 +293,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open HX DeskTheory
 
@@ -371,7 +365,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 open NumberField WPrism
-set_option synthInstance.maxSize 4096
 
 open HX DeskTheory
 
@@ -436,7 +429,6 @@ open NSA Growth
 namespace Boat
 
 open HX Flow
-set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 
@@ -476,7 +468,6 @@ open NSA Growth
 namespace Boat
 
 open HX Flow
-set_option synthInstance.maxSize 4096
 
 variable [PrismAPI] (z : Boat) [Fair z]
 

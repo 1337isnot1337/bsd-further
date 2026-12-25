@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Pack
 public import OAI.NumberTheory.BSD.RADCOM.C03.Stack.AmpDefs
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Shapes
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 
 /-!
 # Frames and stacks for packs

@@ -40,11 +40,6 @@ def equiv (h : Split f g) : I ⊕ J ≃ K :=
     fun k => h.eliminate k (fun i => ⟨.inl i, rfl⟩) (fun j => ⟨.inr j, rfl⟩)
   ⟩
 
-@[simp]
-theorem equiv_inl (h : Split f g) (i : I) : h.equiv (.inl i) = f i := rfl
-@[simp]
-theorem equiv_inr (h : Split f g) (j : J) : h.equiv (.inr j) = g j := rfl
-
 /-- Glue injections. -/
 def glue (h : Split f g) (u : I ↪ L) (v : J ↪ L) (sep : Sep u v) : K ↪ L :=
   h.equiv.symm.toEmbedding.trans (stitch u v sep)
@@ -101,11 +96,6 @@ def Pins.split (P R : Pins I) : PinSplit P R (P.cat R) where
   right_anc := rfl
   pin := Split.inl_inr _ _
 
-@[simp]
-theorem Pins.split_left (P R : Pins I) : (P.split R).left = P.inl R := rfl
-@[simp]
-theorem Pins.split_right (P R : Pins I) : (P.split R).right = P.inr R := rfl
-
 namespace PinSplit
 
 def flip (t : PinSplit P R Q) : PinSplit R P Q :=
@@ -161,13 +151,6 @@ theorem left_glue : t.left.trans (t.glue u v ha hp) = u := by
   · ext j
     exact t.pin.glue_left _ _ hp j
 
-@[simp]
-theorem right_glue : t.right.trans (t.glue u v ha hp) = v := by
-  apply PinEmb.ext
-  · simp [ha]
-  · ext j
-    exact t.pin.glue_right _ _ hp j
-
 end PinSplit
 
 variable [Finite J] {P' R' Q' : Pins J}
@@ -217,16 +200,5 @@ def restrict
     exact congrArg (fun z => d'.paint (d'.incl.pin z)) (p.full_pin_right k).symm
 
 end PinSplit.Square
-
-namespace PinSplit
-
-/-- Square induced by embeddings of the left and right parts. -/
-def cross
-    (t : PinSplit P R Q) (t' : PinSplit P' R' Q')
-    (u : PinEmb P P') (v : PinEmb R R') (ha : u.anc = v.anc)
-    : PinEmb Q Q' :=
-  t.glue (u.trans t'.left) (v.trans t'.right) (by simp [ha]) (fun _ _ => t'.pin.disj _ _)
-
-end PinSplit
 
 end OAI.NumberTheory.BSD.RADCOM.C10

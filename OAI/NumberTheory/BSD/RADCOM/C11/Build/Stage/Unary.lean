@@ -46,9 +46,9 @@ theorem within_coe (x) : ((2 * s.ce x : ℝ) : EReal) = s.withinV x := by
   rw [ce, mul_div_cancel₀ _ (by norm_num)]
   exact EReal.coe_toReal (h.finite x) (ne_bot_of_le_ne_bot (by simp) (h.within_nonneg x))
 
-variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [Chart.FreeTheory]
+variable [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength]
 
-omit h [Chart.FreeTheory] in
+omit h in
 private theorem half {x : EReal} {y : ℝ} (e : 2 * x = ((2 * y : ℝ) : EReal)) : x = y := by
   have t := congrArg (((1 / 2 : ℝ) : EReal) * ·) e
   rw [← mul_assoc, ← EReal.coe_mul, ← show ((2 : ℝ) : EReal) = 2 from @EReal.coe_natCast 2,

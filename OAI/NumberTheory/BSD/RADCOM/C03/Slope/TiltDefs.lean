@@ -26,8 +26,6 @@ the host object label, allowing tensor rules without casts.
 -/
 def tilt (x : ι → U.Flag) : Deg C.Cut ℝ := D.plus fun X => ∑ i, pair (x i) (indic (U.bound X))
 
-@[simp] lemma reg_tilt (x : ι → U.Flag) : (D.tilt x).Reg = D.Reg := rfl
-
 lemma deg_tilt (x : ι → U.Flag) (X : C.Cut) :
     (D.tilt x).deg X = D.deg X + ∑ i, pair (x i) (indic (U.bound X)) := rfl
 

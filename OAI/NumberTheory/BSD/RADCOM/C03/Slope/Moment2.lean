@@ -80,9 +80,6 @@ variable {ι : Type*} {s : Finset ι} {f : ι → SLaw}
 @[simp] lemma square_sum : (∑ i ∈ s, f i).Square ↔ ∀ i ∈ s, (f i).Square := by
   simp [square_iff]
 
-@[simp] lemma moment2_smul (a : SLaw) (c : ℝ≥0) :
-    (c • a).moment2 = c * a.moment2 := by simp [moment2]; rfl
-
 @[simp] lemma ms_smul (a : SLaw) (c : ℝ≥0) :
     (c • a).ms = c * a.ms := by simp [ms]; rfl
 
@@ -102,12 +99,6 @@ lemma ms_map (a : SLaw) (g : ℝ → ℝ) (h : Integrable g a.μ) :
 lemma square_map (a : SLaw) (g : ℝ → ℝ) (h : Integrable g a.μ) :
     (a.map g h).Square ↔ Integrable (fun x => g x ^ 2) a.μ :=
   integrable_map_measure (by fun_prop) h.aemeasurable
-
-@[simp] lemma moment2_reflect (a : SLaw) : a.reflect.moment2 = a.moment2 := by
-  simp [reflect, moment2_map]; rfl
-
-@[simp] lemma ms_reflect (a : SLaw) : a.reflect.ms = a.ms := by
-  simp [reflect, ms_map]; rfl
 
 @[simp] lemma moment2_dilate (a : SLaw) (c : ℝ) :
     (a.dilate c).moment2 = ENNReal.ofReal (c^2) * a.moment2 := by

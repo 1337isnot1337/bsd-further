@@ -63,7 +63,6 @@ theorem tendsto_ce (x) : Tendsto (fun i => (s i).ce x) u (𝓝 0) := by
 
 variable
   [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB]
-  [Chart.FreeTheory]
 
 theorem vanish : Plane.Vanish u (fun i => (s i).cen) := by
   intro p
@@ -74,7 +73,7 @@ theorem vanish : Plane.Vanish u (fun i => (s i).cen) := by
   change ((Nat.card Unit * (s i).ce (p ()).x : ℝ) : EReal) = _
   simp
 
-variable [Nonempty I] [GradedEI.{1}]
+variable [Nonempty I]
 
 theorem tight_cen
     (q : ℕ → I → UQuat) {A : ∀ i, ((s i).gr.word I).Col} {n : ℕ} (ha : ∀ i, Nat.card (A i).I = n)

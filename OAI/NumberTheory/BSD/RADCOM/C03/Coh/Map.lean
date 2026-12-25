@@ -219,17 +219,6 @@ theorem eta_on (h : p :ₒ W.η.ob A ⟶ W.η.ob B) :
   rw [F.eta_ob, F.eta_ob]
   exact F.g.arr_on h
 
-@[wt] theorem rational (h : W.Rational A B p) :
-    V.Rational (F.c.ob A) (F.c.ob B) (F.g.arr p) := by
-  refine ⟨F.bundle h.left, F.bundle h.right, F.eta_on h.on, ?_⟩
-  rw [← F.c.ob_plusT, ← F.g.cut_graphT]
-  exact F.reg h.graph
-
-@[wt] theorem comm (h : W.Comm A B) : V.Comm (F.c.ob A) (F.c.ob B) := by
-  refine ⟨?_⟩
-  rw [F.eta_ob, ← F.g.arr_idT]
-  exact F.rational h.toRational
-
 theorem arr_bandProj (h : W.Below A B) :
     F.c.arr (W.bandProj A B) = V.bandProj (F.c.ob A) (F.c.ob B) := by
   rwₒ [bandProj, bandProj, F.c.arr_projT, F.c.cut_imT, F.arr_incl h]

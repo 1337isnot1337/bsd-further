@@ -7,11 +7,9 @@ public import OAI.NumberTheory.RankCircuits.Glaze.Trim
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.HX.Dense
 open NSA Growth Glaze Matrix
 open scoped Classical
-set_option synthInstance.maxSize 4096
 
 /-- Partial permutation widget. -/
 structure Mic (I : Type) where

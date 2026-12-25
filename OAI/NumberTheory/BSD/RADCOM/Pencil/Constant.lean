@@ -42,8 +42,6 @@ variable (T) (X : C.Ob)
 
 @[simp]
 theorem constant_supp : (constant T X).supp = ∅ := rfl
-@[simp]
-theorem constant_dom : (constant T X).dom = {0} := rfl
 @[simp, wt]
 theorem constant_obj (w) : (constant T X).obj w = X := rfl
 

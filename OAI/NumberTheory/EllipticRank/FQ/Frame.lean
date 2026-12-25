@@ -8,7 +8,6 @@ noncomputable section
 namespace OAI.NumberTheory.EllipticRank
 open Gems OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.NSA
   OAI.NumberTheory.RankCircuits.Growth
-set_option synthInstance.maxSize 4096
 
 namespace Gems
 
@@ -59,9 +58,6 @@ def spend (t : P.C.Tok) : Oracle.Reader := fun w => r.fee w t
 
 /-- Quote on primitives. -/
 def fresh (u : Query P.C.Sym P.K) : Oracle.Reader := r.quote (P.C.offer.query u)
-
-/-- Primitive query cost reader. -/
-def ask (v) (d : Block P.C.Sym (P.K.ports v)) : Oracle.Reader := r.fresh ⟨d.c, v, d.s, d.t⟩
 
 end Reader
 

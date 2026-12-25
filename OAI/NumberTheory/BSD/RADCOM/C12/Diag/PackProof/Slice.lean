@@ -23,7 +23,7 @@ variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {R S : Pack F L}
-variable [ChartTheory] [Pack.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
+variable [Pack.Laws F L] [Graph.Laws F L] [Tight.Laws F L]
 variable [Same.Laws F L] [Sat.Laws F L]
 variable {s t : D.G.Slice} {x : D.G.Cut}
 

@@ -28,14 +28,6 @@ namespace Chamber
 
 variable (p q : Chamber n)
 
-instance : Zero (Chamber n) := ⟨1, 1⟩
-omit [Fintype n] in
-@[simp]
-theorem row_zero : (0 : Chamber n).row = 1 := rfl
-omit [Fintype n] in
-@[simp]
-theorem c_zero : (0 : Chamber n).c = 1 := rfl
-
 def dsq : ℝ := p.row.dsq q.row + p.c.dsq q.c / 2
 
 def chord (t : ℝ) : Chamber n := ⟨p.row.chord q.row t, p.c.chord q.c t⟩
@@ -44,12 +36,6 @@ def double : SPD ((Fin 2 ⊕ Fin 2) ⊕ n) := (p.row.block p.row).block p.c
 
 theorem dsq_double : p.double.dsq q.double = 2 * p.dsq q := by
   simp [double, dsq, SPD.dsq_block]; ring
-
-@[simp]
-theorem dsq_self : p.dsq p = 0 := by simp [dsq]
-
-theorem dsq_nonneg : 0 ≤ p.dsq q :=
-  add_nonneg (SPD.dsq_nonneg ..) (div_nonneg (SPD.dsq_nonneg ..) (by norm_num))
 
 theorem double_injective : Function.Injective (double (n := n)) := by
   intro p q h
@@ -132,11 +118,6 @@ theorem chord_comm (t : ℝ) : p.chord q t = q.chord p (1 - t) :=
 theorem dsq_chord (s t : ℝ) : (p.chord q s).dsq (p.chord q t) = (t - s) ^ 2 * p.dsq q := by
   simp only [dsq, chord, SPD.dsq_chord]; ring
 
-@[fun_prop]
-theorem continuous_dsq {p q : α → Chamber n} (hp : Continuous p) (hq : Continuous q)
-    : Continuous fun x => (p x).dsq (q x) := by
-  simp only [← dist_sq]; fun_prop
-
 def panel : Panel n := ⟨p.row.logH, p.row.logV, p.c⟩
 
 end Chamber
@@ -173,10 +154,6 @@ theorem theta_chamber (θ : ℝ) : (p.chamber θ).row.theta = θ := SPD.theta_hv
 theorem chamber_injective (θ : ℝ) : Function.Injective fun p : Panel n => p.chamber θ :=
   (Function.LeftInverse.injective (g := Chamber.panel) (fun _ => panel_chamber ..))
 end
-
-omit [Fintype n] in
-@[simp]
-theorem chamber_origin : (0 : Panel n).chamber 0 = 0 := Chamber.ext SPD.hv_origin rfl
 
 theorem dsq_chamber (θ : ℝ) : (p.chamber θ).dsq (q.chamber θ) = p.dsq q := by
   simp [dsq, Chamber.dsq, chamber, SPD.dsq_hv]
@@ -247,10 +224,6 @@ theorem continuous_chamber {p : α → Panel n} {θ : α → ℝ} (hp : Continuo
     : Continuous fun x => (p x).chamber (θ x) := by
   unfold chamber; fun_prop
 
-@[simp]
-theorem dsq_self : p.dsq p = 0 := by simp [← dist_sq]
-theorem dsq_nonneg : 0 ≤ p.dsq q := by rw [← dist_sq]; positivity
-
 theorem dsq_chord (s t : ℝ) : (p.chord q s).dsq (p.chord q t) = (t - s) ^ 2 * p.dsq q := by
   rw [← dsq_chamber _ _ 0, chamber_chord, chamber_chord, Chamber.dsq_chord, dsq_chamber]
 
@@ -258,8 +231,6 @@ theorem dsq_chord (s t : ℝ) : (p.chord q s).dsq (p.chord q t) = (t - s) ^ 2 * 
 theorem chord_zero : p.chord q 0 = p := by simp [chord]
 @[simp]
 theorem chord_one : p.chord q 1 = q := by simp [chord]
-@[simp]
-theorem chord_self (t : ℝ) : p.chord p t = p := by apply chamber_injective 0; simp [chamber_chord]
 
 theorem chord_chord (s t u : ℝ)
     : (p.chord q s).chord (p.chord q t) u = p.chord q ((1 - u) * s + u * t) := by
@@ -275,21 +246,12 @@ theorem dsq_comm : p.dsq q = q.dsq p := by rw [← dist_sq, ← dist_sq, dist_co
 theorem dsq_chord_right (t : ℝ) : p.dsq (p.chord q t) = t ^ 2 * p.dsq q := by
   simpa using p.dsq_chord q 0 t
 
-@[fun_prop]
-theorem continuous_dsq {p q : α → Panel n} (hp : Continuous p) (hq : Continuous q)
-    : Continuous fun x => (p x).dsq (q x) := by
-  simp only [← dist_sq]; fun_prop
-
 /-- Interchange clocks. -/
 def swap : Panel n := ⟨p.b, p.a, p.c⟩
 
 omit [Fintype n] [DecidableEq n] in
 @[simp]
 theorem swap_swap : p.swap.swap = p := rfl
-
-omit [Fintype n] in
-@[simp]
-theorem swap_zero : (0 : Panel n).swap = 0 := rfl
 
 theorem dsq_swap : p.swap.dsq q.swap = p.dsq q := by simp [swap, dsq, add_comm]
 

@@ -31,8 +31,6 @@ def mate (D : Finset Draw) (i : ℕ) : ℕ :=
 def batchPair (D : Finset Draw) : Pairing Λ := .same (eyes D) (mate D)
 
 @[simp]
-theorem batchPair_s (D) : (batchPair D : Pairing Λ).s = eyes D := rfl
-@[simp]
 theorem batchPair_j (D) : (batchPair D : Pairing Λ).j = mate D := rfl
 
 theorem batchPair_signed [AddCommGroup Λ] (D) : (batchPair D : Pairing Λ).Signed := fun _ _ =>

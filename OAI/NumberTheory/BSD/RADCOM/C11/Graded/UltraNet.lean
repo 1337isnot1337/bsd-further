@@ -119,7 +119,7 @@ private theorem realizable_subset (ha : l.Col m a A) (hb : l.Col n b A) (y)
     · exact ((hi p T hp).2.isom_compare (hi p T hp).1 _ _ _ _).deg_map (hi p T hp).1 he |>.le
     · exact ((hi p T hp).2.isom_compare (hi p T hp).1 _ _ _ _).deg_map (hi p T hp).1 he |>.ge
 
-variable [FreeUl U] [Deg.MatrixLimitService.{u}]
+variable [FreeUl U]
 
 private theorem exists_degree (A : X.Col)
     : ∃ c, ∀ ⦃m⦄ ⦃a : ∀ i, (x i).Col⦄,

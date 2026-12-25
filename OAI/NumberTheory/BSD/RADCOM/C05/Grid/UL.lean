@@ -31,15 +31,6 @@ def ul : Grid T (UP U C) :=
 @[simp]
 theorem ul_X (F A) : (ul U W).X F A = UP.ob U (fun i => (W i).X F A) := rfl
 
-@[simp]
-theorem ul_d (F p A) : (ul U W).d F p A = UP.arr U (fun i => (W i).d F p A) := rfl
-
-@[simp]
-theorem ul_mark (F H A t) : (ul U W).mark F H A t = UP.arr U (fun i => (W i).mark F H A t) := rfl
-
-@[simp]
-theorem ul_res (F G A) : (ul U W).res F G A = UP.arr U (fun i => (W i).res F G A) := rfl
-
 theorem ul_arrow (e) : (ul U W).arrow e = UP.arr U (fun i => (W i).arrow e) := by
   unfold ul
   rw [make_arrow]

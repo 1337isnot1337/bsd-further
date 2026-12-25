@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Relax
-public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.CohDefs
+public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
 public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Slope
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.AdmOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
@@ -126,7 +126,7 @@ theorem fr {x a l} (h : L g x a l)
     ((E g x).l.valCone.congr_host ((E g x).eta.mono fun _ h => congrArg _ h.symm))
     ((E g x).adm.bundle.mono fun _ h => h.fullOn) (E g x).adm.ui
 
-def kit [ChartTheory] : Kit g where
+def kit : Kit g where
   S := S g
   c := c g
   P := P g
@@ -158,7 +158,7 @@ def kit [ChartTheory] : Kit g where
 
 end Raw
 
-public theorem kit [G.Ranked] [FreeUl U] [g.LengthPreserving] [ChartTheory] : Nonempty (Kit g) :=
+public theorem kit [G.Ranked] [FreeUl U] [g.LengthPreserving] : Nonempty (Kit g) :=
   ⟨Raw.kit g⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra

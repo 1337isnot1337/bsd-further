@@ -109,7 +109,6 @@ lemma put_scale {r : ℝ} (hr : 0 ≤ r) (t) : (a.scale r).put t = r * a.put t :
   rw [scale, put_smul, Real.coe_toNNReal _ hr]
 
 @[simp] lemma dev_zero (t) : (0 : SLaw).dev t = 0 := by simp [dev]
-@[simp] lemma dev_one (t) : (1 : SLaw).dev t = |t| := by simp [dev]
 
 lemma μ_scale (r) : (a.scale r).μ = r.toNNReal • a.μ := rfl
 
@@ -134,18 +133,8 @@ end
 lemma mass_pos : 0 < a.mass ↔ a ≠ 0 := by
   rw [a.mass_nonneg.lt_iff_ne, ne_comm, Ne, mass_eq_zero]
 
-instance : Nontrivial SLaw := ⟨0, 1, by intro h; simpa using congrArg mass h⟩
-
 lemma call_ext {a b : SLaw} (h : ∀ t, a.call t = b.call t) : a = b :=
   ext (OAI.NumberTheory.HeckeWeil.AR.Strike.ext a.integrable b.integrable h)
-
-instance : IsCancelAdd SLaw := by
-  refine { add_left_cancel := ?_, add_right_cancel := ?_ }
-  all_goals
-    intros x y z h
-    apply call_ext
-    intro t
-    simpa using congrArg (fun a => a.call t) h
 
 section
 variable (f : ℝ → ℝ) (hf : Integrable f a.μ)
@@ -176,13 +165,6 @@ end
 lemma reflect_involutive : Function.Involutive reflect := by
   intro a; exact call_ext (by simp)
 @[simp] lemma reflect_reflect : a.reflect.reflect = a := reflect_involutive a
-
-@[simp] lemma reflect_zero : reflect 0 = 0 := call_ext (by simp)
-@[simp] lemma reflect_dirac (x) : (dirac x).reflect = dirac (-x) :=
-  call_ext fun _ ↦ by rw [call_reflect, put_dirac, call_dirac]; congr 1; ring
-@[simp] lemma reflect_one : reflect 1 = 1 := call_ext (by simp)
-@[simp] lemma reflect_add : (a + b).reflect = a.reflect + b.reflect := call_ext (by simp)
-@[simp] lemma reflect_smul (c : ℝ≥0) : (c • a).reflect = c • a.reflect := call_ext (by simp)
 
 lemma upper_iff (t) : a.Upper t ↔ a.call t = 0 :=
   (OAI.NumberTheory.HeckeWeil.AR.Strike.ae_le_iff a.integrable t).symm

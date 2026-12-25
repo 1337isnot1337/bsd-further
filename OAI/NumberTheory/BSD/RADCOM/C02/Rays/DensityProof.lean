@@ -15,7 +15,6 @@ rather than integrating a Gaussian density. This works directly in the
 larger price ambient.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Fan
 

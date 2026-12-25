@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX Arena Tunnel Harp Hearth Dynamo
-set_option synthInstance.maxSize 4096
 variable (z : Archive) [z.Ukulele]
 variable {s : Slot}
 

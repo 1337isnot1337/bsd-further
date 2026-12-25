@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.DegDefs
 -/
 
 @[expose] public section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment
 open MeasureTheory OAI.NumberTheory.HeckeWeil.AR Set
 
