@@ -26,9 +26,8 @@ def gain (r : Pair E) (F : Finset (Pair E)) (k : E) := excess r F k 1
 
 lemma gain_eq (r : Pair E) (F : Finset (Pair E)) (k : E) :
     gain r F k = ((insert r F).sup' (by simp) fun p => p.profile k) - r.profile k := by
-  rw [Finset.apply_sup'_eq_sup'_comp _ (· - r.profile k)
-    (fun x y => (show Monotone (· - r.profile k) from fun _ _ h => sub_le_sub h le_rfl).map_sup x y)]
-  simp [gain,excess,linear,Pair.profile,add_comm]
+  rw [sub_eq_add_neg, Finset.sup'_add]
+  simp [gain, excess, linear, Pair.profile, sub_eq_add_neg, add_comm]
 
 variable {r p : Pair E} {F : Finset (Pair E)}
 
@@ -51,10 +50,9 @@ lemma excess_smul (r : Pair E) (F : Finset (Pair E)) (k : E) (a : ℝ)
     {t : ℝ} (ht : 0 ≤ t) :
     excess r F (t • k) (t*a) = t * excess r F k a := by
   unfold excess
-  rw [Finset.apply_sup'_eq_sup'_comp _ (t * ·)
-    ((show Monotone (t * ·) from fun _ _ h => mul_le_mul_of_nonneg_left h ht).map_sup)]
+  rw [Finset.mul₀_sup' ht]
   refine Finset.sup'_congr _ rfl (fun p _ => ?_)
-  simp only [Function.comp_apply,linear,real_inner_smul_right]
+  simp only [linear, real_inner_smul_right]
   ring
 
 lemma excess_continuous {α : Type} [TopologicalSpace α] {k : α → E} {a : α → ℝ}
@@ -72,8 +70,8 @@ lemma Good.cone (hf : Good r F) : ∃ C : ℝ, 0 < C ∧
   obtain ⟨C,h0,h⟩ : ∃ C, 0 < C ∧ (Insert.insert r F).sup' (by simp) ratio < C :=
     (exists_gt (max (0:ℝ) _)).imp fun _ => max_lt_iff.mp
   refine ⟨C,h0,fun k a ha => le_antisymm ?_ (excess_nonneg ..)⟩
-  obtain ⟨p,hp,e⟩ := excess_attain r F k a
-  rw [e]
+  rw [excess, Finset.sup'_le_iff]
+  intro p hp
   rcases hf.insert p hp with hp' | rfl
   · have hv := mul_le_mul_of_nonneg_right
       ((div_le_iff₀ (sub_pos.mpr hp')).mp ((Finset.le_sup' ratio hp).trans h.le))
@@ -190,26 +188,16 @@ end Heat
 lemma excess_sweep (hr : r ∈ F) (u : Pair E) (k : E) (a : ℝ) :
     excess r (F ∪ F.image (sweep u 1)) k a =
       excess r F k a + max (linear u k a) 0 := by
-  let G := F ∪ F.image (sweep u 1)
-  have e p : linear (sweep u 1 p) k a = linear p k a + linear u k a := by
-    simp [linear,sweep,inner_add_left]; ring
-  apply le_antisymm
-  · obtain ⟨p,hp,ep⟩ := excess_attain r G k a
-    rw [Finset.insert_eq_of_mem (Finset.mem_union_left _ hr)] at hp
-    rw [ep]
-    rcases Finset.mem_union.mp hp with h | h
-    · exact (le_excess (Finset.mem_insert_of_mem h) ..).trans
-        (le_add_of_nonneg_right (le_max_right ..))
-    · obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp h
-      rw [e]
-      have hx := le_excess (r:=r) (Finset.mem_insert_of_mem hq) k a
-      linarith [le_max_left (linear u k a) 0]
-  · obtain ⟨q,hq,eq⟩ := excess_attain r F k a
-    rw [Finset.insert_eq_of_mem hr] at hq
-    have h1 : q ∈ G := Finset.mem_union_left _ hq
-    have h2 : sweep u 1 q ∈ G := Finset.mem_union_right _ (Finset.mem_image_of_mem _ hq)
-    rw [eq,add_max,add_zero]
-
-    refine max_le ?_ (le_excess (Finset.mem_insert_of_mem h1) ..)
-    rw [sub_add_eq_add_sub, ← e]
-    exact le_excess (Finset.mem_insert_of_mem h2) ..
+  -- Sweeping adds the same displacement to every term in the translated copy.
+  have shift (p : Pair E) : linear (sweep u 1 p) k a - linear r k a =
+      linear p k a - linear r k a + linear u k a := by
+    simp [linear, sweep, inner_add_left]
+    ring
+  have hr' := Finset.mem_union_left (F.image (sweep u 1)) hr
+  rw [add_max, add_zero, max_comm]
+  apply eq_of_forall_ge_iff
+  intro b
+  rw [max_le_iff, ← le_sub_iff_add_le]
+  simp only [excess, Finset.sup'_le_iff, Finset.insert_eq_of_mem hr,
+    Finset.insert_eq_of_mem hr', Finset.forall_mem_union,
+    Finset.forall_mem_image, shift, ← le_sub_iff_add_le]
