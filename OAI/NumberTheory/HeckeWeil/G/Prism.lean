@@ -32,6 +32,7 @@ variable (W) in
 abbrev Hue := (A : F) → Bnd (W A) → ℝ
 
 /-- Revaluation, at variable rate (nonnegative by monotonicity). -/
+@[mk_iff node_iff]
 structure Node (φ : Hue W) (r : ℝ) : Prop where
   mono (A : F) : Monotone (φ A)
   modular {A : F} (x y) : φ A (x ⊓ y) + φ A (x ⊔ y) = φ A x + φ A y
@@ -99,25 +100,16 @@ lemma convex_prism : Convex ℝ (prism W) := by
   simpa [prism, e] using (h.smul ha).add (k.smul hb)
 
 lemma closed_prism : IsClosed (prism W) := by
-  rw [isClosed_iff_forall_filter]
-  intro φ l hl m t
-  have hp : ∀ᶠ ψ in l, Node ψ 1 := le_principal_iff.mp m
-  have u (A : F) (x) : Tendsto (fun ψ : Hue W => ψ A x) l (𝓝 (φ A x)) :=
-    tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (show Tendsto id _ _ from t) A) x
-  exact {
-    mono := fun A _ _ hx => le_of_tendsto_of_tendsto (u ..) (u ..)
-      (hp.mono fun _ h => h.mono A hx)
-    modular := fun x y => tendsto_nhds_unique_of_eventuallyEq
-      ((u ..).add (u ..)) ((u ..).add (u ..)) (hp.mono fun _ h => h.modular x y)
-    zero := fun A => tendsto_nhds_unique_of_eventuallyEq
-      (u ..) tendsto_const_nhds (hp.mono fun _ h => h.zero A)
-    shift := fun x t => tendsto_nhds_unique_of_eventuallyEq
-      (u ..) ((u ..).add tendsto_const_nhds) (hp.mono fun _ h => h.shift x t)
-    act := fun g x => tendsto_nhds_unique_of_eventuallyEq
-      (u ..) (u ..) (hp.mono fun _ h => h.act g x)
-    ten := fun x y => tendsto_nhds_unique_of_eventuallyEq
-      (u ..) ((u ..).add (u ..)) (hp.mono fun _ h => h.ten x y)
-  }
+  -- Monotonicity is closed in each coordinate. The remaining laws are
+  -- equalities of continuous functions of the valuation.
+  simp only [prism, node_iff, Set.ofPred_and, Set.ofPred_forall]
+  refine IsClosed.inter (isClosed_iInter fun A => ?_) ?_
+  · have eval : Continuous (fun φ : Hue W => φ A) := continuous_apply A
+    exact isClosed_monotone.preimage eval
+  repeat' apply IsClosed.inter
+  all_goals
+    repeat' refine isClosed_iInter fun _ => ?_
+    exact isClosed_eq (by fun_prop) (by fun_prop)
 
 lemma compact_prism : IsCompact (prism W) := by
   choose a b h using fun A (x : Bnd (W A)) => Region.capped_val.mp (Bnd.capped x)
