@@ -42,23 +42,30 @@ lemma ofR_apply (x : 𝓞 K) : ofR R x = 1 ⊗ₜ x := by rfl
 lemma ofL_mul_ofR (x : R) (y : 𝓞 K) : ofL K x * ofR R y = x ⊗ₜ y := by
   simp [ofL_apply,ofR_apply]
 
-def map (f : R →+* S) : Over K R →+* Over K S := lift ((ofL K).comp f) (ofR S)
-
-@[simp] lemma map_ofL (f : R →+* S) (x : R) : map f (ofL K x) = ofL K (f x) := by
-  simp [map]
-
-@[simp] lemma map_ofR (f : R →+* S) (y : 𝓞 K) : map f (ofR R y) = ofR S y := by
-  simp [map]
+def map (f : R →+* S) : Over K R →+* Over K S :=
+  (Algebra.TensorProduct.map f.toIntAlgHom (AlgHom.id ℤ (𝓞 K))).toRingHom
 
 @[simp] lemma map_tmul (f : R →+* S) (x : R) (y : 𝓞 K) :
-    map f (x ⊗ₜ y) = f x ⊗ₜ y := by simp [map, ofL_mul_ofR]
+    map f (x ⊗ₜ y) = f x ⊗ₜ y := by rfl
+
+@[simp] lemma map_ofL (f : R →+* S) (x : R) : map f (ofL K x) = ofL K (f x) := by rfl
+
+@[simp] lemma map_ofR (f : R →+* S) (y : 𝓞 K) : map f (ofR R y) = ofR S y := by
+  rw [ofR_apply, map_tmul, map_one, ofR_apply]
 
 lemma map_map (f : R →+* S) (g : S →+* T) (x : Over K R) :
-    map g (map f x) = map (g.comp f) x := by
-  induction x using TensorProduct.inductionOn <;> simp_all
+    map g (map f x) = map (g.comp f) x :=
+  (LinearMap.rTensor_comp_apply (𝓞 K) g.toIntAlgHom.toLinearMap f.toIntAlgHom.toLinearMap x).symm
 
-@[simp] lemma map_id (x : Over K R) : map (RingHom.id _) x = x := by
-  induction x using TensorProduct.inductionOn <;> simp_all
+@[simp] lemma map_id (x : Over K R) : map (RingHom.id _) x = x :=
+  LinearMap.rTensor_id_apply (𝓞 K) R x
+
+/-- ℤ-linear base change -/
+def lmap (f : R →+ S) : Over K R →+ Over K S :=
+  (f.toIntLinearMap.rTensor (𝓞 K)).toAddMonoidHom
+
+@[simp] lemma lmap_tmul (f : R →+ S) (x : R) (y : 𝓞 K) :
+    lmap f (x ⊗ₜ y) = f x ⊗ₜ y := by rfl
 
 variable (b : Basis ι ℤ (𝓞 K))
 
@@ -81,9 +88,16 @@ lemma ext {x y : Over K R} (h : ∀ i, coord b i x = coord b i y) : x = y :=
     coord b i (ofL K r * x) = r * coord b i x := by
   rw [ofL, ← Algebra.smul_def,map_smul,smul_eq_mul]
 
+@[simp] lemma coord_lmap (f : R →+ S) (x : Over K R) (i) :
+    coord b i (lmap f x) = f (coord b i x) := by
+  induction x using TensorProduct.inductionOn with
+  | tmul r y =>
+    simp only [lmap_tmul, coord_apply, Basis.baseChange_repr_tmul, map_zsmul]
+  | _ => simp_all
+
 @[simp] lemma coord_map (i) (f : R →+* S) (x : Over K R) :
-    coord b i (map f x) = f (coord b i x) := by
-  induction x using TensorProduct.inductionOn <;> simp_all
+    coord b i (map f x) = f (coord b i x) :=
+  coord_lmap b f.toAddMonoidHom x i
 
 lemma surj [Finite ι] (c : ι → R) : ∃ x, ∀ i, coord b i x = c i := by
   classical
@@ -109,22 +123,15 @@ variable {α : Type*} [NumberField K]
 
 private lemma pi_bijective : Function.Bijective
     (RingHom.pi (fun a : α => map (K := K) (Pi.evalRingHom (fun _ => R) a))) := by
-  let b := Module.Free.chooseBasis ℤ (𝓞 K)
-  constructor
-  · intro x y h
-    apply ext b
-    intro i
-    ext a
-    have ha : map (Pi.evalRingHom _ a) x = map (Pi.evalRingHom _ a) y := congrFun h a
-    replace ha := congrArg (coord b i) ha
-    rw [coord_map,coord_map] at ha
-    exact ha
-  · intro x
-    obtain ⟨y,hy⟩ := surj b (fun i a => coord b i (x a))
-    refine ⟨y,funext fun a => ext b (fun i => ?_)⟩
-    change coord b i (map _ y) = _
-    rw [coord_map,hy]
-    rfl
+  -- In basis coordinates, evaluation swaps the basis index and the argument in α.
+  let b := NumberField.RingOfIntegers.basis K
+  let coords := Equiv.piCongrRight (fun _ : α => (b.baseChange R).equivFun.toEquiv)
+  refine (Equiv.comp_bijective _ coords).mp ?_
+  change Function.Bijective (fun (x : Over K (α → R)) (a : α) i =>
+    coord b i (map (Pi.evalRingHom _ a) x))
+  simp_rw [coord_map]
+  exact (Equiv.piComm (fun _ (_ : α) => R)).bijective.comp
+    (b.baseChange (α → R)).equivFun.bijective
 
 variable (K R α) in
 def pi : Over K (α → R) ≃+* (α → Over K R) := RingEquiv.ofBijective _ pi_bijective
@@ -138,23 +145,6 @@ lemma pi_apply (x : Over K (α → R)) (a : α) :
   ext a
   rw [RingEquiv.symm_apply_apply,pi_apply,coord_map]
   rfl
-
-/-- ℤ-linear base change -/
-def lmap (f : R →+ S) : Over K R →+ Over K S :=
-  (TensorProduct.map f.toIntLinearMap (.id : 𝓞 K →ₗ[ℤ] 𝓞 K)).toAddMonoidHom
-
-omit [NumberField K] in
-@[simp] lemma lmap_tmul (f : R →+ S) (x : R) (y : 𝓞 K) :
-    lmap f (x ⊗ₜ y) = f x ⊗ₜ y := by simp [lmap]
-
-omit [NumberField K] in
-@[simp] lemma coord_lmap (f : R →+ S) (x : Over K R) (i) :
-    coord b i (lmap f x) = f (coord b i x) := by
-  induction x using TensorProduct.inductionOn with
-  | tmul r y =>
-    rw [lmap_tmul,coord_tmul,coord_tmul,mul_comm,mul_comm r,
-      ← zsmul_eq_mul, ← zsmul_eq_mul,map_zsmul]
-  | _ => simp_all
 
 end Over
 
