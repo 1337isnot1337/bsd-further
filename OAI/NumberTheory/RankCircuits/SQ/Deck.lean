@@ -152,12 +152,8 @@ theorem val_sum (s : Finset I) (f : I → G.R) :
   | @insert _ _ h ih => rw [Finset.sum_insert h,Finset.sum_insert h, Scale.R.val_add, ih]
 
 theorem mod_finset_sum (s : Finset I) {f : I → ℝˢ} (hf : ∀ i ∈ s, G.Mod (f i)) :
-    G.Mod (∑ i ∈ s, f i) := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; trop
-  | @insert _ _ h ih =>
-    rw [Finset.sum_insert h]
-    exact (hf _ (Finset.mem_insert_self ..)).add (ih fun i hi => hf _ (Finset.mem_insert_of_mem hi))
+    G.Mod (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) (by trop) hf
 
 theorem res_sum (s : Finset I) {f : I → ℝˢ} (hf : ∀ i ∈ s, G.Mod (f i)) :
     G.res (∑ i ∈ s, f i) = ∑ i ∈ s, G.res (f i) := by

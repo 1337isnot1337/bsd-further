@@ -314,11 +314,8 @@ lemma pow (h : Vanish v n f) (k : ℕ) : Vanish v (n * k) (f ^ k) := by
 variable {α : Type*}
 
 lemma sum (s : Finset α) (F : α → ℍ → ℂ) (h : ∀ i, Vanish v n (F i)) :
-    Vanish v n (∑ i ∈ s, F i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (zero (v := v) (n := n))
-  | insert i s hi ih => rw [Finset.sum_insert hi]; exact (h i).add ih
+    Vanish v n (∑ i ∈ s, F i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero fun i _ => h i
 
 lemma prod (s : Finset α) (F : α → ℍ → ℂ) (N : α → ℕ)
     (h : ∀ i, Vanish v (N i) (F i)) :

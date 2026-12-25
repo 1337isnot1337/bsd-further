@@ -59,12 +59,8 @@ lemma const_mul (h : Bounded f) (c : ℝ) : Bounded (fun i => c * f i) :=
 
 lemma sum {F : J → I → ℝ} {s : Finset J} (h : ∀ j ∈ s, Bounded (F j)) :
     Bounded (fun i => ∑ j ∈ s, F j i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using (const (I:=I) 0)
-  | insert j s hj ih =>
-    rw [Finset.forall_mem_insert] at h
-    simpa only [Finset.sum_insert hj] using h.1.add (ih h.2)
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (const 0) h
 
 lemma sandwich {u : I → ℝ} (hf : Bounded f) (hg : Bounded g)
     (h : ∀ i, f i ≤ u i) (k : ∀ i, u i ≤ g i) :

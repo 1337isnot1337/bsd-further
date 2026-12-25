@@ -68,12 +68,8 @@ lemma mul_const (h : PowerTag ι b m x f) (c : 𝓞 K) : PowerTag ι b m x (fun 
 
 lemma sum {I : Type} {s : Finset I} {f : I → α → 𝓞 K}
     (h : ∀ i ∈ s, PowerTag ι b m x (f i)) : PowerTag ι b m x (fun a => ∑ i ∈ s, f i a) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp only [Finset.sum_empty]; exact const x 0
-  | insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun k hk => h k (Finset.mem_insert_of_mem hk))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (const x 0) h
 
 lemma map (h : PowerTag ι b m x f) (j : K →+* L) (ι' : L →+* F) (hj : ι'.comp j = ι) :
     PowerTag ι' b m x (NumberField.RingOfIntegers.mapRingHom j ∘ f) := by

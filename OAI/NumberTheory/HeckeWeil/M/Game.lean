@@ -102,12 +102,8 @@ lemma zero : Charge (fun _ : Set α => 0) where
 lemma sum {β : Type*} {s : Finset β} {r : β → Set α → ℝ}
     (h : ∀ i ∈ s, Charge (r i)) :
     Charge (fun A => ∑ i ∈ s, r i A) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using (zero (α := α))
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih (fun j hj => h j (by simp [hj])))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) zero h
 
 lemma measure (μ : Measure α) [IsFiniteMeasure μ] : Charge μ.real where
   split _ _ mt := measureReal_inter_add_sdiff mt

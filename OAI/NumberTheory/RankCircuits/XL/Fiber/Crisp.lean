@@ -48,14 +48,8 @@ lemma Crisp.same (h : Crisp k v t) (g : Crisp k w t)
 
 lemma bound_sum (na : IsNonarchimedean v) {c : ℝ} (hc : 0 ≤ c)
     {α : Type*} (s : Finset α) (f : α → F) (hf : ∀ i ∈ s, v (f i) ≤ c) :
-    v (∑ i ∈ s, f i) ≤ c := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    rw [Finset.forall_mem_insert] at hf
-    exact (na ..).trans (max_le hf.1 (ih hf.2))
+    v (∑ i ∈ s, f i) ≤ c :=
+  Finset.sum_induction _ (v · ≤ c) (fun _ _ hx hy => (na ..).trans (max_le hx hy)) (by simpa) hf
 
 lemma Crisp.coeff (h : Crisp k v t) (sp : p.Splits) (n : ℕ) :
     v (algebraMap k F (p.coeff n)) ≤ v (aeval t p) := by

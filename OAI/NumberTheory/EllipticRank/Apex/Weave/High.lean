@@ -41,13 +41,8 @@ lemma redo (h : High a (x-y)) (hy : High a y) : High a x := by simpa using h.add
 
 omit [Fintype I] in
 lemma sum {x : I → A} {s : Finset I} (h : ∀ i ∈ s, High a (x i)) :
-    High a (∑ i ∈ s, x i) := by
-  induction s using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | cons _ _ _ ih =>
-    simp only [Finset.forall_mem_cons] at h
-    rw [Finset.sum_cons]
-    exact h.1.add (ih h.2)
+    High a (∑ i ∈ s, x i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero h
 
 lemma relative {x y : I → A} (unit : ∀ i, High 0 (x i)) (u : ∀ i, High 0 (y i))
     (diff : ∀ i, High a (x i-y i)) (e : I → I → Prop) :

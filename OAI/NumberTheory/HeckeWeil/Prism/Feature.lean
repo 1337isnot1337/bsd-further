@@ -27,13 +27,8 @@ variable {S S' A B C K : Type} [Field K]
 
 lemma scoreWeightSum {X I : Type} {v : View S X} (f : I → X → ℝ) (t : Finset I)
     (h : ∀ i ∈ t, v.Score (f i)) : v.Score (fun x => ∑ i ∈ t, f i x) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact .const _
-  | insert i t hi ih =>
-    rw [Finset.forall_mem_insert] at h
-    simp only [Finset.sum_insert hi]
-    exact h.1.add (ih h.2)
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (.const 0) h
 
 namespace Feature
 
