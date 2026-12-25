@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Edge.Bound
@@ -60,22 +61,33 @@ lemma Bnd.interior (h : Bnd x y r d) (k : Bnd y x r' d') :
   exact mem_of_superset (Icc_mem_nhds l (inv_pos.mpr h.pos))
     (convex_integrableExpSet.ordConnected.out k.reverse.int h.moment.int)
 
+/-- At rate one, equal means make the displacement variance equal to the squared
+distance. With exponential moments in both directions and temperature `s > 0`,
+any `a` with `dist x y ^ 2 < 2 * (s * a)` gives cost at most `a * w ^ 2`
+for all sufficiently small nonnegative dilations `w`. -/
+lemma Bnd.eventually_of_dist_sq_lt (h : Bnd x y r d) (k : Bnd y x r' d')
+    (hn : rate X = 1) (hl : len x = len y) {s a : ℝ} (hs : 0 < s)
+    (hd : dist x y ^ 2 < 2 * (s * a)) :
+    ∀ᶠ w in 𝓝 (0 : ℝ), 0 ≤ w → Bnd (dil w x) (dil w y) s (a * w ^ 2) := by
+  have : IsProbabilityMeasure (displ x y) :=
+    isProbabilityMeasure_iff_real.mpr ((displ_mass x y).trans hn)
+  have hz : ∫ t, t ∂displ x y = 0 := by rw [displ_mean, hl, sub_self]
+  rw [← displ_second (bt_tight _) (bt_tight _)] at hd
+  -- Evaluate the moment bound at w / s to get the exponent a * w² / s.
+  have ht : Tendsto (s⁻¹ * ·) (𝓝 (0 : ℝ)) (𝓝 0) := by
+    simpa using (continuousAt_id (x := (0 : ℝ))).tendsto.const_mul s⁻¹
+  filter_upwards [ht.eventually (tiny (h.interior k) hz hd)] with w hw hw'
+  refine ⟨hs, moment_dil hw' ?_⟩
+  rwa [show a * w ^ 2 / s = (s * a) * (s⁻¹ * w) ^ 2 by field_simp]
+
 /-- Two flags of equal mean and distance `≤ s` have thermal cost `≤ s*w²` at
 temperature `s`, after rescaling by any sufficiently small nonnegative `w`.
 We assume some exponential moments in both directions. -/
 lemma Bnd.eventually (h : Bnd x y r d) (k : Bnd y x r' d')
     (hn : rate X = 1) (hl : len x = len y) {s : ℝ} (hs : 0 < s) (hd : dist x y ≤ s) :
     ∀ᶠ w in 𝓝 (0:ℝ), 0 ≤ w → Bnd (dil w x) (dil w y) s (s * w^2) := by
-  have : (displ x y).real Set.univ = 1 := (displ_mass x y).trans hn
-  have : IsProbabilityMeasure (displ x y) := ⟨by simpa using congrArg ENNReal.ofReal this⟩
-  have hz : ∫ t, t ∂displ x y = 0 := by rw [displ_mean, hl, sub_self]
-  have hc : ∫ t, t^2 ∂displ x y < 2 * s^2 := by
-    rw [displ_second (bt_tight _) (bt_tight _)]
-    exact (pow_le_pow_left₀ dist_nonneg hd _).trans_lt (by nlinarith)
-  have ht : Tendsto (s⁻¹ * ·) (𝓝 (0:ℝ)) (𝓝 0) := by
-    simpa using (continuousAt_id (x := (0:ℝ))).tendsto.const_mul s⁻¹
-  filter_upwards [ht.eventually (tiny (h.interior k) hz hc)] with w hw hw'
-  refine ⟨hs, moment_dil hw' ?_⟩
-  rwa [show s * w^2 / s = s^2 * (s⁻¹*w)^2 by field_simp]
+  apply h.eventually_of_dist_sq_lt k hn hl hs
+  rw [← sq]
+  exact (pow_le_pow_left₀ dist_nonneg hd 2).trans_lt (by nlinarith)
 
 end OAI.NumberTheory.ShaFiniteness.Edge
