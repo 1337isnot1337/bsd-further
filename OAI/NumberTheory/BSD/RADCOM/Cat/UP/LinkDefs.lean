@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Defs
@@ -22,7 +23,7 @@ open Filter
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 open Sheet.UP
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
 
 structure UPLink (F : (UP U C).Map D) where

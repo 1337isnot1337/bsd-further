@@ -8,7 +8,7 @@ import Mathlib.Data.Fintype.Option
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 open Filter Topology OAI.NumberTheory.HeckeWeil.AR
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 
 structure RepOb (x : ∀ i, (C i).Ob) (X : (UP U C).Ob) : Prop where

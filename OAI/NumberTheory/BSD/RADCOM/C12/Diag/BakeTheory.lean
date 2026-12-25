@@ -19,7 +19,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh C12
 
-variable [UPTheory] {ι : Type 1} {U : Ultrafilter ι}
+variable {ι : Type 1} {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here] {G : QGroup}
 variable (T : Tower)
 

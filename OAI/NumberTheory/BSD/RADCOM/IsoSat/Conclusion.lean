@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Service
 import OAI.NumberTheory.BSD.RADCOM.IsoSat.Transfer
@@ -9,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.IsoSatProof
 open Filter Topology Sheet Ultra
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 variable {α : Type} {vs : α → V.Place}
 
@@ -58,7 +59,7 @@ theorem exists_plot (a : L.BLink) {r : ℕ → V.G.Cut}
   exact a.relax.lower_bound cut (hs.mono fun _ h => h.2.1) tendsto_const_nhds
     (hs.mono fun _ h => h.2.2.le)
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 /-- Helper to reduce boilerplate for transfer from an eventual
 agreement. -/
 theorem obs_eq {T : Type*} {X : (ι → ℕ) → T} {r : ℕ → T} {z : ℝ}
@@ -203,7 +204,6 @@ theorem sat (good : IsGoodUl U) (places : ∀ k, ∃ v, L.Specializes v (vs k)) 
     have int := rat.pole_le_iff.mp (sub_nonpos.mpr ge)
     exact ⟨int, (int.isom (iso i).iso hd.ge).iso_lift⟩
 
-omit [UPTheory] in
 public theorem serviceProof : IsoSatService where
   sat _ good _ _ places := sat good places
 

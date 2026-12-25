@@ -80,7 +80,7 @@ lemma graph_dist {D : Coh} {X Y : D.G.Ob} (S : D.G.Ob)
   rwₒ [Arr.graph, Arr.graph, ← Ob.im_id, ← Arr.im_mul, ← Arr.im_comp,
     Ob.mulPlus_pair, ← Ob.id_mul, Arr.src_mul, Ob.src_id]
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}

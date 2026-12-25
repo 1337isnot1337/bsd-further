@@ -168,7 +168,7 @@ theorem split_B [N.Compatible KB] (e : J ⊕ K ≃ I) (u : Func J α) (v : Func 
 
 end Stage
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory] [Finite α]
+variable {ι : Type u} [Small.{1} ι] [Finite α]
 variable [N.Tensor] [N.Rectangle] [N.Length] [N.ProductLength] [N.Reg]
 variable [N.Linear KB] [N.Compatible KB]
 
@@ -310,7 +310,7 @@ theorem exists_valid : ∃ g : WordGrid m.W α Unit, g.Valid := by
 
 end Model
 
-omit [UPTheory] [N.Reg] [N.Linear KB] [N.Compatible KB] in
+omit [N.Reg] [N.Linear KB] [N.Compatible KB] in
 theorem stage (α : Type) [Finite α] (h : ∃ X : N.Ob, 0 < X.rk ∧ X.rk < 1)
     (n : ℕ) {r ε : ℝ} (hr : 0 < r) (he : 0 < ε) :
     ∃ s : Stage N α, s.n = n ∧ r - ε ≤ s.W.rk ∧ s.W.rk ≤ r := by

@@ -29,7 +29,6 @@ private theorem spl_descent
   rwa [Slot.right_cut _ hb, Slot.mid, Slot.comp_cut, Slot.right_cut _ ha]
 
 public theorem pass
-    [UPTheory]
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type*} [Small.{1} ι]
     (U : Ultrafilter ι) [FreeUl U]

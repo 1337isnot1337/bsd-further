@@ -10,7 +10,7 @@ public section
 open Filter
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {f g h k : ∀ i, (C i).Arr}
 

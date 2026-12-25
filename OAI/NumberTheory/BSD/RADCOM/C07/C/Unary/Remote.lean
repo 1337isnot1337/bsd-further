@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Coupon
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
@@ -22,7 +23,7 @@ variable {T : Tower} {N G H : Sheet}
 def Coupon.push (c : Coupon T G) (L : G.Map H) [L.PP] : Coupon T H :=
   ⟨c.Z.push L, c.D, fun d => L.cut (c.cut d)⟩
 
-variable [UPTheory] [N.Ab] [G.Ab] [N.Length] [G.Length] [N.Tensor] [G.Tensor]
+variable [N.Ab] [G.Ab] [N.Length] [G.Length] [N.Tensor] [G.Tensor]
 variable (η : N.Map G) [η.Total] [η.PP] [η.LengthPreserving]
   (u : Ultrafilter ℕ)
 

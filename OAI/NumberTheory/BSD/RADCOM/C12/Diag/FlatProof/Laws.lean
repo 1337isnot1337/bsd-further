@@ -19,7 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh Filter Topology
 universe u v w
 
-variable [UPTheory]
 variable
   {ι : Type u} {κ : ι → Type v} {Ω : Type w} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
   {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω} {W V : Coh} [W.Here] [V.Here]

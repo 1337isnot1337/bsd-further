@@ -34,7 +34,7 @@ namespace Renew.RawProof
 open Filter Topology
 
 variable
-  {D : Coh} [EvalTheory] [UPTheory] [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm]
+  {D : Coh} [EvalTheory] [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm]
   [KernelTheory] [PrSlotTheory] [HatTheory]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   [R.rotor.Law] [R.rotor.HasTapes]

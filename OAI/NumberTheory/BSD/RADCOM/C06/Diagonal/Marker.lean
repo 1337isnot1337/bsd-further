@@ -71,7 +71,7 @@ variable [C.Length] {W : ℕ → WallRep C ℤ} {B : Batch g p W} {m : ℕ → M
 def raw (i : ℕ) (H A : HMat ℕ) (u : T.A) : C.Arr :=
   I.n i (H.pull g.P) A (T.pull g.P u)
 
-def stamp [UPTheory] (H : HMat ℕ) (X : Widths) (u : T.A) : (Limit U C).Arr :=
+def stamp (H : HMat ℕ) (X : Widths) (u : T.A) : (Limit U C).Arr :=
   UP.arr U (fun i => I.raw i H (X i) u)
 
 variable [T.BasicLaws]
@@ -84,8 +84,6 @@ theorem fits_raw [FreeUl U] (hx : g.Good p X) (h : (R g.r).Valid H) (hu : u ∈ 
     UP.FitsArr U (fun i => I.raw i H (X i) u) :=
   .of_on (B.fits U hx) (B.fits U (hx.add (g.good_left p h)))
     (.of_forall fun i => I.raw_on (hx.ok i) h hu i)
-
-variable [UPTheory]
 
 theorem stamp_on (hx : g.Good p X) (h : (R g.r).Valid H) (hu : u ∈ T.H H) :
     I.stamp U H X u :ₒ B.obj U X ⟶ B.obj U (X + g.left H) :=

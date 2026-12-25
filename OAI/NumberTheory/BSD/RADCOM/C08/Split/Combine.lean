@@ -29,7 +29,7 @@ universe u
 
 open C08.Approx
 
-variable [UPTheory] [VenueTask]
+variable [VenueTask]
 
 private theorem split_equiv
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]

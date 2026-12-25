@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.StateBasic
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
@@ -72,7 +73,7 @@ end Admissible
 
 namespace Machine
 
-variable [UPTheory] (M : Machine W P U)
+variable (M : Machine W P U)
 
 /-- Limit on raw data. -/
 def state (d : ι → State W P E) : State W P E where

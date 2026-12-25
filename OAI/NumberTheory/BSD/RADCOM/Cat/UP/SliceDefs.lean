@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 open Filter
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
 variable {F : (UP U C).Map D}
 

@@ -20,7 +20,6 @@ open Sheet Diag Finset
 universe u
 
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} [FreeUl U]
   {W V D : Coh} [W.Here] [V.Here] [D.Here]

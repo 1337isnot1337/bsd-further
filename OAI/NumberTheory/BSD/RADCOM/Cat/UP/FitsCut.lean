@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Basic
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Fits
 
 /-!
 # Finite-host induction for fitting cuts

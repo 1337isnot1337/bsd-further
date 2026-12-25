@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Realize.Final
 open Sheet Diag C11
 
 variable
-  [UPTheory]
   {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Strict] [T.Strict] [D.Metric] [D.TensorCompat] [D.Strict]
   {G : QGroup} {F : W.Strong T} {L : Joint U T D} {P : Type} [Zero P]

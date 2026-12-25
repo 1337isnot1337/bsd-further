@@ -19,7 +19,7 @@ variable
   {V : Coh} [V.Here]
   {P : GoodSet} {X : ∀ i, (W i).C.RF}
 
-variable [Small.{1} ι] [UPTheory] {L : Limit U W V}
+variable [Small.{1} ι] {L : Limit U W V}
 
 theorem cross
     {Y : V.C.RF} (a : L.Cover X Y) (hy : Y.WeakRF P)

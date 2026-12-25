@@ -26,7 +26,6 @@ open scoped Quaternion
 namespace Close
 
 variable
-  [UPTheory]
   {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {I : Type 1} [Preorder I]
   {s : Kit} {Ω : Samples} {Φ : s.N.Map D.G}

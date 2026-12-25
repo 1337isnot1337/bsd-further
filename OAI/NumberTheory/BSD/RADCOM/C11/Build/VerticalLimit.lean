@@ -19,7 +19,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Plane
 open Filter Topology Sheet
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {β : Beta} {C D : Sheet}
   [C.Tensor] [C.Length] [C.Rectangle] [C.Ab] [C.ProductLength] [D.Tensor]
   {f : (UP u (fun _ => C)).Map D} [f.Sym] [f.PP]

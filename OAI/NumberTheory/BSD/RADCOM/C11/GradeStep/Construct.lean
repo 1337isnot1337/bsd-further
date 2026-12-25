@@ -53,7 +53,6 @@ lemma spots_power [C.Rectangle] [C.ProductLength] (I : Type) [Fintype I] :
 end Sample
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {C D : Sheet}
   [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength] [D.Tensor] [D.Rectangle]
   [D.Length] [D.Complete] [C.Linear KB] [D.Linear KB] [D.Linear ℂ]

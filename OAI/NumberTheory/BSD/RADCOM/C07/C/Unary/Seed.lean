@@ -97,8 +97,6 @@ theorem fit : ULFits u (g.swing F.supp H) D :=
   ⟨fun hd => (h.eventually_mem hd).filter_mono hu,
    fun hd => .of_tendsto ((h.tendsto_rk hd).mono_left hu)⟩
 
-variable [UPTheory]
-
 private theorem iso (hd : d ∈ D) {a : ℕ → C.Arr} (ha : ∀ᶠ n in u,
     Comparison (r.slot (r.stake d) n) d (F.obj d) H (g.part (r.stake d) n)
       (g.P n) g.U (g.embed (r.stake d) n) (a n)) :

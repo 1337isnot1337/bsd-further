@@ -33,7 +33,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C12.CalBase
 open Sheet Coh Diag
 open scoped Quaternion
 
-variable [UPTheory] {ι : Type 1} {U : Ultrafilter ι}
+variable {ι : Type 1} {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here]
   {F : W.Strong V} {L : Joint U V D}
   {G : QGroup} {Φ : CoreAction W G} {R : Rig F L Φ}

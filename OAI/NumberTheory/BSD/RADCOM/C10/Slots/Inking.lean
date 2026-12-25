@@ -68,7 +68,7 @@ theorem later_of_le
   dite_eq_left h
 
 variable
-  {ι : Type 1} [UPTheory]
+  {ι : Type 1}
   {U : Ultrafilter ι} {G J : Sheet}
   [G.Reg] [G.Tensor] [G.Rectangle] [G.Length] [G.ProductLength] [J.Tensor]
   {Φ : s.N.Map G} {F : (UP U (fun _ => G)).Map J} {Ψ : s.N.Map J}

@@ -86,8 +86,6 @@ lemma Low.le [l.NeBot] (h : Low l f a) (hb : High l f b) : a ≤ b := by
 
 end
 
-variable [UPTheory]
-
 abbrev limN (W : Coh) := UP NW.ul (fun _ => W.N)
 /--
 Proxy for a limit cut, approximated already at each inner index
@@ -131,12 +129,10 @@ end Pool
 
 variable {μ : Ultrafilter ℕ} {x y : NW → W.N.Ob} {v w : Idx → W.G.Cut} {V Z : (limN W).Cut}
 
-omit [UPTheory] in
 lemma total_outer : Tendsto Prod.fst (flt μ) u₀ :=
   tendsto_iff_forall_eventually_mem.mpr fun _ hs =>
     fubiniOn.eventually.mpr (Eventually.mono hs fun _ h => .of_forall fun _ => h)
 
-omit [UPTheory] in
 lemma reflect_cut {x : W.N.Ob} {a b : W.N.Cut} (ha : a ≤ x.full) (hb : b ≤ x.full)
     (h : W.νη.cut a ≤ W.νη.cut b) : a ≤ b :=
   W.νη.reflects_of_length.le_of (W.νη.dom_all _) ha hb h
@@ -194,7 +190,6 @@ end Shadow
 namespace Pool
 variable {p q : Pool W} {a b d : ℝ}
 
-omit [UPTheory] in
 lemma reg_iff {i u} :
     (p.D i).Reg u ↔ W.Reg (p.x i.1).widen u ∧ u ≤ p.k i := Iff.rfl
 

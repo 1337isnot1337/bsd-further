@@ -9,7 +9,7 @@ open OAI.NumberTheory.BSD.RADCOM OAI.NumberTheory.BSD.RADCOM.Sheet OAI.NumberThe
   Filter
 
 private theorem grille_const
-    {ι : Type} [UPTheory]
+    {ι : Type}
     {U : Ultrafilter ι} {C : Sheet} [C.Reg] [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLength]
     {x y : C.Ob} {a : C.Cut} {X Y : (UP U (fun _ => C)).Ob} {A} (hx : UP.RepOb (fun _ => x) X)
     (hy : UP.RepOb (fun _ => y) Y) (ha : UP.RepCut (U := U) (fun _ => a) A) (h : x.Grille y a)
@@ -37,7 +37,7 @@ private theorem grille_const
   exact lt
 
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Room
-variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ} [UPTheory]
+variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ}
 variable (r : Room W G a) [r.Atoms]
 
 private lemma rk_plug (c p) (n : ℝ) (h : ∀ x, ((r.kit x).plug c p).rk = n) :

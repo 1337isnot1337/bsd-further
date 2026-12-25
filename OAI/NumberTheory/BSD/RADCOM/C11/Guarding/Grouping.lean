@@ -47,7 +47,7 @@ theorem probes_flatten [Zero P] (t : P → Z G → P) (m : I → WaveMode G ι (
   cases m k.1 <;> rfl
 
 variable
-  [UPTheory] [Small.{1} ι]
+  [Small.{1} ι]
   {W T D : Coh} [W.Here] [T.Here]
   {F : W.Strong T} {L : Joint U T D} (r : Realize G F L P)
 variable [Fintype I] [Fintype J]

@@ -20,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 open Sheet Pen Filter Topology
 open scoped Quaternion
 
-variable {T : Tower} {G N : Sheet} [UPTheory] {u : Ultrafilter ℕ}
+variable {T : Tower} {G N : Sheet} {u : Ultrafilter ℕ}
 
 variable [G.Tensor] [G.Linear KB] [G.Ab] [G.Length] [G.Rectangle] [G.Biexact] [G.Compatible KB] [G.ProductLength]
 
@@ -93,7 +93,7 @@ end Coupon
 end
 
 section
-omit [UPTheory] [G.Tensor] [G.Ab] [G.Length] [G.Rectangle] [G.Biexact] [G.Compatible KB]
+omit [G.Tensor] [G.Ab] [G.Length] [G.Rectangle] [G.Biexact] [G.Compatible KB]
   [G.ProductLength]
 
 lemma Coupon.Stage.push {H : Sheet} [H.Linear KB] (L : G.Map H) [L.Total] [L.PP] [L.Linear KB]
@@ -122,7 +122,7 @@ def outer (R : ℕ → Reset T r U) : Remote η u T r U where
 namespace outer
 variable {R : ℕ → Reset T r U} {v w : Voter T N r}
 
-omit [UPTheory] [G.Tensor] [G.Linear KB] [G.Ab] [G.Rectangle] [G.Biexact]
+omit [G.Tensor] [G.Linear KB] [G.Ab] [G.Rectangle] [G.Biexact]
   [G.Compatible KB] [G.ProductLength] [N.Ab] [N.Length] [η.Total] [η.PP]
   [η.LengthPreserving] in
 private lemma fits : ULFits u (fun j => (R j).g η v) v.pen.dom where

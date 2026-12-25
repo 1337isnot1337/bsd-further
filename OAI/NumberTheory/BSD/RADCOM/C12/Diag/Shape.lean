@@ -23,7 +23,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Strict] [V.Strict]
 variable {F : W.Strong V} {L : Joint U V D}
 

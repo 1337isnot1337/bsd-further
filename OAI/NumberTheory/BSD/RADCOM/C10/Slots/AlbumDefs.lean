@@ -19,7 +19,7 @@ open Sheet Diag OAI.NumberTheory.HeckeWeil.AR Cfg
 open scoped Quaternion
 
 variable
-  {κ : Type} [UPTheory]
+  {κ : Type}
   {U : Ultrafilter κ} {W V D : Coh} [W.Here] [V.Strict]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G} {s : Kit} {Φ : s.N.Map D.G}
   [Φ.PP] [Φ.Sym]

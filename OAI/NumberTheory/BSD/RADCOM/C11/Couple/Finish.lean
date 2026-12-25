@@ -21,7 +21,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Assign.Valid
 open Sheet Word GrAssign
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {C D : Sheet}
   [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [D.Ab]
   [D.Tensor] [D.Rectangle] [D.Length] [D.Complete] [D.Linear KB] [D.Linear ℂ]

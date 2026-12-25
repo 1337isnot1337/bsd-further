@@ -16,7 +16,7 @@ open Sheet Coh
 
 universe u
 
-public instance family [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+public instance family {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W V D : Coh} [W.Here] [V.Here] [D.Here] (F : W.Strong V) (L : Joint U V D) :
     Family F L := by
   have : Laws F L := laws

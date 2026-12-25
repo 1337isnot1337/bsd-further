@@ -18,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
 variable
-  [UPTheory]
   {W V D : Coh} [W.Here] [V.Here]
   {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D} {K : Joint (NW.total U) W D}
   {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K} {δ : J.Const}
@@ -59,7 +58,6 @@ theorem Run.pressure
   exact a.c.relaxed.tendsto_P ⟨fun _ => tendsto_const_nhds, fun k => a.cut (hu k)⟩
     tendsto_const_nhds
 
-omit [UPTheory] in
 private theorem bdd_lim
     {I : Type} {u : Ultrafilter I} {f : I → ℝ} {b d : ℝ}
     (hb : ∀ᶠ i in (u : Filter _), f i ≤ b) (hd : ∀ x < d, ∀ᶠ i in (u : Filter _), x < f i)

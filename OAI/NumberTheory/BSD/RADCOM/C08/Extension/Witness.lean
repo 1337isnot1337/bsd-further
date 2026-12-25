@@ -27,7 +27,7 @@ theorem Plain.clear_pull {W : Coh} {s : W.C.Slice} {x : W.G.Cut} (h : Plain s) (
     : W.Clear s.host ((W.η.slice s).pull x) :=
   ⟨h.sat.reg_pull k.reg, h.lo.neutral, by rw [h.sat.deg_pull k.reg, k.eq, h.lo.eq, add_zero]⟩
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}

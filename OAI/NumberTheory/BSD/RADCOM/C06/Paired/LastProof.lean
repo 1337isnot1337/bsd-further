@@ -130,7 +130,7 @@ lemma Approach.fits (h : Approach P p δ) (U : Ultrafilter ℕ) [FreeUl U] :
 
 /-- Pass to the limit on the positive definite cone, return from the
 rank ultraproduct. -/
-lemma Approach.limit [UPTheory] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
+lemma Approach.limit [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
     [C.Compatible KB] [C.Sat]
     (h : Approach P p δ) (U : Ultrafilter ℕ) [FreeUl U] :
     ∃ L : Pen T C, Raw L p δ := by
@@ -157,7 +157,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
 /-- A test yields a raw pen, as a limit of approximations. -/
 public theorem Test.raw
-    [Sheet.UPTheory] [Pen.Steps]
+    [Pen.Steps]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.FullScale] [C.Sat]

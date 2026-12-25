@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.SquareBasic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
@@ -10,7 +11,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Square
 open Filter Map.UPLink
 
-variable {ι : Type*} {κ : Type*} [Small.{1} ι] [Small.{1} κ] [UPTheory]
+variable {ι : Type*} {κ : Type*} [Small.{1} ι] [Small.{1} κ]
 variable {U : Ultrafilter ι} {V : Ultrafilter κ}
 variable {C : ι → Sheet} {C' : κ → Sheet}
 variable [∀ i, (C i).Length] [∀ i, (C' i).Length]

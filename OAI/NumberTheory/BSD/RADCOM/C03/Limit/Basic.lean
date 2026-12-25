@@ -14,13 +14,13 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 section
 variable {A A' : ∀ i, (W i).C.Ob} {B B' : V.C.Ob} {l : L.g.UPLink}
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem _root_.OAI.NumberTheory.BSD.RADCOM.Coh.Adm.congr (h : Adm U W A) (e : ∀ᶠ i in U, A i = A' i)
     : Adm U W A' := by
   refine ⟨?_, ?_, ?_⟩

@@ -72,7 +72,7 @@ end Adm
 
 namespace Ultra
 
-variable [Small.{1} ι] [UPTheory] {V : Coh} (L : Ultra U W V)
+variable [Small.{1} ι] {V : Coh} (L : Ultra U W V)
 
 section
 

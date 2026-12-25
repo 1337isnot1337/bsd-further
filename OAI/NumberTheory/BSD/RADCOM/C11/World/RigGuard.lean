@@ -20,7 +20,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Rig
 open Sheet C11
 
 variable
-  [UPTheory]
   {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Strict] [D.G.Complete]
   {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D}

@@ -15,7 +15,6 @@ open Sheet Coh Diag
 
 public class Calibration : Prop where
   run
-    [UPTheory]
     (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     {ι κ : Type 1} {U : Ultrafilter ι} {H : Ultrafilter κ} [FreeUl U] [FreeUl H]
     {W V D₀ D : Coh}

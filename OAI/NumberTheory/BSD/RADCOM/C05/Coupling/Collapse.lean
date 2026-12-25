@@ -20,8 +20,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Sheet Filter Topology
 
-variable [UPTheory]
-
 namespace PairData
 
 variable {C : Sheet} [C.Length]
@@ -46,12 +44,11 @@ variable (U : Ultrafilter ℕ) (B : ℕ → a.Packet T Y)
 
 private noncomputable abbrev seq := fun i => (B i).avg
 
-omit [UPTheory] [T.Laws] in
+omit [T.Laws] in
 private theorem rk {s A} (hs : s ⊆ a.pad) (v : (a.finalDom s).Valid A) :
     Tendsto (fun i => ((seq B i).X s A).rk) U (𝓝 (a.volume s A)) :=
   tendsto_const_nhds.congr fun i => ((B i).len hs v).symm
 
-omit [UPTheory] in
 private theorem data : Padded.UData U (seq B) a.pad a.finalDom WallDom.rat
     (fun _ => a.grade) (fun _ => Y) where
   frame := a.frame
@@ -71,7 +68,7 @@ private theorem data : Padded.UData U (seq B) a.pad a.finalDom WallDom.rat
 variable (loss : ∀ H, a.grade H → Tendsto (fun i => (B i).w.loss H) U (𝓝 0))
 include loss
 
-omit [UPTheory] [T.Laws] in
+omit [T.Laws] in
 private theorem small {H} {f : ℕ → ℝ} {r : ℝ} (g : a.grade H)
     (hf : ∀ i, 0 ≤ f i) (hi : ∀ i, f i ≤ (B i).w.loss H * r) :
     Tendsto f U (𝓝 0) :=
@@ -127,7 +124,7 @@ private theorem extend_seq [FreeUl U] : CanExtend T Y a.L a.pad :=
 omit loss
 variable [C.Biexact] [C.Compatible KB] (a)
 
-omit [UPTheory] [C.Ab] in
+omit [C.Ab] in
 private theorem packet (sc : Scales C) (hy : Y.IsStd a.pad true)
     {W : Padded T C} (hw : a.Folded W Y 1) (w : a.Window) :
     ∃ b : a.Packet T Y, b.w = w := by

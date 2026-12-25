@@ -78,7 +78,7 @@ end C11
 
 namespace Sheet.Map.UPLink
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {u : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {u : Ultrafilter ι}
 variable
   {C : ι → Sheet} [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).Reg] [∀ i, (C i).Length]
   [∀ i, (C i).ProductLength]
@@ -104,7 +104,7 @@ end Sheet.Map.UPLink
 
 namespace C11
 
-variable [UPTheory] {u : Ultrafilter ℕ}
+variable {u : Ultrafilter ℕ}
 variable {C D : Sheet} [C.Tensor] [D.Tensor] [C.Length]
 
 structure Step (f : (UP u (fun _ => C)).Map D) (β : Beta) where

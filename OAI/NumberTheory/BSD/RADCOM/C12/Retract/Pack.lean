@@ -11,8 +11,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack.Graph
 open Sheet Coh
 universe u
 
-variable [UPTheory]
-  {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D}
   {P : Pack F L}

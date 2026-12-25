@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Coh Ultra Sheet Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 variable {ι : Type*} {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
-variable [Small.{1} ι] [UPTheory] {T : Tower}
+variable [Small.{1} ι] {T : Tower}
 variable {L : Ultra U W V} {F : ∀ i, Pen T (W i).C} {G : Pen T V.C}
 variable {b : HMat ℕ → L.BLink} {X : ∀ i, HMat ℕ → (W i).G.Cut}
 

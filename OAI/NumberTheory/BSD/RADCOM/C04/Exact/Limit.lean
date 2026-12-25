@@ -24,7 +24,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Coh
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V : Coh} [W.Here] [V.Here]
 variable (L : Limit U (fun _ => W) V)
 variable (P : GoodSet) [W.RRegular P] [V.RRegular P]

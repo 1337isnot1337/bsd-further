@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Bind
@@ -18,7 +19,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
 variable (L : Ultra U W V)
 

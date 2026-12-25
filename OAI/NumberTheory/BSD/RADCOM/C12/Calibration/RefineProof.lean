@@ -18,7 +18,6 @@ open Sheet Coh Diag
 open scoped Quaternion
 
 variable
-  [UPTheory]
   {ι : Type 1} {U : Ultrafilter ι} {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {Φ : CoreAction W G} {R : Rig F L Φ} {a : ℕ}
   {I : Type} [Fintype I]

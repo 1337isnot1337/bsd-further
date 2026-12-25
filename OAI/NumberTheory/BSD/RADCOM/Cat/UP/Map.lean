@@ -79,7 +79,7 @@ theorem FitsCut.cut (ha : FitsCut U A) : FitsCut U (fun i => (F i).cut (A i)) :=
     simp only [Map.cut_sup]
     exact h.sup k
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable (U)
 
 @[expose]
@@ -171,11 +171,11 @@ variable [∀ i, (F i).LengthPreserving]
 section
 variable {F} (l : ∀ i, (F i).Link)
 
-omit [Small.{1} ι] [UPTheory] [∀ i, (C i).Reg] [∀ i, (F i).Total] [Uniform U F] in
+omit [Small.{1} ι] [∀ i, (C i).Reg] [∀ i, (F i).Total] [Uniform U F] in
 theorem fits_link_iff : Fits U (fun i => (l i).tgt) ↔ Fits U (fun i => (l i).src) := by
   simp only [Fits, Map.Link.rk_tgt]
 
-omit [Small.{1} ι] [UPTheory] [∀ i, (C i).Reg] in
+omit [Small.{1} ι] [∀ i, (C i).Reg] in
 theorem fits_iso (h : Fits U (fun i => (l i).src)) : FitsArr U (fun i => (l i).iso) :=
   .of_on (h.ob F) ((fits_link_iff l).mpr h) (.of_forall fun i => (l i).iso_on)
 

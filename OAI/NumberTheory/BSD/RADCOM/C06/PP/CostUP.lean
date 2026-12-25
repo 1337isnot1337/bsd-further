@@ -20,7 +20,7 @@ open OAI.NumberTheory.HeckeWeil.AR Sheet
 open Filter Topology
 
 namespace Rep
-variable {Q : Shape} [UPTheory]
+variable {Q : Shape}
 variable {ι : Type*} [Small.{1} ι] {C : ι → Sheet} [∀ i, (C i).Length]
 
 def ul (U : Ultrafilter ι) (e : ∀ i, Rep Q (C i)) : Rep Q (UP U C) where
@@ -33,7 +33,7 @@ structure Fits (U : Ultrafilter ι) (e : ∀ i, Rep Q (C i)) : Prop where
 
 variable {U : Ultrafilter ι} {e : ∀ i, Rep Q (C i)}
 
-omit [UPTheory] [Small.{1} ι] in
+omit [Small.{1} ι] in
 theorem Fits.obj (h : Fits U e) (X) : UP.Fits U (fun i => (e i).obj X) := by
   induction X with
   | leaf x => simpa using h.fits x
@@ -41,7 +41,7 @@ theorem Fits.obj (h : Fits U e) (X) : UP.Fits U (fun i => (e i).obj X) := by
 
 variable {X Y : Tree Q}
 
-omit [UPTheory] [Small.{1} ι] in
+omit [Small.{1} ι] in
 theorem Fits.eval (h : Fits U e) (w : Wire X Y) : UP.FitsArr U (fun i => (e i).eval w) :=
   .of_on (h.obj X) (h.obj Y) (h.valid.mono fun _ hi => hi.eval w)
 

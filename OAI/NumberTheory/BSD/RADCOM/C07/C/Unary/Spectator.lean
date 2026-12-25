@@ -25,7 +25,7 @@ variable
   (r : Recipe)
 include hy
 
-theorem exists_gears [UPTheory] [C.Reg] [C.Sat] (supply : ∀ x : ℝ, 0 < x → ∃ X : C.Ob, X.rk = x)
+theorem exists_gears [C.Reg] [C.Sat] (supply : ∀ x : ℝ, 0 < x → ∃ X : C.Ob, X.rk = x)
     : ∃ U : C.Ob,
       U.rk = 1 ∧ ∀ q : ℍ, ‖q‖ = 1 → ∃ g : Gear T C r, g.Valid ∧ g.Y = Y ∧ g.U = U ∧ g.e.q = q := by
   classical

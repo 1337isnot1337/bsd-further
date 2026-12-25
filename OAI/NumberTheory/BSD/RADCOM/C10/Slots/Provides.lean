@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag
 open scoped Quaternion
 
-variable [UPTheory] {W V : Coh} [W.Here] [V.Here] [V.Linear KB] {G : QGroup}
+variable {W V : Coh} [W.Here] [V.Here] [V.Linear KB] {G : QGroup}
 
 /-- Common final environment for slots. -/
 def Kit.ProvidesSlots (s : Kit) [s.N.Linear KB] (F : W.Strong V) (ρ : CoreAction W G) : Prop :=

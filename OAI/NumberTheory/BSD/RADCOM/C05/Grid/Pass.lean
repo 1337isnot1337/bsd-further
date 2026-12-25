@@ -49,7 +49,7 @@ end
 
 variable [C.Length]
 
-def passed [UPTheory] (U : Ultrafilter ℕ) (W : ℕ → Grid T C) (g : HMat ℕ)
+def passed (U : Ultrafilter ℕ) (W : ℕ → Grid T C) (g : HMat ℕ)
     : Grid T (UP U (fun _ => C)) :=
   (ul U W).shift (-g)
 
@@ -78,8 +78,6 @@ theorem Passes.pre (p : Passes U W s rw g) (h : Tendsto t V U) : Passes V (W ∘
   regular _ := p.regular _
   cuts _ := p.cuts _
   rk hf ha := (p.rk hf ha).comp h
-
-variable [UPTheory]
 
 section Lift
 
@@ -140,7 +138,6 @@ section Normalized
 
 variable (U)
 
-omit [UPTheory] in
 theorem passes_of_isGrid (w : ∀ i, (W i).IsGrid s rw 1) : Passes U W s rw 0 where
   valid := .zero
   regular i := (w i).toRegular

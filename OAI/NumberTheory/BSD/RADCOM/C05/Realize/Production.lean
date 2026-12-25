@@ -109,7 +109,7 @@ private lemma raw (hz : L.Z = G.coords.frame R p.Z.mat) (fit : R.Fits W.k)
   · intro a b h F c x A t w
     exact L.curve_call hd h t w (L.project p hz fit t)
 
-private lemma film [UPTheory]
+private lemma film
     (hz : L.Z = G.coords.frame R p.Z.mat) (fit : R.Fits W.k)
     {pad} (r : L.Room pad) (scales : Scales C) (U : Ultrafilter ℕ) [FreeUl U] :
     ∃ X Y, Film (W.toPadGrid.map (UP.diag U C)) W.k L.r pad R p X Y := by
@@ -189,7 +189,7 @@ private lemma runs [C.Tensor] (hp : p.Valid k pool) (hl : (l : Filter ℕ) ≤ a
 end Album
 
 /-- Realize both laws for the sequence of seeded groves along one free ultrafilter. -/
-public theorem production [UPTheory]
+public theorem production
     [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]

@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Realize
 open Sheet Diag
 
 variable
-  [UPTheory]
   {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Strict]
   {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D} {P : Type}

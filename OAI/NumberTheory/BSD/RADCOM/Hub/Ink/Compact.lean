@@ -24,7 +24,7 @@ variable {X : Type 1}
 
 section
 variable
-  {ι : Type 1} [UPTheory]
+  {ι : Type 1}
   {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} (R : ∀ i, Page (W i) X) (L : Ultra U W V)
 
 /-- Limit anchors with coherent expression links. -/
@@ -36,7 +36,6 @@ structure Stage where
   plus (x y) : l (x ⊞ y) = (l x).plus (l y)
   mul (x y) : l (x * y) = l x * l y
 
-omit [UPTheory] in
 theorem letter_adm (p : Letter X) : Adm U W (fun i => (R i).A.val p) := by
   refine ⟨.of_forall (fun i => (R i).A.ok _), ?_⟩
   have : ∀ᶠ i in U, (W i).slope ((R i).A.val p) = 0 ∨
@@ -160,7 +159,7 @@ theorem holds [∀ i, (W i).Core] [V.Core] (d : Test X) (h : ∀ᶠ i in U, (R i
 end Stage
 end
 
-public theorem provideCompactness [UPTheory] [Limit.Theory.{1}] : PageCompactness where
+public theorem provideCompactness [Limit.Theory.{1}] : PageCompactness where
   consistent {X D} h := by
     classical
     let ι := Finset (Test X) × ℕ

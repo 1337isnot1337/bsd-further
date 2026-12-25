@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.BLimit.Defs
@@ -33,7 +34,7 @@ structure EvJoint {C : ι → Sheet} [∀ i, (C i).Tensor] (l : Filter ι)
       a i u' v' ⊚ ((F i).map u u' s * (G i).map v v' t)
 
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh}
-  [Small.{1} ι] [UPTheory]
+  [Small.{1} ι]
   {L : Ultra U W V}
 
 /-- Limiting grid comparison. -/

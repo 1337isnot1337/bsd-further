@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Scaling
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Saturation.Linear
@@ -19,7 +20,7 @@ variable {T : Tower} {C : Sheet} [C.Length]
   {Ω : Set Pos} {p : Finset Pos} {u v : HMat ℕ} {x y : Pos} {F G : ι → Frame T C}
 
 section
-variable [UPTheory] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
+variable [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
 section
 variable (R : C.Ret U)
 
@@ -121,7 +122,7 @@ lemma Covers.fits [T.Laws] [C.Linear KB] (cv : Covers U Ω W)
   rw [rd.tame hp t ht]
   exact mul_le_mul_of_nonneg_left hc (by positivity)
 
-variable [UPTheory] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
+variable [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
 variable (R : C.Ret U)
 
 lemma Fits.rank (h : Fits U F Ω) (hu : Good Ω u) :

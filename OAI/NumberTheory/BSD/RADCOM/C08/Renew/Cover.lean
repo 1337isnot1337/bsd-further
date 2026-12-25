@@ -19,7 +19,7 @@ open Sheet Coh Filter
 theorem unshift (t v : ℝ) : ∃ w, w+t = v := ⟨_, sub_add_cancel ..⟩
 
 universe u
-variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [UPTheory] [EvalTheory]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [EvalTheory]
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}
   {S : GoodSet} {G : QGroup}
   {C : Clock L S G} (l : Line C) (F : PhaseRF W S G)

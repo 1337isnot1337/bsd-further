@@ -15,11 +15,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Finset
 
 universe u
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh}
 variable {I : Type*} {l : List I} {s : Finset I}
 
-omit [UPTheory] in
 private lemma ten_map {A B : Type*} [Monoid A] [Monoid B] (f : A → B)
     (one : f 1 = 1) (mul : ∀ a b, f (a * b) = f a * f b) (l : List I) (a : I → A) :
     f (l.ten a) = l.ten (fun i => f (a i)) := by

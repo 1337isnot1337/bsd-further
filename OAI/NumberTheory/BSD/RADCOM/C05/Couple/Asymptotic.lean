@@ -78,7 +78,7 @@ private theorem vol_limit
 
 end
 
-public theorem coupledLimit [Sheet.UPTheory]
+public theorem coupledLimit
     {T : Tower} [T.Laws] {C : Sheet} [Ambient C] {Y : World T C} [Y.Good]
     {p : Pairs} (hp : p.Valid Y.k Y.pool)
     {col : Color} (hc : ∀ i ∈ Y.pool, Y.k i = true → color i = col)

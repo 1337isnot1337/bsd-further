@@ -976,9 +976,9 @@ END { if (removed!=49 || users!=41) exit 1 }
 # The clearance, saturation, frame and permutation steps of C05, the slide, outer and oven steps of
 # C12, and the chart, pack, graded energy and coupling input laws are ordinary theorems now. Drop
 # them from the original proof, and give their outside inputs to the statements that used them, in
-# the order of first use.
+# the order of first use. The rank ultraproduct takes no inputs, so its argument disappears.
 echo "Applying the C05 clearance, saturation, frame and permutation theorems and the C12 slide, outer and oven theorems directly."
-echo "Applying the chart, pack, graded energy and coupling input theorems directly."
+echo "Applying the chart, pack, graded energy, coupling input and rank ultraproduct theorems directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -1011,6 +1011,8 @@ function expand(arg,    name,level,input,i) {
     expand(input)
   }
 }
+index($1, "public theorem " j "Sheet.UPTheory ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "Sheet[.]UPTheory[)]", "") }
 index($1, "public theorem " j)==1 {
   key=substr($1,length("public theorem " j)+1)
   sub(/([.]\{.*)? :$/,"",key)
@@ -1035,7 +1037,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=17 || users!=10) exit 1 }
+END { if (removed!=18 || users!=10 || models!=30) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

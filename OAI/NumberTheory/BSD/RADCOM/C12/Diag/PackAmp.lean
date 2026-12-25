@@ -18,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet
 universe u
 
-variable [UPTheory]
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}

@@ -28,7 +28,7 @@ inductive Fit [W.Strict] [V.Strict] (F : W.Strong V) (U : Ultrafilter ι)
       Fit F U (fun i => n i ⊞ n' i) (fun i => b i ⊞ b' i)
   | line (v : V.Place) (t : ℝ) : Fit F U 1 (fun _ => v.line t)
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 /-- Abbreviation: unrestricted ultralimit over constant system. -/
 abbrev Joint (U : Ultrafilter ι) (V D : Coh) := Limit U (fun _ => V) D

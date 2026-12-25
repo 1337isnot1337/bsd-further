@@ -62,14 +62,14 @@ end
 universe u
 
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D}
   {Φ : CoreAction W G} [Φ.Optimal]
 
 variable [FreeUl U]
 
-omit [FreeUl U] [UPTheory] [Small.{1} ι] in
+omit [FreeUl U] [Small.{1} ι] in
 theorem eq_pair {s t : ι → W.C.Slice}
     (hs : ∀ᶠ i in U, W.Sat (s i)) (ht : ∀ᶠ i in U, W.Sat (t i)) :
     ∀ᶠ i in U, F.g.slice (W.η.slice (s i ⊞ t i)) =

@@ -29,7 +29,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter Topology
 
 variable
-  [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh} {L : Limit U W X}
+  {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh} {L : Limit U W X}
 
 namespace Row
 
@@ -37,7 +37,7 @@ variable {a b : Row L}
 variable {s t : ∀ i, (W i).C.Slice} {m n : L.g.UPLink}
 
 section
-omit [Small.{1} ι] [UPTheory]
+omit [Small.{1} ι]
 
 abbrev slices (s : ∀ i, (W i).C.Slice) := fun i => (W i).η.slice (s i)
 abbrev lo (s : ∀ i, (W i).C.Slice) := fun i => (slices s i).lo

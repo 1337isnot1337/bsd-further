@@ -98,7 +98,7 @@ theorem good_len (v : τ.Valid s.Node) (ha : s.Valid true A)
 
 end Step
 
-variable [C.Ab] [UPTheory] [FreeUl l]
+variable [C.Ab] [FreeUl l]
 
 def sample (R : GridRun T C) (K : Cloud l R.D) (g : K.Ω → HMat ℕ) (a : Finset ℕ) (x : K.Ω)
     : GridSample T where
@@ -170,7 +170,7 @@ theorem passes_right (ha : a ⊆ p.pad) (x)
       (k.coord (p.axes n ∪ a)) true (cl.h x) :=
   (runs.step ha).passes cl.lift_right x (cl.valid_right x)
 
-variable [T.Laws] [C.Ab] [UPTheory] [FreeUl l]
+variable [T.Laws] [C.Ab] [FreeUl l]
 
 abbrev left (a : Finset ℕ) := R.sample cl.K cl.g a
 abbrev right (a : Finset ℕ) := S.sample cl.J cl.h a

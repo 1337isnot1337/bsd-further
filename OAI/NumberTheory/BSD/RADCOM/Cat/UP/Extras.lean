@@ -43,7 +43,7 @@ theorem Fits.enter (hx : Fits U X) (r : ℝ) : FitsArr U (fun i => (X i).enter r
 
 end
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 private def centerApp (z : ∀ i, (C i).Center) (x : (UP U C).Ob) : (UP U C).Arr :=
   arr U (fun i => (z i).app (rep x i))

@@ -15,7 +15,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Filter Sheet
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 
 open Coh in
 theorem Coh.Ultra.Pass.transport

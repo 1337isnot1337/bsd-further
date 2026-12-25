@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Defs
@@ -13,7 +14,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Defs
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Filter
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} {L : Ultra U (fun _ => W) D}
 
 /-- Input for local endpoint comparison between the links `a` and `b`.

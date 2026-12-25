@@ -27,7 +27,7 @@ theorem FitsCut.const (A : C.Cut) : FitsCut U (C := fun _ => C) (fun _ => A) := 
   | single X A h => exact (Fits.const U X).cut (.of_forall fun _ => h)
   | sup A B ha hb => exact ha.sup hb
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable (C)
 
 /--

@@ -25,18 +25,16 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR Cfg
 
 variable
-  {κ : Type} [UPTheory]
+  {κ : Type}
   {U : Ultrafilter κ} {W V D : Coh} [W.Here] [V.Strict]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G} {s : Kit} {Φ : s.N.Map D.G}
   [Φ.PP] [Φ.Sym]
   {ext : Φ.Link → Pack F L} {N : Rig F L ρ} {Ω : Samples} {g : SiteGeo Ω} {t : Telescope g}
   {C : Type} [Fintype C]
 
-omit [UPTheory] in
 theorem field_legal (g : SiteGeo Ω) (ω : C → Ω) : (g.P.repeat C).Legal ((g.allWord C).cov 0 ω) :=
   (g.allWord C).cov_legal (g.allWord C).zero_mem_dom ω
 
-omit [UPTheory] in
 private theorem cancel (a b r : ℝ) (h : 0 < r) : a * b = (a * r) * (b / r) := by
   rw [mul_assoc, mul_div_cancel₀ _ h.ne']
 
@@ -136,7 +134,7 @@ def advance (y l : Φ.Link) (hr : 0 < r) (hl : 0 < l.src.rk)
       (siteStage t.first.new C (y * l).src (r * l.src.rk) (mul_pos hr hl)) :=
   ⟨t.first.step.allWord C, .tensor (siteStage g C y.src r hr).toScale l.src hl⟩
 
-omit [UPTheory] [Φ.PP] in
+omit [Φ.PP] in
 theorem advance_lift (T : Term s (g.P.repeat C) y.src)
     : (t.advance C y l hr hl).lift T = (T.lift (t.first.step.pe.repeat C)).amp l.src :=
   Term.fat_tensor _ _

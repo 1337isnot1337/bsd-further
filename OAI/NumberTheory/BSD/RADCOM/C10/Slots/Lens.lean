@@ -51,7 +51,7 @@ def Ctx.deliver {s : Kit} {I : Type} [Fintype I] {P : Pins I}
     (e y : Φ.Link) (f : s.N.Arr) (T : Term s P y.src) : J.Cut :=
   (e*y).cut (c.read f T)
 
-variable {κ : Type} [UPTheory] {U : Ultrafilter κ}
+variable {κ : Type} {U : Ultrafilter κ}
     {W V D : Coh} [W.Here] [V.Strict] {G : QGroup}
     {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G}
     {s : Kit} {Φ : s.N.Map D.G} [Φ.PP] [Φ.Sym]

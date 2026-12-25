@@ -18,7 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open Filter
 
 variable
-  [UPTheory]
   {ι : Type} {U : Ultrafilter ι} {C : Sheet}
   [C.Length] [C.Reg] [C.Tensor] [C.Rectangle] [C.ProductLength]
   (K : Type*) [Field K] [C.Linear K] [C.Compatible K]

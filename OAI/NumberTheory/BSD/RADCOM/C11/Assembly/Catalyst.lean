@@ -11,7 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Diag
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W V D : Coh} [W.Strict] [V.Strict] [W.Scaled]
 
 public theorem Ultra.catalytic (L : Ultra U (fun _ => V) D) (F : W.Map V) : D.G.Catalytic := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Catalytic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Tensor
@@ -107,7 +108,7 @@ private theorem close_cross
 
 end Component
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {C : ι → Sheet}
   [∀ i, (C i).Ab] [∀ i, (C i).Tensor] [∀ i, (C i).Biexact]
   [∀ i, (C i).Rectangle] [∀ i, (C i).Length] [∀ i, (C i).ProductLength]

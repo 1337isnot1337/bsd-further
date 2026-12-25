@@ -23,7 +23,7 @@ set_option linter.unusedSectionVars false
 open Map Map.Link
 
 section
-variable {ι : Type 1} [UPTheory] (U : Ultrafilter ι) {N G J : Sheet}
+variable {ι : Type 1} (U : Ultrafilter ι) {N G J : Sheet}
   [N.Tensor] [G.Tensor] [G.Reg] [G.Rectangle] [G.Length] [G.ProductLength] [J.Tensor]
   {Φ : N.Map G} [Φ.Total] [Φ.PP] [Φ.Sym]
 

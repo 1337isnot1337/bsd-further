@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Natural
 import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
@@ -160,7 +161,7 @@ end
 
 /-! ## Exactness descent -/
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [p.Inverts]
 
 private theorem epi_base (hf : FitsArr U f) (e : (UP.arr U f).Epi) :
@@ -181,7 +182,6 @@ theorem desc_epi {a : (UP U C).Arr} (h : a.Epi) :
     es, p.desc_arr hf]
   exact p.epi_base hf e
 
-omit [UPTheory] in
 private theorem exact_shift {E : Sheet} {a b c : E.Arr} (h : Exact a (b ⊚ c))
     (m : c.tgt = b.src) (e : c.Epi) :
     Exact (c ⊚ a) b := by

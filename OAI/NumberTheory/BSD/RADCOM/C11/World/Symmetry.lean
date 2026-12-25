@@ -25,7 +25,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Realize
 open Sheet Diag Finset
 universe u
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} {G : QGroup} {P : Type} {X : D.G.Ob}
 variable {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
 

@@ -23,7 +23,7 @@ open Sheet Coh Filter Topology
 
 /-! ### Recovery criterion for a sequence of epis -/
 
-variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} [UPTheory]
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}
 
 section

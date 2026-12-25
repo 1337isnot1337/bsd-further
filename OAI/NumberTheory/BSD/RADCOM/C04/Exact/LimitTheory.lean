@@ -11,7 +11,7 @@ universe u
 
 class RLimitTheory : Prop extends RestrictionTheory, RFUITheory.{u} where
   regular_limit
-    {ι : Type u} [Small.{1} ι] [UPTheory]
+    {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U]
     {W V : Coh} [W.Here] [V.Here] [V.Scaled]
     (L : Limit U (fun _ => W) V)

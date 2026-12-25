@@ -14,7 +14,7 @@ universe w
 
 section
 
-variable [UPTheory] {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here] [D.Here]
 variable {T : Tower} {G : QGroup} {L : Joint U W D}
 
@@ -65,7 +65,7 @@ end
 variable [T.Laws] [D.Linear KB] {x y : ℕ} {K : ZSeq G ι → Pen T D.C}
 variable {A : HMat ℕ → Part L} {p : Loom L G} {F H : Pen T D.C} {g : Z G → ℝ}
 
-omit [UPTheory] [T.Laws] in
+omit [T.Laws] in
 theorem vStats (q : Plan T x y) {M : Pen T D.C} (h : Unary x M) :
     D.Reg (M.obj q.u * q.N D.C) (q.vCut M) ∧
     len (q.vCut M) = D.r (M.obj q.a) + D.r (M.obj q.a) ∧

@@ -23,7 +23,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Coh Filter Topology
 
 variable {W V : Coh} [W.Coords] [V.Coords] {P : GoodSet} [W.RRegular P] [V.RRegular P]
-variable {ι : Type} [UPTheory] {U : Ultrafilter ι} (L : Limit U (fun _ => W) V) [L.RFRegular P]
+variable {ι : Type} {U : Ultrafilter ι} (L : Limit U (fun _ => W) V) [L.RFRegular P]
 variable {E : Curve} {C : Controls E} {s : Finset ℕ} {q : ι → PacketRF W P E}
   {a : ι → ℝ} {c : ℝ} {A : HMat ℕ} {v : QRow ℕ} {m : Wall ℤ}
 
@@ -43,7 +43,6 @@ lemma g_lat (l : L.g.UPLink) : LatPass U l.Cut where
 
 namespace Controlled
 
-omit [UPTheory] in
 lemma ulaws (h : Controlled C U s q a c) :
     WallRep.ULaws U (fun i => (q i).toWallRep) (.rat s) where
   toELaws := .of_eventually (h.basic.mono fun _ h => h.wall.laws)
@@ -90,7 +89,7 @@ lemma into (hA : (WallDom.rat s).Valid A) (hm : (WallDom.rat s).Step m) :
     (p.link (hA.back hm)).Arr (p.link hA) (fun i => (q i).into m A) (p.out.into m A) :=
   r_arr L _ _ (h.basic.mono fun _ hi => hi.wall.laws.into (WallDom.rat_closed _) hA hm)
 
-omit p [UPTheory] in
+omit p in
 private lemma step {t : ℝ} (hv : PacketRow s v) (ht : RatReal t) (hn : 0 ≤ t) :
     (WallDom.rat s).Step (⟨v,0,t⟩ : Wall ℤ) := by
   refine ⟨?_,ht,hn⟩
@@ -196,7 +195,6 @@ def Detects (C : Controls E) : Prop :=
       Z.Reg (k.S r.A r.B r.B.mass) (k.gridCut s r)) →
     k.Basic s c
 
-omit [UPTheory] in
 lemma exists_detects [PacketRF.Pricing] (E : Curve) : ∃ C : Controls E, Detects C := by
   choose R hcnt hv hk using PacketRF.Pricing.controls E
   let C : Controls E := {

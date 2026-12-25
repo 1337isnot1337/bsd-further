@@ -92,7 +92,7 @@ private theorem mapped
 end Map
 
 private theorem flatten
-    [C.Rectangle] [C.ProductLength] [C.Ab] [C.Biexact] [UPTheory]
+    [C.Rectangle] [C.ProductLength] [C.Ab] [C.Biexact]
     {r t} {Y : TensorWalls C}
     (U V : Ultrafilter ℕ) [FreeUl V]
     (h : ∃ S m n, Spectator (T := T) r t ((Y.map (UP.diag U C)).map (UP.diag V (Limit U C))) S m n)
@@ -110,7 +110,7 @@ private theorem flatten
 
 end
 
-public theorem hasSpectator [UPTheory] [WallFreezeTheory]
+public theorem hasSpectator [WallFreezeTheory]
     {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab]
     [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
     [C.Linear KB] [C.Compatible KB]

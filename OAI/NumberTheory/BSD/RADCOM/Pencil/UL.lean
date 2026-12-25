@@ -42,7 +42,7 @@ theorem ULFits.row (h : ULFits U F D) (hv : u + d ∈ D) (hw : u + d + d ∈ D) 
     : UP.FitsArr U (fun i => (F i).row u d s t) :=
   (h.map hv hw t).neg.copair (h.map hv hw s)
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 section
 variable (U F S D)
@@ -119,7 +119,7 @@ theorem lexAt
     UP.arr_exact (h.col hu hv s t) (h.row hv hw s t) (hl.mono fun _ => LexAt.exact)
   ⟩
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 private theorem diff_supp
     {D : Set (HMat ℕ)} {u d : HMat ℕ} (hw : Widths S D) (hu : u ∈ D) (hv : u + d ∈ D)
     : d.On S := by

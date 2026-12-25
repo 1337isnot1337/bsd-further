@@ -17,7 +17,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputProof
 namespace OAI.NumberTheory.BSD.RADCOM.C06
 
 public theorem stage
-    [Sheet.UPTheory] [Coh.NSatTheory] [LitMult.Arithmetic] [Transfer.Service]
+    [Coh.NSatTheory] [LitMult.Arithmetic] [Transfer.Service]
     [PacketRF.VMarkSeed] [Paired.Theory] [SplittingTheory]
     [SF.JointTheory] [Pen.Laws] [Pen.WordService]
     : Stage where

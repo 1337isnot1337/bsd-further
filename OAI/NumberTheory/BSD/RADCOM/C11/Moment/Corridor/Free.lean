@@ -18,7 +18,7 @@ open Sheet Energy Filter
 open scoped Topology
 
 variable
-  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [UPTheory]
+  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ}
   {C D : Sheet} [C.Length] [C.Complete]
   {F : (UP u (fun _ => C)).Map D} {r : Corridor F v}
 

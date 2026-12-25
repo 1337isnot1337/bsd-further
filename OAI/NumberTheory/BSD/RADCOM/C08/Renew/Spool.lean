@@ -45,7 +45,7 @@ def Boosted (U : Ultrafilter ι) (c : ι → ℝ) (s : ι → W.C.Slice) : Prop 
 
 end
 
-variable [Small.{1} ι] [UPTheory] {U : Ultrafilter ι} [W.Here]
+variable [Small.{1} ι] {U : Ultrafilter ι} [W.Here]
 variable {L : Ultra U (fun _ => W) D}
 
 /-- Spool on `S` (`S` in the validity statement, not data). -/

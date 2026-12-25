@@ -15,7 +15,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Coh Diag Filter
 
-variable [UPTheory]
 variable
   {ι : Type*} {κ : ι → Type*} {Ω : Type*} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
   {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω} {W T : Coh} [W.Here] [T.Here]
@@ -27,7 +26,7 @@ variable {x : ∀ i, (X i).G.Ob} {y : D.G.Ob} {a : ∀ i, (x i).Col} {b : y.Col}
 
 namespace Coh
 
-omit [UPTheory] [Small.{1} ι] in
+omit [Small.{1} ι] in
 theorem Adm.amp
     {A : ∀ i, (X i).C.Ob} (h : Adm U X A) (he : ∀ᶠ i in U, (X i).η.ob (A i) = x i)
     (n : ℕ) (hn : ∀ i, Nat.card (a i).I = n)

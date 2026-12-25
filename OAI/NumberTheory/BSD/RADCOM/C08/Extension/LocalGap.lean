@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.LocalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Red
@@ -100,7 +101,7 @@ private theorem Square.bound (hd : 0 ≤ d)
   exact (diff_gap W.charge r (strict u) (strict t) (strict u') (strict t')).trans
     (add_le_add (u.d1_spec_le hd t) (u'.d1_spec_le hd t'))
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {D : Coh} {L : Ultra U (fun _ => W) D}
 variable {a b a' b' : L.BLink}
   {x y x' y' : ι → W.C.Slice} {e e' : ι → W.C.Arr} {l l' : L.g.UPLink}

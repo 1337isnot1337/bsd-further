@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Ops
@@ -17,8 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
 
 open Sheet Filter
 
-variable [UPTheory]
-  {ι : Type} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
+variable {ι : Type} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
   {E : Curve} {T : Tower} {U : Ultrafilter ι} (M : Machine W P U)
 
 local notation "R" => W.R P

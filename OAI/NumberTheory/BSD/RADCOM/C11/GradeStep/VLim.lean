@@ -24,7 +24,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink.Lim
 open Filter MeasureTheory Topology
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {u : Ultrafilter ι} {C : ι → Sheet} {D : Sheet}
   [∀ i, (C i).Length] [∀ i, (C i).Ranked] [∀ i, (C i).Reg] [D.Length] [D.Ranked] [D.Reg]
   {F : (UP u C).Map D} [F.PP] [F.Total] [F.LengthPreserving]

@@ -30,7 +30,7 @@ public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Coh.lift_νη (V : Coh) {X Y :
   obtain ⟨a,ha,rfl⟩ := V.NIncl.arr_surjT (X := X) (Y := Y) on
   exact ⟨a,ha,e⟩
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} (L : Ultra U W V)
 variable [∀ i, (W i).Core] [V.Core] [L.BundleLaws]
 variable {A B : ∀ i, (W i).N.Ob}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Operator
 
@@ -15,8 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Diagonal
 
 open Sheet Sheet.Arr WallDom
 local notation "R" => WallDom.rat
-
-variable [UPTheory]
 
 /-- An exact functor equipped with a limiting functor. -/
 structure Port (U : Ultrafilter ℕ) (C D : Sheet) [C.Length] [D.Length] where

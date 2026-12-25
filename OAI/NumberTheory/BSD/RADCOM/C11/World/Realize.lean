@@ -62,7 +62,7 @@ theorem effective_V (p) (z : ZSeq G ι) : effective U t (.V p z) = t p (z.lim U)
 
 end WaveCfg
 
-variable [UPTheory] [Small.{1} ι] {U : Ultrafilter ι} {W T D : Coh} [W.Strict] [T.Strict]
+variable [Small.{1} ι] {U : Ultrafilter ι} {W T D : Coh} [W.Strict] [T.Strict]
 
 structure Realize (G : QGroup) (F : W.Strong T) (L : Joint U T D) (P : Type) where
   blank : Pack F L

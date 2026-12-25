@@ -266,7 +266,7 @@ end Four
 open Four Four.TestBox
 
 /-- Select a balanced test with positive score and bounded deficit for arbitrarily many pairs. -/
-public theorem gridExtraction [UPTheory]
+public theorem gridExtraction
     {k : Kinds} {p : Pairs} {pool} (hp : p.Valid k pool)
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Length] [C.Ranked] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]

@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 universe u
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W : ι → Coh} [∀ i, (W i).Core] {V : Coh}
 
 abbrev Ultra.core (L : Ultra U W V) [V.Strict] [V.Metric] [V.G.FreeShape] : V.Core where
@@ -40,7 +40,6 @@ theorem complete (L : Ultra U W V) : Complete L := by
   have := L.formComplete
   exact { formComplete := this, torComplete := V.torComplete }
 
-omit [UPTheory] in
 public theorem theory [Envelope.Available] [FreeReplacement] : Theory.{u} where
   complete := complete
   exists_limit U _ W _ := by

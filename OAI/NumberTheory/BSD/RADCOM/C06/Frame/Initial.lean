@@ -100,7 +100,7 @@ lemma Started.mono (h : F.Started i δ) (e : j ⊆ i) : F.Started j δ :=
 variable [C.Tensor] [C.Rectangle] [C.ProductLength]
 
 section compact
-variable [UPTheory] [C.Reg] [C.Compatible KB] [C.Sat] [T.Laws]
+variable [C.Reg] [C.Compatible KB] [C.Sat] [T.Laws]
 
 lemma start_compact (h : ∀ p : Finset Pos, (↑p : Set Pos) ⊆ i →
     ∃ F : Frame T C, F.Started p δ) :
@@ -177,7 +177,7 @@ lemma Started.initial (d : Apart i j) (a : F.Started i δ) (b : F.Started j δ)
     · exact a.gaps.gap_i s
     · exact b.gaps.gap_i s
 
-lemma initial_exists [UPTheory] [Pen.Laws] [T.Laws] [C.Reg] [C.Compatible KB]
+lemma initial_exists [Pen.Laws] [T.Laws] [C.Reg] [C.Compatible KB]
     [C.Biexact] [C.FullScale] [C.Sat] (seed : Seed T C) :
     ∃ F : Frame T C, Initial (cloud {0}) F := by
   obtain ⟨δ,hd,h⟩ := seed
@@ -209,7 +209,7 @@ end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 public theorem joinLaws
-    [Sheet.UPTheory] [Pen.Laws] (T : Tower) [T.Laws] (C : Sheet)
+    [Pen.Laws] (T : Tower) [T.Laws] (C : Sheet)
     [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat]
     [Laws T C] : JoinLaws T C where

@@ -26,7 +26,7 @@ open Sheet Filter Topology
 namespace Coh.Ultra.BLink.Recover
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} [∀ i, (W i).Metric] [V.Metric]
   {L : Ultra U W V} {b : L.BLink} {xs ys : ∀ i, (W i).G.Cut} {x y z : V.G.Cut} {t : ℝ}
 
@@ -52,7 +52,6 @@ end Coh.Ultra.BLink.Recover
 
 namespace Sheet.Map.UPLink
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {C : ℕ → Sheet} {D : Sheet} [∀ i, (C i).Length] [D.Length] [D.Complete]
   {F : (UP u C).Map D} [F.PP] [F.LengthPreserving]
   {l : F.UPLink} {p q c : ∀ i, (C i).Cut} {x : D.Cut}

@@ -50,7 +50,7 @@ theorem scale
   laws := h.laws.whisker R (.coupled ..) (a.trailing hy)
   rk hs v := by rw [Padded.whisker_X, Ob.rk_mul, h.rk hs v, one_mul]
 
-variable [C.Ab] [UPTheory]
+variable [C.Ab]
 
 omit [C.Biexact] [C.Compatible KB] in
 private theorem atLimit

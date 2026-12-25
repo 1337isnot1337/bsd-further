@@ -31,7 +31,6 @@ class Transfer : Prop where
 
 class UPTransfer : Prop where
   up
-    [UPTheory]
     {ι : Type*} [Small.{1} ι]
     (U : Ultrafilter ι)
     (C : ι → Sheet) [∀ i, (C i).Length]

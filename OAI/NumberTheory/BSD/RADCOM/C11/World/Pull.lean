@@ -38,7 +38,7 @@ end WaveCfg
 
 namespace Realize
 
-variable [UPTheory] [Small.{1} ι]
+variable [Small.{1} ι]
 variable {W T D : Coh}
 
 section

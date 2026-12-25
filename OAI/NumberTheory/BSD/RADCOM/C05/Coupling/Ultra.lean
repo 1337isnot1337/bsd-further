@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Eventual
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Frame
@@ -24,7 +25,7 @@ variable {T : Tower}
 
 section
 
-variable [Small.{1} ι] [UPTheory] (U : Ultrafilter ι)
+variable [Small.{1} ι] (U : Ultrafilter ι)
 
 def TensorWalls.ultra (Y : ∀ i, TensorWalls (C i)) : TensorWalls (UP U C) where
   wall s := WallRep.ultra U (fun i => (Y i).wall s)
@@ -106,7 +107,7 @@ theorem EStandard.data (h : EStandard U W pool D P) (fr : Frame D D P)
       (fit (un hs ht) (fr.add_union a b)) (h.action.on hs ht st a b)
   }
 
-variable [∀ i, (C i).Reg] [Small.{1} ι] [UPTheory]
+variable [∀ i, (C i).Reg] [Small.{1} ι]
 
 section
 

@@ -15,7 +15,7 @@ representatives for the extension field.
 namespace OAI.NumberTheory.BSD.RADCOM.ScalarReps
 open Sheet
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 

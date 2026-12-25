@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
@@ -18,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
 open Coh Ultra OAI.NumberTheory.HeckeWeil.AR Sheet Filter Topology
 
-variable {U : Ultrafilter ℕ} [UPTheory]
+variable {U : Ultrafilter ℕ}
 variable {W V : Coh}
 variable {L : Ultra U (fun _ => W) V}
 

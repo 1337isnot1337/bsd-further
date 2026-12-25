@@ -22,12 +22,11 @@ open Sheet Energy Filter
 open scoped Topology
 
 variable
-  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [UPTheory]
+  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ}
   {C D : Sheet} [C.Length] [C.Complete]
   {F : (UP u (fun _ => C)).Map D} {r : Corridor F v}
 
 namespace Stage.Frame
-omit [UPTheory]
 variable {s : Stage C v} (A B' : s.Frame)
 
 abbrev cost := (A.lat.test 1).energy

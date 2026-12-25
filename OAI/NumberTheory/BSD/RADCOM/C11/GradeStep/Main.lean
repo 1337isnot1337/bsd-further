@@ -60,7 +60,7 @@ noncomputable def probeEval (β : Beta) {R : Type} [Fintype R] [DecidableEq R] (
   map_add' := by simp [Form.quad, -Form.bilin_self]
   map_smul' := by simp [Form.quad, -Form.bilin_self]
 
-variable [UPTheory] {u : Ultrafilter ℕ} {C D : Sheet}
+variable {u : Ultrafilter ℕ} {C D : Sheet}
   [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength]
   [D.Tensor] [D.Rectangle] [D.Length] [D.Complete]
   [C.Linear KB] [D.Linear KB] [D.Linear ℂ]
@@ -122,7 +122,6 @@ theorem gradeStep [FreeUl u] [Nonempty S] : GradeStep S s w L where
 end GradeData
 
 public theorem exists_gradeStep
-    [UPTheory]
     {u : Ultrafilter ℕ} {C D : Sheet}
     [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.Complete] [C.ProductLength] [D.Ab] [D.Tensor]
     [D.Rectangle] [D.Length] [D.Complete] [D.ProductLength] [C.Linear KB] [D.Linear KB] [D.Linear ℂ]

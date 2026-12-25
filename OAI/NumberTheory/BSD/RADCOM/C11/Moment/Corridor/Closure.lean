@@ -19,7 +19,7 @@ open Sheet Energy Filter
 open scoped Topology
 
 variable
-  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [UPTheory]
+  {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ}
   {C D : Sheet} [C.Length] [C.Complete]
   {F : (UP u (fun _ => C)).Map D} {r : Corridor F v} [D.Length] [D.Complete] [F.PP]
   {α : Type} [MeasurableSpace α]
@@ -124,7 +124,6 @@ open Sheet Energy
 
 /-- A trial with a valid passage works: its outcome is the scaled limiting Euler form. -/
 public theorem Corridor.Valid.outcome
-    [UPTheory]
     {B : Blocks} {v : Dims B} {u : Ultrafilter ℕ} [FreeUl u]
     {C D : Sheet} [C.Ab] [C.Length] [C.Complete] [D.Ab] [D.Length] [D.Complete]
     {F : (UP u (fun _ => C)).Map D} [F.Total] [F.PP] [F.LengthPreserving]

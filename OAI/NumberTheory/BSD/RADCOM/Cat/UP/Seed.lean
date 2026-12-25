@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Algebra
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Fits
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Seed
 public import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.Wt

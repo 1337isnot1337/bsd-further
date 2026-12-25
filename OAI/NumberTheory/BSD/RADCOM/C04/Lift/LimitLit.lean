@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
@@ -45,7 +46,7 @@ lemma bill_place {W : Coh} {k : Ground} (T : W.Twist k)
     · exact fun t => by rw [T.d_line (over.smul t), Bill.deg_smul, mul_comm]
   · exact ⟨T.rpPlace none, fun h => (over h).elim⟩
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
   {W : ι → Coh} [∀ i, (W i).Core] {V : Coh} [V.Core]
   (L : Ultra U W V) [L.BundleLaws]
 
@@ -145,7 +146,7 @@ open Budget OAI.NumberTheory.HeckeWeil.AR
 variable (R : ∀ i, (W i).Lit (g i))
   {X Y Z T : Mold} {A : X.Mat Y}
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 lemma adm_mold (hg : Exhaust U g) (hx : X.Good ⊤) : Adm U W (fun i => (R i).obj X) := by
   refine Adm.of_neutral ((hg.mold hx).mono fun i hi => (R i).neutral hi) ?_
   obtain ⟨C, hC⟩ := hx.fits

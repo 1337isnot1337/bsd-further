@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.PlaceProofs
 open Sheet Filter Topology
 
 section
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable {v : ∀ i, (W i).Place} {w : V.Place}
@@ -138,7 +138,7 @@ private theorem specializes : L.Specializes v w where
 
 end
 
-public theorem laws {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+public theorem laws {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
     {W : ι → Coh} {V : Coh} [∀ i, (W i).Core] [V.Strict]
     {L : Ultra U W V} [L.BundleLaws] [L.FractionLaws] [L.CutLaws] [L.ArrowLaws] :
     L.PlaceLaws where

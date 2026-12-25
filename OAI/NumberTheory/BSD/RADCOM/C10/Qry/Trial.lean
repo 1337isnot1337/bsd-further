@@ -95,15 +95,13 @@ lemma tendsto_pulseCol (σ : I → Signal) :
     Tendsto (fun i => pulseCol (ask σ i)) NW.ul (𝓝 (sigCol σ)) :=
   QMat.tendsto_iff_apply.mpr fun k _ => (σ k).tendsto_q
 
-lemma tendsto_variance [UPTheory] (X : HMat I) (σ : I → Signal) :
+lemma tendsto_variance (X : HMat I) (σ : I → Signal) :
     Tendsto (fun i => (r.kit i).M X (pulseCol (ask σ i))) NW.ul
       (𝓝 (r.limit.M X (sigCol σ))) :=
   (HMat.continuous_quad.tendsto (X, sigCol σ) |>.comp
     (tendsto_const_nhds.prodMk_nhds (tendsto_pulseCol σ))).const_mul (a : ℝ)
 
 end
-
-variable [UPTheory]
 
 variable {r} in
 lemma RepCut.up [r.Atoms] {d y u U} (h : r.RepCut d y u U)
@@ -272,7 +270,7 @@ variable
   {W : Coh} [W.Core]
   {G : QGroup} {a : ℕ} (r : Room W G a)
   {I ι : Type} [Fintype I]
-  {P : Pins I} [UPTheory]
+  {P : Pins I}
   {Y : r.limit.N.Ob}
 
 /-- A choice of representatives under the core. -/

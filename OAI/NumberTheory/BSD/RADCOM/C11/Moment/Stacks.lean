@@ -46,7 +46,6 @@ lemma C11.GrAssign.Valid.groupCols {Ω : Type*} {C : Ω → Sheet} {D : Sheet}
 namespace C11.Moment
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
   [D.Ab] [D.Tensor] [D.Rectangle] [D.Length] [D.Complete] [C.Linear KB] [D.Linear KB]
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]

@@ -21,7 +21,7 @@ open Sheet Coh Diag OAI.NumberTheory.HeckeWeil.AR Filter Topology
 universe u
 
 section
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Band
@@ -18,7 +19,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 namespace BLink.FullCut
@@ -27,7 +28,6 @@ variable {a b : L.BLink} {F H : ∀ i, (W i).C.Cut} {G K : V.C.Cut}
 
 def sub (h : a.FullCut F G) : L.BLink := ⟨_, _, _, h.pass⟩
 
-omit [UPTheory] in
 open OAI.NumberTheory.HeckeWeil.AR in
 private theorem of_eta {S : Coh} {X} {A} (b : S.Bundle A)
     (l : X ≤ A.full) (e : S.η.ob (A.sub X) = S.η.ob A) :
@@ -84,7 +84,7 @@ theorem total (h : a.FullCut F G) (lo : ∀ᶠ i in U, F i ≤ H i)
     (((h.full_src.and lo).and z).mono fun _ p => (p.1.1.below_iff p.2).mpr p.1.2)
     (z.mono fun _ p => p.below))
 
-omit [UPTheory] [Small.{1} ι] [L.BundleLaws] [V.Strict] in
+omit [Small.{1} ι] [L.BundleLaws] [V.Strict] in
 private theorem between
     {A B C : ∀ i, (W i).C.Ob} {X : ∀ i, (W i).G.Cut}
     (a : Adm.Pieces U W A X) (c : Adm.Pieces U W C X)

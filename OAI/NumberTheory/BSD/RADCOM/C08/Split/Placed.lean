@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Pair
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
@@ -11,7 +12,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Split
 open Sheet Filter
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {C : Sheet} [C.Length] {D : Sheet}
   {F : (UP U (fun _ => C)).Map D}
 

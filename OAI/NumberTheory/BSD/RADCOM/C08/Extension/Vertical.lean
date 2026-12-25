@@ -32,7 +32,7 @@ theorem Hatted.right
   lo := by rw [lo_rhs y.sat n.bundle, y.lo, lo_rhs x.sat n.bundle, ← hi.right x.lo n]; rfl
   hi := by rw [hi_rhs y.sat n.bundle, y.hi, hi_rhs x.sat n.bundle, ← hi.right x.hi n]; rfl
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}

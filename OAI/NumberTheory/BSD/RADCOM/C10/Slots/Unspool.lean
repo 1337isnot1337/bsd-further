@@ -19,7 +19,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 namespace OAI.NumberTheory.BSD.RADCOM.C10.Exposure
 open Sheet Diag Filter Topology
 
-variable [UPTheory] {W V D : Coh} [W.Here] [V.Here]
+variable {W V D : Coh} [W.Here] [V.Here]
     {U : Ultrafilter ℕ} {J : Joint U W V} {L : Joint NW.ul V D}
     {K : Joint (NW.total U) W D}
     {ν : Coh.Limit.Flatten Prod.mk (fun _ => W) (fun _ => J) L K}
@@ -28,7 +28,6 @@ variable {e e' : o.g.Link} {x x' : NW → W.N.Ob} {R R' : Pack δ.toStrong L}
     {g g' : NW × ℕ → W.G.Arr} {A A' : NW × ℕ → W.C.Ob} {B B' : D.C.Ob}
 
 
-omit [UPTheory] in
 theorem adm_dev {r : ℝ} (h : Tendsto (fun ij => (W.η.ob (A ij)).rk) (NW.total U) (𝓝 r))
     (d : Tendsto (fun ij => (W.slope (A ij)).dev 0) (NW.total U) (𝓝 0))
     (b : ∀ ij, W.Bundle (A ij)) :

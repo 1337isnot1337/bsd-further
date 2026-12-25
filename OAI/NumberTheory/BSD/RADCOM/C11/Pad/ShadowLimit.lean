@@ -33,7 +33,7 @@ bundle link, shadowing holds at limit.
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Shadowing
 open Sheet Filter
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {X : ι → Coh} {D : Coh} [∀ i, (X i).Metric] [D.Metric]
 variable {L : Limit U X D}
 variable {s : L.g.UPLink} {a b : L.toUltra.BLink} (hb : b.g = s * a.g)

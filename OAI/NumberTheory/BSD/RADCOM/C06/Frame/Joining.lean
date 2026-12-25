@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -25,7 +26,7 @@ lemma Covers.union {p q : ι → Set Pos} (a : Covers U i p) (b : Covers U j q) 
 
 section
 
-variable [UPTheory] [C.Tensor] [C.Reg] [C.Rectangle] [C.Length] [C.ProductLength]
+variable [C.Tensor] [C.Reg] [C.Rectangle] [C.Length] [C.ProductLength]
 
 structure StableEntries (R : C.Ret U) (Y : ι → Frame T C) : Prop where
   obj {u : HMat ℕ} {X} : (∀ᶠ n in U, (Y n).obj u = X) → (ulim R Y).obj u = X
@@ -134,7 +135,7 @@ private lemma Join.sw_right_zero (h : Join i j A B F) (s : Sw j x y) :
     F.sw x y 0 = (A.obj 0).id * B.sw x y 0 := by
   simpa using h.sw_right s .zero .zero
 
-public lemma weave_join [UPTheory] [T.Laws] [Pen.Laws] [C.Reg]
+public lemma weave_join [T.Laws] [Pen.Laws] [C.Reg]
     [C.Rectangle] [C.ProductLength] [C.Sat] [Laws T C] {A' B'} {f g}
     (h : Join i j A B F) (k : Join i j A' B' G)
     (hf : (A.tensor S).Ent i A' f) (hg : (B.tensor D).Ent j B' g) :

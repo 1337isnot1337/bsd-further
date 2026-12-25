@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet
 
 public theorem Room.limitLaw [TensorPressureTheory]
-    [UPTheory] {W : Coh} [W.Core] {G : QGroup}
+    {W : Coh} [W.Core] {G : QGroup}
     {a : ℕ} (r : Room W G a) [r.Good] [r.Φ.Optimal] :
     r.limit.Law := by
   have rank := Kernel.rankLaw r.limit

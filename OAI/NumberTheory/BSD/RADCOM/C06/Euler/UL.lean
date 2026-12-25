@@ -52,7 +52,7 @@ lemma ULFits.boxDom [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle]
     apply ((hf.obj hu).mul (hg.obj hv)).congr
     filter_upwards [hf.mem hu, hg.mem hv, hj] with i hu hv hj using (hj.obj hu hv).symm
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {F' G' H' : Pen T (UP U C)}
 
 /--

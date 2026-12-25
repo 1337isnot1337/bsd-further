@@ -17,7 +17,6 @@ open Sheet Coh
 set_option linter.unusedSectionVars false
 
 section
-variable [UPTheory]
 variable {ι : Type 1} {U : Ultrafilter ι} [FreeUl U]
 variable {W D : Coh} [W.Here] [D.Here] {G : QGroup}
 variable {L : Joint U W D} [Shifted L] (i : L.Const)

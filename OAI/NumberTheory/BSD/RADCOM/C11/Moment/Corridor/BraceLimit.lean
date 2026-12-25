@@ -70,7 +70,7 @@ private theorem asymptotic
   convert mul_le_mul_of_nonneg_left hi' (inv_pos.mpr hK).le using 1 <;> field_simp
 
 theorem collar
-    [Small.{1} ι] [UPTheory]
+    [Small.{1} ι]
     {C : ι → Sheet} [∀ i, (C i).Length]
     {D : Sheet} [D.Length]
     {F : (UP u C).Map D} [F.PP] [F.LengthPreserving]

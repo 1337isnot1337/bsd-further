@@ -286,7 +286,7 @@ def pool (d : Desk) (x : QCol d.I) : Pool W where
   k i := r.zone d i.1 (wave x i.2)
   shift i := r.shift d i.1 (wave x i.2)
 
-variable [UPTheory] (μ : Ultrafilter ℕ)
+variable (μ : Ultrafilter ℕ)
 
 
 /-- Rate achieved with recovery witnesses. -/
@@ -331,7 +331,6 @@ lemma ach_of {y} (hy : UP.RepOb y Y) (hv : ((r.pool d x).times y).Has μ V g) :
     r.Ach μ d x Y V g :=
   fun _ hy' => (Pool.sub_times hy hy').move hv
 
-omit [UPTheory] in
 lemma times_assoc (p : Pool W) (y z : NW → W.N.Ob) :
     (p.times y).times z = p.times (fun i => y i * z i) := by
   simp [Pool.times, mul_assoc, W.νη.ob_mul, Ob.full_mul]
@@ -407,7 +406,7 @@ local notation "u₀" => (NW.ul : Filter NW)
 local notation "flt " μ:arg => (NW.total μ : Filter (NW × ℕ))
 
 variable [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
-    [UPTheory] [r.Good]
+    [r.Good]
     {I : Type} [Fintype I] {P Q R : Pins I} {X : HMat I} {z : QCol I}
     {t : PinSplit P R Q} {α : R.J ↪ ℕ} {c : Ctx P} {d : Ctx Q}
 
@@ -524,7 +523,7 @@ local notation "u₀" => (NW.ul : Filter NW)
 local notation "flt " μ:arg => (NW.total μ : Filter (NW × ℕ))
 
 variable [W.Core] {G : QGroup} {a : ℕ} (r : Room W G a)
-    [UPTheory] [r.Good]
+    [r.Good]
     {I : Type} [Fintype I] {P Q R : Pins I} {X : HMat I} {z : QCol I}
     {t : PinSplit P R Q} {α : R.J ↪ ℕ} {c : Ctx P} {d : Ctx Q}
     (μ : Ultrafilter ℕ) [FreeUl μ] [r.Moments]

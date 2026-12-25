@@ -183,7 +183,7 @@ end PhaseRF
 namespace Renew.LineInput
 open Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
     [W.Here] {D : Coh} {L : Ultra U (fun _ => W) D}
     {Φ : CoreAction W G} {c : ι → ℝ} {s n : ι → W.C.Slice} {j : L.BLink} {t : ℝ}
     (h : LineInput Φ c s n j t)

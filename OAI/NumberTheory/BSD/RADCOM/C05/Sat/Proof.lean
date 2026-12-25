@@ -48,7 +48,7 @@ theorem Mods.fits (m : Mods d s W V) : Grid.Fits U (C := fun _ => C) V (dom k s)
     simp only [fun n => (m.data n).rank hc ha]
     exact hb.mono_left (FreeUl.le_atTop U)
 
-variable [UPTheory] [T.Laws] [C.Ab]
+variable [T.Laws] [C.Ab]
 
 theorem Mods.result (m : Mods d s W V) : Result U d s W (Grid.ul U V) := by
   have cl := (k.coord s).dom_closed true

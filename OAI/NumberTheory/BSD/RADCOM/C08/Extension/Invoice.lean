@@ -42,7 +42,7 @@ theorem affine {G : QGroup} (P : Profile G) {g : Z G → ℝ} (hg : Continuous g
     integral_const_mul, integral_const_mul]
   rfl
 
-variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W D : Coh} [W.Here]
 variable {G : QGroup} {L : Joint U W D}
 variable {p : Spool L.toUltra} {Φ : CoreAction W G} {c : ι → ℝ}

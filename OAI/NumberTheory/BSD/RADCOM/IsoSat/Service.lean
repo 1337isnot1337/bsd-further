@@ -15,7 +15,7 @@ universe u
 /-- Iso saturation in unrestricted limits over good ultrafilters. -/
 public class IsoSatService : Prop where
   sat
-    {ι : Type u} [Small.{1} ι] [UPTheory]
+    {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Core]
     {V : Coh} [V.Core]
     (L : Limit U W V)

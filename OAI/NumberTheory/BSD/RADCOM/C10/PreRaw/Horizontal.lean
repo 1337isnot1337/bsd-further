@@ -124,7 +124,6 @@ private theorem scale_slice
 
 end Principle
 
-variable [UPTheory]
 variable {E : Engine} {C A : Type} [Fintype C] [Fintype A] [Nonempty C] [Nonempty A]
 
 namespace Live

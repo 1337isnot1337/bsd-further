@@ -33,7 +33,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Coh Filter Renew
 universe u
-variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [UPTheory] [EvalTheory]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [EvalTheory]
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}
   {S : GoodSet} {G : QGroup}
 
@@ -122,20 +122,17 @@ def prRack (B : Box) (P : Profile G) : Rack W G :=
 namespace Ready
 variable {F R} [PrSlotTheory]
 
-omit [UPTheory] in
 theorem rack_box (h : F.Ready R) (B : Box) :
     F.prRack R B B.profile = F.boxRack R B := by
   rw [prRack, h.ps.slot_box]; rfl
 
 variable [HatTheory] [W.Scaled] [W.TorComplete]
 
-omit [UPTheory] in
 theorem prValid (h : F.Ready R) {B P} (hp : F.Mark B P) :
     (F.prRack R B P).Valid R := by
   have := R.rotor_law h.rotation_haar
   exact ⟨(h.ps.flow hp.regular B).toIsFlow, h.hats.indu hp, inferInstance⟩
 
-omit [UPTheory] in
 theorem boxValid [KernelTheory] (h : F.Ready R) (B) :
     (F.boxRack R B).Valid R :=
   h.rack_box B ▸ h.prValid (h.mark_box B)

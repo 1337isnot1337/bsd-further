@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.LocalGap
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.LocalMap
@@ -39,7 +40,7 @@ private theorem spec_diagonal {D : Coh} [D.Strict] (w : D.Place) {d} (hd : 0 ≤
   rw [w.map_reduce_graph d (f := A.id) (ha.live w) (ha.live w), Place.redArr_id]
 
 variable {W : Coh} [W.Strict] {v : W.Place} {d : ℝ}
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {D : Coh} {L : Ultra U (fun _ => W) D}
 variable {a b a' b' : L.BLink}
   {x y x' y' : ι → W.C.Slice} {e e' : ι → W.C.Arr} {l l' : L.g.UPLink}

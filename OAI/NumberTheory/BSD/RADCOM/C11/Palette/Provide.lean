@@ -134,7 +134,7 @@ lemma boxLaws :
     rw [Chart.free_deg, z hx, z ((law hw 0).sliced_free ha).lo, sub_zero]
 
 variable
-  [UPTheory] [FreeUl U]
+  [FreeUl U]
   {W V : Coh} [W.Here] [V.Here]
   {F : W.Strong V} [F.Here]
   {L : Joint U V D} [Shifted L]

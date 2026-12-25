@@ -25,7 +25,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Filter
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {C : ι → Sheet} [∀ i, (C i).Length]
   {D : Sheet} {F : (UP U C).Map D} {w : ∀ i, (C i).Ob} {W : D.Ob}
 

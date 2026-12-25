@@ -17,7 +17,6 @@ open scoped Quaternion
 
 set_option linter.unusedSectionVars false
 
-variable [UPTheory]
 namespace Letter
 variable {E : Engine} (L : Letter E)
 variable {I J K : Type} [Fintype I] [Fintype J] [Fintype K]

@@ -406,7 +406,7 @@ private theorem atom_volume (x : NW) :
   rw [← r.query_volume x t A 0, r.query_zero]
   exact (W.νη.len_cut (W.νη.dom_all _) ((r.kit x).atom_le t A)).symm
 
-variable [UPTheory] [r.sky.Laws]
+variable [r.sky.Laws]
 
 private theorem atom_eq :
     len (r.limit.atom t A) = r.sky.spreadVol A.bg (A.raw a) :=

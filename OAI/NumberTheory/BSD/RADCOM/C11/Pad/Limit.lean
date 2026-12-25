@@ -23,7 +23,6 @@ universe u v
 
 section
 variable
-  [UPTheory]
   {ι : Type u} {κ : ι → Type v} {Ω : Type v} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
   {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} {z : ∀ i, κ i → Ω} {W T : Coh} [W.Here] [T.Here]
   {X : ι → Coh} {D : Coh} {F : W.Strong T} {K : ∀ i, Joint (S i) T (X i)} {L : Limit U X D}

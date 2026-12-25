@@ -26,7 +26,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 open OAI.NumberTheory.HeckeWeil.AR Sheet Filter Topology
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W : ι → Coh} {X : Coh}
 
 /--
 A bounded-moments family of bundles on a generic link.

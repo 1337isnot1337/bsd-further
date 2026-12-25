@@ -42,7 +42,6 @@ def Plane.Vanish
 /-- Potentially with pad (if `central`). -/
 @[expose]
 def Plane.Realizable
-    [UPTheory]
     {G : QGroup} {W T D : Coh} [W.Here] [T.Here] [D.Here]
     {ι : Type 1} {U : Ultrafilter ι} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D}
     {X : D.G.Ob} (w : Plane β X)

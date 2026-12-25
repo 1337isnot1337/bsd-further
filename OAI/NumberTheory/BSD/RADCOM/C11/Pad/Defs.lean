@@ -17,7 +17,7 @@ abbrev Distinguish {C : Sheet} [C.Tensor] (X : C.Ob) :=
   ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I], (X.word I).Col → C.Cut → Prop
 
 variable
-  {ι : Type*} [Small.{1} ι] [UPTheory]
+  {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Here] [T.Strict]
   {G : QGroup} {Φ : CoreAction W G} {F : W.Strong T} {L : Joint U T D} {P : Type}
 

@@ -9,7 +9,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag OAI.NumberTheory.HeckeWeil.AR
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W D : Coh} [W.Here]
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {W D : Coh} [W.Here]
 
 /-- In extension, Packs over identity map. -/
 abbrev Part (L : Joint U W D) := Pack (Strong.id W) L

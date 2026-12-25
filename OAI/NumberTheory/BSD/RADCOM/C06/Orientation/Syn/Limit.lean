@@ -83,7 +83,7 @@ end
 
 section
 variable
-  [T.Laws] [Pen.Laws] [UPTheory] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
+  [T.Laws] [Pen.Laws] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
   [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
 
 /-- Make a new edge as limit of substituted, shifted and scaled pages. -/

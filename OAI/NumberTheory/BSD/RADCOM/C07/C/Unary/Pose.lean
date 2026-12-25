@@ -76,7 +76,7 @@ lemma Same.trans (h : S.Same S' Y) (h' : S'.Same S'' Y) : S.Same S'' Y where
 end Pose
 
 section
-variable {u : Ultrafilter ℕ} [UPTheory] [N.Length] [N.Ab] [G.Length]
+variable {u : Ultrafilter ℕ} [N.Length] [N.Ab] [G.Length]
   [η.Total] [η.PP] [η.LengthPreserving]
 
 def Remote.pose (R : Remote η u T r U) : Pose η (UP.diag u G) T r U :=

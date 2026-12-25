@@ -53,7 +53,6 @@ private theorem swing_gram
     mul_comm]
 
 theorem gram
-    [UPTheory]
     {u : Ultrafilter ℕ} (hu : (u : Filter ℕ) ≤ atTop)
     {G : Pen T (UP u (fun _ => C))} (hg : G.Fine) (hs : G.supp = F.supp) (sub : D ⊆ G.dom)
     {a} (ht : g.Turn D F H G a)

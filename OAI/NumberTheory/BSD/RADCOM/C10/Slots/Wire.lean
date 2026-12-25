@@ -17,7 +17,7 @@ This file only generic sheet, no coherent/pack data.
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
     {N G J : Sheet} [G.Length]
     {Φ : N.Map G} {F : (UP U (fun _ => G)).Map J} {Ψ : N.Map J}
 

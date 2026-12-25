@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Upgrade
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
@@ -8,7 +9,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Here] {V : Coh}
 variable (L : Ultra U W V) [L.FractionLaws]
 

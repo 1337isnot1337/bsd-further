@@ -22,8 +22,7 @@ open Sheet Diag Filter Topology
 
 namespace Close
 
-variable [UPTheory]
-  {κ : Type} {U : Ultrafilter κ}
+variable {κ : Type} {U : Ultrafilter κ}
   {I : Type 1} {A : Ultrafilter (I × ℕ)}
   {W V D E : Coh} [W.Here] [V.Here] [D.Here] [E.Here]
   {F : W.Strong V}
@@ -58,7 +57,6 @@ structure Wired : Prop where
 
 end
 
-omit [UPTheory] in
 theorem exists_cursor (I : Type 1) [Preorder I] [Nonempty I] [IsDirectedOrder I] :
     ∃ A : Ultrafilter (I × ℕ), FreeUl A ∧ Cursor A := by
   let A := fubiniUl (Ultrafilter.of (atTop (α := I)))

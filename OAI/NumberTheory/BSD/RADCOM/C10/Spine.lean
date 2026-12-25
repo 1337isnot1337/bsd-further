@@ -10,7 +10,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.LinearDefs
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag Filter C11
 
-public class Spine [UPTheory] : Prop where
+public class Spine : Prop where
   realize
     {W V : Coh} [W.Here] [W.Scaled] [V.Here] [W.Linear KB] [V.Linear KB]
     (hp : HasPerm W.N)

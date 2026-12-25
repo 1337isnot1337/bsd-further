@@ -8,7 +8,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} (L : Ultra U W V)
 
 /-- Derived bundle laws. -/
@@ -101,7 +101,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 universe u
 
-variable {ι : Type u} [Small.{1} ι] [UPTheory]
+variable {ι : Type u} [Small.{1} ι]
 
 /-- A witness for V as unrestricted ultraproduct of the W i.
 See `Ultra` for the primitive data; includes derived laws. -/
@@ -131,11 +131,11 @@ structure Complete {U : Ultrafilter ι} {W : ι → Coh} {V} (L : Ultra U W V) :
 
 /-- Limit construction service. -/
 class Theory : Prop where
-  complete {ι : Type u} [Small.{1} ι] [UPTheory]
+  complete {ι : Type u} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U] {W : ι → Coh} [∀ i, (W i).Core] {V : Coh} [V.Core]
     (L : Ultra U W V) :
     Complete L
-  exists_limit {ι : Type u} [Small.{1} ι] [UPTheory]
+  exists_limit {ι : Type u} [Small.{1} ι]
     (U : Ultrafilter ι) [FreeUl U] (W : ι → Coh) [∀ i, (W i).Core] :
     ∃ V : Coh, ∃ _ : V.Core, Nonempty (Limit U W V)
 

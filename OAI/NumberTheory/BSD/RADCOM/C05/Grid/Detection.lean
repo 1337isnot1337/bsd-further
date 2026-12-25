@@ -18,8 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C05
 
 open Grid Sheet Filter Topology
 
-variable [UPTheory]
-
 namespace ScoreTest.Balanced
 
 variable

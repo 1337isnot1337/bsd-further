@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 noncomputable section
 open Sheet Filter Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V Z : Coh}
 variable [∀ i, (W i).Core] [V.Core] [Z.Core]
 variable (L : Ultra U W V) (F : ∀ i, Z.Strong (W i))
@@ -118,7 +118,7 @@ end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Limit
 universe u
 
-variable {ι : Type u} [Small.{1} ι] [Sheet.UPTheory] {U : Ultrafilter ι}
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
     {W : ι → Coh} {V Z : Coh} [∀ i, (W i).Core] [V.Core] [Z.Core]
 
 theorem nonempty_diag (L : Limit U W V) (F : ∀ i, Z.Strong (W i)) : Nonempty (L.Diag F) := by

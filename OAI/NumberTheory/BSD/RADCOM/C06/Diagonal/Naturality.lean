@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Comparison
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Marker
@@ -22,7 +23,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Diagonal
 open Sheet Sheet.Arr WallDom
 local notation "R" => WallDom.rat
 
-variable [UPTheory] {C C' D : Sheet} [C.Length] [C'.Length] [D.Length]
+variable {C C' D : Sheet} [C.Length] [C'.Length] [D.Length]
   {U : Ultrafilter ℕ}
   {g : Chart} {p p' : Finset ℕ}
   {W : ℕ → WallRep C ℤ} {W' : ℕ → WallRep C' ℤ}

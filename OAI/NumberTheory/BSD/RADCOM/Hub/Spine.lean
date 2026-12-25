@@ -42,7 +42,7 @@ theorem perm (W : Coh) [W.Coords] (sep : ∃ d, Sep.CatSep d W.N) : HasPerm W.N 
   exact Permutations.hasPerm h
 
 theorem saturated
-    [UPTheory] [Coh.IsoSatService.{1}]
+    [Coh.IsoSatService.{1}]
     {ι : Type 1} {U : Ultrafilter ι} {V D : Coh} [V.Here] [D.Here]
     (N : Joint U V D) [N.Here]
     (good : IsGoodUl U)
@@ -50,7 +50,6 @@ theorem saturated
   Coh.IsoSatService.sat N good D.place fun r => ⟨_, N.place r⟩
 
 theorem scalars
-    [UPTheory]
     {ι : Type 1} {U : Ultrafilter ι} {V D : Coh} [V.Coords] [D.Coords]
     (N : Joint U V D) [N.Linear KB]
     (free : FreeUl U)
@@ -61,7 +60,7 @@ theorem scalars
 
 /-- The W→V extension with coordinates. -/
 theorem inner
-    [UPTheory] [Coh.Limit.Theory.{0}]
+    [Coh.Limit.Theory.{0}]
     (W : Coh) [W.Coords]
     : ∃ (Uj : Ultrafilter ℕ),
       FreeUl Uj
@@ -81,7 +80,7 @@ theorem inner
 /-! ### Variation and Gram families (stages C10 and C11) -/
 
 theorem calibrate
-    [UPTheory] [C10.Spine] [C11.Stage]
+    [C10.Spine] [C11.Stage]
     {W V : Coh} [W.Coords] [V.Coords] [W.Scaled]
     {Uj : Ultrafilter ℕ} [FreeUl Uj]
     {J : Joint Uj W V} [Shifted J]
@@ -105,7 +104,7 @@ theorem calibrate
 
 set_option maxHeartbeats 1000000 in
 public theorem shortRank
-    [UPTheory] [EvalTheory]
+    [EvalTheory]
     -- stages
     [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C09.Spine] [C10.Spine] [C11.Stage]
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]

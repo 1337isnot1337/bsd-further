@@ -21,7 +21,7 @@ open Sheet Filter OAI.NumberTheory.HeckeWeil.AR
 open scoped Topology
 
 variable
-  {Ω : Type*} [Small.{1} Ω] [UPTheory]
+  {Ω : Type*} [Small.{1} Ω]
   {u : Ultrafilter Ω} {C : Ω → Sheet} [∀ n, (C n).Length]
   {D : Sheet} {F : (UP u C).Map D}
 

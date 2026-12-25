@@ -26,7 +26,7 @@ variable {a : ∀ i, J → (C i).Arr}
 theorem Fits.sum (hx : Fits U X) (hy : Fits U Y) {s : Finset J} :
     FitsArr U (fun i => (X i).sum (Y i) s (a i)) := ⟨hx,hy⟩
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 theorem arr_sum (hx : Fits U X) (hy : Fits U Y) {s : Finset J}
     (h : ∀ j ∈ s, ∀ᶠ i in (U : Filter _), a i j :ₒ X i ⟶ Y i) :
@@ -80,7 +80,7 @@ theorem FitsStack.pr (hs : FitsStack U s) (j : J) :
     FitsArr U (fun i => (s i).pr j) :=
   .of_on hs.total (hs.part j) (.of_forall fun _ => Stack.pr_on ..)
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 
 /-- Build a stack on the ultraproduct. -/
 def upStack (hs : FitsStack U s) : (UP U C).Stack J where
@@ -132,7 +132,7 @@ private theorem up_fin {n} (P : ∀ i, Fin n → (C i).Ob)
     rw [← e]
     exact up_cons (h 0) ht
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 theorem fitsStack_stack (P : ∀ i, J → (C i).Ob) (h : ∀ j, Fits U (fun i => P i j)) :
     FitsStack U (fun i => stack (P i)) :=
   .of_part h

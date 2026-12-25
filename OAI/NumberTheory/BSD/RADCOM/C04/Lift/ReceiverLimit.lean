@@ -278,7 +278,7 @@ lemma recover [FreeUl U] {z} (hz : c.relax h z ≠ ⊤) :
   obtain ⟨x,e,t⟩ := c.recover h s.surj z
   exact ⟨x,e,t.eventually (eventually_ne_nhds hz), (ENNReal.tendsto_toReal hz).comp t⟩
 
-variable [Small.{1} ι] [UPTheory] (D : Limit U W V)
+variable [Small.{1} ι] (D : Limit U W V)
 
 def link : D.toUltra.BLink := D.bLink s.adm
 

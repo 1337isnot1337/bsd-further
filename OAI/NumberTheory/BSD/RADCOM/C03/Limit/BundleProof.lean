@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.AdmOps
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Segment
@@ -33,7 +34,7 @@ public theorem Adm.pieces_iff {A : ∀ i, (W i).C.Ob} {X : ∀ i, (W i).G.Cut} :
 
 namespace Ultra
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable {V : Coh} [V.Metric] {L : Ultra U W V}
 
 namespace BLink

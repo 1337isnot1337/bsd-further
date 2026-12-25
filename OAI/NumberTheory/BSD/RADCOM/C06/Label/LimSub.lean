@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 open Filter MeasureTheory TopologicalSpace
 open scoped Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length] [∀ i, (C i).Ranked]
 variable {D : Sheet} [D.Length] [D.Ranked] {F : (UP U C).Map D}
 variable [F.PP]

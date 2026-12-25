@@ -15,7 +15,7 @@ noncomputable section
 open Filter
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink
 
-variable {ι : Type*} {U : Ultrafilter ι} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} {U : Ultrafilter ι} [Small.{1} ι]
 variable {C : ι → Sheet} [∀ i, (C i).Length] {D : Sheet}
 variable {F : (UP U C).Map D} {l m n k : F.UPLink}
 variable {x y : ∀ i, (C i).Ob} {X Y : D.Ob}

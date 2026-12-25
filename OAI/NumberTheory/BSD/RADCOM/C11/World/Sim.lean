@@ -29,7 +29,6 @@ end Deg
 namespace Realize
 
 variable
-  [UPTheory]
   {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Strict] [T.Strict]
   {G : QGroup} {F : W.Strong T} {L : Joint U T D} {P : Type} (r : Realize G F L P)

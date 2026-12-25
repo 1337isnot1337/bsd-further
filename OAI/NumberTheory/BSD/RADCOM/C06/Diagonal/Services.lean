@@ -46,7 +46,7 @@ structure Spectator [C.Length] [C.Tensor] [C.Linear KB] (r t : Finset ℕ) (Y : 
       n H (A + B) u ⊚ S.id * Y.mul r t A B
 
 /-- Existence in a rank ultrapower. -/
-def HasSpectator [UPTheory] [C.Length] [C.Tensor] [C.Rectangle]
+def HasSpectator [C.Length] [C.Tensor] [C.Rectangle]
     [C.ProductLength] [C.Ab] [C.Biexact] [C.Linear KB] (T : Tower)
     (r t : Finset ℕ) (Y : TensorWalls C) : Prop :=
   ∃ U : Ultrafilter (ℕ × ℕ), FreeUl U ∧
@@ -70,7 +70,7 @@ theorem scale_pos (l i) : 0 < scale l i := inv_pos.mpr (pow_pos (eps_pos i) _)
 variable [C.Length] [D.Length]
 
 /-- Limit at widths narrow on the left. -/
-def narrow [UPTheory] (U : Ultrafilter ℕ) (l : Finset ℕ) (W : ℕ → WallRep C ℤ) :
+def narrow (U : Ultrafilter ℕ) (l : Finset ℕ) (W : ℕ → WallRep C ℤ) :
     WallRep (UP U (fun _ => C)) ℤ where
   X A := UP.ob U (fun i => (W i).X (thin l i + A))
   d p A := UP.arr U (fun i => (W i).d p (thin l i + A))
@@ -81,8 +81,6 @@ structure Shifted (N : WallRep D ℤ) (p : Finset ℕ) (c : ℝ) (b : HMat ℕ) 
   laws : N.Laws (R p)
   cover : N.Cover (R p)
   rk {A} : (R p).Valid A → (N.X A).rk = c * ((b + A).restr p).detP
-
-variable [UPTheory]
 
 /-- The compatibility needed between a functor and a rank
 ultrapower of that functor. -/

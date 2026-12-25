@@ -66,8 +66,6 @@ lemma of_single [T.Laws] (U : Ultrafilter ℕ) (h : ∀ i, Single e (F i)) :
 
 end Good
 
-variable [UPTheory]
-
 omit [C.Linear KB] in
 def middle (U : Ultrafilter ℕ) (s : Finset ℕ) (F : ℕ → Pen T C) := ul U F s (pdDom s)
 
@@ -140,7 +138,7 @@ open ClosureProof
 
 /-- Take a limit of PD pens, while also testing jointly with one fixed pen. -/
 public theorem exists_pd_limit
-    [UPTheory] [Laws]
+    [Laws]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Sat]
@@ -167,7 +165,7 @@ public theorem exists_pd_limit
 
 /-- Take a limit of single pens, preserving product ranks against a copy. -/
 public theorem exists_single_limit
-    [UPTheory] [Laws]
+    [Laws]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Sat]

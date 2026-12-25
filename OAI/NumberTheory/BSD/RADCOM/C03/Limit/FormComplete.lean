@@ -34,7 +34,7 @@ def Span.shape (x : Span V) : ℝ × ℝ × ℝ × ℝ :=
 
 def shape (X : V.G.Ob) : ℝ × ℝ × ℝ × ℝ := (X.rk, X.rk, X.rk, X.rk)
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
   {U : Ultrafilter ι} {W : ι → Coh} {L : Ultra U W V}
 
 /-- Both legs limit to identity, and corresponding bundle limit. -/
@@ -142,7 +142,6 @@ def testCut (V : Coh) (A B : V.C.Ob) (U : V.G.Cut) (n : ℕ) : ℝ :=
 def test (V : Coh) (A B : V.C.Ob) : ℕ → ℝ :=
   testCut V A B (V.η.ob A).id.graph
 
-omit [UPTheory] in
 lemma below_iff_test [V.Core] {A B : V.C.Ob}
     (a : V.Bundle A) (b : V.Bundle B) (e : V.η.ob A = V.η.ob B) :
     V.Below A B ↔ test V A B = 0 := by
@@ -186,7 +185,7 @@ lemma Spans.test_lim {l : L.g.UPLink} {x y : ∀ i, Span (W i)} {A B : V.C.Ob}
 
 variable [FreeUl U] [L.BundleLaws]
 
-omit [Small.{1} ι] [UPTheory] in
+omit [Small.{1} ι] in
 lemma diagonal {κ α : Type*} [TopologicalSpace α] [FirstCountableTopology α]
     {F : Filter κ} [F.NeBot] {P : κ → ι → Prop} {f : κ → ι → α} {g : κ → α} {a : α}
     (h : ∀ k, ∀ᶠ i in U, P k i) (hl : ∀ k, Tendsto (f k) U (𝓝 (g k)))
@@ -239,7 +238,6 @@ lemma close (l : L.g.UPLink) {f : ℕ → V.C.Ob} (bf : ∀ n, V.Bundle (f n))
 
 variable [V.Core]
 
-omit [UPTheory] in
 lemma slope_tail {A B : V.C.Ob} (h : V.Below A B ∨ V.Below B A)
     {t ε : ℝ} (d : dist (V.d A) (V.d B) < ε / 2)
     (c : (V.slope A).call t ≤ ε / 2)
@@ -307,7 +305,7 @@ end OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 
-public theorem Ultra.formComplete {ι : Type*} [Small.{1} ι] [Sheet.UPTheory]
+public theorem Ultra.formComplete {ι : Type*} [Small.{1} ι]
     {U : Ultrafilter ι} [FreeUl U] {W : ι → Coh} {V : Coh} [V.Core]
     (L : Ultra U W V) [L.BundleLaws] : V.FormComplete where
   inc _ _ := Ultra.bound (L := L) true

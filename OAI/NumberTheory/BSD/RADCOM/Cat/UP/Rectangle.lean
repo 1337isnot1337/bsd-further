@@ -32,7 +32,7 @@ theorem FitsCut.mul (ha : FitsCut U A) (hb : FitsCut U B) : FitsCut U (fun i => 
       exact h.sup k
     | single Y B hy b => exact (hx.mul hy).cut ((a.and b).mono fun _ h => mul_le_full h.1 h.2)
 
-variable [Small.{1} ι] [UPTheory]
+variable [Small.{1} ι]
 variable [∀ i, (C i).Reg]
 
 @[instance_reducible, no_expose, instance]

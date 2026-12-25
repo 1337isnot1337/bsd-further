@@ -13,7 +13,7 @@ variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ}
 
 instance kitComplete (r : Room W G a) (x) : (r.kit x).N.Complete := inferInstanceAs W.N.Complete
 
-instance limitComplete [UPTheory] (r : Room W G a) : r.limit.N.Complete :=
+instance limitComplete (r : Room W G a) : r.limit.N.Complete :=
   inferInstanceAs (UP NW.ul (fun _ => W.N)).Complete
 
 class Atoms (r : Room W G a) : Prop where
@@ -57,8 +57,6 @@ class QueryLaw (r : Room W G a) : Prop extends Atoms r where
 export QueryLaw
   (toll_zero toll_rt query_le query_zero query_code query_tr query_emb
     query_iso query_split)
-
-variable [UPTheory]
 
 open scoped Quaternion in
 class Secants (r : Room W G a) : Prop where

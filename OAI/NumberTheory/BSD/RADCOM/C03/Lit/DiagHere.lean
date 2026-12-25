@@ -11,7 +11,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra
 open Sheet Filter
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} [∀ i, (W i).Here]
 variable {V Z : Coh} [V.Here] [Z.Here]
 variable {L : Ultra U W V} [L.BundleLaws] [L.FractionLaws] [L.CutLaws] [L.Here]

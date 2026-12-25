@@ -363,18 +363,13 @@ theorem honest (t : F.Intersection) : D.HonestMeets where
     obtain ⟨k,rfl⟩ := s.cut_surj hz
     exact F.cut_mono (hc k hzS)
 
+omit s in
+public theorem exists_model : Nonempty (Model U C) := by
+  let q : (seed U C).Value := { val := value, modular := modular, nullity := nullity }
+  have pb := (seed U C).weakPB_of_rank q.val value_strict q.nullity
+  obtain ⟨D, F, s, hz, t⟩ := pb.exists_simulation 0 top_zero
+  obtain ⟨l, r, h⟩ := s.exists_length q value_strict
+  exact ⟨{ D, length := l, ranked := r, honestMeets := honest s t,
+           data := spec s hz h }⟩
+
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.Build
-
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet
-open UP.Build
-
-public theorem upTheory : UPTheory where
-  exists_model U C _ := by
-    let q : (seed U C).Value := { val := value, modular := modular, nullity := nullity }
-    have pb := (seed U C).weakPB_of_rank q.val value_strict q.nullity
-    obtain ⟨D,F,s,hz,t⟩ := pb.exists_simulation 0 top_zero
-    obtain ⟨l,r,h⟩ := s.exists_length q value_strict
-    exact ⟨{ D, length := l, ranked := r, honestMeets := honest s t,
-             data := spec s hz h }⟩
-
-end OAI.NumberTheory.BSD.RADCOM.Sheet

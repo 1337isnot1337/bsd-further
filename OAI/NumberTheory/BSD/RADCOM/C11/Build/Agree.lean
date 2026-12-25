@@ -24,7 +24,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Build.Route
 open Sheet Diag Filter Topology
 
 variable
-  [UPTheory]
   {W T D D' : Coh}
   [W.Here] [T.Here] [D.Here] [D'.Here] [D.G.Linear KB] [D'.G.Linear KB] [D'.G.Linear ℂ]
   {ι : Type 1} {U : Ultrafilter ι} {u : Ultrafilter ℕ}
@@ -33,7 +32,6 @@ variable
   {b : Route β G F L M}
 variable {N : Joint (jointU u U) T D'} {ν : Coh.Limit.Flatten Prod.mk (fun _ => T) (fun _ => L) M N}
 
-omit [UPTheory] in
 open OAI.NumberTheory.HeckeWeil.AR in
 private theorem comap_agree
     {L X : Type*} [RankLat L]

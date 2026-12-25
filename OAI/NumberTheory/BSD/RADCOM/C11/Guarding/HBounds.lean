@@ -105,7 +105,6 @@ namespace Realize
 open Sheet Diag C11
 
 variable
-  [UPTheory]
   {ι : Type u} [Small.{1} ι]
   {U : Ultrafilter ι} {W T D : Coh} [W.Strict] [T.Strict] [D.Strict] [D.Metric]
   {F : W.Strong T} {L : Joint U T D} {G : QGroup} {P : Type} {X : D.G.Ob} {r : Realize G F L P}

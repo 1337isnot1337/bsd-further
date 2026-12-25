@@ -31,7 +31,7 @@ open Sheet Diag OAI.NumberTheory.HeckeWeil.AR Cfg
 open scoped Quaternion
 
 variable
-  {κ : Type} [UPTheory]
+  {κ : Type}
   {U : Ultrafilter κ} {W V D : Coh} [W.Here] [V.Strict]
   {G : QGroup} {F : W.Strong V} {L : Joint U V D} {ρ : CoreAction W G} {s : Kit} {Φ : s.N.Map D.G}
   [Φ.PP] [Φ.Sym]
@@ -79,7 +79,6 @@ theorem Live.islands (h : Live lens a) : a.islands.Good where
   weighs := h.weighs
   table i := lens.table (h.shot i 0)
 
-omit [UPTheory] in
 section
 
 variable {g₀ : SiteGeo Ω} {t₀ : Telescope g₀} {d : Ctx (t₀.pins C)}

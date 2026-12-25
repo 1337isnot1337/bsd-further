@@ -44,7 +44,7 @@ private lemma clear_cyl {P B : W.C.Ob} (p : W.Neutral P) (b : W.Neutral B) {y}
 
 /-! ## Descent -/
 
-variable [UPTheory] {L : Limit U (fun _ => W) V}
+variable {L : Limit U (fun _ => W) V}
 
 omit [W.Core] [V.Core] in
 private lemma cost_limit (p a b : L.BLink) {x y : ℕ → W.G.Cut} {x' y' : V.G.Cut}
@@ -163,7 +163,7 @@ private lemma shore (hp : p.Valid) (ha : Align a (fun _ ↦ o.A) p.A)
   exact ⟨b, ⟨B, M⟩, ⟨hp, hb.neutral.bundle, i,
     z.triangle g g ha.s ha.t ha.s ha.t hb.s hb.t (.of_forall fun n ↦ (h n).triangle)⟩, e, hb, g⟩
 
-omit [UPTheory] [TopologicalSpace G] [MetrizableSpace G] [CompactSpace G] [BorelSpace G]
+omit [TopologicalSpace G] [MetrizableSpace G] [CompactSpace G] [BorelSpace G]
   [ContinuousMul G] [StandardBorelSpace G] in
 private lemma nonzero {d : Duel p} (h : d.Valid) (l : V.slope d.l.B = 1)
     (r : V.slope d.r.B = 1) : p.game.law d ≠ 0 := by
@@ -218,7 +218,7 @@ private lemma get [FreeUl U] [W.Scaled] (D : L.Const) (ret : Returns D.toStrong)
 end
 
 public theorem compact
-    [UPTheory] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [Limit.Theory.{0}] [ReturnTheory.{0}]
     (W : Coh) [W.Here] [W.Dense] [W.Trimmed] [W.Scaled] [W.Monster] : Compactness W := by
   let U : Ultrafilter ℕ := Ultrafilter.of atTop
   have : FreeUl U := FreeUl.of_nat (Ultrafilter.of_le _)

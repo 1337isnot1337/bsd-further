@@ -13,7 +13,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.PreStrict
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.UP
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {Z : Sheet} [Z.Length] [Z.Reg]
 variable {C : ι → Sheet} [∀ i, (C i).Length]
 variable {D : Sheet} (G : (UP U C).Map D)

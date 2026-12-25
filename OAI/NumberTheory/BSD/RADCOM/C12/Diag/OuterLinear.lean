@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
@@ -12,7 +13,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Filter
 
-variable [UPTheory] {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here]
   {F : W.Strong V} {L : Joint U V D}
 

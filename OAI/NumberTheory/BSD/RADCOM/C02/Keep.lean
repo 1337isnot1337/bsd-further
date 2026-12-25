@@ -34,7 +34,7 @@ private lemma quasi {C D : Sheet} [C.Length] [D.Length] [D.Ab] (F : C.Map D)
   exact e
 
 theorem keepLimit [Transfer] [UPTransfer.{u}] : LimitKeep.{u} where
-  limitTrim {ι} _ _ {U} _ {W} _ {_} _ {_} _ _ _ _ _ L F _ _ h r d := by
+  limitTrim {ι} _ {U} _ {W} _ {_} _ {_} _ _ _ _ _ L F _ _ h r d := by
     have := quasi F.n
     apply Transfer.map (F.n.quasi.comp L.neutral) ⟨inferInstance⟩ ⟨inferInstance⟩
     exact UPTransfer.up U

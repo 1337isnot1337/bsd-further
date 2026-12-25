@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Build
 open Diag Filter Topology Sheet OAI.NumberTheory.HeckeWeil.AR Energy
 
 variable
-  [UPTheory]
   {u : Ultrafilter ℕ} {G : QGroup} {W T D D' : Coh}
   [W.Here] [T.Here] [D.Here] [D'.Here] [D.Linear KB] [D'.Linear KB] [D'.G.Linear ℂ]
   {M : Joint u D D'} {F : W.Strong T} {ι : Type 1} {U : Ultrafilter ι}
@@ -59,7 +58,6 @@ theorem pair
       hy le
   exact ⟨_, _, fun i => hxy i, c.ends.recover_iff.mp hxs, c.ends.recover_iff.mp hys⟩
 
-omit [UPTheory] in
 theorem call_dtype
     {G : Sheet} [G.Tensor] [G.Length] [G.Complete]
     {Z : G.Ob} (v : Plane β Z)

@@ -60,7 +60,7 @@ structure Usable (H : Ultrafilter κ) : Prop where
   secure (i) : Stencil.Secure (e i) H {1}
   adm (i ρ) : Pen.Admissible (W := fun _ => W) H (p.pen r e i ρ) (Pen.all {1})
 
-variable [Small.{1} κ] [Sheet.UPTheory] {H : Ultrafilter κ} [W.Metric]
+variable [Small.{1} κ] {H : Ultrafilter κ} [W.Metric]
 
 def stage (M : Limit H (fun _ => W) D) : BasisStage T D a I Z' where
   v := p.v

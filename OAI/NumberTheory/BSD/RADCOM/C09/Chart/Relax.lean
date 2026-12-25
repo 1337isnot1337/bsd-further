@@ -26,7 +26,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Filter Topology Sheet
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
   {G : Sheet} {Gi : ι → Sheet} [∀ i, (Gi i).Length] {F : (UP U Gi).Map G}
   {S : Shell G} {Si : ∀ i, Shell (Gi i)}
 

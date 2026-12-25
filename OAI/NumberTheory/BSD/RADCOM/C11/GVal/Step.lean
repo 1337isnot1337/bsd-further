@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet MeasureTheory
 
 section
-variable [UPTheory] {u : Ultrafilter ℕ}
+variable {u : Ultrafilter ℕ}
 variable
   {C D : Sheet} [C.Ab] [C.Length] [C.Tensor] [C.Rectangle] [C.ProductLength] [D.Ab] [D.Length]
   [D.Complete] [D.Tensor]

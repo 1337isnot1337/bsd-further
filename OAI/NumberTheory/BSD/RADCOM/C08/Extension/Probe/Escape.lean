@@ -86,7 +86,7 @@ end
 /-! Witnesses. -/
 
 universe w
-variable [UPTheory] {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
+variable {ι : Type w} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable [FreeUl U]

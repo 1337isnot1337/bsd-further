@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Filter Energy Sheet
 open scoped Topology
 
-variable {ι : Type*} [Small.{1} ι] [UPTheory] {U : Ultrafilter ι}
+variable {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι}
 variable {C : ι → Sheet} {D : Sheet} [∀ i, (C i).Length] {F : (UP U C).Map D}
 
 section cols

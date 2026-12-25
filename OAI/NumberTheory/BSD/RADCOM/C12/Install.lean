@@ -20,7 +20,7 @@ open Sheet Coh Diag
 public theorem installer
     [Limit.Theory.{1}] [Limit.FlattenTheory.{1, 1, 1}]
     : Installer where
-  install {_ ι U} _ {V D₀} _ _ _ L _ _ := by
+  install {ι U} _ {V D₀} _ _ _ L _ _ := by
     obtain ⟨H, hH⟩ := exists_goodUl
     have : FreeUl H := hH.free
     have good : IsGoodUl (fubiniOn H (fun _ => U) Prod.mk) := hH.fubiniUl (fun _ => U)

@@ -9,7 +9,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Ultra.ArrowProofs
 open Sheet Filter Topology
 
 section
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable [L.FractionLaws] [L.CutLaws]
@@ -137,7 +137,7 @@ private theorem comp_graph {a b : S.Arr} (ha : a :ₒ A ⟶ B) (hb : b :ₒ B �
 end
 
 section
-variable {ι : Type*} [Small.{1} ι] [UPTheory]
+variable {ι : Type*} [Small.{1} ι]
 variable {U : Ultrafilter ι} {W : ι → Coh} {V : Coh} {L : Ultra U W V}
 
 variable [L.FractionLaws] [L.CutLaws]

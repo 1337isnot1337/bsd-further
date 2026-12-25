@@ -22,7 +22,7 @@ open scoped Quaternion
 
 namespace Gear
 variable
-  {T : Tower} {C : Sheet} {r : Recipe} [UPTheory] [C.Ab] [C.Tensor] [C.Linear KB] [C.Length]
+  {T : Tower} {C : Sheet} {r : Recipe} [C.Ab] [C.Tensor] [C.Linear KB] [C.Length]
   {u : Ultrafilter ℕ}
 
 structure Fire (g : Gear T C r) (F : Pen T C) (G : Pen T (UP u (fun _ => C))) : Prop where
