@@ -2,7 +2,10 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.Geo.Folio
-public import OAI.NumberTheory.EllipticRank.Geo.Prism
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.Index
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.Abel
 
 @[expose] public section
 noncomputable section
@@ -34,118 +37,112 @@ theorem detect_self (g : Glyph) (b) : detect g (spread g b) = b := by
   rw [cross, Glyph.cross_self, show ((3 : ℕ) : Bit) = 1 by decide, one_mul]
 
 /-- Binary rank-one orthogonal projection onto the triple-indicator vector. -/
-def redLight (g : Glyph) : Prism Tape where
-  pro := (spread g).comp (detect g)
-  idem x := by rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, detect_self]
+def redLight (g : Glyph) : Tape →+ Tape := (spread g).comp (detect g)
 
-@[simp]
-theorem mass_redLight (g) : (redLight g).mass = 2 := by
-  rw [(redLight g).mass_of (detect g) (spread g) (fun _ => rfl) (detect_self g),
-    Nat.card_eq_fintype_card, ZMod.card]
+theorem red_idem (g : Glyph) (x : Tape) : redLight g (redLight g x) = redLight g x := by
+  simp only [redLight, AddMonoidHom.comp_apply, detect_self]
+
+theorem card_red (g : Glyph) : Nat.card (redLight g).range = 2 := by
+  have inv : Function.LeftInverse (detect g) (spread g) := detect_self g
+  rw [redLight, AddMonoidHom.range_comp, AddMonoidHom.range_eq_top.mpr inv.surjective,
+    AddSubgroup.map_top]
+  exact (Nat.card_range_of_injective inv.injective).trans (by
+    rw [Nat.card_eq_fintype_card, ZMod.card])
 
 theorem card_tape : Nat.card Tape = 2 ^ 48 := by
   simp only [Tape, Strip, Bit, Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fun,
     Fintype.card_fin, ZMod.card]
   norm_num
 
-@[simp]
-theorem mass_other (g) : (redLight g).other.mass = 2 ^ 47 := by
-  have := (redLight g).mass_other
-  rw [mass_redLight, card_tape] at this
+/-- Blue keeps exactly the kernel of the red projection for the same glyph. -/
+def blueLight (g : Glyph) : Tape →+ Tape := AddMonoidHom.id _ - redLight g
+
+theorem red_blue (g : Glyph) (x : Tape) : redLight g (blueLight g x) = 0 := by
+  simp [blueLight, red_idem]
+
+theorem blue_red (g : Glyph) (x : Tape) : blueLight g (redLight g x) = 0 := by
+  simp [blueLight, red_idem]
+
+theorem card_blue (g : Glyph) : Nat.card (blueLight g).range = 2 ^ 47 := by
+  have eq : (blueLight g).range = (redLight g).ker := by
+    ext x
+    constructor
+    · rintro ⟨y, rfl⟩
+      exact red_blue g y
+    · intro hx
+      change redLight g x = 0 at hx
+      exact ⟨x, by simp [blueLight, hx]⟩
+  rw [eq]
+  have count := (redLight g).ker.card_mul_index
+  rw [AddSubgroup.index_ker, card_red, card_tape] at count
   omega
 
-theorem orth {g h : Glyph} (o : g.Orthogonal h) : (redLight g).Apart (redLight h) := by
-  intro x
-  have z : (g.cross h : Bit) = 0 := by rcases o with a | a <;> rw [a] <;> decide
+theorem orth {g h : Glyph} (o : g.Orthogonal h) (x : Tape) :
+    redLight g (redLight h x) = 0 := by
+  have z : (g.cross h : Bit) = 0 := by
+    rcases o with a | a <;> rw [a] <;> decide
   change spread g (detect g (spread h _)) = _
   rw [cross, z, zero_mul, map_zero]
 
-/-- Projection on one row; blue uses complementary projection. -/
-def tapeLight (a : Block) : Prism Tape :=
+/-- Projection on one shared row. Fog has only private bits. -/
+def tapeLight (a : Block) : Tape →+ Tape :=
   match a.hue with
   | red | mark => redLight a.glyph
-  | blue => (redLight a.glyph).other
-  | fog => Prism.black _
+  | blue => blueLight a.glyph
+  | fog => 0
 
-theorem tape_apart {a b} (h : Block.Compat a b) : (tapeLight a).Apart (tapeLight b) := by
+theorem tape_idem (a : Block) (x : Tape) : tapeLight a (tapeLight a x) = tapeLight a x := by
+  unfold tapeLight
+  cases a.hue <;> simp [blueLight, red_idem]
+
+theorem tape_apart {a b} (h : Block.Compat a b) (x : Tape) :
+    tapeLight a (tapeLight b x) = 0 := by
   rcases a with ⟨i, g⟩
   rcases b with ⟨j, k⟩
   cases i <;> cases j <;> simp [Block.Compat, Compat] at h
-    <;> simp only [tapeLight, Prism.apart_black, Prism.black_apart]
-  · rw [h]; exact Prism.apart_other _
-  · exact orth h
-  · rw [h]; exact Prism.other_apart _
-  · rw [h]; exact Prism.other_apart _
-  · exact orth h
-  · rw [h]; exact Prism.apart_other _
-
-abbrev Row (n : ℕ) := Fin n → Bit
-
-@[simp]
-theorem card_row (n) : Nat.card (Row n) = 2 ^ n := by simp [Row, Bit, Nat.card_eq_fintype_card]
+    <;> simp_all [tapeLight, red_blue, blue_red]
+  · exact orth h x
+  · exact orth h x
 
 variable (p : Stage)
 
-abbrev Extras := Hue → Row p.cat
+/-- Each hue has its own catalyst bits. Mark also stores the bits beyond
+the shared rows, and fog stores its entire payload here. -/
+def privateBits : Hue → ℕ
+  | red | blue => p.cat
+  | mark => p.cat + (p.marker - p.w)
+  | fog => p.cat + p.spec
 
-def extra (i : Hue) (b : Row p.cat) : Extras p := fun j => if j = i then b else 0
+abbrev PrivateRow (i : Hue) := Fin (privateBits p i) → Bit
 
-def addOn (i : Hue) : Prism (Extras p) where
-  pro := {
-    toFun x := extra p i (x i)
-    map_zero' := by funext; simp [extra]
-    map_add' := by intros; funext; simp [extra]; split_ifs <;> simp
-  }
-  idem x := by simp [extra]
+abbrev Space := ((i : Hue) → PrivateRow p i) × (Fin p.w → Tape)
 
-@[simp]
-theorem mass_addOn (i) : (addOn p i).mass = 2 ^ p.cat := by
-  rw [(addOn p i).mass_of (fun x => x i) (extra p i) (fun _ => rfl) (by simp [extra]), card_row]
+/-- A block sees one private row and the image of its projection on each shared row. -/
+abbrev Digit (a : Block) := PrivateRow p a.hue × (Fin p.w → (tapeLight a).range)
 
-def onlyAt (n : ℕ) (k i : Hue) : Prism (Row n) := if i = k then Prism.full _ else Prism.black _
+theorem card_private (i) : Nat.card (PrivateRow p i) = 2 ^ privateBits p i := by
+  simp [PrivateRow, Bit, Nat.card_eq_fintype_card]
 
-theorem apart_onlyAt (n k) {i j} (ne : i ≠ j) : (onlyAt n k i).Apart (onlyAt n k j) := by
-  unfold onlyAt
-  split_ifs <;> first | exact Prism.apart_black _ | exact Prism.black_apart _ | grind
-
-/--
-Whole tape space: catalyst bits (`Extras`), shared rows,
-remaining mark and fog bits.
--/
-abbrev Space := Extras p × (Fin p.w → Tape) × Row (p.marker - p.w) × Row p.spec
-
-/-- One block's projection. -/
-def lights (a : Block) : Prism (Space p) :=
-  (addOn p a.hue).prod
-    (((tapeLight a).repeatOn _).prod ((onlyAt _ mark a.hue).prod (onlyAt _ fog a.hue)))
-
-/-- Compatible blocks project independently (zero composition). -/
-theorem lights_apart {a b} (h : Block.Compat a b) : (lights p a).Apart (lights p b) := by
-  have ne := FW.Compat.ne h
-  refine Prism.apart_prod ?_
-    (Prism.apart_prod (Prism.apart_repeatOn (tape_apart h))
-      (Prism.apart_prod (apart_onlyAt _ _ ne) (apart_onlyAt _ _ ne)))
-  intro x
-  funext
-  simp [addOn, extra, ne]
-
-open scoped Stage
-
-theorem lights_mass (a) : (lights p a).mass = a.rank p := by
-  have : p.w ≤ p.marker := p.full_lo mark
+theorem card_digit (a : Block) : Nat.card (Digit p a) = a.rank p := by
+  have le : p.w ≤ p.marker := p.full_lo mark
+  rw [Nat.card_prod, card_private, Nat.card_fun, Nat.card_fin]
   rcases a with ⟨i, g⟩
-  cases i <;> simp [lights, tapeLight, onlyAt, Block.rank, Stage.full, Stage.width, ← pow_add,
-    Nat.add_sub_of_le this]
-  rw [pow_add, pow_mul]
-  norm_num
+  cases i <;> simp only [privateBits, tapeLight, card_red, card_blue, Block.rank,
+    Stage.full, Stage.width, AddMonoidHom.range_zero, AddSubgroup.card_bot,
+    one_pow, mul_one, ← pow_mul, ← pow_add]
+  congr 1
+  omega
 
 theorem space_card : Fintype.card (Space p) = p.blank.lanes := by
   have le : p.w ≤ p.marker := p.full_lo mark
-  rw [← Nat.card_eq_fintype_card]
-  simp only [Space, Extras, Nat.card_prod, Nat.card_fun, Nat.card_fin, Shape.lanes, Shape.bits,
-    Hue.sum, Stage.blank, Stage.full, ← pow_mul, ← pow_add]
-  rw [Nat.card_eq_fintype_card, ZMod.card, Nat.card_eq_fintype_card, hue_card]
-  congr 1
+  have hues : (Finset.univ : Finset Hue) = {red, blue, mark, fog} := rfl
+  rw [← Nat.card_eq_fintype_card, Nat.card_prod, Nat.card_pi, hues, Nat.card_fun,
+    Nat.card_fin, card_tape]
+  rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide),
+    Finset.prod_insert (by decide), Finset.prod_singleton]
+  simp only [card_private, privateBits, Shape.lanes, Shape.bits, Hue.sum, Stage.blank,
+    Stage.full, ← pow_mul, ← pow_add]
+  apply congrArg (fun n : ℕ => (2 : ℕ) ^ n)
   omega
 
 end Frames
