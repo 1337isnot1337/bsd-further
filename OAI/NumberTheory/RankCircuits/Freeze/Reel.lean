@@ -106,18 +106,16 @@ theorem raw_gauge (σ : J.Gal) (j : ℤ)
     : R.raw (j • gauge J y σ) = R.slope σ⁻¹ j * R.ver (j • adjust J y σ⁻¹) := by
   rw [raw, shear_zsmul, pad_zsmul, gauge, shear_join, pad_join]; rfl
 
+theorem slope_spin (σ τ : J.Gal) (j : ℤ)
+    : R.slope σ j * R.spin (J.strain τ) = R.spin (J.strain τ) * R.slope (σ * τ) j := by
+  rw [slope, pitch_spin, slope, J.strain_mul]
+  rfl
+
 /-- Gauge is the conjugate of the simple shear by corrected placement. -/
 theorem raw_gauge_place (σ : J.Gal) (j : ℤ)
     : R.raw (j • gauge J y σ) * R.place y σ = R.place y σ * R.slope 1 j := by
-  have spinSlide : R.slope σ⁻¹ j * R.spin (J.strain σ) = R.spin (J.strain σ) * R.slope 1 j := by
-    rw [slope, pitch_spin, slope]
-    congr 2
-    apply AddMonoidHom.ext
-    intro x
-    change j • J.strain σ⁻¹ (J.strain σ x) = j • J.strain 1 x
-    rw [show J.strain 1 x = x by rw [J.strain_one]; rfl, J.strain_inv,
-      show (- J.strain σ) (J.strain σ x) = x from (J.strain σ).symm_apply_apply _]
-  rw [raw_gauge, place, mul_assoc, (R.ver_spin ..).left_comm, ← mul_assoc, spinSlide]
+  rw [raw_gauge, place, mul_assoc, (R.ver_spin ..).left_comm, ← mul_assoc,
+    slope_spin, inv_mul_cancel]
   have b (x : Pad J) : braid J (j • (J.strain 1).toAddMonoidHom) x = j • x := by
     rw [J.strain_one]; rfl
   symm
@@ -133,10 +131,10 @@ theorem raw_gauge_relative (σ π : J.Gal) (j : ℤ)
       = R.place y (σ * π) * (R.slope π j * R.ver (j • adjust J y π)) := by
   have h := R.raw_gauge_place y π⁻¹ j
   rw [raw_gauge, inv_inv, place_inv] at h
-  rw [place_mul, ← mul_assoc, raw_gauge_place]
-  rw [mul_assoc, mul_assoc]
-  congr 1
-  rw [mul_inv_eq_iff_eq_mul, mul_assoc] at h
-  rw [h, mul_inv_cancel_left]
+  -- Both placements transport the same shear at the identity branch.
+  rw [place_mul]
+  refine (SemiconjBy.mul_left (y := R.slope 1 j) ?_ ?_).eq.symm
+  · exact (R.raw_gauge_place y σ j).symm
+  · exact SemiconjBy.inv_symm_left_iff.mp h.symm
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze.Keys.Reel
