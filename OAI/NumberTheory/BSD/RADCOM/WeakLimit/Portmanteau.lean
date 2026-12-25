@@ -148,15 +148,6 @@ lemma exists_finiteMeasure (hfin : ∀ᶠ i in l, IsFiniteMeasure (μ i)) :
   exact ⟨fun i ↦ if h : IsFiniteMeasure (μ i) then ⟨μ i,h⟩ else 0,
     hfin.mono fun i hi ↦ by dsimp only; rw [dite_eq_left hi]; rfl⟩
 
-private lemma exists_tendsto_compact [MetrizableSpace α] [BorelSpace α] [CompactSpace α]
-    {u : Ultrafilter ι} {m : ι → FiniteMeasure α} {c : ℝ≥0}
-    (h : ∀ᶠ i in u, (m i : Measure α) univ ≤ c) :
-    ∃ n, Tendsto m u (𝓝 n) := by
-  obtain ⟨n, _, hn⟩ := (isCompact_setOfPred_finiteMeasure_le_of_compactSpace α c).ultrafilter_le_nhds
-      (u.map m) (le_principal_iff.mpr (h.mono fun i hi ↦
-        ENNReal.coe_le_coe.mp (FiniteMeasure.ennreal_mass.trans_le hi)))
-  exact ⟨n,hn⟩
-
 lemma eventually_le (h : WeakLimit l μ ν) : ∃ c : ℝ≥0, ∀ᶠ i in l, μ i univ ≤ c := by
   have := h.finite
   obtain ⟨c, hc⟩ := exists_between (measure_lt_top ν univ)
@@ -165,12 +156,14 @@ lemma eventually_le (h : WeakLimit l μ ν) : ∃ c : ℝ≥0, ∀ᶠ i in l, μ
 private lemma compact_tendsto [MetrizableSpace α] [BorelSpace α] [CompactSpace α]
     {m : ι → FiniteMeasure α} {n : FiniteMeasure α}
     (h : WeakLimit l (fun i ↦ (m i : Measure α)) n) : Tendsto m l (𝓝 n) := by
-  obtain ⟨c,hc⟩ := h.eventually_le
-  rw [tendsto_iff_ultrafilter]
-  intro u hu
-  obtain ⟨p,hp⟩ := exists_tendsto_compact (u := u) (m := m) (hc.filter_mono hu)
-  have : p = n := Subtype.ext <| (of_finiteMeasure hp).unique (h.monotone hu)
-  exact this ▸ hp
+  obtain ⟨c, hc⟩ := h.eventually_le
+  -- In this compact family, every cluster point has the prescribed weak limit.
+  have hcompact := isCompact_setOfPred_finiteMeasure_le_of_compactSpace α c
+  apply hcompact.tendsto_nhds_of_unique_mapClusterPt
+  · exact hc.mono fun _ hi ↦ ENNReal.coe_le_coe.mp (FiniteMeasure.ennreal_mass.trans_le hi)
+  · intro p _ hp
+    obtain ⟨u, hu, hpu⟩ := mapClusterPt_iff_ultrafilter.mp hp
+    exact Subtype.ext ((of_finiteMeasure hpu).unique (h.monotone hu))
 
 lemma tendsto [OpensMeasurableSpace α] {m : ι → FiniteMeasure α} {n : FiniteMeasure α}
     (h : WeakLimit l (fun i ↦ (m i : Measure α)) n) : Tendsto m l (𝓝 n) := by
