@@ -18,8 +18,8 @@ section -- Fermion/WickFields
 /-! # Normal-ordered fields and single contractions
 
 The creator and annihilator parts of each field take values in an associative
-algebra. Commuting an annihilator through a normal product produces one term
-for each removed field, with a sign determined by its position.
+algebra. Moving a creator or annihilator through a normal product gives one
+contraction for each removed field, with a sign determined by its position.
 -/
 
 namespace Fermion
@@ -53,11 +53,7 @@ private lemma contractAt_cons (φ : α → k) (x : α) (l : List α) (F : List �
 
 private lemma sign_erase (l : List α) (i : Fin l.length) :
     (-1 : k)^(l.eraseIdx i.val).length = -((-1 : k)^l.length) := by
-  have h : (l.eraseIdx i.val).length + 1 = l.length := by
-    have := i.isLt
-    rw [List.length_eraseIdx_of_lt i.isLt]
-    omega
-  conv_rhs => rw [← h, pow_succ]
+  conv_rhs => rw [← List.length_eraseIdx_add_one i.isLt, pow_succ]
   simp
 
 /-- Contracting against a word whose head is a normal-ordered field. -/
@@ -72,6 +68,30 @@ private theorem contractAt_normal_cons (C A : α → E) (φ : α → k) (f : α)
   abel
 
 /--
+An operator with scalar anticommutators against both parts of each field
+contracts against their sum. This gives both directions of the Wick expansion.
+-/
+private theorem field_mul_normal (C A : α → E) (D : E) (φ ψ : α → k)
+    (hc : ∀ y, D * C y + C y * D = algebraMap k E (φ y))
+    (ha : ∀ y, D * A y + A y * D = algebraMap k E (ψ y)) (r : List α)
+    : D * normal k C A r = (-1 : k) ^ r.length • (normal k C A r * D)
+        + contractAt (fun y ↦ φ y + ψ y) r (normal k C A) := by
+  induction r with
+  | nil => simp [normal, contractAt]
+  | cons f r ih =>
+    have sign : (-1 : k) ^ r.length * (-1 : k) ^ r.length = 1 := by
+      rw [← mul_pow]
+      simp
+    rw [contractAt_normal_cons, normal, List.length_cons, pow_succ, mul_neg_one, neg_smul]
+    -- Cross the creator before the tail and the annihilator after the tail.
+    rw [mul_add, mul_smul_comm, ← mul_assoc D, ← mul_assoc D,
+      eq_sub_of_add_eq (hc f), sub_mul, mul_assoc (C f)]
+    simp only [ih, mul_add, mul_smul_comm, smul_mul_assoc, add_mul, smul_add, smul_smul,
+      sign, one_smul, mul_assoc, eq_sub_of_add_eq (ha f), mul_sub,
+      Algebra.algebraMap_eq_smul_one, one_mul, mul_one, add_smul]
+    abel
+
+/--
 The one-annihilator Wick identity. The summand with index `j` contracts
 the annihilator against the field at position `j`.
 -/
@@ -80,19 +100,21 @@ theorem ann_mul_normal
     (haa : ∀ x y, A x * A y + A y * A x = 0) (x : α) (r : List α)
     : A x * normal k C A r
       = (-1 : k) ^ r.length • (normal k C A r * A x)
-        + ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) :=
-  by
-    change _ = _ + contractAt (κ x) r (normal k C A)
-    induction r with
-    | nil => simp [normal, contractAt]
-    | cons f r ih =>
-      have hc := eq_sub_of_add_eq (hac x f)
-      have ha := eq_neg_of_add_eq_zero_left (haa x f)
-      rw [contractAt_normal_cons, normal, List.length_cons, pow_succ]
-      simp only [mul_neg, mul_one, neg_smul, mul_add, mul_smul_comm, ← mul_assoc (A x), hc, sub_mul,
-        mul_assoc (C f), ih, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, add_mul,
-        smul_add, mul_assoc, ha, mul_neg, smul_neg]
-      abel
+        + ∑ j : Fin r.length,
+            ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) := by
+  simpa only [add_zero, contractAt] using
+    field_mul_normal C A (A x) (κ x) (fun _ ↦ 0) (hac x) (by simpa using haa x) r
+
+/-- Moving a creator from the right to the left negates the transposed contraction. -/
+private theorem normal_mul_creator
+    (C A : α → E) (κ : α → α → k) (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
+    (hcc : ∀ x y, C x * C y + C y * C x = 0) (x : α) (r : List α)
+    : (-1 : k) ^ r.length • (normal k C A r * C x) = C x * normal k C A r
+        + contractAt (fun y ↦ -κ y x) r (normal k C A) := by
+  have h := field_mul_normal C A (C x) (fun _ ↦ 0) (fun y ↦ κ y x)
+    (by simpa using hcc x) (fun y ↦ (add_comm _ _).trans (hac y x)) r
+  rw [h]
+  simp [contractAt, Finset.sum_neg_distrib]
 
 end Fermion
 
@@ -151,13 +173,8 @@ theorem residual_sign {k : Type*} [CommRing k] (l r : List α) (p : Matching l r
     rcases p with p | ⟨j, p⟩
     · simpa [residual, pow_succ, mul_assoc, mul_comm, mul_left_comm] using
         congrArg (fun v : k ↦ v * (-1)) (ih r p)
-    · rw [residual, ih]
-      have h := j.isLt
-      have hlen : (r.eraseIdx j.val).length + 1 = r.length := by
-        rw [List.length_eraseIdx_of_lt h]
-        omega
-      rw [List.length_cons, ← congrArg (fun n : ℕ ↦ (-1 : k) ^ n) hlen, pow_succ, pow_succ]
-      ring
+    · rw [residual, ih, sign_erase, List.length_cons, pow_succ]
+      simp
 
 end Matching
 
@@ -167,7 +184,8 @@ variable {k E : Type*} [CommRing k] [Ring E] [Algebra k E]
 def wickSum (κ : α → α → k) (H : List α → E) (l r : List α) : E :=
   ∑ p : Matching l r, p.weight κ • H p.residual
 
-private theorem wickSum_cons (κ : α → α → k) (H : List α → E) (x : α) (l r : List α)
+/-- The head either stays in the residual word or contracts with one position of `r`. -/
+theorem wickSum_cons (κ : α → α → k) (H : List α → E) (x : α) (l r : List α)
     : wickSum κ H (x :: l) r
       = wickSum κ (fun w ↦ H (x :: w)) l r
         + ∑ j : Fin r.length, ((-1 : k) ^ l.length * ((-1 : k) ^ j.val * κ x r[j.val])) •
@@ -212,141 +230,41 @@ theorem normal_mul_normal
       smul_add, Finset.mul_sum, Finset.smul_sum, mul_smul_comm, smul_smul, mul_assoc, add_assoc]
     simp only [mul_smul_comm, smul_smul]
 
-end Fermion
-
-end
-
-section -- Fermion/WickSkew
-
-namespace Fermion
-
-variable (k : Type*) {α E : Type*} [CommRing k] [Ring E] [Algebra k E]
-variable (C A : α → E)
-variable (hcc : ∀ x y, C x * C y + C y * C x = 0)
-variable (haa : ∀ x y, A x * A y + A y * A x = 0)
-
-private theorem normal_prefix_smul
-    (p l r : List α) (a : k) (hlen : l.length = r.length) (h : normal k C A l = a • normal k C A r)
-    : normal k C A (p ++ l) = a • normal k C A (p ++ r) := by
-  induction p with
-  | nil => exact h
-  | cons x p ih =>
-    simp only [List.cons_append, normal, ih, List.length_append, hlen, mul_smul_comm,
-      smul_mul_assoc, smul_add]
-    rw [smul_comm]
-
-include hcc haa in
-/-- Adjacent exchange in any context of the word. -/
-theorem normal_swap_adjacent (p : List α) (x y : α) (s : List α)
-    : normal k C A (p ++ x :: y :: s) = - normal k C A (p ++ y :: x :: s) := by
-  have hc := eq_neg_of_add_eq_zero_left (hcc x y)
-  have ha := eq_neg_of_add_eq_zero_left (haa y x)
-  rw [← neg_one_smul k]
-  apply normal_prefix_smul <;> try rfl
-  simp only [normal, one_smul, List.length_cons, pow_succ, mul_neg, mul_one, neg_smul, mul_add,
-    add_mul, smul_add, mul_smul_comm, smul_mul_assoc, ← mul_assoc (C x) (C y), hc, neg_mul,
-    mul_assoc, ha, smul_neg]
-  abel
-
-/-! # Block exchange by expansion from the right
-
-Expand the head of either word. The two sums over contracted positions
-commute, while the unpaired heads anticommute inside the normal product.
+/--
+Expand the signed reversed product on the same matchings as the forward
+product. In the step for `x :: l`, move the creator of `x` left through `r`.
+Its annihilator is already on the right. Erasing a partner from `r` changes
+the sign for exchanging the remaining blocks by a factor of `(-1) ^ l.length`.
 -/
-
-variable {k}
-
-private lemma contractAt_sub (φ : α → k) (l : List α) (c : k) (F G : List α → E) :
-    contractAt φ l (fun u => c • (F u - G u)) =
-      c • (contractAt φ l F - contractAt φ l G) := by
-  simp only [contractAt, ← Finset.sum_sub_distrib, Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [smul_comm, smul_sub (_ * _)]
-
-private def expansion (κ : α → α → k) (p l r : List α) : E :=
-  wickSum κ (fun w => normal k C A (p ++ w)) l r
-
-private lemma expansion_nil (κ : α → α → k) (p r : List α) :
-    expansion C A κ p [] r = normal k C A (p ++ r) := by
-  change (∑ _ : Unit, (1 : k) • normal k C A (p ++ r)) = _
-  simp
-
-private lemma expand_left (κ : α → α → k) (p : List α) (x : α) (l r : List α) :
-    expansion C A κ p (x :: l) r = expansion C A κ (p ++ [x]) l r +
-      (-1 : k)^l.length • contractAt (κ x) r (expansion C A κ p l) := by
-  unfold expansion contractAt
-  rw [wickSum_cons]
-  simp only [List.append_assoc, List.cons_append, List.nil_append, Finset.smul_sum, smul_smul]
-
-private lemma expand_under_sum (κ : α → α → k) (p : List α) (x y : α) (l r : List α) :
-    contractAt (fun z => κ z y) l (fun u => expansion C A κ p (x :: u) r) =
-      contractAt (fun z => κ z y) l (fun u => expansion C A κ (p ++ [x]) u r) -
-      (-1 : k)^l.length • contractAt (κ x) r (fun v =>
-        contractAt (fun z => κ z y) l (fun u => expansion C A κ p u v)) := by
-  simp only [contractAt, expand_left, sign_erase, neg_smul, ← sub_eq_add_neg, smul_sub,
-    Finset.sum_sub_distrib]
-  congr 1
-  simp only [Finset.smul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  simp only [smul_smul]
-  congr 1
-  ring
-
-include hcc haa in
-private lemma expand_right (κ : α → α → k) (p l : List α) (y : α) (r : List α) :
-    expansion C A κ p l (y :: r) = (-1 : k)^l.length •
-      (expansion C A κ (p ++ [y]) l r -
-        contractAt (fun z => κ z y) l (fun u => expansion C A κ p u r)) := by
-  induction l generalizing p r with
+theorem normal_mul_normal_reverse
+    (hac : ∀ x y, A x * C y + C y * A x = algebraMap k E (κ x y))
+    (hcc : ∀ x y, C x * C y + C y * C x = 0) (l r : List α)
+    : (-1 : k) ^ (l.length * r.length) • (normal k C A r * normal k C A l)
+      = wickSum (fun x y ↦ -κ y x) (normal k C A) l r := by
+  induction l generalizing r with
   | nil =>
-    simp [expansion_nil, contractAt]
+    change (-1 : k) ^ (0 * r.length) • (normal k C A r * 1)
+      = ∑ _ : Unit, (1 : k) • normal k C A r
+    simp
   | cons x l ih =>
-    have flip : expansion C A κ (p ++ [x] ++ [y]) l r =
-        -expansion C A κ (p ++ [y] ++ [x]) l r := by
-      simp only [expansion, wickSum, ← Finset.sum_neg_distrib, List.append_assoc,
-        List.cons_append, List.nil_append]
-      exact Finset.sum_congr rfl fun _ _ => by rw [normal_swap_adjacent k C A hcc haa, smul_neg]
-    rw [expand_left, contractAt_cons, contractAt_cons, expand_under_sum,
-      expand_left C A κ (p ++ [y]), ih, flip]
-    simp_rw [ih]
-    rw [contractAt_sub]
-    simp only [List.length_cons, pow_succ, mul_neg, mul_one, neg_smul, smul_add, smul_sub, smul_neg]
-    abel
-
-include hcc haa in
-private lemma expansion_swap (κ : α → α → k) (p l r : List α) :
-    expansion C A (fun x y => -κ y x) p r l =
-      (-1 : k)^(l.length*r.length) • expansion C A κ p l r := by
-  induction r generalizing p l with
-  | nil =>
-    rw [expansion_nil]
-    simp only [List.length_nil, mul_zero, pow_zero, one_smul]
-    induction l generalizing p with
-    | nil => rw [expansion_nil]
-    | cons x l ih => simp [expand_left, contractAt, ← ih]
-  | cons y r ih =>
-    rw [expand_left, expand_right C A hcc haa κ p, ih]
-    have sign : (-1 : k)^(l.length * (y :: r).length) * (-1 : k)^l.length =
-        (-1 : k)^(l.length * r.length) := by
-      rw [List.length_cons, Nat.mul_succ, pow_add, mul_assoc, ← mul_pow]
-      simp
-    rw [smul_smul, sign, smul_sub]
-    simp only [contractAt, Finset.smul_sum, ← Finset.sum_neg_distrib, sub_eq_add_neg]
+    rw [normal, wickSum_cons, wickSum_normal_cons, ← ih]
+    simp_rw [← ih]
+    rw [List.length_cons, Nat.succ_mul, pow_add, mul_add, mul_smul_comm, ← mul_assoc,
+      smul_add, ← smul_smul, ← smul_mul_assoc, normal_mul_creator C A κ hac hcc,
+      add_mul, smul_add, add_right_comm]
     congr 1
+    · congr 1
+      · rw [mul_assoc, mul_smul_comm]
+      · simp only [smul_mul_assoc, smul_smul, mul_assoc, mul_comm]
+    rw [contractAt, Finset.sum_mul, Finset.smul_sum]
     apply Finset.sum_congr rfl
-    intro i _
-    have hl : (l.eraseIdx i.val).length + 1 = l.length := by
-      have := i.isLt
-      rw [List.length_eraseIdx_of_lt i.isLt]
-      omega
-    rw [ih, mul_neg, neg_smul, smul_neg, smul_comm ((-1 : k)^i.val * _),
-      smul_smul, ← pow_add, add_comm r.length, ← Nat.succ_mul, Nat.succ_eq_add_one, hl]
-
-include hcc haa in
-theorem wickSum_reverse (κ : α → α → k) (l r : List α)
-    : wickSum (fun x y ↦ - κ y x) (normal k C A) r l
-      = (-1 : k) ^ (l.length * r.length) • wickSum κ (normal k C A) l r :=
-  expansion_swap C A hcc haa κ [] l r
+    intro j _
+    have sign : (-1 : k) ^ l.length * (-1 : k) ^ (l.length * (r.eraseIdx j.val).length)
+        = (-1 : k) ^ (l.length * r.length) := by
+      rw [← pow_add, add_comm l.length, ← Nat.mul_succ, Nat.succ_eq_add_one,
+        List.length_eraseIdx_add_one j.isLt]
+    rw [smul_mul_assoc, smul_comm, smul_smul, smul_smul,
+      mul_comm ((-1 : k) ^ l.length), mul_assoc _ ((-1 : k) ^ l.length), sign]
 
 end Fermion
 
