@@ -16,25 +16,10 @@ variable {P A B : Type}
 namespace Prob
 open Real
 
-/-- Unnormalized Gibbs inequality. -/
-theorem code_bound
-    [Fintype A] (p : Prob A) (c : A → ℝ) (h : ∀ a, 0 ≤ c a) (s : ∀ a, 0 < p.mass a → 0 < c a)
-    : p.entropy ≤ p.avg (fun a => - log (c a)) + ((∑ a, c a) - 1) := by
-  have k a : p.mass a * - log (p.mass a) ≤ p.mass a * - log (c a) + (c a - p.mass a) := by
-    rcases (p.mass_nonneg a).eq_or_lt with z | b
-    · simpa [← z] using h a
-    have u := log_le_sub_one_of_pos (div_pos (s a b) b)
-    rw [log_div (s a b).ne' b.ne', le_sub_iff_add_le, le_div_iff₀ b] at u
-    linarith
-  simpa only [entropy, avg_eq_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_mass] using
-    Finset.sum_le_sum (fun a (_ : a ∈ Finset.univ) => k a)
-
 private theorem spike {x : ℝ} (h : 0 ≤ x) : -x * log x + x ≤ 2 * √x := by
-  rcases h.eq_or_lt with z | p
-  · simp [← z]
-  have u := log_le_sub_one_of_pos (show 0 < √x / x by positivity)
-  rw [log_div (by positivity) p.ne', log_sqrt p.le, le_sub_iff_add_le, le_div_iff₀ p] at u
-  linarith
+  have bound := gibbs_term h (sqrt_nonneg x) (fun hx => sqrt_pos.mpr hx)
+  rw [log_sqrt h] at bound
+  linarith only [bound, h]
 
 theorem sparse_entropy
     [Finite A] [Nonempty A] (p : Prob (Option A)) {x : ℝ} (r : p.event (· ≠ none) = x)

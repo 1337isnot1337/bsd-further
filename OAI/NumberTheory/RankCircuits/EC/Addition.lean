@@ -129,25 +129,17 @@ lemma Y_of_ne {u} (hu : pr u ≠ 0) : T.Y u = T.sigma u ^ 3 * T.y (pr u) := ite_
 @[simp] lemma Y_zero : T.Y 0 = -1 := by rw [T.Y_period (map_zero _),eps_zero]
 
 lemma sec_Y : T.Sec 3 0 T.Y := by
-  have hp := T.sec_sigma.pull 2
-  obtain ⟨v,hv,e⟩ := hp.divide_psi (a := 0) (by simp)
+  have hp := T.sec_sigma.pull_nat 2
+  obtain ⟨v, hv, e⟩ := hp.divide_psi (a := 0) (by simp)
   simp only [psi_zero_left] at e
   norm_num at hv
+  -- Differentiate σ(2u) = σ(u) v(u) at zero, where σ has derivative one.
   have ev : v 0 = 2 := by
-    have a := (T.deriv_trace_sigma_zero).mul (hv.hol 0).ana.differentiableAt.hasDerivAt
-    have b := T.deriv_trace_sigma_zero.comp_of_eq 0
-      ((hasDerivAt_id' (0:ℂ)).add (hasDerivAt_id' 0)) (zero_add _).symm
-    have he := T.trace_pull 1 0 T.sigma 2 0
-    rw [funext e,smul_zero] at he
-    norm_num at he
-    have hmul := T.trace_mul 1 3 0 0 T.sigma v 0
-    norm_num at hmul
-
-    simp only [two_mul] at he
-    have eq := a.unique (b.congr_of_eventuallyEq (.of_forall
-      (fun t ↦ congrFun (hmul.symm.trans he) t)))
-    norm_num at eq
-    exact eq
+    have pull := T.sec_sigma.diff_pull 2 0
+    rw [funext e] at pull
+    have product := T.sec_sigma.diff_mul hv 0
+    norm_num [diff, T.deriv_trace_sigma_zero.deriv] at pull product
+    exact product.symm.trans pull
   refine (hv.div_const (-2)).congr fun u ↦ ?_
   rcases eq_or_ne (pr u) 0 with h|h
   · have a := hv.per h 0
@@ -156,7 +148,8 @@ lemma sec_Y : T.Sec 3 0 T.Y := by
     change eps u ^ (3:ℕ) * _ / _ = _
     linear_combination -eps u * eps_sq h
   · apply mul_left_cancel₀ (show T.sigma u ≠ 0 by simpa)
-    rw [←mul_div_assoc,←e,two_smul,sigma_double,T.Y_of_ne h]; ring
+    rw [← mul_div_assoc, ← e, two_smul, sigma_double, T.Y_of_ne h]
+    ring
 
 end Theta
 end OAI.NumberTheory.RankCircuits.EC

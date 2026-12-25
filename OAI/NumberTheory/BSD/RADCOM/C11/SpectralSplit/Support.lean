@@ -27,9 +27,7 @@ def Winner (b : Deg L ℝ) (t : ℝ) (x : L) : Prop :=
 
 lemma ae_cut_eq {b : Deg L ℝ} (h : b.EFin) (ho : b.IsOpt b.opt) :
     ∀ᵐ t, ∀ x, Winner b t x → cut b.opt t = x := by
-  have hd : ∀ᵐ t, DifferentiableAt ℝ b.H t :=
-    (countable_not_diff h.feasible.convexOn_H).measure_zero volume
-  filter_upwards [hd, h.isOpt_iff_ae.mp ho] with t ht hc x hx
+  filter_upwards [h.feasible.ae_differentiableAt_H, h.isOpt_iff_ae.mp ho] with t ht hc x hx
   have hs : b.Sortable := ⟨h.feasible, h.sup, h.inf, h.supermod⟩
   exact hs.opt_unique ht hc (h.feasible.opt_iff.mpr hx)
 

@@ -17,7 +17,7 @@ for good cells are proved in `Cell.Good.decoded` and `Cell.Match.simultaneous`.
 @[expose] public section
 
 open MeasureTheory Set Filter
-open scoped Quaternion RealInnerProductSpace symmDiff
+open scoped Quaternion RealInnerProductSpace Topology symmDiff
 
 noncomputable section
 
@@ -81,10 +81,11 @@ def model : Model := Classical.epsilon c.Laws
 
 def μ : Measure Ω := c.model.μ
 
-def Represents (E : Set Ω) (X : C.Cut) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ e, c.μ.real (event e ∆ E) < ε ∧ dist (c.kern e) X < ε
+/-- Expressions whose events approximate `E` in measure. -/
+def near (E : Set Ω) : Filter Expr := comap (fun e => c.μ.real (event e ∆ E)) (𝓝 0)
 
-def cut (E : Set Ω) : C.Cut := Classical.epsilon (c.Represents E)
+/-- Extension by continuity of the kernel map from expressions to the events they approximate. -/
+def cut (E : Set Ω) : C.Cut := limUnder (c.near E) c.kern
 
 def maskEvent (M : Set Zraw) : Set Ω :=
   (fun ω => (c.model.label ω).1) ⁻¹' M

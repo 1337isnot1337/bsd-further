@@ -46,16 +46,28 @@ theorem lack (m : Bool) (x a : k.K) (e : x = a) (h : ¬ Promo k m t x) :
   · exact .inl g
   · exact .inr (fun l => h ⟨l,g⟩)
 
-theorem negate (x y : k.K) (hx : Cone k signed t true x) (h : AddOK x y z) :
-    Cone k signed t false y := by
-  have hy : -x = y := neg_eq_of_add_eq_zero_right h
-  subst y
+/--
+Negation flips the prescribed sign of a cone element: if `x` has sign `m` modulo terms
+small compared with `t`, then `-x` has the opposite sign modulo the same terms.
+(In unsigned mode both signs mean "vanishes".) Smallness is unaffected since `|-x| = |x|`.
+-/
+private theorem neg_cone (m : Bool) (x : k.K) (hx : Cone k signed t m x) :
+    Cone k signed t (!m) (-x) := by
   rcases hx with good | small
   · left
     cases signed with
     | false => exact neg_eq_zero.mpr (show x = 0 from good)
-    | true => exact neg_nonneg.mpr (show x ≤ 0 from good)
+    | true =>
+      cases m with
+      | false => exact neg_nonpos.mpr (show 0 ≤ x from good)
+      | true => exact neg_nonneg.mpr (show x ≤ 0 from good)
   · exact .inr ((Grow.of_abs_le (abs_neg x).le).trans_much small)
+
+theorem negate (x y : k.K) (hx : Cone k signed t true x) (h : AddOK x y z) :
+    Cone k signed t false y := by
+  have hy : -x = y := neg_eq_of_add_eq_zero_right h
+  subst y
+  exact neg_cone k signed t true x hx
 
 private theorem coef (i j : Nat) :
     0 ≤ (i:k.K)/((j:k.K)+1) ∧ (i:k.K)/((j:k.K)+1) ≼ 1 := by
@@ -74,7 +86,7 @@ theorem scale (m : Bool) (i j : Nat) (x y : k.K)
   have hx' : Cone k signed t false (cond m (-x) x) := by
     cases m with
     | false => exact hx
-    | true => exact negate k signed t x (-x) hx (add_neg_cancel x)
+    | true => exact neg_cone k signed t true x hx
   rw [← hy]
   rcases hx' with good | small
   · left
@@ -100,11 +112,11 @@ theorem doneNeg (x a : k.K)
   subst a
   have hx' : x = -t := eq_neg_of_add_eq_zero_left h
   subst x
-  rcases hx with good | small
-  · cases signed with
-    | false => exact neg_eq_zero.mp (show -t = 0 from good)
-    | true => exact neg_nonneg.mp (show 0 ≤ -t from good)
-  · exact (small (Grow.of_abs_le (abs_neg t).ge)).elim
+  -- Negating `-t` gives `t` with the opposite sign; as in `donePos`, `t` is not small
+  -- compared with itself.
+  have ht := neg_cone k signed t false (-t) hx
+  rw [neg_neg] at ht
+  exact Or.resolve_right ht fun small => small (Grow.refl t)
 
 end D
 end

@@ -53,22 +53,6 @@ variable {j : Scale g} {c : L → ℝ} {w : ℝ}
 lemma Rent.diff_nonneg (h : Rent c w) {s : Step L} (v : s.Valid) : 0 ≤ s.diff c :=
   sub_nonneg.mpr (h.mono v)
 
-lemma Rent.tax_nonneg (h : Rent c w) (hn : 0 < n) {s : Cells g k → Step L}
-    (v : ∀ x, (s x).Valid) : 0 ≤ tax n j c s :=
-  div_nonneg (Finset.sum_nonneg fun x _ =>
-    mul_nonneg (credit_mem g x).1 (h.diff_nonneg (v x))) (mass_pos hn j).le
-
-lemma Rent.tax_le (h : Rent c w) (hn : 0 < n) {s : Cells g k → Step L}
-    (v : ∀ x, (s x).Valid)
-    (m : ∑ x, credit g x * (s x).rank ≤ mass n j) :
-    tax n j c s ≤ w := by
-  refine (div_le_iff₀ (mass_pos hn j)).mpr
-    (le_trans ?_ (mul_le_mul_of_nonneg_left m h.nonneg))
-  rw [Finset.mul_sum]
-  exact Finset.sum_le_sum fun x _ => by
-    rw [mul_left_comm w]
-    exact mul_le_mul_of_nonneg_left (h.cap (v x)) (credit_mem g x).1
-
 lemma Rent.marginal (h : Rent c w) {x y} (le : x ≤ y) (z) :
     c (y ⊔ z) - c y ≤ c (x ⊔ z) - c x := by
   have e := h.submod y (x ⊔ z)

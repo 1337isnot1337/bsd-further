@@ -19,23 +19,29 @@ namespace Prob
 theorem entropy_nonneg (p : Prob A) : 0 ≤ p.entropy :=
   p.le_avg (fun x => neg_nonneg.mpr (Real.log_nonpos (p.mass_nonneg x) (p.mass_le_one x)))
 
+/-- The contribution of mass `x` to Gibbs' inequality with comparison weight `y`. -/
+theorem gibbs_term {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : 0 < x → 0 < y) :
+    x * -Real.log x ≤ x * -Real.log y + (y - x) := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simpa using hy
+  have bound := Real.log_le_sub_one_of_pos (div_pos (h hx) hx)
+  rw [Real.log_div (h hx).ne' hx.ne', le_sub_iff_add_le, le_div_iff₀ hx] at bound
+  linarith only [bound]
+
+/-- Unnormalized Gibbs inequality. -/
+theorem code_bound [Fintype A] (p : Prob A) (c : A → ℝ)
+    (h : ∀ a, 0 ≤ c a) (s : ∀ a, 0 < p.mass a → 0 < c a) :
+    p.entropy ≤ p.avg (fun a => -Real.log (c a)) + ((∑ a, c a) - 1) := by
+  have bound := sum_le_sum fun a (_ : a ∈ univ) => gibbs_term (p.mass_nonneg a) (h a) (s a)
+  simpa only [entropy, avg_eq_sum, sum_add_distrib, sum_sub_distrib, sum_mass] using bound
+
 variable [Finite A]
 
 /-- Gibbs inequality. -/
 theorem entropy_le_cross (p q : Prob A) (h : ∀ x, 0 < p.mass x → 0 < q.mass x)
     : p.entropy ≤ p.avg (fun x => - Real.log (q.mass x)) := by
   let := Fintype.ofFinite A
-  have key (x : A)
-      : p.mass x * - Real.log (p.mass x)
-        ≤ p.mass x * - Real.log (q.mass x) + (q.mass x - p.mass x) := by
-    rcases (p.mass_nonneg x).eq_or_lt with h0 | hx
-    · simpa [← h0] using q.mass_nonneg x
-    have t := Real.log_le_sub_one_of_pos (div_pos (h x hx) hx)
-    rw [Real.log_div (h x hx).ne' hx.ne', le_sub_iff_add_le, le_div_iff₀ hx] at t
-    linarith only [t]
-  have sum := sum_le_sum (fun x (_ : x ∈ univ) => key x)
-  simpa only [entropy, avg_eq_sum, sum_add_distrib, sum_sub_distrib, sum_mass, sub_self, add_zero]
-    using sum
+  simpa using p.code_bound q.mass q.mass_nonneg h
 
 theorem entropy_le_log_card (p : Prob A) : p.entropy ≤ Real.log (Nat.card A) := by
   let := p.nonempty
@@ -106,28 +112,26 @@ theorem Uniform.H_comp [Finite A] [Nonempty A] {X : P → A} (h : Uniform X) (f 
     : H (fun p => f (X p)) = H f :=
   congrArg Prob.entropy (h.map f)
 
-private def shrink (X : P → A) (p : P) : Set.range X := ⟨X p, p, rfl⟩
+-- Restricting the codomains to the finite ranges preserves the fibers.
+open Set (rangeFactorization)
 
 omit [Finite P] [Nonempty P] in
-private lemma same_shrink (X : P → A) : Same X (shrink X) :=
-  ⟨fun _ _ h => congrArg Subtype.val h, fun _ _ h => Subtype.ext h⟩
+private lemma same_range (X : P → A) : Same X (rangeFactorization X) := by
+  simp [Same, Factors]
 
 omit [Finite P] [Nonempty P] in
 private lemma same_pair (X : P → A) (Y : P → B) :
-    Same (fun p => (X p, Y p)) (fun p => (shrink X p, shrink Y p)) :=
-  ⟨fun _ _ h => Prod.ext ((same_shrink X).1 (congrArg Prod.fst h))
-    ((same_shrink Y).1 (congrArg Prod.snd h)),
-   fun _ _ h => Prod.ext ((same_shrink X).2 (congrArg Prod.fst h))
-    ((same_shrink Y).2 (congrArg Prod.snd h))⟩
+    Same (fun p => (X p, Y p)) (fun p => (rangeFactorization X p, rangeFactorization Y p)) := by
+  simp [Same, Factors]
 
 theorem H_pair_le (X : P → A) (Y : P → B) : H (fun p => (X p, Y p)) ≤ H X + H Y := by
-  rw [(same_shrink X).H_eq, (same_shrink Y).H_eq, (same_pair X Y).H_eq]
-  exact Prob.entropy_subadd (law (fun p => (shrink X p, shrink Y p)))
+  rw [(same_range X).H_eq, (same_range Y).H_eq, (same_pair X Y).H_eq]
+  exact Prob.entropy_subadd (law (fun p => (rangeFactorization X p, rangeFactorization Y p)))
 
 theorem Indep.H_pair {X : P → A} {Y : P → B} (h : Indep X Y)
     : H (fun p => (X p, Y p)) = H X + H Y := by
-  rw [(same_shrink X).H_eq, (same_shrink Y).H_eq, (same_pair X Y).H_eq]
-  exact (congrArg Prob.entropy (h.of (same_shrink X).2 (same_shrink Y).2)).trans
+  rw [(same_range X).H_eq, (same_range Y).H_eq, (same_pair X Y).H_eq]
+  exact (congrArg Prob.entropy (h.of (same_range X).2 (same_range Y).2)).trans
     (Prob.entropy_prod ..)
 
 section Family
