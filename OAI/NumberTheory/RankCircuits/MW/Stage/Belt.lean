@@ -74,20 +74,7 @@ end Loan
 
 theorem squeeze {v} (va : S.s.a ≤ v) (vb : v ≤ S.s.b) :
     S.s.mu / v / S.s.nu =ₐ[S.r.v] 1 := by
-  have a := S.s.a_pos
-  have l := S.s.nu_bounds
-  have n := S.s.nu_pos
-  have m := S.s.mu_pos
-  have eq : (S.s.mu / S.s.a - S.s.mu / S.s.b) / S.s.nu = S.s.ell := by
-    apply (div_eq_iff n.ne').mpr
-    rw [Slot.mu,Slot.nu]
-    ring
-  have bd : |S.s.mu / v / S.s.nu - 1| ≤ S.s.ell := by
-    have av : S.s.mu / v ≤ S.s.mu / S.s.a := div_le_div_of_nonneg_left m.le a va
-    have bv : S.s.mu / S.s.b ≤ S.s.mu / v := div_le_div_of_nonneg_left m.le (a.trans_le va) vb
-    rw [←eq,← div_self n.ne', ←sub_div, abs_div, abs_of_pos n]
-    refine div_le_div_of_nonneg_right ?_ n.le
-    cash only [av,bv,l]
+  have bd := S.s.mu_div_div_nu_sub_one_le va vb
   trop -triggers only [bd,S.thin]
 
 
