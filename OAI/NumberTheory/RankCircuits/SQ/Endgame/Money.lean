@@ -51,26 +51,21 @@ scoped instance (a) (s : Finset I) : Ascend s.sum (Nearby a) :=
 variable {m : Scale} {f : I → ℝˢ}
 
 theorem lower_sum (h : ∀ i, m.Mod (min (f i) 0)) (s : Finset I) :
-    m.Mod (min ((∑ i ∈ s, f i)) 0) := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; xtrop only
-  | @insert i s n ih => rw [Finset.sum_insert n]; xtrop only [h i,ih]
+    m.Mod (min ((∑ i ∈ s, f i)) 0) :=
+  Finset.sum_induction _ (fun x => m.Mod (min x 0)) (fun _ _ hx hy => by xtrop only [hx, hy])
+    (by xtrop only) fun i _ => h i
 
 theorem upper_sum (h : ∀ i, m.Mod (max (f i) 0)) (s : Finset I) :
-    m.Mod (max ((∑ i ∈ s, f i)) 0) := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; xtrop only
-  | @insert i s n ih => rw [Finset.sum_insert n]; xtrop only [h i, ih]
+    m.Mod (max ((∑ i ∈ s, f i)) 0) :=
+  Finset.sum_induction _ (fun x => m.Mod (max x 0)) (fun _ _ hx hy => by xtrop only [hx, hy])
+    (by xtrop only) fun i _ => h i
 
-theorem growth_sum (s : Finset I) (h : ∀ i, f i ≼ a) : (∑ i ∈ s, f i) ≼ a := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; xtrop only
-  | @insert i s n ih => rw [Finset.sum_insert n]; xtrop only [h i, ih]
+theorem growth_sum (s : Finset I) (h : ∀ i, f i ≼ a) : (∑ i ∈ s, f i) ≼ a :=
+  Finset.sum_induction _ (· ≼ a) (fun _ _ hx hy => by xtrop only [hx, hy]) (by xtrop only)
+    fun i _ => h i
 
-theorem tiny_sum (s : Finset I) (h : ∀ i, m.Tiny (f i)) : m.Tiny (∑ i ∈ s, f i) := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; xtrop only
-  | @insert i s n ih => rw [Finset.sum_insert n]; xtrop only [h i, ih]
+theorem tiny_sum (s : Finset I) (h : ∀ i, m.Tiny (f i)) : m.Tiny (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ hx hy => by xtrop only [hx, hy]) (by xtrop only) fun i _ => h i
 
 variable [Fintype I]
 

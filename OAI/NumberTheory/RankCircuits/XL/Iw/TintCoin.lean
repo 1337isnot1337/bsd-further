@@ -63,13 +63,8 @@ lemma TintCoin.add (hf : TintCoin m d f) (hg : TintCoin m d g) :
 lemma tint_sum {ι : Type} (s : Finset ι) (f : ι → G → Divs p)
     (hf : ∀ i ∈ s, TintCoin m d (f i)) :
     TintCoin m d (fun u => ∑ i ∈ s, f i u) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp; exact tint_const 0 (smul_zero _)
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self ..)).add
-      (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (tint_const 0 (smul_zero _)) hf
 
 lemma TintCoin.choose (hf : TintCoin m d f) (v : G → ℕ)
     (hv : Pale m 1 (fun u => (v u : O))) (k : ℕ) :

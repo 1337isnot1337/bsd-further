@@ -37,11 +37,8 @@ lemma sub (hf : V.Score f) (hg : V.Score g) : V.Score (f - g) := by
 
 lemma sum {I : Type*} (s : Finset I) {u : I → X → ℝ} (h : ∀ i ∈ s, V.Score (u i)) :
     V.Score (fun x => ∑ i ∈ s, u i x) := by
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact .const _
-  | insert i s hi ih =>
-      simp only [Finset.sum_insert hi]
-      exact .add (h i (by simp)) (ih fun j hj => h _ (by simp [hj]))
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (.const 0) h
 
 lemma mono (hf : V.Score f) {W : View S X} (h : V ≤ W) : W.Score f := hf.comap id h
 

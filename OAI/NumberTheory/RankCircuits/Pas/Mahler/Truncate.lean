@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Pas.Mahler.Core
 public import Mathlib.Basic.Real.Basic
@@ -87,12 +88,9 @@ lemma mul (hf : MBound v t a f) (hg : MBound v t b g) :
 lemma prod {I : Type*} (ht : 0 ≤ t) (f : I → ℤ → K)
     (hf : ∀ i, MBound v t 1 (f i)) (s : Finset I) :
     MBound v t 1 (fun x => ∏ i ∈ s, f i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.prod_empty]; exact one ht
-  | @insert i s hi ih =>
-    simp only [Finset.prod_insert hi]; rw [← one_mul (1:ℝ)]
-    exact mul hv (hf i) ih
+  rw [← Finset.prod_fn]
+  exact Finset.prod_induction _ _ (fun _ _ hf hg => by simpa using! mul hv hf hg) (one ht)
+    fun i _ => hf i
 
 lemma truncate (h : MBound v t 1 f) (d : ℕ) (x : ℤ) :
     v (truncateM d f x - f x) ≤ t^d :=

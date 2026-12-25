@@ -138,14 +138,8 @@ end Hull
 section Sum
 variable {ι : Type*} {A : ι → Span F} {f : ι → F} {s : Finset ι}
 
-lemma Box.prod_mem (r : Box R) (h : ∀ i ∈ s, f i ∈ R) : ∏ i ∈ s, f i ∈ R := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty]; silk
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact r.mul_mem h.1 (ih h.2)
+lemma Box.prod_mem (r : Box R) (h : ∀ i ∈ s, f i ∈ R) : ∏ i ∈ s, f i ∈ R :=
+  Finset.prod_induction _ (· ∈ R) (fun _ _ => r.mul_mem) (by silk) h
 
 end Sum
 

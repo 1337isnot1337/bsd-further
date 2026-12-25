@@ -38,13 +38,8 @@ lemma add (h : m.check x f) (k : m.check x g) : m.check x (f+g) := by
 variable {I : Type}
 
 lemma sum (s : Finset I) (F : I → α → A) (h : ∀ i, m.check x (F i)) :
-    m.check x (∑ i ∈ s, F i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (m.zero (x := x))
-  | @insert i s hi ih =>
-      rw [Finset.sum_insert hi]
-      exact m.add (h i) ih
+    m.check x (∑ i ∈ s, F i) :=
+  Finset.sum_induction _ (m.check x) (fun _ _ => m.add) m.zero fun i _ => h i
 
 def pull (l : B →+ A) : Mark P B where
   check x f := m.check x (l ∘ f)

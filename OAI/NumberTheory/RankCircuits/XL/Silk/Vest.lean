@@ -87,14 +87,8 @@ lemma twist (k : Safe K) (a : CutRoot V K n f) (nx : x ≠ 0) (hx : x ∈ K) :
     CutRoot V K n (f * x ^ n) := a.mul k (.pow k nx hx)
 
 lemma prod (k : Safe K) {ι : Type*} {s : Finset ι} {f : ι → F}
-    (h : ∀ i ∈ s, CutRoot V K n (f i)) : CutRoot V K n (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty]; exact one k
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact mul k h.1 (ih h.2)
+    (h : ∀ i ∈ s, CutRoot V K n (f i)) : CutRoot V K n (∏ i ∈ s, f i) :=
+  Finset.prod_induction _ _ (fun _ _ => mul k) (one k) h
 
 end CutRoot
 

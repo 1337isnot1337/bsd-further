@@ -38,11 +38,8 @@ lemma Gift.add (hq : Gift z v t q) (hr : Gift z v t r) :
   exact hr _
 
 lemma Gift.sum {I : Type} {s : Finset I} {q : I → Test (ports S (some v)) γ}
-    (h : ∀ i, Gift z v t (q i)) : Gift z v t (∑ i ∈ s, q i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => intro; simp
-  | insert _ _ ne ih => rw [Finset.sum_insert ne]; exact (h _).add ih
+    (h : ∀ i, Gift z v t (q i)) : Gift z v t (∑ i ∈ s, q i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) (by intro; simp) fun i _ => h i
 
 lemma Gift.of_le [Flow.Laws P.flow] (h : Gift z v t q) (e : r ≤ q) :
     Gift z v t r :=

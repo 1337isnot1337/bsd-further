@@ -31,13 +31,8 @@ lemma Hand.map (h : Hand x y) {N F : Type*} [AddCommMonoid N]
   rw [Hand,← map_add,h.eq]
 
 lemma hand_sum {I : Type*} {s : Finset I} {f : I → M}
-    (h : ∀ i ∈ s, Hand x (f i)) : Hand x (∑ i ∈ s, f i) := by
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact hand_zero
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact h.1.add (ih h.2)
+    (h : ∀ i ∈ s, Hand x (f i)) : Hand x (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) hand_zero h
 
 variable [PartialOrder M] [IsOrderedAddMonoid M]
 

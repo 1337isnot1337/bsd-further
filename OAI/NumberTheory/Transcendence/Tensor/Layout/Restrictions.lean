@@ -71,12 +71,8 @@ theorem Pure.mul (h : L.Pure T) (k : L.Pure T') : L.Pure (fun x => T x * T' x) :
 
 theorem pure_prod {J : Type*} {s : Finset J} {T : J → X → K} (h : ∀ i ∈ s, L.Pure (T i))
     : L.Pure (fun x => ∏ i ∈ s, T i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using L.pure_const (1 : K)
-  | @insert i s his ih =>
-    simp only [Finset.prod_insert his]
-    exact (h i (by simp)).mul (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+  rw [← Finset.prod_fn]
+  exact Finset.prod_induction _ _ (fun _ _ => .mul) (L.pure_const 1) h
 
 theorem Pure.pull {f : Y → X} (h : L.Pure T) (hf : M.Local L f) : M.Pure (fun y => T (f y)) := by
   obtain ⟨s, c, g, hg, e⟩ := h

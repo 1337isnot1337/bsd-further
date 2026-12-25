@@ -36,13 +36,8 @@ lemma add (hx : Small t a x) (hy : Small t a y) : Small t a (x + y) :=
   (t.val.isNonarchimedean ..).trans (max_le hx hy)
 
 lemma sum {I : Type*} (s : Finset I) (f : I → K) (h : ∀ i ∈ s, Small t a (f i)) :
-    Small t a (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using zero
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih fun j hj => h j (by simp [hj]))
+    Small t a (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero h
 
 end Small
 

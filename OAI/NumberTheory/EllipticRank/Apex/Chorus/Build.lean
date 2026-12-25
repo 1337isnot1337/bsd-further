@@ -118,11 +118,8 @@ lemma Plays.mul (h : R.Plays x) (g : R.Plays y) : R.Plays (x * y) := by
 
 lemma Plays.sum {f : I → T.Voice} (h : ∀ i, R.Plays (f i)) (s : Finset I) :
     R.Plays (fun u => ∑ i ∈ s, f i u) := by
-  induction s using Finset.cons_induction with
-  | empty => simp; exact R.silence
-  | cons i _ _ ih =>
-    simp only [Finset.sum_cons]
-    exact (h i).add ih
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) R.silence fun i _ => h i
 
 /-- Suitable spectral words available (`Block.compile`). -/
 lemma play_word (w : Word S L α) (held : ∀ t : XTrial R.J,

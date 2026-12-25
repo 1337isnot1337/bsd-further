@@ -63,11 +63,8 @@ theorem Thin.zero : Thin (0 : Wave E) := foam_zero ▸ salt Light.zero
 theorem Thin.one : Thin (1 : Wave E) := foam_one ▸ salt Light.one
 
 theorem Thin.sum {ι : Type*} {f : ι → Wave E} (h : ∀ i, Thin (f i)) (s : Finset ι) :
-    Thin (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | insert i s hi ih => rw [Finset.sum_insert hi]; exact (h i).add ih
+    Thin (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero fun i _ => h i
 
 open Divisor in
 theorem ward_height {n t} (h : Ward E n t a) (pos : 0 ≤ t) :
@@ -110,11 +107,8 @@ theorem pow (h : Buoy w) (n : ℕ) : Buoy (w ^ n) := by
   | succ n ih => rw [pow_succ]; exact ih.mul h
 
 theorem prod {ι : Type*} {f : ι → Wave E} (h : ∀ i, Buoy (f i)) (s : Finset ι) :
-    Buoy (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.prod_empty]; exact one
-  | insert i s hi ih => rw [Finset.prod_insert hi]; exact (h i).mul ih
+    Buoy (∏ i ∈ s, f i) :=
+  Finset.prod_induction _ _ (fun _ _ => .mul) one fun i _ => h i
 
 theorem watch {r} (h : Watch r w) (hm : r ≼ breeze) : Buoy w := ⟨.watch h hm,h.lit⟩
 

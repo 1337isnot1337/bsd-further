@@ -128,10 +128,5 @@ lemma stock_sum (h : ∀ i ∈ s, Stock (f i)) : Stock (∑ i ∈ s, f i) := by
   · rw [← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun i hi => (h i hi).clone
 
-lemma Stock.gather (hx : Stock x) (h : ∀ i ∈ s, f i ≤ x) : ∑ i ∈ s, f i ≤ x := by
-  induction s using Finset.induction_on with
-  | empty => simpa using hx.pos
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    simp only [Finset.forall_mem_insert] at h
-    exact hx.combine h.1 (ih h.2)
+lemma Stock.gather (hx : Stock x) (h : ∀ i ∈ s, f i ≤ x) : ∑ i ∈ s, f i ≤ x :=
+  Finset.sum_induction _ (· ≤ x) (fun _ _ => hx.combine) hx.pos h

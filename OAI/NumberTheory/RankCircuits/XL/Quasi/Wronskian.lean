@@ -68,13 +68,9 @@ lemma jet_fall (hf : LogQ N f) (hne : f ≠ 0) (z : ℍ) (n : ℕ)
 
 lemma ord_sum_gt {α : Type} (f : α → ℍ → ℂ) (z : ℍ) {m : ℕ∞} (hm : m ≠ ⊤)
     (h : ∀ i, m < ord z (f i)) (s : Finset α) :
-    m < ord z (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa [ord_zero] using (lt_top_iff_ne_top.mpr hm)
-  | insert i s hi ih =>
-      rw [Finset.sum_insert hi]
-      exact (lt_min (h i) ih).trans_le le_ord_add
+    m < ord z (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ (m < ord z ·) (fun _ _ hx hy => (lt_min hx hy).trans_le le_ord_add)
+    (by simpa [ord_zero] using lt_top_iff_ne_top.mpr hm) fun i _ => h i
 
 variable {V : Submodule ℂ (ℍ → ℂ)}
 

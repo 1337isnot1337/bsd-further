@@ -36,10 +36,8 @@ theorem peak {κ : HX.Sig G} {C : HX G κ} [C.FullStock] {X : C.Obj}
 theorem reward_same_sum {I : NSA.Obj} {J : Type*} (s : Finset J)
     {f : I → J → G.R} (h : ∀ j, Reward (fun i => f i j)) :
     Reward (fun i => ∑ j ∈ s, f i j) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; rich
-  | @insert a s e ih => simp only [Finset.sum_insert e]; exact (h a).add ih
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ _ (fun _ _ => .add) (show Reward (fun _ => 0) by rich) fun j _ => h j
 
 theorem penalty_same_sum {I : NSA.Obj} {J : Type*} (s : Finset J)
     {f : I → J → G.R} (h : ∀ j, Penalty (fun i => f i j)) :
