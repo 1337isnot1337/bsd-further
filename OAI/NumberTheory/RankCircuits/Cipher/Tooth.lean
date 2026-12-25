@@ -30,12 +30,8 @@ def keypin (b : Bool) : Grid ℓ := mold ℓ (Pi.single b 1)
 
 theorem keypin_sum (x : Bool → ZMod ℓ) : ∑ b, (x b).val • keypin ℓ b = mold ℓ x := by
   simp only [keypin, ← map_nsmul, ← map_sum]
-  congr 1
-  ext b : 1
-  rw [Finset.sum_apply, Finset.sum_eq_single b]
-  · simp
-  · intro c _ h; simp [h.symm]
-  · simp
+  simp only [← Pi.single_smul', nsmul_one, ZMod.natCast_zmod_val]
+  rw [Finset.univ_sum_single]
 
 end Cipher
 
@@ -73,45 +69,47 @@ include h in
 theorem turnSpan_eq : turnSpan u a j * E.ℓ ^ j = r.side u a.1 := by
   rw [turnSpan, ← pow_add, Nat.sub_add_cancel h.le, side]
 
+/-- Dividing an m-torsion point by a nonzero k gives an (m * k)-torsion point. -/
+private theorem lift_grid {m k n : ℕ} [NeZero k] (e : m * k = n) (x : Grid m) :
+    ∃ y : Grid n, k • (y : Pt) = x := by
+  obtain ⟨p, hp⟩ : ∃ p : Pt, k • p = x :=
+    DivisibleBy.surjective_smul Pt ℕ (NeZero.ne k) x
+  have killed : n • p = 0 := by
+    rw [← e, mul_smul, hp, Grid.val_killed]
+  exact ⟨⟨p, killed⟩, hp⟩
+
 theorem chop_onto (i : r.Level) : Function.Surjective (r.chop u i) := by
-  have c := r.side_cut u i
-  have e : r.cut u i ≠ 0 := right_ne_zero_of_mul (by rw [c]; exact NeZero.ne _)
   intro x
-  let p := DivisibleBy.div (x : Pt) (r.cut u i)
-  have t : r.cut u i • p = x := DivisibleBy.div_cancel _ e
-  have s : u.d • p = 0 := by rw [← c, mul_smul, t, Grid.val_killed]
-  exact ⟨⟨p, s⟩, Subtype.ext t⟩
+  obtain ⟨y, hy⟩ := lift_grid (r.side_cut u i) x
+  exact ⟨y, Subtype.ext hy⟩
 
 include h in
 theorem feed (x : Grid E.ℓ) : ∃ y, scaled u a j (r.chop u a.1 y) = x := by
-  let p := DivisibleBy.div (x : Pt) (E.ℓ ^ j)
-  have t : E.ℓ ^ j • p = x := DivisibleBy.div_cancel _ (NeZero.ne _)
-  have s : r.side u a.1 • p = 0 := by
-    rw [← turnSpan_eq u a j h, mul_smul, t, ← mem_grid]
-    apply grid_mono _ x.property
-    exact dvd_pow_self _ (by omega)
-  obtain ⟨y, hy⟩ := chop_onto u a.1 ⟨p, s⟩
-  exact ⟨y, by rw [hy]; exact t⟩
+  have dvd : E.ℓ ∣ turnSpan u a j := dvd_pow_self _ (Nat.sub_pos_of_lt h).ne'
+  have span : turnSpan u a j * (E.ℓ ^ j * r.cut u a.1) = u.d := by
+    rw [← mul_assoc, turnSpan_eq u a j h, side_cut]
+  obtain ⟨y, hy⟩ := lift_grid span (Grid.inc dvd x)
+  rw [mul_smul, Grid.coe_inc] at hy
+  exact ⟨y, hy⟩
 
 include h in
 theorem cog_cover : Cover (cog u a j) := by
-  apply Cover.of_transitive
-  intro x y
-  obtain ⟨z, t⟩ := feed u a j h (x - y)
+  apply Cover.of_translations
+  intro x
+  obtain ⟨z, t⟩ := feed u a j h x
   let d : r.Letters u := Pi.single a (r.chop u a.1 z)
-  have e : linear u a j d = (x - y : Grid E.ℓ) := by
+  have e : linear u a j d = x := by
     change scaled u a j (d a) = _
     rw [show d a = _ from Pi.single_eq_same .., t]
-  refine ⟨Equiv.addRight (-d), fun v => ?_⟩
-  change _ ↔ tooth E.ℓ (linear u a j (v + -d)) = y
-  rw [← sub_eq_add_neg, map_sub, e, tooth_sub, sub_sub_eq_add_sub, add_comm, add_sub_assoc,
-    add_eq_left, sub_eq_zero, cog]
+  refine ⟨d, fun v => ?_⟩
+  rw [cog, map_sub, e, tooth_sub, cog]
 
 theorem linear_killed {y : r.Letters u} (t : E.ℓ • linear u a j y = 0) {k : ℕ} (w : j < k)
     : linear u a k y = 0 := by
-  change E.ℓ ^ k • (y a : Pt) = _
-  rw [show k = k - (j + 1) + (j + 1) by omega, pow_add, mul_smul, pow_succ', mul_smul,
-    (show E.ℓ • (E.ℓ ^ j • (y a : Pt)) = 0 from t), smul_zero]
+  have killed : (y a : Pt) ∈ grid (E.ℓ ^ (j + 1)) := by
+    rw [mem_grid, pow_succ', mul_smul]
+    exact t
+  exact grid_mono (pow_dvd_pow E.ℓ w) killed
 
 variable (s : r.BitSlot) (w : Fin r.batch)
 include h
