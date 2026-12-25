@@ -37,20 +37,6 @@ def ColAmp (f g : C.Fil γ) (a : W.Col) (b : V.Col) : Prop :=
 /-- Canonical amplification to `b`. -/
 def toCol (f : C.Fil γ) (b : f.gr.Col) : C.Fil γ := f.amp (f.base.colsStack b.I) b.stack b.part
 
-@[simp, wt]
-theorem toCol_base (f : C.Fil γ) (b : f.gr.Col) : (f.toCol b).base = f.base.cols b.I := rfl
-
-@[simp, wt]
-theorem toCol_stack_total (f : C.Fil γ) (b : f.gr.Col) : (f.toCol b).stack.total = b.total := rfl
-
-@[simp]
-theorem toCol_gr (f : C.Fil γ) (b : f.gr.Col) : (f.toCol b).gr = b.total := rfl
-
-@[simp, wt]
-theorem toCol_stack_part (f : C.Fil γ) (b : f.gr.Col) (i : γ)
-    : (f.toCol b).stack.part i = (f.stack.part i).cols b.I :=
-  rfl
-
 open Classical in
 /-- Version of `toCol` without definitional hypothesis. -/
 def toColAt (f : C.Fil γ) (b : V.Col) : C.Fil γ :=

@@ -30,7 +30,7 @@ variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
 variable [Φ.Optimal]
 
 variable
-  {Q : Pack F L} {C : ZSeq G ι → D.C.Ob} [FreeUl U] [Pack.Family F L] [SlideOps F L Φ] [ChartTheory]
+  {Q : Pack F L} {C : ZSeq G ι → D.C.Ob} [FreeUl U] [Pack.Family F L] [SlideOps F L Φ]
   {z : ZSeq G ι} {f : D.G.Arr} {x : D.G.Cut}
 
 lemma plus (a : Bare Φ c P B) (b : Bare Φ c Q C) :

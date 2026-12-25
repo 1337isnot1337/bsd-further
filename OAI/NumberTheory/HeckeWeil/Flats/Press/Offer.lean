@@ -5,7 +5,6 @@ import OAI.Algebra.Order.MultiplicationBounds
 
 /-! Sheets from the stamp form. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

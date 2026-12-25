@@ -145,24 +145,13 @@ variable (c : L.Cloth ι)
 
 omit [W.Strict] in
 @[simp]
-theorem color_pull (f : J ↪ ι) : (c.pull f).color = f.trans c.color := rfl
-omit [W.Strict] in
-@[simp]
 theorem width_pull (f : J ↪ ι) : (c.pull f).width = c.width ∘ f := rfl
 @[simp]
 theorem slot_pull (f : J ↪ ι) (j) : (c.pull f).slot j = c.slot (f j) := rfl
-@[simp]
-theorem shade_pull (f : J ↪ ι) (j) : (c.pull f).shade j = c.shade (f j) := rfl
-omit [W.Strict] in
-@[simp]
-theorem mask_pull (f : J ↪ ι) (j) : (c.pull f).mask j = c.mask (f j) := rfl
 
 /-- Generic fiber at a slot. -/
 abbrev fiber (i : ι) : W.G.Ob := W.η.ob (c.slot i).obj
 abbrev baseOb [Finite ι] : W.G.Ob := W.η.ob c.obj
-
-@[simp]
-theorem fiber_pull (f : J ↪ ι) (j) : (c.pull f).fiber j = c.fiber (f j) := rfl
 
 theorem apart {i j} (h : i ≠ j) : (c.slot i).obj.Apart (c.slot j).obj :=
   tag_apart _ _ (c.color.injective.ne h)

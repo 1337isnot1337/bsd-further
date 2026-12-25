@@ -40,13 +40,6 @@ instance sumLe (s : Finset ι) [LinearOrder K] [IsStrictOrderedRing K]
   surely h i _ := h i
   lift _ {_ _} _ _ h := sum_le_sum h
 
-instance sumLt (s : Finset ι) [LinearOrder K] [IsStrictOrderedRing K]
-    : Ascend (K := K) s.sum (· < ·) where
-  Along p := ∀ i ∈ s, p i
-  Side := s.Nonempty
-  surely h i _ := h i
-  lift n {_ _} _ _ h := sum_lt_sum_of_nonempty n h
-
 theorem Sums.sum
     (S : (κ → K) → K) [Summator S]
     (s : Finset ι)
@@ -93,14 +86,6 @@ instance expectLe (s : Finset ι) [HasMember s] [LinearOrder K] [IsStrictOrdered
   Along p := ∀ i ∈ s, p i
   surely h i _ := h i
   lift _ {_ _} _ _ h := expect_le_expect h
-
-instance expectLt (s : Finset ι) [hs : HasMember s] [LinearOrder K] [IsStrictOrderedRing K]
-    : Ascend (K := K) s.expect (· < ·) where
-  Along p := ∀ i ∈ s, p i
-  surely h i _ := h i
-  lift _ {_ _} _ _ h := by
-    obtain ⟨i, hi⟩ := hs.nonempty
-    exact expect_lt_expect (fun j hj => (h j hj).le) ⟨i, hi, h i hi⟩
 
 theorem Sums.expect
     (S : (κ → K) → K) [Summator S]

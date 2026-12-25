@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Torque.Prism.Stripe
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Prism
 open Assembly Pas NSA ScaleSeq Growth

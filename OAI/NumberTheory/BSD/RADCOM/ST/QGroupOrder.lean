@@ -24,8 +24,6 @@ instance : OrderBot QGroup where
   }
   bot_le G := by rintro _ rfl; exact one_mem G
 
-@[simp] lemma mem_bot {q : ℍ} : q ∈ (⊥ : QGroup) ↔ q = 1 := Iff.rfl
-
 instance : Unique (⊥ : QGroup) where
   default := 1
   uniq x := Subtype.ext x.property

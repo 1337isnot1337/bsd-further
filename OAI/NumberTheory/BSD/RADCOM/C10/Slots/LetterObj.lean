@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Seated
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Unzip
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 
@@ -62,7 +62,7 @@ end Realize.Valid
 end
 
 variable
-  [W.Here] [V.Here] [D.Here] [Pack.Theory.{u}] [FreeUl U]
+  [W.Here] [V.Here] [D.Here] [FreeUl U]
   {F : W.Strong V} {L : Joint U V D} {r : Realize G F L ℍ}
 
 private theorem pack_interchange (P Q R S : Pack F L)

@@ -47,7 +47,6 @@ namespace Archive
 abbrev main (z : Archive) := z.dock.station
 
 instance (z : Archive) : TrialPages z.main.toPlates := z.main.pages
-instance (z : Archive) : PricePage z.main.toPlates := z.main.price_page
 instance (z : Archive) : z.main.C.Compact := z.main.compact
 
 instance : Camp.main.G.Pocket := by

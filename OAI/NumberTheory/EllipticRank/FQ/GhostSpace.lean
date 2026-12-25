@@ -9,7 +9,6 @@ import OAI.NumberTheory.RankCircuits.EC.Extend
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ.Space
 open OAI.NumberTheory.RankCircuits Cardinal
-set_option synthInstance.maxSize 4096
 
 variable {n : ℕ}
 

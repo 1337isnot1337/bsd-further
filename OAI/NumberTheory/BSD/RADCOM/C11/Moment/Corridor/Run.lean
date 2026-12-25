@@ -87,7 +87,7 @@ include h
 
 theorem rk : H.gr.rk = T.rank := by rw [H.rk, h.col, z.hp.count]
 
-theorem ei [GradedEI.{1}] : H.lat.EI (T.rank • (r.s i).e) := by
+theorem ei : H.lat.EI (T.rank • (r.s i).e) := by
   rw [← h.rk]
   have hs :=
     Brace.small h.brace (δ_le _ _) (K_pos k).le (H.test_base _ z.ht.pd.nonneg) (H.test_total T.a)

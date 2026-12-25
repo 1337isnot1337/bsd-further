@@ -10,7 +10,6 @@ price. Deduce a lower bound on the ledger's cost by taking longer and
 longer wires in the axial direction of the shell.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Down
 

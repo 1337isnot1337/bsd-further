@@ -10,12 +10,10 @@ public import OAI.NumberTheory.RankCircuits.Harp.Peep
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits
 
 open Square NSA Growth Igneous Tally
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 namespace Archive

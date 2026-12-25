@@ -26,7 +26,6 @@ open NSA Growth
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-
 abbrev HChamber (n : Type*) := Hy (Chamber n)
 abbrev HPanel (n : Type*) := Hy (Panel n)
 
@@ -114,32 +113,12 @@ namespace HPanel
 @[internal] def logDiag (p : HPanel n) : Hy (n → ℝ) := hmap Panel.logDiag p
 @[internal] def diag (t : ℝˢ) (s : ℝˢ) (x : Hy (n → ℝ)) : HPanel n := hmap₃ Panel.diag t s x
 
-@[simp] theorem a_std (p : Panel n) :
-    a (std p) = std (Panel.a p) := by
-  standardize; rfl
-
-@[simp] theorem b_std (p : Panel n) :
-    b (std p) = std (Panel.b p) := by
-  standardize; rfl
-
 @[simp] theorem c_std (p : Panel n) :
     c (std p) = std (Panel.c p) := by
   standardize; rfl
 
-@[simp] theorem mk_std (t : ℝ) (s : ℝ) (d : SPD n) :
-    mk (std t) (std s) (std d) = std (Panel.mk t s d) := by
-  standardize; rfl
-
 @[simp] theorem dsq_std (p : Panel n) (q : Panel n) :
     dsq (std p) (std q) = std (Panel.dsq p q) := by
-  standardize; rfl
-
-@[simp] theorem chord_std (p : Panel n) (q : Panel n) (t : ℝ) :
-    chord (std p) (std q) (std t) = std (Panel.chord p q t) := by
-  standardize; rfl
-
-@[simp] theorem chamber_std (p : Panel n) (t : ℝ) :
-    chamber (std p) (std t) = std (Panel.chamber p t) := by
   standardize; rfl
 
 @[simp] theorem price_std (p : Panel n) (x : n → ℝ) :
@@ -148,23 +127,6 @@ namespace HPanel
 
 @[simp] theorem flow_std (p : Panel n) (x : n → ℝ) (t : ℝ) :
     flow (std p) (std x) (std t) = std (Panel.flow p x t) := by
-  standardize; rfl
-
-@[simp] theorem swap_std (p : Panel n) :
-    swap (std p) = std (Panel.swap p) := by
-  standardize; rfl
-
-@[simp] theorem Diagonal_std (p : Panel n) :
-    Diagonal (std p) ↔ Panel.Diagonal p := by
-  change _ ↔ Transfer.Use (Panel.Diagonal p)
-  standardize; rfl
-
-@[simp] theorem logDiag_std (p : Panel n) :
-    logDiag (std p) = std (Panel.logDiag p) := by
-  standardize; rfl
-
-@[simp] theorem diag_std (t : ℝ) (s : ℝ) (x : n → ℝ) :
-    diag (std t) (std s) (std x) = std (Panel.diag t s x) := by
   standardize; rfl
 
 end HPanel
@@ -178,34 +140,6 @@ namespace HChamber
 @[internal] def chord (p : HChamber n) (q : HChamber n) (t : ℝˢ) : HChamber n := hmap₃ Chamber.chord p q t
 @[internal] def panel (p : HChamber n) : HPanel n := hmap Chamber.panel p
 @[internal] def theta (p : HChamber n) : ℝˢ := hmap Chamber.theta p
-
-@[simp] theorem row_std (p : Chamber n) :
-    row (std p) = std (Chamber.row p) := by
-  standardize; rfl
-
-@[simp] theorem c_std (p : Chamber n) :
-    c (std p) = std (Chamber.c p) := by
-  standardize; rfl
-
-@[simp] theorem mk_std (r : SPD (Fin 2)) (d : SPD n) :
-    mk (std r) (std d) = std (Chamber.mk r d) := by
-  standardize; rfl
-
-@[simp] theorem dsq_std (p : Chamber n) (q : Chamber n) :
-    dsq (std p) (std q) = std (Chamber.dsq p q) := by
-  standardize; rfl
-
-@[simp] theorem chord_std (p : Chamber n) (q : Chamber n) (t : ℝ) :
-    chord (std p) (std q) (std t) = std (Chamber.chord p q t) := by
-  standardize; rfl
-
-@[simp] theorem panel_std (p : Chamber n) :
-    panel (std p) = std (Chamber.panel p) := by
-  standardize; rfl
-
-@[simp] theorem theta_std (p : Chamber n) :
-    theta (std p) = std (Chamber.theta p) := by
-  standardize; rfl
 
 end HChamber
 
@@ -312,11 +246,6 @@ variable (p q : HPanel n)
 theorem hdist_sq : hdist p q ^ 2 = p.dsq q := by
   standardize; exact Panel.dist_sq ..
 
-@[simp] theorem dsq_self : p.dsq p = 0 := by simp [← hdist_sq]
-
-@[simp] theorem chord_zero : p.chord q 0 = p := by standardize; simp
-@[simp] theorem chord_one : p.chord q 1 = q := by standardize; simp
-
 end HPanel
 
 namespace HChamber
@@ -326,18 +255,6 @@ variable (p q : HChamber n)
 theorem hdist_sq : hdist p q ^ 2 = p.dsq q := by
   standardize; exact Chamber.dist_sq ..
 
-@[simp] theorem dsq_self : p.dsq p = 0 := by simp [← hdist_sq]
-
-@[simp] theorem chord_zero : p.chord q 0 = p := by standardize; simp
-@[simp] theorem chord_one : p.chord q 1 = q := by standardize; simp
-
-end HChamber
-
-namespace HChamber
-
-@[simp] theorem row_zero : (0 : HChamber n).row = 1 := by standardize; rfl
-@[simp] theorem c_zero : (0 : HChamber n).c = 1 := by standardize; rfl
-
 end HChamber
 
 namespace HPanel
@@ -346,7 +263,6 @@ variable (p q : HPanel n)
 
 @[simp] theorem a_zero : (0 : HPanel n).a = 0 := by standardize; rfl
 @[simp] theorem b_zero : (0 : HPanel n).b = 0 := by standardize; rfl
-@[simp] theorem c_zero : (0 : HPanel n).c = 1 := by standardize; rfl
 @[simp] theorem panel_chamber (θ : ℝˢ) : (p.chamber θ).panel = p := by standardize; simp
 @[simp] theorem theta_chamber (θ : ℝˢ) : (p.chamber θ).theta = θ := by
   standardize; simp [Chamber.theta]
@@ -360,13 +276,6 @@ theorem hdist_chamber (θ : ℝˢ) : hdist (p.chamber θ) (q.chamber θ) = hdist
 theorem dsq_flow {x : Hy (n → ℝ)} (hx : x ≠ 0) (s t : ℝˢ) :
     (p.flow x s).dsq (p.flow x t) = 3 * (t-s)^2 := by
   standardize with hx; exact Panel.dsq_flow _ hx _ _
-
-variable (u v : ℝˢ) (x : Hy (n → ℝ))
-
-@[simp] theorem diag_origin : diag 0 0 0 = (0 : HPanel n) := by standardize; simp
-@[simp] theorem diagonal_diag : (diag u v x).Diagonal := by standardize; simp
-@[simp] theorem a_diag : (diag u v x).a = u := by standardize; simp
-@[simp] theorem b_diag : (diag u v x).b = v := by standardize; simp
 
 end HPanel
 end OAI.NumberTheory.RankCircuits

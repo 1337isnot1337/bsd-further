@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.LogPrime
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 open MeasureTheory Function Filter Topology Set
 open scoped Quaternion
 

@@ -48,8 +48,6 @@ lemma left (t : Trip x g y r) (z : G C) :
 lemma right (t : Trip x g y r) (z : G C) :
     Trip (z ⊗ₑ x) ((Gate.refl _).prod g) (z ⊗ₑ y) r := by simpa [Trip] using t
 
-lemma id (x : G A) : Trip x (.refl _) x 0 := exact (Gate.act_refl x)
-
 lemma pay (x : G A) (y : G A) : Trip x (.refl _) y (dist x y) := by
   rw [Trip, Gate.act_refl, dist_comm]
 

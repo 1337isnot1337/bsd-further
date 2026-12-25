@@ -105,12 +105,6 @@ lemma copair_comp_pair (A : X.Mat Z) (B : Y.Mat Z) (C : T.Mat X) (D : T.Mat Y) :
     A.copair B ⊚ₘ C.pair D = A ⊚ₘ C + B ⊚ₘ D :=
   funext fun i => Matrix.fromCols_mul_fromRows (A i) (B i) (C i) (D i)
 
-@[simp] lemma pair_zero_zero : pair (0 : X.Mat Y) (0 : X.Mat Z) = 0 := by
-  ext D (i|i) <;> rfl
-
-@[simp] lemma copair_zero_zero : copair (0 : X.Mat Z) (0 : Y.Mat Z) = 0 := by
-  ext D i (j|j) <;> rfl
-
 /-- Block diagonal. -/
 def both (A : X.Mat Y) (B : Z.Mat T) : (X + Z).Mat (Y + T) := fun D =>
   Matrix.fromBlocks (A D) 0 0 (B D)
@@ -189,10 +183,6 @@ variable {A A' A'' : X.Mat Y}
 @[symm] lemma Same.symm (h : A ≈ₘ A') : A' ≈ₘ A := h.mono fun _ => Eq.symm
 lemma Same.trans (h : A ≈ₘ A') (k : A' ≈ₘ A'') : A ≈ₘ A'' :=
   (h.and k).mono fun _ p => p.1.trans p.2
-
-instance : Trans (Same (X := X) (Y := Y)) Same Same := ⟨Same.trans⟩
-
-lemma Same.trans_eq (h : A ≈ₘ A') (k : A' = A'') : A ≈ₘ A'' := k ▸ h
 
 lemma Same.add {B B' : X.Mat Y} (h : A ≈ₘ A') (k : B ≈ₘ B') :
     A+B ≈ₘ A'+B' :=

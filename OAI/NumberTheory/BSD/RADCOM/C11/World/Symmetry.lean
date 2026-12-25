@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackAmp
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
@@ -99,7 +99,7 @@ end Bundle
 
 section Pack
 
-variable [Pack.Theory.{u}] [FreeUl U]
+variable [FreeUl U]
 variable [W.Here] [V.Here]
 variable [D.Here]
 variable {F : W.Strong V} {L : Joint U V D} {r : Realize G F L P} (h : r.Valid X)

@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Spectral.Series
+import OAI.NumberTheory.RankCircuits.Spanning
 
 @[expose] public section
 
@@ -13,29 +14,20 @@ open EC Finset
 
 /--
 Finite sample interpolator; unlike the optimal RR basis this works
-uniformly in non-positive degree too.
+uniformly in non-positive degree too. A section vanishes as soon as it vanishes at one
+representative of every point of the curve, so finitely many of these evaluations are
+linear coordinates on the finite dimensional space of sections.
 -/
 theorem interpolate (T : Theta) (d : ℤ) (z : Z)
     : ∃ (s : Finset Pt) (b : s → Z → ℂ),
       (∀ i, T.Sec d z (b i)) ∧ ∀ f, T.Sec d z f → ∀ x, f x = ∑ i : s, b i x * f i.val.up := by
-  classical
-  obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq Pt (d.toNat + 1)
-  let e := T.sample d z (fun i : s => i.val.up)
-  have inj : Function.Injective e := by
-    intro f g h
-    refine Subtype.ext ((Theta.space_sec f).ext_finset (Theta.space_sec g) s (by omega) ?_)
-    exact fun p hp => ⟨p.up, pr_up p, congrFun h ⟨p, hp⟩⟩
-  obtain ⟨L, eL⟩ := e.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr inj)
-  let b (i : s) := L (Pi.single i 1)
-  have expansion (f : T.space d z) : f = ∑ i, e f i • b i := by
-    calc
-      _ = L (e f) := (DFunLike.congr_fun eL f).symm
-      _ = _ := by
-        simp only [b, ← map_smul, ← map_sum, ← Pi.single_smul, smul_eq_mul, mul_one,
-          univ_sum_single]
+  let eval (p : Pt) : T.space d z →ₗ[ℂ] ℂ := LinearMap.proj p.up ∘ₗ (T.space d z).subtype
+  have sep (f : T.space d z) (h : ∀ p, eval p f = 0) : f = 0 :=
+    Subtype.ext (funext fun x => ((Theta.space_sec f).per.zero_iff (pr_up (pr x))).mp (h (pr x)))
+  obtain ⟨s, b, expansion⟩ := finite_coordinates eval sep
   refine ⟨s, fun i => (b i).val, fun _ => Theta.space_sec _, fun f hf x => ?_⟩
-  have := congrArg (fun g : T.space d z => g.val x) (expansion ⟨f, hf⟩)
-  simpa [Submodule.coe_sum, Finset.sum_apply, e, Theta.sample_apply, mul_comm] using this
+  have := congrArg (fun g : T.space d z => g.val x) (expansion ⟨f, hf⟩).symm
+  simpa [Submodule.coe_sum, Finset.sum_apply, eval, mul_comm] using this
 
 variable {X ι : Type*} {T : Theta}
 

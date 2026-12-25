@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Right
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Right
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.RightProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Witness
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Boost
@@ -40,7 +40,7 @@ variable {S : D.C.Ob} {ρ : ℝ} {P : Profile G}
 local notation "ℓ" => p.loom Φ c S ρ P
 variable {A : Part L} {B : ZSeq G ι → D.C.Ob} {X : D.C.Ob}
 variable {s : Slide (Strong.id W) L G} {t : ι → W.C.Slice} {j : L.BLink}
-variable [FreeUl U] [D.Here] [Pack.Theory.{u}]
+variable [FreeUl U] [D.Here]
 variable [Φ.Optimal]
 variable {N : Part L} (hp : p.Valid Φ c S ρ P)
 include hp

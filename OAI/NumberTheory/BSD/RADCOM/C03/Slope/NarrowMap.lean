@@ -40,8 +40,6 @@ instance : (ι).PP where
 theorem narrowIncl_ob (X : (D).Ob) : (ι).ob X = X.widen := rfl
 @[simp]
 theorem narrowIncl_arr (f : (D).Arr) : (ι).arr f = f.widen := rfl
-@[simp]
-theorem narrowIncl_cut (U : (D).Cut) : (ι).cut U = U.widen := rfl
 
 instance : (ι).StrictAdd where
   zero := rfl

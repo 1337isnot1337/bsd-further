@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Lattice
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
@@ -80,7 +80,7 @@ public theorem seat
     exact hp.epi (lift (width hv)) (lift (width hw)) (wire hv hw ht') (wire hv hw hs) e (arr ht')
       (arr hs)
 
-public theorem seatNeutral [D.Here] [FreeUl U] [Pack.Theory.{u}] (h : Anchor x K A)
+public theorem seatNeutral [D.Here] [FreeUl U] (h : Anchor x K A)
     : ∃ J : Pen T D.C,
       Unary x J ∧ J.obj = (fun u => (A u).tgt)
         ∧ ∀ {u v : HMat ℕ},

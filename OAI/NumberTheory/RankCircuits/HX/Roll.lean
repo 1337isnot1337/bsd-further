@@ -57,7 +57,6 @@ def roll (x : C.Pin s A) (t : G.R) : C.Pin s A := Rolls.run x t
 variable (x y : C.Pin s A)
 
 theorem roll_nonpos (h : t ≤ 0) : x.roll t = x := Rolls.run_nonpos _ _ h
-@[simp] theorem roll_zero : x.roll 0 = x := x.roll_nonpos le_rfl
 
 theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
     (x.roll t).roll u = x.roll (t+u) := Rolls.run_run _ _ _ ht hu
@@ -99,7 +98,6 @@ theorem roll_mem (U : C.Zone A) (t : G.R) (h : x ∈ₕ U) : x.roll t ∈ₕ U :
 @[simp] theorem mem_rollPre :
     x ∈ₕ U.rollPre t V ↔ x ∈ₕ U ∧ x.roll t ∈ₕ V := Rolls.mem_pull ..
 
-
 theorem dim_rollPre (U : C.Zone A) (t : G.R) (V : C.Zone A) :
     (U.rollPre t V).dim = U.dim - (U.roll t).leak V := Rolls.dim_pull ..
 
@@ -123,13 +121,10 @@ def roll (x : X.El s) (t : G.R) : X.El s :=
 @[simp] theorem view_roll (p : C.Pin s X.wire) (hp : p ∈ₕ X.num) (t : G.R) :
     (X.view p hp).roll t = X.view (p.roll t) (X.num.roll_mem t hp) := rfl
 
-
 variable (x y : X.El s)
 
 theorem roll_nonpos (h : t ≤ 0) : x.roll t = x := by
   induction x using El.ind; simp [Pin.roll_nonpos _ h]
-
-@[simp] theorem roll_zero : x.roll 0 = x := x.roll_nonpos le_rfl
 
 theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
     (x.roll t).roll u = x.roll (t+u) := by
@@ -138,8 +133,6 @@ theorem roll_roll (ht : 0 ≤ t) (hu : 0 ≤ u) :
 variable (t)
 @[simp] theorem add_roll : (x+y).roll t = x.roll t + y.roll t := by
   induction x using El.ind; induction y using El.ind; simp
-@[simp] theorem zero_roll : (0 : X.El s).roll t = 0 := by
-  simpa using add_roll (x := (0 : X.El s)) (y := 0) t
 @[simp] theorem neg_roll : (-x).roll t = -(x.roll t) := by induction x using El.ind; simp
 @[simp] theorem sub_roll : (x-y).roll t = x.roll t - y.roll t := by simp [sub_eq_add_neg]
 
@@ -178,7 +171,6 @@ theorem roll_mem_roll (U : X.Sub) (t : G.R) (h : x ∈ₕ U) :
   rw [El.view_roll,view_mem]
   exact (show U.zone.roll t ≤ (U.roll t).zone from le_sup_left)
     (U.zone.roll_mem_roll t k)
-
 
 @[hx_mem] theorem mem_roll :
     x ∈ₕ U.roll t ↔ ∃ y ∈ₕ U, y.roll t = x := by

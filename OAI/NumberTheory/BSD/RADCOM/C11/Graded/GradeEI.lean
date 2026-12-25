@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Degree
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.EmbedTransfer
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.TransferEI
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
+import OAI.NumberTheory.BSD.RADCOM.C05.EI.GradedProof
 
 /-!
 # EI transfer across grading
@@ -14,7 +15,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
 * `Deg.ei_gradeFil_shift`: shifted EI if unshifted EI holds.
 * `Deg.ei_gradeFil_center`: centering special case.
 
-Uses the `GradedEI` service by transporting through `Fil.Chain.embed`.
+Transports `Deg.ineq_grade` and `Deg.ei_wprod_shift` through `Fil.Chain.embed`.
 -/
 
 noncomputable section
@@ -46,14 +47,14 @@ section grade_shift
 variable {L : Type 1} [RankLat L] {c : FChain L} {d : Deg L (Form v)} {e : Euler v}
 
 private theorem grade_ei_shift
-    [GradedEI.{1}] (hd : d.Law) (hr : d.ChainReg c) (h : (d.grade c).EI e) (s : c.ι → Form v)
+    (hd : d.Law) (hr : d.ChainReg c) (h : (d.grade c).EI e) (s : c.ι → Form v)
     : ((d.grade c).plus (fun W => ∑ i, len (W i) • s i)).EI
       (e
         + ∑ i, c.mass i •
           ((d.means c i + s i).Q (d.means c i + s i) - (d.means c i).Q (d.means c i))) := by
   rw [grade_plus_eq_wprod]
   have h' i : (d.layerD c i).EBase := ⟨hd.interval (hr.lo i), hr.hi i⟩
-  have z := GradedEI.shift h' h s
+  have z := ei_wprod_shift h' h s
   unfold shiftEuler shiftIncrement at z
   simp only [one_smul] at z
   exact z
@@ -71,8 +72,6 @@ public theorem eBase_gradeFil_zero
   apply ((gradeFil_transfer_zero hf d).congr (Same.refl _) (hg.symm.comap _)).eBase.mpr
   exact ⟨hd.grade ((filters_iff ..).mp hr), hr.hi⟩
 
-variable [GradedEI.{1}]
-
 public theorem ineq_gradeFil
     (hf : f.Chain) (hd : (d ↾ₗ f.base).EBase) (he : (d ↾ₗ f.base).Ineq e) (hr : d.Filters f)
     (hg : g.Same (d.gradeFil f 0))
@@ -80,7 +79,7 @@ public theorem ineq_gradeFil
   have z := ((gradeFil_transfer_zero hf d).congr (Same.refl _) (hg.symm.comap _)).ineq e
   rw [one_smul] at z
   intro ι inst q hq
-  exact Iff.mpr z (GradedEI.grade hd he ((filters_iff ..).mp hr)) hq
+  exact Iff.mpr z (ineq_grade hd ((filters_iff ..).mp hr) he) hq
 
 public theorem ei_gradeFil
     {X : Form v}

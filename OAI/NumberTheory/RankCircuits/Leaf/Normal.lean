@@ -70,40 +70,62 @@ theorem tail_add : tail (σ + τ) (a + b) ≤ tail σ a + tail τ b := by
   rw [Real.norm_of_nonneg (le_max_right ..)]
   exact hinge_add ..
 
+/-- Two complementary Gaussian tails recover the second moment. -/
+theorem tail_sum : tail σ a ^ 2 + tail σ (-a) ^ 2 = σ ^ 2 + a ^ 2 := by
+  -- Reflect the Gaussian so that both hinges use the same score.
+  have reflect : tail σ (-a) ^ 2 = tail (-σ) (-a) ^ 2 := by
+    rw [tail_sq, tail_sq]
+    conv_lhs =>
+      rw [← show Measure.map (fun x => -x) μ = μ by rw [gaussianReal_map_neg, neg_zero]]
+    rw [integral_map (by fun_prop) (by fun_prop)]
+    simp
+  rw [reflect, tail_sq, tail_sq,
+    ← integral_add (hinge_mem ..).integrable_sq (hinge_mem ..).integrable_sq]
+  have parts (x : ℝ) :
+      max (σ * x + a) 0 ^ 2 + max (-σ * x + -a) 0 ^ 2 = (σ * x + a) ^ 2 := by
+    rw [neg_mul, ← neg_add]
+    rcases le_total (σ * x + a) 0 with h | h
+    · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h), neg_sq]
+      simp
+    · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h)]
+      simp
+  simp_rw [parts]
+  have m := x_mem.const_mul σ
+  have i := m.integrable (by norm_num)
+  have v := variance_eq_sub (show MemLp (fun x => σ * x + a) 2 μ from m.add (memLp_const a))
+  rw [integral_add i (integrable_const a), integral_const_mul, integral_id_gaussianReal,
+    variance_add_const i.aestronglyMeasurable, variance_const_mul, variance_fun_id_gaussianReal] at v
+  simpa using (eq_sub_iff_add_eq.mp v).symm
+
 theorem tail_le : tail σ a ≤ |σ| + |a| := by
-  have e : tail σ 0 ≤ |σ| := by
-    apply le_of_sq_le_sq _ (abs_nonneg _)
-    rw [tail_sq, sq_abs]
-    have m : ∫ x, x^2 ∂μ = 1 := by
-      have h := variance_fun_id_gaussianReal («μ» := 0) (v := 1)
-      rw [variance_eq_integral (by fun_prop), integral_id_gaussianReal] at h
-      simpa using h
-    conv_rhs => rw [← mul_one (σ^2), ← m, ← integral_const_mul]
-    refine integral_mono (hinge_mem ..).integrable_sq (x_mem.integrable_sq.const_mul _) fun x => ?_
-    dsimp
-    rw [add_zero, ← mul_pow]
-    cases max_choice (σ * x) 0 <;> simp [*, sq_nonneg]
-  apply le_trans _ (add_le_add e (max_le (le_abs_self _) (abs_nonneg _)))
-  rw [← tail_zero]
-  simpa using tail_add σ 0 0 a
+  apply le_of_sq_le_sq _ (by positivity)
+  calc
+    _ ≤ tail σ a ^ 2 + tail σ (-a) ^ 2 := le_add_of_nonneg_right (sq_nonneg _)
+    _ = σ ^ 2 + a ^ 2 := tail_sum σ a
+    _ ≤ (|σ| + |a|) ^ 2 := by
+      rw [add_sq, sq_abs, sq_abs]
+      exact add_le_add (le_add_of_nonneg_right (by positivity)) le_rfl
 
 theorem owe_le : owe σ a ≤ |σ| + |a| := (owe_le_tail ..).trans (tail_le ..)
 
-theorem tail_lip : |tail σ a - tail τ b| ≤ |σ-τ| + |a-b| := by
-  refine abs_sub_le_iff.mpr
-    ⟨(sub_le_iff_le_add.mpr (by simpa using tail_add (σ - τ) (a - b) τ b)).trans (tail_le ..), ?_⟩
-  rw [abs_sub_comm σ, abs_sub_comm a]
-  exact (sub_le_iff_le_add.mpr (by simpa using tail_add (τ - σ) (b - a) σ a)).trans (tail_le ..)
+private theorem profile_lip (f : ℝ → ℝ → ℝ)
+    (subadd : ∀ s x t y, f (s + t) (x + y) ≤ f s x + f t y)
+    (bound : ∀ s x, f s x ≤ |s| + |x|) :
+    |f σ a - f τ b| ≤ |σ - τ| + |a - b| := by
+  have step (s x t y : ℝ) : f s x - f t y ≤ |s - t| + |x - y| := by
+    apply le_trans _ (bound (s - t) (x - y))
+    simpa [sub_le_iff_le_add] using subadd (s - t) (x - y) t y
+  apply abs_sub_le_iff.mpr
+  exact ⟨step σ a τ b, by simpa [abs_sub_comm τ σ, abs_sub_comm b a] using step τ b σ a⟩
+
+theorem tail_lip : |tail σ a - tail τ b| ≤ |σ-τ| + |a-b| :=
+  profile_lip σ a τ b tail tail_add tail_le
 
 theorem tail_mono {a b : ℝ} (h : a ≤ b) : tail σ a ≤ tail σ b := by
   simpa [tail_zero, h] using tail_add 0 (a - b) σ b
 
-theorem owe_lip : |owe σ a - owe τ b| ≤ |σ-τ| + |a-b| := by
-  rw [abs_sub_le_iff]
-  constructor
-  · exact (sub_le_iff_le_add.mpr (by simpa using owe_add (σ - τ) (a - b) τ b)).trans (owe_le ..)
-  · rw [abs_sub_comm σ, abs_sub_comm a]
-    exact (sub_le_iff_le_add.mpr (by simpa using owe_add (τ - σ) (b - a) σ a)).trans (owe_le ..)
+theorem owe_lip : |owe σ a - owe τ b| ≤ |σ-τ| + |a-b| :=
+  profile_lip σ a τ b owe owe_add owe_le
 
 theorem owe_mono {a b : ℝ} (h : a ≤ b) : owe σ a ≤ owe σ b := by
   simpa [owe_zero, h] using owe_add 0 (a - b) σ b

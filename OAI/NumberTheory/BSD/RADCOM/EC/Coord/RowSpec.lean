@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Error
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowCut
 
 public section
-set_option autoImplicit false
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve

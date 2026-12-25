@@ -188,11 +188,6 @@ theorem cont_proj (R : Room) : Continuous R.proj := R.lip_proj.continuous
 theorem cont_embed (R : Room) : Continuous R.embed := R.lip_embed.continuous
 
 @[fun_prop]
-theorem cont_dot (R : Room) : Continuous (fun x : R.F × R.F => x.1 ⬝ x.2) := by
-  simp only [formula, ← dist_zero]
-  fun_prop
-
-@[fun_prop]
 theorem cont_off (R : Room) : Continuous R.off := by unfold off; fun_prop
 
 @[fun_prop]
@@ -307,8 +302,6 @@ theorem p_scale {t : ℝ} (ht : 0 ≤ t) (v : A.U) : A.p h (t • v) = (A.room h
 theorem lip_p : LipschitzWith 1 (A.p h) :=
   LipschitzWith.of_dist_le_mul fun _ _ => by rw [NNReal.coe_one, one_mul]; exact Valid.dist_p ..
 
-@[fun_prop]
-theorem cont_p : Continuous (A.p h) := (A.lip_p h).continuous
 @[fun_prop]
 theorem ple_p : Pleasant (A.p h) := .of_lipschitz (A.lip_p h)
 

@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Breath
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 open NumberField
 open scoped Classical

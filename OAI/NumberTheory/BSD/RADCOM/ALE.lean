@@ -42,12 +42,6 @@ theorem trans (hfg : f ≤ᵃ[l] g) (hgh : g ≤ᵃ[l] h) : f ≤ᵃ[l] h := by
   filter_upwards [hfg _ (half_pos hε), hgh _ (half_pos hε)] with x hx hx'
   exact hx.trans (by grw [hx', add_assoc, add_halves])
 
-instance : Trans (ALE l) (ALE l) (ALE l) := ⟨trans⟩
-instance : Trans (ALE l) (EventuallyLE l) (ALE l) := ⟨fun h k => h.trans (of_eventually k)⟩
-instance : Trans (EventuallyLE l) (ALE l) (ALE l) := ⟨fun h k => (of_eventually h).trans k⟩
-instance : Trans (EventuallyEq l) (ALE l) (ALE l) := ⟨fun h k => (of_eventually h.le).trans k⟩
-instance : Trans (ALE l) (EventuallyEq l) (ALE l) := ⟨fun h k => h.trans (of_eventually k.le)⟩
-
 theorem const (hab : a ≤ b) : (fun _ => a) ≤ᵃ[l] (fun _ => b) := of_forall fun _ => hab
 
 theorem le_const [l.NeBot] (hab : (fun _ => a) ≤ᵃ[l] (fun _ => b)) : a ≤ b :=
@@ -75,12 +69,6 @@ theorem mono_sub (hfg : f ≤ᵃ[l] g) (hle : ∀ᶠ x in l, h x - k x ≤ f x -
 
 theorem mono_sub' (hfg : f ≤ᵃ[l] g) (hle : ∀ x, h x - k x ≤ f x - g x) : h ≤ᵃ[l] k :=
   hfg.mono_sub (.of_forall hle)
-
-theorem congr (hfg : f ≤ᵃ[l] g) (hf : f =ᶠ[l] h) (hg : g =ᶠ[l] k) : h ≤ᵃ[l] k :=
-  calc
-    h =ᶠ[l] f := hf.symm
-    _ ≤ᵃ[l] g := hfg
-    _ =ᶠ[l] k := hg
 
 theorem neg (hfg : f ≤ᵃ[l] g) : (fun x => -g x) ≤ᵃ[l] (fun x => -f x) :=
   hfg.mono_sub' fun _ => le_of_eq (neg_sub_neg _ _)

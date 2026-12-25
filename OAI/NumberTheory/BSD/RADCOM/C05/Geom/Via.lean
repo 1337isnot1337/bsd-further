@@ -184,23 +184,4 @@ theorem Via.dist_map_le (h : Via 1 f F) (x y : U.Flag) : dist (F x) (F y) ≤ di
 theorem ViaEmbed.dist_map (h : ViaEmbed 1 f F) (x y : U.Flag) : dist (F x) (F y) = dist x y :=
   (sq_eq_sq₀ dist_nonneg dist_nonneg).mp ((h.dist_map_sq x y).trans (one_mul _))
 
-variable {E : Sheet} [E.Length] [E.Complete] {W : E.Cut}
-variable {d : ℝ} {g : D.Cut → E.Cut} {G : V.Flag → W.Flag}
-
-theorem Via.comp (hg : Via d g G) (hf : Via c f F) : Via (d * c) (g ∘ f) (G ∘ F) where
-  nonneg := mul_nonneg hg.nonneg hf.nonneg
-  bot := (congrArg g hf.bot).trans hg.bot
-  top := (congrArg g hf.top).trans hg.top
-  gap_f a b := by
-    rw [mul_assoc]
-    exact (hg.gap_f (hf.le a) (hf.le b)).trans (mul_le_mul_of_nonneg_left (hf.gap_f a b) hg.nonneg)
-  eq x :=
-    Eq.symm (Cut.ofCuts_eq fun t => by
-      rw [Function.comp_apply, Function.comp_apply, hg.cut, hf.cut])
-
-theorem ViaGrade.comp (hg : ViaGrade d g G) (hf : ViaGrade c f F)
-    : ViaGrade (d * c) (g ∘ f) (G ∘ F) where
-  toVia := hg.toVia.comp hf.toVia
-  len_f a := by rw [Function.comp_apply, hg.len_f (hf.le a), hf.len_f a, mul_assoc]
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet

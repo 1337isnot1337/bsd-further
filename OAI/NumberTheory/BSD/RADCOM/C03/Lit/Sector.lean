@@ -89,8 +89,6 @@ instance [NumberField K] : Nonempty (AV K r) := (inferInstance : Nonempty (Emb K
 
 def Emb.restr (σ : Emb KB r) (F : NF) : Emb F r := σ.comp (algebraMap _ _)
 
-@[simp] lemma Emb.restr_apply (σ : Emb KB r) (x : F) : σ.restr F x = σ x := rfl
-
 lemma Emb.restr_surjective (F : NF) : Function.Surjective (fun σ : Emb KB r => σ.restr F) := by
   intro τ
   let := τ.toAlgebra
@@ -120,9 +118,6 @@ instance : Nonempty (Abs r) := (inferInstance : Nonempty (Sector ⊥ r)).map lif
   rw [← abs_restr, restr_lift]
 
 def down (s : Sector G r) (h : F ≤ G) : Sector F r := s.comp (NF.incl h).toRingHom
-
-@[simp] lemma abs_down (s : Sector G r) (h : F ≤ G) (x : F) :
-    (s.down h).abs x = s.abs (NF.incl h x) := rfl
 
 @[simp] lemma down_restr (v : Abs r) (h : F ≤ G) :
     (v.restr G).down h = v.restr F := rfl

@@ -22,7 +22,6 @@ including gauge isometry.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
 open CategoryTheory AG AG.Space
-set_option autoImplicit false
 
 variable {E : Curve} (n : ℕ)
 

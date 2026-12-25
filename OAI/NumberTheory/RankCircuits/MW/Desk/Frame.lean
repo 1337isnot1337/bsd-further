@@ -11,8 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.MW
 
 open NSA Growth HX HX.Obj Square Square.Curve
-set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 set_option linter.unusedSectionVars false
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G κH} [C.Compact]
@@ -76,8 +74,6 @@ def product : D.Label (X ×ₕ Y) :=
       exact ⟨(A.frame.symm x.fst).pair (B.frame.symm x.snd),by simp⟩⟩⟩
 
 @[legal] theorem legal_product : Legal (fun {X Y} => @product G _ C _ H t W X Y D) := by unfold product; legal
-
-@[simp] theorem product_a : (A.product B).a = (A.a ×ᵥ B.a) := rfl
 
 @[simp] theorem product_frame_apply {s} (x : (X ×ₕ Y).El s) :
     (A.product B).frame x = (A.frame x.fst).pair (B.frame x.snd) :=

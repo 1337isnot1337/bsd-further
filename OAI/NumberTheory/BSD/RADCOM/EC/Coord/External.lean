@@ -19,7 +19,6 @@ this avoids needing a Künneth theorem here.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frame

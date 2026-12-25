@@ -9,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Correction.Curve
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Correction
 
 open Growth NSA Tally HX
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open Square Square.Curve
 open HX.Obj
@@ -57,10 +54,6 @@ instance : AllLegal (Wheel P) := ⟨fun w => w.legal₀⟩
   legal_intro I A hA w hw
   exact hw
 
-@[legal] theorem legal_mk : Legal (@mk G _ H t q) := by
-  legal_intro I A hA w hw l hl e he
-  exact hw
-
 variable (w : Wheel P)
 
 def orbit (A : P.total.Sub) (i : q.samples) : P.total.Sub := (w.turn i).hom.image A
@@ -70,7 +63,6 @@ def price (A : P.total.Sub) := penalty q.c (w.orbit A)
 def cost (A M : P.total.Sub) := expected q.c (w.orbit A) M
 
 @[legal] theorem legal_orbit : Legal (@orbit G _ H t q) := by unfold orbit; legal
-@[legal] theorem legal_price : Legal (@price G _ H t q) := by unfold price; legal
 @[legal] theorem legal_cost : Legal (@cost G _ H t q) := by unfold cost; legal
 
 variable (A B M N : P.total.Sub)

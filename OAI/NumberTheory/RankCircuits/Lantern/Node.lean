@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Harp.Sound
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Archive
 open NSA Growth ScaleSeq Igneous Square Ramp Tunnel Arena.Pt

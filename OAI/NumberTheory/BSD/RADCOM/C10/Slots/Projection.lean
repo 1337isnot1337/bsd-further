@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Film
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shine
@@ -29,7 +29,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag OAI.NumberTheory.HeckeWeil.AR Cfg
 
-variable [Coh.ChartTheory] {ι : Type} [Fintype ι]
+variable {ι : Type} [Fintype ι]
 
 namespace StackPay
 
@@ -81,9 +81,8 @@ variable {κ : Type} [UPTheory] {U : Ultrafilter κ}
     {ext : Φ.Link → Pack F L} {N : Rig F L ρ}
     {Ω : Samples} {g : Prog s Ω} {t : Telescope g.geo} {C : Type} [Fintype C]
 
-variable [FreeUl U] [Pack.Theory.{0}]
+variable [FreeUl U]
 
-omit [Coh.ChartTheory] in
 /-- Echelon pieces are external. Use a total auxiliary external
 link to pull back along the whole stack. -/
 theorem pieces (lens : Lens ext N)
@@ -123,7 +122,6 @@ namespace Panel
 variable {lens : Lens ext N} {y : Φ.Link} {z : Magazine g C y} {b : Row G F L Φ g}
     (pnl : Panel lens t b z)
 
-omit [Coh.ChartTheory] in
 theorem exterior :
     Pack.Stable pnl.stack (ext ∘ (fun i => (pnl.pix i).e * z.link))
       (b.r.letterPack (C := C) 0 (ext y)) :=
@@ -132,13 +130,13 @@ theorem exterior :
 
 def cuts (T : g.Tpl C y.src) := fun i => (pnl.pix i).yield z.link T
 
-omit [Coh.ChartTheory] [FreeUl U] [Pack.Theory] [Fintype ι] [D.Here] in
+omit [FreeUl U] [Fintype ι] [D.Here] in
 theorem cut_eval (p : Pens ι (g.Tpl C y.src)) :
     p.map (b.eval.atWord C y) = (p.map pnl.cuts).map pnl.stack.box := by
   rw [Pens.map_map]
   exact congrArg _ (funext pnl.eval)
 
-omit [Coh.ChartTheory] [FreeUl U] [Pack.Theory] [D.Here] in
+omit [FreeUl U] [D.Here] in
 theorem avg (f : (C → Ω) → ℝ) :
     (b.quad.pi C).avg f =
       ∑ i, (pnl.pix i).mass (g.wt C) * f (pnl.pix i).sample :=
@@ -146,7 +144,6 @@ theorem avg (f : (C → Ω) → ℝ) :
 
 include pnl
 
-omit [Coh.ChartTheory] in
 theorem length [Φ.LengthPreserving] [s.PPRank] (T : g.Tpl C y.src) :
     len (b.eval.atWord C y T) = (b.quad.pi C).avg ((g.allStage C y.src).runρ T) := by
   have hh i : (pnl.pix i).yield z.link T ≤ (pnl.stack.part i).full := by
@@ -156,14 +153,13 @@ theorem length [Φ.LengthPreserving] [s.PPRank] (T : g.Tpl C y.src) :
   rw [pnl.eval, pnl.stack.len_box hh, pnl.avg]
   exact Finset.sum_congr rfl fun i _ => (pnl.lit i).yield_len z.link (g.wt_pos C) T
 
-omit [Coh.ChartTheory] in
 theorem price {x : QCol C} {T} {f : (C → Ω) → ℝ}
     (h : ∀ ω, (g.allStage C y.src).hit x T ω (f ω)) :
     (b.r.letterPack (allH x) (ext y)).Price (b.eval.atWord C y T) ((b.quad.pi C).avg f) := by
   rw [pnl.eval, pnl.avg]
   exact (pnl.packed (allH x)).price_box fun i => (pnl.lit i).yield_price z.link (g.wt_pos C) (h _)
 
-omit [FreeUl U] [Pack.Theory] in
+omit [FreeUl U] in
 theorem pressure (c : C → Cfg G κ) {p : Pens ι (g.Tpl C y.src)} (hp : p.Nonneg) (w) :
     (b.δ ext c y).P (p.map (b.eval.atWord C y)) w =
       (b.quad.pi C).avg ((g.allStage C y.src).runW (probe U c) p w) := by

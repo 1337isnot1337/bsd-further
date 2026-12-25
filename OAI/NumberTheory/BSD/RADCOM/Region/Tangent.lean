@@ -62,18 +62,6 @@ theorem TLe.pull_le (h : C.TLe W Z) {X : QMat ι κ} (hx : C.mat * X = 0) : W.pu
 theorem TEq.pull_eq (h : C.TEq W Z) {X : QMat ι κ} (hx : C.mat * X = 0) : W.pull X = Z.pull X :=
   le_antisymm (h.tle.pull_le hx) (h.symm.tle.pull_le hx)
 
-theorem TLe.pull (h : C.TLe W Z) (hc : 0 ≤ C) (X : QMat ι κ)
-    : (C.pull X).TLe (W.pull X) (Z.pull X) := by
-  intro x hx
-  rw [pull_quad, pull_quad]
-  apply h
-  rw [← QMat.mul_assoc]
-  exact (QMat.rowSpace_eq_iff.mp (rowSpace_pull hc X)).2.mul_eq_zero hx
-
-theorem TEq.pull (h : C.TEq W Z) (hc : 0 ≤ C) (X : QMat ι κ)
-    : (C.pull X).TEq (W.pull X) (Z.pull X) :=
-  (h.tle.pull hc X).antisymm (h.symm.tle.pull hc X)
-
 theorem pull_eq_support (hw : W.mat.RowLE I.mat) {X Y : QMat ι κ} (he : I.mat * X = I.mat * Y)
     : W.pull X = W.pull Y :=
   pull_eq_of_mul_eq (hw.mul_eq he)

@@ -148,9 +148,6 @@ theorem prod_mk (f : c.Ω → A) (g : c'.Ω → B)
   rfl
 
 @[simp]
-theorem push_point (a : A) (g : A → B) : (point a : Deck F A).push g = point (g a) := rfl
-
-@[simp]
 theorem push_id : x.push id = x := by induction x using induction; rfl
 @[simp]
 theorem push_const (b : B) : x.push (fun _ ↦ b) = point b := by
@@ -183,9 +180,6 @@ theorem prod_comm : x.prod y = (y.prod x).push Prod.swap := by
 
 @[simp]
 theorem retime_point (a : A) (h) : (point a : Deck F A).retime h = point a := mk_const _ _ _
-
-@[simp]
-theorem retime_id : x.retime id = x := by induction x using induction; rfl
 
 @[simp]
 theorem retime_retime (g h) : (x.retime g).retime h = x.retime (h ∘ g) := by
@@ -226,20 +220,6 @@ theorem support_finite : x.support.Finite := by
 theorem support_nonempty : x.support.Nonempty := by
   induction x using induction
   exact Set.range_nonempty _
-
-@[simp]
-theorem support_push (f : A → B) : (x.push f).support = f '' x.support := by
-  induction x using induction; simp [push_mk, Set.range_comp]
-
-@[simp]
-theorem support_prod : (x.prod y).support = x.support ×ˢ y.support := by
-  induction x using induction
-  induction y using induction
-  rw [prod_mk, support_mk, support_mk, support_mk]
-  exact Set.range_prodMap
-
-@[simp]
-theorem support_retime (h) : (x.retime h).support = x.support := by induction x using induction; rfl
 
 theorem push_congr {f g : A → B} (h : x.support.EqOn f g) : x.push f = x.push g := by
   induction x using induction
@@ -349,12 +329,6 @@ def flip : Deck F A := x.map (- AddMonoidHom.id _)
 
 theorem map_opposite (f : A →+ B) : x.map (-f) = (x.map f).flip := by
   rw [flip, map_map]
-  rfl
-
-open scoped Pointwise in
-@[simp]
-theorem support_add (x y : Deck F A) : (x + y).support = x.support + y.support := by
-  rw [add_def, support_push, support_prod, Set.image_prod]
   rfl
 
 end Deck

@@ -21,8 +21,6 @@ variable {q : Script K} {u : α → q.A} {c s t : ℝ}
 def base (x : XCfg S K α) : Config S K α := ⟨x.records,x.sensors,0⟩
 
 @[simp]
-theorem base_records : x.base.records = x.records := rfl
-@[simp]
 theorem base_sensors : x.base.sensors = x.sensors := rfl
 @[simp]
 theorem base_zero : (0 : XCfg S K α).base = 0 := rfl
@@ -30,10 +28,6 @@ theorem base_zero : (0 : XCfg S K α).base = 0 := rfl
 theorem base_add : (x + y).base = x.base + y.base := rfl
 @[simp]
 theorem base_pull (g : β → α) : (pull g x).base = Config.pull g x.base := rfl
-@[simp]
-theorem base_scale (d) : (scale d x).base = Config.scale d x.base := rfl
-@[simp]
-theorem base_shift (d) : (shift d x).base = Config.shift d x.base := rfl
 @[simp]
 theorem base_record : (record (K := K) p f).base = Config.record p f := rfl
 @[simp]

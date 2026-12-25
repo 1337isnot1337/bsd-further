@@ -88,7 +88,6 @@ theorem exists_inc {U : X.Sub} {x : X.El s} (h : x ∈ₕ U) :
   obtain ⟨p,hp,rfl⟩ := h
   exact ⟨_, inc_view U p hp⟩
 
-
 @[simp] theorem inc_range : U.inc.range = U := by
   ext x
   rw [Hom.mem_range]
@@ -152,7 +151,6 @@ def quoMap (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) (h : f.image U ≤ V) :
 @[legal] theorem legal_corestrict : Legal (@corestrict G kx C) := by unfold corestrict; legal
 @[legal] theorem legal_subMap : Legal (@subMap G kx C) := by unfold subMap; legal
 @[legal] theorem legal_desc : Legal (@desc G kx C) := by unfold desc; legal
-@[legal] theorem legal_quoMap : Legal (@quoMap G kx C) := by unfold quoMap; legal
 
 variable (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub)
 

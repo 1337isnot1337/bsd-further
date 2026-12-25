@@ -69,8 +69,6 @@ variable
 
 @[simp]
 theorem slice_cone : (cone t).slice i d = cone (t.slice i d) := rfl
-@[simp]
-theorem slice_box : (box B).slice i d = box B := rfl
 
 theorem Valid.slice (he : e.Valid B s) (i : ℕ) (hd : Continuous d)
     : (e.slice i d).Valid B (s.erase i) := by

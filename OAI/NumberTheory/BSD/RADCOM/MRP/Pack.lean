@@ -33,9 +33,6 @@ structure Live [C.Length] (P : Pack C I J) : Prop where
   l (i : I) : 0 < (P.l i).rk
   r (j : J) : 0 < (P.r j).rk
 
-def reindex (P : Pack C I J) (s : K → I) (t : L → J) : Pack C K L :=
-  ⟨fun k => P.l (s k), fun k => P.r (t k)⟩
-
 variable [C.Tensor]
 
 instance : Monoid (Pack C I J) where

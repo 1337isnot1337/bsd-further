@@ -82,7 +82,6 @@ private theorem tree (B : BiDir) (a : Channel I)
   exact .split (f.plus law f) (g.plus law g) (h.plus h) (t false) (t true)
 
 public theorem tree_good
-    [Energy.GradedEI.{1}]
     (h : D.Centered)
     (B : BiDir) (a : Channel I) (X : β.Form (I × Fin 2))
     (pd : X.PD) (small : ∀ i, (((D.c.phase q).lat (D.leaf B a i)).test X).Small)

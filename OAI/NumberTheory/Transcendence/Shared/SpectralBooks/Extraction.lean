@@ -258,8 +258,6 @@ section -- Fermion/WickSum
 
 namespace Fermion
 
-open Filter LaurentPolynomial
-
 /-- The energy of the tagged, sorted list agrees with the state's energy. -/
 theorem wordWeight_fieldWord (i : State) (b : Bool)
     : wordWeight Prod.snd (fieldWord b i) = weight i := by
@@ -267,21 +265,6 @@ theorem wordWeight_fieldWord (i : State) (b : Bool)
   change (Multiset.map (fun t : ℕ ↦ 2 * t + 1) (i.sort (· ≤ ·) : Multiset ℕ)).sum = _
   rw [Finset.sort_eq]
   rfl
-
-/--
-The two truncated product expansions at a fixed equal-energy pair of
-states. The states are held fixed while the occupied-mode cutoff goes to infinity.
--/
-def LaurentCrossingIdentity : Prop :=
-  ∀ (i j a b : State),
-    i.Nonempty → i.card = j.card → weight a = weight b
-      → ∀ s : ℤ,
-        ∀ᶠ N : ℕ in atTop, ∀ (α β : FockState N), α.val = a → β.val = b →
-          (((1 - T 1) ^ order (weight i) (weight j)) *
-            ((fieldMatrix N false i * fieldMatrix N true j) α β -
-              (-1 : LaurentPolynomial ℤ)^(i.card*j.card) *
-                ((fieldMatrix N true j * fieldMatrix N false i) α β))).coeff s =
-            pairing i j * (if a = b then 1 else 0)
 
 end Fermion
 
@@ -300,8 +283,18 @@ namespace Fermion
 
 open Filter LaurentPolynomial
 
-theorem laurentCrossingIdentity : LaurentCrossingIdentity := by
-  intro i j a b hi hij _ s
+/--
+The two truncated product expansions at a fixed pair of states. The states
+are held fixed while the occupied-mode cutoff goes to infinity.
+-/
+theorem laurentCrossingIdentity
+    (i j a b : State) (hi : i.Nonempty) (hij : i.card = j.card) (s : ℤ)
+    : ∀ᶠ N : ℕ in atTop, ∀ (α β : FockState N), α.val = a → β.val = b →
+        (((1 - T 1) ^ order (weight i) (weight j)) *
+          ((fieldMatrix N false i * fieldMatrix N true j) α β -
+            (-1 : LaurentPolynomial ℤ)^(i.card*j.card) *
+              ((fieldMatrix N true j * fieldMatrix N false i) α β))).coeff s =
+          pairing i j * (if a = b then 1 else 0) := by
   have hl {x : State} (c : Bool) : (fieldWord c x).length = x.card := by simp [fieldWord]
   have htag (x : State) (c : Bool) : ∀ f ∈ fieldWord c x, f.1 = c := by
     intro f hf
@@ -435,15 +428,18 @@ private theorem eventually_fits (a : State) : ∀ᶠ N : ℕ in atTop, a ∈ (ra
   exact mem_powerset.mpr fun i hi ↦ mem_range.mpr ((mode_lt_weight hi).trans_le hN)
 
 /--
-The Laurent coefficient identity at equal weights implies the literal
-two-mode coefficient identity at all weights. Different weights give zero
-by homogeneity in each multiplication order.
+The entrywise field identity after a sufficiently large finite cutoff
+on occupied modes. The threshold may depend on the specific coefficients.
+At equal weights this is the Laurent coefficient identity read off
+coefficientwise. Different weights give zero by homogeneity in each
+multiplication order.
 -/
-theorem truncatedIdentity_of_laurent (h : LaurentCrossingIdentity) : TruncatedIdentity := by
-  intro i j a b hi hij s
-  change ∀ᶠ N : ℕ in atTop, pairing i j * (if a = b then 1 else 0) = truncatedRhs i j a b s N
+theorem truncatedIdentity
+    (i j a b : State) (hi : i.Nonempty) (hij : i.card = j.card) (s : ℤ)
+    : ∀ᶠ N : ℕ in atTop, pairing i j * (if a = b then 1 else 0) = truncatedRhs i j a b s N := by
   by_cases hab : weight a = weight b
-  · filter_upwards [h i j a b hi hij hab s, eventually_fits a, eventually_fits b] with N hN ha hb
+  · filter_upwards [laurentCrossingIdentity i j a b hi hij s, eventually_fits a, eventually_fits b]
+      with N hN ha hb
     let α : FockState N := ⟨a, ha⟩
     let β : FockState N := ⟨b, hb⟩
     exact (hN α β rfl rfl).symm.trans (coeff_supercomm i j hi hij α β hab s)
@@ -456,5 +452,91 @@ end Fermion
 end
 
 end
+
+section -- Fermion/FermionCutoff
+
+/-!
+# Finite truncations of the fermionic coefficient identity
+
+For each multiplier monomial the matrix product in one order uses an
+intermediate state of doubled energy at most `E+H+2s`. The reversed order
+uses at most `E+H-2s`. These estimates apply directly to the integral field
+coefficients, including cutoffs below zero.
+-/
+
+namespace Fermion
+
+open Finset Filter
+open scoped BigOperators
+
+private theorem states_subset {B : ℤ} {N : ℕ} (hN : B ≤ N) : states B ⊆ (range N).powerset := by
+  intro S hS
+  exact mem_powerset.mpr fun i hi ↦
+    mem_range.mpr ((mode_lt_weight hi).trans_le (by have := mem_states.mp hS; omega))
+
+/--
+Mode cutoff and intermediate-energy cutoff give the same weighted matrix
+entry. Only modes occupied by the field inputs and outputs can contribute.
+-/
+theorem coefficientIdentity : CoefficientIdentity pairing blockMode := by
+  intro H E s i j hij α β
+  have hi := label_weight_le i
+  have hj := label_weight_le j
+  have hβ := mem_states.mp β.property
+  let L := order (weight i.val) (weight j.val)
+  have hL : L ≤ H := by dsimp [L, order]; omega
+  obtain ⟨N, hN, hN'⟩ :=
+    ((truncatedIdentity i.val j.val α.val β.val (label_nonempty i) hij s).and
+      (eventually_ge_atTop (max (E + H + 2 * s).toNat (E + H - 2 * s).toNat))).exists
+  let term (U V : Finset State) (a : ℕ) : ℤ :=
+    multiplier L a
+      * ((∑ k ∈ U, blockMode i.val (-s-1-L+a) α.val k * blockMode j.val (s-a) k β.val)
+        - (-1) ^ (i.val.card * j.val.card)
+          * ∑ k ∈ V,
+            blockMode j.val (s-a) α.val k * blockMode i.val (-s-1-L+a) k β.val)
+  have hc : α = β ↔ α.val = β.val := Subtype.ext_iff
+  rw [if_congr hc rfl rfl, hN, truncatedRhs]
+  dsimp only
+  trans ∑ a : Fin (H+1), term (states (E+H+2*s)) (states (E+H-2*s)) a.val
+  swap
+  · apply sum_congr rfl
+    intro a _
+    dsimp only [term]
+    rw [sum_coe_sort (states (E + H + 2 * s))
+        (fun k ↦ blockMode i.val (-s - 1 - L + a) α.val k * blockMode j.val (s - a) k β.val),
+      sum_coe_sort (states (E + H - 2 * s))
+        (fun k ↦ blockMode j.val (s - a) α.val k * blockMode i.val (-s - 1 - L + a) k β.val)]
+  rw [Fin.sum_univ_eq_sum_range]
+  apply Finset.sum_subset_zero_on_sdiff (range_mono (Nat.succ_le_succ hL))
+  · intro a ha
+    have hla : L < a := by
+      have hn := (mem_sdiff.mp ha).2
+      simpa only [mem_range, not_lt, Nat.succ_le_iff] using hn
+    simp [term, multiplier, Nat.choose_eq_zero_of_lt hla]
+  · intro a ha
+    have haL := mem_range_succ_iff.mp ha
+    dsimp only [term]
+    congr 1
+    congr 1
+    · apply (sum_subset (states_subset (B := E + H + 2 * s) (by omega)) ?_).symm
+      intro k _ hk
+      rw [mem_states] at hk
+      by_cases hmk : blockMode j.val (s - a) k β.val = 0
+      · simp [hmk]
+      · have hw := weight_eq_of_blockMode_ne_zero hmk
+        omega
+    · congr 1
+      apply (sum_subset (states_subset (B := E + H - 2 * s) (by omega)) ?_).symm
+      intro k _ hk
+      rw [mem_states] at hk
+      by_cases hmk : blockMode i.val (-s - 1 - L + a) k β.val = 0
+      · exact mul_eq_zero_of_right _ hmk
+      · have hw := weight_eq_of_blockMode_ne_zero hmk
+        omega
+
+end Fermion
+
+end
+
 
 end OAI.NumberTheory.Transcendence.Shared.SpectralBooks

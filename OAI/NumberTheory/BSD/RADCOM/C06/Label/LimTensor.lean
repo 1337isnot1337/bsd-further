@@ -45,14 +45,6 @@ section Pair
 variable [BorelSpace α] [BorelSpace β]
 variable {J : ∀ i, Label (X i).End (α × β)} {K : Label Y.End (α × β)}
 
-omit [BorelSpace β] in
-lemma fst (h : l.Lim J K) : l.Lim (fun i ↦ (J i).fst) K.fst :=
-  h.map_ae measurable_fst (Eventually.of_forall fun _ ↦ continuous_fst.continuousAt)
-
-omit [BorelSpace α] in
-lemma snd (h : l.Lim J K) : l.Lim (fun i ↦ (J i).snd) K.snd :=
-  h.map_ae measurable_snd (Eventually.of_forall fun _ ↦ continuous_snd.continuousAt)
-
 variable [F.PP] [PseudoMetrizableSpace α] [PseudoMetrizableSpace β]
 variable [SecondCountableTopology α] [SecondCountableTopology β]
 

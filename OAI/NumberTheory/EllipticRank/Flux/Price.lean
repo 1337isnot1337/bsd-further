@@ -45,10 +45,6 @@ theorem leak_nonneg (i) (U) : 0 ≤ a.leak i U := HX.Obj.Sub.leak_nonneg ..
 
 @[simp] theorem price_bot (j) : a.price j ⊥ = 0 := by simp [price]
 
-theorem price_top (j) :
-    a.price j ⊤ = charge m (a.test j ⊥) - p.rate j * a.X.dim := by
-  rw [price,test_top,(a.bare_src j).charge_top,sub_zero,HX.Obj.Sub.dim_top]
-
 end Seat
 
 /-- The pullbacks of `test` carry splices to splices along a clean lift,

@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Square.Rolling
 open NSA
-set_option synthInstance.maxSize 4096
 
 variable {z : Plates true} [Rooted z] (r : Rolling z)
 

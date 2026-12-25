@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA HX Growth
 
-
 open HX.Obj
 
 /-- Capped flags, tiny d₁ apart. -/
@@ -29,16 +28,10 @@ theorem fine (h : Twins g X Y) : g.Tiny (X.finePt.d₁ Y.finePt) := by
 theorem refl (x : X.Fits g) : Twins g X X :=
   ⟨x,x, by rw [←Flag.d₁_finePt,Arena.Pt.d₁_self]; rtrop⟩
 
-theorem trans (h : Twins g X Y) (k : Twins g Y Z) : Twins g X Z :=
-  ⟨h.left,k.right, by
-    rw [←Flag.d₁_finePt]
-    rtrop only [h.fine,k.fine,X.finePt.d₁_triangle Y.finePt Z.finePt]⟩
-
 theorem of_cut (x : X.Fits g) (y : Y.Fits g)
     (e : ∀ t, X.cut t ≡ₐ[g] Y.cut t) : Twins g X Y :=
   ⟨x,y, Flag.SoftVia.tiny_d₁ (.of_cut x y (by intro; rw [Aperture.Screen.image_id]; exact (e _).1))
     (.of_cut y x (by intro; rw [Aperture.Screen.image_id]; exact (e _).2))⟩
-
 
 theorem owe (h : Twins g X Y) (k : Twins g Z W) (a) :
     (X.owe Z a).val =ₐ[g.v] (Y.owe W a).val := by

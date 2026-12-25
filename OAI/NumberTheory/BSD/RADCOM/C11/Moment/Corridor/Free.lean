@@ -31,9 +31,10 @@ variable (w : r.Limit)
 
 abbrev d (a : r.Joint) := w.c.free.D a.frame
 
-variable [D.Ab] [F.LengthPreserving] [Chart.FreeTheory]
+variable [F.LengthPreserving]
 
-theorem freeLaw (X : Form v) (hX : 0 ≤ X) : (w.c.free.test X).Law := (w.echoFree X hX).law'
+theorem freeLaw [D.Ab] (X : Form v) (hX : 0 ≤ X) : (w.c.free.test X).Law :=
+  (w.echoFree X hX).law'
 
 theorem ok (a : r.Joint) : (r.shell.free w.c.Reg).Ok a.frame :=
   (Chart.FreeTheory.embed_ok (w.law 0 le_rfl)).mp trivial
@@ -48,7 +49,7 @@ theorem same (a : r.Joint) : (w.d a).Same (w.c.D a) where
   iff := (w.testSame a 0 le_rfl).iff
   eq hx := Form.ext_dot_pd fun _ hX => (w.testSame a _ hX.nonneg).eq hx
 
-theorem total_d (a : r.Joint) : (w.d a).deg a.obj.full = 0 :=
+theorem total_d [D.Ab] (a : r.Joint) : (w.d a).deg a.obj.full = 0 :=
   ((w.same a).eq ((w.freeLaw 0 le_rfl).full (w.ok a))).trans (w.total a)
 
 theorem relax_d (a : r.Joint) {X} (hX : X.PD)

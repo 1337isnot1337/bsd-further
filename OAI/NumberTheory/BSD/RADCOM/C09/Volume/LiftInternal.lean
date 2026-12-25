@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeLine
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 public import Mathlib.Order.Filter.Curry
+import OAI.NumberTheory.BSD.RADCOM.C09.Center.SolveBase
 
 /-!
 # Internal projection lift
@@ -23,9 +24,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.C09
 open Filter
 open scoped Topology Classical
 
-namespace Sky.Lift
+namespace Sky
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.BaseLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 section
 
@@ -41,7 +42,7 @@ def residue (B : Edges (ι ⊕ κ) Packet) (k : ι ⊕ κ → ℝ) (p : ι ⊕ �
 /-- Effective widths compensated for bonus. -/
 def compensated (g : ι → κ → Packet) (l : κ → ℝ) : κ → ℝ := l - fun j => ∑ i, (g i j).mass
 
-omit [S.BaseLaw] in
+omit [S.Laws] in
 lemma residue_block (B : Edges ι Packet) (C : Edges κ Packet)
     (g : ι → κ → Packet) (k : ι → ℝ) (l : κ → ℝ)
     (p : ι → Packet) (q : κ → Packet) (b : ℝ) :
@@ -160,5 +161,5 @@ lemma center_internal {ι κ : Type} [Finite ι] [Finite κ]
   rw [hzero, mul_zero] at H
   exact H.eventually hs'
 
-end Sky.Lift
+end Sky
 end OAI.NumberTheory.BSD.RADCOM.C09

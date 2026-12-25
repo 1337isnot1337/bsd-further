@@ -72,9 +72,6 @@ lemma eventually_le_diagId (hw : W.On s) :
 
 namespace IsCone
 
-lemma all (s : Finset ℕ) : IsCone s {W | W.Width s} :=
-  ⟨id, fun _ h _ => h, 0, HMat.Width.zero⟩
-
 lemma above (hw : W.On s) : IsCone s {V | V.Width s ∧ W ≤ V} := by
   obtain ⟨r, hr⟩ := (eventually_le_diagId hw).exists
   exact ⟨fun h => h.1, fun h k l => ⟨k, h.2.trans l⟩, _,
@@ -201,18 +198,6 @@ lemma tendsto_op (hp : p.Shell s) (hP : ∀ᶠ i in l, (P i).Shell s)
   exact hP.mono fun i hi => (he' _ hi _).symm
 
 end IsCone
-
-instance (s : Finset ℕ) : FiniteDimensional ℝ (subspace s) := by
-  obtain ⟨_, _, a, w, _, hw, he⟩ := (IsCone.all s).quadrature
-  have h : subspace s = Submodule.span ℝ (Set.range w) := by
-    apply le_antisymm
-    · intro p hp
-      rw [he p hp]
-      exact Submodule.sum_mem _ fun j _ =>
-        Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self j))
-    · exact Submodule.span_le.mpr (Set.range_subset_iff.mpr hw)
-  rw [h]
-  exact Module.Finite.of_fg (Submodule.fg_span (Set.finite_range _))
 
 /--
 Function on widths given by a pinned polynomial. Useful for

@@ -42,8 +42,6 @@ theorem LeAt.refl (u : L) : u ⊆[s] u := .of_le le_rfl
 
 theorem LeAt.trans (h : u ⊆[s] v) (g : v ⊆[s] w) : u ⊆[s] w := ObsOrder.transitive s h g
 
-theorem LeAt.antisymm (h : u ⊆[s] v) (g : v ⊆[s] u) : u ≡[s] v := ⟨h, g⟩
-
 @[simp, refl]
 theorem EqAt.refl (u : L) : u ≡[s] u := ⟨.refl _, .refl _⟩
 
@@ -51,13 +49,5 @@ theorem EqAt.refl (u : L) : u ≡[s] u := ⟨.refl _, .refl _⟩
 theorem EqAt.symm (h : u ≡[s] v) : v ≡[s] u := ⟨h.2, h.1⟩
 
 theorem EqAt.trans (h : u ≡[s] v) (g : v ≡[s] w) : u ≡[s] w := ⟨h.1.trans g.1, g.2.trans h.2⟩
-
-instance : Trans (LeAt s) (LeAt s) (LeAt (L := L) s) := ⟨LeAt.trans⟩
-instance : Trans (EqAt s) (EqAt s) (EqAt (L := L) s) := ⟨EqAt.trans⟩
-
-instance : Trans (LeAt s) (EqAt s) (LeAt (L := L) s) := ⟨fun h g => h.trans g.1⟩
-instance : Trans (EqAt s) (LeAt s) (LeAt (L := L) s) := ⟨fun h g => h.1.trans g⟩
-instance : Trans (LeAt s) (· ≤ ·) (LeAt (L := L) s) := ⟨fun h g => h.trans (.of_le g)⟩
-instance : Trans (· ≤ ·) (LeAt s) (LeAt (L := L) s) := ⟨fun h g => (LeAt.of_le h).trans g⟩
 
 end OAI.NumberTheory.RankCircuits.HX

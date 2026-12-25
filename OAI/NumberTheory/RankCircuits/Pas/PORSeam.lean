@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Recurrence.Return
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Assembly.Cab
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj Pas
-set_option synthInstance.maxSize 4096
 
 variable
   {z : Archive} (F : Cab z) {p : HPrime} {X : z.main.H.Obj}

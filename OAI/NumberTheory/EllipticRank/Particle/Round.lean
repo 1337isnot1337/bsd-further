@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Particle.Widths
+public import OAI.NumberTheory.EllipticRank.Particle.Scatter
 
 @[expose] public section
 noncomputable section
@@ -9,6 +9,61 @@ namespace OAI.NumberTheory.EllipticRank.Particle
 namespace Game
 
 variable (g : Game)
+
+/-- One round needs room both for the docket and for each new support.
+Starting with `k` tests and width `H`, the vertex and row bounds cost factors
+of `R ^ 7` and `R ^ 17`, respectively. Two more factors of `R` cover the
+row contribution to the support, and one absorbs the extra point since
+`2 ≤ R`. Thus both bounds fit the same width for the next round. -/
+theorem widths (k H : ℕ) (hk : 1 ≤ k) (hH : 1 ≤ H)
+    : let d := g.R * (g.n * k)
+      g.docketWidth d H ≤ k * (H * g.R ^ 20) ∧
+        1 + g.R * (g.rowWidth d H * g.R) ≤ k * (H * g.R ^ 20) := by
+  intro d
+  have two := g.ok.two
+  have nr : g.n ≤ g.R := g.ok.many
+  have r : 1 ≤ g.R := by omega
+  have add {a b c : ℕ} (h : a ≤ c) (h' : b ≤ c) : a + b ≤ g.R * c :=
+    (Nat.add_le_add h h').trans (by rw [← two_mul]; gcongr)
+  have hd : d ≤ g.R ^ 3 * k := by
+    unfold d
+    rw [← mul_assoc]
+    refine Nat.mul_le_mul_right _ ?_
+    rw [show g.R ^ 3 = g.R * g.R ^ 2 by ring]
+    gcongr
+    exact nr.trans (le_self_pow₀ r (by decide))
+  have hc : g.n * g.R ^ 2 ≤ g.R ^ 3 * k :=
+    calc
+      _ ≤ g.R * g.R ^ 2 := by gcongr
+      _ = g.R ^ 3 := by ring
+      _ ≤ _ := Nat.le_mul_of_pos_right _ hk
+  have v : g.vertexWidth d H ≤ g.R ^ 7 * (k * H) :=
+    calc
+      _ ≤ (g.R * (g.R ^ 2 * (g.R * (g.R ^ 3 * k)))) * H :=
+        Nat.mul_le_mul_right _
+          (add (Nat.mul_le_mul_left _ (add hd hc)) (by apply Nat.succ_le_of_lt; positivity))
+      _ = _ := by ring
+  have row : g.rowWidth d H ≤ g.R ^ 17 * (k * H) := by
+    unfold rowWidth
+    rw [show g.R ^ 17 * (k * H) = g.R * (g.R * (g.R ^ 15 * (k * H))) by ring]
+    refine add (add (hd.trans ?_) ?_) (by apply Nat.succ_le_of_lt; positivity)
+    · gcongr
+      · decide
+      · exact Nat.le_mul_of_pos_right _ hH
+    · rw [show g.R ^ 15 * (k * H) = g.R * (g.R ^ 6 * g.R * (g.R ^ 7 * (k * H))) by ring]
+      gcongr
+  rw [show k * (H * g.R ^ 20) = g.R * (g.R ^ 19 * (k * H)) by ring]
+  constructor
+  · unfold docketWidth
+    apply add
+    · rw [show g.R ^ 19 * (k * H) = g.R ^ 12 * (g.R ^ 7 * (k * H)) by ring]
+      gcongr
+      decide
+    · rw [show g.R ^ 19 * (k * H) = g.R ^ 2 * (g.R ^ 17 * (k * H)) by ring]
+      exact Nat.mul_le_mul (le_self_pow₀ r (by decide)) row
+  · refine add (by apply Nat.succ_le_of_lt; positivity) ?_
+    rw [show g.R ^ 19 * (k * H) = g.R * (g.R ^ 17 * (k * H) * g.R) by ring]
+    gcongr
 
 private theorem reduce {z c : ℝ} (h : (1 + g.e) * c ≤ g.R * (z + 1 / 2) + g.n * g.M)
     : c + g.n * g.M ≤ g.R * (z / (1 + g.e) + 1 / 2) := by
@@ -39,6 +94,7 @@ theorem step {H z} (hH : 1 ≤ H) (can : g.Can (z + 1 / 2) H)
       g.x t i
   have rel t (ht : t < g.R) i : (y t i).toFMeasure = g.float D t i := by simp [y, ht]
 
+  -- The extra test (`none`) preserves the total mass of each measure.
   obtain ⟨wd, ws⟩ := g.widths (Fintype.card K + 1) H (by omega) hH
   have size : Fintype.card L = g.R * (g.n * (Fintype.card K + 1)) := by simp [L, n]
   rw [size] at s hd

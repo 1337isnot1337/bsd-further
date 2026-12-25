@@ -57,13 +57,6 @@ namespace Injective
 def cutMap (i : f.Injective) : CutMap Y X :=
   ⟨f.preimage,fun _ _ => f.preimage_mono,i.ker,by simp,by legal⟩
 
-def pull (i : f.Injective) : Y.Flag → X.Flag := i.cutMap.map
-
 @[legal] theorem legal_cutMap : Legal (@cutMap G _ C) := by unfold cutMap; legal
-
-variable (i : f.Injective) (F G' : Y.Flag) (H : X.Flag)
-
-
-@[simp] theorem cut_pull (t) : (i.pull F).cut t = f.preimage (F.cut t) := rfl
 
 end Injective

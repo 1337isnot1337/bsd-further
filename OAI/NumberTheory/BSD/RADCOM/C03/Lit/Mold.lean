@@ -151,7 +151,6 @@ def plain (k : ℕ) (n : ℕ → ℕ) : Mold := atom k n (fun _ => 1)
 @[simp] lemma grade_one : (1 : Mold).grade = 0 := rfl
 @[simp] lemma grade_block : block.grade = 1 := rfl
 @[simp] lemma grade_atom (k n e) : (atom k n e).grade = k := rfl
-@[simp] lemma grade_plain (k n) : (plain k n).grade = k := rfl
 @[simp] lemma grade_add : (X+Y).grade = X.grade := rfl
 @[simp] lemma grade_mul : (X*Y).grade = X.grade + Y.grade := rfl
 

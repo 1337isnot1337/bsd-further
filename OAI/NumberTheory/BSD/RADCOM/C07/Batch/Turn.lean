@@ -283,8 +283,6 @@ def push : Turn T D where
   t := p.t
   g u := (p.g u).push η
 
-@[simp] theorem push_d : (p.push η).d = p.d := rfl
-
 variable {p F} [η.Total]
 
 theorem Valid.push (k : p.Valid F) :

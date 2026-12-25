@@ -75,9 +75,6 @@ theorem hFactors.trans {X : P ⟶ᵢ B} {Y : P ⟶ᵢ C} {Z : P ⟶ᵢ I}
 theorem hSame_iff (X : P ⟶ᵢ B) (Y : P ⟶ᵢ C) :
     hSame X Y ↔ hFactors X Y ∧ hFactors Y X := by standardize; rfl
 
-@[refl] theorem hSame.refl (X : P ⟶ᵢ B) : hSame X X :=
-  (hSame_iff ..).mpr ⟨.refl _,.refl _⟩
-
 @[symm] theorem hSame.symm {X : P ⟶ᵢ B} {Y : P ⟶ᵢ C} (h : hSame X Y) : hSame Y X :=
   (hSame_iff ..).mpr ((hSame_iff ..).mp h).symm
 

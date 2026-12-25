@@ -33,20 +33,6 @@ theorem norm_colsOn_le : ‖A.colsOn t‖ ≤ ‖A‖ := by
   rw [← norm_adj, adj_colsOn, ← norm_adj A]
   exact norm_rowsOn_le ..
 
-/-- rowsOn as a continuous linear map. -/
-def rowsOnL : QMat ι κ →L[ℝ] QMat ι κ :=
-  (rowsOnLinear s).mkContinuous 1 fun A => by simpa using norm_rowsOn_le s A
-
-@[simp]
-theorem rowsOnL_apply : rowsOnL s A = A.rowsOn s := rfl
-
-/-- colsOn as a continuous linear map. -/
-def colsOnL : QMat ι κ →L[ℝ] QMat ι κ :=
-  (colsOnLinear t).mkContinuous 1 fun A => by simpa using norm_colsOn_le t A
-
-@[simp]
-theorem colsOnL_apply : colsOnL t A = A.colsOn t := rfl
-
 end QMat
 
 namespace HMat

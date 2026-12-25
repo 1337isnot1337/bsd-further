@@ -110,40 +110,4 @@ variable {L : Type*} [RankLat L] (c : FChain L)
 
 def IsTrivial : Prop := ∀ ⦃u⦄, c.Edge u → u = ⊥ ∨ u = ⊤
 
-namespace IsTrivial
-variable {c} (h : c.IsTrivial)
-include h
-
-theorem aligned (U : L) : c.Aligned U := by
-  intro u e
-  rcases h e with rfl | rfl
-  · exact .inl bot_le
-  · exact .inr le_top
-
-theorem canCat (U : c.Gr) : c.CanCat U := by
-  intro i j l
-  rcases h (c.edge_hi i) with b | t
-  · left
-    refine Subtype.ext ((U i).2.2.antisymm ?_)
-    exact b.trans_le bot_le
-  · right
-    refine Subtype.ext (le_antisymm ?_ (U j).2.1)
-    exact le_top.trans (t.ge.trans (c.disjoint l))
-
-/-- Trivial grading is isomorphic to original. -/
-def iso (h : c.IsTrivial) : RIso L c.Gr where
-  toOrderIso := {
-    toFun := c.grade
-    invFun := c.cat
-    left_inv u := (h.aligned u).cat_grade
-    right_inv v := (h.canCat v).grade_cat
-    map_rel_iff' := by
-      intro u v
-      refine ⟨fun k => ?_, fun k => c.push_grade.mono k⟩
-      rw [← (h.aligned u).cat_grade, ← (h.aligned v).cat_grade]
-      exact c.cat_mono k
-  }
-  len_eq := c.len_grade
-
-end IsTrivial
 end OAI.NumberTheory.BSD.RADCOM.FChain

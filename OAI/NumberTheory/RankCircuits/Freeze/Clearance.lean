@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
 open EC Crystal.Deck Harp Square
 
-set_option synthInstance.maxSize 4096
-
 variable {E : Env} {z : Archive}
 
 /-- Pilot cheap through all requested slots, a unit at test primes. -/

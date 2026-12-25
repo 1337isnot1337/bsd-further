@@ -14,7 +14,6 @@ exactly the `glow` term (even part) and a chord evaluation (odd).
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Eul

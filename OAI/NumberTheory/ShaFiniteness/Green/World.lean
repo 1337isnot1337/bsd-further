@@ -21,8 +21,6 @@ variable {K L : Amb} {α : Type*}
 @[simp] lemma v_wact (w : World) (g : AutC) (x) : (wact w g).v x = w.v (g x) := by
   cases w <;> rfl
 
-@[simp] lemma wact_one (w : World) : wact w 1 = w := by cases w <;> rfl
-
 lemma place_surjective (K : Amb) [NumberField K] : Function.Surjective (place K) := by
   have : Countable K := (Module.finBasis ℚ K).equivFun.injective.countable
   rintro (v|⟨p,v⟩)

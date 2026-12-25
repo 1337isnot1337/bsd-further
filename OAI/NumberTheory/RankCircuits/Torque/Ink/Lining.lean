@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth Square Curve Bundle HX HX.Obj
 open Tally
-set_option synthInstance.maxSize 4096
 
 
 open VF Square Igneous Freeze ScaleSeq Pas Assembly

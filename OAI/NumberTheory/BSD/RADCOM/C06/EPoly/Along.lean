@@ -35,9 +35,6 @@ theorem zero : (0 : Poly E).Along v := smul_zero _
 theorem add (hp : p.Along v) (hq : q.Along v) : (p + q).Along v := by
   rw [Along, smul_add, hp.sq, hq.sq, add_zero]
 
-theorem sub (hp : p.Along v) (hq : q.Along v) : (p - q).Along v := by
-  rw [Along, smul_sub, hp.sq, hq.sq, sub_self]
-
 theorem smul (hp : p.Along v) (r : ℝ) : (r • p).Along v := by
   rw [Along, smul_comm, hp.sq, smul_zero]
 
@@ -53,9 +50,6 @@ theorem aff {L : F →L[ℝ] E} {w : F} (hp : p.Along (L w)) (x : E) : (aff L x 
 theorem comp {L : F →L[ℝ] E} {w : F} (hp : p.Along (L w)) : (comp L p).Along w := by
   rw [comp_eq_aff]
   exact hp.aff _
-
-theorem shift (hp : p.Along v) (x : E) : (shift x p).Along v := by
-  rw [Along, smul_shift, hp.sq, map_zero]
 
 end Along
 

@@ -143,32 +143,5 @@ lemma map_free {W : Type*} [Sub W] (f : V → W)
 
 end Values
 
-/-- The free interval extension theorem. -/
-class FreeTheory : Prop where
-  ok_iff {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ}
-    : c.Law → ∀ A, ((S.free c.Reg).Ok A ↔ c.SliceOK A.base A.slice)
-  law {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ} : c.Law → c.free.Law
-  full {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ} : c.Law → c.free.Full (S.freeShapes c.Reg)
-  sliced {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ} {A}
-    : c.Law → (S.free c.Reg).Ok A → c.free.Sliced (S.embed A.base) A.slice A
-  embed_ok {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ} {A}
-    : c.Law → (S.Ok A ↔ (S.free c.Reg).Ok (S.embed A))
-  embed_same {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ}
-    : c.Law → ∀ A, (c.free.D (S.embed A)).Same (c.D A)
-  closed {G : Sheet} [G.Ab] {S : Shell G} {c : Chart S ℝ} [G.Length] [G.Ranked]
-    : c.Law → c.Closed → c.free.Closed
-  freeOK
-    {G : Sheet} [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.Length] [G.Ranked] [G.ProductLength]
-    {S T R : Shell G} {c : Chart S ℝ} {d : Chart T ℝ} {e : Chart R ℝ} {P : S.Box T R}
-    : c.Law → d.Law → e.Law → c.Boxed d e P → P.FreeOK c.Reg d.Reg e.Reg
-  boxed
-    {G : Sheet} [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.Length] [G.Ranked] [G.ProductLength]
-    {S T R : Shell G} {c : Chart S ℝ} {d : Chart T ℝ} {e : Chart R ℝ} {P : S.Box T R}
-    : c.Law → d.Law → e.Law → c.Boxed d e P → ∀ h, c.free.Boxed d.free e.free (P.free h)
-  monoidal
-    {G : Sheet} [G.Ab] [G.Tensor] [G.Biexact] [G.Rectangle] [G.Length] [G.Ranked] [G.ProductLength]
-    {S : Shell G} {c : Chart S ℝ} {P : S.Box S S} {I : S.F}
-    : c.Law → c.Monoidal P I → ∀ h, c.free.Monoidal (P.free h) (S.embed I)
-
 end Chart
 end OAI.NumberTheory.BSD.RADCOM

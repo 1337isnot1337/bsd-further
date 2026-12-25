@@ -5,24 +5,25 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Service
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputTask
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.AlignProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.Syn.Synthesis
+import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.InputProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C06
 
 public theorem stage
-    [Sheet.UPTheory] [Coh.NSatTheory] [C05.CouplingInputTheory] [Transfer.Service]
+    [Sheet.UPTheory] [Coh.NSatTheory] [LitMult.Arithmetic] [Transfer.Service]
     [PacketRF.VMarkSeed] [Paired.Theory] [SplittingTheory]
     [SF.JointTheory] [Pen.Laws] [Pen.WordService]
     : Stage where
   build T _ _ _ W P _ _ _ _ _ _ _ sep input := by
     obtain ⟨_, sep⟩ := sep
-    have := C05.CouplingInputTheory.input T
+    have := C05.couplingInput T
     have := Coh.NSatTheory.sat W
     have := SplittingTheory.splitting W
     constructor

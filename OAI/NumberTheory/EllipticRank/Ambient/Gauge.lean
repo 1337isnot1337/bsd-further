@@ -8,11 +8,8 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Boot
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square NSA Growth HX
-
-set_option synthInstance.maxSize 4096
 
 section Relabel
 variable {G : Scale} {K : Sig G} {P P' : NSA.Obj.{0}}

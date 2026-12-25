@@ -63,15 +63,6 @@ def qs (p : I → PProbe) : I → UQuat := fun i => (p i).q
 
 def xs (p : I → PProbe) : I × Fin 2 → ℝ := fun ij => (p ij.1).x ij.2
 
-@[simp]
-theorem qs_arr (q : I → UQuat) (x : I × Fin 2 → ℝ) : qs (arr q x) = q := rfl
-
-@[simp]
-theorem xs_arr (q : I → UQuat) (x : I × Fin 2 → ℝ) : xs (arr q x) = x := rfl
-
-@[simp]
-theorem arr_qs_xs (p : I → PProbe) : arr (qs p) (xs p) = p := rfl
-
 def col [Finite I] (q : I → UQuat) (x : I × Fin 2 → ℝ) : QCol (I × Fin 2) :=
   QMat.ofMatrix (Matrix.of fun ij _ => x ij • (q ij.1 : ℍ))
 
@@ -144,10 +135,6 @@ theorem letterSubst_act (x : Fin 2 → ℝ) : (letterSubst β).act x = fun ij =>
   unfold letterSubst
   rw [Subst.act_ofLinear]
   rfl
-
-/-- Letter chart at phase one. (The other phases are redundant by compatibility.) -/
-def letter : Chart W.columnShell (β.Form (Fin 2)) :=
-  (w.phase (I := Unit) 1).unword.map (letterSubst β).pull
 
 end Plane
 end OAI.NumberTheory.BSD.RADCOM.C11

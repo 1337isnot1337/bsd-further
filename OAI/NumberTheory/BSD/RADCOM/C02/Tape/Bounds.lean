@@ -215,11 +215,5 @@ lemma ofMatrix_add (A A' : Mat F d e) :
   intro x
   exact Matrix.add_mulVec _ _ _
 
-omit [NumberField F] in
-lemma Bound.transpose (h : A.Bound a) : Mat.Bound (fun i => (A i).transpose) a := by
-  intro ε hε
-  filter_upwards [h ε hε] with i hi
-  exact fun σ j k => hi σ k j
-
 end Mat
 end OAI.NumberTheory.BSD.RADCOM.Tape

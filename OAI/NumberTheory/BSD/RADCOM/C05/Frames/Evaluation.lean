@@ -29,9 +29,6 @@ def evalLin (w : Col r m) : Param m →ₗ[ℝ] Param r where
     intro c x
     simp [eval, Finset.smul_sum, smul_smul]
 
-@[simp]
-theorem evalLin_apply (w : Col r m) (s : Param m) : evalLin w s = eval w s := rfl
-
 @[fun_prop]
 theorem pleasant_eval : Pleasant (fun x : Col r m × Param m ↦ eval x.1 x.2) := by
   unfold eval; fun_prop

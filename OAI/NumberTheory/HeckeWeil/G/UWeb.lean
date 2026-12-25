@@ -162,16 +162,6 @@ instance [Free U] [∀ i, CompleteCat (W i)] : CompleteCat (web U W) where
   comparison A := inferInstanceAs (Space (Pt W A))
   complete A := inferInstanceAs (CompleteSpace (Pt W A))
 
-instance [Free U] [∀ i, Curved (W i)] : Curved (web U W) where
-  ambient A := by
-    choose X c f h using fun i => Curved.ambient (W := W i) (A i)
-    let o := fun i => f i 0
-    refine ⟨UL U o, inferInstance, UL.map o f, Isometry.of_dist_eq ?_⟩
-    have hf (a : Pt W A) : Lim (fun i => f i (a.rep i)) (UL.map o f a) :=
-      a.lim_rep.map_one f (Near.refl _) (Eventually.of_forall fun i _ _ => ((h i).dist_eq ..).le)
-    intro a b
-    exact unique_real ((hf a).dist (hf b)) (a.lim_rep.dist b.lim_rep) fun i => (h i).dist_eq ..
-
 variable [∀ i, Lat (W i)]
 
 instance {A : ∀ i, F i} : RateBound U (fun i => W i (A i)) :=

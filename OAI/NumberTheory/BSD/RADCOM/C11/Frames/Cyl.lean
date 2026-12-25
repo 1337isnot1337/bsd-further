@@ -110,12 +110,12 @@ private theorem scored_box {S T R : Shell C}
 open C11EC StageE
 open scoped Quaternion
 
-variable [C.Linear KB] [Chart.FreeTheory]
+variable [C.Linear KB]
 variable {β : Beta} {W : C.Ob} {w : Plane β W} {P : WordOps W}
 variable {I J K : Type}
 variable [Fintype I] [DecidableEq I] [Nonempty I]
 
-omit [C.Biexact] [C.Rectangle] [C.ProductLength] [Chart.FreeTheory] in
+omit [C.Biexact] [C.Rectangle] [C.ProductLength] in
 private theorem scored_frame
     (h : P.Rich w.words)
     {α : Type} [MeasurableSpace α] [Nonempty α] {L : Label (W.word I).End α}
@@ -177,8 +177,7 @@ private def pad {T : Type} [Zero T] (e : J ⊕ K ≃ I) (x : J → T) : I → T 
   Sum.elim x 0 ∘ e.symm
 
 section
-omit [Chart.FreeTheory]
-  [Nonempty I] [Nonempty J] [Nonempty K]
+omit [Nonempty I] [Nonempty J] [Nonempty K]
 
 omit [DecidableEq I] [DecidableEq J] [DecidableEq K] in
 private theorem pull_mark (e : J ⊕ K ≃ I) (x : J → ℤ) :

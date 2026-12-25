@@ -88,7 +88,6 @@ variable (p : HPerm Tile) (a : Tile ⟶ᵢ HGL Marker ℤ) (d : Tile ⟶ᵢ HMat
 
 @[simp] theorem moveTile_move : moveTile (move p a d) = p := by standardize; rfl
 @[simp] theorem moveBend_move : moveBend (move p a d) b = a b := by standardize; rfl
-@[simp] theorem moveDelta_move : moveDelta (move p a d) b = d b := by standardize; rfl
 end
 
 @[internal] def moveCell : HPerm (Cell E) :=
@@ -96,13 +95,5 @@ end
 
 @[internal] def movePacket : HPerm (Packet E) :=
   ★[u := job E](Rack.paintPacket u (s.paint b))
-
-variable {E}
-
-@[simp] theorem bits_movePacket (v : Packet E) :
-    bits (movePacket E s b v) = bits v := by standardize; rfl
-
-@[simp] theorem letters_movePacket (v : Packet E) :
-    letters (movePacket E s b v) = letters v := by standardize; rfl
 
 end OAI.NumberTheory.RankCircuits.Igneous

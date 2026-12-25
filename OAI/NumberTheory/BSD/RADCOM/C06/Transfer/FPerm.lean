@@ -68,15 +68,6 @@ theorem On.mem (h : σ.On s) {i} (hi : i ∈ s) : σ i ∈ s :=
 theorem On.fix (h : σ.On s) (d : Disjoint s t) {i} (hi : i ∈ t) : σ i = i :=
   h (fun e => disjoint_left.mp d e hi)
 
-theorem On.comm (h : σ.On s) (k : τ.On t) (d : Disjoint s t) : σ * τ = τ * σ := by
-  ext i
-  rw [mul_apply, mul_apply]
-  by_cases his : i ∈ s
-  · rw [k.fix d.symm his, k.fix d.symm (h.mem his)]
-  by_cases hit : i ∈ t
-  · rw [h his, h.fix d (k.mem hit)]
-  rw [k hit, h his, k hit]
-
 theorem On.ext (h : σ.On s) (k : τ.On s) (e : ∀ i ∈ s, σ i = τ i) : σ = τ :=
   FPerm.ext fun i => if hi : i ∈ s then e i hi else (h hi).trans (k hi).symm
 

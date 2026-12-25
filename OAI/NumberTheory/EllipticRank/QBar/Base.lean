@@ -9,7 +9,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 open NSA HX Growth
-set_option synthInstance.maxSize 4096
 
 /-- Reduction data at a single depth. -/
 structure QBar (G : Scale) (P : NSA.Obj.{0}) (labels : HFinset P) (D : G.R) (sigX : Sig G) where

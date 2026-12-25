@@ -5,14 +5,13 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Deletion
 import OAI.NumberTheory.BSD.RADCOM.HMat.Schur
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {c r ε : ℝ} {n : ℕ} {J L : Type} [Fintype J] [Fintype L]
 

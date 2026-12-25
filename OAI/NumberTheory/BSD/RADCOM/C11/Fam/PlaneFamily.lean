@@ -20,7 +20,6 @@ operators are robust and, if also gauged, extend to rich word systems.
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -69,7 +68,6 @@ theorem letter_free_degree_quad (q : UQuat) (A : W.columnShell.Free) (x : C.Cut)
 
 variable {w}
 variable [C.Ab] [C.Rectangle] [C.Length] [C.Linear ℂ]
-variable [Chart.FreeTheory]
 variable (hw : w.words.Law) (hs : w.words.Scalars ℂ)
 include hw hs
 
@@ -112,10 +110,11 @@ structure ClearLetter (P : GaugeOp W (Fin 2)) (w : Plane β W) : Prop where
 
 namespace ClearLetter
 
-variable [C.Ab] [C.Rectangle] [C.Length] [Chart.FreeTheory]
+variable [C.Ab] [C.Rectangle] [C.Length]
 variable (h : P.ClearLetter w) (hw : w.words.Law) (hs : w.words.Scalars ℂ)
 include h hw
 
+omit [C.Ab] in
 private theorem rows {r : RowActor P I} (hr : r.Smallest) (p : I → PProbe)
     : r.point.ClearRows (w.wordChart p) (W.word I).familyBase (PProbe.xs p) := by
   intro i v hv hz
@@ -145,7 +144,7 @@ private theorem word {r : RowActor P I} (hr : r.Smallest) (p : I → PProbe)
   ((hr.minimal h.minimal).liftable_rows (Plane.liftBase hw hs (PProbe.qs p))
     (fun z => h.rows hw hr (PProbe.arr (PProbe.qs p) z))).robust (PProbe.xs p)
 
-variable [C.Compatible KB] [C.Biexact] [C.ProductLength]
+variable [C.Compatible KB] [C.Biexact]
 
 theorem extend (hp : ∀ p, P.Fine (w.words.letter p))
     : ∃ Q : WordOps W, Q.Extends P ∧ Q.Rich w.words := by

@@ -7,7 +7,6 @@ public import OAI.NumberTheory.EllipticRank.FQ.Narrow
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.FQ.Reader
 open Gems _root_.OAI.NumberTheory.EllipticRank.Inv Palette
-set_option synthInstance.maxSize 4096
 
 variable {P : Palette} {b : Book P.K} {E : P.Extra}
 

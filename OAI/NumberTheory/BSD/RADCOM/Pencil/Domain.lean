@@ -23,8 +23,6 @@ theorem Widths.subset_all (h : Widths S D) : D ⊆ all S := fun _ => h.width
 
 theorem Widths.of_subset (h : Widths S D) (hs : E ⊆ D) : Widths S E := ⟨fun he => h.width (hs he)⟩
 
-theorem Widths.mono (h : Widths S D) (hs : S ⊆ U) : Widths U D := ⟨fun hu => (h.width hu).mono hs⟩
-
 theorem mem_hull : v ∈ hull S D ↔ v.Width S ∧ ∃ u ∈ D, u ≤ v := Iff.rfl
 
 theorem hull_mono (S : Finset ℕ) (h : D ⊆ E) : hull S D ⊆ hull S E := by
@@ -127,11 +125,6 @@ theorem eventually_le_diag (hu : u.On S) : ∀ᶠ q : ℚ in atTop, u ≤ q • 
 theorem Cofinal.nonempty (h : Cofinal S D) : D.Nonempty := by
   obtain ⟨_, hv, _⟩ := h 0 .zero
   exact ⟨_, hv⟩
-
-theorem Cofinal.mono (h : Cofinal S D) (hs : D ⊆ E) : Cofinal S E := by
-  intro u hu
-  obtain ⟨v, hv, h'⟩ := h u hu
-  exact ⟨v, hs hv, h'⟩
 
 theorem Cofinal.upper (h : Cofinal S D) (hu : u.On S) (hv : v.On S)
     : ∃ w ∈ D, w.Width S ∧ u ≤ w ∧ v ≤ w := by

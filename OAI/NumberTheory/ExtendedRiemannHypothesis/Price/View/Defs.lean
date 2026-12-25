@@ -117,11 +117,6 @@ def join {I : Sort*} [Finite I] (V : I → View S X) : View S X where
       obtain ⟨i, hi⟩ := not_forall.mp h
       exact Set.mem_iUnion.mpr ⟨i, x, y, hi⟩)
 
-@[simp]
-theorem rel_join {I : Sort*} [Finite I] (V : I → View S X) (s : S) (x y : X)
-    : (join V).rel s x y ↔ ∀ i, (V i).rel s x y :=
-  Iff.rfl
-
 /-- A single site gets a signal. -/
 def copy (s : S) (f : X → A) : View S X where
   rel t x y := t = s → f x = f y
@@ -211,10 +206,6 @@ def pow (V : View S X) (n : ℕ) : View S (Fin n → X) := pi fun _ => V
 theorem rel_pow (V : View S X) (n : ℕ) (s : S) (x y : Fin n → X)
     : (V.pow n).rel s x y ↔ ∀ i, V.rel s (x i) (y i) :=
   Iff.rfl
-
-/-- A factor computable as a product of local factors. -/
-def Pure (V : View S X) {K : Type} [CommMonoid K] (T : X → K) : Prop :=
-  ∃ (s : Finset S) (c : K) (f : S → X → K), (∀ i, V.Has i (f i)) ∧ ∀ x, T x = c * ∏ i ∈ s, f i x
 
 end View
 end OAI.NumberTheory.ExtendedRiemannHypothesis

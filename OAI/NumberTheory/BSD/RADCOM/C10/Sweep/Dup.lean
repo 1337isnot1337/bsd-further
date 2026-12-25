@@ -12,7 +12,7 @@ namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
-variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.MatrixLaw]
+variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {I J K : Type}
 
@@ -45,7 +45,7 @@ lemma schur_dup (s : Interval) (A : HMat I) (B : QMat I (K ⊕ Unit)) (C : HMat 
   simp only [qmat_simp, QMat.mul_assoc, Real.mul_self_sqrt s.prop.1]
   repeat (first | apply And.intro | trivial | module)
 
-omit [S.MatrixLaw] in
+omit [S.Laws] in
 lemma spreadVol_dup (s : Interval) {c : ℝ} (hc : 0 < c) (b : QCol K) (C : HMat K) :
     S.spreadVol 0 (dup r s (C.aug b c)) = path c s ^ a * S.center 0 (test r c b C s) := by
   have hg := path_pos hc s.prop

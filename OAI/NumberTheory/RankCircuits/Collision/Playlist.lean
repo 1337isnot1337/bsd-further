@@ -8,7 +8,6 @@ public import OAI.NumberTheory.RankCircuits.Collision.Venue
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Collision
 open NSA HX HX.Obj Growth
-set_option synthInstance.maxSize 4096
 
 
 open Pas Tally

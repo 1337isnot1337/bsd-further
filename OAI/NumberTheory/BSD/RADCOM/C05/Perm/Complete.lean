@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Service
+public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C02.SepCat
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Walsh
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Selection
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.SignSoft
@@ -340,7 +341,7 @@ theorem produce (sep : CatSep D₀ C) (big : D₀ n ≤ D) (d : 2 ≤ D)
     rw [rk, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right rb (Nat.cast_nonneg _)
 
-theorem result (sep : CatSep D₀ C) : HasPerm C := by
+public theorem hasPerm (sep : CatSep D₀ C) : HasPerm C := by
   obtain ⟨h, hh⟩ : ∃ h : ℕ, 10 ^ 16 ≤ h := ⟨_, le_rfl⟩
   have : NeZero h := ⟨by omega⟩
   refine ⟨_, one_le_shiftRate h, 1 / clipRate h, one_div_pos.mpr (clipRate_pos h), ?_⟩
@@ -355,8 +356,5 @@ theorem result (sep : CatSep D₀ C) : HasPerm C := by
     inferInstance,
     produce L sep (le_of_max_le_left d) (le_of_max_le_right d)
   ⟩
-
-public theorem permService : PermService where
-  hasPerm := result
 
 end OAI.NumberTheory.BSD.RADCOM.Permutations

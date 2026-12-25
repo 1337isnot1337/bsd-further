@@ -91,9 +91,6 @@ abbrev of (α : Type) [AddCommGroup α] [Finite α] : Reg Scale.single where
   carrier _ := α
   bd := by exact ⟨Real.log (Nat.card α), by simp [Scale.cost, Scale.single]⟩
 
-/-- Forget growth, taking a single component of the family. -/
-abbrev comp (i : s.idx) : Reg Scale.single := of (A i)
-
 /-- Ad hoc group structure for nongroup labels; useful in `letI`. -/
 @[implicit_reducible]
 def anyGroup (α : Type) [Nonempty α] [Finite α] : AddCommGroup α := by
@@ -218,10 +215,6 @@ def val (g : Gate A B) : Value A B := fun i => g i
     swap A B i = Equiv.prodComm _ _ := rfl
 @[simp] lemma assoc_eval (A B C : Reg s) (i : s.idx) :
     assoc A B C i = Equiv.prodAssoc _ _ _ := rfl
-@[simp] lemma runit_eval (A : Reg s) (i : s.idx) :
-    runit A i = Equiv.prodPUnit _ := rfl
-@[simp] lemma inter_eval (A B C D : Reg s) (i : s.idx) :
-    inter A B C D i = shuffle := rfl
 @[simp] lemma ctrl_eval (f : ∀ i, A i → (B i ≃ C i)) (i : s.idx) :
     ctrl f i = ctrlProd (f i) := rfl
 @[simp] lemma shear_eval (f : Value A B) (i : s.idx) :

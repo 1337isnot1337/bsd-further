@@ -19,7 +19,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C09.Base.Shade
 import OAI.NumberTheory.BSD.RADCOM.C09.Masks.Supply
-import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Proof
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.LawProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09
@@ -86,7 +85,6 @@ public theorem stage
   let L : Weaver W G := { L₀ with second := z }
   have masked : L.Masked := copy_masked L₀ z
   have laws := link.laws
-  have matrix := S.matrixLaw
   exact ⟨tapes, C10.Room.Service.exists_room hG R.rotor L S link⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C09

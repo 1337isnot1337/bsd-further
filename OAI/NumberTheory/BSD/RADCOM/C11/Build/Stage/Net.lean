@@ -50,7 +50,6 @@ namespace Sample.ValidSeq
 
 variable
   [C.Rectangle] [C.Linear KB] [C.Ab] [C.Biexact] [C.PureRects] [C.ProductLength] [C.Compatible KB]
-  [Chart.FreeTheory] [GradedEI.{1}]
   {S : Finset TBin} {s : ℕ → Sample C β} (h : ValidSeq u S s)
 include h
 

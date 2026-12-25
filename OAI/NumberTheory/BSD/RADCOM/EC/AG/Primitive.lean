@@ -9,7 +9,6 @@ import Mathlib.LinearAlgebra.Lagrange
 /-! # Split tests on affines; primitive-value criterion for triviality -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

@@ -63,11 +63,6 @@ lemma height_nonneg (hp : P ∈ Algebraic E) : 0 ≤ height E P := by
     exact asum_mono (.log_green x.property) (.log_slack E) fun _ =>
       log_le_log (green_pos ..) (green_le ..)) ⟨P,hp⟩
 
-@[simp] lemma height_zero (E : Geo) : height E 0 = 0 := (quadratic_height E).zero
-
-@[simp] lemma height_neg (E : Geo) (P) : height E (-P) = height E P := by
-  simp [height]
-
 lemma height_auto (g : AutC) (hp : P ∈ Algebraic E) :
     height E (E.auto g P) = height E P := by
   unfold height

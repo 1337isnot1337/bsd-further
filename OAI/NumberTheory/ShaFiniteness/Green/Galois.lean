@@ -96,6 +96,4 @@ variable {L : Amb} {g h : AutC}
 lemma Fixes.mono (hg : Fixes g L) (e : K ≤ L) : Fixes g K :=
   fun x hx => hg x (e hx)
 
-lemma Fixes.one (K : Amb) : Fixes 1 K := fun _ _ => rfl
-
 end OAI.NumberTheory.ShaFiniteness

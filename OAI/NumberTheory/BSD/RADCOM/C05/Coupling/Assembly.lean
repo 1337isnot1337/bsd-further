@@ -4,11 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
 public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
-public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Service
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepCatService
-public import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Clearance
-public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
-public import OAI.NumberTheory.BSD.RADCOM.C05.Sat.Service
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Score
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Approximation
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Assembly
@@ -29,6 +25,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PaddedMap
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Complete
 import OAI.NumberTheory.BSD.RADCOM.MRP.CatalyticUP
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldTail
+import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 
 /-!
 # Coupling: assembly
@@ -64,8 +61,6 @@ variable
   [C.Compatible KB]
 variable {W : World T C} [W.Good]
 
-variable [Clearance] [FrameBridge.Extraction.{1}]
-variable [Sat.Saturation]
 variable [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
 
 private theorem of_world
@@ -93,7 +88,7 @@ private theorem of_world
   apply CanExtend.of_up (V := V)
   exact PairData.collapse ⟨_, _, _, _, hp, _, ha⟩ hs ht h
 
-variable [WallFreezeTheory] [PermService]
+variable [WallFreezeTheory]
 variable {pool : Set ℕ} {k : Kinds} {D₀ : ℕ → ℕ}
 
 private theorem of_two
@@ -104,7 +99,7 @@ private theorem of_two
     : CanExtend T P.toTensorWalls (p.axisSet false b) p.pad := by
   obtain ⟨Y, rfl, _⟩ := Generation.worldGeneration hbase hp.pool_infinite
   let := C.restrictLinear ℚ KB
-  have hperm := PermService.hasPerm hsep
+  have hperm := Permutations.hasPerm hsep
   exact of_world (W := ⟨Y, k, pool⟩) scales hp hc ha hb hbase htri hperm
 
 variable [Sep.Transfer]

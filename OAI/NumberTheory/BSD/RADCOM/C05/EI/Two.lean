@@ -15,9 +15,6 @@ abbrev blocks : Blocks where
   pos := Bool.rec β.pos one_pos
   le := Bool.rec β.le le_rfl
 
-@[simp] lemma κ_false : (blocks β).κ false = β.val := rfl
-@[simp] lemma κ_true : (blocks β).κ true = 1 := rfl
-
 abbrev dims : Dims (blocks β) where
   dim := Bool.rec R S
   instFinite := Bool.rec (inferInstanceAs (Fintype R)) (inferInstanceAs (Fintype S))
@@ -50,7 +47,6 @@ lemma ext {x y : J} (hl : fst x = fst y) (hr : snd x = snd y) : x = y := by
 
 @[simp] lemma fst_both (x : L₁) (y : L₂) : fst (both x y) = x := rfl
 @[simp] lemma snd_both (x : L₁) (y : L₂) : snd (both x y) = y := rfl
-@[simp] lemma both_fst_snd (x : J) : both (fst x) (snd x) = x := ext rfl rfl
 @[simp] lemma fst_one : fst (1 : J) = 1 := rfl
 @[simp] lemma snd_one : snd (1 : J) = 1 := rfl
 

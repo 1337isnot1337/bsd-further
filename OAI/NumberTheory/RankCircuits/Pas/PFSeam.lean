@@ -9,7 +9,6 @@ public import OAI.NumberTheory.RankCircuits.Pas.Delta.Engrave
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 open NSA Growth ScaleSeq Square Igneous Freeze HX HX.Obj VF Pas
-set_option synthInstance.maxSize 4096
 
 variable {z : Archive} {s : Slot}
 

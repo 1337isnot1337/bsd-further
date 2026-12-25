@@ -37,9 +37,6 @@ def Clean (x : P.T) := Bi P.pivot x
 
 lemma clean_one : P.Clean 1 := bi_one P.pivot_reg
 
-lemma Clean.mul {P : WPrism v J} {x y : P.T} (h : P.Clean x) (k : P.Clean y) :
-    P.Clean (x*y) := Bi.mul h k
-
 lemma Clean.pow {P : WPrism v J} {x : P.T} (h : P.Clean x) (n : ℕ) :
     P.Clean (x^n) := Bi.pow h n
 

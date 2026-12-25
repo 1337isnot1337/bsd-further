@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Distinguish
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.RigGuard
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Step
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Flat
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.FlatProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.RepsDefs
 public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vertical

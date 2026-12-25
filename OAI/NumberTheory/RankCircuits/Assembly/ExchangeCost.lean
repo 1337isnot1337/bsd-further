@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA Growth
 open HX HX.Obj
-set_option synthInstance.maxSize 4096
 
 
 namespace Square.Curve.Bundle

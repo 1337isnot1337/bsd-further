@@ -11,7 +11,6 @@ are a universe lift of `Gate`.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

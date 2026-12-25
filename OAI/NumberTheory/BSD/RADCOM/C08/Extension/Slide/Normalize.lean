@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Anchor
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Lift
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -77,7 +77,7 @@ variable [UPTheory] {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {L : Joint U W D} [Shifted L]
     {Φ : CoreAction W G} [Φ.Optimal]
     {x : ℕ} {K : ZSeq G ι → Pen T D.C}
-    [BareTheory.{u}] [Pen.Laws]
+    [Pen.Laws]
 
 public theorem normalized (h : VerticalInput L Φ x K) :
     ∃ K' : ZSeq G ι → Pen T D.C, ∃ A : HMat ℕ → Part L, ∃ c : ι → ℝ,

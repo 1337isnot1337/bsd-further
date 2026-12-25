@@ -27,7 +27,6 @@ def diag (a c : ℝ) : HMat ℕ := a • HMat.diagId {0} + c • HMat.diagId {2}
 def mid (a c L : ℝ) := diag a c + L • δ.sq
 
 abbrev Ray (v : QRow ℕ) := v.HorizontalRay .E pair
-abbrev Valid (A : HMat ℕ) := A.Width pair
 abbrev PD (A : HMat ℕ) := A.PD pair
 abbrev dom := WallDom.horizontal .E pair
 

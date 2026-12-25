@@ -21,7 +21,6 @@ variable {Q : Shape} {C D : Sheet} {X Y Z : Tree Q}
 namespace Rep
 variable {a b c : Rep Q C} {m n : Q.Lane → C.Arr}
 
-
 @[simp] theorem map_ob (e : Rep Q C) (F : C.Map D) (x) :
     (e.map F).ob x = F.ob (e.ob x) := rfl
 @[simp] theorem map_arr (e : Rep Q C) (F : C.Map D) {x y} (p : Q.Edge x y) :
@@ -101,11 +100,6 @@ theorem Valid.inr (ha : a.Valid) (hb : b.Valid) :
   on _ := ⟨rfl, rfl⟩
   nat _ _ _ := by rw [plus_arr, Arr.plus_inr (ha _).src (hb _).src, (ha _).tgt, (hb _).tgt]
 
-theorem Valid.fst (ha : a.Valid) (hb : b.Valid) :
-    (a ⊞ b).Hom a (fun x => (a.ob x).fst (b.ob x)) where
-  on _ := ⟨rfl, rfl⟩
-  nat _ _ _ := by rw [plus_arr, Arr.fst_plus (ha _).tgt (hb _).tgt, (ha _).src, (hb _).src]
-
 theorem Valid.snd (ha : a.Valid) (hb : b.Valid) :
     (a ⊞ b).Hom b (fun x => (a.ob x).snd (b.ob x)) where
   on _ := ⟨rfl, rfl⟩
@@ -117,19 +111,6 @@ theorem Hom.copair (h : a.Hom c m) (k : b.Hom c n) (ha : a.Valid) (hb : b.Valid)
   nat _ _ _ := by
     rw [Arr.comp_copair, plus_arr, Arr.copair_plus, h.nat, k.nat] <;>
       simp [(ha _).tgt, (hb _).tgt, (h.on _).src, (k.on _).src, (h.on _).tgt, (k.on _).tgt]
-
-theorem Hom.map (h : a.Hom b m) (ha : a.Valid) (hb : b.Valid)
-    (F : C.Map D) [F.Total] :
-    (a.map F).Hom (b.map F) (fun x => F.arr (m x)) where
-  on x := by simp [(h.on x).src, (h.on x).tgt]
-  nat _ _ _ := by
-    rw [map_arr, map_arr, ← F.arr_comp, ← F.arr_comp, h.nat] <;>
-      simp [(h.on _).src, (h.on _).tgt, (ha _).tgt, (hb _).src]
-
-theorem Valid.trans (ha : a.Valid) {F G : C.Map D} [F.Total] (η : F.Trans G) :
-    (a.map F).Hom (a.map G) (fun x => η.app (a.ob x)) where
-  on x := η.on _
-  nat _ _ p := by simpa [(ha _).src, (ha _).tgt] using η.natural' (a.arr p) (by simp) (by simp)
 
 end Rep
 

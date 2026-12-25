@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.Trials
 
 open Sheet Pen Cones Eul

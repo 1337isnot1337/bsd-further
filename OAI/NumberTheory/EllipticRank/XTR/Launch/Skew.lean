@@ -48,6 +48,3 @@ theorem gap_eq (X Y Z W : E.Ray) :
 /-- Normalized integrated squared excess outside radius b (for moderate b ≥ 0). -/
 def smoke (X : E.Ray) (b : ℝˢ) :=
   E.stat (fun w => (X w).excess 0 (G.res b))
-
-@[scoped trop_trigger smoke] theorem smoke_nn (X : E.Ray) (b) : 0 ≤ smoke X b := by
-  unfold smoke; pilot E; intro; unfold Flag.excess; positivity

@@ -165,8 +165,6 @@ variable (i : c.idx) (t : Finset ℕ) (F : Face) (A : HMat ℕ)
 
 theorem full_apply : c.full W t F A = (c.X W t F A).full := rfl
 
-@[simp] theorem full_single (l : Lane C) : l.single.full W = l.full W := rfl
-
 theorem inc_apply : c.inc W i t F A = (c.stack W t F A).inc i := rfl
 
 theorem pr_apply : c.pr W i t F A = (c.stack W t F A).pr i := rfl
@@ -186,7 +184,6 @@ variable [C.Tensor]
 
 theorem Lane.full_apply (l : Lane C) (W : World T C) (t F A) :
     l.full W t F A = (l.X W t F A).full := rfl
-
 
 /-! Optional `wt` typing metadata (open scoped ...Post.Typing). -/
 

@@ -45,11 +45,7 @@ section
 
 variable {k d L : ℕ}
 
-/-- Total degree after including the exponential factor. -/
-def total (d : ℕ) := 8 * d
-
 def fiberDegree (i : Fin d) := 4 * (d + i.val)
-def frequency (i : Fin d) := total d - fiberDegree i
 
 namespace Col
 
@@ -59,17 +55,6 @@ def e := 2 * c.2.1.val
 def x := fiberDegree c.1 - c.e
 def a := 2 * c.2.2.val
 def b := 3 * (k - c.2.2.val) + (d + c.1.val - c.2.1.val)
-
-lemma fiber_degree : c.x + c.e = fiberDegree c.1 := by
-  unfold x e fiberDegree
-  omega
-
-/-- Modular weight equation. -/
-lemma weight : 4 * c.b + 6 * c.a + c.e = 12 * k + c.x := by
-  have := c.fiber_degree
-  unfold fiberDegree e at this
-  unfold b a e
-  omega
 
 /-- The column before including the exponential-polynomial factor. -/
 def val {R : Type*} [CommSemiring R] (E4 E6 X B : R) : R := E4 ^ c.b * E6 ^ c.a * X ^ c.x * B ^ c.e
@@ -84,14 +69,6 @@ def jet (r n i : ℕ) : ℕ := r.descFactorial i * n ^ (r - i)
 /-- Coefficients specifying an auxiliary function. -/
 abbrev ArrayCoeff (k d L : ℕ) := (Col k d × Fin L) → ℤ
 
-namespace ArrayCoeff
-
-/-- Coefficients in the test corresponding to derivative index `r`. -/
-def test (P : ArrayCoeff k d L) (r : ℕ) (c : Col k d) : ℤ :=
-  ∑ i : Fin L, P (c, i) * (jet r (frequency c.1) i.val : ℤ)
-
-end ArrayCoeff
-
 end
 
 open Filter
@@ -100,13 +77,11 @@ open Filter
 depend on the first, slow, parameter; weight and length on the second. -/
 
 abbrev Param := ℕ × ℕ
-abbrev large : Filter Param := atTop.curry atTop
 
 namespace Param
 
 variable (p : Param)
 
-def depth : ℕ := p.1 ^ 40
 def d : ℕ := p.1 ^ 53
 
 def L : ℕ := 2 ^ p.2

@@ -41,7 +41,6 @@ def arr (a : Stage P U) (b : Stage P V) (f : Matrix κ ι (mp I).Fn) :=
 variable (a : Stage P U) (b : Stage P V) (d : Stage P Z)
 
 @[simp] lemma src : (a.arr b f).src = a.ob := rfl
-@[simp] lemma tgt : (a.arr b f).tgt = b.ob := rfl
 
 lemma one : a.arr a 1 = a.ob.id := P.arr_one a.part a.frame
 

@@ -77,22 +77,17 @@ theorem extend_row_basis (h : (pick s * A).IsFullRow)
     : ∃ t, s ⊆ t ∧ (pick t * A).IsFullRow ∧ A.RowLE (pick t * A) := by
   classical
   obtain ⟨r, hr⟩ := A.exists_rows
-  let p (t : Finset ι) := s ⊆ t ∧ (pick t * A).IsFullRow
-  have hp t : t ∈ r.powerset.filter p ↔ p t := by
-    rw [Finset.mem_filter, Finset.mem_powerset, and_iff_right_iff_imp]
-    exact fun ht => hr.indep_subset ht.2
-  obtain ⟨t, ht, hm⟩ :=
-    (r.powerset.filter p).exists_max_image Finset.card ⟨s, (hp _).mpr ⟨by rfl, h⟩⟩
-  obtain ⟨hst, ht⟩ := (hp t).mp ht
+  have hfin : {t : Finset ι | (pick t * A).IsFullRow}.Finite := by
+    apply r.powerset.finite_toSet.subset
+    intro t ht
+    exact Finset.mem_powerset.mpr (hr.indep_subset ht)
+  obtain ⟨t, hst, ht, hmax⟩ := hfin.exists_le_maximal (a := s) h
   refine ⟨t, hst, ht, rowLE_iff_rows.mpr fun i => ?_⟩
+  -- Any row outside the span would extend the maximal independent set.
   by_contra hi
-  have hi' :=
-    hm (insert i t)
-      ((hp _).mpr ⟨hst.trans (Finset.subset_insert ..), isFullRow_pick_mul_insert ht hi⟩)
-  have hit : i ∈ t := by
-    by_contra he
-    rw [Finset.card_insert_of_notMem he] at hi'
-    exact (Nat.not_succ_le_self _ hi')
+  have hsub : insert i t ⊆ t :=
+    hmax (isFullRow_pick_mul_insert ht hi) (Finset.subset_insert i t)
+  have hit := hsub (Finset.mem_insert_self i t)
   exact hi ((rowLE_pick.mpr (cols_unitRow hit)).mul_right A)
 
 theorem isFullRow_of_isEmpty [IsEmpty ι] (A : QMat ι κ) : A.IsFullRow := fun _ _ =>
@@ -145,17 +140,7 @@ theorem rank_adj (A : QMat ι κ) : A.adj.rank = A.rank := by
 
 @[simp]
 theorem finrank_colSpace (A : QMat ι κ) : Module.finrank ℝ A.colSpace = 4 * A.rank := by
-  have he : A.colSpace = A.adj.rowSpace.map adjLinearEquiv.toLinearMap := by
-    ext v
-    rw [← colLE_iff_mem, Submodule.mem_map]
-    constructor
-    · intro h
-      exact ⟨v.adj, rowLE_iff_mem.mp h.adj, adj_adj _⟩
-    · rintro ⟨w, hw, rfl⟩
-      rw [← rowLE_iff_mem] at hw
-      change w.adj.ColLE A
-      simpa only [adj_adj] using hw.adj
-  rw [he, ← (adjLinearEquiv.submoduleMap _).finrank_eq, finrank_rowSpace, rank_adj]
+  rw [colSpace_eq_map, ← (adjLinearEquiv.submoduleMap _).finrank_eq, finrank_rowSpace, rank_adj]
 
 end Trace
 
@@ -235,17 +220,12 @@ section
 variable {A : QMat κ ι} {B : QMat κ η}
 
 theorem ColLE.rank_le (h : A.ColLE B) : A.rank ≤ B.rank := by
-  have h' := Submodule.finrank_mono h.space_le
-  rw [finrank_colSpace, finrank_colSpace] at h'
-  omega
+  simpa only [rank_adj] using h.adj.rank_le
 
 theorem ColLE.symm_of_rank_le (h : A.ColLE B) (hle : B.rank ≤ A.rank) : B.ColLE A := by
-  rw [colLE_iff_space_le]
-  exact (Submodule.eq_of_le_of_finrank_le h.space_le
-    (by rw [finrank_colSpace, finrank_colSpace]; omega)).ge
-
-theorem rank_le_card_row [Finite κ] (A : QMat κ ι) : A.rank ≤ Nat.card κ :=
-  (colLE_one A).rank_le.trans_eq rank_one
+  apply rowLE_adj_adj.mp
+  apply h.adj.symm_of_rank_le
+  simpa only [rank_adj] using hle
 
 theorem rank_eq_card_row_iff [Finite κ] : A.rank = Nat.card κ ↔ A.IsFullRow := ⟨
   fun h => ((colLE_one A).symm_of_rank_le (by rw [rank_one, h])).isFullRow isFullRow_one,
@@ -256,10 +236,8 @@ variable {C : QMat κ δ}
 
 theorem rank_eq_add_iff_of_colSpace_eq_sup (he : C.colSpace = A.colSpace ⊔ B.colSpace)
     : C.rank = A.rank + B.rank ↔ Disjoint A.colSpace B.colSpace := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq A.colSpace B.colSpace
-  rw [← he, finrank_colSpace, finrank_colSpace, finrank_colSpace] at h
-  rw [disjoint_iff, ← Submodule.finrank_eq_zero]
-  omega
+  simpa only [rank_adj, disjoint_rowSpace_adj_adj] using
+    rank_eq_add_iff_of_rowSpace_eq_sup (colSpace_eq_sup_iff.mp he)
 
 end
 

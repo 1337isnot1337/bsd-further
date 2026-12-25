@@ -124,7 +124,7 @@ private theorem scale_slice
 
 end Principle
 
-variable [UPTheory] [Pack.Theory.{1}] [Coh.ChartTheory]
+variable [UPTheory]
 variable {E : Engine} {C A : Type} [Fintype C] [Fintype A] [Nonempty C] [Nonempty A]
 
 namespace Live

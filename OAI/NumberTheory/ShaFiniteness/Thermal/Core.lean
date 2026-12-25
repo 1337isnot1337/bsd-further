@@ -14,7 +14,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.ShaFiniteness.Thermal
 
-
 section Lattice
 
 /-- Submodularity for real functions. -/
@@ -155,8 +154,6 @@ lemma ρ_half : 1/2 < ρ p := by
   have h := p.div_P_pow_le (c := 4) (a := 0) (b := 80) (by norm_num) (by norm_num)
   have : θ p ≤ 1 / 4 := by unfold θ; linear_combination (1 / 4 : ℝ) * h
   unfold ρ; linarith
-
-lemma ρ_lt_one : ρ p < 1 := sub_lt_self _ (θ_pos p)
 
 lemma ρ_pos : 0 < ρ p := lt_trans (by norm_num) (ρ_half p)
 

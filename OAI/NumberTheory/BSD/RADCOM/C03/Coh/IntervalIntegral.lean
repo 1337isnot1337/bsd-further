@@ -65,9 +65,6 @@ theorem Isom.deg_map (h : W.Isom A B f) (hx : W.Reg A X) :
   (congrArg (fun g : W.G.Arr => W.deg B (g.map X)) h.eta_lift.symm).trans
     (hx.deg_map_of_iso (W.lift_on ..) h.iso_lift)
 
-theorem Below.host_iff (h : W.Below A B) : W.Host A X ↔ W.Host B X :=
-  ⟨fun hx => ⟨h.right, h.eta ▸ hx.le⟩, fun hx => ⟨h.left, h.eta.symm ▸ hx.le⟩⟩
-
 theorem Below.reg_iff (h : W.Below A B) : W.Reg A X ↔ W.Reg B X := by
   constructor
   · intro hx

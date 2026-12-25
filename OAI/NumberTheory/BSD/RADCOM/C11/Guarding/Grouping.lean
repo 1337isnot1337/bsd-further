@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Operations
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Sim
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Ready
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
 
 /-!
@@ -110,7 +110,7 @@ theorem horizontal_group
 
 end Valid
 
-variable [FreeUl U] [Pack.Theory.{u}]
+variable [FreeUl U]
 
 namespace Valid
 variable (h : r.Valid X)
@@ -162,7 +162,7 @@ theorem Agrees.group (h : r.Agrees w t) (hr : r.Valid X)
 
 variable {β : ℝ} {c : Corr P}
 
-omit [Pack.Theory.{u}] [FreeUl U] in
+omit [FreeUl U] in
 theorem Compared.group (h : r.Compared w t β c) (hr : r.Valid X)
     : (r.group J).Compared (w.group J) (groupTranslate t) β (c.group J) where
   cmp A m := by

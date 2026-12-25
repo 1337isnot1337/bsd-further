@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Symmetry
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Ten
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Chart
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Unzip
@@ -27,8 +27,6 @@ variable
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {Φ : CoreAction W G} {M : Rig F L Φ}
 
 namespace Diag.Pack.Isom
-
-variable [Pack.Theory.{u}]
 
 theorem interchange_padded
     {S T A B : Pack F L} {X Y Z Z'}
@@ -61,7 +59,7 @@ end Diag.Pack.Isom
 namespace Diag.Rig.Ready
 
 variable
-  [BareTheory.{u}] [F.Here] [Shifted L] [Φ.Optimal]
+  [F.Here] [Shifted L] [Φ.Optimal]
   {I : Type*} {A : I → Pack F L} {B : I → ZSeq G ι → D.C.Ob} {c : I → ι → ℝ}
 
 theorem ten_list {l : List I} (h : ∀ i ∈ l, M.Ready (c i) (A i) (B i))
@@ -115,7 +113,6 @@ variable {p} {R : Distinguish X} (h : p.Works r M X R) (hv : r.Valid X)
 include h
 
 section
-variable [Pack.Theory.{u}]
 
 theorem nl_power : (p.power I).NL := Pack.NL.ten_univ fun _ => h.spectator
 
@@ -144,7 +141,7 @@ theorem form_word : D.Form (p.word r X m) (p.base.word I * X.word I) :=
 end
 
 include hv
-variable [BareTheory.{u}] [F.Here] [Shifted L] [Φ.Optimal] [Coh.ChartTheory]
+variable [F.Here] [Shifted L] [Φ.Optimal]
 
 theorem ready_columns (q : I → P)
     : ∃ c, ∀ A : (X.word I).Col,

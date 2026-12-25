@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Scale
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
+import OAI.NumberTheory.BSD.RADCOM.HMat.ElimOrder
 
 /-!
 # Positive matrices: combining blocks, positive completion
@@ -9,7 +10,6 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.Positive
 
 public section
 
-open Filter Topology
 namespace OAI.NumberTheory.BSD.RADCOM.HMat
 
 variable {ι : Type} {s t : Finset ι} {A B : HMat ι}
@@ -68,43 +68,28 @@ theorem posDefOn_add_union_iff (ha : A.On s) (hb : B.On t) (hst : Disjoint s t)
   · exact (h.mono Finset.subset_union_right).of_onSet_eq
       (by rw [onSet_add, ha.onSet_eq_zero hst, zero_add])
 
-private theorem extend_aux (h : A.PosDefOn s) (ha : A.On (s ∪ t)) (hst : Disjoint s t)
-    : ∃ r : ℚ, 0 < r ∧ (A + r • diagId t).PosDefOn (s ∪ t) := by
-  -- scale t by q. At q=0 the added t term gives a block direct sum.
-  let f (q : ℚ) := A.scale t q + diagId t
-  have hc : Continuous f := (continuous_scale_param _ _).add continuous_const
-  have h0 : (f 0).PosDefOn (s ∪ t) := by
-    unfold f
-    rw [scale_zero_eq_onSet, ha.onSet_compl hst]
-    exact h.onSet_self.add_union (posDefOn_diagId _) (on_onSet_coe ..) (on_diagId _)
-  have he : ∀ᶠ q in 𝓝[>] (0 : ℚ), (f q).PosDefOn (s ∪ t) :=
-    (hc.continuousWithinAt).eventually h0.eventually
-  obtain ⟨q, hq, hq0⟩ := (he.and self_mem_nhdsWithin).exists
-  change 0 < q at hq0
-  refine ⟨q⁻¹ ^ 2, by positivity, ?_⟩
-  have hh := hq.scale (t : Set ι) (inv_ne_zero hq0.ne')
-  unfold f at hh
-  rwa [scale_add, scale_scale, inv_mul_cancel₀ hq0.ne', scale_one, (on_diagId _).scale_self] at hh
+theorem PosDefOn.extend_nonneg (h : A.PosDefOn s) (ha : A.On (s ∪ t))
+    : ∃ r : ℚ, 0 < r ∧ 0 ≤ A + r • diagId t := by
+  -- After eliminating s, only the axes in t can contribute a negative term.
+  have hon := h.elimOn_on ha
+  obtain ⟨r, hr, hle⟩ :=
+    (posDefOn_diagId t).exists_le_rat_smul (on_diagId t) hon.neg
+  exact ⟨r, hr, (neg_le_iff_add_nonneg'.mp hle).trans (add_le_add h.elimOn_le le_rfl)⟩
 
 /-- Positive completion: enough extra identity on t makes the larger block positive definite. -/
 theorem PosDefOn.extend (h : A.PosDefOn s) (t : Finset ι)
     : ∃ r : ℚ, 0 < r ∧ (A + r • diagId t).PosDefOn (s ∪ t) := by
-  have e : s ∪ (t \ s) = s ∪ t := Finset.union_sdiff_self_eq_union
-  have h' : (A.onSet (s ∪ t : Finset ι)).PosDefOn s :=
+  -- Reserve a positive multiple of the identity on the whole union before completion.
+  have hp : (A.onSet (s ∪ t : Finset ι)).PosDefOn s :=
     (posDefOn_onSet _ _ (Finset.coe_subset.mpr Finset.subset_union_left)).mpr h
-  obtain ⟨r, hr, hpd⟩ :=
-    extend_aux (t := t \ s) h' (by rw [e]; exact on_onSet_coe ..) Finset.disjoint_sdiff
-  rw [e] at hpd
-  refine ⟨r, hr, ?_⟩
+  obtain ⟨ε, hε, hsub⟩ := hp.exists_sub_rat_smul (diagId (s ∪ t))
+  obtain ⟨r, hr, hle⟩ :=
+    hsub.extend_nonneg (t := t) ((on_onSet_coe ..).sub ((on_diagId _).rat_smul ε))
+  rw [sub_add_eq_add_sub, sub_nonneg] at hle
   have hon : (diagId t).On (s ∪ t) := (on_diagId _).mono Finset.subset_union_right
+  refine ⟨r, hr, ?_⟩
   rw [← posDefOn_onSet_self, onSet_add, onSet_rat_smul, hon.onSet_eq]
-  exact hpd.of_le (add_le_add le_rfl <|
-    smul_le_smul_of_nonneg_left (diagId_mono Finset.sdiff_subset) hr.le)
-
-theorem PosDefOn.extend_nonneg (h : A.PosDefOn s) (ha : A.On (s ∪ t))
-    : ∃ r : ℚ, 0 < r ∧ 0 ≤ A + r • diagId t := by
-  obtain ⟨r, hr, hpd⟩ := h.extend t
-  exact ⟨r, hr, hpd.nonneg (ha.add (((on_diagId _).mono Finset.subset_union_right).rat_smul r))⟩
+  exact ((posDefOn_diagId _).rat_smul hε).of_le hle
 
 theorem On.le_add_small (ha : A.On (s ∪ t)) (hz : A.onSet s = 0) {ε : ℚ} (he : 0 < ε)
     : ∃ r : ℚ, 0 < r ∧ A ≤ ε • diagId s + r • diagId t := by

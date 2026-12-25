@@ -30,49 +30,16 @@ instance : FunLike (ZSeq G ι) ι (Z G) where
   coe := toFun
   coe_injective := by rintro ⟨_, _⟩ ⟨_, _⟩ rfl; rfl
 
-@[ext]
-theorem ext {x y : ZSeq G ι} (h : ∀ i, x i = y i) : x = y := DFunLike.ext _ _ h
-
 theorem exists_compact (x : ZSeq G ι) : ∃ K, IsCompact K ∧ ∀ i, x i ∈ K := x.compact
 
 def const (z : Z G) : ZSeq G ι := ⟨fun _ => z, {z}, isCompact_singleton, fun _ => rfl⟩
 
-@[simp] lemma const_apply (z : Z G) (i : ι) : const z i = z := rfl
-
 def comp (x : ZSeq G ι) (f : κ → ι) : ZSeq G κ :=
   ⟨x ∘ f, let ⟨K, hK, h⟩ := x.compact; ⟨K, hK, fun _ => h _⟩⟩
 
-@[simp] lemma comp_apply (x : ZSeq G ι) (f : κ → ι) (i : κ) :
-    x.comp f i = x (f i) := rfl
-
 instance : One (ZSeq G ι) := ⟨const 1⟩
 
-instance : Mul (ZSeq G ι) where
-  mul x y := ⟨
-    fun i => x i * y i,
-    by
-      obtain ⟨K, hK, h⟩ := x.exists_compact
-      obtain ⟨L, hL, k⟩ := y.exists_compact
-      exact ⟨_, (hK.prod hL).image continuous_mul, fun i => ⟨(x i, y i), ⟨h i, k i⟩, rfl⟩⟩
-  ⟩
-
-instance : Inv (ZSeq G ι) where
-  inv x := ⟨
-    fun i => (x i)⁻¹,
-    by
-      obtain ⟨K, hK, h⟩ := x.exists_compact
-      exact ⟨_, hK.image continuous_inv, fun i => ⟨_, h i, rfl⟩⟩
-  ⟩
-
 @[simp] lemma one_apply (i : ι) : (1 : ZSeq G ι) i = 1 := rfl
-@[simp] lemma mul_apply (x y : ZSeq G ι) (i : ι) : (x * y) i = x i * y i := rfl
-@[simp] lemma inv_apply (x : ZSeq G ι) (i : ι) : x⁻¹ i = (x i)⁻¹ := rfl
-
-instance : Group (ZSeq G ι) where
-  mul_assoc x y z := ext fun i => mul_assoc (x i) (y i) (z i)
-  mul_one x := ext fun i => mul_one (x i)
-  one_mul x := ext fun i => one_mul (x i)
-  inv_mul_cancel x := ext fun i => inv_mul_cancel (x i)
 
 instance : Inhabited (ZSeq G ι) := ⟨1⟩
 

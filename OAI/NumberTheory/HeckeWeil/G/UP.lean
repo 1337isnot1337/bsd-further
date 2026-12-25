@@ -120,9 +120,6 @@ def map (f : ∀ i, X i → Y i) : UP U X → UP U Y :=
 @[simp] lemma map_mk (f : ∀ i, X i → Y i) (p : Patch U) (x : p.Sec X) :
     map f (mk p x) = mk p (fun i h => f i (x i h)) := rfl
 
-@[simp] lemma map_all (f : ∀ i, X i → Y i) (x : ∀ i, X i) :
-    map f (all U x) = all U (fun i => f i (x i)) := rfl
-
 def map₂ (f : ∀ i, X i → Y i → Z i) : UP U X → UP U Y → UP U Z :=
   Quotient.lift₂ (fun a b => mk (a.1 ⊓ b.1) fun i h => f i (a.2 i h.1) (b.2 i h.2)) (by
     intro a b a' b' h k

@@ -222,12 +222,5 @@ structure Ok (B : Book L g n k) (j : Scale g) (f : Target g n L) : Prop
   runs {r : Frame g n k} {D : Demand g n k} :
     r.Valid → D.Fits r → ∃ t, B.Run j f r D t
 
-lemma Ok.valid {B : Book L g n k} {j : Scale g} {f} (h : B.Ok j f)
-    {r : Frame g n k} (v : r.Valid) (x) : (B.central r x).Valid := by
-  let D : Demand g n k := fun _ _ _ => False
-  have fits : D.Fits r := ⟨fun h => h.elim, fun h => h.elim, fun h => h.elim, fun h => h.elim⟩
-  obtain ⟨t, run⟩ := h.runs v fits
-  exact run.tracks.step (run.central x)
-
 end Book
 end OAI.NumberTheory.BSD.RADCOM.Find.Search

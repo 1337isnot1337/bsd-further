@@ -12,7 +12,7 @@ open Filter
 open scoped Classical Topology
 
 variable {G : QGroup} {a : ℕ} {ι : Type} [Fintype ι]
-variable {S : Sky G a} [S.BaseLaw] {B : Edges ι Packet} {r : ι → ℕ}
+variable {S : Sky G a} [S.Laws] {B : Edges ι Packet} {r : ι → ℕ}
 variable (T : Tangent S B r)
 
 lemma chain {R : Profile G → Profile G → Prop}

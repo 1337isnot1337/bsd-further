@@ -29,12 +29,6 @@ lemma live_const {x : E.Ω → A} (e : ∀ u v, x u = x v) : τ.Live X x :=
 
 variable {T : SKU E.K A} {r r' s s' b b' : ℝ} {x y u v : E.Ω → A → ℤ} {f g : E.Ω → A → ZMod m}
 
-lemma Clear.mono (h : Clear k T r s x) (hr : r ≤ r') (hs : s ≤ s') :
-    Clear k T r' s' x where
-  lit := h.lit.mono fun _ m => m.mono hr
-  typed := h.typed
-  fits u i := (h.fits u i).trans (mul_le_mul_of_nonneg_right hs (Real.exp_pos _).le)
-
 namespace Shade
 
 lemma mono (h : Shade τ X k T r s b f x u)

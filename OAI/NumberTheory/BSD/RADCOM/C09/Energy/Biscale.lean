@@ -100,9 +100,6 @@ lemma biscale_eq (G : QGroup) :
 @[simp] lemma q_biscale : (p.biscale x y).q = Real.exp ((x+y)/2) • p.q := by
   induction p <;> simp [*, smul_add]
 
-@[simp] lemma b_biscale : (p.biscale x y).b = Real.exp ((x+y)/2) * p.b := by
-  induction p <;> simp [*, mul_add]
-
 @[simp] lemma δ_biscale : (p.biscale x y).δ = Real.exp ((x+y)/2) * p.δ := by
   induction p <;> simp [*, mul_add]
 

@@ -3,11 +3,12 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Refine
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotLift
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotAction
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Cylinder
+import OAI.NumberTheory.BSD.RADCOM.C12.Diag.OuterProof
 
 /-! Fine label with witnesses. -/
 
@@ -23,7 +24,7 @@ variable
   {I : Type} [Fintype I]
   {c : CalBase D a I (ZSeq G ι)} {s : ZSeq G ι → ℍ} {p : c.Packs F L}
 
-variable [FreeUl U] [Pack.Theory.{1}]
+variable [FreeUl U]
 
 private theorem closed_graph (P : Pack F L) : EndClosed (P.Graph P) :=
   ⟨Pack.Graph.closed P P, fun f g _ => f.sub g, fun f g => f.comp g⟩
@@ -51,10 +52,10 @@ private theorem combine
       exact Pack.Graph.id _
 
 theorem exists_fineLabel
-    [TensorPressureTheory] [OuterTheorem.{1}] [Split.RepSplitting (UP U (fun _ => W.N))]
+    [TensorPressureTheory] [Split.RepSplitting (UP U (fun _ => W.N))]
     (hc : c.Good s) (hp : p.Valid R)
     : ∃ l, c.FineAction l ∧ FineWitness p l := by
-  obtain ⟨o⟩ := OuterTheorem.exists_outer F L
+  obtain ⟨o⟩ := Diag.exists_outer F L
   obtain ⟨K, h, k⟩ := rot_split o hc hp
   obtain ⟨l, r, rfl⟩ := refines hc h
   exact ⟨l, combine hc hp r k⟩

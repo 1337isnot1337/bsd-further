@@ -67,11 +67,6 @@ lemma split_single_op (he : Disjoint s e.supp) (ha : A.On s) (hb : B.On e.supp)
     ((A*B) • P {e}) (W+U) = (A • P ∅) W * (B • J {e}) U :=
   Poly.split_on (fun _ _ => h.split_single he) ha hb hw hu
 
-lemma congr (heq : ∀ S, Fresh s S → P S = P' S) : Tensorial J s P' where
-  shell hs := heq _ hs ▸ h.shell hs
-  split hs ht hw hu := by
-    rw [← heq _ (hs.append ht), ← heq _ hs, h.split hs ht hw hu]
-
 lemma bind (hs : Fresh s S) : Tensorial J (s ∪ footprint S) (P.bind S) where
   shell ht := by simpa [Finset.union_assoc] using h.shell (hs.append ht)
   split ht hv hw hu := by
@@ -86,16 +81,6 @@ lemma op (ha : A.On s) : Tensorial J s (A • P) where
   shell ht := (h.shell ht).op _
   split hs ht hw hu :=
     Poly.split_left (fun _ _ => h.split hs ht) (ha.mono Finset.subset_union_left) hw hu
-
-lemma sub (h' : Tensorial J s P') : Tensorial J s (P-P') where
-  shell ht := (h.shell ht).sub (h'.shell ht)
-  split hs ht hw hu := by
-    simp only [Pi.sub_apply, Poly.sub_apply, h.split hs ht hw hu, h'.split hs ht hw hu, sub_mul]
-
-lemma add (h' : Tensorial J s P') : Tensorial J s (P+P') where
-  shell ht := (h.shell ht).add (h'.shell ht)
-  split hs ht hw hu := by
-    simp only [Pi.add_apply, Poly.add_apply, h.split hs ht hw hu, h'.split hs ht hw hu, add_mul]
 
 lemma smul (r : ℝ) : Tensorial J s (r • P) where
   shell ht := (h.shell ht).smul _

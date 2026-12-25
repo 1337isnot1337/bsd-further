@@ -31,9 +31,6 @@ structure FullCut (A : W.C.Ob) (U : W.C.Cut) : Prop where
 
 variable {W}
 
-@[wt] theorem Bundle.fullCut (a : W.Bundle A) : W.FullCut A A.full :=
-  ⟨a, le_rfl, W.η.cut_fullT _⟩
-
 namespace FullCut
 
 theorem of_le (h : W.FullCut A U) (l : U ≤ V) (v : V ≤ A.full) :

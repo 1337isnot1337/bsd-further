@@ -4,9 +4,9 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.World.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
-import OAI.NumberTheory.BSD.RADCOM.C11.Power.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Pad
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackStack
 import OAI.NumberTheory.BSD.RADCOM.C11.Pad.Alien
 
@@ -27,7 +27,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.RealStep
 open Sheet Coh Diag Realize
 universe u
 
-variable [UPTheory] [BareTheory.{u}]
+variable [UPTheory]
   {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
   {W T D : Coh} [W.Here] [T.Here] [D.Here]
   {F : W.Strong T} [F.Here] {L : Joint U T D} [Shifted L]
@@ -68,7 +68,7 @@ private theorem splitV {S : Pack F L} (hs : Pads Φ S) (x : P) :
   exact ⟨_, ⟨_, Rig.Ready.stable cells (hs.nl.mul h.blank) (hQ.tensorLeft rfl) stable⟩,
     fun z => ⟨_, _, stableA z, fun i => alien i z, stable z⟩⟩
 
-public theorem padded [PadTheory.{u}] [Coh.ChartTheory] (law : w'.Law)
+public theorem padded [PadTheory.{u}] (law : w'.Law)
     (supply : Φ.PadSupply) :
     r'.Padded M f.gr (fun _ => (w'.chart 0).Reg) := by
   obtain ⟨S, hs⟩ := PadTheory.exists_pads F L Φ supply

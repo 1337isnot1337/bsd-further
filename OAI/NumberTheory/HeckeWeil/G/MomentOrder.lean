@@ -7,7 +7,6 @@ public import OAI.NumberTheory.HeckeWeil.G.GaussLaw
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

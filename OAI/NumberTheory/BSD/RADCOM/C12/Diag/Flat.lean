@@ -6,8 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
 /-!
 # Witness diagrams for flattened limits
 
-Assume `[FlatTheory.{u,v,w}]` (outer, inner, flat universes)
-to access operations. Only Here on systems, FreeUl, Small.
+`flatFamily` provides the operations. Only Here on systems, FreeUl, Small.
 For the vertical claim, in particular, no extra core action axioms:
 this propagation just flattens presentations literally.
 (For using nonliteral final results, we can apply pack
@@ -155,18 +154,5 @@ attribute [instance] FlatFamily.intro FlatFamily.laws
 namespace Rig
 export FlatFamily (flat_flatten)
 end Rig
-
-class FlatTheory : Prop where
-  family
-    [UPTheory]
-    {ι : Type u} {κ : ι → Type v} {Ω : Type w} [Small.{1} ι] [∀ i, Small.{1} (κ i)] [Small.{1} Ω]
-    {U : Ultrafilter ι} {S : ∀ i, Ultrafilter (κ i)} [FreeUl U] [∀ i, FreeUl (S i)]
-    {z : ∀ i, κ i → Ω} {W V : Coh} [W.Here] [V.Here]
-    {X : ι → Coh} {D : Coh} [∀ i, (X i).Here] [D.Here]
-    (F : W.Strong V) (K : ∀ i, Joint (S i) V (X i)) (L : Limit U X D)
-    (N : Joint (fubiniOn U S z) V D)
-    : FlatFamily F K L N
-
-attribute [instance] FlatTheory.family
 
 end OAI.NumberTheory.BSD.RADCOM.Diag

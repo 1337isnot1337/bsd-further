@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.XTR
 open NSA HX ScaleSeq
-set_option synthInstance.maxSize 4096
 
 /-- Certificate precision. -/
 abbrev accuracy := QS 503000000

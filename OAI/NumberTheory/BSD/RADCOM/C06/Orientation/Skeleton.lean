@@ -218,8 +218,6 @@ instance : Moves (Move κ) where
   tgt_rv _ := rfl
 
 @[simp] lemma edge_rv (m : Move κ) : (rv m).edge = m.edge := rfl
-@[simp] lemma pin_rv (m : Move κ) : (rv m).pin = m.pout := rfl
-@[simp] lemma pout_rv (m : Move κ) : (rv m).pout = m.pin := rfl
 
 @[simp] lemma src_mk (k : κ) (i o) : src (mk k i o) = i.col (shape k) := rfl
 @[simp] lemma tgt_mk (k : κ) (i o) : tgt (mk k i o) = o.col (shape k) := rfl

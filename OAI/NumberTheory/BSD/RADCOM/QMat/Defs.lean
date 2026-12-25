@@ -93,9 +93,6 @@ def ofMatrix [Finite ι] [Finite κ] (M : Matrix ι κ ℍ) : QMat ι κ := ⟨
 ⟩
 
 @[simp]
-theorem ofMatrix_toMatrix [Finite ι] [Finite κ] (A : QMat ι κ) : ofMatrix A.toMatrix = A := rfl
-
-@[simp]
 theorem toMatrix_ofMatrix [Finite ι] [Finite κ] (M : Matrix ι κ ℍ) : (ofMatrix M).toMatrix = M :=
   rfl
 

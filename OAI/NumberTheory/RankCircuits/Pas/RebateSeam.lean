@@ -10,7 +10,6 @@ public import OAI.NumberTheory.RankCircuits.VF.Dawn
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Pas
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous VF
-set_option synthInstance.maxSize 4096
 
 /-- Working rate range. -/
 @[trop_unfold] def PriceRate (r : ℝˢ) :=
