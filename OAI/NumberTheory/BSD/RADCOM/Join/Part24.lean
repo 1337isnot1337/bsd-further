@@ -11,11 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Book.LimitBook
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.TransportBook
 import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Arithmetic
-import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Double
-import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Drift
-import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Economics
-import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Produce
-import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Secant
 import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Sound
 import OAI.NumberTheory.BSD.RADCOM.C02.Deliver.Tour
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.CopyGroup
@@ -319,8 +314,8 @@ theorem Join.CT.SlideAPI : CT.SlideAPI :=
     Join.Dusk.BranchAPI
 
 theorem Join.CT.TradeAPI : CT.TradeAPI :=
-  from_providers CT.tradeProof CT.wardAPI CT.weatherAPI CT.doubleAPI CT.economics CT.secantAPI
-    CT.produce Join.Dusk.BranchAPI Dusk.digit_api Join.Dusk.CellAPI Join.CT.SlideAPI
+  from_providers CT.tradeProof Join.Dusk.BranchAPI Dusk.digit_api Join.Dusk.CellAPI
+    Join.CT.SlideAPI
 
 theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
   @CT.arithmeticAPI TPM.supply @TPM.LandingProof.provide Stamp.coldTransfer

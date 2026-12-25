@@ -344,6 +344,12 @@ BEGIN {
   n=split("TPM.Buckets Dusk.LegacyAPI Dusk.BoxCopyAPI Dusk.BoxPriceAPI Dusk.RealizeAPI Witt.BoxAPI " \
     "Stamp.DigitMove Enlarge.Start C02.ProductiveService", c02, " ")
   for (i=1; i<=n; i++) expand[c02[i]]=1
+  # The trade comparison uses the daily estimates, the secant bound and the repeated trade directly.
+  n=split("CT.WeatherAPI CT.DoubleAPI CT.SecantAPI", trade, " ")
+  for (i=1; i<=n; i++) expand[trade[i]]=closed[trade[i]]=1
+  n=split("CT.WardAPI CT.EconomicsAPI CT.ProduceAPI", trade, " ")
+  for (i=1; i<=n; i++) expand[trade[i]]=1
+  order["CT.TradeAPI"] = "Dusk.BranchAPI Dusk.DigitAPI CT.SlideAPI"
   order["Rostrum.BrewService"] = ""
   order["Rostrum.Backend"] = "Rostrum.BrewService RankCircuits.Spectrum.WAPI Dusk.DigitAPI Dusk.BranchAPI " \
     "Witt.JetForceAPI Witt.JetRowAPI"
@@ -563,7 +569,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=111 || decks!=1 || changed!=31) exit 1 }
+END { if (removed!=117 || decks!=1 || changed!=32) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,

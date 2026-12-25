@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Production
+import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Weather
 
 /-!
 # Still acts
@@ -121,8 +122,6 @@ lemma tell [Finite α] (p' : Base) (x : α → β) :
   · intro l v
     simp [Play.glance_tell, notes_submit, letter_record]
 
-variable [WardAPI]
-
 lemma duo [Finite α] [Nonempty α]
     {k} (hk : k ∈ Set.Ioc (0:ℝ) 1) (o d e : Base) :
     Rehearsed G s r (Play.duo c s k o d e : Play c α) Eq 0 := by
@@ -135,7 +134,7 @@ lemma duo [Finite α] [Nonempty α]
     (by simp [notes_charge]) (fun _ _ h => letter_eq _ h (o+d) f true rfl) ?_ ?_ ?_
   · intro v j
     rw [Play.glance_pull, Play.glance_duo, grab_double]
-    exact (WardAPI.day G v j).double_cut o d e f hk
+    exact (ward G v j).double_cut o d e f hk
   · intro v
     rw [Play.glance_pull, Play.glance_duo, grab_double]
     rfl
@@ -158,7 +157,7 @@ lemma hit {k} (hk : k ∈ Set.Ioc (0:ℝ) 1)
     (by simp [one_charge]) (fun _ _ _ => trivial) ?_ ?_ ?_
   · intro v j
     rw [Play.glance_pull, Play.glance_hit, grab_thump]
-    exact (WardAPI.day G v j).thump_cut hq _ o d hd hk
+    exact (ward G v j).thump_cut hq _ o d hd hk
   · intro v
     rw [Play.glance_pull, Play.glance_hit, grab_thump]
     rfl

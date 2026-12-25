@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Weather
+public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Wind
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ConvoyContext
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Blend
 
@@ -20,6 +20,21 @@ open Fan Rostrum Dusk
 
 variable {F : NF} {M : Tape.WeightPlan} {A : Finset Nat.Primes} {c : Camp F M A}
 variable {D : Deck} {p : Nat.Primes} {ξ β : Type}
+
+/-- Convexity of the three moving paths on a given day. -/
+public structure Weather (v : FinPlace F) (g : Day D.S v.1) : Prop where
+  stamps
+    {ξ I : Type} [Finite ξ] [Nonempty ξ] [Fintype I]
+    {Y : I → Type} (x : ∀ i, ξ → Y i)
+    (b d : I → Base) (z : Pouch D v.1 ξ)
+    : ConvexTab fun t => tab g (z + ∑ i, badge D v.1 (b i + t • d i) (x i))
+  move_double {ξ β : Type} [Finite ξ] [Nonempty ξ] (o d e : Base) (x : ξ → β) (z : Pouch D v.1 ξ)
+    : ConvexTab fun t => tab g (z + double D v.1 o d e x 1 t)
+  move_thump
+    {ξ : Type} [Finite ξ] [Nonempty ξ]
+    (q : Charge.Card F) (x : ξ → q.X)
+    (o d : Base) (z : Pouch D v.1 ξ)
+    : ConvexTab fun t => tab g (z + thump D v q x o d 1 t)
 
 /-- Daylight condition: apartment distances exact on this tick. -/
 structure Clear (i : (self p).State D.S) : Prop where
@@ -121,13 +136,9 @@ lemma moves_thump (v : FinPlace F) (q : Charge.Card F) (x : ξ → q.X) (o d : B
     fun _ _ _ ht _ hi => Rostrum.Winery.hit_convoy _ _ _ _ (path ht hi (by module))
       (Aero.Window.paths_refl ..) rfl (by ring)⟩
 
-lemma weather {v : FinPlace F} {g : Day D.S v.1} (h : ∀ᶠ i in g.f, Clear i.pf) :
-    Weather v g where
-  stamps _ _ _ _ := (Moves.sum (fun _ => moves_badge ..)).convex h _
-  move_double _ _ _ _ _ := (moves_double ..).convex h _
-  move_thump _ _ _ _ _ := (moves_thump ..).convex h _
-
-public theorem weatherAPI : WeatherAPI where
-  day G v j := weather (clear G v j)
+public theorem weather (G : Gala c) (v j) : Weather v.val (G.day v j) where
+  stamps _ _ _ _ := (Moves.sum (fun _ => moves_badge ..)).convex (clear G v j) _
+  move_double _ _ _ _ _ := (moves_double ..).convex (clear G v j) _
+  move_thump _ _ _ _ _ := (moves_thump ..).convex (clear G v j) _
 
 end OAI.NumberTheory.BSD.RADCOM.CT

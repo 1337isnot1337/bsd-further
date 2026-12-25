@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Act
+import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Secant
+import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Weather
 
 noncomputable section
 
@@ -125,7 +127,7 @@ lemma early {ε : ℝ} (he : 0 < ε) (v : Tape.Local F A) :
   exact add_le_add_right hp _
 
 /-- At long scale, secant backs out a bound after forward delivery. -/
-lemma late [WardAPI] [SecantAPI] [Nonempty ξ] {ε : ℝ} (he : 0 < ε)
+lemma late [Nonempty ξ] {ε : ℝ} (he : 0 < ε)
     (v : Tape.Local F A) :
     ∀ᶠ j in horizon, ∀ d,
       k * (s * z true v d) + 2 * P.turn (s*r) v.val j (G.day v d) ≤
@@ -136,7 +138,7 @@ lemma late [WardAPI] [SecantAPI] [Nonempty ξ] {ε : ℝ} (he : 0 < ε)
   rw [← add_assoc, stage] at jl
   rw [add_zero] at jb
   have hp := crate_price H.ready v.val j (G.day v d)
-  have h := SecantAPI.bound (WardAPI.day G v d) a.w hp (H.price true v d) hd.hold
+  have h := secant a.w (ward G v d) hp (H.price true v d) hd.hold
     (cash_test jb hp.le) (cash_test jl (H.tick_price H.hs.le ..).le)
   have t := turn_price_le H.ready a.w H.valid.cover (cash_test jf h)
   rw [factor] at t
@@ -241,7 +243,7 @@ lemma late_avg (μ : Mean I) {cost : I → ℝ} {rise target expected : ℝ}
 
 end
 
-lemma Settle.close [WardAPI] [SecantAPI] [Nonempty ξ] (H : Settle P G s r k x b z a q U)
+lemma Settle.close [Nonempty ξ] (H : Settle P G s r k x b z a q U)
     (v : Tape.Local F A) :
     (c.table.mean (.fin v.val)).avg (fun d => (z true v d - (c.pool (z false) + b))⁺) ≤ 0 := by
   have hr := (mul_pos H.hs H.hr).le
@@ -253,9 +255,13 @@ lemma Settle.close [WardAPI] [SecantAPI] [Nonempty ξ] (H : Settle P G s r k x b
     (H.award.upper v.val H.hs.le) (H.revenue.copy v.val hr)
   linarith only [hc]
 
-public theorem economics [WardAPI] [SecantAPI] : EconomicsAPI := by
-  constructor
-  intro F M A _ hA c G ξ _ _ s r k b hs hr hk x win z hb hp v
+public theorem Victory.close (hA : A.Nonempty) {G : Gala c}
+    [Finite α] [Nonempty α] {s r k b : ℝ} (hs : 0 < s) (hr : 0 < r) (hk : 0 < k)
+    {x : Play c α} (win : Victory G s r x (k * b))
+    (z : Bool → ∀ v, c.Sample v → ℝ) (hb : ∀ l v, Mean.Bounded (z l v))
+    (hp : ∀ l v d, tab (G.day v d) (Play.glance l v x) = ↑(k * (factor s l * z l v d)))
+    (v : Tape.Local F A) :
+    (c.table.mean (.fin v.val)).avg (fun d => (z true v d - (c.pool (z false) + b))⁺) ≤ 0 := by
   obtain ⟨P, ok, a, ha⟩ := win
   obtain ⟨q, hq, hsub⟩ := submit_sketch a.q (fun _ _ => ha.separate) P
   obtain ⟨U, hU⟩ := G.prizes.award ok q
