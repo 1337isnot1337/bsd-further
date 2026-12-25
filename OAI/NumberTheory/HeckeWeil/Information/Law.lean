@@ -38,12 +38,6 @@ end
 section
 variable [Finite A]
 
-lemma mass_zero_of_notMem {f : A → α} {i : α} (h : i ∉ Set.range f) :
-    mass f i = 0 := by
-  let := Fintype.ofFinite A
-  have : ∀ a, f a ≠ i := fun a ha => h ⟨a, ha⟩
-  simp [mass_eq_expect, this]
-
 lemma sum_mass_of [Nonempty A] (f : A → α) {s : Finset α} (hs : ∀ a, f a ∈ s) :
     ∑ i ∈ s, mass f i = 1 := by
   let := Fintype.ofFinite A
