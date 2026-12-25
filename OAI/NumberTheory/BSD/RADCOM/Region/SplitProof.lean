@@ -40,11 +40,6 @@ theorem capacity_sum {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
     relDelta_sum h.ref_nonneg k.ref_nonneg d (supp_pad h hw t) (supp_pad k hz t),
     rank_add_eq.mpr (disjoint_mono d h.rowLE k.rowLE), pow_add, div_mul_div_comm]
 
-theorem cap_mul_pos (h : I.IsCost C) :
-    0 < I.capacity C W * J.capacity D Z ↔ 0 < I.capacity C W ∧ 0 < J.capacity D Z := by
-  rw [mul_pos_iff]
-  exact or_iff_left (fun ha => ha.1.not_ge (capacity_nonneg h _))
-
 theorem factor_split (h : I.IsCost C) (k : J.IsCost D)
     (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
     [Finite κ] [Finite η] {X : QMat ι κ} {Y : QMat ι η}
@@ -108,98 +103,47 @@ theorem capacity_schur {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
   · rw [schur_frame h hw ((pos_iff h hw hx).mpr hp) Z hc hx]
   · rw [detP_of_not_posDef hp, mul_zero, zero_mul, zero_mul]
 
-/-! ## Inverse splitting -/
+/-! ## Orthogonal sums of regions -/
 
-theorem pull_inv_block [Finite ι] [Finite κ] {A : HMat ι} {B : QMat ι κ} {G : HMat κ}
-    (ha : A.PosDef) (hs : (A.schur B G).PosDef) (X : QMat ι η) (Y : QMat κ η) :
-    (A.block B G)⁻¹.pull (X.vcat Y) =
-      A⁻¹.pull X + (A.schur B G)⁻¹.pull (Y - B.adj * A⁻¹.mat * X) := by
-  rw [inv_block ha.isUnit hs.isUnit, correction]
-  hblock; simp only [qmat_simp, QMat.mul_assoc]; abel
+/-- Pushing a block-diagonal matrix along two frames side by side pushes each block separately. -/
+theorem push_block_diag (A : HMat κ) (G : HMat η) (R : QMat ι κ) (S : QMat ι η) :
+    (A.block 0 G).push (R.hcat S) = A.push R + G.push S := by
+  hblock
 
-theorem frame_rhs {ν : Type} {R : QMat ι κ} {S : QMat ι η}
-    (hr : J.mat * R = 0) (hs : I.mat * S = 0)
-    {X Y : QMat ι ν} (hx : X.ColLE I.mat) (hy : Y.ColLE J.mat) :
-    (R.hcat S).adj * (X + Y) = (R.adj * X).vcat (S.adj * Y) := by
-  have h1 : S.adj * X = 0 := by simpa [qmat_simp] using congrArg QMat.adj ((adj_row hx).mul_eq_zero hs)
-  have h2 : R.adj * Y = 0 := by simpa [qmat_simp] using congrArg QMat.adj ((adj_row hy).mul_eq_zero hr)
-  hblock; simp only [qmat_simp, h1, h2]
-
-theorem corr_frame (h : I.IsCost C) (hw : W.mat.RowLE I.mat)
-    (hp : 0 < I.capacity C W)
-    {B : QMat ι ι} (hc : B.ColLE I.mat)
-    [Finite κ] {R : QMat ι κ} (hr : I.IsTFrame C R) (S : QMat ι η)
-    {ν : Type} {X : QMat ι ν} (hx : X.ColLE I.mat) :
-    S.adj * (B.adj * (I.tinv C W).mat * X) =
-      (R.adj * B * S).adj * (W.pull R)⁻¹.mat * (R.adj * X) := by
-  rw [sandwich h hw hp hr hc hx, QMat.adj_mul]
-  simp only [QMat.adj_mul, QMat.mul_assoc]
-
-theorem pull_tinv_schur {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
-    (k : J.IsCost D) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat)
-    {B : QMat ι ι} (hc : B.ColLE I.mat) (hr : B.RowLE J.mat)
-    (hp : 0 < (I + J).capacity (C + D) (W + Z + (2 : ℝ) • B.herm))
-    {κ : Type} {X Y : QMat ι κ} (hx : X.ColLE I.mat) (hy : Y.ColLE J.mat) :
-    ((I + J).tinv (C + D) (W + Z + (2 : ℝ) • B.herm)).pull (X + Y) =
-      (I.tinv C W).pull X +
-        (J.tinv D (Z - (I.tinv C W).pull B)).pull (Y - B.adj * (I.tinv C W).mat * X) := by
-  obtain ⟨R, ha, ha', -⟩ := getTS h k.ref_nonneg d
-  obtain ⟨S, hs, hs', -⟩ := getTS k h.ref_nonneg d.symm
-  have hp' := hp
-  rw [capacity_schur h k d hw hz hc hr, cap_mul_pos h] at hp'
-  have hpd : ((W.pull R).schur (R.adj * B * S) (Z.pull S)).PosDef := by
-    rw [schur_frame h hw hp'.1 Z hc ha]
-    exact (pos_iff k (row_sub_corr hz hr _) hs).mp hp'.2
-  have hb : B.adj.ColLE J.mat := by simpa only [adj_mat] using hr.adj
-  have hxy := (hx.trans (rowLE_iff_colLE.mp (rowLE_add_left h.ref_nonneg k.ref_nonneg))).add
-    (hy.trans (rowLE_iff_colLE.mp (rowLE_add_right h.ref_nonneg k.ref_nonneg)))
-  rw [pull_tinv_tframe (h.add_add k) (row_cross h.ref_nonneg k.ref_nonneg hw hz hc hr)
-      hp (sum_tframe h k d ha hs ha' hs') hxy,
-    pull_tinv_tframe h hw hp'.1 ha hx,
-    pull_tinv_tframe k (row_sub_corr hz hr _) hp'.2 hs
-      (hy.sub ((hb.mul_right _).mul_right X)),
-    frame_rhs ha' hs' hx hy, pull_cross hw hz hc hr ha' hs',
-    pull_inv_block ((pos_iff h hw ha).mp hp'.1) hpd, schur_frame h hw hp'.1 Z hc ha,
-    QMat.mul_sub, corr_frame h hw hp'.1 hc ha S hx]
-
-theorem pull_tinv_sum {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
-    (k : J.IsCost D) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
-    (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat)
-    (hp : 0 < I.capacity C W) (hq : 0 < J.capacity D Z)
-    {κ : Type} {X Y : QMat ι κ} (hx : X.ColLE I.mat) (hy : Y.ColLE J.mat) :
-    ((I + J).tinv (C + D) (W + Z)).pull (X + Y) =
-      (I.tinv C W).pull X + (J.tinv D Z).pull Y := by
-  have ht : 0 < (I + J).capacity (C + D) (W + Z) := by
-    rw [capacity_sum h k d hw hz]
-    exact mul_pos hp hq
-  have he : (0 : QMat ι ι).herm = 0 := by hblock
-  simpa [he] using pull_tinv_schur h k d hw hz (B := 0) (QMat.zero_colLE _) (QMat.zero_rowLE _)
-    (by simpa [he]) hx hy
-
-theorem pull_self_if (hw : W.mat.RowLE I.mat) {X : QMat ι ι}
-    (hx : I.mat * X = I.mat) : W.pull X = W := by
-  obtain ⟨A, ha⟩ := hw
-  apply pull_eq_self_of_mul_eq
-  rw [ha, QMat.mul_assoc, hx]
-
+/-- For orthogonal regions, tangent frames supported in each region make the compressed matrix
+block diagonal, so its inverse is taken block by block. -/
 theorem tinv_sum_orthogonal {ι : Type} {I J C D W Z : HMat ι} (h : I.IsCost C)
     (k : J.IsCost D) (d : I.mat * J.mat = 0)
     (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE J.mat)
     (hp : 0 < I.capacity C W) (hq : 0 < J.capacity D Z) :
     (I + J).tinv (C + D) (W + Z) = I.tinv C W + J.tinv D Z := by
-  have hs (A : HMat ι) : A.mat.rowProj.ColLE A.mat := by
+  have d' : J.mat * I.mat = 0 := by simpa using congrArg QMat.adj d
+  -- The row projector of `I` fixes `I` and is killed by `J`, so the row spaces are disjoint.
+  have hI : I.mat.rowProj.ColLE I.mat := by
     rw [rowProj_eq_colProj]
     exact QMat.colLE_colProj.mp (.refl _)
-  have h₁ := (hs J).mul_eq_zero d
-  have h₂ := (hs I).mul_eq_zero (show J.mat * I.mat = 0 from by
-    simpa using congrArg QMat.adj d)
-  have hd := QMat.disjoint_rowSpace_iff_split.mpr ⟨_, QMat.mul_rowProj _, h₂⟩
-  have e : (I + J).mat * (I.mat.rowProj + J.mat.rowProj) = (I + J).mat := by
-    rw [mat_add, QMat.add_mul, QMat.mul_add, QMat.mul_add, h₁, h₂, add_zero, zero_add,
-      QMat.mul_rowProj, QMat.mul_rowProj]
-  rw [← pull_self_if ((h.add_add k).tinv_rowLE (W + Z)) e,
-    pull_tinv_sum h k hd hw hz hp hq (hs I) (hs J),
-    pull_rowProj (h.tinv_rowLE _), pull_rowProj (k.tinv_rowLE _)]
+  have hd := QMat.disjoint_rowSpace_iff_split.mpr ⟨_, QMat.mul_rowProj _, hI.mul_eq_zero d'⟩
+  -- Each frame is supported in its own region, so the other region annihilates it.
+  obtain ⟨R, hR, hRI⟩ := getT h
+  obtain ⟨S, hS, hSJ⟩ := getT k
+  have hJR : J.mat * R = 0 := hRI.mul_eq_zero d'
+  have hIS : I.mat * S = 0 := hSJ.mul_eq_zero d
+  -- Together the two frames form a supported tangent frame for the sum.
+  have hRS := sum_tframe h k hd hR hS hJR hIS
+  have hsupp : (R.hcat S).ColLE (I + J).mat := QMat.hcat_colLE.mpr
+    ⟨hRI.trans (rowLE_iff_colLE.mp (rowLE_add_left h.ref_nonneg k.ref_nonneg)),
+      hSJ.trans (rowLE_iff_colLE.mp (rowLE_add_right h.ref_nonneg k.ref_nonneg))⟩
+  have hpos : 0 < (I + J).capacity (C + D) (W + Z) := by
+    rw [capacity_sum h k hd hw hz]
+    exact mul_pos hp hq
+  have hA : IsUnit (W.pull R).mat := ((pos_iff' h hR hRI).mp hp).isUnit
+  have hG : IsUnit (Z.pull S).mat := ((pos_iff' k hS hSJ).mp hq).isUnit
+  -- With no cross term, the block inverse has no Schur correction.
+  have hinv : ((W.pull R).block 0 (Z.pull S))⁻¹ = (W.pull R)⁻¹.block 0 (Z.pull S)⁻¹ := by
+    rw [inv_block hA (by rwa [schur_zero])]
+    simp [correction]
+  rw [tinv_tframe (h.add_add k) hpos hRS hsupp,
+    pull_split (hz.mul_eq_zero hJR) (hw.mul_eq_zero hIS), hinv, push_block_diag,
+    ← tinv_tframe h hp hR hRI, ← tinv_tframe k hq hS hSJ]
 
 end OAI.NumberTheory.BSD.RADCOM.HMat.RegionProof
