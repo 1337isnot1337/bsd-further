@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Amp.BoostDefs
 import OAI.NumberTheory.BSD.RADCOM.C13.MarkerPD
@@ -96,7 +97,6 @@ lemma boost (hM : M.Valid) {ta tw a b w δ : ℚ} {ν : ℝ}
   refine ⟨_, _, hA, hH, fun K => ?_⟩
   obtain ⟨n,hn⟩ := gain hb ha hw hδ ineq K
   have ha' := hb.trans ha
-  have h := sub_pos.mpr ha
   let k := (w*(a-b)+δ*a)*n
   have hz := M.Z_mem_all i
   have hm := M.vr_mem_all i

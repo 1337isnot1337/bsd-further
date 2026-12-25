@@ -24,20 +24,18 @@ variable {K : Type*} [Field K]
 lemma av_natCast_of_not_dvd (hp : p.Prime) {v : AbsoluteValue K ℝ}
     (hv : IsNonarchimedean v) (hv' : v p < 1) {n : ℕ} (hn : ¬p ∣ n) : v n = 1 := by
   refine le_antisymm (hv.apply_natCast_le_one (by simp) (map_one v)) ?_
-  by_contra! hvn
   obtain ⟨a, b, hab⟩ := (hp.coprime_iff_not_dvd.mpr hn).isCoprime
   have h : (a : K) * p + (b : K) * n = 1 := by
     simpa using congrArg (fun z : ℤ => (z : K)) hab
-  apply lt_irrefl (1 : ℝ)
-  calc
+  have hmul (z : ℤ) (x : K) : v (z * x) ≤ v x := by
+    rw [map_mul]
+    exact mul_le_of_le_one_left (v.nonneg x)
+      (hv.apply_intCast_le_one (by simp) (map_one v) v.map_neg)
+  have hmax : 1 ≤ max (v p) (v n) := calc
     1 = v ((a : K) * p + (b : K) * n) := by rw [h, map_one]
     _ ≤ max (v ((a : K) * p)) (v ((b : K) * n)) := hv _ _
-    _ < 1 := by
-      simp only [map_mul, max_lt_iff]
-      have hbnd (z : ℤ) : v z ≤ 1 :=
-        hv.apply_intCast_le_one (by simp) (map_one v) v.map_neg
-      exact ⟨(mul_le_of_le_one_left (v.nonneg _) (hbnd a)).trans_lt hv',
-        (mul_le_of_le_one_left (v.nonneg _) (hbnd b)).trans_lt hvn⟩
+    _ ≤ max (v p) (v n) := max_le_max (hmul a p) (hmul b n)
+  exact (le_max_iff.mp hmax).resolve_left hv'.not_ge
 
 variable [hp : Fact p.Prime]
 
@@ -57,25 +55,24 @@ variable [hp : Fact p.Prime]
 /-- The digit sum divided by `p-1`, in charge units. -/
 def defect (p j : ℕ) : ℝ := (j : ℝ) / ((p : ℝ) - 1) - padicValNat p j.factorial
 
+private lemma defect_eq_digit_sum (j : ℕ) :
+    defect p j = ((p.digits j).sum : ℝ) / (p - 1) := by
+  have hp1 : 1 < (p : ℝ) := by exact_mod_cast hp.out.one_lt
+  have h := congrArg (Nat.cast : ℕ → ℝ) (sub_one_mul_padicValNat_factorial (p := p) j)
+  rw [Nat.cast_mul, Nat.cast_sub hp.out.one_lt.le, Nat.cast_one,
+    Nat.cast_sub (Nat.digit_sum_le p j)] at h
+  rw [defect, div_sub' (sub_pos.mpr hp1).ne', h, sub_sub_cancel]
+
 lemma defect_nonneg (j : ℕ) : 0 ≤ defect p j := by
-  by_cases hj : j = 0
-  · simp [hj, defect]
-  unfold defect
-  rw [sub_nonneg, le_div_iff₀' (sub_pos.mpr (by exact_mod_cast hp.out.one_lt) :
-    0 < (p : ℝ) - 1)]
-  rw [← Nat.cast_one (R := ℝ), ← Nat.cast_sub hp.out.one_lt.le]
-  exact_mod_cast (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p hj).le
+  rw [defect_eq_digit_sum]
+  exact div_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (by exact_mod_cast hp.out.one_lt.le))
 
 lemma defect_div (j : ℕ) :
     defect p j = defect p (j / p) + ((j % p : ℕ) : ℝ) / ((p : ℝ) - 1) := by
-  unfold defect
-  rw [← padicValNat_mul_div_factorial (p := p) j, padicValNat_factorial_mul,
-    Nat.cast_add]
-  have h : 1 < (p : ℝ) := by exact_mod_cast hp.out.one_lt
-  have hj : (j : ℝ) = p * ((j / p : ℕ) : ℝ) + ((j % p : ℕ) : ℝ) := by
-    exact_mod_cast (Nat.div_add_mod j p).symm
-  field_simp [(sub_pos.mpr h).ne']
-  linarith
+  rw [defect_eq_digit_sum, defect_eq_digit_sum]
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp
+  rw [Nat.digits_def' hp.out.one_lt hj, List.sum_cons, Nat.cast_add, add_div, add_comm]
 
 /-- Sub-linearity; no explicit logarithmic estimate needed. -/
 lemma defect_le (ε : ℝ) (hε : 0 < ε) (j : ℕ) :

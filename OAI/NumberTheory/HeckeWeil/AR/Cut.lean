@@ -90,9 +90,7 @@ lemma ind_mono : Monotone (ind : Obj X → X) :=
 @[simp] lemma ind_top : ind (⊤ : Obj X) = anchor 1 := by
   apply cut_ext; intro t
   rw [cut_ind, cut_anchor]
-  rcases le_total t 0 with h | _
-  · rw [ite_eq_left h, ite_eq_left (h.trans zero_le_one)]
-  · split_ifs <;> first | rfl | exfalso; linarith
+  split_ifs <;> first | rfl | exfalso; linarith
 
 lemma ind_nonneg (U : Obj X) : 0 ≤ ind U := by
   rw [← ind_bot, ind_le_ind_iff]

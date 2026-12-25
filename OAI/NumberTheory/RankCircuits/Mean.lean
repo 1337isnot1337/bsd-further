@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Analysis.Convex.Cone.Extension
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import OAI.NumberTheory.Amortize
 
 /-!
 # Means on arbitrary sets
@@ -193,14 +194,10 @@ theorem exists_by_tests
     riesz_extension C p
       (by
         rintro x ⟨c, h⟩
-        by_contra! hn
-        obtain ⟨r, hr, lt⟩ : ∃ r : ℝ, 0 ≤ r ∧ r * p x + c < 0 := by
-          obtain ⟨r, hr⟩ := exists_nat_gt (c / (- p x))
-          refine ⟨r, Nat.cast_nonneg _, ?_⟩
-          rw [div_lt_iff₀ (neg_pos.mpr hn), mul_neg] at hr
-          linarith only [hr]
-        obtain ⟨f, hf, lf⟩ := h r hr
-        refine lt.not_ge (hsup f hf _ (fun j => ?_))
+        refine le_of_amortized c fun r _ => ?_
+        obtain ⟨f, hf, lf⟩ := h r r.cast_nonneg
+        rw [mul_zero]
+        refine hsup f hf _ fun j => ?_
         exact (lf j).trans_eq (by rw [x.property j]; rfl))
       (by
         intro y

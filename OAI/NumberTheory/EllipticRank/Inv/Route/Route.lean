@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Route.Cargo
@@ -130,7 +131,7 @@ theorem Route.card (p : r.Route a b s f i) :
     · rw [slow rfl]; simp
       pay [ih,r.unload_card false]
     · simp
-      pay (products := 2) [ih,r.unload_card true,k.zero_le]
+      pay [ih, r.unload_card true, k.zero_le]
 
 end Book.Play
 end OAI.NumberTheory.EllipticRank.Inv.Palette

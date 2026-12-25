@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 
@@ -74,7 +75,6 @@ theorem gap_map_eq_sum (s : Finset ι) (f : ι → W.C.Arr) (g : W.C.Arr)
   let p (U : W.C.Cut) := ∑ i ∈ s, W.charge ((f i).map U)
   have hle (U V : W.C.Cut) (hle : V ≤ U) (hu : U ≤ A.full) :
       p U - p V ≤ q U - q V := by
-    have hv := hle.trans hu
     have e : q U - q V = W.charge U - W.charge (U ⊓ g.comap (g.map V)) := by
       change _ = W.charge.gap U _
       rw [← W.charge.gap_map g (by wt)]

@@ -13,13 +13,15 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Algebra.Order.Module.PositiveLinearMap
+import Mathlib.Algebra.Order.Monoid.Prod
 import Mathlib.Analysis.Convex.Cone.Dual
+import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-import Mathlib.Topology.ContinuousMap.Ordered
+import Mathlib.Topology.ContinuousMap.Lattice
 
 noncomputable section
 
@@ -87,10 +89,11 @@ private theorem hinge_eq
     ((hemisphere_hinge_limit ν v w).congr fun a => ?_)
   rw [integral_sub (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop)),
     integral_sub (integrable_sphere (by fun_prop)) (integrable_sphere (by fun_prop))]
+  -- The subtracted term is the same triangle support with w = 0.
+  have hw := h (a • v) w
   have h0 := h (a • v) 0
-  simp only [inner_zero_right, max_eq_left (le_max_left _ _), real_inner_smul_right] at h0
-  simpa only [real_inner_smul_right, h0] using
-    congrArg (· - ∫ x : Sph, max 0 (a * ⟪(x:E), v⟫) ∂ν) (h (a • v) w).symm
+  simp only [real_inner_smul_right, inner_zero_right, max_eq_left (le_max_left _ _)] at hw h0
+  rw [hw, h0]
 
 /--
 Weight by the positive part of the projection onto w. On its open hemisphere
@@ -142,18 +145,19 @@ private theorem hemisphere_eq
     intro a
     rw [law, law, h]
   -- Radial normalization inverts the chart wherever the weight is positive.
-  let unit (y : E) := ‖y‖⁻¹ • y
+  have hn : Measurable (NormedSpace.normalize : E → E) := by
+    unfold NormedSpace.normalize
+    fun_prop
   have recover (ρ : Measure Sph)
-      : ((ρ.withDensity d).map chart).map unit = (ρ.withDensity d).map Subtype.val := by
-    rw [Measure.map_map (by unfold unit; fun_prop) hc]
+      : ((ρ.withDensity d).map chart).map NormedSpace.normalize =
+        (ρ.withDensity d).map Subtype.val := by
+    rw [Measure.map_map hn hc]
     apply Measure.map_congr
     apply (ae_withDensity_iff hd).2
     refine ae_of_all _ fun x hx => ?_
-    have hp := (pos x).mp hx
-    change ‖chart x‖⁻¹ • chart x = (x : E)
-    have ht : ‖chart x‖ = ⟪(x:E), w⟫⁻¹ := by simp [chart, norm_smul, abs_of_pos hp]
-    rw [ht, inv_inv]
-    exact smul_inv_smul₀ hp.ne' _
+    change NormedSpace.normalize (⟪(x : E), w⟫⁻¹ • (x : E)) = (x : E)
+    rw [NormedSpace.normalize_smul_of_pos (inv_pos.mpr ((pos x).mp hx))]
+    exact NormedSpace.normalize_eq_self_of_norm_eq_one (by simp)
   have eq : μ.withDensity d = ν.withDensity d := by
     apply (MeasurableEmbedding.subtype_coe (Metric.isClosed_sphere (x := (0 : E))
       (ε := 1)).measurableSet).map_injective
@@ -168,20 +172,20 @@ private theorem hemisphere_eq
       (ae_of_all _ fun _ => ENNReal.ofReal_ne_top)
   rw [← undo μ, eq, undo]
 
-open TopologicalSpace in
 theorem eq_of_triangle_integrals
     (μ ν : Measure Sph) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ v w : E,
       (∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ)
         = ∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂ν)
     : μ = ν := by
-  have cover : ⋃ n : ℕ, {x : Sph | 0 < ⟪(x:E), denseSeq E n⟫} = univ := by
-    refine iUnion_eq_univ_iff.mpr fun x => ?_
-    have hx : {w : E | 0 < ⟪(x:E), w⟫} ∈ 𝓝 (x : E) :=
-      (isOpen_lt continuous_const (continuous_const.inner continuous_id)).mem_nhds (by simp)
-    obtain ⟨_, ⟨n, rfl⟩, hn⟩ := (denseRange_denseSeq E).inter_nhds_nonempty hx
-    exact ⟨n, hn⟩
-  exact Measure.ext_of_iUnion_eq_univ cover fun n => hemisphere_eq _ (fun v => hinge_eq h v _)
+  -- Each point lies in the open hemisphere centered at that point.
+  let H (w : Sph) := {x : Sph | 0 < ⟪(x : E), (w : E)⟫}
+  have hH (w : Sph) : H w ∈ 𝓝 w :=
+    (isOpen_lt continuous_const (continuous_subtype_val.inner continuous_const)).mem_nhds
+      (by simp)
+  obtain ⟨centers, cover⟩ := CompactSpace.elim_nhds_subcover H hH
+  exact Measure.ext_of_biUnion_eq_univ centers.countable_toSet cover fun w _ =>
+    hemisphere_eq (w : E) (fun v => hinge_eq h v w)
 
 end
 
@@ -221,58 +225,53 @@ theorem dense_span_of_separates_measures
       (∀ f ∈ S, ∫ x, f x ∂μ = ∫ x, f x ∂ν) → μ = ν)
     : Dense (Submodule.span ℝ S : Set C(X, ℝ)) := by
   let M := Submodule.span ℝ S
+  let : PosSMulMono ℝ C(X, ℝ) :=
+    ⟨fun _ ha _ _ h x ↦ mul_le_mul_of_nonneg_left (h x) ha⟩
   -- Take the upward closure of the anti-diagonal of M. Its dual consists of
   -- pairs of positive functionals that agree on M.
-  let K : PointedCone ℝ (C(X, ℝ) × C(X, ℝ)) := {
-    carrier := {p | ∃ g ∈ M, g ≤ p.1 ∧ -g ≤ p.2}
-    zero_mem' := ⟨0, M.zero_mem, le_rfl, by simp⟩
-    add_mem' := by
-      rintro _ _ ⟨g, hg, a, b⟩ ⟨h, hh, c, d⟩
-      exact ⟨_, M.add_mem hg hh, add_le_add a c, by rw [neg_add]; exact add_le_add b d⟩
-    smul_mem' := by
-      rintro ⟨c, hc⟩ _ ⟨g, hg, a, b⟩
-      refine ⟨_, M.smul_mem c hg, fun x ↦ mul_le_mul_of_nonneg_left (a x) hc, ?_⟩
-      rw [← smul_neg]
-      exact fun x ↦ mul_le_mul_of_nonneg_left (b x) hc
-  }
+  let anti : C(X, ℝ) →ₗ[ℝ] C(X, ℝ) × C(X, ℝ) := LinearMap.id.prod (-LinearMap.id)
+  let K := PointedCone.ofSubmodule (M.map anti) ⊔ PointedCone.positive ℝ _
   intro f
   suffices hf : (f, -f) ∈ closure (K : Set _) by
     -- A nearby pair (u, v) squeezes a member of M between -v and u.
     apply Metric.mem_closure_iff.mpr
     intro ε hε
-    obtain ⟨⟨u, v⟩, ⟨g, hg, hu, hv⟩, hd⟩ := Metric.mem_closure_iff.mp hf ε hε
+    obtain ⟨⟨u, v⟩, hp, hd⟩ := Metric.mem_closure_iff.mp hf ε hε
+    obtain ⟨_, ⟨g, hg, rfl⟩, q, hq, hsum⟩ := Submodule.mem_sup.mp hp
+    have bounds : (g, -g) ≤ (u, v) := by
+      rw [← hsum]
+      exact le_add_of_nonneg_right (show 0 ≤ q from hq)
     refine ⟨g, hg, (ContinuousMap.dist_lt_iff hε).mpr fun x ↦ ?_⟩
     rw [Prod.dist_eq, max_lt_iff] at hd
     have a := (ContinuousMap.dist_lt_iff hε).mp hd.1 x
     have b := (ContinuousMap.dist_lt_iff hε).mp hd.2 x
-    simp only [Real.dist_eq, abs_lt, ContinuousMap.neg_apply] at a b ⊢
-    refine ⟨a.1.trans_le (sub_le_sub_left (hu x) _), ?_⟩
-    rw [← neg_lt_neg_iff, neg_sub, ← neg_sub_neg]
-    exact b.1.trans_le (sub_le_sub_left (hv x) _)
+    simp only [Real.dist_eq, abs_sub_lt_iff, ContinuousMap.neg_apply] at a b ⊢
+    refine ⟨?_, (sub_le_sub_right (bounds.1 x) _).trans_lt a.2⟩
+    rw [← neg_sub_neg]
+    exact (sub_le_sub_right (bounds.2 x) _).trans_lt b.2
   by_contra hn
   let K' : ProperCone ℝ (C(X, ℝ) × C(X, ℝ)) := ⟨K.closure, isClosed_closure⟩
   obtain ⟨G, hG, hf⟩ := ProperCone.hyperplane_separation_point K' (x₀ := (f, -f)) hn
-  have pos (p : C(X, ℝ) × C(X, ℝ)) (hp : p ∈ K) : 0 ≤ G p :=
-    hG p (show p ∈ closure (K : Set _) from subset_closure hp)
+  have pos (p : C(X, ℝ) × C(X, ℝ)) (hp : 0 ≤ p) : 0 ≤ G p :=
+    hG p (subset_closure (show p ∈ K from Submodule.mem_sup_right hp))
   let P : C(X, ℝ) →ₚ[ℝ] ℝ :=
-    .mk₀ (G.toLinearMap.comp (LinearMap.inl ℝ _ _))
-      (fun g hg ↦ pos (g, 0) ⟨0, M.zero_mem, hg, by simp⟩)
+    .mk₀ (G.toLinearMap.comp (LinearMap.inl ℝ _ _)) (fun g hg ↦ pos (g, 0) ⟨hg, le_rfl⟩)
   let N : C(X, ℝ) →ₚ[ℝ] ℝ :=
-    .mk₀ (G.toLinearMap.comp (LinearMap.inr ℝ _ _))
-      (fun g hg ↦ pos (0, g) ⟨0, M.zero_mem, le_rfl, by simpa using hg⟩)
+    .mk₀ (G.toLinearMap.comp (LinearMap.inr ℝ _ _)) (fun g hg ↦ pos (0, g) ⟨le_rfl, hg⟩)
   obtain ⟨μ, hμ, hP⟩ := exists_measure_of_positiveLinearMap P
   obtain ⟨ν, hν, hN⟩ := exists_measure_of_positiveLinearMap N
   have diff (g : C(X, ℝ)) : G (g, -g) = P g - N g := by
     change _ = G (g, 0) - G (0, g)
     rw [← map_sub, Prod.mk_sub_mk, sub_zero, zero_sub]
   -- Both signs of (g, -g) lie in K for g ∈ M, so G vanishes there.
-  have heq :=
-    hsep μ ν fun g hg ↦ by
-      rw [hP, hN, ← sub_eq_zero, ← diff]
-      have gm : g ∈ M := Submodule.subset_span hg
-      have h0 := pos (-(g, -g)) ⟨-g, M.neg_mem gm, le_rfl, le_rfl⟩
-      rw [map_neg, neg_nonneg] at h0
-      exact le_antisymm h0 (pos _ ⟨g, gm, le_rfl, le_rfl⟩)
+  have nonneg (p : C(X, ℝ) × C(X, ℝ)) (hp : p ∈ M.map anti) : 0 ≤ G p :=
+    hG p (subset_closure (show p ∈ K from Submodule.mem_sup_left hp))
+  have heq := hsep μ ν fun g hg ↦ by
+    rw [hP, hN, ← sub_eq_zero, ← diff]
+    have gm : (g, -g) ∈ M.map anti := ⟨g, Submodule.subset_span hg, rfl⟩
+    have h0 := nonneg _ ((M.map anti).neg_mem gm)
+    rw [map_neg, neg_nonneg] at h0
+    exact le_antisymm h0 (nonneg _ gm)
   rw [diff, ← hP, ← hN, heq, sub_self] at hf
   exact lt_irrefl _ hf
 

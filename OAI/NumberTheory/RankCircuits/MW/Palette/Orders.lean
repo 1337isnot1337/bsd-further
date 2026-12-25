@@ -27,6 +27,12 @@ variable (B : Basin R)
 def Energy (P : Palette R ι) (s : ℝ) (L : Pole ι) {B : Basin R} (X : B.Pt) (J : ℝ) :=
   ∃ t, Blue t ∧ HasSt (R.energy (P.loop L) t X.flag) (s*J)
 
+/-- A positive basin rate forces both factors in the price scale to be positive. -/
+theorem scale_pos {B : Basin R} {s : ℝ} (eq : B.rate = P.ρ * s) :
+    0 < P.ρ ∧ 0 < s := by
+  have h : 0 < P.ρ * s := eq ▸ B.pos
+  exact (mul_pos_iff.mp h).resolve_right (fun t => P.nonneg.not_gt t.1)
+
 structure Order where
   I : Type
   [fin : Fintype I]
@@ -69,8 +75,7 @@ def k := O.s / O.m
 def M := O.k ^ 2 * P.ρ
 
 theorem pos : 0 < P.ρ ∧ 0 < O.s ∧ 0 < O.k ∧ 0 < O.M := by
-  have p : 0 < P.ρ * O.s := O.scale ▸ B.pos
-  obtain ⟨x,y⟩ := (mul_pos_iff.mp p).resolve_right (fun t => P.nonneg.not_gt t.1)
+  obtain ⟨x, y⟩ := P.scale_pos O.scale
   have z : 0 < O.k := div_pos y O.positive
   exact ⟨x,y,z,mul_pos (sq_pos_of_pos z) x⟩
 
@@ -185,6 +190,5 @@ theorem row (i) : ∑ j, O.pair i j = O.mix i := by
   exact mul_left_cancel₀ O.pos.2.2.2.ne' (h.unique (O.mix_st i))
 
 theorem pair_comm (i j) : O.pair i j = O.pair j i := by
-  have p : mass (O.z i - O.z j) = mass (O.z j - O.z i) := by
-    unfold mass; focus_sum; intro l; simp only [Pi.sub_apply]; ring
-  unfold pair; rw [p]; ring
+  unfold pair
+  rw [mass_comm, mul_comm (O.w i)]

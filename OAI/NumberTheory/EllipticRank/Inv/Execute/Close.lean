@@ -41,7 +41,9 @@ theorem deny (game : r.Threat E) : False := by
   have g := range_of_route σ.route le_rfl le_rfl
   obtain ⟨b,rep,len,price⟩ := n.redeem r σ.mass (by pay [σ.mass_le]) σ.dues g.on g.card
   have low := n.collect h.gap h.holds σ.runs_le σ.forces_step b (s.frame rep g.on g.card) rep len
-  pay [low,price,s.shortfall σ x,g.vol,σ.tank_ge]
+  have e {v : ℝ} (h : v ≤ 2 * σ.tank) : v / (P.s.G : ℝ) ^ 64 + 3 < σ.tank / (P.s.G : ℝ) ^ 3 := by
+    pay [h, σ.tank_ge]
+  linarith only [low, price, s.shortfall σ x, e g.vol]
 
 end Seal
 end OAI.NumberTheory.EllipticRank.Inv.Palette

@@ -11,43 +11,42 @@ open HX
 variable {s : AlphabetH} {G : Scale} {B : Budget G s}
   {a : Target s} {M : Market B} {g h k : Guard s}
 variable {o : Obs G}
-variable {i j : Owner s} {D E : Board s}
-
-variable {U : Region s}
+variable {D : Board s} {U : Region s}
 
 open Classical
 
-@[internal] def Region.must (U : Region s) : IPred (owners s) :=
-  opack fun j => truthData (∀ D : Board s, D.Closed → U ⊆ D.area → j ∈ D)
+/-- For a region covered by a valid board, the smallest closed board covering it.
+Each owner's parents are already closed, so one union of clusters suffices. -/
+@[internal] def Region.home (U : Region s) : Board s :=
+  let clusters := opack (@Owner.cluster s)
+  ★(if h : (Alphabet.Store.owner '' U).Finite then h.toFinset.biUnion clusters else ∅)
 
-theorem Region.mem_must :
-    j ∈ U.must ↔ ∀ D : Board s, D.Closed → U ⊆ D.area → j ∈ D := by
-  standardize; rfl
+theorem Region.mem_home (h : U ⊆ D.area) {j : Owner s} :
+    j ∈ U.home ↔ ∃ x ∈ U, j ∈ x.owner.cluster := by
+  standardize with h
+  have sub : Alphabet.Store.owner '' U ⊆ (D : Set s.Owner) := Set.image_subset_iff.mpr h
+  rw [dite_eq_left (D.finite_toSet.subset sub)]
+  simp only [Finset.mem_biUnion, Set.Finite.mem_toFinset, Set.mem_image]
+  constructor
+  · rintro ⟨_, ⟨x, hx, rfl⟩, hj⟩
+    exact ⟨x, hx, hj⟩
+  · rintro ⟨x, hx, hj⟩
+    exact ⟨x.owner, ⟨x, hx, rfl⟩, hj⟩
 
-@[internal] def Owner.collect (p : IPred (owners s)) : Board s :=
-  ★(if h : Set.Finite {j | p j} then h.toFinset else ∅)
-
-/-- Smallest closed board covering the region (for regions covered by valid boards).
-In particular recovery of a valid board can be internal! -/
-@[internal] def Region.home (U : Region s) := Owner.collect U.must
+theorem Region.home_le (c : D.Closed) (h : U ⊆ D.area) : U.home ≤ D := by
+  intro j hj
+  obtain ⟨x, hx, m⟩ := (Region.mem_home h).mp hj
+  exact c.sub (mem_board.mp (h hx)) m
 
 theorem Region.spec (p : M.Valid o D) (h : U ⊆ D.area) :
     M.Valid o U.home ∧ U ⊆ U.home.area := by
-  have l (j) (v : j ∈ U.must) := Region.mem_must.mp v D p.closed h
-  have m (j : Owner s) : j ∈ U.home ↔ j ∈ U.must := by
-    generalize e : U.must = P at l
-    unfold home
-    rw [e]
-    standardize with l
-    have : Set.Finite {j | P j} := D.finite_toSet.subset (fun _ v => l _ v)
-    rw [dite_eq_left this,Set.Finite.mem_toFinset]
-    rfl
-  refine ⟨p.down ?_ (fun j v => l j ((m j).mp v)), ?_⟩
+  refine ⟨p.down ?_ (Region.home_le p.closed h), ?_⟩
   · intro j hj i hi
-    refine (m i).mpr (Region.mem_must.mpr (fun E c e => ?_))
-    exact c j (Region.mem_must.mp ((m j).mp hj) E c e) hi
-  · exact fun x v => mem_board.mpr ((m _).mpr (Region.mem_must.mpr
-      fun _ _ a => mem_board.mp (a v)))
+    obtain ⟨x, hx, m⟩ := (Region.mem_home h).mp hj
+    have cert := p.cert (mem_board.mp (h hx))
+    exact (Region.mem_home h).mpr ⟨x, hx, Owner.closed cert.closed j m hi⟩
+  · intro x hx
+    exact mem_board.mpr ((Region.mem_home h).mpr ⟨x, hx, x.owner.self⟩)
 
 @[internal] def Expr.footprint (x : Expr a) : Region s :=
   ★({i | ∃ k t, x ⟨k,t,i⟩ ≠ 0})
@@ -61,19 +60,13 @@ theorem Expr.footprint_sub {x : Expr a} : x.footprint ⊆ U ↔ x.On U := by
     by_contra n; exact v (h k t i n)
 
 @[internal] def Guard.footprint (g : Guard s) : Region s :=
-  ★({i | ∃ c ∈ g, ∃ k t, c.expr ⟨k,t,i⟩ ≠ 0})
+  let areas := opack (fun c : Claim s => c.expr.footprint)
+  ★(⋃ c ∈ g, areas c)
 
 theorem Guard.footprint_sub : g.footprint ⊆ U ↔ g.On U := by
+  simp_rw [Guard.On, ← Expr.footprint_sub]
   standardize
-  constructor
-  · intro h c m k t i n
-    by_contra v; exact n (h ⟨c,m,k,t,v⟩)
-  · rintro h i ⟨c,m,k,t,v⟩
-    by_contra n; exact v (h c m k t i n)
+  exact Set.iUnion₂_subset_iff
 
 @[internal] def Expr.home (x : Expr a) := x.footprint.home
 @[internal] def Guard.home (g : Guard s) := g.footprint.home
-
-@[legal] theorem legal_must : Legal (@Region.must s) := by
-  have e : @Region.must s = fun U => opack Region.must U := by funext U; standardize; rfl
-  rw [e]; legal

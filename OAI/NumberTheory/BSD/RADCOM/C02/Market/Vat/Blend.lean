@@ -42,18 +42,19 @@ private lemma stamp_convoy [Finite α] [Nonempty α]
     Convoy w (stamp _ l f) (stamp _ r f) (stamp _ m f) 0 := by
   simpa using convoy_stamp (w:=w) ⟨_,_,_,hp⟩ f m
 
-private lemma hit_convoy (C : Charge.Card K) (σ : K →+* L)
+/-- A hit moves in a convoy when its sites and both of its scales do. -/
+lemma hit_convoy (C : Charge.Card K) (σ : K →+* L)
     (n : ℕ+) (f : α → C.X) {l r m l' r' m'}
     (hp : w.Paths l r m) (hq : w.Paths l' r' m')
-    {a b c : ℝ} (hc : c = (1-t)*a+t*b) :
-    Convoy w (C.ledger σ _ n f l l' a a)
-      (C.ledger σ _ n f r r' b b) (C.ledger σ _ n f m m' c c) 0 := by
+    {a b c a' b' c' : ℝ} (hc : c = (1 - t) * a + t * b) (hc' : c' = (1 - t) * a' + t * b') :
+    Convoy w (C.ledger σ _ n f l l' a a')
+      (C.ledger σ _ n f r r' b b') (C.ledger σ _ n f m m' c c') 0 := by
   refine Convoy.plus ?_ ((convoy_coin ..).weaken (le_of_eq (by rw [hc]; ring)))
   let u := C.dev n f (S:=Lane w) ⟨_,_,_,hp⟩ ⟨_,_,_,hq⟩
   let d : Truck w (α → L) :=
-    ⟨_, (u a a).loc, Layout.finite_supp _, fun i x => σ ((u a a).val i x),
-     (u a a).w, (u b b).w, (u c c).w, (u a a).isScore, (u b b).isScore, (u c c).isScore,
-     by intro; rw [hc]; dsimp [u, Charge.Card.dev, Charge.Card.render]; apply le_of_eq; ring⟩
+    ⟨_, (u a a').loc, Layout.finite_supp _, fun i x => σ ((u a a').val i x),
+     (u a a').w, (u b b').w, (u c c').w, (u a a').isScore, (u b b').isScore, (u c c').isScore,
+     by intro; rw [hc, hc']; dsimp [u, Charge.Card.dev, Charge.Card.render]; apply le_of_eq; ring⟩
   refine ⟨d, _, ?_, ?_, ?_, rfl, ?_⟩
   · exact Layout.finite_supp _
   · exact congrArg _ (dev_congr (by rw [Layout.map_prod, Layout.map_atom, Layout.map_atom]))
@@ -82,7 +83,7 @@ private lemma token_convoy (q : XCfg.Script K) (f : α → q.A)
   apply Convoy.issue
   apply hide_convoy
   refine Convoy.plus (convoy_sum fun j _ => ?_) (convoy_sum fun j _ => stamp_convoy (hr _) _)
-  exact hit_convoy _ _ _ _ (hr _) (hr _) hs
+  exact hit_convoy _ _ _ _ (hr _) (hr _) hs hs
 
 private lemma extras_stasis (x : XCfg D.S K α) :
     Convoy (d.window ht i) (extras d i x) (extras d i x) (extras d i x) 0 := by

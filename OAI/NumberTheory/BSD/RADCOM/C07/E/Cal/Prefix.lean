@@ -26,16 +26,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 
 open Sheet Cones Filter Topology
 
-section
-variable {T : Tower} {C : Sheet} {X : HMat ℕ → C.Cut}
-
-lemma flat_limit [C.Length] [C.Ranked] {P : Pen T C} {x : ℕ → HMat ℕ → C.Cut}
-    (hx : ∀ n, P.FlatCut (x n))
-    (hl : ∀ ⦃w⦄, w ∈ P.dom → Tendsto (fun n => x n w) atTop (𝓝 (X w))) :
-    P.FlatCut X := by
-  exact Pen.FlatCut.of_tendsto (.of_forall hx) hl
-end
-
 variable
   {T : Tower} [T.CoreBridge]
   {W : Coh} [W.Coords]
@@ -208,7 +198,7 @@ lemma limit (hf : f ≤ B.profile) {g : ℕ → Profile G} (hm : Monotone g)
     tendsto_atTop_ciInf (fun i j hij => h.anti_aux (l i) (l j) (hm hij) ha) (by bddDefault)
   suffices Law f ∧ Set.EqOn (K f) X (F).dom from
     ⟨this.1, fun A ha => this.2 ha ▸ lim A ha⟩
-  refine h.from_dp (flat_limit (fun n => (l n).flat) lim) ?_
+  refine h.from_dp (Pen.FlatCut.of_tendsto (.of_forall fun n => (l n).flat) lim) ?_
   intro A C ha hc
   apply tendsto_nhds_unique (lim _ (h.dp_subset (ha.add_union hc)))
   simp_rw [fun n => (l n).dp ha hc]

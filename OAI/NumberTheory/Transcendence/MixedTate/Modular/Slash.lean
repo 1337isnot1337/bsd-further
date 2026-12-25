@@ -24,14 +24,19 @@ variable {N M : ℕ}
 
 /-! ### Level -/
 
+/-- Testing congruence modulo N. -/
+abbrev red (N : ℕ) : SL(2, ℤ) →* SL(2, ZMod N) := Matrix.SpecialLinearGroup.map (Int.castRingHom _)
+
+theorem red_apply (N : ℕ) (γ : SL(2, ℤ)) (i j : Fin 2) : red N γ i j = (γ i j : ZMod N) := rfl
+
 theorem gamma_le (h : N ∣ M) : Γ(M) ≤ Γ(N) := by
   intro γ hγ
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := Gamma_mem.mp hγ
-  apply Gamma_mem.mpr
-  let r := ZMod.castHom h (ZMod N)
-  simpa using
-    And.intro (congrArg r h₁) <| And.intro (congrArg r h₂) <|
-      And.intro (congrArg r h₃) (congrArg r h₄)
+  let r := Matrix.SpecialLinearGroup.map (n := Fin 2) (ZMod.castHom h (ZMod N))
+  have reduce : red N γ = r (red M γ) := by
+    ext i j
+    simp [r, red]
+  change red N γ = 1
+  rw [reduce, show red M γ = 1 from hγ, map_one]
 
 theorem gamma1_le (h : N ∣ M) : Gamma1 M ≤ Gamma1 N := by
   intro γ hγ
@@ -49,11 +54,6 @@ theorem gamma_le_gamma1 (N : ℕ) : Γ(N) ≤ Gamma1 N := by
   obtain ⟨h₁, -, h₃, h₄⟩ := Gamma_mem.mp hγ
   exact (Gamma1_mem ..).mpr ⟨h₁, h₄, h₃⟩
 
-/-- Testing congruence modulo N. -/
-abbrev red (N : ℕ) : SL(2, ℤ) →* SL(2, ZMod N) := Matrix.SpecialLinearGroup.map (Int.castRingHom _)
-
-theorem red_apply (N : ℕ) (γ : SL(2, ℤ)) (i j : Fin 2) : red N γ i j = (γ i j : ZMod N) := rfl
-
 theorem gamma_of_red_eq {γ δ : SL(2, ℤ)} (h : red N γ = red N δ) : γ * δ⁻¹ ∈ Γ(N) := by
   change red N _ = 1
   rw [map_mul, map_inv, h, mul_inv_cancel]
@@ -68,12 +68,11 @@ theorem toReal_apply (A : G) (i j : Fin 2) : (toReal A).val i j = A.val i j := b
   change algebraMap ℚ ℝ _ = _
   exact eq_ratCast _ _
 
-theorem toReal_qsl (γ : SL(2, ℤ)) : toReal (qsl γ) = Matrix.SpecialLinearGroup.mapGL ℝ γ := by
-  ext i j
-  rw [toReal_apply, qsl_apply, Rat.cast_intCast]
-  rfl
+theorem toReal_qsl (γ : SL(2, ℤ)) : toReal (qsl γ) = Matrix.SpecialLinearGroup.mapGL ℝ γ :=
+  γ.map_mapGL
 
-theorem toReal_det (A : G) : (toReal A).det.val = (A.det.val : ℝ) := by simp [Matrix.det_fin_two]
+theorem toReal_det (A : G) : (toReal A).det.val = (A.det.val : ℝ) := by
+  simp [toReal, Matrix.GeneralLinearGroup.map_det]
 
 theorem qsl_det (γ : SL(2, ℤ)) : (qsl γ).det.val = 1 := by simp [qsl]
 
@@ -159,11 +158,10 @@ theorem slash (hf : InvAt k Γ f) (h : ∀ γ ∈ Δ, ∃ δ ∈ Γ, A * qsl γ 
   rw [← slash_qsl, ← SlashAction.slash_mul, e, SlashAction.slash_mul, hf.qsl_slash δ hδ]
 
 theorem slash_SL (hf : InvAt k Γ(N) f) (δ : SL(2, ℤ)) : InvAt k Γ(N) (f ∣[k] δ) := by
-  rw [← slash_qsl]
-  apply hf.slash
   intro γ hγ
-  refine ⟨δ * γ * δ⁻¹, (Gamma_normal N).conj_mem γ hγ δ, ?_⟩
-  rw [map_mul, map_mul, map_inv, inv_mul_cancel_right]
+  rw [← SlashAction.slash_mul]
+  apply hf.congr_red
+  rw [map_mul, show red N γ = 1 from hγ, mul_one]
 
 end InvAt
 
@@ -222,32 +220,45 @@ theorem common {ι : Type*} [Finite ι] {F : ι → ℍ → ℂ} (h : ∀ i, Glo
 
 theorem common₂ (hf : Global k f) (hg : Global k g)
     : ∃ N : ℕ, NeZero N ∧ InvAt k Γ(N) f ∧ InvAt k Γ(N) g := by
-  obtain ⟨N, hN, h⟩ := common (k := k) (F := fun b => cond b f g) (by rintro (_ | _) <;> assumption)
-  exact ⟨N, hN, h true, h false⟩
+  obtain ⟨M, hM, hi⟩ := hf.inv
+  obtain ⟨N, hN, hj⟩ := hg.inv
+  exact ⟨M * N, inferInstance, hi.mono (gamma_le (dvd_mul_right ..)),
+    hj.mono (gamma_le (dvd_mul_left ..))⟩
 
 theorem zero : Global k 0 := of_gamma (N := 1) (k := k) 0
 
-theorem add (hf : Global k f) (hg : Global k g) : Global k (f + g) := by
-  obtain ⟨N, hN, hf', hg'⟩ := hf.common₂ hg
-  exact of_gamma (hf.bundle hf' + hg.bundle hg')
+theorem add (hf : Global k f) (hg : Global k g) : Global k (f + g) where
+  holo := hf.holo.add hg.holo
+  cusp hc := (hf.cusp hc).add (hg.cusp hc)
+  inv := by
+    obtain ⟨N, hN, hi, hj⟩ := hf.common₂ hg
+    exact ⟨N, hN, hi.add hj⟩
 
-theorem smul (hf : Global k f) (a : ℂ) : Global k (a • f) := by
-  obtain ⟨N, hN, hf'⟩ := hf.inv
-  exact of_gamma (a • hf.bundle hf')
+theorem smul (hf : Global k f) (a : ℂ) : Global k (a • f) where
+  holo := hf.holo.const_smul a
+  cusp hc γ hγ := by
+    rw [smul_slash]
+    exact (hf.cusp hc γ hγ).smul _
+  inv := by
+    obtain ⟨N, hN, hi⟩ := hf.inv
+    exact ⟨N, hN, hi.smul a⟩
 
 theorem neg (hf : Global k f) : Global k (-f) := by simpa using hf.smul (-1)
 theorem sub (hf : Global k f) (hg : Global k g) : Global k (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
 
-open ConjAct
-open scoped Pointwise in
-theorem slash (hf : Global k f) (A : G) : Global k (f ∣[k] A) := by
-  obtain ⟨N, hN, h⟩ := hf.inv
-  obtain ⟨M, hM, d⟩ := exists_deeper N A
-  have ar : (toConjAct (toReal A)⁻¹ • (Γ(N) : Subgroup (GL (Fin 2) ℝ))).IsArithmetic := by
-    rw [← map_inv]
-    exact Subgroup.IsArithmetic.conj _ A⁻¹
-  exact of_arithmetic (CuspForm.translate (hf.bundle h) (toReal A)) ⟨M, hM, h.slash d⟩
+theorem slash (hf : Global k f) (A : G) : Global k (f ∣[k] A) where
+  holo := hf.holo.slash k (toReal A)
+  cusp hc := by
+    rw [slash_rat, ← OnePoint.IsZeroAt.smul_iff]
+    -- A rational matrix sends a rational cusp to a rational cusp.
+    obtain ⟨q, rfl⟩ := isCusp_SL2Z_iff.mp hc
+    apply hf.cusp
+    exact isCusp_SL2Z_iff.mpr ⟨A • q, OnePoint.map_smul (Rat.castHom ℝ) A q⟩
+  inv := by
+    obtain ⟨N, hN, hi⟩ := hf.inv
+    obtain ⟨M, hM, d⟩ := exists_deeper N A
+    exact ⟨M, hM, hi.slash d⟩
 
 end Global
 
@@ -395,10 +406,7 @@ theorem gamma0_dvd {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) : (N : ℤ) ∣ γ 
   (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hγ)
 
 theorem gamma0_ad {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) : (γ 0 0 : ZMod N) * γ 1 1 = 1 := by
-  have h := congrArg (fun t : ℤ => (t : ZMod N)) γ.property
-  rw [Matrix.det_fin_two] at h
-  simpa only [Int.cast_sub, Int.cast_mul, Gamma0_mem.mp hγ, mul_zero, sub_zero, Int.cast_one] using
-    h
+  simpa [Matrix.det_fin_two, red_apply, Gamma0_mem.mp hγ] using (red N γ).property
 
 theorem det_mul_qsl (A : G) (γ : SL(2, ℤ)) : (A * qsl γ).det.val = A.det.val := by
   rw [map_mul, Units.val_mul, qsl_det, mul_one]

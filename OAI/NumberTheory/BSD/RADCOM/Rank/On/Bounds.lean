@@ -123,6 +123,23 @@ theorem IsStrictOn.le_of_tendsto
     (add_le_add ((h.gap_le_dist hx hi).trans (rankDist_comm ..).le)
       ((h.gap_mono hi hy hj hy he le_rfl).trans (h.gap_le_dist hj hy)))
 
+/-- An eventual upper bound need not belong to the interval. -/
+theorem IsStrictOn.le_of_tendsto_of_le
+    (h : IsStrictOn a b r) (hx : x ∈ Icc a b)
+    {ι : Type*} {l : Filter ι} [l.NeBot] {f : ι → α}
+    (ht : Tendsto (fun i => rankDist r (f i) x) l (𝓝 0))
+    (hle : ∀ᶠ i in l, f i ∈ Icc a b ∧ f i ≤ y) : x ≤ y := by
+  obtain ⟨_, hi, hiy⟩ := hle.exists
+  have hm : x ⊓ y ∈ Icc a b := ⟨le_inf hx.1 (hi.1.trans hiy), inf_le_left.trans hx.2⟩
+  -- Whenever f i ≤ y in the interval, the distance to f i bounds r x - r (x ⊓ y).
+  apply inf_eq_left.mp
+  apply h.eq_of_le hm hx inf_le_left
+  apply sub_nonpos.mp
+  refine ge_of_tendsto ht (hle.mono ?_)
+  rintro i ⟨hi, hiy⟩
+  exact sub_le_sub (h.mono hx (sup_mem_Icc hi hx) le_sup_right)
+    (h.mono (inf_mem_Icc hi hx) hm (le_inf inf_le_right (inf_le_left.trans hiy)))
+
 namespace IsRankOn
 variable [SupSet α] [InfSet α] (h : IsRankOn a b r)
 include h
@@ -133,18 +150,11 @@ theorem interval (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) : IsRankOn x y r 
   complete {f} hf hc := by
     have hm n := Icc_subset_Icc hx hy (hf n)
     obtain ⟨z, hz, hlim⟩ := h.complete hm hc
-    have hx' : x ∈ Icc a b := ⟨hx, hxy.trans hy⟩
-    have hy' : y ∈ Icc a b := ⟨hx.trans hxy, hy⟩
-    have const (t) : Tendsto (fun _ : ℕ => rankDist r t t) atTop (𝓝 0) := by
-      rw [rankDist_self]; exact tendsto_const_nhds
-    exact ⟨
-      z,
-      ⟨
-        h.le_of_tendsto hx' hz (const x) hlim (Eventually.of_forall fun n => ⟨hx', hm n, (hf n).1⟩),
-        h.le_of_tendsto hz hy' hlim (const y) (Eventually.of_forall fun n => ⟨hm n, hy', (hf n).2⟩)
-      ⟩,
-      hlim
-    ⟩
+    refine ⟨z, ⟨?_, ?_⟩, hlim⟩
+    · refine h.toIsStrictOn.dual.le_of_tendsto_of_le (l := atTop) (f := fun n => toDual (f n))
+        (dual_mem_Icc hz) ?_ (Eventually.of_forall fun n => ⟨dual_mem_Icc (hm n), (hf n).1⟩)
+      exact hlim.congr fun n => (rankDist_dual r (f n) z).symm
+    · exact h.le_of_tendsto_of_le hz hlim (Eventually.of_forall fun n => ⟨hm n, (hf n).2⟩)
 
 theorem below (hx : x ∈ Icc a b) : IsRankOn a x r := h.interval le_rfl hx.1 hx.2
 

@@ -79,6 +79,8 @@ theorem proj (v d) : p.cost v (x.proj 0 d) = p.cost v ((fork F x).input.proj 0 d
 
 theorem rebate (B) : p.rebate B x = p.rebate B (fork F x).input := by simp [Db.rebate, proj F x hp]
 
+-- The Boolean in a child selects the kernel or image. In both taps, use homogeneous
+-- subtraction so instance search need not reduce that selection to match the two types.
 theorem minusK
     : p.minusK x (k F x).batch = p.minusK (fork F x).input (.single F.C.tokens (fork F x).k) := by
   let r :=
@@ -86,7 +88,7 @@ theorem minusK
       ((fork F x).input.prodView _).symm
   refine eq_tap F r hp (a.codeIso.prodCongr b.codeIso).toEquiv
     (fun u j => (u j).1 - ((u j).2, 0))
-    (fun u j => (u j).1 - ((u j).2, 0))
+    (fun u j => Sub.sub (u j).1 ((u j).2, 0))
     ?_ none 1
   intro u j
   change (a.codeIso.prodCongr b.codeIso) ((u j).1 - ((u j).2, 0)) = _
@@ -100,7 +102,7 @@ theorem minusI
       (Ctx.Reindex.prod (Bundle.turnView ..) (unfoldView F x).symm)).trans (Bundle.prodView ..).symm
   exact eq_tap F r hp b.codeIso.toEquiv
     (fun u j => (u j).1 - (u j).2.2)
-    (fun u j => (u j).1 - (u j).2.2)
+    (fun u j => Sub.sub (u j).1 (u j).2.2)
     (fun _ _ => map_sub b.codeIso _ _)
     none 1
 

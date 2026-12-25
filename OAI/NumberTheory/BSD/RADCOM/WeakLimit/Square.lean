@@ -167,6 +167,22 @@ lemma SqBound.limit_memLp [l.NeBot] (hf : SqBound l μ f)
   exact (memLp_two_iff_integrable_sq hf.cont.aestronglyMeasurable).mpr
     (h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hb).1
 
+private lemma abs_sub_clip_le (t : ℝ) {R : ℝ} (hR : 0 < R) :
+    |t - max (-R) (min t R)| ≤ t ^ 2 / R := by
+  have tail (u : ℝ) : u - R ≤ u ^ 2 / R := by
+    rw [le_div_iff₀ hR]
+    nlinarith [sq_nonneg (u - R)]
+  have h0 := div_nonneg (sq_nonneg t) hR.le
+  rw [abs_sub_le_iff]
+  constructor
+  · rw [sub_le_comm]
+    exact le_max_of_le_right (le_min (sub_le_self _ h0) (sub_le_comm.mp (tail t)))
+  · rw [sub_le_iff_le_add]
+    refine max_le ?_ ((min_le_left _ _).trans (le_add_of_nonneg_left h0))
+    have lower := tail (-t)
+    rw [neg_sq] at lower
+    linarith only [lower]
+
 lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     Tendsto (fun i => ∫ x, f x ∂(μ i)) l (𝓝 (∫ x, f x ∂ν)) := by
   rcases l.eq_or_neBot with rfl | _
@@ -175,25 +191,14 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
   have hn := h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hC
   have := h.finite
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨a,ha,ha'⟩ := exists_pos_mul_lt (by positivity : (0:ℝ) < ε / 3) C
-  let k (x) := f x / (1 + a * |f x|)
-  have hp (x) : 0 < 1 + a * |f x| := by positivity
-  have kc : Continuous k := hf.cont.div
-    (continuous_const.add (continuous_const.mul hf.cont.abs)) (fun x => (hp x).ne')
-  have kb (x) : |k x| ≤ 1 / a := by
-    unfold k
-    rw [abs_div, abs_of_pos (hp x), div_le_div_iff₀ (hp x) ha]
-    nlinarith
-  have ke (x) : ‖f x - k x‖ ≤ a * f x ^ 2 := by
-    calc
-      _ = |f x * (a * |f x|) / (1 + a * |f x|)| := by
-        unfold k
-        rw [Real.norm_eq_abs, sub_div' (hp x).ne']
-        ring_nf
-      _ = (a * f x ^ 2) / (1 + a * |f x|) := by
-        rw [abs_div, abs_mul, abs_mul, abs_abs, abs_of_pos ha, abs_of_pos (hp x)]
-        simp [mul_left_comm, ← sq]
-      _ ≤ _ := div_le_self (by positivity) (le_add_of_nonneg_right (by positivity))
+  obtain ⟨R, hR⟩ := exists_gt (max 0 (C / (ε / 3)))
+  obtain ⟨hR, hCε⟩ := max_lt_iff.mp hR
+  -- Clipping to [-R, R] costs at most the second moment divided by R.
+  let k (x) := max (-R) (min (f x) R)
+  have kc : Continuous k := continuous_const.max (hf.cont.min continuous_const)
+  have kb (x) : |k x| ≤ R :=
+    abs_le.mpr ⟨le_max_left _ _, max_le (neg_le_self_iff.mpr hR.le) (min_le_right _ _)⟩
+  have ke (x) : ‖f x - k x‖ ≤ f x ^ 2 / R := abs_sub_clip_le (f x) hR
   have e (ρ : Measure α) [IsFiniteMeasure ρ]
       (hr : Integrable (fun x => f x ^ 2) ρ ∧ ∫ x, f x ^ 2 ∂ρ ≤ C) :
       dist (∫ x, f x ∂ρ) (∫ x, k x ∂ρ) < ε / 3 := by
@@ -201,9 +206,9 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     have fi := ((memLp_two_iff_integrable_sq hf.cont.aestronglyMeasurable).mpr hr.1).integrable
       (by norm_num)
     rw [dist_eq_norm, ← integral_sub fi ik]
-    refine (norm_integral_le_of_norm_le (hr.1.const_mul a) (Eventually.of_forall ke)).trans_lt ?_
-    rw [integral_const_mul]
-    exact (mul_le_mul_of_nonneg_left hr.2 ha.le).trans_lt ((mul_comm a C).trans_lt ha')
+    refine (norm_integral_le_of_norm_le (hr.1.div_const R) (Eventually.of_forall ke)).trans_lt ?_
+    rw [integral_div, div_lt_iff₀ hR]
+    exact hr.2.trans_lt ((div_lt_iff₀' (by positivity : 0 < ε / 3)).mp hCε)
   filter_upwards [h.eventually_finite,hC,
     Metric.tendsto_nhds.mp (h.integral kc kb) (ε / 3) (by positivity)] with i _ hi eb
   calc

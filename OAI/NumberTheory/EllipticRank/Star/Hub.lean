@@ -79,19 +79,14 @@ theorem dist_zero (x : Hub ρ) : dist x 0 = x.radius := by
   simp [dist_eq, abs_of_nonneg x.radius_nonneg]
 
 theorem dist_swap (x y : Hub ρ) : dist x y = dist y x := by
-  rw [dist_eq, dist_eq]
-  split_ifs with h h' h'
-  · exact abs_sub_comm _ _
-  · exact (h' h.symm).elim
-  · exact (h h'.symm).elim
-  · exact add_comm _ _
+  rw [dist_eq, dist_eq, eq_comm (a := x.dir), abs_sub_comm, add_comm]
 
 theorem abs_le_dist (x y : Hub ρ) : |x.radius - y.radius| ≤ dist x y := by
   rw [dist_eq]
   split
   · exact le_rfl
-  · rw [abs_le]
-    constructor <;> linarith [x.radius_nonneg, y.radius_nonneg]
+  · simpa only [abs_of_nonneg x.radius_nonneg, abs_of_nonneg y.radius_nonneg] using
+      abs_sub x.radius y.radius
 
 instance : MetricSpace (Hub ρ) where
   dist_comm := dist_swap
@@ -116,21 +111,24 @@ instance : MetricSpace (Hub ρ) where
       obtain ⟨h, g⟩ := (add_eq_zero_iff_of_nonneg x.radius_nonneg y.radius_nonneg).mp e
       rw [radius_eq_zero.mp h, radius_eq_zero.mp g]
 
+open scoped Classical in
+/-- The distance formula uses the given directions even at the common origin. -/
+theorem dist_rays (r s : ρ) {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u) :
+    dist (ray r t) (ray s u) = if r = s then |t - u| else t + u := by
+  rw [dist_eq, radius_ray _ ht, radius_ray _ hu]
+  rcases ht.eq_or_lt with h | h
+  · simp [← h, abs_of_nonneg hu]
+  rcases hu.eq_or_lt with k | k
+  · simp [← k, abs_of_nonneg ht]
+  rw [dir_ray _ h, dir_ray _ k]
+
 theorem dist_ray (r : ρ) {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u)
     : dist (ray r t) (ray r u) = |t - u| := by
-  rcases ht.eq_or_lt with e | a
-  · subst t; rw [dist_comm]; simp [dist_zero, radius_ray _ hu, abs_of_nonneg hu]
-  rcases hu.eq_or_lt with e | b
-  · subst u; simp [dist_zero, radius_ray _ ht, abs_of_nonneg ht]
-  simp [dist_eq, dir_ray _ a, dir_ray _ b, radius_ray _ ht, radius_ray _ hu]
+  simp [dist_rays r r ht hu]
 
 theorem dist_ray_ne {r s : ρ} (h : r ≠ s) {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u)
     : dist (ray r t) (ray s u) = t + u := by
-  rcases ht.eq_or_lt with e | a
-  · subst t; rw [dist_comm]; simp [dist_zero, radius_ray _ hu]
-  rcases hu.eq_or_lt with e | b
-  · subst u; simp [dist_zero, radius_ray _ ht]
-  simp [dist_eq, dir_ray _ a, dir_ray _ b, radius_ray _ ht, radius_ray _ hu, h]
+  rw [dist_rays r s ht hu, ite_eq_right h]
 
 /-- Apartment line positive ray r, negative s. Isometric if r ≠ s. -/
 def line (r s : ρ) (t : ℝ) : Hub ρ := if 0 ≤ t then ray r t else ray s (-t)
@@ -156,20 +154,21 @@ theorem smul_line {a : ℝ} (ha : 0 ≤ a) (r s : ρ) (t : ℝ) : a • line r s
   · rw [line_nonpos _ _ h, line_nonpos _ _ (mul_nonpos_of_nonneg_of_nonpos ha h),
       smul_ray _ _ (neg_nonneg.mpr h), mul_neg]
 
+private theorem dist_ray_line {r s : ρ} (h : r ≠ s) {x : ℝ} (hx : 0 ≤ x) (y : ℝ) :
+    dist (ray r x) (line r s y) = dist x y := by
+  rw [Real.dist_eq]
+  rcases le_total 0 y with hy | hy
+  · rw [line_nonneg _ _ hy, dist_ray _ hx hy]
+  · rw [line_nonpos _ _ hy, dist_ray_ne h hx (neg_nonneg.mpr hy),
+      abs_of_nonneg (sub_nonneg.mpr (hy.trans hx)), sub_eq_add_neg]
+
 theorem isometry_line {r s : ρ} (h : r ≠ s) : Isometry (line r s) := by
   apply Isometry.of_dist_eq
   intro x y
-  rw [Real.dist_eq]
-  rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
-  · rw [line_nonneg _ _ hx, line_nonneg _ _ hy, dist_ray _ hx hy]
-  · rw [line_nonneg _ _ hx, line_nonpos _ _ hy, dist_ray_ne h hx (by simpa using hy),
-      abs_of_nonneg (by linarith)]
-    ring
-  · rw [line_nonpos _ _ hx, line_nonneg _ _ hy, dist_ray_ne h.symm (by simpa using hx) hy,
-      abs_of_nonpos (by linarith)]
-    ring
-  · rw [line_nonpos _ _ hx, line_nonpos _ _ hy, dist_ray _ (neg_nonneg.mpr hx) (neg_nonneg.mpr hy)]
-    rw [show -x - -y = -(x - y) by ring, abs_neg]
+  rcases le_total 0 x with hx | hx
+  · rw [line_nonneg _ _ hx, dist_ray_line h hx]
+  · rw [line_nonpos _ _ hx, ← line_neg s r y, dist_ray_line h.symm (neg_nonneg.mpr hx),
+      dist_neg_neg]
 
 /-- Any pair lies in one such line. -/
 theorem pair_line [Nontrivial ρ] (x y : Hub ρ)

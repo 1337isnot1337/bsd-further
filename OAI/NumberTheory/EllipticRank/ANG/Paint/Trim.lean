@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Wash
-public import Mathlib.Analysis.LocallyConvex.Separation
+public import OAI.NumberTheory.EllipticRank.ANG.Balance
 public import OAI.NumberTheory.RankCircuits.W.Shell
 
 @[expose] public section
@@ -34,39 +34,29 @@ private def cap (k : Sector ι) (r : ℝ) := {p ∈ k.cone | p none ≤ r}
 private lemma zero_cap {r : ℝ} (h : 0 ≤ r) : (0 : Mom ι) ∈ cap k r :=
   ⟨Sector.cone_faces.mpr (by simp), h⟩
 
-private lemma cap_convex (k : Sector ι) (r : ℝ) : Convex ℝ (cap k r) :=
-  k.cone_convex.inter (convex_halfSpace_le (coord none).isLinear _)
-
 private lemma separate (h : Grazes k l z δ) (s : Shim δ i j) :
     ∃ (f : Face ι) (u v : ℝ),
       (∀ p ∈ cap k i.a, f p < u) ∧ (∀ p ∈ cap l i.b, f p < v) ∧
       ∀ p ∈ z.cone, j.a ≤ p none → u+v < f p := by
-  let D := {p ∈ z.cone | j.a ≤ p none}
-  have d : Disjoint (cap k i.a + cap l i.b) D := by
-    rw [Set.disjoint_left]
-    rintro _ ⟨p,hp,q,hq,rfl⟩ ⟨r,m⟩
-    apply lt_irrefl i.a
-    calc i.a < (1-δ) * (p+q) none := s.lo.trans_le (by gcongr; exact sub_nonneg.mpr s.ok)
-
-         _ ≤ p none := by
-           rw [sub_mul, one_mul, sub_le_iff_le_add]
-           exact add_le_add le_rfl (h p hp.1 q hq.1 r)
-         _ ≤ i.a := hp.2
-  obtain ⟨f,u,v,low,m,high⟩ := geometric_hahn_banach_compact_closed
-    ((cap_convex k _).add (cap_convex l _))
-    ((k.cone_slice_compact _).add (l.cone_slice_compact _))
-    (z.cone_convex.inter (convex_halfSpace_ge (coord none).isLinear _))
-    (z.cone_closed.inter (isClosed_le continuous_const (coord none).continuous))
-    d
-  obtain ⟨p,hp,hmax⟩ := (k.cone_slice_compact i.a).exists_isMaxOn
-    ⟨0,zero_cap i.pos.le⟩ f.continuous.continuousOn
-  refine ⟨f, f p + (v-u), u - f p, fun q h => (hmax h).trans_lt (by linarith),
-    fun q h => ?_, fun q h l => ?_⟩
-  · specialize low (p+q) ⟨_,hp,_,h,rfl⟩
-    rw [map_add] at low
-    linarith
-  specialize high q ⟨h,l⟩
-  linarith
+  -- The first input supplies at least the fraction 1 - δ of the output height.
+  have price (p) (hp : p ∈ k.cone) (q) (hq : q ∈ l.cone) (hz : p + q ∈ z.cone) :
+      (1 - δ) * (p + q) none ≤ p none := by
+    rw [sub_mul, one_mul, sub_le_iff_le_add]
+    exact add_le_add le_rfl (h p hp q hq hz)
+  obtain ⟨f, left, right, high⟩ := balance_cone
+    (x := k) (y := l) (z := z) (a := coord none) (b := 0) (c := (1 - δ) • coord none)
+    (fun p hp q hq hz => by simpa using price p hp q hq hz)
+  -- Split the strict gap between the two input bounds.
+  obtain ⟨u, hu, gap⟩ := exists_between s.lo
+  obtain ⟨w, hw, hw'⟩ := exists_between gap
+  refine ⟨f, u, w - u, ?_, ?_, ?_⟩
+  · intro p hp
+    exact (left p hp.1).trans_lt (hp.2.trans_lt hu)
+  · intro q hq
+    exact (right q hq.1).trans_lt (sub_pos.mpr hw)
+  · intro r hr hrj
+    rw [add_sub_cancel]
+    exact hw'.trans_le ((mul_le_mul_of_nonneg_left hrj (sub_nonneg.mpr s.ok)).trans (high r hr))
 end
 
 abbrev sig (w : World S p α) (x : α → ℤ) := w.x.wval (fun u => (x u : Ainf p))

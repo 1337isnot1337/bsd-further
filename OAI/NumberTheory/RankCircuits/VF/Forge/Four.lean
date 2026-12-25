@@ -25,76 +25,60 @@ theorem gate
     : let M := D * P * E + X
       Integral M ∧ rowHt M ≤ rowHt P + 1 ∧ ∃ B, Integral B ∧ B * M = 1 := by
   have v : Integral (D * P * E) := (d.1.mul p).mul e.1
-  refine ⟨
-    v.add x.1,
-    (rowHt_add ..).trans (add_le_add_left (max_le ?_ ?_) _),
-    X + -(X * (D * P * E) * X),
-    x.1.add (((x.1.mul v).mul x.1).neg),
-    ?_
-  ⟩
-  · linarith [rowHt_mul D P,rowHt_mul (D*P) E,d.2,e.2]
+  -- Multiplication by X turns the gate into 1 + N with N² = 0.
+  let N := X * (D * P * E)
+  have square : N * N = 0 := by
+    calc
+      N * N = (X * D * P) * (E * X * D) * (P * E) := by simp [N, mul_assoc]
+      _ = 0 := by simp [off]
+  refine ⟨v.add x.1, (rowHt_add ..).trans (add_le_add_left (max_le ?_ ?_) _),
+    (1 - N) * X, ?_, ?_⟩
+  · linarith [rowHt_mul D P, rowHt_mul (D * P) E, d.2, e.2]
   · exact x.2.trans (rowHt_nonneg _)
-  · have t : (D * P * E) * X * (D * P * E) = 0 := by
-      calc
-        _ = (D * P) * (E * X * D) * (P * E) := by simp [mul_assoc]
-        _ = _ := by simp [off]
-    generalize D * P * E = R at *
-    rw [add_mul, mul_add, neg_mul, mul_add, mul_assoc (X * R) X X, unit, mul_one, mul_assoc X R X,
-      mul_assoc X (R * X), t]
-    simp [add_comm]
+  · rw [sub_eq_add_neg]
+    exact (integral_one.add (x.1.mul v).neg).mul x.1
+  · have normalize : X * (D * P * E + X) = 1 + N := by
+      rw [mul_add, unit, add_comm]
+    rw [mul_assoc, normalize, ← (Commute.one_left N).mul_self_sub_mul_self_eq',
+      square, sub_zero, one_mul]
 
 omit [DecidableEq S] in
-private theorem bits (he : Even (Nat.card S))
-    : ∃ (b : S → Bool) (f : S → S), (∀ i, f (f i) = i) ∧ ∀ i, b (f i) = ! b i := by
-  obtain ⟨m, e⟩ := he
-  let g : S ≃ (Bool × Fin m) :=
-    Fintype.equivOfCardEq (by
-      rw [Nat.card_eq_fintype_card] at e
-      simp [e, two_mul])
-  exact ⟨fun i => (g i).1, fun i => g.symm (!(g i).1, (g i).2), by simp, by simp⟩
+private theorem Dot.reindex {T : Type} [Fintype T] (e : T ≃ S) {A : Matrix T T K}
+    (h : Dot A) : Dot (Matrix.reindexRingEquiv K e A) := by
+  refine ⟨fun i j => h.1 (e.symm i) (e.symm j), rowHt_le.mpr ⟨le_rfl, ?_⟩⟩
+  intro σ i
+  exact (e.symm.sum_comp (fun j => ‖σ (A (e.symm i) j)‖)).le.trans
+    ((rowHt_le.mp h.2).2 σ (e.symm i))
 
+open Matrix in
 theorem halves (he : Even (Nat.card S))
     : ∃ D E X : Matrix S S K,
       Dot D ∧ Dot E ∧ Dot X ∧ D + E = 1 ∧ X * X = 1 ∧ D * E = 0 ∧ E * D = 0 ∧ D * X * D = 0
         ∧ E * X * E = 0 := by
-  obtain ⟨b, f, ff, bf⟩ := bits he
-  let D (j : Bool) : Matrix S S K := Matrix.diagonal (fun i => if b i = j then 1 else 0)
-  let X : Matrix S S K := Matrix.of fun i j => if f i = j then 1 else 0
-  have dot j : Dot (D j) := by
-    constructor
-    · intro i k
-      simp only [D, Matrix.diagonal_apply]
-      split_ifs <;> simp [isIntegral_zero, isIntegral_one]
-    · simp [D, rowHt_le, Matrix.diagonal_apply, apply_ite]
-      intro i
-      split <;> simp
-  have swap j : D j * X * D j = 0 := by
-    ext i k
-    simp only [D, Matrix.mul_diagonal, Matrix.diagonal_mul, X, Matrix.of_apply, Matrix.zero_apply]
-    by_cases h : f i = k
-    · subst k; rw [bf]; cases b i <;> cases j <;> simp
-    · simp [h]
-  refine ⟨D true, D false, X, dot _, dot _, ?_, ?_, ?_, ?_, ?_, swap _, swap _⟩
-  · constructor
-    · intro i j; simp only [X, Matrix.of_apply]; split <;> simp [isIntegral_zero, isIntegral_one]
-    · simp [X, rowHt_le, apply_ite]
-  · ext i k; cases h : b i <;> simp [D, h, Matrix.diagonal_apply, Matrix.one_apply]
-  · ext i k
-    rw [Matrix.mul_apply, Finset.sum_eq_single (f i)]
-    · simp [X, ff, Matrix.one_apply]
-    · intro j _ h; simp [X, Ne.symm h]
-    · simp
-  all_goals
-    ext i k
-    cases h : b i <;> simp [D, Matrix.diagonal_apply, h]
-    rintro g rfl
-    simp_all
+  obtain ⟨m, hm⟩ := he
+  rw [Nat.card_eq_fintype_card] at hm
+  let e : (Fin m ⊕ Fin m) ≃ S := Fintype.equivOfCardEq (by simp [hm])
+  let R := reindexRingEquiv K e
+  -- D and E project onto the two summands. X exchanges them.
+  let I : Matrix (Fin m) (Fin m) K := 1
+  let Z : Matrix (Fin m) (Fin m) K := 0
+  let D := fromBlocks I Z Z Z
+  let E := fromBlocks Z Z Z I
+  let X := fromBlocks Z I I Z
+  have dots : Dot D ∧ Dot E ∧ Dot X := by
+    simp [Dot, D, E, X, I, Z, Integral, rowHt_le, Fintype.sum_sum_type,
+      one_apply, apply_ite, isIntegral_one, isIntegral_zero]
+  obtain ⟨d, f, x⟩ := dots
+  refine ⟨R D, R E, R X, d.reindex e, f.reindex e, x.reindex e, ?_⟩
+  simp only [← map_add R, ← map_mul R]
+  simp [D, E, X, I, Z, fromBlocks_add, fromBlocks_multiply]
 
 theorem four (he : Even (Nat.card S)) (P : Matrix S S K) (p : Integral P)
     : let good := fun M : Matrix S S K =>
         Integral M ∧ rowHt M ≤ rowHt P + 1 ∧ ∃ B, Integral B ∧ B * M = 1
       ∃ a b c d, good a ∧ good b ∧ good c ∧ good d ∧ P = (a + b) + (c + d) := by
   obtain ⟨D, E, X, d, e, x, one, xx, de, ed, ds, es⟩ := halves (K := K) he
+  -- Add opposite swaps to the diagonal blocks and opposite identities to the other two.
   refine ⟨
     _,
     _,
@@ -106,9 +90,11 @@ theorem four (he : Even (Nat.card S)) (P : Matrix S S K) (p : Integral P)
     gate P E D (-1) p e d dot_one.neg (by simp) (by simp [de]),
     ?_
   ⟩
-  conv_lhs => rw [← one_mul P, ← mul_one ((1 : Matrix S S K)*P), ← one]
-  rw [add_mul, add_mul, mul_add, mul_add]
-  abel
+  calc
+    P = (D + E) * P * (D + E) := by rw [one, one_mul, mul_one]
+    _ = _ := by
+      rw [add_mul, add_mul, mul_add, mul_add]
+      abel
 
 end Four
 

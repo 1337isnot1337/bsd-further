@@ -471,8 +471,6 @@ private def read (β : ℝ) (y : Profile I × Profile I) :=
 
 private theorem penalty_continuous (β : ℝ)
     : Continuous (fun x : GVal × ℝ => x.1.penalty β x.2) := by
-  have hr : Continuous (GVal.r : GVal → GBin) :=
-    (continuous_of_discreteTopology (f := realM)).comp continuous_snd
   unfold GVal.penalty GVal.q GVal.cash
   fun_prop
 

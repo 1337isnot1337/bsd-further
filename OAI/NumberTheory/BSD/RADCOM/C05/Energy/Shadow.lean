@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Charges
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Indic
+import OAI.NumberTheory.Amortize
 
 @[expose] public section
 noncomputable section
@@ -160,14 +161,11 @@ private lemma opt_spec :
   rw [h.obj_zero, sub_zero] at hg
   change size p ^ 2 / 2 ≤ d.s at hg
   have hs (y : F L) (hy : d.FinReg y) : d.fd y ≤ pair p y := by
-    by_contra! hbad
-    let t := (d.s + 1) / (d.fd y - pair p y)
-    have hpos := sub_pos.mpr hbad
-    have ht0 : 0 ≤ t := div_nonneg (add_nonneg h.s_nonneg zero_le_one) hpos.le
-    have he : t * (d.fd y - pair p y) = d.s + 1 := div_mul_cancel₀ _ hpos.ne'
-    have ha := h.gap_limit hx ht hp (hy.dil t)
-    rw [dist_sq_eq, pair_dil_right ht0, obj, h.fd_dil ht0, smul_eq_mul] at ha
-    linarith only [sq_nonneg (size p), ha, he]
+    refine le_of_amortized d.s fun n _ => ?_
+    have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+    have ha := h.gap_limit hx ht hp (hy.dil n)
+    rw [dist_sq_eq, pair_dil_right hn, obj, h.fd_dil hn, smul_eq_mul] at ha
+    linarith only [sq_nonneg (size p), ha]
   have he : d.s ≤ size p ^ 2 / 2 := by
     rw [← EReal.coe_le_coe_iff, h.coe_s]
     exact energy_le_of_growth (fun y hy => (hs y hy).trans (pair_le ..))

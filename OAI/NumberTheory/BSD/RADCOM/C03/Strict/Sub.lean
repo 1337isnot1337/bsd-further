@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strict.Draft
 public import OAI.NumberTheory.BSD.RADCOM.Cat.SubTransfer
@@ -39,7 +40,6 @@ theorem exists_incl (hu : U ≤ X.full) : ∃ f, R.Incl X U f := by
   obtain ⟨d,_⟩ := R.J.exists_normal_subData
   obtain ⟨f,t,_,m,e⟩ := d.exists_incl hu
   let j := (R.eta.ob X).incl (R.eta.cut U)
-  have tj : j.tgt = R.eta.ob X := tgt_incl ..
   have mj : j.Mono := mono_incl ..
 
   have a : (R.eta.arr f).im = j.im := by
@@ -125,7 +125,6 @@ theorem exists_proj [Std W] (hu : U ≤ X.full) : ∃ f, R.Proj X U f := by
   obtain ⟨d,_⟩ := R.J.exists_normal_quotData
   obtain ⟨f,t,_,e,g⟩ := d.exists_proj hu
   let p := (R.eta.ob X).proj (R.eta.cut U)
-  have tp : p.src = R.eta.ob X := src_proj ..
   have a : p.ker = (R.eta.arr f).ker := by
     rwₒ [← Map.cut_ker,g]
     exact ker_proj (by wt)

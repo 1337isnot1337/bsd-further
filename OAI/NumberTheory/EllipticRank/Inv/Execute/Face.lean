@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Execute.Proceeds
@@ -85,7 +86,11 @@ theorem Wallet.Sound.batch {w : P.Wallet} (hw : Sound E w)
       Finset.sum_add_distrib,← Finset.sum_div]
   rw [← fee,← Finset.sum_add_distrib]
   refine Finset.sum_le_sum (fun j _ => ?_)
-  pay [(d j).src.vol_nonneg] unfold [Wallet.face,bid]
+  have c : 0 < 1 + P.s.disc := by pay
+  have n : 0 ≤ P.s.fee (d j).src.vol * P.s.disc := by pay [(d j).src.vol_nonneg]
+  unfold Wallet.face bid
+  rw [div_add' _ _ _ c.ne', div_le_div_iff_of_pos_right c]
+  linarith only [n]
 
 namespace Seal
 variable {s : Seal W B} {x : State W}
@@ -106,7 +111,9 @@ theorem Near.collect (n : s.Near x) (gap : s.base.w.Gap 0 x.w)
   change y.pot ≤ x.pot - (b.on a).claim x.w + b.coupons.size / _ at pot
   have low := s.minimum (x := y) (by rwa [e])
   have nn : 0 ≤ a.slots.total toll := Lot.bill_nn _
-  pay [b.recover x.sound a (free.available n f) few,pot,low,size,le,nn] unfold [State.equity]
+  have t : b.coupons.size / (P.s.T : ℝ) ^ 300 ≤ 1 := by pay [size]
+  unfold State.equity at le
+  linarith only [b.recover x.sound a (free.available n f) few, pot, low, t, le, nn]
 
 end Seal
 end OAI.NumberTheory.EllipticRank.Inv.Palette

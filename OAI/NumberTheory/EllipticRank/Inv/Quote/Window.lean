@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Inv.Quote.Pre
 public import OAI.NumberTheory.EllipticRank.Inv.Quote.Smooth
+public import OAI.NumberTheory.EllipticRank.Inv.API.Dot
 
 @[expose] public section
 noncomputable section
@@ -25,23 +27,21 @@ theorem gen_card (B : P.Book) (v : Option P.K.V) : Fintype.card (B.Gen v) ≤ P.
 def scene (b : Multiset (B.Gen v)) : P.Question v :=
   Block.pi fun i => ((SlotList.ofBag b).slot i).val
 
-/-- Juxtaposition class (additive). -/
-def pile : Multiset (B.Gen v) →+ Pile P.C.tokens.Sym (P.K.ports v) where
-  toFun b := (b.map fun a => a.val.pile).sum
-  map_zero' := by simp
-  map_add' := by simp
+/-- Juxtaposition class (additive): the sum of the classes of the atoms in the bag. -/
+def pile : Multiset (B.Gen v) →+ Pile P.C.tokens.Sym (P.K.ports v) :=
+  dot fun a => a.val.pile
 
 theorem scene_pile (b : Multiset (B.Gen v)) :
     (scene b).pile = pile b := by
   rw [scene,Block.pi_pile]
-  exact ((SlotList.ofBag b).total_bag (·.val.pile)).trans
+  exact (dot_bag _ (SlotList.ofBag b)).symm.trans
     (congrArg pile (SlotList.bag_ofBag b))
 
-@[simp] theorem pile_singleton (a : B.Gen v) : pile {a} = a.val.pile := by simp [pile]
+@[simp] theorem pile_singleton (a : B.Gen v) : pile {a} = a.val.pile := dot_singleton _ a
 
 theorem pile_bag (l : SlotList (B.Gen v)) :
     pile l.bag = (Block.pi fun i => (l.slot i).val).pile := by
-  rw [Block.pi_pile]; exact (l.total_bag (·.val.pile)).symm
+  rw [Block.pi_pile]; exact dot_bag _ l
 
 theorem scene_fits (b : Multiset (B.Gen v)) :
     B.Fits (scene b).slots :=

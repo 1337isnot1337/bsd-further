@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Crash.Defs
 import OAI.NumberTheory.ShaFiniteness.Flags.Push
 import OAI.NumberTheory.ShaFiniteness.Tensor.BlockIndep
-import all OAI.NumberTheory.ShaFiniteness.Edge.Tiny
+import OAI.NumberTheory.ShaFiniteness.Edge.Tiny
 
 /-!
 # Push, add and interpolate thermal bounds
@@ -70,15 +70,7 @@ lemma eventually_of_capped {x y : X} (hx : Capped x) (hy : Capped y)
     ∀ᶠ w in 𝓝 (0:ℝ), 0 ≤ w → Bnd (dil w x) (dil w y) r (d * w^2) := by
   obtain ⟨_,h⟩ := exists_capped hn hr hx hy
   obtain ⟨_,k⟩ := exists_capped hn hr hy hx
-  have : (displ x y).real Set.univ = 1 := (displ_mass x y).trans hn
-  have : IsProbabilityMeasure (displ x y) := ⟨by simpa using congrArg ENNReal.ofReal this⟩
-  have hz : ∫ t, t ∂displ x y = 0 := by rw [displ_mean, hl, sub_self]
-  rw [← displ_second (bt_tight _) (bt_tight _)] at hd
-  have ht : Tendsto (r⁻¹ * ·) (𝓝 (0:ℝ)) (𝓝 0) := by
-    simpa using (continuousAt_id (x := (0:ℝ))).tendsto.const_mul r⁻¹
-  filter_upwards [ht.eventually (tiny (h.interior k) hz hd)] with w hw hw'
-  refine ⟨hr, moment_dil hw' ?_⟩
-  rwa [show d * w^2 / r = (r*d) * (r⁻¹*w)^2 by field_simp]
+  exact h.eventually_of_dist_sq_lt k hn hl hr hd
 
 variable {L M : Type*} [RankLat L] [RankLat M] {x y : F L}
 

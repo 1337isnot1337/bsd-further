@@ -22,32 +22,27 @@ theorem le_gather {I J : NSA.Obj} (h : HFinite I) (F : I ⟶ᵢ HFinset J) (i : 
 namespace Market
 variable {I : NSA.Obj.{0}} [o.q.Small I]
 
-/-- Coverage of an `o`-small family: use home boards for legal choice,
-then valid union. -/
-theorem Valid.covers (F : I ⟶ᵢ regions s)
-    (p : ∀ i, ∃ D, M.Valid o D ∧ F i ⊆ D.area) :
+/-- A legal family of regions indexed by an `o`-small type has a common valid
+cover if each region has a valid cover. Take the union of their home boards. -/
+theorem Valid.covers (F : I → Region s)
+    (p : ∀ i, ∃ D, M.Valid o D ∧ F i ⊆ D.area) (legalF : Legal F := by legal) :
     ∃ D, M.Valid o D ∧ ∀ i, F i ⊆ D.area := by
-  let t := opack fun i => Region.home (F i)
-  have v (i) : M.Valid o (t i) ∧ F i ⊆ Board.area (t i) := by
-    unfold t
-    rw [opack_apply (by legal)]
-    obtain ⟨_,d,h⟩ := p i
-    exact Region.spec d h
-  exact ⟨_,Valid.joinAll t (fun i => (v i).1),
-    fun i _ h => Board.area_mono (le_gather (o.q.small_hFinite I) t i) ((v i).2 h)⟩
+  obtain ⟨homes, eq⟩ := Legal.internal (show Legal (fun i => (F i).home) by legal)
+  have cover (i) : M.Valid o (homes i) ∧ F i ⊆ Board.area (homes i) := by
+    rw [← congrFun eq i]
+    obtain ⟨_, v, h⟩ := p i
+    exact Region.spec v h
+  refine ⟨_, Valid.joinAll homes (fun i => (cover i).1), ?_⟩
+  intro i x hx
+  exact Board.area_mono (le_gather (o.q.small_hFinite I) homes i) ((cover i).2 hx)
 
 variable (z : I ⟶ᵢ exprs a)
 
 theorem Live.covers (p : ∀ i, M.Live o (z i)) :
     ∃ D, M.Valid o D ∧ ∀ i, Expr.On (z i) D.area := by
-  obtain ⟨D,v,h⟩ := Valid.covers (opack fun i => Expr.footprint (z i)) (by
-    intro i
-    rw [opack_apply (by legal)]
-    simpa only [Expr.footprint_sub] using (p i).cover)
-  refine ⟨D,v,fun i => ?_⟩
-  specialize h i
-  rw [opack_apply (by legal),Expr.footprint_sub] at h
-  exact h
+  simp_rw [← Expr.footprint_sub]
+  exact Valid.covers (fun i => Expr.footprint (z i)) fun i => by
+    simpa only [Expr.footprint_sub] using (p i).cover
 
 theorem Live.sum (t) (p : ∀ i, M.Live o (z i)) : M.Live o (Expr.sum t z) := by
   have := o.small I
@@ -62,11 +57,6 @@ theorem Silent.sum (t) (live : ∀ i, M.Live o (z i)) (hr : B.sense r) (md : G.M
 theorem Silent.joinAll (F : I ⟶ᵢ HFinset (claims s))
     (live : ∀ i, ∃ D, M.Valid o D ∧ Guard.On (F i) D.area)
     (p : ∀ i, M.Silent o (F i)) : M.Silent o (gather F) := by
-  obtain ⟨D,v,h⟩ := Valid.covers (opack fun i => Guard.footprint (F i)) (by
-    intro i
-    rw [opack_apply (by legal)]
-    simpa only [Guard.footprint_sub] using live i)
-  refine ⟨D,v,.joinAll v.ok F (fun i => (p i).knows v ?_)⟩
-  specialize h i
-  rw [opack_apply (by legal),Guard.footprint_sub] at h
-  exact h
+  simp_rw [← Guard.footprint_sub] at live
+  obtain ⟨D, v, h⟩ := Valid.covers (fun i => Guard.footprint (F i)) live
+  exact ⟨D, v, .joinAll v.ok F fun i => (p i).knows v (Guard.footprint_sub.mp (h i))⟩

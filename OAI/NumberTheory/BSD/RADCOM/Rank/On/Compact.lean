@@ -19,11 +19,8 @@ theorem tendsto_rank_iSup
     : Tendsto (fun i => r (f i)) atTop (𝓝 (r (⨆ i, f i))) := by
   have t :=
     h.tendsto_of_lub hf (h.iSup_mem hf) mono (h.lub (range_nonempty _) (range_subset_iff.mpr hf))
-  have e : r (⨆ i, f i) - 0 = r (⨆ i, f i) := sub_zero _
-  rw [← e]
-  apply (t.const_sub (r (⨆ i, f i))).congr
-  intro i
-  rw [rankDist, inf_eq_left.mpr (h.le_iSup hf i), sup_eq_right.mpr (h.le_iSup hf i), sub_sub_cancel]
+  have dist_eq (i) := rankDist_of_le r (h.le_iSup hf i)
+  simpa only [dist_eq, sub_sub_cancel, sub_zero] using t.const_sub (r (⨆ i, f i))
 
 theorem tendsto_rank_iInf
     {ι : Type*} [Preorder ι] [Nonempty ι] {f : ι → L} (hf : ∀ i, f i ∈ Icc a b) (anti : Antitone f)

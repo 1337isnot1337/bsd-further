@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.MW.Tango.Burst
+import OAI.NumberTheory.Amortize
 
 @[expose] public section
 noncomputable section
@@ -290,14 +291,11 @@ lemma slope_blend (fx : M.Live W x) (fy : M.Live W y) (fu : M.Live W u)
       (1-t)*M.slope W x L z J + t*M.slope W y L z J := by
   have one (w : ι → ℝ) (hw : Admits M.R w) :
       M.slope W u L w J ≤ (1-t)*M.slope W x L w J + t*M.slope W y L w J := by
-    by_contra! fail
-    have pos := sub_pos.mpr fail
-    obtain ⟨n,hn⟩ := exists_lt_nsmul pos ((1-t)*M.spot W x + t*M.spot W y - M.spot W u)
-    rw [nsmul_eq_mul] at hn
+    refine le_of_amortized ((1 - t) * M.spot W x + t * M.spot W y - M.spot W u) fun n _ => ?_
     have nw := hw.smul (natCast_mem M.R n)
     have cv := spot_blend (px.add fx nw) (py.add fy nw) hb
     rw [pu.quad fu hw,px.quad fx hw,py.quad fy hw] at cv
-    cash only [cv,hn]
+    cash only [cv]
   refine le_antisymm (one z hz) ?_
   have h := one _ hz.neg
   rw [pu.neg fu hz,px.neg fx hz,py.neg fy hz] at h

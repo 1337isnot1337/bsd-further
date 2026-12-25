@@ -145,25 +145,11 @@ variable (z) in
 theorem squeeze (hs : s.Good gS) (thin : s.ell ≺ 1) {v}
     (va : s.a ≤ v) (vb : v ≤ s.b) :
     rr v⁻¹ * rr s.mu / rr s.nu =ₐ[2] 1 := by
-  -- squeeze as in MW/Stage/Belt
   obtain ⟨vm,mm,nm,pos⟩ :
       (Z).G.Mod v⁻¹ ∧ (Z).G.Mod s.mu ∧ (Z).G.Mod s.nu ∧ ¬(Z).G.Tiny s.nu := by trop
   rw [← Scale.res_mul vm mm, ← Scale.res_div (vm.mul mm) nm pos, ← div_eq_inv_mul]
   apply via
-  have a := s.a_pos
-  have l := s.nu_bounds
-  have n := s.nu_pos
-  have m := s.mu_pos
-  have eq : (s.mu / s.a - s.mu / s.b) / s.nu = s.ell := by
-    apply (div_eq_iff n.ne').mpr
-    rw [Slot.mu,Slot.nu]
-    ring
-  have bd : |s.mu / v / s.nu - 1| ≤ s.ell := by
-    have av : s.mu / v ≤ s.mu / s.a := div_le_div_of_nonneg_left m.le a va
-    have bv : s.mu / s.b ≤ s.mu / v := div_le_div_of_nonneg_left m.le (a.trans_le va) vb
-    rw [←eq,← div_self n.ne', ←sub_div, abs_div, abs_of_pos n]
-    refine div_le_div_of_nonneg_right ?_ n.le
-    cash only [av,bv,l]
+  have bd := s.mu_div_div_nu_sub_one_le va vb
   trop -triggers only [bd,thin]
 
 

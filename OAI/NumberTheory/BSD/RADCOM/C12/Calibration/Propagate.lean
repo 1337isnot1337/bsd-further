@@ -145,7 +145,6 @@ private lemma propagate (hS : S.Bounds A B)
     (by positivity)).trans (le_of_eq ?_)
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   simp only [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  have := norm_pos_iff.mpr hv
   field_simp
 
 private lemma initial (hS : S.Bounds A B) (τ : Setting Z) (w : I → ℝ) :

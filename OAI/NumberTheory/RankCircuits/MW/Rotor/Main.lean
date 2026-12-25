@@ -98,8 +98,11 @@ variable (R)
 
 /-- One-axis flag BG, for standard finite charge arrays.
 See also `Rotor.brokers` for the other direction. -/
-theorem bg : R.BG := by
-  intro I _ x u c z w r t m n F P a cap T places
+theorem bg {I : Type} [Fintype I] (x : C.Loop) {u : C.Line} {c : ℝˢ}
+    {z : I → Ink} {w r : I → C.G.R} {t : I → I → C.G.R} {m n : C.G.R}
+    {F P : I → S.V.Flag} (a : C.Works u) (cap : R.Cap c) (T : R.Table z w r t m n)
+    (places : ∀ i, R.Places x c u (z i) (F i) (P i)) :
+    ∃ X e, R.Receipt x w r t m n c u F P X e := by
   let g := C.play S.s u
   let f i := flash S x (z i)
   apply Stock.winner (Y:=fun i => g.symm.move ((f i).symm.move (P i)))

@@ -124,16 +124,12 @@ theorem dist_chord_le (a b c d : X) (t : I)
 
 theorem chord_convexComb (a b : X) (r s t : I)
     : chord a b (Set.Icc.convexComb r s t) = chord (chord a b r) (chord a b s) t := by
-  symm
-  apply eq_chord
-  · have h := dist_chord_le (chord a b r) (chord a b s) a a t
-    rw [chord_same, dist_chord_left, dist_chord_left] at h
-    rw [Set.Icc.coe_convexComb]
-    linear_combination h
-  · have h := dist_chord_le (chord a b r) (chord a b s) b b t
-    rw [chord_same, dist_chord_right, dist_chord_right] at h
-    rw [Set.Icc.coe_convexComb]
-    linear_combination h
+  -- At the interpolated time the three squared terms in the comparison bound cancel.
+  apply dist_le_zero.mp
+  refine le_of_sq_le_sq ((cn _ _ _ _).trans ?_) le_rfl
+  simp only [dist_chord_time, Subtype.dist_eq, Real.dist_eq, Set.Icc.coe_convexComb,
+    mul_pow, sq_abs]
+  exact le_of_eq (by ring)
 
 theorem chord_chord_tip (a b : X) (s t : I) : chord a (chord a b s) t = chord a b (s * t) := by
   have h := (chord_convexComb a b 0 s t).symm
@@ -147,19 +143,15 @@ theorem tendsto_chord
     {α : Type*} {l : Filter α} {f g : α → X} {r : α → I}
     (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b)) (hr : Tendsto r l (𝓝 t))
     : Tendsto (fun i => chord (f i) (g i) (r i)) l (𝓝 (chord a b t)) := by
-  rw [tendsto_iff_dist_tendsto_zero]
-  have h : Tendsto
-      (fun i => ((1 - (r i : ℝ)) * dist (f i) a + r i * dist (g i) b) + dist (r i) t * dist a b)
-      l (𝓝 0) := by
-    have hr' := (continuous_subtype_val.tendsto t).comp hr
-    simpa using
-      (((tendsto_const_nhds (x := (1 : ℝ))).sub hr').mul (tendsto_iff_dist_tendsto_zero.mp hf)
-          |>.add (hr'.mul (tendsto_iff_dist_tendsto_zero.mp hg))).add
-        ((tendsto_iff_dist_tendsto_zero.mp hr).mul_const (dist a b))
-  refine squeeze_zero (fun _ => dist_nonneg) ?_ h
-  intro i
-  exact (dist_triangle _ (chord a b (r i)) _).trans
-    (add_le_add (dist_chord_le _ _ _ _ _) (dist_chord_time a b (r i) t).le)
+  -- First vary the endpoints at fixed time, then vary the time on each chord.
+  have fixed : Tendsto (fun i => chord (f i) (g i) t) l (𝓝 (chord a b t)) := by
+    rw [tendsto_iff_dist_tendsto_zero]
+    refine squeeze_zero (fun _ => dist_nonneg) (fun _ => dist_chord_le ..) ?_
+    simpa using ((tendsto_iff_dist_tendsto_zero.mp hf).const_mul (1 - (t : ℝ))).add
+      ((tendsto_iff_dist_tendsto_zero.mp hg).const_mul (t : ℝ))
+  apply fixed.congr_dist
+  simp only [dist_chord_time]
+  simpa using ((tendsto_const_nhds (x := t)).dist hr).mul (hf.dist hg)
 
 @[fun_prop]
 theorem continuous_chord
@@ -281,20 +273,18 @@ theorem quad_dist (s : Set X) (z : X) : Quad s (fun a => dist z a ^ 2) := fun a 
 theorem Quad.variance
     (hf : Quad s f) (hs : Geoconvex s) (ha : a ∈ s) (h : IsMinOn f s a) (hb : b ∈ s)
     : f a + dist a b ^ 2 ≤ f b := by
-  suffices f a + (1 - 0) * dist a b ^ 2 ≤ f b by simpa using this
-  refine le_of_tendsto
-    (show Tendsto
-        (fun t : ℝ => f a + (1 - t) * dist a b ^ 2)
-        (𝓝[>] 0) (𝓝 (f a + (1 - 0) * dist a b ^ 2)) from
-      (Continuous.continuousWithinAt (by fun_prop)))
-    ?_
-  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
-    (Iic_mem_nhds (show (0:ℝ) < 1 from zero_lt_one))] with t ht ht'
-  let t' : I := ⟨t, (show 0 < t from ht).le, ht'⟩
-  have hh := (h (hs ha hb t')).trans (hf ha hb t')
-  apply le_of_mul_le_mul_left _ (show 0 < t from ht)
-  dsimp [t'] at hh
-  linear_combination hh
+  -- Cancel the positive chord parameter before taking the limit at zero.
+  have : NeBot (𝓝[>] (0 : I)) := nhdsGT_neBot_of_exists_gt ⟨1, zero_lt_one⟩
+  have ht : Tendsto (fun t : I => (t : ℝ)) (𝓝[>] 0) (𝓝 0) :=
+    continuous_subtype_val.continuousWithinAt
+  have hsub := (tendsto_const_nhds (x := (1 : ℝ))).sub ht
+  have bound := (hsub.mul_const (dist a b ^ 2)).const_add (f a)
+  rw [sub_zero, one_mul] at bound
+  refine le_of_tendsto bound ?_
+  filter_upwards [self_mem_nhdsWithin] with t htpos
+  have hmin := (h (hs ha hb t)).trans (hf ha hb t)
+  apply le_of_mul_le_mul_left _ (show 0 < (t : ℝ) from htpos)
+  linear_combination hmin
 
 theorem Quad.exists_min
     (hf : Quad s f) (hs : Geoconvex s) (hc : IsComplete s) (hne : s.Nonempty)
@@ -302,28 +292,27 @@ theorem Quad.exists_min
     : ∃ a ∈ s, IsMinOn f s a := by
   let l := sInf (f '' s)
   have hl {x} (hx : x ∈ s) : l ≤ f x := csInf_le hb ⟨x, hx, rfl⟩
-  obtain ⟨r, -, hr, hr'⟩ := exists_seq_tendsto_sInf (hne.image f) hb
-  choose x hx heq using hr'
-  have hx' : Tendsto (fun n => f (x n)) atTop (𝓝 l) := by simpa only [heq]
-  have hcau : CauchySeq x := by
-    refine Metric.cauchySeq_iff.mpr ?_
-    intro ε hε
-    obtain ⟨N, hN⟩ :=
-      eventually_atTop.mp (hx'.eventually (gt_mem_nhds (show l < l + ε ^ 2 / 4 from
-        lt_add_of_pos_right _ (by positivity))))
-    change ∀ n ≥ N, f (x n) < _ at hN
-    refine ⟨N, fun m hm n hn => lt_of_pow_lt_pow_left₀ 2 hε.le ?_⟩
-    have h := (hl (hs (hx m) (hx n) halfTime)).trans (hf (hx m) (hx n) halfTime)
+  -- Approach the infimum through the sublevel sets in s.
+  let F := 𝓟 s ⊓ comap f (𝓝 l)
+  have : F.NeBot := by
+    unfold F
+    rw [neBot_inf_comap_iff_map, map_principal, inf_comm]
+    exact (isGLB_csInf (hne.image f) hb).nhdsWithin_neBot (hne.image f)
+  have sublevel {r : ℝ} (hr : l < r) : {x ∈ s | f x ≤ r} ∈ F :=
+    inter_mem_inf (mem_principal_self s) (preimage_mem_comap (m := f) (Iic_mem_nhds hr))
+  -- The midpoint bound makes each sufficiently low sublevel set small.
+  have hcau : Cauchy F := by
+    refine Metric.cauchy_iff.mpr ⟨inferInstance, fun ε hε => ?_⟩
+    have hr : l < l + ε ^ 2 / 8 := lt_add_of_pos_right _ (by positivity)
+    refine ⟨_, sublevel hr, fun x hx y hy => lt_of_pow_lt_pow_left₀ 2 hε.le ?_⟩
+    have h := (hl (hs hx.1 hy.1 halfTime)).trans (hf hx.1 hy.1 halfTime)
     rw [coe_halfTime] at h
-    linarith only [h, hN m hm, hN n hn]
-  obtain ⟨a, ha, hxa⟩ :=
-    hc _ hcau (le_principal_iff.mpr (show ∀ᶠ n in atTop, x n ∈ s from Eventually.of_forall hx))
-  have ha' : f a ≤ l := by
-    refine le_of_forall_gt_imp_ge_of_dense fun b hb => ?_
-    refine ((hclosed b).mem_of_tendsto (show Tendsto x atTop (𝓝 a) from hxa) ?_).2
-    filter_upwards [hx'.eventually (ge_mem_nhds hb)] with n hn
-    exact ⟨hx n, hn⟩
-  exact ⟨a, ha, isMinOn_iff.mpr fun y hy => ha'.trans (hl hy)⟩
+    linarith only [h, hx.2, hy.2, sq_pos_of_pos hε]
+  obtain ⟨a, ha, hlim⟩ := hc F hcau inf_le_left
+  refine ⟨a, ha, isMinOn_iff.mpr fun y hy => ?_⟩
+  refine le_of_forall_gt_imp_ge_of_dense fun r hr => ?_
+  have hmem := sublevel ((hl hy).trans_lt hr)
+  exact ((hclosed r).mem_of_tendsto (tendsto_id'.mpr hlim) hmem).2
 
 theorem Quad.unique
     (hf : Quad s f) (hs : Geoconvex s) (ha : a ∈ s) (h : IsMinOn f s a) (hb : b ∈ s)

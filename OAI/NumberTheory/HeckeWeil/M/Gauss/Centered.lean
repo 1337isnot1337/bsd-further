@@ -77,31 +77,23 @@ lemma tilted_mgf (P : Measure Ω) (X Y : Ω → ℝ) (t v : ℝ) :
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, exp_add]
   ring
 
-private lemma combo_pos (hx : Centered P X) (hy : Centered P Y) (t v : ℝ) :
-    0 < mgf (t • X + v • Y) P 1 := by
-  have := hx.gaussian.isProbabilityMeasure
-  have hm := hx.gaussian.aemeasurable
-  have hn := hy.gaussian.aemeasurable
-  rw [mgf_pos_iff]
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul]
-  apply ((hx.exp_int (2 * t)).add (hy.exp_int (2 * v))).mono' (by fun_prop)
-  filter_upwards with ω
-  simp only [Pi.add_apply]
-  rw [norm_of_nonneg (exp_pos _).le, mul_assoc, mul_assoc]
-  rcases le_total (t * X ω) (v * Y ω) with h | h
-  · exact le_add_of_nonneg_of_le (exp_pos _).le (exp_le_exp.mpr (by linarith))
-  · exact le_add_of_le_of_nonneg (exp_le_exp.mpr (by linarith)) (exp_pos _).le
+/-- The second moment of the exponential is the MGF at twice the parameter. -/
+private lemma Centered.exp_memLp_two (h : Centered P X) (t : ℝ) :
+    MemLp (fun ω => exp (t * X ω)) 2 P := by
+  rw [memLp_two_iff_integrable_sq (h.exp_int t).aestronglyMeasurable]
+  simpa only [two_mul, add_mul, exp_add, sq] using h.exp_int (2 * t)
 
 /-- Analytic in s: use MGF analyticity for Y under tilt by tX. -/
 private lemma mgf_on_line (hx : Centered P X) (hy : Centered P Y) (t : ℝ) :
     AnalyticOnNhd ℝ (fun s : ℝ => mgf (X + s • Y) P t) univ := by
   have := hx.gaussian.isProbabilityMeasure
   let Q := P.tilted fun ω => t * X ω
-  have : IsProbabilityMeasure Q := isProbabilityMeasure_tilted (hx.exp_int _)
-  have d : 0 < mgf X P t := by rw [hx.mgf_eq]; exact exp_pos _
+  -- Under the tilt, exponential integrability follows by Cauchy-Schwarz.
   have hu : integrableExpSet Y Q = univ := by
-    exact eq_univ_of_forall fun v => mgf_pos_iff.mp
-      ((tilted_mgf P X Y t v).symm ▸ div_pos (combo_pos hx hy ..) d)
+    refine eq_univ_of_forall fun v => ?_
+    apply (integrable_tilted_iff (hx.exp_int t) (fun ω => exp (v * Y ω))).mpr
+    exact (hx.exp_memLp_two t).integrable_mul (hy.exp_memLp_two v)
+  have d : 0 < mgf X P t := mgf_pos (hx.exp_int t)
   have e (s : ℝ) : mgf (X + s • Y) P t = mgf Y Q (t * s) * mgf X P t := by
     rw [tilted_mgf, div_mul_cancel₀ _ d.ne']
     simp only [mgf, Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul, mul_add, mul_assoc]

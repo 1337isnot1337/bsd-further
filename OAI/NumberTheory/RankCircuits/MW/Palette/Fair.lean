@@ -18,17 +18,10 @@ variable
 
 open Basin Assembly
 
-/-- Setup for interpreting marked prices and energy for a noncollapsed palette. -/
-structure Fair (B : Basin R) (s : ℝ) : Prop where
-  eq : B.rate = P.ρ * s
-  pos : 0 < s
-  bg : R.BG
-  brokers : R.Brokers
+variable {B : Basin R} {s : ℝ}
 
-namespace Fair
-variable {P} {B : Basin R} {s : ℝ} (f : P.Fair B s)
-
-def market (f : P.Fair B s) : Market ι B.Pt where
+/-- Interpret marked prices and energy at the scale set by the basin rate. -/
+def market (eq : B.rate = P.ρ * s) : Market ι B.Pt where
   R := pigment C.E
   fine := fine C.E
   seg := Basin.seg
@@ -44,19 +37,20 @@ def market (f : P.Fair B s) : Market ι B.Pt where
     exact ⟨Z, k, cool r c, q, a⟩
   energy_nn := by
     rintro L X J ⟨e, _, h⟩
-    exact nonneg_of_mul_nonneg_right ((HasSt.zero.le h).mpr (.of_le (R.energy_nn ..))) f.pos
-  bg _ v := doublet f.bg f.eq v
+    exact nonneg_of_mul_nonneg_right ((HasSt.zero.le h).mpr (.of_le (R.energy_nn ..)))
+      (P.scale_pos eq).2
+  bg _ v := doublet eq v
 
-theorem post
+theorem post (eq : B.rate = P.ρ * s)
     {X : B.Pt} (g : P.Reg X)
     {L : Pole ι} {J}
     (p : Capped (R.pulse (P.loop L) false X.flag) (s * J)) (n : NearLower (P.Energy s L) X J)
-    : f.market.Post X L J where
+    : (P.market eq).Post X L J where
   reg := g
-  pos := nonneg_of_mul_nonneg_right (p.down (.of_le (R.energy_nn ..))).nonneg f.pos
+  pos := nonneg_of_mul_nonneg_right (p.down (.of_le (R.energy_nn ..))).nonneg (P.scale_pos eq).2
   near := n
   koszul W z h v a price := by
-    obtain ⟨h₁, h₂, u, w, k⟩ := split f.brokers v a g price p
+    obtain ⟨h₁, h₂, u, w, k⟩ := split v a g price p
     refine ⟨h₁, h₂, u, w, (mul_le_mul_iff_right₀ B.pos).mp (k.trans_eq ?_)⟩
-    rw [f.eq]
+    rw [eq]
     ring

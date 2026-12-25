@@ -128,7 +128,7 @@ lemma stretch_bound (A : Menu K S) (Y : Menu K S') (b : ℝ)
   have mem (j) (y) (hy : y ∈ Y) : Obj.map (f j) y ∈ W :=
     (Menu.mem_sup' _).mpr ⟨j,Finset.mem_univ _,Menu.mem_map.mpr ⟨y,hy,rfl⟩⟩
   let M := p.pay W
-  apply Tropical.le_of_amortized M
+  apply le_of_amortized M
   intro k hk
   -- Z = cheap k-bundles
   let Z : Menu K S := ⟨{x | x ∈ W^k ∧ p x ≤ k*b+M}, ((W^k).finite).subset
