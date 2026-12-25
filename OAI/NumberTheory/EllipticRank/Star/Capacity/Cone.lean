@@ -100,6 +100,7 @@ lemma top_split (h : Split x y z) (hy : o.Top y a) (hz : o.Top z b) :
   exact (p.triangle g).trans (add_le_add (mul_le_mul_of_nonneg_left (hy hc ry) p.hp.le)
     (mul_le_mul_of_nonneg_left (hz hc rz) p.hp.le))
 
+/-- Some factor `c` sends every upper bound `a` for `y` to an upper bound `c * a` for `x * y`. -/
 private def Bounded (x : Obj ℚ T) : Prop := ∃ c : ℝ, ∀ {y a}, o.Top y a → o.Top (x * y) (c * a)
 
 private lemma bounded_res (h : (1 : Obj ℚ T).Res x) : o.Bounded x :=
@@ -114,21 +115,20 @@ private lemma bounded_split (h : Split x y z) (hy : o.Bounded y) (hz : o.Bounded
   exact o.top_split (h.mul _) (ha g) (hb g)
 
 private lemma bounded (x : Obj ℚ T) : o.Bounded x := by
-  obtain ⟨@⟨X, fin, L, t⟩, rfl⟩ := x.exists_rep
-  let := Fintype.ofFinite X
-  change o.Bounded (lot L t)
-  rw [← Finset.univ_sum_single t]
-  induction (Finset.univ : Finset X) using Finset.induction_on with
-  | empty =>
-    rw [Finset.sum_empty, show lot L 0 = 0 from Raw.obj_zero.mpr rfl]
-    exact o.bounded_res (.zero _)
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    refine o.bounded_split (.atSum ..) (o.bounded_res (.pure one_ne_zero ?_)) ih
-    change L.Pure (Pi.single i (t i))
-    rw [show Pi.single i (t i) = fun j => (if j = i then 1 else 0) * t i by
-      funext j; by_cases e : j = i <;> simp [e]]
-    exact (Layout.pure_eq L.local_id (L.local_const L i)).mul (L.pure_const _)
+  obtain ⟨R, rfl⟩ := x.exists_rep
+  have of_pure {t : R.X → ℚ} (h : R.lay.Pure t) : o.Bounded (lot R.lay t) :=
+    o.bounded_res (.pure one_ne_zero h)
+  -- Single entries are pure, and the splitting inequality handles addition.
+  refine Pi.single_induction (fun t => o.Bounded (lot R.lay t)) R.val
+    (of_pure (R.lay.pure_const 0)) ?_ ?_
+  · intro t u ht hu
+    exact o.bounded_split (.atSum R.lay t u) ht hu
+  · intro i a
+    apply of_pure
+    have mask := Layout.pure_eq (K := ℚ) R.lay.local_id (R.lay.local_const R.lay i)
+    apply (mask.mul (R.lay.pure_const a)).congr
+    intro j
+    simp [Pi.single_apply, ite_mul]
 
 def g (x : Obj ℚ T) := sInf {a | o.Top x a}
 
@@ -151,9 +151,10 @@ lemma g_one : o.g 1 = 1 := by
 lemma g_zero : o.g 0 ≤ 0 := by
   apply o.g_le
   intro k z w _ r
-  have : Obj.map f w = 0 := of_not_not fun h => (r.ne h) (zero_mul _)
-  rw [Obj.map_eq_zero] at this
-  rw [this,p.zero,zero_mul]
+  -- The same restriction is available with zero input in the original offer.
+  have h : (Obj.map f 0 * o.w ^ k).Res (Obj.map f w) := by
+    simpa using r
+  simpa [p.zero] using o.sound k 0 w h
 
 lemma g_cheap {x : Obj ℚ S} (hx : x ≠ 0) (k : ℕ) (t) :
     o.g (Obj.map f x * o.w^k * t) ≤ p.q x * o.d^k * o.g t := by
@@ -192,9 +193,8 @@ theorem extend : ∃ r : Spot T, (∀ x, r.q (Obj.map f x) = p.q x) ∧ r.q o.w 
     by_cases h : x = 0
     · simp [h, p.zero, zero]
     refine le_antisymm (by simpa using cheap x h 0) ?_
-    rw [← one_mul (q _), ← mul_one (p.q _)]
-    nth_rw 1 [← map_one q]
-    exact hq.coeff_le (by simp only [one_mul]; exact o.g_old h)
+    simpa using hq.coeff_le (x := 1) (y := Obj.map f x) (a := p.q x) (b := 1)
+      (by simpa using o.g_old h)
   refine ⟨⟨q, hq.nonneg gn, zero, ?_, p.K, p.hp, ?_⟩, old, by simpa using cheap 1 one_ne_zero 1⟩
   · intro x y r
     exact hq.le fun _ => o.g_le (o.top_res (r.mul (.refl _)) (o.g_top _))
