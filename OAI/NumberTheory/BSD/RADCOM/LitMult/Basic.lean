@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
+import OAI.NumberTheory.SumRel
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -274,14 +275,8 @@ lemma pow (hs : Adm A s) (n : ℕ) : Adm (n • A) (s^n) :=
 lemma prod {ι : Type*} {s : Finset ι} {f : ι → LitMult E}
     {A : ι → HMat ℕ}
     (h : ∀ i ∈ s, Adm (A i) (f i)) :
-    Adm (∑ i ∈ s, A i) (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using (one (E := E))
-  | insert b s hb ih =>
-    rw [Finset.sum_insert hb, Finset.prod_insert hb]
-    rw [Finset.forall_mem_insert] at h
-    exact h.1.mul (ih h.2)
+    Adm (∑ i ∈ s, A i) (∏ i ∈ s, f i) :=
+  prod_sum_rel (R := fun f A => Adm A f) one .mul h
 
 end Adm
 

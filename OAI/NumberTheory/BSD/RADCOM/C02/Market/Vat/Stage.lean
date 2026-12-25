@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Burner
+import OAI.NumberTheory.SumRel
 
 /-!
 # A stage for mobile scored devices
@@ -258,12 +259,9 @@ lemma add (h : Exact θ H f m) (h' : Exact θ H g n) :
 lemma sum {I : Type} {s : Finset I} {f : I → ℝ} {m : I → Solo D U α}
     (h : ∀ i, Exact θ H (f i) (m i)) :
     Exact θ H (∑ i ∈ s, f i) (fun t b d => ∑ i ∈ s, m i t b d) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (zero (θ:=θ) (H:=H) (U:=U) (D:=D) (α:=α))
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i).add ih
+  convert sum_rel (s := s) (R := Exact θ H) zero .add fun i _ => h i using 1
+  ext t b d
+  simp only [Finset.sum_apply]
 
 lemma pull (h : Exact θ H f m) (p : β → α) :
     Exact θ H f (fun t b d => pre p (m t b d)) := by

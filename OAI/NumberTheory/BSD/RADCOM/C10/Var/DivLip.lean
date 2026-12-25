@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.DivBasic
 public import Mathlib.LinearAlgebra.Trace
 import Mathlib.Analysis.Calculus.Rademacher
+import OAI.NumberTheory.SumRel
 
 /-!
 # Passing to weak divergence from a.e. divergence in locally Lipschitz case
@@ -138,12 +139,7 @@ lemma HasDivAt.neg (h : HasDivAt F t x) : HasDivAt (fun y => -F y) (-t) x := by
 lemma HasDivAt.sum {ι : Type*} {s : Finset ι} {F : ι → E → E} {c : ι → ℝ}
     (h : ∀ i ∈ s, HasDivAt (F i) (c i) x) :
     HasDivAt (fun y => ∑ i ∈ s, F i y) (∑ i ∈ s, c i) x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact HasDivAt.const _ _
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact HasDivAt.add (h _ (by simp)) (ih fun j hj => h _ (by simp [hj]))
+  simpa only [← Finset.sum_fn] using sum_rel (R := (HasDivAt · · x)) (.const _ _) .add h
 
 end
 

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Fn
 import Mathlib.Algebra.Group.Pi.Units
+import OAI.NumberTheory.SumRel
 
 /-!
 # Lines
@@ -126,14 +127,8 @@ lemma pow_mem (hs : s ∈ L.sects) (n : ℕ) : s ^ n ∈ (n • L).sects := by
   rw [map_pow,map_pow,hs t,mul_pow,nsmul_act,Units.val_pow_eq_pow_val]
 
 lemma prod_mem {ι : Type*} (S : Finset ι) (L : ι → Line X) {s : ι → X.Fn}
-    (h : ∀ i ∈ S, s i ∈ (L i).sects) : ∏ i ∈ S, s i ∈ (∑ i ∈ S, L i).sects := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.sum_empty]; exact one_mem
-  | @insert i S hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact mul_mem (h _ (Finset.mem_insert_self ..))
-      (ih (fun _ hx => h _ (Finset.mem_insert_of_mem hx)))
+    (h : ∀ i ∈ S, s i ∈ (L i).sects) : ∏ i ∈ S, s i ∈ (∑ i ∈ S, L i).sects :=
+  prod_sum_rel (R := fun s (L : Line X) => s ∈ L.sects) one_mem mul_mem h
 
 lemma inv_mem_of_mul (hs : s ∈ L.sects) (e : s * p = 1) :
     p ∈ (-L).sects := by

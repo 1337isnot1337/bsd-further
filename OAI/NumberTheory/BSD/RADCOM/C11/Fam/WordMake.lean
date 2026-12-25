@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordOps
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.WordEnd
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Hull
 import OAI.NumberTheory.BSD.RADCOM.Cat.Conjugate
+import OAI.NumberTheory.SumRel
 
 /-!
 # Construct word operators from actor data
@@ -60,13 +61,8 @@ def base (t : I × Fin 2 → Γ) : r.op.aff.Fn :=
 
 private theorem line_prod {X : Space KB} {L : I → Line X} {a : I → X.Fn}
     (h : ∀ i, (L i).Frame (a i)) :
-    (∑ i, L i).Frame (∏ i, a i) := by
-  classical
-  induction (Finset.univ : Finset I) using Finset.induction with
-  | empty => rw [Finset.sum_empty, Finset.prod_empty]; exact .one
-  | insert _ _ hn ih =>
-    rw [Finset.sum_insert hn, Finset.prod_insert hn]
-    exact (h _).mul ih
+    (∑ i, L i).Frame (∏ i, a i) :=
+  prod_sum_rel (R := fun a (L : Line X) => L.Frame a) .one .mul fun i _ => h i
 
 theorem base_spec (t : I × Fin 2 → Γ) :
     r.op.LFrame (torLine t) (r.base t) := by

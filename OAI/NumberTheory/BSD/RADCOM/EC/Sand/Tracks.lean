@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Maps
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pull
 public import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Theta
+import OAI.NumberTheory.SumRel
 
 /-!
 # Widths on boxes
@@ -48,13 +49,8 @@ lemma add (h : Tracks L w) (k : Tracks M u) : Tracks (L+M) (w+u) where
 
 lemma sum {I : Type*} {s : Finset I} {L : I → Line (Box E ι)} {w : I → HMat ι}
     (h : ∀ i ∈ s, Tracks (L i) (w i)) :
-    Tracks (∑ i ∈ s, L i) (∑ i ∈ s, w i) := by
-  induction s using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty]; exact zero
-  | cons i s hi ih =>
-    rw [Finset.forall_mem_cons] at h
-    rw [Finset.sum_cons, Finset.sum_cons]
-    exact h.1.add (ih h.2)
+    Tracks (∑ i ∈ s, L i) (∑ i ∈ s, w i) :=
+  sum_rel zero .add h
 
 lemma nsmul (h : Tracks L w) (n : ℕ) : Tracks (n • L) (n • w) := by
   induction n with

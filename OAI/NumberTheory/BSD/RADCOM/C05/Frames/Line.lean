@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.LineCore
 public import Mathlib.Analysis.Real.Sqrt
+import OAI.NumberTheory.SumRel
 
 /-!
 # Real sequence API
@@ -279,12 +280,6 @@ theorem sum_much (h : ∀ i ∈ s, x i ≺ 1) : (∑ i ∈ s, x i) ≺ 1 :=
 
 theorem sum_ale (h : ∀ i ∈ s, x i ≤ᵢ y i) :
     (∑ i ∈ s, x i) ≤ᵢ ∑ i ∈ s, y i :=
-  by
-    classical
-    induction s using Finset.induction_on with
-    | empty => simp only [Finset.sum_empty]; exact .refl _
-    | @insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.sum_insert hi]
-      exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+  sum_rel (.refl _) .add h
 
 end OAI.NumberTheory.BSD.RADCOM.Frames.Line
