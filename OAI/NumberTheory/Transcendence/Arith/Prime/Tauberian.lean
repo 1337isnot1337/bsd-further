@@ -83,6 +83,24 @@ structure Data (f : ℝ → ℝ) (B : ℝ) (L : ℂ → ℂ) : Prop where
 
 variable {f : ℝ → ℝ} {B : ℝ} {L : ℂ → ℂ} (d : Data f B L)
 
+theorem integrableOn_exp_neg_mul {s : ℂ} (hs : 0 < s.re) (a : ℝ) :
+    IntegrableOn (fun t : ℝ => Complex.exp (-s * t)) (Set.Ici a) :=
+  (integrableOn_Ici_iff_integrableOn_Ioi (by finiteness)).mpr
+    (integrableOn_exp_mul_complex_Ioi (a := -s) (by simpa) a)
+
+/-- Exponential damping with positive real part is integrable against a bounded
+measurable function that vanishes on the negative half-line. -/
+theorem laplace_integrable (meas : Measurable f) (bound : ∀ t, |f t| ≤ B)
+    (neg : ∀ t, t < 0 → f t = 0) {s : ℂ} (hs : 0 < s.re) :
+    Integrable (fun t : ℝ => Complex.exp (-s * t) * f t) := by
+  apply IntegrableOn.integrable_of_forall_notMem_eq_zero (s := Set.Ici 0)
+  · exact (integrableOn_exp_neg_mul hs 0).integrable.mul_bdd (c := B)
+      (Complex.measurable_ofReal.comp meas).aestronglyMeasurable
+      (ae_of_all _ fun t => by simpa using bound t)
+  · intro t ht
+    have ht' : t < 0 := by simpa using ht
+    simp [neg t ht']
+
 def damp (f : ℝ → ℝ) (ε t : ℝ) := Complex.exp (-(ε : ℂ) * t) * f t
 
 def z (ε c y : ℝ) : ℂ := ε + 2 * Real.pi * Complex.I * (y / c : ℝ)
@@ -110,16 +128,8 @@ theorem damp_meas (ε) : Measurable (damp f ε) := by
   have := d.meas
   fun_prop
 
-theorem damp_int {ε} (h : 0 < ε) : Integrable (damp f ε) := by
-  have hi :=
-    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr h) (-1)).integrable_indicator measurableSet_Ioi
-  apply (hi.mul_const B).mono' (d.damp_meas _).aestronglyMeasurable
-  filter_upwards with t
-  by_cases ht : -1 < t
-  · simp only [Set.indicator_of_mem (Set.mem_Ioi.mpr ht)]
-    rw [damp, norm_mul, Complex.norm_exp, Complex.norm_real, Real.norm_eq_abs]
-    simpa using mul_le_mul_of_nonneg_left (d.bound t) (Real.exp_pos (-ε * t)).le
-  · simp [damp, d.neg t (by linarith), ht]
+theorem damp_int {ε} (h : 0 < ε) : Integrable (damp f ε) :=
+  laplace_integrable d.meas d.bound d.neg (s := ε) h
 
 theorem transformed {ε c : ℝ} (h : 0 < ε) (hc : c ≠ 0) (x y : ℝ)
     : 𝓕 (fun t => damp f ε (x + c * t)) y
@@ -199,61 +209,52 @@ theorem tendsto_test {c : ℝ} (hc : 0 < c) : Tendsto (test p f c) atTop (𝓝 0
       (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hc)) atBot_le_cocompact
   simpa [Function.comp_def] using (Complex.continuous_re.tendsto 0).comp this
 
-theorem int_test (c x : ℝ) : Integrable (fun t => p.K t * f (x + c * t)) := by
-  refine (p.int.mul_const B).mono'
-    (p.int.aestronglyMeasurable.mul (d.meas.comp (by fun_prop)).aestronglyMeasurable) ?_
-  filter_upwards with t
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (p.nn t)]
-  exact mul_le_mul_of_nonneg_left (d.bound _) (p.nn t)
+theorem int_test (c x : ℝ) : Integrable (fun t => p.K t * f (x + c * t)) :=
+  p.int.mul_bdd (c := B)
+    (d.meas.comp (show Measurable (fun t => x + c * t) by fun_prop)).aestronglyMeasurable
+    (ae_of_all _ fun t => by simpa using d.bound (x + c * t))
 
 /-! ### Unsmoothing -/
 
 theorem visits {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (s : ℝ) (hs : |s| = 1)
     : ∀ᶠ x in atTop, ∃ y : ℝ, |y - x| < δ ∧ s * f y < ε := by
   obtain ⟨p⟩ := kernel
-  let w (c t : ℝ) := if |c*t| < δ then ε else -B
-  have wm c : Measurable (w c) := by
-    unfold w
-    exact Measurable.ite (measurableSet_lt (by fun_prop) measurable_const) measurable_const
-      measurable_const
-  have hm c : AEStronglyMeasurable (fun t => p.K t * w c t) volume :=
-    p.int.aestronglyMeasurable.mul (wm c).aestronglyMeasurable
-  have hb c t : ‖p.K t * w c t‖ ≤ p.K t * (ε + B) := by
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (p.nn t)]
-    apply mul_le_mul_of_nonneg_left _ (p.nn t)
-    unfold w
-    rw [abs_le]
-    split <;> constructor <;> linarith [d.Bnn]
-  have ht : Tendsto (fun c => ∫ t, p.K t * w c t) (𝓝[>] (0:ℝ)) (𝓝 ((∫ t, p.K t) * ε)) := by
-    rw [← integral_mul_const]
-    apply tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall hm)
-      (Eventually.of_forall fun c => Eventually.of_forall (hb c)) (p.int.mul_const _)
-    filter_upwards with t
-    have hw : Tendsto (fun c => |c*t|) (𝓝[>] (0:ℝ)) (𝓝 0) := by
-      have tt : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-      simpa using (tt.mul_const t).abs
-    apply tendsto_const_nhds.congr'
-    filter_upwards [hw.eventually (gt_mem_nhds hδ)] with c (hc : |c*t| < δ)
-    simp only [w, ite_eq_left hc]
-  obtain ⟨c, hpos, hc⟩ :=
-    ((ht.eventually (lt_mem_nhds (mul_pos p.pos hε))).and self_mem_nhdsWithin).exists
-  have htt : Tendsto (fun x => s * test p f c x) atTop (𝓝 0) := by
-    simpa using (d.tendsto_test p hc).const_mul s
-  filter_upwards [htt.eventually (gt_mem_nhds hpos)] with x hx
+  -- The mass of a large ball, multiplied by (B + ε), exceeds B times the total mass.
+  have cover : AECover volume atTop (fun R : ℝ => Metric.ball (0 : ℝ) R) :=
+    aecover_ball tendsto_id
+  have mass := cover.integral_tendsto_of_countably_generated (p.int.mul_const (B + ε))
+  have gap : (∫ t, p.K t * B) < ∫ t, p.K t * (B + ε) := by
+    rw [integral_mul_const, integral_mul_const]
+    exact mul_lt_mul_of_pos_left (lt_add_of_pos_right B hε) p.pos
+  obtain ⟨R, hR, hmass⟩ :=
+    ((eventually_gt_atTop 0).and (mass.eventually (lt_mem_nhds gap))).exists
+  let c := δ / R
+  have hc : 0 < c := div_pos hδ hR
+  have ht := ((d.tendsto_test p hc).const_mul s).const_add (∫ t, p.K t * B)
+  rw [mul_zero, add_zero] at ht
+  filter_upwards [ht.eventually (gt_mem_nhds hmass)] with x hx
   by_contra! h
+  -- B + s * f is nonnegative everywhere and at least B + ε on the scaled ball.
+  have hi := (p.int.mul_const B).fun_add ((d.int_test p c x).const_mul s)
   apply not_le.mpr hx
-  rw [test, ← integral_const_mul]
-  apply integral_mono ((p.int.mul_const _).mono' (hm c) (Eventually.of_forall (hb c)))
-    ((d.int_test p c x).const_mul _)
-  intro t
-  dsimp only
-  rw [mul_left_comm s]
-  apply mul_le_mul_of_nonneg_left _ (p.nn t)
-  unfold w
-  split
-  · exact h _ (by rwa [add_sub_cancel_left])
-  · apply (abs_le.mp ?_).1
-    simpa [abs_mul, hs] using d.bound (x + c * t)
+  rw [test, ← integral_const_mul,
+    ← integral_add (p.int.mul_const B) ((d.int_test p c x).const_mul s)]
+  refine le_trans ?_ (setIntegral_le_integral (s := Metric.ball 0 R) hi ?_)
+  · apply setIntegral_mono_on (p.int.mul_const _).integrableOn hi.integrableOn
+      measurableSet_ball
+    intro t ht
+    have hδ' : |x + c * t - x| < δ := by
+      rw [add_sub_cancel_left, abs_mul, abs_of_pos hc]
+      rw [Metric.mem_ball, Real.dist_0_eq_abs] at ht
+      exact (mul_lt_mul_of_pos_left ht hc).trans_eq (div_mul_cancel₀ δ hR.ne')
+    rw [mul_left_comm s, ← mul_add]
+    exact mul_le_mul_of_nonneg_left (add_le_add le_rfl (h _ hδ')) (p.nn t)
+  · filter_upwards with t
+    have hb : |s * f (x + c * t)| ≤ B := by
+      simpa [abs_mul, hs] using d.bound (x + c * t)
+    change 0 ≤ p.K t * B + s * (p.K t * f (x + c * t))
+    rw [mul_left_comm s, ← mul_add]
+    exact mul_nonneg (p.nn t) (neg_le_iff_add_nonneg'.mp (abs_le.mp hb).1)
 
 end Data
 
@@ -397,10 +398,7 @@ def ray (s : ℂ) (a : ℝ) : ℝ → ℂ := (Set.Ici a).indicator (fun t => Com
 
 omit w in
 theorem ray_int {s : ℂ} (hs : 0 < s.re) (a) : Integrable (ray s a) :=
-  IntegrableOn.integrable_indicator
-    ((integrableOn_Ici_iff_integrableOn_Ioi (by finiteness)).mpr
-      (integrableOn_exp_mul_complex_Ioi (a := -s) (by simpa) a))
-    measurableSet_Ici
+  (integrableOn_exp_neg_mul hs a).integrable_indicator measurableSet_Ici
 
 omit w in
 theorem integral_ray {s : ℂ} (hs : 0 < s.re) (a) : ∫ t, ray s a t = Complex.exp (-s * a) / s := by
@@ -452,17 +450,7 @@ theorem error_tendsto (h : Boundary m) : Tendsto (error m) atTop (𝓝 0) := by
       show -(s + 1) * (t : ℂ) = -s * t + ↑(-t) by push_cast; ring, Complex.exp_add,
       Complex.ofReal_exp]
     ring
-  have hint : Integrable (fun t : ℝ => Complex.exp (-s * t) * error m t) := by
-    refine ((ray_int hs 0).norm.mul_const (C * log 4 + 1)).mono'
-      (Measurable.mul (by fun_prop)
-        (Complex.measurable_ofReal.comp w.error_meas)).aestronglyMeasurable
-      ?_
-    filter_upwards with t
-    by_cases h : 0 ≤ t
-    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, ray,
-        Set.indicator_of_mem (Set.mem_Ici.mpr h)]
-      exact mul_le_mul_of_nonneg_left (w.error_bound t) (norm_nonneg _)
-    · simp [negative (lt_of_not_ge h), ray, h]
+  have hint := laplace_integrable w.error_meas w.error_bound (fun _ => negative) hs
   simp_rw [← he, R, integral_const_mul, integral_ray hp, ← mul_div_assoc] at hi
   rw [integral_add hint (ray_int hs _), integral_ray hs, Complex.ofReal_zero, mul_zero,
       Complex.exp_zero]
