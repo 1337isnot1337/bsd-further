@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Basic
+import Mathlib.Data.Finset.Lattice.Lemmas
 
 /-!
 # Assembly over finite subsets
@@ -30,79 +31,90 @@ public structure Assembly (ι α : Type*) [DecidableEq ι] where
 namespace Assembly
 variable {ι α : Type*} [DecidableEq ι] (A : Assembly ι α)
 
-/-- bad for overlapping grade. -/
-inductive Packed (A : Assembly ι α)
-  | bad
-  | pack (s : Finset ι) (x : α) (h : A.good s x)
+/-- A product formed by adjoining one fresh label at a time. -/
+private inductive Built (f : ι → α) : Finset ι → α → Prop
+  | empty : Built f ∅ A.unit
+  | step {i s x} : i ∉ s → Built f s x → Built f (insert i s) (A.mul {i} s (f i) x)
 
-open Packed
+variable {A} {f : ι → α} (hf : ∀ i, A.good {i} (f i)) {s : Finset ι} {x : α}
 
-instance : One A.Packed := ⟨pack _ _ A.unit_good⟩
+include hf in
+private lemma Built.good (h : A.Built f s x) : A.good s x := by
+  induction h with
+  | empty => exact A.unit_good
+  | step hi _ ih =>
+    simpa only [singleton_union] using A.mul_good (disjoint_singleton_left.mpr hi) (hf _) ih
 
-instance : Mul A.Packed where
-  mul
-    | pack s _ hs, pack t _ ht => if h : Disjoint s t then pack _ _ (A.mul_good h hs ht) else bad
-    | _, _ => bad
+/-- Two fresh labels can be inserted in either order. -/
+private lemma swap {i j : ι} (d : i ≠ j) (hi : i ∉ s) (hj : j ∉ s) (hx : A.good s x)
+    (a b : α) (ha : A.good {i} a) (hb : A.good {j} b) :
+    A.mul {i} (insert j s) a (A.mul {j} s b x) =
+      A.mul {j} (insert i s) b (A.mul {i} s a x) := by
+  have ij := disjoint_singleton.mpr d
+  have di := disjoint_singleton_left.mpr hi
+  have dj := disjoint_singleton_left.mpr hj
+  rw [← singleton_union, ← singleton_union, ← A.assoc ij di dj ha hb hx,
+    A.comm ij ha hb, union_comm {i} {j}, A.assoc ij.symm dj di hb ha hx]
 
-lemma pack_mul_pack {s t x y} (hs : A.good s x) (ht : A.good t y) :
-    pack _ _ hs * pack _ _ ht =
-      if h : Disjoint s t then pack _ _ (A.mul_good h hs ht) else bad := rfl
+include hf in
+/-- Move a specified label to the outside of a product. -/
+private lemma Built.split (h : A.Built f s x) {i : ι} (hi : i ∈ s) :
+    ∃ y, A.Built f (s.erase i) y ∧ x = A.mul {i} (s.erase i) (f i) y := by
+  induction h with
+  | empty => exact absurd hi (notMem_empty _)
+  | @step j s x hj h ih =>
+    rcases mem_insert.mp hi with rfl | hi
+    · rw [erase_insert hj]
+      exact ⟨_, h, rfl⟩
+    · obtain ⟨y, hy, rfl⟩ := ih hi
+      have ne : j ≠ i := fun e => hj (e.symm ▸ hi)
+      have hj' : j ∉ s.erase i := fun e => hj (erase_subset _ _ e)
+      rw [erase_insert_of_ne ne]
+      refine ⟨_, .step hj' hy, ?_⟩
+      simpa only [insert_erase hi] using
+        swap ne hj' (notMem_erase i s) (hy.good hf) _ _ (hf j) (hf i)
 
-lemma mul_bad (x : A.Packed) : x * bad = bad := by cases x <;> rfl
-lemma bad_mul (x : A.Packed) : bad * x = bad := by cases x <;> rfl
-
-lemma total_comm (x y : A.Packed) : x * y = y * x := by
-  cases x <;> cases y <;> try rfl
-  rename_i s x hx t y hy
-  by_cases h : Disjoint s t
-  · simp only [pack_mul_pack, dite_eq_left h, dite_eq_left h.symm, Packed.pack.injEq]
-    exact ⟨union_comm _ _, A.comm h hx hy⟩
-  · rw [pack_mul_pack, dite_eq_right h, pack_mul_pack, dite_eq_right (disjoint_comm.not.mp h)]
-
-lemma total_unit_mul (x : A.Packed) : 1 * x = x := by
-  cases x
-  · rfl
-  case pack s x hx =>
-    change pack _ _ A.unit_good * _ = _
-    simp only [pack_mul_pack, disjoint_empty_left, ↓reduceDIte, Packed.pack.injEq]
-    exact ⟨empty_union _, A.unit_mul hx⟩
-
-instance : CommMonoid A.Packed where
-  mul_comm := A.total_comm
-  one_mul := A.total_unit_mul
-  mul_one x := (A.total_comm x 1).trans (A.total_unit_mul x)
-  mul_assoc x y z := by
-    cases x <;> try simp only [bad_mul]
-    cases y <;> try simp only [mul_bad, bad_mul]
-    cases z <;> try simp only [mul_bad]
-    rename_i s x hx t y hy u z hz
-    by_cases h : Disjoint s t <;> by_cases k : Disjoint t u <;> by_cases l : Disjoint s u
-      <;> simp [pack_mul_pack, h, k, l, mul_bad, bad_mul, union_assoc, A.assoc, hx, hy, hz,
-        disjoint_union_left, disjoint_union_right]
+variable (A)
 
 /-- Assemble a compatible family extending singleton values. -/
 public theorem assemble (f : ι → α) (hf : ∀ i, A.good {i} (f i))
     : ∃ F : Finset ι → α,
       (∀ s, A.good s (F s)) ∧ F ∅ = A.unit ∧ (∀ i, F {i} = f i)
         ∧ (∀ {s t}, Disjoint s t → F (s ∪ t) = A.mul s t (F s) (F t)) := by
-  have ex (s : Finset ι) : ∃ x, ∃ h : A.good s x, ∏ i ∈ s, pack _ _ (hf i) = pack s x h := by
+  have unique (s : Finset ι) : ∃! x, A.Built f s x := by
     induction s using Finset.induction_on with
-    | empty => exact ⟨_, A.unit_good, prod_empty⟩
+    | empty =>
+      refine ⟨_, .empty, ?_⟩
+      intro x h
+      generalize he : (∅ : Finset ι) = s at h
+      cases h with
+      | empty => rfl
+      | step => exact (insert_ne_empty _ _ he.symm).elim
     | @insert i s hi ih =>
-      obtain ⟨x, h, e⟩ := ih
-      let d := disjoint_singleton_left.mpr hi
-      rw [prod_insert hi, e, pack_mul_pack, dite_eq_left d, ← singleton_union]
-      exact ⟨_, A.mul_good d (hf i) h, rfl⟩
-  choose F h p using ex
-  refine ⟨F, h, ?_, ?_, ?_⟩
-  · have e := (p ∅).symm.trans prod_empty
-    exact (Packed.pack.inj e).2
+      obtain ⟨x, hx, uniq⟩ := ih
+      refine ⟨_, .step hi hx, fun y hy => ?_⟩
+      have split := hy.split hf (mem_insert_self i s)
+      rw [erase_insert hi] at split
+      obtain ⟨z, hz, rfl⟩ := split
+      rw [uniq z hz]
+  choose F built using fun s => (unique s).exists
+  have good s := (built s).good hf
+  have empty : F ∅ = A.unit := (unique ∅).unique (built ∅) .empty
+  have step {i s} (hi : i ∉ s) : F (insert i s) = A.mul {i} s (f i) (F s) :=
+    (unique _).unique (built _) (.step hi (built s))
+  refine ⟨F, good, empty, ?_, ?_⟩
   · intro i
-    exact (Packed.pack.inj ((p {i}).symm.trans (prod_singleton _ _))).2
+    rw [← Finset.insert_empty, step (notMem_empty _), empty,
+      A.comm (disjoint_empty_right _) (hf i) A.unit_good, A.unit_mul (hf i)]
   · intro s t d
-    have e := p (s ∪ t)
-    rw [prod_union d, p s, p t, pack_mul_pack, dite_eq_left d] at e
-    exact (Packed.pack.inj e.symm).2
+    induction s using Finset.induction_on with
+    | empty => rw [empty_union, empty, A.unit_mul (good t)]
+    | @insert i s hi ih =>
+      obtain ⟨hit, dst⟩ := disjoint_insert_left.mp d
+      have fresh : i ∉ s ∪ t := by simp [hi, hit]
+      rw [insert_union, step fresh, ih dst, step hi,
+        ← A.assoc (disjoint_singleton_left.mpr hi) (disjoint_singleton_left.mpr hit)
+          dst (hf i) (good s) (good t), singleton_union]
 
 end Assembly
 end OAI.NumberTheory.BSD.RADCOM.WeaveAux
