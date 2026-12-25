@@ -126,7 +126,7 @@ theorem sound : (t.cellar u B A).Sound where
 theorem rebate :
     let k' := t.cellar u B A
     0 ⪯ₒ[k'.ν * k'.h] k'.r := by
-  have h : Shell f.p u.a u.b := (solid e.size).ok.shell
+  have h : VF.SliceOK f.p u.a u.b := (solid e.size).ok.slice
   dsimp only [cellar]
   xrtrop only [t.fund.nonneg h,e.size,f.range]
 

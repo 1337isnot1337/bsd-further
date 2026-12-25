@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
-public import OAI.NumberTheory.RankCircuits.Echo.Orbit
+public import OAI.NumberTheory.RankCircuits.VF.Spiral
 public import OAI.NumberTheory.RankCircuits.Echo.Exposure
 
 @[expose] public section
@@ -18,11 +18,13 @@ open HX.Obj
 
 variable {z : Station} {p : HPrime} {w h a b x : ℝˢ}
 
+theorem OK.slice {r : Aperture} (h : r.OK z) : VF.SliceOK r.p r.a r.b := ⟨h.pos,h.le,h.band⟩
+
 /-- A valid screen. -/
 @[trop_unfold] def Screen (z : Station) (p : HPrime) (w h : ℝˢ) :=
   z.Has p ∧ 0 ≤ w ∧ w ≤ z.d.v^4 ∧ 0 ≤ h ∧ h ≤ z.bar
 
-theorem Screen.ok (s : Screen z p w h) (ab : Shell p a b) :
+theorem Screen.ok (s : Screen z p w h) (ab : VF.SliceOK p a b) :
     OK ⟨p,a,b,w,h⟩ z :=
   ⟨s.1,ab.1,ab.2.1,ab.2.2,s.2⟩
 
@@ -87,14 +89,14 @@ theorem focus_full (ha : 0 < a) :
     focus z p w h a (a*p.num) = Hom.id _ := by
   rw [focus, (z.arc_on s.1 s.width ha).right, Hom.bar_id]
 
-theorem focus_step (ab : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) :
+theorem focus_step (ab : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) :
     focus z p w h a b = focus z p w h a x + focus z p w h x b := by
   unfold focus
   rw [←Hom.bar_add, ←z.arc_step s.1 s.width ab.1 ax xb ab.2.2]
 
   rw [RadialView.slice, add_sub_cancel]
 
-theorem focus_both (ab : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) (U) :
+theorem focus_both (ab : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) (U) :
     (focus z p w h a b).image U ≤
       (focus z p w h a x).image U ⊔ (focus z p w h x b).image U := by
   rw [s.focus_step ab ax xb, Hom.image_le]
@@ -102,25 +104,25 @@ theorem focus_both (ab : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) (U) :
   rw [Hom.mem_preimage, Hom.add_apply]
   exact Sub.mem_sup.mpr ⟨_,Hom.mem_image_of_mem _ hy,_,Hom.mem_image_of_mem _ hy,rfl⟩
 
-theorem dim_image_step (ab : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) (U) :
+theorem dim_image_step (ab : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) (U) :
     ((focus z p w h a b).image U).dim ≤
       ((focus z p w h a x).image U).dim + ((focus z p w h x b).image U).dim := by
   refine (Sub.dim_mono (s.focus_both ab ax xb U)).trans ?_
   rw [←Sub.dim_inf_add_sup]
   exact le_add_of_nonneg_left (Sub.dim_nonneg _)
 
-theorem chamber_dim (ab : Shell p a b) :
-    ((mk p a b w h).chamber z).dim = z.G.res (h * (w * fraction p a b)) :=
+theorem chamber_dim (ab : VF.SliceOK p a b) :
+    ((mk p a b w h).chamber z).dim = z.G.res (h * (w * VF.share p a b)) :=
   (s.ok ab).dim
 
-theorem chamber_dim_step (ab : Shell p a b) (ax : a ≤ x) (xb : x ≤ b) :
+theorem chamber_dim_step (ab : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) :
     ((mk p a b w h).chamber z).dim =
       ((mk p a x w h).chamber z).dim + ((mk p x b w h).chamber z).dim := by
   have l := ab.left ax xb
   have r := ab.right ax xb
   rw [s.chamber_dim ab, s.chamber_dim l, s.chamber_dim r,
-    ab.fraction_add ax, mul_add, mul_add, Scale.res_add
-      (by rtrop [(ab.left ax xb).fraction_bounds]) (by rtrop [(ab.right ax xb).fraction_bounds])]
+    ← ab.add l.pos, mul_add, mul_add, Scale.res_add
+      (by rtrop [l.share_nonneg,l.share_le]) (by rtrop [r.share_nonneg,r.share_le])]
 
 omit s in
 theorem image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (U : V.Sub) : (Hom.id V).image U = U := by

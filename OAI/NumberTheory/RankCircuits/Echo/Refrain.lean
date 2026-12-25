@@ -91,10 +91,10 @@ theorem refrain {Y}
   have m : p ≼ 1 := by xtrop only [nn,le]
   have i := pair.budget (charted pair.left x m) (charted pair.right y m)
     (t.fund.grant l.s.a) fun u v c => by
-      have s : Shell f.p l.s.a u.b :=
+      have s : VF.SliceOK f.p l.s.a u.b :=
         ⟨l.s.a_pos,c.left.1.trans u.lt.le,c.left.2.1.trans span⟩
       xtrop only [flute pair x y nn le c,t.fund.grows s c.left.1 u.lt.le]
-  have start : Shell f.p l.s.a l.s.a :=
+  have start : VF.SliceOK f.p l.s.a l.s.a :=
     ⟨l.s.a_pos,le_rfl,l.s.lt.le.trans span⟩
   have m : 1 ≼ₐ[z.G.res f.m.v] z.G.res f.ε * z.G.res f.h := by xrtrop only
   xtrop only [i,m,t.fund.nonneg start]
