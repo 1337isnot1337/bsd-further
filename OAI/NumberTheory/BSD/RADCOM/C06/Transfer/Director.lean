@@ -78,7 +78,8 @@ theorem records {k : Deck C W P} (hk : Pads d r k) {π : Projections W E} (spot 
 
 /-- The stars generate because every base lane has zero deviation. Stacking on such a lane
 only renames the axes, so the recorded movie inherits the right action on its coefficient. -/
-private theorem generates_stars [JetLaw] {π : Projections W E} {k : Deck C W P} {x : Movie k E}
+private theorem generates_stars [JetLaw] [WallDetTheory] [C.Ab] [C.Ranked]
+    {π : Projections W E} {k : Deck C W P} {x : Movie k E}
     (ids : IdEdges M.coeff) (sharp : π.Sharp d) (hx : Records d r π x) :
     Generates (x.Star M (d.cash M)) := by
   intro p init
