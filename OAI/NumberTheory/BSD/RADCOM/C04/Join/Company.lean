@@ -51,18 +51,4 @@ structure Cart.Ready (c : Cart) (C : ℝ) (E : Curve) (g R W n : ℕ) : Prop whe
       0 < copies ∧ ∀ i, c.T.M.val i = (Tape.n i * R) ^ g * W * Module.finrank ℚ c.T.K * copies
   field : c.T.K = E.packetField (Find.torStage g n)
 
-/-- Uniform price and threshold; simultaneous engines. -/
-class Company [RecognitionAPI.{1}] : Prop where
-  group
-    : ∃ (C : ℝ) (D₀ : ℕ → ℕ),
-      0 < C
-        ∧ ∀ (s : Finset Curve),
-          s.Nonempty
-            → ∀ (g R W : ℕ),
-              0 < R → 0 < W
-                → ∃ e : ℕ → Engine,
-                  (∀ n, (e n).Ok D₀) ∧ Tendsto (fun n => (e n).field) atTop atTop
-                    ∧ ∀ E ∈ s, ∃ c : ℕ → Cart,
-                      (fun n => (c n).engine) = e ∧ ∀ n, (c n).Ready C E g R W n
-
 end OAI.NumberTheory.BSD.RADCOM.C04.Join

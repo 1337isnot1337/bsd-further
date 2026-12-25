@@ -301,22 +301,26 @@ end OAI.NumberTheory.BSD.RADCOM.C04.Lift.CastRx
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Lift
 open OAI.NumberTheory.HeckeWeil AR G Coh C03.Casting OAI.NumberTheory.RankCircuits
 
-public theorem receiveComponent_service
-    [Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
+/-- A refined productive stage with pages has one system receiving each of its registers. -/
+public theorem receive_component
+    [RecognitionAPI.{1}] [Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
     [RescaleAPI.{1}]
-    : ReceiveComponent where
-  receive D₀ K T href hprod hpaged Λ hΛ := by
-    have ref := href.scaled Λ⁻¹
-    have w := ref.windows
-    obtain ⟨W, core, lin, v, _, _, scale, wt, cop, supply⟩ := Theory.cast _ ref.rev
-    obtain ⟨P, reads⟩ := Graph.CastGoal.get (F := K) ref (hprod.graph.scaled _) v wt supply
-    obtain ⟨L, groups⟩ := CastRx.lit wt cop P (fun a => reads a trivial)
-    refine ⟨W, core, inferInstance, L, scale, ?_, ?_, fun A => ?_⟩
-    · have pages := BookData.Casting.rev (BookData.Casting.scaled hpaged Λ⁻¹) w
-      exact BookData.Casting.cast pages supply
-    · exact Sep.Casting.catSep ((hprod.sep.scaled Λ⁻¹).rev w) supply
-    · obtain ⟨B, rk, ⟨d⟩⟩ := supply.deck A
-      obtain ⟨r, m⟩ := CastRx.exists_receiver w (A := A) hΛ rk wt d.raw
-      exact ⟨r, fun p F s hf => CastRx.group wt m s hf (groups p F s hf)⟩
+    (D₀ : ℕ → ℕ) (K : NF) (T : Stage (Tape.weight K)) (href : T.Refined)
+    (hprod : C02.Productive K (fun v x => ‖v.2 x‖) (fun _ => True) D₀ T) (hpaged : T.Paged)
+    (Λ : ℝ) (hΛ : 0 < Λ)
+    : ∃ (W : Coh) (_ : W.Core) (_ : W.C.Linear ℚ) (L : W.Lit K),
+      W.Scaled ∧ W.Bookable ∧ Sep.CatSep D₀ W.N ∧ ∀ A, ReceivesHere (T.arch A) Λ L := by
+  have ref := href.scaled Λ⁻¹
+  have w := ref.windows
+  obtain ⟨W, core, lin, v, _, _, scale, wt, cop, supply⟩ := Theory.cast _ ref.rev
+  obtain ⟨P, reads⟩ := Graph.CastGoal.get (F := K) ref (hprod.graph.scaled _) v wt supply
+  obtain ⟨L, groups⟩ := CastRx.lit wt cop P (fun a => reads a trivial)
+  refine ⟨W, core, inferInstance, L, scale, ?_, ?_, fun A => ?_⟩
+  · have pages := BookData.Casting.rev (BookData.Casting.scaled hpaged Λ⁻¹) w
+    exact BookData.Casting.cast pages supply
+  · exact Sep.Casting.catSep ((hprod.sep.scaled Λ⁻¹).rev w) supply
+  · obtain ⟨B, rk, ⟨d⟩⟩ := supply.deck A
+    obtain ⟨r, m⟩ := CastRx.exists_receiver w (A := A) hΛ rk wt d.raw
+    exact ⟨r, fun p F s hf => CastRx.group wt m s hf (groups p F s hf)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Lift
