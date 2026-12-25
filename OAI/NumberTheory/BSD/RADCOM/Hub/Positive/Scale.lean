@@ -54,23 +54,29 @@ include S in
 lemma big : μ ≤ #X :=
   (S.large Classical.ofNonempty).trans (mk_subtype_le _)
 
+/-- The fresh names at different stages are disjoint, so the power sets
+of all the stages together have cardinality at most #X. -/
+lemma sum_room : (sum fun i => 2 ^ #(S.s i)) ≤ #X := by
+  let fresh (i : S.I) := S.t i \ S.s i
+  have disj : Pairwise (fun i j => Disjoint (fresh i) (fresh j)) := by
+    apply (pairwise_disjoint_on fresh).mpr
+    intro i j hij
+    exact disjoint_left.mpr fun _ hi hj => hj.2 (S.later hij hi.1)
+  calc
+    (sum fun i => 2 ^ #(S.s i)) ≤ sum fun i => #(fresh i) := sum_le_sum _ _ S.room
+    _ = #(⋃ i, fresh i) := (mk_iUnion_eq_sum_mk (f := fresh) disj).symm
+    _ ≤ #X := mk_subtype_le _
+
 lemma card_index : #S.I ≤ #X := by
-  have (i : S.I) : (S.t i \ S.s i).Nonempty := by
-    have := aleph0_le_mk_iff.mp (S.infinite.trans ((S.large i).trans
-      ((cantor _).le.trans (S.room i))))
-    exact nonempty_coe_sort.mp inferInstance
-  choose x hx using this
-  apply mk_le_of_injective (f := x)
-  intro i j h
-  rcases lt_trichotomy i j with e | e | e
-  · exact ((hx j).2 (h ▸ S.later e (hx i).1)).elim
-  · exact e
-  · exact ((hx i).2 (h.symm ▸ S.later e (hx j).1)).elim
+  have h (i : S.I) : (1 : Cardinal.{u}) ≤ 2 ^ #(S.s i) :=
+    one_le_aleph0.trans (S.infinite.trans ((S.large i).trans (cantor _).le))
+  simpa only [sum_const', mul_one] using (sum_le_sum _ _ h).trans S.sum_room
 
 include S in
 lemma power : #X ^ μ ≤ #X := by
   let A := Quotient.out μ
   have hA : #A = μ := mk_out μ
+  -- Every function lands in a single stage.
   let f (p : Σ i, A → S.s i) : A → X := fun a => p.2 a
   have hf : Function.Surjective f := by
     intro y
@@ -78,14 +84,15 @@ lemma power : #X ^ μ ≤ #X := by
     exact ⟨⟨i,fun a => ⟨y a,h a⟩⟩,rfl⟩
   have h := mk_le_of_surjective hf
   rw [mk_sigma, mk_arrow, lift_id, lift_id, hA] at h
-  refine h.trans ((sum_le_mk_mul_iSup _).trans
-    (mul_le_of_le (S.infinite.trans S.big) S.card_index (ciSup_le' fun i => ?_)))
+  -- The power set of each infinite stage counts even its self-maps.
+  refine h.trans ((sum_le_sum _ _ ?_).trans S.sum_room)
+  intro i
+  have hi := S.infinite.trans (S.large i)
   rw [mk_arrow, lift_id, lift_id, hA]
-  apply (power_le_power_right (cantor _).le).trans
-  rw [← power_mul]
-  exact (power_le_power_left two_ne_zero
-    (mul_le_of_le (S.infinite.trans (S.large i)) le_rfl (S.large i))).trans
-      ((S.room i).trans (mk_subtype_le _))
+  calc
+    #(S.s i) ^ μ ≤ #(S.s i) ^ #(S.s i) :=
+      power_le_power_left (aleph0_pos.trans_le hi).ne' (S.large i)
+    _ = 2 ^ #(S.s i) := power_self_eq hi
 
 lemma exists_index (h : ℵ₀ ≤ μ) :
     ∃ (I : Type u) (_ : LinearOrder I) (_ : WellFoundedLT I) (_ : Nonempty I),

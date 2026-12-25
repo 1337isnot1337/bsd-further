@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Order.TeichmullerTukey
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Positive.Signature
 
 /-!
@@ -157,40 +158,37 @@ lemma directed {I : Type*} [Nonempty I] {d : I → L.Diagram X}
     (range_nonempty d) hfin ha
   exact mono hi (hd i)
 
+/-- Compatibility with D has finite character. Each atom outside D in a
+finite test needs only one member of the family to supply it. -/
+lemma family_finite_character (T : Theory L) (D : L.Diagram X) (r : Y → L.Diagram X) :
+    Order.IsOfFiniteCharacter {c | T.Consistent (D ∪ ⋃ i ∈ c, r i)} := by
+  intro c
+  constructor
+  · intro hc b hb _
+    exact mono (union_subset_union Subset.rfl (biUnion_subset_biUnion_left hb)) hc
+  · intro h
+    apply T.compact
+    intro A hA hfin
+    have := (hfin.sdiff (t := D)).to_subtype
+    choose i hi hr using fun a : ↥(A \ D) =>
+      mem_iUnion₂.mp (sdiff_subset_iff.mpr hA a.2)
+    have hsub : range i ⊆ c := range_subset_iff.mpr hi
+    refine mono ?_ (h (range i) hsub (finite_range i))
+    exact sdiff_subset_iff.mp fun a ha =>
+      mem_iUnion₂.mpr ⟨i ⟨a, ha⟩, mem_range_self _, hr ⟨a, ha⟩⟩
+
 /-- Maximal compatible family. -/
 lemma maximal_family (hd : T.Consistent D) (r : Y → L.Diagram X) :
     ∃ c : Set Y,
       let E := D ∪ ⋃ i ∈ c, r i
       T.Consistent E ∧ ∀ i, T.Consistent (E ∪ r i) → i ∈ c := by
-  let e (c : Set Y) := D ∪ ⋃ i ∈ c, r i
-  have m : Monotone e := fun _ _ h =>
-    union_subset_union (Subset.refl _) (iUnion_subset fun _ =>
-      iUnion_subset fun hi => subset_biUnion_of_mem (h hi))
-  refine Exists.elim (zorn_subset_nonempty {c | T.Consistent (e c)} ?_ ∅
-    (by simpa [e] using hd)) ?_
-  swap
-  · rintro c ⟨_,hc,hmax⟩
-    refine ⟨c, hc, fun i hi => (hmax (y := insert i c) ?_ (subset_insert ..)) (mem_insert ..)⟩
-    change T.Consistent (e (insert i c))
-    apply mono _ hi
-    unfold e; rw [biUnion_insert]
-    exact union_subset (subset_union_left.trans subset_union_left)
-      (union_subset subset_union_right (subset_union_right.trans subset_union_left))
-  · intro b hb hch hn
-    have : Nonempty b := hn.coe_sort
-    have hr : Directed (· ⊆ ·) (fun c : b => e c) := by
-      intro i j
-      obtain ⟨k,hk,u,v⟩ := hch.directedOn _ i.2 _ j.2
-      exact ⟨⟨k,hk⟩,m u,m v⟩
-    refine ⟨⋃₀ b, mono ?_ (directed hr (fun c => hb c.2)), fun _ hx => subset_sUnion_of_mem hx⟩
-    apply union_subset
-    · exact subset_iUnion_of_subset (Classical.ofNonempty : b) subset_union_left
-    · apply iUnion_subset
-      intro i
-      apply iUnion_subset
-      rintro ⟨c,hc,hi⟩
-      exact subset_iUnion_of_subset (⟨c,hc⟩ : b)
-        ((subset_biUnion_of_mem hi).trans subset_union_right)
+  obtain ⟨c, _, hc, hmax⟩ := (family_finite_character T D r).exists_maximal
+    (x := ∅) (by simpa using hd)
+  refine ⟨c, hc, fun i hi => ?_⟩
+  refine hmax (y := insert i c) ?_ (subset_insert ..) (mem_insert ..)
+  change T.Consistent (D ∪ ⋃ j ∈ insert i c, r j)
+  rw [biUnion_insert, union_comm (r i), ← union_assoc]
+  exact hi
 
 /--
 The request can be consistently joined to D over g restricted
@@ -209,38 +207,32 @@ lemma Fits.add {R : L.Diagram Y} {p : Set Y} {g : Y → X} (fits : T.Fits D R p 
     (a : Y → X) (ha : EqOn a g p)
     (hfresh : MapsTo a (t \ p) sᶜ) (hinj : InjOn a (t \ p)) :
     T.Consistent (D ∪ L.map a '' R) := by
-  classical
-  let I := { A : L.Diagram Y // A ⊆ R ∧ A.Finite }
-  have : Nonempty I := ⟨⟨∅, empty_subset _, finite_empty⟩⟩
-  let e (A : I) := D ∪ L.map a '' A.val
-  have dir : Directed (· ⊆ ·) e := by
-    intro A B
-    refine ⟨⟨A.1 ∪ B.1, union_subset A.2.1 B.2.1, A.2.2.union B.2.2⟩,
-      union_subset_union (Subset.refl _) (image_mono subset_union_left),
-      union_subset_union (Subset.refl _) (image_mono subset_union_right)⟩
-  refine mono ?_ (directed dir ?_)
-  · rintro x (hx | ⟨y,hy,rfl⟩)
-    · exact mem_iUnion.mpr ⟨(Classical.ofNonempty : I), Or.inl hx⟩
-    · exact mem_iUnion.mpr ⟨(⟨{y}, singleton_subset_iff.mpr hy, finite_singleton _⟩ : I),
-        Or.inr (mem_image_of_mem _ (mem_singleton y))⟩
-  intro A
-  obtain ⟨Z,B,f,h,hB,hf,hh,heq⟩ := fits A.1 A.2.1 A.2.2
-  let u (x : X) := if x ∈ s then f x else
-    Function.extend (a ∘ (Subtype.val : ↥(t \ p) → Y)) (h ∘ Subtype.val) f x
-  have hu : EqOn u f s := fun _ hx => ite_eq_left hx
+  -- Apply finite character to the family of single mapped atoms.
+  rw [image_eq_iUnion]
+  apply (family_finite_character T D (fun y => {L.map a y}) R).mpr
+  intro A hA hfin
+  change T.Consistent (D ∪ ⋃ y ∈ A, {L.map a y})
+  rw [← image_eq_iUnion]
+  obtain ⟨Z, B, f, h, hB, hf, hh, heq⟩ := fits A hA hfin
+  -- Assign h on the fresh names and keep f everywhere else.
+  let free := t \ p
+  let u := Function.extend (free.domRestrict a) (free.domRestrict h) f
+  have hu : EqOn u f s := by
+    intro x hx
+    apply Function.extend_apply'
+    rintro ⟨y, rfl⟩
+    exact hfresh y.2 hx
   have hua : EqOn (u ∘ a) h t := by
     intro y hy
     rw [Function.comp_apply]
     by_cases hpy : y ∈ p
     · rw [ha hpy, heq hpy, hu (hg hpy), Function.comp_apply]
-    · rw [show u _ = _ from ite_eq_right (hfresh (show y ∈ t \ p from ⟨hy,hpy⟩))]
-      exact (show Function.Injective (a ∘ (@Subtype.val _ (· ∈ t \ p))) from
-        fun z w h => Subtype.ext (hinj z.2 w.2 h)).extend_apply
-        (h ∘ Subtype.val) f ⟨y,hy,hpy⟩
+    · exact hinj.injective.extend_apply (free.domRestrict h) f ⟨y, hy, hpy⟩
   refine T.maps u ?_ hB
   rintro x (hx | ⟨y,hy,rfl⟩)
-  · rw [hd hu hx]; exact hf hx
-  · rw [← map_comp, hr hua (A.2.1 hy)]
+  · rw [hd hu hx]
+    exact hf hx
+  · rw [← map_comp, hr hua (hA hy)]
     exact hh hy
 
 /--
