@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.EN.Circuit
+public import OAI.NumberTheory.HeckeWeil.EN.Tensor
 public import OAI.NumberTheory.HeckeWeil.EN.Value
 
 @[expose] public section
@@ -24,13 +24,15 @@ lemma disp_eq_zero : g.disp x = 0 ↔ g.act x = x := by rw [disp, dist_eq_zero, 
 @[simp] lemma disp_symm : g.symm.disp x = g.disp x := by
   rw [disp, ← dist_act_eq, dist_comm]; rfl
 
-lemma disp_trans : (g.trans h).disp x ≤ g.disp x + h.disp x :=
-  Trip.move g x ≫ₑ Trip.move h x
+lemma disp_trans : (g.trans h).disp x ≤ g.disp x + h.disp x := by
+  rw [disp, act_trans, add_comm]
+  apply (dist_triangle _ (h.act x) _).trans
+  rw [dist_act]
+  exact le_rfl
 
 lemma disp_le : g.disp x ≤ g.disp y + 2 * dist x y := by
-  apply (Trip.pay x y ≫ₑ .move g y ≫ₑ (Trip.pay x y).symm).finish
-  · linarith
-  · rfl
+  simpa only [disp, dist_act, two_mul, dist_comm y x] using
+    dist_triangle4_left y (g.act y) x (g.act x)
 
 lemma disp_congr (p : Gate A B) (k : Gate B B) (comm : g.trans p = p.trans k)
     (y : G B) (e : p.act x = y) :
@@ -172,20 +174,26 @@ lemma disp_pair (g : Value A C) :
   apply (disp_add ..).trans
   simp
 
-/-- Commutator. -/
+/-- Compare the two readings of `g` before and after the shear by `f`. -/
+lemma disp_increment (g : Value B C) :
+    disp (x ⊗ₑ y) (g ∘ₑ (Value.snd A B + f ∘ₑ Value.fst A B) - g ∘ₑ Value.snd A B) z ≤
+      2 * (disp x f y + disp y g z) := by
+  have step := disp_le ((Gate.shear f).act (x ⊗ₑ y)) (g ∘ₑ Value.snd A B) z (x ⊗ₑ y) z
+  rw [disp_act, disp_snd, dist_self, add_zero, dist_comm] at step
+  apply (disp_sub ..).trans
+  refine (add_le_add step le_rfl).trans ?_
+  rw [disp_snd]
+  change disp y g z + 2 * disp x f y + disp y g z ≤ _
+  exact le_of_eq (by ring)
+
 lemma disp_comp (g : Value B C)
     (hg : ∀ i a b, g i (a + b) = g i a + g i b) :
     disp x (g ∘ₑ f) z ≤ 2 * (disp x f y + disp y g z) := by
-  -- Work on ((x,z),y)
-  apply Trip.strip y
-  have u := (Trip.shear x f y).left z
-  have v := Trip.assoc ≫ₑ (Trip.shear y g z).right x ≫ₑ .assoc'
-  apply (.last ≫ₑ u ≫ₑ v ≫ₑ u.symm ≫ₑ v.symm ≫ₑ .last).finish
-  · exact le_of_eq (by ring)
-  · apply Gate.ext
-    rintro i ⟨⟨a, c⟩, b⟩
-    have e : c + (g i b + g i (f i a)) + -g i b = c + g i (f i a) := by abel
-    simpa [Gate.last, hg, -Equiv.addRight_add] using e
+  have e : g ∘ₑ (Value.snd A B + f ∘ₑ Value.fst A B) - g ∘ₑ Value.snd A B =
+      (g ∘ₑ f) ∘ₑ Value.fst A B := by
+    funext i p
+    simp [hg]
+  simpa only [e, disp_fst] using disp_increment x f y z g
 
 end
 

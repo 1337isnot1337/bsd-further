@@ -67,16 +67,15 @@ lemma emit_congr (hx : Bottomed x) (hy : Topped y) {f g : Value A B}
 lemma qcomp {g : Value B C} (hg : Quasi g) {z : G C}
     (hx : Bottomed x) (hy : Bottomed y) (hz : Topped z)
     {f : Value A B} (h : Emit x f y) (k : Emit y g z) : Emit x (g ∘ₑ f) z := by
-  -- The joint state reads g(b) and g(b+f(a)).
+  -- The increment g(b + f(a)) - g(b) agrees with g(f(a)) modulo a tiny value.
   let u := Value.snd A B
   let v := f ∘ₑ Value.fst A B
-  have e : Emit (x ⊗ₑ y) (g ∘ₑ (u + v)) z :=
-    (emit_act_iff (Gate.shear f) _ (g ∘ₑ u) _).mp (h.symm ▸ k.snd x)
-  have e' := (emit_congr (hx.tensor hy) hz (hg.add_mod u v)).mp e
-  have e'' := e'.sub (show Emit (x ⊗ₑ y) (g ∘ₑ u) z from k.snd x)
-  rw [add_sub_cancel_left] at e''
-  rw [← disp_eq_zero, ← disp_fst _ _ _ y]
-  exact e''.disp
+  have err : Tiny (g ∘ₑ (u + v) - g ∘ₑ u - g ∘ₑ v) := by
+    rw [sub_sub]
+    exact hg.add_mod u v
+  rw [← disp_eq_zero, ← disp_fst _ _ _ y, disp_eq_zero]
+  apply (emit_congr (hx.tensor hy) hz err).mp
+  exact (disp_nonpos ..).mp ((disp_increment x f y z g).trans (by simp [h.disp, k.disp]))
 
 lemma eqcomp {g : Value B C} (hg : Quasi g) {x : Em G A} {y : Em G B} {z : Em G C}
     {f : Value A B} (h : Emit x.val f y.val) (k : Emit y.val g z.val) :
