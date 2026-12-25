@@ -82,63 +82,56 @@ variable [Finite α] [Finite β]
 
 section
 variable [LinearOrder β] {g : A} {E : ℕ}
-variable (he : ev g = p.val ^ E)
-include he
 
-theorem advance (s : Set (Tag β)) (hg : g ∈ stack p t f s)
-    : ∃ r ∈ t.low (E * t.bound + 1), r ∈ s ∧ g ∈ stack p t f (Set.Ici r) := by
+/-- If every label of mass at most `E * t.bound` is bright, the specialization
+of any relation in the span of an upper set is divisible by `p ^ (E + 1)`. -/
+theorem dvd_of_bright (ha : act g = 0)
+    (bright : ∀ l, t.mass l ≤ E * t.bound → Bright act t f l)
+    (s : Set (Tag β)) (_upper : IsUpperSet s) (hg : g ∈ stack p t f s) :
+    (p.val : ℤ_[p]) ^ (E + 1) ∣ ev g := by
   let L := t.low (E * t.bound + 1)
-  have hn : (L ∩ s).Nonempty := by
-    by_contra hn
+  have fin : (L ∩ s).Finite := (t.low_finite _).inter_of_left _
+  -- Remove the least remaining low label at each step.
+  by_cases hn : (L ∩ s).Nonempty
+  · obtain ⟨_, ⟨⟨low, l, rfl⟩, hl⟩, least⟩ := Set.exists_min_image _ id fin hn
+    have start : g ∈ stack p t f (Set.Ici (t.tag l)) := by
+      refine stack_le (fun k hk => stack_mem ?_) hg
+      rcases lt_or_ge (t.mass k) (E * t.bound + 1) with small | large
+      · exact least _ ⟨⟨small, Set.mem_range_self _⟩, hk⟩
+      · exact (t.tag_lt_of_mass_lt (low.trans_le large)).le
+    have rest := h.eliminate (bright l (Nat.le_of_lt_succ low)) start ha
+    exact dvd_of_bright ha bright _ (isUpperSet_Ioi _) rest
+  · -- Every remaining generator has at least `E + 1` factors.
     let P : Ideal ℤ_[p] := Ideal.span {(p.val : ℤ_[p]) ^ (E + 1)}
     have sub : stack p t f s ≤ Submodule.comap ev.toLinearMap P := by
       refine stack_le fun l hl => ?_
       have hlen : E + 1 ≤ l.length := by
-        by_contra! hs
-        exact hn ⟨
-          t.tag l,
-          ⟨
-            Nat.lt_add_one_of_le ((t.mass_le _).trans
-              (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.mp hs))),
-            Set.mem_range_self _
-          ⟩,
-          hl
-        ⟩
-      exact Ideal.mem_span_singleton.mpr ((pow_dvd_pow _ hlen).trans (h.dvd_eval _))
-    have hd := (Ideal.mem_span_singleton.mp (show ev g ∈ P from sub hg))
-    rw [he, pow_succ] at hd
-    apply (PadicInt.prime_p (p := p.val)).not_isUnit
-    rw [isUnit_iff_dvd_one]
-    obtain ⟨a, ha⟩ := hd
-    refine ⟨a, mul_left_cancel₀ (pow_ne_zero E PadicInt.prime_p.ne_zero) ?_⟩
-    rw [mul_one, ← mul_assoc]
-    exact ha
-  obtain ⟨r, ⟨hr, hs⟩, hm⟩ := Set.exists_min_image _ id ((t.low_finite _).inter_of_left _) hn
-  refine ⟨r, hr, hs, stack_le ?_ hg⟩
-  intro l hl
-  refine stack_mem ?_
-
-  rcases lt_or_ge (t.tag l).mass (E * t.bound + 1) with hm' | hm'
-  · exact hm _ ⟨⟨hm', Set.mem_range_self _⟩, hl⟩
-  · exact (Tag.lt_of_mass_lt (hr.1.trans_le hm')).le
+        by_contra! short
+        have low := (t.mass_le l).trans (Nat.mul_le_mul_right t.bound (Nat.le_of_lt_succ short))
+        exact hn ⟨t.tag l, ⟨Nat.lt_succ_of_le low, Set.mem_range_self _⟩, hl⟩
+      exact Ideal.mem_span_singleton.mpr ((pow_dvd_pow _ hlen).trans (h.dvd_eval l))
+    exact Ideal.mem_span_singleton.mp (show ev g ∈ P from sub hg)
+termination_by (t.low (E * t.bound + 1) ∩ s).ncard
+decreasing_by
+  apply Set.ncard_lt_ncard _ fin
+  exact ⟨fun _ hr => ⟨hr.1, _upper (le_of_lt hr.2) hl⟩,
+    fun sub => lt_irrefl (t.tag l) (sub ⟨⟨low, Set.mem_range_self _⟩, hl⟩).2⟩
 
 /--
 A relation with bounded-content specialization must silence some low
 label no matter how many labels are present.
 -/
-theorem dull (ha : act g = 0) : ∃ l, t.mass l ≤ E * t.bound ∧ ¬ Bright act t f l := by
-  let s := t.low (E * t.bound + 1) ∩ {r | g ∈ stack p t f (Set.Ici r)}
-  have hn : s.Nonempty := by
-    have hg : g ∈ stack p t f Set.univ := by
-      have : g ∈ t.deep p f 0 := by rw [Weight.deep_zero, h.gen]; trivial
-      exact Weight.deep_le (fun _ _ => stack_mem (Set.mem_univ _)) this
-    obtain ⟨r, hr, _, hg⟩ := h.advance he _ hg
-    exact ⟨r, hr, hg⟩
-  obtain ⟨_, ⟨⟨hlo, l, rfl⟩, hg⟩, hm⟩ :=
-    Set.exists_max_image s id ((t.low_finite _).inter_of_left _) hn
-  refine ⟨l, Nat.lt_succ_iff.mp hlo, fun b => ?_⟩
-  obtain ⟨r, hr, hlt, hg'⟩ := h.advance he _ (h.eliminate b hg ha)
-  exact (hm r ⟨hr, hg'⟩).not_gt hlt
+theorem dull (he : ev g = p.val ^ E) (ha : act g = 0) :
+    ∃ l, t.mass l ≤ E * t.bound ∧ ¬ Bright act t f l := by
+  by_contra! bright
+  have hg : g ∈ stack p t f Set.univ := by
+    have hg₀ : g ∈ t.deep p f 0 := by
+      rw [Weight.deep_zero, h.gen]
+      trivial
+    exact Weight.deep_le (fun _ _ => stack_mem (Set.mem_univ _)) hg₀
+  have hd := h.dvd_of_bright ha bright _ isUpperSet_univ hg
+  rw [he, pow_dvd_pow_iff PadicInt.prime_p.ne_zero PadicInt.prime_p.not_isUnit] at hd
+  exact Nat.not_succ_le_self E hd
 
 end
 
