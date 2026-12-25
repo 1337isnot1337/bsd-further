@@ -5,8 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.Hub.Compare.Defs
 /-!
 # Generic part of ComparisonTheory
 
-Service split: first obtain strict generic functor and linking iso
-at each expression, then lift to a coherent-category morphism.
+A generic comparison supplies a strict functor and a linking isomorphism at each expression.
+The lifting theorem uses these isomorphisms to construct a morphism of coherent categories.
 -/
 
 @[expose] public section

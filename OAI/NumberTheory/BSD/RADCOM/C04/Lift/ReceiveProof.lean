@@ -20,7 +20,7 @@ import OAI.NumberTheory.HeckeWeil.AR.Angle
 /-!
 # Receivers in the limit after restriction
 
-This assembles `Receive` from the component receiver service.
+The theorem `receive` builds a receiver in the limit from the component receivers.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Lift
