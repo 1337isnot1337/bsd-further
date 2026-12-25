@@ -46,19 +46,23 @@ lemma pull {n : ℕ} {s : Finset ℕ}
       ∀ i j, x i = x j := by
     refine ⟨?_,fun h => ⟨congrArg _ (h ..), congrArg _ (h ..), congrArg _ (h ..)⟩⟩
     simp only [b, c, d, W, Fin.mk.injEq]
-    rintro ⟨e₀,e₁,e₂⟩
-    have e := free (x 1).2.property (x 0).2.property (x 2).2.property (by omega)
-    have q (i) : x i = x 0 := by
-      apply Prod.ext
-      · apply Fin.ext; rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl|rfl|rfl <;> omega
-      apply Subtype.ext; rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl|rfl|rfl <;> omega
-    exact fun i j => (q i).trans (q j).symm
+    rintro ⟨e₀, e₁, e₂⟩
+    -- Eliminating the starting points leaves a progression of steps in s.
+    have progression : (x 1).2.val + (x 2).2.val = (x 0).2.val + (x 0).2.val := by
+      omega
+    have step := free (x 1).2.property (x 0).2.property (x 2).2.property progression
+    have h10 : x 1 = x 0 := Prod.ext (Fin.ext e₀.symm) (Subtype.ext step)
+    have h20 : x 2 = x 0 := Prod.ext (Fin.ext (by omega)) (Subtype.ext (by omega))
+    have constant : ∀ i, x i = x 0 := by
+      rw [Fin.forall_fin_succ, Fin.forall_fin_two]
+      exact ⟨rfl, h10, h20⟩
+    exact fun i j => (constant i).trans (constant j).symm
   have eq : shared (Fin 3) V K = fun x => u.val (f x) := by
     funext x
     change _ = wire W K (b (x 0),b (x 1)) * wire W K (c (x 1),c (x 2)) *
       wire W K (d (x 2),d (x 0))
     simp only [wire, ite_mul, one_mul, zero_mul, ← ite_and, and_assoc, valid, shared]
-    split_ifs <;> rfl
+    congr 1
   rw [eq]
   refine Layout.res_pull _ (fun _ _ _ h => ?_)
   exact ⟨⟨⟨fun e => congrArg b (h 0 e), fun e => congrArg b (h 1 e)⟩,
