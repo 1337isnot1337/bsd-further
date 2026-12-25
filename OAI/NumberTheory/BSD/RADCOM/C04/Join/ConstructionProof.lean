@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Construction
-public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
-public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Receive
+public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
@@ -22,15 +21,18 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04
 open Join FA Lift OAI.NumberTheory.HeckeWeil AR Coh Filter
 
 public theorem construction
-    [RecognitionAPI.{1}] [PairSupply] [Receive] [Outer.{0}] [SlotTheory]
-    [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [JetLaw]
-    [BookData.Keep] [Sep.Keep]
+    [RecognitionAPI.{1}] [StrikeAPI] [AngleAPI.{1, 0}] [LogChebot] [Jet.GeometryAPI]
+    [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}] [Tape.Approximation] [First.Factory]
+    [BookData.Creation] [C03.Casting.Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
+    [RescaleAPI.{1}] [TrimTheory] [Limit.Theory.{0}] [Sep.Transfer] [Sep.UPTransfer.{0}]
+    [BookData.Compact.{0}] [BookData.Keep] [Outer.{0}] [SlotTheory]
+    [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [JetLaw] [Sep.Keep]
     : Construction where
   simultaneous s ne := by
     have hp : ∀ᶠ p in cofinite, ∀ E ∈ s, E.PGood p :=
       (eventually_all_finite s.finite_toSet).mpr (fun E _ => E.eventually_pgood)
     let P : GoodSet := ⟨{p | ∀ E ∈ s, E.PGood p}, hp⟩
-    obtain ⟨D₀, t, valid, supply⟩ := PairSupply.supply
+    obtain ⟨D₀, t, valid, supply⟩ := exists_supply
     obtain ⟨W, w, ready, r, hamper⟩ :=
       exists_hampers (ι := ↥s) (↑·)
         (fun i => t i)

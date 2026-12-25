@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveComponent
+public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.CastRx
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheory
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C02.SepKeep
+public import OAI.NumberTheory.BSD.RADCOM.C02.Keep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Keep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Compact
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiverLimit
@@ -179,24 +179,35 @@ lemma receives_trim
 
 end
 
-public theorem receive_service
-    [ReceiveComponent] [TrimTheory] [Limit.Theory.{0}] [Sep.LimitKeep.{0}]
+/--
+Given scales, refined productive stages with pages, there is one
+receiving system for all their registers.
+-/
+public theorem receive
+    [RecognitionAPI.{1}] [C03.Casting.Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
+    [RescaleAPI.{1}] [TrimTheory] [Limit.Theory.{0}] [Sep.Transfer] [Sep.UPTransfer.{0}]
     [BookData.Compact.{0}] [BookData.Keep]
-    : Receive where
-  receive U _ D₀ K hK T href hprod hpaged Λ hΛ := by
-    let l i := if 0 < Λ i then Λ i else 1
-    have pos i : 0 < l i := by
-      unfold l
-      split
-      · assumption
-      · exact zero_lt_one
-    choose W core lin L scale book sep rx using fun i =>
-      ReceiveComponent.receive D₀ (K i) (T i) (href i) (hprod i) (hpaged i) (l i) (pos i)
-    obtain ⟨V, _, ⟨D⟩⟩ := Limit.Theory.exists_limit U W
-    have hg : Ultra.Exhaust U (fun i => (K i : Ground)) := fun E => by
-      simpa using hK.eventually (eventually_ge_atTop E)
-    obtain ⟨Z, c, _, _, F, S, ready, _, t, p⟩ := inner_trim D scale book sep hg L
-    refine ⟨Z, c, ready, fun A => receives_trim D F hg hΛ scale (fun i hi => ?_) t p⟩
-    simpa only [l, ite_eq_left hi] using rx i (A i)
+    {ι : Type} (U : Ultrafilter ι) [FreeUl U]
+    (D₀ : ℕ → ℕ) (K : ι → NF) (hK : Tendsto K U atTop) (T : ∀ i, G.Stage (Tape.weight (K i)))
+    (href : ∀ i, (T i).Refined)
+    (hprod : ∀ i, C02.Productive (K i) (fun v x => ‖v.2 x‖) (fun _ => True) D₀ (T i))
+    (hpaged : ∀ i, (T i).Paged)
+    (Λ : ι → ℝ) (hΛ : ∀ᶠ i in U, 0 < Λ i)
+    : ∃ (W : Coh) (_ : W.Coords),
+      LitReady D₀ W ∧ ∀ A : ∀ i, (T i).F, Receives W U (fun i => (T i).arch (A i)) Λ := by
+  let l i := if 0 < Λ i then Λ i else 1
+  have pos i : 0 < l i := by
+    unfold l
+    split
+    · assumption
+    · exact zero_lt_one
+  choose W core lin L scale book sep rx using fun i =>
+    receive_component D₀ (K i) (T i) (href i) (hprod i) (hpaged i) (l i) (pos i)
+  obtain ⟨V, _, ⟨D⟩⟩ := Limit.Theory.exists_limit U W
+  have hg : Ultra.Exhaust U (fun i => (K i : Ground)) := fun E => by
+    simpa using hK.eventually (eventually_ge_atTop E)
+  obtain ⟨Z, c, _, _, F, S, ready, _, t, p⟩ := inner_trim D scale book sep hg L
+  refine ⟨Z, c, ready, fun A => receives_trim D F hg hΛ scale (fun i hi => ?_) t p⟩
+  simpa only [l, ite_eq_left hi] using rx i (A i)
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Lift

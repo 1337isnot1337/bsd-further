@@ -989,6 +989,7 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Keep the external inputs in order of first use. The rank ultraproduct has no inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
+echo "Applying the C04 engine and receiving system theorems and the separation limit directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -997,7 +998,8 @@ BEGIN {
     "FrameBridge.Extraction Frames.Claim HasPerm.MapService PermService C05.CouplingInputTheory " \
     "Chart.FreeTheory Coh.ChartTheory Deg.MatrixLimitService Diag.BareTheory Diag.FlatTheory " \
     "Diag.Pack.Theory Energy.GradedEI Renew.StableRankTheory Renew.RawTheory " \
-    "Renew.ExtensionTheory", names, " ")
+    "Renew.ExtensionTheory C04.Company C04.Lift.Receive C04.Lift.ReceiveComponent " \
+    "C04.PairSupply Sep.LimitKeep", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1048,7 +1050,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=21 || users!=11 || models!=30) exit 1 }
+END { if (removed!=26 || users!=13 || models!=30) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

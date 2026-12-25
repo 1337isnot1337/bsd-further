@@ -79,12 +79,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.KitProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
-import OAI.NumberTheory.BSD.RADCOM.C04.Join.CompanyProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.ConstructionProof
-import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairProof
-import OAI.NumberTheory.BSD.RADCOM.C04.Lift.CastRx
 import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LimitCoords
-import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Provider
@@ -328,14 +324,6 @@ theorem Join.C02.Opening : C02.Opening :=
     CT.radio Rays.play
     Rays.deliverRecords Join.Rays.Material Witt.digitAPI Graph.Song.sampleGoal Print.apartment
 
-theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1} :=
-  from_providers C04.Join.pairSupply Join.HW.AR.RecognitionAPI HeckeWeil.AR.strikeAPI
-    HeckeWeil.AR.instAngleAPI logChebot Jet.geometryAPI HeckeWeil.AR.cutAPI C04.Join.company
-    HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism
-    HeckeWeil.AR.rescaleAPI HeckeWeil.G.resetAPI HeckeWeil.AR.transverseAPI C02.Gaussian.Focus.api
-    C02.festival Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
-    BookData.creation HeckeWeil.AR.productDisplAPI
-
 theorem Join.Carpet.RealizationTheory : Carpet.RealizationTheory :=
   from_providers Carpet.realizationService Builder.whiskering_available Sheet.freeReplacement
     Envelope.available
@@ -373,16 +361,19 @@ theorem Join.Coh.ReturnTheory.{u} : Coh.ReturnTheory.{u} :=
   from_providers Coh.provideReturnTheory Coh.provideConstSpect Join.Coh.Limit.Theory
 
 theorem Join.C04.Construction : C04.Construction :=
-  from_providers C04.construction Join.HW.AR.RecognitionAPI Join.C04.PairSupply
-    C04.Lift.receive_service C04.Lift.receiveComponent_service C03.Casting.theory
-    HeckeWeil.AR.cutAPI C02.Cell.exactTheory Join.Carpet.RealizationTheory Graph.castGoal
-    Graph.decode BookData.casting HeckeWeil.AR.strikeAPI Sep.casting_proof HeckeWeil.AR.scoreAPI
-    HeckeWeil.AR.rescaleAPI Coh.provideTrim Coh.Alias.provideAliasTheory Join.Coh.ComparisonTheory
-    Coh.Alias.provideBase Sheet.freeReplacement Coh.Alias.reflection Coh.Alias.spectators
-    Coh.provide_weakTrim Coh.provide_hull Join.Coh.Limit.Theory Sep.keepLimit
-    Sep.transfer_proof Sep.upTransfer_proof BookData.compact BookData.keep C04.Lift.outer_service
-    Join.RestrictionTheory Join.SlotTheory Join.JetLaw Coh.provideSaturation
-    Coh.Ink.provideCompactness Positive.Theory.positiveLemma Join.Coh.ReturnTheory Sep.keep
+  from_providers C04.construction Join.HW.AR.RecognitionAPI HeckeWeil.AR.strikeAPI
+    HeckeWeil.AR.instAngleAPI logChebot Jet.geometryAPI HeckeWeil.AR.cutAPI HeckeWeil.AR.scoreAPI
+    HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism HeckeWeil.AR.rescaleAPI
+    HeckeWeil.G.resetAPI HeckeWeil.AR.transverseAPI C02.Gaussian.Focus.api C02.festival
+    Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
+    BookData.creation HeckeWeil.AR.productDisplAPI C03.Casting.theory C02.Cell.exactTheory
+    Join.Carpet.RealizationTheory Graph.castGoal Graph.decode BookData.casting Sep.casting_proof
+    Coh.provideTrim Coh.Alias.provideAliasTheory Join.Coh.ComparisonTheory Coh.Alias.provideBase
+    Sheet.freeReplacement Coh.Alias.reflection Coh.Alias.spectators Coh.provide_weakTrim
+    Coh.provide_hull Join.Coh.Limit.Theory Sep.transfer_proof Sep.upTransfer_proof
+    BookData.compact BookData.keep C04.Lift.outer_service Join.RestrictionTheory Join.SlotTheory
+    Join.JetLaw Coh.provideSaturation Coh.Ink.provideCompactness Positive.Theory.positiveLemma
+    Join.Coh.ReturnTheory Sep.keep
 
 theorem Join.LitMult.Arithmetic : LitMult.Arithmetic := from_providers LitMult.arithmetic
 

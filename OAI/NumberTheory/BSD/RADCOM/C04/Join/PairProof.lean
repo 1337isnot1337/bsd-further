@@ -1,9 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairSupply
+public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Incoming
+public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Stitch
+public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
-public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Company
+public import OAI.NumberTheory.BSD.RADCOM.C04.Join.CompanyProof
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.Recognition
@@ -187,26 +189,35 @@ lemma source (C : ℝ) (t : ∀ E, Tariff E)
   · intro j
     exact ⟨(init j).sub, prices (hc j).price (init j), ⟨_, (init j).charts⟩, link j⟩
 
-public theorem pairSupply [Company] : PairSupply where
-  supply := by
-    obtain ⟨C, D₀, -, engines⟩ := Company.group
-    obtain ⟨t, valid, first⟩ := exists_tariffs C
-    refine ⟨D₀, t, valid, ?_⟩
-    intro s hs m
-    obtain ⟨e, ok, big, cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos
-    have each (E) (hE : E ∈ s)
-        : (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i)
-          ∧ Sourced m E (t E) (both m.g) (fun i => e (n i)) Λ := by
-      obtain ⟨c, rfl, hc⟩ := cart E hE
-      exact source m C t first c hc big
-    obtain ⟨E, hE⟩ := hs
-    obtain ⟨W, w, hw, rec⟩ :=
-      Receive.receive (both m.g) D₀ _ (big.comp tendsto_n)
-        (fun i => (e (n i)).stage)
-        (fun i => (ok (n i)).refined)
-        (fun i => (ok (n i)).productive)
-        (fun i => (ok (n i)).book)
-        Λ ((each E hE).1.mono fun _ h => zero_lt_one.trans_le h)
-    exact ⟨W, w, hw, fun F hF => (each F hF).2 W rec⟩
+/-- A common receiving system for the diagrams of all the curves. -/
+public theorem exists_supply
+    [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}] [Tape.Approximation] [First.Factory]
+    [BookData.Creation] [C03.Casting.Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
+    [RescaleAPI.{1}] [Coh.TrimTheory] [Coh.Limit.Theory.{0}] [Sep.Transfer] [Sep.UPTransfer.{0}]
+    [BookData.Compact.{0}] [BookData.Keep] :
+    ∃ (D₀ : ℕ → ℕ) (t : ∀ E, Tariff E),
+      (∀ E, (t E).Valid) ∧
+        ∀ (s : Finset Curve), s.Nonempty → ∀ p : Triple,
+          ∃ (W : Coh) (_ : W.Coords),
+            LitReady D₀ W ∧ ∀ E ∈ s, ∃ B : Bay, B.Incoming p (t E) ∧ B.Receives W := by
+  obtain ⟨C, D₀, -, engines⟩ := exists_engines
+  obtain ⟨t, valid, first⟩ := exists_tariffs C
+  refine ⟨D₀, t, valid, ?_⟩
+  intro s hs m
+  obtain ⟨e, ok, big, cart⟩ := engines s hs m.g m.R m.W m.Rpos m.Wpos
+  have each (E) (hE : E ∈ s)
+      : (∀ᶠ i in (both m.g).toFilter, 1 ≤ Λ i)
+        ∧ Sourced m E (t E) (both m.g) (fun i => e (n i)) Λ := by
+    obtain ⟨c, rfl, hc⟩ := cart E hE
+    exact source m C t first c hc big
+  obtain ⟨E, hE⟩ := hs
+  obtain ⟨W, w, hw, rec⟩ :=
+    receive (both m.g) D₀ _ (big.comp tendsto_n)
+      (fun i => (e (n i)).stage)
+      (fun i => (ok (n i)).refined)
+      (fun i => (ok (n i)).productive)
+      (fun i => (ok (n i)).book)
+      Λ ((each E hE).1.mono fun _ h => zero_lt_one.trans_le h)
+  exact ⟨W, w, hw, fun F hF => (each F hF).2 W rec⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C04.Join
