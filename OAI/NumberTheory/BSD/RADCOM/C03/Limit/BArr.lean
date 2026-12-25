@@ -26,9 +26,6 @@ variable (a b : L.BLink)
 theorem arr_on (f) : a.arr b f :ₒ a.tgt ⟶ b.tgt :=
   V.lift_on ..
 
-@[simp] theorem src_arr (f) : (a.arr b f).src = a.tgt := (a.arr_on b f).src
-@[simp] theorem tgt_arr (f) : (a.arr b f).tgt = b.tgt := (a.arr_on b f).tgt
-
 theorem arr_congr (h : ∀ᶠ i in U, f i = g i) : a.arr b f = a.arr b g :=
   congrArg (V.lift a.tgt b.tgt) (a.g.arr_congr b.g (h.mono fun _ hi => congrArg _ hi))
 
@@ -132,15 +129,6 @@ theorem add (h : a.Arr b f f') (k : a.Arr b g g') :
     exact (h.eta.add k.eta).congr ((h.host.and k.host).mono fun i ⟨hi,ki⟩ =>
       ((W i).η.arr_addT (hi.par ki)).symm)
 
-theorem sub (h : a.Arr b f f') (k : a.Arr b g g') :
-    a.Arr b (fun i => f i - g i) (f' - g') where
-  host := h.host.mono fun _ hi => ⟨hi.src,hi.tgt⟩
-  on := ⟨h.src,h.tgt⟩
-  eta := by
-    rw [V.η.arr_subT (h.on.par k.on)]
-    exact (h.eta.sub k.eta).congr ((h.host.and k.host).mono fun i ⟨hi,ki⟩ =>
-      ((W i).η.arr_subT (hi.par ki)).symm)
-
 theorem neg (h : a.Arr b f f') : a.Arr b (fun i => -f i) (-f') where
   host := h.host.mono fun _ hi => hi.neg
   on := h.on.neg
@@ -192,26 +180,6 @@ theorem snd (a b : L.BLink) :
     filter_upwards [a.eta_src,b.eta_src] with i ha hb
     rw [ha,hb]
 
-theorem inl (a b : L.BLink) :
-    a.Arr (a.plus b) (fun i => (a.src i).inl (b.src i)) (a.tgt.inl b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_inlT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.inl a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
-theorem inr (a b : L.BLink) :
-    b.Arr (a.plus b) (fun i => (a.src i).inr (b.src i)) (a.tgt.inr b.tgt) where
-  host := .of_forall fun _ => ⟨rfl,rfl⟩
-  on := ⟨rfl,rfl⟩
-  eta := by
-    simp only [Sheet.Map.arr_inrT, g_plus, a.eta_tgt, b.eta_tgt]
-    apply (Sheet.Map.UPLink.Arr.inr a.g b.g).congr
-    filter_upwards [a.eta_src,b.eta_src] with i ha hb
-    rw [ha,hb]
-
 theorem swap (a b : L.BLink) :
     (a * b).Arr (b * a) (fun i => (a.src i).swap (b.src i)) (a.tgt.swap b.tgt) where
   host := .of_forall fun _ => Ob.swap_on ..
@@ -260,8 +228,6 @@ def cmp (a b : L.BLink) : V.C.Arr :=
 
 theorem cmp_on (a b : L.BLink) : a.cmp b :ₒ a.tgt ⟶ b.tgt := a.arr_on b _
 
-@[simp] theorem cmp_self (a : L.BLink) : a.cmp a = a.tgt.id := (Arr.id a).eq
-
 /-- Same bundle link up to ae changes. -/
 structure Same (a b : L.BLink) : Prop where
   src : ∀ᶠ i in U, a.src i = b.src i
@@ -272,9 +238,6 @@ namespace Same
 
 theorem refl (a : L.BLink) : a.Same a :=
   ⟨.of_forall fun _ => rfl, rfl, rfl⟩
-
-theorem trans (h : a.Same b) (k : b.Same c) : a.Same c :=
-  ⟨(h.src.and k.src).mono fun _ ⟨hi,ki⟩ => hi.trans ki, h.tgt.trans k.tgt, h.g.trans k.g⟩
 
 end Same
 

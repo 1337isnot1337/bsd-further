@@ -72,35 +72,8 @@ theorem pole_postcomp_le (k : W.Integral B C g) :
 
 /-! ## Pairing -/
 
-section
-variable (k : W.Rational C D g)
-include k
-
-theorem plus : W.Rational (A ⊞ C) (B ⊞ D) (f ⊞ g) :=
-  (h.below.plus k.below).rational (h.integral.plus k.integral)
-
-end
-
-theorem pair (k : W.Rational A D g) : W.Rational A (B ⊞ D) (f.pair g) := by
-  have hf := h.on
-  have hg := k.on
-  have i := W.integral_id h.left
-  have r := (h.plus k).precomp (i.pair i)
-  rwa [Arr.plus_pair (by wt) (by wt), Arr.comp_id hf.src, Arr.comp_id hg.src] at r
-
 theorem copair (k : W.Rational C B g) : W.Rational (A ⊞ C) B (f.copair g) :=
   (h.below.plus k.below).rational (h.integral.copair k.integral)
-
-/-! ## Rational cancellation -/
-
-theorem cancel_epi (e : f.Epi) (hs : g.src = W.η.ob B) :
-    W.Rational A C (g ⊚ f) ↔ W.Rational B C g := by
-  refine ⟨fun r => ⟨h.right,r.right,⟨hs,r.on.tgt⟩,?_⟩,fun k => k.comp h⟩
-  have k := (h.pair r).reg_im
-  have hf := h.on
-  rwₒ [Arr.graph, hs, ← Arr.map_full (show _ = W.η.ob B by wt), ← hf.tgt, ← e.im,
-    ← Arr.im_comp, Arr.pair_comp, Arr.id_comp]
-  exact k
 
 end Rational
 end OAI.NumberTheory.BSD.RADCOM.Coh

@@ -9,14 +9,11 @@ public import OAI.NumberTheory.RankCircuits.SQ.Book.Flash
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.SQ.Setup.Bank
 
 open Growth NSA Tally HX HX.Obj Square Square.Curve
 open scoped Classical
-
-set_option synthInstance.maxSize 4096
 
 open scoped Square.CastFees HX.Sizes DeckSums
 

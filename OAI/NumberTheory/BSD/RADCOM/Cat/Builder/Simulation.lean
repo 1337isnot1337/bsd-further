@@ -14,7 +14,6 @@ one can combine the two directly as in this proof.
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

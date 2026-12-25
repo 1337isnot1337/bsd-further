@@ -11,10 +11,8 @@ public import OAI.NumberTheory.RankCircuits.Rectangle.Routing
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth HX Obj Dense
-set_option synthInstance.maxSize 4096
 
 /-- Grid-and-digits extension of the raw station data. -/
 structure Marquee (z : Plates true) where

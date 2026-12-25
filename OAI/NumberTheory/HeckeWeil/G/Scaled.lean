@@ -46,12 +46,6 @@ lemma center (x : W.scaled c A) : Center x ↔ Center x.val := by
   rw [size_eq, size_eq x, val_ten, mul_pow, mul_pow, mul_left_comm 2,
       mul_right_inj' (pow_ne_zero _ (factor_pos c).ne')]
 
-instance [Curved W] : Curved (W.scaled c) where
-  ambient A := by
-    obtain ⟨X, cat, f, h⟩ := Curved.ambient (W := W) A
-    exact ⟨Rescale c X, inferInstance, fun x => rescale _ (f x.val),
-      Isometry.of_dist_eq fun x y => congrArg (factor c * ·) (h.dist_eq x.val y.val)⟩
-
 instance [CompleteCat W] : CompleteCat (W.scaled c) where
   comparison A := inferInstanceAs (OAI.NumberTheory.Transcendence.Schanuel.CAT.Space (Rescale c (W A)))
   complete A := inferInstanceAs (CompleteSpace (Rescale c (W A)))

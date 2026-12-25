@@ -34,15 +34,7 @@ namespace Bound
 variable {v} (b : v.Bound l u A B)
 include b
 
-theorem left : W.Bundle A := b.bundle
-
 theorem right : W.Bundle B := b.hi.left
-
-theorem eta : W.η.ob B = W.η.ob A := by
-  rw [b.hi.eta, eta_shift]
-
-theorem r : W.r B = W.r A :=
-  congrArg Ob.rk b.eta
 
 theorem lat : v.Lat A B := ⟨l, u, b⟩
 
@@ -52,20 +44,6 @@ theorem widen (p : l' ≤ l) (q : u ≤ u') : v.Bound l' u' A B :=
   ⟨p.trans (b.le.trans q), b.bundle, (v.shift_mono p b.bundle).trans b.lo,
     b.hi.trans (v.shift_mono q b.bundle)⟩
 
-theorem trans (d : v.Bound l' u' B C) :
-    v.Bound (l+l') (u+u') A C where
-  le := add_le_add b.le d.le
-  bundle := b.bundle
-  lo := by rw [add_comm, shift_add]; exact (b.lo.shift v l').trans d.lo
-  hi := by rw [add_comm, shift_add]; exact d.hi.trans (b.hi.shift v u')
-
-theorem mul (d : v.Bound l' u' C D) :
-    v.Bound (l+l') (u+u') (A * C) (B * D) where
-  le := add_le_add b.le d.le
-  bundle := b.bundle.mul d.bundle
-  lo := by rw [← shift_mul_shift]; exact b.lo.mul d.lo
-  hi := by rw [← shift_mul_shift]; exact b.hi.mul d.hi
-
 end Bound
 
 namespace Lat
@@ -73,17 +51,7 @@ namespace Lat
 variable {v} (b : v.Lat A B)
 include b
 
-@[wt_fwd] theorem left : W.Bundle A := by obtain ⟨_,_,h⟩ := b; exact h.left
 @[wt_fwd] theorem right : W.Bundle B := by obtain ⟨_,_,h⟩ := b; exact h.right
-
-theorem eta : W.η.ob B = W.η.ob A := by obtain ⟨_,_,h⟩ := b; exact h.eta
-
-theorem r : W.r B = W.r A := congrArg Ob.rk b.eta
-
-theorem trans (c : v.Lat B C) : v.Lat A C := by
-  obtain ⟨_,_,h⟩ := b
-  obtain ⟨_,_,k⟩ := c
-  exact (h.trans k).lat
 
 end Lat
 

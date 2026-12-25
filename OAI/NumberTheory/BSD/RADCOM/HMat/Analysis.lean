@@ -43,9 +43,6 @@ theorem mat_isometry : Isometry (mat : HMat ι → QMat ι ι) := fun _ _ => rfl
 
 def matL : HMat ι →L[ℝ] QMat ι ι := ⟨matLinear, mat_isometry.continuous⟩
 
-@[simp]
-theorem matL_apply (A : HMat ι) : matL A = A.mat := rfl
-
 section Continuity
 
 variable {X : Type*}
@@ -186,9 +183,6 @@ theorem continuous_diag [Finite ι] : Continuous (diag : (ι → ℝ) → HMat �
 /-- Finite-dimensional subspace supported on given axes. -/
 def supported (s : Finset ι) : Submodule ℝ (HMat ι) := (QMat.supported s s).comap matLinear
 
-@[simp]
-theorem mem_supported {s : Finset ι} {A} : A ∈ supported s ↔ A.On s := Iff.rfl
-
 instance (s : Finset ι) : FiniteDimensional ℝ (supported s) :=
   FiniteDimensional.of_injective
     ((matLinear.comp (supported s).subtype).codRestrict (QMat.supported s s) (fun x => x.property))
@@ -258,10 +252,6 @@ instance : PosSMulMono ℚ (HMat ι) where
     exact smul_le_smul_of_nonneg_left h' (by exact_mod_cast h)
 
 instance : PosSMulStrictMono ℝ (HMat ι) := PosSMulMono.toPosSMulStrictMono
-instance : PosSMulStrictMono ℚ (HMat ι) := PosSMulMono.toPosSMulStrictMono
-
-instance : IsStrictOrderedModule ℝ (HMat ι) where
-instance : IsStrictOrderedModule ℚ (HMat ι) where
 
 end HMat
 end OAI.NumberTheory.BSD.RADCOM

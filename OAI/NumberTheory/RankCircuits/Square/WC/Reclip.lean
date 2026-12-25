@@ -23,8 +23,6 @@ variable (a b) [C.Compact] {k l : t.Speed}
 def bump (k : t.Speed) (l : t.Speed := t.fast) : G.R :=
   a.clip ⊥ k - a.clip ⊥ l
 
-@[legal] theorem legal_bump : Legal (@bump G _ C _ H t W) := by unfold bump; legal
-
 theorem clip_mono (h : k.rate ≤ l.rate) (U : X.Sub) :
     a.clip U l ≤ a.clip U k := by
   obtain ⟨V,hv⟩ := a.best U l

@@ -248,7 +248,7 @@ import OAI.NumberTheory.HeckeWeil.AR.Revaluation
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.HeckeWeil.AR.Transverse
 import OAI.NumberTheory.HeckeWeil.G.ResetProof
-import OAI.NumberTheory.ShaFiniteness.Thermal.Packing
+import OAI.NumberTheory.ShaFiniteness.Thermal.Purity.Collision
 
 /-!
 # Vanishing gives points on short models

@@ -5,7 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Discrepancy
 
 /-! The uncentered quadratic score suffices to pick a mix. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

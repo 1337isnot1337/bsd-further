@@ -51,14 +51,5 @@ theorem return_trip (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt} {c : Pin
   rw [k] at g
   cash [low ((t.inflate a p).ship x)]
 
-variable [A.BoxCompact] [B.BoxCompact]
-
-/-- Paid-ticket prox value identity. -/
-theorem paid (w : Weights) {X : Pin → V.Pt} {Y : Pin → W.Pt} {c : Pin → g.R}
-    (inps : ∀ i, t.Ticket (X i) (Y i) (c i)) :
-    L (L.prox w X) + fid w X (L.prox w X) = M (M.prox w Y) + fid w Y (M.prox w Y) :=
-  le_antisymm (h.symm.return_trip w (fun i => (inps i).flip) (L.prox_le w X) _)
-    (h.return_trip w inps (M.prox_le w Y) _)
-
 end Stows
 end OAI.NumberTheory.RankCircuits.Arena.Tube

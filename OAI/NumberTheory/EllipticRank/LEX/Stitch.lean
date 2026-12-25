@@ -41,18 +41,6 @@ theorem pull {X : Type*} (h : Stitch A B T) (f : X → Ω) :
   | add _ _ i j => rw [add_pull]; exact i.add j
   | down _ l i => exact i.down (pull_mono l _)
 
-/-- Shift all depths. -/
-theorem shift (h : Stitch A B T) (d e) :
-    Stitch (A.shift d) (B.shift e) (T.shift (d + e)) := by
-  induction h with
-  | @give k g a b l r =>
-    change Stitch _ _ {⟨a+b+(d+e), k, g⟩}
-    rw [add_add_add_comm]
-    exact give (a+d) (b+e) (l.retime (g := (·+d)) fun _ _ h ↦ add_le_add_left h _) (shift_mono r e)
-  | zero => exact .zero
-  | add _ _ i j => rw [add_shift]; exact i.add j
-  | down _ l i => exact i.down (shift_mono l _)
-
 theorem tap {f : Ω → X} (d e : ℝ) {s}
     (l : exact d f ≤ A) (r : exact e f ≤ B) (le : s ≤ d + e) :
     Stitch A B (exact s f) :=

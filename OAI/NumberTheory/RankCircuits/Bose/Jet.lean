@@ -58,10 +58,6 @@ lemma pow (hp : Tight v p) (hv : IsNonarchimedean v) (n : ℕ) :
   | zero => rw [pow_zero]; exact one
   | succ n ih => rw [pow_succ]; exact ih.mul hp hv
 
-lemma prod (hv : IsNonarchimedean v) {ι : Type*} (s : Finset ι) (f : ι → K[X])
-    (h : ∀ i ∈ s, Tight v (f i)) : Tight v (∏ i ∈ s, f i) :=
-  Finset.prod_induction _ _ (fun _ _ h g => h.mul g hv) one h
-
 end Tight
 
 namespace Jet

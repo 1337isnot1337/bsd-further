@@ -56,8 +56,6 @@ def ul (S : Finset ℕ) (D : Set (HMat ℕ)) : Pen T (UP U C) where
   map_on _ _ _ := UP.arr_on (.of_forall fun i => (F i).map_on ..)
 
 @[simp]
-theorem ul_supp : (ul U F S D).supp = S := rfl
-@[simp]
 theorem ul_dom : (ul U F S D).dom = D := rfl
 @[simp]
 theorem ul_obj (u) : (ul U F S D).obj u = UP.ob U (fun i => (F i).obj u) := rfl
@@ -147,15 +145,6 @@ theorem ex (h : ULFits U F D) (hd : Domain S D) (hl : ∀ᶠ i in (U : Filter ι
     filter_upwards [hl, h.mem hu, h.mem hv] with i hl hu hv
     exact hl.epi hu (diff_supp hl.toWidths hu hv) hs hp
 }
-
-section
-variable [∀ i, (C i).Reg] [T.Laws] [Laws]
-
-omit [Small.{1} ι] [Laws] in
-private theorem axis (hd : Grid S D) {i} (hi : i ∈ S) (hu : u ∈ D) : u + HMat.diagId {i} ∈ D := by
-  simpa using hd.step hu hi (show (0 : ℚ) ≤ 1 by simp)
-
-end
 
 variable {a : ∀ i, HMat ℕ → (C i).Arr} {R : Set (HMat ℕ)} {R' : ι → Set (HMat ℕ)}
 

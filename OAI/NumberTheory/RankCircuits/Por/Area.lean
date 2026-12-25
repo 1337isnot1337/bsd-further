@@ -21,7 +21,6 @@ lemma Size.span_pos {ε x} (s : Size x ε) (e : 0 < ε) : 0 < Por.span ε x :=
 
 open Square ScaleSeq Igneous Freeze HX HX.Obj Assembly
 open Pas (Deck Across)
-set_option synthInstance.maxSize 4096
 
 variable
   {z : Archive} {F : Cab z} {ξ ε : ℝˢ} {r : Grove}

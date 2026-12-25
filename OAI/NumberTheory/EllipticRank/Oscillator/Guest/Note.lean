@@ -6,14 +6,11 @@ public import OAI.NumberTheory.EllipticRank.Oscillator.Guest.Console
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Ramp
 
 open NSA Growth ScaleSeq Igneous Leaf
 open scoped Rack
-
-set_option synthInstance.maxSize 4096
 
 variable {E : EC.Env} {A : Arena topS} {V : A.Obj}
 variable {B C : Obj.{0}}
@@ -47,10 +44,6 @@ theorem note_same {X : Read E B} {Y : Read E C} (e : hSame X Y) :
   apply Gourd.pos_same
   standardize with e
   exact ⟨fun _ _ h => e.1 h,fun _ _ h => e.2 h⟩
-
-@[simp] theorem note_nil : q.note (nilRead (Feed E)) = 0 := by
-  rw [note, show primary (nilRead (Feed E)) = nilRead (Source E) by standardize; rfl]
-  exact q.pos_nil
 
 open Stove Arena.Pt
 

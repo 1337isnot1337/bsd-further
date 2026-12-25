@@ -74,7 +74,6 @@ variable (w : WireMap a b) {k : Tag s} (x y : Expr a) (i j : Coef k a)
 
 @[simp] theorem map_zero : w.map (0 : Expr a) = 0 := by standardize; simp
 @[simp] theorem map_add : w.map (x + y) = w.map x + w.map y := by standardize; simp
-@[simp] theorem map_neg : w.map (-x) = -(w.map x) := by standardize; simp
 @[simp] theorem map_sub : w.map (x - y) = w.map x - w.map y := by standardize; simp
 
 end WireMap

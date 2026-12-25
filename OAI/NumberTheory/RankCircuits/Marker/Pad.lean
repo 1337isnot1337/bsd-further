@@ -12,10 +12,6 @@ open NSA Growth Matrix
 
 @[internal] def pad (x : Marker ⟶ᵢ ℝˢ) : Col ⟶ᵢ ℝˢ := ★(Sum.elim x 0)
 
-@[simp] theorem pad_mark (x i) : pad x (markCol i) = x i := by standardize; rfl
-
-@[simp] theorem pad_bit (x i) : pad x (bitCol i) = 0 := by standardize; rfl
-
 @[simp] theorem pad_smul (a : ℝˢ) (x) : pad (a • x) = a • pad x := by
   standardize
   funext i; cases i <;> simp

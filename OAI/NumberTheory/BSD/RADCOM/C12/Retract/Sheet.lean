@@ -45,12 +45,6 @@ theorem idem : (i ⊚ p) ⊚ i ⊚ p = i ⊚ p := by rw [← comp_assoc, R.comp_
 
 theorem im : (i ⊚ p).im = i.im := R.epi.im_comp (R.right.tgt.trans R.left.src.symm)
 
-theorem trans (S : Retract X' Y j q) : Retract X Y (j ⊚ i) (p ⊚ q) := by
-  rcases R with ⟨a,b,c⟩
-  rcases S with ⟨d,e,u⟩
-  refine ⟨by wt, by wt, ?_⟩
-  rwₒ [comp_assoc, ← comp_assoc q, u, id_comp, c]
-
 theorem plus (S : Retract Y Y' j q) :
     Retract (X ⊞ Y) (X' ⊞ Y') (i ⊞ j) (p ⊞ q) := by
   rcases R with ⟨a,b,c⟩
@@ -88,9 +82,6 @@ theorem eq_slice (h : R.Sq S f f') : f = q ⊚ f' ⊚ i := by
 
 theorem eq_of_eq (h : R.Sq S f f') (e : R.Sq S g g') (u : f' = g') : f = g := by
   rw [h.eq_slice, e.eq_slice, u]
-
-theorem comm (h : R.Sq S f f') : f' ⊚ i ⊚ p = (j ⊚ q) ⊚ f' := by
-  rw [← comp_assoc, ← h.left, comp_assoc, h.right, comp_assoc]
 
 theorem comp (hg : S.Sq T g g') (hf : R.Sq S f f') : R.Sq T (g ⊚ f) (g' ⊚ f') := by
   refine ⟨⟨hf.on.src,hg.on.tgt⟩, ⟨hf.on'.src,hg.on'.tgt⟩, ?_, ?_⟩

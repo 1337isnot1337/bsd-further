@@ -60,10 +60,6 @@ theorem total_add (f g : W → V) : l.total (fun w => f w + g w) = l.total f + l
   Finset.sum_add_distrib
 
 @[slot_simp]
-theorem all_ofFamily [Fintype ι] (f : ι → W) (p : W → Prop) : (ofFamily f).All p ↔ ∀ i, p (f i) :=
-  .rfl
-
-@[slot_simp]
 theorem all_nil {p : W → Prop} : (nil W).All p := fun i => Empty.elim i
 
 @[slot_simp]

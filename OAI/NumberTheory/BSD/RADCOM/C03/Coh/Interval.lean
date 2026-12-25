@@ -117,10 +117,6 @@ theorem deg_incl_comap (k : W.Reg A Y) (l : Y ≤ X) :
     W.deg (W.pre A X) (((W.η.ob A).incl X).comap Y) = W.deg A Y := by
   rw [h.deg_incl_comap_inf k, inf_eq_right.mpr l]
 
-theorem le_pre (k : W.Reg (W.pre A X) Y) : Y ≤ ((W.η.ob A).sub X).full := by
-  rw [← h.eta_pre]
-  exact k.le
-
 /-! ## Quotient bundle identifies the upper interval -/
 
 theorem reg_proj_map (k : W.Reg A Y) :

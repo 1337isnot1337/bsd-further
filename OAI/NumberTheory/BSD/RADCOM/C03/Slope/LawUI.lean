@@ -68,9 +68,6 @@ lemma call (h : UI f l) (t) : ∃ M, ∀ᶠ i in l, (f i).call t ≤ M := by
 lemma put (h : UI f l) (t) : ∃ M, ∀ᶠ i in l, (f i).put t ≤ M := by
   obtain ⟨M,hM⟩ := h.dev t
   exact ⟨M,hM.mono fun _ hi ↦ (put_le_dev ..).trans hi⟩
-lemma moment (h : UI f l) : ∃ M, ∀ᶠ i in l, |(f i).moment| ≤ M := by
-  obtain ⟨M,hM⟩ := h.dev 0
-  exact ⟨M,hM.mono fun i hi ↦ le_trans (by simpa using (f i).le_dev 0) hi⟩
 
 lemma comp (h : UI f l) {u : κ → ι} (hu : Tendsto u k l) : UI (fun i ↦ f (u i)) k :=
   ⟨h.mass.imp fun _ ↦ hu.eventually, fun _ hε ↦ (h.tails hε).imp fun _ ↦ hu.eventually⟩

@@ -79,9 +79,5 @@ theorem cocycle_preimage {j : ℕˢ} (m : z.d.Mod (z.fare p i)) (n : z.d.Mod (z.
   simpa only [(h.bijective m).2.image_preimage] using
     h.cocycle m n ((v (z.powMat p i)).preimage U)
 
-theorem weaken {θ'} (ge : θ ≤ θ') (bound : θ' ≤ s.t * p.log) :
-    VLModel z s p θ' P v R E f :=
-  { h with toVLShape := h.toVLShape.weaken ge bound }
-
 end VLModel
 end OAI.NumberTheory.RankCircuits.Square

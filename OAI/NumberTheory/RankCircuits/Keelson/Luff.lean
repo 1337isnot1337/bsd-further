@@ -7,7 +7,6 @@ public import OAI.NumberTheory.RankCircuits.Freeze.Cruise
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Igneous.HighSeas
 open NSA Growth ScaleSeq Crystal.Deck Arena.Pt Archive Dynamo Freeze Harp.Instrument Square Tunnel

@@ -25,7 +25,6 @@ use H-injectivity of pullback by doubling.
 -/
 
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.RRAux
 open CategoryTheory AG AG.Space

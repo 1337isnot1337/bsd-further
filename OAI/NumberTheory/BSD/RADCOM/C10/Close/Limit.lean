@@ -20,7 +20,6 @@ therefore suffices. This gives a good cover.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet Diag Filter Topology

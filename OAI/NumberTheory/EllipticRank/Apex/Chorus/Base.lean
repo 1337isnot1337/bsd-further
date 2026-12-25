@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Burn.Hydro
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

@@ -21,7 +21,6 @@ the rounding lemma.
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
-set_option autoImplicit false
 
 open Real Filter Matrix AG
 

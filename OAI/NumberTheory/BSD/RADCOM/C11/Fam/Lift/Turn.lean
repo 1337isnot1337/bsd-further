@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Edge
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Read
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Lift

@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.SQ.Eng
 open Growth NSA Tally HX
 open scoped Classical
 
-
 /-- At most, allowing little-o error at given size.
 When size zero means exactly at most. -/
 @[trop_unfold]
@@ -26,7 +25,6 @@ scoped notation:50 x:51 " ≐[" a "] " y:51 => Nearby a x y
 variable {a x y z : ℝˢ}
 
 theorem Leeway.trans (h : x ≲[a] y) (k : y ≲[a] z) : x ≲[a] z := by xtrop
-theorem Nearby.le (h : x ≐[a] y) : x ≲[a] y := by xtrop
 
 variable {I : Type*}
 

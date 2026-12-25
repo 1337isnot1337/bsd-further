@@ -138,10 +138,6 @@ lemma Pays.subset (hs : Pays a s) (h : ∀ᶠ D in divFilter, t D ⊆ s D) : Pay
   obtain ⟨e,he,p,l⟩ := k
   exact ⟨e,he,p,fun x hx => l x (sub hx)⟩
 
-lemma Based.congr (hs : Based g s) (h : s =ᶠ[divFilter] t) : Based g t := hs.subset h.ge
-lemma Low.congr (hs : Low v u s) (h : s =ᶠ[divFilter] t) : Low v u t := hs.subset h.ge
-lemma Pays.congr (hs : Pays a s) (h : s =ᶠ[divFilter] t) : Pays a t := hs.subset h.ge
-
 lemma Based.union (hs : Based g s) (ht : Based g t) : Based g (fun D => s D ∪ t D) := by
   rw [based_iff_via] at *
   exact (hs.and ht).mono fun _ p =>
@@ -176,11 +172,6 @@ lemma pays_of_covers (h : ∀ᶠ D in divFilter, ∀ x ∈ s D, Covers (dsq D �
 lemma low_zero : Low v u (fun _ => {0}) := by simp [Low, Real.exp_nonneg]
 lemma pays_zero : Pays a (fun _ => {0}) := pays_of_covers (by simp)
 lemma based_zero : Based g (fun _ => {0}) := by simp [based_iff_via]
-
-lemma low_one : Low v 0 (fun _ => {1}) := by
-  intro ε hε
-  filter_upwards with D
-  simpa [Real.one_le_exp_iff] using mul_nonneg (dsq_nonneg D) hε.le
 
 lemma pays_one : Pays 0 (fun _ => {1}) := pays_of_covers (by simp [Covers])
 lemma based_one : Based g (fun _ => {1}) := by simp [based_iff_via]

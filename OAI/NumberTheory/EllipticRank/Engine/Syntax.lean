@@ -7,7 +7,6 @@ public import Mathlib.Data.DFinsupp.BigOperators
 noncomputable section
 namespace OAI.NumberTheory.EllipticRank.Engine
 open Classical
-set_option synthInstance.maxSize 4096
 
 /-- Base grammar. -/
 structure Alphabet where

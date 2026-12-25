@@ -18,7 +18,6 @@ this time allowing an arbitrarily small error. Compare `Batch.ticket`.
 -/
 
 @[expose] public noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 
 open Sheet Diag Cfg OAI.NumberTheory.HeckeWeil.AR

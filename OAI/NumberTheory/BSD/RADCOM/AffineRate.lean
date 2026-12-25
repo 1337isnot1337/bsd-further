@@ -28,9 +28,6 @@ variable {f g : ℝ → ℝ} {s t : ℝ} (hf : HasRate f s)
 theorem const (c : ℝ) : HasRate (fun _ ↦ c) 0 :=
   fun _ _ ↦ by simp
 
-theorem id : HasRate (fun x ↦ x) 1 :=
-  fun _ _ ↦ (one_mul _).symm
-
 /-- An upper bound by a line on a positive ray bounds the slope. -/
 theorem slope_le {a r b s : ℝ}
     (h : ∀ t : ℝ, 0 ≤ t → a + t * r ≤ b + t * s) : r ≤ s := by

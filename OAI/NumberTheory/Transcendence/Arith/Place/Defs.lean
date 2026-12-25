@@ -56,8 +56,6 @@ variable (v : FinPlace K)
 /-- The rational prime below a prime. -/
 def resPrime : Nat.Primes := ⟨Ideal.absNorm (v.asIdeal.under ℤ), Nat.absNorm_under_prime _⟩
 
-lemma resPrime_mem : (v.resPrime.val : 𝓞 K) ∈ v.asIdeal := Int.absNorm_under_mem _
-
 lemma intCast_mem (n : ℤ) : (n : 𝓞 K) ∈ v.asIdeal ↔ (v.resPrime.val : ℤ) ∣ n :=
   Int.cast_mem_ideal_iff
 
@@ -174,8 +172,6 @@ omit [NumberField K] in
 @[simp] lemma deg_inf : (inf w).deg = w.mult := rfl
 omit [NumberField K] in
 @[simp] lemma deg_fin : (fin z).deg = z.deg := rfl
-@[simp] lemma base_inf : (inf w).base = none := rfl
-@[simp] lemma base_fin : (fin z).base = some z.resPrime := rfl
 @[simp] lemma isInf_inf : (inf w).IsInf := rfl
 @[simp] lemma not_isInf_fin : ¬(fin z).IsInf := Option.some_ne_none _
 omit [NumberField K] in
@@ -206,21 +202,6 @@ namespace Place
 
 variable (v : Place K)
 
-lemma exists_one_lt_abv : ∃ x, 1 < v.abv x := by
-  cases v with
-  | inf w =>
-    refine ⟨((2:ℕ):K), ?_⟩
-    change 1 < w _
-    rw [InfinitePlace.map_natCast]
-    norm_num
-  | fin w =>
-    refine ⟨(w.resPrime.val : K)⁻¹, ?_⟩
-    have h := (w.abv_lt_one_iff _).mpr w.resPrime_mem
-    have h0 := w.resPrime.property.ne_zero
-    rw [map_inv₀, one_lt_inv₀]
-    · simpa using h
-    · exact w.abv.pos (by exact_mod_cast h0)
-
 /-- Completion at the normalized absolute value. -/
 abbrev Completion := AbsoluteValue.Completion v.abv
 
@@ -234,11 +215,6 @@ lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) := by
   rintro _ ⟨y, rfl⟩
   exact ⟨y.ofAbs, rfl⟩
 
-instance : NontriviallyNormedField v.Completion :=
-  ⟨by
-    obtain ⟨x, hx⟩ := v.exists_one_lt_abv
-    exact ⟨algebraMap K v.Completion x, by simpa⟩⟩
-
 lemma isUltrametricDist (h : ¬v.IsInf) : IsUltrametricDist v.Completion := by
   apply IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm
   change ∀ x y : v.Completion, ‖x+y‖ ≤ _
@@ -250,8 +226,6 @@ lemma isUltrametricDist (h : ¬v.IsInf) : IsUltrametricDist v.Completion := by
 
 instance (z : FinPlace K) : IsUltrametricDist (fin z).Completion :=
   (fin z).isUltrametricDist (by simp)
-instance (z : PPlace K p) : IsUltrametricDist z.place.Completion :=
-  inferInstanceAs (IsUltrametricDist (fin z.val).Completion)
 
 end Place
 
@@ -259,8 +233,6 @@ namespace PPlace
 variable (v : PPlace K p)
 
 @[simp] lemma abv_place : v.place.abv = v.val.abv := rfl
-@[simp] lemma deg_place : v.place.deg = v.val.deg := rfl
-@[simp] lemma base_place : v.place.base = some v.val.resPrime := rfl
 @[simp] lemma not_isInf : ¬v.place.IsInf := Option.some_ne_none _
 
 end PPlace

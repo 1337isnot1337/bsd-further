@@ -17,7 +17,6 @@ a basic cover. Outside the hypotheses the definitions are junk.
 
 @[expose] public section
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.AG
 

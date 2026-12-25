@@ -65,22 +65,9 @@ theorem trans_f (u : Fat X Y) (v : Fat Y Z) : (u.trans v).f = v.f ⊚ u.f * v.W.
 theorem tensor_W (X W : C.Ob) : (tensor X W).W = W := rfl
 theorem tensor_f (X W : C.Ob) : (tensor X W).f = (X * W).id := rfl
 
-@[simp] theorem refl_trans (u : Fat X Y) : (refl X).trans u = u := by
-  apply Fat.ext
-  · rw [trans_W, refl_W, one_mul]
-  · rwₒ [trans_f, refl_f, ← id_mul, comp_id]
-
-@[simp] theorem trans_refl (u : Fat X Y) : u.trans (.refl Y) = u := by
-  apply Fat.ext
-  · rw [trans_W, refl_W, mul_one]
-  · rwₒ [trans_f, refl_W, refl_f, id_one, mul_one, id_comp]
-
 /-- Isomorphic amplifications. -/
 def Sim (u v : Fat X Y) : Prop :=
   ∃ i, (i :ₒ u.W ⟶ v.W) ∧ i.Iso ∧ v.f ⊚ X.id * i = u.f
-
-@[refl] theorem Sim.refl (u : Fat X Y) : u.Sim u :=
-  ⟨u.W.id, by wt, by wt, by rwₒ [← id_mul, comp_id]⟩
 
 @[symm] theorem Sim.symm {u v : Fat X Y} (h : u.Sim v) : v.Sim u := by
   rcases h with ⟨i, hi, ii, eq⟩
@@ -91,8 +78,6 @@ theorem Sim.trans {u v w : Fat X Y} (h : u.Sim v) (k : v.Sim w) : u.Sim w := by
   rcases h with ⟨i, hi, ii, ei⟩
   rcases k with ⟨j, hj, ij, ej⟩
   exact ⟨j ⊚ i, by wt, by wt, by rwₒ [id_mul_comp, ← comp_assoc, ej, ei]⟩
-
-instance : Trans (Sim (X := X) (Y := Y)) Sim Sim := ⟨Sim.trans⟩
 
 end Fat
 end OAI.NumberTheory.BSD.RADCOM.Sheet

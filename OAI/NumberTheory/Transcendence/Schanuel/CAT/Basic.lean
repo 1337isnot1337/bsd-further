@@ -206,8 +206,6 @@ theorem of_range
     refine ⟨c, fun z => ?_⟩
     simpa only [← hc, hf.dist_eq] using cn (f a) (f b) t (f z)
 
-theorem space (hs : Geoconvex s) : Space s := of_range (by simpa) isometry_subtype_coe
-
 theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
   intro a ha b hb t
   rw [Metric.mem_closedBall] at *
@@ -217,21 +215,6 @@ theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
   have h1 := unitInterval.one_minus_nonneg t
   linear_combination h + (1 - (t : ℝ)) * ha + (t : ℝ) * hb
 
-theorem equalizer {f g : X → Y} (hf : Isometry f) (hg : LipschitzWith 1 g)
-    : Geoconvex {x | f x = g x} := by
-  intro a ha b hb t
-  simp only [Set.mem_ofPred_eq] at *
-  rw [map_chord hf]
-  symm
-  apply eq_chord
-  · rw [hf.dist_eq, ha]
-    simpa using hg.dist_le_mul (chord a b t) a
-  · rw [hf.dist_eq, hb]
-    simpa using hg.dist_le_mul (chord a b t) b
-
-theorem fixed {f : X → X} (hf : LipschitzWith 1 f) : Geoconvex {x | f x = x} := by
-  simpa [eq_comm] using equalizer isometry_id hf
-
 end Geoconvex
 
 /-- Polarization on two directed chords. -/
@@ -239,11 +222,6 @@ def cross (a b c d : X) : ℝ := (dist a d ^ 2 + dist b c ^ 2 - dist a c ^ 2 - d
 
 omit [Space X] in
 theorem cross_neg (a b c d : X) : cross a b d c = - cross a b c d := by simp only [cross]; ring
-
-omit [Space X] in
-@[simp]
-theorem cross_self (a b : X) : cross a b a b = dist a b ^ 2 := by
-  simp only [cross, dist_self, dist_comm b a]; ring
 
 theorem cn_joint (a b c d : X) (t : I)
     : dist (chord a c t) (chord b d t) ^ 2

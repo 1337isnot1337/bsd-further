@@ -25,7 +25,6 @@ the path. By centered neutrality this gives equality.
 -/
 
 public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet OAI.NumberTheory.HeckeWeil.AR C11EC AG

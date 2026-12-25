@@ -381,9 +381,6 @@ variable {I : Stage}
 def flow (I : Stage) (p : Finset ℕ) (X : HMat ℕ) : Stage :=
   ⟨I.axes, I.border.flow p X⟩
 
-@[simp] theorem flow_axes : (I.flow p X).axes = I.axes := rfl
-@[simp] theorem flow_border : (I.flow p X).border = I.border.flow p X := rfl
-
 namespace Valid
 
 theorem flowable (h : I.Valid k work p) : I.border.Flowable p :=

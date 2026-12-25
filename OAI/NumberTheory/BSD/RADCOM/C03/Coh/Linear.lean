@@ -78,11 +78,6 @@ def linearOfG [W.G.Linear K] [W.G.Compatible K]
 variable {W}
 
 omit [W.Strict] in
-theorem integral_sca [W.Linear K] {A : W.C.Ob} (h : W.Bundle A) (a : K) :
-    W.Integral A A ((W.η.ob A).sca a) :=
-  W.integral h h (by wt) (W.η.arr_scaT _ _)
-
-omit [W.Strict] in
 theorem Integral.smul [W.Linear K] {A B f} (h : W.Integral A B f)
     (a : K) : W.Integral A B (a • f) := by
   refine W.integral h.left h.right (i := a • W.lift A B f) (by wt) ?_

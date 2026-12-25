@@ -13,11 +13,9 @@ public section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Arena.Obj
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 variable {V W U : (C.views g).Obj} (u : V.carrier ≃ₕ W.carrier) (e : V.unit = W.unit)
@@ -128,14 +126,5 @@ theorem act_eq : V.act a = V.move V a rfl := rfl
 
 theorem Projects.act (hp : V.Projects P p) : V.Projects (a.move P) (V.act a p) :=
   hp.move a rfl
-
-instance : MulAction V.carrier.Aut V.Pt where
-  smul a := V.act a
-  one_smul p := by
-    change V.act 1 p = p
-    simp
-  mul_smul a b p := by
-    change V.act (a*b) p = V.act a (V.act b p)
-    rw [act_mul,Iso.mul_apply]
 
 end OAI.NumberTheory.RankCircuits.Arena.Obj

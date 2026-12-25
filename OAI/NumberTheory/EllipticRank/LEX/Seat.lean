@@ -126,13 +126,6 @@ variable {I : Type} {α : I → Type} {d : (i : I) → XStation E.C (α i)}
 def root (i : I) : E.Root := (x.seat i).root
 def sym (ω : E.Ω) : ∀ i, α i := fun i => (x.seat i).sym ω
 
-def perm (π : E.Perm) : E.Batch d where
-  seat i := (x.seat i).perm π
-  inj := π.root.injective.comp x.inj
-
-@[simp] lemma root_perm (π) (i) : (x.perm π).root i = π.root (x.root i) := rfl
-@[simp] lemma sym_perm (π) : (x.perm π).sym = x.sym ∘ π.act := rfl
-
 variable [Finite I]
 
 def roots : Finset E.Root := (Set.finite_range x.root).toFinset

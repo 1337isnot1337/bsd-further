@@ -15,7 +15,6 @@ Then repair to a global solution using small columns.
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Curve.RowAux
-set_option autoImplicit false
 
 open Matrix
 variable {F : NF} {k n : ℕ} {A : Matrix (Fin k) (Fin n) KB}

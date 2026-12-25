@@ -59,8 +59,6 @@ def event (B : Box) (p : Pairing Λ) (e : Event) : L := e.kern n.hi (n.box B) (n
 theorem event_var (B : Box) (p : Pairing Λ) (a : Atom) : n.event B p (.var a) = n.atom B p a := rfl
 @[simp]
 theorem event_top (B : Box) (p : Pairing Λ) : n.event B p .top = n.box B := rfl
-@[simp]
-theorem event_bot (B : Box) (p : Pairing Λ) : n.event B p .bot = n.hi := rfl
 
 @[simp]
 theorem event_sup (B : Box) (p : Pairing Λ) (e f : Event)

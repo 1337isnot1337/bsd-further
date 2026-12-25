@@ -17,7 +17,6 @@ variable {S : Scene} {p : Nat.Primes} {A : Type}
   [CommRing A] [Algebra (Cp p) A]
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-
 open Spectrum
 open scoped Pointwise
 
@@ -36,12 +35,7 @@ omit [InnerProductSpace ℝ E] in
 lemma disjoint : Disjoint f.side f.flip.side :=
   Set.disjoint_left.mpr (by simp [side]; exact fun _ h => h.le)
 
-@[simps] def stretch (c : ℝ) : Fence E := ⟨f.u,c*f.b,f.ne⟩
-
 end Fence
-
-def Gates.stretch (s : Gates E) (c : ℝ) : Gates E :=
-  s.image (·.stretch c)
 
 namespace Plan
 
@@ -79,7 +73,6 @@ lemma single (f : Fence E) (hf : f.b ≠ 0) : Plan f.side {f} := by
 
 end Plan
 
-
 lemma exists_plan [Nontrivial E] {U : Set E} (h : IsCell U) : ∃ s, Plan U s := by
   induction h with
   | univ => exact ⟨_, .start⟩
@@ -98,7 +91,6 @@ def Guard (c : E → S.Site) (r : Asset S p A) (s : Gates E) (x : A) :=
   ∀ f ∈ s, ∃ o h, Free (tap p ((f.atLine o h).map c) x) r
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-
 
 private lemma fee_bill {w : Web E} {m : Pair E} {g : E → ℝ} {M : ℝ}
     (gn : ∀ q, 0 ≤ g q) (gi : Integrable g (Λ E))
@@ -139,7 +131,6 @@ private lemma fee_bill {w : Web E} {m : Pair E} {g : E → ℝ} {M : ℝ}
   filter_upwards [t.eventually_lt_const hb, fB] with n hn h
   exact lt_of_le_of_lt (integral_mono_of_nonneg (.of_forall fun _ => le_max_left ..)
     (bi.mono' (fm n) h) (.of_forall fun _ => le_max_left ..)) hn
-
 
 namespace Guard
 variable {c : E → S.Site} {r : Asset S p A} {s : Gates E} {x : A} {U : Set E}
@@ -249,7 +240,6 @@ lemma pay (g : Guard c r s x) (hc : IsChart c) (plan : Plan U s)
   have ht := fence f hf q (lt_of_le_of_ne (not_lt.mp h) (hq _ hf).symm)
   filter_upwards [(tendsto_id.prodMk tendsto_const_nhds).eventually ht] with n hn
   exact lt_of_le_of_lt (max_le le_rfl (sub_nonpos.mpr hn.le)) hc
-
 
 lemma move (g : Guard c r s x) (hc : IsChart c) (plan : Plan U s)
     {o z : E} {a b : ℝ}

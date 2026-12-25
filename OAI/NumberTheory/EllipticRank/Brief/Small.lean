@@ -11,6 +11,12 @@ universe u v w
 
 variable {b : Budget} {X : Obj.{u}} {Y : Obj.{v}}
 
+attribute [brief] Brief.idx Budget.brief_seed Brief.type
+  BriefArrow.dom BriefArrow.cod BriefArrow.plain
+
+@[brief] theorem brief_truthData (b : Budget) (p : Prop) : Brief b (truthData p) :=
+  Brief.standard b _
+
 namespace Brief
 
 /-- Recover Brief preimages. -/

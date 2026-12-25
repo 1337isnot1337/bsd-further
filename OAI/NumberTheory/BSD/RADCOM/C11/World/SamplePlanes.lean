@@ -71,9 +71,6 @@ variable [C.Ab]
 
 def fil : C.Fil s.chain.ι := s.chain.toFil
 
-@[simp]
-theorem fil_base : s.fil.base = s.W := rfl
-
 abbrev gr : C.Ob := s.fil.gr
 
 variable [C.Length]

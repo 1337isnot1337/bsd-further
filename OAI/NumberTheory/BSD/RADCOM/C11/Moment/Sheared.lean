@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Label.Restrict
 -/
 
 noncomputable section
-set_option autoImplicit false
 set_option synthInstance.maxSize 1024
 
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Moment.Mosaic

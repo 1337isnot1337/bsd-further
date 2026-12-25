@@ -73,8 +73,6 @@ def Supported (D : CompleteSublattice L) := ∀ l, Lives D (X.x l)
 
 instance : Zero (Lab p ι L) := ⟨⟨fun _ => 0, fun _ => capped_zero⟩⟩
 
-@[simp] lemma zero_x (l) : (0 : Lab p ι L).x l = 0 := rfl
-
 lemma μ_zero (l) : (0 : Lab p ι L).μ l = len := mass_zero (α_ne p l)
 
 variable [Fintype ι]

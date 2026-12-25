@@ -7,12 +7,10 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Headlight
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 namespace OAI.NumberTheory.RankCircuits.Square
 open NSA
 
 open Growth HX Classical
-set_option synthInstance.maxSize 4096
 
 namespace Station
 open Params Chassis Sheets Plates Trial Factory

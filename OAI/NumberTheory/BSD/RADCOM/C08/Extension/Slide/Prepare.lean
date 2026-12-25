@@ -13,7 +13,6 @@ A common shift for the vertical family.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 
 namespace Renew

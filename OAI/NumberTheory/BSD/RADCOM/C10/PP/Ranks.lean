@@ -129,10 +129,6 @@ omit [s.PPRank] in
 @[expose] noncomputable def rdist (X : HMat I) (U V : Term s P Y) : ℝ :=
   (U ⊔ V).rk X - (U ⊓ V).rk X
 
-/-- Rank as a valuation (to use `Val.gap` etc.). -/
-@[expose] noncomputable def rankVal (h : P.Legal X) : Val (Term s P Y) :=
-  ⟨fun U => U.rk X, fun _ _ e => rk_mono h e, rk_val h⟩
-
 theorem rdist_nonneg (h : P.Legal X) (U V : Term s P Y) :
     0 ≤ rdist X U V :=
   sub_nonneg.mpr (rk_mono h (inf_le_left.trans le_sup_left))

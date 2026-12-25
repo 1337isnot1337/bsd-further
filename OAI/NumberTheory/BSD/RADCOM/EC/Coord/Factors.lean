@@ -15,7 +15,6 @@ fixed axes and fixed width ratio, so all losses may depend on these.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.Frame
 open CategoryTheory AG AG.Space Filter

@@ -8,7 +8,6 @@ The raw two-stamp realization of the records, and its symmetry rules.
 Later we show the price identity between any two heights.
 -/
 
-set_option autoImplicit false
 @[expose] public noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rays

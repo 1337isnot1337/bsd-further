@@ -67,8 +67,6 @@ def val (ρ : Setting Z) (s : Z → ℍ) : ℍ :=
 
 variable (s : Z → ℍ)
 
-@[simp] lemma val_hor (q : ℍˣ) : (hor q).val s = q := rfl
-
 @[simp] lemma val_vert (q : ℍˣ) (t : Z) : (vert q t).val s = q.val * s t := rfl
 
 @[simp] lemma val_lhs : lhs.val s = 1 := rfl

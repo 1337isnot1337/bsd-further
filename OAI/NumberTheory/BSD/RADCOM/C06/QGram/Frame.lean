@@ -59,9 +59,6 @@ def mono (h : t ⊆ s) : Frame t c d q where
   label := F.label
   orth := F.orth
 
-@[simp] lemma mono_e (h : t ⊆ s) : (F.mono h).e = F.e := rfl
-@[simp] lemma mono_f (h : t ⊆ s) : (F.mono h).f = F.f := rfl
-
 end
 end Frame
 

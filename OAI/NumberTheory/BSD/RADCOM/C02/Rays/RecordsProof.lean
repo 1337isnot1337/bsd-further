@@ -11,7 +11,6 @@ Calibrate using exponentials of a single prime,
 to transfer exact limiting price formulas to all records.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Rays
 open Filter Topology OAI.NumberTheory.RankCircuits CT Fan Dusk

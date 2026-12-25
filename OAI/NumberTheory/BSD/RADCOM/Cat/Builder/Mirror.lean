@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Opposite
 -/
 
 public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder

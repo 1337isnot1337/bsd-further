@@ -14,7 +14,6 @@ the bit choices; `post_gates` can check it; `discrepancy` load bound.
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.HeckeWeil.Flats
 

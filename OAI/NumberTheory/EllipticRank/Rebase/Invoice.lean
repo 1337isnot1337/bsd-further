@@ -9,12 +9,10 @@ public import OAI.NumberTheory.EllipticRank.Rebase.Couple
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false
 
 namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
-set_option synthInstance.maxSize 4096
 
 section
 open HX.Obj

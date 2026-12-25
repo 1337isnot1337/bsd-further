@@ -145,10 +145,6 @@ lemma Caged.prod (hg : Caged u g) (hh : Caged u h) :
   · exact le_max_of_le_left (hi.1 p hg)
   · exact le_max_of_le_right (hi.2 p hh)
 
-omit [Field K] in
-lemma Caged.rows (hg : Caged u g) (f : ∀ i, A i → R i) :
-    Caged u (fun i => (g i).rows (f i)) := hg
-
 lemma Caged.joint [∀ i, Fintype (R i)] {y : ∀ i, Gen K (R i × D.Let L)}
     (hg : Caged u g) (hy : Caged u y) (J : ℝ) :
     Caged u (D.joint J g y) :=

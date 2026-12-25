@@ -169,16 +169,6 @@ def grow {z : ℝ} (hz : z ∉ Set.range c.color) (t : ℝ) : L.Cloth (ι ⊕ Un
   ⟩
   width := vaug c.width t
 
-omit [W.Core] [Finite ι] in
-@[simp]
-theorem grow_pull {z : ℝ} (hz : z ∉ Set.range c.color) (t) : (c.grow hz t).pull (bud ι) = c := rfl
-
-omit [Finite ι] in
-@[simp]
-theorem grow_slot {z : ℝ} (hz : z ∉ Set.range c.color) (t)
-    : (c.grow hz t).slot (rootSlot ι) = L.tape z t :=
-  rfl
-
 omit [W.Core] in
 theorem fresh : ∃ z, z ∉ Set.range c.color := (Set.finite_range c.color).exists_notMem
 

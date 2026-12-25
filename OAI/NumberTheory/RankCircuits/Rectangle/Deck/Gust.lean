@@ -38,10 +38,7 @@ variable [PrismAPI] (z : Params) {p : HPrime}
 
 @[internal] def ballast (e : ℤˢ) : z.Wind p := ★(Atlas.ballast e)
 
-
 @[internal] def dplus (d e : z.Pulse p) : z.Pulse p := ★(d+e)
-@[simp] lemma dplus_apply (d e : z.Pulse p) (c) : z.dplus d e c = d c + e c := by
-  standardize; rfl
 lemma gust_dplus (d e : z.Pulse p) : z.gust (z.dplus d e) = z.gust d * z.gust e := by
   standardize; funext; exact pow_add ..
 
@@ -62,7 +59,6 @@ lemma ballast_add (a b) : z.ballast (p := p) (a+b) = z.ballast a * z.ballast b :
 
 lemma ballast_neg (a) : z.ballast (p := p) (-a) = (z.ballast a)⁻¹ := by
   standardize; funext; exact zpow_neg ..
-
 
 lemma ballast_le_nat (a : ℕˢ) (L : z.soil p) : z.ballast a ◃ L ≤ L := by
   rw [Wind.blow,Rod.send_iff]
@@ -88,7 +84,6 @@ lemma stroke_add (r s) : z.stroke (p := p) (r+s) = z.stroke r * z.stroke s := by
 lemma stroke_anti {r s} (l : r ≤ s) (L : z.soil p) :
     z.stroke s ◃ L ≤ z.stroke r ◃ L :=
   z.gust_anti (by standardize with l; exact fun _ => Nat.mul_le_mul_right _ l) _
-
 
 end Params
 end OAI.NumberTheory.RankCircuits.Square

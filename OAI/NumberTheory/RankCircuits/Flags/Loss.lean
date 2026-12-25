@@ -115,10 +115,6 @@ instance : AddCommMonoid (Loss V) where
   add_comm _ _ := by ext; simp [add_comm]
   nsmul := nsmulRec
 
-@[simp] theorem sum_apply {ι} (s : Finset ι) (f : ι → Loss V) (X : V.Pt) :
-    (∑ i ∈ s, f i) X = ∑ i ∈ s, f i X := by
-  classical induction s using Finset.induction_on <;> simp_all
-
 @[legal] theorem legal_add : Legal (fun (v : A.Obj) (l m : Loss v) => l + m) := by
   change Legal (@plus _ A)
   legal_intro I v hv l hl m hm
@@ -139,8 +135,6 @@ def pull (i : U.Iso V) : Loss U where
   sort _ _ := by rw [i.map_inf,i.map_sup]; exact L.sort ..
   nonneg _ := L.nonneg _
   zero := by simp
-
-@[simp] theorem pull_apply (i : U.Iso V) (X) : L.pull i X = L (i X) := rfl
 
 /-- Positive-part displacement charge. Offset is clamped to ≤0. -/
 def owe (i : V.Aut) (a : g.R) : Loss V where

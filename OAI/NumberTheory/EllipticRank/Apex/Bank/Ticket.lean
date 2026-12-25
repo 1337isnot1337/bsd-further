@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.EllipticRank.Apex.Bank.Rig
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

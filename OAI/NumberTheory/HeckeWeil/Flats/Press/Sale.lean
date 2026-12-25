@@ -5,7 +5,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Technique
 public import OAI.NumberTheory.HeckeWeil.Flats.StampSpec
 public import OAI.NumberTheory.HeckeWeil.Flats.Press.Group
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

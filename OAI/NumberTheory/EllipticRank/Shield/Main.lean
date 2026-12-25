@@ -10,7 +10,6 @@ public import OAI.NumberTheory.EllipticRank.Low.Cross
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Square.Shield
 open NSA Growth HX Pas
-set_option synthInstance.maxSize 4096
 
 open OAI.NumberTheory.EllipticRank Low
 

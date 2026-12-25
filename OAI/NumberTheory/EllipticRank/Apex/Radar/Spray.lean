@@ -4,7 +4,6 @@ public import OAI.NumberTheory.EllipticRank.Apex.Radar.Receiver
 public import OAI.NumberTheory.EllipticRank.Apex.Radar.Surface
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 open scoped Classical
 

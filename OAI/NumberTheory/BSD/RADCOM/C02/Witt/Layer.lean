@@ -50,9 +50,6 @@ lemma iff_mem : Gen L x y ↔ y ∈ L ⊔ Ainf p ∙ x := by
     obtain ⟨r,rfl⟩ := Submodule.mem_span_singleton.mp hw
     exact ⟨r, by rwa [add_sub_cancel_right]⟩
 
-lemma trans (h₁ : Gen L x y) (h₂ : Gen L y z) : Gen L x z :=
-  iff_mem.mpr (h₂.mem le_sup_left (iff_mem.mp h₁))
-
 end Gen
 
 namespace Kills

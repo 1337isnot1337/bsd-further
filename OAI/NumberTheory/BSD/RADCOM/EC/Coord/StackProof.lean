@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Local.BandStack
 
 /-! # Stacked rows, from model jet interpolation -/
 
-set_option autoImplicit false
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace Curve
 open scoped Matrix

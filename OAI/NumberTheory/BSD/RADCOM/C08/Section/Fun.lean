@@ -119,17 +119,6 @@ public theorem Γ_clear (hT : T.Input R) (hX : W.Clear A X) :
     show len e[T.obj] = W.r T.obj from rfl, hT.rank, mul_assoc]
   exact mul_le_mul_of_nonneg_left (c.neutral.cap_le_mul X hT.width_nonneg) hT.ρ_pos.le
 
-public theorem Γ_amplify (hT : T.Input R) (hX : R.action.Core A X)
-    (hB : W.Neutral B) (b : 0 < W.r B) :
-    (T.amplify B).Γ R A X = e[B] * T.Γ R A X := by
-  have hS := hT.amplify hB b
-  have p := hT.pass_Γ hX
-  symm
-  refine eq_of_len_eq ((hS.le_Γ_iff hX).mpr (p.amplify B)) ?_
-  rw [hS.len_Γ hX, Cut.len_mul le_rfl p.le, hT.len_Γ hX,
-    ← mul_assoc]
-  rfl
-
 public theorem Γ_mul_full (hT : T.Input R) (hX : R.action.Core A X) (hB : W.Neutral B) :
     T.Γ R (A * B) (X * e[B]) = T.Γ R A X * e[B] := by
   have p := hT.pass_Γ hX

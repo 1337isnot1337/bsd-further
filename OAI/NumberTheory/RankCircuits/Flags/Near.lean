@@ -29,8 +29,6 @@ variable {g : Scale} {X Y Z W : V.Pt}
 theorem trans (h : X.Near g Y) (k : Y.Near g Z) : X.Near g Z := by
   rtrop [d_triangle X Y Z]
 
-instance : Trans (Near (V:=V) g) (Near g) (Near g) := ⟨trans⟩
-
 theorem weaken (h : X.Near g Y) {k} (w : k ≤ g) : X.Near k Y := by rtrop
 
 theorem add (h : X.Near g Y) (k : Z.Near g W) : (X+Z).Near g (Y+W) := by

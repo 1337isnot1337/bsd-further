@@ -34,9 +34,6 @@ omit [W.Strict] in
 omit [W.Strict] in
 theorem bundle (x : W.Forms A) : W.Bundle x.val := x.mem.right
 
-omit [W.Strict] in
-theorem eta (x : W.Forms A) : W.η.ob x.val = W.η.ob A := x.mem.eta.symm
-
 theorem comm (x y : W.Forms A) : W.Comm x.val y.val :=
   x.mem.symm.trans y.mem
 
@@ -61,14 +58,6 @@ instance : ValLat (W.Forms A) where
 
 theorem le_iff (x y : W.Forms A) : x ≤ y ↔ W.Below x.val y.val := Iff.rfl
 
-@[simp] theorem val_inf (x y : W.Forms A) :
-    (x ⊓ y).val = W.meet x.val y.val := rfl
-
-@[simp] theorem val_sup (x y : W.Forms A) :
-    (x ⊔ y).val = W.join x.val y.val := rfl
-
-@[simp] theorem d_val (x : W.Forms A) : W.d x.val = len x := rfl
-
 @[simp] theorem formGap_val (x y : W.Forms A) : W.formGap x.val y.val = gap x y :=
   (x.comm y).gap_meet
 
@@ -84,7 +73,6 @@ theorem dist_eq (x y : W.Forms A) : dist x y = d1 x y := rfl
   rw [formDist, formGap_val, formGap_val, dist_eq, d1]
 
 instance : SortMetric (W.Forms A) := rankSortMetric _ dist_eq
-instance : TopologicalLattice (W.Forms A) := SortMetric.topo
 instance : OrderClosedTopology (W.Forms A) := SortMetric.closed
 
 theorem len_lipschitz : LipschitzWith 1 (len : W.Forms A → ℝ) :=

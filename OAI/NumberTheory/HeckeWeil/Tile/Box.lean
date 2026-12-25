@@ -118,9 +118,6 @@ def read (a : Box K n) : 𝓞 K := (coord K).symm fun i => (a i).valMinAbs
 lemma read_inj : Function.Injective (read : Box K n → _) :=
   (show Function.LeftInverse (code K n) read from code_read).injective
 
-@[simp] lemma read_zero : read (0 : Box K n) = 0 := by
-  apply (coord K).injective; ext i; simp [ZMod.valMinAbs_zero]
-
 variable [NeZero n]
 
 lemma log_card_box : log (Nat.card (Box K n)) = absDeg K * log n := by
@@ -151,24 +148,6 @@ lemma code_ker {x : 𝓞 K} (h : code K n x = 0) :
   refine ⟨(coord K).symm z, (coord K).injective ?_⟩
   rw [map_nsmul, AddEquiv.apply_symm_apply]
   ext i; rw [Pi.smul_apply, nsmul_eq_mul, hz i]
-
-/-- Decoding additive up to a carry in a side-independent alphabet. -/
-lemma carry (a b : Box K n) :
-    ∃ c : Box K 4, read (a + b) - read a - read b = n • read c := by
-  obtain ⟨y, hy⟩ := code_ker (x := read (a + b) - read a - read b) (n := n) (by simp)
-  refine ⟨code K 4 y, ?_⟩
-  rw [read_code y, hy]
-  intro i
-  apply lt_of_mul_lt_mul_left _ (by positivity : (0 : ℝ) ≤ n)
-  rw [← abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n), ← abs_mul,
-    abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n), ← Int.cast_natCast, ← Int.cast_mul,
-    ← nsmul_eq_mul, ← Pi.smul_apply, ← map_nsmul, ← hy]
-  simp only [map_sub, Pi.sub_apply, Int.cast_sub, Int.cast_natCast]
-  refine (abs_sub _ _).trans_lt ((add_le_add
-    ((abs_sub _ _).trans (add_le_add (coord_read_le _ _) (coord_read_le _ _)))
-      (coord_read_le _ _)).trans_lt ?_)
-  push_cast
-  linarith [show (0 : ℝ) < n by exact_mod_cast NeZero.pos n]
 
 end Tile
 end OAI.NumberTheory.HeckeWeil

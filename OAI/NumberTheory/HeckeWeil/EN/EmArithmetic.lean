@@ -13,7 +13,6 @@ so `aug_grade` suffices.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 noncomputable section
 

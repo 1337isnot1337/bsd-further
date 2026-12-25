@@ -16,8 +16,6 @@ apply to the legacy restriction of each packet; show holdings are
 additional ledgers which don't affect these inequalities.
 -/
 
-set_option autoImplicit false
-
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Dusk.Inner

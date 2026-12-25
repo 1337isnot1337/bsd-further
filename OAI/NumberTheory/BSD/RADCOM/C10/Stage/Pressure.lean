@@ -47,10 +47,6 @@ variable (Z : HMat D)
 theorem shift_ρ (U : S.Tpl) : (S.shift z hz).ρ Z U = S.ρ (z • 1 + Z) U := by
   simp only [ρ, shift_cov]; rfl
 
-variable {S} {T : Stage s Ω a}
-
-def Ext.shift (e : Ext S T) : Ext (S.shift z hz) (T.shift z hz) := ⟨e.geo.shift z hz, e.amp⟩
-
 end
 
 section

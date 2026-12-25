@@ -50,7 +50,6 @@ def pair (R : (X ×ₕ Y).Sub) (S : (X ×ₕ Z).Sub) : (X ×ₕ Y ×ₕ Z).Sub :
 @[legal] theorem legal_dom : Legal (@dom G kx C) := by unfold dom; legal
 @[legal] theorem legal_range : Legal (@range G kx C) := by unfold range; legal
 @[legal] theorem legal_inv : Legal (@inv G kx C) := by unfold inv; legal
-@[legal] theorem legal_ker : Legal (@ker G kx C) := by unfold ker; legal
 @[legal] theorem legal_relImage : Legal (@relImage G kx C) := by unfold relImage; legal
 @[legal] theorem legal_relPreimage : Legal (@relPreimage G kx C) := by unfold relPreimage; legal
 @[legal] theorem legal_after : Legal (@after G kx C) := by unfold after; legal

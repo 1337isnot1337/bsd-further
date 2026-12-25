@@ -98,9 +98,6 @@ theorem sep : Sep (pinTint d.paint) B.tint := by
 def indEquiv : B.K ≃ A.K := Equiv.ofBijective j.atomEmb.ind ⟨j.atomEmb.ind.injective, j.surj⟩
 
 @[simp]
-theorem indEquiv_apply (k) : j.indEquiv k = j.atomEmb.ind k := rfl
-
-@[simp]
 theorem indEquiv_symm_ind (k) : j.indEquiv.symm (j.atomEmb.ind k) = k :=
   j.indEquiv.symm_apply_apply k
 
@@ -171,18 +168,6 @@ theorem preserving_iso : (j.iso j').Preserving :=
 
 theorem full_iso : (j.iso j').Full := j.full_glue rfl j'.split j'.surj
 
-@[simp]
-theorem iso_spr_left (k) : (j.iso j').spr (j.desk.spr k) = j'.desk.spr k :=
-  j.glue_spr_left _ _ rfl j'.split.disj k
-
-@[simp]
-theorem iso_spr_right (k) : (j.iso j').spr (j.atomEmb.spr k) = j'.atomEmb.spr k :=
-  j.glue_spr_right _ _ rfl j'.split.disj k
-
-@[simp]
-theorem iso_ind (k) : (j.iso j').ind (j.atomEmb.ind k) = j'.atomEmb.ind k :=
-  j.glue_ind _ _ rfl j'.split.disj k
-
 end Joint
 end Desk
 
@@ -197,9 +182,6 @@ def atom (t : P.J ↪ Shade) (u : Q.J ↪ Shade) : AtomEmb e.anc (P.atom t) (Q.a
   cols := e.compat
   verts k := Empty.elim k
   edges k := Empty.elim k
-
-@[simp]
-theorem atom_spr (t : P.J ↪ Shade) (u : Q.J ↪ Shade) : (e.atom t u).spr = e.pin := rfl
 
 theorem preserving_atom {t : P.J ↪ Shade} {u : Q.J ↪ Shade} (h : ∀ j, u (e.pin j) = t j)
     : (e.atom t u).Preserving :=
@@ -227,15 +209,6 @@ def sumPins (ha : f = g) (hs : Sep l.spr r.spr) : AtomEmb g (A.withPins P t) B w
   edges := r.edges
 
 variable (ha : f = g) (hs : Sep l.spr r.spr)
-
-@[simp]
-theorem sumPins_spr_inl (k) : (l.sumPins r ha hs).spr (.inl k) = l.spr k := rfl
-
-@[simp]
-theorem sumPins_spr_inr (k) : (l.sumPins r ha hs).spr (.inr k) = r.spr k := rfl
-
-@[simp]
-theorem sumPins_ind : (l.sumPins r ha hs).ind = r.ind := rfl
 
 variable {l r}
 

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.Press.Page
 
 /-! An integral tensor network on a row. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

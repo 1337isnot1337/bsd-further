@@ -17,7 +17,6 @@ axial steps and congruences.
 -/
 
 noncomputable section
-set_option autoImplicit false
 
 namespace OAI.NumberTheory.BSD.RADCOM.RRAux
 open CategoryTheory AG AG.Space QMat

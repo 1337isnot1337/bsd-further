@@ -7,8 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Width.Normal
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pad
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.DiagonalPrime
 
-set_option autoImplicit false
-
 namespace OAI.NumberTheory.BSD.RADCOM.RRAux
 
 open CategoryTheory AG AG.Space

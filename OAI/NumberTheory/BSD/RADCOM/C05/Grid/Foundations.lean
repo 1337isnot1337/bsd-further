@@ -44,7 +44,6 @@ theorem WallRep.Lex.midpoint {V : WallRep C ℤ} (h : V.Lex (s.wall rw))
     (g.on (ha.add hw.valid_wt) (hw.retag j)).tgt] at hle
   exact hle
 
-
 namespace C05.Grid
 
 variable {T : Tower} [C.Linear KB]
@@ -72,10 +71,6 @@ theorem IsAllGrid.isGrid (g : W.IsAllGrid s rw m) : W.IsGrid s rw m := by
 theorem IsGrid.rat (g : W.IsGrid s rw m) : W.IsGrid s false m := by
   have h : s.dom false ≤ s.dom rw := ⟨s.wall_rat_le rw, id, id⟩
   exact ⟨g.toRegular.restrict h, g.cuts.restrict h, fun hf ha => g.rk hf (ha.ofRat rw)⟩
-
-omit [C.Linear KB] in
-theorem Full.rat (h : W.Full s rw m F) : W.Full s false m F :=
-  fun _ ha => h (ha.ofRat rw)
 
 theorem IsGrid.full_node (g : W.IsGrid s rw m) (hf : s.Node F) :
     W.Full s rw m F := by

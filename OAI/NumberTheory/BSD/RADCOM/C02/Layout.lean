@@ -101,12 +101,6 @@ def pack (L M : Layout τ) (A : τ → Type*) : L.Letters A × M.Letters A ≃ (
 
 variable {A : τ → Type*}
 
-@[simp] lemma pack_inl (x : L.Letters A × M.Letters A) (i) :
-    pack L M A x (.inl i) = x.1 i := rfl
-
-@[simp] lemma pack_inr (x : L.Letters A × M.Letters A) (j) :
-    pack L M A x (.inr j) = x.2 j := rfl
-
 lemma forall_pack (P : (L ++ₗ M).Letters A → Prop) :
     (∀ x, P x) ↔ ∀ a b, P (pack L M A (a, b)) :=
   (pack L M A).surjective.forall.trans Prod.forall

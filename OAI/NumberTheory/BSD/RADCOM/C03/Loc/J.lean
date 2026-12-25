@@ -116,10 +116,6 @@ theorem J_inc (y : v.Dom A Y) (b : v.Bound l u A B) (le : X ≤ Y) :
   rw [e, f] at h k
   constructor <;> linarith only [h, k]
 
-/-! ## Change of lattice -/
-
-theorem lat (b : v.Lat A B) : v.Dom B X := b.comm.dom_iff.mp x
-
 end Dom
 end Place
 

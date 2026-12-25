@@ -8,7 +8,6 @@ public import Mathlib.InformationTheory.Hamming
 Mesh nodes: length-`n` words on `b`-bit symbols, with Hamming distance counting symbols.
 -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

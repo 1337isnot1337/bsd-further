@@ -4,7 +4,6 @@ public import OAI.NumberTheory.HeckeWeil.Flats.TaskSpec
 
 /-! Adaptive bit query complexity, on a task's input. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Mac.Takeoff
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
-set_option synthInstance.maxSize 4096
 
 namespace Harp.Instrument
 open NSA Igneous Growth ScaleSeq Hearth Arena Dynamo

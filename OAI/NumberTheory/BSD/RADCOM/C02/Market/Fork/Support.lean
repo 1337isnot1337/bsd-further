@@ -447,8 +447,6 @@ def upgrade (x : XReel C Ω α) (T : XCfg S K α) := (x.attach T).promote
 
 def loss (x : XReel C Ω α) (T : XCfg S K α) := x.e - (x.upgrade T).e
 
-@[simp] lemma upgrade_port : (x.upgrade T).port = x.port := rfl
-
 lemma Stock.upgrade (hx : x.Stock) (hT : T.Good) : (x.upgrade T).Ready :=
   (hx.attach hT).promote
 

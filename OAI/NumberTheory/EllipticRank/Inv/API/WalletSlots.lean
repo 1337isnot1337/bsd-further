@@ -32,15 +32,6 @@ theorem Mask.l_portfolio (m : P.Mask) (x : Bundle P.C.tokens α)
 theorem Mask.slot_key (m : P.Mask) (t : P.C.Tok) : m.play.slot (.key t) = .key (m.port t) := rfl
 
 @[slot_simp]
-theorem Mask.slot_aux (m : P.Mask) (a : P.C.Aux) : m.play.slot (.aux a) = .aux a := rfl
-
-@[slot_simp]
-theorem supply_key (k : P.C.Key) : P.supply.slot (.key k) = .key (P.supplier k) := rfl
-
-@[slot_simp]
-theorem supply_aux (a : P.C.Aux) : P.supply.slot (.aux a) = .aux a := rfl
-
-@[slot_simp]
 theorem Mask.port_seed (m : P.Mask) (k : P.C.Key) : m.port (.seed k) = P.supplier k := by
   unfold port; rw [m.seed]
 
@@ -50,13 +41,6 @@ theorem Mask.seed_native (m : P.Mask) (k : P.C.Key) : (m.port (.seed k)).Native 
 end OAI.NumberTheory.EllipticRank.Inv.Palette
 
 namespace OAI.NumberTheory.EllipticRank.Gems
-
-@[slot_simp]
-theorem Bundle.l_fuse
-    {g : Grid} {C : Catalog g} {ι : Type} [Fintype ι]
-    {K I : ι → Shape g} (b : ∀ j, Bundle C ((K j).prod (I j)))
-    : (fuse b).l = .pi (fun j => (b j).l) :=
-  rfl
 
 @[slot_simp]
 theorem Block.slots_copies

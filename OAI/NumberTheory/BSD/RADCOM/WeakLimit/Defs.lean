@@ -66,10 +66,6 @@ lemma monotone {l' : Filter ι} (h : WeakLimit l μ ν) (hle : l' ≤ l) :
     WeakLimit l' μ ν :=
   ⟨h.finite, fun hs ↦ (h.apply hs).mono_left hle⟩
 
-lemma comp {κ : Type*} {k : Filter κ} {f : κ → ι} (h : WeakLimit l μ ν)
-    (hf : Tendsto f k l) : WeakLimit k (μ ∘ f) ν :=
-  ⟨h.finite, fun hs ↦ (h.apply hs).comp hf⟩
-
 lemma eventually_finite (h : WeakLimit l μ ν) : ∀ᶠ i in l, IsFiniteMeasure (μ i) := by
   have := h.finite
   exact ((h.apply .univ).eventually_lt_const (measure_lt_top _ _)).mono fun _ h ↦ ⟨h⟩

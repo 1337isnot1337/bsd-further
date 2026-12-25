@@ -5,7 +5,6 @@ public import Mathlib.Algebra.Order.BigOperators.Expect
 
 /-! Translation energies on binary groups. -/
 
-set_option autoImplicit false
 @[expose] public section
 noncomputable section
 

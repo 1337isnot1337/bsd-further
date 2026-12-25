@@ -214,7 +214,6 @@ theorem reindex (h : W.Stable s a A) (e : κ ≃ ι) :
   inc i := h.inc (e i)
   pr i := h.pr (e i)
 
-
 /-! ## Actual stack -/
 
 /-- Bundle decomposition from a stable generic decomposition. -/
@@ -236,12 +235,6 @@ theorem reindex (h : W.Stable s a A) (e : κ ≃ ι) :
     rw [s.sum_inc_pr] at k
     rw [Ob.sumAll_congr _ _ (fun i => ((h.inc i).lift_comp (h.pr i)).symm), ← k, ← h.eta]
     exact W.lift_id h.bundle
-
-@[simp] theorem stack_part (h : W.Stable s a A) :
-    h.stack.part = a := rfl
-
-@[simp] theorem stack_total (h : W.Stable s a A) :
-    h.stack.total = A := rfl
 
 theorem eta_inc (h : W.Stable s a A) (i) :
     W.η.arr (h.stack.inc i) = s.inc i :=
