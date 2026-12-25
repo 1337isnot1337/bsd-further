@@ -25,9 +25,7 @@ variable [FlagTheory.{u}] {L : Type u} [RankLat L] (S : BlockSystem L)
 include S in
 lemma probability {X : Set (F L)} {μ} (law : ScoreLaw X μ) :
     IsProbabilityMeasure μ := by
-  have := law.finite
-  have : μ.real Set.univ = 1 := by rw [law.mass, S.normalized, mul_one]
-  exact ⟨by simpa using congrArg ENNReal.ofReal this⟩
+  rw [isProbabilityMeasure_iff_real, law.mass, S.normalized, mul_one]
 
 /-- Sigma field of scores in the flat `X` supported on `A`. -/
 @[implicit_reducible]
@@ -59,18 +57,16 @@ lemma indep_info {μ} (hX : MaxFlat X) (law : ScoreLaw X μ) (h : Disjoint A B) 
     refine GenerateMeasurable.basic _ ?_
     exact ⟨(measurable_pi_apply x) measurableSet_Ici, cut x t,
       hX.cut_mem xf t, xc t, law.seen_cut xf t⟩
+  have mass {U : Obj (F L)} {R} (fu : ind U ∈ X) (e : seen U =ᵐ[μ] R) :
+      μ R = ENNReal.ofReal (len U) := by
+    rw [← measure_congr e, ← ofReal_measureReal, law.measure_seen fu, one_mul]
   refine indep_of_indep_of_le ?_ (le A) (le B)
   apply IndepSets.indep' (fun _ e => e.1) (fun _ e => e.1) (piSys A) (piSys B)
   rw [IndepSets_iff]
   rintro R T ⟨-, U, fu, au, e⟩ ⟨-, V, fv, bv, e'⟩
-  rw [← measure_congr e, ← measure_congr e',
-    ← measure_congr ((law.seen_inf fu fv).trans (e.inter e'))]
-  apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ _)
-    (ENNReal.mul_ne_top (measure_ne_top μ _) (measure_ne_top μ _))).mp
-  rw [ENNReal.toReal_mul]
-  change μ.real _ = μ.real _ * μ.real _
-  rw [law.measure_seen (hX.patch.inf_mem fu fv), law.measure_seen fu,
-    law.measure_seen fv, S.indep h au bv, one_mul, one_mul, one_mul]
+  have inter := (law.seen_inf fu fv).trans (e.inter e')
+  rw [mass (hX.patch.inf_mem fu fv) inter, mass fu e, mass fv e',
+    S.indep h au bv, ENNReal.ofReal_mul (len_nonneg U)]
 
 lemma indepFun {μ} (hX : MaxFlat X) (law : ScoreLaw X μ) (h : Disjoint A B)
     {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
