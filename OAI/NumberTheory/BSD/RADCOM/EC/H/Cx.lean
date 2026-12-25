@@ -2,7 +2,7 @@
 module
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Prod
-public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.Algebra.Module.SnakeLemma
 
 /-!
 # Elementary Čech cohomology: complex API
@@ -60,6 +60,23 @@ lemma cl_zero_iff (x : A.Z 0) : A.cl 0 x = 0 ↔ x.1 = 0 :=
 lemma cl_succ_zero_iff {n : ℕ} (x : A.Z (n+1)) :
     A.cl _ x = 0 ↔ ∃ y, A.d n y = x.1 :=
   Submodule.Quotient.mk_eq_zero (A.cob _)
+
+/-- The differential with codomain restricted to cocycles. -/
+def diffZ (n : ℕ) : A.obj n →ₗ[R] A.Z (n + 1) :=
+  (A.d n).codRestrict _ (fun x => A.dd x)
+
+lemma exact_diffZ (n : ℕ) : Exact (A.Z n).subtype (A.diffZ n) :=
+  (A.Z (n + 1)).subtype_injective.comp_exact_iff_exact.mp
+    (LinearMap.exact_subtype_ker_map (A.d n))
+
+lemma exact_cl (n : ℕ) : Exact (A.diffZ n) (A.cl (n + 1)) := by
+  intro x
+  rw [cl_succ_zero_iff]
+  constructor
+  · rintro ⟨y, h⟩
+    exact ⟨y, Subtype.ext h⟩
+  · rintro ⟨y, rfl⟩
+    exact ⟨y, rfl⟩
 
 lemma cl_zero_inj : Injective (A.cl 0) :=
   (injective_iff_map_eq_zero _).2 fun _ h ↦ Subtype.ext ((A.cl_zero_iff _).mp h)
@@ -150,24 +167,37 @@ lemma h_zero {n}
   obtain ⟨y,rfl⟩ := A.cl_surj _ x
   rw [h_cl,show a.z n y = 0 from Subtype.ext (he y),map_zero]
 
+/-- A termwise surjection lifts coboundaries by lifting their primitives. -/
+lemma liftCob (a : A.Map φ B) (ha : ∀ n, Surjective (a.f n))
+    {n} (y : B.Z n) (hy : B.cl n y = 0) :
+    ∃ x : A.Z n, a.z n x = y ∧ A.cl n x = 0 := by
+  cases n with
+  | zero =>
+    have h : y = 0 := B.cl_zero_inj (hy.trans (map_zero _).symm)
+    exact ⟨0, (map_zero _).trans h.symm, map_zero _⟩
+  | succ n =>
+    obtain ⟨z, rfl⟩ := (B.exact_cl n y).mp hy
+    obtain ⟨x, rfl⟩ := ha n z
+    exact ⟨A.diffZ n x, Subtype.ext (a.commute x).symm, (A.exact_cl n).apply_apply_eq_zero x⟩
+
+/-- For a termwise surjection, choose a representative of a class whose image
+is the prescribed representative of its image class. -/
+lemma liftClass (a : A.Map φ B) (ha : ∀ n, Surjective (a.f n))
+    {n} (x : A.H n) (y : B.Z n) (h : a.h n x = B.cl n y) :
+    ∃ z : A.Z n, A.cl n z = x ∧ a.z n z = y := by
+  obtain ⟨z, rfl⟩ := A.cl_surj n x
+  rw [h_cl, ← sub_eq_zero, ← map_sub] at h
+  obtain ⟨s, hs, hs0⟩ := a.liftCob ha _ h
+  refine ⟨z - s, ?_, ?_⟩
+  · rw [map_sub, hs0, sub_zero]
+  · rw [map_sub, hs, sub_sub_cancel]
+
 lemma h_bijective (ha : ∀ n, Bijective (a.f n)) (n) : Bijective (a.h n) := by
   refine ⟨(injective_iff_map_eq_zero _).mpr ?_, ?_⟩
   · intro x hx
-    obtain ⟨y,rfl⟩ := A.cl_surj _ x
-    rw [h_cl] at hx
-    cases n with
-    | zero =>
-      rw [cl_zero_iff, z_val] at hx
-      rw [cl_zero_iff]
-      apply (ha _).1
-      rw [hx,map_zero]
-    | succ n =>
-      rw [cl_succ_zero_iff,z_val] at hx
-      rw [cl_succ_zero_iff]
-      obtain ⟨z,hz⟩ := hx
-      obtain ⟨z,rfl⟩ := (ha _).2 z
-      refine ⟨z,(ha _).1 ?_⟩
-      rwa [←a.commute]
+    obtain ⟨z, rfl, hz⟩ := a.liftClass (fun j => (ha j).2) x 0 (hx.trans (map_zero _).symm)
+    have h : z = 0 := Subtype.ext ((ha n).1 ((congrArg Subtype.val hz).trans (map_zero _).symm))
+    rw [h, map_zero]
   · intro y
     obtain ⟨z,rfl⟩ := B.cl_surj _ y
     obtain ⟨x,h⟩ := (ha _).2 z.val
@@ -199,11 +229,6 @@ lemma liftZ (y : B.Z n) (h : p.f _ y.val = 0) : ∃ x : A.Z n, i.z _ x = y := by
   have : A.d n x = 0 := E.inj _ (by rw [←i.commute,hx,map_zero]; exact y.2)
   exact ⟨⟨x,this⟩,Subtype.ext hx⟩
 
-omit E in
-def Steps (i : A.Hom B) (p : B.Hom C) (z : C.H n) (x : A.H (n + 1)) : Prop :=
-  ∃ c : C.Z n, ∃ b : B.obj n, ∃ a : A.Z (n + 1),
-    C.cl _ c = z ∧ p.f n b = c ∧ i.f _ a = B.d _ b ∧ A.cl _ a = x
-
 lemma exStepZ (c : C.Z n) :
     ∃ b : B.obj n, ∃ a : A.Z (n+1), p.f n b = c ∧ i.f _ a = B.d _ b := by
   obtain ⟨b,hb⟩ := E.surj n c
@@ -211,93 +236,56 @@ lemma exStepZ (c : C.Z n) :
   obtain ⟨a,ha⟩ := E.liftZ (n:=n+1) ⟨B.d _ b,B.dd _⟩ hb'
   exact ⟨b,a,hb,congrArg Subtype.val ha⟩
 
-lemma exSteps (z : C.H n) : ∃ x, Steps i p z x := by
-  obtain ⟨c,rfl⟩ := C.cl_surj _ z
-  obtain ⟨b,a,hb,ha⟩ := E.exStepZ c
-  exact ⟨_,c,b,a,rfl,hb,ha,rfl⟩
+lemma exact_z (n : ℕ) : Exact (i.z n) (p.z n) := by
+  intro b
+  constructor
+  · intro h
+    exact E.liftZ b (congrArg Subtype.val h)
+  · rintro ⟨a, rfl⟩
+    exact Subtype.ext (E.comp a.val)
 
-/-- When `p b` is a coboundary we can alter `b` by a coboundary to lift to A. -/
-lemma adjust (c : C.Z n) (b : B.obj n)
-    (hc : C.cl _ c = 0) (hb : p.f _ b = c) :
-    ∃ a, ∃ s : B.Z n, i.f _ a + s.val = b ∧ B.cl _ s = 0 := by
-  suffices ∃ s : B.Z n, p.f _ s.val = c.val ∧ B.cl _ s = 0 by
-    obtain ⟨s,hs,hs0⟩ := this
-    obtain ⟨a,ha⟩ := (E.ex _ (b-s.val)).mp (by rw [map_sub,hb,hs,sub_self])
-    exact ⟨a,s,by rw [ha,sub_add_cancel],hs0⟩
-  cases n with
-  | zero =>
-    rw [cl_zero_iff] at hc
-    exact ⟨0,by rw [hc]; exact map_zero _,map_zero _⟩
-  | succ n =>
-    obtain ⟨z,hz⟩ := (C.cl_succ_zero_iff _).mp hc
-    obtain ⟨y,rfl⟩ := E.surj _ z
-    exact ⟨⟨B.d _ y,B.dd _⟩,(p.commute y).symm.trans hz,
-      (B.cl_succ_zero_iff _).mpr ⟨_,rfl⟩⟩
+/-- Apply the snake lemma from the row of degree `n` cochains to the row of
+degree `n + 1` cocycles. The kernel on the right is `C.Z n` and the cokernel
+on the left is `A.H (n + 1)`. -/
+def deltaZ (n : ℕ) : C.Z n →ₗ[R] A.H (n + 1) :=
+  SnakeLemma.δ' (A.diffZ n) (B.diffZ n) (C.diffZ n)
+    (i.f n) (p.f n) (E.ex n)
+    (i.z (n + 1)) (p.z (n + 1)) (E.exact_z (n + 1))
+    (LinearMap.ext fun x => Subtype.ext (i.commute x).symm)
+    (LinearMap.ext fun x => Subtype.ext (p.commute x).symm)
+    (C.Z n).subtype (C.exact_diffZ n) (A.cl (n + 1)) (A.exact_cl n)
+    (E.surj n) (fun _ _ h => Subtype.ext (E.inj _ (congrArg Subtype.val h)))
 
-lemma uniqueSteps {z : C.H n} {x x'}
-    (h : Steps i p z x) (h' : Steps i p z x') : x = x' := by
-  obtain ⟨c,b,a,hc,hb,ha,rfl⟩ := h
-  obtain ⟨c',b',a',hc',hb',ha',rfl⟩ := h'
-  obtain ⟨t,s,ht,-⟩ := E.adjust (c-c') (b-b') (by rw [map_sub,hc,hc',sub_self])
-    (by rw [map_sub,hb,hb']; rfl)
-  rw [←sub_eq_zero,←map_sub,cl_succ_zero_iff]
-  refine ⟨t,E.inj _ ?_⟩
-  have hs : B.d _ s.val = 0 := s.2
-  change i.f _ (A.d _ t) = i.f _ (a.val-a'.val)
-  rw [map_sub,ha,ha',←map_sub,←ht,map_add,hs,add_zero,i.commute]
+lemma exact_deltaZ (n : ℕ) : Exact (p.z n) (E.deltaZ n) := by
+  unfold deltaZ
+  apply SnakeLemma.exact_δ'_right (ι₂ := (B.Z n).subtype)
+  · exact B.exact_diffZ n
+  · rfl
+  · exact (C.Z n).subtype_injective
 
-def dd (z : C.H n) : A.H (n + 1) := (E.exSteps z).choose
-
-lemma step_dd (z : C.H n) : Steps i p z (E.dd z) := (E.exSteps z).choose_spec
-
-/-- Connecting map. -/
-def delta (n : ℕ) : C.H n →ₗ[R] A.H (n+1) where
-  toFun := E.dd
-  map_add' z z' := by
-    apply E.uniqueSteps (E.step_dd _)
-    obtain ⟨c, b, a, hc, hb, ha, h⟩ := E.step_dd z
-    obtain ⟨c', b', a', hc', hb', ha', h'⟩ := E.step_dd z'
-    exact ⟨
-      c + c',
-      b + b',
-      a + a',
-      by rw [map_add, hc, hc'],
-      by rw [map_add, hb, hb']; rfl,
-      by rw [Submodule.coe_add, map_add, map_add, ha, ha'],
-      by rw [map_add, h, h']
-    ⟩
-  map_smul' r z := by
-    apply E.uniqueSteps (E.step_dd _)
-    obtain ⟨c, b, a, hc, hb, ha, h⟩ := E.step_dd z
-    exact ⟨
-      r • c,
-      r • b,
-      r • a,
-      by rw [map_smul, hc],
-      by rw [map_smul, hb]; rfl,
-      by rw [Submodule.coe_smul_of_tower, map_smul, map_smul, ha],
-      by rw [map_smul, h]; rfl
-    ⟩
+/-- The connecting map descends to cohomology since every coboundary lifts. -/
+def delta (n : ℕ) : C.H n →ₗ[R] A.H (n + 1) :=
+  (C.cob n).liftQ (E.deltaZ n) (by
+    intro c hc
+    obtain ⟨b, rfl, _⟩ := p.liftCob E.surj c ((Submodule.Quotient.mk_eq_zero _).mpr hc)
+    exact (E.exact_deltaZ n).apply_apply_eq_zero b)
 
 lemma delta_cl (c : C.Z n) (b : B.obj n) (a : A.Z (n+1))
     (hb : p.f _ b = c) (ha : i.f _ a = B.d _ b) :
-    E.delta n (C.cl _ c) = A.cl _ a :=
-  E.uniqueSteps (E.step_dd _) ⟨c,b,a,rfl,hb,ha,rfl⟩
+    E.delta n (C.cl _ c) = A.cl _ a := by
+  change E.deltaZ n c = _
+  unfold deltaZ
+  apply SnakeLemma.δ'_eq (y := b) (z := a)
+  · exact hb
+  · exact Subtype.ext ha
 
 lemma exact_b (n : ℕ) : Function.Exact (i.h n) (p.h n) := by
   intro y
   constructor
   · intro hy
-    obtain ⟨b,rfl⟩ := B.cl_surj _ y
-    rw [Map.h_cl] at hy
-    obtain ⟨a,s,h,hs⟩ := E.adjust (p.z _ b) b hy rfl
-    have hx : A.d _ a = 0 := by
-      have hb0 : B.d _ b.val = 0 := b.2
-      have hs0 : B.d _ s.val = 0 := s.2
-      rw [←h,map_add,hs0,add_zero,i.commute] at hb0
-      exact E.inj _ (hb0.trans (map_zero _).symm)
-    refine ⟨A.cl _ ⟨a,hx⟩,?_⟩
-    rw [Map.h_cl,←show i.z _ ⟨a,hx⟩ + s = b from Subtype.ext h,map_add,hs,add_zero]
+    obtain ⟨b, rfl, hb⟩ := p.liftClass E.surj y 0 (hy.trans (map_zero _).symm)
+    obtain ⟨a, rfl⟩ := (E.exact_z n b).mp hb
+    exact ⟨A.cl n a, i.h_cl a⟩
   · rintro ⟨x,rfl⟩
     rw [←Map.seq_h]
     exact Map.h_zero (E.comp) x
@@ -306,34 +294,21 @@ lemma exact_c (n : ℕ) : Function.Exact (p.h n) (E.delta n) := by
   intro z
   constructor
   · intro hz
-    obtain ⟨c,rfl⟩ := C.cl_surj _ z
-    obtain ⟨b,a,hb,ha⟩ := E.exStepZ c
-    rw [E.delta_cl c b a hb ha,cl_succ_zero_iff] at hz
-    obtain ⟨t,ht⟩ := hz
-    have h : B.d _ (b-i.f _ t) = 0 := by rw [map_sub,i.commute,ht,ha,sub_self]
-    refine ⟨B.cl _ ⟨_,h⟩,?_⟩
-    rw [Map.h_cl]
-    congr 1
-    exact Subtype.ext (show p.f _ (b-i.f _ t) = _ by rw [map_sub,hb,E.comp,sub_zero])
-  · rintro ⟨y,rfl⟩
-    obtain ⟨b,rfl⟩ := B.cl_surj _ y
-    rw [Map.h_cl,E.delta_cl _ b 0 rfl ((map_zero _).trans b.2.symm),map_zero]
+    obtain ⟨c, rfl⟩ := C.cl_surj _ z
+    obtain ⟨b, rfl⟩ := (E.exact_deltaZ n c).mp hz
+    exact ⟨B.cl n b, p.h_cl b⟩
+  · rintro ⟨y, rfl⟩
+    obtain ⟨b, rfl⟩ := B.cl_surj _ y
+    exact (E.exact_deltaZ n).apply_apply_eq_zero b
 
 lemma exact_a (n : ℕ) : Function.Exact (E.delta n) (i.h (n+1)) := by
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨a,rfl⟩ := A.cl_surj _ x
-    rw [Map.h_cl,cl_succ_zero_iff] at hx
-    obtain ⟨b,hb⟩ := hx
-    change B.d _ b = i.f _ a at hb
-    have h : C.d _ (p.f _ b) = 0 := by rw [p.commute,hb,E.comp]
-    exact ⟨C.cl _ ⟨_,h⟩,E.delta_cl _ b a rfl hb.symm⟩
-  · rintro ⟨z,rfl⟩
-    obtain ⟨c,rfl⟩ := C.cl_surj _ z
-    obtain ⟨b,a,hb,ha⟩ := E.exStepZ c
-    rw [E.delta_cl c b a hb ha,Map.h_cl,cl_succ_zero_iff]
-    exact ⟨b,ha.symm⟩
+  apply (C.cl_surj n).comp_exact_iff_exact.mp
+  change Exact (E.deltaZ n) (i.h (n + 1))
+  unfold deltaZ
+  apply SnakeLemma.exact_δ'_left (π₂ := B.cl (n + 1))
+  · exact B.exact_cl n
+  · exact LinearMap.ext fun a => i.h_cl a
+  · exact A.cl_surj _
 
 lemma inj_zero : Injective (i.h 0) := by
   rw [injective_iff_map_eq_zero]
@@ -360,69 +335,6 @@ end SES
 
 /-! ## Mayer-Vietoris squares -/
 
-def prod (A B : Cx.{u} R) : Cx.{u} R where
-  obj n := A.obj n × B.obj n
-  d n := (A.d n).prodMap (B.d n)
-  dd x := Prod.ext (A.dd x.1) (B.dd x.2)
-
-def fst (A B : Cx.{u} R) : (prod A B).Hom A where
-  f _ := LinearMap.fst R _ _
-  commute _ := rfl
-
-def snd (A B : Cx.{u} R) : (prod A B).Hom B where
-  f _ := LinearMap.snd R _ _
-  commute _ := rfl
-
-lemma prod_h_bijective (A B : Cx.{u} R) (n) :
-    Bijective (((fst A B).h n).prod ((snd A B).h n)) := by
-  constructor
-  · rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨x,rfl⟩ := (A.prod B).cl_surj _ x
-    rw [LinearMap.prod_apply,Function.prod,Map.h_cl,Map.h_cl] at hx
-    have h₁ : A.cl _ ((fst A B).z _ x) = 0 := congrArg Prod.fst hx
-    have h₂ : B.cl _ ((snd A B).z _ x) = 0 := congrArg Prod.snd hx
-    cases n with
-    | zero =>
-      rw [cl_zero_iff] at h₁ h₂ ⊢
-      exact Prod.ext h₁ h₂
-    | succ n =>
-      rw [cl_succ_zero_iff] at h₁ h₂ ⊢
-      obtain ⟨a,ha⟩ := h₁
-      obtain ⟨b,hb⟩ := h₂
-      exact ⟨(a,b),Prod.ext ha hb⟩
-  · rintro ⟨x,y⟩
-    obtain ⟨x,rfl⟩ := A.cl_surj _ x
-    obtain ⟨y,rfl⟩ := B.cl_surj _ y
-    exact ⟨(A.prod B).cl _ ⟨(x.1,y.1), Prod.ext x.2 y.2⟩,rfl⟩
-
-def Map.pair (f : A.Hom B) (g : A.Hom C) : A.Hom (B.prod C) where
-  f n := (f.f n).prod (g.f n)
-  commute x := Prod.ext (f.commute x) (g.commute x)
-
-lemma Map.pair_fst (f : A.Hom B) (g : A.Hom C) (n) (x : A.H n) :
-    (fst B C).h n ((f.pair g).h n x) = f.h n x := by
-  obtain ⟨x,rfl⟩ := A.cl_surj _ x
-  rfl
-
-lemma Map.pair_snd (f : A.Hom B) (g : A.Hom C) (n) (x : A.H n) :
-    (snd B C).h n ((f.pair g).h n x) = g.h n x := by
-  obtain ⟨x,rfl⟩ := A.cl_surj _ x
-  rfl
-
-def Map.diff (f : A.Hom C) (g : B.Hom C) : (A.prod B).Hom C where
-  f n := (f.f n).comp (LinearMap.fst _ _ _) - (g.f n).comp (LinearMap.snd _ _ _)
-  commute {n} x := by
-    change C.d n (f.f n x.1 - g.f n x.2) = _
-    rw [map_sub, f.commute, g.commute]
-    rfl
-
-lemma Map.diff_h (f : A.Hom C) (g : B.Hom C) (n) (x : (A.prod B).H n) :
-    (f.diff g).h n x = f.h n ((fst A B).h n x) - g.h n ((snd A B).h n x) := by
-  obtain ⟨x,rfl⟩ := (A.prod B).cl_surj _ x
-  rw [Map.h_cl,Map.h_cl,Map.h_cl,Map.h_cl,Map.h_cl,←map_sub]
-  rfl
-
 variable {D : Cx.{u} R}
 
 structure MV (f : A.Hom B) (g : A.Hom C) (h : B.Hom D) (k : C.Hom D) : Prop where
@@ -437,58 +349,56 @@ variable {f : A.Hom B} {g : A.Hom C} {h : B.Hom D} {k : C.Hom D}
 variable (m : MV f g h k)
 include m
 
-theorem ses : SES (f.pair g) (h.diff k) where
-  inj _ _ _ e := m.uniq (congrArg Prod.fst e) (congrArg Prod.snd e)
-  ex n x := by
-    refine (show h.f n x.1 - k.f n x.2 = 0 ↔ _ from sub_eq_zero).trans ⟨fun e => ?_, ?_⟩
-    · obtain ⟨a, hf, hg⟩ := m.glue _ _ e
-      exact ⟨a, Prod.ext hf hg⟩
-    · rintro ⟨a, rfl⟩
-      exact m.comm _
-  surj n y := by
-    obtain ⟨x, hx⟩ := m.surj n (-y)
-    refine ⟨(0, x), ?_⟩
-    change h.f _ 0 - k.f _ x = _
-    rw [map_zero, hx, zero_sub, neg_neg]
-
+/-- Choose representatives that agree on the overlap, then glue them as cochains. -/
 lemma glue_h {n} (b : B.H n) (c : C.H n) (e : h.h n b = k.h n c) :
     ∃ a, f.h n a = b ∧ g.h n a = c := by
-  obtain ⟨x,hx⟩ := (prod_h_bijective B C n).2 (b,c)
-  rw [LinearMap.prod_apply,Function.prod, Prod.mk.injEq] at hx
-  obtain ⟨rfl,rfl⟩ := hx
-  obtain ⟨a,rfl⟩ := (m.ses.exact_b n x).mp (by rw [Map.diff_h,e,sub_self])
-  exact ⟨a,(Map.pair_fst ..).symm,(Map.pair_snd ..).symm⟩
+  obtain ⟨b, rfl⟩ := B.cl_surj n b
+  obtain ⟨c, rfl, hc⟩ := k.liftClass m.surj c (h.z n b) e.symm
+  obtain ⟨a, ha, ha'⟩ := m.glue b.val c.val (congrArg Subtype.val hc.symm)
+  have hz : A.d n a = 0 := by
+    apply m.uniq
+    · rw [← f.commute, ha, map_zero]
+      exact b.property
+    · rw [← g.commute, ha', map_zero]
+      exact c.property
+  refine ⟨A.cl n ⟨a, hz⟩, ?_, ?_⟩
+  · exact congrArg (B.cl n) (Subtype.ext ha)
+  · exact congrArg (C.cl n) (Subtype.ext ha')
 
 lemma comm_h {n} (a : A.H n) : h.h n (f.h n a) = k.h n (g.h n a) := by
   obtain ⟨a,rfl⟩ := A.cl_surj _ a
   simp only [Map.h_cl]
   exact congrArg _ (Subtype.ext (m.comm a.val))
 
-theorem delta_eq_zero {n} (x : D.H n) : m.ses.delta n x = 0 ↔ ∃ b c, h.h n b - k.h n c = x := by
-  rw [m.ses.exact_c n x]
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact ⟨_, _, (Map.diff_h ..).symm⟩
-  · rintro ⟨b, c, rfl⟩
-    obtain ⟨y, hy⟩ := (prod_h_bijective B C n).2 (b, c)
-    rw [LinearMap.prod_apply, Function.prod, Prod.mk.injEq] at hy
-    obtain ⟨rfl, rfl⟩ := hy
-    exact ⟨y, Map.diff_h ..⟩
-
-lemma of_zero {n} (x : A.H (n+1)) (hb : f.h _ x = 0) (hc : g.h _ x = 0) :
-    ∃ y, m.ses.delta n y = x := by
-  apply (m.ses.exact_a n x).mp
-  apply (prod_h_bijective B C _).1
-  rw [map_zero,LinearMap.prod_apply,Function.prod,Map.pair_fst,Map.pair_snd,hb,hc]
-  rfl
+/-- If classes lift along `k` in degree `n`, then two local primitives
+in degree `n` can be made to agree by subtracting a cocycle. -/
+lemma eq_zero_of_restrictions {n} (hk : Surjective (k.h n)) (x : A.H (n + 1))
+    (hb : f.h _ x = 0) (hc : g.h _ x = 0) : x = 0 := by
+  obtain ⟨a, rfl⟩ := A.cl_surj _ x
+  rw [Map.h_cl, cl_succ_zero_iff, Map.z_val] at hb hc
+  obtain ⟨b, hb⟩ := hb
+  obtain ⟨c, hc⟩ := hc
+  -- The difference of the two primitives is a cocycle on the overlap.
+  have hd : D.d n (k.f n c - h.f n b) = 0 := by
+    rw [map_sub, k.commute, h.commute, hb, hc, m.comm, sub_self]
+  let d : D.Z n := ⟨_, hd⟩
+  obtain ⟨y, hy⟩ := hk (D.cl n d)
+  obtain ⟨z, _, hz⟩ := k.liftClass m.surj y d hy
+  have he : h.f n b = k.f n (c - z.val) := by
+    rw [map_sub, show k.f n z.val = k.f n c - h.f n b from congrArg Subtype.val hz,
+      sub_sub_cancel]
+  obtain ⟨t, ht, ht'⟩ := m.glue b _ he
+  apply (A.cl_succ_zero_iff a).mpr
+  refine ⟨t, m.uniq ?_ ?_⟩
+  · rw [← f.commute, ht, hb]
+  · rw [← g.commute, ht', map_sub, show C.d n z.val = 0 from z.property, sub_zero, hc]
 
 lemma vanish_succ (n) [Subsingleton (D.H n)] [Subsingleton (B.H (n+1))]
     [Subsingleton (C.H (n+1))] : Subsingleton (A.H (n+1)) := by
-  constructor
-  intro x y
-  obtain ⟨x,rfl⟩ := m.of_zero x (Subsingleton.elim ..) (Subsingleton.elim ..)
-  obtain ⟨y,rfl⟩ := m.of_zero y (Subsingleton.elim ..) (Subsingleton.elim ..)
-  rw [Subsingleton.elim x y]
+  have hk : Surjective (k.h n) := fun _ => ⟨0, Subsingleton.elim ..⟩
+  have zero (x : A.H (n + 1)) : x = 0 :=
+    m.eq_zero_of_restrictions hk x (Subsingleton.elim ..) (Subsingleton.elim ..)
+  exact ⟨fun x y => (zero x).trans (zero y).symm⟩
 
 lemma bijective_of_right (hk : ∀ n, Bijective (k.h n)) (n) : Bijective (f.h n) := by
   constructor
@@ -497,14 +407,11 @@ lemma bijective_of_right (hk : ∀ n, Bijective (k.h n)) (n) : Bijective (f.h n)
     have hc : g.h _ x = 0 := (hk _).1 (by rw [←m.comm_h,hx,map_zero,map_zero])
     cases n with
     | zero =>
-      apply m.ses.inj_zero
-      apply (prod_h_bijective B C _).1
-      rw [map_zero,map_zero,LinearMap.prod_apply,Function.prod,Map.pair_fst,Map.pair_snd,hx,hc]
-      rfl
-    | succ n =>
-      obtain ⟨y,rfl⟩ := m.of_zero x hx hc
-      obtain ⟨z,hz⟩ := (hk _).2 (-y)
-      exact (m.delta_eq_zero y).mpr ⟨0,z,by rw [map_zero,hz,zero_sub,neg_neg]⟩
+      obtain ⟨a, rfl⟩ := A.cl_surj 0 x
+      rw [Map.h_cl, cl_zero_iff, Map.z_val] at hx hc
+      rw [cl_zero_iff]
+      exact m.uniq (hx.trans (map_zero _).symm) (hc.trans (map_zero _).symm)
+    | succ n => exact m.eq_zero_of_restrictions (hk n).2 x hx hc
   · intro y
     obtain ⟨c,hc⟩ := (hk _).2 (h.h n y)
     obtain ⟨a,ha,-⟩ := m.glue_h y c hc.symm
