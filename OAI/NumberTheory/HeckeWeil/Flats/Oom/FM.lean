@@ -37,8 +37,6 @@ More specifically, working along an order of the variables:
 Think of this also as doing complete projection (like Fourier–Motzkin) lazily:
 starting at the last variable one could project, bucket by bucket, through
 conflicts of this form.
-
-See also Forward for a significant simplification heuristic.
 -/
 
 namespace OAI.NumberTheory.HeckeWeil.Flats.Oom
