@@ -8,7 +8,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.CastingProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Generate
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.ProjRight
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Inherited
-import OAI.NumberTheory.BSD.RADCOM.C04.Exact.ActionLength
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PropagationProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.SightProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.PadSteps
@@ -103,10 +102,11 @@ private theorem generates_stars [JetLaw] {π : Projections W E} {k : Deck C W P}
     · intro A v ha hv B w g b
       rw [hx.view ha hv, atView, stack]; rfl
   refine base.star ?_ (hd.cash_right Y M)
-  have h := (hx.pads Width.zero).rk (r.ob l)
-  have o := base.agree.ob Width.zero
-  change (k.pad 0).ob (r.ob l) = d.ob ((0 : HMat ℕ).ren e) ⋆[W.ract P] Y at o
-  rw [o, HMat.ren_zero, Action.rk_star, hd.rk_zero, one_mul, mul_one] at h
+  -- At width zero the pad realizes the original play, whose rank is known on every lane.
+  have pad := hx.pads Width.zero
+  have zero : Realizes (k.pad 0) r (d.atWidth M 0) := pad.rep
+  have h := pad.rk (r.ob l)
+  rw [zero.ob l, State.atWidth_zero, State.play_rk, eq, hd.rk_zero, one_mul, mul_one] at h
   exact h.symm
 
 public theorem studio [JetLaw] [PacketRF.Pricing] [WallTheory]
