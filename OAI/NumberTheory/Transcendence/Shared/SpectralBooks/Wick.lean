@@ -100,7 +100,8 @@ theorem ann_mul_normal
     (haa : ∀ x y, A x * A y + A y * A x = 0) (x : α) (r : List α)
     : A x * normal k C A r
       = (-1 : k) ^ r.length • (normal k C A r * A x)
-        + ∑ j : Fin r.length, ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) := by
+        + ∑ j : Fin r.length,
+            ((-1 : k) ^ j.val * κ x r[j.val]) • normal k C A (r.eraseIdx j.val) := by
   simpa only [add_zero, contractAt] using
     field_mul_normal C A (A x) (κ x) (fun _ ↦ 0) (hac x) (by simpa using haa x) r
 
