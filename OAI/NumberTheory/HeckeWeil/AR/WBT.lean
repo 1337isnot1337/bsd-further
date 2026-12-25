@@ -246,6 +246,28 @@ lemma Tight.of_between (hx : Tight x) (hz : Tight z) (h : x ≤ y) (k : y ≤ z)
       exact Capped.of_between ha (Capped.sup ha hb) le_sup_left (sup_le_sup le_rfl inf_le_right)
   rwa [inf_eq_left.mpr k, sup_eq_right.mpr h] at h'
 
+/-- Every tight point can be approximated by points between two shifts
+of any fixed tight point. -/
+lemma relative_cap_closure (hx : Tight x) (hy : Tight y) :
+    y ∈ closure {z | ∃ a b, shift x a ≤ z ∧ z ≤ shift x b} := by
+  refine closure_minimal (fun y hy => ?_) isClosed_closure hy
+  rw [Metric.mem_closure_iff]
+  intro ε hε
+  obtain ⟨w, hw, hd⟩ := Metric.mem_closure_iff.mp hx _ (half_pos hε)
+  -- Common bounds on w and y give symmetric shifts of w bracketing y.
+  obtain ⟨r, hr, hw', hy'⟩ := Capped.common hw hy
+  let t := r - (-r)
+  have ht : 0 ≤ t := sub_nonneg.mpr ((neg_nonpos.mpr hr.le).trans hr.le)
+  have lower : shift w (-t) ≤ y := le_shift_iff.mp (hw'.le_shift hy')
+  have upper : y ≤ shift w t := hy'.le_shift hw'
+  -- Clipping y between the corresponding shifts of x costs at most twice dist x w.
+  refine ⟨y ⊓ shift x t ⊔ shift x (-t), ⟨-t, t, le_sup_right,
+    sup_le inf_le_right (monotone_shift x ((neg_nonpos.mpr ht).trans ht))⟩, ?_⟩
+  have k := (dist_sup_le (y ⊓ shift w t) (shift w (-t)) (y ⊓ shift x t) (shift x (-t))).trans
+    (add_le_add (dist_inf_left_le ..) le_rfl)
+  rw [inf_eq_left.mpr upper, sup_eq_left.mpr lower, dist_shift, dist_shift, dist_comm w] at k
+  linarith
+
 lemma dist_clip_le (x y : X) (a b : ℝ) :
     dist (clip x a b) (clip y a b) ≤ dist x y :=
   (dist_sup_right_le ..).trans (dist_inf_right_le ..)

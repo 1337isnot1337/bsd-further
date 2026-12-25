@@ -120,23 +120,6 @@ end
 
 end Tra
 
-lemma relative_cap_closure {X : Type*} [WBT X] {x y : X} (hx : Tight x) (hy : Tight y) :
-    y ∈ closure {z | ∃ a b, shift x a ≤ z ∧ z ≤ shift x b} := by
-  refine closure_minimal (fun y hy => ?_) isClosed_closure hy
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  obtain ⟨w, hw, hd⟩ := Metric.mem_closure_iff.mp hx _ (half_pos hε)
-  obtain ⟨a, b, hwy, hyw⟩ : ∃ a b, shift w a ≤ y ∧ y ≤ shift w b := by
-    obtain ⟨a, b, h₁, h₂⟩ := Capped.common hw hy
-    exact ⟨_, _, le_shift_iff.mp (h₁.le_shift h₂), h₂.le_shift h₁⟩
-  refine ⟨y ⊓ shift x b ⊔ shift x a, ⟨a, max a b, le_sup_right,
-    sup_le (inf_le_right.trans (monotone_shift x (le_max_right ..)))
-      (monotone_shift x (le_max_left ..))⟩, ?_⟩
-  have k := (dist_sup_le (y ⊓ shift w b) (shift w a) (y ⊓ shift x b) (shift x a)).trans
-    (add_le_add (dist_inf_left_le ..) le_rfl)
-  rw [inf_eq_left.mpr hyw, sup_eq_left.mpr hwy, dist_shift, dist_shift, dist_comm w] at k
-  linarith
-
 /-- To transfer tightness under a continuous monotone shift-equivariant
 map, enough to test on one tight point x: approximate tight points by points
 bounded between shifts of x. -/
@@ -161,13 +144,15 @@ lemma slide_tight (hD : ∀ t, Tight (D t)) {a : Tra D} (ha : Tight a) (s : ℝ)
   have h (t : ℝ) (ht : 0 ≤ t) : Tight (slide (0 : Tra D) t) := by
     rw [← proj_zero D, ← proj_flow D 0 ht, flow_zero]
     exact proj_tight D (hD t)
+  -- Start far enough along the projected ray that both times are nonnegative.
+  let t := max 0 (-s)
+  have ht : 0 ≤ t := le_max_left ..
+  have hts : 0 ≤ t + s := neg_le_iff_add_nonneg.mp (le_max_right ..)
   have hc : Continuous (fun a : Tra D => slide a s) :=
-    (show LipschitzWith 1 _ from .of_dist_le_mul (fun x y => by simp)).continuous
-  rcases le_total 0 s with hs | hs
-  · exact tight_map hc (slide_mono s) (fun x => slide_shift x s)
-      tight_zero (h s hs) ha
-  · exact tight_map hc (slide_mono s) (fun x => slide_shift x s)
-      (h (-s) (neg_nonneg.mpr hs)) (by simp [slide_slide]) ha
+    continuous_op slide continuous_slide continuous_id continuous_const
+  refine tight_map hc (slide_mono s) (fun x => slide_shift x s) (h t ht) ?_ ha
+  rw [slide_slide]
+  exact h _ hts
 
 end Tra
 
