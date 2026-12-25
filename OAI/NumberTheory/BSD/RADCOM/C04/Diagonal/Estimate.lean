@@ -254,7 +254,6 @@ public theorem estimate
   refine le_trans (add_le_add le_rfl hlim) (le_of_eq ?_)
   rw [heq, extra, add_zero, g.length 0 h0, g.length u hu, sub_zero, frac]
   dsimp only [k]
-  have hp := B.nuLo_pos
   have ha := g.a_pos
   have hc := g.c_pos
   have hh := h.h_pos

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Track
@@ -107,7 +108,6 @@ lemma log_near (hd : d.t = 1/2) (small : d.eta ≤ 1/8)
   rw [hd] at l u
   have up : (a*2)/r ≤ 1+4*d.eta := by cash [d.pos]
   have low : r/(a*2) ≤ 1+4*d.eta := by
-    have : r ≤ 4*a := by cash
     cash [d.pos]
   have h1 := log_le_sub_one_of_pos (by positivity : 0 < a*2/r)
   have h2 := log_le_sub_one_of_pos (by positivity : 0 < r/(a*2))

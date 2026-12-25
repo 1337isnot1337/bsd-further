@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Shares
@@ -75,7 +76,6 @@ theorem share (ht : 32 ≤ t)
     refine ih.bind (b := exp (-g)) ?_ ?_
     · refine (add_le_add le_rfl e).trans (le_of_eq ?_)
       push_cast
-      have hk0 : 0 < (k:ℝ) := by cash
       field_simp
       ring
     intro U h

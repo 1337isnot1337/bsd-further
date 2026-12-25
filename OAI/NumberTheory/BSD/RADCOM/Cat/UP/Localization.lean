@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Wt
@@ -52,7 +53,6 @@ theorem exists_send (f : C.Arr) :
   change u.tgt = r.src at mu
   let v := (s.inv ⊚ r) ⊚ u
   have hv : p.Good v := hru
-  have tv : v.tgt = s.src := tgt_inv s
   have e : r ⊚ u = s ⊚ v := by
     unfold v
     rwₒ [← comp_assoc, ← comp_assoc, his.comp_inv, id_comp]

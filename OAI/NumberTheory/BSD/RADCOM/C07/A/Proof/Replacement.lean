@@ -230,7 +230,6 @@ theorem replace_aux
         apply le_trans _ (small i hi x hx)
         unfold P remaining
         rw [Price.surplus_sub]
-        have z := sub_nonneg.mpr ad
         exact sub_le_self _ (add_nonneg (Finset.sum_nonneg rk.z) (by positivity))
       · intro x
         unfold P remaining

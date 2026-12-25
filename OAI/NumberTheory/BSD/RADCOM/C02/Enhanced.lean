@@ -104,10 +104,7 @@ def quasiArrow (hf : Quasi f) : Arrow (S.arith B) (S.arith A) where
   loc_widen _ _ _ _ _ := Win.ext rfl
   loc_red v t x := by
     change pull 0 f ((S.arith B).spec v x t) ≤ (S.arith A).spec v (pullObj f x) t
-    rcases le_total 0 t with ht | ht
-    · exact S.specialization hf _ _ _
-    rw [((S.arith B).isSpec v).nonpos _ ht, ((S.arith A).isSpec v).nonpos _ ht]
-    simpa using (hf.pull_anchor (G := S.L v) 0).le
+    exact S.specialization hf _ _ _
   det := S.enhanced hf
 
 end Sys

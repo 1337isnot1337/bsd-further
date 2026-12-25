@@ -183,7 +183,6 @@ private lemma dist_scale {P Q} (lt : (2 * (E.Cgeo:ℝ)^3) * ‖E.auto g P‖ < �
     calc
       _ = (2*C*δ P)^2 * F Q := by ring
       _ ≤ δ Q ^ 2 * F Q := by
-        have f : 0 ≤ F Q := (le_max_left 1 _).trans' (by norm_num)
         gcongr
       _ ≤ C := a
       _ = C^2 * (1/C) := by field_simp

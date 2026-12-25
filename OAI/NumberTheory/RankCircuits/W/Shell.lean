@@ -24,7 +24,6 @@ lemma Action.shell_glue {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
     P (act.e F U x) := by
   obtain ⟨l,r,hl,h⟩ := hb
 
-  have t0 : 0 < t := one_pos.trans ht
   obtain ⟨i,hi,_⟩ := exists_mem_Ico_zpow (div_pos hl ha) ht
   obtain ⟨k,_,hk⟩ := exists_mem_Ico_zpow (div_pos (show 0 < max 1 r from
     lt_of_lt_of_le one_pos (le_max_left ..)) ha) ht

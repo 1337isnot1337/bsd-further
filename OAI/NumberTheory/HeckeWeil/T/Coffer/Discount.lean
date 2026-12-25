@@ -51,7 +51,6 @@ theorem discount_columns (hn : (Raw.of L v).obj ≠ 0)
   · rw [Layout.supp_map]
     exact Set.image_subset_iff.mpr fun x hx => ⟨⟨x, hL t hx⟩, rfl⟩
   have bound x (hx : x ∈ test t) := low k x (Finset.mem_biUnion.mpr ⟨t, Finset.mem_univ _, hx⟩)
-  have := (hs t).to_subtype
   have width := bound (bit t) (Finset.mem_insert_self ..)
   unfold bit at width
   rw [← Raw.map_obj, Raw.map_label, TensorPrice.Price.label, TensorPrice.Price.label] at width

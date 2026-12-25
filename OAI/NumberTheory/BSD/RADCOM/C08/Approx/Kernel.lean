@@ -25,7 +25,6 @@ theorem propagate
         → ∀ s, Disjoint (insert i k) s → m (insert i k) s ≤ (1 - c) * m k s + c * m k (insert i s))
     : m Finset.univ ∅ ≤ κ * (t * u) := by
   let z := κ * t
-  have hz : 0 < z := mul_pos hκ ht
   have spin (k s) (hd : Disjoint k s)
       : 2 * z * m k s ≤ ((b - s.card - k.card * c) ^ 2 + k.card * c * (1 - c) + z ^ 2) * u := by
     induction k using Finset.induction_on generalizing s with

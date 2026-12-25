@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayFlat
 
@@ -21,7 +22,6 @@ theorem Pencil.ker_x_le (K : Pencil W D G H)
   have := K.bot hA
   have t := K.row_on hA
   let i := (W.X (A+G)).inr (W.X (A+H))
-  have ti : i :ₒ W.X (A+H) ⟶ W.X (A+G) ⊞ W.X (A+H) := ⟨rfl,rfl⟩
   have m : i.Mono := mono_inr ..
   have l : ℓ.Local (K.x (A+H)).src.full := by rw [this.1]; exact loc (K.right hA)
   have e : K.row A ⊚ i = K.x (A+H) := copair_inr (by wt) (by wt) (by wt)
