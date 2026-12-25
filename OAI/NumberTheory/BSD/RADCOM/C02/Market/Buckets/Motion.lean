@@ -14,7 +14,7 @@ noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Filter
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Slice Filter
 open scoped Classical
 
 open Config

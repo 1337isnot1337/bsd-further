@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets.Slices
+public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Buckets
 
 /-!
 # Archimedean net value via trials
@@ -15,13 +15,23 @@ noncomputable section
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.TPM.Bucketing
 
-open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Filter
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.RankCircuits ScoreSector Slice Filter
 
 variable
   {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {D : Deck E} {K : Type} [Field K]
   {t : ℕ+} {J X : Type} [Finite X]
   {N : Layout J X} {w : X → ℝ}
+
+lemma trial_le {S : Type} {v : AbsoluteValue K ℝ} {na : Bool} {k : ℝ} (p : QPrice S v na k)
+    (l : J → S) {T : X → K} (d : Trial N) (hi : Function.Injective d.word)
+    (hT : T ≠ 0) (hd : d.read T ≠ 0) :
+    p.real (d.M.map l) (d.read T) ≤ d.len * p.real (N.map l) T := by
+  have h := (p.val_pull_le (tpi fun _ : d.I => T) (d.local_word.map l) hi).trans
+    (p.val_le_real ..)
+  rw [show _ ∘ d.word = d.read T from rfl, p.val_eq_real _ hd, WithBot.coe_le_coe,
+    Layout.map_pi, p.real_tpi _ (fun _ => hT)] at h
+  simpa [Trial.len] using h
 
 /-- Exponential scaling built into archNet. -/
 def warm (t : ℕ+) (w : X → ℝ) (T : X → ℂ) : X → ℂ := fun x => (Real.exp (t * w x) : ℂ) * T x

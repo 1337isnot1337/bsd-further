@@ -7,8 +7,7 @@ public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 /-!
 # Sum rules and labels
 
-`val_sum_le_soft` is the sum bound (r:fold). The more convenient form
-`exists_term` extracts a summand losing at most width × log-count.
+`val_sum_le_soft` is the sum bound (r:fold).
 Also `val_shared` and `val_wire`, the prices of diagonal labels,
 equalities that work for thermal as well as cold prices.
 -/
@@ -129,22 +128,6 @@ lemma val_sum_le (hs : s.Nonempty) (hL : L.supp ⊆ s) {T : I → X → K}
     {b : WithBot ℝ} (h : ∀ i, P.val L (T i) ≤ b) :
     P.val L (∑ i, T i) ≤ b + ↑(W s * Real.log (Fintype.card I)) :=
   (P.val_sum_le_soft hs hL T).trans (soft_le_add_log_card (P.width_nonneg _ hs) h)
-
-lemma exists_term [Nonempty I] (hs : s.Nonempty) (hL : L.supp ⊆ s)
-    (T : I → X → K) :
-    ∃ i, P.val L (∑ j, T j) ≤ P.val L (T i) + ↑(W s * Real.log (Fintype.card I)) := by
-  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ
-    (fun j => P.val L (T j)) Finset.univ_nonempty
-  exact ⟨i,P.val_sum_le hs hL (fun j => hi j (Finset.mem_univ _))⟩
-
-lemma exists_term_real (hs : s.Nonempty) (hL : L.supp ⊆ s)
-    {T : I → X → K} (hT : ∑ i, T i ≠ 0) :
-    ∃ i, T i ≠ 0 ∧ P.real L (∑ j, T j) ≤ P.real L (T i) + W s * Real.log (Fintype.card I) := by
-  have : Nonempty I := not_isEmpty_iff.mp fun _ => hT (by simp)
-  obtain ⟨i, hi⟩ := P.exists_term hs hL T
-  rw [P.val_eq_real _ hT] at hi
-  have hn : T i ≠ 0 := fun h => by simp [h] at hi
-  exact ⟨i, hn, by rwa [P.val_eq_real _ hn, ← WithBot.coe_add, WithBot.coe_le_coe] at hi⟩
 
 lemma val_add_le (hs : s.Nonempty) (hL : L.supp ⊆ s) (T U : X → K) :
     P.val L (T + U) ≤ max (P.val L T) (P.val L U) + ↑(W s * Real.log 2) := by
