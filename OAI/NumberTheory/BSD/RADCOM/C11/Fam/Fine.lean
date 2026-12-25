@@ -60,31 +60,20 @@ private theorem freeReg {A X} (h : c.Reg = d.Reg) : c.free.Reg A X ↔ d.free.Re
 theorem Same.famTransfer (h : c.Same d) (hc : c.Law) (hd : d.Law)
     : FamTransfer c d := by
   have r : c.Reg = d.Reg := funext fun A => funext fun X => propext ((h A).iff X)
-  have k : c.free.Induced d.free (fun A B => (S.free c.Reg).Ok A ∧ A = B) := {
-    ok := fun g => (FreeTheory.law hc).ok g
-    total := fun o => ⟨_, o, rfl⟩
-    src := fun a => a.1
-    tgt := by rintro A _ ⟨o, rfl⟩; rw [← r]; exact o
-    eta := by rintro A _ ⟨_, rfl⟩; rfl
+  have k : c.free.Induced d.free id := {
+    ok := by rw [r]; rfl
+    eta := fun _ => rfl
     same := by
-      rintro A _ ⟨o, rfl⟩
-      refine ⟨fun _ => freeReg r, ?_⟩
+      refine fun A => ⟨fun _ => freeReg r, ?_⟩
       intro X hx
       change c.free.deg _ _ = d.free.deg _ _
       rw [free_deg, free_deg]
       exact congrArg₂ (· - ·) ((h _).eq ((c.free_reg ..).mp hx).2.2)
-        ((h _).eq ((FreeTheory.ok_iff hc _).mp o).lo)
-    plus := by
-      rintro A _ B _ ⟨a, rfl⟩ ⟨b, rfl⟩
-      exact ⟨(S.free _).ok_plus a b, rfl⟩
+        ((h _).eq ((FreeTheory.ok_iff hc _).mp hx.1).lo)
+    plus := fun _ _ => rfl
   }
   have l := FreeTheory.law hd
-  exact ⟨
-    hd,
-    r,
-    fun i => (k.integral l ⟨i.ok_src, rfl⟩ ⟨i.ok_tgt, rfl⟩).mp i,
-    fun i => (k.tight l ⟨i.ok_src, rfl⟩ ⟨i.ok_tgt, rfl⟩).mp i
-  ⟩
+  exact ⟨hd, r, (k.integral l).mp, (k.tight l).mp⟩
 
 namespace FamTransfer
 
