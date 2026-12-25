@@ -8,7 +8,7 @@ public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 # Local maps
 
 Basic constructions for sitewise linear operations. Also `match_local`:
-extend a sitewise matching of sparse entries to a cheap local map.
+extend a sitewise map on sparse entries to a cheap local matrix.
 -/
 
 @[expose] public noncomputable section
@@ -113,9 +113,11 @@ lemma box_pure [Finite X] {B : Set X} (h : Box L.view B) :
       have ham : a ∈ L.supp := ⟨x, x₀, fun e => ha ⟨x₀, hx₀, e⟩⟩
       exact (Finset.prod_eq_zero (L.finite_supp.mem_toFinset.mpr ham) (ite_eq_right ha)).symm
 
-/-- A matching. Extend sitewise via the box hull; still row and column sparse. -/
+/-- Extend the graph on `s` by taking its box hull. If each input observation
+determines the output observation at the same site, each column of the
+indicator matrix has at most one nonzero entry. -/
 lemma match_local [Finite X] [Finite Y] [DecidableEq Y] (f : Z → X) (g : Z → Y) (s : Set Z)
-    (h : ∀ i ∈ s, ∀ j ∈ s, ∀ a, L.rel a (f i) (f j) ↔ M.rel a (g i) (g j))
+    (h : ∀ i ∈ s, ∀ j ∈ s, ∀ a, L.rel a (f i) (f j) → M.rel a (g i) (g j))
     (C : Tariff K) :
     ∃ A : Matrix Y X K, IsLocal L M A ∧ C.columnFee A ≤ 0 ∧
       ∀ i ∈ s, ∀ y, A y (f i) = if g i = y then 1 else 0 := by
@@ -132,7 +134,7 @@ lemma match_local [Finite X] [Finite Y] [DecidableEq Y] (f : Z → X) (g : Z →
     refine M.separate fun a => ?_
     obtain ⟨i, hi, u1, u2⟩ := u a
     obtain ⟨j, hj, v1, v2⟩ := v a
-    exact M.trans u1 (M.trans ((h i hi j hj a).mp (L.trans (L.symm u2) v2)) (M.symm v1))
+    exact M.trans u1 (M.trans (h i hi j hj a (L.trans (L.symm u2) v2)) (M.symm v1))
   refine ⟨A, box_pure (K := K) hb, C.feeOp_sparse (A := A)
     (fun _ _ _ u v => hc (hz u) (hz v)) ?_, ?_⟩
   · intro y x; simp only [A, Matrix.of_apply, Set.indicator]; split <;> simp
