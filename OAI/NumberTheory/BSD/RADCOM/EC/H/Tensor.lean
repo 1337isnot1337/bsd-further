@@ -177,19 +177,6 @@ variable {R S : Type} [CommRing R] [CommRing S] {φ : R →+* S}
 variable {M : Type*} [AddCommGroup M] [Module R M]
 variable {A : Cx.{u} R} {B : Cx.{u} S}
 
-private lemma exact_Z (A : Cx.{u} R) (n : ℕ) :
-    Exact (A.Z n).subtype (A.d n) :=
-  fun x => ⟨fun h => ⟨⟨x,h⟩,rfl⟩, by rintro ⟨y,rfl⟩; exact y.2⟩
-
-private def diffZ (A : Cx.{u} R) (n : ℕ) : A.obj n →ₗ[R] A.Z (n+1) :=
-  (A.d n).codRestrict _ (fun x => A.dd x)
-
-private lemma exact_cl (A : Cx.{u} R) (n : ℕ) :
-    Exact (diffZ A n) (A.cl (n+1)) := by
-  intro x
-  rw [cl_succ_zero_iff]
-  exact ⟨fun ⟨y,h⟩ => ⟨y,Subtype.ext h⟩, by rintro ⟨y,rfl⟩; exact ⟨y,rfl⟩⟩
-
 /-- A flat tensor pairing on cochains induces one on cohomology. -/
 lemma paired_h [Module.Flat R M] (a : M → A.Map φ B)
     (paired : ∀ n, Paired R (fun x y => (a x).f n y)) (n : ℕ) :
@@ -197,7 +184,8 @@ lemma paired_h [Module.Flat R M] (a : M → A.Map φ B)
   have hz (n) : Paired R (fun x y => (a x).z n y) :=
     (paired n).kernel (paired (n+1)) (A.Z n).subtype (A.d n)
       (B.Z n).subtype.toAddMonoidHom (B.d n).toAddMonoidHom
-      Subtype.val_injective Subtype.val_injective (exact_Z A n) (exact_Z B n)
+      Subtype.val_injective Subtype.val_injective
+      (LinearMap.exact_subtype_ker_map _) (LinearMap.exact_subtype_ker_map _)
       (fun _ _ => rfl) (fun x y => (a x).commute y)
   cases n with
   | zero =>
