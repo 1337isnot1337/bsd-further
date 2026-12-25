@@ -27,6 +27,16 @@ private theorem scene_mixed (x y : Slab α) (t : Test P (x.A × y.A)) (u : Test 
   simp [prod, Ctx.reveals_prod, Function.comp_def]
   ac_rfl
 
+/-- Only the second component changes when its starts and its test move together. -/
+private theorem scene_mixed_late (x y : Slab α) (t : Test P (x.A × y.A)) (u : Test P y.A)
+    (d : ℝ) :
+    ((x.prod (y.late d)).play (t + (u.shift d).pull Prod.snd)).scene =
+      ((x.c.reveals x.s).pull Prod.fst + t.pull (x.prod y).code) +
+        ((y.play u).scene.shift d).pull Prod.snd := by
+  have h := scene_mixed x (y.late d) t (u.shift d)
+  rw [scene_late] at h
+  exact h
+
 /--
 Push the leading y-test and y starts later while keeping the mixed test on x,y;
 use cold y step (and cold x step to zero).
@@ -35,8 +45,7 @@ theorem wall_plain (t : Test P (x.A × y.A)) (u : Test P y.A) (d : ℝ) (hd : 0 
     : ((x.prod y).play (t + u.pull Prod.snd)).scene.Stitch
       (((0 : Tape x.c Clock.dry).prod (.step y.c d)).scene)
       ((x.prod (y.late d)).play (t + (u.shift d).pull Prod.snd)).scene := by
-  rw [scene_mixed]
-  erw [scene_mixed x (y.late d) t (u.shift d), scene_late]
+  rw [scene_mixed, scene_mixed_late]
   apply Test.Stitch.add
   · -- Both cold starts are nonnegative, so they retain the mixed test unchanged.
     refine .left Test.fst_le fun r _ => (Tape.step_read (x.c.prod y.c) 0 r.fn).trans ?_
@@ -62,15 +71,15 @@ theorem wall
       (((x.play (t.pull (fun a => (a, 0)))).prod ((y.late d).play (u.shift d))).scene) := by
   apply (wall_plain t u d hd).down
   rw [Tape.prod_scene, scene_play x, Test.add_pull]
-  erw [scene_mixed x (y.late d) t (u.shift d)]
+  rw [scene_mixed_late, scene_late]
   refine Test.add_le.mpr ⟨Test.add_le.mpr ⟨Test.fst_le.trans Test.fst_le, ?_⟩, Test.snd_le⟩
   -- Subtract the contribution of (0,y), known from the shifted starts alone.
   let pair : (x.prod y).c.Ω → x.A × y.A := (x.prod y).code
   let right (p : (x.prod y).c.Ω) : x.A × y.A := (0, y.code p.2)
-  have read : Test.exact (-H + d) id ≤ ((y.late d).play (u.shift d)).scene := by
-    rw [scene_late, ← Test.exact_shift]
+  have read : Test.exact (-H + d) id ≤ ((y.play u).scene.shift d) := by
+    rw [← Test.exact_shift]
     exact Test.shift_mono ((ahead hy).trans Test.fst_le) d
-  have known : t.pull right ≤ ((y.late d).play (u.shift d)).scene.pull Prod.snd :=
+  have known : t.pull right ≤ ((y.play u).scene.shift d).pull Prod.snd :=
     (lt.mono far).pull_le fun _ _ h => congrArg (fun v => ((0 : x.A), y.code v)) (h.pull.eq read)
   have split : (fun p : (x.prod y).c.Ω => (x.code p.1, (0 : y.A))) = pair - right := by
     funext p
