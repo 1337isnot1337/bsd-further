@@ -116,16 +116,24 @@ lemma finite_clip (g) :
   exact b.tendsto_clip (fun i => (eventually_ge_atTop ({i} : Finset ι)).mono
     fun _ h => iff_of_true (h (Finset.mem_singleton_self i)) trivial) tendsto_const_nhds
 
-lemma induct {P : G → Prop} (one : P 1)
-    (send : ∀ i x, P (b.send i x))
-    (mul : ∀ x y, P x → P y → P (x*y))
-    (closed : IsClosed {x | P x}) (g : G) : P g := by
+/-- For a closed predicate stable under multiplication and true at the identity,
+it suffices to check the individual coordinates of the given point. -/
+lemma induct_at {P : G → Prop} (one : P 1)
+    (mul : ∀ x y, P x → P y → P (x * y))
+    (closed : IsClosed {x | P x}) (g : G) (send : ∀ i, P (b.send i (b.get i g))) :
+    P g := by
   refine closed.mem_of_tendsto (b.finite_clip g) (Eventually.of_forall fun s => ?_)
   change P _
   induction s using Finset.induction_on with
   | empty => simpa
   | @insert i s h ih =>
     rw [Finset.coe_insert, ← Set.singleton_union, b.clip_union (by simpa), clip_singleton]
-    exact mul _ _ (send ..) ih
+    exact mul _ _ (send _) ih
+
+lemma induct {P : G → Prop} (one : P 1)
+    (send : ∀ i x, P (b.send i x))
+    (mul : ∀ x y, P x → P y → P (x * y))
+    (closed : IsClosed {x | P x}) (g : G) : P g :=
+  b.induct_at one mul closed g (fun i => send i _)
 
 end OAI.NumberTheory.RankCircuits.LT.Bank

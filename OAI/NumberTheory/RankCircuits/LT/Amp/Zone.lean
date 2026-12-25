@@ -127,15 +127,30 @@ lemma eventually_window {S : Set G} (h : IsCompact S) :
     ∀ᶠ s : Finset ι in atTop, S ⊆ b.window s :=
   (eventually_outside (b.compact_late h)).mono fun _ hs _ hx i hi => hs i hi _ hx
 
+/-- Every neighborhood of the identity contains the standard subgroup
+supported on some cofinite set of indices. -/
+lemma exists_patch_subset {S : Set G} (h : S ∈ 𝓝 (1 : G)) :
+    ∃ t ∈ (cofinite : Filter ι), (b.patch t : Set G) ⊆ S := by
+  let L := cofinite.lift' fun t => (b.patch t : Set G)
+  have small : L ≤ 𝓝 (1 : G) := by
+    rw [← tendsto_id', b.tendsto]
+    constructor
+    · intro i
+      -- Excluding i from the support makes the i-th coordinate constant.
+      have hi : (b.patch {i}ᶜ : Set G) ∈ L := mem_lift' (by simp)
+      apply tendsto_const_nhds.congr'
+      filter_upwards [hi] with x hx
+      rw [map_one]
+      exact (hx.1 i (by simp)).symm
+    · have hstd : (b.patch Set.univ : Set G) ∈ L := mem_lift' univ_mem
+      filter_upwards [tendsto_fst.eventually hstd] with p hp
+      exact hp.2 p.2
+  exact (mem_lift'_sets (fun _ _ h => b.patch_mono h)).mp (small h)
+
 lemma eventually_tail {S : Set G} (h : S ∈ 𝓝 (1 : G)) :
     ∀ᶠ s : Finset ι in atTop, (b.tail s : Set G) ⊆ S := by
-  obtain ⟨W,⟨w,e⟩,u⟩ := (b.basis_box _).mem_iff.mp h
-  filter_upwards [eventually_outside e] with s hs g hg
-  obtain ⟨a,c⟩ := b.mem_tail.mp hg
-  refine u (fun i => ?_)
-  by_cases hi : i ∈ s
-  · rw [a i hi, ← map_one (b.get i)]
-    exact mem_of_mem_nhds (w i)
-  rw [hs i hi]; exact c i
+  obtain ⟨t, ht, sub⟩ := b.exists_patch_subset h
+  filter_upwards [eventually_outside ht] with s hs
+  exact Set.Subset.trans (b.patch_mono (fun i hi => hs i hi)) sub
 
 end OAI.NumberTheory.RankCircuits.LT.Bank
