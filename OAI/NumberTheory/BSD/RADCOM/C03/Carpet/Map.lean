@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Studio
+public import OAI.NumberTheory.BSD.RADCOM.C04.First.Pull
 
 /-!
 # Cut action of wires
@@ -37,11 +38,15 @@ lemma supermod {x y : P.Cut A} (hx : P.Reg x) (hy : P.Reg y) :
 section Wire
 variable (f : S.Hom A B)
 
-lemma gap_map (x y) : gap (P.map f x) y = gap x (P.comap f y) :=
-  (P.rank_nullity f x y).symm
+/-- Direct and inverse image of cuts along a wire. -/
+def pull : First.Pull (P.Cut A) (P.Cut B) where
+  map := P.map f
+  comap := P.comap f
+  gap_map x y := (P.rank_nullity f x y).symm
 
-lemma map_comap_le (x) : P.map f (P.comap f x) ≤ x := (P.galois f).l_u_le _
-lemma le_comap_map (x) : x ≤ P.comap f (P.map f x) := (P.galois f).le_u_l _
+lemma gap_map (x y) : gap (P.map f x) y = gap x (P.comap f y) := (P.pull f).gap_map x y
+
+lemma map_comap_le (x) : P.map f (P.comap f x) ≤ x := (P.pull f).map_comap_le x
 
 @[simp] lemma comap_id (x : P.Cut A) : P.comap (S.id A) x = x :=
   eq_of_forall_le_iff fun _ => by rw [← P.gc, P.map_id]
@@ -50,56 +55,27 @@ lemma comap_comp (g : S.Hom B C) (f : S.Hom A B) (x) :
     P.comap (S.comp g f) x = P.comap f (P.comap g x) :=
   eq_of_forall_le_iff fun _ => by rw [← P.gc, P.map_comp, P.gc, P.gc]
 
-lemma gap_map_le (x y) : gap (P.map f x) (P.map f y) ≤ gap x y := by
-  rw [gap_map]
-  exact gap_anti_right x (P.le_comap_map ..)
+lemma dist_map_le (x y) : dist (P.map f x) (P.map f y) ≤ dist x y := (P.pull f).dist_map_le x y
 
-lemma gap_comap_le (x y) : gap (P.comap f x) (P.comap f y) ≤ gap x y := by
-  rw [← gap_map]
-  exact gap_mono_left (P.map_comap_le ..) y
-
-lemma dist_map_le (x y) : dist (P.map f x) (P.map f y) ≤ dist x y := by
-  rw [dist_eq_d1, dist_eq_d1]
-  exact add_le_add (P.gap_map_le ..) (P.gap_map_le ..)
-
-lemma dist_comap_le (x y) : dist (P.comap f x) (P.comap f y) ≤ dist x y := by
-  rw [dist_eq_d1, dist_eq_d1]
-  exact add_le_add (P.gap_comap_le ..) (P.gap_comap_le ..)
+lemma dist_comap_le (x y) : dist (P.comap f x) (P.comap f y) ≤ dist x y :=
+  (P.pull f).dist_comap_le x y
 
 lemma lipschitz_comap : LipschitzWith 1 (P.comap f) :=
   LipschitzWith.of_dist_le_mul fun x y => by simpa using P.dist_comap_le f x y
 
-lemma len_map (x) :
-    len (P.map f x) = len x - len (x ⊓ P.comap f ⊥) := by
-  simpa only [inf_bot_eq, len_bot_eq, sub_zero] using (P.rank_nullity f x ⊥).symm
+lemma len_map (x) : len (P.map f x) = len x - len (x ⊓ P.comap f ⊥) := (P.pull f).len_map x
 
-lemma len_map_le (x) : len (P.map f x) ≤ len x := by
-  rw [len_map]
-  exact sub_le_self _ (len_nonneg _)
+lemma len_map_le (x) : len (P.map f x) ≤ len x := (P.pull f).len_map_le x
 
-lemma map_inf_comap (x y) :
-    P.map f (x ⊓ P.comap f y) = P.map f x ⊓ y := by
-  refine eq_of_len_eq (le_inf (P.monotone_map f inf_le_left)
-    ((P.gc ..).mpr inf_le_right)) ?_
-  have h := P.rank_nullity f x y
-  rw [P.len_map] at h ⊢
-  rw [inf_assoc, inf_of_le_right (P.monotone_comap f bot_le)]
-  linarith only [h]
+lemma map_inf_comap (x y) : P.map f (x ⊓ P.comap f y) = P.map f x ⊓ y :=
+  (P.pull f).map_inf_comap x y
 
-lemma comap_sup_map (y x) :
-    P.comap f (y ⊔ P.map f x) = P.comap f y ⊔ x := by
-  symm
-  refine eq_of_len (sup_le (P.monotone_comap f le_sup_left) ((P.gc ..).mp le_sup_right)) ?_
-  have h := P.gap_comap_le f (y ⊔ P.map f x) y
-  rw [gap_sup', gap_map, gap_eq_sup x, sup_comm x,
-      gap_of_ge (P.monotone_comap f le_sup_left)] at h
-  exact sub_le_sub_iff_right _ |>.mp h
+lemma comap_sup_map (y x) : P.comap f (y ⊔ P.map f x) = P.comap f y ⊔ x :=
+  (P.pull f).comap_sup_map y x
 
-lemma map_comap (y) : P.map f (P.comap f y) = P.map f ⊤ ⊓ y := by
-  simpa using P.map_inf_comap f ⊤ y
+lemma map_comap (y) : P.map f (P.comap f y) = P.map f ⊤ ⊓ y := (P.pull f).map_comap y
 
-lemma comap_map (x) : P.comap f (P.map f x) = P.comap f ⊥ ⊔ x := by
-  simpa using P.comap_sup_map f ⊥ x
+lemma comap_map (x) : P.comap f (P.map f x) = P.comap f ⊥ ⊔ x := (P.pull f).comap_map x
 
 variable {f} {g : S.Hom B A}
 

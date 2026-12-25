@@ -1,9 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
+public import OAI.NumberTheory.HeckeWeil.AR.Rank
 
 /-!
 # Elementary pull calculus
+
+A pair of maps between rank lattices, like direct and inverse image, satisfying
+rank-nullity. Used for integral arrows here and for wires of a carpet in C03.
 -/
 
 @[expose] public section
@@ -16,9 +19,32 @@ open scoped ENNReal
 variable {L L' L'' : Type*} [RankLat L] [RankLat L'] [RankLat L'']
 variable {ι : Sort*}
 
-namespace Pull
+/-- An action on cuts like direct and inverse image. -/
+structure Pull (L L' : Type*) [RankLat L] [RankLat L'] where
+  map : L → L'
+  comap : L' → L
+  gap_map (x y) : gap (map x) y = gap x (comap y)
 
+namespace Pull
 variable (r : Pull L L')
+
+/-- Kernel. -/
+def ker : L := r.comap ⊥
+
+def Epi : Prop := r.map ⊤ = ⊤
+def Mono : Prop := r.ker = ⊥
+
+lemma adj : GaloisConnection r.map r.comap := fun _ _ => by
+  rw [← gap_eq_zero, ← gap_eq_zero (x := _) (y := r.comap _), r.gap_map]
+
+lemma map_mono : Monotone r.map := r.adj.monotone_l
+lemma comap_mono : Monotone r.comap := r.adj.monotone_u
+
+@[ext] lemma ext (r' : Pull L L') (h : ∀ x, r.map x = r'.map x) : r = r' := by
+  have : r.comap = r'.comap := funext fun _ => r.adj.u_unique r'.adj h
+  obtain ⟨⟩ := r
+  obtain ⟨⟩ := r'
+  exact Pull.mk.injEq .. |>.mpr ⟨funext h, this⟩
 
 theorem map_le_iff {x y} : r.map x ≤ y ↔ x ≤ r.comap y := r.adj _ _
 
@@ -145,6 +171,10 @@ theorem len_map (x) : len (r.map x) = len x := by rw [r.len_map_eq, h.bot]; exac
 end Mono
 
 end Pull
+
+/-- Determinant inequality without local terms. Also used for limiting arrows. -/
+structure Paid (h : L → ℝ≥0∞) (h' : L' → ℝ≥0∞) extends Pull L L' where
+  pay (x y) : h (x ⊓ comap y) + h' (map x ⊔ y) ≤ h x + h' y
 
 namespace Paid
 
