@@ -34,14 +34,17 @@ theorem exists_tframe_in {ι : Type} {I C : HMat ι} (h : I.IsCost C)
     {κ : Type} [Finite κ] (card : Nat.card κ = I.mat.rank - C.mat.rank) :
     ∃ Y : QMat ι κ, I.IsTFrame C Y ∧ Y.ColLE I.mat ∧ Y.EntriesIn K := by
   obtain ⟨f, hf⟩ := QMat.exists_select_row (card.trans (rank_tproj h).symm).le
+  -- The adjoints of the selected independent rows are tangent columns.
   let P := QMat.select f * I.tproj C
   have hs : P.RowLE (I.tproj C) := QMat.mul_rowLE ..
-  have hp : P.pinv.ColLE (I.tproj C) := by
-    rw [QMat.colLE_iff_space_le, QMat.colSpace_pinv, ← QMat.colLE_iff_space_le]
+  have hp : P.adj.ColLE (I.tproj C) := by
     simpa only [adj_tproj] using hs.adj
   obtain ⟨hpi, ht⟩ := h.colLE_tproj.mp hp
-  exact ⟨P.pinv, ⟨card, posDef_pull_pinv h.ref_nonneg hf (hs.trans h.tproj_rowLE), ht⟩, hpi,
-    ((QMat.entriesIn_select K _).mul (hiK.tproj hcK)).pinv⟩
+  refine ⟨P.adj, ⟨card, ?_, ht⟩, hpi, ((QMat.entriesIn_select K _).mul (hiK.tproj hcK)).adj⟩
+  rw [posDef_pull_iff h.ref_nonneg]
+  apply (h.tproj_rowLE.mul_right P.adj).isFullCol
+  rw [tproj_mul hpi ht]
+  exact hf.adj
 
 theorem entries_top (I : HMat ι) : I.EntriesIn (⊤ : QField) := by
   intro _ _
@@ -111,25 +114,6 @@ theorem strict_quad (h : I.Strict W) {x : QCol ι} (hx : 0 < I.quad x) : 0 < W.q
   obtain ⟨ε, hε, h⟩ := h
   exact lt_of_lt_of_le (by rw [smul_quad]; exact mul_pos hε hx) (quad_le h x)
 
-theorem strict_iff_quad {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
-    (hw : W.mat.RowLE I.mat) :
-    I.Strict W ↔ ∀ x, 0 < I.quad x → 0 < W.quad x := by
-  refine ⟨fun h _ => strict_quad h, fun h => ?_⟩
-  have hW : 0 ≤ W := by
-    intro x
-    rw [zero_quad]
-    rcases (quad_nonneg hi x).eq_or_lt with e | l
-    · have hx := (quad_eq_zero hi).mp e.symm
-      rw [(teq_zero_of_rowLE hw) hx, zero_quad]
-    · exact (h x l).le
-  apply exists_smul_le_of_rowLE hW
-  apply QMat.rowLE_iff_kernel.mpr
-  intro x hx
-  apply (quad_eq_zero hi).mp
-  by_contra hn
-  exact (h x (lt_of_le_of_ne' (quad_nonneg hi x) hn)).ne'
-    ((quad_eq_zero hW).mpr hx)
-
 theorem posDef_tframe_of_quad {Y : QMat ι κ} (hy : I.IsTFrame C Y)
     (h : ∀ x : QCol ι, C.mat * x = 0 → 0 < I.quad x → 0 < W.quad x) :
     (W.pull Y).PosDef := by
@@ -159,16 +143,22 @@ theorem strict_iff_posDef {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
     (hw : W.mat.RowLE I.mat)
     {κ : Type} [Finite κ] {X : QMat ι κ} (hx : I.IsFrame X) :
     I.Strict W ↔ (W.pull X).PosDef := by
-  constructor
-  · intro h
-    exact posDef_of_tstrict (h.tstrict _) (isTFrame_zero.mpr hx)
-  · intro h
-    rw [strict_iff_quad hi hw]
-    intro z hz
-    obtain ⟨u, hu⟩ := frame_span hi hx z
-    rw [quad_eq_support (.refl _) hu, ← pull_quad] at hz
-    rw [quad_eq_support hw hu, ← pull_quad]
-    exact h (by rintro rfl; simp at hz)
+  have ht := isTFrame_zero.mpr hx
+  refine ⟨fun h => posDef_of_tstrict (h.tstrict _) ht, fun hp => ?_⟩
+  -- Find the domination constant on the frame and lift the inequality to I.
+  have hf := (posDef_iff_nonneg_and_isFullCol.mp hp).2
+  obtain ⟨ε, hε, hle⟩ := exists_smul_le_of_rowLE hp.nonneg (hf.rowLE (I.pull X).mat)
+  have hs : (ε • I).mat.RowLE I.mat := (QMat.RowLE.refl _).smul ε
+  rw [← smul_pull, ← tle_iff (isCost_zero hi) hs hw ht] at hle
+  exact ⟨ε, hε, le_iff.mpr fun _ => hle (by simp)⟩
+
+theorem strict_iff_quad {ι : Type} {I W : HMat ι} (hi : 0 ≤ I)
+    (hw : W.mat.RowLE I.mat) :
+    I.Strict W ↔ ∀ x, 0 < I.quad x → 0 < W.quad x := by
+  refine ⟨fun h _ => strict_quad h, fun h => ?_⟩
+  obtain ⟨X, hx, -⟩ := getF hi
+  exact (strict_iff_posDef hi hw hx).mpr
+    (posDef_tframe_of_quad (isTFrame_zero.mpr hx) fun x _ => h x)
 
 /-! ## Concatenation and separation -/
 
@@ -194,23 +184,6 @@ theorem hcat_frame {ι : Type} {I C : HMat ι} (h : I.IsCost C)
   refine ⟨?_, posDef_hcat h hx.posDef hy.posDef hy.tangent⟩
   rw [Nat.card_sum, hx.card, hy.card, Nat.add_sub_of_le h.rowLE.rank_le]
 
-theorem exists_separator_in {ι : Type} {I J : HMat ι} (hi : 0 ≤ I) (hj : 0 ≤ J)
-    (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
-    {K : QField} (hiK : I.EntriesIn K) (hjK : J.EntriesIn K) :
-    ∃ M : QMat ι ι, I.mat * M = I.mat ∧ J.mat * M = 0 ∧
-      M.ColLE (I + J).mat ∧ M.EntriesIn K := by
-  obtain ⟨T, ht, hu⟩ := QMat.disjoint_rowSpace_iff_split.mp d
-  have het : (I + J).mat * T = I.mat := by
-    rw [mat_add, QMat.add_mul, ht, hu, add_zero]
-  have factor {A : QMat ι ι} (ha : A.RowLE (I + J).mat) :
-      A * ((I + J).mat.pinv * I.mat) = A * T := by
-    rw [← het, ← QMat.mul_assoc A, ← QMat.mul_assoc, ha.factor]
-  have hvs : (I + J).mat.pinv.ColLE (I + J).mat := by
-    rw [QMat.colLE_iff_space_le, QMat.colSpace_pinv, adj_mat]
-  exact ⟨_, (factor (rowLE_add_left hi hj)).trans ht,
-    (factor (rowLE_add_right hi hj)).trans hu, hvs.mul_right _,
-    (hiK.add hjK).mat.pinv.mul hiK.mat⟩
-
 theorem tframe_congr (h : I.IsCost C) {X Y : QMat ι κ} (hy : I.IsTFrame C Y)
     (he : I.mat * X = I.mat * Y) : I.IsTFrame C X :=
   ⟨hy.card, (pull_eq_of_mul_eq he).symm ▸ hy.posDef, (h.rowLE.mul_eq he).trans hy.tangent⟩
@@ -221,11 +194,17 @@ theorem exists_separated_tframe_in {ι : Type} {I J C : HMat ι} (h : I.IsCost C
     {κ : Type} [Finite κ] (card : Nat.card κ = I.mat.rank - C.mat.rank) :
     ∃ Y : QMat ι κ, I.IsTFrame C Y ∧ J.mat * Y = 0 ∧ Y.ColLE (I + J).mat ∧
       Y.EntriesIn K := by
-  obtain ⟨Y, hy, -, hyK⟩ := exists_tframe_in h hiK hcK card
-  obtain ⟨M, hm, hm', hs, hmK⟩ := exists_separator_in h.ref_nonneg hj d hiK hjK
-  refine ⟨M * Y, tframe_congr h hy ?_, ?_, hs.mul_right _, hmK.mul hyK⟩
-  · rw [← QMat.mul_assoc, hm]
-  · rw [← QMat.mul_assoc, hm', QMat.zero_mul]
+  -- Adding J to both the reference and the cost imposes J * Y = 0
+  -- without changing the tangent dimension.
+  have dc := d.mono_left h.rowLE.space_le
+  have dim : Nat.card κ = (I + J).mat.rank - (C + J).mat.rank := by
+    rw [rank_add_eq.mpr d, rank_add_eq.mpr dc, Nat.add_sub_add_right, card]
+  obtain ⟨Y, hy, hs, hyK⟩ := exists_tframe_in (h.add_add (isCost_self hj))
+    (hiK.add hjK) (hcK.add hjK) dim
+  have hc := (rowLE_add_left h.nonneg hj).mul_eq_zero hy.tangent
+  have hjY := (rowLE_add_right h.nonneg hj).mul_eq_zero hy.tangent
+  refine ⟨Y, ⟨card, ?_, hc⟩, hjY, hs, hyK⟩
+  simpa only [add_pull, (pull_eq_zero_iff hj).mpr hjY, add_zero] using hy.posDef
 
 theorem exists_separated_tframe {ι : Type} {I J C : HMat ι} (h : I.IsCost C)
     (hj : 0 ≤ J) (d : Disjoint I.mat.rowSpace J.mat.rowSpace)
@@ -301,7 +280,7 @@ theorem colLE_of_eq (hs : I.mat.rowSpace = J.mat.rowSpace) : I.mat.ColLE J.mat :
   rowLE_iff_colLE.mp (rowLE_of_eq hs)
 
 theorem rank_of_eq (hs : I.mat.rowSpace = J.mat.rowSpace) : I.mat.rank = J.mat.rank :=
-  (rowLE_of_eq hs).rank_le.antisymm (rowLE_of_eq hs.symm).rank_le
+  QMat.rank_eq_of_rowSpace_eq hs
 
 theorem change_ref (hj : 0 ≤ J) (hs : I.mat.rowSpace = J.mat.rowSpace)
     {Y : QMat ι κ} (hy : I.IsTFrame C Y) : J.IsTFrame C Y := by
