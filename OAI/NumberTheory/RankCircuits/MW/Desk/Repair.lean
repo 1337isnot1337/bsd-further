@@ -72,7 +72,7 @@ theorem repair_cells (s : Grain G) (small : G.res (hcard s.cell) ≼ₐ[G.res t.
     focus_sum; intro j
     by_cases h : s.right j ≤ s.right i
     · rw [show p i j = v j by simp [p,h]]
-      trop -triggers only [A.pull (F.antitone h) (b j) (v i ⊓ strip (p i) (past j))]
+      trop -triggers only [A.pull (F.antitone h) (b j) (v i ⊓ Sub.meetOn (p i) (past j))]
     · rw [show p i j = ⊤ by simp [p,h], inf_top_eq,sub_self]; exact .of_le le_rfl
   trop -triggers only [k]
 

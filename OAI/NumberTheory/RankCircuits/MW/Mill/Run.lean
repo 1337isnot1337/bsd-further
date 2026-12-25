@@ -26,7 +26,7 @@ variable (z : Mill B X)
 /-- The running space of an itinerary: within region D impose a subset P
 of the record conditions, according to sample α. -/
 def run (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) :=
-  D ⊓ strip (fun i => (z.g i (α i)).preimage (z.A i)) P
+  D ⊓ Sub.meetOn (fun i => (z.g i (α i)).preimage (z.A i)) P
 @[legal] theorem legal_run : Legal z.run := by unfold run; legal
 
 /-- Expected length. -/
@@ -69,17 +69,17 @@ variable (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) (i : z.I)
 @[simp] theorem run_bot : z.run ⊥ P α = ⊥ := by simp [run]
 
 theorem run_full : z.run D fullP α ≤ z.run D P α :=
-  inf_le_inf_left D (le_strip fun _ _ => strip_le (by simp))
+  inf_le_inf_left D (Sub.le_meetOn fun _ _ => Sub.meetOn_le (by simp))
 
 theorem run_le : z.run D P α ≤ D := inf_le_left
 
 theorem run_image (h : i ∈ P) :
     (z.g i (α i)).image (z.run D P α) ≤ z.A i :=
-  Hom.image_le.mpr (le_trans inf_le_right (strip_le h))
+  Hom.image_le.mpr (le_trans inf_le_right (Sub.meetOn_le h))
 
 theorem run_more :
     z.run D (plus i P) α = (z.g i (α i)).stop (z.run D P α) (z.A i) := by
-  rw [run, run, Hom.stop, strip_plus _ _ _ ?_, inf_assoc]
+  rw [run, run, Hom.stop, Sub.meetOn_plus _ _ _ ?_, inf_assoc]
   legal
 
 theorem run_stop (f : z.V ⟶ₕ X) (U : X.Sub) :
@@ -89,7 +89,7 @@ theorem run_stop (f : z.V ⟶ₕ X) (U : X.Sub) :
 theorem run_replace (j) (h : i ∉ P) :
     z.run D P (replace α i j) = z.run D P α := by
   classical
-  simp only [run,strip]
+  simp only [run,Sub.meetOn]
   congr 2
   ext1 k
   split
@@ -102,7 +102,7 @@ end
 theorem cheap_strip {I : NSA.Obj.{0}} [G.Small I] [Nonempty I] {a : B.Label X}
     (sa : a.Solid) (small : G.res (hcard I) ≼ₐ[B.r] 1)
     {U : I → X.Sub} (u : ∀ i, a.Cheap (U i)) (P : IPred I)
-    (hu : Legal U := by legal) : a.Cheap (strip U P) :=
+    (hu : Legal U := by legal) : a.Cheap (Sub.meetOn U P) :=
   sa.meet small (fun i => by split; exact u i; exact sa.top)
 
 @[simp] theorem not_skip {I : NSA.Obj.{0}} (i : I) : i ∉ skip i := by standardize; simp

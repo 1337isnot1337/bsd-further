@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.DimPi
+public import OAI.NumberTheory.RankCircuits.HX.MeetOn
 
 @[expose] public section
 noncomputable section
@@ -13,47 +14,6 @@ open scoped Classical
 variable {G : Scale} {κ : Sig G} {C : HX G κ} {V U : C.Obj}
 variable {I : NSA.Obj.{0}} [G.Small I]
 
-namespace Obj.Sub
-
-def meetOn (Y : I → V.Sub) (s : IPred I) : V.Sub :=
-  ⋀ₕ i, (if i ∈ s then Y i else ⊤)
-
-@[legal] lemma legal_meetOn : Legal (@meetOn G κ C) := by unfold meetOn; legal
-
-lemma meetOn_le (Y : I → V.Sub) {s : IPred I} {i} (hi : i ∈ s) :
-    meetOn Y s ≤ Y i := by
-  unfold meetOn
-  exact (meet_le _ i).trans (by simp [hi])
-
-lemma le_meetOn {Y : I → V.Sub} {s : IPred I} {X : V.Sub}
-    (h : ∀ i ∈ s, X ≤ Y i) (ly : Legal Y := by legal) : X ≤ meetOn Y s :=
-  le_meet fun i => by split; exact h i ‹_›; exact le_top
-
-
-lemma meetOn_plus (Y : I → V.Sub) (i : I) (s : IPred I) (ly : Legal Y := by legal) :
-    meetOn Y (IPred.plus i s) = Y i ⊓ meetOn Y s := by
-  apply le_antisymm
-  · exact le_inf (meetOn_le Y (by simp))
-      (le_meetOn fun j hj => meetOn_le Y (by simp [hj]))
-  · refine le_meetOn fun j hj => ?_
-    rcases IPred.mem_plus.mp hj with rfl | h
-    · exact inf_le_left
-    · exact inf_le_right.trans (meetOn_le Y h)
-
-lemma meetOn_mem {Y : I → V.Sub} {s : IPred I} {x : V.El ⊤}
-    (h : ∀ i ∈ s, x ∈ₕ Y i) (ly : Legal Y := by legal) :
-    x ∈ₕ meetOn Y s := by
-  rw [meetOn, mem_meet]
-  intro i
-  split
-  · exact h i ‹_›
-  · simp
-
-@[simp] lemma meetOn_full (Y : I → V.Sub) : meetOn Y IPred.fullP = meet Y := by
-  simp [meetOn]
-
-end Obj.Sub
-
 namespace Pencil
 
 
@@ -62,7 +22,7 @@ variable [Nonempty I]
 /-- Abstract insertion bound. -/
 lemma insert (X : U.Sub) (Y : I → U.Sub) (r : G.R)
     (h : ∀ (s : IPred I) (i : I), i ∉ s → (∃ j, j ∈ s) →
-      r + (Y i ⊓ Sub.meetOn Y s).leak X ≤ (Y i).leak X + (Sub.meetOn Y s).leak X)
+      r + (Sub.meetOn Y s ⊓ Y i).leak X ≤ (Y i).leak X + (Sub.meetOn Y s).leak X)
     (ly : Legal Y := by legal) :
     (G.res (hcard I)-1) * r + (Sub.meet Y).leak X ≤ Scale.sum (fun i => (Y i).leak X) := by
   let pot (s : IPred I) := if ∃ j, j ∈ s then (Sub.meetOn Y s).leak X else r
@@ -72,7 +32,7 @@ lemma insert (X : U.Sub) (Y : I → U.Sub) (r : G.R)
     split
     · linarith only [h s i hi ‹_›]
     · rw [add_sub_cancel]
-      exact Sub.leak_mono_left inf_le_left X
+      exact Sub.leak_mono_left inf_le_right X
   have t := ipred_le_sum pot (fun i => (Y i).leak X - r) z
   rw [Scale.sum_sub, Scale.sum_const] at t
   · simp only [pot,IPred.mem_fullP,IPred.mem_emptyP,Sub.meetOn_full,
@@ -112,7 +72,7 @@ lemma prefixBound (T : V ⟶ₕ U) (P : I → (V ⟶ₕ U)) (n : G.R)
     Sub.leak_le S T (P i) le_rfl le_sup_left win
   have a := (Y i).leak_inf W X
   have xw : X ≤ W := Sub.le_meetOn fun _ _ => le_sup_right
-  rw [inf_eq_right.mpr xw] at a
+  rw [inf_eq_right.mpr xw, inf_comm] at a
   linarith only [nz, b, a, (T.image S).leak_triangle Z X, Z.leak_triangle W X]
 
 
@@ -131,7 +91,7 @@ lemma direction (B : V ⟶ₕ U) (P : I → (V ⟶ₕ U))
   obtain ⟨z,e,c⟩ := diff i j (by rintro rfl; contradiction)
   apply c
   rw [Hom.mem_preimage, ← Hom.comp_apply, ← e, Hom.sub_apply]
-  exact Sub.sub_mem _ (Sub.meetOn_le _ hj hp)
+  exact Sub.sub_mem _ (Sub.meetOn_le hj hp)
     ((show (P j).image S ≤ (P j).image S ⊔ X from le_sup_left) (Hom.mem_image.mpr ⟨x,hx,rfl⟩))
 
 
@@ -213,7 +173,7 @@ lemma roughNoise (P : I → (V ⟶ₕ U)) (z : U ⟶ₕ U) (w : V ⟶ₕ V)
   split
   · rename_i hi
     refine (Sub.leak_mono_left (z.image_mono
-      (show W ≤ (P i).image S ⊔ X from Sub.meetOn_le _ hi)) _).trans ?_
+      (show W ≤ (P i).image S ⊔ X from Sub.meetOn_le hi)) _).trans ?_
     rw [Hom.image_sup, ← Hom.image_comp, comm, Hom.image_comp]
     exact (Sub.leak_sup_le ..).trans (add_le_add_left ((P i).leak_image_le ..) _)
   · rw [Sub.leak_top]

@@ -194,7 +194,7 @@ theorem staircase [C.FullStock] (refined : z.Refined) (step : z.Step d δ) : Non
     have k' : z.value (δ * d.tick i) (x i) - z.value (δ * d.tick i) (Sub.meet (p i)) ≤ₐ[B.r] 0 := by
       rw [←k]
       focus_sum; intro j
-      have w : z.a.Cheap (x i ⊓ strip (p i) (past j)) :=
+      have w : z.a.Cheap (x i ⊓ Sub.meetOn (p i) (past j)) :=
         z.base.inf (cheapX i) <| z.base.meet sm <| by
           intro k
           split
