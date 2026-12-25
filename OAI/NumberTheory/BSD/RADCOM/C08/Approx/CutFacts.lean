@@ -109,17 +109,30 @@ theorem local_inf_finset {s : Set ℕ} (hs : s.Nonempty) (h : ∀ i ∈ w, (F i)
 theorem mass_sup_finset_le (w : Finset I) (F : I → Cut R) : mass (w.sup F) ≤ ∑ i ∈ w, mass (F i) :=
   w.apply_sup_le_sum mass_bot (mass_sup_le ..)
 
+/-- Impose the kernels one at a time. The cut `B i` records the preceding
+constraints, so the same decomposition works for every input cut. -/
+theorem mass_kernel_decomposition (w : Finset I) (a : I → R) :
+    ∃ B : I → Cut R, ∀ U : Cut R,
+      mass (U ⊓ w.inf (fun i => ker (a i))) + ∑ i ∈ w, out (a i) (U ⊓ B i) = mass U := by
+  classical
+  induction w using Finset.induction_on with
+  | empty => exact ⟨fun _ => ⊤, by simp⟩
+  | @insert i w hi ih =>
+    obtain ⟨B, total⟩ := ih
+    let K := w.inf fun j => ker (a j)
+    refine ⟨Function.update B i K, fun U => ?_⟩
+    rw [Finset.inf_insert, inf_comm (ker (a i)), ← inf_assoc,
+      Finset.sum_insert hi, Function.update_self, ← add_assoc, out.nullity]
+    refine Eq.trans ?_ (total U)
+    refine congrArg (mass (U ⊓ K) + ·) ?_
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Function.update_of_ne (ne_of_mem_of_not_mem hj hi)]
+
 /-- Simultaneous kernel constraints, rank union bound. -/
 theorem mass_inf_kers (U : Cut R) (w : Finset I) (a : I → R)
     : mass U ≤ mass (U ⊓ w.inf (fun i => ker (a i))) + ∑ i ∈ w, out (a i) U := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => simp
-  | @insert i w hi ih =>
-    rw [Finset.inf_insert, Finset.sum_insert hi, inf_comm (ker (a i)), ← inf_assoc]
-    let W := U ⊓ w.inf (fun i => ker (a i))
-    have h : W ≤ U := inf_le_left
-    linarith only [ih, out.nullity (a i) W, out.mono (a i) h]
+  obtain ⟨B, total⟩ := mass_kernel_decomposition w a
+  exact (total U).ge.trans (add_le_add le_rfl (Finset.sum_le_sum fun _ _ => out.mono _ inf_le_left))
 
 /-- Directness via selectors. -/
 def Direct (F : I → Cut R) : Prop := ∀ i, ∃ p, (F i).Fixed p ∧ ∀ j, j ≠ i → F j ≤ ker p

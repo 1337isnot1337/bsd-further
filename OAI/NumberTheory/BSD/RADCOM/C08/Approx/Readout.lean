@@ -93,33 +93,26 @@ theorem refine_bound
       ≤ mass (intersection a U (insert i s)) + leak (a i) U + ∑ j ∈ s, out (cm (a j) (a i)) U := by
   let V := intersection a U s
   have hv : V ≤ U := inf_le_left
-  obtain ⟨p, hp⟩ := U.exists_proj
-  let d := (1 - p) * a i
-  have he : leak (a i) U = out d U := leak.proj hp _
-  let W := (V ⊓ ker d) ⊓ s.inf (fun j => ker (cm (a j) (a i)))
-  have hw : W ≤ V := inf_le_left.trans inf_le_left
-  have bd : mass V ≤ mass W + leak (a i) U + ∑ j ∈ s, out (cm (a j) (a i)) U := by
-    have b :=
-      ((V ⊓ ker d).mass_inf_kers s (fun j => cm (a j) (a i))).trans
-        (add_le_add (le_refl (mass W))
-          (Finset.sum_le_sum fun _ _ => out.mono _ (inf_le_left.trans hv)))
-    linarith only [b, he, out.nullity d V, out.mono d hv]
-  have into : W.map (a i) ≤ intersection a U (insert i s) := by
-    intro v hv'
-    obtain ⟨w, hw', rfl⟩ := Cut.mem_map.mp hv'
-    rw [mem_intersection, hp.test]
-    refine ⟨one_sub_zero.mp ?_, ?_⟩
-    · rw [← mul_assoc]
-      exact mem_ker.mp hw'.1.2
-    · intro j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact mul_mem_im ..
-      · have fix := (mem_im_idem (ha j)).mp ((mem_intersection.mp (hw hw')).2 j hj)
-        have hz := mem_ker.mp (Cut.mem_inf_finset.mp hw'.2 j hj)
-        rw [cm, sub_mul, mul_assoc, mul_assoc, fix, sub_eq_zero] at hz
-        exact (mem_im_idem (ha j)).mpr hz
-  have bi : out (a i) W ≤ _ := mass_mono into
-  linarith only [bd, bi, out.lipschitz (a i) hw]
+  let D := V.map (a i) ⊓ U
+  -- The part of the output outside U costs at most the original leakage.
+  have loss : out (a i) V ≤ mass D + leak (a i) U := by
+    have h := mass_mono (sup_le_sup (Cut.map_mono (a i) hv) (le_refl U))
+    unfold out D
+    linarith only [Cut.mass_inf_sup (V.map (a i)) U, leak.sup (a i) U, h]
+  -- Inside U we only need to restore the earlier fixed-point equations.
+  have fix (j) (hj : j ∈ s) : V.Fixed (a j) :=
+    fun _ hx => (mem_im_idem (ha j)).mp ((mem_intersection.mp hx).2 j hj)
+  have bound : mass D ≤ mass (intersection a U (insert i s)) +
+      ∑ j ∈ s, out (cm (a j) (a i)) V := by
+    refine Cut.mass_fixed_le inf_le_left s a fix ?_
+    intro x hx h
+    refine mem_intersection.mpr ⟨hx.2, fun j hj => ?_⟩
+    rcases Finset.mem_insert.mp hj with rfl | hj
+    · exact Cut.map_le_im _ _ hx.1
+    · exact mem_im.mpr ⟨x, h j hj⟩
+  have comm : ∑ j ∈ s, out (cm (a j) (a i)) V ≤ ∑ j ∈ s, out (cm (a j) (a i)) U :=
+    Finset.sum_le_sum fun _ _ => out.mono _ hv
+  linarith only [loss, bound, comm]
 
 theorem op_bound
     (a : I → R) (ha : ∀ i, IsIdempotentElem (a i))
@@ -223,43 +216,23 @@ theorem kernel_weights
         ∧ ∀ t : Finset L, ∀ V : Cut R,
           V ≤ U → (∀ i ∈ s, i ∉ t → V ≤ ker (f i))
             → mass V ≤ ∑ i ∈ s, if i ∈ t then w i else 0 := by
-  induction s using Finset.induction_on generalizing U with
-  | empty =>
-    have hu : U = ⊥ := le_bot_iff.mp (fun v hv => Cut.mem_bot.mpr (h v hv (by simp)))
-    refine ⟨fun _ => 0, fun _ => le_rfl, by simp [hu], ?_⟩
-    intro t V hv _
-    simpa [hu] using mass_mono hv
-  | @insert i s hi ih =>
-    obtain ⟨w, nn, total, dom⟩ :=
-      ih (U ⊓ ker (f i)) (by
-        intro v hv hk
-        apply h v hv.1
-        intro j hj
-        rcases Finset.mem_insert.mp hj with rfl | hj
-        · exact mem_ker.mp hv.2
-        · exact hk _ hj)
-    let w' := Function.update w i (out (f i) U)
-    have same j (hj : j ∈ s) : w' j = w j :=
-      Function.update_of_ne (by rintro rfl; contradiction) _ _
-    have here : w' i = out (f i) U := Function.update_self ..
-    refine ⟨w', ?_, ?_, ?_⟩
-    · intro j
-      by_cases e : j = i
-      · rw [e, here]; exact out.nn ..
-      · simpa [w', e] using nn j
-    · rw [Finset.sum_insert hi, here, Finset.sum_congr rfl same, total, add_comm, out.nullity]
-    · intro t V hv hk
-      have bound :=
-        dom t (V ⊓ ker (f i)) (inf_le_inf_right _ hv)
-          (fun j hj hj' => inf_le_left.trans (hk j (Finset.mem_insert_of_mem hj) hj'))
-      rw [Finset.sum_insert hi, here]
-      have e : (∑ j ∈ s, if j ∈ t then w' j else 0) = ∑ j ∈ s, if j ∈ t then w j else 0 :=
-        Finset.sum_congr rfl fun j hj => by rw [same j hj]
-      rw [e]
-      split
-      · rw [← out.nullity (f i) V, add_comm]
-        exact add_le_add (out.mono _ hv) bound
-      · next h => simpa [inf_eq_left.mpr (hk i (Finset.mem_insert_self ..) h)] using bound
+  obtain ⟨B, total⟩ := Cut.mass_kernel_decomposition s f
+  -- The common kernel vanishes on U and hence on every subcut.
+  have split_mass (V : Cut R) (hv : V ≤ U) :
+      ∑ i ∈ s, out (f i) (V ⊓ B i) = mass V := by
+    have zero : V ⊓ s.inf (fun i => ker (f i)) = ⊥ := by
+      refine le_bot_iff.mp fun x hx => Cut.mem_bot.mpr (h x (hv hx.1) ?_)
+      exact fun i hi => mem_ker.mp (Cut.mem_inf_finset.mp hx.2 i hi)
+    simpa only [zero, mass_bot, zero_add] using total V
+  refine ⟨fun i => out (f i) (U ⊓ B i), fun _ => out.nn .., split_mass U le_rfl, ?_⟩
+  intro t V hv hk
+  rw [← split_mass V hv]
+  refine Finset.sum_le_sum fun i hi => ?_
+  split
+  · exact out.mono _ (inf_le_inf_right _ hv)
+  · rename_i outside
+    have killed : V ⊓ B i ≤ ker (f i) := inf_le_left.trans (hk i hi outside)
+    rw [out, Cut.map_eq_bot (fun _ hx => mem_ker.mp (killed hx)), mass_bot]
 
 omit [Lab R] in
 theorem op_comm (list : List I) (a : I → R) {g : R} (h : ∀ i ∈ list, Commute g (a i))

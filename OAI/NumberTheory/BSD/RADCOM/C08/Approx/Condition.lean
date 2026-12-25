@@ -122,28 +122,24 @@ lemma leakage {x y} (xy : x ≠ y)
     (no : ∀ e ∈ G.edges, ¬(s e.1 = y ∧ s e.2 = x)) (a) :
     leak (E.p x y a) P.U ≤ t.e * mass P.U := by
   let p := E.p x y a
-  let c e := cm (P.pin e) p
   obtain ⟨gone,count,away⟩ := G.remove P.inj {x,y}
   let F := gone ∩ P.F
-  let V := P.U ⊓ F.inf (fun e ↦ ker (c e))
-  have maps : Cut.map p V ≤ P.U := by
-    intro _ hw
-    obtain ⟨w,hv,rfl⟩ := Cut.mem_map.mp hw
-    refine P.mem.mpr fun e he ↦ ?_
-    obtain ⟨hu,hk⟩ := Cut.mem_inf.mp hv
-    have eq : c e * w = 0 := by
-      by_cases h : e ∈ gone
-      · exact mem_ker.mp (Cut.mem_inf_finset.mp hk _ (mem_inter.mpr ⟨h,he⟩))
-      have hc : Commute (P.pin e) p := (E.loc ..).comm (E.loc ..)
-        (by simpa only [Web.ends, coe_insert, coe_singleton] using away e (P.sub he) h)
-      rw [show c e = 0 from cm_zero hc, zero_mul]
-    rw [show c e = P.pin e * p - p * P.pin e from rfl, sub_mul, mul_assoc,
-      mul_assoc, P.mem.mp hu e he] at eq
-    exact sub_eq_zero.mp eq
   have count' : #F ≤ 4*t.d := (card_le_card inter_subset_left).trans (count.trans (by
     simpa [← mul_assoc] using Nat.mul_le_mul_right (2*t.d) (show #{x,y} ≤ 2 from card_le_two)))
-  refine (leak.bound maps inf_le_left).trans ?_
-  refine (sub_le_iff_le_add'.mpr (Cut.mass_inf_kers P.U F c)).trans ?_
+  have loss : leak p P.U ≤ ∑ e ∈ F, out (cm (P.pin e) p) P.U := by
+    rw [leak, sub_le_iff_le_add']
+    refine Cut.mass_fixed_le (U := P.U) (f := p) le_rfl F P.pin ?_ ?_
+    · exact fun e he _ hw ↦ P.mem.mp hw e (mem_inter.mp he).2
+    intro v hv fix
+    refine ⟨hv, P.mem.mpr fun e he ↦ ?_⟩
+    by_cases h : e ∈ gone
+    · exact fix e (mem_inter.mpr ⟨h, he⟩)
+    -- Pins disjoint from the tested edge still fix every output.
+    have hc : Commute (P.pin e) p := (E.loc ..).comm (E.loc ..)
+      (by simpa only [Web.ends, coe_insert, coe_singleton] using away e (P.sub he) h)
+    obtain ⟨w, hw, rfl⟩ := Cut.mem_map.mp hv
+    rw [← mul_assoc, hc.eq, mul_assoc, P.mem.mp hw e he]
+  refine loss.trans ?_
   refine (sum_le_card_nsmul _ _ (t.a * mass P.U) ?_).trans ?_
   · intro e he
     have he' := P.sub (mem_inter.mp he).2
