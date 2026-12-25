@@ -18,7 +18,7 @@ open HX.Obj
 
 variable {z : Station} {p : HPrime} {w h a b x : ℝˢ}
 
-theorem OK.slice {r : Aperture} (h : r.OK z) : VF.SliceOK r.p r.a r.b := ⟨h.pos,h.le,h.band⟩
+theorem OK.slice {r : Aperture} (h : r.OK z) : VF.SliceOK r.p r.a r.b := ⟨h.pos, h.le, h.band⟩
 
 /-- A valid screen. -/
 @[trop_unfold] def Screen (z : Station) (p : HPrime) (w h : ℝˢ) :=
@@ -122,7 +122,7 @@ theorem chamber_dim_step (ab : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) :
   have r := ab.right ax xb
   rw [s.chamber_dim ab, s.chamber_dim l, s.chamber_dim r,
     ← ab.add l.pos, mul_add, mul_add, Scale.res_add
-      (by rtrop [l.share_nonneg,l.share_le]) (by rtrop [r.share_nonneg,r.share_le])]
+      (by rtrop [l.share_nonneg, l.share_le]) (by rtrop [r.share_nonneg, r.share_le])]
 
 omit s in
 theorem image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} (U : V.Sub) : (Hom.id V).image U = U := by

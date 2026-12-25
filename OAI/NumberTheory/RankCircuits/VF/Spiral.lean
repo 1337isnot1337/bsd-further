@@ -77,28 +77,28 @@ variable {G g : Scale}
 /-- A subadditive cost that is negligible on short arcs is negligible on every arc. -/
 theorem SliceOK.sweep {p : HPrime} (num : g.Mod p.num) (gg : g ≤ G) {f : ℝˢ → ℝˢ → G.R}
     (step : ∀ {a b c}, SliceOK p a c → a ≤ b → b ≤ c → f a c ≤ₐ[G.res g.v] f a b + f b c)
-    (short : ∀ {a b}, SliceOK p a b → b ≤ 2*a → f a b ≤ₐ[G.res g.v] 0)
+    (short : ∀ {a b}, SliceOK p a b → b ≤ 2 * a → f a b ≤ₐ[G.res g.v] 0)
     {a b : ℝˢ} (r : SliceOK p a b) (l : Legal f := by legal) :
     f a b ≤ₐ[G.res g.v] 0 := by
   have hb := (one_le_div r.1).mpr r.2.1
-  have mb : g.Mod (b/a - 1) := by
-    trop only [hb,(div_le_iff₀' r.1).mpr r.2.2,num]
-  have rr {x y : ℝˢ} (hx : 1 ≤ x) (xy : x ≤ y) (hy : y ≤ b/a) :
-      a ≤ a*x ∧ a*x ≤ a*y ∧ a*y ≤ b :=
+  have mb : g.Mod (b / a - 1) := by
+    trop only [hb, (div_le_iff₀' r.1).mpr r.2.2, num]
+  have rr {x y : ℝˢ} (hx : 1 ≤ x) (xy : x ≤ y) (hy : y ≤ b / a) :
+      a ≤ a * x ∧ a * x ≤ a * y ∧ a * y ≤ b :=
     ⟨le_mul_of_one_le_right r.1.le hx, mul_le_mul_of_nonneg_left xy r.1.le,
       (le_div_iff₀' r.1).mp hy⟩
-  have t := telescope_chunk (f := fun x y => f (a*x) (a*y)) gg hb mb zero_lt_one (by trop)
+  have t := telescope_chunk (f := fun x y => f (a * x) (a * y)) gg hb mb zero_lt_one (by trop)
     (fun x y hx xy hy => by
-      obtain ⟨l,w,h⟩ := rr hx xy hy
+      obtain ⟨l, w, h⟩ := rr hx xy hy
       rw [mul_one]
-      rtrop only [step (r.left (l.trans w) h) l w,gg])
+      rtrop only [step (r.left (l.trans w) h) l w, gg])
     (fun x y hx xy hy d => by
-      obtain ⟨l,w,h⟩ := rr hx xy hy
-      have : a*y ≤ 2*(a*x) := by
-        rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left (by linarith only [hx,d]) r.1.le
-      rtrop only [short ((r.left (l.trans w) h).right l w) this,gg])
-  rw [mul_one,mul_div_cancel₀ _ r.1.ne'] at t
-  rtrop only [t,gg]
+      obtain ⟨l, w, h⟩ := rr hx xy hy
+      have : a * y ≤ 2 * (a * x) := by
+        rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left (by linarith only [hx, d]) r.1.le
+      rtrop only [short ((r.left (l.trans w) h).right l w) this, gg])
+  rw [mul_one, mul_div_cancel₀ _ r.1.ne'] at t
+  rtrop only [t, gg]
 
 /-- A subadditive cost majorized on short arcs. -/
 lemma spiral {p : HPrime} (num : g.Mod p.num) (gg : g ≤ G)
@@ -124,10 +124,10 @@ lemma spiral {p : HPrime} (num : g.Mod p.num) (gg : g ≤ G)
       have r₂ := r'.right l h
       have add := congrArg (slope * ·) (r'.add r₁.pos)
       rw [mul_add] at add
-      rtrop only [e r',e r₁,e r₂, subadd _ _ _ r' l h,gg,add]
-    · rtrop only [short _ _ r' h,e r',gg]
+      rtrop only [e r', e r₁, e r₂, subadd _ _ _ r' l h, gg, add]
+    · rtrop only [short _ _ r' h, e r', gg]
     · change Legal (fun x y => f _ _ - G.res' _ (ms x y))
       legal
-  rtrop only [t,e r,gg]
+  rtrop only [t, e r, gg]
 
 end OAI.NumberTheory.RankCircuits.VF

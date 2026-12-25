@@ -47,7 +47,7 @@ theorem spot {r} (f : k.Fund m r.p r.w Z) (d : k.Backdrop m Y y)
     (a : Solid r z m) (n : r.b ≤ 2*r.a) (h : r.h ≤ 1)
     {s} (hs : s.Good k.f) (fit : r.Fits z s) :
     ∃ A, Spot r f Y (r.φ z s (y s)) A := by
-  obtain ⟨u,V,c⟩ := f.bounce a.ok.slice a.2.2.2.2.2.2 n
+  obtain ⟨u, V, c⟩ := f.bounce a.ok.slice a.2.2.2.2.2.2 n
   have h0 : 0 ≤ r.h := by trop only [a]
   have l : r.Backlit z m u := c.backlit.crop h0 h
   let A := r.φ z u V

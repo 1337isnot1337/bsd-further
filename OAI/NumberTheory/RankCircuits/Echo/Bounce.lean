@@ -29,7 +29,7 @@ structure Bounce (f : k.Fund m p w Z) (a b : ℝˢ) (s : Slot) (V : (z.X s).Flag
   portrait : k.Portrait s Z V
   receives : k.Receives s Z V
 
-theorem bounce (s : VF.SliceOK p a b) (mass : ¬m.Tiny (VF.share p a b)) (narrow : b ≤ 2*a) :
+theorem bounce (s : VF.SliceOK p a b) (mass : ¬m.Tiny (VF.share p a b)) (narrow : b ≤ 2 * a) :
     ∃ u V, Bounce f a b u V := by
   have g := f.range
   have solid : (pane a b).Solid z m :=

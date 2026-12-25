@@ -65,7 +65,7 @@ theorem full (ha : 0 < a) : f.grant a (a*p.num) = f.balance := by
       viewer_dim,viewer_dim]
     dsimp only
     rw [f.screen.focus_full ha,Screen.image_id,Screen.image_id]
-  rw [grant,balance,e,f.screen.chamber_dim (VF.SliceOK.shell p ha), VF.SliceOK.share_shell p ha,
+  rw [grant, balance, e, f.screen.chamber_dim (VF.SliceOK.shell p ha), VF.SliceOK.share_shell p ha,
     mul_one,one_mul,sub_div, mul_div_cancel_left₀ _ f.pos.ne']
 
 theorem grows (s : VF.SliceOK p a b) (ax : a ≤ x) (xb : x ≤ b) :
