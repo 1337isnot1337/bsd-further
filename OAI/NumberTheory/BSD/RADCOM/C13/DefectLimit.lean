@@ -100,28 +100,23 @@ private theorem inc_convex (hb : b ∈ D) {s : ℚ} (hs : 0 < s)
       ≤ diff m.d b v + diff m.d (b + s • p + s • p) v := by
   have hb₁ := w.up hb hs.le
   have hb₂ := w.up hb₁ hs.le
-  by_contra! h
   let a := b + s • p
-  let a' := b + s • p + s • p
-  have hp : 0 < 2 * diff m.d a v - (diff m.d b v + diff m.d a' v) :=
-    sub_pos.mpr (by rw [two_mul]; exact h)
-  obtain ⟨n, hn⟩ := Archimedean.arch (1 + m.c 0 b + m.c 0 a' - 2 * m.d a) hp
-  rw [nsmul_eq_mul] at hn
-  let t := (n : ℚ)
-  have tp : 0 ≤ t := by positivity
+  let a' := a + s • p
+  -- The endpoint calls and the middle degree give a bound independent of the twist.
+  rw [← sub_nonpos]
+  apply rat_slope_nonpos _ (m.c 0 b + m.c 0 a' - 2 * m.d a)
+  intro t ht
   have vm := L.smul_mem t w.vm
   have lo := (w.cut (w.stable hb₁ vm)).1 0
   have eq : m.d (a + t • v) - m.d a = t * diff m.d a v := w.growth hb₁ t
-  have up := w.slow hb 0 tp
-  have up' := w.slow hb₂ 0 tp
+  have up := w.slow hb 0 ht.le
+  have up' := w.slow hb₂ 0 ht.le
   rw [w.growth hb₂] at up'
   rw [w.growth hb] at up
   have cv := w.convex (w.stable hb vm) 0 hs
   unfold d2 diff at cv
   rw [add_right_comm b, add_right_comm (b + _)] at cv
-  rw [show (n : ℝ) = (t : ℝ) by simp [t]] at hn
-  apply not_le_of_gt (show (0 : ℝ) < 1 from zero_lt_one)
-  linear_combination hn + up + up' + cv + 2 * lo - 2 * eq
+  linear_combination up + up' + cv + 2 * lo - 2 * eq
 
 private theorem exists_leftDiff (hb : b ∈ D) : ∃ δ, LeftDiff m.d p v b δ := by
   obtain ⟨s, sp, hb'⟩ := w.down hb

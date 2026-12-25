@@ -109,18 +109,13 @@ theorem center_poly (hX : Lex B X) (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i)
   have hb := h.center ha hw t
   have hd := h.diag ha hw
   have hc := h.center_sub a w t
-  refine
-    ⟨-(diff (B.cutDeg X) (M.center a w t) x + q (B.cutDeg X) (M.center a w t) x x), fun r => ?_⟩
-  have f := h.free hX
-  have qd := h.exp.quad hX
-  have fe := f.inc hd hc hy
-  have qe := qd.const hd hc hx hx
+  obtain ⟨A, poly⟩ := (h.free hX).on_parabola (h.exp.quad hX) hb hx hy
+  have fe := (h.free hX).inc hd hc hy
+  have qe := (h.exp.quad hX).const hd hc hx hx
   rw [add_sub_cancel] at fe qe
-  rw [move M ht, add_assoc, ← sub_eq_iff_eq_add', ← diff, h.lead_eq hX hd, ← fe, ← qe,
-    f.add_shift hb ((shifts _ _).smul_mem _ hx) (hy.rat_smul _), f.smul hb hy, qd.on_line hb hx,
-    Rat.cast_pow, Rat.cast_neg]
-  dsimp only [x]
-  ring
+  refine ⟨-A, fun r => ?_⟩
+  rw [move M ht, ← neg_sq r, poly, fe, qe, h.lead_eq hX hd]
+  simp only [x, Rat.cast_neg, neg_sq, neg_mul, mul_neg]
 
 omit h in
 private theorem poly_bounded {a b c : ℝ} (d : ℝ) (h : ∀ r : ℚ, a + r * b + (r : ℝ) ^ 2 * c ≤ d)
@@ -137,17 +132,11 @@ private theorem poly_bounded {a b c : ℝ} (d : ℝ) (h : ∀ r : ℚ, a + r * b
   refine ⟨hc, fun hc' => ?_⟩
   have he := le_antisymm hc hc'
   subst c
-  simp only [mul_zero, add_zero] at h
-  by_contra hb
-  obtain ⟨n, hn⟩ := exists_rat_gt ((d - a) / |b|)
-  have k := (div_lt_iff₀ (abs_pos.mpr hb)).mp hn
-  rcases le_total 0 b with hp | hp
-  · rw [abs_of_nonneg hp] at k
-    linarith [h n]
-  · rw [abs_of_nonpos hp] at k
-    have i := h (-n)
-    push_cast at i
-    linarith
+  apply rat_slope_zero b (d - a)
+  intro r
+  have bound := h (-r)
+  rw [Rat.cast_neg] at bound
+  linear_combination bound
 
 theorem center_upper (hX : Lex B X) (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i) (t)
     : B.cutDeg X (M.center a w t) ≤ W.d (B.obj (M.diag a w)) :=
@@ -169,28 +158,19 @@ theorem constant
     (hX : Lex B X) (ha : ∀ i, ta < a i) (hw : ∀ i, tw < w i)
     (hn : ∀ i, 0 ≤ lead M (B.cutDeg X) (M.diag a w) i (a i) (w i)) (t)
     : B.cutDeg X (M.center a w t) = B.cutDeg X (M.diag a w) := by
-  suffices k
-      : ∀ s : Finset (Fin d), ∀ t : Fin d → ℚ,
-        (∀ i, i ∉ s → t i = 0) → B.cutDeg X (M.center a w t) = B.cutDeg X (M.diag a w) from
-    k Finset.univ t (by simp)
+  -- Turn on the coordinates of t one at a time, starting at the diagonal.
+  suffices ∀ s : Finset (Fin d),
+      B.cutDeg X (M.center a w (s.piecewise t 0)) = B.cutDeg X (M.diag a w) by
+    simpa only [Finset.piecewise_univ] using this Finset.univ
   intro s
   induction s using Finset.induction_on with
-  | empty =>
-    intro t ht
-    have : t = 0 := funext (fun i => ht i (by simp))
-    rw [this, M.center_zero]
-  | @insert i s _ ih =>
-    intro t ht
-    obtain ⟨A, hA⟩ := h.center_poly hX ha hw (update_self i 0 t)
+  | empty => rw [Finset.piecewise_empty, M.center_zero]
+  | @insert i s hi ih =>
+    have zero : s.piecewise t 0 i = 0 := by simp [hi]
+    obtain ⟨A, hA⟩ := h.center_poly hX ha hw zero
     have k := poly_bounded _ (fun r => (hA r).ge.trans (h.center_upper hX ha hw _))
-    have hr := hA (t i)
-    rw [k.2 (hn i), le_antisymm k.1 (hn i), mul_zero, mul_zero, add_zero, add_zero, update_idem,
-        update_eq_self]
-      at hr
-    refine hr.trans (ih _ (fun j hj => ?_))
-    by_cases e : j = i
-    · rw [e, update_self]
-    · rw [update_of_ne e, ht j (by simp [e, hj])]
+    rw [Finset.piecewise_insert, hA, k.2 (hn i), le_antisymm k.1 (hn i), ih]
+    simp
 
 theorem full_conserved : Amp.Conserved M ta tw (B.cutDeg B.gen.full) := fun ha hw t => by
   simpa only [deg_full] using h.conserved ha hw t

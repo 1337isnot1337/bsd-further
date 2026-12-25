@@ -302,6 +302,18 @@ theorem add (hb : b ∈ D) (hx : x.Width u) (hy : y.Width u)
 theorem smul (hb : b ∈ D) (hx : x.Width u) (r : ℚ) : diff f b (r • x) = r * diff f b x :=
   rat_of_add (L := HMat.Width.submodule u) (fun _ _ => h.add hb) hx r
 
+/-- Along a parabola in a fibre, the free displacement contributes only
+to the quadratic coefficient. -/
+theorem on_parabola (hq : Quadratic D (shifts m u) f) (hb : b ∈ D)
+    (hx : x ∈ shifts m u) (hy : y.Width u) :
+    ∃ A : ℝ, ∀ r : ℚ, f (b + (r • x + r ^ 2 • y)) =
+      f b + r * A + (r : ℝ) ^ 2 * (diff f b y - q f b x x) := by
+  refine ⟨diff f b x + q f b x x, fun r => ?_⟩
+  rw [add_assoc (f b), ← sub_eq_iff_eq_add', ← diff,
+    h.add_shift hb ((shifts m u).smul_mem _ hx) (hy.rat_smul _),
+    h.smul hb hy, hq.on_line hb hx, Rat.cast_pow]
+  ring
+
 theorem zero_d2 (hb : b ∈ D) (hx : x ∈ shifts m u) (hy : y.Width u) : d2 f b x y = 0 :=
   sub_eq_zero.mpr (h.inc hb hx hy)
 
