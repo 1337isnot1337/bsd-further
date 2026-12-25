@@ -32,30 +32,16 @@ private lemma bad_poly (a b c : Face ι) : PolyCone (bad x y z a b c) := by
   ext
   simp [bad,l,r,p,q,t,h,exists_and_left]
 
-/-- Forward price certificate. -/
-theorem balance
-    {a b c : Face ι}
-    (h : ∀ p ∈ x.cone, ∀ q ∈ y.cone, p + q ∈ z.cone → (p + q) none = 1 → c (p + q) ≤ a p + b q)
-    : ∃ f : Face ι,
-      (∀ s ∈ x, f (dir s) ≤ a (dir s)) ∧ (∀ s ∈ y, f (dir s) ≤ b (dir s))
-        ∧ (∀ s ∈ z, c (dir s) ≤ f (dir s)) := by
+/-- A price inequality for sums gives a single linear price on all three cones. -/
+theorem balance_cone {a b c : Face ι}
+    (h : ∀ p ∈ x.cone, ∀ q ∈ y.cone, p + q ∈ z.cone → c (p + q) ≤ a p + b q) :
+    ∃ f : Face ι, (∀ p ∈ x.cone, f p ≤ a p) ∧ (∀ q ∈ y.cone, f q ≤ b q) ∧
+      ∀ r ∈ z.cone, c r ≤ f r := by
   have out : ((0 : Mom ι), -1) ∉ bad x y z a b c := by
     rintro ⟨p, hp, q, hq, r, e⟩
     simp only [sub_zero] at r e
-    have p0 := Sector.nonneg hp
-    have q0 := Sector.nonneg hq
-    rcases eq_or_lt_of_le (add_nonneg p0 q0) with w | w
-    · obtain rfl := Sector.eq_zero hp (by linarith)
-      obtain rfl := Sector.eq_zero hq (by linarith)
-      norm_num at e
-    · have v := inv_pos.mpr w
-      have g :=
-        h _ (Sector.smul v.le hp) _ (Sector.smul v.le hq)
-          (by rw [← smul_add]; exact Sector.smul v.le r)
-          (by rw [← smul_add]; simpa using inv_mul_cancel₀ w.ne')
-      rw [← smul_add, map_smul, map_smul, map_smul, ← smul_add] at g
-      have := le_of_mul_le_mul_left g v
-      linarith only [this,e]
+    have nonneg := sub_nonneg.mpr (h p hp q hq r)
+    exact neg_one_lt_zero.not_ge (nonneg.trans e)
   obtain ⟨T, m⟩ := bad_poly (x := x) (y := y) (z := z) a b c
   rw [m] at out
   push Not at out
@@ -67,14 +53,44 @@ theorem balance
         smul_eq_mul, mul_comm]
       at j
     exact (inv_mul_le_iff₀ pos).mpr (sub_nonpos.mp j)
-  refine ⟨
-    f,
-    fun s m => low _ _ ⟨_, (Sector.dir_mem_cone _).mpr m, 0, y.zero_mem_cone, by simp, by simp⟩,
-    fun s m => low _ _ ⟨0, x.zero_mem_cone, _, (Sector.dir_mem_cone _).mpr m, by simp, by simp⟩,
-    fun s m => ?_
-  ⟩
-  simpa using
-    low (-(dir s)) (-(c (dir s))) ⟨0, x.zero_mem_cone, 0, y.zero_mem_cone, by simpa, by simp⟩
+  refine ⟨f, ?_, ?_, ?_⟩
+  · intro p hp
+    exact low p (a p) ⟨p, hp, 0, y.zero_mem_cone, by simp, by simp⟩
+  · intro q hq
+    exact low q (b q) ⟨0, x.zero_mem_cone, q, hq, by simp, by simp⟩
+  · intro r hr
+    simpa using low (-r) (-(c r)) ⟨0, x.zero_mem_cone, 0, y.zero_mem_cone, by simpa, by simp⟩
+
+/-- Forward price certificate. -/
+theorem balance
+    {a b c : Face ι}
+    (h : ∀ p ∈ x.cone, ∀ q ∈ y.cone, p + q ∈ z.cone → (p + q) none = 1 → c (p + q) ≤ a p + b q)
+    : ∃ f : Face ι,
+      (∀ s ∈ x, f (dir s) ≤ a (dir s)) ∧ (∀ s ∈ y, f (dir s) ≤ b (dir s))
+        ∧ (∀ s ∈ z, c (dir s) ≤ f (dir s)) := by
+  -- Normalize a nonzero sum to vertical coordinate one.
+  have price (p) (hp : p ∈ x.cone) (q) (hq : q ∈ y.cone) (r : p + q ∈ z.cone) :
+      c (p + q) ≤ a p + b q := by
+    have p0 := Sector.nonneg hp
+    have q0 := Sector.nonneg hq
+    rcases (add_nonneg p0 q0).eq_or_lt with w | w
+    · obtain ⟨ep, eq⟩ := (add_eq_zero_iff_of_nonneg p0 q0).mp w.symm
+      rw [Sector.eq_zero hp ep, Sector.eq_zero hq eq]
+      simp
+    have v := inv_pos.mpr w
+    have g := h _ (Sector.smul v.le hp) _ (Sector.smul v.le hq)
+      (by
+        rw [← smul_add]
+        exact Sector.smul v.le r)
+      (by
+        rw [← smul_add]
+        exact inv_mul_cancel₀ w.ne')
+    rw [← smul_add, map_smul, map_smul, map_smul, ← smul_add] at g
+    exact le_of_mul_le_mul_left g v
+  obtain ⟨f, left, right, high⟩ := balance_cone price
+  exact ⟨f, fun s m => left _ ((Sector.dir_mem_cone s).mpr m),
+    fun s m => right _ ((Sector.dir_mem_cone s).mpr m),
+    fun s m => high _ ((Sector.dir_mem_cone s).mpr m)⟩
 
 theorem across (dis : Disjoint (x : Set (Slope ι)) (y : Set (Slope ι))) (a b : Face ι)
     : ∃ f : Face ι, (∀ s ∈ x, f (dir s) ≤ a (dir s)) ∧ (∀ s ∈ y, b (dir s) ≤ f (dir s)) := by
