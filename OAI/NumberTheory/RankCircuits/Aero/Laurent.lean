@@ -92,7 +92,7 @@ lemma Uses.mul (h : Uses s x) (g : Uses s z) : Uses s (x*z) := by
   dsimp only
   rw [g r hr a _ (by simpa [hd0] using hm),mul_zero]
 
-lemma Uses.pow (h : Uses s x) (n : ℕ) : Uses s (x^n) :=
+lemma Uses.pow (h : Uses s x) (n : ℕ) : Uses s (x ^ n) :=
   Submonoid.pow_mem ⟨⟨{x | Uses s x}, Uses.mul⟩, uses_one s⟩ h n
 
 lemma uses_route {p : Signal R L α} (h : vars p ⊆ s) : Uses s (route p) := by

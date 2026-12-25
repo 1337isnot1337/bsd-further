@@ -53,7 +53,7 @@ lemma mul (hp : Tight v p) (hq : Tight v q) (hv : IsNonarchimedean v) :
     exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hp _) (v.nonneg _) (hq _))
 
 lemma pow (hp : Tight v p) (hv : IsNonarchimedean v) (n : ℕ) :
-    Tight v (p^n) :=
+    Tight v (p ^ n) :=
   Submonoid.pow_mem ⟨⟨{p | Tight v p}, fun hp hq => mul hp hq hv⟩, one⟩ hp n
 
 end Tight

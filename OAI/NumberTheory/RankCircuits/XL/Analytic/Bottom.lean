@@ -125,7 +125,7 @@ private lemma mass_pos (a) : 0 ≤ mass a := mag_nonneg _
 private lemma mass_mul (a b) : mass (a*b) = mass a * mass b := by
   rw [mass,orderTop_mul,mag_add]; rfl
 
-private lemma mass_pow (a) (n : ℕ) : mass (a^n) = mass a ^ n :=
+private lemma mass_pow (a) (n : ℕ) : mass (a ^ n) = mass a ^ n :=
   map_pow (⟨⟨mass, by simp [mass, mag_zero]⟩, mass_mul⟩ : _ →* _) a n
 
 private lemma mass_C {c : ℂ} (hc : c ≠ 0) : mass (C c) = 1 := by

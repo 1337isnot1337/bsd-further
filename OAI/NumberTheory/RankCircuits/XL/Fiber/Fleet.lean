@@ -185,7 +185,7 @@ lemma begin_at (q) (w : V p) (j : ℕ) :
   exact ⟨_,o,_,r,_,mono_n l,m⟩
 
 omit [FiberAPI] in
-lemma Mild.pow (h : A.Mild n f) (d : ℕ) : A.Mild n (f^d) :=
+lemma Mild.pow (h : A.Mild n f) (d : ℕ) : A.Mild n (f ^ d) :=
   Submonoid.pow_mem ⟨⟨{f | A.Mild n f}, Mild.mul⟩, one⟩ h d
 
 lemma lower (pq : p ≠ q) (h : Glacier.Held q (ball q j) w)

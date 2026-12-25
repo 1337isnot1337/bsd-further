@@ -112,7 +112,7 @@ lemma mul (ha : Jet n A) (hb : Jet n B) : Jet n (A*B) := by
   refine ⟨by rw [map_mul,ha.unit,hb.unit,one_mul], fun i hi hin => ?_⟩
   rw [ha.step hb.unit hi hin.le, ha.van _ hi hin, hb.van _ hi hin, add_zero]
 
-lemma pow (h : Jet n A) (k : ℕ) : Jet n (A^k) :=
+lemma pow (h : Jet n A) (k : ℕ) : Jet n (A ^ k) :=
   Submonoid.pow_mem ⟨⟨{A | Jet n A}, mul⟩, one n⟩ h k
 
 lemma coeff_pow (h : Jet n A) (hn : 0 < n) (k : ℕ) :
