@@ -241,54 +241,54 @@ namespace W
 
 variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
     [NormedAlgebra (Cp p) A]
+
+/-- Lift the maps `f ∘ g j` to `W p A`. The differential identity lets us
+bound the i-th iterate of `delta p` by applying `bound` to `d^[i] x`. -/
+private def liftGhost {R B : Type*} [CommRing R] [CommRing B]
+    (f : B →+* A) (g : ℤ → R →+* B) (d : R → R)
+    (bound : ∀ x j, ‖f (g j x)‖ ≤ 1)
+    (spec : ∀ x j, (p.val : B) * g j (d x) = g j x - g (j + -1) x ^ p.val) :
+    R →+* W p A := by
+  let G : R →+* (ℤ → A) := RingHom.pi fun j => f.comp (g j)
+  have comm : Function.Semiconj G d (delta p) := by
+    intro x
+    apply (p_unit_alg p _).mul_right_inj.mp
+    rw [delta_spec]
+    ext j
+    simpa [G, shift] using congrArg f (spec x j)
+  refine G.codRestrict (sub p A) fun x => (mem_sub p).mpr ?_
+  intro n i _ j
+  rw [← comm.iterate_right i]
+  exact bound (d^[i] x) j
+
+private lemma ghost_D_spec (x : Ainf p) (j : ℤ) :
+    (p.val : Cp p) * ghost j (D x) = ghost j x - ghost (j + -1) x ^ p.val := by
+  simpa using congrArg (ghost j) (D_spec x)
+
 variable {α : Type*} (f : (α → Cp p) →+* A)
     (hf : ∀ g : α → Cp p, (∀ a, ‖g a‖ ≤ 1) → ‖f g‖ ≤ 1)
 
-omit [WBase A] in
-include hf in
-/-- Map indicators into A, hence into W. -/
-private lemma eval_valid (x : α → Ainf p) (n : ℕ) :
-    Valid p n (fun j => f (fun a => ghost j (x a))) := by
-  induction n generalizing x with
-  | zero => simp [Valid]
-  | succ n ih =>
-    rw [valid_succ]
-    refine ⟨fun j => hf _ (fun a => norm_ghost_le _ _), ?_⟩
-    have h : delta p (fun j => f (fun a => ghost j (x a))) =
-        (fun j => f (fun a => ghost j (D (x a)))) := by
-      apply (p_unit_alg p _).mul_right_inj.mp
-      rw [delta_spec]
-      ext j
-      change f _ - f _ ^ p.val = ((p.val : ℤ → A) j) * f _
-      rw [Pi.natCast_apply, ← map_natCast f, ← map_mul, ← map_pow, ← map_sub]
-      congr 1
-      ext a
-      simp only [Pi.sub_apply, Pi.mul_apply, Pi.natCast_apply, Pi.pow_apply]
-      simpa using congrArg (ghost j) (D_spec (x a)).symm
-    rw [h]
-    exact ih _
-
-
+/-- Apply `f` to each ghost coordinate of an `Ainf p`-valued family.
+In particular, this maps indicators into `W p A` via `A`. -/
 def eval
     (hf : ∀ g : α → Cp p, (∀ a, ‖g a‖ ≤ 1) → ‖f g‖ ≤ 1) :
-    (α → Ainf p) →+* W p A where
-  toFun x := mk _ (eval_valid f hf x)
-  map_zero' := by ext; simp; exact map_zero f
-  map_one' := by ext; simp; exact map_one f
-  map_add' := by intros; ext; simp; rw [← map_add]; rfl
-  map_mul' := by intros; ext; simp; rw [← map_mul]; rfl
+    (α → Ainf p) →+* W p A :=
+  liftGhost f (fun j => (ghost j).compLeft α) (fun x a => D (x a))
+    (fun x j => hf _ fun a => norm_ghost_le j (x a)) (by
+      intro x j
+      ext a
+      exact ghost_D_spec (x a) j)
 
 @[simp] lemma ghost_eval (x : α → Ainf p) (j : ℤ) :
     ghost j (eval f hf x) = f (fun a => ghost j (x a)) := by rfl
 
 variable (A) in
 def scalar : Ainf p →+* W p A :=
-  (eval ((algebraMap (Cp p) A).comp (Pi.evalRingHom (fun _ : Unit => Cp p) ())) (by
-    intro g h
-    change ‖algebraMap (Cp p) A (g ())‖ ≤ _
+  liftGhost (algebraMap (Cp p) A) ghost D (by
+    intro x j
     rw [Algebra.algebraMap_eq_smul_one]
-    exact (norm_smul_le _ _).trans (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (h ()) (norm_nonneg _) WBase.one_le))).comp
-      (RingHom.pi fun _ => RingHom.id _)
+    exact (norm_smul_le _ _).trans (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right
+      (norm_ghost_le j x) (norm_nonneg _) WBase.one_le)) ghost_D_spec
 
 @[simp] lemma ghost_scalar (x : Ainf p) (j : ℤ) :
     ghost j (scalar A x) = algebraMap (Cp p) A (ghost j x) := by rfl
@@ -305,27 +305,22 @@ variable {p : Nat.Primes} {A : Type*} [NormedCommRing A] [WBase A]
 
 lemma Teich_exists_of_seq (x : ℤ → A) (h : ∀ j, x (j+1) = x j ^ p.val)
     (h₀ : ‖x 0‖ ≤ 1) : ∃ y : W p A, IsTeich y ∧ seq y = x := by
-  have d : delta p x = 0 := by
-    apply (p_unit_alg p _).mul_right_inj.mp
-    rw [delta_spec, mul_zero, sub_eq_zero]
+  have hx : x = shift (-1) x ^ p.val := by
     ext j
     simpa [shift] using h (j + -1)
+  have d : delta p x = 0 := by
+    rw [delta, sub_eq_zero.mpr hx, smul_zero]
+  -- Taking the p-th power preserves and reflects membership in the closed unit ball.
+  have periodic : Function.Periodic (fun j => ‖x j‖ ≤ 1) 1 := by
+    intro j
+    change (‖x (j + 1)‖ ≤ 1) = (‖x j‖ ≤ 1)
+    rw [h, WBase.norm_pow _ _ p.property.ne_zero]
+    exact propext (pow_le_one_iff_of_nonneg (norm_nonneg _) p.property.ne_zero)
   have v (n) : Valid p n x := by
-    cases n
-    · simp [Valid]
-    rw [valid_succ, d]
-    refine ⟨fun j => ?_, ?_⟩
-    · induction j using Int.induction_on with
-      | zero => exact h₀
-      | succ i ih =>
-        rw [h, WBase.norm_pow _ _ p.property.ne_zero]
-        exact pow_le_one₀ (norm_nonneg _) ih
-      | pred i ih =>
-        by_contra! h'
-        have := one_lt_pow₀ h' p.property.ne_zero
-        rw [← WBase.norm_pow _ _ p.property.ne_zero, ← h, sub_add_cancel] at this
-        exact ih.not_gt this
-    · simpa using (valid (0 : W p A) _)
+    rintro (_ | i) _ j
+    · simpa using (periodic.int_mul_eq j).mpr h₀
+    · rw [Function.iterate_succ_apply, d, Function.iterate_fixed (delta_zero p)]
+      simp
   exact ⟨mk x v, seq_inj (by simpa [seq_D] using d), seq_mk _ _⟩
 
 
