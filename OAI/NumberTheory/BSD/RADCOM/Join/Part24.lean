@@ -25,11 +25,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ExtendAPI
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.ExtendPay
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.CellProvider
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Residue
-import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Drop.Grow
-import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Garden
-import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Harvest
-import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plot.Bound
-import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Raise.Optimal
 import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Cold
 import OAI.NumberTheory.BSD.RADCOM.C02.Flight.LandingProof
 import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Focus
@@ -341,9 +336,6 @@ theorem Join.C02.Opening : C02.Opening :=
     Stamp.sliceAPI Stamp.readout HeckeWeil.AR.strikeAPI Print.paintLawsAPI Print.paintDistAPI
     CT.radio Rays.play
     Rays.deliverRecords Join.Rays.Material Witt.digitAPI Graph.Song.sampleGoal Print.apartment
-    Enlarge.provideEnlargeAPI Enlarge.provideRaising
-    Enlarge.providePlanting Enlarge.provideCombining Enlarge.provideAssignment
-    Enlarge.provideTransfer
 
 theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1} :=
   from_providers C04.Join.pairSupply Join.HW.AR.RecognitionAPI HeckeWeil.AR.strikeAPI

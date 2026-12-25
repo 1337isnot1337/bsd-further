@@ -213,11 +213,14 @@ lemma recipes : Recipes (p.gray hw) where
 
 end Grove
 
-public theorem provideAssignment : Assignment where
-  build := by
-    intro _ _ _ _ _ _ _ hc ht hw _ _ p
-    let := hc
-    let := ht
-    exact ⟨p.gray hw, p.recipes hw⟩
+public theorem exists_gray
+    {F : Frame} [Copies F] [Full F] {S : Signals F}
+    {τ : Type} {σ : Type 1} {r : σ → Meter S τ}
+    (hc : ∀ a, TrivialCenter (r a).W) (ht : ∀ a, AllTight (r a).W)
+    (hw : ∀ a, LooseWindow (r a).W)
+    {D : τ → Slots} (p : Grove r D) : ∃ s : ∀ a, Gray p a, Recipes s :=
+  let := hc
+  let := ht
+  ⟨p.gray hw, p.recipes hw⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

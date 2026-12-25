@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Fixed
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Raise.Finish
@@ -169,10 +170,13 @@ lemma raises (d : Ink r) : (Finish.system d).Raises d.pt := by
 end Raise.Focus
 open Raise
 
-public theorem provideRaising : Raising where
-  fixed := by
-    intro F _ _ S τ α _ σ _ _ _ r pt j
-    let d : Ink r := ⟨α,pt,j.box,j.rigid,j.common,j.fuse,j.tight,j.center,j.clear⟩
-    exact ⟨Finish.system d, Finish.supports d, Focus.raises d⟩
+public theorem exists_fixed
+    {F : Frame} [Copies F] [Full F] {S : Signals F}
+    {τ : Type} {α : τ → Type} [∀ t, Fintype (α t)] {σ : Type 1} [Nonempty σ]
+    {D₀ : ℕ → ℕ} {req : τ → Sep.Request} {r : σ → Meter S τ}
+    {pt : ∀ a, Paint (r a).W α}
+    (j : Ready D₀ req r pt) : ∃ k : Fixed r, k.Supports pt ∧ k.Raises pt :=
+  let d : Ink r := ⟨α,pt,j.box,j.rigid,j.common,j.fuse,j.tight,j.center,j.clear⟩
+  ⟨Finish.system d, Finish.supports d, Focus.raises d⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

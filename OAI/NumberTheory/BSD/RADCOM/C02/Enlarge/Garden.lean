@@ -298,22 +298,25 @@ def sprout {q : Sep.Request} (w : (hall d).Witness q) (hf : ∀ a, FuseMix (r a)
 end Garden
 open Garden
 
-public theorem providePlanting : Planting where
-  plant := by
-    intro F _ _ S τ α _ σ _ D₀ req r pt k j hk
-    let ok (t : τ) := D₀ (req t).p ≤ (req t).D
-    have each (t) : ∃ (I : Slots) (y : Family r (I ▤ (F.unit ⌢ₘ Layout.one t))),
-        k.has y ∧ (∀ a, Capped (y a)) ∧ (ok t → Nonempty (Sprout k (req t) y)) := by
-      by_cases ht : ok t
-      · obtain ⟨a,ha⟩ := j.wins t ht
-        let d : Zone r := ⟨k, .one t, a, j.tight a, j.win a, tiny_unit F⟩
-        obtain ⟨w⟩ := witness (q := req t) d hk j.box (by convert ha using 1)
-        refine ⟨w.i, Pt.ev w.y, Pt.fixed w.y, fun b => ?_, fun _ => ⟨sprout w j.fuse⟩⟩
-        obtain ⟨_,_,lo,hi⟩ := w.capped
-        exact ⟨_,_,lo b, hi b⟩
-      · exact ⟨Slots.of Unit, 0, k.origin _ ⟨_,⟨(F.unitor _)⁻¹ᵍ⟩⟩, fun _ => capped_zero,
-          fun h => (ht h).elim⟩
-    choose D y f c s using each
-    exact ⟨⟨D,y,f,c,fun t h => (s t h).some⟩⟩
+public theorem exists_plant
+    {F : Frame} [Copies F] [Full F] {S : Signals F}
+    {τ : Type} {α : τ → Type} [∀ t, Fintype (α t)] {σ : Type 1} [Nonempty σ]
+    {D₀ : ℕ → ℕ} {req : τ → Sep.Request} {r : σ → Meter S τ}
+    {pt : ∀ a, Paint (r a).W α} {k : Fixed r}
+    (j : Ready D₀ req r pt) (hk : k.Supports pt) : Nonempty (Plant k D₀ req) := by
+  let ok (t : τ) := D₀ (req t).p ≤ (req t).D
+  have each (t) : ∃ (I : Slots) (y : Family r (I ▤ (F.unit ⌢ₘ Layout.one t))),
+      k.has y ∧ (∀ a, Capped (y a)) ∧ (ok t → Nonempty (Sprout k (req t) y)) := by
+    by_cases ht : ok t
+    · obtain ⟨a,ha⟩ := j.wins t ht
+      let d : Zone r := ⟨k, .one t, a, j.tight a, j.win a, tiny_unit F⟩
+      obtain ⟨w⟩ := witness (q := req t) d hk j.box (by convert ha using 1)
+      refine ⟨w.i, Pt.ev w.y, Pt.fixed w.y, fun b => ?_, fun _ => ⟨sprout w j.fuse⟩⟩
+      obtain ⟨_,_,lo,hi⟩ := w.capped
+      exact ⟨_,_,lo b, hi b⟩
+    · exact ⟨Slots.of Unit, 0, k.origin _ ⟨_,⟨(F.unitor _)⁻¹ᵍ⟩⟩, fun _ => capped_zero,
+        fun h => (ht h).elim⟩
+  choose D y f c s using each
+  exact ⟨⟨D,y,f,c,fun t h => (s t h).some⟩⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

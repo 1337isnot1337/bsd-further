@@ -325,13 +325,16 @@ end Harvest
 
 open Harvest
 
-public theorem provideCombining : Combining where
-  combine := by
-    intro F _ _ _ _ _ r k D seed hf hc
-    let s := fun t a => (leafGate F D t)⁻¹ᵍ ▷ᵍ seed t a
-    obtain ⟨g,hg,hy⟩ := grow k s (fun t => k.act _ (hf t)) (fun t a => (hc t a).gact _)
-    refine ⟨g,hg,fun t => funext fun a => (twig_apex g t a).trans ?_⟩
-    rw [hy]
-    exact Web.act_inv ..
+public theorem exists_grove
+    {F : Frame} [Copies F] [Full F] {S : C02.Signals F}
+    {τ : Type} {σ : Type 1} {r : σ → Meter S τ}
+    (k : Fixed r) (D : τ → Slots) (seed : ∀ t, Family r (leaf F D t))
+    (hf : ∀ t, k.has (seed t)) (hc : ∀ t a, Capped (seed t a)) :
+    ∃ g : Grove r D, (∀ L, k.has (g.y L)) ∧ ∀ t, g.apex (twig F D t) = seed t := by
+  let s := fun t a => (leafGate F D t)⁻¹ᵍ ▷ᵍ seed t a
+  obtain ⟨g,hg,hy⟩ := grow k s (fun t => k.act _ (hf t)) (fun t a => (hc t a).gact _)
+  refine ⟨g,hg,fun t => funext fun a => (twig_apex g t a).trans ?_⟩
+  rw [hy]
+  exact Web.act_inv ..
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

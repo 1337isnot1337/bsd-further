@@ -344,6 +344,10 @@ BEGIN {
   n=split("TPM.Buckets Dusk.LegacyAPI Dusk.BoxCopyAPI Dusk.BoxPriceAPI Dusk.RealizeAPI Witt.BoxAPI " \
     "Stamp.DigitMove Enlarge.Start C02.ProductiveService", c02, " ")
   for (i=1; i<=n; i++) expand[c02[i]]=1
+  # The enlargement calls its five steps directly.
+  n=split("Enlarge.Raising Enlarge.Planting Enlarge.Combining Enlarge.Assignment Enlarge.Transfer", steps, " ")
+  for (i=1; i<=n; i++) expand[steps[i]]=closed[steps[i]]=1
+  expand["Enlarge.EnlargeAPI"] = 1
   order["Rostrum.BrewService"] = ""
   order["Rostrum.Backend"] = "Rostrum.BrewService RankCircuits.Spectrum.WAPI Dusk.DigitAPI Dusk.BranchAPI " \
     "Witt.JetForceAPI Witt.JetRowAPI"
@@ -354,7 +358,7 @@ BEGIN {
   order["Rays.Material"] = "Fan.Density Dusk.DigitAPI Dusk.BranchAPI Witt.RowAPI Witt.JetRowAPI Witt.DigitAPI " \
     "Dusk.AskCopyAPI Dusk.AskCostAPI Dusk.PayAPI"
   order["C02.Opening"] = "Sep.VictoryAPI CT.ArithmeticAPI Print.Goal Print.SaneGoal Stamp.Transfer Stamp.Readout " \
-    "Print.PaintLawsAPI Print.PaintDistAPI HW.AR.DisplAPI CT.Radio CT.LocalRays Graph.SampleGoal Enlarge.EnlargeAPI"
+    "Print.PaintLawsAPI Print.PaintDistAPI HW.AR.DisplAPI CT.Radio CT.LocalRays Graph.SampleGoal"
   order["Tape.Approximation"] = "HW.AR.RecognitionAPI HW.AR.DisplAPI Witt.DigitAPI C02.LiftAPI C02.FestivalTheorem"
   order["First.Factory"] = "HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.DigitAPI HW.AR.CutAPI HW.AR.AngleAPI First.SeedThm"
   expand["C06.Transfer.Sight"] = 1
@@ -563,7 +567,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=111 || decks!=1 || changed!=31) exit 1 }
+END { if (removed!=117 || decks!=1 || changed!=31) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
