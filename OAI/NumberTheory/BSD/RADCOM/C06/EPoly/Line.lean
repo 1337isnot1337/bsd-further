@@ -1,5 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
-/- Change notice: use derivation identities on the generators of Poly. -/
+/- Change notice: use derivation identities on the generators of Poly, and get line restriction by induction. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Poly
@@ -11,8 +11,9 @@ public import Mathlib.RingTheory.Derivation.Lie
 # Scalar restriction
 
 `Poly.line x v p` is the ordinary polynomial `t ↦ p (x + t • v)`.
-The directional derivative is polynomial because it is the coefficient of
-degree one in this restriction.
+It exists by induction on `p`, and its values determine it, so restriction is an
+algebra map. The directional derivative is its coefficient of degree one, which is
+polynomial in `x` by the product rule.
 -/
 
 public section
@@ -22,52 +23,41 @@ namespace Poly
 
 open Polynomial
 
-private def scalarInv : Polynomial ℝ →ₐ[ℝ] Poly ℝ := aeval (lin (ContinuousLinearMap.id ..))
-
-private theorem scalarInv_apply (p : Polynomial ℝ) (t : ℝ) : scalarInv p t = p.eval t := by
-  rw [scalarInv, ← ev_apply, ← aeval_algHom_apply, coe_aeval_eq_eval, ev_apply, lin_apply]
-  rfl
-
-private theorem scalarInv_bijective : Function.Bijective scalarInv := by
-  constructor
-  · intro p q h
-    apply Polynomial.funext
-    intro t
-    rw [← scalarInv_apply, ← scalarInv_apply, h]
-  · have hlin (L : ℝ →L[ℝ] ℝ) : lin L ∈ scalarInv.range := by
-      refine ⟨X * C (L 1), Poly.ext fun t => ?_⟩
-      change scalarInv (X * C (L 1)) t = _
-      rw [scalarInv_apply, eval_mul, eval_X, eval_C, lin_apply]
-      simpa only [smul_eq_mul, mul_one] using (map_smul L t (1 : ℝ)).symm
-    intro p
-    show p ∈ scalarInv.range
-    induction p using Poly.induction with
-    | algebraMap r => exact scalarInv.range.algebraMap_mem r
-    | lin L => exact hlin L
-    | add p q hp hq => exact add_mem hp hq
-    | mul p q hp hq => exact mul_mem hp hq
-
-/-- Scalar polynomials are ordinary polynomials. -/
-def scalar : Poly ℝ ≃ₐ[ℝ] Polynomial ℝ := (AlgEquiv.ofBijective scalarInv scalarInv_bijective).symm
-
-@[simp]
-theorem scalar_symm_apply (p : Polynomial ℝ) (t : ℝ) : scalar.symm p t = p.eval t :=
-  scalarInv_apply ..
-
-@[simp]
-theorem eval_scalar (p : Poly ℝ) (t : ℝ) : (scalar p).eval t = p t := by
-  rw [← scalar_symm_apply, AlgEquiv.symm_apply_apply]
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+private theorem exists_line (x v : E) (p : Poly E)
+    : ∃ P : Polynomial ℝ, ∀ t, P.eval t = p (x + t • v) := by
+  induction p using Poly.induction with
+  | algebraMap r => exact ⟨C r, by simp⟩
+  | lin L => exact ⟨C (L x) + X * C (L v), fun t => by simp [mul_comm t]⟩
+  | add p q hp hq =>
+    obtain ⟨P, hP⟩ := hp
+    obtain ⟨Q, hQ⟩ := hq
+    exact ⟨P + Q, by simp [hP, hQ]⟩
+  | mul p q hp hq =>
+    obtain ⟨P, hP⟩ := hp
+    obtain ⟨Q, hQ⟩ := hq
+    exact ⟨P * Q, by simp [hP, hQ]⟩
+
+/-- The restriction is unique, since a real polynomial is determined by its values. -/
+private theorem choose_line_eq {x v : E} {p : Poly E} {P : Polynomial ℝ}
+    (h : ∀ t, P.eval t = p (x + t • v)) : (exists_line x v p).choose = P :=
+  Polynomial.funext fun t => ((exists_line x v p).choose_spec t).trans (h t).symm
+
 /-- Restriction to a line, `t ↦ p (x + t • v)`. -/
-def line (x v : E) : Poly E →ₐ[ℝ] Polynomial ℝ :=
-  scalar.toAlgHom.comp (aff (ContinuousLinearMap.toSpanSingleton ℝ v) x)
+def line (x v : E) : Poly E →ₐ[ℝ] Polynomial ℝ where
+  toFun p := (exists_line x v p).choose
+  map_one' := choose_line_eq (by simp)
+  map_mul' p q := choose_line_eq (by simp [(exists_line x v _).choose_spec])
+  map_zero' := choose_line_eq (by simp)
+  map_add' p q := choose_line_eq (by simp [(exists_line x v _).choose_spec])
+  commutes' r := choose_line_eq (by simp)
 
 variable (x v : E) (p q : Poly E)
 
 @[simp]
-theorem eval_line (t : ℝ) : (line x v p).eval t = p (x + t • v) := by simp [line]
+theorem eval_line (t : ℝ) : (line x v p).eval t = p (x + t • v) :=
+  (exists_line x v p).choose_spec t
 
 @[simp]
 theorem coeff_zero_line : (line x v p).coeff 0 = p x := by simp [coeff_zero_eq_eval_zero]
@@ -81,37 +71,13 @@ theorem line_lin (L : E →L[ℝ] ℝ) : line x v (lin L) = C (L x) + X * C (L v
   rw [eval_line, eval_add, eval_mul, eval_X, eval_C, eval_C, lin_apply, map_add, map_smul,
     smul_eq_mul]
 
-/-- Line coefficients are polynomial in both arguments (or any polynomial parameters). -/
-theorem isPoly_coeff_line
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {x v : F → E} (hx : ∀ L : E →L[ℝ] ℝ, IsPoly (fun y => L (x y)))
-    (hv : ∀ L : E →L[ℝ] ℝ, IsPoly (fun y => L (v y)))
-    (n : ℕ)
-    : IsPoly (fun y => (line (x y) (v y) p).coeff n) := by
-  induction p using Poly.induction generalizing n with
-  | algebraMap r =>
-    simp only [line_const]
-    exact IsPoly.const _
-  | lin L =>
-    simp only [line_lin, coeff_add, coeff_C, coeff_mul_C]
-    refine IsPoly.add ?_ (IsPoly.mul (IsPoly.const _) (hv L))
-    by_cases hn : n = 0
-    · simpa [hn] using hx L
-    · simpa [hn] using (IsPoly.const (X := F) 0)
-  | add p q hp hq =>
-    simp only [map_add, coeff_add]
-    exact (hp n).add (hq n)
-  | mul p q hp hq =>
-    simp only [map_mul, coeff_mul]
-    exact IsPoly.sum fun i _ => (hp _).mul (hq _)
-
-private theorem coeff_one_mul (p q : Polynomial ℝ)
-    : (p * q).coeff 1 = p.coeff 1 * q.coeff 0 + p.coeff 0 * q.coeff 1 := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => p.coeff i * q.coeff j)]
-  simp [Finset.sum_range_succ, add_comm]
-
-private theorem isPoly_coeff_one : IsPoly (fun x => (line x v p).coeff 1) :=
-  p.isPoly_coeff_line IsPoly.lin (fun _ => IsPoly.const _) 1
+/-- The coefficient of degree one is polynomial in the base point, by the product rule. -/
+private theorem isPoly_coeff_one : IsPoly (fun x => (line x v p).coeff 1) := by
+  induction p using Poly.induction with
+  | algebraMap r => simpa [line_const, coeff_C] using IsPoly.const (X := E) 0
+  | lin L => simpa [line_lin, coeff_C] using IsPoly.const (X := E) (L v)
+  | add p q hp hq => simpa using hp.add hq
+  | mul p q hp hq => simpa [mul_coeff_one] using (p.isPoly.mul hq).add (hp.mul q.isPoly)
 
 def directionalDerivation (v : E) : Derivation ℝ (Poly E) (Poly E) :=
   Derivation.mk'
@@ -124,7 +90,7 @@ def directionalDerivation (v : E) : Derivation ℝ (Poly E) (Poly E) :=
       apply Poly.ext
       intro x
       dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
-      simp only [smul_eq_mul, add_apply, mul_apply, IsPoly.poly_apply, map_mul, coeff_one_mul,
+      simp only [smul_eq_mul, add_apply, mul_apply, IsPoly.poly_apply, map_mul, mul_coeff_one,
         coeff_zero_line]
       ring
 

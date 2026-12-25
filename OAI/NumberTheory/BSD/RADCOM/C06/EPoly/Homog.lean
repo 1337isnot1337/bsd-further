@@ -1,4 +1,5 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
+/- Change notice: remove the unused tangent form. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.EPoly.Along
 import Mathlib.Analysis.Polynomial.Basic
@@ -6,7 +7,6 @@ import Mathlib.Analysis.Polynomial.Basic
 /-!
 # Homogeneity
 
-* `tangent p x`: first derivative at x as a linear form.
 * `p.Homog k`: homogeneous of degree k. Derivative decreases degree.
 * `IsPoly.eq_pow_of_bound`: a scalar polynomial bounded by C times a
   monomial on positive rationals is itself a monomial.
@@ -22,13 +22,6 @@ namespace Poly
 variable {E F : Type*}
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-@[expose]
-def tangent (p : Poly E) (x : E) : E →L[ℝ] ℝ where
-  toFun v := (d v • p) x
-  map_add' v w := by rw [map_add, add_smul, add_apply]
-  map_smul' r v := by rw [map_smul, smul_assoc, smul_apply]; rfl
-  cont := (p.isPoly_d (fun _ => .const _) IsPoly.lin).continuous
 
 @[expose]
 def Homog (p : Poly E) (k : ℕ) : Prop := ∀ (r : ℝ) (x : E), p (r • x) = r ^ k * p x
