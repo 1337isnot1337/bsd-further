@@ -138,28 +138,28 @@ variable {r : ℝ}
 
 /-- Evaluability spreads along a ray that is steep at infinity. -/
 private lemma Eval.along {σ c b d : ℝ} (hx : W.Eval x z) (hd : 0 < d)
-    (hb : W.Tap z (fun n => ⟨S.core (σ*n+x), b-n*c⟩)) : W.Eval (x+σ*d) z := by
+    (hb : W.Tap z (fun n => ⟨S.core (σ * n + x), b - n * c⟩)) : W.Eval (x + σ * d) z := by
   obtain ⟨a,ha⟩ := hx
-  refine ⟨min a b - d*c-1, ha.bridge hb ?_⟩
+  refine ⟨min a b - d * c - 1, ha.bridge hb ?_⟩
   filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop d)] with n hn
-  let t := d/n
+  let t := d / n
   have ht : 0 < t := by cash
   have hg : t < 1 := by cash
-  have he : t*n = d := by cash
-  exact ⟨t,⟨ht,hg⟩, by linear_combination -σ*he, by cash -zeta⟩
+  have he : t * n = d := by cash
+  exact ⟨t, ⟨ht, hg⟩, by linear_combination -σ * he, by cash -zeta⟩
 
 lemma Steep.right (h : W.Steep z x (east F r)) (hx : W.Eval x z)
     {y} (hy : x < y) : W.Eval y z := by
-  obtain ⟨b,hb⟩ := h
+  obtain ⟨b, hb⟩ := h
   convert hx.along (σ := 1) (sub_pos.mpr hy) (hb.weaken (Eventually.of_forall fun n =>
-    ⟨by change _ = F.site ((east F r).loc x n); rw [east_loc,site_core,one_mul], le_rfl⟩)) using 1
+    ⟨by change _ = F.site ((east F r).loc x n); rw [east_loc, site_core, one_mul], le_rfl⟩)) using 1
   ring
 
 lemma Steep.left (h : W.Steep z x (west F r)) (hx : W.Eval x z)
     {y} (hy : y < x) : W.Eval y z := by
   obtain ⟨b,hb⟩ := h
   convert hx.along (σ := -1) (sub_pos.mpr hy) (hb.weaken (Eventually.of_forall fun n =>
-    ⟨by change _ = F.site ((west F r).loc x n); rw [west_loc,site_core,neg_one_mul], le_rfl⟩)) using 1
+    ⟨by change _ = F.site ((west F r).loc x n); rw [west_loc, site_core, neg_one_mul], le_rfl⟩)) using 1
   ring
 
 end XWorld
