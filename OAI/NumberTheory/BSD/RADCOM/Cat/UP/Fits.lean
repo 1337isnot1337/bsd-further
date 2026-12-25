@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.Spec
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Image
@@ -109,7 +110,7 @@ theorem Fits.plus (hx : Fits U X) (hy : Fits U Y) :
     Fits U (fun i => X i ⊞ Y i) := by
   obtain ⟨x, hx⟩ := hx
   obtain ⟨y, hy⟩ := hy
-  refine ⟨x+y, (hx.and hy).mono fun i h => ?_⟩
+  refine ⟨x + y, (hx.and hy).mono fun i h => ?_⟩
   rw [Ob.rk_plus]
   exact add_le_add h.1 h.2
 
