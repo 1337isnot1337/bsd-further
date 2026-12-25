@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Defs
 import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldBasic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Wt
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -188,10 +190,8 @@ theorem Up.add (h : Up x x') (k : Up y y') : Up (x + y) (x' + y') where
   width := by simp [h.width, k.width]
 
 theorem Up.sum (h : ∀ i, Up (f i) (g i)) (s : Finset ι) :
-    Up (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
-  induction s using Finset.induction_on with
-  | empty => simp only [sum_empty]; exact Up.refl _
-  | insert i s hi ih => simpa only [sum_insert hi] using (h i).add ih
+    Up (∑ i ∈ s, f i) (∑ i ∈ s, g i) :=
+  sum_rel (.refl _) .add fun i _ => h i
 
 omit [C.Tensor] [C.Length] [C.Linear KB] [W.Good] in
 private theorem Up.face' (h : Up x y) (hy : OK W y) : W.IsFace x.axes y.face :=

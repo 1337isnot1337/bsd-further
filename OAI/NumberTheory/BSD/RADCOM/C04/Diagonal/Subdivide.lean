@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Series
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.OneBand
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
+import OAI.NumberTheory.SumRel
 
 /-!
 # Subdivide to finish three-point estimate
@@ -82,10 +83,8 @@ end Excess
 private theorem Upper.sum {ι : Type*} {s : Finset ι} {f : ι → ℕ → ℝ} {c : ι → ℝ}
     (h : ∀ i, Upper (f i) highFilter (c i)) :
     Upper (fun n => ∑ i ∈ s, f i n) highFilter (∑ i ∈ s, c i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact Upper.of_tendsto tendsto_const_nhds
-  | @insert i s hi ih => simpa [hi] using (h i).add ih
+  simpa only [← Finset.sum_fn] using sum_rel (R := (Upper · highFilter ·))
+    (.of_tendsto tendsto_const_nhds) .add fun i _ => h i
 
 namespace Series
 variable {E : Curve} {K : Box → Kite W E} {Ps : GoodSet} {a : ℝ}

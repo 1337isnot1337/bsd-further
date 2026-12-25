@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Couple.Slot
 public import OAI.NumberTheory.BSD.RADCOM.C05.Grid.ShapeParts
+import OAI.NumberTheory.SumRel
 
 /-!
 # Geometry of slots
@@ -112,12 +113,8 @@ theorem add_left (h : L.Same R) (L') : (L' + L).Same (L' + R) := (refl _).add h
 theorem add_right (h : L.Same R) (R') : (L + R').Same (R + R') := h.add (refl _)
 
 theorem sum {ι : Type*} {L R : ι → Slot k} {I : Finset ι} (h : ∀ i ∈ I, (L i).Same (R i))
-    : (∑ i ∈ I, L i).Same (∑ i ∈ I, R i) := by
-  induction I using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty]
-  | @insert i I hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
+    : (∑ i ∈ I, L i).Same (∑ i ∈ I, R i) :=
+  sum_rel (by rfl) .add h
 
 theorem independent (h : L.Same R) : L.Independent ↔ R.Independent := by
   unfold Independent

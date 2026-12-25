@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.Place
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import OAI.NumberTheory.SumRel
 
 /-! # Scored bases at a finite place -/
 
@@ -64,10 +65,8 @@ lemma pay_sum {I : Type*} {x : I → K} (s : Finset I) (h : ∀ i, C.Pay (x i) a
   | empty => simp
   | insert _ _ hi ih => rw [Finset.sum_insert hi]; exact (h _).add ih
 lemma pay_prod {I : Type*} {x : I → K} {a : I → ℝ} (s : Finset I)
-    (h : ∀ i, C.Pay (x i) (a i)) : C.Pay (∏ i ∈ s, x i) (∑ i ∈ s, a i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi]; exact (h _).mul ih
+    (h : ∀ i, C.Pay (x i) (a i)) : C.Pay (∏ i ∈ s, x i) (∑ i ∈ s, a i) :=
+  prod_sum_rel (by simp) .mul fun i _ => h i
 
 variable (C)
 

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.LedgerMap
+import OAI.NumberTheory.SumRel
 
 /-!
 # Homogeneous coordinates
@@ -138,13 +139,8 @@ lemma add (p : C.Shows D m f) (q : C.Shows D m' g) :
 
 lemma sum {α : Type*} {m : α → Wire (c.g.R a) I J} {f : α → Ribbon X Y}
     (p : ∀ i, C.Shows D (m i) (f i)) (s : Finset α) :
-    C.Shows D (∑ i ∈ s, m i) (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using C.shows_zero D
-  | insert i s h ih =>
-    rw [Finset.sum_insert h,Finset.sum_insert h]
-    exact (p i).add ih
+    C.Shows D (∑ i ∈ s, m i) (∑ i ∈ s, f i) :=
+  sum_rel (C.shows_zero D) .add fun i _ => p i
 
 lemma same (p : C.Shows D m f) (q : C.Shows D m' g) (e : m = m') : f = g := by
   subst m'

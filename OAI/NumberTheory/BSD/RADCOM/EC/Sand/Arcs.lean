@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.KB
 public import Mathlib.RingTheory.PowerSeries.Order
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.Basic.Real.Basic
+import OAI.NumberTheory.SumRel
 
 /-!
 # Test ring for geometric sandwich
@@ -158,13 +159,8 @@ lemma pow (h : High x r) (n : ℕ) : High (x^n) (n*r) := by
 
 lemma prod {ι : Type*} {x : ι → AR} {r : ι → ℝ} {t : Finset ι}
     (h : ∀ i ∈ t, High (x i) (r i)) :
-    High (∏ i ∈ t, x i) (∑ i ∈ t, r i) := by
-  induction t using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty]; exact nonneg
-  | cons i t hi ih =>
-    rw [Finset.prod_cons, Finset.sum_cons]
-    rw [Finset.forall_mem_cons] at h
-    exact h.1.mul (ih h.2)
+    High (∏ i ∈ t, x i) (∑ i ∈ t, r i) :=
+  prod_sum_rel nonneg .mul h
 
 end High
 
@@ -198,13 +194,8 @@ lemma pow (h : Low x r) (n : ℕ) : Low (x^n) (n*r) := by
 
 lemma prod {ι : Type*} {x : ι → AR} {r : ι → ℝ} {t : Finset ι}
     (h : ∀ i ∈ t, Low (x i) (r i)) :
-    Low (∏ i ∈ t, x i) (∑ i ∈ t, r i) := by
-  induction t using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty]; apply unit; simp
-  | cons i t hi ih =>
-    rw [Finset.prod_cons, Finset.sum_cons]
-    rw [Finset.forall_mem_cons] at h
-    exact h.1.mul (ih h.2)
+    Low (∏ i ∈ t, x i) (∑ i ∈ t, r i) :=
+  prod_sum_rel (unit (by simp)) .mul h
 
 end Low
 

@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Var.Div
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import OAI.NumberTheory.SumRel
 
 /-!
 # DivBound basic properties
@@ -80,12 +81,7 @@ lemma add (h : DivBound Ω F c) (k : DivBound Ω G d) :
 lemma sum {ι : Type*} {s : Finset ι} {F : ι → E → E} {c : ι → E → ℝ}
     (h : ∀ i ∈ s, DivBound Ω (F i) (c i)) :
     DivBound Ω (fun x => ∑ i ∈ s, F i x) (fun x => ∑ i ∈ s, c i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact zero
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact add (h _ (by simp)) (ih fun j hj => h _ (by simp [hj]))
+  simpa only [← Finset.sum_fn] using sum_rel (R := DivBound Ω) zero add h
 
 lemma smul (h : DivBound Ω F c) {a : ℝ} (ha : 0 ≤ a) :
     DivBound Ω (fun x => a • F x) (fun x => a * c x) := by

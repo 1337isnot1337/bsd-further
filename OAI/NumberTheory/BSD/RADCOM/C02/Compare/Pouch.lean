@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Trade
+import OAI.NumberTheory.SumRel
 
 /-!
 # The protocol ledger type
@@ -135,12 +136,8 @@ lemma add (h : Discount d x y) (k : Discount d x' y') : Discount d (x+x') (y+y')
   exact h.le _
 
 lemma sum {I : Type} [Fintype I] {f g : I → Pouch D p α}
-    (h : ∀ i, Discount d (f i) (g i)) : Discount d (∑ i, f i) (∑ i, g i) := by
-  classical
-  induction Finset.univ (α := I) using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using refl (d := d) (0 : Pouch D p α)
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]; exact (h i).add ih
+    (h : ∀ i, Discount d (f i) (g i)) : Discount d (∑ i, f i) (∑ i, g i) :=
+  sum_rel (refl _) .add fun i _ => h i
 
 end Discount
 

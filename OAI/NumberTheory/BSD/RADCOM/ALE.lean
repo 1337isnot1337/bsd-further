@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Topology.Algebra.Ring.Real
+import OAI.NumberTheory.SumRel
 
 /-!
 An additive asymptotic inequality for real-valued functions along filters.
@@ -84,12 +85,7 @@ theorem sub (hfg : f ≤ᵃ[l] g) (hhk : h ≤ᵃ[l] k) : (fun x => f x - k x) �
 
 theorem sum {s : Finset β} {F G : β → α → ℝ} (h : ∀ i ∈ s, F i ≤ᵃ[l] G i)
     : (fun x => ∑ i ∈ s, F i x) ≤ᵃ[l] (fun x => ∑ i ∈ s, G i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact .rfl
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+  simpa only [← Finset.sum_fn] using sum_rel (R := ALE l) .rfl .add h
 
 theorem mul_of_bdd (hfg : f ≤ᵃ[l] g) (hn : ∀ᶠ x in l, 0 ≤ h x) (hb : IsBoundedUnder (· ≤ ·) l h)
     : (fun x => h x * f x) ≤ᵃ[l] (fun x => h x * g x) := by

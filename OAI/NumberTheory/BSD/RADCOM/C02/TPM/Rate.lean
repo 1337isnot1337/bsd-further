@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Posting
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Fees
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
+import OAI.NumberTheory.SumRel
 
 /-!
 # The rate satisfies all structural axioms
@@ -59,13 +61,8 @@ lemma mul (h : Cert x a) (g : Cert y b) : Cert (x*y) (a+b) := by
 
 lemma prod {s : Finset I} {x : I → Obj K (Pages S)} {p : I → ℝ}
     (h : ∀ i ∈ s, Cert (x i) (p i)) :
-    Cert (∏ i ∈ s, x i) (∑ i ∈ s, p i) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using one
-  | insert i s hi ih =>
-    rw [Finset.forall_mem_insert] at h
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact h.1.mul (ih h.2)
+    Cert (∏ i ∈ s, x i) (∑ i ∈ s, p i) :=
+  prod_sum_rel one .mul h
 
 open Filter Topology in
 lemma nonneg (h : Cert x a) (r : Rich S K) : 0 ≤ a := by

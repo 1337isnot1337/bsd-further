@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
+import OAI.NumberTheory.SumRel
 
 /-!
 # General width API
@@ -51,13 +52,8 @@ theorem zsmul (h : E.HasWidth I c L W) (n : ℤ) : E.HasWidth I c (n • L) (n �
 theorem sum
     {α : Type*} {s : Finset α} {f : α → Line (E.powX A c)} {w : α → HMat ι}
     (h : ∀ i ∈ s, E.HasWidth I c (f i) (w i))
-    : E.HasWidth I c (∑ i ∈ s, f i) (∑ i ∈ s, w i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty]; exact .zero
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+    : E.HasWidth I c (∑ i ∈ s, f i) (∑ i ∈ s, w i) :=
+  sum_rel .zero .add h
 
 theorem theta_row (hv : v.Integral I.isSome (fun _ => a) c)
     : E.HasWidth I c (((a.curve E).theta A).pull (E.row I a c v)) v.sq := by
