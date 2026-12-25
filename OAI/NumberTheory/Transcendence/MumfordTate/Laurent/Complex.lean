@@ -188,26 +188,25 @@ lemma HasSumAt.one : HasSumAt 1 z 1 := by simpa using HasSumAt.C (z := z) 1
 lemma HasSumAt.mul (hs : s.HasSumAt z x) (ht : t.HasSumAt z y) (hz : z ≠ 0) :
     HasSumAt (s * t) z (x * y) := by
   unfold HasSumAt at *
-  have h := hs.mul ht <| .of_norm <| by
-    simpa only [norm_mul] using hs.summable.norm.mul_of_nonneg ht.summable.norm
-      (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-  let F (i : ℤ) := Finset.antidiagonal s.isPWO_support t.isPWO_support i
-  have inj : Function.Injective (fun p : (i : ℤ) × F i => (p.2 : ℤ × ℤ)) := by
-    rintro ⟨i, ij, hi⟩ ⟨j, jk, hj⟩ (rfl : ij = jk)
-    obtain rfl := (Finset.mem_antidiagonal.mp hi).2.2
-    obtain rfl := (Finset.mem_antidiagonal.mp hj).2.2
-    rfl
-  refine ((inj.hasSum_iff ?_).mpr h).sigma fun i => ?_
-  · intro p hp
-    by_cases h1 : s.coeff p.1 = 0
-    · simp [h1]
-    by_cases h2 : t.coeff p.2 = 0
-    · simp [h2]
-    exact (hp ⟨⟨_, p, Finset.mem_antidiagonal.mpr ⟨h1, h2, rfl⟩⟩, rfl⟩).elim
-  · rw [coeff_mul, Finset.sum_mul, ← Finset.sum_attach (F i)]
-    refine (hasSum_fintype _).congr_fun fun j => ?_
-    dsimp only [Function.comp_def]
-    rw [mul_mul_mul_comm, ← zpow_add₀ hz, (Finset.mem_antidiagonal.mp j.2).2.2]
+  let a (u : ℂ⸨X⸩) (i : ℤ) := u.coeff i * z ^ i
+  let term (p : ℤ × ℤ) := a s p.1 * a t p.2
+  have h : HasSum term (x * y) :=
+    hs.mul ht (summable_mul_of_summable_norm (f := a s) (g := a t)
+      hs.summable.norm ht.summable.norm)
+  -- Group the absolutely convergent product by total exponent.
+  refine (h.tsum_fiberwise fun p => p.1 + p.2).congr_fun fun i => ?_
+  -- Only the finite antidiagonal of the two supports contributes to this fiber.
+  rw [coeff_mul, Finset.sum_mul, tsum_subtype _ term,
+    tsum_eq_sum' (s := Finset.antidiagonal s.isPWO_support t.isPWO_support i) ?_]
+  · refine Finset.sum_congr rfl fun p hp => ?_
+    have he := (Finset.mem_antidiagonal.mp hp).2.2
+    unfold term a
+    rw [Set.indicator_of_mem, mul_mul_mul_comm, ← zpow_add₀ hz, he]
+    exact he
+  · rw [Set.support_indicator]
+    rintro p ⟨he, hp⟩
+    simp only [Function.mem_support, term, a, mul_ne_zero_iff] at hp
+    exact Finset.mem_antidiagonal.mpr ⟨hp.1.1, hp.2.1, he⟩
 
 lemma HasSumAt.pow (hs : s.HasSumAt z x) (hz : z ≠ 0) (n : ℕ) :
     HasSumAt (s ^ n) z (x ^ n) := by
@@ -218,12 +217,8 @@ lemma HasSumAt.pow (hs : s.HasSumAt z x) (hz : z ≠ 0) (n : ℕ) :
 lemma HasSumAt.sum {ι : Type*} (S : Finset ι) {s : ι → ℂ⸨X⸩} {x : ι → ℂ}
     (h : ∀ i ∈ S, HasSumAt (s i) z (x i)) :
     HasSumAt (∑ i ∈ S, s i) z (∑ i ∈ S, x i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty]; exact .zero
-  | @insert i S hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+  unfold HasSumAt at *
+  simpa only [coeff_sum, Finset.sum_mul] using hasSum_sum h
 
 lemma hasSumAt_coe (p : ℂ⟦X⟧) :
     HasSumAt p z x ↔ HasSum (fun n => PowerSeries.coeff n p * z ^ n) x := by
@@ -302,18 +297,15 @@ lemma Represents.normal (hs : Represents s r f) :
   refine ⟨g, analyticOnNhd_ball_of_hasSum (a := fun n => PowerSeries.coeff n s.powerSeriesPart) ?_,
     fun z hz => by simp [g, hz.1, mul_inv_cancel_left₀ (zpow_ne_zero _ hz.1)], ite_eq_left rfl⟩
   intro z hz
-  simp only [sub_zero, ← hasSumAt_coe]
+  simp only [sub_zero]
   by_cases h : z = 0
   · subst z
-    simp only [g, ite_eq_left]
-    have h₀ : (s.powerSeriesPart : ℂ⸨X⸩).coeff 0 = s.coeff s.order := by
-      rw [show (0 : ℤ) = ↑(0 : ℕ) from rfl, coeff_coe_powerSeries, powerSeriesPart_coeff]; simp
-    simpa [HasSumAt, h₀] using hasSum_single (f := fun i => (s.powerSeriesPart : ℂ⸨X⸩).coeff i * 0 ^ i) 0
-      fun i hi => by rw [zero_zpow _ hi, mul_zero]
-  · simp only [g, ite_eq_right h]
-    have eq : HahnSeries.single (-s.order) 1 * s = (s.powerSeriesPart : ℂ⸨X⸩) := by
-      nth_rw 2 [← single_order_mul_powerSeriesPart s]; rw [← mul_assoc, single_mul_single]; simp
-    simpa [eq] using (HasSumAt.single (-s.order) 1).mul (hs h (by simpa using hz)) h
+    simpa [g] using
+      hasSum_single (f := fun n : ℕ => PowerSeries.coeff n s.powerSeriesPart * (0 : ℂ) ^ n)
+        0 fun n hn => by rw [zero_pow hn, mul_zero]
+  · rw [← hasSumAt_coe]
+    simpa [g, h, ← ofPowerSeries_powerSeriesPart] using
+      (HasSumAt.single (-s.order) 1).mul (hs h (by simpa using hz)) h
 
 private lemma AtZero.normal (hs : AtZero s f) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧
@@ -382,12 +374,12 @@ lemma AtZero.inv (hs : AtZero s f) : AtZero s⁻¹ f⁻¹ := by
   by_cases hn : s = 0
   · subst s; rw [inv_zero]
     exact AtZero.zero.congr <| (hs.eventuallyEq .zero).mono fun _ hz => by simp [hz]
-  obtain ⟨n, h⟩ := hs.meromorphicAt.inv
-  simp only [sub_zero, smul_eq_mul] at h
-  have ⟨t, ht⟩ : ∃ t, AtZero t f⁻¹ :=
-    ⟨_, ((AtZero.single (-(n : ℤ)) 1).mul (.taylor h)).congr <|
-      Eventually.mono self_mem_nhdsWithin fun z hz => by
-        simp [inv_mul_cancel_left₀ (pow_ne_zero n (show z ≠ 0 from hz))]⟩
+  obtain ⟨n, g, hg, he⟩ :=
+    MeromorphicAt.iff_eventuallyEq_zpow_smul_analyticAt.mp hs.meromorphicAt.inv
+  have ⟨t, ht⟩ : ∃ t, AtZero t f⁻¹ := by
+    refine ⟨_, ((AtZero.single n 1).mul (.taylor hg)).congr ?_⟩
+    filter_upwards [he] with z hz
+    simpa [smul_eq_mul] using hz.symm
   have hmul : t * s = 1 := (ht.mul hs).unique <| AtZero.one.congr <|
     (hs.eventually_ne hn).mono fun _ hz => by simp [hz]
   rwa [← eq_inv_of_mul_eq_one_left hmul]
@@ -400,14 +392,11 @@ lemma exists_represents_of_moderate (hr : 0 < r) (hd : DifferentiableOn ℂ f (p
   refine Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt ?_ ?_
   · exact mem_of_superset (punctured_mem hr) fun _ hz =>
       (differentiableAt_id.pow _).mul (hd.differentiableAt (isOpen_punctured.mem_nhds hz))
-  · unfold ContinuousAt
-    simp only [zero_pow (Nat.succ_ne_zero _), zero_mul]
-    refine squeeze_zero_norm' (a := fun z => ‖z‖ * C) ?_
-      (by simpa using (tendsto_id (x := 𝓝 (0 : ℂ))).norm.mul_const C)
-    filter_upwards [eventually_nhdsWithin_iff.mp h] with z hz
-    by_cases e : z = 0
-    · simp [e]
-    rw [norm_mul, norm_pow, pow_succ', mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hz e) (norm_nonneg _)
+  · rw [← continuousWithinAt_compl_self]
+    have hb : IsBoundedUnder (· ≤ ·) (𝓝[≠] (0 : ℂ)) (norm ∘ fun z => z ^ n * f z) := by
+      refine ⟨C, eventually_map.mpr ?_⟩
+      simpa only [Function.comp_apply, norm_mul, norm_pow] using h
+    simpa [ContinuousWithinAt, pow_succ', mul_assoc] using
+      (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).zero_mul_isBoundedUnder_le hb
 
 end LaurentSeries
