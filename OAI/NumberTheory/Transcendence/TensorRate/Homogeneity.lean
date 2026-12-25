@@ -208,21 +208,24 @@ private theorem mem_hull_of_forall_unit
     (T : Finset E) (hT : T.Nonempty)
     (x : E) (h : ∀ u : E, ‖u‖ = 1 → ∃ y ∈ convexHull ℝ (T : Set E), ⟪u, x⟫ ≤ ⟪u, y⟫)
     : x ∈ convexHull ℝ (T : Set E) := by
-  by_contra hx
-  obtain ⟨f, c, hf, hfx⟩ :=
-    geometric_hahn_banach_closed_point (convex_convexHull ℝ _)
-      (T.finite_toSet.isClosed_convexHull ℝ) hx
+  -- The closed convex hull is the intersection of the half-spaces containing it,
+  -- so it suffices to test `x` against every continuous linear functional `f`.
+  rw [← iInter_halfSpaces_eq (convex_convexHull ℝ _) (T.finite_toSet.isClosed_convexHull ℝ),
+    Set.mem_iInter]
+  intro f
+  -- Write `f` as the inner product with a vector `w`.
   let w := (InnerProductSpace.toDual ℝ E).symm f
-  have hw (y : E) : ⟪w, y⟫ = f y := InnerProductSpace.toDual_symm_apply
-  have hpos : 0 < ‖w‖ := by
-    by_contra! hn
-    have hw0 := norm_eq_zero.mp (le_antisymm hn (norm_nonneg _))
-    have hz (y : E) : f y = 0 := by simpa [hw0] using (hw y).symm
+  have hw (y : E) : f y = ⟪w, y⟫ := InnerProductSpace.toDual_symm_apply.symm
+  simp only [Set.mem_setOf_eq, hw]
+  rcases eq_or_ne w 0 with hw0 | hw0
+  · -- The zero functional is tested by any vertex.
     obtain ⟨t, ht⟩ := hT
-    exact (lt_irrefl (0 : ℝ)) (by simpa [hz] using (hf t (subset_convexHull ℝ _ ht)).trans hfx)
-  obtain ⟨y, hy, hxy⟩ := h (‖w‖⁻¹ • w) (by simp [norm_smul, hpos.ne'])
-  simp only [real_inner_smul_left, hw] at hxy
-  exact (not_le.mpr ((hf y hy).trans hfx)) (le_of_mul_le_mul_left hxy (inv_pos.mpr hpos))
+    exact ⟨t, subset_convexHull ℝ _ ht, by simp [hw0]⟩
+  · -- Otherwise test against the unit vector in the direction of `w`.
+    have hpos : 0 < ‖w‖ := norm_pos_iff.mpr hw0
+    obtain ⟨y, hy, hxy⟩ := h (‖w‖⁻¹ • w) (by simp [norm_smul, hpos.ne'])
+    simp only [real_inner_smul_left] at hxy
+    exact ⟨y, hy, le_of_mul_le_mul_left hxy (inv_pos.mpr hpos)⟩
 
 private theorem subset_hull_add_of_support_le
     (S T Q : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (hQ : Q.Nonempty)
@@ -323,8 +326,8 @@ difference to vanish on every polytope.
 
 namespace DiagonalPrice
 
-open Metric MeasureTheory ProbabilityTheory Filter
-open scoped Pointwise Classical Topology
+open Metric MeasureTheory ProbabilityTheory
+open scoped Pointwise Classical
 
 noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -408,12 +411,10 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
     simpa only [h0, sub_zero] using
       bg S {0} hS (Finset.singleton_nonempty _)
         (by simpa only [sphereSupport_zero, sub_zero] using hd.le)
-  have hz : |D S hS| ≤ 0 := by
-    apply ge_of_tendsto (x := 𝓝[>] (0 : ℝ)) (f := fun ε ↦ (C + A) * ε)
-    · simpa using
-        (tendsto_const_nhds (x := C + A)).mul
-          (tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0))
-    · exact Filter.Eventually.mono self_mem_nhdsWithin fun ε hε ↦ hbound ε hε
+  -- The bound holds for every positive ε, and positive ε can be halved.
+  have hz : |D S hS| ≤ 0 :=
+    BSD.RADCOM.nonpos_of_halving (P := fun ε : ℝ ↦ 0 < ε) one_pos (fun _ hε ↦ half_pos hε)
+      fun ε hε ↦ (hbound ε hε).trans_eq (mul_comm _ _)
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hz)
 
 /--
