@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Divisor
@@ -103,14 +104,12 @@ lemma exists_small_point [CharZero K] (L : J → N → K) (s : Finset N) :
         · exact (nz ne).elim
         · simp [not_ne_iff.mp nz, bn j ⟨_, hm, ne⟩]
 
-private lemma duality [DecidableEq N] (A : Matrix N N K) (h : A.det ≠ 0)
-    (v b : N → K) :
+/-- Cramer's vector is the adjugate applied to the right-hand side, so this just moves a
+matrix across a dot product. It holds even when `A.det = 0`. -/
+private lemma duality [DecidableEq N] (A : Matrix N N K) (v b : N → K) :
     v ⬝ᵥ A.cramer b = Aᵀ.cramer v ⬝ᵥ b := by
-  have ht := mulVec_cramer Aᵀ v
-  rw [mulVec_transpose, det_transpose] at ht
-  apply smul_right_injective _ h
-  dsimp only
-  rw [← smul_dotProduct, ← ht, ← dotProduct_mulVec, mulVec_cramer, dotProduct_smul]
+  rw [cramer_eq_adjugate_mulVec, cramer_eq_adjugate_mulVec, ← adjugate_transpose,
+    mulVec_transpose, dotProduct_mulVec]
 
 variable {I : Type*} [NumberField K]
 
@@ -161,14 +160,14 @@ lemma descend {C : Type*} [Field C] (φ : K →+* C)
   obtain ⟨b, hb, hr, hg⟩ := exists_small_point (fun j => Aᵀ.cramer (w j)) s
   refine ⟨A.cramer b, ?_, ?_, ?_⟩
   · intro i
-    rw [duality _ hd]
+    rw [duality]
     apply Finset.sum_eq_zero
     intro k _
     by_cases hk : k ∈ s
     · rw [he _ _ hk, zero_mul]
     · rw [hb _ hk, mul_zero]
   · intro j
-    rw [duality _ hd]
+    rw [duality]
     apply hg
     let v := Aᵀ.cramer (w j)
     change ∃ k ∈ s, v k ≠ 0
