@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defect
@@ -5,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.MapTotal
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Subdivision
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Functors
+import OAI.NumberTheory.BSD.RADCOM.Subdivision
 
 /-!
 # Local cokernel charge
@@ -111,18 +113,10 @@ theorem shortfall_le_of_small (hf : f :ₒ A ⟶ B) (b : W.Bundle B)
     (small : ∀ d : ℝ, 0 ≤ d → d ≤ δ → v.shortfall d f ≤ R*d)
     (p : 0 ≤ h) :
     v.shortfall h f ≤ R*h := by
-  obtain ⟨n,le⟩ := Archimedean.arch h hδ
-  induction n generalizing h with
-  | zero =>
-    exact small h p (le.trans (by simpa using hδ.le))
-  | succ n ih =>
-    rcases le_total h δ with a|a
-    · exact small h p a
-    have q := sub_nonneg.mpr a
-    have l : h - δ ≤ n • δ := by rw [succ_nsmul] at le; linarith
-    rw [← sub_add_cancel h δ, mul_add]
-    exact (v.shortfall_add q hδ.le hf b).trans
-      (_root_.add_le_add (ih q l) (small δ hδ.le le_rfl))
+  refine Subdivision.march (P := fun x => v.shortfall x f ≤ R * x) hδ p
+    (fun x hx near => small x hx (by linarith)) fun x hx ih => ?_
+  rw [mul_add]
+  exact (v.shortfall_add hx hδ.le hf b).trans (_root_.add_le_add ih (small δ hδ.le le_rfl))
 
 theorem shortfall_bound (p : 0 ≤ h) (t : f.tgt = B) (b : W.Bundle B) :
     v.shortfall h f ≤ v.weight * h * W.r B := by
