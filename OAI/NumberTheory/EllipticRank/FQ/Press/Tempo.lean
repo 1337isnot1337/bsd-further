@@ -19,11 +19,6 @@ theorem Good.late (h : t.Good) {d} (hd : z.G.Mod d) : (t.late d).Good := by
   · std_named [c := h.clear]; exact ⟨c.1.shift _,c.2.shift⟩
   · standardize with l; exact l.shift d
 
-private theorem give {W : Type} {α : W → Type} {c : Ctx α} {P : Ports}
-    (t : Test P c.Ω) (d) : t.Stitch (Tape.step c d (P:=Clock.dry)).scene (t.shift d) := by
-  simpa using Test.Stitch.carry t id 0 d (by simp : (t.pull id).shift 0 ≤ t)
-    (Tape.step_read c d id (P:=Clock.dry))
-
 theorem gross_late (h : t.Good) {d} (hd : z.G.Mod d) :
     (t.late d).gross ω = t.gross ω + z.G.res d * x.rate ω := by
   let r := h.record ω
@@ -34,13 +29,13 @@ theorem gross_late (h : t.Good) {d} (hd : z.G.Mod d) :
     intro w hw
     apply hw.db.merge
     rw [Slab.scene_late]
-    exact give _ d
+    exact Slab.stitch_shift _ d
   · have a : t.gross ω ≤ (t.late d).gross ω + z.G.res (-d) * x.rate ω := by
       refine r.stitch s (h.ready.sound.step ω (cold z) hd.neg) ?_
       standardize; intro w hw
       apply hw.db.merge
       rw [Slab.scene_late]
-      simpa using! give ((x.play t).scene.shift d) (-d)
+      simpa using! Slab.stitch_shift ((x.play t).scene.shift d) (-d)
     rw [Scale.res_neg d] at a
     linarith
 
@@ -58,7 +53,7 @@ theorem tiny (h : t.Good) (k : u.Good) {d} (hd : z.G.Tiny d) (l : 0 ≤ d)
       standardize with l q
       intro w hw
       apply hw.db.merge
-      apply (give _ d).down
+      apply (Slab.stitch_shift _ d).down
       rw [Slab.scene_play, Slab.scene_play,Test.add_shift,Test.pull_shift]
       exact add_le_add (Test.le_shift _ l) (Test.pull_mono q _))
   rw [show z.G.res d = 0 from by rtrop,zero_mul,add_zero] at a
