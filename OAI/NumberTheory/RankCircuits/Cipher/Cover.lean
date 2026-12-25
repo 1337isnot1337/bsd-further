@@ -84,14 +84,22 @@ theorem of_transitive
     fun _ => rfl
   ⟩
 
+/-- If every right translation of the target lifts to a right translation of the
+source, the fibres are translates of one another. -/
+theorem of_translations [Finite P] [AddGroup P] [AddGroup A] {x : P → A}
+    (lift : ∀ d : A, ∃ t : P, ∀ p, x (p - t) = x p - d) : Cover x := by
+  apply of_transitive
+  intro a b
+  obtain ⟨t, ht⟩ := lift (-b + a)
+  refine ⟨Equiv.subRight t, fun p => ?_⟩
+  rw [Equiv.subRight_apply, ht, sub_eq_iff_eq_add, add_neg_cancel_left]
+
 theorem surj_add [Finite P] [AddGroup P] [AddGroup A] (f : P →+ A) (h : Function.Surjective f)
     : Cover (f : P → A) := by
-  refine of_transitive (fun a b => ?_)
-  obtain ⟨k, t⟩ := h (b - a)
-  refine ⟨Equiv.addLeft k, fun p => ?_⟩
-  change _ ↔ f (k + p) = b
-  rw [map_add, t, sub_eq_add_neg, add_assoc, add_eq_left, neg_add_eq_zero]
-  exact eq_comm
+  apply of_translations
+  intro d
+  obtain ⟨t, rfl⟩ := h d
+  exact ⟨t, fun p => map_sub f p t⟩
 
 end Cover
 end Cipher
