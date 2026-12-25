@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Assembly
 public import OAI.NumberTheory.BSD.RADCOM.C12.Stage
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
@@ -129,7 +130,7 @@ private lemma apply_synthesis
 end
 
 public theorem stage [Calibration]
-    [Pen.Laws] [Eul.GramTheory] [ExtensionTheory.{1}]
+    [Pen.Laws] [Eul.GramTheory] [PadTheory.{1}] [AbilityTheory.{1}]
     : Stage := by
   constructor
   intro _ T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L
@@ -137,6 +138,6 @@ public theorem stage [Calibration]
   have : Shifted N := ⟨(N.place none).toLines⟩
   obtain ⟨_, _, hb⟩ := Calibration.run T ν hc
   have : FreeUl (fubiniOn H (fun _ => U) Prod.mk) := fubiniOn.free fubiniOn.inj_prod
-  exact apply_synthesis hG pres hb i hY (ExtensionTheory.extension N i R pad T)
+  exact apply_synthesis hG pres hb i hY (extension_of_joint N i R pad T)
 
 end OAI.NumberTheory.BSD.RADCOM.C12

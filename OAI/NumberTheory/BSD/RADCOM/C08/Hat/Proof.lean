@@ -13,6 +13,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Stable
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
+import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableProof
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -263,13 +264,11 @@ theorem system : CutSystem F A (len X) Y (fun D w => F.boxHat R D w A X) where
   cross hp _ hd _ _ b w := h.cross c hp hd b w
   leak := h.leak_box c
 
-variable [StableRankTheory]
-
 theorem stable_tight {x} (s : F.Stable B x) (u) : isTight u (x u) := by
   have l := (s.reg u).le
   refine ⟨l, ((h.web_box c u).balanced.len_le l).antisymm ?_⟩
   rw [mul_comm]
-  exact StableRankTheory.le h (h.system c) s u
+  exact StableProof.stable_rank h (h.system c) s u
 
 omit c in
 theorem law : F.HatLaw R where
@@ -292,8 +291,7 @@ open PhaseRF Coh
 
 public theorem hatTheory [EvalTheory] [ST.UpgradeService]
     [KernelTheory] [PrSlotTheory] [InputThm]
-    [C08.PhasePriceTheory] [TensorPressureTheory]
-    [StableRankTheory] :
+    [C08.PhasePriceTheory] [TensorPressureTheory] :
     HatTheory where
   law h := by
     let := Rotation.rotor_law h.rotation_haar

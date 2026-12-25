@@ -974,11 +974,12 @@ index($1, "public theorem " j)==1 {
 END { if (removed!=49 || users!=41) exit 1 }
 ' "$work/c03" > "$work/ec"
 # The clearance, saturation, frame and permutation steps of C05, the slide, outer and oven steps of
-# C12, and the chart, pack, graded energy and coupling input laws are ordinary theorems now. Drop
-# them from the original proof, and give their outside inputs to the statements that used them, in
-# the order of first use. The rank ultraproduct takes no inputs, so its argument disappears.
+# C12, the chart, pack, graded energy and coupling input laws, and the stable rank, raw diagram and
+# extension steps of C08 are ordinary theorems now. Drop them from the original proof, and give
+# their outside inputs to the statements that used them, in the order of first use. The rank
+# ultraproduct takes no inputs, so its argument disappears.
 echo "Applying the C05 clearance, saturation, frame and permutation theorems and the C12 slide, outer and oven theorems directly."
-echo "Applying the chart, pack, graded energy, coupling input and rank ultraproduct theorems directly."
+echo "Applying the chart, pack, graded energy, coupling input, C08 renewal and rank ultraproduct theorems directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -986,7 +987,8 @@ BEGIN {
   n=split("C05.Sat.Saturation Clearance Diag.BakeTheory Diag.OuterTheorem Diag.SlideTheory " \
     "FrameBridge.Extraction Frames.Claim HasPerm.MapService PermService C05.CouplingInputTheory " \
     "Chart.FreeTheory Coh.ChartTheory Deg.MatrixLimitService Diag.BareTheory Diag.FlatTheory " \
-    "Diag.Pack.Theory Energy.GradedEI", names, " ")
+    "Diag.Pack.Theory Energy.GradedEI Renew.StableRankTheory Renew.RawTheory " \
+    "Renew.ExtensionTheory", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1037,7 +1039,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=18 || users!=10 || models!=30) exit 1 }
+END { if (removed!=21 || users!=11 || models!=30) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)
