@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Core
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -44,13 +45,8 @@ lemma add (h : Cap c v s t x a) (g : Cap c v s t y b) :
 lemma zero : Cap c v s t 0 0 := by intro u; simp
 
 lemma sum (I : Finset ι) {x : ι → _} {b : ι → _} (h : ∀ i ∈ I, Cap c v s t (x i) (b i)) :
-    Cap c v s t (∑ i ∈ I, x i) (∑ i ∈ I, b i) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using (zero (t := t))
-  | @insert _ _ ne ih =>
-    rw [Finset.sum_insert ne, Finset.sum_insert ne]
-    exact (h _ (Finset.mem_insert_self ..)).add (ih fun _ i => h _ (Finset.mem_insert_of_mem i))
+    Cap c v s t (∑ i ∈ I, x i) (∑ i ∈ I, b i) :=
+  sum_rel zero (fun h h' => h.add h') h
 
 lemma enlarge (h : Cap c v s t x a) (le : a ≤ b) : Cap c v s t x b :=
   fun u => (h u).trans (add_le_add le_rfl le)

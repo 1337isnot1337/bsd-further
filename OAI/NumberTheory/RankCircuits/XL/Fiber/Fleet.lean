@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Fees
+import OAI.NumberTheory.SumRel
 
 /-!
 # Lowering depth by spin norm
@@ -88,14 +89,8 @@ lemma convoy_mem (l : j ≤ A.n) (m : f ∈ A.F) : A.convoy j f ∈ (A.pare l).F
 omit [FiberAPI] in
 lemma _root_.OAI.NumberTheory.RankCircuits.XL.Fiber.rep_sum {ι : Type*} (s : Finset ι)
     (f : ι → X) (w : ι → V p) (h : ∀ i ∈ s, Rep n (w i) (f i)) :
-    Rep n (∑ i ∈ s, w i) (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,Finset.prod_empty]; exact .one
-  | insert _ _ u ih =>
-    rw [Finset.sum_insert u, Finset.prod_insert u]
-    rw [Finset.forall_mem_insert] at h
-    exact h.1.add (ih h.2)
+    Rep n (∑ i ∈ s, w i) (∏ i ∈ s, f i) :=
+  prod_sum_rel (R := fun x v => Rep n v x) .one (fun h h' => h.add h') h
 
 lemma caravan (A : Page q) (j : ℕ) (r : Rep n w f) :
     Rep n (A.passengers j w) (A.convoy j f) :=

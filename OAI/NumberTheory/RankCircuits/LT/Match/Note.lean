@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Adams
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Basic
+import OAI.NumberTheory.SumRel
 
 /-! Elementary amplitude eigen-relations. -/
 
@@ -91,13 +93,8 @@ lemma list {ι : Type*} (hf : Continuous f) {l : List ι} {op : ι → Amp G} {v
 
 lemma sum {ι : Type*} (hf : Continuous f) {s : Finset ι} {op : ι → Amp G} {val : ι → ℂ}
     (h : ∀ i ∈ s, Note f (op i) (val i)) :
-    Note f (∑ i ∈ s, op i) (∑ i ∈ s, val i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,Finset.sum_empty]; exact zero hf
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih fun _ hj => h _ (Finset.mem_insert_of_mem hj))
+    Note f (∑ i ∈ s, op i) (∑ i ∈ s, val i) :=
+  sum_rel (zero hf) (fun h h' => h.add h') h
 
 end Note
 

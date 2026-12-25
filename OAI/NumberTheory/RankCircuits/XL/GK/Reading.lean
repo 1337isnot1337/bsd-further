@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Canvas
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -58,13 +59,8 @@ lemma Reading.add (h : Reading N n w b) (h' : Reading N n w' b') (hn : 0 < n) :
 
 lemma Reading.sum {ι : Type*} {s : Finset ι} {w : ι → V p} {b : ι → ℂ}
     (hn : 0 < n) (h : ∀ i ∈ s, Reading N n (w i) (b i)) :
-    Reading N n (∑ i ∈ s, w i) (∑ i ∈ s, b i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using Reading.zero (N:=N) (p:=p) hn
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi,Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih (fun j hj => h j (by simp [hj]))) hn
+    Reading N n (∑ i ∈ s, w i) (∑ i ∈ s, b i) :=
+  sum_rel (.zero hn) (fun h h' => h.add h' hn) h
 
 lemma Reading.nsmul (h : Reading N n w b) (hn : 0 < n) (d : ℕ) :
     Reading N n (d • w) (d*b) := by

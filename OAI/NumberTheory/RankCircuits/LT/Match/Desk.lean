@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Ledger
 public import OAI.NumberTheory.RankCircuits.LT.Match.Disjoint
+import OAI.NumberTheory.SumRel
 
 /-! A ledger of matching rules on disjoint zones. -/
 
@@ -110,13 +111,8 @@ lemma smul (h : D.Safe c A B) (z : ℂ) : D.Safe c (z • A) (z • B) := by
 
 lemma sum {τ : Type*} {u : Finset τ} {a : τ → Parcel E} {b : τ → Parcel F}
     (h : ∀ i ∈ u, D.Safe c (a i) (b i)) :
-    D.Safe c (∑ i ∈ u, a i) (∑ i ∈ u, b i) := by
-  classical
-  induction u using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty]; exact zero
-  | @insert i u hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih fun _ hj => h _ (Finset.mem_insert_of_mem hj))
+    D.Safe c (∑ i ∈ u, a i) (∑ i ∈ u, b i) :=
+  sum_rel zero (fun h h' => h.add h') h
 
 lemma list {τ : Type*} {l : List τ} {a : τ → Parcel E} {b : τ → Parcel F}
     (h : ∀ i ∈ l, D.Safe ∅ (a i) (b i)) :
