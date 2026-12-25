@@ -3,6 +3,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Collision.Ticketed
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -81,14 +82,9 @@ lemma take_bound (tk : R.Ticketed (L.chart R.dial e) L.d j (leg.edges e).1) :
 omit [z.main.G.Small R.dial.Arc] in
 private lemma cast_sum_transfer {G : Scale} {f : E → ℝ} {g : E → G.R}
     (h : ∀ e, G.ofReal (f e) ≤ₐ[2] g e) (s : Finset E) :
-    G.ofReal (∑ e ∈ s, f e) ≤ₐ[2] ∑ e ∈ s, g e := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sum_empty, Finset.sum_empty, St.cast_zero]; trop
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, St.cast_add]
-    exact (h a).add ih
+    G.ofReal (∑ e ∈ s, f e) ≤ₐ[2] ∑ e ∈ s, g e :=
+  sum_rel (R := fun x y => G.ofReal x ≤ₐ[2] y) (by rw [St.cast_zero]; trop)
+    (fun h h' => by rw [St.cast_add]; exact h.add h') fun e _ => h e
 
 omit [z.main.G.Small R.dial.Arc] in
 lemma takes [Fintype E]

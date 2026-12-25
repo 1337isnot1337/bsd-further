@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Pt
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -59,13 +60,8 @@ lemma small_mul (hx : v.Res x 0) (hy : v.Bdd y) : v.Res (x*y) 0 := by
   obtain ⟨_,h⟩ := hy; simpa using hx.mul h
 
 lemma sum {ι : Type*} {s : Finset ι} {f : ι → F} {g : ι → k}
-    (h : ∀ i ∈ s, v.Res (f i) (g i)) : v.Res (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using v.zero
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).add (ih fun j hj => h _ (Finset.mem_insert_of_mem hj))
+    (h : ∀ i ∈ s, v.Res (f i) (g i)) : v.Res (∑ i ∈ s, f i) (∑ i ∈ s, g i) :=
+  sum_rel v.zero (fun h h' => h.add h') h
 
 end Res
 

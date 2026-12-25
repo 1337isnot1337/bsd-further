@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.Pair
 public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
+import OAI.NumberTheory.SumRel
 
 /-!
 # Transport of placements through UP links
@@ -53,10 +54,8 @@ theorem natCast (x : F.UPLink) (n : ℕ) : Tracks x (fun _ => ↑n) ↑n := by
 theorem sum {α : Type*} {p : α → ∀ i, (x.src i).End} {q : α → x.tgt.End}
     (s : Finset α) (h : ∀ j, Tracks x (p j) (q j)) :
     Tracks x (fun i => ∑ j ∈ s, p j i) (∑ j ∈ s, q j) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact zero _
-  | insert j _ hj ih => simp only [Finset.sum_insert hj]; exact (h j).add ih
+  rw [← Finset.sum_fn]
+  exact sum_rel (zero _) (fun h h' => h.add h') fun j _ => h j
 
 end Tracks
 

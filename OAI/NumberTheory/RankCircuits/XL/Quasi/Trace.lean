@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Affine
 public import Mathlib.RingTheory.RootsOfUnity.Complex
+import OAI.NumberTheory.SumRel
 
 /-!
 # Hecke traces
@@ -90,13 +91,8 @@ lemma Shows.zsmul {h : ℝ} {f : ℍ → ℂ} {s} (hf : Shows h s f) (n : ℤ) :
 
 lemma Shows.sum {h : ℝ} {α : Type} (t : Finset α)
     (s : α → PowerSeries ℂ) (f : α → ℍ → ℂ)
-    (hf : ∀ i ∈ t, Shows h (s i) (f i)) : Shows h (∑ i ∈ t, s i) (∑ i ∈ t, f i) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact zero h
-  | @insert i t hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hf i (by simp)).add (ih fun _ h => hf _ (Finset.mem_insert_of_mem h))
+    (hf : ∀ i ∈ t, Shows h (s i) (f i)) : Shows h (∑ i ∈ t, s i) (∑ i ∈ t, f i) :=
+  sum_rel (zero h) (fun h h' => h.add h') hf
 
 lemma RoughHecke.trace_fn {B : ℕ} {a : ℕ → ℤ} (h : RoughHecke B a)
     {f : ℍ → ℂ} (hf : Shows 1 (intSeries a) f)
