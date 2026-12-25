@@ -128,7 +128,7 @@ end
 namespace Env
 variable {F K L : NF}
 
-variable [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}]
 variable {S : Sys M.scale (Tape.weight F)} [S.FullEA] {C : ℝ} (E : Env S C K)
 
 lemma cost_slot (hc : 0 < C) (d w B g) (hw : 0 ≤ w)
@@ -154,7 +154,7 @@ variable [IsGalois ℚ L] (hL : NF.imag ≤ L) (h : L ≤ K)
 
 abbrev sub : Env S C L := ⟨E.t, NF.fieldOK hL, h.trans E.le⟩
 
-omit [Enhanced] [S.FullEA] in
+omit [S.FullEA] in
 lemma color_sub (v σ) :
     (E.sub hL h).color v (NF.restrictGal h σ) =
       (E.color v σ).comp (NF.incl h).toRingHom := by
@@ -272,7 +272,7 @@ lemma fiber_price [E.T.Slots] (hc : 0 < C) : E.T.FiberPrice C :=
 end Env
 
 public theorem factory
-    [RecognitionAPI.{1}] [Enhanced] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [LogChebot]
+    [RecognitionAPI.{1}] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [LogChebot]
     : Factory where
   get {F M C S} hc _ hs t {K} ok h := by
     let E : Env S C K := ⟨t, ok, h⟩

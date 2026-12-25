@@ -18,7 +18,7 @@ open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
   OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
-variable [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
@@ -42,7 +42,7 @@ lemma drop_slot (d) {w u} (hw : u ≤ w) (B g) :
   rw [E.drop]
   exact E.t.pull_id (E.req d B g) (by rw [ws, ws]; gcongr)
 
-omit [RecognitionAPI.{1}] [Enhanced] in
+omit [RecognitionAPI.{1}] in
 lemma wrad {u s w : ℝ} (hu : 0 ≤ u) (hw : u+s ≤ w) :
     (standard u).width + s ≤ (standard w).width := by
   rw [ws_pos hu, ws]

@@ -37,7 +37,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Panorama
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Apartment
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Foundry
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.PaintDistance
-import OAI.NumberTheory.BSD.RADCOM.C02.ProveEnhanced
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Stage
 import OAI.NumberTheory.BSD.RADCOM.C02.Rays.DensityProof
@@ -338,7 +337,7 @@ theorem Join.C04.PairSupply : @C04.Join.PairSupply Join.HW.AR.RecognitionAPI.{1}
     HeckeWeil.AR.scoreAPI HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism
     HeckeWeil.AR.rescaleAPI HeckeWeil.G.resetAPI HeckeWeil.AR.transverseAPI C02.Gaussian.Focus.api
     C02.festival Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
-    HeckeWeil.Ent.Both.provide BookData.creation HeckeWeil.AR.productDisplAPI
+    BookData.creation HeckeWeil.AR.productDisplAPI
 
 theorem Join.Carpet.RealizationTheory : Carpet.RealizationTheory :=
   from_providers Carpet.realizationService Builder.whiskering_available Sheet.freeReplacement

@@ -18,12 +18,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.First.Workshop
 open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
   OAI.NumberTheory.RankCircuits NumberField Filter
 
-variable [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
 
-omit [RecognitionAPI.{1}] [Enhanced] in
+omit [RecognitionAPI.{1}] in
 section
 
 lemma wr (p : Nat.Primes) (w : ℝ) : (radix p w).width = max w 0 :=
@@ -178,11 +178,9 @@ def project (v : FinPlace F) (K' : NF) (d : Dim M) (w b : ℝ) (z : (tapeDigit v
     : (obj S K' d w).Y v :=
   Ent.pull 0 (Tape.digit K' d (standard w) v.1 b) ((E.t.model v).send z)
 
-omit [Enhanced] in
 lemma monotone_project (v K' d w b) : Monotone (E.project v K' d w b) :=
   fun _ _ hz => (quasi_digit ..).pull_mono _ ((E.t.model _).mono hz)
 
-omit [Enhanced] in
 lemma project_bot (v K' d w b) : E.project v K' d w b ⊥ = 0 := by
   rw [project, Model.bot, ← anchor_zero, (quasi_digit ..).pull_anchor, anchor_zero]
 

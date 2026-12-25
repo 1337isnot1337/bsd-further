@@ -354,6 +354,8 @@ BEGIN {
   n=split("Enlarge.Raising Enlarge.Planting Enlarge.Combining Enlarge.Assignment Enlarge.Transfer", steps, " ")
   for (i=1; i<=n; i++) expand[steps[i]]=closed[steps[i]]=1
   expand["Enlarge.EnlargeAPI"] = 1
+  # The label maps use their pullback laws directly.
+  expand["HW.Ent.Enhanced"] = closed["HW.Ent.Enhanced"] = 1
   order["Rostrum.BrewService"] = ""
   order["Rostrum.Backend"] = "Rostrum.BrewService RankCircuits.Spectrum.WAPI Dusk.DigitAPI Dusk.BranchAPI " \
     "Witt.JetForceAPI Witt.JetRowAPI"
@@ -366,7 +368,7 @@ BEGIN {
   order["C02.Opening"] = "Sep.VictoryAPI CT.ArithmeticAPI Print.Goal Print.SaneGoal Stamp.Transfer Stamp.Readout " \
     "Print.PaintLawsAPI Print.PaintDistAPI HW.AR.DisplAPI CT.Radio CT.LocalRays Graph.SampleGoal"
   order["Tape.Approximation"] = "HW.AR.RecognitionAPI HW.AR.DisplAPI Witt.DigitAPI C02.LiftAPI C02.FestivalTheorem"
-  order["First.Factory"] = "HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.DigitAPI HW.AR.CutAPI HW.AR.AngleAPI First.SeedThm"
+  order["First.Factory"] = "HW.AR.RecognitionAPI Witt.DigitAPI HW.AR.CutAPI HW.AR.AngleAPI First.SeedThm"
   expand["C06.Transfer.Sight"] = 1
   expand["C06.Transfer.Casting"] = 1
   expand["C06.Transfer.Foundation"] = 1
@@ -573,7 +575,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=123 || decks!=1 || changed!=32) exit 1 }
+END { if (removed!=124 || decks!=1 || changed!=32) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
@@ -763,7 +765,7 @@ BEGIN {
     "First.Koszul First.LowerStage First.ProjectionAPI First.SeedThm First.SlotStage Jet.CostsAPI " \
     "Jet.LaunchAPI Jet.LocalAPI SlotAffine SlotCompletion", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
-  order["First.Factory"]="HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.DigitAPI HW.AR.CutAPI " \
+  order["First.Factory"]="HW.AR.RecognitionAPI Witt.DigitAPI HW.AR.CutAPI " \
     "HW.AR.AngleAPI LogChebot"
   order["C04.PairSupply"]="HW.AR.RecognitionAPI HW.AR.StrikeAPI HW.AR.AngleAPI LogChebot " \
     "Jet.GeometryAPI JetRowThm RowContact C04.Company C04.Raster.SandwichThm RowLocal RowSplitThm"
