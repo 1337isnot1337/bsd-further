@@ -52,11 +52,9 @@ lemma sub (h : Degree φ L d) (k : Degree φ L' d') :
 
 lemma sum_zero {α : Type*} (s : Finset α) (L : α → Line (M.base φ))
     (h : ∀ i, Degree φ (L i) 0) :
-    Degree φ (∑ i ∈ s, L i) 0 := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | @insert i s hi ih => rw [Finset.sum_insert hi]; exact (h i).add ih
+    Degree φ (∑ i ∈ s, L i) 0 :=
+  Finset.sum_induction _ (Degree φ · 0) (fun _ _ hK hL => by simpa using hK.add hL) zero
+    fun i _ => h i
 
 lemma pull_step (h : Degree φ L d) (y : pt F ⟶ M.base φ) (n : ℤ) :
     Degree φ (L.pull (n • 𝟙 _ + (toPt _ ≫ y))) (d*n^2) := by

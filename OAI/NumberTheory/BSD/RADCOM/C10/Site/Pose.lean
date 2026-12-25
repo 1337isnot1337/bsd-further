@@ -94,15 +94,9 @@ theorem inf {U V : Term s (P C) Y} (hu : U.steady) (hv : V.steady) :
   rw [aux hs ht, aux ht hs, add_comm S T]
 
 theorem finset_inf {I : Type*} {f : I → Term s (P C) Y} (h : ∀ i, (f i).steady) (t : Finset I) :
-    (t.inf f).steady := by
-  classical
-  induction t using Finset.induction_on with
-  | empty =>
-    intro S T hs ht
-    rw [Finset.inf_empty, rk_top hs, rk_top ht]
-  | insert i _ _ ih =>
-    rw [Finset.inf_insert]
-    exact inf (h i) ih
+    (t.inf f).steady :=
+  Finset.inf_induction (p := steady) (fun hs ht => by rw [rk_top hs, rk_top ht])
+    (fun _ hU _ hV => inf hU hV) fun i _ => h i
 
 theorem cyl (p : Port s) {U : p.r.Tpl C Y} (hu : U.steady) (i : C ↪ D) :
     (p.r.cyl i U).steady := by

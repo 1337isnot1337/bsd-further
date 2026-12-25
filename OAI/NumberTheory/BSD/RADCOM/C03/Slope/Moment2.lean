@@ -226,13 +226,8 @@ lemma VarGood.add (ha : a.VarGood δ m) (hb : b.VarGood δ m) :
   bound := by rw [ms_add ha.square hb.square, mass_add, add_mul]; exact add_le_add ha.bound hb.bound
 
 lemma VarGood.sum (h : ∀ i ∈ s, (f i).VarGood δ m) :
-    (∑ i ∈ s, f i).VarGood δ m := by
-  classical
-  induction s using Finset.induction with
-  | empty => exact varGood_zero _ _
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih (fun j hj => h j (by simp [hj])))
+    (∑ i ∈ s, f i).VarGood δ m :=
+  Finset.sum_induction _ (VarGood · δ m) (fun _ _ hx hy => hx.add hy) (varGood_zero _ _) h
 
 lemma VarGood.smul (h : a.VarGood δ m) (c : ℝ≥0) :
     (c • a).VarGood δ m where

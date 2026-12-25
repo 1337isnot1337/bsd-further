@@ -136,13 +136,8 @@ theorem avg_c : avg (gauss _) (fun z => w.c z) = 0 := by
 end Shape
 
 theorem Arena.good_sum [A.Valid] {ι : Type*} (s : Finset ι) (f : ι → A.T)
-    (h : ∀ i, A.good (f i)) : A.good (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa only [Finset.sum_empty] using good_zero (A := A)
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact good_add (h i) ih
+    (h : ∀ i, A.good (f i)) : A.good (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => good_add) good_zero fun i _ => h i
 
 theorem quad_param {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     (q : QuadraticMap ℝ (Param m) V) :

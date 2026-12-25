@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Arena
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.GradeCut
@@ -26,11 +27,8 @@ variable {C N : Sheet} [C.Tensor] [C.Rectangle] {Φ : N.Map C} [Φ.PP]
   {A : Arena Φ J R Λ} {B : Backdrop C} {U V : C.Cut}
 
 theorem Backdrop.Local.sum {ι : Type*} {s : Finset ι} {y : Φ.Link} {f : ι → C.Cut}
-    (h : ∀ i, B.Local J y (f i)) : B.Local J y (s.sup f) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sup_empty]; exact .bot
-  | insert i _ _ ih => rw [Finset.sup_insert]; exact (h i).sup ih
+    (h : ∀ i, B.Local J y (f i)) : B.Local J y (s.sup f) :=
+  Finset.sup_induction .bot (fun _ hU _ hV => hU.sup hV) fun i _ => h i
 
 variable [C.Length]
 
@@ -116,11 +114,8 @@ theorem local_bot : A.Local B ⊥ := by
   rw [← v.slice.push_bot]; exact v.local_push g .bot
 
 theorem local_sum {ι : Type*} (s : Finset ι) {f : ι → C.Cut}
-    (h : ∀ i, A.Local B (f i)) : A.Local B (s.sup f) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sup_empty]; exact v.local_bot g
-  | insert i _ _ ih => rw [Finset.sup_insert]; exact v.local_sup (h i) ih
+    (h : ∀ i, A.Local B (f i)) : A.Local B (s.sup f) :=
+  Finset.sup_induction (v.local_bot g) (fun _ hU _ hV => v.local_sup hU hV) fun i _ => h i
 
 theorem local_mask (S) : A.Local B (A.lane.mask S) := by
   classical

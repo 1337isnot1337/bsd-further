@@ -50,12 +50,8 @@ end HasMom
 @[fun_prop]
 theorem Pleasant.prod {ι : Type*} (s : Finset ι) {g : ι → Y → ℝ} (hg : ∀ i ∈ s, Pleasant (g i))
     : Pleasant (fun y ↦ ∏ i ∈ s, g i y) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.prod_empty]; exact Pleasant.const _
-  | @insert i s hi ih =>
-    simp only [Finset.prod_insert hi]
-    exact (hg i (by simp)).mul (ih (fun j hj ↦ hg j (Finset.mem_insert_of_mem hj)))
+  rw [← Finset.prod_fn]
+  exact Finset.prod_induction _ _ (fun _ _ => .mul) (.const 1) hg
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Gauss

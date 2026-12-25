@@ -192,14 +192,9 @@ lemma abs_sum_le (v : Abs (some p)) {ι : Type*} (s : Finset ι) {f : ι → KB}
 
 lemma abs_sum_lt (v : Abs (some p)) {ι : Type*} (s : Finset ι) {f : ι → KB} {B : ℝ}
     (hb : 0 < B) (h : ∀ i ∈ s, v.abs (f i) < B) :
-    v.abs (∑ i ∈ s, f i) < B := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact (v.nonarch ..).trans_lt (max_lt (h i (by simp))
-      (ih fun j hj => h j (Finset.mem_insert_of_mem hj)))
+    v.abs (∑ i ∈ s, f i) < B :=
+  Finset.sum_induction _ (v.abs · < B) (fun _ _ hx hy => (v.nonarch ..).trans_lt (max_lt hx hy))
+    (by simpa) h
 
 namespace FinTail
 

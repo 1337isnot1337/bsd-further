@@ -101,26 +101,12 @@ variable {κ : Type*} {s : Finset κ} {x : κ → ∀ i, (D i).α → ℝ}
 
 theorem moments_sum (hx : ∀ k ∈ s, Moments l D (x k))
     : Moments l D (fun i a => ∑ k ∈ s, x k i a) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact moments_const _ _ _
-  | insert k s h ih =>
-    rw [Finset.forall_mem_insert] at hx
-    simp only [Finset.sum_insert h]
-    exact hx.1.add (ih hx.2)
+  simpa only [Finset.sum_fn] using!
+    Finset.sum_induction x (Moments l D) (fun _ _ => .add) (moments_const _ _ 0) hx
 
 theorem small_sum (hx : ∀ k ∈ s, Tiny l D (x k)) : Tiny l D (fun i a => ∑ k ∈ s, x k i a) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact small_zero ..
-  | insert k s h ih =>
-    rw [Finset.forall_mem_insert] at hx
-    simp only [Finset.sum_insert h]
-    exact hx.1.add (ih hx.2)
+  simpa only [Finset.sum_fn] using!
+    Finset.sum_induction x (Tiny l D) (fun _ _ => .add) (small_zero ..) hx
 end
 
 private theorem of_sq {x : ι → ℝ} (hx : Tendsto (fun i => (x i) ^ 2) l (𝓝 0))

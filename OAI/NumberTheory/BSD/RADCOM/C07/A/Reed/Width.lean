@@ -63,13 +63,8 @@ lemma Thin.add (ha : Thin a) (hc : Thin c) : Thin (a+c) :=
   ⟨ha.rat.add hc.rat,add_nonneg ha.nn hc.nn⟩
 
 lemma Thin.sum {ι : Type*} (s : Finset ι) {f : ι → ℝ} (hf : ∀ i ∈ s, Thin (f i)) :
-    Thin (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using zero
-  | insert _ _ h ih =>
-    rw [Finset.sum_insert h]
-    exact (hf _ (by simp)).add (ih fun i hi => hf i (by simp [hi]))
+    Thin (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero hf
 
 lemma Thin.step {J : Type} (ht : Thin t) (hv : Ray v) (j : J) :
     dom.Step ⟨v,j,t⟩ := ⟨hv,ht.rat,ht.nn⟩

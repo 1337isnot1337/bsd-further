@@ -153,13 +153,8 @@ theorem mul (hu : Moved d u) (hv : Moved d v) : Moved d (u * v) := fun _ _ c T h
 theorem pow (h : Moved d u) (n : ℕ) : Moved d (u ^ n) := fun _ _ c T hT x => (h c T hT x).pow n
 
 theorem prod {ι : Type*} {u : ι → X.Fn} {s : Finset ι} (h : ∀ i ∈ s, Moved d (u i))
-    : Moved d (∏ i ∈ s, u i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty]; exact one
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    exact (h _ (Finset.mem_insert_self ..)).mul (ih fun j hj => h _ (Finset.mem_insert_of_mem hj))
+    : Moved d (∏ i ∈ s, u i) :=
+  Finset.prod_induction _ _ (fun _ _ => .mul) one h
 
 theorem zAt
     [IsLocalRing A]

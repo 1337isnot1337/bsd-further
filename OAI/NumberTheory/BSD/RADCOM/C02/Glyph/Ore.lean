@@ -70,10 +70,8 @@ lemma braid (h : n + m = k) : Ore F (braid h) := by
      exact Classical.or_iff_not_imp_left.mpr not_not.mp)
 
 lemma sum {α : Type*} (s : Finset α) (f : α → Bar n) (ok : ∀ i, Ore F (f i)) :
-    Ore F (∑ i ∈ s, f i) := by
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | @insert _ _ hi ih => rw [Finset.sum_insert hi]; exact (ok _).add ih
+    Ore F (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero fun i _ => ok i
 
 end Ore
 

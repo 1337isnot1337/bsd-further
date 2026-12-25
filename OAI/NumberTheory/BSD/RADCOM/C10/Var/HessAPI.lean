@@ -242,13 +242,8 @@ lemma atZero_zero : atZero (0 : HMat D → ℝ) = 0 := by
   simp
 
 lemma sum {ι : Type*} (s : Finset ι) {f : ι → HMat D → ℝ}
-    (h : ∀ i ∈ s, Reg (f i)) : Reg (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (h a (by simp)).add (ih (fun i hi => h i (by simp [hi])))
+    (h : ∀ i ∈ s, Reg (f i)) : Reg (∑ i ∈ s, f i) :=
+  Finset.sum_induction _ _ (fun _ _ => .add) zero h
 
 lemma atZero_sum {ι : Type*} (s : Finset ι) {f : ι → HMat D → ℝ}
     (h : ∀ i ∈ s, Reg (f i)) : atZero (∑ i ∈ s, f i) = ∑ i ∈ s, atZero (f i) := by
