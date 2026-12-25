@@ -131,36 +131,24 @@ section
 
 variable {I : Type} [LinearOrder I] [Fintype I] {v : A} {f g : I → A}
 
-private theorem telescHiSteps
-    (step : ∀ {i j}, i ⋖ j → g i = f j) (first : ∀ {i}, IsMin i → f i = v) (j : I)
-    : ∑ i with i ≤ j, (g i - f i) = g j - v := by
-  induction j using (wellFounded_lt (α := I)).induction with
-  | h j ih =>
-    by_cases mj : IsMin j
-    · rw [sum_eq_single_of_mem j (by simp), first mj]
-      exact fun _ hi ne => (ne (mj.eq_of_le (mem_filter.mp hi).2)).elim
-    obtain ⟨i, hj⟩ := not_isMin_iff.mp mj
-    obtain ⟨k, _, kj⟩ := exists_le_covBy_of_lt hj
-    have : ({l | l ≤ j} : Finset I) = insert j ({l | l ≤ k} : Finset I) := by
-      ext l
-      simp only [mem_filter, mem_univ, true_and, mem_insert]
-      exact ⟨
-        fun lj => lj.eq_or_lt.imp_right kj.le_of_lt,
-        fun h => h.elim Eq.le (fun lk => lk.trans kj.le)
-      ⟩
-    rw [this, sum_insert (by simp [kj.lt.not_ge]), ih k kj.lt, step kj, sub_add_sub_cancel]
-
 theorem telescSteps
     {w : A}
     (step : ∀ {i j}, i ⋖ j → g i = f j) (first : ∀ {i}, IsMin i → f i = v)
     (last : ∀ {i}, IsMax i → g i = w) (empty : IsEmpty I → v = w)
     : ∑ i, (g i - f i) = w - v := by
-  cases isEmpty_or_nonempty I with
-  | inl h => simp [empty h]
-  | inr h =>
-    obtain ⟨j, _, hj⟩ := univ.exists_max_image (fun i : I => i) univ_nonempty
-    have := telescHiSteps step first j
-    rwa [filter_true_of_mem hj, last (fun {i} _ => hj i (mem_univ _))] at this
+  obtain ⟨n, ⟨e⟩⟩ : ∃ n, Nonempty (Fin n ≃o I) := ⟨_, ⟨Fintype.orderIsoFinOfCardEq I rfl⟩⟩
+  cases n with
+  | zero =>
+    have := e.symm.toEquiv.isEmpty
+    simp [empty this]
+  | succ n =>
+    have cancel (i : Fin n) : g (e i.castSucc) = f (e i.succ) :=
+      step ((apply_covBy_apply_iff e).mpr
+        ⟨i.castSucc_lt_succ, fun _ h => (Fin.castSucc_lt_iff_succ_le.mp h).not_gt⟩)
+    have start : f (e 0) = v := first (e.isMin_apply.mpr isMin_bot)
+    have stop : g (e (.last n)) = w := last (e.isMax_apply.mpr isMax_top)
+    rw [← e.toEquiv.sum_comp, sum_sub_distrib, Fin.sum_univ_castSucc, Fin.sum_univ_succ (n := n)]
+    simp [cancel, start, stop, add_comm v]
 
 end
 
@@ -211,13 +199,11 @@ def ofSteps
   hi := hi
   le := le
   disjoint {i j} h := by
-    induction j using (wellFounded_lt (α := I)).induction with
-    | h j ih =>
-      obtain ⟨k, ik, kj⟩ := exists_le_covBy_of_lt h
-      rw [← step kj]
-      rcases ik.eq_or_lt with rfl | ik
-      · exact le_rfl
-      · exact (ih k kj.lt ik).trans (le k)
+    let := Fintype.toLocallyFiniteOrder (α := I)
+    have mono : Monotone lo :=
+      (monotone_iff_forall_covBy lo).mpr fun i _ h => (le i).trans_eq (step h)
+    obtain ⟨k, ik, kj⟩ := exists_covBy_le_of_lt h
+    exact (step ik).trans_le (mono kj)
   telesc f :=
     telescSteps
       (fun h => congrArg f (step h))
