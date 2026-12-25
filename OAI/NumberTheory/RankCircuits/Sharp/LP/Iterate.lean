@@ -60,41 +60,59 @@ lemma down (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (
     exact r.mono (by bound) (by nlinarith only [ci,cy,hn])
   exact Reach.mono atG (by linarith) le_rfl
 
-/-- Minimize deficit subject to a sloping cost budget. A soft step at a
-near minimizer either gives a good clip, or can reduce deficit by a fixed
-amount (impossible). -/
+/-- Each soft update can spend at most `p * δ` to remove `δ` of deficit.
+Reserve `C * p * g` for a clip if the update falls short. -/
+lemma trim {x g δ : ℝ} (law : Soft R p C) (hC : 1 ≤ C) (hg : C ≤ g)
+    (hp : 0 ≤ p) (hδ : 0 < δ) (r : Reach R x d) (hd : 0 ≤ d)
+    (fee : exp (-g) * (2 + d) ≤ p * δ) :
+    Reach R (x + p * d + C * p * g) (δ + 2 * exp (-g)) := by
+  have hg0 : 0 ≤ g := by linarith
+  have room (x d : ℝ) (hd : 0 ≤ d) : x ≤ x + p * d + C * p * g :=
+    (le_add_of_nonneg_right (mul_nonneg hp hd)).trans (le_add_of_nonneg_right (by positivity))
+  obtain ⟨n, hn⟩ := Archimedean.arch d hδ
+  induction n generalizing x d with
+  | zero =>
+    rw [zero_smul] at hn
+    exact r.mono (room x d hd) (by linarith [exp_pos (-g)])
+  | succ n ih =>
+    rw [succ_nsmul] at hn
+    rcases le_total d δ with small | large
+    · exact r.mono (room x d hd) (by linarith [exp_pos (-g)])
+    rcases r.split (δ + exp (-g)) law hC hg with update | clipped
+    · have next : Reach R (x + p * δ) (d - δ) :=
+        update.mono (add_le_add le_rfl fee) (by linarith)
+      have cheaper : exp (-g) * (2 + (d - δ)) ≤ p * δ := by
+        apply le_trans _ fee
+        exact mul_le_mul_of_nonneg_left (add_le_add le_rfl (sub_le_self _ hδ.le)) (exp_pos _).le
+      -- The update leaves the budget x + p * d unchanged.
+      have result := ih next (sub_nonneg.mpr large) cheaper (by linarith)
+      exact result.mono (by linarith) le_rfl
+    · exact clipped.mono (add_le_add (le_add_of_nonneg_right (mul_nonneg hp hd)) le_rfl)
+        (by linarith)
+
 lemma clip (big : ∀ y ≥ G, Large C y) (hp : exp (-G) ≤ p) (hx : 0 ≤ X) (hk : 1 ≤ K)
     (seed : Seed R X K) (law : Soft R p C) :
     Reach R (X + (4 + 10*C*G)*p) (exp (-2*G)) := by
   have h := big G le_rfl
   have hG := h.ten
   have hp0 : 0 < p := (exp_pos _).trans_le hp
-  let cost d := X + 3*p + p*(C*(5*G)-d)
-  let S := {d | d ≤ C*(5*G) ∧ Reach R (cost d) d}
-  have ne : S.Nonempty := ⟨_, le_rfl, by simpa [cost] using down big hp hx hk seed law⟩
-  have bd : BddBelow S := ⟨-1, fun _ hd => hd.2.lower seed⟩
-  obtain ⟨d, ⟨hd, reach⟩, near⟩ := exists_lt_of_csInf_lt ne (lt_add_of_pos_right _ (exp_pos (-3*G)))
-  have hg : C ≤ 5*G := by linarith [h.cy]
-  rcases reach.split (exp (-3*G) + exp (-(5*G))) law h.ci hg with r | r
-  · -- impossible reduction
-    exfalso
-    have hd' : d ≤ C*(5*(G+1)) := by linarith only [hd,h.ci]
-    have better : d - exp (-3*G) ∈ S := by
-      refine ⟨(sub_le_self _ (exp_pos _).le).trans hd, r.mono ?_ (by linarith only)⟩
-      have fee := softFee h hd'
-      rw [show -4*G = -G + -3*G by ring, exp_add] at fee
-      unfold cost
-      linear_combination fee + exp (-3*G)*hp
-    linarith only [csInf_le bd better,near]
-  · -- good clip
-    refine r.mono ?_ ?_
-    · unfold cost
-      linear_combination p*(reach.lower seed)
-    · have : exp (-(5*G)) ≤ exp (-3*G) := exp_le_exp.mpr (by linarith)
-      calc
-        _ ≤ 3*exp (-3*G) := by linarith only [this]
-        _ ≤ exp G * exp (-3*G) := by gcongr; linarith [add_one_le_exp G]
-        _ = _ := by rw [← exp_add]; congr 1; ring
+  have hg : C ≤ 5 * G := by linarith [h.cy]
+  have fee := softFee h (d := C * (5 * G)) (by linarith [h.ci])
+  rw [show -4 * G = -G + -3 * G by ring, exp_add] at fee
+  have r := down big hp hx hk seed law
+  have cost := fee.trans (mul_le_mul_of_nonneg_right hp (exp_pos _).le)
+  have hd : 0 ≤ C * (5 * G) := mul_nonneg (by linarith [h.ci]) (by linarith)
+  refine (trim law h.ci hg hp0.le (exp_pos _) r hd cost).mono (by linarith) ?_
+  have he : exp (-(5 * G)) ≤ exp (-3 * G) := exp_le_exp.mpr (by linarith)
+  calc
+    _ ≤ 3 * exp (-3 * G) := by linarith only [he]
+    _ ≤ exp G * exp (-3 * G) := by
+      gcongr
+      linarith [add_one_le_exp G]
+    _ = _ := by
+      rw [← exp_add]
+      congr 1
+      ring
 
 /-- One ascending hard step. Exponential plus polynomial potential. -/
 lemma hardFactor (h : Large C y) :
