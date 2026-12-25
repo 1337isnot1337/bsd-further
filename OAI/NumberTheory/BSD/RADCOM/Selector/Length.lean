@@ -13,10 +13,6 @@ open Sheet Set OAI.NumberTheory.HeckeWeil.AR
 variable
   {C : Sheet} [C.Length] {X : C.Ob} {α : Type*} (P : Selector X.End α) {s t : Set α} {U V : C.Cut}
 
-theorem len_cut_union (h : Disjoint s t) : len (P.cut (s ∪ t)) = len (P.cut s) + len (P.cut t) := by
-  rw [P.cut_union, ← len_val, (P.disjoint_cut h).eq_bot]
-  simp
-
 theorem len_cut_finset (s : Finset α) : len (P.cut ↑s) = ∑ a ∈ s, len (P.cut {a}) := by
   rw [P.cut_finset, (P.supIndep_cut s).len_sup]
 
@@ -40,24 +36,10 @@ end
 
 variable {ι : Type*}
 
-theorem len_cut_biUnion {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f)) (t : Finset ι)
-    : len (P.cut (⋃ i ∈ t, f i)) = ∑ i ∈ t, len (P.cut (f i)) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | @insert i t hi ih =>
-    rw [Finset.sum_insert hi, ← ih]
-    simp only [Finset.mem_insert, iUnion_iUnion_eq_or_left]
-    apply P.len_cut_union
-    refine disjoint_left.mpr ?_
-    intro x hx hx'
-    obtain ⟨j, hj, hjx⟩ := mem_iUnion₂.mp hx'
-    exact disjoint_left.mp (h (show i ≠ j by rintro rfl; exact hi hj)) hx hjx
-
 theorem sum_len_cut_le {f : ι → Set α} (h : Pairwise (Function.onFun Disjoint f)) (t : Finset ι)
     : ∑ i ∈ t, len (P.cut (f i)) ≤ X.rk := by
-  rw [← P.len_cut_biUnion h]
-  exact len_mono (P.cut_le_full _)
+  rw [← (P.supIndep_cut_of_disjoint h t).len_sup]
+  exact len_mono (Finset.sup_le fun _ _ ↦ P.cut_le_full _)
 
 theorem event_eq_zero_of_infinite
     [C.Ranked] [Infinite ι]
