@@ -57,7 +57,7 @@ theorem hl_lag (p : P.On s.a s.b) (U : X.Sub) :
     intro s x _
     simp
   rw [hl, lag (fun t => ((P (s.fcut t)).image U).dim), s.fcut_zero,s.fcut_one,
-    p.left,p.right,Hom.id_image,zero,Obj.Sub.dim_bot]
+    p.left, p.right, Hom.id_image, zero, Obj.Sub.dim_bot]
   ring
 
 theorem hl'_lag (p : P.On s.a s.b) (U : X.Sub) :

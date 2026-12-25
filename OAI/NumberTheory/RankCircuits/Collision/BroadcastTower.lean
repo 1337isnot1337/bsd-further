@@ -48,7 +48,7 @@ lemma return_cut (U) :
   rw [A.read_cut,A.bcut]
   apply A.gate.image_mono
   refine le_trans ?_ ((z.main.resY ..).image_mono ((e.inc_spec (r.has z)).red_image U))
-  rw [← Hom.image_comp,e.undoY, Hom.id_image]; exact le_rfl
+  rw [← Hom.image_comp, e.undoY, Hom.id_image]; exact le_rfl
 
 
 

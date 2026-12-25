@@ -42,7 +42,7 @@ theorem energy_eq (s : f.Surjective) (A B : X.Flag) :
 theorem energy_id (A B : X.Flag) : (id X).energy A B = A.chordSq B := by
   unfold energy
   pond t u
-  simp only [Flag.stain_id,leak_shadow,id_image]
+  simp only [Flag.stain_id, leak_shadow, id_image]
 
 theorem energy_zero (A B : X.Flag) : (0 : X ⟶ₕ Y).energy A B = 0 := by
   unfold energy

@@ -38,7 +38,7 @@ theorem winddown {U : X.Sub} {V : Y.Sub} {n : ℕˢ} (hn : G.Mod n)
       (fun j _ => by
         rw [step,Hom.image_comp]
         exact Sub.leak_mono_left (Hom.image_mono _ gv) _)
-    rw [start,Hom.id_image,Sub.leak_self] at down
+    rw [start, Hom.id_image, Sub.leak_self] at down
     exact Sub.leak_eq_zero.mp (le_antisymm down (Sub.leak_nonneg _ _))
   have climb : (((p 0).comp (f 0)).image U).leak V ≤ (((p n).comp (f n)).image U).leak V := by
     apply Legal.ascend (f := fun i => (((p i).comp (f i)).image U).leak V) (by legal) hn

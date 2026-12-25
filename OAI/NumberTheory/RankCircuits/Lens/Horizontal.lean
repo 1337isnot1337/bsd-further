@@ -100,7 +100,7 @@ theorem hl_slope_lower (p : P.On s.a s.b) (hs : s.InRange G) (h : U ≤ V) :
   apply mul_le_mul_of_nonneg_left _ (s.hrate_nonneg G)
   rcases le_total (l i) (s.a/s.b) with hi | hi
   · rw [p.of_ge (Slot.fcut_of_le s.lt.le le_rfl hi)]
-    rw [Hom.id_image,Hom.id_image]
+    rw [Hom.id_image, Hom.id_image]
     cash [Obj.Sub.dim_mono h, fraction_bounds (s.a/s.b) i]
   · rw [fraction_zero hi,zero_mul]
     exact sub_nonneg.mpr (Obj.Sub.dim_mono (Hom.image_mono _ h))

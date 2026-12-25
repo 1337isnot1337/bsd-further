@@ -91,7 +91,7 @@ theorem Maps.leak_range {P : Portal X X'} {Q : Portal X Y'} {g}
   have er : g.range = P.send Q.lattice := by
     have e := hg.send_image hp.injective (Q.cross ⊤) inf_le_right
     rw [Q.send_cross,Q.send_top hq.surjective] at e
-    simpa [cross,Hom.id_image] using e.symm
+    simpa [cross, Hom.id_image] using e.symm
   have hker : P.i.image P.j.ker ≤ Q.lattice := by
     rw [hp.image_ker]
     exact (P.lattice.roll_le_rollIm B).trans hq.suffix_le

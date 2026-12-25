@@ -32,11 +32,11 @@ private theorem cut (X Y : V.Sub) (c : G.R) (hc : 0 < c) (big : 1 ≼ₐ[G.res t
       ≤ₐ[G.res t.r.v] a.d (X ⊓ Y) + a.d (X ⊔ Y) + c * ((a.cap - a.d X)+(a.cap - a.d Y)) := by
   have fee := ((a.arrow_id.spec (t.only hp)).barRed_loss hl hu X Y).trans
     (a.refund_le _ _ _ _ hp)
-  rw [Hom.bar_id,Hom.id_image,Hom.id_image] at fee
+  rw [Hom.bar_id, Hom.id_image, Hom.id_image] at fee
   have : 0 ≤ (a.cap - a.d X)+(a.cap - a.d Y) := by cash [a.d_le_cap X,a.d_le_cap Y]
   by_cases m : t.r.Mod (a.d X) ∧ t.r.Mod (a.d Y)
   · have i := a.arrow_id.grade_rebate X Y m.1 m.2
-    simp only [Hom.stop,Hom.pass,Hom.id_image,Hom.id_preimage] at i
+    simp only [Hom.stop, Hom.pass, Hom.id_image, Hom.id_preimage] at i
     have j := mul_nonneg hc.le this
     rtrop only [j,i,fee,this,hc,t.gaps]
   · have x := a.d_le_cap X

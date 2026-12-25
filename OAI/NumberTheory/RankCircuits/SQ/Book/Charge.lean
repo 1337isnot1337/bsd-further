@@ -150,14 +150,14 @@ theorem pay_sort (h : b.Support S M) (le : M ≤ N) (tilt : c ≤ e)
   rw [← Hom.id_stop,← Hom.id_pass]
   refine grade (n := sns) (m := sns) _ _ h (h.mono le) tilt ?_
     ((k.sky.arrow_id).budget (by trop)) p q
-  exact fun i _ => ⟨_,Carries.id _ (k.scope _), by rw [Port.identity,Hom.id_image]; exact le i⟩
+  exact fun i _ => ⟨_, Carries.id _ (k.scope _), by rw [Port.identity, Hom.id_image]; exact le i⟩
 
 theorem eval_grade (h : b.Support S M) (c)
     {U} (u : z.r.Mod ((z.sec k.W.v).d U)) {P} (p : z.r.Mod (k.sky.d P)) :
     (b.income M c U + b.pay M c P).val ≤ₐ[k.J.v]
       (b.income M c ((z.ev k.B k.W.v).stop U P) + b.pay M c ((z.ev k.B k.W.v).pass U P)).val :=
   grade (n := fun i => k.lensEye (b.s i) k.W.v) (m := fun i => k.scope (b.s i)) U P h h le_rfl
-    (fun _ _ => ⟨_,k.carries_scope _ k.exp_width, by rw [Port.identity,Hom.id_image]⟩)
+    (fun _ _ => ⟨_, k.carries_scope _ k.exp_width, by rw [Port.identity, Hom.id_image]⟩)
     ((z.slot_ev k.size_B k.exp_width (by change z.u.Mod k.len; trop)
       (by change _ ≤ₐ[z.u.v] k.len; trop)).coarsen (by trop)) u p
 

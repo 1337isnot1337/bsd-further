@@ -82,7 +82,7 @@ theorem tight {x y} (c : s.Cell x y) :
     rw [h.base.left,h.base.right]
     abel
   have i := dim_image_add_le (a+b) d (u s)
-  rw [e,Hom.id_image, h.dim (.refl _), ← s.muOn_full,
+  rw [e, Hom.id_image, h.dim (.refl _), ← s.muOn_full,
     ← h.plus s.a y s.b, ← h.plus s.a x y] at i
   linarith [dim_image_add_le a b (u s), h.bound c,
     h.bound ⟨le_rfl,c.1,c.2.1.trans c.2.2⟩, h.bound ⟨c.1.trans c.2.1,c.2.2,le_rfl⟩]
@@ -91,7 +91,7 @@ theorem stable (x) : (p s x).image (u s) ≤ u s := by
   rcases le_total x s.a with i|i
   · rw [h.base.of_le i,Hom.image_le]; intro _ z _; simp
   rcases le_total s.b x with j|j
-  · rw [h.base.of_ge j,Hom.id_image]
+  · rw [h.base.of_ge j, Hom.id_image]
   have w := h.tight ⟨le_rfl,i,j⟩
   rw [h.base.slice_left] at w
   rw [← Sub.leak_eq_zero,(h.base.proj x).leak, ← h.base.right,← RadialView.slice,

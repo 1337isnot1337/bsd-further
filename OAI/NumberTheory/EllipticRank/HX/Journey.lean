@@ -52,7 +52,7 @@ theorem advance_in {k : ℕˢ} (hk : k ≤ n)
     (hU : Legal U := by legal) :
     (advance n hn f hf k).image (U 0) ≤ U k := by
   let A i := (advance n hn f hf i).image (U 0)
-  have z : A 0 = U 0 := by simp [A,id_image]
+  have z : A 0 = U 0 := by simp [A, id_image]
   have m : G.Mod k := by
     have e : 0 ≤ (k:ℝˢ) ∧ (k:ℝˢ) ≤ n := by standardize with hk; norm_cast; omega
     trop only [e,hn]
@@ -72,7 +72,7 @@ theorem advance_short (p : G.R)
     (hU : Legal U := by legal) :
     (U n).dim - ((advance n hn f hf n).image (U 0)).dim ≤ G.res n * p := by
   let A i := (advance n hn f hf i).image (U 0)
-  have z : A 0 = U 0 := by simp [A,id_image]
+  have z : A 0 = U 0 := by simp [A, id_image]
   calc
     _ ≤ (U n).leak (A n) :=
       sub_le_iff_le_add'.mpr (Sub.dim_le_add_leak _ _)
@@ -94,7 +94,7 @@ theorem advance_null (p : G.R)
     (hU : Legal U := by legal) :
     (U 0 ⊓ (advance n hn f hf n).ker).dim ≤ G.res n * p := by
   let A i := (advance n hn f hf i).image (U 0)
-  have z : A 0 = U 0 := by simp [A,id_image]
+  have z : A 0 = U 0 := by simp [A, id_image]
   have cost : -(A n).dim ≤ -(A 0).dim + G.res n * p := by
     apply Legal.pay_steps (f := fun i => -(A i).dim) (by unfold A; legal) hn
     intro i hi

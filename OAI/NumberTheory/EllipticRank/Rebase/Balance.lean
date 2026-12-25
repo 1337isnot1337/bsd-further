@@ -146,7 +146,7 @@ theorem arc (hx : z.Slim x) (ha : 0 < a) (b) :
     intro _ _ _
     simp
   rcases le_total (a*p.num) b with cb|bc
-  · rw [f.of_ge cb,Hom.id_image]
+  · rw [f.of_ge cb, Hom.id_image]
   have r : SliceOK p a b := ⟨ha,ab,bc⟩
   rw [← Sub.leak_eq_zero,(f.proj b).leak, ← f.right,
     ← RadialView.slice,z.arc_step hp w ha ab bc le_rfl,

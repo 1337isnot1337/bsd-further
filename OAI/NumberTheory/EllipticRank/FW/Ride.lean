@@ -72,13 +72,13 @@ theorem sends_all (s : Scene p) (i) :
     (a.edge s i).image (a.store s) ≤ a.store (s.push i 1) := by
   by_cases h : s.Pending i
   · exact a.sends s i h
-  · rw [s.push_fixed i _ h,a.fixed _ _ h,Hom.id_image]
+  · rw [s.push_fixed i _ h, a.fixed _ _ h, Hom.id_image]
 
 theorem short_all (s : Scene p) (i) :
     (a.store (s.push i 1)).dim - ((a.edge s i).image (a.store s)).dim ≤ a.signal / a.N ^ 200 := by
   by_cases h : s.Pending i
   · exact a.short s i h
-  · rw [s.push_fixed i _ h,a.fixed _ _ h,Hom.id_image,sub_self]
+  · rw [s.push_fixed i _ h, a.fixed _ _ h, Hom.id_image, sub_self]
     trop only [a.size,a.signal_pos]
 
 theorem square_all (s : Scene p) (i j) (ne : i ≠ j) :

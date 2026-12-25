@@ -90,7 +90,7 @@ theorem heat_zero (U : (z.Vy x p).Sub) {a} (ha : 0 < a) : z.heat p x U a a = 0 :
 theorem heat_compl (U : (z.Vy x p).Sub) {a b} (r : SliceOK p a b) :
     U.dim ≤ z.heat p x U a b + z.heat p x U b (a*p.num) := by
   apply le_trans _ (z.heat_add hp hx U (SliceOK.shell p r.1) r.2.1 r.2.2)
-  rw [heat,(z.arc_on hp hx r.1).right,Hom.id_image]
+  rw [heat, (z.arc_on hp hx r.1).right, Hom.id_image]
 
 end Plates
 

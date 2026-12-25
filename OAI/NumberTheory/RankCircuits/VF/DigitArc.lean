@@ -98,7 +98,7 @@ theorem cut_reel (rx : Regular x) (sy : Sized y) (e : x ≤ₐ[z.main.sharp.v] y
     seen i.r ((z.main.cut p y x).image (o.reel p y u)) ≡ₐ[gS]
       seen i.r (o.reel p x u) := by
   have t := d.spot_upper i rx sy e (.shell p zero_lt_one) u
-  rw [i.arc_full rx zero_lt_one,Hom.id_image,SliceOK.share_shell p zero_lt_one,mul_one] at t
+  rw [i.arc_full rx zero_lt_one, Hom.id_image, SliceOK.share_shell p zero_lt_one, mul_one] at t
   exact (Seen.close (d.cut_ge i rx.sized sy e u) (t.trans (d.reel_mass i rx u).symm.le)).symm
 
 lemma arc_upper (rx : Regular x) (r : SliceOK p a b) (u) :
@@ -115,7 +115,7 @@ theorem arc_reel (rx : Regular x) (r : SliceOK p a b) (u) :
       seen i.r (o.reel p x u) := by
   refine Seen.pack ?_ _ _ ?_ (d.arc_upper i rx r u) (d.arc_upper i rx r.compl u)
   · have e := Seen.image_add (z.main.arc p x a b) (z.main.arc p x b (a*p.num)) (o.reel p x u)
-    rwa [← i.arc_add rx (.shell p r.1) r.2.1 r.2.2,i.arc_full rx r.1,Hom.id_image] at e
+    rwa [← i.arc_add rx (.shell p r.1) r.2.1 r.2.2, i.arc_full rx r.1, Hom.id_image] at e
   · rw [← mul_add, (SliceOK.shell p r.1).add r.pos, SliceOK.share_shell p r.1,mul_one]
     exact (d.reel_mass i rx u).symm.le
 
