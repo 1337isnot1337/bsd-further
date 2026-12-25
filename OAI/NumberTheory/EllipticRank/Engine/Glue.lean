@@ -30,18 +30,13 @@ theorem Ready.glue (F : I → Socket s) (l : Legal F)
   have := o.q.small_hFinite I
   obtain ⟨F,rfl⟩ := l.internal
   obtain ⟨k,e⟩ := glue_channels F a
-  obtain ⟨D,v,h⟩ := Valid.covers (opack fun i => Socket.range (F i)) (by
-    intro i
-    rw [opack_apply (by legal)]
-    exact p i)
+  obtain ⟨D, v, h⟩ := Valid.covers (fun i => Socket.range (F i)) p
   refine ⟨k,⟨D,v,?_⟩,e⟩
   intro x m
   obtain ⟨y,rfl⟩ := k.mem_range.mp m
   obtain ⟨i,z,rfl⟩ := channel_surj t.some y
   rw [← k.comp_apply,e]
-  specialize h i
-  rw [opack_apply (by legal)] at h
-  exact h (Socket.mem ..)
+  exact h i (Socket.mem ..)
 
 /-- Distributed silence: if the guards individually live on a board.
 We apply this with all of them on the glued socket. -/
