@@ -81,9 +81,8 @@ theorem slot_red (hs : z.Live s) (hp : z.Has p) (x : ℝˢ)
     (hm : z.Valid (M p)) :
     (z.slot s x M).red p = z.paint s p (M p) := by
   funext U
-  have ident {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (V : X.Sub) : (Hom.id _).image V = V := by
-    ext; simp [hx_mem]
-  simpa only [ident,paint] using (z.spec_from_home hs hp x hm).red_eq (by intro _ _ _; simp) U
+  simpa only [Hom.id_image,paint] using
+    (z.spec_from_home hs hp x hm).red_eq (by intro _ _ _; simp) U
 
 theorem home_spec_ver (hs : z.Live s) (hp : z.Has p)
     {m n : Mode} (hm : z.Valid m) (hn : z.Valid n)

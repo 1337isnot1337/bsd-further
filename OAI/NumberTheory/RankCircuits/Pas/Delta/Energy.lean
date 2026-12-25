@@ -40,10 +40,9 @@ theorem energy_eq (s : f.Surjective) (A B : X.Flag) :
   simp only [Flag.stain_id,leak_shadow,Surjective.cut_push]
 
 theorem energy_id (A B : X.Flag) : (id X).energy A B = A.chordSq B := by
-  have h (u : X.Sub) : (id X).image u = u := by ext; simp [mem_image]
   unfold energy
   pond t u
-  simp only [Flag.stain_id,leak_shadow,h]
+  simp only [Flag.stain_id,leak_shadow,id_image]
 
 theorem energy_zero (A B : X.Flag) : (0 : X ⟶ₕ Y).energy A B = 0 := by
   unfold energy

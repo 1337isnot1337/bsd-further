@@ -12,10 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Square
 
 open NSA Growth HX
 
-theorem image_identity {G : Scale} {kx : Sig G} {C : HX G kx} {X : C.Obj} (U : X.Sub) :
-    (Hom.id X).image U = U := by
-  ext; simp [Hom.mem_image]
-
 namespace Sheets
 variable {plain : Bool} (z : Sheets plain)
 
@@ -155,7 +151,7 @@ theorem ev_eq {s} (hs : z.Live s) (hx : z.Width x) (h : s.mu ≤ₐ[z.sharp.v] x
     (z.ev s x).image (z.restrict U x) = z.restrict U s.mu := by
   apply le_antisymm (u.ev hs hx)
   have i := (z.ev s x).image_mono (u.vx (hs.mu.pass hx h))
-  rwa [← Hom.image_comp, z.ev_large hs hx h, image_identity] at i
+  rwa [← Hom.image_comp, z.ev_large hs hx h, Hom.id_image] at i
 
 end Sync
 

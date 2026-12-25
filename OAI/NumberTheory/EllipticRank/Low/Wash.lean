@@ -56,8 +56,6 @@ theorem dye_arrow (p) (U : Film b.cold a) (f : b.reel.sig.Arr a c) (V : Film b.c
 
 theorem dye_incl (p) {U V : Film b.cold a} (k : U.montage ⊆[b.t.zoom ⊤] V.montage) :
     (b.dye p U).montage ⊆[b.t.zoom ⊤] (b.dye p V).montage := by
-  have img {h : Hall b.reel} (Z : (h.box a).Sub) : (Hom.id _).image Z = Z := by
-    ext; simp [hx_mem]
-  simpa [img] using b.dye_arrow p U (Knobs.id a) V (by simpa [img])
+  simpa [Hom.id_image] using b.dye_arrow p U (Knobs.id a) V (by simpa [Hom.id_image])
 
 end Booth

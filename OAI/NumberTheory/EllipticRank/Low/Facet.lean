@@ -67,9 +67,8 @@ theorem maps_symm : h.lit.gate.Maps h.gate h.plate.symm.hom (Hom.id _) := by
 
 theorem test {U : X.Sub} {u : h.obj.Sub} :
     h.gate.Matches U u ↔ h.lit.gate.Matches (h.plate.image U) u :=
-  have e : (Hom.id _).image u = u := Iso.image_refl u
-  ⟨fun g => by simpa only [e] using h.maps_plate.image g,
-   fun g => by simpa only [Iso.symm_image_image,e] using h.maps_symm.image g⟩
+  ⟨fun g => by simpa only [Hom.id_image] using h.maps_plate.image g,
+   fun g => by simpa only [Iso.symm_image_image,Hom.id_image] using h.maps_symm.image g⟩
 
 theorem roll {U : X.Sub} {u : h.obj.Sub} (e : h.gate.Matches U u)
     {T t} (k : b.t.Fix T t) : h.gate.Matches (U.roll T) (u.roll t) := by

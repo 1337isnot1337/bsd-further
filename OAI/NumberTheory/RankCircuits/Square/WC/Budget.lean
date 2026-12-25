@@ -63,8 +63,7 @@ theorem Budget.push_inj (h : a.Budget σ b f c) (hi : f.Injective) (U : X.Sub) :
 theorem Budget.change {b : W.Bundle X Y'}
     (h : a.Budget σ b (Hom.id _) c) (U : X.Sub) :
     a.d U ≤ₐ[σ.v] b.d U + c := by
-  have e : (Hom.id _).image U = U := by ext; simp [hx_mem]
-  simpa only [e] using h.push_inj (by intro _ _ _; simp) U
+  simpa only [Hom.id_image] using h.push_inj (by intro _ _ _; simp) U
 
 theorem Budget.pair {g : X ⟶ₕ Z} (h : a.Budget σ b f c) (k : a.Budget σ d g e) :
     a.Budget σ (b ×ᵥ d) (f.pair g) (c+e) := by

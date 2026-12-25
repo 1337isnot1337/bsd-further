@@ -30,7 +30,7 @@ theorem w_neg_comp (v : Beat c Z) (a : ℤˢ) :
     ((v.w a).image U).dim = U.dim := by
   refine le_antisymm (dim_image_le ..) ?_
   have h := (v.w (-a)).dim_image_le ((v.w a).image U)
-  rwa [← image_comp, w_neg_comp, show (Hom.id Z).image U = U by ext; simp [mem_image]] at h
+  rwa [← image_comp, w_neg_comp, Hom.id_image] at h
 
 theorem Locks.post {u : Beat c X} {v : Beat c Z} {f : X ⟶ₕ Z} (h : u.Locks v f) (a : ℤˢ) :
     u.Locks v ((v.w a).comp f) := by

@@ -22,9 +22,6 @@ theorem splice_dim (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) :
   rw [Obj.Sub.leak_eq,Obj.Sub.leak] at e
   linarith
 
-theorem id_preimage (U : X.Sub) : (id X).preimage U = U := by ext; simp
-theorem id_image (U : X.Sub) : (id X).image U = U := by ext; simp [hx_mem]
-
 end Hom
 namespace Obj.Sub
 variable {X : C.Obj} (U V : X.Sub) (I : NSA.Obj.{0}) [G.Small I]

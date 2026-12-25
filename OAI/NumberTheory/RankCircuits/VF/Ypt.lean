@@ -35,9 +35,7 @@ theorem criticalCut (hs : s.Good pin) (hw : Wide s.mu) (u) :
      ((o.Y s).cut u).leak ((o.K s.mu).cut u)) / z.main.G.res s.mu =ₐ[z.main.G.res gS.v] 0 := by
   have e := d.ev hs hw.sized u
   rw [z.main.ev_self (by trop)] at e
-  have i : ∀ (a : (z.main.X s).Sub), (Hom.id _).image a = a := by
-    intro a; ext; simp [Hom.mem_image]
-  rw [i] at e
+  rw [Hom.id_image] at e
   have f := e.tiny
   have t : ((o.K s.mu).cut u).leak ((o.Y s).cut u) /
       z.main.G.res s.mu =ₐ[z.main.G.res gS.v] 0 := by rtrop

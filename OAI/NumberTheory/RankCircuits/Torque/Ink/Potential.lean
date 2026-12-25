@@ -72,12 +72,10 @@ private theorem reclip_waived (w : Waives a φ) :
   · intro U V
     obtain ⟨R, hr⟩ := att U
     obtain ⟨S, hs⟩ := att V
-    have i_image (Z : X.Sub) : (Hom.id X).image Z = Z := by ext; simp [Hom.mem_image]
-    have i_pre (Z : X.Sub) : (Hom.id X).preimage Z = Z := by ext; simp
     have g := Graded.grade_mark a.arrow_id R S (afford hr) (afford hs)
     have d := mul_le_mul_of_nonneg_left ((Hom.id X).delta_stop_pass U R V S) t.fast.nonneg
     rw [mul_add, mul_add] at d
-    simp only [Hom.stop, Hom.pass, i_image, i_pre] at g d
+    simp only [Hom.stop, Hom.pass, Hom.id_image, Hom.id_preimage] at g d
     rtrop [w.waive R S, le (U ⊓ V) (R ⊓ S), le (U ⊔ V) (R ⊔ S)]
   · have lip (U V) : f U - f V ≤ t.fast.rate * V.delta U := by
       obtain ⟨R, hr⟩ := att U

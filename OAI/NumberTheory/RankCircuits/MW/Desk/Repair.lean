@@ -31,10 +31,7 @@ def receipt (U V) := A.raw V - D.slope * D.delta U V
 theorem pull {U V} (v : U ≤ V) {P} (best : ∀ Q, A.receipt V Q ≤ A.receipt V P)
     (Q) : A.receipt U Q ≤ₐ[G.res t.h.v] A.receipt U (Q ⊓ P) := by
   have sort := (Hom.id X).delta_stop_pass U Q V P
-  have pre (U) : (Hom.id X).preimage U = U := by ext; simp
-  have im (U) : (Hom.id X).image U = U := by
-    apply eq_of_forall_ge_iff; intro; rw [Hom.image_le,pre]
-  simp only [Hom.stop, Hom.pass, im,pre, inf_of_le_left v, sup_of_le_right v] at sort
+  simp only [Hom.id_stop, Hom.id_pass, inf_of_le_left v, sup_of_le_right v] at sort
   have k :
       D.slope * D.delta U (Q ⊓ P) + D.slope * D.delta V (Q ⊔ P) ≤
         D.slope * D.delta U Q + D.slope * D.delta V P := by

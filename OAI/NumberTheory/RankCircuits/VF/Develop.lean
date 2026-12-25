@@ -10,9 +10,6 @@ namespace OAI.NumberTheory.RankCircuits.VF
 
 open NSA Growth ScaleSeq Square HX HX.Obj Igneous
 
-lemma image_id {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj} (U : X.Sub) :
-    (Hom.id X).image U = U := by ext; simp [Hom.mem_image]
-
 variable {z : Archive} {p : HPrime} {s t : Slot} {x y h : ℝˢ}
 
 abbrev Output.reel (o : Output z) (p : HPrime) (x u : ℝˢ) :=
@@ -63,7 +60,7 @@ theorem vy_le (sx : Sized x) (sy : Sized y) (e : x ≤ₐ[z.main.sharp.v] y) (u)
 theorem cut_ge (sx : Sized x) (sy : Sized y) (e : x ≤ₐ[z.main.sharp.v] y) (u) :
     seen i.r (o.reel p x u) ⊆ₐ[gS] seen i.r ((z.main.cut p y x).image (o.reel p y u)) := by
   have j := Seen.image (z.main.cut p y x) (d.vy_le i sx sy e u)
-  rwa [← Hom.image_comp,z.main.cut_vy i.has (sx.width z) (sy.width z) e,image_id] at j
+  rwa [← Hom.image_comp,z.main.cut_vy i.has (sx.width z) (sy.width z) e,Hom.id_image] at j
 
 end Dawn
 end OAI.NumberTheory.RankCircuits.VF

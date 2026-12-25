@@ -48,7 +48,7 @@ theorem cut_split {x y w} (hx : z.Width x) (hy : z.Width y) (hw : z.Width w)
   have l : x ≤ₐ[z.sharp.v] w := by trop
   have r : y + z.fare p e ≤ₐ[z.sharp.v] w := by trop
   have j := (z.cut p w x).image_mono (u.vy hp (hx.pass hw l))
-  rw [← Hom.image_comp,z.cut_vy hp hx hw l,image_identity] at j
+  rw [← Hom.image_comp,z.cut_vy hp hx hw l,Hom.id_image] at j
   have k : (z.vy p y w (z.powMat p e)).image (z.bind U p y) ≤ z.bind U p w ⊓ (z.cut p w x).ker := by
     apply le_inf (u.vy hp (z.pass_power hy hw r))
     rw [Hom.image_le]
