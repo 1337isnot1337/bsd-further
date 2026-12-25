@@ -102,37 +102,26 @@ lemma cone {P : Measure (Sample ι)}
     (add : ∀ i j, ∃ k, ∀ᵐ ω ∂P, ω k = ω i + ω j)
     (mul : ∀ i (s : ℝ), 0 ≤ s → ∃ j, ∀ᵐ ω ∂P, ω j = s * ω i)
     (X : RV ι) : Centered P X := by
-  obtain ⟨z, hz⟩ := zero
-  -- Each linear combination = difference of two coordinates a.s.
+  obtain ⟨z, _⟩ := zero
+  -- Split each coefficient into its positive and negative parts, then add
+  -- the two groups separately to write the form as a difference of coordinates.
   obtain ⟨i, j, e⟩ : ∃ i j, ∀ᵐ ω ∂P, ω i - ω j = X ω := by
-    induction X using RV.induction with
-    | zero => exact ⟨z, z, Eventually.of_forall (fun ω => by simp)⟩
-    | coord i =>
-      refine ⟨i, z, ?_⟩
-      filter_upwards [hz] with ω h using by simp [h]
-    | add X Y hx hy =>
-      obtain ⟨i, j, h⟩ := hx
-      obtain ⟨k, l, g⟩ := hy
+    refine Submodule.closure_induction
+      (p := fun (f : Sample ι → ℝ) _ => ∃ i j, ∀ᵐ ω ∂P, ω i - ω j = f ω) ?_ ?_ ?_ X.property
+    · exact ⟨z, z, Eventually.of_forall fun ω => sub_self _⟩
+    · rintro _ _ _ _ ⟨i, j, h⟩ ⟨k, l, g⟩
       obtain ⟨a, e⟩ := add i k
       obtain ⟨b, f⟩ := add j l
       refine ⟨a, b, ?_⟩
       filter_upwards [h, g, e, f] with ω h g e f
-      rw [RV.add_eval, ← h, ← g, e, f]
-      ring
-    | smul s X h =>
-      obtain ⟨i, j, h⟩ := h
-      rcases le_total 0 s with hs | hs
-      · obtain ⟨a, e⟩ := mul i _ hs
-        obtain ⟨b, f⟩ := mul j _ hs
-        refine ⟨a, b, ?_⟩
-        filter_upwards [h, e, f] with ω h e f
-        rw [RV.smul_eval, ← h, e, f, mul_sub]
-      · obtain ⟨a, e⟩ := mul i _ (neg_nonneg.mpr hs)
-        obtain ⟨b, f⟩ := mul j _ (neg_nonneg.mpr hs)
-        refine ⟨b, a, ?_⟩
-        filter_upwards [h, e, f] with ω h e f
-        rw [RV.smul_eval, ← h, e, f]
-        ring
+      rw [Pi.add_apply, ← h, ← g, e, f, add_sub_add_comm]
+    · rintro r _ ⟨i, rfl⟩
+      obtain ⟨a, ha⟩ := mul i r⁺ (posPart_nonneg r)
+      obtain ⟨b, hb⟩ := mul i r⁻ (negPart_nonneg r)
+      refine ⟨a, b, ?_⟩
+      filter_upwards [ha, hb] with ω ha hb
+      change ω a - ω b = r * ω i
+      rw [ha, hb, ← sub_mul, posPart_sub_negPart]
   -- Analytic continuation.
   refine ((normal i).sub_of_add (normal j) ?_).congr e
   intro s hs
