@@ -40,20 +40,8 @@ lemma excesses (x y : X) : excess x y ^ 2 + excess y x ^ 2 = dist x y ^ 2 := by
 
 lemma excess_le_of_le (y : X) (h : z ≤ x) :
     excess x y ≤ dist z y := by
-  apply le_of_sq_le_sq _ dist_nonneg
-  have g := (projects_inf y x).sq_le h
-  rw [dist_comm y z, dist_comm y (y ⊓ x)] at g
-  unfold excess
-  linarith [sq_nonneg (dist (y ⊓ x) z)]
-
-lemma excess_le (x y : X) : excess x y ≤ dist x y := excess_le_of_le y le_rfl
-
-lemma excess_of_le (h : y ≤ x) : excess x y = 0 := by rw [excess, inf_eq_left.mpr h, dist_self]
-
-lemma excess_triangle (x y z : X) : excess x z ≤ excess x y + excess y z :=
-  calc
-    _ ≤ dist (z ⊓ (y ⊓ x)) z := excess_le_of_le z (inf_le_right.trans inf_le_right)
-    _ ≤ _ := (dist_triangle _ (z ⊓ y) z).trans (add_le_add (dist_inf_left_le ..) le_rfl)
+  rw [excess, dist_comm, dist_comm z]
+  exact (projects_inf y x).dist_le h
 
 /-- One-sided derivative estimate: test with a translate of the minimizer. -/
 lemma excess_upper (x y : X) (s : ℝ) :
@@ -117,30 +105,17 @@ lemma runaway_le (x y : X) (s : ℝ) : runaway x y ≤ excess (shift x s) y :=
   ciInf_le (f := fun s => excess (shift x s) y)
     ⟨0, forall_mem_range.mpr fun _ => excess_nonneg ..⟩ s
 
-lemma runaway_dist (x y : X) : runaway x y ≤ dist x y := by
-  simpa using (runaway_le x y 0).trans (excess_le ..)
-
-lemma runaway_triangle (x y z : X) : runaway x z ≤ runaway x y + runaway y z := by
-  apply ge_of_tendsto' ((tendsto_runaway x y).add (tendsto_runaway y z))
-  intro s
-  refine (runaway_le x z (s + s)).trans ?_
-  have e := excess_triangle (shift x (s + s)) (shift y s) z
-  rwa [excess_shift_right, shift_shift, add_assoc, add_neg_cancel, add_zero] at e
-
-lemma runaway_of_capped (hx : Capped x) (hy : Capped y) : runaway x y = 0 := by
-  obtain ⟨_, _, h, k⟩ := hx.common hy
-  exact le_antisymm ((runaway_le x y _).trans_eq (excess_of_le (k.le_shift h)))
-    (runaway_nonneg ..)
-
+/-- If `z ≤ shift x b`, then `runaway x y ≤ dist z y`. For tight x and y
+such points z approximate y arbitrarily well. -/
 lemma runaway_of_tight (hx : Tight x) (hy : Tight y) : runaway x y = 0 := by
-  apply le_antisymm _ (runaway_nonneg ..)
-  apply le_of_forall_pos_le_add
-  intro ε he
-  obtain ⟨a, ha, hxa⟩ := Metric.mem_closure_iff.mp hx _ (half_pos he)
-  obtain ⟨b, hb, hyb⟩ := Metric.mem_closure_iff.mp hy _ (half_pos he)
-  rw [dist_comm] at hyb
-  linarith [runaway_triangle x a y, runaway_triangle a b y,
-    runaway_of_capped ha hb, runaway_dist x a, runaway_dist b y]
+  have bound : runaway x y ≤ dist y y := by
+    refine closure_minimal (t := {z | runaway x y ≤ dist z y}) ?_
+      (isClosed_le continuous_const (continuous_id.dist continuous_const))
+      (relative_cap_closure hx hy)
+    rintro z ⟨_, b, _, hz⟩
+    exact (runaway_le x y b).trans (excess_le_of_le y hz)
+  rw [dist_self] at bound
+  exact bound.antisymm (runaway_nonneg ..)
 
 /-- Vanishing runaways give approximation between shifts of `x`; thus tightness of `y`. -/
 lemma tight_of_runaway (hx : Tight x) (hy : runaway x y = 0) (hz : runaway y x = 0) :
