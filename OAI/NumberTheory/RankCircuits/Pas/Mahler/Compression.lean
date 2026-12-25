@@ -15,12 +15,6 @@ public def twistDefect (n : ℕ) (L M : ℤ → R) (t : ℤ) : Matrix (Fin n) (F
 
 namespace Compression
 
-/-- Low columns. -/
-def low (m : ℕ) : Matrix (Fin (2 * m)) (Fin m) ℤ := interpM m (fun i => i - (m : ℤ))
-
-lemma low_snd (i j : Fin m) : low m (sndRow i) j = if i = j then 1 else 0 := by
-  rw [low, interpM_apply, val_sndRow, Nat.cast_add, add_sub_cancel_left, cardPoly_nat]
-
 /-- This weight vanishes on the second half. -/
 def g (m : ℕ) (x : ℤ) := Ring.choose (x - (m : ℤ)) m
 
@@ -31,51 +25,27 @@ lemma g_snd (i : Fin m) : g m (sndRow i) = 0 := by
 lemma g_dvd (i : Fin m) : g m i ∣ denom (2*m) :=
   choose_dvd_denom (.inl (by omega)) (by omega)
 
-/-- High columns. -/
-def high (m : ℕ) : Matrix (Fin (2 * m)) (Fin m) ℤ := of fun i j => if i = fstRow j then g m j else 0
-
-lemma high_fst (i j : Fin m) :
-    high m (fstRow i) j = if i = j then g m j else 0 := by
-  simp [high, fstRow]
-
-lemma high_snd (i j : Fin m) : high m (sndRow i) j = 0 := by
-  simp [high, sndRow, fstRow]
-
-lemma span (m : ℕ) :
-    ∃ S T : Matrix (Fin m) (Fin (2*m)) ℤ,
-      low m * S + high m * T = denom (2*m) • 1 := by
-  let S : Matrix (Fin m) (Fin (2*m)) ℤ :=
-    of (fun i j => (1 : Matrix (Fin (2*m)) _ ℤ) (sndRow i) j)
-  let A := 1 - low m * S
-  have ha (i j) : A (sndRow i) j = 0 := by
-    simp [A, Matrix.mul_apply, low_snd, S]
-  choose q hq using fun i : Fin m => g_dvd i
-  let T := of fun i j => q i * A (fstRow i) j
-  have ht : high m * T = denom (2*m) • A := by
-    ext i j
-    rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]
-    induction i using twinCases with
-    | h₁ i => simp [high_fst, T, ← mul_assoc, ← hq]
-    | h₂ i => simp [high_snd, ha]
-  refine ⟨denom (2*m) • S, T, ?_⟩
-  rw [ht, Matrix.mul_smul, ← smul_add]
-  simp [A]
-
 variable {L M : ℤ → R}
 
-lemma defect_low (hL : IsMahler (m+1) L) (hinv : ∀ x, M x * L x = 1) (t : ℤ) :
-    twistDefect (2*m) L M t * icast R (low m) = 0 := by
-  rw [twistDefect, Matrix.sub_mul, sub_eq_zero, Matrix.mul_assoc, Matrix.mul_assoc]
-  ext i j
-  rw [diagonal_mul, Matrix.mul_apply, Matrix.mul_apply]
-  simp only [diagonal_mul, icast_apply, shiftM_apply]
-  let f (x : ℤ) : R := cardPoly j (x - (m : ℤ))
-  have hf : IsMahler m f := ((isMahler_cardPoly j).shift (-(m:ℤ))).cast R
-  have hLf : IsMahler (2*m) (fun x => L x * f x) := (hL.mul hf).mono (by omega)
-  change M (i+t) * (∑ k : Fin (2*m), (cardPoly k (i+t) : R) * (L k * f k))
-    = ∑ k : Fin (2*m), (cardPoly k (i+t) : R) * f k
-  rw [hLf.interp_mul, (hf.mono (show m ≤ 2*m by omega)).interp_mul,
-    ← mul_assoc, hinv, one_mul]
+/-- The defect kills samples of any Mahler polynomial of degree less than `m`. -/
+lemma defect_low (hL : IsMahler (m + 1) L) (hinv : ∀ x, M x * L x = 1)
+    (t : ℤ) (i : Fin (2 * m)) {f : ℤ → R} (hf : IsMahler m f) :
+    ∑ k : Fin (2 * m), twistDefect (2 * m) L M t i k * f k = 0 := by
+  have hLf : IsMahler (2 * m) (fun x => L x * f x) := (hL.mul hf).mono (by omega)
+  simp only [twistDefect, Matrix.sub_apply, mul_diagonal, diagonal_mul, icast_apply,
+    shiftM_apply, sub_mul, mul_assoc, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  rw [hLf.interp_mul, (hf.mono (show m ≤ 2 * m by omega)).interp_mul,
+    ← mul_assoc, hinv, one_mul, sub_self]
+
+/-- Interpolating on the second half expresses its columns in terms of the first. -/
+lemma defect_second (hL : IsMahler (m + 1) L) (hinv : ∀ x, M x * L x = 1)
+    (t : ℤ) (i : Fin (2 * m)) (j : Fin m) :
+    twistDefect (2 * m) L M t i (sndRow j) =
+      -∑ k : Fin m, twistDefect (2 * m) L M t i (fstRow k) * (cardPoly j (k - (m : ℤ)) : R) := by
+  have h := defect_low hL hinv t i (((isMahler_cardPoly j).shift (-(m : ℤ))).cast R)
+  rw [sum_twin] at h
+  simp [val_fstRow, val_sndRow, cardPoly_nat, ← sub_eq_add_neg] at h
+  exact eq_neg_of_add_eq_zero_right h
 
 lemma card_weight (j : Fin m) (y : ℤ) :
     cardPoly (fstRow j) y * g m j = g m y * cardPoly j y := by
@@ -118,15 +88,18 @@ lemma defectCol_high (j : Fin m) (y : ℤ) :
 def scatter (m : ℕ) (t : ℤ) : Matrix (Fin (2 * m)) (Fin m) ℤ :=
   of fun i k => g m (i + t) * cardPoly (sndRow k) (i + t)
 
-lemma defect_high (hM : IsMahler (m+1) M) (hinv : ∀ x, M x * L x = 1) (t : ℤ) :
-    twistDefect (2*m) L M t * icast R (high m) =
-      icast R (scatter m t) * twistDefect m L M m := by
-  ext i j
-  rw [Matrix.mul_apply, Matrix.mul_apply]
-  simp only [icast_apply, high, of_apply, apply_ite ((↑) : ℤ → R), Int.cast_zero,
-    mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  rw [defect_apply, defectCol_high, defectCol_interp hM hinv]
-  simp [Finset.mul_sum, scatter, mul_assoc]
+/-- The weighted first columns are interpolated from the smaller defect. -/
+lemma defect_first (hM : IsMahler (m + 1) M) (hinv : ∀ x, M x * L x = 1)
+    (t : ℤ) (i : Fin (2 * m)) (j : Fin m) :
+    twistDefect (2 * m) L M t i (fstRow j) * (g m j : R) =
+      (icast R (scatter m t) * twistDefect m L M m) i j := by
+  rw [defect_apply, defectCol_high, defectCol_interp hM hinv, Matrix.mul_apply]
+  simp [Finset.mul_sum, scatter, icast_apply, mul_assoc]
+
+/-- Subtract the interpolant through the second half from the first half. -/
+def residualM (m : ℕ) : Matrix (Fin m) (Fin (2 * m)) ℤ := of fun i j =>
+  let k := (twinEquiv m).symm j
+  if k.1 then -cardPoly k.2 (i - (m : ℤ)) else if i = k.2 then 1 else 0
 
 end Compression
 
@@ -141,14 +114,23 @@ public theorem twistDefect_compression (m : ℕ)
         IsMahler (m + 1) L → IsMahler (m + 1) M → (∀ x, M x * L x = 1)
           → denom (2 * m) • twistDefect (2 * m) L M t
             = icast R A * twistDefect m L M m * icast R B := by
-  obtain ⟨S, B, h⟩ := span m
+  choose q hq using fun i : Fin m => g_dvd i
+  let B := of fun i j => q i * residualM m i j
   refine ⟨B, fun t => ⟨scatter m t, ?_⟩⟩
   intro R _ L M hL hM hinv
-  have cast_add (P Q : Matrix (Fin (2 * m)) (Fin (2 * m)) ℤ)
-      : icast R (P + Q) = icast R P + icast R Q := by
-    ext; simp [icast_apply]
-  rw [← Matrix.mul_one (twistDefect (2 * m) L M t), ← Matrix.mul_smul, ← icast_one R, ← icast_zsmul,
-    ← h, cast_add, icast_mul, icast_mul, Matrix.mul_add, ← Matrix.mul_assoc, defect_low hL hinv,
-    Matrix.zero_mul, zero_add, ← Matrix.mul_assoc, defect_high hM hinv]
+  ext i j
+  -- Clear the weight of each first-block column before recovering the second block.
+  have clear (k : Fin m) :
+      (icast R (scatter m t) * twistDefect m L M m) i k * (q k : R) =
+        denom (2 * m) • twistDefect (2 * m) L M t i (fstRow k) := by
+    rw [← defect_first hM hinv, mul_assoc, ← Int.cast_mul, ← hq k, zsmul_eq_mul,
+      (Int.cast_commute _ _).eq]
+  rw [Matrix.smul_apply, Matrix.mul_apply]
+  simp only [B, icast_apply, of_apply, Int.cast_mul, ← mul_assoc, clear]
+  induction j using twinCases with
+  | h₁ j => simp [residualM, fstRow]
+  | h₂ j =>
+    rw [defect_second hL hinv]
+    simp [residualM, sndRow, zsmul_eq_mul, Finset.mul_sum, mul_assoc]
 
 end OAI.NumberTheory.RankCircuits.Pas
