@@ -43,12 +43,8 @@ theorem stretch_shift {L} (h : P.Shift L) : (stretched S P).Shift L := by
     simp
 
 theorem disp_sum (u : S → Λ → ZMod 2) (r : Finset S) :
-    P.X.dispSign P.F (∑ i ∈ r, u i) ≤ ∑ i ∈ r, P.X.dispSign P.F (u i) := by
-  induction r using Finset.induction_on with
-  | empty => simp
-  | @insert i r hi ih =>
-    rw [sum_insert hi, sum_insert hi]
-    exact (P.X.dispSign_add_le ..).trans (add_le_add le_rfl ih)
+    P.X.dispSign P.F (∑ i ∈ r, u i) ≤ ∑ i ∈ r, P.X.dispSign P.F (u i) :=
+  Finset.le_sum_of_subadditive (P.X.dispSign P.F) (by simp) (fun _ _ => P.X.dispSign_add_le ..) _ _
 
 variable [Fintype I] [DecidableEq I] [Fintype S]
 

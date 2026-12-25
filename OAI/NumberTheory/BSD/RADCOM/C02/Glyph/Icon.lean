@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Tablet
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -94,11 +95,8 @@ lemma Holds.sub (hx : S.Holds c x) (hy : S.Holds c y) :
 
 lemma Holds.total {α : Type*} [Fintype α] {x : α → I → W.G.El}
     (h : ∀ j, S.Holds c (x j)) : S.Holds c (fun i => ∑ j, x j i) := by
-  generalize (Finset.univ : Finset α) = t
-  induction t using Finset.induction with
-  | empty => simp only [Finset.sum_empty]; exact Holds.zero
-  | @insert j t hj ih =>
-    simpa [hj] using (h j).add ih
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ (S.Holds c) (fun _ _ => .add) .zero fun j _ => h j
 
 lemma holds_sum {p : J → Code F I n} {e : J × I ≃ L} {u : Code F L n}
     (h : Code.Sum e p u) (x : L → W.G.El) :

@@ -20,14 +20,10 @@ variable {ι : Type*}
 
 private lemma len_act_sum_le (X : Lat V) (s : Finset ι) (f : ι → V.End) :
     len (act (∑ i ∈ s, f i) X) ≤ ∑ i ∈ s, len (act (f i) X) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    refine (len_mono (act_add ..)).trans ?_
-    rw [eq_sub_of_add_eq' (len_val ..)]
-    exact (sub_le_self _ (len_nonneg _)).trans (add_le_add le_rfl ih)
+  refine Finset.le_sum_of_subadditive (fun g => len (act g X)) (by simp) (fun g k => ?_) _ _
+  refine (len_mono (act_add ..)).trans ?_
+  rw [eq_sub_of_add_eq' (len_val ..)]
+  exact sub_le_self _ (len_nonneg _)
 
 variable [Fintype ι] (μ : MatrixUnits ι V.End)
 

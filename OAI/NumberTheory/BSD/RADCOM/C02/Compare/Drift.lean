@@ -87,12 +87,8 @@ lemma Moves.add {f g : ℝ → Pouch D p ξ} (h : Moves f) (h' : Moves g) :
 lemma Moves.sum {I : Type} [Fintype I] {f : I → ℝ → Pouch D p ξ}
     (h : ∀ j, Moves (f j)) :
     Moves (fun t => ∑ j, f j t) := by
-  classical
-  induction Finset.univ (α := I) using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact Moves.zero
-  | insert j _ hj ih =>
-    simp only [Finset.sum_insert hj]
-    exact (h j).add ih
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction _ Moves (fun _ _ => .add) .zero fun j _ => h j
 
 lemma moves_cash {f : ℝ → ℝ} (h : ∀ a b t, f ((1-t)*a+t*b) = (1-t)*f a+t*f b) :
     Moves (fun t => (cash (f t) : Pouch D p ξ)) :=

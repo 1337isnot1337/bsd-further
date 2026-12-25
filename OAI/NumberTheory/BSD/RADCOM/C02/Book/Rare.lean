@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.EN.Tag
 import Mathlib.Logic.Equiv.Fintype
@@ -145,12 +146,8 @@ lemma kick_zero (A B : Reg .single) : kick G A B 0 = 0 :=
 
 public lemma kick_sum (A B : Reg .single) {ι : Type} (s : Finset ι)
     (f : ι → A () → B ()) :
-    kick G A B (∑ i ∈ s, f i) ≤ ∑ i ∈ s, kick G A B (f i) := by
-  induction s using Finset.induction_on with
-  | empty => simp [kick_zero]
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (kick_add ..).trans (add_le_add le_rfl ih)
+    kick G A B (∑ i ∈ s, f i) ≤ ∑ i ∈ s, kick G A B (f i) :=
+  Finset.le_sum_of_subadditive (kick G A B) (kick_zero G A B).le (kick_add G A B) _ _
 
 lemma kick_iso (A B C D : Reg .single) (f : A () → B ()) (g : C () → D ())
     (e : A () ≃ C ()) (p : B () ≃ D ()) (hp : ∀ a b, p (a+b) = p a + p b)
