@@ -25,7 +25,7 @@ lemma low_order {g : Gauge} {f : ZSer} {h n k : ℕ}
     (ps : p.s ⊆ cube (side h)) (hc : ∀ x ∈ p.s, |p.c x| ≤ 2 ^ side h)
     (hf : order f = ↑n)
     (hw : p.Homog v w) (hm : boost h ^ 3 ≤ n) (hk : ∀ x ∈ p.s, x.l ≤ k) :
-    order (p.eval f) < ↑(boost h ^ 3 + k*n : ℕ) := by
+    order (p.eval f) < ↑(boost h ^ 3 + k * n : ℕ) := by
   obtain ⟨x,hx,mn⟩ := Finset.exists_min_image p.s Quad.l p.ne
   let d := x.l
   let q := p.restrict (p.s.filter (fun y => y.l = d)) (Finset.filter_subset ..)
@@ -83,7 +83,7 @@ lemma tentative (fit : g.Fits h) (ha : g.Anchor h) (hf : g.Price v f h) :
   have sub : p.s ⊆ s := st.trans (Finset.filter_subset ..)
   have hw : p.Homog v w := fun y hy => (Finset.mem_filter.mp (st hy)).2
   have le : w ≤ tab h := (term x hx).le
-  refine ⟨w,p,hw,le,sub,fun y hy => hc y (sub hy),?_,?_⟩
+  refine ⟨w, p, hw, le, sub, fun y hy => hc y (sub hy), ?_, ?_⟩
   · have card := (Finset.card_le_card sub).trans (show s.card ≤ 2^h by
       simpa [s,card_cube] using fit.bits)
     refine (Price.sum card (p.term f) (by omega) (fun y hy => ?_)).mono fit.cost.le
@@ -105,7 +105,7 @@ lemma push_cutoff (fit : g.Fits h) (ha : g.Anchor h) (hf : g.Price v f h)
   have e : order f = ↑n := (ENat.natCast_toNat (ne_top_of_lt hn)).symm
   rw [e,ENat.natCast_le_natCast] at hi
   rw [e,ENat.natCast_lt_natCast] at hn
-  obtain ⟨w,p,hw,le,sub,hc,-,low⟩ := tentative fit ha hf
+  obtain ⟨w, p, hw, le, sub, hc, -, low⟩ := tentative fit ha hf
   have lt := Pack.low_order fit ha le sub hc e hw (fit.mult.le.trans hi)
     (fun _ hx => (cube_lt (sub hx)).2.2.2.le)
   exact low.not_gt (lt.trans (ENat.natCast_lt_natCast.mpr

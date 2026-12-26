@@ -100,7 +100,7 @@ private lemma squeeze {s t : ZSer} {D k : ℕ} (hs : Growth s D) (ht : Growth t 
   have near : ‖w - a‖ ≤ exp (-A) := by
     refine tail ht hr.le k hw fun n hn => ?_
     have e : k < n := by
-      rcases lt_trichotomy n k with h|rfl|h
+      rcases lt_trichotomy n k with h | rfl | h
       · exact False.elim (hn (by simp [coeff_castS, (order_eq_nat.mp ho).2 _ h, h.ne]))
       · exact False.elim (hn (by simp [a]))
       exact h
