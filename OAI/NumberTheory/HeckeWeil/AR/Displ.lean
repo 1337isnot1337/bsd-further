@@ -32,13 +32,7 @@ lemma call_convex (x y : X) : ConvexOn ℝ univ (call x y) := by
 
 lemma pricePair (x y : X) :
     PricePair (call x y) (call y x) (rate X) (len y - len x) where
-  rate := rate_nonneg
-  call_nonneg := call_nonneg x y
-  put_nonneg := call_nonneg y x
-  anti_call := antitone_call ..
-  anti_put := antitone_call ..
   parity := call_sub_rev x y
-  cont := call_cont ..
   convex := call_convex ..
   call_tail := tendsto_call_tail ..
   put_tail := tendsto_call_tail ..

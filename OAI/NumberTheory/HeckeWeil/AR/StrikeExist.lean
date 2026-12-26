@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Strike
+import Mathlib.Analysis.Convex.Continuous
 
 /-!
 # Existence of strike law
@@ -120,17 +121,11 @@ lemma of_bounds (h : ∀ s t, s < t → (C s - C t) / (t - s) ∈
 end Tracks
 
 /--
-Sufficient conditions for the existence of a law of mass `R`, first moment `m`,
-with `strike` equal to `C`, and for its reflection equal to `D`.
+A convex call curve and its reflected put determine a law of mass `R` and first moment `m`.
+The zero limits and parity force both prices to be nonnegative and decreasing.
 -/
 structure PricePair (C D : ℝ → ℝ) (R m : ℝ) : Prop where
-  rate : 0 ≤ R
-  call_nonneg : 0 ≤ C
-  put_nonneg : 0 ≤ D
-  anti_call : Antitone C
-  anti_put : Antitone D
   parity (s : ℝ) : C s - D (-s) = m - R * s
-  cont : Continuous C
   convex : ConvexOn ℝ univ C
   call_tail : Tendsto C atTop (𝓝 0)
   put_tail : Tendsto D atTop (𝓝 0)
@@ -149,8 +144,52 @@ variable {C D : ℝ → ℝ} {R m r s t : ℝ}
 
 instance : IsFiniteMeasure (law C R) := by unfold law; infer_instance
 
+/-- A positive secant slope would force the function to grow at infinity. -/
+private lemma antitone_of_tail {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f)
+    (ht : Tendsto f atTop (𝓝 0)) : Antitone f := by
+  intro x y hxy
+  rcases hxy.eq_or_lt with rfl | h
+  · exact le_rfl
+  have step : Tendsto (fun t : ℝ => t - y) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_id
+  have bound : (f y - f x) / (y - x) ≤ 0 := by
+    apply ge_of_tendsto ((ht.sub_const (f y)).div_atTop step)
+    filter_upwards [eventually_gt_atTop y] with t hyt
+    exact hf.slope_mono_adjacent trivial trivial h hyt
+  rwa [div_le_iff₀ (sub_pos.mpr h), zero_mul, sub_nonpos] at bound
+
 variable (h : PricePair C D R m)
 include h
+
+/-- Parity expresses the other price as a reflected call plus an affine function. -/
+lemma put_convex : ConvexOn ℝ univ D := by
+  refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
+  have p (z : ℝ) : D z = C (-z) - (m + R * z) := by
+    have e := h.parity (-z)
+    rw [neg_neg] at e
+    linarith
+  have cv := h.convex.2 (mem_univ (-x)) (mem_univ (-y)) ha hb hab
+  simp only [smul_eq_mul] at cv ⊢
+  rw [p, p x, p y, show -(a * x + b * y) = a * -x + b * -y by ring]
+  linear_combination cv + m * hab
+
+lemma anti_call : Antitone C := antitone_of_tail h.convex h.call_tail
+
+lemma anti_put : Antitone D := antitone_of_tail h.put_convex h.put_tail
+
+/-- The drop in the call and the rise in the reflected put add up to the rate. -/
+lemma rate : 0 ≤ R := by
+  have h01 : (0 : ℝ) ≤ 1 := zero_le_one
+  linarith [h.anti_call h01, h.anti_put (neg_le_neg h01), h.parity 0, h.parity 1]
+
+lemma call_nonneg : 0 ≤ C :=
+  fun s => le_of_tendsto h.call_tail ((eventually_ge_atTop s).mono fun _ hs => h.anti_call hs)
+
+lemma put_nonneg : 0 ≤ D :=
+  fun s => le_of_tendsto h.put_tail ((eventually_ge_atTop s).mono fun _ hs => h.anti_put hs)
+
+lemma cont : Continuous C :=
+  continuousOn_univ.mp (h.convex.continuousOn isOpen_univ)
 
 lemma quant_min (hr : r ∈ Ioo 0 R) :
     ∀ y, C (quant C r) + r * quant C r ≤ C y + r * y := by
