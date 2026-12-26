@@ -111,55 +111,45 @@ variable
   {t : Z → ℝ} {T : R × X × Z → K} {B : ℝ} (mob : Mobile C t T (2 * B))
 
 include na hV hs mob in
-lemma cross_center (p q : Site) :
-    bill P V s t p q B (cross T) ≤ bill P V s t p q B (start T) := by
+/-- The source column chooses the sign of the central tariff. In either direction
+the swap block goes from a column offset of `+B` to a row offset of `-B`. -/
+private lemma center_step (p q : Site) (d : Bool) :
+    bill P V s t p q (half B d) (if d then turn T else cross T) ≤
+      bill P V s t p q (half B d) (if d then cross T else start T) := by
   let := Fintype.ofFinite R
   let := Fintype.ofFinite Z
   obtain ⟨M,h,e⟩ := center_swap mob
-  let A : Matrix (Center R Z) (Center R Z) K := Matrix.of fun
-    | (true,v), (false,w) => M v w
-    | i, j => if i = j then 1 else 0
-  refine free P na ((far_sep p q).prod hV) (snd_fee hs _) 0 (central t B)
-    (T := start T) (U := cross T) A ?_ ?_
-  · rintro ⟨_ | _, v⟩ ⟨_ | _, w⟩ <;> simp [A]
-    · split
-      · subst v; simp
-      · simp
-    · refine (add_le_add (h v w) le_rfl).trans ?_
+  let A : Matrix (Center R Z) (Center R Z) K := Matrix.of fun (a,v) (b,w) =>
+    if a ≠ d ∧ b = d then M v w
+    else if (a,v) = (b,w) then (if d && !a then -1 else 1) else 0
+  refine free P na ((far_sep p q).prod hV) (snd_fee hs _) 0 (central t (half B d))
+    (T := if d then cross T else start T) (U := if d then turn T else cross T) A ?_ ?_
+  · rintro ⟨a,v⟩ ⟨b,w⟩
+    simp only [A, Matrix.of_apply]
+    split
+    · rename_i hswap
+      refine (add_le_add (h v w) le_rfl).trans ?_
       rw [← WithBot.coe_add]
-      exact le_of_eq (congrArg _ (by simp [central, half]; ring))
+      exact le_of_eq (congrArg _ (by
+        cases d <;> cases a <;> cases b <;> simp [central, half] at hswap ⊢ <;> ring))
     · split
-      · subst v; simp
+      · rename_i hdiag
+        cases hdiag
+        split <;> simp [scalar_sign]
       · simp
   · rintro ⟨⟨a,i,j⟩,x⟩ ⟨b,v⟩
     rw [mv_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    cases a <;> cases b <;> simp [A, cross, start, e]
+    cases d <;> cases a <;> cases b <;> simp [A, turn, cross, start, e]
+
+include na hV hs mob in
+lemma cross_center (p q : Site) :
+    bill P V s t p q B (cross T) ≤ bill P V s t p q B (start T) :=
+  center_step P na hV hs mob p q false
 
 include na hV hs mob in
 lemma turn_center (p q : Site) :
-    bill P V s t p q (-B) (turn T) ≤ bill P V s t p q (-B) (cross T) := by
-  let := Fintype.ofFinite R
-  let := Fintype.ofFinite Z
-  obtain ⟨M,h,e⟩ := center_swap mob
-  let A : Matrix (Center R Z) (Center R Z) K := Matrix.of fun
-    | (false,v), (false,w) => if v = w then -1 else 0
-    | (false,v), (true,w) => M v w
-    | i, j => if i = j then 1 else 0
-  refine free P na ((far_sep p q).prod hV) (snd_fee hs _) 0 (central t (-B))
-    (T := cross T) (U := turn T) A ?_ ?_
-  · rintro ⟨_ | _, v⟩ ⟨_ | _, w⟩ <;> simp [A]
-    · split
-      · subst v; simp [scalar_sign]
-      · simp
-    · refine (add_le_add (h v w) le_rfl).trans ?_
-      rw [← WithBot.coe_add]
-      exact le_of_eq (congrArg _ (by simp [central, half]; ring))
-    · split
-      · subst v; simp
-      · simp
-  · rintro ⟨⟨a,i,j⟩,x⟩ ⟨b,v⟩
-    rw [mv_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    cases a <;> cases b <;> simp [A, turn, cross, e]
+    bill P V s t p q (-B) (turn T) ≤ bill P V s t p q (-B) (cross T) :=
+  center_step P na hV hs mob p q true
 
 lemma rotate (s : X → ℝ) (t : Z → ℝ) (p : Site) (u : ℝ) (W : All R X Z → K) :
     bill P V s t p p u W =
