@@ -143,6 +143,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, e3d4f830 | 13,462 | 1,806,826 | 69,401,653 | 282,142 (13.51%) |
 | Main, 1541ead8 | 13,406 | 1,801,963 | 69,229,432 | 287,005 (13.74%) |
 | Main, ed1c6ebc | 13,339 | 1,776,925 | 68,374,721 | 312,043 (14.94%) |
+| Main, 7093d27c | 13,336 | 1,776,053 | 68,350,411 | 312,915 (14.98%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -752,6 +753,68 @@ Kian Stelovsky, with help from OpenAI Codex, [tightened the finite prediction bo
 
 k-irona [combined eight rules for the positivity tactic](https://github.com/1337isnot1337/bsd-further/pull/790). The extension checks the real type and order instances once, then applies the existing lemma for the requested quantity. The band width, both frequency endpoints, their difference and the average frequency are strictly positive. A box may have zero thickness, so the tactic gives nonnegativity for thickness, mass and volume. For example, the upper depth bound uses the nonnegative thickness together with the strictly positive upper frequency.
 
+### Pull requests 791–801, 803, 805–818 and 820–823
+
+k-irona [removed the second draw from the proof of fresh quotes](https://github.com/1337isnot1337/bsd-further/pull/791). The supplied draw already reads the requested labels. On each primitive slot, offering a block and then masking it gives the same exact test as supplying it directly. Pairing with the unchanged background preserves the price. The argument still needs a fitting context and a fresh supply disjoint from the trace. This removes the remaining use of the masking helpers in `IPC.Mask`.
+
+k-irona [used the twist from the lift bill directly](https://github.com/1337isnot1337/bsd-further/pull/792). The twisted flight preserves both bounds, so the same induced map works in the shadow argument and the square of projections. Injectivity identifies the two lifts. This removes the three intermediate lemmas in `Rebase.Tide`.
+
+Theo7c and Claude Opus 5.6 [compared slope laws directly](https://github.com/1337isnot1337/bsd-further/pull/793). Integrating the tail between two strikes gives the difference in call prices, including for laws of unequal mass. A uniform bound on call prices with linear growth controls the convolution, using the mass of the other factor and its integral of the absolute distance from the strike. This removes the detour through quantiles.
+
+Theo7c and Claude Opus 5.6 [replaced the five-by-five determinant in the quaternionic Casimir proof](https://github.com/1337isnot1337/bsd-further/pull/794). A four-edge Plücker identity works over a commutative ring without cancelling 12. Orthogonality removes the paired terms. The four-step trace supplies the two remaining loop moments. The Casimir theorem now uses the standard quaternion basis, as its callers already did. The frame itself remains generic.
+
+Theo7c and Claude Opus 5.6 [constructed the two endpoints of a chord from a matrix and its inverse](https://github.com/1337isnot1337/bsd-further/pull/795). In an adapted frame, each leading direction mixes with a separate spare direction. The endpoints then have the same prescribed leading block and their midpoint is the identity. Returning to the original frame gives the desired midpoint, provided the prescribed block dominates the original leading block.
+
+Theo7c and Claude Opus 5.6 [read the action and entry bounds of a Berth lift from its block form](https://github.com/1337isnot1337/bsd-further/pull/796). The vector has zero entries on the complementary block. For the bounds, the only extra diagonal values to consider are one and the exponential of the fee.
+
+Theo7c and Claude Opus 5.6 [tested positive definiteness by congruence with the triangular LDL factor](https://github.com/1337isnot1337/bsd-further/pull/797). Its determinant is one, so it has full rank. The remaining condition is positivity of the diagonal pivots. This also handles singular nonnegative inputs.
+
+Theo7c and Claude Opus 5.6 [shared a mean value argument between two tail estimates](https://github.com/1337isnot1337/bsd-further/pull/798). Subtracting a linear function at the maximal legal slope gives the weighted squared-tail bound and the comparison of trails at zero. Taking both weights equal to one gives the assembly error bound.
+
+Theo7c and Claude Opus 5.6 [composed existing emissions](https://github.com/1337isnot1337/bsd-further/pull/799) to bound the quotient from above and the kernel from below. In each direction, projecting after the corresponding inclusion gives the identity. This saves two separate limiting arguments.
+
+trentmeta [proved the dyadic parameter identities once](https://github.com/1337isnot1337/bsd-further/pull/800). Specializing the power, real-cast and positivity formulas gives the facts for `D`, `d` and `W` with the original exponents.
+
+trentmeta [proved in `Chip.Book` that mapping a book maps its set of pairs](https://github.com/1337isnot1337/bsd-further/pull/801). The same lemma now applies to the pricing and transport arguments that previously used three local copies.
+
+OpenAI Codex and Cinna Davis [removed three assumptions from the Gaussian lift](https://github.com/1337isnot1337/bsd-further/pull/803). After [the displacement proof changed](https://github.com/1337isnot1337/bsd-further/pull/748), whitening no longer used recognition, cuts or scoring. The relay, tower, trimming and landing arguments can all use the smaller set of assumptions. The Join comparison checks the three former inputs in order at the Gaussian lift. Casting still uses all three.
+
+k-irona [bounded matrix transport along one translated path](https://github.com/1337isnot1337/bsd-further/pull/805). Summing the edge errors over the translates gives a path whose endpoint values are close. Lipschitz bounds then control the two corrections back to the original endpoints. Choosing the mesh directly from the interval and error margins removes a separate continuity argument.
+
+k-irona [rotated the three coordinates of a graph cylinder](https://github.com/1337isnot1337/bsd-further/pull/806) using a block swap and reassociation. The projection gives the composite graph in reverse order. A binary swap restores the usual order and preserves the degree. All nine implementations of the chart laws can now omit the separate rule for exchanging the last two coordinates.
+
+k-irona [separated the two finite suprema in a Minkowski sum](https://github.com/1337isnot1337/bsd-further/pull/807). Projection is additive, so each summand can be moved outside the supremum over the other set. This proves additivity of the support function without choosing maximizing points.
+
+k-irona [used one quotient decomposition for the dyadic chart](https://github.com/1337isnot1337/bsd-further/pull/808). The same equivalence counts the four cosets and gives the translation on each copy. In the chart construction, injectivity and the known cardinalities already give surjectivity.
+
+Mack Ianni [combined sign restrictions on proportional polynomials in `lcash`](https://github.com/1337isnot1337/bsd-further/pull/809). Reversing signs for negative multiples puts the restrictions on the same polynomial. Their intersection either rules out simultaneous failure or gives the original sign witnesses. The two logarithm bounds now share the same split at equality.
+
+Mack Ianni [evaluated packed monomials directly in the field](https://github.com/1337isnot1337/bsd-further/pull/810). Equal packed exponents and the bound on carries identify matching digits. When the product is a unit, each factor is a unit and the matching powers cancel. The upper bound handles zero separately, so the decoder no longer has to replace zero coordinates with units.
+
+Mack Ianni [restricted surface sections directly to a path](https://github.com/1337isnot1337/bsd-further/pull/811). Membership of each path point determines the map into the selected set. Six individual theorems replace two records of section laws. Interchanging the two finite sums proves the projection claim without a separate induction.
+
+Mack Ianni [derived the height and horizontal increment of a Burke cell together](https://github.com/1337isnot1337/bsd-further/pull/812). One variance estimate now controls the upper deviation at the exit and the lower deviation of the rain input.
+
+k-irona [used the nonvanishing Gram product of a nonzero quaternionic row](https://github.com/1337isnot1337/bsd-further/pull/813) to construct its pseudoinverse. This removes a separate sum of squares argument. In the induction, orthogonality cancels the projection term when the residual is expanded.
+
+k-irona [grouped window coordinates by a linear equivalence](https://github.com/1337isnot1337/bsd-further/pull/814). Pulling back a product submodule transfers the window property. The concrete quotient construction uses the standard formula for the inverse image of a sum under a surjective linear map.
+
+trentmeta [proved that a stable cut preserves a flow on both the subobject and the quotient](https://github.com/1337isnot1337/bsd-further/pull/815). The two restrictions share one proof of the flow laws. Each supplies the laws of its induced maps, and stability gives the equality needed for sharpness.
+
+Mack Ianni [clipped velocities to a bounded mesh](https://github.com/1337isnot1337/bsd-further/pull/816). Outside the interval the error grows at most linearly with the distance to it. Accuracy and lag now share a squared tail estimate, removing the fourth moment and its series argument.
+
+Mack Ianni [subtracted half the diagonal error on each side of the averaged cocycle](https://github.com/1337isnot1337/bsd-further/pull/817). The two corrections at the middle index add up to the full error there. This lowers the defect bound from 72 to 28 times the square of the starting defect. Equality of the two densities also removes a second rejection penalty. Cinna Davis and OpenAI Codex updated the deprecated conditional lemmas.
+
+Mack Ianni [assembled bounded scripts from lists of operations](https://github.com/1337isnot1337/bsd-further/pull/818). Concatenation adds lengths and multiplies signs. Identity operations fill any remaining time. The worker proof uses the indicator of a valid call and the uniqueness of the winning witnesses to evaluate the sums. Cinna Davis and OpenAI Codex updated the deprecated list lemma.
+
+k-irona [used local uniqueness to rule out a singular point of the Weierstrass cubic](https://github.com/1337isnot1337/bsd-further/pull/820). Vanishing of the derivative of the Weierstrass function and its own derivative would force both to vanish to every order. This contradicts the isolated zeros of the first derivative. Clearing the double pole also gives a local extension of the reciprocal.
+
+k-irona [combined the fourth roots in the Beacon fee estimates](https://github.com/1337isnot1337/bsd-further/pull/821). One polynomial bound on the width now controls both applications. Writing the grid size as a power of two bounds the two logarithms together.
+
+k-irona [derived cut insertion by applying the modular law twice](https://github.com/1337isnot1337/bsd-further/pull/822). Distributivity for the rectangle inside the ambient join gives the intermediate equality. Monotonicity on each real coordinate also gives preservation of the minimum without a case split.
+
+Mack Ianni [derived the left bending identities by swapping the tensor output factors](https://github.com/1337isnot1337/bsd-further/pull/823). The linear equivalences transport image witnesses and induce order isomorphisms that preserve joins. The substitution argument now lifts the identities on tiles to equalities of models.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -768,7 +831,19 @@ k-irona [combined eight rules for the positivity tactic](https://github.com/1337
 
 ## Verification boundary
 
-The sources in the final Lean check matched [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). Across incremental builds we compiled 12,485 modules and reused 854 from the [previous build](https://github.com/1337isnot1337/bsd-further/actions/runs/51444976596). We checked source stamps, public signatures and both public and private object hashes for all 13,339 reachable modules. Lean’s module headers confirmed all 35,596 distinct direct import edges between project modules.
+Lean checked the full statement of `weakBSD` on a trial with the same Git tree as [7093d27c](https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436). It reported only `propext`, `Classical.choice` and `Quot.sound`. Both Join comparisons matched the expanded types and proofs of 52 declarations. One used the actual providers and the other used abstract inputs. The check of the Gaussian lift rejected 13 changes to its inputs.
+
+We rebuilt 1,574 distinct modules in three overlapping passes. The first pass rebuilt 970 modules through the Gaussian lift, before a change notice was added to `Dusk.Round`. The second rebuilt 430 modules, including that file, the changes in pull requests 805–810 and their direct importers. The third rebuilt 237 modules, including all 13 surviving files changed in pull requests 811–815, `Join.Part24` and `WeakBSD`. We checked the hashes of the cached dependencies and reused some indirect callers. This was a focused rebuild.
+
+On the tree through [886c9455](https://github.com/1337isnot1337/bsd-further/commit/886c945526e86e28f79f71030ba91cdef39ec4f9) we checked 1,477 distinct declarations and 95 external examples. The examples include two applications of the chart providers, a graph with three identical frames and a tropical estimate for multiplying by a bounded factor.
+
+A fourth pass on the tree matching [7093d27c](https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436) rebuilt 84 modules. These included every downstream caller of the changes in pull requests 816–818 and 821–823. For the Weierstrass proof in pull request 820, we rebuilt its module and two levels of importers. The four passes covered 1,619 distinct modules. Lean checked another 32 named results, the full weak BSD statement and both Join comparisons.
+
+The latest complete project-wide axiom scan covers [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). We did not run an independent comparison for [7093d27c](https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436).
+
+### Project-wide check at ed1c6ebc
+
+The sources in the project-wide check matched [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). Across incremental builds we compiled 12,485 modules and reused 854 from the [previous build](https://github.com/1337isnot1337/bsd-further/actions/runs/51444976596). We checked source stamps, public signatures and both public and private object hashes for all 13,339 reachable modules. Lean’s module headers confirmed all 35,596 distinct direct import edges between project modules.
 
 Lean checked the statement of `weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`. We checked 1351 declarations by name and scanned all 388,543 safe declaration entries in the project, including 255,388 theorem entries. None used any other axioms. Both Join comparisons matched 52 expanded types and proofs through `ShortRank`, once with the actual inputs and once with abstract inputs. The construction calls `C04.Join.exists_supply` directly. Its inputs pass through `Join.C04.Construction`. No independent comparison has completed for this revision. The last successful comparison covered [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). A later attempt at [1778a6dc](https://github.com/1337isnot1337/bsd-further/commit/1778a6dc09c8359b9d0db03ef43d4fa9cfe6c05c) stopped during the solution export.
 
