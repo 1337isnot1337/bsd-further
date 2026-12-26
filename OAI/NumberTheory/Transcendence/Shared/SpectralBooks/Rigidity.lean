@@ -1,34 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.FDeriv.Norm
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Mathlib.Analysis.Calculus.Rademacher
 public import Mathlib.Analysis.InnerProductSpace.OfNorm
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.Linarith
 
 /-! # Inner product rigidity
 
-Two crossed placements bound pairs of derivatives of the norm. Testing those
-derivatives on the diagonals of a parallelogram gives the parallelogram law.
-See `ShiftedCrossingCost.innerProductSpace`.
+Maximize the ratio in the parallelogram inequality on the plane spanned by the
+two vectors. Moving both endpoints towards their midpoint shortens one diagonal
+and preserves the other. The two possible moves contradict shifted crossing
+unless the optimal ratio is one.
 -/
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
-
-section -- Shorten
-
-/-! # Moving the two crossing centers at smooth unit vectors
-
-The shifted crossing supplies a lower bound on the larger of the two placement costs.
-Testing it on small displacements gives the manuscript's squared dual norm inequality.
--/
-
-noncomputable section
-open Filter Topology
-section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -47,136 +31,149 @@ public def ShiftedCrossingCost (E : Type*) [NormedAddCommGroup E] : Prop :=
               ≤ max (t * ‖x - p‖ + u * ‖y - p‖ + ‖p‖ * Real.sqrt (t ^ 2 + u ^ 2 + δ))
                 (t * ‖x - m‖ + u * ‖-y - m‖ + ‖m‖ * Real.sqrt (t ^ 2 + u ^ 2 - δ))
 
-private theorem exists_positive_direction (L : E →L[ℝ] ℝ) {r : ℝ} (hr : 0 ≤ r) (h : r < ‖L‖)
-    : ∃ z : E, r * ‖z‖ < L z := by
-  obtain ⟨z, hz⟩ := L.exists_mul_lt_of_lt_opNorm hr h
-  rw [Real.norm_eq_abs, lt_abs] at hz
-  exact hz.elim (fun h ↦ ⟨z, h⟩) fun h ↦ ⟨-z, by simpa using h⟩
+/-- The extra cost of moving a center is bounded by the change in squared norm
+of the corresponding endpoint. Both endpoints use the same scale M. -/
+private lemma move (a p : E) (ha : a ≠ 0) {M : ℝ} (hm : ‖a‖ ≤ M) :
+    2 * M * (‖a‖ * ‖‖a‖⁻¹ • a - p‖ - ‖a‖) ≤ ‖a - M • p‖ ^ 2 - ‖a‖ ^ 2 := by
+  have h : M * ‖‖a‖⁻¹ • a - p‖ ≤ (M - ‖a‖) + ‖a - M • p‖ := by
+    rw [← norm_smul_of_nonneg (le_trans (norm_nonneg _) hm), smul_sub,
+      show M • (‖a‖⁻¹ • a) - M • p = (M - ‖a‖) • (‖a‖⁻¹ • a) + (a - M • p) by
+        rw [sub_smul, smul_inv_smul₀ (norm_ne_zero_iff.mpr ha)]; abel]
+    apply (norm_add_le ..).trans
+    rw [norm_smul_of_nonneg (sub_nonneg.mpr hm), norm_smul_of_nonneg (by positivity),
+      inv_mul_cancel₀ (norm_ne_zero_iff.mpr ha), mul_one]
+  nlinarith only [mul_le_mul_of_nonneg_left h (norm_nonneg a), sq_nonneg (‖a - M • p‖ - ‖a‖)]
 
-private theorem eventually_cost_lt
-    {x y z : E} {f g : E →L[ℝ] ℝ} {t u r : ℝ} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
-    (hf : HasFDerivAt (‖·‖) f x) (hg : HasFDerivAt (‖·‖) g y) (hz : r * ‖z‖ < t * f z + u * g z)
-    : ∀ᶠ ε : ℝ in 𝓝[>] 0,
-        t * ‖x - ε • z‖ + u * ‖y - ε • z‖ + ‖ε • z‖ * r < t + u := by
-  let cost (ε : ℝ) := t * ‖x - ε • z‖ + u * ‖y - ε • z‖ + ε * (‖z‖ * r)
-  have dx : HasDerivAt (fun ε : ℝ => ‖x - ε • z‖) (- f z) 0 := by
-    simpa [HasLineDerivAt, sub_eq_add_neg] using hf.hasLineDerivAt (-z)
-  have dy : HasDerivAt (fun ε : ℝ => ‖y - ε • z‖) (- g z) 0 := by
-    simpa [HasLineDerivAt, sub_eq_add_neg] using hg.hasLineDerivAt (-z)
-  have hd : HasDerivAt cost (t * - f z + u * - g z + ‖z‖ * r) 0 := by
-    simpa [cost, Pi.add_def] using
-      ((dx.const_mul t).add (dy.const_mul u)).add ((hasDerivAt_id' (0 : ℝ)).mul_const (‖z‖ * r))
-  have hs :=
-    hd.hasDerivWithinAt (s := Set.Ioi (0 : ℝ))
-      |>.limsup_slope_le' (Set.notMem_Ioi.mpr le_rfl)
-        (show t * - f z + u * - g z + ‖z‖ * r < 0 by linarith)
-  filter_upwards [hs, self_mem_nhdsWithin] with ε hε hpos
-  have hp : 0 < ε := hpos
-  rw [slope_def_field, sub_zero, div_lt_iff₀ hp, zero_mul, sub_lt_zero] at hε
-  simpa [cost, norm_smul, Real.norm_eq_abs, abs_of_pos hp, mul_assoc, hx, hy] using hε
+private def Bound (E : Type*) [NormedAddCommGroup E] (K : ℝ) :=
+  ∀ a b : E, 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) ≤ K * (‖a + b‖ ^ 2 + ‖a - b‖ ^ 2)
 
-/--
-Equation (crossing-dual) at the smooth unit vectors. A failed inequality provides
-a single shift and directions along which both placement costs strictly decrease.
--/
-theorem ShiftedCrossingCost.smooth_dual
-    {x y : E} {f g : E →L[ℝ] ℝ}
-    (cost : ShiftedCrossingCost E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hf : HasFDerivAt (‖·‖) f x)
-    (hg : HasFDerivAt (‖·‖) g y)
-    {t u : ℝ} (ht : 0 < t) (hu : 0 < u)
-    : ‖t • f + u • g‖ ^ 2 + ‖t • f - u • g‖ ^ 2 ≤ 2 * (t ^ 2 + u ^ 2) := by
-  let A := ‖t • f + u • g‖
-  let B := ‖t • f - u • g‖
-  let S := t ^ 2 + u ^ 2
-  have htf : ‖t • f‖ ≤ t := by
-    simpa [norm_smul, Real.norm_eq_abs, abs_of_pos ht] using
-      mul_le_mul_of_nonneg_left (hf.le_of_lipschitz lipschitzWith_one_norm) ht.le
-  have hug : ‖u • g‖ ≤ u := by
-    simpa [norm_smul, Real.norm_eq_abs, abs_of_pos hu] using
-      mul_le_mul_of_nonneg_left (hg.le_of_lipschitz lipschitzWith_one_norm) hu.le
-  have hA : A ≤ t + u := (norm_add_le _ _).trans (add_le_add htf hug)
-  have hB : B ≤ t + u := (norm_sub_le _ _).trans (add_le_add htf hug)
-  have hA₀ : 0 ≤ A := norm_nonneg _
-  have hB₀ : 0 ≤ B := norm_nonneg _
-  have hA₂ : A ^ 2 ≤ 2 * S := by
-    dsimp [S]; nlinarith [sq_le_sq' (by linarith : -(t + u) ≤ A) hA, sq_nonneg (t-u)]
-  have hB₂ : B ^ 2 ≤ 2 * S := by
-    dsimp [S]; nlinarith [sq_le_sq' (by linarith : -(t + u) ≤ B) hB, sq_nonneg (t-u)]
-  change A ^ 2 + B ^ 2 ≤ 2 * S
-  by_contra! hfail
-  let δ := (A ^ 2 - B ^ 2) / 2
-  have hmin : -S < δ := by dsimp [δ]; linarith
-  have hmax : δ < S := by dsimp [δ]; linarith
-  have hplus : Real.sqrt (S + δ) < A :=
-    (Real.sqrt_lt (by linarith) hA₀).mpr (by dsimp [δ]; linarith)
-  have hminus : Real.sqrt (S - δ) < B :=
-    (Real.sqrt_lt (by linarith) hB₀).mpr (by dsimp [δ]; linarith)
-  obtain ⟨p, hp⟩ := exists_positive_direction _ (Real.sqrt_nonneg _) hplus
-  obtain ⟨m, hm⟩ := exists_positive_direction _ (Real.sqrt_nonneg _) hminus
-  have hg' : HasFDerivAt (‖·‖) (-g) (-y) := by
-    simpa using hg.hasFDerivAt_norm_smul_neg (show (-1 : ℝ) < 0 by norm_num)
-  have ep := eventually_cost_lt hx hy hf hg (t := t) (u := u) (z := p) (by simpa using hp)
-  have em :=
-    eventually_cost_lt hx (norm_neg y ▸ hy) hf hg' (t := t) (u := u) (z := m)
-      (by simpa [sub_eq_add_neg] using hm)
-  obtain ⟨ε, h₁, h₂⟩ := (ep.and em).exists
-  exact (not_lt_of_ge (cost x y hx hy t u δ ht hu hmin hmax (ε • p) (ε • m))) (max_lt h₁ h₂)
+/-- At an extremal pair with ratio w² > 1, shrink the sum diagonal by 1/w. -/
+private lemma cheaper {a b : E} (ha : a ≠ 0) (hb : b ≠ 0) (hs : a + b ≠ 0)
+    {w : ℝ} (hw : 1 < w) (h : Bound E (w ^ 2))
+    (eq : 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) = w ^ 2 * (‖a + b‖ ^ 2 + ‖a - b‖ ^ 2)) :
+    ∃ p : E, ‖a‖ * ‖‖a‖⁻¹ • a - p‖ + ‖b‖ * ‖‖b‖⁻¹ • b - p‖ + ‖p‖ * (w * ‖a + b‖)
+      < ‖a‖ + ‖b‖ := by
+  let M := ‖a‖ + ‖b‖
+  have hM : 0 < M := add_pos (norm_pos_iff.mpr ha) (norm_pos_iff.mpr hb)
+  have hw0 : 0 < w := by linarith
+  let c := (w - 1) / (2 * w)
+  have hc : 0 < c := div_pos (by linarith) (by positivity)
+  have ec : 2 * w * c = w - 1 := mul_div_cancel₀ _ (by positivity)
+  let p := (c / M) • (a + b)
+  have ep : M • p = c • (a + b) := by
+    unfold p
+    rw [smul_smul, mul_div_cancel₀ _ hM.ne']
+  have en : M * ‖p‖ = c * ‖a + b‖ := by
+    rw [← norm_smul_of_nonneg hM.le, ep, norm_smul_of_nonneg hc.le]
+  have bd := h (a - M • p) (b - M • p)
+  rw [show a - M • p + (b - M • p) = (1 - 2 * c) • (a + b) by rw [ep]; module,
+    show a - M • p - (b - M • p) = a - b by abel,
+    norm_smul, mul_pow, Real.norm_eq_abs, sq_abs] at bd
+  have ea := move a p ha (M := M) (le_add_of_nonneg_right (norm_nonneg b))
+  have eb := move b p hb (M := M) (le_add_of_nonneg_left (norm_nonneg a))
+  refine ⟨p, lt_of_mul_lt_mul_left ?_ (by positivity : 0 ≤ 4 * M)⟩
+  have gap := mul_pos (sq_pos_of_pos (sub_pos.mpr hw)) (sq_pos_of_pos (norm_pos_iff.mpr hs))
+  -- After scaling by 4M, the saving is at least (w - 1)² times the squared diagonal.
+  linear_combination 2 * ea + 2 * eb + bd - eq + 4 * w * ‖a + b‖ * en +
+    (2 * w * c - w + 1) * ‖a + b‖ ^ 2 * ec + gap
 
-end
+/-- The best constant is attained by homogeneity and compactness. -/
+private lemma extremal [FiniteDimensional ℝ E] {x y : E}
+    (bad : ‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 < 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2)) :
+    ∃ (a b : E) (w : ℝ), 1 < w ∧ Bound E (w ^ 2) ∧
+      2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) = w ^ 2 * (‖a + b‖ ^ 2 + ‖a - b‖ ^ 2) ∧
+      ‖a + b‖ ^ 2 + ‖a - b‖ ^ 2 < 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
+  let D (z : E × E) := ‖z.1 + z.2‖ ^ 2 + ‖z.1 - z.2‖ ^ 2
+  let R (z : E × E) := 2 * (‖z.1‖ ^ 2 + ‖z.2‖ ^ 2) / D z
+  have pos (z : E × E) (hz : z ≠ 0) : 0 < D z := by
+    by_cases h : z.1 - z.2 = 0
+    · have h₀ : z.2 ≠ 0 := fun he => hz (Prod.ext ((sub_eq_zero.mp h).trans he) he)
+      simp [D, sub_eq_zero.mp h, ← two_smul ℝ, norm_smul, h₀]
+    exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (norm_pos_iff.mpr h))
+  have ne (z : E × E) (hz : z ∈ Metric.sphere 0 1) : z ≠ 0 := by
+    rintro rfl
+    simp at hz
+  have hxy : (x, y) ≠ (0 : E × E) := by
+    simp only [Prod.mk_eq_zero, ne_eq]
+    rintro ⟨rfl, rfl⟩
+    simp at bad
+  have sphere (z : E × E) (hz : z ≠ 0) : ‖z‖⁻¹ • z ∈ Metric.sphere 0 1 := by
+    simpa [Metric.mem_sphere] using norm_smul_inv_norm (𝕜 := ℝ) hz
+  have cont : ContinuousOn R (Metric.sphere 0 1) :=
+    ContinuousOn.div (by fun_prop) (by unfold D; fun_prop) fun z hz => (pos z (ne z hz)).ne'
+  obtain ⟨z, hz, hmax⟩ := (isCompact_sphere (0 : E × E) 1).exists_isMaxOn
+    ⟨_, sphere _ hxy⟩ cont
+  have ub (v : E × E) (hv : v ≠ 0) : R v ≤ R z := by
+    have hm := hmax (sphere _ hv)
+    change R _ ≤ R z at hm
+    convert hm using 1
+    simp only [R, D, Prod.smul_fst, Prod.smul_snd, ← smul_add, ← smul_sub,
+      norm_smul, mul_pow]
+    have hi := norm_ne_zero_iff.mpr (inv_ne_zero (norm_ne_zero_iff.mpr hv))
+    rw [← mul_add, ← mul_add, mul_left_comm, mul_div_mul_left _ _ (pow_ne_zero 2 hi)]
+  have hw : 1 < R z := lt_of_lt_of_le ((one_lt_div (pos _ hxy)).mpr bad) (ub _ hxy)
+  refine ⟨z.1, z.2, √(R z), by simpa using Real.sqrt_lt_sqrt (by norm_num) hw, ?_, ?_,
+    (one_lt_div (pos _ (ne _ hz))).mp hw⟩
+  · rw [Real.sq_sqrt (by linarith)]
+    intro a b
+    by_cases hab : (a, b) = (0 : E × E)
+    · obtain ⟨rfl, rfl⟩ := Prod.mk_eq_zero.mp hab; simp
+    exact (div_le_iff₀ (pos _ hab)).mp (ub _ hab)
+  rw [Real.sq_sqrt (by linarith)]
+  exact (div_mul_cancel₀ _ (pos z (ne z hz)).ne').symm
 
-end
+private lemma crossing_bound [FiniteDimensional ℝ E] (cost : ShiftedCrossingCost E) :
+    Bound E 1 := by
+  intro x y
+  rw [one_mul]
+  by_contra! bad
+  obtain ⟨a, b, w, hw, h, eq, strict⟩ := extremal bad
+  have ha : a ≠ 0 := by rintro rfl; simp [two_mul] at strict
+  have hb : b ≠ 0 := by rintro rfl; simp [two_mul] at strict
+  have hp : a + b ≠ 0 := by
+    intro he
+    rw [eq_neg_of_add_eq_zero_left he] at strict
+    simp [← two_smul ℝ, norm_smul, sub_eq_add_neg] at strict
+    linarith
+  have hm : a - b ≠ 0 := by
+    intro he
+    rw [sub_eq_zero.mp he] at strict
+    simp [← two_smul ℝ, norm_smul] at strict
+    linarith
+  -- The second placement is the first with the other endpoint reversed.
+  obtain ⟨p, ep⟩ := cheaper ha hb hp hw h eq
+  obtain ⟨m, em⟩ := cheaper ha (neg_ne_zero.mpr hb) (by rwa [← sub_eq_add_neg]) hw h
+    (by simpa [sub_neg_eq_add, ← sub_eq_add_neg, add_comm] using eq)
+  -- Spend the available squared prices in proportion to the squared diagonals.
+  let δ := (w * ‖a + b‖) ^ 2 - (‖a‖ ^ 2 + ‖b‖ ^ 2)
+  have plus : ‖a‖ ^ 2 + ‖b‖ ^ 2 + δ = (w * ‖a + b‖) ^ 2 := by unfold δ; ring
+  have minus : ‖a‖ ^ 2 + ‖b‖ ^ 2 - δ = (w * ‖a - b‖) ^ 2 := by unfold δ; linear_combination eq
+  have hw₀ : 0 < w := by linarith
+  have pp := sq_pos_of_pos (mul_pos hw₀ (norm_pos_iff.mpr hp))
+  have pm := sq_pos_of_pos (mul_pos hw₀ (norm_pos_iff.mpr hm))
+  have hc := cost _ _ (norm_smul_inv_norm (𝕜 := ℝ) ha) (norm_smul_inv_norm (𝕜 := ℝ) hb)
+    _ _ δ (norm_pos_iff.mpr ha) (norm_pos_iff.mpr hb) (by linarith) (by linarith) p m
+  rw [plus, minus, Real.sqrt_sq (by positivity), Real.sqrt_sq (by positivity)] at hc
+  simp only [norm_neg, smul_neg, ← sub_eq_add_neg] at em
+  exact (not_lt_of_ge hc) (max_lt ep em)
 
-end
-
-section -- Norm
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-/--
-At differentiability points the two derivatives norm their own vectors.
-Testing the dual estimate on the diagonals and using continuity gives the
-lower parallelogram bound everywhere.
--/
-private theorem ShiftedCrossingCost.parallelogram_ge
-    [FiniteDimensional ℝ V] (cost : ShiftedCrossingCost V) (x y : V)
-    : 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2) ≤ ‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 := by
-  have hd := dense_differentiableAt_norm (E := V)
-  refine (hd.prod hd).induction
-    (P := fun z : V × V => 2 * (‖z.1‖ ^ 2 + ‖z.2‖ ^ 2) ≤ ‖z.1 + z.2‖ ^ 2 + ‖z.1 - z.2‖ ^ 2)
-    ?_ (isClosed_le (by fun_prop) (by fun_prop)) (x, y)
-  rintro ⟨a, b⟩ ⟨ha, hb⟩
-  change DifferentiableAt ℝ (‖·‖) a at ha
-  change DifferentiableAt ℝ (‖·‖) b at hb
-  dsimp only
-  refine (eq_or_ne a 0).elim (fun h ↦ by simp [h, two_mul]) fun h ↦ ?_
-  refine (eq_or_ne b 0).elim (fun k ↦ by simp [k, two_mul]) fun k ↦ ?_
-  have normed (z : V) (hz : z ≠ 0) (hd : DifferentiableAt ℝ (‖·‖) z) :=
-    hd.hasFDerivAt.hasFDerivAt_norm_smul_pos (inv_pos.mpr (norm_pos_iff.mpr hz))
-  have dual :=
-    cost.smooth_dual (norm_smul_inv_norm (𝕜 := ℝ) h) (norm_smul_inv_norm (𝕜 := ℝ) k) (normed a h ha)
-      (normed b k hb) (norm_pos_iff.mpr h) (norm_pos_iff.mpr k)
-  let f := ‖a‖ • fderiv ℝ (‖·‖) a
-  let g := ‖b‖ • fderiv ℝ (‖·‖) b
-  have bound (L : V →L[ℝ] ℝ) (z : V) : 2 * L z ≤ ‖L‖ ^ 2 + ‖z‖ ^ 2 := by
-    nlinarith [(Real.le_norm_self (L z)).trans (L.le_opNorm z), sq_nonneg (‖L‖ - ‖z‖)]
-  have hp := bound (f + g) (a + b)
-  have hm := bound (f - g) (a - b)
-  simp only [map_add, map_sub, add_apply, sub_apply, smul_apply, smul_eq_mul, f, g,
-      ha.fderiv_norm_self, hb.fderiv_norm_self]
-    at hp hm
-  linarith only [hp,hm,dual]
-
-/-- The two crossed placements force the norm to come from a real inner product. -/
-public theorem ShiftedCrossingCost.innerProductSpace
-    [FiniteDimensional ℝ V] (cost : ShiftedCrossingCost V)
-    : Nonempty (InnerProductSpace ℝ V) := by
+/-- The two crossed placements force the norm to come from a real inner product,
+even in infinite dimensions. All centers can be chosen in the plane of the pair. -/
+public theorem ShiftedCrossingCost.innerProductSpace (cost : ShiftedCrossingCost E) :
+    Nonempty (InnerProductSpace ℝ E) := by
   refine ⟨InnerProductSpace.ofNorm ℝ fun a b ↦ ?_⟩
-  have h := cost.parallelogram_ge (a + b) (a - b)
-  have hp : a + b + (a - b) = (2 : ℝ) • a := by rw [two_smul]; abel
-  have hm : a + b - (a - b) = (2 : ℝ) • b := by rw [two_smul]; abel
-  rw [hp, hm, norm_smul, norm_smul, Real.norm_ofNat] at h
-  linarith only [h, cost.parallelogram_ge a b]
-
-end
+  let V := Submodule.span ℝ ({a, b} : Set E)
+  have : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (by simp)
+  have hc : ShiftedCrossingCost V :=
+    fun x y hx hy t u δ ht hu hl hr p m =>
+      cost x.val y.val hx hy t u δ ht hu hl hr p.val m.val
+  let x : V := ⟨a, Submodule.subset_span (by simp)⟩
+  let y : V := ⟨b, Submodule.subset_span (by simp)⟩
+  have h := crossing_bound hc (x + y) (x - y)
+  rw [show x + y + (x - y) = (2 : ℝ) • x by rw [two_smul]; abel,
+    show x + y - (x - y) = (2 : ℝ) • y by rw [two_smul]; abel,
+    norm_smul, norm_smul, Real.norm_ofNat] at h
+  change ‖x + y‖ * ‖x + y‖ + ‖x - y‖ * ‖x - y‖ = 2 * (‖x‖ * ‖x‖ + ‖y‖ * ‖y‖)
+  linarith only [h, crossing_bound hc x y]
 
 end OAI.NumberTheory.Transcendence.Shared.SpectralBooks
