@@ -34,11 +34,7 @@ lemma Draw.isolate_fresh {L : Type*} [Lattice L] [BoundedOrder L] {ι : Type*} [
     converges_bounded (.of_forall fun n =>
       ⟨(b n).nn _, ((b n).mono le_top).trans (cheap n)⟩)
   choose c tend using lim
-  have bc : Budget c := by
-    constructor
-    · exact fun I => ge_of_tendsto' (tend I) (fun n => (b n).nn _)
-    · intro I x h
-      exact le_of_tendsto_of_tendsto' ((tend _).add (tend _)) (tend I) fun n => (b n).split I h
+  have bc : Budget c := Budget.of_tendsto tend b
   obtain ⟨I,m,h,t⟩ := d.isolate bc (le_of_tendsto' (tend _) cheap) total pos small
   have h' : c I < 4 * d.mass I := by linarith
   obtain ⟨n,hc,hf⟩ := (((tend I).eventually (ge_mem_nhds h')).and
@@ -57,11 +53,8 @@ variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [Ran
 def mistakes (I) :=
   𝔼 i, localErr (r.ν (some i)) (r.predictor n) (r.signal n i) I
 
-lemma mistakes_budget : Budget (r.mistakes n) where
-  nn _ := avg_nn fun _ => localErr_nn ..
-  split I _ h := by
-    rw [mistakes, mistakes, mistakes, ← Finset.expect_add_distrib]
-    exact avg_le fun _ => (localErr_budget ..).split I h
+lemma mistakes_budget : Budget (r.mistakes n) :=
+  Budget.avg fun _ => localErr_budget ..
 
 variable [Nonempty ι]
 
@@ -73,14 +66,9 @@ lemma mistakes_top : r.mistakes n ⊤ ≤ 1/p.P^30 := by
 def cost (g : Seg r.Tan → ℝ) (I) := 10 * g I + p.P^20 * r.mistakes n I
 
 omit [Nonempty ι] in
-lemma cost_budget {g} (h : Budget g) : Budget (r.cost n g) := by
-  have := p.P_pos
-  constructor
-  · exact fun I => add_nonneg (mul_nonneg (by norm_num) (h.nn _))
-      (mul_nonneg (by positivity) ((r.mistakes_budget n).nn _))
-  · intro I x hx
-    unfold cost
-    linear_combination 10 * h.split I hx + p.P^20 * (r.mistakes_budget n).split I hx
+lemma cost_budget {g} (h : Budget g) : Budget (r.cost n g) :=
+  (h.const_mul (by norm_num)).add
+    ((r.mistakes_budget n).const_mul (pow_pos p.P_pos 20).le)
 
 lemma cost_top {g} (cheap : g ⊤ ≤ 5 * δ p) : r.cost n g ⊤ ≤ 1 := by
   refine (add_le_add (mul_le_mul_of_nonneg_left cheap (by norm_num))

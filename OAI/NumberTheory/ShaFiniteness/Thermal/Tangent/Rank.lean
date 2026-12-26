@@ -120,27 +120,24 @@ end Frame
 /-- Raw guessing resource on segments. -/
 def Bin.aux (b : Bin D) (I : Seg L) := b.Y.game.value I / N ι ^ θ p
 
-lemma Bin.budget (b : Bin D) : Budget b.aux where
-  nn I := div_nonneg (b.Y.game.budget.nn I) (rpow_nonneg (Nat.cast_nonneg _) _)
-  split I _ h := by
-    unfold Bin.aux
-    rw [← add_div]
-    exact div_le_div_of_nonneg_right (b.Y.game.budget.split I h)
-      (rpow_nonneg (Nat.cast_nonneg _) _)
+lemma Bin.budget (b : Bin D) : Budget b.aux :=
+  b.Y.game.budget.div_const (rpow_nonneg (Nat.cast_nonneg _) _)
 
 namespace Frame
 variable (r : Frame D)
+
+/-- Pulling a bin budget back along the raw segments of the tangent lattice:
+a cut of a tangent segment is a cut of its raw segment in each bin. -/
+lemma budget_raw (b : Bin D) : Budget fun I => b.aux (r.raw I b) where
+  nn _I := b.budget.nn _
+  split _I _ hx := b.budget.split _ (r.raw_mem hx b)
 
 theorem guess [Nonempty ι] {c : ℝ} (h : ∀ᶠ b in r.u, b.aux b.I ≤ c)
     : ∃ G, Budget G ∧ G ⊤ ≤ c ∧ ∀ (I : Seg r.Tan) (i : ι), I.d (r.ν (some i)) / N ι ≤ G I := by
   have lim (I : Seg r.Tan) : ∃ v, Tendsto (fun b => b.aux (r.raw I b)) r.u (𝓝 v) :=
     converges_bounded (h.mono fun b hb => ⟨b.budget.nn _, (b.budget.mono (r.raw_le I b)).trans hb⟩)
   choose G hg using lim
-  refine
-    ⟨G, ⟨fun I => ge_of_tendsto' (hg I) (fun b => b.budget.nn _), ?_⟩, le_of_tendsto (hg ⊤) h, ?_⟩
-  · intro I x hx
-    exact le_of_tendsto_of_tendsto' ((hg _).add (hg _)) (hg I) fun b =>
-      b.budget.split _ (r.raw_mem hx b)
+  refine ⟨G, Budget.of_tendsto hg (r.budget_raw), le_of_tendsto (hg ⊤) h, ?_⟩
   · intro I i
     rw [← add_zero (G I)]
     exact le_of_tendsto_of_tendsto' ((r.lim_inc I _).div_const _) ((hg I).add (r.lim_g I.fst))
