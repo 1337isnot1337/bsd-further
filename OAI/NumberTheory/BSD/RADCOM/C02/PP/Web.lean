@@ -105,8 +105,7 @@ lemma graded (E : Env X) [E.Laws] : Graded E (point E) (grading E) where
 lemma actsThrough (E : Env X) [E.Laws] : ActsThrough X (web E) := by
   intro u L hu A B M g h e r
   change ∀ x : Space E A L, act g r x = act h r x
-  refine extend₁ (isClosed_eq (continuous_act ..) (continuous_act ..)) ?_
-  intro P
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
   rw [act_put, act_put, gate, gate, move, move, germ u hu P g h e]
 
 lemma controlled (E : Env X) [E.Laws] : Controlled E (point E) := by
@@ -114,12 +113,9 @@ lemma controlled (E : Env X) [E.Laws] : Controlled E (point E) := by
   rw [point_gen hy]
   let d (a : (A.prod B).Gate (A.prod B)) (x : Space E A L) :=
     dist (tensor x (put (atom hy))) (act a (.refl _) (tensor x (put (atom hy))))
-  have c a : Continuous (d a) :=
-    (continuous_tensor continuous_id continuous_const).dist
-      ((continuous_act ..).comp (continuous_tensor continuous_id continuous_const))
+  have c a : Continuous (d a) := by unfold d; fun_prop
   change ∀ x, d g x ≤ (k : ℝ) * d f x
-  refine extend₁ (isClosed_le (c _) (continuous_const.mul (c _))) ?_
-  intro P
+  refine extend₁ (isClosed_le (by fun_prop) (by fun_prop)) fun P => ?_
   simp only [d, tensor_put, act_put, dist_put]
   exact (reach_final E).d_sim P hy hz w
 

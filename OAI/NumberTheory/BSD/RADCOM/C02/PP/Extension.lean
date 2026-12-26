@@ -164,28 +164,24 @@ lemma left_put (b : Bal A B) (P : Obj E (A.sum B) L) :
 lemma right_put (b : Bal A B) (P : Obj E (A.sum B) L) :
     right b (put P) = put (P.ker (.std b)) := (rightFill b).map _
 
-lemma continuous_motion (e : Iso A B) (r : L.Hom M) :
-    Continuous (motion (E := E) e r) :=
-  (motionFill e r).continuous
-
-lemma continuous_act (g : A.Gate B) (r : L.Hom M) :
-    Continuous (act (E := E) g r) :=
-  continuous_motion ..
-
-lemma continuous_left (b : Bal A B) :
-    Continuous (left (E := E) (L := L) b) := (leftFill b).continuous
-
-lemma continuous_right (b : Bal A B) :
-    Continuous (right (E := E) (L := L) b) := (rightFill b).continuous
-
 variable {α : Type*} [TopologicalSpace α]
 
-lemma continuous_tensor {x : α → Space E A L} {y : α → Space E B M}
+@[fun_prop] lemma continuous_motion (e : Iso A B) (r : L.Hom M) {x : α → Space E A L}
+    (hx : Continuous x) : Continuous (fun a => motion e r (x a)) :=
+  (motionFill e r).continuous.comp hx
+
+@[fun_prop] lemma continuous_left (b : Bal A B) :
+    Continuous (left (E := E) (L := L) b) := (leftFill b).continuous
+
+@[fun_prop] lemma continuous_right (b : Bal A B) :
+    Continuous (right (E := E) (L := L) b) := (rightFill b).continuous
+
+@[fun_prop] lemma continuous_tensor {x : α → Space E A L} {y : α → Space E B M}
     (hx : Continuous x) (hy : Continuous y) :
     Continuous (fun a => tensor (x a) (y a)) :=
   tensorFill.continuous.comp (hx.prodMk hy)
 
-lemma continuous_plus (b : Bal A B)
+@[fun_prop] lemma continuous_plus (b : Bal A B)
     {x : α → Space E A L} {y : α → Space E B L} (hx : Continuous x) (hy : Continuous y) :
     Continuous (fun a => plus b (x a) (y a)) :=
   (plusFill b).continuous.comp (hx.prodMk hy)
@@ -194,45 +190,31 @@ lemma continuous_plus (b : Bal A B)
 
 lemma motion_dist (e : Iso A B) (r : L.Hom M) :
     ∀ x y : Space E A L, dist (motion e r x) (motion e r y) = dist x y := by
-  refine extend₂ densePut densePut (isClosed_eq ?_ ?_) ?_
-  · exact ((continuous_motion ..).comp continuous_fst).dist
-      ((continuous_motion ..).comp continuous_snd)
-  · exact continuous_fst.dist continuous_snd
-  · intro P Q
-    rw [motion_put, motion_put, dist_put, dist_put, Reach.d_move]
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
+  rw [motion_put, motion_put, dist_put, dist_put, Reach.d_move]
 
 lemma motion_inf (e : Iso A B) (r : L.Hom M) :
     ∀ x y : Space E A L, motion e r (x ⊓ y) = motion e r x ⊓ motion e r y := by
-  refine extend₂ densePut densePut (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_motion ..).comp (continuous_fst.inf continuous_snd)
-  · exact ((continuous_motion ..).comp continuous_fst).inf
-      ((continuous_motion ..).comp continuous_snd)
-  · intro P Q
-    rw [← put_inf, motion_put, motion_put, motion_put, move_inf, put_inf]
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
+  rw [← put_inf, motion_put, motion_put, motion_put, move_inf, put_inf]
 
 lemma motion_shift (e : Iso A B) (r : L.Hom M) (x : Space E A L) (t) :
     motion e r (shift x t) = shift (motion e r x) t := by
   revert x
-  refine extend₁ (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_motion ..).comp (continuous_id.shift continuous_const)
-  · exact (continuous_motion ..).shift continuous_const
-  · intro P
-    rw [← put_lift, motion_put, motion_put, move_lift, put_lift]
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
+  rw [← put_lift, motion_put, motion_put, move_lift, put_lift]
 
 lemma motion_zero (e : Iso A B) (r : L.Hom M) :
     motion e r (0 : Space E A L) = 0 := by
   rw [← put_zero, motion_put, move_zero, put_zero]
 
 lemma act_id : ∀ x : Space E A L, act (.refl A) (.refl L) x = x := by
-  refine extend₁ (isClosed_eq (continuous_act ..) continuous_id) ?_
-  intro P
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
   rw [act_put, gate_id]
 
 lemma act_trans (g : A.Gate B) (h : B.Gate C) (r : L.Hom M) (s : M.Hom N) :
     ∀ x : Space E A L, act (g.trans h) (r.trans s) x = act h s (act g r x) := by
-  refine extend₁ (isClosed_eq (continuous_act ..)
-    ((continuous_act ..).comp (continuous_act ..))) ?_
-  intro P
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
   rw [act_put, act_put, act_put, gate_trans]
 
 lemma tensor_zero : tensor (0 : Space E A L) (0 : Space E B M) = 0 := by
@@ -240,69 +222,47 @@ lemma tensor_zero : tensor (0 : Space E A L) (0 : Space E B M) = 0 := by
 
 lemma tensor_unit :
     ∀ x : Space E A L, act (.runit A) (.right L) (tensor x 0) = x := by
-  refine extend₁ (isClosed_eq ((continuous_act ..).comp
-    (continuous_tensor continuous_id continuous_const)) continuous_id) ?_
-  intro P
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
   rw [← put_zero, tensor_put, act_put, ten_unit]
 
 lemma tensor_swap :
     ∀ (x : Space E A L) (y : Space E B M),
       act (.swap A B) (.swap L M) (tensor x y) = tensor y x := by
-  refine extend₂ densePut densePut (isClosed_eq
-    ((continuous_act ..).comp (continuous_tensor continuous_fst continuous_snd))
-    (continuous_tensor continuous_snd continuous_fst)) ?_
-  intro P Q
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
   rw [tensor_put, tensor_put, act_put, swap]
 
 lemma tensor_act (g : A.Gate C) (h : B.Gate D)
     {L' M' : Layout τ} (r : L.Hom L') (s : M.Hom M') :
     ∀ (x : Space E A L) (y : Space E B M),
       act (g.prod h) (r.append s) (tensor x y) = tensor (act g r x) (act h s y) := by
-  refine extend₂ densePut densePut (isClosed_eq
-    ((continuous_act ..).comp (continuous_tensor continuous_fst continuous_snd))
-    (continuous_tensor ((continuous_act ..).comp continuous_fst)
-      ((continuous_act ..).comp continuous_snd))) ?_
-  intro P Q
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
   rw [tensor_put, act_put, act_put, act_put, tensor_put, gate_prod]
 
 lemma tensor_assoc :
     ∀ (x : Space E A L) (y : Space E B M) (z : Space E C N),
       act (.assoc A B C) (.assoc L M N) (tensor (tensor x y) z) = tensor x (tensor y z) := by
-  refine extend₃ densePut densePut densePut (isClosed_eq
-    ((continuous_act ..).comp (continuous_tensor
-      (continuous_tensor continuous_fst continuous_snd.fst) continuous_snd.snd))
-    (continuous_tensor continuous_fst
-      (continuous_tensor continuous_snd.fst continuous_snd.snd))) ?_
-  intro P Q R
+  refine extend₃ densePut densePut densePut
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q R => ?_
   rw [tensor_put, tensor_put, tensor_put, tensor_put, act_put, ten_assoc]
 
 lemma tensor_dist :
     ∀ (x x' : Space E A L) (y : Space E B M),
       dist (tensor x y) (tensor x' y) = dist x x' := by
-  refine extend₃ densePut densePut densePut (isClosed_eq
-    ((continuous_tensor continuous_fst continuous_snd.snd).dist
-      (continuous_tensor continuous_snd.fst continuous_snd.snd))
-    (continuous_fst.dist continuous_snd.fst)) ?_
-  intro P P' Q
+  refine extend₃ densePut densePut densePut
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q => ?_
   rw [tensor_put, tensor_put, dist_put, dist_put, ten_d]
 
 lemma tensor_shift (x : Space E A L) (t) (y : Space E B M) :
     tensor (shift x t) y = shift (tensor x y) t := by
   revert x y
-  refine extend₂ densePut densePut (isClosed_eq
-    (continuous_tensor (continuous_fst.shift continuous_const) continuous_snd)
-    ((continuous_tensor continuous_fst continuous_snd).shift continuous_const)) ?_
-  intro P Q
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
   rw [← put_lift, tensor_put, tensor_put, lift_ten, put_lift]
 
 lemma tensor_inf :
     ∀ (x : Space E A L) (y y' : Space E B M),
       tensor x (y ⊓ y') = tensor x y ⊓ tensor x y' := by
-  refine extend₃ densePut densePut densePut (isClosed_eq
-    (continuous_tensor continuous_fst (continuous_snd.fst.inf continuous_snd.snd))
-    ((continuous_tensor continuous_fst continuous_snd.fst).inf
-      (continuous_tensor continuous_fst continuous_snd.snd))) ?_
-  intro P Q Q'
+  refine extend₃ densePut densePut densePut
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q Q' => ?_
   rw [← put_inf, tensor_put, tensor_put, tensor_put, ten_inf, put_inf]
 
 lemma act_inf (g : A.Gate B) (r : L.Hom M) (x y : Space E A L) :
@@ -320,55 +280,36 @@ lemma plus_zero (b : Bal A B) : plus b (0 : Space E A L) 0 = 0 := by
 lemma plus_shift (b : Bal A B) (x : Space E A L) (y : Space E B L) (t) :
     plus b (shift x t) (shift y t) = shift (plus b x y) t := by
   revert x y
-  refine extend₂ densePut densePut (isClosed_eq
-    (continuous_plus b (continuous_fst.shift continuous_const)
-      (continuous_snd.shift continuous_const))
-    ((continuous_plus b continuous_fst continuous_snd).shift continuous_const)) ?_
-  intro P Q
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
   rw [← put_lift, ← put_lift, plus_put, plus_put, sum_lift, put_lift]
 
 lemma plus_len (b : Bal A B) :
     ∀ (x : Space E A L) (y : Space E B L),
       mass (A.sum B) * len (plus b x y) = mass A * len x + mass B * len y := by
-  refine extend₂ densePut densePut (isClosed_eq
-    (continuous_const.mul (continuous_plus b continuous_fst continuous_snd).len)
-    ((continuous_const.mul continuous_fst.len).add (continuous_const.mul continuous_snd.len))) ?_
-  intro P Q
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
   rw [plus_put, put_len, put_len, put_len, (regular_final E).sum_eq]
 
 lemma plus_inf (b : Bal A B) :
     ∀ (x x' : Space E A L) (y y' : Space E B L),
       plus b (x ⊓ x') (y ⊓ y') = plus b x y ⊓ plus b x' y' := by
-  refine extend₄ densePut densePut densePut densePut (isClosed_eq
-    (continuous_plus b (continuous_fst.inf continuous_snd.fst)
-      (continuous_snd.snd.fst.inf continuous_snd.snd.snd))
-    ((continuous_plus b continuous_fst continuous_snd.snd.fst).inf
-      (continuous_plus b continuous_snd.fst continuous_snd.snd.snd))) ?_
-  intro P P' Q Q'
+  refine extend₄ densePut densePut densePut densePut
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q Q' => ?_
   rw [← put_inf, ← put_inf, plus_put, plus_put, plus_put, sum_inf, put_inf]
 
 lemma plus_dist (b : Bal A B) :
     ∀ (x x' : Space E A L) (y y' : Space E B L),
       mass (A.sum B) * dist (plus b x y) (plus b x' y') ^ 2 =
         mass A * dist x x' ^ 2 + mass B * dist y y' ^ 2 := by
-  refine extend₄ densePut densePut densePut densePut (isClosed_eq
-    (continuous_const.mul (((continuous_plus b continuous_fst continuous_snd.snd.fst).dist
-      (continuous_plus b continuous_snd.fst continuous_snd.snd.snd)).pow _))
-    ((continuous_const.mul ((continuous_fst.dist continuous_snd.fst).pow _)).add
-      (continuous_const.mul ((continuous_snd.snd.fst.dist continuous_snd.snd.snd).pow _)))) ?_
-  intro P P' Q Q'
+  refine extend₄ densePut densePut densePut densePut
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P P' Q Q' => ?_
   rw [plus_put, plus_put, dist_put, dist_put, dist_put, Reach.d_sum]
 
 lemma tensor_plus (b : Bal A B) :
     ∀ (x : Space E A L) (y : Space E B L) (t : Space E C M),
       motion (.prodAdd C A B) (.refl _) (tensor t (plus b x y)) =
         plus (Bal.rfl.prod b) (tensor t x) (tensor t y) := by
-  refine extend₃ densePut densePut densePut (isClosed_eq
-    ((continuous_motion ..).comp (continuous_tensor continuous_snd.snd
-      (continuous_plus b continuous_fst continuous_snd.fst)))
-    (continuous_plus _ (continuous_tensor continuous_snd.snd continuous_fst)
-      (continuous_tensor continuous_snd.snd continuous_snd.fst))) ?_
-  intro P Q T
+  refine extend₃ densePut densePut densePut
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q T => ?_
   rw [plus_put, tensor_put, tensor_put, tensor_put, plus_put, motion_put,
     move_refl_right, ten_sum]
 
@@ -411,10 +352,7 @@ lemma split (b : Bal A B) {s t : ℝ} (z : Space E (A.sum B) L)
   obtain ⟨hl,hu⟩ := h
   revert z
   refine extend_interval ?_ (lift_mono 0 st) ?_
-  · exact (isClosed_eq (continuous_id.sup continuous_const)
-      (continuous_plus _ (continuous_left _) continuous_const)).inter
-      (isClosed_eq (continuous_id.inf continuous_const)
-        (continuous_plus _ continuous_const (continuous_right _)))
+  · exact (isClosed_eq (by fun_prop) (by fun_prop)).inter (isClosed_eq (by fun_prop) (by fun_prop))
   · intro P hp hp'
     rw [← sum_zero b, ← sum_lift] at hp hp'
     rw [← put_anchor, ← put_anchor, left_put, right_put,
