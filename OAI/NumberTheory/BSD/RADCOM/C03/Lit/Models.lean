@@ -66,7 +66,7 @@ lemma Good.crt {g : Ground} {a b : Bill} (ha : A.Good g)
   exact ha.sandwich.sub (.refl _)
 
 structure Masked (S : Zone r) (h c : ℝ) (A B : X.Mat Y) : Prop extends Models S h c A B where
-  away : ∀ v ∉ S, Low v (c-h) (entries B)
+  away : ∀ v ∉ S, Low v (c - h) (entries B)
 
 /-- At the given rational place, allow the full fee on the zone and
 only the error bound off it. The same approximation gives both bounds. -/
