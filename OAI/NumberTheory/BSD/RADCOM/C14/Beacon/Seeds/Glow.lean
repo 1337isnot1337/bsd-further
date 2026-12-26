@@ -26,9 +26,9 @@ open scoped BigOperators
 private lemma uniform_of_shift {A B : Type} [AddCommGroup B] (r : A → B)
     (h : ∀ b, ∃ e : Equiv.Perm A, ∀ a, r (e a) = r a + b) : Uniform r := by
   -- Shifting by -i identifies the fiber at i with the fiber at zero.
-  refine uniform_of_fibers (B := {a // r a = 0}) fun i => ?_
-  obtain ⟨e, he⟩ := h (-i)
-  exact e.subtypeEquiv fun a => by rw [he, ← sub_eq_add_neg, sub_eq_zero]
+  choose e he using h
+  exact uniform_of_fibers (B := {a // r a = 0}) fun i =>
+    (e (-i)).subtypeEquiv fun a => by rw [he, ← sub_eq_add_neg, sub_eq_zero]
 
 variable (s : Seed p q) {U : Type} [AddCommGroup U] [Finite U]
   {n : ℕ} (l : Grid G n U)
