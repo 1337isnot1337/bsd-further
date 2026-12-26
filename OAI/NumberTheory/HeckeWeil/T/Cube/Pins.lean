@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Cube.Base
-public import OAI.NumberTheory.HeckeWeil.T.Cube.MicroConclusion
+public import OAI.NumberTheory.HeckeWeil.T.Cube.Micro
 public import OAI.NumberTheory.Transcendence.Schanuel.Cube.Scaffold
 
 @[expose] public noncomputable section
@@ -28,89 +28,58 @@ def ref (r) := c.H.pull (refPos r c.v)
 
 /-- Boundary price close to reference tests. -/
 structure Near (p : Price K (Boundary ι r)) : Prop where
-  pairs (i j) : |p.d i j - dist (refPos r c.v i) (refPos r c.v j)| ≤ r.h ^ 3
-  remote (W) : W ∈ c.L → r.h * p.pull (far r) W ≤ c.price W + c.η
+  pairs (i j) : |p.d i j - dist (refPos r c.v i) (refPos r c.v j)| ≤ r.h ^ 6
+  test (W) : W ∈ c.L → ∀ u : ι → Boundary ι r, p.pull u W ≤ (c.ref r).pull u W + r.h ^ 6
 
-lemma ref_remote [Laws] [Geometry K] (r) (W) :
-    r.h * (c.ref r).pull (far r) W = c.price W := by
-  rw [ref, ← Price.pull_comp]
-  have e : refPos r c.v ∘ far r = fun i => (r.n : ℝ) • c.v i := rfl
-  rw [e, c.base.homog.place r.pos_real.le, ← mul_assoc, mul_comm r.h,
-    r.n_mul_h, one_mul, price]
-
-private lemma eventually_abs {A : Type*} [TopologicalSpace A] (x : A) {f : A → ℝ}
-    (hf : Continuous f) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ y in 𝓝 x, |f y - f x| ≤ ε :=
-  (hf.tendsto x).eventually (Metric.closedBall_mem_nhds _ hε)
-
-lemma nhds [Laws] [Geometry K] (r) : ∀ᶠ p in 𝓝 (c.ref r), c.Near p := by
+lemma nhds (r) : ∀ᶠ p in 𝓝 (c.ref r), c.Near p := by
   have hp : ∀ᶠ p in 𝓝 (c.ref r), ∀ i j,
-      |p.d i j - dist (refPos r c.v i) (refPos r c.v j)| ≤ r.h ^ 3 := by
+      |p.d i j - dist (refPos r c.v i) (refPos r c.v j)| ≤ r.h ^ 6 := by
     refine eventually_all.mpr fun i => eventually_all.mpr fun j => ?_
     rw [← c.base.dist, ← Price.d_pull]
-    exact eventually_abs _ (Price.continuous_d i j) (pow_pos r.hpos _)
-  have h : ∀ᶠ p in 𝓝 (c.ref r), ∀ W ∈ c.L, r.h * p.pull (far r) W ≤ c.price W + c.η := by
-    refine (eventually_all_finset _).mpr fun W _ => ?_
-    have cont : Continuous (fun p : Price K (Boundary ι r) => r.h * p.pull (far r) W) :=
-      continuous_const.mul (Price.continuous_eval _)
-    exact (cont.tendsto _).eventually
-      (ge_mem_nhds (by rw [c.ref_remote]; exact lt_add_of_pos_right _ c.pos))
+    exact ((Price.continuous_d i j).tendsto _).eventually
+      (Metric.closedBall_mem_nhds _ (pow_pos r.hpos _))
+  have h : ∀ᶠ p in 𝓝 (c.ref r), ∀ W ∈ c.L, ∀ u : ι → Boundary ι r,
+      p.pull u W ≤ (c.ref r).pull u W + r.h ^ 6 := by
+    refine (eventually_all_finset _).mpr fun W _ => eventually_all.mpr fun u => ?_
+    exact ((Price.continuous_eval (Obj.map u W)).tendsto _).eventually
+      (ge_mem_nhds (lt_add_of_pos_right _ (pow_pos r.hpos _)))
   filter_upwards [hp, h] with p hp' h' using ⟨hp', h'⟩
 
-/-- One wire repeated about once per unit of inverse bin diameter. -/
-def penalty (r : Batch) := ⌊(r.side : ℝ) / (extent c.v + 1)⌋₊
-
-/-- Outline from this challenge and coarse mesh. -/
-abbrev outline [Nontrivial E] [Laws] [Geometry K] (r : Batch) : Outline c.H where
+abbrev outline [Nontrivial E] (r : Batch) : Outline c.H where
   B := Boundary ι r
   b := refPos r c.v
   unit := ⟨_, _, ref_unit ..⟩
   U := {p | c.Near p}
   nhds := c.nhds r
-  C := c.penalty r
-
-/-- Coefficient of allowed distance to designated anchor, in bin units. -/
-def allowance : ℝ := 2 * (extent c.v + 1) * c.price c.T
-
-omit [InnerProductSpace ℝ E] in
-lemma allowance_nonneg : 0 ≤ c.allowance := by
-  have := extent_nonneg c.v
-  have := c.price.nonneg c.T
-  unfold allowance; positivity
+  C := r.n ^ 3
 
 variable {c}
 
-open CAT in
-lemma near_mark {X : Type} [MetricSpace X] [Space X]
-    {A : Boundary ι r → X} {g : Mesh ι X} (h : Net c.v A)
-    (smooth : Smooth b.n (A ∘ mark r b) g) (x : Hidden ι r b) :
-    c.penalty r * dist (g x.val) (A (mark r b x.val)) ≤ 1 := by
-  have he := extent_nonneg c.v
-  suffices dist (g x.val) (A (mark r b x.val)) ≤ r.h^2 * (extent c.v + 1) by
-    refine le_trans (mul_le_mul (Nat.floor_le (by positivity)) this dist_nonneg
-      (by positivity)) ?_
-    rw [← r.inv_side]
-    have := r.side_pos
-    exact le_of_eq (by field_simp)
-  apply smooth (fun g => dist (g x.val) _ ≤ _)
-  · intro y hy
-    obtain ⟨z, hz, eq⟩ := cell_add b.pos x.val hy
-    dsimp only [Function.comp_apply]
-    rw [dist_comm]
-    refine (h.bound ..).trans ?_
-    have hx : cell b.n x.val ∈ box ι r.side := cell_box b.pos x.property
-    rw [mark, mark, eq, ref_anchor _ (box_add hx hz),
-      ref_anchor _ (mem_box.mpr fun i => Nat.le_succ_of_le (mem_box.mp hx i)), mul_add, mul_one]
-    refine add_le_add ?_ (pow_le_pow_of_le_one r.hpos.le r.h_le (by decide : 2 ≤ 3))
-    simpa only [Nat.cast_one, one_div, r.inv_side] using dist_pos_add c.v (cell b.n x.val) hz r.side
-  · exact fun _ _ hu hv => Geoconvex.closedBall _ _ hu hv halfTime
+lemma mark_err {x} (hx : x ∈ box ι (N r b * 2)) :
+    dist (refPos r c.v (mark r b x)) (FlatGrid.pos c.v (N r b) x) ≤ r.h ^ 6 * extent c.v := by
+  rw [mark, ref_anchor]
+  · simpa only [Batch.side, Batch.h, Nat.cast_pow, inv_pow, N] using
+      cell_dist b.pos c.v r.side x
+  · rw [N, mul_right_comm] at hx
+    exact cell_box b.pos hx
 
-lemma Near.net {X : Type} [MetricSpace X] {p : Price K X} (e : p.d = dist)
-    {A : Boundary ι r → X} (h : c.Near (p.pull A)) : Net c.v A := by
-  intro a b
-  rw [← e, ← Price.d_pull]
-  exact h.pairs ..
+omit [Fintype ι] in
+/-- Translate a homogeneous price using joint convexity. -/
+lemma shifted [Laws] [Geometry K] {t : ℝ} (ht : 0 ≤ t) (x : E) (W) :
+    c.H.pull (fun i => x + t • c.v i) W ≤ t * c.price W := by
+  have h := Geodesic.joint c.H (fun _ => (2:ℝ) • x) (fun i => (2*t) • c.v i)
+    (fun i => x + t • c.v i) (t := 1/2) (by constructor <;> norm_num) (fun i => by
+      rw [c.base.dist, mul_smul]
+      have e : (2:ℝ) • x - (2:ℝ) • (t • c.v i) = (2:ℝ) • (x-t • c.v i) :=
+        (smul_sub ..).symm
+      constructor <;> rw [dist_eq_norm, dist_eq_norm, e, norm_smul, two_smul] <;>
+        simp only [show x+x-(x+t • c.v i) = x-t • c.v i by abel,
+          show x+t • c.v i-(t • c.v i+t • c.v i) = x-t • c.v i by abel] <;>
+        norm_num <;> ring) W
+  rw [show c.H.pull (fun _ => (2:ℝ) • x) W = 0 from Laws.colocate ..,
+    c.base.homog.place (by positivity)] at h
+  unfold price
+  linarith
 
 end Challenge
-
 end OAI.NumberTheory.Transcendence.Schanuel.Cube.FlatGrid

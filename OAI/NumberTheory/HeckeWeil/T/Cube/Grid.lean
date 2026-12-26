@@ -89,18 +89,17 @@ variable (r b : Batch)
 
 /-- Reference placement. -/
 def refPos (v : ι → E) : Boundary ι r → E
-  | .inl x => pos v r.side x.val
-  | .inr (some i) => (r.n : ℝ) • v i
-  | .inr none => Classical.epsilon (fun x => ‖x‖ = 1)
+  | some x => pos v r.side x.val
+  | none => Classical.epsilon (fun x => ‖x‖ = 1)
 
 variable {r b}
 
-lemma ref_anchor (v : ι → E) (hx : x ∈ box ι (r.side + 1)) :
+lemma ref_anchor (v : ι → E) (hx : x ∈ box ι (r.side * 2)) :
     refPos r v (anchor r x) = pos v r.side x := by
   simp [anchor, refPos, val_clip hx]
 
 lemma ref_unit [Nontrivial E] (r) (v : ι → E) :
-    dist (refPos r v (anchor r 0)) (refPos r v (.inr none)) = 1 := by
+    dist (refPos r v (anchor r 0)) (refPos r v (none)) = 1 := by
   rw [ref_anchor _ (zero_box ..)]
   simpa [pos, refPos] using Classical.epsilon_spec (exists_norm_eq E zero_le_one)
 

@@ -202,6 +202,7 @@ structure Challenge (K ι : Type) [Field K] where
   T : Obj K ι
   L : Finset (Obj K ι)
   target : T ∈ L
+  edge (i j : ι) : (Raw.edge K i j (Fin 2)).obj ∈ L
   η : ℝ
   pos : 0 < η
   le : η ≤ 1 / 4
@@ -216,11 +217,14 @@ lemma reduction [Geometry K]
     {H : Price K E} (h : Base H) : Square H := by
   intro S _ _ s T L
   obtain ⟨ι, _, _, v, k, rfl, B, η, pos, le, cert⟩ := h.certified s T
-  let M := insert (Obj.map k T) (B ∪ L.image (Obj.map k))
+  let W := Finset.univ.image (fun z : ι × ι => (Raw.edge K z.1 z.2 (Fin 2)).obj)
+  let M := insert (Obj.map k T) ((B ∪ W) ∪ L.image (Obj.map k))
   let c : Challenge (E := E) K ι :=
-    ⟨H, h, v, Obj.map k T, M, Finset.mem_insert_self .., η, pos, le,
+    ⟨H, h, v, Obj.map k T, M, Finset.mem_insert_self ..,
+      fun i j => Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_union_right _
+        (Finset.mem_image_of_mem _ (Finset.mem_univ (i,j))))), η, pos, le,
       fun q g e => cert q g (fun x hx => e x
-        (Finset.mem_insert_of_mem (Finset.mem_union_left _ hx)))⟩
+        (Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_union_left _ hx))))⟩
   obtain ⟨w, p⟩ := win c
   refine ⟨w, fun t => ?_⟩
   obtain ⟨d, large, good⟩ := p t
