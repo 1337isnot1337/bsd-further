@@ -3,8 +3,9 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Plan
 public import OAI.NumberTheory.BSD.RADCOM.C11.Variation.CellEnergy
+import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Calls
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
-import OAI.NumberTheory.BSD.RADCOM.C11.Variation.Grid
+import OAI.NumberTheory.BSD.RADCOM.HMat.Det
 
 /-! Positive definite vertical optimization problem for the variation argument. -/
 
@@ -63,56 +64,50 @@ lemma best (r) {U} (hu : c.d.Reg U) :
       (c.vertical Y T).score r (cut (c.winner Y T) r) :=
   (h.good.score_le_H r hu).trans (h.good.opt_cut r).2.ge
 
+/-- A cut at strike `t` stays optimal at `t + a` after adding the test degree
+if its increase from the cut to each regular object is at most `a` times the length change. -/
+private lemma shifted_cut {t a : ℝ} {V : L} (hv : cut T t = V)
+    (bound : ∀ U, c.d.Reg U →
+      (c.test Y).deg U - (c.test Y).deg V ≤ a * (len U - len V)) :
+    (c.vertical Y T).Opt (t + a) V := by
+  subst V
+  refine h.good.full.opt_iff.mpr ⟨h.charge.reg t, ?_⟩
+  intro U hu
+  have score := flagLaw.le_call T t U
+  rw [← flagLaw.call_cut] at score
+  simp only [vertical, Deg.score, Deg.deg_charge, smul_eq_mul, mul_one]
+  linarith only [score, bound U hu]
+
 lemma ends [Finite D] :
     ∃ l r, (∀ s < l, cut (c.winner Y T) s = ⊤) ∧
       (∀ s > r, cut (c.winner Y T) s = ⊥) := by
-  obtain ⟨g, hg⟩ := h.charge.simple.levels
+  obtain ⟨l, hl⟩ := h.charge.simple.top_mem
+  obtain ⟨r, hr⟩ := h.charge.simple.bot_mem
+  -- The two sides of the test bound shift the endpoint strikes by opposite amounts.
   let b := β.val⁻¹ * Y.tr
   have hb : 0 ≤ b := mul_nonneg (inv_nonneg.mpr β.pos.le) (HMat.tr_nonneg h.pd.nonneg)
-  refine ⟨g.lo - b, g.hi + b, ?_, ?_⟩
-  all_goals
-    intro s hs
-    let U := cut (c.winner Y T) s
-    change U = _
-    by_contra hne
-    have best {V : L} (hv : c.d.Reg V) :
-        (c.test Y).deg V + pair T (indic V) - s * len V ≤
-        b * min (len U) (total L - len U) + pair T (indic U) - s * len U := by
-      have k := h.best s hv
-      simp only [vertical, Deg.score, Deg.deg_charge, smul_eq_mul, mul_one] at k
-      exact k.trans (by gcongr; exact h.base.test_le h.fit h.pd.nonneg (h.reg s))
-  · have pos := dist_pos.mpr hne
-    rw [dist_eq_d1, d1_of_le le_top] at pos
-    have z : (c.test Y).deg ⊤ = 0 := by simp [h.fit.top]
-    have k := best h.base.ebase.top
-    rw [z, hg.pair_ind_eq, hg.pair_ind_eq] at k
-    have le := mul_le_mul_of_nonneg_left (min_le_right (len U) (len (⊤ : L) - len U)) hb
-    have sum := Finset.sum_le_sum (s := Finset.univ) (fun (i : Fin g.n) _ =>
-      mul_le_mul_of_nonneg_left
-        (len_mono (inf_le_inf_left (cut T (g i.succ)) (le_top (a := U)))) (g.jump_pos i).le)
-    unfold total at k
-    linarith [mul_lt_mul_of_pos_right hs pos]
-  · have pos := dist_pos.mpr (Ne.symm hne)
-    rw [dist_eq_d1, d1_of_le bot_le, len_bot, sub_zero] at pos
-    have k := best h.base.ebase.bot
-    rw [h.test.deg_bot, indic_bot, pair_zero_right, len_bot, hg.pair_ind_eq] at k
-    have sum := Finset.sum_le_sum (s := Finset.univ) (fun (i : Fin g.n) _ =>
-      mul_le_mul_of_nonneg_left
-        (len_mono (show cut T (g i.succ) ⊓ U ≤ U from inf_le_right)) (g.jump_pos i).le)
-    rw [← Finset.sum_mul, jumps] at sum
-    linarith [mul_lt_mul_of_pos_right hs pos, mul_le_mul_of_nonneg_left
-      (min_le_left (len U) (total L - len U)) hb]
+  have low : (c.vertical Y T).Opt (l + -b) ⊤ := by
+    apply h.shifted_cut hl
+    intro U hu
+    have zero : (c.test Y).deg ⊤ = 0 := by simp [h.fit.top]
+    rw [zero, sub_zero, neg_mul, ← mul_neg, neg_sub]
+    exact (h.base.test_le h.fit h.pd.nonneg hu).trans
+      (mul_le_mul_of_nonneg_left (min_le_right _ _) hb)
+  have high : (c.vertical Y T).Opt (r + b) ⊥ := by
+    apply h.shifted_cut hr
+    intro U hu
+    rw [h.test.deg_bot, len_bot, sub_zero, sub_zero]
+    exact (h.base.test_le h.fit h.pd.nonneg hu).trans
+      (mul_le_mul_of_nonneg_left (min_le_left _ _) hb)
+  refine ⟨l + -b, r + b, ?_, ?_⟩
+  · intro s hs
+    exact top_unique (h.good.full.opt_le (h.good.opt_cut s) low hs)
+  · intro s hs
+    exact bot_unique (h.good.full.opt_le high (h.good.opt_cut s) hs)
 
 lemma solve [Finite D] (x : QCol D) : ∃ u : QCol D, Y.mat * u = x := by
-  let f : QCol D →ₗ[ℝ] QCol D := (QMat.mulL Y.mat).toLinearMap
-  have hi : Function.Injective f := by
-    rw [injective_iff_map_eq_zero f]
-    intro u hu
-    by_contra hn
-    have hp := h.pd hn
-    rw [HMat.quad_eq_inner, show Y.mat * u = 0 from hu, inner_zero_right] at hp
-    exact lt_irrefl _ hp
-  exact LinearMap.injective_iff_surjective.mp hi x
+  refine ⟨Y⁻¹.mat * x, ?_⟩
+  rw [← QMat.mul_assoc, h.pd.mul_inv, QMat.one_mul]
 
 omit [RankLat L] h in
 lemma cost {y u : QCol D} {t s : ℝ} (ht : 0 < t) (hy : t • y.cov ≤ Y)
