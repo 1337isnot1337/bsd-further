@@ -115,8 +115,6 @@ lemma exists_palette {v : c.P} {t : ℝ} {z : c.S.Y v A} (hz : InCap 0 t z) :
     rw [← anchor_zero]
     exact (m b h).1
 
-variable [Cell.ExactTheory]
-
 open scoped Classical in
 def cut (x : c.S.X A) : Ledger X :=
   if hx : IsInd x then C.cut (p.chip hx) else ⊥

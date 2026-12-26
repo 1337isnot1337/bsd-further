@@ -62,13 +62,4 @@ structure SyncRoutes (r : ∀ I, P I → Q I → Prop) (m : Model c) (n : Model 
   map {I J} (f : Route I J) {x y} : r I x y → r J (m.map f x) (n.map f y)
   comap {I J} (f : Route I J) {x y} : r J x y → r I (m.comap f x) (n.comap f y)
 
-class ExactTheory : Prop where
-  model {P : Slots → Type 1} [∀ I, Lattice (P I)] [∀ I, BoundedOrder (P I)] {c : Cell P}
-    : c.Win ⊥ ⊤ → c.Corner → Nonempty (Model c)
-  sync
-    {P Q : Slots → Type 1}
-    [∀ I, Lattice (P I)] [∀ I, BoundedOrder (P I)] [∀ I, Lattice (Q I)] [∀ I, BoundedOrder (Q I)]
-    {c : Cell P} {d : Cell Q} {r} (m : Model c) (n : Model d)
-    : Sync c d r → SyncRoutes c d r m n
-
 end OAI.NumberTheory.BSD.RADCOM.C02.Cell

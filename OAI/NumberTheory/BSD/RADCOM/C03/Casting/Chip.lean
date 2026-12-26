@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Tile
 
@@ -172,8 +173,6 @@ omit [Polished S.X] in
 lemma clean_ofPane (h : Nonempty ι) (x : SlotPane S.X A Band.unit (tray ι h)) (hx : IsInd x.val)
     (c : S.h x.val = 0) : (ofRow h x.val hx).Clean := fun _ => c
 
-variable [Cell.ExactTheory]
-
 -- Specify both slot types when using model operations push and pull:
 -- omitting these can make elaboration expensive.
 theorem exists_map (f : Wire A ι κ) (x : Chip S A ι) :
@@ -278,7 +277,6 @@ variable {D : Type*} {I : D → Type} [∀ p, Fintype (I p)] {e : ∀ p, I p →
 def pack (he : Divides e) (x : ∀ p, Chip S A (I p)) : Chip S A κ :=
   he.live.sup (fun p => map (Wire.fwd A (e p)) (x p))
 
-omit [Cell.ExactTheory] in
 lemma read_fsup (s : Finset D) (x : D → Chip S A κ) :
     (s.sup x).read = s.sup (fun i => (x i).read) := by
   classical

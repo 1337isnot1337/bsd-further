@@ -3,6 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Defs
 public import OAI.NumberTheory.HeckeWeil.AR.Idempotent
+import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Rectangular
+import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Representation
 
 /-!
 # Exact models of scalar windows
@@ -142,9 +144,9 @@ lemma corner_band (w : W.Corner) (A : F) (d : Band) :
     rw [val_band_pad, Web.act_eq_iff]
     exact eq.symm
 
-lemma has_glass [Cell.ExactTheory] (w : W.Windows) (k : W.Corner) (A : F) (d : Band) :
+lemma has_glass (w : W.Windows) (k : W.Corner) (A : F) (d : Band) :
     Nonempty (Glass W A d) :=
-  Cell.ExactTheory.model (win_band w A d) (corner_band k A d)
+  Cell.exists_model (win_band w A d) (corner_band k A d)
 
 /-! ## Preserving unary properties by matrix operations -/
 
@@ -180,15 +182,15 @@ lemma sync (A) : Cell.Sync (bandCell W A d) (bandCell W A d) (fun _ x _ => p _ x
     rw [val_band_pad, h.act_iff, h.stack_iff] at hx
     simpa [Slots.only] using hx k
 
-variable [Cell.ExactTheory] {I J : Slots}
+variable {I J : Slots}
 
 lemma map (m : Glass W A d) (f : Cell.Route I J) (x) (hx : p _ x.val) :
     p _ (m.map f x).val :=
-  (Cell.ExactTheory.sync m m (h.sync A)).map f (x := x) (y := x) hx
+  ((h.sync A).routes m m).map f (x := x) (y := x) hx
 
 lemma comap (m : Glass W A d) (f : Cell.Route I J) (x) (hx : p _ x.val) :
     p _ (m.comap f x).val :=
-  (Cell.ExactTheory.sync m m (h.sync A)).comap f (x := x) (y := x) hx
+  ((h.sync A).routes m m).comap f (x := x) (y := x) hx
 
 end Invariant
 
