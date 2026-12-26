@@ -99,7 +99,6 @@ lemma hitS (k) (n : c.Nodes k) : Hit (spread k) (badge s.E k) (c.q k n) c.S :=
 def witness : s.L := s.stem x ⊔ c.detector.cut
 
 section
-variable [GeometryAPI]
 
 lemma tagged : Tagged s.Z c.witness :=
   .sup (s.stem_tagged c.live.index) (.level c.valid.listed _)
@@ -135,8 +134,6 @@ lemma le_split (t) (ht : RatReal t) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     (c.hitL k n).through_single, (c.hitR k n).through_single, add_sub_cancel]
 
 end
-
-variable [GeometryAPI]
 
 def mass (h : Hatch s x) (B : Box) (t : ℝ) : h.Y.L :=
   h.Y.cone.lim (fun u =>
@@ -187,7 +184,7 @@ lemma gain
 
 end Corner
 
-public lemma Study.triangle [GeometryAPI] (s : Study)
+public lemma Study.triangle (s : Study)
     (hx : s.p.Live s.E x) {i j : ℕ} (z : ℤ)
     (hi : i ∈ s.p.axes) (hj : j ∈ s.p.axes) (hne : i ≠ j)
     (hd : s.p.A x = HMat.diagId s.p.axes + (3 : ℝ) • HMat.diagId {i,j}) :

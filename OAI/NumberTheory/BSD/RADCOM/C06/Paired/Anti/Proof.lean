@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
@@ -91,8 +91,7 @@ end Ready
 end
 
 variable
-  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [HWallsAPI] [HJetAPI]
-  [WallDetTheory]
+  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps]
   [VMark.PECTheory] [VMark.JointTheory]
 
 namespace Ready
@@ -155,7 +154,7 @@ lemma Duel.lower_bound (d : L.Duel U K)
 
 end Leg
 
-public theorem proveAntiTheory [Pen.Steps] [HWallsAPI] [HJetAPI] [WallDetTheory]
+public theorem proveAntiTheory [Pen.Steps]
     [VMark.PECTheory] [VMark.JointTheory]
     : AntiTheory := by
   constructor

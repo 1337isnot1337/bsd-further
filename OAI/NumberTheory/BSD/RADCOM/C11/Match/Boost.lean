@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Choose
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.Trial
@@ -6,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Send
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.LinkTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorComp
+import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Laws
 
 /-!
 # Boosting a trial with a spectator
@@ -58,7 +60,7 @@ private theorem tensor_valid (h : d.Valid) (Z : C.Ob) : (tensor d Z).Valid := by
       exact (s.over l).mul Z.valid_whole.over_id
   }
 
-variable [C.Length] [C.Complete] [C.ProductLength] [RecordLaws]
+variable [C.Length] [C.Complete] [C.ProductLength]
 
 private theorem grade_tensor (h : d.Valid) (Z : C.Ob) (r : Record J) (F : X.total.Flag) :
     (tensor d Z).grade r (X.total.lFlag Z F) =
@@ -67,13 +69,13 @@ private theorem grade_tensor (h : d.Valid) (Z : C.Ob) (r : Record J) (F : X.tota
     rw [Test.prev, Test.prev, finset_sup_mul]
     exact congrArg _ (funext fun _ => hi_tensor Z _)
   refine atCut_ext fun a => ?_
-  rw [(RecordLaws.laws (tensor_valid h Z)).atCut, Display.gradeCut, pv]
+  rw [((tensor_valid h Z).laws).atCut, Display.gradeCut, pv]
   change (d.slice r * Z.whole).push
       (_ ⊔ _ * ((X.total.lFlag Z F).atCut a)) =
     ((d.Y r).total.lFlag Z (d.grade r F)).atCut a
   rw [atCut_lFlag, ← mul_assoc, ← sup_mul_cut,
     (h.shows_at r).valid.push_mul_any (V := Z.full) Z.valid_whole _ le_rfl,
-    push_whole, inf_idem, atCut_lFlag, (RecordLaws.laws h).atCut]
+    push_whole, inf_idem, atCut_lFlag, h.laws.atCut]
   · rfl
   · rw [(h.shows_at r).host]
     refine sup_le (Finset.sup_le fun q _ => ?_) ?_
@@ -99,8 +101,6 @@ private def boost (T : Trial Φ B J Λ r) (z : Φ.Link) : Trial Φ B J Λ r wher
   R := T.R
   a := T.a
   d := tensor T.d z.tgt
-
-variable [RecordLaws]
 
 private theorem Warm.boost (w : T.Warm K γ η n) (z : Φ.Link) (hz : 0 < z.tgt.rk) :
     (T.boost z).Warm K γ η n where

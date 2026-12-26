@@ -89,7 +89,7 @@ lemma reg_packet (hq : b.OK Q) (hv : b.Row v) :
   exact nt (M.rat_deg P hv (by exact_mod_cast h.trans hrt.le)
     (by exact_mod_cast hts.le) ((hq.fits_iff_mass hv).mpr hs))
 
-lemma regular_dualPacket [BackAPI] (hq : b.OK Q) (hv : b.Row v) :
+lemma regular_dualPacket (hq : b.OK Q) (hv : b.Row v) :
     W.Regular (M.obj b Q) (M.dualPacket b Q v P r) :=
   (M.reg_packet P hq hv).regular_perp
 

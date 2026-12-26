@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
-public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Step
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
 public import OAI.NumberTheory.RankCircuits.Place.API
@@ -70,7 +70,7 @@ lemma atMost (M) {u} (hw : M.B.mass ≤ w) (h : G.amt w M ≤ u) :
     G.arena.AtMost (G.run M) u :=
   ⟨(G.cost_run M).trans_ne (G.bill_finite _ hw hw), (G.cost M).le.trans h⟩
 
-lemma shoot_run [GeometryAPI] (hw : B.mass ≤ w) (P : Label E k) {β : ℝ} (hb : 0 < β) :
+lemma shoot_run (hw : B.mass ≤ w) (P : Label E k) {β : ℝ} (hb : 0 < β) :
     (shoot G.p G.X G.i).coneC k c P β B = G.run (tent B (vlabel c P) β) := by
   apply G.X.cone.congr
   filter_upwards [G.base] with n ⟨_,h⟩
@@ -101,7 +101,7 @@ lemma box_cap (hw : B.mass ≤ w) :
   rw [G.rank]
   exact G.atMost _ hw (G.bare_bound B hw)
 
-lemma cone_cap [GeometryAPI] (hw : B.mass ≤ w) (P : Label E k) {β} (hb : 0 < β) :
+lemma cone_cap (hw : B.mass ≤ w) (P : Label E k) {β} (hb : 0 < β) :
     G.arena.AtMost ((shoot G.p G.X G.i).coneC k c P β B)
       (G.ρ * (menu E C D).cap k B a P β w) := by
   rw [G.shoot_run hw P hb]
@@ -127,8 +127,6 @@ lemma dyad_rate (ha : 0 < a) (hk : 0 < k) :
   rw [mul_comm _ (pitch k a)]
   apply mul_le_mul_of_nonneg_left _ (pitch_pos k ha).le
   push_cast; nlinarith
-
-variable [GeometryAPI] [AngleAPI.{1, 0}]
 
 lemma menu_unary (B : Box) (P : E.Point KB) (d : ℝ) :
     ∀ᶠ β in atTop, ∀ᶠ w in atTop, (menu E C D).Unary k B a P d β w := by
@@ -224,7 +222,7 @@ end Bargain
 
 /-- One tariff covers all worlds with a given price constant. -/
 public theorem exists_tariff
-    [GeometryAPI] [AngleAPI.{1, 0}] (E : Curve) (C : ℝ) :
+    (E : Curve) (C : ℝ) :
     ∃ t : Tariff E, Covers C t := by
   obtain ⟨D, h⟩ := exists_ceiling E C
   exact ⟨_, Bargain.covers h⟩

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Latitude
-public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
+public import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 public import Mathlib.MeasureTheory.Group.Convolution
 
 @[expose] public section
@@ -18,11 +18,11 @@ lemma act_call (g : A ⟶ᵍ B) (x y : W A) (t : ℝ) :
     call (g ▷ᵍ x) (g ▷ᵍ y) t = call x y t := by
   simp only [call, gap, ← Lat.act_shift, ← Lat.act_inf, len_act]
 
-lemma act_displ [DisplAPI.{1}] [StrikeAPI] (g : A ⟶ᵍ B) (x y : W A) :
+lemma act_displ (g : A ⟶ᵍ B) (x y : W A) :
     displ (g ▷ᵍ x) (g ▷ᵍ y) = displ x y :=
   displ_unique (displ_int ..) fun _ => (act_call ..).trans (displ_call ..).symm
 
-variable [AllTight W] [TrivialCenter W] [ProductDisplAPI.{1}]
+variable [AllTight W] [TrivialCenter W]
 
 lemma displ_ten_pair (x x' : W A) (y y' : W B) :
     displ (x ⊗ᵍ y) (x' ⊗ᵍ y') = (displ x x').conv (displ y y') :=

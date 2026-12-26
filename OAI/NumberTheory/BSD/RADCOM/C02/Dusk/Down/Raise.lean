@@ -61,7 +61,7 @@ lemma axes_eq [Dusk.DigitAPI] :
       digit_le_ask F x f (r := (axisRow p q i, g)) (List.mem_map.mpr ⟨_,?_,rfl⟩)
     exact List.mem_map.mpr ⟨_,by simp,rfl⟩
 
-variable {p} [RowAPI] [JetRowAPI] [IsGalois ℚ K]
+variable {p} [JetRowAPI] [IsGalois ℚ K]
 
 lemma savings {a b : ℝ} (ha : 0 ≤ a) (e : a ≤ b) (hb : b ≤ Real.log p.val)
     (j : Rows p (𝓞 K)) (hj : j.ker = jet σ 0 q b) :

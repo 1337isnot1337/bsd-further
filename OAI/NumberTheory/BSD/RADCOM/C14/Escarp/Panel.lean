@@ -24,7 +24,7 @@ namespace Drum
 def panel (D : Drum W) (A B : Box) : W.G.Back.Cut :=
   (D.up A B 0).map (D.full A 0)
 
-variable [W.Here] [BackAPI] (h : D.Good)
+variable [W.Here] (h : D.Good)
 
 namespace Good
 include h
@@ -44,8 +44,6 @@ theorem panel_extend (A B X) :
     (D.extend X).panel A B = D.panel A B * (W.H X).full := by
   rwₒ [panel, panel, up_extend, full_apply, S_extend, W.H_mul, Ob.full_mul, Arr.map_mul_id]
   rfl
-
-variable [DrumAPI]
 
 theorem len_panel (l : A ≤ B) : len (D.panel A B) = W.r (D.S A 0) := by
   rwₒ [panel, (h.mono_up l _).len_map]
@@ -68,7 +66,7 @@ end Good
 def page (D : Drum W) (B : Box) (n j : ℕ) := D.panel (age B n j) B
 
 namespace Good
-variable [DrumAPI] {n : ℕ}
+variable {n : ℕ}
 include h
 
 theorem len_page (hn : 0 < n) {j : ℕ} (hj : j ≤ n) :
@@ -101,7 +99,7 @@ end Good
 end Drum
 
 namespace Ridge.Good
-variable {R : Type*} [Fintype R] [W.Here] [BackAPI] [DrumAPI]
+variable {R : Type*} [Fintype R] [W.Here]
 variable (h : D.Good) {Z : Ridge W R} {rel : Setoid R}
 variable (z : Z.Good D rel)
 include h z
@@ -136,7 +134,7 @@ theorem page_crown (l : age B n j ≤ B) (s) :
     D.page B n j ⊓ Z.crown s B 0 = Finset.univ.sup (fun r => Z.inAge D B n j r s) := by
   rw [page, z.panel_crown h l, crown_apply, Arr.map_finset_sup]; rfl
 
-omit [W.Here] [BackAPI] [DrumAPI] h z in
+omit [W.Here] h z in
 private theorem propagate (p : W.G.Back.Cut → ℝ)
     {C X : W.G.Back.Cut} (cx : C ≤ X)
     (T : R → W.G.Back.Cut) (tx : ∀ r, T r ≤ X)

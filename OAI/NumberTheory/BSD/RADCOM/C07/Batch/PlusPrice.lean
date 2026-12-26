@@ -29,7 +29,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P] {k : Kit T W P}
   {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw]
+  [VMark.JointTheory]
 
 namespace Active
 variable (h : k.Active L D)
@@ -88,7 +88,7 @@ theorem cone_fee (a : Ask)
     mul_zero, mul_zero, zero_add, zero_add, ← sub_mul, W.r_mul, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right x.le (W.r_nonneg _)
 
-theorem price_transfer [Coh.HJetAPI] [LoomTheory]
+theorem price_transfer [LoomTheory]
     (hw : L.w = L.B.mass) (t : Draw) (ht : t ∈ D)
     (M C : ℝ)
     (estimate : t.w.Sized L.B M →

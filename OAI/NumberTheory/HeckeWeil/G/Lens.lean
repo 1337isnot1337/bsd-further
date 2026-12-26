@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.HeckeWeil.G.Prism
 public import OAI.NumberTheory.HeckeWeil.AR.Reval
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 
 @[expose] public section
 
@@ -87,8 +87,6 @@ lemma readCall (x y : Bnd (W A)) (t : ℝ) :
     call (read p x) (read p y) t = p.val A y - p.val A (y ⊓ shift x t) := by
   rw [call, gap, ← readShift, ← readInf, readLen, readLen]
 
-variable [DisplAPI.{1}]
-
 lemma readIsometry (f : Bnd (W A) → Bnd (W B)) (c : ℝ)
     (i : ∀ x y, f (x ⊓ y) = f x ⊓ f y)
     (s : ∀ x t, f (shift x t) = shift (f x) t)
@@ -154,7 +152,6 @@ lemma merge_apply (x : Bnd (W A)) (y : Bnd (W B)) :
     merge p (read p x, read p y) = read p (cappedTen x y) :=
   (existsTen p A B).choose_spec ..
 
-omit [DisplAPI.{1}] in
 lemma read_congr {x y : Bnd (W A)} (h : x.val = y.val) : read p x = read p y :=
   congrArg _ (Region.ext h)
 

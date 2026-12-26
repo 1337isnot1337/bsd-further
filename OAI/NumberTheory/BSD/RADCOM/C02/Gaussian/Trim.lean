@@ -294,7 +294,7 @@ lemma refine_all (A : S.F) (n : ℕ) (hn : 0 < n) :
   normal hx := u.normal hx
   refine_all := refine_all u
 
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 lemma finalUpgrade {ok final : Stage ν → Prop} (hk : Stable ok)
     (hf : Finishable ok final) (h : ok S) (ht : S.Trimmed) :

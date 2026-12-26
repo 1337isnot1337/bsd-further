@@ -108,37 +108,53 @@ theorem isAliasing
 
 end Map
 
-public theorem freeReplacement : FreeReplacement where
-  exists_free C _ _ := by
-    obtain ⟨D, da, dt, dg, F, ft, fp, fs, fe⟩ := exists_tagged C
-    obtain ⟨E, ea, et, eg, ez, G, gt, gp, gs, ge⟩ := exists_tagged_strictZero D
-    obtain ⟨A, aa, at', ag, az, P, pt, pp, ps, pk, pe, _, _, h⟩ :=
-      exists_free_generators (fun X : E.Ob => X) (fun X => ⟨X, rfl⟩)
-    exact ⟨A, aa, at', ag, az, h.freeShape, (F.comp G).comp P,
-      inferInstance, inferInstance, inferInstance, inferInstance⟩
-  aliasing := by
-    intro C D _ _ _ _ _ _ _ _ F _ _ _
-    -- Take generators indexed by links.
-    obtain ⟨A, aa, at', ag, az, P, pt, pp, ps, pk, pe, gen, hg, h⟩ :=
-      exists_free_generators (fun k : F.Link => k.src) (fun X => ⟨F.link X, by wt⟩)
-    let onGen : F.Link → (F.comp P).Link := fun k =>
-      ⟨gen k, k.tgt, by wt, k.iso, by rw [Map.comp_ob, hg]; exact k.iso_on, k.isIso⟩
-    -- Extend in the shape of links.
-    obtain ⟨s, hs, w⟩ : ∃ s : (F.comp P).Section, s.IsStrict ∧ ∀ k, s.l (gen k) = onGen k := by
-      obtain ⟨l, hl, w⟩ := h.section_lift (F.comp P).linkShape onGen (fun _ => rfl)
-      exact ⟨_, (F.comp P).isStrict_of_shape hl, w⟩
+/-- Free sheet replacement by (weak) equivalence. -/
+public theorem exists_free (C : Sheet) [C.Ab] [C.Tensor] :
+    ∃ (A : Sheet) (_ : A.Ab) (_ : A.Tensor) (_ : A.Tag)
+      (_ : A.StrictZero) (_ : A.FreeShape)
+      (P : A.Map C) (_ : P.Total) (_ : P.PP) (_ : P.Sym),
+      P.IsEquiv := by
+  obtain ⟨D, da, dt, dg, F, ft, fp, fs, fe⟩ := exists_tagged C
+  obtain ⟨E, ea, et, eg, ez, G, gt, gp, gs, ge⟩ := exists_tagged_strictZero D
+  obtain ⟨A, aa, at', ag, az, P, pt, pp, ps, pk, pe, _, _, h⟩ :=
+    exists_free_generators (fun X : E.Ob => X) (fun X => ⟨X, rfl⟩)
+  exact ⟨A, aa, at', ag, az, h.freeShape, (F.comp G).comp P,
+    inferInstance, inferInstance, inferInstance, inferInstance⟩
 
-    -- Thus the comparison realizes all generator link choices.
-    have r : Map.Realizes s.compare := by
-      intro X Y f t i
-      let k : F.Link := ⟨X, Y, by wt, f, t, i⟩
-      exact ⟨gen k, hg k,
-        by rw [s.ob_replace, w],
-        by rwₒ [s.compare_app, w]⟩
-    have k := s.strict hs
-    exact ⟨A, aa, at', ag, az, h.freeShape, P, pt, pp, ps, pk, pe, Map.left_isoFib _ r,
-      s.replace, inferInstance, inferInstance, inferInstance, k,
-      Map.right_isoFib _ r s.isIso_compare,
-      s.compare, Map.isAliasing _ r s.isIso_compare s.monoidal_compare⟩
+/-- A free sheet with strict functors to both sides, related by a comparison above `F`. -/
+public theorem aliasing {C D : Sheet}
+    [C.Ab] [C.Tensor] [C.Tag] [C.StrictZero]
+    [D.Ab] [D.Tensor] [D.Tag] [D.StrictZero]
+    (F : C.Map D) [F.Total] [F.PP] [F.Sym] :
+    ∃ (A : Sheet) (_ : A.Ab) (_ : A.Tensor) (_ : A.Tag)
+      (_ : A.StrictZero) (_ : A.FreeShape)
+      (P : A.Map C) (_ : P.Total) (_ : P.PP) (_ : P.Sym)
+      (_ : P.Strict) (_ : P.IsEquiv) (_ : P.IsoFib)
+      (F' : A.Map D) (_ : F'.Total) (_ : F'.PP) (_ : F'.Sym)
+      (_ : F'.Strict) (_ : F'.IsoFib)
+      (α : (F.comp P).Trans F'),
+      Map.IsAliasing α := by
+  -- Take generators indexed by links.
+  obtain ⟨A, aa, at', ag, az, P, pt, pp, ps, pk, pe, gen, hg, h⟩ :=
+    exists_free_generators (fun k : F.Link => k.src) (fun X => ⟨F.link X, by wt⟩)
+  let onGen : F.Link → (F.comp P).Link := fun k =>
+    ⟨gen k, k.tgt, by wt, k.iso, by rw [Map.comp_ob, hg]; exact k.iso_on, k.isIso⟩
+  -- Extend in the shape of links.
+  obtain ⟨s, hs, w⟩ : ∃ s : (F.comp P).Section, s.IsStrict ∧ ∀ k, s.l (gen k) = onGen k := by
+    obtain ⟨l, hl, w⟩ := h.section_lift (F.comp P).linkShape onGen (fun _ => rfl)
+    exact ⟨_, (F.comp P).isStrict_of_shape hl, w⟩
+
+  -- Thus the comparison realizes all generator link choices.
+  have r : Map.Realizes s.compare := by
+    intro X Y f t i
+    let k : F.Link := ⟨X, Y, by wt, f, t, i⟩
+    exact ⟨gen k, hg k,
+      by rw [s.ob_replace, w],
+      by rwₒ [s.compare_app, w]⟩
+  have k := s.strict hs
+  exact ⟨A, aa, at', ag, az, h.freeShape, P, pt, pp, ps, pk, pe, Map.left_isoFib _ r,
+    s.replace, inferInstance, inferInstance, inferInstance, k,
+    Map.right_isoFib _ r s.isIso_compare,
+    s.compare, Map.isAliasing _ r s.isIso_compare s.monoidal_compare⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

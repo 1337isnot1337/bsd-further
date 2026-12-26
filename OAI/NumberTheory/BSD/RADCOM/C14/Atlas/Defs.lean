@@ -31,17 +31,17 @@ structure Rack {W : Coh} {α : Type} [DecidableEq α] (base : α → W.C.Ob) whe
 
 attribute [wt] Rack.register
 
-variable {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict]
   {α : Type} [DecidableEq α] {base : α → W.C.Ob}
 
 namespace Rack
 variable (R : Rack base) {s t u : Finset α}
 
-omit [W.Metric] [BackAPI] in
+omit [W.Metric] in
 theorem extend (h : s ⊆ t) : R.box s * R.box (t \ s) = R.box t := by
   rw [← R.union Finset.disjoint_sdiff, Finset.union_sdiff_of_subset h]
 
-omit [W.Metric] [BackAPI] in
+omit [W.Metric] in
 theorem extend_trans (h : s ⊆ t) (k : t ⊆ u) :
     R.box (t \ s) * R.box (u \ t) = R.box (u \ s) := by
   rw [← R.union (Finset.disjoint_sdiff.mono_left Finset.sdiff_subset)]

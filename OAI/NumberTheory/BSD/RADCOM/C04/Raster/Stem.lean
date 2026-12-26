@@ -65,7 +65,7 @@ private lemma thick_pos (hx : s.p.Index s.E x) (hl : l ∈ x.1.support) :
     0 < x.1 l :=
   lt_of_le_of_ne (hx.wi.nonneg _) (Ne.symm (Finsupp.mem_support_iff.mp hl))
 
-lemma stem_tagged [GeometryAPI] (hx : s.p.Index s.E x) :
+lemma stem_tagged (hx : s.p.Index s.E x) :
     Tagged s.Z (s.stem x) := by
   apply Tagged.sup _ (s.dcut_tagged hx.di)
   exact Tagged.iSup (fun l => .level
@@ -120,8 +120,6 @@ private lemma remainder_loss {j} (hj : h.r.row j = l.1) (t : ℝ) :
   rw [s.remainder_live h.live, Study.remainder, s.p.w_wall, max_eq_left h.live.pos.le]
   exact h.loss hj t
 
-variable [GeometryAPI]
-
 private lemma le_ker (hy : s.p.Index s.E y) (hyx : y ≤ x) :
     s.stem y ≤ h.p.ker := by
   refine sup_le (s.walls_le ?_)
@@ -129,7 +127,6 @@ private lemma le_ker (hy : s.p.Index s.E y) (hyx : y ≤ x) :
   intro l hl
   exact h.sweep_kill _ (ray_wall hy.wi hl) (s.thick_pos hy hl) (hyx.1 l)
 
-omit [GeometryAPI] in
 private lemma len_ker : len h.p.ker = 1 - s.remainder x := by
   rw [h.epi.len_ker, s.total_one, h.total, s.remainder_live h.live]
 
@@ -140,7 +137,7 @@ private lemma exact_ker_of_ge (hx : 1 - s.remainder x ≤ len (s.stem x)) :
 end Hatch
 
 namespace Study
-variable [GeometryAPI] (s : Study)
+variable (s : Study)
 
 private lemma step (hx : s.p.Index s.E x) (hr : Ray s.p.g l.1) (hl : x.1 l = 0)
     {t : ℝ} (ht : 0 < t)
@@ -181,8 +178,6 @@ lemma stem_top (hx : s.p.Index s.E x) (hd : ¬ s.p.Live s.E x) :
 
 end Study
 
-variable [GeometryAPI]
-
 lemma Hatch.ker (h : Hatch s x) : h.p.ker = s.stem x :=
   (h.exact_ker_of_ge (s.stem_lower h.live.index)).symm
 
@@ -197,7 +192,7 @@ lemma stem_len (hx : s.p.Index s.E x) :
     rw [← h.ker, h.len_ker, len_top, s.total_one, sub_sub_cancel]
   · rw [s.stem_top hx hd, s.remainder_zero hx hd, sub_self]
 
-lemma stem_cost [AngleAPI.{1,0}] (hx : s.p.Index s.E x) :
+lemma stem_cost (hx : s.p.Index s.E x) :
     s.X.cost (s.stem x) = 0 := by
   by_cases hd : s.p.Live s.E x
   · obtain ⟨h⟩ := s.hatch_nonempty hd
@@ -275,7 +270,6 @@ namespace Faced
 variable {h} {j : s.Ax} {t : ℝ} (hf : h.Faced l j t)
 include hf
 
-omit [GeometryAPI] in
 lemma index : s.p.Index s.E (x + TI.wall l.1 l.2 t) :=
   h.live.index.add (TI.legal_wall hf.ray.toNormed hf.ray.cols l.2 hf.pos.le hf.rat)
 

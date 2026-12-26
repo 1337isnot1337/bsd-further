@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Rate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Packet
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Paint
@@ -150,7 +150,7 @@ lemma level_sweep (hw : B.mass ≤ w) (C) (hP : Named T P) (hb : 0 ≤ b) (t : �
 
 end Valid
 
-private lemma score {X : Type*} [Flags X] [CutTheory X]
+private lemma score {X : Type*} [Flags X]
     (g : ℝ → Obj X) (hg : Antitone g)
     (hc : Continuous fun t => len (g t))
     (b : ℝ) (hb : 0 ≤ b) (h : ∀ t, b < t → g t = ⊥)
@@ -189,7 +189,7 @@ private lemma score {X : Type*} [Flags X] [CutTheory X]
   · simp [h t (by exact not_le.mp (by assumption))]
 
 theorem Valid.cut_simplex
-    [CutAPI.{1}] {p : Page T E ι} (hp : p.Valid) (hw : B.mass ≤ w) (C)
+    {p : Page T E ι} (hp : p.Valid) (hw : B.mass ≤ w) (C)
     {P b} (hP : Named T P) (hb : 0 ≤ b)
     {t} (ht : 0 < t)
     : cut (p.simplex w B C P b) t = p.level w B C P b (B.h - t) := by

@@ -66,7 +66,6 @@ namespace Ready
 
 variable
   [T.Laws] [C.Ab] [C.Biexact] [C.ProductLength] [C.Linear KB] [C.Compatible KB] [W.Good]
-  [RecordLaws]
   {a} (h : a.Ready)
 
 include h
@@ -176,7 +175,6 @@ end Tape
 
 /-- At fixed parameters: use width accuracy to pay the integrated losses. -/
 theorem produce
-    [RecordLaws]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Biexact]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB]
@@ -209,7 +207,7 @@ theorem produce
   exact ⟨a.grove r, h.ok hg.pos, rfl, h.seed hp.simple hg hl⟩
 
 public theorem initialSeed
-    [RecordLaws] [RecordEstimate]
+    [RecordEstimate]
     [RecordSelection]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Tensor] [C.Rectangle] [C.Biexact]

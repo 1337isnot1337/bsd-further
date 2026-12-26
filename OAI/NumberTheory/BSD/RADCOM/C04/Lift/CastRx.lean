@@ -72,13 +72,13 @@ def dual (x : (T.arch A).L) : (dualStage w).X A := revPt (scalePt _ (shift (dil 
 lemma dual_inf (x y : (T.arch A).L) :
     dual w (x ⊓ y) = dual w x ⊔ dual w y := by
   unfold dual
-  rw [ind_meet, dil_inf, shift_inf]
+  rw [ind_inf, dil_inf, shift_inf]
   rfl
 
 lemma dual_sup (x y : (T.arch A).L) :
     dual w (x ⊔ y) = dual w x ⊓ dual w y := by
   unfold dual
-  rw [ind_join, dil_sup, shift_sup]
+  rw [ind_sup, dil_sup, shift_sup]
   rfl
 
 variable (hΛ : 0 < Λ)
@@ -100,7 +100,7 @@ lemma dual_top : dual w (⊤ : (T.arch A).L) = 0 := by
 lemma len_dual (x : (T.arch A).L) : len (dual w x) = 1 - len x := by
   change -(Rescale.factor Λ⁻¹ * len (shift (dil Λ (ind x)) (-Λ))) = _
   have r : rate (T.arch A).X = 1 := Lat.rate_one (W := T.X) A
-  rw [Rescale.factor_eq (inv_pos.mpr hΛ), len_shift, len_dil hΛ.le, ind_len, r]
+  rw [Rescale.factor_eq (inv_pos.mpr hΛ), len_shift, len_dil hΛ.le, len_ind, r]
   field_simp
   ring
 
@@ -112,7 +112,7 @@ lemma isInd_dual (x : (T.arch A).L) : IsInd (dual w x) := by
   change (Rescale.factor Λ⁻¹ * size (shift (dil Λ (ind x)) (-Λ)))^2 = _
   have r : rate (T.arch A).X = 1 := Lat.rate_one (W := T.X) A
   rw [Rescale.factor_eq (inv_pos.mpr hΛ), mul_pow, size_sq_shift, size_dil hΛ.le,
-    mul_pow, ind_size_sq, len_dil hΛ.le, ind_len, r]
+    mul_pow, size_sq_ind, len_dil hΛ.le, len_ind, r]
   field_simp
   ring
 
@@ -153,7 +153,7 @@ lemma len_union (x y : (T.arch A).L) (p : FinPlace K) {t : ℝ} (ht : 0 ≤ t) :
 
 omit hΛ [RescaleAPI.{1}] in
 lemma total_arch : total (T.arch A).L = 1 :=
-  obj_total.trans (Lat.rate_one (W := T.X) A)
+  total_obj.trans (Lat.rate_one (W := T.X) A)
 
 /-! ## Receiver -/
 

@@ -35,10 +35,8 @@ variable [M.Energy]
 theorem neutral_last : W.Neutral (M.host d.c d.last d.o.ω) :=
   (M.register_ray d.last _ d.ok.ω_pos).neutral
 
-variable [BackAPI]
-
 theorem read_return
-    [Coh.BackLocal] [W.Strict] (h : Echo v d.p.T (M.host d.c d.last d.o.ω) (d.output M) d.loud)
+    [W.Strict] (h : Echo v d.p.T (M.host d.c d.last d.o.ω) (d.output M) d.loud)
     : M.Returns v (d.o.rate d.p) d.c d.last := by
   obtain ⟨X, x, xpos, h⟩ := h
   have cost := x.cost_nonneg (d.neutral_last M)
@@ -57,7 +55,7 @@ theorem read_return
 
 variable [T.Laws] [T.Bridge] [W.Coords] [M.Core]
 
-omit [BackAPI] [T.Laws] in
+omit [T.Laws] in
 theorem neutral_pad : W.Neutral (M.obj d.bed d.pad) := by
   rw [bed, pad, M.obj_add d.sep d.low_ok d.half_ok, fr, M.obj_rays d.t d.spread (half_pos d.A_pos)]
   refine (pureFrame.register M y_color (half_pos d.ok.b_pos)).neutral.mul ?_
@@ -89,7 +87,6 @@ theorem finish_cancel (e : Echo v d.p.T (M.obj d.hall d.finalQ) (d.finish M) d.l
     at e
   exact rules.cancel (d.neutral_pad M) ⟨(d.neutral_last M).bundle, M.dualPacket_le ..⟩ e
 
-omit [BackAPI] in
 theorem reg_extra : W.Regular (M.host 0 d.last d.w) (d.extra M) :=
   M.packets.regular_dualPacket d.dummy_ok.ok d.last.row
 
@@ -139,7 +136,7 @@ theorem sends_center
 
 include rules in
 theorem returns
-    [T.Levels] [ShearAPI] [Coh.BackLocal]
+    [T.Levels] [ShearAPI]
     (cheap : d.o.dummyCost M d.last < δ * d.p.T)
     (e : Echo v d.p.T (d.o.Y M * (d.Z M).E) (d.target M) (δ * d.p.T))
     : M.Returns v (d.o.rate d.p) d.c d.last := by
@@ -157,7 +154,7 @@ end Device
 
 open OAI.NumberTheory.ShaFiniteness in
 public theorem resonance
-    [Kernel] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal]
+    [Kernel] [PacketAPI] [ShearAPI]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords]
     {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [M.Restores]

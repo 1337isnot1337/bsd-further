@@ -28,7 +28,7 @@ structure Span {W : Coh} (A B C : W.C.Ob) (f j : W.C.Back.Arr)
 
 namespace Span
 
-variable {W : Coh} [BackAPI]
+variable {W : Coh}
 variable {A B C : W.C.Ob} {f j : W.C.Back.Arr} {X H X' Z L Y : W.G.Back.Cut}
 variable (s : Span A B C f j X H X' Z L Y)
 include s
@@ -59,7 +59,7 @@ theorem cost : W.cost C Y ≤ W.cost B Z := by
   exact le_trans (le_add_of_nonneg_right ((s.z.sup (c.toRegular.map s.h.bundle s.hj)).cost_nonneg
     s.h.neutral)) n
 
-variable [W.Strict] [BackLocal] {v : W.Place} (n : v.Normal)
+variable [W.Strict] {v : W.Place} (n : v.Normal)
 variable {T d : ℝ} {G : W.C.Back.Cut}
 include n
 
@@ -155,11 +155,10 @@ def L (w : ℝ) := D.tape.last Δ w (P.H w)
 def Y (u w : ℝ) := D.tape.last Δ w (P.Z u w)
 
 namespace Valid
-variable {P} [W.Here] [BackAPI] (p : P.Valid)
+variable {P} [W.Here] (p : P.Valid)
 include p
 variable {u w : ℝ}
 
-omit [BackAPI] in
 theorem nn : 0 ≤ Δ := p.pos.le
 
 attribute [local wt_fwd] h v free nn
@@ -295,7 +294,7 @@ def net {W : Coh} (v : W.Place) (T : ℝ) (C : W.C.Ob) (Y : W.G.Back.Cut) :=
   (T * W.r C) * v.liftPrice T C (v.bar T C Y) - T * len Y
 
 section
-variable {W : Coh} [W.Strict] [BackLocal] [BackAPI] {v : W.Place} {T : ℝ}
+variable {W : Coh} [W.Strict] {v : W.Place} {T : ℝ}
 variable {C : W.C.Ob} (r : v.Rate T C)
 include r
 
@@ -342,7 +341,6 @@ attribute [local wt_fwd] toValid
 def credit (P : Plan D B Δ) (T : ℝ) (r : Strip W → ℝ) (u : ℝ) :=
   2 * (D.cost B (P.X u) u - r (P.X u)) + T * (len (P.H u) - len (P.X u u))
 
-variable [BackAPI]
 include p
 
 theorem credit_zero :
@@ -359,11 +357,8 @@ theorem credit_tail : ∀ᶠ n : ℕ in atTop, credit P T r (n * Δ) = T * (D.ρ
   rw [credit, z, hh, p.award.bot]
   simp [cost]
 
-omit [BackAPI] in
 theorem tape_rate : D.v.Rate T (D.T Δ) :=
   ⟨normal _, p.t, p.h.neutral _, (p.h.rank_T p.nn).symm ▸ mul_pos p.h.pos p.pos⟩
-
-variable [BackLocal] [DrumAPI]
 
 theorem cost_drop {u w s : ℝ} (hu : 0 ≤ u) (e : u+Δ=w) (l : P.X u ≤ K s) :
     D.cost B (P.X u) w - D.cost B (P.X u) u ≤ Δ * D.rate B (K s) := by
@@ -437,8 +432,6 @@ def onV (J : ℝ → Strip W) (s : ℝ) : Strip W := P.V ⊓ J s
 def reserve (J : ℝ → Strip W) (d : ℝ) (U : Strip W) :=
   W.bmass (D.bar D.p d B 0 (U 0) ⊓ D.basket d B (P.onV J) 0)
 
-variable [BackAPI]
-
 variable {P} {F : ℝ → Thread W} {T e : ℝ} {x y : W.G.Back.NFlag}
   {Q : ℝ → ℝ → W.C.Back.Cut} {J : ℝ → Strip W}
 
@@ -454,13 +447,12 @@ include p
 
 theorem g : D.Graded B P.V (P.onV J) := p.graded p.posts.toGraded
 
-omit [BackAPI] in
 theorem g0 : P.onV J 0 = P.V := by
   rw [onV, p.posts.nn, inf_eq_left.mpr p.v.le_full]
 
 attribute [local wt_fwd] toValid
 
-variable [BackLocal] {d : ℝ} (hd : 0 ≤ d)
+variable {d : ℝ} (hd : 0 ≤ d)
 include hd
 
 /-- Same overlap at later widths by q deletion. -/
@@ -488,7 +480,7 @@ theorem tail [Reception] (w : ℝ) {G}
   exact (p.h.arrival_mono hd (st.regular w).le (inf_le_right.trans (p.posts.leFlag s w)) s0 le_rfl).trans
     (p.f.receives p.h B w s0 d hd)
 
-theorem image [DrumAPI] (w : ℝ) {G}
+theorem image (w : ℝ) {G}
     (hg : G ≤ D.v.refill T d (D.S B w) (P.V w) (D.basket d B (P.onV J) w)) :
     (D.v.bredArr (T+d) (D.bev B w)).map G ≤
       D.v.bar (T+d) (D.T w) (P.H w) ⊔ Q (T+d) w := by
@@ -536,7 +528,7 @@ theorem bonus (hu : 0 ≤ u) (e' : u+Δ=w) (hs : s ≤ w-2*Δ) {U}
     (masked.trans (sup_le_sup ((W.extended D.p).bar_mono hd (p.light.free _).toBHost l) le_rfl))
     (uy.trans ((W.extended D.p).bar_mono hd (p.light.free _).toBHost m))
 
-variable [DrumAPI] [Reception]
+variable [Reception]
 
 theorem award : P.Award T y.cut (P.reserve J d) where
   bot := by simp [reserve, p.h.bar_bot _ hd]
@@ -580,7 +572,7 @@ end
 
 section
 variable {W : Coh} {D : Drum W} {B : Box} {Δ : ℝ}
-variable [W.Here] [BackAPI] [BackLocal]
+variable [W.Here]
 
 theorem pay_net {v : W.Place} {T : ℝ} {C : W.C.Ob} (r : v.Rate T C)
     {y : W.G.Back.NFlag} (hy : W.StepF C y) :
@@ -596,7 +588,7 @@ theorem pay_net {v : W.Place} {T : ℝ} {C : W.C.Ob} (r : v.Rate T C)
   rw [pay_sub, pay_const_mul, i, pay_const_mul, hy.simple.pay_len hy.host, W.rk_H]
   ring
 
-variable [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [Reception] [FiniteSurvival]
 
 theorem finish {P : Plan D B Δ} {F : ℝ → Thread W} {T e : ℝ}
     {x y : W.G.Back.NFlag} {Q : ℝ → ℝ → W.C.Back.Cut} {G J : ℝ → Strip W}

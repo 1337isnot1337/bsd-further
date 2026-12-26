@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Live
 import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Bandfare
@@ -13,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14
 open Sheet Coh OAI.NumberTheory.HeckeWeil.AR Reel MeasureTheory Topology Filter
 
 namespace Drum.Good
-variable {W : Coh} [W.Here] [DrumAPI]
+variable {W : Coh} [W.Here]
 
 lemma sum_live {D : Drum W} (h : D.Good) {n : ℕ} {B : Fin n → Box} {w c : ℝ}
     (sep : Pairwise fun i j => (B i).band.Disj (B j).band)
@@ -41,7 +42,7 @@ lemma sum_live {D : Drum W} (h : D.Good) {n : ℕ} {B : Fin n → Box} {w c : �
 
 end Drum.Good
 
-public theorem finiteSurvival [BackAPI] [BackLocal] [DrumAPI] :
+public theorem finiteSurvival :
     FiniteSurvival where
   survives {W _ D} h {H μ N} hn _ free stops fuel A := by
     intro w hw s valid

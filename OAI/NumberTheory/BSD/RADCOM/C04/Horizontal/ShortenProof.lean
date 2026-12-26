@@ -1,11 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetBase
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.PacketMap
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
@@ -61,7 +60,7 @@ structure Witness (t u w r : ℝ) (g : E.dyadic) (f : W.G.Arr) : Prop where
   specializes {p h} : E.Good p → 0 ≤ h →
     ∃ f', (W.place p).Specializes h (W.unary t u) (W.unary t w) f f' ∧ f'.Mono
 
-variable [JetLaw] {W E} in
+variable {W E} in
 open Arr in
 lemma Witness.retag {t u w r g f} (k : Witness W E t u w r g f) (s : ℝ) :
     ∃ f, Witness W E s u w r g f := by
@@ -106,26 +105,19 @@ lemma dp (hu : 0 < u) : (u • A).DP S := HJetProof.axis I hu
 lemma diag (h : r < w) : (r : ℝ) < (w • A).diagonal I := by
   rw [HJetProof.diag_axis]; exact_mod_cast h
 
-section
-variable [HJetAPI]
-
-lemma jet (hu : 0 < u) (g : E.dyadic) (d) :
+lemma jet (g : E.dyadic) (d) :
     W.jet E I u g d = W.hjet E .E (u • A) I g.val d :=
-  (W.hjet_axis E hc hu g.val d).symm
+  (W.hjet_axis E (a := .E) g.val d).symm
 
 lemma image (hr : 0 ≤ r) (lt : r < w) (g : E.dyadic) :
     (W.act E ((w-r) • A) (w • A) (wall E .E v g.val r)).im = W.jet E I w g r := by
   have hw := hr.trans_lt lt
-  rw [sub_smul, jet W E hw, W.act_axis_im E (dp hw) hi hc (tor E g) hr (diag lt)]
-end
+  rw [sub_smul, jet W E, W.act_axis_im E (dp hw) hi hc (tor E g) hr (diag lt)]
 
 lemma adm (g : E.dyadic) (w : ℚ) (hr : 0 ≤ r) :
     Adm (w • A - (w-r) • A) (wall E .E v g.val r) := by
   rw [sub_smul, sub_sub_cancel, ← QMat.sq_unitRow]
   exact hv.adm (tor E g) hr
-
-section
-variable [HJetAPI] [HWallsAPI] [JetLaw]
 
 lemma witness (t : ℝ) (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     ∃ f, Witness W E t (w-r) w r g f := by
@@ -161,15 +153,13 @@ lemma witness (t : ℝ) (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     have le : (w-r) • A ≤ w • A := by
       rw [sub_smul]
       exact sub_le_self _ (smul_nonneg hr (diagId_nonneg _))
-    rw [jet W E hu, jet W E hw]
+    rw [jet W E, jet W E]
     exact W.act_hjet E (dp hu) (dp hw) le hi hc ad (tor E j) b
   · intro p h hp hh
     rw [← W.horiz_axis E I hu, ← W.horiz_axis E I hw]
     have mono := W.actAt_wall_mono E hp hh h1 hv g.property hr
     rw [e] at mono
     exact ⟨_, W.spec_act p hh h1 h2 ad, mono⟩
-
-end
 
 local notation "N" => (-QMat.diagId S)
 
@@ -179,8 +169,6 @@ lemma integral : (N).Integral True color color := .neg (.diagId _)
 
 lemma negPull (q : ℚ) : (q • A).pull N = q • A := by
   rw [← Rat.cast_smul_eq_qsmul ℝ, smul_pull, ← QMat.sq_unitRow, ← QMat.sq_mul, neg_v, QMat.sq_neg]
-
-variable [HJetAPI]
 
 lemma neg_match (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     (W.act E ((w-r) • A) (w • A) (wall E .E (-v) (-g).val r)).im ≤ W.jet E I w g r := by
@@ -193,9 +181,9 @@ lemma neg_match (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
   have e : w • A - r • (-v).sq = (w-r) • A := by rw [QMat.sq_neg, QMat.sq_unitRow, sub_smul]
   have h := W.act_wall_matched E (dp hw)
     (by rw [e]; exact (dp (sub_pos.mpr lt)).toPD) m
-  rwa [e, Finset.sup_singleton, ← jet W E hw] at h
+  rwa [e, Finset.sup_singleton, ← jet W E] at h
 
-lemma motion_neg [JetLaw] (hw : 0 < w) :
+lemma motion_neg (hw : 0 < w) :
     ∃ f : W.C.Arr, (f :ₒ W.unary I w ⟶ W.unary I w) ∧ f.Iso ∧
       ∀ (g : E.dyadic) b, (W.η.arr f).map (W.jet E I w g b) = W.jet E I w (-g : E.dyadic) b := by
   let f := W.hpull E (w • A) N
@@ -237,10 +225,10 @@ lemma motion_add (hw : 0 < w) (g : E.dyadic) :
   refine ⟨_, ?_, W.deck_iso E (dp hw).toPD ht, ?_⟩
   · rw [← W.horiz_axis E I hw]; wt
   · intro j b
-    rw [add_comm, ← sub_neg_eq_add, jet W E hw, jet W E hw]
+    rw [add_comm, ← sub_neg_eq_add, jet W E, jet W E]
     exact W.deck_hjet E (dp hw) hi hc ht (tor E j) e b
 
-lemma signed [JetLaw] (hw : 0 < w) (t t' : ℝ) (g : E.dyadic) (z : ℤ)
+lemma signed (hw : 0 < w) (t t' : ℝ) (g : E.dyadic) (z : ℤ)
     (hz : z = 1 ∨ z = -1) :
     ∃ f : W.C.Arr, (f :ₒ W.unary t w ⟶ W.unary t' w) ∧ f.Iso ∧
       ∀ (j : E.dyadic) b, (W.η.arr f).map (W.jet E t w j b) =
@@ -265,28 +253,43 @@ end ShortenProof
 
 open ShortenProof Sheet
 
-public theorem jetShortenAPI [JetLaw]
-    [HJetAPI] [HWallsAPI] : JetShortenAPI where
-  jet_shorten := by
-    rintro W _ E t _ _ g ⟨w, rfl⟩ ⟨r, rfl⟩ hr lt
-    obtain ⟨f,k⟩ := witness W E t g (Rat.cast_nonneg.mp hr) (Rat.cast_lt.mp lt)
-    exact ⟨f, shortens (W.fan_jet_dyadic E t (sub_pos.mpr lt))
-      (W.fan_jet_dyadic E t (hr.trans_lt lt)) k.on k.mono k.im k.same k.all⟩
-  spec_jet_shorten := by
-    rintro W _ E t _ _ g p h ⟨w, rfl⟩ ⟨r, rfl⟩ hr lt hp hh
-    obtain ⟨f,k⟩ := witness W E t g (Rat.cast_nonneg.mp hr) (Rat.cast_lt.mp lt)
-    obtain ⟨f',sp,m⟩ := k.specializes hp hh
-    refine ⟨f', shortens (W.fan_spec_jet E t hp hh (sub_pos.mpr lt))
-      (W.fan_spec_jet E t hp hh (hr.trans_lt lt)) sp.on' m ?_ ?_ ?_⟩
-    · have h := sp.spec_map_of_mono (W.extended p) m le_rfl
-      rw [Arr.map_full k.on.src, k.im, (W.place p).spec_full hh sp.left, Arr.map_full sp.on'.src] at h
-      exact h.symm
-    · intro b
-      exact sp.map_spec (W.extended p) (W.reg_jet ..).le (W.reg_jet ..).le (k.same b)
-    · intro j b
-      exact sp.map_spec (W.extended p) (W.reg_jet ..).le (W.reg_jet ..).le (k.all j b)
-  jet_signed := by
-    rintro W _ E t t' _ g z ⟨w, rfl⟩ hw hz
-    exact signed W E (Rat.cast_pos.mp hw) t t' g z hz
+variable (W : Coh) [W.Coords] (E : Curve)
+
+public theorem jet_shorten (t : ℝ) {w r : ℝ} (g : E.dyadic)
+    (hw : RatReal w) (hr : RatReal r) (nn : 0 ≤ r) (lt : r < w) :
+    ∃ f, Shortens (W.η.ob (W.unary t (w-r))) (W.η.ob (W.unary t w))
+      (fun j : E.dyadic => W.jet E t (w-r) j) (fun j : E.dyadic => W.jet E t w j) g r f := by
+  obtain ⟨w, rfl⟩ := hw
+  obtain ⟨r, rfl⟩ := hr
+  obtain ⟨f,k⟩ := witness W E t g (Rat.cast_nonneg.mp nn) (Rat.cast_lt.mp lt)
+  exact ⟨f, shortens (W.fan_jet_dyadic E t (sub_pos.mpr lt))
+    (W.fan_jet_dyadic E t (nn.trans_lt lt)) k.on k.mono k.im k.same k.all⟩
+
+public theorem spec_jet_shorten (t : ℝ) {w r : ℝ} (g : E.dyadic) {p h}
+    (hw : RatReal w) (hr : RatReal r) (nn : 0 ≤ r) (lt : r < w) (hp : E.Good p) (hh : 0 ≤ h) :
+    ∃ f, Shortens ((W.place p).red h (W.unary t (w-r))) ((W.place p).red h (W.unary t w))
+      (fun (j : E.dyadic) b => (W.place p).spec h (W.unary t (w-r)) (W.jet E t (w-r) j b))
+      (fun (j : E.dyadic) b => (W.place p).spec h (W.unary t w) (W.jet E t w j b)) g r f := by
+  obtain ⟨w, rfl⟩ := hw
+  obtain ⟨r, rfl⟩ := hr
+  obtain ⟨f,k⟩ := witness W E t g (Rat.cast_nonneg.mp nn) (Rat.cast_lt.mp lt)
+  obtain ⟨f',sp,m⟩ := k.specializes hp hh
+  refine ⟨f', shortens (W.fan_spec_jet E t hp hh (sub_pos.mpr lt))
+    (W.fan_spec_jet E t hp hh (nn.trans_lt lt)) sp.on' m ?_ ?_ ?_⟩
+  · have h := sp.spec_map_of_mono (W.extended p) m le_rfl
+    rw [Arr.map_full k.on.src, k.im, (W.place p).spec_full hh sp.left, Arr.map_full sp.on'.src] at h
+    exact h.symm
+  · intro b
+    exact sp.map_spec (W.extended p) (W.reg_jet ..).le (W.reg_jet ..).le (k.same b)
+  · intro j b
+    exact sp.map_spec (W.extended p) (W.reg_jet ..).le (W.reg_jet ..).le (k.all j b)
+
+public theorem jet_signed (t t' : ℝ) {w : ℝ} (g : E.dyadic) {z : ℤ}
+    (rat : RatReal w) (hw : 0 < w) (hz : z = 1 ∨ z = -1) :
+    ∃ f : W.C.Arr, (f :ₒ W.unary t w ⟶ W.unary t' w) ∧ f.Iso ∧
+      ∀ (j : E.dyadic) b, (W.η.arr f).map (W.jet E t w j b) =
+        W.jet E t' w (g + z • j : E.dyadic) b := by
+  obtain ⟨w, rfl⟩ := rat
+  exact signed W E (Rat.cast_pos.mp hw) t t' g z hz
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

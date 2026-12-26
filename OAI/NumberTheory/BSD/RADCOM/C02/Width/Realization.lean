@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Tape.Model
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitAPI
 public import OAI.NumberTheory.BSD.RADCOM.C02.Width.Metric
 public import OAI.NumberTheory.HeckeWeil.EN.IntegralAPI
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 import OAI.NumberTheory.HeckeWeil.AR.Area
 import OAI.NumberTheory.HeckeWeil.EN.Tensor
 
@@ -157,8 +157,6 @@ lemma call_le (x y : D.Pos) (t : ℝ) (ht : 0 ≤ t) :
   rw [call, ← b.shift_em _ ht]
   exact b.gap_le ..
 
-variable [DisplAPI.{1}]
-
 lemma area_le (x y : D.Pos) :
     (∫ t in Ioi 0, call (b.em y) (b.em x) t) ≤ PosLat.area x y :=
   setIntegral_mono_on (integrableOn_call ..) (PosLat.curve_int x y) measurableSet_Ioi
@@ -193,7 +191,6 @@ lemma sup_em (x y : D.Pos) : b.em (x ⊔ y) = b.em x ⊔ b.em y := by
   rw [gap_eq_sup, PosLat.gap_alt, b.len_em] at h
   rw [b.len_em, sub_left_inj.mp h]
 
-omit [DisplAPI.{1}] in
 lemma bot_em : b.em (⊥ : D.Pos) = 0 :=
   Em.ext (b.bot_send.trans Em.val_zero.symm)
 
@@ -206,8 +203,6 @@ lemma prod_em (x : D.Pos) (y : E.Pos) : b.em (x.prod y) = b.em x ⊞ₑ b.em y :
   apply Em.ext
   rw [Em.val_box]
   exact b.prod x y
-
-variable [DisplAPI.{1}]
 
 lemma pull_em (D : Digit p M) (f : RHom D.reg E.reg) (y : E.Pos) :
     b.em (Digit.Pos.pull D f y) = Ent.pull 0 f.val (b.em y) := by

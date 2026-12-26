@@ -39,7 +39,7 @@ private theorem indicator (U : L)
     funext t
     simp only [y, x, First.move_apply, First.zero_apply, sub_nonpos]
     split_ifs <;> simp
-  refine CutProof.bounded _ ?_ ?_ 0 1 (fun _ h => ite_eq_left h) (fun _ h => ?_)
+  refine isFil_bounded _ ?_ ?_ 0 1 (fun _ h => ite_eq_left h) (fun _ h => ?_)
   · rw [e]
     exact x.anti.sup (y.anti.inf antitone_const)
   · rw [e]
@@ -70,9 +70,6 @@ theorem has (L : Type u) [RankLat L] : Nonempty (HasFlags L) := by
 end FrameFlags
 
 public instance : FlagTheory where
-  toCutAPI := cutAPI
-  toDisplAPI := displAPI
-  toScoreAPI := scoreAPI
   has := FrameFlags.has
 
 end OAI.NumberTheory.ShaFiniteness

@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.PacketRegular
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet LitMult
 
-public theorem packetAPI [BackAPI] : PacketAPI where
+public theorem packetAPI : PacketAPI where
   packets M := {
     packet_eq := M.packet_rat _
     dualPacket_eq := M.dualPacket_rat _

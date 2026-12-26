@@ -16,7 +16,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable {W : Coh} [BackAPI] [W.Strict] {A B : W.C.Ob} {f : W.G.Arr}
+variable {W : Coh} [W.Strict] {A B : W.C.Ob} {f : W.G.Arr}
 
 namespace Place.Specializes
 

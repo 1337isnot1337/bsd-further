@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Plug
 import OAI.NumberTheory.BSD.RADCOM.C05.Grid.Cat.Shape
@@ -65,7 +66,7 @@ theorem swapped (h : Both D E X Y Z m) (x : X.Typed D) (y : Y.Typed E) :
   second v b := (Grid.Iso.swapLeft x _).trans (h.first v b)
 
 variable [C.Linear KB] [C.Rectangle] [C.Reg]
-   [C.Biexact] [C.Compatible KB] [T.BasicLaws] [WallFreezeTheory]
+   [C.Biexact] [C.Compatible KB] [T.BasicLaws]
   {t u : Finset ℕ}
 
 private theorem extend_first (h : Both (floorD k s) E X Y Z m) (p : Parts s t u)

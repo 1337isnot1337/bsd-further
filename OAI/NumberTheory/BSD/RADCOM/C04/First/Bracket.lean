@@ -75,8 +75,6 @@ private lemma local_bracket (hA : A.Small T.K (u-w)) (hw : 0 ≤ w) (hu : w ≤ 
     exact (Pull.len_map_le ..).trans ((Pull.len_map_le ..).trans
       (len_mono (radial_beta v hp hprec hS g)))
 
-variable [AngleAPI.{1, 0}]
-
 private lemma bracket_upper (hA : A.Small T.K a) (hw : 0 ≤ w) (B : Box) (g) :
     T.bracket w B g A ≤ T.slot e w B g ∧
     len (T.bracket w B g A) ≤ A.row.ratio * B.mass := by
@@ -103,7 +101,6 @@ private lemma bracket_mul_le (hA : A.Small T.K a) {R : IMat f d} {b} (hR : R.Sma
   rw [← T.map_bracket hR hA' hw hu, T.bracket_eq hA' hw hu]
   exact Pull.map_mono _ (T.bracket_upper hR (hw.trans hu) B g).1
 
-omit [AngleAPI.{1, 0}] in
 private lemma bracket_add_le (hA : A.Small T.K a) {R : IMat d e} (hR : R.Small T.K a)
     (hw : 0 ≤ w) (B g) :
     T.bracket w B g (A + R) ≤ T.bracket w B g A ⊔ T.bracket w B g R := by
@@ -259,7 +256,7 @@ public lemma raw_map {R : IMat e f} (hR : R.Small T.K (u-w))
   rw [Row.image, hi]
   rfl
 
-omit [T.Seed] [AngleAPI.{1, 0}] in
+omit [T.Seed] in
 public lemma raw_subdivide (hw : B.mass ≤ w) (g) (S : Row e)
     {ι : Type} [Finite ι] {f : ι → Band} (hs : B.band.Subdivision f) :
     T.cyl w B g S = ⨆ i, T.cyl w (B.withBand (f i)) g S := by

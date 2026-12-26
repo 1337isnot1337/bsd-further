@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Basic
 
@@ -45,7 +46,7 @@ def mask (A : W.C.Ob) (r : R) : W.G.Back.Cut :=
 def twine (A : W.C.Ob) (r : R) (X : W.G.Back.Cut) :=
   L.Z.sum fun s => (L.atShift A (s-r)).map X
 
-variable [BackAPI] [W.Strict] [W.Metric] [W.TensorCompat]
+variable [W.Strict] [W.Metric] [W.TensorCompat]
 
 lemma pad_mono : Monotone L.pad := by
   intro X Y h

@@ -31,7 +31,6 @@ open scoped unitInterval
 
 variable {W : Coh} [W.Metric] {A B : W.C.Ob} {x y : W.G.Back.NFlag} {X : W.G.Back.Cut}
 variable {f : W.C.Back.Arr} {ι : Type*}
-variable [BackAPI]
 
 /-! ## Regular simple flags -/
 
@@ -73,7 +72,6 @@ namespace StepF
   exact hx.simple.rec_cut_add e t (W.Regular A)
     (fun s => (hx.regular s).inf (hy.regular _)) (fun _ _ => Regular.sup)
 
-omit [BackAPI] in
 @[wt] theorem shift (hx : W.StepF A x) (a : ℝ) : W.StepF A (x.shift a) := by
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.shift a⟩
   rw [cut_shift]
@@ -145,7 +143,6 @@ namespace TestF
   exact hx.simple.rec_cut_add e t (W.Free A)
     (fun s => (hx.free s).inf (hy.free _)) (fun _ _ => Free.sup)
 
-omit [BackAPI] in
 @[wt] theorem shift (hx : W.TestF A x) (a : ℝ) : W.TestF A (x.shift a) := by
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.shift a⟩
   rw [cut_shift]

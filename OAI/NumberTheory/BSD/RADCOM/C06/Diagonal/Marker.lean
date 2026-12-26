@@ -145,7 +145,7 @@ private theorem stamp_cover {Y : Widths} (hx : g.Good p X)
   exact (UP.eventually_full_ne (B.fits U hx) nz).mono fun i hn =>
     (I.acts i).cover (hx.ok i) (g.p_valid h) (step.pull g.allowed) (pen.pull g.allowed) hn
 
-variable [C.Ranked] [WallRayTheory]
+variable [C.Ranked]
 
 /-- Marker at narrow widths in the frozen limit. -/
 def inner : MarkMap T (Limit U C) :=

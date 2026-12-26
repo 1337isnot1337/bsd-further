@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.TransferService
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Move
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Deficit
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedRank
@@ -75,8 +75,7 @@ private theorem pixel_of_slice
     fun h => r'.le_all hl ha.toDomain (by simpa using hb.2) (p.le hb) _ h
   ⟩
 
-public theorem transfer [Eul.GramTheory]
-    (m : M.Valid) (y : Y.Good) (hp : P.IsMixed M.markers ∅ (M.tail ta tw))
+public theorem transfer (m : M.Valid) (y : Y.Good) (hp : P.IsMixed M.markers ∅ (M.tail ta tw))
     (iso : A.IsoOn (P.tensR S) e (tail M ta tw)) (x : From M ta tw A S e X X₀)
     (hl : From M ta tw A S e l l₀) (hr : From M ta tw A S e r r₀)
     {ε : ℝ} {q : ℍ} (cal : Calibrated P Y M ta tw X₀ l₀ r₀ ε q)

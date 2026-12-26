@@ -1,15 +1,17 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rules
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Spec
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
-namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
-open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR BackLocalData
+namespace OAI.NumberTheory.BSD.RADCOM.Coh
+open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
 
-variable [BackAPI] {W : Coh}
+variable {W : Coh}
   {v : W.Place} {h : ℝ} {A B : W.C.Ob} {X Y : W.G.Back.Cut} {U V : W.C.Back.Cut}
+
+namespace Place
 
 private theorem codim_orth (x : W.BHost A X) :
     (W.η.ob A).codim ((W.η.ob A).orth X) = len X := by
@@ -27,7 +29,7 @@ variable [W.Strict]
 
 /-! ### Products -/
 
-private theorem mk_bmass_bar_rmul
+public theorem Extended.bmass_bar_rmul
     (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) (b : W.Bundle B)
     (hv : V ≤ (v.bred h B).full) :
     W.bmass (v.bar h A X ⊛ V) = len X * W.bmass V := by
@@ -35,7 +37,7 @@ private theorem mk_bmass_bar_rmul
     orth_rect (bar_le ..) hv, e.orth_bar hh x,
     (e.dom x.host).codim_cross hh b (orth_le ..), codim_orth x]
 
-private theorem mk_bmass_rmul_bar
+public theorem Extended.bmass_rmul_bar
     (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A) (hu : U ≤ (v.bred h A).full)
     (y : W.BHost B Y) :
     W.bmass (U ⊛ v.bar h B Y) = W.bmass U * len Y := by
@@ -43,7 +45,7 @@ private theorem mk_bmass_rmul_bar
     orth_rect hu (bar_le ..), e.orth_bar hh y,
     (e.dom y.host).codim_cross' hh a (orth_le ..), codim_orth y]
 
-private theorem mk_bar_rmul_sup {V' : W.C.Back.Cut}
+public theorem Extended.bar_rmul_sup {V' : W.C.Back.Cut}
     (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) (b : W.Bundle B)
     (hv : V ≤ (v.bred h B).full) (hv' : V' ≤ (v.bred h B).full) :
     v.bar h A X ⊛ (V ⊔ V') = v.bar h A X ⊛ V ⊔ v.bar h A X ⊛ V' := by
@@ -54,7 +56,7 @@ private theorem mk_bar_rmul_sup {V' : W.C.Back.Cut}
     e.orth_bar hh x]
   exact (e.dom x.host).cross_inf hh b (orth_le ..) (orth_le ..)
 
-private theorem mk_sup_rmul_bar
+public theorem Extended.sup_rmul_bar
     (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A) (hu : U ≤ (v.bred h A).full)
     (hva : V ≤ (v.bred h A).full) (y : W.BHost B Y) :
     (U ⊔ V) ⊛ v.bar h B Y = U ⊛ v.bar h B Y ⊔ V ⊛ v.bar h B Y := by
@@ -65,7 +67,7 @@ private theorem mk_sup_rmul_bar
     e.orth_bar hh y]
   exact (e.dom y.host).cross_inf' hh a (orth_le ..) (orth_le ..)
 
-private theorem mk_map_bar_rmul {D : W.C.Ob}
+public theorem Extended.map_bar_rmul {D : W.C.Ob}
     {g : W.C.Back.Arr} (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) (b : W.Bundle B)
     (d : W.Bundle D) (rg : g :ₒ v.bred h B ⟶ v.bred h D) (hv : V ≤ (v.bred h B).full) :
     ((v.bred h A).id * g).map (v.bar h A X ⊛ V) = v.bar h A X ⊛ g.map V := by
@@ -77,7 +79,7 @@ private theorem mk_map_bar_rmul {D : W.C.Ob}
     rg.orth_map_front, Arr.front_mul, front_id, front_bred, e.orth_bar hh x]
   exact (e.dom x.host).comap_cross hh d b rg.front_eq (orth_le ..)
 
-private theorem mk_map_rmul_bar {D : W.C.Ob}
+public theorem Extended.map_rmul_bar {D : W.C.Ob}
     {f : W.C.Back.Arr} (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A) (d : W.Bundle D)
     (rfd : f :ₒ v.bred h A ⟶ v.bred h D) (hu : U ≤ (v.bred h A).full) (y : W.BHost B Y) :
     (f * (v.bred h B).id).map (U ⊛ v.bar h B Y) = f.map U ⊛ v.bar h B Y := by
@@ -89,7 +91,7 @@ private theorem mk_map_rmul_bar {D : W.C.Ob}
     rfd.orth_map_front, Arr.front_mul, front_id, front_bred, e.orth_bar hh y]
   exact (e.dom y.host).comap_cross' hh d a rfd.front_eq (orth_le ..)
 
-private theorem mk_bar_mul (e : v.Extended) (hh : 0 ≤ h)
+public theorem Extended.bar_mul (e : v.Extended) (hh : 0 ≤ h)
     (x : W.BHost A X) (y : W.BHost B Y) :
     v.bar h (A * B) (X * Y) = v.bar h A X ⊛ v.bar h B Y := by
   have a := e.dom x.host
@@ -98,7 +100,7 @@ private theorem mk_bar_mul (e : v.Extended) (hh : 0 ≤ h)
     perp_cross (a.spec_le hh) (b.spec_le hh)]
   rfl
 
-private theorem mk_bar_cross (e : v.Extended)
+public theorem Extended.bar_cross (e : v.Extended)
     (hh : 0 ≤ h) (x : W.BHost A X) (y : W.BHost B Y) :
     v.bar h (A * B) ((W.H A).cross (W.H B) X Y) =
       v.bar h A X ⊛ (v.bred h B).full ⊔ (v.bred h A).full ⊛ v.bar h B Y := by
@@ -109,78 +111,88 @@ private theorem mk_bar_cross (e : v.Extended)
     perp_inf, perp_mul_full (a.spec_le hh), perp_full_mul _ (b.spec_le hh)]
   rfl
 
-variable (W) in
-public theorem productRules : ProductRules W where
-  bmass_bar_rmul := mk_bmass_bar_rmul
-  bmass_rmul_bar := mk_bmass_rmul_bar
-  bar_rmul_sup := mk_bar_rmul_sup
-  sup_rmul_bar := mk_sup_rmul_bar
-  map_bar_rmul := mk_map_bar_rmul
-  map_rmul_bar := mk_map_rmul_bar
-  bar_mul := mk_bar_mul
-  bar_cross := mk_bar_cross
-
 /-! ### Modification -/
 
 private theorem orth_bar (hh : 0 ≤ h) (x : W.Regular A X) :
     (v.red h A).orth (v.bar h A X) = v.spec h A ((W.η.ob A).orth X) :=
   orth_perp ((x.reg.dom v).spec_le hh)
 
-omit [BackAPI] [W.Strict] in
+omit [W.Strict] in
 private theorem toward_eq (v : W.Place) (h A U) :
     v.toward h A U = v.qmod h A ((v.red h A).orth U) := rfl
 
-omit [BackAPI] [W.Strict] in
+omit [W.Strict] in
 private theorem cost_eq (W : Coh) (A X) :
     W.cost A X = W.qdeg A ((W.η.ob A).orth X) := rfl
 
-variable (W) in
-public theorem towardRules [RedRules W] : TowardRules W where
-  bundle_toward v hh a _ := v.bundle_qmod hh a _
-  H_toward v hh a _ := congrArg Ob.back (v.eta_qmod hh a _)
-  r_toward v hh a _ := (v.below_qmod hh a _).r.symm
-  regular_toward v hh a _ _ := by
-    rw [toward_eq]
-    constructor
-    · intro x
-      have r := (v.reg_qmod hh a _).mp x.reg
-      have l := x.le
-      rw [H] at l
-      rw [v.eta_qmod hh a] at l r
-      exact ⟨⟨a,l⟩,r⟩
-    · intro x
-      refine ⟨⟨v.bundle_qmod hh a _, ?_⟩, (v.reg_qmod hh a _).mpr ?_⟩
-      · rw [H, v.eta_qmod hh a]; exact x.le
-      · rw [v.eta_qmod hh a]; exact x.reg
-  cost_toward v hh x _ := by
-    rw [toward_eq, cost_eq, cost_eq, v.eta_qmod hh x.bundle,
-      v.qdeg_qmod hh x.reg (orth_le ..), bmass,
-      ← W.charge.gap_orth _ (bar_le ..), orth_bar hh x]
-  toward_mul_right v hh a hu b := by
-    rw [toward_eq, toward_eq, ← v.rmul_full_bred hh hu, red_mul, orth_rmul_full hu]
-    exact v.qmod_mul_full hh a b (orth_le ..)
-  toward_mul_left v hh a b hv := by
-    rw [toward_eq, toward_eq, ← v.full_bred_rmul hh _ hv, mul_red, orth_full_rmul _ hv]
-    exact v.qmod_full_mul hh a b (orth_le ..)
-  exists_toward_arr {h A B U V f} v hh a _ b _ hf l := by
-    have t : v.redArr h f.front :ₒ v.red h B ⟶ v.red h A := by
-      unfold redArr red; wt
-    have p : W.Integral (v.toward h B V) (v.toward h A U) (W.η.arr f.front) := by
-      rw [toward_eq, toward_eq,
-        v.integral_qmod_iff hh (W.integral_eta b a hf.front_eq) (orth_le ..),
-        W.lift_eta b a hf.front_eq]
-      exact (t.map_le_orth_iff ..).mpr l
-    obtain ⟨g,hg,e⟩ := p.lift
-    exact ⟨g.back, hg.back, by rw [Harr, Harr, Arr.front_back, e]⟩
+section Toward
+variable (v : W.Place) (hh : 0 ≤ h)
+include hh
+
+@[wt] public theorem bundle_toward (a : W.Bundle A) (_ : U ≤ (v.bred h A).full) :
+    W.Bundle (v.toward h A U) :=
+  v.bundle_qmod hh a _
+
+@[wt] public theorem H_toward (a : W.Bundle A) (_ : U ≤ (v.bred h A).full) :
+    W.H (v.toward h A U) = W.H A :=
+  congrArg Ob.back (v.eta_qmod hh a _)
+
+public theorem r_toward (a : W.Bundle A) (_ : U ≤ (v.bred h A).full) :
+    W.r (v.toward h A U) = W.r A :=
+  (v.below_qmod hh a _).r.symm
+
+public theorem regular_toward (a : W.Bundle A) (_ : U ≤ (v.bred h A).full) (X : W.G.Back.Cut) :
+    W.Regular (v.toward h A U) X ↔ W.Regular A X := by
+  rw [toward_eq]
+  constructor
+  · intro x
+    have r := (v.reg_qmod hh a _).mp x.reg
+    have l := x.le
+    rw [H] at l
+    rw [v.eta_qmod hh a] at l r
+    exact ⟨⟨a,l⟩,r⟩
+  · intro x
+    refine ⟨⟨v.bundle_qmod hh a _, ?_⟩, (v.reg_qmod hh a _).mpr ?_⟩
+    · rw [H, v.eta_qmod hh a]; exact x.le
+    · rw [v.eta_qmod hh a]; exact x.reg
+
+public theorem cost_toward (x : W.Regular A X) (_ : U ≤ (v.bred h A).full) :
+    W.cost (v.toward h A U) X = W.cost A X + W.bmass.gap (v.bar h A X) U := by
+  rw [toward_eq, cost_eq, cost_eq, v.eta_qmod hh x.bundle,
+    v.qdeg_qmod hh x.reg (orth_le ..), bmass,
+    ← W.charge.gap_orth _ (bar_le ..), orth_bar hh x]
+
+public theorem toward_mul_right (a : W.Bundle A) (hu : U ≤ (v.bred h A).full) (b : W.Bundle B) :
+    v.toward h (A*B) (U ⊛ (v.bred h B).full) = v.toward h A U * B := by
+  rw [toward_eq, toward_eq, ← v.rmul_full_bred hh hu, red_mul, orth_rmul_full hu]
+  exact v.qmod_mul_full hh a b (orth_le ..)
+
+public theorem toward_mul_left (a : W.Bundle A) (b : W.Bundle B) (hv : V ≤ (v.bred h B).full) :
+    v.toward h (A*B) ((v.bred h A).full ⊛ V) = A * v.toward h B V := by
+  rw [toward_eq, toward_eq, ← v.full_bred_rmul hh _ hv, mul_red, orth_full_rmul _ hv]
+  exact v.qmod_full_mul hh a b (orth_le ..)
+
+public theorem exists_toward_arr {f : W.C.Back.Arr} (a : W.Bundle A)
+    (_ : U ≤ (v.bred h A).full) (b : W.Bundle B) (_ : V ≤ (v.bred h B).full)
+    (hf : f :ₒ A.back ⟶ B.back) (l : (v.bredArr h f).map U ≤ V) :
+    ∃ f', (f' :ₒ (v.toward h A U).back ⟶ (v.toward h B V).back) ∧ W.Harr f' = W.Harr f := by
+  have t : v.redArr h f.front :ₒ v.red h B ⟶ v.red h A := by
+    unfold redArr red; wt
+  have p : W.Integral (v.toward h B V) (v.toward h A U) (W.η.arr f.front) := by
+    rw [toward_eq, toward_eq,
+      v.integral_qmod_iff hh (W.integral_eta b a hf.front_eq) (orth_le ..),
+      W.lift_eta b a hf.front_eq]
+    exact (t.map_le_orth_iff ..).mpr l
+  obtain ⟨g,hg,e⟩ := p.lift
+  exact ⟨g.back, hg.back, by rw [Harr, Harr, Arr.front_back, e]⟩
+
+end Toward
 
 /-! ### Loss / charge -/
 
 private def Spend (U V : W.C.Back.Cut) (r : ℝ) : Prop :=
   W.bmass.gap U V ≤ r ∧ (r ≤ 0 → U = V)
 
-variable [RedRules W]
-
-omit [W.Strict] in
 private theorem spend (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob)
     (u : U ≤ (v.bred h A).full) (w : V ≤ (v.bred h A).full)
     {r : ℝ} (l : (v.red h A).orth U ≤ (v.red h A).orth V ∧
@@ -226,7 +238,7 @@ private theorem paid (v : W.Place) (hh : 0 ≤ h) (x : W.Regular A X) (y : W.Reg
     exact ⟨v.cutDefect_inf_le hh hf.front_eq a b,
       (v.cutDefect_eq_inf hh hf.front_eq a b).ge.trans bound⟩
 
-omit [W.Strict] [RedRules W] in
+omit [W.Strict] in
 private theorem cost_cutLoss (hf : f :ₒ A.back ⟶ B.back) (X Y : W.G.Back.Cut) :
     W.cost A X - W.cost A (X ⊓ (W.Harr f).comap Y) +
         W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X) =
@@ -246,7 +258,6 @@ private theorem paid_cost (v : W.Place) (hh : 0 ≤ h) (x : W.Regular A X) (y : 
     rw [cost_cutLoss hf]
     exact v.cutDefect_le_loss hh hf.front_eq y.reg x.reg)
 
-omit [W.Strict] in
 private theorem of_paid (hh : 0 ≤ h) (hf : f :ₒ A.back ⟶ B.back) (hu : U ≤ v.bar h A X)
     {r} (p : Paid v h A B X Y f r) :
     W.bmass.gap U (v.bar h A (X ⊓ (W.Harr f).comap Y)) -
@@ -257,30 +268,6 @@ private theorem of_paid (hh : 0 ≤ h) (hf : f :ₒ A.back ⟶ B.back) (hu : U �
     (add_le_add ?_ p.1.1)
   rw [Charge.gap, ← inf_assoc, inf_of_le_left hu]
   exact le_rfl
-
-private theorem mk_charge_many {ι : Type} {A B X Y}
-    (x : W.Regular A X) (y : W.Regular B Y) {f} (hf : f :ₒ A.back ⟶ B.back)
-    (I : Finset ι) (v : ι → W.Place)
-    (cop : Set.Pairwise ↑I (fun i j => (v i).Coprime (v j)))
-    (r : ι → ℝ) (hr : ∀ i ∈ I, 0 ≤ r i)
-    (U : ι → W.C.Back.Cut) (hu : ∀ i ∈ I, U i ≤ (v i).bar (r i) A X) :
-    (∑ i ∈ I,
-      (W.bmass.gap (U i) ((v i).bar (r i) A (X ⊓ (W.Harr f).comap Y)) -
-        W.bmass.gap (((v i).bredArr (r i) f).map (U i)) ((v i).bar (r i) B Y))) ≤
-      W.cost A X - W.cost A (X ⊓ (W.Harr f).comap Y) +
-        W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X) := by
-  rw [cost_cutLoss hf]
-  exact (Finset.sum_le_sum fun i hi => of_paid (hr i hi) hf (hu i hi)
-    (paid _ (hr i hi) x y hf le_rfl)).trans (sum_cutDefect_le I v r cop hr hf.front_eq y.reg x.reg)
-
-private theorem mk_charge {f : W.C.Back.Arr}
-    (rx : W.Regular A X) (ry : W.Regular B Y) (hf : f :ₒ A.back ⟶ B.back) (v : W.Place)
-    (hh : 0 ≤ h) (hub : U ≤ v.bar h A X) :
-    W.bmass.gap U (v.bar h A (X ⊓ (W.Harr f).comap Y)) -
-      W.bmass.gap ((v.bredArr h f).map U) (v.bar h B Y) ≤
-    W.cost A X - W.cost A (X ⊓ (W.Harr f).comap Y) +
-      W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X) := by
-  exact of_paid hh hf hub (paid_cost v hh rx ry hf)
 
 private theorem spent_pair (v : W.Place) (hh : 0 ≤ h) (x : W.Regular A X) (y : W.Regular A Y) :
     Spend (v.bar h A X ⊓ v.bar h A Y) (v.bar h A (X ⊓ Y))
@@ -299,21 +286,68 @@ private theorem paid_free (v : W.Place) (hh : 0 ≤ h) (x : W.Free A X) (y : W.F
     (y.sup (x.map y.neutral hf)).cost, add_zero, sub_zero] using
     paid_cost v hh x.toRegular y.toRegular hf
 
-variable (W) in
-public theorem chargeRules : ChargeRules W where
-  charge_many := mk_charge_many
-  charge := mk_charge
-  charge_inf x y v hh := (spent_pair v hh x y).1.1
-  charge_sup x y v hh := (spent_pair v hh x y).2.1
-  bar_inf x y v hh :=
-    ((spent_pair v hh x.toRegular y.toRegular).1.2 (by
-      simp [x.cost, y.cost, (x.inf y).cost, (x.sup y).cost])).symm
-  bar_map x b hf v hh := by
-    simpa only [v.bar_bot hh b.bundle, bot_sup_eq] using
-      (paid_free v hh x b.free_bot hf).2.2 le_rfl
-  bar_comap y a hf v hh := by
-    have p := ((paid_free v hh a.free_full y hf).1.2 le_rfl).symm
-    rwₒ [v.bar_full hh a.bundle, inf_of_le_right, inf_of_le_right] at p
-    exact p
+end Place
 
-end OAI.NumberTheory.BSD.RADCOM.Coh.Place
+open Place
+variable [W.Strict] {f : W.C.Back.Arr}
+
+namespace Regular
+
+public theorem charge_many {ι : Type} {A B X Y}
+    (x : W.Regular A X) (y : W.Regular B Y) {f} (hf : f :ₒ A.back ⟶ B.back)
+    (I : Finset ι) (v : ι → W.Place)
+    (cop : Set.Pairwise ↑I (fun i j => (v i).Coprime (v j)))
+    (r : ι → ℝ) (hr : ∀ i ∈ I, 0 ≤ r i)
+    (U : ι → W.C.Back.Cut) (hu : ∀ i ∈ I, U i ≤ (v i).bar (r i) A X) :
+    (∑ i ∈ I,
+      (W.bmass.gap (U i) ((v i).bar (r i) A (X ⊓ (W.Harr f).comap Y)) -
+        W.bmass.gap (((v i).bredArr (r i) f).map (U i)) ((v i).bar (r i) B Y))) ≤
+      W.cost A X - W.cost A (X ⊓ (W.Harr f).comap Y) +
+        W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X) := by
+  rw [cost_cutLoss hf]
+  exact (Finset.sum_le_sum fun i hi => of_paid (hr i hi) hf (hu i hi)
+    (paid _ (hr i hi) x y hf le_rfl)).trans (sum_cutDefect_le I v r cop hr hf.front_eq y.reg x.reg)
+
+public theorem charge
+    (rx : W.Regular A X) (ry : W.Regular B Y) (hf : f :ₒ A.back ⟶ B.back) (v : W.Place)
+    (hh : 0 ≤ h) (hub : U ≤ v.bar h A X) :
+    W.bmass.gap U (v.bar h A (X ⊓ (W.Harr f).comap Y)) -
+      W.bmass.gap ((v.bredArr h f).map U) (v.bar h B Y) ≤
+    W.cost A X - W.cost A (X ⊓ (W.Harr f).comap Y) +
+      W.cost B Y - W.cost B (Y ⊔ (W.Harr f).map X) :=
+  of_paid hh hf hub (paid_cost v hh rx ry hf)
+
+public theorem charge_inf (x : W.Regular A X) (y : W.Regular A Y) (v : W.Place) (hh : 0 ≤ h) :
+    W.bmass.gap (v.bar h A X ⊓ v.bar h A Y) (v.bar h A (X ⊓ Y)) ≤
+      W.cost A X - W.cost A (X ⊓ Y) + W.cost A Y - W.cost A (X ⊔ Y) :=
+  (spent_pair v hh x y).1.1
+
+public theorem charge_sup (x : W.Regular A X) (y : W.Regular A Y) (v : W.Place) (hh : 0 ≤ h) :
+    W.bmass.gap (v.bar h A (X ⊔ Y)) (v.bar h A X ⊔ v.bar h A Y) ≤
+      W.cost A X - W.cost A (X ⊓ Y) + W.cost A Y - W.cost A (X ⊔ Y) :=
+  (spent_pair v hh x y).2.1
+
+end Regular
+
+namespace Free
+
+public theorem bar_inf (x : W.Free A X) (y : W.Free A Y) (v : W.Place) (hh : 0 ≤ h) :
+    v.bar h A (X ⊓ Y) = v.bar h A X ⊓ v.bar h A Y :=
+  ((spent_pair v hh x.toRegular y.toRegular).1.2 (by
+    simp [x.cost, y.cost, (x.inf y).cost, (x.sup y).cost])).symm
+
+public theorem bar_map (x : W.Free A X) (b : W.Neutral B) (hf : f :ₒ A.back ⟶ B.back)
+    (v : W.Place) (hh : 0 ≤ h) :
+    v.bar h B ((W.Harr f).map X) = (v.bredArr h f).map (v.bar h A X) := by
+  simpa only [v.bar_bot hh b.bundle, bot_sup_eq] using
+    (paid_free v hh x b.free_bot hf).2.2 le_rfl
+
+public theorem bar_comap (y : W.Free B Y) (a : W.Neutral A) (hf : f :ₒ A.back ⟶ B.back)
+    (v : W.Place) (hh : 0 ≤ h) :
+    v.bar h A ((W.Harr f).comap Y) = (v.bredArr h f).comap (v.bar h B Y) := by
+  have p := ((paid_free v hh a.free_full y hf).1.2 le_rfl).symm
+  rwₒ [v.bar_full hh a.bundle, inf_of_le_right, inf_of_le_right] at p
+  exact p
+
+end Free
+end OAI.NumberTheory.BSD.RADCOM.Coh

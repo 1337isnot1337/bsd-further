@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TestFacts
@@ -165,7 +165,6 @@ theorem Row.Gr.qdeg {W : Coh} {r : Row W.C} {X Y Z : W.G.Cut}
 namespace Setup
 variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve} {s : Finset ℕ}
   (D : Setup W P E s) {A : HMat ℕ} {v : QRow ℕ}
-variable [WallTheory]
 
 theorem gridPrice (r : GridTest E) (h : r.Valid s) :
     D.L.gridPrice s r + D.R.gridPrice s r ≤ D.M.gridPrice s r := by
@@ -182,7 +181,7 @@ theorem gridPrice (r : GridTest E) (h : r.Valid s) :
   exact ⟨D.M.gridCut_le s r, inclusion.comap_grid_of_mono row.seq.mono _ _,
     projection.map_grid_of_epi row.seq.epi _ _⟩
 
-public theorem price [JetLaw] (r : PRTest E) (h : r.Valid s) :
+public theorem price (r : PRTest E) (h : r.Valid s) :
     D.L.price s r + D.R.price s r ≤ D.M.price s r := by
   cases r with
   | grid r => exact D.gridPrice r h

@@ -47,7 +47,7 @@ private lemma tagged_obj (F : Pen T W.C) (t : ℝ) (u) :
 
 end
 
-variable [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [Eul.GramTheory]
+variable [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws]
 variable {H : Oven T W PUnit} [H.Laws] {desk : Desk T W} {d : desk.Realization} {o : Fin a → d.L}
 
 private lemma tagged_shows

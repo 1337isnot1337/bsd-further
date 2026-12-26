@@ -48,8 +48,6 @@ theorem Regular.cost_nonneg {W : Coh} {A X}
   rw [cost, a.eq]
   exact sub_nonneg.mpr (a.le x.reg)
 
-variable [BackAPI]
-
 @[simp] theorem rk_H (A) : (W.H A).rk = W.r A := Ob.rk_back _
 
 @[simp, wt] theorem src_Harr (f) : (W.Harr f).src = W.H f.src.front := by
@@ -249,9 +247,6 @@ theorem shortExact_binc (A X) : ShortExact (W.binc A X) (W.bproj A X) :=
 end
 namespace Regular
 
-section
-omit [BackAPI]
-
 @[wt] theorem bpre (x : W.Regular A X) : W.Bundle (W.bpre A X) :=
   x.reg.saturated.bundle
 
@@ -264,8 +259,6 @@ theorem d_bpre (x : W.Regular A X) : W.d (W.bpre A X) = W.cost A X :=
 theorem d_bpost (x : W.Regular A X) : W.d (W.bpost A X) = W.d A - W.cost A X := by
   rw [cost, sub_sub_cancel]
   exact W.d_sub x.reg.sat_le
-
-end
 
 variable [W.Strict]
 
@@ -332,7 +325,6 @@ end Regular
 
 /-! ### Free cuts -/
 
-omit [BackAPI] in
 theorem Regular.free (x : W.Regular A X) (a : W.Neutral A) (c : W.cost A X ≤ 0) :
     W.Free A X :=
   ⟨x, a, c.antisymm (x.cost_nonneg a)⟩
@@ -348,7 +340,6 @@ theorem Clear.free_perp {P} (h : W.Clear A P) : W.Free A ((W.η.ob A).perp P) :=
 
 namespace Free
 
-omit [BackAPI] in
 theorem clear (x : W.Free A X) : W.Clear A ((W.η.ob A).orth X) := by
   refine ⟨x.reg, x.neutral, ?_⟩
   have h := x.cost

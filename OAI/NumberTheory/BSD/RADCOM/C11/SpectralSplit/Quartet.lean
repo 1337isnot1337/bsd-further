@@ -39,8 +39,8 @@ private lemma clean_of_pair (h : d.Full) (p : F M) (e : L → M)
   have hs (x) (hx : d.Reg x) :
       Integrable (f x) ∧ d.score t x = ∫ r, f x r := by
     let q : F M := anchor t
-    have i := @integrable_layer_pair (F M) inferInstance inferInstance p (indic (e x))
-    have j := @integrable_layer_pair (F M) inferInstance inferInstance q (indic (e x))
+    have i := integrable_layer_pair p (indic (e x))
+    have j := integrable_layer_pair q (indic (e x))
     let g (y : Obj (F M)) := pair (ind y) (indic (e x))
     have hg (y : M) : g y = len (y ⊓ e x) := pair_indic ..
     have he : (fun r => layer g p r - layer g q r) =ᵐ[volume] f x := by

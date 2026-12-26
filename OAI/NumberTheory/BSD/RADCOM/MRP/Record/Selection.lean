@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Statement
+public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Laws
 
 @[expose] public section
 namespace OAI.NumberTheory.BSD.RADCOM.MRP

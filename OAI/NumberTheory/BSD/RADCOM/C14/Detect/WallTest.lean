@@ -81,8 +81,6 @@ def packet (f : Step T.E) (b : Frame a) (Q : HMat ℕ) :=
 def short (f : Step T.E) (b : Frame a) (Q : HMat ℕ) :=
   M.short b Q f.dec f.m
 
-variable [BackAPI]
-
 section
 variable (f : Step T.E) (b : Frame a) (Q : HMat ℕ)
 
@@ -151,7 +149,6 @@ private theorem test [Fintype ι] [Nonempty ι] {d m} {e : ι → HMat ℕ} {n :
 
 variable [T.Laws] [M.Laws] [M.Energy] [PacketAPI]
 
-omit [BackAPI] in
 theorem packet_eq (fv : f.Valid b.mark) (hf : b.Fits Q f.dec) :
     f.packet M b Q = (f.short M b Q).ker :=
   M.packets.dualPacket_eq fv.row fv.pos.le hf

@@ -76,15 +76,13 @@ theorem cut_host (i) (s) : W.BHost A ((x i).cut s) :=
 
 theorem nonneg : 0 ≤ h := r.pos.le
 
-variable [BackAPI]
-
 theorem term_cyl (i) (s) : T i s ≤ (red A).full ⊛ D i :=
   rmul_mono (by wt) inf_le_left
 
 theorem stair_cyl (i) : S i ≤ (red A).full ⊛ D i :=
   Finset.sup_le fun _ _ => r.term_cyl i _
 
-variable [W.Strict] [BackLocal]
+variable [W.Strict]
 
 theorem cyl_le (i) : (red A).full ⊛ D i ≤ full := by
   rw [v.bred_mul r.nonneg]

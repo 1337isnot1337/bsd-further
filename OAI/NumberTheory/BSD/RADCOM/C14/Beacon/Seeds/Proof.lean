@@ -23,12 +23,12 @@ private def pad : Pad W G := ⟨K,u,1⟩
 omit [AddCommGroup G] in
 private lemma sep : (pad u).sep = u.box := mul_one _
 
-private lemma shift [BackAPI] (e : K.Enc α) (f : α → G) :
+private lemma shift (e : K.Enc α) (f : α → G) :
     (pad u).shift e f = W.Harr ((e.prod u).arrow (e.prod u) (Pad.shear f)) := by
   simp [Pad.shift, Pad.move, pad, Ob.back_one]
   rw [Ob.id_one, mul_one]
 
-variable [BackAPI] [Coh.Book.Enc.Laws K] (s : Seed p q)
+variable [Coh.Book.Enc.Laws K] (s : Seed p q)
 
 variable [Fintype G]
 
@@ -69,7 +69,6 @@ private lemma bright (v : σ) {J : ℝ} (hJ : J ≤ q.t) (ready : p.Ready J)
     exact s.glow l dvd_rfl hd z (e.prod u) hd' ha hz Set.univ
       (fun g _ i => by rw [mul_smul, (p.c v).kill_self, smul_zero])
 
-omit [BackAPI] in
 private lemma four_bound {γ : Type} [AddCommGroup γ] (q : Param) (e : K.Enc α)
     {r t : α → γ} (hr : Uniform r) (ht : Uniform t)
     {S : Finset γ} (hc : S.card ≤ 4) (hs : ∀ a, r a - t a ∈ S) :
@@ -120,7 +119,6 @@ private lemma raw (v : σ) (hv : Uniform (s.label v))
   refine Finset.mem_image.mpr ⟨_,carry,?_⟩
   simp [k,R]
 
-omit [BackAPI] in
 private lemma perturb {x y : Fl W} {F : W.G.Back.Arr} (i : F.Iso)
     (hx : x.host = F.src) (hy : y.host = F.src) (hf : F.tgt = F.src)
     (he : x.d₂ y ≤ 1e-26) (hm : (F.act x).d₂ x ≤ 1e-26) :
@@ -148,7 +146,7 @@ private lemma calm [W.Strict] (hu : s.Usable (id : G → G)) :
 end Seed
 
 /-- Seeded binned inputs. -/
-public theorem seeds [BackAPI] [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
+public theorem seeds [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
     [W.TensorCompat] {G : Type} [AddCommGroup G] [Fintype G]
     {D : ℕ} {σ : Type} [Fintype σ] [Nonempty σ]
     (q : Param) (reach : ∃ j, N q j = D) (book : W.Bookable)

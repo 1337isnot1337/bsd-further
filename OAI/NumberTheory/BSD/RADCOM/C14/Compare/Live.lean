@@ -47,11 +47,11 @@ theorem Positive.bar (a : Positive C) (n : v.Normal) (hh : 0 < h) {X} (x : X ≤
 theorem Positive.mul (a : Positive C) (b : Positive D) : Positive (C * D) :=
   ⟨a.bundle.mul b.bundle, W.r_mul C D ▸ mul_pos a.pos b.pos⟩
 
-theorem Strong.le [BackAPI] (u : Strong v h A U) : U ≤ A.full := by
+theorem Strong.le (u : Strong v h A U) : U ≤ A.full := by
   obtain ⟨_, _, _, _, rfl, rfl⟩ := u.lift
   exact v.bar_le ..
 
-variable [BackLocal] [W.Strict]
+variable [W.Strict]
 
 namespace Live
 
@@ -85,14 +85,12 @@ theorem strict_len : IsStrictOn ⊥ A.full len := by
   rw [a.len_eq hx.2, a.len_eq hy.2]
   exact (div_lt_div_iff_of_pos_right a.bmass_pos).mpr (a.strict.strict hx hy hxy)
 
-omit [BackLocal] [W.Strict] in
-theorem full [BackAPI] : Strong v h A A.full := by
+omit [W.Strict] in
+theorem full : Strong v h A A.full := by
   obtain ⟨_, c, rfl⟩ := a.up
   simpa only [v.bar_full a.pos.le c.bundle] using c.bar a.normal a.pos le_rfl
 
 end Live
-
-variable [BackAPI]
 
 theorem Positive.len_bar (a : Positive C) (n : v.Normal) (hh : 0 < h) {X} (x : X ≤ (W.H C).full)
     : len (v.bar h C X) = len X / W.r C := by
@@ -128,8 +126,6 @@ theorem len_right (b : Live v h B) (y : V ≤ B.full) : len (V ⊛ U) = len V * 
     u.normal.bmass_rmul_bar u.pos.le d.bundle y ⟨c.bundle, x⟩, ← v.bred_mul u.pos.le,
     u.normal.bmass_bred u.pos.le (d.mul c).bundle, W.r_mul]
   ring
-
-omit [BackAPI]
 
 theorem rmul_sup (b : Live v h B) (y : V ≤ B.full) (y' : V' ≤ B.full)
     : U ⊛ (V ⊔ V') = U ⊛ V ⊔ U ⊛ V' := by

@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Selection
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.ChargeMoment
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.StackWidth
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 namespace OAI.NumberTheory.BSD.RADCOM.MRP
 namespace Selection
@@ -118,12 +119,11 @@ theorem width_le
     _ = _ := by ring
 
 theorem selects
-    [RecordLaws]
     (hK : 0 < K) (hγ : 0 < γ) (hκ : 0 < κ) (hsmall : (2 + 2 * K + 2 * K ^ 3) * κ ≤ γ / 2)
     {K' : ℝ} (hK' : K ≤ K') (hsq : κ⁻¹ ≤ K' ^ 2)
     : Selects K γ K' (γ / 4) κ := by
   intro C _ _ _ _ _ _ _ J Λ I _ _ _ _ _ n P t π d ε cost hn hp hz hd ha hε hc sc
-  have laws := RecordLaws.laws hd
+  have laws := hd.laws
   let Q r := d.result r P.π P.F
   have disp : (∑ r, (Q r).dispersion) ≤ K ^ 2 * (t.Z.rk * P.X.total.rk) := by
     calc
@@ -151,7 +151,7 @@ theorem selects
 
 end Selection
 
-public theorem recordSelection [RecordLaws] : RecordSelection where
+public theorem recordSelection : RecordSelection where
   selects {K γ} hK hγ := by
     have hk : 0 < K := lt_of_lt_of_le zero_lt_one hK
     let u := 2 + 2 * K + 2 * K ^ 3

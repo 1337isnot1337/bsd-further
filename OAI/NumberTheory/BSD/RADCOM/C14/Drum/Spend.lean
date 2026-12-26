@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Invoice
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Fuel
@@ -39,7 +40,7 @@ def step (H : Strip W) (A B : Box) (w : ℝ) (X : W.G.Back.Cut) (τ : Test) :=
 
 variable {D}
 
-lemma Invoice.pay3 [BackAPI] [BackLocal]
+lemma Invoice.pay3
     {S T : W.C.Ob} {f : W.C.Back.Arr} {X Y U : W.G.Back.Cut}
     (hf : f :ₒ S.back ⟶ T.back) (x : W.Regular S X) (y : W.Regular T Y)
     (n : W.Neutral T) (eu : U = X ⊓ (W.Harr f).comap Y)
@@ -66,7 +67,7 @@ lemma Invoice.pay3 [BackAPI] [BackLocal]
   exact charge r hr
 
 namespace Good
-variable [BackAPI] (h : D.Good) {A B : Box} {w ε μ : ℝ}
+variable (h : D.Good) {A B : Box} {w ε μ : ℝ}
   {H : Strip W} {τ : Test} {X : W.G.Back.Cut}
 
 include h
@@ -94,8 +95,6 @@ lemma regular_step (free : ∀ u, 0 ≤ u → W.Free (D.T u) (H u))
   rw [h.step_eq]
   exact x.inf ((h.regular_target free v).comap (by wt) (by wt))
 
-variable [DrumAPI]
-
 lemma test_q {a u} (hu : a + u ≤ w) (B : Box) (Z : W.C.Back.Cut) :
     ((W.place D.q).bredArr (B.lowDepth D.q (w - (a+u)))
       (D.bev B u ⊚ D.bslice B w a u)).map Z = ⊥ := by
@@ -115,7 +114,7 @@ lemma test_cross {u} {p} (hp : p ∈ D.primes) {d} (hd : 0 ≤ d) (c : Box.Cross
   rwₒ [Place.bredArr_comp, ←h.ev_cross hp hd c, Arr.map_comp, Arr.map_comp]
   exact (Arr.map_mono _ (by wt)).trans g
 
-lemma pay_step [BackLocal] (free : ∀ u, 0 ≤ u → W.Free (D.T u) (H u))
+lemma pay_step (free : ∀ u, 0 ≤ u → W.Free (D.T u) (H u))
     (fare : D.Fare A B ε) {f} (fuel : D.Fuel H μ B w f)
     (v : τ.Valid A.mass w) (x : W.Regular (D.S B w) X) :
     let U := D.step H A B w X τ

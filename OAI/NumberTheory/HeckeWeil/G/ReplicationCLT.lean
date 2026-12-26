@@ -15,12 +15,12 @@ open scoped Real
 
 variable {F : Frame} {W : Web F} [Lat W] {A : F} {x : W A}
 
-lemma displ_prob [DisplAPI.{1}] (x y : W A) : IsProbabilityMeasure (displ x y) :=
+lemma displ_prob (x y : W A) : IsProbabilityMeasure (displ x y) :=
   ⟨by simpa [Lat.rate_one] using congrArg ENNReal.ofReal (displ_mass x y)⟩
 
 attribute [local instance] displ_prob
 
-lemma displ_scalePt [StrikeAPI] [DisplAPI.{1}] (c : ℝ) (x : W A) :
+lemma displ_scalePt (c : ℝ) (x : W A) :
     displ 0 (scalePt c x) = (displ 0 x).map (Rescale.factor c * ·) := by
   apply displ_unique
   · rw [integrable_map_measure (by fun_prop) (by fun_prop)]
@@ -31,21 +31,16 @@ lemma displ_scalePt [StrikeAPI] [DisplAPI.{1}] (c : ℝ) (x : W A) :
 
 variable [AllTight W] [TrivialCenter W]
 
-lemma charFun_pair_pow [ProductDisplAPI.{1}] [DisplAPI.{1}] (x y : W A) (n : ℕ) (t : ℝ) :
+lemma charFun_pair_pow (x y : W A) (n : ℕ) (t : ℝ) :
     charFun (displ (powPt x n) (powPt y n)) t = charFun (displ x y) t ^ n := by
   induction n with
   | zero => simp [displ_self, Lat.rate_one]
   | succ n ih =>
     rw [powPt_succ, powPt_succ, displ_ten_pair, charFun_conv, ih, pow_succ']
 
-variable [DisplAPI.{1}]
-
 lemma charFun_powPt (x : W A) (n : ℕ) (t : ℝ) :
     charFun (displ 0 (powPt x n)) t = charFun (displ 0 x) t ^ n := by
-  let := productDisplAPI.{1}
   simpa only [zero_powPt] using charFun_pair_pow 0 x n t
-
-variable [StrikeAPI]
 
 /-- Call convergence at CLT scale, allowing a fixed factor c in the scale. -/
 lemma Center.call_clt (hx : Center x) {c : ℝ} (hc : 0 < c) (s : ℝ) :

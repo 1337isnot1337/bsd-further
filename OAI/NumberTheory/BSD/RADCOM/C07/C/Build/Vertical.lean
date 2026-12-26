@@ -141,7 +141,7 @@ lemma sliced_sound {F : Pen T W.C} (hex : F.Ex) (hl : F.Linear) (hs : F.supp = s
     exact ⟨_, Cable.rep_fromPen ⟨hex.slice sub _, hl.slice _ _, _, n e⟩ rfl n⟩
   all := f
 
-lemma sound [EvalFlatTheory] (B) :
+lemma sound (B) :
     (s.cable B).Sound (Γ.place.Flat Γ.d) {s.y} 0 := by
   have d := h.prep.vertical_pd B s.w
   have f := s.v.vertical_bun B s.w
@@ -167,7 +167,7 @@ lemma sliced_hom {s : Γ.Pin} {F G : Pen T W.C} {a D} (ha : F.HomOn G a D)
       rw [s.width_step' (by simpa using hi)]
       exact (Arr.id_comp (ha.on (m hc)).tgt).trans (Arr.comp_id (ha.on (m hc)).src).symm
 
-variable [EvalFlatTheory] [VMark.VerticalTheory] [W.TorComplete]
+variable [VMark.VerticalTheory] [W.TorComplete]
 
 lemma packet (B g) : ∃ Q : Cable T W.C,
     Q.Sound (Γ.place.Flat Γ.d) {s.y} 1 ∧ (s.cable B).Hom Q 1 (s.proj B g) := by
@@ -207,7 +207,7 @@ lemma strung : s.Strung where
 
 end Valid
 
-public theorem hasShuttle [EvalFlatTheory] [VMark.VerticalTheory] [W.TorComplete]
+public theorem hasShuttle [VMark.VerticalTheory] [W.TorComplete]
     (ports : Γ.HasPorts) : Γ.HasShuttle :=
   shuttle_of_strung (fun _ h => h.strung) ports
 

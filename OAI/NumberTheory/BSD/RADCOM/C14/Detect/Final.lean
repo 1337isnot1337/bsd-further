@@ -5,8 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Exit
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Resonance
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
@@ -153,7 +153,7 @@ private def motion : Motion W G where
   B := b.box * g.sep
   X := g.probe b
 
-variable [W.Strict] [W.TensorCompat] [BackAPI]
+variable [W.Strict] [W.TensorCompat]
 
 private theorem motion_good [Coh.Book.EncAPI]
     (sep : W.Register g.sep) (reg : W.Regular g.sep g.X) :
@@ -190,7 +190,7 @@ private theorem visible {L : Type*} [ValLat L] {G : Type*}
 
 section
 
-variable {W : Coh} [BackAPI]
+variable {W : Coh}
 
 private theorem contrast [W.Metric] {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
@@ -214,7 +214,7 @@ end
 
 /-- The join gains at least one increment over a single probe, but still fits
 in the ambient space. This bounds the occupied fraction on both sides. -/
-private theorem occupied [BackAPI] {W : Coh} [W.Here]
+private theorem occupied {W : Coh} [W.Here]
     {p : Param} {G : Type} [AddCommGroup G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
     (a : W.Register g.sep) (reg : W.Register (b.box * g.sep))
@@ -234,7 +234,7 @@ private theorem occupied [BackAPI] {W : Coh} [W.Here]
     rw [Ob.len_full, Coh.rk_H] at h
     exact le_of_mul_le_mul_left (by rw [mul_one]; exact ht.trans h) reg.pos
 
-private theorem beam_bound [BackAPI] {W : Coh} [W.Here]
+private theorem beam_bound {W : Coh} [W.Here]
     {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
     {V : W.C.Ob} {J : G → W.G.Back.Cut}
@@ -246,7 +246,7 @@ private theorem beam_bound [BackAPI] {W : Coh} [W.Here]
   linarith only [d, x.len]
 
 /-- Choose the edge once. Keep the occupied fraction when charging each probe. -/
-private theorem scaled_probe [BackAPI] [Collision] [Simultaneous]
+private theorem scaled_probe [Collision] [Simultaneous]
     {W : Coh} [W.Here] {pr : Nat.Primes} (n : (W.place pr).Normal)
     {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {τ : ℝ}
@@ -300,9 +300,9 @@ private theorem detect {T : Tower} {W : Coh} [W.Coords] {a : ℕ} {M : Mix T W a
   exact rays vIx
 
 public theorem conclusion
-    [BackAPI] [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
-    [Coh.BackLocal] [Mix.PacketAPI] [Kernel] [Coh.HWallsAPI] [WallDetTheory]
-    [MarkerAPI] [Coh.JetShortenAPI] [ShearAPI] : Mix.ReturnsThm := by
+    [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
+    [Mix.PacketAPI] [Kernel]
+    [MarkerAPI] [ShearAPI] : Mix.ReturnsThm := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post
   -- Fix optics, then error budget ε.

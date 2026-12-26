@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Move
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Rect
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
@@ -47,7 +47,7 @@ private lemma mult_right_im (ha : b.Apart c) (hb : b.OK A) (hf : c.Fits B D) (hu
 
 end
 
-variable [W.Zonal] [M.Transfer] [WallGeometry]
+variable [W.Zonal] [M.Transfer]
 
 private lemma match_grid {b : Frame a} {A : HMat ℕ} {v : QRow ℕ} {e : ℚ}
     (hv : b.Row v) (he : 0 ≤ e) (fit : b.Fits A (e • v.sq)) (d : ℕ → ℚ)
@@ -57,9 +57,9 @@ private lemma match_grid {b : Frame a} {A : HMat ℕ} {v : QRow ℕ} {e : ℚ}
     (hsum : b.Fits A (∑ i ∈ b.mark, d i • (QMat.unitRow i).sq))
     {U} (hu : ∀ i ∈ b.mark, (M.wallMult b A (QMat.unitRow i) 0 (d i)).im ≤ U) :
     (M.wallMult b A v 0 e).im ≤ U := by
-  have match_result := WallGeometry.imgLE_matched T.E Finset.Subset.rfl fit.valid.color_mark
+  have match_result := LitMult.imgLE_matched T.E Finset.Subset.rfl fit.valid.color_mark
     hv.integral hv.cols hv.ne .zero (fun _ _ => .zero) (T.E.matches_origin ..)
-    he hd sum (mpd fit.ok) (mpd_sub fit) (mpd_sub hsum)
+    he hd sum (mpd fit.ok) (mpd_sub hsum)
   exact (M.im_le fit (hv.adm 0 he) (fun i => hf _ i.prop)
       (fun i => (fit.valid.row_unitRow i.prop).adm 0 (hd _ i.prop)) match_result).trans
     (Finset.sup_le fun i _ => hu _ i.prop)
@@ -100,7 +100,7 @@ private lemma matched {A B : HMat ℕ} {i j : ℚ}
       exact le_sup_right
 
 section
-omit [M.Transfer] [WallGeometry]
+omit [M.Transfer]
 variable {p : Post a} {w r i : ℚ}
 
 private lemma wm_im (hw : 0 < w) (hr : 0 ≤ r) (h : r < w) :
@@ -183,8 +183,7 @@ public lemma Relay.rectangle {m : S.Move} {f} (hf : m.Relay f) {i j r s : ℚ}
   · rw [sub_smul]
     exact fs.twice (m.okZ.fits hj)
 
-omit [WallGeometry] [M.Transfer]
-variable [BackAPI]
+omit [M.Transfer]
 
 omit [M.Action] [W.Zonal] in
 private lemma strip {X X' Y : W.G.Ob} {f} (hf : f :ₒ X' ⟶ X) :

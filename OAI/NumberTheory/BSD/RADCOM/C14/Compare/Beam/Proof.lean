@@ -113,8 +113,6 @@ theorem focus (w : ℝ) (hr : r ∈ Ps) (hd : 0 ≤ d)
   · rw [← h.a, ← h.c]
     exact law.single (Finset.mem_singleton_self vert)
 
-variable [BackAPI]
-
 omit h in
 theorem bar_perp {A : W.C.Ob} {X : W.G.Cut} (hx : X ≤ (W.η.ob A).full)
     : (W.place r).bar d A ((W.η.ob A).perp X)
@@ -189,7 +187,7 @@ end Setup
 open Mix
 
 /-- Existence of thin cones, costing at most C*b per ambient rank at mass. -/
-public theorem exists_beam [BackAPI] [Duo.API]
+public theorem exists_beam [Duo.API]
     {T : Tower} {W : Coh} [W.Zonal]
     {a : ℕ} {M : Mix T W a} {Ps : GoodSet} {p q : Nat.Primes} {k : Bank W T.E} {C : ℝ} {c : ℚ}
     {i : Fin a} {x : Post a} {b : ℚ} {B : Box}

@@ -74,8 +74,6 @@ lemma Model.tail (hx : x ∈ supported D) (t : ℝ) :
   rw [Function.comp_apply, ← h.seen (hx s)]
   exact measureReal_mono fun w hw => of_lt_high ((EReal.coe_lt_coe_iff.mpr hs).trans_le hw)
 
-variable [CutTheory X]
-
 lemma Model.ae_lt_top (hx : x ∈ supported D) : ∀ᵐ w ∂ν, high w x ≠ ⊤ := by
   have := h.finite
   rw [ae_iff, ← ofReal_measureReal, ENNReal.ofReal_eq_zero]
@@ -109,7 +107,6 @@ lemma Model.iff_score (hx : x ∈ supported D) (t : ℝ) :
 
   rw [score, ← EReal.coe_le_coe_iff, EReal.coe_toReal tw bw]
 
-omit [CutTheory X] in
 lemma Model.preimage_seen (U : Obj X) : score ⁻¹' AR.seen U =ᵐ[ν] holds U := by
   classical
   filter_upwards [h.ae_bot] with w bw
@@ -129,7 +126,7 @@ lemma Model.preimage_seen (U : Obj X) : score ⁻¹' AR.seen U =ᵐ[ν] holds U 
   change (score w (ind U) = 1) = (w ∈ holds U)
   simp [score, e, t]
 
-omit h [CutTheory X] in
+omit h in
 lemma lift {A B : Set (X → ℝ)} (ha : MeasurableSet A) (hb : MeasurableSet B)
     (g : score ⁻¹' A =ᵐ[ν] score ⁻¹' B) : A =ᵐ[ν.map score] B := by
   suffices ∀ᵐ ω ∂ν.map score, ω ∈ A ↔ ω ∈ B from this.mono fun _ => propext

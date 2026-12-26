@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Crown
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Roof
@@ -92,8 +93,6 @@ theorem b_len (r s B w) : len (Z.branch r x s B w) =
   have := a.pos
   field_simp
 
-variable [BackAPI]
-
 include a in
 theorem pay_distn (r) :
     pay (distn D Z A x r) =
@@ -107,8 +106,6 @@ theorem pay_distn (r) :
     u.simple.pay_len u.host, Cut.len_bot, Ob.len_full, W.rk_H, sub_zero,
     add_div, mul_div_cancel_left₀ _ a.pos.ne', mul_div_cancel_right₀ _ a.pos.ne', mass]
   ring
-
-variable [DrumAPI]
 
 include a
 

@@ -112,7 +112,7 @@ end Spans
 
 section
 open Sheet.Ob
-variable [BackAPI] {ι : Type*}
+variable {ι : Type*}
 
 omit [C.Length] in
 lemma perp_fmeet (A : C.Ob) (s : Finset ι) (f : ι → C.Cut) :

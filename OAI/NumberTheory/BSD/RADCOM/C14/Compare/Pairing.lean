@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Compare.Woven
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Sector
@@ -43,7 +44,7 @@ def reed (P : Pairing Λ p) (X : Pane W Λ) : Reed W Λ (Λ × Zone p) where
   g i := P.g i.1 i.2
   cut i := (W.bpjt i.2 X.obj).map (X.pkt i.1 0.002)
 
-variable [BackAPI] {X V V' : Pane W Λ}
+variable {X V V' : Pane W Λ}
   (x : X.Sound (W.place p) h)
 
 theorem on (P : Pairing Λ p) (X : Pane W Λ) : (P.reed X).On X.obj := by
@@ -60,8 +61,7 @@ theorem grid_le (s : Finset Λ) :
   change _ ≤ V.pkt g δ ⊛ (W.bpjt (⊤ : Zone p) X.obj).map _
   rw [W.bpjt_top x.live.local_front, Ob.map_id, inf_eq_left.mpr (x.le ..)]
 
-variable [BackLocal]
-  (a : V.Sound (W.place p) h) (b : V'.Sound (W.place p) h)
+variable (a : V.Sound (W.place p) h) (b : V'.Sound (W.place p) h)
   {P : Pairing Λ p} (cov : P.sectors.sup id = ⊤)
   {f : W.C.Back.Arr} (hf : f :ₒ V.obj ⟶ V'.obj)
   (send : ∀ g ∈ P.labels, ∀ S ∈ P.sectors,

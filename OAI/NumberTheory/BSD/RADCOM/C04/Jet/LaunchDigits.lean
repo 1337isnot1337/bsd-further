@@ -40,7 +40,7 @@ lemma digit_level (t : ℝ) (ht : 0 < t) (ht' : t ≤ 1) :
     show T.factor p.dim = _ from h.rho, inv_mul_cancel₀ h.width.ne', one_mul,
     max_eq_left (sub_nonneg.mpr ht'), min_eq_right (sub_le_self _ ht.le)]
 
-lemma digit_close [GeometryAPI] (hq : E.PGood q) (b : Box)
+lemma digit_close (hq : E.PGood q) (b : Box)
     (hb : b.h = W / Real.log q.val) (v : OAI.NumberTheory.RankCircuits.FinEmb T.big q) :
     ∃ f, InCap 0 1 f ∧ (p.tuner W R).sim ⟨b, .all, 0, 0⟩ ≤ f ∧
       Close (p.A W) ⟨q, v⟩ ((p.tuner W R).digit q) f (W * b.nuLo) 0 := by

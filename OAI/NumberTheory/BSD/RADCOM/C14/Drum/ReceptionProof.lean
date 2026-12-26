@@ -60,7 +60,7 @@ private lemma surplus_top (ht : 0 < t) (A : Box) (ha : Thin s t A) (p : Nat.Prim
     linarith only [hn]
   exact (l.eventually (lt_mem_nhds he)).mono (fun _ h => le_sub_iff_add_le.mpr h.le)
 
-variable {W : Coh} [W.Here] [BackAPI] [BackLocal] [DrumAPI] {D : Drum W}
+variable {W : Coh} [W.Here] {D : Drum W}
 
 private def sbox (t : ℝ) (x : ℕ × ℝ) := (lower t x.1).translate x.2
 
@@ -132,7 +132,7 @@ private lemma approximants (hs : 0 < s) (ht : s < t) :
 
 end
 
-public theorem reception [BackAPI] [BackLocal] [DrumAPI] : Reception where
+public theorem reception : Reception where
   least h V w s := by
     obtain ⟨X, x, _⟩ := h.receiver_compact V w s
     exact ⟨X, x⟩

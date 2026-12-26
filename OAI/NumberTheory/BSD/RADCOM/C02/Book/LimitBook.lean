@@ -142,7 +142,7 @@ lemma clear {n : ℕ} {X : ∀ i, (W i).G.Cut} {Y}
     rw [N.src_pow]
     exact hi.2.symm
 
-lemma page [StrikeAPI] (n : ℕ) :
+lemma page (n : ℕ) :
     ∃ p : Page (Wire n) _ (V.BookClear (N.bit.tgt ^ n)),
       ∀ {α : Type} {f : Wire n → α}, Uniform f → ∀ t,
         (N.bit ^ n).g.Cut (fun i => ((N.data i).read f).atCut t) ((p.read f).atCut t) := by
@@ -198,7 +198,7 @@ lemma page [StrikeAPI] (n : ℕ) :
 
 /-! ## The book -/
 
-lemma limit [StrikeAPI] (N : Net L) : V.Bookable := by
+lemma limit (N : Net L) : V.Bookable := by
   choose p cuts using N.page
   let perm (n : ℕ) (g : Equiv.Perm (Wire n)) :=
     (N.bit ^ n).arr (N.bit ^ n) (fun i => (N.data i).perm g)
@@ -273,7 +273,7 @@ end OAI.NumberTheory.BSD.RADCOM.BookData.CompactProof
 namespace OAI.NumberTheory.BSD.RADCOM.BookData
 open OAI.NumberTheory.HeckeWeil.AR
 
-public theorem compact [StrikeAPI] : Compact where
+public theorem compact : Compact where
   limit L h := (CompactProof.net L.toUltra h).some.limit
 
 end OAI.NumberTheory.BSD.RADCOM.BookData

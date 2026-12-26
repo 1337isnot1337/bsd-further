@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.TransferAPI
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Split
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.RatPacket
 import OAI.NumberTheory.BSD.RADCOM.Mix.Shorten
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
@@ -89,7 +89,7 @@ lemma redMult_split (p : Nat.Primes) {h : ℝ} (hh : 0 ≤ h)
 lemma Frame.Row.horizontalRay {v} (hv : b.Row v) : v.HorizontalRay .E b.mark :=
   ⟨hv.integral, hv.cols, hv.ne⟩
 
-lemma transferAt_split [Coh.HWallsAPI] (hs : b.Split Q) :
+lemma transferAt_split (hs : b.Split Q) :
     M.TransferAt b Q where
   im_le hf hm he ht le := by
     rw [M.mult_split hs hf hm, Arr.im_mul]

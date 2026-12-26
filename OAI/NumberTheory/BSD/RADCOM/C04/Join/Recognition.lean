@@ -13,21 +13,18 @@ open Lift OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness Filter To
 
 section MomentComparison
 
-variable [StrikeAPI] {X Y : Type*} [BTCone X] [BTCone Y] [LawTheory X] [LawTheory Y]
+variable {X Y : Type*} [BTCone X] [BTCone Y]
 variable {x y : X} {x' y' : Y}
 
-omit [StrikeAPI] in
 private lemma sq_eq (h : displ x' y' = displ x y) :
     dist x' y' ^ 2 = dist x y ^ 2 := by
   rw [← area_bt, ← area_bt, ← displ_area, ← displ_area, h]
 
-omit [StrikeAPI] in
 private lemma norm_eq (h : displ 0 x' = displ 0 x) :
     size x' ^ 2 = size x ^ 2 := by
   rw [← dist_origin_left, ← dist_origin_left]
   exact sq_eq h
 
-omit [StrikeAPI] in
 private lemma len_eq (h : displ 0 x' = displ 0 x) :
     len x' = len x := by
   have g : len x' - len (0:Y) = len x - len (0:X) := by
@@ -38,7 +35,7 @@ private lemma dominance (hr : rate Y = rate X)
     (hm : len y' - len x' = len y - len x) (hc : ∀ t, call x' y' t ≤ call x y t) :
     displ x' y' = displ x y ∨ dist x' y' ^ 2 < dist x y ^ 2 := by
   rw [← area_bt, ← area_bt, ← displ_area, ← displ_area]
-  exact strike_dominance (displ_sq ..) (displ_sq ..)
+  exact Strike.dominance (displ_sq ..) (displ_sq ..)
     (by rw [displ_mass, displ_mass, hr])
     (by rw [displ_mean, displ_mean, hm])
     (fun t => by rw [displ_call, displ_call]; exact hc t)
@@ -186,8 +183,6 @@ lemma tendsto_sub (h : T.bounds x a b) (t : ℝ) :
   exact (M.d.tendsto_call_limF RankCone.uniform_zero (M.roll_uniform h) t).sub
     (M.c.tendsto_call_limF' RankCone.uniform_zero ⟨_,_,h⟩ t)
 
-variable [StrikeAPI]
-
 lemma law (hx : T.Good x) :
     displ 0 (M.S x) = displ 0 (M.F x) := by
   apply displ_unique (displ_int ..)
@@ -196,7 +191,6 @@ lemma law (hx : T.Good x) :
   rw [displ_call]
   exact sub_eq_zero.mp (tendsto_nhds_unique (M.tendsto_sub h t) (hx.law h t))
 
-omit [StrikeAPI] in
 lemma good (hx : B x)
     (law : ∀ t, call 0 (M.S x) t = call 0 (M.F x) t)
     (order : ∀ y : T.Test, B y → (∀ᶠ i in l, x (k i) ≤ y (k i)) → M.S x ≤ M.S y) :
@@ -208,7 +202,6 @@ lemma good (hx : B x)
     simp_rw [div_eq_inv_mul]
     rwa [M.S_eq h, M.S_eq g, M.d.limF_le_iff (M.roll_uniform h) (M.roll_uniform g)] at e
 
-omit [StrikeAPI] in
 lemma total_eq : rate (OAI.NumberTheory.ShaFiniteness.F M.R) = rate (OAI.NumberTheory.ShaFiniteness.F M.L) := by
   rw [rate_F, rate_F]
   apply tendsto_nhds_unique M.d.tendsto_total
@@ -218,7 +211,6 @@ lemma total_eq : rate (OAI.NumberTheory.ShaFiniteness.F M.R) = rate (OAI.NumberT
 
 include M
 
-omit [StrikeAPI] in
 lemma good_anchor (t : ℝ) : T.Good (fun _ => anchor t) := by
   apply M.good (RankCone.uniform_anchor _)
   · intro s
@@ -265,19 +257,16 @@ lemma good_dil (hx : T.Good x) {t : ℝ} (ht : 0 < t) :
     rw [M.S_dil hy (inv_nonneg.mpr ht.le), ← dil_le_dil_iff ht, dil_inv_dil ht] at e
     rwa [M.S_dil hb ht.le]
 
-omit [StrikeAPI] in
 lemma sup_S_le (hx : T.Good x) (hy : T.Good y) :
     M.S x ⊔ M.S y ≤ M.S (fun n => x n ⊔ y n) :=
   sup_le
     (M.good_order hx (RankCone.Uniform.sup hx.bounded hy.bounded) (.of_forall fun _ => le_sup_left))
     (M.good_order hy (RankCone.Uniform.sup hx.bounded hy.bounded) (.of_forall fun _ => le_sup_right))
 
-omit [StrikeAPI] in
 lemma F_sup (hx : T.Good x) (hy : T.Good y) :
     M.F (fun n => x n ⊔ y n) = M.F x ⊔ M.F y :=
   M.c.limF_sup hx.bounded hy.bounded
 
-omit [StrikeAPI] in
 lemma len_S_sup_le (hx : T.Good x) (hy : T.Good y) :
     len (M.S (fun n => x n ⊔ y n)) ≤ len (M.F x ⊔ M.F y) := by
   rw [← M.F_sup hx hy]
@@ -316,7 +305,6 @@ lemma good_sup_of_call (hx : T.Good x) (hy : T.Good y)
     exact sup_le (M.good_order hx hz (e.mono fun _ hi => le_sup_left.trans hi))
       (M.good_order hy hz (e.mono fun _ hi => le_sup_right.trans hi))
 
-omit [StrikeAPI] in
 lemma F_anchor (t : ℝ) : M.F (fun _ => anchor t) = anchor t := M.c.limF_anchor t
 
 lemma good_sup_anchor (hx : T.Good x) (t : ℝ) :
@@ -335,7 +323,6 @@ lemma good_sup (hx : T.Good x) (hy : T.Good y) :
   change gap _ (anchor t) = gap _ (anchor t)
   rw [gap_eq_sup, gap_eq_sup, sup_assoc, sup_assoc, e, len_anchor, len_anchor, M.total_eq]
 
-omit [StrikeAPI] in
 lemma two (hx : B x) (hy : B y) :
     len (M.S x ⊓ 0) + len (M.S y ⊔ 0) ≤ len (M.F x ⊔ M.F y) := by
   obtain ⟨a,b,_,h,g⟩ := hx.common hy
@@ -408,7 +395,7 @@ lemma paired : T.Paired M.c M.d M.pairing where
 end Model
 
 public theorem Sound.exists_pairing
-    [l.NeBot] [StrikeAPI]
+    [l.NeBot]
     (S : T.Sound)
     {L R : Type 1} [RankLat L] [RankLat R]
     (c : T.LeftCone L) (d : T.RightCone R)
@@ -436,7 +423,7 @@ lemma model : Nonempty (Model T) :=
 
 public theorem good_anchor (t : ℝ) : T.Good (fun _ => anchor t) := S.model.some.good_anchor t
 
-variable [StrikeAPI] {x y : T.Test}
+variable {x y : T.Test}
 
 public theorem good_shift (hx : T.Good x) (t : ℝ) : T.Good (fun n => shift (x n) t) :=
   S.model.some.good_shift hx t

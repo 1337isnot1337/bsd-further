@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Services
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Coupled
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Whisker
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.PaddedMap
@@ -110,7 +110,7 @@ private theorem flatten
 
 end
 
-public theorem hasSpectator [WallFreezeTheory]
+public theorem hasSpectator
     {T : Tower} [T.Laws] {C : Sheet} [C.Length] [C.Ranked] [C.Ab]
     [C.Tensor] [C.Rectangle] [C.ProductLength] [C.Biexact]
     [C.Linear KB] [C.Compatible KB]

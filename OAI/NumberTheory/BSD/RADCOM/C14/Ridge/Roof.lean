@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Shingle
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -87,7 +88,7 @@ theorem comap {f : W.G.Back.Arr} (ft : f.tgt = W.H A) (fm : f.Mono) :
     exact le_trans (Arr.comap_mono _ u)
       (Arr.comap_mul_id_cross (by rw [ft]; exact (r.xa t).le) (r.y t).le).le
 
-variable [BackAPI] [W.Strict] [BackLocal]
+variable [W.Strict]
 
 theorem bar {v : W.Place} (e : v.Extended) {d} (hd : 0 ≤ d) :
     v.bar d (A * B) F = G.sup (fun t => v.bar d (A * B) (X t * Y t)) := by

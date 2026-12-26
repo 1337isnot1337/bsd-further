@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Launch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 import OAI.NumberTheory.HeckeWeil.AR.Cut
 
 /-!
@@ -54,7 +55,7 @@ lemma scale (hc : c.depth ≤ k) :
 lemma slopes_nonneg (hs : s.Valid W k) : 0 ≤ slopes R s :=
   fun i => div_nonneg (mul_nonneg (hs.coeff i) hs.pos.le) h.pos.le
 
-variable [GeometryAPI] [T.Valid]
+variable [T.Valid]
 
 lemma cut_sim (hs : s.Valid W k) {t : ℝ} (ht : 0 < t) :
     cut ((p.tuner W R).sim s) t =

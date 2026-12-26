@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Regular
@@ -52,7 +53,7 @@ private lemma chain [Fintype ι] [Nonempty ι] {d : ℕ} (z : ι → Fin d → T
 
 variable {W : Coh} [W.Zonal] {G : Type} [AddCommGroup G] {D d : ℕ} {σ : Type}
 
-lemma Polar.Glows.dominate [BackAPI] [Fintype G] {p : Polar W G D σ}
+lemma Polar.Glows.dominate [Fintype G] {p : Polar W G D σ}
     {q A b S} {x : (Fin d → G) → σ → Fl W} (hx : p.Glows q A b S x)
     {J w : ℝ} (hJ : 1 ≤ J) (hw : 1 ≤ w) (v : σ)
     (P : (Fin d → G) → Prop)

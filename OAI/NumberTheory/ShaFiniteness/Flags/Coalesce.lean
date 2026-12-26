@@ -45,7 +45,7 @@ theorem Simple.finite_score
   · obtain ⟨q, h'⟩ := exists_rat_lt (ω x)
     exact ⟨_, q, (hq q).mpr h'.le, rfl⟩
 
-theorem Simple.finite_displ [ScoreTheory X] (hx : Simple x)
+theorem Simple.finite_displ (hx : Simple x)
     : ∃ S : Finset ℝ, ∀ᵐ a ∂displ 0 x, a ∈ S := by
   obtain ⟨D, hD, xm, -⟩ := exists_maxFlat_pair x x
   obtain ⟨μ, h⟩ := hD.scores
@@ -128,7 +128,7 @@ theorem eq_of_score_ae
     OAI.NumberTheory.HeckeWeil.AR.pair_comm y x, ← same _ ym]
   ring
 
-theorem exists_spectrum [ScoreTheory X] (hx : Simple x) (hy : Simple y)
+theorem exists_spectrum (hx : Simple x) (hy : Simple y)
     : ∃ S : Finset ℝ, ∀ l,
       (∀ d ∈ S, effect l d = 0) → run l (x, y) = (halfChord x y, halfChord x y) := by
   obtain ⟨D, hD, xm, ym⟩ := exists_maxFlat_pair x y
@@ -150,7 +150,6 @@ theorem exists_spectrum [ScoreTheory X] (hx : Simple x) (hy : Simple y)
 
 /-- One list of folds carries each of finitely many pairs exactly to its midpoint. -/
 theorem exists_run
-    [ScoreTheory X]
     {ι : Type*} [Finite ι]
     {a b : ι → X} (ha : ∀ i, Simple (a i)) (hb : ∀ i, Simple (b i))
     : ∃ l, ∀ i, run l (a i, b i) = (halfChord (a i) (b i), halfChord (a i) (b i)) := by
@@ -160,7 +159,7 @@ theorem exists_run
   obtain ⟨l, hl⟩ := exists_schedule (Finset.univ.biUnion S)
   exact ⟨l, fun i => hS i _ fun d hd => hl d (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hd⟩)⟩
 
-theorem exists_run_one [ScoreTheory X] (hx : Simple x) (hy : Simple y)
+theorem exists_run_one (hx : Simple x) (hy : Simple y)
     : ∃ l, run l (x, y) = (halfChord x y, halfChord x y) :=
   (exists_run (fun _ : Unit => hx) (fun _ => hy)).imp fun _ h => h ()
 

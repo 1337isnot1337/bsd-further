@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Cost
-public import OAI.NumberTheory.HeckeWeil.AR.Scores
+public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 @[expose] public noncomputable section
@@ -22,16 +22,12 @@ def upper (x : Obj X) (p : X) (t : ℝ) := len (x ⊓ cut p t)
 /-- Value integrand. -/
 def density (x : Obj X) (p : X) (t : ℝ) := upper x p t - if t ≤ 0 then len x else 0
 
-variable [CutTheory X]
-
 theorem value_anchor (x : Obj X) (t : ℝ) : value x (anchor t) = t * len x := by simp [value]
 
 private theorem density_eq (x : Obj X) (p : X)
     : density x p = layer (fun u => pair (ind u) (ind x)) p := by
   funext t
   rw [density, upper, layer, pair_ind, pair_ind, top_inf_eq, inf_comm]
-
-variable [ScoreTheory X]
 
 theorem integrable_density (x : Obj X) (p : X) : Integrable (density x p) := by
   rw [density_eq]

@@ -65,7 +65,7 @@ lemma ShearIso.map_packet (g : M.ShearIso b S f) (h : b.CanShear i v)
   refine forall_congr' fun hs => forall_congr' fun _ => forall_congr' fun hf => ?_
   rw [g.map_wall h hw P hs hf]
 
-public theorem shearAPI [BackAPI] : ShearAPI where
+public theorem shearAPI : ShearAPI where
   shear {T} _ _ _ {W} _ {_} M _ {b i v Q} h hq := by
     have := M.preliminary
     obtain ⟨f,g⟩ := M.exists_shearIso h

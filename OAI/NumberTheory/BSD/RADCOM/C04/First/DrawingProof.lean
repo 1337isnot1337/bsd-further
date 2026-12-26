@@ -19,9 +19,9 @@ variable (T : First) {d : Dim T.M} {A B : Box} {S S' : ℝ → Row d} {w u : ℝ
 variable {T} in
 private def edge (P : ℝ → Row d) (x : ℝ) : Row d := if 0 < x then P x else ⊤
 
-variable [T.Seed] [T.Slots] [AngleAPI.{1, 0}]
+variable [T.Seed] [T.Slots]
 
-omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
+omit [T.Seed] [T.Slots] in
 private lemma end_good (hS : Portrait T.K B.h S) :
     (edge S B.h).Good T.K := by
   unfold edge
@@ -29,7 +29,7 @@ private lemma end_good (hS : Portrait T.K B.h S) :
   next h => exact hS.good ⟨h,le_rfl⟩
   next => exact Row.good_top
 
-omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
+omit [T.Seed] [T.Slots] in
 private lemma usable (hw : B.mass ≤ w) (h : u ≤ B.h) :
     (B.band.box u).mass ≤ w :=
   (Box.mass_le_mass (Box.band_box_le h)).trans hw
@@ -162,7 +162,7 @@ private lemma meet_rule (hw : B.mass ≤ w) (g)
     ← integral_add hS.integrableOn hS'.integrableOn]
   simp only [Pi.sup_apply, Pi.inf_apply, Row.ratio_sup_add_inf]
 
-omit [T.Seed] [AngleAPI.{1, 0}] in
+omit [T.Seed] in
 private lemma split_rule (hw : B.mass ≤ w) (g) (S : ℝ → Row d)
     {ι : Type} [Finite ι] {f : ι → Band} (hs : B.band.Subdivision f) :
     (⨆ i, T.paint w (B.withBand (f i)) g S) = T.paint w B g S := by

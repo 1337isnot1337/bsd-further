@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Match
-public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
+public import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 public import OAI.NumberTheory.HeckeWeil.AR.Reval
 import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Axis
 import OAI.NumberTheory.HeckeWeil.G.Lens
@@ -46,7 +47,7 @@ private lemma Twin.symm (h : f.Twin g) : g.Twin f :=
 section
 variable (h : f.Twin g)
 include h
-variable [DisplAPI.{1}] [RevalAPI.{1}]
+variable [RevalAPI.{1}]
 
 private lemma see_call_le (x y : Bnd (W A)) (t : ℝ) :
     call (see f.prismPt x) (see f.prismPt y) t ≤ 2 * call x.val y.val t := by
@@ -78,7 +79,7 @@ private lemma see_dist (x y : Bnd (W A)) :
   rw [mul_add]
   exact add_le_add (see_call_le h x y t) (see_call_le h y x t)
 
-omit h [DisplAPI] [RevalAPI] in
+omit h [RevalAPI] in
 private lemma dense (W : Web F) [Lat W] [AllTight W] (A : F) :
     DenseRange (fun x : Bnd (W A) => x.val) :=
   fun x => closure_mono
@@ -166,7 +167,7 @@ private def probed {v w : W A} {M : ℝ} (h : v ≤ w) (m : len w - len v = M) (
 
 end Color
 
-variable [AllTight W] [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}]
+variable [AllTight W] [RevalAPI.{1}]
 
 namespace Pairing
 
@@ -224,8 +225,8 @@ end OAI.NumberTheory.BSD.RADCOM.Moment
 namespace OAI.NumberTheory.BSD.RADCOM.Moment
 open OAI.NumberTheory.HeckeWeil.AR
 
-public theorem momentGoal [DisplAPI.{1}] [RevalAPI.{1}]
-    [ProductDisplAPI.{1}] : Goal := by
+public theorem momentGoal [RevalAPI.{1}]
+    : Goal := by
   intro F X Y W V _ _ _ _ D _ t u pt py l r sq
   have h : Pairing D t u pt py := ⟨l,r,sq⟩
   exact ⟨h.center, h.matched, l.cubeLimit⟩

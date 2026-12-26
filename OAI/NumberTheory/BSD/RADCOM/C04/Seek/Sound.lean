@@ -79,7 +79,7 @@ lemma match_raw (z : ℝ) (x : (e.trial z).Test) (i : SeekIdx g)
 namespace Ok
 variable {e} (h : e.Ok)
 include h
-variable [AngleAPI.{1,0}] [LogChebot]
+variable [LogChebot]
 
 private lemma vanish (z : ℝ) {f : SeekIdx g → ℝ} (hn : ∀ i, 0 ≤ f i)
     (hb : ∀ᶠ i in seekFilter g, f i ≤ e.weight i / N i.2) :
@@ -92,7 +92,7 @@ private lemma vanish (z : ℝ) {f : SeekIdx g → ℝ} (hn : ∀ i, 0 ≤ f i)
     rw [rank, inv_div, div_right_comm (e.weight i)]
     exact div_le_div_of_nonneg_right hbi hi.le
 
-omit [AngleAPI.{1,0}] [LogChebot] in
+omit [LogChebot] in
 private lemma ord (z a b : ℝ) :
     ∀ᶠ i in seekFilter g, -(i.2:ℝ) ≤ a ∧ b ≤ i.2 ∧
       (e.play i).HitOrders Finset.univ (e.deck i) z := by

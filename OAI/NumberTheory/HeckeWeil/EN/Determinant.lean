@@ -84,12 +84,12 @@ lemma determinant (hf : Quasi f) (U : Obj (Em S.G B))
       S.emH (ind U) := by
   have e : S.emH (twist f (anchor 0) (ind U)) = S.emH (ind U) := by
     rw [Sys.emH, val_twist hf, S.h_act, S.h_tensor, Em.val_anchor, (good S _).anchor, zero_add]
-  rw [← ind_len (pullObj f U), ind_pullObj hf, ← e]
+  rw [← len_ind (pullObj f U), ind_pullObj hf, ← e]
   have c := twist_cap hf ⟨le_rfl, anchor_mono zero_le_one⟩ (cap_ind U)
   have k : size (twist f (anchor 0) (ind U)) ^ 2 = len (twist f (anchor 0) (ind U)) := by
     rw [← Em.size_val, ← Em.len_val, val_twist hf, Gate.size_act, Gate.len_act,
       size_sq_tensor, len_tensor]
-    simp [ind_size_sq, ind_len]
+    simp [size_sq_ind, len_ind]
   refine le_trans (add_le_add (le_add_of_nonneg_left ((arithmetic S _).nonneg _)) ?_)
     (grade_both S c k V t ht)
   exact le_of_eq (congrArg _ (Finset.sum_congr rfl fun v _ => by

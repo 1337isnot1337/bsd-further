@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.SimultaneousReturns
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FlagLattice
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.OneTest
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
@@ -43,8 +43,8 @@ private lemma five (i : Fin a) : List.Pairwise Post.Twin
   exact List.pairwise_map.mpr (this.imp (fun h => twin h i))
 
 public theorem stage
-    [ReturnsThm] [Pen.Steps] [BackAPI] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
-    [WallGeometry] [Duo.API] [Coh.BackLocal] [DrumAPI]
+    [ReturnsThm] [Pen.Steps] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
+    [Duo.API]
     [C14.PacketAPI] [OneTest] : Stage := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ h

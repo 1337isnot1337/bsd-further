@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.Face
 
 @[expose] public section
@@ -67,7 +68,7 @@ theorem empty (l : V.Laws D) :
   uniq _ _ i j hi := fun _ a => by
     simpa only [comp_id (i.on a).src, comp_id (j.on a).src] using hi a
 
-theorem insert [WallFreezeTheory] {p}
+theorem insert {p}
     (h : V.Universal D F W f) (dc : D.Closed) (hp : D.Step p)
     (z : W.Freeze D p Z g) (l : Z.Laws D) (k : Z.KillsFace D F) :
     V.Universal D (insert p F) Z (fun A => g A ⊚ f A) where

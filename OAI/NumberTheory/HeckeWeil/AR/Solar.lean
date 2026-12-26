@@ -42,7 +42,7 @@ structure AxialSolar {X Y : Type*} [AxialCone X] [Axial Y] (R : X → Y) : Prop
 
 /--
 Specialization on the BT space.
-For specialization on indicators see `AngleAPI`.
+For specialization on indicators see `Angle`.
 -/
 structure OrderedSolar {X Y : Type*} [BTCone X] [WBT Y] (R : X → Y) : Prop
     extends AxialSolar R where

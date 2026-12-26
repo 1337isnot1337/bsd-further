@@ -13,7 +13,7 @@ open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable {M : Type 1} [RankLat M] {p : Param} {L : Lodge W R}
   {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
   (b : Board M p L v t ρ err)
@@ -48,7 +48,7 @@ theorem spark_image {j y f} (h : b.Fits j y s A e f) (i : ι) :
     h.loc.mul_pre (b.loc_pair j), before.send_pre u, W.Harr_mul, W.Harr_id]
   rfl
 
-theorem collision_of_seed [W.TensorCompat] [Coh.BackLocal] [Impact.{1}] [Nonempty ι]
+theorem collision_of_seed [W.TensorCompat] [Impact.{1}] [Nonempty ι]
     {η : ℝ} (pos : 0 < η) (seed : b.arena.Seed p η) :
     ∃ (i k : ι) (A : W.C.Ob) (f : W.G.Back.NFlag),
       i ≠ k ∧ L.OK v p.T err A f ∧ (t.spark A i f).d₁ (t.spark A k f) ≤ 1 / p.P^2 := by

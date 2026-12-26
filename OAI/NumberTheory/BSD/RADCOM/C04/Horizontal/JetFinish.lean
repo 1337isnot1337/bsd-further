@@ -6,7 +6,9 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Local.Frob
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Depth
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.JetProof
+namespace OAI.NumberTheory.BSD.RADCOM
+open OAI.NumberTheory.HeckeWeil.AR
+namespace JetProof
 
 section Ranks
 open Sheet Coh Mold Filter
@@ -145,13 +147,6 @@ private lemma charge_meets (hp : E.Good p) (hi : Function.Injective P) (hh : 0 �
   exact st.mono_le (fmeet_le_self ..)
     (fmeet_mono le_rfl (fun i _ => bud_anti W t hh (dec i)))
 
-private lemma charge_meets_dyadic
-    (hp : E.Good p) (hi : Function.Injective P) (hh : 0 ≤ h) (hP : ∀ i, P i ∈ E.dyadic) :
-    W.charge (fmeet ((v).red h A).full Finset.univ U) =
-      h * max (w - ∑ i, max (b i) 0) 0 :=
-  charge_meets W t hp hi hh
-    (fun x i j _ => E.contact_dyadic hp x (E.dyadic.sub_mem (hP i) (hP j)))
-
 /-! ## Generic ranks -/
 
 open OAI.NumberTheory.HeckeWeil.AR
@@ -171,9 +166,9 @@ private lemma len_lower (s : Finset ι) :
   | empty => rw [Finset.sum_empty, sub_zero, fmeet_empty, hfull]
   | insert i s hs ih =>
     have hv := len_val (fmeet (W.η.ob A).full s J) ((J) i)
-    rw [length_jet] at hv
+    rw [len_jet] at hv
     have hm := (len_mono (sup_le (fmeet_le_self _ s J)
-      (reg_jet W t w (P i) (b i)).le)).trans_eq hfull
+      (reg_jet W E t w (P i) (b i)).le)).trans_eq hfull
     rw [Finset.sum_insert hs, fmeet_insert, inf_comm]
     linarith only [hv, hm, ih, le_max_left (w - max (b i) 0) 0]
 
@@ -363,25 +358,53 @@ private lemma interpolate {U : W.C.Cut} (hu : ∀ j, U ≤ bud W t w p (d₀) (P
   apply (((v).tor_red hn₀ _).strict.mono_le (bud_le W t hn₀) hs).trans_eq
   rw [charge_bud W t hn₀, max_eq_left hb.1.le, max_eq_left (sub_nonneg.mpr hb.2.le)]
 
-end OAI.NumberTheory.BSD.RADCOM.JetProof
+end JetProof
 
-namespace OAI.NumberTheory.BSD.RADCOM.JetProof
+namespace Coh
+open JetProof
+variable (W : Coh) [W.Coords] (E : Curve) (t w : ℝ)
 
-public theorem provideJetLaw :
-    JetLaw where
-  reg_jet := fun W _ _ t => reg_jet W t
-  jet_antitone := fun W _ _ t => jet_anti W t
-  jet_full := fun W _ _ t w P _ h => jet_full W t w P h
-  len_jet := fun W _ _ t => length_jet W t
-  negative_deg_jet := fun W _ _ t P _ _ h => cost W t P h
-  arrow_jet := fun W _ _ t P _ _ _ h => arrow W t _ P _ h
-  map_jet := map_jet
-  unaryTag_jet := fun W _ _ t => tag W t
-  len_meets_jet := fun W _ _ t _ _ _ _ hi _ => len_meets W t hi
-  charge_meets_spec_jet := fun W _ _ t _ _ hp _ hd _ _ _ hi hP _ =>
-    charge_meets_dyadic W t hp hi hd hP
-  contact_jet := fun W _ _ t _ _ hp _ s _ _ hP hQ _ _ hc => contact W t s hp hP hQ hc
-  interpolation_jet := fun W _ _ t _ _ hp _ s _ _ _ hP hQ _ hl hc hc' _ _ _ hz hzd hd =>
-    fun {_} _ hu => interpolate W t s hp hP hQ hl hc hc' hz hzd hd hu
+public theorem len_meets_jet {ι : Type} [Fintype ι] {P : ι → E.Point KB}
+    (hi : Function.Injective P) (b : ι → ℝ) :
+    len (fmeet (W.η.ob (W.unary t w)).full Finset.univ (fun i => W.jet E t w (P i) (b i))) =
+      max (w - ∑ i, max (b i) 0) 0 :=
+  len_meets W t hi
 
-end OAI.NumberTheory.BSD.RADCOM.JetProof
+public theorem charge_meets_spec_jet {p : Nat.Primes} (hp : E.Good p) {d : ℝ} (hd : 0 ≤ d)
+    {ι : Type} [Fintype ι] {P : ι → E.Point KB}
+    (hi : Function.Injective P) (hP : ∀ i, P i ∈ E.dyadic) (b : ι → ℝ) :
+    let v := W.place p
+    let A := W.unary t w
+    W.charge (fmeet (v.red d A).full Finset.univ (fun i => v.spec d A (W.jet E t w (P i) (b i)))) =
+      d * max (w - ∑ i, max (b i) 0) 0 :=
+  charge_meets W t hp hi hd
+    (fun x i j _ => E.contact_dyadic hp x (E.dyadic.sub_mem (hP i) (hP j)))
+
+public theorem contact_jet {p : Nat.Primes} (hp : E.Good p) {F : NF} (s : Sector F p)
+    {P Q : E.Point KB} (hP : P ∈ E.rational F) (hQ : Q ∈ E.rational F)
+    (b : ℝ) {c : ℝ} (hc : 0 ≤ c) :
+    let d := c * E.contact s.lift (P-Q)
+    let v := W.place p
+    let A := W.unary t w
+    W.part s.zone (v.red d A) (v.spec d A (W.jet E t w Q (b+c))) ≤
+      v.spec d A (W.jet E t w P b) :=
+  contact W t s hp hP hQ hc
+
+public theorem interpolation_jet {p : Nat.Primes} (hp : E.Good p) {F : NF} (s : Sector F p)
+    {Q : E.Point KB} {k : ℕ} {P : Fin k → E.Point KB}
+    (hP : ∀ i, P i ∈ E.rational F) (hQ : Q ∈ E.rational F)
+    {l : ℝ} (hl : 0 < l)
+    (hc : ∀ i j, i ≠ j → E.contact s.lift (P i - P j) = l)
+    (hc' : ∀ i, E.contact s.lift (Q - P i) = l)
+    {z d e : ℝ} (hz : 0 < z) (hzd : z < d) (hd : d < k * e) :
+    let v := W.place p
+    let A := W.unary t w
+    let X := v.red (d*l) A
+    ∀ {U}, U ≤ X.full →
+      (∀ i, U ≤ v.spec (d*l) A (W.jet E t w (P i) e)) →
+      W.part s.zone X U ≤
+        v.power ((d-z)*l) X ⊔ v.spec (d*l) A (W.jet E t w Q z) :=
+  fun {_} _ hu => interpolate W t s hp hP hQ hl hc hc' hz hzd hd hu
+
+end Coh
+end OAI.NumberTheory.BSD.RADCOM

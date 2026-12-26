@@ -216,8 +216,7 @@ def near (k : I → K) (j : Idx) (ε : ℝ) : Set I :=
   {i | ∃ y ∈ inner j, dist (k i) y ≤ ε}
 
 
-lemma eventual [VenueTask]
-    (char : ℚ →+* (1 : C.Ob).End) (epi : EpiLift C) (ac : ExactComm C)
+lemma eventual (char : ℚ →+* (1 : C.Ob).End) (epi : EpiLift C) (ac : ExactComm C)
     (bi : Bi K) (x : F.UPLink) (hx : 0 < x.tgt.rk)
     (L : Label (x.tgt * x.tgt).End K) (hL : L.IsCocycle)
     (R : ι → Idx → C.Cut)
@@ -288,7 +287,7 @@ end Install
 
 universe u
 open Install in
-public theorem install [VenueTask]
+public theorem install
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type u} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
     (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]

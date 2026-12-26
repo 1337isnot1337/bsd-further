@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.OneTest
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Chord
@@ -36,7 +37,7 @@ attribute [wt_fwd] Hit.toPlays Plays.toScreen Plays.toChord
 variable {D} (h : D.Good) {F : ℝ → Thread W} {H : Strip W} {N : ℝ}
 
 section
-variable [BackAPI] [BackLocal] [DrumAPI] [FiniteSurvival] [Reel.Entropy]
+variable [FiniteSurvival]
 include h
 
 theorem Plays.entropy (x : D.Plays F H N) (B) :
@@ -44,7 +45,7 @@ theorem Plays.entropy (x : D.Plays F H N) (B) :
       (len (H N) = D.ρ * D.mean F → D.tape.Sharp H (D.ink B) B.mass) := by
   have hc : N < N+2 := by linarith
   rw [← x.toScreen.len_eq h x.nonneg hc.le]
-  exact Reel.Entropy.main h.calibrated x.tree (x.nonneg.trans_lt hc)
+  exact Reel.entropy h.calibrated x.tree (x.nonneg.trans_lt hc)
     (x.stops.mono hc.le) (h.extra_ink B)
     (FiniteSurvival.survives h x.nonneg (h.floor_le_mean x.toLadder x.nn)
       (fun w _ => x.free w) x.stops
@@ -93,7 +94,6 @@ theorem le_full : U ≤ D.full := fun B => (x.stable B).le_full
 
 theorem note_nn (s) : D.note U s 0 = D.full := note_low x.le_full s le_rfl
 
-variable [BackAPI]
 include h
 
 theorem mean_note (hs : 0 ≤ s) : D.mean (D.note U s) = s * a := by
@@ -105,8 +105,6 @@ theorem mean_note (hs : 0 ≤ s) : D.mean (D.note U s) = s * a := by
     · rw [note_high _ _ ht, ite_eq_right ht.not_ge, zero_add]
   rw [mean, pay_congr e, pay_add, pay_le_ite, pay_rung, x.frac h, frac_bot]
   ring
-
-variable [DrumAPI]
 
 theorem song_note (s) : D.Song (D.note U s) := by
   refine song_of ?_ ?_
@@ -124,7 +122,7 @@ theorem song_note (s) : D.Song (D.note U s) := by
   · rw [ceil_rung _ _ l]
     exact h.coherent_bot.canon h
 
-variable [BackLocal] [Reception]
+variable [Reception]
 
 theorem hit_spot (hs : 0 ≤ s) : D.Hit (D.note U s) (D.spot U s) s where
   toChord := (x.song_note h s).toChord
@@ -144,7 +142,7 @@ theorem hit_spot (hs : 0 ≤ s) : D.Hit (D.note U s) (D.spot U s) s where
     rw [x.mean_note h hs, ← mul_assoc]
     exact h.len_spot_le x hs _
 
-variable [FiniteSurvival] [Reel.Entropy]
+variable [FiniteSurvival]
 
 theorem len_spot (hs : 0 ≤ s) (hw : s ≤ w) :
     len (D.spot U s w) = D.ρ * (s * a) := by
@@ -159,8 +157,8 @@ theorem len_comap_spot (hs : 0 ≤ s) (hw : 0 < w)
 
 end Coherent
 
-theorem oneTest [BackAPI] [BackLocal] [DrumAPI] [Reception]
-    [FiniteSurvival] [Reel.Entropy] : OneTest where
+theorem oneTest [Reception]
+    [FiniteSurvival] : OneTest where
   tape {W} _ {D} h {U a} x {s w} hs hw := by
     refine ⟨D.spot U s w, h.free_spot .., fun B => x.len_comap_spot h hs hw, ?_⟩
     intro B d hd low

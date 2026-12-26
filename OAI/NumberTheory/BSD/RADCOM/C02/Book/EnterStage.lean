@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Create
-public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
+public import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 import OAI.NumberTheory.HeckeWeil.G.RelativeRoot
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Repeat
 import OAI.NumberTheory.BSD.RADCOM.C02.Book.Info
@@ -203,8 +203,6 @@ lemma perm_tag (g : Equiv.Perm (Wire n)) {α : Type} {f : Wire n → α} (hf : U
   intro a
   rw [Function.comp_apply, label_localGate]
 
-variable [DisplAPI.{1}] [StrikeAPI]
-
 lemma send_normal (x y : w.geo (deck n)) :
     displ (w.send n x) (w.send n y) = gaussianReal 0 (dist x y ^ 2).toNNReal := by
   rw [send, send, act_displ, w.normal]
@@ -260,14 +258,11 @@ end Entrance
 /-! ## Entrance from a Gaussian lift -/
 
 variable {P : Type} {ν : P → ℝ} {T : Stage ν} {s : Scale} {S : Sys s ν}
-  [StrikeAPI] [DisplAPI.{1}]
 
 lemma centered {A : T.F} {x : T.X A} (h : Normal x) : Center x := by
-  have h' := @displ_mean _ inferInstance _ 0 x
+  have h' := displ_mean 0 x
   rw [h.displ_eq, gauss, integral_id_gaussianReal, len_zero, sub_zero] at h'
   exact center_iff_len.mpr h'.symm
-
-variable [ProductDisplAPI.{1}]
 
 def hosted (lift : C02.GaussianLift S T) : Entrance s T where
   geo := S.G
@@ -290,7 +285,7 @@ end OAI.NumberTheory.BSD.RADCOM.BookData
 namespace OAI.NumberTheory.BSD.RADCOM.BookData
 open OAI.NumberTheory.HeckeWeil.AR
 
-public theorem creation [StrikeAPI] [DisplAPI.{1}] [ProductDisplAPI.{1}] :
+public theorem creation :
     Creation where
   paged n h _ _ _ _ lift := by
     obtain ⟨w⟩ := single n h (hosted lift)

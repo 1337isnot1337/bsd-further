@@ -72,7 +72,7 @@ private lemma factor_nonneg (z : Z.Sound v d R) :
     0 ≤ ω.len.obj (Z.src.obj c) / d :=
   div_nonneg (ω.len.nonneg (ω.local_full ⟨_, (z.src.all (hc.mono hb)).killed⟩)) e.pos.le
 
-variable [EvalFlatTheory] [Pen.Laws] [T.Laws] [W.C.Compatible KB]
+variable [Pen.Laws] [T.Laws] [W.C.Compatible KB]
 
 theorem Offer.transport
     {D r fee} (h : X.Offer d ω Y S b c D r fee)
@@ -109,7 +109,7 @@ structure Quotes
 
 namespace Bench.Valid
 
-variable [EvalFlatTheory] [Pen.Laws] [T.Laws] [W.C.Compatible KB]
+variable [Pen.Laws] [T.Laws] [W.C.Compatible KB]
 variable
   {F : Bench T W.C J} (h : F.Valid d ω) (e : Engine d ω Y) {a p : ℤ} (links : F.Links d ω Y a p)
 include h e links

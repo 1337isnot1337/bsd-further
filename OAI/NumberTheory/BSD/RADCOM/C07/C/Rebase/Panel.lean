@@ -250,7 +250,7 @@ lemma exhibits (hf : g.Matches v F) (hm : MeasurableSet m) (hs : g.Swapped v m X
       show c+u+g.b=u+g.b+c by abel]
     exact hs hc hu hd
 
-lemma read [Eul.GramTheory] {Y : Tests T W.N} (hy : Y.g.Good) (hf : g.Matches v F)
+lemma read {Y : Tests T W.N} (hy : Y.g.Good) (hf : g.Matches v F)
     (hm : MeasurableSet m) (hs : g.Swapped v m X) :
     (g.coupon X).gram Y.g F g.point x g.z = g.cross Y v m := by
   rw [(g.exhibits h hf hm hs).gram (g.stage hf X) hy.valid, planeQ,

@@ -1,13 +1,14 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Arithmetic
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
 
-lemma BTCost.cut_value {X : Type*} [Flags X] [CutTheory X]
+lemma BTCost.cut_value {X : Type*} [Flags X]
     {f : X → WithTop ℝ} (hf : BTCost f) (t : ℝ) :
     f (ind (cut (hn f) t)) = ↑(-pair (ind (cut (hn f) t)) (hn f) : ℝ) :=
   hf.isClosed_calibrated.mem_of_tendsto (tendsto_clip_cut _ _)

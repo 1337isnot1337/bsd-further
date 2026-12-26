@@ -129,10 +129,9 @@ def Extends (v : T.Place) (g : T.Color) (τ : FinEmb KB v.1) : Prop :=
 /-- Local laws (used at primes unramified in the coefficient field). -/
 class BetaData : Prop where
   beta_le
-    [AngleAPI.{1, 0}] (d : Dim T.M) {w} (hw : 0 ≤ w) (B g) (v : T.Place) (hp : Unram T.K v.1) (t)
+    (d : Dim T.M) {w} (hw : 0 ≤ w) (B g) (v : T.Place) (hp : Unram T.K v.1) (t)
     : T.beta d w B g v t ≤ (T.arith d w).red v t (T.slot d w B g)
   red_slot
-    [AngleAPI.{1, 0}]
     (d : Dim T.M)
     (v : T.Place) (hp : Unram T.K v.1)
     {w} {B : Box} (hw : B.h * lg v.1 ≤ w)
@@ -159,7 +158,6 @@ class BetaData : Prop where
     {t} (hlt : t < (B.h - A.h) * lg v.1 * min A.nuLo (A.nuLo / (v.1.val : ℝ) ^ k))
     : T.beta d w A g v t ≤ T.beta d w B (T.frob v ^ k * g) v t
   red_slot_kill
-    [AngleAPI.{1, 0}]
     (d : Dim T.M)
     (v : T.Place) (hp : Unram T.K v.1)
     {w u s} {B : Box} (hw : B.h * lg v.1 ≤ w) (hu : 0 ≤ u) (hs : 0 ≤ s) (hs' : u + s ≤ w)

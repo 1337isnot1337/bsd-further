@@ -73,7 +73,7 @@ lemma Post.Apart.fits_br (ha : p.Apart q) (h : p.OK A w) (k : q.OK B w')
   rw [d.brWidth_one]
   exact (h.fits_coord hw).add (k.fits_coord hw') ha.fr
 
-variable [W.Zonal] [BackAPI] [M.Transfer]
+variable [W.Zonal] [M.Transfer]
 variable {U V : W.G.Back.Cut} {d : Coord}
 
 lemma proof_bracket (ha : M.Align p q A B U V e)
@@ -154,7 +154,7 @@ end Mix
 
 open Mix
 
-public theorem alignAPI [BackAPI] : AlignAPI where
+public theorem alignAPI : AlignAPI where
   alignment M := {
     test_inf_ker := M.proof_test_pair
     redTest_inf_ker := M.proof_red_pair

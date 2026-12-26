@@ -92,7 +92,7 @@ lemma Dies.mono {s : Session M} {Y : W.C.Back.Cut}
   ⟨h.allows, hX.trans h.le⟩
 
 section
-variable [BackAPI] [M.Transfer] {ks : List (Key T.E)}
+variable [M.Transfer] {ks : List (Key T.E)}
 
 lemma shootZone {Z : Zone (some s.q)} (g : A.Allows k)
     (test : ∀ v ∈ Z, Key.AgainstAt v s.h ks k)
@@ -112,8 +112,6 @@ lemma shoot (g : A.Allows k)
     (fun v => test v _ g.fits.mark.sub.allowed) hX
     (fun i => (hits.get i).le)
 end
-
-variable [BackAPI]
 
 lemma src_arr (A) (k) : (s.arr A k).src = s.obj A :=
   M.src_redShort ..
@@ -186,7 +184,7 @@ lemma Twins.erase₂ {s : Session M} {f f'}
   exact le_inf (e false) (e true)
 
 omit [M.Action] in
-lemma obj_plus [Coh.BackLocal] (ha : A.OK) (hb : B.OK) (ab : A.Apart B) :
+lemma obj_plus (ha : A.OK) (hb : B.OK) (ab : A.Apart B) :
     s.obj (A+B) = s.obj A * s.obj B :=
   (congrArg (s.v.bred s.h) (M.obj_add ab ha hb)).trans (s.v.bred_mul s.pos.le ..)
 

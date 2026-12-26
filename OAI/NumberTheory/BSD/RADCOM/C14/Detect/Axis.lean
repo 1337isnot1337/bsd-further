@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Optics
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.WallTest
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.Register
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
@@ -97,7 +97,7 @@ theorem length (hi : color i = .E) (hb : 0 < b) (hd : 0 < d) (hlt : d < b) (g : 
     det_q (sub_pos.mpr hlt), Rat.cast_sub, sub_sub_cancel]
 
 theorem cost
-    [Sheet.BackAPI] [MarkerAPI] [Coh.JetShortenAPI]
+    [MarkerAPI]
     (hi : color i = .E) (hb : 0 < b) (g : T.E.dyadic) (r)
     : W.cost (M.obj (pureFrame i) (pureQ i b)) (M.bpacket (pureFrame i) (pureQ i b) i g r)
       = W.cost (M.obj (pureFrame i) (pureQ i b)) (M.bpacket (pureFrame i) (pureQ i b) i 0 r) := by

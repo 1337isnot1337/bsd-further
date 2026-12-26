@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Rows
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.FourPath
+import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Decompose
 
 /-!
 # Casimir identity on a frame
@@ -14,11 +15,26 @@ combines these to give a sum over pairs of single edges.
 -/
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Eul.QProof
+namespace OAI.NumberTheory.BSD.RADCOM.Eul
 
 open scoped Quaternion RealInnerProductSpace
 open Finset
 open QMat (unitRow)
+
+/-- Equality of quaternions by all fresh edge probes in given colors. -/
+public lemma edge_probe (s : Finset ℕ) (c d : Color) {x y : ℍ}
+    (h : ∀ e : Edge, Disjoint s e.supp → c = color e.a → d = color e.b →
+      -2 * (e.q * x).re = -2 * (e.q * y).re) : x = y := by
+  suffices ∀ i, ⟪qb i, x⟫ = ⟪qb i, y⟫ by
+    rw [← qb.sum_repr' x, ← qb.sum_repr' y]
+    simp only [this]
+  intro i
+  obtain ⟨e,he,ha,hb,hq⟩ := exists_edge s c d (q := star (qb i))
+    (by rw [norm_star, qb.orthonormal.1])
+  rw [real_inner_quat_def', real_inner_quat_def', ← hq]
+  exact mul_left_cancel₀ (by norm_num : (-2:ℝ) ≠ 0) (h e he ha.symm hb.symm)
+
+namespace QProof
 
 @[expose] public section
 
@@ -314,4 +330,5 @@ public lemma Frame.casimir (F : Frame s c d qb) (ht : Tensorial J s P) (hj : Tes
   rw [hu, h₁, mul_comm (arc x' ..), union_comm, ← h₂, union_comm]
   rfl
 
-end OAI.NumberTheory.BSD.RADCOM.Eul.QProof
+end QProof
+end OAI.NumberTheory.BSD.RADCOM.Eul

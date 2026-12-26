@@ -44,8 +44,6 @@ lemma apart_gen (hd : b.Apart c) (hq : b.OK Q) (hr : c.OK R) :
     (W.η.ob (M.obj b Q)).Apart (W.η.ob (M.obj c R)) :=
   W.η.apart_ob (by wt) (by wt) (M.apart hd hq hr)
 
-variable [BackAPI]
-
 lemma apart_H (hd : b.Apart c) (hq : b.OK Q) (hr : c.OK R) :
     (M.H b Q).Apart (M.H c R) :=
   (M.apart_gen hd hq hr).back
@@ -84,8 +82,6 @@ lemma packet_tensor_left (hd : b.Apart c) (hq : b.OK Q) (hr : c.OK R)
       rw [M.wallMult_tensor P hd hr hv h.1 h.2.2, Arr.im_mul, Ob.im_id]
   · intro s
     simpa [wallMult] using (M.wallMult b Q v P s).im_le_full
-
-variable [BackAPI]
 
 lemma dualPacket_tensor_left (hd : b.Apart c) (hq : b.OK Q) (hr : c.OK R)
     (hv : b.Row v) (r : ℝ) :

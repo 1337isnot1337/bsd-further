@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame
@@ -22,8 +23,6 @@ variable {W : Coh} [W.Metric] {σ : Type}
   {x : σ → Fl W} {y : Fl W}
 
 namespace Beacon
-
-variable [BackAPI]
 
 theorem Family.iso (hx : Family W A x) (hb : W.Register B)
     (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) :
@@ -127,7 +126,7 @@ open OAI.NumberTheory.HeckeWeil.Information OAI.NumberTheory.ShaFiniteness
 
 variable {G α γ : Type} [AddCommGroup G] {q : Param}
   {S : Pad W G}
-  [Coh.Book.Enc.Laws S.book] [BackAPI] [W.Strict]
+  [Coh.Book.Enc.Laws S.book] [W.Strict]
 
 theorem shift_scaled (e : S.book.Enc α) (q : Param) {r : α → γ}
     (hr : Uniform r) (f : α → G) :

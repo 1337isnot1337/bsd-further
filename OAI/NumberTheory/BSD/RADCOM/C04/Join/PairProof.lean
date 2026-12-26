@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Incoming
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Stitch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.ReceiveProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.CompanyProof
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
@@ -63,8 +63,6 @@ variable {E : Curve} (p : ℕ → Input E g) {W : ℝ} {C : ∀ i : SeekIdx g, (
 abbrev bothTrial (C : ∀ i : SeekIdx g, (p i.2).B.L) : Trial (both g).toFilter dataIdx :=
   (seekTrial p C).iterate outer.toFilter
 
-variable [StrikeAPI]
-
 lemma generated_good (h : Found p W ε C)
     {x} (hx : Generated (fun n => (p n).S) W x) :
     (seekTrial p C).Good (fun n => canonical (x n)) := by
@@ -119,7 +117,7 @@ structure Signal (s : Engine) (E : Curve) (g : ℕ) where
 abbrev Signal.input {s : Engine} (f : Signal s E g) : Input E g :=
   ⟨s.field, f.A, s.stage.arch f.r, f.S, f.G⟩
 
-variable [StrikeAPI] [AngleAPI.{1, 0}] [LogChebot]
+variable [LogChebot]
 
 lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => (s j).field) atTop atTop)
     (f : ∀ j, Signal (s j) E m.g) (C : ℝ)
@@ -157,8 +155,6 @@ lemma source_signal (t : Tariff E) (s : ℕ → Engine) (hs : Tendsto (fun j => 
 
 /-! ## Applying first diagram theorem -/
 
-variable [GeometryAPI]
-
 lemma source (C : ℝ) (t : ∀ E, Tariff E)
     (first : ∀ s : Scene, (∀ n, (s.T n).Price C) →
       ∃ P : s.Pages, Success s P (t s.E))
@@ -191,7 +187,7 @@ lemma source (C : ℝ) (t : ∀ E, Tariff E)
 
 /-- A common receiving system for the diagrams of all the curves. -/
 public theorem exists_supply
-    [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}] [Tape.Approximation] [First.Factory]
+    [Tape.Approximation] [First.Factory]
     [BookData.Creation] [C03.Casting.Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
     [RescaleAPI.{1}] [Coh.TrimTheory] [Coh.Limit.Theory.{0}] [Sep.Transfer] [Sep.UPTransfer.{0}]
     [BookData.Compact.{0}] [BookData.Keep] :

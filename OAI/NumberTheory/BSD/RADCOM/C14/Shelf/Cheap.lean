@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Defs
@@ -22,9 +23,8 @@ attribute [wt_fwd] normal tpos sep sep_step register on iso test step
 theorem panel (b : W.Register B) : Z.Panel v T B :=
   ⟨⟨h.normal, h.tpos, b⟩, h.even, h.here⟩
 
-variable [W.TensorCompat] [W.Strict] [BackAPI] [Coh.BackLocal]
+variable [W.TensorCompat] [W.Strict]
 
-omit [BackAPI] [Coh.BackLocal] in
 theorem pane : Z.Panel v T (A * E) := h.panel (h.register.mul h.sep)
 
 open scoped unitInterval

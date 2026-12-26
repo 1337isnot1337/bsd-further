@@ -20,9 +20,6 @@ include l
 lemma len_X : len L.X = W.r L.sep * L.theta := by
   rw [theta, mul_div_cancel₀ _ l.sep.pos.ne']
 
-variable [BackAPI]
-
-omit [BackAPI] in
 lemma theta_nonneg : 0 ≤ L.theta := div_nonneg (by simpa using len_mono (bot_le : ⊥ ≤ L.X)) l.sep.pos.le
 
 lemma shift_on (r) :
@@ -45,7 +42,6 @@ lemma len_K [W.Strict] (r) :
 
 variable [W.Metric] [W.TensorCompat]
 
-omit [BackAPI] in
 lemma register_U : W.Register L.U :=
   (l.pkt.mul l.sep).mul l.even.register
 

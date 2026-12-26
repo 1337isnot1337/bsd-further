@@ -26,7 +26,7 @@ structure Lens.Panel (L : Lens W G d) (J w : ℝ) (Z : σ → Zone none) (c : σ
           (∀ i, t i ∈ Set.Ioc 0 0.1)
             → Nonempty (Source L.L B.op (P g) (L.rect g t) (∑ i, price J w (t i)))
 
-lemma Lens.Panel.illuminates [BackAPI] [Affordable.API] [Fintype G]
+lemma Lens.Panel.illuminates [Affordable.API] [Fintype G]
     {L : Lens W G d} {J w : ℝ} {Z : σ → Zone none} {p : Polar W G D σ}
     (h : L.Panel J w Z p.c) (hs : L.Stacks D w)
     (hp : p.P.For Z) (hJ : 1 ≤ J) (hw : 1 ≤ w) :

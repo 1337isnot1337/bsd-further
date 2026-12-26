@@ -129,8 +129,6 @@ lemma len_hop (h : N.width = N'.width) (v t x) :
   apply le_antisymm (Pull.len_map_le ..)
   exact (congrArg len (hop_hop S h v t x)).ge.trans (Pull.len_map_le ..)
 
-variable [CutAPI.{1}]
-
 omit [S.FullEA] in
 lemma total_ar (K : NF) (d : Dim M) (N : Modulus) :
     total (ar S K d N).L = d.ratio * absDeg K * N.width := by
@@ -150,7 +148,6 @@ lemma mono_arr {A : Op L e K d}
   rw [mul_zero, Op.defect, rate_label, hk, sub_sub_cancel] at hd
   exact len_eq_zero.mp (le_antisymm hd (len_nonneg _))
 
-omit [CutAPI.{1}] in
 private lemma digit_le {R : Modulus} (hw : N'.width + R.width ≤ N.width) :
     (arr S (Op.id K d) R N).map ⊤ ≤ (arr S (Op.scalar K d R.val) N N').ker := by
   rw [← Pull.map_eq_bot_iff, arr_comp S (Op.scalar_bound R.growth) hw, arr_map]

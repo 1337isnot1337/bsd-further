@@ -122,7 +122,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tests.Good
 open Sheet Eul
 
 variable
-  {T : Tower} [T.Laws] [Pen.Laws] [GramTheory]
+  {T : Tower} [T.Laws] [Pen.Laws]
   {C : Sheet} [C.Tensor] [C.Length] [C.Biexact] [C.Rectangle] [C.ProductLength] [C.Reg]
   [C.Linear KB] [C.Compatible KB]
   {F : Pen T C} {A : HMat ℕ} {Y : Tests T C} (hy : Y.Good) (hf : F.Fine)
@@ -186,7 +186,7 @@ lemma CalPair.rank_affine :
 
 end
 
-variable [Pen.Laws] [GramTheory]
+variable [Pen.Laws]
 include hy
 
 include pair hU in

@@ -36,7 +36,7 @@ lemma clip_gap_self (x : X) (a b : ℝ) :
 end Gaps
 
 section Cuts
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
+variable {X : Type*} [Flags X]
 
 lemma truncate_left (x : X) {y : X} (hy : 0 ≤ y) (b : ℝ) :
     cadd x y ⊓ anchor b ≤ cadd (x ⊓ anchor b) y := by

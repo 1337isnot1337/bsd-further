@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
+import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Estimate
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
@@ -101,7 +101,7 @@ lemma box_cover {B : Box} (le : B.ell ≤ 0.5) : ∃ q i, B ≤ box q i := by
   exact ⟨q, i, ⟨hi.le, (sub_lt_iff_lt_add.mp lo).le⟩, lt.le.trans (le_max_left ..)⟩
 
 section
-variable [Shortening]
+variable
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
     {q : PacketRF W P E} {s : Finset ℕ} {c K : ℝ} {A : HMat ℕ} {v : QRow ℕ}
 
@@ -111,7 +111,6 @@ def tests (E : Curve) (s : Finset ℕ) : Set (GridTest E) :=
       ⋃ (q : ℚ) (i : ℕ) (n : ℕ) (_ : 0 < n) (g : E.grid (2 ^ n)),
         {GridTest.point A v (box q i) g}
 
-omit [Shortening] in
 lemma tests_countable : (tests E s).Countable := by
   have ca : {A : HMat ℕ | (rat s).Valid A ∧ A.PosDefOn s}.Countable :=
     (HMat.countable_entriesIn qRat).mono (fun _ h => h.1.2)
@@ -121,7 +120,6 @@ lemma tests_countable : (tests E s).Countable := by
   iterate 5 refine Set.countable_iUnion (fun _ => ?_)
   exact Set.countable_singleton _
 
-omit [Shortening] in
 lemma tests_valid : ∀ r ∈ tests E s, r.Valid s := by
   intro r hr
   simp only [tests, Set.mem_iUnion, Set.mem_singleton_iff] at hr
@@ -147,8 +145,7 @@ lemma basic_tests (h : q.Laws s c)
     simp only [tests, Set.mem_iUnion, Set.mem_singleton_iff]
     exact ⟨A', ⟨a', pd'⟩, v, hv, t, j, n, pos, k, rfl⟩
 
-omit [Shortening] in
-lemma cut_visible (h : q.Basic s c) (a : (rat s).Valid A)
+public theorem Basic.visible (h : q.Basic s c) (a : (rat s).Valid A)
     (hv : PacketRow s v) (B w g b) :
     W.Visible (q.S A B w) (q.cut A B w v g b) := by
   by_cases pd : A.PosDefOn s
@@ -156,7 +153,35 @@ lemma cut_visible (h : q.Basic s c) (a : (rat s).Valid A)
     exact (W.isClosed_visible _).preimage ((h.packet a pd hv).cont B w g)
   · exact (h.vacuous a pd hv B w g b).visible
 
-lemma all_reg (h : q.Full s c K) (a : (rat s).Valid A) (hv : PacketRow s v) :
+public theorem Basic.reg_gridCut {r : GridTest E} (h : q.Basic s c) (hr : r.Valid s) :
+    W.Reg (q.S r.A r.B r.B.mass) (q.gridCut s r) := h.grid_reg hr
+
+public theorem Basic.price_nonneg {r : PRTest E} (h : q.Basic s c) (hr : r.Valid s) :
+    0 ≤ q.price s r := h.price_nonneg' hr
+
+public theorem Basic.price_zero {r : PRTest E} (h : q.Basic s 0) (hr : r.Valid s) :
+    q.price s r = 0 := h.price_zero' hr
+
+public theorem Basic.priceBound_iff (h : q.Basic s c) :
+    q.PriceBound s c K
+      ↔ (∀ ⦃r : GridTest E⦄,
+          r.Valid s
+            → q.gridPrice s r
+              ≤ (q.gS r.A r.B r.B.mass).rk * PacketGrid.bound r.B K (r.a s) r.I r.n)
+        ∧ ∀ ⦃A v⦄,
+          (WallDom.rat s).Valid A → A.PosDefOn s → PacketRow s v
+            → ∀ ⦃t⦄,
+              0 < t → RatReal t → ∀ B w, (q.rf A).PacketDB (A.span s v) (q.packet A v) B w t :=
+  h.priceBound_iff'
+
+public theorem Pricing.controls (E : Curve) (s : Finset ℕ) :
+    ∃ R : Set (GridTest E),
+      R.Countable ∧ (∀ r ∈ R, r.Valid s)
+        ∧ ∀ {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {q : PacketRF W P E} {c},
+          q.Laws s c → (∀ r ∈ R, W.Reg (q.S r.A r.B r.B.mass) (q.gridCut s r)) → q.Basic s c :=
+  ⟨tests _ _, tests_countable, tests_valid, basic_tests⟩
+
+public theorem Full.packet_reg (h : q.Full s c K) (a : (rat s).Valid A) (hv : PacketRow s v) :
     (q.rf A).RFPacketReg (q.packet A v) := by
   by_cases pd : A.PosDefOn s
   · intro B w g b
@@ -165,18 +190,23 @@ lemma all_reg (h : q.Full s c K) (a : (rat s).Valid A) (hv : PacketRow s v) :
       (.inl (div_mul_cancel₀ b (hv.span_pos pd).ne').symm)).1 w
   · exact h.vacuous a pd hv
 
-end
+public theorem Full.qdeg_cut_le (h : q.Full s c K) (a : (rat s).Valid A) (pd : A.PosDefOn s)
+    (hv : PacketRow s v) (B : Box) (g : E.dyadic) {x b}
+    (hb : b = x * A.span s v ∨ b ≤ 0 ∨ 0 < x ∧ x * A.span s v ≤ b) :
+    W.qdeg (q.S A B B.mass) (q.cut A B B.mass v g b)
+      ≤ (q.gS A B B.mass).rk * (K * coeff g x * B.nuLo * (B.h / B.ell + A.span s v)) :=
+  (h.estimate a pd hv B g ((h.packet a pd hv).cont ..) hb).2
 
-public theorem pricing [Shortening] : Pricing where
-  visible h := cut_visible h
-  reg_gridCut h := h.grid_reg
-  price_nonneg h := h.price_nonneg'
-  price_zero h := h.price_zero'
-  priceBound_iff h := h.priceBound_iff'
-  controls _ _ := ⟨tests _ _, tests_countable, tests_valid, basic_tests⟩
-  packet_reg h := all_reg h
-  qdeg_cut_le h a pd hv B g _ _ hb :=
-    (h.estimate a pd hv B g ((h.packet a pd hv).cont ..) hb).2
+public theorem Full.gridBound (h : q.Full s c K) {r : GridTest E} (hr : r.Valid s) :
+    q.gridPrice s r ≤ (q.gS r.A r.B r.B.mass).rk * PacketGrid.bound r.B K (r.a s) r.I r.n :=
+  ((h.toBasic.priceBound_iff).mp h.priceBound).1 hr
+
+public theorem Full.diagBound (h : q.Full s c K) (hA : (rat s).Valid A) (pd : A.PosDefOn s)
+    (hv : PacketRow s v) {t} (ht : 0 < t) (rt : RatReal t) (B : Box) (w : ℝ) :
+    (q.rf A).PacketDB (A.span s v) (q.packet A v) B w t :=
+  ((h.toBasic.priceBound_iff).mp h.priceBound).2 hA pd hv ht rt B w
+
+end
 
 end PacketRF
 end OAI.NumberTheory.BSD.RADCOM

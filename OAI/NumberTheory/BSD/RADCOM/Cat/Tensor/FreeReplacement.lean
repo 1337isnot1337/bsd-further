@@ -5,15 +5,11 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Shape
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.IsoFib
 
 /-!
-# Free replacements and aliases (service signature)
+# Aliases of a functor
 
-`exists_free`: free sheet replacement by (weak) equivalence.
-
-`aliasing`: given a (weak) functor F from C to D (both tagged, etc.),
-a free sheet equivalent to C, with a pair of strict functors to C and D
-related by a comparison iso via F. It realizes all object aliases related
-by F; both legs allow lifting isos. And it lifts comparison squares with
-a free source, on the nose.
+Given a (weak) functor F from C to D, an aliasing is a pair of strict functors
+from A to C and D, related by a comparison iso via F. It lifts comparison squares
+with a free source, on the nose. See `FreeProvider` for existence.
 -/
 
 public section
@@ -43,25 +39,5 @@ structure IsAliasing (α : (F.comp P).Trans F') : Prop where
       P.comp J = G ∧ F'.comp J = H ∧ ∀ X, α.app (J.ob X) = η.app X
 
 end Map
-
-class FreeReplacement : Prop where
-  exists_free (C : Sheet) [C.Ab] [C.Tensor] :
-    ∃ (A : Sheet) (_ : A.Ab) (_ : A.Tensor) (_ : A.Tag)
-      (_ : A.StrictZero) (_ : A.FreeShape)
-      (P : A.Map C) (_ : P.Total) (_ : P.PP) (_ : P.Sym),
-      P.IsEquiv
-
-  aliasing {C D : Sheet}
-    [C.Ab] [C.Tensor] [C.Tag] [C.StrictZero]
-    [D.Ab] [D.Tensor] [D.Tag] [D.StrictZero]
-    (F : C.Map D) [F.Total] [F.PP] [F.Sym] :
-    ∃ (A : Sheet) (_ : A.Ab) (_ : A.Tensor) (_ : A.Tag)
-      (_ : A.StrictZero) (_ : A.FreeShape)
-      (P : A.Map C) (_ : P.Total) (_ : P.PP) (_ : P.Sym)
-      (_ : P.Strict) (_ : P.IsEquiv) (_ : P.IsoFib)
-      (F' : A.Map D) (_ : F'.Total) (_ : F'.PP) (_ : F'.Sym)
-      (_ : F'.Strict) (_ : F'.IsoFib)
-      (α : (F.comp P).Trans F'),
-      Map.IsAliasing α
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

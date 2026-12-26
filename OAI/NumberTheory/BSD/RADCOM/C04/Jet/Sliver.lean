@@ -55,16 +55,12 @@ private lemma flake_len {e} (hed : e ≤ R.d) :
     (G.X.cone.congr (G.flake_sup R hw P hed)).trans (G.X.cone.lim_sup ..)
   rw [he', ← sub_eq_iff_eq_add, ← gap_eq_sup, gap_eq, he, len_bot, sub_zero]
 
-variable [GeometryAPI]
-
 lemma piece_len_upper (hf : R.d + R.B.h / R.β ≤ a) :
     len (G.run (R.piece P)) ≤ G.scale * R.B.mass * ((R.d + R.B.h / R.β)/a) := by
   have hf0 : 0 ≤ R.d + R.B.h / R.β :=
     add_nonneg R.pos.le (div_nonneg R.B.h_nonneg R.slope.le)
   rw [← G.len_brim P hw ⟨hf0,hf⟩]
   exact len_mono (G.run_le _ _ rfl le_rfl hw fun _ hu _ => R.hit_limit hu.1)
-
-variable [AngleAPI.{1, 0}]
 
 lemma flake (hf : R.d + R.B.h / R.β ≤ a) {e} (he : 0 ≤ e) (hed : e ≤ R.d) :
     G.amt w (R.piece P) - len (G.run (R.piece P)) * deal R.B w ≤

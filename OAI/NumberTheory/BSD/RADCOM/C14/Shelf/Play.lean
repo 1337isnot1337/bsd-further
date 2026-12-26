@@ -18,7 +18,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable
   {M : Type 1} [RankLat M]
   {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
@@ -33,7 +33,6 @@ def broker (c : Load) : Broker b.atlas L.rel (b.price c) where
   office := b.atlas.port (extra c)
   loc := b.atlas.loc_port _
 
-omit [BackAPI] in
 theorem extraSlot_notMem (c : Load) : extraSlot c ∉ c.s :=
   (Infinite.exists_notMem_finset c.s).choose_spec
 

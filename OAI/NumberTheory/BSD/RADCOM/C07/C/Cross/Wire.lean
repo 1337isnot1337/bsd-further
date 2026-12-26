@@ -135,7 +135,7 @@ structure Wire.Sound (X : Wire T W.C J) (v : W.Place) (d : ℝ) (S : Finset ℕ)
   aux : X.aux.Sound (v.Flat d) S 1
   pkt (j) : (X.pkt j).Sound (v.Flat d) S 1
 
-theorem Wire.Sound.mul [EvalFlatTheory] [Pen.Laws] [T.Laws] [W.C.Compatible KB]
+theorem Wire.Sound.mul [Pen.Laws] [T.Laws] [W.C.Compatible KB]
     {X Z : Wire T W.C J} {S U}
     (hx : X.Sound v d S) (hz : Z.Sound v d U) (hd : 0 ≤ d) (h : Disjoint S U) :
     (X * Z).Sound v d (S ∪ U) where
@@ -217,7 +217,7 @@ theorem mutes {m n} (hne : Tile.Away m n) : h.wire.Mutes m n :=
   Wire.mutes_mul _ _ (.inl <| Wire.mutes_mul _ _ <|
     hne.apart.imp (h.left.mutes _) (h.right.mutes _))
 
-variable [EvalFlatTheory] [Pen.Laws] [T.Laws] [W.C.Compatible KB]
+variable [Pen.Laws] [T.Laws] [W.C.Compatible KB]
 
 theorem sound (hd : 0 ≤ d) : h.wire.Sound v d F.x.supp := by
   have eq : F.x.supp = ({F.x.y} ∪ {F.x.w}) ∪ ({F.x.z0} ∪ {F.x.z1} ∪ {F.x.z2}) := by

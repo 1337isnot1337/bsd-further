@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Study
-public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.StrictCutAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.FlagCone
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryBasic
@@ -50,7 +50,7 @@ lemma pool_cap {s : Finset ι} {f : ι → X} {b} (hb : 0 ≤ b)
     rw [pool_insert hi]
     exact (h _ (by simp)).sup (ih (fun _ hj => h _ (Finset.mem_insert_of_mem hj)))
 
-lemma strictCut_pool [CutTheory X] (s : Finset ι) (f : ι → X) {t} (ht : 0 ≤ t) :
+lemma strictCut_pool (s : Finset ι) (f : ι → X) {t} (ht : 0 ≤ t) :
     strictCut (pool s f) t = ⨆ i ∈ s, strictCut (f i) t := by
   classical
   induction s using Finset.induction with
@@ -69,7 +69,7 @@ lemma pond_cap [Finite ι] {f : ι → X} {b} (hb : 0 ≤ b)
     (h : ∀ i, InCap 0 b (f i)) : InCap 0 b (pond f) :=
   pool_cap hb (fun i _ => h i)
 
-lemma strictCut_pond [CutTheory X] [Finite ι] (f : ι → X) {t} (ht : 0 ≤ t) :
+lemma strictCut_pond [Finite ι] (f : ι → X) {t} (ht : 0 ≤ t) :
     strictCut (pond f) t = ⨆ i, strictCut (f i) t := by
   simp [pond, strictCut_pool _ _ ht]
 
@@ -249,8 +249,7 @@ lemma names_eventually {P : s.Ax → s.Pt} (hP : ∀ j, P j ∈ s.E.labels) :
   rw [s.field]
   exact hn j
 
-lemma gen_simplex [GeometryAPI]
-    {B : Box} (hw : B.mass ≤ s.p.W) (c : Find.Color s.E)
+lemma gen_simplex {B : Box} (hw : B.mass ≤ s.p.W) (c : Find.Color s.E)
     {P : s.Ax → s.Pt} {b} (hP : ∀ j, P j ∈ s.E.labels) (hb : 0 ≤ b) :
     Generated s.tuner s.p.W
       (fun n => (s.source n).simplex s.p.W B (colorsOf _ c) (fun _ => P) b) := by
@@ -410,7 +409,7 @@ def profile (B : Box) (c : Find.Color s.E) (q : s.Addr) (β : ℝ)
     : OAI.NumberTheory.ShaFiniteness.F s.L :=
   s.read (s.portrait B c q β)
 
-variable [GeometryAPI] {B : Box} {β : ℝ}
+variable {B : Box} {β : ℝ}
 
 lemma gen_plate (hw : B.mass ≤ s.p.W) (c : Find.Color s.E)
     (hq : q.Test) (hb : 0 ≤ β) (k) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Optic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -10,7 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Drum
 open Sheet Coh OAI.NumberTheory.HeckeWeil.AR Filter
 
-variable {W : Coh} [W.Here] [BackAPI]
+variable {W : Coh} [W.Here]
 variable {D : Drum W} (h : D.Good) {A A' : W.C.Ob}
 variable {d s w : ℝ} {F G : ℝ → Thread W}
 
@@ -24,7 +25,6 @@ theorem suf_extend (A w u) :
     (D.extend A).tape.suf w u = D.tape.suf w u * (W.H A).id :=
   D.trim_extend A D.p w u
 
-variable [DrumAPI]
 include h
 
 theorem bput_extend (a : W.Register A) (hd : 0 ≤ d) (hw : d ≤ w) :
@@ -56,10 +56,7 @@ theorem last_extend (a : W.Register A) (hd : 0 ≤ d) (hw : d ≤ w)
 
 end Good
 
-omit [BackAPI] in
 theorem v_extend (A) : (D.extend A).v = D.v := rfl
-
-variable [BackLocal]
 
 namespace Good
 
@@ -83,14 +80,12 @@ theorem arrival_cyl_le (a : W.Register A) {B s} (hd : 0 ≤ d)
 
 end Good
 
-omit [BackAPI] [BackLocal] in
 theorem turn {C : Sheet} [C.Tensor] {X Y M N : C.Ob} {f k : C.Arr}
     (hf : f :ₒ X ⟶ Y) (hk : k :ₒ M ⟶ N) :
     (Y.id * k) ⊚ (f * M.id) = (f * N.id) ⊚ (X.id * k) := by
   rwₒ [← Arr.comp_mul_comp, ← Arr.comp_mul_comp,
     Arr.id_comp, Arr.id_comp, Arr.comp_id, Arr.comp_id]
 
-omit [BackAPI] [BackLocal] in
 theorem turn_comap {C : Sheet} [C.Tensor] {X Y M N : C.Ob} {f k : C.Arr}
     (hf : f :ₒ X ⟶ Y) (hk : k :ₒ M ⟶ N) {U V : C.Cut}
     (l : (Y.id * k).map U ≤ V) :
@@ -100,7 +95,7 @@ theorem turn_comap {C : Sheet} [C.Tensor] {X Y M N : C.Ob} {f k : C.Arr}
   exact (Arr.map_mono _ inf_le_right).trans l
 
 namespace Good
-variable [DrumAPI] [Reception]
+variable [Reception]
 include h
 
 theorem early_nat (a : W.Register A) (a' : W.Register A') {k}
@@ -145,7 +140,7 @@ theorem early_cyl_le (f : D.Bright F) (a : W.Register A) (w) :
     D.v.bar_full hd a.bundle]
   exact Cut.rmul_mono (f.receives h B w hs d hd) le_rfl
 
-variable [FiniteSurvival] [Reel.Entropy]
+variable [FiniteSurvival]
 
 theorem early_cyl (f : D.Bright F) (a : W.Register A) (hw : 0 ≤ w) :
     (D.extend A).early (cyl F A) w = D.early F w * (W.H A).full := by

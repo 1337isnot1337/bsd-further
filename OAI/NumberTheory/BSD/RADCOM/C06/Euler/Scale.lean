@@ -100,7 +100,7 @@ end
 
 /-! ## Slicing -/
 
-variable [GramTheory] (j : H.Joint F G) (hh : H.Sound P) {W U : HMat ℕ}
+variable (j : H.Joint F G) (hh : H.Sound P) {W U : HMat ℕ}
 include j hh
 
 lemma gram_left_tens (hg : G.Act) (hu : U ∈ G.dom)

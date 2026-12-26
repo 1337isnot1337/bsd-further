@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Atlas.Defs
@@ -10,7 +11,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict]
   {α : Type} [DecidableEq α] {base : α → W.C.Ob} [W.TensorCompat]
 
 theorem rack_exists (reg : ∀ i, W.Register (base i)) (e : α ↪ ℝ) :

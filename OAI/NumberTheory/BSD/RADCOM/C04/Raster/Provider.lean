@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Raster.Signature
 public import OAI.NumberTheory.BSD.RADCOM.EC.Sand.Provision
-public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Local
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Costs
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Weak
@@ -17,8 +17,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Raster
 
 open Filter OAI.NumberTheory.HeckeWeil.AR Jet FA First
-
-variable [GeometryAPI] [AngleAPI.{1, 0}]
 
 namespace Study
 variable (s : Study) {t : Tariff s.E} {C : ℝ}

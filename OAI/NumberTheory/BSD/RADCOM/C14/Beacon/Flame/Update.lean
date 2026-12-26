@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Anneal
@@ -32,7 +33,7 @@ def update (S : Pad W G) (b : S.book.Enc β)
     (g : β → G) (Q p : Fl W) (z : σ → Fl W) (v : σ) : Fl W :=
   anneal (S.rear b g) Q p (z v)
 
-variable [BackAPI] [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI]
+variable [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI]
 
 /-! ### The guard -/
 
@@ -58,7 +59,7 @@ theorem Guard.joint (h : S.Guard q x z δ)
     act_cross, act_cross, ← a.scaled_prod b q hs hr]
   exact h.both (a.prod b) v hx hz (hs.prod hr) (g ∘ Prod.snd) (f ∘ Prod.fst)
 
-omit [BackAPI] [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI] in
+omit [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI] in
 private theorem perturb {C : Sheet} [C.Length] [C.Complete] [C.Tensor] [C.Rectangle]
     [C.ProductLength] [C.PureRects]
     {X Y : C.Ob} {x y r t : C.NFlag} {f : C.Arr}

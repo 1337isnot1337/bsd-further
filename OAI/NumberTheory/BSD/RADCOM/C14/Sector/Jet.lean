@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Length
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
@@ -29,7 +29,7 @@ public theorem unaryRegister (hw : 0 < w) : W.Register (W.unary t w) :=
   ⟨W.neutral_unary .., by rw [W.r_unary, max_eq_left hw.le]; exact hw⟩
 
 section
-variable [BackAPI] {C : Sheet} {X : C.Ob} (q : C.Charge)
+variable {C : Sheet} {X : C.Ob} (q : C.Charge)
 
 private theorem span (U : ι → C.Cut) (hz : fmeet X.full Finset.univ U = ⊥)
     : Finset.univ.sup (fun i => X.perp (U i)) = X.back.full := by
@@ -85,14 +85,10 @@ private theorem sum_width (hw : 0 < w) : (∑ _i : ι, max d 0) = w := by
     mul_div_cancel₀]
   positivity
 
-variable [JetLaw]
-
 private theorem site_length (hw : 0 < w) (i : ι) : W.r A - len (J i) = W.r A / Fintype.card ι := by
   have dw : d ≤ w := div_le_self hw.le (by exact_mod_cast Fintype.card_pos (α := ι))
   rw [W.len_jet, max_eq_left (by positivity : 0 ≤ d), max_eq_left (sub_nonneg.mpr dw), W.r_unary,
     max_eq_left hw.le, sub_sub_cancel]
-
-variable [BackAPI]
 
 public theorem jetSector_even (hw : 0 < w) (hi : Function.Injective P)
     : (jetSector W E t w P).Even := by

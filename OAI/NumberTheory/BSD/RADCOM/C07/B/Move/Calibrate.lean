@@ -115,7 +115,7 @@ private lemma split_iso (hv : v.Valid y c K) (hu : u.Valid y c' K)
     simpa using h
 
 variable [Pen.Laws] [W.TorComplete] [U.TorComplete]
-  [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI]
+  [VMark.PECTheory] [MaskTheory]
 
 private lemma gram_relation [L.Linear KB]
     (hv : v.Valid y c K) (hu : u.Valid y c' K) (hm : v.Masks y) (hm' : u.Masks y)
@@ -146,7 +146,6 @@ open Cones Move
 
 /-- Calibration is preserved by pushforward. -/
 theorem Calibration.push [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
-    [Coh.HJetAPI] [JetLaw]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W U : Coh} [W.Coords] [U.Coords] {P : GoodSet} [W.RRegular P] [U.RRegular P]
     [W.TorComplete] [U.TorComplete] {G : QGroup}

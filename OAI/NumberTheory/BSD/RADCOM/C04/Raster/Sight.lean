@@ -29,7 +29,7 @@ lemma Query.test_column {E : Curve} {g : ℕ} {v : QRow ℕ}
   ⟨valid_column hv _, all_column hu v⟩
 
 namespace Study
-variable [GeometryAPI] (s : Study)
+variable (s : Study)
 
 lemma profile_mono (hw : B.mass ≤ s.p.W) (c : Find.Color s.E)
     {q r : s.Addr} (hq : q.Test) (hr : r.Test)
@@ -90,7 +90,7 @@ lemma scale_le (i) (C : Set (s.tape i).Color) :
 def atLevel (B : Box) (c : Find.Color s.E) (a : s.Patch) (β t : ℝ) : h.Y.L :=
   h.Y.cone.lim (fun i => a.level (h.page i) (s.p.w x) B (colorsOf _ c) β (B.h - t))
 
-variable [GeometryAPI] {a : s.Patch} {q : s.Addr}
+variable {a : s.Patch} {q : s.Addr}
 
 lemma continuous_atLevel (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E)
     (ha : a.All (· ∈ s.E.labels)) (hb : 0 ≤ β) :
@@ -107,7 +107,6 @@ lemma continuous_atLevel (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E)
     (mul_le_mul_of_nonneg_right (h.scale_le i _) B.ell_pos.le) dist_nonneg)
 
 include h in
-omit [GeometryAPI] in
 private lemma eventually_small (q : s.Addr) {b} (hb : 0 < b) :
     ∀ᶠ i in s.U,
       (-s.delay x i q + slack (s.Lk i) ≤ b) ∧ s.delay x i q + slack (s.Lk i) ≤ b := by

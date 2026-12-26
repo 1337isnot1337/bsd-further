@@ -9,7 +9,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.TestF
 open Sheet NFlag
 
-variable {W : Coh} [W.Metric] [W.TensorCompat] [BackAPI] [W.Strict]
+variable {W : Coh} [W.Metric] [W.TensorCompat] [W.Strict]
 variable {A B : W.C.Ob} {x y : W.G.Back.NFlag}
 
 @[wt]

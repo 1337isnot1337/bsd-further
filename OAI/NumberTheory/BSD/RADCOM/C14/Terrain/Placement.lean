@@ -23,7 +23,7 @@ structure Mesh [W.Here] (w : ℝ) (m : ℕ) (Z : Ridge W R) : Prop where
     (fun j => V.rect (a r) (face p w j) B u)
 
 namespace Route
-variable {L V H a} {w c e : ℝ} [BackAPI] [W.Here] (rte : Route L V H a w c e)
+variable {L V H a} {w c e : ℝ} [W.Here] (rte : Route L V H a w c e)
 include rte
 variable {m : ℕ} {Z : Ridge W R} {B : Box}
 
@@ -61,7 +61,7 @@ theorem lift (mesh : Mesh L V a w m Z) (hb : B ≤ active p c)
   · rw [rte.site.U_eq, W.H_mul]
     exact mul_le_full (K_le rte.lg _) le_rfl
 
-theorem lift_age [DrumAPI] [Duo.API] (mesh : Mesh L V a w m Z) (hb : B ≤ active p c)
+theorem lift_age [Duo.API] (mesh : Mesh L V a w m Z) (hb : B ≤ active p c)
     {n j} (hj : age B n j ≤ B) {t gain} (boost : Boost p w c e m (age B n j) t gain) (r s) :
     Z.inAge V.D B n j r s * layer H L.K a (a r) t ≤
       veil L V H a c e B 0 ⊔ Z.inAge V.D B n j r (s+gain) * (W.H L.U).full := by
@@ -126,7 +126,7 @@ def stairs (B : Box) (n : ℕ) (e δ : ℝ) (t : Sites p Λ) :=
     stepCut V B n t δ (j+1) * layer H L.K a t (over p n e j)
 
 namespace Route
-variable {L V H a} {w c e : ℝ} [BackAPI] [W.Here] (rte : Route L V H a w c e)
+variable {L V H a} {w c e : ℝ} [W.Here] (rte : Route L V H a w c e)
 include rte
 variable {m n : ℕ} {B : Box} {h δ : ℝ}
 
@@ -154,8 +154,6 @@ theorem cover (hb : FullBox p c B) (fine : Fine p w c h n m) (S : Finset Λ)
   exact Finset.le_sup_of_le (Finset.mem_range.mpr j.isLt) (mul_le_mul'
     (hv.raised_mono haj (age_le B fine.steps j.isLt) ..)
     ((layer_spans hh (K_le rte.lg) ..).gens _ _ hy (hy'.trans hw)))
-
-variable [DrumAPI]
 
 theorem stair_len (B : Box) (t : Sites p Λ) (hn : 0 < n) (δ : ℝ) (hd : δ ∈ Set.Icc 0 w) :
     len (stairs L V H a B n e δ t) ≤ W.r (V.D.S B 0 * L.U) * (δ / w)^p.d *
@@ -193,7 +191,7 @@ theorem rank [Infinite Λ] (hb : FullBox p c B) (fine : Fine p w c h n m) :
 end Route
 
 variable {L V H a}
-theorem Route.place [W.Here] [BackAPI] [DrumAPI] [Duo.API] [Infinite Λ]
+theorem Route.place [W.Here] [Duo.API] [Infinite Λ]
     {w c e h : ℝ} {m n : ℕ} (rte : Route L V H a w c e) {Z : Ridge W R}
     (mesh : Mesh L V a w m Z) (fine : Fine p w c h n m) :
     ∃ P : Placement W R, P.Good L p V.D Z c (height p w + h) := by
@@ -225,7 +223,7 @@ theorem Route.place [W.Here] [BackAPI] [DrumAPI] [Duo.API] [Infinite Λ]
     exact (mul_le_mul' le_rfl (rte.site.contains rte.lg r le_rfl)).trans
       (rte.lift_age mesh hb.1 hj (fine.deep he (hj.trans hb.1)) r s)
 
-public theorem climb [BackAPI] [DrumAPI] [Duo.API] {W : Coh} [W.Here]
+public theorem climb [Duo.API] {W : Coh} [W.Here]
     {Λ R : Type} [AddCommGroup Λ] [Infinite Λ] [Fintype R] [AddCommGroup R]
     {p : Param} {L : Lodge W R} {pr : Nat.Primes} (lg : L.Good (W.place pr))
     (lp : logPrime pr ≤ p.T * p.P) (H : Hz W p Λ) (a : R →+ Sites p Λ) (site : Site L H a)

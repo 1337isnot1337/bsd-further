@@ -17,7 +17,7 @@ open Sheet OrderDual Finset
 variable {Λ Λ' ι : Type*} {a b : ℝ} {w : ι → ℝ} {C : Sheet}
 
 section
-variable [BackAPI] {X : C.Ob} {P : Λ → ℝ → C.Cut} {Q : Λ' → ℝ → C.Cut}
+variable {X : C.Ob} {P : Λ → ℝ → C.Cut} {Q : Λ' → ℝ → C.Cut}
 
 /-- Duality as a lattice map on the full interval. -/
 theorem Sheet.Ob.latMapOn_perp (X : C.Ob) : LatMapOn ⊥ X.full (toDual X.back.full) ⊤ X.perp :=

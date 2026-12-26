@@ -88,8 +88,6 @@ lemma positive_d (hf : F.Sound W.Bundle) (hu : u ∈ F.dom)
     PositiveAt F.supp (F.extSys Y.c W.d) u :=
   h.positive_d_lower hf hu hn.lower
 
-variable [GramTheory]
-
 lemma gram_d_nonneg (hf : F.Sound W.Bundle) (hu : u ∈ F.dom)
     (hn : W.Neutral (F.obj u)) :
     0 ≤ F.gram Y.c W.d u :=

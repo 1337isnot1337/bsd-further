@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Retrofit
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Grid
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
@@ -33,7 +33,7 @@ variable {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
   {q : PacketRF W P E} {y : Finset ℕ} {c K : ℝ} {F : HMat ℕ → W.C.RF}
   {A A' : HMat ℕ}
 
-theorem Full.retrofit [Pricing] (h : q.Full y c K) : q.Retrofit y K q.rf where
+theorem Full.retrofit (h : q.Full y c K) : q.Retrofit y K q.rf where
   rf _ := W.isRF _
   eta _ _ _ := rfl
   res _ _ _ _ := rfl
@@ -156,7 +156,7 @@ private theorem raisedRefl (h : q.Full y c K) (r : q.Retrofit y K F)
   rw [← (fanMap h ha B b w).typed.src]
   exact inf_eq_left.mpr (Arr.comap_le_full ..)
 
-private theorem raisedAxis [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F)
+private theorem raisedAxis (h : q.Full y c K) (r : q.Retrofit y K F)
     (ha : A.DP y) {i} (hi : i ∈ y) {t : ℚ} (ht : 0 ≤ t) (B : Box) (w : ℝ) :
     Raised q y F B w A (A + t • HMat.diagId {i}) := by
   let p : Wall ℤ := ⟨QMat.unitRow i, 0, t⟩
@@ -196,7 +196,7 @@ private theorem raisedAxis [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F
     exact short _ _
 
 open HMat in
-theorem Full.raise [Shortening] (h : q.Full y c K) (r : q.Retrofit y K F)
+theorem Full.raise (h : q.Full y c K) (r : q.Retrofit y K F)
     (ha : A.DP y) (ha' : A'.DP y) (hle : A ≤ A') (B : Box) (w : ℝ) :
     Raised q y F B w A A' := by
   -- Decomposing the diagonal increment (cf. Pencil.Diag.Induction).

@@ -218,7 +218,7 @@ lemma gap_plus_slab (x : F L) :
     rw [h.H_cut, score, slab, layer, tailLen, tailLen, h.deg_top_eq_pair,
       OAI.NumberTheory.HeckeWeil.AR.pair_comm d.opt (indic (⊤ : L)), OAI.NumberTheory.HeckeWeil.AR.pair_comm d.opt]
     split <;> ring!
-  have hi := (@integrable_layer_pair (F L) inferInstance inferInstance d.opt d.opt).sub' (tailLen_cost d.opt).1
+  have hi := (integrable_layer_pair d.opt d.opt).sub' (tailLen_cost d.opt).1
   simp_rw [he]
   refine ⟨hi.add (tailLen_cost x).1, ?_⟩
   rw [integral_add hi (tailLen_cost x).1, integral_sub (integrable_layer_pair _ _) (tailLen_cost _).1,

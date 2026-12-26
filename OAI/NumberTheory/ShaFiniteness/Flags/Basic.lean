@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.Scores
+public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 
 @[expose] public section
 noncomputable section
@@ -19,7 +19,7 @@ structure HasFlags (L : Type u) [RankLat L] where
   ind : L → X
   reads : ReadsCuts cut ind
 
-class FlagTheory : Prop extends CutAPI.{u}, DisplAPI.{u}, ScoreAPI.{u} where
+class FlagTheory : Prop where
   has (L : Type u) [RankLat L] : Nonempty (HasFlags L)
 
 /--
@@ -42,7 +42,6 @@ attribute [local instance] HasFlags.cone in
 instance : Flags (F L) := (hasFlags_nonempty L).some.reads.toFlags
 
 lemma rate_F : rate (F L) = total L := by
-  let := FTh.theory L
   exact (total_obj (X := F L)).symm
 
 variable {L}

@@ -45,7 +45,7 @@ private theorem kills (h : Over k s root G m t) (u : (wd k s).IsFace F) (r : G.R
     m.wall.KillsFace (wd k s) F :=
   h.universal.kills.refines wd_closed h.laws u h.face r
 
-variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory] {p : Wall ℤ}
+variable [T.BasicLaws] [C.Coker] [C.Ranked] {p : Wall ℤ}
 
 private theorem add (h : Over k s root F n q)
     (v : (wd k s).IsFace (insert p F)) (a : p ∉ F) :
@@ -80,7 +80,7 @@ private theorem freeze (h : Over k s root F n q) (hm : Over k s root (insert p F
 
 end Over
 
-variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory]
+variable [T.BasicLaws] [C.Coker] [C.Ranked]
 
 public theorem grow {root : Node T C} (h : root.Good k s ∅) :
     ∃ X : Grid T C, X.wall ∅ = root.wall ∧ X.mark ∅ = root.mark ∧ Ready k s X := by

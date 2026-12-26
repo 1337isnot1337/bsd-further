@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Base
 
@@ -60,7 +61,7 @@ private def bigEq (a : Fin 4 → U) (j : Fin 4 × U ≃ V) : Aux q × U ≃ Digi
 
 private lemma binary_four : Binary (Fin 4) := ⟨2, by simp⟩
 
-variable [BackAPI] [Coh.Book.Enc.Laws K] [Fintype U] [Fintype V]
+variable [Coh.Book.Enc.Laws K] [Fintype U] [Fintype V]
 
 private def contrast (e : K.Enc (Aux q × U)) (t : G) (g : Fin 4 → G) : ℝ :=
   (s.image e (wave l (z q) g)).d₁ (s.image e (kicked l t g))
@@ -119,7 +120,7 @@ private lemma step [NeZero n] (hn' : 2*n ∣ D) (hH : H q ∣ n)
       (fun a => (move _).trans (s.contrast_big l l' hn' (hH.trans dn) j rep hj e b' t a))
 
 include l in
-omit [BackAPI] [Fintype U] in
+omit [Fintype U] in
 lemma grid_binary (hn : n ∣ D) {j} (eqn : N q j = n) (c : Chart G D) :
     Binary U := by
   subst n

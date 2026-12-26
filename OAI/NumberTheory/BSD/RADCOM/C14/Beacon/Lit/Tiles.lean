@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Panel
 import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Lit.Blocks
@@ -9,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Beacon
 open Coh Sheet Real
 
-variable [BackAPI] [Affordable.API]
+variable [Affordable.API]
 variable {W : Coh} [W.Zonal] {σ : Type} {Z : σ → Zone none}
 
 open Ob Arr in

@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.MapDefs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
@@ -12,9 +13,14 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.MarkSteps
 /-!
 # Shortening and detection — proof
 
-A ray of packet data (on generic or local evaluations). Exact shortening by
-rank slopes. Marker-pencil detection by permanence on a strip
-(`WallTheory`).
+The wall of label zero in the packet direction has exact preimage of
+the packet. At fixed site and depth, the packets of varying widths form a
+sub-system of translated determinant type. Marker pencils jointly detect
+membership in the packet, including after reduction.
+
+The proof takes a ray of packet data (on generic or local evaluations). Exact
+shortening comes from rank slopes, marker-pencil detection from permanence on a
+strip (`WallRep.Strip.detect`).
 -/
 
 noncomputable section
@@ -86,8 +92,6 @@ lemma rank_difference (pd : A.PosDefOn s)
     max_eq_left (bound _ (by linarith only [hmax])),
     sub_div, div_self span.ne', add_div]
   ring
-
-variable [WallTheory]
 
 lemma into (r : RatReal t) (ht : 0 ≤ t) (g b) :
     (Z.into ⟨v,0,t⟩ A).comap (U A g b) = U (A - t • v.sq) g b := by
@@ -180,42 +184,72 @@ lemma special {p : Nat.Primes} {d} (hp : p ∈ P) (hd : 0 ≤ d) :
 
 end
 
-public theorem shortening [WallTheory] : Shortening where
-  shorten h a hv r ht B w g b := (generic h hv B w).comap a r ht g b
-  through h hv hb B w g := by
-    rename_i b
-    have z := generic h hv B w
-    have st := z.strip g b
-    refine ⟨
-      _,
-      _,
-      z.laws.sub (axes_closed ..) st.toSubsys,
-      st.cover z.toIsDet (axes_on ..),
-      ?_,
-      st.incl z.typed,
-      fun _ a => Ob.im_incl (st.le a)
-    ⟩
-    intro A a
-    rw [WallRep.sub_X, Ob.rk_sub (st.le a), ← sub_eq_neg_add]
-    simpa only [max_eq_left hb] using! st.len a
-  detect {W} _ {P} _ {_ _ _} _ {m s _ _ _ _ _ _} h M a hv hH hS pen B w g b := by
-    have z := generic h hv B w
-    have pc := markClosed_rat false (Finset.Subset.refl s)
-    exact (z.strip g b).detect (m := m.map (W.gv P (.slot B w))) z.toIsDet (axes_on ..) pc
-      (markSteps_axes ..) (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed) (M.cover.map _)
-      (fun _ _ _ x y f => M.map_cut x y f hv trivial ..)
+public theorem Core.shorten [W.Zonal] [W.RRegular P] {q : PacketRF W P E} (h : q.Core s c)
+    (a : (rat s).Valid A) (hv : PacketRow s v) (r : RatReal t) (ht : 0 ≤ t) (B w g b) :
+    ((W.gv P (.slot B w)).arr (q.d ⟨v, 0, t⟩ A)).comap (q.cut (A + t • v.sq) B w v g b)
+      = q.cut A B w v g b :=
+  (generic h hv B w).comap a r ht g b
+
+public theorem Core.through [W.Zonal] [W.RRegular P] {q : PacketRF W P E} (h : q.Core s c)
+    (hv : PacketRow s v) {b : ℝ} (hb : 0 ≤ b) (B w g) :
+    ∃ (N : WallRep W.G ℤ) (f : HMat ℕ → W.G.Arr),
+      N.Laws (.rat s) ∧ N.Cover (.rat s)
+        ∧ (∀ ⦃A⦄,
+          (rat s).Valid A → (N.X A).rk = c * B.mass * ((-(b • v.sq) + A).restr s).detP)
+        ∧ N.Hom (.rat s) (q.toWallRep.map (W.gv P (.slot B w))) f
+        ∧ (∀ ⦃A⦄, (rat s).Valid A → (f A).im = q.cut A B w v g b) := by
+  have z := generic h hv B w
+  have st := z.strip g b
+  refine ⟨
+    _,
+    _,
+    z.laws.sub (axes_closed ..) st.toSubsys,
+    st.cover z.toIsDet (axes_on ..),
+    ?_,
+    st.incl z.typed,
+    fun _ a => Ob.im_incl (st.le a)
+  ⟩
+  intro A a
+  rw [WallRep.sub_X, Ob.rk_sub (st.le a), ← sub_eq_neg_add]
+  simpa only [max_eq_left hb] using! st.len a
+
+section Detect
+
+variable [W.Coords] [W.RRegular P] {q : PacketRF W P E} {T : Tower} [T.BasicLaws]
+  {m : MarkMap T (W.R P)} {H : HMat ℕ} {x y : T.A}
+  (h : q.Core s c) (M : q.Marked s m) (a : (rat s).Valid A) (hv : PacketRow s v)
+  (hH : (rat s).Valid H) (hS : H.Step) (pen : T.Pencil H x y)
+include h M a hv hH hS pen
+
+public theorem Core.detect (B w g b) :
+    ((W.gv P (.slot B w)).arr (m H A x)).comap (q.cut (A + H) B w v g b)
+        ⊓ ((W.gv P (.slot B w)).arr (m H A y)).comap (q.cut (A + H) B w v g b)
+      = q.cut A B w v g b := by
+  have z := generic h hv B w
+  have pc := markClosed_rat false (Finset.Subset.refl s)
+  exact (z.strip g b).detect (m := m.map (W.gv P (.slot B w))) z.toIsDet (axes_on ..) pc
+    (markSteps_axes ..) (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed) (M.cover.map _)
+    (fun _ _ _ x y f => M.map_cut x y f hv trivial ..)
+    a hH hS pen
+
+public theorem Core.detect_spec {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d) (B w g b) :
+    ((W.place p).redArr d ((W.vertex P (.slot B w)).arr (m H A x))).comap
+          (q.spec p d (A + H) B w v g b)
+        ⊓ ((W.place p).redArr d ((W.vertex P (.slot B w)).arr (m H A y))).comap
+          (q.spec p d (A + H) B w v g b)
+      = q.spec p d A B w v g b := by
+  have z := special h hv B w hp hd
+  have pc := markClosed_rat false (Finset.Subset.refl s)
+  simpa only [MarkMap.map_apply, W.arr_localV] using
+    (z.strip g b).detect (m := m.map (W.localV P (.slot B w) (W.place p) d)) z.toIsDet
+      (axes_on ..) pc (markSteps_axes ..) (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed)
+      (M.cover.map _)
+      (by
+        intro _ _ _ x y f
+        rw [MarkMap.map_apply, W.arr_localV]
+        exact M.map_spec h x y (pc.valid x y) f hv trivial p hd ..)
       a hH hS pen
-  detect_spec {W} _ {P} _ {_ _ _} _ {m s _ _ _ _ _ _} {p d} h M a hv hH hS pen hp hd B w g b := by
-    have z := special h hv B w hp hd
-    have pc := markClosed_rat false (Finset.Subset.refl s)
-    simpa only [MarkMap.map_apply, W.arr_localV] using
-      (z.strip g b).detect (m := m.map (W.localV P (.slot B w) (W.place p) d)) z.toIsDet
-        (axes_on ..) pc (markSteps_axes ..) (M.laws.map _ (axes_closed ..) pc h.wall.laws.typed)
-        (M.cover.map _)
-        (by
-          intro _ _ _ x y f
-          rw [MarkMap.map_apply, W.arr_localV]
-          exact M.map_spec h x y (pc.valid x y) f hv trivial p hd ..)
-        a hH hS pen
+
+end Detect
 
 end OAI.NumberTheory.BSD.RADCOM.PacketRF

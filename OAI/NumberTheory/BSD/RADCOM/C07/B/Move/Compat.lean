@@ -153,7 +153,7 @@ variable {T : Tower} {h : Color} {W U : Coh} [W.Coords] [U.Coords]
   {y : Finset ℕ} {c K : ℝ}
 
 namespace VMark.Valid
-variable [T.Laws] [JetLaw] {v : VMark T h W P}
+variable [T.Laws] {v : VMark T h W P}
 
 lemma right (hv : v.Valid y c K) (N : W.N.Ob) :
     (v.right N).Valid y (c * N.rk) K :=

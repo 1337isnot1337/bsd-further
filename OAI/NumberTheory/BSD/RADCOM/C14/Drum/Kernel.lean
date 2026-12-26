@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Primitive
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
@@ -29,7 +30,7 @@ def ker (p : Nat.Primes) (d : ℝ) (B : Box) (w s : ℝ) : W.C.Back.Cut :=
 
 namespace Good
 
-variable [BackAPI] {D} (h : D.Good)
+variable {D} (h : D.Good)
 variable {p : Nat.Primes} {d u w s : ℝ} {B : Box} {X Y : W.G.Back.Cut}
 include h
 
@@ -41,8 +42,7 @@ theorem ker_zero (hp : p ∈ D.primes) (d B w) : D.ker p d B w 0 = ⊥ := by
   rw [ker, sub_zero, h.bdel_self hp, Place.bredArr_id]
   simp
 
-omit [BackAPI] in
-theorem ker_low [DrumAPI] (hp : p ∈ D.primes) (hs : 0 ≤ s) (hd : 0 ≤ d)
+theorem ker_low (hp : p ∈ D.primes) (hs : 0 ≤ s) (hd : 0 ≤ d)
     (low : d ≤ B.lowDepth p s) (w) :
     D.ker p d B w s = ((W.place p).bred d (D.S B w)).full := by
   rw [ker, h.del_low hp (sub_le_self _ hs) hd (by simpa using low)]
@@ -72,9 +72,6 @@ theorem map_q_ker (hd : 0 ≤ d) (B) (hu : u ≤ w) (s) :
   rw [← h.comap_q_ker hd B hu]
   exact (h.iso_q hd _ hu).epi.map_comap (by wt)
 
-variable [BackLocal]
-
-omit [BackAPI] in
 theorem bmass_bar (p) (hd : 0 ≤ d) (x : X ≤ (W.H (D.S B w)).full) :
     W.bmass (D.bar p d B w X) = d * len X :=
   (normal p).bmass_bar hd ⟨h.bundle_S ..,x⟩
@@ -88,23 +85,17 @@ theorem map_q_bar (hd : 0 ≤ d) (hu : u ≤ w) (x : W.BHost (D.S B w) X) :
   rw [W.bmass.map_mono_arr (h.iso_q hd B hu).mono (by wt), h.bmass_bar _ hd x.le,
     h.bmass_bar _ hd y.le, (h.iso_del h.q_mem B hu).mono.len_map (by wt)]
 
-section Drop
-
-omit [BackLocal] in
 theorem bar_mono (p) (hd : 0 ≤ d) (y : Y ≤ (W.H (D.S B w)).full) (l : X ≤ Y) :
     D.bar p d B w X ≤ D.bar p d B w Y :=
   (W.extended p).bar_mono hd ⟨h.bundle_S .., y⟩ l
 
-omit [BackLocal] in
 theorem bar_bot (p) (hd : 0 ≤ d) (B w) : D.bar p d B w ⊥ = ⊥ :=
   Place.bar_bot _ hd (h.bundle_S ..)
 
-omit [BackLocal] in
 theorem bar_full (p) (hd : 0 ≤ d) (B w) :
     D.bar p d B w (W.H (D.S B w)).full = ((W.place p).bred d (D.S B w)).full :=
   Place.bar_full _ hd (h.bundle_S ..)
 
-omit [BackLocal] in
 theorem drop_full (hp : p ∈ D.primes) (hu : u ≤ w) (B) :
     D.drop p B w u (W.H (D.S B w)).full = W.d (D.S B w) - W.d (D.S B u) := by
   have t : (D.del p B w u).map (W.H (D.S B w)).full = (W.H (D.S B u)).full := by
@@ -112,7 +103,7 @@ theorem drop_full (hp : p ∈ D.primes) (hu : u ≤ w) (B) :
     exact (h.iso_del hp B hu).epi.im
   rw [drop, t, (h.bundle_S ..).cost_full, (h.bundle_S ..).cost_full]
 
-omit h [W.Here] [BackLocal] in
+omit h [W.Here] in
 @[simp] theorem drop_bot (p B w u) : D.drop p B w u ⊥ = 0 := by
   simp [drop]
 
@@ -135,8 +126,6 @@ theorem kernel_le_drop (hp : p ∈ D.primes) (hu : u ≤ w) (hd : 0 ≤ d)
   refine c.trans_eq ?_
   unfold drop
   ring
-
-variable [DrumAPI]
 
 /-- Through sufficient duration, the kernel gives the exact cost drop on X. -/
 theorem kernel_high (hp : p ∈ D.primes) (hu : u ≤ w)
@@ -206,6 +195,5 @@ theorem le_cost (hp : p ∈ D.primes) (hw : 0 ≤ w) (x : W.Regular (D.S B w) X)
   have a := h.cost_nonneg (le_add_of_nonneg_left hw) y
   linarith only [a, l]
 
-end Drop
 end Good
 end OAI.NumberTheory.BSD.RADCOM.C14.Drum

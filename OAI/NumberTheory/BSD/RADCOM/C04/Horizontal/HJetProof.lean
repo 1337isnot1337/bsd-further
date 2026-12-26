@@ -1,40 +1,80 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetBase
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Marker
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.AxisImage
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Match
+public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
-import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetBase
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Defs
+import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.AxisImageProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ActBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.PacketMap
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
+import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Lin
 
+/-!
+# Horizontal packets and rectangles
+
+On diagonal widths, axis packets are unary packets with
+spectators, and coincide with axis wall images. Compatible fan families.
+
+A matched-wall containment in a rectangle is given by
+`W.act_wall_matched` and `W.actAt_wall_matched`.
+
+For unary shortening statements see `Shorten`.
+-/
+
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Coh
+namespace OAI.NumberTheory.BSD.RADCOM
+
+open Sheet LitMult
+
+/--
+Matching for the horizontal wall rule.
+
+Sites restricted to dyadic. Axis set `t` supports the row, and can be
+smaller than all axes. No clipping needed for the sum condition, i.e.
+we don't require that depths be at most their widths.
+-/
+public structure MatchedWall
+    (E : Curve) (a : Color)
+    (s t : Finset ℕ) (v : QRow ℕ) (j : (a.curve E).Point KB) (r : ℚ) (g : ℕ → (a.curve E).Point KB)
+    (d : ℕ → ℝ)
+    : Prop where
+  sub : t ⊆ s
+  axes : ∀ i ∈ t, color i = a
+  ray : v.HorizontalRay a t
+  site : j ∈ (a.curve E).dyadic
+  nonneg : 0 ≤ r
+  sites : ∀ i ∈ t, g i ∈ (a.curve E).dyadic
+  matched : E.Matches a t v j g
+  depths : ∀ i ∈ t, 0 ≤ d i
+  total : ∑ i ∈ t, d i ≤ r
+
+namespace Coh
 
 open HMat Sheet Arr Ob Cut LitMult Filter
 open scoped Topology
 
-namespace HJetProof
+open HJetProof
 
 variable {s t : Finset ℕ} {i : ℕ} {a : Color} {A B : HMat ℕ}
 variable {r : ℚ} {p : Nat.Primes} {h : ℝ}
-lemma axisAdm {E : Curve} {P : (a.curve E).Point KB}
+private lemma axisAdm {E : Curve} {P : (a.curve E).Point KB}
     (hc : color i = a) (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) :
     Adm (r • diagId {i}) (wall E a (QMat.unitRow i) P r) := by
   rw [← QMat.sq_unitRow]
   exact (QMat.HorizontalRay.unitRow (Finset.mem_singleton_self i) hc).adm hp hr
 
-variable [AxisImageAPI]
 variable (W : Coh) [W.Coords] (E : Curve) {P : (a.curve E).Point KB}
 
-lemma axisImage (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
+public lemma act_axis_im (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
     (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) (lt : (r : ℝ) < A.diagonal i) :
     (W.act E (A - r • diagId {i}) A (wall E a (QMat.unitRow i) P r)).im =
       W.hjet E a A i P r := by
@@ -50,7 +90,7 @@ lemma axisImage (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
     add_sub_right_comm, ← _root_.sub_smul, h, W.act_one E hB.toPD, im_mul, im_id,
     W.act_wall_singleton E hc hp hr hrq]
 
-lemma axisImageAt [HWallsAPI] (gp : E.Good p) (hh : 0 ≤ h)
+public lemma actAt_axis_im (gp : E.Good p) (hh : 0 ≤ h)
     (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
     (hp : P ∈ (a.curve E).dyadic) (hr : 0 ≤ r) (lt : (r : ℝ) < A.diagonal i) :
     (W.actAt E p h (A - r • diagId {i}) A (wall E a (QMat.unitRow i) P r)).im =
@@ -58,24 +98,22 @@ lemma axisImageAt [HWallsAPI] (gp : E.Good p) (hh : 0 ≤ h)
   have e := W.spec_act_wall_im E gp hh (subStep ha hi lt).toPD
     (QMat.HorizontalRay.unitRow hi hc) hp hr
   rw [QMat.sq_unitRow, sub_add_cancel,
-    axisImage W E ha hi hc ((a.curve E).dyadic_le_tors hp) hr lt] at e
+    act_axis_im W E ha hi hc ((a.curve E).dyadic_le_tors hp) hr lt] at e
   exact e.symm
 
-variable [JetLaw]
-
-lemma act_hjet (ha : A.DP s) (hb : B.DP s) (hab : A ≤ B) (hi : i ∈ s)
+public lemma act_hjet (ha : A.DP s) (hb : B.DP s) (hab : A ≤ B) (hi : i ∈ s)
     (hc : color i = a) {m : LitMult E} (hm : Adm (B-A) m) (hp : IsOfFinAddOrder P) :
     ∀ b, (W.act E A B m).map (W.hjet E a A i P b) ≤ W.hjet E a B i P b := by
-  apply (fan_hjet W E a ha hi).map_le_from_rat (by simp) ((fan_hjet W E a hb hi).anti P)
+  apply (fan_hjet W E ha hi).map_le_from_rat (by simp) ((fan_hjet W E hb hi).anti P)
   intro r hr l
   have k := l.trans_le (diagonal_mono hab i)
   have e := (sub_sub_sub_cancel_right B A (r • diagId {i})).symm
-  rw [← axisImage W E ha hi hc hp hr l, ← axisImage W E hb hi hc hp hr k,
+  rw [← act_axis_im W E ha hi hc hp hr l, ← act_axis_im W E hb hi hc hp hr k,
     ← im_comp, W.act_central (subStep ha hi l).toPD ha.toPD (subStep hb hi k).toPD hb.toPD e
       (by rw [sub_sub_cancel]; exact axisAdm hc hp hr) (e ▸ hm)]
   exact im_comp_le_im ..
 
-lemma mark_hjet (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
+public lemma mark_hjet (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
     (ha : A.DP s) (hb : B.DP s) (hi : i ∈ s) (hc : color i = a)
     {x} (hx : x ∈ T.H (B-A)) {j} (hj : IsOfFinAddOrder j) (b) :
     (W.η.arr (W.mark T A B x)).map (W.hjet T.E a A i j b) ≤ W.hjet T.E a B i j b := by
@@ -90,11 +128,11 @@ lemma mark_hjet (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.B
   exact act_hjet W _ ha hb (sub_nonneg.mp (T.nonneg hx e)) hi hc ad hj b
 
 open CategoryTheory AG.Space in
-lemma deck_hjet (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
+public lemma deck_hjet (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
     {t : pt KB ⟶ E.world} (ht : IsOfFinAddOrder t) (hp : IsOfFinAddOrder P)
     {Δ} (he : t ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB Δ) :
     ∀ b, (W.η.arr (W.deck E A t)).map (W.hjet E a A i P b) = W.hjet E a A i (P-Δ) b := by
-  apply (fan_hjet W E a ha hi).map_eq_from_rat (by simp)
+  apply (fan_hjet W E ha hi).map_eq_from_rat (by simp)
     (W.η.iso_arrT (W.deck_iso E ha.toPD ht)).mono
   have hq : IsOfFinAddOrder (P-Δ) := by
     apply (a.curve E).tors.sub_mem hp
@@ -110,20 +148,19 @@ lemma deck_hjet (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
     exact axisAdm hc hp hr
   have e := deck_wall E (QMat.HorizontalRay.unitRow hi hc).integral hp hr ht he
   rw [QMat.sq_unitRow, ← sub_sub_cancel A (r • diagId {i})] at e
-  rw [← axisImage W E ha hi hc hp hr lt, ← axisImage W E ha hi hc hq hr lt,
+  rw [← act_axis_im W E ha hi hc hp hr lt, ← act_axis_im W E ha hi hc hq hr lt,
     ← im_comp, W.deck_act hb ha.toPD ad ht, W.act_congr hb ha.toPD (ad.deck ht) e]
   exact im_comp_le_im ..
 
-variable [WallGeometry]
 variable {v : QRow ℕ} {g : ℕ → (a.curve E).Point KB} {d : ℕ → ℝ}
 
-lemma matched (ha : A.DP s) (hb : (A - r • v.sq).PD s)
+public lemma act_wall_matched (ha : A.DP s) (hb : (A - r • v.sq).PD s)
     (m : MatchedWall E a s t v P r g d) :
     (W.act E (A - r • v.sq) A (wall E a v P r)).im ≤
       t.sup fun i => W.hjet E a A i (g i) (d i) := by
   classical
   choose! u nonneg lt le lim using fun i hi =>
-    (fan_hjet W E a ha (m.sub hi)).tendsto_cut_of_rat (g i) (m.depths i hi)
+    (fan_hjet W E ha (m.sub hi)).tendsto_cut_of_rat (g i) (m.depths i hi)
   refine ge_of_tendsto' (Tendsto.finset_sup_nhds_apply lim) ?_
   intro n
   let b i := u i n
@@ -135,8 +172,8 @@ lemma matched (ha : A.DP s) (hb : (A - r • v.sq).PD s)
   have hp : IsOfFinAddOrder P := (a.curve E).dyadic_le_tors m.site
   have hg (i) (hi : i ∈ t) : IsOfFinAddOrder (g i) :=
     (a.curve E).dyadic_le_tors (m.sites i hi)
-  have geo := WallGeometry.imgLE_matched E m.sub m.axes m.ray.integral m.ray.cols m.ray.ne
-    hp hg m.matched m.nonneg (fun i hi => nonneg i hi n) sum ha.toPD hb (by
+  have geo := imgLE_matched E m.sub m.axes m.ray.integral m.ray.cols m.ray.ne
+    hp hg m.matched m.nonneg (fun i hi => nonneg i hi n) sum ha.toPD (by
       simpa only [QMat.sq_unitRow] using (subSteps ha m.sub hlt).toPD)
   simp only [QMat.sq_unitRow] at geo
   apply (W.act_image_le ha.toPD hb
@@ -145,44 +182,20 @@ lemma matched (ha : A.DP s) (hb : (A - r • v.sq).PD s)
     (fun i => axisAdm (m.axes _ i.property) (hg _ i.property) (nonneg _ i.property n)) geo).trans
   apply Finset.sup_le
   rintro ⟨i,hi⟩ -
-  rw [axisImage W E ha (m.sub hi) (m.axes _ hi) (hg _ hi) (nonneg _ hi n) (hlt _ hi)]
+  rw [act_axis_im W E ha (m.sub hi) (m.axes _ hi) (hg _ hi) (nonneg _ hi n) (hlt _ hi)]
   exact Finset.le_sup (f := fun i => W.hjet E a A i (g i) (b i)) hi
 
-lemma matchedAt (gp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (hb : (A - r • v.sq).PD s)
+public lemma actAt_wall_matched (gp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (hb : (A - r • v.sq).PD s)
     (m : MatchedWall E a s t v P r g d) :
     (W.actAt E p h (A - r • v.sq) A (wall E a v P r)).im ≤
       t.sup fun i => W.hjetAt E a p h A i (g i) (d i) := by
-  rw [← spec_hjet_rect W E a gp hh ha m.sub g d m.sites]
+  rw [← spec_hjet_rect W E gp hh ha m.sub g d m.sites]
   have sp := W.spec_act p hh hb ha.toPD (m := wall E a v P r) (by
     rw [sub_sub_cancel]
     exact m.ray.adm ((a.curve E).dyadic_le_tors m.site) m.nonneg)
   have h' := sp.map_spec (W.extended _) le_rfl (Finset.sup_le fun i hi =>
-    hjet_le W E a ha (m.sub hi) ..) (by rw [map_full (by simp)]; exact matched W E ha hb m)
+    hjet_le W E ha (m.sub hi) ..) (by rw [map_full (by simp)]; exact act_wall_matched W E ha hb m)
   rwa [(W.place p).spec_full hh sp.left, map_full (by simp)] at h'
 
-end HJetProof
-
-open HJetProof
-
-public theorem hJetAPI
-    [WallGeometry]
-    [AxisImageAPI] [HWallsAPI] [JetLaw]
-    : HJetAPI where
-  reg_hjet W _ E := fun ha hi _ => HJetProof.reg_hjet W E _ ha hi
-  hjet_le W _ E := fun ha hi _ => HJetProof.hjet_le W E _ ha hi
-  horiz_factor W _ E := fun ha hi => HJetProof.horiz_factor W E ha hi
-  hjet_axis W _ E := fun _ _ => HJetProof.hjet_axis W E _ _ _
-  hjet_add_left W _ E := fun ha hb d hi _ => HJetProof.hjet_add_left W E _ ha hb d hi
-  hjet_add_right W _ E := fun ha hb d hi _ => HJetProof.hjet_add_right W E _ ha hb d hi
-  fam_hdy W _ E := fun ha ht _ => HJetProof.fam_hdy W E _ ha ht
-  fam_hdyAt W _ E := fun gp hh ha ht _ => HJetProof.fam_hdyAt W E _ gp hh ha ht
-  cut_hjet := fun F => fun E => fun ha hi _ => HJetProof.cut_hjet E _ F ha hi
-  act_axis_im W _ E := fun ha hi => axisImage W E ha hi
-  actAt_axis_im W _ E := fun gp hh ha hi => axisImageAt W E gp hh ha hi
-  act_wall_matched W _ E := fun ha hb => matched W E ha hb
-  actAt_wall_matched W _ E := fun gp hh ha hb => matchedAt W E gp hh ha hb
-  act_hjet W _ E := fun ha hb le hi hc hm => HJetProof.act_hjet W E ha hb le hi hc hm
-  mark_hjet W _ T := fun ha hb hi hc hx => HJetProof.mark_hjet W T ha hb hi hc hx
-  deck_hjet W _ E := fun ha hi hc ht hp he => HJetProof.deck_hjet W E ha hi hc ht hp he
-
-end OAI.NumberTheory.BSD.RADCOM.Coh
+end Coh
+end OAI.NumberTheory.BSD.RADCOM

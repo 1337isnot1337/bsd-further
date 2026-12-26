@@ -63,7 +63,7 @@ theorem extd : v.Extended := r.normal.toExtended
 
 theorem extend (b : W.Register B) : v.Rate T B := ⟨r.normal, r.tpos, b⟩
 
-variable [BackLocal] [W.Strict]
+variable [W.Strict]
 
 private theorem local_cut (u : U ≤ (v.bred T A).full) : W.bmass.loc.Local U :=
   (v.strict_bred r.tnonneg A).of_le u
@@ -112,8 +112,6 @@ theorem rent_defect (x : W.Regular A X) (y : W.Regular A Y) :
   refine div_le_div_of_nonneg_right ?_ r.den_pos.le
   linarith only [x.charge_inf y v r.tnonneg, x.charge_sup y v r.tnonneg]
 
-variable [BackAPI]
-
 theorem liftBill_nonneg (u : U ≤ (v.bred T A).full) (x : W.Regular A X) :
     0 ≤ v.liftBill T A U X :=
   add_nonneg (r.rent_nonneg (v.bar_le ..) u) (x.fee_nonneg r.register r.tpos)
@@ -131,7 +129,7 @@ theorem liftBill_submod (u : U ≤ (v.bred T A).full) (w : V ≤ (v.bred T A).fu
     r.rent_triangle (v.bar_le T A (X ⊓ Y)) ib il,
     r.rent_triangle (v.bar_le T A (X ⊔ Y)) (sup_le bx by') (sup_le u w)]
 
-omit [BackLocal] [W.Strict] in
+omit [W.Strict] in
 theorem le_liftPrice {s : ℝ} (h : ∀ ⦃X⦄, W.Regular A X → s ≤ v.liftBill T A U X) :
     s ≤ v.liftPrice T A U := by
   apply le_csInf
@@ -182,7 +180,7 @@ theorem liftPrice_free (x : W.Free A X) :
 
 variable {f : W.C.Back.Arr}
 
-omit [BackLocal] [W.Strict] r in
+omit [W.Strict] r in
 theorem rent_map (u : U ≤ (v.bred T A).full) (w : V ≤ (v.bred T A).full)
     (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) :
     W.rent T B ((v.bredArr T f).map U) ((v.bredArr T f).map V) = W.rent T A U V := by

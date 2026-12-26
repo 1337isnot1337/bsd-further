@@ -14,7 +14,8 @@ single-packet ranks, negative-degree bound by matrix-level fee.
 
 public section
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.JetProof
+namespace OAI.NumberTheory.BSD.RADCOM
+namespace JetProof
 
 open Filter Sheet OAI.NumberTheory.HeckeWeil.AR
 
@@ -63,7 +64,8 @@ theorem jet_eq (hP : P ∈ E.rational F) (hb : b ≤ w) :
   rw [(ker_le_of_spec W h₁ h₂).antisymm (ker_le_of_spec W h₂ h₁)]
   rfl
 
-theorem jet_anti (w : ℝ) (P : E.Point KB) : Antitone (W.jet E t w P) := by
+variable (E) in
+theorem jet_antitone (w : ℝ) (P : E.Point KB) : Antitone (W.jet E t w P) := by
   intro b c h
   have hP := E.rational_pointField P
   rw [← jet_min W t w P c, ← jet_min W t w P b, jet_eq W t ∅ hP (min_le_left w c),
@@ -80,7 +82,8 @@ private theorem by_choice (w : ℝ) (P : E.Point KB) (b : ℝ) :
       (W.η.arr (W.unaryIn t w)).map (W.lit.map (E.jetChoice w P (min w b))).ker :=
   rfl
 
-theorem tag (t' w : ℝ) (P : E.Point KB) (b : ℝ) :
+variable (E) in
+theorem unaryTag_jet (t' w : ℝ) (P : E.Point KB) (b : ℝ) :
     (W.η.arr (W.unaryTag t t' w)).map (W.jet E t w P b) = W.jet E t' w P b := by
   rwₒ [by_choice, by_choice, ← Arr.map_comp, ← W.η.arr_compT, W.unaryTag_unaryIn]
 
@@ -146,7 +149,8 @@ theorem integral_matrix (hP : P ∈ E.rational F) (hb : b ≤ w) :
   rw [Coh.Place.shift, ← W.lit_line]
   exact W.lit.integral (global_mat hP S w b).toGood (by simp) (pays_mat hP hb)
 
-theorem arrow (w : ℝ) (P : E.Point KB) (b : ℝ) (hb : b ≤ w) :
+variable (E) in
+theorem arrow_jet (P : E.Point KB) (hb : b ≤ w) :
     let a := E.jetCost w P b
     let B := (W.place none).shift a (W.unary t b)
     W.Semi B a ∧ ∃ f : W.C.Arr, (f :ₒ W.unary t w ⟶ B) ∧
@@ -163,15 +167,17 @@ theorem arrow (w : ℝ) (P : E.Point KB) (b : ℝ) (hb : b ≤ w) :
   have he := epi_sprout W t ∅ hP hb
   exact ⟨by wt, by rwₒ [Arr.Mono.ker_comp, ker_sprout W t ∅ hP hb]⟩
 
+variable (E) in
 theorem reg_jet (w : ℝ) (P : E.Point KB) (b : ℝ) :
     W.Reg (W.unary t w) (W.jet E t w P b) := by
-  obtain ⟨_, f, hf, _, h⟩ := arrow W t w P _ (min_le_left w b)
+  obtain ⟨_, f, hf, _, h⟩ := arrow_jet W E t P (min_le_left w b)
   rw [← jet_min, ← h]
   exact (W.bundle_unary ..).reg_ker hf.src
 
-theorem cost (P : E.Point KB) (hb : 0 < b) (hw : b ≤ w) :
+variable (E) in
+theorem negative_deg_jet (P : E.Point KB) (hb : 0 < b) (hw : b ≤ w) :
     -W.deg (W.unary t w) (W.jet E t w P b) ≤ b * E.jetCost w P b := by
-  obtain ⟨s, f, hf, e, h⟩ := arrow W t w P b hw
+  obtain ⟨s, f, hf, e, h⟩ := arrow_jet W E t P hw
   have k := W.deg_ker_im hf s.bundle
   rw [h, e.im, W.η.tgt_arr, hf.tgt, W.deg_full, W.d_unary, s.eq, Coh.Place.r_shift,
     W.r_unary, max_eq_left hb.le] at k
@@ -181,13 +187,14 @@ theorem cost (P : E.Point KB) (hb : 0 < b) (hw : b ≤ w) :
 
 theorem length_simple (P : E.Point KB) (hb : b ≤ w) :
     len (W.jet E t w P b) = max w 0 - max b 0 := by
-  obtain ⟨_, f, hf, e, h⟩ := arrow W t w P b hb
+  obtain ⟨_, f, hf, e, h⟩ := arrow_jet W E t P hb
   have k := (W.η.arr f).len_add_ker
   rw [h, e.len_eq, W.η.src_arr, W.η.tgt_arr, hf.src, hf.tgt, W.rk_eta, W.rk_eta,
     Coh.Place.r_shift, W.r_unary, W.r_unary] at k
   exact eq_sub_of_add_eq' k
 
-theorem length_jet (w : ℝ) (P : E.Point KB) (b : ℝ) :
+variable (E) in
+theorem len_jet (w : ℝ) (P : E.Point KB) (b : ℝ) :
     len (W.jet E t w P b) = max (w - max b 0) 0 := by
   rw [← jet_min, length_simple W t P (min_le_left w b)]
   rcases le_total w 0 with h|h
@@ -201,13 +208,23 @@ theorem length_jet (w : ℝ) (P : E.Point KB) (b : ℝ) :
 
 theorem jet_bot (P : E.Point KB) (hb : w ≤ b) :
     W.jet E t w P b = ⊥ := by
-  rw [← Cut.len_eq_zero, length_jet]
+  rw [← Cut.len_eq_zero, len_jet]
   exact max_eq_right (sub_nonpos.mpr (hb.trans (le_max_left ..)))
 
+variable (E) in
 theorem jet_full (w : ℝ) (P : E.Point KB) (hb : b ≤ 0) :
     W.jet E t w P b = (W.η.ob (W.unary t w)).full := by
-  refine eq_of_len_eq (reg_jet W t w P b).le ?_
-  rw [length_jet, max_eq_right hb, sub_zero]
+  refine eq_of_len_eq (reg_jet W E t w P b).le ?_
+  rw [len_jet, max_eq_right hb, sub_zero]
   exact (W.r_unary t w).symm
 
-end OAI.NumberTheory.BSD.RADCOM.JetProof
+end JetProof
+
+namespace Coh
+export JetProof (reg_jet jet_antitone jet_full len_jet negative_deg_jet arrow_jet unaryTag_jet)
+
+namespace Map
+export JetProof (map_jet)
+end Map
+end Coh
+end OAI.NumberTheory.BSD.RADCOM

@@ -34,7 +34,7 @@ public structure Pane.Sound (V : Pane W Λ) (v : W.Place) (h : ℝ) : Prop where
   live : Live v h V.obj
   strong (g t) : Strong v h V.obj (V.pkt g t)
 
-public theorem Pane.Sound.le [BackAPI] (a : V.Sound v h) (g t) : V.pkt g t ≤ V.obj.full :=
+public theorem Pane.Sound.le (a : V.Sound v h) (g t) : V.pkt g t ≤ V.obj.full :=
   (a.strong g t).le
 
 namespace Reed
@@ -51,7 +51,7 @@ public def extR (R : Reed W Λ ι) (Y : W.C.Back.Ob) : Reed W Λ ι :=
 public def woven (R : Reed W Λ ι) (V : Pane W Λ) (t : ℝ) : W.C.Back.Cut :=
   R.s.sup fun i => V.pkt (R.g i) t ⊛ R.cut i
 
-variable [BackAPI] {t : ℝ}
+variable {t : ℝ}
 
 public theorem On.extR (r : R.On X) (Y : W.C.Back.Ob) : (R.extR Y).On (X * Y) := fun i hi =>
   Cut.rmul_le_full (r i hi) le_rfl
@@ -59,7 +59,7 @@ public theorem On.extR (r : R.On X) (Y : W.C.Back.Ob) : (R.extR Y).On (X * Y) :=
 public theorem On.woven_le (r : R.On X) (a : V.Sound v h) (t) : R.woven V t ≤ (V.obj * X).full :=
   Finset.sup_le fun i hi => Cut.rmul_le_full (a.le ..) (r i hi)
 
-variable [BackLocal] [W.Strict]
+variable [W.Strict]
 
 public theorem On.woven_extR (r : R.On X) (a : V.Sound v h) (x : Live v h X) (y : Live v h Y) (t)
     : (R.extR Y).woven V t = R.woven V t ⊛ Y.full := by
@@ -70,13 +70,12 @@ public theorem On.woven_extR (r : R.On X) (a : V.Sound v h) (x : Live v h X) (y 
 end Reed
 
 public theorem shuffle
-    [BackAPI]
     {A B C : W.C.Back.Ob} {u y z : W.C.Back.Cut}
     (p : B.Apart C) (a : u ≤ A.full) (b : y ≤ B.full) (c : z ≤ C.full)
     : u ⊛ y ⊛ z = u ⊛ z ⊛ y := by
   rw [Cut.rmul_assoc a b c, Cut.rmul_assoc a c b, p.rmul_comm b c]
 
-variable [BackAPI] [BackLocal] [W.Strict]
+variable [W.Strict]
 variable (a : V.Sound v h) (b : G.Sound v h) (x : Live v h X)
 
 include a b x in
@@ -162,7 +161,6 @@ public theorem replace
 
 omit a b x
 
-omit [BackAPI] [BackLocal] in
 private theorem converge
     {L : Type*} [ValLat L]
     {x y z z' w : L} {r : ℝ} (hr : 1 / 10 ^ 82 ≤ r) (hx : len x ≤ 0.0013 * r) (hy : x ≤ y)

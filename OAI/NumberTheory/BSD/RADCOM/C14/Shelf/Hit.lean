@@ -15,7 +15,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable
   {M : Type 1} [RankLat M]
   {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
@@ -29,7 +29,6 @@ theorem hit_empty (i) : b.hit ∅ i = 1 := Finset.ten_empty _
 
 theorem hit_singleton (j i) : b.hit {j} i = b.singleHit j i := Finset.ten_singleton ..
 
-omit [BackAPI] in
 theorem pad_disjoint (ne : j ≠ k) : Disjoint (pad j) (pad k) := by simp [pad, ne.symm]
 
 theorem single_comm (ne : j ≠ k) : Commute (b.singleHit j i) (b.singleHit k l) :=
@@ -46,7 +45,6 @@ theorem hit_union (dj : Disjoint s u) : b.hit (s ∪ u) i = b.hit s i * b.hit u 
 theorem hit_insert (hj : j ∉ s) : b.hit (insert j s) i = b.singleHit j i * b.hit s i :=
   Finset.ten_insert hj (fun _ _ _ _ => b.single_comm)
 
-omit [BackAPI] in
 theorem pad_sub (hj : j ∈ s) : (pad j : Set Addr) ⊆ rail ⁻¹' zone s := by
   simp [pad, zone, rail, Set.insert_subset_iff, hj]
 
@@ -74,7 +72,7 @@ theorem hit_fix (dj : Disjoint (zone s) S) (hx : b.blk.On S x) : run (b.hit s i)
   intro j hj
   exact (b.loc_pair j).spin_id (b.loc_next j i) ((dj.preimage rail).mono_left (pad_sub hj)) hx
 
-theorem hit_ok [W.TensorCompat] [Coh.BackLocal] (hk : k ∉ s)
+theorem hit_ok [W.TensorCompat] (hk : k ∉ s)
     : b.OK k (run (b.hit s i) x) ↔ b.OK k x :=
   b.hit_invariant _ fun _ hj _ _ _ he hd _ h =>
     h.spin he hd (pad_disjoint (ne_of_mem_of_not_mem hj hk))

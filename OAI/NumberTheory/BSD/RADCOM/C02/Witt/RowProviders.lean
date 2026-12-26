@@ -2,32 +2,69 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
-import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Equations
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Equations
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Witt
 
 open OAI.NumberTheory.RankCircuits Length
 
-public instance rowAPI : RowAPI where
-  mk_sized := Rows.sized
-  ker_anti r _ _ h := r.ker_anti h
-  ker_of_nonpos r _ h := r.ker_nonpos h
-  ker_cut := Row.ker_cut
-  ker_comp := Rows.ker_comp
-  len_nil := Rows.len_nil
-  len_nonneg l := l.sized.nonneg
-  len_anti := fun h => (Rows.sized _).colength_le h
-  len_cons := Rows.len_cons
-  len_append := Rows.len_append
-  len_comp_equiv l f := l.len_comp_surj _ f.surjective
-  len_prod := Rows.len_prod
-  ker_full_le := Rows.full_le
-  ker_shift h l _ ha := Rows.ker_shift h l ha
-  len_full := Rows.len_full
-  len_shift h l _ ha := Rows.len_shift h l ha
-  dir_step := Rows.dir_step
-  equations h L hL _ ha hb := equations h L hL ha hb
+public section
+namespace Rows
+
+variable {p : Nat.Primes} {D : Type} [AddCommGroup D]
+
+lemma len_nonneg (l : Rows p D) : 0 ≤ l.len := l.sized.nonneg
+
+lemma len_anti {l k : Rows p D} (h : l.ker ≤ k.ker) : k.len ≤ l.len :=
+  (Rows.sized _).colength_le h
+
+lemma Covers.ker_le {l k : Rows p D} (h : Covers l k) : l.ker ≤ k.ker := by
+  intro x hx
+  rw [mem_ker] at hx ⊢
+  intro r hr
+  rcases h r hr with h0 | ⟨b,hb,hle⟩
+  · rw [Row.ker_nonpos _ h0]; trivial
+  exact Row.ker_anti _ hle (hx (r.1,b) hb)
+
+lemma Covers.len_le {l k : Rows p D} (h : Covers l k) : k.len ≤ l.len :=
+  Rows.len_anti h.ker_le
+
+lemma ker_of_nonpos {l : Rows p D} (h : ∀ r ∈ l, r.2 ≤ 0) : l.ker = ⊤ := by
+  have : Covers [] l := fun r hr => Or.inl (h r hr)
+  exact top_unique (by simpa only [ker_nil] using this.ker_le)
+
+lemma len_of_nonpos {l : Rows p D} (h : ∀ r ∈ l, r.2 ≤ 0) : l.len = 0 := by
+  rw [← Rows.len_nil (p := p) (D := D), len, len, ker_nil, ker_of_nonpos h]
+
+lemma dir_nonneg (l k : Rows p D) (t : ℝ) : 0 ≤ l.dir k t := by
+  rw [dir, sub_nonneg]
+  exact Rows.len_anti (by rw [ker_append]; exact inf_le_right)
+
+lemma dir_eq (l k : Rows p D) (t : ℝ) :
+    l.dir k t = l.len - colength (l.ker ⊔ (k.shift t).ker) := by
+  rw [dir, sub_eq_sub_iff_add_eq_add]
+  exact Rows.len_append ..
+
+section
+variable [Finite D] (hD : Primary p D)
+include hD
+
+lemma dir_of_depth_le (l k : Rows p D) {t : ℝ} (ht : ∀ r ∈ l, r.2 ≤ t) :
+    l.dir k t = 0 := by
+  rw [dir_eq, shift, ker_append, sup_eq_left.mpr
+    (le_trans inf_le_right (Rows.full_le hD l t ht)), len, sub_self]
+
+lemma len_le_of_covers_shift (l k : Rows p D) {t : ℝ} (ht : 0 ≤ t)
+    (h : Covers (l.shift t) k) :
+    k.len ≤ l.len + weight p D * t := by
+  rw [← Rows.len_shift hD _ ht]
+  exact h.len_le
+
+end
+
+end Rows
+end
 
 namespace Transfer
 

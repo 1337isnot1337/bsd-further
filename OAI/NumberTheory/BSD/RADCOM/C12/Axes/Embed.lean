@@ -73,7 +73,7 @@ private lemma color13 : color 1 = color 3 := rfl
 private lemma swap_color : ∀ i ∈ ({3} : Finset ℕ), color (Equiv.swap 1 3 i) = color i := by
   simpa using color13
 
-variable [T.Laws] [Pen.Laws] [GramTheory] (desk : Desk T W) (g : c.Good s)
+variable [T.Laws] [Pen.Laws] (desk : Desk T W) (g : c.Good s)
 
 section
 omit [One Z]

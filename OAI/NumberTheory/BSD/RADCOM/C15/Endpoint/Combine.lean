@@ -106,7 +106,7 @@ lemma many {ι : Type*} {f : ι → Frame a} {q : ι → HMat ℕ} {h : ι → �
 
 end
 
-variable [BackAPI] [W.Strict] {U : W.G.Back.Cut}
+variable [W.Strict] {U : W.G.Back.Cut}
 
 /-- Convert support expressed via a dual regular cut to a primal ticket. -/
 lemma of_regular (ok : b.OK A) (hc : W.Regular (M.obj b A) U)
@@ -140,8 +140,6 @@ lemma rational_site {E : Curve} {x : Coord → Option KB}
   · exact ⟨0, fun Q hQ => (h ⟨Q,hQ⟩).elim⟩
 
 section
-variable [BackAPI]
-section
 variable [W.Strict]
 
 lemma axis {R : ℝ} {p : Post a} {c : ℚ} (h : M.SupportedAt p R c) :
@@ -166,8 +164,6 @@ lemma axis {R : ℝ} {p : Post a} {c : ℚ} (h : M.SupportedAt p R c) :
 
 end
 
-end
-
 private lemma enough {R : ℝ} (hR : 0 < R) (ha : 0 < a) (C : ℝ) :
     ∀ᶠ N : ℕ in atTop, ∀ m : Fin a → ℕ, (∀ i, m i ≤ 2*N) →
       (∑ i, R * m i) + C < 10*(a:ℝ)*R*N := by
@@ -184,7 +180,6 @@ private lemma enough {R : ℝ} (hR : 0 < R) (ha : 0 < a) (C : ℝ) :
 /-- One positive rate suffices. Once a relation has been scaled far enough,
 combine the tickets at that scale and compare the descent and gain bounds. -/
 public theorem independence
-    [BackAPI]
     {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
     (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
     (ha : 0 < a) (h : M.Supported) :

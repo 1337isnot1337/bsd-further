@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Dual
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Mirror
 import OAI.NumberTheory.BSD.RADCOM.Cat.Sub
 import OAI.NumberTheory.BSD.RADCOM.Cat.Plus
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
 
-/-! Duality API. Laws here assume the service `[BackAPI]`. -/
+/-! Duality API. Laws here assume the service ``. -/
 
 public section
 noncomputable section
@@ -36,108 +36,106 @@ theorem Arr.front_injective : Function.Injective (Arr.front : C.Back.Arr → _) 
 theorem Arr.front_eq_iff {x : C.Back.Arr} {y} : x.front = y ↔ x = y.back :=
   ⟨fun e => by rw [← e, back_front], fun e => by rw [e, front_back]⟩
 
-variable [BackAPI]
-
 theorem Arr.par_back (f g : C.Arr) : f.back.Par g.back ↔ f.Par g :=
-  (BackAPI.laws C).toLaws.back_par f g
+  C.backKit_laws.toLaws.back_par f g
 
 @[simp] theorem Ob.perp_inf_full (X : C.Ob) (U) : X.perp (U ⊓ X.full) = X.perp U :=
-  (BackAPI.laws C).toLaws.perp_inf_full X U
+  C.backKit_laws.toLaws.perp_inf_full X U
 
 @[simp] theorem Ob.orth_inf_full (X : C.Ob) (V) :
     X.orth (V ⊓ X.back.full) = X.orth V :=
-  (BackAPI.laws C).toLaws.orth_inf_full X V
+  C.backKit_laws.toLaws.orth_inf_full X V
 
 theorem Ob.perp_le_iff {X : C.Ob} {U V} : X.perp U ≤ V ↔ X.orth V ≤ U :=
-  (BackAPI.laws C).toLaws.perp_le_iff
+  C.backKit_laws.toLaws.perp_le_iff
 
 theorem Ob.le_perp_iff {X : C.Ob} {U V} (hu : U ≤ X.full) (hv : V ≤ X.back.full) :
     V ≤ X.perp U ↔ U ≤ X.orth V :=
-  (BackAPI.laws C).toLaws.le_perp_iff hu hv
+  C.backKit_laws.toLaws.le_perp_iff hu hv
 
 theorem Ob.perp_le_perp_iff {X : C.Ob} {U U'} (hu : U' ≤ X.full) :
     X.perp U ≤ X.perp U' ↔ U' ≤ U :=
-  (BackAPI.laws C).toLaws.perp_le_perp_iff hu
+  C.backKit_laws.toLaws.perp_le_perp_iff hu
 
 theorem Ob.orth_le_orth_iff {X : C.Ob} {V V'} (hv : V' ≤ X.back.full) :
     X.orth V ≤ X.orth V' ↔ V' ≤ V :=
-  (BackAPI.laws C).toLaws.orth_le_orth_iff hv
+  C.backKit_laws.toLaws.orth_le_orth_iff hv
 
 theorem Ob.orth_inj {X : C.Ob} {V V'} (hv : V ≤ X.back.full) (hv' : V' ≤ X.back.full) :
     X.orth V = X.orth V' ↔ V = V' :=
-  (BackAPI.laws C).toLaws.orth_inj hv hv'
+  C.backKit_laws.toLaws.orth_inj hv hv'
 
 @[simp] theorem Ob.perp_full (X : C.Ob) : X.perp X.full = ⊥ :=
-  (BackAPI.laws C).toLaws.perp_full X
+  C.backKit_laws.toLaws.perp_full X
 
 @[simp] theorem Ob.orth_full (X : C.Ob) : X.orth X.back.full = ⊥ :=
-  (BackAPI.laws C).toLaws.orth_full X
+  C.backKit_laws.toLaws.orth_full X
 
 @[simp] theorem Ob.perp_bot (X : C.Ob) : X.perp ⊥ = X.back.full :=
-  (BackAPI.laws C).toLaws.perp_bot X
+  C.backKit_laws.toLaws.perp_bot X
 
 @[simp] theorem Ob.orth_bot (X : C.Ob) : X.orth ⊥ = X.full :=
-  (BackAPI.laws C).toLaws.orth_bot X
+  C.backKit_laws.toLaws.orth_bot X
 
 theorem Ob.perp_inf (X : C.Ob) (U U') :
     X.perp (U ⊓ U') = X.perp U ⊔ X.perp U' :=
-  (BackAPI.laws C).toLaws.perp_inf X U U'
+  C.backKit_laws.toLaws.perp_inf X U U'
 
 theorem Ob.orth_inf (X : C.Ob) (V V') :
     X.orth (V ⊓ V') = X.orth V ⊔ X.orth V' :=
-  (BackAPI.laws C).toLaws.orth_inf X V V'
+  C.backKit_laws.toLaws.orth_inf X V V'
 
 theorem Ob.perp_sup (X : C.Ob) (U U') :
     X.perp (U ⊔ U') = X.perp U ⊓ X.perp U' :=
-  (BackAPI.laws C).toLaws.perp_sup X U U'
+  C.backKit_laws.toLaws.perp_sup X U U'
 
 theorem Ob.orth_sup (X : C.Ob) (V V') :
     X.orth (V ⊔ V') = X.orth V ⊓ X.orth V' :=
-  (BackAPI.laws C).toLaws.orth_sup X V V'
+  C.backKit_laws.toLaws.orth_sup X V V'
 
 theorem Arr.perp_comap (f : C.Arr) (U) :
     f.src.perp (f.comap U) = f.back.map (f.tgt.perp U) :=
-  (BackAPI.laws C).toLaws.perp_comap_all f U
+  C.backKit_laws.toLaws.perp_comap_all f U
 
 theorem Arr.orth_map (f : C.Arr) (V) :
     f.src.orth (f.back.map V) = f.comap (f.tgt.orth V) :=
-  (BackAPI.laws C).toLaws.orth_map f V
+  C.backKit_laws.toLaws.orth_map f V
 
 theorem Arr.perp_map (f : C.Arr) (U) :
     f.tgt.perp (f.map U) = f.back.comap (f.src.perp U) :=
-  (BackAPI.laws C).toLaws.perp_map f U
+  C.backKit_laws.toLaws.perp_map f U
 
 theorem Arr.orth_comap (f : C.Arr) (V) :
     f.tgt.orth (f.back.comap V) = f.map (f.src.orth V) :=
-  (BackAPI.laws C).toLaws.orth_comap f V
+  C.backKit_laws.toLaws.orth_comap f V
 
 theorem Arr.perp_im (f : C.Arr) : f.tgt.perp f.im = f.back.ker :=
-  (BackAPI.laws C).toLaws.perp_im f
+  C.backKit_laws.toLaws.perp_im f
 
 theorem Arr.perp_ker (f : C.Arr) : f.src.perp f.ker = f.back.im :=
-  (BackAPI.laws C).toLaws.perp_ker f
+  C.backKit_laws.toLaws.perp_ker f
 
 theorem Arr.orth_im (f : C.Arr) : f.src.orth f.back.im = f.ker :=
-  (BackAPI.laws C).toLaws.orth_im f
+  C.backKit_laws.toLaws.orth_im f
 
 theorem Arr.orth_ker (f : C.Arr) : f.tgt.orth f.back.ker = f.im :=
-  (BackAPI.laws C).toLaws.orth_ker f
+  C.backKit_laws.toLaws.orth_ker f
 
 @[simp] theorem Arr.mono_back (f : C.Arr) : f.back.Mono ↔ f.Epi :=
-  (BackAPI.laws C).toLaws.mono_back f
+  C.backKit_laws.toLaws.mono_back f
 
 @[simp] theorem Arr.epi_back (f : C.Arr) : f.back.Epi ↔ f.Mono :=
-  (BackAPI.laws C).toLaws.epi_back f
+  C.backKit_laws.toLaws.epi_back f
 
 @[simp] theorem Arr.exact_back (f g : C.Arr) : Exact g.back f.back ↔ Exact f g :=
-  (BackAPI.laws C).toLaws.exact_back f g
+  C.backKit_laws.toLaws.exact_back f g
 
 @[simp] theorem Ob.back_zero_arr (X Y : C.Ob) :
     (X.zero Y).back = Y.back.zero X.back :=
-  (BackAPI.laws C).toLaws.back_zero_arr X Y
+  C.backKit_laws.toLaws.back_zero_arr X Y
 
 theorem Arr.back_comp (g f : C.Arr) : (g ⊚ f).back = f.back ⊚ g.back :=
-  (BackAPI.laws C).toLaws.back_comp g f
+  C.backKit_laws.toLaws.back_comp g f
 
 namespace Arr
 
@@ -149,7 +147,6 @@ namespace Arr
   ⟨fun e => ⟨(exact_back ..).mp e.toExact, (epi_back _).mp e.epi, (mono_back _).mp e.mono⟩,
    fun e => ⟨(exact_back ..).mpr e.toExact, (mono_back _).mpr e.epi, (epi_back _).mpr e.mono⟩⟩
 
-omit [BackAPI] in
 private theorem add_unpaired {f g : C.Arr} (h : ¬ f.Par g) : f + g = f := by
   have e : f.tgt.id ⊚ g ⊚ f.src.id = f.src.zero f.tgt := by
     by_cases s : g.src = f.src

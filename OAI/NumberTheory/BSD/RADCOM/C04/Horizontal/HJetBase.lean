@@ -18,11 +18,13 @@ Factorization on diagonal widths.
 
 public section
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Coh.HJetProof
+namespace OAI.NumberTheory.BSD.RADCOM.Coh
 
 open HMat Sheet Arr Ob Cut
 
 variable {s t : Finset ℕ} {A B : HMat ℕ} {i : ℕ} {q r : ℚ}
+
+namespace HJetProof
 
 lemma splitAxis (ha : A.DP s) (hi : i ∈ s) :
     ∃ (q : ℚ) (B : HMat ℕ), 0 < q ∧ B.DP (s.erase i) ∧
@@ -63,6 +65,10 @@ lemma subSteps {d : ℕ → ℚ} (ha : A.DP s) (h : t ⊆ s)
     rw [diagonal_sub, diag_off (by rintro rfl; contradiction), sub_zero]
     exact hd j (Finset.mem_insert_of_mem hj)
 
+end HJetProof
+
+open HJetProof
+
 variable (W : Coh) [W.Coords] (E : Curve)
 
 lemma horiz_factor (ha : A.DP s) (hi : i ∈ s) :
@@ -72,15 +78,15 @@ lemma horiz_factor (ha : A.DP s) (hi : i ∈ s) :
   rw [W.horiz_add E (axis i hq).toPD hB.toPD (by simp),
     W.horiz_axis E _ hq, e, Rat.cast_smul_eq_qsmul, add_sub_cancel_left]
 
-lemma apart (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
+private lemma apart (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
     (W.η.ob (W.horiz E A)).Apart (W.η.ob (W.horiz E B)) := by
   apply W.η.apart_obT
   apply (W.colors_horiz E ha).apart (W.colors_horiz E hb)
   exact Set.disjoint_image_of_injective Nat.cast_injective (Finset.disjoint_coe.mpr h)
 
-variable (a : Color)
+variable {a : Color}
 
-lemma hjet_axis (i : ℕ) (q : ℚ) (P b) :
+lemma hjet_axis (P b) :
     W.hjet E a (q • diagId {i}) i P b = W.jet (a.curve E) i q P b := by
   rw [hjet, diag_axis, Rat.cast_smul_eq_qsmul, sub_self, W.horiz_zero,
     W.η.ob_one, full_one, mul_one]
@@ -95,8 +101,6 @@ lemma hjet_add_left (ha : A.DP s) (hb : B.DP t) (h : Disjoint s t)
     W.η.ob_mulT, full_mul, ← mul_assoc]
   rfl
 
-variable [JetLaw]
-
 lemma reg_hjet (ha : A.DP s) (hi : i ∈ s) (P b) :
     W.Reg (W.horiz E A) (W.hjet E a A i P b) := by
   rw [hjet, horiz_factor W E ha hi]
@@ -104,17 +108,17 @@ lemma reg_hjet (ha : A.DP s) (hi : i ∈ s) (P b) :
 
 lemma hjet_le (ha : A.DP s) (hi : i ∈ s) (P b) :
     W.hjet E a A i P b ≤ (W.η.ob (W.horiz E A)).full :=
-  (reg_hjet W E a ha hi P b).le
+  (reg_hjet W E ha hi P b).le
 
 lemma hjet_add_right (ha : A.DP s) (hb : B.DP t) (h : Disjoint s t)
     (hi : i ∈ t) (P b) :
     W.hjet E a (A+B) i P b =
       (W.η.ob (W.horiz E A)).full * W.hjet E a B i P b := by
-  rw [add_comm, hjet_add_left W E a hb ha h.symm hi]
-  exact (apart W E hb.toPD ha.toPD h.symm).commute_cut (hjet_le W E a hb hi P b) le_rfl
+  rw [add_comm, hjet_add_left W E hb ha h.symm hi]
+  exact (apart W E hb.toPD ha.toPD h.symm).commute_cut (hjet_le W E hb hi P b) le_rfl
 
 variable {W} in
-lemma cut_hjet {V : Coh} [V.Coords] (F : W.Map V) [F.Coords]
+lemma Map.cut_hjet {V : Coh} [V.Coords] (F : W.Map V) [F.Coords]
     (ha : A.DP s) (hi : i ∈ s) (P b) :
     F.g.cut (W.hjet E a A i P b) = V.hjet E a A i P b := by
   rw [hjet, F.g.cut_mul, F.map_jet, F.g.cut_fullT, ← F.eta_ob, F.ob_horiz E (ha.erase hi).toPD]
@@ -129,7 +133,7 @@ lemma fan_hjet (ha : A.DP s) (hi : i ∈ s) :
 lemma fam_hjet (ha : A.DP s) (ht : t ⊆ s) :
     IsFanFam ⊥ (W.η.ob (W.horiz E A)).full t A.diagonal (W.hjet E a A) where
   le := bot_le
-  fan hi := fan_hjet W E a ha (ht hi)
+  fan hi := fan_hjet W E ha (ht hi)
   stable := by
     intro i j hi hj ne g d
     obtain ⟨q,B,hq,hB,e,rfl⟩ := splitAxis ha (ht hi)
@@ -138,19 +142,18 @@ lemma fam_hjet (ha : A.DP s) (ht : t ⊆ s) :
     have h2 : j ∈ s.erase i := Finset.mem_erase.mpr ⟨ne.symm,ht hj⟩
     have hd : Disjoint ({i} : Finset ℕ) (s.erase i) := by simp
     rw [W.horiz_add E hx.toPD hB.toPD hd, e, ← diag_axis i q,
-      hjet_add_right W E a hx hB hd h2]
-    exact (fan_hjet W E a hx h1).stable_cylinder_right
+      hjet_add_right W E hx hB hd h2]
+    exact (fan_hjet W E hx h1).stable_cylinder_right
       (W.scaleOn_right _ _).toLatMapOn
-      (fun _ _ => (hjet_add_left W E a hx hB hd h1 ..).symm)
-      (hjet_le W E a hB h2 g d)
+      (fun _ _ => (hjet_add_left W E hx hB hd h1 ..).symm)
+      (hjet_le W E hB h2 g d)
 
 lemma fam_hdy (ha : A.DP s) (ht : t ⊆ s) :
     IsFanFam ⊥ (W.η.ob (W.horiz E A)).full t A.diagonal (W.hdy E a A) :=
-  (fam_hjet W E a ha ht).comp (fun _ => Subtype.val) (fun _ _ => Subtype.val_injective)
+  (fam_hjet W E ha ht).comp (fun _ => Subtype.val) (fun _ _ => Subtype.val_injective)
 
 variable {p : Nat.Primes} {h : ℝ}
 
-omit [JetLaw] in
 private lemma good_curve (hp : E.Good p) : (a.curve E).Good p := by
   cases a
   · exact hp
@@ -166,7 +169,7 @@ lemma fan_hdyAt (hp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (hi : i ∈ s) :
   have jet := fun (g : (a.curve E).Point KB) => W.reg_jet (a.curve E) i (A.diagonal i) g
   have n := (W.neutral_horiz E (ha.erase hi).toPD).bundle
   rw [horiz_factor W E ha hi]
-  refine (W.fan_spec_jet (a.curve E) i (good_curve E a hp) hh (ha.pos hi)).map
+  refine (W.fan_spec_jet (a.curve E) i (good_curve E hp) hh (ha.pos hi)).map
     ((W.place p).scaleOn_right hh (jet 0 0).bundle n).toLatMapOn ?_
   intro g d
   rw [hdyAt, hjetAt, hjet, horiz_factor W E ha hi]
@@ -176,8 +179,8 @@ lemma fam_hdyAt (hp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (ht : t ⊆ s) :
     IsFanFam ⊥ ((W.place p).red h (W.horiz E A)).full t A.diagonal (W.hdyAt E a p h A) :=
   (monoScaleOn_spec p hh (W.neutral_horiz E ha.toPD).bundle).isFanFam
     (.ofLen bot_le) (((W.place p).tor_red hh _).strict.isStrictOn bot_le)
-    (fam_hdy W E a ha ht)
-    (fun _ hi => fan_hdyAt W E a hp hh ha (ht hi)) (fun _ _ _ _ => rfl)
+    (fam_hdy W E ha ht)
+    (fun _ hi => fan_hdyAt W E hp hh ha (ht hi)) (fun _ _ _ _ => rfl)
 
 lemma spec_hjet_rect (hp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (ht : t ⊆ s)
     (g : ℕ → (a.curve E).Point KB) (d : ℕ → ℝ) (hg : ∀ i ∈ t, g i ∈ (a.curve E).dyadic) :
@@ -186,8 +189,8 @@ lemma spec_hjet_rect (hp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (ht : t ⊆ s)
   let f (i) : (a.curve E).dyadic := if hi : i ∈ t then ⟨g i, hg i hi⟩ else 0
   have he (i) (hi : i ∈ t) : (f i : (a.curve E).Point KB) = g i := by simp [f,hi]
   have m := monoScaleOn_spec p hh (W.neutral_horiz E ha.toPD).bundle
-  have h1 := fam_hdy W E a ha ht
-  have h2 := fam_hdyAt W E a hp hh ha ht
+  have h1 := fam_hdy W E (a := a) ha ht
+  have h2 := fam_hdyAt W E (a := a) hp hh ha ht
   have r := m.map_packetRect (.ofLen bot_le)
     (((W.place p).tor_red hh _).strict.isStrictOn bot_le)
     h1 (fun _ hi => h2.fan hi) (fun _ _ _ _ => rfl)
@@ -199,4 +202,4 @@ lemma spec_hjet_rect (hp : E.Good p) (hh : 0 ≤ h) (ha : A.DP s) (ht : t ⊆ s)
   · intro i hi
     rw [hdyAt, he _ hi]
 
-end OAI.NumberTheory.BSD.RADCOM.Coh.HJetProof
+end OAI.NumberTheory.BSD.RADCOM.Coh

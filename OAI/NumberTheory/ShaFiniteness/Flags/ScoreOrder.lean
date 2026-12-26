@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
-public import OAI.NumberTheory.ShaFiniteness.Flags.Calculus
+public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 
 /-!
 ## Order comparisons by a joint score law

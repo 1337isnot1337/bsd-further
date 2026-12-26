@@ -38,7 +38,7 @@ lemma grid_hi (p : ℕ) : (grid p).hi = 20 := by
   field_simp
   ring
 
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X] {g : Levels} {x y : X} {δ : ℝ}
+variable {X : Type*} [Flags X] {g : Levels} {x y : X} {δ : ℝ}
 
 private lemma pair_exp (step : ∀ i, g.jump i = δ)
     (hx : g.Supports x) (hy : g.Supports y) :

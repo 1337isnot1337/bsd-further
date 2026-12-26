@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame.Family
@@ -63,7 +64,7 @@ theorem initial (bright : S.Bright q P x 1e-18) (calm : S.Calm q 1e-23 x) :
   shines hd _ hc _ a w hw := bright.shines hd hc a w hw
   guard := ⟨_, by norm_num, calm⟩
 
-variable (S) {α : Type} [BackAPI] [W.Strict]
+variable (S) {α : Type} [W.Strict]
 
 theorem shift_grow (B : W.C.Ob) (a : S.book.Enc α) (f : α → G) :
     (S.grow B).shift a f = S.shift a f * (W.H B).id := by

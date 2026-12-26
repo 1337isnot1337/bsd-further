@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.BankTask
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
@@ -388,7 +388,7 @@ variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
 include h
 
 
-theorem diag_cheap [PacketRF.Pricing]
+theorem diag_cheap
     {A : HMat ℕ} (ha : A.DP (Y d)) {k} (hk : k ∈ Y d) (g : T.E.dyadic) (b : ℝ) :
     Cheap (fun B r =>
       D.qdeg ((Vertical.base v o A).S B r) ((model h).axes A k B r g b)) := by
@@ -412,7 +412,7 @@ theorem diag_cheap [PacketRF.Pricing]
   exact pr
 
 
-theorem anchor_packets [JetLaw] {w : ℚ} (hw : 0 < w) :
+theorem anchor_packets {w : ℚ} (hw : 0 < w) :
     ((model h).rf (anchor d w)).IsRFPacketFam P (Y d) (fun _ => (w : ℝ))
       ((model h).axes (anchor d w)) := by
   have p := ancDP (d := d) hw
@@ -448,7 +448,7 @@ variable {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ)
 
 include hw fi
 
-theorem cheap [Pen.Steps] [T.Laws] [PacketRF.Pricing]
+theorem cheap [Pen.Steps] [T.Laws]
     {k} (hk : k ∈ Y d) (g b)
     (cuts : ∀ B r, (V.pen B r).gen.LexCut (Z B r) ∧ (V.pen B r).RegCut (Z B r) ∧
       ∀ (A : HMat ℕ), A.DP (Y d) → Z B r A = (model h).axes A k B r g b) :
@@ -472,7 +472,6 @@ end
 
 
 theorem opens [Pen.Steps] [Match.Service] [T.Laws]
-    [PacketRF.Pricing] [JetLaw]
     (ext : Through h) {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ) :
     ∃ b, Opened (model h) b w t V := by
   classical
@@ -569,7 +568,7 @@ variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
 include h
 
 theorem through [T.Laws] [T.Levels] [Pen.Laws]
-    [PacketRF.Pricing] [VMark.VerticalTheory] [D.TorComplete] :
+    [VMark.VerticalTheory] [D.TorComplete] :
     Through h := by
   intro B r k g b hk
   let F := s.vertical B r
@@ -625,7 +624,6 @@ end
 
 public theorem openBank
     [Pen.Laws]
-    [JetLaw] [PacketRF.Pricing]
     [VMark.VerticalTheory] [Match.Service] :
     OpenBank where
   exists_opened := by

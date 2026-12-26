@@ -22,12 +22,8 @@ open scoped BigOperators
 variable {W : Coh} [W.Here] {R : Type} {rel : Setoid R}
 variable {A B : W.C.Ob} {x y : R → W.G.Back.NFlag}
 
-section
-
 theorem shift (t) (u : Offer rel A x) : Offer rel A (fun r => (x r).shift t) :=
   ⟨u.register, fun r => (u.test r).shift t, fun h => by rw [u.invariant h]⟩
-
-variable [BackAPI]
 
 theorem scale (a : ℝ) (u : Offer rel A x) : Offer rel A (fun r => a • x r) :=
   ⟨u.register, fun r => (u.test r).smul a, fun h => by rw [u.invariant h]⟩
@@ -45,8 +41,6 @@ theorem act (u : Offer rel A x) (b : W.Register B) {f : W.C.Back.Arr}
     (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) :
     Offer rel B (fun r => (W.Harr f).act (x r)) :=
   ⟨b, fun r => (u.test r).act hf i b.neutral, fun h => by rw [u.invariant h]⟩
-
-end
 
 section
 variable (Z : Ridge W R) [Fintype R]
@@ -71,7 +65,7 @@ theorem cyl_score_scaled {a : ℝ} (ha : 0 < a) (x : R → W.G.Back.NFlag) (B : 
   refine Finset.sup_congr rfl fun j _ => ?_
   rw [NFlag.cut_smul _ ha, NFlag.cut_rr, NFlag.cut_smul _ ha, mul_assoc]
 
-variable [BackAPI] {Z} {D : Drum W}
+variable {Z} {D : Drum W}
 
 theorem sends (z : Z.Good D rel) {a : ℝ} (ha : 0 < a) (u : Offer rel A x) {f : W.C.Back.Arr}
     (hf : f :ₒ A.back ⟶ B.back)
@@ -103,7 +97,7 @@ def table (D : Drum W) (Z : Ridge W R) (d a : ℝ) : Price W R where
 variable {D : Drum W} {Z : Ridge W R} {d a : ℝ}
 
 omit [W.Here] in
-theorem rank [BackAPI] (b : W.Register B) : 0 < (W.H B).rk :=
+theorem rank (b : W.Register B) : 0 < (W.H B).rk :=
   by rw [W.rk_H]; exact b.pos
 
 theorem host : (eval D Z d a A x).host = W.H (D.T d * A) := rfl
@@ -120,11 +114,11 @@ structure Fair (D : Drum W) (Z : Ridge W R) (rel : Setoid R) (d a : ℝ) : Prop 
   a : 0 < a
 
 namespace Fair
-variable [BackAPI] [BackLocal] [DrumAPI] [TapeComparison]
+variable [TapeComparison]
 variable (g : Fair D Z rel d a)
 include g
 
-omit [BackAPI] [BackLocal] [DrumAPI] [TapeComparison] in
+omit [TapeComparison] in
 theorem reg : W.Register (D.T d) := g.drum.register g.d
 
 omit [TapeComparison] in
@@ -197,7 +191,7 @@ theorem cylinder (u : Offer rel A x) (b : W.Register B) :
       NFlag.cut_rr, NFlag.cut_rr, cut g.a]
 
 /- Use a nonempty level as a subregister. -/
-omit g [Fintype R] [BackLocal] [DrumAPI] [TapeComparison] in
+omit g [Fintype R] [TapeComparison] in
 private theorem subregister {Y} (y : W.Free B Y) (ne : Y ≠ ⊥) :
     ∃ C, W.Register C ∧ ∃ f, f :ₒ C.back ⟶ B.back ∧ (W.Harr f).map (W.H C).full = Y := by
   refine ⟨W.bpre B Y, ⟨y.neutral_bpre, ?_⟩, _, W.binc_on B Y, ?_⟩

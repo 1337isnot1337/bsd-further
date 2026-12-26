@@ -135,7 +135,7 @@ theorem cut_unroll (hw : Day w) (t : ℝ)
     : cut (unroll C w) t = if t ≤ 0 then ⊤ else (cut w t).val := by
   obtain ⟨b, hb, h⟩ := hw.bound
   rw [unroll, cut_assemble]
-  refine isFil_bounded (X := F L) _ ?_ ?_ 0 b (fun _ hs => ite_eq_left hs) ?_
+  refine isFil_bounded _ ?_ ?_ 0 b (fun _ hs => ite_eq_left hs) ?_
   · intro s t hst
     dsimp only
     by_cases hs : s ≤ 0

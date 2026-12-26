@@ -147,13 +147,10 @@ theorem test_anti : Antitone k.test := Ob.horizontalTest_antitone ..
 theorem X_anti : Antitone k.X := fun _ _ le =>
   meets_mono le_rfl fun _ => Ob.cross_mono _ _ le_rfl (k.test_anti (sub_le_sub_right le _))
 
-section
-variable [Coh.HJetAPI]
-
 theorem test_nonpos {t} (ht : t ≤ 0) : k.test t = k.Hg.full := by
   obtain ⟨i, hi⟩ := k.p.nonempty
   exact Ob.horizontalTest_nonpos _ ht ⟨_, k.p.bij.mapsTo hi⟩
-    (fun _ hj => ((W.fam_hdy E k.p.horiz (Finset.Subset.refl _) k.p.axes).fan hj).zero)
+    (fun _ hj => ((W.fam_hdy E k.p.horiz (Finset.Subset.refl _) (a := .E)).fan hj).zero)
     (fun _ ha => k.ub ha)
 
 theorem X_nonpos {t} (ht : t ≤ 0) : k.X t = (k.Vg' * k.Hg).full := by
@@ -167,8 +164,6 @@ theorem test_fee {t} (ht : t ≤ k.T) : W.Fee k.H (k.test t) (k.F * W.r k.H) := 
   rw [k.test_nonpos h, ← k.etaH]
   exact fee_full k.neutralH.bundle (mul_nonneg k.nn (W.r_nonneg _))
 
-end
-
 /-- Frequency-height scale. -/
 def R := k.B.nuLo * k.B.h / k.B.ell
 
@@ -177,7 +172,7 @@ theorem R_nn : 0 ≤ k.R := div_nonneg (mul_nonneg (Real.exp_pos _).le k.B.h_non
 def J := (k.K + 2) * k.R + k.F
 
 theorem X_fee
-    [Coh.HJetAPI] {t} (ht : t ≤ k.T)
+    {t} (ht : t ≤ k.T)
     : W.Fee (k.V' * k.H) (k.X t) (k.J * W.r (k.V' * k.H)) := by
   rw [X, J, ← k.etaV', ← k.etaH]
   refine stair k.bundleV' k.neutralH.bundle k.pre_anti ?_

@@ -62,7 +62,6 @@ private lemma lim_indep {Ω : Type} {l : Filter Ω} [l.NeBot] {L : Ω → Type*}
 namespace Stage
 
 variable {E : Curve} {k : ℕ} {C D a w : ℝ} {c : C04.FA.Color E k}
-variable [GeometryAPI]
 variable (G : Stage C D a c w) (R : Rig a) (hw : R.outer.mass ≤ w)
 include hw
 
@@ -81,7 +80,6 @@ lemma sail_inside (P : Label E k) :
     · exact .inr hle
     · exact .inl (R.hit_outside hle hit)
 
-omit [GeometryAPI] in
 lemma brim_restrict (P : Label E k) :
     G.run (brim R.outer P R.d) ⊓ G.run (bare R.B) = G.run (brim R.B P R.d) := by
   rw [run, run, ← G.X.cone.lim_inf]

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Seed
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Rank
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.UL
 
@@ -22,7 +22,7 @@ open Eul
 namespace Gear.Seed
 variable
   {T : Tower} {C : Sheet} {r : Recipe} [T.Laws] [Laws] [C.Tensor] [C.Linear KB] [C.Ab] [C.Length]
-  [C.Rectangle] [C.Biexact] [C.Compatible KB] [C.ProductLength] [GramTheory]
+  [C.Rectangle] [C.Biexact] [C.Compatible KB] [C.ProductLength]
   {g : Gear T C r} {D} {F H : Pen T C} (h : g.Seed D F H) (hp : H = F.prod g.test)
 include h hp
 

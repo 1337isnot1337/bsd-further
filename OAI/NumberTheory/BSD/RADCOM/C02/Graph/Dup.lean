@@ -20,7 +20,7 @@ variable
   {P : Type} {ν : P → ℝ} {K : Type} [Field K]
   {v : P → K → ℝ} {active : P → Prop} {S : Stage ν} {r : ℝ}
 
-theorem Has.reset [ResetAPI] (h : Has K v active S) : Has K v active S.reset := by
+theorem Has.reset (h : Has K v active S) : Has K v active S.reset := by
   intro r hr
   obtain ⟨w⟩ := h r hr
   exact ⟨⟨w.A, { w.general with bound := fun c => (S.reset_le _).trans (w.bound c) }⟩⟩

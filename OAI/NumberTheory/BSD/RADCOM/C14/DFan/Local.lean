@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.DFan.Sheet
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -56,9 +57,8 @@ theorem IsDFan.map_iso (hp : IsDFan X.full a P) (hq : IsDFan Y.full a Q)
   exact hi.epi.map_comap (by rw [hf.tgt]; apply hq.le)
 end
 
-variable {W : Coh} [W.Strict] [BackAPI] [BackLocal] {v : W.Place} {A : W.C.Ob} {h : ℝ}
+variable {W : Coh} [W.Strict] {v : W.Place} {A : W.C.Ob} {h : ℝ}
 
-omit [BackAPI] in
 theorem Coh.Place.strictOn_bred (v : W.Place) (hh : 0 ≤ h) (A : W.C.Ob) :
     IsStrictOn ⊥ (v.bred h A).full W.bmass := by
   have hs : StrictMonoOn W.bmass (Set.Icc ⊥ (v.bred h A).full) :=

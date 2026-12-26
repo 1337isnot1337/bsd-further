@@ -70,8 +70,6 @@ private theorem expansion
   rw [hf.dom, hg.dom, Set.inter_self] at heq
   exact ⟨_, hom₂, fun hu hv => heq hu ⟨hv, hv⟩⟩
 
-variable [GramTheory]
-
 theorem rate
     {P : C.Ob → Prop} {μ : C.Ob → ℝ} (hy : Y.Tuned J P μ)
     {F : Pen T C} (hf : F.Sound P)
@@ -114,15 +112,13 @@ end RankVar
 
 namespace Braid
 
-variable [EvalFlatTheory]
-
 private theorem scaler {W : Coh} [W.Strict] {v : W.Place} {d : ℝ} {X} (hx : v.Flat d X) (ω : v.Ev)
     : Pen.Scaler (v.Killed d) ω.len.obj X (ω.len.obj X / d) where
   closed h := h.mul_left _
   scale h := by rw [hx.len_mul h, div_mul_eq_mul_div]
   ses h _ h' _ := ⟨h.toExact.id_mul_of_epi h.epi _, hx.mono_id_mul h.mono h', h.epi.id_mul _⟩
 
-theorem Setup.Valid.run [GramTheory] [Pen.Laws] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+theorem Setup.Valid.run [Pen.Laws] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P] {Γ : Setup T W P}
     (hv : Γ.Valid) : Γ.Run := by
   have hy := hv.good.tuned_eval Γ.ω

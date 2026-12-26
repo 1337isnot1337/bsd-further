@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Lodge.Blind
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Reward
@@ -40,7 +41,7 @@ structure Bonus (v : W.Place) (A : W.C.Ob) (x : W.G.Back.NFlag) (b : ℝ) : Prop
   fixed (t) : L.Fixed A (x.cut t)
   pos : 0 < b
 
-variable [W.TensorCompat] [W.Strict] [BackAPI]
+variable [W.TensorCompat] [W.Strict]
 variable {L} {v : W.Place} {A : W.C.Ob}
 variable {x y : W.G.Back.NFlag} {b : ℝ}
 
@@ -233,7 +234,7 @@ private theorem Good.step_at (l : L.Good v) (hy : W.StepF (A * L.pkt * L.sep) y)
   rw [← Harr_move]
   exact hy.aut (l.move_on ..) (l.move_iso ..)
 
-theorem Bonus.price [BackLocal] (s : L.Bonus v A x b) (n : v.Normal)
+theorem Bonus.price (s : L.Bonus v A x b) (n : v.Normal)
     {T : ℝ} (ht : 0 < T) (k : ℝ) :
     b * L.due v T A (b⁻¹ • x.shift k) ≤
       v.liftPriceF T (A * L.U) (L.bonus A x b) + b * W.fee T L.sep L.X := by

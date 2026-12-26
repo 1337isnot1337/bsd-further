@@ -157,7 +157,7 @@ lemma clear (hj : j ≤ t.l) : b.Clear t.N k (t.shape j) (t.w j) (t.cut j) := by
 
 end
 
-variable [M.Action] [BackAPI] [BackLocal]
+variable [M.Action]
 
 section
 variable [M.Alignment] [M.Transfer]
@@ -278,7 +278,7 @@ lemma impossible [M.Energy] : False := by
 
 end Trial
 
-variable [M.Action] [BackAPI] [BackLocal]
+variable [M.Action]
   [M.Laws] [M.Alignment] [M.Transfer] [M.Energy]
 
 lemma locate (r : 0 < R) {ρ} (pos : 0 < ρ)

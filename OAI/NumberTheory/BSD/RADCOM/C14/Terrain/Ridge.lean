@@ -95,8 +95,6 @@ theorem grid
   rw [E.card_grid, Nat.cast_pow] at d
   exact d
 
-variable [BackAPI] [DrumAPI]
-
 theorem calm (m r s) : P.D.Calm ((ridge P w m).tier r s) :=
   Finset.sup_induction h.drum.calm_bot
     (fun _ hx _ hy => hx.sup h.drum hy)
@@ -109,7 +107,6 @@ theorem stitched (m r s) : P.D.Stitched ((ridge P w m).tier r s) ((ridge P w m).
     exact Finset.sup_mono_fun fun _ _ => (h.stitched_rect ..).up hab u
   len := len_tier h m r s
 
-omit [DrumAPI] in
 theorem clear {A B : Box} (hab : A ≤ B) (u g)
     : Mosaic.Clear (W.H (P.D.S B u)).full (P.pkt B u) g w (P.D.up A B u).im := by
   have hok : (P.D.up A B u).im ≤ (W.H (P.D.S B u)).full := by
@@ -135,7 +132,7 @@ theorem tight (m r s) : P.D.Tight ((ridge P w m).tier r s) := by
   rw [← Arr.map_comap]
   exact congrArg _ (h.tight_rect _ _ hab u)
 
-variable [BackLocal] {pr : Nat.Primes} {d : ℝ}
+variable {pr : Nat.Primes} {d : ℝ}
 
 theorem bar_tier (hp : pr ∈ P.D.primes) (hd : 0 ≤ d) (m r s B u)
     : P.D.bar pr d B u ((ridge P w m).tier r s B u)
@@ -207,7 +204,7 @@ theorem good (hm : 0 < m) : (ridge P w m).Good P.D (orbitRel p (E.grid p.D)) whe
 
 end Build
 
-public theorem shale [BackAPI] [DrumAPI] [BackLocal] {W : Coh} [W.Zonal] {p : Param}
+public theorem shale {W : Coh} [W.Zonal] {p : Param}
     {E : Curve} {w : ℝ} (P : Packets W p.d E) (h : P.Good w) :
     Cliff P.vert (orbitRel p (E.grid p.D)) (E.stageSites p) P.D.p w where
   toGood := h.vert
