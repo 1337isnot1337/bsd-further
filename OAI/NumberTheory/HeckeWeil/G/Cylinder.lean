@@ -16,7 +16,7 @@ variable {F : Frame} {W : Web F} [Lat W] {A B : F} [AllTight W]
 /-- Displacement from the origin is the case of two zero starting points. -/
 lemma displ_ten [TrivialCenter W] (x : W A) (y : W B) :
     displ 0 (x ⊗ᵍ y) = (displ 0 x).conv (displ 0 y) := by
-  letI := productDisplAPI.{1}
+  let := productDisplAPI.{1}
   rw [← ten_zero, displ_ten_pair]
 
 variable [Conic W]

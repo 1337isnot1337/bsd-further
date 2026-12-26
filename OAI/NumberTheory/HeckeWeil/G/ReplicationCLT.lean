@@ -42,7 +42,7 @@ variable [DisplAPI.{1}]
 
 lemma charFun_powPt (x : W A) (n : ℕ) (t : ℝ) :
     charFun (displ 0 (powPt x n)) t = charFun (displ 0 x) t ^ n := by
-  letI := productDisplAPI.{1}
+  let := productDisplAPI.{1}
   simpa only [zero_powPt] using charFun_pair_pow 0 x n t
 
 variable [StrikeAPI]
