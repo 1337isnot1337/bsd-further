@@ -91,14 +91,15 @@ lemma uniform_iff_mass {f : A → α} :
 lemma Uniform.mass_eq {f : A → α} (h : Uniform f) (i : α) :
     mass f i = (Nat.card α : ℝ)⁻¹ := uniform_iff_mass.mp h i
 
-lemma Uniform.prod [Finite B] [Nonempty B] [Finite β] {f : A → α} {g : B → β}
-    (hf : Uniform f) (hg : Uniform g) :
-    Uniform (fun x : A × B => (f x.1, g x.2)) := by
-  rw [uniform_iff_mass]
-  intro i
-  rw [mass_prod, hf.mass_eq, hg.mass_eq, Nat.card_prod, Nat.cast_mul, mul_inv]
-
 end
+
+lemma Uniform.prod {f : A → α} {g : B → β} (hf : Uniform f) (hg : Uniform g) :
+    Uniform (fun x : A × B => (f x.1, g x.2)) := by
+  rintro ⟨i, j⟩
+  simp only [Prod.mk.injEq, Nat.card_congr
+    (Equiv.subtypeProdEquivProd (p := fun a => f a = i) (q := fun b => g b = j)),
+    Nat.card_prod]
+  rw [mul_mul_mul_comm, hf, hg]
 
 lemma mass_id (A : Type*) (i : A) : mass (fun a : A => a) i = (Nat.card A : ℝ)⁻¹ := by
   simp [mass, prob]

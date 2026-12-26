@@ -23,33 +23,31 @@ variable {W : Coh} [W.Metric] {G : Type} [AddCommGroup G] {D : ℕ}
 namespace Seed
 open scoped BigOperators
 
-private lemma uniform_of_shift {A B : Type} [AddCommGroup B] (r : A → B)
-    (h : ∀ b, ∃ e : Equiv.Perm A, ∀ a, r (e a) = r a + b) : Uniform r := by
-  -- Shifting by -i identifies the fiber at i with the fiber at zero.
-  choose e he using h
-  exact uniform_of_fibers (B := {a // r a = 0}) fun i =>
-    (e (-i)).subtypeEquiv fun a => by rw [he, ← sub_eq_add_neg, sub_eq_zero]
-
-variable (s : Seed p q) {U : Type} [AddCommGroup U] [Finite U]
-  {n : ℕ} (l : Grid G n U)
-  (hn : n ∣ D) (hH : H q ∣ n)
+variable (s : Seed p q) {U : Type} [AddCommGroup U] {n : ℕ}
+  (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n)
 
 include hn hH in
-lemma usable_translate (g : G) : s.Usable (fun u => l.val u + g) := by
+private lemma usable_of_shift (f : α → G)
+    (h : ∀ u, ∃ e : Equiv.Perm α, ∀ a, f (e a) = f a + l.val u) : s.Usable f := by
   intro v
-  refine uniform_of_shift _ (fun b => ?_)
-  obtain ⟨a,ha⟩ := l.bin_shift (p.c v) hn hH b
-  refine ⟨Equiv.addRight a, fun u => ?_⟩
-  change s.label v (l.val (u+a) + g) = s.label v (l.val u + g) + b
-  rw [map_add, add_right_comm]
-  exact ha _
+  -- Lift a shift by -i to identify the fiber at i with the zero fiber.
+  refine uniform_of_fibers (B := {a // s.label v (f a) = 0}) fun i => ?_
+  obtain ⟨u, hu⟩ := l.bin_shift (p.c v) hn hH (-i)
+  obtain ⟨e, he⟩ := h u
+  exact e.subtypeEquiv fun a => by
+    simp only [Function.comp_apply, he, label, hu, ← sub_eq_add_neg, sub_eq_zero]
 
-variable [Finite α] [Nonempty α]
+include hn hH in
+lemma usable_translate (g : G) : s.Usable (fun u => l.val u + g) :=
+  s.usable_of_shift l hn hH _ fun u =>
+    ⟨Equiv.addRight u, fun a => by simp [add_right_comm]⟩
 
 include hn hH in
 lemma usable_joint (f : α → G) :
     s.Usable (fun x : α × U => l.val x.2 + f x.1) :=
-  fun v => uniform_of_right _ (fun a => s.usable_translate l hn hH (f a) v)
+  s.usable_of_shift l hn hH _ fun u =>
+    ⟨Equiv.prodCongr (Equiv.refl α) (Equiv.addRight u), fun a => by
+      simp [add_right_comm]⟩
 
 /-- Reading on external-digit and grid-variable product. -/
 def wave {d : ℕ} (z : α → Fin d → ℤ) (g : Fin d → G) (x : α × U) : G :=
@@ -60,6 +58,8 @@ variable {d : ℕ} (z : α → Fin d → ℤ)
 include hn hH in
 lemma usable_wave (g : Fin d → G) : s.Usable (wave l z g) :=
   s.usable_joint l hn hH (fun a => dot (z a) g)
+
+variable [Finite U] [Finite α] [Nonempty α]
 
 private lemma discrepancy (v : σ)
     {b : ℝ} (hb : 1 ≤ b) (hz : ∀ a i, |(z a i : ℝ)| ≤ b)

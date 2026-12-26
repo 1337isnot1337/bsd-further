@@ -183,8 +183,6 @@ private lemma rotate_second (l : Grid G n U) (j : PairD q ≃+ U) (x : Tri q) :
   congr 2
   simp [first,second,d]
 
-variable [Finite U]
-
 omit [BackAPI] in
 lemma usable_grid (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n) :
     s.Usable l.val := by simpa using s.usable_translate l hn hH 0
@@ -194,7 +192,7 @@ lemma usable_digit (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n) :
     s.Usable (fun x : Digit q × U => l.val x.2) := by
   simpa using s.usable_joint l hn hH (fun _ : Digit q => 0)
 
-lemma base (l : Grid G (B q) U) (e : K.Enc (Digit q × U))
+lemma base [Finite U] (l : Grid G (B q) U) (e : K.Enc (Digit q × U))
     (hn : B q ∣ D) (v : σ) :
     ∃ t, B q • t = 0 ∧ 2e-17 ≤ s.gap l e t := by
   obtain ⟨j',-⟩ := (torGrid (B q)).equiv_exists ((p.c v).comp l hn)
