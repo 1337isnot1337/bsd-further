@@ -107,7 +107,7 @@ theorem render_cell (r : R N) (e : Index)
     ring
   · rfl
 
-variable [NeZero N] [Lantern]
+variable [NeZero N]
 
 theorem cell_qm {r : R N} (h : ∀ i, r i ≠ 0) (e : Index)
     : render (cell r e) ∈ qm (N ^ 2) (Finsupp.degree e + 2) := by

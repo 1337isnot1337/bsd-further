@@ -85,7 +85,7 @@ lemma embark (s : Sounding b tr heard)
   · exact ⟨v.Z,v.source_end,vis,v.five hp⟩
 
 theorem navigate
-    [Gal.Loom] [Iw.Gear] (s : Sounding b tr heard) (vis : Visible tr (Harbor H v.L v.sourceU) v.Z)
+    (s : Sounding b tr heard) (vis : Visible tr (Harbor H v.L v.sourceU) v.Z)
     : Sun (reel p H) tr (Harbor H v.L v.targetU) v.Y := by
   obtain ⟨W, e, d, t⟩ := v.embark s vis
   exact sun_of_spring v.zone (s.spring v.shore) e d v.target_end v.target.solid v.good
@@ -93,7 +93,7 @@ theorem navigate
 
 /-- Reformat output at an away principal level. -/
 theorem sunshine
-    [Gal.Loom] [Iw.Gear] (s : Sounding b tr heard) (vis : Visible tr (Harbor H v.L v.sourceU) v.Z)
+    (s : Sounding b tr heard) (vis : Visible tr (Harbor H v.L v.sourceU) v.Z)
     : ∃ M : ℕ,
       M ≠ 0
         ∧ ∃ C : ℕ, ∀ m : ℕ, ∃ x : H,

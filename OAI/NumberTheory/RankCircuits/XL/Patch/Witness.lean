@@ -69,8 +69,6 @@ theorem actual_eigen {Y : Packet a} (hy : Y ∈ P.s) (he : P.y = actual S Y)
 theorem local_trace (q : S) (g) : tr (loc q.val g) x = unink ((P.y.here q).tr g) • x :=
   w.trace ((b q).traces_of_slice (P.slice_mem q) g) _ (fun _ => rfl)
 
-variable [Loom]
-
 /--
 The mixed trace test. Lift spin and back and global packet entries,
 while keeping exact local slice inertia.

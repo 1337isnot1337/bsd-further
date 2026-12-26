@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stretch
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Growth
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Probe
+public import OAI.NumberTheory.RankCircuits.XL.Quasi.Proof
 
 /-! From tile formulas to modularity, in two regimes. -/
 
@@ -25,7 +26,6 @@ theorem Atlas.roughHecke
 
 /-- Variable-depth torsion tile formulas. -/
 theorem Atlas.probed
-    [Lantern] [Criterion]
     (A : Atlas) (p : Nat.Primes)
     {B N C : ℕ} (hB : 2 ≤ B) (hg : ∀ q : Nat.Primes, B < q.val → A.good q) (hN : 0 < N)
     (hp : ∀ r : ℕ, 0 < r → Nonempty (Probe p (A.cut B) N r (C * r)))
@@ -35,13 +35,13 @@ theorem Atlas.probed
     refine ⟨2, by decide, N ^ 2, N, C + 2, by positivity, hN, fun r hr => ?_⟩
     obtain ⟨P⟩ := hp r hr
     exact P.approx (by rw [Nat.add_mul]; omega)
-  obtain ⟨M, hM, h⟩ := Criterion.modular (loud_nonarch p) (loud_p p) (A.roughHecke hB hg) ha
+  obtain ⟨M, hM, h⟩ := modular_of_approx (loud_nonarch p) (loud_p p) (A.roughHecke hB hg) ha
   obtain ⟨f, hf⟩ := mem_hol.mp h
   refine ⟨B, M, hM, f, fun z => ?_⟩
   simpa only [coeff_intSeries] using hf z
 
 /-- Fixed-resolution tile formulas. -/
-theorem tiles_modular [Lantern] (N : ℕ) (hN : 0 < N)
+theorem tiles_modular (N : ℕ) (hN : 0 < N)
     : ∃ M : ℕ,
       0 < M
         ∧ ∀ (w : X → ℂ),

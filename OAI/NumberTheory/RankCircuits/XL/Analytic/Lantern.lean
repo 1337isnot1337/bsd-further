@@ -21,17 +21,6 @@ def torchTerm (N : ℕ) (r s : ZMod N) (i j n : ℕ) (a : ℤ × ℤ) : ℂ :=
 def torch (N : ℕ) (r s : ZMod N) (i j : ℕ) : PowerSeries ℂ :=
   PowerSeries.mk fun n => ∑ᶠ a, torchTerm N r s i j n a
 
-/-- Analytic interface (proof obligation). -/
-class Lantern : Prop where
-  form (N : ℕ) [NeZero N] (r s : ZMod N) (hr : r ≠ 0) (hs : s ≠ 0) (i : ℕ)
-    : ∃ f : ModularForm (Gamma1 (N ^ 2)) ((i : ℤ) + 1), qExpansion 1 f = torch N r s i 0
-  seed (N : ℕ) [NeZero N]
-    : ∃ H : ZMod N → ModularForm (Gamma1 N) 1,
-      (∀ (a : ZMod N) (γ : SL(2, ℤ)),
-          γ ∈ Gamma0 N → ((H a : ℍ → ℂ) ∣[(1 : ℤ)] γ) = (H ((γ.1 0 0 : ZMod N) * a) : ℍ → ℂ))
-        ∧ ∀ (a : ZMod N) (n : ℕ), ∃ z : ℤ,
-          2 * ((qExpansion 1 (H a)).coeff n - if n = 0 then (a.val : ℂ) else 0) = (N : ℂ) * z
-
 variable (N : ℕ) (r s : ZMod N) (i j n : ℕ)
 
 lemma coeff_torch :
