@@ -11,7 +11,7 @@ public import OAI.NumberTheory.HeckeWeil.T.Cube.Spec
 
 The square estimates, the boundary coupons, and transaction
 finance give a short-selling contradiction if there's a discount.
-This proves the height obstruction on all finite sets of sites.
+This proves the height obstruction for any placement of sites.
 -/
 
 @[expose] public noncomputable section
@@ -212,9 +212,9 @@ private lemma grid_finance [Laws] (sale : Discount (H.pull s))
     obtain ⟨y, hy⟩ := lower h sale.live (q'.pull F) (off _)
     exact hy.trans (q'.le_pay (Set.mem_range_self y))
 
-/-- The fence on all finite arrangements from a square price. -/
+/-- The fence for any placement from a square price. -/
 theorem fence_square [Laws] (H : Price K Flat) (metric : H.d = dist)
-    (sq : Square H) [Finite S] [Nonempty S] (s : S → Flat) :
+    (sq : Square H) (s : S → Flat) :
     IsEmpty (Discount (H.pull s)) := by
   constructor
   intro sale
