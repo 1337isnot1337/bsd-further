@@ -180,101 +180,29 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 open Lean.Meta Qq Mathlib.Meta.Positivity
 
-@[positivity Band.ell _]
-meta def Band.ellPositivity : PositivityExt where
+/-- All these quantities are real. A box may have zero thickness, so only
+the five band quantities are strictly positive. -/
+@[positivity Band.ell _, Band.nuLo _, Band.nuHi _, Band.dNu _, Band.avgNu _,
+  Box.h _, Box.mass _, Box.vol _]
+meta def bandBoxPositivity : PositivityExt where
   eval {u α} _ pα? e :=
     match pα? with
     | none => pure .none
     | some _ => do
       match u, α, e with
-      | 0, ~q(ℝ), ~q(Band.ell $x) =>
+      | 0, ~q(ℝ), e =>
         assertInstancesCommute
-        pure (.positive q(Band.ell_pos $x))
-      | _, _, _ => throwError "not Band.ell"
-
-@[positivity Band.nuLo _]
-meta def Band.nuLoPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Band.nuLo $x) =>
-        assertInstancesCommute
-        pure (.positive q(Band.nuLo_pos $x))
-      | _, _, _ => throwError "not Band.nuLo"
-
-@[positivity Band.nuHi _]
-meta def Band.nuHiPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Band.nuHi $x) =>
-        assertInstancesCommute
-        pure (.positive q(Band.nuHi_pos $x))
-      | _, _, _ => throwError "not Band.nuHi"
-
-@[positivity Band.dNu _]
-meta def Band.dNuPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Band.dNu $x) =>
-        assertInstancesCommute
-        pure (.positive q(Band.dNu_pos $x))
-      | _, _, _ => throwError "not Band.dNu"
-
-@[positivity Band.avgNu _]
-meta def Band.avgNuPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Band.avgNu $x) =>
-        assertInstancesCommute
-        pure (.positive q(Band.avgNu_pos $x))
-      | _, _, _ => throwError "not Band.avgNu"
-
-@[positivity Box.h _]
-meta def Box.hPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Box.h $x) =>
-        assertInstancesCommute
-        pure (.nonnegative q(Box.h_nonneg $x))
-      | _, _, _ => throwError "not Box.h"
-
-@[positivity Box.mass _]
-meta def Box.massPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Box.mass $x) =>
-        assertInstancesCommute
-        pure (.nonnegative q(Box.mass_nonneg $x))
-      | _, _, _ => throwError "not Box.mass"
-
-@[positivity Box.vol _]
-meta def Box.volPositivity : PositivityExt where
-  eval {u α} _ pα? e :=
-    match pα? with
-    | none => pure .none
-    | some _ => do
-      match u, α, e with
-      | 0, ~q(ℝ), ~q(Box.vol $x) =>
-        assertInstancesCommute
-        pure (.nonnegative q(Box.vol_nonneg $x))
-      | _, _, _ => throwError "not Box.vol"
+        match e with
+        | ~q(Band.ell $x) => pure (.positive q(Band.ell_pos $x))
+        | ~q(Band.nuLo $x) => pure (.positive q(Band.nuLo_pos $x))
+        | ~q(Band.nuHi $x) => pure (.positive q(Band.nuHi_pos $x))
+        | ~q(Band.dNu $x) => pure (.positive q(Band.dNu_pos $x))
+        | ~q(Band.avgNu $x) => pure (.positive q(Band.avgNu_pos $x))
+        | ~q(Box.h $x) => pure (.nonnegative q(Box.h_nonneg $x))
+        | ~q(Box.mass $x) => pure (.nonnegative q(Box.mass_nonneg $x))
+        | ~q(Box.vol $x) => pure (.nonnegative q(Box.vol_nonneg $x))
+        | _ => pure .none
+      | _, _, _ => pure .none
 
 end OAI.NumberTheory.BSD.RADCOM
 end
