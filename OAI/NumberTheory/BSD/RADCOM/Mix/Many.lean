@@ -82,12 +82,10 @@ lemma Spread.sq_sum (hp : Spread p) :
 
 lemma Spread.rays_mark (hp : Spread p) (w) :
     (rays p c w).onSet (frames p).mark = w • HMat.diagId (frames p).mark := by
-  have k i : (p i).fr.OK ((p i).ray (c i)) := by
-    simpa using ((p i).ok_ray (c i) one_pos).ok
-  rw [rays, ← Finset.smul_sum, HMat.onSet_rat_smul, frames,
-    Frame.OK.mark_finset_sup (fun i _ => k i) (fun _ _ _ _ e => hp e)]
-  simp only [Post.mark_ray]
-  rw [hp.sq_sum]; rfl
+  rw [rays, ← Finset.smul_sum, HMat.onSet_rat_smul,
+    (frames_valid p).onSet_sum (fun i _ => fr_le_frames p i)
+      (fun i _ => ((p i).width_ray (c i)).on)]
+  simp only [Post.mark_ray, hp.sq_sum]
 
 lemma obj_rays {T : Tower} {W : Coh} (M : Mix T W a) [W.Strict] [M.Laws]
     (hp : Spread p) {w} (hw : 0 < w) :
