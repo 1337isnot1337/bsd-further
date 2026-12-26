@@ -115,8 +115,8 @@ private lemma row_sum_rank {n K : Type*} [Field K] [Fintype n]
     · simpa [e] using (act j (hv j hj)).symm
     · intro l hl hlj
       simpa [hlj] using act l (hv l hl)
-  rw [Submodule.iSup_eq_range_dfinsupp_lsum,
-    LinearMap.finrank_range_of_inj ind.dfinsupp_lsum_injective, ← Module.finrank_directSum]
+  rw [Submodule.iSup_eq_range_dfinsupp_lsum, ← Module.finrank_directSum]
+  exact LinearMap.finrank_range_of_inj ind.dfinsupp_lsum_injective
 
 omit [DecidableEq κ] in
 lemma Valid.ratio_fingers (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
