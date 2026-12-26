@@ -100,7 +100,7 @@ private lemma weighted_gap {i j k l : Fin (n + 1)} {a b : ℕ} (hab : a + b ≤ 
     mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (pos u),
     mul_nonneg (Nat.cast_nonneg (α := ℝ) b) (pos v)]
 
-lemma gap {i j : Fin (n+1)} (h : i < j) (s t : Fin M) : 100 < point j t - point i s := by
+lemma gap {i j : Fin (n + 1)} (h : i < j) (s t : Fin M) : 100 < point j t - point i s := by
   simpa using weighted_gap (i := i) (j := i) (k := j) (l := j) (a := 1) (b := 0)
     (by decide) (by simpa using label_lt h) s s t t
 
