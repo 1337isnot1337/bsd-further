@@ -105,15 +105,9 @@ lemma mass_sub_le (x y : ι → ℝ) :
 
 lemma mass_single_add (z : ι → ℝ) (n : ι) (r : ℝ) :
     mass (Pi.single n r + z) = mass z + (r^2 + 2*r*z n) := by
-  calc
-    _ = mass z + ∑ i : ι, if i=n then r^2 + 2*r*z n else 0 := by
-      unfold mass; focus_sum
-      intro i
-      simp only [Pi.add_apply, Pi.single_apply]
-      split
-      · subst i; cash
-      cash
-    _ = _ := by simp
+  simp only [mass, Pi.add_apply, add_sq, sum_add_distrib]
+  simp [Pi.single_apply, ite_pow, mul_ite, ite_mul]
+  cash only
 
 lemma mass_single (n : ι) (r : ℝ) : mass (Pi.single n r : ι → ℝ) = r^2 := by
   simpa [mass_zero] using mass_single_add (0 : ι → ℝ) n r
@@ -280,46 +274,34 @@ lemma sum_dir (hn : n ∉ K) (hδ : 0 ≤ δ)
       cash [β_nn hδ p, mass_nonneg (locus n δ p)]
     _ = _ := by rw [momentum_zero hn, moment]; cash
 
-private lemma test_locus (p : Chip K) :
-    mass (locus n δ p - unit n) -
-      (if p = some (g,true) then 4 else 0) ∈ Set.Icc 0 (δ^2) := by
-  rcases p with (_|⟨v,s⟩)
-  · simp [locus, unit, mass_zero, sq_nonneg]
-  have hs : (sign s * δ)^2 = δ^2 := by
-    cases s <;> simp [sign]
-  cases v
-  case g =>
-    rw [locus, unit, ← Pi.single_sub, mass_single]
-    cases s
-    · simp [sign, sq_nonneg]
-    rw [ite_eq_left rfl, sign]
-    constructor <;> cash
-  case' a =>
-    rw [locus, unit, ← Pi.single_sub, add_sub_cancel_left, mass_single, hs]
-  case' b =>
-    rw [locus, unit, ← Pi.single_sub, sub_sub_cancel_left, mass_single, neg_sq, hs]
-  case' c =>
-    rw [locus, unit, add_sub_cancel_right, mass_single, neg_mul, neg_sq, hs]
-  all_goals simp [sq_nonneg]
+/-- At the unit mark the extra probe and the negative g probe contribute zero.
+The positive g probe has squared distance 4. Each a, b and c probe has
+squared distance δ². -/
+lemma test_moment (L : Axis K → Bool → ℝ) :
+    (∑ p : Chip K, β δ p * mass (locus n δ p - unit n) * L (dir p) (side p)) =
+      4 * δ * L g true + δ^2 * (L a true + L a false + (L b true + L b false) +
+        ∑ i : K, (L (c i) true + L (c i) false)) := by
+  rw [sum_chip, sum_axis]
+  simp only [β, locus, unit, side, dir, sign, add_sub_cancel_right,
+    ← Pi.single_sub, mass_single, neg_mul, one_mul, neg_neg, neg_sq]
+  atom_sum
+  cash only
 
 lemma sum_test (hδ : 0 ≤ δ)
     {D : ℝ} (hD : 0 ≤ D)
     (L : Axis K → Bool → ℝ) (hL : ∀ v s, -D ≤ L v s) :
     4*δ * L g true - (∑ p : Chip K, β δ p) * δ^2 * D ≤
     ∑ p : Chip K, β δ p * mass (locus n δ p - unit n) * L (dir p) (side p) := by
-  have eq : 4*δ * L g true = ∑ p : Chip K,
-      β δ p * (if p = some (g,true) then 4 else 0) * L (dir p) (side p) := by
-    rw [mul_comm 4 δ]
-    simp [mul_ite, ite_mul, β, dir, side]
-  rw [eq]
-  focus_sum
-  intro p
-  -- The remaining squared distance is between zero and δ² on every chip.
-  obtain ⟨lo, hi⟩ := test_locus (n := n) (δ := δ) p
-  have lower := mul_le_mul_of_nonneg_left (hL (dir p) (side p)) lo
-  have upper := mul_le_mul_of_nonneg_right hi hD
-  rw [mul_neg] at lower
-  have residual := (neg_le_neg upper).trans lower
-  cash only [mul_le_mul_of_nonneg_left residual (β_nn hδ p)]
+  rw [test_moment, β_sum]
+  have mixed : -(2 * K.card * D) ≤ ∑ i : K, (L (c i) true + L (c i) false) := by
+    calc
+      _ = ∑ _ : K, (-D + -D) := by
+        rw [sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul]
+        cash only
+      _ ≤ _ := sum_le_sum fun i _ => add_le_add (hL (c i) true) (hL (c i) false)
+  have pairs := add_le_add (add_le_add (hL a true) (hL a false))
+    (add_le_add (hL b true) (hL b false))
+  have lower := mul_le_mul_of_nonneg_left (add_le_add pairs mixed) (sq_nonneg δ)
+  cash only [lower, mul_nonneg (pow_nonneg hδ 3) hD]
 
 end OAI.NumberTheory.RankCircuits.MW.Tango
