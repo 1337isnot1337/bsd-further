@@ -31,26 +31,13 @@ theorem near_seg {X Y Z : V.Pt} {t w : ℝ}
   rw [Z.d_comm]
   trop only [s, X.d_seg_sq Y Z p q]
 
-/-- Bound the diagonals using the point on XZ with weights a at X and 1 at Z. -/
+/-- Weight the diagonal bound by completing the square in the two opposite side lengths. -/
 private theorem weighted_quad (X Y Z U : V.Pt) {a : g.R} (ha : 0 < a) :
     a * U.d Y ^ 2 + a * X.d Z ^ 2 ≤
       a ^ 2 * X.d Y ^ 2 + a * Z.d Y ^ 2 + a * X.d U ^ 2 + Z.d U ^ 2 := by
-  let s := a / (1 + a)
-  have hs : 0 ≤ s := div_nonneg ha.le (by positivity)
-  have hs' : s ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
-  have weight : (1 + a) * s = a := mul_div_cancel₀ _ (by positivity)
-  let W := Z.seg X s
-  have bound (P : V.Pt) :
-      (1 + a) * W.d P ^ 2 + s * X.d Z ^ 2 ≤ a * X.d P ^ 2 + Z.d P ^ 2 := by
-    have d := Z.d_seg_sq X P hs hs'
-    rw [Z.d_comm X] at d
-    linear_combination (1 + a) * d +
-      (X.d P ^ 2 - Z.d P ^ 2 + s * X.d Z ^ 2) * weight
-  -- The square accounts for the slack in the weighted triangle inequality.
-  have tri := pow_le_pow_left₀ (U.d_nonneg Y) (U.d_triangle W Y) 2
-  rw [U.d_comm W] at tri
-  linear_combination a * tri + sq_nonneg (W.d U - a * W.d Y) +
-    a * bound Y + bound U - X.d Z ^ 2 * weight
+  have quad := X.d_quad Y U Z
+  rw [Y.d_comm U, Y.d_comm Z, U.d_comm Z] at quad
+  linear_combination a * quad + sq_nonneg (a * X.d Y - Z.d U)
 
 variable [A.BoxCompact]
 variable {t : ℝ} {X Y Z : V.Pt} {L : Loss V}
