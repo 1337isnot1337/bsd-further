@@ -60,6 +60,15 @@ private theorem cell (u : P.C.Slot) (x : P.C.Sym u)
     rfl
   | aux _ => rfl
 
+/-- Offering primitive slots and then masking them has the same effect as
+supplying them directly. Both the starts and the test stay fixed. -/
+theorem map_offer (A : Block P.C.Sym R) :
+    ((A.map P.C.offer).map μ.play).Same (A.map P.supply) :=
+  Block.Same.of_eq
+    (.ofCell (Equiv.refl A.c.I) (Equiv.refl A.c.Ω)
+      (fun i => μ.offer (A.c.slot i)) (fun i x => μ.cell _ (A.c.sym i x)))
+    (fun _ => rfl) (Test.pull_id A.t).symm
+
 /-- Coupon block compatible with masking, including fresh noise slots. -/
 theorem map_saw (d : Coupon P.C P.roll) (a : Bundle P.C.tokens d.src) (t)
     : ((d.saw P.C.offer a t).map μ.play).Same (d.saw P.supply (μ.portfolio a) t) :=
