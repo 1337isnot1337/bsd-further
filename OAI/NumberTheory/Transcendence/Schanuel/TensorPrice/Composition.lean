@@ -23,7 +23,7 @@ open scoped Pointwise
 
 variable {K S S' I X : Type} [Field K]
 
-variable {A B C : Alpha K S} {r : ℝ} {m : ℕ} {x : Obj K S}
+variable {A B : Alpha K S} {r : ℝ} {m : ℕ} {x : Obj K S}
 
 def Rate (A : Alpha K S) (m : ℕ) (x : Obj K S) (r : ℝ) : Prop :=
   ∀ c : ℝ,
@@ -49,93 +49,105 @@ def Elastic (A B : Alpha K S) (r : ℝ) : Prop :=
               ∧ ∀ᶠ N : ℕ in atTop, ∀ n ≤ N, ∀ x ∈ Words B n,
                   DualBound (Words D n) (c*N) (r*n + ε*N) x
 
-lemma Elastic.empty (A : Alpha K S) (r : ℝ) : Elastic A ∅ r := by
-  intro c _ ε he
-  refine ⟨∅,Set.finite_empty,Set.empty_subset _,Eventually.of_forall ?_⟩
-  intro N n _ x h
-  cases n with
-  | succ n =>
-    rw [words_empty (Nat.succ_pos _)] at h
-    exact h.elim
-  | zero =>
-    simp only [words_zero,Set.mem_singleton_iff] at h
-    subst x
-    rw [Nat.cast_zero,mul_zero,zero_add]
-    exact (DualBound.refl word_one _).mono Set.Subset.rfl le_rfl (by positivity)
-
-lemma Elastic.union (h : Elastic A B r) (g : Elastic A C r) (hf : C.Finite) :
-    Elastic A (B ∪ C) r := by
-  obtain ⟨a,ha,light⟩ := words_light hf
-  intro c hc ε he
-  obtain ⟨D,fd,sd,t⟩ := h (c+a) (by positivity) (ε/2) (by positivity)
-  obtain ⟨b,hb,l⟩ := words_light fd
-  obtain ⟨E,fe,se,u⟩ := g (c+b) (by positivity) (ε/2) (by positivity)
-  refine ⟨D ∪ E,fd.union fe,Set.union_subset sd se,?_⟩
-  filter_upwards [t,u] with N t u
-  intro n hn x hx
-  obtain ⟨i,j,rfl,y,hy,z,hz,rfl⟩ := word_union hx
-  have hi : i ≤ N := by omega
-  have hj : j ≤ N := by omega
-  specialize t i hi y hy
-  specialize u j hj z hz
-  rw [add_mul] at t u
-  refine (t.mul u ((light _ _ hz).mono (by gcongr))
-    (fun _ h => (l _ _ h).mono (by gcongr))).mono ?_ le_rfl ?_
-  · rintro _ ⟨_,p,_,q,rfl⟩
-    exact word_mul (words_mono Set.subset_union_left p)
-      (words_mono Set.subset_union_right q)
-  · rw [Nat.cast_add]
-    apply le_of_eq; ring
-
-lemma Rate.elastic (h : Rate A m x r) (hc : Complete A)
-    (hm : 0 < m) (hr : 0 ≤ r) : Elastic A {(m,x)} r := by
-  intro c hpos ε he
+/-- A rate on multiples gives a uniform estimate for every power fitting
+in a budget N. Pay the remainder and short words from the same exact ticket. -/
+private lemma power_budget (hc : Complete A) (hm : 0 < m) (hr : 0 ≤ r)
+    (h : ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
+      ∃ J : ℕ, 0 < J ∧ ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧
+        ∀ᶠ n in atTop, DualBound (Words D (m*(J*n))) (c * (m*(J*n) : ℕ))
+          ((r+ε) * (m*(J*n) : ℕ)) (x^(J*n)))
+    (c : ℝ) (hc' : 0 < c) (ε : ℝ) (he : 0 < ε) :
+    ∃ D : Alpha K S, D.Finite ∧ D ⊆ A ∧ ∀ᶠ N : ℕ in atTop, ∀ k, m*k ≤ N →
+      DualBound (Words D (m*k)) (c*N) (r*(m*k : ℕ) + ε*N) (x^k) := by
   obtain ⟨p,hp,u⟩ := hc m hm x
-  obtain ⟨E,fe,se,e⟩ := u.powers
-  obtain ⟨M,hM⟩ := exists_nat_gt (p/ε)
-  rw [div_lt_iff₀ he, mul_comm _ ε] at hM
-  have hMp : 0 < M := Nat.pos_of_ne_zero (by rintro rfl; simp at hM; linarith)
-  obtain ⟨D,fd,sd,d⟩ := h (c*M) (by positivity) ε he
-  obtain ⟨N₀,d'⟩ := eventually_atTop.1 d
+  obtain ⟨E,fe,se,v⟩ := u.powers
+  obtain ⟨a,ha,la⟩ := x.exists_light
+  obtain ⟨M,hM⟩ := exists_nat_gt (p/(ε/2))
+  rw [div_lt_iff₀ (half_pos he),mul_comm _ (ε/2)] at hM
+  have hpos : 0 < M := Nat.pos_of_ne_zero (by rintro rfl; simp at hM; linarith)
+  obtain ⟨J,hJ,D,fd,sd,t⟩ := h ((c+a)*M) (by positivity) (ε/2) (half_pos he)
+  obtain ⟨b,_,lb⟩ := words_light fd
+  obtain ⟨n₀,t'⟩ := eventually_atTop.1 t
   refine ⟨D ∪ E,fd.union fe,Set.union_subset sd se,?_⟩
-  filter_upwards [eventually_ge_atTop (M*N₀)] with N hN
-  intro n hn y hy
-  obtain ⟨k,hk,rfl,rfl⟩ := word_singleton hy
-  rcases le_total (M*k) N with z|z
-  · refine (e k _).mono (words_mono Set.subset_union_right) le_rfl ?_
+  filter_upwards [eventually_ge_atTop (M*J),eventually_ge_atTop (M*(J*n₀))] with N hN h₀
+  intro k hk
+  obtain ⟨n,i,rfl,hi⟩ : ∃ n i, k = J*n+i ∧ i < J :=
+    ⟨k/J,k%J,(Nat.div_add_mod _ _).symm,Nat.mod_lt _ hJ⟩
+  have paid (l : ℕ) (hl : M*l ≤ N) : p*l ≤ ε/2*N := by
     calc
-      _ ≤ ε * M * k := by gcongr
-      _ = ε * (M*k : ℕ) := by push_cast; ring
-      _ ≤ ε * N := by gcongr
-      _ ≤ _ := le_add_of_nonneg_left (by positivity)
-  · have big := Nat.le_of_mul_le_mul_left (hN.trans z) hMp
-    refine (d' k big).mono (words_mono Set.subset_union_left) ?_ ?_
-    · rw [mul_assoc, ← Nat.cast_mul]
-      exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (z.trans (Nat.mul_le_mul_left _ hk))) hpos.le
-    · rw [add_mul]
-      gcongr
+      _ ≤ ε/2 * M * l := mul_le_mul_of_nonneg_right hM.le (by positivity)
+      _ = ε/2 * (M*l : ℕ) := by rw [Nat.cast_mul,mul_assoc]
+      _ ≤ _ := by gcongr
+  -- The remainder costs at most half the slack. If the block is short,
+  -- the other half buys it outright. Otherwise its rate applies.
+  have rem := paid i ((Nat.mul_le_mul_left _ hi.le).trans hN)
+  rcases le_total (M*(J*n)) N with small|big
+  · refine (v _ _).mono (words_mono Set.subset_union_right) le_rfl ?_
+    rw [Nat.cast_add,mul_add]
+    linarith only [paid _ small,rem,mul_nonneg hr (Nat.cast_nonneg (α := ℝ) (m*(J*n+i)))]
+  have hn := Nat.le_of_mul_le_mul_left (Nat.le_of_mul_le_mul_left (h₀.trans big) hpos) hJ
+  have prec : c*N + a*i ≤ (c+a)*M * (m*(J*n) : ℕ) := by
+    have hiN : i ≤ N := (Nat.le_add_left _ _).trans ((Nat.le_mul_of_pos_left _ hm).trans hk)
+    have ub := big.trans (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ hm))
+    rw [mul_assoc,← Nat.cast_mul,add_mul]
+    exact add_le_add (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr ub) hc'.le)
+      (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (hiN.trans ub)) ha)
+  rw [pow_add]
+  refine (((t' n hn).mono Set.Subset.rfl prec le_rfl).mul (v i _)
+    (la.pow i) (lb _)).mono ?_ le_rfl ?_
+  · rw [Nat.mul_add]
+    rintro _ ⟨_,g,_,z,rfl⟩
+    exact word_mul (words_mono Set.subset_union_left g) (words_mono Set.subset_union_right z)
+  · have le := Nat.mul_le_mul_left m (Nat.le_add_right (J*n) i)
+    rw [add_mul]
+    linarith only [rem,mul_le_mul_of_nonneg_left (Nat.cast_le.mpr le) hr,
+      mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le.trans hk)) (half_pos he).le]
 
 lemma elastic_of (hc : Complete A) (hr : 0 ≤ r)
     (hf : B.Finite) (h : ∀ m x, (m,x) ∈ B → 0 < m → Rate A m x r) :
     Elastic A B r := by
   induction B,hf using Set.Finite.induction_on with
-  | empty => exact Elastic.empty A r
+  | empty =>
+    intro c _ ε he
+    refine ⟨∅,Set.finite_empty,Set.empty_subset _,Eventually.of_forall ?_⟩
+    rintro N n _ x ⟨I,_,l,w,_,hw,rfl,rfl⟩
+    have : IsEmpty I := ⟨hw⟩
+    simp only [Finset.univ_eq_empty,Finset.sum_empty,Finset.prod_empty,
+      Nat.cast_zero,mul_zero,zero_add]
+    exact (DualBound.refl word_one _).mono Set.Subset.rfl le_rfl (by positivity)
   | @insert p B _ hf ih =>
     obtain ⟨m,x⟩ := p
     specialize ih (fun m y hy => h m y (Set.mem_insert_of_mem _ hy))
-    rcases Nat.eq_zero_or_pos m with z|hm
-    · subst m
-      intro c hc ε he
-      obtain ⟨D,f,s,t⟩ := ih c hc ε he
-      refine ⟨D,f,s,?_⟩
-      filter_upwards [t] with N t
-      rintro n hn y ⟨I,fi,l,w,hl,hw,rfl,rfl⟩
-      refine t _ hn _ ⟨I,fi,l,w,hl,fun i => ?_,rfl,rfl⟩
-      rcases hw i with e|e
-      · exact ((hl i).ne' (Prod.mk.inj e).1).elim
-      · exact e
-    · rw [← Set.singleton_union]
-      exact ((h _ _ (Set.mem_insert _ _) hm).elastic hc hm hr).union ih hf
+    intro c hpos ε he
+    rcases Nat.eq_zero_or_pos m with rfl|hm
+    · obtain ⟨D,f,s,t⟩ := ih c hpos ε he
+      refine ⟨D,f,s,t.mono fun N u n hn y hy => u n hn y ?_⟩
+      refine word_induction hy word_one ?_ (fun _ _ _ _ => word_mul)
+      rintro k z hk (e|hz)
+      · exact (hk.ne' (Prod.mk.inj e).1).elim
+      · exact word_single hz hk
+    obtain ⟨a,ha,light⟩ := words_light hf
+    have rate := h m x (Set.mem_insert _ _) hm
+    obtain ⟨D,fd,sd,t⟩ := power_budget (x := x) hc hm hr
+      (fun c hc ε he => ⟨1,one_pos,by simpa only [one_mul] using rate c hc ε he⟩)
+      (c+a) (by positivity) (ε/2) (half_pos he)
+    obtain ⟨b,hb,l⟩ := words_light fd
+    obtain ⟨E,fe,se,u⟩ := ih (c+b) (by positivity) (ε/2) (half_pos he)
+    refine ⟨D ∪ E,fd.union fe,Set.union_subset sd se,?_⟩
+    filter_upwards [t,u] with N t u
+    intro n hn y hy
+    obtain ⟨i,j,rfl,z,hz,rfl⟩ := word_insert hy
+    have hi : m*i ≤ N := by omega
+    have hj : j ≤ N := by omega
+    specialize t i hi
+    specialize u j hj z hz
+    rw [add_mul] at t u
+    refine (t.mul u ((light _ _ hz).mono (by gcongr))
+      (fun _ h => (l _ _ h).mono (by gcongr))).mono ?_ le_rfl ?_
+    · rintro _ ⟨_,p,_,q,rfl⟩
+      exact word_mul (words_mono Set.subset_union_left p) (words_mono Set.subset_union_right q)
+    · rw [Nat.cast_add]
+      apply le_of_eq; ring
 
 lemma rate_multiples (hc : Complete A) (hm : 0 < m)
     (h : ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
@@ -143,53 +155,13 @@ lemma rate_multiples (hc : Complete A) (hm : 0 < m)
         ∀ᶠ n in atTop,
           DualBound (Words D (m*(J*n))) (c * (m*(J*n) : ℕ)) (ε * (m*(J*n) : ℕ)) (x^(J*n))) :
     Rate A m x 0 := by
-  obtain ⟨p,hp,u⟩ := hc m hm x
-  obtain ⟨E,fe,se,v⟩ := u.powers
-  obtain ⟨a,ha,la⟩ := x.exists_light
-  intro c hc ε he
-  obtain ⟨J,hJ,D,fd,sd,t⟩ := h (2*c+a) (by positivity) (ε/2) (by positivity)
-  obtain ⟨b,_,lb⟩ := words_light fd
-  obtain ⟨n₀,t'⟩ := eventually_atTop.1 t
-  obtain ⟨M,hM⟩ := exists_nat_gt ((p*J)/(ε/2))
-  rw [div_lt_iff₀ (by positivity : 0 < ε/2), mul_comm _ (ε/2)] at hM
-  refine ⟨D ∪ E,fd.union fe,Set.union_subset sd se,?_⟩
-  filter_upwards [eventually_ge_atTop (n₀*J),eventually_ge_atTop J,eventually_ge_atTop M]
-    with N hn hn' hm'
-  obtain ⟨n,i,hni,hi,hmin,hpos⟩ :
-      ∃ n i, N = J*n + i ∧ i < J ∧ n₀ ≤ n ∧ 0 < n :=
-    ⟨N/J,N%J,(Nat.div_add_mod _ _).symm,Nat.mod_lt _ hJ,
-      (Nat.le_div_iff_mul_le hJ).mpr hn, Nat.div_pos hn' hJ⟩
-  subst N
-  let L := m * (J*n+i)
-  have bound : i ≤ J*n := le_trans hi.le (Nat.le_mul_of_pos_right _ hpos)
-  rw [pow_add,zero_add]
-  have prec :
-      c * L + a * i ≤ (2*c+a) * (m * (J*n) : ℕ) := by
-    rw [add_mul]
-    apply add_le_add
-    · have g : L ≤ 2 * (m * (J*n)) := by
-        rw [two_mul, ← Nat.mul_add]
-        exact Nat.mul_le_mul_left _ (Nat.add_le_add_left bound _)
-      rw [mul_comm 2 c,mul_assoc]
-      apply mul_le_mul_of_nonneg_left _ hc.le
-      exact_mod_cast g
-    · exact mul_le_mul_of_nonneg_left
-        (Nat.cast_le.mpr (bound.trans (Nat.le_mul_of_pos_left _ hm))) ha
-  refine (((t' n hmin).mono Set.Subset.rfl prec le_rfl).mul (v i _)
-    (la.pow i) (lb _)).mono ?_ le_rfl ?_
-  · rw [Nat.mul_add]
-    rintro _ ⟨_,g,_,k,rfl⟩
-    exact word_mul (words_mono Set.subset_union_left g)
-      (words_mono Set.subset_union_right k)
-  · calc
-      _ ≤ ε/2 * L + ε/2 * L := by
-        apply add_le_add
-        · unfold L
-          gcongr; omega
-        · refine le_trans (b := p*J) (by gcongr) (hM.le.trans ?_)
-          have : M ≤ L := hm'.trans (Nat.le_mul_of_pos_left _ hm)
-          gcongr
-      _ = ε * L := by ring
+  intro c hpos ε he
+  obtain ⟨D,fd,sd,t⟩ := power_budget (x := x) hc hm (le_refl 0)
+    (by simpa only [zero_add] using h) c hpos ε he
+  obtain ⟨N,u⟩ := eventually_atTop.mp t
+  refine ⟨D,fd,sd,?_⟩
+  filter_upwards [eventually_ge_atTop N] with n hn
+  simpa only [zero_add,zero_mul] using u (m*n) (hn.trans (Nat.le_mul_of_pos_left _ hm)) n le_rfl
 
 lemma rate_splice (hc : Complete A) (hm : 0 < m)
     (h : ∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε →
