@@ -70,13 +70,13 @@ theorem path_bound (B : Mat m) (D : ι → Mat m) (f : Mat m → ℝ) (d : ι �
   let F n := f (B + ∑ j ∈ cut n, D j)
   classical
   calc
-    _ = ∑ i : Fin (Fintype.card ι), (F i.val - F (i.val+1)) := by
-      rw [Fin.sum_univ_eq_sum_range (fun n => F n - F (n+1)), Finset.sum_range_sub']
+    _ = ∑ i : Fin (Fintype.card ι), (F i.val - F (i.val + 1)) := by
+      rw [Fin.sum_univ_eq_sum_range (fun n => F n - F (n + 1)), Finset.sum_range_sub']
       simp [F, cut]
     _ ≤ _ := by
-      rw [← e.sum_comp (fun i => F i.val - F (i.val+1))]
+      rw [← e.sum_comp (fun i => F i.val - F (i.val + 1))]
       refine Finset.sum_le_sum fun i _ => ?_
-      have hs : cut ((e i).val+1) = insert i (prior i) := by
+      have hs : cut ((e i).val + 1) = insert i (prior i) := by
         ext j
         simp [cut, prior, le_iff_lt_or_eq, e, or_comm, Fin.val_inj]
       have hi : i ∉ prior i := by simp [prior]

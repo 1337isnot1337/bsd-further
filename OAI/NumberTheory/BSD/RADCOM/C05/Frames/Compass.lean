@@ -154,7 +154,7 @@ theorem add_dirs (hm : 0 < m) (Y : (A.room h).F) :
     exact hs)
   rw [show ∑ q, D q = 1 from chain_univ hm, Finset.sum_sub_distrib, ← Finset.sum_mul] at ha
   rw [Compass.avg_sum]
-  change F B + _ ≤ F (B+1) + _
+  change F B + _ ≤ F (B + 1) + _
   linarith only [ha, mul_le_mul_of_nonneg_right he (nn Y)]
 
 end Arena
@@ -167,7 +167,7 @@ variable {A : Arena κ} {r : ℕ} (p : Plan A r)
 
 /-- The expected squared error is bounded by 2 m · 2^m times the flatness estimate. -/
 def lossCap (m : ℕ) (R : ℝ) :=
-  count m * (count m * (2 * (step m * p.flatCap m (R+m))))
+  count m * (count m * (2 * (step m * p.flatCap m (R + m))))
 
 theorem avg_loss [A.Valid] (hm : 0 < m)
     {B : Mat m} (hb : B.PosSemidef) {R : ℝ} (hR : ‖B‖ ≤ R) :
@@ -175,7 +175,7 @@ theorem avg_loss [A.Valid] (hm : 0 < m)
   simp only [Arena.loss, Arena.cost, avg_pull, lossCap]
   apply mul_le_mul_of_nonneg_left _ count_pos.le
   calc
-    _ ≤ ∑ _q : Sign m, 2 * (step m * p.flatCap m (R+m)) := by
+    _ ≤ ∑ _q : Sign m, 2 * (step m * p.flatCap m (R + m)) := by
       refine Finset.sum_le_sum fun q _ => ?_
       let s := prior q
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
