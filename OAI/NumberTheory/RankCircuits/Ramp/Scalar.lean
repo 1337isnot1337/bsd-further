@@ -48,7 +48,7 @@ theorem Calibrating.bill (h : Calibrating s)
   have bd : (0 : ℝˢ) ≤ n ∧ (n : ℝˢ) ≤ count := ⟨by cash, by cash⟩
   have dt := Polygon.deviation _ s.legal_path _ hc s.fault_pos s.path_bound hi
   rw [s.path_zero, s.path_count] at dt
-  -- The picked tick lies before z. The fixed allowance covers its chord error.
+  -- The picked tick is at or before z. The fixed allowance covers its chord error.
   unfold tick at ht
   have cn : 0 < g.res count := by rtrop
   refine (far.chord (t := g.res n / g.res count)
