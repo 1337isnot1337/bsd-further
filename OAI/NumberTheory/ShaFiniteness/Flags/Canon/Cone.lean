@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Full
+public import OAI.NumberTheory.HeckeWeil.AR.ExtendedProof
 import OAI.NumberTheory.HeckeWeil.AR.WBT
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
@@ -75,8 +76,6 @@ theorem eCall_scale (hs : 0 < s) (x y : First L) (a : ℝ)
     rw [sub_div, mul_div_cancel_left₀ _ hs.ne']
   rw [eCall, h, eGap_scale, eCall]
 
-variable [ExtendedAPI.{u}]
-
 private theorem eD_scale_le (hs : 0 < s) (x y : First L)
     : eD (scale hs x) (scale hs y) ≤ ENNReal.ofReal s * eD x y :=
   eD_le_of_calls hs (fun _ _ => (eCall_scale ..).le) (fun _ _ => (eCall_scale ..).le)
@@ -96,8 +95,6 @@ theorem eD_scale (hs : 0 < s) (x y : First L)
 end First
 
 abbrev Space (L : Type u) [RankLat L] := Part (0 : First L)
-
-variable [ExtendedAPI.{u}]
 
 namespace Space
 

@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
-import OAI.NumberTheory.HeckeWeil.AR.ExtendedProof
 import OAI.NumberTheory.HeckeWeil.AR.CutProof
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 import OAI.NumberTheory.ShaFiniteness.Flags.Canon.Moment
@@ -49,9 +48,8 @@ private theorem indicator (U : L)
 private def ofIsFil (f : ℝ → L) (h : IsFil f) : Space L :=
   ⟨⟨f, h.anti, h.left, First.of_isFil_int h⟩, (First.near_iff _).mpr h⟩
 
-theorem has (L : Type u) [RankLat L] : Nonempty (HasFlags L) := by
-  let := extendedAPI.{u}
-  exact ⟨{
+theorem has (L : Type u) [RankLat L] : Nonempty (HasFlags L) :=
+  ⟨{
     X := Space L
     cut x := x.val
     ind U := ofIsFil _ (indicator U)

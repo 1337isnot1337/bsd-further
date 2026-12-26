@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Canon.First
+import OAI.NumberTheory.HeckeWeil.AR.ExtendedProof
 import Mathlib.Topology.Order.AtTopBotIxx
 
 /-!
@@ -123,7 +124,7 @@ theorem full1 : Full1 (First L) := by
   simp_rw [delta_eq]
   exact ht
 
-instance [ExtendedAPI.{u}] : Full (First L) := full_of_full1 full1
+instance : Full (First L) := full_of_full1 full1
 
 end First
 end OAI.NumberTheory.ShaFiniteness.FrameFlags

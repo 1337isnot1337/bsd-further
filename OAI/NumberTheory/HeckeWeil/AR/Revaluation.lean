@@ -180,8 +180,6 @@ end
 
 /-! ## Passing to BT via extended distance theory -/
 
-attribute [local instance] extendedAPI
-
 open ELat
 variable {X : Type u} [ShiftLat X]
 variable {Y : Type u} [ShiftLat Y] [MetricSpace Y] [IsD1 Y]
