@@ -206,48 +206,21 @@ lemma step_good (h : Earlier hw i s) (nonpos : ∀ p : W.Mark s, W.err i p.x ≤
   apply nonneg_of_mul_nonneg_right _ m.pos
   simpa [hp, hp', hq, hq'] using e
 
-/-- (I) and (II) of the first induction. -/
-structure Stable (hw : W.Winner) (i : Ticket P) : Prop where
-  sign {N} (x : W.Q.Cut N) : (∀ j < i, W.err j x = 0) → W.err i x ≤ 0
-  protect {N} {s : Tint (W.Q.Cut N)}
-    : (∀ j ≤ i, W.err j s.u = 0 ∧ W.err j s.v = 0)
-      → (∀ p : W.Mark s, W.err i p.x = 0) ∧ (∀ m : W.Step s, W.score i ≤ (m.ballot hw).score i)
-
-lemma earlier_of_stable (ih : ∀ j < i, Stable hw j)
-    (refs : ∀ j < i, W.err j s.u = 0 ∧ W.err j s.v = 0) :
-    Earlier hw i s :=
-  fun m j hj => ((ih j hj).protect (fun k hk => refs k (hk.trans_lt hj))).2 m
-
-lemma stable_sign_neutral (ih : ∀ j < i, Stable hw j) (hn : σ.N H)
-    (x : W.Q.Cut H) (hx : ∀ j < i, W.err j x = 0) : W.err i x ≤ 0 := by
+/-- If no step lowers any earlier score, the error at this ticket is
+nonpositive on every cut of a neutral symbol. -/
+lemma stable_sign_neutral (prior : ∀ {A} (t : Tint (W.Q.Cut A)), Earlier hw i t)
+    (hn : σ.N H) (x : W.Q.Cut H) : W.err i x ≤ 0 := by
   refine tangent_zero (c := 2 * W.Q.rk H / (4 * i.req.beta)) fun u hu => ?_
   let s : Tint (W.Q.Cut H) := ⟨x, x, u, hu.le⟩
-  have h : Earlier hw i s :=
-    earlier_of_stable ih (fun j hj => ⟨hx j hj, hx j hj⟩)
-  have b := neutral_bound h hn
+  have b := neutral_bound (prior s) hn
   dsimp only [s] at b
   linear_combination b / 2
 
-lemma stable_sign (ih : ∀ j < i, Stable hw j)
-    (x : W.Q.Cut H) (hx : ∀ j < i, W.err j x = 0) : W.err i x ≤ 0 := by
+lemma stable_sign (prior : ∀ {A} (t : Tint (W.Q.Cut A)), Earlier hw i t)
+    (x : W.Q.Cut H) : W.err i x ≤ 0 := by
   obtain ⟨B, hn, f, _, g⟩ := σ.input.vary H
-  have eq (j) : W.err j (W.Q.map f x) = W.err j x :=
-    W.Q.error_iso g.iso ..
-  rw [← eq]
-  exact stable_sign_neutral ih hn _ (fun j hj => (eq j).trans (hx j hj))
-
-lemma stable (hw : W.Winner) (i : Ticket P) : Stable hw i := by
-  induction i using WellFoundedLT.induction with
-  | ind i ih =>
-    refine ⟨stable_sign ih, ?_⟩
-    intro H s refs
-    have h := earlier_of_stable ih (s := s) fun j hj => refs j hj.le
-    have nonpos (p : W.Mark s) : W.err i p.x ≤ 0 :=
-      stable_sign ih p.x fun j hj =>
-        ((ih j hj).protect (fun k hk => refs k (hk.trans hj.le))).1 p
-    have top : W.F i s ⊤ = 0 := by
-      rw [hw.F_top, (refs i le_rfl).1, (refs i le_rfl).2, add_zero, mul_zero]
-    exact ⟨fun p => (vanish h nonpos top p).1, step_good h nonpos top⟩
+  rw [err, ← W.Q.error_iso g.iso]
+  exact stable_sign_neutral prior hn _
 
 end Winner
 end Ballot
