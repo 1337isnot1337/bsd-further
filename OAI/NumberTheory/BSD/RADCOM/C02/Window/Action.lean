@@ -53,16 +53,15 @@ lemma play_mul [Fintype κ] (g : Wire A κ τ) (f : Wire A ι κ) :
     LinearMap.sum_apply, map_mul, Module.End.mul_apply]
   exact Finset.sum_comm
 
+-- A conditional wire entry contributes only on its support.
+private lemma rep_ite_zero (p : Prop) [Decidable p] (a : Entry A) (x : m.V) :
+    m.rep (if p then a else 0) x = if p then m.rep a x else 0 := by
+  split <;> simp
+
 lemma play_one [DecidableEq ι] :
     m.play (1 : Wire A ι ι) = LinearMap.id := by
-  apply LinearMap.ext
-  intro v
-  funext i
-  rw [play_apply, Finset.sum_eq_single i]
-  · simp
-  · intro j _ h
-    simp [Ne.symm h]
-  · simp
+  ext v i
+  simp [play_apply, Matrix.one_apply, rep_ite_zero]
 
 lemma play_rat (x : Matrix κ ι ℚ) :
     m.play (rat A x) = expand m.V x.mulVecLin := by
@@ -78,40 +77,25 @@ lemma play_rat (x : Matrix κ ι ℚ) :
 lemma play_beads (g : ι → (A ⟶ᵍ A)) :
     m.play (beads g) = (m.lanes g).toLinearMap := by
   classical
-  apply LinearMap.ext
-  intro v
-  funext i
-  rw [play_apply, Finset.sum_eq_single i]
-  · rw [beads_apply, ite_eq_left rfl, m.rep_bead]
-    rfl
-  · intro j _ h
-    simp [beads_apply, Ne.symm h]
-  · simp
+  ext v i
+  change m.play (beads g) v i = m.operate (g i) (v i)
+  simp [play_apply, beads_apply, rep_ite_zero]
 
 @[simp] lemma play_back (e : κ → ι) (v : ι → m.V) (j : κ) :
     m.play (back A e) v j = v (e j) := by
   classical
-  rw [play_apply, Finset.sum_eq_single (e j)]
-  · simp [back_apply]
-  · intro i _ h
-    simp [back_apply, h]
-  · simp
+  simp [play_apply, back_apply, rep_ite_zero]
 
 lemma play_fwd (e : ι → κ) (h : Function.Injective e) (v : ι → m.V) (i : ι) :
     m.play (fwd A e) v (e i) = v i := by
   classical
-  rw [play_apply, Finset.sum_eq_single i]
-  · simp [fwd_apply]
-  · intro j _ hj
-    simp [fwd_apply, h.eq_iff, Ne.symm hj]
-  · simp
+  simp [play_apply, fwd_apply, h.eq_iff, rep_ite_zero]
 
 lemma play_fwd_off (e : ι → κ) (v : ι → m.V) (j : κ) (h : j ∉ Set.range e) :
     m.play (fwd A e) v j = 0 := by
   classical
-  rw [play_apply]
-  exact Finset.sum_eq_zero fun i _ => by
-    simp [fwd_apply, show j ≠ e i from fun h' => h ⟨i, h'.symm⟩]
+  have hoff (i : ι) : j ≠ e i := fun he => h ⟨i, he.symm⟩
+  simp [play_apply, fwd_apply, hoff]
 
 lemma play_relabel (e : ι ≃ κ) :
     m.play (fwd A e) = (relabel m.V e).toLinearMap := by
