@@ -13,7 +13,7 @@ open Filter Topology
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 variable {A B D : Amp X} {s t : Set X} {f g : X → ℂ} {C C' : ℝ}
 
-def linear (A : Amp X) : C(X,ℂ) →ₗ[ℂ] ℂ where
+def linear (A : Amp X) : C(X, ℂ) →ₗ[ℂ] ℂ where
   toFun f := A f
   map_add' f g := A.eval_add f.continuous g.continuous
   map_smul' c f := A.eval_left c f.continuous
