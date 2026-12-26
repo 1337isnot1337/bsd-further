@@ -194,17 +194,8 @@ theorem tag_dist (r) (c : Load) :
       c.v_single eq, mul_comm (p.X^20)]
     refine mul_le_mul_of_nonneg_left
       ((pow_le_pow_left₀ dist_nonneg le 2).trans ?_) (sq_nonneg _)
-    -- With `L ≤ 100 X` and `10 ^ 5 ≤ X`: `9 L ^ 4 ≤ 9 * 10 ^ 8 X ^ 4 ≤ X ^ 6 ≤ X ^ 20`.
-    have hX : (9 * 10 ^ 8 : ℝ) ≤ p.X ^ 2 :=
-      le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (ten_pow_five_le_X p) 2)
-    calc (3 * p.L ^ 2) ^ 2 = 9 * p.L ^ 4 := by ring
-      _ ≤ 9 * (100 * p.X) ^ 4 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ p.L_pos.le (L_le_hundred_X p) 4)
-            (by norm_num)
-      _ = 9 * 10 ^ 8 * p.X ^ 4 := by ring
-      _ ≤ p.X ^ 2 * p.X ^ 4 := mul_le_mul_of_nonneg_right hX (pow_nonneg p.X_pos.le 4)
-      _ = p.X ^ 6 := by ring
-      _ ≤ p.X ^ 20 := pow_le_pow_right₀ p.one_lt_X.le (by norm_num)
+    rw [show (3 * p.L ^ 2) ^ 2 = 9 * p.L ^ 4 by ring]
+    exact p.absorb (by norm_num) (by decide) (by decide)
   | add c d dj ih jh =>
     rw [b.tag_add dj, ← cadd_zero (0 : F M),
       b.blk.dist_sq_add (zone_disj (disjoint_coe.mpr dj)) (b.tag_on c r) (b.tag_on d r)
