@@ -31,7 +31,7 @@ variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {f : D.G.Arr} {x y : D.G.Cut}
 
-variable [Pack.Laws F L] [Graph.Laws F L]
+variable [Pack.Laws F L]
 
 section Neutral
 
@@ -80,19 +80,19 @@ public theorem lawsNL : NL.Laws F L where
     rw [a,b]
     exact (F.c.ob_mul (F.c.dom_all _) (F.c.dom_all _)).symm
   neutral := neutral
-  wit_of_cut n hc he := of_price n (price_zero n hc he)
+  wit_of_cut n hc he := (nl_wit_iff n).mpr (price_zero n hc he)
   wit_iff n :=
     ⟨fun w =>
       let ⟨_,q⟩ := w.exists_quote
       ⟨_,q.cut,q.clear⟩,
-     fun ⟨_,hc,he⟩ => of_price n (price_zero n hc he)⟩
+     fun ⟨_,hc,he⟩ => (nl_wit_iff n).mpr (price_zero n hc he)⟩
   wit_iff_price := nl_wit_iff
   closed {P} n := by
     simp only [nl_wit_iff n]
     exact P.closed_price.preimage (continuous_id.prodMk continuous_const)
   clear n w := ⟨w.reg, neutral n, ((neutral n).le w.reg).antisymm ((nl_wit_iff n).mp w).le⟩
   graph_iff n m on :=
-    ⟨Graph.wit, fun w => Graph.price_iff.mpr
+    ⟨Graph.wit, fun w => graph_price_iff.mpr
       ⟨on, by rw [(neutral n).eq]; exact (nl_wit_iff (nl_plus n m)).mp w⟩⟩
   inf n hx hy :=
     let ⟨_,_,a,_,_⟩ := price_inf_sup hx.price hy.price
