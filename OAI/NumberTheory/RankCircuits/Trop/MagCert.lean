@@ -14,22 +14,10 @@ multiplicative identities.
 -/
 
 @[expose] public section
-noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Tropic.Mag
 
 open OAI.NumberTheory.RankCircuits.Growth
-
-variable {K : Type*} [Field K]
-
--- Give zero a default unit so the environment is defined at every index.
-def unitOf (x : K) : Kˣ := by
-  classical
-  exact if h : x = 0 then 1 else Units.mk0 x h
-
-private theorem unitOf_val {x : K} (h : x ≠ 0) : (unitOf x : K) = x := by
-  rw [unitOf, dite_eq_right h]
-  rfl
 
 variable (k : Kit)
 
@@ -68,54 +56,35 @@ theorem finish (G : k.K) (p : Out k G G) : False := p rfl
 
 variable (b : Basis k)
 
-abbrev Val (c : Pack) (x : k.K) : Prop :=
-  Decode b.base (fun i => unitOf (b.env i)) c x
-
-private theorem spotVal {c : Pack} {x : k.K} (h : Spot k b c x) (nz : x ≠ 0) :
-    Val k b c x := by
-  obtain ⟨i, rfl, rfl⟩ := h
-  simpa only [unitOf_val nz] using
-    (Decode.spot (b := b.base) (f := fun j => unitOf (b.env j)) i)
-
--- Exact monomial equalities.
-def UnitEq (c : Pack) : Prop := Val k b c 1
-
-theorem ofOne (c : Pack) (h : Spot k b c 1) : UnitEq k b c :=
-  spotVal k b h one_ne_zero
-
-theorem ofMul (x : k.K) (c : Pack) (hx : Spot k b c x)
-    (y : k.K) (d : Pack) (hy : Spot k b d y)
-    (z : k.K) (e : Pack) (hz : Spot k b e z) (h : x*y = z) (nz : z ≠ 0) :
-    UnitEq k b ((c.plus d).plus e.swap) := by
+-- Exact monomial equalities. A factor can itself be a decoded product.
+theorem ofMul (x : k.K) (c : Pack) (hx : Val k b c x)
+    (y : k.K) (d : Pack) (hy : Val k b d y)
+    (z : k.K) (e : Pack) (hz : Val k b e z) (h : x*y = z) (nz : z ≠ 0) :
+    Val k b ((c.plus d).plus e.swap) 1 := by
   subst z
-  obtain ⟨xn,yn⟩ := mul_ne_zero_iff.mp nz
-  simpa only [UnitEq, mul_inv_cancel₀ nz]
-    using ((spotVal k b hx xn).mul (spotVal k b hy yn)).mul (spotVal k b hz nz).inv
+  simpa only [mul_inv_cancel₀ nz] using (hx.mul hy).mul hz.inv
 
-theorem ofInv (x : k.K) (c : Pack) (hx : Spot k b c x)
-    (y : k.K) (d : Pack) (hy : Spot k b d y) (h : x⁻¹ = y) (nz : x ≠ 0) :
-    UnitEq k b (c.plus d) := by
+theorem ofInv (x : k.K) (c : Pack) (hx : Val k b c x)
+    (y : k.K) (d : Pack) (hy : Val k b d y) (h : x⁻¹ = y) (nz : x ≠ 0) :
+    Val k b (c.plus d) 1 := by
   subst y
-  simpa only [UnitEq, mul_inv_cancel₀ nz]
-    using (spotVal k b hx nz).mul (spotVal k b hy (inv_ne_zero nz))
+  simpa only [mul_inv_cancel₀ nz] using hx.mul hy
 
-theorem ofPow (x : k.K) (c : Pack) (hx : Spot k b c x)
-    (y : k.K) (d : Pack) (hy : Spot k b d y) (n : Nat) (h : x^n = y) (nz : x ≠ 0) :
-    UnitEq k b ((c.times n).plus d.swap) := by
+theorem ofPow (x : k.K) (c : Pack) (hx : Val k b c x)
+    (y : k.K) (d : Pack) (hy : Val k b d y) (n : Nat) (h : x^n = y) (nz : x ≠ 0) :
+    Val k b ((c.times n).plus d.swap) 1 := by
   subst y
-  have ny := pow_ne_zero n nz
-  simpa only [UnitEq, mul_inv_cancel₀ ny]
-    using ((spotVal k b hx nz).pow n).mul (spotVal k b hy ny).inv
+  simpa only [mul_inv_cancel₀ (pow_ne_zero n nz)] using (hx.pow n).mul hy.inv
 
-theorem negUnit (c : Pack) (h : UnitEq k b c) : UnitEq k b c.swap := by
-  simpa only [UnitEq, inv_one] using Decode.inv h
+theorem negUnit (c : Pack) (h : Val k b c 1) : Val k b c.swap 1 := by
+  simpa only [inv_one] using Decode.inv h
 
 variable (G : k.K)
 
 /-- Lower bounded valuation mod G (logs, sign convention large positive). -/
 def LB (c : Pack) : Prop := ∃ x : k.K, Val k b c x ∧ 1 ≼ₐ[G] x
 
-theorem ofUnit (c : Pack) (h : UnitEq k b c) : LB k b G c :=
+theorem ofUnit (c : Pack) (h : Val k b c 1) : LB k b G c :=
   ⟨_,h,.rfl⟩
 
 theorem zero : LB k b G Pack.zero := ofUnit k b G _ (.nil _)
@@ -129,49 +98,55 @@ theorem times (c : Pack) (p : LB k b G c) (n : Nat) : LB k b G (c.times n) := by
   obtain ⟨x,hx,h⟩ := p
   exact ⟨_,hx.pow n,by simpa using h.pow n⟩
 
-theorem scaleLB (g : k.K) (c : Pack) (hc : Spot k b c (scale g)) : LB k b G c := by
-  refine ⟨_,spotVal k b hc (scale_pos g).ne',.of_abs_le ?_⟩
+theorem scaleLB (g : k.K) (c : Pack) (hc : Val k b c (scale g)) : LB k b G c := by
+  refine ⟨_, hc, .of_abs_le ?_⟩
   rw [abs_one, abs_of_pos (scale_pos _)]
   exact one_le_two.trans (two_le_scale g)
 
-theorem marked (g : k.K) (c : Pack) (hc : Spot k b c (scale g)) (m : Mark k G g) :
+theorem marked (g : k.K) (c : Pack) (hc : Val k b c (scale g)) (m : Mark k G g) :
     LB k b G c.swap := by
   have nz := (scale_pos g).ne'
-  refine ⟨_,(spotVal k b hc nz).inv,?_⟩
+  refine ⟨_, hc.inv, ?_⟩
   simpa [mul_inv_cancel₀ nz] using Grow.mul m (Grow.refl (scale g)⁻¹)
 
-private theorem ofGrow {x y : k.K} {c d : Pack} (hx : Spot k b c x)
-    (hy : Spot k b d y) (h : x ≼ₐ[G] y) (nz : x ≠ 0) : LB k b G (d.plus c.swap) :=
-  ⟨_,(spotVal k b hy (h.nonzero nz)).mul (spotVal k b hx nz).inv,
+private theorem ofGrow {x y : k.K} {c d : Pack} (hx : Val k b c x)
+    (hy : Val k b d y) (h : x ≼ₐ[G] y) (nz : x ≠ 0) : LB k b G (d.plus c.swap) :=
+  ⟨_, hy.mul hx.inv,
     by simpa [mul_inv_cancel₀ nz] using h.mul (Grow.refl x⁻¹)⟩
 
-theorem weak (g : k.K) (x : k.K) (c : Pack) (hx : Spot k b c x)
-    (y : k.K) (d : Pack) (hy : Spot k b d y) (h : Cmp k g x y) (nz : x ≠ 0)
+theorem weak (g : k.K) (x : k.K) (c : Pack) (hx : Val k b c x)
+    (y : k.K) (d : Pack) (hy : Val k b d y) (h : Cmp k g x y) (nz : x ≠ 0)
     (m : Mark k G g) : LB k b G (d.plus c.swap) :=
   ofGrow k b G hx hy (Grow.mono_scale h m) nz
 
-theorem strong (g : k.K) (x : k.K) (c : Pack) (hx : Spot k b c x)
-    (y : k.K) (d : Pack) (hy : Spot k b d y) (h : ¬ Cmp k g y x) (nz : x ≠ 0) :
+theorem strong (g : k.K) (x : k.K) (c : Pack) (hx : Val k b c x)
+    (y : k.K) (d : Pack) (hy : Val k b d y) (h : ¬ Cmp k g y x) (nz : x ≠ 0) :
     LB k b G (d.plus c.swap) :=
   ofGrow k b G hx hy (.of_abs_le (Much.abs_lt h).le) nz
 
--- Closure: if a monomial times a lower-bound monomial is 1, it is upper bounded.
+-- If the product balances, x is bounded above. For nonzero x the lower
+-- bound on y makes x * y a unit, so balance gives x * y = 1.
 private theorem upper {c d : Pack} {x : k.K} (hx : Val k b c x)
     (l : LB k b G d) (check : Checked k b (c.plus d)) : x ≼ₐ[G] 1 := by
-  obtain ⟨_,hy,h⟩ := l
-  simpa only [mul_one, (hx.mul hy).eq_one check] using (Grow.refl x).mul h
+  by_cases nz : x = 0
+  · subst x
+    exact Grow.zero _
+  obtain ⟨y, hy, h⟩ := l
+  have unit : IsUnit (x * y) := isUnit_iff_ne_zero.mpr (mul_ne_zero nz (h.nonzero one_ne_zero))
+  have balance := (hx.mul hy).eq_one check unit
+  simpa only [mul_one, balance] using (Grow.refl x).mul h
 
-theorem forceMark (g : k.K) (c : Pack) (hc : Spot k b c (scale g))
+theorem forceMark (g : k.K) (c : Pack) (hc : Val k b c (scale g))
     (d : Pack) (l : LB k b G d) (check : Checked k b (c.plus d)) : Mark k G g :=
-  upper k b G (spotVal k b hc (scale_pos _).ne') l check
+  upper k b G hc l check
 
-theorem forceOut (g : k.K) (x : k.K) (c : Pack) (hx : Spot k b c x)
-    (y : k.K) (d : Pack) (hy : Spot k b d y) (h : ¬ Cmp k g y x) (nz : x ≠ 0)
+theorem forceOut (g : k.K) (x : k.K) (c : Pack) (hx : Val k b c x)
+    (y : k.K) (d : Pack) (hy : Val k b d y) (h : ¬ Cmp k g y x) (nz : x ≠ 0)
     (e : Pack) (l : LB k b G e) (check : Checked k b ((d.plus c.swap).plus e)) :
     Out k G g := by
   intro he; subst g
   apply h
-  have v := (spotVal k b hy (Much.nonzero h)).mul (spotVal k b hx nz).inv
+  have v := hy.mul hx.inv
   unfold Cmp
   simpa [mul_assoc, inv_mul_cancel₀ nz] using (upper k b G v l check).mul (Grow.refl x)
 

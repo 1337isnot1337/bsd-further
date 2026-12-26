@@ -11,7 +11,8 @@ Three natural numbers record the total mass and the packed exponents of
 the numerator and denominator. Multiplication adds the exponents, so the
 kernel can check their balance with arbitrary-precision Nat arithmetic.
 If the total mass is below the base, no digit carries. Equal packed numbers
-then give equal exponents at every index and the monomial evaluates to one.
+then give equal exponents at every index. If the monomial evaluates to a unit,
+that unit is one.
 -/
 
 @[expose] public section
@@ -43,16 +44,16 @@ end Pack
 section
 variable {K : Type*} [DivisionCommMonoid K]
 
-/-- Each pair of digits contributes a quotient of powers of the same unit.
+/-- Each pair of digits contributes a quotient of powers of the same element.
 The product is evaluated in `K` so magnitude bounds apply directly. -/
-inductive Decode (b : Nat) : (Nat → Kˣ) → Pack → K → Prop
+inductive Decode (b : Nat) : (Nat → K) → Pack → K → Prop
   | nil (env) : Decode b env Pack.zero 1
-  | cons (env : Nat → Kˣ) (p n : Nat) {t x}
+  | cons (env : Nat → K) (p n : Nat) {t x}
       (next : Decode b (fun i => env (i + 1)) t x) :
       Decode b env ⟨p + n + t.mass, p + b * t.pos, n + b * t.neg⟩
-        ((env 0 : K) ^ p / (env 0 : K) ^ n * x)
+        (env 0 ^ p / env 0 ^ n * x)
 
-variable {b : Nat} {f : Nat → Kˣ} {c d : Pack} {x y : K}
+variable {b : Nat} {f : Nat → K} {c d : Pack} {x y : K}
 
 theorem Decode.mul (hx : Decode b f c x) (hy : Decode b f d y) :
     Decode b f (c.plus d) (x * y) := by
@@ -94,7 +95,10 @@ theorem Decode.spot (i : Nat) : Decode b f (.spot (b ^ i)) (f i) := by
   | zero => simpa [Pack.spot, Pack.zero] using Decode.cons f 1 0 (.nil (b := b) _)
   | succ i ih => simpa [Pack.spot, pow_succ'] using Decode.cons f 0 0 ih
 
-theorem Decode.eq_one (hx : Decode b f c x) (h : c.check b = true) : x = 1 := by
+/-- A balanced monomial with unit value evaluates to one. The environment
+may contain nonunits, including zeros at unused indices in a field. -/
+theorem Decode.eq_one (hx : Decode b f c x) (h : c.check b = true) (u : IsUnit x) :
+    x = 1 := by
   rw [Pack.check, Bool.and_eq_true, Nat.beq_eq, Bool.not_eq_true', ← Bool.not_eq_true,
     Nat.ble_eq, not_le] at h
   obtain ⟨hp, hm⟩ := h
@@ -109,8 +113,13 @@ theorem Decode.eq_one (hx : Decode b f c x) (h : c.check b = true) : x = 1 := by
         Nat.mod_eq_of_lt (show p < b by omega), Nat.mod_eq_of_lt (show n < b by omega)]
       at e
     subst n
-    rw [((env 0).isUnit.pow p).div_self, one_mul]
-    exact ih (Nat.eq_of_mul_eq_mul_left (by omega) (Nat.add_left_cancel hp)) (by omega)
+    have ht : t.pos = t.neg :=
+      Nat.eq_of_mul_eq_mul_left (by omega) (Nat.add_left_cancel hp)
+    -- Each factor of a unit product is a unit, so the common power cancels.
+    obtain ⟨digit, tail⟩ := IsUnit.mul_iff.mp u
+    rw [div_eq_mul_inv] at digit
+    rw [(IsUnit.mul_iff.mp digit).1.div_self, one_mul]
+    exact ih (u := tail) ht (by omega)
 
 end
 
@@ -132,12 +141,13 @@ variable (k : Kit) (b : Basis k)
 /-- Branch used to build envs cheaply evaluable by definitional reduction. -/
 def fork (cut : Nat) (l r : Nat → k.K) (i : Nat) : k.K := cond (Nat.ble i cut) (l i) (r i)
 
-def Spot (c : Pack) (x : k.K) : Prop := ∃ i, c = Pack.spot (b.base ^ i) ∧ b.env i = x
+abbrev Mag.Val (c : Pack) (x : k.K) : Prop := Decode b.base b.env c x
 
 -- Reconstruction supplies proof `b.env i = x` by reflexivity.
 theorem spot_intro (i : Nat) (x : k.K) (q : Nat) (hx : b.env i = x) (hq : q = b.base)
-    : Spot k b (.spot (Nat.pow q i)) x :=
-  ⟨i, by rw [hq]; rfl, hx⟩
+    : Mag.Val k b (.spot (Nat.pow q i)) x := by
+  subst q x
+  exact Decode.spot i
 
 def Checked (c : Pack) : Prop := c.check b.base = true
 

@@ -46,8 +46,7 @@ private def unitCert (hy : Lit → Expr) (m : Monomial) : Builder Cert := do
   let c ← read
   match m with
   | .one x =>
-    let a ← locate x.e
-    return ⟨a.code, a.toCert.args (c.withBasis ``Mag.ofOne)⟩
+    return (← locate x.e).toCert
   | .mul x y z pr =>
     let a ← locate x.e
     let b ← locate y.e
