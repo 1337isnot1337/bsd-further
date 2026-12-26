@@ -10,60 +10,54 @@ namespace Game
 
 variable (g : Game)
 
-/-- One round needs room both for the docket and for each new support.
-Starting with `k` tests and width `H`, the vertex and row bounds cost factors
-of `R ^ 7` and `R ^ 17`, respectively. Two more factors of `R` cover the
-row contribution to the support, and one absorbs the extra point since
-`2 ≤ R`. Thus both bounds fit the same width for the next round. -/
+/-- A tape needs at most `R ^ 2 * k * H` slots. There are at most `R ^ 4` tapes.
+Counting the keys separately for each task costs a further factor of `R`.
+The remaining two factors cover the arrivals throughout the flow. -/
 theorem widths (k H : ℕ) (hk : 1 ≤ k) (hH : 1 ≤ H)
     : let d := g.R * (g.n * k)
-      g.docketWidth d H ≤ k * (H * g.R ^ 20) ∧
-        1 + g.R * (g.rowWidth d H * g.R) ≤ k * (H * g.R ^ 20) := by
+      g.docketWidth d H ≤ k * (H * g.R ^ 9) ∧
+        1 + g.R * (g.rowWidth d H * g.R) ≤ k * (H * g.R ^ 9) := by
   intro d
   have two := g.ok.two
-  have nr : g.n ≤ g.R := g.ok.many
-  have r : 1 ≤ g.R := by omega
-  have add {a b c : ℕ} (h : a ≤ c) (h' : b ≤ c) : a + b ≤ g.R * c :=
-    (Nat.add_le_add h h').trans (by rw [← two_mul]; gcongr)
-  have hd : d ≤ g.R ^ 3 * k := by
-    unfold d
-    rw [← mul_assoc]
-    refine Nat.mul_le_mul_right _ ?_
-    rw [show g.R ^ 3 = g.R * g.R ^ 2 by ring]
-    gcongr
-    exact nr.trans (le_self_pow₀ r (by decide))
-  have hc : g.n * g.R ^ 2 ≤ g.R ^ 3 * k :=
+  have np : 1 ≤ g.n := Fintype.card_pos
+  have nr : 16 * g.n ≤ g.R := by
+    exact_mod_cast (le_mul_of_one_le_right (by positivity) g.ok.one).trans
+      (g.ok.detail.trans (mul_le_of_le_one_left (by positivity) g.ok.small))
+  have v : g.tapeWidth d H ≤ g.R ^ 2 * (k * H) := by
+    unfold tapeWidth
+    rw [← mul_assoc, pow_two]
+    apply Nat.mul_le_mul_right
     calc
-      _ ≤ g.R * g.R ^ 2 := by gcongr
-      _ = g.R ^ 3 := by ring
-      _ ≤ _ := Nat.le_mul_of_pos_right _ hk
-  have v : g.vertexWidth d H ≤ g.R ^ 7 * (k * H) :=
+      d + g.n + 1 ≤ d + d := by
+        have hd : 2 * g.n * 1 ≤ d := by unfold d; rw [← mul_assoc]; gcongr
+        omega
+      _ = g.R * (2 * g.n) * k := by unfold d; ring
+      _ ≤ _ := by gcongr; omega
+  -- X bounds both the total docket of all tapes and the keys at each task.
+  let X := g.R ^ 6 * (k * H)
+  have q : g.n * g.R ^ 3 * g.tapeWidth d H ≤ X :=
     calc
-      _ ≤ (g.R * (g.R ^ 2 * (g.R * (g.R ^ 3 * k)))) * H :=
-        Nat.mul_le_mul_right _
-          (add (Nat.mul_le_mul_left _ (add hd hc)) (by apply Nat.succ_le_of_lt; positivity))
-      _ = _ := by ring
-  have row : g.rowWidth d H ≤ g.R ^ 17 * (k * H) := by
-    unfold rowWidth
-    rw [show g.R ^ 17 * (k * H) = g.R * (g.R * (g.R ^ 15 * (k * H))) by ring]
-    refine add (add (hd.trans ?_) ?_) (by apply Nat.succ_le_of_lt; positivity)
-    · gcongr
-      · decide
-      · exact Nat.le_mul_of_pos_right _ hH
-    · rw [show g.R ^ 15 * (k * H) = g.R * (g.R ^ 6 * g.R * (g.R ^ 7 * (k * H))) by ring]
-      gcongr
-  rw [show k * (H * g.R ^ 20) = g.R * (g.R ^ 19 * (k * H)) by ring]
+      _ ≤ g.R * g.R ^ 3 * (g.R ^ 2 * (k * H)) := by gcongr; omega
+      _ = X := by unfold X; ring
+  have sm : d + 1 ≤ X :=
+    calc
+      _ ≤ (d + g.n + 1) * H := by exact le_trans (by omega) (Nat.le_mul_of_pos_right _ hH)
+      _ ≤ _ := v.trans (by unfold X; gcongr; omega)
+  have row : g.rowWidth d H ≤ (g.n + 1) * X := by
+    rw [rowWidth, Nat.succ_mul, add_comm d, add_assoc]
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ q) sm
+  have bound : X + g.R ^ 2 * ((g.n + 1) * X) ≤ k * (H * g.R ^ 9) :=
+    calc
+      _ ≤ g.R ^ 2 * X + g.R ^ 2 * ((g.n + 1) * X) :=
+        Nat.add_le_add_right (Nat.le_mul_of_pos_left _ (by positivity)) _
+      _ = g.R ^ 2 * (g.n + 2) * X := by ring
+      _ ≤ g.R ^ 2 * g.R * X := by gcongr; omega
+      _ = _ := by unfold X; ring
   constructor
-  · unfold docketWidth
-    apply add
-    · rw [show g.R ^ 19 * (k * H) = g.R ^ 12 * (g.R ^ 7 * (k * H)) by ring]
-      gcongr
-      decide
-    · rw [show g.R ^ 19 * (k * H) = g.R ^ 2 * (g.R ^ 17 * (k * H)) by ring]
-      exact Nat.mul_le_mul (le_self_pow₀ r (by decide)) row
-  · refine add (by apply Nat.succ_le_of_lt; positivity) ?_
-    rw [show g.R ^ 19 * (k * H) = g.R * (g.R ^ 17 * (k * H) * g.R) by ring]
-    gcongr
+  · refine le_trans (Nat.add_le_add q (Nat.mul_le_mul ?_ row)) bound
+    exact le_self_pow₀ (by omega) (by decide)
+  · rw [mul_comm (g.rowWidth d H) g.R, ← mul_assoc, ← pow_two]
+    exact (Nat.add_le_add (by omega) (Nat.mul_le_mul_left _ row)).trans bound
 
 private theorem reduce {z c : ℝ} (h : (1 + g.e) * c ≤ g.R * (z + 1 / 2) + g.n * g.M)
     : c + g.n * g.M ≤ g.R * (z / (1 + g.e) + 1 / 2) := by
@@ -78,7 +72,7 @@ private theorem reduce {z c : ℝ} (h : (1 + g.e) * c ≤ g.R * (z + 1 / 2) + g.
     (show 0 ≤ (g.n:ℝ)*g.M by positivity),show 0 ≤ (g.n:ℝ)*g.M by positivity]
 
 theorem step {H z} (hH : 1 ≤ H) (can : g.Can (z + 1 / 2) H)
-    : g.Can (z / (1 + g.e) + 1 / 2) (H * g.R ^ 20) := by
+    : g.Can (z / (1 + g.e) + 1 / 2) (H * g.R ^ 9) := by
   intro K _ f
   let L := Fin g.R × (g.I × Option K)
   let f' t i (k : Option K) := k.elim (fun _ => 1) (fun j => f j t i)
@@ -108,7 +102,7 @@ theorem step {H z} (hH : 1 ≤ H) (can : g.Can (z + 1 / 2) H)
     rw [rel t ht]
     exact eq t ht i (some k)
 
-theorem many_rounds (T : ℕ) : g.Can (g.M / (1 + g.e) ^ T + 1 / 2) (g.R ^ (1 + 20 * T)) := by
+theorem many_rounds (T : ℕ) : g.Can (g.M / (1 + g.e) ^ T + 1 / 2) (g.R ^ (1 + 9 * T)) := by
   induction T with
   | zero =>
     rw [pow_zero, div_one, Nat.mul_zero, Nat.add_zero, pow_one]
@@ -119,12 +113,19 @@ theorem many_rounds (T : ℕ) : g.Can (g.M / (1 + g.e) ^ T + 1 / 2) (g.R ^ (1 + 
     exact g.step (Nat.one_le_pow _ _ (by have := g.ok.two; omega)) ih
 
 /-- Sparse obstruction in the pure challenge game. -/
-theorem obstruct (T : ℕ) (h : 2 * g.M < (1 + g.e) ^ T)
+theorem obstruct_small (T : ℕ) (h : 2 * g.M < (1 + g.e) ^ T)
     : ∃ docket : Finset g.Row,
-      docket.card ≤ g.R ^ (2 + 20 * T) ∧ ∀ w, g.Box w → (∀ a ∈ docket, g.Claim w a) → False := by
+      docket.card ≤ g.R ^ (2 + 9 * T) ∧ ∀ w, g.Box w → (∀ a ∈ docket, g.Claim w a) → False := by
   have lt : g.M / (1 + g.e) ^ T + 1 / 2 < 1 := by
     rw [← lt_sub_iff_add_lt, div_lt_iff₀ (by linarith [g.Mpos])]
     linarith
   obtain ⟨d, size, h⟩ := g.finish (g.many_rounds T) lt
-  rw [show 2 + 20 * T = (1 + 20 * T) + 1 by omega, pow_succ']
+  rw [show 2 + 9 * T = (1 + 9 * T) + 1 by omega, pow_succ']
   exact ⟨d, size.trans (Nat.mul_le_mul_right _ g.ok.two), h⟩
+
+/-- The original width used by the sparse LP. -/
+theorem obstruct (T : ℕ) (h : 2 * g.M < (1 + g.e) ^ T)
+    : ∃ docket : Finset g.Row,
+      docket.card ≤ g.R ^ (2 + 20 * T) ∧ ∀ w, g.Box w → (∀ a ∈ docket, g.Claim w a) → False := by
+  obtain ⟨d, size, bad⟩ := g.obstruct_small T h
+  exact ⟨d, size.trans (Nat.pow_le_pow_right (by have := g.ok.two; omega) (by omega)), bad⟩
