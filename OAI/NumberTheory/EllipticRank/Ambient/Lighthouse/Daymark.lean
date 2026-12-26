@@ -40,7 +40,7 @@ private lemma calm [PrismAPI] (z : Params) (p) :
 namespace Run
 open scoped OAI.NumberTheory.EllipticRank.Casting.Run
 open Filter Params
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook] [z.Starry]
+variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
     {t : Printing z.sheets} (col : z.Colored t)
     {p : HPrime} (hp : z.cfg.Has p) {s : Slot} {x : ℝˢ}
 include col hp

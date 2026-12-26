@@ -15,7 +15,7 @@ variable (z : Run)
 variable [PrismAPI] [Spectrum.WAPI] [z.toPlayhouse.OffBook]
 
 section
-variable [z.Starry] (sale : z.NilSale) (p : Printing z.sheets)
+variable (sale : z.NilSale) (p : Printing z.sheets)
 include sale
 
 lemma club_sale : (z.club p).Sale := by
@@ -42,5 +42,5 @@ lemma colored_jazz (sec : SectionPage (z.plates p)) :
 end
 
 theorem blues : z.Guard := by
-  rintro ⟨stars, _, p, sec⟩ sale
+  rintro ⟨_, p, sec⟩ sale
   exact ⟨z.jazz p, z.colored_jazz sale p sec⟩

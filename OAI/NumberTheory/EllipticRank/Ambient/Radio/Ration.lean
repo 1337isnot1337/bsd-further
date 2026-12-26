@@ -33,7 +33,7 @@ omit hp [PrismAPI] [z.toPlayhouse.OffBook] in
 private lemma flip (m : z.Mask) (l : z.feed.loc) (h : l ∉ m) : l ∈ z.feed.flip m := by
   standardize with h; exact h
 
-lemma sonar_prune [z.Starry] {U : z.H.Zone z.String} {i : z.Bit o}
+lemma sonar_prune {U : z.H.Zone z.String} {i : z.Bit o}
     (l : U ≤ z.fleet p) (hi : i ∈ₕ U) (f : IPred (z.cfg.k.fin p)) :
     ∃ j ∈ₕ U, ∀ᶠ ω in z.sonar p o, Same z.cfg.sea
       ((z.cfg.prune (z.cfg.placeFlag f)).hit (ω.color i)) (ω.color j) := by

@@ -69,8 +69,6 @@ abbrev fleet (p : HPrime) := z.base.red₂ p (z.axis z.master)
 
 @[legal] lemma legal_fleet : Legal z.fleet := by unfold fleet; legal
 
-variable [z.Starry]
-
 lemma sail_iso (p) {x} (hx : z.Size x) :
     SpanIso (z.flood p (z.sail x)) z.pull (z.base.red₂ p (z.axis x)) := by
   have h := z.tapped_axis hx
@@ -87,7 +85,7 @@ lemma anchors (p) :
 
 lemma aboard_fleet (p) {x} (hx : z.Size x) :
     z.base.red₂ p (z.axis x) ≤ z.fleet p :=
-  z.base.Q.red_mono _ (z.widen hx z.size_master (by trop only [hx]))
+  z.base.Q.red_mono _ (z.axis_widen hx z.size_master (by trop only [hx]))
 
 end Run
 

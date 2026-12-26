@@ -21,7 +21,7 @@ open Filter HX.Obj
 variable [PrismAPI] [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
 
-variable [z.Starry] [Spectrum.WAPI]
+variable [Spectrum.WAPI]
 
 lemma res_ev (hs : z.Lamp s) (le : t ≤ s) (hx : z.cfg.Strip x) :
     (z.res s t).comp (z.ev s x) = z.ev t x := by

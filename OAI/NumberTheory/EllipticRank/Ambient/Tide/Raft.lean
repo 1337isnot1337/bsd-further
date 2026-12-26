@@ -45,8 +45,6 @@ private lemma legal_lock_im {I : NSA.Obj.{0}}
 @[legal] lemma legal_raft₂ : Legal (@raft₂ z _ _) := by
   exact z.legal_lock_im _ (z.lock_legal z.together z.braces) _
 
-variable [z.Starry]
-
 lemma raft_le (X : z.cfg.soil p) : z.raft X ≤ z.fleet p :=
   (Zone.image_mono _ (z.lock_le z.aboard ..)).trans (z.anchor p).onto.le
 

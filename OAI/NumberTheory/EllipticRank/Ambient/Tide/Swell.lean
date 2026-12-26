@@ -58,7 +58,7 @@ lemma roll_lock {x : z.Pool R} {y : z.H.Pin o R}
     let := s.laws
     exact P.delay_hi _ _ _ hp d h nn hi
 
-lemma raft_roll [z.Starry] {x : z.H.Pin o z.String}
+lemma raft_roll {x : z.H.Pin o z.String}
     (hp : z.cfg.Has p) (k : z.cfg.Plays d t)
     {X : z.cfg.soil p} (h : z.cfg.sea ≤ X)
     (m : x ∈ₕ z.fleet p) :

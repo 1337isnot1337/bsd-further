@@ -54,7 +54,7 @@ lemma letter {R : z.feed.sig.Wire} {x : z.Pool R} {g : z.Via R z.Sock}
   dstd with c h l n pay pr safe
   exact F.letter D pr h c l safe (e * D.c.beat) n (@pay D.c)
 
-lemma beam [z.Starry] (hp : z.cfg.Has p)
+lemma beam (hp : z.cfg.Has p)
     {i j : z.Bit o} (m : i.pair j ∈ₕ z.base.red₂ p (z.pairzone s u w a))
     {Y : z.cfg.soil p}
     (wide : (z.cfg.stroke e).pen.pull (z.cfg.ghost s ⊔ z.cfg.sea) ≤ Y)
