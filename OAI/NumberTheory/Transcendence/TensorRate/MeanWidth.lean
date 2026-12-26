@@ -123,30 +123,22 @@ open scoped RealInnerProductSpace Pointwise
 
 variable
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E]
 
 /-- On a nonempty configuration, the mean width integrates the support function. -/
-theorem W_eq {S : Finset E} (hS : S.Nonempty)
-    : W S = Real.sqrt (2 * Real.pi) * ∫ u, support S hS u ∂stdGaussian E :=
-  dite_eq_left hS
+theorem width_eq [MeasurableSpace E] [BorelSpace E] {S : Finset E} (hS : S.Nonempty)
+    : width S = Real.sqrt (2 * Real.pi) * ∫ u, support S hS u ∂stdGaussian E := by
+  rw [BorelSpace.measurable_eq (α := E)]
+  exact dite_eq_left hS
 
 @[simp]
-theorem W_empty : W (∅ : Finset E) = 0 := dite_eq_right Finset.not_nonempty_empty
-
-theorem W_image_smul [DecidableEq E] (S : Finset E) {a : ℝ} (ha : 0 ≤ a)
-    : W (S.image (a • ·)) = a * W S := by
-  rcases S.eq_empty_or_nonempty with rfl | hS
-  · simp
-  simp only [W_eq (hS.image _), W_eq hS, support_smul S hS _ ha, integral_const_mul]
-  exact mul_left_comm ..
-
-variable [BorelSpace E]
+theorem width_empty : width (∅ : Finset E) = 0 := dite_eq_right Finset.not_nonempty_empty
 
 private theorem twice_range_of_three (a b c : ℝ)
     : 2 * (max a (max b c) + max (-a) (max (-b) (-c))) = |a - b| + |b - c| + |c - a| := by
   grind [abs_eq_max_neg]
 
-private theorem integral_precomp_neg (f : E → ℝ) (hf : AEStronglyMeasurable f (stdGaussian E))
+private theorem integral_precomp_neg [MeasurableSpace E] [BorelSpace E] (f : E → ℝ)
+    (hf : AEStronglyMeasurable f (stdGaussian E))
     : (∫ u, f (-u) ∂(stdGaussian E)) = ∫ u, f u ∂(stdGaussian E) := by
   let e : E ≃ₗᵢ[ℝ] E := LinearIsometryEquiv.neg ℝ
   have he := stdGaussian_map e
@@ -159,8 +151,9 @@ private theorem integral_precomp_neg (f : E → ℝ) (hf : AEStronglyMeasurable 
 The Gaussian mean width of three vertices equals their half-perimeter, allowing
 repeated or collinear vertices.
 -/
-theorem W_triangle [DecidableEq E] (a b c : E)
-    : W {a, b, c} = (dist a b + dist b c + dist c a) / 2 := by
+theorem width_triangle [DecidableEq E] (a b c : E)
+    : width {a, b, c} = (dist a b + dist b c + dist c a) / 2 := by
+  borelize E
   let f (u : E) := max ⟪u, a⟫ (max ⟪u, b⟫ ⟪u, c⟫)
   have hproj (v : E) : Integrable (fun u : E ↦ ⟪u, v⟫) (stdGaussian E) :=
     (IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const v
@@ -179,31 +172,32 @@ theorem W_triangle [DecidableEq E] (a b c : E)
     funext u
     simp only [support, Finset.sup'_insert (Finset.insert_nonempty _ _),
       Finset.sup'_insert (Finset.singleton_nonempty _), Finset.sup'_singleton, f]
-  rw [W_eq (Finset.insert_nonempty _ _), hs]
+  rw [width_eq (Finset.insert_nonempty _ _), hs]
   simp only [dist_eq_norm]
   linarith only [congrArg (Real.sqrt (2 * Real.pi) * ·) heq,
     normalized_integral_abs_inner (a - b), normalized_integral_abs_inner (b - c),
     normalized_integral_abs_inner (c - a)]
 
 /-- A segment has normalized mean width equal to its length. -/
-theorem W_pair [DecidableEq E] (a b : E) : W {a, b} = dist a b := by
-  simpa [dist_comm b a] using W_triangle a b b
+theorem width_pair [DecidableEq E] (a b : E) : width {a, b} = dist a b := by
+  simpa [dist_comm b a] using width_triangle a b b
 
 @[simp]
-theorem W_singleton (a : E) : W {a} = 0 := by
+theorem width_singleton (a : E) : width {a} = 0 := by
   classical
-  simpa using W_pair a a
+  simpa using width_pair a a
 
-theorem W_add [DecidableEq E] {S T : Finset E} (hS : S.Nonempty) (hT : T.Nonempty)
-    : W (S + T) = W S + W T := by
-  simp only [W_eq (hS.add hT), W_eq hS, W_eq hT, support_add S T hS hT,
+theorem width_add [DecidableEq E] {S T : Finset E} (hS : S.Nonempty) (hT : T.Nonempty)
+    : width (S + T) = width S + width T := by
+  borelize E
+  simp only [width_eq (hS.add hT), width_eq hS, width_eq hT, support_add S T hS hT,
     integral_add (integrable_support S hS) (integrable_support T hT), mul_add]
 
 /-- Uniform error on unit directions bounds the error in Gaussian mean width. -/
-theorem abs_W_sub_le
+theorem abs_width_sub_le [MeasurableSpace E] [BorelSpace E]
     (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
     {ε : ℝ} (hclose : ∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε)
-    : |W S - W T|
+    : |width S - width T|
       ≤ (Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E) * ε := by
   have pointwise (u : E) : |support S hS u - support T hT u| ≤ ε * ‖u‖ := by
     by_cases hu : u = 0
@@ -224,39 +218,42 @@ theorem abs_W_sub_le
       ((IsGaussian.integrable_fun_id (μ := stdGaussian E)).norm.const_mul ε)
       (Eventually.of_forall pointwise)
   simp only [Real.norm_eq_abs, integral_const_mul] at integralBound
-  rw [W_eq hS, W_eq hT, ← mul_sub,
+  rw [width_eq hS, width_eq hT, ← mul_sub,
     ← integral_sub (integrable_support S hS) (integrable_support T hT), abs_mul,
     abs_of_nonneg (Real.sqrt_nonneg _)]
   exact (mul_le_mul_of_nonneg_left integralBound (Real.sqrt_nonneg _)).trans_eq (by ring)
 
 variable {S T : Finset E}
 
-theorem W_le_support (hs : S.Nonempty) (ht : T.Nonempty) (h : ∀ g, support S hs g ≤ support T ht g)
-    : W S ≤ W T := by
-  rw [W_eq hs, W_eq ht]
+theorem width_le_support (hs : S.Nonempty) (ht : T.Nonempty)
+    (h : ∀ g, support S hs g ≤ support T ht g)
+    : width S ≤ width T := by
+  borelize E
+  rw [width_eq hs, width_eq ht]
   exact mul_le_mul_of_nonneg_left (integral_mono (integrable_support ..) (integrable_support ..) h)
     (Real.sqrt_nonneg _)
 
-private theorem W_le (hs : S.Nonempty) (h : S ⊆ T) : W S ≤ W T :=
-  W_le_support hs (hs.mono h) fun _ => Finset.sup'_le _ _ fun _ hx => Finset.le_sup' _ (h hx)
+private theorem width_le (hs : S.Nonempty) (h : S ⊆ T) : width S ≤ width T :=
+  width_le_support hs (hs.mono h) fun _ => Finset.sup'_le _ _ fun _ hx => Finset.le_sup' _ (h hx)
 
-theorem W_nonneg (S : Finset E) : 0 ≤ W S := by
+theorem width_nonneg (S : Finset E) : 0 ≤ width S := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · exact le_of_eq W_empty.symm
-  · rw [← W_singleton a]
-    exact W_le (Finset.singleton_nonempty _) (Finset.singleton_subset_iff.mpr ha)
+  · exact le_of_eq width_empty.symm
+  · rw [← width_singleton a]
+    exact width_le (Finset.singleton_nonempty _) (Finset.singleton_subset_iff.mpr ha)
 
-theorem W_mono (h : S ⊆ T) : W S ≤ W T := by
+theorem width_mono (h : S ⊆ T) : width S ≤ width T := by
   rcases S.eq_empty_or_nonempty with rfl | hs
-  · rw [W_empty]
-    exact W_nonneg T
-  · exact W_le hs h
+  · rw [width_empty]
+    exact width_nonneg T
+  · exact width_le hs h
 
-theorem W_translate [DecidableEq E] (S : Finset E) (a : E) : W (S.image (a + ·)) = W S := by
+theorem width_translate [DecidableEq E] (S : Finset E) (a : E)
+    : width (S.image (a + ·)) = width S := by
   rcases S.eq_empty_or_nonempty with rfl | hs
   · simp
   rw [show S.image (a + ·) = {a} + S by
       ext; simp only [Finset.mem_image, Finset.mem_add, Finset.mem_singleton, exists_eq_left],
-    W_add (Finset.singleton_nonempty _) hs, W_singleton, zero_add]
+    width_add (Finset.singleton_nonempty _) hs, width_singleton, zero_add]
 
 end OAI.NumberTheory.Transcendence.TensorRate

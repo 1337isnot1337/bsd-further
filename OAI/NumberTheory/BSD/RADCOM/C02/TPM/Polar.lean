@@ -14,7 +14,6 @@ noncomputable section
 
 open scoped RealInnerProductSpace Pointwise Classical
 open OAI.NumberTheory.Transcendence.TensorRate
-open OAI.NumberTheory.HeckeWeil.T (width)
 
 namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
@@ -26,13 +25,10 @@ variable
 public lemma width_half {s : Finset E} (hs : s.Nonempty) {p a b : E} (h : p+p = a+b) :
     width (insert p (insert a s)) + width (insert p (insert b s)) + width s ≤
       width (insert a s) + width (insert b s) + width (insert p s) := by
-  let := borel E
-  have : BorelSpace E := ⟨rfl⟩
-  change W _ + W _ + W _ ≤ W _ + W _ + W _
   have ne (x : E) (s : Finset E) : (insert x s).Nonempty := Finset.insert_nonempty ..
-  rw [← W_add (ne ..) (ne ..), ← W_add ((ne ..).add (ne ..)) hs,
-    ← W_add (ne ..) (ne ..), ← W_add ((ne ..).add (ne ..)) (ne ..)]
-  apply W_mono
+  rw [← width_add (ne ..) (ne ..), ← width_add ((ne ..).add (ne ..)) hs,
+    ← width_add (ne ..) (ne ..), ← width_add ((ne ..).add (ne ..)) (ne ..)]
+  apply width_mono
   intro v hv
   obtain ⟨_,hv',z,hz,rfl⟩ := Finset.mem_add.mp hv
   obtain ⟨x,hx,y,hy,rfl⟩ := Finset.mem_add.mp hv'
@@ -62,15 +58,13 @@ lemma minkowski [Fintype ι] (s : ι → Finset E) (x : E) :
 
 lemma width_sum (s : ι → Finset E) (hs : ∀ i, (s i).Nonempty) (t : Finset ι) :
     width (∑ i ∈ t, s i) = ∑ i ∈ t, width (s i) := by
-  let := borel E
-  have : BorelSpace E := ⟨rfl⟩
-  suffices (∑ i ∈ t, s i).Nonempty ∧ W (∑ i ∈ t, s i) = ∑ i ∈ t, W (s i) from this.2
+  suffices (∑ i ∈ t, s i).Nonempty ∧ width (∑ i ∈ t, s i) = ∑ i ∈ t, width (s i) from this.2
   induction t using Finset.induction_on with
   | empty =>
     rw [Finset.sum_empty, Finset.sum_empty]
-    exact ⟨Finset.singleton_nonempty _, W_singleton _⟩
+    exact ⟨Finset.singleton_nonempty _, width_singleton _⟩
   | insert i t h ih =>
-    rw [Finset.sum_insert h, Finset.sum_insert h, W_add (hs i) ih.1, ih.2]
+    rw [Finset.sum_insert h, Finset.sum_insert h, width_add (hs i) ih.1, ih.2]
     exact ⟨(hs i).add ih.1,rfl⟩
 
 end
@@ -137,10 +131,8 @@ public lemma cube [Infinite K] (hm : 0 < m) (p : Ice S K) (f : Box m → S)
     simp [← mul_assoc, σ_xor]
   have hs : s.Nonempty := ⟨_,hv default⟩
   have WB (i) : width (B i) = width s :=
-    HeckeWeil.T.Width.isometry (isometry_iff_dist_eq.mpr (dist_flip i)) s
-  let := borel (Box m)
-  have : BorelSpace (Box m) := ⟨rfl⟩
-  have w : width (∑ j, A j) ≤ width (∑ i, B i) := W_mono sub
+    HeckeWeil.T.width_isometry (isometry_iff_dist_eq.mpr (dist_flip i)) s
+  have w : width (∑ j, A j) ≤ width (∑ i, B i) := width_mono sub
   rw [width_sum A (fun _ => Finset.insert_nonempty ..), width_sum B (fun _ => hs.image _)] at w
   simp only [WB, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     ← Nat.card_eq_fintype_card] at w
@@ -150,9 +142,9 @@ public lemma cube [Infinite K] (hm : 0 < m) (p : Ice S K) (f : Box m → S)
   · simp [d,PiLp.inner_apply,dir,Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by field_simp
-  · change 2 * d j ≤ W (A j)
+  · change 2 * d j ≤ width (A j)
     unfold A
-    rw [W_pair, PiLp.dist_single_same, Real.dist_eq, sub_neg_eq_add, ← two_mul]
+    rw [width_pair, PiLp.dist_single_same, Real.dist_eq, sub_neg_eq_add, ← two_mul]
     exact le_abs_self _
 
 end Tile

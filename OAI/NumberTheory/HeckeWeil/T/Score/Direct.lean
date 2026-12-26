@@ -55,7 +55,7 @@ lemma sc_sum_le (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
 lemma sc_direct (hu : u.Nonempty) (hv : V.supp ⊆ u) (hs : V.Score s)
     {A : I → X → K} (hd : DisjointFamily u V A) :
     P.score V s (∑ i, A i) = soft (width u + C.c) (fun i => P.score V s (A i)) := by
-  have hw := add_nonneg (Width.nonneg u) C.c_nonneg
+  have hw := add_nonneg (width_nonneg u) C.c_nonneg
   have direct (n) (m : Marginal V n) :
       P.book.vval (V.pow n) (∑ f, m.cell.indicator (word A f)) =
         soft (width u + C.c) (fun f => P.book.vval (V.pow n) (m.cell.indicator (word A f))) := by

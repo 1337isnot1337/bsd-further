@@ -283,13 +283,13 @@ open scoped Pointwise Classical
 noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+variable [FiniteDimensional ℝ E]
 
 /--
 Triangle additivity identifies an order-preserving price on the homogeneous
 flat once the continuous triangle supports have dense linear span.
 -/
-theorem price_eq_W_of_dense_triangleSupports
+theorem price_eq_width_of_dense_triangleSupports
     (hdense : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)))
     (δ : Finset E → ℝ) (hzero : δ {0} = 0)
     (hadd : ∀ (S : Finset E),
@@ -297,11 +297,12 @@ theorem price_eq_W_of_dense_triangleSupports
     (hmono : ∀ P Q : Finset E, ∀ hP : P.Nonempty, ∀ hQ : Q.Nonempty,
       sphereSupport P hP ≤ sphereSupport Q hQ → δ P ≤ δ Q)
     (S : Finset E) (hS : S.Nonempty)
-    : δ S = W S := by
-  let D (P : Finset E) := δ P - W P
+    : δ S = width S := by
+  borelize E
+  let D (P : Finset E) := δ P - width P
   have tri (P : Finset E) (hP : P.Nonempty) (a b c : E)
       : D (P + {a, b, c}) = D P := by
-    simp only [D, hadd P hP, W_add hP (Finset.insert_nonempty _ _), W_triangle]
+    simp only [D, hadd P hP, width_add hP (Finset.insert_nonempty _ _), width_triangle]
     ring
   have h0 : D {0} = 0 := by simp [D, hzero]
   let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
@@ -324,7 +325,7 @@ theorem price_eq_W_of_dense_triangleSupports
         exact hu
       have price := hmono U V hU hV fun u ↦
         show support U hU u ≤ support V hV u by linarith [(abs_lt.mp (bounds u)).2]
-      have width := abs_W_sub_le V U hV hU (ε := 2 * ε) fun u hu ↦ by
+      have width := abs_width_sub_le V U hV hU (ε := 2 * ε) fun u hu ↦ by
         obtain ⟨l, r⟩ := abs_lt.mp (bounds ⟨u, hu⟩)
         dsimp only at l r
         exact abs_le.mpr ⟨by linarith, by linarith⟩
@@ -380,12 +381,12 @@ theorem homogeneousFlatLaw_of_triangle_le
     (hpair : ∀ a b : E, δ {a, b} = dist a b)
     (hupper : ∀ a b c : E, δ {a, b, c} ≤ (dist a b + dist b c + dist c a) / 2)
     (S : Finset E) (hS : S.Nonempty)
-    : δ S = W S := by
+    : δ S = width S := by
   have hsingle (x : E) : δ {x} = 0 := by simpa using hpair x x
   have hsum := price_add_le_of_jointConvex δ hjoint hscale
   have htrans := price_translate_of_add_le δ hsum hsingle
   have hseg := price_add_segment δ hmono htrans hsubmod hsum hpair
-  exact price_eq_W_of_dense_triangleSupports dense_span_triangleSupports δ (hsingle 0)
+  exact price_eq_width_of_dense_triangleSupports dense_span_triangleSupports δ (hsingle 0)
     (price_add_triangle δ hsum hseg hupper)
     (price_le_of_support_le hjoint hmono) S hS
 

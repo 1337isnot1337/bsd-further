@@ -96,8 +96,8 @@ lemma resize (o d e : Base) {s k : ℝ} (hs : 0 < s) (hk : 0 < k) :
       s*k * Play.bias α d e := by
   rw [bias_eq, ← mul_assoc, mul_assoc s k]
   rw [← abs_of_pos hk, ← abs_of_pos hs]
-  rw [← OAI.NumberTheory.HeckeWeil.T.Width.smul, ← OAI.NumberTheory.HeckeWeil.T.Width.isometry (isometry_add_left o)
-    (Finset.image _ _), ← OAI.NumberTheory.HeckeWeil.T.Width.smul]
+  rw [← HeckeWeil.T.width_smul, ← HeckeWeil.T.width_isometry (isometry_add_left o)
+    (Finset.image _ _), ← HeckeWeil.T.width_smul]
   simp only [abs_of_pos hs, abs_of_pos hk, Finset.image_insert, Finset.image_singleton, smul_zero, add_zero]
 
 variable [Finite α] [Nonempty α]

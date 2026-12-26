@@ -51,7 +51,7 @@ lemma wire (p q : Point k) [Nonempty X] :
   let := Fintype.ofFinite X
   have e : joint p q X = ghzView {p, q} X := by
     ext; simp [joint, ghzView]; grind
-  rw [e, (P.split (Finset.insert_nonempty ..)).ghz P.rules, Width.pair]
+  rw [e, (P.split (Finset.insert_nonempty ..)).ghz P.rules, width_pair]
   simp [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card]
 
 lemma wire_le (p q : Point k) (hc : C.c = 0) :
@@ -80,7 +80,7 @@ lemma sum_le {I : Type} [Fintype I] {L : Layout (Point k) X} {s : Finset (Point 
 lemma width_ball {s : Finset (Point k)} {p : Point k} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ q ∈ s, dist q p ≤ r) :
     width s ≤ 2 * k * r := by
-  rw [← Width.isometry (isometry_add_right (-p))]
+  rw [← width_isometry (isometry_add_right (-p))]
   simpa [Point] using Width.ball (s := s.image (· + -p)) hr
     (by
       intro _ hx

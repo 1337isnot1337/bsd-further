@@ -49,21 +49,21 @@ lemma narrow {d : ℝ} (hd : 0 ≤ d) (hl : Small d (uses f.l)) (hr : Small d (u
   let u := f.ls ∪ f.rs
   have hu : u.Nonempty := ⟨0, Finset.mem_union_left _ (Finset.mem_insert_self ..)⟩
   have wt : width t = f.J := by
-    rw [Width.pair, dist_zero_right, norm_neg, norm_smul, he,
+    rw [width_pair, dist_zero_right, norm_neg, norm_smul, he,
       Real.norm_eq_abs, abs_of_nonneg hJ, mul_one]
-  have lo : f.J ≤ width f.sites := wt.ge.trans (Width.mono
+  have lo : f.J ≤ width f.sites := wt.ge.trans (width_mono
     (Finset.insert_subset f.spot (Finset.singleton_subset_iff.mpr f.zero)))
   rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr lo), sub_le_iff_le_add]
   calc
     _ ≤ width (u + t) := by
-      apply Width.mono
+      apply width_mono
       intro p hp
       rcases Finset.mem_union.mp hp with hp|hp
       · obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hp
         exact Finset.mem_add.mpr ⟨q, Finset.mem_union_left _ hq, _,
           Finset.mem_insert_self .., (sub_eq_add_neg ..).symm⟩
       · exact Finset.mem_add.mpr ⟨p, Finset.mem_union_right _ hp, 0, by simp [t], add_zero _⟩
-    _ = width u + f.J := by rw [Width.add hu (Finset.insert_nonempty ..), wt]
+    _ = width u + f.J := by rw [width_add hu (Finset.insert_nonempty ..), wt]
     _ ≤ _ := by
       have h := Width.ball (s := u) hd ((hl.insert hd).union (hr.insert hd))
       rw [show Module.finrank ℝ Plane = 2 by simp [Plane]] at h
