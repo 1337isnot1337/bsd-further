@@ -118,26 +118,34 @@ theorem crossing_factors (H E t w : ℕ) (htw : t+w = 8*(H+E)) :
     ∃ F : Factors (Input H) (Input E) (Output t) (Output w), ∀ i j x y,
       F.entry i j x y = if i = j ∧ x = y then 1 else 0 := by
   obtain ⟨z, hz⟩ := collision H E
-  obtain ⟨B, hB⟩ := gram_inverse H
   obtain ⟨l, r, h⟩ := truncated (k := arity H) (d := arity E) (H+E) (le_refl (t+1))
   obtain ⟨l', r', h'⟩ := truncated (k := arity H) (d := arity E) (H+E) (Nat.le_succ w)
-  let F : Factors (Input H) (Input E) (Output t) (Output w) :=
-    ⟨fun i x s => z * l (data i) (data x) s,
-     fun j y => r (data j.swap) (data y.swap),
-     fun i y s => z * (-1)^power (data i) * r' (data i) (data y.swap) s,
-     fun j x s => (-1)^power (data j.swap) * l' (data j.swap) (data x) s⟩
-  have hf (i j : Input H) (x y : Input E) :
-      F.entry i j x y = gram H i j * (if x = y then 1 else 0) := by
-    rw [← hz, split_Q htw _ _ _ _ (Nat.add_le_add (max_le (power_le _) (power_le _))
+  let F : Factors (Pair (arity H)) (Input E) (Output t) (Output w) :=
+    ⟨fun i x s => z * l i (data x) s,
+     fun j y => r j.swap (data y.swap),
+     fun i y s => z * (-1)^power i * r' i (data y.swap) s,
+     fun j x s => (-1)^power j.swap * l' j.swap (data x) s⟩
+  have hf (i j : Pair (arity H)) (hi : power i ≤ H) (hj : power j.swap ≤ H) (x y : Input E) :
+      F.entry i j x y = form i j * (if x = y then 1 else 0) := by
+    rw [← hz, split_Q htw _ _ _ _ (Nat.add_le_add (max_le hi hj)
       (max_le (power_le _) (power_le _))), h, h', mul_add, pow_add]
     simp only [F, Factors.entry]
     rw [mul_sum, ← mul_assoc, mul_sum]
     congr 1 <;> exact sum_congr rfl fun _ _ => by ac_rfl
-  refine ⟨F.rowMap B, fun i j x y => ?_⟩
-  rw [Factors.rowMap_entry]
-  simp_rw [hf, ← mul_assoc, ← sum_mul]
-  change ((B * gram H) i j) * _ = _
-  rw [hB, Matrix.one_apply]
-  by_cases hij : i = j <;> simp [hij]
+  refine ⟨F.pull (fun i : Input H => options (data i)) (fun i => transform signed (data i))
+    (fun j => transform beta (data j)), fun i j x y => ?_⟩
+  rw [Factors.pull_entry]
+  have he : (if i = j ∧ x = y then 1 else 0 : ℤ) =
+      (if i = j then 1 else 0) * (if x = y then 1 else 0) := by
+    by_cases hij : i = j <;> simp [hij]
+  rw [he, ← form_cancel, sum_mul]
+  apply sum_congr rfl
+  intro a ha
+  rw [sum_mul]
+  apply sum_congr rfl
+  intro b hb
+  have eq : power b.swap = power b := by simp [power, sum_add_distrib]; omega
+  rw [hf a b (within ha) (eq.trans_le (within hb))]
+  simp only [mul_assoc]
 
 end OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound

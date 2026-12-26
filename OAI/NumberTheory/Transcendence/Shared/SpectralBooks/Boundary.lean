@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 public import OAI.NumberTheory.Transcendence.Shared.SpectralBooks.FourPoint
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Group.ForwardDiff
 
 /-! # The value at the collision of the two apices -/
 
@@ -54,49 +55,114 @@ private theorem delta_det (i j : Label H) :
       (by change listOf i r ∈ j.val; rw [e]; exact j.val.orderEmbOfFin_mem _ _)
     simp [minor, δ, ne]
 
-private theorem apex_det (i j : Label H) :
-    (minor C i j).det = pairing i.val j.val := by
-  have e : minor C i j = Matrix.of fun r s =>
-      (-1 : ℤ)^(listOf i r) * (minor (fun m n => ((m+n).choose m : ℤ)) i j) r s := rfl
-  rw [e, det_mul_column, pairing, stateMinor_of_card _ (label_arity i) (label_arity j),
-    pairingSign, prod_pow_eq_pow_sum]
-  have h : ∑ r, listOf i r = ∑ n ∈ i.val, n := by
-    simpa [listOf] using (sum_map univ (i.val.orderEmbOfFin (label_arity i)).toEmbedding
-      (fun n => n)).symm
-  rw [h]
-  rfl
+variable {k : ℕ}
 
-def gram (H : ℕ) : Matrix (Input H) (Input H) ℤ :=
-  Matrix.of fun i j => pairing i.1.val j.1.val * pairing i.2.val j.2.val
+/-- Forward differences diagonalize the binomial pairing. -/
+def beta (i m : ℕ) : ℤ := (-1)^(i-m) * (i.choose m : ℤ)
 
-theorem gram_inverse (H : ℕ) : ∃ B, B * gram H = 1 := by
-  obtain ⟨A, h⟩ := pairing_left_inverse H
-  refine ⟨Matrix.of fun i j => A i.1 j.1 * A i.2 j.2, ?_⟩
-  ext ⟨i, j⟩ ⟨r, s⟩
-  simp only [gram, mul_apply, Fintype.sum_prod_type, of_apply, one_apply, Prod.mk.injEq]
-  conv_lhs =>
-    arg 2; ext m; arg 2; ext n; rw [mul_mul_mul_comm]
-  simp_rw [← mul_sum, ← sum_mul]
-  have t := congrArg (fun M => M i r) h
-  have u := congrArg (fun M => M j s) h
-  simp only [mul_apply, of_apply, one_apply] at t u
-  rw [t, u]
-  split_ifs <;> simp_all
+private theorem difference (i j : ℕ) :
+    ∑ m ∈ range (i+1), beta i m * P m j = δ i j := by
+  simpa [beta, P, fwdDiff_iter_eq_sum_shift, δ] using (fwdDiff_iter_choose_zero (R := ℤ) j i)
+
+private theorem shifted (i j : ℕ) :
+    ∑ m ∈ range (i+1), (beta i m * (-1)^m) * C m j = P j i := by
+  have e (m : ℕ) (hm : m ∈ range (i+1)) : (beta i m * (-1)^m) * C m j =
+      ∑ n ∈ range (i+1), beta i m * P m n * P j n := by
+    rw [C, ← mul_assoc, mul_assoc (beta i m), ← mul_pow, neg_mul_neg, one_mul, one_pow,
+      mul_one, ← pascal_gram_entry (mem_range.mp hm) (j := j), mul_sum]
+    exact sum_congr rfl fun _ _ => (mul_assoc ..).symm
+  rw [sum_congr rfl e, sum_comm]
+  simp_rw [← sum_mul, difference]
+  simp [δ]
+
+def choices (a : Fin k → ℕ) := Fintype.piFinset (fun i => range (a i+1))
+
+def kernel (f : ℕ → ℕ → ℤ) (a b : Fin k → ℕ) :=
+  (Matrix.of fun i j => f (a i) (b j)).det
+
+def coeffs (c : ℕ → ℕ → ℤ) (a s : Fin k → ℕ) := ∏ i, c (a i) (s i)
+
+/-- Multilinearity of a determinant in its columns. Varying the modes
+independently lets us use repeated tuples as well as increasing ones. -/
+private theorem columns (f c g : ℕ → ℕ → ℤ)
+    (h : ∀ i j, ∑ m ∈ range (i+1), c i m * f j m = g j i) (a b : Fin k → ℕ) :
+    ∑ s ∈ choices b, coeffs c b s * kernel f a s = kernel g a b := by
+  simp only [choices, coeffs, kernel, det_apply', of_apply, mul_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro σ _
+  simp_rw [← h, prod_univ_sum (κ := fun _ => ℕ), mul_sum]
+  apply sum_congr rfl
+  intro s _
+  rw [prod_mul_distrib, mul_left_comm]
+
+def signed (i m : ℕ) := beta i m * (-1)^m
+
+theorem differences (a b : Fin k → ℕ) :
+    ∑ s ∈ choices a, ∑ t ∈ choices b, coeffs signed a s * coeffs beta b t * kernel C s t =
+      kernel δ a b := by
+  rw [sum_comm]
+  have e (t : Fin k → ℕ) : ∑ s ∈ choices a,
+      coeffs signed a s * coeffs beta b t * kernel C s t =
+      coeffs beta b t * kernel (fun i j => P j i) a t := by
+    rw [show kernel (fun i j => P j i) a t = kernel P t a from
+      (det_transpose (Matrix.of fun i j => P (t i) (a j))),
+      ← columns (fun i j => C j i) signed P shifted, mul_sum]
+    apply sum_congr rfl
+    intro s _
+    rw [show kernel (fun i j => C j i) t s = kernel C s t from
+      (det_transpose (Matrix.of fun i j => C (s i) (t j)))]
+    ac_rfl
+  simp_rw [e]
+  exact columns _ _ _ (fun i j => by simpa [δ, eq_comm] using difference i j) _ _
+
+def options (a : Pair k) := choices a.1 ×ˢ choices a.2
+
+def transform (c : ℕ → ℕ → ℤ) (a s : Pair k) := coeffs c a.1 s.1 * coeffs c a.2 s.2
+
+def form (a b : Pair k) := kernel C a.1 b.1 * kernel C a.2 b.2
+
+theorem within {a : Input H} {s : Pair (arity H)} (h : s ∈ options (data a)) :
+    power s ≤ H := by
+  refine le_trans ?_ (power_le a)
+  obtain ⟨hl, hr⟩ := mem_product.mp h
+  have l := Fintype.mem_piFinset.mp hl
+  have r := Fintype.mem_piFinset.mp hr
+  exact add_le_add (sum_le_sum fun i _ =>
+    Nat.add_le_add_right (mem_range_succ_iff.mp (l i)) 1)
+    (sum_le_sum fun i _ => mem_range_succ_iff.mp (r i))
+
+theorem form_cancel (a b : Input H) :
+    ∑ s ∈ options (data a), ∑ t ∈ options (data b),
+      transform signed (data a) s * transform beta (data b) t * form s t =
+      if a = b then 1 else 0 := by
+  let A := data a
+  let B := data b
+  have e : (if a = b then 1 else 0 : ℤ) = kernel δ A.1 B.1 * kernel δ A.2 B.2 := by
+    change _ = (minor δ a.1 b.1).det * (minor δ a.2 b.2).det
+    rw [delta_det, delta_det]
+    split_ifs <;> simp_all [Prod.ext_iff]
+  rw [e, ← differences, ← differences]
+  simp only [options, sum_product, sum_mul_sum, transform, form]
+  apply sum_congr rfl
+  intro i _
+  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
 
 /-- At u=1 the apex rows pair only with the opposite apex. Reorder columns
 and collect apex slots to see the block triangular determinant. -/
 theorem collision (H E : ℕ) :
-    ∃ z : ℤ, ∀ (a b : Input H) (x y : Input E),
-    z * (M (1 : ℤ) (data a) (data b.swap) (data x) (data y.swap)).det =
-      gram H a b * (if x = y then 1 else 0) := by
+    ∃ z : ℤ, ∀ (a b : Pair (arity H)) (x y : Input E),
+    z * (M (1 : ℤ) a b.swap (data x) (data y.swap)).det =
+      form a b * (if x = y then 1 else 0) := by
   let σ := Equiv.sumComm (Half (arity H) (arity E)) (Half (arity H) (arity E))
   let e := Equiv.sumSumSumComm (Fin (arity H)) (Fin (arity H)) (Fin (arity E)) (Fin (arity E))
   refine ⟨(-1)^(arity H + arity E) * ↑(Equiv.Perm.sign σ), ?_⟩
   intro a b x y
-  let L := M (1 : ℤ) (data a) (data b.swap) (data x) (data y.swap)
+  let L := M (1 : ℤ) a b.swap (data x) (data y.swap)
   let N := (L.submatrix id σ).submatrix e e
   have t : N = Matrix.fromBlocks
-      (Matrix.fromBlocks (minor C a.1 b.1) 0 0 (-(minor C a.2 b.2).transpose))
+      (Matrix.fromBlocks (Matrix.of fun i j => C (a.1 i) (b.1 j)) 0 0
+        (-(Matrix.of fun i j => C (a.2 i) (b.2 j)).transpose))
       0 N.toBlocks₂₁
       (Matrix.fromBlocks (minor δ x.1 y.1) 0 0 (-(minor δ x.2 y.2).transpose)) := by
     ext i j
@@ -110,13 +176,14 @@ theorem collision (H E : ℕ) :
   rw [mul_assoc, ← hσ, ← det_submatrix_equiv_self e]
   change _ * N.det = _
   rw [t, det_fromBlocks_zero₁₂, det_fromBlocks_zero₁₂, det_fromBlocks_zero₁₂, det_neg, det_neg,
-    det_transpose, det_transpose, apex_det, apex_det, delta_det, delta_det, gram, of_apply,
+    det_transpose, det_transpose, delta_det, delta_det, form, kernel, kernel,
     Fintype.card_fin, Fintype.card_fin, pow_add]
   have h (n : ℕ) : (-1 : ℤ)^n * (-1)^n = 1 := by rw [← mul_pow]; simp
   by_cases hx : x = y
   · subst y
     simp only [ite_true, mul_one]
-    linear_combination pairing a.1.val b.1.val * pairing a.2.val b.2.val *
+    linear_combination (Matrix.of fun i j => C (a.1 i) (b.1 j)).det *
+      (Matrix.of fun i j => C (a.2 i) (b.2 j)).det *
       ((-1 : ℤ)^arity E * (-1)^arity E * h (arity H) + h (arity E))
   · simp [hx]
     intro hy hz
