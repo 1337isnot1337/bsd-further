@@ -64,17 +64,6 @@ def fieldMatrix (N : ℕ) (side : Bool) (I : State)
     : Matrix (FockState N) (FockState N) (LaurentPolynomial ℤ) :=
   normal (LaurentPolynomial ℤ) (creationField N) (annihilationField N) (fieldWord side I)
 
-/--
-The cutoff matrix of a pure block has exactly the mode coefficient in its possible
-degree. On setting the first variable to one this becomes a constant Laurent polynomial.
--/
-theorem fieldMatrix_apply (N : ℕ) (side : Bool) (I : State) (α β : FockState N)
-    : fieldMatrix N side I α β
-      = C (blockMode I (modeDegree (I.sort (· ≤ ·)) α.val β.val) α.val β.val)
-        * T (fieldExponent side (modeDegree (I.sort (· ≤ ·)) α.val β.val)) := by
-  rw [fieldMatrix, normal_matrix_apply, fieldWord, mixedNormal_one_variable]
-  rfl
-
 end Fermion
 
 end
@@ -324,17 +313,6 @@ namespace Fermion
 
 open LaurentPolynomial
 
-/-- If one Laurent variable is specialized to one, the missing exponent can
-still be recovered from the total coupled degree of the two homogeneous modes. -/
-private lemma coeff_pair (f g : ℤ → ℤ) (d e B w : ℤ)
-    (hf : ∀ b, f b ≠ 0 → d = b) (hg : ∀ b, g b ≠ 0 → e = b)
-    (hs : f d ≠ 0 → g e ≠ 0 → d + e = B) :
-    (C (f d) * (C (g e) * T e) : LaurentPolynomial ℤ).coeff w =
-      f (B-w) * g w := by
-  rw [← mul_assoc, ← map_mul, ← single_eq_C_mul_T]
-  rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  split <;> grind [mul_zero, zero_mul]
-
 /--
 One block uses the constant field, the other uses the Laurent variable.
 In either multiplication order, equal total energy shift fixes the other
@@ -347,20 +325,15 @@ theorem coeff_field_pair
     (hL : 2 * (L : ℤ) + 2 = (weight i : ℤ) + weight j)
     : (fieldMatrix N false i α β * fieldMatrix N true j γ δ).coeff w
       = blockMode i (-1 - L - w) α.val β.val * blockMode j w γ.val δ.val := by
-  rw [fieldMatrix_apply, fieldMatrix_apply]
-  simp only [fieldExponent, Bool.false_eq_true, ↓ reduceIte, T_zero, mul_one]
-  let di := modeDegree (i.sort (· ≤ ·)) α.val β.val
-  let dj := modeDegree (j.sort (· ≤ ·)) γ.val δ.val
-  apply coeff_pair
-    (fun b ↦ blockMode i b α.val β.val)
-    (fun b ↦ blockMode j b γ.val δ.val)
-    di dj (-1 - L) w
-  · exact fun _ hn ↦ modeDegree_of_listMode_ne_zero hn
-  · exact fun _ hn ↦ modeDegree_of_listMode_ne_zero hn
-  · intro h₁ h₂
-    have h₃ := weight_eq_of_blockMode_ne_zero h₁
-    have h₄ := weight_eq_of_blockMode_ne_zero h₂
-    omega
+  obtain ⟨x, hx⟩ := block_mono i α.val β.val
+  obtain ⟨y, hy⟩ := block_mono j γ.val δ.val
+  simp only [fieldMatrix, normal_matrix_apply, fieldWord, blockMode, hx, hy, mono_coeff]
+  let d := (weight α.val : ℤ) - weight β.val - weight i
+  have h : modeMonomial d x false = C (if d % 2 = 0 then x else 0) := by
+    by_cases e : d % 2 = 0 <;> simp [modeMonomial, fieldExponent, e]
+  rw [h, ← single_eq_C, AddMonoidAlgebra.coeff_single_mul_apply, neg_zero, zero_add, mono_coeff]
+  unfold d
+  split_ifs <;> first | rfl | omega
 
 end Fermion
 

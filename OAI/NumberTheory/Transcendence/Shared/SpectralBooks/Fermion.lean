@@ -540,7 +540,7 @@ section -- Fermion/WickModes
 
 In a normal product the first differentiated field can create on the output
 state, or pass through the remaining fields and delete on the input state.
-This recurrence computes every coefficient using only finite sums of integers.
+We read the coefficients directly from the mixed normal product below.
 -/
 
 namespace Fermion
@@ -553,61 +553,6 @@ def wedgeSign (r : ℕ) (S : State) : ℤ := (-1) ^ (S.filter (· < r)).card
 
 /-- Hasse coefficient of the negative Laurent monomial with exponent `-r-1`. -/
 def negativeChoose (r j : ℕ) : ℤ := (-1) ^ j * ((r + j).choose j : ℤ)
-
-/--
-Coefficients of the normal product for an ordered list of Hasse derivatives.
-The row is the output state and the column is the input state.
--/
-def listMode : List ℕ → ℤ → State → State → ℤ
-  | [], b, α, β => if b = 0 ∧ α = β then 1 else 0
-  | j :: l, b, α, β =>
-    (∑ r ∈ α, (r.choose j : ℤ) * wedgeSign r α *
-      listMode l (b-r+j) (α.erase r) β)
-      + (-1) ^ l.length
-        * ∑ r ∈ β, negativeChoose r j * wedgeSign r β *
-          listMode l (b+r+1+j) α (β.erase r)
-
-/-- The coefficient of `z^b` in the field indexed by the increasing mode list `I`. -/
-def blockMode (I : State) := listMode (I.sort (· ≤ ·))
-
-private theorem weight_erase_add {s : State} {r : ℕ} (hr : r ∈ s)
-    : weight (s.erase r) + (2 * r + 1) = weight s :=
-  Finset.sum_erase_add _ _ hr
-
-def listWeight (l : List ℕ) := (l.map (fun r ↦ 2 * r + 1)).sum
-
-/--
-Every nonzero term of a normal field coefficient shifts doubled energy
-by twice its Laurent exponent plus the doubled energy of its derivative list.
--/
-theorem weight_eq_of_listMode_ne_zero {l : List ℕ} {b : ℤ} {α β : State} (h : listMode l b α β ≠ 0)
-    : (weight α : ℤ) = weight β + 2 * b + listWeight l := by
-  induction l generalizing b α β with
-  | nil =>
-    have he : b = 0 ∧ α = β := by simpa [listMode] using h
-    simp [he.1, he.2, listWeight]
-  | cons j l ih =>
-    rw [listMode] at h
-    have step {x y : ℤ} (hne : x + y ≠ 0) : x ≠ 0 ∨ y ≠ 0 := by omega
-    rw [show listWeight (j :: l) = 2 * j + 1 + listWeight l from rfl]
-    rcases step h with hc | ha
-    · obtain ⟨r, hr, hterm⟩ := Finset.exists_ne_zero_of_sum_ne_zero hc
-      have htail := ih ((mul_ne_zero_iff.mp hterm).2)
-      have hw := weight_erase_add hr
-      omega
-    · obtain ⟨r, hr, hterm⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((mul_ne_zero_iff.mp ha).2)
-      have htail := ih ((mul_ne_zero_iff.mp hterm).2)
-      have hw := weight_erase_add hr
-      omega
-
-private theorem listWeight_sort (I : State) : listWeight (I.sort (· ≤ ·)) = weight I := by
-  change (Multiset.map (fun r : ℕ ↦ 2 * r + 1) (I.sort (· ≤ ·) : Multiset ℕ)).sum = _
-  rw [Finset.sort_eq]
-  rfl
-
-theorem weight_eq_of_blockMode_ne_zero {I α β : State} {b : ℤ} (h : blockMode I b α β ≠ 0)
-    : (weight α : ℤ) = weight β + 2 * b + weight I := by
-  simpa only [listWeight_sort] using weight_eq_of_listMode_ne_zero h
 
 end Fermion
 
@@ -649,84 +594,91 @@ def mixedNormal : List FieldLabel → State → State → LaurentPolynomial ℤ
         * ∑ r ∈ β,
           annihilationCoeff f r * C (wedgeSign r β) * mixedNormal l α (β.erase r)
 
-/-- The only possible Laurent exponent of a monochromatic normal product. -/
-def modeDegree (l : List ℕ) (α β : State) : ℤ := ((weight α : ℤ) - weight β - listWeight l) / 2
+/-- The two evaluations of a homogeneous Laurent monomial, indexed by
+*twice* its degree. Odd differences of energy have no integral mode. -/
+def modeMonomial (d c : ℤ) (side : Bool) : LaurentPolynomial ℤ :=
+  if d % 2 = 0 then C c * T (fieldExponent side (d / 2)) else 0
 
-theorem modeDegree_of_listMode_ne_zero {l : List ℕ} {α β : State} {b : ℤ} (h : listMode l b α β ≠ 0)
-    : modeDegree l α β = b := by
-  unfold modeDegree
-  have hw := weight_eq_of_listMode_ne_zero h
-  omega
+private theorem mono_step (x s c d r : ℤ) (side : Bool) :
+    C x * T (fieldExponent side r) * C s * modeMonomial (d - 2 * r) c side =
+      modeMonomial d (x * s * c) side := by
+  have h : (d - 2 * r) % 2 = d % 2 := by omega
+  by_cases e : d % 2 = 0
+  · have hd : fieldExponent side (d / 2) =
+        fieldExponent side r + fieldExponent side ((d - 2 * r) / 2) := by
+      cases side <;> simp [fieldExponent]
+      omega
+    simp only [modeMonomial, h, e, ite_true, hd, T_add, map_mul]
+    ring
+  · simp [modeMonomial, h, e]
 
-end Fermion
-
-end
-
-end
-
-section -- Fermion/WickHomogeneous
-
-/-! # The degree of a monochromatic normal product -/
-
-noncomputable section
-namespace Fermion
-
-open LaurentPolynomial
-
-private theorem weight_erase_cast {α : State} {r : ℕ} (hr : r ∈ α)
-    : (weight (α.erase r) : ℤ) + (2 * r + 1) = weight α :=
-  mod_cast Finset.sum_erase_add α (fun i : ℕ ↦ 2 * i + 1) hr
-
-private theorem modeDegree_create (l : List ℕ) (j : ℕ) (α β : State) {r : ℕ} (hr : r ∈ α)
-    : modeDegree l (α.erase r) β = modeDegree (j :: l) α β - r + j := by
-  unfold modeDegree
-  rw [show listWeight (j :: l) = 2 * j + 1 + listWeight l from rfl]
-  push_cast
-  have hw := weight_erase_cast hr
-  omega
-
-private theorem modeDegree_annihilate (l : List ℕ) (j : ℕ) (α β : State) {r : ℕ} (hr : r ∈ β)
-    : modeDegree l α (β.erase r) = modeDegree (j :: l) α β + r + 1 + j := by
-  unfold modeDegree
-  rw [show listWeight (j :: l) = 2 * j + 1 + listWeight l from rfl]
-  push_cast
-  have hw := weight_erase_cast hr
-  omega
-
-private theorem combine_modes (x s y d e : ℤ)
-    : (C x * T d : LaurentPolynomial ℤ) * C s * (C y * T e) = C (x * s * y) * T (d + e) := by
-  rw [T_add, map_mul, map_mul]
-  ring
-
-/--
-A word evaluated in one variable has a single possible monomial. Its coefficient is
-the integral field mode, even when the degree parity forces that coefficient to vanish.
--/
-theorem mixedNormal_one_variable (side : Bool) (l : List ℕ) (α β : State)
-    : mixedNormal (l.map (Prod.mk side)) α β
-      = C (listMode l (modeDegree l α β) α β) * T (fieldExponent side (modeDegree l α β)) := by
+/-- Every term has the same degree: the energy of the erased mode
+accounts exactly for the power of the corresponding Laurent monomial. -/
+private theorem homogeneous (l : List ℕ) (α β : State) :
+    ∃ c : ℤ, ∀ side, mixedNormal (l.map (Prod.mk side)) α β =
+      modeMonomial ((weight α : ℤ) - weight β - ((l.map (fun r ↦ 2 * r + 1)).sum : ℕ)) c side := by
   induction l generalizing α β with
   | nil =>
-    by_cases he : α = β
-    · subst β
-      simp [modeDegree, listWeight, fieldExponent, mixedNormal, listMode]
-    · simp [mixedNormal, listMode, he]
+    by_cases h : α = β
+    · exact ⟨1, by simp [h, mixedNormal, modeMonomial, fieldExponent]⟩
+    · exact ⟨0, by simp [h, mixedNormal, modeMonomial]⟩
   | cons j l ih =>
-    rw [List.map_cons, mixedNormal, listMode, map_add, add_mul]
-    simp only [List.length_map, map_mul, map_pow, map_neg, map_one, map_sum, Finset.sum_mul]
-    congr 1
-    · refine Finset.sum_congr rfl fun r hr ↦ ?_
-      rw [ih, creationCoeff, combine_modes, modeDegree_create l j α β hr]
-      rw [← map_mul, ← map_mul]
-      congr 2
-      cases side <;> simp [fieldExponent]
-    · rw [mul_assoc, Finset.sum_mul]
-      congr 1
-      refine Finset.sum_congr rfl fun r hr ↦ ?_
-      rw [ih, annihilationCoeff, combine_modes, modeDegree_annihilate l j α β hr]
-      rw [← map_mul, ← map_mul]
-      congr 2
-      cases side <;> simp [fieldExponent]
+    choose a ha using fun r ↦ ih (α.erase r) β
+    choose b hb using fun r ↦ ih α (β.erase r)
+    let w := (l.map (fun r ↦ 2 * r + 1)).sum
+    let d := (weight α : ℤ) - weight β - (2 * j + 1 + w : ℕ)
+    refine ⟨(∑ r ∈ α, (r.choose j : ℤ) * wedgeSign r α * a r) +
+      (-1) ^ l.length * ∑ r ∈ β, negativeChoose r j * wedgeSign r β * b r, fun side ↦ ?_⟩
+    rw [List.map_cons, mixedNormal, List.length_map]
+    have erase (u : State) (r : ℕ) (hr : r ∈ u) :
+        weight (u.erase r) + (2 * r + 1) = weight u := Finset.sum_erase_add _ _ hr
+    have e₁ (r) (hr : r ∈ α) :
+        creationCoeff (side, j) r * C (wedgeSign r α) *
+          mixedNormal (l.map (Prod.mk side)) (α.erase r) β =
+          modeMonomial d ((r.choose j : ℤ) * wedgeSign r α * a r) side := by
+      rw [ha, creationCoeff]
+      change _ * modeMonomial ((weight (α.erase r) : ℤ) - weight β - w) _ _ = _
+      rw [show (weight (α.erase r) : ℤ) - weight β - w = d - 2 * (r - (j : ℤ)) by
+        have := erase α r hr; unfold d; omega, mono_step]
+    have e₂ (r) (hr : r ∈ β) :
+        annihilationCoeff (side, j) r * C (wedgeSign r β) *
+          mixedNormal (l.map (Prod.mk side)) α (β.erase r) =
+          modeMonomial d (negativeChoose r j * wedgeSign r β * b r) side := by
+      rw [hb, annihilationCoeff]
+      change _ * modeMonomial ((weight α : ℤ) - weight (β.erase r) - w) _ _ = _
+      rw [show (weight α : ℤ) - weight (β.erase r) - w = d - 2 * (-(r : ℤ) - 1 - j) by
+        have := erase β r hr; unfold d; omega, mono_step]
+    rw [Finset.sum_congr rfl e₁, Finset.sum_congr rfl e₂]
+    change _ = modeMonomial d _ _
+    by_cases he : d % 2 = 0 <;>
+      simp [modeMonomial, he, add_mul, mul_assoc, Finset.sum_mul]
+
+theorem block_mono (I α β : State) :
+    ∃ c : ℤ, ∀ side, mixedNormal ((I.sort (· ≤ ·)).map (Prod.mk side)) α β =
+      modeMonomial ((weight α : ℤ) - weight β - weight I) c side := by
+  have h : ((I.sort (· ≤ ·)).map (fun r ↦ 2 * r + 1)).sum = weight I := by
+    change (Multiset.map (fun r : ℕ ↦ 2 * r + 1) (I.sort (· ≤ ·) : Multiset ℕ)).sum = _
+    rw [Finset.sort_eq]
+    rfl
+  simpa only [h] using homogeneous (I.sort (· ≤ ·)) α β
+
+/-- Read the mode directly from the polynomial of a pure block. -/
+def blockMode (I : State) (b : ℤ) (α β : State) : ℤ :=
+  (mixedNormal ((I.sort (· ≤ ·)).map (Prod.mk true)) α β).coeff b
+
+theorem mono_coeff (d c b : ℤ) :
+    (modeMonomial d c true).coeff b = if d = 2 * b then c else 0 := by
+  simp only [modeMonomial, fieldExponent, ite_true]
+  split
+  · rw [← single_eq_C_mul_T, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+    split_ifs <;> first | rfl | omega
+  · simp [show d ≠ 2 * b by omega]
+
+theorem weight_eq_of_blockMode_ne_zero {I α β : State} {b : ℤ} (h : blockMode I b α β ≠ 0)
+    : (weight α : ℤ) = weight β + 2 * b + weight I := by
+  obtain ⟨_, eq⟩ := block_mono I α β
+  rw [blockMode, eq, mono_coeff] at h
+  split at h <;> omega
 
 end Fermion
 
