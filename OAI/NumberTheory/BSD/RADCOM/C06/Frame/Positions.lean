@@ -46,8 +46,8 @@ lemma exists_notMem (p : Finset Pos) (k : ℕ × Color) : ∃ x ∉ p, kind x = 
   obtain ⟨i, hi⟩ := Finset.exists_notMem (p.image n)
   exact ⟨⟨k.1,k.2,i⟩, fun h => hi (Finset.mem_image_of_mem _ h), rfl⟩
 
-lemma kind_swap (h : x.kind = y.kind) (z) : (swap x y z).kind = z.kind := by
-  rw [swap_apply_def]; split_ifs <;> subst_vars <;> simp [h]
+lemma kind_swap (h : x.kind = y.kind) (z) : (swap x y z).kind = z.kind :=
+  apply_swap_eq_self h z
 
 /-- Change of copy index. -/
 def recopy (f : ℕ → ℕ) (x : Pos) : Pos := ⟨f x.copy, x.src, x.n⟩
@@ -239,13 +239,8 @@ lemma Sw.mono (h : Sw i x y) (e : i ⊆ j) : Sw j x y :=
   ⟨e h.left, e h.right, h.kind⟩
 
 lemma Sw.shift (h : Sw i x y) : Shift i i (swap x y) := by
-  refine ⟨?_, (swap x y).injective.injOn, fun z _ => kind_swap h.kind z⟩
-  intro z hz
-  rw [swap_apply_def]
-  split_ifs
-  · exact h.right
-  · exact h.left
-  · exact hz
+  have bij := Equiv.bijOn_swap h.left h.right
+  exact ⟨bij.mapsTo, bij.injOn, fun z _ => kind_swap h.kind z⟩
 
 lemma Shift.src (hf : Shift i j f) (x : Pos) (hx : x ∈ i) : (f x).src = x.src :=
   src_eq (hf.kind x hx)
@@ -284,8 +279,7 @@ lemma Shift.lift_swaps (hf : Shift p i f) (hp : (↑p : Set Pos) ⊆ i)
     have n₂ : a y ≠ f x := by
       rw [e h]
       exact mt (hf.inj hy hxp) nyx
-    rw [swap_apply_def, ite_eq_right n₁, ite_eq_right n₂]
-    exact e h
+    exact (swap_apply_of_ne_of_ne n₁ n₂).trans (e h)
 
 lemma fresh_shift {c : Set ℕ} (hp : (↑p : Set Pos) ⊆ cloud c) (q : Finset Pos) :
     ∃ f, Shift p (cloud c) f ∧ Disjoint (p.image f) q := by

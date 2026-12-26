@@ -38,11 +38,8 @@ lemma recopyAxes_comp_symm : recopyAxes g ∘ recopyAxes g.symm = id :=
   recopyAxes_symm_comp g.symm
 
 lemma swap_recopy (x y : Pos) :
-    swap (x.recopy g) (y.recopy g) ∘ Pos.recopy g = Pos.recopy g ∘ swap x y := by
-  funext z
-  simp only [Function.comp_apply, Equiv.swap_apply_def,
-    (Pos.recopy_injective g.injective).eq_iff]
-  split_ifs <;> rfl
+    swap (x.recopy g) (y.recopy g) ∘ Pos.recopy g = Pos.recopy g ∘ swap x y :=
+  (Pos.recopy_injective g.injective).swap_comp x y
 
 lemma swap_recopyAxes (x y : Pos) :
     swapAxes (x.recopy g) (y.recopy g) ∘ recopyAxes g = recopyAxes g ∘ swapAxes x y := by
