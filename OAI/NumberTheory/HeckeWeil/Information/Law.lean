@@ -222,35 +222,25 @@ end
 
 /-! ## Joint coordinate chart -/
 
-/-- Size ratio (rounded down, at least one). -/
-def slackSize (A α : Type*) := max (Nat.card A / Nat.card α) 1
-
-instance : NeZero (slackSize A α) := ⟨by unfold slackSize; omega⟩
-
-/-- Standard alphabet for size ratio. -/
-abbrev Slack (A α : Type*) := Fin (slackSize A α)
-
 namespace Uniform
 variable [Finite A] [Nonempty A] {f : A → α} (h : Uniform f)
 include h
 
-lemma card_fiber (i : α) : Nat.card {a // f a = i} = slackSize A α := by
+lemma card_fiber_eq (i j : α) : Nat.card {a // f a = i} = Nat.card {a // f a = j} := by
   have := h.finite
   have := h.nonempty
-  have hne : Nonempty {a // f a = i} := by
-    obtain ⟨a, ha⟩ := h.surjective i; exact ⟨⟨a, ha⟩⟩
-  rw [slackSize, ← h i, Nat.mul_div_cancel _ Nat.card_pos, max_eq_left]
-  exact Nat.card_pos
+  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos ((h i).trans (h j).symm)
 
-/-- Coordinate for each fiber. -/
-def fiberChart (i : α) : {a // f a = i} ≃ Slack A α := Finite.equivFinOfCardEq (h.card_fiber i)
+/-- Use the fiber at any reference value as the common set of labels. -/
+def fiberChart (b i : α) : {a // f a = i} ≃ {a // f a = b} :=
+  Classical.choice (Finite.card_eq.mp (h.card_fiber_eq i b))
 
-/-- Split a source into a uniform coordinate and a complementary label. -/
-def chart : A ≃ α × Slack A α :=
+/-- Read the value of the map and the label inside its fiber. -/
+def chart (b : α) : A ≃ α × {a // f a = b} :=
   (Equiv.sigmaFiberEquiv f).symm.trans <|
-    (Equiv.sigmaCongrRight h.fiberChart).trans (Equiv.sigmaEquivProd _ _)
+    (Equiv.sigmaCongrRight (h.fiberChart b)).trans (Equiv.sigmaEquivProd _ _)
 
-@[simp] lemma chart_fst (x : A) : (h.chart x).1 = f x := rfl
+@[simp] lemma chart_fst (b : α) (x : A) : (h.chart b x).1 = f x := rfl
 
 end Uniform
 
