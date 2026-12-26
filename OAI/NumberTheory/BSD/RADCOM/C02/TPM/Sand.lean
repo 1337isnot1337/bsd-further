@@ -21,14 +21,12 @@ open OAI.NumberTheory.Transcendence.Schanuel.TensorPrice (Raw Obj)
 open Filter Topology
 
 /-- Unglued pages. -/
-public structure Sand (S K : Type) [MetricSpace S] [Zero S] [SMul ℝ S] [Field K] where
+public structure Sand (S K : Type) [MetricSpace S] [Zero S] [Field K] where
   ice : Ice (Pages S) K
   lists : Lists rad ice
   flat (i : Ray) (u v : Duet S ℝ) : ice.dist (i, u) (i, v) = dist u v
   stitch (i j : Ray) (x : S) : ice.dist (seam i x) (seam j x) = 0
   tips : (Nat.card Edge : ℝ) * 2 ≤ ∑ e : Edge, ice.dist (tip e.1.1) (tip e.1.2)
-  dbl {X : Type} [Finite X] (L : Layout (Pages S) X) (T)
-    : ice.real (L.map (dilate 2)) T = 2 * ice.real L T
 
 variable {S K X Y : Type} [Field K] [Finite X] [Finite Y]
 
@@ -143,15 +141,6 @@ lemma mono {x y} (h : Obj.Res x y) : w.p y ≤ w.p x := by
   exact le_of_tendsto_of_tendsto' (w.lim hy) (w.lim (h.ne hy)) fun c =>
     sub_le_sub (a.mono ((Obj.Res.refl c).mul h)) le_rfl
 
-lemma dbl (x) : w.p (Obj.map (dilate 2) x) = 2 * w.p x := by
-  by_cases hx : x = 0
-  · simp [hx,w.zero]
-  rw [two_mul, ← w.mul hx hx, ← sq]
-  refine tendsto_nhds_unique_of_eventuallyEq (w.lim ((mapped_ne _).mpr hx))
-    (w.lim (pow_ne_zero _ hx)) (.of_forall fun c => ?_)
-  dsimp only
-  rw [mul_comm c, a.dbl, mul_comm]
-
 variable [NumberField K]
 
 lemma bal {s : Finset (Pages S)} (hs : s.Nonempty)
@@ -261,7 +250,7 @@ public theorem Almanac.sand [NumberField K] (a : Almanac S K) : Nonempty (Sand S
   have hz : target K S ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun _ _ => line_ne _ _)
   obtain ⟨w, hw⟩ := a.window hz
   have two : 0 < Real.log 2 := Real.log_pos one_lt_two
-  refine ⟨⟨w.ice, ?_, ?_, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨w.ice, ?_, ?_, ?_, ?_⟩⟩
   · intro X _ s hs L hL T ht it
     simp only [w.real]
     exact w.bal hs L hL ht it
@@ -278,7 +267,5 @@ public theorem Almanac.sand [NumberField K] (a : Almanac S K) : Nonempty (Sand S
     refine a.contact.trans_eq ?_
     rw [← hw, target, log_prod w.p w.mul _ (fun _ _ => line_ne _ _)]
     simp only [w.link]
-  · intro X _ L T
-    rw [w.real, w.real, entry_map, w.dbl]
 
 end OAI.NumberTheory.BSD.RADCOM.TPM
