@@ -84,9 +84,9 @@ def screen (j : ℕ) : Screen (hp.stage j).Tang where
     have h i := (x i).trace (y i) (x' i) (y' i) eq
     trop only [h .main,h .store]
   control := by
-    intro e ep
-    obtain ⟨c,pos,acc⟩ := hp.accuracy (show 0 < √(e/2) by positivity)
-    refine ⟨c,pos,?_⟩
+    intro e L ep
+    obtain ⟨c, pos, R, hR, acc⟩ := hp.accuracy L (show 0 < √(e/2) by positivity)
+    refine ⟨c, pos, R, hR, ?_⟩
     rintro _ _ _ _ _ ⟨F,sx,x⟩ ⟨G',sy,y⟩ le
     have span := p.duet_span j hp.wide fun i => acc (x i) (y i) (le i)
     refine lt_of_le_of_lt (Capped.back (a:=(√(e/2))^2) ?_ (sx.D sy))
