@@ -116,7 +116,7 @@ private lemma isDet (act : HorizontalActs E X d)
 end Abstract
 
 variable (W : Coh) [W.Coords] (E : Curve) (a : Color) (s : Finset ℕ) {q : Nat.Primes} {b : ℝ}
-variable [HorizontalAPI] [WallGeometry]
+variable [WallGeometry]
 
 private lemma coverFamily (hq : E.Good q) (hb : 0 ≤ b)
     {A : HMat ℕ} (hA : A.PD s)

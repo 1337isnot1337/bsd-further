@@ -49,8 +49,6 @@ variable
   {P : GoodSet} [W.RRegular P]
   {h : Color} {v : VMark T h W P} {c K w : ℝ} {g : (h.curve T.E).dyadic}
 
-variable [Coh.MarkerAPI]
-
 omit [T.Laws] [T.Levels] in
 private theorem dp (hp : v.PECLaw y ∅ c) (hi : i ∈ y)
     : (dpDom y).EqOn (v.rectKer ∅ B w (single B i g b)) (v.yKer B w i g b) := by
@@ -63,6 +61,8 @@ private theorem dp (hp : v.PECLaw y ∅ c) (hi : i ∈ y)
   rw [rect]
   change v.yKer B w i g b A * (W.η.ob (W.horiz T.E 0)).full = _
   rw [W.horiz_zero, W.η.ob_one, Rectangle.full_one, mul_one]
+
+variable [Coh.MarkerAPI]
 
 private theorem agree (hj : v.JointLaw y ∅)
     : (v.slot ∅ B w).EqOn (v.vertical B w) (v.vertical B w).dom := by

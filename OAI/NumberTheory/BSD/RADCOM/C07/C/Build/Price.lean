@@ -312,7 +312,7 @@ lemma rectangle [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
   rw [Net.rect_singleton, root, bot_sup_eq] at small
   exact small
 
-variable [Coh.HorizontalAPI] [Coh.HJetAPI]
+variable [Coh.HJetAPI]
 
 lemma pair_packet [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
     h.event c ≤ (s.proj B g c * Γ.hproj z g c).ker := by

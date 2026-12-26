@@ -71,11 +71,9 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Service
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI.Service
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UL.Service
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.AxisImageProof
-import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
-import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.KitProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
@@ -388,11 +386,8 @@ theorem Join.C06.Transfer.MachineTheory : C06.Transfer.MachineTheory :=
 
 theorem Join.Pen.Laws : Pen.Laws := from_providers Pen.laws Pen.steps
 
-theorem Join.Coh.HorizontalAPI : Coh.HorizontalAPI :=
-  from_providers HFrame.horizontalAPI HFrame.kit
-
 theorem Join.Coh.MarkerAPI : Coh.MarkerAPI :=
-  from_providers HFrame.MarkerProof.markerAPI Join.Coh.HorizontalAPI HFrame.kit
+  from_providers HFrame.MarkerProof.markerAPI
 
 theorem Join.VMark.JointTheory : VMark.JointTheory :=
   from_providers VMark.jointTheory Join.Pen.Laws Join.Coh.MarkerAPI
@@ -401,12 +396,12 @@ theorem Join.LitMult.WallGeometry : LitMult.WallGeometry :=
   from_providers LitKernel.wallGeometry
 
 theorem Join.Coh.HWallsAPI : Coh.HWallsAPI :=
-  from_providers Coh.hwallsAPI Join.Coh.HorizontalAPI
+  from_providers Coh.hwallsAPI
     Join.LitMult.WallGeometry Join.WallDetTheory
 
 theorem Join.Coh.HJetAPI : Coh.HJetAPI :=
   from_providers Coh.hJetAPI Join.LitMult.WallGeometry
-    Join.Coh.MarkerAPI HFrame.axisImageAPI HFrame.kit Join.Coh.HWallsAPI
+    Join.Coh.MarkerAPI HFrame.axisImageAPI Join.Coh.HWallsAPI
     Join.JetLaw
 
 theorem Join.Coh.JetShortenAPI : Coh.JetShortenAPI :=
@@ -414,7 +409,7 @@ theorem Join.Coh.JetShortenAPI : Coh.JetShortenAPI :=
     Join.Coh.HJetAPI Join.Coh.HWallsAPI
 
 theorem Join.Cones.LoomTheory : Cones.LoomTheory :=
-  from_providers Cones.loomTheory Join.PacketRF.Pricing Join.Coh.HorizontalAPI Join.Coh.HJetAPI
+  from_providers Cones.loomTheory Join.PacketRF.Pricing Join.Coh.HJetAPI
     Join.Coh.JetShortenAPI Join.Coh.HWallsAPI
 
 theorem Join.VMark.PECTheory : VMark.PECTheory :=
@@ -434,13 +429,13 @@ theorem Join.C06.Stage : C06.Stage :=
     PacketRF.shortening PacketRF.vMarkSeed Join.Pen.Laws Paired.proveTheory Pen.steps
     Paired.Stage.proveTheory Join.VMark.JointTheory Join.VMark.PECTheory SecondDiff.twoPair
     Join.Cones.LoomTheory Join.Coh.MarkerAPI Join.Coh.HJetAPI
-    Join.Coh.HorizontalAPI Join.SlotTheory Paired.proveClearTheory Paired.proveAntiTheory
+    Join.SlotTheory Paired.proveClearTheory Paired.proveAntiTheory
     Coh.Place.Evaluation.eval Join.Coh.HWallsAPI Join.SplittingTheory SF.jointTheory
     Pen.wordService
 
 theorem Join.PhaseV.MaskTheory : PhaseV.MaskTheory :=
   from_providers PhaseV.maskTheory Join.Pen.Laws Join.Coh.HJetAPI
-    Join.Coh.HorizontalAPI Join.VMark.JointTheory Join.VMark.PECTheory
+    Join.VMark.JointTheory Join.VMark.PECTheory
 
 theorem Join.Trials.BatchService : Trials.BatchService :=
   from_providers Trials.batchService Join.Cones.LoomTheory Trials.Kit.frameLaw
@@ -497,7 +492,7 @@ theorem Join.Mix.PacketAPI : Mix.PacketAPI :=
   from_providers Mix.packetAPI Join.Sheet.BackAPI
 
 theorem Join.Mix.MarkerAPI : Mix.MarkerAPI :=
-  from_providers Mix.markerAPI Join.Coh.HJetAPI Join.Coh.HorizontalAPI Join.Mix.PacketAPI
+  from_providers Mix.markerAPI Join.Coh.HJetAPI Join.Mix.PacketAPI
 
 theorem Join.PhaseV.ProfileTheory : PhaseV.ProfileTheory :=
   from_providers PhaseV.profileTheory Join.Pen.Laws Eul.gramTheory Join.VMark.JointTheory
@@ -505,7 +500,7 @@ theorem Join.PhaseV.ProfileTheory : PhaseV.ProfileTheory :=
 
 theorem Join.C13.Stage : C13.Stage :=
   from_providers C13.stage Mix.construction Join.Coh.MarkerAPI
-    Join.Pen.Laws Pen.wordService Join.Coh.HorizontalAPI Mix.EnergySlope.energyService Pen.steps
+    Join.Pen.Laws Pen.wordService Mix.EnergySlope.energyService Pen.steps
     Mix.transferAPI C13.Match.comparison Join.Coh.HWallsAPI C13.translate
     C13.Opening.openBank Join.SlotTheory rfTransport Join.JetLaw Join.PacketRF.Pricing
     PacketRF.shortening wall_theory Join.WallDetTheory VMark.verticalTheory Join.VMark.JointTheory

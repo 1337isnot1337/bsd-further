@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 
 /-!
@@ -38,7 +39,7 @@ lemma HorizontalActs.central {E : Curve} {C : Sheet} {X : HMat ℕ → C.Ob}
 
 namespace Coh
 
-variable (W : Coh) [W.Coords] [HorizontalAPI] (E : Curve) (p : Nat.Primes)
+variable (W : Coh) [W.Coords] (E : Curve) (p : Nat.Primes)
     {s : Finset ℕ} {A B S T : HMat ℕ} {h : ℝ}
 
 lemma actAt_congr {E : Curve} {m n : LitMult E} (h : ℝ)

@@ -22,7 +22,7 @@ open HMat Sheet
 
 section
 open LitMult
-variable [Coh.MarkerAPI] (W : Coh) [W.Coords] {s : Finset ℕ}
+variable (W : Coh) [W.Coords] {s : Finset ℕ}
 
 lemma map_act_im {E : Curve} {A B d : HMat ℕ} {x y : LitMult E}
     (ha : A.PD s) (hb : B.PD s) (ha' : (A-d).PD s) (hb' : (B-d).PD s)
@@ -35,7 +35,7 @@ lemma map_act_im {E : Curve} {A B d : HMat ℕ} {x y : LitMult E}
     ← W.act_comp ha' hb' hb hx' hb'', Arr.im_comp]
   exact Arr.map_le_im ..
 
-lemma map_hpull_wall {E : Curve} {h : Color} {A B : HMat ℕ} {v : QRow ℕ} {g}
+lemma map_hpull_wall [Coh.MarkerAPI] {E : Curve} {h : Color} {A B : HMat ℕ} {v : QRow ℕ} {g}
     {r : ℚ} {S : QMat ℕ ℕ} (ha : A.PD s) (hb : B.PD s)
     (hv : v.Integral True (fun _ => h) color)
     (hg : IsOfFinAddOrder (g : (h.curve E).Point KB)) (hr : 0 ≤ r)

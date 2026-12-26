@@ -149,7 +149,7 @@ lemma measure_split (g : k.Good) (sub : q ⊆ p) (f : Split p A C) :
   change (slot v k p).gen.obj _ = obj v k A C at e
   rw [measure_eq S g sub f.fit.mem, kernel_split S g sub f, e]
 
-variable [LoomTheory] [Coh.HorizontalAPI] {L : Filter ℕ} {k : ℕ → Chamber}
+variable [LoomTheory] {L : Filter ℕ} {k : ℕ → Chamber}
 
 lemma measure_limit (w : Chamber.Shrinks L k) (sub : q ⊆ p)
     (fit : Fit p D) (full : Full (p \ q) D) :

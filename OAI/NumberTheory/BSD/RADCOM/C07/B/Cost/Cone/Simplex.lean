@@ -49,7 +49,7 @@ variable {E : Curve} {C : HMat ℕ} {z : Finset ℕ}
 theorem horizontalFee_nn (hc : C.DP z) (τ : ℕ → E.dyadic) : 0 ≤ horizontalFee E C z τ :=
   Finset.sum_nonneg fun _ hi => mul_nonneg (hc.pos hi).le (E.jetRate_nonneg _)
 
-variable (W : Coh) [W.Coords] [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw]
+variable (W : Coh) [W.Coords] [Coh.HJetAPI] [JetLaw]
 
 theorem unaryFee
     (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
@@ -70,7 +70,7 @@ theorem unaryFee
   rw [eq_bot_iff.mpr ((f.anti g hw).trans_eq (f.full g))]
   exact fee_bot n nn
 
-omit [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw] in
+omit [Coh.HJetAPI] [JetLaw] in
 private theorem fee_add
     {A D : HMat ℕ} {i : ℕ} (ha : A.DP {i}) (hd : D.DP z) (hi : i ∉ z) (τ : ℕ → E.dyadic)
     : horizontalFee E (A + D) (insert i z) τ

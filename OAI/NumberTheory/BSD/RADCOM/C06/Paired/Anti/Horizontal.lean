@@ -80,8 +80,6 @@ private lemma cleans [WallDetTheory] (room : (A - d - d).PD s) :
     W.hwallsAt_im_mk _ _ _ _ _ _ B, W.hwallsAt_im_mk _ _ _ _ _ _ room] at c
   exact c
 
-variable [HorizontalAPI]
-
 private lemma filled_of_adm {m e : LitMult E} {D : HMat ℕ}
     (room : (A - D - d - d).PD s)
     (B : (A-d).PD s)

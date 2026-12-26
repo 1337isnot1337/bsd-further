@@ -18,8 +18,6 @@ attribute [local wt] Coh.Reading.map_src Coh.Reading.map_tgt
 variable (W : Coh) [W.Coords] (E : Curve)
 variable {A B C : HMat ℕ} {s t : Finset ℕ}
 
-variable [Kit]
-
 lemma Pos.iso (ha : Pos A) : W.Isom (raw W E A) (W.horiz E A) (g W E A) :=
   ha.elim fun _ ha => g_iso W E ha
 
@@ -49,8 +47,6 @@ lemma conj (hf : Valid E A B f) :
   send_conj W E hf.src hf.tgt f
 
 section
-omit [Kit]
-
 lemma send_congr (hf : Valid E A B f)
     (h : ∀ᶠ D in divFilter, ∀ x ∈ (E.dLine D A).sects, f D x = k D x) :
     W.hsend E A B f = W.hsend E A B k := by
@@ -118,7 +114,6 @@ lemma arr_send {W V : Coh} [W.Coords] [V.Coords] (F : W.Map V) [F.Coords]
 
 /-! ## Transfer -/
 
-omit [Kit] in
 private lemma conj_pair {C : Sheet} {a b x y x' y' : C.Arr}
     (h : Conj a b x x') (k : Conj a b y y') :
     Conj a (b ⊞ b) (x.pair y) (x'.pair y') where
@@ -191,8 +186,6 @@ lemma axisFrame_for (i : ℕ) (hp : 0 < p) :
   unfold fr at h
   rw [reg_axis E i hp] at h
   exact h
-
-variable [Kit]
 
 lemma e_axis (i : ℕ) (hp : 0 < p) :
     e W E (axis i p) = W.unaryIn i p := by

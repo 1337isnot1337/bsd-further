@@ -34,13 +34,13 @@ lemma front_on (d m c A) :
     front T W d m c A :ₒ W.horiz T.E (A + -d) ⟶
       (W.place none).shift c (W.horiz T.E A) := W.lift_on ..
 
-variable {s : Finset ℕ} {A : HMat ℕ} [Coh.MarkerAPI]
+variable {s : Finset ℕ} {A : HMat ℕ}
 
 lemma eta_front (h : Good d m c) (ha : A.PD s) (ha' : (A + -d).PD s) :
     W.η.arr (front T W d m c A) = W.act T.E (A + -d) A m :=
   (W.integral_act ha' ha (by simpa)).eta_lift
 
-variable [T.Laws] [T.Levels] [T.Bridge]
+variable [Coh.MarkerAPI] [T.Laws] [T.Levels] [T.Bridge]
 
 lemma front_hom (h : Good d m c) (s) :
     ((W.marker T s).shift (-d)).Hom

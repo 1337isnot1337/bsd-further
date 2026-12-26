@@ -54,8 +54,6 @@ private lemma isom {X Y : Mold} {M : X.Mat Y} (h : M.Global ⊤) (hp : Cost M 0)
   W.lit.isom_zero h.toGood (by simpa using hp.pays) <|
     hepi.iso_of_le (by simpa using hr.le)
 
-variable [Kit]
-
 lemma neutral (ha : A.PD s) : W.Neutral (raw W E A) :=
   W.lit.neutral (good E ha)
 
@@ -70,7 +68,7 @@ private lemma iso_unit :
     W.Isom 1 (raw W E 0) (W.lit.map (unit E)) := by
   rw [← W.lit.obj_one]
   have hu := global_unit E
-  refine isom W hu (Kit.unit E) (W.lit.epi_map hu (range_unit E)) ?_
+  refine isom W hu (cost_unit E) (W.lit.epi_map hu (range_unit E)) ?_
   rw [W.lit.obj_one, W.r_one, ← raw, r W E emp, HMat.det_of_isEmpty]
 
 lemma eta_unit : W.η.arr (blocks W E).unit = W.lit.map (unit E) :=
@@ -81,7 +79,7 @@ lemma iso_join (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
       (W.lit.map (join E A B (A+B))) := by
   rw [raw, raw, ← W.lit.obj_mul]
   have hj := global_join E ha hb h
-  refine isom W hj (Kit.join E ha hb) (W.lit.epi_map hj (range_join E ha hb h)) ?_
+  refine isom W hj (cost_join E ha hb) (W.lit.epi_map hj (range_join E ha hb h)) ?_
   rw [W.lit.obj_mul, W.r_mul, ← raw, ← raw, ← raw, r W E ha, r W E hb,
     r W E (ha.add_union hb), ha.on.det_restr_add_union hb.on h]
 
