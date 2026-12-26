@@ -12,6 +12,7 @@ namespace OAI.NumberTheory.EllipticRank.Wind
 
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.RankCircuits.DeskTheory.Proof.Gaussian
 open MeasureTheory Filter ProbabilityTheory
+open OAI.NumberTheory.Transcendence.TensorRate (width)
 open scoped Topology RealInnerProductSpace
 
 variable {ι : Type} [Fintype ι]
@@ -122,7 +123,7 @@ negligible; `tilt_homogeneous` converts Gaussian integral to angular.
 -/
 theorem width_limit (hU : U.Nonempty) (h : U ⊆ V)
     : Tendsto
-      (fun t => gwidth (camp K t V) - gwidth (camp K t U))
+      (fun t => width (camp K t V) - width (camp K t U))
       atTop (𝓝 (∫ x in (K : Set (Slope ι)), faceTop V (dir x) - faceTop U (dir x) ∂angular ι)) := by
   have hV := hU.mono h
   rw [tilt_homogeneous K

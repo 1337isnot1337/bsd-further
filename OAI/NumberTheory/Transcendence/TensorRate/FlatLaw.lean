@@ -155,13 +155,11 @@ end WidthConvex
 open WidthConvex in
 public theorem WidthConvex.flat
     [Infinite K] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [MeasurableSpace E] [BorelSpace E]
     (p : LabelPrice K E) (jc : WidthConvex p) (hd : ∀ x y, p.d x y = dist x y)
     (hom : ∀ s : Finset E, s.Nonempty → ∀ t : ℝ, 0 < t →
       p.width (fun i : s => t • i.val) = t * p.width (Subtype.val : s → E))
     {s : Finset E} (hs : s.Nonempty) :
-    p.width (Subtype.val : s → E) = W s := by
-  rw [W_eq hs]
+    p.width (Subtype.val : s → E) = width s := by
   refine homogeneousFlatLaw_of_triangle_le (wid p id) ?_ (fun _ _ _ h => wid_mono p id h)
     (wid_submodular p id) ?_ ?_ ?_ s hs
   · -- Uses also code/material from Chevron.Pricing (total_convex).

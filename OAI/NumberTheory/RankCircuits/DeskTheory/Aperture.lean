@@ -14,6 +14,7 @@ open scoped RealInnerProductSpace Classical
 
 namespace Aperture
 open Gaussian
+open OAI.NumberTheory.Transcendence.TensorRate (width)
 
 variable {S : Scene} (F : Frame S) (N : Finset F.M)
 
@@ -145,7 +146,7 @@ def litWeight : ℝ := Real.sqrt (2 * Real.pi) * ∫ q, rise F q - screen F N q 
 
 theorem tips_limit (n0 : 0 ∉ N) {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b)
     : Tendsto
-      (fun t => gwidth (tips F N t u b) - t * gwidth (insert 0 N))
+      (fun t => width (tips F N t u b) - t * width (insert 0 N))
       atTop (𝓝 (u * litWeight F N + b * chamberWeight F N)) := by
   let μ := stdGaussian F.M
   have fst : Integrable (fun q : F.M => q.fst) μ := by
@@ -155,7 +156,7 @@ theorem tips_limit (n0 : 0 ∉ N) {u b : ℝ} (hu : 0 ≤ u) (hb : 0 ≤ b)
   have s : Integrable (screen F N) μ := fst.indicator (measurableSet_chamber F N)
   let k := Real.sqrt (2 * Real.pi)
   have eq (t)
-      : gwidth (tips F N t u b) - t * gwidth (insert 0 N) = k * ∫ q, diff F N t u b q ∂μ := by
+      : width (tips F N t u b) - t * width (insert 0 N) = k * ∫ q, diff F N t u b q ∂μ := by
     unfold diff k μ
     rw [width_eq, width_eq, integral_sub (integrable _) ((integrable _).const_mul t),
       integral_const_mul]
@@ -188,7 +189,7 @@ lemma tips_zero (t b) :
 def rays (t : ℝ) := insert 0 (N.image (fun n => t • n))
 
 lemma margin (n0 : 0 ∉ N) :
-    Tendsto (fun t => gwidth (insert F.H (rays F N t)) - gwidth (rays F N t))
+    Tendsto (fun t => width (insert F.H (rays F N t)) - width (rays F N t))
       atTop (𝓝 (chamberWeight F N)) := by
   have lim := (tips_limit F N n0 le_rfl zero_le_one).sub
     (tips_limit F N n0 le_rfl le_rfl)

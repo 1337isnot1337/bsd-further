@@ -122,7 +122,8 @@ lemma gauss_posPart_inner (u : X) :
     c₀ * (∫ x, ⟪u, x⟫⁺ ∂(stdGaussian X)) = ‖u‖ := by
   classical
   simpa only [Gaussian.width_eq, Gaussian.ins (Finset.singleton_nonempty _),
-    Gaussian.support_one, inner_zero_left, dist_zero_right, posPart_def] using Gaussian.width_pair u 0
+    Gaussian.support_one, inner_zero_left, dist_zero_right, posPart_def] using
+    Transcendence.TensorRate.width_pair u 0
 
 lemma shell_posPart_inner {a b : ℝ} (ha : 0 < a) (hb : a ≤ b) {r : X} (hr : r ≠ 0)
     {S : Set X} (hS : S = {x | |⟪r, x⟫| ∈ Ioo a b}) (u : X) :

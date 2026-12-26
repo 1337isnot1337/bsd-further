@@ -19,6 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rostrum.Winery
 
 open OAI.NumberTheory.RankCircuits Aero XCfg
 open Filter Topology
+open OAI.NumberTheory.Transcendence.TensorRate (width)
 
 lemma tokens_sum {S : Scene} {K α : Type} [Field K] {I : Type*}
     (s : Finset I) (f : I → XCfg S K α) :
@@ -109,7 +110,7 @@ variable
 variable {s g : Finset (FloorSpace E)}
 
 lemma diag (a : D.S.Apt E) (hs : s.Nonempty) :
-    retail T v (∑ p ∈ s, record (a.site p) (@id α)) = gwidth s * Real.log (Nat.card α) := by
+    retail T v (∑ p ∈ s, record (a.site p) (@id α)) = width s * Real.log (Nat.card α) := by
   have hx : (∑ p ∈ s, record (K:=K) (a.site p) (@id α)).Valid := by
     classical
     obtain ⟨p,hp⟩ := hs
@@ -123,7 +124,7 @@ variable {v}
 lemma copy (hv : v.NA) (hx : x.Valid) (a : D.S.Apt E) (hs : s.Nonempty) (hg : s ⊆ g)
     {f : α → β} (h : ∀ p ∈ s, x.Holds (a.site p) f) :
     retail T v (x + ∑ p ∈ g, record (a.site p) f)
-      ≤ retail T v x + (gwidth g - gwidth s) * rangeLog f := by
+      ≤ retail T v x + (width g - width s) * rangeLog f := by
   apply (drip T v (hx.add (by simp))).le_all ((drip T v hx).add (.const _ _))
   intro n hn s i
   cases v with

@@ -20,13 +20,13 @@ open scoped RealInnerProductSpace Classical
 
 /--
 Gaussian mean width, normalized to return the length on a segment.
-Returns zero also on the empty set.
+Returns zero also on the empty set. The measure uses the Borel sets of `E`.
 -/
-noncomputable def W
-    {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+noncomputable def width
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (S : Finset E)
     : ℝ :=
+  letI := borel E
   if h : S.Nonempty then
     Real.sqrt (2 * Real.pi) * (∫ g, S.sup' h (fun x => ⟪g, x⟫) ∂stdGaussian E)
   else

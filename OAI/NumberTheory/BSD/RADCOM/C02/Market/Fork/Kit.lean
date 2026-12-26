@@ -8,6 +8,8 @@ import OAI.NumberTheory.RankCircuits.DeskTheory.Gaussian
 @[expose] public section
 noncomputable section
 
+open OAI.NumberTheory.Transcendence.TensorRate (width_pair width_singleton)
+
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open Config Clock Filter
@@ -52,10 +54,6 @@ def germ (C : Costs S K) (α : Type) : XReel C α α :=
 
 variable [Finite α] [Nonempty α]
 
-private lemma width_one (u : FloorSpace ℝ) : gwidth {u} = 0 := by
-  classical
-  simpa using Gaussian.width_pair u u
-
 private lemma unit_dist : dist (Scene.xy 1 (0 : ℝ)) 0 = 1 := by
   simp [Scene.xy]
 
@@ -65,7 +63,7 @@ private lemma unit_ne : Scene.xy 1 (0 : ℝ) ≠ 0 :=
 lemma cost_full (C : Costs S K) (v : Flavor K) (p : S.Site) :
     C.cost v (record p (@id α)) = 0 := by
   obtain ⟨a,u,rfl⟩ := Scene.exists_site p
-  simpa [width_one] using C.diag v α a (Finset.singleton_nonempty u)
+  simpa [width_singleton] using C.diag v α a (Finset.singleton_nonempty u)
 
 lemma germ_bill (s) (v : Flavor K) : ((germ C α).shot s).bill v = 0 := by
   rw [XShot.bill, germ_cfg, germ_q, sub_zero]
@@ -99,7 +97,7 @@ lemma germ_e : (germ C α).e = Real.log (Nat.card α) := by
   classical
   let a : S.Apt ℝ := Classical.ofNonempty
   have h := C.diag .cold α a (Finset.insert_nonempty (0 : FloorSpace ℝ) {Scene.xy 1 0})
-  rw [Finset.sum_pair unit_ne.symm, Gaussian.width_pair, dist_comm, unit_dist,
+  rw [Finset.sum_pair unit_ne.symm, width_pair, dist_comm, unit_dist,
     one_mul, a.site_zero, a.site_xy_zero] at h
   rw [e,H,germ_price _ good_sendX]
   exact h
@@ -187,7 +185,7 @@ lemma XReel.Stock.size [Finite Ω] [Nonempty Ω] {x : XReel C Ω α} (hx : x.Sto
   have p := C.copy (v := .cold) .cold (hx.valid hs) a (Finset.singleton_nonempty 0)
     (Finset.subset_insert (Scene.xy 1 0) _) (f := f ∘ x.port)
     (by simpa using (hx.ported hs).comp f)
-  rw [Finset.sum_pair unit_ne, Gaussian.width_pair, unit_dist, width_one,
+  rw [Finset.sum_pair unit_ne, width_pair, unit_dist, width_singleton,
     sub_zero, one_mul, rangeLog_comp f hx.onto, a.site_zero, a.site_xy_zero, ← add_assoc,
     C.free _ ((hx.valid hs).add good_record) ((hx.ported hs).comp f).add] at p
   rw [XShot.bill, trial_cfg, pull_sendX, trial_q, XShot.bill, sub_add_eq_add_sub]

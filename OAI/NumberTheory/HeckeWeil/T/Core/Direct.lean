@@ -17,7 +17,7 @@ lemma Price.split (P : Price E C) (hs : s.Nonempty) : Split P.book s (width s + 
   P.direct_book.split hs
 
 lemma Price.fold_sharp (P : Price E C) (hs : s.Nonempty) : Fold P.book s (width s + C.c) :=
-  (P.split hs).fold P.rules (add_nonneg (Width.nonneg _) C.c_nonneg)
+  (P.split hs).fold P.rules (add_nonneg (width_nonneg _) C.c_nonneg)
 
 lemma Price.fold (P : Price E C) (hs : s.Nonempty) : Fold P.book s (C.pad s) :=
   (P.fold_sharp hs).mono (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) C.c_nonneg))

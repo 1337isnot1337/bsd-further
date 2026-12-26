@@ -36,7 +36,7 @@ def air (p : d.Rep S) (a : S.Apt E) :
 
 lemma limit_width [MeasurableSpace E] [BorelSpace E] (p : d.Rep S)
     (a : S.Apt E) {s : Finset (FloorSpace E)} (hs : s.Nonempty) :
-    Tendsto (fun i => i.price.width (s.image a.site)) p.f (𝓝 (gwidth s)) :=
+    Tendsto (fun i => i.price.width (s.image a.site)) p.f (𝓝 (Transcendence.TensorRate.width s)) :=
   (d.air p a).width_limit s hs
 
 end

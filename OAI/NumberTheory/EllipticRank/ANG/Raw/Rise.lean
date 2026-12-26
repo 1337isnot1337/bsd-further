@@ -19,7 +19,8 @@ private lemma int (f : Face ι) : Integrable (fun p => |f (mom ι p)|) μ := by
 
 private lemma fee (f : Face ι) :
     rootTau * (∫ p, |f (mom ι p)| ∂μ) = 2 * ‖dual ι f‖ := by
-  simpa only [dual_inner,rootTau] using Gaussian.abs_projection (dual ι f)
+  simpa only [real_inner_comm (dual ι f),dual_inner,rootTau] using
+    Transcendence.TensorRate.DiagonalPrice.normalized_integral_abs_inner (dual ι f)
 
 private lemma compare (h : Space ι → ℝ) (hi : Integrable h μ) (h0 : ∀ p, 0 ≤ h p)
     (hf : ∀ p, mom ι p ∈ k.cone → f (mom ι p) ≤ h p) :
