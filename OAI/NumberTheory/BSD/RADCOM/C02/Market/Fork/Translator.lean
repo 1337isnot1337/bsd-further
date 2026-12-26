@@ -242,21 +242,22 @@ lemma Has.subsession (u : x.Has R c l h d f) (hx : x.Open c f) (q : x.Sub y)
     (vy : y.valid) : y.Has R c l h d f :=
   has_id.mpr ((has_id.mp u).mono (hx.sub_signal R q vy))
 
+/-- A single world realizes all tests on the original sample space. -/
+lemma world_of_valid (R : XArena C v.2) (hx : x.valid) (c : ℝ) :
+    ∃ w : World S v.1 Ω, w.N = R.N x.c x.ts c := by
+  obtain ⟨M, z, e⟩ := (R.theory hx).model c
+  exact ⟨⟨M, z⟩, funext e⟩
+
 variable [World.Rules S v.1]
 
-lemma has_world {a : Ω → α} {w : World S v.1 α} (hw : w.N = x.signal R c a)
-    (l : WLabel S) (h d) (b : α → Ainf v.1) :
-    x.Has R c l h d (b ∘ a) ↔ w.Hit l h d b := by rw [has_comp, ← hw, pass_world]
-
 lemma has_id_world {w} (hw : World.N w = x.signal R c f) :
-    x.Has R c l h d f ↔ w.Hit l h d id :=
-  has_world hw l h d id
+    x.Has R c l h d f ↔ w.Hit l h d id := by
+  rw [has_id, ← hw, pass_world]
 
 lemma Open.has_iff (hx : x.Open c f) (r : l.Ready v.1 j h d) :
     x.Has R c l h d f ↔ ∀ n < l.k, l.Accepts (R.N x.c x.ts c) f j h d n := by
-  obtain ⟨w,hw⟩ := hx.world R
-  rw [has_id_world hw,World.Rules.accepts w l j h d r id,hw,signal]
-  simp only [accepts_map, Function.id_comp]
+  obtain ⟨w, hw⟩ := world_of_valid R hx.valid c
+  rw [Has, ← hw, pass_world, World.Rules.accepts w l j h d r f]
 
 lemma Open.installed (hx : x.Open c f) (r : l.Ready v.1 j h d)
     (inst : l.compile f j c h d ⊆ x.ts) :
@@ -289,27 +290,24 @@ lemma Open.has_exact (hx : x.Open c f) (hy : x.Open d f) :
   rw [has_id_world hw]
   exact World.Rules.hit_free w l _ _ _ (by simp)
 
-lemma Has.mono (u : x.Has R c l h d f) (hx : x.Open c f) {k : ℕ} {h' d' : ℝ}
+lemma Has.mono (u : x.Has R c l h d f) (hx : x.valid) {k : ℕ} {h' d' : ℝ}
     (hk : k ≤ l.k) (le : ∀ q ∈ l.U, h' + q.fst*d' ≤ h + q.fst*d) :
     x.Has R c {l with k} h' d' f := by
-  obtain ⟨w,hw⟩ := hx.world R
-  rw [has_id_world hw] at u ⊢
+  obtain ⟨w, hw⟩ := world_of_valid R hx c
+  rw [Has, ← hw, pass_world] at u ⊢
   exact World.Rules.hit_mono u hk le
 
-lemma Has.shallow (u : x.Has R c l h d f) (hx : x.Open c f) {d' : ℝ}
+lemma Has.shallow (u : x.Has R c l h d f) (hx : x.valid) {d' : ℝ}
     (le : d' ≤ d) : x.Has R c l h d' f := by
   obtain ⟨_,_,ha,sub⟩ := l.pos
   exact u.mono hx le_rfl (fun _ hq => add_le_add le_rfl
     (mul_le_mul_of_nonneg_left le (ha.trans (sub hq).1).le))
 
 lemma Has.diff (u : x.Has R c l h d f) (t : x.Has R c l h d g)
-    (hf : x.Open c f) (hg : x.Open c g) :
-    x.Has R c l h d (f-g) := by
-  have hx : x.Open c (fun a => (f a, g a)) :=
-    ⟨hf.valid, fun _ _ e => Prod.ext (hf.held e) (hg.held e)⟩
-  obtain ⟨w,hw⟩ := hx.world R
-  exact (has_world hw l h d (Prod.fst-Prod.snd)).mpr
-    (((has_world hw l h d Prod.fst).mp u).sub ((has_world hw l h d Prod.snd).mp t))
+    (hx : x.valid) : x.Has R c l h d (f - g) := by
+  obtain ⟨w, hw⟩ := world_of_valid R hx c
+  rw [Has, ← hw, pass_world] at u t ⊢
+  exact u.sub t
 
 end XSession
 
@@ -634,12 +632,12 @@ def hotLabX (R : XArena C v.2) : XLab C (.fin v) (Hot S v) where
   shallow {α} _ _ {h x w} hx {d e l f} hf le := by
     have o : ((wick h).run x w).Open h f := (wick h).exposed hx hf
     exact wick_add R h x w o
-      (((wick h).installed R (wick_ready h w) hx hf).shallow o (sub_le_sub_right le h))
+      (((wick h).installed R (wick_ready h w) hx hf).shallow o.valid (sub_le_sub_right le h))
   diff {α} _ _ {h x w} hx {d l f g} hf hg := by
     have o : ((wick h).run x w).Open h f := (wick h).exposed hx hf
     have u : ((wick h).run x w).Open h g := (wick h).exposed hx hg
     exact wick_add R h x w ⟨o.valid, fun _ _ e => congrArg₂ (·-·) (o.held e) (u.held e)⟩
       (((wick h).installed R (wick_ready h w) hx hf).diff
-        ((wick h).installed R (wick_ready h w) hx hg) o u)
+        ((wick h).installed R (wick_ready h w) hx hg) o.valid)
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
