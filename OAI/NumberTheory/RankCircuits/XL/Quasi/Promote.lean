@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Schedule
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Orbit
+public import OAI.NumberTheory.RankCircuits.XL.Quasi.Cusp
 
 /-!
 # Capacity relation and self-improvement
@@ -19,29 +18,14 @@ namespace Pack
 
 variable {p : Pack} {v w d : ℕ}
 
-lemma fixed_order_bound (hw : p.Homog v w) (hd : ∀ x ∈ p.s, x.l = d) :
-    order (p.eval 1) < ↑((w+1)^2 : ℕ) := by
-  let k := w - v*d
-  have mem : castS (p.eval 1) ∈ qm 1 k := by
-    rw [eval, map_sum]
-    refine Submodule.sum_mem _ (fun x hx => ?_)
-    have e := hw x hx
-    rw [Quad.wt, hd x hx] at e
-    rw [term, Quad.term, one_pow, mul_one, map_mul, map_mul, map_mul, map_intCast,
-      map_pow, map_pow, map_pow, cast_anomaly, ← zsmul_eq_mul,
-      show k = x.base by unfold k; omega]
-    exact (qm 1 x.base).toAddSubgroup.zsmul_mem (qm_mul
-      (qm_mul (qm_pow (e2_mem_qm _) _) (qm_pow (hol_le_qm (tower_hol 1)) _))
-      (qm_pow (hol_le_qm (disc_hol 1)) _)) _
-  by_contra! h
-  apply fixed_eval_one_ne hw hd
-  refine castS_injective ((qm_one_multiplicity mem (fun i hi => ?_)).trans (map_zero castS).symm)
-  have hlt : i < (w+1)^2 := hi.trans_le (by gcongr; exact Nat.sub_le ..)
-  rw [coeff_castS, coeff_of_lt_order _ ((ENat.natCast_lt_natCast.mpr hlt).trans_le h), Int.cast_zero]
+open Gauge
 
-lemma low_order {f : ZSer} {n k : ℕ} (hf : order f = ↑n)
-    (hw : p.Homog v w) (hm : (w+1)^2 ≤ n) (hk : ∀ x ∈ p.s, x.l ≤ k) :
-    order (p.eval f) < ↑((w+1)^2 + k*n : ℕ) := by
+lemma low_order {g : Gauge} {f : ZSer} {h n k : ℕ}
+    (fit : g.Fits h) (ha : g.Anchor h) (bd : w ≤ tab h)
+    (ps : p.s ⊆ cube (side h)) (hc : ∀ x ∈ p.s, |p.c x| ≤ 2 ^ side h)
+    (hf : order f = ↑n)
+    (hw : p.Homog v w) (hm : boost h ^ 3 ≤ n) (hk : ∀ x ∈ p.s, x.l ≤ k) :
+    order (p.eval f) < ↑(boost h ^ 3 + k*n : ℕ) := by
   obtain ⟨x,hx,mn⟩ := Finset.exists_min_image p.s Quad.l p.ne
   let d := x.l
   let q := p.restrict (p.s.filter (fun y => y.l = d)) (Finset.filter_subset ..)
@@ -49,7 +33,7 @@ lemma low_order {f : ZSer} {n k : ℕ} (hf : order f = ↑n)
   have sub : q.s ⊆ p.s := Finset.filter_subset ..
   have hd : ∀ y ∈ q.s, y.l = d := fun _ hy => (Finset.mem_filter.mp hy).2
   have qhom : q.Homog v w := fun y hy => hw y (sub hy)
-  have lt := fixed_order_bound qhom hd
+  have lt := fixed_order_bound fit ha qhom bd (sub.trans ps) (fun y hy => hc y (sub hy)) hd
   let m := (order (q.eval 1)).toNat
   have om : order (q.eval 1) = ↑m :=
     (coe_toNat_order (fixed_eval_one_ne qhom hd)).symm
@@ -80,6 +64,7 @@ variable {g : Gauge} {h v : ℕ} {f : ZSer}
 
 lemma tentative (fit : g.Fits h) (ha : g.Anchor h) (hf : g.Price v f h) :
     ∃ (w : ℕ) (p : Pack), p.Homog v w ∧ w ≤ tab h ∧ p.s ⊆ cube (side h) ∧
+      (∀ x ∈ p.s, |p.c x| ≤ 2 ^ side h) ∧
       g.Price w (p.eval f) (boost h) ∧ ↑(testTo h) ≤ order (p.eval f) := by
   let s := cube (side h)
   have term (x : Quad) (hx : x ∈ s) : g.Price (x.wt v) (x.term f) (tab h) :=
@@ -98,7 +83,7 @@ lemma tentative (fit : g.Fits h) (ha : g.Anchor h) (hf : g.Price v f h) :
   have sub : p.s ⊆ s := st.trans (Finset.filter_subset ..)
   have hw : p.Homog v w := fun y hy => (Finset.mem_filter.mp (st hy)).2
   have le : w ≤ tab h := (term x hx).le
-  refine ⟨w,p,hw,le,sub,?_,?_⟩
+  refine ⟨w,p,hw,le,sub,fun y hy => hc y (sub hy),?_,?_⟩
   · have card := (Finset.card_le_card sub).trans (show s.card ≤ 2^h by
       simpa [s,card_cube] using fit.bits)
     refine (Price.sum card (p.term f) (by omega) (fun y hy => ?_)).mono fit.cost.le
@@ -120,12 +105,11 @@ lemma push_cutoff (fit : g.Fits h) (ha : g.Anchor h) (hf : g.Price v f h)
   have e : order f = ↑n := (ENat.natCast_toNat (ne_top_of_lt hn)).symm
   rw [e,ENat.natCast_le_natCast] at hi
   rw [e,ENat.natCast_lt_natCast] at hn
-  obtain ⟨w,p,hw,le,sub,-,low⟩ := tentative fit ha hf
-  have b : (w+1)^2 ≤ (tab h+1)^2 := by gcongr
-  have lt := Pack.low_order e hw (b.trans (fit.mult.le.trans hi))
+  obtain ⟨w,p,hw,le,sub,hc,-,low⟩ := tentative fit ha hf
+  have lt := Pack.low_order fit ha le sub hc e hw (fit.mult.le.trans hi)
     (fun _ hx => (cube_lt (sub hx)).2.2.2.le)
   exact low.not_gt (lt.trans (ENat.natCast_lt_natCast.mpr
-    ((Nat.add_le_add b (Nat.mul_le_mul_left _ hn.le)).trans_lt fit.room)))
+    ((Nat.add_le_add le_rfl (Nat.mul_le_mul_left _ hn.le)).trans_lt fit.room)))
 
 lemma cutoff_zero (fit : ∀ d ≥ h, g.Fits d) (ha : g.Anchor h) (hf : g.Price v f h)
     (hi : ↑(cutoff h) ≤ order f) : f = 0 := by
@@ -147,7 +131,7 @@ theorem capacity (ha : g.Anchor h) {d : ℕ} (hf : g.Price v f d)
   let n := r + h + d
   have nr : r ≤ n := by unfold n; omega
   have a : g.Anchor n := ha.mono (by unfold n; omega)
-  obtain ⟨w, p, hw, -, -, price, low⟩ := tentative (hr n nr) a (hf.mono (by unfold n; omega))
+  obtain ⟨w, p, hw, -, -, -, price, low⟩ := tentative (hr n nr) a (hf.mono (by unfold n; omega))
   have nb : n ≤ boost n := Nat.le_self_pow (by decide) _
   have z := cutoff_zero (fun _ h => hr _ (nr.trans (nb.trans h))) (a.mono nb) price low
   obtain ⟨q, sub, irr⟩ := Pack.extract z
