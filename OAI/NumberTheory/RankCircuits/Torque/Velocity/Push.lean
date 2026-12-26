@@ -11,12 +11,6 @@ namespace OAI.NumberTheory.RankCircuits.Velo
 variable {P : Type*} [Lattice P] [Zero P] [Kit P] {Q : Type*} [Lattice Q] [Zero Q] [Kit Q]
 variable {f g : Label} {x y : P}
 
-lemma D_chain {z : P} (h : x ≤ y) (k : y ≤ z) :
-    D x y + D y z ≤ D x z := by
-  have m := sorting x y z y
-  rwa [inf_eq_left.mpr h,sup_eq_right.mpr h,inf_eq_right.mpr k,
-    sup_eq_left.mpr k,D_self,add_zero] at m
-
 /-- Order-preserving contraction. -/
 structure Shrinks (T : P → Q) : Prop where
   mono : Monotone T
@@ -26,23 +20,28 @@ namespace Shrinks
 variable {T : P → Q} (h : Shrinks T)
 include h
 
-lemma map_sup (e : D (T x) (T y) = D x y) : T (x ⊔ y) = T x ⊔ T y := by
-  have k : T x ⊔ T y ≤ T (x ⊔ y) := sup_le (h.mono le_sup_left) (h.mono le_sup_right)
+/-- If the distance is preserved, sorting commutes with the contraction. -/
+lemma map_sort (e : D (T x) (T y) = D x y) :
+    T (x ⊓ y) = T x ⊓ T y ∧ T (x ⊔ y) = T x ⊔ T y := by
+  -- The sorted images form a subinterval of the image interval.
+  -- They already use its full squared distance.
+  have lo : T (x ⊓ y) ≤ T x ⊓ T y := le_inf (h.mono inf_le_left) (h.mono inf_le_right)
+  have mid : T x ⊓ T y ≤ T x ⊔ T y := inf_le_left.trans le_sup_left
+  have hi : T x ⊔ T y ≤ T (x ⊔ y) := sup_le (h.mono le_sup_left) (h.mono le_sup_right)
+  have outer := (D_chain lo (mid.trans hi)).trans (h.bound ..)
+  have inner := D_chain mid hi
+  rw [D_sort] at outer
+  rw [D_sort, e] at inner
+  have zero : D (T (x ⊓ y)) (T x ⊓ T y) + D (T x ⊔ T y) (T (x ⊔ y)) ≤ 0 := by
+    linear_combination outer + inner
+  exact ⟨eq_of_D ((le_add_of_nonneg_right (D_nn ..)).trans zero),
+    (eq_of_D ((le_add_of_nonneg_left (D_nn ..)).trans zero)).symm⟩
 
-  symm
-  apply eq_of_D
-  have l := (D_chain le_sup_left k).trans (h.bound ..)
-  have r := (D_chain le_sup_right k).trans (h.bound ..)
-  rw [D_sym (T y), D_sym y] at r
-  linear_combination (l+r+D_top x y-D_top (T x) (T y)-e)/2
+lemma map_sup (e : D (T x) (T y) = D x y) : T (x ⊔ y) = T x ⊔ T y :=
+  (h.map_sort e).2
 
-lemma map_inf (e : D (T x) (T y) = D x y) : T (x ⊓ y) = T x ⊓ T y := by
-  have k : T (x ⊓ y) ≤ T x ⊓ T y := le_inf (h.mono inf_le_left) (h.mono inf_le_right)
-  apply eq_of_D
-  have l := (D_chain k inf_le_left).trans (h.bound ..)
-  have r := (D_chain k inf_le_right).trans (h.bound ..)
-  rw [D_sym _ (T x), D_sym _ x] at l
-  linear_combination (l+r+D_bot x y-D_bot (T x) (T y)-e)/2
+lemma map_inf (e : D (T x) (T y) = D x y) : T (x ⊓ y) = T x ⊓ T y :=
+  (h.map_sort e).1
 
 lemma map_seg (e : D (T x) (T y) = D x y) {t} (ht : UnitSeg t) :
     T (seg x y t) = seg (T x) (T y) t := by
