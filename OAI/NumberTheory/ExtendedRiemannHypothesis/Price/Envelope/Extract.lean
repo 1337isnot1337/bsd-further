@@ -9,19 +9,10 @@ public import Mathlib.Tactic.FieldSimp
 /-!
 ## Multiplicative extraction
 
-A Perron–Frobenius argument on a commutative monoid. Start with a nonnegative function `p`,
-normalized at `1`, whose shifts are bounded by multiples of `p`. We look for a
-multiplicative `q` satisfying every linear inequality satisfied by the shifts of `p`.
-
-For one shift by `x`, take the largest `r` with `r * u y ≤ u (x * y)` for some normalized `u`
-in the orbit cone. If `c > r`, the series `∑ p (x ^ n * y) / c ^ n` converges, since otherwise its
-normalized partial sums would converge to a function feasible for `c`. So `p (x ^ n)` is
-eventually less than `c ^ n`. The same series for `u`, normalized, solves the eigenvector
-equation up to an error at most `(c - r) * u`, and `c → r` gives an eigenvector.
-
-An eigenvector equation is a pair of linear inequalities, so everything in the orbit cone of an
-eigenvector satisfies it too. We can therefore treat finitely many shifts one at a time,
-and then use compactness for all of them.
+Take the largest `r` with `r * u y ≤ u (x * y)` for some normalized `u` in the orbit cone. For `c > r`
+the series `∑ u (x ^ n * y) / c ^ n` converges. Normalized, it tends to an eigenvector as `c → r`.
+Everything in the orbit cone of an eigenvector satisfies the same equation, so we can treat
+finitely many shifts one at a time, then use compactness for all of them.
 -/
 
 @[expose] public section
