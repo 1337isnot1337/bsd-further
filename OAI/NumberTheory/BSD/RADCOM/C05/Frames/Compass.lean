@@ -3,15 +3,16 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Flat
 public import OAI.NumberTheory.BSD.RADCOM.C05.Frames.Hat
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Matrix directions from signs
 
 The sign perturbation directions Q are rank-one projectors summing uniformly
 to a multiple of I. We need superadditivity when adding all these directions;
-we give a finite bound for the loss. The bound is quite wasteful (all subsets
-of the sign cube) but it's needed to be small only for fixed size, and
-only after averaging over Gaussian columns.
+we follow one enumeration of the sign cube. Cauchy–Schwarz bounds the
+accumulated error by the root mean square of the step errors times
+the length of the path.
 
 -/
 
@@ -91,14 +92,9 @@ theorem chain_psd (s : Finset (Sign m)) : (chain s).PosSemidef :=
   Matrix.posSemidef_sum _ fun _ _ => (dir_psd _).smul step_nn
 
 theorem chain_norm (hm : 0 < m) (s : Finset (Sign m)) : ‖chain s‖ ≤ m := by
-  calc
-    _ ≤ ∑ _q ∈ s, step m := norm_sum_le_of_le _ fun q _ => by
-      rw [norm_smul, Real.norm_of_nonneg step_nn, dir_norm hm, mul_one]
-    _ ≤ ∑ _q : Sign m, step m :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => step_nn)
-    _ = _ := by
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← count, step,
-        mul_div_cancel₀ _ count_pos.ne']
+  refine (norm_subsum_le (fun q => step m • dir q) s (R := step m) fun q => ?_).trans_eq ?_
+  · rw [norm_smul, Real.norm_of_nonneg step_nn, dir_norm hm, mul_one]
+  · rw [← count, step, mul_div_cancel₀ _ count_pos.ne']
 
 theorem chain_univ (hm : 0 < m) : chain (m := m) Finset.univ = 1 := by
   rw [chain, ← Finset.smul_sum, step, div_eq_mul_inv, mul_smul, count, ← uniform_avg_eq,
@@ -114,72 +110,52 @@ namespace Arena
 
 variable (A : Arena κ) (h : A.Grade)
 
-/-- Sum over directions and subsets. The loss uses count² times this;
-the cost for pairings with unit vectors then scales as √loss. -/
-def indexLoss (C : Mat m →ₗ[ℝ] A.U) (B : Mat m) :=
-  ∑ s : Finset (Sign m), ∑ q : Sign m,
-    2 * (step m * A.excess h (C (B + chain s)) (C (dir q)))
+/-- Local squared error along a fixed enumeration of the sign cube. -/
+def cost (C : Mat m →ₗ[ℝ] A.U) (B : Mat m) (q : Sign m) :=
+  2 * (step m * A.excess h (C (B + chain (prior q))) (C (dir q)))
 
 def loss (C : Mat m →ₗ[ℝ] A.U) (B : Mat m) :=
-  count m ^ 2 * A.indexLoss h C B
+  count m * ∑ q, A.cost h C B q
 
 variable [A.Valid] (C : Mat m →ₗ[ℝ] A.U) (B : Mat m)
 
-theorem indexLoss_nn : 0 ≤ A.indexLoss h C B :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
-    mul_nonneg (by norm_num) (mul_nonneg step_nn (A.excess_nn ..))
+theorem cost_nn (q) : 0 ≤ A.cost h C B q :=
+  mul_nonneg (by norm_num) (mul_nonneg step_nn (A.excess_nn ..))
 
 theorem loss_nn : 0 ≤ A.loss h C B :=
-  mul_nonneg (sq_nonneg _) (A.indexLoss_nn ..)
+  mul_nonneg count_pos.le (Finset.sum_nonneg fun q _ => A.cost_nn h C B q)
 
 @[fun_prop] theorem ple_loss : Pleasant (A.loss h C) := by
-  unfold loss indexLoss; fun_prop
+  unfold loss cost; fun_prop
 
 @[fun_prop] theorem ple_loss_design {r : ℕ} (f : Half r →ₗ[ℝ] Half r →ₗ[ℝ] A.U)
     {X : Type*} [PseudoMetricSpace X] [Zero X]
     {w : X → Col r m} {b : X → Mat m} (hw : Pleasant w) (hb : Pleasant b) :
     Pleasant (fun x => A.loss h (design f (w x)) (b x)) := by
-  unfold loss indexLoss; fun_prop
-
-theorem excess_step_le (s : Finset (Sign m)) (q : Sign m) :
-    2 * A.excess h (C (B + chain s)) (C (step m • dir q)) ≤ A.indexLoss h C B := by
-  let F s q := 2 * (step m * A.excess h (C (B + chain s)) (C (dir q)))
-  have hn s q : 0 ≤ F s q :=
-    mul_nonneg (by norm_num) (mul_nonneg step_nn (A.excess_nn ..))
-  rw [map_smul, A.excess_smul _ step_nn]
-  exact (Finset.single_le_sum (f := F s) (fun _ _ => hn ..) (Finset.mem_univ q)).trans
-    (Finset.single_le_sum (f := fun s => ∑ q, F s q)
-      (fun _ _ => Finset.sum_nonneg fun _ _ => hn ..) (Finset.mem_univ s))
+  unfold loss cost; fun_prop
 
 /-- Add all sign directions. -/
 theorem add_dirs (hm : 0 < m) (Y : (A.room h).F) :
     A.p h (C B) ⬝ Y + m * avg (signLaw m) (fun q => A.p h (C (dir q)) ⬝ Y) ≤
       A.p h (C (B+1)) ⬝ Y + Real.sqrt (A.loss h C B) * ‖Y‖ := by
   let F X := A.p h (C X) ⬝ Y
-  let e := Real.sqrt (A.indexLoss h C B) * ‖Y‖
-  have add (s : Finset (Sign m)) (q) (hq : q ∉ s) :
-      F (B + chain s) + step m * F (dir q) ≤ F (B + chain (insert q s)) + e := by
-    have hc : B + chain (insert q s) = B + chain s + step m • dir q := by
-      unfold chain
-      rw [Finset.sum_insert hq]
-      abel
-    have hs : step m * F (dir q) = F (step m • dir q) := by
-      unfold F
-      rw [map_smul, A.p_scale _ step_nn, dot_scale _ step_nn]
-    rw [hc, hs]
-    unfold F
-    rw [map_add C (B + chain s)]
-    exact (A.sector_p ..).trans (add_le_add le_rfl
-      (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (A.excess_step_le ..)) (nn Y)))
-  have le (s : Finset (Sign m)) :
-      F B + ∑ q ∈ s, step m * F (dir q) ≤ F (B + chain s) + s.card * e := by
-    induction s using Finset.induction with
-    | empty => simp [chain]
-    | @insert q s hq ih =>
-      rw [Finset.sum_insert hq, Finset.card_insert_of_notMem hq, Nat.cast_add, Nat.cast_one]
-      linarith only [ih, add s q hq]
-  rw [Compass.avg_sum, loss, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq count_pos.le, mul_assoc]
-  simpa only [chain_univ hm, Finset.card_univ, count] using le Finset.univ
+  let D (q : Sign m) := step m • dir q
+  let e q := Real.sqrt (A.cost h C B q)
+  have he : ∑ q, e q ≤ Real.sqrt (A.loss h C B) := by
+    refine Real.le_sqrt_of_sq_le ?_
+    simpa only [e, Real.sq_sqrt (A.cost_nn ..), Finset.card_univ, loss, count]
+      using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := e)
+  have ha := path_bound B D F (fun q => e q * ‖Y‖ - step m * F (dir q)) (by
+    intro q X
+    have hs := A.sector_p h (C X) (C (step m • dir q)) Y
+    rw [← map_add, map_smul, A.p_scale _ step_nn, dot_scale _ step_nn,
+      A.excess_smul _ step_nn] at hs
+    rw [← add_sub_assoc, le_sub_iff_add_le]
+    exact hs)
+  rw [show ∑ q, D q = 1 from chain_univ hm, Finset.sum_sub_distrib, ← Finset.sum_mul] at ha
+  rw [Compass.avg_sum]
+  change F B + _ ≤ F (B + 1) + _
+  linarith only [ha, mul_le_mul_of_nonneg_right he (nn Y)]
 
 end Arena
 
@@ -189,19 +165,19 @@ namespace Plan
 
 variable {A : Arena κ} {r : ℕ} (p : Plan A r)
 
-/-- Explicit loss bound. -/
+/-- The expected squared error is bounded by 2 m · 2^m times the flatness estimate. -/
 def lossCap (m : ℕ) (R : ℝ) :=
-  count m ^ 2 * ((Fintype.card (Finset (Sign m)) : ℝ) * (count m *
-    (2 * (step m * p.flatCap m (R+m)))))
+  count m * (count m * (2 * (step m * p.flatCap m (R + m))))
 
 theorem avg_loss [A.Valid] (hm : 0 < m)
     {B : Mat m} (hb : B.PosSemidef) {R : ℝ} (hR : ‖B‖ ≤ R) :
     avg (gauss _) (fun w => A.loss p.h (design p.cxy w) B) ≤ p.lossCap m R := by
-  simp only [Arena.loss, Arena.indexLoss, avg_pull, lossCap]
-  apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+  simp only [Arena.loss, Arena.cost, avg_pull, lossCap]
+  apply mul_le_mul_of_nonneg_left _ count_pos.le
   calc
-    _ ≤ ∑ _s : Finset (Sign m), ∑ _q : Sign m, 2 * (step m * p.flatCap m (R+m)) := by
-      refine Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun q _ => ?_
+    _ ≤ ∑ _q : Sign m, 2 * (step m * p.flatCap m (R + m)) := by
+      refine Finset.sum_le_sum fun q _ => ?_
+      let s := prior q
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
         (p.defect_le (signUnit_dot hm q) (hb.add (chain_psd s))
           ((norm_add_le ..).trans (add_le_add hR (chain_norm hm s)))) step_nn) (by norm_num)
