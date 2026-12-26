@@ -55,23 +55,17 @@ structure Near (g : ℕ → Bool) (x : ℕ → ℕ → A) (d : ℝ) : Prop where
 
 def gram (g : ℕ → Bool) (x : ℕ → ℕ → A) (i j : ℕ) : A := avgOn g (fun p => x i p * x p j)
 
-def whitening (a : A) : A := 1 - (1 / 2 : ℝ) • (a - 1)
+def halfError (a : A) : A := (1 / 2 : ℝ) • (a - 1)
 
+theorem halfError_add (a : A) : halfError a + halfError a = a - 1 := by
+  rw [halfError, ← add_smul]
+  norm_num
+
+/-- Subtract the diagonal errors symmetrically, using the original entries
+in both correction terms. This keeps the kernel Hermitian on the good rows. -/
 def step (g : ℕ → Bool) (x : ℕ → ℕ → A) (i j : ℕ) : A :=
   let y := gram g x
-  if g i ∧ g j then whitening (y i i) * y i j * whitening (y j j) else 1
-
-theorem whitening_sq (a : A)
-    : whitening a * whitening a = (1 + 1 - a) + (whitening a - 1) * (whitening a - 1) := by
-  let b := whitening a
-  have he : b + b = 1 + 1 - (a - 1) := by
-    dsimp [b, whitening]
-    rw [sub_add_sub_comm, ← add_smul]
-    norm_num
-  change b * b = _ + (b - 1) * (b - 1)
-  calc
-    _ = (b + b - 1) + (b - 1) * (b - 1) := by noncomm_ring
-    _ = _ := by rw [he]; noncomm_ring
+  if g i ∧ g j then y i j - (halfError (y i i) * x i j + x i j * halfError (y j j)) else 1
 
 variable [FiniteDimensional ℝ A]
 
@@ -80,6 +74,7 @@ variable {x : ℕ → ℕ → A} {d : ℝ} (h : Near g x d) {i j k : ℕ}
 include h
 
 local notation "y" => gram g x
+local notation "b" i:arg => halfError (y i i)
 local notation "z" => step g x
 
 theorem norm (hi : g i) (hj : g j) : ‖x i j‖ ≤ 2 := by
@@ -98,108 +93,88 @@ theorem gram_close (hi : g i) (hj : g j) : ‖y i j - x i j‖ ≤ d := by
   exact ((HasAvgOn.const _).sub (h.has_gram hi hj)).norm_le_on (HasAvgOn.const d) (h.pos hi)
     (fun _ hp => h.defect hi hp hj)
 
-theorem gram_norm (hi : g i) (hj : g j) : ‖y i j‖ ≤ 3 := by
-  linarith only [norm_le_norm_sub_add (y i j) (x i j), h.norm hi hj,
-    h.gram_close hi hj, h.small]
-
 theorem gram_herm (hi : g i) (hj : g j) : star (y i j) = y j i := by
   refine HasAvgOn.uniq ((h.has_gram hi hj).map_star.congr ?_) (h.has_gram hj hi) (h.pos hi)
   intro p hp
   rw [star_mul, h.herm hi hp, h.herm hp hj]
 
 theorem step_herm (hi : g i) (hj : g j) : star (z i j) = z j i := by
-  simp only [step, ite_eq_left (And.intro hi hj), ite_eq_left (And.intro hj hi), whitening,
-    star_mul, star_sub, star_one, star_smul, star_trivial, h.gram_herm hi hi, h.gram_herm hi hj,
-    h.gram_herm hj hj, mul_assoc]
+  simp only [step, ite_eq_left (And.intro hi hj), ite_eq_left (And.intro hj hi), halfError,
+    star_sub, star_add, star_mul, star_one, star_smul, star_trivial, h.herm hi hj,
+    h.gram_herm hi hi, h.gram_herm hi hj, h.gram_herm hj hj, add_comm]
 
-theorem white_close (hi : g i) : ‖whitening (y i i) - 1‖ ≤ d := by
-  rw [whitening, sub_right_comm, sub_self, zero_sub, norm_neg, norm_smul,
-    Real.norm_of_nonneg (by norm_num)]
+theorem halfError_le (hi : g i) : ‖b i‖ ≤ d := by
+  rw [halfError, norm_smul, Real.norm_of_nonneg (by norm_num)]
   linarith only [via (h.gram_close hi hi) (h.diag hi)]
 
-theorem white_norm (hi : g i) : ‖whitening (y i i)‖ ≤ 2 := by
-  linarith only [norm_le_norm_sub_add (whitening (y i i)) 1, norm_id (A := A),
-    h.white_close hi, h.small]
+theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 5 * d := by
+  simp only [step, ite_eq_left (And.intro hi hj)]
+  rw [sub_right_comm]
+  have corr := (norm_add_le ..).trans (add_le_add
+    (norm_mul_le_of_le (h.halfError_le hi) (h.norm hi hj))
+    (norm_mul_le_of_le (h.norm hi hj) (h.halfError_le hj)))
+  exact (norm_sub_le ..).trans ((add_le_add (h.gram_close hi hj) corr).trans_eq (by ring))
 
-theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 10 * d := by
-  let l := whitening (y i i)
-  let r := whitening (y j j)
-  have h₁ : ‖z i j - l * y i j‖ ≤ (2 * 3) * d := by
-    have he : z i j - l * y i j = l * y i j * (r - 1) := by
-      simp only [step, ite_eq_left (And.intro hi hj), l, r, mul_sub, mul_one]
-    rw [he]
-    exact norm_mul_le_of_le (norm_mul_le_of_le (h.white_norm hi) (h.gram_norm hi hj))
-      (h.white_close hj)
-  have h₂ : ‖l * y i j - y i j‖ ≤ d * 3 := by
-    rw [show l * y i j - y i j = (l - 1) * y i j by rw [sub_mul, one_mul]]
-    exact norm_mul_le_of_le (h.white_close hi) (h.gram_norm hi hj)
-  exact (via (via h₁ h₂) (h.gram_close hi hj)).trans_eq (by ring)
+/-- The diagonal error after one step is a sum of products of two errors. -/
+theorem step_diag (hi : g i) : ‖z i i - 1‖ ≤ 2 * d ^ 2 := by
+  have e : z i i - 1 = b i * (1 - x i i) + (1 - x i i) * b i := by
+    simp only [step, ite_eq_left (And.intro hi hi)]
+    rw [sub_right_comm, ← halfError_add]
+    noncomm_ring
+  have diag : ‖1 - x i i‖ ≤ d := (norm_sub_rev ..).trans_le (h.diag hi)
+  rw [e]
+  refine (norm_add_le ..).trans ?_
+  exact (add_le_add (norm_mul_le_of_le (h.halfError_le hi) diag)
+    (norm_mul_le_of_le diag (h.halfError_le hi))).trans_eq (by ring)
 
-theorem resid_left (hi : g i) (hj : g j) (hk : g k) : ‖x i k - y i j * x j k‖ ≤ 3 * d := by
-  have hh : ‖x i j * x j k - y i j * x j k‖ ≤ d * 2 := by
-    rw [norm_sub_rev, ← sub_mul]
-    exact norm_mul_le_of_le (h.gram_close hi hj) (h.norm hj hk)
-  exact (via (h.defect hi hj hk) hh).trans_eq (by ring)
-
-theorem resid_right (hi : g i) (hj : g j) (hk : g k) : ‖x i k - x i j * y j k‖ ≤ 3 * d := by
-  rw [← norm_star, star_sub, star_mul, h.herm hi hk, h.herm hi hj, h.gram_herm hj hk]
-  exact h.resid_left hk hj hi
-
-/--
-Covariance/Schur complement calculation: the left-hand defect
-is a mean of products of two small errors.
--/
-theorem schur (hi : g i) (hj : g j) (hk : g k)
-    : ‖y i k - y i j * (1 + 1 - y j j) * y j k‖ ≤ 9 * d ^ 2 := by
+/-- The Schur complement with the original entries as coefficients
+is the mean of products of two cocycle defects. -/
+theorem schur (hi : g i) (hj : g j) (hk : g k) :
+    ‖y i k - y i j * x j k - x i j * y j k + x i j * y j j * x j k‖ ≤ d ^ 2 := by
   have ha : HasAvgOn g
-      (fun p => (x i p - y i j * x j p) * (x p k - x p j * y j k))
-      (y i k - y i j * (1 + 1 - y j j) * y j k) := by
-    rw [mul_sub, mul_add, mul_one, sub_mul, add_mul, ← sub_add, ← sub_sub]
-    refine ((((h.has_gram hi hk).sub ((h.has_gram hi hj).right (y j k))).sub
-        ((h.has_gram hj hk).left (y i j))).add
-      (((h.has_gram hj hj).left (y i j)).right (y j k))).congr ?_
+      (fun p => (x i p - x i j * x j p) * (x p k - x p j * x j k))
+      (y i k - y i j * x j k - x i j * y j k + x i j * y j j * x j k) := by
+    refine ((((h.has_gram hi hk).sub ((h.has_gram hi hj).right (x j k))).sub
+      ((h.has_gram hj hk).left (x i j))).add
+      (((h.has_gram hj hj).left (x i j)).right (x j k))).congr ?_
     intro p _
     noncomm_ring
+  rw [sq]
   exact ha.norm_le_on (HasAvgOn.const _) (h.pos hi) fun _ hp =>
-    (norm_mul_le_of_le (h.resid_left hi hj hp) (h.resid_right hp hj hk)).trans_eq (by ring)
+    norm_mul_le_of_le (h.defect hi hj hp) (h.defect hp hj hk)
 
-theorem step_defect (hi : g i) (hj : g j) (hk : g k) : ‖z i k - z i j * z j k‖ ≤ 72 * d ^ 2 := by
-  let b l := whitening (y l l)
-  have aux : ‖y i k - y i j * (b j * b j) * y j k‖ ≤ 18 * d ^ 2 := by
-    rw [whitening_sq, mul_add, add_mul, ← sub_sub]
-    exact (norm_sub_le ..).trans
-      (add_le_add (h.schur hi hj hk)
-          (norm_mul_le_of_le
-            (norm_mul_le_of_le (h.gram_norm hi hj)
-              (norm_mul_le_of_le (h.white_close hj) (h.white_close hj)))
-            (h.gram_norm hj hk))
-        |>.trans_eq (by ring))
-  rw [show z i k - z i j * z j k = b i * (y i k - y i j * (b j * b j) * y j k) * b k by
+theorem step_defect (hi : g i) (hj : g j) (hk : g k) :
+    ‖z i k - z i j * z j k‖ ≤ 28 * d ^ 2 := by
+  let D := x i k - x i j * x j k
+  -- The two corrections at the middle index add up to the full diagonal error.
+  have e : z i k - z i j * z j k =
+      (y i k - y i j * x j k - x i j * y j k + x i j * y j j * x j k)
+        - (b i * D + D * b k) - (z i j - x i j) * (z j k - x j k) := by
+    have mid : y j j = 1 + (b j + b j) := by rw [halfError_add, add_comm, sub_add_cancel]
+    -- Separate the product of the two increments before expanding the step.
+    trans (z i k - z i j * x j k - x i j * z j k + x i j * x j k)
+      - (z i j - x i j) * (z j k - x j k)
+    · noncomm_ring
+    apply congrArg (· - (z i j - x i j) * (z j k - x j k))
+    rw [mid]
     simp only [step, ite_eq_left (And.intro hi hk), ite_eq_left (And.intro hi hj),
-      ite_eq_left (And.intro hj hk), b, mul_sub, sub_mul, mul_assoc]]
-  exact (norm_mul_le_of_le (norm_mul_le_of_le (h.white_norm hi) aux) (h.white_norm hk)).trans_eq
-    (by ring)
+      ite_eq_left (And.intro hj hk), D]
+    noncomm_ring
+  rw [e]
+  have ends := (norm_add_le ..).trans (add_le_add
+    (norm_mul_le_of_le (h.halfError_le hi) (h.defect hi hj hk))
+    (norm_mul_le_of_le (h.defect hi hj hk) (h.halfError_le hk)))
+  have moves := norm_mul_le_of_le (h.movement hi hj) (h.movement hj hk)
+  refine (norm_sub_le ..).trans ?_
+  exact (add_le_add ((norm_sub_le ..).trans (add_le_add (h.schur hi hj hk) ends))
+    moves).trans_eq (by ring)
 
 theorem next : Near g z (d / 2) := by
-  have hd2 : 72 * d ^ 2 ≤ d / 4 := by nlinarith only [h.nonneg, h.small]
-  refine ⟨
-    h.pos,
-    by linarith only [h.nonneg],
-    by linarith only [h.small],
+  have hd : 28 * d ^ 2 ≤ d / 2 := by nlinarith only [h.nonneg, h.small]
+  exact ⟨h.pos, div_nonneg h.nonneg (by norm_num), (half_le_self h.nonneg).trans h.small,
     fun hi hj => h.step_herm hi hj,
-    ?_,
-    fun hi hj hk => (h.step_defect hi hj hk).trans (by linarith only [h.nonneg, hd2])
-  ⟩
-  intro i hi
-  have small : ‖z i i - 1‖ ≤ 1 / 2 :=
-    (via (h.movement hi hi) (h.diag hi)).trans (by linarith only [h.small])
-  have err : ‖z i i - 1‖ ≤ 72 * d ^ 2 + 1 / 2 * ‖z i i - 1‖ := by
-    conv_lhs =>
-      rw [norm_sub_rev, show 1 - z i i =
-        (z i i - z i i * z i i) + (z i i - 1) * (z i i - 1) by noncomm_ring]
-    exact (norm_add_le ..).trans
-      (add_le_add (h.step_defect hi hi hi) (norm_mul_le_of_le small le_rfl))
-  linarith only [hd2, err]
+    fun hi => (h.step_diag hi).trans (by nlinarith only [hd]),
+    fun hi hj hk => (h.step_defect hi hj hk).trans hd⟩
 
 end Near
 
@@ -239,7 +214,7 @@ theorem iter_bound (hx : ‖x i j‖ ≤ 2) (n : ℕ) : ‖iter g x n i j‖ ≤
     exact norm_id.trans (by norm_num)
 
 theorem moves (hi : g i) (hj : g j) (n : ℕ)
-    : dist (iter g x n i j) (iter g x (n + 1) i j) ≤ 10 * d * (1 / 2) ^ n := by
+    : dist (iter g x n i j) (iter g x (n + 1) i j) ≤ 5 * d * (1 / 2) ^ n := by
   rw [dist_comm, dist_eq_norm, iter, mul_assoc]
   exact (h.iter_near n).movement hi hj
 
@@ -252,7 +227,7 @@ theorem tendsto_iter (i j : ℕ) : Tendsto (fun n => iter g x n i j) atTop (𝓝
     · exact ⟨1, tendsto_iter_out hij⟩
   exact tendsto_nhds_limUnder hc
 
-theorem fixed_close (hi : g i) (hj : g j) : ‖fixed g x i j - x i j‖ ≤ 20 * d := by
+theorem fixed_close (hi : g i) (hj : g j) : ‖fixed g x i j - x i j‖ ≤ 10 * d := by
   rw [norm_sub_rev, ← dist_eq_norm]
   exact (dist_le_of_le_geometric_of_tendsto₀ _ _ (by norm_num) (h.moves hi hj)
     (h.tendsto_iter i j)).trans_eq (by ring)
@@ -313,6 +288,6 @@ theorem iter_eq
   | zero => exact hx i j
   | succ n ih =>
     rw [iter, iter]
-    simp only [step, hg, gram_eq hp hg ih]
+    simp only [step, hg, gram_eq hp hg ih, ih]
 
 end OAI.NumberTheory.BSD.RADCOM.Split.Exchange
