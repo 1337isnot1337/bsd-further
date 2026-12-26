@@ -55,7 +55,6 @@ import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Assembly
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Proof
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Service
-import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Representation
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.BoxLaws
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.DigitProvider
 import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetProviders
@@ -357,7 +356,7 @@ theorem Join.C04.Construction : C04.Construction :=
     HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism HeckeWeil.AR.rescaleAPI
     HeckeWeil.G.resetAPI C02.Gaussian.Focus.api C02.festival
     Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
-    BookData.creation HeckeWeil.AR.productDisplAPI C03.Casting.theory C02.Cell.exactTheory
+    BookData.creation HeckeWeil.AR.productDisplAPI C03.Casting.theory
     Join.Carpet.RealizationTheory Graph.castGoal Graph.decode BookData.casting Sep.casting_proof
     Coh.provideTrim Coh.Alias.provideAliasTheory Join.Coh.ComparisonTheory Coh.Alias.provideBase
     Sheet.freeReplacement Coh.Alias.reflection Coh.Alias.spectators Coh.provide_weakTrim

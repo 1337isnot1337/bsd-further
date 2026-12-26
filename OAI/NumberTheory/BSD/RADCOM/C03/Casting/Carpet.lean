@@ -74,7 +74,7 @@ lemma transport {A B : c.studio.Obj} (h : A = B) :
     c.studio.transport h = Ribbon.cast (congrArg Symbol.shape h) :=
   preadd_transport h
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
+variable [RecognitionAPI.{1}] [CutAPI.{1}]
 
 open Ledger
 

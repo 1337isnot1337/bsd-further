@@ -123,7 +123,7 @@ end
 namespace Chip
 
 variable {P : Type} {ν : P → ℝ} {S : Stage ν} {A : S.F}
-variable [Polished S.X] [Cell.ExactTheory]
+variable [Polished S.X]
 
 lemma row_map_mixer (I : Slots) [DecidableEq I] (g : I.GLQ)
     (x : Chip S A I) (h : Nonempty I) :

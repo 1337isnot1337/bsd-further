@@ -85,8 +85,6 @@ lemma tally_deg (p : Packed f x) (rx : x.Reg) (u : Palette X) (v : Palette Y) :
 
 end Packed
 
-variable [Cell.ExactTheory]
-
 def assemble (f : Bin X Y) : Ledger (X * Y) :=
   mk fun d => Chip.pack (X.divides Y d) (fun p => f _ _ _ p.2)
 

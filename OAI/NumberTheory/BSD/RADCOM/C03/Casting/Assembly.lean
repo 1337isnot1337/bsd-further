@@ -7,7 +7,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C03.Casting
 open OAI.NumberTheory.HeckeWeil AR G C02
 
 /-- Construct a symbolic carpet on grades using exact models. -/
-public theorem exists_pattern [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
+public theorem exists_pattern [RecognitionAPI.{1}] [CutAPI.{1}]
     {P : Type} {ν : P → ℝ} (S : Stage ν) (h : S.Refined) :
     ∃ (U : Studio) (Q : Carpet U) (D : Drawing Q ν), Pattern S D := by
   obtain ⟨m⟩ := materialExists S h

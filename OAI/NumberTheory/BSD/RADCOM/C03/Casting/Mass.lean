@@ -134,7 +134,7 @@ lemma deg_indep (d a b o : Dye S A ι)
   · rw [e.1,e.2,add_comm]
 
 section action
-variable [Polished S.X] [Cell.ExactTheory]
+variable [Polished S.X]
   (σ : ι ≃ κ) (g : ι → (A ⟶ᵍ A))
 
 lemma reg_line (x : Chip S A ι) :

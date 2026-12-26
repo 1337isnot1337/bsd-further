@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Barr
 Given the seed of the window, use Barr representation to realize it by
 literal additive subgroups. Read these in coordinates (all vertices
 are powers of the singleton vertex); scalar closure gives subspaces.
-This completes ExactTheory.
 -/
 
 noncomputable section
@@ -214,13 +213,12 @@ def realize (m : Seed.Model.{1, 0, 1, 1} s) (h : Fits s c) : Model c where
 
 end Coordinates
 
-/-- Exact windows and common rectangular operations. -/
-public theorem exactTheory : ExactTheory where
-  model win g := by
-    obtain ⟨_, _, _, ⟨w⟩⟩ := win
-    obtain ⟨_, pb, h⟩ := w.exists_seed g
-    obtain ⟨m, _⟩ := pb.exists_model
-    exact ⟨Coordinates.realize m h⟩
-  sync m n s := s.routes m n
+/-- A window with corners has an exact model. -/
+public theorem exists_model {c : Cell P} (win : c.Win ⊥ ⊤) (g : c.Corner) :
+    Nonempty (Model c) := by
+  obtain ⟨_, _, _, ⟨w⟩⟩ := win
+  obtain ⟨_, pb, h⟩ := w.exists_seed g
+  obtain ⟨m, _⟩ := pb.exists_model
+  exact ⟨Coordinates.realize m h⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Cell

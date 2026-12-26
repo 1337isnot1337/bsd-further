@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Wire
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Gate
@@ -227,7 +228,7 @@ lemma push_relabel (e : I ≃ J) (x) :
 end Glass
 
 namespace Invariant
-variable [Cell.ExactTheory] {p : ∀ A, W A → Prop} (h : Invariant d p) (m : Glass W A d)
+variable {p : ∀ A, W A → Prop} (h : Invariant d p) (m : Glass W A d)
 include h
 
 lemma push (f : Wire A I J) :

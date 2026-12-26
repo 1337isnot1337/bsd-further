@@ -19,7 +19,7 @@ variable {P : Type} {ν : P → ℝ} {S : Stage ν} {A B C : S.F}
 variable {ι κ τ υ : Type} [Fintype ι] [Fintype κ] [Fintype τ] [Fintype υ]
 open Wire
 
-variable [Polished S.X] [Cell.ExactTheory]
+variable [Polished S.X]
 
 lemma comap_mul (g : Wire A κ τ) (f : Wire A ι κ) (z : Chip S A τ) :
     comap (g * f) z = comap f (comap g z) := by

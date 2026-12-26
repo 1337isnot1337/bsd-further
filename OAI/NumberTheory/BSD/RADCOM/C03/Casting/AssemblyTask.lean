@@ -26,7 +26,7 @@ structure Material (S : Stage ν) where
   robust : Robust S
   trimmed : S.Trimmed
 
-lemma materialExists [Cell.ExactTheory] (S : Stage ν) (h : S.Refined) :
+lemma materialExists (S : Stage ν) (h : S.Refined) :
     Nonempty (Material S) :=
   ⟨(Grading.exists_grading _).some,
    fun A d => (has_glass h.windows.gen h.corner A d).some,

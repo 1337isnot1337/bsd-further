@@ -164,7 +164,7 @@ lemma tensor {T : Shape c} {E : Chart Z b K} {F : Chart T b L} {n v}
 
 end Shows
 
-lemma part_fwd [Cell.ExactTheory] {A : c.S.F}
+lemma part_fwd {A : c.S.F}
     {ι τ : Type} [Fintype ι] [Fintype τ] (e : ι ≃ τ) (x : Chip c.S A ι) :
     Chip.Part e x (Chip.map (fwd _ e) x) := by
   rw [Chip.Part, Chip.tile_fwd]
@@ -180,10 +180,10 @@ lemma contains_bot : C.Contains ⊥ ⊥ :=
 lemma contains_top : C.Contains ⊤ ⊤ :=
   Tile.part_flat _ C.lab.injective _
 
-def cut [Cell.ExactTheory] (x : Core a I) : Ledger X :=
+def cut (x : Core a I) : Ledger X :=
   .mk (atGrade (fun _ => ⊥) a (Chip.map (fwd _ C.lab) x))
 
-lemma contains [Cell.ExactTheory] (x : Core a I) : C.Contains x (C.cut x) := by
+lemma contains (x : Core a I) : C.Contains x (C.cut x) := by
   rw [Contains, cut, Ledger.mk, atGrade_self]
   exact part_fwd _ _
 
@@ -248,8 +248,6 @@ lemma deg_eq (p : C.Contains x u) (hx : x.Reg)
   · intro b k
     have := C.off k
     exact Chip.deg_empty ..
-
-variable [Cell.ExactTheory]
 
 lemma map {D m} {f : Ribbon X Y} (p : C.Contains x u)
     (q : C.Shows (J := J) D m f) :
