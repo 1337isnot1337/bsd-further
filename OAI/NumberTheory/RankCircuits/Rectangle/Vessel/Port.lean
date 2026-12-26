@@ -31,19 +31,16 @@ lemma fits_sea (hp : z.Has p) (hx : z.Strip x) :
   rw [← z.wall_sea]; exact z.master_fits₂ hp hx
 
 /-- Evaluate double section. -/
-def launch₂ (s : Slot) (p : HPrime) (x : ℝˢ) :
+@[legal_def 3] def launch₂ (s : Slot) (p : HPrime) (x : ℝˢ) :
     (z.stage₂ p x).obj ⟶ₕ (z.hull₂ s p).obj :=
   render (z.Live s ∧ z.Strip x) _ _ _ _ _ _ 1
     (fun h hp => ⟨z.fits_sea hp h.2,z.model_hull₂ hp h.1⟩)
 
 /-- Evaluate middle section. -/
-def launch (s : Slot) (p : HPrime) (x : ℝˢ) :
+@[legal_def 3] def launch (s : Slot) (p : HPrime) (x : ℝˢ) :
     (z.stageY p x).obj ⟶ₕ (z.hull s p .canon).obj :=
   render (z.Live s ∧ z.Strip x) _ _ _ _ _ _ 1
     (fun h hp => ⟨z.master_fitsY hp h.2,z.model_hull hp h.1 z.valid_canon⟩)
-
-@[legal] theorem legal_launch : Legal z.launch := by unfold launch; legal
-@[legal] theorem legal_launch₂ : Legal z.launch₂ := by unfold launch₂; legal
 
 section
 

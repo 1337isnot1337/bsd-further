@@ -36,7 +36,7 @@ abbrev sky := z.slot k.B k.B.mu .canon
 abbrev Fixed (Z : k.space.Sub) : Prop := z.ScalarStable k.B k.J Z
 
 /-- Raw bundle under a slot's corrected bundle. -/
-abbrev skin (s : Slot) := z.slot s 0 k.coat
+@[legal_def 2] abbrev skin (s : Slot) := z.slot s 0 k.coat
 
 /-- Affordable local (= slot) cut. -/
 @[trop_unfold] def Paid (s : Slot) (U : (z.X s).Sub) : Prop :=
@@ -45,11 +45,11 @@ abbrev skin (s : Slot) := z.slot s 0 k.coat
 /-! ### Reading and representation -/
 
 /-- High sensor. -/
-abbrev scope (s : Slot) : (k.port s).Sensor (SlotHot z k.B .canon) :=
+@[legal_def 2] abbrev scope (s : Slot) : (k.port s).Sensor (SlotHot z k.B .canon) :=
   k.hi s
 
 /-- Reading a global cut on the screen. -/
-def scan (s : Slot) (Z : k.space.Sub) : (k.screen s).Sub :=
+@[legal_def 2] def scan (s : Slot) (Z : k.space.Sub) : (k.screen s).Sub :=
   (k.port s).read k.sky (k.scope s) Z
 
 /-- Local-global intersection by agreement of screen readings,
@@ -62,10 +62,6 @@ structure Depicts (s : Slot) (Z : k.space.Sub) (U : (z.X s).Sub) : Prop where
 /-- Screen operation by a vertical matrix. -/
 def command (s : Slot) (A : z.mat) : k.screen s ⟶ₕ k.screen s :=
   Hom.block (fun i => k.act s i A)
-
-@[legal] theorem legal_skin : Legal k.skin := by unfold skin; legal
-@[legal] theorem legal_scope : Legal k.scope := by unfold scope; legal
-@[legal] theorem legal_scan : Legal k.scan := by unfold scan; legal
 
 /-- Main transmission data for one slot. -/
 structure Carrier (s : Slot) : Prop where

@@ -18,15 +18,11 @@ variable {r : Reel} {q : Cold r.C} (s : Shoot q) {a b : r.sig.Wire}
 
 attribute [local instance] topSmall
 
-def mask (Y : s.J → r.C.Zone (core a)) (j k : s.J) :=
+@[legal_def 3] def mask (Y : s.J → r.C.Zone (core a)) (j k : s.J) :=
   if tick k ≤ tick j then Y k else ⊥
 
-@[legal] theorem legal_mask : Legal (@mask r q s) := by unfold mask; legal
-
-def plate (Y : s.J → r.C.Zone (core a)) (j : s.J) :=
+@[legal_def 3] def plate (Y : s.J → r.C.Zone (core a)) (j : s.J) :=
   (Zone.pi (s.mask Y j)).image (Knobs.codiag _ _)
-
-@[legal] theorem legal_plate : Legal (@plate r q s) := by unfold plate; legal
 
 def develop (Y : s.J → r.C.Zone (core a)) (hY : Legal Y) : Film s.hall a :=
   Film.showFrames (fun j => (s.plate Y j ⊓ (bay a).num) ⊔ (bay a).den)

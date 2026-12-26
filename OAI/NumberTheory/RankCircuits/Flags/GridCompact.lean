@@ -23,14 +23,12 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 abbrev Arrays (V : C.Obj) := {u : ℝˢ → V.Sub // Legal u}
 
-def repair (s : Grain G) (u : Arrays V) : V.Flag :=
+@[legal_def 3] def repair (s : Grain G) (u : Arrays V) : V.Flag :=
   span s.weight (fun i => if s.weight i = s.lo then ⊤ else u.1 (s.weight i))
     Grain.weight_mod (by
       rw [← top_le_iff]
       obtain ⟨i,e⟩ := Grain.exists_weight_eq s.lo_mem
       exact le_trans (by rw [ite_eq_left e]) (Sub.le_join _ i))
-
-@[legal] theorem legal_repair : Legal (@repair G κ C) := by unfold repair; legal
 
 theorem repair_on (s : Grain G) (u : Arrays V) : (repair s u).On s := by
   unfold repair

@@ -12,10 +12,8 @@ open Station.Scope Butterfly XTR
 
 variable (z : Archive)
 
-def avenueFerry (u : Span z.E → z.rawDeck.Sub) (h : PinArray z.scope.pinTests u) :
+@[legal_def 1] def avenueFerry (u : Span z.E → z.rawDeck.Sub) (h : PinArray z.scope.pinTests u) :
     z.Ferry z.scope := ⟨⟨u,h.legal⟩,fun i => tight_iff.mpr (h.pinned i)⟩
-
-@[legal] theorem legal_avenueFerry : Legal z.avenueFerry := by unfold avenueFerry; legal
 
 variable [z.main.C.FullStock]
 

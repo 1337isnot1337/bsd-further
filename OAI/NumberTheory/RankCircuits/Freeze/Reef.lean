@@ -32,10 +32,8 @@ namespace Reef
 
 variable (R : Reef E V) (X : V.Pt)
 
-def spray (u v : Wave E) := (R.act u X).owe (R.act v X) 0
+@[legal_def 5] def spray (u v : Wave E) := (R.act u X).owe (R.act v X) 0
 def splash (u : Wave E) := R.spray X u 1
-
-@[legal] theorem legal_spray : Legal R.spray := by unfold spray; legal
 
 variable (u v w : Wave E)
 

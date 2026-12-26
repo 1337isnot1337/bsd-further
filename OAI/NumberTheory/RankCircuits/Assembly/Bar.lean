@@ -21,12 +21,9 @@ variable {X Y Z : C.Obj} {s : Obs G} {a b : G.R}
 namespace Obj
 
 /-- Prefix quotient. -/
-@[implicit_reducible] def bar (X : C.Obj) (a : G.R) := (X.rollIm a).quo
+@[legal_def 4, implicit_reducible] def bar (X : C.Obj) (a : G.R) := (X.rollIm a).quo
 
-def toBar (X : C.Obj) (a : G.R) : X ⟶ₕ X.bar a := (X.rollIm a).proj
-
-@[legal] theorem legal_bar : Legal (@bar G _ C _) := by unfold bar; legal
-@[legal] theorem legal_toBar : Legal (@toBar G _ C _) := by unfold toBar; legal
+@[legal_def 4] def toBar (X : C.Obj) (a : G.R) : X ⟶ₕ X.bar a := (X.rollIm a).proj
 
 theorem Free.bar {B m} (h : X.Free B m) (lo : 0 ≤ a) (hi : a ≤ B) :
     (X.bar a).Free a m := h.quo_prefix lo hi
@@ -55,9 +52,7 @@ namespace Hom
 
 variable (f : X ⟶ₕ Y)
 
-def barDesc (h : X.rollIm a ≤ f.ker) : X.bar a ⟶ₕ Y := f.desc _ h
-
-@[legal] theorem legal_barDesc : Legal (@barDesc G _ C _) := by unfold barDesc; legal
+@[legal_def 4] def barDesc (h : X.rollIm a ≤ f.ker) : X.bar a ⟶ₕ Y := f.desc _ h
 
 @[simp] theorem barDesc_toBar (h : X.rollIm a ≤ f.ker) (x : X.El s) :
     f.barDesc h (X.toBar a x) = f x := f.desc_proj ..

@@ -22,10 +22,8 @@ variable {X Y Z : C.Obj} {A B : I → C.Obj}
 namespace Hom
 open Obj
 
-def piGraph (f : ∀ i, X ⟶ₕ A i) : (X ×ₕ Πₕ i, A i).Sub :=
+@[legal_def 3] def piGraph (f : ∀ i, X ⟶ₕ A i) : (X ×ₕ Πₕ i, A i).Sub :=
   ⋀ₕ i, ((id X).prod (eval A i)).preimage (f i).graph
-
-@[legal] theorem legal_piGraph : Legal (@piGraph G kx C) := by unfold piGraph; legal
 
 variable {f : ∀ i, X ⟶ₕ A i}
 
@@ -82,10 +80,8 @@ theorem pi_ext {f g : X ⟶ₕ Πₕ i, A i}
 
 
 /-- Coordinatewise (block diagonal) map. -/
-def block (f : ∀ i, A i ⟶ₕ B i) : (Πₕ i, A i) ⟶ₕ (Πₕ i, B i) :=
+@[legal_def 3] def block (f : ∀ i, A i ⟶ₕ B i) : (Πₕ i, A i) ⟶ₕ (Πₕ i, B i) :=
   pi fun i => (f i).comp (eval A i)
-
-@[legal] theorem legal_block : Legal (@block G kx C) := by unfold block; legal
 
 section
 
@@ -143,10 +139,8 @@ def ofEq (h : X = Y) : X ⟶ₕ Y := by subst Y; exact id X
 
 open Classical in
 /-- Single-coordinate injection. -/
-def single (A : I → C.Obj) (i : I) : A i ⟶ₕ Πₕ j, A j :=
+@[legal_def 3] def single (A : I → C.Obj) (i : I) : A i ⟶ₕ Πₕ j, A j :=
   pi fun j => if h : i = j then ofEq (congrArg A h) else 0
-
-@[legal] theorem legal_single : Legal (@single G kx C) := by unfold single; legal
 
 variable {i j : I} {x : (A i).El s}
 

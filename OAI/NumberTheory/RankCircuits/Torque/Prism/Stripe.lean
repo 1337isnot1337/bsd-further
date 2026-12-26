@@ -40,7 +40,7 @@ lemma mem_specks {f : Paint S} {x : ℝˢ} : x ∈ specks f ↔ ∃ i, f i = x :
   standardize
   simp
 
-def printGrain (f : Paint S) (hp : Printable G f) : Grain G where
+@[legal_def 1] def printGrain (f : Paint S) (hp : Printable G f) : Grain G where
   points := specks f
   light := by
     refine ⟨?_⟩
@@ -51,8 +51,6 @@ def printGrain (f : Paint S) (hp : Printable G f) : Grain G where
     intro x hx
     obtain ⟨i,rfl⟩ := mem_specks.mp hx
     trop [hp.2 i]
-
-@[legal] theorem legal_printGrain : Legal (@printGrain G) := by unfold printGrain; legal
 
 omit [HIdx S] [Nonempty S] in
 @[internal] def patch (f : Paint S) (t : ℝˢ) : Swatch S :=
@@ -69,25 +67,19 @@ namespace Board
 def Striped (b : Board S X) (f : Paint S) (Y : X.Flag) :=
   ∀ t, Y.cut t = (b.mask (patch f t)).range
 
-def ink (b : Board S X) (f : Paint S) (s : Grain G) (i : s.index) : X.Sub :=
+@[legal_def 3] def ink (b : Board S X) (f : Paint S) (s : Grain G) (i : s.index) : X.Sub :=
   if s.weight i = s.lo then ⊤ else (b.mask (patch f (s.weight i))).range
 
-@[legal] theorem legal_ink : Legal (@ink G _ C) := by unfold ink; legal
-
-def printFlag (b : Board S X) (f : Paint S) (s : Grain G) : X.Flag :=
+@[legal_def 3] def printFlag (b : Board S X) (f : Paint S) (s : Grain G) : X.Flag :=
   Flag.span s.weight (b.ink f s) Grain.weight_mod (by
     obtain ⟨i,hi⟩ := Grain.exists_weight_eq s.lo_mem
     apply top_unique
     calc ⊤ = _ := (ite_eq_left hi : b.ink f s i = ⊤).symm
          _ ≤ _ := Sub.le_join (b.ink f s) i)
 
-@[legal] theorem legal_printFlag : Legal (@printFlag G _ C) := by unfold printFlag; legal
-
 open Classical in
-def stripe (b : Board S X) (f : Paint S) : X.Flag :=
+@[legal_def 3] def stripe (b : Board S X) (f : Paint S) : X.Flag :=
   if h : Printable G f then b.printFlag f (printGrain f h) else 0
-
-@[legal] theorem legal_stripe : Legal (@stripe G _ C) := by unfold stripe; legal
 
 section
 omit [Nonempty S]

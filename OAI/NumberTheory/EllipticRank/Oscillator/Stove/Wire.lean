@@ -42,9 +42,7 @@ variable [Compact I]
 
 /-- Graph energy: strong weights parent–children
 packed on the diagonal; also complete graph. -/
-def bill (x : Peg I → V.Pt) := topS.sum (wireBill x)
-
-@[legal] theorem legal_bill : Legal (bill (V:=V) (I:=I)) := by unfold bill; legal
+@[legal_def 4] def bill (x : Peg I → V.Pt) := topS.sum (wireBill x)
 
 theorem bill_nonneg {x : Peg I → V.Pt} (lx : Legal x) : 0 ≤ bill x :=
   Scale.sum_nonneg (by legal) (wire_nonneg x)

@@ -14,8 +14,7 @@ open NSA Growth Tally
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
 
-def e (x y : V.Flag) := x.d y ^ 2
-@[legal] theorem legal_e : Legal (@e G κ C) := by unfold e; legal
+@[legal_def 3] def e (x y : V.Flag) := x.d y ^ 2
 @[simp] theorem e_self (x : V.Flag) : e x x = 0 := by simp [e]
 theorem e_comm (x y : V.Flag) : e x y = e y x := by unfold e; rw [Flag.d_comm]
 theorem e_nonneg (x y : V.Flag) : 0 ≤ e x y := sq_nonneg _
@@ -58,8 +57,7 @@ omit dim
 variable {I : NSA.Obj.{0}} [Testable I] [Nonempty I]
 
 /-- Mean square along a generator. -/
-def cost (X : I → V.Flag) (g : HPerm I) := ravg fun i => e (X i) (X (g i))
-@[legal] theorem legal_cost : Legal (@cost G κ C) := by unfold cost; legal
+@[legal_def 3] def cost (X : I → V.Flag) (g : HPerm I) := ravg fun i => e (X i) (X (g i))
 
 theorem variance_via {X Y : I → V.Flag} (lx : Legal X) (ly : Legal Y) :
     variance X ≤ 4 * variance Y + 6 * ravg (fun i => e (Y i) (X i)) := by

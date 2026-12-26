@@ -79,10 +79,8 @@ section
 
 variable (z)
 
-def pulse {m : ℕˢ} (D : Rotor z.Spect m) (s : Slot) : (z.main.X s).Aut :=
+@[legal_def 1] def pulse {m : ℕˢ} (D : Rotor z.Spect m) (s : Slot) : (z.main.X s).Aut :=
   z.main.pilot s (z.main.vert (z.hawser.map D.encode))
-
-@[legal] theorem legal_pulse : Legal (@pulse z) := by unfold pulse; legal
 
 variable {z} {s : Slot}
 

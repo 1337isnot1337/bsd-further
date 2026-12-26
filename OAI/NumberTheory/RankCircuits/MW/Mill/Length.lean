@@ -24,9 +24,8 @@ set_option linter.unusedSectionVars false
 variable (z : Mill B X)
 
 /-- Expected cost drop at record. -/
-def delta (c : z.V.Sub → G.R) (D : z.V.Sub) (i : z.I) :=
+@[legal_def 6] def delta (c : z.V.Sub → G.R) (D : z.V.Sub) (i : z.I) :=
   avg fun α => c (z.run D (past i) α) - c (z.run D (plus i (past i)) α)
-@[legal] theorem legal_delta : Legal z.delta := by unfold delta; legal
 
 theorem record_sum (c) (D) (hc : Legal c := by legal) :
     (c D - avg (fun α => c (z.run D fullP α))) / z.T =
@@ -44,14 +43,12 @@ theorem record_sum (c) (D) (hc : Legal c := by legal) :
   intro; rfl
 
 /-- Length deficit at core focus. -/
-def energy (U : X.Sub) :=
+@[legal_def 6] def energy (U : X.Sub) :=
   z.p * B.len U - B.len (z.focus U) / z.T
-@[legal] theorem legal_energy : Legal z.energy := by unfold energy; legal
 
 /-- Record step output. -/
-def pass (D : z.V.Sub) (i : z.I) (α : z.Ω) :=
+@[legal_def 6] def pass (D : z.V.Sub) (i : z.I) (α : z.Ω) :=
   (z.g i (α i)).pass (z.run D (past i) α) (z.A i)
-@[legal] theorem legal_pass : Legal z.pass := by unfold pass; legal
 
 variable [z.Good]
 

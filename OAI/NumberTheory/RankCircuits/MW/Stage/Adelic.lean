@@ -34,12 +34,10 @@ theorem sv_mul {a b} (pa : S.Lite a) (pb : S.Lite b) :
 theorem sv_one : S.sv 1 = Hom.id _ := by rw [sv,z.scalar_one,z.ver_one S.live]
 
 open scoped Classical in
-def scalarIso (a : z.k.K) : S.V.Aut :=
+@[legal_def 2] def scalarIso (a : z.k.K) : S.V.Aut :=
   if h : a ≠ 0 ∧ z.price (z.scalar a) ≤ z.u.v then
     ⟨S.sv a, z.ver_scalar_bijective S.live (by trop only [h.2]) h.1⟩
   else 1
-
-@[legal] theorem legal_scalarIso : Legal S.scalarIso := by unfold scalarIso; legal
 
 theorem scalarIso_hom {a} (pa : S.Lite a) (n : a ≠ 0) : (S.scalarIso a).hom = S.sv a := by
   rw [scalarIso, dite_eq_left ⟨n, by trop only [pa.price]⟩]
@@ -88,10 +86,8 @@ theorem pivot_back (D : Tariff z.k) :
     exact le_add_of_nonneg_right S.spare_hurdle.nn
 
 /-- Adelic bundle charged in the Desk. -/
-def adel (D : Tariff z.k) : S.D.Label S.V :=
+@[legal_def 2] def adel (D : Tariff z.k) : S.D.Label S.V :=
   ⟨_, S.k.body S.s (S.band D), S.scalarIso (pivot D)⟩
-
-@[legal] theorem legal_adel : Legal S.adel := by unfold adel; legal
 
 theorem adel_arch (t) : S.adel (arch t) = S.arc (t/z.n) := by
   simp [adel,arc,band,pivot,S.scalarIso_one]

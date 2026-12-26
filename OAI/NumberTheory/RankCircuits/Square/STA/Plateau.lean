@@ -21,9 +21,7 @@ variable (z : Station)
 @[trop_unfold]
 def Here (x : ℝˢ) := z.floorWide ≤ x ∧ x ≤ z.d.v^2
 
-def clamp (x : ℝˢ) := max z.floorWide (min x (z.d.v^2))
-
-@[legal] theorem legal_clamp : Legal (clamp z) := by unfold clamp; legal
+@[legal_def 1] def clamp (x : ℝˢ) := max z.floorWide (min x (z.d.v ^ 2))
 
 theorem here_start : Here z z.floorWide := by trop
 theorem here_clamp (x : ℝˢ) : Here z (clamp z x) := by unfold clamp; trop
@@ -119,13 +117,9 @@ theorem level (hs : z.Live s) {x i} (a : z.Ticket s x i)
 
 variable (z)
 
-def offset (s : Slot) := z.step z.q (peak z s + z.floorWide)
-def center (s : Slot) := z.fare z.q (offset z s)
-def widen (s : Slot) (x : ℝˢ) := center z s + max (-z.floorWide) (min x z.floorWide)
-
-@[legal] theorem legal_offset : Legal (offset z) := by unfold offset; legal
-@[legal] theorem legal_center : Legal (center z) := by unfold center; legal
-@[legal] theorem legal_widen : Legal (widen z) := by unfold widen; legal
+@[legal_def 1] def offset (s : Slot) := z.step z.q (peak z s + z.floorWide)
+@[legal_def 1] def center (s : Slot) := z.fare z.q (offset z s)
+@[legal_def 1] def widen (s : Slot) (x : ℝˢ) := center z s + max (-z.floorWide) (min x z.floorWide)
 
 theorem seat (s : Slot) : z.Seat (offset z s) := by unfold offset; trop [here_peak z s]
 theorem bounds (s : Slot) :

@@ -9,8 +9,7 @@ open NSA Growth Tally HX HX.Obj
 
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 
-def chord (X Y : E.Ray) := (X.d2 Y).sqrt
-@[legal] theorem legal_chord : Legal (chord (E:=E)) := by unfold chord; legal
+@[legal_def 4] def chord (X Y : E.Ray) := (X.d2 Y).sqrt
 
 variable (X Y Z : E.Ray)
 

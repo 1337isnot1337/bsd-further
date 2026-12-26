@@ -64,11 +64,9 @@ variable (p : Net I U) (c : Net U J)
 
 abbrev Seat (k : ℕˢ) (U I : NSA.Obj.{0}) := HFin k ×ᵢ (U ×ᵢ I)
 
-def seatVal (Y : ℕˢ → Deck n D → Tile U I → V.Flag) (x : Deck n D)
+@[legal_def 3] def seatVal (Y : ℕˢ → Deck n D → Tile U I → V.Flag) (x : Deck n D)
     (s : Seat k U I) (j : I) :=
   Y (hval (ifst s)) x (point (ifst (isnd s)) (isnd (isnd s)) j)
-
-@[legal] theorem legal_seatVal : Legal (@seatVal G kx C) := by unfold seatVal; legal
 
 /-- A block of random updates and one seat selection. -/
 structure Block (k : ℕˢ)

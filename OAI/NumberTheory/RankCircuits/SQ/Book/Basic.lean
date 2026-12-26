@@ -40,11 +40,11 @@ structure Support (S : Finset I) (M : b.Masks) : Prop where
 
 def shut (S : Finset I) : b.Masks := fun i => if i ∈ S then ⊥ else ⊤
 
-def charge (M : b.Masks) (P : k.space.Sub) (i : I) : z.G.R :=
+@[legal_def 4] def charge (M : b.Masks) (P : k.space.Sub) (i : I) : z.G.R :=
   (k.scan (b.s i) P).leak (M i)
 
 /-- Utility including tilt. -/
-def pay (M : b.Masks) (c : z.G.R) (P : k.space.Sub) : z.G.R :=
+@[legal_def 4] def pay (M : b.Masks) (c : z.G.R) (P : k.space.Sub) : z.G.R :=
   k.sky.d P + c * P.dim - ∑ i, b.charge M P i
 
 /-- The corresponding section charge and utility. -/
@@ -54,8 +54,6 @@ def toll {x} (M : b.Masks) (U : (z.V x).Sub) (i : I) : z.G.R :=
 def income {x} (M : b.Masks) (c : z.G.R) (U : (z.V x).Sub) : z.G.R :=
   (z.sec x).d U + c * U.dim - ∑ i, b.toll M U i
 
-@[legal] theorem legal_charge : Legal b.charge := by unfold charge; legal
-@[legal] theorem legal_pay : Legal b.pay := by unfold pay; legal
 @[legal] theorem legal_toll : Legal (fun x => b.toll (x := x)) := by unfold toll; legal
 @[legal] theorem legal_income : Legal (fun x => b.income (x := x)) := by unfold income; legal
 

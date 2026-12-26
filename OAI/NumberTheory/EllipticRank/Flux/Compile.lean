@@ -33,18 +33,14 @@ abbrev left := Little.fst cell cell
 abbrev right := Little.snd cell cell
 
 /-- Pointer reading identity on left and `f` on right. -/
-def plot (f : p.V ⟶ₕ p.V) := fork (eye p) ((eye p).comp f)
-
-@[legal] theorem legal_plot : Legal (plot (p:=p)) := by unfold plot; legal
+@[legal_def 4] def plot (f : p.V ⟶ₕ p.V) := fork (eye p) ((eye p).comp f)
 
 theorem carries (h : Mobile f) : Passable (plot f) :=
   fork_passable sight (sight.comp h)
 
 /-- Compiled graph: trace of the plot. -/
-def graph (f : p.V ⟶ₕ p.V) (h : Mobile f) :=
+@[legal_def 7] def graph (f : p.V ⟶ₕ p.V) (h : Mobile f) :=
   w.trace pair _ (carries h)
-
-@[legal] theorem legal_graph : Legal w.graph := by unfold graph; legal
 
 variable (h : Mobile f)
 
@@ -75,10 +71,8 @@ theorem chart : ((w.act left).comp (w.graph f h).inc).Bijective := by
 
 /-- Compiled operator: invert the left projection from compiled graph,
  then project right. -/
-def compile (f : p.V ⟶ₕ p.V) (h : Mobile f) : w.stone ⟶ₕ w.stone :=
+@[legal_def 7] def compile (f : p.V ⟶ₕ p.V) (h : Mobile f) : w.stone ⟶ₕ w.stone :=
   ((w.act right).comp (w.graph f h).inc).comp (Hom.inv _ (w.chart h))
-
-@[legal] theorem legal_compile : Legal w.compile := by unfold compile; legal
 
 /-- Tiny kernel of `f` gives injectivity of right projection by `faithful`. -/
 theorem compile_inj (t : activateScale.Tiny f.ker.dim.val) : (w.compile f h).Injective :=

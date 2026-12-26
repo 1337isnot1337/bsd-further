@@ -15,7 +15,7 @@ variable {plain : Bool} (z : Plates plain)
   {I : NSA.Obj.{0}} [z.G.Small I]
 
 /-- The residual mapping the section inputs to a slot. -/
-def emitCols (s : Slot) (x y : ℝˢ) (c : I → z.branch) :
+@[legal_def 2] def emitCols (s : Slot) (x y : ℝˢ) (c : I → z.branch) :
     ((Πₕ _ : I, z.V x) ×ₕ z.V y) ⟶ₕ z.X s :=
   (-(Hom.copi (fun i => (z.br s (c i)).comp (z.ev s x)))).copair (z.ev s y)
 
@@ -27,7 +27,5 @@ def maskCols (s : Slot) (x y : ℝˢ) (c : I → z.branch)
 /-- Height of mask. -/
 def bill (s : Slot) (x y : ℝˢ) (c : I → z.branch) (U : (z.X s).Sub) : z.G.R :=
   z.height (z.maskCols s x y c U).zone
-
-@[legal] theorem legal_emitCols : Legal (@emitCols _ z) := by unfold emitCols; legal
 
 end OAI.NumberTheory.RankCircuits.Square.Plates

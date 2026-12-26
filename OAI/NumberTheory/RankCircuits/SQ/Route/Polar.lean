@@ -20,10 +20,8 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj}
 
 /-- Normalized polarization price used at a star.
 A and B are baselines; U and V ideal floors. -/
-def priceTag (r : G.R) (A B U V : X.Flag) :=
+@[legal_def 3] def priceTag (r : G.R) (A B U V : X.Flag) :=
   max 0 (((A.nd U)^2 + (B.nd V)^2 - (U.nd V)^2) / 2 - 2*r*A.nd₁ B)
-
-@[legal] theorem legal_priceTag : Legal (@priceTag G _ C) := by unfold priceTag; legal
 
 private theorem price_tag (r : G.R) (A B U V : X.Flag) :
     X.dim * priceTag r A B U V ≤
@@ -43,9 +41,7 @@ private theorem tail_sum (U V : X.Flag) :
 variable {r : ℝˢ} (s : Span G (-r) r)
 
 /-- Shift by r+clipped offset. -/
-def across (U : X.Flag) (h) := U.shift (r + s.clip h) (s.hi.add (s.clip_mod h))
-
-@[legal] theorem legal_across : Legal (@across G _ C X r s) := by unfold across; legal
+@[legal_def 6] def across (U : X.Flag) (h) := U.shift (r + s.clip h) (s.hi.add (s.clip_mod h))
 
 private theorem strip (B V : X.Flag) :
     s.area (fun h => B.over (across s V h)) =

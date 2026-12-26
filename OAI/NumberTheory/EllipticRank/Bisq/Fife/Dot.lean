@@ -43,13 +43,9 @@ theorem dot_blank : (n.dot (blank z.E)).val = Dust.null z := by
   simp only [e,ite_self]
   exact n.flake_silence _
 
-def lick (s : SongChip z.E) : Spot z := ⟨fun i => n.dot (s i), by legal⟩
+@[legal_def 5] def lick (s : SongChip z.E) : Spot z := ⟨fun i => n.dot (s i), by legal⟩
 
-@[legal] theorem legal_lick : Legal n.lick := by unfold lick; legal
-
-def chip (s) := (n.lick s).play
-
-@[legal] theorem legal_chip : Legal n.chip := by unfold chip; legal
+@[legal_def 5] def chip (s) := (n.lick s).play
 
 theorem hit_chip (k) (soft : Soft (select k)) : n.chip (hit k) = n.air (select k) := by
   unfold chip air

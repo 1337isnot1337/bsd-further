@@ -47,10 +47,8 @@ abbrev edgeWall (J : NSA.Obj.{0}) (U : r.C.Zone r.tape.wire)
   prod a b _ := prod_edge a b U
   pi _ hA := pi_edge _ hA U
 
-abbrev bay (a : r.sig.Wire) : r.C.Obj :=
+@[legal_def 1] abbrev bay (a : r.sig.Wire) : r.C.Obj :=
   ⟨core a,edge a r.tape.num,edge a r.tape.den,edge_mono a r.tape.le⟩
-
-@[legal] theorem legal_bay : Legal (@bay r) := by unfold bay; legal
 
 namespace Shoot
 

@@ -44,18 +44,13 @@ variable [z.Paver]
 section
 variable (p : Pad z I)
 
-def pile (v : Film z.E I) : Pile z := ⟨fun i => p.piece (v i), by legal⟩
+@[legal_def 4] def pile (v : Film z.E I) : Pile z := ⟨fun i => p.piece (v i), by legal⟩
 
-def spot (v : OnEar z.E I) : Spot z := ⟨fun i => p.piece (v i), by legal⟩
+@[legal_def 4] def spot (v : OnEar z.E I) : Spot z := ⟨fun i => p.piece (v i), by legal⟩
 
-def dust (u : I) := (p.piece u).val
+@[legal_def 4] def dust (u : I) := (p.piece u).val
 
-def value (u) := (p.dust u).valPt
-
-@[legal] theorem legal_pile : Legal p.pile := by unfold pile; legal
-@[legal] theorem legal_spot : Legal p.spot := by unfold spot; legal
-@[legal] theorem legal_dust : Legal p.dust := by unfold dust; legal
-@[legal] theorem legal_value : Legal p.value := by unfold value; legal
+@[legal_def 4] def value (u) := (p.dust u).valPt
 
 @[simp] theorem grain (v i) : (p.pile v).grain i = p.dust (v i) := rfl
 @[simp] theorem ear (v i) : (p.spot v).grain i = p.dust (v i) := rfl
@@ -65,12 +60,9 @@ end
 variable [z.Ukulele] [z.PaverOK] (p : Pad z I)
 
 /-- Performance. With only ear dependence, see `dab`. -/
-def showreel (v) := (p.pile v).plant
+@[legal_def 6] def showreel (v) := (p.pile v).plant
 
-def dab (v) := (p.spot v).play
-
-@[legal] theorem legal_showreel : Legal p.showreel := by unfold showreel; legal
-@[legal] theorem legal_dab : Legal p.dab := by unfold dab; legal
+@[legal_def 6] def dab (v) := (p.spot v).play
 
 theorem reel (v) : p.showreel (stageFilm v) = p.dab v := by
   unfold showreel dab Spot.play

@@ -12,16 +12,12 @@ open NSA Growth ScaleSeq HX Lab
 variable {G : Scale} [Deep G] {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 open Gain
 
-def stepGain (g : Gain) (x : ℤˢ) : Gain where
+@[legal_def 0] def stepGain (g : Gain) (x : ℤˢ) : Gain where
   val := g.val * |(val (entr x) : ℝˢ)|
   nn := by trop
   small := by xrtrop +cash only [val_le (entr x)]
 
-@[legal] theorem legal_stepGain : Legal stepGain := by unfold stepGain; legal
-
-def turn (s : Bit) (x : ℤˢ) := side (entr x) s
-
-@[legal] theorem legal_turn : Legal turn := by unfold turn; legal
+@[legal_def 0] def turn (s : Bit) (x : ℤˢ) := side (entr x) s
 
 theorem stepGain_val {x : ℤˢ} (g : Gain) (h : |x| ≤ cap) :
     (stepGain g x).val = g.val * |(x:ℝˢ)| := by
@@ -31,15 +27,12 @@ namespace Deck
 variable (d : Deck E)
 
 /-- Active-bank linear program, true units then scaled by g. -/
-def line (g : Gain) (v : Weights) (s : Bit) (j : ℕˢ) :=
+@[legal_def 6] def line (g : Gain) (v : Weights) (s : Bit) (j : ℕˢ) :=
   (g*cool).on (d.path live (linear v) s j)
 
 /-- Program summand, positive multiple (or zero) of a signed singleton. -/
-def cell (g : Gain) (v : Weights) (s : Bit) (i : Bank) :=
+@[legal_def 6] def cell (g : Gain) (v : Weights) (s : Bit) (i : Bank) :=
   (stepGain g (v i)).on (d.X (ipair live i) (turn s (v i)))
-
-@[legal] theorem legal_line : Legal d.line := by unfold line; legal
-@[legal] theorem legal_cell : Legal d.cell := by unfold cell; legal
 
 theorem line_run (g v s j) : d.line g v s j = g.on (d.run live v s j) := by
   rw [line,mul_on,run]

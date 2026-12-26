@@ -12,10 +12,8 @@ variable {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}
   {H : Motor b K} {o : Obs G} {A B C : K.Wire}
 
 /-- Impose further constraints. -/
-def Card.plus {a : Target s} (E : Card b a) {g} (hg : b.Ok g) : Card b a :=
+@[legal_def 3] def Card.plus {a : Target s} (E : Card b a) {g} (hg : b.Ok g) : Card b a :=
   ⟨E.g ⊔ g,E.x,E.ok.sup hg,E.good⟩
-
-@[legal] theorem Card.legal_plus : Legal (@Card.plus _ _ b) := by unfold plus; legal
 
 namespace Motor
 variable {E : H.Ticket A} {g : Guard s} {u v : Op s}

@@ -20,29 +20,24 @@ variable (z : Station)
 open RateGrid
 
 /-- Projector for a coordinate of the horizontal mesh. -/
-def weftCut (s : Slot) (i : Index z.G) : z.X s ⟶ₕ z.X s :=
+@[legal_def 1] def weftCut (s : Slot) (i : Index z.G) : z.X s ⟶ₕ z.X s :=
   z.rad s (s.fcut (l i))
 
 /-- Coordinate object for the horizontal mesh. -/
-abbrev weftAt (s : Slot) (i : Index z.G) : z.C.Obj :=
+@[legal_def 1] abbrev weftAt (s : Slot) (i : Index z.G) : z.C.Obj :=
   (z.weftCut s i).ker.quo
 
 /-- Horizontal mesh HX object. -/
-def weft (s : Slot) : z.C.Obj :=
+@[legal_def 1] def weft (s : Slot) : z.C.Obj :=
   Πₕ i : Index z.G, z.weftAt s i
 
 /-- Projection onto a mesh coordinate. -/
-abbrev weftProj (s : Slot) (i : Index z.G) : z.X s ⟶ₕ z.weftAt s i :=
+@[legal_def 1] abbrev weftProj (s : Slot) (i : Index z.G) : z.X s ⟶ₕ z.weftAt s i :=
   (z.weftCut s i).ker.proj
-
-@[legal] theorem legal_weftCut : Legal z.weftCut := by unfold weftCut; legal
-@[legal] theorem legal_weftAt : Legal z.weftAt := by unfold weftAt; legal
-@[legal] theorem legal_weft : Legal z.weft := by unfold weft; legal
-@[legal] theorem legal_weftProj : Legal z.weftProj := by unfold weftProj; legal
 
 /-- Subobject map projecting simultaneously to the horizontal mesh.
 Coordinates form a product even on a single input subspace. -/
-def weaver (s : Slot) : CutMap (z.X s) (z.weft s) where
+@[legal_def 1] def weaver (s : Slot) : CutMap (z.X s) (z.weft s) where
   toFun U := HX.Obj.Sub.pi (fun i => (z.weftProj s i).image U)
   mono _ _ le := HX.Obj.Sub.pi_mono (fun _ => Hom.image_mono _ le)
   bot := by simp
@@ -53,11 +48,8 @@ def weaver (s : Slot) : CutMap (z.X s) (z.weft s) where
   legal := by legal
 
 /-- Image flag on the horizontal mesh. -/
-def weave (s : Slot) : (z.X s).Flag → (z.weft s).Flag :=
+@[legal_def 1] def weave (s : Slot) : (z.X s).Flag → (z.weft s).Flag :=
   (z.weaver s).map
-
-@[legal] theorem legal_weaver : Legal z.weaver := by unfold weaver; legal
-@[legal] theorem legal_weave : Legal z.weave := by unfold weave; legal
 
 variable {s : Slot}
 

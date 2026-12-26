@@ -35,9 +35,8 @@ structure Good (f : File) (X : Vertex → V.Flag) (r : G.R) (Y : Run V) : Prop w
     (Y (t+1) w S z).d ((Y t w (S ∪ left t (peek t w)) z).mid
       (Y t w (S ∪ rhs t (peek t w)) z)) ≤ fee r
 
-def blank (S : Mask) (z : World) :=
+@[legal_def 0] def blank (S : Mask) (z : World) :=
   ipair (mask (S ∪ oppSet deck) (ifst z)) (isnd z)
-@[legal] theorem legal_blank : Legal blank := by unfold blank; legal
 
 theorem blank_sq (S z) : blank S (blank S z) = blank S z := by
   unfold blank; standardize; ext <;> simp

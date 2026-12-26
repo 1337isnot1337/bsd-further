@@ -49,14 +49,10 @@ attribute [simp] act_id act_comp act_add act_add_map
 
 namespace Pin
 
-def fst (z : C.Pin s (Knobs.prod A B)) : C.Pin s A := C.act (Knobs.fst ..) z
-def snd (z : C.Pin s (Knobs.prod A B)) : C.Pin s B := C.act (Knobs.snd ..) z
-def pair (x : C.Pin s A) (y : C.Pin s B) : C.Pin s (Knobs.prod A B) :=
+@[legal_def 4] def fst (z : C.Pin s (Knobs.prod A B)) : C.Pin s A := C.act (Knobs.fst ..) z
+@[legal_def 4] def snd (z : C.Pin s (Knobs.prod A B)) : C.Pin s B := C.act (Knobs.snd ..) z
+@[legal_def 4] def pair (x : C.Pin s A) (y : C.Pin s B) : C.Pin s (Knobs.prod A B) :=
   C.act (Knobs.inl ..) x + C.act (Knobs.inr ..) y
-
-@[legal] theorem legal_fst : Legal (@fst G kx C s) := by unfold fst; legal
-@[legal] theorem legal_snd : Legal (@snd G kx C s) := by unfold snd; legal
-@[legal] theorem legal_pair : Legal (@pair G kx C s) := by unfold pair; legal
 
 variable (x : C.Pin s A) (y : C.Pin s B) (z : C.Pin s (Knobs.prod A B))
 

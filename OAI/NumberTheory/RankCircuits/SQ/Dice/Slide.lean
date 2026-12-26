@@ -20,22 +20,18 @@ open scoped Square.CastFees HX.Sizes DeckSums
 variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
 
 /-- Reward retained in an event. -/
-def reward (g f : a.Profile) (H L : a.b.State) (Z) (i d) :=
+@[legal_def 4] def reward (g f : a.Profile) (H L : a.b.State) (Z) (i d) :=
   k.rebate (a.b.s i) (a.b.run (a.showAt g f i d (H i)) Z) (L i).1
 
 /-- Degree plus tilt quote. -/
-def color (c : z.G.R) (i : I) (X : (z.X (a.b.s i)).Sub) :=
+@[legal_def 4] def color (c : z.G.R) (i : I) (X : (z.X (a.b.s i)).Sub) :=
   (k.body (a.b.s i) 0).d X + c * X.dim
 
 /-- Receipt for tightening the scene from high to low endpoint. -/
-def receipt (g f : a.Profile) (H L : a.b.State) (c Z) (i d) :=
+@[legal_def 4] def receipt (g f : a.Profile) (H L : a.b.State) (c Z) (i d) :=
   a.color c i (L i).1 -
     a.color c i ((a.preview g f Z i d ⊓ (H i).1) ⊔ (L i).1) +
     a.reward g f H L Z i d
-
-@[legal] theorem legal_reward : Legal a.reward := by unfold reward; legal
-@[legal] theorem legal_color : Legal a.color := by unfold color; legal
-@[legal] theorem legal_receipt : Legal a.receipt := by unfold receipt; legal
 
 theorem reward_nonneg (g f H L Z i d) : 0 ≤ a.reward g f H L Z i d := k.rebate_nonneg ..
 
@@ -89,10 +85,8 @@ theorem spread_mod : k.f.Mod v.spread := by
 end
 
 /-- Instantaneous receipts and debt. -/
-def bill (g f : a.Profile) (H L : a.b.State) (c : z.G.R) (Z : k.space.Sub) :=
+@[legal_def 5] def bill (g f : a.Profile) (H L : a.b.State) (c : z.G.R) (Z : k.space.Sub) :=
   v.κ * k.debt Z + ∑ i, v.α i * a.avg (a.receipt g f H L c Z i)
-
-@[legal] theorem legal_bill : Legal v.bill := by unfold bill; legal
 
 theorem floor {L} (l : a.b.Tuned L) {c : z.G.R} (m : k.f.Mod c) (g f H Z) :
     ∃ b : z.G.R, k.f.Mod b ∧ v.κ * k.debt Z + b ≤ v.bill g f H L c Z := by

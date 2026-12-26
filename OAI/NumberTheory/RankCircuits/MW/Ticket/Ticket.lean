@@ -62,13 +62,9 @@ instance : Max (B.Ticket T) :=
   change Legal (fun T (P Q : B.Ticket T) => Ticket.mk _ (P.a.prod Q.a) (P.U.prod Q.U) (P.f.copair Q.f))
   legal
 
-def K : P.X.Sub := P.U ⊓ P.f.ker
-def H : G.R := P.a.g P.U - P.a.g P.K
-def m : G.R := (P ⊔ Q).H - Q.H
-
-@[legal] theorem legal_K : Legal (@K G _ C B) := by unfold K; legal
-@[legal] theorem legal_H : Legal (@H G _ C B) := by unfold H; legal
-@[legal] theorem legal_m : Legal (@m G _ C B) := by unfold m; legal
+@[legal_def 4] def K : P.X.Sub := P.U ⊓ P.f.ker
+@[legal_def 4] def H : G.R := P.a.g P.U - P.a.g P.K
+@[legal_def 4] def m : G.R := (P ⊔ Q).H - Q.H
 
 theorem k_le : P.K ≤ P.U := inf_le_left
 

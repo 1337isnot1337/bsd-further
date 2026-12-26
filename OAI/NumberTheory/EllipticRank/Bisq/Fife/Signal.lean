@@ -58,9 +58,7 @@ theorem change (a) (lx : Legal x := by legal) (ly : Legal y := by legal)
   focus_sum
   exact fun i => young (z := z) p (Arena.Pt.abs_tail_sub ..)
 
-def amp : Signal z := fun i => (x i).scale alpha
-
-@[legal] theorem legal_amp : Legal (@amp z) := by unfold amp; legal
+@[legal_def 1] def amp : Signal z := fun i => (x i).scale alpha
 
 theorem rate_amp (lx : Legal x := by legal) (ly : Legal y := by legal) :
     rate (amp x) (amp y) = z.main.G.res' alpha (by trop) ^ 2 * rate x y := by

@@ -167,7 +167,7 @@ theorem make_on (s : Grain G) (f : ℝˢ → V.Sub) (h l) : (make s f h l).On s 
 end Flag
 
 /-- Constant-score flag. -/
-def const (V : C.Obj) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
+@[legal_def 3] def const (V : C.Obj) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
   Flag.make (.single a ma) (fun t => if t ≤ a then ⊤ else ⊥) {
     le h := by
       split
@@ -176,8 +176,6 @@ def const (V : C.Obj) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
     full h := ite_eq_left (h a (by simp))
     empty h := ite_eq_right (not_le.mpr (h a (by simp)))
   }
-
-@[legal] theorem legal_const : Legal (@const G κ C) := by unfold const; legal
 
 namespace Flag
 

@@ -14,15 +14,12 @@ open NSA Growth
 variable {g : Scale} {A : Arena g} {V : A.Obj}
 variable (X Y Z : V.Pt) (c : g.R)
 
-def oweCut := X.owe Y 0 - X.owe Y (-max c 0)
+@[legal_def 2] def oweCut := X.owe Y 0 - X.owe Y (-max c 0)
 
-def gap := X.oweCut Y c + Y.oweCut X c
+@[legal_def 2] def gap := X.oweCut Y c + Y.oweCut X c
 
 /-- X grabs Y (radius c). Result near X. -/
 def grab : V.Pt := (X.shift (-c)) ⊔ (Y ⊓ X.shift c)
-
-@[legal] theorem legal_oweCut : Legal (@oweCut _ A) := by unfold oweCut; legal
-@[legal] theorem legal_gap : Legal (@gap _ A) := by unfold gap; legal
 
 theorem oweCut_left : X.oweCut Y c = (X ⊓ Y.shift (max c 0)).owe Y 0 := by
   unfold oweCut; flat X Y; cash

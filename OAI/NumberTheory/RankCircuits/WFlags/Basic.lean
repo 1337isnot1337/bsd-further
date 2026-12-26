@@ -26,19 +26,13 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G 
 
 variable [W.Sound]
 
-def dye (hp : p ∈ t.primes) : CutMap X (X' p) :=
+@[legal_def 7] def dye (hp : p ∈ t.primes) : CutMap X (X' p) :=
   ⟨a.red p, a.red_mono hp, a.red_bot hp, a.red_top hp, by have : Legal X' := a.legal_hot; legal⟩
 
 open Classical in
 /-- Reduction flag (zero outside the primes). -/
-def dy (p : HPrime) (F : X.Flag) : (X' p).Flag :=
+@[legal_def 7] def dy (p : HPrime) (F : X.Flag) : (X' p).Flag :=
   if hp : p ∈ t.primes then (a.dye hp).map F else 0
-
-omit [W.Sound] in
-@[legal] theorem legal_dye : Legal (@dye G _ C _ H t W) := by unfold dye; legal
-
-omit [W.Sound] in
-@[legal] theorem legal_dy : Legal (@dy G _ C _ H t W) := by unfold dy; legal
 
 lemma cut_dy (hp : p ∈ t.primes) (F : X.Flag) (x) :
     (a.dy p F).cut x = a.red p (F.cut x) := by rw [dy,dite_eq_left hp]; rfl

@@ -38,33 +38,27 @@ variable {plain : Bool} (z : Plates plain)
   z.Flies s p m n 1
 
 /-- Vertical -/
-abbrev ver (s : Slot) (A : z.mat) := z.br s (z.vert A)
+@[legal_def 2] abbrev ver (s : Slot) (A : z.mat) := z.br s (z.vert A)
 
 /-- Branch -/
 abbrev brY (s : Slot) (p : HPrime) (m n : Mode) (A : z.branch) :=
   z.fly s p m n (z.atPrime p A)
 
 /-- Vertical -/
-abbrev verY (s : Slot) (p : HPrime) (m n : Mode) (A : z.mat) :=
+@[legal_def 2] abbrev verY (s : Slot) (p : HPrime) (m n : Mode) (A : z.mat) :=
   z.fly s p m n (z.vertical p A)
 
 /-- Change of model -/
-abbrev changeY (s : Slot) (p : HPrime) (m n : Mode) :=
+@[legal_def 2] abbrev changeY (s : Slot) (p : HPrime) (m n : Mode) :=
   z.fly s p m n 1
 
 /-- Lens projection low, from potentially wider support -/
-def loOn (s t S : Slot) (p : HPrime) :=
+@[legal_def 2] def loOn (s t S : Slot) (p : HPrime) :=
   (z.lo s t p).comp (z.resY S s p .canon)
 
 /-- Lens projection high, from potentially wider support -/
-def hiOn (s t T : Slot) (p : HPrime) :=
+@[legal_def 2] def hiOn (s t T : Slot) (p : HPrime) :=
   (z.hi s t p).comp (z.resY T t p .canon)
-
-@[legal] theorem legal_ver : Legal z.ver := by unfold ver; legal
-@[legal] theorem legal_verY : Legal z.verY := by unfold verY; legal
-@[legal] theorem legal_changeY : Legal z.changeY := by unfold changeY; legal
-@[legal] theorem legal_loOn : Legal z.loOn := by unfold loOn; legal
-@[legal] theorem legal_hiOn : Legal z.hiOn := by unfold hiOn; legal
 
 end Plates
 

@@ -26,14 +26,11 @@ def barRed (p : HPrime) (h : G.R) (U : X.Sub) :=
   ((X' p).toBar h).image (a.red p U)
 
 variable [w.Sound]
-def barDy (p : HPrime) (h : G.R) (F : X.Flag) :=
+@[legal_def 8] def barDy (p : HPrime) (h : G.R) (F : X.Flag) :=
   ((X' p).toBar_surjective h).push (a.dy p F)
 
 def barDye (hp : p ∈ t.primes) (h : G.R) : CutMap X ((X' p).bar h) :=
   (((X' p).toBar_surjective h).cutMap).comp (a.dye hp)
-
-omit [w.Sound] in
-@[legal] theorem legal_barDy : Legal (@barDy G _ C _ H t w _) := by unfold barDy; legal
 
 variable (h : G.R) (F : X.Flag)
 

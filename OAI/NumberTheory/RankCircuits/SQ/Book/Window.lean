@@ -34,9 +34,7 @@ end
 variable (k)
 
 /-- The window from 0 to x. -/
-def ledge (x : ℝˢ) : k.space.Sub := (z.ev k.B x).range
-
-@[legal] theorem legal_ledge : Legal k.ledge := by unfold ledge; legal
+@[legal_def 2] def ledge (x : ℝˢ) : k.space.Sub := (z.ev k.B x).range
 
 variable {k}
 

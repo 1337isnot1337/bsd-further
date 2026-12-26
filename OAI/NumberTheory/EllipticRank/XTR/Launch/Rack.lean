@@ -101,14 +101,11 @@ variable {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
     {pos : 0 < V.dim} (z : Stock T pos)
 
 /-- Sector: layer j at shift i. -/
-abbrev part (t : T) (i : Throw) (j : Level) : V.Sector :=
+@[legal_def 11] abbrev part (t : T) (i : Throw) (j : Level) : V.Sector :=
   (bins G).part i (z.X full t) j
-@[legal] theorem legal_part : Legal z.part := by unfold part; legal
 
-abbrev piece (w : Samples T) :=
+@[legal_def 11] abbrev piece (w : Samples T) :=
   z.part (ifst w) (ifst (isnd w)) (ifst (isnd (isnd w)))
-
-@[legal] theorem legal_piece : Legal z.piece := by unfold piece; legal
 
 theorem capacity : countR G * ravg (fun w => (z.piece w).obj.dim) = V.dim := by
   refine (pay_at (fun t i j _ => (z.part t i j).obj.dim)).trans ?_

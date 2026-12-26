@@ -24,9 +24,7 @@ theorem wick_bounds :
     0 < k.wick.val ∧ k.T.Tiny k.wick.val ∧ k.J.Mod k.wick.val⁻¹ := by
   unfold wick; xrtrop
 
-def spark (P Q : k.space.Sub) := 2 * k.wick * P.leak Q * Q.leak P
-
-@[legal] theorem legal_spark : Legal k.spark := by unfold spark; legal
+@[legal_def 2] def spark (P Q : k.space.Sub) := 2 * k.wick * P.leak Q * Q.leak P
 
 theorem spark_nonneg (P Q) : 0 ≤ k.spark P Q := by unfold spark; xrtrop only [k.wick_bounds]
 
@@ -52,12 +50,10 @@ end
 namespace Bank
 variable (b : Bank k I)
 
-def flash (M : b.Masks) (c : z.G.R) (P : k.space.Sub) :=
+@[legal_def 4] def flash (M : b.Masks) (c : z.G.R) (P : k.space.Sub) :=
   b.pay M c P + k.wick * P.dim ^ 2
 
 section
-
-@[legal] theorem legal_flash : Legal b.flash := by unfold flash; legal
 
 @[simp] theorem flash_bot (M c) : b.flash M c ⊥ = 0 := by rw [flash, b.pay_bot]; simp
 

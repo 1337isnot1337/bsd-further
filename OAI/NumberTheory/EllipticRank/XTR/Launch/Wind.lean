@@ -62,10 +62,8 @@ private theorem overhead (s j) (X : V.Flag) :
     rw [mul_assoc]; unfold t; split <;> trop [b skips,b 0]
 
 /-- Grade then quantize (with shift). -/
-def tune (U : (room T pos).Ray) (s : Bit) :=
+@[legal_def 11] def tune (U : (room T pos).Ray) (s : Bit) :=
   (z.bounce U + z.stepRay s).bend (dial G s)
-
-@[legal] theorem legal_tune : Legal z.tune := by unfold tune; legal
 
 variable (U : (room T pos).Ray) (s : Bit)
 
@@ -101,8 +99,7 @@ theorem tune_near {U V} (e : U ≈ᵣ[pearl G] V) :
   (z.tune_soft U s).trans ((((z.bounce_near e).add (.refl _)).bend (wind_gentle G s)).mono
     (by rtrop) |>.trans (z.tune_soft V s).symm)
 
-abbrev horn (r : Reads) (s) := z.tune (z.X r) s
-@[legal] theorem legal_horn : Legal z.horn := by unfold horn; legal
+@[legal_def 11] abbrev horn (r : Reads) (s) := z.tune (z.X r) s
 
 theorem horn_mild (r s) : (z.horn r s).Mild (peak G) :=
   (z.tune_whole (z.X r) s).mild

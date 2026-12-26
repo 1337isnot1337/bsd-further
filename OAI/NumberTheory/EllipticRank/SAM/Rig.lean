@@ -140,11 +140,8 @@ def eval (a : Play I D) : X ⟶ₕ Z :=
 
 variable {m : ℕˢ} [G.Small (HFin m)] (k : ℕˢ) [G.Small (HFin k)]
 
-def run (M : Choir I D m) : Stage X k ⟶ₕ Stage Z m :=
+@[legal_def 13] def run (M : Choir I D m) : Stage X k ⟶ₕ Stage Z m :=
   Hom.pi fun i => Hom.copi fun j => r.eval (M i (hval j))
-
-@[legal] theorem legal_run : Legal (r.run (m:=m) k) := by
-  unfold run; legal
 
 end Rig
 

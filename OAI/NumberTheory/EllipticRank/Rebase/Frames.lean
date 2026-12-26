@@ -80,8 +80,7 @@ theorem pull_iff {x : X.El o} {x'} (m : Match r x x') (D : X'.Sub) :
 end Partial
 
 /-- Descend a subobject by relation. -/
-def Trace.down (r : Trace X X') := r.relImage
-@[legal] theorem Trace.legal_down : Legal (@Trace.down G κ C) := by unfold down; legal
+@[legal_def 3] def Trace.down (r : Trace X X') := r.relImage
 
 theorem mem_down {x' : X'.El o} :
     x' ∈ₕ r.down U ↔ ∃ x ∈ₕ U, Match r x x' := Sub.mem_relImage

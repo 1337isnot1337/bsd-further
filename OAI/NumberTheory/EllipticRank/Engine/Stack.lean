@@ -25,13 +25,11 @@ variable {J : NSA.Obj.{0}} [G.Small J] {W : J → K.Wire}
 variable (E : ∀ j, H.Ticket (W j)) (hw : Legal W) (he : Legal E)
 
 /-- Small product of tickets via channels. -/
-def stack (hw : Legal W) (he : Legal E) : H.Ticket (pi W) :=
+@[legal_def 5] def stack (hw : Legal W) (he : Legal E) : H.Ticket (pi W) :=
   ⟨gather (opack fun j => plug (channel s j) ▷ (E j).g),
     H.pack (fun j => plug (channel s j) ⋆ₑ (E j).x),
     b.ok_gather _ (fun j => by rw [opack_apply (by legal)]; exact (E j).ok.inPlug _),
     H.pack_good hw (by legal) (fun j => (E j).good.inPlug _)⟩
-
-@[legal] theorem legal_stack : Legal (@stack _ _ _ _ H) := by unfold stack; legal
 
 theorem eval_stack (j) :
     H.send (eval W j) (H.stack E hw he).x = plug (channel s j) ⋆ₑ (E j).x :=

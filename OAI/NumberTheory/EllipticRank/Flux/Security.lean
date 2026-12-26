@@ -20,18 +20,14 @@ variable {p : Job m} {I J : NSA.Obj.{0}} [z.G.Small I] [z.G.Small J]
 namespace Seat
 variable (a : p.Seat)
 
-def leaks (U : a.X.Sub) := Scale.sum fun i => a.leak i U
+@[legal_def 4] def leaks (U : a.X.Sub) := Scale.sum fun i => a.leak i U
 
 /-- Security deficit (not normalized). -/
-def deficit (U : a.X.Sub) :=
+@[legal_def 4] def deficit (U : a.X.Sub) :=
   tier z 21 * charge m U + (2 * m.lip * tier z 20) * a.leaks U
 
 /-- Security deficit normalized per page. -/
-def security (U : a.X.Sub) := a.deficit U / tier z 19
-
-@[legal] theorem legal_leaks : Legal (@leaks z _ m p) := by unfold leaks; legal
-@[legal] theorem legal_deficit : Legal (@deficit z _ m p) := by unfold deficit; legal
-@[legal] theorem legal_security : Legal (@security z _ m p) := by unfold security; legal
+@[legal_def 4] def security (U : a.X.Sub) := a.deficit U / tier z 19
 
 @[simp] theorem deficit_bot : a.deficit ⊥ = 0 := by
   simp only [deficit,leaks,a.bare.charge_bot,leak_bot,Scale.sum_const,mul_zero,add_zero]

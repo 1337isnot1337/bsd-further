@@ -50,9 +50,7 @@ end
   legal
 
 /-- Cost of mask M on input A. -/
-def toll (c : G.R) (A M : V.Sub) : G.R := A.leak M + c * M.dim
-
-@[legal] theorem legal_toll : Legal (@toll G _ H) := by unfold toll; legal
+@[legal_def 3] def toll (c : G.R) (A M : V.Sub) : G.R := A.leak M + c * M.dim
 
 section
 variable [HFinite I] [Nonempty I] [Testable I] [Testable (HP.Hist G I)]

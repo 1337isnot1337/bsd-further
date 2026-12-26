@@ -61,15 +61,12 @@ theorem slot_spec_ver (hs : z.Live s) (hp : z.Has p) (x y : ℝˢ)
   z.slot_spec_br hs hp x y hm hn (by simpa) hf
 
 /-- Slot bundle at width zero, constant mode. -/
-abbrev home (s : Slot) (m : Mode) : z.curve.Bundle (z.X s) (fun p => z.Y s p m) :=
+@[legal_def 1] abbrev home (s : Slot) (m : Mode) : z.curve.Bundle (z.X s) (fun p => z.Y s p m) :=
   z.slot s 0 (.const m)
 
 /-- Local slot reduction. -/
-def paint (s : Slot) (p : HPrime) (m : Mode) : (z.X s).Sub → (z.Y s p m).Sub :=
+@[legal_def 1] def paint (s : Slot) (p : HPrime) (m : Mode) : (z.X s).Sub → (z.Y s p m).Sub :=
   (z.home s m).red p
-
-@[legal] theorem legal_home : Legal z.home := by unfold home; legal
-@[legal] theorem legal_paint : Legal z.paint := by unfold paint; legal
 
 theorem spec_from_home (hs : z.Live s) (hp : z.Has p) (x : ℝˢ)
     (hm : z.Valid (M p)) :

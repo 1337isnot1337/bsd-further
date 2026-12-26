@@ -95,7 +95,7 @@ theorem target_cons (r : Rule I J) {p : Path n J} (h : len p < n) (j b i) :
 variable (n) [G.Small (Path n J)] [G.Small J] (r : Rule I J) (X : I → V.Sub)
 
 /-- lattice-tree witness relation -/
-def rel (t : ℕˢ) (i : I) : (Πₕ _ : Path n J, V).Sub :=
+@[legal_def 3] def rel (t : ℕˢ) (i : I) : (Πₕ _ : Path n J, V).Sub :=
   let e := Hom.eval (fun _ : Path n J => V)
   (⋀ₕ p, (if len p = t then (e p).preimage (X (target r p i)) else ⊤)) ⊓
     (⋀ₕ p, if len p < t then
@@ -103,11 +103,8 @@ def rel (t : ℕˢ) (i : I) : (Πₕ _ : Path n J, V).Sub :=
         (⋀ₕ j, (e (snoc p j lft) - e (snoc p j rgt)).ker)
       else ⊤)
 
-def game (t : ℕˢ) (i : I) : V.Sub :=
+@[legal_def 3] def game (t : ℕˢ) (i : I) : V.Sub :=
   (Hom.eval (fun _ : Path n J => V) nil).image (rel n r X t i)
-
-@[legal] theorem legal_rel : Legal (@rel G kx C) := by unfold rel; legal
-@[legal] theorem legal_game : Legal (@game G kx C) := by unfold game; legal
 
 structure Win (t : ℕˢ) (i : I) (x : V.El ⊤) (y : Path n J → V.El ⊤) : Prop where
   lic : Legal y

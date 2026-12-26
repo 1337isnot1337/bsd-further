@@ -23,10 +23,8 @@ section
 
 variable (P : Portal X X') (Q : Portal Y Y')
 
-abbrev prod : Portal (X ×ₕ Y) (X' ×ₕ Y') :=
+@[legal_def 3] abbrev prod : Portal (X ×ₕ Y) (X' ×ₕ Y') :=
   ⟨P.src ×ₕ Q.src, P.i.prod Q.i, P.j.prod Q.j⟩
-
-@[legal] theorem legal_prod : Legal (@prod G _ H) := by unfold prod; legal
 
 theorem sees_prod {x : (X ×ₕ Y).El s} {x' : (X' ×ₕ Y').El s} :
     (P.prod Q).Sees x x' ↔ P.Sees x.fst x'.fst ∧ Q.Sees x.snd x'.snd := by
@@ -86,10 +84,8 @@ end
 variable {I : NSA.Obj.{0}} [G.Small I]
   {A A' : I → H.Obj} (P : ∀ i, Portal (A i) (A' i))
 
-abbrev pi : Portal (Πₕ i, A i) (Πₕ i, A' i) :=
+@[legal_def 3] abbrev pi : Portal (Πₕ i, A i) (Πₕ i, A' i) :=
   ⟨Πₕ i, (P i).src, Hom.block (fun i => (P i).i), Hom.block (fun i => (P i).j)⟩
-
-@[legal] theorem legal_pi : Legal (@pi G _ H) := by unfold pi; legal
 
 theorem maps_eval (i : I)
     (hA : Legal A := by legal) (hA' : Legal A' := by legal) (hP : Legal P := by legal) :

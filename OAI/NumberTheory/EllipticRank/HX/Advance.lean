@@ -49,12 +49,10 @@ variable (n : ℕˢ) [G.Small (Span n)] (f : ℕˢ → (V ⟶ₕ V))
 
 open Classical in
 /-- Difference from recurrence, lower unipotent. -/
-def drive : (Πₕ _ : Span n, V) ⟶ₕ (Πₕ _ : Span n, V) :=
+@[legal_def 3] def drive : (Πₕ _ : Span n, V) ⟶ₕ (Πₕ _ : Span n, V) :=
   pi (fun i =>
     eval (fun _ => V) i - if hval i = 0 then 0 else
       (f (hval i-1)).comp (eval (fun _ => V) (point n (hval i-1))))
-
-@[legal] theorem legal_drive : Legal (@drive G kx C) := by unfold drive; legal
 
 variable (hf : Legal f)
 include hf
@@ -95,12 +93,9 @@ theorem bij : (drive n f).Bijective := by
     have le : hval i ≤ hval j := by standardize with h; exact_mod_cast h
     rw [comp_apply,comp_apply,eval_apply,col n f hf i j le, eval_single_of_ne ne, zero_apply]
 
-def path (hf : Legal f) (k : ℕˢ) : V ⟶ₕ V :=
+@[legal_def 3] def path (hf : Legal f) (k : ℕˢ) : V ⟶ₕ V :=
   (eval (fun _ => V) (point n k)).comp
     (((drive n f).inv (bij n f hf)).comp (single (fun _ => V) (point n 0)))
-
-omit hf in
-@[legal] theorem legal_path : Legal (@path G kx C) := by unfold path; legal
 
 theorem path_zero : path n f hf 0 = id V := by
   ext x
@@ -129,11 +124,9 @@ theorem Advance.small {n : ℕˢ} (hn : G.Mod (n : ℝˢ)) :
 Input morphisms aren't internal, so we don't use ordinary recursion.
 Build a legal family by reading a column of an inverse triangular map.
 See `advance_zero` and `advance_succ` below. -/
-def advance (n : ℕˢ) (hn : G.Mod n) (f : ℕˢ → (V ⟶ₕ V)) (hf : Legal f)
+@[legal_def 3] def advance (n : ℕˢ) (hn : G.Mod n) (f : ℕˢ → (V ⟶ₕ V)) (hf : Legal f)
     (k : ℕˢ) : V ⟶ₕ V :=
   @path G kx C V n (small hn) f hf k
-
-@[legal] theorem legal_advance : Legal (@advance G kx C) := by unfold advance; legal
 
 variable (n : ℕˢ) (hn : G.Mod n) (f : ℕˢ → (V ⟶ₕ V)) (hf : Legal f)
 

@@ -23,9 +23,7 @@ namespace Console
 variable {p : ★(Stage)} {V : C.Obj} (a : Console p V)
 
 /-- Recipe step operator in HX. -/
-def run (r : Stories p) (f : Steps p) := a.play ★(r.table f)
-
-@[legal] theorem legal_run : Legal a.run := by unfold run; legal
+@[legal_def 6] def run (r : Stories p) (f : Steps p) := a.play ★(r.table f)
 
 variable (r : Stories p) (f : Steps p)
 
@@ -44,8 +42,7 @@ theorem cross {f g f' g' : Steps p} (d : ★(Diamond f g f' g')) :
   exact ⟨r.gate _,r.gate _,r.gate _,r.gate _,r.square _ d⟩
 
 /-- Global phase shift in HX. -/
-def wave (n : ℤˢ) := a.chip ★(rotor p n)
-@[legal] theorem legal_wave : Legal a.wave := by unfold wave; legal
+@[legal_def 6] def wave (n : ℤˢ) := a.chip ★(rotor p n)
 
 theorem run_lock (n) : (a.run r f).comp (a.wave n) = (a.wave n).comp (a.run r f) := by
   apply a.swap; standardize

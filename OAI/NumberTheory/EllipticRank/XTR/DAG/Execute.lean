@@ -17,10 +17,8 @@ variable {V : E.Obj} {O : C.Obj} (v : Vertical D V O)
 variable {N : ℤˢ} (cap : FitsZ G N)
 variable {I P : NSA.Obj.{0}}
 
-def fetch (n : ℤˢ) (w : I ×ᵢ ZSeg 0 N → V.Sector) (i : I) :=
+@[legal_def 10] def fetch (n : ℤˢ) (w : I ×ᵢ ZSeg 0 N → V.Sector) (i : I) :=
   v.form cap n (fun j => w (ipair i j))
-
-@[legal] theorem legal_fetch : Legal (@fetch G H D κ C κ₂ E V O v) := by unfold fetch; legal
 
 theorem fetch_braid {n : P → ℤˢ} {r : P → I} {k : P → ℤˢ}
     (ln : Legal n) (lr : Legal r) (lk : Legal k) :

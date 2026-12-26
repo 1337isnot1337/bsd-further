@@ -15,14 +15,11 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I J K : NSA.Obj.{0}
 
 namespace Obj
 
-abbrev pow (X : C.Obj) (I : NSA.Obj.{0}) [G.Small I] : C.Obj := Πₕ _ : I, X
+@[legal_def 3] abbrev pow (X : C.Obj) (I : NSA.Obj.{0}) [G.Small I] : C.Obj := Πₕ _ : I, X
 
-@[legal] theorem legal_pow : Legal (@pow G kx C) := by unfold pow; legal
-
+@[legal_def 3]
 abbrev Sub.pow {X : C.Obj} (U : X.Sub) (I : NSA.Obj.{0}) [G.Small I] : (X.pow I).Sub :=
   .pi fun _ => U
-
-@[legal] theorem Sub.legal_pow : Legal (@Sub.pow G kx C) := by unfold Sub.pow; legal
 
 end Obj
 
@@ -31,10 +28,8 @@ open Obj
 
 variable {X Y Z : C.Obj}
 
-def pow (f : X ⟶ₕ Y) (I : NSA.Obj.{0}) [G.Small I] : X.pow I ⟶ₕ Y.pow I :=
+@[legal_def 3] def pow (f : X ⟶ₕ Y) (I : NSA.Obj.{0}) [G.Small I] : X.pow I ⟶ₕ Y.pow I :=
   block fun _ => f
-
-@[legal] theorem legal_pow : Legal (@pow G kx C) := by unfold pow; legal
 
 variable [G.Small I] [G.Small J] [G.Small K] {A : I → C.Obj} {B : J → C.Obj} {D : K → C.Obj}
 
@@ -62,17 +57,13 @@ theorem pow_add (f g : X ⟶ₕ Y) : (f+g).pow I = f.pow I + g.pow I := by ext; 
 @[simp] theorem pow_range (f : X ⟶ₕ Y) : (f.pow I).range = f.range.pow I := range_block ..
 
 /-- Matrix with rows indexed by target, columns by source. -/
-def matrix (m : ∀ j i, A i ⟶ₕ B j) : (Obj.pi A) ⟶ₕ (Obj.pi B) :=
+@[legal_def 3] def matrix (m : ∀ j i, A i ⟶ₕ B j) : (Obj.pi A) ⟶ₕ (Obj.pi B) :=
   pi fun j => copi (m j)
-
-@[legal] theorem legal_matrix : Legal (@matrix G kx C) := by unfold matrix; legal
 
 /-- Extract a matrix entry (target first). `matrix_entry`, `entry_matrix`:
   matrix calculus is exact on legal families. -/
-def entry (f : (Obj.pi A) ⟶ₕ (Obj.pi B)) (j : J) (i : I) : A i ⟶ₕ B j :=
+@[legal_def 3] def entry (f : (Obj.pi A) ⟶ₕ (Obj.pi B)) (j : J) (i : I) : A i ⟶ₕ B j :=
   (eval B j).comp (f.comp (single A i))
-
-@[legal] theorem legal_entry : Legal (@entry G kx C) := by unfold entry; legal
 
 variable {m : ∀ j i, A i ⟶ₕ B j}
 

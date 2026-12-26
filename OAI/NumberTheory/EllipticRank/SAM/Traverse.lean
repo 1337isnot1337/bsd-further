@@ -72,11 +72,8 @@ theorem split_fee (p q) :
 variable [G.Small I]
 
 /-- Loss to reading. -/
-def toll (y : A ⟶ᵢ I) (p : IPred A) :=
+@[legal_def 7] def toll (y : A ⟶ᵢ I) (p : IPred A) :=
   s.mass F p - Scale.sum (fun i => s.mass F (p ∩ₚ fiber y i))
-
-omit [G.Small I] in
-@[legal] theorem legal_toll : Legal (s.toll (I:=I)) := by unfold toll; legal
 
 variable (y : A ⟶ᵢ I)
 

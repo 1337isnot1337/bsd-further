@@ -16,9 +16,7 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 variable (V) {g : Scale}
 
-def volumeUnit := max V.dim (G.res G.v⁻¹)
-
-@[legal] theorem legal_volumeUnit : Legal (@volumeUnit G κ C) := by unfold volumeUnit; legal
+@[legal_def 3] def volumeUnit := max V.dim (G.res G.v⁻¹)
 
 theorem volumeUnit_pos : 0 < V.volumeUnit := by unfold volumeUnit; rtrop
 

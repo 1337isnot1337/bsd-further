@@ -30,13 +30,11 @@ namespace Rig
 variable (r : Rig I D c X Z)
 
 /-- Score: fill shortfall against fraction p of trace. -/
-def mark (T : Draw c (Play I D)) (p : ℝˢ) (F : X.Flag) :=
+@[legal_def 11] def mark (T : Draw c (Play I D)) (p : ℝˢ) (F : X.Flag) :=
   G.res p * F.tr - ravg fun z => fill (r.eval (T.read z)) F
 
 def effort (R : Draw c (Ray I)) (F : X.Flag) :=
   ravg fun i => r.work (R.read i) F
-
-@[legal] theorem legal_mark (T p) : Legal (r.mark T p) := by unfold mark; legal
 
 open Flag
 

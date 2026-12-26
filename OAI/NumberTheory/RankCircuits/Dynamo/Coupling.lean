@@ -70,14 +70,13 @@ open Crystal.Deck
 
 variable (S : V.Pt)
 
-def quoteBid (h : Hist) (d : Duet) (c : Clocks) := D.bid S deckDamp h (both d c)
+@[legal_def 6] def quoteBid (h : Hist) (d : Duet) (c : Clocks) := D.bid S deckDamp h (both d c)
 def quoteEnd (h : Hist) (d : Duet) (c : Clocks) := D.endpt S deckDamp h (both d c)
 def quoteD (h : Hist) (d : Duet) (c c' : Clocks) :=
   (D.quoteEnd S h d c).d (D.quoteEnd S h d c')
 def quoteFee (h : Hist) (d : Duet) (c : Clocks) :=
   D.toll Zoom.final deckDamp (both d c) (D.start S h) tip
 
-@[legal] theorem legal_quoteBid : Legal (D.quoteBid S) := by unfold quoteBid; legal
 @[legal] theorem legal_quoteD : Legal (D.quoteD S) := by unfold quoteD quoteEnd; legal
 
 

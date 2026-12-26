@@ -16,8 +16,7 @@ open ScaleSeq
 def high (charge : V.Sector → G.R) (a) := charge a + (1 - v.mass a)
 def low (charge : V.Sector → G.R) (a) := charge a + v.mass a
 
-def tariff (x : G.R) := fineRate G * (5*x - x^2)
-@[legal] theorem legal_tariff : Legal (@tariff G) := by unfold tariff; legal
+@[legal_def 1] def tariff (x : G.R) := fineRate G * (5 * x - x ^ 2)
 
 def cost (c) (h l) := load (v.flow h l) + tariff (v.high c h) + tariff (v.low c l)
 

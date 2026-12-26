@@ -23,8 +23,7 @@ variable {T : NSA.Obj.{0}} [HFinite T] [Testable T] [Nonempty T]
 open Gain
 
 open Classical in
-def readSign (s : Bit) (r : Reads) := if s = plus then r else oppSet r
-@[legal] theorem legal_readSign : Legal readSign := by unfold readSign; legal
+@[legal_def 0] def readSign (s : Bit) (r : Reads) := if s = plus then r else oppSet r
 @[simp] theorem readSign_plus (r) : readSign plus r = r := by simp [readSign]
 @[simp] theorem readSign_minus (r) : readSign minus r = oppSet r := by simp [readSign]
 theorem readSign_rev (s r) : readSign (rev s) r = oppSet (readSign s r) := by

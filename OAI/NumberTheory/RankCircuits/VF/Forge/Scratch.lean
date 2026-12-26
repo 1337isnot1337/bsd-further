@@ -18,9 +18,7 @@ variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 namespace Scratch
 
 /-- Kernel of the leakage test. -/
-def ker (U : V.Sub) (f : V ⟶ₕ V) := U ⊓ f.preimage U
-
-@[legal] theorem legal_ker : Legal (ker (V:=V)) := by unfold ker; legal
+@[legal_def 4] def ker (U : V.Sub) (f : V ⟶ₕ V) := U ⊓ f.preimage U
 
 theorem ker_le (U : V.Sub) (f) : ker U f ≤ U := inf_le_left
 

@@ -67,13 +67,9 @@ theorem clean (p : u.Paid) : k.CleanFlag q.cap u.Z := by
 
 end
 
-def old (t) := u.x.play (u.time t)
-def new (t) := u.x.play (u.time t + q.dt)
-def cut (i d t) := q.game.preview (u.old t) (u.new t) (u.Z.cut t) i d
-
-@[legal] theorem legal_old : Legal (old (q := q)) := by unfold old; legal
-@[legal] theorem legal_new : Legal (new (q := q)) := by unfold new; legal
-@[legal] theorem legal_cut : Legal (cut (q := q)) := by unfold cut; legal
+@[legal_def 4] def old (t) := u.x.play (u.time t)
+@[legal_def 4] def new (t) := u.x.play (u.time t + q.dt)
+@[legal_def 4] def cut (i d t) := q.game.preview (u.old t) (u.new t) (u.Z.cut t) i d
 
 private theorem lo {t} (h : t ≤ -q.stop) (i d) : u.cut i d t = ⊤ := by
   rw [cut,u.box.low h,Game.preview_top]
@@ -93,9 +89,7 @@ theorem grain (i d) : Grained (u.cut i d) q.tape.grid :=
       rw [u.pick.snap_cell a,u.pick.snap_cell b,u.grid.cell a,u.grid.cell b])
 
 /-- The response to a card, with free draw. -/
-def answer (i) (d : q.game.D) : q.Card i := Flag.make _ _ (u.grain i d)
-
-@[legal] theorem legal_answer : Legal (answer (q := q)) := by unfold answer; legal
+@[legal_def 4] def answer (i) (d : q.game.D) : q.Card i := Flag.make _ _ (u.grain i d)
 
 theorem answer_grid (i d) : (u.answer i d).On q.tape.grid := u.grain i d
 

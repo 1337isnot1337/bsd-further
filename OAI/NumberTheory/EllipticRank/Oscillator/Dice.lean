@@ -16,7 +16,7 @@ instance : HFinite (Dice n) := by standardize; infer_instance
 instance : Nonempty (Dice n) := by standardize; infer_instance
 
 @[internal] def blank : Dice n := ★(fun _ => false)
-@[internal] def turn (x : Dice n) : Dice n ⟶ᵢ Dice n :=
+@[legal_def 1, internal] def turn (x : Dice n) : Dice n ⟶ᵢ Dice n :=
   ★(fun y i => x i ^^ y i)
 
 @[simp] theorem turn_twice (x y : Dice n) : turn x (turn x y) = y := by
@@ -46,7 +46,7 @@ theorem turn_assoc (x y z : Dice n) :
 @[internal] def single (k : ℕˢ) : Dice n := ★(fun i => decide (i.val = k))
 abbrev switch (k : ℕˢ) := turn (single (n:=n) k)
 
-@[internal] def fore (x : Dice n) (k : ℕˢ) : Dice n :=
+@[legal_def 1, internal] def fore (x : Dice n) (k : ℕˢ) : Dice n :=
   ★(fun i => if i.val < k then x i else false)
 
 @[simp] theorem fore_zero (x : Dice n) : fore x 0 = blank := by standardize; simp
@@ -68,9 +68,6 @@ theorem fore_busy (x : Dice n) (k : ℕˢ) (h : ¬ plain x k) :
   · simp [e,h]
   simp only [show (i.val = j.val) = False by exact eq_false (e <| Fin.ext ·)]
   simp [show i.val < j.val + 1 ↔ i.val < j.val by omega]
-
-@[legal] theorem legal_turn : Legal (@turn n) := by legal
-@[legal] theorem legal_fore : Legal (@fore n) := by legal
 
 end Dice
 end OAI.NumberTheory.RankCircuits.Butterfly

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: wire signature. -/
 module
 public import OAI.NumberTheory.RankCircuits.HX.Zone
@@ -21,9 +22,7 @@ namespace Zone
 variable {U V : C.Zone A}
 
 /-- Directed leak: cost to further restrict U to be in V. -/
-def leak (U V : C.Zone A) : G.R := U.dim - (U ⊓ V).dim
-
-@[legal] theorem legal_leak : Legal (@leak G kx C) := by unfold leak; legal
+@[legal_def 3] def leak (U V : C.Zone A) : G.R := U.dim - (U ⊓ V).dim
 
 theorem leAt_iff_vanish : U ⊆[s] V ↔ s.Vanish (U.leak V) := by
   have h : U ⊓ V ≤ U := inf_le_left

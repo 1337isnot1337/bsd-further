@@ -45,10 +45,8 @@ theorem still_inverse {a} (pa : S.Lite a) (n : a ≠ 0) :
   rw [S.scalarIso_inv pa n]
   exact u.scalar _ pa.inv.price
 
-def clip (x : ℝˢ) : z.G.R :=
+@[legal_def 2] def clip (x : ℝˢ) : z.G.R :=
   z.G.res' (min S.k.f.v (max (-S.k.f.v) x)) (by trop)
-
-@[legal] theorem legal_clip : Legal S.clip := by unfold clip; legal
 
 theorem clip_eq {x} (h : S.r.Mod x) : S.clip x = z.G.res x := by
   unfold clip Scale.res'

@@ -86,16 +86,13 @@ theorem Obj.Sub.toHom_apply {R : (X ×ₕ Y).Sub} {h : R.IsGraph ⊤}
 
 namespace Hom
 
-def comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) : X ⟶ₕ Z where
+@[legal_def 3] def comp (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) : X ⟶ₕ Z where
   graph := g.graph.after f.graph
   isGraph := Sub.isGraph_of_iff (fun x => g (f x)) (by simp [hx_mem])
 
-def pair (f : X ⟶ₕ Y) (g : X ⟶ₕ Z) : X ⟶ₕ Y ×ₕ Z where
+@[legal_def 3] def pair (f : X ⟶ₕ Y) (g : X ⟶ₕ Z) : X ⟶ₕ Y ×ₕ Z where
   graph := f.graph.pair g.graph
   isGraph := Sub.isGraph_of_iff (fun x => (f x).pair (g x)) (by simp [El.ext_iff])
-
-@[legal] theorem legal_comp : Legal (@comp G kx C) := by unfold comp; legal
-@[legal] theorem legal_pair : Legal (@pair G kx C) := by unfold pair; legal
 
 @[simp] theorem comp_apply (g : Y ⟶ₕ Z) (f : X ⟶ₕ Y) (x : X.El s) :
     g.comp f x = g (f x) := by
@@ -111,11 +108,9 @@ namespace Descends
 variable {f : kx.Arr X.wire Y.wire} (h : Descends X Y f)
 
 /-- The map induced from a wire map on the quotient. -/
-def hom : X ⟶ₕ Y where
+@[legal_def 3] def hom : X ⟶ₕ Y where
   graph := ((id X).pair h).push ⊤
   isGraph := Sub.isGraph_of_iff h.act (by simp [hx_mem,pair_act (id X) h])
-
-@[legal] theorem legal_hom : Legal (@hom G kx C) := by unfold hom; legal
 
 theorem hom_apply (x : X.El s) : h.hom x = h.act x := by
   rw [← Hom.pair_mem_graph]
@@ -128,18 +123,12 @@ end Descends
 
 namespace Hom
 
-def id (X : C.Obj) : X ⟶ₕ X := (Descends.id X).hom
-def fst (X Y : C.Obj) : X ×ₕ Y ⟶ₕ X := (Descends.fst X Y).hom
-def snd (X Y : C.Obj) : X ×ₕ Y ⟶ₕ Y := (Descends.snd X Y).hom
-def inl (X Y : C.Obj) : X ⟶ₕ X ×ₕ Y := (Descends.inl X Y).hom
-def inr (X Y : C.Obj) : Y ⟶ₕ X ×ₕ Y := (Descends.inr X Y).hom
+@[legal_def 3] def id (X : C.Obj) : X ⟶ₕ X := (Descends.id X).hom
+@[legal_def 3] def fst (X Y : C.Obj) : X ×ₕ Y ⟶ₕ X := (Descends.fst X Y).hom
+@[legal_def 3] def snd (X Y : C.Obj) : X ×ₕ Y ⟶ₕ Y := (Descends.snd X Y).hom
+@[legal_def 3] def inl (X Y : C.Obj) : X ⟶ₕ X ×ₕ Y := (Descends.inl X Y).hom
+@[legal_def 3] def inr (X Y : C.Obj) : Y ⟶ₕ X ×ₕ Y := (Descends.inr X Y).hom
 def swap (X Y : C.Obj) : X ×ₕ Y ⟶ₕ Y ×ₕ X := (snd ..).pair (fst ..)
-
-@[legal] theorem legal_id : Legal (@id G kx C) := by unfold id; legal
-@[legal] theorem legal_fst : Legal (@fst G kx C) := by unfold fst; legal
-@[legal] theorem legal_snd : Legal (@snd G kx C) := by unfold snd; legal
-@[legal] theorem legal_inl : Legal (@inl G kx C) := by unfold inl; legal
-@[legal] theorem legal_inr : Legal (@inr G kx C) := by unfold inr; legal
 
 variable (x : X.El s) (y : Y.El s) (z : (X ×ₕ Y).El s)
 
@@ -150,10 +139,8 @@ variable (x : X.El s) (y : Y.El s) (z : (X ×ₕ Y).El s)
 @[simp] theorem inr_apply : inr X Y y = El.pair 0 y := by simp [inr,Descends.hom_apply]
 @[simp] theorem swap_apply : swap X Y z = z.snd.pair z.fst := by simp [swap]
 
-def plus (X : C.Obj) : X ×ₕ X ⟶ₕ X :=
+@[legal_def 3] def plus (X : C.Obj) : X ×ₕ X ⟶ₕ X :=
   ((Descends.fst X X).add (Descends.snd ..)).hom
-
-@[legal] theorem legal_plus : Legal (@plus G kx C) := by unfold plus; legal
 
 @[simp] theorem plus_apply (z : (X ×ₕ X).El s) :
     plus X z = z.fst + z.snd := by
@@ -197,14 +184,11 @@ instance : AddCommGroup (X ⟶ₕ Y) where
 
 variable {W : C.Obj}
 
-def prod (f : X ⟶ₕ Y) (g : Z ⟶ₕ W) : X ×ₕ Z ⟶ₕ Y ×ₕ W :=
+@[legal_def 3] def prod (f : X ⟶ₕ Y) (g : Z ⟶ₕ W) : X ×ₕ Z ⟶ₕ Y ×ₕ W :=
   (f.comp (fst ..)).pair (g.comp (snd ..))
 
-def copair (f : X ⟶ₕ Z) (g : Y ⟶ₕ Z) : X ×ₕ Y ⟶ₕ Z :=
+@[legal_def 3] def copair (f : X ⟶ₕ Z) (g : Y ⟶ₕ Z) : X ×ₕ Y ⟶ₕ Z :=
   f.comp (fst ..) + g.comp (snd ..)
-
-@[legal] theorem legal_prod : Legal (@prod G kx C) := by unfold prod; legal
-@[legal] theorem legal_copair : Legal (@copair G kx C) := by unfold copair; legal
 
 @[simp] theorem prod_apply (f : X ⟶ₕ Y) (g : Z ⟶ₕ W) (z : (X ×ₕ Z).El s) :
     f.prod g z = (f z.fst).pair (g z.snd) := by simp [prod]

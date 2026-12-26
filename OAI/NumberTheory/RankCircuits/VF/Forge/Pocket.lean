@@ -40,12 +40,10 @@ variable {Z : Core z} {R : Wind z} {T : Flurries z p}
 open scoped Classical
 
 /-- Junction fee: refund for entering loose cut, only counting payers. -/
-def fee (s : Slot) (U : z.vf.space.Sub) (p : HPrime) :=
+@[legal_def 1] def fee (s : Slot) (U : z.vf.space.Sub) (p : HPrime) :=
   if p ∈ z.vf.roof.pays then
     (z.main.sec z.vf.W.v).refund (z.vf.skin s) (z.vf.enter s) (z.vf.source z.vf.W.v U) ⊥ p
   else 0
-
-@[legal] theorem legal_fee : Legal (fee (z:=z)) := by unfold fee; legal
 
 theorem fee_nonneg (s : Slot) (U : z.vf.space.Sub) (p) :
     0 ≤ fee s U p := by unfold fee; split; exact Curve.Bundle.refund_nonneg ..; exact le_rfl
@@ -62,10 +60,8 @@ theorem sum_fee (s : Slot) (U : z.vf.space.Sub) :
   · legal
 
 /-- Sum pocket over dial points. -/
-def purse (Z : Core z) (s : Slot) (p : HPrime) :=
+@[legal_def 1] def purse (Z : Core z) (s : Slot) (p : HPrime) :=
   Scale.sumOn dial.points (fun u => fee s (Z.cut u) p)
-
-@[legal] theorem legal_purse : Legal (purse (z:=z)) := by unfold purse; legal
 
 theorem purse_nonneg (Z : Core z) (s) (p) : 0 ≤ purse Z s p :=
   Scale.sumOn_nonneg _ (f:=fun u => fee s (Z.cut u) p) (by legal) (fun _ _ => fee_nonneg ..)

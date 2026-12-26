@@ -64,7 +64,7 @@ abbrev rawWire := (z.showing v).rawWire
 
 @[internal] def beam (M : (z.raw v).intGrid) : (z.showing v).Beam := ★(M)
 
-abbrev strut (M : (z.raw v).intGrid) :
+@[legal_def 2] abbrev strut (M : (z.raw v).intGrid) :
     (z.input v).knobs.Arr (z.rawWire v) (z.rawWire v) :=
   (z.showing v).strut (z.beam v M)
 
@@ -80,10 +80,6 @@ theorem strut_add (M N) :
 theorem strut_mul (M N) :
     z.strut v (M*N) = (z.strut v M).comp (z.strut v N) := by
   pstd; exact @Scenery.strut_mul _ _ (_) _ _
-
-@[legal] theorem legal_strut : Legal (z.strut v) := by
-  unfold strut
-  legal
 
 variable (r : Rack)
 

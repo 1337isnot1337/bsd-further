@@ -26,12 +26,10 @@ set_option linter.unusedSectionVars false
 
 variable (z : Mill B X)
 
-def value (t : G.R) (U : X.Sub) := z.bid U + t * B.len U
+@[legal_def 6] def value (t : G.R) (U : X.Sub) := z.bid U + t * B.len U
 
 def Best (t : G.R) (U : X.Sub) : Prop :=
   ∀ W, z.value t W ≤ₐ[B.r] z.value t U
-
-@[legal] theorem legal_value : Legal z.value := by unfold value; legal
 
 variable [z.Good]
 

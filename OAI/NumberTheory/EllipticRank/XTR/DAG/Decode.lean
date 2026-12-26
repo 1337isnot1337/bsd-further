@@ -35,12 +35,9 @@ theorem pass_steps : Flag.StepCuts (fun i => v.send _ (cx (i-a))) a (a+n) where
   full := by rw [send,h.below (by linarith),v.pass_north]
   empty _ e := by rw [send,h.above (by linarith),v.pass_south]
 
-def decode (mn : FitsZ G n) (a : ℤˢ) (ma : G.Mod a) : O.Flag :=
+@[legal_def 10] def decode (mn : FitsZ G n) (a : ℤˢ) (ma : G.Mod a) : O.Flag :=
   (h.pass_steps (a := a) cx).flag (by linarith [mn.nn]) ma
     (by push_cast; trop only [mn.mod,ma]) (by have lx : Legal x := h.leg; legal)
-
-omit h cx in
-@[legal] theorem legal_decode : Legal (@decode G H D κ C κ₂ E V O v) := by unfold decode; legal
 
 theorem reads (mn : FitsZ G n) (a : ℤˢ) (ma : G.Mod a) :
     v.Reads x n a (h.decode cx mn a ma) where

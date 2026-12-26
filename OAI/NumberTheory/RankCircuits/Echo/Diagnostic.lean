@@ -36,11 +36,10 @@ def Cell (r : ℝˢ) (L H u v : Slot) :=
   u.RadSub L ∧ v.RadSub H ∧ r ≤ u.ell ∧ u.ell ≤ 2*r ∧ Dilates u v (H.a / L.a)
 
 /-- Cell aperture: low side sector, width w, depth just fitting. -/
-def aperture (p : HPrime) (w : ℝˢ) (u : Slot) : Aperture :=
+@[legal_def 0] def aperture (p : HPrime) (w : ℝˢ) (u : Slot) : Aperture :=
   ⟨p,u.a,u.b,w,(u.t*p.log - w)/u.b⟩
 
 @[legal] theorem legal_cell : Legal Cell := by unfold Cell; legal
-@[legal] theorem legal_aperture : Legal aperture := by unfold aperture; legal
 
 
 /-- Slot data for diagnostics. -/
@@ -54,17 +53,13 @@ structure Side (z : Station) where
 abbrev Side.ρ (e : Side z) := z.G.res e.d
 
 
-abbrev Side.base (e : Side z) (u : Slot) := z.arcFlags e.s u e.y
-abbrev Side.vote (e : Side z) (u : Slot) := z.arcFlags e.s u e.L
-abbrev Side.shot (e : Side z) (r : Aperture) (u : Slot) :=
+@[legal_def 2] abbrev Side.base (e : Side z) (u : Slot) := z.arcFlags e.s u e.y
+@[legal_def 2] abbrev Side.vote (e : Side z) (u : Slot) := z.arcFlags e.s u e.L
+@[legal_def 2] abbrev Side.shot (e : Side z) (r : Aperture) (u : Slot) :=
   r.φ z u (e.base u)
-abbrev Side.castVote (e : Side z) (r : Aperture) (u : Slot) :=
+@[legal_def 2] abbrev Side.castVote (e : Side z) (r : Aperture) (u : Slot) :=
   r.φ z u (e.vote u)
 
-@[legal] theorem Side.legal_base (e : Side z) : Legal e.base := by unfold base; legal
-@[legal] theorem Side.legal_vote (e : Side z) : Legal e.vote := by unfold vote; legal
-@[legal] theorem Side.legal_shot (e : Side z) : Legal e.shot := by unfold shot; legal
-@[legal] theorem Side.legal_castVote (e : Side z) : Legal e.castVote := by unfold castVote; legal
 
 /-! ## One-cell tests
 

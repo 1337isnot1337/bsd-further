@@ -17,12 +17,10 @@ abbrev Post := ISub (ppred C.Hit)
 lemma posted (x : C.Post) : C.Hit (ival x) :=
   (mem_ppred C.hit_legal _).mp (ival_mem x)
 
-def post (a) (h : C.Hit a) : C.Post :=
+@[legal_def 2] def post (a) (h : C.Hit a) : C.Post :=
   isub a ((mem_ppred C.hit_legal a).mpr h)
 
 lemma post_val (a h) : ival (C.post a h) = a := ival_isub ..
-
-@[legal] theorem legal_post : Legal C.post := by unfold post; legal
 
 variable {G : Scale}
 open scoped Classical

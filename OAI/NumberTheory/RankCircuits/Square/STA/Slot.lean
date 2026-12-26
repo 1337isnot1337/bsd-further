@@ -20,7 +20,7 @@ variable (z : Station)
 open Classical Terrace
 
 /-- Slot bundle at an archimedean width and global swatch. -/
-def slot (s : Slot) (x : ℝˢ) (M : Swatch) :
+@[legal_def 1] def slot (s : Slot) (x : ℝˢ) (M : Swatch) :
     z.curve.Bundle (z.X s) (fun p => z.Y s p (M p)) :=
   if hs : z.Live s then (view z hs x).deck M
   else transport (z.curve.Bundle (z.X s))
@@ -29,8 +29,6 @@ def slot (s : Slot) (x : ℝˢ) (M : Swatch) :
 /-- Slot intercept (volume at zero width in canonical mode, through u). -/
 def intercept (s : Slot) : z.G.R :=
   if hs : z.Live s then ((here_peak z s).ticket hs).rent else 0
-
-@[legal] theorem legal_slot : Legal z.slot := by unfold slot; legal
 
 theorem slot_eq (hs : z.Live s) (x : ℝˢ) (M : Swatch) :
     z.slot s x M = (view z hs x).deck M := dite_eq_left hs

@@ -30,10 +30,8 @@ theorem mon (n a) : Monotone (atLevel n a) := by
 theorem mod (n a) {t} (_ : G.Mod t) : G.Mod (atLevel n a t) := by
   trop [bt n a t]
 
-def part (X : V.Flag) (n : ℕˢ) (a : ℤˢ) :=
+@[legal_def 4] def part (X : V.Flag) (n : ℕˢ) (a : ℤˢ) :=
   X.rescore (atLevel n a) (mon ..) (fun _ h => mod _ _ h)
-
-@[legal] theorem legal_part : Legal (part (V := V)) := by unfold part; legal
 
 private def code {X : V.Flag} {F : V.Frame} (x : F.Code X) (n a) :
     F.Code (part X n a) := x.rescore ..

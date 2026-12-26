@@ -27,10 +27,8 @@ structure Drop (a b : B.Label X) (p : G.R) : Prop where
   twist {U} : a.Cheap U → a.d U - b.d U =ₐ[B.r] p * B.len U
 
 /-- Penalty against opponent `V`. -/
-def pen (a b : B.Label X) (V U : X.Sub) : G.R :=
+@[legal_def 4] def pen (a b : B.Label X) (V U : X.Sub) : G.R :=
   (a.cut U).m (a.cut V ⊔ b.cut ⊤)
-
-@[legal] theorem legal_pen : Legal (@pen G _ C B) := by unfold pen; legal
 
 variable {a b : B.Label X} {U V W : X.Sub}
 

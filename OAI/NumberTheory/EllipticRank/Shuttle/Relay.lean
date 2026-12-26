@@ -49,9 +49,7 @@ variable {N : NSA.Obj.{0}} [z.G.Small N]
 variable (p : Relay c N X x) (q : Relay c N Y y) (k : Relay c N Z v)
 
 /-- Transfer cuts (in a power upstairs). -/
-def send (U : (X.pow N).Sub) := p.h.send (p.e.image U)
-
-@[legal] theorem legal_send : Legal p.send := by unfold send; legal
+@[legal_def 10] def send (U : (X.pow N).Sub) := p.h.send (p.e.image U)
 
 theorem ht_send (U : (X.pow N).Sub) :
     letI : r.high.G.Light r.high.marks := r.high.marks_light
@@ -140,11 +138,9 @@ theorem lift_run [X.Lucid] [Y.Lucid] (a : Shuttle c (X.pow N) x) (b : Shuttle c 
     (lift a).run (lift b) f = a.run b (f.pow N) := by
   rw [run, patch_eq _ _ _ (f.pow N) (fun _ => by simp [lift])]; rfl
 
-def spellDouble {A B C' D' : M.C.Obj} {f : A ⟶ₕ B} {g : C' ⟶ₕ D'}
+@[legal_def 3] def spellDouble {A B C' D' : M.C.Obj} {f : A ⟶ₕ B} {g : C' ⟶ₕ D'}
     (a : Spell f) (b : Spell g) : Spell (f.prod g) :=
   (a.comp (Spell.fst ..)).pair (b.comp (Spell.snd ..))
-
-@[legal] theorem legal_spellDouble : Legal (@spellDouble z r M) := by unfold spellDouble; legal
 
 def spellRaise {A B : M.C.Obj} {f : A ⟶ₕ B} (a : Spell f)
     (J : NSA.Obj.{0}) [r.high.G.Small J] : Spell (f.pow J) :=

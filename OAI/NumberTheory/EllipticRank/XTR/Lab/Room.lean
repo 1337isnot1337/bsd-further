@@ -47,8 +47,7 @@ end Cut
 namespace Ray
 variable (X Y : (room Ω pos).Ray)
 
-def pull : (room Ω pos).Ray := ⟨fun w => X (g w), by legal⟩
-@[legal] theorem legal_pull : Legal (pull (Ω := Ω) (pos := pos)) := by unfold pull; legal
+@[legal_def 9] def pull : (room Ω pos).Ray := ⟨fun w => X (g w), by legal⟩
 @[labEval] theorem pull_val (w) : X.pull g w = X (g w) := rfl
 
 @[simp] theorem pull_self : X.pull 1 = X := by

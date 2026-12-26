@@ -31,10 +31,8 @@ theorem rank_zero : (0 : X ⟶ₕ Y).rank = 0 := rank_eq_zero.2 rfl
 variable [G.Small I]
 
 open Classical in
-def partSum (f : I → (X ⟶ₕ Y)) (p : IPred I) : X ⟶ₕ Y :=
+@[legal_def 3] def partSum (f : I → (X ⟶ₕ Y)) (p : IPred I) : X ⟶ₕ Y :=
   ∑ₕ i, if i ∈ p then f i else 0
-
-@[legal] theorem legal_partSum : Legal (@partSum G kx C) := by unfold partSum; legal
 
 @[simp] theorem partSum_emptyP (f : I → (X ⟶ₕ Y)) : partSum f IPred.emptyP = 0 := by simp [partSum]
 @[simp] theorem partSum_fullP (f : I → (X ⟶ₕ Y)) : partSum f IPred.fullP = sum f := by simp [partSum]

@@ -48,10 +48,8 @@ variable (z : Archive) [z.Ukulele]
 
 /-- Literal probe charge on a spectral line:
 leakage divided by double the rate (see `ping_noise` for range conditions). -/
-def ping (u : Line z.E) (q : ℝˢ) : Loss z.Z :=
+@[legal_def 2] def ping (u : Line z.E) (q : ℝˢ) : Loss z.Z :=
   tuning ((2*q)⁻¹) • Loss.owe (z.sound u) 0
-
-@[legal] theorem legal_ping : Legal z.ping := by unfold ping; legal
 
 theorem mute_ping {u} (a : Vivid u) (q) : Loss.Mute z.sounds (z.ping u q) :=
   (Loss.mute_owe (z.mem_sounds a) _).smul _

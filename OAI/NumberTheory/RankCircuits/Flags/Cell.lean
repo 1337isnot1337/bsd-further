@@ -107,12 +107,10 @@ theorem Has.mono (h : s.Has i t) {j : s.cell} (k : s.Has j x) (l : t ≤ x) :
 theorem Has.unique (h : s.Has i t) {j : s.cell} (k : s.Has j t) :
     i = j := s.right_injective (h.ceil.symm.trans k.ceil)
 
-@[internal] def cellAt (s : Grain G) (t) (h : s.Inside t) : s.cell :=
+@[legal_def 1, internal] def cellAt (s : Grain G) (t) (h : s.Inside t) : s.cell :=
   have w := ceil_mem h.2
   have r := h.1.trans_le (le_ceil h.2)
   ★[a := s.ceil t](⟨⟨a,w⟩,r⟩)
-
-@[legal] theorem legal_cellAt : Legal (@cellAt G) := by unfold cellAt; legal
 
 theorem right_cellAt (h : s.Inside t) : s.right (s.cellAt t h) = s.ceil t := by
   standardize; rfl

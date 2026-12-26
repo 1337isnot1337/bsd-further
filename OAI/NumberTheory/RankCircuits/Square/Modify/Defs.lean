@@ -70,7 +70,7 @@ instance : AllLegal (Cover W X X') :=
 
 variable (a : Cover W X X') (b : Cover W Y Y')
 
-abbrev prod : Cover W (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) := by
+@[legal_def 8] abbrev prod : Cover W (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) := by
   have : Legal X' := a.legal_out
   have : Legal Y' := b.legal_out
   exact
@@ -81,18 +81,15 @@ abbrev prod : Cover W (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) := by
       legal_way' := by legal
       valid := fun hp => (a.valid hp).prod (b.valid hp) }
 
-def gainAt (U : X.Sub) (p : HPrime) :=
+@[legal_def 8] def gainAt (U : X.Sub) (p : HPrime) :=
   ((a.way p).cross (a.root.red p U)).dim - (3 * G.res t.bar / 2) * U.dim
 
-def gain (U : X.Sub) := Scale.sumOn t.pays (a.gainAt U)
+@[legal_def 8] def gain (U : X.Sub) := Scale.sumOn t.pays (a.gainAt U)
 
 def mark' (U : X.Sub) := a.root.mark U + a.gain U
 
 def red' (p : HPrime) (U : X.Sub) := (a.way p).send (a.root.red p U)
 
-@[legal] theorem legal_prod : Legal (@prod G _ C _ H _ t W) := by unfold prod; legal
-@[legal] theorem legal_gainAt : Legal (@gainAt G _ C _ H _ t W) := by unfold gainAt; legal
-@[legal] theorem legal_gain : Legal (@gain G _ C _ H _ t W) := by unfold gain; legal
 @[legal] theorem legal_mark' : Legal (@mark' G _ C _ H _ t W) := by unfold mark'; legal
 @[legal] theorem legal_red' : Legal (@red' G _ C _ H _ t W) := by unfold red'; legal
 

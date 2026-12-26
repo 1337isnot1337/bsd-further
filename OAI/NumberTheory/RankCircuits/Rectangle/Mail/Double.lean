@@ -23,10 +23,8 @@ variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {A B : z.localMat p} {r : z.Pen p}
 
 /-- Like carry; now for the double hull. -/
-def carry₂ (s p) (A : z.localMat p) :=
+@[legal_def 3] def carry₂ (s p) (A : z.localMat p) :=
   z.sail₂ s s p (z.poem s A)
-
-@[legal] theorem legal_carry₂ : Legal z.carry₂ := by unfold carry₂; legal
 
 variable (hp : z.Has p) (hs : z.Live s)
 include hp hs

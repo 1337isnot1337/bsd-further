@@ -46,9 +46,7 @@ abbrev A := z.scalar d.a
 def op : k.space.Aut :=
   ⟨z.ver k.B d.A, z.ver_scalar_bijective k.live_B (by trop only [d.ready.mod]) d.ne⟩
 
-abbrev act (P : k.space.Sub) := d.op.image P
-
-@[legal] theorem legal_act : Legal d.act := by unfold act; legal
+@[legal_def 3] abbrev act (P : k.space.Sub) := d.op.image P
 
 @[simp] theorem dim_act (P) : (d.act P).dim = P.dim := d.op.dim_image P
 

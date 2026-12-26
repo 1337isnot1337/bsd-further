@@ -78,21 +78,17 @@ instance : Add (Score E) :=
 @[legal] theorem legal_add : Legal (· + · : Score E → _ → _) := by legal
 
 /-- Variable scaling by nonnegative part. -/
-def pedal (c : ℝˢ → ℝˢ) (s : Score E) (lc : Legal c)
+@[legal_def 1] def pedal (c : ℝˢ → ℝˢ) (s : Score E) (lc : Legal c)
     (mc : ∀ {G b}, Audible G b → G.Mod (c b)) : Score E :=
   ⟨fun b => HMeasure.scale (c b) (s.raw b), by legal, fun a =>
     ⟨((s.atBand a).scale _ (mc a)).modest⟩, fun _ => inferInstance⟩
 
 /-- Constant-across-bandwidth scaling by nonnegative part. -/
-def scale (c : ℝˢ) (s : Score E) (mc : gS.Mod c := by trop) : Score E :=
+@[legal_def 1] def scale (c : ℝˢ) (s : Score E) (mc : gS.Mod c := by trop) : Score E :=
   s.pedal (fun _ => c) (by legal) (fun a => mc.mono a.le)
 
-def atom (i : Note E) : Score E :=
+@[legal_def 1] def atom (i : Note E) : Score E :=
   ⟨fun _ => HMeasure.dirac i, by legal, fun _ => inferInstance, fun _ => inferInstance⟩
-
-@[legal] theorem legal_pedal : Legal (@pedal E) := by unfold pedal; legal
-@[legal] theorem legal_scale : Legal (@scale E) := by unfold scale; legal
-@[legal] theorem legal_atom : Legal (@atom E) := by unfold atom; legal
 
 variable {I : Obj.{0}} [gS.Small I]
 

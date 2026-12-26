@@ -44,18 +44,15 @@ end Advert
 namespace Playhouse
 variable (z : Playhouse) [PrismAPI] [z.OffBook]
 
-@[internal] def cubeKey (x : ℝˢ) : z.Ticket :=
+@[legal_def 3, internal] def cubeKey (x : ℝˢ) : z.Ticket :=
   (z.cube x).look x 0
 
-@[internal] def cardKey (s : Slot) (x y : ℝˢ) (A : z.Col) : z.Ticket :=
+@[legal_def 3, internal] def cardKey (s : Slot) (x y : ℝˢ) (A : z.Col) : z.Ticket :=
   let f := z.card s x y A
   f.look (x+y-s.mu) (f.fare z.tab)
 
 @[internal] def cartKey (c : Quote) (a : z.high.Cart) : z.Ticket :=
   (z.cart c a).look (z.cart c a).earn (z.high.cashBound c)
-
-@[legal] theorem legal_cubeKey : Legal z.cubeKey := by legal
-@[legal] theorem legal_cardKey : Legal z.cardKey := by legal
 
 theorem cube_keeps (v : View) {x} (hx : z.Size x) :
     (z.cube x).Keeps v (z.cubeKey x) x 0 :=

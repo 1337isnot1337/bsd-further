@@ -71,11 +71,9 @@ variable (u : q.Run)
 def down (i j) := Scale.sumOn (q.links i j) (u.tab i j)
 def up (i j) := Scale.sumOn (q.links i j) (u.tab j i)
 
-def claim (i j : I) (s : HFinset hPrimes) (p : HPrime) :=
+@[legal_def 5] def claim (i j : I) (s : HFinset hPrimes) (p : HPrime) :=
   q.game.avg fun e =>
     if p ∈ s ∧ q.game.active j e then u.reserve i p e else 0
-
-@[legal] theorem legal_claim : Legal u.claim := by unfold claim; legal
 
 theorem claim_eq (i j s p) :
     u.claim i j s p = if p ∈ s then u.tab i j p else 0 := by

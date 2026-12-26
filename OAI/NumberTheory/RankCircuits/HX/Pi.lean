@@ -40,8 +40,7 @@ variable (x y : C.Pin s (Knobs.pi W)) (i : I)
 
 variable [s.q.Small I]
 
-def pi (p : ∀ i, C.Pin s (W i)) : C.Pin s (Knobs.pi W) := C.tuple p
-@[legal] theorem legal_pi : Legal (@pi G kx C s) := by unfold pi; legal
+@[legal_def 4] def pi (p : ∀ i, C.Pin s (W i)) : C.Pin s (Knobs.pi W) := C.tuple p
 
 @[simp] theorem eval_pi {p : ∀ i, C.Pin s (W i)}
     (hW : Legal W := by legal) (hp : Legal p := by legal) :
@@ -129,7 +128,7 @@ def piNum (X : I → C.Obj) : C.Zone (Knobs.pi fun i => (X i).wire) :=
 /-- Hyperproduct, notation `Πₕ i, X i`. Arity small at the finest
 precision; also need small at `s` to observe product semantics at `s`.
 The operation is total, but intended for legal families. -/
-abbrev pi (X : I → C.Obj) : C.Obj where
+@[legal_def 3] abbrev pi (X : I → C.Obj) : C.Obj where
   wire := Knobs.pi fun i => (X i).wire
   den := Zone.pi fun i => (X i).den
   num := piNum X
@@ -138,8 +137,6 @@ abbrev pi (X : I → C.Obj) : C.Obj where
     · rw [piNum,ite_eq_left hX]
       exact Zone.pi_mono (fun i => (X i).le)
     rw [piNum,ite_eq_right hX]
-
-@[legal] theorem legal_pi : Legal (@pi G kx C) := by unfold pi; legal
 
 end Obj
 
@@ -173,17 +170,13 @@ theorem Descends.eval (X : I → C.Obj) (i : I) :
   · rw [Obj.pi_den]
     exact Zone.image_eval_pi_le ..
 
-def Hom.eval (X : I → C.Obj) (i : I) : (Πₕ i, X i) ⟶ₕ X i :=
+@[legal_def 3] def Hom.eval (X : I → C.Obj) (i : I) : (Πₕ i, X i) ⟶ₕ X i :=
   (Descends.eval X i).hom
-
-@[legal] theorem Hom.legal_eval : Legal (@Hom.eval G kx C) := by unfold Hom.eval; legal
 
 namespace Obj.El
 
-def eval (x : (Πₕ i, X i).El s) (i : I) : (X i).El s :=
+@[legal_def 4] def eval (x : (Πₕ i, X i).El s) (i : I) : (X i).El s :=
   Hom.eval X i x
-
-@[legal] theorem legal_eval : Legal (@eval G kx C s) := by unfold eval; legal
 
 @[simp] theorem _root_.OAI.NumberTheory.RankCircuits.HX.Hom.eval_apply
     (x : (Πₕ i, X i).El s) (i : I) :

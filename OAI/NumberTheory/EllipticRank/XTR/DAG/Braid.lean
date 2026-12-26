@@ -18,12 +18,9 @@ abbrev Bit := fixed Bool
 
 variable {I : NSA.Obj.{0}}
 
-def gath (x : (I ×ᵢ Bit) → V.Sub) (i : I) :=
+@[legal_def 3] def gath (x : (I ×ᵢ Bit) → V.Sub) (i : I) :=
   Sector.pair (x (ipair i off)) (x (ipair i on))
-def pick (x : V.Sector) (b : Bit) := if b = off then x.lo else x.hi
-
-@[legal] theorem legal_gath : Legal (@gath G κ C) := by unfold gath; legal
-@[legal] theorem legal_pick : Legal (@pick G κ C) := by unfold pick; legal
+@[legal_def 3] def pick (x : V.Sector) (b : Bit) := if b = off then x.lo else x.hi
 
 @[simp] theorem pick_off (x : V.Sector) : pick x off = x.lo := ite_eq_left rfl
 @[simp] theorem pick_on (x : V.Sector) : pick x on = x.hi :=

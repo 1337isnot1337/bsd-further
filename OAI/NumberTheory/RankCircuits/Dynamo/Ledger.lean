@@ -45,17 +45,13 @@ local notation "ρ" => topS.res
 
 variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (D : Instrument E V)
 
-def debit (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt) (v : Site) :=
+@[legal_def 4] def debit (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt) (v : Site) :=
   (D.run e r f X v).d (D.ice f X) ^ 2 - e.refund f E v
 
 
 /-- Reimbursed d² of a wire. -/
-def spanCost (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt) (v : Site) (i : Pin) :=
+@[legal_def 4] def spanCost (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt) (v : Site) (i : Pin) :=
   (D.run e r f X v).d (D.run e r f X (e.wire v i)) ^ 2 - e.refund f E (e.wire v i)
-
-@[legal] theorem legal_debit : Legal (@debit A _ E V) := by unfold debit; legal
-
-@[legal] theorem legal_spanCost : Legal (@spanCost A _ E V) := by unfold spanCost; legal
 
 namespace Session
 variable {D} {S X : V.Pt} {e : Template} {r : ℝˢ} {f : Fuel} {v : Site}

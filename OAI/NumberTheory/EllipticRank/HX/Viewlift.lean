@@ -17,12 +17,9 @@ variable {X Y M X' Y' M' : C.Obj} (i : M ⟶ₕ X) (q : M ⟶ₕ Y)
 
 /-- Lift a cut through a subquotient presentation. When `i` injective, `q` surjective,
   identifies cuts of `Y` with the interval `[i.image q.ker, i.range]` in `X`. -/
-def up (U : Y.Sub) := i.image (q.preimage U)
+@[legal_def 3] def up (U : Y.Sub) := i.image (q.preimage U)
 /-- Project a cut through a subquotient presentation. -/
-def down (W : X.Sub) := q.image (i.preimage W)
-
-@[legal] theorem legal_up : Legal (@up G kx C) := by unfold up; legal
-@[legal] theorem legal_down : Legal (@down G kx C) := by unfold down; legal
+@[legal_def 3] def down (W : X.Sub) := q.image (i.preimage W)
 
 theorem up_mono : Monotone (up i q) := fun _ _ h => i.image_mono (q.preimage_mono h)
 theorem down_mono : Monotone (down i q) := fun _ _ h => q.image_mono (i.preimage_mono h)

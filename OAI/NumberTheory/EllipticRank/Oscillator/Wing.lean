@@ -63,9 +63,7 @@ theorem mem_tag (k i) : i ∈ w.tag k ↔ plain (w.key i) k := by standardize; r
   rw [one_mul] at e
   exact mul_left_cancel (e.trans (mul_one _).symm)
 
-abbrev belt (β) := p.tint (w.hoist β)
-
-@[legal] theorem legal_belt : Legal w.belt := by unfold belt; legal
+@[legal_def 4] abbrev belt (β) := p.tint (w.hoist β)
 
 @[simp] theorem belt_one : w.belt 1 = 1 := by simp [belt]
 

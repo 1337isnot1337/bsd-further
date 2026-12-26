@@ -34,17 +34,15 @@ variable {m : Scale} {p : HPrime} {w : ℝˢ} {Z : k.space.Flag} (f : k.Fund m p
 
 local notation "pane" a:arg b:arg => Aperture.mk p a b w 1
 
-def image (a b : ℝˢ) : ((pane a b).chamber z).Flag :=
+@[legal_def 7] def image (a b : ℝˢ) : ((pane a b).chamber z).Flag :=
   ((pane a b).viewer_surj z).push f.I
 
 /-- Charge paid to the arc. -/
-def grant (a b : ℝˢ) : z.G.R :=
+@[legal_def 7] def grant (a b : ℝˢ) : z.G.R :=
   (((pane a b).chamber z).dim * Z.ntr - (f.image a b).tr) / z.G.res w
 
 def balance := Z.ntr - f.I.tr / z.G.res w
 
-@[legal] theorem legal_image : Legal f.image := by unfold image; legal
-@[legal] theorem legal_grant : Legal f.grant := by unfold grant; legal
 
 
 variable {a b x : ℝˢ}

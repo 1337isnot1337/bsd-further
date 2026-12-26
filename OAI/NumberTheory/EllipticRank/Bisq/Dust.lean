@@ -35,13 +35,11 @@ namespace Dust
 variable (x : Dust z)
 
 /-- The flag after scaling the grid. `valPt` projects into the view Z. -/
-def toRaw := x.val.scale δ
+@[legal_def 1] def toRaw := x.val.scale δ
 
 def Box (r : ℤˢ) := x.val.ZOn (-r) r
 
 theorem box : x.Box jumbo := x.property
-
-@[legal] theorem legal_toRaw : Legal (@toRaw z) := by unfold toRaw; legal
 
 theorem toRaw_box (i) (b : x.Box (steps i)) : x.toRaw.box (Q i) := by
   unfold toRaw
@@ -58,9 +56,7 @@ theorem toRaw_box (i) (b : x.Box (steps i)) : x.toRaw.box (Q i) := by
 theorem fits : x.toRaw.Fits topS :=
   ⟨_, by trop,x.toRaw_box _ x.box⟩
 
-def valPt : z.Z.Pt := z.Z.project _ x.fits
-
-@[legal] theorem legal_valPt : Legal (@valPt z) := by unfold valPt; legal
+@[legal_def 1] def valPt : z.Z.Pt := z.Z.project _ x.fits
 
 theorem projects : z.Z.Projects x.toRaw x.valPt :=
   z.Z.projects_project ..

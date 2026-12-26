@@ -33,10 +33,8 @@ theorem diag_mid :
 end Straight
 
 /-- Two-test flux across the x,y interval. -/
-def flux (k l x y : Rod V) :=
+@[legal_def 2] def flux (k l x y : Rod V) :=
   y.2.d k.1 ^ 2 + y.1.d l.1 ^ 2 - x.1.d k.1 ^ 2 - x.2.d l.1 ^ 2
-
-@[legal] theorem legal_flux : Legal (@flux A V) := by unfold flux; legal
 
 theorem flux_self (k l x : Rod V) : flux k l x x = cross x k - cross x l := by
   unfold flux cross

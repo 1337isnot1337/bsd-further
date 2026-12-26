@@ -16,8 +16,7 @@ variable {A I : NSA.Obj.{0}}
 namespace Screen
 
 /-- Pairing flag against mask indicator; supermodular set function. -/
-def mass (s : Screen A V) (F : V.Flag) (p : IPred A) := F.moment (s.atSet p)
-@[legal] theorem legal_mass (s : Screen A V) : Legal s.mass := by unfold mass; legal
+@[legal_def 6] def mass (s : Screen A V) (F : V.Flag) (p : IPred A) := F.moment (s.atSet p)
 
 variable (s : Screen A V)
 variable {F : V.Flag} {p q : IPred A}

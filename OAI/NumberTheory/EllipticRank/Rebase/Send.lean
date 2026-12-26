@@ -133,11 +133,9 @@ theorem Preserves.graph (h : Preserves r s f) :
 
 open Classical in
 /-- Legal map constructor under a legal activation predicate. -/
-def etch (r : Trace X X') (s : Trace Y Y') (f : X ⟶ₕ Y)
+@[legal_def 3] def etch (r : Trace X X') (s : Trace Y Y') (f : X ⟶ₕ Y)
     (P : Prop) (h : P → Preserves r s f) : X' ⟶ₕ Y' :=
   if p : P then (s.after (f.graph.after r.inv)).toHom (h p).graph else 0
-
-@[legal] theorem legal_etch : Legal (@etch G κ C) := by unfold etch; legal
 
 theorem etch_spec {P : Prop} {h} (p : P) : Sends r s f (etch r s f P h) := by
   rw [etch,dite_eq_left p]

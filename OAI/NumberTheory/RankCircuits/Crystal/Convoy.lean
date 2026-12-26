@@ -21,17 +21,13 @@ open HX.Obj
 variable (z : Station)
 variable {s t : Slot} {p : HPrime} {w w' : z.Cabs}
 
-abbrev headCar (s t : Slot) (w : z.Cabs) (p : HPrime) :
+@[legal_def 1] abbrev headCar (s t : Slot) (w : z.Cabs) (p : HPrime) :
     (z.lensObj .lo s t p).Aut :=
   z.lensDrive (HitSide.lo.low s t p) (HitSide.lo.high s t p) p w
 
-@[legal] theorem legal_headCar : Legal z.headCar := by unfold headCar; legal
-
 /-- Drive the pool (raw). -/
-def convoy (s t : Slot) (w : z.Cabs) : (z.pool s t).Aut :=
+@[legal_def 1] def convoy (s t : Slot) (w : z.Cabs) : (z.pool s t).Aut :=
   Iso.fleet fun i => z.headCar s t w (ival i)
-
-@[legal] theorem legal_convoy : Legal z.convoy := by unfold convoy; legal
 
 variable (r : ∀ p ∈ z.hits s t, ¬ z.k.Ram p)
 include r

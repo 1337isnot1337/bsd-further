@@ -60,20 +60,15 @@ end Recycles
 variable (S : V.Pt)
 
 /-- Selection potential from activation energy. -/
-def bid (u : ℝˢ) (h : Hist) (f : Fuel) :=
+@[legal_def 6] def bid (u : ℝˢ) (h : Hist) (f : Fuel) :=
   D.value Zoom.final u f (D.start S h)
 
 /-- Selected activation state at feedback u. -/
-def endpt (u : ℝˢ) (h : Hist) (f : Fuel) :=
+@[legal_def 6] def endpt (u : ℝˢ) (h : Hist) (f : Fuel) :=
   D.run Zoom.final u f (D.start S h) Zoom.final.terminal
 
-def primary (h : Hist) (r : Row) (a : Solo) := D.single r a (D.start S h)
-def chord (h : Hist) (r : Row) (a : Duo) := D.duoseg r a (D.start S h)
-
-@[legal] theorem legal_bid : Legal (D.bid S) := by unfold bid; legal
-@[legal] theorem legal_endpt : Legal (D.endpt S) := by unfold endpt; legal
-@[legal] theorem legal_primary : Legal (D.primary S) := by unfold primary; legal
-@[legal] theorem legal_chord : Legal (D.chord S) := by unfold chord; legal
+@[legal_def 6] def primary (h : Hist) (r : Row) (a : Solo) := D.single r a (D.start S h)
+@[legal_def 6] def chord (h : Hist) (r : Row) (a : Duo) := D.duoseg r a (D.start S h)
 
 /-- Operation on any input by a command stepping from h. -/
 def stepMap (h : Hist) := D.advance (wick h.retire)

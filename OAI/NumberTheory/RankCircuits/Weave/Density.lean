@@ -19,10 +19,7 @@ open RateGrid
 open HX.Obj
 
 /-- Horizontal unit per unit of length of the weft. -/
-def weftRate (z : Station) (s : Slot) : z.G.R := s.hrate z.G / N z.G
-
-@[legal] theorem legal_weftRate (z : Station) : Legal z.weftRate := by
-  unfold weftRate; legal
+@[legal_def 1] def weftRate (z : Station) (s : Slot) : z.G.R := s.hrate z.G / N z.G
 
 theorem weftRate_pos {z : Station} {s : Slot} (hs : z.Live s) : 0 < z.weftRate s := by
   rw [weftRate,hs.inRange.hrate]

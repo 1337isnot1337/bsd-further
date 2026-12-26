@@ -39,10 +39,8 @@ instance : AllLegal (Card B a) :=
 
 variable (E : Card B a)
 
-def into (f : Socket s) : Card B a :=
+@[legal_def 3] def into (f : Socket s) : Card B a :=
   ⟨plug f ▷ E.g,plug f ⋆ₑ E.x,E.ok.inPlug f,E.good.inPlug f⟩
-
-@[legal] theorem legal_into : Legal (@into _ _ B) := by unfold into; legal
 
 def On (U : Region s) := E.g.On U ∧ E.x.On U
 
@@ -66,10 +64,8 @@ def lock (r : Sensor a) (y : Expr a) : Guard s :=
   E.g ⊔ {see r 0 (E.x-y)}
 
 /-- Guard with output test. -/
-def full (r : Sensor a) : Guard s :=
+@[legal_def 3] def full (r : Sensor a) : Guard s :=
   E.g ⊔ {see r 0 E.x}
-
-@[legal] theorem legal_full : Legal (@full _ _ B) := by unfold full; legal
 
 theorem plug_lock (f r y) : plug f ▷ E.lock r y = (E.into f).lock r (plug f ⋆ₑ y) := by
   simp [lock,into]

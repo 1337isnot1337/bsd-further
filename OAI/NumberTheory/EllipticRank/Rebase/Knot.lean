@@ -74,15 +74,12 @@ end
 variable (z : Plates true)
 
 /-- Double-bar slot binding, defined via evaluation at one wide width. -/
-def knot₂ (U : z.C.Zone z.w) (s p) :=
+@[legal_def 1] def knot₂ (U : z.C.Zone z.w) (s p) :=
   (z.ey₂ s p z.floorWide).image (z.bind₂ U p z.floorWide)
 
 /-- Single-bar slot binding in each mode, via pouring. -/
-def knot (U : z.C.Zone z.w) (s p m) :=
+@[legal_def 1] def knot (U : z.C.Zone z.w) (s p m) :=
   drip (z.pour s p 0 m) (z.knot₂ U s p)
-
-@[legal] theorem legal_knot₂ : Legal z.knot₂ := by unfold knot₂; legal
-@[legal] theorem legal_knot : Legal z.knot := by unfold knot; legal
 
 theorem knot₂_mono {U V} (h : U ≤ V) (s p) :
     z.knot₂ U s p ≤ z.knot₂ V s p :=

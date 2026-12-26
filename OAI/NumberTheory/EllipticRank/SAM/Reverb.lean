@@ -23,9 +23,7 @@ def reverb (a : Play I D) (w : Ray I) (z : c.Time) : Play I D :=
 namespace Rig
 variable (r : Rig I D c X Z)
 
-def block (a : Play I D) := r.shift (ifst a) (icomp (isnd a) r.y)
-
-@[legal] theorem legal_block : Legal r.block := by unfold block; legal
+@[legal_def 9] def block (a : Play I D) := r.shift (ifst a) (icomp (isnd a) r.y)
 
 theorem block_add (a) {p q t : IPred r.B}
     (e : ∀ b, b ∈ t ↔ b ∈ p ∨ b ∈ q) (d : ∀ b, b ∈ p → b ∈ q → False) :
@@ -37,9 +35,7 @@ theorem block_empty (a) : r.block a emptyP = 0 := by
   exact add_left_cancel (h.symm.trans (add_zero _).symm)
 
 /-- Part on controls grouped by reading (used with natural delay). -/
-def voice (a : Play I D) (w : r.B ⟶ᵢ J) (i : J) := r.block a (fiber w i)
-
-@[legal] theorem legal_voice : Legal (r.voice (J:=J)) := by unfold voice; legal
+@[legal_def 10] def voice (a : Play I D) (w : r.B ⟶ᵢ J) (i : J) := r.block a (fiber w i)
 
 @[internal] def pull (w : I ⟶ᵢ J) (s : IPred J) : IPred I := ★(fun i => s (w i))
 

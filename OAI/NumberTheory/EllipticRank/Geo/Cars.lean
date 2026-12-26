@@ -17,10 +17,8 @@ namespace Console
 variable {p : ★(Stage)} {V : C.Obj} (a : Console p V)
 
 /-- Partial permutation matrix acting in HX. -/
-def liftS (S : Ferries p) := a.chip ★(S.op)
+@[legal_def 6] def liftS (S : Ferries p) := a.chip ★(S.op)
 def backS (S : Ferries p) := a.chip ★(S.rev.op)
-
-@[legal] theorem legal_liftS : Legal a.liftS := by unfold liftS; legal
 
 variable (S : Ferries p) {P Q : Window p}
 

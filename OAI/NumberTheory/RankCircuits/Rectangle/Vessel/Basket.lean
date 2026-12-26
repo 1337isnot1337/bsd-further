@@ -77,14 +77,12 @@ lemma basket_unwind :
 omit hp hs hq
 
 /-- Pour to single slot. -/
-def drain (s p q a) : (z.basket s p q a).obj ⟶ₕ (z.hull s p a).obj :=
+@[legal_def 3] def drain (s p q a) : (z.basket s p q a).obj ⟶ₕ (z.hull s p a).obj :=
   render
     (z.Live s ∧ z.baseboard s ≤ z.winch (p := p) q ◃ z.bowtop s (z.stow a) ∧
       z.winch (p := p) q ◃ z.bowtop s (z.stow a) ≤ z.plain s)
     (z.basketStage s p q a) _ _ _ _ _ (z.winch q)⁻¹.pen
     (fun h hp => ⟨(z.model_basket_aux hp h.1 h.2.1 h.2.2).fits,z.model_hull_any hp h.1 a⟩)
-
-@[legal] theorem legal_drain : Legal z.drain := by unfold drain; legal
 
 include hp hs hq
 

@@ -33,10 +33,8 @@ structure Press (w : Wing p n) where
 
 attribute [legal] Press.legal_cut
 
-def arrange (A : Seed p n) (β : HPerm (Dice n)) : Seed p n :=
+@[legal_def 3] def arrange (A : Seed p n) (β : HPerm (Dice n)) : Seed p n :=
   ⟨⟨fun x => A.val.val (β⁻¹ x),by legal⟩,fun _ => A.property _⟩
-
-@[legal] theorem legal_arrange : Legal (arrange (p:=p) (n:=n)) := by unfold arrange; legal
 
 @[simp] theorem arrange_one (A : Seed p n) : arrange A 1 = A :=
   Subtype.ext (Swatch.ext fun _ => by simp [arrange])

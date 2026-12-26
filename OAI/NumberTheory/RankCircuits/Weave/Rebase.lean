@@ -16,10 +16,8 @@ open NSA HX Growth
 namespace RadialView
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
-def recip (P : RadialView V) (x : ℝˢ) : V ⟶ₕ V :=
+@[legal_def 3] def recip (P : RadialView V) (x : ℝˢ) : V ⟶ₕ V :=
   if 0 < x then P x⁻¹ else Hom.id V
-
-@[legal] theorem legal_recip : Legal (@recip G _ C) := by unfold recip; legal
 
 variable {P : RadialView V} {s t : Slot}
 

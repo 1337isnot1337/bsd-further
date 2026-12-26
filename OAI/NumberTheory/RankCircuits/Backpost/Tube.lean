@@ -149,7 +149,7 @@ def envelope : Envelope V where
   penalty J x hx := t.pays J x hx _ _ _ (fun _ => t.issue_best _)
   rep := ⟨t.tariff,fun x => (t.issue_best x).best⟩
 
-def ship (x : V.Pt) := (t.issue x).2.1
+@[legal_def 3] def ship (x : V.Pt) := (t.issue x).2.1
 
 @[legal] theorem legal_envelope : Legal (@envelope _ A B) := by
   legal_intro I v hv w hw t ht
@@ -157,8 +157,6 @@ def ship (x : V.Pt) := (t.issue x).2.1
   · legal
   · legal
   · intro J r; exact ht.1.2 J r (by is_internal)
-
-@[legal] theorem legal_ship : Legal (@ship _ A B) := by unfold ship; legal
 
 variable (x z : V.Pt)
 

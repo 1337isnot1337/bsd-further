@@ -55,8 +55,7 @@ namespace Pitch
 variable {v : G.R} (p : z.Pitch v)
 
 theorem mod : G.Mod p.gap := by rtrop only [p.tiny]
-def level (j) := -(p.gap * p.d.idx j)
-@[legal] theorem legal_level : Legal p.level := by unfold level; legal
+@[legal_def 8] def level (j) := -(p.gap * p.d.idx j)
 theorem mod_level (j) : G.Mod (p.level j) := by
   unfold level; trop only [p.mod,p.d.mod_idx j]
 

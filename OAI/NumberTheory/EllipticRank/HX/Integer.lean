@@ -45,15 +45,13 @@ theorem mod : G.Mod (a : ℤˢ) := a.property
   legal
 
 /-- Scalar inclusion into a larger growth bound. -/
-def widen (h : G ≤ H) (a : G.Integer) : H.Integer := ⟨a.val,a.mod.mono h⟩
-@[legal] theorem legal_widen : Legal (@widen G H) := by unfold widen; legal
+@[legal_def 2] def widen (h : G ≤ H) (a : G.Integer) : H.Integer := ⟨a.val, a.mod.mono h⟩
 
 universe u
 variable {I : Obj.{u}} [G.Small I]
 
-def real (a : G.Integer) : ℝˢ := (a : ℤˢ)
+@[legal_def 1] def real (a : G.Integer) : ℝˢ := (a : ℤˢ)
 
-@[legal] theorem legal_real : Legal (@real G) := by unfold real; legal
 theorem real_mod : G.Mod (real a) := a.mod
 
 theorem round_sum {f : I → G.Integer} (hf : Legal f) :
@@ -136,10 +134,8 @@ theorem sum_ite_eq [DecidableEq I] (i : I) (a : G.Integer) :
   rw [sum_eq_single i _ (by simp +contextual),ite_eq_left rfl]
 
 open Classical in
-def partSum (f : I → G.Integer) (p : IPred I) : G.Integer :=
+@[legal_def 1] def partSum (f : I → G.Integer) (p : IPred I) : G.Integer :=
   sum (fun i => if i ∈ p then f i else 0)
-
-@[legal] theorem legal_partSum : Legal (@partSum G) := by unfold partSum; legal
 
 @[simp] theorem partSum_emptyP (f : I → G.Integer) : partSum f IPred.emptyP = 0 := by simp [partSum]
 @[simp] theorem partSum_fullP (f : I → G.Integer) : partSum f IPred.fullP = sum f := by simp [partSum]
@@ -156,8 +152,7 @@ theorem partSum_plus (f : I → G.Integer) {p : IPred I} {i : I} (hi : i ∉ p)
 
 @[internal] def posZ (a : ℤˢ) : ℕˢ := ★(a.toNat)
 
-def pos (a : G.Integer) : ℕˢ := posZ a.val
-@[legal] theorem legal_pos : Legal (@pos G) := by unfold pos; legal
+@[legal_def 1] def pos (a : G.Integer) : ℕˢ := posZ a.val
 
 theorem pos_real : (pos a : ℝˢ) = max (real a) 0 := by
   unfold pos real; generalize (a : ℤˢ) = z

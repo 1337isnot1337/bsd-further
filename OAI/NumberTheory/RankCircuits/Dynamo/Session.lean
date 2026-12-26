@@ -36,14 +36,10 @@ structure Session (S : V.Pt) (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt) : 
 variable (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt)
 
 /-- Charged amount per unit conductance. -/
-def toll (v : Site) : 𝕜 := D.cost (e.tag r f v) (D.run e r f X v)
+@[legal_def 4] def toll (v : Site) : 𝕜 := D.cost (e.tag r f v) (D.run e r f X v)
 
 /-- Anchor for executions at all clocks. -/
-def ice : V.Pt := D.spark (deep f) X
-
-@[legal] theorem legal_toll : Legal (@toll A _ E V) := by unfold toll; legal
-
-@[legal] theorem legal_ice : Legal (@ice A _ E V) := by unfold ice; legal
+@[legal_def 4] def ice : V.Pt := D.spark (deep f) X
 
 @[trop_trigger toll, cash_rule rhs]
 theorem toll_nonneg (v) : 0 ≤ D.toll e r f X v := Loss.nonneg ..

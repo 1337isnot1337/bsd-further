@@ -28,9 +28,7 @@ namespace Horn
 
 variable (h : Horn E V)
 
-def run (s : Score E) (n : ℕˢ) := h.coat (sheet s n)
-
-@[legal] theorem legal_run : Legal h.run := by unfold run; legal
+@[legal_def 4] def run (s : Score E) (n : ℕˢ) := h.coat (sheet s n)
 
 variable [Oven V]
 

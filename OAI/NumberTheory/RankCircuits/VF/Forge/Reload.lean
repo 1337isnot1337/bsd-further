@@ -29,10 +29,8 @@ section
 variable {z : Archive} {κ : HX.Sig z.main.G} {C : HX z.main.G κ} {V : C.Obj}
 
 /-- Increased scores by `2 lag` (clipped). -/
-def bump (X : V.Flag) := ((X.shift lag (lag_mod z)).shift lag (lag_mod z)).clip
+@[legal_def 4] def bump (X : V.Flag) := ((X.shift lag (lag_mod z)).shift lag (lag_mod z)).clip
   amplitude (main_cap z)
-
-@[legal] theorem legal_bump : Legal (bump (V:=V)) := by unfold bump; legal
 
 theorem bump_box (X : V.Flag) : (bump X).box amplitude :=
   Flag.clip_box (by trop)
@@ -81,12 +79,10 @@ variable {p : Pair} {X : Wind z} {Y : Flurries z p}
 variable {Z : Core z} {R : Wind z} {T : Flurries z p}
 
 /-- Cut price on crossed data, chosen cellwise. -/
-def strike (Z : Core z) (R : Wind z) (t : ℝˢ) :=
+@[legal_def 1] def strike (Z : Core z) (R : Wind z) (t : ℝˢ) :=
   (z.hReg low0_low).expense (R.cut t) +
     z.main.G.res lever * z.vf.debt (Z.cut t) +
     z.main.G.res ridge * (((bump Z).cut t).leak (Z.cut t) / z.vf.space.volumeUnit)
-
-@[legal] theorem legal_strike : Legal (strike (z:=z)) := by unfold strike; legal
 
 variable {u : dial.Pick}
 

@@ -15,16 +15,12 @@ variable {G : Scale} [Big G] {k : HX.Sig G} {C : HX G k} {V : C.Obj}
 
 abbrev Full (p : Concert) (V : C.Obj) := Cert V accuracy certRadius lanes p.menu
 
-def exactSheet (c : Full p V) : Sheet p V :=
+@[legal_def 6] def exactSheet (c : Full p V) : Sheet p V :=
   fun v l => c.flag (play v) l
 
 /-- Restrict output to key grid and round flags to score grid. -/
-def printed (c : Full p V) : Sheet p V :=
+@[legal_def 7] def printed (c : Full p V) : Sheet p V :=
   fun v l => (exactSheet c v l).round (grid G).ends
-
-omit [Big G] in
-@[legal] theorem legal_exactSheet (c : Full p V) : Legal (exactSheet c) := by unfold exactSheet; legal
-@[legal] theorem legal_printed (c : Full p V) : Legal (printed c) := by unfold printed; legal
 
 theorem printed_id (c : Full p V) :
     decode (encode (printed c)) = printed c := by

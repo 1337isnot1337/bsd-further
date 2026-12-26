@@ -19,9 +19,7 @@ local notation "P" => z.C.Pin o z.w
 local notation "val" => Zone.val (z.v p.w)
 
 /-- Using representatives. Legal and total. Laws for integral matrices. -/
-def run (A : z.mat) := s.hear (s.rep A)
-
-@[legal] theorem legal_run : Legal s.run := by unfold run; legal
+@[legal_def 3] def run (A : z.mat) := s.hear (s.rep A)
 
 variable {A B : z.mat}
 

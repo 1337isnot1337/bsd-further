@@ -83,9 +83,7 @@ namespace Span
 variable {z : Plates true} [Rooted z] (b : Span z)
 
 /-- Between-cut lens length computed as leak difference modulo low-side kernel. -/
-def angle (s t p) := b.spread (z.lo s t p).ker
-omit [Rooted z] in
-@[legal] theorem legal_angle : Legal b.angle := by unfold angle; legal
+@[legal_def 2] def angle (s t p) := b.spread (z.lo s t p).ker
 
 variable {s t p k} (h : z.Pairing s t p k)
 include h

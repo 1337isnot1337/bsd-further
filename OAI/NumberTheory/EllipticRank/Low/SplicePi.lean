@@ -65,18 +65,14 @@ def locate (ha : Legal a) (i : I) (j : (a i).J) : fabric a ha :=
 
 @[legal] theorem legal_locate : Legal (@locate r) := by unfold locate strips; legal
 
-def comb (ha : Legal a) (i : I) :
+@[legal_def 1] def comb (ha : Legal a) (i : I) :
     r.K.Arr (Knobs.pi fun _ : fabric a ha => r.tape.wire)
       (Knobs.pi fun _ : (a i).J => r.tape.wire) :=
   Knobs.tuple fun j => Knobs.eval _ (locate a ha i j)
 
-@[legal] theorem legal_comb : Legal (@comb r) := by unfold comb; legal
-
-def stitched (ha : Legal a) : Cable r :=
+@[legal_def 1] def stitched (ha : Legal a) : Cable r :=
   ⟨Knobs.pi (fun i => (a i).w), fabric a ha,
     Knobs.tuple fun i => (a i).plug.comp (comb a ha i)⟩
-
-@[legal] theorem legal_stitched : Legal (@stitched r) := by unfold stitched; legal
 
 theorem stitched_edge (ha : Legal a) (Z) :
     (stitched a ha).edge Z = Zone.pi (fun i => (a i).edge Z) := by

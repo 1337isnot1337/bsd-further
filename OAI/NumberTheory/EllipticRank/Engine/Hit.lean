@@ -26,10 +26,8 @@ theorem request_job (D : Board s) (g : Guard s) (r : Sensor a) (y x) (f) :
   standardize; rfl
 
 /-- New owner tasked with delivering `x`. -/
-def Card.mint (F : Card B a) (D : Board s) (r : Sensor a) (x : Expr a) (n : ℕˢ) :=
+@[legal_def 3] def Card.mint (F : Card B a) (D : Board s) (r : Sensor a) (x : Expr a) (n : ℕˢ) :=
   (request D F.g r F.x x).birth n
-
-@[legal] theorem Card.legal_mint : Legal (@Card.mint _ _ B) := by unfold mint; legal
 
 namespace Market
 

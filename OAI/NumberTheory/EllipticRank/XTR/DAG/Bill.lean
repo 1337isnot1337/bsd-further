@@ -34,12 +34,10 @@ private theorem delta {I : NSA.Obj} [H.Small I] (i : I) (x : H.R)
 variable {N : ℤˢ} (cap : FitsZ G N)
 
 /-- Total toll through level i in 1..N. -/
-def bill (x : ℤˢ → V.Sector) (i : ℤˢ) : H.R :=
+@[legal_def 10] def bill (x : ℤˢ → V.Sector) (i : ℤˢ) : H.R :=
   letI := (cap.mono v.fine).seg
   Scale.sum fun j : ZSeg 0 N =>
     if 0 < ZSeg.val j ∧ ZSeg.val j ≤ i then v.toll (x (ZSeg.val j)) else 0
-
-@[legal] theorem legal_bill : Legal (@bill G H D κ C κ₂ E V O v) := by unfold bill; legal
 
 variable {x : ℤˢ → V.Sector} (lx : Legal x)
 include lx

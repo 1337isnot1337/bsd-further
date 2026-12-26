@@ -26,10 +26,8 @@ structure Slice (F : Bay E p) (R R' : E.Ray) (i j : ℤˢ) : Prop where
 namespace Slice
 variable (s : Slice F R R' i j)
 
-def sector (w) : (E.V w).Sector :=
+@[legal_def 11] def sector (w) : (E.V w).Sector :=
   ⟨R.cut j w,R.cut i w,(R w).antitone (by exact_mod_cast s.le)⟩
-
-@[legal] theorem legal_sector : Legal s.sector := by unfold sector; legal
 
 def tray : Tray E where
   box := s.sector

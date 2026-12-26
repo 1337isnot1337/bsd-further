@@ -18,15 +18,12 @@ variable (H)
 
 /-- Image ticket by composing output. Can work with socket solutions,
 which commute with wiring. -/
-def image (E : H.Ticket A) (f : K.Arr A B) : H.Ticket B :=
+@[legal_def 5] def image (E : H.Ticket A) (f : K.Arr A B) : H.Ticket B :=
   ⟨E.g,H.send f E.x,E.ok,E.good.send f⟩
 
 /-- Kernel ticket by imposing a locked constraint. -/
-def cutBy (E : H.Ticket A) (f : K.Arr A B) : H.Ticket A :=
+@[legal_def 5] def cutBy (E : H.Ticket A) (f : K.Arr A B) : H.Ticket A :=
   E.plus (H.ok_eye (E.good.send f))
-
-@[legal] theorem legal_image : Legal (@image _ _ _ _ H) := by unfold image; legal
-@[legal] theorem legal_cutBy : Legal (@cutBy _ _ _ _ H) := by unfold cutBy; legal
 
 variable (E : H.Ticket A) (f : K.Arr A B)
 

@@ -15,10 +15,8 @@ namespace Plan
 variable (E : Plan a)
 
 /-- Compress cold plan to stamp via two splits: see `Plan.depicts`. -/
-def mint : Stamp a :=
+@[legal_def 1] def mint : Stamp a :=
   (E.load.sortK E.probe).batch.sortI E.read
-
-@[legal] theorem legal_mint : Legal (@mint z) := by unfold mint; legal
 
 theorem ready_mint : E.mint.Ready :=
   Batch.Ready.sortI (E.ready_load.sortK _) _

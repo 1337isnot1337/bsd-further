@@ -74,9 +74,7 @@ variable {V : A.Obj} (s : Sample V)
 
 namespace Sample
 
-def path (i) := s.curve (tick i)
-
-@[legal] theorem legal_path : Legal s.path := by unfold path; legal
+@[legal_def 4] def path (i) := s.curve (tick i)
 
 theorem path_zero : s.path 0 = s.curve 0 := by rw [path,tick_zero]
 theorem path_count : s.path count = s.curve reach := rfl

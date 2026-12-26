@@ -62,9 +62,7 @@ open Harp Arena
 
 variable (z : Archive) [z.Ukulele]
 
-def sound (u : Line z.E) : z.Z.Aut := z.driveActor (play u)
-
-@[legal] theorem legal_sound : Legal z.sound := by unfold sound; legal
+@[legal_def 2] def sound (u : Line z.E) : z.Z.Aut := z.driveActor (play u)
 
 @[simp] theorem sound_one : z.sound 1 = 1 := by simp [sound,play_one]
 

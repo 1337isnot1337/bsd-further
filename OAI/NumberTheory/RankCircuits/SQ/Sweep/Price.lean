@@ -34,24 +34,18 @@ theorem unit_ok (k : Setup z) : 0 < k.space.volumeUnit ∧ k.T.Mod k.space.volum
   rw [k.unit_space]; xrtrop
 
 /-- The intrinsic price of a global cut; per unit length. -/
-def raw (t) (P : k.space.Sub) :=
+@[legal_def 4] def raw (t) (P : k.space.Sub) :=
   (-k.globalSec.d P + (q.κ * q.field.clock t - q.H) * P.dim) / k.space.volumeUnit
-
-@[legal] theorem legal_raw : Legal q.raw := by unfold raw; legal
 
 namespace Run
 variable {q} (u : q.Run)
 
-def tax (t) (P : k.space.Sub) (i) :=
+@[legal_def 4] def tax (t) (P : k.space.Sub) (i) :=
   q.p i * q.game.tax (u.old t) P i / k.space.volumeUnit
 
 /-- Full price of a cut; per unit length. -/
-def price (t) (P : k.space.Sub) :=
+@[legal_def 4] def price (t) (P : k.space.Sub) :=
   q.raw t P + ∑ i, u.tax t P i
-
-@[legal] theorem legal_tax : Legal (tax (q := q)) := by unfold tax; legal
-
-@[legal] theorem legal_price : Legal (price (q := q)) := by unfold price; legal
 
 theorem time_clock (t : ℝˢ) (h : |t| ≤ q.A + 3/2) :
     q.clock (u.time t) =ₐ[k.g.v] t := by

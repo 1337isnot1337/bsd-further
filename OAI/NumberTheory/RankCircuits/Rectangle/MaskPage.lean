@@ -18,7 +18,7 @@ variable (z : Plates plain)
 
 /-- Cold relation: `ev(v) = A ev(u)` on sections of widths `y` and `x`
 (`u` first, `v` second). -/
-def MM (s : Slot) (x y : ℝˢ) (A : z.branch) : z.C.Zone (Knobs.prod z.w z.w) :=
+@[legal_def 2] def MM (s : Slot) (x y : ℝˢ) (A : z.branch) : z.C.Zone (Knobs.prod z.w z.w) :=
   (((z.ev s x).prod (z.ev s y)).preimage (z.br s A).graph).zone
 
 /-- Operation on a cold two-wire zone. Double-bar reduce → section context
@@ -29,8 +29,6 @@ def emit (s : Slot) (p : HPrime) (q : ℕˢ) (x y : ℝˢ) (m n : Mode)
   ((z.tray s p q m).inc.prod (z.tray s p q n).inc).preimage <|
   ((z.ey₂ s p x).prod (z.ey₂ s p y)).image <|
   (z.V₂ x p ×ₕ z.V₂ y p).hull (z.red₂ p U)
-
-@[legal] theorem legal_MM : Legal z.MM := by unfold MM; legal
 
 end Plates
 

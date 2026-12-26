@@ -16,11 +16,9 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {B : Book C} {X : C.Obj} {I
 
 namespace Book.Label
 
-def residual (a : B.Label X) (M : B.Ticket X) (U : X.Sub) :=
+@[legal_def 4] def residual (a : B.Label X) (M : B.Ticket X) (U : X.Sub) :=
   (a.prod M.a).g (U.prod M.U ⊓ ((Hom.id X).copair M.f).ker) -
     (a.prod M.a).g ((⊥ : X.Sub).prod M.K) - B.slope * B.len U
-
-@[legal] theorem legal_residual : Legal (@residual G _ C B) := by unfold residual; legal
 
 theorem residual_eq (a : B.Label X) (M : B.Ticket X) (U : X.Sub) :
     a.residual M U =ₐ[B.r] a.d U - (a.cut U).m M := by

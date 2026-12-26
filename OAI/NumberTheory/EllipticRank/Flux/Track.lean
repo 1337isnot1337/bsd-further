@@ -116,10 +116,8 @@ variable (b)
 /-- Track of a passable pointer. A tight pair coding the range:
 at activation observation, track low is the image of north low modulo
 powered south low (`direct`, `unpack`). -/
-def track (A : Wire) (F : Pointer p A) :=
+@[legal_def 7] def track (A : Wire) (F : Pointer p A) :=
   (b.n.image F ⊔ b.s.pow A.ix) ⊓ b.n.pow A.ix
-
-@[legal] theorem legal_track (A : Wire) : Legal (track b A) := by unfold track; legal
 
 /-- Track is tight by splicing. -/
 theorem treads (h : Passable F) : b.Tight (track b A F) := by

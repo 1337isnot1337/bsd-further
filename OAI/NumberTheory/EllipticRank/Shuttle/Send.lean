@@ -25,12 +25,10 @@ variable {I J : NSA.Obj.{0}} [z.G.Small I] [z.G.Small J]
 variable (p : Shuttle c X x) (q : Shuttle c Y y) (k : Shuttle c Z v)
 
 /-- Transfer cuts by zip. -/
-def send (U : X.Sub) : x.Sub where
+@[legal_def 8] def send (U : X.Sub) : x.Sub where
   zone := p.zip U.zone
   lo := p.den ▸ p.mono U.lo
   hi := p.num ▸ p.mono U.hi
-
-@[legal] theorem legal_send : Legal p.send := by unfold send; legal
 
 theorem zone (U : X.Sub) : (p.send U).zone = p.zip U.zone := rfl
 

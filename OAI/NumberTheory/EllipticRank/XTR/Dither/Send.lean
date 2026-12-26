@@ -13,10 +13,8 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 variable {W : C.Obj} (f : V ⟶ₕ W) (s : V.Sector)
 
 /-- Feed a cut through f and back, down to a fixed pad sector. -/
-def send (U : V.Sub) : s.obj.Sub :=
+@[legal_def 3] def send (U : V.Sub) : s.obj.Sub :=
   s.down (f.preimage (f.image U))
-
-@[legal] theorem legal_send : Legal (@send G κ C) := by unfold send; legal
 
 theorem send_mono : Monotone (send f s) :=
   fun _ _ h => s.down_mono (f.preimage_mono (f.image_mono h))

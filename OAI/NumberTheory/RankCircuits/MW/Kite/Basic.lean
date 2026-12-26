@@ -13,13 +13,9 @@ open NSA Growth HX HX.Obj Tally
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
-def mom (X : V.Flag) (U : V.Sub) := X.moment U / V.dim
-def dot (X Y : V.Flag) := X.pair Y / V.dim
-def sqDist (X Y : V.Flag) := dot X X + dot Y Y - 2 * dot X Y
-
-@[legal] theorem legal_mom : Legal (@mom G _ C V) := by unfold mom; legal
-@[legal] theorem legal_dot : Legal (@dot G _ C V) := by unfold dot; legal
-@[legal] theorem legal_sqDist : Legal (@sqDist G _ C V) := by unfold sqDist; legal
+@[legal_def 4] def mom (X : V.Flag) (U : V.Sub) := X.moment U / V.dim
+@[legal_def 4] def dot (X Y : V.Flag) := X.pair Y / V.dim
+@[legal_def 4] def sqDist (X Y : V.Flag) := dot X X + dot Y Y - 2 * dot X Y
 
 variable (X Y : V.Flag)
 
@@ -105,9 +101,7 @@ attribute [legal] legal_rate
 attribute [simp] top bot
 variable (h : Levy V) (X : V.Flag)
 
-def cost : G.R := X.lift h.rate
-
-@[legal] theorem legal_cost : Legal h.cost := by unfold cost; legal
+@[legal_def 5] def cost : G.R := X.lift h.rate
 
 theorem nonneg : 0 ≤ h.cost X := by
   rw [cost]; layer t; rw [Flag.cut_zero]

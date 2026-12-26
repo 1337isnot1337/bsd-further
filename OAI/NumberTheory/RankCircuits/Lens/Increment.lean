@@ -19,19 +19,16 @@ namespace RadialView
 variable {X : C.Obj}
 
 /-- High (length) primitive. -/
-def lenUp (P : RadialView X) (U : X.Sub) (x : ℝˢ) : G.R :=
+@[legal_def 3] def lenUp (P : RadialView X) (U : X.Sub) (x : ℝˢ) : G.R :=
   ((P x).image U).dim
 
 /-- Low (horizontal) primitive. -/
-def hlUp (P : RadialView X) (s : Slot) (U : X.Sub) (x : ℝˢ) : G.R :=
+@[legal_def 3] def hlUp (P : RadialView X) (s : Slot) (U : X.Sub) (x : ℝˢ) : G.R :=
   P.hl s ((P x).image U)
 
 /-- Increment subobject. -/
 def gain (P : RadialView X) (U : X.Sub) (x y : ℝˢ) : X.Sub :=
   (P y).image (U ⊓ (P x).ker)
-
-@[legal] theorem legal_lenUp : Legal (@lenUp G _ C) := by unfold lenUp; legal
-@[legal] theorem legal_hlUp : Legal (@hlUp G _ C) := by unfold hlUp; legal
 
 theorem gain_le (P : RadialView X) (U : X.Sub) (x y : ℝˢ) : P.gain U x y ≤ (P.slice x y).image U := by
   intro i z h

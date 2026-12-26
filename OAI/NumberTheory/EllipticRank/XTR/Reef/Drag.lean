@@ -34,9 +34,7 @@ variable (X : HFinset B → Tape B R → V.Flag)
 
 /-- Form bundle cube by replacing each label with its block, and routing
 inputs accordingly. -/
-def drag (S) (x) := X (block w S) (write w x)
-
-@[legal] theorem legal_drag : Legal (@drag G κ C) := by unfold drag; legal
+@[legal_def 3] def drag (S) (x) := X (block w S) (write w x)
 
 variable {X} (h : Reads X)
 include h

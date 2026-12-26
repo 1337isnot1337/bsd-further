@@ -44,9 +44,7 @@ variable {X} (F : (Stage X k).Flag)
 
 /-- Return on column axis, weights dropping by S per column
 (for k < M). -/
-def strum := ringBack (up c X) (down c X) F
-
-@[legal] theorem legal_strum : Legal (strum (k:=k) (X:=X) c) := by unfold strum; legal
+@[legal_def 7] def strum := ringBack (up c X) (down c X) F
 
 theorem improves (p) :
     F.moment ((board X).atSet p) ≤ (strum c F).moment ((board X).atSet p) := by

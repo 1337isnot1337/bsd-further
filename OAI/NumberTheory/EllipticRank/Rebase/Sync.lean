@@ -14,10 +14,8 @@ namespace Sheets
 variable {plain : Bool} (z : Sheets plain)
 
 /-- Cut once on common wire (`U`), forming induced subobject on any section. -/
-def restrict (U : z.C.Zone z.w) (x : ℝˢ) : (z.V x).Sub :=
+@[legal_def 2] def restrict (U : z.C.Zone z.w) (x : ℝˢ) : (z.V x).Sub :=
   (z.V x).hull U
-
-@[legal] theorem legal_restrict : Legal z.restrict := by unfold restrict; legal
 
 /-- Mass on width one. -/
 abbrev mass (U : z.C.Zone z.w) := (z.restrict U 1).dim

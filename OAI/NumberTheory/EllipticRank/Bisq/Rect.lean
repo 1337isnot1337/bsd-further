@@ -24,11 +24,8 @@ private theorem corner_leak {a b u v : V.Sub} (l : u ≤ a) (k : v ≤ b) :
 
 variable {X Y : V.Flag} {s r : Grain G}
 
-def cell (X Y : V.Flag) (p : grid s r) :=
+@[legal_def 6] def cell (X Y : V.Flag) (p : grid s r) :=
   (lo X Y p).leak (high X Y p)
-
-@[legal] theorem legal_cell : Legal (cell (V := V) (s := s) (r := r)) := by
-  unfold cell; legal
 
 theorem cell_mass (hx : X.On s) (hy : Y.On r) (p : grid s r) :
     cell X Y p = (frame hx hy).mass p := by

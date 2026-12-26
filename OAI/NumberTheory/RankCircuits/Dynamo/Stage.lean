@@ -17,36 +17,30 @@ variable {G : Scale} [Fact (topS ≤ G)] {A : Arena G} [A.BoxCompact] {E : EC.En
 variable (D : Instrument E V)
 
 /-- Activation stage on fuel f from X. -/
-def stage (f : Fuel) (X : V.Pt) :=
+@[legal_def 6] def stage (f : Fuel) (X : V.Pt) :=
   D.run Zoom.final 0 f X Zoom.final.terminal
 
 /-- Single marker pulse after a stage. -/
-def pulse (r : Row) (t : ℝˢ) (i : Marker) (X : V.Pt) :=
+@[legal_def 6] def pulse (r : Row) (t : ℝˢ) (i : Marker) (X : V.Pt) :=
   (D.cost (.pulse r t i)).prox .unary (fun _ => X)
 
-def single (r : Row) (x : Solo) (X : V.Pt) :=
+@[legal_def 6] def single (r : Row) (x : Solo) (X : V.Pt) :=
   D.run Zoom.final 0 (.one r x.time) X x.site
 
 def duoseg (r : Row) (y : Duo) (X : V.Pt) :=
   (D.single r y.a X).seg (D.single r y.b X) (G.res y.ratio)
-
-open Classical in
-/-- Move according to a command, with i the pulse axis. -/
-def advance (i : Marker) (c : Cmd) (X : V.Pt) :=
-  if c.Pulse then
-    D.pulse c.row c.time i (D.stage (.one c.row c.time) X)
-  else D.duoseg c.row c.duo X
-
-@[legal] theorem legal_stage : Legal (@stage G _ A _ E V) := by unfold stage; legal
-@[legal] theorem legal_pulse : Legal (@pulse G _ A _ E V) := by unfold pulse; legal
-@[legal] theorem legal_single : Legal (@single G _ A _ E V) := by unfold single; legal
 
 @[legal] theorem legal_duoseg : Legal (@duoseg G _ A _ E V) := by
   change Legal (fun (D : Instrument E V) r (y : Duo) X =>
     (D.single r y.a X).seg (D.single r y.b X) (G.res' y.ratio (by trop)))
   legal
 
-@[legal] theorem legal_advance : Legal (@advance G _ A _ E V) := by unfold advance; legal
+open Classical in
+/-- Move according to a command, with i the pulse axis. -/
+@[legal_def 6] def advance (i : Marker) (c : Cmd) (X : V.Pt) :=
+  if c.Pulse then
+    D.pulse c.row c.time i (D.stage (.one c.row c.time) X)
+  else D.duoseg c.row c.duo X
 
 variable (i : Marker) (r : Row) (X Y : V.Pt)
 

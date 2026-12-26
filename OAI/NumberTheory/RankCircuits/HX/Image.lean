@@ -19,17 +19,11 @@ open Obj
 
 namespace Hom
 
-def image (f : X ⟶ₕ Y) (U : X.Sub) : Y.Sub := f.graph.relImage U
-def preimage (f : X ⟶ₕ Y) (V : Y.Sub) : X.Sub := f.graph.relPreimage V
-def ker (f : X ⟶ₕ Y) : X.Sub := f.preimage ⊥
-def range (f : X ⟶ₕ Y) : Y.Sub := f.image ⊤
-def rank (f : X ⟶ₕ Y) : G.R := f.range.dim
-
-@[legal] theorem legal_image : Legal (@image G kx C) := by unfold image; legal
-@[legal] theorem legal_preimage : Legal (@preimage G kx C) := by unfold preimage; legal
-@[legal] theorem legal_ker : Legal (@ker G kx C) := by unfold ker; legal
-@[legal] theorem legal_range : Legal (@range G kx C) := by unfold range; legal
-@[legal] theorem legal_rank : Legal (@rank G kx C) := by unfold rank; legal
+@[legal_def 3] def image (f : X ⟶ₕ Y) (U : X.Sub) : Y.Sub := f.graph.relImage U
+@[legal_def 3] def preimage (f : X ⟶ₕ Y) (V : Y.Sub) : X.Sub := f.graph.relPreimage V
+@[legal_def 3] def ker (f : X ⟶ₕ Y) : X.Sub := f.preimage ⊥
+@[legal_def 3] def range (f : X ⟶ₕ Y) : Y.Sub := f.image ⊤
+@[legal_def 3] def rank (f : X ⟶ₕ Y) : G.R := f.range.dim
 
 variable {f : X ⟶ₕ Y} {U U' : X.Sub} {V V' : Y.Sub} {x : X.El s} {y : Y.El s}
 

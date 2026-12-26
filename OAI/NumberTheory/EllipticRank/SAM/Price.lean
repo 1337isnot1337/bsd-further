@@ -53,9 +53,7 @@ theorem edge_nonneg (p : Net I J) (F : I → V.Flag) (l : Legal F := by legal) :
   unfold edge; focus_sum; intro; focus_sum; intro; exact sq_nonneg _
 
 /-- Expansion defect. -/
-def price (p : Net I J) (F : I → V.Flag) := variance F - 100 * edge p F
-
-@[legal] theorem legal_price : Legal (@price G kx C) := by unfold price; legal
+@[legal_def 3] def price (p : Net I J) (F : I → V.Flag) := variance F - 100 * edge p F
 
 variable {d : G.R}
 theorem d_sq_near {X Y A B : V.Flag}

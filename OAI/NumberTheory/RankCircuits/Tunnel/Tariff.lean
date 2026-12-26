@@ -17,10 +17,8 @@ section
 namespace VF.Region
 variable {z : Archive} {a : Flank}
 
-def bar (r : Region z a) : Bar (z.stageView r.slot) (z.Pool r.s) :=
+@[legal_def 2] def bar (r : Region z a) : Bar (z.stageView r.slot) (z.Pool r.s) :=
   ⟨r.send,r.expense,by legal⟩
-
-@[legal] theorem legal_bar : Legal (bar (z:=z) (a:=a)) := by unfold bar; legal
 
 theorem bar_charge (r : Region z a) (X) : r.bar.charge X = r.charge X :=
   (r.charge_eq X).symm

@@ -45,11 +45,8 @@ theorem size_shiftPow {x : ℝˢ} (p : 0 ≤ x) :
   z.shiftPow x ^ hval i
 
 /-- Inclusion of a digit. -/
-def runIn (x y : ℝˢ) {n : ℕˢ} (i : HFin n) :=
+@[legal_def 2] def runIn (x y : ℝˢ) {n : ℕˢ} (i : HFin n) :=
   z.vx x y (z.natMat (z.runFactor x i))
-
-@[legal] theorem legal_runIn : Legal (@runIn plain z) := by
-  unfold runIn; legal
 
 /-- There is room for n digits of width x in width y. -/
 @[trop_unfold] def Run (n : ℕˢ) (x y : ℝˢ) :=

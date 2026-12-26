@@ -31,10 +31,8 @@ theorem d_prod (a c : b.W) :
 
 variable {U : b.Q.C.Zone (core a)} {V : b.Q.C.Zone (core c)}
 
-def white (U : b.Q.C.Zone (core a)) : Film b.cold a :=
+@[legal_def 1] def white (U : b.Q.C.Zone (core a)) : Film b.cold a :=
   ⟨fun _ => (bay a).hull U,by legal⟩
-
-@[legal] theorem legal_white : Legal (@white b) := by unfold white; legal
 
 theorem frame_white (k : (b.room a).Has U) (j) : (b.white U).frame j = U :=
   Band.zone_hull k

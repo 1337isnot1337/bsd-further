@@ -13,9 +13,7 @@ open NSA Obj
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y Z : C.Obj} {s : Obs G}
 
 /-- Graph restricted to a subspace of the domain. -/
-def graphOver (f : X ⟶ₕ Y) (U : X.Sub) : (X ×ₕ Y).Sub := f.graph ⊓ U.prod ⊤
-
-@[legal] theorem legal_graphOver : Legal (@graphOver G _ C) := by unfold graphOver; legal
+@[legal_def 3] def graphOver (f : X ⟶ₕ Y) (U : X.Sub) : (X ×ₕ Y).Sub := f.graph ⊓ U.prod ⊤
 
 @[simp] theorem mem_graphOver {f : X ⟶ₕ Y} {U : X.Sub} {z : (X ×ₕ Y).El s} :
     z ∈ₕ f.graphOver U ↔ z.fst ∈ₕ U ∧ f z.fst = z.snd := by

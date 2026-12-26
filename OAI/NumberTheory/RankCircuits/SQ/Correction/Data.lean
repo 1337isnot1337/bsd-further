@@ -113,15 +113,12 @@ abbrev Sensor (X' : HPrime → H.Obj) := ∀ i, X' (q.prime i) ⟶ₕ P.atPrime 
 
 variable {X : C.Obj} {X' : HPrime → H.Obj}
 
-def peek (a : W.Bundle X X') (n : P.Sensor X') (U : X.Sub) (i : q.Idx) :=
+@[legal_def 8] def peek (a : W.Bundle X X') (n : P.Sensor X') (U : X.Sub) (i : q.Idx) :=
   (n i).image (a.red (q.prime i) U)
 
 /-- Image of a cold cut in the aggregate port space. -/
-def read (a : W.Bundle X X') (n : P.Sensor X') (U : X.Sub) : P.total.Sub :=
+@[legal_def 8] def read (a : W.Bundle X X') (n : P.Sensor X') (U : X.Sub) : P.total.Sub :=
   Sub.pi (P.peek a n U)
-
-@[legal] theorem legal_peek : Legal (@peek G t q _ C _ H W) := by unfold peek; legal
-@[legal] theorem legal_read : Legal (@read G t q _ C _ H W) := by unfold read; legal
 
 end Port
 
@@ -166,12 +163,8 @@ instance : AllLegal (q.Label W X X') where
 
 theorem legal_hot (a : q.Label W X X') : Legal X' := a.raw.legal_hot
 
-def reading (a : q.Label W X X') (U : X.Sub) (s : q.samples) : a.port.total.Sub :=
+@[legal_def 8] def reading (a : q.Label W X X') (U : X.Sub) (s : q.samples) : a.port.total.Sub :=
   a.port.read a.raw (a.sensor s) U
-
-@[legal] theorem legal_reading : Legal (@reading G t q _ C _ H W) := by
-  unfold reading
-  legal
 
 theorem legal_reading_at (a : q.Label W X X') (U : X.Sub) :
     Legal (a.reading U) := by

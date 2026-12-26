@@ -40,10 +40,8 @@ attribute [local instance] topSmall
 namespace Hall
 variable {r : Reel} (h : Hall r) {a b c : r.sig.Wire}
 
-abbrev room (a : r.sig.Wire) (j : h.J) : h.B.Obj :=
+@[legal_def 2] abbrev room (a : r.sig.Wire) (j : h.J) : h.B.Obj :=
   ⟨core a,h.n.get a j,h.d.get a j,h.le a j⟩
-
-@[legal] theorem legal_room : Legal h.room := by unfold room; legal
 
 open Obj
 
@@ -51,10 +49,8 @@ theorem desc (f : r.sig.Arr a b) (j : h.J) :
     Descends (h.room a j) (h.room b j) (up f) :=
   ⟨h.n.image f j,h.d.image f j⟩
 
-def step (f : r.sig.Arr a b) (j : h.J) : h.room a j ⟶ₕ h.room b j :=
+@[legal_def 2] def step (f : r.sig.Arr a b) (j : h.J) : h.room a j ⟶ₕ h.room b j :=
   (h.desc f j).hom
-
-@[legal] theorem legal_step : Legal (@step r h) := by unfold step; legal
 
 @[simp] theorem step_view (f : r.sig.Arr a b) (j : h.J) {s : Obs r.G}
     (x : h.B.Pin s (h.room a j).wire) (hx : x ∈ₕ (h.room a j).num) :
@@ -79,13 +75,9 @@ def step (f : r.sig.Arr a b) (j : h.J) : h.room a j ⟶ₕ h.room b j :=
   rw [up_add,HX.act_add_map]
   simp
 
-abbrev box (a : r.sig.Wire) : h.B.Obj := Obj.pi (h.room a)
+@[legal_def 2] abbrev box (a : r.sig.Wire) : h.B.Obj := Obj.pi (h.room a)
 
-@[legal] theorem legal_box : Legal h.box := by unfold box; legal
-
-def shift (f : r.sig.Arr a b) : h.box a ⟶ₕ h.box b := Hom.block (h.step f)
-
-@[legal] theorem legal_shift : Legal (@shift r h) := by unfold shift; legal
+@[legal_def 2] def shift (f : r.sig.Arr a b) : h.box a ⟶ₕ h.box b := Hom.block (h.step f)
 
 @[simp] theorem eval_shift (f : r.sig.Arr a b) {s : Obs r.G} (x : (h.box a).El s)
     (j : h.J) :

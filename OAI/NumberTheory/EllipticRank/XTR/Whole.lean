@@ -46,7 +46,7 @@ theorem card (a b : ℤˢ) : (hcard (ZSeg a b) : ℝˢ) = max ((b:ℝˢ) + 1 - a
 theorem small {G : Scale} (a b : ℤˢ) (ma : G.Mod a) (mb : G.Mod b) :
     G.Small (ZSeg a b) := ⟨inferInstance, by rw [card]; trop⟩
 
-def grain (G : Scale) (a b : ℤˢ) (le : a ≤ b)
+@[legal_def 1] def grain (G : Scale) (a b : ℤˢ) (le : a ≤ b)
     (ma : G.Mod a := by score_mod) (mb : G.Mod b := by score_mod) : Grain G :=
   letI := small a b ma mb
   letI : Nonempty (ZSeg a b) := ⟨mk a le_rfl le⟩
@@ -55,7 +55,6 @@ def grain (G : Scale) (a b : ℤˢ) (le : a ≤ b)
     have l : (a:ℝˢ) ≤ val i := by exact_mod_cast lo i
     have r : (val i : ℝˢ) ≤ b := by exact_mod_cast hi i
     trop)
-@[legal] theorem legal_grain (G : Scale) : Legal (@grain G) := by unfold grain; legal
 
 theorem mem_grain {G : Scale} {le ma mb} {x : ℝˢ} :
     x ∈ grain G a b le ma mb ↔ ∃ z : ℤˢ, a ≤ z ∧ z ≤ b ∧ (z:ℝˢ) = x := by
@@ -102,11 +101,8 @@ theorem grained (l : a ≤ b) (ma : G.Mod a) (mb : G.Mod b) :
           (k _ (ZSeg.mem_grain.mpr ⟨_,ha,hb,rfl⟩) (le_hceil t)))
       · rw [h.empty _ hb]; exact bot_le
 
-def flag (l : a ≤ b) (ma : G.Mod a) (mb : G.Mod b) (lf : Legal f) : V.Flag :=
+@[legal_def 3] def flag (l : a ≤ b) (ma : G.Mod a) (mb : G.Mod b) (lf : Legal f) : V.Flag :=
   Flag.make _ _ (h.grained l ma mb)
-
-omit h in
-@[legal] theorem legal_flag : Legal (@flag G κ C) := by unfold flag; legal
 
 variable {l : a ≤ b} {ma : G.Mod a} {mb : G.Mod b} {lf : Legal f}
 
@@ -188,7 +184,7 @@ theorem ZOn.add_cut (h : X.ZOn a b) [G.Small (ZSeg a b)] (l : a ≤ b) (Y : V.Fl
   · exact Sub.join_le (fun i => le_cut_add (by push_cast; apply le_of_eq; ring))
 
 /-- Floor the scores. -/
-def zfloor (X : V.Flag) : V.Flag :=
+@[legal_def 3] def zfloor (X : V.Flag) : V.Flag :=
   X.rescore (fun t => hfloor t)
     (by unfold Monotone; standardize; intros; gcongr)
     (by
@@ -196,8 +192,6 @@ def zfloor (X : V.Flag) : V.Flag :=
       have : (hfloor t : ℝˢ) ≤ t ∧ t < (hfloor t : ℝˢ) + 1 := by
         standardize; exact ⟨Int.floor_le _,Int.lt_floor_add_one _⟩
       trop)
-
-@[legal] theorem legal_zfloor : Legal (@zfloor G κ C) := by unfold zfloor; legal
 
 theorem cut_zfloor (X : V.Flag) (t : ℝˢ) :
     X.zfloor.cut t = X.cut (hceil t) := by

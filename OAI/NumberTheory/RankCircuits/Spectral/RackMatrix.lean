@@ -31,15 +31,13 @@ variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 
 abbrev Edge := V.carrier ⟶ₕ V.carrier
 
-def blocks (A : I → I → V.Edge) : (V.rack I).Edge :=
+@[legal_def 4] def blocks (A : I → I → V.Edge) : (V.rack I).Edge :=
   Hom.copi (A := fun _ => V.carrier) (fun i =>
     Hom.pi (A := fun _ => V.carrier) (A i))
 
 /-- Block from i to j. -/
 def tile (f : (V.rack I).Edge) (i j : I) : V.Edge :=
   (V.pick j).comp (f.comp (V.post i))
-
-@[legal] theorem legal_blocks : Legal (@blocks G g κ C) := by unfold blocks; legal
 
 theorem tile_blocks {A : I → I → V.Edge} (i j : I) (l : Legal A := by legal) :
     V.tile (V.blocks A) i j = A i j := by

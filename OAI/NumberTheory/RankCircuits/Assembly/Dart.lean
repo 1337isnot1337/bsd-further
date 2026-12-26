@@ -43,9 +43,7 @@ end
 namespace Cab
 variable (F : Cab z)
 
-def dart (s) (x : ℝˢ) := F.move s (x * hsqrt s.a) y₀
-
-@[legal] theorem legal_dart : Legal F.dart := by unfold dart; legal
+@[legal_def 2] def dart (s) (x : ℝˢ) := F.move s (x * hsqrt s.a) y₀
 
 
 theorem dart_zero {s} (h : z.main.Live s) : F.dart s 0 = F.lamp s y₀ := by

@@ -36,12 +36,10 @@ abbrev Note (p : Concert) := (Pad p ×ᵢ Track p) ×ᵢ Slot
 
 scoped instance : Testable Pitch := Scale.Small.testable receipt Pitch
 
-def set (t : ℝˢ) : Slot :=
+@[legal_def 0] def set (t : ℝˢ) : Slot :=
   if h : t ≤ (grid receipt).hi then
     ipair (isub _ (HFinset.mem_pred.mpr (Grain.ceil_mem h))) off
   else ipair Classical.ofNonempty onBit
-
-@[legal] theorem legal_set : Legal set := by unfold set; legal
 
 theorem level_set {X : V.Flag} (g : X.On (grid G)) (t) :
     X.cut (level (set t)) = X.cut t := by
@@ -56,12 +54,10 @@ theorem level_set {X : V.Flag} (g : X.On (grid G)) (t) :
 
 /- Cuts of decoded flags: bit-zero Slots open at their pitch. -/
 open Classical in
-def ink (u : Note p → V.Sub) (v : Pad p) (l : Track p) (t : ℝˢ) : V.Sub :=
+@[legal_def 5] def ink (u : Note p → V.Sub) (v : Pad p) (l : Track p) (t : ℝˢ) : V.Sub :=
   if play v = tempZero p.I then (0 : V.Flag).cut t
   else if t ≤ -certRadius then ⊤
   else ⋁ₕ i : Pitch, (if t ≤ weight i then u (ipair (ipair v l) (ipair i off)) else ⊥)
-
-@[legal] theorem legal_ink : Legal (@ink p G _ k C) := by unfold ink; legal
 
 variable {u : Note p → V.Sub}
 
@@ -116,15 +112,11 @@ theorem decode_zero (lu : Legal u) {v} (z : play v = tempZero p.I) (l) :
 abbrev Sheet (p : Concert) (V : C.Obj) := Pad p → Track p → V.Flag
 
 /-- Tabulate cuts. -/
-def encode (X : Sheet p V) (j : Note p) : V.Sub :=
+@[legal_def 4] def encode (X : Sheet p V) (j : Note p) : V.Sub :=
   (X (ifst (ifst j)) (isnd (ifst j))).cut (level (isnd j))
 
-omit [Big G] in
-@[legal] theorem legal_encode : Legal (@encode p G k C) := by unfold encode; legal
-
 /-- Tabulate after decoding. -/
-def emit (w : Note p → V.Sub) := encode (decode w)
-@[legal] theorem legal_emit : Legal (@emit p G _ k C) := by unfold emit; legal
+@[legal_def 5] def emit (w : Note p → V.Sub) := encode (decode w)
 
 theorem id_decode {X : Sheet p V}
     (on_grid : ∀ v l, (X v l).On (grid G))
@@ -151,10 +143,8 @@ theorem id_decode {X : Sheet p V}
     refine le_trans ?_ (Sub.le_join _ (i : Pitch))
     rw [show weight i = a from e,ite_eq_left le_rfl]
 
-def choose (v : Pad p) (l : Track p) (a : ℝˢ) : Note p :=
+@[legal_def 1] def choose (v : Pad p) (l : Track p) (a : ℝˢ) : Note p :=
   ipair (ipair v l) (set a)
-
-@[legal] theorem legal_choose : Legal (@choose p) := by unfold choose; legal
 
 /-- Every cut addressed. -/
 theorem key_emit (lu : Legal u) (v l a) :

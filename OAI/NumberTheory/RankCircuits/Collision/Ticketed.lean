@@ -32,7 +32,7 @@ def point {a} (h : C.Hit a) : z.main.G.R :=
     ((R.ringLow C h).map (F.ideal d C.q j ε)).unitPt
     ((R.ringHigh C h).map (F.ideal d C.r j ε)).unitPt / z.main.G.res ε ^ 2
 
-def cents (a : R.dial.Arc) : z.main.G.R :=
+@[legal_def 6] def cents (a : R.dial.Arc) : z.main.G.R :=
   z.main.G.ofReal C.q.α / z.main.G.res ε * (z.main.G.ofReal C.r.α / z.main.G.res ε) *
     (z.main.Lens (C.lowSlot ε a) (C.highSlot ε a) C.prime).dim /
     z.main.G.res C.mesh.ℓ
@@ -40,8 +40,6 @@ def cents (a : R.dial.Arc) : z.main.G.R :=
 @[legal] theorem legal_point :
     Legal (fun a (h : C.Hit a) => R.point C d j h) := by
   unfold point ringLow ringHigh; legal
-
-@[legal] theorem legal_cents : Legal (R.cents C) := by unfold cents; legal
 
 
 lemma point_nn {a} (h : C.Hit a) : 0 ≤ R.point C d j h :=
@@ -57,9 +55,7 @@ lemma cents_nn (a) : 0 ≤ R.cents C a := by
   unfold cents
   trop [(z.main.Lens (C.lowSlot ε a) (C.highSlot ε a) C.prime).dim_nonneg]
 
-def postFee (x : C.Post) := R.cents C (ival x) * R.point C d j (C.posted x)
-
-@[legal] theorem legal_postFee : Legal (R.postFee C d j) := by unfold postFee; legal
+@[legal_def 8] def postFee (x : C.Post) := R.cents C (ival x) * R.point C d j (C.posted x)
 
 variable (hp : C.p.1 ∈ airspace z)
 

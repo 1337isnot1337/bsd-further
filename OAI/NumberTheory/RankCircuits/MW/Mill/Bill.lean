@@ -22,9 +22,8 @@ open scoped Bounds
 variable (z : Mill B X)
 
 /-- Telescoping potential. -/
-def pot (δ t : G.R) (U : X.Sub) :=
+@[legal_def 6] def pot (δ t : G.R) (U : X.Sub) :=
   z.F U + t * (z.Q U - z.Q ⊤) - δ * z.p * B.len U
-@[legal] theorem legal_pot : Legal z.pot := by unfold pot; legal
 
 variable [z.Good]
 

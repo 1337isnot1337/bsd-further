@@ -27,8 +27,7 @@ theorem Move.bound {tokens : V.Sector → Prop} {d}
 
 variable (v) {J : NSA.Obj.{0}}
 
-def trim (x) := x ⊓ v.north ⊔ v.south
-@[legal] theorem legal_trim : Legal v.trim := by unfold trim; legal
+@[legal_def 10] def trim (x) := x ⊓ v.north ⊔ v.south
 theorem bound_trim (x) : v.Bound (v.trim x) :=
   ⟨le_sup_right,sup_le inf_le_right v.ord⟩
 theorem trim_of {x} (hx : v.Bound x) : v.trim x = x := by

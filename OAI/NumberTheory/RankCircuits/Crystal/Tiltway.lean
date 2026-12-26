@@ -31,19 +31,15 @@ open Crystal.Deck
 /-- Push by inverse Froben on the horizontal row. -/
 def fChase (s : Slot) (a : Duet) := z.rally s (chaseR a)
 
-def poolSlam (s : Slot) (a : Duet) (k : ℤˢ) := z.poolPerm s (rivet z.E a k)
+@[legal_def 1] def poolSlam (s : Slot) (a : Duet) (k : ℤˢ) := z.poolPerm s (rivet z.E a k)
 
-def lunge (s : Slot) (a : Duet) (k : ℤˢ) := z.rally s (latchR a k)
+@[legal_def 1] def lunge (s : Slot) (a : Duet) (k : ℤˢ) := z.rally s (latchR a k)
 
 open Classical in
 /-- Spatial push for Deck angle θ; `b` chooses remote (true) vs real (false). -/
-def thrust (s : Slot) (a : Duet) (b : Hy Bool) (θ : ℝˢ) :=
+@[legal_def 1] def thrust (s : Slot) (a : Duet) (b : Hy Bool) (θ : ℝˢ) :=
   if b = std true then z.lunge s a (shearAmount s.a θ)
   else z.poolSlam s a (shearAmount anchorFreq θ)
-
-@[legal] theorem legal_poolSlam : Legal z.poolSlam := by unfold poolSlam; legal
-@[legal] theorem legal_lunge : Legal z.lunge := by unfold lunge; legal
-@[legal] theorem legal_thrust : Legal z.thrust := by unfold thrust; legal
 
 @[simp] lemma thrust_real (s a θ) :
     z.thrust s a (std false) θ = z.poolSlam s a (shearAmount anchorFreq θ) := by

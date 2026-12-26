@@ -41,10 +41,7 @@ open scoped Track SAM.Clock
 variable (f : Steps p) (c : Choir p)
 
 /-- Amplified recipe operator from a stanza for just this step. -/
-def sing (t : Verses p) := a.run (verseStory f t) f
-
-omit track in
-@[legal] theorem legal_sing : Legal a.sing := by unfold sing; legal
+@[legal_def 6] def sing (t : Verses p) := a.run (verseStory f t) f
 
 open IPred
 

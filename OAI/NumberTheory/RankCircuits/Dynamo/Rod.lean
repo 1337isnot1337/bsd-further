@@ -27,10 +27,8 @@ def mid (X Y : V.Pt) := X.seg Y (1/2)
 def center (x : Rod V) := mid x.1 x.2
 
 /-- Signed cross; second endpoint of x to first endpoint of y. -/
-def cross (x y : Rod V) :=
+@[legal_def 2] def cross (x y : Rod V) :=
   x.2.d y.1 ^ 2 - x.1.d y.1 ^ 2 - x.1.d x.2 ^ 2
-
-@[legal] theorem legal_cross : Legal (@cross A V) := by unfold cross; legal
 
 @[simp] theorem cross_self (x : Rod V) : cross x x = 0 := by
   rw [cross,Pt.d_self,Pt.d_comm]; ring

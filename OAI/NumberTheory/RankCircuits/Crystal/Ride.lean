@@ -44,10 +44,8 @@ omit r
 
 /-- Ride an aligned lens by branch matrices, specified in **low** coordinates.
 Intended use when `Road` and `Ignites`. -/
-def lensDrive (s t : Slot) (p : HPrime) (w : z.Cabs) : (z.Lens s t p).Aut :=
+@[legal_def 1] def lensDrive (s t : Slot) (p : HPrime) (w : z.Cabs) : (z.Lens s t p).Aut :=
   if h : z.Road s t p ∧ w.Ignites p then ⟨_, z.lamp_beam_bij h.1 h.2⟩ else 1
-
-@[legal] theorem legal_lensDrive : Legal z.lensDrive := by unfold lensDrive; legal
 
 include r
 lemma lensDrive_lo (hw : w.Ignites p) :

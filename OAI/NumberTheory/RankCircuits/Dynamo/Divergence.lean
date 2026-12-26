@@ -26,10 +26,8 @@ end Weights
 namespace Template
 open Classical
 
-def adj (e : Template) (r : ℝˢ) (v u : Site) :=
+@[legal_def 0] def adj (e : Template) (r : ℝˢ) (v u : Site) :=
   e.payment r v * (e.dist r v).E (fun i => if u = e.wire v i then 1 else 0)
-
-@[legal] theorem legal_adj : Legal adj := by unfold adj; legal
 
 namespace Good
 

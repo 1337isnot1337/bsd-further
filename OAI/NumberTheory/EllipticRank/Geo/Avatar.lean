@@ -29,17 +29,13 @@ open FW
 @[internal] def stageScope (s : Scene p) : Window p := ★(Seat (scene s))
 
 /-- State subobject. -/
-def store (s : Scene p) := a.view (stageScope s)
-
-@[legal] theorem legal_store : Legal a.store := by unfold store; legal
+@[legal_def 6] def store (s : Scene p) := a.view (stageScope s)
 
 variable (r : Stories p)
 
 /-- State edge operator, identity if not pending. -/
-def march (s : Scene p) (i : Color) :=
+@[legal_def 7] def march (s : Scene p) (i : Color) :=
   if h : s.Pending i then a.run r (move h) else Hom.id V
-
-@[legal] theorem legal_march : Legal (a.march r) := by unfold march; legal
 
 /-- FW skeleton for any recipe. -/
 def avatar : Skeleton p V where

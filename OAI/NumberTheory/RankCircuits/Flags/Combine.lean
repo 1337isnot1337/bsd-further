@@ -22,10 +22,8 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 section
 variable {I : NSA.Obj.{0}} [G.Small I] {w : I → ℝˢ} {u : I → V.Sub}
 
-def spanCuts (w : I → ℝˢ) (u : I → V.Sub) (t : ℝˢ) : V.Sub :=
+@[legal_def 3] def spanCuts (w : I → ℝˢ) (u : I → V.Sub) (t : ℝˢ) : V.Sub :=
   ⋁ₕ i, if t ≤ w i then u i else ⊥
-
-@[legal] theorem legal_spanCuts : Legal (@spanCuts G κ C) := by unfold spanCuts; legal
 
 theorem spanCuts_le {t : ℝˢ} {p : V.Sub}
     (lw : Legal w := by legal) (lu : Legal u := by legal) :
@@ -45,13 +43,11 @@ theorem spanCuts_grained (s : Grain G) (h : ∀ i, w i ∈ s) (g : Sub.join u = 
 variable [Nonempty I]
 
 /-- Generate a flag by labels on subspaces spanning V. -/
-def span (w : I → ℝˢ) (u : I → V.Sub)
+@[legal_def 3] def span (w : I → ℝˢ) (u : I → V.Sub)
     (m : ∀ i, G.Mod (w i)) (g : Sub.join u = ⊤)
     (lw : Legal w := by legal) (lu : Legal u := by legal) : V.Flag :=
   make (Grain.image w m) (spanCuts w u)
     (spanCuts_grained _ (fun i => Grain.mem_image.mpr ⟨i,rfl⟩) g)
-
-@[legal] theorem legal_span : Legal (@span G κ C) := by unfold span; legal
 
 theorem cut_span_le {m g lw lu t p} :
     (span w u m g lw lu).cut t ≤ p ↔ ∀ i, t ≤ w i → u i ≤ p :=
@@ -97,9 +93,7 @@ theorem exists_xy {a b} (ha : a ∈ s) (hb : b ∈ r) :
 
 instance : Nonempty (grid s r) := (exists_xy s.lo_mem r.lo_mem).nonempty
 
-def lo (X Y : V.Flag) (p : grid s r) := X.cut (x p) ⊓ Y.cut (y p)
-
-@[legal] theorem legal_lo : Legal (@lo G κ C) := by unfold lo; legal
+@[legal_def 3] def lo (X Y : V.Flag) (p : grid s r) := X.cut (x p) ⊓ Y.cut (y p)
 
 theorem join_lo {X Y : V.Flag} (hx : X.On s) (hy : Y.On r) :
     (⋁ₕ p : grid s r, lo X Y p) = ⊤ := by
@@ -112,11 +106,9 @@ end Rect
 open Rect
 variable {X Y : V.Flag} {f : ℝˢ → ℝˢ → ℝˢ} {s r : Grain G}
 
-def combineVia (h : CanCombine G f) (hx : X.On s) (hy : Y.On r) : V.Flag :=
+@[legal_def 3] def combineVia (h : CanCombine G f) (hx : X.On s) (hy : Y.On r) : V.Flag :=
   have := h.legal
   span (fun p => f (x p) (y p)) _ (fun _ => h.mod (x_mod _) (y_mod _)) (join_lo hx hy)
-
-@[legal] theorem legal_combineVia : Legal (@combineVia G κ C) := by unfold combineVia; legal
 
 theorem combineVia_spec (h : CanCombine G f) (hx : X.On s) (hy : Y.On r) {t u} :
     (combineVia h hx hy).cut t ≤ u ↔
@@ -189,11 +181,9 @@ theorem combine_mono {X' Y' : V.Flag} (hx : X ≤ X') (hy : Y ≤ Y') {h} :
 
 /-! ## Unary -/
 
-def rescore (X : V.Flag) (f : ℝˢ → ℝˢ) (m : Monotone f)
+@[legal_def 3] def rescore (X : V.Flag) (f : ℝˢ → ℝˢ) (m : Monotone f)
     (b : ∀ ⦃x⦄, G.Mod x → G.Mod (f x)) (l : Legal f := by legal) : V.Flag :=
   X.combine X (fun x _ => f x) ⟨fun h _ => m h, fun h _ => b h, by legal⟩
-
-@[legal] theorem legal_rescore : Legal (@rescore G κ C) := by unfold rescore; legal
 
 variable {p : ℝˢ → ℝˢ} {m : Monotone p} {b : ∀ ⦃x⦄, G.Mod x → G.Mod (p x)} {l : Legal p}
 

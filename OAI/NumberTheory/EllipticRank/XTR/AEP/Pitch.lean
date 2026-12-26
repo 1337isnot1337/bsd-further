@@ -67,10 +67,8 @@ lemma quiet (E) : InBox (silence E) := by
 variable (h : Horn E V) (g : Recoder E)
 
 /-- Temperature vector in a given frame. -/
-def note (u : Temp E) : V.Pt :=
+@[legal_def 4] def note (u : Temp E) : V.Pt :=
   h.action (XTR.relay g) |>.symm (h.air u)
-
-@[legal] theorem legal_note : Legal (note h) := by unfold note; legal
 
 lemma air_norm (mu : InBox u) : (h.air u).norm ^ 2 = mass (dot u u) := by
   have k := h.d_air (audible mu) (audible (quiet E))

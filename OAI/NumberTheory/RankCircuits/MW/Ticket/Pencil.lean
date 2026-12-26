@@ -29,14 +29,11 @@ structure Pencil (a : B.Label X) (f g : X ⟶ₕ X) (p : G.R) : Prop where
     (a.prod a).Arrow r (f.copair g) ∧
     r.cut ⊤ ≤ (a.prod a).send ⊤ (f.copair g)
 
-def lo (f g : X ⟶ₕ X) (U : X.Sub) :=
+@[legal_def 3] def lo (f g : X ⟶ₕ X) (U : X.Sub) :=
   ((-g).pair f).preimage (U.prod U)
 
-def hi (f g : X ⟶ₕ X) (U : X.Sub) :=
+@[legal_def 3] def hi (f g : X ⟶ₕ X) (U : X.Sub) :=
   (f.copair g).image (U.prod U)
-
-@[legal] theorem legal_lo : Legal (@lo G _ C) := by unfold lo; legal
-@[legal] theorem legal_hi : Legal (@hi G _ C) := by unfold hi; legal
 
 theorem hi_eq (U) : hi f g U = g.image U ⊔ f.image U := by
   ext

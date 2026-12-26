@@ -71,16 +71,12 @@ instance : b.C.FullStock := (oldTC b.s).2.2
 
 abbrev Kicks := b.I ×ᵢ b.J
 
-def label (k : b.Kicks) : b.P := ival (ifst k)
-
-@[legal] theorem legal_label : Legal b.label := by unfold label; legal
+@[legal_def 1] def label (k : b.Kicks) : b.P := ival (ifst k)
 
 theorem active (k) : b.label k ∈ b.labels := HFinset.mem_pred.mp (ival_mem _)
 
-abbrev oven (p : b.P) (X : b.Q.C.Obj) : b.Q.H.Obj :=
+@[legal_def 1] abbrev oven (p : b.P) (X : b.Q.C.Obj) : b.Q.H.Obj :=
   ⟨X.wire,b.Q.red p X.num,b.Q.red p X.den,b.Q.red_mono p X.le⟩
-
-@[legal] theorem legal_oven : Legal b.oven := by unfold oven; legal
 
 /-- Wall of reduced intervals. -/
 abbrev redWall (w : Wall b.reel b.Q.C b.J) : Wall b.reel b.Q.H b.Kicks where

@@ -19,9 +19,7 @@ section
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X : C.Obj}
 
 /-- Pulse for flag A vs its floor F, tested against W. -/
-def pulse (A F W : X.Flag) := A.over W - F.over W
-
-@[legal] theorem legal_pulse : Legal (@pulse G _ C) := by unfold pulse; legal
+@[legal_def 3] def pulse (A F W : X.Flag) := A.over W - F.over W
 
 variable {A F : X.Flag} (le : F ≤ A)
 include le

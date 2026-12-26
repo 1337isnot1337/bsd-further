@@ -20,11 +20,11 @@ open Crystal.Deck
 variable (S : V.Pt)
 
 /-- Unary activation curve. -/
-def solo (h : Hist) (r : Row) (t : ℝˢ) :=
+@[legal_def 4] def solo (h : Hist) (r : Row) (t : ℝˢ) :=
   D.activate S h (.one r t)
 
 /-- Joint activation surface. -/
-def twin (h : Hist) (d : Duet) (c : Clocks) :=
+@[legal_def 4] def twin (h : Hist) (d : Duet) (c : Clocks) :=
   D.activate S h (both d c)
 
 def heat (h : Hist) (r : Row) (t : ℝˢ) :=
@@ -38,9 +38,6 @@ def twinD (h : Hist) (d : Duet) (c c' : Clocks) :=
 
 def soloD (h : Hist) (r : Row) (t u : ℝˢ) :=
   (D.solo S h r t).d (D.solo S h r u)
-
-@[legal] theorem legal_solo : Legal (@solo A _ E V) := by unfold solo; legal
-@[legal] theorem legal_twin : Legal (@twin A _ E V) := by unfold twin; legal
 
 @[trop_trigger soloD] theorem soloD_nn (h r t u) : 0 ≤ D.soloD S h r t u := Pt.d_nonneg ..
 @[trop_trigger twinD] theorem twinD_nn (h d c b) : 0 ≤ D.twinD S h d c b := Pt.d_nonneg ..

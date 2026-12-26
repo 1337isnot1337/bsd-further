@@ -44,15 +44,13 @@ theorem inverse_exists :
   simp only [FQ.Input.want_self]
   exact ⟨rfl,rfl⟩
 
-abbrev solo (j : z.Pad) : z.hall m ⟶ₕ z.booth m := (z.hall m).byMap _ (z.pick j)
+@[legal_def 3] abbrev solo (j : z.Pad) : z.hall m ⟶ₕ z.booth m := (z.hall m).byMap _ (z.pick j)
 abbrev returnTo (j : z.Pad) : z.booth m ⟶ₕ z.hall m := (z.booth m).byMap _ (z.poke j)
 
 @[simp] theorem solo_return (j) {s} (x : (z.booth m).El s) :
     z.solo m j (z.returnTo m j x) = x := by
   unfold solo returnTo; rw [← Hom.comp_apply, ← byMap_comp,pick_poke]
   exact Hom.id_apply x
-
-@[legal] theorem legal_solo : Legal (z.solo m) := by unfold solo; legal
 
 theorem solos_bijective : (Hom.pi (z.solo m)).Bijective := by
   obtain ⟨g,hg,gh⟩ := z.inverse_exists

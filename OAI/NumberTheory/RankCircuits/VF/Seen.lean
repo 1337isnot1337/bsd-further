@@ -16,9 +16,7 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} [C.Rolls] {X Y : C.Obj} {g 
 abbrev seen (d : G.R) (U : X.Sub) := U ⊔ X.rollIm d
 
 /-- Length visible on a hot prefix. -/
-abbrev mass (d : G.R) (U : X.Sub) := U.leak (X.rollIm d)
-
-@[legal] theorem legal_mass : Legal (@mass G _ C _) := by unfold mass; legal
+@[legal_def 4] abbrev mass (d : G.R) (U : X.Sub) := U.leak (X.rollIm d)
 
 namespace Seen
 variable {d : G.R} {U V W : X.Sub}

@@ -39,10 +39,8 @@ namespace Rig
 variable (r : Rig I D c X Z)
 
 /-- Interval payout debt at a flag (concave). -/
-def tip (p : ℝˢ) (i : Stop k) (M : Choir I D m) (F : (Stage X k).Flag) :=
+@[legal_def 13] def tip (p : ℝˢ) (i : Stop k) (M : Choir I D m) (F : (Stage X k).Flag) :=
   rexpect (cool p m i) (fun j => F.moment (band X j i)) - fill (r.run k M) F
-
-@[legal] theorem legal_tip : Legal (r.tip (k:=k) (m:=m)) := by unfold tip; legal
 
 variable (p : ℝˢ) (i : Stop k) (M : Choir I D m) (F H : (Stage X k).Flag)
 

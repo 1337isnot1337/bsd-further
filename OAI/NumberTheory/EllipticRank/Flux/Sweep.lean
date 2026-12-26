@@ -128,10 +128,7 @@ theorem mean_select (u : z.Ω → z.G.R) (lu : Legal u := by legal) :
 def Fixed (U : X.Sub) : Prop := ∀ g, (w.s g).image U = U
 
 /-- Rolling noise: pull back through each symmetry. -/
-def pull (N : X.Sub) (a) := (w.s a).preimage N
-
-omit [z.G.Small z.Ω] in
-@[legal] theorem legal_pull : Legal w.pull := by unfold pull; legal
+@[legal_def 4] def pull (N : X.Sub) (a) := (w.s a).preimage N
 
 theorem cost_pull (hb : Bare X) (U N : X.Sub) :
     cost (w.pull N) U = z.meanRoll (fun a => costOne N ((w.s a).image U)) := by

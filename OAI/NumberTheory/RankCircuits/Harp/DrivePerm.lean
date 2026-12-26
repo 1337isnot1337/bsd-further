@@ -13,9 +13,7 @@ open Square NSA Growth Igneous
 
 variable (z : Archive) [z.Ukulele]
 
-def permActor (f : HPerm (Actor z.E)) : z.Z.Aut := z.driveActor (z.k.pm f)
-
-@[legal] theorem legal_permActor : Legal z.permActor := by unfold permActor; legal
+@[legal_def 2] def permActor (f : HPerm (Actor z.E)) : z.Z.Aut := z.driveActor (z.k.pm f)
 
 @[simp] theorem permActor_one : z.permActor 1 = 1 := by
   rw [permActor,NF.pm_one,driveActor_one]
@@ -28,9 +26,7 @@ theorem permActor_inv (f) : z.permActor f⁻¹ = (z.permActor f)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← permActor_mul,inv_mul_cancel,permActor_one])
 
 /-- Motion by marker-group action on Sharp. -/
-def motion (s : Move) := z.permActor (moveActor z.E s)
-
-@[legal] theorem legal_motion : Legal z.motion := by unfold motion; legal
+@[legal_def 2] def motion (s : Move) := z.permActor (moveActor z.E s)
 
 @[simp] theorem motion_one : z.motion 1 = 1 := by simp [motion,moveActor_one]
 

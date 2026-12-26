@@ -13,10 +13,7 @@ open NSA Growth HX
 namespace Plates
 variable (z : Plates true) [Rooted z]
 
-abbrev wind₂ (s p) (e : ℕˢ) := z.ver₂ s p (z.powMat p e)
-
-omit [Rooted z] in
-@[legal] theorem legal_wind₂ : Legal z.wind₂ := by unfold wind₂; legal
+@[legal_def 1] abbrev wind₂ (s p) (e : ℕˢ) := z.ver₂ s p (z.powMat p e)
 
 /-- With the separation bill applied, any local integral matrix flies
 at the canonical model. -/

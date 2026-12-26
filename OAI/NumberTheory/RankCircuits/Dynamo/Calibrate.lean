@@ -17,9 +17,7 @@ namespace Voice
 variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (v : Voice E V)
 
 
-def gridline (i : ℕˢ) := v.curve (i*tick)
-
-@[legal] theorem legal_gridline : Legal v.gridline := by unfold gridline; legal
+@[legal_def 5] def gridline (i : ℕˢ) := v.curve (i * tick)
 
 namespace Attentive
 

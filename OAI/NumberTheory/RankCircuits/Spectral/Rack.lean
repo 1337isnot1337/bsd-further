@@ -21,7 +21,7 @@ variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
 namespace Obj
 
 /-- I copies of V. -/
-abbrev rack : (C.views g).Obj :=
+@[legal_def 4] abbrev rack : (C.views g).Obj :=
   ⟨Πₕ _ : I, V.carrier, V.unit, V.pos, by
     rw [HX.Obj.dim_pi (fun _ : I => V.carrier), Scale.sum_const, mul_div_assoc]
     rtrop [V.bounded, g.small_mod I, V.le],
@@ -29,15 +29,11 @@ abbrev rack : (C.views g).Obj :=
 
 variable {I}
 
-abbrev post (i : I) : V.carrier ⟶ₕ (V.rack I).carrier :=
+@[legal_def 4] abbrev post (i : I) : V.carrier ⟶ₕ (V.rack I).carrier :=
   Hom.single (fun _ => V.carrier) i
 
-abbrev pick (i : I) : (V.rack I).carrier ⟶ₕ V.carrier :=
+@[legal_def 4] abbrev pick (i : I) : (V.rack I).carrier ⟶ₕ V.carrier :=
   Hom.eval (fun _ => V.carrier) i
-
-@[legal] theorem legal_rack : Legal (@rack G g κ C) := by unfold rack; legal
-@[legal] theorem legal_post : Legal (@post G g κ C) := by unfold post; legal
-@[legal] theorem legal_pick : Legal (@pick G g κ C) := by unfold pick; legal
 
 theorem pick_post (i j : I) [Decidable (i = j)] :
     (V.pick i).comp (V.post j) = if i = j then Hom.id _ else 0 := by

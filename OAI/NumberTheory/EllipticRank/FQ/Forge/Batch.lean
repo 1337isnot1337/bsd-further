@@ -95,17 +95,13 @@ theorem footprint : (x.rod r).support ≤ {x.slot r} :=
 def Sings := (stock z).OpenKey (x.slot r)
 
 /-- Batch plan. No claims; output label projected from variable. -/
-def rawPlan (h : x.Sings r) : Plan a :=
+@[legal_def 1] def rawPlan (h : x.Sings r) : Plan a :=
   ⟨⊥,x.rod r,(stock z).ok_bot,good_single h (x.footprint r)⟩
-
-@[legal] theorem legal_rawPlan : Legal (@rawPlan z) := by unfold rawPlan; legal
 
 variable {r}
 
-def glazed (h : x.Sings r) {g : Guard (abc z)} (hg : (stock z).Ok g) : Plan a :=
+@[legal_def 1] def glazed (h : x.Sings r) {g : Guard (abc z)} (hg : (stock z).Ok g) : Plan a :=
   (x.rawPlan r h).plus hg
-
-@[legal] theorem legal_glazed : Legal (@glazed z) := by unfold glazed; legal
 
 theorem glazed_g (h : x.Sings r) {g : Guard (abc z)} (hg : (stock z).Ok g) :
     (x.glazed h hg).g = g := bot_sup_eq _

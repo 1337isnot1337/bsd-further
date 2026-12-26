@@ -127,10 +127,8 @@ def dim (U : C.Zone A) : G.R := C.length U
 @[legal] theorem legal_dim : Legal (@dim G kx C) := C.legal_length
 
 /-- Restrict to preimage (`U.whereIn f V`). -/
-def whereIn (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) : C.Zone A :=
+@[legal_def 3] def whereIn (U : C.Zone A) (f : kx.Arr A B) (V : C.Zone B) : C.Zone A :=
   ((U.prod V).ker (f.comp (Knobs.fst ..) - Knobs.snd _ _)).image (Knobs.fst ..)
-
-@[legal] theorem legal_whereIn : Legal (@whereIn G kx C) := by unfold whereIn; legal
 
 @[simp] theorem mem_whereIn {V : C.Zone B} {f : kx.Arr A B} :
     x ∈ₕ U.whereIn f V ↔ x ∈ₕ U ∧ C.act f x ∈ₕ V := by

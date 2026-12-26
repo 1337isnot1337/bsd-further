@@ -60,9 +60,7 @@ theorem full_turn (z : Station) (p : HPrime) (e : ℤˢ) : z.Full (z.powMat p e)
   exact z.full_scalar (by standardize; exact zpow_ne_zero _ (by exact_mod_cast p.2.ne_zero))
 
 /-- Unwind swatch at the chosen prime. -/
-def untwist (z : Station) (i : ℕˢ) (M : Swatch) := M.twist z.q (-i)
-
-@[legal] theorem legal_untwist (z : Station) : Legal z.untwist := by unfold untwist; legal
+@[legal_def 1] def untwist (z : Station) (i : ℕˢ) (M : Swatch) := M.twist z.q (-i)
 
 theorem untwist_at (z : Station) (i M p) :
     z.untwist i M p = z.unwind p i (M p) := rfl
@@ -71,10 +69,8 @@ theorem Worn.untwist {M} (hm : z.Worn M) (hi : z.Seat i) :
     z.Worn (z.untwist i M) := hm.twist _ hi.neg
 
 /-- Transform of evaluation. -/
-def perron (z : Station) (s : Slot) (x : ℝˢ) (i : ℕˢ) : z.V x ⟶ₕ z.X s :=
+@[legal_def 1] def perron (z : Station) (s : Slot) (x : ℝˢ) (i : ℕˢ) : z.V x ⟶ₕ z.X s :=
   (z.ver s (z.powMat z.q (-i))).comp (z.ev s x)
-
-@[legal] theorem legal_perron (z : Station) : Legal z.perron := by unfold perron; legal
 
 theorem index_untwist {M} (hs : z.Live s) (hi : z.Seat i) (hm : z.Worn M) :
     z.index s (z.untwist i M) = z.index s M + z.G.res (z.fare z.q i * s.nu) := by

@@ -34,12 +34,8 @@ open HX.Obj.Iso
 
 section
 
-def cold (s : Slot) (u : Swarm z) : (z.main.X s).Aut :=
+@[legal_def 2] def cold (s : Slot) (u : Swarm z) : (z.main.X s).Aut :=
   z.main.pilot s (T.branch u)
-
-@[legal] theorem legal_cold : Legal T.cold := by
-  unfold cold
-  legal
 
 variable {s : Slot}
 

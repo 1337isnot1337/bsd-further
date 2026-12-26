@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.Metric
 public import OAI.NumberTheory.RankCircuits.NSA.RAvg
@@ -12,9 +13,8 @@ namespace HX.Obj.Flag
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 /-- Integrated excess square beyond r (sum of both signs). -/
-def excess (X Y : V.Flag) (r : G.R) : G.R :=
+@[legal_def 3] def excess (X Y : V.Flag) (r : G.R) : G.R :=
   X.tail Y (-r) ^ 2 + Y.tail X (-r) ^ 2
-@[legal] theorem legal_excess : Legal (@excess G κ C) := by unfold excess; legal
 
 end HX.Obj.Flag
 

@@ -17,10 +17,8 @@ local notation "push" => Hom.Surjective.push (f:=φ) (z.vl_surjective H p e)
 
 variable (A B : (z.Y H p .canon).Flag)
 
-def ribbon (x : ℝˢ) : z.G.R :=
+@[legal_def 8] def ribbon (x : ℝˢ) : z.G.R :=
   (h.circle x).energy (push A) (push B)
-
-@[legal] theorem legal_ribbon : Legal (h.ribbon A B) := by unfold ribbon; legal
 
 lemma jump :
     h.ribbon A B H.b - h.ribbon A B H.a = (push A).chordSq (push B) := by

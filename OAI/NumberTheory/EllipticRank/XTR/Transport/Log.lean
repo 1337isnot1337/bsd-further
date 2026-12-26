@@ -9,8 +9,7 @@ namespace OAI.NumberTheory.RankCircuits.XTR.Vertical
 open NSA Growth HX HX.Obj
 variable {G H D : Scale} {κ : HX.Sig G} {C : HX G κ} {κ₂ : HX.Sig H} {E : HX H κ₂}
 
-def logF (x : ℝˢ) := hlog (1 + max x 0)
-@[legal] theorem legal_logF : Legal logF := by unfold logF; legal
+@[legal_def 0] def logF (x : ℝˢ) := hlog (1 + max x 0)
 
 theorem logF_bounds (x) : 0 ≤ logF x ∧ logF x ≤ max x 0 := by
   unfold logF

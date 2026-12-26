@@ -61,9 +61,7 @@ namespace Plates
 variable (z : Plates true)
 
 /-- Lens binding. -/
-def glaze (U s t p) := (z.lo s t p).image (z.knot U s p .canon)
-
-@[legal] theorem legal_glaze : Legal z.glaze := by unfold glaze; legal
+@[legal_def 1] def glaze (U s t p) := (z.lo s t p).image (z.knot U s p .canon)
 
 theorem glaze_mono {U V} (i : U ≤ V) (s t p) :
     z.glaze U s t p ≤ z.glaze V s t p :=

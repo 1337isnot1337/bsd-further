@@ -39,8 +39,7 @@ variable {U R : NSA.Obj.{0}}
 @[internal] def column (i : U) (x : Tape U R) : Packet R := ★(fun r => x r i)
 
 /-- Column permutation. -/
-def ren (p : HPerm U) : HPerm (Tape U R) := align (sew p)
-@[legal] theorem legal_ren : Legal (@ren) := by unfold ren; legal
+@[legal_def 0] def ren (p : HPerm U) : HPerm (Tape U R) := align (sew p)
 
 theorem ren_mul (p q : HPerm U) :
     ren (p*q) = ren (R:=R) p * ren q := by

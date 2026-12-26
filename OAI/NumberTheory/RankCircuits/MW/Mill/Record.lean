@@ -24,9 +24,8 @@ set_option linter.unusedSectionVars false
 variable (z : Mill B X)
 
 /-- Contribution per ordered pair to half the quadratic, using a schedule. -/
-def pairPart (i k : z.I) :=
+@[legal_def 6] def pairPart (i k : z.I) :=
   z.pastCharge i k * B.kol (z.refCut k) (z.refCut i)
-@[legal] theorem legal_pairPart : Legal z.pairPart := by unfold pairPart; legal
 
 /-- Record interaction minus cost. -/
 def chi :=

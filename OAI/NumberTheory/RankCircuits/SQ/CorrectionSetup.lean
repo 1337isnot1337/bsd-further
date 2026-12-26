@@ -37,10 +37,8 @@ def corr : Correction z.roof where
   nn := by rtrop
   le_one := by rtrop
 
-def dial (d : k.corr.samples) : k.corr.Idx ⟶ᵢ z.k.K :=
+@[legal_def 2] def dial (d : k.corr.samples) : k.corr.Idx ⟶ᵢ z.k.K :=
   k.reg.lift (k.reg.panel.paint (Panel.steps z.G) d)
-
-@[legal] theorem legal_dial : Legal k.dial := by unfold dial; legal
 
 theorem dial_whole (d : k.corr.samples) (i : k.corr.Idx) : NF.Whole (k.dial d i) :=
   k.reg.whole _ i

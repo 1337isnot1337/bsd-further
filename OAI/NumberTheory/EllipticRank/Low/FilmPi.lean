@@ -18,12 +18,10 @@ open Obj Cable
 
 namespace Film
 
-def showFrames (Z : h.J → h.B.Zone (core a)) (l : Legal Z)
+@[legal_def 2] def showFrames (Z : h.J → h.B.Zone (core a)) (l : Legal Z)
     (lo : ∀ j, h.d.get a j ≤ Z j) (hi : ∀ j, Z j ≤ h.n.get a j) :
     Film h a :=
   ⟨fun j => ⟨Z j,lo j,hi j⟩,by legal⟩
-
-@[legal] theorem legal_showFrames : Legal (@showFrames r h) := by unfold showFrames; legal
 
 variable {I : NSA.Obj.{0}} [r.L.Small I] {A : I → r.sig.Wire}
 

@@ -85,14 +85,12 @@ variable [G.Small I] [G.Small J] {X : C.Obj}
 
 end
 
-def powProd (X : C.Obj) (I J : NSA.Obj.{0}) [G.Small I] [G.Small J] :
+@[legal_def 3] def powProd (X : C.Obj) (I J : NSA.Obj.{0}) [G.Small I] [G.Small J] :
     X.pow (I ×ᵢ J) ≃ₕ (X.pow J).pow I where
   hom := Hom.pi fun i => Hom.pi fun j => Hom.eval _ (ipair i j)
   bijective := Hom.bijective_of_inverse
     (Hom.pi fun z => (Hom.eval (fun _ : J => X) (isnd z)).comp (Hom.eval (fun _ : I => X.pow J) (ifst z)))
     (by intro; ext; simp (disch := licit)) (by intro; ext; simp (disch := licit))
-
-@[legal] theorem legal_powProd : Legal (@powProd G kx C) := by unfold powProd; legal
 
 section
 variable [G.Small I] [G.Small J] {X : C.Obj}
@@ -108,15 +106,13 @@ variable [G.Small I] [G.Small J] {X : C.Obj}
 
 end
 
-def prodPow (X Y : C.Obj) (I : NSA.Obj.{0}) [G.Small I] :
+@[legal_def 3] def prodPow (X Y : C.Obj) (I : NSA.Obj.{0}) [G.Small I] :
     (X ×ₕ Y).pow I ≃ₕ X.pow I ×ₕ Y.pow I where
   hom := ((Hom.fst X Y).pow I).pair ((Hom.snd X Y).pow I)
   bijective := Hom.bijective_of_inverse
     (Hom.pi fun i => (Hom.eval (fun _ => X) i).prod (Hom.eval (fun _ => Y) i))
     (by intro; apply El.pi_ext; simp (disch := licit))
     (by intro; apply El.ext <;> apply El.pi_ext <;> simp (disch := licit))
-
-@[legal] theorem legal_prodPow : Legal (@prodPow G kx C) := by unfold prodPow; legal
 
 section
 variable [G.Small I] {X Y : C.Obj}
@@ -135,14 +131,12 @@ variable [G.Small I] {X Y : C.Obj}
 
 end
 
-def repow (X : C.Obj) {I J : NSA.Obj.{0}} [G.Small I] [G.Small J] (e : HEquiv I J) :
+@[legal_def 3] def repow (X : C.Obj) {I J : NSA.Obj.{0}} [G.Small I] [G.Small J] (e : HEquiv I J) :
     X.pow I ≃ₕ X.pow J where
   hom := Hom.pi fun j => Hom.eval _ (hsymm e j)
   bijective := Hom.bijective_of_inverse (Hom.pi fun i => Hom.eval _ (e i))
     (by intro; ext; simp (disch := licit))
     (by intro; ext; simp (disch := licit))
-
-@[legal] theorem legal_repow : Legal (@repow G kx C) := by unfold repow; legal
 
 section
 variable [G.Small I] [G.Small J] {X : C.Obj}
@@ -155,11 +149,9 @@ end
 @[internal] def turn (I J : NSA.Obj.{0}) : HEquiv (I ×ᵢ J) (J ×ᵢ I) :=
   ★(Equiv.prodComm I J)
 
-def powSwap (X : C.Obj) (I J : NSA.Obj.{0}) [G.Small I] [G.Small J] :
+@[legal_def 3] def powSwap (X : C.Obj) (I J : NSA.Obj.{0}) [G.Small I] [G.Small J] :
     (X.pow I).pow J ≃ₕ (X.pow J).pow I :=
   (X.powProd J I).symm.trans <| (X.repow (turn J I)).trans <| X.powProd I J
-
-@[legal] theorem legal_powSwap : Legal (@powSwap G kx C) := by unfold powSwap; legal
 
 section
 variable [G.Small I] [G.Small J] {X : C.Obj}

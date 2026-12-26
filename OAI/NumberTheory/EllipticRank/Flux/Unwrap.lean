@@ -34,12 +34,12 @@ def sill : b.roof.obj.Sub := b.roof.inc.preimage b.s.envelope
 abbrev tray : m.C.Obj := b.sill.quo
 
 /-- Presentation of powered tray as subquotient of two powered stocks. -/
-def boxIncl (I : NSA.Obj.{0}) [z.G.Small I] :
+@[legal_def 6] def boxIncl (I : NSA.Obj.{0}) [z.G.Small I] :
     b.roof.obj.pow I ⟶ₕ (p.V.pow I ×ₕ p.V.pow I) :=
   (p.V.prodPow p.V I).hom.comp (b.roof.inc.pow I)
 
 /-- Presentation of powered tray as subquotient of two powered stocks. -/
-def boxProj (I : NSA.Obj.{0}) [z.G.Small I] : b.roof.obj.pow I ⟶ₕ b.tray.pow I :=
+@[legal_def 6] def boxProj (I : NSA.Obj.{0}) [z.G.Small I] : b.roof.obj.pow I ⟶ₕ b.tray.pow I :=
   b.sill.proj.pow I
 
 /-- Lift cut through subquotient presentation. -/
@@ -50,9 +50,6 @@ def close := Viewlift.down (b.boxIncl I) (b.boxProj I)
 def release (U : (b.tray.pow I).Sub) := Sector.openAt (b.reveal U)
 /-- Wrap in-band pair as cut. -/
 def wrap (x : (p.V.pow I).Sector) := b.close x.envelope
-
-@[legal] theorem legal_boxIncl : Legal b.boxIncl := by unfold boxIncl; legal
-@[legal] theorem legal_boxProj : Legal b.boxProj := by unfold boxProj; legal
 
 @[legal] theorem legal_reveal : Legal (fun (I : NSA.Obj.{0}) [z.G.Small I] => b.reveal (I := I)) := by
   unfold reveal; legal

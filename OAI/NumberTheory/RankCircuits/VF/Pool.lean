@@ -16,10 +16,8 @@ section
 variable (z : Archive)
 
 /-- Pool view at Tunnel precision. -/
-abbrev Pool (s : Slot) : z.main.H.View gS :=
+@[legal_def 1] abbrev Pool (s : Slot) : z.main.H.View gS :=
   (z.main.pool s hiSlot).volView gS (by trop)
-
-@[legal] theorem legal_Pool : Legal z.Pool := by unfold Pool; legal
 
 end
 

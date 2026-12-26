@@ -74,10 +74,8 @@ theorem Peak.anchor {d : Menu p} {t u : z.G.R} {x y : p.V.Sector}
       (r.image f).totalLeak_triangle y r]
 
 /-- Source reward adjusted so a drop certifies throughput (`select`). -/
-def credit (t : z.G.R) (x : p.V.Sector) :=
+@[legal_def 5] def credit (t : z.G.R) (x : p.V.Sector) :=
   d.left t p.base x.lo + 2*t*p.V.dim - x.mass/8
-
-@[legal] theorem legal_credit : Legal d.credit := by unfold credit; legal
 
 theorem credit_zero : d.credit 0 ⊤ = 3/4*p.V.dim := by
   simp only [credit,Sector.lo_top,Sector.mass_top]

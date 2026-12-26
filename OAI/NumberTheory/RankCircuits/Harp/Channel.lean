@@ -71,12 +71,10 @@ open Classical
 variable {s : Rod z.E} {q b : ℝˢ}
 
 /-- One octave's contribution. -/
-def channel (s : Rod z.E) (q b : ℝˢ) (i : Rung z.E) : Loss z.Z :=
+@[legal_def 2] def channel (s : Rod z.E) (q b : ℝˢ) (i : Rung z.E) : Loss z.Z :=
   if EmitAt z.E q b (hval i)
   then z.duet (up s (hval i)) (octaveTotal z.E q b)
   else 0
-
-@[legal] theorem legal_channel : Legal z.channel := by unfold channel; legal
 
 theorem mute_channel (s q b i) : Loss.Mute z.sounds (z.channel s q b i) := by
   unfold channel; split
