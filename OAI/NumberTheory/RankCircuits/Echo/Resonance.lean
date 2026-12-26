@@ -16,7 +16,7 @@ open scoped Square.CastFees HX.Sizes
 
 variable {z : Station} {k : Setup z}
 
-open Prism Eng Filter
+open Prism Eng
 
 /-- A coherent center Y, given by slots. No legality needed. -/
 structure Backdrop (k : Setup z) (m : Scale) (Y : k.space.Flag)
@@ -56,17 +56,5 @@ structure Flash (k : Setup z) (m : Scale) (p : HPrime) (ε ξ η : ℝˢ)
   stable (i a) : z.Stable (Q.s i) k.f ((L i).cut a)
   nudge (i) : (L i).Nudged (y (Q.s i)) (Q.d i)
   demo (i) : Demonstrated p m (side Q y L (i,true)) (side Q y L (i,false)) ε ξ η
-
-
-/-- Echo seam. -/
-class Resonance : Prop where
-  echo {z : Station} {k : Setup z} {I : Type} [Fintype I]
-    {m : Scale} {p : HPrime} {ε ξ η lam : ℝˢ}
-    {Q : Board z (I × Bool)} {y : ∀ s, (z.X s).Flag} {L : Q.Flags}
-    {X Y : k.space.Flag}
-    (fl : k.Flash m p ε ξ η Q y L) (center : k.Backdrop m Y y)
-    (prox : k.LitFrom m ε lam X Y) :
-    Q.Ideal ε (fun i => y (Q.s i)) L ∧
-    ∀ᶠ b in Swell, Q.Echo k m ε lam b (4*η) X Y (fun i => y (Q.s i)) L
 
 end OAI.NumberTheory.RankCircuits.SQ.Setup

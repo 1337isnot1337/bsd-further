@@ -22,7 +22,7 @@ variable {F : Cab z} {G : Gear z.rankR} {K : ℝ}
 
 variable {ε ξ : ℝˢ} (M : Compass F ξ ε)
 
-variable [Engine] [Setup.Resonance]
+variable [Engine]
 
 theorem Clutch.budget (c : F.Clutch G ε K)
     (u : Por.Span F ξ ε) :
