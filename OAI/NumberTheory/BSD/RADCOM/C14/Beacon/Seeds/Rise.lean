@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Base
 
@@ -60,7 +61,7 @@ private def bigEq (a : Fin 4 → U) (j : Fin 4 × U ≃ V) : Aux q × U ≃ Digi
 
 private lemma binary_four : Binary (Fin 4) := ⟨2, by simp⟩
 
-variable [BackAPI] [Coh.Book.Enc.Laws K] [Fintype U] [Fintype V]
+variable [BackAPI] [Coh.Book.Enc.Laws K]
 
 private def contrast (e : K.Enc (Aux q × U)) (t : G) (g : Fin 4 → G) : ℝ :=
   (s.image e (wave l (z q) g)).d₁ (s.image e (kicked l t g))
@@ -74,7 +75,6 @@ private lemma contrast_small (hn : n ∣ D) (hH : H q ∣ n)
     funext x
     simp [smallEq,kicked,wave_z,Polar.site]
 
-omit [Fintype U] in
 private lemma contrast_big (hn : 2*n ∣ D) (hH : H q ∣ 2*n)
     (j : Fin 4 × U ≃ V) (rep : Fin 4 → G)
     (hj : ∀ i u, l'.val (j (i,u)) = l.val u + rep i)
@@ -85,6 +85,8 @@ private lemma contrast_big (hn : 2*n ∣ D) (hH : H q ∣ 2*n)
   all_goals
     funext x
     simp [bigEq,kicked,wave_z,Polar.site,hj,add_assoc]
+
+variable [Fintype U] [Fintype V]
 
 private lemma step [NeZero n] (hn' : 2*n ∣ D) (hH : H q ∣ n)
     (v : σ) {J w} (motion : p.Motion J w 4)

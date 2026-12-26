@@ -20,8 +20,9 @@ abbrev Reg.make (α : Type) [Nonempty α] [Finite α] : Reg .single :=
   @Reg.of α (anyGroup α) _
 
 lemma _root_.OAI.NumberTheory.HeckeWeil.Information.Uniform.coords {f : A () → B ()} (hf : Uniform f) :
-    ∃ C, ∃ g : Gate A (B ×ₑ C), ∀ a, (g () a).1 = f a :=
-  ⟨Reg.make (Slack _ _), fun _ => hf.chart, fun _ => rfl⟩
+    ∃ C, ∃ g : Gate A (B ×ₑ C), ∀ a, (g () a).1 = f a := by
+  have : Nonempty {a // f a = f 0} := ⟨⟨0, rfl⟩⟩
+  exact ⟨Reg.make {a // f a = f 0}, fun _ => hf.chart (f 0), fun _ => rfl⟩
 
 /-- Tag a reading: anchor 1 in the read coordinate (totalized; needs Uniform). -/
 def tag (G : Geo .single) (A : Reg .single) (f : A () → α) : G A :=
