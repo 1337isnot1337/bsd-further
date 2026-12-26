@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.EllipticRank.Housing.MCash
 public import OAI.NumberTheory.ShaFiniteness.Base
 public import Mathlib.Order.Interval.Basic
 public import Mathlib.Tactic.LinearCombination
@@ -149,11 +150,12 @@ def δ : ℝ := 1 / p.P^1000
 lemma ρ_add_θ : ρ p + θ p = 1 := sub_add_cancel _ _
 lemma θ_pos : 0 < θ p := one_div_pos.mpr (pow_pos p.P_pos _)
 
+/-- One spare power of `P` pays for all numerical coefficients in thermal packing.
+We pass this bound to `mcash` along with the variable estimates at each scale. -/
+lemma thermal_size : 2 ^ 20 ≤ p.P := p.two_pow_le_P (by norm_num)
+
 lemma ρ_half : 1/2 < ρ p := by
-  -- `θ = 1 / P ^ 80 ≤ 1 / 4`, since `4 / P ^ 80 ≤ 1`.
-  have h := p.div_P_pow_le (c := 4) (a := 0) (b := 80) (by norm_num) (by norm_num)
-  have : θ p ≤ 1 / 4 := by unfold θ; linear_combination (1 / 4 : ℝ) * h
-  unfold ρ; linarith
+  mcash only [thermal_size p] unfold [ρ, θ]
 
 lemma ρ_pos : 0 < ρ p := lt_trans (by norm_num) (ρ_half p)
 
@@ -177,9 +179,7 @@ lemma M_pos : 0 < M p := pow_pos p.P_pos _
 lemma δ_pos : 0 < δ p := one_div_pos.mpr (pow_pos p.P_pos _)
 
 lemma δ_le_quarter : δ p ≤ 1 / 4 := by
-  -- `4 / P ^ 1000 ≤ 1`.
-  have h := p.div_P_pow_le (c := 4) (a := 0) (b := 1000) (by norm_num) (by norm_num)
-  unfold δ; linear_combination (1 / 4 : ℝ) * h
+  mcash only [thermal_size p] unfold [δ]
 
 end
 
