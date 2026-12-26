@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.PreRaw.Live
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Clamped
+import OAI.NumberTheory.BSD.RADCOM.Pressure.ClampedFamily
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Sliced
 
 /-!
@@ -36,21 +36,6 @@ private theorem fiber
     : Continuous (f x) :=
   h.comp ((continuous_const (y := x)).prodMk continuous_id)
 
-private theorem squeeze
-    {X : Type*} [TopologicalSpace X]
-    {f : X → ℝ} {l r : ℝ → X → ℝ}
-    (left : ∀ s, l s ≤ f) (right : ∀ s, f ≤ r s) (cl : ∀ s ≥ 0, Continuous (l s))
-    (cr : ∀ s ≥ 0, Continuous (r s)) (tl : ∀ x, Tendsto (fun s => l s x) atTop (𝓝 (f x)))
-    (tr : ∀ x, Tendsto (fun s => r s x) atTop (𝓝 (f x)))
-    : Continuous f := by
-  refine continuous_iff_continuousAt.mpr (fun x => tendsto_order.2 ⟨fun a ha => ?_, fun a ha => ?_⟩)
-  · obtain ⟨s, h, p⟩ := (((tl x).eventually (lt_mem_nhds ha)).and (eventually_ge_atTop 0)).exists
-    filter_upwards [((cl s p).tendsto x).eventually (lt_mem_nhds h)] with y hy
-    exact lt_of_lt_of_le hy (left s y)
-  · obtain ⟨s, h, p⟩ := (((tr x).eventually (gt_mem_nhds ha)).and (eventually_ge_atTop 0)).exists
-    filter_upwards [((cr s p).tendsto x).eventually (gt_mem_nhds h)] with y hy
-    exact lt_of_le_of_lt (right s y) hy
-
 section Principle
 variable {G : Sheet} [G.Ab] [G.Length] {s : G.Slice}
 variable {v : G.Cut → Prop} (a : v s.lo) (b : v s.hi)
@@ -68,31 +53,13 @@ private theorem cont_P
     : Continuous (fun x => (d x).P p t) := by
   simp_rw [fun x => (h x).P_pull (g x).closedLaw.toFeasible p t]
   refine Continuous.sub ?_ (l.sub continuous_const)
-  let q := p.map s.pull
   have n := hp.map s.pull
-  let A w x := (D x).clamped q t s.lo s.hi w
-  let B u w x := (D x).clamped q t u u w - (D x).pObj q t u
-  have cc {w} (hw : 0 ≤ w) {u z} (hu : v u) (hz : v z)
-      : Continuous (fun x => (D x).clamped q t u z w) :=
-    (cont ((n.push hw u).push hw z) ((hv.push hu _).push hz _) _).sub continuous_const
-  have bc {w} (hw : 0 ≤ w) {u} (hu : v u) (k : Continuous (fun x => (D x).deg u))
-      : Continuous (B u w) :=
-    (cc hw hu hu).sub (by unfold Deg.pObj; fun_prop)
-  have ta x := (g x).tendsto_clamped (h x).lo (h x).hi s.lo_le_hi n t
-  have tb x {u} (hu : (D x).Reg u) : Tendsto (fun w => B u w x) atTop (𝓝 0) := by
-    simpa [q] using ((g x).relativeLaw.tendsto_clamped_diag hu n t).sub_const ((D x).pObj q t u)
-  refine squeeze
-    (l := fun w x => A w x - B s.hi w x - B s.lo w x)
-    (r := A) ?_
-    (fun w x => (g x).closedLaw.restrict_le_clamped ⟨_, (h x).lo, le_rfl, s.lo_le_hi⟩ q t w)
-    (fun _ hw => ((cc hw a b).sub (bc hw b r)).sub (bc hw a l))
-    (fun _ hw => cc hw a b)
-    ?_ ta
-  · intro w x
-    exact sub_le_iff_le_add.mpr (sub_le_iff_le_add.mpr ((g x).closedLaw.clamped_bound n (h x).lo
-      (h x).hi s.lo_le_hi t w))
-  · intro x
-    simpa using ((ta x).sub (tb x (h x).hi)).sub (tb x (h x).lo)
+  exact Deg.continuous_restricted_P (t := fun _ => t) (fun x => (g x).relativeLaw) n
+    s.lo_le_hi a b (fun x => ⟨(h x).lo, (h x).hi⟩)
+    ((l.add continuous_const).sub continuous_const)
+    ((r.add continuous_const).sub continuous_const)
+    (fun _ hw _ _ hu hz => (cont ((n.push hw _).push hw _)
+      ((hv.push hu _).push hz _) _).sub continuous_const)
 
 private theorem scale_slice
     (hv : Targets v (p.map s.pull))
@@ -105,18 +72,9 @@ private theorem scale_slice
     : d'.P (p.scale c) (c * t) = c * d.P p t := by
   let q := p.map s.pull
   have n : q.Nonneg := hp.map _
-  have k
-      : (D'.restrict (· ∈ Icc s.lo s.hi)).P (q.scale c) (c * t)
-        = c * (D.restrict (· ∈ Icc s.lo s.hi)).P q t := by
-    have t₁ := (g.tendsto_clamped h.lo h.hi s.lo_le_hi n t).const_mul c
-    have t₂ :=
-      (g'.tendsto_clamped h'.lo h'.hi s.lo_le_hi (n.scale hc.le) (c * t)).comp
-        (tendsto_id.const_mul_atTop hc)
-    refine tendsto_nhds_unique_of_eventuallyEq t₂ t₁ ?_
-    filter_upwards [eventually_ge_atTop 0] with w hw
-    simp only [Function.comp_apply, Deg.clamped, id_eq, ← Pens.scale_push, ← mul_add]
-    rw [eq ((n.push hw _).push hw _) ((hv.push a _).push b _)]
-    ring
+  have k := Deg.scale_restricted_P g.relativeLaw g'.relativeLaw n s.lo_le_hi
+    h.lo h.hi h'.lo h'.hi hc t
+    (fun _ hw => eq ((n.push hw _).push hw _) ((hv.push a _).push b _) _)
   rw [h'.P_pull g'.closedLaw.toFeasible, h.P_pull g.closedLaw.toFeasible, ← Pens.scale_map, k,
     Deg.score, Deg.score, l]
   dsimp only [q]
