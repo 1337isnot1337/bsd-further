@@ -37,16 +37,21 @@ def op : Matrix I I R →+ R where
 
 lemma op_apply (A : Matrix I I R) : m.op A = ∑ i, ∑ j, A i j * m.e i j := rfl
 
-lemma e_mul_op (A : Matrix I I R) (hc : ∀ i j k l, Commute (m.e i j) (A k l)) (i j : I) :
+/-- If the entries of `A` commute with `e i j`, left multiplication by this unit
+selects row `j` of `A` and places it in row `i`. -/
+lemma e_mul_op (A : Matrix I I R) (i j : I) (hc : ∀ k l, Commute (m.e i j) (A k l)) :
     m.e i j * m.op A = ∑ k, A j k * m.e i k := by
-  classical
-  rw [op_apply, Finset.sum_comm]
-  simp [Finset.mul_sum, fun k l => (hc i j k l).left_comm, m.mul, mul_ite]
+  simp only [op_apply, Finset.mul_sum, fun k l => (hc k l).left_comm]
+  rw [Fintype.sum_eq_single j]
+  · simp only [m.mul_same]
+  · intro k h
+    simp [fun l => m.mul_ne i j k l h.symm]
 
 lemma op_mul (A B : Matrix I I R) (hc : ∀ i j k l, Commute (m.e i j) (B k l)) :
     m.op (A * B) = m.op A * m.op B := by
   rw [m.op_apply (A * B), m.op_apply A]
-  simp only [Finset.sum_mul, Matrix.mul_apply, mul_assoc, m.e_mul_op B hc, Finset.mul_sum]
+  simp only [Finset.sum_mul, Matrix.mul_apply, mul_assoc,
+    fun i j => m.e_mul_op B i j (hc i j), Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
 
 variable [DecidableEq I]
@@ -89,6 +94,6 @@ lemma act_diagonal (f : I → S) :
 
 lemma e_mul_act (A : Matrix I I S) (i j : I) :
     m.e i j * m.act B hc A = ∑ k, B (A j k) * m.e i k :=
-  m.e_mul_op (A.map B) (fun _ _ _ _ => hc ..) i j
+  m.e_mul_op (A.map B) i j (fun _ _ => hc i j _)
 
 end OAI.NumberTheory.BSD.RADCOM.MatrixUnits
