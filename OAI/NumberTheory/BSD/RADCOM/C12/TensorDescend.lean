@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.RatMul
 import OAI.NumberTheory.BSD.RADCOM.C12.GraphMul
 
@@ -16,7 +17,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet Arr Ob
 
-variable [TensorPressureTheory] (W : Coh) [W.Strict] [W.Metric] [W.TiltCompat]
+variable (W : Coh) [W.Strict] [W.Metric] [W.TiltCompat]
   {A B C : W.C.Ob} {f : W.G.Arr}
 
 theorem rational_mul_id_iff (a : W.Bundle A) (b : W.Bundle B) (c : W.Bundle C)

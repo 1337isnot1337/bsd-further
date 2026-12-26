@@ -33,7 +33,7 @@ set_option linter.unusedSectionVars false
 
 variable [EvalTheory] [ST.UpgradeService]
   [KernelTheory] [PrSlotTheory] [InputThm]
-  [C08.PhasePriceTheory] [TensorPressureTheory]
+  [C08.PhasePriceTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]

@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Guarding.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Main
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.MomentPf
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Split
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Horizontal
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Vert.Step
@@ -33,7 +32,7 @@ private theorem validCenter
 
 theorem stage
     [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [PadTheory.{1}]
-    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts] [TensorPressureTheory]
+    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts]
     : Stage where
   realize
       {_}

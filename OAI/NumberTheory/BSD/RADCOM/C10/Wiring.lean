@@ -47,7 +47,6 @@ private theorem record
   ⟩
 
 public theorem spine
-    [TensorPressureTheory]
     [Coh.Limit.Theory.{0}]
     [Coh.Limit.FlattenTheory.{0, 0, 0}]
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]

@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHBasic
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09.SoftHard
@@ -14,7 +15,6 @@ open scoped Classical
 variable {W : Coh} [W.Core] {A B : W.C.Ob} {X Y Z : W.G.Cut}
 variable {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
 
-variable [TensorPressureTheory]
 open MeasureTheory
 
 /-- Tensor upper bound from the pressure formula. -/
@@ -82,7 +82,7 @@ lemma pre_bound (hy : Y ≤ topCut B) (t : ℝ) (hz : W.Reg (B * A) Z)
     s.bundle_mul.law.pObj_bot, hpre, s.cell.reg.r_pre, zero_mul, add_zero, sub_zero] at h
   exact (h hl).trans (mul_le_of_le_one_left ((goodBook s.bundle Y).P_nonneg ..) s.len_J)
 
-omit [TensorPressureTheory] [Fintype ι] in
+omit [Fintype ι] in
 lemma Hpost : (W.D (W.post A J)).H 0 ≤ q * (l + l^2) := by
   have h := s.cell.bead.bundle
   have e := h.good.feasible.P_restrict_le (r := (J ≤ ·)) ⟨J, s.cell.reg, le_rfl⟩ .empty 0

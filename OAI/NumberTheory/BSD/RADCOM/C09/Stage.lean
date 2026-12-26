@@ -12,7 +12,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Pan
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.Service
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
@@ -63,7 +62,7 @@ public theorem stage
     [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.KernelTheory]
     [PhaseRF.PrSlotTheory] [SlotTheory]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
-    [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}] [TensorPressureTheory]
+    [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}]
     [C10.Room.Service]
     : Spine := by
   constructor

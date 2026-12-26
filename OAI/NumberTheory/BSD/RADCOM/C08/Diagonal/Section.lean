@@ -9,7 +9,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
@@ -18,7 +17,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.TensorLoss
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -47,8 +45,6 @@ end
 
 namespace C08
 open Sheet Ob Arr Profile OAI.NumberTheory.HeckeWeil.AR Filter Topology
-
-attribute [local instance] tensorPressureTheory
 
 section
 set_option linter.unusedSectionVars false

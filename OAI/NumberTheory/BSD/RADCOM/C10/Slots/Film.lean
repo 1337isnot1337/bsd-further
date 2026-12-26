@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Pixel
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Law
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Shine
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
@@ -63,8 +64,6 @@ theorem compare
   linear_combination hs
 
 end
-
-variable [TensorPressureTheory]
 
 theorem pay
     {D : Coh} [D.Strict] [D.Metric] [D.TiltCompat]
@@ -141,7 +140,7 @@ theorem checkpoint
     (Telescope.glow_v _ _) (hv _) q hq
 
 variable
-  [TensorPressureTheory] [D.Strict] [D.Metric] [D.TiltCompat] [Φ.Total] [Φ.LengthPreserving]
+  [D.Strict] [D.Metric] [D.TiltCompat] [Φ.Total] [Φ.LengthPreserving]
   [s.PPRank]
 
 /-- One replay ticket for every lit pixel at the same telescope. -/

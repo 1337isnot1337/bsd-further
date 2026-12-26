@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Comparison
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Net
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
@@ -16,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimal
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.FocusTr
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
 
 noncomputable section
@@ -24,8 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Filter Profile Topology Sheet C08 OAI.NumberTheory.HeckeWeil.AR
 universe u
 
-
-attribute [local instance] tensorPressureTheory
 
 section
 set_option linter.unusedSectionVars false

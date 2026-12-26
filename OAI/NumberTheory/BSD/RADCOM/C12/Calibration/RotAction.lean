@@ -67,7 +67,7 @@ theorem first
 
 open LineAction
 
-variable [TensorPressureTheory] (hc : c.Good s) (i : ∀ J, D.Integral c.N c.N (l.snd.proj J))
+variable (hc : c.Good s) (i : ∀ J, D.Integral c.N c.N (l.snd.proj J))
 include hc i
 
 theorem unary (ρ) : ∀ J, (c.F ρ).Acts (l.proj J) := by

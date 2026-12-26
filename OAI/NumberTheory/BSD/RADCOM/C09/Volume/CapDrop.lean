@@ -45,7 +45,7 @@ lemma Reg.out_drop (hx : W.Reg A x) (b : W.Bundle B) (z t) :
   exact (hx.out_integral b).cap_le z t
 
 section
-variable [W.TiltCompat] [TensorPressureTheory]
+variable [W.TiltCompat]
 
 /-- Project the layer on the left; on the right use y adjusted by the
 rectangle increment. -/
@@ -121,7 +121,7 @@ lemma Reg.cap_image_zero (hx : W.Reg A x) (hu : W.Reg A u) (hy : W.Clear A y)
   linarith only [a,b,e,mul_le_mul_of_nonneg_left
     (len_mono (le_inf vl (l.trans inf_le_right))) ht]
 
-variable [W.TiltCompat] [TensorPressureTheory]
+variable [W.TiltCompat]
 
 /-- In a two-rectangle sum, the rectangle with smaller left factor
 has zero capacity even after projecting by the clear right slot.

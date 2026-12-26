@@ -16,8 +16,6 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 namespace OAI.NumberTheory.BSD.RADCOM.Kernel.Input
 open Sheet OAI.NumberTheory.HeckeWeil.AR Kernel
 
-attribute [local instance] tensorPressureTheory
-
 variable {W : Coh} [W.Core] [W.Scaled] {G : QGroup}
   {R : Rotor W G} [R.Law]
   {T S : Kernel W G} {A B : W.C.Ob} {X Y U : W.G.Cut} {f : W.G.Arr}
