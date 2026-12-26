@@ -74,9 +74,8 @@ lemma small_lift (d : ℕ) (x : FinEmb K p → K)
       (∀ σ : Arch K, ‖σ y‖ ≤ exp (adelicCost K + d * log p.val)) ∧
       (∀ v : FinEmb K p, ‖v (y - x v)‖ ≤ (p.val : ℝ)⁻¹ ^ d) := by
   obtain ⟨y,arch,aim,away⟩ := approx_prime (p.val ^ d) (pow_ne_zero _ p.prop.ne_zero) x 0 hx
-  have nn (q : Nat.Primes) : ‖((p.val ^ d : ℕ) : Cp q)‖ ≤ 1 := by
-    rw [cp_norm_nat]
-    simpa using Padic.norm_int_le_one (p:=q.val) (p.val ^ d)
+  have nn (q : Nat.Primes) : ‖((p.val ^ d : ℕ) : Cp q)‖ ≤ 1 :=
+    natCast_mem (cpInt q) (p.val ^ d)
   refine ⟨y,integral_of_fin ?_,?_,fun v => ?_⟩
   · intro q v
     by_cases e : q = p
