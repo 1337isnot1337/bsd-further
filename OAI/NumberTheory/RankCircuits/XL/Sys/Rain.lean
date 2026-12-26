@@ -19,7 +19,7 @@ open scoped Topology
 open Analytic
 
 /-- Kummer capacity and local constraints give a Sea. -/
-theorem rain [Chebot] [Germs] [Sparks] : Sea := by
+theorem rain [Chebot] [Sparks] : Sea := by
   classical
   constructor
   intro p b

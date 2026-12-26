@@ -17,7 +17,7 @@ open Auto FieldChart
 open Nat (Primes)
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
-variable [Weighted] [Germs]
+variable [Weighted]
 
 theorem candles : Candles where
   toGlobe := globe

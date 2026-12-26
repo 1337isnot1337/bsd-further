@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sea
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Clapper
-public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 
 @[expose] public section
 noncomputable section
@@ -36,14 +36,14 @@ variable (b : Bay p)
 
 abbrev vapor : b.H →ₗ[ℤ_[p]] Sect (V p) := SymH.bridge p b.seed.trFr Loop
 
-variable [Chebot] [Germs] [Sparks]
+variable [Chebot] [Sparks]
 
 lemma vapor_bridge : SymH.IsBridge p b.seed.trFr Loop b.vapor :=
-  Germs.bridge b.diagnostic (Sparks.law p)
+  (Sparks.law p).bridge b.diagnostic
 
 lemma vapor_at {x : b.H} {N : ℕ} (hN : 3 ≤ N) (h : Fixed (Level.full N) x) (k : KA) :
     At N (b.vapor x (ig k)) :=
-  Sparks.stage hN (b.vapor_bridge.loops x _) (Germs.symbol_par ((x.fixed_val _).mpr h) k)
+  Sparks.stage hN (b.vapor_bridge.loops x _) (symbol_par ((x.fixed_val _).mpr h) k)
 
 lemma vapor_eq :
     ∃ s : Seawater p b.seed.trFr,

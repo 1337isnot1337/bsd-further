@@ -23,7 +23,7 @@ attribute [local instance] ink_continuousSMul
 namespace Bay
 
 variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H}
-variable [Chebot] [Width] [Sea]
+variable [Chebot] [Sea]
 
 lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     (m : x ∈ Wave.over (QL p) S) (n : x ≠ 0) (e : ∀ g, b.lap g x = α g • x) :
@@ -77,7 +77,7 @@ theorem flowing (b : Bay p) : Flow b where
 
 end Bay
 
-variable [Chebot] [Width] [Sea]
+variable [Chebot] [Sea]
 
 lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
     ∃ (b : Bay p) (W : b.packets) (y : b.sea),

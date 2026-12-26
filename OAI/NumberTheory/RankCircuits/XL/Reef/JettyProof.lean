@@ -22,7 +22,7 @@ private lemma puff (p : Nat.Primes) :
   exact ⟨b,Nat.cast_ne_zero.mpr h.pos.ne',fun x hx => by
     rw [Nat.cast_smul_eq_nsmul]; exact h.es x hx⟩
 
-theorem signal_of_transcendental [Geometry] [Ledge] [Germs] [Sparks] [Sys.Bell]
+theorem signal_of_transcendental [Geometry] [Ledge] [Sparks] [Sys.Bell]
     {E : WeierstrassCurve ℚ} [E.IsElliptic]
     (P : Pt (spread E Xcyc)) (hP : Transcendental ℚ P.x)
     {p : Nat.Primes} (hp : 2 < p.val) (W : GRep p) (hr : Realizes E W) (hi : W.Irred) :

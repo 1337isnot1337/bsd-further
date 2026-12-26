@@ -201,7 +201,7 @@ private lemma Rooted.prop_eq {n} (r : Rooted N n x F) (t : Rooted N n y G)
   rw [he,map_mul,shine_const,hy,mul_one] at hx
   rw [he,hx,map_one,one_mul]
 
-lemma Bottom.rigid [Germs] (hN : 3 ≤ N) (b : Bottom N k w x B)
+lemma Bottom.rigid (hN : 3 ≤ N) (b : Bottom N k w x B)
     (s : Shield N k w y) (c : Cover y B) (hy : shine y = 1)
     (e : far x = far y) : x = y := by
   obtain ⟨F,r⟩ := b.toShield.root

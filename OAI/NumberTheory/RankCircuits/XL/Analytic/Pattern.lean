@@ -2,12 +2,12 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Whirl
-public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 
 /-!
 # Exact characters at a fixed level
 
-Use Auto.Germs injectivity. The character is forced by the Kummer class,
+Use `Auto.par_ext`. The character is forced by the Kummer class,
 not just as a germ but on the entire principal congruence group. This
 has a descent consequence (`ReturnLaw`).
 
@@ -86,13 +86,11 @@ lemma Pattern.growth_at (h : Pattern N f F) (l : Low N k f) (hN : 3 ≤ N)
   obtain rfl := (loop.unique lv).mpr .rfl
   exact ⟨rep,r⟩
 
-variable [Germs]
-
 lemma Rooted.tight (r : Rooted N (p.val^k) x F)
     (rep : Rep (p.val^k) w x) (par : Par N f) (loop : Loop w f) :
     Low N k f ∧ Pattern N f F := by
   obtain ⟨g,pg,l,d⟩ := r.pattern
-  have e := Germs.par_ext p (NeZero.ne N) par pg
+  have e := par_ext (NeZero.ne N) par pg
     ((loop.unique (d.loop r rep)).mp rfl)
   exact ⟨fun γ hg => by rw [e γ hg,l γ hg],
     fun γ hg τ => by rw [e γ hg,d γ hg]⟩
@@ -122,7 +120,7 @@ lemma descent (p : Primes)
 
 end FieldChart
 
-theorem returnLaw [Weighted] [Germs] : ReturnLaw where
+theorem returnLaw [Weighted] : ReturnLaw where
   descent := by
     intro p k N hN z hz
     have : NeZero N := ⟨by omega⟩

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Mirror
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Injective
+import OAI.NumberTheory.RankCircuits.XL.Auto.Ihara
 
 @[expose] public section
 noncomputable section
@@ -40,7 +41,7 @@ private theorem onto
 
 namespace Columns
 
-variable [Width] (C : Columns p t) {U V : Level} (hu : TameLevel p U) (m : ℕ)
+variable (C : Columns p t) {U V : Level} (hu : TameLevel p U) (m : ℕ)
 
 def dual : Functional p t →ₗ[ℤ_[p]] SymH p t where
   toFun f := SymH.of _ (C.mirror_centered hu m f) (C.mirror_localized hu m f)
@@ -84,7 +85,6 @@ theorem dual_equation (r : Fork p q U V) (f g h)
     ← C.mirror_trR m r, ← C.mirror_trL m r, ← map_add, mirror_eq]
   rfl
 
-omit [Width] in
 theorem split_test (w : SymH p t × SymH p t →ₗ[ℤ_[p]] Divs p)
     : ∃ g h : Functional p t, ∀ x y, w (x, y) = g x + h y := by
   refine ⟨w.comp (LinearMap.inl ..), w.comp (LinearMap.inr ..), fun x y => ?_⟩
@@ -95,7 +95,6 @@ include C
 
 /-- Dualizing oldform injectivity. -/
 theorem pair_onto
-    [Ihara]
     (d : Diagnostic p t) (r : Fork p q U V)
     {x y : SymH p t} (hx : x ∈ layer U m) (hy : y ∈ layer U m)
     : ∃ z ∈ layer V m, both q z = (x, y) := by

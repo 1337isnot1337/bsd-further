@@ -97,13 +97,17 @@ lemma vanish (h : SLFixed q s) (d : Diagnostic p t) (l : Localized p t s) :
 
 end SLFixed
 
-theorem ihara : Ihara where
-  inject := by
-    intro p t d q s u l hs hu e
-    have h : SLFixed q s :=
-      SLFixed.of_pair hs (hu.neg) (by rw [smul_neg, eq_neg_iff_add_eq_zero]; exact e)
-    obtain rfl := h.vanish d l
-    rw [zero_add, smul_eq_iff_eq_inv_smul, smul_zero] at e
-    exact ⟨rfl, e⟩
+/-- No localized vectors are invariant under the determinant-one group at a place. -/
+theorem SymH.ihara {p : Primes} {t} (d : Diagnostic p t) (q : Primes)
+    {x y : SymH p t} (hx : Sph q x) (hy : Sph q y)
+    (e : x + Wq q 1 • y = 0) : x = 0 ∧ y = 0 := by
+  have e' : x.val + Wq q 1 • y.val = 0 := by
+    rw [← SymH.val_shift, ← map_add, e, map_zero]
+  have h : SLFixed q x.val :=
+    SLFixed.of_pair ((x.sph_val q).mpr hx) ((y.sph_val q).mpr hy).neg
+      (by rw [smul_neg, eq_neg_iff_add_eq_zero]; exact e')
+  have a := h.vanish d x.localized_val
+  rw [a, zero_add, smul_eq_iff_eq_inv_smul, smul_zero] at e'
+  exact ⟨SymH.val_injective (by simp [a]), SymH.val_injective (by simp [e'])⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

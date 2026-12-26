@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Gale
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Central
-public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
 
 @[expose] public section
@@ -23,14 +23,13 @@ variable
   [DistribMulAction GQ (Sect V)] [SMulCommClass GQ GA (Sect V)] [SMulCommClass GQ ℤ_[p] (Sect V)]
 
 theorem Braid.signal
-    [Germs]
     (b : Braid W (Sect V)) (hi : W.Irred) (dg : Diagnostic p W.trFr)
     {A : Classic.Atlas} (ha : A.Everywhere W)
     (hz : ∀ᶠ q in cofinite, Puff p (Sect V) q (Zq q)) (hr : ∀ z (v : V), QG.scalar z • v = v)
     {loop : V → (QG → Divs p) → Prop} (h : LoopLaw p loop)
     : Classic.Signal p W.trFr := by
   let f := SymH.bridge p W.trFr loop
-  have hf : SymH.IsBridge _ _ loop f := Germs.bridge dg h
+  have hf : SymH.IsBridge _ _ loop f := h.bridge dg
   have hs := b.sparks hi ha hz
   obtain ⟨B, hB⟩ := large_iff.mp hs
   obtain ⟨N, hN, hl⟩ := b.level
