@@ -7,12 +7,8 @@ public import OAI.NumberTheory.HeckeWeil.AR.ECall
 /-!
 # Extended distance geometry
 
-Proof of ExtendedAPI. See ECall for extended-distance estimates;
-we pass to components, then apply Area and AreaCat.
-
-We use local *concrete* instances on components, whereas the final API via
-`ExtendedAPI` uses choice (the desired compatibility results are made available
-as lemmas).
+Extended metric theory on an `ELat` and concrete `BT` geometry on finite-distance
+components `Part o`, using `ECall`, `Area`, and `AreaCat`.
 -/
 
 @[expose] public section
@@ -22,9 +18,29 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open MeasureTheory Set Filter
 open scoped Topology ENNReal
 
-namespace ELat.Raw
+namespace ELat
 
 variable {X : Type*} [ELat X]
+
+theorem eD_triangle (x y z : X) : eD x z ≤ eD x y + eD y z :=
+  Raw.triangle x y z
+
+@[simp]
+theorem eD_zero {x y : X} : eD x y = 0 ↔ x = y :=
+  Raw.zero_iff
+
+@[fun_prop]
+theorem continuous_eCall (x y : X) : Continuous (eCall x y) :=
+  Raw.eCall_cont x y
+
+/-- A comparison via both oriented calls (rescaling allowed). -/
+theorem eD_le_of_calls {x y z w : X} {c : ℝ}
+    (hc : 0 < c) (h₁ : ∀ s : ℝ, 0 < s → eCall x y (c * s) ≤ ENNReal.ofReal c * eCall z w s)
+    (h₂ : ∀ s : ℝ, 0 < s → eCall y x (c * s) ≤ ENNReal.ofReal c * eCall w z s) :
+    eD x y ≤ ENNReal.ofReal c * eD z w :=
+  Raw.compare hc h₁ h₂
+
+namespace Raw
 
 lemma compare' (x y z w : X)
     (h : ∀ s, 0 ≤ s → eCall x y s ≤ eCall z w s)
@@ -248,32 +264,45 @@ local instance [Full X] : CompleteSpace (Part o) := by
   rw [ENNReal.toReal_zero] at hh
   exact hh
 
-lemma geometry [Full X] (o : X) : ∃ _ : BT (Part o), PartSpec o :=
-  letI inst := (area o).bt
-  ⟨inst,
-    { le_iff_val := Iff.rfl
-      val_inf := fun _ _ => rfl
-      val_sup := fun _ _ => rfl
-      val_zero := rfl
-      val_shift := fun _ _ => rfl
-      rate := rfl
-      eGap_val := eg
-      eD_val := fun _ _ => rfl }⟩
+abbrev partBT [Full X] (o : X) : BT (Part o) := (area o).bt
 
-lemma theory (X : Type*) [ELat X] : Theory X where
-  eD_triangle := triangle
-  eD_zero := zero_iff
-  eD_inf_right_le := inf_le
-  eD_move := move_both
-  eD_move_self := move_self
-  continuous_eCall := eCall_cont
-  eD_le_of_calls := compare
-  full_of_full1 := full1
+end Raw
 
-end ELat.Raw
+theorem eD_inf_right_le (x y z : X) : eD (x ⊓ z) (y ⊓ z) ≤ eD x y :=
+  Raw.inf_le x y z
 
-theorem extendedAPI : ExtendedAPI where
-  theory := ELat.Raw.theory
-  geometry := ELat.Raw.geometry
+@[simp]
+theorem eD_move (x y : X) (s : ℝ) : eD (move x s) (move y s) = eD x y :=
+  Raw.move_both x y s
+
+theorem eD_move_self (x : X) (s : ℝ) :
+    eD (move x s) x = ENNReal.ofReal (Real.sqrt (mass X) * |s|) :=
+  Raw.move_self x s
+
+theorem full_of_full1 : Full1 X → Full X :=
+  Raw.full1
+
+namespace Part
+
+variable [Full X] {o : X}
+
+instance : BT (Part o) := Raw.partBT o
+
+lemma le_iff_val {x y : Part o} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
+@[simp] lemma val_inf (x y : Part o) : (x ⊓ y).val = x.val ⊓ y.val := rfl
+
+@[simp] lemma val_sup (x y : Part o) : (x ⊔ y).val = x.val ⊔ y.val := rfl
+
+@[simp] lemma val_zero : (0 : Part o).val = o := rfl
+
+@[simp] lemma val_shift (x : Part o) (s : ℝ) : (shift x s).val = move x.val s := rfl
+
+lemma eGap_val (x y : Part o) : eGap x.val y.val = ENNReal.ofReal (gap x y) := Raw.eg x y
+
+lemma eD_val (x y : Part o) : eD x.val y.val = edist x y := rfl
+
+end Part
+end ELat
 
 end OAI.NumberTheory.HeckeWeil.AR

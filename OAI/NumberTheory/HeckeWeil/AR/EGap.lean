@@ -7,7 +7,7 @@ public import OAI.NumberTheory.HeckeWeil.AR.Extended
 # Extended gaps and distance
 
 Elementary arithmetic on an `ELat`, like `Gap` and `Shift` for ordinary gaps.
-Also symmetry of distance and zero on the diagonal; next `ExtendedAPI`.
+Also symmetry of distance and zero on the diagonal; next `ECall`.
 -/
 
 @[expose] public section
