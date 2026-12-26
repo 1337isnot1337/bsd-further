@@ -159,7 +159,7 @@ lemma placement_add {I : Type} (L : Layout I X) (T : X → K) (f g : I → E) :
       scaleBot 2⁻¹ (H.book.val (L.map (f + g)) T) := by
     rw [show (2 : ℝ)⁻¹ • (f + g) = ((2 : ℝ)⁻¹ • ·) ∘ (f + g) from rfl, Layout.map_comp]
     exact H.hom _ _ (by norm_num)
-  rw [← smul_add, half, Price.mix, ← scaleBot_add, scaleBot_le_scaleBot (by norm_num)] at h
+  rw [← smul_add, half, Price.mix, ← scaleBot_add, scaleBot_le_scaleBot (by norm_num : (0 : ℝ) < 2⁻¹)] at h
   rwa [← WithBot.coe_le_coe, WithBot.coe_add, H.rules.coe_real _ hz,
     H.rules.coe_real _ hz, H.rules.coe_real _ hz]
 
