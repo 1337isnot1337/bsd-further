@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Rules
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Concert
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Match
 import OAI.NumberTheory.RankCircuits.XL.Classic.Mirror
 import OAI.NumberTheory.RankCircuits.XL.Classic.Notes
 
@@ -84,9 +85,7 @@ theorem strong : A.StrongAt N := by
 
 end Lead
 
-theorem concert [Sys.Euler] : Concert := by
-  constructor
-  intro A hA ha
+theorem strong_of_weak [Sys.Euler] {A : Atlas} (hA : A.Pervasive) (ha : A.WeakMod) : A.Strong := by
   obtain ⟨N, _, f, hf, ne⟩ := lead ha
   exact ⟨N, hf.strong ne hA⟩
 
