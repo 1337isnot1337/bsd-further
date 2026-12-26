@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Fresh
-public import Mathlib.Analysis.Convex.Continuous
 
 @[expose] public section
 

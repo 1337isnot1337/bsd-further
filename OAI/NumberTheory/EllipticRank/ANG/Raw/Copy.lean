@@ -3,10 +3,10 @@ module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Type
 public import OAI.NumberTheory.EllipticRank.ANG.Hull
-import Mathlib.Analysis.Convex.Continuous
+public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
+public import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.Cone.Dual
 import Mathlib.Topology.Algebra.Module.TopDualPairing
-public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
 
 @[expose] public section
 
@@ -101,8 +101,8 @@ lemma Hue.solo_le_rise (h : Hue a x k f) (p) :
     solo x a f p ≤ rise k p * rangeLog f :=
   ANG.solo_le_rise h.faces p
 
-/-- It suffices to check any family of walls cutting out the sector cone.
-The faces with zero cost form a closed cone, so we may test membership on its dual. -/
+/-- The simultaneous nonpositive half-spaces of the walls need only lie in the sector cone.
+Faces of zero cost form a closed cone, so we can test membership on its dual. -/
 lemma hue_walls (N : Set (Face ι))
     (exactly : ∀ p, (∀ r ∈ N, r p ≤ 0) → p ∈ k.cone)
     (ray : ∀ r ∈ N, solo x a f r = 0) :
