@@ -219,7 +219,7 @@ theorem Valid.over_sumAll (hf : f.Valid) (hg : g.Valid) {ι : Type*} [Finite ι]
     {x y : ι → C.Arr} (h : ∀ i, f.Over g (x i) (y i)) :
     f.Over g (f.base.sumAll g.base x) (f.gr.sumAll g.gr y) := by
   classical
-  letI := Fintype.ofFinite ι
+  let := Fintype.ofFinite ι
   rw [Ob.sumAll_eq, Ob.sumAll_eq]
   induction (Finset.univ : Finset ι) using Finset.induction_on with
   | empty =>
