@@ -102,39 +102,18 @@ namespace Over
 
 theorem pair (h : f.Over g x y) (h' : f.Over g' x' y')
     : f.Over (g ⊞ g') (x.pair x') (y.pair y') := by
-  have H :=
-    (h.tgt.bundle_pair h'.tgt).over_lift h.src
-      (x := fun b => cond b x' x)
-      (y := fun b => cond b y' y)
-      (by rintro (_ | _); exact h; exact h')
-  rw [Stack.pair_lift, Stack.pair_lift] at H
-  · exact H
-  · rintro (_ | _); exact h.gr; exact h'.gr
-  · rintro (_ | _); exact h.arr; exact h'.arr
+  rw [Arr.pair, Arr.pair, h.arr.tgt, h'.arr.tgt, h.gr.tgt, h'.gr.tgt]
+  exact ((h.tgt.over_inl h'.tgt).comp h).add ((h.tgt.over_inr h'.tgt).comp h')
 
 theorem copair (h : f.Over g x y) (h' : f'.Over g x' y')
     : (f ⊞ f').Over g (x.copair x') (y.copair y') := by
-  have H :=
-    (h.src.bundle_pair h'.src).over_desc h.tgt
-      (x := fun b => cond b x' x)
-      (y := fun b => cond b y' y)
-      (by rintro (_ | _); exact h; exact h')
-  rw [Stack.pair_desc, Stack.pair_desc] at H
-  · exact H
-  · rintro (_ | _); exact h.gr; exact h'.gr
-  · rintro (_ | _); exact h.arr; exact h'.arr
+  rw [Arr.copair, Arr.copair, h.arr.src, h'.arr.src, h.gr.src, h'.gr.src]
+  exact (h.comp (h.src.over_fst h'.src)).add (h'.comp (h.src.over_snd h'.src))
 
 theorem plus (h : f.Over g x y) (h' : f'.Over g' x' y')
     : (f ⊞ f').Over (g ⊞ g') (x ⊞ x') (y ⊞ y') := by
-  have H :=
-    (h.src.bundle_pair h'.src).over_diag (h.tgt.bundle_pair h'.tgt)
-      (x := fun b => cond b x' x)
-      (y := fun b => cond b y' y)
-      (by rintro (_ | _); exact h; exact h')
-  rw [Stack.pair_diag, Stack.pair_diag] at H
-  · exact H
-  · rintro (_ | _); exact h.gr; exact h'.gr
-  · rintro (_ | _); exact h.arr; exact h'.arr
+  rw [Arr.plus_eq_pair, Arr.plus_eq_pair y, h.arr.src, h'.arr.src, h.gr.src, h'.gr.src]
+  exact (h.comp (h.src.over_fst h'.src)).pair (h'.comp (h.src.over_snd h'.src))
 
 end Over
 
