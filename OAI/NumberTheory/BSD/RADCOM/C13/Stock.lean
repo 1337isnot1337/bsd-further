@@ -28,7 +28,7 @@ variable
 
 /-- Setup including that s is the pushforward. -/
 structure Stock : Prop extends Axis i Q R K M j o (d := d) v V Q' s where
-  push [RFTransport] : s = v.push i
+  push : s = v.push i
 
 end
 

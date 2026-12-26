@@ -29,10 +29,8 @@ theorem match_into (U : X.Sub) : h.gate.Matches U (h.into U) :=
   change Plot (fun i => b.melt (a := a i) (p i) ((h i).plate.image (U i)).zone)
   legal
 
-def face (F : X ⟶ₕ Y) : h.high.obj ⟶ₕ k.high.obj :=
+@[legal_def 1] def face (F : X ⟶ₕ Y) : h.high.obj ⟶ₕ k.high.obj :=
   k.plate.hom.comp (F.comp h.plate.symm.hom)
-
-@[legal] theorem legal_face : Legal (@face b) := by unfold face; legal
 
 def down (F : X ⟶ₕ Y) : h.obj ⟶ₕ k.obj :=
   h.lit.restore k.lit (h.face k F) _ (b.hit_melt ((h.lit.prod k.lit).has _))

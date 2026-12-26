@@ -15,15 +15,12 @@ variable {V : E.Obj} {O : C.Obj} (v : Vertical D V O)
 variable {m n : ℤˢ} (mx : FitsZ G m)
 
 /-- Merge x (through j levels) with y. -/
-def weave (x y : ℤˢ → V.Sector) (j k : ℤˢ) : V.Sector :=
+@[legal_def 10] def weave (x y : ℤˢ → V.Sector) (j k : ℤˢ) : V.Sector :=
   letI := (mx.mono v.fine).seg
   Sector.join fun i : ZSeg 0 m =>
     x (min (ZSeg.val i) j) ⊓ y (k - min (ZSeg.val i) j)
 
-abbrev merge (x y : ℤˢ → V.Sector) := v.weave mx x y m
-
-@[legal] theorem legal_weave : Legal (@weave G H D κ C κ₂ E V O v) := by unfold weave; legal
-@[legal] theorem legal_merge : Legal (@merge G H D κ C κ₂ E V O v) := by unfold merge; legal
+@[legal_def 10] abbrev merge (x y : ℤˢ → V.Sector) := v.weave mx x y m
 
 variable {v} {x y : ℤˢ → V.Sector}
 variable (hx : v.Ready m x) (hy : v.Ready n y)

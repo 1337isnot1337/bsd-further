@@ -76,12 +76,9 @@ theorem span : (⋁ₕ j : Rung M, U (stepAt m j)) = ⊤ := by
   apply top_unique; apply le_trans _ (Sub.le_join _ (rung M 0))
   rw [show stepAt m (rung M 0) = 0 by standardize; simp, mu.zero]
 
-def flag : V.Flag :=
+@[legal_def 3] def flag : V.Flag :=
   have := mu.lic
   Flag.span _ _ (mod mu) (span M mu)
-
-omit mu in
-@[legal] theorem legal_flag : Legal (@flag G kx C) := by unfold flag; legal
 
 /-- Presentation by marked scores. -/
 structure Shows (m : ℕˢ) (U : ℕˢ → V.Sub) (X : V.Flag) : Prop extends Marks m U where

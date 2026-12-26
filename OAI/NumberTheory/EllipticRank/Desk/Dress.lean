@@ -48,18 +48,18 @@ namespace Dress
   legal_intro T X hX Y hY f hf x h
   exact h.2.2
 
-def spell (cx : Canvas r X) (cy : Canvas r Y) (a : Spell f) : Dress r f :=
+@[legal_def 3] def spell (cx : Canvas r X) (cy : Canvas r Y) (a : Spell f) : Dress r f :=
   ⟨cx,cy,cx.graph cy a⟩
 
-def id (cx : Canvas r X) : Dress r (Hom.id X) := spell cx cx (Spell.id X)
+@[legal_def 3] def id (cx : Canvas r X) : Dress r (Hom.id X) := spell cx cx (Spell.id X)
 
-def move {g : X ⟶ₕ Y} (a : Dress r f) (_e : f = g) : Dress r g :=
+@[legal_def 3] def move {g : X ⟶ₕ Y} (a : Dress r f) (_e : f = g) : Dress r g :=
   ⟨a.src,a.dst,a.map.move (by rw [_e])⟩
 
-def meet {U V : X.Sub} (a : Shade r U) (b : Shade r V) : Shade r (U ⊓ V) :=
+@[legal_def 3] def meet {U V : X.Sub} (a : Shade r U) (b : Shade r V) : Shade r (U ⊓ V) :=
   ⟨a.val.meet b.val,by rw [Pool.Paint.read_meet,a.prop,b.prop]; rfl⟩
 
-def comp {g : Y ⟶ₕ Z} (b : Dress r g) (a : Dress r f) : Dress r (g.comp f) :=
+@[legal_def 3] def comp {g : Y ⟶ₕ Z} (b : Dress r g) (a : Dress r f) : Dress r (g.comp f) :=
   let c := a.src.prod (b.src.prod b.dst)
   let l := Spell.fst X (Y ×ₕ Z)
   let rt := Spell.snd X (Y ×ₕ Z)
@@ -69,7 +69,7 @@ def comp {g : Y ⟶ₕ Z} (b : Dress r g) (a : Dress r f) : Dress r (g.comp f) :
     ext
     simp [hx_mem,Obj.El.ext_iff,Obj.El.exists_pair])⟩
 
-def twin {g : Z ⟶ₕ W} (a : Dress r f) (b : Dress r g) : Dress r (f.prod g) :=
+@[legal_def 3] def twin {g : Z ⟶ₕ W} (a : Dress r f) (b : Dress r g) : Dress r (f.prod g) :=
   let c := a.src.prod b.src
   let d := a.dst.prod b.dst
   let l := Spell.fst (X ×ₕ Z) (Y ×ₕ W)
@@ -79,11 +79,11 @@ def twin {g : Z ⟶ₕ W} (a : Dress r f) (b : Dress r g) : Dress r (f.prod g) :
   ⟨c,d,((a.map.prod b.map).preimage (p.pair q) (c.prod d).1).move
     (by ext; simp [Obj.El.ext_iff])⟩
 
-def copair {g : Z ⟶ₕ Y} (a : Dress r f) (b : Dress r g) : Dress r (f.copair g) :=
+@[legal_def 3] def copair {g : Z ⟶ₕ Y} (a : Dress r f) (b : Dress r g) : Dress r (f.copair g) :=
   ((spell (a.dst.prod b.dst) a.dst ((Spell.fst Y Y).add (Spell.snd Y Y))).comp (a.twin b)).move
     (Hom.ext fun _ => by simp)
 
-def neg (a : Dress r f) : Dress r (-f) :=
+@[legal_def 3] def neg (a : Dress r f) : Dress r (-f) :=
   ((spell a.dst a.dst (Spell.id Y).neg).comp a).move (Hom.ext fun _ => by simp)
 
 def inverse (a : Dress r f) (h : f.Bijective) : Dress r (f.inv h) :=
@@ -93,25 +93,9 @@ def inverse (a : Dress r f) (h : f.Bijective) : Dress r (f.inv h) :=
     · intro e; rw [←e]; simp
     · intro e; rw [←e]; simp)⟩
 
-@[legal] theorem legal_spell : Legal (@spell z m r) := by unfold spell; legal
-
-@[legal] theorem legal_id : Legal (@id z m r) := by unfold id; legal
-
-@[legal] theorem legal_move : Legal (@move z m r) := by unfold move; legal
-
-@[legal] theorem legal_meet : Legal (@meet z m r) := by unfold meet; legal
-
-@[legal] theorem legal_comp : Legal (@comp z m r) := by unfold comp; legal
-
-@[legal] theorem legal_twin : Legal (@twin z m r) := by unfold twin; legal
-
-@[legal] theorem legal_copair : Legal (@copair z m r) := by unfold copair; legal
-
-@[legal] theorem legal_neg : Legal (@neg z m r) := by unfold neg; legal
-
 variable {I : NSA.Obj.{0}} [z.G.Small I]
 
-def block {g : I → X ⟶ₕ Y} (a : ∀ i, Dress r (g i))
+@[legal_def 3] def block {g : I → X ⟶ₕ Y} (a : ∀ i, Dress r (g i))
     (hg : Legal g := by legal) (ha : Legal a := by legal) :
     Dress r (Hom.block (A := fun _ => X) (B := fun _ => Y) g) :=
   let c := Canvas.pi (A := fun _ => X) (fun i => (a i).src)
@@ -128,14 +112,10 @@ def block {g : I → X ⟶ₕ Y} (a : ∀ i, Dress r (g i))
     · intro h; exact Obj.El.pi_ext fun i => by simpa (disch := licit) using h i
     · intro h i; rw [←h]; simp (disch := licit))⟩
 
-def copi {g : I → X ⟶ₕ Y} (d : Canvas r Y) (a : ∀ i, Dress r (g i))
+@[legal_def 3] def copi {g : I → X ⟶ₕ Y} (d : Canvas r Y) (a : ∀ i, Dress r (g i))
     (hg : Legal g := by legal) (ha : Legal a := by legal) :
     Dress r (Hom.copi (A := fun _ => X) g) :=
   (spell (d.pow I) d (Spell.codiag I Y)).comp (block a)
-
-@[legal] theorem legal_block : Legal (@block z m r) := by unfold block; legal
-
-@[legal] theorem legal_copi : Legal (@copi z m r) := by unfold copi; legal
 
 end Dress
 end OAI.NumberTheory.EllipticRank.Desk

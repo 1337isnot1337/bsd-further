@@ -134,22 +134,16 @@ lemma reads_dir (a b : ℝ) :
   core := A.core_base _
   sample := Frame.dense_of (by
     intro z hz p
-    have h (t : ℝ) (v : Phase) :
-        pair (A.base (t • v)) z = t*pair (A.base v) z := by
-      obtain ⟨_,g,rfl⟩ := hz
-      simpa only [Frame.ray_one] using! (A.frm.good v).pair_scale g t
-    have c := (A.core_base ((2*a) • (1,0))).pair_seg
-      (A.core_base ((2*b) • (0,1))) hz half
-    rw [h,h,A.flat.seg_eq _ _ half] at c
-    have k : (1-1/2 : ℝ) • (2*a) • ((1,0):Phase) + (1/2 : ℝ) • (2*b) • (0,1) = (a,b) := by
+    have lin := ((A.frm.good (1, 0)).midpoint (A.frm.good (0, 1)) (2 * a) (2 * b)).2 z hz
+    have coords : (1 - 1 / 2 : ℝ) • (2 * a) • ((1, 0) : Phase) +
+        (1 / 2 : ℝ) • (2 * b) • (0, 1) = (a, b) := by
       ext <;> simp
       ring
-    rw [k] at c
-    rw [c]
+    simp only [Frame.ray, one_smul, frm, A.flat.seg_eq _ _ half, coords] at lin
     have := tr_pos p
     simp only [atom]
     field_simp
-    ring)
+    linear_combination lin / 2)
 
 theorem reads_pl (h : PL f) : ∃ x, A.Reads f x := by
   induction h with
@@ -211,26 +205,23 @@ lemma pair_linear (h : PL f) (k : PL g) (hx : A.frm.Core x) (a b : ℝ) :
       a*pair (A.render f) x + b*pair (A.render g) x := by
   let r := A.reads h
   let s := A.reads k
-  obtain ⟨u,cu,p⟩ := r.core.scale (2*a)
-  obtain ⟨v,cv,q⟩ := s.core.scale (2*b)
-  have e z (hz : A.frm.Core z) :
-      pair (seg u v (1/2)) z =
-        a*pair (A.render f) z + b*pair (A.render g) z := by
-    rw [cu.pair_seg cv hz half,p z hz,q z hz]
-    ring
-  have d : A.Reads (fun z => a*f z + b*g z) (seg u v (1/2)) := by
-    refine ⟨cu.segment cv half, (r.sample.and s.sample).imp ?_⟩
-    rintro z hz _ ⟨i,j⟩
-    rw [e z hz,i,j]
-    ring
-  rw [d.eval,e x hx]
+  obtain ⟨u, hu, eu⟩ := r.core
+  obtain ⟨v, hv, ev⟩ := s.core
+  obtain ⟨core, lin⟩ := hu.midpoint hv (2 * a) (2 * b)
+  rw [eu, ev] at lin
+  have d : A.Reads (fun z => a * f z + b * g z) (seg (u (2 * a)) (v (2 * b)) (1 / 2)) := by
+    refine ⟨core, (r.sample.and s.sample).imp ?_⟩
+    rintro z hz _ ⟨i, j⟩
+    have e := lin z hz
+    rw [i, j] at e
+    linear_combination e / 2
+  rw [d.eval]
+  linear_combination lin x hx / 2
 
 lemma tr_linear (h : PL f) (k : PL g) (a b : ℝ) :
     tr (A.render (fun z => a*f z + b*g z)) =
       a*tr (A.render f) + b*tr (A.render g) := by
-  have e (x : P) : pair x (shift 0 1) = tr x := by
-    rw [pair_sym, pair_shift]; simp
-  simpa only [e] using A.pair_linear h k (Frame.Core.zero.shifted 1) a b
+  simpa only [Frame.pair_unit] using A.pair_linear h k (Frame.Core.zero.shifted 1) a b
 
 lemma tr_scale (h : PL f) (a : ℝ) :
     tr (A.render (fun z => a*f z)) = a*tr (A.render f) := by

@@ -24,20 +24,17 @@ open Obj
 
 namespace Obj.Sub
 
-@[implicit_reducible] def obj (U : X.Sub) : C.Obj where
+@[legal_def 3, implicit_reducible] def obj (U : X.Sub) : C.Obj where
   wire := X.wire
   num := U.zone
   den := X.den
   le := U.lo
 
-@[implicit_reducible] def quo (U : X.Sub) : C.Obj where
+@[legal_def 3, implicit_reducible] def quo (U : X.Sub) : C.Obj where
   wire := X.wire
   num := X.num
   den := U.zone
   le := U.hi
-
-@[legal] theorem legal_obj : Legal (@obj G kx C) := by unfold obj; legal
-@[legal] theorem legal_quo : Legal (@quo G kx C) := by unfold quo; legal
 
 @[simp] theorem dim_obj (U : X.Sub) : U.obj.dim = U.dim := rfl
 
@@ -55,10 +52,8 @@ theorem desc_proj (U : X.Sub) : Descends X U.quo (Knobs.id _) := by
     rw [act_id]
     exact U.lo hp
 
-def inc (U : X.Sub) : U.obj ⟶ₕ X := U.desc_inc.hom
-def proj (U : X.Sub) : X ⟶ₕ U.quo := U.desc_proj.hom
-@[legal] theorem legal_inc : Legal (@inc G kx C) := by unfold inc; legal
-@[legal] theorem legal_proj : Legal (@proj G kx C) := by unfold proj; legal
+@[legal_def 3] def inc (U : X.Sub) : U.obj ⟶ₕ X := U.desc_inc.hom
+@[legal_def 3] def proj (U : X.Sub) : X ⟶ₕ U.quo := U.desc_proj.hom
 
 variable (U : X.Sub)
 
@@ -127,18 +122,18 @@ end Obj.Sub
 namespace Hom
 
 /-- Restrict domain. -/
-def restrict (f : X ⟶ₕ Y) (U : X.Sub) : U.obj ⟶ₕ Y := f.comp U.inc
+@[legal_def 3] def restrict (f : X ⟶ₕ Y) (U : X.Sub) : U.obj ⟶ₕ Y := f.comp U.inc
 
 /-- Restrict codomain. -/
-def corestrict (f : X ⟶ₕ Y) (V : Y.Sub) (h : f.range ≤ V) : X ⟶ₕ V.obj :=
+@[legal_def 3] def corestrict (f : X ⟶ₕ Y) (V : Y.Sub) (h : f.range ≤ V) : X ⟶ₕ V.obj :=
   V.inc.monoLift f V.inc_injective (by simpa)
 
 /-- Restrict domain and codomain. -/
-def subMap (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) (h : f.image U ≤ V) :
+@[legal_def 3] def subMap (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) (h : f.image U ≤ V) :
     U.obj ⟶ₕ V.obj :=
   (f.restrict U).corestrict V (by rwa [restrict, range,image_comp,image_top,Sub.inc_range])
 
-def desc (f : X ⟶ₕ Y) (U : X.Sub) (h : U ≤ f.ker) : U.quo ⟶ₕ Y :=
+@[legal_def 3] def desc (f : X ⟶ₕ Y) (U : X.Sub) (h : U ≤ f.ker) : U.quo ⟶ₕ Y :=
   U.proj.epiDesc f U.proj_surjective (by simpa)
 
 def quoMap (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) (h : f.image U ≤ V) :
@@ -146,11 +141,6 @@ def quoMap (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub) (h : f.image U ≤ V) :
   (V.proj.comp f).desc U (by
     rw [ker, preimage_comp, preimage_bot,Sub.proj_ker]
     exact image_le.mp h)
-
-@[legal] theorem legal_restrict : Legal (@restrict G kx C) := by unfold restrict; legal
-@[legal] theorem legal_corestrict : Legal (@corestrict G kx C) := by unfold corestrict; legal
-@[legal] theorem legal_subMap : Legal (@subMap G kx C) := by unfold subMap; legal
-@[legal] theorem legal_desc : Legal (@desc G kx C) := by unfold desc; legal
 
 variable (f : X ⟶ₕ Y) (U : X.Sub) (V : Y.Sub)
 
@@ -174,13 +164,11 @@ namespace Zone
 
 variable {A B : kx.Wire}
 
-@[implicit_reducible] def obj (U : C.Zone A) : C.Obj where
+@[legal_def 3, implicit_reducible] def obj (U : C.Zone A) : C.Obj where
   wire := A
   num := U
   den := ⊥
   le := bot_le
-
-@[legal] theorem legal_obj : Legal (@obj G kx C) := by unfold obj; legal
 
 @[simp] theorem dim_obj (U : C.Zone A) : U.obj.dim = U.dim := by
   change U.dim - (⊥ : C.Zone A).dim = _
@@ -227,10 +215,8 @@ theorem desc_map (V : C.Zone B) (f : kx.Arr A B) (h : U.image f ≤ V) :
     Descends U.obj V.obj f :=
   ⟨h, by simp [obj]⟩
 
-def map (V : C.Zone B) (f : kx.Arr A B) (h : U.image f ≤ V) : U.obj ⟶ₕ V.obj :=
+@[legal_def 3] def map (V : C.Zone B) (f : kx.Arr A B) (h : U.image f ≤ V) : U.obj ⟶ₕ V.obj :=
   (desc_map U V f h).hom
-
-@[legal] theorem legal_map : Legal (@map G kx C) := by unfold map; legal
 
 @[simp] theorem val_map (V : C.Zone B) (f : kx.Arr A B) (h) (x : U.obj.El s) :
     V.val (U.map V f h x) = C.act f (U.val x) := by

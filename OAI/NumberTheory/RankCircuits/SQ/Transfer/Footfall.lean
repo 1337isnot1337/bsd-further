@@ -30,10 +30,8 @@ def catchHigh (s : Slot) (Z : k.space.Sub) (x y : ℝˢ) : z.G.R :=
   Scale.sum fun i => if k.Catch s i x y then (k.glint s Z i).dim else 0
 
 /-- Boundary node bill. -/
-def wets (s : Slot) (x : ℝˢ) (i : k.Rix) : z.G.R :=
+@[legal_def 2] def wets (s : Slot) (x : ℝˢ) (i : k.Rix) : z.G.R :=
   if (k.low s i).a ≤ x ∧ x ≤ (k.low s i).b then (k.node s i).dim else 0
-
-@[legal] theorem legal_wets : Legal k.wets := by unfold wets; legal
 
 namespace Sail
 variable {k} {s : Slot} (hs : k.Sail s)

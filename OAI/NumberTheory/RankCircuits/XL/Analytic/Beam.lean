@@ -197,7 +197,6 @@ lemma twistA_prime (u) (q) :
 lemma line_prime (q : Nat.Primes) : Line (QG.primeA q) q.val 0 := by
   simpa [QG.primeA] using line_of_upper (QG.primeA q) (by simp [QG.primeA])
 
-variable [Weighted]
 variable (σ : Gal(ℂ/ℚ)) (u : UnitHat)
 
 lemma diag_prime (q : Nat.Primes) (x) :

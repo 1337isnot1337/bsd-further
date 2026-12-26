@@ -22,12 +22,9 @@ abbrev Net (I J : NSA.Obj.{0}) := J ⟶ᵢ HPerm I
 section
 variable [Testable I] [Testable J] [Nonempty I] [Nonempty J]
 
-def variance (F : I → V.Flag) := ravg fun i => ravg fun i' => (F i).d (F i') ^ 2
-def edge (p : Net I J) (F : I → V.Flag) :=
+@[legal_def 3] def variance (F : I → V.Flag) := ravg fun i => ravg fun i' => (F i).d (F i') ^ 2
+@[legal_def 3] def edge (p : Net I J) (F : I → V.Flag) :=
   ravg fun j => ravg fun i => (F i).d (F (p j i)) ^ 2
-
-@[legal] theorem legal_variance : Legal (@variance G kx C) := by unfold variance; legal
-@[legal] theorem legal_edge : Legal (@edge G kx C) := by unfold edge; legal
 
 /-- Poincaré inequality on flags, up to negligible additive errors. -/
 def Expands (d : G.R) (V : C.Obj) (p : Net I J) : Prop :=

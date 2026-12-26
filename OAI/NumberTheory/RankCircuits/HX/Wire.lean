@@ -54,7 +54,7 @@ instance (A : Wire) : AddCommGroup A where
   add_comm := by standardize; exact add_comm
   neg_add_cancel := by standardize; exact neg_add_cancel
 
-@[internal] def functionWire (A B : Wire) : Wire :=
+@[legal_def 0, internal] def functionWire (A B : Wire) : Wire :=
   ★(StdWire.mk (A →+ B))
 
 abbrev Arr (A B : Wire) : Type := functionWire A B
@@ -146,18 +146,18 @@ abbrev ordinary : Knobs where
   singleCore W i := ★[w := opack W, T := W i](stdSingle w i T)
   subtotalCore A p := ★(stdSubtotal A p)
 
-@[internal] abbrev Wire.prod (A B : Wire) : Wire := @Knobs.prod ordinary A B
+@[legal_def 0, internal] abbrev Wire.prod (A B : Wire) : Wire := @Knobs.prod ordinary A B
 scoped infixr:35 " ×𝓌 " => Wire.prod
 
 namespace Wire
 
-@[internal] abbrev id (A : Wire) : A ⇾ₕ A := @Knobs.id ordinary A
-@[internal] abbrev fst (A B : Wire) : A ×𝓌 B ⇾ₕ A := @Knobs.fst ordinary A B
-@[internal] abbrev snd (A B : Wire) : A ×𝓌 B ⇾ₕ B := @Knobs.snd ordinary A B
-@[internal] abbrev inl (A B : Wire) : A ⇾ₕ A ×𝓌 B := @Knobs.inl ordinary A B
-@[internal] abbrev inr (A B : Wire) : B ⇾ₕ A ×𝓌 B := @Knobs.inr ordinary A B
+@[legal_def 0, internal] abbrev id (A : Wire) : A ⇾ₕ A := @Knobs.id ordinary A
+@[legal_def 0, internal] abbrev fst (A B : Wire) : A ×𝓌 B ⇾ₕ A := @Knobs.fst ordinary A B
+@[legal_def 0, internal] abbrev snd (A B : Wire) : A ×𝓌 B ⇾ₕ B := @Knobs.snd ordinary A B
+@[legal_def 0, internal] abbrev inl (A B : Wire) : A ⇾ₕ A ×𝓌 B := @Knobs.inl ordinary A B
+@[legal_def 0, internal] abbrev inr (A B : Wire) : B ⇾ₕ A ×𝓌 B := @Knobs.inr ordinary A B
 @[internal] abbrev swap (A B : Wire) : A ×𝓌 B ⇾ₕ B ×𝓌 A := @Knobs.swap ordinary A B
-@[internal] abbrev add (A : Wire) : A ×𝓌 A ⇾ₕ A := @Knobs.add ordinary A
+@[legal_def 0, internal] abbrev add (A : Wire) : A ×𝓌 A ⇾ₕ A := @Knobs.add ordinary A
 @[internal] abbrev sub (A : Wire) : A ×𝓌 A ⇾ₕ A := @Knobs.sub ordinary A
 
 namespace Arr
@@ -174,9 +174,9 @@ Semantics require internal `A` (e.g. `Legal A` and `Testable I`). The HX structu
 products in a bounded range of arities. -/
 @[internal] abbrev pi (A : I → Wire) : Wire := @Knobs.pi ordinary _ A
 @[internal] abbrev eval (A : I → Wire) (i : I) : pi A ⇾ₕ A i := @Knobs.eval ordinary _ A i
-@[internal] abbrev diag (I : NSA.Obj.{0}) (A : Wire) :
+@[legal_def 0, internal] abbrev diag (I : NSA.Obj.{0}) (A : Wire) :
     A ⇾ₕ pi (fun _ : I => A) := @Knobs.diag ordinary I A
-@[internal] abbrev subtotal (A : Wire) (p : IPred I) :
+@[legal_def 0, internal] abbrev subtotal (A : Wire) (p : IPred I) :
     pi (fun _ : I => A) ⇾ₕ A := @Knobs.subtotal ordinary _ A p
 /-- Codiagonal on finite powers. -/
 @[internal] abbrev codiag (I : NSA.Obj.{0}) (A : Wire) :
@@ -191,14 +191,6 @@ products in a bounded range of arities. -/
 @[legal] theorem legal_neg : Legal (fun (A : Wire) (x : A) => -x) := by legal
 @[legal] theorem legal_hsub : Legal (fun (A : Wire) (x y : A) => x-y) := by legal
 
-@[legal] theorem legal_prod : Legal (@prod) := by legal
-@[legal] theorem legal_functionWire : Legal (@functionWire) := by legal
-@[legal] theorem legal_id : Legal (@id) := by legal
-@[legal] theorem legal_fst : Legal (@fst) := by legal
-@[legal] theorem legal_snd : Legal (@snd) := by legal
-@[legal] theorem legal_inl : Legal (@inl) := by legal
-@[legal] theorem legal_inr : Legal (@inr) := by legal
-@[legal] theorem legal_add : Legal (@add) := by legal
 @[simp] theorem eval_diag (A : Wire) (i : I) :
     (eval (fun _ => A) i).comp (diag _ _) = id A := by
   standardize
@@ -207,9 +199,6 @@ products in a bounded range of arities. -/
 
 @[legal] theorem legal_pi : Legal (fun (I : NSA.Obj) [Testable I] => @pi I) := by legal
 @[legal] theorem legal_eval : Legal (fun (I : NSA.Obj) [Testable I] => @eval I) := by legal
-@[legal] theorem legal_diag : Legal (@diag) := by legal
-
-@[legal] theorem legal_subtotal : Legal (@subtotal) := by legal
 
 @[simp] theorem subtotal_empty [fin : HFinite I] :
     subtotal (I := I) A IPred.emptyP = 0 := by

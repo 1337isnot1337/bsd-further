@@ -28,9 +28,7 @@ open scoped Sizes
 namespace Obj.Sub
 
 /-- Symmetric distance. -/
-def delta (U V : X.Sub) : G.R := U.leak V + V.leak U
-
-@[legal] theorem legal_delta : Legal (@delta G _ C) := by unfold delta; legal
+@[legal_def 3] def delta (U V : X.Sub) : G.R := U.leak V + V.leak U
 
 variable (U V W : X.Sub)
 
@@ -69,9 +67,7 @@ variable (f : X ⟶ₕ Y) (U U' : X.Sub) (V V' : Y.Sub)
 /-- Kernel-side cut. -/
 def stop (U : X.Sub) (V : Y.Sub) : X.Sub := U ⊓ f.preimage V
 /-- Image-side cut. -/
-def pass (U : X.Sub) (V : Y.Sub) : Y.Sub := f.image U ⊔ V
-
-@[legal] theorem legal_pass : Legal (@pass G _ C) := by unfold pass; legal
+@[legal_def 3] def pass (U : X.Sub) (V : Y.Sub) : Y.Sub := f.image U ⊔ V
 
 theorem dim_stop_pass : (f.stop U V).dim + (f.pass U V).dim = U.dim + V.dim := by
   have e := f.leak_image U V

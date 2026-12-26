@@ -97,10 +97,10 @@ theorem gen_size (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
       (z := (W.H g.z.box).anchor 0) (by wt)
     rw [d₂_zero u, d₂_zero v, w] at h
     have := g.gen_close
-    -- `1 + 1 / P ^ 50000 ≤ 2 ≤ √(4 * L)`, as `L ≥ 50`.
+    -- The rounding error is below one and the unrounded size is at least two.
     have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
       rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
-    have h₂ : 2 ≤ √(4 * p.L) := (Real.le_sqrt' (by norm_num)).mpr (by linarith [fifty_le_L p])
+    have h₂ : 2 ≤ √(4 * p.L) := (Real.le_sqrt' (by norm_num)).mpr (by linarith [p.L_large])
     linarith
   · have h := d₂_triangle (v.trans u.symm)
       (z := (W.H g.z.box).anchor 0) (by wt)
@@ -109,7 +109,7 @@ theorem gen_size (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
     -- `1 / P ^ 50000 + √(4 * L) ≤ 1 + (L - 1)`, as `4 * L ≤ (L - 1) ^ 2` for `L ≥ 50`.
     have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
       rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
-    have hL := fifty_le_L p
+    have hL := p.L_large
     have h₂ : √(4 * p.L) ≤ p.L - 1 := (Real.sqrt_le_left (by linarith)).mpr (by nlinarith)
     linarith
 
@@ -301,12 +301,9 @@ theorem Good.torch_good [W.Strict] [W.TensorCompat] [Fintype G]
   card := logIndex p
   codes := by
     rw [← Nat.card_eq_fintype_card, h.logCard]
-    -- `L ≤ 100 X` and `2 ^ 37 ≤ X`, so `400e6 * L ≤ 4e10 * X ≤ X ^ 2 / 2 ≤ P / 2`.
-    have hX := two_pow_le_X p (k := 37) (by norm_num)
-    calc 400e6 * p.L ≤ 2 ^ 37 * p.X / 2 := by linarith [L_le_hundred_mul_X p, p.X_pos]
-      _ ≤ p.X * p.X / 2 := by gcongr
-      _ = p.X ^ 2 / 2 := by ring
-      _ ≤ p.X ^ 100 / 2 := by gcongr; exacts [p.one_lt_X.le, by norm_num]
+    rw [le_div_iff₀ (by norm_num), Param.P]
+    have h := p.absorb (a := 800e6) (k := 1) (n := 100) (by norm_num) (by decide) (by decide)
+    linear_combination h
   motion r := h.kick_motion (rep r)
   coh r := h.coherence (rep r)
 

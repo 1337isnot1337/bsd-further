@@ -25,42 +25,35 @@ variable (z : Mill B X)
 
 /-- The running space of an itinerary: within region D impose a subset P
 of the record conditions, according to sample α. -/
-def run (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) :=
+@[legal_def 6] def run (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) :=
   D ⊓ Sub.meetOn (fun i => (z.g i (α i)).preimage (z.A i)) P
-@[legal] theorem legal_run : Legal z.run := by unfold run; legal
 
 /-- Expected length. -/
-def L (D : z.V.Sub) :=
+@[legal_def 6] def L (D : z.V.Sub) :=
   avg fun α => B.len (z.run D fullP α)
-@[legal] theorem legal_L : Legal z.L := by unfold L; legal
 
 @[internal] def skip {I : NSA.Obj.{0}} (i : I) : IPred I :=
   ★(fun k => k ≠ i)
 
 /-- Expected gain from omitting one record. -/
-def K (i : z.I) (D : z.V.Sub) :=
+@[legal_def 6] def K (i : z.I) (D : z.V.Sub) :=
   avg (fun α => B.len (z.run D (skip i) α)) - z.L D
-@[legal] theorem legal_K : Legal z.K := by unfold K; legal
 
 /-- Covariance correction. -/
-def corr (D : z.V.Sub) :=
+@[legal_def 6] def corr (D : z.V.Sub) :=
   Scale.sum fun i => (z.r i / z.T) * z.K i D
-@[legal] theorem legal_corr : Legal z.corr := by unfold corr; legal
 
 /-- Corrected expected degree. -/
-def R (D : z.V.Sub) :=
+@[legal_def 6] def R (D : z.V.Sub) :=
   avg (fun α => z.s.d (z.run D fullP α)) - z.corr D
-@[legal] theorem legal_R : Legal z.R := by unfold R; legal
 
 /-- Length residual. -/
-def Q (U : X.Sub) :=
+@[legal_def 6] def Q (U : X.Sub) :=
   z.L (z.focus U) / z.T - z.p * B.len U
-@[legal] theorem legal_Q : Legal z.Q := by unfold Q; legal
 
 /-- Degree residual. -/
-def F (U : X.Sub) :=
+@[legal_def 6] def F (U : X.Sub) :=
   z.R (z.focus U) / z.T - z.p * z.bid U
-@[legal] theorem legal_F : Legal z.F := by unfold F; legal
 
 section
 variable (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) (i : z.I)

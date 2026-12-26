@@ -18,14 +18,10 @@ namespace Book.Label
 variable [G.Small I] (b : B.Label (Πₕ _ : I, X)) (V : I → X.Sub)
 
 open Classical in
-def slot (s : IPred I) (i : I) := if i ∈ s then V i else ⊥
+@[legal_def 3] def slot (s : IPred I) (i : I) := if i ∈ s then V i else ⊥
 
-def stack (s : IPred I) : B.Ticket X :=
+@[legal_def 4] def stack (s : IPred I) : B.Ticket X :=
   b.send (Sub.pi (slot V s)) (Hom.codiag I X)
-
-@[legal] theorem legal_slot : Legal (@slot G _ C) := by unfold slot; legal
-
-@[legal] theorem legal_stack : Legal (@stack G _ C B) := by unfold stack; legal
 
 structure Biprod (a : I → B.Label X) : Prop where
   eval (i) : b.Arrow (a i) (Hom.eval _ i)

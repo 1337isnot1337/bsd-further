@@ -46,10 +46,8 @@ theorem fee (i) {P V} (d : k.Depicts (q.s i) P V) (U : q.game.b.Gate i)
 namespace Sheet
 variable {q} (x : q.Sheet) (i : I) (P : k.space.Flag)
 
-def toll (t h : ℝˢ) :=
+@[legal_def 4] def toll (t h : ℝˢ) :=
   q.game.fee (P.cut t) i (x.gate i (t-h)) / k.space.volumeUnit
-
-@[legal] theorem legal_toll : Legal (toll (q := q)) := by unfold toll; legal
 
 theorem anti_toll (t) : Antitone (x.toll i P t) := fun _ _ le =>
   div_le_div_of_nonneg_right
@@ -95,10 +93,8 @@ namespace Run
 
 variable {q} (u : q.Run) (i : I)
 
-def fee (P : k.space.Flag) (t h : ℝˢ) :=
+@[legal_def 4] def fee (P : k.space.Flag) (t h : ℝˢ) :=
   q.game.fee (P.cut t) i ((u.old t).gate i (q.toss i h)) / k.space.volumeUnit
-
-@[legal] theorem legal_fee : Legal (fee (q := q)) := by unfold fee; legal
 
 theorem fee_area {P} (p : u.Paid) {V}
     (d : k.Portrait (q.s i) P V) (box : V.box q.A)

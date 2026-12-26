@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
@@ -33,7 +34,7 @@ private lemma ext_pd {A : HMat ℕ} {Y : C.Ob} {f g : C.Arr}
   have : x = 0 := hx
   simp [this]
 
-private lemma laws [Arithmetic] (act : HorizontalActs E X d) :
+private lemma laws (act : HorizontalActs E X d) :
     (R).Laws D := by
   have on {A : HMat ℕ} {p : P} (hp : (D).Step p) :
       (R).d p A :ₒ (R).X A ⟶ (R).X (A+p.wt) := by
@@ -81,7 +82,7 @@ private def covers (a : Color) (s : Finset ℕ) (d : HMat ℕ → HMat ℕ → L
     ((d (A+q.wt) (A+p.wt+q.wt) (p.multiplier E a)).copair
       (d (A+p.wt) (A+p.wt+q.wt) (q.multiplier E a))).Epi
 
-private lemma isDet [Arithmetic] (act : HorizontalActs E X d)
+private lemma isDet (act : HorizontalActs E X d)
     (cv : covers a s d) (ℓ : C.LocLen) (c : ℝ)
     (loc : ∀ {A}, HMat.PD A s → ℓ.Local (X A).full)
     (len : ∀ {A}, HMat.PD A s → ℓ.obj (X A) = c * (A.restr s).det) :
@@ -115,7 +116,7 @@ private lemma isDet [Arithmetic] (act : HorizontalActs E X d)
 end Abstract
 
 variable (W : Coh) [W.Coords] (E : Curve) (a : Color) (s : Finset ℕ) {q : Nat.Primes} {b : ℝ}
-variable [HorizontalAPI] [Arithmetic] [WallGeometry]
+variable [WallGeometry]
 
 private lemma coverFamily (hq : E.Good q) (hb : 0 ≤ b)
     {A : HMat ℕ} (hA : A.PD s)

@@ -82,11 +82,6 @@ lemma d_voices (I : Seg r.Tan) (c) :
 lemma tails_mono (hc : 0 < c) (z) : Monotone (r.tails n c z) :=
   fun _ _ h => avg_le fun _ => r.tail_mono n _ hc z h
 
-lemma tails_anti (hc : 0 < c) {s t : ℝ} (h : s ≤ t) (I : Seg r.Tan) :
-    I.d (r.tails n c t) ≤ I.d (r.tails n c s) := by
-  rw [d_tails, d_tails]
-  exact avg_le fun _ => r.tail_anti n _ hc h I
-
 lemma tails_dominates (hc : 0 < c) (z) (I : Seg r.Tan) :
     I.d (r.voices n c) - z * I.d (r.ν none) ≤ I.d (r.tails n c z) := by
   rw [d_tails, d_voices, ← d_avg, Finset.mul_expect, ← Finset.expect_sub_distrib]

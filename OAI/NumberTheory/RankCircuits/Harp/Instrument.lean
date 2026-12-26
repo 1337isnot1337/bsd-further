@@ -41,15 +41,11 @@ instance : AllLegal (Instrument E V) := ⟨fun d => d.jingleL⟩
     from funext fun d => funext d.jingles]
   legal
 
-def loss (μ : Mix G (Note E)) : Loss V := μ.loss D.note D.legal_note
-
-@[legal] theorem legal_loss : Legal (@loss G A E V) := by unfold loss; legal
+@[legal_def 4] def loss (μ : Mix G (Note E)) : Loss V := μ.loss D.note D.legal_note
 
 variable {b : ℝˢ}
 
-def band (a : Audible G b) (s : Score E) := D.loss (s.atBand a)
-
-@[legal] theorem legal_band : Legal (@band G A E V) := by unfold band; legal
+@[legal_def 4] def band (a : Audible G b) (s : Score E) := D.loss (s.atBand a)
 
 variable (a : Audible G b)
 

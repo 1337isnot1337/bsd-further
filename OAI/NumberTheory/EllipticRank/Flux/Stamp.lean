@@ -130,10 +130,7 @@ theorem blank_shine (a : z.Reg) (r : Pool z) (hy : z.Fine y) (he : Eligible y r)
   exact e ▸ Shine.of_mod s.mod
 
 /-- Rolling noise zones (PP probes on eligible fine inputs). -/
-def mist (i : z.Ω) : m.C.Zone a := ((m.ingot y).ker (g i)).image (f i)
-
-omit [z.G.Small z.Ω] in
-@[legal] theorem legal_mist : Legal (mist y f g m) := by unfold mist; legal
+@[legal_def 8] def mist (i : z.Ω) : m.C.Zone a := ((m.ingot y).ker (g i)).image (f i)
 
 theorem ask_test (U : m.C.Zone a) :
     2 * z.gaugeAsk m.toQGauge U (m.ingot y) (test f g) =

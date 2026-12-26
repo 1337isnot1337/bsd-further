@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableUpper
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C03.Cyl.Local
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
@@ -12,6 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Wt
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Testing rank via high crossings: local masking
@@ -142,7 +142,7 @@ private theorem union_bound {D : W.C.Ob} {f : Set (Z G) → W.C.Arr} {V Z : W.C.
 
 end MaskAdd
 
-variable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
+variable [EvalTheory] {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
 include hr hc
 

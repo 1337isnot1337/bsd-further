@@ -18,9 +18,8 @@ variable {A : NSA.Obj.{0}} [locTier.Small A] {X : Board A V}
 variable {f : Menu A} {m : G.R} {T : Scale}
 
 open Classical in
-def reset (X : Board A V) (a : HFinset A) := if a = ∅ then (fun _ => 0) else X a
+@[legal_def 3] def reset (X : Board A V) (a : HFinset A) := if a = ∅ then (fun _ => 0) else X a
 
-@[legal] theorem legal_reset : Legal (@reset G κ C) := by unfold reset; legal
 omit [locTier.Small A] in
 @[simp] theorem reset_empty : reset X ∅ = fun _ => 0 := by simp [reset]
 

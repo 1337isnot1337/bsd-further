@@ -61,8 +61,6 @@ lemma wick_glow (hl : Light x) (hx : x ∈ full N) {P} (hp : qxp x = puff N P)
     rwa [(hl.read hx).unique hp] at e
   · rw [← slash_weight_zero (face x),w.fixed _ skew_gamma]
 
-variable [Weighted]
-
 lemma puff_tint (σ : Gal(ℂ/ℚ)) {P} (hp : qxp x = puff N P) :
     qxp (diagAct σ x) = puff N (tint σ P) := by
   ext i; rw [diagAct_coeff,hp,puff_map]; rfl

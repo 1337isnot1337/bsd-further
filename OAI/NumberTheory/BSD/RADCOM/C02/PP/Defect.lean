@@ -205,7 +205,7 @@ lemma fee_first (P : Obj E A L) {z : X Z N} (hz : E.Boost z)
   rw [← mul_div_assoc, mul_left_comm (k : ℝ) J]
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left d hJ.le) (mass_pos A).le
 
-lemma continuous_fee (P Q : Obj E A L) (t) :
+@[fun_prop] lemma continuous_fee (P Q : Obj E A L) (t) :
     Continuous (fun v : Value E => fee v P Q t) :=
   (continuous_δ ..).add (continuous_δ ..)
 
@@ -227,7 +227,7 @@ lemma Reach.fee_word {v : Value E} (hv : Reach v)
     fee v P (P.iso (.gate g)) (k*t) ≤ k * fee v P (P.iso (.gate h)) t := by
   refine hv.elim_closed (R := fun v => fee v P (P.iso (.gate g)) (k*t) ≤
     k * fee v P (P.iso (.gate h)) t)
-    (isClosed_le (continuous_fee ..) (continuous_const.mul (continuous_fee ..))) ?_
+    (isClosed_le (by fun_prop) (by fun_prop)) ?_
   intro C M R
   rw [fee_spin, fee_spin, ten_iso_gate, ten_iso_gate]
   refine fee_first _ hz ?_ ht

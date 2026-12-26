@@ -95,9 +95,7 @@ theorem pilotZ_mul {A B : ActiveMat z.E} (a : NF.Audition A) (b : NF.Audition B)
   rw [HX.Obj.Iso.hom_mul,z.pilotZ_hom a,z.pilotZ_hom b,z.pilotZ_hom (a.mul b)]
   exact z.packed_mul a.mod b.mod
 
-def driveAux (A : ActiveMat z.E) : z.Z.Aut := z.Z.act (z.pilotZ A)
-
-@[legal] theorem legal_driveAux : Legal z.driveAux := by unfold driveAux; legal
+@[legal_def 2] def driveAux (A : ActiveMat z.E) : z.Z.Aut := z.Z.act (z.pilotZ A)
 
 @[simp] theorem driveAux_one : z.driveAux 1 = 1 := by simp [driveAux]
 
@@ -106,9 +104,7 @@ theorem driveAux_mul {A B : ActiveMat z.E} (a : NF.Audition A) (b : NF.Audition 
   simp only [driveAux,z.pilotZ_mul a b]
   exact Arena.Obj.act_mul (V := z.Z) _ _
 
-def driveActor (A : ActorMat z.E) : z.Z.Aut := z.driveAux (awaken z.E A)
-
-@[legal] theorem legal_driveActor : Legal z.driveActor := by unfold driveActor; legal
+@[legal_def 2] def driveActor (A : ActorMat z.E) : z.Z.Aut := z.driveAux (awaken z.E A)
 
 @[simp] theorem driveActor_one : z.driveActor 1 = 1 := by
   rw [driveActor,(awaken_clone z.E).one,driveAux_one]

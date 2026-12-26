@@ -54,7 +54,7 @@ theorem on_horizontal (s) : (WallDom.horizontal .E s).On s where
 
 variable
   [T.Laws] [T.CoreBridge] [W.Coords]
-  (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [BackAPI] [PacketAPI] [LitMult.Arithmetic]
+  (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [BackAPI] [PacketAPI]
 
 theorem orth_packet (he : b.slots = ∅) {f : Step T.E} (fv : f.Valid b.mark) (hf : b.Fits Q f.dec)
     : (W.η.ob (M.obj b Q)).orth (f.packet M b Q) = (W.hwalls T.E .E b.mark).im f.wall Q := by

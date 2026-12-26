@@ -2,14 +2,15 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Subdivision
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
-# Profile slot law, from kernel theory and flow calculations
+# Profile slot laws, from the kernel laws and flow calculations
 -/
 
 noncomputable section
@@ -38,7 +39,7 @@ lemma eta_exit_ker (B w) : (W.η.arr (F.prExit B P w)).ker = F.slotKer B w P := 
 
 end Regular
 
-variable [W.Here] [KernelTheory]
+variable [W.Here]
 
 namespace Valid
 variable (h : F.Valid)
@@ -121,7 +122,8 @@ lemma coarse : F.Coarse where
     · rw [h.rank_PS r, h.rank_PS r, inf_eq_left.mpr hp,
         inf_eq_left.mpr (hp.trans (Box.profile_mono a))]
 
-lemma law : F.PrSlotLaw where
+/-- The profile slot laws hold for every valid family. -/
+public theorem ps : F.PrSlotLaw where
   charge r := r.charge_PS
   charge_add := h.coarse.charge_add
   recover full := h.coarse.recover full
@@ -139,8 +141,5 @@ lemma law : F.PrSlotLaw where
   eval := h.eval
 
 end Valid
-
-public theorem prSlotTheory : PrSlotTheory :=
-  ⟨fun h => h.law⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
@@ -98,8 +99,6 @@ lemma objective (hp : ∀ i, p.tgt i ≤ topCut B) (hx : W.Reg B X) (t : ℝ) :
   rw [Deg.pObj, Coh.D_deg, h.deg_mul hx, h.len_mul hx.le, h.loss hp hx.le]
   rfl
 
-variable [TensorPressureTheory]
-
 lemma pressure (hB : W.Bundle B) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ topCut B)
     (hy : Y ≤ topCut B) (t : ℝ) :
     pp (B * A) (Y * topCut A) (fees A p) t = pp B Y p t := by
@@ -155,7 +154,7 @@ namespace Frame
 variable (f : Frame q R K B)
 include f
 
-lemma mul [TensorPressureTheory] (h : Bead A) : Frame q R K (B * A) :=
+lemma mul (h : Bead A) : Frame q R K (B * A) :=
   ⟨f.q_pos, f.bundle.mul h.bundle,
    by rw [W.r_mul, h.rank, mul_one]; exact f.rank,
    by rw [h.cap f.bundle]; exact f.cap⟩

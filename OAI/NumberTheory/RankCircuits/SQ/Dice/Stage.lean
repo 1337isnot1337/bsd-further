@@ -39,13 +39,10 @@ instance : AllLegal a.Profile := ⟨fun g => g.ok⟩
   exact hg
 
 /-- State induced on a draw. -/
-def state (g : a.Profile) (d : a.D) : a.b.State :=
+@[legal_def 4] def state (g : a.Profile) (d : a.D) : a.b.State :=
   fun i => if a.active i d then g.gate i (a.pick i d) else ⊤
 
-def masks (g : a.Profile) (d : a.D) := a.b.mask (a.state g d)
-
-@[legal] theorem legal_state : Legal a.state := by unfold state; legal
-@[legal] theorem legal_masks : Legal a.masks := by unfold masks; legal
+@[legal_def 4] def masks (g : a.Profile) (d : a.D) := a.b.mask (a.state g d)
 
 theorem state_mono {f g} (le : f ≤ g) (d) : a.state f d ≤ a.state g d := by
   intro i; unfold state; split
@@ -89,22 +86,17 @@ theorem support (d) : a.b.Support (a.set d) (a.masks g d) :=
 
 /-! ## Utility -/
 
-def fee (Z : k.space.Sub) (i) (X : a.b.Gate i) := (k.scan (a.b.s i) Z).leak X.2
+@[legal_def 4] def fee (Z : k.space.Sub) (i) (X : a.b.Gate i) := (k.scan (a.b.s i) Z).leak X.2
 
-def tax (Z : k.space.Sub) (i) := a.mean i fun o => a.fee Z i (g.gate i o)
+@[legal_def 4] def tax (Z : k.space.Sub) (i) := a.mean i fun o => a.fee Z i (g.gate i o)
 
 /-- Expected payoff. -/
-def value (c : z.G.R) (Z : k.space.Sub) :=
+@[legal_def 4] def value (c : z.G.R) (Z : k.space.Sub) :=
   a.avg fun d => a.b.pay (a.masks g d) c Z
 
 /-- Perturbed value. -/
-def peak (c : z.G.R) (Z : k.space.Sub) :=
+@[legal_def 4] def peak (c : z.G.R) (Z : k.space.Sub) :=
   a.avg fun d => a.b.flash (a.masks g d) c Z
-
-@[legal] theorem legal_fee : Legal a.fee := by unfold fee; legal
-@[legal] theorem legal_tax : Legal a.tax := by unfold tax; legal
-@[legal] theorem legal_value : Legal a.value := by unfold value; legal
-@[legal] theorem legal_peak : Legal a.peak := by unfold peak; legal
 
 theorem mask_charge (d Z i) :
     a.b.charge (a.masks g d) Z i = a.fee Z i (a.state g d i) := rfl

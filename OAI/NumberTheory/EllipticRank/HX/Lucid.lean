@@ -82,10 +82,8 @@ end
 variable (X Y) [X.Whole] [Y.Whole]
 
 /-- Any zone gives a subobject. -/
-def subzone (U : C.Zone X.wire) : X.Sub :=
+@[legal_def 3] def subzone (U : C.Zone X.wire) : X.Sub :=
   ⟨U,by rw [Lucid.den]; exact bot_le,Whole.le X U⟩
-
-@[legal] theorem legal_subzone : Legal (@subzone G kx C) := by unfold subzone; legal
 
 @[simp] theorem dim_subzone (U) : (X.subzone U).dim = U.dim := Sub.dim_zone _
 
@@ -93,9 +91,7 @@ theorem descends (f) : Descends X Y f :=
   ⟨Whole.le Y _, by rw [Lucid.den X,Zone.image_bot]; exact bot_le⟩
 
 /-- Any wire map descends. -/
-def byMap (f : kx.Arr X.wire Y.wire) : X ⟶ₕ Y := (X.descends Y f).hom
-
-@[legal] theorem legal_byMap : Legal (@byMap G kx C) := by unfold byMap; legal
+@[legal_def 3] def byMap (f : kx.Arr X.wire Y.wire) : X ⟶ₕ Y := (X.descends Y f).hom
 
 @[simp] theorem raw_byMap (f) (x : X.El s) :
     (X.byMap Y f x).raw = C.act f x.raw := El.raw_hom _ _

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Turns
 
@@ -69,7 +70,7 @@ end
 section
 variable {X : Type 1} [Cat X] (D : Tits X)
 
-lemma line_zero [TransverseAPI.{1}] (x : Tra D) (t : ℝ) :
+lemma line_zero (x : Tra D) (t : ℝ) :
     pair x (slide 0 t) + pair x (slide 0 (-t)) = 0 := by
   simp only [pair_comm x, pair_slide, pair_zero_left]
   ring
@@ -124,7 +125,7 @@ lemma coflow {v} {x : ℝ → T.Y v (a.r A)}
   exact (lim_proj ..).congr (e.mono fun _ ht => (r.eq_flow _
     (e.mono fun _ hs => (h.loc v A hs ▸ (hx.offset hs)).le) ht).symm)
 
-variable [TransverseAPI.{1}] [ResetAPI] (ht : T.Trimmed)
+variable [ResetAPI] (ht : T.Trimmed)
 
 @[instance_reducible] def full (h : Match f a) : Full s (f.stage ht) where
   r := a.r
@@ -269,7 +270,7 @@ def restore (c : Continuation (trim a) S) : Continuation a S :=
       rw [enter, dite_eq_left hf]
       exact c.solar (A := A) (x := ⟨x, T.mem_trimSet hf⟩) v hx hf hd ht }
 
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 lemma builder {ok final : Stage ν → Prop} (hk : Stable ok)

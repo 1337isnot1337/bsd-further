@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Kit
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Tag
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
@@ -103,8 +103,6 @@ theorem passive_union (hs : Compatible S) (hd : Compatible D) (sep : Separate S 
   exact ha.symm.commute.mul_mul_mul_comm _ _
 
 end
-
-variable [Coh.HorizontalAPI]
 
 section
 variable (T W)

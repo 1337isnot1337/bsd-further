@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Graph.Laws
 public import OAI.NumberTheory.BSD.RADCOM.C02.FocusZero
@@ -53,7 +54,7 @@ def pin (w : Witness K v active S r (forget A)) :
 
 end
 
-variable [ResetAPI] [TransverseAPI.{1}] (f : Focus S) (hd : S.Trimmed)
+variable [ResetAPI] (f : Focus S) (hd : S.Trimmed)
   {A : Powers S.F}
 
 def refocus (h0 : ∀ I n, f.d (reg A I n) = 0)
@@ -88,7 +89,7 @@ def refocus (h0 : ∀ I n, f.d (reg A I n) = 0)
 
 end General
 
-theorem Has.focus [ResetAPI] [TransverseAPI.{1}]
+theorem Has.focus [ResetAPI]
     (h : Has K v active S) (hd : S.Trimmed) :
     Has K v active (S.universal.stage hd.pinned) := by
   intro r hr

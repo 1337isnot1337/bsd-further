@@ -13,30 +13,23 @@ namespace OAI.NumberTheory.RankCircuits
 open NSA Growth Square Pas
 
 
-abbrev Archive.helm (z : Archive) (s : Slot) := z.hawser.cold s
-
-@[legal] theorem Archive.legal_helm (z : Archive) : Legal z.helm := by unfold helm; legal
+@[legal_def 1] abbrev Archive.helm (z : Archive) (s : Slot) := z.hawser.cold s
 
 namespace Igneous.Freeze.Torch
 
 variable {z : Archive} (T : Torch z) (s : Slot)
 
-def gun : Dial z.Spect (z.main.X s) := ⟨fun k => T.cold s (T.rock k), by legal⟩
+@[legal_def 2] def gun : Dial z.Spect (z.main.X s) := ⟨fun k => T.cold s (T.rock k), by legal⟩
+@[legal_def 2]
 def mast : Dial z.Spect (z.main.X s) := ⟨fun k => T.cold s (uniform (T.flag k)), by legal⟩
-def yaw : Dial z.Spect (z.main.X s) := ⟨fun k => T.cold s (T.pivot k), by legal⟩
-
-@[legal] theorem legal_gun : Legal T.gun := by unfold gun; legal
-@[legal] theorem legal_mast : Legal T.mast := by unfold mast; legal
-@[legal] theorem legal_yaw : Legal T.yaw := by unfold yaw; legal
+@[legal_def 2] def yaw : Dial z.Spect (z.main.X s) := ⟨fun k => T.cold s (T.pivot k), by legal⟩
 
 
 variable {m : ℕˢ} (x : HP z.Spect (HFin m))
 
-abbrev roll (k : Steps z) := (z.helm s).move (T.gun s) x k
-abbrev swing (w) := (z.helm s).glide (T.gun s) x w
+@[legal_def 2] abbrev roll (k : Steps z) := (z.helm s).move (T.gun s) x k
+@[legal_def 2] abbrev swing (w) := (z.helm s).glide (T.gun s) x w
 
-@[legal] theorem legal_roll : Legal (@roll z T) := by unfold roll; legal
-@[legal] theorem legal_swing : Legal (@swing z T) := by unfold swing; legal
 
 lemma swing_eq (w) : T.swing s x w = T.roll s x (tickMany w) := rfl
 

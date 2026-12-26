@@ -34,11 +34,9 @@ theorem partner_link (p) (A : z.branch) :
   simp only [pow_one,inv_mul_cancel_left]
 
 
-def actBr (s : Slot) (i : k.Rix) (A : z.branch) : k.node s i ⟶ₕ k.node s i :=
+@[legal_def 2] def actBr (s : Slot) (i : k.Rix) (A : z.branch) : k.node s i ⟶ₕ k.node s i :=
   z.beam (k.low s i) k.B (k.prime i)
     (z.atPrime (k.prime i) A) (partner (k.prime i) A)
-
-@[legal] theorem legal_actBr : Legal k.actBr := by unfold actBr; legal
 
 variable {i : k.Rix} {s : Slot}
 

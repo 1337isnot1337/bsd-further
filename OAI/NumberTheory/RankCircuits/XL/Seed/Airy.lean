@@ -38,12 +38,9 @@ lemma Sync.mono (u : r.Sync s i) (ord : Nat.card G = p) (h : Pale p A)
       i.ker dvd (a := 0) (fun g ↦ map_zero (u.ker g))
     have fx : x.val ∈ r.still := fun g _ ↦ congrArg Subtype.val (hx g)
     exact ne (Subtype.ext (det _ fx x.2).symm)
-  have d := addOrderOf_dvd_natCard (⟨a,ha⟩ : i.ker)
-  suffices e : (⟨a,ha⟩ : i.ker) = 0 from congrArg Subtype.val e
-  rw [← AddMonoid.addOrderOf_eq_one_iff]
-  apply Nat.eq_one_of_dvd_one
-  rw [← cp.gcd_eq_one]
-  exact Nat.dvd_gcd (addOrderOf_dvd_of_nsmul_eq_zero ((h.sub i.ker).kills _)) d
+  have zero : (⟨a, ha⟩ : i.ker) = 0 :=
+    cop_mem (U := ⊥) cp ((h.sub i.ker).kills _) card_nsmul_eq_zero'
+  exact congrArg Subtype.val zero
 
 variable [Finite G]
 variable {Q : Subgroup G}
@@ -60,29 +57,75 @@ omit [Finite G] in
 lemma breeze_apply (x : A) (g : Q) (f : A →+ B) :
     breeze r Q f x g = f (r g x) := rfl
 
+private def rightShift (Q : Subgroup G) : Move Q Q where
+  act g x := x * g⁻¹
+  one x := by simp
+  mul g h x := by simp [mul_assoc]
+
+omit [Finite G] in
+private lemma shift_apply (g x : Q) (y : Q → B) :
+    (rightShift Q).row B g y x = y (x * g) := by
+  change y (x * g⁻¹⁻¹) = _
+  rw [inv_inv]
+
+omit [Finite G] in
+/-- For an action of a group of order `p` on a finite group killed by `p`,
+the orbit map is injective if `f` detects zero on the fixed subgroup. -/
+lemma breeze_injective (ord : Nat.card Q = p) (h : Pale p A) (f : A →+ B)
+    (det : ∀ x ∈ r.fixed Q, f x = 0 → x = 0) :
+    Injective (r.breeze Q f) := by
+  have u : (r.pre Q.subtype).Sync ((rightShift Q).row B) (r.breeze Q f) := by
+    intro g x
+    funext k
+    rw [shift_apply, breeze_apply, breeze_apply, Q.coe_mul, r.mul]
+    rfl
+  apply u.mono ord h
+  intro x hx hz
+  apply det x (fun g hg ↦ still_mem.mp hx ⟨g, hg⟩)
+  simpa only [breeze_apply, Q.coe_one, Dance.one, Pi.zero_apply] using congrFun hz 1
+
+omit [Finite G] in
+private lemma breeze_contract [Fintype Q] {f : A →+ B} (bij : Bijective (r.breeze Q f)) :
+    ∃ m : A →+ A, ∀ x, ∑ g : Q, r g (m (r (g.val)⁻¹ x)) = x := by
+  let b := AddEquiv.ofBijective (r.breeze Q f) bij
+  -- In orbit coordinates, project onto the identity coordinate.
+  -- Its translates are the projections onto the individual coordinates.
+  let single := AddMonoidHom.single (fun _ : Q ↦ B) 1
+  let m := b.symm.toAddMonoidHom.comp (single.comp f)
+  have coord (x : A) (g : Q) : f (r g (m x)) = if g = 1 then f x else 0 := by
+    change b (b.symm (single (f x))) g = _
+    rw [b.apply_symm_apply, AddMonoidHom.single_apply, Pi.single_apply]
+  refine ⟨m, fun x ↦ bij.injective ?_⟩
+  funext j
+  rw [breeze_apply, map_sum, map_sum]
+  simp only [← r.mul, ← Q.coe_mul, coord, mul_eq_one_iff_eq_inv']
+  simp [breeze_apply]
+
+/-- If the orbit map is bijective, the identity-coordinate projection
+gives a sweep preimage of every fixed vector. -/
+lemma airy_of_breeze {f : A →+ B} (bij : Bijective (r.breeze Q f)) : r.Airy Q := by
+  let _ := Fintype.ofFinite Q
+  obtain ⟨m, hm⟩ := breeze_contract bij
+  intro x hx
+  refine ⟨m x, ?_⟩
+  rw [sweep_apply]
+  simpa only [fun g : Q ↦ hx _ (Q.inv_mem g.2)] using hm x
+
 lemma Airy.bij (e : r.Airy Q) (ord : Nat.card Q = p)
     (h : Pale p A) {f : A →+ r.fixed Q}
     (inv : LeftInverse f (r.fixed Q).subtype) :
     Bijective (breeze r Q f) := by
   let _ := Fintype.ofFinite Q
   have := h.fin
-  let move : Move Q Q := ⟨fun g x ↦ x * g⁻¹,by simp,by simp [mul_assoc]⟩
-  let act := move.row (r.fixed Q)
-  have app (g x : Q) y : act g y x = y (x*g) := by
-    change y (_ * g⁻¹⁻¹) = _
-    rw [inv_inv]
-  let a := r.pre Q.subtype
-  have u : a.Sync act (breeze r Q f) := fun g x ↦ funext fun k ↦ by
-    rw [app,breeze_apply,breeze_apply,Q.coe_mul,r.mul]; rfl
-  refine (u.mono ord h ?_).bijective_of_nat_card_le ?_
-  · intro x hx hz
-    let y : r.fixed Q := ⟨x,fun g hg ↦ still_mem.mp hx ⟨g,hg⟩⟩
-    have : y = 0 := by
-      rw [← inv y]
-      have h1 := congrFun hz 1
-      rw [breeze_apply,Q.coe_one,Dance.one] at h1
-      exact h1
-    exact congrArg Subtype.val this
+  have inj : Injective (r.breeze Q f) := by
+    apply breeze_injective ord h
+    intro x hx hz
+    have eq : (⟨x, hx⟩ : r.fixed Q) = 0 := (inv ⟨x, hx⟩).symm.trans hz
+    exact congrArg Subtype.val eq
+  apply inj.bijective_of_nat_card_le
+  -- For the reverse size bound, translate a section of the sweep.
+  -- On constant functions the resulting map j recovers their value.
+  let act := (rightShift Q).row (r.fixed Q)
   let sw := (r.sweep Q).codRestrict _ (r.sweep_fixed Q)
   obtain ⟨s,hs⟩ := h.right (i := sw) (by
     intro x; obtain ⟨a,ha⟩ := e x.2
@@ -91,16 +134,17 @@ lemma Airy.bij (e : r.Airy Q) (ord : Nat.card Q = p)
     { toFun := fun y ↦ ∑ g : Q, r g (s (y g⁻¹))
       map_zero' := by simp
       map_add' := by simp [Finset.sum_add_distrib] }
-  have v : act.Sync a j := fun g y ↦ by
+  have v : act.Sync (r.pre Q.subtype) j := fun g y ↦ by
     change ∑ k : Q, r k (s (act g y k⁻¹)) = r g (∑ k : Q, r k (s (y k⁻¹)))
     rw [map_sum]
     refine (Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun k ↦ ?_)).symm
-    rw [Equiv.coe_mulLeft, app,mul_inv_rev,mul_assoc,inv_mul_cancel,mul_one,Q.coe_mul,r.mul]
+    rw [Equiv.coe_mulLeft, shift_apply, mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one,
+      Q.coe_mul, r.mul]
   refine Nat.card_le_card_of_injective _ (v.mono ord ((h.sub _).pi _) ?_)
   intro y hy hz
   have const (k : Q) : y k = y 1 := by
     have eq := congrFun (still_mem.mp hy k) 1
-    rwa [app,one_mul] at eq
+    rwa [shift_apply, one_mul] at eq
   have : j y = r.sweep Q (s (y 1)) := by
     rw [sweep_apply]
     exact Finset.sum_congr rfl fun k _ ↦ congrArg (fun x ↦ r k.val (s x)) (const _)
@@ -111,23 +155,7 @@ lemma Airy.bij (e : r.Airy Q) (ord : Nat.card Q = p)
 lemma Airy.contract (e : r.Airy Q) (ord : Nat.card Q = p) (h : Pale p A) [Fintype Q] :
     ∃ m : A →+ A, ∀ x, ∑ g : Q, r g (m (r (g.val)⁻¹ x)) = x := by
   obtain ⟨f,hf⟩ := h.left (r.fixed Q).subtype_injective
-  have bij := e.bij ord h hf
-  obtain ⟨s,hs⟩ := h.right bij.surjective
-  let k : A →+ Q → r.fixed Q :=
-    { toFun := fun x g ↦ if g = 1 then f x else 0
-      map_zero' := by ext; simp
-      map_add' := fun x y ↦ funext fun g ↦ by rw [map_add,Pi.add_apply]; split <;> simp }
-  refine ⟨s.comp k,fun x ↦ bij.injective (funext fun j ↦ ?_)⟩
-  rw [map_sum,Finset.sum_apply,Finset.sum_eq_single j⁻¹]
-  · rw [breeze_apply,breeze_apply,← r.mul,Q.coe_inv,mul_inv_cancel,Dance.one,
-      AddMonoidHom.comp_apply,inv_inv]
-    have eq := congrFun (hs (k (r j x))) 1
-    rw [breeze_apply,Q.coe_one,Dance.one] at eq
-    exact eq.trans (ite_eq_left rfl)
-  · intro g _ ne
-    rw [breeze_apply,← r.mul,← Q.coe_mul,AddMonoidHom.comp_apply]
-    exact (congrFun (hs _) (j*g)).trans (ite_eq_right (mt mul_eq_one_iff_eq_inv'.mp ne))
-  · simp
+  exact breeze_contract (e.bij ord h hf)
 
 lemma Airy.duet_left (e : r.Airy Q) (ord : Nat.card Q = p) (h : Pale p A) (s : Dance G B) :
     (r.duet s).Airy Q := by

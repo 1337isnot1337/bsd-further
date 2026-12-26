@@ -888,8 +888,11 @@ index($1, "public theorem " j)==1 {
       if (n!=size) exit 1
       for (i=1; i<=n; i++) {
         found=0
-        for (k=1; k<=size; k++) if (bare(args[k])==seq[i]) { body=body "\n" args[k]; found++ }
+        for (k=1; k<=size; k++) if (bare(args[k])==seq[i]) { input=args[k]; found++ }
         if (found!=1) exit 1
+        # by_rounds gets WallFreezeTheory through WallTheory and WallDetTheory.
+        if (key=="C06.Transfer.Service" && seq[i]=="WallFreezeTheory") { inherited++; continue }
+        body=body "\n" input
       }
     } else for (i=1; i<=size; i++) body=body "\n" args[i]
     print body
@@ -898,7 +901,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=44 || users!=25) exit 1 }
+END { if (removed!=44 || users!=25 || inherited!=1) exit 1 }
 ' "$work/c04" > "$work/c03"
 # The curve, jet, band and Riemann-Roch steps, the C13 grade steps and the C07 laws are ordinary theorems now.
 # Drop them from the original proof, and give their outside inputs to the statements that used
@@ -986,10 +989,12 @@ index($1, "public theorem " j)==1 {
 END { if (removed!=49 || users!=41) exit 1 }
 ' "$work/c03" > "$work/ec"
 # Expand these providers in the original proof. Their callers now use ordinary theorems.
-# Keep the external inputs in order of first use. The rank ultraproduct has no inputs.
+# Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
+# the exact window models, tensor pressure, restriction transport, slot theory,
+# the kernel laws and the profile slot laws have no inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
-echo "Applying the C04 engine and receiving system theorems and the separation limit directly."
+echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws and the profile slot laws directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 awk '
 BEGIN {
@@ -1001,7 +1006,8 @@ BEGIN {
     "Diag.Pack.Theory Energy.GradedEI Renew.StableRankTheory Renew.RawTheory " \
     "Renew.ExtensionTheory C04.Company C04.Lift.Receive C04.Lift.ReceiveComponent " \
     "C04.PairSupply Sep.LimitKeep C07.RawThm Coh.GenericViaTheory Coh.IsoSatService " \
-    "PhaseRF.CollisionThm Rot.UnaryTheory", names, " ")
+    "PhaseRF.CollisionThm Rot.UnaryTheory LitMult.Arithmetic Tower.BaseMultAPI " \
+    "HFrame.Kit Coh.HorizontalAPI Coh.MarkerAPI", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1026,8 +1032,16 @@ function expand(arg,    name,level,input,i) {
     expand(input)
   }
 }
-index($1, "public theorem " j "Sheet.UPTheory ")==1 { removed++; next }
-{ models+=gsub("\n      [(]@_root_[.]" j "Sheet[.]UPTheory[)]", "") }
+index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
+  index($1, "public theorem " j "C02.Cell.ExactTheory ")==1 ||
+  index($1, "public theorem " j "TensorPressureTheory ")==1 ||
+  index($1, "public theorem " j "RFTransport ")==1 ||
+  index($1, "public theorem " j "SlotTheory ")==1 ||
+  index($1, "public theorem " j "PhaseRF.KernelTheory ")==1 ||
+  index($1, "public theorem " j "PhaseRF.PrSlotTheory ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
+index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 index($1, "public theorem " j)==1 {
   key=substr($1,length("public theorem " j)+1)
   sub(/([.]\{.*)? :$/,"",key)
@@ -1052,7 +1066,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=31 || users!=17 || models!=30) exit 1 }
+END { if (removed!=43 || users!=45 || models!=86) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

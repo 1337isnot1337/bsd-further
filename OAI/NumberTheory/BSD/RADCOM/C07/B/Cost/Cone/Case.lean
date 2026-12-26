@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Configuration and comparison test for cone cost
@@ -117,7 +118,7 @@ theorem ub {a} (ha : a ∈ k.s) : k.U a ≤ k.Mg.full := (k.cuts a ha).le
 theorem bundleV : W.Bundle k.V := (k.retro.rf k.p.dp).bundle_S ..
 theorem bundleV' : W.Bundle k.V' := (k.retro.rf k.p.enlarged).bundle_S ..
 
-theorem neutralH [Coh.HorizontalAPI] : W.Neutral k.H :=
+theorem neutralH : W.Neutral k.H :=
   (W.neutral_horiz E k.p.horiz.toPD).mul k.neutral
 
 theorem L_nn : 0 ≤ k.L := (Real.exp_pos _).le.trans k.p.slope
@@ -160,8 +161,6 @@ theorem X_nonpos {t} (ht : t ≤ 0) : k.X t = (k.Vg' * k.Hg).full := by
   rw [k.test_nonpos (sub_nonpos.mpr (ht.trans (mul_nonneg k.L_nn u.property.1))),
     Ob.cross_full_right (k.pre_bound _)]
 
-variable [Coh.HorizontalAPI]
-
 theorem test_fee {t} (ht : t ≤ k.T) : W.Fee k.H (k.test t) (k.F * W.r k.H) := by
   rcases le_total 0 t with h | h
   · exact k.fee t ⟨h, ht⟩
@@ -178,7 +177,7 @@ theorem R_nn : 0 ≤ k.R := div_nonneg (mul_nonneg (Real.exp_pos _).le k.B.h_non
 def J := (k.K + 2) * k.R + k.F
 
 theorem X_fee
-    [Coh.HorizontalAPI] [Coh.HJetAPI] {t} (ht : t ≤ k.T)
+    [Coh.HJetAPI] {t} (ht : t ≤ k.T)
     : W.Fee (k.V' * k.H) (k.X t) (k.J * W.r (k.V' * k.H)) := by
   rw [X, J, ← k.etaV', ← k.etaH]
   refine stair k.bundleV' k.neutralH.bundle k.pre_anti ?_
@@ -193,11 +192,11 @@ theorem X_fee
     exact k.retro.pre k.full.K_nonneg k.p.enlarged k.B u.property
   · exact fun u => k.test_fee ((sub_le_self _ (mul_nonneg k.L_nn u.property.1)).trans ht)
 
-theorem d_nonneg [SlotTheory] : 0 ≤ W.d k.V' :=
+theorem d_nonneg : 0 ≤ W.d k.V' :=
   let h := k.retro.rf k.p.enlarged
   h.d_S_nonneg (h.maxEval.eval_epi le_rfl)
 
-theorem X_qdeg_nonneg [SlotTheory] [Coh.HorizontalAPI] (x) (hx : W.Reg (k.V' * k.H) x)
+theorem X_qdeg_nonneg (x) (hx : W.Reg (k.V' * k.H) x)
     : 0 ≤ W.qdeg (k.V' * k.H) x :=
   let h := (k.retro.rf k.p.enlarged).right k.neutralH
   h.qdeg_S_nonneg (h.maxEval.eval_epi (B := k.B) le_rfl) hx

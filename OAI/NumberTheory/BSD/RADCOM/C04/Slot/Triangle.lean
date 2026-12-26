@@ -3,7 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cap
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
-import OAI.NumberTheory.BSD.RADCOM.C07.A.CellAnalysis
+import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Basic
+import OAI.NumberTheory.BSD.RADCOM.Midpoint
 
 /-!
 # Variable-denominator triangles
@@ -22,37 +23,31 @@ is precisely the capped triangle there.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Overlap
 
+private theorem split_band_at {J : Band} {x : ℝ} (hx : x ∈ J.carrier) :
+    ∃ L R, J.Bin L R ∧ L.hi = x ∧ R.lo = x :=
+  ⟨⟨_, _, hx.1, (sub_le_sub hx.2.le le_rfl).trans J.small⟩,
+    ⟨_, _, hx.2, (sub_le_sub le_rfl hx.1.le).trans J.small⟩,
+    ⟨rfl, rfl, rfl⟩, rfl, rfl⟩
+
 namespace Mask
 variable {I : Band} {m mν : Band → ℝ}
-open Filter Topology
 
-private theorem squeeze
-    (mass : I.Weighted m mν)
-    {k} (hk : 0 ≤ k)
-    (f : Band → ℝ) (sub : ∀ ⦃J L R⦄, J ≤ I → J.Bin L R → f J ≤ f L + f R)
-    (bound : ∀ ⦃J⦄, J ≤ I → f J ≤ m J * (J.nuHi - J.nuLo) * k)
-    : f I ≤ 0 := by
-  have t : Tendsto (fun ε ↦ m I * ε * k) (𝓝[>] 0) (𝓝 0) := by
-    simpa using
-      ((tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id (α := ℝ)) (a := 0)
-        (s := Set.Ioi 0)).const_mul (m I)).mul_const k
-  apply ge_of_tendsto t
-  filter_upwards [self_mem_nhdsWithin] with ε (he : 0 < ε)
-  apply Band.patch (P := fun J ↦ f J ≤ m J * ε * k)
-  · intro J L R h b l r
-    refine (sub h b).trans ((add_le_add l r).trans ?_)
-    rw [← mass.add h b.subdivision, Fintype.sum_bool]
-    simp only [Bool.cond_true, Bool.cond_false]
-    exact (by ring : _ = _).le
-  · intro x _
-    have c := Real.continuous_exp.continuousAt (x := x)
-    refine
-      ⟨_, c (Ioo_mem_nhds (sub_lt_self _ (half_pos he)) (lt_add_of_pos_right _ (half_pos he))), ?_⟩
-    intro J h _ sub
-    have l : Real.exp x - ε / 2 < J.nuLo := (sub Band.lo_mem_cc).1
-    have r : J.nuHi < Real.exp x + ε / 2 := (sub Band.hi_mem_cc).2
-    exact (bound h).trans
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) (mass.nonneg h)) hk)
+-- Band endpoints are logarithms. Bisect the frequency interval itself.
+private theorem bisect_frequency (J : Band) :
+    ∃ L R, J.Bin L R ∧ L.dNu = J.dNu / 2 ∧ R.dNu = J.dNu / 2 := by
+  let mid := (J.nuLo + J.nuHi) / 2
+  have pos : 0 < mid := half_pos (add_pos J.nuLo_pos J.nuHi_pos)
+  have em := Real.exp_log pos
+  have inside : Real.log mid ∈ J.carrier := by
+    rw [Band.mem_carrier, ← Real.exp_lt_exp, ← Real.exp_lt_exp (x := Real.log mid), em]
+    exact ⟨left_lt_add_div_two.mpr J.nuLo_lt_nuHi, add_div_two_lt_right.mpr J.nuLo_lt_nuHi⟩
+  obtain ⟨L, R, b, l, r⟩ := split_band_at inside
+  refine ⟨L, R, b, ?_⟩
+  simp only [Band.dNu, Band.nuHi, Band.nuLo, l, r, b.lo, b.hi, em]
+  unfold mid Band.nuLo Band.nuHi
+  constructor
+  · ring
+  · ring
 
 variable {α : Type*} [Lattice α] [OrderBot α] (M : Mask α)
 
@@ -63,27 +58,37 @@ theorem weighted
     (X : Band → α) (bin : ∀ ⦃J L R⦄, J ≤ I → J.Bin L R → X J = X L ⊔ X R ∧ X L ⊓ X R = ⊥)
     (bounds : ∀ ⦃J⦄, J ≤ I → m J * J.nuLo * k ≤ M.low (X J) ∧ M.high (X J) ≤ m J * J.nuHi * k)
     : M.Has (X I) (mν I * k) := by
+  -- Both errors are bounded by the mass times the frequency spread, scaled by k.
+  let bound (c : ℝ) := ∀ ⦃J : Band⦄, J ≤ I →
+    mν J * k - M.low (X J) ≤ c * (m J * J.dNu * k) ∧
+    M.high (X J) - mν J * k ≤ c * (m J * J.dNu * k)
+  have start : bound 1 := by
+    intro J h
+    unfold Band.dNu
+    constructor
+    · linarith only [(bounds h).1, mul_le_mul_of_nonneg_right (mass.hi h) hk]
+    · linarith only [(bounds h).2, mul_le_mul_of_nonneg_right (mass.lo h) hk]
+  -- The two masses add and both spreads halve.
+  have half (c) (hc : bound c) : bound (c / 2) := by
+    intro J h
+    obtain ⟨L, R, b, l, r⟩ := bisect_frequency J
+    have left := hc (b.left.trans h)
+    have right := hc (b.right.trans h)
+    rw [l] at left
+    rw [r] at right
+    obtain ⟨join, disj⟩ := bin h b
+    have low := M.sup_low (X L) (X R)
+    have high := M.sup_high (X L) (X R)
+    rw [← join, disj, bot.1] at low
+    rw [← join, disj, bot.2] at high
+    rw [← mass.add h b.subdivision, ← mass.addν h b.subdivision]
+    simp only [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
+    constructor
+    · linarith only [left.1, right.1, low]
+    · linarith only [left.2, right.2, high]
   apply M.has
-  · apply sub_nonpos.mp
-    refine squeeze mass hk (fun J ↦ mν J * k - M.low (X J)) ?_ ?_
-    · intro J L R h b
-      have v := M.sup_low (X L) (X R)
-      rw [← (bin h b).1, (bin h b).2, bot.1] at v
-      rw [← mass.addν h b.subdivision, Fintype.sum_bool]
-      simp only [Bool.cond_true, Bool.cond_false]
-      linarith only [v]
-    · intro J h
-      linarith only [(bounds h).1, mul_le_mul_of_nonneg_right (mass.hi h) hk]
-  · apply sub_nonpos.mp
-    refine squeeze mass hk (fun J ↦ M.high (X J) - mν J * k) ?_ ?_
-    · intro J L R h b
-      have v := M.sup_high (X L) (X R)
-      rw [← (bin h b).1, (bin h b).2, bot.2] at v
-      rw [← mass.addν h b.subdivision, Fintype.sum_bool]
-      simp only [Bool.cond_true, Bool.cond_false]
-      linarith only [v]
-    · intro J h
-      linarith only [(bounds h).2, mul_le_mul_of_nonneg_right (mass.lo h) hk]
+  · exact sub_nonpos.mp (nonpos_of_halving start half fun _ hc ↦ (hc le_rfl).1)
+  · exact sub_nonpos.mp (nonpos_of_halving start half fun _ hc ↦ (hc le_rfl).2)
 
 end Mask
 
@@ -97,16 +102,9 @@ private theorem bin_restrict {I L R J : Band} (b : I.Bin L R) (h : J ≤ I)
   · exact .inl ⟨left, a⟩
   rcases le_or_gt L.hi J.lo with c | c
   · exact .inr (.inl ⟨b.mid.ge.trans c, right⟩)
-  right
-  right
-  exact ⟨
-    ⟨_, _, c, (sub_le_sub a.le le_rfl).trans J.small⟩,
-    ⟨_, _, a, (sub_le_sub le_rfl c.le).trans J.small⟩,
-    ⟨rfl, rfl, rfl⟩,
-    ⟨left, le_rfl⟩,
-    b.mid.ge,
-    right
-  ⟩
+  obtain ⟨l, r, split, hl, hr⟩ := split_band_at (J := J) ⟨c, a⟩
+  exact .inr (.inr ⟨l, r, split, ⟨left.trans split.lo.ge, hl.le⟩,
+    b.mid.ge.trans hr.ge, split.hi.le.trans right⟩)
 
 private theorem box_bin {I L R : Band} (b : I.Bin L R) (z a : ℝ)
     : ((I.translate z).box a).Bin ((L.translate z).box a) ((R.translate z).box a) :=
@@ -225,23 +223,6 @@ private theorem bin {A B} (bin : I.Bin A B) (aH : a ≤ H)
   exact sup_le_sup ((f.sub bin.left).enter aH l hy ya yt pd (le splt.left))
     ((f.sub bin.right).enter aH r hy ya yt pd (le splt.right))
 
-omit f in
-private theorem direct
-    {A B x y u v : s.L w} (d : A ⊓ B = ⊥) (xA : x ≤ A) (yB : y ≤ B) (uA : u ≤ A) (vB : v ≤ B)
-    : (x ⊔ y) ⊓ (u ⊔ v) = (x ⊓ u) ⊔ (y ⊓ v) ∧ (x ⊓ u) ⊓ (y ⊓ v) = ⊥ := by
-  have dz {i j} (l : i ≤ A) (r : j ≤ B) : i ⊓ j = ⊥ := bot_unique ((inf_le_inf l r).trans d.le)
-  have val {i j} (l : i ≤ A) (r : j ≤ B) : s.wtL (i ⊔ j) = s.wtL i + s.wtL j := by
-    rw [← wtL_val, dz l r, wtL_bot, add_zero]
-  refine ⟨
-    Eq.symm (eq_of_ge
-      (sup_le (inf_le_inf le_sup_left le_sup_left) (inf_le_inf le_sup_right le_sup_right)) ?_),
-    dz (inf_le_left.trans xA) (inf_le_left.trans yB)
-  ⟩
-  rw [val (inf_le_left.trans xA) (inf_le_left.trans yB)]
-  have e := s.wtL_val (x ⊔ y) (u ⊔ v)
-  rw [sup_sup_sup_comm, val (sup_le xA uA) (sup_le yB vB), val xA yB, val uA vB] at e
-  linarith only [e, s.wtL_val x u, s.wtL_val y v]
-
 variable {M : Mask (s.L w)} {m mν : Band → ℝ}
 
 private theorem has_inter
@@ -260,9 +241,13 @@ private theorem has_inter
     have e := f.sub h
     have l := e.sub bin.left
     have r := e.sub bin.right
-    rw [e.bin bin aH, pkt, ((e.see.thinner bH).rect_bin s.nn le_rfl (box_bin bin z b) w).1]
-    exact direct ((e.see.thinner aH).rect_bin s.nn le_rfl (box_bin bin z a) w).2 (l.pkt_bound aH)
-      (r.pkt_bound aH) ((l.see.thinner aH).pkt_mono ba) ((r.see.thinner aH).pkt_mono ba)
+    have packets := (e.see.thinner bH).rect_bin s.nn le_rfl (box_bin bin z b) w
+    have disj := disjoint_iff.mpr ((e.see.thinner aH).rect_bin s.nn le_rfl (box_bin bin z a) w).2
+    rw [e.bin bin aH, pkt, packets.1]
+    constructor
+    · exact disj.sup_inf_sup (l.pkt_bound aH) (r.pkt_bound aH)
+        ((l.see.thinner aH).pkt_mono ba) ((r.see.thinner aH).pkt_mono ba)
+    · exact bot_unique ((inf_le_inf inf_le_right inf_le_right).trans packets.2.le)
   · intro J h
     have e := f.sub h
     have see := e.see.thinner bH

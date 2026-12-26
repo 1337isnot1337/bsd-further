@@ -108,8 +108,6 @@ lemma bead_unit (h : Pair q P Q) (hv : Reduces v q) : bead v P Q = 1 := by
   rw [bead, h.left.unit hv, h.right.unit hv, h.sum.unit hv, h.diff.unit hv]
   simp
 
-variable [Weighted]
-
 lemma gauss (h : Pair q P Q) (d : Pair q R S) (hv : Reduces v q) :
     gaussV v (ratio P Q R S) = 1 := by
   rw [gauss_ratio hv.nonarch h.apart d.apart, h.bead_unit hv, d.bead_unit hv, div_one]
@@ -194,7 +192,7 @@ lemma changed_column [NeZero N] [NeZero M] (d : M ∣ N) (hM : 3 ≤ M)
   refine ⟨P, spin_ne _ hn, hn, fun e => hd ?_, sub_ne_zero.mpr hP⟩
   simpa only [map_add, lower_sail, sail_level hk, map_zero] using congrArg (lower d) e
 
-lemma detect_tame [Weighted] {b} (hb : Pedestal b) (hv : Reduces v q)
+lemma detect_tame {b} (hb : Pedestal b) (hv : Reduces v q)
     (d : b ∣ N) (hq : ¬ q.val ∣ N) {K} (hK : HasRoots K N)
     {a : CX} (ha : a.ga ∈ (Level.full b).ga) (h : a.ga ∉ (Level.full N).ga) :
     ∃ f ∈ fiber N K, a • f ∈ fiber N K ∧ Flake v f ∧ Flake v (a • f - f) := by

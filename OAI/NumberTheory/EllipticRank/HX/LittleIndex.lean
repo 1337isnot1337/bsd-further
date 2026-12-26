@@ -29,8 +29,7 @@ instance : AllLegal (Wire G) := ⟨fun W => legal_all W.ix⟩
 @[legal] theorem Wire.legal_ix : Legal (@ix G) := by legal_intro T W h; exact h
 @[legal] theorem Wire.legal_mk : Legal (@mk G) := by legal_intro T I h m hm; exact h
 
-def prod (A B : Wire G) : Wire G := ⟨UnionObj A.ix B.ix⟩
-@[legal] theorem legal_prod : Legal (@prod G) := by unfold prod; legal
+@[legal_def 1] def prod (A B : Wire G) : Wire G := ⟨UnionObj A.ix B.ix⟩
 
 section
 variable (W : I → Wire G)
@@ -63,15 +62,12 @@ theorem pi_ix [G.Small I] (h : Legal W) : (pi W).ix = ISigma (pack W) := by
 
 variable [G.Small I]
 
-def slot (h : Legal W) (i : I) (j : (W i).ix) : (pi W).ix :=
+@[legal_def 1] def slot (h : Legal W) (i : I) (j : (W i).ix) : (pi W).ix :=
   itransport _ _ (pi_ix W h).symm (ISigma.mk i (itransport _ _ (pack_apply W h i).symm j))
 
-def splitSlot (h : Legal W) (z : (pi W).ix) : Σ i, (W i).ix :=
+@[legal_def 1] def splitSlot (h : Legal W) (z : (pi W).ix) : Σ i, (W i).ix :=
   let x := itransport _ _ (pi_ix W h) z
   ⟨ISigma.fst x, itransport _ _ (pack_apply W h _) (ISigma.snd x)⟩
-
-@[legal] theorem legal_slot : Legal (@slot G) := by unfold slot; legal
-@[legal] theorem legal_splitSlot : Legal (@splitSlot G) := by unfold splitSlot; legal
 
 theorem tr_tr {A B : NSA.Obj.{0}} (e : A = B) (e' : B = A) (x : A) :
     itransport _ _ e' (itransport _ _ e x) = x := by

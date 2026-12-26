@@ -31,9 +31,7 @@ attribute [trop_trigger val] mod
 
 variable {F : V.Frame} {X Y : V.Flag} (x : F.Code X) (y : F.Code Y)
 
-def res (i) := G.res' (x.val i) (x.mod i)
-
-@[legal] theorem legal_res : Legal x.res := by unfold res; legal
+@[legal_def 7] def res (i) := G.res' (x.val i) (x.mod i)
 
 theorem marks (t) : F.Marks (X.cut t) (fun i => t ≤ x.val i) :=
   ⟨by legal,fun h => (x.low _).trans (X.antitone h), fun h => x.high (not_le.mp h)⟩

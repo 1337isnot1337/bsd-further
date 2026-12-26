@@ -68,7 +68,7 @@ open Flip
 variable (g f : a.Profile)
 
 /-- Switch from g to f on a subset of cards. -/
-def blend (s : I → Prop) : a.Profile where
+@[legal_def 4] def blend (s : I → Prop) : a.Profile where
   gate i := if s i then f.gate i else g.gate i
   ok := Deck.legal_pi fun i => by split <;> legal
   best i o := by
@@ -76,14 +76,10 @@ def blend (s : I → Prop) : a.Profile where
     · exact f.best i o
     · exact g.best i o
 
-@[legal] theorem legal_blend : Legal a.blend := by unfold blend; legal
-
 /-- Scene at card i: previous cards switched; leave the whole current
 group open. -/
-def scene (i : I) (d : a.D) : a.b.State :=
+@[legal_def 4] def scene (i : I) (d : a.D) : a.b.State :=
   fun j => if a.group j = a.group i then ⊤ else a.state (a.blend g f (prior i)) d j
-
-@[legal] theorem legal_scene : Legal a.scene := by unfold scene; legal
 
 theorem blend_mono {g f g' f'} (hg : g ≤ g') (hf : f ≤ f') (s) :
     a.blend g f s ≤ a.blend g' f' s := by
@@ -138,9 +134,7 @@ theorem scene_support (i d) :
     exact a.state_off _ (by simpa [u,a.active_other ne] using n)
 
 /-- Preview: read through the scene with open gate. -/
-def preview (Z : k.space.Sub) (i d) := a.b.see (a.scene g f i d) Z i
-
-@[legal] theorem legal_preview : Legal a.preview := by unfold preview; legal
+@[legal_def 4] def preview (Z : k.space.Sub) (i d) := a.b.see (a.scene g f i d) Z i
 
 @[simp] theorem preview_top (i d) : a.preview g f ⊤ i d = ⊤ := by
   obtain ⟨S,h,r,s⟩ := a.scene_support g f i d
@@ -158,9 +152,7 @@ theorem preview_mono {g f g' f'} (hg : g ≤ g') (hf : f ≤ f') {Z Z'} (le : Z 
   a.b.see_mono (a.scene_mono hg hf i d) le i
 
 /-- Install a gate on the scene. -/
-def showAt (i d) (x : a.b.Gate i) := a.b.put i x (a.scene g f i d)
-
-@[legal] theorem legal_showAt : Legal a.showAt := by unfold showAt; legal
+@[legal_def 4] def showAt (i d) (x : a.b.Gate i) := a.b.put i x (a.scene g f i d)
 
 @[simp] theorem show_here (i d x) : a.showAt g f i d x i = x := a.b.put_here ..
 

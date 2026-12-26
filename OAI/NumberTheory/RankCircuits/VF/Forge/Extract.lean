@@ -19,11 +19,9 @@ variable {Z : Core z} {R : Wind z} {T : Flurries z p}
 variable {t : Slot} {x y : ℝˢ}
 
 /-- Candidate output by loose cuts (slot) and source cuts (section). -/
-def extract (Z : Core z) : Output z where
+@[legal_def 1] def extract (Z : Core z) : Output z where
   Y s := Z.boxMap (z.vf.loose s) (-amplitude) amplitude (z.vf.loose_mono s)
   K x := Z.boxMap (z.vf.source x) (-amplitude) amplitude (z.vf.source_mono x)
-
-@[legal] theorem legal_extract : Legal (extract (z:=z)) := by unfold extract; legal
 
 theorem fine (z : Archive) {s : Slot} (hs : s.Good pin) : s.Good z.vf.f := by xtrop
 

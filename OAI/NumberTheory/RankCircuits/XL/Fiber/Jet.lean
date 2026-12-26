@@ -21,8 +21,6 @@ open Analytic.FieldChart (stopDelta stopDelta_eq)
 
 variable {q : Primes}
 
-variable [FiberAPI]
-
 lemma Sail.weight (s : Sail q) (d) : weight q s.w d = 1 :=
   weight_one ((axis_param q).one s).le _
 

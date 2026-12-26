@@ -143,9 +143,7 @@ variable {q} (x : q.Sheet)
 /-- The paid condition required for receipts (not for playing). -/
 def Paid := ∀ i, k.PaidFlag (q.s i) (x.T i)
 
-def gate (i) (t : ℝˢ) : q.game.b.Gate i := ((x.T i).cut t,(x.M i).cut t)
-
-@[legal] theorem legal_gate : Legal (gate (q := q)) := by unfold gate; legal
+@[legal_def 4] def gate (i) (t : ℝˢ) : q.game.b.Gate i := ((x.T i).cut t, (x.M i).cut t)
 
 theorem under (i) {t} (h : t ≤ -q.wall i) : x.gate i t = ⊤ :=
   Prod.ext (((q.face i).box (x.target i)).low h) (((q.face i).box (x.stored i)).low h)
@@ -161,18 +159,14 @@ theorem sound (p : x.Paid) (i t) :
   ⟨(p i).cut t,x.optimal i t⟩
 
 /-- Stage profile. -/
-def play (t : ℝˢ) : q.game.Profile where
+@[legal_def 4] def play (t : ℝˢ) : q.game.Profile where
   gate i u := x.gate i (t - q.o i u)
   ok := by legal
   best i _ := x.optimal i _
 
-def high (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t-q.radius i)
+@[legal_def 4] def high (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t - q.radius i)
 
-def low (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t+q.radius i)
-
-@[legal] theorem legal_play : Legal (play (q := q)) := by unfold play; legal
-@[legal] theorem legal_high : Legal (high (q := q)) := by unfold high; legal
-@[legal] theorem legal_low : Legal (low (q := q)) := by unfold low; legal
+@[legal_def 4] def low (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t + q.radius i)
 
 theorem play_anti : Antitone x.play := fun _ _ h i _ => x.mono i (sub_le_sub_right h _)
 

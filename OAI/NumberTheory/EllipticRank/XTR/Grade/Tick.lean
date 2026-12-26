@@ -16,10 +16,8 @@ variable (g : Bins G)
 
 /- Geometry of cells. -/
 
-def mark (p j : ℕˢ) : ℝˢ :=
+@[legal_def 2] def mark (p j : ℕˢ) : ℝˢ :=
   if j < g.n then g.a + j*g.h + p*g.error else g.b
-
-@[legal] theorem legal_mark : Legal g.mark := by unfold mark; legal
 
 private theorem mark_cast (p : g.Shift) (j : ℕˢ) :
     g.mark (hval p) j = if j < g.n then g.line p j else g.b := rfl

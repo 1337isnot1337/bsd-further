@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Models
 
@@ -11,21 +12,12 @@ variable {X Y : Mold} {r : RP} {S : Zone r} {A : X.Mat Y} {c d h : ℝ}
 
 lemma Local.mask (ha : A.Local S c) (le : d ≤ c) :
     ∃ B : X.Mat Y, B.Local (⊤ : Zone r) c ∧ (B-A).Local S d ∧ B.Local Sᶜ d := by
-  obtain ⟨a,hx,hd,eq⟩ := Bill.exists_zero_deg_at ⊤ r d
-  let b := a + (c-d) • S.bill
-  have le' : a ≤ b :=
-    le_add_of_nonneg_right (smul_nonneg (sub_nonneg.mpr le) S.bill_nonneg)
-  have yes (v) (hv : v ∈ S) : b v = c := by simp [b,eq,Zone.bill_mem hv]
-  have no (v) (hv : v ∉ S) : b v = d := by simp [b,eq,Zone.bill_notMem hv]
-  obtain ⟨B,hb,hp,err⟩ := ha.toGood.crt hx hd.ge S.over_all le'
-    (fun v hv => by rw [yes v hv]; exact ha.low v hv)
-  refine ⟨B,hb.loc hp ?_,⟨hb.sub ha.toGood, ?_⟩,hb.loc hp (fun v hv => (no v hv).le)⟩
-  · intro v _
-    by_cases hv : v ∈ S
-    · exact (yes v hv).le
-    · exact (no v hv).trans_le le
+  obtain ⟨B, m⟩ := ha.masked (sub_nonneg.mpr le)
+  refine ⟨B, m.loc, ⟨m.gl.toGood.sub ha.toGood, ?_⟩, ⟨m.gl.toGood, ?_⟩⟩
   · intro v hv
-    simpa [eq] using ent_neg (err v hv)
+    simpa using ent_neg (m.err v hv)
+  · intro v hv
+    simpa using m.away v hv
 
 variable {ι : Type*} {s : Finset ι}
 

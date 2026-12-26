@@ -22,10 +22,8 @@ open scoped Square.CastFees
 variable {z : Station} (k : Setup z)
 
 /-- High pixel. -/
-def glint (s : Slot) (Z : k.space.Sub) (i : k.Rix) : (k.node s i).Sub :=
+@[legal_def 2] def glint (s : Slot) (Z : k.space.Sub) (i : k.Rix) : (k.node s i).Sub :=
   (k.hi s i).image (z.paint k.B (k.prime i) .canon Z)
-
-@[legal] theorem legal_glint : Legal k.glint := by unfold glint; legal
 
 theorem scan_glint (s) (Z) : k.scan s Z = Sub.pi (k.glint s Z) := by
   unfold scan Correction.Port.read

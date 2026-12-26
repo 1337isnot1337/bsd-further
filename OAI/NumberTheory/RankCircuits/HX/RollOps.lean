@@ -79,9 +79,7 @@ end Obj.Sub
 namespace Obj
 
 def rollKer (X : C.Obj) (t : G.R) : X.Sub := (⊥ : X.Sub).back t
-def rollIm (X : C.Obj) (t : G.R) : X.Sub := (⊤ : X.Sub).roll t
-
-@[legal] theorem legal_rollIm : Legal (@rollIm G kx C _) := by unfold rollIm; legal
+@[legal_def 4] def rollIm (X : C.Obj) (t : G.R) : X.Sub := (⊤ : X.Sub).roll t
 
 @[simp] theorem mem_rollKer {x : X.El s} :
     x ∈ₕ X.rollKer t ↔ x.roll t = 0 := by simp [rollKer]

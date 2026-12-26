@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Mesh
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
@@ -16,7 +15,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Hard
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHService
 
 /-!
@@ -118,7 +116,7 @@ private lemma two_small {a b : ℝ} (h : a < b) (M N : ℝ) :
   exact (pos.and ((t.eventually (ge_mem_nhds hσ)).and (l.eventually (ge_mem_nhds e)))).exists
 
 variable
-  [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes]
+  [W.Scaled] [R.Law] [R.HasTapes]
   [R.action.PScaling]
 
 /-- Hard optimizer: spectator is a tape of the optimizer's width. The
@@ -244,7 +242,7 @@ lemma MeshApprox.compare [Φ.PScaling] (hx : Φ.Code A X) (hp : p.Nonneg)
   linear_combination o + ew + ep + em + sort + z.R*t*tri
 
 variable
-  [TensorPressureTheory] [C09.SoftHard.Service.{0}] [W.Scaled]
+  [C09.SoftHard.Service.{0}] [W.Scaled]
   [R.Law] [R.HasTapes] [R.action.PScaling]
 
 /-- Soft optimizer: spectator is the mesh product; approximating core
@@ -299,7 +297,7 @@ end OAI.NumberTheory.BSD.RADCOM.CoreAction
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
-attribute [local instance] tensorPressureTheory C09.SoftHard.service
+attribute [local instance] C09.SoftHard.service
 
 public instance optimal {W : Coh} [W.Core] [W.Scaled] {G : QGroup} (R : Rotor W G)
     [R.Law] [R.HasTapes] : R.action.Optimal :=

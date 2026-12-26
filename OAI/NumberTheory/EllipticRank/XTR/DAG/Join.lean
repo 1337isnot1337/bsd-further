@@ -14,20 +14,16 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 namespace Sector
 
-def pair (l r : V.Sub) : V.Sector :=
+@[legal_def 3] def pair (l r : V.Sub) : V.Sector :=
   ⟨l ⊓ r, r, inf_le_right⟩
-
-@[legal] theorem legal_pair : Legal (@pair G κ C) := by unfold pair; legal
 
 @[simp] theorem pair_eta (x : V.Sector) : pair x.lo x.hi = x :=
   Sector.ext (inf_eq_left.mpr x.le) rfl
 
 variable {I : NSA.Obj.{0}} [G.Small I]
 
-def join (x : I → V.Sector) : V.Sector :=
+@[legal_def 3] def join (x : I → V.Sector) : V.Sector :=
   pair (⋁ₕ i, (x i).lo) (⋁ₕ i, (x i).hi)
-
-@[legal] theorem legal_join : Legal (@join G κ C) := by unfold join; legal
 
 theorem le_join (x : I → V.Sector) (i : I) : x i ≤ join x :=
   ⟨le_inf (Sub.le_join (fun j => (x j).lo) i)

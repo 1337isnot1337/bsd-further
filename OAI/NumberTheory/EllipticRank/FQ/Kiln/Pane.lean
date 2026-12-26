@@ -26,15 +26,10 @@ abbrev H (z : Input) := (ambient z).model
 namespace Batch
 variable (ω : Oracle.Eye) (v : Mode z) {a : z.sig.Wire} (x : Batch a)
 
-def plan (h : x.Ready) : Plan a := x.rawPlan _ h.sings
-
-@[legal] theorem legal_plan : Legal (@plan z) := by unfold plan; legal
+@[legal_def 1] def plan (h : x.Ready) : Plan a := x.rawPlan _ h.sings
 
 /-- Batch zone at one mode. -/
-def pane (h : x.Ready) := (Slice ω v).zone (x.plan h)
-
-@[legal] theorem legal_pane :
-    Legal (@pane z ω v) := by unfold pane; legal
+@[legal_def 3] def pane (h : x.Ready) := (Slice ω v).zone (x.plan h)
 
 theorem shows (h : x.Ready) : Shows (x.scene v) (x.pane ω v h) :=
   (depicts_raw _ _ h.sings).shows
@@ -68,9 +63,7 @@ theorem pane_dim (h : x.Ready) :
     max_eq_left (span_size v).1]
 
 /-- Cold pane. -/
-abbrev sale (h : x.Ready) := x.pane ω (cold z) h
-
-@[legal] theorem legal_sale : Legal (@sale z ω) := by unfold sale; legal
+@[legal_def 2] abbrev sale (h : x.Ready) := x.pane ω (cold z) h
 
 theorem sale_dim (h : x.Ready) : (x.sale ω h).dim = x.rate ω := by
   simp [sale,pane_dim]
@@ -87,6 +80,4 @@ theorem scan_eq (h : x.Ready) (f : z.sig.Arr a b) :
   (x.sale_record ω h f).fare
 
 /-- Cold batch zone at master. -/
-abbrev zone (h : x.Ready) := x.sale Oracle.master h
-
-@[legal] theorem legal_zone : Legal (@zone z) := by unfold zone; legal
+@[legal_def 1] abbrev zone (h : x.Ready) := x.sale Oracle.master h

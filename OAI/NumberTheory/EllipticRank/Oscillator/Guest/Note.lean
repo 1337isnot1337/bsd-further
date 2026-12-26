@@ -32,12 +32,10 @@ variable (q : Quarry E V)
 def note (X : Read E B) := q.pos (primary X)
 
 /-- Vertical bump: positive ray in room n. -/
-def bump (n : ℕˢ) (u : Session E) (j : ℕˢ) := q.pos (visit n (u j))
+@[legal_def 4] def bump (n : ℕˢ) (u : Session E) (j : ℕˢ) := q.pos (visit n (u j))
 
 @[legal] theorem legal_note : Legal (fun B (X : Read E B) => q.note X) := by
   unfold note; legal
-
-@[legal] theorem legal_bump : Legal q.bump := by unfold bump; legal
 
 theorem note_same {X : Read E B} {Y : Read E C} (e : hSame X Y) :
     q.note X = q.note Y := by

@@ -52,13 +52,21 @@ def briefStar (goal : MVarId) : MetaM (List MVarId) := do
 @[inherit_doc briefStar] scoped elab "brief_star" : tactic => liftMetaTactic briefStar
 
 /-- Close the goal by hypotheses and `@[brief]` rules, at its own budget or a lower one. -/
-scoped syntax "brief_rules" : tactic
-macro_rules
-  | `(tactic| brief_rules) => do
-    let rules := mkIdent `brief
-    let search ← `(tactic| solve_by_elim (maxDepth := 9) (transparency := .instances)
-      -exfalso -symm -intro -constructor only [*] using $rules)
-    `(tactic| first | $search:tactic | (apply Brief.mono; (focus $search:tactic); brief_rules))
+scoped elab "brief_rules" : tactic => withMainContext <| focusAndDone do
+  let rules := mkIdent `brief
+  let search ← `(tactic| solve_by_elim (maxDepth := 9) (transparency := .instances)
+    -exfalso -symm -intro -constructor only [*] using $rules)
+  let lower ← `(tactic| (apply Brief.mono; focus $search:tactic))
+  let mut seen : List Expr := []
+  -- A rule can also generate an infinite chain of distinct budgets.
+  for i in [:64] do
+    if i != 0 then evalTactic lower
+    let target ← getMainTarget
+    if ← seen.anyM (fun t => withNewMCtxDepth <| withReducibleAndInstances <| isDefEq t target) then
+      throwError "cycle in brief budget rules"
+    if ← tryTactic (withoutRecover (evalTactic search)) then return ()
+    seen := target :: seen
+  throwError "too many budgets in brief"
 
 /--
 Prove `Brief b x`, or `BriefArrow b f` field by field, by repeating these steps:
@@ -68,8 +76,8 @@ Prove `Brief b x`, or `BriefArrow b f` field by field, by repeating these steps:
 * open the head of `x`, see `briefOpen`.
 
 `brief [h, ...]` adds the terms `h, ...` as hypotheses. When lowering the budget,
-the search follows the first edge it finds. Supply the proof at the desired budget
-explicitly if several edges are available.
+the search follows the first edge it finds and tries at most 64 distinct budgets.
+Supply the proof at the desired budget explicitly if several edges are available.
 
 Transfer of `★` terms and `opack` can expand a term past an available `Brief` hypothesis.
 For a captured arrow `A ⟶ᵢ B`, supply proofs for `A` and `B` too, or prove a lemma with

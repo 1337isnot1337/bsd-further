@@ -40,9 +40,7 @@ theorem rateH_last : rateH rounds ≺ spring/U^12 := by
   unfold rateH; rw [d,b]
   trop
 
-def rate (i) := readout (rateH i)
-
-@[legal] theorem legal_rate : Legal rate := by unfold rate; legal
+@[legal_def 0] def rate (i) := readout (rateH i)
 
 theorem rate_eq (i) : rate i = ρ (rateH i) :=
   readout_eq (by trop [rateH_bounds i])
@@ -61,9 +59,7 @@ theorem rate_succ (i) : rate (i+1) = rate i * ρ drop := by
   rw [rate_eq,rateH_succ,rate_eq,Scale.res_mul (by trop [rateH_bounds i]) (by trop)]
 
 /-- Includes boundary cushion. -/
-def goal (i : ℕˢ) (t : ℝˢ) := rate i + snow t
-
-@[legal] theorem legal_goal : Legal goal := by unfold goal; legal
+@[legal_def 0] def goal (i : ℕˢ) (t : ℝˢ) := rate i + snow t
 
 theorem envelope_goal (i) : Envelope (goal i) :=
   envelope_snow.add (rate_bounds i).1

@@ -28,10 +28,8 @@ variable {p : ★(Stage)} {V : C.Obj} (a : Console p V)
 
 variable (P : Window p)
 
-def zoom (l : IPred (Points p)) :=
+@[legal_def 7] def zoom (l : IPred (Points p)) :=
   (a.view P).inc.preimage (a.view (aperture P l))
-
-@[legal] theorem legal_zoom : Legal (a.zoom P) := by unfold zoom; legal
 
 theorem zoom_image (l) :
     (a.view P).inc.image (a.zoom P l) = a.view (aperture P l) := by

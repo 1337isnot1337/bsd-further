@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Stage
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
@@ -50,7 +50,7 @@ lemma len_tape (f : F.BaseRF P) (g : G.BaseRF P) (u : ℝ) :
     rw [max_eq_left hu, t u hu (le_max_right ..), t 1 (by norm_num) (le_max_left ..)]
     ring
 
-variable [SlotTheory] (f : F.WeakRF P) (g : G.WeakRF P)
+variable (f : F.WeakRF P) (g : G.WeakRF P)
 include f g
 
 lemma len_vertex (i : SlotV) :

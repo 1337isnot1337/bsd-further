@@ -28,7 +28,7 @@ lemma sonar_sail {x} (hx : z.Size x)
   simp_rw [z.pigment_halyard]
   exact z.reading _ hm hp k (b.bench.short_cube hx k.projects)
 
-variable [z.Starry] {i j : z.Bit o}
+variable {i j : z.Bit o}
 
 lemma sonar_raft (m : i ∈ₕ z.fleet p)
     {X : z.cfg.soil p} (h : z.cfg.sea ≤ X) :

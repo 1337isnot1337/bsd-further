@@ -22,10 +22,8 @@ namespace Batch
 variable (x : Batch a) (p : z.P)
 
 /-- Pan reduction, muted outside the chosen group. -/
-def pan (h : x.Ready) : Plan a :=
+@[legal_def 1] def pan (h : x.Ready) : Plan a :=
   x.smelt h.sings _ (Input.valid_blind (outside p))
-
-@[legal] theorem legal_pan : Legal (@pan z) := by unfold pan; legal
 
 @[simp] theorem pan_local (h : x.Ready) (i : z.loc) :
     (localAt i).zone (x.pan p h) =

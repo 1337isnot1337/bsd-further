@@ -39,7 +39,7 @@ lemma period_eq (E : Curve) (z : Post a) (j : ℕ) :
     period F d E z j = F.tickKey d E z.z ^ j :=
   Key.ext (Nat.cast_smul_eq_nsmul ..) rfl
 
-variable {M} [Arithmetic] {P : HMat ℕ} {w : ℚ} {z : Post a}
+variable {M} {P : HMat ℕ} {w : ℚ} {z : Post a}
 
 lemma tick_good (z : Post a) (E : Curve) :
     Good z.sq (tick F d z E) (Form.cost E / d.deg) :=
@@ -57,7 +57,6 @@ lemma period_allows (E : Curve) {j : ℕ} (hp : z.OK P w) (hw : j < w) :
 private def charge (l : List (Option KB)) : ℚ :=
   d.deg * F.tick d * l.length
 
-omit [Arithmetic] in
 private lemma charge_cons (α) (l) :
     charge F d (α::l) = d.deg * F.tick d + charge F d l := by simp [charge,mul_add,add_comm]
 
@@ -101,7 +100,7 @@ private lemma disjoint_word (no : ¬ ∃ α, b.Located d α) (l)
       (ih (bond.step hp (e := d.deg * F.tick d) (by positivity) (by linarith) g)
         hq (by linarith))
 
-omit [Arithmetic] [W.Zonal] [BackAPI] [M.Transfer] [M.Action] [M.Alignment] in
+omit [W.Zonal] [BackAPI] [M.Transfer] [M.Action] [M.Alignment] in
 lemma fits_tick (hp : k.OK P w) (hw : 1 < w) : k.fr.Fits P k.sq := by
   simpa using hp.fits hw
 

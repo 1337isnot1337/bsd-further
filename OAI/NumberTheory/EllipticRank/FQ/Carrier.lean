@@ -57,7 +57,7 @@ def empty : z.Reg :=
 
 @[internal] def pairShape (a b : z.shapes) : z.shapes := ★(a.prod b)
 
-@[implicit_reducible] def pair (a b : z.Reg) : z.Reg :=
+@[legal_def 1, implicit_reducible] def pair (a b : z.Reg) : z.Reg :=
   ⟨z.pairShape a.val b.val, by
     have : z.vol (z.pairShape a.val b.val) = z.sz a + z.sz b := by
       standardize; simp
@@ -109,7 +109,6 @@ theorem many_base [z.G.Small I] (w : I → z.Reg) (hw : Legal w := by legal) :
   legal
 
 @[legal] theorem legal_map : Legal z.Map := by legal
-@[legal] theorem legal_pair : Legal z.pair := by unfold pair; legal
 @[legal] theorem legal_add :
     Legal (fun a b (f g : z.Map a b) => f + g) := by legal
 @[legal] theorem legal_zero :

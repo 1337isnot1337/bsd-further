@@ -13,10 +13,8 @@ open Square NSA Growth Igneous HX Arena Harp
 variable (z : Archive) [z.Ukulele]
 
 /-- Sharp spectral hom, for lines not necessarily vivid. -/
-def whirr (u : Line z.E) : z.Z.carrier.End :=
+@[legal_def 2] def whirr (u : Line z.E) : z.Z.carrier.End :=
   z.packed (awaken z.E (play u))
-
-@[legal] theorem legal_whirr : Legal z.whirr := by unfold whirr; legal
 
 @[simp] theorem whirr_zero : z.whirr 0 = 0 := by
   rw [whirr,play_zero,(awaken_clone _).zero]
@@ -47,9 +45,7 @@ theorem whirr_mul (a : Soft u) (b : Soft v) :
   exact z.packed_mul (z.cheap_play a) (z.cheap_play b)
 
 /-- Noise (spectral leakage). -/
-def noise (u : Line z.E) (X Y : z.Z.Pt) : topS.R := X.leak (z.whirr u) Y
-
-@[legal] theorem legal_noise : Legal z.noise := by unfold noise; legal
+@[legal_def 2] def noise (u : Line z.E) (X Y : z.Z.Pt) : topS.R := X.leak (z.whirr u) Y
 
 @[cash_rule rhs, trop_trigger noise]
 theorem noise_nonneg (u X Y) : 0 ≤ z.noise u X Y := X.leak_nonneg _ Y

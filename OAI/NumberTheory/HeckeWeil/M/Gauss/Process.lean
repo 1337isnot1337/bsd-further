@@ -22,67 +22,61 @@ lemma coeffs [Fintype J] (L : StrongDual ℝ (J → ℝ)) :
   refine ⟨fun j => L fun k => if j = k then 1 else 0, fun x => ?_⟩
   simpa [mul_comm] using L.toLinearMap.pi_apply_eq_sum_univ x
 
-lemma sample_ext {P Q : Measure (Sample ι)} [IsFiniteMeasure P] [IsFiniteMeasure Q]
-    (h : ∀ (I : Finset ι) (a : I → ℝ),
-      P.map (fun ω => ∑ j : I, a j * ω j) = Q.map (fun ω => ∑ j : I, a j * ω j)) :
-    P = Q := by
-  let F (I : Finset ι) : Measure (I → ℝ) := P.map I.restrict
-  have hp : IsProjectiveLimit P F := fun _ => rfl
-  apply hp.unique
+/-- Projecting a finite subfamily gives the law of a single linear form. -/
+private lemma map_projection (P : Measure (Sample ι)) (X : J → RV ι) (I : Finset J)
+    (L : StrongDual ℝ (I → ℝ)) {a : I → ℝ} (ha : ∀ x, L x = ∑ j, a j * x j) :
+    (P.map (fun ω => I.restrict (fun j => X j ω))).map L =
+      P.map (RV.eval (∑ j : I, a j • X j)) := by
+  have m : Measurable (fun ω => I.restrict (fun j => X j ω)) :=
+    .of_eval fun j => (X j).measurable
+  rw [Measure.map_map L.continuous.measurable m]
+  congr 1
+  funext ω
+  simp [ha, Finset.restrict_def]
+
+/-- Test the law of a family by the laws of its finite linear combinations. -/
+lemma family_ext {P : Measure (Sample ι)} {Q : Measure (Sample κ)}
+    [IsFiniteMeasure P] [IsFiniteMeasure Q] (X : J → RV ι) (Y : J → RV κ)
+    (h : ∀ (I : Finset J) (a : I → ℝ),
+      P.map (RV.eval (∑ j : I, a j • X j)) = Q.map (RV.eval (∑ j : I, a j • Y j))) :
+    IdentDistrib (fun ω i => X i ω) (fun ω i => Y i ω) P Q := by
+  have mx : Measurable (fun ω i => X i ω) := by fun_prop
+  have my : Measurable (fun ω i => Y i ω) := by fun_prop
+  refine ⟨mx.aemeasurable, my.aemeasurable, ?_⟩
+  apply (isProjectiveLimit_map (P := P) (X := fun i => ⇑(X i)) mx.aemeasurable).unique
   intro I
-  unfold F
-  symm
+  rw [isProjectiveLimit_map (P := Q) (X := fun i => ⇑(Y i)) my.aemeasurable I]
   apply Measure.ext_of_charFunDual
   funext L
   obtain ⟨a, ha⟩ := coeffs L
-  have e : L ∘ I.restrict = fun ω : Sample ι => ∑ j : I, a j * ω j := funext fun ω => ha _
   rw [charFunDual_eq_charFun_map_one, charFunDual_eq_charFun_map_one,
-    Measure.map_map L.continuous.measurable I.measurable_restrict,
-    Measure.map_map L.continuous.measurable I.measurable_restrict, e, h]
+    map_projection Q Y I L ha, map_projection P X I L ha, h]
 
 lemma sample_ext_RV {P Q : Measure (Sample ι)} [IsFiniteMeasure P] [IsFiniteMeasure Q]
     (h : ∀ X : RV ι, P.map X = Q.map X) :
     P = Q := by
-  apply sample_ext
-  intro I a
-  have e : (fun ω => ∑ j : I, a j * ω j) = (∑ j : I, a j • coord j.val) := by
-    funext ω
-    simp
-  rw [e, h]
+  have e := family_ext (P := P) (Q := Q) coord coord (fun _ _ => h _)
+  simpa using e.map_eq
 
 namespace Model
 
 variable (S : Model ι)
 
 lemma process (X : J → RV ι) : IsGaussianProcess (fun j => (X j : Sample ι → ℝ)) S.P := by
-  refine ⟨fun I => ?_⟩
-  let f (ω : Sample ι) (j : I) := X j ω
-  have m : Measurable f := by unfold f; fun_prop
-  refine ⟨m.aemeasurable, ⟨fun L => ?_⟩⟩
+  refine ⟨fun I => ⟨.of_eval (fun j => (X j).measurable.aemeasurable), ?_⟩⟩
+  apply isGaussian_of_isGaussian_map
+  intro L
   obtain ⟨a, ha⟩ := coeffs L
-  have h : HasGaussianLaw L (S.P.map f) := by
-    have e : L ∘ f = (∑ j : I, a j • X j) := by
-      funext ω
-      simp [ha, f]
-    refine ⟨L.continuous.measurable.aemeasurable, ?_⟩
-    rw [Measure.map_map L.continuous.measurable m, e]
-    exact (S.normal _).gaussian.isGaussian_map
-  exact h.map_eq_gaussianReal
+  rw [map_projection S.P X I L ha]
+  exact (S.normal _).gaussian.isGaussian_map
 
 /-- Families of observables have identical law if covariances match. -/
 lemma families (T : Model κ) (X : J → RV ι) (Y : J → RV κ)
     (h : ∀ i j, S.c (X i) (X j) = T.c (Y i) (Y j)) :
     IdentDistrib (fun ω i => X i ω) (fun ω i => Y i ω) S.P T.P := by
-  refine ⟨Measurable.aemeasurable (by fun_prop),
-    Measurable.aemeasurable (by fun_prop), sample_ext ?_⟩
+  apply family_ext X Y
   intro I a
-  have eX : (fun x : Sample J => ∑ j : I, a j * x j) ∘ (fun ω i => X i ω) =
-      (∑ j : I, a j • X j) := by funext ω; simp
-  have eY : (fun x : Sample J => ∑ j : I, a j * x j) ∘ (fun ω i => Y i ω) =
-      (∑ j : I, a j • Y j) := by funext ω; simp
-  rw [Measure.map_map (by fun_prop) (by fun_prop),
-    Measure.map_map (by fun_prop) (by fun_prop), eX, eY,
-    (S.law _).map_eq, (T.law _).map_eq]
+  rw [(S.law _).map_eq, (T.law _).map_eq]
   simp [h]
 
 lemma indep {K : Type*} (X : J → RV ι) (Y : K → RV ι)

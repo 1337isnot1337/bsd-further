@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Algebra.Group.Submonoid.Membership
 import Mathlib.Order.TeichmullerTukey
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Trick
 
@@ -88,19 +89,15 @@ lemma Admissible.safe (h : Admissible E a m) {b : Bid s D} (hb : b ∈ m) : E.Sa
 
 lemma admissible_range {ι : Type*} (f : ι → Bid s D) :
     Admissible E a (Set.range f) ↔ ∀ l : List ι, Safe E a (l.map f).prod := by
-  constructor
-  · intro h l; apply h
-    intro b hb; obtain ⟨i,_,rfl⟩ := List.mem_map.mp hb; exact Set.mem_range_self _
-  · intro h l hl
-    suffices ∃ k : List ι, k.map f = l by
-      obtain ⟨k,rfl⟩ := this; exact h k
-    induction l with
-    | nil => exact ⟨[],rfl⟩
-    | cons b l ih =>
-      simp only [List.mem_cons, forall_eq_or_imp] at hl
-      obtain ⟨i,rfl⟩ := hl.1
-      obtain ⟨k,rfl⟩ := ih hl.2
-      exact ⟨i :: k, rfl⟩
+  change (∀ l ∈ {l : List (Bid s D) | ∀ b ∈ l, b ∈ Set.range f}, E.Safe a l.prod) ↔ _
+  rw [← Set.range_list_map, Set.forall_mem_range]
+
+/-- The list tests check precisely the bids in the generated submonoid. -/
+private lemma admissible_iff_closure :
+    Admissible E a m ↔ ∀ b ∈ Submonoid.closure m, E.Safe a b := by
+  change _ ↔ ∀ b ∈ (Submonoid.closure m : Set (Bid s D)), E.Safe a b
+  rw [Submonoid.closure_eq_image_prod, Set.forall_mem_image]
+  rfl
 
 /-- Maximal on the full domain. -/
 def Full (E : Hand s D) (a : ℝ) (m : Set (Bid s D)) : Prop := Maximal (Admissible E a) m
@@ -112,23 +109,16 @@ lemma Full.adm (h : Full E a m) : Admissible E a m := h.1
 
 variable {b c : Bid s D}
 
+/-- Closing a menu under products adds no new tests, so a maximal menu is closed. -/
+private lemma Full.closure_subset (h : Full E a m) : (Submonoid.closure m : Set (Bid s D)) ⊆ m := by
+  refine h.2 ?_ Submonoid.subset_closure
+  rw [admissible_iff_closure, Submonoid.closure_eq]
+  exact admissible_iff_closure.mp h.adm
+
 lemma Full.prod (h : Full E a m) (l : List (Bid s D)) (hl : ∀ b ∈ l, b ∈ m) : l.prod ∈ m := by
-  let n := {b : Bid s D | ∃ k : List (Bid s D), (∀ c ∈ k, c ∈ m) ∧ k.prod = b}
-  have sub : m ⊆ n := fun b hb => ⟨[b], by simp [hb], by simp⟩
-  have adm : Admissible E a n := by
-    intro t ht
-    suffices t.prod ∈ n by
-      obtain ⟨k,hk,e⟩ := this
-      rw [← e]; exact h.adm k hk
-    induction t with
-    | nil => exact ⟨[], by simp, rfl⟩
-    | cons b t ih =>
-      simp only [List.mem_cons, forall_eq_or_imp] at ht
-      obtain ⟨k,hk,rfl⟩ := ht.1
-      obtain ⟨k',hk',e⟩ := ih ht.2
-      exact ⟨k ++ k', fun c hc => (List.mem_append.mp hc).elim (hk c) (hk' c),
-        by rw [List.prod_append,e,List.prod_cons]⟩
-  exact h.2 adm sub ⟨l,hl,rfl⟩
+  refine h.closure_subset ?_
+  rw [Submonoid.closure_eq_image_prod]
+  exact ⟨l, hl, rfl⟩
 
 lemma Full.one (h : Full E a m) : 1 ∈ m := h.prod [] (by simp)
 
@@ -141,18 +131,11 @@ lemma Full.pow (h : Full E a m) (hb : b ∈ m) (n : ℕ) : b ^ n ∈ m :=
 lemma Full.mem (h : Full E a m)
     (ok : ∀ n : ℕ, ∀ c ∈ m, E.Safe a (b ^ n * c)) : b ∈ m := by
   have adm : Admissible E a (insert b m) := by
-    intro l hl
-    suffices ∃ n : ℕ, ∃ c ∈ m, l.prod = b ^ n * c by
-      obtain ⟨n,c,hc,e⟩ := this; rw [e]; exact ok n c hc
-    induction l with
-    | nil => exact ⟨0,1,h.one,by simp⟩
-    | cons d l ih =>
-      simp only [List.mem_cons, forall_eq_or_imp] at hl
-      obtain ⟨n,c,hc,e⟩ := ih hl.2
-      rw [List.prod_cons,e]
-      rcases hl.1 with rfl|hd
-      · exact ⟨n+1,c,hc,by rw [pow_succ',mul_assoc]⟩
-      · exact ⟨n,d*c,h.mul hd hc,mul_left_comm ..⟩
+    -- By commutativity each product is a power of b times an old bid.
+    rw [admissible_iff_closure, Set.insert_eq, Submonoid.closure_union, Submonoid.forall_mem_sup]
+    intro x hx c hc
+    obtain ⟨n, rfl⟩ := Submonoid.mem_closure_singleton.mp hx
+    exact ok n c (h.closure_subset hc)
   exact h.2 adm (Set.subset_insert _ _) (Set.mem_insert _ _)
 
 lemma Full.tight (h : Full E a m) (bad : b ∉ m) :
@@ -344,24 +327,22 @@ lemma mul (r : Read E a m f) (x y : Pile S D) : f (x*y) = f x + f y := by
   obtain ⟨hx,hy⟩ := (Pile.live_mul ..).mp h
   obtain ⟨u,ex,p⟩ := r.get hx
   obtain ⟨v,ey,q⟩ := r.get hy
-  obtain ⟨w,e,_⟩ := r.get h
+  obtain ⟨w, e, accepted⟩ := r.get h
   rw [ex, ey, ← WithBot.coe_add]
   refine le_antisymm (r.upper (r.full.mul p q)) ?_
-  rw [e, WithBot.coe_le_coe]
-  refine Money.le_of_eps fun ε hε => ?_
-  let c := Money.cast s.u (ε/2)
-  have hc : 0 < c := Money.cast_pos.mpr (by positivity)
-  have p' : (⟨x,u-c⟩ : Bid s D) ∉ m := by
+  -- Split the accepted bid w. Bidding below u on x forces acceptance of the rest on y.
+  rw [e, WithBot.coe_le_coe, ← le_sub_iff_add_le']
+  rw [← WithBot.coe_le_coe, ← ey, ← r.mem hy]
+  apply r.full.closed
+  intro ε hε
+  have below : (⟨x, u - Money.cast s.u ε⟩ : Bid s D) ∉ m := by
     rw [r.mem hx, ex, WithBot.coe_le_coe, not_le]
-    exact sub_lt_self _ hc
-  have q' : (⟨y,v-c⟩ : Bid s D) ∉ m := by
-    rw [r.mem hy, ey, WithBot.coe_le_coe, not_le]
-    exact sub_lt_self _ hc
-  have bad : (⟨x*y,u-c+(v-c)⟩ : Bid s D) ∉ m := r.full.not_mul r.stage p' q'
-  rw [r.mem h, e, WithBot.coe_le_coe, not_le,
-    sub_add_sub_comm, show c+c = Money.cast s.u ε by simp [c, ← map_add],
-    sub_lt_iff_lt_add] at bad
-  exact bad.le
+    exact sub_lt_self _ (Money.cast_pos.mpr hε)
+  by_contra rejected
+  apply r.full.not_mul r.stage below rejected
+  change (⟨x * y, u - Money.cast s.u ε + (w - u + Money.cast s.u ε)⟩ : Bid s D) ∈ m
+  rw [show u - Money.cast s.u ε + (w - u + Money.cast s.u ε) = w by abel]
+  exact accepted
 
 lemma spectator (r : Read E a m f) (hx : x.Spectator) : f x = E.price x := by
   refine le_antisymm ?_ ((r.stage.le x).trans (r.lower x))

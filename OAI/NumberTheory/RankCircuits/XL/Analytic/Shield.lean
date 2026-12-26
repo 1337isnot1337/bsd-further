@@ -41,7 +41,7 @@ lemma shield_of (rep : Rep (p.val^k) w x)
   rw [e,pow_succ',← mul_assoc]
   exact l'.mul (l.pow i)
 
-lemma shield_for [ReturnLaw] (hN : 3 ≤ N) (h : At N w)
+lemma shield_for (hN : 3 ≤ N) (h : At N w)
     (hk : (p.val^k : ℕ) • w = 0) :
     ∃ y, Shield N k w y := by
   obtain ⟨_,rep,hx⟩ := h.rep hN hk
@@ -52,13 +52,13 @@ lemma Shield.root (s : Shield N k w x) : ∃ F, Rooted N (p.val^k) x F :=
 
 variable [NeZero N]
 
-lemma Shield.character [Weighted] (s : Shield N k w x) :
+lemma Shield.character (s : Shield N k w x) :
     ∃ f, Par N f ∧ Low N k f ∧ Loop w f := by
   obtain ⟨F,r⟩ := s.root
   obtain ⟨f,pf,l,d⟩ := r.pattern
   exact ⟨f,pf,l,d.loop r s.rep⟩
 
-lemma loop_total [Weighted] (w : V p) :
+lemma loop_total (w : V p) :
     ∃ M, M ≠ 0 ∧ ∃ f, Par M f ∧ Loop w f := by
   obtain ⟨M,hM,k,x,rep,h⟩ := at_cover w
   have : NeZero M := ⟨hM.ne'⟩
@@ -69,7 +69,7 @@ lemma loop_total [Weighted] (w : V p) :
 variable (p N)
 
 -- As in Auto.gamma_bound, use finite submonoid generators.
-lemma finite_shield [Weighted] (k : ℕ) :
+lemma finite_shield (k : ℕ) :
     Set.Finite {w : V p | ∃ x, Shield N k w x} := by
   obtain ⟨s,e,hs⟩ := (Submonoid.fg_iff _).mp
     ((Subgroup.fg_iff_submonoid_fg _).mp (GammaQ_fg N))

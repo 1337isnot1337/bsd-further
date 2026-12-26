@@ -20,9 +20,7 @@ namespace Span
 variable {G : Scale} {a b : ℝˢ} (s : Span G a b)
 
 abbrev measure := G.line a b s.lo s.hi
-abbrev area := reval (G := G) s.measure
-
-@[legal] theorem legal_area : Legal s.area := by unfold area; legal
+@[legal_def 4] abbrev area := reval (G := G) s.measure
 
 theorem supp {t} (h : t ∈ HMeasure.supp s.measure) : a < t ∧ t ≤ b :=
   G.line_supp h

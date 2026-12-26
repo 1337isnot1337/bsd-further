@@ -21,13 +21,11 @@ instance : Nonempty t.Mat := by standardize; infer_instance
 abbrev Goal (V : C.Obj) := Πₕ _ : t.Row, V
 abbrev Deck (V : C.Obj) := Πₕ _ : t.Col, V
 
-def tail (V : C.Obj) (i : ℕˢ) : (t.Goal V).Sub :=
+@[legal_def 4] def tail (V : C.Obj) (i : ℕˢ) : (t.Goal V).Sub :=
   Sub.pi (fun k => if hval k < i then ⊥ else ⊤)
-@[legal] theorem legal_tail : Legal (t.tail (C := C)) := by unfold tail; legal
 end Tilt
 
-def inj (V : C.Obj) (i : t.Row) : V ⟶ₕ t.Goal V := Hom.single (fun _ => V) i
-@[legal] theorem legal_inj : Legal (inj (t := t) (C := C)) := by unfold inj; legal
+@[legal_def 4] def inj (V : C.Obj) (i : t.Row) : V ⟶ₕ t.Goal V := Hom.single (fun _ => V) i
 
 theorem tail_disjoint (i : t.Row) :
     (inj V i).preimage (t.tail V (hval i+1)) = ⊥ := by
@@ -60,14 +58,11 @@ theorem tail_step (i : t.Row) :
       standardize with h g; omega
 
 /-- Rank up to first i rows. -/
-def through (X : (t.Goal V).Sub) (i : ℕˢ) := X.leak (t.tail V i)
+@[legal_def 5] def through (X : (t.Goal V).Sub) (i : ℕˢ) := X.leak (t.tail V i)
 
 /-- Kernel when going back one row, seen as a cut on the new row. -/
-def line (X : (t.Goal V).Sub) (i : t.Row) :=
+@[legal_def 5] def line (X : (t.Goal V).Sub) (i : t.Row) :=
   (inj V i).preimage (X ⊔ t.tail V (hval i+1))
-
-@[legal] theorem legal_through : Legal (through (t := t) (V := V)) := by unfold through; legal
-@[legal] theorem legal_line : Legal (line (t := t) (V := V)) := by unfold line; legal
 
 theorem jump (X : (t.Goal V).Sub) (i : t.Row) :
     through X (hval i+1) - through X (hval i) = (line X i).dim := by
@@ -111,10 +106,8 @@ theorem cross (X Y Z : (t.Goal V).Sub) (i : t.Row) (U : V.Sub)
   unfold T at s q
   linarith only [s,q,b]
 
-def col (V : C.Obj) (A : t.Mat) (j : t.Col) : V ⟶ₕ t.Goal V :=
+@[legal_def 4] def col (V : C.Obj) (A : t.Mat) (j : t.Col) : V ⟶ₕ t.Goal V :=
   Hom.pi (fun i => if A j i = std true then Hom.id V else 0)
-
-@[legal] theorem legal_col : Legal (col (C := C) (t := t)) := by unfold col; legal
 
 @[internal] def toggle {I J : NSA.Obj.{0}} (i : I) (j : J) (A : J ⟶ᵢ I ⟶ᵢ Coin) :
     J ⟶ᵢ I ⟶ᵢ Coin := ★(fun k l => if k = j ∧ l = i then !(A k l) else A k l)
@@ -158,14 +151,11 @@ theorem toggle_span (i : t.Row) (j : t.Col) (A : t.Mat) (U : V.Sub) :
   · exact W.sub_mem ha hb
   · exact W.sub_mem hb ha
 
-def fold (V : C.Obj) (A : t.Mat) : t.Deck V ⟶ₕ t.Goal V := Hom.copi (col V A)
-@[legal] theorem legal_fold : Legal (fold (C := C) (t := t)) := by unfold fold; legal
+@[legal_def 4] def fold (V : C.Obj) (A : t.Mat) : t.Deck V ⟶ₕ t.Goal V := Hom.copi (col V A)
 
 /-- Image on first n columns. -/
-def fan (A : t.Mat) (T : t.Col → V.Sub) (n : ℕˢ) :=
+@[legal_def 5] def fan (A : t.Mat) (T : t.Col → V.Sub) (n : ℕˢ) :=
   ⋁ₕ j, if hval j < n then (col V A j).image (T j) else ⊥
-
-@[legal] theorem legal_fan : Legal (fan (V := V) (t := t)) := by unfold fan; legal
 
 variable (A : t.Mat) {T : t.Col → V.Sub} (lT : Legal T)
 

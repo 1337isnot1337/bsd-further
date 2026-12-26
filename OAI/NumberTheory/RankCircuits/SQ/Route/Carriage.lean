@@ -62,11 +62,9 @@ theorem pack {G : Scale} [G.Pocket] {J : NSA.Obj.{0}} [G.Small J]
 
 /-- Cold error capture prefix (after hot image),
 for pricing against a template. -/
-def stash (z : Station) (s : Slot) (p : HPrime)
+@[legal_def 1] def stash (z : Station) (s : Slot) (p : HPrime)
     (depth : z.G.R) (u v : (z.X s).Sub) :=
   piece z s p (paint z s p v ⊔ (JointObj z s p).rollIm depth) u
-
-@[legal] theorem legal_stash (z : Station) : Legal (stash z) := by unfold stash; legal
 
 variable {s : Slot} {p : HPrime}
 

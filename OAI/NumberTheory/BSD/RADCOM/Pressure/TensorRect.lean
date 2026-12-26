@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorEst
 import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
@@ -55,7 +56,7 @@ lemma P_le_mul_pre (hle : ∀ i, p.tgt i ≤ (W.η.ob B).full) (t : ℝ) :
   rw [Arr.comap_mul_mul (by wt) (by rw [Ob.tgt_id]; exact hle i), h.mono.ker, bot_sup_eq,
     Arr.comap_full (by wt), Ob.src_incl, Ob.comap_id, inf_eq_left.mpr (hle i)]
 
-variable [W.Metric] [W.TiltCompat] [TensorPressureTheory]
+variable [W.Metric] [W.TiltCompat]
 
 section
 variable (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob B).full)

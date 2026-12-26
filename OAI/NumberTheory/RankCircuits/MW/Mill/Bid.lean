@@ -24,11 +24,11 @@ set_option linter.unusedSectionVars false
 variable (z : Mill B X)
 
 /-- Local penalty in core against record `i`, sheet difference `j`. -/
-def fee (i : z.I) (j : z.J) : X.Sub → G.R :=
+@[legal_def 6] def fee (i : z.I) (j : z.J) : X.Sub → G.R :=
   z.a.pen (z.edge i j) (z.opp i)
 
 /-- Core degree less the sum of penalties. -/
-def bid (U : X.Sub) : G.R :=
+@[legal_def 6] def bid (U : X.Sub) : G.R :=
   z.a.d U - Scale.sum fun i => avg fun j => z.fee i j U
 
 /-- Total per-length pricing. -/
@@ -37,9 +37,6 @@ def budget : G.R := z.M * avg z.r
 /-- Bid surrogate using leakage. -/
 def det (U : X.Sub) : G.R :=
   z.a.d U - z.M * avg fun i => z.r i * B.leak U (z.refCut i)
-
-@[legal] theorem legal_fee : Legal z.fee := by unfold fee; legal
-@[legal] theorem legal_bid : Legal z.bid := by unfold bid; legal
 
 variable [z.Good]
 

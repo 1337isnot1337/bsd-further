@@ -61,11 +61,8 @@ variable {q} (u : q.Run)
 
 abbrev Paid := u.x.Paid
 
-def time (t) := u.pick.snap t
-def bill (t) := u.x.bill (u.time t) (u.Z.cut t)
-
-@[legal] theorem legal_time : Legal (time (q := q)) := by unfold time; legal
-@[legal] theorem legal_bill : Legal (bill (q := q)) := by unfold bill; legal
+@[legal_def 4] def time (t) := u.pick.snap t
+@[legal_def 4] def bill (t) := u.x.bill (u.time t) (u.Z.cut t)
 
 theorem time_mono : Monotone u.time := q.tape.snap_mono _
 theorem time_close (t) : t-q.η ≤ u.time t ∧ u.time t ≤ t+q.η :=

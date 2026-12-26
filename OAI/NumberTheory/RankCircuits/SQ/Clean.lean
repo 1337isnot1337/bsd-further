@@ -16,14 +16,14 @@ open scoped Square.CastFees HX.Sizes
 variable {z : Station} (k : Setup z)
 
 /-- Source cut at width b, by evaluation. -/
-def source (b) (Z : k.space.Sub) := (z.ev k.B b).preimage Z
+@[legal_def 2] def source (b) (Z : k.space.Sub) := (z.ev k.B b).preimage Z
 
 /-- Length deficit of the source. -/
-def loss (b : ℝˢ) (Z : k.space.Sub) : z.G.R :=
+@[legal_def 2] def loss (b : ℝˢ) (Z : k.space.Sub) : z.G.R :=
   (z.V b).dim * (Z.dim / k.space.dim) - (k.source b Z).dim
 
 /-- Length deficit at expansion width. -/
-abbrev debt := k.loss k.W.v
+@[legal_def 2] abbrev debt := k.loss k.W.v
 
 /-- Stable global cut with controlled slope everywhere away from it. -/
 structure Regular (C : ℝˢ) (Z : k.space.Sub) : Prop where
@@ -38,7 +38,7 @@ structure Clean (C : ℝˢ) (Z : k.space.Sub) : Prop extends k.Regular C Z where
   mod_debt : k.f.Mod (k.debt Z)
 
 /-- Evaluation followed by expansion twist. -/
-def enter (s : Slot) : z.V k.W.v ⟶ₕ z.X s :=
+@[legal_def 2] def enter (s : Slot) : z.V k.W.v ⟶ₕ z.X s :=
   (z.ver s (z.powMat k.p₀ (- (k.offset : ℤˢ)))).comp (z.ev s k.W.v)
 
 def enterY (s : Slot) (p : HPrime) : z.Vy k.W.v p ⟶ₕ z.Y s p (k.coat p) :=
@@ -46,16 +46,10 @@ def enterY (s : Slot) (p : HPrime) : z.Vy k.W.v p ⟶ₕ z.Y s p (k.coat p) :=
     (z.ey s p k.W.v)
 
 /-- Loose representative on a slot. -/
-def loose (s : Slot) (Z : k.space.Sub) :=
+@[legal_def 2] def loose (s : Slot) (Z : k.space.Sub) :=
   (k.enter s).image (k.source k.W.v Z)
 
 section
-
-@[legal] theorem legal_source : Legal k.source := by unfold source; legal
-@[legal] theorem legal_loss : Legal k.loss := by unfold loss; legal
-@[legal] theorem legal_debt : Legal k.debt := by unfold debt; legal
-@[legal] theorem legal_enter : Legal k.enter := by unfold enter; legal
-@[legal] theorem legal_loose : Legal k.loose := by unfold loose; legal
 
 end
 

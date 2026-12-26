@@ -62,7 +62,7 @@ theorem readPage
     rw [P.vanish x hx, LinearMap.zero_apply]
 
 /-- A signal whose values are almost all traces gives weak modularity. -/
-theorem weak_of_signal [Lantern] [Criterion] [Fan] (hp : 2 < p.val) (hs : Signal p t)
+theorem weak_of_signal [Fan] (hp : 2 < p.val) (hs : Signal p t)
     (ht : ∀ᶠ q in cofinite, t q = A.trace q) : A.WeakMod := by
   obtain ⟨D, M, K, C, hM, sig⟩ := hs
   obtain ⟨K', hK⟩ := large_iff.mp (A.often.and (ht.and ((large_not_dvd hM).and (large_val K))))

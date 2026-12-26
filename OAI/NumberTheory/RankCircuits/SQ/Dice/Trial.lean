@@ -33,7 +33,7 @@ namespace Trial
 
 variable (u v : Trial k)
 
-abbrev avg := rexpect (G := z.G) u.dist
+@[legal_def 3] abbrev avg := rexpect (G := z.G) u.dist
 
 instance : Nonempty u.D := HDist.nonempty u.dist
 
@@ -58,8 +58,6 @@ theorem prod_avg {f} (hf : Legal f) :
 theorem swap (f : u.D → v.D → z.G.R) (hf : Legal f := by legal) :
     u.avg (fun x => v.avg (f x)) = v.avg fun y => u.avg fun x => f x y :=
   reval_comm (HDist.measure u.dist) (HDist.measure v.dist) hf
-
-@[legal] theorem legal_avg : Legal u.avg := by legal
 
 /-! ## Coin -/
 

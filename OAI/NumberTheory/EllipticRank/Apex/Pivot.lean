@@ -247,97 +247,71 @@ lemma Step.truncate (h : Step p s q C) (t : ℝ) :
     (g.min t (fun _ => le_max_right ..) i)
   exact fun j => (h.bound i j).trans (by gcongr; exact le_max_left ..)
 
-section Gini
-omit [DecidableEq ι]
-
-private def energy (p : ι → ℝ) : ℝ := ∑ j, ∑ i, max (p i) (p j)
-
-/-- Going halfway strictly decreases energy unless unchanged. -/
-private lemma strict_energy (ne : p ≠ q)
-    (contract : ∀ t, ∑ i, max (q i) t ≤ ∑ i, max (p i) t) :
-    energy (fun i => (p i + q i) / 2) < energy p := by
-  let m i := (p i + q i) / 2
-  have est t i : max (m i) t ≤ (max (p i) t + max (q i) t) / 2 := by
-    unfold m
-    apply max_le <;> linarith [le_max_left (p i) t, le_max_left (q i) t,
-      le_max_right (p i) t, le_max_right (q i) t]
-  have next t : ∑ i, (max (p i) t + max (q i) t) / 2 ≤ ∑ i, max (p i) t := by
-    rw [← sum_div, sum_add_distrib]
-    linarith [contract t]
-  have weak t : ∑ i, max (m i) t ≤ ∑ i, max (p i) t :=
-    (sum_le_sum fun i _ => est t i).trans (next t)
-  calc
-    energy m < ∑ j, ∑ i, max (p i) (m j) := by
-      obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
-      refine sum_lt_sum (fun j _ => weak _) ⟨i, mem_univ _, ?_⟩
-      apply lt_of_lt_of_le _ (next _)
-      refine sum_lt_sum (fun j _ => est _ _) ⟨i, mem_univ _, ?_⟩
-      rw [max_self]
-      unfold m
-      rcases hi.lt_or_gt with h|h
-      · rw [max_eq_right (by linarith), max_eq_left (by linarith)]
-        linarith
-      · rw [max_eq_left (by linarith), max_eq_right (by linarith)]
-        linarith
-    _ = ∑ i, ∑ j, max (m j) (p i) := by rw [sum_comm]; simp_rw [max_comm (p _)]
-    _ ≤ energy p := sum_le_sum fun i _ => weak _
-
-end Gini
-
 /-- A spin sends the admissible scores to themselves (set-wise inclusion). -/
 def Stable (u : Set (ι → ℝ)) (s : Spin (ι := ι) v Γ) : Prop := ∀ p q C, Step p s q C → p ∈ u → q ∈ u
 
-include hv in
-/--
-We can reach scores jointly fixed by any spins preserving
-a closed convex admissible set. The key is that pivoting contracts
-at each truncation, hence going halfway strictly decreases Gini-spread
-unless already fixed.
--/
-theorem fixed
-    [Nonempty ι]
-    {u : Set (ι → ℝ)}
-    (cl : IsClosed u) (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u) (hp : p ∈ u)
-    : ∃ r ∈ u,
-      ∑ i, r i = ∑ i, p i
-        ∧ ∀ {G : Type} [LinearOrder G] (s : Spin (ι := ι) v G), Stable u s → ∃ C, Step r s r C := by
-  let a := univ.inf' univ_nonempty p
-  let b := univ.sup' univ_nonempty p
-  let U := (Set.Icc (fun _ : ι => a) (fun _ => b) ∩ u) ∩ {x | ∑ i, x i = ∑ i, p i}
-  have K : IsCompact U :=
-    (isCompact_Icc.inter_right cl).inter_right (isClosed_eq (by fun_prop) continuous_const)
-  have pU : p ∈ U := ⟨⟨⟨fun _ => inf'_le _ (mem_univ _), fun _ => le_sup' _ (mem_univ _)⟩, hp⟩, rfl⟩
-  obtain ⟨r, ⟨⟨⟨al, bu⟩, ru⟩, tot⟩, hr⟩ :=
-    K.exists_isMinOn ⟨_, pU⟩ (f := energy) (by unfold energy; fun_prop)
-  change ∑ i, r i = ∑ i, p i at tot
-  refine ⟨r, ru, tot, ?_⟩
-  intro G _ t st
-  obtain ⟨q, C, h⟩ := exists_step hv r t
-  refine ⟨C, ?_⟩
-  by_cases e : r = q
-  · subst q; exact h
-  have qb i : q i ≤ b := by
-    by_contra! gt
-    apply (h.truncate hv b).not_gt
-    exact sum_lt_sum
-      (fun j _ => by rw [max_eq_right (bu j)]; exact le_max_right ..)
-      ⟨i, mem_univ _, by rw [max_eq_right (bu i), max_eq_left gt.le]; exact gt⟩
-  exfalso
-  apply (strict_energy e (h.truncate hv)).not_ge
-  apply hr
-  refine ⟨⟨⟨fun i => ?_, fun i => ?_⟩, mid _ ru _ (st _ _ _ h ru)⟩, ?_⟩
-  · linarith [al i, h.min a al i]
-  · linarith [bu i, qb i]
-  · change ∑ i, (r i + q i) / 2 = ∑ i, p i
-    rw [← sum_div, sum_add_distrib, h.total hv, tot]
-    ring
+/-- If the first row is all ones, every coordinate vector is a candidate at o. -/
+private lemma Step.first_lead (h : Step p s q C) (o : ι) (first : ∀ i, s.wt o ≤ s.wt i)
+    (ones : ∀ i, s.A o i = 1) (i : ι) : p i ≤ q o := by
+  apply h.opt o _ (Pi.single i 1)
+  · exact ⟨by simp [ones], fun k lt => (lt.not_ge (first k)).elim⟩
+  intro k
+  by_cases eq : k = i
+  · subst k
+    simp
+  rw [Pi.single_eq_of_ne eq, map_zero]
+  exact (exp_pos _).le
+
+/-- At the last position, the lead constraints force the corresponding
+column of the inverse. Its entries bound the score at o. -/
+private lemma Step.last_lead (h : Step p s q C) (o : ι) (last : ∀ i, s.wt i ≤ s.wt o) :
+    Bound v p (s.B.col o) (q o) := by
+  have col : s.A *ᵥ (C.col o) = Pi.single o 1 := by
+    ext k
+    by_cases eq : k = o
+    · subst k
+      rw [(h.leads o).1, Pi.single_eq_same]
+    rw [(h.leads o).2 _ ((last k).lt_of_ne (s.inj.ne eq)), Pi.single_eq_of_ne eq]
+  have eq : C.col o = s.B.col o := by
+    simpa [mulVec_mulVec, mul_eq_one_comm.mp s.inv] using congrArg (s.B.mulVec) col
+  rw [← eq]
+  exact h.bound o
+
+omit [DecidableEq ι] in
+/-- Fixed total and a common lower bound also bound each coordinate from above. -/
+private lemma compact_slice {u : Set (ι → ℝ)} (cl : IsClosed u) (a c : ℝ) :
+    IsCompact ((Set.Ici (fun _ : ι => a) ∩ u) ∩ {x | ∑ i, x i = c}) := by
+  let b := a + (c - ∑ _ : ι, a)
+  refine IsCompact.of_isClosed_subset
+    (isCompact_Icc (a := fun _ : ι => a) (b := fun _ => b))
+    ((isClosed_Ici.inter cl).inter (isClosed_eq (by fun_prop) continuous_const)) ?_
+  rintro x ⟨⟨lo, _⟩, total⟩
+  refine ⟨lo, fun i => ?_⟩
+  have bound : x i - a ≤ ∑ j, (x j - a) :=
+    single_le_sum (fun j _ => sub_nonneg.mpr (lo j)) (mem_univ i)
+  change ∑ j, x j = c at total
+  rw [sum_sub_distrib, total] at bound
+  exact sub_le_iff_le_add'.mp bound
+
+omit [DecidableEq ι] in
+/-- If coordinate o crosses the threshold m, the truncated sum at the midpoint
+is strictly less than the average of the two truncated sums. -/
+private lemma midpoint_drop (m : ℝ) (x y : ι → ℝ) (o : ι) (hi : m < x o) (lo : y o < m) :
+    ∑ i, max ((x i + y i) / 2) m < ((∑ i, max (x i) m) + ∑ i, max (y i) m) / 2 := by
+  rw [← sum_add_distrib, sum_div]
+  refine sum_lt_sum (fun i _ => ?_) ⟨o, mem_univ _, ?_⟩
+  · apply max_le
+    · exact div_le_div_of_nonneg_right (add_le_add (le_max_left ..) (le_max_left ..)) (by norm_num)
+    · linarith [le_max_right (x i) m, le_max_right (y i) m]
+  · rw [max_eq_left hi.le, max_eq_right lo.le]
+    apply max_lt
+    · linarith
+    · linarith
 
 include hv in
-/--
-Two-spin lower bound. At fixed scores, first spin ensures
-score at o at least average; second spin spreads it to every
-index (less loss e from valuation).
--/
+/-- Minimize the sum of scores truncated below at the mean. If a score
+falls below the mean minus the loss, the two spins put coordinate o on
+opposite sides of the mean. Their midpoint then improves the minimum. -/
 theorem two
     {u : Set (ι → ℝ)}
     (cl : IsClosed u) (mid : ∀ p ∈ u, ∀ q ∈ u, (fun i => (p i + q i) / 2) ∈ u) (hp : p ∈ u)
@@ -348,30 +322,42 @@ theorem two
     (e : ℝ) (coeff : ∀ j, exp (-e) ≤ v (t.B j o))
     : ∃ r ∈ u, ∀ j, (∑ i, p i) / Fintype.card ι - e ≤ r j := by
   have : Nonempty ι := ⟨o⟩
-  obtain ⟨r, ru, tot, fix⟩ := fixed hv cl mid hp
-  obtain ⟨_, h⟩ := fix s st
-  have ro i : r i ≤ r o := by
-    apply h.opt o _ (Pi.single i 1)
-    · exact ⟨by simp [ones], fun j lt => (lt.not_ge (first j)).elim⟩
-    intro j
-    by_cases eq : j = i
-    · subst j; simp
-    · rw [Pi.single_eq_of_ne eq, map_zero]; exact (exp_pos _).le
-  have avg : (∑ i, p i) / Fintype.card ι ≤ r o := by
-    rw [← tot, div_le_iff₀ (Nat.cast_pos.mpr Fintype.card_pos), mul_comm]
-    simpa using sum_le_sum fun i (_ : i ∈ univ) => ro i
-  obtain ⟨D, g⟩ := fix t tt
-  have col : t.A *ᵥ (D.col o) = Pi.single o 1 := by
-    ext j
-    by_cases eq : j = o
-    · subst j; rw [(g.leads o).1, Pi.single_eq_same]
-    · rw [(g.leads o).2 _ ((last j).lt_of_ne (t.inj.ne eq)), Pi.single_eq_of_ne eq]
-  have dc : D.col o = t.B.col o := by
-    simpa [mulVec_mulVec, mul_eq_one_comm.mp t.inv] using congrArg (t.B.mulVec) col
+  let m := (∑ i, p i) / Fintype.card ι
+  let a := univ.inf' univ_nonempty p
+  let U := (Set.Ici (fun _ : ι => a) ∩ u) ∩ {x | ∑ i, x i = ∑ i, p i}
+  have pU : p ∈ U := ⟨⟨fun _ => inf'_le _ (mem_univ _), hp⟩, rfl⟩
+  obtain ⟨r, ⟨⟨lower, ru⟩, total⟩, minimal⟩ :=
+    (compact_slice cl a (∑ i, p i)).exists_isMinOn ⟨p, pU⟩
+      (f := fun x => ∑ i, max (x i) m) (by fun_prop)
+  change ∑ i, r i = ∑ i, p i at total
+  obtain ⟨x, C, h⟩ := exists_step hv r s
+  obtain ⟨y, D, g⟩ := exists_step hv r t
   refine ⟨r, ru, fun j => ?_⟩
-  have b := g.bound o
-  rw [dc] at b
-  linarith [exp_le_exp.mp ((coeff j).trans (b j))]
+  change m - e ≤ r j
+  by_contra! low
+  have below : y o < m := by
+    have le := exp_le_exp.mp ((coeff j).trans (g.last_lead o last j))
+    linarith
+  have high : m < x o := by
+    have loss := exp_le_one_iff.mp ((coeff j).trans (t.blow j o))
+    by_contra! upper
+    have lt : ∑ i, r i < ∑ _ : ι, m :=
+      sum_lt_sum (fun i _ => (h.first_lead o first ones i).trans upper)
+        ⟨j, mem_univ _, by linarith⟩
+    have card_ne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_pos.ne'
+    unfold m at lt
+    rw [total, sum_const, card_univ, nsmul_eq_mul, mul_div_cancel₀ _ card_ne] at lt
+    exact (lt_irrefl _) lt
+  have feasible : (fun i => (x i + y i) / 2) ∈ U := by
+    refine ⟨⟨fun i => ?_, mid _ (st _ _ _ h ru) _ (tt _ _ _ g ru)⟩, ?_⟩
+    · change a ≤ (x i + y i) / 2
+      linarith [h.min a lower i, g.min a lower i]
+    · change ∑ i, (x i + y i) / 2 = ∑ i, p i
+      rw [← sum_div, sum_add_distrib, h.total hv, g.total hv, total]
+      ring
+  apply (midpoint_drop m x y o high below).not_ge
+  apply le_trans _ (minimal feasible)
+  linarith only [h.truncate hv m, g.truncate hv m]
 
 end Pivot
 end OAI.NumberTheory.EllipticRank.Apex

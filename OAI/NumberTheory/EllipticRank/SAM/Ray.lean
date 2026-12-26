@@ -91,19 +91,13 @@ variable (r : Rig I D c X Z)
 
 @[internal] def read (w : Ray I) := icomp (ifst w) r.x
 
-def warm (w : Ray I) : X.Flag := r.sx.warm c (r.read w)
-def cold (w : Ray I) : X.Flag := r.sx.cold c (r.read w)
+@[legal_def 9] def warm (w : Ray I) : X.Flag := r.sx.warm c (r.read w)
+@[legal_def 9] def cold (w : Ray I) : X.Flag := r.sx.cold c (r.read w)
 /-- Return, with flags painted from positive- and negative-sign readings
 (capped, immaterial under Room, Pose and Laser bounds). -/
-def spin (w : Ray I) := ringBack (r.warm w) (r.cold w)
-def fee (w : Ray I) := width (r.warm w) (r.cold w)
-def work (w : Ray I) := energy (r.warm w) (r.cold w)
-
-@[legal] theorem legal_warm : Legal r.warm := by unfold warm; legal
-@[legal] theorem legal_cold : Legal r.cold := by unfold cold; legal
-@[legal] theorem legal_spin : Legal r.spin := by unfold spin; legal
-@[legal] theorem legal_fee : Legal r.fee := by unfold fee; legal
-@[legal] theorem legal_work : Legal r.work := by unfold work; legal
+@[legal_def 9] def spin (w : Ray I) := ringBack (r.warm w) (r.cold w)
+@[legal_def 9] def fee (w : Ray I) := width (r.warm w) (r.cold w)
+@[legal_def 9] def work (w : Ray I) := energy (r.warm w) (r.cold w)
 
 theorem axis (w) : Axis (r.warm w) (r.cold w) := r.sx.axis_heat ..
 

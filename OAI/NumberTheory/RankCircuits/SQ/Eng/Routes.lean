@@ -56,27 +56,21 @@ instance small_G : z.G.Small e.Arc := e.small.mono (by trop only)
 attribute [legal] legal_lo legal_hi
 
 
-abbrev node (r : e.Arc) := z.Lens (e.lo r) (e.hi r) e.p
-
-@[legal] theorem legal_node : Legal e.node := by unfold node; legal
+@[legal_def 5] abbrev node (r : e.Arc) := z.Lens (e.lo r) (e.hi r) e.p
 
 
-abbrev readLow (r) : CutMap (z.X (Q.s e.low)) (e.node r) :=
+@[legal_def 5] abbrev readLow (r) : CutMap (z.X (Q.s e.low)) (e.node r) :=
   z.loCut (e.pair r) e.lowLive (e.sub_lo r).le
 
-abbrev readHigh (r) : CutMap (z.X (Q.s e.high)) (e.node r) :=
+@[legal_def 5] abbrev readHigh (r) : CutMap (z.X (Q.s e.high)) (e.node r) :=
   z.hiCut (e.pair r) e.highLive (e.sub_hi r).le
 
-@[legal] theorem legal_readLow : Legal e.readLow := by unfold readLow; legal
-@[legal] theorem legal_readHigh : Legal e.readHigh := by unfold readHigh; legal
 
 /-- Reward per unit dimension. -/
-def rate (y L : Q.Flags) (r : e.Arc) :=
+@[legal_def 7] def rate (y L : Q.Flags) (r : e.Arc) :=
   polar (z.G.res (Q.d e.low)) (z.G.res (Q.d e.high))
     ((e.readLow r).map (y e.low)).unitPt ((e.readHigh r).map (y e.high)).unitPt
     ((e.readLow r).map (L e.low)).unitPt ((e.readHigh r).map (L e.high)).unitPt
-
-@[legal] theorem legal_rate (y L : Q.Flags) : Legal (e.rate y L) := by unfold rate; legal
 
 def reward (y L : Q.Flags) :=
   z.G.res (Q.α e.low * Q.α e.high) * Scale.sum fun r => (e.node r).dim * e.rate y L r

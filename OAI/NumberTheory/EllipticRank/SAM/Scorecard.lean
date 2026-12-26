@@ -31,10 +31,8 @@ variable (r : Rig I D c X Z)
 open scoped Classical
 
 /-- Residual cut after first n blocks. -/
-def pool (U : (Stage X k).Sub) (n : ℕˢ) (M : Setlist q I D m) :=
+@[legal_def 15] def pool (U : (Stage X k).Sub) (n : ℕˢ) (M : Setlist q I D m) :=
   U ⊓ ⋀ₕ j, if hval j < n then (r.run k (M j)).ker else ⊤
-
-@[legal] theorem legal_pool : Legal (r.pool (k:=k) (q:=q) (m:=m)) := by unfold pool; legal
 
 variable (U : (Stage X k).Sub) (M : Setlist q I D m)
 

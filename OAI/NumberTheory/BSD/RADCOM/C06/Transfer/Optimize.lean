@@ -122,7 +122,7 @@ theorem dominates
 end Optimize
 
 /-- Use one facility for seeding, promotion, optimization and return. -/
-theorem by_rounds [Builder.Whiskering.Available] [WallTheory] [WallFreezeTheory]
+theorem by_rounds [Builder.Whiskering.Available] [WallTheory]
     [C05.Coupling] [MachineTheory] [JetLaw] [PacketRF.Pricing] [PacketRF.Shortening] : Service where
   lift := by
     intro T _ _ W _ _ _ _ _ _ P _ E K D q good sep init _ _ hc

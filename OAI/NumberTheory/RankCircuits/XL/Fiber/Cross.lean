@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Trim
 
@@ -71,7 +72,7 @@ lemma width_pos (A : Page q) : 0 < A.width := Fintype.card_pos
 
 namespace Point
 
-variable [FiberAPI] {A : Page q} {x : A.Point} {t f : X} {d : ℕ}
+variable {A : Page q} {x : A.Point} {t f : X} {d : ℕ}
 
 lemma Clear.cap (c : x.Clear) : x.Cap (A.sheets * (A.width * q.val ^ A.n)) := by
   refine x.cap ?_ (fun a i => encode A.n (wind a q) = i)

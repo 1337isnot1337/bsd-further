@@ -24,7 +24,7 @@ variable
   {T : Tower} [T.Laws] [T.CoreBridge]
   {W : Coh} [W.Coords]
   {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
-  {b : Frame a} {Q : HMat ℕ} {i : ℕ} [Coh.HJetAPI] [PacketAPI] [Arithmetic]
+  {b : Frame a} {Q : HMat ℕ} {i : ℕ} [Coh.HJetAPI] [PacketAPI]
 
 omit [T.Laws] [M.Energy] [M.Transfer] [PacketAPI] in
 private lemma im_packet
@@ -88,7 +88,7 @@ private lemma agreement (hb : b.Valid) (he : b.slots = ∅) (hd : Q.DP b.mark) (
 
 end
 
-public theorem markerAPI [Coh.HJetAPI] [Coh.HorizontalAPI] [PacketAPI] [Arithmetic]
+public theorem markerAPI [Coh.HJetAPI] [PacketAPI]
     : MarkerAPI where
   hpacket_marker M := agreement M
   obj_axis {T} _ {W} _ {a} M _ {i q} hi hq := by

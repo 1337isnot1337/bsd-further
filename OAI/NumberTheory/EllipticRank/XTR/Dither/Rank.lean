@@ -178,10 +178,9 @@ theorem Tilt.count (t : Tilt G) : G.res (hcard t.Col) = 2*t.M := by
 variable {W : C.Obj}
 
 /-- Kernel + cokernel loss on input U. -/
-def cost (f : V ⟶ₕ W) (U : V.Sub) :=
+@[legal_def 3] def cost (f : V ⟶ₕ W) (U : V.Sub) :=
   (U.dim - (f.image U).dim) + (W.dim - (f.image U).dim)
 
-@[legal] theorem legal_cost : Legal (@cost G κ C) := by unfold cost; legal
 theorem cost_nonneg (f : V ⟶ₕ W) (U : V.Sub) : 0 ≤ cost f U :=
   add_nonneg (sub_nonneg.mpr (f.dim_image_le U)) (sub_nonneg.mpr (Sub.dim_le _))
 

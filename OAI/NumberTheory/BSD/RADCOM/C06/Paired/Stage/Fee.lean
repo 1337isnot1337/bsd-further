@@ -11,6 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Cheap rectangles
@@ -67,7 +68,7 @@ lemma shine_right {X : W.C.RF} (x : X.Valid) (Z : W.C.Ob)
     (X.eval k.B k.B.mass * Z.id)) = _
   rw [← comp_mul_comp, comp_id, W.η.arr_mul, W.η.arr_id, shine] <;> wt
 
-lemma shine_iso [SlotTheory] (g : k.Good) (hr : r ∈ P)
+lemma shine_iso (g : k.Good) (hr : r ∈ P)
     {X : W.C.RF} (h : X.IsRF P) : (shine k r X).Iso := by
   have m := h.maxEval
   have e : (W.η.arr (X.eval k.B k.B.mass)).Iso :=
@@ -99,7 +100,7 @@ private lemma pays_cross {Y Z : W.C.Ob} (m : W.Neutral Y) (n : W.Neutral Z)
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left z.2 (W.r_nonneg _)
 
-private lemma shine_packet [SlotTheory] {E : Curve} {X : W.C.RF}
+private lemma shine_packet {E : Curve} {X : W.C.RF}
     (g : k.Good) (hr : r ∈ P) (h : X.IsRF P)
     {a : ℝ} {σ : W.RFPacket E} (pkt : X.IsRFPacket P a σ)
     {t b d} (fee : Pays (X.S k.B k.B.mass) (σ k.B k.B.mass t b) d) :
@@ -115,7 +116,7 @@ private lemma shine_packet [SlotTheory] {E : Curve} {X : W.C.RF}
   rw [h.rank_T, max_eq_left k.B.mass_nonneg, ← h.rank_S k.B k.B.mass]
   exact (sub_nonneg.mp (h.qdeg_eval (h.maxEval.eval_epi le_rfl) fee.1).1).trans fee.2
 
-private lemma shine_cross [SlotTheory] {E : Curve} {X : W.C.RF}
+private lemma shine_cross {E : Curve} {X : W.C.RF}
     (g : k.Good) (hr : r ∈ P) (h : X.IsRF P)
     {a : ℝ} {σ : W.RFPacket E} (pkt : X.IsRFPacket P a σ)
     {Z : W.C.Ob} (n : W.Neutral Z)
@@ -151,8 +152,6 @@ variable [VMark.JointTheory]
 
 lemma jointLaw (S : Session v p K) : v.JointLaw (yAxes p) (zAxes p) :=
   VMark.JointTheory.joint S.strong.toActions S.room.disjoint
-
-variable [Coh.HorizontalAPI]
 
 lemma family_split (S : Session v p K) (a : A.DP (yAxes p)) (c : C.DP (zAxes p)) :
     family v p (A+C) = (v.q.rf A).right (W.horiz T.E C) := by
@@ -209,7 +208,7 @@ private lemma pay_y [PacketRF.Pricing] (α : ℝ) :
   rw [yRate, ← span, ← mul_assoc (K * _)]
   exact S.strong.full.qdeg_cut_le a.wallPD.valid a.pd y k.B t (.inl d)
 
-private lemma pay_z [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw]
+private lemma pay_z [Coh.HJetAPI] [JetLaw]
     {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a) :
     Pays (W.horiz T.E (k.c • C))
       (W.hdy T.E h (k.c • C) x.a t (k.c * β))
@@ -239,8 +238,8 @@ private lemma rect_eq (α β : ℝ) :
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
-variable [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw] [VMark.JointTheory]
-variable [LoomTheory] [SlotTheory] [PacketRF.Pricing]
+variable [Coh.HJetAPI] [JetLaw] [VMark.JointTheory]
+variable [LoomTheory] [PacketRF.Pricing]
 
 private lemma fee (S : Session v p K) (f : Split p A C) (g : k.Good) (hr : r ∈ P)
     {x : Pos} (hx : x ∈ p) (α : ℝ) {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a)

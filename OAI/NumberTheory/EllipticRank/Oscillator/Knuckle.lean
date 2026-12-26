@@ -12,13 +12,10 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx} {X Y : C.Obj}
   (p : X.End)
 
 /-- Kernel part. -/
-def dusk (U : X.Sub) : X.Sub := U ⊓ p.ker
+@[legal_def 3] def dusk (U : X.Sub) : X.Sub := U ⊓ p.ker
 
 /-- Join the image part from U to the kernel part from V. -/
-def gate (U V : X.Sub) : X.Sub := p.image U ⊔ p.dusk V
-
-@[legal] theorem legal_dusk : Legal (@dusk G kx C) := by unfold dusk; legal
-@[legal] theorem legal_gate : Legal (@gate G kx C) := by unfold gate; legal
+@[legal_def 3] def gate (U V : X.Sub) : X.Sub := p.image U ⊔ p.dusk V
 
 theorem save_dim (U : X.Sub) : (p.image U).dim + (p.dusk U).dim = U.dim := by
   rw [add_comm]

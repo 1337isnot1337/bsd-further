@@ -16,6 +16,7 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {I : NSA.Obj.{0}} [G.Small 
 variable {A : I → C.Obj}
 
 /-- Block aut. -/
+@[legal_def 3]
 def fleet (f : ∀ i, (A i).Aut) (la : Legal A := by legal) (lf : Legal f := by legal) :
     (Πₕ i, A i).Aut where
   hom := Hom.block fun i => (f i).hom
@@ -23,8 +24,6 @@ def fleet (f : ∀ i, (A i).Aut) (la : Legal A := by legal) (lf : Legal f := by 
     apply Hom.Surjective.bijective _ le_rfl
     rw [← Hom.range_eq_top_iff, Hom.range_block]
     simp (disch := licit)
-
-@[legal] theorem legal_fleet : Legal (@fleet G _ C) := by unfold fleet; legal
 
 variable {f f₁ f₂ : ∀ i, (A i).Aut} {la : Legal A}
 variable {lf : Legal f} {l₁ : Legal f₁} {l₂ : Legal f₂}

@@ -48,7 +48,7 @@ theorem stamp (s : g.Stable β τ)
     have h : 2 / p.L ^ 4 ≤ 1 / p.L ^ 3 := by
       rw [div_le_div_iff₀ (pow_pos p.L_pos _) (pow_pos p.L_pos _)]
       calc 2 * p.L ^ 3 ≤ p.L * p.L ^ 3 :=
-            mul_le_mul_of_nonneg_right (by linarith [fifty_le_L p]) (pow_nonneg p.L_pos.le _)
+            mul_le_mul_of_nonneg_right (by linarith [p.L_large]) (pow_nonneg p.L_pos.le _)
         _ = 1 * p.L ^ 4 := by ring
     linear_combination h
   obtain ⟨l, hl⟩ := exists_rnd (read_rk ..) ((b.prod c).mean_read u)
@@ -91,27 +91,17 @@ theorem marker {e : Dir p} (he : IsEdge e)
     have hL := p.L_pos
     refine (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt
       (Real.sqrt_le_sqrt (dirty_rare e r d he hd))) (by positivity)).trans ?_
-    -- With `X ^ 100 = P`, `√√(1 / P) = 1 / X ^ 25`. By `L ≤ 100 X` and `2 ^ 73 ≤ X`,
-    -- `1000 * (400e6 * L + 1) * L ^ 4 ≤ 2 ^ 46 * X * (2 ^ 27 * X ^ 4) ≤ X ^ 6 ≤ X ^ 25`.
+    -- The fourth root of 1/P is 1/X^25, enough for the five factors of L.
     have hX := p.X_pos
     have hX25 : 0 ≤ 1 / p.X ^ 25 := (one_div_pos.mpr (pow_pos hX _)).le
     have hs : √√(1 / p.P) = 1 / p.X ^ 25 := by
       rw [show 1 / p.P = ((1 / p.X ^ 25) ^ 2) ^ 2 by rw [Param.P]; ring,
         Real.sqrt_sq (sq_nonneg _), Real.sqrt_sq hX25]
-    have hLX := L_le_hundred_mul_X p
-    have hc : 1000 * (400e6 * p.L + 1) ≤ 2 ^ 46 * p.X := by linarith [p.one_lt_X]
-    have hL4 : p.L ^ 4 ≤ 2 ^ 27 * p.X ^ 4 :=
-      calc p.L ^ 4 ≤ (100 * p.X) ^ 4 := pow_le_pow_left₀ hL.le hLX 4
-        _ = 100 ^ 4 * p.X ^ 4 := by ring
-        _ ≤ 2 ^ 27 * p.X ^ 4 := mul_le_mul_of_nonneg_right (by norm_num) (pow_nonneg hX.le _)
-    rw [hs, mul_one_div, div_le_div_iff₀ (pow_pos hX _) (pow_pos hL _)]
-    calc 1000 * (400e6 * p.L + 1) * p.L ^ 4 ≤ 2 ^ 46 * p.X * (2 ^ 27 * p.X ^ 4) :=
-          mul_le_mul hc hL4 (pow_nonneg hL.le _) (by positivity)
-      _ = 2 ^ 73 * p.X ^ 5 := by ring
-      _ ≤ p.X * p.X ^ 5 :=
-          mul_le_mul_of_nonneg_right (two_pow_le_X p (by norm_num)) (pow_nonneg hX.le _)
-      _ = p.X ^ 6 := by ring
-      _ ≤ 1 * p.X ^ 25 := by rw [one_mul]; exact pow_le_pow_right₀ p.one_lt_X.le (by norm_num)
+    rw [hs, mul_one_div, div_le_div_iff₀ (pow_pos hX _) (pow_pos hL _), one_mul]
+    have bound : 1000 * (400e6 * p.L + 1) ≤ 1e12 * p.L := by linarith [p.L_large]
+    calc _ ≤ (1e12 * p.L) * p.L ^ 4 := mul_le_mul_of_nonneg_right bound (by positivity)
+      _ = 1e12 * p.L ^ 5 := by ring
+      _ ≤ p.X ^ 25 := p.absorb (by norm_num) (by decide) (by decide)
   have hL4 : 0 ≤ 1 / p.L ^ 4 := (one_div_pos.mpr (pow_pos p.L_pos 4)).le
   have a := bx _ vx (by rw [d₂_self]; exact hL4) (fun x => p.dotX x r)
   have b := by' _ (uniform_dirty e r d) bd id

@@ -14,7 +14,7 @@ variable {K S : Type} [Field K]
 
 /--
 The fine device. For a boundary B. Some hidden sites, tiles placed on
-hidden sites and a scaffold tensor.
+hidden sites and a boundary mark for each hidden site.
 -/
 structure Device (K S B : Type) [Field K] where
   N : ℕ
@@ -27,11 +27,10 @@ structure Device (K S B : Type) [Field K] where
   X : Type
   [hidden : Fintype X]
   tile : Tile → S → X
-  scaffold : Raw K (B ⊕ X)
-  live : scaffold.obj ≠ 0
-  indicator : ∀ x, scaffold.val x = 0 ∨ scaffold.val x = 1
+  [nonempty : Nonempty X]
+  mark : X → B
 
-attribute [instance] Device.tiles Device.hidden
+attribute [instance] Device.tiles Device.hidden Device.nonempty
 
 def Device.place {B : Type} (d : Device K S B) (i : d.Tile) : Obj K S →*₀ Obj K (B ⊕ d.X) :=
   Obj.map (Sum.inr ∘ d.tile i)

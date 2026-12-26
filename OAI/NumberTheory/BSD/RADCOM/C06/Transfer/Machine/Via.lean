@@ -117,7 +117,7 @@ variable {W V : Coh} [W.Coords] [V.Coords] {P : GoodSet} [W.RRegular P] [V.RRegu
 variable {ι : Type} {U : Ultrafilter ι} {L : Limit U (fun _ => W) V} [L.RFRegular P]
 variable {j : SlotV} {x y : ι → (W.R P).Ob} {s t : ι → W.G.Cut}
 
-variable {J : Coh} [J.Coords] [J.RRegular P] [J.Dense] [J.Trimmed] [RFTransport]
+variable {J : Coh} [J.Coords] [J.RRegular P] [J.Dense] [J.Trimmed]
   {D : L.Const} {r : Return D.toStrong J} [r.via.Coords]
 
 /-- A strict lift through the return. -/
@@ -155,7 +155,6 @@ lemma exists_leg [L.g.Linear KB] : Nonempty (Leg P r) := by
 section
 variable (e : W.Strong V)
 
-omit [RFTransport] in
 lemma neutral_ob (N : W.N.Ob) :
     e.g.ob (W.νη.ob N) = V.νη.ob (e.n.ob N) :=
   (e.eta_ob N.widen).symm
@@ -192,11 +191,11 @@ lemma send_map (hs : CanSend L j x s) (ht : CanSend L j y t)
   rwₒ [← r.via.g.cut_le_cutT _ lt, r.via.g.cut_mapT, es, et, ← r.via.arr_gv_rf, k.via_arr]
   exact hs.map ht hf hle
 
-omit [r.via.Coords] [RFTransport] in
+omit [r.via.Coords] in
 private lemma out_ob (N : W.N.Ob) : r.via.n.ob (r.up.n.ob N) = D.n.ob N :=
   Ob.widen_injective (r.out.c_ob _)
 
-omit [r.via.Coords] [RFTransport] in
+omit [r.via.Coords] in
 private lemma out_arr (g : W.N.Arr) : r.via.n.arr (r.up.n.arr g) = D.n.arr g :=
   Arr.widen_injective (r.out.c_arr _)
 

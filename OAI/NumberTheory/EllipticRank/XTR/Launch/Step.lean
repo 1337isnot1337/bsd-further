@@ -12,16 +12,14 @@ open HX.Obj Tally
 
 namespace Notch
 
-def chop (x : ℝˢ) : ℝˢ := min rawRad (max x (-rawRad))
-@[legal] theorem legal_chop : Legal chop := by unfold chop; legal
+@[legal_def 0] def chop (x : ℝˢ) : ℝˢ := min rawRad (max x (-rawRad))
 @[scoped trop_trigger chop] theorem chop_bound (x) : |chop x| ≤ (rawRad : ℝˢ) := by
   unfold chop; xtrop +cash
 theorem chop_short {x y} (h : x ≤ y) :
     chop x ≤ chop y ∧ chop y - chop x ≤ y - x := by unfold chop; trop
 
-def run (x : ℝˢ) : ℝˢ :=
+@[legal_def 0] def run (x : ℝˢ) : ℝˢ :=
   max (hfloor x) ((hfloor x + 1 : ℝˢ) + skips * (x - (hfloor x + 1 : ℝˢ)))
-@[legal] theorem legal_run : Legal run := by unfold run; legal
 
 theorem pos (x : ℝˢ) : (hfloor x : ℝˢ) ≤ x ∧ x < (hfloor x : ℝˢ) + 1 := by
   standardize; exact ⟨Int.floor_le _, Int.lt_floor_add_one _⟩
@@ -91,15 +89,11 @@ def hard : Curve G where
   legal := by legal
 
 open Classical in
-def pose (s : Bit) (f : Curve G) :=
+@[legal_def 1] def pose (s : Bit) (f : Curve G) :=
   if s = plus then f else f.flip
 
-omit [Deep G] in
-@[legal] theorem legal_pose : Legal (pose G) := by unfold pose; legal
-
 abbrev wind (s) := pose G s (soft G)
-abbrev dial (s) := pose G s (hard G)
-@[legal] theorem legal_dial : Legal (dial G) := by unfold dial; legal
+@[legal_def 2] abbrev dial (s) := pose G s (hard G)
 
 theorem wind_flip (s) : (wind G s).flip = wind G (rev s) := by
   rcases signs s with rfl|rfl <;> simp [wind,pose]

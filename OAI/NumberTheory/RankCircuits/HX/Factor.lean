@@ -113,7 +113,7 @@ theorem Bijective.comp {g : Y ⟶ₕ Z} (hg : g.Bijective) (hf : f.Bijective) :
     (g.comp f).Bijective := ⟨hg.1.comp hf.1,hg.2.comp hf.2⟩
 
 /-- Lift g through f. -/
-def monoLift (f : X ⟶ₕ Y) (g : Z ⟶ₕ Y) (hf : f.Injective)
+@[legal_def 3] def monoLift (f : X ⟶ₕ Y) (g : Z ⟶ₕ Y) (hf : f.Injective)
     (h : g.range ≤ f.range) : Z ⟶ₕ X where
   graph := f.graph.inv.after g.graph
   isGraph := by
@@ -124,7 +124,7 @@ def monoLift (f : X ⟶ₕ Y) (g : Z ⟶ₕ Y) (hf : f.Injective)
       exact fun _ _ _ a b => hf (a.trans b.symm)
 
 /-- Descend g along f. -/
-def epiDesc (f : X ⟶ₕ Y) (g : X ⟶ₕ Z) (hf : f.Surjective)
+@[legal_def 3] def epiDesc (f : X ⟶ₕ Y) (g : X ⟶ₕ Z) (hf : f.Surjective)
     (h : f.ker ≤ g.ker) : Y ⟶ₕ Z where
   graph := g.graph.after f.graph.inv
   isGraph := by
@@ -138,9 +138,6 @@ def epiDesc (f : X ⟶ₕ Y) (g : X ⟶ₕ Z) (hf : f.Surjective)
       rw [← sub_eq_zero, ← apply_sub, ← mem_ker]
       exact h (by simp [e,e'])
 
-@[legal] theorem legal_monoLift : Legal (@monoLift G kx C) := by unfold monoLift; legal
-@[legal] theorem legal_epiDesc : Legal (@epiDesc G kx C) := by unfold epiDesc; legal
-
 @[simp] theorem monoLift_spec {g : Z ⟶ₕ Y} (hf h) (z : Z.El s) :
     f (f.monoLift g hf h z) = g z := by
   simpa [monoLift,hx_mem] using
@@ -151,10 +148,8 @@ def epiDesc (f : X ⟶ₕ Y) (g : X ⟶ₕ Z) (hf : f.Surjective)
   rw [← pair_mem_graph]
   exact Sub.mem_after.mpr ⟨x,by simp⟩
 
-def inv (f : X ⟶ₕ Y) (h : f.Bijective) : Y ⟶ₕ X :=
+@[legal_def 3] def inv (f : X ⟶ₕ Y) (h : f.Bijective) : Y ⟶ₕ X :=
   f.monoLift (id Y) h.1 (by rw [h.2.range]; exact le_top)
-
-@[legal] theorem legal_inv : Legal (@inv G kx C) := by unfold inv; legal
 
 @[simp] theorem apply_inv (h : f.Bijective) (y : Y.El s) :
     f (f.inv h y) = y := by simp [inv]

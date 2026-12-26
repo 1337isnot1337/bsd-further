@@ -1,14 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Strong
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.Pencil.HomBox
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 
 /-!
 # Natural transformations for the vertical renewal pencil
@@ -110,9 +109,7 @@ lemma old_isRF (ha : A ∈ I.left) : (I.phase A).fam.IsRF P := by
   rw [I.actions.obj ha] at h
   exact h
 
-variable [RFTransport] [T.Laws] [Pen.Laws]
-variable [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory]
-
+variable [T.Laws] [Pen.Laws]
 lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
     (hu : u ∈ I.right) (hu' : u' ∈ I.right)
     (hs : s ∈ T.H (A'-A)) (hr : r ∈ T.H (u'-u)) :
@@ -120,8 +117,8 @@ lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
       (fun B w => (I.pen B w).map (A+u) (A'+u') (s*r)) := by
   have h := I.old_isRF ha
   have h' := I.old_isRF ha'
-  have i := RFTransport.map I.i h
-  have i' := RFTransport.map I.i h'
+  have i := h.map I.i
+  have i' := h'.map I.i
   have hom := ((I.oldHom ha ha' hs).fam.map I.i.c h.valid h'.valid).right
     i.valid i'.valid (I.J.map_on u u' r)
   refine step_of_match ?_ ?_ (I.protect ha hu).matchesSlots
@@ -137,7 +134,6 @@ lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
 
 /- Extend a transformation given on the split grid; conclude the
 prescription on pure marker widths (shift zero). -/
-omit [RFTransport] [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] in
 lemma extend {C : Sheet} {F H : Pen T C}
     (a : HMat ℕ → HMat ℕ → ℝ → C.Arr)
     (hf : F.Lex) (hh : H.Lex)
@@ -216,9 +212,7 @@ lemma result :
 
 end Input
 
-public theorem serviceProof
-    [RFTransport] [Pen.Laws] [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] :
-    Service where
+public theorem serviceProof [Pen.Laws] : Service where
   exists_vertical := by
     intro T _ W D _ _ _ _ _ _ P _ _ i _ G old new v o y x hx ha hm hv hr h
     let I : Input T W D P G :=

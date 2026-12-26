@@ -15,11 +15,6 @@ variable {g : Scale} {A : Arena g} {V : A.Obj}
 
 namespace Mine
 
-theorem d_sq_close {X X' : V.Pt} (h : X.d X' ≺ 1) (Y : V.Pt) (k : X.d Y ≼ 1) :
-    X.d Y ^ 2 =ₐ[2] X'.d Y ^ 2 := by
-  refine AlmostEq.pow ?_ k _
-  trop [X.d_triangle X' Y, X'.d_triangle X Y, X.d_comm X']
-
 theorem D_close (L : Envelope V) {X X' : V.Pt} (h : X.d X' ≺ 1) (k : L.D X ≼ 1) :
     L.D X =ₐ[2] L.D X' := by
   trop [L.abs_D_sub X X', L.radius_triangle X X']
@@ -36,69 +31,43 @@ theorem near_seg {X Y Z : V.Pt} {t w : ℝ}
   rw [Z.d_comm]
   trop only [s, X.d_seg_sq Y Z p q]
 
+/-- Bound the diagonals using the point on XZ with weights a at X and 1 at Z. -/
+private theorem weighted_quad (X Y Z U : V.Pt) {a : g.R} (ha : 0 < a) :
+    a * U.d Y ^ 2 + a * X.d Z ^ 2 ≤
+      a ^ 2 * X.d Y ^ 2 + a * Z.d Y ^ 2 + a * X.d U ^ 2 + Z.d U ^ 2 := by
+  let s := a / (1 + a)
+  have hs : 0 ≤ s := div_nonneg ha.le (by positivity)
+  have hs' : s ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
+  have weight : (1 + a) * s = a := mul_div_cancel₀ _ (by positivity)
+  let W := Z.seg X s
+  have bound (P : V.Pt) :
+      (1 + a) * W.d P ^ 2 + s * X.d Z ^ 2 ≤ a * X.d P ^ 2 + Z.d P ^ 2 := by
+    have d := Z.d_seg_sq X P hs hs'
+    rw [Z.d_comm X] at d
+    linear_combination (1 + a) * d +
+      (X.d P ^ 2 - Z.d P ^ 2 + s * X.d Z ^ 2) * weight
+  -- The square accounts for the slack in the weighted triangle inequality.
+  have tri := pow_le_pow_left₀ (U.d_nonneg Y) (U.d_triangle W Y) 2
+  rw [U.d_comm W] at tri
+  linear_combination a * tri + sq_nonneg (W.d U - a * W.d Y) +
+    a * bound Y + bound U - X.d Z ^ 2 * weight
+
 variable [A.BoxCompact]
-
-theorem evi_of_equal (L : Loss V) {X Z : V.Pt}
-    (h : L X + X.d Z ^ 2/2 ≤ₐ[2] L.envelope.D Z)
-    (F : V.Pt) (k : X.d F ≼ 1) :
-    L.envelope.D Z + X.d F ^ 2/2 ≤ₐ[2] L F + F.d Z ^ 2/2 := by
-  have e : X.d (L.envelope.P Z) ≺ 1 := by
-    rw [X.d_comm]; trop [L.envelope_gap Z X]
-  trop [d_sq_close e F k, L.envelope_gap Z F]
-
 variable {t : ℝ} {X Y Z : V.Pt} {L : Loss V}
 
-theorem retract (p : 0 < t) (q : t < 1)
-    (k : HasSt (Z.d Y ^ 2) ((1-t)^2*3))
-    (h : 5/2 ≤ₐ[2] L.envelope.D Y) :
-    g.ofReal t + g.ofReal t ^ 2 * (3/2) ≤ₐ[2] (g.ofReal t • L).envelope.D Z := by
-  have e : t + t^2*(3/2) = t*(5/2 - ((1-t)^2*3)/(1-t)/2) := by
-    field_simp [sub_ne_zero.mpr q.ne.symm]; ring
-  shadow_part g.R [k] at e
-  shadow_part g.R at p
-  shadow_part g.R at q
-  rw [Loss.envelope_eq,Loss.smul_apply,max_eq_left p.le]
-  generalize (g.ofReal t • L).envelope.P Z = F
-  calc _ =ₐ[2] _ := e
-       _ ≤ₐ[2] g.ofReal t * ((L F + F.d Y ^ 2/2) - Z.d Y ^ 2/(1-g.ofReal t)/2) := by
-         apply AlmostLE.mul_left_nonneg _ p.le (by trop); trop [L.envelope_le Y F]
-       _ ≤ _ := by
-         field_simp [show 0 < 1 - g.ofReal t by cash]
-         cash only [F.d_triangle Z Y, p, q,
-           (1-g.ofReal t)*F.d Z - g.ofReal t*Z.d Y,
-           (F.d Z + Z.d Y)^2 - F.d Y ^ 2, g.ofReal t*(1-g.ofReal t)]
-
-omit [A.BoxCompact] in
-private theorem longer (p : 1 ≤ t)
-    (i : HasSt (X.d Y ^ 2) 3)
-    (j : HasSt (X.d Z ^ 2) (t^2*3))
-    (k : HasSt (Z.d Y ^ 2) ((1-t)^2*3))
-    (F : V.Pt) (f : X.d F ≼ 1) :
-    g.ofReal t ^ 2 * 3 + X.d F ^ 2 - Z.d F ^ 2 ≤ₐ[2]
-      g.ofReal t * (3 + X.d F ^ 2 - Y.d F ^ 2) := by
-  let s := t⁻¹
-  have st : s*t = 1 := inv_mul_cancel₀ (by cash)
-  have u : 0 ≤ s := by cash
-  have v : s ≤ 1 := by cash
-  have n := near_seg u v j (Z := Y)
-    (by rw [show s^2*(t^2*3) = 3 by rw [←mul_assoc,←mul_pow,st];norm_num]; exact i)
-    (by rw [show (1-s)^2*(t^2*3) = (1-t)^2*3 by
-         rw [←mul_assoc,←mul_pow,sub_mul,one_mul,st]; ring]; exact k)
-  shadow_part g.R at st
-  shadow_part g.R at p
-  shadow_part g.R at u
-  shadow_part g.R at v
-  have d : Y.d F ^ 2 ≤ₐ[2] (1-g.ofReal s)*X.d F ^ 2 + g.ofReal s*Z.d F ^ 2 -
-      g.ofReal s*(1-g.ofReal s)*(g.ofReal t ^ 2 * 3) := by
-    refine (d_sq_close n F (by trop [Y.d_triangle X F,X.d_comm Y])).le.trans ?_
-    have b : X.d Z ^ 2 =ₐ[2] g.ofReal t ^ 2 * 3 :=
-      (j.eq (((HasSt.ofReal g t).pow 2).mul (.ofNat _))).mp rfl
-    trop only [X.d_seg_sq Z F u v, b.mul_left (show g.ofReal s*(1-g.ofReal s) ≼ 1 by trop)]
-  have neg {a b c : g.R} (h : a ≤ₐ[2] b) : c-b ≤ₐ[2] c-a := by trop only [h]
-  apply AlmostLE.trans (AlmostLE.of_le _) ((neg d).mul_left_nonneg (by cash) (by trop))
-  apply le_of_eq
-  linear_combination
-    (Z.d F ^ 2 - X.d F ^ 2 - (g.ofReal t ^ 2 - g.ofReal t*(1+g.ofReal s*g.ofReal t))*3)*st
+/-- Test the envelope at a fraction r of the way from X to F. -/
+private theorem envelope_variation (L : Loss V) (X Y Z F : V.Pt) {a r : g.R}
+    (ha : 0 < a) (hr : 0 ≤ r) (hr' : r ≤ 1) :
+    2 * a * L.envelope.D Y + a * X.d Z ^ 2 ≤
+      X.d Y ^ 2 * a ^ 2 + a * Z.d Y ^ 2 + 2 * a * (1 - r) * L X + X.d Z ^ 2 +
+        r * (2 * a * L F + Z.d F ^ 2 - X.d Z ^ 2 - X.d F ^ 2 +
+          (1 + a) * X.d F ^ 2 * r) := by
+  have quad := weighted_quad X Y Z (X.seg F r) ha
+  rw [X.d_comm (X.seg F r), X.d_seg_start F hr hr', Z.d_comm (X.seg F r)] at quad
+  have d := X.d_seg_sq F Z hr hr'
+  rw [F.d_comm Z] at d
+  linear_combination 2 * a * L.envelope_le Y (X.seg F r) + quad +
+    2 * a * L.convex X F hr hr' + d
 
 theorem gradient (p : 0 < t)
     (i : HasSt (X.d Y ^ 2) 3)
@@ -109,23 +78,40 @@ theorem gradient (p : 0 < t)
     (F : V.Pt) (f : X.d F ≼ 1) :
     g.ofReal t ^ 2 * 3 + X.d F ^ 2 - Z.d F ^ 2 ≤ₐ[2]
       g.ofReal t * (2*(L F - 1)) := by
-  rcases lt_or_ge t 1 with q|q
-  · have e := retract p q k h
+  have xf : X.d F ^ 2 ≼ 1 := by trop
+  have zf : Z.d F ^ 2 ≼ 1 := by trop [Z.d_triangle X F, Z.d_comm X, j.bdd]
+  -- A counterexample must have finite loss, so it admits a standard part.
+  by_contra bad
+  have lf : L F ≼ 1 := by
     shadow_part g.R at p
-    have b : X.d Z ^ 2 =ₐ[2] g.ofReal t ^ 2 * 3 :=
-      (j.eq (((HasSt.ofReal g t).pow 2).mul (.ofNat _))).mp rfl
-    have w := evi_of_equal (X := X) (Z := Z) (g.ofReal t • L) (by
-      rw [Loss.smul_apply,max_eq_left p.le]
-      trop only [u.mul_left_nonneg p.le (by trop),b,e]) F f
-    rw [Loss.smul_apply,max_eq_left p.le,F.d_comm Z] at w
-    trop only [w,e]
-  · refine (longer q i j k F f).trans ?_
-    shadow_part g.R at p
-    apply AlmostLE.mul_left_nonneg _ p.le (by trop)
-    have b : X.d Y ^ 2 =ₐ[2] 3 := (i.eq (.ofNat _)).mp rfl
-    have w := evi_of_equal (X := X) (Z := Y) L (by trop) F f
-    rw [F.d_comm Y] at w
-    trop only [w,h]
+    have lt := lt_of_not_ge (fun le => bad (.of_le le))
+    trop
+  have lx : L X ≼ 1 := by trop
+  have cost : L.envelope.D Y ≼ 1 := by trop [L.envelope_le Y X, i.bdd]
+  have lower : 5 / 2 ≤ sts (L.envelope.D Y) := by
+    shadow_part g.R [cost]
+    exact h
+  have upper : sts (L X) ≤ 1 := by
+    shadow_part g.R [lx]
+    exact u
+  -- Take standard parts before letting the step size tend to zero.
+  have result : t ^ 2 * 3 + sts (X.d F ^ 2) - sts (Z.d F ^ 2) ≤ t * (2 * (sts (L F) - 1)) := by
+    refine le_by_small ((1 + t) * sts (X.d F ^ 2)) fun r hr hr' => ?_
+    have v : 2 * t * sts (L.envelope.D Y) + t * (t ^ 2 * 3) ≤
+        3 * t ^ 2 + t * ((1 - t) ^ 2 * 3) + 2 * t * (1 - r) * sts (L X) + t ^ 2 * 3 +
+          r * (2 * t * sts (L F) + sts (Z.d F ^ 2) - t ^ 2 * 3 - sts (X.d F ^ 2) +
+            (1 + t) * sts (X.d F ^ 2) * r) := by
+      shadow_part g.R [i, j, k, xf, zf, lx, lf, cost]
+      shadow_part g.R at p
+      shadow_part g.R at hr
+      shadow_part g.R at hr'
+      exact .of_le (envelope_variation L X Y Z F p hr.le hr'.le)
+    -- The terms independent of r cancel at the given envelope and loss bounds.
+    apply le_of_mul_le_mul_left _ hr
+    have nonneg := sub_nonneg.mpr hr'.le
+    linear_combination v + 2 * t * lower + 2 * t * (1 - r) * upper
+  shadow_part g.R [xf, zf, lf] at result
+  exact bad result
 
 end Mine
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze

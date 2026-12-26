@@ -18,21 +18,15 @@ open HX.Knobs
 
 variable {z : Input} (r : Zoom z) {a b : z.sig.Wire}
 
-abbrev rise (x : Batch a) : Batch (r.up a) := x
-
-@[legal] theorem legal_rise : Legal (@rise z r) := by legal
+@[legal_def 2] abbrev rise (x : Batch a) : Batch (r.up a) := x
 
 theorem ready_rise {x : Batch a} (h : x.Ready) : (rise r x).Ready :=
   Batch.ready _ (show r.scale.Mod x.count by trop [h.count,r.le]) h.depth h.fits
 
 /-- Low-admissible batch gives high zone. -/
-abbrev top (x : Batch a) (h : x.Ready) := (rise r x).zone (ready_rise r h)
+@[legal_def 2] abbrev top (x : Batch a) (h : x.Ready) := (rise r x).zone (ready_rise r h)
 
-@[legal] theorem legal_top : Legal (@top z r) := by legal
-
-abbrev sink (s : Stamp (r.up a)) : Stamp a := s
-
-@[legal] theorem legal_sink : Legal (@sink z r) := by legal
+@[legal_def 2] abbrev sink (s : Stamp (r.up a)) : Stamp a := s
 
 /-- Conversely, high stamp here always low-admissible. -/
 theorem ready_sink {s : Stamp (r.up a)} (h : s.Ready) : (sink r s).Ready :=

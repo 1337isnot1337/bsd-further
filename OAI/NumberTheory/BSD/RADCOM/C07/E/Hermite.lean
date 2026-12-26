@@ -4,6 +4,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Beam
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Triple
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Two-band Hermite bound with masks
@@ -81,16 +83,16 @@ lemma len_LS {d} (hd : 0 ≤ d) (B) :
     ω.len (F.LS p w d B).full = d * (F.fam.ρ * B.mass) := by
   rw [LS, len_red ω hd (h.rf.bundle_S ..), h.rf.rank_S]
 
-lemma len_specKer [KernelTheory] {d} (hd : 0 ≤ d) (P) :
+lemma len_specKer {d} (hd : 0 ≤ d) (P) :
     ω.len (F.specKer p w d P) = d * len (F.ker w P) :=
   ω.len_spec hd ((W.extended _).dom (h.k.host_ker ..))
 
-lemma len_locSlotKer [KernelTheory] {d} (hd : 0 ≤ d) (B P) :
+lemma len_locSlotKer {d} (hd : 0 ≤ d) (B P) :
     ω.len (F.locSlotKer p.val d B w P) = d * len (F.slotKer B w P) :=
   ω.len_spec hd ((W.extended _).dom (h.k.host_slotKer ..))
 
 
-lemma gap_specKer_le [KernelTheory] {d} (hd : 0 ≤ d)
+lemma gap_specKer_le {d} (hd : 0 ≤ d)
     {X} (hX : X ≤ (F.LT p w d).full)
     {B : Box} (hw : B.mass ≤ w) {P : Profile G} (hP : P ≤ B.profile) :
     ω.len.gap X (F.specKer p w d P) ≤
@@ -114,13 +116,12 @@ def twoGap (D d : ℝ) (P Q P' Q' : Profile G) :=
     (F.specKer p w d P' ⊓ F.specKer p w d Q')
 
 variable {F p} in
-lemma Valid.twoGap_nonneg [KernelTheory] (h : F.Valid) {D} (hD : 0 ≤ D) (d P Q P' Q') :
+lemma Valid.twoGap_nonneg (h : F.Valid) {D} (hD : 0 ≤ D) (d P Q P' Q') :
     0 ≤ F.twoGap p ω w D d P Q P' Q' :=
   ω.len.gap_nonneg ((h.local_specKer w ω hD P).inf_left.map _) _
 
 namespace Seeded
 
-variable [KernelTheory]
 variable {F p} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
 variable {D d : ℝ} {U : Set (Z G)}
 
@@ -197,7 +198,7 @@ lemma slice_eq_step (I : Band) {U : Set (Z G)} (hU : MeasurableSet U) (hI : U �
 
 namespace Seeded
 
-variable [KernelTheory] [W.TorComplete] [SlotTheory]
+variable [W.TorComplete]
 variable {F p} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
 
 local notation "α" => R.α (Sigma.mk p ω)
@@ -240,7 +241,7 @@ lemma hermite (I : Band) {U : Set (Z G)} (hU : MeasurableSet U)
   rw [back_zero] at H
   apply H
   rw [inf_comm, inf_comm _ (F.fam.crossKer _ _ _ _ (J.box r) _)]
-  refine SlotTheory.pairOverlap h.rf p.property w ji.symm ht ha ?_ g.cross f.cross hr nn ?_
+  refine C04.Overlap.pairOverlap h.rf p.property w ji.symm ht ha ?_ g.cross f.cross hr nn ?_
   · apply le_trans _ (mul_le_mul_of_nonneg_right hD hp)
     simp only [J, L, Band.nuHi_translate, Real.exp_neg, exp_logPrime, pWeight]
     exact le_of_eq (by ring)
@@ -251,7 +252,7 @@ lemma hermite (I : Band) {U : Set (Z G)} (hU : MeasurableSet U)
 end Seeded
 
 namespace Prefull
-variable [KernelTheory] {F p} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
+variable {F p} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
 
 include h
 
@@ -291,7 +292,7 @@ end Prefull
 
 variable {F p}
 
-lemma Valid.twoGap_zero [KernelTheory] (h : F.Valid) {D} (hD : 0 ≤ D)
+lemma Valid.twoGap_zero (h : F.Valid) {D} (hD : 0 ≤ D)
     (hw : w ≤ 0) (d P Q P' Q') :
     F.twoGap p ω w D d P Q P' Q' = 0 := by
   apply le_antisymm _ (h.twoGap_nonneg ω w hD ..)

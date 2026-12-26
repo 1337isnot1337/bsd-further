@@ -57,11 +57,9 @@ lemma Dial.Amity.symm {d e : Dial S X} (h : d.Amity e) : e.Amity d :=
 namespace Board
 
 def wheel : X.Aut := b.turn d drive x z
-def move : X.Aut := b.synth d drive x z
-def glide (f : S ⟶ᵢ fixed ℝ) : X.Aut := b.move d x (tickMany f)
+@[legal_def 3] def move : X.Aut := b.synth d drive x z
+@[legal_def 3] def glide (f : S ⟶ᵢ fixed ℝ) : X.Aut := b.move d x (tickMany f)
 
-@[legal] theorem legal_move : Legal (@move G _ C) := by unfold move; legal
-@[legal] theorem legal_glide : Legal (@glide G _ C) := by unfold glide; legal
 
 
 lemma wheel_eq :

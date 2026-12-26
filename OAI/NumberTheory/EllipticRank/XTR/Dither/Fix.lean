@@ -18,14 +18,11 @@ variable {Ω : NSA.Obj.{0}}
 abbrev Half (Ω : NSA.Obj.{0}) := Coin ×ᵢ Ω
 abbrev Draw (Ω : NSA.Obj.{0}) := Half Ω ×ᵢ Ω
 
-def src (y : Half Ω) : Prop := ifst y = std true
-@[legal] theorem legal_src : Legal (src (Ω := Ω)) := by unfold src; legal
+@[legal_def 1] def src (y : Half Ω) : Prop := ifst y = std true
 
 /-- Draw L/D cut for source/pad. -/
-def deal (L D : Ω → V.Sub) (z : Draw Ω) : V.Sub :=
+@[legal_def 5] def deal (L D : Ω → V.Sub) (z : Draw Ω) : V.Sub :=
   if src (ifst z) then L (isnd z) else D (isnd (ifst z))
-
-@[legal] theorem legal_deal : Legal (deal (Ω := Ω) (V := V)) := by unfold deal; legal
 
 @[internal] def zip {I J K : NSA.Obj.{0}}
     (y : I ⟶ᵢ J) (x : I ⟶ᵢ K) : I ⟶ᵢ (J ×ᵢ K) :=
@@ -83,17 +80,13 @@ def joinDeal (y : t.Key Ω) (L D : Ω → V.Sub) (x : t.Hand Ω) : (t.Deck V).Su
   unfold joinDeal; legal
 
 variable (S P : Ω → V.Sector)
-abbrev hi (F : Ω → V.Sector) (x : Ω) := (F x).hi
-abbrev lo (F : Ω → V.Sector) (x : Ω) := (F x).lo
+@[legal_def 5] abbrev hi (F : Ω → V.Sector) (x : Ω) := (F x).hi
+@[legal_def 5] abbrev lo (F : Ω → V.Sector) (x : Ω) := (F x).lo
 
 /-- Sum of costs for high-source/low-pad and low-source/high-pad. -/
-def damage (A : t.Mat) (y : t.Key Ω) (x : t.Hand Ω) :=
+@[legal_def 6] def damage (A : t.Mat) (y : t.Key Ω) (x : t.Hand Ω) :=
   cost (fold V A) (joinDeal y (hi S) (lo P) x) +
   cost (fold V A) (joinDeal y (lo S) (hi P) x)
-
-@[legal] theorem legal_hi : Legal (hi (Ω := Ω) (V := V)) := by unfold hi; legal
-@[legal] theorem legal_lo : Legal (lo (Ω := Ω) (V := V)) := by unfold lo; legal
-@[legal] theorem legal_damage : Legal (damage (t := t) (Ω := Ω) (V := V)) := by unfold damage; legal
 
 def copies (y : t.Key Ω) : G.R :=
   Scale.sum fun i => if src (y i) then 1 else 0

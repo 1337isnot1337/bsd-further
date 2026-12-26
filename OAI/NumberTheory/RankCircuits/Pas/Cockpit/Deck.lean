@@ -67,10 +67,8 @@ lemma spin_bijective (h : z.main.UnitLocal A) : (K.spin A).Bijective := by
   exact ⟨K.spin B y,by rw [← Hom.mul_apply, ← K.spin_mul ha hb,e,K.spin_one,Hom.one_apply]⟩
 
 
-def unit (A : z.main.localMat p) : X.Aut :=
+@[legal_def 1] def unit (A : z.main.localMat p) : X.Aut :=
   if h : z.main.UnitLocal A then ⟨K.spin A,K.spin_bijective h⟩ else 1
-
-@[legal] theorem legal_unit : Legal (@unit z) := by unfold unit; legal
 
 open HX.Obj.Iso
 
@@ -177,15 +175,13 @@ section
 
 variable {f : X ⟶ₕ Y} (h : f.Surjective) (c : K.Closed f.ker)
 
-def downSpin (K : Deck z p X) {f : X ⟶ₕ Y} (h : f.Surjective) (c : K.Closed f.ker)
+@[legal_def 1] def downSpin (K : Deck z p X) {f : X ⟶ₕ Y} (h : f.Surjective) (c : K.Closed f.ker)
     (A : z.main.localMat p) : Y.End :=
   if ha : z.main.OkLocal A then f.epiDesc (f.comp (K.spin A)) h (by
     intro s x hx
     rw [Hom.mem_ker,Hom.comp_apply,← Hom.mem_ker]
     exact c ha (Hom.mem_image.mpr ⟨x,hx,rfl⟩))
   else 0
-
-@[legal] theorem legal_downSpin : Legal (@downSpin z) := by unfold downSpin; legal
 
 lemma downSpin_apply (ha : z.main.OkLocal A) {s} (x : X.El s) :
     K.downSpin h c A (f x) = f (K.spin A x) := by

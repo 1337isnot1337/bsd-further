@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Action
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Trans
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Wires to neutral voters
@@ -42,7 +44,7 @@ private theorem slot_slot (B) (u v) :
   · exact ⟨_, iso h⟩
   · exact ⟨_, Trans.isIso_inv (iso h) (by intros; wt)⟩
 
-theorem wires [SlotTheory] : Nonempty (Wires W P) := by
+theorem wires : Nonempty (Wires W P) := by
   have path (B : Box) (w) :
       ∃ t : (W.gv P (.slot B w)).Trans (W.gv P (.tape B.mass)), t.IsIso := by
     have iso : (edgeTrans W P (.eval B B.mass)).IsIso :=

@@ -14,9 +14,7 @@ open Growth NSA Arena
 variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 /-- Regularized probability, finest view. -/
-abbrev unitView (V : C.Obj) : C.View G := V.volView G le_rfl
-
-@[legal] theorem legal_unitView : Legal (@unitView G κ C) := by unfold unitView; legal
+@[legal_def 3] abbrev unitView (V : C.Obj) : C.View G := V.volView G le_rfl
 
 variable (V)
 
@@ -38,24 +36,18 @@ namespace Flag
 variable {V} (X Y : V.Flag)
 variable {a : ℝˢ}
 
-abbrev finePt := V.fine.project X X.fits_same
+@[legal_def 3] abbrev finePt := V.fine.project X X.fits_same
 
-@[legal] theorem legal_finePt : Legal (@finePt G κ C) := by unfold finePt; legal
-
-@[trop_unfold] abbrev d := X.finePt.d Y.finePt
+@[legal_def 3, trop_unfold] abbrev d := X.finePt.d Y.finePt
 @[cash_rule] theorem d_def : X.d Y = X.finePt.d Y.finePt := rfl
-@[legal] theorem legal_d : Legal (@d G κ C) := by unfold d; legal
 
-@[trop_unfold] abbrev owe := X.finePt.owe Y.finePt
+@[legal_def 3, trop_unfold] abbrev owe := X.finePt.owe Y.finePt
 @[cash_rule] theorem owe_def (a) : X.owe Y a = X.finePt.owe Y.finePt a := rfl
-@[legal] theorem legal_owe : Legal (@owe G κ C) := by unfold owe; legal
 
-@[trop_unfold] abbrev tail := X.finePt.tail Y.finePt
+@[legal_def 3, trop_unfold] abbrev tail := X.finePt.tail Y.finePt
 @[cash_rule] theorem tail_def (a) : X.tail Y a = X.finePt.tail Y.finePt a := rfl
-@[legal] theorem legal_tail : Legal (@tail G κ C) := by unfold tail; legal
 
-@[trop_unfold] abbrev norm := X.finePt.norm
-@[legal] theorem legal_norm : Legal (@norm G κ C) := by unfold norm; legal
+@[legal_def 3, trop_unfold] abbrev norm := X.finePt.norm
 
 @[simp] theorem finePt_zero : (0 : V.Flag).finePt = 0 := V.fine.project_zero
 
@@ -80,35 +72,27 @@ theorem box.finePt {X : V.Flag} (h : X.box a) (m : G.Mod a) :
     X.finePt.box (G.res a) :=
   V.fine.box_project m h
 
-abbrev unitPt := V.unitView.project X X.fits_same
+@[legal_def 3] abbrev unitPt := V.unitView.project X X.fits_same
 
-@[legal] theorem legal_unitPt : Legal (@unitPt G κ C) := by unfold unitPt; legal
-
-@[trop_unfold] abbrev nd := X.unitPt.d Y.unitPt
+@[legal_def 3, trop_unfold] abbrev nd := X.unitPt.d Y.unitPt
 @[cash_rule] theorem nd_def : X.nd Y = X.unitPt.d Y.unitPt := rfl
-@[legal] theorem legal_nd : Legal (@nd G κ C) := by unfold nd; legal
 
-@[trop_unfold] abbrev nd₁ := X.unitPt.d₁ Y.unitPt
+@[legal_def 3, trop_unfold] abbrev nd₁ := X.unitPt.d₁ Y.unitPt
 @[cash_rule] theorem nd₁_def : X.nd₁ Y = X.unitPt.d₁ Y.unitPt := rfl
-@[legal] theorem legal_nd₁ : Legal (@nd₁ G κ C) := by unfold nd₁; legal
 
-@[trop_unfold] abbrev npair := X.unitPt.pair Y.unitPt
+@[legal_def 3, trop_unfold] abbrev npair := X.unitPt.pair Y.unitPt
 @[cash_rule] theorem npair_def : X.npair Y = X.unitPt.pair Y.unitPt := rfl
-@[legal] theorem legal_npair : Legal (@npair G κ C) := by unfold npair; legal
 
-@[trop_unfold] abbrev nowe := X.unitPt.owe Y.unitPt
-@[legal] theorem legal_nowe : Legal (@nowe G κ C) := by unfold nowe; legal
+@[legal_def 3, trop_unfold] abbrev nowe := X.unitPt.owe Y.unitPt
 
-@[trop_unfold] abbrev ntail := X.unitPt.tail Y.unitPt
+@[legal_def 3, trop_unfold] abbrev ntail := X.unitPt.tail Y.unitPt
 @[cash_rule] theorem ntail_def (a) : X.ntail Y a = X.unitPt.tail Y.unitPt a := rfl
-@[legal] theorem legal_ntail : Legal (@ntail G κ C) := by unfold ntail; legal
 
 @[trop_unfold] abbrev nnorm := X.unitPt.norm
 @[cash_rule] theorem nnorm_def : X.nnorm = X.unitPt.norm := rfl
 
-@[trop_unfold] abbrev ntr := X.unitPt.tr
+@[legal_def 3, trop_unfold] abbrev ntr := X.unitPt.tr
 @[cash_rule] theorem ntr_def : X.ntr = X.unitPt.tr := rfl
-@[legal] theorem legal_ntr : Legal (@ntr G κ C) := by unfold ntr; legal
 
 @[simp] theorem unitPt_zero : (0 : V.Flag).unitPt = 0 := V.unitView.project_zero
 

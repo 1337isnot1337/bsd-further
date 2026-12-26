@@ -99,11 +99,9 @@ namespace Plates
 variable (z : Plates true)
 
 /-- Binding on double-bar sections: reduced cold cut. -/
-def bind₂ (U : z.C.Zone z.w) (p) (x) := z.onDouble p (z.restrict U x)
+@[legal_def 1] def bind₂ (U : z.C.Zone z.w) (p) (x) := z.onDouble p (z.restrict U x)
 /-- Binding in middle window. -/
 def bind (U : z.C.Zone z.w) (p) (x) := z.onMiddle p (z.restrict U x)
-
-@[legal] theorem legal_bind₂ : Legal z.bind₂ := by unfold bind₂; legal
 
 theorem bind₂_mono {U V} (h : U ≤ V) (p x) :
     z.bind₂ U p x ≤ z.bind₂ V p x :=

@@ -16,9 +16,7 @@ namespace Voice
 variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (v : Voice E V)
 
 /-- Unary activation. -/
-def curve (t : ℝˢ) := v.D.stage (.one v.row t) v.X
-
-@[legal] theorem legal_curve : Legal v.curve := by unfold curve; legal
+@[legal_def 5] def curve (t : ℝˢ) := v.D.stage (.one v.row t) v.X
 
 def neighbors (t : ℝˢ) :=
   triple (v.curve (t+tick)) (v.curve (t-tick)) (v.curve t)

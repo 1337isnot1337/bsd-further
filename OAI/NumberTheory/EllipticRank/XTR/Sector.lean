@@ -33,20 +33,16 @@ instance : AllLegal (Sector V) :=
 
 variable (s : Sector V)
 
-def obj : C.Obj :=
+@[legal_def 3] def obj : C.Obj :=
   ⟨V.wire, s.hi.zone, s.lo.zone, Sub.zone_le.mpr s.le⟩
 
 /-- Lifting a cut. -/
-def up (U : s.obj.Sub) : V.Sub :=
+@[legal_def 3] def up (U : s.obj.Sub) : V.Sub :=
   ⟨U.zone, s.lo.lo.trans U.lo, U.hi.trans s.hi.hi⟩
 
 /-- Descending a cut: intersect then project. -/
-def down (U : V.Sub) : s.obj.Sub :=
+@[legal_def 3] def down (U : V.Sub) : s.obj.Sub :=
   s.obj.hull U.zone
-
-@[legal] theorem legal_obj : Legal (@obj G κ C) := by unfold obj; legal
-@[legal] theorem legal_up : Legal (@up G κ C) := by unfold up; legal
-@[legal] theorem legal_down : Legal (@down G κ C) := by unfold down; legal
 
 @[simp] theorem up_zone (U : s.obj.Sub) : (s.up U).zone = U.zone := rfl
 

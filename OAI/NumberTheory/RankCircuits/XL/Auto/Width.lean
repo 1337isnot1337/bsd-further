@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.SymH
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Components
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Edge
 
@@ -81,8 +81,16 @@ lemma finite_torsion (p : Primes) {L : Level} (h : L.Good) (n : ℕ) :
 
 end Symb
 
-theorem width : Width where
-  torsion_symbol p s := (Symb.torsion p s).exists
-  finite_symbol := Symb.finite_torsion
+lemma SymH.torsion {p : Primes} {t} (x : SymH p t) :
+    ∃ n : ℕ, (p.val ^ n : ℕ) • x = 0 := by
+  obtain ⟨n, e⟩ := (Symb.torsion p x.val).exists
+  exact ⟨n, SymH.val_injective (by rw [map_nsmul, e, map_zero])⟩
+
+lemma SymH.finite (p : Primes) (t) {L : Level} (h : L.Good) (n : ℕ) :
+    {x : SymH p t | Fixed L x ∧ (p.val ^ n : ℕ) • x = 0}.Finite := by
+  refine ((Symb.finite_torsion p h n).preimage
+    (SymH.val_injective (t := t)).injOn).subset ?_
+  rintro x ⟨u, e⟩
+  exact ⟨(SymH.fixed_val ..).mpr u, by rw [← map_nsmul, e, map_zero]⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

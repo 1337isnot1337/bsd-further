@@ -38,7 +38,7 @@ variable [z.r.Small I]
   {A : I → z.C.Obj} {A' : I → HPrime → z.H.Obj}
   (α : ∀ i, Back z (A i) (A' i))
 
-abbrev pi (hA : Legal A) (hA' : Legal A') (hα : Legal α) :
+@[legal_def 1] abbrev pi (hA : Legal A) (hA' : Legal A') (hα : Legal α) :
     Back z (Πₕ i, A i) (fun p => Πₕ i, A' i p) where
   wire := Knobs.pi (fun i => (α i).wire)
   cold := Stage.pi (fun i => (α i).cold)
@@ -62,8 +62,6 @@ abbrev pi (hA : Legal A) (hA' : Legal A') (hα : Legal α) :
     simp (disch := licit) only [Stage.pi_bot,red_pi,fun i => (α i).bot hp]
   top hp := by
     simp (disch := licit) only [Stage.pi_top,red_pi,fun i => (α i).top hp]
-
-@[legal] theorem legal_pi : Legal (@pi z) := by unfold pi; legal
 
 instance : z.yard.HasPi where
   pi' := pi

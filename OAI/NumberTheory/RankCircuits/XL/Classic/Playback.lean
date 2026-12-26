@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Microphone
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Purify
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Verse
-public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Width
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
 
 /-! Turning an approximate modular eigensystem into localized detecting tuples. -/
@@ -62,7 +62,6 @@ open Music
 
 /-- The same localized tuple detects a Hecke operator and an iterated pair. -/
 theorem Step.detect
-    [Width]
     {p : Primes} {N r : ℕ} [NeZero N]
     {t : Primes → ℤ_[p]} (step : Step p N r t) (hd : Diagnostic p t)
     : ∃ (ι : Type) (_ : Fintype ι) (x : ι → SymH p t) (d : ι → SymH p t →ₗ[ℤ_[p]] Divs p),
@@ -73,7 +72,7 @@ theorem Step.detect
               (∑ i, d i (Hec l (Hec q (x i)))) = (t l * t q) • Divs.coin p r := by
   let s := step.verse.some
   have hs : Purify.Small p (Level.gamma0 N) :=
-    ⟨fun _ _ => Width.torsion_symbol _ _, Width.finite_symbol _ (Level.good_gamma0 _)⟩
+    ⟨fun s _ => (Symb.torsion p s).exists, Symb.finite_torsion p (Level.good_gamma0 _)⟩
   obtain ⟨ι, fin, ls, d, h⟩ := microphone N s.l
   have he (f a) (hf : s.plays f a) (hc : Cusp f) : ∑ i, d i (echo (ls i) f) = a • Divs.coin p r :=
     (h _ (s.flag hf).sheet hc).trans (s.value hf)

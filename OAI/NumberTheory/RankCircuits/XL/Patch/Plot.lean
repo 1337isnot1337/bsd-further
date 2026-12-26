@@ -115,7 +115,7 @@ def proj := P.view.comp P.ring.val
 def Exact : Prop := P.proj.range = Pages P.s
 
 /-- Generation by local slices plus extras, in both directions. -/
-theorem exact_of_power [Loom] {Q} (hp : Anchor.Power b Q P.gs) (hu : ∀ Z ∈ P.s, ∀ q ∉ S ∪ Q, Z.Ur q)
+theorem exact_of_power {Q} (hp : Anchor.Power b Q P.gs) (hu : ∀ Z ∈ P.s, ∀ q ∉ S ∪ Q, Z.Ur q)
     : P.Exact := by
   apply le_antisymm
   · have h : P.ring ≤ (Pages P.s).comap P.view :=

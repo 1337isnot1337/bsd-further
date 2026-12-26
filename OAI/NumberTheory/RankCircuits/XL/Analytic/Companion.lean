@@ -13,9 +13,6 @@ The group `CX` couples the adelic group with the automorphism group of ℂ
 via the cyclotomic character. We combine the adelic (`ker dpos`) action
 with the coefficientwise Galois action on q expansions.
 
-As with the sections action we totalize the definition (trivial without
-`Weighted`).
-
 -/
 
 @[expose] public section
@@ -64,8 +61,6 @@ lemma breath_mul (a b : CX) :
     breath (a*b) = breath a * twistA (cyclC a.base) (breath b) := by
   simp [breath, twistA_eq, mul_assoc]
 
-variable [Weighted]
-
 def companionAux (a : CX) : X →+* X := (beamAct (breath a)).comp (diagAct a.base)
 
 def companionTrue : CX →* (X →+* X) where
@@ -82,8 +77,7 @@ end FieldChart
 
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic FieldChart
 
-open scoped Classical in
-def companion : CX →* (X →+* X) := stopDelta (if _ : Weighted then companionTrue else 1)
+def companion : CX →* (X →+* X) := stopDelta companionTrue
 
 instance : MulSemiringAction CX X where
   smul a x := companion a x
@@ -98,11 +92,9 @@ lemma companion_apply (a) (x) : companion a x = a • x := rfl
 
 namespace FieldChart
 
-variable [Weighted]
-
 lemma companion_smul (a : CX) (x : X) :
     a • x = beamAct (breath a) (diagAct a.base x) := by
-  rw [← companion_apply, companion, stopDelta_eq, dite_eq_left (inferInstance : Weighted)]
+  rw [← companion_apply, companion, stopDelta_eq]
   rfl
 
 lemma companion_diag (σ) (x : X) : Duo.diag cyclC σ • x = diagAct σ x := by

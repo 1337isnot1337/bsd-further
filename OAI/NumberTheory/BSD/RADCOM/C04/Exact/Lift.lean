@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Strong
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 
 /-! # Lifting through a trimming -/
 
@@ -32,14 +33,14 @@ theorem isEquiv_of_surjective [D.Reg] [F.PP] [F.Full] [F.Reflects]
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map
 
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Strong
-variable [RFTransport] {W V : Coh} [W.Here] [V.Here]
+variable {W V : Coh} [W.Here] [V.Here]
     (F : W.Strong V) [F.Here] (P : GoodSet) [W.RRegular P] [V.RRegular P]
 
 theorem exists_rf [F.c.Full] (Y : (V.R P).Ob)
     (x : SlotV → W.C.Ob) (hx : ∀ i, F.c.ob (x i) = (V.vertex P i).ob Y) :
     ∃ X, (∀ i, (W.vertex P i).ob X = x i) ∧ (F.rf P).ob X = Y := by
   obtain ⟨T, ht, e, f⟩ := F.c.exists_table ((V.rack P).valid Y) x hx
-  obtain ⟨X, rfl⟩ := (W.rack P).exists_ob (RFTransport.reflect F ht (by rw [f]; exact V.isRF Y))
+  obtain ⟨X, rfl⟩ := (W.rack P).exists_ob (.of_map F ht (by rw [f]; exact V.isRF Y))
   exact ⟨X, congrFun e, (V.rack P).table_injective ((F.rf_rf P X).trans f)⟩
 
 variable [F.c.Full]

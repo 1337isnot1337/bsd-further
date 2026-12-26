@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Budget.Grid
 import OAI.NumberTheory.BSD.RADCOM.C04.Budget.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Deck
@@ -177,8 +178,6 @@ lemma corrected (hk : 0 < k) (hh : 0 < B.h) :
     have slope := (h.rf.flow B).hasRate_qdeg (h.thread hβ t).toStable B.mass w
     unfold c g grade
     linear_combination loss + err + cap t - slope
-
-variable [SlotTheory]
 
 lemma harvest (hk : 0 < k) (hh : 0 < B.h) :
     ∃ b : T → ℝ, Law b ∧

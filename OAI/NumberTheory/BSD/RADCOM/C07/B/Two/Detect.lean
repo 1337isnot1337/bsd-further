@@ -152,7 +152,7 @@ lemma Tracks.covered (ht : Tracks B m e p q) : ∃ r : ℚ, 0 ≤ r ∧ Covered 
      (add_le_add (ha g hg).2 (hb g hg).2).trans h.2⟩⟩
 
 variable [T.Laws] [T.Levels] [T.Bridge]
-  [LitMult.Arithmetic] [Tower.BaseMultAPI] [Coh.MarkerAPI] [Coh.HJetAPI]
+  [Coh.HJetAPI]
 
 lemma pair_z (q : Pair z) (hq : color q.i = h)
     {C : HMat ℕ} (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n)

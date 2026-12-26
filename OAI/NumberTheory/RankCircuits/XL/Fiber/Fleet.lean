@@ -51,8 +51,6 @@ def convoy (A : Page q) (j : ℕ) (f : X) :=
 def passengers (A : Page q) (j : ℕ) (w : V p) :=
   ∑ i : A.Fleet j, cxCV (helm i.reel) • w
 
-variable [FiberAPI]
-
 lemma lower_depth (l : j ≤ A.n) (m : f ∈ A.F)
     (h : ∀ g : Reel q, g.1 ∈ ball q j → helm g • f = f) :
     f ∈ (A.pare l).F := by
@@ -86,7 +84,6 @@ lemma convoy_mem (l : j ≤ A.n) (m : f ∈ A.F) : A.convoy j f ∈ (A.pare l).F
   rw [Fleet.res,Subgroup.coe_mul (H := GL2.det.ker),map_mul,Fleet.res]
   rfl
 
-omit [FiberAPI] in
 lemma _root_.OAI.NumberTheory.RankCircuits.XL.Fiber.rep_sum {ι : Type*} (s : Finset ι)
     (f : ι → X) (w : ι → V p) (h : ∀ i ∈ s, Rep n (w i) (f i)) :
     Rep n (∑ i ∈ s, w i) (∏ i ∈ s, f i) :=
@@ -96,7 +93,6 @@ lemma caravan (A : Page q) (j : ℕ) (r : Rep n w f) :
     Rep n (A.passengers j w) (A.convoy j f) :=
   rep_sum _ _ _ (fun _ _ => r.smul _)
 
-omit [FiberAPI] in
 lemma passenger_count (A : Page q) (h : Glacier.Held q (ball q j) w) :
     A.passengers j w = Nat.card (A.Fleet j) • w := by
   unfold passengers
@@ -151,7 +147,6 @@ lemma Mild.convoy (h : A.Mild n f) (pos : 0 < n) (l : j ≤ A.n) :
   rw [← smul_pow',← smul_mul', ← slide_inv]
   exact k _ ⟨i,rfl⟩
 
-omit [FiberAPI] in
 lemma Round.up (h : A.Round n f) {B} (l : A ≤ B) : B.Round n f :=
   h.mono (fiber_mono l.1 (Terrace.mono l.2))
 
@@ -179,7 +174,6 @@ lemma begin_at (q) (w : V p) (j : ℕ) :
   obtain ⟨_,l,m⟩ := ((eventually_ge_atTop (first q j)).and (a.eventual_mild o.pos)).exists
   exact ⟨_,o,_,r,_,mono_n l,m⟩
 
-omit [FiberAPI] in
 lemma Mild.pow (h : A.Mild n f) (d : ℕ) : A.Mild n (f ^ d) :=
   Submonoid.pow_mem ⟨⟨{f | A.Mild n f}, Mild.mul⟩, one⟩ h d
 
@@ -204,7 +198,7 @@ lemma Mild.depth_zero (h : A.Mild n f) (pos : 0 < n) (u : A.n = 0) :
 
 end Page
 
-lemma plain_cart [FiberAPI] [MicAPI X] (pq : p ≠ q)
+lemma plain_cart [MicAPI X] (pq : p ≠ q)
     (w : V p) (h : Glacier.Held q ⊤ w) : toll q • w ∈ cart p q := by
   obtain ⟨_,o,_,r,_,z,m⟩ := Page.lower pq (j := 0)
     (fun g e _ => h g e trivial) _ (fun A d => A.fleet_size d 0)

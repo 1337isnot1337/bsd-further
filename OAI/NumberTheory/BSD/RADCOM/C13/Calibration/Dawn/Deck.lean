@@ -2,7 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.TensR
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -24,11 +24,11 @@ open Pen Sheet CategoryTheory AG.Space
 variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
     {h : Color} {v : VMark T h W P}
-    [Coh.MarkerAPI] [VMark.JointTheory] [Pen.Laws]
+    [VMark.JointTheory] [Pen.Laws]
 
 variable {y z z' : Finset ℕ} {c : HMat ℕ} {t : pt KB ⟶ T.E.world}
 
-omit [VMark.JointTheory] [Pen.Laws] in
+omit [T.Laws] [VMark.JointTheory] [Pen.Laws] in
 lemma deck_iso (ht : IsOfFinAddOrder t) :
     (W.marker T z).IsoOn (W.marker T z) (fun a => W.deck T.E a t) (pdDom z) where
   on _ := W.deck_on ..

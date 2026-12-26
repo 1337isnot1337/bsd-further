@@ -25,15 +25,12 @@ variable (A B D : Swatch I X)
 abbrev Lane (I : NSA.Obj.{0}) (X Y : C.Obj) := {f : I → (X ⟶ₕ Y) // Legal f}
 
 def flat (I : NSA.Obj.{0}) (U : X.Sub) : Swatch I X := ⟨fun _ => U,by legal⟩
-def roll (π : I ⟶ᵢ I) : Swatch I X := ⟨fun i => A.val (π i), by legal⟩
+@[legal_def 5] def roll (π : I ⟶ᵢ I) : Swatch I X := ⟨fun i => A.val (π i), by legal⟩
+@[legal_def 6]
 def map (f : Lane I X Y) : Swatch I Y := ⟨fun i => (f.val i).image (A.val i), by legal⟩
-def act (f : X ⟶ₕ Y) : Swatch I Y := A.map ⟨fun _ => f,by legal⟩
+@[legal_def 6] def act (f : X ⟶ₕ Y) : Swatch I Y := A.map ⟨fun _ => f, by legal⟩
 
 @[legal] theorem legal_flat : Legal (flat (X:=X) I) := by unfold flat; legal
-@[legal] theorem legal_roll : Legal (roll (X:=X) (I:=I)) := by unfold roll; legal
-@[legal] theorem legal_map : Legal (map (X:=X) (Y:=Y) (I:=I)) := by unfold map; legal
-@[legal] theorem legal_act : Legal (act (X:=X) (Y:=Y) (I:=I)) := by unfold act; legal
-
 @[ext] theorem ext {A B : Swatch I X} (e : ∀ i, A.val i = B.val i) : A = B :=
   Subtype.ext (funext e)
 

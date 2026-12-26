@@ -1,11 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Pad
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Marked
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Energy formula for free-variable layers
@@ -116,7 +116,7 @@ abbrev rho := p.rf.fam.ρ
 
 theorem rho_pos : 0 < p.rho := p.ready.ρ_pos
 
-theorem rkL [PhaseRF.PrSlotTheory] (hf : s.Test f) : (p.L f).rk = p.rho * f.mass := by
+theorem rkL (hf : s.Test f) : (p.L f).rk = p.rho * f.mass := by
   rw [Pen.rk, Coh.r, ((p.onLayer hf).layer .zero).eta, Sheet.Ob.rk_mul, s.i.rk, Coh.rk_eta,
     Coh.rk_eta, (s.axis.renewal.valid.event .zero).rank, mul_one, p.ready.ps.rank (p.old hf).1,
     inf_eq_left.mpr hf.le, p.ready.haar, Intensity.m_haar]
@@ -166,8 +166,6 @@ theorem deltaLR_vl (hf : s.Test f) : (p.LR f).delta (unitRow s.m.vl).sq = p.rho 
     at hh
   rwa [QMat.sq_unitRow]
 
-variable [PhaseRF.PrSlotTheory]
-
 theorem deltaLR_H (hf : s.Test f) {x : HMat ℕ} (hx : x.Width s.m.refs)
     : (p.LR f).delta x = p.rho * f.mass * ⟪x, s.Cov⟫ := by
   have hh := (p.famL hf).delta_prod s.famH (p.disj hf) (HMat.on_zero _) (s.suppH.symm ▸ hx.on)
@@ -197,7 +195,7 @@ theorem deltaLR_err (hf : s.Test f) (i : Fin s.d) (q : Fin 4 → ℚ)
 
 abbrev factor := s.D.r p.z * p.rho
 
-omit [Pen.Laws] [PhaseRF.PrSlotTheory] in
+omit [Pen.Laws] in
 theorem factor_nonneg : 0 ≤ p.factor := mul_nonneg (s.D.r_nonneg _) p.rho_pos.le
 
 theorem rk_zLR (hf : s.Test f) : (p.zLR f).rk = p.factor * f.mass := by

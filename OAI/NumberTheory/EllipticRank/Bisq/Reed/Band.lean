@@ -49,11 +49,8 @@ include h
 theorem low : X.ZOn (-(steps 999)) (steps 999) :=
   Flag.ZOn.mono h (neg_le_neg (band_mono t)) (band_mono t)
 
-def dust : Dust z :=
+@[legal_def 1] def dust : Dust z :=
   ⟨X, Flag.ZOn.mono h (neg_le_neg (band_fits t)) (band_fits t)⟩
-
-omit h in
-@[legal] theorem legal_dust : Legal (@dust z) := by unfold dust; legal
 
 theorem on : X.On (net z) := h.dust.on_net
 
@@ -74,10 +71,8 @@ theorem add (l : t ≤ breaths) {Y} (b : Y.ZOn (-short) short) : Banded (t+1) (X
 
 end Banded
 
-def roll (t : ℕˢ) (X : z.rawDeck.Flag) : z.rawDeck.Flag :=
+@[legal_def 1] def roll (t : ℕˢ) (X : z.rawDeck.Flag) : z.rawDeck.Flag :=
   (X.clip (band t) (band_mod z t)).zfloor
-
-@[legal] theorem legal_roll : Legal (@roll z) := by unfold roll; legal
 
 private theorem band_neg (t) : ((-band t : ℤˢ) : ℝˢ) = -(band t : ℝˢ) := by
   standardize; push_cast; rfl

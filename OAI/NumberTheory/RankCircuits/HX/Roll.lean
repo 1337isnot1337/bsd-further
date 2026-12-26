@@ -140,17 +140,14 @@ end Obj.El
 
 namespace Obj.Sub
 
-def roll (U : X.Sub) (t : G.R) : X.Sub :=
+@[legal_def 4] def roll (U : X.Sub) (t : G.R) : X.Sub :=
   ⟨U.zone.roll t ⊔ X.den, le_sup_right,
     sup_le ((U.zone.roll_le_self t).trans U.hi) X.le⟩
 
-def back (U : X.Sub) (t : G.R) : X.Sub :=
+@[legal_def 4] def back (U : X.Sub) (t : G.R) : X.Sub :=
   ⟨X.num.rollPre t U.zone,
     by intro s x hx; exact Zone.mem_rollPre.mpr ⟨X.le hx,U.lo (X.den.roll_mem t hx)⟩,
     by intro s x hx; exact (Zone.mem_rollPre.mp hx).1⟩
-
-@[legal] theorem legal_roll : Legal (@roll G kx C _) := by unfold roll; legal
-@[legal] theorem legal_back : Legal (@back G kx C _) := by unfold back; legal
 
 theorem zone_roll (U : X.Sub) (t : G.R) :
     (U.roll t).zone = U.zone.roll t ⊔ X.den := rfl

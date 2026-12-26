@@ -24,7 +24,7 @@ variable {q : Primes} {v : AbsoluteValue ℂ ℝ} {σ : Gal(ℂ/ℚ)}
 
 section
 
-variable [OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted] {x : X}
+variable {x : X}
 
 lemma gauss_cycl (hv : IsNonarchimedean v)
     (hσ : ∀ c, v (σ c) = v c) (y : X) :
@@ -45,7 +45,6 @@ lemma residue_inertia (hv : IsNonarchimedean v)
   rw [companion_diag]
   exact residue_diag hv σ hσ h hx
 
-omit [OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted] in
 lemma froben_split {a : CX}
     (ha : a.ga = hereG q (GL2.diagA (uniformizer q)⁻¹)) :
     a = Duo.rat cyclC (QG.primeA q)⁻¹ * Duo.diag cyclC a.base := by
@@ -160,7 +159,6 @@ lemma line_u (r : ℚ) : Line (QG.upper r)⁻¹ 1 (-r) := by
 
 end FieldChart
 
-variable [OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted]
 variable {a : CX} {t : ℚ_[q]} {x : X}
 
 lemma gauss_breeze (hv : IsNonarchimedean v)

@@ -44,8 +44,8 @@ private lemma five (i : Fin a) : List.Pairwise Post.Twin
 
 public theorem stage
     [ReturnsThm] [Pen.Steps] [BackAPI] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
-    [Arithmetic] [WallGeometry] [Duo.API] [Coh.BackLocal] [DrumAPI]
-    [C14.PacketAPI] [OneTest] [Tower.BaseMultAPI] : Stage := by
+    [WallGeometry] [Duo.API] [Coh.BackLocal] [DrumAPI]
+    [C14.PacketAPI] [OneTest] : Stage := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ h
   have : M.Restores := Restoration.restores M h.scalars

@@ -14,10 +14,8 @@ variable {z : FQ.Input}
 variable {m : Mill z} {α : Type*} {X : m.C.Obj}
 
 /-- Single-noise cost. -/
-def costOne (N U : X.Sub) :=
+@[legal_def 2] def costOne (N U : X.Sub) :=
   charge m U + m.lip * U.delta N
-
-@[legal] theorem legal_costOne : Legal (@costOne z m) := by unfold costOne; legal
 
 /-- Cost quote restricted to cuts of a given layout. -/
 structure Solo (a : Mold m α) (N : a.carrier.Sub) (v : z.G.R) : Prop where

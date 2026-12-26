@@ -84,10 +84,8 @@ instance : AllLegal (Cable r) :=
   · assumption
   constructor <;> assumption
 
-def edge (a : Cable r) (Z : r.C.Zone r.tape.wire) : r.C.Zone a.w :=
+@[legal_def 1] def edge (a : Cable r) (Z : r.C.Zone r.tape.wire) : r.C.Zone a.w :=
   (Zone.pi (fun _ : a.J => Z)).image a.plug
-
-@[legal] theorem legal_edge : Legal (@edge r) := by unfold edge; legal
 
 theorem edge_mono (a : Cable r) {U V} (h : U ≤ V) : a.edge U ≤ a.edge V :=
   Zone.image_mono _ (Zone.pi_mono fun _ => h)

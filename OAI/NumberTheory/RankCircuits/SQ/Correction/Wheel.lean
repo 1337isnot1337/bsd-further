@@ -56,14 +56,11 @@ instance : AllLegal (Wheel P) := ⟨fun w => w.legal₀⟩
 
 variable (w : Wheel P)
 
-def orbit (A : P.total.Sub) (i : q.samples) : P.total.Sub := (w.turn i).hom.image A
+@[legal_def 5] def orbit (A : P.total.Sub) (i : q.samples) : P.total.Sub := (w.turn i).hom.image A
 
 def price (A : P.total.Sub) := penalty q.c (w.orbit A)
 
-def cost (A M : P.total.Sub) := expected q.c (w.orbit A) M
-
-@[legal] theorem legal_orbit : Legal (@orbit G _ H t q) := by unfold orbit; legal
-@[legal] theorem legal_cost : Legal (@cost G _ H t q) := by unfold cost; legal
+@[legal_def 5] def cost (A M : P.total.Sub) := expected q.c (w.orbit A) M
 
 variable (A B M N : P.total.Sub)
 

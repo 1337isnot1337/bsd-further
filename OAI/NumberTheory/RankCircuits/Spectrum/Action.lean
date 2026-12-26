@@ -57,10 +57,8 @@ lemma left (h : IsCut U x b) : IsCell (U ∩ half x b) :=
 lemma flip (h : IsCut U x b) : IsCut U (-x) (-b) :=
   ⟨h.cell, neg_ne_zero.mpr h.dir, fun h0 => neg_ne_zero.mpr (h.allowed h0)⟩
 
-lemma smul (h : IsCut U x b) {t : ℝ} (ht : 0 < t) : IsCut (t • U) x (t * b) := by
-  refine ⟨h.cell.smul ht, h.dir, fun h0 => mul_ne_zero ht.ne' (h.allowed ?_)⟩
-  rw [← smul_mem_smul_set_iff₀ ht.ne', smul_zero]
-  exact h0
+lemma smul (h : IsCut U x b) {t : ℝ} (ht : 0 < t) : IsCut (t • U) x (t * b) :=
+  ⟨h.cell.smul ht, h.dir, smul_allowed ht h.allowed⟩
 
 end IsCut
 
@@ -145,18 +143,20 @@ lemma disjoint_range (hU : IsCell U) (hV : IsCell V)
 
 lemma cross_eq {F G : Frame S} {U : Set F.M} {V : Set G.M}
     (h : Tandem true F G U V) (a) : p.e F U a = p.e G V a := by
-  induction h with
+  induction h generalizing a with
   | univ => rw [p.univ, p.univ]
   | @cut U V h x y b hx hy e e' ih =>
-    have h1 := (h.cut hx hy e e').oneSided
-    have h2 := h.oneSided.cut hx.flip hy.flip (e' rfl) (by simp)
-    have aux : p.e F (U ∩ half x b) a = p.e F (U ∩ half x b) (p.e F U a) := by
-      rw [p.inter F hx.left hx.cell, inter_eq_left.mpr inter_subset_left]
-    rw [aux, ih, ← p.cut G hy, map_add, p.cross h1.symm (p.idempotent G hy.left a)]
-    have hd : Disjoint (U ∩ half x b) (U ∩ half (-x) (-b)) :=
-      disjoint_left.mpr (by simp; exact fun _ _ h _ => h.le)
-    rw [p.disjoint_range F hx.left hx.flip.left hd (p.cross h2.symm (p.idempotent G hy.flip.left a)),
-        add_zero]
+    have left := h.oneSided.cut hx hy e (by simp)
+    have right := h.oneSided.cut hx.flip hy.flip (e' rfl) (by simp)
+    -- The parent and the right projection both fix the right summand.
+    -- The cut equation then forces its left projection to vanish.
+    have zero := p.cut G hy (p.e F (U ∩ half (-x) (-b)) a)
+    rw [p.cross right (p.idempotent F hx.flip.left a), ← ih] at zero
+    rw [p.inter F hx.cell hx.flip.left, inter_eq_right.mpr inter_subset_left, add_eq_right] at zero
+    -- Project the decomposition in F onto the left side in G.
+    have split := congrArg (p.e G (V ∩ half y b)) (p.cut F hx a)
+    rw [map_add, p.cross left (p.idempotent F hx.left a), zero, add_zero] at split
+    rwa [ih, p.inter G hy.left hy.cell, inter_eq_left.mpr inter_subset_left] at split
 
 end Action
 end OAI.NumberTheory.RankCircuits.Spectrum

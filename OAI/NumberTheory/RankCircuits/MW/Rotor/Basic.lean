@@ -49,14 +49,14 @@ end Hints
 @[internal] def q (z : Ink) : ℝˢ := R.η * tint C.E z / S.N
 
 /-- EC charge residue. -/
-def charge (z : Ink) := S.clip (R.q z)
+@[legal_def 3] def charge (z : Ink) := S.clip (R.q z)
 
 structure Mark (z : Ink) : Prop where
   paint : Paint C.E z
   small : R.b.Mod (R.q z)
 
 /-- Blue joules. -/
-def energy (x : C.Loop) (t : Test C.E) (F : S.V.Flag) :=
+@[legal_def 3] def energy (x : C.Loop) (t : Test C.E) (F : S.V.Flag) :=
   R.p * C.fee S.s F (C.probe x t)
 
 
@@ -70,9 +70,6 @@ structure Ready (x : C.Loop) (F : S.V.Flag) : Prop where
   height : S.height F ≼ₐ[R.B] 1
   pulse (b : Bool) : R.pulse x b F ≼ₐ[R.B] 1
 
-
-@[legal] theorem legal_charge : Legal R.charge := by unfold charge; legal
-@[legal] theorem legal_energy : Legal R.energy := by unfold energy; legal
 
 theorem high : 0 < R.p ∧ 1 ≺ₐ[R.B] R.p ∧ R.p ≼ₐ[S.D.r] 1 := by rtrop
 theorem pos : 0 < R.p := R.high.1

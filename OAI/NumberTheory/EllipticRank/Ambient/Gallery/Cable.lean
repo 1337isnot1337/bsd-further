@@ -93,9 +93,7 @@ lemma lot_fine (k) : z.feed.Fine (z.lot k) := by
   exact z.strings_spec.2.2
 
 /-- Cold zone from a ticket: ingot of its lot. -/
-abbrev cable (k : z.Ticket) : z.C.Zone z.Sock := z.press.useOre _ (z.lot_fine k)
-
-@[legal] theorem legal_cable : Legal z.cable := by unfold cable; legal
+@[legal_def 1] abbrev cable (k : z.Ticket) : z.C.Zone z.Sock := z.press.useOre _ (z.lot_fine k)
 
 abbrev pull : z.Via z.Sock z.String := z.spool z.here
 abbrev push : z.Via z.Sock z.String := z.spool z.there

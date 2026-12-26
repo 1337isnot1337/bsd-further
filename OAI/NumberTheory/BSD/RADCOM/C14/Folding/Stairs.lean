@@ -4,7 +4,10 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Prefix
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Project
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Register
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Fold
-public import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
+public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Basic
+import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Flags
+import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Shingle
+import Mathlib.Order.Interval.Set.ProjIcc
 
 /-!
 # Retention by a finite staircase
@@ -20,83 +23,7 @@ of A⊗L. On each block we join rectangles
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Folding
 
-open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness C14.Beacon Set
-
-local instance : Nonempty Levels :=
-  ⟨⟨0, fun _ => 0, fun _ _ h => by omega⟩⟩
-
-section Mesh
-variable {C : Sheet} [C.Length] [C.Complete]
-
-structure Mesh (x : C.NFlag) (a b : ℝ) (g : Levels) : Prop where
-  supports : g.Supports x.val
-  lo : g.lo = a
-  hi : g.hi = b
-
-theorem exists_mesh {x : C.NFlag} {a b : ℝ}
-    (hx : x.Simple) (l : a ≤ b) (cap : x.InCap a b) :
-    ∃ g, Mesh x a b g := by
-  obtain ⟨g,hg⟩ := Simple.levels hx
-  let S := insert a (insert b (range g ∩ Icc a b))
-  have ha : a ∈ S := mem_insert _ _
-  have hb : b ∈ S := mem_insert_of_mem _ (mem_insert _ _)
-  have hs : S ⊆ Icc a b := by
-    rintro z (rfl|rfl|⟨_,z⟩)
-    exacts [left_mem_Icc.mpr l, right_mem_Icc.mpr l, z]
-  obtain ⟨k,hk⟩ := Levels.exists_range
-    ((((finite_range g).inter_of_left _).insert b).insert a) ⟨a,ha⟩
-  change range k = S at hk
-  obtain ⟨i,hi⟩ := hk.symm ▸ ha
-  obtain ⟨j,hj⟩ := hk.symm ▸ hb
-  have bound (n) := hs (hk ▸ mem_range_self n)
-  refine ⟨k, ?_, ((k.lo_le i).trans_eq hi).antisymm (bound 0).1,
-    (bound (.last _)).2.antisymm (hj.ge.trans (k.le_hi j))⟩
-  intro s t e
-  have ea : s ≤ a ↔ t ≤ a := hi ▸ e i
-  have eb : s ≤ b ↔ t ≤ b := hj ▸ e j
-  by_cases sa : s ≤ a
-  · exact NC.ext ((cap.cut_top sa).trans (cap.cut_top (ea.mp sa)).symm)
-  by_cases sb : s ≤ b
-  · apply hg
-    intro d
-    rcases lt_or_ge (g d) a with lt|ge
-    · exact iff_of_false (lt.trans (not_le.mp sa)).not_ge
-        (lt.trans (not_le.mp (ea.not.mp sa))).not_ge
-    rcases le_or_gt (g d) b with le|gt
-    · have hu : g d ∈ S := .inr (.inr ⟨mem_range_self d, ge, le⟩)
-      obtain ⟨m,hm⟩ := hk.symm ▸ hu
-      exact hm ▸ e m
-    · exact iff_of_true (sb.trans gt.le) ((eb.mp sb).trans gt.le)
-  · exact NC.ext ((cap.cut_bot (not_le.mp sb)).trans
-      (cap.cut_bot (not_le.mp (eb.not.mp sb))).symm)
-
-def grid (x : C.NFlag) (a b : ℝ) : Levels := Classical.epsilon (Mesh x a b)
-
-namespace Mesh
-variable {x : C.NFlag} {a b : ℝ} {g : Levels}
-    (m : Mesh x a b g)
-include m
-
-theorem mem (i) : g i ∈ Icc a b :=
-  ⟨m.lo.ge.trans (g.lo_le i), (g.le_hi i).trans m.hi.le⟩
-
-theorem snap {s : ℝ} (hs : s ∈ Icc a b) :
-    ∃ i, s ≤ g i ∧ x.cut s = x.cut (g i) := by
-  rcases hs.1.eq_or_lt with rfl|lt
-  · exact ⟨0,m.lo.ge, congrArg _ m.lo.symm⟩
-  obtain ⟨i,l,r⟩ := g.exists_Ioc (m.lo.le.trans_lt lt) (hs.2.trans m.hi.ge)
-  exact ⟨_,r, congrArg NC.val (m.supports.gap i l r)⟩
-
-theorem sum (h : 0 < x.host.rk) :
-    ∑ i, g.jump i * len (x.cut (g i.succ)) = x.host.rk * (x.mean - a) := by
-  change _ = _ * (len x.val - a)
-  rw [m.supports.len_eq, NC.rate_one h, mul_one, m.lo, add_sub_cancel_left, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [mul_left_comm x.host.rk]
-  exact congrArg _ (NC.len_val_mul _)
-
-end Mesh
-end Mesh
+open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR C14 C14.Beacon Set
 
 variable {W : Coh} [W.Metric] {ι : Type} [Fintype ι]
 
@@ -117,7 +44,7 @@ def term (i : ι) (s : ℝ) : W.C.Back.Cut :=
   v.bar h A ((x i).cut s) ⊛ (D i ⊓ v.pfx h L (s-b))
 
 def stair (i : ι) : W.C.Back.Cut :=
-  Finset.univ.sup (fun j => term v b h A L D x i (grid (x i) b (b+h) j))
+  (jumps (x i).cut).sup (term v b h A L D x i)
 
 def retain : W.C.Back.Cut := Finset.univ.sup (stair v b h A L D x)
 
@@ -135,13 +62,12 @@ include r
 local notation "T" => term v b h A L D x
 local notation "S" => stair v b h A L D x
 local notation "R" => retain v b h A L D x
-local notation:max "G" i:max => grid (x i) b (b+h)
 local notation "red" => v.bred h
 local notation "full" => Ob.full (red (A*L))
 
-theorem mesh (i) : Mesh (x i) b (b+h) (G i) :=
-  Classical.epsilon_spec
-    (exists_mesh (r.test i).simple (by linarith only [r.pos]) (r.cap i))
+private theorem jump_mem (i) (hs : s ∈ jumps (x i).cut) : s ∈ Icc b (b + h) := by
+  have f := (r.test i).simple.ladder (r.test i).host
+  exact ⟨f.jump_lower ((r.cap i).floor (r.test i).host) hs, f.jump_upper (r.cap i).ceil hs⟩
 
 theorem block (i) : D i ≤ (red L).full := r.direct.le i
 
@@ -180,18 +106,48 @@ theorem induction {P : W.C.Back.Cut → Prop} (bot : P ⊥)
     ⟨sup_le a.1 c.1, sup a.1 c.1 a.2 c.2⟩
   suffices Q R from this.2
   exact Finset.sup_induction q f (fun i _ => Finset.sup_induction q f
-    (fun j _ => ⟨r.term_le _ _, one i _ ((r.mesh i).mem j)⟩))
+    (fun t ht => ⟨r.term_le i t, one i t (r.jump_mem i ht)⟩))
+
+/-- Extend the increasing prefix cylinder by its endpoint values outside the window. -/
+private def prefixCylinder (i : ι) : ℝ → W.C.Back.Cut :=
+  IccExtend (le_add_of_nonneg_right r.nonneg : b ≤ b + h) fun t =>
+    (red A).full ⊛ (D i ⊓ v.pfx h L (t.val - b))
+
+private theorem stair_meet (i) (hs : s ∈ Icc b (b + h)) (t : ℝ) :
+    (v.bar h A ((x i).cut t) ⊛ (red L).full) ⊓ r.prefixCylinder i s =
+      v.bar h A ((x i).cut t) ⊛ (D i ⊓ v.pfx h L (s - b)) := by
+  rw [prefixCylinder, IccExtend_of_mem _ _ hs]
+  exact exchange_rmul (v.bar_le ..) (inf_le_left.trans (r.block i))
+
+/-- The two cylinders run in opposite directions. The jumps of the test flag
+give a grid for the decreasing cylinder, and all lie in the prefix window. -/
+private theorem stair_shingle (i) :
+    Ridge.Shingle (jumps (x i).cut) ((red A).full ⊛ (red L).full)
+      (fun t => v.bar h A ((x i).cut t) ⊛ (red L).full) (r.prefixCylinder i) (S i) := by
+  have f := (r.test i).simple.ladder (r.test i).host
+  let k := fun U => v.bar h A U ⊛ (red L).full
+  have ladder : Ladder ((red A).full ⊛ (red L).full) (fun t => k ((x i).cut t)) := by
+    refine f.map k (fun _ _ l u =>
+      rmul_mono (r.n.toExtended.bar_mono r.nonneg ⟨r.reg.bundle, u⟩ l) le_rfl) ?_ ?_
+    · simp only [k, v.bar_full r.nonneg r.reg.bundle]
+    · simp [k, v.bar_bot r.nonneg r.reg.bundle]
+  have mono : Monotone (r.prefixCylinder i) := by
+    unfold prefixCylinder
+    apply Monotone.IccExtend
+    intro s t le
+    have dur : s.val - b ≤ t.val - b := sub_le_sub_right (show s.val ≤ t.val from le) b
+    have hi : t.val - b ≤ h := by linarith only [t.property.2]
+    exact rmul_mono le_rfl (inf_le_inf le_rfl
+      (v.pfx_mono (sub_nonneg.mpr s.property.1) dur hi L))
+  have eq : S i = (jumps (x i).cut).sup (fun t => k ((x i).cut t) ⊓ r.prefixCylinder i t) :=
+    Finset.sup_congr rfl fun t ht => (r.stair_meet i (r.jump_mem i ht) t).symm
+  rw [eq]
+  exact Ridge.Shingle.build ladder (f.step.grid.map k) mono
 
 theorem le_retain (i) (hs : s ∈ Icc b (b+h)) : T i s ≤ R := by
-  obtain ⟨j,p,e⟩ := (r.mesh i).snap hs
-  have l : G i j - b ≤ h := by linarith only [((r.mesh i).mem j).2]
-  have f : T i s ≤ T i (G i j) := by
-    rw [term, term, e]
-    exact rmul_mono le_rfl (inf_le_inf le_rfl
-      (v.pfx_mono (sub_nonneg.mpr hs.1) (sub_le_sub_right p _) l L))
-  have g : T i (G i j) ≤ S i :=
-    Finset.le_sup (f := fun j => T i (G i j)) (Finset.mem_univ j)
-  exact (f.trans g).trans (Finset.le_sup (Finset.mem_univ i))
+  have le := (r.stair_shingle i).lower s
+  rw [r.stair_meet i hs] at le
+  exact le.trans (Finset.le_sup (f := S) (Finset.mem_univ i))
 
 theorem term_mass (i) (hs : s ∈ Icc b (b+h)) (t) :
     W.bmass (v.bar h A ((x i).cut t) ⊛ (D i ⊓ v.pfx h L (s-b))) =
@@ -203,65 +159,25 @@ theorem term_mass (i) (hs : s ∈ Icc b (b+h)) (t) :
   exact v.bmass_inf_pfx_direct (sub_nonneg.mpr hs.1)
     (by linarith only [hs.2]) r.regL.bundle r.direct i
 
-/-- On each block the staircase join can be measured by increments:
-each new rectangle meets the previous stairs exactly in the rectangle
-with new score cut but previous prefix. -/
+/-- At each jump the loss of cut length is weighted by the prefix duration
+and the mass per unit duration of the block. -/
 theorem stair_mass (i) :
     W.bmass (S i) =
       W.r A * ((x i).mean - b) * (W.bmass (D i) / h) := by
-  let g := G i
-  have m : Mesh (x i) b (b+h) g := r.mesh i
-  let C j := v.bar h A ((x i).cut (g j))
-  let d j := D i ⊓ v.pfx h L (g j - b)
-  let u j := C j ⊛ d j
-  have cle j : C j ≤ (red A).full := v.bar_le ..
-  have dle j : d j ≤ (red L).full := inf_le_left.trans (r.block i)
-  have ca : Antitone C := fun j k le =>
-    r.n.toExtended.bar_mono r.nonneg (r.cut_host i _) ((x i).anti (g.strictMono.monotone le))
-  have dm : Monotone d := fun j k le =>
-    inf_le_inf le_rfl (v.pfx_mono (sub_nonneg.mpr (m.mem j).1)
-      (sub_le_sub_right (g.strictMono.monotone le) _)
-      (by linarith only [(m.mem k).2]) L)
-  let f j := (Finset.Iic j).sup u
-  have overlap {j k} (le : j ≤ k) : u k ⊓ f j = C k ⊛ d j := by
-    have hi : f j ≤ (red A).full ⊛ d j :=
-      Finset.sup_le fun l hl => rmul_mono (cle l) (dm (Finset.mem_Iic.mp hl))
-    have lo : u j ≤ f j := Finset.le_sup (Finset.mem_Iic.mpr le_rfl)
-    apply le_antisymm
-    · refine (inf_le_inf le_rfl hi).trans ?_
-      unfold u
-      rw [rmul_inf_rmul (cle k) (dle k) le_rfl (dle j)]
-      exact rmul_mono inf_le_left inf_le_right
-    · exact le_inf (rmul_mono le_rfl (dm le)) ((rmul_mono (ca le) le_rfl).trans lo)
-  let w := W.bmass (D i) / h
-  have mass j k : W.bmass (C k ⊛ d j) =
-      len ((x i).cut (g k)) * ((g j - b) * w) :=
-    r.term_mass i (m.mem j) _
-  have rise (j : Fin g.n) :
-      W.bmass (f j.succ) - W.bmass (f j.castSucc) =
-        g.jump j * len ((x i).cut (g j.succ)) * w := by
-    have e1 : j.succ.val = j.castSucc.val + 1 := rfl
-    have step : f j.succ = u j.succ ⊔ f j.castSucc := by
-      have e : Finset.Iic j.succ = insert j.succ (Finset.Iic j.castSucc) := by
-        ext; simp only [Finset.mem_Iic, Finset.mem_insert]; omega
-      unfold f; rw [e, Finset.sup_insert]
-    have le := W.bmass.val (u j.succ) (f j.castSucc)
-    rw [← step, overlap (by omega), mass, show u j.succ = C _ ⊛ d _ from rfl, mass] at le
-    rw [Levels.jump]
-    linarith only [le]
-  have fend : f (.last _) = S i := by
-    unfold f
-    rw [show Finset.Iic (Fin.last g.n) = Finset.univ from Finset.Iic_top]
-    rfl
-  have start : W.bmass (f 0) = 0 := by
-    unfold f u
-    rw [show Finset.Iic (0 : Fin (g.n+1)) = {0} from Finset.Iic_bot,
-      Finset.sup_singleton, mass, show g 0 = b from m.lo, sub_self, zero_mul, mul_zero]
-  have sum := sum_rises (fun j => W.bmass (f j))
-  simp only [rise, ← Finset.sum_mul] at sum
-  have hr : (x i).host.rk = W.r A := by rw [(r.test i).host, rk_H]
-  rw [m.sum (by rw [hr]; exact r.reg.pos), hr, fend, start, sub_zero] at sum
-  exact sum.symm
+  have f := (r.test i).simple.ladder (r.test i).host
+  have shifted : ∑ t ∈ jumps (x i).cut,
+      (t - b) * (len ((x i).cut t) - len (after (x i).cut t)) = W.r A * ((x i).mean - b) := by
+    simp_rw [sub_mul]
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← f.pay_jumps len, f.telescope len,
+      (r.test i).simple.pay_len (r.test i).host, Cut.len_bot, Ob.len_full, W.rk_H]
+    ring
+  rw [(r.stair_shingle i).charge, ← shifted, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun t ht => ?_
+  have hw := r.jump_mem i ht
+  obtain ⟨u, _, hu⟩ := f.step.exists_after t
+  rw [f.step.after_map (fun U => v.bar h A U ⊛ (red L).full), ← hu,
+    r.stair_meet i hw, r.stair_meet i hw, r.term_mass i hw, r.term_mass i hw]
+  ring
 
 theorem stair_indep : Finset.univ.SupIndep S := by
   have d : Finset.univ.SupIndep (fun i => (red A).full ⊛ D i) := by

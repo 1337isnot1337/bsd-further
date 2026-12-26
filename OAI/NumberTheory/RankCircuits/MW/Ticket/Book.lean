@@ -177,9 +177,7 @@ theorem Arrow.image {f} (h : a.Arrow b f) (U) :
 
 /-! ## Monotone degree -/
 
-def g (U : X.Sub) : G.R := a.d U + B.slope * B.len U
-
-@[legal] theorem legal_g : Legal (@g G _ C B) := by unfold g; legal
+@[legal_def 4] def g (U : X.Sub) : G.R := a.d U + B.slope * B.len U
 
 theorem mono : Monotone a.g := B.slope_mono a
 

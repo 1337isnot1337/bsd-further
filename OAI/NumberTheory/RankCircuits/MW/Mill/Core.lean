@@ -25,19 +25,16 @@ set_option linter.unusedSectionVars false
 variable (z : Mill B X)
 
 /-- Source score, corrected. -/
-def score (t : G.R) (D : z.V.Sub) :=
+@[legal_def 6] def score (t : G.R) (D : z.V.Sub) :=
   z.R D + t * z.L D
-@[legal] theorem legal_score : Legal z.score := by unfold score; legal
 
 /-- Output of imposing at sheet j. -/
-def send (U : X.Sub) (j : z.J) (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) :=
+@[legal_def 6] def send (U : X.Sub) (j : z.J) (D : z.V.Sub) (P : IPred z.I) (α : z.Ω) :=
   (z.f j).pass (z.run D P α) U
-@[legal] theorem legal_send : Legal z.send := by unfold send; legal
 
 /-- Rebate from paying sampled fee instead of mean. -/
-def rebate (j : z.J) (i : z.I) (α : z.Ω) (Y : X.Sub) :=
+@[legal_def 6] def rebate (j : z.J) (i : z.I) (α : z.Ω) (Y : X.Sub) :=
   avg (fun k => z.fee i k Y) - z.fee i (z.turn j (α i)) Y
-@[legal] theorem legal_rebate : Legal z.rebate := by unfold rebate; legal
 
 variable [z.Good]
 

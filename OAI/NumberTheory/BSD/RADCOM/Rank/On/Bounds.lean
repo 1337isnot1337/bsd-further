@@ -90,11 +90,8 @@ theorem of_metric
   toHasBoundsOn := hb
   complete {f} hf h := by
     have hcs : CauchySeq f := by
-      refine Metric.cauchySeq_iff.mpr fun ε he => ?_
-      obtain ⟨N, hN⟩ := h ε he
-      exact ⟨N, fun m hm n hn => (hd _ (hf m) _ (hf n)) ▸ hN m hm n hn⟩
-    obtain ⟨x, hx, hlim⟩ := hc _ hcs (le_principal_iff.mpr (mem_map.mpr (Eventually.of_forall hf)))
-    change Tendsto f atTop (𝓝 x) at hlim
+      simpa only [Metric.cauchySeq_iff, fun m n => hd _ (hf m) _ (hf n)] using h
+    obtain ⟨x, hx, hlim⟩ := cauchySeq_tendsto_of_isComplete hc hf hcs
     exact ⟨x, hx, (tendsto_iff_dist_tendsto_zero.mp hlim).congr (fun n => (hd _ (hf n) _ hx).symm)⟩
 
 theorem ofLen [RankLat α] {a b : α} (hab : a ≤ b) : IsRankOn a b len :=
@@ -130,15 +127,11 @@ theorem IsStrictOn.le_of_tendsto_of_le
     (ht : Tendsto (fun i => rankDist r (f i) x) l (𝓝 0))
     (hle : ∀ᶠ i in l, f i ∈ Icc a b ∧ f i ≤ y) : x ≤ y := by
   obtain ⟨_, hi, hiy⟩ := hle.exists
-  have hm : x ⊓ y ∈ Icc a b := ⟨le_inf hx.1 (hi.1.trans hiy), inf_le_left.trans hx.2⟩
-  -- Whenever f i ≤ y in the interval, the distance to f i bounds r x - r (x ⊓ y).
-  apply inf_eq_left.mp
-  apply h.eq_of_le hm hx inf_le_left
-  apply sub_nonpos.mp
-  refine ge_of_tendsto ht (hle.mono ?_)
-  rintro i ⟨hi, hiy⟩
-  exact sub_le_sub (h.mono hx (sup_mem_Icc hi hx) le_sup_right)
-    (h.mono (inf_mem_Icc hi hx) hm (le_inf inf_le_right (inf_le_left.trans hiy)))
+  -- Meet the bound with b to get a constant upper bound inside the interval.
+  have hm : b ⊓ y ∈ Icc a b := ⟨le_inf h.le (hi.1.trans hiy), inf_le_left⟩
+  refine le_trans ?_ (inf_le_right (a := b))
+  refine h.le_of_tendsto (g := fun _ => b ⊓ y) hx hm ht (by simp) ?_
+  exact hle.mono fun _ hi => ⟨hi.1, hm, le_inf hi.1.2 hi.2⟩
 
 namespace IsRankOn
 variable [SupSet α] [InfSet α] (h : IsRankOn a b r)
@@ -150,11 +143,14 @@ theorem interval (hx : a ≤ x) (hxy : x ≤ y) (hy : y ≤ b) : IsRankOn x y r 
   complete {f} hf hc := by
     have hm n := Icc_subset_Icc hx hy (hf n)
     obtain ⟨z, hz, hlim⟩ := h.complete hm hc
+    -- Pass both endpoint inequalities to the limit against constant sequences.
+    have mx : x ∈ Icc a b := ⟨hx, hxy.trans hy⟩
+    have my : y ∈ Icc a b := ⟨hx.trans hxy, hy⟩
     refine ⟨z, ⟨?_, ?_⟩, hlim⟩
-    · refine h.toIsStrictOn.dual.le_of_tendsto_of_le (l := atTop) (f := fun n => toDual (f n))
-        (dual_mem_Icc hz) ?_ (Eventually.of_forall fun n => ⟨dual_mem_Icc (hm n), (hf n).1⟩)
-      exact hlim.congr fun n => (rankDist_dual r (f n) z).symm
-    · exact h.le_of_tendsto_of_le hz hlim (Eventually.of_forall fun n => ⟨hm n, (hf n).2⟩)
+    · exact h.le_of_tendsto (f := fun _ => x) mx hz (by simp) hlim
+        (Eventually.of_forall fun n => ⟨mx, hm n, (hf n).1⟩)
+    · exact h.le_of_tendsto (g := fun _ => y) hz my hlim (by simp)
+        (Eventually.of_forall fun n => ⟨hm n, my, (hf n).2⟩)
 
 theorem below (hx : x ∈ Icc a b) : IsRankOn a x r := h.interval le_rfl hx.1 hx.2
 

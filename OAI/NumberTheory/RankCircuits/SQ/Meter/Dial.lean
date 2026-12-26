@@ -25,15 +25,11 @@ instance : Nonempty s.grid.cell :=
   ⟨s.grid.cellAt A ((s.inside _).mpr (by xtrop only [s.wide]))⟩
 
 /-- Cell slot in the interior, arbitrary outside. -/
-def slot (x) :=
+@[legal_def 4] def slot (x) :=
   if h : s.grid.Inside x then s.grid.cellAt x h else Classical.ofNonempty
 
-@[legal] theorem legal_slot : Legal s.slot := by unfold slot; legal
-
 /-- Right endpoint. -/
-def snap (x) := s.grid.right (s.slot x)
-
-@[legal] theorem legal_snap : Legal s.snap := by unfold snap; legal
+@[legal_def 4] def snap (x) := s.grid.right (s.slot x)
 
 variable {x : ℝˢ}
 
@@ -71,9 +67,7 @@ theorem mod : G.Mod A := s.hi ▸ s.grid.hi_mod
 abbrev measure := G.line (-A) A s.mod.neg s.mod
 
 /-- Integral on the radius. -/
-abbrev area := reval (G := G) s.measure
-
-@[legal] theorem legal_area : Legal s.area := by legal
+@[legal_def 4] abbrev area := reval (G := G) s.measure
 
 theorem in_supp {t} (h : t ∈ HMeasure.supp s.measure) : In A t := Scale.line_supp h
 

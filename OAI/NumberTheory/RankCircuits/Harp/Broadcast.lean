@@ -17,9 +17,7 @@ open Arena Dynamo Harp
 variable (z : Archive) [z.Ukulele]
 
 /-- Same sharp instrument, new bandwidth. -/
-abbrev volume (s : Score z.E) (b : ℝˢ) := z.harp.band (topAudible b) s
-
-@[legal] theorem legal_volume : Legal z.volume := by unfold volume; legal
+@[legal_def 2] abbrev volume (s : Score z.E) (b : ℝˢ) := z.harp.band (topAudible b) s
 
 theorem mute_volume (s b) : Loss.Mute z.sounds (z.volume s b) := z.mute_band _ _
 

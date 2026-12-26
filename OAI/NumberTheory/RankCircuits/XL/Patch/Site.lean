@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Exhibit
-public import OAI.NumberTheory.RankCircuits.XL.Gal.Loom
+public import OAI.NumberTheory.RankCircuits.XL.Gal.Woven
 
 /-!
 Points of an abstract product of local deformation spaces. Marked chambers.
@@ -65,13 +65,13 @@ abbrev Bed (b : Gauges a S) := ∀ q, Cot (b q)
 
 variable {ι : Type} (s : Finset (Packet a))
 
-theorem pages_packets [Loom] : EntriesIn (Pages s) (fun Z => Z.val.toLifting) :=
-  Loom.trace_gen _ ((Pages_le s).mp le_rfl)
+theorem pages_packets : EntriesIn (Pages s) (fun Z => Z.val.toLifting) :=
+  Gal.Packet.trace_gen _ ((Pages_le s).mp le_rfl)
 
-theorem pages_here [Loom] (q : Primes) : EntriesIn (Pages s) (fun Z => Z.val.here q) := fun g =>
+theorem pages_here (q : Primes) : EntriesIn (Pages s) (fun Z => Z.val.here q) := fun g =>
   pages_packets s (loc q g)
 
-theorem pages_slice [Loom] (b : Gauges a S) (q : S)
+theorem pages_slice (b : Gauges a S) (q : S)
     : EntriesIn (Pages s) (fun Z => (b q).slice (Z.val.here q.val)) :=
   (b q).entries_slice (pages_here s _)
 
@@ -102,7 +102,7 @@ theorem gen
   rfl
 
 /-- Interpolation on any finite packet sample. -/
-theorem script [Loom] : ∃ f, ∀ Z ∈ s, page Z f = d.marker Z := by
+theorem script : ∃ f, ∀ Z ∈ s, page Z f = d.marker Z := by
   obtain ⟨f, hf⟩ := d.gen (z := fun Z : s => actual S Z.val) (pages_slice s b)
   exact ⟨f, fun Z hZ => congrFun hf ⟨Z, hZ⟩⟩
 

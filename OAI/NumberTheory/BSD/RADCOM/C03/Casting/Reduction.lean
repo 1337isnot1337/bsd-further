@@ -9,7 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.FreshProof
 namespace OAI.NumberTheory.BSD.RADCOM.C03.Casting
 open OAI.NumberTheory.HeckeWeil AR G C02
 
-public theorem theory [RecognitionAPI.{1}] [CutAPI.{1}] [Cell.ExactTheory]
+public theorem theory [RecognitionAPI.{1}] [CutAPI.{1}]
     [Carpet.RealizationTheory] : Theory where
   cast S h := by
     obtain ⟨U, P, D, pat⟩ := exists_pattern S h

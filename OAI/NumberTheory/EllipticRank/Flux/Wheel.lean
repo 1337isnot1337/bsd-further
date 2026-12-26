@@ -35,17 +35,13 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G}
 open Classical
 
 /-- Signed permutation on one row. -/
-def row (a : Ω) : V.pow I ⟶ₕ V.pow I :=
+@[legal_def 10] def row (a : Ω) : V.pow I ⟶ₕ V.pow I :=
   Hom.pi (fun i => if w.mute b a i then -Hom.eval _ (w.src a i) else Hom.eval _ (w.src a i))
 
-@[legal] theorem legal_row : Legal (w.row V b) := by unfold row; legal
-
-def rowSpell (a : Ω) : Spell (w.row V b a) :=
+@[legal_def 10] def rowSpell (a : Ω) : Spell (w.row V b a) :=
   .pi (fun i => if h : w.mute b a i then
       ((Spell.eval _ (w.src a i)).neg).move (ite_eq_left h).symm
     else (Spell.eval _ (w.src a i)).move (ite_eq_right h).symm)
-
-@[legal] theorem legal_rowSpell : Legal (w.rowSpell V b) := by unfold rowSpell; legal
 
 theorem eval_row (a) (x : (V.pow I).El s) (i) :
     (w.row V b a x).eval i =
@@ -75,17 +71,13 @@ theorem start_row (g a) :
 variable (Z : C.Obj)
 
 /-- Symmetry acting on both rows (not on the bin). -/
-def swing (a : Ω) :
+@[legal_def 10] def swing (a : Ω) :
     (V.pow I ×ₕ (V.pow I ×ₕ Z)) ⟶ₕ (V.pow I ×ₕ (V.pow I ×ₕ Z)) :=
   (w.row V (std false) a).prod ((w.row V (std true) a).prod (Hom.id Z))
 
-@[legal] theorem legal_swing : Legal (w.swing V Z) := by unfold swing; legal
-
-def swingSpell (a) : Spell (w.swing V Z a) :=
+@[legal_def 10] def swingSpell (a) : Spell (w.swing V Z a) :=
   ((w.rowSpell _ _ _).comp (.fst ..)).pair <|
     (((w.rowSpell _ _ _).comp (.fst ..)).pair ((Spell.id _).comp (.snd ..))).comp (.snd ..)
-
-@[legal] theorem legal_swingSpell : Legal (w.swingSpell V Z) := by unfold swingSpell; legal
 
 theorem inj_swing (a) : (w.swing V Z a).Injective := by
   intro s x y h

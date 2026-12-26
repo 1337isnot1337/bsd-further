@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Deck
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Approx
@@ -48,8 +49,6 @@ lemma push_w {a} (h : a ∈ harbor q) (x) : (s.push h).w x = s.w (a⁻¹ • x) 
 lemma push_inv {a} (h : a ∈ harbor q) (x) :
     (s.push (inv_mem h)).w x = s.w (a • x) := by rw [push_w,inv_inv]
 
-variable [FiberAPI]
-
 lemma na : IsNonarchimedean s.w := by
   obtain ⟨a,_,e⟩ := s.gust
   rw [← e]
@@ -72,7 +71,6 @@ lemma bound {A : Terrace q} {x} (h : x ∈ A.O) : s.w x ≤ 1 := by
   rw [s.agrees (A.integers.le h)]
   exact A.integers.val h
 
-omit [FiberAPI] in
 lemma flake {x} (h : Flake (v q) x) : s.w x = 1 := by
   obtain ⟨a,_,e⟩ := s.gust
   rw [← e,slide_apply,glow_eq]
@@ -80,7 +78,7 @@ lemma flake {x} (h : Flake (v q) x) : s.w x = 1 := by
 
 end Sail
 
-scoped instance [FiberAPI] (s : Sail q) : Mist.Ultra s.w := ⟨s.na⟩
+scoped instance (s : Sail q) : Mist.Ultra s.w := ⟨s.na⟩
 
 /-- Parameter on the base curve, attached to one of its cusps. -/
 abbrev BaseParam (q : Primes) (t : X) := Edge (plinth q) t
@@ -88,8 +86,6 @@ abbrev BaseParam (q : Primes) (t : X) := Edge (plinth q) t
 def axis (q) := haupt (plinth q)
 
 lemma inverse_axis (q) : BaseParam q (axis q)⁻¹ := Edge.inv_haupt
-
-variable [FiberAPI]
 
 lemma axis_param (q) : BaseParam q (axis q) := haupt_edge (pedestal q)
 
@@ -121,7 +117,7 @@ lemma crisp (s : Sail q) : Crisp ℂ s.w t := by
   refine ⟨s.na,h.one s,fun c => ?_⟩
   obtain ⟨a,_,e⟩ := s.gust
   rw [← e,slide_apply,smul_sub,smul_constX,glow_eq]
-  exact (FiberAPI.edge_gauss (pedestal q) (reduces q) (tame_plinth q) h _).2 _
+  exact (FieldChart.edge_safe (pedestal q) (reduces q) (tame_plinth q) h _).2 _
 
 end BaseParam
 
@@ -136,7 +132,8 @@ lemma same_base {x} (hx : x ∈ full (plinth q)) : s.w x = u.w x := by
       (fun c => (s.const c).trans (u.const c).symm)
       (IsAlgClosed.splits p)
   have fx : x ∈ fiber (plinth q) ⊤ := ⟨hx,by rw [based_top]; trivial⟩
-  obtain ⟨_,_,_,_,_,rfl⟩ := Passive.rational (pedestal q) h (HasRoots.top _) fx
+  obtain ⟨_, _, _, _, _, rfl⟩ := (FieldChart.edge_coord (pedestal q) h).rational
+    (mem_fiber.mp (h.mem_fiber (pedestal q) (HasRoots.top _))).2 fx
   rw [map_div₀,map_div₀,eq,eq]
 
 end Sail
@@ -164,7 +161,7 @@ lemma ticks_value (s : Sail q) {x} (h : x ∈ A.F) :
   rw [e h,slide_apply]
   change ∃ c ∈ A.K, glow q _ = _
   rw [glow_eq]
-  exact Passive.gauss_value (v_nonarch _) (A.coeff (A.staysF _ (inv_mem g) h))
+  exact FieldChart.gauss_value (v_nonarch _) (A.coeff (A.staysF _ (inv_mem g) h))
 
 lemma like {s u : Sail q} (h : Twins A.F s.w u.w) : Like A.F s.w u.w :=
   h.like A.safe A.zf A.nz (s.small _) (by rw [s.z,u.z])
@@ -186,7 +183,6 @@ def panel (s : Sail q) : Panel A :=
 
 instance : Nonempty (Panel A) := ⟨A.panel (mast q)⟩
 
-omit [FiberAPI] in
 lemma panel_W (s) : (A.panel s).W = A.F ⊓ disk s.w := by rw [panel,stopDelta_eq]
 
 lemma tick (s) : Tick s.w A.F (A.panel s).W A.z where
@@ -215,7 +211,6 @@ variable {A} (i : A.Panel)
 
 def sail := stopDelta i.spec.choose
 
-omit [FiberAPI] in
 lemma back : A.panel i.sail = i :=
   Panel.ext ((A.panel_W _).trans (by rw [sail,stopDelta_eq]; exact i.spec.choose_spec.symm))
 

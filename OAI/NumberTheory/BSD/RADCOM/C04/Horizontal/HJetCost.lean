@@ -57,7 +57,7 @@ lemma neg_deg_jet_le [JetLaw] {w b : ℝ} (hb : 0 < b) (hw : b ≤ w)
 /-- Fee bound: per rank, the cost of an axis packet is at most axis
 width times a site-dependent constant. For depths between 0 and axis
 width. -/
-lemma qdeg_hjet_le [JetLaw] [HorizontalAPI] [HJetAPI]
+lemma qdeg_hjet_le [JetLaw] [HJetAPI]
     {A : HMat ℕ} {s : Finset ℕ} {i : ℕ} (ha : A.DP s) (hi : i ∈ s)
     (a : Color) (P : (a.curve E).Point KB) {b : ℝ} (hb : 0 < b) (hw : b ≤ A.diagonal i) :
     W.qdeg (W.horiz E A) (W.hjet E a A i P b) ≤

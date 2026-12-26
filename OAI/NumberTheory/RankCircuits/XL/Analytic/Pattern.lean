@@ -2,14 +2,14 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Whirl
-public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 
 /-!
 # Exact characters at a fixed level
 
-Use Auto.Germs injectivity. The character is forced by the Kummer class,
+Use `Auto.par_ext`. The character is forced by the Kummer class,
 not just as a germ but on the entire principal congruence group. This
-has a descent consequence (`ReturnLaw`).
+has a descent consequence (`descent`).
 
 -/
 
@@ -47,7 +47,7 @@ lemma Pattern.loop (h : Pattern N f F) (r : Rooted N (p.val^k) x F)
     (rep : Rep (p.val^k) w x) : Loop w f :=
   loop_iff.mpr ⟨k,x,F,rep,r.light,r.holo,r.root,(eventually_GammaQ N).mono h⟩
 
-variable [NeZero N] [Weighted]
+variable [NeZero N]
 
 lemma Rooted.pattern (r : Rooted N (p.val^k) x F) :
     ∃ f : QG → Divs p, Par N f ∧ Low N k f ∧ Pattern N f F := by
@@ -86,13 +86,11 @@ lemma Pattern.growth_at (h : Pattern N f F) (l : Low N k f) (hN : 3 ≤ N)
   obtain rfl := (loop.unique lv).mpr .rfl
   exact ⟨rep,r⟩
 
-variable [Germs]
-
 lemma Rooted.tight (r : Rooted N (p.val^k) x F)
     (rep : Rep (p.val^k) w x) (par : Par N f) (loop : Loop w f) :
     Low N k f ∧ Pattern N f F := by
   obtain ⟨g,pg,l,d⟩ := r.pattern
-  have e := Germs.par_ext p (NeZero.ne N) par pg
+  have e := par_ext (NeZero.ne N) par pg
     ((loop.unique (d.loop r rep)).mp rfl)
   exact ⟨fun γ hg => by rw [e γ hg,l γ hg],
     fun γ hg τ => by rw [e γ hg,d γ hg]⟩
@@ -122,10 +120,20 @@ lemma descent (p : Primes)
 
 end FieldChart
 
-theorem returnLaw [Weighted] [Germs] : ReturnLaw where
-  descent := by
-    intro p k N hN z hz
-    have : NeZero N := ⟨by omega⟩
-    exact descent p hz
+lemma At.rep (h : At N w) (hN : 3 ≤ N) (hk : (p.val ^ k : ℕ) • w = 0) :
+    ∃ x, Rep (p.val ^ k) w x ∧ Horiz (full N) (p.val ^ k) x := by
+  have : NeZero N := ⟨by omega⟩
+  obtain ⟨m, z, hz, hz'⟩ := h
+  have hx := hz.raise (p.val ^ k)
+  have hx' := hz'.raise (p.val ^ k)
+  obtain ⟨x, e⟩ := (hk ▸ hx.lower : Rep (p.val ^ m) (0 : V p) _).of_zero
+  rw [← e] at hx hx'
+  have hm := descent p hx'.lower
+  rw [Nat.mul_comm] at hx hx'
+  have ne i := pow_ne_zero i p.property.ne_zero
+  have hh := hx'.unraise (ne m) hm
+  obtain ⟨v, hv⟩ := Horiz.exists_rep p hh (by omega)
+  obtain rfl := hx.unique (hv.raise _) (mul_ne_zero (ne k) (ne m))
+  exact ⟨x, hv, hh⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

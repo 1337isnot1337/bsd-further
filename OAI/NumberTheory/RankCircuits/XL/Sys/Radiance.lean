@@ -23,7 +23,7 @@ attribute [local instance] ink_continuousSMul
 namespace Bay
 
 variable {p : Primes} {b : Bay p} {S : Submodule ℤ_[p] b.H}
-variable [Chebot] [Width] [Sea]
+variable [Chebot] [Sea]
 
 lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     (m : x ∈ Wave.over (QL p) S) (n : x ≠ 0) (e : ∀ g, b.lap g x = α g • x) :
@@ -39,7 +39,7 @@ lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     rw [this, hy g, smul_comm f]
   · exact fun z => n (show x ∈ (⊥ : Submodule (QL p) b.sea) from z.le e)
 
-variable [Cross.Fan] [Analytic.Lantern]
+variable [Cross.Fan]
 
 lemma Post.trim (h : b.Post S) :
     ∀ᶠ q in cofinite, Trim (b.lap (Fr q)) (Wave.over (QL p) S) := by
@@ -77,7 +77,7 @@ theorem flowing (b : Bay p) : Flow b where
 
 end Bay
 
-variable [Chebot] [Width] [Sea]
+variable [Chebot] [Sea]
 
 lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
     ∃ (b : Bay p) (W : b.packets) (y : b.sea),
@@ -104,6 +104,6 @@ lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
   apply SymH.val_injective
   rw [SymH.val_Hec, map_smul, e, hq z]
 
-theorem water [Cross.Fan] [Analytic.Lantern] : Current where
+theorem water [Cross.Fan] : Current where
   flow := Bay.flowing
   plays := Plays.song

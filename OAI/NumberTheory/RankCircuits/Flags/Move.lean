@@ -21,15 +21,12 @@ variable {W U : C.Obj} (u : V ≃ₕ W) (X Y : V.Flag)
 
 namespace Iso
 
-def cutMap : CutMap V W :=
+@[legal_def 3] def cutMap : CutMap V W :=
   ⟨u.image,fun _ _ => u.hom.image_mono,by simp,u.surjective.range,by legal⟩
 
 /-- Move a flag by an isomorphism. For automorphisms also `u • X`.
 Use `Flag.smul_eq` to change to this form. -/
-def move := u.cutMap.map X
-
-@[legal] theorem legal_cutMap : Legal (@cutMap G κ C) := by unfold cutMap; legal
-@[legal] theorem legal_move : Legal (@move G κ C) := by unfold move; legal
+@[legal_def 3] def move := u.cutMap.map X
 
 @[simp] theorem cut_move (t) : (u.move X).cut t = u.image (X.cut t) := rfl
 

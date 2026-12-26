@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open Sheet Arr PhaseRF
@@ -23,7 +25,7 @@ private theorem mask_gap {C : Sheet} {A B : C.Ob} {f g c : C.Arr} {S T : C.Cut}
   rw [map_comp, m, map_bot, sup_bot_eq]
   exact map_le_im ..
 
-variable [EvalTheory] [KernelTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
+variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
   {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   {P Q f : Profile G} {B : Box}
 

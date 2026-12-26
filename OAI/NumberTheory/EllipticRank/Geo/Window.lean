@@ -16,13 +16,10 @@ namespace Console
 variable {p : ★(Stage)} {V : C.Obj} (a : Console p V)
 
 /-- Slot mask projector. -/
-def proj (P : Window p) := a.chip ★(diag P)
+@[legal_def 6] def proj (P : Window p) := a.chip ★(diag P)
 
 /-- Associated subobject; preserves intersections/unions as meet/join. -/
-def view (P : Window p) := (a.proj P).range
-
-@[legal] theorem legal_proj : Legal a.proj := by unfold proj; legal
-@[legal] theorem legal_view : Legal a.view := by unfold view; legal
+@[legal_def 6] def view (P : Window p) := (a.proj P).range
 
 variable {P Q R : Window p} {x : V.El ⊤}
 

@@ -58,13 +58,10 @@ lemma array_put (P : I → Obj E A L) :
     array I (fun j => put (P j)) = put (Obj.stack I P) :=
   (arrayFill I).map _
 
-lemma continuous_array : Continuous (array I (E := E) (A := A) (L := L)) :=
-  (arrayFill I).continuous
-
-lemma continuous_pack {α : Type*} [TopologicalSpace α] {x : α → I → Space E A L}
+@[fun_prop] lemma continuous_array {α : Type*} [TopologicalSpace α] {x : α → I → Space E A L}
     (hx : ∀ j, Continuous (fun a => x a j)) :
     Continuous (fun a => array I (x a)) :=
-  (continuous_array I).comp (continuous_pi hx)
+  (arrayFill I).continuous.comp (continuous_pi hx)
 
 lemma extend_array {p : (I → Space E A L) → Prop} (h : IsClosed {x | p x})
     (k : ∀ P : I → Obj E A L, p (fun j => put (P j))) (x) : p x :=
@@ -72,92 +69,60 @@ lemma extend_array {p : (I → Space E A L) → Prop} (h : IsClosed {x | p x})
 
 lemma array_inf : ∀ x y : I → Space E A L,
     array I (fun j => x j ⊓ y j) = array I x ⊓ array I y := by
-  refine extend₂ (denseArray I) (denseArray I) (isClosed_eq ?_ ?_) ?_
-  · exact continuous_pack I (fun j => ((continuous_apply j).comp continuous_fst).inf
-      ((continuous_apply j).comp continuous_snd))
-  · exact ((continuous_array I).comp continuous_fst).inf
-      ((continuous_array I).comp continuous_snd)
-  · intro P Q
-    simp only [← put_inf, array_put, Obj.stack_inf]
+  refine extend₂ (denseArray I) (denseArray I)
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
+  simp only [← put_inf, array_put, Obj.stack_inf]
 
 lemma array_dist : ∀ x y : I → Space E A L,
     dist (array I x) (array I y) ^ 2 = (∑ j, dist (x j) (y j) ^ 2) / Fintype.card I := by
-  refine extend₂ (denseArray I) (denseArray I) (isClosed_eq ?_ ?_) ?_
-  · exact (((continuous_array I).comp continuous_fst).dist
-      ((continuous_array I).comp continuous_snd)).pow _
-  · refine Continuous.div_const (continuous_finsetSum _ (fun j _ => ?_)) _
-    exact (((continuous_apply j).comp continuous_fst).dist
-      ((continuous_apply j).comp continuous_snd)).pow _
-  · intro P Q
-    rw [array_put, array_put, eq_div_iff (Nat.cast_pos.mpr Fintype.card_pos).ne',
-      mul_comm, put_stack_dist]
+  refine extend₂ (denseArray I) (denseArray I)
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
+  rw [array_put, array_put, eq_div_iff (Nat.cast_pos.mpr Fintype.card_pos).ne',
+    mul_comm, put_stack_dist]
 
 lemma ctrl_array (g : I → A.Gate B) (r : L.Hom M) : ∀ x : I → Space E A L,
     act (.ctrl I g) r (array I x) = array I (fun j => act (g j) r (x j)) := by
-  refine extend_array I (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_act ..).comp (continuous_array I)
-  · exact continuous_pack I (fun j => (continuous_act ..).comp (continuous_apply j))
-  · intro P
-    simp only [array_put, act_put, Obj.ctrl_stack]
+  refine extend_array I (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
+  simp only [array_put, act_put, Obj.ctrl_stack]
 
 lemma perm_array (e : I ≃ J) : ∀ x : I → Space E A L,
     act (permGate I J A e) (.refl _) (array I x) = array J (fun k => x (e.symm k)) := by
-  refine extend_array I (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_act ..).comp (continuous_array I)
-  · exact continuous_pack J (fun _ => continuous_apply _)
-  · intro P
-    rw [array_put, act_put, Obj.perm_stack]
-    exact (array_put J _).symm
+  refine extend_array I (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
+  rw [array_put, act_put, Obj.perm_stack]
+  exact (array_put J _).symm
 
 lemma fuse_array (x : I → J → Space E A L) :
     act (fuseGate I J A) (.refl _) (array I (fun i => array J (x i))) =
       array (I.prod J) (fun p => x p.1 p.2) := by
   have d : DenseRange (fun P : I → J → Obj E A L => fun i j => put (P i j)) :=
     DenseRange.piMap (fun _ => denseArray J)
-  refine d.induction_on x (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_act ..).comp (continuous_pack I (fun i =>
-      (continuous_array J).comp (continuous_apply i)))
-  · exact continuous_pack _ (fun p => (continuous_apply p.2).comp (continuous_apply p.1))
-  · intro P
-    simp only [array_put, act_put, Obj.fuse_stack]
+  refine d.induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
+  simp only [array_put, act_put, Obj.fuse_stack]
 
 lemma array_tensor : ∀ (x : I → Space E A L) (y : Space E B M),
     act (assocGate I A B) (.refl _) (tensor (array I x) y) =
       array I (fun j => tensor (x j) y) := by
-  refine extend₂ (denseArray I) densePut (isClosed_eq ?_ ?_) ?_
-  · exact (continuous_act ..).comp (continuous_tensor
-      ((continuous_array I).comp continuous_fst) continuous_snd)
-  · exact continuous_pack I (fun j => continuous_tensor
-      ((continuous_apply j).comp continuous_fst) continuous_snd)
-  · intro P Q
-    simp only [array_put, tensor_put, act_put, Obj.stack_ten]
+  refine extend₂ (denseArray I) densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
+  simp only [array_put, tensor_put, act_put, Obj.stack_ten]
 
 lemma array_const : ∀ x : Space E A L,
     array I (fun _ => x) = act (.refl _) (.left L) (tensor 0 x) := by
-  refine extend₁ (isClosed_eq ?_ ?_) ?_
-  · exact continuous_pack I (fun _ => continuous_id)
-  · exact (continuous_act ..).comp (continuous_tensor continuous_const continuous_id)
-  · intro P
-    rw [array_put, ← put_zero, tensor_put, act_put, Obj.stack_const]
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
+  rw [array_put, ← put_zero, tensor_put, act_put, Obj.stack_const]
 
 /-! ## Motion -/
 
 lemma motion_trans (e : Iso A B) (f : Iso B C) (r : L.Hom M) (s : M.Hom N) :
     ∀ x : Space E A L,
       motion f s (motion e r x) = motion (e.trans f) (r.trans s) x := by
-  refine extend₁ (isClosed_eq ((continuous_motion ..).comp (continuous_motion ..))
-    (continuous_motion ..)) ?_
-  intro P
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
   rw [motion_put, motion_put, motion_put, Obj.move_trans]
 
 lemma motion_tensor (e : Iso A C) :
     ∀ (x : Space E A L) (y : Space E B M),
       tensor (motion e (.refl _) x) y =
         motion (e.prod (.refl _)) (.refl _) (tensor x y) := by
-  refine extend₂ densePut densePut (isClosed_eq
-    (continuous_tensor ((continuous_motion ..).comp continuous_fst) continuous_snd)
-    ((continuous_motion ..).comp (continuous_tensor continuous_fst continuous_snd))) ?_
-  intro P Q
+  refine extend₂ densePut densePut (isClosed_eq (by fun_prop) (by fun_prop)) fun P Q => ?_
   rw [motion_put, tensor_put, tensor_put, motion_put,
     ← show (Hom.refl L).append (.refl M) = .refl _ by ext i; cases i <;> rfl,
     ← Obj.ten_move, Obj.move_id]
@@ -212,10 +177,7 @@ lemma fuse_blend (g : I.GLQ) (x : Space E (arrayRows I (arrayRows J A)) L) :
 
 lemma blend_const (g : I.GLQ) : ∀ x : Space E A L,
     blend I g (array I (fun _ => x)) = array I (fun _ => x) := by
-  refine extend₁ (isClosed_eq
-    ((continuous_motion ..).comp (continuous_pack I (fun _ => continuous_id)))
-    (continuous_pack I (fun _ => continuous_id))) ?_
-  intro P
+  refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) fun P => ?_
   rw [array_put, blend, motion_put, Obj.mix_stack_const]
 
 /-! ## Loose data -/

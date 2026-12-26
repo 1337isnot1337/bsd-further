@@ -43,13 +43,11 @@ theorem npos : 0 < u.n := by
 
 theorem nmod : k.W.Mod u.n := by trop only [u.pos,u.regular,u.fills]
 
-def v (i : ℕˢ) : ℝˢ := ((min i u.n : ℕˢ) : ℝˢ) * w
+@[legal_def 5] def v (i : ℕˢ) : ℝˢ := ((min i u.n : ℕˢ) : ℝˢ) * w
 
-def turn (i : ℕˢ) := z.powMat p (((u.n - i) * z.step p w : ℕˢ) : ℤˢ)
+@[legal_def 5] def turn (i : ℕˢ) := z.powMat p (((u.n - i) * z.step p w : ℕˢ) : ℤˢ)
 
 
-@[legal] theorem legal_v : Legal u.v := by unfold v; legal
-@[legal] theorem legal_turn : Legal u.turn := by unfold turn; legal
 
 theorem v_last : u.v u.n = (u.n : ℝˢ) * w := by rw [v,min_self]
 
@@ -108,7 +106,7 @@ theorem turn_last : u.turn u.n = 1 := by
 end
 
 
-def embed (i : ℕˢ) := z.vx (u.v i) (u.v u.n) (u.turn i)
+@[legal_def 5] def embed (i : ℕˢ) := z.vx (u.v i) (u.v u.n) (u.turn i)
 
 theorem embed_inj (i) : (u.embed i).Injective := by
   rw [embed,turn,z.powMat_ofNat]
@@ -118,12 +116,8 @@ theorem embed_inj (i) : (u.embed i).Injective := by
   · rw [z.logSize_power]
     xtrop only [u.fare i]
 
-def draw (i) : CutMap k.space (z.V (u.v i)) :=
+@[legal_def 5] def draw (i) : CutMap k.space (z.V (u.v i)) :=
   (u.embed_inj i).cutMap.comp u.span.1.cutMap
-
-@[legal] theorem legal_embed : Legal u.embed := by unfold embed; legal
-
-@[legal] theorem legal_draw : Legal u.draw := by unfold draw; legal
 
 theorem draw_apply (i U) :
     u.draw i U = (u.embed i).preimage (k.source (u.v u.n) U) := rfl

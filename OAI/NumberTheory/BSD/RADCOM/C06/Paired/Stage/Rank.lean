@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
@@ -67,8 +67,6 @@ lemma rho (S : Session v p K) (a : A.DP (yAxes p)) :
     a.pd.restr.detP_eq, det_y a, one_mul]
 
 section
-variable [Coh.HorizontalAPI]
-
 lemma mult (S : Session v p K) (a : A.DP (yAxes p)) (c : C.DP (zAxes p)) :
     (v.loom A C).mult = volY p A * volZ p C := by
   change (v.q.rf A).ρ * W.r (W.horiz T.E C) = _
@@ -85,7 +83,6 @@ lemma mult_pos (S : Session v p K) (g : k.Good) (f : Split p A C) :
   rw [loom, mult S (f.y_scaled g) (f.z_scaled g)]
   exact mul_pos (volY_pos (f.y_scaled g)) (volZ_pos (f.z_scaled g))
 
-omit [Coh.HorizontalAPI] in
 lemma rank (v : VMark T h W P) (A C : HMat ℕ) (B : Box) (w : ℝ) :
     W.r ((v.loom A C).obj B w) = (v.loom A C).mult * B.mass := by
   change W.r (v.q.S A B w * W.horiz T.E C) =
@@ -203,7 +200,7 @@ private lemma integral_bounds :
 
 end Prob
 
-variable [W.TorComplete] [LoomTheory] [Coh.HorizontalAPI]
+variable [W.TorComplete] [LoomTheory]
 
 lemma estimates (S : Session v p K) (g : k.Good) (f : Split p A C) (sub : q ⊆ p) :
     (obj v k A C).codim (cut v k p q A C) / k.unit p ∈

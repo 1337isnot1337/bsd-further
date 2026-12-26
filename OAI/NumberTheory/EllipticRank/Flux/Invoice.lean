@@ -20,20 +20,16 @@ namespace Menu
 variable (d : Menu p)
 
 /-- Deterministic noise distance, omitting tube test and an additive constant. -/
-def ask (a : p.Seat) (r s t : z.G.R) (U V : a.X.Sub) :=
+@[legal_def 4] def ask (a : p.Seat) (r s t : z.G.R) (U V : a.X.Sub) :=
   2 * tier z 20 * (a.leaks U + a.leaks V) + r * U.delta V + s * U.dim + t * V.dim
 
 /-- On the base seat, charge of tray trial (layout slot count) with probe as bin cut. -/
-def heat (a : p.Seat) (U V : a.X.Sub) :=
+@[legal_def 4] def heat (a : p.Seat) (U V : a.X.Sub) :=
   tier z 21 * (charge m U + charge m V) + d.testCost a V
 
 /-- Cost model: heat plus priced travel to layout noise (ignoring constant). -/
-def invoice (a : p.Seat) (r s t : z.G.R) (U V : a.X.Sub) :=
+@[legal_def 4] def invoice (a : p.Seat) (r s t : z.G.R) (U V : a.X.Sub) :=
   d.heat a U V + m.lip * ask a r s t U V
-
-@[legal] theorem legal_ask : Legal (@ask z _ m p) := by unfold ask; legal
-@[legal] theorem legal_heat : Legal (@heat z _ m p) := by unfold heat; legal
-@[legal] theorem legal_invoice : Legal (@invoice z _ m p) := by unfold invoice; legal
 
 /-- Desired noise coefficients through payScale. -/
 structure Numbers (τ r s t : z.G.R) : Prop where

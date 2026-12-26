@@ -21,15 +21,12 @@ section
 open Classical
 
 /-- Pair the chosen sector quotient with its descent relation. -/
-def tablet (h : L ≤ U) : Σ Y, Trace X Y :=
+@[legal_def 3] def tablet (h : L ≤ U) : Σ Y, Trace X Y :=
   let s : X.Sector := ⟨L,U,h⟩
   ⟨s.obj,stone s⟩
 
-def emptyTablet (X : C.Obj) : Σ Y, Trace X Y :=
+@[legal_def 3] def emptyTablet (X : C.Obj) : Σ Y, Trace X Y :=
   ⟨(⊥ : X.Sub).obj,⊥⟩
-
-@[legal] theorem legal_tablet : Legal (@tablet G κ C) := by unfold tablet; legal
-@[legal] theorem legal_emptyTablet : Legal (@emptyTablet G κ C) := by unfold emptyTablet; legal
 
 theorem tablet_frames (h : L ≤ U) : Frames (tablet h).2 L U :=
   stone_frames (X := X) ⟨L,U,h⟩
@@ -59,7 +56,7 @@ open Classical
 
 /-- Single-bar slot rule. If live with selected prime, sector quotient for
 all modes. If not live, take the rebased middle section here instead. -/
-def yTab (s p m) : Σ W, Trace (z.Y s p m) W :=
+@[legal_def 3] def yTab (s p m) : Σ W, Trace (z.Y s p m) W :=
   if z.Live s then
     if z.Has p then tablet (z.knot_mono b.le ..) else emptyTablet _
   else ⟨b.sheets.Vy s.mu p,⊥⟩
@@ -72,21 +69,18 @@ def y₂Tab (s p) : Σ W, Trace (z.Y₂ s p) W :=
 def lensTab (s t p) : Σ W, Trace (z.Lens s t p) W :=
   if z.Wraps s t p then tablet (z.glaze_mono b.le ..) else emptyTablet _
 
-abbrev hot (s p m) := (b.yTab s p m).1
+@[legal_def 3] abbrev hot (s p m) := (b.yTab s p m).1
 abbrev hot₂ (s p) := (b.y₂Tab s p).1
 abbrev lens (s t p) := (b.lensTab s t p).1
 
-abbrev ry (s p m) : Trace (z.Y s p m) (b.hot s p m) := (b.yTab s p m).2
+@[legal_def 3] abbrev ry (s p m) : Trace (z.Y s p m) (b.hot s p m) := (b.yTab s p m).2
 abbrev ry₂ (s p) : Trace (z.Y₂ s p) (b.hot₂ s p) := (b.y₂Tab s p).2
 abbrev rl (s t p) : Trace (z.Lens s t p) (b.lens s t p) := (b.lensTab s t p).2
 
-@[legal] theorem legal_yTab : Legal b.yTab := by unfold yTab; legal
 @[legal] theorem legal_y₂Tab : Legal b.y₂Tab := by unfold y₂Tab; legal
 @[legal] theorem legal_lensTab : Legal b.lensTab := by unfold lensTab; legal
-@[legal] theorem legal_hot : Legal b.hot := by unfold hot; legal
 @[legal] theorem legal_hot₂ : Legal b.hot₂ := by unfold hot₂; legal
 @[legal] theorem legal_lens : Legal b.lens := by unfold lens; legal
-@[legal] theorem legal_ry : Legal b.ry := by unfold ry; legal
 @[legal] theorem legal_ry₂ : Legal b.ry₂ := by unfold ry₂; legal
 @[legal] theorem legal_rl : Legal b.rl := by unfold rl; legal
 

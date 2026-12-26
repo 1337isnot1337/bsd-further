@@ -41,10 +41,8 @@ theorem gate_isGraph {a} (ha : z.Valid a) :
 open scoped Classical
 
 /-- Gate action on hall, zero for invalids. -/
-def play (a : z.Table) : z.hall m ⟶ₕ z.hall m :=
+@[legal_def 3] def play (a : z.Table) : z.hall m ⟶ₕ z.hall m :=
   if h : z.Valid a then (z.line m (z.gate a)).toHom (z.gate_isGraph m h) else 0
-
-@[legal] theorem legal_play : Legal (z.play m) := by unfold play; legal
 
 theorem graph_play {a} (ha : z.Valid a) :
     (z.play m a).graph = z.line m (z.gate a) := by simp [play,ha]
@@ -68,10 +66,8 @@ theorem play_active {a tol} (h : z.Ready tol a) (nn : 0 ≤ tol) (mod : z.G.Mod 
   rtrop
 
 /-- Scalar action on hall, zero for invalids. -/
-def button (s : z.Scalar) : z.hall m ⟶ₕ z.hall m :=
+@[legal_def 3] def button (s : z.Scalar) : z.hall m ⟶ₕ z.hall m :=
   if z.Admits s then (z.hall m).byMap (z.hall m) (z.slot s) else 0
-
-@[legal] theorem legal_button : Legal (z.button m) := by unfold button; legal
 
 theorem button_eq {s} (hs : z.Admits s) :
     z.button m s = (z.hall m).byMap (z.hall m) (z.slot s) := ite_eq_left hs

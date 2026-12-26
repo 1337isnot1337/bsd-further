@@ -51,10 +51,8 @@ variable (p : s.Pick)
 attribute [trop_trigger sample] has
 
 open Classical in
-def snap (t : ℝˢ) : ℝˢ :=
+@[legal_def 1] def snap (t : ℝˢ) : ℝˢ :=
   if h : s.Inside t then p.sample (s.cellAt t h) else t
-
-@[legal] theorem legal_snap : Legal (@snap G) := by unfold snap; legal
 
 theorem snap_cell {t i} (h : s.Has i t) : p.snap t = p.sample i := by
   rw [snap,dite_eq_left h.inside,h.cellAt]
@@ -140,11 +138,9 @@ variable {C : HX G κ} {κ₁ : HX.Sig G} {D : HX G κ₁} {V : C.Obj} {W : D.Ob
 variable {s : Grain G} (X : V.Flag) (p : s.Pick)
 
 /-- Round by selecting a level in each cell. Clips scores to [lo,hi]. -/
-def round :=
+@[legal_def 3] def round :=
   steps s (fun i => X.cut (p.sample i))
     (fun i j h => X.antitone ((p.has i).lt (p.has j) h).le)
-
-@[legal] theorem legal_round : Legal (@round G κ C) := by unfold round; legal
 
 theorem round_on : (X.round p).On s := steps_on ..
 

@@ -19,13 +19,10 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 namespace Flag
 
 /-- Trace restricted to a subspace. -/
-def moment (X : V.Flag) (a : V.Sub) := X.lift fun b => (a ⊓ b).dim
+@[legal_def 3] def moment (X : V.Flag) (a : V.Sub) := X.lift fun b => (a ⊓ b).dim
 
 /-- Joint product moment. -/
-def pair (X Y : V.Flag) := X.lift Y.moment
-
-@[legal] theorem legal_moment : Legal (@moment G κ C) := by unfold moment; legal
-@[legal] theorem legal_pair : Legal (@pair G κ C) := by unfold pair; legal
+@[legal_def 3] def pair (X Y : V.Flag) := X.lift Y.moment
 
 variable (X Y Z T : V.Flag)
 

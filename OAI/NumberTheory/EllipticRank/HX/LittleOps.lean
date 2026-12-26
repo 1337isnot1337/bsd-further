@@ -24,13 +24,13 @@ section
 attribute [local implicit_reducible] prod
 variable (A B : Wire G)
 
-def id : Arr A A := MatZ.id G _
-def fst : Arr (prod A B) A := MatZ.pick G left
-def snd : Arr (prod A B) B := MatZ.pick G right
+@[legal_def 1] def id : Arr A A := MatZ.id G _
+@[legal_def 1] def fst : Arr (prod A B) A := MatZ.pick G left
+@[legal_def 1] def snd : Arr (prod A B) B := MatZ.pick G right
 
 variable {A B} {D : Wire G}
 
-def pair (f : Arr D A) (g : Arr D B) : Arr D (prod A B) :=
+@[legal_def 1] def pair (f : Arr D A) (g : Arr D B) : Arr D (prod A B) :=
   ⟨fork f.entry g.entry, by legal⟩
 
 @[simp] theorem pair_left (f : Arr D A) (g : Arr D B) (i j) :
@@ -41,20 +41,8 @@ def pair (f : Arr D A) (g : Arr D B) : Arr D (prod A B) :=
   congrFun (fork_right f.entry g.entry i) j
 
 variable (A B)
-def inl : Arr A (prod A B) := pair (id _) 0
-def inr : Arr B (prod A B) := pair 0 (id _)
-
-@[legal] theorem legal_id : Legal (@id G) := by unfold id; legal
-
-@[legal] theorem legal_fst : Legal (@fst G) := by unfold fst; legal
-
-@[legal] theorem legal_snd : Legal (@snd G) := by unfold snd; legal
-
-@[legal] theorem legal_pair : Legal (@pair G) := by unfold pair; legal
-
-@[legal] theorem legal_inl : Legal (@inl G) := by unfold inl; legal
-
-@[legal] theorem legal_inr : Legal (@inr G) := by unfold inr; legal
+@[legal_def 1] def inl : Arr A (prod A B) := pair (id _) 0
+@[legal_def 1] def inr : Arr B (prod A B) := pair 0 (id _)
 
 variable {A B}
 theorem fst_pair (f : Arr D A) (g : Arr D B) : (fst _ _).comp (pair f g) = f := by

@@ -26,7 +26,7 @@ def split (N d : ℕ) : AddSubmonoid (ℕ → X → ℂ) where
     refine ⟨fun w => Q w + S w, fun w => Submodule.add_mem _ (hq w) (hs w), ?_⟩
     simp [smul_add, Finset.sum_add_distrib, hf, hg]
 
-variable {N d : ℕ} [NeZero N] [Lantern]
+variable {N d : ℕ} [NeZero N]
 
 theorem split_cell {r : R N} (h : ∀ i, r i ≠ 0) {e : Index} (he : Finsupp.degree e + 2 ≤ d) (c : ℂ)
     : (fun u : ℕ => (u : ℂ) ^ Finsupp.degree e • c • cell r e) ∈ split N d := by
@@ -46,7 +46,6 @@ variable {K : Type*} [CommRing K]
 def scaled (σ : K →+* ℂ) (P : MvPolynomial (Fin 4) K) (u : ℕ) (x : X) : ℂ :=
   σ (P.eval (fun i => (u : K) * x i))
 
-omit [Lantern] in
 theorem scaled_sum (σ : K →+* ℂ) (P : MvPolynomial (Fin 4) K) (u : ℕ) (x : X)
     : scaled σ P u x
       = ∑ e ∈ P.support, (u : ℂ)^Finsupp.degree e * (σ (P.coeff e) * ∏ i, (x i : ℂ)^e i) := by

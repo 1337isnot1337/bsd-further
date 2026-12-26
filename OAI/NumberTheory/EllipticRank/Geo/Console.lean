@@ -39,13 +39,10 @@ namespace Console
 variable {p : ★(Stage)} {V : C.Obj} (a : Console p V)
 
 /-- Evaluate a scalar matrix. -/
-def chip (u : Chips p) := a.hostAction.scalar ★(u)
+@[legal_def 6] def chip (u : Chips p) := a.hostAction.scalar ★(u)
 
 /-- Evaluate a gate table. -/
-def play (g : GatesH p) := a.hostAction.gate ★(g)
-
-@[legal] theorem legal_chip : Legal a.chip := by unfold chip; legal
-@[legal] theorem legal_play : Legal a.play := by unfold play; legal
+@[legal_def 6] def play (g : GatesH p) := a.hostAction.gate ★(g)
 
 variable {u v w : Chips p} {f g h : GatesH p}
 

@@ -26,72 +26,26 @@ set_option linter.unusedSectionVars false
 section SizeBounds
 open OAI.NumberTheory.ShaFiniteness
 
-/-! ### Size bounds
-
-`L = 100 log X`, `T = X ^ 30` and `P = X ^ 100`, where `X = 2 ^ t` with `t ≥ 10 ^ 100`. -/
-
-/-- `L = 100 t log 2 ≥ 120`, using `t ≥ 10 ^ 100` and `log 2 ≥ 1 - 1 / 2`. -/
-private theorem hundred_twenty_le_L (p : Param) : 120 ≤ p.L := by
-  have hL : p.L = 100 * (p.t * Real.log 2) := by
-    unfold Param.L Param.h
-    rw [p.X_eq, Real.log_pow]
-    ring
-  have ht : (10 : ℝ) ^ 100 ≤ p.t := by exact_mod_cast p.t_ge
-  have hl : (1 : ℝ) / 2 ≤ Real.log 2 := by
-    have := Real.one_sub_inv_le_log_of_pos (x := 2) (by norm_num)
-    norm_num at this ⊢
-    linarith
-  rw [hL]
-  calc (120 : ℝ) ≤ 100 * (10 ^ 100 * (1 / 2)) := by norm_num
-    _ ≤ 100 * (p.t * Real.log 2) := by gcongr
-
-/-- `L = 100 log X ≤ 100 (X - 1) ≤ 100 X`. -/
-private theorem L_le_hundred_mul_X_of_log (p : Param) : p.L ≤ 100 * p.X := by
-  have := Real.log_le_sub_one_of_pos p.X_pos
-  unfold Param.L Param.h
-  linarith
-
-/-- `X = 2 ^ t ≥ 2 ^ 20`. -/
-private theorem two_pow_twenty_le_X (p : Param) : (2 : ℝ) ^ 20 ≤ p.X := by
-  rw [p.X_eq]
-  exact pow_le_pow_right₀ (by norm_num) (le_trans (by norm_num) p.t_ge)
-
-/-- Each of the five terms is at most `1 / (5 L)`. With `120 ≤ L ≤ 100 X` and `X ≥ 2 ^ 20`,
-`10 L ^ 2 ≤ 10 ^ 5 X ^ 2 ≤ X ^ 30 = T`, `120 L ≤ L ^ 2`, `40 L ≤ T`, `20 L ≤ T ≤ T P ^ 2`
-and `100 L ≤ X ^ 30 ≤ P`. -/
+/-- Pay the whole tail in units of L⁻². The term with numerator 2L costs
+only one such unit by the logarithmic absorption estimate. -/
 private theorem tail_le_inv_L (p : Param) :
     2 * p.L / p.T + 24 / p.L ^ 2 + 8 / p.T + 4 / (p.T * p.P ^ 2) + 20 / p.P ≤ 1 / p.L := by
-  have hL := hundred_twenty_le_L p
-  have hLX := L_le_hundred_mul_X_of_log p
-  have hX := two_pow_twenty_le_X p
-  have h1X : 1 ≤ p.X := le_trans (by norm_num) hX
-  have hT : p.T = p.X ^ 30 := rfl
-  have hP : p.P = p.X ^ 100 := rfl
-  have h30 : 10 ^ 5 * p.X ^ 2 ≤ p.X ^ 30 :=
-    calc 10 ^ 5 * p.X ^ 2 ≤ p.X * p.X ^ 2 := by gcongr; exact le_trans (by norm_num) hX
-      _ = p.X ^ 3 := by ring
-      _ ≤ p.X ^ 30 := pow_le_pow_right₀ h1X (by norm_num)
-  have hXP : p.X ^ 30 ≤ p.P := by rw [hP]; exact pow_le_pow_right₀ h1X (by norm_num)
-  have hXX : p.X ≤ p.X ^ 2 := by nlinarith
-  have hsq : p.L ^ 2 ≤ (100 * p.X) ^ 2 := pow_le_pow_left₀ (by linarith) hLX 2
-  have hT0 : 0 < p.T := p.T_pos
-  have hP0 : 0 < p.P := p.P_pos
-  have h1P : 1 ≤ p.P ^ 2 := one_le_pow₀ (by nlinarith)
-  have hL0 : 0 < 5 * p.L := by linarith
-  have t1 : 2 * p.L / p.T ≤ 1 / (5 * p.L) := by
-    rw [div_le_div_iff₀ hT0 hL0, hT]; nlinarith
-  have t2 : 24 / p.L ^ 2 ≤ 1 / (5 * p.L) := by
-    rw [div_le_div_iff₀ (by positivity) hL0]; nlinarith
-  have t3 : 8 / p.T ≤ 1 / (5 * p.L) := by
-    rw [div_le_div_iff₀ hT0 hL0, hT]; nlinarith
-  have t4 : 4 / (p.T * p.P ^ 2) ≤ 1 / (5 * p.L) := by
-    rw [div_le_div_iff₀ (by positivity) hL0]
-    have : p.T ≤ p.T * p.P ^ 2 := le_mul_of_one_le_right hT0.le h1P
-    rw [hT] at this ⊢; nlinarith
-  have t5 : 20 / p.P ≤ 1 / (5 * p.L) := by
-    rw [div_le_div_iff₀ hP0 hL0]; nlinarith
-  have h5 : 5 * (1 / (5 * p.L)) = 1 / p.L := by field_simp
-  linarith
+  have hL := p.L_pos
+  have hT := p.T_pos
+  have small : p.L ^ 2 ≤ p.T := by
+    simpa only [one_mul, Param.T] using
+      p.absorb (a := 1) (k := 2) (n := 30) (by norm_num) (by decide) (by decide)
+  have large : p.T ≤ p.P := pow_le_pow_right₀ p.one_lt_X.le (by decide : 30 ≤ 100)
+  have first : 2 * p.L / p.T ≤ 1 / p.L ^ 2 := by
+    rw [div_le_div_iff₀ hT (by positivity), one_mul, mul_assoc, ← pow_succ']
+    exact p.absorb (by norm_num) (by decide) (by decide)
+  have hp : p.L ^ 2 ≤ p.T * p.P ^ 2 :=
+    small.trans (le_mul_of_one_le_right hT.le (one_le_pow₀ p.one_lt_P.le))
+  calc _ ≤ 1 / p.L ^ 2 + 24 / p.L ^ 2 + 8 / p.L ^ 2 + 4 / p.L ^ 2 + 20 / p.L ^ 2 := by
+          have := small.trans large
+          gcongr
+    _ = 57 / p.L ^ 2 := by ring
+    _ ≤ 1 / p.L := by field_simp; linarith [p.L_large]
 
 end SizeBounds
 
@@ -131,7 +85,7 @@ theorem deep : 4 * n.A ≤ n.c * n.p.T * n.p.L ^ 5 := by
   rw [mul_comm 4, pow_add n.p.L 3 2, ← mul_assoc]
   -- `4 ≤ 120 ^ 2 ≤ L ^ 2`
   have hL : 4 ≤ n.p.L ^ 2 :=
-    le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (hundred_twenty_le_L n.p) 2)
+    le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (n.p.L_large) 2)
   exact mul_le_mul_of_nonneg_left hL h.A_pos.le
 
 theorem reg : W.Register n.L.U := h.lodge.register_U
@@ -196,7 +150,7 @@ lemma alpha : 0 < n.c * n.p.alpha := mul_pos h.c n.p.alpha_pos
 
 lemma e_le : n.e ≤ n.A := by
   have hp : 2 ≤ n.p.L ^ 3 :=
-    le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (hundred_twenty_le_L n.p) 3)
+    le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (n.p.L_large) 3)
   rw [e,mul_assoc,mul_comm 2]
   exact mul_le_mul_of_nonneg_left hp (mul_nonneg h.c.le n.p.T_pos.le)
 
@@ -205,9 +159,9 @@ lemma d_le : n.d ≤ n.A := by
   rw [div_eq_mul_one_div, A, mul_assoc]
   exact mul_le_mul_of_nonneg_left (by
     -- `1 / P ^ 2 ≤ 1 ≤ T * L ^ 3`, since `P, T ≥ 1` and `L ≥ 120`
-    have h1X : 1 ≤ n.p.X := le_trans (by norm_num) (two_pow_twenty_le_X n.p)
+    have h1X : 1 ≤ n.p.X := n.p.one_lt_X.le
     have hT : 1 ≤ n.p.T := one_le_pow₀ h1X
-    have hL : 1 ≤ n.p.L ^ 3 := one_le_pow₀ (by linarith [hundred_twenty_le_L n.p])
+    have hL : 1 ≤ n.p.L ^ 3 := one_le_pow₀ (by linarith [n.p.L_large])
     calc 1 / n.p.P ^ 2 ≤ 1 := div_le_one_of_le₀ (one_le_pow₀ (one_le_pow₀ h1X)) (sq_nonneg _)
       _ ≤ n.p.T * n.p.L ^ 3 := one_le_mul_of_one_le_of_one_le hT hL) h.c.le
 

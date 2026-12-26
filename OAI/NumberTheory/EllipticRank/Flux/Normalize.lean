@@ -107,9 +107,7 @@ theorem natural (i : z.Ω) :
   simp [packed]
 
 /-- Internal quote via `bid`. -/
-@[internal] def tender : ℝˢ := ★[F := z.f](bid F y test)
-
-@[legal] theorem legal_tender : Legal (@tender z) := by legal
+@[legal_def 1, internal] def tender : ℝˢ := ★[F := z.f](bid F y test)
 
 @[internal] def Eligible (r : Pool z) := ★[book := r.book](∀ i, book (y.l.slot i))
 

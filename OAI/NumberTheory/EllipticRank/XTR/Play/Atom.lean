@@ -92,10 +92,8 @@ theorem dial_whole (c s) : (dial G c s).Whole := by
   rw [h]
   standardize; simp
 
-def side (c : Cell) (s : Bit) : Bit :=
+@[legal_def 0] def side (c : Cell) (s : Bit) : Bit :=
   if c ≠ variance ∧ val c < 0 then rev s else s
-
-@[legal] theorem legal_side : Legal side := by unfold side; legal
 
 theorem side_rev (c s) : side c (rev s) = rev (side c s) := by
   unfold side; split <;> rfl

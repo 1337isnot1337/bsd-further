@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Limit
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory

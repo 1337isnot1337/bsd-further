@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Packets
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Coupon
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundProduct
 import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
@@ -148,7 +148,7 @@ lemma grid_q [T.CoreBridge] (h : Ready v y K) (hd : d ∈ g.grid) (m) :
     d ∈ (g.planeQ v m).dom :=
   ⟨hd.2.1,g.grid_cal h hd⟩
 
-variable [T.Laws] [T.Levels] [T.Bridge] [Coh.MarkerAPI]
+variable [T.Laws] [T.Levels] [T.Bridge]
 
 lemma hor_supp : (g.hor W).supp = {g.z} :=
   (W.marker_pd T _).supp
@@ -176,11 +176,9 @@ lemma stage (hf : g.Matches v F) (X) : (g.coupon X).Stage F where
 variable [VMark.JointTheory] (h : Ready v y K)
 include h
 
-omit [Coh.MarkerAPI] in
 private lemma slot_pd : (v.slot {g.z} g.B g.w).PD (y ∪ {g.z}) :=
   (h.valid.jointLaw g.cal.room.disjoint).slot_pd ..
 
-omit [Coh.MarkerAPI] in
 private lemma slot_steps : (g.planeSlot v).Lex :=
   ((g.slot_pd h).ex.pushT W.η).toLex.slice
     (show g.plane ⊆ (v.slot _ _ _).supp by rw [(g.slot_pd h).supp]; exact g.sub) _
@@ -211,7 +209,7 @@ lemma joint (hf : g.Matches v F) : (g.planeSlot v).Joint F (g.hor W) := by
 
 variable [PhaseV.MaskTheory] [W.TorComplete] [Laws]
 
-omit [Coh.MarkerAPI] [PhaseV.MaskTheory] [W.TorComplete] [Laws] in
+omit [PhaseV.MaskTheory] [W.TorComplete] [Laws] in
 private lemma q_sub (m) : g.plane ⊆ (v.calQ g.B g.w x g.z g.e g.l m).supp :=
   (g.slot_pd h).supp.symm ▸ g.sub
 

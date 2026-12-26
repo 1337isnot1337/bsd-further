@@ -19,9 +19,7 @@ namespace ArcFlux
 def credit (X Y : ℕˢ → V.Pt) (i j : ℕˢ) :=
   ((Y i).d (X j)^2 - (X i).d (X j)^2 - (X i).d (Y i)^2) / 2
 
-def wire (i : ℕˢ) := readout (edge i)
-
-@[legal] theorem legal_wire : Legal wire := by unfold wire; legal
+@[legal_def 0] def wire (i : ℕˢ) := readout (edge i)
 
 theorem edge_bounds (i) : 0 ≤ edge i ∧ edge i ≤ 1 := by
   exact ⟨by standardize; positivity,(edge_antitone (show 0 ≤ i by xrtrop +cash)).trans_eq edge_zero⟩

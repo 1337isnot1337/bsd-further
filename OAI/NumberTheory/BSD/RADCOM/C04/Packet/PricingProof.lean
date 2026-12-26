@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Estimate
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
@@ -100,7 +101,7 @@ lemma box_cover {B : Box} (le : B.ell ≤ 0.5) : ∃ q i, B ≤ box q i := by
   exact ⟨q, i, ⟨hi.le, (sub_lt_iff_lt_add.mp lo).le⟩, lt.le.trans (le_max_left ..)⟩
 
 section
-variable [SlotTheory] [Shortening]
+variable [Shortening]
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
     {q : PacketRF W P E} {s : Finset ℕ} {c K : ℝ} {A : HMat ℕ} {v : QRow ℕ}
 
@@ -110,7 +111,7 @@ def tests (E : Curve) (s : Finset ℕ) : Set (GridTest E) :=
       ⋃ (q : ℚ) (i : ℕ) (n : ℕ) (_ : 0 < n) (g : E.grid (2 ^ n)),
         {GridTest.point A v (box q i) g}
 
-omit [SlotTheory] [Shortening] in
+omit [Shortening] in
 lemma tests_countable : (tests E s).Countable := by
   have ca : {A : HMat ℕ | (rat s).Valid A ∧ A.PosDefOn s}.Countable :=
     (HMat.countable_entriesIn qRat).mono (fun _ h => h.1.2)
@@ -120,7 +121,7 @@ lemma tests_countable : (tests E s).Countable := by
   iterate 5 refine Set.countable_iUnion (fun _ => ?_)
   exact Set.countable_singleton _
 
-omit [SlotTheory] [Shortening] in
+omit [Shortening] in
 lemma tests_valid : ∀ r ∈ tests E s, r.Valid s := by
   intro r hr
   simp only [tests, Set.mem_iUnion, Set.mem_singleton_iff] at hr
@@ -146,7 +147,7 @@ lemma basic_tests (h : q.Laws s c)
     simp only [tests, Set.mem_iUnion, Set.mem_singleton_iff]
     exact ⟨A', ⟨a', pd'⟩, v, hv, t, j, n, pos, k, rfl⟩
 
-omit [SlotTheory] [Shortening] in
+omit [Shortening] in
 lemma cut_visible (h : q.Basic s c) (a : (rat s).Valid A)
     (hv : PacketRow s v) (B w g b) :
     W.Visible (q.S A B w) (q.cut A B w v g b) := by
@@ -166,7 +167,7 @@ lemma all_reg (h : q.Full s c K) (a : (rat s).Valid A) (hv : PacketRow s v) :
 
 end
 
-public theorem pricing [SlotTheory] [Shortening] : Pricing where
+public theorem pricing [Shortening] : Pricing where
   visible h := cut_visible h
   reg_gridCut h := h.grid_reg
   price_nonneg h := h.price_nonneg'

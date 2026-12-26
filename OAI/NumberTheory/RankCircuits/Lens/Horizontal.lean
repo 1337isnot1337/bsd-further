@@ -21,15 +21,13 @@ variable {X : C.Obj}
 
 /-- Horizontal length.
 Upper mesh integral of dimensions of radial prefix projections. -/
-def hl (P : RadialView X) (s : Slot) (U : X.Sub) : G.R :=
+@[legal_def 3] def hl (P : RadialView X) (s : Slot) (U : X.Sub) : G.R :=
   s.hrate G * avg G (fun i => ((P (s.fcut (l i))).image U).dim)
 
 /-- Lower companion to horizontal length.
 Same upper mesh sum with intersection instead of image. -/
 def hl' (P : RadialView X) (s : Slot) (U : X.Sub) : G.R :=
   s.hrate G * avg G (fun i => (U ⊓ (P (s.fcut (l i))).range).dim)
-
-@[legal] theorem legal_hl : Legal (@hl G _ C) := by unfold hl; legal
 
 namespace On
 variable {P : RadialView X} {U V : X.Sub}

@@ -19,20 +19,16 @@ namespace Seat
 variable (a : p.Seat)
 
 /-- Spill for one guard. -/
-def leak (i : p.guards) (U : a.X.Sub) : z.G.R :=
+@[legal_def 4] def leak (i : p.guards) (U : a.X.Sub) : z.G.R :=
   spill (a.guardMap i) U
 
 /-- Cut pulled back through a tube after duplication. -/
-def test (j : p.tests) (U : a.X.Sub) : (a.src j).Sub :=
+@[legal_def 4] def test (j : p.tests) (U : a.X.Sub) : (a.src j).Sub :=
   (a.tube j).preimage (U.pow p.K)
 
 /-- Test price on a seat (on decks, definitionally `Request.price`). -/
-def price (j : p.tests) (U : a.X.Sub) : z.G.R :=
+@[legal_def 4] def price (j : p.tests) (U : a.X.Sub) : z.G.R :=
   charge m (a.test j ⊥) - charge m (a.test j U) - p.rate j * U.dim
-
-@[legal] theorem legal_leak : Legal (@leak z _ m p) := by unfold leak; legal
-@[legal] theorem legal_test : Legal (@test z _ m p) := by unfold test; legal
-@[legal] theorem legal_price : Legal (@price z _ m p) := by unfold price; legal
 
 @[simp] theorem leak_bot (i) : a.leak i ⊥ = 0 := by simp [leak,spill]
 @[simp] theorem leak_top (i) : a.leak i ⊤ = 0 := by simp [leak,spill]

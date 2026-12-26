@@ -37,16 +37,13 @@ variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 variable {y w : ℝˢ} {j : ℕˢ}
 
 /-- General renderer into digit strip y via r. -/
-def exposeDigit (p) (x y) (r : z.Pen p) : z.Vy x p ⟶ₕ z.Vy y p :=
+@[legal_def 3] def exposeDigit (p) (x y) (r : z.Pen p) : z.Vy x p ⟶ₕ z.Vy y p :=
   render (z.Strip x ∧ z.Strip y) (z.stageY p x) (z.stageY p y)
     z.tailstock z.stock (z.rim (z.step p y)) z.stock r
     (fun h hp => ⟨z.master_fitsY hp h.1, z.model_stageY (z.step_digits hp h.2)⟩)
 
 /-- Digit cut by identity pen. -/
-def snip (p) (x y) : z.Vy x p ⟶ₕ z.Vy y p := z.exposeDigit p x y 1
-
-@[legal] theorem legal_exposeDigit : Legal z.exposeDigit := by unfold exposeDigit; legal
-@[legal] theorem legal_snip : Legal z.snip := by unfold snip; legal
+@[legal_def 3] def snip (p) (x y) : z.Vy x p ⟶ₕ z.Vy y p := z.exposeDigit p x y 1
 
 lemma sign_exposeDigit {r : z.Pen p} (hx : z.Strip x) (h : z.Digits p j y)
     (low : r.Sends z.tailstock z.tailstock) (high : r.Sends z.stock z.stock) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Strong
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Action
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Action
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Strong
 open Sheet
-variable [RFTransport] {W V : Coh} [W.Here] [V.Here]
+variable {W V : Coh} [W.Here] [V.Here]
     [Wide W.Neutral] [WideTensor W.Neutral]
     [Wide V.Neutral] [WideTensor V.Neutral]
     (F : W.Strong V) [F.Here] (P : GoodSet) [W.RRegular P] [V.RRegular P]

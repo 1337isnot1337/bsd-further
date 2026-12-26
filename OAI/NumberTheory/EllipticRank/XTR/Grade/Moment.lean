@@ -31,9 +31,7 @@ variable {X Y : V.Flag} {s : Stage X Y}
 end Stage
 namespace Flag
 
-def wiggle (X : V.Flag) (A) := (X ⊔ 0).moment A - (X ⊓ 0).moment A
-
-@[legal] theorem legal_wiggle : Legal (@wiggle G κ C) := by unfold wiggle; legal
+@[legal_def 3] def wiggle (X : V.Flag) (A) := (X ⊔ 0).moment A - (X ⊓ 0).moment A
 
 variable (X Z : V.Flag)
 

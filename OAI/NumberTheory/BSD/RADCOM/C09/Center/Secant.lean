@@ -29,11 +29,12 @@ lemma segment {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     s * c ≤ f (D + s • H) - f D := by
   have := C10.Walk.Upper.segment (f := fun u => -f (D + u • H)) (c := -c) hs (by fun_prop)
     fun u hu b hb => by
-      filter_upwards [Filter.Eventually.filter_mono (nhdsGT_le_nhdsNE _)
-        (h u (Ico_subset_Icc_self hu) (b + c) (by linarith)),
-        self_mem_nhdsWithin] with t hc (ht : 0 < t)
+      have hbc : -b < c := by simpa only [neg_neg] using neg_lt_neg hb
+      filter_upwards [((h u (Ico_subset_Icc_self hu)).eventually_gt hbc).filter_mono
+        (nhdsGT_le_nhdsNE _), self_mem_nhdsWithin] with t hc (ht : 0 < t)
       rw [add_smul, ← add_assoc]
-      linarith [(le_div_iff₀ (a := -b) ht).mp (by linarith)]
+      have step := (lt_div_iff₀' ht).mp hc
+      linarith only [step]
   simp only [zero_smul, add_zero] at this
   linarith
 

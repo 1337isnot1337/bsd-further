@@ -37,18 +37,15 @@ instance : AllLegal Swatch := ⟨fun M => M.legal⟩
   cases M; cases N
   simp; exact funext h
 
-def const (m : Mode) : Swatch := { atP := fun _ => m }
+@[legal_def 0] def const (m : Mode) : Swatch := { atP := fun _ => m }
 
 open Classical in
-def twist (M : Swatch) (p : HPrime) (e : ℤˢ) : Swatch :=
+@[legal_def 0] def twist (M : Swatch) (p : HPrime) (e : ℤˢ) : Swatch :=
   { atP := fun q => if q = p then (M q).twist e else M q }
 
 abbrev canon := const .canon
 abbrev sep := const .sep
 abbrev ratio := const .ratio
-
-@[legal] theorem legal_const : Legal const := by unfold const; legal
-@[legal] theorem legal_twist : Legal twist := by unfold twist; legal
 
 @[simp] theorem const_at (m : Mode) (p : HPrime) : const m p = m := rfl
 @[simp] theorem canon_at (p : HPrime) : canon p = .canon := rfl

@@ -109,10 +109,8 @@ abbrev tuples (V : C.Obj) := Πₕ _i : D G, V
 abbrev coord (V : C.Obj) (i : D G) : tuples V ⟶ₕ V :=
   Hom.eval _ i
 
-def check (V : C.Obj) (r : Row G) : tuples V ⟶ₕ V :=
+@[legal_def 3] def check (V : C.Obj) (r : Row G) : tuples V ⟶ₕ V :=
   ∑ₕ i, if i ∈ r then coord V i else 0
-
-@[legal] theorem legal_check : Legal (@check G _ C) := by unfold check; legal
 
 variable {V : C.Obj}
 
@@ -157,10 +155,8 @@ theorem Step.change {a b : D G} (h : Step a b) {i : D G} (hi : i ≠ a) :
 theorem not_first (i : D G) : ¬ ix i < ix (first G) := by
   standardize; simp
 
-def cols (U : V.Sub) (d : D G) : (tuples V).Sub :=
+@[legal_def 3] def cols (U : V.Sub) (d : D G) : (tuples V).Sub :=
   Sub.pi fun i => if ix i < ix d then U else ⊥
-
-@[legal] theorem legal_cols : Legal (@cols G _ C) := by unfold cols; legal
 
 theorem cols_mono {U U' : V.Sub} (h : U ≤ U') (d : D G) :
     cols U d ≤ cols U' d := by
@@ -206,11 +202,8 @@ theorem cols_dim (U : V.Sub) (d : D G) :
 
 /-! ## Rows and solutions -/
 
-def constraints (B : D G → V.Sub) (k : D G) : V.Sub :=
+@[legal_def 3] def constraints (B : D G → V.Sub) (k : D G) : V.Sub :=
   ⋀ₕ i, if ix i < ix k then B i else ⊤
-
-@[legal] theorem legal_constraints : Legal (@constraints G _ C) := by
-  unfold constraints; legal
 
 theorem constraints_first (B : D G → V.Sub) :
     constraints B (first G) = ⊤ := by simp [constraints,not_first]
@@ -245,22 +238,18 @@ section
 
 variable (A : I → V.Sub) (U : V.Sub)
 
-def K (d k : D G) (h : Hist G I) : (tuples V).Sub :=
+@[legal_def 3] def K (d k : D G) (h : Hist G I) : (tuples V).Sub :=
   cols U d ⊓ constraints (fun j => (check V (row h j)).preimage (A (draw h j))) k
 
 /-- Response on row k. -/
-def response (d k : D G) (h : Hist G I) : V.Sub :=
+@[legal_def 3] def response (d k : D G) (h : Hist G I) : V.Sub :=
   (check V (row h k)).image (K A U d k h)
 
 /-- Residual solutions after imposing vanishing on row k. -/
-def residual (d k : D G) (h : Hist G I) : (tuples V).Sub :=
+@[legal_def 3] def residual (d k : D G) (h : Hist G I) : (tuples V).Sub :=
   K A U d k h ⊓ (check V (row h k)).ker
 
 end
-
-@[legal] theorem legal_K : Legal (@K G _ C) := by unfold K; legal
-@[legal] theorem legal_response : Legal (@response G _ C) := by unfold response; legal
-@[legal] theorem legal_residual : Legal (@residual G _ C) := by unfold residual; legal
 
 variable (A : I → V.Sub) (U : V.Sub)
 

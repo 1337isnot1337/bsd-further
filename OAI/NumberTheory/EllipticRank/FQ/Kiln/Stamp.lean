@@ -76,10 +76,8 @@ theorem ready (f : s.Fits) (d : s.depth ≼ z.A) : s.Ready :=
   s.batch.ready (by rw [count]; trop) d f
 
 /-- Depth-zero presentation of bottom. -/
-@[internal] def pad (a : z.sig.Wire) : Stamp a :=
+@[legal_def 1, internal] def pad (a : z.sig.Wire) : Stamp a :=
   ★[F := z.f, a := a.val, h := show z.sz a ≤ z.M by trop](Coin.pad F a h)
-
-@[legal] theorem legal_pad : Legal (@pad z) := by legal
 
 @[simp] theorem depth_pad : (pad a).depth = 0 := by standardize; simp
 

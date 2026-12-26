@@ -29,10 +29,8 @@ variable (d e : G.R) (A B M N : P.total.Sub)
 
 /-- Objective: cost, scaled up and tie-broken by a strictly convex, offset-biased
 reward in mask dimension. -/
-def obj (d : G.R) (A M : P.total.Sub) :=
+@[legal_def 5] def obj (d : G.R) (A M : P.total.Sub) :=
   G.res G.v * w.cost A M - (d * M.dim + M.dim^2)
-
-@[legal] theorem legal_obj : Legal (@obj G _ H t q) := by unfold obj; legal
 
 def Pinned (d : G.R) (A M : P.total.Sub) : Prop :=
   ∀ N, w.obj d A M ≤ₐ[t.h.v] w.obj d A N

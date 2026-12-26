@@ -27,9 +27,7 @@ theorem d_sq_tri (X Y Z : V.Flag) :
 
 variable {I : NSA.Obj.{0}} [Testable I] [Nonempty I]
 
-def gap (F H : I → V.Flag) := ravg fun i => (F i).d (H i) ^ 2
-
-@[legal] theorem legal_gap : Legal (@gap G kx C) := by unfold gap; legal
+@[legal_def 3] def gap (F H : I → V.Flag) := ravg fun i => (F i).d (H i) ^ 2
 
 theorem gap_comm (F H : I → V.Flag) : gap F H = gap H F := by
   simp only [gap, Flag.d_comm]
@@ -66,10 +64,8 @@ theorem variance_slack (F H : I → V.Flag) {a : G.R} (ha : 0 < a)
     unfold f; linarith only [sq_nonneg ((F i).d (H i) - (F j).d (H j))]
 
 /-- Exact midpoint update. -/
-def gossip (g : HPerm I) (F : I → V.Flag) (i : I) : V.Flag :=
+@[legal_def 3] def gossip (g : HPerm I) (F : I → V.Flag) (i : I) : V.Flag :=
   (F i).mid (F (g i))
-
-@[legal] theorem legal_gossip : Legal (@gossip G kx C) := by unfold gossip; legal
 
 theorem gap_gossip (g : HPerm I) (F A : I → V.Flag)
     (lF : Legal F := by legal) (lA : Legal A := by legal) :

@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Compat
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetMap
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
@@ -178,7 +178,7 @@ lemma fiber_right (N : W.N.Ob) (v : PhaseV T W P G) :
     rfl
   axes _ _ _ _ _ _ := rfl
 
-lemma tail_push [Coh.MarkerAPI] [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
+lemma tail_push [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     (f : W.Strong U) [f.Coords] :
     Tail T f.g f.g (fun X Y => (f.g.ob (X*Y)).id) where
   on X Y := by rw [← f.g.ob_mulT]; wt
@@ -192,7 +192,7 @@ lemma tail_push [Coh.MarkerAPI] [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T
     (f.eta_arr _).symm.trans (congrArg _ (f.arr_mark T h₁.toPD h₂.toPD ht))
   jet hc hi ci g b := f.cut_hjet T.E hc hi ci g b
 
-lemma fiber_push [RFTransport] (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
+lemma fiber_push (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
     Fiber f.g v.q (v.push f).q where
   ob A B w := by
     change _ = U.η.ob (((v.toVMark.push f).q.rf A).S B w)

@@ -40,10 +40,8 @@ variable (p : z.main.Scope)
 
 abbrev Ferry := Inkpot p (Span z.E)
 
-def fleet (F : z.Ferry p) : Inkpot p (Addr z.E) :=
+@[legal_def 2] def fleet (F : z.Ferry p) : Inkpot p (Addr z.E) :=
   ⟨⟨fun x => F.val.val (z.mouth x),by legal⟩,fun _ => F.property _⟩
-
-@[legal] theorem legal_fleet : Legal (z.fleet p) := by unfold fleet; legal
 
 variable [z.main.C.FullStock]
 

@@ -11,8 +11,7 @@ Using the weighted Eisenstein series construction. Take rows in the
 orbit of (0,1), and read off the coefficient from any preimage in
 the group.
 
-Then the fixed-level parabolic surjection, and assembly of Sparks,
-under the two inputs.
+Then the fixed-level parabolic surjection, and the loop law.
 
 -/
 
@@ -104,13 +103,11 @@ end Rain
 
 namespace FieldChart
 
-variable [Weighted] [Germs]
-
 lemma par_hit (hN : 3 ≤ N) (h : Par N f) :
     ∃ w : V p, Loop w f ∧ At N w := by
   have : NeZero N := ⟨by omega⟩
   obtain ⟨F,a,ne,d⟩ := Rain.scored h
-  obtain ⟨k,l⟩ := Germs.par_finite p (NeZero.ne N) h
+  obtain ⟨k, l⟩ := par_finite p (NeZero.ne N) h
   obtain ⟨w,rep,r,loop⟩ := d.growth l hN a ne
   exact ⟨w,loop,k,_,rep,r.horiz⟩
 
@@ -124,20 +121,42 @@ lemma par_surj (hN : N ≠ 0) (h : Par N f) :
 
 end FieldChart
 
-theorem sparks [Weighted] [Germs] : Sparks where
-  toGlobe := globe
-  law p := {
-    total := loop_total
-    surj := fun hN _ => par_surj hN
-    congr := Loop.congr
-    unique := Loop.unique
-    add := Loop.add
-    smul := Loop.smul
-    shift := by have := globe; intro v f; exact Loop.shift
-  }
-  stage hN l h := by
-    obtain ⟨w, l', s⟩ := par_hit hN h
-    obtain rfl := (l.unique l').mpr .rfl
-    exact s
+section
+open UpperHalfPlane Filter MCurve
+
+variable {w : V p} {k : ℕ} {x : X} {F : ℍ → ℂ}
+
+lemma Flicker.move (h : Flicker w f k x F) (δ : QG) :
+    Flicker (δ • w) (fun γ => f (δ⁻¹ * γ * δ)) k (ratAct δ x)
+      (fun τ => F (δ⁻¹ • τ)) where
+  rep := by rw [← companion_rat]; exact h.rep.rat δ
+  light := h.light.rat δ
+  holo := h.holo.comp (mdiff_QG_smul _)
+  root := by rw [h.light.face_rat, ← h.root]; rfl
+  dance := by
+    filter_upwards [(tendsto_conj_congr δ⁻¹).eventually h.dance] with γ hγ τ
+    simpa only [inv_inv, mul_smul, smul_inv_smul] using hγ (δ⁻¹ • τ)
+
+lemma Loop.shift (h : Loop w f) (γ : QG) :
+    Loop (γ • w) (fun x => f (γ⁻¹ * x * γ)) := by
+  obtain ⟨_, _, _, h⟩ := loop_iff.mp h
+  exact (h.move γ).loop
+
+end
+
+/-- Character germs correspond to horizontal Kummer classes. -/
+theorem loopLaw (p : Primes) : LoopLaw p Loop where
+  total := loop_total
+  surj := fun hN _ => par_surj hN
+  congr := Loop.congr
+  unique := Loop.unique
+  add := Loop.add
+  smul := Loop.smul
+  shift := by intro v f; exact Loop.shift
+
+theorem Loop.at_of_par {w : V p} (hN : 3 ≤ N) (l : Loop w f) (h : Par N f) : At N w := by
+  obtain ⟨w, l', s⟩ := par_hit hN h
+  obtain rfl := (l.unique l').mpr .rfl
+  exact s
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

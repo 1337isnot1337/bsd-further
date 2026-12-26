@@ -47,16 +47,12 @@ theorem sector_dim (t : V.Sector) : t.obj.dim ≤ V.dim := by
 variable {A : NSA.Obj.{0}} [locTier.Small A] {X : Board A V}
 variable {f : Menu A} {m : G.R} {T : Scale}
 
-def wt (t : V.Sector) := t.obj.dim
-def tick (X : Board A V) (i : A) (t : V.Sector) :=
+@[legal_def 3] def wt (t : V.Sector) := t.obj.dim
+@[legal_def 6] def tick (X : Board A V) (i : A) (t : V.Sector) :=
   ravg (fun x => e (t.see (X {i} x)) (t.see (X ∅ x)))
 
-def rock (X : Board A V) (a b c d) (t : V.Sector) :=
+@[legal_def 6] def rock (X : Board A V) (a b c d) (t : V.Sector) :=
   ravg (fun x => (t.see (X a x)).quadGap (t.see (X b x)) (t.see (X c x)) (t.see (X d x)))
-
-@[legal] theorem legal_wt : Legal (@wt G κ C) := by unfold wt; legal
-@[legal] theorem legal_tick : Legal (tick (V:=V) (A:=A)) := by unfold tick; legal
-@[legal] theorem legal_rock : Legal (rock (V:=V) (A:=A)) := by unfold rock; legal
 
 theorem rock_nn (a b c d t) (lx : Legal X := by legal) : 0 ≤ rock X a b c d t := by
   unfold rock; focus_sum; intro; exact Flag.quadGap_nonneg ..

@@ -20,26 +20,22 @@ namespace Obj.Sector
 variable {X Y : C.Obj} [G.Small I] {A : I → C.Obj}
 
 /-- Componentwise image. -/
-def image (f : X ⟶ₕ Y) (a : X.Sector) : Y.Sector :=
+@[legal_def 3] def image (f : X ⟶ₕ Y) (a : X.Sector) : Y.Sector :=
   ⟨_,_,f.image_mono a.le⟩
 
 def preimage (f : X ⟶ₕ Y) (b : Y.Sector) : X.Sector :=
   ⟨_,_,f.preimage_mono b.le⟩
 
+@[legal_def 3]
 def pi (u : ∀ i, (A i).Sector) (hA : Legal A := by legal) (hu : Legal u := by legal) :
     (Πₕ i, A i).Sector :=
   ⟨_,_,Sub.pi_mono (fun i => (u i).le)⟩
 
-def pow (a : X.Sector) (I : NSA.Obj.{0}) [G.Small I] : (X.pow I).Sector :=
+@[legal_def 3] def pow (a : X.Sector) (I : NSA.Obj.{0}) [G.Small I] : (X.pow I).Sector :=
   pi (fun _ => a)
 
-def fragment (a : (Πₕ i, A i).Sector) (i : I) : (A i).Sector :=
+@[legal_def 3] def fragment (a : (Πₕ i, A i).Sector) (i : I) : (A i).Sector :=
   ⟨_,_,Sub.fragment_mono a.le i⟩
-
-@[legal] theorem legal_image : Legal (@image G kx C) := by unfold image; legal
-@[legal] theorem legal_pi : Legal (@pi G kx C) := by unfold pi; legal
-@[legal] theorem legal_pow : Legal (@pow G kx C) := by unfold pow; legal
-@[legal] theorem legal_fragment : Legal (@fragment G kx C) := by unfold fragment; legal
 
 @[simp] theorem lo_image (f : X ⟶ₕ Y) (a : X.Sector) : (image f a).lo = f.image a.lo := rfl
 @[simp] theorem lo_preimage (f : X ⟶ₕ Y) (b : Y.Sector) :
@@ -66,12 +62,10 @@ theorem pow_mono {a b : X.Sector} (h : a ≤ b) : a.pow I ≤ b.pow I :=
   pi_mono (fun _ => h)
 
 /-- Both component dimensions. -/
-def mass (a : X.Sector) : G.R := a.lo.dim + a.hi.dim
+@[legal_def 3] def mass (a : X.Sector) : G.R := a.lo.dim + a.hi.dim
 
 /-- Pair leak measuring failure of componentwise inclusion (`a ≤ b`). -/
 def totalLeak (a b : X.Sector) : G.R := a.lo.leak b.lo + a.hi.leak b.hi
-
-@[legal] theorem legal_mass : Legal (@mass G kx C) := by unfold mass; legal
 
 variable (a b c : X.Sector)
 

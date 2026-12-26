@@ -85,7 +85,7 @@ lemma nice {d : Coord} {E : Curve} {i : ℕ} (hi : d.Sound E i) :
     (fun ij h => F.term (b false) (b true) _ _ (Finset.mem_antidiagonal.mp h))
     (by simpa using Real.add_one_le_exp (F.h:ℝ))
 
-lemma good [Arithmetic] {d : Coord} {E : Curve} {i : ℕ} (hi : d.Sound E i) :
+lemma good {d : Coord} {E : Curve} {i : ℕ} (hi : d.Sound E i) :
     Good (QMat.unitRow i).sq (F.tickMult d E i) (cost E / d.deg) := by
   rw [← F.paid d i]
   refine (good_bake (hi.standard.nsmul _) (F.nice hi) (F.tick_pos d).le).mono ?_

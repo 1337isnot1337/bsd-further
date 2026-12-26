@@ -27,14 +27,12 @@ structure Paint (x : A → ℝˢ) (X : V.Flag) : Prop where
   coeff : ∃ f : A ⟶ᵢ fixed ℝ, (fun a => f a) = x
   cut (t) : ∃ p, X.cut t = s.atSet p ∧ ∀ a, a ∈ p ↔ t ≤ x a
 
-def canvas (f : A ⟶ᵢ fixed ℝ) (g : Grain G) (h : ∀ a, f a ∈ g) : V.Flag :=
+@[legal_def 6] def canvas (f : A ⟶ᵢ fixed ℝ) (g : Grain G) (h : ∀ a, f a ∈ g) : V.Flag :=
   .make g (fun t => s.atSet (high f t)) {
     le w := s.mono fun a => by simp only [mem_high]; exact w _ (h a)
     full w := s.all fun a => mem_high.mpr (w _ (h a))
     empty w := s.none fun a h' => (w _ (h a)).not_ge (mem_high.mp h')
   }
-
-@[legal] theorem legal_canvas : Legal s.canvas := by unfold canvas; legal
 
 theorem paint_canvas (f g h) : s.Paint (fun a => f a) (s.canvas f g h) :=
   ⟨⟨g,h⟩,⟨f,rfl⟩,fun _ => ⟨_,rfl,fun _ => mem_high⟩⟩

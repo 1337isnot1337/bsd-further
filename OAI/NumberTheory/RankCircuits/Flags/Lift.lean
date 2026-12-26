@@ -19,9 +19,7 @@ variable {W : D.Obj}
 section
 variable (X : V.Flag) (Y : W.Flag) (h : V.Sub → W.Sub → G.R)
 
-def diff (t) := h (X.cut t) (Y.cut t) - h ((0 : V.Flag).cut t) ((0 : W.Flag).cut t)
-
-@[legal] theorem legal_diff : Legal (@diff G κ C κ₁ D) := by unfold diff; legal
+@[legal_def 5] def diff (t) := h (X.cut t) (Y.cut t) - h ((0 : V.Flag).cut t) ((0 : W.Flag).cut t)
 
 theorem diff_on {a b} (hx : X.Within a b) (hy : Y.Within a b)
     (l : a ≤ 0) (r : 0 ≤ b) : VanishesOutside (X.diff Y h) a b := by
@@ -66,13 +64,9 @@ end
 variable (X : V.Flag) (h : V.Sub → G.R)
 
 /-- The layer lift; no condition needed on h(⊥) or h(⊤). -/
-def lift := X.cross X (fun x _ => h x)
+@[legal_def 3] def lift := X.cross X (fun x _ => h x)
 
-@[legal] theorem legal_lift : Legal (@lift G κ C) := by unfold lift; legal
-
-def density (lh : Legal h) := X.crossDensity X (fun x _ => h x) (by legal)
-
-@[legal] theorem legal_density : Legal (@density G κ C) := by unfold density; legal
+@[legal_def 3] def density (lh : Legal h) := X.crossDensity X (fun x _ => h x) (by legal)
 
 @[layer_integral] theorem lift_layer (lh : Legal h) :
     X.lift h = (X.density h lh).integral :=
@@ -126,22 +120,18 @@ end OAI.NumberTheory.RankCircuits.HX.Obj.Flag
 namespace OAI.NumberTheory.RankCircuits.NSA
 variable {G : Scale} {κ : HX.Sig G}
 
-def Piece.window (a b : ℝˢ) (ma : G.Mod a) (mb : G.Mod b)
+@[legal_def 1] def Piece.window (a b : ℝˢ) (ma : G.Mod a) (mb : G.Mod b)
     (f : ℝˢ → G.R) (l : Legal f) :=
   Piece.make (fun t => if a < t ∧ t ≤ b then f t else 0) (by legal)
     a b ma mb (fun _ h => ite_eq_right h)
-
-@[legal] theorem Piece.legal_window : Legal (@window G) := by unfold window; legal
 
 @[layer_val] theorem Piece.window_val (a b ma mb) (f : ℝˢ → G.R) (l t) :
     Piece.window a b ma mb f l t = if a < t ∧ t ≤ b then f t else 0 := rfl
 
 /-- Line integral on (a,b]. -/
-def lineInt (a b : ℝˢ) (f : ℝˢ → G.R)
+@[legal_def 1] def lineInt (a b : ℝˢ) (f : ℝˢ → G.R)
     (ma : G.Mod a := by score_mod) (mb : G.Mod b := by score_mod) :=
   reval (G.line a b ma mb) f
-
-@[legal] theorem legal_lineInt : Legal (@lineInt G) := by unfold lineInt; legal
 
 open Tally in
 @[layer_integral] theorem lineInt_layer (a b) (f : ℝˢ → G.R) (ma mb) (l : Legal f) :

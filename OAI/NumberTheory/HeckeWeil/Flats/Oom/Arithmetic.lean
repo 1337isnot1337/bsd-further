@@ -75,7 +75,9 @@ theorem strictMono_L : StrictMono L := by
   exact Real.strictMonoOn_logb (by norm_num)
     (by simp [hx]) (by simp [hy]) (by exact_mod_cast h)
 
-theorem L_le {x y : ℕ} (h : x ≤ y) : L x ≤ L y := strictMono_L.monotone h
+theorem V_le : Monotone V := Nat.mono_cast
+
+theorem L_le : Monotone L := strictMono_L.monotone
 
 theorem L_floor (x : ℕ) : -1 ≤ L x := L_zero ▸ L_le (Nat.zero_le x)
 
@@ -120,11 +122,6 @@ theorem V_floor (x : ℕ) : N(0; 1, V x) → False := by
   rows
   linarith [Nat.cast_nonneg (α := ℝ) x]
 
-theorem V_le (x y : ℕ) (h : x ≤ y) :
-    N(0; -1, V x; 1, V y) → False := by
-  rows
-  linarith [(Nat.cast_le (α := ℝ)).2 h]
-
 theorem V_lt (x y : ℕ) (h : x < y) :
     N(-1; -1, V x; 1, V y) → False := by
   rows
@@ -157,21 +154,19 @@ theorem V_sub_lo (x y z : ℕ) (h : z = x - y) :
   have : (x : ℝ) ≤ (z : ℝ) + y := by exact_mod_cast (show x ≤ z + y by omega)
   rows; linarith
 
-theorem V_mul_r_up (x y z : ℕ) (h : z = x * y) (n : ℕ) (e : y = n) :
+theorem V_mul_up (x y z : ℕ) (h : z = x * y) (n : ℕ) (e : y = n) :
     N(0; -1, V z; (n : Int), V x) → False := by
-  subst z; subst n; rows; linarith [Nat.cast_mul (α := ℝ) x y]
+  subst z
+  subst n
+  rows
+  linarith [Nat.cast_mul (α := ℝ) x y]
 
-theorem V_mul_r_lo (x y z : ℕ) (h : z = x * y) (n : ℕ) (e : y = n) :
+theorem V_mul_lo (x y z : ℕ) (h : z = x * y) (n : ℕ) (e : y = n) :
     N(0; 1, V z; -(n : Int), V x) → False := by
-  subst z; subst n; rows; linarith [Nat.cast_mul (α := ℝ) x y]
-
-theorem V_mul_l_up (x y z : ℕ) (h : z = y * x) (n : ℕ) (e : y = n) :
-    N(0; -1, V z; (n : Int), V x) → False := by
-  subst z; subst n; rows; linarith [Nat.cast_mul (α := ℝ) y x]
-
-theorem V_mul_l_lo (x y z : ℕ) (h : z = y * x) (n : ℕ) (e : y = n) :
-    N(0; 1, V z; -(n : Int), V x) → False := by
-  subst z; subst n; rows; linarith [Nat.cast_mul (α := ℝ) y x]
+  subst z
+  subst n
+  rows
+  linarith [Nat.cast_mul (α := ℝ) x y]
 
 theorem V_div_up (x y z : ℕ) (h : z = x / y) (n : ℕ) (e : y = n) (p : decide (0 < n) = true) :
     N(0; -(n : Int), V z; 1, V x) → False := by
@@ -194,10 +189,6 @@ theorem L_base (x : ℕ) :
     N(1; 1, L x) → False := by
   rows; linarith [L_floor x]
 
-theorem L_leRow (x y : ℕ) (h : x ≤ y) :
-    N(0; -1, L x; 1, L y) → False := by
-  rows; linarith [L_le h]
-
 theorem L_ltRow (x y : ℕ) (h : x < y) :
     (S(0; -1, L x; 1, L y) → False) ∧
     (N(0; 1, L y) → False) := by
@@ -215,49 +206,40 @@ private theorem miss_lower_iff (a b : ℝ) : N(0; 1, a; -1, b) ↔ a < b := by
   rows
   rw [zero_mul, zero_add, one_mul, neg_one_mul, add_zero, ← sub_eq_add_neg, sub_neg]
 
-theorem L_max_up (x y z : ℕ) (h : z = max x y) :
-    N(0; -1, L z; 1, L x) → N(0; -1, L z; 1, L y) → False := by
-  simp only [miss_upper_iff, strictMono_L.lt_iff_lt, h]
+-- A monotone map preserves min and max on the naturals. This gives the
+-- same order clauses for the value and the logarithm, even at zero.
+section
+variable (f : ℕ → ℝ) (hf : Monotone f)
+include hf
+
+theorem leRow (x y : ℕ) (h : x ≤ y) :
+    N(0; -1, f x; 1, f y) → False := by
+  rw [miss_upper_iff]
+  exact (hf h).not_gt
+
+theorem max_up (x y z : ℕ) (h : z = max x y) :
+    N(0; -1, f z; 1, f x) → N(0; -1, f z; 1, f y) → False := by
+  simp only [miss_upper_iff, h, hf.map_max]
   exact fun hx hy => lt_irrefl _ (max_lt hx hy)
 
-theorem L_max_lo (x y z : ℕ) (h : z = max x y) :
-    (N(0; 1, L z; -1, L x) → False) ∧
-    (N(0; 1, L z; -1, L y) → False) := by
-  simp only [miss_lower_iff, strictMono_L.lt_iff_lt, h]
+theorem max_lo (x y z : ℕ) (h : z = max x y) :
+    (N(0; 1, f z; -1, f x) → False) ∧
+    (N(0; 1, f z; -1, f y) → False) := by
+  simp only [miss_lower_iff, h, hf.map_max]
   exact ⟨(le_max_left ..).not_gt, (le_max_right ..).not_gt⟩
 
-theorem L_min_up (x y z : ℕ) (h : z = min x y) :
-    (N(0; -1, L z; 1, L x) → False) ∧
-    (N(0; -1, L z; 1, L y) → False) := by
-  simp only [miss_upper_iff, strictMono_L.lt_iff_lt, h]
+theorem min_up (x y z : ℕ) (h : z = min x y) :
+    (N(0; -1, f z; 1, f x) → False) ∧
+    (N(0; -1, f z; 1, f y) → False) := by
+  simp only [miss_upper_iff, h, hf.map_min]
   exact ⟨(min_le_left ..).not_gt, (min_le_right ..).not_gt⟩
 
-theorem L_min_lo (x y z : ℕ) (h : z = min x y) :
-    N(0; 1, L z; -1, L x) → N(0; 1, L z; -1, L y) → False := by
-  simp only [miss_lower_iff, strictMono_L.lt_iff_lt, h]
+theorem min_lo (x y z : ℕ) (h : z = min x y) :
+    N(0; 1, f z; -1, f x) → N(0; 1, f z; -1, f y) → False := by
+  simp only [miss_lower_iff, h, hf.map_min]
   exact fun hx hy => lt_irrefl _ (lt_min hx hy)
 
-theorem V_max_up (x y z : ℕ) (h : z = max x y) :
-    N(0; -1, V z; 1, V x) → N(0; -1, V z; 1, V y) → False := by
-  simp only [miss_upper_iff, V, Nat.cast_lt, h]
-  exact fun hx hy => lt_irrefl _ (max_lt hx hy)
-
-theorem V_max_lo (x y z : ℕ) (h : z = max x y) :
-    (N(0; 1, V z; -1, V x) → False) ∧
-    (N(0; 1, V z; -1, V y) → False) := by
-  simp only [miss_lower_iff, V, Nat.cast_lt, h]
-  exact ⟨(le_max_left ..).not_gt, (le_max_right ..).not_gt⟩
-
-theorem V_min_up (x y z : ℕ) (h : z = min x y) :
-    (N(0; -1, V z; 1, V x) → False) ∧
-    (N(0; -1, V z; 1, V y) → False) := by
-  simp only [miss_upper_iff, V, Nat.cast_lt, h]
-  exact ⟨(min_le_left ..).not_gt, (min_le_right ..).not_gt⟩
-
-theorem V_min_lo (x y z : ℕ) (h : z = min x y) :
-    N(0; 1, V z; -1, V x) → N(0; 1, V z; -1, V y) → False := by
-  simp only [miss_lower_iff, V, Nat.cast_lt, h]
-  exact fun hx hy => lt_irrefl _ (lt_min hx hy)
+end
 
 theorem L_zeroRow (x : ℕ) (h : x = 0) :
     N(-1; -1, L x) → False := by
@@ -291,7 +273,7 @@ theorem L_add_up (x y z : ℕ) (h : z = x + y) :
     (N(0; -1, L z; 1, L y) → N(0; 1, L x) → False) := by
   constructor
   · have upper : L z ≤ max (L x) (L y) + 1 := by
-      rw [← strictMono_L.monotone.map_max]
+      rw [← L_le.map_max]
       exact (L_le (show z ≤ 2 * max x y by omega)).trans (L_double _)
     rows
     have below : max (L x) (L y) < L z - 1 := max_lt (by linarith) (by linarith)

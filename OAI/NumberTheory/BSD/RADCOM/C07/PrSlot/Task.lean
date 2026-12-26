@@ -11,8 +11,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.FlowCutDefs
 Including slot charge affine dependence on width, and asymptotic
 recovery from tape costs in full restriction families.
 
-Assume `[OAI.NumberTheory.BSD.RADCOM.PhaseRF.PrSlotTheory]`. Then for `h : F.Valid`
-access `h.ps`.
+For `h : F.Valid` these laws are `h.ps`, proved in `PrSlot.Proof`.
 -/
 
 @[expose] public section
@@ -42,11 +41,5 @@ structure PrSlotLaw : Prop where
   flow {P} (hP : F.Regular P) (B) : (F.prSlot B P).FlowsIn S B
   exit {P} (hP : F.Regular P) (B) : (F.fam.slot B).IsHom (F.prSlot B P) (F.prExit B P)
   eval {P} (hP : F.Regular P) (B) : F.fam.tape.IsHom (F.prSlot B P) (F.prEval B P)
-
-class PrSlotTheory : Prop where
-  law {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} : F.Valid → F.PrSlotLaw
-
-theorem Valid.ps [PrSlotTheory] {F : PhaseRF W S G} (h : F.Valid) : F.PrSlotLaw :=
-  PrSlotTheory.law h
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

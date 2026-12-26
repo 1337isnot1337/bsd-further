@@ -116,7 +116,7 @@ theorem ready (hu : U ⊆ L) (q) : (C.mix U none q).Ready := by
   · simpa [mix, h] using (C.change q (hu h)).ready
   · simpa [mix, h] using (C.low q).ready
 
-variable [Loom] [Gear] (K : Calendar wheel tr V b R)
+variable (K : Calendar wheel tr V b R)
 
 theorem edge (hu : U ⊆ L) (q : S) (hq : q.val ∈ U)
     : K.Lit U none (C.mix U none) ↔ K.Lit (U.erase q.val) none (C.mix (U.erase q.val) none) := by

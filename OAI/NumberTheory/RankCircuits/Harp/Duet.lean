@@ -24,14 +24,11 @@ variable {I A B : NSA.Obj.{0}} {g : Scale}
   {a : QPack z.E I A} {c : A ⟶ᵢ ℝˢ}
   {d : QPack z.E I B} {e : B ⟶ᵢ ℝˢ}
 
-def tap (s : Rod z.E) (q : ℝˢ) (i : fixed Bool) : Loss z.Z :=
+@[legal_def 2] def tap (s : Rod z.E) (q : ℝˢ) (i : fixed Bool) : Loss z.Z :=
   z.peep s (basicPick z.E i) q
 
-def duet (s : Rod z.E) (q : ℝˢ) : Loss z.Z :=
+@[legal_def 2] def duet (s : Rod z.E) (q : ℝˢ) : Loss z.Z :=
   (2⁻¹ : topS.R) • (z.tap s q (std false) + z.tap s q (std true))
-
-@[legal] theorem legal_tap : Legal z.tap := by unfold tap; legal
-@[legal] theorem legal_duet : Legal z.duet := by unfold duet; legal
 
 theorem mute_tap (s q i) : Loss.Mute z.sounds (z.tap s q i) :=
   z.mute_peep _ (priced_basic _ _) _

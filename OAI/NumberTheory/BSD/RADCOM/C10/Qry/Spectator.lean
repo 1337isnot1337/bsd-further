@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pressure.Slice
 import OAI.NumberTheory.BSD.RADCOM.C10.PinSum.Weighs
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Geometry
 import OAI.NumberTheory.BSD.RADCOM.C10.PP.Retag
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 
 /-!
 # Spectator rules for pressure
@@ -31,7 +32,7 @@ lemma domain_mul (d : Desk) (i p y z) :
     r.domain d i p (y * z) = r.domain d i p y * (W.νη.ob z).full := by
   rw [domain, domain, W.νη.ob_mul (W.νη.dom_all _) (W.νη.dom_all _), Ob.full_mul, mul_assoc]
 
-variable [TensorPressureTheory] [r.QueryLaw]
+variable [r.QueryLaw]
 
 lemma testD_amp (d : Desk) (i p y z)
     {u : Pens ι W.G.Cut} (hu : u.Nonneg)
@@ -47,7 +48,7 @@ lemma testD_amp (d : Desk) (i p y z)
 end
 
 section
-variable [TensorPressureTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
+variable [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
 theorem amp_result
     {I : Type} [Fintype I]
@@ -117,7 +118,7 @@ private lemma clip {A B : W.C.Ob} {x y k : W.G.Cut}
     Cut.mul_inf_mul_cut (hx.trans hk) le_rfl hy (hle j),
     inf_eq_left.mpr hx, inf_eq_left.mpr (hx.trans hk)]
 
-variable [TensorPressureTheory] {d₁ d₂ d : Desk}
+variable {d₁ d₂ d : Desk}
 
 /-- A spectator bound for the pressure of a sum of desks. -/
 theorem testD_sum
@@ -152,7 +153,7 @@ theorem testD_sum
 
 end
 
-variable [TensorPressureTheory] [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
+variable [r.Good] [r.limit.PPRank] [r.limit.PPLaw] [r.Moments]
 
 theorem spectator_result
     {I J K : Type} [Fintype I] [Fintype J] [Fintype K]

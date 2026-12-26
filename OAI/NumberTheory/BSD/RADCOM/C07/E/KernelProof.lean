@@ -3,13 +3,13 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
-# Local kernels; service for the kernel calculus
+# Local kernels and the kernel laws
 
 Along complementary masks the specialized kernels split too, so their
 lattice laws mirror the generic laws.
@@ -21,7 +21,7 @@ open Sheet Coh.Place
 
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
-private theorem Valid.basis [SlotTheory] (h : F.Valid) : F.Basis where
+private theorem Valid.basis (h : F.Valid) : F.Basis where
   toValid := h
   toMaxEval := h.rf.maxEval
   iso_rad B _ hq _ _ hu := (h.rf.sharp B hq hu).generic
@@ -62,13 +62,12 @@ private theorem loc : F.LocalLaw p d where
 
 end Basis
 
-public theorem kernelTheory [SlotTheory] : KernelTheory where
-  law h := {
-    toSlotLaw := h.basis.slotLaw
-    toTapeLaw := h.basis.tapeLaw
-    toRegLaw := h.basis.regLaw
-    toCostLaw := h.basis.costLaw
-    loc hp _ hd := h.basis.loc hp hd
-  }
+/-- The kernel laws hold for every valid family. -/
+public theorem Valid.k (h : F.Valid) : F.KernelLaw where
+  toSlotLaw := h.basis.slotLaw
+  toTapeLaw := h.basis.tapeLaw
+  toRegLaw := h.basis.regLaw
+  toCostLaw := h.basis.costLaw
+  loc hp _ hd := h.basis.loc hp hd
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

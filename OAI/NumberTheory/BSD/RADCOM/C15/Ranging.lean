@@ -38,7 +38,7 @@ lemma frequently_avoids {α} (h : ¬ RationalLabel α) : ∃ᶠ q in cofinite, A
       using (hq.1 σ).2
 
 lemma Session.Catch.excludes
-    [W.Zonal] [BackAPI] [M.Action] [M.Transfer] [M.Alignment] [Arithmetic]
+    [W.Zonal] [BackAPI] [M.Action] [M.Transfer] [M.Alignment]
     {s : Session M} {d : Coord} {n w : ℚ} {z P U}
     (c : s.Catch d n z P U) (hn : 10 ≤ n) (hp : z.OK P w)
     (wide : 6*((s.q.val+1)*n) < w) (ne : U ≠ ⊥)
@@ -157,7 +157,7 @@ lemma Bond.disjoint [BackAPI] (bond : b.Bond P U) (hz : k.OK P w)
     (by linarith) (by linarith only [b.twentyF h])
 end
 
-variable [BackAPI] [M.Action] [M.Transfer] [Arithmetic]
+variable [BackAPI] [M.Action] [M.Transfer]
 
 lemma exists_ranging [M.Laws] [M.Energy] [BackLocal]
     (xy : x.Apart y) (cmp : M.Comparable v R c x y) :

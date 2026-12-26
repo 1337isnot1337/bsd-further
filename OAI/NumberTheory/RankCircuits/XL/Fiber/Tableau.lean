@@ -39,8 +39,6 @@ lemma Sends.add {a : CX} {R S R' S' : Span X} (h : Sends a R R') (k : Sends a S 
   rw [smul_add]
   exact Span.mem_add.mpr ⟨_,h r,_,k s,rfl⟩
 
-variable [FiberAPI]
-
 /-- Color using two knot vertices. -/
 def Tableau (r t : Seat q) (w : V p) (c : Sail q → Hue) : Prop :=
   ∃ n, Octave p n ∧ ∃ f, Rep n w f ∧ ∃ a b,

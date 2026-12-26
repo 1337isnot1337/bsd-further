@@ -19,15 +19,13 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
 variable {I : NSA.Obj.{0}}
 
-def Obj.El.sum [s.q.Small I] (x : I → X.El s) : X.El s :=
+@[legal_def 4] def Obj.El.sum [s.q.Small I] (x : I → X.El s) : X.El s :=
   have := s.small I
   Hom.codiag I X (pi x)
 
 scoped notation3 "∑ₑ " (...) ", " r:67:(scoped f => Obj.El.sum f) => r
 
 namespace Obj.El
-
-@[legal] theorem legal_sum : Legal (@sum G kx C s) := by unfold sum; legal
 
 variable [s.q.Small I] {x y : I → X.El s}
 

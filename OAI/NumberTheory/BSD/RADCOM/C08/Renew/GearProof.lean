@@ -2,15 +2,15 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Transfer
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Match
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Moving phases directly to the renewed family
@@ -171,8 +171,6 @@ private theorem Protect.isHom {i : W.Map D} {J : D.C.Ob} {F F₂ : PhaseRF W S G
     have hon := hf.fam.on (.slot B w)
     rwₒ [h₂.proj, e, h.proj, ← Arr.comp_mul_id, ← Arr.comp_mul_id,
       ← i.g.arr_comp, ← i.g.arr_comp, hf.proj B w hm]
-
-variable [KernelTheory] [PrSlotTheory]
 
 omit [D.Here] in
 private lemma separates {F : PhaseRF W S G} {F' : PhaseRF D S G}

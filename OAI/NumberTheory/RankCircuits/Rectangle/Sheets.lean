@@ -47,39 +47,32 @@ theorem den₂_le (p : HPrime) (x) : z.den₂ p ≤ z.red₂ p (z.v x) := by
   rw [← red_den]
   exact z.Q.red_mono p (z.den_le x)
 
-/-- Cold section -/
-abbrev V (x : ℝˢ) : z.C.Obj := ⟨z.w, z.v x, z.den, z.den_le x⟩
-
-/-- Cold slot -/
-abbrev X (s : Slot) := z.V s.mu
-
-/-- Double-bar hot section -/
-abbrev V₂ (x : ℝˢ) (p : HPrime) : z.H.Obj :=
-  ⟨z.w, z.red₂ p (z.v x), z.den₂ p, z.den₂_le p x⟩
-
-/-- Where to start slicing -/
-abbrev film (x : ℝˢ) (p : HPrime) := (z.V₂ x p).rollIm (z.B/2)
-
-/-- Hot section (middle window at the prime). -/
-@[implicit_reducible] def Vy (x : ℝˢ) (p : HPrime) :=
-  ((z.film x p).obj.rollIm z.B).quo
-
-/-- Slice -/
-def slice (x : ℝˢ) (p : HPrime) : (z.film x p).obj ⟶ₕ z.Vy x p :=
-  ((z.film x p).obj.rollIm z.B).proj
-
 @[legal] theorem legal_v : Legal z.v := z.liner.legal_v
 @[legal] theorem legal_den₂ : Legal z.den₂ := by
   cases plain
   · change Legal (fun p => z.red₂ p z.liner.den); legal
   · change Legal (fun _ : HPrime => (⊥ : z.H.Zone z.w)); legal
 
-@[legal] theorem legal_V : Legal (z.V) := by unfold V; legal
-@[legal] theorem legal_X : Legal (z.X) := by unfold X; legal
-@[legal] theorem legal_V₂ : Legal (z.V₂) := by unfold V₂; legal
-@[legal] theorem legal_film : Legal (z.film) := by unfold film; legal
-@[legal] theorem legal_Vy : Legal (z.Vy) := by unfold Vy; legal
-@[legal] theorem legal_slice : Legal (z.slice) := by unfold slice; legal
+/-- Cold section -/
+@[legal_def 2] abbrev V (x : ℝˢ) : z.C.Obj := ⟨z.w, z.v x, z.den, z.den_le x⟩
+
+/-- Cold slot -/
+@[legal_def 2] abbrev X (s : Slot) := z.V s.mu
+
+/-- Double-bar hot section -/
+@[legal_def 2] abbrev V₂ (x : ℝˢ) (p : HPrime) : z.H.Obj :=
+  ⟨z.w, z.red₂ p (z.v x), z.den₂ p, z.den₂_le p x⟩
+
+/-- Where to start slicing -/
+@[legal_def 2] abbrev film (x : ℝˢ) (p : HPrime) := (z.V₂ x p).rollIm (z.B / 2)
+
+/-- Hot section (middle window at the prime). -/
+@[legal_def 2, implicit_reducible] def Vy (x : ℝˢ) (p : HPrime) :=
+  ((z.film x p).obj.rollIm z.B).quo
+
+/-- Slice -/
+@[legal_def 2] def slice (x : ℝˢ) (p : HPrime) : (z.film x p).obj ⟶ₕ z.Vy x p :=
+  ((z.film x p).obj.rollIm z.B).proj
 
 end Sheets
 end OAI.NumberTheory.RankCircuits.Square

@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Stitch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Hamper
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C04.FA.ProvideHarvest
 import OAI.NumberTheory.BSD.RADCOM.C04.FA.ProvidePacer
 import OAI.NumberTheory.BSD.RADCOM.C04.FA.ProvideRipen
@@ -22,7 +22,7 @@ open Lift Sheet
 
 /-- One system receives the diagrams of all triples and gives wall data for all the curves. -/
 public theorem exists_hampers
-    [Outer.{0}] [RestrictionTheory] [SlotTheory]
+    [Outer.{0}] [RestrictionTheory]
     [OAI.NumberTheory.ShaFiniteness.FlagTheory.{1}]
     {ι : Type} (E : ι → Curve) (T : ∀ i, Tariff (E i)) (valid : ∀ i, (T i).Valid)
     (P : GoodSet) (hp : ∀ i p, p ∈ P → (E i).PGood p)

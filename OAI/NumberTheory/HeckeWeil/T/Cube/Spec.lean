@@ -16,8 +16,8 @@ variable {K S : Type} [Field K]
 
 /--
 Coarse data for amplification. Boundary sites mapped to the flat,
-and a neighborhood for prices on them; β the reference scaffold
-expense and C a budget for scaffold size.
+and a neighborhood for prices on them and a penalty C for drift
+of a hidden site from its mark.
 -/
 structure Outline (H : Price K E) where
   B : Type
@@ -27,50 +27,41 @@ structure Outline (H : Price K E) where
   unit : ∃ i j, dist (b i) (b j) = 1
   U : Set (Price K B)
   nhds : U ∈ 𝓝 (H.pull b)
-  β : ℝ
-  nonneg : 0 ≤ β
   C : ℕ
 
 attribute [instance] Outline.fintype Outline.nonempty
 
 /--
-Behavior contracts:
-* Sparse scaffold.
-* Lower price over T (plus scaffold) on all extensions;
-* Matching (up to small costs) upper price over a finite menu L on
-  some extension; even with extra boundary sites and reindexing B.
-  The error allowances are local, per-tile, and their average is at most 1.
-* Rough upper price away from U.
+Lower price over T for all extensions with controlled drift.
+Matching upper prices over a finite menu L on one extension, even
+with extra boundary sites and reindexing. The local error allowances
+have average at most one.
 -/
 structure Good
     {H : Price K E} (w : Outline H)
     (s : S → E) (T : Obj K S) (L : Finset (Obj K S)) (d : Device K S w.B)
     : Prop where
-  sparse : (Function.support d.scaffold.val).ncard ≤ 2 ^ (w.C * d.J)
   lower (q : Price K (w.B ⊕ d.X))
-    : q.pull Sum.inl ∈ w.U → d.J * (w.β + H.pull s T - 1) ≤ q d.scaffold.obj + ∑ i, q (d.place i T)
+    : q.pull Sum.inl ∈ w.U →
+      (∀ x, w.C * q.d (.inr x) (.inl (d.mark x)) ≤ H.pull s T) →
+      d.J * (H.pull s T - 1) ≤ ∑ i, q (d.place i T)
   upper {B' : Type} [Finite B'] (f : w.B → B') (p : Price K B')
     : p.pull f ∈ w.U
       → ∃ q' : Price K (B' ⊕ d.X),
         q'.pull Sum.inl = p
           ∧ let q := q'.pull (Sum.map f id)
-            q d.scaffold.obj ≤ d.J * (w.β + 1)
+            (∀ x, w.C * q.d (.inr x) (.inl (d.mark x)) ≤ 1)
               ∧ ∃ e : d.Tile → ℝ,
                 (∀ i, 0 ≤ e i) ∧ (∑ i, e i) ≤ (d.N : ℝ) * d.J
                   ∧ ∀ i, ∀ W ∈ L, d.N * q (d.place i W) ≤ H.pull s W + e i
-  rough {B' : Type} (f : w.B → B') (p : Price K B')
-    : ∃ q' : Price K (B' ⊕ d.X),
-      q'.pull Sum.inl = p
-        ∧ let q := q'.pull (Sum.map f id)
-          q d.scaffold.obj ≤ (w.C : ℝ) * d.J * p.width f ∧ ∀ i W, q (d.place i W) = 0
 
 /--
 Square-style amplification ability for a price on the flat.
-For any testing placement, object and menu, obtain a boundary
-then arbitrarily fine good devices.
+For any placement, target and finite menu, obtain a boundary
+and arbitrarily fine good devices. The site type can be infinite.
 -/
 def Square (H : Price K E) : Prop :=
-  ∀ {S : Type} [Finite S] [Nonempty S] (s : S → E) (T : Obj K S) (L : Finset (Obj K S)),
+  ∀ {S : Type} (s : S → E) (T : Obj K S) (L : Finset (Obj K S)),
     ∃ w : Outline H, ∀ t : ℕ, ∃ d : Device K S w.B,
       t ≤ d.N ∧ Good w s T L d
 

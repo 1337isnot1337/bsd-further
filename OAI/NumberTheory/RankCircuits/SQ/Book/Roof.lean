@@ -33,10 +33,8 @@ theorem lay_income (h : b.Apart S) (d : k.Duo a x) {U} (u : z.r.Mod ((z.sec x).d
       (k.carries_sky (b.s i) d.left.ready).comp (k.carries_scope _ d.right.width),
       by simp [shut,hi]⟩) d.bill u p
 
-def high (S : Finset I) (C : ℝˢ) (Z P : k.space.Sub) :=
+@[legal_def 6] def high (S : Finset I) (C : ℝˢ) (Z P : k.space.Sub) :=
   b.pay (b.shut S) 0 P - b.slope S C * Z.delta P
-
-@[legal] theorem legal_high (S C) : Legal (b.high S C) := by unfold high; legal
 
 def gain (S : Finset I) (C : ℝˢ) (Z) (U : (z.V x).Sub) :=
   b.income (b.shut S) 0 U + b.slope S C * ((k.source x Z).dim - (k.source x Z).delta U)

@@ -35,11 +35,8 @@ instance : AllLegal (Slices V n) := ⟨fun s => s.leg⟩
 
 variable (s : Slices V n)
 
-def atLevel (j : ℕˢ) : V.Sector := ⟨_,_,s.desc j⟩
-def slice (i : HFin n) := s.atLevel (hval i)
-
-@[legal] theorem legal_atLevel : Legal (@atLevel G κ C) := by unfold atLevel; legal
-@[legal] theorem legal_slice : Legal (@slice G κ C) := by unfold slice; legal
+@[legal_def 3] def atLevel (j : ℕˢ) : V.Sector := ⟨_, _, s.desc j⟩
+@[legal_def 3] def slice (i : HFin n) := s.atLevel (hval i)
 
 variable [G.Small (HFin n)]
 

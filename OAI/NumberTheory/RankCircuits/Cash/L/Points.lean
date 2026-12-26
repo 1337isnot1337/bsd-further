@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Nums
@@ -102,13 +103,6 @@ def registerPair (p q : Point) : Register Unit := do
 
 def pos (x : Vec) : Build Expr := (Fact.pos x.first).pf
 
-def multiply (p q : Point) : Point :=
-  let x := p.x*q.x
-  let l := p.l+q.l
-  ⟨x,l,do
-    t.ap ``assemble #[← vl p.x, ← vl q.x, ← vl x, ← vl p.l, ← vl q.l, ← vl l,
-      ← p.pf, ← q.pf, ← pos p.x, ← pos q.x, ← mulOk p.x q.x, ← addOk p.l q.l]⟩
-
 def divide (p q : Point) : Point :=
   let x := Vec.const (p.x.first/q.x.first)
   let l := p.l + -q.l
@@ -128,11 +122,9 @@ def numFact (x y a b : Nat) (p q : Point) : Fact :=
   let u := Vec.scale a p.l
   let v := Vec.scale b q.l
   let d := v + -u
-  ⟨⟨d,.gt⟩,{pf := do
+  ⟨⟨d, .gt⟩, { pf := do
     t.ap ``numCmp #[mkRawNatLit x, mkRawNatLit y, mkRawNatLit a, mkRawNatLit b,
-      ← vl p.l, ← vl q.l, ← vl u, ← vl v, ← vl d, ← p.pf, ← q.pf,
-      ← pos p.x, ← pos q.x, ← mulOk (.const a) p.l, ← mulOk (.const b) q.l, ← addOk d u,
-      rflTrue]}⟩
+      ← vl d, ← addOk d u, rflTrue, rflTrue] }⟩
 
 def bounds (n : Nat) (two p : Point) : Array Fact :=
   if n == 2 then t.twoBounds p
@@ -211,40 +203,41 @@ def save (p : Point) : Make Unit := do
     return
   modify fun s => {s with map := (s.map.insert (-p.x) (s.theory.neg p)).insert p.x p, all := s.all.push p}
 
-/-- Multiply integer points with caching. -/
-def combine (p q : Point) : Make Point := do
-  let n := p.x.first.num.toNat * q.x.first.num.toNat
-  if let some r := (← get).nums[n]? then return r
-  spend (1+p.l.size+q.l.size)
-  let r ← memo <| (← get).theory.multiply p q
-  modify fun s => {s with nums := s.nums.insert n r}
-  return r
-
-partial def power (p : Point) (k : Nat) : Make Point := do
-  if k <= 1 then return p
-  let u ← power p (k/2)
-  let v ← combine u u
-  if k%2 == 1 then combine v p else return v
+/-- Read a sum of generator logs with positive integer coefficients as a product.
+The same tree gives the value and the proof that its logarithm is the sum. -/
+def integerProof (t : Theory) (generators : Array Nat) (start : Nat) :
+    Vec → Build (Nat × Expr)
+  | .zero => do
+    return (1, ← t.one.pf)
+  | .one key coeff => do
+    -- Generator logs are the first fresh atoms, in basis order.
+    let n := generators[Key.var key - start]!
+    let k := coeff.num.toNat
+    return (n ^ k, ← t.ap ``linkPower #[mkRawNatLit n, mkRawNatLit k])
+  | .fork _ _ _ _ u v => do
+    let (x, hx) ← integerProof t generators start u
+    let (y, hy) ← integerProof t generators start v
+    let pf ← t.ap ``linkProduct #[mkRawNatLit x, mkRawNatLit y, ← vl u, ← vl v,
+      hx, hy, rflTrue, rflTrue]
+    return (x * y, pf)
 
 def integer (x : Nat) : Make Point := do
-  if let some r := (← get).nums[x]? then return r
-  if x == 1 then return (← get).theory.one
-  let mut x := x
-  let mut ps := #[]
-  for n in (← get).gen do
+  let s ← get
+  if let some r := s.nums[x]? then return r
+  let mut rest := x
+  let mut l : Vec := 0
+  for n in s.gen do
+    if rest == 1 then break
     spend 1
-    let (y,k) := strip x n
+    let (y, k) := strip rest n
     if k != 0 then
-      ps := ps.push (← power (← get).nums[n]! k)
-      x := y
-      if x == 1 then break
-  if x != 1 then throwError "lcash: internal error (not factored)"
-  -- balanced by queue
-  let mut i := 0
-  while i+1 < ps.size do
-    ps := ps.push (← combine ps[i]! ps[i+1]!)
-    i := i+2
-  return ps.back!
+      l := l + Vec.scale k s.nums[n]!.l
+      rest := y
+  if rest != 1 then throwError "lcash: internal error (not factored)"
+  let pf := integerProof s.theory s.gen s.atomStart l
+  let p ← memo ⟨.const x, l, Prod.snd <$> pf⟩
+  modify fun s => { s with nums := s.nums.insert x p }
+  return p
 
 def numeric (xs : Array Rat) : Make Unit := do
   let mut ns : Std.HashSet Nat := {2}

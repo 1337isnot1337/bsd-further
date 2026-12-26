@@ -20,9 +20,7 @@ namespace Motor
 variable (H)
 
 /-- Postcompose with wire map. -/
-def send (f : K.Arr A B) (x : H.Signal A) : H.Signal B := (H.route f).map x
-
-@[legal] theorem legal_send : Legal (@send _ _ _ _ H) := by unfold send; legal
+@[legal_def 5] def send (f : K.Arr A B) (x : H.Signal A) : H.Signal B := (H.route f).map x
 
 @[simp] theorem send_add (f : K.Arr A B) (x y) :
     H.send f (x+y) = H.send f x + H.send f y := WireMap.map_add _ _ _

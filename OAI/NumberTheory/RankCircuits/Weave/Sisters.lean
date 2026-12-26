@@ -38,10 +38,8 @@ structure RadMass (s : Slot) (g : Scale) (F : Slot → G.R) : Prop where
   sisters {m l r : Slot} : m.RadSub s → m.Sisters l r →
     (F l).val + (F r).val =ₐ[g.v] (F m).val
 
-def radCDF (s : Slot) (F : Slot → G.R) (x : ℝˢ) :=
+@[legal_def 1] def radCDF (s : Slot) (F : Slot → G.R) (x : ℝˢ) :=
   if s.a < x then F (s.trim s.a x) else 0
-
-@[legal] theorem legal_radCDF : Legal (@radCDF G) := by unfold radCDF; legal
 
 theorem radCDF_a (s : Slot) (F : Slot → G.R) : s.radCDF F s.a = 0 := by simp [radCDF]
 namespace RadMass

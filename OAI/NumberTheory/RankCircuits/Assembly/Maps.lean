@@ -19,13 +19,10 @@ variable {f : X ⟶ₕ Y}
 
 namespace Surjective
 
-def cutMap (e : f.Surjective) : CutMap X Y :=
+@[legal_def 3] def cutMap (e : f.Surjective) : CutMap X Y :=
   ⟨f.image,fun _ _ => f.image_mono,by simp,e.range,by legal⟩
 
-def push (e : f.Surjective) : X.Flag → Y.Flag := e.cutMap.map
-
-@[legal] theorem legal_cutMap : Legal (@cutMap G _ C) := by unfold cutMap; legal
-@[legal] theorem legal_push : Legal (@push G _ C) := by unfold push; legal
+@[legal_def 3] def push (e : f.Surjective) : X.Flag → Y.Flag := e.cutMap.map
 
 variable (e : f.Surjective) (F G' : X.Flag) (H : Y.Flag)
 
@@ -54,9 +51,7 @@ end Surjective
 
 namespace Injective
 
-def cutMap (i : f.Injective) : CutMap Y X :=
+@[legal_def 3] def cutMap (i : f.Injective) : CutMap Y X :=
   ⟨f.preimage,fun _ _ => f.preimage_mono,i.ker,by simp,by legal⟩
-
-@[legal] theorem legal_cutMap : Legal (@cutMap G _ C) := by unfold cutMap; legal
 
 end Injective

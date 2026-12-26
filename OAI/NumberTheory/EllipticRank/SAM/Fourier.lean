@@ -20,10 +20,8 @@ namespace Beat
 variable (u : Beat c X)
 
 /-- Time into frequency. -/
-def pulse (t : c.Time) : X ⟶ₕ Stage X c.N :=
+@[legal_def 6] def pulse (t : c.Time) : X ⟶ₕ Stage X c.N :=
   Hom.pi fun z => u.w (zval z * zval t)
-
-@[legal] theorem legal_pulse : Legal u.pulse := by unfold pulse; legal
 
 theorem read_pulse (z t : c.Time) :
     (Hom.eval _ z).comp (u.pulse t) = u.w (zval z * zval t) :=
@@ -35,10 +33,8 @@ theorem fourier_single (t : c.Time) :
     u.fourier.comp (Hom.single _ t) = u.pulse t :=
   copi_comp_single ..
 
-def pick (t : c.Time) : Stage X c.N ⟶ₕ X :=
+@[legal_def 6] def pick (t : c.Time) : Stage X c.N ⟶ₕ X :=
   Hom.copi fun z => u.w (-(zval z * zval t))
-
-@[legal] theorem legal_pick : Legal u.pick := by unfold pick; legal
 
 theorem pick_pulse (t v : c.Time) :
     (u.pick t).comp (u.pulse v) =
@@ -107,10 +103,8 @@ abbrev Lane := HFin c.T
 def fin (n t : ℕˢ) (h : 0 < n) : HFin n :=
   ★((⟨t%n, Nat.mod_lt _ h⟩ : Fin n))
 
-def encode (t : ℕˢ) : c.Time :=
+@[legal_def 2] def encode (t : ℕˢ) : c.Time :=
   fin c.N t (by xrtrop +cash)
-
-@[legal] theorem legal_encode : Legal c.encode := by unfold encode; legal
 
 theorem val_encode {t} (h : t < c.N) : hval (c.encode t) = t := by
   unfold encode
@@ -128,21 +122,16 @@ namespace Convolution
 variable {I : NSA.Obj.{0}} [G.Small I]
 variable (c : Clock G) (d : I → ℕˢ) (f : I → (X ⟶ₕ Z))
 
-def ray (t : c.Lane) : X ⟶ₕ Stage Z c.N :=
+@[legal_def 8] def ray (t : c.Lane) : X ⟶ₕ Stage Z c.N :=
   ∑ₕ i, (Hom.single _ (c.encode (hval t + d i))).comp (f i)
 
 /-- Time convolution, taps `f i` at delays `d i`. -/
 def conv : Stage X c.T ⟶ₕ Stage Z c.N :=
   Hom.copi (ray c d f)
 
-@[legal] theorem legal_ray : Legal (ray (X:=X) (Z:=Z) (I:=I) c) := by unfold ray; legal
-
 /-- Frequency response. -/
-def tuned (v : Beat c Z) (d : I → ℕˢ) (f : I → (X ⟶ₕ Z)) (z : c.Time) : X ⟶ₕ Z :=
+@[legal_def 9] def tuned (v : Beat c Z) (d : I → ℕˢ) (f : I → (X ⟶ₕ Z)) (z : c.Time) : X ⟶ₕ Z :=
   ∑ₕ i, (v.w (zval z * d i)).comp (f i)
-
-@[legal] theorem legal_tuned (v : Beat c Z) :
-    Legal (tuned (X:=X) (I:=I) c v) := by unfold tuned; legal
 
 structure Good (u : Beat c X) (v : Beat c Z) : Prop where
   bound (i) : d i ≤ c.M^2

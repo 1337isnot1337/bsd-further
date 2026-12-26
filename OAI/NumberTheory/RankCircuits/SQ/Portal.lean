@@ -95,17 +95,13 @@ theorem Hit.low_le {k : Setup z} {s i} (h : k.Hit s i) : k.low s i ≤ s := by
 section
 
 
-def node (s : Slot) (i : k.Rix) := z.Lens (k.low s i) k.B (k.prime i)
+@[legal_def 2] def node (s : Slot) (i : k.Rix) := z.Lens (k.low s i) k.B (k.prime i)
 
-@[legal] theorem legal_node : Legal k.node := by unfold node; legal
-
-def lo (s : Slot) (i : k.Rix) : z.Y s (k.prime i) .canon ⟶ₕ k.node s i :=
+@[legal_def 2] def lo (s : Slot) (i : k.Rix) : z.Y s (k.prime i) .canon ⟶ₕ k.node s i :=
   z.loOn (k.low s i) k.B s (k.prime i)
-def hi (s : Slot) (i : k.Rix) : z.Y k.B (k.prime i) .canon ⟶ₕ k.node s i :=
+@[legal_def 2] def hi (s : Slot) (i : k.Rix) : z.Y k.B (k.prime i) .canon ⟶ₕ k.node s i :=
   z.hi (k.low s i) k.B (k.prime i)
 
-@[legal] theorem legal_lo : Legal k.lo := by unfold lo; legal
-@[legal] theorem legal_hi : Legal k.hi := by unfold hi; legal
 
 
 theorem node_dim (s : Slot) (i : k.Rix) :
@@ -118,14 +114,12 @@ theorem mod_node_dim (s : Slot) (i : k.Rix) : z.u.Mod (k.node s i).dim := by
   change z.u.Mod (z.G.res ((k.low s i).t * ν * (k.prime i).log))
   rtrop only [show k.R.Mod ν from k.mod_B_nu]
 
-def port (s : Slot) : k.corr.Port z.H where
+@[legal_def 2] def port (s : Slot) : k.corr.Port z.H where
   atPrime := k.node s
   legal₀ := by legal
   mod_at i := by
     change z.r.Mod _
     xrtrop only [k.mod_node_dim s i]
-
-@[legal] theorem legal_port : Legal k.port := by unfold port; legal
 
 variable {s : Slot}
 

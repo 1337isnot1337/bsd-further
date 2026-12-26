@@ -67,20 +67,18 @@ variable (A : Page q)
 /-- Tooth functions. -/
 def peg (T : Vec q) := tooth (plinth q) q A.n T
 
-variable [FiberAPI]
-
 lemma peg_mem (T) : A.peg T ∈ A.F :=
   let d := mul_dvd_mul A.step (dvd_refl (q.val ^ A.n))
   A.mem_F.mpr (fiber_mono d le_rfl <|
-    Passive.tooth_mem (pedestal q) (tame_plinth q) A.n (A.roots.of_dvd d) T)
+    FieldChart.teeth_mem (pedestal q) (tame_plinth q) A.n (A.roots.of_dvd d) T)
 
 lemma peg_zero : A.peg 0 = 0 :=
-  Passive.tooth_zero (pedestal q) (tame_plinth q) _
+  FieldChart.teeth_zero _
 
 lemma peg_act {a : CX} {k} (e : a.ga = ig k)
     (h : k ∈ (Level.full (plinth q)).ka) (T) :
     a • A.peg T = A.peg (act (k q) T) :=
-  FiberAPI.tooth_action (pedestal q) (tame_plinth q) _ _ e h
+  FieldChart.teeth_action (pedestal q) (tame_plinth q) _ _ e h
 
 lemma peg_deck {a} (d : a ∈ deck (plinth q)) (T) :
     a • A.peg T = A.peg (act (wind a q) T) :=
@@ -93,8 +91,8 @@ lemma peg_spin (g : Reel q) (T) :
 lemma peg_diff_w (g : Reel q) (S T) :
     (whirl g).w (A.peg S - A.peg T) =
       v q (dew q A.n (act g.1⁻¹ (S - T))) := by
-  have e := FiberAPI.tooth_gauss (pedestal q) (reduces q)
-    (tame_plinth q) A.n S T (a := helm g⁻¹)
+  have e := FieldChart.teeth_action_gauss (pedestal q) (tame_plinth q)
+    (reduces q) A.n S T (a := helm g⁻¹)
     ((Deck.ig_wind (helm_mem g⁻¹)).symm)
   rw [wind_helm,KA.single_self] at e
   rw [whirl_w,glow_eq]
@@ -128,7 +126,7 @@ lemma peg_place {T} (ne : A.peg T ≠ 0) (r : Seat q)
     (c : ¬ Cusp r.w) : r.w (A.peg T) = 1 := by
   have d := (A.peg_null _).not.mp ne
   rw [← sub_zero (A.peg T),← peg_zero A]
-  exact Passive.tooth_unit (pedestal q) (tame_plinth q) A.n T 0
+  exact FieldChart.teeth_unit (pedestal q) (tame_plinth q) A.n T 0
     (by rwa [sub_zero]) r.place c
 
 lemma peg_diff_place (S T) (r : Seat q)
@@ -138,7 +136,7 @@ lemma peg_diff_place (S T) (r : Seat q)
       rw [← (whirl (1 : Reel q)).w.eq_zero,peg_diff_w,← peg_w,e,map_zero]
     rw [e,z]
   rw [A.peg_place e r c]
-  exact Passive.tooth_unit (pedestal q) (tame_plinth q) _ _ _
+  exact FieldChart.teeth_unit (pedestal q) (tame_plinth q) _ _ _
     ((A.peg_null _).not.mp e) r.place c
 
 namespace Point

@@ -65,8 +65,7 @@ namespace Plates
 variable (z : Plates true) [Rooted z]
 
 /-- Global branch action on double-bar slot (use for canonical flight). -/
-def branch₂ (s p A) := z.air.fly₂ s p (z.atPrime p A)
-@[legal] theorem legal_branch₂ : Legal z.branch₂ := by unfold branch₂; legal
+@[legal_def 2] def branch₂ (s p A) := z.air.fly₂ s p (z.atPrime p A)
 
 end Plates
 

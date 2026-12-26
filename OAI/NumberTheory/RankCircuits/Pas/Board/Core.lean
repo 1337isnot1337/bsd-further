@@ -66,20 +66,16 @@ namespace Board
 variable (b : Board S X) (d : Dial S X) (a : ℤˢ)
   {m : ℕˢ} (x : HP S (HFin m)) (z : S ⟶ᵢ fixed ℤ)
 
-def shift : X.Aut :=
+@[legal_def 3] def shift : X.Aut :=
   b.mount (hpShift x z) (hpShift x (-z))
 
 /-- Polynomial part of synthesis. -/
-def turn : X.Aut :=
+@[legal_def 3] def turn : X.Aut :=
   (d (a • hpNode x))⁻¹ * b.shift x (-z) * d (a • hpNode x)
 
 /-- Synthetic motion by `a*z` using a chunk of stride `a` on port `x`. -/
-def synth : X.Aut :=
+@[legal_def 3] def synth : X.Aut :=
   d (a • z) * b.turn d a x z
-
-@[legal] theorem legal_shift : Legal (@shift G _ C) := by unfold shift; legal
-@[legal] theorem legal_turn : Legal (@turn G _ C) := by unfold turn; legal
-@[legal] theorem legal_synth : Legal (@synth G _ C) := by unfold synth; legal
 
 /-- Interface for a working range of spectator matrices. -/
 structure Covers [HIdx S] (ok : zMat S → Prop) : Prop where

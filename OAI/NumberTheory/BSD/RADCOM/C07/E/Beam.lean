@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 public import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Arrows
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Local phase beams
@@ -188,8 +189,6 @@ lemma congr_ray (q : Fit p.val M D B d n) (hU : MeasurableSet U) :
     simpa [back, ← Set.preimage_comp, Function.comp_def] using this
 
 
-variable [KernelTheory]
-
 /-- Leak of a masked slot cut to a ray kernel is leak of its ray
 image to the destination piece. -/
 lemma gap_ray (q : Fit p.val M D B d n) (hU : MeasurableSet U)
@@ -245,8 +244,6 @@ lemma eva_le (d B X) :
 lemma local_eva (hd : 0 ≤ d) (B X) :
     ω.len.Local ((F.eva p w d B).map X) :=
   (F.localLS w ω hd B).of_le (h.eva_le ..)
-
-variable [KernelTheory]
 
 omit [EvalTheory] in
 lemma specKer_le (hd : 0 ≤ d) (P : Profile G) :

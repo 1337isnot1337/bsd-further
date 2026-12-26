@@ -3,15 +3,16 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Input
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.ST.SepTheory
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Savings
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Three
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Collision savings bounded by degree loss
@@ -52,7 +53,7 @@ lemma overlap_pair (I : Band) (x : Z G) {A : Box}
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable [EvalTheory] [KernelTheory]
+variable [EvalTheory]
 variable
   {W : Coh} [W.Here]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
@@ -114,7 +115,7 @@ lemma integral_stain (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
     weight, div_one, div_one]
   rfl
 
-variable [SlotTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 lemma exists_savings_le (hq : Q ≤ A.profile) (hd : P ⊓ Q = 0)
     (hw : P.mass + Q.mass ≤ w)
@@ -210,8 +211,7 @@ lemma Seeded.bump (h : F.Seeded R) {U : Set (Z G)} (hU : U ∈ 𝓝 (1 : Z G)) :
     exact zero_lt_one
 
 /-- The collision law of a ready phase. -/
-public theorem Ready.collision [W.TorComplete]
-    [KernelTheory] [PrSlotTheory] [SlotTheory] (h : F.Ready R) :
+public theorem Ready.collision [W.TorComplete] (h : F.Ready R) :
     CollisionLaw R F.h (fun B => F.charge B 0) where
   ae {P Q} heq {w} _ := by
     have e : F.intensity.δ P Q = 0 := by

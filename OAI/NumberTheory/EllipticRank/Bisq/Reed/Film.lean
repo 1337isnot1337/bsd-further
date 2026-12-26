@@ -53,16 +53,12 @@ abbrev InkFilm (E) := Film E (Ramp.Ink E)
 
 variable (x : CoatFilm z.E)
 
-def field (r : StageRow) (j : Pipe) : Pile z :=
+@[legal_def 6] def field (r : StageRow) (j : Pipe) : Pile z :=
   ⟨fun a => p.bud (x a) r j, by legal⟩
-
-@[legal] theorem legal_field : Legal p.field := by unfold field; legal
 
 theorem grain (r j a) : ((p.field x r j).grain a).val = p.blob (x a) r j := rfl
 
-def cell (r j) := (p.field x r j).plant
-
-@[legal] theorem legal_cell : Legal p.cell := by unfold cell; legal
+@[legal_def 6] def cell (r j) := (p.field x r j).plant
 
 theorem start (r j) (b : count r = 0) : p.cell x r j = 0 :=
   (p.field x r j).blank fun a => Subtype.ext ((p.band (x a) r j).blank b)

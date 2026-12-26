@@ -12,11 +12,9 @@ variable {plain : Bool} (z : Plates plain)
 variable (s : Slot) (p : HPrime) {I : NSA.Obj.{0}}
 
 /-- Incidence maps -/
-def rayCanon (t : Slot) (A : z.localMat p) :
+@[legal_def 2] def rayCanon (t : Slot) (A : z.localMat p) :
     z.Y s p .canon ⟶ₕ z.Y t p .canon :=
   (z.resY s t p .canon).comp (z.fly s p .canon .canon A)
-
-@[legal] theorem legal_rayCanon : Legal z.rayCanon := by unfold rayCanon; legal
 
 variable [z.G.Small I]
 

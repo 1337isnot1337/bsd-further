@@ -15,8 +15,7 @@ open NSA Growth HX HX.Obj Tally
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
-def waste (U W : V.Sub) := U.leak W / V.dim
-@[legal] theorem legal_waste : Legal (@waste G _ C V) := by unfold waste; legal
+@[legal_def 4] def waste (U W : V.Sub) := U.leak W / V.dim
 
 namespace Kite
 
@@ -47,8 +46,7 @@ variable (r : Roll k V)
 
 instance : HFinite r.I := G.small_hFinite _
 
-def put (g : k.I → V.Aut) (i) := (g (r.addr i)).image (r.cut i)
-@[legal] theorem legal_put : Legal r.put := by unfold put; legal
+@[legal_def 6] def put (g : k.I → V.Aut) (i) := (g (r.addr i)).image (r.cut i)
 
 
 /-- Samples the negative flag configuration F, gates g. -/
@@ -98,9 +96,8 @@ theorem d_size : 0 < r.d ∧ r.d ≺ₐ[r.b] 1 ∧ r.T ≺ₐ[r.b] r.p * r.d := 
   trop [(r.T/r.p).sqrt_props]
 attribute [local trop_trigger d] d_size
 
-def cost (i) (U) :=
+@[legal_def 6] def cost (i) (U) :=
   r.H.rate ((r.g i).image U) + r.d * r.L.rate ((r.g i).image U)
-@[legal] theorem legal_cost : Legal r.cost := by unfold cost; legal
 
 theorem cost_nn (i U) : 0 ≤ r.cost i U :=
   add_nonneg (r.H.nn _) (mul_nonneg r.d_size.1.le (r.L.nn _))
@@ -204,8 +201,7 @@ attribute [legal] legalY
 
 variable {r} (p : r.Pan)
 
-def row (i j) := (p.Y i).cut (p.s.right j)
-@[legal] theorem legal_row : Legal p.row := by unfold row; legal
+@[legal_def 7] def row (i j) := (p.Y i).cut (p.s.right j)
 
 /-- Cell sum of a levy. -/
 theorem cell_sum (i) (f : V.Sub → G.R) (e : f ⊤ = 0) (lf : Legal f := by legal) :

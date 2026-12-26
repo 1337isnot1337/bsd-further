@@ -40,10 +40,8 @@ theorem Across.tight {a b c x y} (h : Across a b c x y)
 namespace Voice
 variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (v : Voice E V)
 
-def spread (e : Template) (i : ℕˢ) (t : ℝˢ) (j r : ℕˢ) :=
+@[legal_def 5] def spread (e : Template) (i : ℕˢ) (t : ℝˢ) (j r : ℕˢ) :=
   (v.guess e (len i) j t).d (v.guess e (len i) r t)
-
-@[legal] theorem legal_spread : Legal v.spread := by unfold spread; legal
 
 @[trop_trigger spread, cash_rule rhs] theorem spread_nonneg (e i t j r) :
     0 ≤ v.spread e i t j r := Pt.d_nonneg ..

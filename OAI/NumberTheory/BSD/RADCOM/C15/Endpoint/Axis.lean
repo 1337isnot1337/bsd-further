@@ -85,8 +85,6 @@ lemma split {R : LR KB} {P : E.X KB R} (hm : s ∈ (H E (4*k)).sects) (h : P.z ^
 /-! ## Estimates -/
 
 section
-variable [Arithmetic]
-
 lemma nice_coord (d : Coord) :
     (d.deg • E.theta KB).Nice
       ((normScale E : KB) ^ d.deg • d.num E KB) (pencilCost E) := by
@@ -222,7 +220,7 @@ def shrink (t : LitMult E) : LitMult E := fun D => (p E).comap (take E (d a D) (
 
 /-! ## The patch -/
 
-lemma fixed [Arithmetic] :
+lemma fixed :
     ∃ C, ∀ t : LitMult E, LitMult.Good (dbl (center a)) t 0 →
       LitMult.Good (center a) (shrink E a t) C := by
   obtain ⟨c,h⟩ := take_le E
@@ -252,7 +250,7 @@ lemma pencil (T : Tower) [T.Laws] :
   rw [two_nsmul, smul_add] at h
   exact ⟨fun b => bif b then (T.sz 0 ^ 2)^depth a else T.sx 0 ^ depth a, h⟩
 
-public theorem exists_patch [Arithmetic] [Tower.BaseMultAPI]
+public theorem exists_patch
     (T : Tower) [T.Laws] [T.Levels] [T.Bridge] (a : ℕ) :
     ∃ C, Nonempty (Patch T (center a) (Tube T.E a) C) := by
   obtain ⟨φ, pen⟩ := pencil a T

@@ -39,8 +39,6 @@ lemma Fits.twice {d e : HMat ℕ} (h : b.Fits Q d) (k : b.Fits Q e) :
     b.Fits (Q-d) (e-d) :=
   (show b.Fits Q (d+(e-d)) by simpa).rest h
 
-variable [Arithmetic]
-
 lemma Row.good (hv : b.Row v) {E : Curve} (P : E.dyadic) (hr : 0 ≤ r) :
     Good (r • v.sq) (wall E .E v P.val r) (r * wallCost E) :=
   good_wall _ hv.integral (E.dyadic_le_tors P.property) hr
@@ -51,7 +49,7 @@ lemma Row.adm (hv : b.Row v) {E : Curve} (P : E.dyadic) (hr : 0 ≤ r) :
 
 end Frame
 
-variable [Arithmetic] {T : Tower} {W : Coh} (M : Mix T W a)
+variable {T : Tower} {W : Coh} (M : Mix T W a)
 
 section
 variable [W.Here] [M.Action] (P : T.E.dyadic)

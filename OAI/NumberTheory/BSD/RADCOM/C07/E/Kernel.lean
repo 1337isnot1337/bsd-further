@@ -106,12 +106,6 @@ structure CostLaw : Prop where
 structure KernelLaw : Prop extends F.SlotLaw, F.TapeLaw, F.RegLaw, F.CostLaw where
   loc {p} (hp : p ∈ S) {d} (hd : 0 ≤ d) : F.LocalLaw p d
 
-class KernelTheory : Prop where
-  law {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} (h : F.Valid) : F.KernelLaw
-
-lemma Valid.k [KernelTheory] {F : PhaseRF W S G} (h : F.Valid) : F.KernelLaw :=
-  KernelTheory.law h
-
 namespace KernelLaw
 
 variable {F} (h : F.KernelLaw) {P Q : Profile G} {B : Box} {w : ℝ}

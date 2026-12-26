@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Base
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Charge
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Tensor
@@ -52,7 +52,7 @@ structure Stage (T : Tower) (W : Coh) [W.Coords] (p : Nat.Primes) where
   hp : T.E.Good p
   e : Motor d ω Y
 
-variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
+variable [Coh.HWallsAPI]
     [Pen.Laws] [EvalFlatTheory] [Coh.HJetAPI]
     {s t : Finset ℕ} (P : Stage T W p)
 local notation "v" => W.place p

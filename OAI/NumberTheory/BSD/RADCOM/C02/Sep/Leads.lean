@@ -237,38 +237,15 @@ lemma gain_far (A : Type) [Fintype A] [Nonempty A] (t : ℝ) {J : ℝ} (hJ : 0 <
 
 end
 
-private abbrev bandLead (A : Type) [Fintype A] : Lead (band A A) where
-  c a := ⟨a.1, ()⟩
-  e a := a.2
-  col := by simp [band, repeatOn, outer, stack, ite_and]
-  cover := by
-    rintro ⟨c, ⟨⟩⟩ a i h
-    simp [band, repeatOn, outer, stack] at h
-    rcases h with ⟨rfl, rfl⟩
-    exact ⟨rfl, rfl⟩
-
-private abbrev permLead (l : Lead x) (p : A ≃ A) : Lead (x.perm p) where
-  c a := l.c (p.symm a)
-  e a := l.e (p.symm a)
-  col := by simp [perm, l.col]
-  cover := fun _ _ _ h => l.cover _ _ _ h
-
 open Filter Real
 
 lemma gain_band_swap :
     ∀ᶠ t : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R], log (Nat.card R) = t →
       0.22 * f.h * √t ≤ f.gain (band R R) ((band R R).perm (.prodComm ..)) := by
   filter_upwards [f.cross_lower] with t ht R _ _ h
-  rw [gain, w_band, sub_zero, w_tag_flip]
-  refine ht h (plant_in ..) (f.pair (permLead (bandLead R) _) (bandLead R))
-    (by rintro (_|_) _ <;> rfl) ?_
-  rintro (_|_) <;>
-    ext p a b <;>
-    simp [Routes.view, pair, plant_rel, dest]
-  · exact and_comm.trans (and_congr_right' (imp_congr_right fun _ =>
-      ⟨fun e => congrArg Sigma.fst (Sum.inl.inj e), by intro e; rw [e]⟩))
-  · exact fun _ => imp_congr_right fun _ =>
-      ⟨fun e => congrArg Sigma.fst (Sum.inr.inj e), by intro e; rw [e]⟩
+  rw [gain, w_band, sub_zero]
+  exact (ht R (by simpa only [Nat.card_eq_fintype_card] using h)).trans
+    (f.w_concat (full_band R R) _)
 
 lemma gain_big_swap
     (E R : Type) [Fintype E] [Nonempty E] [Fintype R] [Nonempty R]

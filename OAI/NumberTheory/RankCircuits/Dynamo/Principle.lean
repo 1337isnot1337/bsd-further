@@ -19,10 +19,8 @@ namespace Template
 variable {G : Scale} [Fact (topS ≤ G)]
 
 /-- Costs-to-go bounds, in any field from top up. -/
-def life (e : Template) (v : Site) : G.R :=
+@[legal_def 2] def life (e : Template) (v : Site) : G.R :=
   G.res' (max 0 (min (e.barrier v) netCap)) ((show topS.Mod _ by trop).mono Fact.out)
-
-@[legal] theorem legal_life : Legal (life (G := G)) := by unfold life; legal
 
 theorem life_bounds (e : Template) (v : Site) :
     0 ≤ (e.life v : G.R) ∧ e.life v ≤ G.res netCap := by

@@ -18,14 +18,10 @@ namespace Needle
 variable [z.Ukulele] [z.Paver] [z.PaverOK]
 variable (n : Needle z)
 
-def tune (v : Temp z.E) : Spot z :=
+@[legal_def 5] def tune (v : Temp z.E) : Spot z :=
   ⟨fun i => ⟨n.flake v i, fun t => PaverOK.pinned (n.clean v i t)⟩, by legal⟩
 
-@[legal] theorem legal_tune : Legal n.tune := by unfold tune; legal
-
-def air (v) := (n.tune v).play
-
-@[legal] theorem legal_air : Legal n.air := by unfold air; legal
+@[legal_def 5] def air (v) := (n.tune v).play
 
 theorem mute : n.air (silence z.E) = 0 :=
   Pile.blank _ fun _ => n.flake_silence _

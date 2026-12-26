@@ -34,16 +34,14 @@ def hi : E.Cut := ⟨fun w => (s.box w).hi,by legal⟩
 @[labEval] theorem lo_val (w) : s.lo w = (s.box w).lo := rfl
 @[labEval] theorem hi_val (w) : s.hi w = (s.box w).hi := rfl
 
-def up (a : s.lab.Cut) : E.Cut :=
+@[legal_def 5] def up (a : s.lab.Cut) : E.Cut :=
   ⟨fun w => (s.box w).up (a w), by legal⟩
 def down (x : E.Cut) : s.lab.Cut :=
   ⟨fun w => (s.box w).down (x w), by legal⟩
 /-- Induced flag by taking `down` of each cut. -/
-def see (X : E.Ray) : s.lab.Ray :=
+@[legal_def 5] def see (X : E.Ray) : s.lab.Ray :=
   ⟨fun w => (s.box w).see (X w), by legal⟩
 
-@[legal] theorem legal_up : Legal s.up := by unfold up; legal
-@[legal] theorem legal_see : Legal s.see := by unfold see; legal
 @[labEval] theorem up_val (a w) : s.up a w = (s.box w).up (a w) := rfl
 @[labEval] theorem down_val (a w) : s.down a w = (s.box w).down (a w) := rfl
 @[labEval] theorem see_val (X w) : s.see X w = (s.box w).see (X w) := rfl

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import OAI.NumberTheory.EllipticRank.Housing.MCash
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Budget.Minimum
 
 /-!
@@ -18,6 +19,25 @@ namespace OAI.NumberTheory.ShaFiniteness.Thermal.Frame
 open MeasureTheory
 open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
+
+/-- Ultrafilter uniformization from the convergent-parameter criterion. -/
+private lemma ultra_uniform {B X : Type*} [TopologicalSpace X] {u : Ultrafilter B}
+    {s : Set X} (hs : IsCompact s) {P : B → X → Prop}
+    (h : ∀ x ∈ s, ∀ f : B → X, (∀ b, f b ∈ s) → Tendsto f u (𝓝 x) →
+      ∀ᶠ b in (u : Filter B), P b (f b)) :
+    ∀ᶠ b in (u : Filter B), ∀ x ∈ s, P b x := by
+  rcases s.eq_empty_or_nonempty with h' | ⟨x₀, h₀⟩
+  · simp [h']
+  have pick (b) : ∃ x ∈ s, P b x → ∀ y ∈ s, P b y := by
+    by_cases g : ∀ y ∈ s, P b y
+    · exact ⟨_, h₀, fun _ => g⟩
+    · push Not at g
+      obtain ⟨y, hy, hn⟩ := g
+      exact ⟨y, hy, fun h => False.elim (hn h)⟩
+  choose f hf e using pick
+  obtain ⟨x, hx, ht⟩ := hs.ultrafilter_le_nhds (u.map f)
+    (le_principal_iff.mpr (show ∀ᶠ b in (u : Filter B), f b ∈ s from .of_forall hf))
+  exact (h x hx f hf ht).mono e
 
 universe u
 variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
@@ -87,17 +107,9 @@ lemma bill_small (k : Scales p) : r.bill n (scale k) ≤ 1 / p.P^850 := by
     ((mul_le_mul_of_nonneg_left h (N_pos _).le).trans ?_)
   simp only [N, Scales, Fintype.card_fin, Nat.cast_add, Nat.cast_one]
   -- `steps + 1 ≤ 2 * P ^ 110`, `K ≥ 1 / θ = P ^ 80` and `δ = 1 / P ^ 1000`.
-  have hP := p.P_pos
   have hK : p.P ^ 80 ≤ K p := by
     have := one_div_pos.mpr (ρ_pos p)
     unfold K θ; rw [one_div_one_div]; linarith
-  calc ((steps p : ℝ) + 1) * (5 * δ p / K p)
-      ≤ 2 * p.P ^ 110 * (5 * δ p / p.P ^ 80) :=
-        mul_le_mul (steps_le p) (div_le_div_of_nonneg_left (by have := δ_pos p; positivity)
-          (pow_pos hP 80) hK) (div_pos (by have := δ_pos p; positivity) (K_pos p)).le
-          (by positivity)
-    _ = 10 / p.P ^ 970 := by
-        unfold δ; field_simp; ring
-    _ ≤ 1 / p.P ^ 850 := p.div_P_pow_le (by norm_num) (by norm_num)
+  mcash only [thermal_size p, steps_le p, hK] unfold [δ]
 
 end OAI.NumberTheory.ShaFiniteness.Thermal.Frame

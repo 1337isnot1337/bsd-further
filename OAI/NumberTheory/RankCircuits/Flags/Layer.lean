@@ -15,11 +15,9 @@ namespace NSA.Piece
 variable {G : Scale}
 
 /-- Rectangular pulse on (a,b]. -/
-def pulse (a b : ℝˢ) (ma : G.Mod a) (mb : G.Mod b) (y : G.R) :=
+@[legal_def 1] def pulse (a b : ℝˢ) (ma : G.Mod a) (mb : G.Mod b) (y : G.R) :=
   make (fun t => if a < t ∧ t ≤ b then y else 0) (by legal) a b ma mb
     (fun _ h => ite_eq_right h)
-
-@[legal] theorem legal_pulse : Legal (@pulse G) := by unfold pulse; legal
 
 @[layer_val] theorem pulse_val (a b ma mb) (y : G.R) (t) :
     pulse a b ma mb y t = if a < t ∧ t ≤ b then y else 0 := rfl
@@ -192,10 +190,8 @@ namespace OAI.NumberTheory.RankCircuits.NSA.Piece
 variable {G : Scale}
 
 /-- Signed interval from 0 to b. -/
-def stair (b : ℝˢ) (mb : G.Mod b) (y : G.R) :=
+@[legal_def 1] def stair (b : ℝˢ) (mb : G.Mod b) (y : G.R) :=
   pulse 0 b G.mod_zero mb y - pulse b 0 mb G.mod_zero y
-
-@[legal] theorem legal_stair : Legal (@stair G) := by unfold stair; legal
 
 @[layer_val]
 theorem stair_val (b mb) (y : G.R) (t) :

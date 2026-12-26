@@ -16,7 +16,6 @@ open Sheet OAI.NumberTheory.HeckeWeil.AR LitMult Filter Topology
 
 variable {a : ℕ} {b : Frame a} {Q : HMat ℕ} {v : QRow ℕ}
 variable
-  [Arithmetic]
   {T : Tower} {W : Coh} (M : Mix T W a) [W.Zonal] [M.Action] [M.Transfer] [M.Energy]
   (P : T.E.dyadic)
   {r : ℝ}
@@ -28,7 +27,6 @@ lemma len_packet' (hq : b.OK Q) (hv : b.Row v) :
   · rw [max_eq_left h]
   · rw [max_eq_right h, M.packet_nonpos P hv hq h, M.packet_nonpos P hv hq le_rfl]
 
-omit [Arithmetic] in
 private lemma continuous_anti {C : Sheet} [C.Length]
     {f : ℝ → C.Cut} (ha : Antitone f) (hc : Continuous (fun t => len (f t))) :
     Continuous f := by

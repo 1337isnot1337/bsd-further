@@ -52,7 +52,7 @@ lemma wickLead_res {x} (h : far x = 1) : far (x - constX (wickLead x)) < 1 := by
   rw [this]
   exact far_sub_coeff h.le
 
-lemma Light.wick_le [Weighted] {x} (hx : Light x)
+lemma Light.wick_le {x} (hx : Light x)
     {v : AbsoluteValue ℂ ℝ} (hv : IsNonarchimedean v) :
     v (wickLead x) ≤ gaussV v x := by
   rw [wickLead_eq]
@@ -92,8 +92,6 @@ lemma rotate (hx : Bright x) (γ : SG) : Bright (sgAct γ x) where
   light := hx.light.rat _
   ne := (map_ne_zero _).mpr hx.ne
   back := by rw [← map_inv₀]; exact hx.back.rat _
-
-variable [Weighted]
 
 lemma inside (hx : Bright x) {w} (hw : XPlace w) (hc : ¬ Cusp w) : w x = 1 :=
   hx.light.inside_unit hx.back hx.ne hw hc
@@ -139,7 +137,7 @@ lemma Reads.head {x s} (hr : Reads N x s) {f} (hf : HasExpansion N f s)
   change (qxp x).leadingCoeff = _
   rw [hr, widen_lead, leadingCoeff_eq, ho, e]
 
-variable [Weighted] {P Q R S T : Col N}
+variable {P Q R S T : Col N}
 
 lemma bright_ratio (h : Apart P Q) (d : Apart R S) : Bright (ratio P Q R S) :=
   .of_shape (works (weak_ratio h.left h.right d)) (fun τ =>
@@ -178,7 +176,7 @@ lemma sub_ratio (hP : P ≠ 0) (hQ : Q ≠ 0) (hT : T ≠ 0) (d : Apart R S) :
   rw [← (works (weak_ratio hP hT d)).shape_sub (works (weak_ratio hQ hT d)),
     div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, sub_sub_sub_cancel_right]
 
-omit [Weighted] [NeZero N] in
+omit [NeZero N] in
 lemma ratio_self (P R S : Col N) : ratio P P R S = 0 := by
   rw [ratio, sub_self, div_eq_mul_inv, zero_mul, shape_zero]
 

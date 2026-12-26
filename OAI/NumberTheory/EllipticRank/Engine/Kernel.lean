@@ -15,10 +15,8 @@ namespace Motor
 variable (H)
 
 /-- Kernel ticket, by eye at negative offset (or zero). -/
-def kernel (E : H.Ticket A) (d : Tick G) : H.Ticket A :=
+@[legal_def 5] def kernel (E : H.Ticket A) (d : Tick G) : H.Ticket A :=
   E.plus (Budget.see_ok (H.sense_eye A) d.neg_mod E.good)
-
-@[legal] theorem legal_kernel : Legal (@kernel _ _ _ _ H) := by unfold kernel; legal
 
 end Motor
 

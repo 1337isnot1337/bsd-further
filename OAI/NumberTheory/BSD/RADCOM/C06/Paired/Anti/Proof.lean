@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
@@ -92,8 +92,8 @@ end Ready
 end
 
 variable
-  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI]
-  [WallDetTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI]
+  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [HWallsAPI] [HJetAPI]
+  [WallDetTheory]
   [VMark.PECTheory] [VMark.JointTheory]
 
 namespace Ready
@@ -157,8 +157,8 @@ lemma Duel.lower_bound (d : L.Duel U K)
 end Leg
 
 public theorem proveAntiTheory
-    [EvalTheory] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory] [LitMult.Arithmetic]
-    [Tower.BaseMultAPI] [VMark.PECTheory] [VMark.JointTheory]
+    [EvalTheory] [Pen.Steps] [HWallsAPI] [HJetAPI] [WallDetTheory]
+    [VMark.PECTheory] [VMark.JointTheory]
     : AntiTheory := by
   constructor
   intro T _ _ _ W P _ _ _ _ _ _ _ v p K k k' q σ A sess g g' dub good inert sound sound' fit

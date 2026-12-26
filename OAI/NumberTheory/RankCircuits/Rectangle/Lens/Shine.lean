@@ -66,10 +66,8 @@ lemma Hinge.duet {z : Boat} {M N : z.localMat p} (h : z.Hinge s t p k)
   exact ⟨r,x,y,g⟩
 
 /-- Lens action (`beam`). -/
-def shine (s t : Slot) (p : HPrime) (M N : z.localMat p) :=
+@[legal_def 3] def shine (s t : Slot) (p : HPrime) (M N : z.localMat p) :=
   z.refract s t s t p (z.duet s t M N)
-
-@[legal] theorem legal_shine : Legal z.shine := by unfold shine; legal
 
 namespace Hinge
 variable {z}

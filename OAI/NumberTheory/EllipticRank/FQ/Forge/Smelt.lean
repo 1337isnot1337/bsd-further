@@ -79,10 +79,8 @@ theorem line_ok (h : x.Sings r) (ht : z.Valid t) : (stock z).Ok (x.line t) := by
   · standardize with ht; exact ht
 
 /-- Batch plan with command claim imposed. -/
-def smelt (h : x.Sings r) (t : z.Cmd r) (ht : z.Valid t) : Plan a :=
+@[legal_def 1] def smelt (h : x.Sings r) (t : z.Cmd r) (ht : z.Valid t) : Plan a :=
   x.glazed h (x.line_ok h ht)
-
-@[legal] theorem legal_smelt : Legal (@smelt z) := by unfold smelt; legal
 
 @[internal] def charm (t : z.Cmd r) (i : z.loc) : Scene (hot z i) a :=
   ★(Kiln.glass x (some i) (Kiln.melted r t i 0))

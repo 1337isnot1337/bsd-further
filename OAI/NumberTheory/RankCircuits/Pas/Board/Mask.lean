@@ -71,13 +71,11 @@ lemma zRot_mul_inv (σ : HPerm S) : zRot σ * zRot σ⁻¹ = 1 := by
 
 namespace Board
 
-def mask (b : Board S X) (c : Swatch S) : X.End :=
+@[legal_def 3] def mask (b : Board S X) (c : Swatch S) : X.End :=
   b.seat (zMask c)
 
 def rot (b : Board S X) (σ : HPerm S) : X.Aut :=
   b.mount (zRot σ) (zRot σ⁻¹)
-
-@[legal] theorem legal_mask : Legal (@mask G _ C) := by unfold mask; legal
 
 namespace Covers
 
@@ -156,13 +154,11 @@ end Covers
 
 
 /-- Focus the operator board on a port. -/
-def focus (b : Board S X) (x : HP S A) : Board A X where
+@[legal_def 3] def focus (b : Board S X) (x : HP S A) : Board A X where
   seat P := b.seat (hpInf x P)
   mount P Q := b.mount (hpInf x P) (hpInf x Q)
   seat_legal := by legal
   mount_legal := by legal
-
-@[legal] theorem legal_focus : Legal (@focus G _ C) := by unfold focus; legal
 
 omit [HIdx S] in
 lemma focus_seat (b : Board S X) (x : HP S A) (P : zMat A) :

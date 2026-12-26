@@ -77,7 +77,7 @@ mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Core OAI.NumberThe
 mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Laws OAI.NumberTheory.BSD.RADCOM.PacketRF.laws_iff
 mk_iff_of_inductive_prop OAI.NumberTheory.BSD.RADCOM.PacketRF.Basic OAI.NumberTheory.BSD.RADCOM.PacketRF.basic_iff
 
-variable [RFTransport] {W U : Coh} {P : GoodSet} {E : Curve}
+variable {W U : Coh} {P : GoodSet} {E : Curve}
     {s : Finset ℕ} {A : HMat ℕ} {v : QRow ℕ} {c : ℝ}
 
 section Raw

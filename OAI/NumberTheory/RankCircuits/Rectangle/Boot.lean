@@ -59,15 +59,11 @@ abbrev C : HX z.G z.sigX := z.Q.C
 abbrev H : HX z.G z.sigX := z.Q.H
 
 /-- Cold weight. -/
-abbrev height {A} (U : z.C.Zone A) : z.G.R := z.Q.ht U
+@[legal_def 1] abbrev height {A} (U : z.C.Zone A) : z.G.R := z.Q.ht U
 
 /-- Double-bar reduction -/
-abbrev red₂ (p : HPrime) {A} (U : z.C.Zone A) : z.H.Zone A :=
+@[legal_def 1] abbrev red₂ (p : HPrime) {A} (U : z.C.Zone A) : z.H.Zone A :=
   z.Q.red p U
-
-@[legal] theorem legal_height : Legal (@height z) := by unfold height; legal
-
-@[legal] theorem legal_red₂ : Legal (@red₂ z) := by unfold red₂; legal
 
 end Chassis
 end OAI.NumberTheory.RankCircuits.Square

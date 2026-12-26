@@ -23,11 +23,9 @@ namespace Sheet
 variable {q} (x : q.Sheet)
 
 /-- Instantaneous bill and cash balance. -/
+@[legal_def 4]
 def bill (t) := q.speeds.bill (x.play t) (x.play (t+q.dt)) (x.high t) (x.low t) (q.tilt t)
-def balance (t) := q.game.net (q.ε*q.speeds.spread) (x.play t) (q.tilt t)
-
-@[legal] theorem legal_bill : Legal (bill (q := q)) := by unfold bill; legal
-@[legal] theorem legal_balance : Legal (balance (q := q)) := by unfold balance; legal
+@[legal_def 4] def balance (t) := q.game.net (q.ε * q.speeds.spread) (x.play t) (q.tilt t)
 
 def Best (t) := q.game.Win (x.play t) (q.tilt t)
 

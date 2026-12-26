@@ -29,9 +29,7 @@ theorem cost_image (g : a.port.total ⟶ₕ b.port.total) (U : X.Sub) (V : Y.Sub
   unfold cost
   rtrop only [k, b.port.tiny_error]
 
-def peek (U : X.Sub) (s : q.samples) := a.port.peek a.raw (a.sensor s) U
-
-@[legal] theorem legal_peek : Legal (@peek G _ C _ H t W q) := by unfold peek; legal
+@[legal_def 8] def peek (U : X.Sub) (s : q.samples) := a.port.peek a.raw (a.sensor s) U
 
 theorem cost_map (g : a.port.Map b.port) (U : X.Sub) (V : Y.Sub)
     (h : ∀ s i, b.peek V s i ≤ (g i).image (a.peek U s i)) (hg : Legal g := by legal) :

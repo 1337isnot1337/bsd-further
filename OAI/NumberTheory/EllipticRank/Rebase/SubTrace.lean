@@ -19,15 +19,12 @@ variable {f : X ⟶ₕ Y} {f' : X' ⟶ₕ Y'}
 variable {S : X.Sub} {S' : X'.Sub}
 
 /-- Restrict relation. -/
-def Trace.on (r : Trace X X') (S : X.Sub) (S' : X'.Sub) : Trace S.obj S'.obj :=
+@[legal_def 3] def Trace.on (r : Trace X X') (S : X.Sub) (S' : X'.Sub) : Trace S.obj S'.obj :=
   (S.inc.prod S'.inc).preimage r
 
 /-- Push relation forward. -/
-def Trace.off (r : Trace X X') (f : X ⟶ₕ Y) (f' : X' ⟶ₕ Y') : Trace Y Y' :=
+@[legal_def 3] def Trace.off (r : Trace X X') (f : X ⟶ₕ Y) (f' : X' ⟶ₕ Y') : Trace Y Y' :=
   (f.prod f').image r
-
-@[legal] theorem Trace.legal_on : Legal (@Trace.on G κ C) := by unfold on; legal
-@[legal] theorem Trace.legal_off : Legal (@Trace.off G κ C) := by unfold off; legal
 
 theorem on_match {x : S.obj.El o} {x' : S'.obj.El o} :
     Match (r.on S S') x x' ↔ Match r (S.inc x) (S'.inc x') := by

@@ -33,10 +33,8 @@ namespace Plates
 variable (z : Plates true) [Rooted z]
 
 /-- Action of local matrix after paying separation. -/
-def cleared (s p) (a : z.localMat p) :=
+@[legal_def 2] def cleared (s p) (a : z.localMat p) :=
   z.air.fly₂ s p (z.vertical p (z.powMat p (z.sepBill s p)) * a)
-
-@[legal] theorem legal_cleared : Legal z.cleared := by unfold cleared; legal
 
 variable {s p} (hs : z.Live s) (hp : z.Has p)
 include hs hp

@@ -23,10 +23,8 @@ open HX.Obj
 variable {h : Scale} (V : (C.views g).Obj) (e : g ≤ h ∧ h ≤ G)
 
 /-- Refine to an intermediate scale, same unit. -/
-abbrev refine : C.View h :=
+@[legal_def 5] abbrev refine : C.View h :=
   ⟨V.carrier,V.unit,V.pos,by rtrop [V.bounded,e.1],e.2⟩
-
-@[legal] theorem legal_refine : Legal (@refine G g κ C h) := by unfold refine; legal
 
 @[simp] theorem unit_refine : (V.refine e).unit = V.unit := rfl
 

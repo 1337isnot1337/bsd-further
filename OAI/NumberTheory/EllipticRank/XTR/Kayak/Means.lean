@@ -16,8 +16,7 @@ open Current
 
 variable {I : NSA.Obj.{0}} [Testable I] [Nonempty I] {x y z w : I → V.Flag}
 
-def d2 (x y : I → V.Flag) := ravg fun i => e (x i) (y i)
-@[legal] theorem legal_d2 : Legal (@d2 G κ C) := by unfold d2; legal
+@[legal_def 3] def d2 (x y : I → V.Flag) := ravg fun i => e (x i) (y i)
 
 @[simp] theorem d2_self : d2 x x = 0 := by simp [d2]
 theorem d2_sym (x y : I → V.Flag) : d2 x y = d2 y x := by
@@ -67,10 +66,8 @@ theorem via_soft {t : G.R} (ht : 0 < t) (x y z w : I → V.Flag)
   · focus_sum; intro i; exact (abs_le.mp (h i)).1
   · focus_sum; intro i; exact (abs_le.mp (h i)).2
 
-def gap (x y z w : I → V.Flag) :=
+@[legal_def 3] def gap (x y z w : I → V.Flag) :=
   d2 x y + d2 y z + d2 z w + d2 w x - d2 x z - d2 y w
-
-@[legal] theorem legal_gap : Legal (@gap G κ C) := by unfold gap; legal
 
 theorem gap_nn (lx : Legal x := by legal) (ly : Legal y := by legal)
     (lz : Legal z := by legal) (lw : Legal w := by legal) : 0 ≤ gap x y z w := by

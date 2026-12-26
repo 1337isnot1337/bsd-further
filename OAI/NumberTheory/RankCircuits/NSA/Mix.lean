@@ -86,11 +86,9 @@ instance : AllLegal (Mix G I) := ⟨fun μ => show Legal μ.raw by legal⟩
   legal_intro K u hu h _h s _s
   exact hu
 
-abbrev supp (μ : Mix G I) := HMeasure.supp μ.raw
+@[legal_def 2] abbrev supp (μ : Mix G I) := HMeasure.supp μ.raw
 
 abbrev eval (μ : Mix G I) (f : I → G.R) := reval μ.raw f
-
-@[legal] theorem legal_supp : Legal (@supp G I) := by legal
 
 instance : Zero (Mix G I) := ⟨⟨0, by rw [HMeasure.mass_zero]; trop, inferInstance⟩⟩
 
@@ -123,10 +121,8 @@ theorem add_eval (μ ν : Mix G I) {f : I → G.R} (hf : Legal f) :
   unfold eval; rtrop only [e,l,r,t]
 
 /-- Scaling by nonnegative part of a moderate coefficient. -/
-def scale (c : ℝˢ) (μ : Mix G I) (mc : G.Mod c) : Mix G I :=
+@[legal_def 2] def scale (c : ℝˢ) (μ : Mix G I) (mc : G.Mod c) : Mix G I :=
   ⟨HMeasure.scale c μ.raw, by rw [HMeasure.mass_scale]; trop [μ.modest], inferInstance⟩
-
-@[legal] theorem legal_scale : Legal (@scale G I) := by unfold scale; legal
 
 theorem scale_eval (c : ℝˢ) (μ : Mix G I) (mc) {f : I → G.R} (hf : Legal f) :
     (scale c μ mc).eval f = max (G.res c) 0 * μ.eval f := by
@@ -141,10 +137,8 @@ theorem scale_eval (c : ℝˢ) (μ : Mix G I) (mc) {f : I → G.R} (hf : Legal f
   change heval (HMeasure.scale c μ.raw) a = _
   standardize; rfl
 
-def atom (i : I) : Mix G I :=
+@[legal_def 2] def atom (i : I) : Mix G I :=
   ⟨HMeasure.dirac i, by rw [HMeasure.mass_dirac]; trop, inferInstance⟩
-
-@[legal] theorem legal_atom : Legal (@atom G I) := by unfold atom; legal
 
 theorem atom_eval (i : I) {f : I → G.R} (hf : Legal f) :
     (atom i).eval f = f i := by
@@ -186,11 +180,8 @@ namespace Mix
 variable {G H : Scale} {I : Obj.{0}}
 
 /-- Upgrade to larger scale. -/
-def lift (le : G ≤ H) (μ : Mix G I) : Mix H I :=
+@[legal_def 4] def lift (le : G ≤ H) (μ : Mix G I) : Mix H I :=
   ⟨μ.raw, μ.modest.mono le, ⟨μ.short.bound.mono le⟩⟩
-
-@[legal] theorem legal_lift (le : G ≤ H) : Legal (lift (I := I) le) := by
-  unfold lift; legal
 
 theorem lift_approx (le : G ≤ H) (μ : Mix G I) {f : I → G.R} {g : I → H.R}
     (hg : Legal g)

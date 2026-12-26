@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest.Tape
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Extend
@@ -57,7 +57,7 @@ lemma rad {p : Nat.Primes} (hp : p ∈ P) {u v : ℝ} (hu : u ≤ v) :
 
 end Holds
 
-lemma exists_obj [SlotTheory] [V.FormComplete] [V.TorComplete] (ha : A.EntriesIn qRat) :
+lemma exists_obj [V.FormComplete] [V.TorComplete] (ha : A.EntriesIn qRat) :
     ∃ M : (V.R P).Ob, o.Holds A (V.rf M) := by
   rcases (density_nonneg A).eq_or_lt with h|h
   · refine ⟨0, ha, V.isRF 0, ?_, fun k => (k.pos.ne h).elim⟩
@@ -107,7 +107,7 @@ lemma exists_arr {M N : (V.R P).Ob}
     rw [ha, hb]
     exact o.bare_map (h w) hw hS
 
-lemma exists_stock [SlotTheory] [V.FormComplete] [V.TorComplete] : Nonempty o.Stock := by
+lemma exists_stock [V.FormComplete] [V.TorComplete] : Nonempty o.Stock := by
   have : Nonempty (V.R P).Ob := ⟨0⟩
   have : Nonempty (V.R P).Arr := ⟨Ob.id 0⟩
   choose! M hM using fun A => o.exists_obj (A := A)

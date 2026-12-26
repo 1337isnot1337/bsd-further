@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stable
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepMetric
@@ -55,7 +56,7 @@ private lemma focus_meets {A : T.F} {r : Request} {X : T.X (T.F.copy (slots r.D)
     exact ((f.still_gx (f.copy _)).ten (f.still_gx hd)).dist ..
   rwa [e]
 
-lemma StageSep.focus [ResetAPI] [TransverseAPI.{1}] (h : StageSep D₀ T) (ht : T.Trimmed) :
+lemma StageSep.focus [ResetAPI] (h : StageSep D₀ T) (ht : T.Trimmed) :
     StageSep D₀ (T.universal.stage ht.pinned) := by
   intro r hr
   obtain ⟨A, X, lo, hi, cost, hm⟩ := h r hr
@@ -145,7 +146,7 @@ lemma StageSep.ultra [ResetAPI] {ι : Type 1} (u : Ultrafilter ι) [Free u]
     exact le_of_tendsto' (displ_lim _ lim) (fun i => (meets i).upper _)
   · exact ge_of_tendsto' (displ_lim _ lim) (fun i => (meets i).lower)
 
-theorem stable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}] :
+theorem stable [RescaleAPI.{1}] [ResetAPI] :
     C02.Stable (ν := ν) (StageSep D₀) where
   trim := StageSep.trim
   reset := StageSep.reset

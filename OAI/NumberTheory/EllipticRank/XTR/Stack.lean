@@ -41,15 +41,12 @@ theorem Sector.of_epi {f : V ⟶ₕ W} (hf : f.Surjective) :
 
 namespace Sector
 
-def ksub (s : V.Sector) : s.hi.obj.Sub :=
+@[legal_def 3] def ksub (s : V.Sector) : s.hi.obj.Sub :=
   ⟨s.lo.zone,s.lo.lo,Sub.zone_le.mpr s.le⟩
 
-def proj (s : V.Sector) : s.hi.obj ⟶ₕ s.obj := s.ksub.proj
+@[legal_def 3] def proj (s : V.Sector) : s.hi.obj ⟶ₕ s.obj := s.ksub.proj
 
 theorem proj_surjective (s : V.Sector) : s.proj.Surjective := s.ksub.proj_surjective
-
-@[legal] theorem legal_ksub : Legal (@ksub G κ C) := by unfold ksub; legal
-@[legal] theorem legal_proj : Legal (@proj G κ C) := by unfold proj; legal
 
 end Sector
 end OAI.NumberTheory.RankCircuits.HX.Obj

@@ -22,12 +22,10 @@ variable [Bound z] {x y w : ℝˢ} {A : z.mat}
 
 /-- Vertical map. Branch on internal envelope instead of Pass:
 trim along complement there, put zero outside. Thus legal family and correct on Pass. -/
-def vx (x y : ℝˢ) (A : z.mat) : z.V x ⟶ₕ z.V y :=
+@[legal_def 2] def vx (x y : ℝˢ) (A : z.mat) : z.V x ⟶ₕ z.V y :=
   if h : Ready z x y A then
     Crochet.baste _ _ _ _ (reserve z h).1 (reserve z h).2
   else 0
-
-@[legal] theorem legal_vx : Legal (vx z) := by unfold vx; legal
 
 lemma vx_map (h : z.Pass x y A) :
     vx z x y A = (z.v x).map _ _ (track_pass z h) := by

@@ -27,8 +27,7 @@ theorem getRoad :
     Finset.mem_filter.trans ((and_iff_right (Finset.mem_univ _)))⟩
 
 /-- Bulk + a block from each round from t onwards (memoize choices in b). -/
-def road (t : ℕˢ) (w : Stream) (b : Flip) := getRoad.choose t w b
-@[legal] theorem legal_road : Legal road := by unfold road; legal
+@[legal_def 0] def road (t : ℕˢ) (w : Stream) (b : Flip) := getRoad.choose t w b
 
 theorem mem_road {t w b i} :
     i ∈ road t w b ↔ i ∈ bulk ∨ ∃ j : Time, t ≤ hval j ∧ i ∈ choose (hval j) (w j) (b j) :=

@@ -9,8 +9,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.BlockLA
 # Internal geometry interface for literal horizontal realization
 
 We use the chosen coordinate frames to produce literal shapes
-(`Mold`) and matrices. Service `Kit` supplies the main geometric
-bounds, independently of categorical realizations.
+(`Mold`) and matrices. The main geometric bounds are proved in `KitProof`,
+independently of categorical realizations.
 -/
 
 public section
@@ -105,19 +105,6 @@ structure Cost {X Y : Mold} (M : X.Mat Y) (c : ℝ) : Prop where
   based : Based ⊤ (entries M)
   pays : Pays (c • Bill.atRP none) (entries M)
 
-class Kit : Prop where
-  unit (E : Curve) : Cost (unit E) 0
-  proj (E : Curve) {s A} : HMat.PD A s → Cost (sh E A).id 0
-  join (E : Curve) {s t A B} : HMat.PD A s → HMat.PD B t → Cost (join E A B (A + B)) 0
-  mul {E : Curve} {s A B} {x : LitMult E} {c}
-    : HMat.PD A s → HMat.PD B s → LitMult.Good (B - A) x c
-      → Runs E A B (mul x) ∧ Cost (mat E A B (mul x)) c
-  pull (E : Curve) {s t A} {P : QMat ℕ ℕ}
-    : HMat.PD A s → HMat.PD (A.pull P) t → P.Integral True color color
-      → Runs E A (A.pull P) (pull E A P) ∧ Cost (mat E A (A.pull P) (pull E A P)) 0
-  deck (E : Curve) {s A} {u : pt KB ⟶ E.world}
-    : HMat.PD A s → IsOfFinAddOrder u → Runs E A A (deck E A u) ∧ Cost (mat E A A (deck E A u)) 0
-
 end
 
 lemma frame_for (ha : A.PD s) :
@@ -154,8 +141,5 @@ lemma good_of_cost (ha : A.PD s) (h : Cost (sh E A).id 0) :
     rw [ha.epsilon]
     exact_mod_cast b
   · simpa only [zero_smul] using! h.pays
-
-lemma good [Kit] (ha : A.PD s) : (sh E A).Good ⊤ :=
-  good_of_cost E ha (Kit.proj E ha)
 
 end OAI.NumberTheory.BSD.RADCOM.HFrame

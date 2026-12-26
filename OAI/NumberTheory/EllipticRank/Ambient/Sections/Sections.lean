@@ -44,4 +44,4 @@ lemma hem_bound : Hem.Bound z.sheets where
 /-- Supplies the Gallery sections contract. -/
 theorem span : z.Span := by
   let := z.hem_bound
-  exact ⟨z.star_on,⟨z.scope_sheet,z.seat_covers⟩,Hem.stub _, Hem.page z.sheets⟩
+  exact ⟨⟨z.scope_sheet, z.seat_covers⟩, Hem.stub _, Hem.page z.sheets⟩

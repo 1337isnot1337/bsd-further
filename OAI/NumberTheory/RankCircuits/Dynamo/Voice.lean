@@ -44,13 +44,9 @@ namespace Voice
 
 variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (v : Voice E V)
 
-def knot (e : Template) (t : ℝˢ) := v.D.out e (.one v.row t) v.X
-def guess (e : Template) (K i : ℕˢ) := v.knot (pred K i e)
-def defect (e : Template) (K i : ℕˢ) (t) := (v.knot e t).d (v.guess e K i t)
-
-@[legal] theorem legal_knot : Legal v.knot := by unfold knot; legal
-@[legal] theorem legal_guess : Legal v.guess := by unfold guess; legal
-@[legal] theorem legal_defect : Legal v.defect := by unfold defect; legal
+@[legal_def 5] def knot (e : Template) (t : ℝˢ) := v.D.out e (.one v.row t) v.X
+@[legal_def 5] def guess (e : Template) (K i : ℕˢ) := v.knot (pred K i e)
+@[legal_def 5] def defect (e : Template) (K i : ℕˢ) (t) := (v.knot e t).d (v.guess e K i t)
 
 @[simp] theorem guess_left (e K t) : v.guess e K 0 t = v.knot e t := by simp [guess,pred]
 @[simp] theorem guess_right (e K t) : v.guess e K K t = v.knot e t := by simp [guess,pred]

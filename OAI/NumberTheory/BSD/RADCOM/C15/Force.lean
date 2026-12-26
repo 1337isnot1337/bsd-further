@@ -121,8 +121,6 @@ lemma lower_deg : -R * t.m * t.rank ≤ t.deg 0 := by
   rw [deg,obj,t.start,cut,neg_mul,neg_mul,neg_le_neg_iff]
   exact t.cheap.cost
 
-variable [Arithmetic]
-
 lemma good : Good k.sq (tick t.F t.d k T.E) (Form.cost T.E / t.d.deg) :=
   tick_good ..
 
@@ -280,7 +278,7 @@ lemma impossible [M.Energy] : False := by
 
 end Trial
 
-variable [Arithmetic] [M.Action] [BackAPI] [BackLocal]
+variable [M.Action] [BackAPI] [BackLocal]
   [M.Laws] [M.Alignment] [M.Transfer] [M.Energy]
 
 lemma locate (r : 0 < R) {ρ} (pos : 0 < ρ)

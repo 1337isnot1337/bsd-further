@@ -15,10 +15,8 @@ variable {X Y Z W : C.Obj} {S : X.Sub} {T : Y.Sub}
 variable {p : S.obj ⟶ₕ Z} {q : T.obj ⟶ₕ W}
 
 /-- Push through a tray. -/
-def drip (p : S.obj ⟶ₕ Z) (U : X.Sub) :=
+@[legal_def 3] def drip (p : S.obj ⟶ₕ Z) (U : X.Sub) :=
   p.image (S.inc.preimage U)
-
-@[legal] theorem legal_drip : Legal (@drip G kx C) := by unfold drip; legal
 
 theorem drip_mono (p : S.obj ⟶ₕ Z) : Monotone (drip p) :=
   fun _ _ h => p.image_mono (S.inc.preimage_mono h)

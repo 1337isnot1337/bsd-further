@@ -25,21 +25,17 @@ variable {r : Pool z} {a b c : z.Reg}
 theorem admits (d : r.Paint a) : Admits r d.batch := d.allowed
 
 /-- Image. -/
-def map (d : r.Paint a) (f : z.knobs.Arr a b) : r.Paint b :=
+@[legal_def 2] def map (d : r.Paint a) (f : z.knobs.Arr a b) : r.Paint b :=
   ⟨d.src,d.batch,d.trap, f.comp d.out, d.lock,d.fine,d.allowed⟩
-
-@[legal] theorem legal_map : Legal (@map z r) := by unfold map; legal
 
 @[simp] theorem read_map (d : r.Paint a) (f : z.knobs.Arr a b) (m : Mill z) :
     (d.map f).read m = (d.read m).image f :=
   Zone.image_comp ..
 
 /-- Add an equation to output pins. -/
-def constrain (d : r.Paint a) (f : z.knobs.Arr a b) : r.Paint a :=
+@[legal_def 2] def constrain (d : r.Paint a) (f : z.knobs.Arr a b) : r.Paint a :=
   ⟨d.src,d.batch,Knobs.prod (K := z.knobs) d.trap b,d.out,
     Arr.pair (K := z.knobs) d.lock (f.comp d.out),d.fine,d.allowed⟩
-
-@[legal] theorem legal_constrain : Legal (@constrain z r) := by unfold constrain; legal
 
 @[simp] theorem read_constrain (d : r.Paint a) (f : z.knobs.Arr a b) (m : Mill z) :
     (d.constrain f).read m = (d.read m).ker f := by
@@ -62,12 +58,10 @@ theorem admits_prod {x : z.Ore a} {y : z.Ore b} (hx : Admits r x) (hy : Admits r
 
 local notation:80 a:81 " ⊗ " b:81 => Knobs.prod (K := z.knobs) a b
 
-def prod (d : r.Paint a) (e : r.Paint b) : r.Paint (a ⊗ b) :=
+@[legal_def 2] def prod (d : r.Paint a) (e : r.Paint b) : r.Paint (a ⊗ b) :=
   ⟨d.src ⊗ e.src,z.prodOre d.batch e.batch,d.trap ⊗ e.trap,
    Arr.prod (K := z.knobs) d.out e.out,Arr.prod (K := z.knobs) d.lock e.lock,
    z.fine_prodOre d.fine e.fine,admits_prod d.admits e.admits⟩
-
-@[legal] theorem legal_prod : Legal (@prod z r) := by unfold prod; legal
 
 @[simp] theorem read_prod (d : r.Paint a) (e : r.Paint b) (m : Mill z) :
     (d.prod e).read m = (d.read m).prod (e.read m) := by
@@ -76,10 +70,8 @@ def prod (d : r.Paint a) (e : r.Paint b) : r.Paint (a ⊗ b) :=
   congr 1
   ext x; simp; tauto
 
-def join (d e : r.Paint a) : r.Paint a :=
+@[legal_def 2] def join (d e : r.Paint a) : r.Paint a :=
   (d.prod e).map (Knobs.add _)
-
-@[legal] theorem legal_join : Legal (@join z r) := by unfold join; legal
 
 @[simp] theorem read_join (d e : r.Paint a) (m : Mill z) :
     (d.join e).read m = d.read m ⊔ e.read m := by
@@ -87,10 +79,8 @@ def join (d e : r.Paint a) : r.Paint a :=
   rfl
 
 /-- Require output to land in another painted zone after applying a map. -/
-def requireIn (d : r.Paint a) (f : z.knobs.Arr a b) (e : r.Paint b) : r.Paint a :=
+@[legal_def 2] def requireIn (d : r.Paint a) (f : z.knobs.Arr a b) (e : r.Paint b) : r.Paint a :=
   ((d.prod e).constrain (f.comp (fst ..) - snd ..)).map (fst ..)
-
-@[legal] theorem legal_requireIn : Legal (@requireIn z r) := by unfold requireIn; legal
 
 @[simp] theorem read_requireIn (d : r.Paint a) (f : z.knobs.Arr a b) (e : r.Paint b)
     (m : Mill z) :
@@ -102,10 +92,8 @@ def requireIn (d : r.Paint a) (f : z.knobs.Arr a b) (e : r.Paint b) : r.Paint a 
     HX.act_sub_map ..
   simp [act,requireIn,hx_mem,Pin.exists_pair,sub_eq_zero,and_assoc]
 
-def meet (d e : r.Paint a) : r.Paint a :=
+@[legal_def 2] def meet (d e : r.Paint a) : r.Paint a :=
   d.requireIn (Knobs.id _) e
-
-@[legal] theorem legal_meet : Legal (@meet z r) := by unfold meet; legal
 
 @[simp] theorem read_meet (d e : r.Paint a) (m : Mill z) :
     (d.meet e).read m = d.read m ⊓ e.read m := by
@@ -135,10 +123,8 @@ theorem admits_nilOre : Admits r (nilOre z) := by
   standardize; intro i; exact Empty.elim i
 
 /-- Recipe for bottom. -/
-def blank (r : Pool z) (a : z.Reg) : r.Paint a :=
+@[legal_def 2] def blank (r : Pool z) (a : z.Reg) : r.Paint a :=
   (fresh r (nilOre z) fine_nilOre admits_nilOre).map 0
-
-@[legal] theorem legal_blank (r : Pool z) : Legal (blank r) := by unfold blank; legal
 
 @[simp] theorem read_blank (r : Pool z) (a : z.Reg) (m : Mill z) :
     (blank r a).read m = ⊥ := by
@@ -149,7 +135,7 @@ def blank (r : Pool z) (a : z.Reg) : r.Paint a :=
 variable {I : NSA.Obj.{0}} [z.G.Small I] {W : I → z.Reg}
 
 /-- Direct sum. -/
-def pi (d : ∀ i, r.Paint (W i))
+@[legal_def 2] def pi (d : ∀ i, r.Paint (W i))
     (_hW : Legal W := by legal) (hd : Legal d := by legal) :
     r.Paint (Knobs.pi (K := z.knobs) W) :=
   ⟨z.many (fun i => (d i).src),
@@ -158,10 +144,6 @@ def pi (d : ∀ i, r.Paint (W i))
     block (K := z.knobs) (fun i => (d i).lock),
     Blend.fine _ (fun i => (d i).fine),
     Blend.admits _ r (fun i => (d i).admits)⟩
-
-@[legal] theorem legal_pi : Legal (@pi z r) := by
-  unfold pi
-  legal
 
 @[simp] theorem read_pi (d : ∀ i, r.Paint (W i)) (hW : Legal W) (hd : Legal d) (m : Mill z) :
     (pi d hW hd).read m = Zone.pi (fun i => (d i).read m) := by

@@ -34,7 +34,7 @@ variable {N : ℕ} [NeZero N] {t x : X} {K : Subfield ℂ} {w : AbsoluteValue X 
 
 lemma Pencil.pole (h : Pencil N t) : 1 < far t := h.far_eq.symm ▸ notch_gt N
 
-lemma Pencil.poly [Weighted] (h : Pencil N t) (hx : x ∈ full N)
+lemma Pencil.poly (h : Pencil N t) (hx : x ∈ full N)
     (hbound : ∀ w, XPlace w → w t ≤ 1 → w x ≤ 1) :
     ∃ p : Polynomial ℂ, aeval t p = x := by
   apply polynomial_pole (fun y => y ∈ full N ∧ ∀ w, XPlace w → w t ≤ 1 → w y ≤ 1)
@@ -59,7 +59,7 @@ structure Coordinate (N : ℕ) (t : X) : Prop where
   poly (x : X) (hx : x ∈ full N) (h : ∀ w, XPlace w → w t ≤ 1 → w x ≤ 1)
     : ∃ p : Polynomial ℂ, aeval t p = x
 
-lemma coordinate_by_rotation [Weighted] (ht : t ∈ full N)
+lemma coordinate_by_rotation (ht : t ∈ full N)
     {γ : SG} (h : Pencil N (sgAct γ t)) : Coordinate N t where
   mem := ht
   transc hall := by
@@ -73,8 +73,6 @@ lemma coordinate_by_rotation [Weighted] (ht : t ∈ full N)
     exact ⟨p, i.injective ((aeval_algHom_apply i t p).symm.trans hp)⟩
 
 namespace Coordinate
-
-variable [Weighted]
 
 omit [NeZero N] in
 lemma polynomial (h : Coordinate N t) (ht : t ∈ based K) (hx : x ∈ fiber N K)

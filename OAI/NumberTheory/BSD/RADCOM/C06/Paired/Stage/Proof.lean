@@ -6,11 +6,11 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Series
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Fee
@@ -88,8 +88,6 @@ lemma tape_sound (k : Chamber) :
   exact (good.sound (fun _ _ => W.neutral_tape ..)).over h.subset
     h.sound.domain h.sound.nonempty
 
-variable [SlotTheory]
-
 omit [VMark.JointTheory] in
 lemma shadow_flat (g : k.Good) (hr : r ∈ P) :
     (tape v k p).gen.FlatCut (shadow v k p r) := by
@@ -133,7 +131,7 @@ lemma shadow_read (g : k.Good) (hr : r ∈ P) (ha : A ∈ high p) :
     (measure_eq S g (Finset.Subset.refl p) ar).symm
 
 variable
-  [Coh.HorizontalAPI] [Pen.Steps] [Coh.HJetAPI] [JetLaw] [LoomTheory] [PacketRF.Pricing]
+  [Pen.Steps] [Coh.HJetAPI] [JetLaw] [LoomTheory] [PacketRF.Pricing]
   {k : ℕ → Chamber}
 
 lemma clearing {L : Filter ℕ} (w : Chamber.Shrinks L k) (hr : r ∈ P) :
@@ -170,7 +168,7 @@ end
 
 public theorem proveTheory
     [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair] [LoomTheory]
-    [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw] [SlotTheory] [PacketRF.Pricing] [Pen.Steps]
+    [Coh.HJetAPI] [JetLaw] [PacketRF.Pricing] [Pen.Steps]
     [ClearTheory]
     : StageTheory where
   stage S w := ⟨series S w, displays S w⟩

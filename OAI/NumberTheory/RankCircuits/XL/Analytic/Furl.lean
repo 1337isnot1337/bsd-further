@@ -51,7 +51,7 @@ lemma Extend.has (h : Extend a f) {u} (hu : Has n u x) :
   change (f z)^n = _
   rw [← map_pow,e,h.lift]
 
-lemma extendV [Weighted] (p : Primes) (a : CX) :
+lemma extendV (p : Primes) (a : CX) :
     ∃ f : V p →+ V p, ∀ {n w x}, Rep n w x → Rep n (f w) (a • x) := by
   obtain ⟨g,h⟩ := extend a
   have lift (w : V p) : h.bulk (forget w) ∈ Set.range (forget (p := p)) := by
@@ -72,18 +72,14 @@ end Radicals
 
 namespace FieldChart
 
-variable [Weighted]
-
 def furl (a : CX) : V p →+ V p := (Radicals.extendV p a).choose
 
 end FieldChart
 
-lemma Rep.furl [Weighted] (h : Rep n w x) (a : CX) :
+lemma Rep.furl (h : Rep n w x) (a : CX) :
     Rep n (furl a w) (a • x) := (Radicals.extendV p a).choose_spec h
 
 namespace FieldChart
-
-variable [Weighted]
 
 lemma furl_one (w : V p) : furl 1 w = w := by
   obtain ⟨_,_,k,_,r,_⟩ := at_cover w

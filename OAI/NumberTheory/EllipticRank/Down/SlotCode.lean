@@ -12,9 +12,7 @@ open Growth
 variable (G : Scale)
 
 /-- Mesh for ceilings of nonnegative quantities. -/
-def upper (i : MeshIndex) := G.capMesh i + horizonH⁻¹ * G.v
-
-@[legal] theorem legal_upper : Legal G.upper := by unfold upper; legal
+@[legal_def 1] def upper (i : MeshIndex) := G.capMesh i + horizonH⁻¹ * G.v
 
 theorem choice :
     ∃ f : ℝˢ ⟶ᵢ MeshIndex, ∀ x, 0 ≤ x → x ≤ G.v →

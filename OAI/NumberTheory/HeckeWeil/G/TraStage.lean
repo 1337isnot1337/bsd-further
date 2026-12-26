@@ -39,8 +39,6 @@ end Stage
 namespace Focus
 variable (f : Focus S) (hd : S.Trimmed) {A : S.F}
 
-variable [TransverseAPI.{1}]
-
 include hd in
 lemma R_project (v : P) {x : S.X A} (hx : S.h x = 0) :
     f.R v (f.gx.project x) = (f.ly v).project (S.R v x) := by
@@ -51,7 +49,6 @@ lemma R_project (v : P) {x : S.X A} (hx : S.h x = 0) :
     rad_apply, dil_one, cadd_comm]
   rfl
 
-omit [TransverseAPI.{1}] in
 lemma project_anchor (A : S.F) (t : ℝ) :
     f.gx.project (anchor t : S.X A) = anchor t := by
   simp [anchor, Horizon.project_shift]
@@ -110,7 +107,7 @@ lemma fee_le (s : Finset P) (x : S.X A) {b : f.X A} (hb : (f.bare hd).Testable b
   have hz := hm.height S.isHeight
   have h : 0 ≤ ∑ v ∈ s, ν v * corr (S.R v) (f.d A) x :=
     Finset.sum_nonneg fun v _ => mul_nonneg (S.pos v).le
-      (corr_nonneg (S.solar v).toIsSolar (f.lit v hx))
+      (Spot.corr_nonneg (S.solar v).toIsSolar (f.lit v hx))
   apply (WithTop.coe_le_coe.mpr (le_add_of_nonneg_right h)).trans
   refine le_of_tendsto'
     (f.tendsto_fee hd s hx (f.gx.glim m) (w := fun t v => S.R v (flow (f.gx.D A) m t)) ?_).wt
@@ -194,7 +191,7 @@ lemma _root_.OAI.NumberTheory.HeckeWeil.AR.Tra.dense {X : Type*} [Cat X] {d : Ti
 
 namespace Focus
 
-variable (f : Focus S) (hd : S.Trimmed) [TransverseAPI.{1}] [ResetAPI]
+variable (f : Focus S) (hd : S.Trimmed) [ResetAPI]
 
 lemma stage_trimmed : (f.stage hd).Trimmed := by
   intro A

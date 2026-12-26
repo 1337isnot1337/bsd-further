@@ -31,10 +31,8 @@ abbrev Zdrop : z.Z.Drop z.Zg :=
 
 /-! ## Main -/
 
-abbrev stageView (s : Slot) : z.main.C.View gS :=
+@[legal_def 1] abbrev stageView (s : Slot) : z.main.C.View gS :=
   (z.main.X s).volView gS (by trop)
-
-@[legal] theorem legal_stageView : Legal z.stageView := by unfold stageView; legal
 
 abbrev High := z.stageView hiSlot
 

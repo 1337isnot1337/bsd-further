@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
-public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
+import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
+import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Send
 import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchFactor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
@@ -71,13 +71,11 @@ private lemma approximate {v : Abs (some p)} (hp : E.Good p)
     simp_rw [hcomp]
     exact hs
 
-variable [Kit]
-
 private lemma loc (S : Zone p) (ha : A.PD s) (hb : B.PD s) (hm : Adm (B-A) m) :
     (matrix A B m).Local S 0 := by
   refine ⟨(valid_mul ha hb hm).ok.toGood, fun v _ => ?_⟩
   obtain ⟨x, h⟩ := hm
-  have i := (Kit.mul ha hb h).2
+  have i := (bounds_mul ha hb h).2
   simpa [Bill.atRP_apply] using i.pays.low i.based v
 
 private lemma special (p : Nat.Primes) (hh : 0 ≤ h)
@@ -130,77 +128,133 @@ private lemma imageAt {S : Zone p} (hp : E.Good p) (hh : 0 ≤ h)
   rw [← (special W p hh (hc i) ha (ht i)).2]
   exact W.part_le S ((W.place p).local_red hh _) _
 
-end OAI.NumberTheory.BSD.RADCOM.HFrame
-
-namespace OAI.NumberTheory.BSD.RADCOM.HFrame
-
-private lemma act (W : Coh) [W.Coords] (E : Curve) (A B m) :
+private lemma act_hsend (W : Coh) [W.Coords] (E : Curve) (A B m) :
     W.act E A B m = W.hsend E A B (mul m) := rfl
 
-public theorem horizontalAPI [Kit] :
-    Coh.HorizontalAPI where
-  neutral_horiz := fun W _ E => neutral_horiz W E
-  r_horiz := fun W _ E => r_horiz W E
-  colors_horiz := fun W _ E => colors W E
-  horiz_zero := fun W _ E => horiz_zero W E
-  horiz_axis := fun W _ E i => horiz_axis W E i
-  horiz_add := fun W _ E => horiz_add W E
-  act_congr := by
-    intro W _ E s A B m n ha hb hm h
-    rw [act, act]
-    apply (valid_mul ha hb hm).send_congr W
-    filter_upwards [h] with D h v _
-    change m D * v = n D * v
-    rw [h]
-  act_one := by
-    intro W _ E s A ha
-    have h : mul (1 : LitMult E) = fun _ => LinearMap.id :=
-      funext fun _ => LinearMap.ext (fun _ => one_mul _)
-    rw [act, h, send_id W E ha]
-  act_add := by
-    intro W _ E s A B m n ha hb hm hn
-    have h : mul (m+n) = mul m + mul n :=
-      funext fun _ => LinearMap.ext (fun _ => add_mul ..)
-    rw [act, act, act, h]
-    exact (valid_mul ha hb hm).send_add W (valid_mul ha hb hn)
-  act_smul := by
-    intro W _ E x s A B m ha hb hm
-    have h : mul (x • m) = x • mul m :=
-      funext fun D => LinearMap.ext (fun a => smul_mul_assoc x (m D) a)
-    rw [act, act, h]
-    exact (valid_mul ha hb hm).send_smul W x
-  act_comp := by
-    intro W _ E s A B C m n ha hb hc hm hn
-    have h : mul (n*m) = comp (mul n) (mul m) :=
-      funext fun _ => LinearMap.ext (fun _ => mul_assoc ..)
-    rw [act, act, act, h]
-    exact (valid_mul hb hc hn).send_comp W (valid_mul ha hb hm)
-  act_tensor := by
-    intro W _ E s t A B C D m n ha hb hc hd h hm hn
-    have hk : LitMult.Adm (B+D-(A+C)) (m*n) := by
-      rw [add_sub_add_comm]
-      exact hm.mul hn
-    exact (valid_mul (ha.add_union hc) (hb.add_union hd) hk).send_tensor W
-      (valid_mul ha hb hm) (valid_mul hc hd hn) ha hc h hb hd h
-      (.of_forall (fun _ _ _ _ _ => mul_mul_mul_comm ..))
-  integral_act := by
-    intro W _ E s A B c m ha hb hm
-    exact (valid_mul ha hb hm.adm).integral W (Kit.mul ha hb hm).2
-  spec_act := by
-    intro W _ E p h s A B m hh ha hb hm
-    exact (special W p hh ha hb hm).1
-  act_image_le := by
-    intro W _ E ι _ s A d e m t ha hd he hm ht h
-    exact send_image_le W (valid_mul' ha hd hm) (fun i => valid_mul' ha (he i) (ht i))
-      (range_sup hd he h)
-  actAt_image_le := by
-    intro W _ E ι _ p h S s A d e m t
-    exact imageAt W
-  ob_horiz := by
-    intro W V _ _ F _ E s A
-    exact ob_horiz E F
-  arr_act := by
-    intro W V _ _ F _ E s A B m ha hb hm
-    exact (valid_mul ha hb hm).arr_send F
-
 end OAI.NumberTheory.BSD.RADCOM.HFrame
+
+namespace OAI.NumberTheory.BSD.RADCOM.Coh
+
+open Sheet Filter LitMult HFrame
+
+variable (W : Coh) [W.Coords]
+
+/-! ## Objects -/
+
+public theorem neutral_horiz (E : Curve) {s A} (ha : HMat.PD A s) : W.Neutral (W.horiz E A) :=
+  HFrame.neutral_horiz W E ha
+
+public theorem r_horiz (E : Curve) {s A} (ha : HMat.PD A s) :
+    W.r (W.horiz E A) = (A.restr s).det :=
+  HFrame.r_horiz W E ha
+
+public theorem colors_horiz (E : Curve) {s A} (ha : HMat.PD A s) :
+    (W.horiz E A).Colors ((↑) '' (s : Set ℕ)) :=
+  colors W E ha
+
+public theorem horiz_zero (E : Curve) : W.horiz E 0 = 1 := HFrame.horiz_zero W E
+
+public theorem horiz_axis (E : Curve) (i : ℕ) {q : ℚ} (hq : 0 < q) :
+    W.horiz E (q • HMat.diagId {i}) = W.unary i q :=
+  HFrame.horiz_axis W E i hq
+
+public theorem horiz_add (E : Curve) {s t A B} (ha : HMat.PD A s) (hb : HMat.PD B t)
+    (h : Disjoint s t) : W.horiz E (A + B) = W.horiz E A * W.horiz E B :=
+  HFrame.horiz_add W E ha hb h
+
+/-! ## Multiplication -/
+
+public theorem act_congr {E : Curve} {s A B} {m n : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) (h : m =ᶠ[divFilter] n) :
+    W.act E A B m = W.act E A B n := by
+  rw [act_hsend, act_hsend]
+  apply (valid_mul ha hb hm).send_congr W
+  filter_upwards [h] with D h v _
+  change m D * v = n D * v
+  rw [h]
+
+public theorem act_one (E : Curve) {s A} (ha : HMat.PD A s) :
+    W.act E A A 1 = (W.η.ob (W.horiz E A)).id := by
+  have h : HFrame.mul (1 : LitMult E) = fun _ => LinearMap.id :=
+    funext fun _ => LinearMap.ext (fun _ => one_mul _)
+  rw [act_hsend, h, send_id W E ha]
+
+public theorem act_add {E : Curve} {s A B} {m n : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) (hn : Adm (B - A) n) :
+    W.act E A B (m + n) = W.act E A B m + W.act E A B n := by
+  have h : HFrame.mul (m + n) = HFrame.mul m + HFrame.mul n :=
+    funext fun _ => LinearMap.ext (fun _ => add_mul ..)
+  rw [act_hsend, act_hsend, act_hsend, h]
+  exact (valid_mul ha hb hm).send_add W (valid_mul ha hb hn)
+
+public theorem act_smul {E : Curve} (x : KB) {s A B} {m : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) :
+    W.act E A B (x • m) = x • W.act E A B m := by
+  have h : HFrame.mul (x • m) = x • HFrame.mul m :=
+    funext fun D => LinearMap.ext (fun a => smul_mul_assoc x (m D) a)
+  rw [act_hsend, act_hsend, h]
+  exact (valid_mul ha hb hm).send_smul W x
+
+public theorem act_comp {E : Curve} {s A B C} {m n : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hc : HMat.PD C s) (hm : Adm (B - A) m) (hn : Adm (C - B) n) :
+    W.act E B C n ⊚ W.act E A B m = W.act E A C (n * m) := by
+  have h : HFrame.mul (n * m) = HFrame.comp (HFrame.mul n) (HFrame.mul m) :=
+    funext fun _ => LinearMap.ext (fun _ => mul_assoc ..)
+  rw [act_hsend, act_hsend, act_hsend, h]
+  exact (valid_mul hb hc hn).send_comp W (valid_mul ha hb hm)
+
+public theorem act_tensor {E : Curve} {s t A B C D} {m n : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hc : HMat.PD C t) (hd : HMat.PD D t) (h : Disjoint s t)
+    (hm : Adm (B - A) m) (hn : Adm (D - C) n) :
+    W.act E (A + C) (B + D) (m * n) = W.act E A B m * W.act E C D n := by
+  have hk : Adm (B + D - (A + C)) (m * n) := by
+    rw [add_sub_add_comm]
+    exact hm.mul hn
+  exact (valid_mul (ha.add_union hc) (hb.add_union hd) hk).send_tensor W
+    (valid_mul ha hb hm) (valid_mul hc hd hn) ha hc h hb hd h
+    (.of_forall (fun _ _ _ _ _ => mul_mul_mul_comm ..))
+
+public theorem integral_act {E : Curve} {s A B c} {m : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hm : Good (B - A) m c) :
+    W.Integral (W.horiz E A) ((W.place none).shift c (W.horiz E B)) (W.act E A B m) :=
+  (valid_mul ha hb hm.adm).integral W (bounds_mul ha hb hm).2
+
+public theorem spec_act {E : Curve} (p : Nat.Primes) {h s A B} {m : LitMult E} (hh : 0 ≤ h)
+    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B - A) m) :
+    (W.place p).Specializes h (W.horiz E A) (W.horiz E B)
+      (W.act E A B m) (W.actAt E p h A B m) :=
+  (special W p hh ha hb hm).1
+
+/-! ## Image transfer -/
+
+public theorem act_image_le {E : Curve} {ι : Type} [Fintype ι]
+    {s} {A d : HMat ℕ} {e : ι → HMat ℕ} {m : LitMult E} {t : ι → LitMult E}
+    (ha : A.PD s) (hd : (A - d).PD s) (he : ∀ i, (A - e i).PD s)
+    (hm : Adm d m) (ht : ∀ i, Adm (e i) (t i)) (h : ImgLE A d m e t) :
+    (W.act E (A - d) A m).im ≤ Finset.univ.sup fun i => (W.act E (A - e i) A (t i)).im :=
+  send_image_le W (valid_mul' ha hd hm) (fun i => valid_mul' ha (he i) (ht i))
+    (range_sup hd he h)
+
+public theorem actAt_image_le {E : Curve} {ι : Type} [Fintype ι]
+    {p : Nat.Primes} {h} {S : Zone p}
+    {s} {A d : HMat ℕ} {e : ι → HMat ℕ} {m : LitMult E} {t : ι → LitMult E}
+    (hp : E.Good p) (hh : 0 ≤ h) (ha : A.PD s) (hd : (A - d).PD s) (he : ∀ i, (A - e i).PD s)
+    (hm : Adm d m) (ht : ∀ i, Adm (e i) (t i)) (hv : ∀ v ∈ S, ImgLEAt v h A d m e t) :
+    W.part S ((W.place p).red h (W.horiz E A)) (W.actAt E p h (A - d) A m).im ≤
+      Finset.univ.sup fun i => (W.actAt E p h (A - e i) A (t i)).im :=
+  imageAt W hp hh ha hd he hm ht hv
+
+/-! ## Compatibility with maps -/
+
+variable {W} {V : Coh} [V.Coords] (F : W.Map V) [F.Coords]
+
+public theorem Map.ob_horiz (E : Curve) {s A} (ha : HMat.PD A s) :
+    F.c.ob (W.horiz E A) = V.horiz E A :=
+  HFrame.ob_horiz E F ha
+
+public theorem Map.arr_act {E : Curve} {s A B} {m : LitMult E} (ha : HMat.PD A s)
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) :
+    F.g.arr (W.act E A B m) = V.act E A B m :=
+  (valid_mul ha hb hm).arr_send F
+
+end OAI.NumberTheory.BSD.RADCOM.Coh

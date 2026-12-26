@@ -47,11 +47,4 @@ def Approx (p : Nat.Primes) (v : AbsoluteValue ℂ ℝ) (a : ℕ → ℤ) : Prop
   ∃ (L : ℕ) (hL : L ≠ 0), ∃ N D C : ℕ,
     0 < N ∧ 0 < D ∧ ∀ r : ℕ, 0 < r → ApproxAt p v N D r (C * r) (expand L hL (intSeries a))
 
-/-- Modularity criterion. Interface for XL Classic. -/
-class Criterion : Prop where
-  modular
-    {p : Nat.Primes} {v : AbsoluteValue ℂ ℝ} {B : ℕ} {a : ℕ → ℤ} (hv : IsNonarchimedean v)
-    (hp : v p.val = (p.val : ℝ)⁻¹) (h : RoughHecke B a) (ha : Approx p v a)
-    : ∃ N : ℕ, 0 < N ∧ intSeries a ∈ hol N 2
-
 end OAI.NumberTheory.RankCircuits.XL.Quasi

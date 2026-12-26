@@ -35,9 +35,7 @@ open Tally
 attribute [instance] small
 attribute [legal] legal_pre legal_post
 
-def gap (h : V.Sub → G.R) (a b : V.Sub) := h (a ⊓ b) + h (a ⊔ b) - h a - h b
-
-@[legal] theorem legal_gap : Legal (@gap G κ C) := by unfold gap; legal
+@[legal_def 3] def gap (h : V.Sub → G.R) (a b : V.Sub) := h (a ⊓ b) + h (a ⊔ b) - h a - h b
 
 theorem gap_of_le (h : V.Sub → G.R) {a b} (k : a ≤ b) : gap h a b = 0 := by
   rw [gap,inf_of_le_left k,sup_of_le_right k]; ring
@@ -47,14 +45,10 @@ theorem gap_of_ge (h : V.Sub → G.R) {a b} (k : b ≤ a) : gap h a b = 0 := by
 
 variable (F : V.Frame)
 
-def step (h : V.Sub → G.R) (i : F.index) := h (F.post i) - h (F.pre i)
-def mass := F.step Sub.dim
-def defect (h : V.Sub → G.R) (a : V.Sub) :=
+@[legal_def 5] def step (h : V.Sub → G.R) (i : F.index) := h (F.post i) - h (F.pre i)
+@[legal_def 5] def mass := F.step Sub.dim
+@[legal_def 5] def defect (h : V.Sub → G.R) (a : V.Sub) :=
   Scale.sum (fun i => gap h (F.pre i) (F.post i ⊓ a))
-
-@[legal] theorem legal_step : Legal F.step := by unfold step; legal
-@[legal] theorem legal_mass : Legal F.mass := by unfold mass; legal
-@[legal] theorem legal_defect : Legal F.defect := by unfold defect; legal
 
 theorem pre_le_post (i) : F.pre i ≤ F.post i := by rw [← F.join]; exact le_sup_left
 theorem low_le_post (i) : F.low i ≤ F.post i := by rw [← F.join]; exact le_sup_right

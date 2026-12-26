@@ -29,7 +29,7 @@ namespace Cover
 
 variable (α)
 
-abbrev pi (hA : Legal A) (hA' : Legal A') (hα : Legal α) :
+@[legal_def 9] abbrev pi (hA : Legal A) (hA' : Legal A') (hα : Legal α) :
     Cover W (Πₕ i, A i) (fun p => Πₕ i, A' i p) where
   hot := fun p => Πₕ i, (α i).hot p
   root := Bundle.pi (fun i => (α i).root)
@@ -37,8 +37,6 @@ abbrev pi (hA : Legal A) (hA' : Legal A') (hα : Legal α) :
   legal_out := by legal
   legal_way' := by legal
   valid hp := Portal.valid_pi _ (fun i => (α i).valid hp)
-
-@[legal] theorem legal_pi : Legal (@pi G _ C _ H _ t W _) := by unfold pi; legal
 
 end Cover
 

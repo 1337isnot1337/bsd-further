@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Dual
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Reynolds
+import OAI.NumberTheory.RankCircuits.XL.Auto.Ihara
 
 @[expose] public section
 noncomputable section
@@ -18,8 +19,6 @@ variable {p q : Primes} {t : Primes → ℤ_[p]} {U V : Level}
 /-- Globally old at q. No level imposed elsewhere. -/
 def old (q : Primes) (s : SymH p t) : Prop :=
   ∃ x y : SymH p t, Sph q x ∧ Sph q y ∧ s = x + Wq q 1 • y
-
-variable [Ihara]
 
 private theorem transfer_fix
     (d : Diagnostic p t) (r : Fork p q U V)
@@ -52,7 +51,7 @@ theorem transfer_layer
 
 namespace Columns
 
-variable [Width] (C : Columns p t)
+variable (C : Columns p t)
 
 theorem dual_old (d : Diagnostic p t) (r : Fork p q U V) (m : ℕ) (f)
     : old q (C.dual r.hv m f) ↔ ∀ z ∈ layer V m, New q 1 z → f z = 0 := by

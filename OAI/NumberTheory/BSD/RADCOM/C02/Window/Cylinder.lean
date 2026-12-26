@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Row
 public import OAI.NumberTheory.BSD.RADCOM.C02.Window.Action
+import OAI.NumberTheory.BSD.RADCOM.C02.Window.Exact.Rectangular
 
 /-!
 # Cylinders
@@ -113,14 +115,14 @@ lemma tube_sync :
       ((Web.ord (W := W) (F.rowsFuse C K I)).injective q) k
     exact Pane.ext (by simpa [Slots.only] using t)
 
-lemma tube_push [Cell.ExactTheory] (m : Glass W A d) (n : Glass W C d)
+lemma tube_push (m : Glass W A d) (n : Glass W C d)
     (f : Wire A I J) :
     ∀ x, tube z (m.push f x) = n.push (f.map (left z)) (tube z x) := by
   refine induction_slots
     (fun f => ∀ x, tube z (m.push f x) = n.push (f.map (left z)) (tube z x)) ?_ ?_ ?_ f
   · intro _ _ _ x
     rw [map_rat, n.push_rat, m.push_rat]
-    exact (Cell.ExactTheory.sync m n (tube_sync z)).map _ rfl
+    exact ((tube_sync z).routes m n).map _ rfl
   · intro _ g x
     rw [map_beads g (fun i => parallel z (g i) (F.id B)) (left z) (fun i => left_bead z _),
       n.push_beads, m.push_beads, tube_ctrl z g (F.id B)]
@@ -154,7 +156,7 @@ lemma play_tensor_left (f : Wire A I K) (J : Slots) [DecidableEq J]
     simp [tensor_apply, Ne.symm h]
   · simp
 
-lemma cyl_push [Cell.ExactTheory] (f : Wire A I K) (x) (J : Slots) [DecidableEq J] :
+lemma cyl_push (f : Wire A I K) (x) (J : Slots) [DecidableEq J] :
     cyl z (m.push f x) J = n.push (Wire.tensor z f (1 : Wire B J J)) (cyl z x J) := by
   apply n.injective
   ext w

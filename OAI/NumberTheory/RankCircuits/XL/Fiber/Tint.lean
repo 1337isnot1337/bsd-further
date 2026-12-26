@@ -253,7 +253,7 @@ lemma align (c : Cool q n) (hx : x ∈ K) (hy : y ∈ K)
 
 end Fine
 
-variable [FiberAPI] {A : Page q}
+variable {A : Page q}
 
 namespace Page
 
@@ -276,7 +276,6 @@ lemma dust_le (A : Page q) (s : Sail q) : (A.panel s).dust ≤ s.dust :=
 
 end Page
 
-omit [FiberAPI] in
 lemma safe_all : Safe (⊤ : Span X) :=
   ⟨⟨le_top,le_top⟩,fun _ _ => Span.mem_top _⟩
 

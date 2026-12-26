@@ -61,7 +61,7 @@ abbrev Reindex : NSA.Obj := lane ⟶ᵢ lane
 
 variable (s : Stage V) (d : Recipe) (q : Strip) (j : ℕ) (ε : ℝˢ)
 
-def run (w : Paint lane) : V.Flag := s.turn w • s.y
+@[legal_def 3] def run (w : Paint lane) : V.Flag := s.turn w • s.y
 
 def spin (r : Reindex) : V.Flag :=
   Prism.spinVote d q ε s.board r s.y s.run
@@ -70,8 +70,6 @@ def vote (r : Reindex) : V.Flag :=
   Prism.vote d q j ε s.board r s.y s.run s.P
 
 lemma vote_eq (r) : s.vote d q j ε r = s.spin d q ε r + s.P.scale (std (rampAmt d q j)) := rfl
-
-@[legal] theorem legal_run : Legal (@run G _ C) := by unfold run; legal
 
 @[legal] theorem legal_spin :
     Legal (fun V (s : Stage (V : C.Obj)) => s.spin d q) := by unfold spin; legal

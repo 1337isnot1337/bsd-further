@@ -19,9 +19,7 @@ namespace RadialView
 variable {X : C.Obj}
 
 /-- Interval projector (for l≤r). -/
-def slice (P : RadialView X) (l r : ℝˢ) : X ⟶ₕ X := P r - P l
-
-@[legal] theorem legal_slice : Legal (@slice G kx C) := by unfold slice; legal
+@[legal_def 3] def slice (P : RadialView X) (l r : ℝˢ) : X ⟶ₕ X := P r - P l
 
 structure On (P : RadialView X) (a b : ℝˢ) : Prop where
   legal : Legal P

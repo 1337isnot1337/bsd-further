@@ -57,9 +57,7 @@ variable {W : C.Obj} (f : V ⟶ₕ W)
 
 /-- Moment of restricted rank (see `fill_lift`); also related to leakage
 (`fill_leak`). -/
-def fill (X : V.Flag) := X.tr - X.moment f.ker
-
-@[legal] theorem legal_fill : Legal (@fill G kx C) := by unfold fill; legal
+@[legal_def 3] def fill (X : V.Flag) := X.tr - X.moment f.ker
 
 theorem fill_mid (X Y : V.Flag) : fill f (X.mid Y) ≤ (fill f X + fill f Y) / 2 := by
   rw [fill,tr_mid,fill,fill]; linarith only [moment_mid X Y f.ker]

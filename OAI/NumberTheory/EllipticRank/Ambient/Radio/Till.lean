@@ -13,7 +13,7 @@ open Gate Gems FQ NSA Growth HX ScaleSeq
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook] [z.Starry]
+variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
     {p : HPrime} (hp : z.cfg.Has p)
 include hp
 
@@ -43,7 +43,7 @@ lemma clears {x} (hx : z.Size x) {j : ℕˢ} (hj : j ≤ z.cfg.countMaster p)
   · exact z.clears_exact hp hx hj h
   have s : z.Size (z.cfg.fare p j) := ⟨z.cfg.fare_nonneg p j,h.trans hx.2⟩
   exact bot_unique ((inf_le_inf
-    (z.base.Q.red_mono p (z.widen hx s l)) le_rfl).trans
+    (z.base.Q.red_mono p (z.axis_widen hx s l)) le_rfl).trans
       (z.clears_exact hp s hj le_rfl).le)
 
 end Run

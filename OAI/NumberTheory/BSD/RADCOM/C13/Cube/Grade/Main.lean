@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sow
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sprout
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
@@ -40,7 +40,7 @@ private theorem fromP_cal {X X₀} (h : s.A.gen.FlatCut X) (k : s.fromP X X₀)
     dsimp only at this
     rwa [zero_add] at this
 
-variable [PhaseV.ProfileTheory] [VMark.JointTheory] [VMark.PECTheory] [Coh.MarkerAPI]
+variable [PhaseV.ProfileTheory] [VMark.JointTheory] [VMark.PECTheory]
 variable [Coh.HJetAPI] [Eul.GramTheory] [Pen.Laws]
 
 private theorem to_cal
@@ -59,7 +59,7 @@ private theorem to_cal
       (s.fromP_cal hflat hy) (pk k) (pk (k + 1)) (s.qualified u k safe τ)
   exact ⟨fun k => (cell k).left_meet, fun ha hw i k _ => (cell k).cell ha hw i⟩
 
-variable [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory]
+variable [TilingTheory] [PhaseRF.PushThm]
 
 private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
   -- At each scale the same partition calibrates every safe lifted cut.
@@ -86,9 +86,9 @@ private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
 end Scene
 
 public theorem grade
-    [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory] [Pen.Laws] [VMark.JointTheory]
-    [VMark.PECTheory] [PhaseV.ProfileTheory] [Coh.MarkerAPI] [Coh.HJetAPI] [Eul.GramTheory]
-    [PhaseRF.PrSlotTheory] : Grade where
+    [TilingTheory] [PhaseRF.PushThm] [Pen.Laws] [VMark.JointTheory]
+    [VMark.PECTheory] [PhaseV.ProfileTheory] [Coh.HJetAPI] [Eul.GramTheory] :
+    Grade where
   prepare := by
     intro _ x B ta tw axis gen ok bh bal ta_pos tw_pos
     have vt := axis.vertical

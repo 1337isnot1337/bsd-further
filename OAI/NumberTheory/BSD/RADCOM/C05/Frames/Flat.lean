@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Star.Real
@@ -40,93 +41,49 @@ theorem outer_norm {v : Half m} (hv : v ⬝ᵥ v = 1) : ‖outer v‖ = 1 :=
 theorem outer_self {v : Half m} (hv : v ⬝ᵥ v = 1) : outer v *ᵥ v = v := by
   simp [outer, Matrix.vecMulVec_mulVec, hv]
 
-theorem outer_ortho {v w : Half m} (h : v ⬝ᵥ w = 0) : outer v *ᵥ w = 0 := by
-  simp [outer, Matrix.vecMulVec_mulVec, h]
-
 theorem outer_eigen {B : Mat m} {v : Half m} {t : ℝ} (h : B *ᵥ v = t • v) :
     B * outer v = t • outer v := by
   rw [outer, Matrix.mul_vecMulVec, h, Matrix.smul_vecMulVec]
 
-theorem projector_decomposition {B : Mat m} (h : B.PosSemidef) :
-    ∃ (v : Fin m → Half m) (a : Fin m → ℝ),
-      (∀ i, v i ⬝ᵥ v i = 1) ∧
-      (∀ i j, i ≠ j → v i ⬝ᵥ v j = 0) ∧
-      (∀ i, 0 ≤ a i) ∧ (∀ i, a i ≤ ‖B‖) ∧
-      (∀ i, B *ᵥ v i = a i • v i) ∧
-      (∑ i, outer (v i)) = 1 := by
-  let v : Fin m → Half m := fun i => (h.1.eigenvectorBasis i).ofLp
-  let a := h.1.eigenvalues
-  have hv (i j) : v i ⬝ᵥ v j = if j = i then 1 else 0 := by
-    simpa only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-      using h.1.eigenvectorBasis.inner_eq_ite j i
-  have hu (i) : v i ⬝ᵥ v i = 1 := by rw [hv, ite_eq_left rfl]
-  have he (i) : B *ᵥ v i = a i • v i := h.1.mulVec_eigenvectorBasis i
-  have ha (i) : 0 ≤ a i := h.eigenvalues_nonneg i
-  refine ⟨v,a,hu,fun i j hij => (hv i j).trans (ite_eq_right (Ne.symm hij)),ha,?_,he,?_⟩
-  · intro i
-    simpa only [outer_eigen (he i), norm_smul, Real.norm_of_nonneg (ha i),
-      outer_norm (hu i), mul_one] using norm_mul_le B (outer (v i))
-  · let U : Mat m := h.1.eigenvectorUnitary
-    have hU : U * star U = 1 := Unitary.coe_mul_star_self _
-    refine Eq.trans ?_ hU
-    ext i j
-    simp only [Matrix.sum_apply, outer, Matrix.vecMulVec_apply, Matrix.mul_apply,
-      Matrix.star_apply, star_trivial]
-    rfl
+section
 
-/-- Raise the eigenvalues to R one by one, paying a cost per step. -/
-theorem raise_bound {B : Mat m} (hB : B.PosSemidef) {R c : ℝ} (hR : ‖B‖ ≤ R)
-    (f : Mat m → ℝ)
-    (step : ∀ {X : Mat m} {v : Half m} {a t : ℝ},
-      X.IsSymm → ‖X‖ ≤ R + m * R →
-      v ⬝ᵥ v = 1 → X *ᵥ v = a • v →
-      0 ≤ a → a ≤ R → 0 ≤ t → t ≤ R →
-      f X ≤ f (X + t • outer v) + c) :
-    f B ≤ f (R • 1) + m * c := by
-  obtain ⟨v,a,hu,ho,ha,hb,he,h1⟩ := projector_decomposition hB
-  let t i := R - a i
-  let D i := t i • outer (v i)
-  have hr : 0 ≤ R := (norm_nonneg _).trans hR
-  have ht (i) : 0 ≤ t i := sub_nonneg.mpr ((hb i).trans hR)
-  have tl (i) : t i ≤ R := sub_le_self _ (ha i)
-  let X (s : Finset (Fin m)) := B + ∑ i ∈ s, D i
-  have xs (s) : (X s).IsSymm := symm_of_psd <| hB.add <|
-    Matrix.posSemidef_sum s fun i _ => (outer_psd _).smul (ht i)
-  have xn (s) : ‖X s‖ ≤ R + m * R := by
-    refine (norm_add_le ..).trans (add_le_add hR ?_)
-    have hs : (s.card : ℝ) ≤ m := by
-      exact_mod_cast (s.card_le_univ.trans_eq (Fintype.card_fin m))
-    apply le_trans _ (mul_le_mul_of_nonneg_right hs hr)
-    rw [← nsmul_eq_mul, ← Finset.sum_const]
-    apply norm_sum_le_of_le
-    intro i _
-    simpa only [D, norm_smul, Real.norm_of_nonneg (ht i), outer_norm (hu i), mul_one]
-      using tl i
-  have xe (s) (i) (hi : i ∉ s) : X s *ᵥ v i = a i • v i := by
-    unfold X
-    rw [Matrix.add_mulVec, he, Matrix.sum_mulVec, Finset.sum_eq_zero, add_zero]
-    intro j hj
-    have hji : j ≠ i := by rintro rfl; exact hi hj
-    unfold D
-    rw [Matrix.smul_mulVec, outer_ortho (ho j i hji), smul_zero]
-  have allX : X Finset.univ = R • 1 := by
-    have hd (i) : D i = R • outer (v i) - B * outer (v i) := by
-      rw [outer_eigen (he i), ← sub_smul]
-    simp only [X, hd, Finset.sum_sub_distrib, ← Finset.smul_sum, ← Finset.mul_sum,
-      h1, mul_one]
-    abel
-  have h (s) : f B ≤ f (X s) + s.card * c := by
-    induction s using Finset.induction with
-    | empty => simp [X]
-    | @insert i s hi ih =>
-      have hx : X (insert i s) = X s + D i := by
-        unfold X; rw [Finset.sum_insert hi]; abel
-      rw [hx, Finset.card_insert_of_notMem hi, Nat.cast_add, Nat.cast_one, add_mul, one_mul,
-        add_comm (_ * c), ← add_assoc]
-      exact ih.trans (add_le_add
-        (step (xs s) (xn s) (hu i) (xe s i hi) (ha i) ((hb i).trans hR) (ht i) (tl i))
-        le_rfl)
-  simpa only [allX, Finset.card_univ, Fintype.card_fin] using h Finset.univ
+variable {ι : Type*} [Fintype ι]
+
+/-- A fixed order of the increments, used for both spectral and sign directions. -/
+def prior (i : ι) := Finset.univ.filter fun j => Fintype.equivFin ι j < Fintype.equivFin ι i
+
+theorem norm_subsum_le (D : ι → Mat m) (s : Finset ι) {R : ℝ} (h : ∀ i, ‖D i‖ ≤ R) :
+    ‖∑ i ∈ s, D i‖ ≤ Fintype.card ι * R := by
+  calc
+    _ ≤ ∑ _i ∈ s, R := norm_sum_le_of_le _ fun i _ => h i
+    _ ≤ ∑ _i : ι, R := Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.subset_univ _) (fun i _ _ => (norm_nonneg _).trans (h i))
+    _ = _ := by simp
+
+/-- Telescope an upper bound on the loss at each step of the path. -/
+theorem path_bound (B : Mat m) (D : ι → Mat m) (f : Mat m → ℝ) (d : ι → ℝ)
+    (step : ∀ i, let X := B + ∑ j ∈ prior i, D j
+                 f X ≤ f (X + D i) + d i) :
+    f B - f (B + ∑ i, D i) ≤ ∑ i, d i := by
+  let e := Fintype.equivFin ι
+  let cut n := Finset.univ.filter fun j => (e j).val < n
+  let F n := f (B + ∑ j ∈ cut n, D j)
+  classical
+  calc
+    _ = ∑ i : Fin (Fintype.card ι), (F i.val - F (i.val + 1)) := by
+      rw [Fin.sum_univ_eq_sum_range (fun n => F n - F (n + 1)), Finset.sum_range_sub']
+      simp [F, cut]
+    _ ≤ _ := by
+      rw [← e.sum_comp (fun i => F i.val - F (i.val + 1))]
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hs : cut ((e i).val + 1) = insert i (prior i) := by
+        ext j
+        simp [cut, prior, le_iff_lt_or_eq, e, or_comm, Fin.val_inj]
+      have hi : i ∉ prior i := by simp [prior]
+      simp only [F, hs, Finset.sum_insert hi, add_comm (D i), ← add_assoc, sub_le_iff_le_add']
+      exact step i
+
+end
 
 /-! ## Geometry of the defect -/
 
@@ -284,24 +241,60 @@ theorem defect_le {v : Half m} (hv : v ⬝ᵥ v = 1) {B : Mat m} (hb : B.PosSemi
   have hd : 0 ≤ d := mul_nonneg (Real.sqrt_nonneg _) p.width_nn
   have hr : 0 ≤ R := (norm_nonneg _).trans hR
   let c := Real.sqrt (2 * (R * d)) * Real.sqrt p.S
+  -- Raising each eigenvalue to R preserves the remaining eigenvectors.
+  let w : Fin m → Half m := fun i => (hb.1.eigenvectorBasis i).ofLp
+  let a := hb.1.eigenvalues
+  have hw (i j) : w i ⬝ᵥ w j = if j = i then 1 else 0 := by
+    simpa only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+      using hb.1.eigenvectorBasis.inner_eq_ite j i
+  have hu (i) : w i ⬝ᵥ w i = 1 := by simp [hw]
+  have he (i) : B *ᵥ w i = a i • w i := hb.1.mulVec_eigenvectorBasis i
+  have ha (i) : 0 ≤ a i := hb.eigenvalues_nonneg i
+  have har (i) : a i ≤ R := by
+    simpa only [outer_eigen (he i), norm_smul, Real.norm_of_nonneg (ha i),
+      outer_norm (hu i), mul_one] using (norm_mul_le B (outer (w i))).trans
+        (mul_le_mul_of_nonneg_right hR (norm_nonneg _))
+  have h1 : (∑ i, outer (w i)) = 1 := by
+    refine Eq.trans ?_ (Unitary.coe_mul_star_self hb.1.eigenvectorUnitary)
+    ext i j
+    simp only [Matrix.sum_apply, outer, Matrix.vecMulVec_apply, Matrix.mul_apply]
+    rfl
+  -- The endpoint is scalar, so the test vector v is also an eigenvector there.
+  let D i := (R - a i) • outer (w i)
+  have hD : B + ∑ i, D i = R • 1 := by
+    simp only [D, sub_smul, ← outer_eigen (he _), Finset.sum_sub_distrib,
+      ← Finset.smul_sum, ← Finset.mul_sum, h1, mul_one]
+    abel
+  have ht i : 0 ≤ R - a i := sub_nonneg.mpr (har i)
+  have hx (s) : ‖B + ∑ i ∈ s, D i‖ ≤ R + m * R := by
+    refine (norm_add_le ..).trans (add_le_add hR ?_)
+    simpa only [Fintype.card_fin] using norm_subsum_le D s (R := R) fun i => by
+      simpa only [D, norm_smul, Real.norm_of_nonneg (ht i), outer_norm (hu i), mul_one]
+        using sub_le_self R (ha i)
+  have hpath := path_bound B D (fun X => p.defect X (outer v)) (fun _ => c) (by
+    intro i X
+    have hs : X.IsSymm := symm_of_psd <| hb.add <|
+      Matrix.posSemidef_sum _ fun j _ => (outer_psd _).smul (ht j)
+    have hxw : X *ᵥ w i = a i • w i := by
+      rw [show X = B + _ from rfl, Matrix.add_mulVec, he, Matrix.sum_mulVec,
+        Finset.sum_eq_zero, add_zero]
+      intro j hj
+      have hij : i ≠ j := by rintro rfl; simp [prior] at hj
+      simp [D, Matrix.smul_mulVec, outer, Matrix.vecMulVec_mulVec, hw, hij]
+    have hxi : p.defect X (outer (w i)) ≤ d :=
+      p.defect_eigen (hu i) hs (ha i) hxw (add_le_add (hx _) (har i))
+    refine (p.defect_add (ht i) X (outer (w i)) (outer_norm hv)).trans (add_le_add le_rfl ?_)
+    unfold c
+    gcongr Real.sqrt (2 * ?_) * _
+    exact mul_le_mul_of_nonneg (sub_le_self R (ha i)) hxi (ht i) hd)
+  rw [hD, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hpath
   calc
-    _ ≤ p.defect (R • 1) (outer v) + m * c := by
-      refine raise_bound hb hR (fun X => p.defect X (outer v)) ?_
-      intro X w a t hs hx hw he ha har ht htr
-      have hx' : p.defect X (outer w) ≤ d :=
-        p.defect_eigen hw hs ha he (add_le_add hx har)
-      exact (p.defect_add ht X (outer w) (outer_norm hv)).trans
-        (add_le_add le_rfl (mul_le_mul_of_nonneg_right
-          (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg htr hx' ht hd) (by norm_num))) (Real.sqrt_nonneg _)))
+    _ ≤ p.defect (R • 1) (outer v) + m * c := sub_le_iff_le_add'.mp hpath
     _ ≤ d + m * c := by
-      apply add_le_add _ le_rfl
-      apply p.defect_eigen hv (Matrix.isSymm_one.smul R) hr
-        (by rw [Matrix.smul_mulVec, Matrix.one_mulVec])
-      rw [norm_smul, Real.norm_of_nonneg hr]
-      have hI : ‖(1 : Mat m)‖ ≤ 1 + m := by
-        nlinarith [mat_one_sq (m := m)]
-      linarith [mul_le_mul_of_nonneg_left hI hr]
+      have h := hx Finset.univ
+      rw [hD] at h
+      exact add_le_add (p.defect_eigen hv (Matrix.isSymm_one.smul R) hr
+        (by rw [Matrix.smul_mulVec, Matrix.one_mulVec]) (add_le_add h le_rfl)) le_rfl
 
 end Plan
 

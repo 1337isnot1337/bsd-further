@@ -31,10 +31,8 @@ theorem sp_balanced (S) : Balanced (splice S) := by
 abbrev Cube (V : C.Obj) := Mask → Vertex → V.Flag
 
 /-- Short reading with suffix. -/
-def shortRead (Y : Run V) (S : Mask) (i : Time) (w b) :=
+@[legal_def 3] def shortRead (Y : Run V) (S : Mask) (i : Time) (w b) :=
   Y (hval i) w (S ∪ road (hval i+1) w b)
-
-@[legal] theorem legal_shortRead : Legal (@shortRead G κ C) := by unfold shortRead; legal
 
 def compatible (p : HPerm Vertex) :=
   ∀ x z, splice deck (ipair (p x) z) = act p (splice deck (ipair x z))

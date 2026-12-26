@@ -29,19 +29,11 @@ def Vault (L : Layout S X) (v : X → K) (a b : ℝ) (W : Accept K S) : Prop :=
                   Fits t (w i) (u t + j i)
                     ∧ ((Raw.of L (w i)).obj ≠ 0 → W (Raw.of L (w i)).obj (j i))
 
-/--
-Liquid: spanned by not too many vaults. Allow the vaults extra
-mass according to log dimension of the output.
--/
-def Flow (L : Layout S X) (v : X → K) (a b : ℝ) (W : Accept K S) : Prop :=
-  ∃ (I : Type) (_ : Fintype I),
-    Fintype.card I ≤ (2 : ℝ) ^ b
-      ∧ ∃ (c : I → K) (y : I → X → K),
-        (∀ x, v x = ∑ i, c i * y i x) ∧ ∀ i, Vault L (y i) (a + bits X) b W
-
-/-- Liquid, object version. -/
-def Liquid (r : Obj K S) (a b : ℝ) (W : Accept K S) : Prop :=
-  ∀ ⦃X⦄ [Fintype X] (L : Layout S X) (v : X → K), (Raw.of L v).obj = r → Flow L v a b W
+/-- The same vault bound on an object, allowing log size of output
+in the tax cutoff. The size allowance is additive on products. -/
+def Backed (r : Obj K S) (a b : ℝ) (W : Accept K S) : Prop :=
+  r ≠ 0 → ∀ ⦃X⦄ [Fintype X] (L : Layout S X) (v : X → K), (Raw.of L v).obj = r →
+    Vault L v (a + bits X) b W
 
 variable {L : Layout S X} {M : Layout S Y} {v : X → K} {z : Y → K}
 variable {a b a' b' : ℝ} {W W' W'' : Accept K S}
@@ -110,99 +102,32 @@ theorem comap (h : Vault L v a b W) (e : Y ≃ X) (he : M.Local L e) : Vault M (
 
 end Vault
 
-namespace Flow
+theorem Vault.backed (h : Vault L v (a + bits X) b W) :
+    Backed (Raw.of L v).obj a b W := by
+  intro hn Y _ M z eq
+  obtain ⟨e, he, hv⟩ := Raw.iso_of eq (eq.symm ▸ hn)
+  rw [show z = v ∘ e from funext hv, bits_congr e]
+  exact h.comap e he
 
-theorem zero : Flow L (0 : X → K) a b W := ⟨
-  Empty,
-  inferInstance,
-  by simpa using Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) b,
-  Empty.elim,
-  Empty.elim,
-  by simp,
-  fun i => i.elim
-⟩
-
-theorem mono (h : Flow L v a b W) (ea : a ≤ a') (eb : b ≤ b') (ew : ∀ r j, W r j → W' r j)
-    : Flow L v a' b' W' := by
-  obtain ⟨I, tI, hi, c, y, e, g⟩ := h
-  exact ⟨I, tI, hi.trans (two_mono eb), c, y, e, fun i => (g i).mono (by gcongr) eb ew⟩
-
-theorem prod
-    [Nonempty X] [Nonempty Y]
-    (hv : Flow L v a b W) (hz : Flow M z a' b' W')
-    (hw : ∀ r j s i, W r j → W' s i → r * s ≠ 0 → W'' (r * s) (j + i))
-    : Flow (L.prod M) (tmul v z) (a + a') (b + b') W'' := by
-  obtain ⟨I, tI, hi, c, w, e, g⟩ := hv
-  obtain ⟨J, tJ, hj, c', w', e', g'⟩ := hz
-  refine ⟨
-    I × J,
-    inferInstance,
-    ?_,
-    (fun p => c p.1 * c' p.2),
-    (fun p => tmul (w p.1) (w' p.2)),
-    fun x => ?_,
-    fun p => ?_
-  ⟩
-  · rw [Fintype.card_prod, Nat.cast_mul, two_add]
-    exact mul_le_mul hi hj (by positivity) (by positivity)
-  · rw [tmul_apply, e, e', Finset.sum_mul, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun _ _ => ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => mul_mul_mul_comm ..
-  · rw [bits_prod, add_add_add_comm]
-    exact (g _).prod (g' _) hw
-
-theorem comap (h : Flow L v a b W) (e : Y ≃ X) (he : M.Local L e) : Flow M (v ∘ e) a b W := by
-  obtain ⟨I, tI, hi, c, y, f, g⟩ := h
-  refine ⟨I, tI, hi, c, (fun i => y i ∘ e), fun _ => f _, fun i => ?_⟩
-  rw [bits_congr e]
-  exact (g i).comap e he
-
-theorem liquid (h : Flow L v a b W) : Liquid (Raw.of L v).obj a b W := by
-  intro Y _ M z eq
-  rcases Raw.obj_eq.mp eq with ⟨e, he, hz⟩ | ⟨hz, _⟩
-  · rw [show z = v ∘ e from funext hz]
-    exact h.comap e he
-  · rw [show z = 0 from hz]
-    exact zero
-
-end Flow
-
-namespace Liquid
-
-variable {x y : Obj K S}
-
-theorem mono (h : Liquid x a b W) (ea : a ≤ a') (eb : b ≤ b') (ew : ∀ r j, W r j → W' r j)
-    : Liquid x a' b' W' := fun ⦃_⦄ _ L v e =>
-  (h L v e).mono ea eb ew
-
-theorem zero : Liquid (0 : Obj K S) a b W := by
-  intro X _ L v e
-  rw [show v = 0 from Raw.obj_zero.mp e]
-  exact Flow.zero
-
-theorem one (hw : W 1 0) : Liquid (1 : Obj K S) 0 0 W := by
-  apply Flow.liquid (L := (Raw.one K S).lay) (v := (Raw.one K S).val)
-  refine
-    ⟨Unit, inferInstance, by simp, (fun _ => 1), (fun _ => (Raw.one K S).val), by simp, fun _ => ?_⟩
+theorem Backed.one (hw : W 1 0) : Backed (1 : Obj K S) 0 0 W := by
+  apply Vault.backed (L := (Raw.one K S).lay) (v := (Raw.one K S).val)
   rw [bits_subsingleton, add_zero]
   exact Vault.trivial (fun _ => isIntegral_one) (fun _ => Fits.unit _) hw
 
-theorem mul
-    (hx : Liquid x a b W) (hy : Liquid y a' b' W')
+theorem Backed.mul {x y : Obj K S}
+    (hx : Backed x a b W) (hy : Backed y a' b' W')
     (hw : ∀ r j s i, W r j → W' s i → r * s ≠ 0 → W'' (r * s) (j + i))
-    : Liquid (x * y) (a + a') (b + b') W'' := by
-  by_cases e : x * y = 0
-  · rw [e]; exact zero
+    : Backed (x * y) (a + a') (b + b') W'' := by
   obtain ⟨r, rfl⟩ := x.exists_rep
   obtain ⟨s, rfl⟩ := y.exists_rep
   let := Fintype.ofFinite r.X
   let := Fintype.ofFinite s.X
-  have : Nonempty r.X := ⟨(Raw.exists_ne (left_ne_zero_of_mul e)).choose⟩
-  have : Nonempty s.X := ⟨(Raw.exists_ne (right_ne_zero_of_mul e)).choose⟩
-  exact ((hx r.lay r.val rfl).prod (hy s.lay s.val rfl) hw).liquid
-
-end Liquid
+  intro hn
+  have : Nonempty r.X := ⟨(Raw.exists_ne (left_ne_zero_of_mul hn)).choose⟩
+  have : Nonempty s.X := ⟨(Raw.exists_ne (right_ne_zero_of_mul hn)).choose⟩
+  apply Vault.backed (L := r.lay.prod s.lay) (v := tmul r.val s.val) _ hn
+  rw [bits_prod, add_add_add_comm]
+  exact (hx (left_ne_zero_of_mul hn) _ _ rfl).prod (hy (right_ne_zero_of_mul hn) _ _ rfl) hw
 
 section LocalFinite
 
@@ -223,14 +148,14 @@ theorem Vault.finite_mono (h : Vault L v a b W) (ew : ∀ r j, r ≠ 0 → W r j
   filter_upwards [eg] with i gi
   exact ⟨hv, u, hu, fun t => ⟨J t, tJ t, hi t, w t, j t, e t, fun k => ⟨(g t k).1, gi t k⟩⟩⟩
 
-theorem Liquid.finite_mono
-    {x : Obj K S} (h : Liquid x a b W) (ew : ∀ r j, r ≠ 0 → W r j → ∀ᶠ i in l, V i r j)
-    : ∀ᶠ i in l, Liquid x a b (V i) := by
+theorem Backed.finite_mono
+    {x : Obj K S} (h : Backed x a b W) (ew : ∀ r j, r ≠ 0 → W r j → ∀ᶠ i in l, V i r j)
+    : ∀ᶠ i in l, Backed x a b (V i) := by
+  by_cases hn : x = 0
+  · exact Eventually.of_forall fun _ h => (h hn).elim
   obtain ⟨r, rfl⟩ := x.exists_rep
   let := Fintype.ofFinite r.X
-  obtain ⟨J, tJ, hi, c, y, e, g⟩ := h r.lay r.val rfl
-  filter_upwards [eventually_all.mpr fun j => (g j).finite_mono ew] with i gi
-  exact Flow.liquid (L := r.lay) (v := r.val) ⟨J, tJ, hi, c, y, e, gi⟩
+  exact ((h hn r.lay r.val rfl).finite_mono ew).mono fun _ g => g.backed
 
 end LocalFinite
 
@@ -314,34 +239,6 @@ theorem Vault.exit
       · rw [h]; exact Small.zero
       refine Small.sum _ _ fun x _ => ((Small.of_int (hf' x)).mul (h x)).mono ?_
       linarith only [hb, hc, bits_nonneg X]
-
-theorem Flow.exit
-    (h : Flow L v a b W) (hb : 0 ≤ b) (hc : 0 ≤ c) (hneg : a + b + c + 2 * bits X < 0)
-    (hw : ∀ r j, W r j → r ≠ 0 → 0 ≤ j → r ∈ A)
-    : Tests A c (b + (bits (Till K) + b)) L v := by
-  obtain ⟨I, tI, hi, d, y, e, g⟩ := h
-  choose R small inA test using
-    (fun i => (g i).exit hb hc (by linarith only [hneg]) hw)
-  refine ⟨Finset.univ.biUnion R, ?_, ?_, ?_⟩
-  · rw [two_add]
-    calc
-      _ ≤ ∑ i, ((R i).card : ℝ) := by
-        rw [← Nat.cast_sum]
-        exact_mod_cast Finset.card_biUnion_le
-      _ ≤ ∑ _i : I, (2 : ℝ) ^ (bits (Till K) + b) := Finset.sum_le_sum fun i _ => small i
-      _ ≤ _ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right hi (by positivity)
-  · intro z hz
-    obtain ⟨i, _, hz⟩ := Finset.mem_biUnion.mp hz
-    exact inA i z hz
-  · intro f hf hz
-    simp_rw [e, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    simp_rw [mul_left_comm _ (d i), ← Finset.mul_sum]
-    rw [test i f hf _, mul_zero]
-    exact fun z h => hz z (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, h⟩)
 
 end Exit
 

@@ -8,7 +8,7 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Menu
 # Finance a transaction
 
 It suffices to finance a covering menu by price comparison after arbitrary site maps.
-We absorb powers, spectators and restrictions, to apply the engine.
+We absorb powers, spectators and restrictions into this test.
 -/
 
 @[expose] public noncomputable section
@@ -17,6 +17,7 @@ namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.PlaceGrid
 
 open Tensor TensorPrice
 open scoped Pointwise Classical
+open Filter
 
 variable {K S : Type} [Field K] [NumberField K] [Ports K]
 
@@ -86,20 +87,45 @@ variable [Laws]
 lemma buy [Finite S] [Nonempty S] (h : Finance D Y)
     {x z : Obj K S} (hx : x ∈ D) (rel : x.Res z) :
     AsymptoticSpan z Y := by
-  apply engine z Y (fun p => p.pay Y) Y.live (Menu.finite_pow Y.finite)
-  · intro p
-    obtain ⟨y, hy, _, eq⟩ := p.pay_achieve Y
-    exact ⟨y, hy, eq.le⟩
-  · intro a
-    obtain ⟨J, hj, T, ft, i, hi, P, ext, U, fund, low⟩ := h a
-    have : Nonempty T := Nonempty.map i inferInstance
-    refine ⟨J, hj, T, ft, i, hi, P, ext, U, fund,
-      buy_of_prices _ _ U.finite U.live (fun q => ?_)⟩
-    obtain ⟨y, hy, _, eq⟩ := q.pay_achieve U
-    refine ⟨y, hy, le_trans ?_ ((low q).trans eq.le)⟩
-    rw [q.pow, ← q.pull_apply]
-    exact mul_le_mul_of_nonneg_left (((q.pull i).res rel).trans
-      ((q.pull i).le_pay hx)) (Nat.cast_nonneg _)
+  obtain ⟨r, rfl⟩ := z.exists_rep
+  apply TensorPrice.splice _ _ Y.live
+  intro c hc ε he
+  let a := -(ε / 2 + c + 2 * bits r.X)
+  have hd : 0 < ε / 4 := by positivity
+  obtain ⟨j, hj, T, ft, f, hf, P, ext, U, fund, low⟩ := h (a - ε / 4)
+  have : Nonempty T := Nonempty.map f inferInstance
+  obtain ⟨y, hy, yn⟩ := U.live
+  -- Increase the common length so that the coordinate vectors are available.
+  obtain ⟨k, hk, complete⟩ := Bond.complete hj hd yn (fund y hy)
+  let J := j * k
+  have pos : 0 < J := Nat.mul_pos hj hk
+  have buy : AsymptoticSpan ((Obj.map f r.obj) ^ J) (U ^ k) := by
+    refine buy_of_prices _ _ (Menu.finite_pow U.finite k) (U.live.pow k) (fun q => ?_)
+    obtain ⟨w, hw, _, eq⟩ := q.pay_achieve U
+    refine ⟨w ^ k, Set.pow_mem_pow hw, ?_⟩
+    rw [show J = j * k from rfl, pow_mul, q.pow, q.pow, q.pow, ← q.pull_apply]
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+    refine le_trans ?_ ((low q).trans eq.le)
+    exact mul_le_mul_of_nonneg_left (((q.pull f).res rel).trans
+      ((q.pull f).le_pay hx)) (Nat.cast_nonneg _)
+  obtain ⟨A, fa, hb, tickets⟩ := Fund.pad pos (by
+    simp only [J, Nat.mul_comm j, Nat.cast_mul, mul_assoc]
+    exact fund.pow k) buy complete hd hc (half_pos he)
+  have room : a + ε / 2 + c + 2 * bits r.X ≤ 0 := by unfold a; linarith only
+  obtain ⟨B, fb, cheap, upgrade⟩ := redeem fa (r.map f) hc he room hb
+  obtain ⟨g, hg⟩ := hf.hasLeftInverse
+  refine ⟨J, pos, B.pre f, Alpha.finite_pre fb hg, fun m y hy _ => ?_, ?_⟩
+  · refine buy_of_prices _ _ (Menu.finite_pow Y.finite m) (Y.live.pow m) (fun i => ?_)
+    obtain ⟨z, hz, _, eq⟩ := i.pay_achieve Y
+    have hi : i y ≤ m * i.pay Y :=
+      (congrArg (fun q : Price K S => q y) (ext i)).symm.trans_le (cheap m (Obj.map f y) hy i)
+    exact ⟨z ^ m, Set.pow_mem_pow hz, hi.trans_eq (by rw [i.pow, eq])⟩
+  · have tend : Tendsto (J * ·) atTop atTop :=
+      tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n pos) tendsto_id
+    filter_upwards [tickets, tend.eventually upgrade] with n t u
+    apply DualBound.word_unmap hg
+    rw [map_pow]
+    exact u t
 
 lemma tx (h : ∀ {T} [Finite T] [Nonempty T] (f : S → T),
     Finance (Menu.map f D) (Menu.map f Y)) :

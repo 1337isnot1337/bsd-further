@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Fee
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Price transfer
@@ -28,8 +29,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P] {k : Kit T W P}
   {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Coh.MarkerAPI]
-  [SlotTheory]
+  [FrameLaw]
 
 namespace Active
 variable (h : k.Active L D)

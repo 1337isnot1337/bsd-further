@@ -34,15 +34,13 @@ variable {q : Primes}
 
 variable {t : X}
 
-variable [FiberAPI]
-
 lemma tip_integral {c} (h : c ∈ tips (plinth q)) :
     c ∈ snow q ∧ v q c ≤ 1 := by
-  refine ⟨Passive.tips_mem (pedestal q) (roots_away (tame_plinth q)) h,?_⟩
+  refine ⟨FieldChart.tip_mem (pedestal q) (roots_away (tame_plinth q)) h, ?_⟩
   by_cases n : c = 0
   · simp [n]
-  simpa only [sub_zero] using (Passive.tips_diff (pedestal q) (reduces q)
-    (tame_plinth q) h (Passive.tips_zero (pedestal q)) n).le
+  simpa only [sub_zero] using (FieldChart.tip_diff (pedestal q) (reduces q)
+    (tame_plinth q) h (FieldChart.tip_zero (pedestal q)) n).le
 
 lemma BaseParam.forms (p : BaseParam q t) :
     t = (axis q)⁻¹ ∨ ∃ c ∈ snow q, v q c ≤ 1 ∧ t = axis q - constX c :=
@@ -114,17 +112,14 @@ namespace Point
 
 variable {x y : A.Point}
 
-omit [FiberAPI] in
 lemma ring (x : A.Point) : Local x.R x.m := x.reads.ring
 
-omit [FiberAPI] in
 @[ext] lemma ext (e : x.R = y.R) : x = y := by
   have x' := e ▸ x.ring
   have y' := y.ring
   have d := le_antisymm (y'.closed x'.pocket x'.proper) (x'.closed y'.pocket y'.proper)
   cases x; cases y; cases e; cases d; rfl
 
-omit [FiberAPI] in
 lemma eq (h : x.R ≤ y.R) : x = y := by
   obtain ⟨_,i,g⟩ := y.spec
   exact ext (le_antisymm h (g x.reads (h.trans i)))
@@ -230,10 +225,8 @@ lemma center : x.R ⊓ x.seat.P = x.m := by
     silk [x.refines,x.ring,x.seat.ring,f⁻¹]
   silk [x.ring]
 
-omit [FiberAPI] in
 lemma cuts : Cuts (beams q x.R) A.F x.R := x.reads.cuts
 
-omit [FiberAPI] in
 lemma le : x.R ≤ A.F := x.cuts.le
 
 lemma constants : A.O ≤ x.R := x.reads.constants
@@ -287,12 +280,10 @@ lemma const_small {c} (h : c ∈ A.K) : constX c ∈ x.m ↔ v q c < 1 := by
 /-- On the component s. -/
 def On (s : Sail q) : Prop := s.w ∈ beams q x.R
 
-omit [FiberAPI] in
 lemma on_panel (s) : x.On s ↔ x.R ≤ (A.panel s).W := by
   rw [On,beams,Set.mem_ofPred, and_iff_right s.cut,A.panel_W]
   silk [x.le]
 
-omit [FiberAPI] in
 lemma on_sail (i : A.Panel) : x.On i.sail ↔ x.R ≤ i.W := by
   rw [x.on_panel,i.back]
 
@@ -321,7 +312,6 @@ lemma small (hm : f ∈ x.m) : ∃ w ∈ beams q x.R, w f < 1 := by
   have := x.cuts.unit_iff.mpr ⟨n,x.le r,fun _ h => (x.cuts.bound h r).antisymm (k _ h)⟩
   silk [x.ring]
 
-omit [FiberAPI] in
 lemma small_mem {w} (hw : w ∈ beams q x.R) (hf : f ∈ x.R) (h : w f < 1) : f ∈ x.m := by
   by_contra n
   exact h.ne (x.cuts.unit hw (by silk [x.ring]))

@@ -2,9 +2,10 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Rate
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Separation by score geometry in a thin band
@@ -279,12 +280,12 @@ lemma mono (s : A' ⊆ A) (a : Helps F U A) : Helps F U A' := by
   exact ⟨Q,l,fun z hz ha => u z hz (s ha),b,c⟩
 
 include h
-lemma empty [KernelTheory] : Helps F U ∅ := by
+lemma empty : Helps F U ∅ := by
   refine .of_forall fun _ => ⟨1,one_pos,fun B _ =>
     ⟨0,lowerSemicontinuous_const,by simp,bot_le,?_⟩⟩
   rw [h.k.charge_zero, EReal.coe_nonneg]; positivity
 
-lemma union [KernelTheory] (a : Helps F U A) (b : Helps F U A') :
+lemma union (a : Helps F U A) (b : Helps F U A') :
     Helps F U (A ∪ A') := by
   filter_upwards [a,b] with ℓ ha hb
   obtain ⟨C,c,f⟩ := ha
@@ -321,8 +322,6 @@ lemma bound : ∃ K : ℝ, 0 ≤ K ∧ ∀ B : Box,
       rw [sq, ← mul_assoc _ B.h B.h]
       gcongr
       exact B.ell_mul_allowance_le
-
-variable [KernelTheory] [SlotTheory]
 
 lemma caps (hsup : Supply F) (q : G) {s t : ℝ} (hs : 0 ≤ s) (ht : s < t)
     (hu : IsOpen U) (sub : cap q s ⊆ U) :
@@ -382,7 +381,7 @@ lemma compact (hsup : Supply F) (ha : IsCompact A) (hu : IsOpen U) (sub : A ⊆ 
     QGroup.norm_coe, QGroup.norm_coe]
   linarith only [hdot]
 
-lemma separates [PrSlotTheory] (hsup : Supply F) : F.Separates := by
+lemma separates (hsup : Supply F) : F.Separates := by
   intro A U ha hu sub
   filter_upwards [compact h hsup ha hu sub] with ℓ hℓ
   obtain ⟨C,c,b⟩ := hℓ
@@ -404,7 +403,7 @@ lemma separates [PrSlotTheory] (hsup : Supply F) : F.Separates := by
 
 end Helps
 
-public theorem separation [KernelTheory] [SlotTheory] [PrSlotTheory] : SeparatorThm where
+public theorem separation : SeparatorThm where
   separates h := Helps.separates h
 
 end OAI.NumberTheory.BSD.RADCOM.Trials

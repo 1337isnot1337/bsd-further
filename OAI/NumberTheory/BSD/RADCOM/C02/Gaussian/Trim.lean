@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Tower
 
@@ -293,7 +294,7 @@ lemma refine_all (A : S.F) (n : ℕ) (hn : 0 < n) :
   normal hx := u.normal hx
   refine_all := refine_all u
 
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 lemma finalUpgrade {ok final : Stage ν → Prop} (hk : Stable ok)

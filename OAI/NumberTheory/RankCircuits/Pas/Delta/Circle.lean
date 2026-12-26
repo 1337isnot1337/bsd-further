@@ -26,10 +26,8 @@ lemma kernel (a) : (φ).ker ≤ ((φ).comp (E a)).ker := by
     z.radY_powY h.live h.hp z.valid_canon,Hom.comp_apply,← Hom.mem_ker,vl_ker]
   exact Hom.mem_range.mpr ⟨_,rfl⟩
 
-def circle : RadialView (z.vault s p e) :=
+@[legal_def 6] def circle : RadialView (z.vault s p e) :=
   fun a => (φ).epiDesc _ (z.vl_surjective ..) (h.kernel a)
-
-@[legal] theorem legal_circle : Legal h.circle := by unfold circle; legal
 
 lemma through (a) : (h.circle a).comp φ = (φ).comp (E a) := by
   ext x; rw [circle, Hom.comp_apply,Hom.epiDesc_spec]

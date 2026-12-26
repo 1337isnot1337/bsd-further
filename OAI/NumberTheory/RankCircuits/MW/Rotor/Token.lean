@@ -18,16 +18,14 @@ variable
 
 variable (S) (x : C.Loop)
 
-def flash (z : Ink) : S.V.Aut := C.play S.s (C.lamp x z)
-@[legal] theorem legal_flash : Legal (flash S) := by unfold flash; legal
+@[legal_def 2] def flash (z : Ink) : S.V.Aut := C.play S.s (C.lamp x z)
 
 @[simp] theorem flash_zero : flash S x 0 = 1 := by
   rw [flash,lamp_zero,play_one S.live]
 
-def refCut (z : Ink) (U : S.V.Sub) : S.V.Sub :=
+@[legal_def 2] def refCut (z : Ink) (U : S.V.Sub) : S.V.Sub :=
   Book.Label.hi (C.play S.s (C.draw x (lead C.E (-z) 1))).hom
     (C.play S.s (C.draw x (tail C.E (-z) 1))).hom U
-@[legal] theorem legal_refCut : Legal (refCut S) := by unfold refCut; legal
 
 variable {S}
 

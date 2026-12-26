@@ -41,10 +41,8 @@ theorem Point.prod_ext {p q : H.Point o (prod A B)}
 
 variable (H)
 
-def pair (x : H.Signal A) (y : H.Signal B) : H.Signal (prod A B) :=
+@[legal_def 5] def pair (x : H.Signal A) (y : H.Signal B) : H.Signal (prod A B) :=
   H.send (inl A B) x + H.send (inr A B) y
-
-@[legal] theorem legal_pair : Legal (@pair _ _ _ _ H) := by unfold pair; legal
 
 @[simp] theorem fst_pair (x : H.Signal A) (y : H.Signal B) :
     H.send (fst A B) (H.pair x y) = x := by
@@ -57,12 +55,10 @@ def pair (x : H.Signal A) (y : H.Signal B) : H.Signal (prod A B) :=
   simp
 
 /-- Product ticket via left and right sockets. -/
-def product (E : H.Ticket A) (F : H.Ticket B) : H.Ticket (prod A B) :=
+@[legal_def 5] def product (E : H.Ticket A) (F : H.Ticket B) : H.Ticket (prod A B) :=
   let w := E.into (L s)
   let v := F.into (R s)
   ⟨w.g ⊔ v.g,H.pair w.x v.x,w.ok.sup v.ok,(w.good.send _).add (v.good.send _)⟩
-
-@[legal] theorem legal_product : Legal (@product _ _ _ _ H) := by unfold product; legal
 
 variable (E : H.Ticket A) (F : H.Ticket B)
 

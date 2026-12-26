@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Diag
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C12.Nearest.Limit
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -28,8 +29,6 @@ public class OutDescent (F : W.Strong V) (L : Joint U V D) : Prop where
     : P.NL → Q.NL → 0 < P.base.rk → x ≤ Q.base.full → (P * Q).Wit (P.base.full * x) → Q.Wit x
 
 variable {κ : Type*} [Small.{1} κ] {Uj : Ultrafilter κ} {J : Joint Uj W V}
-variable [TensorPressureTheory]
-
 /-- Inner estimate on the base system. -/
 private theorem close_cylinder
     (δ : J.Const)

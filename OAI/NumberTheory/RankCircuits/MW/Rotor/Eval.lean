@@ -111,18 +111,14 @@ private theorem readout (z : Ink) (b : Bool) (q k : P.Word)
     simp only [Finset.sum_apply,e,Pi.mul_apply,Function.comp_apply,Pi.zero_apply]
     convert! (rawRead _ z b q k (x i)).2 a
 
-def pitch (z : Ink) (b : Bool) (q : P.Word) : S.V.Aut :=
+@[legal_def 7] def pitch (z : Ink) (b : Bool) (q : P.Word) : S.V.Aut :=
   C.play S.s (C.draw x (P.letter z b q))
 
-def note (z : Ink) (s : P.Sheet) (q : P.Word) : S.V.End :=
+@[legal_def 4] def note (z : Ink) (s : P.Sheet) (q : P.Word) : S.V.End :=
   C.listen S.s (P.eval x z s q)
 
-def tune (s : P.Sheet) (q : P.Word) : S.V.End :=
+@[legal_def 4] def tune (s : P.Sheet) (q : P.Word) : S.V.End :=
   C.listen S.s (C.const (P.coeff s q))
-
-@[legal] theorem legal_pitch (z b) : Legal (P.pitch x z b) := by unfold pitch; legal
-@[legal] theorem legal_note : Legal P.note := by unfold note; legal
-@[legal] theorem legal_tune : Legal P.tune := by unfold tune; legal
 
 @[simp] theorem pitch_zero (q) : P.pitch x 0 false q = 1 := by
   rw [pitch, P.letter_zero, play_one S.live]

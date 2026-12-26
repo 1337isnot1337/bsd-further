@@ -21,34 +21,26 @@ variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
 
 variable (u : q.Run)
 
-def carrier (i t e) :=
+@[legal_def 5] def carrier (i t e) :=
   q.bank.run (q.game.showAt (u.old t) (u.new t) i e (u.high t i)) (u.Z.cut t)
 
 /-- Card's layer refund at prime p. -/
-def coin (i t e p) :=
+@[legal_def 5] def coin (i t e p) :=
   (z.sec k.W.v).refund (k.skin (q.s i)) (k.enter (q.s i)) (u.carrier i t e)
     ((u.floor i).cut t) p
 
-def reserve (i p e) := q.field.area fun t => u.coin i t e p
-def fund (i p) := q.game.avg (u.reserve i p)
+@[legal_def 5] def reserve (i p e) := q.field.area fun t => u.coin i t e p
+@[legal_def 5] def fund (i p) := q.game.avg (u.reserve i p)
 
+@[legal_def 5]
 def tab (i j p) := q.game.avg fun e => if q.game.active j e then u.reserve i p e else 0
 
-def meter (i t e p) :=
+@[legal_def 5] def meter (i t e p) :=
   piece z (q.s i) p (k.hearth (q.s i) p (u.carrier i t e) ((u.floor i).cut t))
     ((u.reply i e).cut t)
 
-def capture (i p e x) := q.field.area fun t => u.meter i t e p x
-def pot (i p x) := q.game.avg fun e => u.capture i p e x
-
-@[legal] theorem legal_carrier : Legal u.carrier := by unfold carrier; legal
-@[legal] theorem legal_coin : Legal u.coin := by unfold coin; legal
-@[legal] theorem legal_reserve : Legal u.reserve := by unfold reserve; legal
-@[legal] theorem legal_fund : Legal u.fund := by unfold fund; legal
-@[legal] theorem legal_tab : Legal u.tab := by unfold tab; legal
-@[legal] theorem legal_meter : Legal u.meter := by unfold meter; legal
-@[legal] theorem legal_capture : Legal u.capture := by unfold capture; legal
-@[legal] theorem legal_pot : Legal u.pot := by unfold pot; legal
+@[legal_def 5] def capture (i p e x) := q.field.area fun t => u.meter i t e p x
+@[legal_def 5] def pot (i p x) := q.game.avg fun e => u.capture i p e x
 
 theorem reserve_nonneg (i p e) : 0 ≤ u.reserve i p e := by
   unfold reserve

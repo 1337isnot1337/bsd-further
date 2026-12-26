@@ -301,7 +301,7 @@ private theorem detect {T : Tower} {W : Coh} [W.Coords] {a : ℕ} {M : Mix T W a
 
 public theorem conclusion
     [BackAPI] [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
-    [Coh.BackLocal] [Mix.PacketAPI] [LitMult.Arithmetic] [Kernel] [Coh.HWallsAPI] [WallDetTheory]
+    [Coh.BackLocal] [Mix.PacketAPI] [Kernel] [Coh.HWallsAPI] [WallDetTheory]
     [MarkerAPI] [Coh.JetShortenAPI] [ShearAPI] : Mix.ReturnsThm := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post

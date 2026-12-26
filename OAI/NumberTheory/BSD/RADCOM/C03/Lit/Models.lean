@@ -65,17 +65,40 @@ lemma Good.crt {g : Ground} {a b : Bill} (ha : A.Good g)
   rw [sandwich_sub]
   exact ha.sandwich.sub (.refl _)
 
+structure Masked (S : Zone r) (h c : ℝ) (A B : X.Mat Y) : Prop extends Models S h c A B where
+  away : ∀ v ∉ S, Low v (c - h) (entries B)
+
+/-- At the given rational place, allow the full fee on the zone and
+only the error bound off it. The same approximation gives both bounds. -/
+lemma Local.masked (ha : A.Local S c) (p : 0 ≤ h) :
+    ∃ B, Masked S h c A B := by
+  obtain ⟨a, hx, hd, eq⟩ := Bill.exists_zero_deg_at ⊤ r (c - h)
+  let b := a + h • S.bill
+  have le : a ≤ b := le_add_of_nonneg_right (smul_nonneg p S.bill_nonneg)
+  have inside (v) (hv : v ∈ S) : b v = c := by
+    simp [b, eq, Zone.bill_mem hv]
+  have outside (v) (hv : v ∉ S) : b v = c - h := by
+    simp [b, eq, Zone.bill_notMem hv]
+  have bound (v) (hv : v ∈ S) : Low v (b v) (entries A) := by
+    rw [inside v hv]
+    exact ha.low v hv
+  obtain ⟨B, hb, hp, err⟩ := ha.toGood.crt hx hd.ge S.over_all le bound
+  refine ⟨B, ⟨hb.global hp, hb.loc hp ?_, ?_⟩, ?_⟩
+  · intro v _
+    by_cases hv : v ∈ S
+    · exact (inside v hv).le
+    · exact (outside v hv).trans_le (sub_le_self _ p)
+  · intro v hv
+    simpa only [eq] using err v hv
+  · intro v hv
+    exact (hp.low hb.based v).mono (outside v hv).le
+
 /-- Existence, also for formal negative durations. -/
 lemma Local.models (ha : A.Local S c) (h : ℝ) : Models S h c A (A.model S h c) := by
   apply Classical.epsilon_spec
-  obtain ⟨a,hx,hd,eq⟩ := Bill.exists_zero_deg_at ⊤ r (c - max h 0)
-  let b := a + max h 0 • Bill.atRP r
-  have le : a ≤ b :=
-    le_add_of_nonneg_right (smul_nonneg (le_max_right ..) (Bill.atRP_nonneg _))
-  have be (v : Abs r) : b v = c := by simp [b,eq]
-  obtain ⟨B,hb,hp,err⟩ := ha.toGood.crt hx hd.ge S.over_all le (by simpa [be] using ha.low)
-  refine ⟨B,hb.global hp,hb.loc hp (fun v _ => (be v).le),fun v hv => ?_⟩
-  exact (err v hv).mono (by rw [eq]; gcongr; exact le_max_left ..)
+  obtain ⟨B, m⟩ := ha.masked (le_max_right h 0)
+  exact ⟨B, m.gl, m.loc, fun v hv =>
+    (m.err v hv).mono (sub_le_sub_left (le_max_left h 0) c)⟩
 
 namespace Models
 variable {B B' : X.Mat Y}

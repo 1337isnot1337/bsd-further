@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Standard
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid

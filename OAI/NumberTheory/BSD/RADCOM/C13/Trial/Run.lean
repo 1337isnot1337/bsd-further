@@ -55,7 +55,7 @@ namespace Run
 variable [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
     (x : Run r B ta tw e L)
 
-theorem start [Grade] [RFTransport]
+theorem start [Grade]
     (h : Safe B ta tw e L) (ht : 0 < B.h) (v : ta < r.w) (z : tw < r.A) :
     Nonempty (Run r B ta tw e L) := by
   obtain ⟨P, F, g, d, p, l, stable⟩ :=

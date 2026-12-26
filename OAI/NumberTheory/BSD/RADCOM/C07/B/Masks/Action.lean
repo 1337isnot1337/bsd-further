@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Split
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SplitDP
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Operations
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
@@ -186,7 +186,7 @@ lemma gres_mask {B B' : Box} (hb : B' ≤ B) (hm : MeasurableSet m) (hd : D.PD (
     (W.η.arr_on ((h.masks.phase ha).rf.valid (SlotE.res B B' w))) ⟨rfl,rfl⟩
     ((h.masks.phase ha).proj_res B B' w hm)
 
-variable [Coh.HorizontalAPI] {p : Nat.Primes} {d : ℝ}
+variable {p : Nat.Primes} {d : ℝ}
 
 lemma spec_dp (ha : A.DP y) (hc : C.DP z) (hm : MeasurableSet m)
     (hp : p ∈ P) (hd : 0 ≤ d) (B w) :

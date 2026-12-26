@@ -33,14 +33,12 @@ lemma bow_part (l : t ≤ s) (x) (K : z.soil p) :
     · rw [z.prune_off k,z.prune_off ((h.fog l x).not.mp k),sub_self]; simp
   · exact z.ghost_all h _
 
-def rotor (s p a) (x : ℝˢ) : RadialView (z.hull s p a).obj :=
+@[legal_def 3] def rotor (s p a) (x : ℝˢ) : RadialView (z.hull s p a).obj :=
   fun y => z.sail s s p a a (z.bow x y)
 
 /-- Radial projectors on slot by arc masks. -/
-def radar (s p a) := z.rotor s p a s.a
+@[legal_def 3] def radar (s p a) := z.rotor s p a s.a
 
-@[legal] theorem legal_rotor : Legal z.rotor := by unfold rotor; legal
-@[legal] theorem legal_radar : Legal z.radar := by unfold radar; legal
 variable (hp : z.Has p) (hs : z.Live s)
 variable (ha : z.Valid a) (hb : z.Valid b)
 

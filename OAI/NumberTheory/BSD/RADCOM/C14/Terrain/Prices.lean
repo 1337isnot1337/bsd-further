@@ -65,20 +65,13 @@ def Boost (w c e : ℝ) (m : ℕ) (B : Box) (horiz gain : ℝ) : Prop :=
 
 variable {p} {n m : ℕ}
 
-/-- `T * L ^ 5 ≤ X ^ 30 * (100 * X) ^ 5`, while `P * gate = X ^ 80`. -/
+/-- The gate leaves fifty powers of X to pay the logarithmic loss. -/
 lemma gain_small : p.T * p.L^5 ≤ p.P * (gate p / 200) := by
-  have hX := two_pow_11_le_X p
-  have hX0 := p.X_pos
-  have hL : p.L ≤ 100 * p.X := by
-    unfold Param.L Param.h; linarith [Real.log_le_self hX0.le]
-  have h4 : 2000000000000 ≤ p.X ^ 45 :=
-    calc (2000000000000 : ℝ) ≤ 2048 ^ 4 := by norm_num
-      _ ≤ p.X ^ 4 := by gcongr
-      _ ≤ p.X ^ 45 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  calc p.T * p.L ^ 5 ≤ p.X ^ 30 * (100 * p.X) ^ 5 := by
-        rw [Param.T]; gcongr; exact p.L_pos.le
-    _ = 2000000000000 * p.X ^ 35 / 200 := by ring
-    _ ≤ p.X ^ 45 * p.X ^ 35 / 200 := by gcongr
+  have hX := p.X_pos
+  calc _ = p.X ^ 30 * (200 * p.L ^ 5) / 200 := by rw [Param.T]; ring
+    _ ≤ p.X ^ 30 * p.X ^ 50 / 200 := by
+      gcongr
+      exact p.absorb (by norm_num) (by decide) (by decide)
     _ = p.P * (gate p / 200) := by rw [gate_eq, Param.P]; field_simp
 
 lemma four (hc : 0 < c) (hb : B ≤ active p c) (ht : t ∈ B.cc)

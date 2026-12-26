@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Drop
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Tributary
+import OAI.NumberTheory.RankCircuits.XL.Auto.Ihara
 
 @[expose] public section
 noncomputable section
@@ -39,14 +40,14 @@ lemma lifted_new {s : ℤˣ} (hx : Sph q x)
     rw [this, one_mul]
     rw [← Nat.cast_succ, natCast_zsmul, sub_self]
 
-lemma order_raise [Ihara] [Chebot] {s : ℤˣ} (hx : Sph q x) {a : ℕ}
+lemma order_raise [Chebot] {s : ℤˣ} (hx : Sph q x) {a : ℕ}
     (h : a • ((s : ℤ) • x - Wq q 1 • x) = 0) :
     a • x = 0 := by
   rw [smul_sub, smul_comm a (Wq q 1), sub_eq_add_neg, ← smul_neg] at h
 
   exact neg_eq_zero.mp (SymH.ihara b.diagnostic q ((hx.smul _).smul _) (hx.smul _).neg h).2
 
-lemma raise [Ihara] [Chebot] [Sea] (hl : ∀ m, m ≤ loss m)
+lemma raise [Chebot] [Sea] (hl : ∀ m, m ≤ loss m)
     (qp : q ≠ p) (nq : q ∉ Q) (top : L q = ⊤) :
     Pass b.wheel b.tr (b.j Q) q loss (b.pier L) (b.slip (shoal q L) (some q)) := by
   intro m d v x fx c e nz test
@@ -73,7 +74,7 @@ structure Laden (q : Primes) (L : Level) (Q : Finset Primes) (d : ℕ) (v : GQ �
   eigen : Patch.Eigen b.tr v x
   hit (i) : i ∈ inertia q → ∀ g, b.tr (loc q i * g) x = b.tr g x
 
-variable [Chebot] [Sea] [Width]
+variable [Chebot] [Sea]
 
 lemma runoff_tr {f : b.H → b.H} (r : Runoff q f) (g)
     (hx : Shallow q x) : f (b.tr g x) = b.tr g (f x) := by
@@ -119,7 +120,7 @@ lemma runoff (qp : q ≠ p) (nq : q ∉ Q)
 
 end Laden
 
-omit [Chebot] [Sea] [Width] in
+omit [Chebot] [Sea] in
 lemma stranded {n} (c : Case q b.H n) (s : Shallow q x)
     (ker : ∀ f, Runoff q f → f x = 0) :
     (Fr q)^2 • (n • x) = (q.val ^ 2 : ℤ_[p]) • (n • x) := by
@@ -159,7 +160,7 @@ structure Transits (b : Bay p) (q : Primes) (loss : ℕ → ℕ) : Prop where
   lower (L : Level) (Q : Finset Primes)
     : q ∉ Q → Pass b.wheel b.tr (b.j Q) q loss (b.pier (shoal q L)) (b.pier L)
 
-lemma transits [Ihara] (qp : q ≠ p) : ∃ loss, Transits b q loss := by
+lemma transits (qp : q ≠ p) : ∃ loss, Transits b q loss := by
   obtain ⟨n,c⟩ := b.ice qp
   obtain ⟨d,hd⟩ := b.obstruction qp c.pos
   refine ⟨(d+·), fun _ _ nq t => b.raise (fun _ => Nat.le_add_left ..) qp nq t, ?_⟩
@@ -177,7 +178,7 @@ lemma transits [Ihara] (qp : q ≠ p) : ∃ loss, Transits b q loss := by
   rw [r.nsmul _ lg.shallow]
   exact not_ne_iff.mp (fun ne => no ⟨_,l,a,t,ne⟩)
 
-lemma passage [Ihara] :
+lemma passage :
     ∃ loss : Primes → ℕ → ℕ, ∀ q, q ≠ p → Transits b q (loss q) := by
   apply Classical.axiomOfChoice (r := fun q f => q ≠ p → Transits b q f)
   intro q

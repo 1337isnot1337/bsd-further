@@ -100,14 +100,20 @@ def subtotal (a : Cable r) (p : IPred I) : Link (pi (fun _ : I => a)) a :=
 
 variable [r.L.Small I]
 
-theorem tuple_map {f : ∀ i, Link a (A i)} (hA : Legal A) (hf : Legal f) :
-    baseMap (tuple f) = Knobs.tuple (fun i => baseMap (f i)) := by
-  refine touch_map ?_
-  intro Z h x hx
+/-- An arrow into a product respects the edges when each coordinate does. -/
+theorem takes_pi {f} (hA : Legal A) (h : ∀ Z, Z = r.tape.num ∨ Z = r.tape.den →
+    ∀ x : r.C.Pin ⊤ a.w, x ∈ₕ a.edge Z → ∀ i, (r.C.act f x).eval i ∈ₕ (A i).edge Z) :
+    Takes a (pi A) f := by
+  intro Z hZ x hx
   rw [pi_edge _ hA]
   dsimp only [pi_w]
   rw [Zone.mem_pi]
-  intro i
+  exact h Z hZ x hx
+
+theorem tuple_map {f : ∀ i, Link a (A i)} (hA : Legal A) (hf : Legal f) :
+    baseMap (tuple f) = Knobs.tuple (fun i => baseMap (f i)) := by
+  refine touch_map (takes_pi hA ?_)
+  intro Z h x hx i
   rw [Pin.eval_act_tuple]
   exact baseTakes (f i) Z h x hx
 
@@ -120,12 +126,8 @@ theorem eval_map (hA : Legal A) (i : I) :
 
 theorem single_map (hA : Legal A) (i : I) :
     baseMap (single A i) = Knobs.single (fun i => (A i).w) i := by
-  refine touch_map ?_
-  intro Z h x hx
-  rw [pi_edge _ hA]
-  dsimp only [pi_w]
-  rw [Zone.mem_pi]
-  intro j
+  refine touch_map (takes_pi hA ?_)
+  intro Z h x hx j
   by_cases e : j = i
   · subst j
     rw [Pin.eval_act_single_self]
@@ -134,12 +136,8 @@ theorem single_map (hA : Legal A) (i : I) :
     simp
 
 theorem diag_map : baseMap (diag I a) = Knobs.diag I a.w := by
-  refine touch_map ?_
-  intro Z h x hx
-  rw [pi_edge _ (by legal)]
-  dsimp only [pi_w]
-  rw [Zone.mem_pi]
-  intro i
+  refine touch_map (takes_pi (by legal) ?_)
+  intro Z h x hx i
   rwa [← Pin.act_eval, ← HX.act_comp, Knobs.Coherent.eval_diag, HX.act_id]
 
 theorem subtotal_map (p : IPred I) :

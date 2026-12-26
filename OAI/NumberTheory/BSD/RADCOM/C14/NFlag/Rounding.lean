@@ -60,21 +60,6 @@ lemma exists_rnd (h : 0 < x.host.rk) (hx : x.mean = 0) {ε : ℝ} (he : 0 < ε) 
 
 variable (p : Param)
 
-/-- `L = 100 t log 2` with `t ≥ 10 ^ 100` and `log 2 ≥ 1 - 1 / 2`, so `L` is far above `10 ^ 10`. -/
-lemma ten_pow_ten_le_L : 1e10 ≤ p.L := by
-  have hL : p.L = 100 * (p.t * Real.log 2) := by
-    unfold Param.L Param.h
-    rw [p.X_eq, Real.log_pow]
-    ring
-  have ht : (10 : ℝ) ^ 100 ≤ p.t := by exact_mod_cast p.t_ge
-  have hl : (1 : ℝ) / 2 ≤ Real.log 2 := by
-    have := Real.one_sub_inv_le_log_of_pos (x := 2) (by norm_num)
-    norm_num at this ⊢
-    linarith
-  rw [hL]
-  calc (1e10 : ℝ) ≤ 100 * (10 ^ 100 * (1 / 2)) := by norm_num
-    _ ≤ 100 * (p.t * Real.log 2) := by gcongr
-
 lemma caps_exists :
     ∃ g : Levels, g.lo = -(p.L^2/4) ∧ g.hi = p.L^2/4 ∧ g.mesh ≤ 1/p.P^60000 := by
   obtain ⟨g,h₁,h₂,h₃,-⟩ := Levels.exists_uniform (a := -(p.L^2/4)) (b := p.L^2/4)
@@ -98,7 +83,7 @@ lemma caps_error (h : 0 < x.host.rk)
   rw [d₂_rnd]
   refine (Rounding.rnd_error_exp (NC.rate_one h) _ (by positivity) hlow hhigh hl).trans ?_
   have ht : ((v:ℝ)/2 - p.L^2/4)/2 ≤ -(60000*p.L) := by
-    have := ten_pow_ten_le_L p
+    have := p.L_large
     nlinarith
   have hz := Real.exp_le_exp.mpr ht
   have he : exp (-(60000*p.L)) = 1/p.P^60000 := by

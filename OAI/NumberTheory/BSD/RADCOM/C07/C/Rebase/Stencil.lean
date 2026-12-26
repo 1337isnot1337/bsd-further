@@ -74,7 +74,7 @@ lemma cut_piece {n} (hm : MeasurableSet m) (hn : MeasurableSet n)
     rwₒ [Ob.comap_swap, ← Arr.map_comp, ← Ob.swap_nat_on pon (show H.id :ₒ H ⟶ H by wt), Arr.map_comp, eq]
     exact Arr.map_mono _ (law.stable hn pd g.w)
 
-variable [VMark.JointTheory] [Coh.MarkerAPI]
+variable [VMark.JointTheory]
 
 lemma ker_le (hm : MeasurableSet m) (hc : c.DP {g.z}) (hu : u.DP {x})
     (hd : c+u ∈ g.grid) :
@@ -126,7 +126,7 @@ lemma piece {c u : HMat ℕ} (hm : MeasurableSet m)
   rw [map]
   exact g.cut_piece (p.ready good) hm (p.piece_meas ..) hc hu hd
 
-variable [VMark.JointTheory] [Coh.MarkerAPI] [Laws]
+variable [VMark.JointTheory] [Laws]
 
 lemma valid_ticket (sp : p.Spare) (hm : MeasurableSet m) :
     (g.ticket p.v m).Valid (p.slot g) (p.vote g) := by
@@ -161,7 +161,7 @@ lemma ticket_patch [Eul.GramTheory] (hm : MeasurableSet m) {Y : Tests T W.N}
 
 end Active
 
-variable [VMark.JointTheory] [Coh.MarkerAPI] [VMark.PECTheory] [Coh.HJetAPI]
+variable [VMark.JointTheory] [VMark.PECTheory] [Coh.HJetAPI]
 variable {x : ℕ} (g : Panel T p.y x)
 
 include good

@@ -76,11 +76,8 @@ namespace Itinerary
 variable {a} (I : Itinerary a)
 
 /-- History at index i. -/
-def page (i : ℕˢ) : Hist := ifst (I.log i)
-def duo (i : ℕˢ) : Duet := isnd (I.log i)
-@[legal] theorem legal_page : Legal I.page := by unfold page; legal
-@[legal] theorem legal_duo : Legal I.duo := by unfold duo; legal
-
+@[legal_def 2] def page (i : ℕˢ) : Hist := ifst (I.log i)
+@[legal_def 2] def duo (i : ℕˢ) : Duet := isnd (I.log i)
 variable {i : ℕˢ}
 
 theorem has (hi : i ≤ spanLast+1) : a.Has (I.page i) (I.duo i) := (I.onCourse i hi).1

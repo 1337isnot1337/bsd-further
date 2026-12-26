@@ -110,10 +110,8 @@ theorem leak_eq_owe (p : V.Pt) (q : W.Pt) :
     p.leak u.hom q = (V.move W u e p).owe q 0 := by
   rw [← Pt.leak_id, leak_move,Hom.id_comp]
 
-@[expose] def act (V : (C.views g).Obj) (a : V.carrier.Aut) : V.Aut :=
+@[legal_def 4, expose] def act (V : (C.views g).Obj) (a : V.carrier.Aut) : V.Aut :=
   V.move V a rfl
-
-@[legal] theorem legal_act : Legal (@act G g κ C) := by unfold act; legal
 
 variable (a b : V.carrier.Aut)
 

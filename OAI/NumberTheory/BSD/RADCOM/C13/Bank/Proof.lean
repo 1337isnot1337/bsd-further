@@ -24,6 +24,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Numbers on the mixed vertical pencil
@@ -81,7 +82,7 @@ private theorem volume (ha : ∀ i, 0 < a i) :
 end
 
 
-theorem mass_nonneg [SlotTheory] {D : Coh} [D.Here]
+theorem mass_nonneg {D : Coh} [D.Here]
     {P : GoodSet} {F : D.C.RF} (f : F.IsRF P)
     {B : Box} {Z} (hZ : D.Reg (F.S B B.mass) Z) :
     0 ≤ D.qdeg (F.S B B.mass) Z :=
@@ -113,7 +114,7 @@ theorem rank (ha : ∀ i, 0 < a i) (B r) :
   rw [h.base_obj (yDP ha), (baseRF h (yDP ha)).rank_S, rho h ha]
 
 
-theorem put [SlotTheory] (ha : ∀ i, 0 < a i) (B) :
+theorem put (ha : ∀ i, 0 < a i) (B) :
     (D.slope ((V.pen B B.mass).obj (yWidth a))).put 0 = 0 := by
   have f := baseRF h (yDP ha)
   rw [h.base_obj (yDP ha), ← SLaw.lower_iff, (f.bundle_S ..).lower_iff]
@@ -173,7 +174,7 @@ theorem straight (p : D.IsoSatParams) (ha : ∀ i, 0 < a i) (t) :
   Center.straight h.pos D.extended h.sat p (fun z : Slot => V.pen z.1 z.2)
     (fun z => vertical h z.1 z.2) ha t
 
-theorem balance [SlotTheory] (B) : Balance d B (V.pen B B.mass) where
+theorem balance (B) : Balance d B (V.pen B B.mass) where
   rank ha := (rank h ha B B.mass).trans (mul_comm ..)
   put ha := put h ha B
   iso ha t := by
@@ -387,7 +388,7 @@ variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
 include h
 
 
-theorem diag_cheap [SlotTheory] [RFTransport] [PacketRF.Pricing]
+theorem diag_cheap [PacketRF.Pricing]
     {A : HMat ℕ} (ha : A.DP (Y d)) {k} (hk : k ∈ Y d) (g : T.E.dyadic) (b : ℝ) :
     Cheap (fun B r =>
       D.qdeg ((Vertical.base v o A).S B r) ((model h).axes A k B r g b)) := by
@@ -447,7 +448,7 @@ variable {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ)
 
 include hw fi
 
-theorem cheap [Pen.Steps] [T.Laws] [SlotTheory] [RFTransport] [PacketRF.Pricing]
+theorem cheap [Pen.Steps] [T.Laws] [PacketRF.Pricing]
     {k} (hk : k ∈ Y d) (g b)
     (cuts : ∀ B r, (V.pen B r).gen.LexCut (Z B r) ∧ (V.pen B r).RegCut (Z B r) ∧
       ∀ (A : HMat ℕ), A.DP (Y d) → Z B r A = (model h).axes A k B r g b) :
@@ -471,7 +472,7 @@ end
 
 
 theorem opens [Pen.Steps] [Match.Service] [T.Laws]
-    [SlotTheory] [RFTransport] [PacketRF.Pricing] [JetLaw]
+    [PacketRF.Pricing] [JetLaw]
     (ext : Through h) {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ) :
     ∃ b, Opened (model h) b w t V := by
   classical
@@ -568,7 +569,7 @@ variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
 include h
 
 theorem through [T.Laws] [T.Levels] [Pen.Laws]
-    [RFTransport] [PacketRF.Pricing] [VMark.VerticalTheory] [D.TorComplete] :
+    [PacketRF.Pricing] [VMark.VerticalTheory] [D.TorComplete] :
     Through h := by
   intro B r k g b hk
   let F := s.vertical B r
@@ -623,7 +624,7 @@ end
 
 
 public theorem openBank
-    [SlotTheory] [Pen.Laws] [RFTransport]
+    [Pen.Laws]
     [JetLaw] [PacketRF.Pricing]
     [VMark.VerticalTheory] [Match.Service] :
     OpenBank where

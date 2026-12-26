@@ -26,16 +26,12 @@ section
 variable (x y : Pile z)
 
 /-- Input family. -/
-def grain (i : Span z.E) : Dust z := (x.val i).val
-
-@[legal] theorem legal_grain : Legal (@grain z _) := by unfold grain; legal
+@[legal_def 2] def grain (i : Span z.E) : Dust z := (x.val i).val
 
 theorem rows (t) : z.Pavable (fun i => (x.grain i).val.cut t) :=
   ⟨by legal, fun i => (x.val i).property t⟩
 
-def cross (t : ℝˢ) := z.pave _ (x.rows t)
-
-@[legal] theorem legal_cross : Legal (@cross z _) := by unfold cross; legal
+@[legal_def 2] def cross (t : ℝˢ) := z.pave _ (x.rows t)
 
 end
 
@@ -66,10 +62,8 @@ theorem cuts : Flag.StepCuts (fun n => x.cross n) (-jumbo) jumbo where
   full := x.flat (fun i => (x.grain i).box.within.low le_rfl)
   empty t h := x.flat (fun i => (x.grain i).box.within.high (by exact_mod_cast h))
 
-def paved : Dust z :=
+@[legal_def 4] def paved : Dust z :=
   ⟨x.cuts.flag easy (mneg z) (mbig z) (by legal), x.cuts.zOn ..⟩
-
-@[legal] theorem legal_paved : Legal (paved (z := z)) := by unfold paved; legal
 
 theorem cut (t) : x.paved.val.cut t = x.cross t := x.agrees t
 
@@ -79,9 +73,7 @@ theorem box {r} (h : ∀ i, (x.grain i).Box r) : x.paved.Box r := by
   · intro t a; rw [cut]; exact x.flat (fun i => (h i).within.high a)
 
 /-- Project the paved dust. -/
-def plant : z.Z.Pt := x.paved.valPt
-
-@[legal] theorem legal_plant : Legal (plant (z := z)) := by unfold plant; legal
+@[legal_def 4] def plant : z.Z.Pt := x.paved.valPt
 
 theorem plant_box (i) (m : i ≤ 1240000) (b : ∀ a, (x.grain a).Box (steps i)) :
     x.plant.box (topS.res (Q i)) := x.paved.val_box i m (x.box b)

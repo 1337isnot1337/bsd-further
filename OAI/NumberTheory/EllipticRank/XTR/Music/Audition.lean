@@ -87,10 +87,8 @@ variable {I : NSA.Obj.{0}} [HFinite I]
 
 open Classical in
 /-- Target normalized statistic (normal or zero). -/
-def ideal (b : Bit) (a : Key) (v w : Pad p) : ℝˢ :=
+@[legal_def 1] def ideal (b : Bit) (a : Key) (v w : Pad p) : ℝˢ :=
   if b = off then Normal.htail (sigma (play v) (play w)) (note a) ^ 2 else 0
-
-@[legal] theorem legal_ideal : Legal (@ideal p) := by unfold ideal; legal
 
 @[scoped trop_trigger ideal] theorem ideal_mod (b a) (v w : Pad p) :
     accuracy.Mod (ideal b a v w) := by
@@ -99,11 +97,8 @@ def ideal (b : Bit) (a : Key) (v w : Pad p) : ℝˢ :=
 
 open Classical in
 /-- Statistic of flag pair. -/
-def hear (b : Bit) (a : G.R) (X Y : V.Flag) : G.R :=
+@[legal_def 3] def hear (b : Bit) (a : G.R) (X Y : V.Flag) : G.R :=
   if b = off then X.tail Y a ^ 2 else X.d Y ^ 2
-
-omit [Big G] in
-@[legal] theorem legal_hear : Legal (@hear G k C) := by unfold hear; legal
 
 def sound (G : Scale) (a : Key) : G.R := G.res (note a)
 

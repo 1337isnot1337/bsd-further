@@ -163,8 +163,6 @@ private lemma hit (i : E.dyadic) {b d} (p : Spot a c b d) {v} {j : E.dyadic}
     exact (W.hwallsAt_im_mk E .E pair q e j room).trans_le
       (W.actAt_wall_matched E (good q hp) hd (ha.both hc) room m)
 
-variable [HorizontalAPI]
-
 omit s good ha hc [HJetAPI] in
 lemma horiz_axis (W : Coh) [W.Coords] (i : ℕ) {a} (ha : Bulk a) :
     W.horiz E (a • HMat.diagId {i}) = W.unary i a := by

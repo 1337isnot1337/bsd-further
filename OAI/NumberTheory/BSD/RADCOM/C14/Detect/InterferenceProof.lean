@@ -27,7 +27,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Detect
 open Sheet Mix
 
-variable [BackAPI] [PacketAPI] [LitMult.Arithmetic]
+variable [BackAPI] [PacketAPI]
 variable [Kernel] [Coh.HWallsAPI] [WallDetTheory]
 
 namespace Optics.Valid

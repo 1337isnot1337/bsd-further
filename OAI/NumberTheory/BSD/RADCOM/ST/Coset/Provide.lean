@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Reconstruct
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Transport
@@ -19,7 +18,7 @@ open PhaseRF Filter
 open scoped Quaternion
 
 variable
-  [EvalTheory] [KernelTheory] [CheapService]
+  [EvalTheory] [CheapService]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   (h : F.Seeded R) (full : F.fam.IsRF S)

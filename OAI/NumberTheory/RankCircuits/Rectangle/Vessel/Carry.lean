@@ -25,10 +25,9 @@ variable {s t : Slot} {A B : z.localMat p} {r q : z.Pen p}
 variable {a b : Mode}
 
 /-- Local matrix action. -/
-def carry (s p a b) (A : z.localMat p) :=
+@[legal_def 3] def carry (s p a b) (A : z.localMat p) :=
   z.sail s s p a b (z.poem s A)
 
-@[legal] theorem legal_carry : Legal z.carry := by unfold carry; legal
 variable (hp : z.Has p) (hs : z.Live s)
 variable (ha : z.Valid a) (hb : z.Valid b)
 
@@ -85,9 +84,7 @@ abbrev rowPower (s p a) (e : ℕˢ) := z.upright s p a a (z.powMat p e)
 
 section
 /-- Vertical action (double). -/
-def upright₂ (s p) (M : z.mat) := z.sail₂ s s p (z.nib M)
-
-@[legal] theorem legal_upright₂ : Legal z.upright₂ := by unfold upright₂; legal
+@[legal_def 3] def upright₂ (s p) (M : z.mat) := z.sail₂ s s p (z.nib M)
 
 lemma nib_berth (h : z.OK M) (s a) : (z.nib (p := p) M).Sends (z.berth s a) (z.berth s a) := by
   rw [← Rod.pull_iff]

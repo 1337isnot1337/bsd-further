@@ -49,17 +49,6 @@ lemma add (h : Flicker w f k x F) (h' : Flicker v g k y G) :
     filter_upwards [h.dance,h'.dance] with γ hγ hγ' τ
     rw [Pi.mul_apply,Pi.mul_apply,Pi.add_apply,hγ,hγ',chime_add,mul_mul_mul_comm]
 
-lemma move [Globe] (h : Flicker w f k x F) (δ : QG) :
-    Flicker (δ • w) (fun γ => f (δ⁻¹ * γ * δ)) k (ratAct δ x)
-      (fun τ => F (δ⁻¹ • τ)) where
-  rep := by rw [← companion_rat]; exact h.rep.rat δ
-  light := h.light.rat δ
-  holo := h.holo.comp (mdiff_QG_smul _)
-  root := by rw [h.light.face_rat,← h.root]; rfl
-  dance := by
-    filter_upwards [(tendsto_conj_congr δ⁻¹).eventually h.dance] with γ hγ τ
-    simpa only [inv_inv,mul_smul,smul_inv_smul] using hγ (δ⁻¹ • τ)
-
 lemma zero_of_germ (h : Flicker w f k x F) (hf : GermEq f 0) : w = 0 := by
   have hi : ∀ᶠ g in congrFilter, ∀ τ, F (g • τ) = F τ := by
     filter_upwards [hf,h.dance] with g e d τ
@@ -149,11 +138,6 @@ lemma neg (h : Loop w f) : Loop (-w) (-f) := by
 lemma unique (h : Loop w f) (h' : Loop v g) : w = v ↔ GermEq f g := by
   have e := (h.add h'.neg).zero_iff
   simpa only [← sub_eq_add_neg,sub_eq_zero,GermEq,EventuallyEq,Pi.sub_apply,Pi.zero_apply] using e
-
-lemma shift [Globe] (h : Loop w f) (γ : QG) :
-    Loop (γ • w) (fun x => f (γ⁻¹ * x * γ)) := by
-  obtain ⟨_,_,_,h⟩ := loop_iff.mp h
-  exact (h.move γ).loop
 
 end Loop
 end OAI.NumberTheory.RankCircuits.XL.Analytic

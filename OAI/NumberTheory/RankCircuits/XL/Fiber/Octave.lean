@@ -90,8 +90,6 @@ lemma helm_cv (g : Reel q) : cxCV (helm g) = Glacier.tab q g.1 (Reel.det g) :=
 
 lemma dawn_cv (q) : cxCV (dawn q) = Glacier.skid q := gust_cv ..
 
-variable [FiberAPI]
-
 lemma Sends.hush {a : CX} {l m} (s : Sends a l m) (h : w ∈ hushAt p l) :
     cxCV a • w ∈ hushAt p m := by
   obtain ⟨_,e,_,r,x,h⟩ := h
@@ -110,7 +108,7 @@ lemma normalized (q) (w : V p) :
     ∃ n, Octave p n ∧ ∃ f, Rep n w f ∧ glow q f = 1 := by
   obtain ⟨_,_,k,f,r,_⟩ := at_cover w
   have e := Octave.pow p k
-  obtain ⟨c,_,h⟩ := Passive.gauss_value (reduces q).nonarch
+  obtain ⟨c, _, h⟩ := FieldChart.gauss_value (reduces q).nonarch
     (show f⁻¹ ∈ based ⊤ by rw [based_top]; trivial)
   obtain ⟨a,rfl⟩ := IsAlgClosed.exists_pow_nat_eq c e.pos
   rw [← glow_eq, ← glow_const,map_pow] at h

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Couple
 
@@ -18,41 +19,30 @@ lemma mutual_tv {X : ∀ i, P → T i} {Y : ∀ i, Q → T i}
     (x : Mutual X) (y : Mutual Y) :
     (law fun p i => X i p).tv (law fun q i => Y i q) ≤
       ∑ i, (law (X i)).tv (law (Y i)) := by
-  let z i := X i (Classical.arbitrary _)
-  let mask (s : Finset I) (w : ∀ i, T i) i := if i ∈ s then w i else z i
-  let a s p := mask s (fun i => X i p)
-  let b s q := mask s (fun i => Y i q)
-  suffices h : ∀ s, (law (a s)).tv (law (b s)) ≤
+  let restrict {R : Type} (Z : ∀ i, R → T i) (s : Finset I) (r : R) (i : I) (_ : i ∈ s) :=
+    Z i r
+  suffices bound : ∀ s, (law (restrict X s)).tv (law (restrict Y s)) ≤
       ∑ i ∈ s, (law (X i)).tv (law (Y i)) by
-    simpa [a,b,mask] using h univ
+    let readAll (v : ∀ i ∈ (univ : Finset I), T i) (i : I) := v i (mem_univ i)
+    exact (Prob.tv_map (law (restrict X univ)) (law (restrict Y univ)) readAll).trans (bound univ)
   intro s
   induction s using Finset.induction_on with
   | empty =>
-    have e : law (a ∅) = law (b ∅) :=
-      Prob.ext fun f => by simp [law,a,b,mask]
-    rw [e, Prob.tv_self,sum_empty]
+    have empty {R : Type} (Z : ∀ i, R → T i) :
+        restrict Z ∅ = fun _ i hi => (notMem_empty i hi).elim := by
+      funext _ i hi
+      exact (notMem_empty i hi).elim
+    have eq : law (restrict X ∅) = law (restrict Y ∅) := by
+      rw [empty, empty]
+      exact Prob.ext fun f => by simp [law]
+    rw [eq, Prob.tv_self, sum_empty]
   | insert i s hi ih =>
-
-    let f (w : T i × (∀ j, T j)) := Function.update w.2 i w.1
-    have eq {R : Type} [Finite R] [Nonempty R]
-        (Z : ∀ j, R → T j) (h : Mutual Z) :
-        (law fun r => mask (insert i s) (fun j => Z j r)) =
-        ((law (Z i)).prod (law fun r => mask s (fun j => Z j r))).map f := by
-      have hi' : Indep (Z i) (fun r => mask s (fun j => Z j r)) := by
-        apply (h s).symm.of (fun _ _ e => congrFun e ⟨i,hi⟩)
-        intro u v e; funext j
-        by_cases hj : j ∈ s
-        · simp [mask,hj]
-          exact congrFun e ⟨j,hj⟩
-        simp [mask,hj]
-      unfold Indep at hi'
-      rw [← hi']
-      rw [law,law,Prob.map_map]
-      apply congrArg
-      funext r j
-      by_cases k : j = i
-      · subst j; simp [mask,f]
-      simp [mask,f,k]
-    unfold a b
-    rw [eq X x, eq Y y, sum_insert hi]
-    exact (Prob.tv_map ..).trans ((Prob.tv_prod ..).trans (add_le_add le_rfl ih))
+    -- The new coordinate is independent of the reading on s.
+    have splitLaw {R : Type} [Finite R] [Nonempty R] (Z : ∀ i, R → T i) (h : Mutual Z) :
+        (law (restrict Z (insert i s))).map (insertPiProdEquiv T hi) =
+          (law (Z i)).prod (law (restrict Z s)) := by
+      change Indep (Z i) (restrict Z s)
+      exact (h s).symm.of (fun _ _ e => congrFun e ⟨i, hi⟩)
+        (fun _ _ e => funext fun j => funext fun hj => congrFun e ⟨j, hj⟩)
+    rw [← Prob.tv_equiv _ _ (insertPiProdEquiv T hi), splitLaw X x, splitLaw Y y, sum_insert hi]
+    exact (Prob.tv_prod ..).trans (add_le_add le_rfl ih)

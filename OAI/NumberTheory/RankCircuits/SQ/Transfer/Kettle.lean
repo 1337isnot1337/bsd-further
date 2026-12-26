@@ -22,17 +22,12 @@ open scoped Square.CastFees
 variable {z : Station} (k : Setup z) (s : Slot)
 
 /-- Low total over fits. -/
-def drip (U : (z.X s).Sub) (a b : ℝˢ) : z.G.R :=
+@[legal_def 3] def drip (U : (z.X s).Sub) (a b : ℝˢ) : z.G.R :=
   Scale.sum fun i => if k.Catch s i a b then (k.pixel s U i).dim else 0
 
 /-- Low mass, normalized. -/
-def kettle (U : (z.X s).Sub) : CellMass z.G :=
+@[legal_def 3] def kettle (U : (z.X s).Sub) : CellMass z.G :=
   fun a b => drip k s U a b / z.G.res k.len
-
-@[legal] theorem legal_drip : Legal (drip k s) := by unfold drip; legal
-
-@[legal] theorem legal_kettle : Legal (kettle k s) := by
-  unfold kettle; legal
 
 theorem drip_super (U) {a b c} (l : s.Cell a b) (r : s.Cell b c) :
     drip k s U a b + drip k s U b c ≤ drip k s U a c := by

@@ -94,7 +94,6 @@ end Weaver.Cloth
 
 variable
   [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
-  [TensorPressureTheory]
 
 namespace Weaver.Link
 
@@ -167,7 +166,7 @@ lemma couple (h : L.Link R S) {E : Edges ι (Profile G)} (hE : E.All S.regular)
     (P.mass_nonneg.trans hW.le) hF hn hm hb ?_
   rwa [Edges.cost_erase, sub_sub, sub_add_cancel]
 
-omit [S.Basic] [TensorPressureTheory] in
+omit [S.Basic] in
 lemma jensen_iris (h : L.Link R S) (hE : E.Lsc) (hq : ∀ i, (q i).Lsc)
     (w : ι → ℝ) {P} (pl : P.Lsc) (hP : S.regular P)
     {u : ℝ} (hW : P.mass < u) (s : ℝ) :
@@ -195,7 +194,6 @@ lemma jensen_iris (h : L.Link R S) (hE : E.Lsc) (hq : ∀ i, (q i).Lsc)
   apply r.mul_cap_le_right ⟨c.neutral.bundle, c.field_le E q⟩
   rw [add_sub_cancel_left, he, neg_mul, div_mul_cancel₀ _ ht.ne', p, neg_neg]
 
-omit [TensorPressureTheory] in
 lemma jensen (h : L.Link R S) {E : Edges ι (Profile G)} (hE : E.All S.regular)
       (x : ι) (w : ι → ℝ) {P} (hP : S.regular P) {u : ℝ} (hW : P.mass < u) :
     let t := u - P.mass

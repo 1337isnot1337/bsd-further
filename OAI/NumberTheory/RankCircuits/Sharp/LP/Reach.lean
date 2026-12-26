@@ -34,35 +34,40 @@ lemma Reach.hard {c : ℝ → ℝ} (r : Reach R x d) (law : Hard R M C c)
   gcongr
   exact max_le hd hd0
 
-lemma Reach.soft (r : Reach R x d) (law : Soft R p C) (hC : 1 ≤ C) (hg : C ≤ g) :
-    Reach R (x + exp (-g)*(2+d)) (C*g) := by
+/-- At threshold `z`, keep the update if it transfers at least `z`.
+A smaller transfer gives a clip and is possible only for positive `z`. -/
+private lemma soft_or_clip (z : ℝ) (r : Reach R x d) (law : Soft R p C)
+    (hC : 1 ≤ C) (hg : C ≤ g) :
+    Reach R (x + exp (-g) * (2 + d)) (min (C * g) (d - z + exp (-g))) ∨
+    0 < z ∧ Reach R (x + C * p * g) (z + exp (-g)) := by
+  -- For each requested width either output suffices. One occurs cofinally.
+  unfold Reach
+  rw [← frequently_and_distrib_left, ← frequently_or_distrib]
   apply frequently_atTop.2
   intro W
   obtain ⟨w, ⟨u, hu, h, hh, hx, hd⟩, step⟩ :=
     (Frequently.and_eventually r (law g hg W)).exists
-  obtain ⟨w', hw', h', hh', _, _, _, _, t, _, ht, _, hd', hx', _⟩ := step u hu h hh
-  refine ⟨w', hw', u, hu, h', hh', hx'.trans ?_, hd'⟩
-  have : exp (-g) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  gcongr 2
-  linarith only [hd,ht,this]
+  obtain ⟨w', hw', h', hh', w'', hw'', h'', hh'', t, ht0, ht, drop, cap, hx', hd'', hx''⟩ :=
+    step u hu h hh
+  rcases lt_or_ge t z with small | large
+  · exact ⟨w'', hw'', Or.inr ⟨ht0.trans_lt small, u, hu, h'', hh'',
+      hx''.trans (add_le_add hx le_rfl), hd''.trans (add_le_add small.le le_rfl)⟩⟩
+  refine ⟨w', hw', Or.inl ⟨u, hu, h', hh', hx'.trans ?_, le_min cap (drop.trans ?_)⟩⟩
+  · have he : exp (-g) ≤ 1 := exp_le_one_iff.mpr (by linarith)
+    gcongr 2
+    linarith only [hd, ht, he]
+  · gcongr
+
+lemma Reach.soft (r : Reach R x d) (law : Soft R p C) (hC : 1 ≤ C) (hg : C ≤ g) :
+    Reach R (x + exp (-g) * (2 + d)) (C * g) := by
+  have update := (soft_or_clip 0 r law hC hg).resolve_right (fun h => lt_irrefl _ h.1)
+  exact update.mono le_rfl (min_le_left ..)
 
 lemma Reach.split (z : ℝ) (r : Reach R x d) (law : Soft R p C)
     (hC : 1 ≤ C) (hg : C ≤ g) :
-    Reach R (x + exp (-g)*(2+d)) (d - z + exp (-g)) ∨
-    Reach R (x + C*p*g) (z + exp (-g)) := by
-  refine or_iff_not_imp_right.mpr fun hn => frequently_atTop.2 fun W => ?_
-  obtain ⟨W', bad⟩ := eventually_atTop.1 (not_frequently.mp hn)
-  obtain ⟨w, ⟨u, hu, h, hh, hx, hd⟩, step⟩ :=
-    (Frequently.and_eventually r (law g hg (max W W'))).exists
-  obtain ⟨w', hw', h', hh', w'', hw'', h'', hh'', t, _, ht, hd', _, hx', hd'', hx''⟩ :=
-    step u hu h hh
-  rcases le_total t z with hz|hz
-  · exact (bad w'' ((le_max_right ..).trans hw'')
-      ⟨u, hu, h'', hh'', hx''.trans (by gcongr), hd''.trans (by gcongr)⟩).elim
-  refine ⟨w', (le_max_left ..).trans hw', u, hu, h', hh', hx'.trans ?_, hd'.trans (by gcongr)⟩
-  have : exp (-g) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  gcongr 2
-  linarith only [hd,ht,this]
+    Reach R (x + exp (-g) * (2 + d)) (d - z + exp (-g)) ∨
+    Reach R (x + C * p * g) (z + exp (-g)) :=
+  (soft_or_clip z r law hC hg).imp (fun h => h.mono le_rfl (min_le_right ..)) And.right
 
 /-- Large enough for uniform exponential estimates. -/
 structure Large (C y : ℝ) : Prop where

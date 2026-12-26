@@ -172,7 +172,7 @@ abbrev dstBundle := S.aob m.p m.w' * S.aob m.q m.z'
 abbrev srcX := S.xob m.p m.w * S.xob m.q m.z
 abbrev dstX := S.xob m.p m.w' * S.xob m.q m.z'
 
-lemma good [Arithmetic] : Good m.diag m.theta m.toll :=
+lemma good : Good m.diag m.theta m.toll :=
   good_wall _ m.row.integral .zero m.pos.le
 
 variable [W.Here]
@@ -201,7 +201,7 @@ lemma eta_src : W.η.ob (M.obj m.block m.src) = m.srcX := by
 lemma eta_dst : W.η.ob (M.obj m.block m.dst) = m.dstX := by
   rw [m.obj_dst]; exact W.η.ob_mulT ..
 
-variable [Arithmetic] [BackAPI] [M.Action]
+variable [BackAPI] [M.Action]
 
 private lemma relay {s} (h : M.Reaches m.block m.mid m.dst s)
     {f} (hf : f ∈ s) :

@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeCouple
 import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Project
@@ -79,7 +78,7 @@ lemma focus
 
 /-- From section geometry to all raw numerical inequalities. -/
 public theorem laws
-    [TensorPressureTheory] [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
+    [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
     (h : L.Link R S) : S.Laws := by
   have := h.shrinkLaw
   have := h.zip

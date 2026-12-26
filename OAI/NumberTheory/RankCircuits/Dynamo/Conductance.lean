@@ -16,10 +16,8 @@ namespace Template
 
 open Classical in
 /-- Clipped residue conductance. -/
-def payment (e : Template) (r : ℝˢ) (v : Site) :=
+@[legal_def 0] def payment (e : Template) (r : ℝˢ) (v : Site) :=
   if e.On v then topS.res' (min 3 (max 0 (e.weight r v))) (by trop) else 0
-
-@[legal] theorem legal_payment : Legal payment := by unfold payment; legal
 
 @[trop_trigger payment]
 theorem payment_bounds (e r v) : 0 ≤ payment e r v ∧ payment e r v ≤ 3 := by

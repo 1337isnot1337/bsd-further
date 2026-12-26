@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Plate
 
@@ -70,8 +71,6 @@ lemma row_stack_wide (g : A ⟶ᵍ c.g.R a) (K I : Slots) (x) :
   rw [Row.stack_constant_ctrl,← Web.act_seq,← Web.act_seq]
   congr 1
   exact c.S.F.faithful (by simp [Frame.forall_pack, forall_write])
-
-variable [Cell.ExactTheory]
 
 lemma cut_map (p : Plate A a I) (q : Plate B a J)
     {x y} (hx : IsInd x) (hy : IsInd y) {m}

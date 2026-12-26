@@ -51,13 +51,6 @@ variable [AllTight W] [TrivialCenter W] [ProductDisplAPI.{1}]
 
 variable [DisplAPI.{1}]
 
-lemma charFun_pair_pow (x y : W A) (n : ℕ) (t : ℝ) :
-    charFun (displ (powPt x n) (powPt y n)) t = charFun (displ x y) t ^ n := by
-  induction n with
-  | zero => simp [displ_self, Lat.rate_one]
-  | succ n ih =>
-    rw [powPt_succ, powPt_succ, displ_ten_pair, charFun_conv, ih, pow_succ']
-
 variable [StrikeAPI]
 
 lemma relative_of_roots {x y : W A}

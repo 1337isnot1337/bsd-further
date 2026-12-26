@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Frame
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.LawCut
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Balanced cuts
@@ -20,7 +21,7 @@ variable {W : Coh} [W.Here] {P : GoodSet} {F : W.C.RF}
 
 section
 
-variable [W.KD P] [SlotTheory]
+variable [W.KD P]
 
 lemma Frame.full {L R : W.C.RF} {u v} (t : Frame P F L R u v) (f : F.IsRF P) :
     L.IsRF P ∧ R.IsRF P := by
@@ -60,7 +61,7 @@ lemma Formed.of_rank (z : ℝ) (l : F.RFLaws P)
   have e : F.ρ = z := (r (.tape 1)).trans (by simp)
   exact ⟨l,b,n,e.symm ▸ r⟩
 
-public lemma IsRF.split [W.KD P] [SlotTheory]
+public lemma IsRF.split [W.KD P]
     (f : F.IsRF P) {U} (h : W.Balanced F U) :
     (F.sub U).IsRF P ∧ (F.quot U).IsRF P := by
   refine Frame.full (u := F.incl U) (v := F.proj U) ?_ f

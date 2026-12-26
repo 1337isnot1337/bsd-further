@@ -52,10 +52,8 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κH : HX.Sig G} {H : HX G 
 variable (a b)
 
 /-- Penalised score. -/
-def score (U V : X.Sub) (k : t.Speed) : G.R :=
+@[legal_def 7] def score (U V : X.Sub) (k : t.Speed) : G.R :=
   a.mark V - k.rate * U.delta V
-
-@[legal] theorem legal_score : Legal (@score G _ C _ H t W) := by unfold score; legal
 
 open Classical in
 /-- Clipped score before normalisation. -/

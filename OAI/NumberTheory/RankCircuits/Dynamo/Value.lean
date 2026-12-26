@@ -18,14 +18,10 @@ namespace Template
 open Classical in
 /-- Fraction of reimbursed d² charged per mean neighbor.
 Active-active edges are paid from each side, so split the charge. -/
-def share (e : Template) (u : Site) : 𝕜 := if e.On u then 1/4 else 1/2
+@[legal_def 0] def share (e : Template) (u : Site) : 𝕜 := if e.On u then 1 / 4 else 1 / 2
 
-@[legal] theorem legal_share : Legal share := by unfold share; legal
-
-def total (e : Template) (r : ℝˢ) (f : Site → 𝕜) :=
+@[legal_def 0] def total (e : Template) (r : ℝˢ) (f : Site → 𝕜) :=
   Scale.sumOn footprint (fun v => e.payment r v * f v)
-
-@[legal] theorem legal_total : Legal total := by unfold total; legal
 
 namespace Reversible
 variable {e : Template} {r : ℝˢ} {s : 𝕜}
@@ -73,15 +69,12 @@ variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (D : Instrumen
 
 variable (e : Template) (r : ℝˢ) (f : Fuel) (X : V.Pt)
 
-def price (v : Site) :=
+@[legal_def 4] def price (v : Site) :=
   D.toll e r f X v +
     (e.dist r v).E (fun i => e.share (e.wire v i) * D.spanCost e r f X v i)
 
 /-- Weighted reimbursed cost with feedback. -/
-def value := e.total r (D.price e r f X)
-
-@[legal] theorem legal_price : Legal (@price A _ E V) := by unfold price; legal
-@[legal] theorem legal_value : Legal (@value A _ E V) := by unfold value; legal
+@[legal_def 4] def value := e.total r (D.price e r f X)
 
 namespace Session
 variable {D e r f X} {S : V.Pt} (h : D.Session S e r f X)

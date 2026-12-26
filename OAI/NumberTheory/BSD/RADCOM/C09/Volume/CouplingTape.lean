@@ -113,7 +113,7 @@ lemma tangents_cap {A : W.C.Ob} (a : W.Bundle A) (X : W.G.Cut) :
     simp only [Function.comp_apply]
     linarith only [a.cap_tangent X t s]
 
-lemma coupling_loss [TensorPressureTheory] (hR : R.RectangleSpec)
+lemma coupling_loss (hR : R.RectangleSpec)
     (hT : T.Input R) (hS : S.Input R) {P : Profile G} (hP : P.Lsc)
     {X Y : W.G.Cut} (x : W.Reg T.obj X) (y : W.Reg S.obj Y)
     {n m : ℕ} (hn : 0 < n) (hm : 0 < m)

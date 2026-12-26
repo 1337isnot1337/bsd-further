@@ -17,11 +17,11 @@ namespace Obj.Sub
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
-def dom (R : (X ×ₕ Y).Sub) : X.Sub := (Descends.fst X Y).push R
+@[legal_def 3] def dom (R : (X ×ₕ Y).Sub) : X.Sub := (Descends.fst X Y).push R
 
-def range (R : (X ×ₕ Y).Sub) : Y.Sub := (Descends.snd X Y).push R
+@[legal_def 3] def range (R : (X ×ₕ Y).Sub) : Y.Sub := (Descends.snd X Y).push R
 
-def inv (R : (X ×ₕ Y).Sub) : (Y ×ₕ X).Sub :=
+@[legal_def 3] def inv (R : (X ×ₕ Y).Sub) : (Y ×ₕ X).Sub :=
   ((Descends.snd Y X).pair (Descends.fst Y X)).pull R
 
 /-- Hit Y from 0. -/
@@ -30,30 +30,22 @@ def vert (R : (X ×ₕ Y).Sub) : Y.Sub := (Descends.inr X Y).pull R
 /-- Reach zero. -/
 def ker (R : (X ×ₕ Y).Sub) : X.Sub := (Descends.inl X Y).pull R
 
-def relImage (R : (X ×ₕ Y).Sub) (U : X.Sub) : Y.Sub :=
+@[legal_def 3] def relImage (R : (X ×ₕ Y).Sub) (U : X.Sub) : Y.Sub :=
   (R ⊓ U.prod ⊤).range
 
-def relPreimage (R : (X ×ₕ Y).Sub) (V : Y.Sub) : X.Sub :=
+@[legal_def 3] def relPreimage (R : (X ×ₕ Y).Sub) (V : Y.Sub) : X.Sub :=
   (R ⊓ (⊤ : X.Sub).prod V).dom
 
 open Descends in
-def after (S : (Y ×ₕ Z).Sub) (R : (X ×ₕ Y).Sub) : (X ×ₕ Z).Sub :=
+@[legal_def 3] def after (S : (Y ×ₕ Z).Sub) (R : (X ×ₕ Y).Sub) : (X ×ₕ Z).Sub :=
   ((fst X _).pair ((snd Y Z).comp (snd ..))).push
     (((fst X _).pair ((fst Y Z).comp (snd ..))).pull R ⊓
       (snd ..).pull S)
 
 open Descends in
-def pair (R : (X ×ₕ Y).Sub) (S : (X ×ₕ Z).Sub) : (X ×ₕ Y ×ₕ Z).Sub :=
+@[legal_def 3] def pair (R : (X ×ₕ Y).Sub) (S : (X ×ₕ Z).Sub) : (X ×ₕ Y ×ₕ Z).Sub :=
   ((fst X _).pair ((fst Y Z).comp (snd ..))).pull R ⊓
     ((fst X _).pair ((snd Y Z).comp (snd ..))).pull S
-
-@[legal] theorem legal_dom : Legal (@dom G kx C) := by unfold dom; legal
-@[legal] theorem legal_range : Legal (@range G kx C) := by unfold range; legal
-@[legal] theorem legal_inv : Legal (@inv G kx C) := by unfold inv; legal
-@[legal] theorem legal_relImage : Legal (@relImage G kx C) := by unfold relImage; legal
-@[legal] theorem legal_relPreimage : Legal (@relPreimage G kx C) := by unfold relPreimage; legal
-@[legal] theorem legal_after : Legal (@after G kx C) := by unfold after; legal
-@[legal] theorem legal_pair : Legal (@pair G kx C) := by unfold pair; legal
 
 variable {R : (X ×ₕ Y).Sub} {x : X.El s} {y : Y.El s}
 

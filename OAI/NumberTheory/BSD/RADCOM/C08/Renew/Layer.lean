@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawUI
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Profile degree and renewal layers
@@ -96,7 +97,7 @@ end
 namespace Line.Build
 
 variable [EvalTheory] [W.Scaled] [W.TorComplete] [HatTheory]
-  [PhaseRF.PrSlotTheory] [PhaseRF.KernelTheory] {S : GoodSet} {G : QGroup}
+  {S : GoodSet} {G : QGroup}
   {C : Clock L S G} {l : Line C}
   {F : PhaseRF W S G} {Y : D.C.RF}
   {a : L.Cover (l.raw F) Y} (h : Build a)

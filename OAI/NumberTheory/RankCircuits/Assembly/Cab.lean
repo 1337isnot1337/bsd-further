@@ -68,24 +68,18 @@ namespace Cab
 variable (F : Cab z)
 
 /-- VF output at scalar panel. -/
-abbrev ret (p : HParam) := F.Y (p.dome z.E)
+@[legal_def 2] abbrev ret (p : HParam) := F.Y (p.dome z.E)
 
 /-- Scalar-panel slot flag. -/
-def lamp (s : Slot) (p : HParam) := (F.ret p).Y s
+@[legal_def 2] def lamp (s : Slot) (p : HParam) := (F.ret p).Y s
 
 /-- Scalar synthetic motion, phase (angle w / sqrt s.a). -/
-def glide (s : Slot) (w : ℝˢ) := F.torch.swing s F.air.home (iconst _ w)
+@[legal_def 2] def glide (s : Slot) (w : ℝˢ) := F.torch.swing s F.air.home (iconst _ w)
 
-def move (s : Slot) (w : ℝˢ) (p : HParam) := F.glide s w • F.lamp s p
+@[legal_def 2] def move (s : Slot) (w : ℝˢ) (p : HParam) := F.glide s w • F.lamp s p
 
 /-- Motion-family at chamber angle. -/
-def orbit (s : Slot) (p : HParam) := F.move s (p.θ * hsqrt s.a) p
-
-@[legal] theorem legal_ret : Legal F.ret := by unfold ret; legal
-@[legal] theorem legal_lamp : Legal F.lamp := by unfold lamp; legal
-@[legal] theorem legal_glide : Legal F.glide := by unfold glide; legal
-@[legal] theorem legal_move : Legal F.move := by unfold move; legal
-@[legal] theorem legal_orbit : Legal F.orbit := by unfold orbit; legal
+@[legal_def 2] def orbit (s : Slot) (p : HParam) := F.move s (p.θ * hsqrt s.a) p
 
 variable {s : Slot} {p : HParam}
 

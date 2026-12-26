@@ -77,13 +77,11 @@ private lemma vert_one (z : Station) (p) : z.vertical p 1 = 1 := by standardize;
 
 section
 
-def cold (s : Slot) : Board S (z.X s) where
+@[legal_def 4] def cold (s : Slot) : Board S (z.X s) where
   seat P := z.ver s (w.map P)
   mount P _ := z.pilot s (z.vert (w.map P))
   seat_legal := by legal
   mount_legal := by legal
-
-@[legal] theorem legal_cold : Legal w.cold := by unfold cold; legal
 
 lemma cold_covers {s : Slot} (hs : z.Live s) : (w.cold s).Covers (FitsSeat z) where
   cheap := by intros; trop
@@ -119,13 +117,11 @@ lemma flies (s p m) (P : zMat S) : z.FliesV s p m m (w.map P) := by
   · standardize; intros; rfl
 
 
-def hot (s : Slot) (p : HPrime) (m : Mode) : Board S (z.Y s p m) where
+@[legal_def 4] def hot (s : Slot) (p : HPrime) (m : Mode) : Board S (z.Y s p m) where
   seat P := z.verY s p m m (w.map P)
   mount P _ := z.pilotY s p m (z.vertical p (w.map P))
   seat_legal := by legal
   mount_legal := by legal
-
-@[legal] theorem legal_hot : Legal w.hot := by unfold hot; legal
 
 variable {s : Slot} {p : HPrime} {m : Mode}
 

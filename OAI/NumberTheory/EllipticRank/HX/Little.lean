@@ -25,16 +25,13 @@ theorem Wire.bigger [e : Fact (D ≤ G)] (A : Wire D) : G.Small A.ix :=
   A.small.mono e.out
 
 /-- Realize an index wire as a power. -/
-abbrev on (A : Wire D) : C.Obj :=
+@[legal_def 4] abbrev on (A : Wire D) : C.Obj :=
   haveI := A.small.mono h; X.pow A.ix
 
 /-- Realize an integer matrix arrow by `actZ`. -/
-def run {A B : Wire D} (f : Arr A B) : on h X A ⟶ₕ on h X B :=
+@[legal_def 4] def run {A B : Wire D} (f : Arr A B) : on h X A ⟶ₕ on h X B :=
   haveI := A.small.mono h; haveI := B.small.mono h
   Hom.actZ h X f
-
-@[legal] theorem legal_on : Legal (@on G kx C D) := by unfold on; legal
-@[legal] theorem legal_run : Legal (@run G kx C D) := by unfold run; legal
 
 variable {A B F : Wire D}
 attribute [local instance] Wire.bigger

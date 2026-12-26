@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Transform
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
@@ -22,7 +22,7 @@ open HMat Sheet
 
 section
 open LitMult
-variable [Coh.MarkerAPI] (W : Coh) [W.Coords] {s : Finset ℕ}
+variable (W : Coh) [W.Coords] {s : Finset ℕ}
 
 lemma map_act_im {E : Curve} {A B d : HMat ℕ} {x y : LitMult E}
     (ha : A.PD s) (hb : B.PD s) (ha' : (A-d).PD s) (hb' : (B-d).PD s)
@@ -34,8 +34,6 @@ lemma map_act_im {E : Curve} {A B d : HMat ℕ} {x y : LitMult E}
   rw [← Arr.im_comp, W.act_comp ha' ha hb ha'' hx, mul_comm x y,
     ← W.act_comp ha' hb' hb hx' hb'', Arr.im_comp]
   exact Arr.map_le_im ..
-
-variable [Arithmetic]
 
 lemma map_hpull_wall {E : Curve} {h : Color} {A B : HMat ℕ} {v : QRow ℕ} {g}
     {r : ℚ} {S : QMat ℕ ℕ} (ha : A.PD s) (hb : B.PD s)
@@ -99,8 +97,6 @@ lemma shearMap_on (E : Curve) (b n) :
   · rw [shearMap, W.η.src_arr, W.src_hpull]
   · rw [shearMap, W.η.tgt_arr, W.tgt_hpull, p.pull_plain]
 
-variable [Coh.MarkerAPI]
-
 lemma iso_shearMap (E : Curve) (hb : 0 < b) (hn : 0 < n) :
     (p.shearMap W E b n).Iso := by
   have ha := (p.dp hb hn).toPD
@@ -114,7 +110,7 @@ lemma iso_shearMap (E : Curve) (hb : 0 < b) (hn : 0 < n) :
   exact ⟨Arr.mono_of_left_inv (h₁.trans (by rw [W.src_hpull])),
     Arr.epi_of_right_inv (h₂.trans (by rw [W.tgt_hpull, p.pull_plain]))⟩
 
-variable [LitMult.Arithmetic] [Coh.HJetAPI]
+variable [Coh.HJetAPI]
 
 lemma map_shearMap {E : Curve} (hc : color p.i = h)
     (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n) (g : (h.curve E).dyadic) :
@@ -133,8 +129,6 @@ lemma map_shearMap {E : Curve} (hc : color p.i = h)
   rw [p.shear_row, p.pull_plain, p.pull_plain, p.D_sub, ea,
     W.act_axis_im E h₂ p.hi rfl hg hr hr'] at hm
   exact hm
-
-variable [Tower.BaseMultAPI]
 
 lemma map_mark_pair (T : Tower) [T.Laws] [T.Levels] [T.Bridge] (hc : color p.i = h)
     (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n)

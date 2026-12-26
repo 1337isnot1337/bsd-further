@@ -14,8 +14,8 @@ open Sheet Pen HMat Cones
 set_option linter.unusedSectionVars false
 
 variable
-  [JointTheory] [Coh.MarkerAPI] [LoomTheory] [Coh.HJetAPI] [Coh.HWallsAPI] [Tower.BaseMultAPI]
-  [LitMult.Arithmetic] [Pen.Laws]
+  [JointTheory] [LoomTheory] [Coh.HJetAPI] [Coh.HWallsAPI]
+  [Pen.Laws]
 
 namespace Setup
 variable

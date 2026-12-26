@@ -6,9 +6,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Analytic.Teeth
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Burin
 
 /-!
-# Uniformizers and passive API
-
-Finishing the passive API under the modular-forms input.
+# Uniformizers and base-curve parameters
 -/
 
 @[expose] public section
@@ -20,7 +18,7 @@ namespace FieldChart
 open Nat (Primes)
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
-variable [Weighted] {N : ℕ} [NeZero N] {K : Subfield ℂ}
+variable {N : ℕ} [NeZero N] {K : Subfield ℂ}
 
 lemma spot_uniformizer (hN : 3 ≤ N) (hK : HasRoots K N)
     {τ} {x : X} (hx : x ∈ based K) (hs : 1 < spot τ x) :
@@ -79,31 +77,64 @@ lemma Pedestal.nz {b : ℕ} (h : Pedestal b) : NeZero b := ⟨by have := h.large
 
 open FieldChart OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
-theorem passive [Weighted] : Passive where
-  based_fg := based_fg
-  residue hw _ hf := residue hw hf
-  uniformizer {w} hw {N} hN {K} hK h := by
-    have : NeZero N := ⟨by omega⟩
-    exact uniformizer hw hN hK h
-  finite_support {f} hf {N} hN := by
-    have : NeZero N := ⟨hN.ne'⟩
-    exact finite_support N hf
-  gauss_nonarch := gauss_nonarch
-  gauss_const := gauss_const
-  gauss_value hv _ _ hf := gauss_value hv hf
-  haupt_mem hb _ hK := by simpa only [inv_inv] using inv_mem (edge_mem hb Edge.inv_haupt hK)
-  tips_mem hb _ hK _ hc := tip_mem hb hK hc
-  tips_zero := tip_zero
-  cusp_iff hb _ hw := cusp_iff hb hw
-  edge_transcendental hb _ ht := (edge_coord hb ht).transc
-  polynomial hb _ ht _ hK _ hf h :=
-    (edge_coord hb ht).polynomial (mem_fiber.mp (edge_mem hb ht hK)).2 hf h
-  rational hb _ ht _ hK _ hf := by
-    have := hb.nz
-    exact (edge_coord hb ht).rational (mem_fiber.mp (edge_mem hb ht hK)).2 hf
-  tips_diff hb _ _ hv hq _ _ hc hd h := tip_diff hb hv hq hc hd h
-  tooth_mem hb _ hq n _ hK T := by have := hb.nz; exact teeth_mem hb hq n hK T
-  tooth_zero hb _ _ n := by have := hb.nz; exact teeth_zero n
-  tooth_unit hb _ hq n := by have := hb.nz; exact teeth_unit hb hq n
+lemma haupt_edge {b} (hb : Pedestal b) : Edge b (haupt b) := by
+  simpa only [map_zero, sub_zero] using Edge.tip (tip_zero hb)
+
+namespace Edge
+
+variable {b : ℕ} {t : X}
+
+lemma mem_fiber (ht : Edge b t) (hb : Pedestal b) {K} (hK : HasRoots K b) :
+    t ∈ fiber b K :=
+  edge_mem hb ht hK
+
+lemma ne_zero (ht : Edge b t) (hb : Pedestal b) : t ≠ 0 :=
+  fun e => (edge_coord hb ht).transc (e.symm ▸ isAlgebraic_zero)
+
+lemma unit (ht : Edge b t) (hb : Pedestal b) {w} (hw : XPlace w) (hc : ¬ Cusp w) :
+    w t = 1 := by
+  have h (x) (hx : Edge b x) : 1 ≤ w x :=
+    not_lt.mp fun e => hc ((cusp_iff hb hw).mpr ⟨x, hx, e⟩)
+  have hj : w (haupt b) = 1 := by
+    have hi := h _ inv_haupt
+    rw [map_inv₀, one_le_inv_iff₀] at hi
+    exact hi.2.antisymm (h _ (haupt_edge hb))
+  refine le_antisymm ?_ (h _ ht)
+  rcases ht with rfl | ⟨c, _, rfl⟩
+  · rw [map_inv₀, hj, inv_one]
+  rw [sub_eq_add_neg]
+  refine (hw.nonarch _ _).trans (max_le hj.le ?_)
+  rw [w.map_neg]
+  by_cases hn : c = 0
+  · simp [hn]
+  exact (hw.trivial _ hn).le
+
+end Edge
+
+lemma Horiz.to_fiber {N n : ℕ} {K} {f : X} (h : Horiz (full N) n f)
+    (hN : 3 ≤ N) (hK : HasRoots K N) (hf : f ∈ based K) :
+    Horiz (fiber N K) n f := by
+  have : NeZero N := ⟨by omega⟩
+  have hm := mem_fiber.mpr ⟨h.mem, hf⟩
+  refine ⟨hm, h.ne, fun w hw => ?_⟩
+  by_cases h₁ : w f = 1
+  · exact ⟨1, one_mem _, by simpa only [one_pow, div_one]⟩
+  have hn : ∃ x ∈ fiber N K, 1 < w x := by
+    rcases lt_or_gt_of_ne h₁ with hh | hh
+    · exact ⟨f⁻¹, inv_mem hm, by rw [map_inv₀, one_lt_inv₀ (w.pos h.ne)]; exact hh⟩
+    exact ⟨f, hm, hh⟩
+  obtain ⟨z, hz, hu⟩ := h.unit w hw
+  by_cases hz₀ : z = 0
+  · exact ⟨z, hz₀.symm ▸ zero_mem _, hu⟩
+  obtain ⟨t, ht, _, _, hgen⟩ := uniformizer hw hN hK hn
+  obtain ⟨i, hi⟩ := hgen z hz hz₀
+  refine ⟨t ^ i, zpow_mem ht i, ?_⟩
+  rw [map_div₀, map_pow] at hu ⊢
+  rw [map_zpow₀, ← hi, hu]
+
+lemma Edge.flake {b t} (ht : Edge b t) (hb : Pedestal b)
+    {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b) : Flake v t where
+  horiz _ := ht.unit hb
+  vert a := (edge_safe hb hv hq ht a).1
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic
