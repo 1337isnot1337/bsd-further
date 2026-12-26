@@ -55,10 +55,10 @@ theorem empty_mem_states_nat (H : ℕ) : ∅ ∈ states (H : ℤ) := by simp [we
 /-- Restrict to one cardinality slice to use square determinants. This costs
 only a polynomial factor in dimension. -/
 theorem wide (H : ℕ) :
-    ∃ k, (states H).card ≤ (H+1) * ((states H).filter (·.card = k)).card := by
-  obtain ⟨k, _, hk⟩ := exists_max_image (range (H+1))
+    ∃ k, (states H).card ≤ (H + 1) * ((states H).filter (·.card = k)).card := by
+  obtain ⟨k, _, hk⟩ := exists_max_image (range (H + 1))
     (fun k => ((states H).filter (·.card = k)).card) (by simp)
-  have hc : Set.MapsTo Finset.card (↑(states H) : Set State) (↑(range (H+1)) : Set ℕ) := by
+  have hc : Set.MapsTo Finset.card (↑(states H) : Set State) (↑(range (H + 1)) : Set ℕ) := by
     intro S h
     exact mem_range.mpr (Nat.lt_succ_iff.mpr ((card_le_weight S).trans
       (Int.ofNat_le.mp (mem_states.mp h))))
@@ -70,7 +70,7 @@ noncomputable def arity (H : ℕ) := (wide H).choose
 
 abbrev Label (H : ℕ) := ↥((states H).filter (·.card = arity H))
 
-theorem card_label (H : ℕ) : (states H).card ≤ (H+1)*Fintype.card (Label H) := by
+theorem card_label (H : ℕ) : (states H).card ≤ (H + 1) * Fintype.card (Label H) := by
   rw [Fintype.card_coe]
   exact (wide H).choose_spec
 

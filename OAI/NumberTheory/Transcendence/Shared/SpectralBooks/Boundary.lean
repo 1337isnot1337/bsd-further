@@ -58,16 +58,16 @@ private theorem delta_det (i j : Label H) :
 variable {k : ℕ}
 
 /-- Forward differences diagonalize the binomial pairing. -/
-def beta (i m : ℕ) : ℤ := (-1)^(i-m) * (i.choose m : ℤ)
+def beta (i m : ℕ) : ℤ := (-1) ^ (i - m) * (i.choose m : ℤ)
 
 private theorem difference (i j : ℕ) :
-    ∑ m ∈ range (i+1), beta i m * P m j = δ i j := by
+    ∑ m ∈ range (i + 1), beta i m * P m j = δ i j := by
   simpa [beta, P, fwdDiff_iter_eq_sum_shift, δ] using (fwdDiff_iter_choose_zero (R := ℤ) j i)
 
 private theorem shifted (i j : ℕ) :
-    ∑ m ∈ range (i+1), (beta i m * (-1)^m) * C m j = P j i := by
-  have e (m : ℕ) (hm : m ∈ range (i+1)) : (beta i m * (-1)^m) * C m j =
-      ∑ n ∈ range (i+1), beta i m * P m n * P j n := by
+    ∑ m ∈ range (i + 1), (beta i m * (-1) ^ m) * C m j = P j i := by
+  have e (m : ℕ) (hm : m ∈ range (i + 1)) : (beta i m * (-1) ^ m) * C m j =
+      ∑ n ∈ range (i + 1), beta i m * P m n * P j n := by
     rw [C, ← mul_assoc, mul_assoc (beta i m), ← mul_pow, neg_mul_neg, one_mul, one_pow,
       mul_one, ← pascal_gram_entry (mem_range.mp hm) (j := j), mul_sum]
     exact sum_congr rfl fun _ _ => (mul_assoc ..).symm
@@ -75,7 +75,7 @@ private theorem shifted (i j : ℕ) :
   simp_rw [← sum_mul, difference]
   simp [δ]
 
-def choices (a : Fin k → ℕ) := Fintype.piFinset (fun i => range (a i+1))
+def choices (a : Fin k → ℕ) := Fintype.piFinset (fun i => range (a i + 1))
 
 def kernel (f : ℕ → ℕ → ℤ) (a b : Fin k → ℕ) :=
   (Matrix.of fun i j => f (a i) (b j)).det
@@ -85,7 +85,7 @@ def coeffs (c : ℕ → ℕ → ℤ) (a s : Fin k → ℕ) := ∏ i, c (a i) (s 
 /-- Multilinearity of a determinant in its columns. Varying the modes
 independently lets us use repeated tuples as well as increasing ones. -/
 private theorem columns (f c g : ℕ → ℕ → ℤ)
-    (h : ∀ i j, ∑ m ∈ range (i+1), c i m * f j m = g j i) (a b : Fin k → ℕ) :
+    (h : ∀ i j, ∑ m ∈ range (i + 1), c i m * f j m = g j i) (a b : Fin k → ℕ) :
     ∑ s ∈ choices b, coeffs c b s * kernel f a s = kernel g a b := by
   simp only [choices, coeffs, kernel, det_apply', of_apply, mul_sum]
   rw [sum_comm]
@@ -96,7 +96,7 @@ private theorem columns (f c g : ℕ → ℕ → ℤ)
   intro s _
   rw [prod_mul_distrib, mul_left_comm]
 
-def signed (i m : ℕ) := beta i m * (-1)^m
+def signed (i m : ℕ) := beta i m * (-1) ^ m
 
 theorem differences (a b : Fin k → ℕ) :
     ∑ s ∈ choices a, ∑ t ∈ choices b, coeffs signed a s * coeffs beta b t * kernel C s t =
@@ -156,7 +156,7 @@ theorem collision (H E : ℕ) :
       form a b * (if x = y then 1 else 0) := by
   let σ := Equiv.sumComm (Half (arity H) (arity E)) (Half (arity H) (arity E))
   let e := Equiv.sumSumSumComm (Fin (arity H)) (Fin (arity H)) (Fin (arity E)) (Fin (arity E))
-  refine ⟨(-1)^(arity H + arity E) * ↑(Equiv.Perm.sign σ), ?_⟩
+  refine ⟨(-1) ^ (arity H + arity E) * ↑(Equiv.Perm.sign σ), ?_⟩
   intro a b x y
   let L := M (1 : ℤ) a b.swap (data x) (data y.swap)
   let N := (L.submatrix id σ).submatrix e e
@@ -178,13 +178,13 @@ theorem collision (H E : ℕ) :
   rw [t, det_fromBlocks_zero₁₂, det_fromBlocks_zero₁₂, det_fromBlocks_zero₁₂, det_neg, det_neg,
     det_transpose, det_transpose, delta_det, delta_det, form, kernel, kernel,
     Fintype.card_fin, Fintype.card_fin, pow_add]
-  have h (n : ℕ) : (-1 : ℤ)^n * (-1)^n = 1 := by rw [← mul_pow]; simp
+  have h (n : ℕ) : (-1 : ℤ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; simp
   by_cases hx : x = y
   · subst y
     simp only [ite_true, mul_one]
     linear_combination (Matrix.of fun i j => C (a.1 i) (b.1 j)).det *
       (Matrix.of fun i j => C (a.2 i) (b.2 j)).det *
-      ((-1 : ℤ)^arity E * (-1)^arity E * h (arity H) + h (arity E))
+      ((-1 : ℤ) ^ arity E * (-1) ^ arity E * h (arity H) + h (arity E))
   · simp [hx]
     intro hy hz
     exact (hx (Prod.ext hz hy)).elim

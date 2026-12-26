@@ -243,15 +243,15 @@ open Compound (Input Output)
 /-- Fixing the number of particles costs at most a factor B+1 on each wire.
 The two copies of the input double the rate. -/
 private theorem input_rate {B : ℕ → ℕ} {x : ℝ} (hx : 0 < x)
-    (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 ((x/2)^2 / rate^2))) :
+    (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 ((x / 2) ^ 2 / rate ^ 2))) :
     Tendsto (fun n : ℕ ↦ log (Fintype.card (Input (B n))) / n) atTop (𝓝 x) := by
   have hc := rate_pos
   have h := state_rate (by positivity) hB
   have htag := tag_rate (by positivity) hB
   have lo := h.sub htag
   rw [sub_zero] at lo
-  have mid : Tendsto (fun n : ℕ ↦ log (Fintype.card (Label (B n))) / n) atTop (𝓝 (x/2)) := by
-    rw [← sqrt_sq (show 0 ≤ x/2 by positivity)]
+  have mid : Tendsto (fun n : ℕ ↦ log (Fintype.card (Label (B n))) / n) atTop (𝓝 (x / 2)) := by
+    rw [← sqrt_sq (show 0 ≤ x / 2 by positivity)]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le lo h ?_ ?_
     · intro n
       have hp : (0 : ℝ) < (states (B n)).card := by
@@ -280,7 +280,7 @@ private theorem input_rate {B : ℕ → ℕ} {x : ℝ} (hx : 0 < x)
     ring
 
 private theorem output_rate {B : ℕ → ℕ} {x : ℝ} (hx : 0 < x)
-    (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 (x / rate^2))) :
+    (hB : Tendsto (fun n : ℕ ↦ (B n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 (x / rate ^ 2))) :
     Tendsto (fun n : ℕ ↦ log (Fintype.card (Output (B n))) / n) atTop (𝓝 (√x)) := by
   have hc := rate_pos
   have h := (state_rate hx hB).add (tag_rate (by positivity) hB)
@@ -296,21 +296,22 @@ theorem exists_scaled_dimensions
       (∀ᶠ n in atTop, T n + W n = 8 * (H n + E n)) ∧
       Tendsto (fun n : ℕ ↦ log (Fintype.card (Input (H n))) / n) atTop (𝓝 t) ∧
       Tendsto (fun n : ℕ ↦ log (Fintype.card (Input (E n))) / n) atTop (𝓝 u) ∧
-      Tendsto (fun n : ℕ ↦ log (Fintype.card (Output (T n))) / n) atTop (𝓝 (√(t^2+u^2+δ))) ∧
-      Tendsto (fun n : ℕ ↦ log (Fintype.card (Output (W n))) / n) atTop (𝓝 (√(t^2+u^2-δ))) := by
-  let a (x : ℝ) (n : ℕ) := ⌊(x / rate^2) * (n : ℝ)^2⌋₊
+      Tendsto (fun n : ℕ ↦ log (Fintype.card (Output (T n))) / n) atTop (𝓝 (√(t ^ 2 + u ^ 2 + δ))) ∧
+      Tendsto (fun n : ℕ ↦ log (Fintype.card (Output (W n))) / n)
+        atTop (𝓝 (√(t ^ 2 + u ^ 2 - δ))) := by
+  let a (x : ℝ) (n : ℕ) := ⌊(x / rate ^ 2) * (n : ℝ) ^ 2⌋₊
   have ha (x : ℝ) (hx : 0 ≤ x)
-      : Tendsto (fun n : ℕ ↦ (a x n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 (x / rate^2)) :=
-    (tendsto_nat_floor_mul_div_atTop (by positivity : 0 ≤ x / rate^2)).comp squares
-  let H := a ((t/2)^2)
-  let E := a ((u/2)^2)
-  let T := a (t^2+u^2+δ)
+      : Tendsto (fun n : ℕ ↦ (a x n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 (x / rate ^ 2)) :=
+    (tendsto_nat_floor_mul_div_atTop (by positivity : 0 ≤ x / rate ^ 2)).comp squares
+  let H := a ((t / 2) ^ 2)
+  let E := a ((u / 2) ^ 2)
+  let T := a (t ^ 2 + u ^ 2 + δ)
   let W n := 8 * (H n + E n) - T n
-  have hH := ha ((t/2)^2) (sq_nonneg _)
-  have hE := ha ((u/2)^2) (sq_nonneg _)
-  have hT := ha (t^2+u^2+δ) (by linarith)
-  have hW : Tendsto (fun n : ℕ ↦ (8*((H n : ℝ)+E n)-T n) / (n : ℝ) ^ 2) atTop
-      (𝓝 ((t^2+u^2-δ)/rate^2)) := by
+  have hH := ha ((t / 2) ^ 2) (sq_nonneg _)
+  have hE := ha ((u / 2) ^ 2) (sq_nonneg _)
+  have hT := ha (t ^ 2 + u ^ 2 + δ) (by linarith)
+  have hW : Tendsto (fun n : ℕ ↦ (8 * ((H n : ℝ) + E n) - T n) / (n : ℝ) ^ 2) atTop
+      (𝓝 ((t ^ 2 + u ^ 2 - δ) / rate ^ 2)) := by
     convert ((hH.add hE).const_mul 8).sub hT using 1
     · funext n
       dsimp [H, E, T]
@@ -320,7 +321,7 @@ theorem exists_scaled_dimensions
   have pos : ∀ᶠ n in atTop, T n ≤ 8 * (H n + E n) := by
     have := rate_pos
     filter_upwards [hW.eventually_const_lt (div_pos (by linarith) (by positivity))] with n hn
-    have h : (T n : ℝ) ≤ 8*((H n : ℝ)+E n) := by
+    have h : (T n : ℝ) ≤ 8 * ((H n : ℝ) + E n) := by
       by_contra! h
       exact hn.not_ge (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h.le) (sq_nonneg _))
     exact_mod_cast h
