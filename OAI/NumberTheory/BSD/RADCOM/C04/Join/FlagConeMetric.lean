@@ -184,52 +184,6 @@ section Lifting
 
 variable {a b : ℝ}
 
-private abbrev Cap (a b : ℝ) (x : ∀ i, F (L i)) : Prop := ∀ i, InCap a b (x i)
-
-omit [l.NeBot] in
-private lemma unif (h : Cap a b x) : Uniform l x :=
-  ⟨a,b,.of_forall h⟩
-
-private lemma interpolate (x y : ℕ → ∀ i, F (L i))
-    (hx : ∀ n, Cap a b (x n)) (hy : ∀ n, Cap a b (y n))
-    (h : ∀ n m, c.limF (x n) ≤ c.limF (y m)) :
-    ∃ z, Cap a b z ∧ (∀ n, c.limF (x n) ≤ c.limF z) ∧ (∀ m, c.limF z ≤ c.limF (y m)) := by
-  have lo (n k : ℕ) : ∃ f, Cap a b f ∧ c.limF f = c.limF (x n) ∧
-      f ≤ x n ∧ ∀ m < k, f ≤ y m := by
-    induction k with
-    | zero => exact ⟨_,hx n,rfl,le_rfl,by simp⟩
-    | succ k ih =>
-      obtain ⟨f,u,e,t,w⟩ := ih
-      refine ⟨f ⊓ y k, fun i => (u i).inf (hy k i), ?_, inf_le_left.trans t, ?_⟩
-      · exact (c.limF_inf (unif u) (unif (hy k))).trans (by rw [e, inf_eq_left.mpr (h ..)])
-      · intro m hm
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hm with g|rfl
-        · exact inf_le_left.trans (w m g)
-        · exact inf_le_right
-  choose f u e t w using fun n => lo n n
-  have hi (m k : ℕ) : ∃ g, Cap a b g ∧ c.limF g = c.limF (y m) ∧
-      ∀ n, n < k ∨ m < n → f n ≤ g := by
-    induction k with
-    | zero => exact ⟨_,hy m,rfl,fun n hn => w n m (by omega)⟩
-    | succ k ih =>
-      obtain ⟨g,v,d,p⟩ := ih
-      refine ⟨x k ⊔ g, fun i => (hx k i).sup (v i), ?_, ?_⟩
-      · exact (c.limF_sup (unif (hx k)) (unif v)).trans (by rw [d, sup_eq_right.mpr (h ..)])
-      · intro n hn
-        rcases eq_or_ne n k with rfl|g
-        · exact (t _).trans le_sup_left
-        · exact (p n (by omega)).trans le_sup_right
-  let := fun i => WBT.cond (F (L i))
-  let z i := ⨆ n, f n i
-  have hle n i : f n i ≤ z i := le_ciSup (f := fun n => f n i)
-    ⟨anchor b, forall_mem_range.mpr fun n => (u n i).2⟩ n
-  have hz : Cap a b z := fun i => ⟨(u 0 i).1.trans (hle ..), ciSup_le fun n => (u n i).2⟩
-  refine ⟨z,hz,fun n => (e n).ge.trans
-    (c.limF_mono (unif (u n)) (unif hz) (.of_forall (hle n))), fun m => ?_⟩
-  obtain ⟨g,v,d,p⟩ := hi m (m+1)
-  rw [← d]
-  exact c.limF_mono (unif hz) (unif v) (.of_forall fun i => ciSup_le fun n => p n (by omega) i)
-
 private def step {N : Type*} [RankLat N] [FTh N] (a b : ℝ) (u : N) : F N :=
   shift (dil (b - a) (indic u)) a
 
@@ -238,80 +192,89 @@ private lemma cut_step {N : Type*} [RankLat N] [FTh N] (u : N) (t : ℝ) :
   rw [step, cut_shift, cut_dil_ind]
   simp only [sub_nonpos, sub_le_sub_iff_right]
 
-omit [l.NeBot] in
-private lemma step_cap (hab : a ≤ b) (u : ∀ i, L i) :
-    Cap a b (fun i => step a b (u i)) := fun _ =>
-  ⟨anchor_le_iff.mpr (by rw [cut_step, ite_eq_left le_rfl]), le_anchor_iff.mpr fun _ h => by
-    rw [cut_step, ite_eq_right (hab.trans_lt h).not_ge, ite_eq_right h.not_ge]⟩
-
-private lemma limF_step (u : ∀ i, L i) (a b : ℝ) :
-    c.limF (fun i => step a b (u i)) = step a b (c.lim u) := by
-  unfold step
-  rw [c.limF_shift ((uniform_indic u).dil _), c.limF_dil (uniform_indic u), c.limF_indic]
-
-/-- Any bounded flag in the limit is represented (no countable
-incompleteness needed if surjective on cuts). Interpolate between
-countably many lifted lower and upper bounds; the countable
-interpolation is by the lattice-priority trick above. -/
+/-- Lift a bounded flag along a cone surjective on cuts. The finite infimum
+and supremum at each rational include all relevant earlier indices. Thus
+every ordered pair of levels has a common witness at the earlier index. -/
 lemma exists_limF (surj : Function.Surjective c.lim) (hab : a ≤ b)
     {z : F M} (hz : InCap a b z) :
     ∃ x, (∀ i, InCap a b (x i)) ∧ c.limF x = z := by
-  obtain ⟨f,hf⟩ := exists_surjective_nat ℚ
-  let r n := max a (min (f n : ℝ) b)
-  have l n : a ≤ r n := le_max_left ..
-  have g n : r n ≤ b := max_le hab (min_le_right ..)
+  obtain ⟨f, hf⟩ := exists_surjective_nat ℚ
+  let r n := (f n : ℝ)
+  have dense {s t : ℝ} (h : s < t) : ∃ n, s < r n ∧ r n < t := by
+    obtain ⟨q, hq⟩ := exists_rat_btwn h
+    obtain ⟨n, rfl⟩ := hf q
+    exact ⟨n, hq⟩
   choose u hu using fun n => surj (cut z (r n))
-  let x n i := step a (r n) (u n i)
-  let y n i := step (r n) b (u n i)
-  have lo n : c.limF (x n) ≤ z := by
-    rw [limF_step, hu]
-    apply le_iff_cut.mpr
-    intro t
-    rw [cut_step]
-    split
-    · exact (hz.cut_top (by assumption)).ge
-    · split
-      · exact antitone_cut z (by assumption)
+  let lo n := ((Finset.range (n + 1)).filter fun j => r j ≤ r n).inf u
+  let hi n := ((Finset.range (n + 1)).filter fun j => r n ≤ r j).sup u
+  have cross {m n} (h : r m ≤ r n) : lo n ≤ hi m := by
+    obtain ⟨j, hj, hk, hm, hn⟩ : ∃ j, j ≤ n ∧ j ≤ m ∧ r m ≤ r j ∧ r j ≤ r n := by
+      rcases le_total m n with e|e
+      · exact ⟨m, e, le_rfl, le_rfl, h⟩
+      · exact ⟨n, le_rfl, e, h, le_rfl⟩
+    exact le_trans (Finset.inf_le (f := u) (Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hj), hn⟩))
+      (Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hk), hm⟩))
+  have lower n : cut z (r n) ≤ c.hom (lo n) := by
+    unfold lo
+    rw [map_finset_inf]
+    exact Finset.le_inf fun j hj => (antitone_cut z (Finset.mem_filter.mp hj).2).trans (hu j).ge
+  have upper m : c.hom (hi m) ≤ cut z (r m) := by
+    unfold hi
+    rw [map_finset_sup]
+    exact Finset.sup_le fun j hj => (hu j).le.trans (antitone_cut z (Finset.mem_filter.mp hj).2)
+
+  let := fun i => WBT.cond (F (L i))
+  let x n i := step a (min b (r n)) (lo n i)
+  let w i := ⨆ n, x n i
+  have cap n i : InCap a b (x n i) := by
+    refine ⟨anchor_le_iff.mpr (by simp [x, cut_step]), le_anchor_iff.mpr ?_⟩
+    intro t ht
+    unfold x
+    rw [cut_step, ite_eq_right (hab.trans_lt ht).not_ge,
+      ite_eq_right ((min_le_left ..).trans_lt ht).not_ge]
+  have le n i : x n i ≤ w i := le_ciSup (f := fun n => x n i)
+    ⟨anchor b, forall_mem_range.mpr fun n => (cap n i).2⟩ n
+  have hw i : InCap a b (w i) :=
+    ⟨(cap 0 i).1.trans (le ..), ciSup_le fun n => (cap n i).2⟩
+  refine ⟨w, hw, c.limF_eq ⟨a, b, .of_forall hw⟩ ?_ ?_⟩
+  · intro t
+    rcases le_or_gt t a with h|ha
+    · exact le_top.trans (hz.cut_top h).ge
+    apply ge_of_tendsto ((cut_left z t).mono Iio_subset_Iic_self)
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    obtain ⟨m, h, ht⟩ := dense (show s < t from hs)
+    refine le_trans (c.monotone ?_) ((upper m).trans (antitone_cut z h.le))
+    intro i
+    have bound : w i ≤ step (max a (r m)) b (hi m i) := by
+      apply ciSup_le
+      intro n
+      apply le_iff_cut.mpr
+      intro v
+      unfold x
+      rw [cut_step, cut_step]
+      rcases le_or_gt v (max a (r m)) with hv|hv
+      · rw [ite_eq_left hv]
+        exact le_top
+      rw [ite_eq_right hv.not_ge, ite_eq_right (max_lt_iff.mp hv).1.not_ge]
+      split
+      · rename_i hv'
+        rw [ite_eq_left (le_min_iff.mp hv').1]
+        exact cross ((max_lt_iff.mp hv).2.le.trans (le_min_iff.mp hv').2) i
       · exact bot_le
-  have hi n : z ≤ c.limF (y n) := by
-    rw [limF_step, hu]
-    apply le_iff_cut.mpr
-    intro t
-    rw [cut_step]
-    split
-    · exact le_top
-    · split
-      · exact antitone_cut z (le_of_not_ge (by assumption))
-      · exact (hz.cut_bot (lt_of_not_ge (by assumption))).le
-  obtain ⟨w,p,hx,hy⟩ := c.interpolate (a := a) (b := b) x y
-    (fun n i => (step_cap (l n) _ i).mono le_rfl (g n))
-    (fun n i => (step_cap (g n) _ i).mono (l n) le_rfl) (fun n m => (lo n).trans (hi m))
-  refine ⟨w,p, cut_ext fun t => ?_⟩
-  have hw := c.inCap_limF (.of_forall p)
-  rcases le_or_gt t a with h|ha
-  · rw [hw.cut_top h, hz.cut_top h]
-  rcases lt_or_ge b t with h|hb
-  · rw [hw.cut_bot h, hz.cut_bot h]
-  have dense s (hs : s < t) : ∃ n, max s a < r n ∧ r n < t := by
-    obtain ⟨q, h, ht⟩ := exists_rat_btwn (max_lt hs ha)
-    obtain ⟨n,rfl⟩ := hf q
-    have e : r n = f n := by
-      dsimp [r]
-      rw [min_eq_left (ht.le.trans hb), max_eq_right (max_lt_iff.mp h).2.le]
-    exact ⟨n, e.symm ▸ h, e.symm ▸ ht⟩
-  apply le_antisymm
-  · apply ge_of_tendsto ((cut_left z t).mono Iio_subset_Iic_self)
-    filter_upwards [self_mem_nhdsWithin] with s hs
-    obtain ⟨n,e,d⟩ := dense _ hs
-    refine (cut_mono (hy n) _).trans ?_
-    rw [limF_step, hu, cut_step, ite_eq_right d.not_ge, ite_eq_left hb]
-    exact antitone_cut z (max_lt_iff.mp e).1.le
-  · apply ge_of_tendsto ((cut_left (c.limF w) t).mono Iio_subset_Iic_self)
-    filter_upwards [self_mem_nhdsWithin] with s hs
-    obtain ⟨n,e,d⟩ := dense _ hs
-    refine le_trans ?_ ((cut_mono (hx n) (r n)).trans (antitone_cut _ (max_lt_iff.mp e).1.le))
-    rw [limF_step, hu, cut_step, ite_eq_right (max_lt_iff.mp e).2.not_ge, ite_eq_left le_rfl]
-    exact antitone_cut z d.le
+    refine (cut_mono bound t).trans ?_
+    rw [cut_step, ite_eq_right (max_lt ha ht).not_ge]
+    split <;> first | exact le_rfl | exact bot_le
+  · intro s t h
+    rcases le_or_gt s a with hs|hs
+    · exact le_top.trans (c.lim_top.ge.trans (c.monotone fun i => ((hw i).cut_top hs).ge))
+    rcases lt_or_ge b t with ht|ht
+    · exact (hz.cut_bot ht).le.trans bot_le
+    obtain ⟨n, hs', ht'⟩ := dense h
+    refine (antitone_cut z ht'.le).trans ((lower n).trans (c.monotone fun i => ?_))
+    refine le_trans ?_ (cut_mono (le n i) s)
+    unfold x
+    rw [cut_step, ite_eq_right hs.not_ge, ite_eq_left (le_min (h.le.trans ht) hs'.le)]
 
 end Lifting
 end OAI.NumberTheory.BSD.RADCOM.RankCone
