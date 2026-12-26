@@ -19,26 +19,22 @@ variable {W : Coh} {S A : W.C.Ob} {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut
 variable [W.Strict] [W.Metric] [W.TiltCompat] {X : W.G.Cut}
 
 /-- Tensor pressure for a spectator on the left. -/
-theorem cylinder_full_mul (hS : W.Bundle S) (hA : W.Bundle A) :
-    W.PCylinder S A (S * A) ((W.η.ob S).full * ·) :=
-  PSlopeAction.cylinder {
-    spectator := hS
-    source := hA
-    target := hS.mul hA
-    len_apply := fun hx => Cut.len_mul le_rfl hx
-    slope_fin := TiltCompat.penalize_right hS hA
-  }
+theorem cylinder_full_mul.{u} (hS : W.Bundle S) (hA : W.Bundle A) :
+    PSlopeAction.{u} W S A (S * A) ((W.η.ob S).full * ·) where
+  spectator := hS
+  source := hA
+  target := hS.mul hA
+  len_apply := fun hx => Cut.len_mul le_rfl hx
+  slope := TiltCompat.penalize_right hS hA
 
 /-- Tensor pressure for a spectator on the right. -/
-theorem cylinder_mul_full (hA : W.Bundle A) (hS : W.Bundle S) :
-    W.PCylinder S A (A * S) (· * (W.η.ob S).full) :=
-  PSlopeAction.cylinder {
-    spectator := hS
-    source := hA
-    target := hA.mul hS
-    len_apply := fun hx => (Cut.len_mul hx le_rfl).trans (mul_comm ..)
-    slope_fin := fun hp l => (TiltCompat.penalize_left hA hS hp l).trans (mul_comm ..)
-  }
+theorem cylinder_mul_full.{u} (hA : W.Bundle A) (hS : W.Bundle S) :
+    PSlopeAction.{u} W S A (A * S) (· * (W.η.ob S).full) where
+  spectator := hS
+  source := hA
+  target := hA.mul hS
+  len_apply := fun hx => (Cut.len_mul hx le_rfl).trans (mul_comm ..)
+  slope := fun hp l => (TiltCompat.penalize_left hA hS hp l).trans (mul_comm ..)
 
 public theorem P_full_mul
     (hS : W.Bundle S) (hA : W.Bundle A) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)

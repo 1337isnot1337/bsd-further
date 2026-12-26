@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.TiltDefs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Reindex
 
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
@@ -35,23 +34,6 @@ structure CylinderFacts (W : Coh) (S A B : W.C.Ob) (f : W.G.Cut → W.G.Cut) (X 
   reg_iff (h : 0 < W.r S) : W.Reg B (f X) ↔ W.Reg A X
   cap (t : ℝ) : W.cap B (f X) t = ∫ z, W.cap A X (t + z) ∂(W.slope S).μ
   cap_neutral (h : W.Neutral S) (t : ℝ) : W.cap B (f X) t = W.r S * W.cap A X t
-
-/-- Tensor pressure statements for a product presentation. -/
-structure PCylinder (W : Coh) (S A B : W.C.Ob) (f : W.G.Cut → W.G.Cut) : Prop where
-  formula_fin
-    {n : ℕ} {p : Pens (Fin n) W.G.Cut} (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
-    : W.PFormula S A B f p
-  facts {X} (hx : X ≤ (W.η.ob A).full) : W.CylinderFacts S A B f X
-
-variable {W : Coh} {S A B : W.C.Ob} {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
-
-theorem PCylinder.formula
-    {f} (c : W.PCylinder S A B f) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
-    : W.PFormula S A B f p := by
-  have := c.formula_fin (hp.reindex (Fintype.equivFin ι).symm) (fun _ => hle _)
-  rcases this with ⟨n, l, d, h, hn⟩
-  simp only [Pens.map_reindex, Deg.penalize_reindex_equiv, Deg.P_reindex_equiv] at n l d h hn
-  exact ⟨n, l, d, h, hn⟩
 
 end Coh
 end OAI.NumberTheory.BSD.RADCOM
