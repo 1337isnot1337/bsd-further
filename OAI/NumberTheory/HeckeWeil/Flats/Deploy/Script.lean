@@ -89,7 +89,7 @@ lemma state_padded (ops : List (BitOp c)) (x : c.Shelf) (u : c.Saved) (n : ℕ) 
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [state, ih, List.take_succ]
+    rw [state, ih, List.take_add_one]
     unfold execute padded
     rw [List.foldl_append]
     cases ops[n]? <;> rfl
