@@ -16,15 +16,14 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive)
 
-open Arena Tunnel
-variable [Rails] [z.Ukulele]
+open Arena
+variable [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Crystal.Port Harp Stencil Hearth Dynamo
 
 variable {X : z.Z.Pt} {z} {t c : ℝˢ}
 
-omit [Rails] in
 lemma StageRow.verse {b} (h : z.StageRow b t X)
     {i} (hi : Sound gS i) :
     z.Guarded X (rod z.E b i) (rate i z.E b t) ∧
@@ -36,7 +35,6 @@ lemma StageRow.verse {b} (h : z.StageRow b t X)
   · exact (h.recital.costs_toot _ spans.fine spans.mods).eq
       (h.recital.costs_duet _ spans.fine spans.mods) (by intros; trop)
 
-omit [Rails] in
 lemma lag_rate (lag : c = t + hlog (s.a / anchorFreq)) (i E b) :
     rate i E b t / (headwind s)^2 = rate i E b c := by
   have p : 0 < s.a / anchorFreq := by trop

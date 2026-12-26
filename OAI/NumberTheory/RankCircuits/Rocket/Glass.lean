@@ -8,9 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Rocket.Bare
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open Square Igneous NSA Growth HX Arena Tunnel
+open Square Igneous NSA Growth HX Arena
 variable (z : Archive)
-variable [Rails] {s : Slot}
+variable {s : Slot}
 
 
 /-- Delivery from Sharp to the pool. Not necessarily surjective;

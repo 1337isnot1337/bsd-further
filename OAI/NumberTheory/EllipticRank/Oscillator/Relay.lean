@@ -8,10 +8,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
 
-open Tunnel Playbill Crystal.Deck
+open Playbill Crystal.Deck
 set_option linter.unusedSectionVars false
 
-variable [Rails] {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.PrinterOK]
+variable {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.PrinterOK]
   {s : Slot} {l : Low s} {I : NSA.Obj.{0}} {X : Packet z.E ⟶ᵢ I} {strong : Hy Bool}
   {x y : z.Cast} {u v : z.LaneFilm}
   {a : (z.Pool s).Aut} {f : z.k.Iris → HPerm (Actor z.E)}

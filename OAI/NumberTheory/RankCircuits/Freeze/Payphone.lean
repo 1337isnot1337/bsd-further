@@ -10,11 +10,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Arena Square HX Crystal.Deck Tunnel Harp
+open Arena Square HX Crystal.Deck Harp
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
-variable [Rails] [z.Ukulele]
+variable [z.Ukulele]
 
 namespace Course
 variable {C : Course z} {l : Low s} {X : z.Z.Pt}

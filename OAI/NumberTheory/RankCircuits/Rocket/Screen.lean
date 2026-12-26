@@ -9,9 +9,9 @@ public import OAI.NumberTheory.RankCircuits.Lantern.Rays
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open Square Igneous NSA Growth HX Arena Tunnel Harp Hearth Dynamo
+open Square Igneous NSA Growth HX Arena Harp Hearth Dynamo
 variable (z : Archive) [z.Ukulele]
-variable [Rails] [z.Printer] {s : Slot}
+variable [z.Printer] {s : Slot}
 
 /-- Availability for broadcast: combines Sparse tightness
 and visibility of the basic enacted points. -/

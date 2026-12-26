@@ -13,7 +13,7 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive)
 
-open Arena Tunnel Crystal.Deck Hearth Dynamo Harp Stencil Crystal.Port
+open Arena Crystal.Deck Hearth Dynamo Harp Stencil Crystal.Port
 
 open Kick
 
@@ -48,7 +48,7 @@ lemma haul_breezy {s} (l : Low s) {a b} (h : Adjacent a b)
     (fun k => (oreCol_apply ..).symm.trans (pin_split p o _ k))
   exact ⟨_,_,r,rfl,rfl,fun g => conjugate_pm (pull g),color⟩
 
-variable [z.Ukulele] [Rails] [z.Printer] [z.Weld] [z.Airtime]
+variable [z.Ukulele] [z.Printer] [z.Weld] [z.Airtime]
 
 theorem dance : z.Dance := by
   intro s l a b h f c u d v tour m p x hot fresh j w

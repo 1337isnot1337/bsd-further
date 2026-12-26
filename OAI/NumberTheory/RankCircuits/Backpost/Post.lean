@@ -10,10 +10,9 @@ public import OAI.NumberTheory.RankCircuits.VF.Poolpt
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
-open Square Igneous NSA Growth HX VF Tunnel ScaleSeq Backpost
+open Square Igneous NSA Growth HX VF ScaleSeq Backpost
 
-variable [Rails]
-  {z : Archive} {o : Output z} {s t : Slot}
+variable {z : Archive} {o : Output z} {s t : Slot}
 
 namespace Archive
 
@@ -25,7 +24,6 @@ def post (z : Archive) (gt : t.Good gS) (l : Low s) :
 variable (z) {A : ActorMat z.E} (h : Varnish z.E A)
 include h
 
-omit [Rails] in
 theorem main_couples (gt : t.Good gS) :
     ((Wrap.main gt).tube z).Couples (z.stageOp hiSlot A) (z.stageOp t A) :=
   (Wrap.main gt).couples_ver z (by trop [z.varnish_price h])

@@ -14,15 +14,14 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive)
 
-open Arena Tunnel
-variable [Rails] [z.Ukulele]
+open Arena
+variable [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Harp Dynamo Crystal.Port
 variable {X : z.Z.Pt} {C : NSA.Obj.{0}} {c : ToneSpace z.E ⟶ᵢ C} {m n : Rod z.E}
 
 section
-omit [Rails]
 variable {z} {I : NSA.Obj.{0}} {P : Harp.Pool z.E I} {g : Scale} {q : ℝˢ}
 
 lemma Resonates.taps (h : z.Resonates g P X)
@@ -49,7 +48,6 @@ structure Shelter (g : Scale) (X : z.Z.Pt) (m : Rod z.E) (q : ℝˢ) : Prop wher
 
 variable {z} {g : Scale} {q r : ℝˢ}
 
-omit [Rails] in
 theorem StageRow.shelter {a t} (h : z.StageRow a t X) (zone : Harp.Zone g)
     {v} (bass : BassMod v) (f : Fine z.E gS q)
     (m : ∀ b i, g.Mod (profile z.E a t v q b i)) :

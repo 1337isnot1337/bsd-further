@@ -10,8 +10,8 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 namespace Archive
-open Igneous Square Leaf Tunnel Arena
-variable (z : Archive) [Rails] {s : Slot}
+open Igneous Square Leaf Arena
+variable (z : Archive) {s : Slot}
 
 theorem visible_kiln (l : Low s) : Kiln (z.Visible l) := by
   have K : Kiln (fun y => ∃ u, (z.localTube l).Link u y) := by

@@ -12,11 +12,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Arena Square HX Crystal.Deck Tunnel Harp Hearth Dynamo
+open Arena Square HX Crystal.Deck Harp Hearth Dynamo
 
 variable {g : Scale} {z : Archive} {s : Slot}
-
-variable [Rails]
 
 variable (l : Low s)
 
@@ -34,7 +32,6 @@ abbrev inlaid (X : z.Z.Pt) := C.insert s (z.onto l X)
 
 abbrev Saving (c : gS.R) (X : z.Z.Pt) := Budget (office z l) c (C.inlaid l X)
 
-omit [Rails] in
 include l in
 theorem remote {r} (ne : r ≠ C.row) : z.Remote (C.insert s) r := by
   rintro i ⟨v,e⟩

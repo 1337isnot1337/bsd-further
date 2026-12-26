@@ -13,22 +13,21 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive) [z.Ukulele]
 
-open Arena Tunnel
-variable [Rails]
+open Arena
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Hearth Dynamo Harp
 variable [z.Printer]
 
 variable {a : Duet} {p : Permit}
-omit [Rails] [z.Printer] in
+omit [z.Printer] in
 lemma FreshPair.away (h : FreshPair p a) {k} (m : k ∈ p.rows) : Away a k :=
   fun i e => h i (e.symm ▸ m)
 
 variable {z}
 variable {g : (z.Pool s).Aut} {σ : z.k.Iris → HPerm (Actor z.E)}
 
-omit [z.Ukulele] [Rails] [z.Printer] in
+omit [z.Ukulele] [z.Printer] in
 /-- Local parallel stickers commute with sparse notes. -/
 lemma Sticker.remote (h : z.Sticker g σ) {r}
     (e : ∀ i : z.k.Iris, z.Stop s i.p → Parallel r (σ i)) :
@@ -93,8 +92,8 @@ variable {s : Slot} (l : Low s)
 variable {a : Duet} {r : Row}
 include l
 
-open Tunnel Hearth
-variable [z.Ukulele] [Rails] [z.Printer] [z.Airtime] [z.Weld]
+open Hearth
+variable [z.Ukulele] [z.Printer] [z.Airtime] [z.Weld]
 variable {z} {p : Permit} {X : z.Z.Pt}
 
 lemma Node.fChase (n : z.Node p X) (h : duetRow a 0 ∉ p.rows) :

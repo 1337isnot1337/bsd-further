@@ -14,13 +14,12 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive) [z.Ukulele]
 
-open Arena Tunnel
-variable [Rails]
+open Arena
 variable {s : Slot} {l : Low s}
 variable {z} [z.Printer] [z.Weld]
 variable {a : (z.Pool s).Aut} {f : z.k.Iris → HPerm (Actor z.E)} {g : z.k.Iris → ActorMat z.E}
 
-omit [Rails] [z.Printer] [z.Weld] in
+omit [z.Printer] [z.Weld] in
 @[internal] def Treads (z : Archive) (A : ActorMat z.E) (i j) := A i j ≠ 0
 
 theorem Badge.cast {x y : z.Cast}

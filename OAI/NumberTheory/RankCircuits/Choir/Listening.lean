@@ -21,8 +21,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA
 
-open Tunnel
-variable [Rails]
 open Igneous.Freeze
 
 variable (z : Archive) [z.Ukulele] [z.Printer] [z.Airtime] [z.Weld] [z.Lacquer]

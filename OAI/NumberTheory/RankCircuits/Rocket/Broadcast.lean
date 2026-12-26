@@ -8,9 +8,9 @@ public import OAI.NumberTheory.RankCircuits.Rocket.Bounce
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open Square Igneous NSA Growth HX Arena Tunnel Harp Hearth Dynamo
+open Square Igneous NSA Growth HX Arena Harp Hearth Dynamo
 variable {z : Archive} [z.Ukulele]
-variable [Rails] [z.Printer] [z.Airtime]
+variable [z.Printer] [z.Airtime]
 variable {s : Slot} (l : Low s)
 
 variable {p : Permit} {Y : z.Z.Pt}

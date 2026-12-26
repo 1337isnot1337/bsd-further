@@ -8,10 +8,10 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Cipher.Strip
 open Square Igneous NSA Growth HX
 
-open Archive Tunnel Playbill Crystal.Deck
+open Archive Playbill Crystal.Deck
 set_option linter.unusedSectionVars false
 
-variable [Rails] {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.Airtime]
+variable {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.Airtime]
   {s : Slot} (l : Low s)
   {B : NSA.Obj.{0}} {S : Strip z.E B} {x : Packet z.E ⟶ᵢ B}
 

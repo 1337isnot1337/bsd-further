@@ -12,7 +12,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Arena Square Tunnel Dynamo Crystal.Deck
+open Arena Square Dynamo Crystal.Deck
 
 
 structure Cruise (z : Archive) where
@@ -63,7 +63,7 @@ theorem sailed {x : Pano3 z} (n : NS x) : R.Sailed x (R.tack x.panel) :=
 
 def polar (z : Archive) : Pano z := std (⟨-1,1,1⟩ : Panel (Port z.E))
 
-variable [Rails] [z.Ukulele] [z.Printer]
+variable [z.Ukulele] [z.Printer]
 
 def pair (p : Pano z) : z.Z.Pt :=
   z.harp.twin z.seed R.h R.C.duet (R.clocks p)
@@ -92,7 +92,6 @@ structure Geometry : Prop where
       topS.ofReal (Normal.tail (Real.sqrt 2) x)
 
 
-omit [Rails] in
 theorem Valid.node {R : Cruise z} {a} (h : R.Valid a) {p : Pano z} (n : NS p) :
     z.Node (.all R.k) (R.pair p) :=
   (z.harp.fired_activate_all z.seed h.ok ((centered_both _ _).mpr (h.center n))).output

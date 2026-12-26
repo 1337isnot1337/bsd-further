@@ -14,8 +14,8 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive)
 
-open Arena Tunnel
-variable [Rails] [z.Ukulele]
+open Arena
+variable [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Crystal.Deck Hearth Dynamo Harp
@@ -34,20 +34,18 @@ def Song (Y : (z.Pool s).Pt) (b : Row) (w : ℝˢ) (k : Stencil) :=
 variable {z} {X : z.Z.Pt} {Y : (z.Pool s).Pt}
 variable {a a' b b' : Row} {t t' w w' c k P : ℝˢ} {p : Permit}
 
-omit [Rails] [z.Printer] [z.Ukulele] in
+omit [z.Printer] [z.Ukulele] in
 private lemma voice {i} (hs : z.Song Y b w i P)
     (hw : |w| ≤ clockCap) (size : Sized i) (sp : Harp.Sparse k) :
     ((z.poolHarp s).band sp.audible (stem z.E b w i) Y).val ≤ₐ[gS.v] P := by
   rw [stem_eq _ _ hw size]
   exact hs.1 sp _
 
-omit [Rails] [z.Printer] [z.Ukulele] in
+omit [z.Printer] [z.Ukulele] in
 private lemma coda {i} (hs : z.Song Y b w (axis i) P) (j) :
     (z.poolHarp s).note (tiltNote (peg z.E b i) j) Y = 0 := by
   rw [← axis_rod]
   exact hs.2 j
-
-omit [Rails]
 
 theorem concert_one (hot : z.Fired p (.burn (.one a t) c) X)
     (hw : |w| ≤ clockCap)

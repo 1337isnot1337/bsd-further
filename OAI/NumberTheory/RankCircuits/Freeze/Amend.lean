@@ -10,7 +10,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Arena Square HX Crystal.Deck Tunnel
+open Arena Square HX Crystal.Deck
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
@@ -58,7 +58,7 @@ theorem insert_pull (l : Low s) (m : Move)
   refine ((C.bid l).mul b).eq (b.mul (D.bid l)) (fun _ _ _ => ?_)
   rw [dock_pull,g,base_congr e,y_congr e,dock_same _ _ _ _ e]
 
-variable [Rails] {l : Low s} {x : z.High.Pt} {y : (z.Pool s).Pt}
+variable {l : Low s} {x : z.High.Pt} {y : (z.Pool s).Pt}
 
 theorem insert_fray (k : (z.express l).Link x y)
     (e : C.row = D.row)

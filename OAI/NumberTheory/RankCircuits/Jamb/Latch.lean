@@ -11,11 +11,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits
 
-open NSA Growth ScaleSeq Igneous Square Ramp Tunnel Arena.Pt HX Archive Hearth Cipher
+open NSA Growth ScaleSeq Igneous Square Ramp Arena.Pt HX Archive Hearth Cipher
 open scoped Rack
 set_option linter.unusedSectionVars false
 
-variable [Rails]
 variable {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.Airtime] {s : Slot} (l : Low s)
 
 namespace Cipher

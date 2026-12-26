@@ -12,7 +12,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Arena Square HX Crystal.Deck VF Tunnel
+open Arena Square HX Crystal.Deck VF
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
@@ -43,8 +43,6 @@ theorem Course.landing_cost (C : Course z) {X : (z.main.X hiSlot).Flag} (h : X.F
   have t := (z.hReg low0_low).bar.cost_of _ (C.free_landing low0_low) h
   rw [Region.bar_charge,Region.bar_charge] at t
   exact t
-
-variable [Rails]
 
 theorem Clearance.local_couple {U : z.main.branch} (h : Clearance U)
     {c} (f : z.main.Freight s (z.main.pilot s U).hom c)

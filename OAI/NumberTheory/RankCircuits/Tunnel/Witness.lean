@@ -8,7 +8,6 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-variable [Rails]
 variable (z : Archive) {s : Slot}
 
 variable (l : Low s)
@@ -35,13 +34,13 @@ theorem highCost_floor {X} (h : X.Fits gS) :
     0 ≤ₐ[z.main.G.res gS.v] highCost z X := by
   let r := z.hReg low0_low
   change 0 ≤ₐ[_] r.charge X
-  erw [← r.bar_charge]; exact (Rails.good _).floor h
+  erw [← r.bar_charge]; exact (bar_good _).floor h
 
 include l in
 theorem lowCost_floor {X} (h : X.Fits gS) :
     0 ≤ₐ[z.main.G.res gS.v] lowCost z s X := by
   change 0 ≤ₐ[_] (z.lReg l).charge X
-  erw [← Region.bar_charge]; exact (Rails.good _).floor h
+  erw [← Region.bar_charge]; exact (bar_good _).floor h
 
 theorem roof_of_express {x y c} (e : (z.express l).Ticket x y c) :
     (z.roofTube l).Ticket x y c := by
@@ -50,7 +49,7 @@ theorem roof_of_express {x y c} (e : (z.express l).Ticket x y c) :
 theorem express_witness {x y} (e : (z.express l).Link x y) {a}
     (m : gS.Mod a) (n : 0 ≤ a) (h : x.box (gS.res a)) :
     ∃ X, z.High.Projects X x ∧ X.box a ∧ gS.Tiny (highCost z X) := by
-  obtain ⟨X,p,_,box,t⟩ := (Rails.good (z.hReg l)).clipped e m n
+  obtain ⟨X, p, _, box, t⟩ := (bar_good (z.hReg l)).clipped e m n
   change z.High.Projects X (x.clip (gS.res a)) at p
   rw [h.clip] at p
   rw [(z.hReg l).bar_charge] at t

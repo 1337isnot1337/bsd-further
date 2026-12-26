@@ -15,8 +15,7 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive)
 
-open Arena Tunnel
-variable [Rails]
+open Arena
 variable {s : Slot} {l : Low s}
 variable {z}
 

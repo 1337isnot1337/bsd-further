@@ -9,7 +9,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 open NSA Growth ScaleSeq
-open Arena Square HX Crystal.Deck Tunnel Harp Dynamo Hearth
+open Arena Square HX Crystal.Deck Harp Dynamo Hearth
 
 variable {g : Scale} {z : Archive} {s : Slot}
 
@@ -26,7 +26,6 @@ theorem small_shear (l : Low s) {u : ℝˢ} (h : NS u) :
     standardize; exact ⟨Int.floor_le r, Int.lt_floor_add_one r⟩
   trop [h.bounded, g (u * (shearBase * hsqrt s.a))]
 
-variable [Rails]
 variable [z.Ukulele] [z.Printer] [z.Airtime]
 variable [z.Weld]
 

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
-public import OAI.NumberTheory.RankCircuits.Tunnel.Tariff
+public import OAI.NumberTheory.RankCircuits.Tunnel.Stand
 public import OAI.NumberTheory.RankCircuits.Reel.Into
 
 @[expose] public section
@@ -9,33 +9,32 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-variable [Rails]
 variable (z : Archive) {s : Slot}
 
-attribute [local instance] Rails.wealth
+local instance main_wealth : z.main.H.Wealth := Station.warm z.main
 
 /-- Plain high-pool tickets upstairs. -/
 def roofTube (l : Low s) : Arena.Tube z.High (z.Pool s) :=
-  (z.hReg l).bar.tube (Rails.good _) (Rails.ready _ (by legal))
+  (z.hReg l).bar.tube (bar_good _) (bar_ready _ (by legal))
 
 /-- Local low-pool tickets downstairs. -/
 def localTube (l : Low s) : Arena.Tube (z.stageView s) (z.Pool s) :=
-  (z.lReg l).bar.tube (Rails.good _) (Rails.ready _ (by legal))
+  (z.lReg l).bar.tube (bar_good _) (bar_ready _ (by legal))
 
 def express (l : Low s) : Arena.Tube z.High (z.Pool s) :=
   z.roofTube l
 
-@[legal] theorem legal_roofTube : Legal (@roofTube _ z) := by
+@[legal] theorem legal_roofTube : Legal (@roofTube z) := by
   legal_intro I s hs l hl
   unfold roofTube
-  exact Bar.plot_tube (Rails.ready _ (by legal))
+  exact Bar.plot_tube (bar_ready _ (by legal))
 
-@[legal] theorem legal_localTube : Legal (@localTube _ z) := by
+@[legal] theorem legal_localTube : Legal (@localTube z) := by
   legal_intro I s hs l hl
   unfold localTube
-  exact Bar.plot_tube (Rails.ready _ (by legal))
+  exact Bar.plot_tube (bar_ready _ (by legal))
 
-@[legal] theorem legal_express : Legal (@express _ z) := by unfold express; legal
+@[legal] theorem legal_express : Legal (@express z) := by unfold express; legal
 
 
 def ferry (l : Low s) (x : z.Zg.Pt) : (z.Pool s).Pt :=

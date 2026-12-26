@@ -7,12 +7,12 @@ public import OAI.NumberTheory.RankCircuits.Carillon.Unison
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp Square HX Tunnel Crystal.Deck Harp.Instrument
+open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp Square HX Crystal.Deck
+  Harp.Instrument
 
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
 
-variable [Rails]
 variable {z : Archive} [z.Ukulele] [z.Printer] [z.Airtime]
 variable {s : Slot} (l : Low s)
 
