@@ -285,26 +285,26 @@ theorem Part.complement {l r : Pos h → Prop} (a : Part (fun i => ¬ l i) (fun 
   · intro i j; have := a.sep j i; tauto
 
 theorem Cup.part {x : Pos (h + 1) → Prop} (a : Cup x) : Part (x ∘ half false) (x ∘ half true) := by
-  have t b : Cup (x ∘ half b) := fun _ _ _ p q => a (half_le.mpr p) (half_le.mpr q)
-  by_cases hl : ∃ i, x (half false i)
-  · by_cases hr : ∃ i, x (half true i)
-    · obtain ⟨l, el⟩ := hl
-      obtain ⟨r, er⟩ := hr
-      exact Part.opposed
-        (fun i j le e => a (half_le.mpr le) (half_lt ..).le e er)
-        (fun i j le e => a (half_lt ..).le (half_le.mpr le) el e)
-    · push Not at hr
-      exact ⟨
-        .inl fun _ _ _ _ _ e => (hr _ e.2).elim,
-        by simpa [Function.comp_def, hr] using (t false).tent,
-        fun _ _ e => (hr _ e.2).elim
-      ⟩
-  · push Not at hl
-    exact ⟨
-      .inl fun _ _ _ _ _ e => (hl _ e.1).elim,
-      by simpa [Function.comp_def, hl] using (t true).tent,
-      fun _ _ e => (hl _ e.1).elim
-    ⟩
+  by_cases both : ∀ b, ∃ i, x (half b i)
+  · -- An interval meeting both halves is a suffix on the left and a prefix on the right.
+    obtain ⟨l, el⟩ := both false
+    obtain ⟨r, er⟩ := both true
+    exact Part.opposed
+      (fun i j le e => a (half_le.mpr le) (half_lt ..).le e er)
+      (fun i j le e => a (half_lt ..).le (half_le.mpr le) el e)
+  -- If one half is empty, the intersection is empty and the union is the other half.
+  push Not at both
+  obtain ⟨b, empty⟩ := both
+  have disjoint (i) : ¬ (x (half false i) ∧ x (half true i)) := by
+    cases b
+    · exact fun h => empty i h.1
+    · exact fun h => empty i h.2
+  have other : Cup (x ∘ half (!b)) := fun _ _ _ p q => a (half_le.mpr p) (half_le.mpr q)
+  constructor
+  · exact .inl fun i _ _ _ _ hi => (disjoint i hi).elim
+  · cases b
+    all_goals simpa [Function.comp_def, empty] using other.tent
+  · exact fun i _ hi => (disjoint i hi).elim
 
 theorem Tent.part {x : Pos (h + 1) → Prop} (a : Tent x) : Part (x ∘ half false) (x ∘ half true) :=
   a.elim Cup.part (fun c => Part.complement c.part)
