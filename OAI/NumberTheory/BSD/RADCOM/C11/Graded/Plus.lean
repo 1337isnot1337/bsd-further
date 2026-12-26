@@ -42,42 +42,29 @@ theorem over_inr : g.Over (f ⊞ g) (f.base.inr g.base) (f.gr.inr g.gr) := by
   · intro i
     simp [plus_stack, gr]
 
-theorem over_fst : (f ⊞ g).Over f (f.base.fst g.base) (f.gr.fst g.gr) := by
-  refine (hf.plus hg).over_of_pr hf (by simp) (by simp)
-    (k := fun i => (f.stack.part i).fst (g.stack.part i))
-    ?_ ?_
-  · intro i
-    rw [← hf.obj, ← hg.obj, ← hf.host i, ← hg.host i]
-    exact (hf.cell i).over_fst (hg.cell i)
-  · intro i
-    simp [plus_stack, gr]
-
-theorem over_snd : (f ⊞ g).Over g (f.base.snd g.base) (f.gr.snd g.gr) := by
-  refine (hf.plus hg).over_of_pr hg (by simp) (by simp)
-    (k := fun i => (f.stack.part i).snd (g.stack.part i))
-    ?_ ?_
-  · intro i
-    rw [← hf.obj, ← hg.obj, ← hf.host i, ← hg.host i]
-    exact (hf.cell i).over_snd (hg.cell i)
-  · intro i
-    simp [plus_stack, gr]
-
 theorem bundle_pair
     : Bundle (fun b => cond b g f) (f ⊞ g) (Stack.pair f.base g.base) (Stack.pair f.gr g.gr) where
-  valid
-    | false => hf
-    | true => hg
   total := hf.plus hg
   base := rfl
   gr := rfl
-  base_part := by intro i; cases i <;> rfl
-  gr_part := by intro i; cases i <;> rfl
   inc
     | false => hf.over_inl hg
     | true => hf.over_inr hg
-  pr
-    | false => hf.over_fst hg
-    | true => hf.over_snd hg
+  pr_lo := by
+    intro i k
+    cases i
+    · change (f.base.fst g.base).map (f.cell k ⊞ g.cell k).lo ≤ (f.cell k).lo
+      rw [← hf.host k, ← hg.host k]
+      exact ((hf.cell k).over_fst (hg.cell k)).span.lo
+    · change (f.base.snd g.base).map (f.cell k ⊞ g.cell k).lo ≤ (g.cell k).lo
+      rw [← hf.host k, ← hg.host k]
+      exact ((hf.cell k).over_snd (hg.cell k)).span.lo
+
+theorem over_fst : (f ⊞ g).Over f (f.base.fst g.base) (f.gr.fst g.gr) :=
+  (hf.bundle_pair hg).pr false
+
+theorem over_snd : (f ⊞ g).Over g (f.base.snd g.base) (f.gr.snd g.gr) :=
+  (hf.bundle_pair hg).pr true
 
 theorem plus_lo (i : γ) : (f ⊞ g).lo i = f.base.box g.base (f.lo i) (g.lo i) := by
   rw [(hf.bundle_pair hg).lo, Stack.pair_box]
@@ -124,27 +111,18 @@ theorem Bundle.plus
     (h : Bundle m f a b) (h' : Bundle n g a' b')
     : Bundle (Sum.elim m n) (f ⊞ g) (a.plus a') (b.plus b') where
   total := h.total.plus h'.total
-  valid
-    | .inl i => h.valid i
-    | .inr j => h'.valid j
   base := by simp [h.base, h'.base]
   gr := by simp [h.gr, h'.gr]
-  base_part
-    | .inl i => h.base_part i
-    | .inr j => h'.base_part j
-  gr_part
-    | .inl i => h.gr_part i
-    | .inr j => h'.gr_part j
   inc := by
     rw [Stack.plus_inc, Stack.plus_inc, h.base, h'.base, h.gr, h'.gr]
     rintro (i | j)
     · exact (h.total.over_inl h'.total).comp (h.inc i)
     · exact (h.total.over_inr h'.total).comp (h'.inc j)
-  pr := by
-    rw [Stack.plus_pr, Stack.plus_pr, h.base, h'.base, h.gr, h'.gr]
+  pr_lo := by
+    rw [Stack.plus_pr, h.base, h'.base]
     rintro (i | j)
-    · exact (h.pr i).comp (h.total.over_fst h'.total)
-    · exact (h'.pr j).comp (h.total.over_snd h'.total)
+    · exact ((h.pr i).comp (h.total.over_fst h'.total)).lo
+    · exact ((h'.pr j).comp (h.total.over_snd h'.total)).lo
 
 theorem Amp.plus {a' b' : C.Stack κ} (h : Amp f g a b) (h' : Amp f g' a' b')
     : Amp f (g ⊞ g') (a.plus a') (b.plus b') := by

@@ -34,16 +34,6 @@ theorem over_of_inc (he : ∀ i, y ⊚ f.stack.inc i = g.stack.inc i ⊚ k i) :
   rw [← hf.obj, ← hg.obj]
   exact (hk j).obj
 
-theorem over_of_pr (he : ∀ i, g.stack.pr i ⊚ y = k i ⊚ f.stack.pr i) :
-    f.Over g x y := by
-  have hd := hf.over_diag hg hx hk
-  suffices y = f.stack.diag g.stack k from this ▸ hd
-  refine g.stack.pr_ext hy hd.gr fun i => ?_
-  rw [he, Stack.pr_diag]
-  intro j
-  rw [← hf.obj, ← hg.obj]
-  exact (hk j).obj
-
 end Valid
 
 section Bundle
@@ -63,13 +53,10 @@ theorem valid_bundle : (bundle f a b hb).Valid :=
 theorem bundle_spec : Bundle f (bundle f a b hb) a b := by
   have hv := valid_bundle hf ha hb
   have hc := bundle_cell_spec hf ha hb
-  refine ⟨hf, hv, rfl, rfl, ha, hb, fun i => ?_, fun i => ?_⟩
-  · apply (hf i).over_of_inc hv (by simp [ha]) (by simp [hb]) (fun k => (hc k).inc i)
-    intro k
-    rw [bundle_stack, Stack.transp_inc_inc]
-  · apply hv.over_of_pr (hf i) (by simp [ha]) (by simp [hb]) (fun k => (hc k).pr i)
-    intro k
-    rw [bundle_stack, Stack.transp_pr_pr]
+  refine ⟨hv, rfl, rfl, fun i => ?_, fun i k => ((hc k).pr i).span.lo⟩
+  apply (hf i).over_of_inc hv (by simp [ha]) (by simp [hb]) (fun k => (hc k).inc i)
+  intro k
+  rw [bundle_stack, Stack.transp_inc_inc]
 
 end Bundle
 
@@ -97,13 +84,10 @@ theorem Chain.cols [LinearOrder γ] (hf : f.Chain) (ι : Type*) [Finite ι] :
 theorem Valid.amp_single (hf : f.Valid) :
     Amp f f (Stack.single f.base) (Stack.single f.gr) where
   src := hf
-  valid _ := hf
   total := hf
   base := rfl
   gr := rfl
-  base_part _ := rfl
-  gr_part _ := rfl
   inc _ := hf.over_id
-  pr _ := hf.over_id
+  pr_lo _ := hf.over_id.lo
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Fil
