@@ -20,12 +20,12 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {A B : z.localMat p} {r q : z.Pen p}
 variable {a b : Mode}
 
 /-- Local matrix action. -/
-@[legal_def 3] def carry (s p a b) (A : z.localMat p) :=
+@[legal_def 2] def carry (s p a b) (A : z.localMat p) :=
   z.sail s s p a b (z.poem s A)
 
 variable (hp : z.Has p) (hs : z.Live s)
@@ -84,7 +84,7 @@ abbrev rowPower (s p a) (e : ℕˢ) := z.upright s p a a (z.powMat p e)
 
 section
 /-- Vertical action (double). -/
-@[legal_def 3] def upright₂ (s p) (M : z.mat) := z.sail₂ s s p (z.nib M)
+@[legal_def 2] def upright₂ (s p) (M : z.mat) := z.sail₂ s s p (z.nib M)
 
 lemma nib_berth (h : z.OK M) (s a) : (z.nib (p := p) M).Sends (z.berth s a) (z.berth s a) := by
   rw [← Rod.pull_iff]

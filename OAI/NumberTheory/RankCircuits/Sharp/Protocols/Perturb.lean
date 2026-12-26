@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Update
@@ -58,7 +59,7 @@ theorem plans (soft : Bool) (g : ℝ) (hg : C ≤ g) (extra : ℝ)
   · exact x cal p rfl rfl rfl rfl (fun i => by change X ≤ q.w i; cash only [w i])
   · exact Plan.coarse hard fee
 
-variable [Spectrum.WAPI] (high : 10000*C ≤ A)
+variable (high : 10000*C ≤ A)
 include high
 
 theorem hard (extra : ℝ → ℝ)

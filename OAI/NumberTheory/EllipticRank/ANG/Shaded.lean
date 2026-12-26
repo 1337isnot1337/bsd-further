@@ -96,7 +96,7 @@ lemma add (h : Shade τ X k T r s b f x u)
 
 end Shade
 
-lemma Clear.shade [PrismAPI] [IsGalois ℚ E.K]
+lemma Clear.shade [IsGalois ℚ E.K]
     (h : Clear k T r s x) (good : τ.Good X) (l : τ.Live X x) :
     Shade τ X k T r s 0 (castLetter m x) x 0 where
   typed := h.typed

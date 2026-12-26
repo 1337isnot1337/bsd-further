@@ -14,7 +14,7 @@ open OAI.NumberTheory.RankCircuits Spectrum Ping ANG
 variable {ι : Type} [Fintype ι] {E : Studio ι}
 variable {v : FinEmb E.K Beacon.two} {R : XArena E.C v}
 
-theorem call [WAPI] (bank : Bank R) : Call E := by
+theorem call (bank : Bank R) : Call E := by
   intro A P x h
   let := Fintype.ofFinite A.X
   let := Fintype.ofFinite A.Y

@@ -28,7 +28,7 @@ abbrev bulls := z.Both z.bull z.bull
 @[internal] def braces : z.Lineup z.cfg.twin z.bulls :=
   ℙᶠ(F.braces (.inl 0))
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 /-- Sail of width x. -/
 abbrev sail (x : ℝˢ) := z.lot (z.cubeKey x)

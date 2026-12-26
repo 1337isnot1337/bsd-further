@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.Named
@@ -13,8 +14,6 @@ open OAI.NumberTheory.RankCircuits Square
 open NSA
 open Housing
 open Pitch (bell)
-
-variable [Spectrum.WAPI]
 
 structure Scenery.Privileges (s : Scenery) : Prop where
   score : Score s.theater.P s.K0

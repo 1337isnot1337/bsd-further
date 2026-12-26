@@ -13,11 +13,10 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
 
 section
-omit [PrismAPI]
 variable {G' : Scale} {kx : HX.Sig G'} {C' : HX G' kx} {X Y : C'.Obj}
 
 lemma hull_eq (h : X.den = ⊥) {R : C'.Zone X.wire} (le : R ≤ X.num) :
@@ -66,7 +65,7 @@ lemma ribbon_play {p : (z.V x).El ⊤} {q : (z.V y).El ⊤}
 omit hy in
 /-- With output at the critical width, the pair relation gives a graph:
  vertical zero by playback and detection (`marked_ext`), then dimension forces total. -/
-lemma ribbon_graph [Spectrum.WAPI] :
+lemma ribbon_graph :
     (z.ribbon s x s.mu A).IsGraph ⊤ := by
   let R := z.ribbon s x s.mu A
   have vert : R.vert = ⊥ := by

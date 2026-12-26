@@ -18,7 +18,7 @@ variable (z : Run)
 abbrev wheel : z.Via z.Sock (Knobs.prod (Knobs.pi fun _ : Quota => z.String) z.String) :=
   (Knobs.tuple (fun i => z.spool (z.stepIn (z.seat i)))).pair z.push
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 abbrev pairzone (s x y A) := (z.cable (z.cardKey s x y A)).image z.both
 abbrev cartzone (c f) := (z.cable (z.cartKey c f)).image z.wheel

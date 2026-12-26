@@ -10,8 +10,6 @@ namespace OAI.NumberTheory.EllipticRank.Gate
 
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof
 
-variable [Spectrum.WAPI]
-
 /-- An estate/pressure Kit supporting sector activation. -/
 structure Theater.House (t : Theater) where
   estate : XEstate t.kit

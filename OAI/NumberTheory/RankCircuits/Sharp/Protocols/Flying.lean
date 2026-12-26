@@ -102,7 +102,7 @@ theorem height (x : Batch.On P K N) :
 
 variable {t} {ι : K →+* F} {v w : ℝ}
 
-theorem cash_out [Spectrum.WAPI] [IsGalois ℚ K]
+theorem cash_out [IsGalois ℚ K]
     {x : Desk P α} {X : α → N → 𝓞 K}
     (m : Mark ι t.high t.m x X) (c : Cubic w X) (r : Reveal x X)
     {ε : ℝ} (p : 0 < ε) :
@@ -122,7 +122,7 @@ theorem Fly.nonneg (h : t.Fly ι w x) : 0 ≤ t.cost x := by
   exact div_nonneg (mul_nonneg (by lcash) h.harvest) (by positivity)
 
 
-theorem Fly.descend [Spectrum.WAPI] (h : t.Fly ι w x)
+theorem Fly.descend (h : t.Fly ι w x)
     (le : v ≤ w) (big : 4 * HR.rad K ≤ exp v) :
     ∃ y : Batch P K, t.Fly ι v y ∧ t.cost y ≤ t.cost x ∧
       t.deficit v y ≤ t.deficit w x + (4 * HR.rad K / exp v + 3 * exp (v-w))/t.L := by

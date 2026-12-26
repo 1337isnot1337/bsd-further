@@ -19,7 +19,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
 
 namespace Run
 section
-variable [PrismAPI] (z : Run) {p : HPrime}
+variable (z : Run) {p : HPrime}
 -- Specialized forms to help discrimination tree matching.
 scoped instance : Mul (z.cfg.Pen p) := ⟨Params.Rod.comp⟩
 scoped instance : One (z.cfg.Pen p) := ⟨.id⟩
@@ -28,7 +28,7 @@ end Run
 
 namespace Run.CardSound
 open Filter
-variable [PrismAPI] {z : Run} [z.toPlayhouse.OffBook]
+variable {z : Run} [z.toPlayhouse.OffBook]
     {p : HPrime} {o : Obs z.G}
     {s : Slot} {u w : ℝˢ} {a : z.Col}
     (k : z.CardSound s u w a)

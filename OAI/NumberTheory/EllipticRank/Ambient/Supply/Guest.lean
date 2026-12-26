@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Supply.Ensemble
@@ -18,7 +19,7 @@ local notation "D" => (finrank ℚ K : ℝ)
 local notation "C" => (D * Nat.card L)
 local notation "ΣK" => Gal(K/ℚ)
 
-variable [Fintype L] [Fintype J] [PrismAPI] [IsGalois ℚ K]
+variable [Fintype L] [Fintype J] [IsGalois ℚ K]
 
 variable {n : ℕ} {s : Stamp} {A : Cols K L J} {d : 𝓞 K} {x : Desk P α}
   {f : α → Letter K L J} {k : Kit K} {b : ℝ}

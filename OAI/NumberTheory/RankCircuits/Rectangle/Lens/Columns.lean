@@ -12,10 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
-
-section
-omit [PrismAPI]
+variable (z : Params) {p : HPrime}
 
 lemma slab_count (hp : z.Has p) (k : ℕˢ) (t : Slot) :
     ∃ n : ℕˢ, t.m z.n ≤ p.nat ^ k * n ∧
@@ -45,7 +42,6 @@ lemma sub_le_fare_nat (p) (a b : ℕˢ) :
   rw [sub_le_iff_le_add,← z.fare_add_nat,z.fare_mono]
   standardize; omega
 
-end
 variable {z} {s t : Slot} {k : ℕˢ}
 
 namespace Pairing

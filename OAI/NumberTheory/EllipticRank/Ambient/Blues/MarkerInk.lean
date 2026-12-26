@@ -16,10 +16,10 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma fits (h : z.cfg.Strip x) : z.Size x :=
   z.strip_fits h
 
@@ -63,7 +63,7 @@ lemma mark_add (s) (p q : (z.V x).El ⊤) (h : z.cfg.Strip x) :
   rw [z.note_add p q]
   exact z.axis_plus s (z.fits h) (z.note_axis p h) (z.note_axis q h)
 
-lemma marked_ext [Spectrum.WAPI] (hs : z.Lamp s) {p q : (z.X s).El ⊤}
+lemma marked_ext (hs : z.Lamp s) {p q : (z.X s).El ⊤}
     (h : ∀ᶠ b : z.Bench in atTop, b.mark s p = b.mark s q) : p = q :=
   z.note_injective (z.detect_eq hs.1 (z.note_axis p hs.mu) (z.note_axis q hs.mu) h)
 

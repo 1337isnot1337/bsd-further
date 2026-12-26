@@ -89,18 +89,6 @@ structure WPrism (v : FinEmb K p) (J : ℤ) extends PrismRaw v J where
   c_frob (hu : Unram K p) {i k} (h : 0 < c i k) (m : ℕ) (hm : k.1.val = i.1.val + m)
     : k.2 = frobeniusAt v ^ m * i.2
 
-/-- Existence goals. -/
-class PrismAPI : Prop where
-  fine
-    {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-    {p : Nat.Primes} (v : FinEmb K p)
-    (J : ℤ)
-    (ε : ℝ) (h : 0 < ε)
-    : ∃ P : WPrism v J, P.μ < ε
-  local_frac
-    {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : FinEmb K p) (x : K) (hx : ‖v x‖ ≤ 1)
-    : ∃ a b : 𝓞 K, ‖v a‖ = 1 ∧ (a : K) * x = b
-
 namespace WPrism
 variable (P : WPrism v J)
 

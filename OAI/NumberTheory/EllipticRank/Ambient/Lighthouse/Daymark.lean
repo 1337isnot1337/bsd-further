@@ -30,7 +30,7 @@ private lemma pair_zero (z : Chassis) (p) {X Y : z.C.Obj}
   rw [QBar.red_prod]; simp [m]
 
 open Params in
-private lemma calm [PrismAPI] (z : Params) (p) :
+private lemma calm (z : Params) (p) :
     (z.stroke (p := p) 0).pen = 1 := by
   rw [← Wind.pen_one]
   congr 1
@@ -40,12 +40,12 @@ private lemma calm [PrismAPI] (z : Params) (p) :
 namespace Run
 open scoped OAI.NumberTheory.EllipticRank.Casting.Run
 open Filter Params
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
     {t : Printing z.sheets} (col : z.Colored t)
     {p : HPrime} (hp : z.cfg.Has p) {s : Slot} {x : ℝˢ}
 include col hp
 
-lemma monochrome [Spectrum.WAPI] (g : Provisions z.p)
+lemma monochrome (g : Provisions z.p)
     (hs : z.cfg.Live s ∨ z.cfg.Extra s) (hx : z.cfg.Width x) :
     z.base.red₂ p ((z.plates t).ev s x).ker.zone ≤
       z.raft (p := p) (z.cfg.ghost s ⊔ z.cfg.sea) := by

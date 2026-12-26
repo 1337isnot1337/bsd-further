@@ -67,8 +67,6 @@ lemma tight_diff {w f g} (low : w ≤ 5 * z.loud) (h : b.Tight w f) (k : b.Tight
   have t := z.loud_fits (w := w+1) (by trop only [low,z.facts])
   bstd with h k t; exact F.dye_sub h k t
 
-variable [PrismAPI]
-
 /-- Mild readers of the same pin value match in `Dye`. Their difference
  is pin-zero, thus eventually has silent color, and literal color subtraction
  holds by the box bound. -/
@@ -78,7 +76,6 @@ lemma paint_match (s) {f g} (h : b.Mild f) (k : b.Mild g)
   rw [paint_eq, ←(b.tight_diff le_rfl h k).2]
   exact b.dye_soaked s (by simp [ZeroCue,e])
 
-omit [PrismAPI] in
 lemma dye_track {u v A f} (ok : z.cfg.Pass u v A) (h : b.Short f) :
     b.Mild ((z.base.track A).comp f) ∧
     b.dye ((z.base.track A).comp f) = b.belt (z.cfg.vert A) (b.dye f) := by

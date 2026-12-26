@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Encoder
@@ -58,13 +59,13 @@ end Station
 variable {ι : K →+* F}
 
 /-- Tagging persists at every station. -/
-lemma Station.tagged [PrismAPI] (s : Station K T x v)
+lemma Station.tagged (s : Station K T x v)
     {f : α → 𝓞 K} {b n} (h : PowerTag ι b n x f) :
     s.u.Tagged (v.2.comp ι) b n (f ∘ s.sym) :=
   (s.u.tagged_iff ..).mpr (fun G j inside =>
     (s.carry.comp f).tag (G.slab_cell j) (Stage.slab_pos G j).hBd (h v G j inside))
 
-lemma tag_home [PrismAPI] [Probing P] {f : α → 𝓞 K} {b n}
+lemma tag_home [Probing P] {f : α → 𝓞 K} {b n}
     (h : ∀ v, (Station.home K T x v).u.Tagged (v.2.comp ι) b n f) :
     PowerTag ι b n x f :=
   fun v => ((Station.home K T x v).u.tagged_iff ..).mp (h v)

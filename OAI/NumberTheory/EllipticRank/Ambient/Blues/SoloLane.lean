@@ -18,7 +18,7 @@ namespace Run
 variable (z : Run)
 
 open Filter
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 namespace Bench
 variable {z} (b : z.Bench)
 
@@ -26,7 +26,7 @@ variable {z} (b : z.Bench)
 @[internal] def bypass (i : z.Pod) (g : z.Via b.R z.Sock) (j : z.Pod) : z.Via b.R z.String :=
   ★[f := (z.spool (z.stepIn j)).comp g](if j = i then 0 else f)
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma side_off (i : z.Pod) (g : z.Via b.R z.Sock)
     (mute : ∀ j, j ≠ i → z.C.act (z.spool (z.stepIn j)) (z.C.act g b.a) = 0) :
     ∀ᶠ d in b.rows, ∀ j, j ≠ i → b.Off d ((z.spool (z.stepIn j)).comp g) := by

@@ -13,7 +13,7 @@ open NSA Growth
 open NumberField WPrism
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 namespace Cell
 variable {z} (c : z.Cell p)
@@ -46,9 +46,6 @@ lemma score_tempo (s) (e) : c.score s (c.tempo s * e) = z.fare p e := by
 end Cell
 
 
-section
-omit [PrismAPI]
-
 @[internal] def ask (p : HPrime) (s : Slot) := z.fare p (s.m z.n)
 
 @[trop_trigger ask] lemma ask_nonneg (s) (p) : 0 ≤ z.ask p s := z.fare_nonneg ..
@@ -57,8 +54,6 @@ omit [PrismAPI]
     z.ask p s =ₐ[z.G.v] s.t * p.log := by
   rw [ask,z.fare_eq,load,hintCast_hnatCast]
   exact (z.runs_slot s).mul_right (by trop)
-
-end
 
 lemma Cell.Lit.score_m {z : Params} {c : z.Cell p} {s} (h : c.Lit s) :
     c.score s (c.tempo s * c.panes s) = z.ask p s := by

@@ -168,7 +168,7 @@ def Tested (P : Setup F S) (ι : K →+* F) (D C η : ℝ) (t : Finset ℝ)
       0 ≤ d K * z.excess A m + C * dev w z * energyFee t f +
         payPairs t f (ideal K A a) + η
 
-variable [Laws P] [Rebates P] [Harvest P] [Spectrum.WAPI]
+variable [Laws P] [Rebates P] [Harvest P]
 
 theorem ideal_master {ι : K →+* F} (coarse : Coarse P ι)
     (D M η : ℝ) (hd : 10 ≤ D) (hm : 0 ≤ M) (he : 0 < η) :

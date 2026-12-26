@@ -18,7 +18,7 @@ open OAI.NumberTheory.RankCircuits Spectrum
 
 /-- Supplies one host (costs, desk, etc.) with activation in every
 normalization. The main Apex deliverable; uses arenas over two. -/
-theorem hospitality [WAPI] (h : BSD.RADCOM.TPM.Theorem) : Casting.Hospitality := by
+theorem hospitality (h : BSD.RADCOM.TPM.Theorem) : Casting.Hospitality := by
   intro K _ _ _ hi d
   have := Sharp.Protocols.tc_of_i hi
   obtain ⟨D, boards⟩ := h.1 (EuclideanSpace ℝ (Housing.Axis d))

@@ -24,7 +24,7 @@ class OffBook : Prop where
   retail : ℙᵖ(P.toProgram.Retail)
   ink : ℙᵖ(P.Inked)
 
-theorem off_book [Spectrum.WAPI] (h : Provisions z.p) (retail : ℙᵖ(P.toProgram.Retail)) :
+theorem off_book (h : Provisions z.p) (retail : ℙᵖ(P.toProgram.Retail)) :
     z.OffBook := by
   refine ⟨h.pitch, ?_, retail, h.ink⟩
   have a := h.privileges

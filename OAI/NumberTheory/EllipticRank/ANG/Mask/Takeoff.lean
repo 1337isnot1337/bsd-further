@@ -61,7 +61,7 @@ lemma right : (F.τ P).Live (F.test P) (F.tank r).sym := .le Flow.Test.snd_le
 lemma typed : XTyped (F.f P) :=
   fun i a x => ((hue_pi _ (fun _ : Fin (len t) => XKit.st P.desk) x _).mpr (P.hue i a)).seat (tray P)
 
-lemma clear [WAPI] (h : t.House) (i : r.label) (x : Fin (len t)) :
+lemma clear (h : t.House) (i : r.label) (x : Fin (len t)) :
     Clear (Src t) A.sku 0 (Real.exp 0) (letter P i x) := by
   let z (_ : Fin (len t)) := XKit.st P.desk
   have c := (P.costume i).carry _ (carry_pi h.estate.traffic z x)
@@ -114,7 +114,7 @@ lemma live_out : (F.τ P).Live (F.test P) (F.out P) :=
   (output_live (F.typed P) (fuel_typed _) ((F.live_f P).enlarge_left _ _) (F.right P)).map
     fun g (j : (F.shards r).label) i => g j.1 i j.2
 
-lemma transfer [WAPI] (h : t.House) :
+lemma transfer (h : t.House) :
     len t * P.desk.e ≤ (F.τ P).H (F.test P) (F.out P) +
       t.s^5 * (Nat.card r.label * len t) := by
   apply (F.input P).trans

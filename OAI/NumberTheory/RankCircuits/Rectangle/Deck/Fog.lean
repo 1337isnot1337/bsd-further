@@ -66,7 +66,7 @@ end
 
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def fog (x y : ℝˢ) : z.Flag p := ★[A := z.atlas p](A.Fog x y)
 

@@ -62,7 +62,7 @@ variable (z : Run)
 
 abbrev draws := z.pull.prod z.pull
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 /-- Master hot zone. -/
 abbrev fleet (p : HPrime) := z.base.red₂ p (z.axis z.master)

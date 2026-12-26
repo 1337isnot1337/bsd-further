@@ -18,7 +18,7 @@ open NumberField WPrism
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 lemma rim_anti {j k} (l : j ≤ k) : z.rim (p := p) k ≤ z.rim j :=
   z.raise_mono (z.wall_anti l le_rfl)
@@ -32,18 +32,18 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
+variable (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 variable {y w : ℝˢ} {j : ℕˢ}
 
 /-- General renderer into digit strip y via r. -/
-@[legal_def 3] def exposeDigit (p) (x y) (r : z.Pen p) : z.Vy x p ⟶ₕ z.Vy y p :=
+@[legal_def 2] def exposeDigit (p) (x y) (r : z.Pen p) : z.Vy x p ⟶ₕ z.Vy y p :=
   render (z.Strip x ∧ z.Strip y) (z.stageY p x) (z.stageY p y)
     z.tailstock z.stock (z.rim (z.step p y)) z.stock r
     (fun h hp => ⟨z.master_fitsY hp h.1, z.model_stageY (z.step_digits hp h.2)⟩)
 
 /-- Digit cut by identity pen. -/
-@[legal_def 3] def snip (p) (x y) : z.Vy x p ⟶ₕ z.Vy y p := z.exposeDigit p x y 1
+@[legal_def 2] def snip (p) (x y) : z.Vy x p ⟶ₕ z.Vy y p := z.exposeDigit p x y 1
 
 lemma sign_exposeDigit {r : z.Pen p} (hx : z.Strip x) (h : z.Digits p j y)
     (low : r.Sends z.tailstock z.tailstock) (high : r.Sends z.stock z.stock) :
@@ -85,7 +85,6 @@ lemma pass_pow {e : ℕˢ} (hx : z.Width x) (hy : z.Width y)
     z.Pass x y (z.powMat p e) := by
   constructor <;> first | assumption | exact z.ok_powMat p e | rw [z.sharp_eq]; trop [z.ht_powMat p e]
 
-omit [PrismAPI] in
 lemma _root_.OAI.NumberTheory.RankCircuits.Square.Params.Digits.clip {z : Params} (h : z.Digits p j x)
     {e : ℕˢ} (l : x ≤ₐ[z.G.v] z.fare p e) : z.Digits p (Min.min j e) x := by
   rcases le_total j e with a|a

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Slope
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 
 public section
 noncomputable section

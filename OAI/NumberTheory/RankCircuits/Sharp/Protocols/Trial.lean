@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Tally
@@ -86,7 +87,7 @@ theorem aim (i) : p.Fits i (s.read i - s.goal i) := by
     (one_le_exp_iff.mpr (sub_nonneg.mpr ((p.good.hi i σ).trans (p.roomy i))))
 
 section
-variable [Spectrum.WAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 theorem marked (i) : Mark ι (p.band i) 1 s.y (s.read i) := (s.a.marked i).holds s.holds
 

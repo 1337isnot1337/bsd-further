@@ -76,7 +76,7 @@ private lemma tilts (hu : 0 < u) (a : Chart S ι)
       Finset.card_image_le.trans (by simp)
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast m) (by positivity)
 
-variable [WAPI] {C : Costs S K} {L : XKit C}
+variable {C : Costs S K} {L : XKit C}
 
 lemma broaden (hu : 0 < u) (box : k.carrier = rect 0 (fun _ => 2*u))
     (E : XEstate L) (x : Desk L.setup α) (a : Chart S ι) :

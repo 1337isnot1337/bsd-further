@@ -108,7 +108,7 @@ theorem card_ready (s) (hx : z.Size x) (hy : z.Size y) (ha : z.Handy A) :
     have : y ≤ q := hy.2
     nlinarith
 
-variable [PrismAPI] [z.OffBook]
+variable [z.OffBook]
 
 theorem cube_stock (hx : z.Size x) : (z.cube x).Stock x 0 := by
   simpa only [cube,card_total] using Advert.free (z.cube_fit hx) (by pstd; rfl)

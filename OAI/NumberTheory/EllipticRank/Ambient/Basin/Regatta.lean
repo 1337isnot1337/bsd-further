@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.Square
 Sweep target: complete the printing on every fair boat.
 See OAI.NumberTheory.RankCircuits/Rectangle/Install/Bind.
 -/
-def Regatta [PrismAPI] : Prop :=
+def Regatta : Prop :=
   ∀ z : Boat,
     Fair z
       → ∃ h : Printing z.toSheets,

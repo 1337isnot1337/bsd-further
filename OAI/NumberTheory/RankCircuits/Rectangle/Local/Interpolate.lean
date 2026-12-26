@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Principal
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 @[expose] public section
 noncomputable section
@@ -25,9 +26,9 @@ lemma cop_beta_unit {i x} (h : ‖P.eval i x‖ = 1) :
 
 abbrev IntegralNode (v : FinEmb K p) (i : Node K J) (x : K) := ‖v (i.2 x)‖ ≤ 1
 
-lemma node_den [PrismAPI] {i : Node K J} {x : K} (h : IntegralNode v i x) :
+lemma node_den {i : Node K J} {x : K} (h : IntegralNode v i x) :
     ∃ a b : P.T, IsCoprime (P.β i) a ∧ P.ι a * P.κ x = P.ι b := by
-  obtain ⟨a,b,h,e⟩ := PrismAPI.local_frac (PrismRaw.changeColor v i.2) _ h
+  obtain ⟨a,b,h,e⟩ := exists_local_frac (PrismRaw.changeColor v i.2) _ h
   exact ⟨Over.ofR _ a, Over.ofR _ b,
     P.cop_beta_unit (by rw [PrismRaw.eval_ofR]; exact h),
     by rw [← P.κ_of, ← map_mul,e,P.κ_of]⟩
@@ -35,7 +36,7 @@ lemma node_den [PrismAPI] {i : Node K J} {x : K} (h : IntegralNode v i x) :
 variable {D : Type}
 
 /-- Coherent assignments are integral over a whole dataset at once. -/
-lemma interpolate [PrismAPI] {s : Finset D} {g : D → Node K J} {y : D → K}
+lemma interpolate {s : Finset D} {g : D → Node K J} {y : D → K}
     (hg : Set.InjOn g ↑s)
     (hy : ∀ i ∈ s, IntegralNode v (g i) (y i))
     (co : ∀ i ∈ s, ∀ k ∈ s, 0 < P.c (g i) (g k) → y i = y k)

@@ -75,7 +75,7 @@ lemma agree (h : X.Letter r M) (k : X.Letter s M) (x) :
   exact P.I_mul _ (P.mem_I.mpr (by rw [code,map_sub,P.combine_B _ _
     (fun σ => (a i j σ).trans (b i j σ).symm),sub_self]))
 
-lemma stable [PrismAPI] (h : X.Letter r M) (a : Gauge)
+lemma stable (h : X.Letter r M) (a : Gauge)
     (int : ∀ (σ : Gal(K/ℚ)) i j, ‖v (σ (M σ i j))‖ ≤ 1)
     (co : 1 ≤ a.shape ∨ ∀ g σ, IsInertia v g → M (g*σ) = M σ) :
     lanes ι (X.berth a) ≤ (lanes ι (X.berth a)).comap r := by

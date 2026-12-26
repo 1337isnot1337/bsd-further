@@ -89,7 +89,7 @@ lemma cart_cash : (z.cart c a).cash = z.high.cashBound c := by
   rw [Advert.cash,cart_y,cart_s,z.coeff_eq]
   rfl
 
-theorem cart_stock [z.OffBook] [PrismAPI] (sale : z.NilSale)
+theorem cart_stock [z.OffBook] (sale : z.NilSale)
     (hc : z.high.Client c) (ha : z.high.Filled c a) :
     (z.cart c a).Stock (z.cart c a).earn (z.high.cashBound c) := by
   rw [← cart_cash (a := a)]

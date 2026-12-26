@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Choreography
@@ -89,7 +90,7 @@ end Placard
 
 open NSA
 
-theorem choreography [Spectrum.WAPI] :
+theorem choreography :
     Choreography (fun z => ★(z.Retail)) := by
   intro z _
   std_named [b := runbits]

@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Tag
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 @[expose] public section
 noncomputable section
@@ -81,8 +82,6 @@ lemma c_toll (u : Unram K p) (i k : Shift J) (hi : i.val = 0) (hk : k.val ≠ 0)
     rw [← zpow_natCast,e] at g
     rw [g,P.e_mul,toll,max_eq_left h.le]
 
-variable [PrismAPI]
-
 lemma norm_shift (u : Unram K p) (j : ℤ) (σ : Gal(K/ℚ)) (m : ℕ) (x : Over K (W p A))
     (hx : x ∈ W.branch (PrismRaw.changeColor v (frobeniusAt v ^ j * σ)) j ^ m) :
     ‖W.branchEval (PrismRaw.changeColor v σ) 0 x‖ ≤ exp (-(m * toll p j)) := by
@@ -93,7 +92,7 @@ lemma norm_shift (u : Unram K p) (j : ℤ) (σ : Gal(K/ℚ)) (m : ℕ) (x : Over
     · simpa [hm] using eval_le_one (PrismRaw.changeColor v σ) 0 x
     · rw [(W.mem_branch ..).mp (Ideal.pow_le_self hm hx),norm_zero]
       exact (exp_pos _).le
-  obtain ⟨P,_⟩ := PrismAPI.fine v (max j 0) 1 zero_lt_one
+  obtain ⟨P,_⟩ := WPrism.fine v (max j 0) 1 zero_lt_one
   let y : Shift (max j 0) := ⟨0,le_max_right _ _⟩
   let z : Shift (max j 0) := ⟨j,le_max_left _ _⟩
   have h := branch_norm P (i := (y,σ)) (k := (z,frobeniusAt v ^ j * σ))

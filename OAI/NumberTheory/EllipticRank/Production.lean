@@ -19,16 +19,11 @@ import OAI.NumberTheory.EllipticRank.XTR.Main
 import OAI.NumberTheory.EllipticRank.Flux.Main
 import OAI.NumberTheory.EllipticRank.XTR.Music
 import OAI.NumberTheory.EllipticRank.Desk.Exit
-import OAI.NumberTheory.RankCircuits.Spindle.Prism
-import OAI.NumberTheory.RankCircuits.W.Rules
 
 namespace OAI.NumberTheory.EllipticRank
 open OAI.NumberTheory.RankCircuits
 
 public theorem production (lux : Desk.Luxury) : Zeta.RH ℚ ∧ Desk.Arranges := by
-  have := prismAPI
-  have := Spectrum.wapi_of_prism
-
   -- Prices to tensor geometry, inventory and uniform fees
   have host := Apex.hospitality BSD.RADCOM.TPM.supply
   have gate := Gate.fullAudience

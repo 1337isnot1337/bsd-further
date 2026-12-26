@@ -14,10 +14,8 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 local instance : (⊤ : Obs z.G).q.Small Quota := inferInstanceAs (z.G.Small Quota)
 
@@ -27,12 +25,10 @@ abbrev castBox (x : ℝˢ) := Πₕ _ : Quota, z.V x
 def castCart (c : Quote) (f : z.cfg.Cart) : (z.castBox c.x ×ₕ z.V c.y).Sub :=
   (z.castBox c.x ×ₕ z.V c.y).hull (z.cartzone c f)
 
-omit [Spectrum.WAPI] in
 lemma den_box (x y) : (z.castBox x ×ₕ z.V y).den = ⊥ := by
   apply den_prod _ rfl
   exact Zone.pi_bot
 
-omit [Spectrum.WAPI] in
 lemma box_dim (h : z.cfg.Strip x) : (z.castBox x).dim =
     z.G.res (hcard Quota) * (z.base.unit * z.G.res x) := by
   rw [castBox,HX.Obj.dim_pi (fun _ : Quota => z.V x),Scale.sum_const,z.sheet_dim h]
@@ -41,7 +37,6 @@ variable (sale : z.NilSale) {c : Quote} {f : z.cfg.Cart}
     (hc : z.cfg.Client c) (hf : z.cfg.Filled c f)
 include sale hc hf
 
-omit [Spectrum.WAPI] in
 lemma castCart_zone : (z.castCart c f).zone = z.cartzone c f := by
   obtain ⟨x,y⟩ := hc.wide rfl
   apply hull_eq (z.den_box ..)
@@ -52,7 +47,6 @@ lemma castCart_zone : (z.castCart c f).zone = z.cartzone c f := by
     (en.trans (by rw [z.axis_width x.1]))
     (z.axis_width y.1)).symm
 
-omit [Spectrum.WAPI] in
 lemma castCart_dim :
     (z.castBox c.x).dim + (z.V c.y).dim - (z.X c.s).dim ≤ (z.castCart c f).dim := by
   obtain ⟨x,y⟩ := hc.wide rfl

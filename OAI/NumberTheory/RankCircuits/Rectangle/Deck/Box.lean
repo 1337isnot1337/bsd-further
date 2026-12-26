@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 /-- Rectangle denominator, horizontal and vertical principal generators. -/
 @[internal] def wall (j r : ℕˢ) : z.soil p :=

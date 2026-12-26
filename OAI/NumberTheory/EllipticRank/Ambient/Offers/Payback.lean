@@ -24,7 +24,7 @@ private theorem fits (z : Params) {s : Slot} {p} (hp : z.Has p) (hs : z.Live s) 
     exact_mod_cast e.trans (Nat.le_ceil _)
   · trop
 
-private theorem refund [PrismAPI] (z : Params) {s : Slot} (hs : z.Live s) :
+private theorem refund (z : Params) {s : Slot} (hs : z.Live s) :
     s.t * s.nu * (z.k.rd / 2) ≤ₐ[z.G.v] hsumOn z.primes (z.voucher s) := by
   have e : s.t * s.nu * (z.k.rd / 2) =
       hsumOn z.primes (fun p => s.t * s.nu * z.k.diff p / 2) := by
@@ -41,7 +41,7 @@ private theorem refund [PrismAPI] (z : Params) {s : Slot} (hs : z.Live s) :
   · rw [HMeasure.supp_count] at hp
     exact (z.voucher_est hp hs).symm
 
-theorem Playhouse.nilSale (z : Playhouse) [z.OffBook] [PrismAPI] : z.NilSale := by
+theorem Playhouse.nilSale (z : Playhouse) [z.OffBook] : z.NilSale := by
   intro s hs _
   obtain ⟨save,h⟩ : ∃ save : hPrimes ⟶ᵢ ★(ℝ), ∀ p, save p = z.high.voucher s p := by
     standardize; exact ⟨_,fun _ => rfl⟩

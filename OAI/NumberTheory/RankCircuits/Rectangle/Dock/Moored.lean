@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 variable {s : Slot} (hp : z.Has p) (hs : z.Live s)
 
 lemma beats_one (p) : z.Beats (p := p) (z.rhythm 1) (z.bar/4) := by

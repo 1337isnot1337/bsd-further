@@ -31,7 +31,7 @@ lemma width_exists [Finite α] [Finite J] (f : J → α → 𝓞 K) :
   exact (h (Set.mem_range_self (j,σ,a))).trans
     ((le_max_right _ _).trans (add_one_le_exp _ |>.trans' (by linarith)))
 
-variable [IsGalois ℚ K] [WAPI] [DeskTheory.Laws P] [Fintype J]
+variable [IsGalois ℚ K] [DeskTheory.Laws P] [Fintype J]
 
 lemma tour {A : Type} [Fintype A]
     {b : A → Band} {σ : Gal(K/ℚ)} {r d B ε : ℝ}
@@ -51,7 +51,7 @@ lemma tour {A : Type} [Fintype A]
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at m
   exact ⟨y, _, m, t⟩
 
-variable [PrismAPI] [Fintype I]
+variable [Fintype I]
 
 lemma at_rate (pnt : PNT.Basic) (sep : Separate e)
     (vine : Vineyard e x f) (inj : Separates f)
@@ -97,7 +97,7 @@ lemma high_sep (pnt : PNT.Basic) (sep : Separate e)
     tendsto_id'.mpr nhdsWithin_le_nhds).mul_const x.e)
     (eventually_mem_nhdsWithin.mono fun _ h => at_rate pnt sep vine inj h)
 
-omit [PrismAPI] [DeskTheory.Laws P] [Fintype I] [Fintype J] in
+omit [DeskTheory.Laws P] [Fintype I] [Fintype J] in
 lemma image_vine {f : α → J → 𝓞 K} (vine : Vineyard e x (Function.swap f))
     {y} (im : Image x f y) :
     Vineyard e y (fun j a => a.val j) :=

@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Backend
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Brew
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Stripping
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Hearing
 import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Crown
@@ -23,7 +23,7 @@ open OAI.NumberTheory.RankCircuits DeskTheory Proof Spectrum XKit Dusk
 
 public theorem backend
     (h : BrewService)
-    [WAPI] [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
+    [DigitAPI] [BranchAPI] [Witt.JetForceAPI.{1}] [Witt.JetRowAPI]
     : Backend := by
   intro K _ _ _ D B u T l hl
   obtain ⟨b⟩ := h T l hl

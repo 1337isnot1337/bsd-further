@@ -17,8 +17,8 @@ open NumberField WPrism
 
 open HX DeskTheory
 open Params
-@[legal] lemma legal_Sends [PrismAPI] (z : Params) : Legal (@Rod.Sends _ z) := by
-  have e : @Rod.Sends _ z = fun {_ _ _} r X Y => X ≤ r.pull Y := by
+@[legal] lemma legal_Sends (z : Params) : Legal (@Rod.Sends z) := by
+  have e : @Rod.Sends z = fun {_ _ _} r X Y => X ≤ r.pull Y := by
     funext _ _ _ r _ _; exact propext r.pull_iff.symm
   rw [e]
   legal
@@ -26,7 +26,7 @@ open Params
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 open HX.Obj
 variable {o : Obs z.G} {x y : z.Bit o}
@@ -138,7 +138,7 @@ lemma paints : Paints X Y h.draw P r :=
 
 end CanDraw
 
-@[legal] lemma legal_draw : Legal (@CanDraw.draw _ z _) := by
+@[legal] lemma legal_draw : Legal (@CanDraw.draw z _) := by
   unfold CanDraw.draw CanDraw.graph; legal
 
 open Classical in
@@ -150,7 +150,7 @@ def render (flag : Prop) (X Y : z.Stage) (K L P Q : z.soil p) (r : z.Pen p)
     CanDraw.draw ⟨(ok h.1 h.2.1).1,(ok h.1 h.2.1).2,h.2.2.1,h.2.2.2⟩
   else 0
 
-@[legal] lemma legal_render : Legal (@render _ z _) := by unfold render; legal
+@[legal] lemma legal_render : Legal (@render z _) := by unfold render; legal
 
 lemma paints_render {flag : Prop} {ok}
     (on : flag) (hp : z.Has p) (low : r.Sends K P) (high : r.Sends L Q) :

@@ -32,7 +32,7 @@ The construction uses symbolic masks, absorption ops, transaction quotes,
 ordinary-packet agreements and lyric commitments to gate geometry.
 -/
 public theorem audience
-    [WAPI] [PrismAPI] (inventory : ∀ {P : Palette} {E : P.Extra}, P.Bank E → P.Contract E)
+    (inventory : ∀ {P : Palette} {E : P.Extra}, P.Bank E → P.Contract E)
     : Audience := by
   intro t house
   obtain ⟨r, ⟨q⟩⟩ := Script.play house

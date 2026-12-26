@@ -16,7 +16,7 @@ open NSA Growth
 
 namespace Boat
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 /-- New hot operations. -/
 abbrev stencil : Printing z.toSheets :=

@@ -18,7 +18,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
   FQ.Input.many Performance.padWire Performance.rawWire snapshot
 
 namespace Run
-variable (z : Run) [PrismAPI] [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
 
 lemma spool_void {k} {f : Advert z.toPlayhouse} (h : f.Fit) (s : f.Print k)
     {a} (e : f.width a = 0) :

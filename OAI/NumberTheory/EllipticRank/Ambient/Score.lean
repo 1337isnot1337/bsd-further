@@ -15,8 +15,6 @@ structure Score {K : Type} [Field K] [NumberField K] {S} (P : Setup K S) (K0 : â
   harvest : Harvest P
   packets : Sharp.Packets P (K0 / 100000000)
 
-variable [Spectrum.WAPI]
-
 /--
 A uniform constant: `K0 / 10^8` works in the packet theorem at
 all such hosts. See Fees.

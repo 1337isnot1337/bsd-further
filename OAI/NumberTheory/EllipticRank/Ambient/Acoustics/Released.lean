@@ -96,7 +96,7 @@ lemma Released.zero (h : f.Released p) {a} (s : f.span a = 0) (u) :
   rw [s]
   exact mul_neg_of_pos_of_neg z.stage.n_pos (sub_neg.mpr z.fold_pos)
 
-lemma Released.flicker [PrismAPI] (h : f.Released p) :
+lemma Released.flicker (h : f.Released p) :
     (z.shade f.s).check p.desk.2 (fun u => f.flicker (p.signal u)) := by
   intro v k σ i
   obtain ⟨d,c,t⟩ := h.tag

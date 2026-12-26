@@ -29,8 +29,6 @@ lemma master_mem : z.master ≤ z.fader := by trop only [z.facts.1,z.fader_eq]
 
 end Playhouse
 
-variable [PrismAPI] [Spectrum.WAPI]
-
 namespace Advert
 variable {z : Playhouse} [z.OffBook] {v : View}
   {f : Advert z} {k : z.Ticket} {e h : ℝˢ}
@@ -56,7 +54,7 @@ namespace Playhouse
 
 variable (z : Playhouse) [z.OffBook] (v : View)
 
-omit [PrismAPI] [Spectrum.WAPI] [z.OffBook] in
+omit [z.OffBook] in
 lemma size_mu {s} (h : z.Spot s) : z.Size s.mu :=
   ⟨s.mu_pos.le,(mul_le_of_le_one_right s.t_pos.le s.ell_lt.le).trans h.1⟩
 

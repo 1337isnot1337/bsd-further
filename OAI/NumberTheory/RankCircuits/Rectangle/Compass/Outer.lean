@@ -62,7 +62,6 @@ lemma whirl_ok (σ : Gal(K/ℚ)) (i j) (v : FinEmb K p) :
   · simp [ne]
 
 include u
-variable [PrismAPI]
 
 lemma outer_ratio (σ : Gal(K/ℚ)) :
     ∃ ξ : α → P.Fˣ,

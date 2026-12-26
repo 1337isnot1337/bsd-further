@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Recode
@@ -51,7 +52,7 @@ theorem absorb {m : ℕ} (pos : 0 < m)
     cash only [a,step]
   cash only [rebate,show (1:ℝ) ≤ m by exact_mod_cast pos]
 
-theorem packets [Spectrum.WAPI] [IsGalois ℚ K] [Laws P]
+theorem packets [IsGalois ℚ K] [Laws P]
     {ι : K →+* F} (root : Payload P ι C) (full : ∀ j : F →+* F, Payload P j C) :
     Packets P D := by
   have le : C ≤ D := by lcash only [pc,pd]

@@ -53,7 +53,7 @@ theorem dig_small
   simpa using h z hz
 
 theorem recode
-    [Spectrum.WAPI] [IsGalois ℚ K] [Laws P]
+    [IsGalois ℚ K] [Laws P]
     {ι : K →+* F} {b : Band} {m : ℕ} {B : Finset ℤ} {x : Batch P K}
     (t : x.Tagged ι b m) (d : Uses (digits K B) x)
     (v : Basis I ℤ (𝓞 F))

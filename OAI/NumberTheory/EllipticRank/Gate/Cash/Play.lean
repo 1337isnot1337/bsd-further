@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Batch
 
@@ -47,8 +48,6 @@ lemma scope (j) : (m.bill j).Scope t.I.M where
   fog _ := (t.vol_pair r).trans (by gpay t)
   origin _ := m.origin _
 
-variable [WAPI]
-
 abbrev copy (C : t.Rolling) (v : Shard.Lift r s) : Mist t s where
   all := m.all.copy v
   rate := (Pile.copy_e ..).trans m.rate
@@ -87,7 +86,7 @@ structure Play (t : Script) (r : Shard) where
   near (j) : (m.bill j).receipt.Near (win j)
 
 /-- Lift supplies to common multiple and play. -/
-lemma Mist.play [WAPI] (m : Mist t r) (C : t.Rolling) :
+lemma Mist.play (m : Mist t r) (C : t.Rolling) :
     ∃ s, Nonempty (Play t s) := by
   obtain ⟨s,v,h⟩ := Receipt.play_all (fun j => (m.bill j).receipt) (t.I.dust^64) (by gpay t)
   have k (j) : ∃ x, ((m.copy C v).bill j).receipt.Near x := by

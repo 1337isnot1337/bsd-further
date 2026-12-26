@@ -70,7 +70,7 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {z} {K L M N : z.soil p}
 
@@ -138,7 +138,7 @@ lemma gap_lanes (I : Type) [Finite I] (X Y : P.Lattice) :
 attribute [lane_reduce] gap_lanes
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 lemma link_room (s a) : z.Link (z.plain (p := p) s) (z.berth s a) := by
   astd; intro c; simp only [lane_reduce]
@@ -224,7 +224,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def altitude (s : Slot) (c : z.Cell p) := ★[A := z.atlas p](A.altitude s c)
 
@@ -273,19 +273,16 @@ open NSA Growth
 open NumberField WPrism
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 variable {s : Slot} (hp : z.Has p) (hs : z.Live s)
 
-omit [PrismAPI] in
 lemma runs_zero : z.runs 0 = 0 := by standardize; simp
 
-omit [PrismAPI] in
 @[trop_trigger runs] lemma runs_slot (s : Slot) : z.runs (s.m z.n) =ₐ[z.G.v] s.t := by
   unfold runs
   rw [← ratioBill, ← hintCast_hnatCast]
   trop
 
-omit [PrismAPI] in
 @[trop_trigger hintCast] lemma cast_fullBill (s) (p) :
     (z.fullBill s p : ℝˢ) =
       ((z.sepBill s p : ℤˢ) : ℝˢ) + ((z.ratioBill s : ℤˢ) : ℝˢ) := by

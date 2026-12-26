@@ -82,7 +82,7 @@ lemma active_multi
     rw [mul_comm]
     exact_mod_cast (le_of_mul_le_mul_right mul P.μ_pos)
 
-variable [PrismAPI] [Flow.Laws G.flow] [Probing G]
+variable [Flow.Laws G.flow] [Probing G]
 
 lemma multi_rebate (slim : ∀ j, Slim p (A j)) (slim' : Slim p B)
     (ui : Unram K p)

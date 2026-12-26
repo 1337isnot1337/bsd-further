@@ -37,7 +37,7 @@ Uses `Flyer.cash`, not `Advert.cash` (the cash budget). -/
 
 variable [z.OffBook] {f}
 
-theorem direct [PrismAPI] (fit : f.Fit) (a : f.clear) (y : 1 ≤ f.y) :
+theorem direct (fit : f.Fit) (a : f.clear) (y : 1 ≤ f.y) :
     f.Stock f.earn f.cash := by
   have b : f.Backed (z.rods * (f.vsum + (f.vo - z.tax f.s 1)))
       (z.rods * z.due f.s f.vo 0) := by
@@ -69,7 +69,7 @@ lemma Fit.adjust (fit : f.Fit) (y : f.s.mu ≤ f.y) :
         field_simp]
   trop only [fit.house y,fit.entry,c,z.upper.2.1]
 
-theorem clearance [PrismAPI] (fit : f.Fit) (y : f.s.mu ≤ f.y)
+theorem clearance (fit : f.Fit) (y : f.s.mu ≤ f.y)
     (dyad : z.high.Dyad f.s) (room : f.AllClear)
     {d} (cp : f.Discount d)
     (full : f.s.t*f.s.nu*(z.k.rd/2) ≤ₐ[Ceiling.v] d) :

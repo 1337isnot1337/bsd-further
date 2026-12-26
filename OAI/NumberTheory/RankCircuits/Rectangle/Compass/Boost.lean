@@ -36,7 +36,7 @@ lemma order_here (r : P.F) (ξ : α → P.Fˣ)
   rw [Ideal.span_singleton_pow,Ideal.mem_span_singleton] at u
   rwa [Subsingleton.elim (Fintype.ofFinite ι) (inferInstance : Fintype ι)] at u
 
-variable [PrismAPI] (t : ∀ a, TensorUnit p (f a))
+variable (t : ∀ a, TensorUnit p (f a))
 include t
 
 lemma boost (W : Matrix ι ι P.F)

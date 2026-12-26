@@ -16,7 +16,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
   Program.script Scenery.theater
 
 namespace Run.Bench
-variable [PrismAPI] {z : Run} {p : HPrime}
+variable {z : Run} {p : HPrime}
     (b : z.Bench) (D : z.specimen p b.x)
 
 lemma wave_diff {f g h} (e : b.dye h = b.dye f - b.dye g) :

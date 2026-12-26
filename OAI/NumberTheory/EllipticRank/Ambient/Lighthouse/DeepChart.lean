@@ -14,7 +14,7 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run) {p : HPrime}
+variable (z : Run) {p : HPrime}
 
 section
 variable {I : NSA.Obj.{0}} [HFinite I] (mi : z.G.Mod (z.cfg.multiple I))
@@ -51,7 +51,7 @@ private lemma sound_through (hp : z.cfg.Has p) {o} {i : z.H.Pin o R}
 
 end
 
-variable [z.toPlayhouse.OffBook] [Spectrum.WAPI]
+variable [z.toPlayhouse.OffBook]
     (g : Provisions z.p) (hp : z.cfg.Has p) {o : Obs z.G} {i j : z.Bit o}
 include g hp
 

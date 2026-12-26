@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Sealed
@@ -33,7 +34,7 @@ theorem joint_cap [Fintype I] (x : Desk P α) (f : I → α → A) :
   refine cold_mono x (Test.exact_le.mpr fun _ _ t => funext fun i => ?_)
   exact t.eq (Test.le_sum (T := fun j => Test.exact 1 (f j)) (Finset.mem_univ i))
 
-variable [Spectrum.WAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 open NumberField
 

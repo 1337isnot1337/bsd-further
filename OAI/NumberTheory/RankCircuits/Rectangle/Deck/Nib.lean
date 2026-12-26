@@ -41,7 +41,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def jib (q : HPrime) (e : ℤˢ) : z.Wind p :=
   ★[A := z.atlas p](A.jib q e)

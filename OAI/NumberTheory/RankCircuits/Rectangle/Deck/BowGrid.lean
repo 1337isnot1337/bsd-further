@@ -15,7 +15,7 @@ open NSA Growth
 open NumberField WPrism
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 /-- Radial arc mask pen. -/
 @[internal] def bow (a b : ℝˢ) : z.Pen p := z.prune (z.fog a b)

@@ -36,7 +36,7 @@ abbrev launch {x} (h : A.Starts (r := r) x) : A.Entry r where
   le := zero_le_one
   tag i l := (h.tag i l).mono (t.room_start _) (t.tagTrim_start _)
 
-abbrev copy [WAPI] {s} (C : t.Rolling) (u : Shard.Lift r s) : A.Entry s where
+abbrev copy {s} (C : t.Rolling) (u : Shard.Lift r s) : A.Entry s where
   x := p.x.copy u
   b := p.b
   nn := p.nn
@@ -69,7 +69,7 @@ lemma pays :
 /-- Near optimum through all shard sets. -/
 def Top : Prop := ∀ {s} (q : A.Entry s), p.loss ≤ q.loss + t.eps^16
 
-lemma copy_top [WAPI] (h : p.Top) (C : t.Rolling) {s} (u : Shard.Lift r s) :
+lemma copy_top (h : p.Top) (C : t.Rolling) {s} (u : Shard.Lift r s) :
     (p.copy C u).Top := by
   intro _ q
   apply le_trans _ (h q)

@@ -4,8 +4,9 @@ module
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.World
 public import OAI.NumberTheory.RankCircuits.Sharp.Batch
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Harvest
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Vanish
+import OAI.NumberTheory.RankCircuits.W.Tag
 
 @[expose] public section
 noncomputable section
@@ -43,9 +44,9 @@ end DeskTheory.Desk
 
 namespace Sharp.PowerTag
 
-lemma carry [WAPI] [IsGalois ℚ K] (h : PowerTag ι b m x f) {g : β → 𝓞 K}
+lemma carry [IsGalois ℚ K] (h : PowerTag ι b m x f) {g : β → 𝓞 K}
     (hy : x.Carries f y g) : PowerTag ι b m y g := fun v G j hj =>
-  World.TagRules.carries_tag (hy v) (G.slab_cell j) ⟨j.a,j.b,subset_rfl⟩ (h v G j hj)
+  World.Carries.tag (hy v) (G.slab_cell j) ⟨j.a,j.b,subset_rfl⟩ (h v G j hj)
 
 lemma narrow (h : PowerTag ι b m x f) (s : c ⊆ b) : PowerTag ι c m x f :=
   fun v G j hj => h v G j (hj.trans_superset s)

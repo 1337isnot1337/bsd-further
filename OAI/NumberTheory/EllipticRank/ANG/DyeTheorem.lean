@@ -12,10 +12,6 @@ namespace OAI.NumberTheory.EllipticRank.ANG
 
 open Wind Gate OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof Spectrum
 
-section DyeDef
-
-variable [Spectrum.WAPI]
-
 /--
 Multiplication by a small (absolute value at most one) integral letter and sector projection, in specified dials.
 -/
@@ -28,8 +24,6 @@ def Dye (d : Dial) (E : Studio (Housing.Axis d.d)) : Prop :=
       → ∀ m [NeZero m],
         Shaded τ X z T (trim + 2 * d.eps) (side * Real.exp (d.N / 2)) (d.eps ^ 100000 * (E.D / E.Z))
           (stroke z m x y)
-
-end DyeDef
 
 private lemma tiny (x : ℝ) (eps : 0 < x) (big : 1000000 ≤ x⁻¹) :
     x⁻¹ * x⁻¹ * (x⁻¹^2 / x⁻¹^100100) ≤ x^100000 := by lcash
@@ -68,7 +62,7 @@ private lemma numbers (d : Dial) (A : Type) (card : (Nat.card A : ℝ) ≤ d.eps
         (div_le_div_of_nonneg_right lin (by positivity)) (by positivity) (by positivity)
     _ ≤ _ := tiny _ eps big
 
-variable [WAPI] [PrismAPI] {d : Dial} {E : Studio (Housing.Axis d.d)} [IsGalois ℚ E.K]
+variable {d : Dial} {E : Studio (Housing.Axis d.d)} [IsGalois ℚ E.K]
 
 theorem dye (est : XEstate E.kit) : Dye d E := by
   intro A _ T trim side τ X k l z x y g live live' c a box grazes card sn width m _

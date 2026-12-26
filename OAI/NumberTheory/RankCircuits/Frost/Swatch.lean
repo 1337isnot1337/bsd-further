@@ -88,7 +88,7 @@ lemma all_paint (hn : 0 < s.m n) (hw : 0 ≤ w) (hg : 1 ≤ g) :
   exact Tin.log_side_lo w
 
 omit pack
-variable {k s} [PrismAPI] [IsGalois ℚ K]
+variable {k s} [IsGalois ℚ K]
 
 lemma Swatch.copy {a b : Batch P K} {σ : ΣK} (h : Swatch k w s n σ a)
     (e : a.Copy b) : Swatch k w s n σ b where
@@ -102,7 +102,7 @@ lemma Swatch.copy {a b : Batch P K} {σ : ΣK} (h : Swatch k w s n σ a)
 
 variable [Grading P] (L) [Fintype L] [Nonempty L]
 
-omit [PrismAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 lemma align {T : Type} [Fintype T] (a : T → Batch P K) :
     ∃ (I : Type) (_ : Fintype I) (_ : Nonempty I) (b : T → Batch.On P K (I × L)),
       ∀ t, (a t).Copy (b t).batch := by
@@ -112,7 +112,7 @@ lemma align {T : Type} [Fintype T] (a : T → Batch P K) :
     ((Equiv.prodCongr (d t) (Equiv.refl L)).trans (Equiv.prodAssoc ..)),
     fun _ => Batch.copy_spread ..⟩
 
-omit [PrismAPI] [IsGalois ℚ K] [Grading P] in
+omit [IsGalois ℚ K] [Grading P] in
 lemma batch_units {I : Type} [Fintype I] [Nonempty I] (b : Batch.On P K (I × L))
     (x : ℝ) : x / Nat.card I = Nat.card L * (x / b.batch.N) := by
   change x / _ = _ * (x / Fintype.card (I × L))
