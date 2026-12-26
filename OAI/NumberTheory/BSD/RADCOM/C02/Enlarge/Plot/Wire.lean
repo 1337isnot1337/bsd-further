@@ -105,9 +105,8 @@ lemma one_run (g : S ⟶ᵍ T) (x : W S) : (one g).run x = g ▷ᵍ x := by
   rw [lstk_const]
   change (((singletonUnit F solo ⊠ᵍ F.id T.1) ⌣ₘ .refl T.2) ≫ᵍ rowOnly (unitLeft T.1) T.2)
     ▷ᵍ paste (0 : base W (F.copy solo)) (g ▷ᵍ x) = _
-  rw [act_seq, paste_act, act_zero]
-  erw [act_id]
-  exact paste_unit _
+  rw [act_seq, paste_act, act_zero, paste_unit]
+  exact W.act_id (g ▷ᵍ x)
 
 end one
 
