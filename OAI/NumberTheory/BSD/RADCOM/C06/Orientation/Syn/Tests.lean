@@ -108,6 +108,30 @@ lemma moments {J : PSys} {x : Edge → Tile κ}
     rw [ag,ops,mul_assoc G.q]
     simpa only [List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,vm,vn,vp]
       using this.symm
+  · intro e f g h E F G H d₁ d₂ d₃ d₄ d₅ d₆ he hf hg hh cef cfg cgh che
+    obtain ⟨m,em,sm,tm,im,om,vm⟩ := read he
+    obtain ⟨n,en,sn,tn,in',on',vn⟩ := read hf
+    obtain ⟨p,ep,sp,tp,ip,op,vp⟩ := read hg
+    obtain ⟨r,er,sr,tr,ir,or',vr⟩ := read hh
+    have pat : Pattern [x h,x g,x f,x e] := by
+      simp [supp,d₁.symm,d₂.symm,d₃.symm,d₄.symm,d₅.symm,d₆.symm]
+    have := trace_re live (show Walk (color E.a) [r.blue,p.blue,n.blue,m.blue] (color E.a) from
+      ⟨(tr.trans che).symm, sr.trans (tp.trans cgh).symm, sp.trans (tn.trans cfg).symm,
+        sn.trans (tm.trans cef).symm, sm⟩)
+    rw [live.trace_four _ _ _ _ (by rwa [er,ep,en,em]), neg_neg,
+      im,om,in',on',ip,op,ir,or',er,ep,en,em] at this
+    have ag : J {e,f,g,h} = P [x h,x g,x f,x e] := by
+      rw [show ({e,f,g,h} : Finset Edge) = [h,g,f,e].toFinset by
+        ext; simp only [Finset.mem_insert, Finset.mem_singleton, List.mem_toFinset,
+          List.mem_cons, List.not_mem_nil]; tauto]
+      exact agree [h,g,f,e] pat
+    have ops : br E.b F.a * br F.b G.a * br G.b H.a * br H.b E.a =
+        br E.a H.b * (br H.a G.b * (br G.a F.b * br F.a E.b)) := by
+      rw [br_comm E.b,br_comm F.b,br_comm G.b,br_comm H.b]
+      ring
+    rw [ag,ops,mul_assoc (H.q * G.q),mul_assoc H.q]
+    simpa only [List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,vm,vn,vp,vr]
+      using this.symm
 
 end
 

@@ -1,7 +1,17 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Rows
-import OAI.NumberTheory.BSD.RADCOM.C06.QGram.DetFive
+import OAI.NumberTheory.BSD.RADCOM.C06.QGram.FourPath
+
+/-!
+# Casimir identity on a frame
+
+A frame is two sets of four fresh test edges, both labelled by the same orthonormal basis.
+`volume` writes a product of two brackets as a sum over four fresh edges `e k`, each multiplied
+by a signed path through the other three. `edge_eq_tri` reads one edge as such a path, so
+`arc_ind` can replace an edge by another with the same label and colors. `Frame.casimir`
+combines these to give a sum over pairs of single edges.
+-/
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Eul.QProof
@@ -82,199 +92,226 @@ public lemma moment_two (hj : Test J) {e f g : Edge} (hd : Disjoint e.supp f.sup
     br_comm f.a, mul_comm (br g.b _)]
   rfl
 
-namespace Frame
-
-local notation "Idx" => Bool × Fin 4
-
-variable (F : Frame s c d q)
-
-private def base (u : Finset Idx) := s ∪ footprint (u.image F.fam)
-
-private def pair (i j : Fin 4) : Finset Idx := {(false, i), (true, j)}
-
-private lemma image_pair (i j) :
-    (pair i j).image F.fam = {F.e i, F.f j} := by simp [pair, e, f]
-
-private lemma base_pair (i j) :
-    F.base (pair i j) = s ∪ ((F.e i).supp ∪ (F.f j).supp) := by
-  simp [base, image_pair]
-
-private lemma subset_base {k u} (hk : k ∈ u) : (F.fam k).supp ⊆ F.base u :=
-  (supp_subset (mem_image_of_mem F.fam hk)).trans subset_union_right
-
-private lemma base_mono {u v} (h : u ⊆ v) : F.base u ⊆ F.base v :=
-  union_subset_union Subset.rfl (footprint_mono (image_subset_image h))
-
-private def crossOp (i j : Fin 4) : Op := arc (unitRow (F.e i).a) (unitRow (F.e i).b) (F.f j)
-
-private lemma cross_on (i j) :
-    (F.crossOp i j).On (footprint ((pair i j).image F.fam)) := by
-  rw [image_pair, footprint_insert, footprint_singleton]
-  exact arc_on (QMat.cols_unitRow (F.e i).a_mem) (QMat.cols_unitRow (F.e i).b_mem) _
-
-private lemma cross_eval (hj : Test J) (i j) :
-    (F.crossOp i j • J ((pair i j).image F.fam)) 0 =
-      -2 * (if i = j then 1 else 0) := by
-  rw [image_pair, crossOp,
-    moment_two hj (F.cross i j) (F.e i).reads_self ((F.ea i).trans (F.fa j).symm)
-      ((F.eb i).trans (F.fb j).symm), F.eq, F.fq, orthonormal_iff_ite.mp F.orth]
-  simp only [eq_comm]
-
-private def watch (P : PSys) (W : HMat ℕ) (u : Finset Idx) : Op →+ ℝ where
-  toFun A := (A • P (u.image F.fam)) W
-  map_add' _ _ := by simp [add_smul]
-  map_zero' := by simp
-
-section Peel
-variable (ht : Tensorial J s P) (hj : Test J) (hw : W.On s)
-include ht hj hw
-
-private lemma peel (i j) {u} (hd : Disjoint u (pair i j)) {A : Op} (ha : A.On (F.base u)) :
-    F.watch P W (u ∪ pair i j) (A * F.crossOp i j) =
-      F.watch P W u A * (-2 * (if i = j then 1 else 0)) := by
-  simp only [watch, AddMonoidHom.coe_mk, ZeroHom.coe_mk, image_union]
-  rw [← F.cross_eval hj,
-    ← ht.split_op (F.fresh.image u) ?_ ha (F.cross_on i j)
-      (hw.mono subset_union_left) (HMat.on_zero _), add_zero]
-  exact Fresh.old_union.mpr ⟨F.fresh.image _, (F.fresh.image _).batch, F.fresh.sep hd⟩
-
-private def leave (v : Finset (Fin 4)) : Finset Idx := univ ×ˢ vᶜ
-
-private lemma peel_prod (v : Finset (Fin 4)) {A : Op} (ha : A.On (F.base (leave v))) :
-    F.watch P W univ (A * ∏ i ∈ v, F.crossOp i i) =
-      F.watch P W (leave v) A * (-2)^v.card := by
-  induction v using Finset.induction_on generalizing A with
-  | empty =>
-    have h : leave ∅ = univ := by ext; simp [leave]
-    simp [h]
-  | @insert i v hi ih =>
-    have hu : leave v = leave (insert i v) ∪ pair i i := by
-      ext ⟨b,j⟩
-      by_cases hj : j = i <;> cases b <;> simp [leave, pair, hj, hi]
-    have hd : Disjoint (leave (insert i v)) (pair i i) := by simp [leave, pair]
-    have ha' : (A * F.crossOp i i).On (F.base (leave v)) := by
-      rw [hu]
-      exact .mul (ha.mono (F.base_mono subset_union_left))
-        ((F.cross_on i i).mono (subset_union_right.trans (F.base_mono subset_union_right)))
-    rw [prod_insert hi, ← mul_assoc, ih ha', hu,
-      F.peel ht hj hw i i hd ha, ite_eq_left rfl, mul_one,
-      mul_assoc, card_insert_of_notMem hi, pow_succ']
-
-end Peel
-
-local notation "Five" => Option (Fin 4)
-
-private def a (b : Bool) (x : QRow ℕ) (k : Five) : QRow ℕ :=
-  k.elim x fun i => unitRow (F.fam (b, i)).a
-
-private def z (b : Bool) (y : QRow ℕ) (k : Five) : QRow ℕ :=
-  k.elim y fun i => unitRow (F.fam (b, i)).b
-
-private def m (x x' y y' : QRow ℕ) : Matrix Five Five Op :=
-  Matrix.of fun k l => bra (F.a false x' k) (F.a true x l) * bra (F.z false y' k) (F.z true y l)
-
 variable {x x' y y' : QRow ℕ}
 
-private lemma atint (b k) (hx : x.TintRay c) : (F.a b x k).TintRay c := by
-  cases k with
-  | none => exact hx
-  | some i => exact (QMat.RealRay.unit' (Edge.a_mem _) (F.tail (b,i))).tint
+/-- The two rows of an edge. -/
+def ends (e : Edge) : QRow ℕ × QRow ℕ := (unitRow e.a, unitRow e.b)
 
-private lemma ztint (b k) (hy : y.TintRay d) : (F.z b y k).TintRay d := by
-  cases k with
-  | none => exact hy
-  | some i => exact (QMat.RealRay.unit' (Edge.b_mem _) (F.head (b,i))).tint
+lemma pair_on {a b : QRow ℕ × QRow ℕ} (ha : a.1.Cols t ∧ a.2.Cols t)
+    (hb : b.1.Cols t ∧ b.2.Cols t) : (FourPath.pair bra bra a b).On t :=
+  .mul (bra_on ha.1 hb.1) (bra_on ha.2 hb.2)
 
-private lemma cols (hx : x.Cols s) (hy : y.Cols s) {b k u}
-    (hk : ∀ i, k = some i → (b,i) ∈ u) :
-    (F.a b x k).Cols (F.base u) ∧ (F.z b y k).Cols (F.base u) := by
-  cases k with
-  | none => exact ⟨hx.mono subset_union_left, hy.mono subset_union_left⟩
-  | some i =>
-    have h := F.subset_base (hk i rfl)
-    exact ⟨QMat.cols_unitRow (h (Edge.a_mem _)), QMat.cols_unitRow (h (Edge.b_mem _))⟩
+lemma word_on {a b e : QRow ℕ × QRow ℕ} (hx : x.Cols t) (hy : y.Cols t)
+    (ha : a.1.Cols t ∧ a.2.Cols t) (hb : b.1.Cols t ∧ b.2.Cols t) (he : e.1.Cols t ∧ e.2.Cols t) :
+    (FourPath.word bra bra x y a b e).On t :=
+  .mul (.mul (.mul (bra_on hx ha.1) (bra_on ha.2 hb.2)) (bra_on hb.1 he.1)) (bra_on he.2 hy)
 
-variable (ht : Tensorial J s P) (hj : Test J) (hw : W.On s)
-variable (hx : x.RealRay c s) (hx' : x'.RealRay c s)
-variable (hy : y.RealRay d s) (hy' : y'.RealRay d s)
+lemma ends_cols {e : Edge} (h : e.supp ⊆ t) : (ends e).1.Cols t ∧ (ends e).2.Cols t :=
+  ⟨QMat.cols_unitRow (h e.a_mem), QMat.cols_unitRow (h e.b_mem)⟩
 
-include ht hx hx' hy hy'
+variable {e : Fin 4 → Edge}
 
-private lemma det_zero (W) :
-    F.watch P W univ (F.m x x' y y').det = 0 := by
-  let p := P (univ.image F.fam)
-  have hp := ht.shell (F.fresh.image univ)
-  have pl (c : Color) :
-      PluckerAt p (fun x y : {x : QRow ℕ // x.TintRay c} => bra x y) :=
+/-- The signed path from `x` to `y` through the three edges other than `k`. -/
+def tri (e : Fin 4 → Edge) (x y : QRow ℕ) (k : Fin 4) : Op :=
+  let w := fun i j k => FourPath.word bra bra x y (ends (e i)) (ends (e j)) (ends (e k))
+  ![-w 1 2 3, w 0 2 3, -w 0 1 3, w 0 1 2] k
+
+lemma tri_on (hx : x.Cols s) (hy : y.Cols s) (k) :
+    (tri e x y k).On (s ∪ footprint (({k}ᶜ : Finset _).image e)) := by
+  have h (i) (hi : i ∈ ({k}ᶜ : Finset _)) := ends_cols
+    ((supp_subset (mem_image_of_mem e hi)).trans (subset_union_right (s₁ := s)))
+  have w {i j l} (hi hj hl) := word_on (hx.mono subset_union_left) (hy.mono subset_union_left)
+    (h i hi) (h j hj) (h l hl)
+  fin_cases k <;> first
+    | exact w (by decide) (by decide) (by decide)
+    | exact (w (by decide) (by decide) (by decide)).neg
+
+/-- Two different test edges have orthogonal labels, so their pairing contributes nothing. -/
+lemma pair_zero (ht : Tensorial J s P) (hj : Test J) (hw : W.On s) (hf : FreshFamily s e)
+    (ha : ∀ i, color (e i).a = c) (hb : ∀ i, color (e i).b = d) (hq : ∀ i, (e i).q = qb i)
+    {i j : Fin 4} (hij : i ≠ j) {A : Op} (hA : A.On (s ∪ footprint (({i,j}ᶜ : Finset _).image e))) :
+    ((FourPath.pair bra bra (ends (e i)) (ends (e j)) * A) • P (univ.image e)) W = 0 := by
+  have hu : univ.image e = ({i,j}ᶜ : Finset _).image e ∪ {e i, e j} := by
+    rw [← union_compl ({i,j} : Finset (Fin 4)), image_union, union_comm]; simp
+  have hp : (FourPath.pair bra bra (ends (e i)) (ends (e j)) • J {e i, e j}) 0 = 0 :=
+    (moment_two hj (hf.pair hij) (e i).reads_self ((ha i).trans (ha j).symm)
+      ((hb i).trans (hb j).symm)).trans (by rw [hq, hq, qb.orthonormal.2 hij.symm, mul_zero])
+  have hr : Fresh (s ∪ footprint (({i,j}ᶜ : Finset _).image e)) {e i, e j} := by
+    have := hf.image {i,j}
+    rw [image_insert, image_singleton] at this
+    refine Fresh.old_union.mpr ⟨this, this.batch, ?_⟩
+    simpa using hf.sep (disjoint_compl_left (a := ({i,j} : Finset (Fin 4))))
+  rw [mul_comm, hu, ← add_zero W, ht.split_op (hf.image _) hr hA
+    (pair_on (ends_cols (supp_subset (by simp))) (ends_cols (supp_subset (by simp))))
+    (hw.mono subset_union_left) (HMat.on_zero _), hp, mul_zero]
+
+/-- Four fresh edges labelled `1, i, j, k` see a pairing as an alternating sum of paths.
+The two four-edge loops in `FourPath.total` have moments `2` and `-2`; its `pair` terms vanish. -/
+theorem volume (ht : Tensorial J s P) (hj : Test J) (hw : W.On s)
+    (hf : FreshFamily s e) (ha : ∀ i, color (e i).a = c) (hb : ∀ i, color (e i).b = d)
+    (hq : ∀ i, (e i).q = qb i) (hx : x.RealRay c s) (hx' : x'.RealRay c s)
+    (hy : y.RealRay d s) (hy' : y'.RealRay d s) :
+    -2 * ((bra x x' * bra y' y) • P ∅) W =
+      ((∑ k, arc x' y' (e k) * tri e x y k) • P (univ.image e)) W := by
+  let read : Op →+ ℝ :=
+    { toFun A := (A • P (univ.image e)) W
+      map_add' _ _ := by simp [add_smul]
+      map_zero' := by simp }
+  have hp := ht.shell (hf.image univ)
+  have pl (c : Color) : FourPath.PluckerAt (P (univ.image e))
+      (fun x y : {x : QRow ℕ // x.TintRay c} => bra x.1 y.1) :=
     fun x y z w => hp.plucker x.2 y.2 z.2 w.2
-  let : IsAddTorsionFree (Poly (HMat ℕ)) := .of_isTorsionFree ℝ _
-  have hz : (F.m x x' y y').det • p = 0 :=
-    (pl c).det_five (pl d)
-      (fun k => ⟨_, F.atint false k hx'.tint⟩)
-      (fun k => ⟨_, F.atint true k hx.tint⟩)
-      (fun k => ⟨_, F.ztint false k hy'.tint⟩)
-      (fun k => ⟨_, F.ztint true k hy.tint⟩)
-      (by simp)
-  change ((F.m x x' y y').det • p) W = 0
-  rw [hz, Poly.zero_apply]
+  have ta i : (unitRow (e i).a).TintRay c := (QMat.RealRay.unit' (e i).a_mem (ha i)).tint
+  have tb i : (unitRow (e i).b).TintRay d := (QMat.RealRay.unit' (e i).b_mem (hb i)).tint
+  let l i : {x : QRow ℕ // x.TintRay c} × {x : QRow ℕ // x.TintRay d} := (⟨_, ta i⟩, ⟨_, tb i⟩)
+  have h := congrArg (fun p : Poly (HMat ℕ) => p W) ((pl c).total (pl d) (fun _ _ => bra_comm ..)
+    (fun _ _ => bra_comm ..) ⟨x, hx.tint⟩ ⟨y, hy.tint⟩ (⟨x', hx'.tint⟩, ⟨y', hy'.tint⟩)
+    (l 0) (l 1) (l 2) (l 3))
+  let u : QRow ℕ × QRow ℕ := (x', y')
+  let r := fun i j => FourPath.word bra bra x y u (ends (e i)) (ends (e j))
+  let r' := fun i j => FourPath.word bra bra x y (ends (e i)) (ends (e j)) u
+  let q := fun i j => FourPath.pair bra bra (ends (e i)) (ends (e j))
+  let loop : Op := br (e 0).a (e 1).a * br (e 1).b (e 2).b * br (e 2).a (e 3).a * br (e 3).b (e 0).b
+  let loop' : Op := br (e 0).b (e 1).b * br (e 1).a (e 2).a * br (e 2).b (e 3).b *
+    br (e 3).a (e 0).a
+  have k : read (loop * (bra x x' * bra y' y) - loop' * (bra x x' * bra y' y) +
+      2 * (∑ k, arc x' y' (e k) * tri e x y k) +
+      (q 0 1 * (r 2 3 - r' 2 3) - q 0 2 * (r 1 3 - r' 1 3) + q 0 3 * (r 1 2 - r' 1 2) -
+        q 1 2 * (r 3 0 - r' 3 0) + q 1 3 * (r 2 0 - r' 2 0) - q 2 3 * (r 1 0 - r' 1 0))) = 0 := by
+    refine Eq.trans (congrArg read ?_) (h.trans (by simp))
+    simp [Fin.sum_univ_four, tri, arc, FourPath.total, loop, loop', q, r, r', u, l, FourPath.word,
+      FourPath.pair, ends]
+    ring
+  have z {i j : Fin 4} (hij : i ≠ j) (a b : Fin 4) (h₁ : a ∈ ({i,j}ᶜ : Finset _))
+      (h₂ : b ∈ ({i,j}ᶜ : Finset _)) : read (q i j * (r a b - r' a b)) = 0 := by
+    have mono := subset_union_left (s₁ := s) (s₂ := footprint (({i,j}ᶜ : Finset _).image e))
+    have hu := And.intro (hx'.cols.mono mono) (hy'.cols.mono mono)
+    have he {k} (hk : k ∈ ({i,j}ᶜ : Finset _)) := ends_cols
+      ((supp_subset (mem_image_of_mem e hk)).trans (subset_union_right (s₁ := s)))
+    have w {a b c} := word_on (a := a) (b := b) (e := c) (hx.cols.mono mono) (hy.cols.mono mono)
+    exact pair_zero ht hj hw hf ha hb hq hij
+      (sub_eq_add_neg (r a b) _ ▸ (w hu (he h₁) (he h₂)).add (w (he h₁) (he h₂) hu).neg)
+  have im : univ.image e = {e 0, e 1, e 2, e 3} := by
+    rw [show (univ : Finset (Fin 4)) = {0,1,2,3} by decide]; simp
+  have ma i := supp_subset (mem_image_of_mem e (mem_univ i)) (e i).a_mem
+  have mb i := supp_subset (mem_image_of_mem e (mem_univ i)) (e i).b_mem
+  have o₁ : loop.On (footprint (univ.image e)) := .mul (.mul (.mul
+    (br_on (ma _) (ma _)) (br_on (mb _) (mb _))) (br_on (ma _) (ma _))) (br_on (mb _) (mb _))
+  have o₂ : loop'.On (footprint (univ.image e)) := .mul (.mul (.mul
+    (br_on (mb _) (mb _)) (br_on (ma _) (ma _))) (br_on (mb _) (mb _))) (br_on (ma _) (ma _))
+  have sp {B : Op} (hB : B.On (footprint (univ.image e))) : read (B * (bra x x' * bra y' y)) =
+      ((bra x x' * bra y' y) • P ∅) W * (B • J (univ.image e)) 0 := by
+    have := ht.split_op (S := ∅) (T := univ.image e) (.empty s) (by simpa using hf.image univ)
+      (A := bra x x' * bra y' y) (W := W) (U := 0)
+      (by simpa using (bra_on hx.cols hx'.cols).mul (bra_on hy'.cols hy.cols)) hB
+      (by simpa using hw) (HMat.on_zero _)
+    rw [mul_comm B]
+    simpa [read] using this
+  have dj {i j : Fin 4} (hij : i ≠ j) := hf.pair hij
+  have loop4 {E F G H} := hj.four (E := E) (F := F) (G := G) (H := H)
+    (dj (by decide : (0 : Fin 4) ≠ 1))
+    (dj (by decide : (0 : Fin 4) ≠ 2)) (dj (by decide : (0 : Fin 4) ≠ 3))
+    (dj (by decide : (1 : Fin 4) ≠ 2)) (dj (by decide : (1 : Fin 4) ≠ 3))
+    (dj (by decide : (2 : Fin 4) ≠ 3))
+  have v₁ : (loop • J (univ.image e)) 0 = 2 := by
+    simpa [im, loop, hq] using loop4 (e 0).reads_rev (e 1).reads_self (e 2).reads_rev
+      (e 3).reads_self (by simp [ha]) (by simp [hb]) (by simp [ha]) (by simp [hb])
+  have v₂ : (loop' • J (univ.image e)) 0 = -2 := by
+    simpa [im, loop', hq] using loop4 (e 0).reads_self (e 1).reads_rev (e 2).reads_self
+      (e 3).reads_rev (by simp [hb]) (by simp [ha]) (by simp [hb]) (by simp [ha])
+  rw [two_mul] at k
+  simp only [map_add, map_sub, sp o₁, sp o₂, v₁, v₂,
+    (z (by decide : (0 : Fin 4) ≠ 1) 2 3 (by decide) (by decide)),
+    (z (by decide : (0 : Fin 4) ≠ 2) 1 3 (by decide) (by decide)),
+    (z (by decide : (0 : Fin 4) ≠ 3) 1 2 (by decide) (by decide)),
+    (z (by decide : (1 : Fin 4) ≠ 2) 3 0 (by decide) (by decide)),
+    (z (by decide : (1 : Fin 4) ≠ 3) 2 0 (by decide) (by decide)),
+    (z (by decide : (2 : Fin 4) ≠ 3) 1 0 (by decide) (by decide))] at k
+  change _ = read _
+  linarith
 
-include hj hw
+/-- Take four edges labelled by the standard basis `qb` and fresh from `f`. If `f` is labelled
+`qb k`, it reads the same as the signed path through the three edges other than `k`. -/
+lemma edge_eq_tri (ht : Tensorial J s P) (hj : Test J) (hw : W.On s) {f : Edge}
+    (hd : Disjoint s f.supp) (hf : FreshFamily (s ∪ f.supp) e)
+    (ha : ∀ i, color (e i).a = c) (hb : ∀ i, color (e i).b = d) (hq : ∀ i, (e i).q = qb i)
+    (fa : color f.a = c) (fb : color f.b = d) {k : Fin 4} (fq : f.q = qb k)
+    (hx : x.RealRay c s) (hy : y.RealRay d s) :
+    (arc x y f • P {f}) W = (tri e x y k • P (({k}ᶜ : Finset _).image e)) W := by
+  have h := volume (ht.bind_single hd) hj (hw.mono subset_union_left) hf ha hb hq
+    (hx.mono subset_union_left) (.unit' (mem_union_right _ f.a_mem) fa)
+    (hy.mono subset_union_left) (.unit' (mem_union_right _ f.b_mem) fb)
+  have peel (j) : ((arc (unitRow f.a) (unitRow f.b) (e j) * tri e x y j) •
+      P ({f} ∪ univ.image e)) W =
+      (tri e x y j • P (({j}ᶜ : Finset _).image e)) W * (-2 * ⟪qb j, qb k⟫) := by
+    have hu : {f} ∪ univ.image e = ({j}ᶜ : Finset _).image e ∪ {f, e j} := by
+      rw [← union_compl ({j} : Finset (Fin 4)), image_union, image_singleton]
+      ext; simp only [mem_union, mem_insert, mem_singleton]; tauto
+    have fj := disjoint_union_left.mp (hf.disjoint j)
+    have hr : Fresh (s ∪ footprint (({j}ᶜ : Finset _).image e)) {f, e j} := by
+      have cf := (hf.image {j}ᶜ).disjoint
+      have cj := hf.sep (disjoint_compl_left (a := ({j} : Finset (Fin 4))))
+      refine (Fresh.singleton.mpr ?_).insert ?_
+      · exact disjoint_union_left.mpr ⟨fj.1, by simpa using cj⟩
+      · simp only [footprint_singleton, disjoint_union_left] at cf ⊢
+        exact ⟨⟨hd, cf.2.symm⟩, fj.2.symm⟩
+    rw [mul_comm (arc ..), hu, ← add_zero W, ht.split_op
+      ((hf.mono subset_union_left).image _) hr (tri_on hx.cols hy.cols j)
+      (by simpa using arc_on (QMat.cols_unitRow f.a_mem) (QMat.cols_unitRow f.b_mem) (e j))
+      (hw.mono subset_union_left) (HMat.on_zero _),
+      moment_two hj fj.2 f.reads_self (fa.trans (ha j).symm) (fb.trans (hb j).symm), hq, fq,
+      add_zero]
+  simp only [PSys.bind_apply, union_empty, sum_smul, Poly.sum_apply, peel,
+    orthonormal_iff_ite.mp qb.orthonormal, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ,
+    ite_true] at h
+  rw [arc, bra_comm y]
+  linarith
 
-private lemma sparse (σ : Equiv.Perm Five) (i j : Fin 4)
-    (hne : j ≠ i) (hji : σ (some j) = some i) :
-    F.watch P W univ (∏ k, F.m x x' y y' (σ k) k) = 0 := by
-  let u := (pair i j)ᶜ
-  let A := ∏ k ∈ univ.erase (some j), F.m x x' y y' (σ k) k
-  have ha : A.On (F.base u) := by
-    refine DiffOp.On.prod ?_
-    intro k hk
-    have hj' : k ≠ some j := (mem_erase.mp hk).1
-    have hi' : σ k ≠ some i := hji ▸ σ.injective.ne hj'
-    obtain ⟨h₁,h₂⟩ := F.cols hx.cols hy.cols (b := true) (k := k) (u := u)
-      (fun l hl => by rw [hl] at hj'; simpa [u, pair] using hj')
-    obtain ⟨h₃,h₄⟩ := F.cols hx'.cols hy'.cols (b := false) (k := σ k) (u := u)
-      (fun l hl => by rw [hl] at hi'; simpa [u, pair] using hi')
-    exact .mul (bra_on h₃ h₁) (bra_on h₄ h₂)
-  have h := F.peel ht hj hw i j (show Disjoint u _ from disjoint_compl_left) ha
-  rw [show u ∪ pair i j = univ by ext; simp [u]; tauto, ite_eq_right hne.symm, mul_zero, mul_zero] at h
-  rw [← univ.prod_erase_mul _ (mem_univ (some j)), hji]
-  exact h
+/-- Two edges with the same label `qb k` and the same colors give equal readings. -/
+lemma arc_ind (ht : Tensorial J s P) (hj : Test J) (hw : W.On s) {e f : Edge}
+    (he : Disjoint s e.supp) (hf : Disjoint s f.supp) (ea : color e.a = c) (eb : color e.b = d)
+    (fa : color f.a = c) (fb : color f.b = d) {k : Fin 4} (eq : e.q = qb k) (fq : f.q = qb k)
+    (hx : x.RealRay c s) (hy : y.RealRay d s) :
+    (arc x y e • P {e}) W = (arc x y f • P {f}) W := by
+  obtain ⟨g,hg,ga,gb,gq⟩ := exists_edges (s ∪ (e.supp ∪ f.supp)) (fun _ => c) (fun _ => d)
+    (q := qb) qb.orthonormal.1
+  rw [edge_eq_tri ht hj hw he (hg.mono (union_subset_union Subset.rfl subset_union_left))
+      ga gb gq ea eb eq hx hy,
+    edge_eq_tri ht hj hw hf (hg.mono (union_subset_union Subset.rfl subset_union_right))
+      ga gb gq fa fb fq hx hy]
 
-private lemma diag :
-    F.watch P W univ (F.m x x' y y' none none *
-        ∏ k, F.m x x' y y' (some k) (some k)) =
-      ((bra x x' * bra y y') • P ∅) W * (-2)^4 := by
-  rw [bra_comm x x', bra_comm y y']
-  have ha := (bra_on hx'.cols hx.cols).mul (bra_on hy'.cols hy.cols)
-  have h := F.peel_prod ht hj hw univ (ha.mono subset_union_left)
-  simpa [watch, leave] using! h
-
-private lemma swap (i) :
-    F.watch P W univ ((F.m x x' y y' (some i) none * F.m x x' y y' none (some i)) *
-        ∏ k ∈ univ.erase i, F.m x x' y y' (some k) (some k)) =
-      ((arc x y (F.e i) * arc x' y' (F.f i)) • P {F.e i,F.f i}) W * (-2)^3 := by
-  have hl : leave (univ.erase i) = pair i i := by
-    ext ⟨b,j⟩; cases b <;> simp [leave, pair]
-  have ha : (arc x y (F.e i) * arc x' y' (F.f i)).On (F.base (leave (univ.erase i))) := by
-    rw [hl, base_pair]
-    exact .mul
-      ((arc_on hx.cols hy.cols _).mono (union_subset_union Subset.rfl subset_union_left))
-      ((arc_on hx'.cols hy'.cols _).mono (union_subset_union Subset.rfl subset_union_right))
-  have hm : F.m x x' y y' (some i) none = arc x y (F.e i) := by
-    rw [arc, bra_comm x, bra_comm y]; rfl
-  rw [hm]
-  simpa [watch,hl,image_pair] using! F.peel_prod ht hj hw (univ.erase i) ha
-
-/-- Casimir with all edges disjoint. -/
-public lemma casimir :
+/-- Casimir with all edges disjoint, for a frame labelled by the standard basis `qb`. -/
+public lemma Frame.casimir (F : Frame s c d qb) (ht : Tensorial J s P) (hj : Test J)
+    (hw : W.On s) (hx : x.RealRay c s) (hx' : x'.RealRay c s)
+    (hy : y.RealRay d s) (hy' : y'.RealRay d s) :
     -2 * ((bra x x' * bra y y') • P ∅) W =
       ∑ i, ((arc x y (F.e i) * arc x' y' (F.f i)) • P {F.e i,F.f i}) W := by
-  have h := diag_eq_sum_of_det _ _ (F.det_zero ht hx hx' hy hy' W)
-    (fun σ i j => F.sparse ht hj hw hx hx' hy hy' σ j i)
-  simp only [F.diag ht hj hw hx hx' hy hy', F.swap ht hj hw hx hx' hy hy', ← sum_mul] at h
-  apply mul_right_cancel₀ (show (-2:ℝ)^3 ≠ 0 by norm_num)
-  rw [← h]
-  ring
+  obtain ⟨g,hg,ga,gb,gq⟩ := exists_edges (s ∪ footprint (univ.image F.fam))
+    (fun _ => c) (fun _ => d) (q := qb) qb.orthonormal.1
+  have gs := hg.mono (subset_union_left (s₁ := s))
+  rw [bra_comm y, volume ht hj hw gs ga gb gq hx hx' hy hy', sum_smul, Poly.sum_apply]
+  refine sum_congr rfl fun k _ => ?_
+  let C := ({k}ᶜ : Finset (Fin 4)).image g
+  have hC : Fresh s C := gs.image _
+  have sub (i) : (F.fam i).supp ⊆ footprint (univ.image F.fam) :=
+    supp_subset (mem_image_of_mem _ (mem_univ i))
+  have fC : Disjoint (s ∪ footprint C) (F.f k).supp := disjoint_union_left.mpr
+    ⟨F.df k, (disjoint_union_left.mp (hg.image _).disjoint).2.symm.mono_right (sub _)⟩
+  have gC : Disjoint (s ∪ footprint C) (g k).supp := disjoint_union_left.mpr
+    ⟨gs.disjoint k, by simpa using hg.sep (disjoint_compl_left (a := ({k} : Finset (Fin 4))))⟩
+  have hu : univ.image g = C ∪ {g k} := by
+    rw [← union_compl ({k} : Finset (Fin 4)), image_union, image_singleton, union_comm]
+  -- Replace `g k` by `f k`, then the remaining path by `e k`.
+  have h₁ := arc_ind ((ht.bind hC).op (tri_on (e := g) hx.cols hy.cols k)) hj
+    (hw.mono subset_union_left) gC fC (ga k) (gb k) (F.fa k) (F.fb k) (gq k) (F.fq k)
+    (hx'.mono subset_union_left) (hy'.mono subset_union_left)
+  have h₂ := edge_eq_tri ((ht.bind_single (F.df k)).op (arc_on hx'.cols hy'.cols (F.f k))) hj
+    (hw.mono subset_union_left) (disjoint_union_left.mpr ⟨F.de k, (F.cross k k).symm⟩)
+    (hg.mono (union_subset (union_subset_union Subset.rfl (sub _)) ((sub _).trans
+      subset_union_right))) ga gb gq (F.ea k) (F.eb k) (F.eq k)
+    (hx.mono subset_union_left) (hy.mono subset_union_left)
+  simp only [Pi.smul_apply, PSys.bind_apply, ← mul_smul] at h₁ h₂
+  rw [hu, h₁, mul_comm (arc x' ..), union_comm, ← h₂, union_comm]
+  rfl
 
-end Frame
 end OAI.NumberTheory.BSD.RADCOM.Eul.QProof
