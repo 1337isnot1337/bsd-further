@@ -161,7 +161,6 @@ public theorem WidthConvex.flat
       p.width (fun i : s => t • i.val) = t * p.width (Subtype.val : s → E))
     {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = W s := by
-  rw [W_eq hs]
   refine homogeneousFlatLaw_of_triangle_le (wid p id) ?_ (fun _ _ _ h => wid_mono p id h)
     (wid_submodular p id) ?_ ?_ ?_ s hs
   · -- Uses also code/material from Chevron.Pricing (total_convex).

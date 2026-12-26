@@ -62,10 +62,8 @@ lemma isometry {F : Type} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     [FiniteDimensional ℝ F] [DecidableEq F] {f : E → F} (hf : Isometry f)
     (s : Finset E) : width (s.image f) = width s := by
   borelize E F
-  rcases s.eq_empty_or_nonempty with rfl | hs
-  · simp [width_empty]
-  rw [width_W, width_W, W_eq (hs.image _), W_eq hs]
-  exact DiagonalPrice.meanWidth_affineIsometry hf.affineIsometryOfStrictConvexSpace s hs
+  rw [width_W, width_W]
+  exact W_affineIsometry hf.affineIsometryOfStrictConvexSpace s
 
 lemma smul [DecidableEq E] (r : ℝ) (s : Finset E) :
     width (s.image (r • ·)) = |r| * width s := by
@@ -109,7 +107,7 @@ lemma ball {s : Finset E} {R : ℝ} (hr : 0 ≤ R) (h : ∀ x ∈ s, ‖x‖ ≤
     have hj := DiagonalPrice.integrable_support _ (Finset.singleton_nonempty (b i))
     unfold DiagonalPrice.support at hj
     exact (by simpa using hj.abs)
-  rw [width_W, W_eq hs, DiagonalPrice.meanWidth]
+  rw [width_W, W_eq hs]
   calc
     _ ≤ Real.sqrt (2 * Real.pi) *
         ∫ g, (∑ i, |⟪g, b i⟫|) * R ∂(stdGaussian E) := by

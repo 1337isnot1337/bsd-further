@@ -20,24 +20,11 @@ namespace OAI.NumberTheory.Transcendence.TensorRate
 
 /-! # Invariance of Gaussian mean width under affine isometries -/
 
-namespace DiagonalPrice
-
-noncomputable section
-open MeasureTheory ProbabilityTheory Metric
-open scoped ENNReal RealInnerProductSpace
-section
+open MeasureTheory ProbabilityTheory DiagonalPrice
 
 variable
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
-
-/-- Translation adds a linear function to the support. Its Gaussian expectation vanishes. -/
-theorem meanWidth_translate [DecidableEq E] (T : Finset E) (hT : T.Nonempty) (a : E)
-    : meanWidth (T.image (· + a)) (hT.image _) = meanWidth T hT := by
-  rw [← W_eq (hT.image _), ← W_eq hT]
-  simpa only [add_comm a] using W_translate T a
-
-variable
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F]
 
@@ -45,8 +32,10 @@ variable
 Embedding the sites linearly and isometrically preserves their mean width,
 including when the ambient dimension increases.
 -/
-theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F) (T : Finset E) (hT : T.Nonempty)
-    : meanWidth (T.image i) (hT.image _) = meanWidth T hT := by
+theorem W_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F) (T : Finset E)
+    : W (T.image i) = W T := by
+  rcases T.eq_empty_or_nonempty with rfl | hT
+  · simp
   let p := ContinuousLinearMap.adjoint i.toContinuousLinearMap
   have hmap : (stdGaussian F).map p = stdGaussian E := by
     apply Measure.ext_of_charFun
@@ -63,25 +52,16 @@ theorem meanWidth_linearIsometry [DecidableEq F] (i : E →ₗᵢ[ℝ] F) (T : F
       rw [hmap]
       exact (integrable_support T hT).aestronglyMeasurable)
   rw [hmap] at h
-  simp only [meanWidth, heq, h]
+  simp only [W_eq (hT.image _), W_eq hT, heq, h]
 
-/-- The support-integral mean width is invariant under affine isometric embeddings. -/
-theorem meanWidth_affineIsometry [DecidableEq F] (i : E →ᵃⁱ[ℝ] F) (T : Finset E) (hT : T.Nonempty)
-    : meanWidth (T.image i) (hT.image _) = meanWidth T hT := by
-  have heq : T.image i = (T.image i.linearIsometry).image (· + i 0) := by
+/-- The mean width is invariant under affine isometric embeddings. -/
+theorem W_affineIsometry [DecidableEq F] (i : E →ᵃⁱ[ℝ] F) (T : Finset E)
+    : W (T.image i) = W T := by
+  have heq : T.image i = (T.image i.linearIsometry).image (i 0 + ·) := by
     rw [Finset.image_image]
     apply Finset.image_congr
     intro x _
-    simpa using i.map_vadd (0 : E) x
-  rw [show meanWidth (T.image i) (hT.image _)
-        = meanWidth ((T.image i.linearIsometry).image (· + i 0)) ((hT.image _).image _) by
-      simp only [← heq],
-    meanWidth_translate _ (hT.image _) _, meanWidth_linearIsometry i.linearIsometry T hT]
-
-end
-
-end
-
-end DiagonalPrice
+    simpa [add_comm] using i.map_vadd (0 : E) x
+  rw [heq, W_translate, W_linearIsometry]
 
 end OAI.NumberTheory.Transcendence.TensorRate
