@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Shear
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
@@ -30,7 +31,7 @@ lemma fits_wall (h : b.CanShear i v) (hq : b.OK Q) (hw : b.Row w) :
   · rw [← wall_pull]
     exact h.fits
 
-variable [Coh.MarkerAPI] [Arithmetic] [Pen.Laws]
+variable [Coh.MarkerAPI] [Pen.Laws]
     {T : Tower} [T.Laws] [T.CoreBridge] {W : Coh} [W.Coords]
     {M : Mix T W a} [M.Core] {f : HMat ℕ → W.C.Arr}
 

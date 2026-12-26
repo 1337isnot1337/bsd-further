@@ -27,7 +27,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.VMark.Paint
 
 open Sheet Pen HMat LitMult
 
-variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] [Tower.BaseMultAPI]
+variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {s : Finset ℕ} {A : HMat ℕ} {i : ℕ} {a b : T.A}
 
 omit [T.Laws] in
@@ -89,7 +89,7 @@ private theorem detect {C : Sheet} [C.Linear KB] {F : Pen T C} (pd : F.PD s)
   exact lex.detect (mem ha lt) (mem hb lt') (.axis i) hp
 
 
-variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI] [Arithmetic]
+variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI]
   (W : Coh) [W.Coords] {p : Nat.Primes} {d : ℝ} {h : Color}
   (ha : A.DP s) (hi : i ∈ s) (col : color i = h)
   (hp : T.Pencil (diagId {i}) a b)

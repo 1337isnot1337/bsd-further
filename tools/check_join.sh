@@ -1002,7 +1002,7 @@ BEGIN {
     "Diag.Pack.Theory Energy.GradedEI Renew.StableRankTheory Renew.RawTheory " \
     "Renew.ExtensionTheory C04.Company C04.Lift.Receive C04.Lift.ReceiveComponent " \
     "C04.PairSupply Sep.LimitKeep C07.RawThm Coh.GenericViaTheory Coh.IsoSatService " \
-    "PhaseRF.CollisionThm Rot.UnaryTheory", names, " ")
+    "PhaseRF.CollisionThm Rot.UnaryTheory LitMult.Arithmetic Tower.BaseMultAPI", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1055,7 +1055,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=32 || users!=17 || models!=32) exit 1 }
+END { if (removed!=34 || users!=36 || models!=32) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

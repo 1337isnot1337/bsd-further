@@ -69,7 +69,7 @@ private def cut (p : Post a) (N) := S.H p (S.pick p N).1 (S.pick p N).2
 
 variable [BackAPI] [Coh.FlagLattice] [PacketAPI]
 variable [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
-variable [AlignAPI] [M.Restores] [Arithmetic] [WallGeometry]
+variable [AlignAPI] [M.Restores] [WallGeometry]
 
 private lemma best (tw : p.Twin S.r) (h : S.base ≤ N) : S.Best p N (S.pick p N) := by
   apply Classical.epsilon_spec
@@ -169,7 +169,7 @@ private lemma found {f k l h} (t : List.Pairwise Post.Twin [S.r,f,k,l,h]) :
 end Market
 
 public theorem propagates
-    [BackAPI] [Coh.FlagLattice] [PacketAPI] [AlignAPI] [Arithmetic] [WallGeometry]
+    [BackAPI] [Coh.FlagLattice] [PacketAPI] [AlignAPI] [WallGeometry]
     {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [W.Zonal]
     (M : Mix T W a) [M.Laws] [M.Action] [M.Energy] [M.Transfer] [M.Restores]
     : M.Propagates := by

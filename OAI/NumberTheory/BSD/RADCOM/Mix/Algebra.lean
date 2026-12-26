@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.GenericMap
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic
 
 /-! Algebra laws of interpolated actions. -/
@@ -105,7 +107,7 @@ lemma Interpolated.marker (hq : b.Fits Q d) (he : b.slots = ∅) (hm : Adm d m) 
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
-    [Coh.MarkerAPI] [Pen.Laws] [Tower.BaseMultAPI]
+    [Coh.MarkerAPI] [Pen.Laws]
     (M : Mix T W a) [M.Interpolated]
     {b : Frame a} {Q d : HMat ℕ}
 

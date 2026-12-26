@@ -93,7 +93,7 @@ end
 
 variable
   [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI]
-  [WallDetTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI]
+  [WallDetTheory]
   [VMark.PECTheory] [VMark.JointTheory]
 
 namespace Ready
@@ -157,8 +157,8 @@ lemma Duel.lower_bound (d : L.Duel U K)
 end Leg
 
 public theorem proveAntiTheory
-    [EvalTheory] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory] [LitMult.Arithmetic]
-    [Tower.BaseMultAPI] [VMark.PECTheory] [VMark.JointTheory]
+    [EvalTheory] [Pen.Steps] [MarkerAPI] [HWallsAPI] [HJetAPI] [WallDetTheory]
+    [VMark.PECTheory] [VMark.JointTheory]
     : AntiTheory := by
   constructor
   intro T _ _ _ W P _ _ _ _ _ _ _ v p K k k' q σ A sess g g' dub good inert sound sound' fit

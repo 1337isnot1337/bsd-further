@@ -80,7 +80,7 @@ private lemma cleans [WallDetTheory] (room : (A - d - d).PD s) :
     W.hwallsAt_im_mk _ _ _ _ _ _ B, W.hwallsAt_im_mk _ _ _ _ _ _ room] at c
   exact c
 
-variable [HorizontalAPI] [Arithmetic]
+variable [HorizontalAPI]
 
 private lemma filled_of_adm {m e : LitMult E} {D : HMat ℕ}
     (room : (A - D - d - d).PD s)
@@ -196,7 +196,7 @@ private lemma eq_mark {D : HMat ℕ} {u : T.A}
     (W.neutral_horiz T.E ha).bundle (W.mark_on T _ _ u)).shadow
   rw [← c, W.eta_mark T B ha (by simpa), sub_sub_cancel]; rfl
 
-variable [Arithmetic] [Tower.BaseMultAPI] [HWallsAPI] [HJetAPI] [WallDetTheory]
+variable [HWallsAPI] [HJetAPI] [WallDetTheory]
 
 theorem orients (good : T.E.Good p) (pos : 0 < b)
     {t : Finset ℕ} {g : ℕ → (a.curve T.E).dyadic} {x : ℕ → ℝ}

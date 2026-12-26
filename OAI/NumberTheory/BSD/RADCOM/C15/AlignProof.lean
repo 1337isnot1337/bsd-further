@@ -14,9 +14,8 @@ namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet LitMult
 
 namespace LitMult.Coord
-variable [Arithmetic] (d : Coord) (E : Curve) {i j : ℕ} {e : ℚ}
+variable (d : Coord) (E : Curve) {i j : ℕ} {e : ℚ}
 
-omit [Arithmetic] in
 private lemma width_base (i j) (e : ℚ) :
     d.brWidth i j 1 e = e • (d.baseWidth i + d.baseWidth j) := by
   rw [d.brWidth_eq, one_smul]
@@ -74,7 +73,7 @@ lemma Post.Apart.fits_br (ha : p.Apart q) (h : p.OK A w) (k : q.OK B w')
   rw [d.brWidth_one]
   exact (h.fits_coord hw).add (k.fits_coord hw') ha.fr
 
-variable [W.Zonal] [BackAPI] [Arithmetic] [M.Transfer]
+variable [W.Zonal] [BackAPI] [M.Transfer]
 variable {U V : W.G.Back.Cut} {d : Coord}
 
 lemma proof_bracket (ha : M.Align p q A B U V e)
@@ -155,7 +154,7 @@ end Mix
 
 open Mix
 
-public theorem alignAPI [BackAPI] [Arithmetic] : AlignAPI where
+public theorem alignAPI [BackAPI] : AlignAPI where
   alignment M := {
     test_inf_ker := M.proof_test_pair
     redTest_inf_ker := M.proof_red_pair

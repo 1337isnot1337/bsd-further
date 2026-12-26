@@ -35,8 +35,6 @@ lemma map_act_im {E : Curve} {A B d : HMat ℕ} {x y : LitMult E}
     ← W.act_comp ha' hb' hb hx' hb'', Arr.im_comp]
   exact Arr.map_le_im ..
 
-variable [Arithmetic]
-
 lemma map_hpull_wall {E : Curve} {h : Color} {A B : HMat ℕ} {v : QRow ℕ} {g}
     {r : ℚ} {S : QMat ℕ ℕ} (ha : A.PD s) (hb : B.PD s)
     (hv : v.Integral True (fun _ => h) color)
@@ -114,7 +112,7 @@ lemma iso_shearMap (E : Curve) (hb : 0 < b) (hn : 0 < n) :
   exact ⟨Arr.mono_of_left_inv (h₁.trans (by rw [W.src_hpull])),
     Arr.epi_of_right_inv (h₂.trans (by rw [W.tgt_hpull, p.pull_plain]))⟩
 
-variable [LitMult.Arithmetic] [Coh.HJetAPI]
+variable [Coh.HJetAPI]
 
 lemma map_shearMap {E : Curve} (hc : color p.i = h)
     (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n) (g : (h.curve E).dyadic) :
@@ -133,8 +131,6 @@ lemma map_shearMap {E : Curve} (hc : color p.i = h)
   rw [p.shear_row, p.pull_plain, p.pull_plain, p.D_sub, ea,
     W.act_axis_im E h₂ p.hi rfl hg hr hr'] at hm
   exact hm
-
-variable [Tower.BaseMultAPI]
 
 lemma map_mark_pair (T : Tower) [T.Laws] [T.Levels] [T.Bridge] (hc : color p.i = h)
     (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n)

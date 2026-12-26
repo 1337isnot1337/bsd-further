@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.ShearIso
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
@@ -54,7 +55,7 @@ lemma genBox (g : Sf) (hA : A.PD b.mark) (hB : b.rear.OK B) :
 
 end
 
-variable [LitMult.Arithmetic] [Coh.MarkerAPI]
+variable [Coh.MarkerAPI]
 
 lemma action_box (g : Sf) (h : b.CanShear i v)
     (hf : b.FitBox A B d) (hm : Adm d m) :
@@ -74,7 +75,7 @@ lemma action_box (g : Sf) (h : b.CanShear i v)
 
 variable [T.Laws] [Pen.Laws]
 
-omit [Arithmetic] [Coh.MarkerAPI] in
+omit [Coh.MarkerAPI] in
 lemma pull_ext (h : b.CanShear i v) (hq : b.OK Q) (hr : b.OK R) (hle : Q ≤ R)
     {u w X} (hu : u :ₒ X ⟶ M.go b (Q.pull S)) (hw : w :ₒ X ⟶ M.go b (Q.pull S))
     (he : ∀ x ∈ T.H (R-Q),

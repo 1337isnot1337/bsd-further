@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.Bridge
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Fields
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Deck
@@ -19,6 +21,11 @@ tests.
 
 namespace OAI.NumberTheory.BSD.RADCOM.LitMult
 open Filter CategoryTheory AG Space
+
+/-- Origin parameter z at a row, relative to a fixed point. -/
+@[expose] public noncomputable def param (E : Curve) (a : Color) (v : QRow ℕ)
+    (P : (a.curve E).Point KB) : E.world.Fn :=
+  (E.row kbI a color v ≫ translate (-((a.curve E).points KB P))).comap ((a.curve E).sz KB)
 
 /-! ## Stationary -/
 
@@ -41,7 +48,7 @@ lemma stationary (ha : A.Allowed) (hs : s ∈ T.H A) :
   refine ⟨_, hm, dvd_mul_right .., ?_, T.levelSection_transition hm h⟩
   rw [mul_pow, mul_comm, mul_smul]
 
-lemma deck_stationary (ha : A.Allowed) (hs : s ∈ T.H A)
+public theorem deck_baseMult (ha : A.Allowed) (hs : s ∈ T.H A)
     {t : pt KB ⟶ T.E.world} (ht : IsOfFinAddOrder t) :
     deck A t (T.baseMult A s) =ᶠ[divFilter] T.baseMult A s := by
   obtain ⟨W, hW, f, -, h⟩ := stationary T ha hs
@@ -50,7 +57,9 @@ lemma deck_stationary (ha : A.Allowed) (hs : s ∈ T.H A)
   rw [deck, e, hw]
   exact T.E.deck_widthPullN kbI hm hW ((addOrderOf_dvd_iff_nsmul_eq_zero).mp hdiv) f
 
-lemma good_stationary (ha : A.Allowed) (hs : s ∈ T.H A) : Good A (T.baseMult A s) 0 := by
+/-- Stationary multipliers have zero cost. -/
+public theorem _root_.OAI.NumberTheory.BSD.RADCOM.Tower.good_baseMult
+    (ha : A.Allowed) (hs : s ∈ T.H A) : Good A (T.baseMult A s) 0 := by
   obtain ⟨W, hW, f, hf, h⟩ := stationary T ha hs
   refine ⟨ha, .of_forall fun D => T.levelSection_mem D A s, ?_, ?_⟩
   · obtain ⟨F, hF⟩ := T.E.exists_over_width color kbI hf
@@ -68,10 +77,11 @@ lemma good_stationary (ha : A.Allowed) (hs : s ∈ T.H A) : Good A (T.baseMult A
       hw, e, T.E.size_widthPullN kbI hW]
     exact hbound v _
 
-end Stationary
+public lemma _root_.OAI.NumberTheory.BSD.RADCOM.Tower.adm_baseMult
+    (ha : A.Allowed) (hs : s ∈ T.H A) : Adm A (T.baseMult A s) :=
+  ⟨_, T.good_baseMult ha hs⟩
 
-public theorem baseMultAPI : Tower.BaseMultAPI where
-  good_baseMult T := good_stationary T
+end Stationary
 
 /-! ## Substitutions and high powers -/
 
@@ -80,15 +90,15 @@ variable {E : Curve}
 section
 variable {A : HMat ℕ} {m : LitMult E} {c : ℝ}
 
-lemma bake_ok {f : E.world.Fn} {r : ℚ}
+public theorem good_bake {f : E.world.Fn} {r : ℚ}
     (h : A.Standard True color) (hf : (E.wLine A).Nice f c) (hr : 0 ≤ r) :
     Good (r • A) (bake f r) (r*c) := by
   refine .of_nice (h.integral.coeff.rat_smul _) ?_ (eventually_nice_bake h hf hr)
   obtain ⟨F, hF⟩ := E.exists_over_width color kbI hf.mem
   exact ⟨F, .of_forall fun _ => hF.pow _⟩
 
-lemma pull_ok {P : QMat ℕ ℕ} (hm : Good A m c) (hp : P.Integral True color color) :
-    Good (A.pull P) (pull A P m) c := by
+public theorem Good.pull {P : QMat ℕ ℕ} (hm : Good A m c) (hp : P.Integral True color color) :
+    Good (A.pull P) (LitMult.pull A P m) c := by
   have hd := hm.allowed.eventually_doubled_sq
   have e (D : ℕ) : E.dLine D (A.pull P) = E.width kbI color ((D^2 • A).pull P) := by
     rw [Curve.dLine, Curve.wLine, width_nsmul_pull]
@@ -103,11 +113,11 @@ lemma pull_ok {P : QMat ℕ ℕ} (hm : Good A m c) (hp : P.Integral True color c
     refine ⟨n, hn, ?_⟩
     filter_upwards [hb, hd] with D h hd
     intro r v x
-    rw [e, pull, E.size_widthPull kbI hd hp]
+    rw [e, LitMult.pull, E.size_widthPull kbI hd hp]
     exact h v _
 
-lemma deck_ok {t : pt KB ⟶ E.world} (hm : Good A m c) (ht : IsOfFinAddOrder t) :
-    Good A (deck A t m) c := by
+public theorem Good.deck {t : pt KB ⟶ E.world} (hm : Good A m c) (ht : IsOfFinAddOrder t) :
+    Good A (LitMult.deck A t m) c := by
   have hn := ht.addOrderOf_pos
   have he := addOrderOf_nsmul_eq_zero t
   have hd := hm.allowed.eventually_lower hn
@@ -123,7 +133,7 @@ lemma deck_ok {t : pt KB ⟶ E.world} (hm : Good A m c) (ht : IsOfFinAddOrder t)
     refine ⟨n, hpos, ?_⟩
     filter_upwards [hb, hd] with D h hd
     intro r v x
-    rw [Curve.dLine, Curve.wLine, deck, E.size_deck kbI hn hd.standard he]
+    rw [Curve.dLine, Curve.wLine, LitMult.deck, E.size_deck kbI hn hd.standard he]
     exact h v _
 
 end
@@ -176,12 +186,6 @@ lemma eventually_scale (E : Curve)
 
 end
 
-lemma exists_nice' {A : HMat ℕ} {f : E.world.Fn} (hf : f ∈ (E.wLine A).sects) :
-    ∃ n : ℕ, 0 < n ∧ ∃ c, (E.wLine A).Nice ((n : KB) • f) c := by
-  have hl := E.width_canonical kbI color A
-  obtain ⟨n, hn, h⟩ := hl.bound hf
-  exact ⟨n, hn, nice_of_clears hl hf hn (fun _ v => h v)⟩
-
 variable (E)
 
 lemma exists_bad_product :
@@ -223,17 +227,17 @@ lemma proper_choice : Proper E (normChoice E) := by
     · exact hx.mono (le_max_of_le_right (le_max_of_le_right (le_max_left ..)))
     · exact hy.mono (le_max_of_le_right (le_max_of_le_right (le_max_right ..)))
 
-lemma theta_ok : (E.theta KB).Nice (theta E KB) (wallCost E) :=
+public theorem nice_theta : (E.theta KB).Nice (theta E KB) (wallCost E) :=
   (proper_choice E).theta.mono (wallCost_ge _)
 
 /-! ## Coordinate pencils -/
 
-lemma un_ok (d : Coord) (a) :
+public theorem Coord.nice_un (d : Coord) (E : Curve) (a : Option KB) :
     (d.deg • E.theta KB).Nice (d.un E a) (labelCost E a) := by
   have hw := wallCost_nonneg E
   have h₀ : (d.deg • E.theta KB).Nice (d.un E none) (3 * wallCost E) := by
     rw [d.un_none]
-    exact ((theta_ok E).pow _).mono (mul_le_mul_of_nonneg_right (by exact_mod_cast d.le_three) hw)
+    exact ((nice_theta E).pow _).mono (mul_le_mul_of_nonneg_right (by exact_mod_cast d.le_three) hw)
   have h₁ : (d.deg • E.theta KB).Nice (d.un E (some 0)) (3 * wallCost E) := by
     rw [d.un_zero]
     exact ((proper_choice E).num d).mono ((wallCost_ge E).trans (by linarith))
@@ -264,10 +268,11 @@ lemma line_eq_proj (d : Coord) (hi : color i = .E) :
   rw [hi] at e
   rw [← e]; rfl
 
-lemma form_ok (d : Coord) (a) (hi : color i = .E) :
+public theorem Coord.nice_form (d : Coord) (E : Curve) {i : ℕ} (a : Option KB)
+    (hi : color i = .E) :
     (E.wLine (d.baseWidth i)).Nice (d.form E i a) (labelCost E a) := by
   rw [line_eq_proj E d hi, Coord.form]
-  have h := un_ok E d a
+  have h := d.nice_un E a
   refine ⟨Line.comap_mem _ _ h.mem, fun v x => ?_⟩
   rw [(E.theta_canonical.nsmul d.deg).size_pull (proj_add E)]
   exact h.le v _
@@ -289,7 +294,7 @@ lemma den_or_num_unit (d : Coord) {p} (hp : E.Good p)
     rw [Line.base_nsmul, d.extend_num] at e
     exact e.trans ((v.V_unit _).mp h)
 
-lemma pencil_unit (d : Coord) (hi : color i = .E)
+public theorem Coord.pencil_good_unit (d : Coord) (E : Curve) {i : ℕ} (hi : color i = .E)
     {p} (hp : E.Good p) (v : Abs (some p)) (x : E.world (LR.self KB)) :
     ∃ b, (E.wLine (d.baseWidth i)).size v (d.pencil E i b) x = 1 := by
   have h : ∃ b, (d.deg • E.theta KB).size v (d.lin E (basic b)) (E.projE i x) = 1 := by
@@ -328,9 +333,18 @@ lemma wall_assoc (D) :
   exact Associated.trans (associated_unit_mul_left _ _ (Line.shiftFactor_isUnit ..))
     (Associated.map _ (Associated.map (powMonoidHom _) (theta_assoc _)))
 
-lemma wall_zero' : wall E a v P 0 = 1 := by
+lemma wall_zero_eq : wall E a v P 0 = 1 := by
   funext D
   simp [wall, rowPull, wallSection, Line.cpull_def]
+
+public theorem wall_associated (_hv : v.Integral True (fun _ => a) color)
+    (_hp : IsOfFinAddOrder P) (_hr : 0 ≤ r) :
+    ∀ᶠ D in divFilter, Associated (wall E a v P r D) (param E a v P ^ k r D) :=
+  .of_forall (wall_assoc E)
+
+public theorem wall_zero (_hv : v.Integral True (fun _ => a) color) (_hp : IsOfFinAddOrder P) :
+    wall E a v P 0 =ᶠ[divFilter] 1 :=
+  .of_eq (wall_zero_eq E)
 
 lemma wall_field :
     ∃ F : NF, ∀ᶠ D in divFilter, (wall E a v P r D).Over F := by
@@ -349,7 +363,8 @@ lemma wall_doubled {n : ℕ} (hn : Even n) : (n • v.sq).Doubled True color := 
   rw [← mul_two, mul_smul]
   exact hv.sq.doubled.nsmul _
 
-lemma pull_wall' {B : QMat ℕ ℕ} (hr : 0 ≤ r) (hb : B.Integral True color color) :
+public theorem pull_wall {B : QMat ℕ ℕ} (_hp : IsOfFinAddOrder P) (hr : 0 ≤ r)
+    (hb : B.Integral True color color) :
     pull (r • v.sq) B (wall E a v P r) =ᶠ[divFilter] wall E a (v*B) P r := by
   filter_upwards [eventually_k_smul hr v.sq] with D he
   have hn := even_k r D
@@ -361,7 +376,7 @@ lemma pull_wall' {B : QMat ℕ ℕ} (hr : 0 ≤ r) (hb : B.Integral True color c
 variable (hp : IsOfFinAddOrder P) (hr : 0 ≤ r)
 include hp hr
 
-lemma wall_add' (hs : 0 ≤ s) :
+public theorem wall_add (hs : 0 ≤ s) :
     wall E a v P (r+s) =ᶠ[divFilter] wall E a v P r * wall E a v P s := by
   have hn := hp.addOrderOf_pos
   have hn' := pow_pos hn 2
@@ -373,7 +388,7 @@ lemma wall_add' (hs : 0 ≤ s) :
     Curve.wLine_add _ (wall_doubled hv (even_k _ _)).standard]
   exact (E.ready_row kbI hv (even_k _ _)).cpull_mul (E.ready_row kbI hv (even_k _ _)) _ _
 
-lemma deck_wall' {Δ : (a.curve E).Point KB} {t : pt KB ⟶ E.world}
+public theorem deck_wall {Δ : (a.curve E).Point KB} {t : pt KB ⟶ E.world}
     (ht : IsOfFinAddOrder t)
     (he : t ≫ E.row kbI a color v = (a.curve E).points KB Δ) :
     deck (r • v.sq) t (wall E a v P r) =ᶠ[divFilter] wall E a v (P-Δ) r := by
@@ -400,34 +415,21 @@ lemma wall_nice :
     eventually_k_real hr] with D he hk hr
   rw [Curve.dLine, ← he, mul_right_comm, ← hr, Curve.wLine]
   have h := E.ready_row kbI hv (even_k r D)
-  have hnice := ((theta_ok _).mono (wallCost_le E a)).pow (k r D)
+  have hnice := ((nice_theta _).mono (wallCost_le E a)).pow (k r D)
   unfold wall rowPull wallSection Curve.wLine
   refine ⟨h.cpull_mem ((a.curve E).thetaDeck_mem hn (kill_neg _ P) hk hnice.mem), fun w x => ?_⟩
   rw [h.size_cpull ((a.curve E).theta_canonical.nsmul _) (E.row_additive ..),
     (a.curve E).size_thetaDeck hn (kill_neg _ P) hk]
   exact hnice.le w _
 
-lemma wall_ok : Good (r • v.sq) (wall E a v P r) (r*wallCost E) :=
+public theorem eventually_wall_small :
+    ∀ᶠ D in divFilter, ∀ ⦃p⦄ (w : Abs (some p)),
+      (E.dLine D (r • v.sq)).Small w (wall E a v P r D) :=
+  (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
+
+public theorem good_wall : Good (r • v.sq) (wall E a v P r) (r*wallCost E) :=
   .of_nice (hv.sq.coeff.rat_smul _) (wall_field E) (wall_nice E hv hp hr)
 
 end
-
-public theorem arithmetic : Arithmetic where
-  good_bake := bake_ok
-  exists_nice _ := exists_nice'
-  good_pull := pull_ok
-  good_deck := deck_ok
-  deck_baseMult T := fun ha hs ht => deck_stationary T ha hs ht
-  good_wall E := fun h => wall_ok E h
-  eventually_wall_small E := fun hv hp hr => (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
-  wall_associated E := fun _ _ _ => .of_forall (wall_assoc E)
-  wall_zero E := fun _ _ => EventuallyEq.of_eq (wall_zero' E)
-  wall_add E := fun h => wall_add' E h
-  pull_wall E := fun hv _ => pull_wall' E hv
-  deck_wall E := fun hv hp hr ht he => deck_wall' E hv hp hr ht he
-  nice_theta := theta_ok
-  nice_un d E := un_ok E d
-  nice_form d E := form_ok E d
-  pencil_good_unit d E := pencil_unit E d
 
 end OAI.NumberTheory.BSD.RADCOM.LitMult

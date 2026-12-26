@@ -112,7 +112,7 @@ private theorem sends_matched
     Hom.sum_apply]
   exact Finset.sum_congr rfl fun i hi => by rw [comp_apply, comp_apply, he i hi]
 
-public theorem wallGeometry [Arithmetic] : WallGeometry where
+public theorem wallGeometry : WallGeometry where
   imgLE_matched := by
     intro E A s t a v P g r d ht hc hv hvt hne hP hg hm hr hd hk hA _ hp
     have : Nonempty t := by

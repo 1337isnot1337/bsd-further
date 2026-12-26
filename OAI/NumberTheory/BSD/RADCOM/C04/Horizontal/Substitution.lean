@@ -134,9 +134,9 @@ lemma deck_iso (ha : A.PD s) (hx : IsOfFinAddOrder x) :
   · rw [← deck_add W E ha hx.neg hx, neg_add_cancel, deck_zero W E ha, W.src_deck]
   · rw [← deck_add W E ha hx hx.neg, add_neg_cancel, deck_zero W E ha, W.tgt_deck]
 
-variable [LitMult.Arithmetic] {m : LitMult E}
+variable {m : LitMult E}
 
-omit [Kit] [LitMult.Arithmetic] in
+omit [Kit] in
 lemma act_eq (A B m) : W.act E A B m = W.hsend E A B (mul m) := rfl
 
 lemma deck_act (ha : A.PD s) (hb : B.PD s) (hm : LitMult.Adm (B-A) m)

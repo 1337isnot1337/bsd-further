@@ -58,7 +58,7 @@ variable [BackLocal] [DrumAPI] [C14.PacketAPI] [OneTest] [M.Laws]
 
 /-- Outside one finite set of primes, the same duration works for every
 positive frequency in the displayed range, including both admissible cuts. -/
-public theorem windowCompares [LitMult.Arithmetic] [M.Action] [M.Alignment] [M.Transfer]
+public theorem windowCompares [M.Action] [M.Alignment] [M.Transfer]
     (t : Translation.At M Ps C)
     (l : Large C (1/10^13 * R)) (hp : p ∈ Ps)
     (xy : x.Twin y) :
@@ -97,7 +97,7 @@ public theorem windowCompares [LitMult.Arithmetic] [M.Action] [M.Alignment] [M.T
     (M.apart xy.apart.fr xx yy) (M.apart xz.symm.apart.fr zz xx) (M.apart yz.symm.apart.fr zz yy)
     (ready xadm) (ready yadm) kle r test
 
-public theorem comparison [AlignAPI] [LitMult.Arithmetic]
+public theorem comparison [AlignAPI]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled]
     (Ps : GoodSet) [W.RRegular Ps]

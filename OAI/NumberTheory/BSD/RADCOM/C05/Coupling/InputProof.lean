@@ -171,8 +171,6 @@ theorem mem (hc : ∀ i ∈ s, color i = c) (hp : (WallDom.rat s).Step p)
   filter_upwards [divFilter.eventually_pos, eventually_at hc hp.wt] with D d a
   exact T.ofLevel_mem d a.std _
 
-variable [LitMult.Arithmetic]
-
 omit [T.Bridge] in
 theorem wall_mem (hc : ∀ i ∈ s, color i = c) (hp : (WallDom.rat s).Step p)
     : ∀ᶠ D in divFilter, S.wall p D ∈ (T.levelLine D p.wt).sects := by
@@ -222,7 +220,6 @@ theorem sigma_alt
 /-- Multiplicity. -/
 def ord (c : Color) (p : Wall ℤ) (D : ℕ) := LitMult.k (thickness c p) D
 
-omit [LitMult.Arithmetic] in
 theorem ord_cast (hp : (WallDom.rat s).Step p) (hv : IntRow c p.v)
     : ∀ᶠ D in divFilter, (ord c p D : ℝ) = p.t * D^2 := by
   filter_upwards [LitMult.eventually_k_real (thick_nonneg c hp)] with D h
@@ -311,7 +308,7 @@ theorem specs [T.Levels] : T.CouplingSpecs c S.sigma where
 end Sites
 end MakeInput
 
-public theorem couplingInput [LitMult.Arithmetic] (T : Tower) [T.Levels] [T.Bridge] :
+public theorem couplingInput (T : Tower) [T.Levels] [T.Bridge] :
     T.CouplingInput where
   exists_specs c := by
     obtain ⟨pt, inj, zero, neg, tors⟩ := (c.curve T.E).exists_sites KB

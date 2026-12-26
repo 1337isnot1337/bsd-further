@@ -41,7 +41,7 @@ lemma add_pd (hv : v.HorizontalRay a s) (h : A.PD s) (hr : 0 ≤ r) :
     (A + r • v.sq).PD s :=
   h.add_nonneg (hv.width.rat_smul r) (smul_nonneg hr v.sq_nonneg)
 
-lemma adm [Arithmetic] (hv : v.HorizontalRay a s) {P : (a.curve E).Point KB}
+lemma adm (hv : v.HorizontalRay a s) {P : (a.curve E).Point KB}
     (hP : IsOfFinAddOrder P) (hr : 0 ≤ r) :
     Adm (r • v.sq) (wall E a v P r) :=
   adm_wall E hv.integral hP hr
@@ -92,7 +92,7 @@ lemma add_pd {p : Wall J} (hp : (horizontal a s).Step p) (h : A.PD s) :
 
 open Filter
 
-variable [Arithmetic] {p q : Wall (a.curve E).dyadic}
+variable {p q : Wall (a.curve E).dyadic}
 
 lemma adm (hp : (horizontal a s).Step p) :
     Adm p.wt (p.multiplier E a) := by
