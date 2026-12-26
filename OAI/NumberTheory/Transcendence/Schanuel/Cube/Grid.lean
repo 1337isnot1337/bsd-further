@@ -248,8 +248,6 @@ lemma val_clip (hx : x ∈ box ι n) : (clip n x).val = x := by simp [clip, hx]
   Subtype.ext (val_clip x.property)
 
 variable (ι)
-abbrev Cell (r : Batch) := BP ι r.side
-abbrev Corner := BP ι 1
 abbrev Boundary (r : Batch) := BP ι (r.side + 1) ⊕ Option ι
 abbrev Hidden (r b : Batch) := BP ι (N r b)
 abbrev Tile (r b : Batch) := ↥(grid ι (N r b))
@@ -261,25 +259,6 @@ def anchor (x : ι → ℕ) : Boundary ι r := .inl (clip _ x)
 def far (i : ι) : Boundary ι r := .inr (some i)
 
 variable {r b}
-
-/-- Legs of the corner label. -/
-def pins (c : Cell ι r) (z : Corner ι) : Boundary ι r := anchor r (c.val + z.val)
-
-lemma pins_zero (c : Cell ι r) : pins c boxZero = anchor r c.val := by
-  simp [pins, boxZero]
-
-lemma pins_mem (c : Cell ι r) (z : Corner ι) :
-    c.val + z.val ∈ box ι (r.side+1) := box_add c.property z.property
-
-lemma cell_plus (c : Cell ι r) : c.val ∈ box ι (r.side+1) :=
-  mem_box.mpr fun i => Nat.le_succ_of_le (mem_box.mp c.property i)
-
-abbrev Posts (b : Batch) (c : Cell ι r) := Corner ι ⊕ {x : Hidden ι r b // cell b.n x.val = c.val}
-
-/-- Legs of a full scaffold label. -/
-def span (b) (c : Cell ι r) : Posts b c → Sites ι r b
-  | .inl z => .inl (pins c z)
-  | .inr x => .inr x.val
 
 /-- The grid stencil. -/
 def place (x : Tile ι r b) (i : ι) : Hidden ι r b := ⟨x.val + step i 1, grid_unit_step x.property i⟩

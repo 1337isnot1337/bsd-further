@@ -181,9 +181,8 @@ lemma Good.reindex {H : Price K E} {w : Outline H}
     (g : Good w v (Obj.map k T) L' d)
     (h : ∀ x ∈ L, Obj.map k x ∈ L') :
     Good w (v ∘ k) T L (d.reindex k) where
-  sparse := g.sparse
-  lower q hq := by
-    have := g.lower q hq
+  lower q hq close := by
+    have := g.lower q hq (by rwa [Price.pull_comp] at close)
     simp_rw [Device.place_map] at this
     rw [Price.pull_comp]
     exact this
@@ -194,11 +193,6 @@ lemma Good.reindex {H : Price K E} {w : Outline H}
     rw [Device.place_map] at tile
     rw [Price.pull_comp]
     exact tile
-  rough f p := by
-    obtain ⟨q, eq, bound, tile⟩ := g.rough f p
-    refine ⟨q, eq, bound, fun i x => ?_⟩
-    rw [← Device.place_map]
-    exact tile ..
 
 /-- Data after enlarging placement. -/
 structure Challenge (K ι : Type) [Field K] where

@@ -104,9 +104,4 @@ lemma ref_unit [Nontrivial E] (r) (v : ι → E) :
   rw [ref_anchor _ (zero_box ..)]
   simpa [pos, refPos] using Classical.epsilon_spec (exists_norm_eq E zero_le_one)
 
-lemma ref_pins (v : ι → E) (c : Cell ι r) (z : Corner ι) :
-    dist (refPos r v (anchor r c.val)) (refPos r v (pins c z)) ≤ r.h ^ 2 * extent v := by
-  rw [ref_anchor _ (cell_plus c), pins, ref_anchor _ (pins_mem c z), ← r.inv_side]
-  simpa only [Nat.cast_one, one_div] using dist_pos_add v c.val z.property r.side
-
 end OAI.NumberTheory.Transcendence.Schanuel.Cube.FlatGrid

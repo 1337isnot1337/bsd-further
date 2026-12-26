@@ -16,12 +16,13 @@ variable {K ι : Type} [Field K] [Fintype ι]
 
 /-- Requirements on coefficient A and coarse grid r. -/
 structure Ready (c : Challenge (E := E) K ι) (A : ℝ) (r : Batch) : Prop where
+  fine : r.h ^ 2 * (extent c.v + 1) ≤ 1 / 2
   nn : 0 ≤ A
   motion {X : Type} (p : Price K X) (f g : ι → X) {W}
     : W ∈ c.L → p.pull f W ≤ p.pull g W + (∑ i, p.d (f i) (g i)) * A
   pay : c.price c.T ≤ c.η ^ 2 * A
   small : Frame.billBound c.v (tol c.v c.allowance r.h) * A ≤ 1 / 4
-  core : c.price c.T - 3 / 4 ≤ (1 - r.h) ^ Fintype.card ι * (c.price c.T - 1 / 2)
+  core : c.price c.T - 1 ≤ (1 - r.h) ^ Fintype.card ι * (c.price c.T - 1 / 2)
 
 omit [InnerProductSpace ℝ E] in
 lemma prep [Laws] (c : Challenge (E := E) K ι) : ∃ A r, Ready c A r := by
@@ -30,14 +31,16 @@ lemma prep [Laws] (c : Challenge (E := E) K ι) : ∃ A r, Ready c A r := by
   let fee h := Frame.billBound c.v (tol c.v c.allowance h) * A
   let floor h := ((1 : ℝ) - h) ^ Fintype.card ι * (c.price c.T - 1 / 2)
   have f₀ : fee 0 = 0 := by simp [fee, tol, Frame.billBound_zero]
-  have hi : c.price c.T - 3 / 4 < floor 0 := by simp [floor]; norm_num
+  have hi : c.price c.T - 1 < floor 0 := by simp [floor]; norm_num
   have lim (f : ℝ → ℝ) (hf : Continuous f) :
       Tendsto (fun k => f (Batch.of k).h) atTop (𝓝 (f 0)) :=
     (hf.tendsto _).comp Batch.tendsto_h
-  obtain ⟨k, hs, hc⟩ := (((lim fee (by unfold fee tol; fun_prop)).eventually
+  have fine := (lim (fun h => h ^ 2 * (extent c.v + 1)) (by fun_prop)).eventually
+    (ge_mem_nhds (show (0 : ℝ) ^ 2 * (extent c.v + 1) < 1 / 2 by norm_num))
+  obtain ⟨k, hf, hs, hc⟩ := (fine.and (((lim fee (by unfold fee tol; fun_prop)).eventually
     (ge_mem_nhds (show fee 0 < 1 / 4 by rw [f₀]; norm_num))).and
-    ((lim floor (by unfold floor; fun_prop)).eventually (le_mem_nhds hi))).exists
-  refine ⟨A, Batch.of k, ⟨?_, ?_, ?_, hs, hc⟩⟩
+    ((lim floor (by unfold floor; fun_prop)).eventually (le_mem_nhds hi)))).exists
+  refine ⟨A, Batch.of k, ⟨hf, ?_, ?_, ?_, hs, hc⟩⟩
   · exact (sum_nonneg (fun W _ => nn W)).trans (le_max_left ..)
   · intro X p f g W hW
     exact (move W p f g).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left
@@ -131,21 +134,32 @@ lemma hull (q : Price K (Sites ι r b)) :
       rw [clip_val]
   rwa [eq]
 
-/-- Tile lower bound given moderate scaffold excess. -/
+/-- Tile lower bound when the wire to each mark has bounded cost. -/
 lemma Ready.tile_bound (ok : Ready c A r) (q : Price K (Sites ι r b))
     (h : c.Near (q.pull Sum.inl))
-    (cheap : q (scaffold K ι r b).obj ≤
-      J ι r b * (baseline (q.pull Sum.inl) + c.price c.T)) :
-    J ι r b * (c.price c.T - 3 / 4) ≤
+    (cheap : ∀ x : Hidden ι r b, c.penalty r * q.d (.inr x) (.inl (mark r b x.val)) ≤ c.price c.T) :
+    J ι r b * (c.price c.T - 1) ≤
       ∑ x : Tile ι r b, q ((device K ι r b).place x c.T) := by
+  have pen : 1 ≤ r.h ^ 2 * (2 * (extent c.v + 1)) * c.penalty r := by
+    have := extent_nonneg c.v
+    have h := (div_lt_iff₀ (by positivity)).mp
+      (Nat.lt_floor_add_one ((r.side : ℝ) / (extent c.v + 1)))
+    have eq : r.h ^ 2 * r.side = 1 := by
+      rw [← r.inv_side, inv_mul_cancel₀ (by exact_mod_cast r.side_pos.ne')]
+    unfold penalty
+    linear_combination 2 * r.h ^ 2 * h + 2 * ok.fine - 2 * eq
   obtain ⟨X, _, _, p, a, f, e, rfl⟩ := hull q
   have near : c.Near (p.pull a) := by rwa [boundary_fill] at h
   have close : ∀ x ∈ box ι (N r b),
       dist (f x) (a (mark r b x)) ≤ r.h ^ 2 * c.allowance := by
     intro x hx
-    have t := h.close cheap (⟨x, hx⟩ : Hidden ι r b)
+    have t := cheap ⟨x, hx⟩
     rw [Price.d_pull, e] at t
-    exact t
+    change c.penalty r * dist (f x) (a (mark r b x)) ≤ c.price c.T at t
+    have := extent_nonneg c.v
+    unfold allowance
+    linear_combination (dist (f x) (a (mark r b x))) * pen +
+      (r.h ^ 2 * (2 * (extent c.v + 1))) * t
   obtain ⟨D, hm, hF, smooth⟩ := (near.net e).lower c.allowance_nonneg close
   obtain ⟨err, _, avg, good⟩ := ok.frame e near D hF
   let price x := p.pull (stencil D.g x) c.T
@@ -166,24 +180,9 @@ lemma Ready.tile_bound (ok : Ready c A r) (q : Price K (Sites ι r b))
       rw [← sum_attach]
       exact sum_congr rfl fun x _ => (tile_fill p a f x c.T).symm
 
-lemma Ready.lower (ok : Ready c A r) (q : Price K (Sites ι r b))
-    (h : c.Near (q.pull Sum.inl)) :
-    J ι r b * (baseline (c.ref r) + c.price c.T - 1) ≤
-      q (scaffold K ι r b).obj + ∑ x : Tile ι r b, q ((device K ι r b).place x c.T) := by
-  have est := (abs_le.mp h.estimate).1
-  rcases le_total (q (scaffold K ι r b).obj)
-      (J ι r b * (baseline (q.pull Sum.inl) + c.price c.T)) with cheap | expensive
-  · refine le_trans ?_ (add_le_add (expense_ge q) (ok.tile_bound q h cheap))
-    rw [← mul_add]
-    exact mul_le_mul_of_nonneg_left (by linarith only [est]) (by positivity)
-  · refine le_add_of_le_of_nonneg (le_trans ?_ expensive) (sum_nonneg fun _ _ => q.nonneg _)
-    exact mul_le_mul_of_nonneg_left (by linarith only [est]) (by positivity)
-
 lemma Ready.good [Nontrivial E] (ok : Ready c A r) (b) :
     Good (c.outline r) c.v c.T c.L (device K ι r b) where
-  sparse := sparse ..
-  rough f p := rough f p
-  lower := ok.lower
+  lower := ok.tile_bound
   upper := by
     intro B' _ f q h
     change Boundary ι r → B' at f
@@ -202,9 +201,9 @@ lemma Ready.good [Nontrivial E] (ok : Ready c A r) (b) :
       cases i <;> rfl
     rw [eq]
     refine ⟨?_, fun x : Tile ι r b => err x.val, fun x => nn _, ?_, ?_⟩
-    · refine (smooth.expense e).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-      change _ ≤ baseline (c.ref r) + 1
-      linarith only [(abs_le.mp h.estimate).2]
+    · intro x
+      rw [Price.d_pull, e]
+      exact near_mark (h.net e) smooth x
     · refine le_trans (sum_attach (grid ι (N r b)) err).le ?_
       change _ ≤ (N r b : ℝ) * (J ι r b : ℝ)
       rw [← tiles_real, ← hm, ← card_mul_expect]
