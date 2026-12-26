@@ -280,11 +280,10 @@ lemma prod {J : Type*} (t : Finset J) (x : J → Obj K S) (a : J → ℝ) (b : J
 
 lemma pow (h : Bond P x a b) (n : ℕ) :
     Bond P (x ^ n) (n * a) (fun i => n * b i) := by
-  induction n with
-  | zero => simpa using (one (P := P))
-  | succ n ih =>
-    simp only [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact ih.mul h
+  simpa only [Finset.prod_const, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul] using
+    prod (P := P) (Finset.univ : Finset (Fin n)) (fun _ => x) (fun _ => a) (fun _ => b)
+      (fun _ _ => h)
 
 /-- Crude bound on a fixed object after arbitrary site relabeling. -/
 theorem crude (x : Obj K S)
