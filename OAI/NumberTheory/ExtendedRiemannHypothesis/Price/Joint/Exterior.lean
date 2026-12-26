@@ -83,6 +83,27 @@ private theorem sum_column (s : Finset (Fin Q)) (p : Prop) [Decidable p] (h : p 
     exact mul_comm _ _
   · simp [hp]
 
+private theorem contract_create_entry (i j : Fin Q) (R S : Level Q b)
+    : (contract (b := b) K j * create (b := b) K i) R S
+      = if i ∉ S.val ∧ j ∈ insert i S.val ∧ R.val = (insert i S.val).erase j then
+          sign K i S.val * sign K j (insert i S.val)
+        else
+          0 := by
+  simp only [Matrix.mul_apply, create, contract]
+  rw [sum_column K (b := b + 1) (insert i S.val) (i ∉ S.val) (fun hi => by simp [hi, S.property])]
+  by_cases hi : i ∈ S.val <;> simp [hi, mul_ite]
+
+private theorem create_contract_entry (i j : Fin Q) (R S : Level Q (b + 1))
+    : (create (b := b) K i * contract (b := b) K j) R S
+      = if j ∈ S.val ∧ i ∉ S.val.erase j ∧ R.val = insert i (S.val.erase j) then
+          sign K j S.val * sign K i (S.val.erase j)
+        else
+          0 := by
+  simp only [Matrix.mul_apply, create, contract]
+  rw [sum_column K (b := b) (S.val.erase j) (j ∈ S.val)
+    (fun hj => by rw [Finset.card_erase_of_mem hj, S.property]; rfl)]
+  by_cases hj : j ∈ S.val <;> simp [hj, mul_ite]
+
 /--
 The creation/contraction anticommutator on degree `b + 1`. Its two
 summands factor through degrees `b + 2` and `b` respectively.
@@ -91,12 +112,7 @@ theorem anticommutator (i j : Fin Q)
     : contract K j * create K i + create K i * contract K j
       = (if i = j then 1 else 0 : Matrix (Level Q (b + 1)) (Level Q (b + 1)) K) := by
   ext R S
-  rw [Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply]
-  simp only [create, contract]
-  rw [sum_column K (b := b + 2) (insert i S.val) (i ∉ S.val)
-        (fun hi => by simp [hi, S.property]),
-      sum_column K (b := b) (S.val.erase j) (j ∈ S.val)
-        (fun hj => by rw [Finset.card_erase_of_mem hj, S.property]; rfl)]
+  rw [Matrix.add_apply, contract_create_entry, create_contract_entry]
   by_cases hij : i = j
   · subst j
     by_cases hi : i ∈ S.val <;> simp [hi, Matrix.one_apply, Subtype.ext_iff]
