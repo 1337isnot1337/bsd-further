@@ -110,7 +110,7 @@ theorem dot_translate {x} (hx : G.d.Adm x) (z) (X : Form A.v)
   rw [(G.valid.good.grade_translate G.usable.reg G.good.toESystem hx _).2,
     G.valid.good.fd_center_means G.usable.reg, map_add, map_sum, real_inner_comm, G.g_apply,
     G.inner_read_pack]
-  simp only [map_smul, smul_eq_mul, mul_assoc]
+  simp only [map_smul, smul_eq_mul]
 
 theorem dot_embed (z) (X : Form A.v) : X.dot (G.d.fd (G.embed z)) = ⟪G.g X, z⟫ := by
   have h := G.dot_translate G.adm_zero z X
