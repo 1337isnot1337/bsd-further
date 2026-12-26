@@ -11,8 +11,11 @@ stable under each other partition), form joint kernels/cells by joining a
 kernel from each partition. We recover a partition, with exact compatibility
 for subfamilies (the cylinder rule).
 
-Proof idea: stable cuts split over individual cells. To detect an inclusion,
-we can localize to one summand per partition in turn, thus to a single cell.
+To test an inclusion, split the stable cut along one axis at a time.
+A piece supported on the labels g lies in the kernel of every other cell
+by comparison at a coordinate where the labels differ. This gives the
+splitting for a stable cut and, at the upper endpoint, the complement
+law for the joint partition.
 -/
 
 @[expose] public section
@@ -28,10 +31,6 @@ structure FamKerStable (lo hi : L) (s : Set ι) (x : ι → G → L) (u : L) : P
   mem : u ∈ Icc lo hi
   stable {i : ι} : i ∈ s → KerStable lo hi (x i) u
 
-/-- Cell summand: meet of the chosen summands. -/
-def cellAtom (hi : L) (x : ι → G → L) (I : Finset ι) (g : I → G) : L :=
-  fmeet hi I.attach (fun i => kerAtom hi (x i) (g i))
-
 section Cell
 
 variable {g : I → G}
@@ -40,10 +39,7 @@ omit [Finite G] in
 @[simp]
 theorem cellKer_le_iff : cellKer lo x I g ≤ u ↔ lo ≤ u ∧ ∀ i : I, x i (g i) ≤ u := by simp [cellKer]
 
-theorem le_cellAtom_iff : u ≤ cellAtom hi x I g ↔ u ≤ hi ∧ ∀ i : I, u ≤ kerAtom hi (x i) (g i) := by
-  simp [cellAtom]
-
-variable (lo hi x I g)
+variable (lo x I g)
 
 omit [Finite G] in
 @[simp]
@@ -52,23 +48,10 @@ theorem lo_le_cellKer : lo ≤ cellKer lo x I g := self_le_fjoin ..
 omit [Finite G] in
 theorem le_cellKer (i : I) : x i (g i) ≤ cellKer lo x I g := (cellKer_le_iff.mp le_rfl).2 i
 
-@[simp]
-theorem cellAtom_le_hi : cellAtom hi x I g ≤ hi := fmeet_le_self ..
-
-theorem cellAtom_le (i : I) : cellAtom hi x I g ≤ kerAtom hi (x i) (g i) :=
-  (le_cellAtom_iff.mp le_rfl).2 i
-
 omit [Finite G] in
 theorem cellKer_congr {y : ι → G → L} (h : ∀ i ∈ I, ∀ g, x i g = y i g)
     : cellKer lo x I g = cellKer lo y I g :=
   fjoin_congr fun i _ => h i i.property _
-
-theorem cellAtom_le_of_ne (i : I) {a} (hne : g i ≠ a) : cellAtom hi x I g ≤ x i a :=
-  (cellAtom_le _ _ _ _ i).trans (kerSet_le _ _ hne.symm)
-
-theorem cellAtom_le_cellKer {g'} (hne : g ≠ g') : cellAtom hi x I g ≤ cellKer lo x I g' := by
-  obtain ⟨i, hi⟩ : ∃ i, g i ≠ g' i := not_forall.mp (mt funext hne)
-  exact (cellAtom_le_of_ne _ _ _ _ i hi).trans (le_cellKer _ _ _ _ i)
 
 end Cell
 
@@ -138,9 +121,6 @@ theorem stable_kerSet (hi' : i ∈ s) (t) : FamKerStable lo hi s x (kerSet hi (x
 theorem stable_cellKer (hI : ↑I ⊆ s) (g) : FamKerStable lo hi s x (cellKer lo x I g) :=
   h.stable_lo.fjoin fun i _ => h.famStable (hI i.property) _
 
-theorem stable_cellAtom (hI : ↑I ⊆ s) (g) : FamKerStable lo hi s x (cellAtom hi x I g) :=
-  h.stable_hi.fmeet fun i _ => h.stable_kerSet (hI i.property) _
-
 theorem cellKer_lower (hu : FamKerStable lo hi s x u) (hI : ↑I ⊆ s) (g)
     : cellKer lo (fun i j => u ⊓ x i j) I g = u ⊓ cellKer lo x I g := by
   classical
@@ -154,35 +134,23 @@ theorem cellKer_lower (hu : FamKerStable lo hi s x u) (hI : ↑I ⊆ s) (g)
     rw [fjoin_insert, fjoin_insert, ih, sup_comm (x ..),
       ((hu.stable hi').splits (g i)).inf_sup_left ((hv.stable hi').splits _), sup_comm]
 
-theorem cellAtom_inf (hI : ↑I ⊆ s) (g) : cellAtom hi x I g ⊓ cellKer lo x I g = lo := by
-  rw [← h.cellKer_lower (h.stable_cellAtom hI g) hI]
-  refine le_antisymm (cellKer_le_iff.mpr ⟨le_rfl, fun i => ?_⟩) (lo_le_cellKer ..)
-  exact (inf_le_inf (cellAtom_le _ _ _ _ i) le_rfl).trans
-    ((h.part (hI i.property)).pair (g i)).symm.inf.le
-
-/-- Test the order one cell at a time. -/
-theorem le_of_cellAtom
-    (hu : FamKerStable lo hi s x u) (hv : lo ≤ v) (hI : ↑I ⊆ s)
-    (hc : ∀ g, u ⊓ cellAtom hi x I g ≤ v)
-    : u ≤ v := by
+/-- It suffices to bound the stable pieces supported on one label per axis. -/
+theorem le_of_axes (hu : FamKerStable lo hi s x u) (hv : lo ≤ v) (hI : ↑I ⊆ s)
+    (bound : ∀ w ≤ u, FamKerStable lo hi s x w →
+      (∀ i ∈ I, ∃ a, w ≤ kerAtom hi (x i) a) → w ≤ v) : u ≤ v := by
   classical
-  by_contra hnot
-  have hex (J : Finset ι) (hJ : ↑J ⊆ s)
-      : ∃ w ≤ u, FamKerStable lo hi s x w ∧ ¬ w ≤ v ∧ ∀ j ∈ J, ∃ a, w ≤ kerAtom hi (x j) a := by
-    induction J using Finset.induction_on with
-    | empty => exact ⟨u, le_rfl, hu, hnot, by simp⟩
-    | @insert j J _ ih =>
-      rw [Finset.coe_insert, insert_subset_iff] at hJ
-      obtain ⟨w, hw, hws, hwv, hwa⟩ := ih hJ.2
-      obtain ⟨a, ha⟩ := not_forall.mp (mt ((h.part hJ.1).le_of_atom (hws.stable hJ.1) hv) hwv)
-      refine ⟨_, inf_le_left.trans hw, hws.inf (h.stable_kerSet hJ.1 _), ha, ?_⟩
-      rw [Finset.forall_mem_insert]
-      refine ⟨⟨a, inf_le_right⟩, fun k hk => ?_⟩
-      obtain ⟨b, hb⟩ := hwa k hk
-      exact ⟨b, inf_le_left.trans hb⟩
-  obtain ⟨w, hw, hws, hwv, hwa⟩ := hex I hI
-  choose g hg using fun i : I => hwa i i.property
-  exact hwv ((le_inf hw (le_cellAtom_iff.mpr ⟨hws.mem.2, hg⟩)).trans (hc g))
+  induction I using Finset.induction_on generalizing u with
+  | empty => exact bound u le_rfl hu (by simp)
+  | @insert i I _ ih =>
+    rw [Finset.coe_insert, insert_subset_iff] at hI
+    apply (h.part hI.1).le_of_atom (hu.stable hI.1) hv
+    intro a
+    have piece := hu.inf (h.stable_kerSet hI.1 {a}ᶜ)
+    apply ih piece hI.2
+    intro w hw hws labels
+    apply bound w (hw.trans inf_le_left) hws
+    rw [Finset.forall_mem_insert]
+    exact ⟨⟨a, hw.trans inf_le_right⟩, labels⟩
 
 variable (hI : ↑I ⊆ s)
 include hI
@@ -190,49 +158,70 @@ include hI
 theorem stable_cells (c) : FamKerStable lo hi s x (kerSet hi (cellKer lo x I) c) :=
   h.stable_hi.kerSet fun _ _ => h.stable_cellKer hI _
 
-theorem cells_le (hv : lo ≤ v) {c} (hat : ∀ g, g ∉ c → cellAtom hi x I g ≤ v)
-    : kerSet hi (cellKer lo x I) c ≤ v := by
-  apply h.le_of_cellAtom (h.stable_cells hI c) hv hI
-  intro g
-  by_cases hg : g ∈ c
-  · rw [inf_comm]
-    exact (inf_le_inf le_rfl (kerSet_le _ _ hg)).trans ((h.cellAtom_inf hI g).le.trans hv)
-  · exact inf_le_right.trans (hat g hg)
+/-- To bound the meet of the kernels in c, bound the pieces supported outside c. -/
+theorem cells_le (hv : lo ≤ v) {c : Set (I → G)}
+    (outside : ∀ g ∉ c, ∀ w ≤ hi, (∀ i : I, w ≤ kerAtom hi (x i) (g i)) → w ≤ v) :
+    kerSet hi (cellKer lo x I) c ≤ v := by
+  apply h.le_of_axes (h.stable_cells hI c) hv hI
+  intro w hw hws labels
+  choose g hg using fun i : I => labels i i.property
+  by_cases hc : g ∈ c
+  · -- The piece lies in its own kernel, so each coordinate contributes only lo.
+    have hk := hw.trans (kerSet_le _ _ hc)
+    rw [← inf_eq_left.mpr hk, ← h.cellKer_lower hws hI]
+    refine cellKer_le_iff.mpr ⟨hv, ?_⟩
+    intro i
+    have pair := (h.part (hI i.property)).pair (g i)
+    exact (inf_le_inf (hg i) le_rfl).trans (pair.symm.inf.le.trans hv)
+  · exact outside g hc w hws.mem.2 hg
 
-theorem kerAtom_cellKer (g) : kerAtom hi (cellKer lo x I) g = cellAtom hi x I g :=
-  le_antisymm (h.cells_le hI (h.stable_cellAtom hI g).mem.1 (by simp))
-    (le_kerSet (cellAtom_le_hi ..) fun _ hg => cellAtom_le_cellKer _ _ _ _ _ (Ne.symm hg))
+/-- A cut lies in the joint summand exactly when it lies below hi and in
+the chosen summand on each axis. -/
+theorem le_kerAtom_cellKer_iff (g : I → G) :
+    u ≤ kerAtom hi (cellKer lo x I) g ↔ u ≤ hi ∧ ∀ i : I, u ≤ kerAtom hi (x i) (g i) := by
+  constructor
+  · intro hu
+    refine ⟨hu.trans (kerSet_le_hi ..), fun i => ?_⟩
+    apply hu.trans
+    apply h.cells_le hI ((h.part (hI i.property)).mem_kerSet _).1
+    simp only [notMem_compl_iff, mem_singleton_iff]
+    rintro _ rfl w _ hw
+    exact hw i
+  · rintro ⟨hu, axes⟩
+    refine le_kerSet hu (fun y hy => ?_)
+    obtain ⟨i, hne⟩ := Function.ne_iff.mp (show y ≠ g from hy)
+    have hxy : u ≤ x i (y i) := (axes i).trans (kerSet_le _ _ hne)
+    exact hxy.trans (le_cellKer _ _ _ _ i)
+
+/-- A stable cut splits into the part in the cell kernel and the part in all other kernels. -/
+theorem le_split_cell (hu : FamKerStable lo hi s x u) (g : I → G) :
+    u ≤ u ⊓ cellKer lo x I g ⊔ u ⊓ kerAtom hi (cellKer lo x I) g := by
+  apply h.le_of_axes hu ((le_inf hu.mem.1 (lo_le_cellKer ..)).trans le_sup_left) hI
+  intro w hw hws labels
+  choose z hz using fun i : I => labels i i.property
+  have piece := (h.le_kerAtom_cellKer_iff hI z).mpr ⟨hws.mem.2, hz⟩
+  obtain rfl | hne := eq_or_ne g z
+  · exact (le_inf hw piece).trans le_sup_right
+  · exact (le_inf hw (piece.trans (kerSet_le _ _ hne))).trans le_sup_left
 
 /-- Joint partition. -/
 theorem cell : KernelPart lo hi (cellKer lo x I) where
   le := h.le
   mem g := (h.stable_cellKer hI g).mem
   univ := le_antisymm (h.cells_le hI le_rfl (by simp)) (h.stable_cells hI _).mem.1
-  sup g := by
-    rw [show kerSet _ _ _ = _ from h.kerAtom_cellKer hI g]
-    have hk := (h.stable_cellKer hI g).mem
-    apply le_antisymm (sup_le hk.2 (cellAtom_le_hi ..))
-    apply h.le_of_cellAtom h.stable_hi (hk.1.trans le_sup_left) hI
-    intro z
-    obtain rfl | hne := eq_or_ne z g
-    · exact inf_le_right.trans le_sup_right
-    · exact inf_le_right.trans ((cellAtom_le_cellKer _ _ _ _ _ hne).trans le_sup_left)
+  sup g := le_antisymm (sup_le (h.stable_cellKer hI g).mem.2 (kerSet_le_hi ..))
+    ((h.le_split_cell hI h.stable_hi g).trans (sup_le_sup inf_le_right inf_le_right))
 
-theorem kerStable_cell (hu : FamKerStable lo hi s x u) : KerStable lo hi (cellKer lo x I) u := by
-  refine ⟨hu.mem, fun g => ((h.cell hI).pair g).splits hu.mem ?_⟩
-  rw [h.kerAtom_cellKer hI]
-  have hl := le_inf hu.mem.1 (lo_le_cellKer lo x I g)
-  apply h.le_of_cellAtom hu (hl.trans le_sup_left) hI
-  intro z
-  obtain rfl | hne := eq_or_ne z g
-  · exact le_sup_right
-  · exact (inf_le_inf le_rfl (cellAtom_le_cellKer _ _ _ _ _ hne)).trans le_sup_left
+theorem kerStable_cell (hu : FamKerStable lo hi s x u) : KerStable lo hi (cellKer lo x I) u :=
+  ⟨hu.mem, fun g => ((h.cell hI).pair g).splits hu.mem (h.le_split_cell hI hu g)⟩
 
 /-- Cylinder over a single coordinate. -/
 theorem kerSet_eval_singleton (i : I) (a) : kerSet hi (cellKer lo x I) {g | g i = a} = x i a := by
   have hm := (h.part (hI i.property)).mem a
-  refine le_antisymm (h.cells_le hI hm.1 (fun g hg => cellAtom_le_of_ne _ _ _ _ _ hg))
-    (le_kerSet hm.2 (fun g hg => ?_))
+  refine le_antisymm (h.cells_le hI hm.1 ?_) (le_kerSet hm.2 (fun g hg => ?_))
+  · intro g hg w _ hw
+    have hne : a ≠ g i := Ne.symm hg
+    exact (hw i).trans (kerSet_le _ _ hne)
   rw [← show g i = a from hg]
   exact le_cellKer ..
 
