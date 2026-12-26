@@ -47,6 +47,7 @@ awk '
       "Grid.SectionsTheory Grid.VolumeTheory ScoreDetection", steps, " ")
     for (i in steps) couplingInternal[c05 steps[i] ")"]=1
     arg="      (@_root_." j
+    split("RecognitionAPI CutAPI ScoreAPI", liftInputs, " ")
     couplingInternal[arg "MRP.Initial.Plotting)"]=1
     couplingInternal[arg "MRP.Initial.TapeTerms)"]=1
     split("Clearance FrameBridge.Extraction " \
@@ -60,6 +61,7 @@ awk '
   /^public theorem / {
     capacity=($3 ~ /[.]Join[.]HMat[.]RegionTheory$/)
     regions+=capacity
+    lift=($3==j "C02.LiftAPI")
     emission=($3 ~ /[.]Join[.]HW[.]Ent[.]IntegralAPI$/)
     emitters+=emission
     scores=($3 ~ /[.]Join[.]Label[.]Scored[.](Chart|Energy)?API$/)
@@ -112,6 +114,16 @@ awk '
     if (task) { internal[$3]=1; tasks++ }
     combine=($3 ~ /[.]Join[.]Split[.]Theory[.]/)
   }
+  # Only the Gaussian lift lost these inputs. Other proofs, including casting, still use them.
+  $0=="  @_root_." r "C02.Gaussian.Focus.api" {
+    if (!lift || ++liftProofs!=1) exit 1
+    focus=NR
+  }
+  lift && focus && NR-focus>=4 && NR-focus<=6 {
+    if ($0!=arg "HW.AR." liftInputs[++liftArgs] ".{(0 + 1)})") exit 1
+    next
+  }
+  END { if (liftProofs!=1 || liftArgs!=3) exit 1 }
   abel { next }
   /[.]Join[.]Sheet[.]AbelTheory[)]$/ { abelargs++; next }
   /[.]Join[.]Sheet[.]AbelUpToTheory[)]$/ { isoargs++; next }

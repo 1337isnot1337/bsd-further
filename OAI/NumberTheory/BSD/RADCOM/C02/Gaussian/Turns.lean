@@ -283,8 +283,7 @@ lemma landed (h : StepRelays u.step) :
 
 end
 
-variable [RescaleAPI.{1}] [ResetAPI]
-  [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
 
 lemma land {ok final : Stage ν → Prop} (hk : Stable ok)
     (hf : Finishable ok final) (ht : ok T) (htrim : T.Trimmed) (b : Full s T) :
