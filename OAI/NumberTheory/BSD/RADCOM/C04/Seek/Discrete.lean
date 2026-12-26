@@ -3,9 +3,8 @@ module
 public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
-import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Moments
-import Mathlib.Order.Interval.Set.Union
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Expect
 
 /-! # Right-endpoint simplex moments -/
 
@@ -13,80 +12,88 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Find
 
 open scoped BigOperators
-open Set MeasureTheory
 
 variable {k : ℕ}
 
-private def bin (j : Fin k) : Set ℝ := Ioc (j.val / (k : ℝ)) ((j.val + 1) / (k : ℝ))
+/-- Consecutive differences of the (r + 1)st powers telescope. The only term missing
+from the right endpoint sum is the value at zero, which contributes at most 1 / k. -/
+private lemma right_sum_lower (hk : 0 < k) (r : ℕ) {a : ℝ} (ha : a ≤ 1) :
+    max a 0 ^ (r + 1) / (r + 1) ≤
+      (𝔼 j : Fin k, max (a - (j.val + 1 : ℝ) / k) 0 ^ r) + 1 / k := by
+  let f (i : ℕ) := max (a - i / (k : ℝ)) 0
+  have step (i : ℕ) :
+      f i ^ (r + 1) - f (i + 1) ^ (r + 1) ≤ 1 / k * (r + 1 : ℝ) * f i ^ r := by
+    have nonneg (j : ℕ) : 0 ≤ f j := le_max_right ..
+    have mono : f (i + 1) ≤ f i := by
+      unfold f
+      gcongr
+      exact Nat.le_succ i
+    refine (le_abs_self _).trans ((abs_pow_sub_pow_le ..).trans ?_)
+    rw [Nat.add_sub_cancel, Nat.cast_succ, abs_of_nonneg (nonneg i),
+      abs_of_nonneg (nonneg (i + 1)), max_eq_left mono]
+    gcongr
+    refine (abs_max_sub_max_le_abs ..).trans ?_
+    rw [sub_sub_sub_cancel_left, Nat.cast_succ, add_div, add_sub_cancel_left,
+      abs_of_nonneg (by positivity)]
+  have last : f (k + 1) = 0 := by
+    apply max_eq_right
+    exact sub_nonpos.mpr (ha.trans ((one_le_div (by positivity)).mpr (by simp)))
+  have h := Finset.sum_le_sum (s := Finset.range (k + 1)) fun i _ => step i
+  rw [Finset.sum_range_sub' (fun i => f i ^ (r + 1)), last, zero_pow (Nat.succ_ne_zero r), sub_zero,
+    ← Finset.mul_sum, Finset.sum_range_succ'] at h
+  simp only [f, Nat.cast_succ, Nat.cast_zero, zero_div, sub_zero] at h
+  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin, ← add_div,
+    Fin.sum_univ_eq_sum_range (fun i : ℕ => max (a - (i + 1 : ℝ) / k) 0 ^ r),
+    div_le_iff₀ (by positivity)]
+  refine h.trans ?_
+  rw [mul_right_comm, one_div, ← div_eq_inv_mul]
+  gcongr
+  exact pow_le_one₀ (le_max_right ..) (max_le ha zero_le_one)
 
-private lemma bin_mass (j : Fin k) :
-    (Cube.law (bin j)).toReal = (k : ℝ)⁻¹ := by
-  have hk : (0 : ℝ) < k := by exact_mod_cast j.pos
-  have hs : bin j ⊆ Ioc 0 1 :=
-    Ioc_subset_Ioc (by positivity) ((div_le_one hk).mpr (by exact_mod_cast j.isLt))
-  rw [Cube.law, Measure.restrict_apply (show MeasurableSet (bin j) from measurableSet_Ioc),
-    inter_eq_self_of_subset_left hs, bin, Real.volume_Ioc, add_div, add_sub_cancel_left,
-    one_div, ENNReal.toReal_ofReal (by positivity)]
+/-- Averaging a tuple amounts to averaging the first entry and the tail independently. -/
+private lemma expect_cons (n : ℕ) (f : (Fin (n + 1) → Fin k) → ℝ) :
+    (𝔼 j, f j) = 𝔼 j : Fin n → Fin k, 𝔼 a : Fin k, f (Fin.cons a j) := by
+  have h := Fintype.expect_equiv (Fin.consEquiv (n := n) (fun _ => Fin k))
+    (fun p => f (Fin.cons p.1 p.2)) f (fun _ => rfl)
+  rw [← Finset.univ_product_univ, Finset.expect_product, Finset.expect_comm] at h
+  exact h.symm
 
-private lemma bin_cover (hk : 0 < k) {t : ℝ} (ht : t ∈ Ioc 0 1) :
-    ∃ j : Fin k, t ∈ bin j := by
-  have hk' : (k : ℝ) ≠ 0 := by positivity
-  obtain ⟨i, hi, ht'⟩ := mem_iUnion₂.mp
-    (Ioc_subset_biUnion_Ioc k (fun n => n / (k : ℝ)) (show t ∈ _ from by simpa [hk'] using ht))
-  exact ⟨⟨i, Finset.mem_range.mp hi⟩, by simpa [bin] using ht'⟩
-
-private lemma pow_bound (a b C : ℝ) (r : ℕ)
-    (ha : a ≤ 1) (hb : b ≤ 1) (h : |a - b| ≤ C) :
-    max a 0 ^ r - max b 0 ^ r ≤ C * r := by
-  refine (le_abs_self _).trans ((abs_pow_sub_pow_le ..).trans ?_)
-  refine (mul_le_of_le_one_right (by positivity)
-    (pow_le_one₀ (by positivity) ?_)).trans (mul_le_mul_of_nonneg_right
-      ((abs_max_sub_max_le_abs ..).trans h) (by positivity))
-  rw [abs_of_nonneg (le_max_right _ 0), abs_of_nonneg (le_max_right _ 0)]
-  exact max_le (max_le ha zero_le_one) (max_le hb zero_le_one)
+/-- Averaging out a coordinate raises the exponent by one. Each step adds at most
+1 / k to the error, independently of the exponent. -/
+private lemma grid_lower (hk : 0 < k) (n r : ℕ) :
+    (r.factorial : ℝ) / (n + r).factorial ≤
+      (𝔼 j : Fin n → Fin k, max (1 - ∑ i, ((j i).val + 1 : ℝ) / k) 0 ^ r) + n / k := by
+  let : NeZero k := ⟨hk.ne'⟩
+  induction n generalizing r with
+  | zero => simp [Nat.factorial_ne_zero]
+  | succ n ih =>
+    -- Divide the bound for the tail by r + 1 to cancel the extra factorial factor.
+    have h := div_le_div_of_nonneg_right (ih (r + 1)) (by positivity : 0 ≤ (r : ℝ) + 1)
+    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, mul_div_assoc,
+      mul_div_cancel_left₀ _ (by positivity), add_div, Finset.expect_div] at h
+    rw [Nat.succ_add, Nat.cast_succ, add_div,
+      add_comm (_ / (k : ℝ)) (1 / k), ← add_assoc _ (1 / (k : ℝ)), expect_cons]
+    refine h.trans ?_
+    refine add_le_add ?_ (div_le_self (by positivity) (by simp))
+    -- Now apply the one-dimensional estimate for each fixed tail.
+    rw [← Fintype.expect_const (ι := Fin n → Fin k) (1 / (k : ℝ)),
+      ← Finset.expect_add_distrib]
+    refine Finset.expect_le_expect fun j _ => ?_
+    simp_rw [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      add_comm (((_ : Fin k).val + 1 : ℝ) / k), ← sub_sub]
+    exact right_sum_lower hk r (sub_le_self _ (Finset.sum_nonneg fun _ _ => by positivity))
 
 public theorem discrete_lower
     (ι : Type*) [Fintype ι] [DecidableEq ι] (r k : ℕ) (hr : 0 < r) (hk : 0 < k)
     : (r.factorial : ℝ) / (Fintype.card ι + r).factorial - r * Fintype.card ι / k
       ≤ 𝔼 j : ι → Fin k, max (1 - ∑ i, ((j i).val + 1 : ℝ) / k) 0 ^ r := by
-  let c : ι → ℝ := fun _ => 1
-  let f (j : ι → Fin k) := max (1 - ∑ i, ((j i).val + 1 : ℝ) / k) 0 ^ r
-  let cell (j : ι → Fin k) := univ.pi (fun i => bin (j i))
-  have meas (j) : MeasurableSet (cell j) := .univ_pi fun _ => measurableSet_Ioc
-  have mass (j) : (Cube.cube ι).real (cell j) = (Fintype.card (ι → Fin k) : ℝ)⁻¹ := by
-    simp [Measure.real, Cube.cube, cell, Measure.pi_pi, ENNReal.toReal_prod, bin_mass]
-  let g j := (cell j).indicator (fun _ => f j)
-  have ig j : Integrable (g j) (Cube.cube ι) := (integrable_const _).indicator (meas j)
-  have eg j : ∫ x, g j x ∂Cube.cube ι = f j / Fintype.card (ι → Fin k) := by
-    rw [integral_indicator_const _ (meas j), mass, smul_eq_mul, div_eq_inv_mul]
-  have bd
-      : (∫ x, Cube.score Finset.univ c 0 x ^ r - r * Fintype.card ι / k ∂Cube.cube ι)
-        ≤ ∫ x, ∑ j, g j x ∂Cube.cube ι := by
-    refine integral_mono_ae (Cube.integrable_pow.sub (integrable_const _))
-      (integrable_finsetSum _ fun j _ => ig j) ?_
-    filter_upwards [Cube.ae_cube ι] with x hx
-    choose j hj using fun i => bin_cover hk (hx i)
-    have ge (l) : 0 ≤ g l x := indicator_nonneg (fun _ _ => pow_nonneg (le_max_right ..) _) _
-    refine le_trans ?_
-      (Finset.single_le_sum (f := fun l => g l x) (fun l _ => ge l) (Finset.mem_univ j))
-    have hj' : x ∈ cell j := fun i _ => hj i
-    simp only [g, f, indicator_of_mem hj', Cube.score, c, sub_zero, one_mul]
-    rw [sub_le_comm, mul_div_assoc, mul_comm]
-    apply pow_bound
-    · exact sub_le_self _ (Finset.sum_nonneg fun i _ => (hx i).1.le)
-    · exact sub_le_self _ (Finset.sum_nonneg fun _ _ => by positivity)
-    · rw [sub_sub_sub_cancel_left, ← Finset.sum_sub_distrib]
-      refine (Finset.abs_sum_le_sum_abs ..).trans ?_
-      have : (Fintype.card ι : ℝ) / k = ∑ _ : ι, (1 : ℝ) / k := by simp [div_eq_mul_inv]
-      rw [this]
-      refine Finset.sum_le_sum fun i _ => ?_
-      rw [abs_of_nonneg (sub_nonneg.mpr (hj i).2), sub_le_comm, add_div, add_sub_cancel_right]
-      exact (hj i).1.le
-  rw [integral_sub Cube.integrable_pow (integrable_const _), integral_const, ← Cube.moment,
-      Cube.moment_exact hr (fun _ _ => le_refl 1), integral_finsetSum _ fun j _ => ig j]
-    at bd
-  rw [Finset.expect_eq_sum_div_card]
-  simp_rw [eg, ← Finset.sum_div] at bd
-  simpa [c] using bd
+  rw [sub_le_iff_le_add]
+  refine (grid_lower hk (Fintype.card ι) r).trans (add_le_add ?_ ?_)
+  · let e := (Fintype.equivFin ι).symm
+    refine (Fintype.expect_equiv (e.arrowCongr (Equiv.refl (Fin k))) _ _ fun j => ?_).le
+    congr 3
+    exact (e.symm.sum_comp (fun i => ((j i).val + 1 : ℝ) / k)).symm
+  · gcongr
+    exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast hr)
 
 end OAI.NumberTheory.BSD.RADCOM.Find
