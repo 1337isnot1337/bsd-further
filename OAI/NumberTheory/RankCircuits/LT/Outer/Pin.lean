@@ -165,7 +165,7 @@ end GPin
 open GPin Analytic
 
 theorem Satellite.tepee
-    [Chebot] [Germs] [Sparks] [Width]
+    [Chebot] [Sparks]
     (satellite : Satellite)
     : Tepee := by
   intro o

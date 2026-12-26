@@ -59,8 +59,6 @@ lemma Bottom.diag (b : Bottom N k w x B) (σ : Gal(ℂ/ℚ)) :
     rw [← furl_mul,map_inv,inv_mul_cancel,furl_one] at s
     simpa [far_diag] using b.minimal s (cy.diag σ⁻¹)
 
-variable [Germs]
-
 lemma Bottom.unique (hN : 3 ≤ N) (b : Bottom N k w x B) (d : Bottom N k w y B) :
     x = y := by
   have : NeZero N := ⟨by omega⟩
@@ -83,7 +81,7 @@ lemma Bottom.based (hN : 3 ≤ N) (b : Bottom N k w x B) :
   rintro _ ⟨σ,rfl⟩
   exact ⟨_,⟨_,b.diag σ⟩,diagAct_coeff ..⟩
 
-omit [Weighted] [Germs] in
+omit [Weighted] in
 lemma cxCV_eval {c : ℂ} (hc : IsAlgebraic ℚ c) :
     ∀ᶠ a in comap cxCV (𝓝 1), a.base c = c := by
   obtain ⟨z,rfl⟩ := descends QB (hc.tower_top QB)
@@ -126,7 +124,7 @@ lemma furl_eq (a : CX) (w : V p) : furl a w = cxCV a • w := by
 
 end FieldChart
 
-theorem globe [Weighted] [Germs] : Globe where
+theorem globe [Weighted] : Globe where
   toReturnLaw := returnLaw
   respects := companionV_respects
   smooth w := by

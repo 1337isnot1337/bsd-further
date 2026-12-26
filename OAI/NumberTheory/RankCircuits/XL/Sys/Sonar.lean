@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Current
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Clapper
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Mist
-public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Width
 public import OAI.NumberTheory.RankCircuits.XL.Auto.CofreeAPI
 import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 
@@ -29,8 +29,6 @@ namespace Bay
 variable (b : Bay p)
 
 section
-variable [Width]
-
 lemma floats (x : b.H) : Floats p x := SymH.torsion x
 
 lemma light (S : Submodule ℤ_[p] b.H) (g : L.Good) (h : S ≤ b.pier L) :
@@ -109,8 +107,6 @@ lemma es {q} (h : q ≠ p) {x : b.H} (hx : Sph q x) :
 lemma es_conj {q} (h : q ≠ p) (s : GQ) {x : b.H} (hx : Sph q x) :
     b.tr (conjFr q s) x = Hec q x := by
   rw [← smul_inv_smul s x, conjFr, tr_conj_smul, b.es h (hx.smul _), Hec_smul (r := s)]
-
-variable [Width]
 
 /-- Finite tests replace a pulse by an arbitrarily late Hecke operator,
 even carrying an extra neighborhood test and matching a Frobenius pulse. -/

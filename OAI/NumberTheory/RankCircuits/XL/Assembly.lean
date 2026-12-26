@@ -4,8 +4,6 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Flare
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Helm
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
-public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
-public import OAI.NumberTheory.RankCircuits.XL.Auto.Ihara
 public import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 public import OAI.NumberTheory.RankCircuits.XL.Cross.FanProof
 public import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
@@ -26,9 +24,6 @@ public section
 namespace OAI.NumberTheory.RankCircuits.XL.Assembly
 
 -- Symbol and classical foundations
-scoped instance : Auto.Germs := Auto.germs
-scoped instance : Auto.Ihara := Auto.ihara
-scoped instance : Auto.Width := Auto.width
 scoped instance : Cross.Fan := Cross.fan
 
 -- Geometry

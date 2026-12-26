@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sonar
-public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
 import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
@@ -53,10 +53,10 @@ lemma divide {q} (h : q ≠ p) {x : SymH p t} (hx : Sph q x)
   obtain ⟨y,fy,e⟩ := spill.by_nat hn (f.set hx)
   exact ⟨y,Fixed.sph fy (by simp),e⟩
 
-variable [Germs] [Sparks]
+variable [Sparks]
 
 lemma bridged : SymH.IsBridge p t Loop (bridge t) :=
-  Germs.bridge r.diag (Sparks.law p)
+  (Sparks.law p).bridge r.diag
 
 lemma moves (g) (x : SymH p t) :
     bridge t (move t g x) = g • bridge t x :=
@@ -70,7 +70,7 @@ lemma move_local (x : SymH p t) (g : GQ) :
   exact r.bridged.injective (by
     rw [r.moves,r.moves, ← inv_smul_eq_iff, ← mul_smul]; exact hh)
 
-lemma smooth [Width] (x : SymH p t) (g : GQ) :
+lemma smooth (x : SymH p t) (g : GQ) :
     ∀ᶠ f in 𝓝 g, drum t f x = drum t g x := by
   have hx : Floats p (move t g⁻¹ x) := SymH.torsion _
   filter_upwards [r.move_local x g,
@@ -99,7 +99,7 @@ lemma conj {q} (h : q ≠ p) (s : GQ) {x : SymH p t} (hx : Sph q x) :
   rw [← eq,sound,sound,conj_kill,conjFr]
   simp only [mul_inv_rev, inv_inv, map_mul, End.mul_apply, map_add, map_smul]
 
-variable [Chebot] [Width]
+variable [Chebot]
 
 lemma ringing : Ringing (move t) (chi p) := by
   intro g f

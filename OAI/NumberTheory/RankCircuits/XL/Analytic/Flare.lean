@@ -104,13 +104,13 @@ end Rain
 
 namespace FieldChart
 
-variable [Weighted] [Germs]
+variable [Weighted]
 
 lemma par_hit (hN : 3 ≤ N) (h : Par N f) :
     ∃ w : V p, Loop w f ∧ At N w := by
   have : NeZero N := ⟨by omega⟩
   obtain ⟨F,a,ne,d⟩ := Rain.scored h
-  obtain ⟨k,l⟩ := Germs.par_finite p (NeZero.ne N) h
+  obtain ⟨k, l⟩ := par_finite p (NeZero.ne N) h
   obtain ⟨w,rep,r,loop⟩ := d.growth l hN a ne
   exact ⟨w,loop,k,_,rep,r.horiz⟩
 
@@ -124,7 +124,7 @@ lemma par_surj (hN : N ≠ 0) (h : Par N f) :
 
 end FieldChart
 
-theorem sparks [Weighted] [Germs] : Sparks where
+theorem sparks [Weighted] : Sparks where
   toGlobe := globe
   law p := {
     total := loop_total
