@@ -197,60 +197,48 @@ lemma gaussian_slope {t} (ht : MeasurableSet t) :
       (.of_forall fun _ => mul_nonneg (by positivity) (posPart_nonneg _))
   rw [e, Measure.map_apply m ht, withDensity_apply _ (m ht)]
 
-lemma dR_tail {a : ℝ} (ha : 0 < a) : dR (Ioi a) = ENNReal.ofReal (a⁻¹) := by
-  rw [dR, withDensity_apply _ measurableSet_Ioi]
-  have e : (fun r : ℝ => r ^ (-2 : ℝ)) = (fun r => (r^2)⁻¹) := by
-    funext r
-    rw [show (-2:ℝ) = ((-2:ℤ):ℝ) by norm_num, Real.rpow_intCast, zpow_neg]
-    rfl
-  have int := integrableOn_Ioi_rpow_of_lt (by norm_num : (-2:ℝ) < -1) ha
-  rw [e] at int
-  rw [← ofReal_integral_eq_lintegral_ofReal int (.of_forall fun r => by positivity), ← e,
-    integral_Ioi_rpow_of_lt (by norm_num) ha]
-  norm_num [Real.rpow_neg_one]
-
-lemma homogeneous_eq :
-    homogeneousLaw = ENNReal.ofReal c • dR.restrict (Ioi 0) := by
-  apply eq_of_tail ae_pos_homogeneousLaw
-    (ae_pos_smul (μ := dR.restrict (Ioi 0)) _ (ae_restrict_mem measurableSet_Ioi))
-  · intro s hs
-    rw [homogeneousLaw_tail hs]
-    exact ENNReal.ofReal_lt_top
-  · intro s hs
-    rw [homogeneousLaw_tail hs, Measure.smul_apply, Measure.restrict_apply measurableSet_Ioi,
-      inter_eq_left.mpr (Ioi_subset_Ioi hs.le), dR_tail hs,
-      smul_eq_mul, scaleInv, div_eq_mul_inv, ENNReal.ofReal_mul (by positivity)]
-
-lemma dR_neg {s} (hs : MeasurableSet s) : dR ((-·) ⁻¹' s) = dR s := by
-  have mp : MeasurePreserving Neg.neg (volume : Measure ℝ) volume :=
-    ⟨measurable_neg, Measure.map_neg_eq_self _⟩
-  rw [dR, withDensity_apply _ (measurable_neg hs), withDensity_apply _ hs,
-    ← mp.setLIntegral_comp_preimage hs (by fun_prop)]
-  simp
-
-lemma fiber_positive {r : ℝ} (hr : 0 < r) {s} (hs : MeasurableSet s) :
-    homogeneousLaw {a | r*a ∈ s} =
-      ENNReal.ofReal (c * r) * dR (s ∩ Ioi 0) := by
-  rw [← show (r * ·) ⁻¹' s = {a | r*a ∈ s} from rfl,
-    ← Measure.map_apply (show Measurable (r * ·) by fun_prop) hs, map_homogeneousLaw hr,
-    homogeneous_eq, Measure.smul_apply, Measure.smul_apply,
-    Measure.restrict_apply hs, smul_eq_mul, smul_eq_mul,
-    ENNReal.ofReal_mul (by positivity), mul_assoc, mul_left_comm]
-
+/-- On each nonzero Gaussian ray the axial coordinate is the involution
+`t ↦ c * r / t`. Its Jacobian gives the axial density on the appropriate half-line. -/
 lemma fiber {r : ℝ} (hr : r ≠ 0) {s} (hs : MeasurableSet s) :
     homogeneousLaw {a | a*r ∈ s} =
       ENNReal.ofReal (c * r⁺) * dR (s ∩ Ioi 0) +
       ENNReal.ofReal (c * (-r)⁺) * dR (s ∩ Iio 0) := by
-  rw [show {a | a*r ∈ s} = {a | r*a ∈ s} by simp [mul_comm]]
-  rcases hr.lt_or_gt with h|h
-  · have e := fiber_positive (neg_pos.mpr h) (measurable_neg hs)
-    have m : Neg.neg ⁻¹' s ∩ Ioi 0 = Neg.neg ⁻¹' (s ∩ Iio 0) := by ext; simp
-    rw [m,dR_neg (hs.inter measurableSet_Iio)] at e
-    rw [posPart_eq_zero.mpr h.le, posPart_eq_self.mpr (neg_nonneg.mpr h.le)]
-    simpa using e
-  · rw [fiber_positive h hs, posPart_eq_self.mpr h.le,
+  let f (t : ℝ) := c * r / t
+  have hc : 0 < c := by positivity
+  have hi : Function.Involutive f := fun _ => div_div_cancel₀ (mul_ne_zero hc.ne' hr)
+  have hm : Measurable f := by unfold f; fun_prop
+  let T := s ∩ f ⁻¹' Ioi 0
+  have hT : MeasurableSet T := hs.inter (hm measurableSet_Ioi)
+  have e : homogeneousLaw {a | a*r ∈ s} = volume (f '' T) := by
+    have m : MeasurableSet {a | a*r ∈ s} := hs.preimage (show Measurable (· * r) by fun_prop)
+    rw [homogeneousLaw, Measure.map_apply measurable_scaleInv m,
+      Measure.restrict_apply (m.preimage measurable_scaleInv), hi.image_eq_preimage_symm]
+    congr 1
+    ext t
+    change (scaleInv t * r ∈ s ∧ 0 < t) ↔ (f t ∈ s ∧ 0 < f (f t))
+    rw [hi t]
+    simp only [f, scaleInv, div_mul_eq_mul_div]
+  have hd (t) (ht : t ∈ T) : HasDerivWithinAt f (c * r * (-(t ^ 2)⁻¹)) T t := by
+    have ht' : t ≠ 0 := fun h => (show 0 < f t from ht.2).ne (by simp [f, h])
+    simpa only [f, div_eq_mul_inv] using
+      ((hasDerivAt_inv ht').const_mul (c * r)).hasDerivWithinAt (s := T)
+  have jac := lintegral_image_eq_lintegral_abs_deriv_mul hT hd hi.injective.injOn (fun _ => 1)
+  rw [e]
+  trans ENNReal.ofReal (c * |r|) * dR T
+  · rw [dR, withDensity_apply _ hT, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    simpa only [setLIntegral_one, mul_one, abs_mul, abs_neg, abs_of_pos hc, abs_inv, abs_sq,
+      ENNReal.ofReal_mul (mul_nonneg hc.le (abs_nonneg r))] using jac
+  rcases hr.lt_or_gt with h | h
+  · have hneg : c * r < 0 := mul_neg_of_pos_of_neg hc h
+    have sign : f ⁻¹' Ioi 0 = Iio 0 := by
+      ext t
+      change 0 < c * r / t ↔ t < 0
+      simp only [div_pos_iff, hneg, hneg.not_gt, false_and, true_and, false_or]
+    simp [T, sign, abs_of_neg h, posPart_eq_zero.mpr h.le,
+      posPart_eq_self.mpr (neg_nonneg.mpr h.le)]
+  · have sign : f ⁻¹' Ioi 0 = Ioi 0 := Set.ext fun _ => div_pos_iff_of_pos_left (mul_pos hc h)
+    simp [T, sign, abs_of_pos h, posPart_eq_self.mpr h.le,
       posPart_eq_zero.mpr (neg_nonpos.mpr h.le)]
-    simp
 
 lemma ratio_smul (x y) {a : ℝ} (ha : 0 < a) (q) :
     ratio x y (a • q) = ratio x y q := by
@@ -273,43 +261,34 @@ lemma rectangle {s t} (hs : MeasurableSet s) (ht : MeasurableSet t) :
   trans ∫⁻ q, U.indicator f q ∂γ
   · refine lintegral_congr_ae ?_
     filter_upwards [Gaussian.projection_ae mx] with q hq
-    have e (a : ℝ) (ha : 0 < a) : a • q ≠ (0 : Base) := by
-      intro eq
-      have k := congrArg (fun z => ⟪x,z⟫) eq
-      rw [real_inner_smul_right, inner_zero_right] at k
-      exact mul_ne_zero ha.ne' hq k
+    have ne : q ≠ 0 := fun h => hq (by simp [h])
     trans homogeneousLaw {a | a * ⟪x,q⟫ ∈ s ∧ ratio x y q ∈ t}
     · apply measure_congr
       filter_upwards [ae_pos_homogeneousLaw] with a ha
       change (((⟪x,a • q⟫ ∈ s ∧ ratio x y (a • q) ∈ t) ∧ a • q ≠ 0) =
         (a * ⟪x,q⟫ ∈ s ∧ ratio x y q ∈ t))
-      rw [real_inner_smul_right, ratio_smul x y ha, and_iff_left (e _ ha)]
+      rw [real_inner_smul_right, ratio_smul x y ha, and_iff_left (smul_ne_zero ha.ne' ne)]
     by_cases h : q ∈ U
     · rw [indicator_of_mem h]
       change ratio x y q ∈ t at h
-      simp only [h,and_true]
-      rw [fiber hq hs]
-      simp only [f,score, inner_neg_left]
+      simp only [h, and_true, fiber hq hs, f, score, inner_neg_left]
     · rw [indicator_of_notMem h]
       change ratio x y q ∉ t at h
       simp only [h, and_false, ofPred_false, measure_empty]
   have g : (∫⁻ q in U, score x q ∂γ) = slope t :=
     gaussian_slope hx hy hxy ht
   have g' : (∫⁻ q in U, score (-x) q ∂γ) = slope t := by
-    have e : ratio x y = ratio (-x) y := by
-      funext
+    have e : ratio (-x) y = ratio x y := by
+      funext q
       simp only [ratio, inner_neg_left, abs_neg]
-    rw [show U = ratio (-x) y ⁻¹' t from e ▸ rfl]
-    exact gaussian_slope (by rw [norm_neg, hx]) hy (by rw [inner_neg_left, hxy, neg_zero]) ht
+    simpa only [e] using
+      gaussian_slope (x := -x) (by rw [norm_neg, hx]) hy (by rw [inner_neg_left, hxy, neg_zero]) ht
   have mU : MeasurableSet U := ratio_meas x y ht
   have ms (z) : Measurable (score z) := by
     exact (measurable_const.mul ((show Measurable (fun q => ⟪z,q⟫) by fun_prop).posPart)).ennreal_ofReal
   have half : dR (s ∩ Iio 0) = dR (s \ Ioi 0) := by
-    have ne : ∀ᵐ r ∂dR, r ≠ 0 := by simp [ae_iff]
-    apply measure_congr
-    filter_upwards [ne] with r h
-    change (r ∈ s ∧ r < 0) = (r ∈ s ∧ ¬ 0 < r)
-    rw [not_lt, le_iff_lt_or_eq, or_iff_left h]
+    rw [Set.sdiff_eq, compl_Ioi]
+    exact measure_congr (.inter .rfl Iio_ae_eq_Iic)
   rw [lintegral_indicator mU]
   unfold f
   rw [lintegral_add_left ((ms x).mul_const _), lintegral_mul_const _ (ms _),
