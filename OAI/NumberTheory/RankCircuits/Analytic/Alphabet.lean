@@ -24,58 +24,38 @@ lemma Balanced.card {f : A → B} (hf : Balanced f) (a b : B) :
   rw [he, ← eq_sub_iff_add_eq]
   simp
 
-/-- Copy points above a fixed residue to fill all residues. -/
-lemma copies [Fintype B] (ρ : G →+ B) (rep : B → G) (hr : ∀ b, ρ (rep b) = b)
-    (s : Finset G) (a : B) (hs : ∀ x ∈ s, ρ x = a) :
-    ∃ t : Finset G, t.card = s.card * Fintype.card B ∧
-      Balanced (fun x : t ↦ ρ x) ∧
-      ∀ y ∈ t, ∃ x ∈ s, ∃ b, y = x + rep b := by
-  let f (p : s × B) := (p.1 : G) + rep p.2
-  have hf (p) : ρ (f p) = a + p.2 := by unfold f; rw [map_add, hs p.1 p.1.property, hr]
-  have hi : Function.Injective f := by
-    intro p q h
-    have : p.2 = q.2 := add_left_cancel ((hf p).symm.trans (h.symm ▸ hf q))
-    unfold f at h
-    rw [this] at h
-    exact Prod.ext (Subtype.ext (add_right_cancel h)) this
-  let t := (Set.finite_range f).toFinset
-  have hm {y} : y ∈ t ↔ ∃ p, f p = y := Set.Finite.mem_toFinset _
-  let e : s × B ≃ t := Equiv.ofBijective
-    (fun p ↦ ⟨f p, hm.mpr ⟨p,rfl⟩⟩)
-    ⟨fun _ _ h ↦ hi (congrArg Subtype.val h), fun y ↦
-      (hm.mp y.property).imp fun _ h ↦ Subtype.ext h⟩
-  refine ⟨t, by simpa using (Fintype.card_congr e).symm, ?_, ?_⟩
-  · intro b
-    let k := Equiv.prodCongr (Equiv.refl (↥s)) (Equiv.addRight b)
-    refine ⟨(e.symm.trans k).trans e, ?_⟩
-    intro y
-    obtain ⟨p,rfl⟩ := e.surjective y
-    simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
-    change ρ (f (k p)) = ρ (f p) + b
-    rw [hf, hf, add_assoc]
-    rfl
-  · intro y hy
-    obtain ⟨p, rfl⟩ := hm.mp hy
-    exact ⟨p.1, p.1.property, p.2, rfl⟩
-
+/-- Close a finite set under changes of residue, keeping the part in the kernel fixed. -/
 lemma balance [Fintype B] (ρ : G →+ B) (rep : B → G) (hr : ∀ b, ρ (rep b) = b)
     (s : Finset G) :
-    ∃ t : Finset G, s.card ≤ t.card ∧
-      Balanced (fun x : t ↦ ρ x) ∧
-      ∀ y ∈ t, ∃ x ∈ s, ∃ b, y = x + rep b := by
+    ∃ t : Finset G, s ⊆ t ∧ Balanced (fun x : t ↦ ρ x) ∧
+      ∀ y ∈ t, ∃ x ∈ s, ∃ b, y = x + (rep b - rep (ρ x)) := by
   classical
-  let S a := s.filter (ρ · = a)
-  obtain ⟨a, _, ha⟩ := Finset.exists_max_image Finset.univ (fun a ↦ (S a).card)
-    Finset.univ_nonempty
-  obtain ⟨t, hc, hb, ht⟩ := copies ρ rep hr (S a) a (fun _ hx ↦ (Finset.mem_filter.mp hx).2)
-  refine ⟨t, ?_, hb, fun y hy ↦ ?_⟩
-  · calc
-      _ = ∑ b : B, (S b).card :=
-        Finset.card_eq_sum_card_fiberwise (fun _ _ ↦ Finset.mem_univ _)
-      _ ≤ ∑ _ : B, (S a).card := Finset.sum_le_sum ha
-      _ = _ := by simp [hc, mul_comm]
-  · obtain ⟨x, hx, h⟩ := ht y hy
-    exact ⟨x, (Finset.mem_filter.mp hx).1, h⟩
+  let shift (b : B) (x : G) := x - rep (ρ x) + rep (ρ x + b)
+  have read (b x) : ρ (shift b x) = ρ x + b := by
+    simp [shift, hr]
+  have zero (x) : shift 0 x = x := by
+    simp [shift]
+  have comp (a b x) : shift b (shift a x) = shift (a + b) x := by
+    simp [shift, hr, add_assoc]
+  let t := s.biUnion fun x ↦ Finset.univ.image fun b ↦ shift b x
+  have mem (y) : y ∈ t ↔ ∃ x ∈ s, ∃ b, shift b x = y := by
+    simp [t]
+  have sub : s ⊆ t := fun x hx ↦ (mem x).mpr ⟨x, hx, 0, zero x⟩
+  refine ⟨t, sub, ?_, ?_⟩
+  · let act (b : B) (y : t) : t := ⟨shift b y, by
+      obtain ⟨x, hx, a, ha⟩ := (mem y).mp y.property
+      exact (mem _).mpr ⟨x, hx, a + b, by rw [← comp, ha]⟩⟩
+    have undo (b) (y : t) : act (-b) (act b y) = y :=
+      Subtype.ext ((comp b (-b) y).trans (by rw [add_neg_cancel, zero]))
+    intro b
+    have redo (y : t) : act b (act (-b) y) = y := by
+      simpa only [neg_neg] using undo (-b) y
+    exact ⟨⟨act b, act (-b), undo b, redo⟩, fun x ↦ read b x⟩
+  · intro y hy
+    obtain ⟨x, hx, b, rfl⟩ := (mem y).mp hy
+    refine ⟨x, hx, ρ x + b, ?_⟩
+    unfold shift
+    rw [sub_add_eq_add_sub, add_sub_assoc]
 
 end Balance
 
@@ -197,11 +177,13 @@ lemma reads_digits (ρ : 𝓞 K →+* ZMod q) (b : L → ZMod q) :
   simp [reads, digits]
 
 omit [NumberField K] [Fintype L] in
-lemma digits_bound (b : L → ZMod q) (σ : Arch K) (i : L) :
-    |har σ (digits b i)| ≤ q := by
-  have h (n : ℕ) : |har σ n| = n := by simp [har_def, hart_def]
-  rw [digits, h]
-  exact_mod_cast (b i).val_lt.le
+lemma digits_diff_bound (b c : L → ZMod q) (σ : Arch K) (i : L) :
+    |har σ (digits b i) - har σ (digits c i)| ≤ q := by
+  have h (n : ℕ) : har σ n = n := by
+    simp [har_def, hart_def]
+  rw [digits, digits, h, h]
+  exact abs_sub_le_of_nonneg_of_le (Nat.cast_nonneg _) (Nat.cast_le.mpr (b i).val_lt.le)
+    (Nat.cast_nonneg _) (Nat.cast_le.mpr (c i).val_lt.le)
 
 private lemma pay {w g r : ℝ} (hg : 0 ≤ g)
     (hr : 2*r ≤ exp (w-g)) :
@@ -221,18 +203,19 @@ theorem exists_alphabet
     : ∃ s : Finset (L → 𝓞 K), Alphabet w g s ∧ Balanced (fun x : s ↦ reads ρ x.val) := by
   classical
   obtain ⟨s, hn, hs, hc⟩ := raw (fun σ ↦ w - exp (- g σ)) g hg hd
-  obtain ⟨t, ht, hb, ha⟩ := balance (reads ρ) digits (reads_digits ρ) s
+  obtain ⟨t, sub, hb, ha⟩ := balance (reads ρ) digits (reads_digits ρ) s
+  have ht := Finset.card_le_card sub
   have hcut (x) (hx : x ∈ t) (σ) : Cut (fun i ↦ har σ (x i)) (exp w) (g σ) := by
     obtain ⟨y, hy, b, rfl⟩ := ha x hx
     have h0 : 0 ≤ g σ := by linarith [hg σ]
     refine (hc y hy σ).close h0 (Nat.cast_nonneg q) (fun i ↦ ?_) ?_
-    · simpa using digits_bound b σ i
+    · simpa using digits_diff_bound b (reads ρ y) σ i
     · rw [add_assoc]
       exact pay h0 (hw σ)
   refine ⟨
     t,
     ⟨
-      Finset.card_pos.mp (hn.card_pos.trans_le ht),
+      hn.mono sub,
       ?_,
       fun hx σ ↦ (hcut _ hx σ).1,
       fun hx σ i ↦ by rw [exp_add]; exact (hcut _ hx σ).2 i
