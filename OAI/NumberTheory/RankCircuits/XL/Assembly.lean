@@ -12,12 +12,8 @@ public import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
 public import OAI.NumberTheory.RankCircuits.XL.GK.Exposure
 public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
-public import OAI.NumberTheory.RankCircuits.XL.Gal.Woven
 public import OAI.NumberTheory.RankCircuits.XL.Iw.BeamProof
-public import OAI.NumberTheory.RankCircuits.XL.Iw.GearProof
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Chart
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Library
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Proof
 public import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 public import OAI.NumberTheory.RankCircuits.XL.Reef.LedgeProof
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Swoop
@@ -34,8 +30,6 @@ scoped instance : Auto.Germs := Auto.germs
 scoped instance : Auto.Ihara := Auto.ihara
 scoped instance : Auto.Width := Auto.width
 scoped instance : Cross.Fan := Cross.fan
-scoped instance : Analytic.Lantern := Quasi.lantern
-scoped instance : Quasi.Criterion := Quasi.criterion
 
 -- Geometry
 scoped instance : OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted := Quasi.weighted
@@ -57,9 +51,5 @@ scoped instance : Sys.TyphoonLaw := DL.typhoonLaw
 scoped instance : Sys.Euler := DL.euler
 scoped instance : Reef.Geometry := Reef.geometry
 scoped instance : Reef.Ledge := Reef.ledge
-
--- Patching
-scoped instance : Iw.Gear := Iw.gear
-scoped instance : Gal.Loom := Gal.loom
 
 end OAI.NumberTheory.RankCircuits.XL.Assembly

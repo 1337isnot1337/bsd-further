@@ -132,9 +132,10 @@ end Flow
 
 open Flow
 
-public theorem criterion : Criterion := by
-  constructor
-  intro _ _ _ _ hv hp h ha
+/-- Modularity criterion. -/
+public theorem modular_of_approx {p : Nat.Primes} {v : AbsoluteValue ℂ ℝ} {B : ℕ} {a : ℕ → ℤ}
+    (hv : IsNonarchimedean v) (hp : v p.val = (p.val : ℝ)⁻¹) (h : RoughHecke B a)
+    (ha : Approx p v a) : ∃ N : ℕ, 0 < N ∧ intSeries a ∈ hol N 2 := by
   obtain ⟨f, hf, m, o⟩ := finite_orbit hv hp h ha
   obtain ⟨n, F⟩ := family o m (hf.holomorphic one_pos)
   exact ⟨

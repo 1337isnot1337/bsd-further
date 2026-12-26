@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Frond
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Lantern
+public import OAI.NumberTheory.RankCircuits.XL.Quasi.Library
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Sew
 
@@ -101,13 +101,13 @@ private lemma label_coeff (n k : ℕ) (a : ℂ)
       exact label _
     · simp
 
-private lemma dolls [Analytic.Lantern] [NeZero m] [NeZero L]
+private lemma dolls [NeZero m] [NeZero L]
     (hm : trio.val ∣ m) (md : m ∣ L) (td : (trio.val ^ r)^2 ∣ L)
     (f : ModularForm (Gamma1 m) 1) (hf : Doffs f m)
     (int : ∀ n, ‖heard trio f n‖ ≤ 1) :
     ∃ F : ModularForm (Gamma0 L) 2,
       ∀ n, ‖heard trio F n - ι (uh n) * heard trio f n‖ ≤ rad ^ r := by
-  obtain ⟨g,hg,labelled⟩ := Analytic.Lantern.seed (trio.val ^ r)
+  obtain ⟨g,hg,labelled⟩ := Quasi.exists_seed_forms (trio.val ^ r)
   obtain ⟨F,hF⟩ := Sew.sew md td f (fun j ↦ g (lift j)) (dolly hm md
     ((dvd_pow_self _ (by decide)).trans td) hf _ hg)
   refine ⟨F,fun n ↦ ?_⟩
@@ -175,7 +175,6 @@ end Raise
 
 /-- Weight raising only changes the power of three in the level. -/
 theorem raiseWeight
-    [Analytic.Lantern]
     {m : ℕ} (hn : 0 < m) (hm : 3 ∣ m) (f : ModularForm (Gamma1 m) 1) (hf : Doffs f m)
     {t t' : Nat.Primes → ℤ_[trio]} (coeff : GoodDoff (fun n ↦ (qExpansion 1 f).coeff n) t)
     (twist : ∀ᶠ q : Nat.Primes in cofinite, t' q = uh q * t q)

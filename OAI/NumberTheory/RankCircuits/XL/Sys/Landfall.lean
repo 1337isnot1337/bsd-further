@@ -146,7 +146,7 @@ lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 
   · apply SymH.val_injective
     rw [SymH.val_Hec, map_smul, hy, ← SymH.val_Hec, e q h, map_smul]
 
-theorem signal_of_launch [Current] [Ihara] [TyphoonLaw] [Gal.Loom] [Iw.Gear]
+theorem signal_of_launch [Current] [Ihara] [TyphoonLaw]
     {seed goal : GRep p} {N : ℕ} (h : Launch seed goal N) (bud : Classic.Bud p N seed.trFr) :
     Classic.Signal p goal.trFr := by
   obtain ⟨b, rfl, ⟨v⟩⟩ := h.voyage

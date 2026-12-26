@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Script
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Tiny
-public import OAI.NumberTheory.RankCircuits.XL.Iw.Gear
+public import OAI.NumberTheory.RankCircuits.XL.Iw.GearProof
 
 /-!
 Uniform bounds by diamond descent.
@@ -71,13 +71,13 @@ structure Primer (c F G : ℕ) : Prop where
 
 variable {S R U : Finset Primes} {V : Finset Primes → Submodule ℤ_[p] H}
 
-theorem Spring.primer [Gear] (s : Spring a S R wheel tr V) (h : U ⊆ R)
+theorem Spring.primer (s : Spring a S R wheel tr V) (h : U ⊆ R)
     : ∃ b c F G, Primer a wheel tr (V U) b c F G := by
   have m := s.base h
   have hD : Holds (⇑wheel) (V U ⊓ gray a tr) := fun k _ hx =>
     ⟨m.holds_wheel k hx.1, map_gray hx.2 (s.wheel_tr _)⟩
   obtain ⟨b, c, hb⟩ :=
-    Gear.roll a.three_le s.spin (holds_pieces hD) (fun _ hx => (mem_gray.mp hx.2).2) (by
+    exists_roller a.three_le s.spin (holds_pieces hD) (fun _ hx => (mem_gray.mp hx.2).2) (by
       obtain ⟨C, hC⟩ := m.gk
       refine ⟨C, fun n t ht => hC n t (fun x hx => ?_)⟩
       obtain ⟨⟨h1, h2⟩, h3⟩ := ht x hx

@@ -130,9 +130,9 @@ def Bed.Gate (lo : Bed b) (R : Finset Primes) (Y : Packet a) : Prop :=
 variable {Z Y : Packet a}
 
 /-- Furnish the common (bottom) bed. -/
-theorem Zone.gate [Loom] (z : Zone a S R) (goal : Endpt R Y L) (solid : Y.Solid)
+theorem Zone.gate (z : Zone a S R) (goal : Endpt R Y L) (solid : Y.Solid)
     : ∃ b : Gauges a S, ∃ lo : Bed b, lo.Gate R Y := by
-  choose b hp ha using fun q : S => Loom.gauges z.prime (a.bar.here q.val)
+  choose b hp ha using fun q : S => exists_gauge z.prime (a.bar.here q.val)
   have (q : S) : ∃ l : Cot (b q), l.Gate R (Y.here q.val) := by
     have hy := solid.here q.val
     by_cases hqp : q.val = p
@@ -173,7 +173,7 @@ theorem Bed.Gate.cube
   exact ⟨C, fun q => (hz q).1, (C.mix U none).mark_ne.mpr (fun q => (hz q).2)⟩
 
 /-- The finite patching claim, with Euler-trace precision and depth controlled. -/
-theorem sun_of_spring [Loom] [Gear]
+theorem sun_of_spring
     {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
     {a : Anchor p} {S R : Finset Primes} (zone : Zone a S R)
     {wheel : Kq p →* End ℤ_[p] H} {tr : GQ → End ℤ_[p] H} {V : Finset Primes → Submodule ℤ_[p] H}

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Quasi.Basic
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Lantern
+public import OAI.NumberTheory.RankCircuits.XL.Quasi.Library
 import OAI.NumberTheory.RankCircuits.XL.Quasi.Serre
 
 /-!
@@ -16,11 +16,11 @@ namespace OAI.NumberTheory.RankCircuits.XL.Quasi
 
 open UpperHalfPlane CongruenceSubgroup PowerSeries Analytic
 
-variable [Lantern] {N : ℕ} [NeZero N] {r s : ZMod N}
+variable {N : ℕ} [NeZero N] {r s : ZMod N}
 
 lemma torch_hol (hr : r ≠ 0) (hs : s ≠ 0) (i : ℕ) :
     torch N r s i 0 ∈ hol (N^2) (i+1) := by
-  obtain ⟨f,hf⟩ := Lantern.form N r s hr hs i
+  obtain ⟨f,hf⟩ := exists_torch_form N r s hr hs i
   rw [← hf, mem_hol, Nat.cast_add, Nat.cast_one]
   -- inclusion as in OAI.NumberTheory.Transcendence.MixedTate.Modular.gamma_le_gamma1
   have h : Γ(N^2) ≤ Gamma1 (N^2) := by intro; simp only [Gamma_mem, Gamma1_mem]; tauto

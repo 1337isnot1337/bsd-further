@@ -39,7 +39,7 @@ lemma Post.portrait (h : b.Post S) {α : GQ → QL p} {x : b.sea}
     rw [this, hy g, smul_comm f]
   · exact fun z => n (show x ∈ (⊥ : Submodule (QL p) b.sea) from z.le e)
 
-variable [Cross.Fan] [Analytic.Lantern]
+variable [Cross.Fan]
 
 lemma Post.trim (h : b.Post S) :
     ∀ᶠ q in cofinite, Trim (b.lap (Fr q)) (Wave.over (QL p) S) := by
@@ -104,6 +104,6 @@ lemma Plays.song {p : Primes} {V : GRep p} {x} (h : Plays V x) :
   apply SymH.val_injective
   rw [SymH.val_Hec, map_smul, e, hq z]
 
-theorem water [Cross.Fan] [Analytic.Lantern] : Current where
+theorem water [Cross.Fan] : Current where
   flow := Bay.flowing
   plays := Plays.song
