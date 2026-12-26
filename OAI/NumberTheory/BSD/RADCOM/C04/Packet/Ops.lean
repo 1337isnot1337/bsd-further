@@ -35,7 +35,7 @@ def right (q : PacketRF W P E) (Y : W.N.Ob) : PacketRF W P E where
   cut A B w v g b := q.cut A B w v g b * (W.νη.ob Y).full
 
 /-- Transport to a strong extension. -/
-def map [RFTransport] (q : PacketRF W P E) (F : W.Strong V) [F.Here] : PacketRF V P E where
+def map (q : PacketRF W P E) (F : W.Strong V) [F.Here] : PacketRF V P E where
   toWallRep := q.toWallRep.map (F.rf P)
   cut A B w v g b := F.g.cut (q.cut A B w v g b)
 

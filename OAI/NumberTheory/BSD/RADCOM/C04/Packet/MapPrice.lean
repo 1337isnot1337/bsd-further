@@ -19,13 +19,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.PacketRF
 open Sheet
 
 variable
-  [RFTransport]
   {W U : Coh} {P : GoodSet} {E : Curve} [W.Coords] [U.Coords] [W.RRegular P] [U.RRegular P]
   (F : W.Strong U) [F.Coords]
   (q : PacketRF W P E)
   {s : Finset ℕ}
 
-omit [RFTransport] [W.RRegular P] [U.RRegular P] in
+omit [W.RRegular P] [U.RRegular P] in
 private lemma map_hx (r : DBTest E) : F.g.ob (hx W r) = hx U r := by
   rw [hx, ← F.eta_ob, F.unary]
 

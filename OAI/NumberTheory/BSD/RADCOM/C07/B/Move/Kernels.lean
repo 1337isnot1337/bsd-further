@@ -192,7 +192,7 @@ lemma tail_push [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     (f.eta_arr _).symm.trans (congrArg _ (f.arr_mark T h₁.toPD h₂.toPD ht))
   jet hc hi ci g b := f.cut_hjet T.E hc hi ci g b
 
-lemma fiber_push [RFTransport] (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
+lemma fiber_push (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
     Fiber f.g v.q (v.push f).q where
   ob A B w := by
     change _ = U.η.ob (((v.toVMark.push f).q.rf A).S B w)

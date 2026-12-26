@@ -142,8 +142,6 @@ omit ha in
 theorem model_axes (k B w g b) : (model h).axes A k B w g b =
     s.q.axes A k B w g b * (D.η.ob (o.J.obj 0)).full := rfl
 
-variable [RFTransport]
-
 omit ha in
 theorem model_axes_send (k B w g b) :
     (model h).axes A k B w g b = send h (v.q.axes A k B w g b) := by

@@ -52,7 +52,7 @@ lemma Full.right [JetLaw] (h : q.Full s c K) (Y : W.N.Ob) :
     rw [h.price_right Y r, mul_right_comm]
     exact mul_le_mul_of_nonneg_right (h.priceBound r) Y.rk_nonneg
 
-variable [RFTransport] [U.Coords] [U.RRegular P]
+variable [U.Coords] [U.RRegular P]
   (F : W.Strong U) [F.Coords]
 
 lemma Basic.map (h : q.Basic s c) : (q.map F).Basic s c :=

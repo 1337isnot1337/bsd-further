@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.ShiftSat
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Conjugate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
+public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Strong
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitTheory
@@ -204,7 +205,7 @@ variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 
 variable {X : ι → (W.R P).Ob}
 
-theorem exists_test [RFTransport] (F : W.Strong V) [F.Here] (hx : UP.Fits U X) :
+theorem exists_test (F : W.Strong V) [F.Here] (hx : UP.Fits U X) :
     ∃ R : V.C.RF, ∃ c, TestRF U P (fun i => W.rf (X i)) R c := by
   have h := Eventually.of_forall (f := (U : Filter ι)) fun i => (W.isRF (X i)).toWeakRF
   by_cases z : ∀ A : (W.R P).Ob, A.rk = 0
@@ -233,7 +234,7 @@ def HasCovers (L : Limit U (fun _ => W) V) (P : GoodSet)
   ∀ ⦃X : ι → (W.R P).Ob⦄, UP.Fits U X →
     ∃ Y : (V.R P).Ob, Nonempty (L.Cover (fun i => W.rf (X i)) (V.rf Y))
 
-theorem hasCovers [RFUITheory.{u}] [FreeUl U] [V.Scaled] [RFTransport]
+theorem hasCovers [RFUITheory.{u}] [FreeUl U] [V.Scaled]
     (F : W.Strong V) [F.Here]
     (lines : ∀ p : Nat.Primes, L.Lines (fun _ => W.place p) (V.place p)) :
     L.HasCovers P := by

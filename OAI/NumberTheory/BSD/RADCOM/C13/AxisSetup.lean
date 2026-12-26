@@ -20,7 +20,7 @@ private lemma axes {d} (hd : 0 < d) : PhaseV.Axes (Y d) :=
 public theorem translate
     [OpenBank] [LoomTheory] [MarkerAPI] [PacketAPI] [DisplaceAPI] [Grade]
     [VMark.PECTheory] [Pen.Laws] [Match.Service] [CostTheory] [Amp.Service]
-    [EvalTheory] [Vertical.Service] [PhaseRF.PushThm] [RFTransport] [JetLaw]
+    [EvalTheory] [Vertical.Service] [PhaseRF.PushThm] [JetLaw]
     [Coh.HJetAPI] [VMark.JointTheory] [PhaseV.MaskTheory]
     : Translate where
   translates := by
@@ -55,7 +55,7 @@ public theorem translate
       cal := cal
       renewal := ho
       vertical := hV
-      push := by intros; rfl
+      push := rfl
     }
     obtain ⟨balance, q, model, hq⟩ :=
       OpenBank.exists_opened i Q R K M j o v V (Q.push i.n) (v.push i) stock

@@ -18,7 +18,7 @@ variable
   {s : PhaseV T D Ps G} (h : Stock i Q R K M j o (d := d) v V Q' s)
 include h
 
-lemma gen_eq [RFTransport] (B r) :
+lemma gen_eq (B r) :
     (s.vertical B r).gen = (v.vertical B r).gen.push i.g := by
   rw [h.push]
   apply Pen.mk.injEq .. |>.mpr

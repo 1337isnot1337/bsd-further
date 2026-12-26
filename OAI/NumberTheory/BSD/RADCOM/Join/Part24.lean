@@ -340,7 +340,7 @@ theorem Join.C08.PhasePriceTheory : @C08.PhasePriceTheory Coh.Place.Evaluation.e
     PhaseRF.inputThm Join.SlotTheory Join.ST.UpgradeService
 
 theorem Join.RestrictionTheory : RestrictionTheory :=
-  from_providers restrictionTheory rfTransport rTheory Join.SlotTheory
+  from_providers restrictionTheory rTheory Join.SlotTheory
     Coh.kdTheory Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory Join.ST.UpgradeService
     Join.C08.PhasePriceTheory
 
@@ -452,7 +452,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     Coh.Place.Evaluation.evalFlat Join.VMark.JointTheory
     Join.VMark.PECTheory VMark.verticalTheory Pen.steps PhaseV.RebaseTheory.built
     Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Rot.rfRotation ST.Coset.provide
-    ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm rfTransport
+    ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm
 
 theorem Join.C10.Spine : C10.Spine :=
   from_providers C10.spine Join.Coh.Limit.Theory
@@ -495,7 +495,7 @@ theorem Join.C13.Stage : C13.Stage :=
   from_providers C13.stage Mix.construction
     Join.Pen.Laws Pen.wordService Mix.EnergySlope.energyService Pen.steps
     Mix.transferAPI C13.Match.comparison Join.Coh.HWallsAPI C13.translate
-    C13.Opening.openBank Join.SlotTheory rfTransport Join.JetLaw Join.PacketRF.Pricing
+    C13.Opening.openBank Join.SlotTheory Join.JetLaw Join.PacketRF.Pricing
     PacketRF.shortening wall_theory Join.WallDetTheory VMark.verticalTheory Join.VMark.JointTheory
     Join.VMark.PECTheory Join.Cones.LoomTheory Join.Mix.MarkerAPI Join.Mix.PacketAPI Mix.displaceAPI
     Join.Sheet.BackAPI C13.Cube.Grading.grade Coh.Place.Evaluation.eval Eul.gramTheory

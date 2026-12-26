@@ -155,7 +155,7 @@ theorem joins (t : Finset ι) :
 
 end
 
-variable [RFTransport] [PacketRF.Pricing]
+variable [PacketRF.Pricing]
 
 theorem packet {k} (hk : k ∈ Y d) (g b) :
     Pair h A B
