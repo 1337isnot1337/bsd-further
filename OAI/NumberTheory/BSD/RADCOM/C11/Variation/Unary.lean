@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Basic
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Real
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Euler
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Unary
@@ -23,17 +24,11 @@ variable (β : Beta) {ι κ R S : Type} [Fintype R] [Fintype S] [DecidableEq R] 
 
 /-- Map on degrees, characterized by its quadratic form evaluating on `A.vec`. -/
 def qReal (A : QMat ι R) : HMat ι →L[ℝ] β.Form R :=
-  let qpull : HMat ι →L[ℝ] HMat R := {
-    toFun g := g.pull A
-    map_add' _ _ := HMat.ext (by simp [QMat.mul_add, QMat.add_mul])
-    map_smul' _ _ := HMat.ext (by simp)
-    cont := by fun_prop
-  }
-  β.form.toLinearMap.toContinuousLinearMap.comp (HMat.real.comp qpull)
+  β.form.toLinearMap.toContinuousLinearMap.comp (HMat.real.comp (HMat.pullL A))
 
 /-- Map on tests. -/
 def qLift (A : QMat ι R) : β.Form R →L[ℝ] HMat ι :=
-  (QEuler.pushAux A).comp (SymMat.toHMat.comp β.form.symm.toLinearMap.toContinuousLinearMap)
+  (HMat.pushL A).comp (SymMat.toHMat.comp β.form.symm.toLinearMap.toContinuousLinearMap)
 
 /-- Map on Euler forms. -/
 def qForm (A : QMat ι R) : QEuler ι →ₗ[ℝ] β.Euler R where
@@ -54,21 +49,15 @@ theorem qForm_apply (A : QMat ι R) (e : QEuler ι) (X Y : β.Form R)
 
 theorem qReal_dot (A : QMat ι R) (g : HMat ι) (X : β.Form R)
     : (β.qReal A g).dot X = ⟪g, β.qLift A X⟫ := by
-  rw [Energy.Form.dot_block, qReal_apply, qLift_apply, ← HMat.inner_toHMat, HMat.inner_eq_tr,
-    HMat.inner_eq_tr, HMat.mat_pull, HMat.mat_push]
-  simp only [QMat.mul_assoc]
-  rw [QMat.tr_mul_comm]
-  simp only [QMat.mul_assoc]
+  rw [Energy.Form.dot_block, qReal_apply, qLift_apply, ← HMat.inner_toHMat, HMat.inner_pull]
 
 @[simp]
 theorem qLift_sq (A : QMat ι R) (x : R → ℝ) : β.qLift A (β.sq x) = (A.vec x).cov := by
-  rw [qLift_apply, sq_apply, SymMat.toHMat_sq, QMat.vec_def]
-  exact HMat.ext (by simp [QMat.mul_assoc])
+  rw [qLift_apply, sq_apply, SymMat.toHMat_sq, QMat.vec_def, QMat.cov_mul]
 
 theorem qReal_quad (A : QMat ι R) (g : HMat ι) (x : R → ℝ)
     : (β.qReal A g).quad x = g.quad (A.vec x) := by
-  rw [← dot_sq, qReal_dot, qLift_sq, HMat.inner_eq_tr, HMat.mat_cov, ← QMat.mul_assoc,
-    QMat.tr_mul_comm, HMat.quad, QMat.mul_assoc]
+  rw [← dot_sq, qReal_dot, qLift_sq, HMat.inner_cov]
 
 theorem qForm_sq (A : QMat ι R) (e : QEuler ι) (x y : R → ℝ)
     : β.qForm A e (β.sq x) (β.sq y) = e (A.vec x).cov (A.vec y).cov := by
@@ -79,22 +68,15 @@ theorem qForm_symm (A : QMat ι R) {e : QEuler ι} (he : e.IsSymm) : (β.qForm A
 
 theorem qLift_monotone (A : QMat ι R) : Monotone (β.qLift A) := by
   intro X Y hXY
-  rw [qLift_apply, qLift_apply, HMat.le_iff]
-  have hh := SymMat.monotone_toHMat (Energy.Form.le_iff.mp hXY ())
-  intro x
-  simpa only [HMat.quad, HMat.mat_push, QMat.adj_mul, QMat.adj_adj, QMat.mul_assoc] using
-    HMat.quad_le hh (A.adj * x)
+  exact HMat.push_mono A (SymMat.monotone_toHMat (Energy.Form.le_iff.mp hXY ()))
 
 theorem qReal_pull (A : QMat ι κ) (B : QMat κ R) (g : HMat ι)
     : β.qReal B (g.pull A) = β.qReal (A * B) g := by
-  apply Energy.Form.ext_quad
-  intro x
-  simp only [qReal_quad, QMat.mul_vec, HMat.quad, HMat.mat_pull, QMat.adj_mul, QMat.mul_assoc]
+  exact congrArg (fun X => β.form (HMat.real X)) (HMat.pull_mul g A B).symm
 
 theorem push_qLift (A : QMat ι κ) (B : QMat κ R) (X : β.Form R)
     : (β.qLift B X).push A = β.qLift (A * B) X := by
-  rw [qLift_apply, qLift_apply]
-  exact HMat.ext (by simp [QMat.mul_assoc])
+  rw [qLift_apply, qLift_apply, HMat.push_mul]
 
 theorem qForm_pull (A : QMat ι κ) (B : QMat κ R) (e : QEuler ι)
     : β.qForm B (QEuler.pull A e) = β.qForm (A * B) e := by
