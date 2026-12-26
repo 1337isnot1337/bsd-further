@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Raw
 public import OAI.NumberTheory.RankCircuits.Flow.TestLemmas
+import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 
 @[expose] public section
 
@@ -10,22 +11,29 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Flow
 
+/-- An affine upper bound along a ray bounds the first increment by its slope. -/
 private theorem ray
     {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f)
     {x y d : ℝ} (c : ℝ) (h : ∀ t, 1 ≤ t → f (x + t * (y - x)) ≤ c + t * d)
     : f y ≤ f x + d := by
-  by_contra! k
-  obtain ⟨t, ht⟩ := exists_gt (max 1 ((c - f x) / (f y - (f x + d))))
-  obtain ⟨ht, hk⟩ := max_lt_iff.mp ht
-  rw [div_lt_iff₀ (sub_pos.mpr k)] at hk
-  have tp : 0 < t := zero_lt_one.trans ht
-  have a : 0 ≤ (t - 1) / t := div_nonneg (sub_nonneg.mpr ht.le) tp.le
-  have b : 0 ≤ 1 / t := by positivity
-  have e := hf.2 (Set.mem_univ x) (Set.mem_univ (x + t * (y - x))) a b (by field_simp; ring)
-  simp only [smul_eq_mul] at e
-  rw [show (t - 1) / t * x + 1 / t * (x + t * (y - x)) = y by field_simp; ring] at e
-  field_simp at e
-  linarith [h t ht.le]
+  -- Subtract the linear term at integer steps. The remaining sequence is convex
+  -- and bounded above, so its first increment is nonpositive.
+  let p (n : ℕ) := x + n * (y - x)
+  let g (n : ℕ) := f (p n) - n * d
+  have bound (n : ℕ) : g n ≤ max (g 0) c := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact le_max_left ..
+    · exact le_max_of_le_right (sub_le_iff_le_add.mpr (h n (Nat.one_le_cast.mpr hn)))
+  have convex (n : ℕ) : g (n + 1) + g (n + 1) ≤ g n + g (n + 2) := by
+    have mid := hf.2 (Set.mem_univ (p n)) (Set.mem_univ (p (n + 2)))
+      (half_pos one_pos).le (half_pos one_pos).le (add_halves 1)
+    have midpoint : 1 / 2 * p n + 1 / 2 * p (n + 2) = p (n + 1) := by
+      simp only [p, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+      ring
+    simp only [smul_eq_mul, midpoint] at mid
+    simp only [g, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+    linarith
+  simpa [g, p, sub_le_iff_le_add] using BSD.RADCOM.nat_slope_nonpos g convex ⟨_, bound⟩
 
 private theorem ray_const {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) (c : ℝ) (h : ∀ z, f z ≤ c) (x y)
     : f x = f y := by
@@ -36,11 +44,11 @@ private theorem ray_flat
     {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) {c : ℝ} (d : ℝ) (h : ∀ t, d ≤ t → f t = c)
     : c ≤ f 0 := by
   let y := max d 0
-  have : f y ≤ f 0 + 0 := by
-    refine ray hf c (fun t ht ↦ ?_)
-    rw [zero_add, sub_zero, h, mul_zero, add_zero]
-    exact (le_max_left d 0).trans (le_mul_of_one_le_left (le_max_right ..) ht)
-  rwa [add_zero, h y (le_max_left ..)] at this
+  have hy : d ≤ y := le_max_left ..
+  have flat : f (y + 1) ≤ f y := by
+    rw [h _ (hy.trans (lt_add_one y).le), h y hy]
+  rw [← h y hy]
+  exact hf.le_left_of_right_le'' trivial trivial (le_max_right ..) (lt_add_one y) flat
 
 namespace Ctx
 
@@ -115,15 +123,14 @@ theorem Q_bound (h : ∀ i, s i ≤ d) {t} (b : t.Bounded d)
 /-- Invariance under common translation. -/
 @[simp]
 theorem Q_shift (t) (x) : c.Q v (fun i ↦ s i + x) (t.shift x) = c.Q v s t := by
-  obtain ⟨d, hd⟩ := (Set.finite_range s).bddAbove
-  obtain ⟨e, he⟩ := t.exists_bounded
+  obtain ⟨e, he⟩ := (t + c.reveals s).exists_bounded
+  simp [reveals] at he
   let f x := c.Q v (fun i ↦ s i + x) (t.shift x)
   have cv : ConvexOn ℝ Set.univ f := by
     simpa [f] using Laws.convex c v (fun x i ↦ s i + x) (by simp) 0 t
-  have bd (z) : f z ≤ ∑ i, (max d e - s i) * F.e (c.desk i) := by
-    have hb i : s i + z ≤ max d e + z :=
-      add_le_add_left ((hd (Set.mem_range_self i)).trans (le_max_left ..)) _
-    simpa using c.Q_bound v (fun i ↦ s i + z) hb ((he.mono (le_max_right d e)).shift z)
+  have bd (z) : f z ≤ ∑ i, (e - s i) * F.e (c.desk i) := by
+    have hb i : s i + z ≤ e + z := add_le_add_left (he.2 i) z
+    simpa using c.Q_bound v (fun i ↦ s i + z) hb (he.1.shift z)
   simpa [f] using ray_const cv _ bd x 0
 
 theorem Q_aligned (d) {x} (hx : 0 ≤ x) (f : c.Ω → A)
@@ -138,22 +145,21 @@ theorem Q_aligned (d) {x} (hx : 0 ≤ x) (f : c.Ω → A)
 theorem Q_growth
     {f : c.Ω → A} (t : Test (F.ports v) c.Ω) {u} (h : u ≤ Test.exact d f) {x : ℝ} (hx : 0 ≤ x)
     : c.Q v s (t + u.shift x) ≤ c.Q v s (t + u) + x * c.ent f := by
-  obtain ⟨d₁, h₁⟩ := (Set.finite_range s).bddAbove
-  obtain ⟨d₂, h₂⟩ := t.exists_bounded
-  let e := max (max d d₁) d₂
+  -- One depth covers the fixed test, all starts, and the exact signal.
+  obtain ⟨e, he⟩ := (t + c.reveals s + Test.exact d f).exists_bounded
+  simp [reveals] at he
+  obtain ⟨⟨bt, hs⟩, hd⟩ := he
   let s' : c.I → ℝ := fun _ ↦ e
-  have hs : s ≤ s' := fun i ↦
-    (h₁ (Set.mem_range_self i)).trans ((le_max_right ..).trans (le_max_left ..))
-  have ht : t ≤ c.reveals s' := c.le_reveals (fun _ ↦ le_max_right ..) h₂
-  have hu := h.trans (Test.exact_mono (show d ≤ e from le_max_of_le_left (le_max_left ..)))
+  have ht : t ≤ c.reveals s' := c.le_reveals (fun _ ↦ le_rfl) bt
+  have hu := h.trans (Test.exact_mono hd)
   let g z := c.Q v s (t + u.shift z)
   have cv : ConvexOn ℝ Set.univ g := Laws.convex c v (fun _ ↦ s) (fun _ ↦ .inr (fun _ ↦ rfl)) t u
   suffices g x ≤ g 0 + x * c.ent f by simpa [g] using this
   refine ray cv (∑ i, (s' i - s i) * F.e (c.desk i)) (fun a ha ↦ ?_)
   rw [sub_zero, zero_add, add_comm, ← mul_assoc]
 
-  refine le_trans ?_ (add_le_add_left (c.Q_aligned v e (mul_nonneg (by linarith) hx) f) _)
-  rw [← Laws.ready c v hs]
+  refine le_trans ?_ (add_le_add_left (c.Q_aligned v e (mul_nonneg (zero_le_one.trans ha) hx) f) _)
+  rw [← Laws.ready c v (show s ≤ s' from hs)]
   exact c.Q_mono v s
     (Test.add_le.mpr ⟨ht.trans Test.snd_le, (Test.shift_mono hu _).trans Test.fst_le⟩)
 
