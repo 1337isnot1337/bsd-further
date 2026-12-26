@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.Turn
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Reconstruct
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Transport
@@ -17,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST.Coset
 open PhaseRF Filter
 open scoped Quaternion
 
-variable [CheapService]
-  {W : Coh} [W.Here]
+variable {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   (h : F.Seeded R) (full : F.fam.IsRF S)
 section
@@ -59,9 +58,5 @@ public theorem hasTurns {H : QGroup} (s : CosetGauge G H) (mem : ∀ p ω, (R.h 
   rw [this]
   exact split h hU full hc inv (hf hm)
 end
-
-public theorem provide : CosetService where
-  hasTurns h full := hasTurns h full
-  coset h full := coset h full
 
 end OAI.NumberTheory.BSD.RADCOM.ST.Coset

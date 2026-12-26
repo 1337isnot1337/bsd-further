@@ -7,7 +7,9 @@ import OAI.NumberTheory.BSD.RADCOM.C05.Swing.Static
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.FormPos
 import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.KindsBasic
 import OAI.NumberTheory.BSD.RADCOM.MRP.Initial.BackdropAPI
+import OAI.NumberTheory.BSD.RADCOM.MRP.Record.Laws
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Length
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 @[expose] public section
 noncomputable section
@@ -237,9 +239,7 @@ variable [C.Complete] [C.ProductLength]
 
 section Records
 
-variable [RecordLaws]
-
-theorem laws {w} (hw : 2 < w) : (a.display w).Laws := RecordLaws.laws (h.display hw)
+theorem laws {w} (hw : 2 < w) : (a.display w).Laws := (h.display hw).laws
 
 theorem total_length {w} (hw : 2 < w) {U} (hu : U ≤ X.total.full)
     : ∑ r, a.length r U w = w ^ count R * len U := by
@@ -273,7 +273,7 @@ end Records
 
 variable [T.Laws] [C.Linear KB] [C.Compatible KB] [W.Good]
 
-theorem top_trace [RecordLaws] {r} (hr : 0 < a.weight r)
+theorem top_trace {r} (hr : 0 < a.weight r)
     : Form.dot 1 (((a.grove r).orchard W).d ((a.grove r).first W) ⊤) = 0 :=
   trace_top (h.slope r) (h.ok hr).good.basic _
 
@@ -316,7 +316,7 @@ theorem tendsto_rate (r) {U} (hu : U ≤ X.total.full)
   exact (h.pp r hu).tendsto_dec (M.valid_center W 4) (M.valid_center W _)
     (M.center_nonneg (mul_nonneg (by norm_num) (scale_nonneg _)))
 
-theorem trace_nonpos [RecordLaws] (r) {U} (hu : U ≤ X.total.full)
+theorem trace_nonpos (r) {U} (hu : U ≤ X.total.full)
     : a.trace r U ≤ 0 := by
   by_cases hp : 0 < a.weight r
   · have hn := trace_le (h.slope r) (h.ok hp).good.basic (h.fresh r hu)
@@ -343,8 +343,6 @@ private theorem scalar_deriv (d : ℕ) (c b : ℝ)
   simp only [zero_mul, sub_zero, one_mul]
   cases d <;> simp [pow_succ]
   ring
-
-variable [RecordLaws]
 
 theorem sum_rate {U} (hu : U ≤ X.total.full)
     : ∑ r, a.changeRate r U = -(scale R * count R) * (4 ^ count R * len U) := by

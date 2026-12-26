@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C12.Axes.Embed
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diagonal.Semi
@@ -33,7 +33,7 @@ structure Exhibits (F : Pen T W.C) (v : ℕ → Fin a → ℍ) : Prop where
 
 variable {F G : Pen T W.C} {v : ℕ → Fin a → ℍ}
 
-variable [T.Laws] [Pen.Laws] [GramTheory]
+variable [T.Laws] [Pen.Laws]
 
 namespace Exhibits
 

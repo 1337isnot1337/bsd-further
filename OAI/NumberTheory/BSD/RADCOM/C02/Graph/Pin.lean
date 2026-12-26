@@ -54,7 +54,7 @@ def pin (w : Witness K v active S r (forget A)) :
 
 end
 
-variable [ResetAPI] (f : Focus S) (hd : S.Trimmed)
+variable (f : Focus S) (hd : S.Trimmed)
   {A : Powers S.F}
 
 def refocus (h0 : ∀ I n, f.d (reg A I n) = 0)
@@ -89,8 +89,7 @@ def refocus (h0 : ∀ I n, f.d (reg A I n) = 0)
 
 end General
 
-theorem Has.focus [ResetAPI]
-    (h : Has K v active S) (hd : S.Trimmed) :
+theorem Has.focus (h : Has K v active S) (hd : S.Trimmed) :
     Has K v active (S.universal.stage hd.pinned) := by
   intro r hr
   obtain ⟨w⟩ := h r hr

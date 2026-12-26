@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04.Join
 
 open Filter Tape OAI.NumberTheory.HeckeWeil AR Ent G
 
-variable [RecognitionAPI.{1}] [StrikeAPI] [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 /-- The factory output supports the joint trial. -/
 lemma joint {F K : NF} {M : WeightPlan}

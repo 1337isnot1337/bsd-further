@@ -144,7 +144,7 @@ lemma disRight : Trim (c.studio.disRight A B C) :=
 end
 end Trim
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 open Ledger
 

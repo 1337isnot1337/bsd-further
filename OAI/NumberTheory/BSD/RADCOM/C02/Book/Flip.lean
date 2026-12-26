@@ -104,8 +104,6 @@ lemma mirror_gap (x y : X.Flag) : gap (mirror x) (mirror y) = gap y x := by
 public lemma flip_zero : flip (X := X) 0 = X.back.anchor 0 := by
   rw [flip_eq r, mirror_zero r, Ob.anchor, anchor_zero]
 
-variable [StrikeAPI]
-
 lemma mirror_displ (x y : X.Flag) : displ (mirror x) (mirror y) = displ y x := by
   refine displ_unique (displ_int ..) (fun t => ?_)
   rw [displ_call, call_left, ← mirror_shift r, mirror_gap r]; rfl
@@ -130,13 +128,12 @@ public lemma flip_cadd (x y : X.Flag) : flip (cadd x y) = flip x + flip y := by
   exact similarity_cadd (c := 1) (mirror_zero r)
     (fun x y => by rw [mirror_dist r, one_mul]) x y
 
-omit [StrikeAPI] in
 public lemma ae_flip (x : X.Flag) :
     ∀ᵐ t, (flip x).cut (-t) = X.perp (x.atCut t) := by
   filter_upwards [ae_strict x] with t h
   rw [cut_flip r, neg_neg, h]; rfl
 
-omit r [StrikeAPI] [BackAPI] in
+omit r [BackAPI] in
 public lemma ae_ext {x y : C.NFlag} (host : x.host = y.host)
     (h : ∀ᵐ t, x.cut (-t) = y.cut (-t)) : x = y := by
   cases x; cases y

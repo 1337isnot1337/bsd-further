@@ -10,7 +10,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorReflect
 /-!
 # Aliasing by generic replacement
 
-Supply alias base principle using FreeReplacement on the generic functor,
+Supply alias base principle using `Sheet.aliasing` on the generic functor,
 then coherent base change along the resulting generic equivalence.
 -/
 
@@ -20,10 +20,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Alias
 
 open Sheet
 
-theorem provideBase [FreeReplacement] [Reflection] : Base where
+theorem provideBase [Reflection] : Base where
   aliasing {V W} _ _ _ _ H := by
     obtain ⟨G, _, _, _, _, _, p, _, _, _, _, _, _, h, _, _, _, _, fib, α, a⟩ :=
-      FreeReplacement.aliasing H.g
+      Sheet.aliasing H.g
     let := p.reflect_biexact
     let := p.liftRectangle
     have := p.liftRect

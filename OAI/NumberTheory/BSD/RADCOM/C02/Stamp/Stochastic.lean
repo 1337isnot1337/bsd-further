@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.AR.CallLaw
+public import OAI.NumberTheory.HeckeWeil.AR.Displ
 import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -79,7 +79,7 @@ lemma BelowTail.integral (h : BelowTail μ ν) (mass : μ univ = ν univ)
 
 end
 
-variable {X : Type*} [WBT X] [LawTheory X] [StrikeAPI] {x y z : X}
+variable {X : Type*} [WBT X] {x y z : X}
 
 public theorem displ_integral_mono
     (h : y ≤ z)
@@ -88,8 +88,8 @@ public theorem displ_integral_mono
   refine BelowTail.integral ?_ ?_ mono hm hn
   · intro s t hst
     rw [← ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)]
-    refine (strike_secant (displ_int ..) hst).1.trans (le_trans ?_
-      (strike_secant (displ_int ..) hst).2)
+    refine (Strike.secant (displ_int ..) hst).1.trans (le_trans ?_
+      (Strike.secant (displ_int ..) hst).2)
     simp_rw [displ_call]
     refine div_le_div_of_nonneg_right ?_ (sub_pos.mpr hst).le
     have g := gap_sort y z (shift x t) (shift x s)
@@ -100,7 +100,6 @@ public theorem displ_integral_mono
   · rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)]
     exact (displ_mass ..).trans (displ_mass ..).symm
 
-omit [StrikeAPI] in
 lemma exp_res_monotone {H : ℝ} (hH : 0 < H) :
     Monotone (fun t => H^2 * Real.exp (t/H) - H*t - t^2/2) := by
   refine monotone_of_deriv_nonneg (by fun_prop) (fun t => ?_)
@@ -112,7 +111,6 @@ lemma exp_res_monotone {H : ℝ} (hH : 0 < H) :
   field_simp at h ⊢
   linarith
 
-omit [StrikeAPI] in
 lemma displ_integral_res {H : ℝ} (hx : Tight x) (hy : Tight y)
     (hm : Integrable (fun t => Real.exp (t/H)) (displ x y)) :
     (∫ t, H^2 * Real.exp (t/H) - H*t - t^2/2 ∂(displ x y)) =

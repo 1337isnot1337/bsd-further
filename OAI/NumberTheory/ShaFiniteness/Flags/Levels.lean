@@ -167,8 +167,6 @@ lemma gap (h : g.Supports x) (i : Fin g.n)
     cut x t = cut x (g i.succ) :=
   h fun _ => ⟨fun k => g.succ_le (l.trans_le k), r.trans⟩
 
-variable [CutTheory X]
-
 lemma lo (h : g.Supports x) {t} (ht : t ≤ g.lo) : cut x t = ⊤ :=
   tendsto_nhds_unique
     (tendsto_const_nhds.congr'
@@ -215,7 +213,7 @@ lemma ext {y : X} (hx : g.Supports x) (hy : g.Supports y)
 
 end Supports
 
-variable [CutTheory X] {f : Fin g.n → Obj X}
+variable {f : Fin g.n → Obj X}
 
 lemma cut_flag_eq (f : Fin g.n → Obj X) : cut (g.flag f) = g.extend f :=
   cut_assemble <| isFil_bounded _ (g.extend_anti f)

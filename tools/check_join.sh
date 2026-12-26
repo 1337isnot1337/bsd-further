@@ -1008,6 +1008,8 @@ echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, o
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
+echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
+echo "Applying free replacement, the cheap and coset theorems, the reel entropy theorem, the frame law and the venue construction directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -1019,7 +1021,11 @@ BEGIN {
     "Renew.ExtensionTheory C04.Company C04.Lift.Receive C04.Lift.ReceiveComponent " \
     "C04.PairSupply Sep.LimitKeep C07.RawThm Coh.GenericViaTheory Coh.IsoSatService " \
     "PhaseRF.CollisionThm Rot.UnaryTheory LitMult.Arithmetic Tower.BaseMultAPI " \
-    "HFrame.Kit Coh.HorizontalAPI Coh.MarkerAPI", names, " ")
+    "HFrame.Kit Coh.HorizontalAPI Coh.MarkerAPI " \
+    "HW.AR.StrikeAPI HW.AR.DisplAPI HW.AR.CutAPI HW.AR.ScoreAPI HW.AR.AngleAPI " \
+    "HW.AR.ProductDisplAPI HW.G.ResetAPI Eul.GramTheory Jet.GeometryAPI EvalFlatTheory " \
+    "Witt.RowAPI Sheet.FreeReplacement ST.CheapService ST.CosetService C14.Reel.Entropy " \
+    "Trials.Kit.FrameLaw Split.VenueTask MRP.RecordLaws", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1055,6 +1061,10 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
+# The statement of the Gaussian lift no longer takes the reset theorem.
+index($1, "public theorem " j "C02.LiftAPI ")==1 {
+  lifts+=sub("\n      [(]@_root_[.]" j "HW[.]G[.]ResetAPI[)] :=", " :=")
+}
 index($1, "public theorem " j)==1 {
   key=substr($1,length("public theorem " j)+1)
   sub(/([.]\{.*)? :$/,"",key)
@@ -1079,7 +1089,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=44 || users!=45 || models!=120) exit 1 }
+END { if (removed!=62 || users!=76 || models!=120 || lifts!=1) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

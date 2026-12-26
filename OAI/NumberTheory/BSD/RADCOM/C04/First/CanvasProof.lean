@@ -72,7 +72,7 @@ private lemma compExt : ExtProp (L := L) IsComplemented where
 
 end Closure
 
-variable (T : First) [T.Seed] [T.Slots] [AngleAPI.{1, 0}]
+variable (T : First) [T.Seed] [T.Slots]
 variable {d : Dim T.M} {B : Box} {w : ℝ}
 
 private def joint (G : Set T.Color) (w : ℝ) (B : Box) (S : Row d) : T.L d w :=
@@ -101,7 +101,7 @@ private lemma joint_mono {B' : Box} (hb : B' ≤ B) (hw : B.mass ≤ w) (hS : S.
     T.joint G w B' S ≤ T.joint G w B S :=
   iSup_mono fun _ => T.raw_mono hb hw _ hS hS (.of_forall fun _ => le_rfl)
 
-omit [T.Seed] [T.Slots] [AngleAPI.{1, 0}] in
+omit [T.Seed] [T.Slots] in
 private lemma joint_congr (w B) (h : ∀ᶠ i in limFilter, S i = S' i) :
     T.joint G w B S = T.joint G w B S' :=
   iSup_congr fun _ => T.cyl_congr w B _ h
@@ -212,8 +212,6 @@ private lemma complemented (hw : B.mass ≤ w) (g)
   obtain ⟨e,A,a,hA,he⟩ := hS.good hu
   exact ⟨a,⟨e,A,hA,he⟩,fun hw' _ _ hR _ => T.joint_complemented _ hw' hR.good⟩
 
-variable [CutAPI.{1}]
-
 omit [T.Seed] [T.Slots] in
 private lemma costExt {c : ℝ} (hc : 0 ≤ c) :
     ExtProp (fun x => (T.arith d w).eht x ≤ ENNReal.ofReal (len x * c)) where
@@ -232,7 +230,6 @@ private lemma costExt {c : ℝ} (hc : 0 ≤ c) :
       (ht.prodMk_nhds (ENNReal.tendsto_ofReal (((continuous_len.tendsto _).comp ht).mul_const c)))
       (.of_forall ih)
 
-omit [CutAPI.{1}] in
 private lemma via_joint_top {f : Dim T.M} {R : IMat f d} {W c : ℝ}
     (G : Set T.Color)
     (hw : B.mass ≤ w) (hW : w ≤ W)
@@ -284,7 +281,6 @@ public theorem price_of_seed {C : ℝ} (hc : 0 < C) (hf : T.FiberPrice C) :
       (add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
         (Box.band_box_le hu.2).2 hc.le) hL)) B.avgNu_pos.le
 
-omit [CutAPI.{1}] in
 public theorem canvas_of_seed [T.Drawing] : T.Canvas where
   complemented_paint := fun hw g _ h => T.complemented hw g h
 

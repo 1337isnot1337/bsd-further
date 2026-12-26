@@ -211,7 +211,7 @@ lemma into_trans (r : Recode (Ent.frame s) F) (k : ∀ i, Recode F (K i)) :
 
 end
 
-lemma Relays.ultra [Free U] [ResetAPI]
+lemma Relays.ultra [Free U]
     {T : ι → Scene ν F} {p : G.Patch U} {a : ∀ i, p i → Arrow S (T i)}
     (h : ∀ i hi, Relays (a i hi))
     {b : Arrow S (scene U T)} (hb : ALim p a b) :
@@ -288,7 +288,7 @@ lemma inject_pow {W : Web F} {A : F} (x : W A) (n : ℕ) :
     inject W (powPt x n) = powPt (inject W x) n := by
   induction n <;> simp [powPt_zero, powPt_succ, (inject W).ten, *]
 
-variable [ResetAPI] (T : Scene ν F) [Rich T.st.F]
+variable (T : Scene ν F) [Rich T.st.F]
 
 abbrev scene : Scene ν F where
   st := (Dup.stage T.st).reset

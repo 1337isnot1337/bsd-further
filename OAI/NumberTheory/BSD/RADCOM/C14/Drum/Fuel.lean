@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Gate
-public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Entropy
+public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Rigidity
 
 /-!
 # Finite survival service

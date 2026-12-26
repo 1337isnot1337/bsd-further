@@ -139,7 +139,7 @@ private lemma mixed (j) {m} (hm : MeasurableSet m) :
   rw [smul_smul, Width.signal, Width.signal, mass, mass, ← mul_sub, mul_div_assoc]
   rfl
 
-variable [T.Laws] [T.Levels] [W.TorComplete] [MaskTheory] [Pen.Laws] [Eul.GramTheory]
+variable [T.Laws] [T.Levels] [W.TorComplete] [MaskTheory] [Pen.Laws]
 
 private lemma psd : u.cell.PSD u.trial := by
   intro M hM a q

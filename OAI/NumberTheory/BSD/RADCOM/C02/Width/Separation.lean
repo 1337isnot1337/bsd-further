@@ -91,7 +91,7 @@ abbrev token (x : (S.arith A).L) : S.G A := ((ind x : Em S.G A)).val
 
 lemma token_size (x : (S.arith A).L) : size (token S x) ^ 2 = len x := by
   rw [token, Em.size_val]
-  exact ind_size_sq _
+  exact size_sq_ind _
 
 lemma val_spec (x : (S.arith A).L) (v t) :
     ((S.arith A).spec v x t : Em _ _).val = S.R v (dil t (token S x)) := by
@@ -137,13 +137,13 @@ lemma detect_token (hv : 0 < ν v) {x : S.G A} {m : ℝ}
     · simpa using (u.lower_iff _).mp lo
     · rw [l, ← Em.size_val]
       exact hs
-  exact ⟨⟨u,good⟩, rfl, (ind_len _).symm.trans l⟩
+  exact ⟨⟨u,good⟩, rfl, (len_ind _).symm.trans l⟩
 
 end
 
 lemma spec_len (a : Arith ν) (v) (x : a.L) {t : ℝ} (ht : 0 ≤ t) :
     len (a.spec v x t) = t * len x := by
-  rw [Arith.spec, specialize, (a.arith.solar v).len, len_dil ht, ind_len]
+  rw [Arith.spec, specialize, (a.arith.solar v).len, len_dil ht, len_ind]
 
 lemma spec_zero (a : Arith ν) (v) (x : a.L) : a.spec v x 0 = 0 := by
   rw [Arith.spec, specialize, dil_nonpos le_rfl, (a.arith.solar v).zero]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Universal
 public import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Turntable
@@ -58,8 +59,6 @@ lemma Pinpoint.integrable (h : Pinpoint F x y z) {J : ℝ} (hJ : 0 < J) :
   rw [← h.eq, ← F.point_o]
   exact ((F.bare_match A).mgf h.align.rev (F.lit_o A) hJ).1
 
-variable [DisplAPI.{1}]
-
 lemma Pinpoint.scalar (F : Printer S D) [F.Ink] [F.Core] (A : Rows Coord) (t : ℝ) :
     Pinpoint F ((F.X A).lift (F.X A).o (-t)) ((F.X A).lift (F.X A).o t) (anchor t) where
   align := by simpa using (F.bare A).align_o.lift (-t)
@@ -74,7 +73,7 @@ lemma Pinpoint.scalar (F : Printer S D) [F.Ink] [F.Core] (A : Rows Coord) (t : �
 
 variable [F.Sane]
 
-lemma Pinpoint.tensor [ProductDisplAPI.{1}] (h : Pinpoint F x y z)
+lemma Pinpoint.tensor (h : Pinpoint F x y z)
     {x' y' : F.X B} {z' : Mark.base F.W B} (k : Pinpoint F x' y' z') :
     Pinpoint F (F.prod x x') (F.prod y y') (z ⊗ᵍ z') where
   align := F.bare_align_prod h.align k.align
@@ -85,8 +84,6 @@ lemma Pinpoint.tensor [ProductDisplAPI.{1}] (h : Pinpoint F x y z)
       integral_map (by fun_prop) (by fun_prop),
       ← Desk.R, ← Desk.R, h.exact J hJ, k.exact J hJ, ← integral_prod_mul]
     simp [add_div, Real.exp_add]
-
-variable [StrikeAPI]
 
 lemma Pinpoint.perm (h : Pinpoint F x y z) (g : A.Gate B) :
     Pinpoint F (F.perm g x) (F.perm g y) ((Mark.base F.W).act g z) where
@@ -139,8 +136,7 @@ lemma Note.perm (h : Note F A x z) (g : A.Gate B) :
   let ⟨_, h⟩ := h.pinpoint
   (h.perm g).note
 
-omit [StrikeAPI] in
-lemma Note.tensor [ProductDisplAPI.{1}] (h : Note F A x z)
+lemma Note.tensor (h : Note F A x z)
     {x' : F.X B} {z' : Mark.base F.W B} (k : Note F B x' z') :
     Note F _ (F.prod x x') (z ⊗ᵍ z') :=
   let ⟨_, h⟩ := h.pinpoint
@@ -158,8 +154,6 @@ variable {P τ : Type} {ν : P → ℝ}
   {R : Rhythm ν} {w : ℕ → P → World Coord} {D : Decor τ}
   {U : Band R w D} {G : Grammar w} {A B : frame}
 
-variable [DisplAPI.{1}]
-
 lemma Surf.accel (C : G.Closed) {x : U.Song A} {f r} (hx : U.Surf G f x r)
     {d : ℝ} (hd : 0 < d) :
     U.Surf G (d * f) (fun a t => x a (t*d)) (Route.dilate r d) where
@@ -172,7 +166,7 @@ lemma Surf.accel (C : G.Closed) {x : U.Song A} {f r} (hx : U.Surf G f x r)
 
 variable [∀ a, (U a).Ink] [∀ a, (U a).Core] [∀ a, (U a).Sane]
 
-lemma Surf.perm [StrikeAPI] (C : G.Closed)
+lemma Surf.perm (C : G.Closed)
     {x : U.Song A} {f r} (hx : U.Surf G f x r) (g : A ⟶ᵍ B) :
     U.Surf G f (fun a t => g ▷ᵍ x a t) (Route.act g r) where
   tone := hx.tone.act g
@@ -184,8 +178,6 @@ lemma Surf.perm [StrikeAPI] (C : G.Closed)
     unfold Route.act
     rw [Ink.deck_perm (inputGate g) (hx.near _ _ ht)]
     exact (hx.note a ht).perm _
-
-variable [ProductDisplAPI.{1}]
 
 lemma Surf.tensor (C : G.Closed)
     {x : U.Song A} {f r} (hx : U.Surf G f x r)
@@ -200,7 +192,7 @@ lemma Surf.tensor (C : G.Closed)
     erw [Ink.deck_prod (hx.near _ _ ht) (hy.near _ _ ht)]
     exact (hx.note a ht).tensor (hy.note a ht)
 
-variable [StrikeAPI] (U)
+variable (U)
 
 /-- Compile a cue simultaneously on both sides. -/
 lemma cue_tracks (m : Cue A) :

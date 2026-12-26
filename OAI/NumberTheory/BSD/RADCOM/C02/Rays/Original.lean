@@ -85,8 +85,7 @@ variable {p : Nat.Primes} {n : ℕ}
 
 open Strip
 
-lemma mesh_cell_piece [RowAPI]
-    {G : Type} [AddCommGroup G]
+lemma mesh_cell_piece {G : Type} [AddCommGroup G]
     (m : Mesh p n) (rs : List (Row p G)) {x C : ℝ}
     (hx : 0 ≤ x) (hc : 0 ≤ C) (hw : x ≤ Tape.n n * C)
     (hn : C ≤ Tape.n n) (L : Lat p G) (hk : (Witt.Rows.uniform rs x).ker = L) :
@@ -136,7 +135,7 @@ lemma mesh_cell_piece [RowAPI]
       apply Witt.Rows.ker_of_nonpos
       intro _ hz; obtain ⟨_,_,rfl⟩ := List.mem_map.mp hz; exact le_rfl
 
-lemma sketch_exists [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI] [Density]
+lemma sketch_exists [Witt.DigitAPI] [Dusk.DigitAPI] [Density]
     (D : TPM.Deck E) {M : Tape.WeightPlan} (G : Digit p M) (a : G.Pos) : ∃ x, Sketch D a x := by
   obtain ⟨t,ht,V⟩ := a.valid
   let C := (t+1) * (p.val : ℝ)
@@ -149,7 +148,7 @@ lemma sketch_exists [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI] [Density]
       dsimp [C]
       rw [Mesh.depth_eq, ← mul_assoc, mul_comm m.r]
       exact mul_le_mul ((div_le_iff₀' (Tape.n_pos_real n)).mp b) m.r_lt.le m.r_pos.le (by positivity)
-    have rs := RowAPI.equations (G.primary n) _ (v m).2 (DigitAPI.attain_depth m t) (v m).1
+    have rs := Witt.equations (G.primary n) _ (v m).2 (DigitAPI.attain_depth m t) (v m).1
     exact mesh_cell_piece m rs.choose (m.depth_nonneg t) hc hw hn _ rs.choose_spec
   choose l pulse good trace using cell
   refine ⟨Piece.bindAll Finset.univ l, ⟨.bindAll (fun _ _ => good _), ?_⟩, ?_, trivial⟩

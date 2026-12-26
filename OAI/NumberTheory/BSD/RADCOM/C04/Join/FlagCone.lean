@@ -77,12 +77,12 @@ private lemma level_le (h : s < t) :
 
 variable [l.NeBot]
 
+omit [FTh M] in
 private lemma isFil_level (hx : Uniform l x) : IsFil (c.level x) := by
   obtain ⟨a, b, hx⟩ := hx
-  let := FTh.theory M
   have ha : Antitone (c.level x) :=
     fun _ _ h => le_iInf₂ fun _ hs => c.level_le (hs.trans_le h)
-  refine isFil_bounded (X := F M) _ ha ?_ a b ?_ ?_
+  refine isFil_bounded _ ha ?_ a b ?_ ?_
   · intro t
     apply Metric.tendsto_nhds.mpr
     intro ε hε
@@ -180,9 +180,6 @@ lemma inCap_limF (h : ∀ᶠ i in l, InCap a b (x i)) : InCap a b (c.limF x) := 
     exact c.limF_mono (uniform_anchor _) ⟨_,_,h⟩ (h.mono fun _ hi => hi.1)
   · rw [← c.limF_anchor]
     exact c.limF_mono ⟨_,_,h⟩ (uniform_anchor _) (h.mono fun _ hi => hi.2)
-
-local instance cutTheoryCone {N : Type*} [RankLat N] [FTh N] : CutTheory (F N) :=
-  (FTh.theory N).cuts _
 
 lemma limF_sup (hx : Uniform l x) (hy : Uniform l y) :
     c.limF (fun i => x i ⊔ y i) = c.limF x ⊔ c.limF y := by

@@ -27,14 +27,12 @@ private lemma killed_closed (hd : 0 ≤ d) : Pen.KClosed (v.Killed d) where
   plus := .plus
   kernel hm he hk _ := hk.of_mono ⟨rfl,he.mid⟩ hm
 
-variable [EvalFlatTheory]
-
 lemma id_mul_exact {A} (ha : v.Flat d A)
     {f g : W.C.Arr} (he : ShortExact f g)
     (h : v.Killed d g.src) (h' : v.Killed d g.tgt) :
     ShortExact (A.id * f) (A.id * g) where
   mono := ha.mono_id_mul he.mono (he.mid.symm ▸ h)
-  toExact := ha.exact_id_mul he.toExact h h'
+  toExact := ha.exact_id_mul he.toExact h'
   epi := he.3.id_mul A
 
 variable {F : Pen T W.C}
@@ -59,7 +57,7 @@ variable
   [W.C.Linear KB] [W.C.Compatible KB] [T.Laws] [Pen.Laws]
   {S U : Finset ℕ} {X Y : Cable T W.C} {b : ℚ}
 
-omit [EvalFlatTheory] [W.C.Compatible KB] in
+omit [W.C.Compatible KB] in
 lemma Sound.killed_sound (h : X.Sound (v.Flat d) S b)
     (hd : 0 ≤ d) (hr : X.Rep S b F) : F.Sound (v.Killed d) :=
   h.pen_sound hr (killed_closed hd) (fun _ h => h.killed)
@@ -93,7 +91,7 @@ lemma raw_product {G : Pen T W.C}
     nonempty := j.nonempty (grid_nonempty ..) (grid_nonempty ..)
   }⟩
 
-omit [EvalFlatTheory] [Pen.Laws] in
+omit [Pen.Laws] in
 theorem joint_rep
     {C : Sheet} [C.Tensor] [C.Linear KB]
     {F G H : Pen T C} {X Y : Cable T C} (hf : X.Rep S b F) (hg : Y.Rep U b G) (hh : H.Fine)

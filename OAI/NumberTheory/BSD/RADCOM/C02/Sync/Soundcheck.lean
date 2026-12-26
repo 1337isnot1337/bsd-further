@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Gala
 import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Close
 import OAI.NumberTheory.HeckeWeil.G.Testable
+import OAI.NumberTheory.HeckeWeil.G.ResetProof
 
 /-!
 # Soundcheck to gala
@@ -109,7 +110,6 @@ private lemma Soundcheck.feasible (hc : Soundcheck ν r aux) (e : Ensemble ν r)
     rw [(e.d v).charge, tendsto_nhds_unique ((e.d v).pair z m) (h (some v))]
 
 public theorem Soundcheck.gala
-    [ResetAPI]
     (hc : Soundcheck ν r aux) (hp : ∀ v, 0 < ν v) (hr : ∀ v, Vocal (r v)) (hv : Vocal aux)
     (ha : TrivialCenter aux.W)
     : Nonempty (Gala ν r) := by
@@ -119,7 +119,7 @@ public theorem Soundcheck.gala
         | none => hv
         | some v => hr v)
       ha
-  obtain ⟨h, good, _, bound⟩ := ResetAPI.exists_height (hc.feasible e)
+  obtain ⟨h, good, _, bound⟩ := (hc.feasible e).exists_height
   refine ⟨⟨e, h, good, fun x => bound ⟨.var x 1 zero_lt_one, ?_, one_mul _⟩⟩⟩
   exact dil_one _
 

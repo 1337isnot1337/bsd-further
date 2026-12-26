@@ -66,7 +66,7 @@ theorem cut_flag (f : Ladder X.full F) : (X.flag F).cut = F := by
   have hg : IsFil g := by
     obtain ⟨a, ha⟩ := eventually_atBot.mp f.full
     obtain ⟨b, hb⟩ := eventually_atTop.mp f.nil
-    apply isFil_bounded (X := OAI.NumberTheory.ShaFiniteness.F (NC X)) g f.anti _ a b
+    apply isFil_bounded g f.anti _ a b
     · exact fun t ht => NC.ext (ha t ht)
     · exact fun t ht => NC.ext (hb t ht.le)
     · intro t

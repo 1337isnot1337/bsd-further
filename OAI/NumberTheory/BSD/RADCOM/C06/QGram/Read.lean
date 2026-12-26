@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
-import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Eul.QProof

@@ -20,7 +20,6 @@ open OAI.NumberTheory.Transcendence.Schanuel.CAT UL G.Ultra
 open scoped Topology
 
 variable
-  [ResetAPI]
   {P : Type} {ν : P → ℝ} {K : Type} [Field K]
   {v : P → K → ℝ} {ι : Type 1} (u : Ultrafilter ι) [Free u]
   {S : ι → Stage ν} {r : ℝ} {active : ι → P → Prop} {final : P → Prop}

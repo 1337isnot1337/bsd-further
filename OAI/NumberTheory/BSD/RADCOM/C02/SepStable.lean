@@ -23,7 +23,7 @@ lemma StageSep.trim (h : StageSep D₀ T) : StageSep D₀ T.trim := by
   obtain ⟨A, X, lo, hi, cost, hm⟩ := h r hr
   exact ⟨A, ⟨X, T.clean_trim cost⟩, lo, hi, cost, hm⟩
 
-lemma StageSep.reset [ResetAPI] (h : StageSep D₀ T) : StageSep D₀ T.reset := by
+lemma StageSep.reset (h : StageSep D₀ T) : StageSep D₀ T.reset := by
   intro r hr
   obtain ⟨A, X, lo, hi, cost, hm⟩ := h r hr
   exact ⟨A, X, lo, hi, ((T.reset_le X).trans_eq cost).antisymm (T.reset.h_nonneg _), hm⟩
@@ -56,7 +56,7 @@ private lemma focus_meets {A : T.F} {r : Request} {X : T.X (T.F.copy (slots r.D)
     exact ((f.still_gx (f.copy _)).ten (f.still_gx hd)).dist ..
   rwa [e]
 
-lemma StageSep.focus [ResetAPI] (h : StageSep D₀ T) (ht : T.Trimmed) :
+lemma StageSep.focus (h : StageSep D₀ T) (ht : T.Trimmed) :
     StageSep D₀ (T.universal.stage ht.pinned) := by
   intro r hr
   obtain ⟨A, X, lo, hi, cost, hm⟩ := h r hr
@@ -131,7 +131,7 @@ lemma displ_lim {D k : ℕ} [NeZero D] [NeZero k] (g : Mixer k D)
 
 end
 
-lemma StageSep.ultra [ResetAPI] {ι : Type 1} (u : Ultrafilter ι) [Free u]
+lemma StageSep.ultra {ι : Type 1} (u : Ultrafilter ι) [Free u]
     {S : ι → Stage ν} (h : ∀ i, StageSep D₀ (S i)) :
     StageSep D₀ (stage u S) := by
   intro r hr
@@ -146,7 +146,7 @@ lemma StageSep.ultra [ResetAPI] {ι : Type 1} (u : Ultrafilter ι) [Free u]
     exact le_of_tendsto' (displ_lim _ lim) (fun i => (meets i).upper _)
   · exact ge_of_tendsto' (displ_lim _ lim) (fun i => (meets i).lower)
 
-theorem stable [RescaleAPI.{1}] [ResetAPI] :
+theorem stable [RescaleAPI.{1}] :
     C02.Stable (ν := ν) (StageSep D₀) where
   trim := StageSep.trim
   reset := StageSep.reset

@@ -33,9 +33,9 @@ lemma watch_anti (f : Target E g) (u : ℝ) :
     ∀ᶠ i in seekFilter g, Antitone (e.watch f u i) :=
   h.ready.mono fun _ hi => Play.watch_anti hi _ u
 
-variable [AngleAPI.{1,0}] [LogChebot]
+variable [LogChebot]
 
-omit h [AngleAPI.{1,0}] [LogChebot] in
+omit h [LogChebot] in
 private lemma via_discount {r b : SeekIdx g → ℝ} {a : ℝ} (d : ℕ)
     (hb : Tendsto b (seekFilter g) (𝓝 a))
     (h : ∀ᶠ i in seekFilter g, discount i.2 ^ d * r i ≤ b i + 1 / i.2) :

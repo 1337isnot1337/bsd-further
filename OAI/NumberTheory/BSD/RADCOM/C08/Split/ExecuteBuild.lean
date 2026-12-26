@@ -46,7 +46,7 @@ theorem div_right {L M N : Label X.End K} (p : IsProd L M N) :
   simp [Function.comp_def,Label.fst]
 
 open Venue in
-theorem link_right [VenueTask] (hx : 0 < X.rk) (hy : 0 < Y.rk)
+theorem link_right (hx : 0 < X.rk) (hy : 0 < Y.rk)
     {L : Label (X*X).End K} (p : L.IsCocycle) :
     link ((Slot.right _ Y).lab L) = (Slot.right _ (colHost X Y)).lab L := by
   unfold link colHost
@@ -60,7 +60,7 @@ theorem link_right [VenueTask] (hx : 0 < X.rk) (hy : 0 < Y.rk)
   exact p
 
 open Venue in
-theorem copy [VenueTask] (hx : 0 < X.rk) (hy : 0 < Y.rk)
+theorem copy (hx : 0 < X.rk) (hy : 0 < Y.rk)
     (L : Label X.End K) :
     (Slot.right _ Y).lab ((Slot.right _ Y).lab L) =
     (Slot.mid X Y Y).lab ((Slot.right _ Y).lab L) := by
@@ -201,8 +201,7 @@ lemma use_corrected {ε : ι → ℝ} (he : Tendsto ε U (𝓝 0))
   exact via_summand he b hb a Y f w g
 
 /-- For limiting link the row pair cocycle, rectangle defect tends to zero. -/
-lemma defect_lim [VenueTask]
-    (b h : F.UPLink) (hb : 0 < b.tgt.rk) (hh : 0 < h.tgt.rk)
+lemma defect_lim (b h : F.UPLink) (hb : 0 < b.tgt.rk) (hh : 0 < h.tgt.rk)
     {l : ∀ i, Label (pairHost (b.src i) (h.src i)).End K}
     {L : Label (b.tgt*b.tgt).End K}
     (lim : (b*b*(b*(h*h))).Lim l ((Slot.right _ (colHost b.tgt h.tgt)).lab L))
@@ -224,7 +223,7 @@ end Exec
 
 open Exec
 
-public theorem execute [VenueTask]
+public theorem execute
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type*} [Small.{1} ι] (U : Ultrafilter ι) [FreeUl U]
     (D : Sheet) [D.Tensor] [D.Rectangle] [D.Length] [D.ProductLength] [D.Ab] [D.Complete]

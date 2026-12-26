@@ -13,7 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Filter Tape OAI.NumberTheory.HeckeWeil.AR C04
 
-variable [AngleAPI.{1, 0}] {F : NF} {p : Nat.Primes} (v : Sector F (some p)) {t : ℝ}
+variable {F : NF} {p : Nat.Primes} (v : Sector F (some p)) {t : ℝ}
 
 private lemma delta_comap_unit {K : NF} {A B : Arith.{1} (tapeWeight K)}
     (hF : F ≤ K) (ht : 0 ≤ t) (r : Arrow A B) (y z : B.L) :

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Form
+import OAI.NumberTheory.BSD.RADCOM.ST.CheapProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Frame
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.PhaseTape
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cover
@@ -73,8 +74,7 @@ private lemma clear_approx (h : F.Valid) (w) (P)
     div_le_iff₀ h.ρ_pos, zero_mul, neg_nonpos] at cheap
   exact reg.clear_of_nonneg (h.rf.neutral_T w) cheap
 
-variable [CheapService]
-  {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
+variable {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
   {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop)
 
 include h hU
@@ -92,9 +92,9 @@ public theorem split
   obtain ⟨B, hB⟩ := frame_exists hw
   have laws := h.tapeLaws hw
   have kill :=
-    tripleKill_of_cheap laws hU (fun _ => R.isOpen_excess U w) (CheapService.cheap h hU hw)
+    tripleKill_of_cheap laws hU (fun _ => R.isOpen_excess U w) (h.cheap hU hw)
   have mt := R.σ_time hU
-  have sep := CheapService.negativeSep h hw
+  have sep := (h.sep hw).negativeSep
   have blind {D} (hd : MeasurableSet D)
       : Blind F w (c ⁻¹' D) (F.ker w (B.profile.piece (c ⁻¹' D))) := {
     clear := clear_approx h.toValid w _ (cheap_approx mt laws kill hc inv sep hd hB)

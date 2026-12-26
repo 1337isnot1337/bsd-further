@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Movement
-public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
+public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.FrameProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Spec
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
@@ -25,7 +25,7 @@ variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
-  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [FrameLaw]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [VMark.JointTheory]
 
 theorem field_bun (L : Arena T W P) (D : Finset Draw) : (L.fieldPen D).Bun := fun U _ =>
   (W.isRF ((L.fieldRF D).obj U)).bundle_S _ _
@@ -39,8 +39,6 @@ theorem ex_red {F : Pen T W.C} (hf : F.Ex) (hb : F.Bun) (v : W.Place) (d : ℝ) 
 namespace Active
 variable (h : k.Active L D)
 include h
-
-theorem frame : k.Frame L D := FrameLaw.get h
 
 theorem room : VMark.Room .E L.v.y (legs D) := ⟨h.plays.apart, color_leg⟩
 

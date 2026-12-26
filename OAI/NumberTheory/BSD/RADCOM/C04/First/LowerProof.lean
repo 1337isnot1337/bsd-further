@@ -15,8 +15,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Tape OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.RankCircuits
 
-variable [AngleAPI.{1, 0}]
-
 section
 variable (T : First) [T.Seed] [T.Slots] {d : Dim T.M} {B : Box} {w : ℝ}
 variable {x : T.L d w}
@@ -69,7 +67,6 @@ lemma overlap (v : T.Place) (hv : Unram T.K v.1)
     _ ≤ _ := len_mono (le_inf (wle (m inf_le_right)) (le_inf (wle (m inf_le_left))
       (wle ((m inf_le_right).trans hk))))
 
-omit [AngleAPI.{1, 0}] in
 lemma disjoint_price (p : Nat.Primes) (hw : B.h * logPrime p ≤ w) :
     Disjoint x (T.pcut d p (w - B.h * logPrime p) w) := by
   let u := B.h * logPrime p

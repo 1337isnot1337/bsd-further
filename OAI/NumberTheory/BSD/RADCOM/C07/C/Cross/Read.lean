@@ -30,8 +30,6 @@ theorem rank_swap (ω : v.Ev) (f g : W.C.Arr) (h : v.Local f.tgt) :
   rw [← ω.len.arr_mono_comp _ (Ob.mono_swap f.tgt g.tgt) loc,
     Ob.swap_nat, ω.len.arr_comp_epi _ (Ob.epi_swap ..)] <;> simp
 
-variable [EvalFlatTheory]
-
 private theorem tensor_epi_left {f g : W.C.Arr} (epi : f.Epi)
     (hf : v.Flat d f.tgt) (hg : v.Flat d g.tgt) :
     ω.len.arr (f * g) = ω.len.obj f.tgt * ω.len.arr g / d := by
@@ -69,7 +67,7 @@ theorem read_tgt (j) : v.Flat d (A.read j c).tgt :=
   (((h.read j).on hc).tgt).symm ▸ (h.pkt j).all hc
 
 /-- Add a horizontal reading for free. -/
-theorem rank [EvalFlatTheory] (hd : 0 < d) (j)
+theorem rank (hd : 0 < d) (j)
     {g : W.C.Arr} (hg : v.Flat d g.tgt) :
     ω.len.arr (g * A.read j c) = ω.len.arr g := by
   rw [rank_swap _ _ _ hg.killed.isLocal,
@@ -101,7 +99,7 @@ theorem selective (u : Fin n ↪ J) :
 
 /-- Packet-contracted rank of the signal on one vertical shuttle,
 with spectator. -/
-theorem rank [EvalFlatTheory] [Infinite J] (j)
+theorem rank [Infinite J] (j)
     {g : W.C.Arr} (hg : v.Flat d g.tgt) :
     ω.len.arr (L.signal j m c * g) = ω.len.arr (L.act m c * g) / n := by
   have hc' := hc.mono zero_le_one
@@ -119,7 +117,7 @@ theorem rank [EvalFlatTheory] [Infinite J] (j)
 end Shuttle.Valid
 
 omit [W.C.Linear KB] in
-lemma flat_tgt_mul [EvalFlatTheory] {a b : W.C.Arr} (ha : v.Flat d a.tgt) (hb : v.Flat d b.tgt) :
+lemma flat_tgt_mul {a b : W.C.Arr} (ha : v.Flat d a.tgt) (hb : v.Flat d b.tgt) :
     v.Flat d (a*b).tgt := by rw [Arr.tgt_mul]; exact ha.mul hb
 
 end OAI.NumberTheory.BSD.RADCOM.Braid

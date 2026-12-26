@@ -1,8 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
-import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Tools
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Rows
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Read
 
 namespace OAI.NumberTheory.BSD.RADCOM.Eul
@@ -192,10 +191,40 @@ private lemma pos (hp : PositiveAt s P W) : 0 ≤ gram s P W := by
 
 end QProof
 
-public theorem gramTheory : GramTheory where
-  gram_single ht hj _ hw _ he _ _ hx hy := QProof.single ht hj hw he hx hy
-  gram_ux ht hj _ hw _ _ hx := QProof.square ht hj hw hx
-  gram_nonneg ht hj _ hp := QProof.pos ht hj hp
-  gram_link ht hj _ hp _ hw _ he _ hx := QProof.link ht hj hp hw he hx
+namespace Tensorial
+open QMat (unitRow)
+
+public section
+variable {J P : PSys} {s : Finset ℕ} {U W : HMat ℕ} {e : Edge} {x y : QRow ℕ} {c : Color}
+
+/-- Read out via any fresh compatible test. -/
+theorem gram_single (h : Tensorial J s P) (hj : Test J) (hw : W.On s) (he : Disjoint s e.supp)
+    (hx : x.RealRay (color e.a) s) (hy : y.RealRay (color e.b) s) :
+    ((bra x (unitRow e.a) * bra y (unitRow e.b)) • P {e}) W
+      = -2 * (e.q * (gram s P W).rowPair x y).re :=
+  QProof.single h hj hw he hx hy
+
+/-- Read the quadratic form in a single color. -/
+theorem gram_ux (h : Tensorial J s P) (hj : Test J) (hw : W.On s) (hx : x.RealRay c s) :
+    (ux x • P ∅) W = (gram s P W).quad x.adj :=
+  QProof.square h hj hw hx
+
+/-- Positivity. -/
+theorem gram_nonneg (h : Tensorial J s P) (hj : Test J) (hp : PositiveAt s P W) :
+    0 ≤ gram s P W :=
+  QProof.pos h hj hp
+
+/--
+Linking realizes the given quaternion factor on the left.
+The formula holds at **all** old-supported base widths as long as we have
+positivity somewhere.
+-/
+theorem gram_link (h : Tensorial J s P) (hj : Test J) (hp : PositiveAt s P U) (hw : W.On s)
+    (he : Disjoint s e.supp) (hx : x.RealRay (color e.a) s) :
+    gram (s ∪ e.supp) (P.link e x) W = (gram s P W).push (e.matrix s x) :=
+  QProof.link h hj hp hw he hx
+
+end
+end Tensorial
 
 end OAI.NumberTheory.BSD.RADCOM.Eul

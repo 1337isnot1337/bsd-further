@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Match.Boost
 import OAI.NumberTheory.BSD.RADCOM.C11.Match.Payoff
 import OAI.NumberTheory.BSD.RADCOM.C05.Geom.LinkedFlag
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tower
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 
 /-! Selection step of Match. -/
 
@@ -55,12 +56,12 @@ include g in
 private theorem local_prev : B.Local J T.y ((B.test J).prev T.X T.π T.R) :=
   .sum (fun _ => .sum (fun l => by rw [← inc w l]; exact g.local_hi ..))
 
-variable [C.ProductLength] [RecordLaws]
+variable [C.ProductLength]
 include g v
 
 private theorem local_G (t) : T.arena.Local B (T.G.atCut t) := by
   obtain ⟨U, -, e⟩ := w.level t
-  rw [G, (RecordLaws.laws w.record).atCut, Display.gradeCut, e]
+  rw [G, w.record.laws.atCut, Display.gradeCut, e]
   exact v.local_push g (.sup (local_prev w g) (.external U))
 
 omit g v in
@@ -72,7 +73,7 @@ private theorem b_level (t)
   obtain ⟨p, L⟩ := w.link
   obtain ⟨U, -, e⟩ := w.level t
   refine ⟨T.E.gradeCut U, T.E.gradeCut_le_full U, ?_⟩
-  have law := RecordLaws.laws w.record
+  have law := w.record.laws
   rw [law.atCut, Stack.atCut_gradedFlag, Stack.gradedCut, e, law.gradeCut_box]
   refine congrArg _ (funext fun l => ?_)
   dsimp only [Arena.sub, arena]
@@ -89,7 +90,7 @@ private theorem quality (h : T.arena.lane.total.rk = 1) : Quality B T.arena K γ
     rw [h, mul_one] at c
     exact c
   · exact T.arena.lane.via_gradedFlag.inCap w.width.bound
-  · exact (RecordLaws.laws w.record).cap _ (T.X.via_gradedFlag.inCap w.cap)
+  · exact w.record.laws.cap _ (T.X.via_gradedFlag.inCap w.cap)
   · intro t
     rw [Stack.atCut_gradedFlag]
     exact v.local_graded g (local_G w g v t)
@@ -105,7 +106,7 @@ private theorem quality (h : T.arena.lane.total.rk = 1) : Quality B T.arena K γ
 
 end Trial
 
-public theorem exists_chosen [RecordLaws] [RecordEstimate] [RecordSelection]
+public theorem exists_chosen [RecordEstimate] [RecordSelection]
     (C N : Sheet)
     [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB]

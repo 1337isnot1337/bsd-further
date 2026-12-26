@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Scores
@@ -18,7 +19,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-variable {X : Type*} [Flags X] [CutTheory X]
+variable {X : Type*} [Flags X]
 
 lemma encode_chain {C : Set (Obj X)} (hc : IsChain (· ≤ ·) C) :
     ∃ x : X, ∀ U ∈ C, cut x (-len U) = U := by

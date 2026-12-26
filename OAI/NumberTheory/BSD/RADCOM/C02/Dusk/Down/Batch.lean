@@ -173,7 +173,7 @@ lemma Deal.cancelDeal {l m : Ledger S p α} {r : ℝ} (hn : 0 < N)
 public def blend (K : Type) [Field K] [NumberField K] (q k N : ℕ) : ℝ :=
   (Module.finrank ℚ K * q - q : ℝ) + Module.finrank ℚ K * (k / (N : ℝ))
 
-public lemma batch [ResidueAPI] [BranchAPI] [PayAPI] [Witt.RowAPI] [Witt.JetRowAPI]
+public lemma batch [ResidueAPI] [BranchAPI] [PayAPI] [Witt.JetRowAPI]
     [IsGalois ℚ K]
     (hb : 0 < B) (hn : 0 < N) (e : q ≤ k) (large : p.val^q * B^N ≤ p.val^k)
     (fit : Fits (p.val^q * B) f)

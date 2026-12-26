@@ -46,7 +46,7 @@ lemma Allowed.weaken (ha : Allowed ok n a) (h : m ≤ n) : Allowed ok m a :=
 end
 
 section
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 /-- Extra properties required of whitening arrows. -/
 structure Bright (ok : Stage ν → Prop) (a : Arrow S T) : Prop extends a.White where
@@ -142,7 +142,7 @@ lemma Locked.lift (ha : Locked ok a n) {b : Arrow T V} (hb : Allowed ok n b) :
 end
 
 section
-variable {ι : Type 1} {U : Ultrafilter ι} [Free U] [ResetAPI]
+variable {ι : Type 1} {U : Ultrafilter ι} [Free U]
 
 /-- Bids pass to ultralimits. -/
 private lemma bid_limit {T : ι → Scene ν F} {q : ∀ i, Query (T i) A}
@@ -161,7 +161,7 @@ private lemma bid_limit {T : ι → Scene ν F} {q : ∀ i, Query (T i) A}
 end
 
 section
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 variable (hk : Stable ok) {ι : Type 1}
 include hk
@@ -249,7 +249,7 @@ structure High (ok : Stage ν → Prop) (F : Frame) where
   lock (n : ℕ) : Locked ok (jump n) n
 
 section
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 lemma high (hk : Stable ok) (S : Scene ν F) (hg : ok S.st) :
     ∃ d : High ok F, ∃ a : Arrow S (d.node 0), Relays a := by
@@ -308,7 +308,7 @@ structure Cocone (T : Scene ν F) where
   loc (n : ℕ) (v : P) {A : F} {x : (d.node n).st.Y v ((d.node n).r A)} (hx : Center x) :
     ((leg (n + 1)).loc v).pt (((d.jump n).loc v).pt x) = ((leg n).loc v).pt x
 
-def Cocone.post [ResetAPI] {d : High ok F} (b : d.Cocone T) (a : Arrow T V)
+def Cocone.post {d : High ok F} (b : d.Cocone T) (a : Arrow T V)
     (ha : Bright ok a) :
     d.Cocone V where
   leg n := (b.leg n).trans a
@@ -316,7 +316,7 @@ def Cocone.post [ResetAPI] {d : High ok F} (b : d.Cocone T) (a : Arrow T V)
   gen n _ _ hx := congrArg a.gen.pt (b.gen n hx)
   loc n v _ _ hx := congrArg (a.loc v).pt (b.loc n v hx)
 
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 lemma cocone (hk : Stable ok) : ∃ T, Nonempty (d.Cocone T) := by
   let U := Ultra.standard
@@ -414,7 +414,7 @@ lemma optimal (c : Spec ν) (r : Query T A)
   exact b.g.closed.mem_of_tendsto (opt_tends c (fun n => (b.leg n).send (q n)) r lp lz)
     (.of_forall fun _ => b.opt_level c _ _)
 
-lemma post_image [ResetAPI] (a : Arrow T V) (ha : Bright ok a) :
+lemma post_image (a : Arrow T V) (ha : Bright ok a) :
     (b.post a ha).g.set A ⊆ a.gen.ran A :=
   (a.gen.closed_ran A).closure_subset_iff.mpr (Set.iUnion_subset fun n => by
     rintro _ ⟨x, hx, rfl⟩
@@ -422,7 +422,7 @@ lemma post_image [ResetAPI] (a : Arrow T V) (ha : Bright ok a) :
 
 end High.Cocone
 
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 lemma upgrade (hk : Stable ok) (hf : Finishable ok final) (s : Stage ν) (hs : ok s) :
     ∃ u : Upgrade s, StepRelays u.step ∧ final u.T.trim := by

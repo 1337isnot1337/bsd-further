@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Plays
 
@@ -95,7 +96,7 @@ theorem map_le {A : W.C.Ob} {Y} (y : W.Free A Y)
   rw [early, Finset.sup_apply, Arr.map_finset_sup]
   exact Finset.sup_le fun s hs => h.map_spot_le y hg fun B d hd => l B d s hd (f.nonneg hs)
 
-variable [DrumAPI] [FiniteSurvival] [Reel.Entropy]
+variable [DrumAPI] [FiniteSurvival]
 
 theorem hit (hn : 0 ≤ N) (hc : Ceil F N) : D.Hit F (D.early F) N where
   toScreen := f.screen h hc

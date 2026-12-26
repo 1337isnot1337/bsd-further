@@ -21,7 +21,7 @@ variable {T : Tower} {W : Coh} {a : ℕ}
 def Realizes (M : Mix T W a) (H : Oven T W PUnit) (d : desk.Realization) (o : Fin a → d.L) : Prop :=
   ∀ ⦃b : Frame a⦄, b.mark = ∅ → Exhibits H d o (M.pen b) (row a)
 
-variable [T.Laws] [Pen.Laws] [Eul.GramTheory]
+variable [T.Laws] [Pen.Laws]
   {H : Oven T W PUnit} {d : desk.Realization} {o : Fin a → d.L} {M : Mix T W a} [M.Laws]
 
 theorem Realizes.calibrated (h : M.Realizes H d o) (ho : Ortho o) :

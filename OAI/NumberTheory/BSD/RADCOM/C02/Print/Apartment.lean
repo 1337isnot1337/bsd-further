@@ -307,8 +307,6 @@ lemma point_max (hb : Bdd S b) (hc : Bdd S c) (s : ℝ) :
   exact deck_mono F g.right (b := fun i j => c i j + -s)
     (fun _ _ => (sub_eq_add_neg ..).ge.trans (le_max_right ..))
 
-variable [StrikeAPI] [DisplAPI.{1}]
-
 theorem laws : g.Laws F where
   align := aligns v z
   R hb hc hj := moment v z hb hc hj
@@ -324,7 +322,7 @@ theorem laws : g.Laws F where
     suffices displ (g.pt F b) (g.pt F c) = μ by
       rw [this]
       exact k f hf
-    apply Or.resolve_right (strike_dominance (displ_sq ..) hi ?_ ?_ ?_)
+    apply Or.resolve_right (Strike.dominance (displ_sq ..) hi ?_ ?_ ?_)
     · rw [displ_second (bt_tight _) (bt_tight _)]
       exact not_lt_of_ge (second v z hb hc (k (fun t => t ^ 2) (by fun_prop)))
     · rw [displ_mass, Lat.rate_one]
@@ -345,8 +343,7 @@ end OAI.NumberTheory.BSD.RADCOM.Print.Rot
 
 namespace OAI.NumberTheory.BSD.RADCOM.Print
 open OAI.NumberTheory.HeckeWeil
-public theorem apartment [AR.StrikeAPI] [AR.DisplAPI.{1}]
-    : LatticeGoal where
+public theorem apartment : LatticeGoal where
   rot test _ v := Rot.laws v test
 
 end OAI.NumberTheory.BSD.RADCOM.Print

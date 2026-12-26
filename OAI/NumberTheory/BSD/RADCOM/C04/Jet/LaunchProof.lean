@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Launch
-public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
+public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Rows
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
 public import OAI.NumberTheory.RankCircuits.Place.API
@@ -75,7 +75,7 @@ private lemma rats (hs : s.Valid W k) (i) : s.P i ∈ E.rational T.K :=
 
 private lemma germ (hv : E.PGood v.1) : p.Germ v := ⟨h.valid,hv.1,h.unram hv⟩
 
-variable [T.Valid] [AngleAPI.{1, 0}]
+variable [T.Valid]
 
 private lemma move (hv : E.PGood v.1) (hs : s.Valid W k)
     (σ : Gal(KB/ℚ)) (hσ : σ.restrictNormal T.K = T.frob v) :
@@ -134,7 +134,7 @@ private lemma replace_point (hv : E.PGood v.1) (hs : s.Valid W k)
       ring
 
 private theorem prices
-    [GeometryAPI] {C D} (c : Ceiling E C D) (price : T.Price C)
+    {C D} (c : Ceiling E C D) (price : T.Price C)
     : Prices (p.A W) (p.tuner W R) R W D k h.sub where
   sim_cap s _ := p.tuner_sim_cap s
   sim_split _ := h.split_sim
@@ -154,8 +154,7 @@ private theorem prices
 end Page.Initial
 
 /-- Initial pages have uniform prices. -/
-public theorem exists_prices [GeometryAPI] [AngleAPI.{1, 0}]
-    (E : Curve) (C₀ : ℝ) :
+public theorem exists_prices (E : Curve) (C₀ : ℝ) :
     ∃ C > 0,
       ∀ {T : First} [T.Valid] (_ : T.Price C₀) {g : ℕ} {p : Page T E (Fin g)} {W R : ℝ} {k : ℕ}
           (h : p.Initial W R k),

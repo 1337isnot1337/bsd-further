@@ -1,6 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Arith
+public import OAI.NumberTheory.HeckeWeil.AR.Rank
+public import OAI.NumberTheory.HeckeWeil.AR.Shift
 public import OAI.NumberTheory.HeckeWeil.AR.Ind
 public import OAI.NumberTheory.HeckeWeil.AR.Arithmetic
 
@@ -14,6 +17,43 @@ from sorting instead of call integration.
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.HeckeWeil.AR
+
+namespace IsSpec
+
+variable {L X : Type*} [RankLat L] [ShiftLat X] {S : L → ℝ → X} (h : IsSpec S) {t : ℝ}
+include h
+
+theorem nonneg (x : L) (t) : 0 ≤ S x t := (h.bot t).ge.trans (h.mono bot_le t)
+
+theorem cap (x : L) (ht : 0 ≤ t) : InCap 0 t (S x t) :=
+  ⟨by simpa using h.nonneg x t, (h.mono le_top t).trans (h.top ht).le⟩
+
+theorem mono_time (x : L) : Monotone (S x) := by
+  intro s t hst
+  rcases le_total 0 s with hp | hn
+  · exact (h.inf_anchor x hp hst).ge.trans inf_le_left
+  · exact (h.nonpos x hn).le.trans (h.nonneg x t)
+
+theorem defect_gap (x y : L) (ht : 0 ≤ t) : defect S x y t = t * gap x y - gap (S x t) (S y t) := by
+  rw [defect, gap, gap, h.len x ht]
+  ring
+
+theorem defect_inf (x y : L) (ht : 0 ≤ t) : defect S x y t = gap (S x t ⊓ S y t) (S (x ⊓ y) t) := by
+  rw [defect, gap, ← h.len _ ht,
+    inf_eq_right.mpr (le_inf (h.mono inf_le_left _) (h.mono inf_le_right _))]
+
+theorem defect_nonneg (x y : L) (ht : 0 ≤ t) : 0 ≤ defect S x y t := by
+  rw [h.defect_inf _ _ ht]
+  exact gap_nonneg ..
+
+theorem gap_le (x y : L) (ht : 0 ≤ t) : gap (S x t) (S y t) ≤ t * gap x y :=
+  sub_nonneg.mp ((h.defect_gap x y ht) ▸ h.defect_nonneg x y ht)
+
+theorem d1_le (x y : L) (ht : 0 ≤ t) : d1 (S x t) (S y t) ≤ t * dist x y := by
+  rw [dist_eq_d1, d1, d1, mul_add]
+  exact add_le_add (h.gap_le x y ht) (h.gap_le y x ht)
+
+end IsSpec
 
 section
 
@@ -74,15 +114,15 @@ lemma OrderedSolar.charge_ind (U : Obj X) {t : ℝ} (ht : 0 ≤ t) {z : Y}
     (hz : InCap 0 t z) :
     charge R (ind U) z = AR.len (z ⊓ specialize R U t) :=
   hR.charge_len_of_square (ind_nonneg _) (ind_le_one _)
-    (by rw [ind_size_sq, ind_len]) ht hz
+    (by rw [size_sq_ind, len_ind]) ht hz
 
 lemma OrderedSolar.isSpec : IsSpec (specialize R) where
-  rate := hR.rate.trans obj_total.symm
+  rate := hR.rate.trans total_obj.symm
   nonpos U t ht := by rw [specialize, dil_nonpos ht, hR.zero]
   mono h t := hR.mono (dil_mono _ (ind_mono h))
   bot t := by rw [specialize, ind_bot, dil_zero, hR.zero]
   top ht := by rw [specialize, ind_top, dil_anchor ht, mul_one, hR.anchor]
-  len U t ht := by rw [specialize, hR.len, len_dil ht, ind_len]
+  len U t ht := by rw [specialize, hR.len, len_dil ht, len_ind]
   inf_anchor U s t hs hst := by
     rw [specialize, specialize, ← hR.inf_anchor, dil_ind_inf U hs hst]
   sup_anchor U s t hs hst := by
@@ -121,15 +161,54 @@ lemma Arithmetic.angle {ι : Type*} {ν : ι → ℝ}
         h (ind U) + h (ind V) := by
   let z (i) := specialize (R i) U (t i) ⊓ specialize (R i) V (t i)
   have g := H.sort_bound s z (ind U) (ind V)
-  rw [← ind_meet, ← ind_join] at g
+  rw [← ind_inf, ← ind_sup] at g
   apply le_trans _ g
   refine add_le_add le_rfl (WithTop.coe_le_coe.mpr (Finset.sum_le_sum fun i hi => ?_))
   rw [(H.ordered i).defect_eq_charge U V (ht i hi)]
 
-instance : AngleAPI where
-  isSpec A i := (A.arith.ordered i).isSpec
-  ht_bot A := by rw [Arith.ht, ind_bot, A.arith.toGoodHeight.zero]
-  ht_top A := by rw [Arith.ht, ind_top, A.arith.anchor]
-  angle A := A.arith.angle
+universe u v
+
+variable {ι : Type v} {ν : ι → ℝ}
+
+namespace Arith
+
+variable (A : Arith.{u} ν)
+
+theorem ht_nonneg (x : A.L) : 0 ≤ A.ht x := A.arith.nonneg _
+
+theorem isSpec (i) : IsSpec (A.spec i) := (A.arith.ordered i).isSpec
+
+theorem ht_bot : A.ht ⊥ = 0 := by rw [Arith.ht, ind_bot, A.arith.toGoodHeight.zero]
+
+theorem ht_top : A.ht ⊤ = 0 := by rw [Arith.ht, ind_top, A.arith.anchor]
+
+theorem angle (x y : A.L) (s : Finset ι) (t : ι → ℝ) (ht₀ : ∀ i ∈ s, 0 ≤ t i)
+    : A.ht (x ⊓ y) + A.ht (x ⊔ y) + (↑(∑ i ∈ s, ν i * defect (A.spec i) x y (t i) : ℝ) : WithTop ℝ)
+      ≤ A.ht x + A.ht y :=
+  A.arith.angle x y s t ht₀
+
+theorem ht_submod : Submod A.ht := by
+  intro x y
+  simpa using A.angle x y ∅ 0 (by simp)
+
+theorem ht_inf_le (x y : A.L) : A.ht (x ⊓ y) ≤ A.ht x + A.ht y :=
+  (le_add_of_nonneg_right (A.ht_nonneg _)).trans (A.ht_submod x y)
+
+theorem ht_sup_le (x y : A.L) : A.ht (x ⊔ y) ≤ A.ht x + A.ht y :=
+  (le_add_of_nonneg_left (A.ht_nonneg _)).trans (A.ht_submod x y)
+
+theorem defect_le (x y : A.L) (s : Finset ι) (t : ι → ℝ) (ht : ∀ i ∈ s, 0 ≤ t i)
+    : (↑(∑ i ∈ s, ν i * defect (A.spec i) x y (t i) : ℝ) : WithTop ℝ) ≤ A.ht x + A.ht y :=
+  (le_add_of_nonneg_left (add_nonneg (A.ht_nonneg _) (A.ht_nonneg _))).trans (A.angle x y s t ht)
+
+variable {x y : A.L} {a b t : ℝ}
+
+theorem gap_bound (hx : A.ht x ≤ ↑a) (hy : A.ht y ≤ ↑b) (i : ι) (hi : 0 < ν i) (ht : 0 ≤ t)
+    : t * gap x y ≤ gap (A.spec i x t) (A.spec i y t) + (a + b) / ν i := by
+  rw [add_comm, ← sub_le_iff_le_add, ← (A.isSpec i).defect_gap _ _ ht, le_div_iff₀' hi]
+  have := (A.defect_le x y {i} (fun _ => t) (fun _ _ => ht)).trans (add_le_add hx hy)
+  rwa [Finset.sum_singleton, ← WithTop.coe_add, WithTop.coe_le_coe] at this
+
+end Arith
 
 end OAI.NumberTheory.HeckeWeil.AR

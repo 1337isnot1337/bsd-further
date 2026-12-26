@@ -100,8 +100,6 @@ lemma beta_le_pair (hw : Wide v.1 t w B) (g I P S) :
     (T.radial_beta v h.unram hw.gt (p.unframe_int h.good I P) g))
   rw [← T.radial_mul v (p.unframe_int h.good ..) (p.frame_int ..), unframe_mul, T.radial_one]
 
-variable [AngleAPI.{1, 0}]
-
 lemma beta_mono (hw : B.h * logPrime v.1 ≤ w) (s : A ≤ B) (g t) :
     T.beta p.dim w A g v t ≤ T.beta p.dim w B g v t := by
   have f := (B.mass_nonneg.trans (B.mass_le_period v.1)).trans hw
@@ -159,7 +157,7 @@ lemma len_ray (hw : Wide v.1 t w B) (g) (hP : ∀ i, P i ∈ E.rational T.K)
   rw [h.ray_pick hw g hP hU hi, Arith.len_red _ _ _ hw.nonneg,
     T.len_cyl hw.fit g (h.rows_good hP ..)]
 
-omit h [AngleAPI] in
+omit h in
 private lemma support {L : Type*} [RankLat L] (f : ℝ → ℝ) (x y : ℝ → L) {d : ℝ}
     (hf : Antitone f) (hd : 0 ≤ d) (hy : MonotoneOn y (Icc 0 d))
     (hx : ∀ b ∈ Ioc 0 d, x b ≤ y b)
@@ -231,14 +229,14 @@ variable [T.Valid] {u : ℝ} {U : Event ι} {P : Labels T E ι}
 
 /-- Width drop without loss on full packet at active primes; at inactive primes
 the same calculation measures the loss by the joint beta deficit. -/
-lemma drop_red_full [AngleAPI.{1,0}] (p : Page T E ι) (hv : Unram T.K v.1)
+lemma drop_red_full (p : Page T E ι) (hv : Unram T.K v.1)
     (hu : 0 ≤ u) (huw : u ≤ w) (hw : B.h * logPrime v.1 ≤ w) (t) :
     ((T.drop p.dim w u).loc v t).map ((p.A w).red v t (⨆ g, T.slot p.dim w B g)) =
       ⨆ g, T.beta p.dim u B g v t := by
   rw [T.red_iSup_slot p.dim v hv hw, Pull.map_iSup]
   simp_rw [T.red_slot p.dim v hv hw, T.map_beta_drop p.dim v hv hu huw]
 
-lemma len_drop_full [AngleAPI.{1,0}] (p : Page T E ι) (hv : Unram T.K v.1)
+lemma len_drop_full (p : Page T E ι) (hv : Unram T.K v.1)
     (hu : B.h * logPrime v.1 ≤ u) (hw : u ≤ w) (t) :
     let x := (p.A w).red v t (⨆ g, T.slot p.dim w B g)
     len (((T.drop p.dim w u).loc v t).map x) = len x := by
@@ -258,8 +256,6 @@ lemma Valid.drop_event (h : p.Valid) (hu : B.mass ≤ u) (hw : u ≤ w)
     (T.drop p.dim w u).map (p.event w B C P U) = p.event u B C P U := by
   unfold event
   simp only [Pull.map_iSup, T.drop_paint hu hw _ (h.portrait (hP _) hU _)]
-
-variable [AngleAPI.{1, 0}]
 
 lemma Germ.drop_red_event (h : p.Germ v) (hu : B.h * logPrime v.1 ≤ u) (hw : u ≤ w)
     (C) (hP : Named T P) (hU : Desc U) (t) :

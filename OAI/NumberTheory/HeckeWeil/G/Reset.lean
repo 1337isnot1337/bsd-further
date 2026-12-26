@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Stage
 public import OAI.NumberTheory.HeckeWeil.G.Power
@@ -66,14 +67,5 @@ def Robust (R : Stage ν) : Prop :=
   ∀ {A} (x : R.X A) (a : ℝ), (a : WithTop ℝ) < R.h x →
     ∃ C : ℝ, ∀ (n : ℕ) (y : R.X (powReg A n)),
       ((n * a - C * Real.sqrt n * dist y (powPt x n) : ℝ) : WithTop ℝ) ≤ R.h y
-
-/-- Height reset interface. -/
-class ResetAPI : Prop where
-  exists_height {P : Type} {ν : P → ℝ} {S : Bare ν} {T : Tests S} {q : Quotes S}
-      (hq : Feasible T q) :
-    ∃ h : HeightFn S, IsHeight S h ∧ Witnessed T h ∧
-      ∀ {A} {x : S.X A} {a : ℝ}, q x a → h x ≤ ↑a
-  robust {P : Type} {ν : P → ℝ} (R : Stage ν) (T : Tests R.toBare) :
-    Witnessed T R.h → Robust R
 
 end OAI.NumberTheory.HeckeWeil.G

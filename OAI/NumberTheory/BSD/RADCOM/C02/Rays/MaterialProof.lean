@@ -121,8 +121,6 @@ abbrev goal (w t : ℝ) : (tape v R w).Pos :=
 
 abbrev project (w : ℝ) := Tape.digit R.K R.d W v.1 w
 
-variable [RowAPI]
-
 lemma single {n : ℕ} {w t}
     {rs : List (Row v.1 (Tile.Box R.K ((Tape.radix v.1 w).val n)))}
     (h : Lamp.Ready (v.2.comp R.σ) R.B t n rs) (ht : 0 ≤ t) :
@@ -168,7 +166,7 @@ end BandCaption
 open BandCaption
 
 public theorem material_service
-    [Density] [Dusk.DigitAPI] [BranchAPI] [RowAPI] [JetRowAPI]
+    [Density] [Dusk.DigitAPI] [BranchAPI] [JetRowAPI]
     [Witt.DigitAPI] [AskCopyAPI] [AskCostAPI] [PayAPI] :
     Material := by
   constructor

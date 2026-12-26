@@ -19,8 +19,6 @@ variable {x y : X} {a b : ℝ}
 /-- The intermediate flag with low scores already updated. -/
 private def stage (x y : X) (a : ℝ) := x ⊔ (y ⊓ anchor a)
 
-variable [CutTheory X]
-
 private lemma stage_lo (h : x ≤ y) (ha : a ≤ b) :
     cut (stage x y b) a = cut y a := by
   rw [stage, cut_sup, cut_inf, cut_anchor, ite_eq_left ha, inf_top_eq,
@@ -29,8 +27,6 @@ private lemma stage_lo (h : x ≤ y) (ha : a ≤ b) :
 private lemma stage_hi (x y : X) (ha : b < a) :
     cut (stage x y b) a = cut x a := by
   rw [stage, cut_sup, cut_inf, cut_anchor, ite_eq_right ha.not_ge, inf_bot_eq, sup_bot_eq]
-
-variable [ScoreTheory X]
 
 private lemma stage_update {C : Obj X} (h : x ≤ y) (hab : a < b)
     (hx : ∀ s, a < s → s ≤ b → cut x s = cut x b)
@@ -94,7 +90,6 @@ variable (hs : ∀ x y, cadd (J x) (J y) ≤ J (cadd x y))
 variable (η : ℝ) (hη : ∀ U, gap 0 (J (ind U)) ≤ η)
 include hd hs hη
 
-omit [CutTheory X] [ScoreTheory X] in
 private lemma gap_from_indicator (x : X) {t : ℝ} (ht : 0 ≤ t) (U : Obj X) :
     gap (J x) (J (cadd x (dil t (ind U)))) ≤ t * η := by
   refine (gap_anti_right _ (hs _ _)).trans ?_

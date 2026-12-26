@@ -78,15 +78,6 @@ structure Sharp (H J : ℝ → C.Cut) (m : ℝ) : Prop where
   lang_inf {t w} : 0 ≤ t → t + m ≤ w → len (J w ⊓ R.lang H t w) = R.ρ * m * R.rate H t
   last {d t w} : 0 ≤ d → d ≤ t → t + m ≤ w - d → R.last d w (H w ⊔ J w) ≤ R.last d t (H t)
 
-/-- Entropy equality from finite survival bounds. -/
-class Entropy : Prop where
-  main
-    {C : Sheet} [C.Length] [C.Complete]
-    {R : Reel C} (hR : R.Calibrated)
-    {H J : ℝ → C.Cut} {cap m mean : ℝ} (hH : R.Tree H) (hc : 0 < cap) (hs : R.Stops H cap)
-    (hJ : R.Extra J m) (surv : R.Survival H J m cap mean)
-    : R.ρ * mean ≤ len (H cap) ∧ (len (H cap) = R.ρ * mean → R.Sharp H J m)
-
 section Keep
 variable [C.Complete] (H J : ℝ → C.Cut) (m w : ℝ)
 

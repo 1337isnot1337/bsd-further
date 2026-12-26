@@ -92,7 +92,7 @@ lemma rank_lower (z : ℝ) :
   filter_upwards [h.wtAt_pos z] with i hp
   exact le_of_eq (by unfold rank; field_simp)
 
-variable [AngleAPI.{1,0}] [LogChebot]
+variable [LogChebot]
 
 lemma rank_limit (z : ℝ) :
     Tendsto (fun i => e.rank i z) (seekFilter g) (𝓝 (exp (-z))) := by
@@ -112,7 +112,7 @@ lemma wtAt_len (z : ℝ) :
   filter_upwards [h.wt_pos] with i hp
   exact div_div_div_cancel_right₀ hp.ne' _ _
 
-omit [AngleAPI.{1,0}] [LogChebot] in
+omit [LogChebot] in
 lemma mass (z : ℝ) :
     ∀ᶠ i in seekFilter g, total ((e.trial z).L i.2) = 1 :=
   h.ready.mono fun _ hi => hi.link.gauss.one

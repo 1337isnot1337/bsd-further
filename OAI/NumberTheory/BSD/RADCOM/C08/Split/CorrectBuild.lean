@@ -161,8 +161,7 @@ end
 
 /-- If bipartite tests have low rectangle defect, produce a true cocycle
 on a summand of high mass, close to the link through a column. -/
-public theorem correct [VenueTask]
-    (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
+public theorem correct (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
     [C.Ab] [C.Complete] [Splitting C] (tail : Tail C)
     (K : Type) [Group K] [MetricSpace K] [IsTopologicalGroup K] [CompactSpace K]
     [MeasurableSpace K] [BorelSpace K] (align : Exchange.Alignable K) :

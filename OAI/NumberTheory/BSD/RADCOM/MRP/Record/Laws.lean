@@ -99,9 +99,5 @@ theorem laws : d.Laws where
 
 end Display.Valid
 
-theorem recordLaws : RecordLaws where
-  exists_display ht X π := ht.exists_display X π
-  laws hd := hd.laws
-
 end MRP
 end OAI.NumberTheory.BSD.RADCOM

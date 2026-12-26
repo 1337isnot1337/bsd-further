@@ -10,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.ShaFiniteness
 open OAI.NumberTheory.HeckeWeil.AR Set
 
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X] {x : X}
+variable {X : Type*} [Flags X] {x : X}
 
 lemma Simple.levels_cap (hx : Simple x) {a b : ℝ} (hab : a ≤ b) (h : InCap a b x) :
     ∃ g : Levels, g.lo = a ∧ g.hi = b ∧ g.Supports x := by
@@ -58,7 +58,6 @@ def scale (hc : 0 < c) : Levels where
 lemma scale_val (hc : 0 < c) (i : Fin (g.n+1)) :
     g.scale hc i = c * g i := rfl
 
-omit [CutTheory X] [ScoreTheory X] in
 lemma Supports.scale {g} (h : Supports g x) (hc : 0 < c) :
     (g.scale hc).Supports (dil c x) := by
   intro s t eq

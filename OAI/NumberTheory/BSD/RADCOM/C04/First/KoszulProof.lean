@@ -175,7 +175,7 @@ private lemma exists_arm (hs : 0 ≤ s) (hw : 0 ≤ w) (hw' : w+s = w')
 end Component
 
 section Families
-variable [AngleAPI.{1, 0}] {ι : Type} {U : Ultrafilter ι} {T : ι → First}
+variable {ι : Type} {U : Ultrafilter ι} {T : ι → First}
 variable {d : ∀ i, Dim (T i).M} {p q : Nat.Primes} {s w w' w'' : ℝ}
 variable {x a b : ∀ i, (T i).L (d i) w} {y : ∀ i, (T i).L (d i) w'} {z : ∀ i, (T i).L (d i) w''}
 

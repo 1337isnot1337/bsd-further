@@ -27,13 +27,11 @@ private lemma len_sub (y z) :
     len (h.p.comap y) - len (h.p.comap z) = len y - len z := by
   rw [h.epi.len_comap, h.epi.len_comap, add_sub_add_left_eq_sub]
 
-private lemma r_comap [GeometryAPI] (y) :
+private lemma r_comap (y) :
     (s.arena x).r (h.p.comap y) = h.room.r y := by
   change len _ - len (s.stem x) = _
   rw [← h.ker]
   exact h.len_sub y ⊥
-
-variable [AngleAPI.{1, 0}]
 
 private lemma cost (y) :
     (s.arena x).cost (h.p.comap y) = h.room.cost y :=
@@ -48,8 +46,6 @@ private lemma flaw (y z) :
     (s.arena x).flaw (h.p.comap y) (h.p.comap z) = h.room.flaw y z := by
   rw [Arena.flaw, ← h.epi.comap_sup, h.cost, h.cost, h.cost]
   rfl
-
-variable [GeometryAPI]
 
 private lemma unary {u y} (hy : UnaryCharge t h.room a k B P u y) :
     UnaryCharge t (s.arena x) a k B P (h.p.comap u) (h.p.comap y) := by
@@ -72,7 +68,6 @@ namespace Focus
 variable {h} {v : QRow ℕ} {j : s.Ax} (hf : h.Focus j v) {C : ℝ}
 include hf
 
-omit [GeometryAPI] [AngleAPI.{1, 0}] in
 private lemma setup (hc : ∀ n, (s.T n).Price C) :
     Setup s.U h.page j C (s.p.ρ x) (s.p.span x v) where
   valid := .of_forall fun _ => inferInstance

@@ -13,19 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST
 open Filter OAI.NumberTheory.HeckeWeil.AR Sheet
 open scoped Quaternion
 
-class CheapService : Prop where
-  cheap
-    {W : Coh} [W.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
-    {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop)
-    {w : ℝ} (hw : 0 < w)
-    : R.Cheap U w (fun P => len (F.ker w P) / F.fam.ρ)
-  negativeSep
-    {W : Coh} [W.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
-    {w : ℝ} (hw : 0 < w)
-    : NegativeSep w (F.h w)
-
 /-- Regularity approximation and kernel consequences. -/
 structure Law {W : Coh} {S : GoodSet} {G : QGroup} (F : PhaseRF W S G) : Prop where
   layerable : Profile.Layerable F.Test

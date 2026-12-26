@@ -108,7 +108,7 @@ structure Step (Y : Tests T W.N) (R : RStep T W P p.r U) : Prop extends p.Sound 
   other {i} (hne : i ≠ p.x) (g : Panel T p.y i) {m} (hm : MeasurableSet m) :
     g.cross Y (p.after R) m = g.cross Y p.v m
 
-variable [Laws] [Eul.GramTheory] [PhaseV.MaskTheory] [VMark.PECTheory] [Coh.HJetAPI]
+variable [Laws] [PhaseV.MaskTheory] [VMark.PECTheory] [Coh.HJetAPI]
   [VMark.JointTheory] (hy : Y.g.Good)
 include good hy
 

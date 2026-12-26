@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Arrow
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 
 /-!
 # Indicator cost in ENNReal
@@ -77,10 +77,8 @@ theorem ofReal_le_eht (x : A.L) (r : ℝ) : ENNReal.ofReal r ≤ A.eht x ↔ ↑
 theorem coe_toReal_eht {x : A.L} (hx : A.eht x ≠ ⊤) : ↑(A.eht x).toReal = A.ht x :=
   coe_toReal_toENN (A.ht_nonneg x) hx
 
-theorem lowerSemicontinuous_eht [CutAPI.{u}] : LowerSemicontinuous A.eht :=
+theorem lowerSemicontinuous_eht : LowerSemicontinuous A.eht :=
   lowerSemicontinuous_toENN (A.arith.lsc.comp continuous_ind)
-
-variable [AngleAPI.{u, v}]
 
 theorem eht_bot : A.eht ⊥ = 0 := by rw [eht_eq, A.ht_bot, toENN_zero]
 

@@ -28,7 +28,7 @@ variable {K : NF} {ν : FinPlace K → ℝ} (A : Arith ν)
 def restrictedCost (Λ : ℝ) (C : A.L) (x : Set.Iic C) : ℝ≥0∞ :=
   ENNReal.ofReal (Λ * len C)⁻¹ * A.eht x
 
-theorem restrictedCost_submod.{u} (A : Arith.{u} ν) [AngleAPI.{u, 0}]
+theorem restrictedCost_submod.{u} (A : Arith.{u} ν)
     (Λ : ℝ) (C : A.L) (x y : Set.Iic C) :
     A.restrictedCost Λ C (x ⊓ y) + A.restrictedCost Λ C (x ⊔ y) ≤
       A.restrictedCost Λ C x + A.restrictedCost Λ C y := by

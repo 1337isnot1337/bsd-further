@@ -44,7 +44,7 @@ lemma integral_eq {f : ℝ → ℝ} {a : Fin g.n → ℝ}
       ((ae_restrict_mem measurableSet_Ioc).mono fun t ht => (h i t ht).symm)
 
 namespace Supports
-variable [CutTheory X] {g} {x : X}
+variable {g} {x : X}
 
 lemma spread_eq (h : g.Supports x) {f : Obj X → ℝ} (hf : f ⊥ = 0) :
     spread f x = g.lo * f ⊤ + ∑ i, g.jump i * f (cut x (g i.succ)) := by
@@ -59,12 +59,12 @@ lemma len_eq (h : g.Supports x) :
   rw [← spread_len, h.spread_eq len_bot, ← total_obj]
   rfl
 
-lemma pair_eq [ScoreTheory X] (h : g.Supports x) (y : X) :
+lemma pair_eq (h : g.Supports x) (y : X) :
     pair x y = g.lo * len y + ∑ i, g.jump i * pair (ind (cut x (g i.succ))) y := by
   rw [← spread_pair, h.spread_eq (by simp)]
   simp
 
-lemma pair_ind_eq [ScoreTheory X] (h : g.Supports x) (a : Obj X) :
+lemma pair_ind_eq (h : g.Supports x) (a : Obj X) :
     pair x (ind a) = g.lo * len a + ∑ i, g.jump i * len (cut x (g i.succ) ⊓ a) := by
   simp only [h.pair_eq, len_ind, pair_ind]
 end Supports
@@ -95,7 +95,7 @@ lemma le_snap_iff (i : Fin g.n) {s t} (l : g i.castSucc < s) (r : s ≤ g i.succ
       rw [snap, g.strictMono.le_iff_le, le_index, le_max_iff,
         or_iff_right (not_le.mpr ((g.lo_le _).trans_lt (g.lt_succ i)))]
 
-variable [CutTheory X] {D : Set X} {x : X}
+variable {D : Set X} {x : X}
 
 lemma round_score {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw D μ c)
     (hx : x ∈ D) (hy : g.round x ∈ D) :
@@ -128,7 +128,7 @@ lemma Supports.score_mem (p : g.Supports x) {μ : Measure (X → ℝ)} {c : ℝ}
   rw [p.round] at e
   exact e.mono fun ω h => h.symm ▸ g.snap_mem _
 
-lemma Supports.ae_mem [ScoreTheory X] (p : g.Supports x) :
+lemma Supports.ae_mem (p : g.Supports x) :
     ∀ᵐ t ∂displ 0 x, t ∈ range g := by
   obtain ⟨D,hd,hx,_⟩ := exists_maxFlat_pair x x
   obtain ⟨μ,h⟩ := hd.scores
@@ -161,8 +161,6 @@ lemma exists_range {S : Set ℝ} (hs : S.Finite) (hn : S.Nonempty) : ∃ g : Lev
   exact congrArg Subtype.val (e.apply_symm_apply ⟨x,hx⟩)
 
 end Levels
-
-variable [CutTheory X] [ScoreTheory X]
 
 lemma Simple.levels {x : X} (h : Simple x) : ∃ g : Levels, g.Supports x := by
   obtain ⟨S, hs⟩ := h.finite_displ

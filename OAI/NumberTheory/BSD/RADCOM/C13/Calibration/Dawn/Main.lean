@@ -96,9 +96,8 @@ lemma moments (p : x.Pair i j) :
 
 end Spot
 
-variable [Pen.Laws] [Eul.GramTheory] [VMark.JointTheory] [VMark.PECTheory]
+variable [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory]
 
-omit [Eul.GramTheory] in
 lemma gram_eq :
     x.H a = (x.Q b.g).gram b.Y.g Ob.rk a - (x.Q b.f).gram b.Y.g Ob.rk a :=
   x.form.pixel.gram_quot b.tests.good_g x.form.fine a
@@ -134,7 +133,6 @@ lemma right (p : x.Pair i j) :
 variable (p : x.Pair i j) (hz : x.z = {j}) (hp : x.p = .one i j) (hm : j % 8 = 0)
 include p hz hp hm
 
-omit [Eul.GramTheory] in
 lemma cross :
     x.H a i j = ∫ z in b.region, x.dens i j a z • z.1.s ∂b.m := by
   have cal : PhaseV.CalPair b.y b.B i j b.e b.L a := {

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Deck
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.HeckeWeil.AR.Sun
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.OrdersProof
@@ -34,7 +34,6 @@ def excess (s : Play E g) (M : ℝ) (V U : s.B.L) :=
 variable {V U : s.B.L} {M : ℝ}
 
 section
-variable [AngleAPI.{1,0}]
 
 lemma Light.inf (v : s.Light V) (u : s.Light U) : s.Light (V ⊓ U) :=
   ne_top_of_le_ne_top (WithTop.add_ne_top.mpr ⟨v,u⟩) (s.B.ht_inf_le V U)
@@ -77,7 +76,6 @@ lemma cheap_hcut (pos : 0 < M) {f} (c : s.Cheap M f) (t) :
   rw [h.hcut_eq]; exact h.cheap_cut pos c _
 
 section
-variable [AngleAPI.{1,0}]
 
 open OAI.NumberTheory.RankCircuits
 
@@ -172,8 +170,6 @@ private lemma local_close (l r) (ha : 0 < α) (c : Close s.A i f b α (s.q ^ 3))
   rw [sol.rate, ← total_obj, h.link.gauss.two, Real.sqrt_one, one_mul,
     ← h.G_dil, ← h.G_dil, h.link.solar_dist]
   exact c
-
-variable [AngleAPI.{1,0}]
 
 private lemma local_defect (ha : 0 < α) (c : Close s.A i b f α (s.q ^ 3))
     (lr : l ≤ r) {A : ℝ} (le : A ≤ (r-l) * gap V U -
@@ -318,7 +314,7 @@ lemma Ready.hit_bill (h : s.Ready) {a : s.A.X} (ha : s.IsSmall a)
 
 namespace Edge
 
-variable [AngleAPI.{1,0}] {p r : s.Panel} {i : Axis g} {β M : ℝ} {y : s.A.X}
+variable {p r : s.Panel} {i : Axis g} {β M : ℝ} {y : s.A.X}
     (e : s.Edge p r i β M y) (h : s.Ready) (good : s.Sound r)
     {z : ℝ} (hz : Window s.n z)
 include e h good hz
@@ -416,7 +412,7 @@ lemma upper (bp : 1 / (s.n:ℝ) ≤ β) (u : ℝ) :
 
 /-! ### Adding old hits -/
 
-omit e good hz [AngleAPI] in
+omit e good hz in
 private lemma freeze (a : s.A.X) (t : ℝ) :
     s.hcut a (s.σ * tz g s.n t / s.Λ) = s.hit t a := by
   rw [hit,h.hcut_eq,mul_div_cancel₀ _ h.Λp.ne']

@@ -292,10 +292,14 @@ theorem sharp : A.R.Sharp A.H A.J A.m where
 end OAI.NumberTheory.BSD.RADCOM.C14.Reel.Rigidity.World
 
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Reel
+open OAI.NumberTheory.HeckeWeil.AR
 
-public theorem entropy : Entropy where
-  main hR _ _ _ _ _ hH hc stops hJ survives := by
-    let A : Rigidity.World _ := ⟨_, _, _, _, _, _, hR, hH, hc, stops, hJ, survives⟩
-    exact ⟨A.rank_bound, A.sharp⟩
+/-- Entropy equality from finite survival bounds. -/
+public theorem entropy {C : Sheet} [C.Length] [C.Complete] {R : Reel C} (hR : R.Calibrated)
+    {H J : ℝ → C.Cut} {cap m mean : ℝ} (hH : R.Tree H) (hc : 0 < cap) (hs : R.Stops H cap)
+    (hJ : R.Extra J m) (surv : R.Survival H J m cap mean) :
+    R.ρ * mean ≤ len (H cap) ∧ (len (H cap) = R.ρ * mean → R.Sharp H J m) :=
+  let A : Rigidity.World C := ⟨_, _, _, _, _, _, hR, hH, hc, hs, hJ, surv⟩
+  ⟨A.rank_bound, A.sharp⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Reel

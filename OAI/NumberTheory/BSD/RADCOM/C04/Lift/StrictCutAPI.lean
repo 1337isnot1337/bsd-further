@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.StrictCut
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 import Mathlib.Topology.Order.AtTopBotIxx
 
 /-!
@@ -110,8 +110,6 @@ theorem strictCut_dil (hs : 0 < s) (x : X) (t : ℝ)
     simpa only [cut_dil hs, mul_div_cancel_right₀ _ hs.ne'] using
       cut_le_strictCut (dil s x) ((div_lt_iff₀ hs).mp hu)
 
-variable [CutTheory X]
-
 theorem strictCut_sup (x y : X) (t : ℝ) : strictCut (x ⊔ y) t = strictCut x t ⊔ strictCut y t :=
   tendsto_nhds_unique (tendsto_cut_right _ t)
     (((tendsto_cut_right x t).sup_nhds (tendsto_cut_right y t)).congr
@@ -124,15 +122,12 @@ theorem strictCut_inf (x y : X) (t : ℝ) : strictCut (x ⊓ y) t = strictCut x 
 
 variable {Y : Type*} [Flags Y]
 
-omit [CutTheory X] in
 theorem len_strictCut_eq_iff (x : X) (y : Y)
     : (∀ t, len (strictCut x t) = len (strictCut y t)) ↔ ∀ t, len (cut x t) = len (cut y t) := ⟨
   fun h t =>
     tendsto_nhds_unique ((tendsto_strictCut_left x t).len.congr h) (tendsto_strictCut_left y t).len,
   fun h t => tendsto_nhds_unique ((tendsto_cut_right x t).len.congr h) (tendsto_cut_right y t).len
 ⟩
-
-variable [CutTheory Y]
 
 theorem len_eq_of_strictCut {x : X} {y : Y} (h : ∀ t, len (strictCut x t) = len (strictCut y t))
     : len x = len y := by
@@ -143,7 +138,6 @@ theorem len_eq_of_strictCut {x : X} {y : Y} (h : ∀ t, len (strictCut x t) = le
   simp_rw [tailLen, ht, h]
 
 open MeasureTheory
-variable [LawTheory X] [LawTheory Y]
 
 theorem len_strictCut_eq_iff_displ (x : X) (y : Y)
     : (∀ t, len (strictCut x t) = len (strictCut y t)) ↔ displ 0 x = displ 0 y := by
@@ -155,7 +149,7 @@ theorem len_strictCut_eq_iff_displ (x : X) (y : Y)
   · intro h t
     rw [h]
 
-theorem len_strictCut_eq_iff_gap [StrikeAPI] (x : X) (y : Y)
+theorem len_strictCut_eq_iff_gap (x : X) (y : Y)
     : (∀ t, len (strictCut x t) = len (strictCut y t))
       ↔ ∀ t, gap x (anchor t) = gap y (anchor t) := by
   rw [len_strictCut_eq_iff_displ]

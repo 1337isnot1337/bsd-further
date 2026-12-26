@@ -83,8 +83,6 @@ lemma ae_ind {U} (hu : ind U ∈ S) :
   filter_upwards [k] with ω hw
   split_ifs at hw <;> simp [hw]
 
-variable [CutTheory X]
-
 lemma total : μ.real univ = c * rate X := by
   rw [← measureReal_congr h.seen_top, h.mass h.maximal.patch.top_mem, ← total_obj (X := X)]
   rfl
@@ -106,8 +104,6 @@ lemma ae_sup (hx : x ∈ S) (hy : y ∈ S) :
   refine (h.seen_sup (h.maximal.cut_mem hx t) (h.maximal.cut_mem hy t)).trans ?_
   simp only [le_max_iff]
   exact (h.seen_cut hx t).union (h.seen_cut hy t)
-
-variable [LawTheory X]
 
 lemma map_eval (hx : x ∈ S) :
     μ.map (fun ω => ω x) = c.toNNReal • displ 0 x := by
@@ -137,14 +133,12 @@ lemma mean (hx : x ∈ S) : (∫ ω, ω x ∂μ) = c * len x := by
   rw [h.map_eval hx, integral_smul_nnreal_measure, displ_mean] at k
   simpa [NNReal.smul_def, h.nonneg] using k.symm
 
-variable [StrikeAPI]
-
 lemma map_diff (hx : x ∈ S) (hy : y ∈ S) :
     μ.map (fun ω => ω y - ω x) = c.toNNReal • displ x y := by
   have := h.finite
   have k : Measurable (fun ω : X → ℝ => ω y - ω x) :=
     (measurable_pi_apply _).sub (measurable_pi_apply _)
-  refine strike_ext ((integrable_map_measure measurable_id'.aestronglyMeasurable
+  refine Strike.ext ((integrable_map_measure measurable_id'.aestronglyMeasurable
     k.aemeasurable).mpr ((h.integrable hy).sub (h.integrable hx)))
     (displ_int x y).smul_measure_nnreal fun s => ?_
   rw [strike, strike, integral_map k.aemeasurable (by fun_prop), integral_smul_nnreal_measure,
@@ -173,7 +167,6 @@ lemma sq (hx : x ∈ S) :
   filter_upwards [h.ae_zero] with ω hw
   simp [hw]
 
-omit [StrikeAPI] in
 lemma integrable_mul (hx : x ∈ S) (hy : y ∈ S) :
     Integrable (fun ω => ω x * ω y) μ := (h.lp hx).integrable_mul (h.lp hy)
 
@@ -238,7 +231,7 @@ lemma law : ScoreLaw S μ c where
 
 end Tiles
 
-variable {X : Type*} [Flags X] [CutTheory X] [StrikeAPI] [LawTheory X]
+variable {X : Type*} [Flags X]
 
 lemma MaxFlat.law {S : Set X} (h : MaxFlat S) {c : ℝ} (hc : 0 ≤ c) : ∃ μ, ScoreLaw S μ c := by
   obtain ⟨ν, m⟩ := Stone.model h.patch hc

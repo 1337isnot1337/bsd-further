@@ -26,13 +26,5 @@ structure Frame (L : Arena T W P) (D : Finset Draw) : Prop where
   bench : (k.bench L D).Fine
   product : (k.bench L D).Product (L.fieldPen D) (k.testPen D)
 
-class FrameLaw : Prop where
-  get
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {k : Kit T W P} {L D}
-    : k.Active L D → k.Frame L D
-
 end Kit
 end OAI.NumberTheory.BSD.RADCOM.Trials

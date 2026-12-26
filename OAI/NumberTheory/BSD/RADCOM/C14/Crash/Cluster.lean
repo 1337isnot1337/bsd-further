@@ -26,7 +26,7 @@ variable {ι : Type} {L : Type u} [RankLat L] {T : Arena ι L}
 variable {π : Equiv.Perm ℕ} {e : RIso L L} {A B : Set ℕ}
 variable {c d : Load} {x y : F L} {p : Param} {η t : ℝ}
 
-private lemma transfer {X : Type*} [WBT X] [LawTheory X]
+private lemma transfer {X : Type*} [WBT X]
     (hn : rate X = 1) {x y x' y' : X} {r d m H : ℝ}
     (h : Bnd x' y' r d) (k : Bnd x y (r/2) m)
     (hsmall : (dist x x' + dist y y') * exp H ≤ 1)
