@@ -73,24 +73,12 @@ lemma light_cost [Finite G] (h : Short r s t i j) (pale : Pale p C) :
 
 lemma light_airy [Finite G] {Q : Subgroup G}
     (pale : Pale p A) (h : r.Airy Q) : (e.light r).Airy Q := by
-  let U := Subgroup.zpowers e.z
   intro x hx
-  have v : x.val ∈ r.fixed Q := (r.sync_sub (e.lit_stable r)).map_fixed hx
-  obtain ⟨a,ha⟩ := h v
-  refine Dance.cop_mem e.lit_cop ?_ ?_
-  · refine ⟨⟨_,r.sweep_fixed U a⟩,Subtype.ext ?_⟩
-    change (e.lit r).subtype ((r.sub (e.lit_stable r)).sweep Q _) = _ • x.val
-    rw [(r.sync_sub _).map_sweep]
-    have cx : (r.sweep Q) (r.sweep U a) = r.sweep U (r.sweep Q a) := by
-      let _ := Fintype.ofFinite U
-      rw [r.sweep_apply U,r.sweep_apply U,map_sum]
-      refine Finset.sum_congr rfl fun g _ ↦ (r.central_sweep Q (z := g.val) ?_ a).symm
-      intro k _
-      obtain ⟨i,hi⟩ := g.2
-      exact hi ▸ (e.central k).zpow_left i
-    exact cx.trans (ha.symm ▸ r.sweep_card U x.2)
-  · rw [(pale.sub _).kills]
-    exact zero_mem _
+  have w := r.sync_sub (e.lit_stable r)
+  obtain ⟨a,ha,eq⟩ := r.reach_powers r e.z (i := r.sweep Q)
+    (fun y ↦ (r.central_sweep Q (fun k _ ↦ e.central k) y).symm)
+    e.lit_cop pale x.2 (h (w.map_fixed hx))
+  exact ⟨⟨a,ha⟩,Subtype.ext ((w.map_sweep Q ⟨a,ha⟩).trans eq)⟩
 
 def dusk (r : Dance G A) : AddSubgroup A := (r e.z + AddMonoidHom.id _).ker
 

@@ -160,23 +160,11 @@ lemma string {g : G} (d : dm (S.R g) = 1) (x : sl p) (hx : S.beat g x = x) :
 lemma detects {g : G} (cop : Nat.Coprime (orderOf g) p) [Finite G]
     (f : sl p →+ k) (fix : ∀ x, f (S.beat g x) = f x)
     (nil : ∀ x, S.beat g x = x → f x = 0) : f = 0 := by
-  let H : Subgroup G :=
-    { carrier := {a | ∀ x, f (S.beat a x) = f x}
-      one_mem' := fun x ↦ by rw [Dance.one]
-      mul_mem' := fun {a b} ha hb x ↦ by rw [Dance.mul,ha,hb]
-      inv_mem' := fun {a} ha x ↦ by rw [← ha (S.beat _ x),Dance.act_inv] }
-  let Q := Subgroup.zpowers g
-  have le : Q ≤ H := Subgroup.zpowers_le.mpr fix
-  apply DFunLike.ext
-  intro x
-  let _ := Fintype.ofFinite Q
-  have e := nil (S.beat.sweep Q x) (S.beat.sweep_fixed Q x _ (Subgroup.mem_zpowers _))
-  rw [Dance.sweep_apply,map_sum,Finset.sum_congr rfl (fun a _ ↦ le a.2 x),
-    Finset.sum_const,Finset.card_univ,← Nat.card_eq_fintype_card,Nat.card_zpowers,
-    nsmul_eq_mul] at e
-  have nz : (orderOf g : k) ≠ 0 :=
-    fun z ↦ p.2.coprime_iff_not_dvd.mp cop.symm ((ZMod.natCast_eq_zero_iff ..).mp z)
-  exact (mul_eq_zero.mp e).resolve_left nz
+  refine DFunLike.ext _ _ fun x ↦ ?_
+  obtain ⟨y,hy,e⟩ := S.beat.reach_powers (Dance.trivial G k) g (i := f) (p := p)
+    fix (by rwa [Nat.card_zpowers]) ⟨inferInstance,fun _ ↦ by simp⟩
+    (b := f x) (fun _ _ ↦ rfl) ⟨x,rfl⟩
+  exact e.symm.trans (nil y (hy _ (Subgroup.mem_zpowers _)))
 
 lemma dim_probe {g : G} (d : dm (S.R g) = 1)
     (cop : Nat.Coprime (orderOf g) p) [Finite G]

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Pulse
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Vane
+import Mathlib.FieldTheory.Finite.Basic
 
 @[expose] public section
 noncomputable section
@@ -102,20 +103,15 @@ structure Dart (F : Broad p G) (g : G) : Prop extends Crisp F.toSpy g where
 
 lemma dart (x : Gl p) (d : x.val.det = 1) (h : x.val.trace = 0) :
     Dart F (F.lift x) := by
-  rw [Matrix.trace_fin_two,← eq_neg_iff_add_eq_zero] at h
   have z : x*x = -1 := by
-    rw [Matrix.det_fin_two,h] at d
-    apply Units.ext
-    rw [Units.val_mul,Units.val_neg,Units.val_one]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_two,h]
-    · linear_combination -d
-    · ring
-    · ring
-    · linear_combination -d
+    have e := pr_sq x.val
+    rw [pr_val,h,d,zero_smul,sub_zero,smul_mul_assoc,mul_smul_comm,smul_smul,
+      show (2:k)*2 = 4 by ring,zero_pow (by decide : (2:ℕ) ≠ 0),mul_one,zero_sub,
+      neg_smul,← smul_neg] at e
+    exact Units.ext (smul_right_injective _ F.four_ne e)
   refine ⟨⟨?_,?_,?_⟩,?_⟩
   · rw [F.peek]; exact Units.ext d
-  · rw [F.peek,Matrix.trace_fin_two,h,neg_add_cancel]
+  · rw [F.peek,h]
     simpa using F.four_ne.symm
   · refine F.cop.of_dvd_left (orderOf_dvd_of_pow_eq_one ?_)
     rw [← map_pow,show 4 = 2*2 from rfl,pow_mul,sq,sq,z]
@@ -123,11 +119,7 @@ lemma dart (x : Gl p) (d : x.val.det = 1) (h : x.val.trace = 0) :
   · rw [← map_mul,z]; rfl
 
 lemma darts : ∃ i j, Dart F i ∧ Dart F j ∧ Dart F (i*j) := by
-  have : ∃ a b : k, a*a+b*b = -1 := by
-    rcases F.either with rfl | rfl
-    · exact ⟨1,1,by decide⟩
-    · exact ⟨2,0,by decide⟩
-  obtain ⟨a,b,h⟩ := this
+  obtain ⟨a,b,h⟩ := ZMod.sq_add_sq p (-1)
   let x : Mat k := !![0,1;-1,0]
   let y : Mat k := !![a,b;b,-a]
   have dx : x.det = 1 := by simp [x,Matrix.det_fin_two]
@@ -136,17 +128,15 @@ lemma darts : ∃ i j, Dart F i ∧ Dart F j ∧ Dart F (i*j) := by
     linear_combination -h
   let i : Gl p := Matrix.GeneralLinearGroup.mkOfDetNeZero x (dx.symm ▸ one_ne_zero)
   let j : Gl p := Matrix.GeneralLinearGroup.mkOfDetNeZero y (dy.symm ▸ one_ne_zero)
-  refine ⟨_,_,F.dart i dx ?_,F.dart j dy ?_,?_⟩
-  · change x.trace = _
-    simp [x,Matrix.trace_fin_two]
-  · change y.trace = _
-    simp [y,Matrix.trace_fin_two]
-  · rw [← map_mul]
-    apply F.dart
-    · change (x*y).det = _
-      rw [Matrix.det_mul,dx,dy,one_mul]
-    · change (x*y).trace = _
-      simp [x,y,Matrix.trace_fin_two]
+  have di := F.dart i dx (show x.trace = 0 by simp [x])
+  have dj := F.dart j dy (show y.trace = 0 by simp [y])
+  refine ⟨_,_,di,dj,?_⟩
+  rw [← map_mul]
+  apply F.dart
+  · change (x*y).det = 1
+    rw [Matrix.det_mul,dx,dy,one_mul]
+  · change (x*y).trace = 0
+    simp [x,y,Matrix.trace_fin_two]
 
 lemma detect [Finite G] (pale : Pale p A)
     {r : Dance G A} (x : A) (dark : r F.duskG x = x)
