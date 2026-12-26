@@ -193,11 +193,7 @@ public lemma shear [Nonempty I] (hb : 0 ≤ b) (hτ : 0 ≤ τ)
     (hd : ∀ i, A i i = 1) (mask : ∀ i j, i ≠ j → A i j ≠ 0 → p i = false ∧ p j = true)
     (hc : 0 ≤ c) (bound : ∀ i j, ‖A i j‖ ≤ exp (τ * b + c)) :
     Nonempty (Peel A z τ (m * b) b ((c + log 3) + 2 * log (Fintype.card I))) := by
-  have hcut i j : (A - 1) i j ≠ 0 → p i = false ∧ p j = true := by
-    by_cases h : i = j
-    · simp [h, hd]
-    rw [Matrix.sub_apply, one_apply_ne h, sub_zero]
-    exact mask i j h
+  have hcut := ShearNF.cut_sub_one hd mask
   have hbnd i j : ‖(A - 1) i j‖ ≤ exp (τ * b + c) := by
     rw [Matrix.sub_apply]
     by_cases h : i = j
