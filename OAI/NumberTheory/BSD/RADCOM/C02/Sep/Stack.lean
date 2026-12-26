@@ -90,28 +90,24 @@ private lemma hub_blocks (x : ∀ i, QBox (A i) (F i)) (J : ℝ) :
   let g := (blocks x).plant f.z
   let e (i : I) (p : A i × (x i).C × F i) : (Σ i, A i) × g.X :=
     (⟨i,p.1⟩, ⟨i,p.2.1⟩, ⟨i,p.2.2⟩)
-  let T (i : I) := (Set.range (e i)).indicator g.tensor
-  have support (i p) (h : T i p ≠ 0) : p ∈ Set.range (e i) := by
-    by_contra hn
-    exact h (Set.indicator_of_notMem hn _)
-  have tag (i) (p) (h : T i p ≠ 0) : p.1.1 = i := by
-    obtain ⟨a,rfl⟩ := support i p h
-    rfl
+  -- The first coordinate partitions the tensor. On its support the other two tags agree.
+  let T (i : I) (p : (Σ i, A i) × g.X) := if p.1.1 = i then g.tensor p else 0
   have total : ∑ i, T i = g.tensor := by
     funext p
-    rw [Finset.sum_apply, Finset.sum_eq_single p.1.1]
-    · by_cases h : g.tensor p = 0
-      · simp [T, Set.indicator, h]
-      apply Set.indicator_of_mem
-      rcases p with ⟨⟨i,a⟩,⟨j,c⟩,⟨k,y⟩⟩
-      by_cases hi : i = j
-      · subst j
-        by_cases hk : k = i
-        · subst k; exact ⟨(a,c,y),rfl⟩
-        · simp [g, Gen.tensor, plant, blocks, hk] at h
-      · simp [g, Gen.tensor, plant, blocks, hi] at h
-    · exact fun i _ hi => by_contra fun hn => hi (tag i p hn).symm
-    · simp
+    simp [Finset.sum_apply, T]
+  have support (i p) (h : T i p ≠ 0) : p ∈ Set.range (e i) := by
+    rcases p with ⟨⟨j,a⟩,⟨k,c⟩,⟨l,y⟩⟩
+    have hj : j = i := of_not_not fun hn => h (ite_eq_right hn)
+    subst j
+    have hk : i = k := by
+      by_contra hn
+      simp [T, g, Gen.tensor, plant, blocks, hn] at h
+    subst k
+    have hl : l = i := by
+      by_contra hn
+      simp [T, g, Gen.tensor, plant, blocks, hn] at h
+    subst l
+    exact ⟨(a,c,y), rfl⟩
   have supp : (g.place 1 (hub J)).supp ⊆
       ({hub J, cloud 1 0, cloud 1 f.z} : Finset Site) := by
     rintro a ⟨p,q,h⟩
@@ -144,12 +140,9 @@ private lemma hub_blocks (x : ∀ i, QBox (A i) (F i)) (J : ℝ) :
     · refine and_congr (imp_congr_right fun _ => ?_) (imp_congr_right fun _ => ?_)
       · exact ⟨fun h => eq_of_heq (Sigma.mk.inj h).2, fun h => congrArg (Sigma.mk i) h⟩
       · exact ⟨fun h => eq_of_heq (Sigma.mk.inj h).2, fun h => congrArg (Sigma.mk i) h⟩
-  · intro p hp
-    exact support i p hp
+  · exact support i
   · intro p
-    rw [show T i (e i p) = g.tensor (e i p) from
-      Set.indicator_of_mem (show e i p ∈ Set.range (e i) from ⟨p,rfl⟩) g.tensor]
-    simp [g, Gen.tensor, plant, blocks, e]
+    simp [T, g, Gen.tensor, plant, blocks, e]
 
 lemma w_pile_blocks [Finite E] [Nonempty (Σ i, A i)]
     {x : ∀ i, QBox (A i) E} (hx : ∀ i, (x i).Full)
