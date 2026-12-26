@@ -48,7 +48,7 @@ theorem GaugeOp.Fine.sec_nonneg
   have tight :=
     P.tight_secArr_integral hc ii ht hd a v hv (col.stable (W.colsCol (Fin d.toNat)))
       (col.stable (W.colsCol V)) ig
-  have mono := P.secLaw.mono_secArr ht hd a v hv
+  have mono := P.mono_secArr ht hd a v hv
   exact ⟨tight.im hc, ((tight.deg_im_mono hc mono).trans (zero _)).ge⟩
 
 variable [C.Length] [C.Complete]

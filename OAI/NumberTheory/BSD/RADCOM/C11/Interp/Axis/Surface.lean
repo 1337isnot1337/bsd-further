@@ -99,9 +99,7 @@ lemma surf_here_path (ha : Well T L B) {S}
     apply h.valid.picks (fun ω => (ops ω).surfSec_le_full L B S)
       (fun ω => (ops ω).sec_le_full ..)
       (fun x : R => (⟨_, hi x x.prop⟩ : S))
-    · intro ω
-      exact ((ops ω).surfLaw.surf_path ha.mat ha.dom.pos a w hw _
-        (fun _ => rfl)).1
+    · exact fun ω => ((ops ω).surfPath ha.mat ha.dom.pos a w hw hi).1
     · exact Arr.mem_map.mpr ⟨_, hf.mem, rfl⟩
 
 lemma surf_tuple_path (ha : Well T L B)

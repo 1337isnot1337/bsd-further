@@ -1,7 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecService
+public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Sec
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Code
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Linear
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Eval
@@ -22,7 +24,23 @@ theorem rows_mem {S : Finset Γ} [DecidableEq (↥S)] {L q}
       ∈ (pathVB a w L q).hom (Bundle.lines (fun x : S => torLine (pathT a w x))) :=
   Bundle.mem_lines_right.mpr (fun x => PathFacts.pathRow_mem h hq a w x)
 
-theorem mulSec {L q L' q'} (h : IsTwist L q) (hq : 0 < q)
+/-! ## Curve section rules -/
+
+public theorem mono_secArr {L q} (h : IsTwist L q) (hq : 0 < q)
+    (a w) {S : Finset Γ} (hS : q < S.card) :
+    (P.secArr a w L q S).Mono := by
+  classical
+  exact P.mono_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
+    (PathFacts.pathRows_left h hq a w hS)
+
+public theorem sec_full {L q} (h : IsTwist L q) (hq : 0 < q)
+    (a w) {S : Finset Γ} (hS : (S.card : ℤ) < q) :
+    P.sec a w L q S = (W.cols S).full := by
+  classical
+  exact (P.epi_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
+    (PathFacts.pathRows_right h hq a w hS)).im
+
+public theorem mulSec {L q L' q'} (h : IsTwist L q) (hq : 0 < q)
     (h' : IsTwist L' q') (hq' : 0 < q')
     {u} (hu : u ∈ code (L'-L)) (a w) (S : Finset Γ) [DecidableEq (↥S)] :
     (W.mtrx (Matrix.diagonal (fun x : S => u x))).map (P.sec a w L q S) ≤ P.sec a w L' q' S := by
@@ -41,7 +59,7 @@ theorem mulSec {L q L' q'} (h : IsTwist L q) (hq : 0 < q)
   rw [P.mat_smul (P.frame_spec _) (P.baseMat_spec _) (PathFacts.pathRow_mem h hq a w x),
     Matrix.smul_apply, mul_smul_comm]
 
-theorem colSec {L q} (h : IsTwist L q) (hq : 0 < q)
+public theorem colSec {L q} (h : IsTwist L q) (hq : 0 < q)
     {u} (hu : u ∈ code L) (a) (S : Finset Γ) :
     (W.col (fun x : S => u x)).im ≤ P.sec a 0 L q S := by
   classical
@@ -62,14 +80,29 @@ theorem colSec {L q} (h : IsTwist L q) (hq : 0 < q)
   rw [Matrix.one_apply_eq, mul_smul_comm, mul_one, smul_mul_assoc, Units.mul_inv,
     Algebra.algebraMap_eq_smul_one]
 
-theorem surfPath (P : GaugeOp W (Fin 2))
+/-! ## Surface section rules -/
+
+public theorem mono_surfSecArr (P : GaugeOp W (Fin 2))
+    {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B)
+    {S : Finset Tor2} {S₁ S₂ : Finset Γ}
+    (h₁ : B 0 0 < S₁.card) (h₂ : B 1 1 < S₂.card)
+    (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, ![x,y] ∈ S) :
+    (P.surfSecArr L B S).Mono := by
+  classical
+  exact P.mono_gaugedArr (P.frame_spec _)
+    (Bundle.mem_lines_right.mpr (fun x => PathFacts.surfRow_mem h hp x))
+    (PathFacts.surfRows_left h hp h₁ h₂ hS)
+
+public theorem surfPath (P : GaugeOp W (Fin 2))
     {L : Line surf} {B} (h : IsMat L B) (hp : BinPos B)
     (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1))
-    {S : Finset Tor2} {T : Finset Γ} (t : T → S) (ht : ∀ x : T, (t x).val = pathT a w x) :
+    {S : Finset Tor2} {T : Finset Γ} (hi : ∀ x ∈ T, pathT a w x ∈ S) :
+    let t : T → S := fun x => ⟨pathT a w x, hi x x.prop⟩
     let U := (W.sel t).map (P.surfSec L B S)
     let V := P.sec a w (L.pull (path a w)) (qval B w) T
     U ≤ V ∧ (BinPos (B - outer (perp w)) → U = V) := by
   classical
+  intro t
   dsimp only [surfSec, sec, surfSecArr, secArr]
   obtain ⟨f,hf,hm,hr⟩ := PathFacts.surfRow_path h hp a w hw
   have hq := hp.qval_pos h.symm (show w ≠ 0 by rintro rfl; simp [IsCoprime] at hw)
@@ -78,35 +111,12 @@ theorem surfPath (P : GaugeOp W (Fin 2))
       W.sel t ⊚ P.gaugedArr (fun x : S => x.val) e (fun x => surfRow L B x) =
       P.gaugedArr (fun x : T => pathT a w x) e
         (fun x => pathRow a w (L.pull (path a w)) (qval B w) x * f) := by
-    simp_rw [hr, ← ht]
+    simp_rw [hr]
     exact W.sel_opMat ..
   rw [← Arr.im_comp, selG]
   constructor
   · rw [P.gaugedArr_mul (P.frame_spec _) (P.frame_spec _) hf hs]
     exact Arr.im_comp_le_im ..
   · exact fun hb => P.im_gaugedArr_mul (P.frame_spec _) (P.frame_spec _) hf hs (hm hb)
-
-public theorem secLaw (P : GaugeOp W I) : P.SecLaw where
-  mono_secArr := by
-    classical
-    intro L q h hq a w S hS
-    exact P.mono_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
-      (PathFacts.pathRows_left h hq a w hS)
-  sec_full := by
-    classical
-    intro L q h hq a w S hS
-    exact (P.epi_gaugedArr (P.frame_spec _) (rows_mem h hq a w)
-      (PathFacts.pathRows_right h hq a w hS)).im
-  mul_sec := mulSec P
-  col_sec := colSec P
-
-public theorem surfLaw (P : GaugeOp W (Fin 2)) : P.SurfLaw where
-  mono_surfSecArr := by
-    classical
-    intro L B h hp S S₁ S₂ h₁ h₂ hS
-    exact P.mono_gaugedArr (P.frame_spec _)
-      (Bundle.mem_lines_right.mpr (fun x => PathFacts.surfRow_mem h hp x))
-      (PathFacts.surfRows_left h hp h₁ h₂ hS)
-  surf_path := surfPath P
 
 end OAI.NumberTheory.BSD.RADCOM.C11.GaugeOp

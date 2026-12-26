@@ -71,7 +71,7 @@ theorem mul_grSec
     (fun ω => (ops ω).sec_le_full ..)
     (fun ω => (ops ω).sec_le_full ..)
     _
-    (fun ω => (ops ω).secLaw.mul_sec hL hd hL' hd' hu a w S)
+    (fun ω => (ops ω).mulSec hL hd hL' hd' hu a w S)
 
 end Valid
 
