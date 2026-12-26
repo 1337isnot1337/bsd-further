@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Drop.Split
 
@@ -19,9 +20,6 @@ variable {F : Frame} [Copies F] {τ : Type} {D : τ → Slots}
 
 
 namespace Tiny
-lemma unit (F : Frame) [Copies F] [Full F] : Tiny F.unit :=
-  ⟨Slots.of Unit, ⟨singletonUnit F (Slots.of Unit)⟩⟩
-
 lemma copy (F : Frame) [Copies F] (I : Slots) : Tiny (F.copy I) :=
   ⟨I, ⟨F.id _⟩⟩
 
