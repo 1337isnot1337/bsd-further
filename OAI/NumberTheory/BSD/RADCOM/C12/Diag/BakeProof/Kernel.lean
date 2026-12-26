@@ -94,13 +94,12 @@ theorem kernel (h : a.Has b f) (s : TrueImage D (f 1))
   let u := (x.read y f 1).ker
   have wit : x.pack.Wit u := (h.tight s).ker
   have see z := a.see_on b (h.on z)
-  have eta z : D.η.cut (x.see y f z).ker = u := by
-    rw [D.η.cut_kerT, h.seen]
-  have reg z : D.Reg (x.obj z) u :=
-    (a.bundle_obj z).reg_of_eq (by rw [← (see z).src]; exact ker_le_full _) (eta z)
+  have reg z : D.Reg (x.obj z) u := by
+    simpa only [h.seen] using (a.bundle_obj z).reg_ker (see z).src
   have align (z : Z) : ∃ i, (i :ₒ D.pre (x.obj z) u ⟶ C z) ∧ i.Iso ∧
       x.i z ⊚ D.inc (x.obj z) u = g z ⊚ i := by
-    have eq := ((b.bundle_obj z).saturated_ker (see z)).sat_eq (eta z)
+    have eq := (b.bundle_obj z).sat_ker (see z)
+    rw [h.seen] at eq
     have ha := a.on z
     have hg := on z
     have ker : (x.i z ⊚ D.inc (x.obj z) u).im = (g z).im := by
@@ -121,19 +120,17 @@ theorem cokernel (h : a.Has b f) (s : ∀ z, TrueImage D (f z))
   let u := (x.read y f 1).im
   have wit : y.pack.Wit u := (h.tight (s 1)).im
   have see z := a.see_on b (h.on z)
-  have eta z : D.η.cut (x.see y f z).im = u := by
-    rw [D.η.cut_imT, h.seen]
-  have reg z : D.Reg (y.obj z) u :=
-    (b.bundle_obj z).reg_of_eq (by rw [← (see z).tgt]; exact im_le_full _) (eta z)
+  have reg z : D.Reg (y.obj z) u := by
+    simpa only [h.seen] using (b.bundle_obj z).reg_im (see z).tgt
   have align (z : Z) : ∃ i, (i :ₒ D.post (y.obj z) u ⟶ C z) ∧ i.Iso ∧
       i ⊚ D.proj (y.obj z) u = g z ⊚ y.i z := by
     have con := a.conj b (h.on z)
-    have eq := ((s z).conj con.symm).sat_eq (eta z)
-    rw [(see z).tgt] at eq
+    have eq := ((s z).conj con.symm).sat_eq (D.η.cut_imT _)
+    rw [(see z).tgt, h.seen] at eq
     have hb := b.on z
     have hg := on z
     have im : (g z ⊚ y.i z).ker = (D.proj (y.obj z) u).ker := by
-      rwₒ [ker_comp, (reg z).ker_proj, eq, ← (ex z).eq, ← con.im, (b.iso z).mono.comap_map]
+      rwₒ [ker_comp, (reg z).ker_proj, eq, ← (ex z).eq, ← (b.iso z).map_inv, con.symm.im]
     have eg := (epi z).comp (b.iso z).epi (by wt)
     exact ⟨_, by wt, iso_outOf eg (D.epi_proj ..) (by wt) im,
       outOf_comp (D.epi_proj ..) (by wt) im.ge⟩
