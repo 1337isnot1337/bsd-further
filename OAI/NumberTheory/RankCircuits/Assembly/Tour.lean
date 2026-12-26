@@ -49,7 +49,7 @@ private lemma debit {x y : ℝˢ} {s t} (h : Capped (x+y) s) (g : std t ≤ₐ[2
   rw [std_sub]
   trop only [h,g]
 
-theorem Clutch.tour [Engine] [Setup.Resonance]
+theorem Clutch.tour [Engine]
     (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (u : Por.Span F ξ ε) :
     ∃ R, Tour L M j G K R := by
   let r := M.trips L leg j
@@ -58,9 +58,9 @@ theorem Clutch.tour [Engine] [Setup.Resonance]
   let q : Strip := ⟨0,1/10,1,1,2000, by norm_num,le_rfl,zero_lt_one,zero_lt_one,
     by norm_num⟩
   let m := F.seal L.d q j c.pace.eps
-  obtain ⟨ideal,echo⟩ := M.resonance (j := j) u leg (F.dawn_ret (ns_std (G.east 0)))
+  have echo := M.resonance (j := j) u leg (F.dawn_ret (ns_std (G.east 0)))
     ((std_strictMono (zero_lt_one.trans_le G.hm)).le) (by trop only) c.hoard.sectionFloor
-  obtain ⟨_,ec,v,R,a⟩ := (echo.and (c.prize L q j leg)).exists
+  obtain ⟨_, ⟨ideal, ec⟩, v, R, a⟩ := (echo.and (c.prize L q j leg)).exists
   let X := m.localFlags (F.lamps (G.east 0) (Q j))
   let S := m.localFlags (L.ideals F j ε)
   have stamp (i) : m.atSlot ((Q j).s i) = F.mark L.d (L.slot i) (j.val+1) ε _ := by

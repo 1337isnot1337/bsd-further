@@ -4,7 +4,6 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Championship
 public import OAI.NumberTheory.RankCircuits.Assembly.Airport
-public import OAI.NumberTheory.RankCircuits.Echo.Audible
 public import OAI.NumberTheory.RankCircuits.Por.Motion
 public import OAI.NumberTheory.RankCircuits.Pas.Long
 public import OAI.NumberTheory.RankCircuits.Pas.Pulse
@@ -28,7 +27,6 @@ theorem Cab.airBudget (F : Cab z) (r : F.Lit) (c : F.Choreography)
     (b : Ballet.Theorem) :
     AirBudget z := by
   intro G
-  have : Setup.Resonance := Setup.resonance
 
   obtain ⟨ξ,w,por⟩ := (Strip.strut_slow.and (Por.motion (sharp_air z) r F.pulse)).exists
 
