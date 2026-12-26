@@ -273,12 +273,12 @@ theorem Join.Dusk.CellAPI : Dusk.CellAPI :=
   from_providers Dusk.Inner.cells Witt.rowAPI Witt.transferAPI
 
 theorem Join.Dusk.BranchAPI : Dusk.BranchAPI :=
-  from_providers Dusk.Down.branchService Witt.jetRowAPI Rostrum.prism Dusk.pay_api
+  from_providers Dusk.Down.branchService Witt.jetRowAPI Dusk.pay_api
     Join.Dusk.CellAPI Witt.rowAPI Dusk.digit_api
 
 theorem Join.Rostrum.MarketTheorem : Rostrum.MarketTheorem :=
-  from_providers Rostrum.marketTheorem Rostrum.backend Rostrum.Winery.provide Rostrum.wapi
-    Rostrum.prism Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.jetForceAPI
+  from_providers Rostrum.marketTheorem Rostrum.backend Rostrum.Winery.provide
+    Join.Dusk.CellAPI Dusk.digit_api Join.Dusk.BranchAPI Witt.jetForceAPI
     Witt.jetRowAPI Rostrum.Bureau.panorama Fan.density_service Rostrum.supplied
 
 theorem Join.CT.SlideAPI : CT.SlideAPI :=
@@ -297,7 +297,7 @@ theorem Join.CT.ArithmeticAPI : CT.ArithmeticAPI :=
 
 theorem Join.Rays.Material : Rays.Material :=
   from_providers Rays.material_service Fan.density_service Join.Dusk.CellAPI Dusk.digit_api
-    Join.Dusk.BranchAPI Witt.rowAPI Witt.digitAPI Rostrum.prism Witt.jetRowAPI Dusk.Inner.residues
+    Join.Dusk.BranchAPI Witt.rowAPI Witt.digitAPI Witt.jetRowAPI Dusk.Inner.residues
     Dusk.pay_api Dusk.provideAskCopy Dusk.Down.askCostService
 
 theorem Join.C02.Opening : C02.Opening :=
@@ -339,7 +339,7 @@ theorem Join.Coh.ReturnTheory.{u} : Coh.ReturnTheory.{u} :=
 theorem Join.C04.Construction : C04.Construction :=
   from_providers C04.construction Join.HW.AR.RecognitionAPI HeckeWeil.AR.strikeAPI
     HeckeWeil.AR.instAngleAPI logChebot Jet.geometryAPI HeckeWeil.AR.cutAPI HeckeWeil.AR.scoreAPI
-    HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism HeckeWeil.AR.rescaleAPI
+    HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI HeckeWeil.AR.rescaleAPI
     HeckeWeil.G.resetAPI C02.Gaussian.Focus.api C02.festival
     Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
     BookData.creation HeckeWeil.AR.productDisplAPI C03.Casting.theory

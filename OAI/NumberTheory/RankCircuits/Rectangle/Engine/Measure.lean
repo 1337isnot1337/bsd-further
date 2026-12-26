@@ -48,12 +48,11 @@ end Atlas
 
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def dust (p : HPrime) := ★[A := z.atlas p](A.g.err)
 @[internal] def cloud (p : HPrime) : HMeasure (z.chip p) := ★[A := z.atlas p](A.measure)
 
-omit [PrismAPI] in
 lemma inv_large (r : ℝˢ) :
     0 < r → (0 < hexp (-r) ∧ hexp (-r) ≤ r⁻¹) := by
   standardize

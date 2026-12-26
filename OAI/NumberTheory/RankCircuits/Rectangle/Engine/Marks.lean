@@ -17,7 +17,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 open HX.Obj
 variable {o : Obs z.G} {x y : z.Bit o}

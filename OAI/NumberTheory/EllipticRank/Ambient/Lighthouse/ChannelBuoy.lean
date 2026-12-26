@@ -18,7 +18,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run)
+variable (z : Run)
 
 /-- Sonar avoiding dry flags. -/
 def deep (p o) : Filter (z.Dot p o) where

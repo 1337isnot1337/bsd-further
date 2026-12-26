@@ -35,8 +35,6 @@ variable {x}
 /-- Branch matrix action on arrays. -/
 def belt (A : P.Col) (c : F.Swab x) : F.Swab x := fun j t => P.play A (c j t)
 
-variable [PrismAPI]
-
 /-- Subgroup of silent color arrays (at a desk and stamp). -/
 def wash (d : P.Row x) (s : Stamp) : AddSubgroup (F.Swab x) where
   carrier := {c | ∀ j, (P.shade s).check d (c j)}

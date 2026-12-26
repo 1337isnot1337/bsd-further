@@ -102,7 +102,7 @@ def bill (P : Cabin C α) : XCfg S K α :=
   XCfg.record (S.core (B.depth i)) (P.wire i)
 
 /-- Buy input tap by paying upgrade fee plus error, via Hoist. -/
-lemma pays [WAPI] (he : 0 < ε) :
+lemma pays (he : 0 < ε) :
     ∃ t, 0 ≤ t ∧ ∀ {α : Type} [Finite α] [Nonempty α] {P : Cabin C α}
       {c : XCfg S K α} {ts}, XValid c ts → P.Shield d c →
       c.Holds (S.core (-t)) (P.wire i) →

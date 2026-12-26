@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Routing
@@ -90,7 +91,7 @@ lemma octave (c : Band) (h : 2*c.a < c.b) :
   have pos := c.pos.trans he
   exact ⟨⟨e,d,pos,by cash⟩,⟨he,hi⟩,show 2*e<d by cash⟩
 
-variable [PrismAPI] {A B C : ℝ} {table : Responses K}
+variable {A B C : ℝ} {table : Responses K}
 
 /-- Installed pad sensors force center comparisons too, enabling
 recovery of the message and sensors. -/

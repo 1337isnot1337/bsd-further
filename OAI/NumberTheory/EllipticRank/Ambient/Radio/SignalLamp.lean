@@ -26,8 +26,6 @@ open Classical in
 def canes (x : z.Bit o) : z.Wand b.port :=
   if h : ∃ f, b.bench.Mild f ∧ b.pointsTo f = x then h.choose else 0
 
-variable [PrismAPI]
-
 def color (D : z.specimen p b.load) (x : z.Bit o) : z.cfg.yarn (z.cell D) :=
   z.wave D (b.canes x)
 

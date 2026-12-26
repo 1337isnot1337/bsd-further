@@ -20,7 +20,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 
 @[internal] abbrev bowtop (s : Slot) (a : Mode) : z.soil p := z.stroke 2 ◃ z.berth s a

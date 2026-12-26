@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Spread
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Rate
+import OAI.NumberTheory.RankCircuits.W.Tag
 
 @[expose] public section
 noncomputable section
@@ -176,12 +177,12 @@ lemma plantedX {A : XArena C v.2} {w : World S v.1 α} (h : (x.attach T).Watches
     exact le_min (by linarith [mul_le_mul_of_nonneg_left d₁ hn.le])
       (by linarith [mul_le_mul_of_nonneg_left d₂ hn.le])
 
-lemma XEstate.plant [WAPI] [IsGalois ℚ K] {k : XKit C} (E : XEstate k) (hx : x.Stock)
+lemma XEstate.plant [IsGalois ℚ K] {k : XKit C} (E : XEstate k) (hx : x.Stock)
     (hT : T.Good) (mem : ⟨b,f,t,1⟩ ∈ T.sensors)
     {e : Band} (he : Shutter b t e) :
     (k.desk (hx.upgrade hT)).Tag e f := by
   intro v F j hj
-  exact World.TagRules.carries_tag ((E.intermediate hx hT v).comp f) (F.slab_cell j)
+  exact World.Carries.tag ((E.intermediate hx hT v).comp f) (F.slab_cell j)
     ⟨j.a,j.b,subset_rfl⟩ (plantedX ((hx.attach hT).watches _) mem he F j hj)
 
 end OAI.NumberTheory.RankCircuits.DeskTheory.Proof
@@ -355,9 +356,8 @@ variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 open XKit
-variable [WAPI] {k : XKit C}
+variable {k : XKit C}
 
-omit [WAPI] in
 lemma span_cases (b : Band) {t : ℝ} (ht : -1 < t) (ht' : t ≤ 0) :
     span b t ≤ 0 ∨ ∃ e : Band, Shutter b t e ∧ span b t = e.ell ∧ e ⊆ b := by
   have ht1 := ht'.trans_lt zero_lt_one
@@ -377,7 +377,7 @@ open XReel
 
 variable {I : Type} [Fintype I] {b : I → Band} {f : I → α → 𝓞 K}
 
-omit [WAPI] [NumberField K] in
+omit [NumberField K] in
 lemma mem_arrayX (t : ℝ) (i : I) :
     ⟨b i,f i,t,1⟩ ∈ (XCfg.shift t (array S b f)).sensors := by
   rw [array, map_sum,sensors_sum]
@@ -448,9 +448,8 @@ variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 open XKit
-variable [WAPI] {k : XKit C}
+variable {k : XKit C}
 
-omit [WAPI] in
 lemma arch_count : wt K * Fintype.card (Arch K) = 1 := by
   simp [wt, Arch, NumberField.Embeddings.card, Module.finrank_pos.ne']
 

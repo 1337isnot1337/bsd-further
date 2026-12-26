@@ -21,7 +21,7 @@ lemma rollIm_nonpos' {G : Scale} {σ : Sig G} {C : HX G σ} [C.Rolls] (X : C.Obj
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 
 @[internal] abbrev wake (s : Slot) (a : Mode) (w : z.Wind p) :=

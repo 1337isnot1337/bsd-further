@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Channel
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Track
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 @[expose] public section
 noncomputable section
@@ -18,18 +19,18 @@ variable
   {S : Scene} {p : Nat.Primes} {α : Type} [Finite α]
   (u : Radio K S p α)
 
-variable [PrismAPI] (v : FinEmb K p)
+variable (v : FinEmb K p)
 
 def tags (n : ℕ) : u.Channel where
   I := W.branch v 0 ^ n
   stable F U _ x hx := by
-    obtain ⟨P, _⟩ := PrismAPI.fine v 0 1 one_pos
+    obtain ⟨P, _⟩ := WPrism.fine v 0 1 one_pos
     obtain ⟨y, rfl⟩ := (P.mem_branch_self ⟨0, le_rfl⟩ n x).mp hx
     apply (P.mem_branch_self ⟨0, le_rfl⟩ n _).mpr
     rw [← map_pow, P.overMap_eq, u.w.M.oe_scalar_mul]
     exact dvd_mul_right ..
   sat m hm x hx := by
-    obtain ⟨P, _⟩ := PrismAPI.fine v 0 1 one_pos
+    obtain ⟨P, _⟩ := WPrism.fine v 0 1 one_pos
     apply (P.mem_branch_self ⟨0, le_rfl⟩ n _).mpr
     refine P.beta_cancel _ m (by rw [map_natCast]; exact_mod_cast hm.ne') n x ?_
     rw [map_natCast, ← nsmul_eq_mul]

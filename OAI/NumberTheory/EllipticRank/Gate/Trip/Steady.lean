@@ -46,7 +46,7 @@ private lemma clean4 {E : LEX.Env} {A B C D}
   exact (H_congr h (h.transfer a b) l b a).symm
 
 /-- Expedition absorption from plain steadiness or gate crossing. -/
-lemma absorb [WAPI] [PrismAPI] (h : t.toTheater.House)
+lemma absorb (h : t.toTheater.House)
     (k) (x z : q.Seat (.key k)) (f : t.Motor r)
     (n : [y t r,x.root,z.root,f.root].Nodup) :
     (start {y t r,x.root,z.root,f.root}).H (tap (y t r).sym + tap x.sym + tap z.sym + tap f.sym)

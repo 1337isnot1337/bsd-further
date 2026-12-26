@@ -50,7 +50,7 @@ lemma solo_zero :
     (by rw [mult_one, pow_zero]) ⟨0,wave w E c f,?_⟩
   simp
 
-lemma solo_limit [PrismAPI] [Flow.Laws G.flow] [Probing G]
+lemma solo_limit [Flow.Laws G.flow] [Probing G]
     (x : Desk G α) {h : ℝ} (hs : 0 ≤ h) (f : α → 𝓞 K)
     (ν : FinEmb K p) (J : ℤ) (loss : ℝ) {k : ℕ} {r : ℝ}
     (all : ∀ (g : Mesh p) (P : WPrism ν J),

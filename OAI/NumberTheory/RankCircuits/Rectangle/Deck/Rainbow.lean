@@ -43,7 +43,7 @@ end
 
 namespace Boat
 open Params
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 /-- Criterion for regular radial splitting:
 modeled interval; arc projection semantics;

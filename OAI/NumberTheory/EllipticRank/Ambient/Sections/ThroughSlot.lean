@@ -63,8 +63,6 @@ variable [z.toPlayhouse.OffBook]
 lemma masterFits : 2 * z.master ≤ z.widthTape :=
   by trop only [z.tape,z.facts]
 
-variable [PrismAPI]
-
 /-- Two cube spool inputs. -/
 abbrev clips (x y : ℝˢ) : z.Pool z.Double :=
   z.duet (z.cubeKey x) (z.cubeKey y)

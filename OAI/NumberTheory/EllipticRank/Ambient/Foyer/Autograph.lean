@@ -13,8 +13,6 @@ set_option allowUnsafeReducibility true
 attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pairShape FQ.Input.reg
   FQ.Input.many Performance.padWire Performance.rawWire snapshot
 
-variable [PrismAPI]
-
 namespace Playhouse
 variable (z : Playhouse) [z.OffBook]
 
@@ -37,8 +35,6 @@ lemma poster : ∃ t, z.Poster t := by
     standardize; exact ⟨_,fun _ _ => rfl⟩
   exact ⟨⟨cube, cart, z.crank, card⟩, h₁, h₂, h₃, rfl⟩
 
-variable [Spectrum.WAPI]
-
 lemma imprint (v : View) {s x A}
     (hs : z.Spot s) (hx : z.Size x) (ha : z.Handy A)
     {graph : ∀ r, (z.gauge v).C.Zone (Knobs.prod (z.wire v r) (z.wire v r))}
@@ -53,7 +49,7 @@ lemma imprint (v : View) {s x A}
 end Playhouse
 
 namespace CurtainCall
-variable [Spectrum.WAPI] {z : Playhouse} [z.OffBook] (d : CurtainCall z)
+variable {z : Playhouse} [z.OffBook] (d : CurtainCall z)
 
 /-- Pin presentations and sharpness for cube (sections) and card
 (evaluations and branches), section chorus product,

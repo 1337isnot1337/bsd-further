@@ -26,7 +26,7 @@ def crates (j : ℕ) (I : Type) : A.Land I :=
 end Atlas
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 abbrev soil (p) := z.Land p z.L
 abbrev yarn (c : z.Cell p) := z.vec c z.L

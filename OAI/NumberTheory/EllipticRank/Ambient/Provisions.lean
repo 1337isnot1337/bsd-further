@@ -14,8 +14,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
 
-variable [Spectrum.WAPI]
-
 @[internal] def pamphlet (p : Hy Production) : Hy Program := ★(p.toProgram)
 
 structure Provisions (p : Hy Production) : Prop where

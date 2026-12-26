@@ -13,10 +13,8 @@ attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 namespace Run
 variable (z : Run)
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 lemma wise : Frost.Wise z.cfg (X := z.X) z.res where
   legal_X := by legal

@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.RankCircuits.Square
 open NSA Growth
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 lemma no_later (p) {h x : ℝˢ} (mh : z.G.Mod h) (pos : 0 < z.G.res h)
     (l : h ≤ₐ[z.G.v] x) :

@@ -44,7 +44,7 @@ variable {R : z.feed.sig.Wire} {r : z.Horn R} {I : NSA.Obj.{0}}
 @[internal] def Focus (x : z.Pool R) (f : z.Lineup I r) (w : ℝˢ) :=
   ℙᶠ(P.Focus F.stops w (P.floor x) (P.broadcast x f))
 
-variable [PrismAPI] [fin : HFinite I] {p : HPrime}
+variable [fin : HFinite I] {p : HPrime}
 
 @[internal] def siren (f : z.Lineup I r) (X : z.cfg.Land p I) : z.Call r :=
   ℙᵃ(letI := fin; P.siren A f X)
@@ -94,7 +94,7 @@ lemma lock_digit (hp : z.cfg.Has p) (q : z.Cued x r) (h : z.Focus x f w)
     exact Zone.mem_bot.mpr m.2
 
 omit [z.toPlayhouse.OffBook] in
-lemma lock_meter [Spectrum.WAPI] (g : Provisions z.p) (hw : 0 ≤ w)
+lemma lock_meter (g : Provisions z.p) (hw : 0 ≤ w)
     (h : z.Focus x f w)
     (hp : z.cfg.Has p) {X : z.cfg.Land p I} (hX : z.cfg.sea ≤ X) :
     z.meter p x (z.siren f X) ≤

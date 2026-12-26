@@ -52,36 +52,39 @@ private def prismOfLoom
   c_norm := P.overlap_same_norm
   c_frob := P.overlap_frob
 
-instance prismAPI : PrismAPI where
-  fine v J ε h := by
-    obtain ⟨P, hP⟩ := Loom.fine v J ε h
-    exact ⟨prismOfLoom P, hP⟩
-  local_frac {K} _ _ {p} v x hx := by
-    obtain ⟨a, ha, hb⟩ :=
-      weak_single v 1 (by simp) (fun w => 1 / (1 + ‖w x‖)) (fun _ => by positivity)
-    have h1 : ‖v a‖ = 1 := by
-      rw [← norm_one (α := Cp p)]
-      apply cp_norm_eq_of_sub_lt
-      rw [norm_one, ← map_one v]
-      exact (ha v rfl).trans_le (div_le_self zero_le_one (le_add_of_nonneg_right (norm_nonneg _)))
-    have h2 (w : FinEmb K p) : ‖w (a * x)‖ ≤ 1 := by
-      by_cases he : padAV w = padAV v
-      · change padAV w _ ≤ _
-        rw [he]
-        change ‖v _‖ ≤ _
-        rwa [map_mul, norm_mul, h1, one_mul]
-      rw [map_mul, norm_mul]
-      apply le_trans _ ((le_div_iff₀ (by positivity : 0 < 1 + ‖w x‖)).mp (hb w he).le)
-      gcongr
-      exact le_add_of_nonneg_left zero_le_one
-    obtain ⟨z, hz, hi⟩ := clear_p _ h2
-    exact ⟨
-      (z : 𝓞 K) * a,
-      ⟨_, hi⟩,
-      by simp [hz, h1],
-      by
-        change (z : K) * (a : K) * x = (z : K) * ((a : K) * x)
-        exact mul_assoc ..
-    ⟩
+variable {K : Type} [Field K] [NumberField K] {p : Nat.Primes} (v : FinEmb K p)
+
+theorem WPrism.fine [IsGalois ℚ K] (J : ℤ) (ε : ℝ) (h : 0 < ε) : ∃ P : WPrism v J, P.μ < ε :=
+  let ⟨P, hP⟩ := Loom.fine v J ε h
+  ⟨prismOfLoom P, hP⟩
+
+theorem exists_local_frac (x : K) (hx : ‖v x‖ ≤ 1) :
+    ∃ a b : 𝓞 K, ‖v a‖ = 1 ∧ (a : K) * x = b := by
+  obtain ⟨a, ha, hb⟩ :=
+    weak_single v 1 (by simp) (fun w => 1 / (1 + ‖w x‖)) (fun _ => by positivity)
+  have h1 : ‖v a‖ = 1 := by
+    rw [← norm_one (α := Cp p)]
+    apply cp_norm_eq_of_sub_lt
+    rw [norm_one, ← map_one v]
+    exact (ha v rfl).trans_le (div_le_self zero_le_one (le_add_of_nonneg_right (norm_nonneg _)))
+  have h2 (w : FinEmb K p) : ‖w (a * x)‖ ≤ 1 := by
+    by_cases he : padAV w = padAV v
+    · change padAV w _ ≤ _
+      rw [he]
+      change ‖v _‖ ≤ _
+      rwa [map_mul, norm_mul, h1, one_mul]
+    rw [map_mul, norm_mul]
+    apply le_trans _ ((le_div_iff₀ (by positivity : 0 < 1 + ‖w x‖)).mp (hb w he).le)
+    gcongr
+    exact le_add_of_nonneg_left zero_le_one
+  obtain ⟨z, hz, hi⟩ := clear_p _ h2
+  exact ⟨
+    (z : 𝓞 K) * a,
+    ⟨_, hi⟩,
+    by simp [hz, h1],
+    by
+      change (z : K) * (a : K) * x = (z : K) * ((a : K) * x)
+      exact mul_assoc ..
+  ⟩
 
 end OAI.NumberTheory.RankCircuits

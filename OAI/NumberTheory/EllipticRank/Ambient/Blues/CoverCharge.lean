@@ -14,10 +14,8 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 /-- Pair mask. `mem_duet`: evaluations related by branch action. -/
 abbrev duetMask (s : Slot) (x y : ℝˢ) (A : z.Col) : (z.V x ×ₕ z.V y).Sub :=

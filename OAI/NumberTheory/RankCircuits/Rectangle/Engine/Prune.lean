@@ -14,7 +14,7 @@ open HX Params
 
 namespace Boat
 
-variable [PrismAPI] {z : Boat} [Fair z] {p : HPrime} {X : z.Stage} {K L : z.soil p}
+variable {z : Boat} [Fair z] {p : HPrime} {X : z.Stage} {K L : z.soil p}
 
 lemma Paints.prunes {g : X.obj ⟶ₕ X.obj} {f}
     (h : Paints X X g K (z.prune (z.placeFlag f)))

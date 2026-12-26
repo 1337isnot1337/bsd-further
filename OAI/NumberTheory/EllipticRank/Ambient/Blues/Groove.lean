@@ -13,8 +13,6 @@ open DeskTheory
 namespace Production.Panel
 variable {P : Production} {S : P.Shape} (F : P.Panel S) {B : P.Shape} (x : P.Ore B)
 
-variable [PrismAPI]
-
 lemma groove {k g s u v A}
     (m : Projects x (F.lot k) g)
     (stamp : (Flyer.single P.toScenery s u v A).Print (P.item k).sku P.tix)

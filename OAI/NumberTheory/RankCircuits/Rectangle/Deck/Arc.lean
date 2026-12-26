@@ -19,7 +19,7 @@ open NumberField WPrism
 namespace Params
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 lemma density_inf (K L : z.soil p) (c) :
     z.density (K ⊓ L) L c = z.density K L c := by
@@ -51,7 +51,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
+variable (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 variable {y w : ℝˢ} {j : ℕˢ}
 
@@ -117,7 +117,6 @@ lemma shift_wall (j e r : ℕˢ) : z.ballast e ◃ z.wall j r ≤ z.wall (p := p
     show (e:ℤˢ)+j = ((e+j : ℕˢ):ℤˢ) by standardize; push_cast; rfl]
   exact sup_le_sup le_rfl (z.ballast_le_nat ..)
 
-omit [PrismAPI] in
 lemma _root_.OAI.NumberTheory.RankCircuits.Square.Params.Digits.shift {z : Params} (h : z.Digits p j x) (hy : z.Strip y) {e : ℕˢ}
     (l : x + z.fare p e =ₐ[z.G.v] y) :
     z.Digits p (e+j) y := by

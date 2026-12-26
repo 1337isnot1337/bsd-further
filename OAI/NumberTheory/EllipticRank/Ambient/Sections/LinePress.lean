@@ -43,7 +43,7 @@ lemma smash_eq (a M) :
 @[internal] def Scored (M : z.cfg.intGrid) (u : ℝˢ) : Prop :=
   ℙᶠ(F.Budgeted M u)
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 /-- Thus axis joined with mixed spool zone is itself image from two-ticket input. -/
 lemma smash_rc (x k a M) :
@@ -56,7 +56,7 @@ lemma smash_rc (x k a M) :
 lemma cube_print {x} (hx : z.Size x) : (z.cube x).Print (z.cubeKey x) :=
   (z.cube_keeps z.v hx).stamp
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma cube_width (x) : (z.cube x).width z.here = x := by
   rw [Advert.width_here, Playhouse.cube,Playhouse.card_x]
 
@@ -84,12 +84,12 @@ lemma crash_limit {x} (hx : z.Size x)
   rw [← z.smash_rc,z.unit,← Scale.res_mul z.strings_spec.2.2 (z.size_mod hx)]
   rtrop only [d,h,q,z.strings_spec,z.size_mod hx]
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma score_guard {M u} (b : z.cfg.Scoped u (z.cfg.gloss M)) : z.Scored M u := by
   gstd with b
   exact F.budgeted_guard b
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma scored_one : z.Scored 1 0 := by
   apply z.score_guard
   gstd

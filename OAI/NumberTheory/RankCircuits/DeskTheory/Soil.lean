@@ -64,7 +64,7 @@ lemma floor_le (e : I → Entry K)
       rw [← mul_sub]
       exact mul_le_mul_of_nonneg_left (le_max_right _ _) (Nat.cast_nonneg _)
 
-lemma soil_palette [PrismAPI] [IsGalois ℚ K] (pnt : Basic) (P : Setup K S)
+lemma soil_palette [IsGalois ℚ K] (pnt : Basic) (P : Setup K S)
     (sep : Separate e) (be : breadth e * d.η ≤ 1) (ee : ell e * d.η ≤ 1) :
     ∀ᶠ t in atTop, ∃ σ, Offer P e (d.tube (-t)) σ ((ell e - 6)/exp (-t)) := by
   have lim := (tendsto_finsetSum Finset.univ
@@ -105,7 +105,7 @@ lemma compare {a u w h k x y n : ℝ}
   rw [← mul_div_assoc,← mul_div_assoc,add_div' _ _ _ ep.ne',le_div_iff₀ ep]
   linarith only [z,mul_le_mul_of_nonneg_left change ep.le]
 
-variable [Fintype J] [PrismAPI] [IsGalois ℚ K] [WAPI] [DeskTheory.Laws P]
+variable [Fintype J] [IsGalois ℚ K] [DeskTheory.Laws P]
 variable {x : Desk P α} {f : J → α → 𝓞 K}
 
 lemma fresh_tag (pnt : Basic) (inj : Separates f) {b}
@@ -147,21 +147,18 @@ lemma harvest (pnt : Basic) (sep : Separate e)
     rw [← area d (-t),mul_assoc,mul_left_comm _ (wt K),← mul_assoc (wt K)]
     exact mul_le_mul_of_nonneg_left (fresh_tag pnt inj' tag) (exp_pos _).le
 
-omit [PrismAPI] [WAPI] in
 lemma log_big {D : ℝ} (hD : 4 ≤ D) : 1/2 ≤ log D := by
   have p : 0 < D := by linarith
   have h := log_le_sub_one_of_pos (inv_pos.mpr p)
   rw [log_inv] at h
   linarith [inv_anti₀ (by norm_num) hD]
 
-omit [PrismAPI] [WAPI] in
 lemma fee_bound {D : ℝ} (hD : 4 ≤ D) : 100 * exp (-(6*log D)) ≤ (1/D)^2 := by
   have pos : 0 < D := by linarith
   rw [exp_neg,show (6:ℝ) = ((6:ℕ):ℝ) by norm_num, exp_nat_mul, exp_log pos]
   field_simp
   exact le_trans (by norm_num : (100:ℝ) ≤ 4^4) (by gcongr)
 
-omit [PrismAPI] [WAPI] in
 lemma slack_bound {D L : ℝ} (hD : 4 ≤ D) (le : L ≤ D) :
     (1+(1/D)^2)*((L+6+6*log D)+1)+(1/D)^2 ≤ L + 100*log D := by
   have pos : 0 < D := by linarith

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Fold
@@ -34,7 +35,7 @@ def Cut (P : Setup F S) (ι : K →+* F) (D : ℝ) :=
 
 namespace Studio
 
-variable [Spectrum.WAPI] [IsGalois ℚ K] [IsTotallyComplex K]
+variable [IsGalois ℚ K] [IsTotallyComplex K]
   [Laws P] [Harvest P] [Gaussian P] [Destruction P]
 variable {ι : K →+* F} {C : ℝ} (s : Studio P ι C)
 
@@ -43,7 +44,6 @@ def stretch (C : ℝ) (c : 1 ≤ C) :=
 
 def cutRate (C : ℝ) (c : 1 ≤ C) := stretch C c + 11
 
-omit [Spectrum.WAPI] in
 theorem cutRate_pos (C : ℝ) (c : 1 ≤ C) : 1 ≤ cutRate C c :=
   (LP.solution.sharp (10000*C) (by cash)).choose_spec.1.trans
     (le_add_of_nonneg_right (by norm_num))

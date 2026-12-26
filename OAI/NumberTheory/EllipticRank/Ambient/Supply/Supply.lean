@@ -38,7 +38,7 @@ def due (t : ℝ) := Frost.dutyB z.kit f.s z.n z.coeff z.N (curtain z.kit z.Pad 
 /-- Guest cap per block, divided by `rods`. -/
 def boxOffice := utility z.n f.s f.s.t (fun j => z.n * f.x j) (z.n * f.y) z.kit.surcharge
 
-variable [PrismAPI] [Grading z.theater.P]
+variable [Grading z.theater.P]
 
 theorem cube_back (a : f.A = 0) : f.Backed (z.rods * ∑ j, f.u j) 0 := by
   rcases f with ⟨x, y, s, A⟩

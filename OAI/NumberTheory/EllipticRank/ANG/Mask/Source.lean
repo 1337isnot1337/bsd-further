@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Mask.Pallet
@@ -32,7 +33,7 @@ lemma axes (t : Theater) : (Fintype.card (Axis t.d) : ℝ) ≤ t.s⁻¹ := by
   have k : (t.d : ℝ) ≤ t.s⁻¹ / 2 := by gpay geometry t
   linarith only [k,t.d_large]
 
-lemma source [WAPI] (h : t.House) (A : t.Item) :
+lemma source (h : t.House) (A : t.Item) :
     ∃ (r : Shard) (P : Source A r), CheapSource P := by
   obtain ⟨I, Ω, fi, ne, d, x, cost, rate, inj, fit⟩ := A.supply
   have inj' := recover_inj (t := t) (by unfold room; positivity) (fun i => (fit i).1) inj

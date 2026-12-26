@@ -15,7 +15,7 @@ variable
   {S : Scene} {α I J : Type} [Fintype I] [Fintype J]
   {P : Setup K S} {e : I → Entry K}
   (d : Pitch)
-  [PrismAPI] [WAPI] [Laws P]
+  [Laws P]
 
 /-- Strict room. Use a collecting rate tuned to the self-band
 mass. This saves the fixed "one" from the non-strict estimate;

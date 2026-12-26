@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Wave
 public import OAI.NumberTheory.RankCircuits.Rectangle.Probe.Depth
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 @[expose] public section
 noncomputable section
@@ -74,7 +75,7 @@ private lemma absorb {d t r s e μ h l c n : ℝ}
       gcongr
   linarith
 
-lemma limit [IsGalois ℚ K] [PrismAPI] (hs : 0 ≤ h) {r} (ν : FinEmb K p)
+lemma limit [IsGalois ℚ K] (hs : 0 ≤ h) {r} (ν : FinEmb K p)
     (J : ℤ) (c : ℝ)
     (all : ∀ (g : Mesh p) (P : WPrism ν J),
       g.Coupon P (x.world ⟨p,v⟩) k h f (r - g.err*c)) :
@@ -86,7 +87,7 @@ lemma limit [IsGalois ℚ K] [PrismAPI] (hs : 0 ≤ h) {r} (ν : FinEmb K p)
   have d : 0 < 1 + (Nat.card (L × ι) * (k : ℝ)) * (ell p * h + 1) + |c| := by
     have := ell_pos p; positivity
   obtain ⟨g,ge⟩ := Mesh.fine p (div_pos hε d)
-  obtain ⟨P,pe⟩ := PrismAPI.fine ν J _ (div_pos hε d)
+  obtain ⟨P,pe⟩ := WPrism.fine ν J _ (div_pos hε d)
   have a := absorb (ell_pos p).le (by positivity) hs g.err_pos.le ge pe.le
     (g.price b x hs (all g P) z)
   rwa [div_mul_cancel₀ _ d.ne'] at a

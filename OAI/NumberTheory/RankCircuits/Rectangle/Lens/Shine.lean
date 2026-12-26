@@ -39,7 +39,7 @@ open HX
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 @[internal] def duet (s t : Slot) (M N : z.localMat p) : z.Pen p :=
   ★[A := z.atlas p,f := z.finite](letI := @Fintype.ofFinite _ f; A.duet s t M N)
@@ -66,7 +66,7 @@ lemma Hinge.duet {z : Boat} {M N : z.localMat p} (h : z.Hinge s t p k)
   exact ⟨r,x,y,g⟩
 
 /-- Lens action (`beam`). -/
-@[legal_def 3] def shine (s t : Slot) (p : HPrime) (M N : z.localMat p) :=
+@[legal_def 2] def shine (s t : Slot) (p : HPrime) (M N : z.localMat p) :=
   z.refract s t s t p (z.duet s t M N)
 
 namespace Hinge

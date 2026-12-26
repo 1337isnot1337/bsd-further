@@ -12,8 +12,6 @@ open OAI.NumberTheory.RankCircuits Square NSA Growth HX ScaleSeq
 
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
-variable [PrismAPI] [Spectrum.WAPI]
-
 theorem virtuosity (hall : Hall) : Virtuosity (fun z => ★(z.Retail)) := by
   intro z supplies retail
   let := z.off_book supplies (by pstd with retail; exact retail)

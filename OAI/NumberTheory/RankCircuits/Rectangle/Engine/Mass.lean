@@ -87,7 +87,7 @@ lemma eval_aeqNative {s : ℝˢ} (hm : mass μ ≼ₐ[s] 1)
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 variable {I : NSA.Obj.{0}}
 
 
@@ -100,15 +100,14 @@ variable {I : NSA.Obj.{0}}
 @[internal] def multiple (I : NSA.Obj.{0}) : ℝˢ :=
   hcard I / (hcard z.L : ℝˢ)
 
-omit [PrismAPI] in
 lemma multiple_L : z.multiple z.L = 1 := by unfold multiple; exact div_self (by trop)
 
 lemma density_nonneg (X Y : z.Land p I) (c : z.Cell p) : 0 ≤ z.density X Y c := by
   refine div_nonneg (div_nonneg ?_ (by trop)) (by trop)
   standardize; exact c.P.len_nonneg ..
 
-@[legal] lemma legal_vol : Legal (@vol _ z) := by
-  have e : @vol _ z = fun {p I} (X Y : z.Land p I) =>
+@[legal] lemma legal_vol : Legal (@vol z) := by
+  have e : @vol z = fun {p I} (X Y : z.Land p I) =>
       ★[A := z.atlas p, u := z.area](
         A.measure.eval (fun c => Atlas.len X Y c / c.cell.b / u)) := by
     funext p I X Y; standardize; rfl

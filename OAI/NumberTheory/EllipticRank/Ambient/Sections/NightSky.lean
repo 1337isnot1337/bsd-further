@@ -17,7 +17,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
 namespace Run
 variable (z : Run)
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 /-- Tight dimension. Lower bound via degenerate radix pair. -/
 lemma axis_dim {x} (h : z.Size x) :
@@ -56,7 +56,7 @@ lemma image_spool_le_axis {k} {f : Advert z.toPlayhouse} (fit : f.Fit) (t : f.Pr
     (by rw [zero_div, add_zero]; exact .refl _)
   rwa [z.motor.strut_one, Zone.image_id] at h
 
-omit [PrismAPI] [z.toPlayhouse.OffBook] in
+omit [z.toPlayhouse.OffBook] in
 lemma strip_fits {x} (h : 0 ≤ x ∧ x ≤ z.cfg.bar) : z.Size x := by
   change 0 ≤ x ∧ x ≤ z.bar at h
   trop only [h,z.facts.1]

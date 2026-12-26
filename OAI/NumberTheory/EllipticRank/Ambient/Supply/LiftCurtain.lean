@@ -112,8 +112,6 @@ lemma gap_nonneg : 0 ≤ r.gap := by
     (fun _ _ e => r.det one_pos e (fun _ => Subsingleton.elim ..))).trans
   simpa using r.supply 1 (by simpa using r.ample)
 
-variable [PrismAPI]
-
 def readout := r.x.reveal r.z
 
 def load : Batch P k n s a d u v where
@@ -167,7 +165,7 @@ lemma price : r.load.price ≤ C * dutyB k s n c g W := by
 
 end Loom
 
-lemma spin_loom [PrismAPI] [Grading P] [IsGalois ℚ K] [Nonempty L]
+lemma spin_loom [Grading P] [IsGalois ℚ K] [Nonempty L]
     (pack : Sharp.Packets P c) (hn : 0 < s.m n)
     (hg : 1 ≤ g) (hd : Room a d u v top) :
     Nonempty (Loom P k s n c g u v top a d) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Tune
@@ -37,7 +38,7 @@ theorem safe (P : Setup F S) [IsGalois ℚ K] [Destruction P]
 
 namespace Plan
 
-variable [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] {ι : K →+* F}
+variable [IsGalois ℚ K] [Laws P] {ι : K →+* F}
 variable {p : Plan K} {u A extra w : ℝ} (t : p.Tune u A)
 variable (floor : Safe P ι p.t.m p.eps w)
 include t floor

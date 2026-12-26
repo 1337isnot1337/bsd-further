@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.DES.Cuts
@@ -103,7 +104,7 @@ def paid (K : Type) [Field K] [NumberField K] (w j : ℝ) : ℝ :=
 
 def point (s : ℝ) (x : Batch P K) := x.h - s * x.e
 
-variable [Laws P] [Spectrum.WAPI] [Rebates P]
+variable [Laws P] [Rebates P]
 variable {b : ℝ → Band} {m : ℝ → ℕ} {t : Finset ℝ} {j : ℝ} {c : Cut} {s w : ℝ}
   (σ : ℝ → Gal(K/ℚ))
 

@@ -31,7 +31,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def ghost (s : Slot) : z.soil p := ★[A := z.atlas p](A.ghost s)
 

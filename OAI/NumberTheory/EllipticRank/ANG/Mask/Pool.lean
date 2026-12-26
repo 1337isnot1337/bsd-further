@@ -123,7 +123,7 @@ abbrev pile : Pile t B.w (t.Pair B.w) where
     · exact B.tone i l (.inl a)
     · exact B.tone i l (.inr a)
 
-lemma starts [WAPI] (tr : t.kit.Traffic) : A.Starts B.pile where
+lemma starts (tr : t.kit.Traffic) : A.Starts B.pile where
   cost := ((div_le_iff₀ (t.Z_pos B.w)).mpr B.cost_total).trans (le_add_of_nonneg_right (by positivity))
   rate := sub_le_iff_le_add.mp ((le_div_iff₀ (t.E_pos B.w)).mpr B.rate_total)
   tag i l := by
@@ -140,7 +140,7 @@ lemma starts [WAPI] (tr : t.kit.Traffic) : A.Starts B.pile where
 
 end Pool
 
-lemma pool [WAPI] (tr : t.kit.Traffic) (h : ∀ p, InStock A (site p)) : A.Initial := by
+lemma pool (tr : t.kit.Traffic) (h : ∀ p, InStock A (site p)) : A.Initial := by
   choose r P k using h
   obtain ⟨w,l⟩ := Shard.common r
   let B : Pool A := ⟨r,w,fun p => (l p).some,P,fun p => (k p).1,fun p => (k p).2⟩

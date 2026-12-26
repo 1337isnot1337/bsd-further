@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Floor
@@ -62,7 +63,7 @@ theorem recover_e {w d : ℝ} {x : Batch P K} (h : t.deficit w x ≤ d) :
 
 end Wing
 
-variable [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] [Harvest P] {ι : K →+* F}
+variable [IsGalois ℚ K] [Laws P] [Harvest P] {ι : K →+* F}
 
 theorem Kite.sink {k : Kite} {C d w ε : ℝ} (reach : LP.Reach (k.region P ι) C d)
     (big : 4 * HR.rad K / exp w ≤ ε) (small : ε ≤ 1) :

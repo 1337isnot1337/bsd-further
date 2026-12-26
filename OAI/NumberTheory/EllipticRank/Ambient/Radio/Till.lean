@@ -13,7 +13,7 @@ open Gate Gems FQ NSA Growth HX ScaleSeq
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
     {p : HPrime} (hp : z.cfg.Has p)
 include hp
 

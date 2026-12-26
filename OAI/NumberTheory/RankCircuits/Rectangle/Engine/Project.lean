@@ -40,7 +40,7 @@ end
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {c : z.Cell p}
 
 @[internal] def left : z.Rod p z.twin z.L := ★(Atlas.left)

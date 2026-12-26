@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.DES.Scale
@@ -137,7 +138,7 @@ def preScaled (K : Type) [Field K] [NumberField K]
   exp (i/2) * exp (j/2) *
     pre K (cut j) (a i * a j) (shifted b i) (shifted b j)
 
-variable [IsGalois ℚ K] [Laws P] [Rebates P] [Harvest P] [Spectrum.WAPI]
+variable [IsGalois ℚ K] [Laws P] [Rebates P] [Harvest P]
 
 theorem master (coarse : Coarse P ι) (D M : ℝ) (hd : 10 ≤ D) (hm : 0 ≤ M) :
     ∃ C L : ℝ, 0 ≤ C ∧ 1 ≤ L ∧

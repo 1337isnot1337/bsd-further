@@ -14,14 +14,11 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 variable {I : NSA.Obj.{0}} [z.G.Small I] {u : I → Slot}
 
-omit [Spectrum.WAPI] in
 lemma x_dim_sum (lu : Legal u) (h : ∀ i, z.Lamp (u i)) :
     (Πₕ i, z.X (u i)).dim = z.base.unit * Scale.sum (fun i => z.G.res (u i).mu) := by
   rw [HX.Obj.dim_pi (fun i => z.X (u i)), ←Scale.sum_mul _

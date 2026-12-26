@@ -105,7 +105,7 @@ lemma Crisp.zero : Crisp a k d 0 :=
 
 open DeskTheory.Proof
 
-lemma crisp_fresh [WAPI] [Finite α] [Nonempty α] {C : XCfg.Costs S K} {L : XKit C}
+lemma crisp_fresh [Finite α] [Nonempty α] {C : XCfg.Costs S K} {L : XKit C}
     (est : XEstate L) (a : Chart S ι) (k : Sector ι) (x : α → ℤ) :
     Crisp a k (L.box (sectorStation C a k α)) x := by
   constructor

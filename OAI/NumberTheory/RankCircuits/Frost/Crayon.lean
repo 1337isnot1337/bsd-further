@@ -19,7 +19,7 @@ variable {P : Setup K S} {α β A B : Type}
 
 open NumberField Spectrum Square
 
-variable [PrismAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 def entry (n : ℕ) (s : Stamp) (σ : Gal(K/ℚ)) : Entry K := ⟨σ, s.toBand, s.m n⟩
 
@@ -88,7 +88,7 @@ variable (P) in
 def dyeMask (n : ℕ) (s : Stamp) (A : Gal(K/ℚ) → Matrix L L K) : Mark P ((L → 𝓞 K) × (L → 𝓞 K)) :=
   (crayon P L n s).pull (maskMap A)
 
-omit [PrismAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 lemma act_palette {shades : Gal(K/ℚ) → L → Shade P}
     {A : Gal(K/ℚ) → Matrix L L K}
     (ha : ∀ σ i j, A σ i j ≠ 0 → shades σ i = shades σ j) :

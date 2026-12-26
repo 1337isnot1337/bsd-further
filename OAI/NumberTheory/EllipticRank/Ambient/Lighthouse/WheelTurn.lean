@@ -13,7 +13,7 @@ open OAI.NumberTheory.RankCircuits Square
 open NumberField DeskTheory Gate Gems FQ Spectrum
 
 namespace Flyer.Released
-variable [PrismAPI] {z : Scenery} {r : Shard} {p : z.Demo r} {s : Stamp} {u w : ℝ} {a : z.Col}
+variable {z : Scenery} {r : Shard} {p : z.Demo r} {s : Stamp} {u w : ℝ} {a : z.Col}
 
 lemma masked (h : (single z s u w a).Released p) (v : z.Seat r)
     (b : z.Rings s) :
@@ -37,7 +37,6 @@ abbrev leeward (g : R.Hom F.Sock) := (F.spool (.inr 0)).comp g
 abbrev floatLine (f : R.Hom S) (t) := F.voiced x f t D.seat.1 D.seat.2
 
 variable
-  [PrismAPI]
   {s : Stamp} {u w : ℝ} {a : P.Col} {k : P.U} {g : R.Hom F.Sock} (pr : Projects x (F.lot k) g)
   (stamp : (Flyer.single P.toScenery s u w a).Print (P.item k).sku P.tix)
   (cover : P.Curtained) (l : s.b ≤ P.bar) (safe : P.Safe s D.c)

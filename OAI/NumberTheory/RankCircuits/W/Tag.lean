@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.W.Branch
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 public section
 
@@ -136,12 +137,10 @@ private lemma tag_test (P : WPrism v 0) (n : ℕ) (c : P.T)
   rw [Tag, w.signal_eq]
   exact h
 
-variable [PrismAPI]
-
 lemma Carries.tag {w' : World S p γ} {n} {f : α → 𝓞 K} {g : γ → 𝓞 K}
     (h : w.Carries f w' g) (hu : IsCell U) (hb : HBd U) :
     w.Tag F U v n f → w'.Tag F U v n g := by
-  obtain ⟨P,_⟩ := PrismAPI.fine v 0 1 one_pos
+  obtain ⟨P,_⟩ := WPrism.fine v 0 1 one_pos
   have hd : P.β (j0,1) ∣ Over.ofL K (P.Xi j0) := by
     rw [← P.prod_beta]
     exact Finset.dvd_prod_of_mem (fun σ => P.β (j0,σ)) (Finset.mem_univ _)
@@ -152,12 +151,10 @@ lemma Carries.tag {w' : World S p γ} {n} {f : α → 𝓞 K} {g : γ → 𝓞 K
     (fun y => Over.coord (RingOfIntegers.basis K) i
       (Over.map P.map c * Over.ofR _ y)) (hf i)
 
-theorem tagRules : TagRules S p := ⟨fun h => h.tag⟩
-
 lemma Tag.subcell {n} {f : α → 𝓞 K} (hf : w.Tag F U v n f)
     {V} (hU : IsCell U) (hV : IsCell V) (h : V ⊆ U) :
     w.Tag F V v n f := by
-  obtain ⟨P,_⟩ := PrismAPI.fine v 0 1 one_pos
+  obtain ⟨P,_⟩ := WPrism.fine v 0 1 one_pos
   obtain ⟨z,hz⟩ := (P.mem_branch_self j0 n _).mp hf
   apply (P.mem_branch_self j0 n _).mpr
   rw [← Set.inter_eq_self_of_subset_left h, ← w.M.oe_inter F hV hU, hz,
@@ -166,7 +163,7 @@ lemma Tag.subcell {n} {f : α → 𝓞 K} (hf : w.Tag F U v n f)
 
 lemma tag_mul_cancel {c : 𝓞 K} (hc : c ≠ 0) (n) (f : α → 𝓞 K) :
     w.Tag F U v n (fun a => c * f a) ↔ w.Tag F U v n f := by
-  obtain ⟨P,_⟩ := PrismAPI.fine v 0 1 one_pos
+  obtain ⟨P,_⟩ := WPrism.fine v 0 1 one_pos
   simp only [Tag]
   have h (x : Over K (W p w.M.A)) := P.mem_branch_self j0 n x
   dsimp only [j0] at h

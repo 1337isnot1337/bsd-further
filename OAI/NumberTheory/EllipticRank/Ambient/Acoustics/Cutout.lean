@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Ambient.Acoustics.Released
@@ -19,7 +20,6 @@ end Scenery
 
 namespace Flyer
 variable {z : Scenery} {f : Flyer z} {r : Shard}
-variable [PrismAPI]
 
 /-- Muting the entrance yields color silence on the encore. -/
 lemma encore_cut {α} {d : Desk z.theater.P α} {b : α → (z.Duo r).Label}
@@ -35,7 +35,6 @@ variable {p : z.Demo r} (h : f.Released p)
 
 include h
 
-omit [PrismAPI] in
 lemma whole :
     Function.Injective (fun u => (z.entrance (p.signal u), z.encore (p.signal u))) := by
   intro a b e
@@ -49,7 +48,7 @@ lemma whole :
   · have c : f.span (.inr j) = 0 := ite_eq_right l
     rw [h.zero c,h.zero c]
 
-lemma shortfall [Spectrum.WAPI] [Laws z.theater.P]
+lemma shortfall [Laws z.theater.P]
     (curtain : z.Curtained) (t : f.s.t ≤ z.N) (y : f.y ≤ f.s.t * f.s.ell) :
     z.theater.Pe r p ≤ p.desk.2.H (z.entrance ∘ p.signal) / z.stage.E r + 1/z.n := by
   let b := z.entrance ∘ p.signal
@@ -72,7 +71,6 @@ lemma shortfall [Spectrum.WAPI] [Laws z.theater.P]
 
 variable [Laws z.theater.P]
 
-omit [PrismAPI] in
 lemma album_cap {a} (nn : 0 ≤ f.span a) :
     p.desk.2.H (fun u => z.album (p.signal u) a) / z.stage.E r ≤ f.span a + 2/z.n := by
   have n : (z.n : ℝ) ≠ 0 := z.stage.n_pos.ne'
@@ -81,7 +79,7 @@ lemma album_cap {a} (nn : 0 ≤ f.span a) :
     fun u => (h.span a u).mono
       (mul_le_mul_of_nonneg_left (sub_le_self _ z.fold_pos.le) (by positivity))
 
-lemma peak [Spectrum.WAPI]
+lemma peak
     (curtain : z.Curtained) (t : f.s.t ≤ z.N) (y : f.y ≤ f.s.t * f.s.ell)
     (nn : ∀ j, 0 ≤ f.x j) :
     z.theater.Pe r p ≤ ((∑ j, f.x j) + z.pad * (2/z.n)) + 1/z.n := by

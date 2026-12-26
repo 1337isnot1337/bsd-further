@@ -27,8 +27,6 @@ variable {τ : E.Trace} {c d : E.Chart} {X : Exact E.Ω} {α : Type} {f : E.Ω �
 
 open Spectrum
 
-variable [WAPI]
-
 lemma Mount.casts (h : τ.Mount c d X f) (e : XEstate E.kit) : d.Casts f h.medal := by
   intro v
   have wx := e.watch h.echo.left v

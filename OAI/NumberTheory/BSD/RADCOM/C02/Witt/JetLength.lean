@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Coordinates
 public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.JetRowAPI
 public import OAI.NumberTheory.RankCircuits.W.Branch
+import OAI.NumberTheory.RankCircuits.Spindle.Prism
 
 noncomputable section
 @[expose] public section
@@ -190,9 +191,9 @@ structure Generator (b : T) : Prop where
   regular : IsRegular b
   span : W.branch σ j = Ideal.span {b}
 
-lemma generator_exists [NumberField F] [IsGalois ℚ F] [PrismAPI] :
+lemma generator_exists [NumberField F] [IsGalois ℚ F] :
     ∃ b, Generator σ j b := by
-  obtain ⟨P,-⟩ := PrismAPI.fine σ j 1 one_pos
+  obtain ⟨P,-⟩ := WPrism.fine σ j 1 one_pos
   let i : WPrism.Node F j := (⟨j,le_rfl⟩,1)
   exact ⟨_, P.overMap_beta_regular i, P.branch_eq i⟩
 
@@ -264,7 +265,7 @@ def step_link (hz : W.branchEval σ j z ≠ 0) (q : ℕ)
 
 end Generator
 
-variable [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable [NumberField F] [IsGalois ℚ F]
 
 lemma Value.spray_chain (hz : Value σ j z a) (q : ℕ) :
     Chain True (sprayLat σ j q z) ⊤ (q*a) := by
@@ -364,7 +365,7 @@ lemma jet_add_shift (ha : Attain p a) (h : a ≤ b) :
     sub_add_cancel _ _⟩
 
 section
-variable [NumberField F] [IsGalois ℚ F] [PrismAPI]
+variable [NumberField F] [IsGalois ℚ F]
 
 lemma smul_mem_jet (ha : Attain p a) (hb : Attain p b) :
     theta p a • x ∈ jet σ j q (a+b) ↔ x ∈ jet σ j q b := by
@@ -633,7 +634,7 @@ lemma code_ker_le_jet (hn : n = p.val^k) (ha : a ≤ pitch p j * ((k:ℝ)-q+1)) 
   exact Ideal.mul_mem_right _ _ (p_pow_mem_jet ha)
 
 /-- Exact colength loss formula before code reduction, for large depth. -/
-lemma colength_jet_pull [IsGalois ℚ F] [PrismAPI] (hn : n = p.val^k)
+lemma colength_jet_pull [IsGalois ℚ F] (hn : n = p.val^k)
     (ha : pitch p j * (q+(k:ℝ)) ≤ a) :
     colength ((jet σ j q a).comap (n • LinearMap.id)) =
       q * (a - pitch p j * k) := by

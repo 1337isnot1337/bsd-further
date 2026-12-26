@@ -29,7 +29,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {d : z.Pulse p} {t : z.G.R}
 
@@ -88,7 +88,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def prune (f : z.Flag p) : z.Pen p := ★(Atlas.prune f)
 
@@ -136,7 +136,7 @@ lemma multiple_twin : z.multiple z.twin = 2 := by
 lemma modL : z.G.Mod (z.multiple z.L) := by rw [multiple_L]; trop
 lemma modTwin : z.G.Mod (z.multiple z.twin) := by rw [multiple_twin]; trop
 
-variable [PrismAPI] {p : HPrime} {c : z.Cell p}
+variable {p : HPrime} {c : z.Cell p}
 
 abbrev ground (p) := z.Land p z.twin
 

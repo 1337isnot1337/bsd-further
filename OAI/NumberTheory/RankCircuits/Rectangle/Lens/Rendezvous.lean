@@ -35,7 +35,7 @@ lemma paired_range {G : Scale} {σ : Sig G} {C : HX G σ} {X Y Z U : C.Obj}
 
 namespace Boat
 open Params
-variable [PrismAPI] {z : Boat} [Fair z] {p : HPrime}
+variable {z : Boat} [Fair z] {p : HPrime}
 variable {s t : Slot} {k : ℕˢ} {x : ℝˢ}
 
 namespace Hinge

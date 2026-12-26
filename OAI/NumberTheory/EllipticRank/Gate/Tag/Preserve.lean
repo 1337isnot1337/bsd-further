@@ -25,7 +25,7 @@ lemma Costume.mono (h : Costume a k T w b x f) (wi : w ≤ w') (tr : b ≤ b') :
     Costume a k T w' b' x f :=
   ⟨h.lit.mono tr, fun u i => (h.fits u i).trans (by gcongr)⟩
 
-lemma Costume.carry [WAPI] [IsGalois ℚ K] (h : Costume a k T w b x f) (z : β → α)
+lemma Costume.carry [IsGalois ℚ K] (h : Costume a k T w b x f) (z : β → α)
     (p : x.Carries id y z) : Costume a k T w b y (f ∘ z) :=
   ⟨h.lit.carry (p.comp f), fun u i => h.fits (z u) i⟩
 

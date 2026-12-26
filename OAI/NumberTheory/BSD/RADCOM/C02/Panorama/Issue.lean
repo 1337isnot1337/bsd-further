@@ -58,7 +58,7 @@ private lemma offer_of_tray {I : Type} [Fintype I] [Nonempty I]
       nsmul_eq_mul, hk, Nat.cast_mul]
     field_simp
 
-variable [PrismAPI] [WAPI] [Laws A]
+variable [Laws A]
 variable {I : Type} [Fintype I] [Nonempty I]
 
 /-- Convert arbitrary tuple to offer for its image packet. -/
@@ -99,7 +99,7 @@ private lemma offer (o : Office A P)
 
 variable {J : Type} [Fintype J] {N : J → Finset Base}
 
-omit [DigitAPI] [BranchAPI] [WAPI] [Nonempty I] in
+omit [DigitAPI] [BranchAPI] [Nonempty I] in
 private lemma sum_price (o : Office A P) (σ : F →+* K)
     (hn : ∀ j, 0 ∉ N j)
     (hd : Pairwise fun j k => Disjoint (Fan.chamber (N j)) (Fan.chamber (N k)))

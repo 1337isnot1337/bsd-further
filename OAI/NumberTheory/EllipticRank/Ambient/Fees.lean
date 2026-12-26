@@ -15,7 +15,7 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits DeskTheory Sharp Spectrum
 open Sharp.Protocols
 
-theorem fees [PrismAPI] [WAPI] (host : Hospitality) :
+theorem fees (host : Hospitality) :
     (∃ K0, 10^12 ≤ K0 ∧ Uniform K0) ∧ Zeta.RH ℚ := by
   obtain ⟨K,_,_,_,i,lift⟩ := common_field
   have tc : NumberField.IsTotallyComplex K := tc_of_i i

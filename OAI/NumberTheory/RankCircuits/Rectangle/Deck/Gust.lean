@@ -32,7 +32,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def gust (d : z.Pulse p) : z.Wind p := ★(Atlas.gust d)
 

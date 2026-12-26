@@ -13,7 +13,7 @@ open NSA Growth
 
 namespace Boat
 open Params
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
+variable (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 variable {j : ℕˢ}
 local notation "rect" => z.wall (p := p)

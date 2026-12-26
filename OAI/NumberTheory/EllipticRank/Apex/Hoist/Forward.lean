@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
 
 @[expose] public section

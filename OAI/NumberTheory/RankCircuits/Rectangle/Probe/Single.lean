@@ -68,7 +68,7 @@ lemma solo_coupon (g : Mesh p) {w : World S p α} {k h} {f : α → 𝓞 K} {r}
     · exact solo_zero
   · simp [mul_ite]
 
-variable [PrismAPI] [Flow.Laws G.flow] [Probing G]
+variable [Flow.Laws G.flow] [Probing G]
 
 lemma tag_rebate (x : Desk G α) {I : Band} (slim : Slim p I) {m} {ι : K →+* F}
     {f} (tag : PowerTag ι I m x f)

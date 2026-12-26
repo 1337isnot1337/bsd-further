@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Pitch
 public import OAI.NumberTheory.RankCircuits.W.Mesh
+import OAI.NumberTheory.RankCircuits.W.Quiet
 
 @[expose] public section
 noncomputable section
@@ -64,7 +65,7 @@ lemma Distinct.hue {f : J → α → 𝓞 K} (h : Distinct f p) (σ : Gal(K/ℚ)
     Distinct (fun j => hue σ ∘ f j) p :=
   fun v => h (v.comp σ.toAlgHom.toRingHom)
 
-variable [PrismAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 lemma small_patch {x : Desk P α} {b : Band} {f : α → 𝓞 K}
     (tag : x.Tag b f) (u : Unram K p) (v : FinEmb K p) (F : Frame S)
@@ -87,7 +88,7 @@ lemma small_patch {x : Desk P α} {b : Band} {f : α → 𝓞 K}
 
 open Real
 
-lemma extinct [Probing P] [WAPI] {x : Desk P α} {f : J → α → 𝓞 K}
+lemma extinct [Probing P] {x : Desk P α} {f : J → α → 𝓞 K}
     {d : Pitch} {t : I → ℝ} (tag : ∀ i j, x.Tag (d.tube (t i)) (f j))
     (u : Unram K p) (sep : Distinct f p)
     (cover : ∀ z : ℝ, ∃ (i : I) (k : ℤ),
@@ -98,7 +99,7 @@ lemma extinct [Probing P] [WAPI] {x : Desk P α} {f : J → α → 𝓞 K}
   let F : Frame S := Classical.ofNonempty
   have := x.finite
   refine Probing.quiet x ⟨p,v⟩ ?_
-  refine World.Rules.quiet_mod (w := w) (Probing.single x ⟨p,v⟩).forward
+  refine World.quiet_residue_Cp (w := w) (Probing.single x ⟨p,v⟩).forward
     (fun j a => v (f j a)) (fun _ _ => finEmb_norm_le_one ..) F ?_ id (sep v)
   intro j b
   rw [World.N,Model.Symbol.eval,Model.Symbol.eval]

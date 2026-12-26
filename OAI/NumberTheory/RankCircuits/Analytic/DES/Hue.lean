@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.DES.Profile
@@ -136,7 +137,7 @@ def pre (K : Type) [Field K] [NumberField K] (c : Cut) (a : ℝ) (A B : Band) :=
     (stubs ℚ (c.unram K) c.js A B)
     (stubs K (c.unram K) c.js A B)
 
-variable {S : Scene} {P : Setup F S} [Laws P] [Rebates P] [Harvest P] [Spectrum.WAPI]
+variable {S : Scene} {P : Setup F S} [Laws P] [Rebates P] [Harvest P]
 variable {b : ℝ → Band} {m : ℝ → ℕ} {x : ℝ → Batch P K}
     {c : ℝ → Cut} {t : Finset ℝ} {w : ℝ} {ι}
 

@@ -19,7 +19,7 @@ namespace Run
 variable (z : Run)
 
 open Filter
-variable [PrismAPI] [Spectrum.WAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {I : NSA.Obj.{0}} [z.G.Small I] [HFinite I] {s : I → Slot}
 
 namespace Bench

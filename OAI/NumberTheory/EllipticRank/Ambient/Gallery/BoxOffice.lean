@@ -47,7 +47,7 @@ lemma fee_cable (keeps : f.Keeps z.v k e fee) (m : z.G.Mod fee) :
 lemma size_mod {x} (h : z.Size x) : z.G.Mod x := by
   trop only [z.v.range,z.facts,h]
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 
 lemma le_dim_cube {x} (h : z.Size x) :
     z.base.unit * z.G.res x ≤ (z.cable (z.cubeKey x)).dim :=

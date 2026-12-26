@@ -74,7 +74,7 @@ open NSA Growth
 open NumberField WPrism
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 /-- Flight criterion: `Tax` and actual test on lattices with pen. -/
 @[internal] def Visa (s : Slot) (a b : Mode) (A : z.localMat p) : Prop :=

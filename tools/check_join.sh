@@ -1003,10 +1003,11 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Expand these providers in the original proof. Their callers now use ordinary theorems.
 # Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
 # the exact window models, tensor pressure, restriction transport, slot theory,
-# the kernel laws, the profile slot laws and the evaluations have no inputs.
+# the kernel laws, the profile slot laws, the evaluations, the prism and the spectral world laws
+# have no inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
-echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
+echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws, the evaluations, the prism and the spectral world laws directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 awk '
 BEGIN {
@@ -1053,6 +1054,9 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "PhaseRF.PrSlotTheory ")==1 ||
   index($1, "public theorem " j "EvalTheory ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
+index($1, "public theorem " j "RankCircuits.PrismAPI ")==1 ||
+  index($1, "public theorem " j "RankCircuits.Spectrum.WAPI ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(RankCircuits[.]PrismAPI|RankCircuits[.]Spectrum[.]WAPI)[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 index($1, "public theorem " j)==1 {
@@ -1079,7 +1083,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=44 || users!=45 || models!=120) exit 1 }
+END { if (removed!=46 || users!=45 || models!=127) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

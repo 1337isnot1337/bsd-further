@@ -20,7 +20,7 @@ namespace Mask
 
 variable {t : Theater} {A : t.Item}
 
-theorem initial [WAPI] [PrismAPI] (h : t.House) (A : t.Item) : A.Initial := by
+theorem initial (h : t.House) (A : t.Item) : A.Initial := by
   apply pool h.estate.traffic
   intro p
   let T : Huge.Target t.toDial (site p) := Huge.targetCell _ (t.goodNode _ _)

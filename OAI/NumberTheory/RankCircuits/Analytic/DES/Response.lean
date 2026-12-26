@@ -240,8 +240,7 @@ theorem Shadow.resolve [IsGalois ℚ K] {H : ℝ} (shadow : Shadow K D A m H) : 
     exact shadow.response bound emit
   cash
 
-variable [Spectrum.WAPI]
-    {F : Type} [Field F] [NumberField F] {S : Scene}
+variable {F : Type} [Field F] [NumberField F] {S : Scene}
 
 theorem destruction (P : Setup F S) [Laws P] [Harvest P] [Rebates P] :
     Destruction P where

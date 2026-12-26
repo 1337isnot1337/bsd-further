@@ -54,7 +54,6 @@ lemma hue_walls {x : XStation C α} {f : α → A}
   rw [eq,map_smul]
   exact mul_nonpos_of_nonneg_of_nonpos hs (low u hu)
 
-variable [WAPI]
 open Filter XKit
 
 lemma rims (E : XEstate L) (x : Desk L.setup α) (a : Chart S ι)

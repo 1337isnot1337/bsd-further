@@ -17,7 +17,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run)
+variable (z : Run)
     {R U : z.feed.sig.Wire} {p : HPrime} {x : z.Pool R} {r : z.Horn R}
 
 @[internal] def specimen (p : HPrime) (x : z.Pool R) :=

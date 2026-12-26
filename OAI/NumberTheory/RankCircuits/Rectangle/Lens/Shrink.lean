@@ -26,10 +26,10 @@ lemma square_neg_hom {G : Scale} {σ : Sig G} {C : HX G σ} {X Y Z U : C.Obj}
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 
 /-- Restriction by identity pen. -/
-@[legal_def 3] def shrinkGlass (s t r u p) := z.refract s t r u p 1
+@[legal_def 2] def shrinkGlass (s t r u p) := z.refract s t r u p 1
 
 variable {z} {s t : Slot} {k : ℕˢ}
 

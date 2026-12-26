@@ -29,8 +29,6 @@ lemma lint_tiny (hp : z.Has p) (hs : z.Live s) : z.lint s p =ₐ[z.G.v] 0 := by
   have r := z.fits.log_dg
   trop [inv_large (z.n - hlog z.k.dg) (by trop),z.sepBill_le s p]
 
-variable [PrismAPI]
-
 lemma lint_scale (s p) :
     z.lint s p * z.area = ★[A := z.atlas p,L := z.L,m := z.sepBill s p](A.lint L m) := by
   astd
