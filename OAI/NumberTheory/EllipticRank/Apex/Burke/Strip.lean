@@ -92,20 +92,6 @@ def δ (x : ℕ) : ℤ :=
   | .rain => x
   | .drain => -(x : ℤ)
 
-/-- Consistency of increments around a cell. -/
-theorem flux (z)
-    : δ d (s.scan d z k i.succ (s.h k))
-      = δ d (s.scan d z k i.castSucc (s.h k)) + s.grid d z k.castSucc (s.v i)
-        - s.grid d z k.succ (s.v i) := by
-  rw [← left, ← right]
-  unfold scan
-  rw [run_succ]
-  cases d
-  · simp [step, turn, δ, (s.vh i k).symm, (s.bh i k k).symm]
-    omega
-  · simp [step, turn, δ]
-    omega
-
 variable (p : ℤ) (z : State I)
 
 /-- Height: integrate on top then down. -/
@@ -120,44 +106,47 @@ theorem level_top (j : Fin m)
     : s.level d p z j.succ 0 = s.level d p z j.castSucc 0 + δ d (z (s.h j)) :=
   run_succ (fun j a => a + δ d (z (s.h j))) p j
 
+/--
+The horizontal increment above the cell determines both the increment
+below it and the height at its lower right corner.
+-/
+theorem level_cell
+    (above : s.level d p z k.succ i.castSucc =
+      s.level d p z k.castSucc i.castSucc + δ d (s.scan d z k i.castSucc (s.h k))) :
+    s.level d p z k.succ i.succ =
+      s.level d p z k.castSucc i.succ + δ d (s.scan d z k i.succ (s.h k)) ∧
+    s.level d p z k.succ i.succ =
+      match d with
+      | .rain => min (s.level d p z k.castSucc i.castSucc)
+          (s.level d p z k.castSucc i.succ + z (s.bulk i k))
+      | .drain => min (s.level d p z k.succ i.castSucc) (s.level d p z k.castSucc i.succ)
+          - z (s.bulk i k) := by
+  rw [level_succ, level_succ, above, ← left, ← right, ← cell s d k i z]
+  unfold scan
+  rw [run_succ]
+  cases d
+  · simp [step, turn, δ, (s.vh i k).symm, (s.bh i k k).symm]
+    omega
+  · simp [step, turn, δ]
+    omega
+
 theorem level_next (r)
     : s.level d p z k.succ r = s.level d p z k.castSucc r + δ d (s.scan d z k r (s.h k)) := by
   induction r using Fin.induction with
   | zero => rw [level_top, top]
-  | succ i ih => rw [level_succ, level_succ, ih, flux]; omega
+  | succ i ih => exact (s.level_cell d k i p z ih).1
 
 theorem rain
     : s.level .rain p z k.succ i.succ
       = min (s.level .rain p z k.castSucc i.castSucc)
-        (s.level .rain p z k.castSucc i.succ + z (s.bulk i k)) := by
-  rw [level_next, level_succ, ← left]
-  have hit
-      : s.scan .rain z k i.succ (s.h k)
-        = min (s.scan .rain z k i.castSucc (s.v i)) (z (s.bulk i k)) := by
-    rw [← cell s .rain k i z]
-    unfold scan
-    rw [run_succ]
-    simp [step, turn, (s.vh i k).symm, (s.bh i k k).symm]
-  rw [hit]
-  simp only [δ]
-  omega
+        (s.level .rain p z k.castSucc i.succ + z (s.bulk i k)) :=
+  (s.level_cell .rain k i p z (s.level_next .rain k p z i.castSucc)).2
 
 theorem drain
     : s.level .drain p z k.succ i.succ
       = min (s.level .drain p z k.succ i.castSucc) (s.level .drain p z k.castSucc i.succ)
-        - z (s.bulk i k) := by
-  have hit
-      : s.scan .drain z k i.succ (s.h k)
-        = s.scan .drain z k i.castSucc (s.h k)
-          - min (s.scan .drain z k i.castSucc (s.v i)) (s.scan .drain z k i.castSucc (s.h k))
-          + z (s.bulk i k) := by
-    rw [← cell s .drain k i z]
-    unfold scan
-    rw [run_succ]
-    simp [step, turn]
-  rw [level_next, level_next, level_succ, ← left, hit]
-  simp only [δ]
-  omega
+        - z (s.bulk i k) :=
+  (s.level_cell .drain k i p z (s.level_next .drain k p z i.castSucc)).2
 
 theorem last_top : s.level d p z (Fin.last m) 0 = p + ∑ k, δ d (z (s.h k)) :=
   tel (fun k => s.level d p z k 0) _ (s.level_top d p z)
