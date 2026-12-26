@@ -143,18 +143,20 @@ lemma FlatCut.change (h : F.FlatCut X) (hg : G.dom ⊆ F.dom)
 
 variable {a : HMat ℕ → C.Arr}
 
-private lemma comap_el (ha : F.HomOn G a D) (hu : u ∈ D) (hv : v ∈ D)
-    (hs : s ∈ T.H (v-u)) (x : C.El) :
-    a v (F.map u v s x) = G.map u v s (a u x) :=
-  congr_apply (ha.natural hu hv hs).symm _
+lemma HomOn.comap_natural (ha : F.HomOn G a D) (hu : u ∈ D) (hv : v ∈ D)
+    (hs : s ∈ T.H (v-u)) (Z : C.Cut) :
+    (a u).comap ((G.map u v s).comap Z) = (F.map u v s).comap ((a v).comap Z) := by
+  rw [← comap_comp ((ha.on hu).tgt.trans (G.src_map u v s).symm), ha.natural hu hv hs,
+    comap_comp ((F.tgt_map u v s).trans (ha.on hv).src.symm)]
 
 lemma Stable.comap (h : G.Stable Y) (hD : F.dom ⊆ G.dom)
     (ha : F.HomOn G a F.dom) : F.Stable (fun u => (a u).comap (Y u)) where
   le hu := (ha.on hu).src ▸ comap_le_full _ _
-  action hu hv hs := map_le_iff.mpr fun x hx =>
-    mem_comap.mpr
-      ⟨by rw [(ha.on hv).src]; exact (F.map_on ..).apply_mem _,
-       by rw [comap_el ha hu hv hs]; exact h.maps (hD hu) (hD hv) hs hx.2⟩
+  action hu hv hs := by
+    rw [map_le_iff_le_comap (by rw [src_map, ← (ha.on hu).src]; exact comap_le_full ..),
+      ← ha.comap_natural hu hv hs]
+    exact comap_mono _ ((map_le_iff_le_comap (by rw [src_map]; exact h.le (hD hu))).mp
+      (h.action (hD hu) (hD hv) hs))
 
 lemma Stable.map (h : F.Stable X) (hD : G.dom ⊆ F.dom)
     (ha : F.HomOn G a G.dom) : G.Stable (fun u => (a u).map (X u)) where
@@ -166,13 +168,9 @@ lemma Stable.map (h : F.Stable X) (hD : G.dom ⊆ F.dom)
 lemma Detect.comap (h : G.Detect Y u v s t) (ha : F.HomOn G a D)
     (hu : u ∈ D) (hv : v ∈ D) (hs : s ∈ T.H (v-u)) (ht : t ∈ T.H (v-u)) :
     F.Detect (fun w => (a w).comap (Y w)) u v s t := by
-  apply detect_iff.mpr
-  intro x hx h₁ h₂
-  apply mem_comap.mpr
-  rw [(ha.on hu).src]
-  refine ⟨hx, detect_iff.mp h _ ((ha.on hu).apply_mem _) ?_ ?_⟩
-  · rw [← comap_el ha hu hv hs]; exact h₁.2
-  · rw [← comap_el ha hu hv ht]; exact h₂.2
+  unfold Detect
+  rw [← ha.comap_natural hu hv hs, ← ha.comap_natural hu hv ht, ← comap_inf]
+  exact comap_mono _ h
 
 lemma LexCut.comap (h : G.LexCut Y) (hD : F.dom ⊆ G.dom)
     (ha : F.HomOn G a F.dom) : F.LexCut (fun u => (a u).comap (Y u)) where
@@ -188,22 +186,27 @@ lemma Generate.map (h : F.Generate X u v s t) (ha : F.HomOn G a D)
     map_comp, map_comp, ← Arr.map_sup]
   exact Arr.map_mono _ h
 
+/-- To descend detection, surjectivity is only needed at the source,
+and containment of the kernel only at the target. -/
+lemma Detect.map_of_epi (h : F.Detect X u v s t) (ha : F.HomOn G a D)
+    (hu : u ∈ D) (hv : v ∈ D) (hs : s ∈ T.H (v-u)) (ht : t ∈ T.H (v-u))
+    (he : (a u).Epi) (hk : (a v).ker ≤ X v) :
+    G.Detect (fun w => (a w).map (X w)) u v s t := by
+  unfold Detect
+  apply (he.comap_le_comap_iff ?_).mp
+  · rw [comap_map]
+    refine le_sup_of_le_right (le_inf ?_ (comap_le_full ..))
+    rw [comap_inf, ha.comap_natural hu hv hs, ha.comap_natural hu hv ht, comap_map]
+    have back := sup_le hk (inf_le_left : X v ⊓ (a v).src.full ≤ X v)
+    exact (inf_le_inf (comap_mono _ back) (comap_mono _ back)).trans h
+  · rw [(ha.on hu).tgt, ← G.src_map u v s]
+    exact inf_le_left.trans (comap_le_full ..)
+
 lemma Detect.map_iso (h : F.Detect X u v s t) (ha : F.IsoOn G a D)
     (hu : u ∈ D) (hv : v ∈ D) (hs : s ∈ T.H (v-u)) (ht : t ∈ T.H (v-u)) :
-    G.Detect (fun w => (a w).map (X w)) u v s t := by
-  apply detect_iff.mpr
-  intro y hy hy₁ hy₂
-  rw [← (ha.on hu).tgt] at hy
-  obtain ⟨x, hx, rfl⟩ := (ha.isIso hu).epi.surj hy
-  rw [(ha.on hu).src] at hx
-  apply mem_map_of_mem
-  apply detect_iff.mp h _ hx
-  · rw [← (ha.isIso hv).mono.apply_mem_map_iff, comap_el ha.toHomOn hu hv hs]
-    · exact hy₁
-    · rw [(ha.on hv).src]; exact (F.map_on ..).apply_mem _
-  · rw [← (ha.isIso hv).mono.apply_mem_map_iff, comap_el ha.toHomOn hu hv ht]
-    · exact hy₂
-    · rw [(ha.on hv).src]; exact (F.map_on ..).apply_mem _
+    G.Detect (fun w => (a w).map (X w)) u v s t :=
+  h.map_of_epi ha.toHomOn hu hv hs ht (ha.isIso hu).epi
+    ((ha.isIso hv).mono.ker.le.trans bot_le)
 
 lemma LexCut.map_iso (h : F.LexCut X) (hD : G.dom ⊆ F.dom)
     (ha : F.IsoOn G a G.dom) : G.LexCut (fun u => (a u).map (X u)) where
