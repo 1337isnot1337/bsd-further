@@ -32,53 +32,7 @@ private lemma exp_small {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 0.0001) :
   rw [div_le_iff₀ (by linarith : 0 < 1 - x)]
   nlinarith
 
-private lemma exp_neg_bound {c : ℝ} {n : ℕ} (h : 1 ≤ c * 2.71 ^ n) :
-    exp (-(n : ℝ)) ≤ c := by
-  rw [exp_neg, inv_le_iff_one_le_mul₀ (exp_pos _), ← mul_one (n : ℝ), exp_nat_mul]
-  have hc : 0 ≤ c := nonneg_of_mul_nonneg_left (by linarith : 0 ≤ c * 2.71 ^ n) (by positivity)
-  exact h.trans (by gcongr; linarith [exp_one_gt_d9])
-
-private lemma tail_step {R : ℝ} (hR : 10000 ≤ R) (u : ℝ) :
-    boardTail R (u + 4 * R) ≤ 0.001 * boardTail R u := by
-  have hp : 0 < R / 2 + 1 := by linarith
-  have he : exp (-(7 : ℝ)) ≤ 0.001 := by
-    exact_mod_cast exp_neg_bound (n := 7) (c := 0.001) (by norm_num)
-  unfold boardTail
-  rw [show (2 * R - (u + 4 * R)) / (R / 2 + 1) =
-    -4 * R / (R / 2 + 1) + (2 * R - u) / (R / 2 + 1) by ring, exp_add, mul_left_comm]
-  gcongr
-  exact le_trans (exp_le_exp.mpr ((div_le_iff₀ hp).mpr (by linarith))) he
-
-private lemma tail_sum {f : ℕ → ℝ} (hf : ∀ i, 0 ≤ f i)
-    (hd : ∀ i, f (i + 1) ≤ 0.001 * f i) (n : ℕ) :
-    ∑ i ∈ range n, f i ≤ 1.002 * f 0 := by
-  have h := sum_le_sum (s := range n) (fun i _ => hd i)
-  rw [← mul_sum, ← add_le_add_iff_right (f 0), ← sum_range_succ', sum_range_succ] at h
-  linarith [hf n, hf 0]
-
 variable {L : ℝ}
-
-private lemma tail_bounds (hR : 10000 ≤ r L) :
-    boardTail (r L) (t L 0) ≤ 0.0096 * r L ∧
-    boardTail (r L) (s L 0) ≤ 0.0014 * r L := by
-  have hp : 0 < r L / 2 + 1 := by linarith
-  have he : exp (0.01) ≤ 1.011 :=
-    (exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)).trans (by norm_num)
-  have he4 : exp (-(4 : ℝ)) ≤ 0.0186 := by
-    exact_mod_cast exp_neg_bound (n := 4) (c := 0.0186) (by norm_num)
-  have he6 : exp (-(6 : ℝ)) ≤ 0.0026 := by
-    exact_mod_cast exp_neg_bound (n := 6) (c := 0.0026) (by norm_num)
-  unfold boardTail s t
-  norm_num
-  constructor
-  · have hh := mul_le_mul he4 he (exp_pos _).le (by norm_num)
-    rw [← exp_add] at hh
-    exact (mul_le_mul_of_nonneg_left ((exp_le_exp.mpr
-      ((div_le_iff₀ hp).mpr (by linarith))).trans hh) hp.le).trans (by linarith)
-  · have hh := mul_le_mul he6 he (exp_pos _).le (by norm_num)
-    rw [← exp_add] at hh
-    exact (mul_le_mul_of_nonneg_left ((exp_le_exp.mpr
-      ((div_le_iff₀ hp).mpr (by linarith))).trans hh) hp.le).trans (by linarith)
 
 private lemma tails {p : ℕ} (hR : 10000 ≤ r L) (hp : L ^ (1 / 4 : ℝ) ≤ p)
     (hp' : (p : ℝ) + 1 ≤ 0.0001 * r L) (hj : 0 < j L)
@@ -86,47 +40,59 @@ private lemma tails {p : ℕ} (hR : 10000 ≤ r L) (hp : L ^ (1 / 4 : ℝ) ≤ p
     P L (p + 1) ≤ r L / j L ∧
     ∑ i ∈ range (p + 1), U L i ≤ 0.2315 * r L ∧
     ∑ i ∈ range (p + 1), V L i ≤ 0.0112 * r L := by
-  obtain ⟨ht, hs⟩ := tail_bounds hR
-  have ht' := tail_sum (f := fun i => boardTail (r L) (t L i))
-    (fun i => by unfold boardTail r; positivity)
-    (fun i => by rw [show t L (i + 1) = t L i + 4 * r L by unfold t; push_cast; ring]
-                 exact tail_step hR _) (p + 1)
-  have hs' := tail_sum (f := fun i => boardTail (r L) (s L i))
-    (fun i => by unfold boardTail r; positivity)
-    (fun i => by rw [show s L (i + 1) = s L i + 4 * r L by unfold s t; push_cast; ring]
-                 exact tail_step hR _)
-  have hc : ((p : ℝ) + 1) * (10 * L / j L) ≤ 0.0001 * r L :=
+  -- Both tails have ratio z⁴. Their sum is exactly the residual at each step.
+  let z := exp (-r L / (r L / 2 + 1))
+  have hd : 0 < r L / 2 + 1 := by linarith
+  have hz₀ : 0 < z := exp_pos _
+  have hz : z ≤ 0.136 := by
+    have he := exp_bound_div_one_sub_of_interval (show (0 : ℝ) ≤ 0.001 by norm_num) (by norm_num)
+    refine (exp_le_exp.mpr ?_).trans (show exp (-1 + (-1) + 0.001) ≤ 0.136 from ?_)
+    · rw [div_le_iff₀ hd]
+      linarith
+    rw [exp_add, exp_add]
+    exact (mul_le_mul (mul_self_le_mul_self (exp_pos _).le exp_neg_one_lt_d9.le) he
+      (exp_pos _).le (by norm_num)).trans (by norm_num)
+  have hq : z ^ 4 ≤ 0.001 := (pow_le_pow_left₀ hz₀.le hz 4).trans (by norm_num)
+  let C := (r L / 2 + 1) * (z ^ 3 + z ^ 2)
+  have hc : C ≤ 0.011 * r L := by
+    calc
+      _ ≤ (r L / 2 + 1) * (0.136 ^ 3 + 0.136 ^ 2) := by unfold C; gcongr
+      _ ≤ _ := by linarith
+  have series (i : ℕ) :
+      boardTail (r L) (s L i) + boardTail (r L) (t L i) = C * (z ^ 4) ^ i := by
+    dsimp only [boardTail, s, t, C, z]
+    simp only [← exp_nat_mul]
+    rw [← mul_add, mul_assoc (r L / 2 + 1), add_mul (exp _) (exp _), ← exp_add, ← exp_add]
+    push_cast
+    congr 3 <;> ring
+  have total : (∑ i ∈ range (p + 1), boardTail (r L) (s L i)) +
+      (∑ i ∈ range (p + 1), boardTail (r L) (t L i)) ≤ 0.0111 * r L := by
+    rw [← sum_add_distrib]
+    simp_rw [series]
+    rw [← mul_sum]
+    apply le_of_mul_le_mul_right _ (show 0 < 1 - z ^ 4 by linarith)
+    rw [mul_assoc, geom_sum_mul_neg]
+    refine (mul_le_of_le_one_right (by positivity) (sub_le_self _ (by positivity))).trans ?_
+    exact hc.trans (by nlinarith only [hq, hR])
+  have herr' : ((p : ℝ) + 1) * (10 * L / j L) ≤ 0.0001 * r L :=
     (mul_le_of_le_one_right (by positivity) herr).trans hp'
   refine ⟨?_, ?_, ?_⟩
-  · have h : ∀ u, t L p - 4 * r L ≤ u → boardTail (r L) u ≤ (r L / 2 + 1) / j L := by
-      intro u hu
-      unfold boardTail
-      rw [div_eq_mul_inv _ (j L), ← exp_log hj, ← exp_neg]
-      apply mul_le_mul_of_nonneg_left _ (by linarith)
-      rw [exp_le_exp, div_le_iff₀ (by linarith : 0 < r L / 2 + 1)]
-      unfold t at hu
-      have : 0 ≤ log (j L) := log_nonneg hj1
-      nlinarith
-    -- Absorb the two prefactors with the unused exponential decay.
-    unfold P
-    simp only [Nat.add_sub_cancel]
-    have h' : ∀ u, t L p ≤ u → boardTail (r L) u ≤ r L / j L / 2 := by
-      intro u hu
-      have hh := h (u - 4 * r L) (by linarith)
-      have hd := tail_step hR (u - 4 * r L)
-      rw [sub_add_cancel] at hd
-      exact hd.trans ((mul_le_mul_of_nonneg_left hh (by norm_num)).trans
-        (by field_simp; linarith))
-    linarith [h' (s L p) (by unfold s; linarith), h' (t L p) le_rfl]
+  · unfold P
+    rw [Nat.add_sub_cancel, series, div_eq_mul_inv _ (j L), ← exp_log hj, ← exp_neg]
+    refine mul_le_mul (hc.trans (by linarith)) ?_ (by positivity) (by linarith)
+    unfold z
+    rw [← exp_nat_mul, ← exp_nat_mul, exp_le_exp, ← mul_div_assoc, ← mul_div_assoc, div_le_iff₀ hd]
+    push_cast
+    nlinarith only [hR, hlog, log_nonneg hj1]
   · unfold U
     rw [sum_add_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul, sum_range_succ']
-    simp only [Nat.succ_ne_zero, ↓reduceIte,
-      Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
-    linarith [hs' p]
+    simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+    rw [sum_range_succ] at total
+    linarith [show 0 ≤ boardTail (r L) (s L p) by unfold boardTail; positivity]
   · unfold V
     rw [sum_add_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul]
     push_cast
-    linarith [hs' (p + 1)]
+    linarith
 
 /-- Write each exponential as its mass times a small correction. The log cost
 is bounded uniformly because every nonzero mass is at least 1/J. -/
