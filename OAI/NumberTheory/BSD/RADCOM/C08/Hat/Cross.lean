@@ -118,7 +118,7 @@ end OAI.NumberTheory.BSD.RADCOM.Renew
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.HatBase
 open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
-variable [EvalTheory] [ST.UpgradeService] [InputThm] [C08.PhasePriceTheory]
+variable [ST.UpgradeService] [InputThm] [C08.PhasePriceTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]

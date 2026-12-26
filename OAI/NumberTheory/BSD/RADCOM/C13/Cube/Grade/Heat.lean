@@ -95,7 +95,7 @@ private theorem slice_prod
 
 namespace Scene
 
-variable [EvalTheory] (s : Scene)
+variable (s : Scene)
 
 theorem rkH : s.H.rk = 1 := s.reference.rank s.famH.zero_mem
 

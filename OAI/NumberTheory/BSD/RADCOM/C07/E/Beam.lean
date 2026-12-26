@@ -140,7 +140,7 @@ lemma Valid.ray_eva (h : F.Valid) (q : Fit p.val M D B d n) :
   rw [comp_assoc, (v).down_redArr q.nonneg q.le (h.rf.valid.eval ..),
     ← comp_assoc, (h.rf.isCross p.property q.nonneg q.cross).eval]
 
-variable (F) [EvalTheory] (ω : (W.place p.val).Ev)
+variable (F) (ω : (W.place p.val).Ev)
 
 lemma localLT (hd : 0 ≤ d) : ω.len.Local (F.LT p w d).full :=
   ω.local_full ((v).local_red hd _)
@@ -153,12 +153,10 @@ lemma localLS (hd : 0 ≤ d) (B : Box) : ω.len.Local (F.LS p w d B).full :=
 def back (a : Z G) (n : ℤ) (U : Set (Z G)) : Set (Z G) :=
   (· * a^n) ⁻¹' U
 
-omit [EvalTheory] in
 lemma measurableSet_back (a : Z G) (n : ℤ) {U : Set (Z G)} (h : MeasurableSet U) :
     MeasurableSet (back a n U) :=
   h.preimage (by fun_prop)
 
-omit [EvalTheory] in
 @[simp] lemma back_zero (a : Z G) (U : Set (Z G)) : back a 0 U = U := by
   simp [back]
 
@@ -236,7 +234,6 @@ variable (h : F.Valid)
 
 include h
 
-omit [EvalTheory] in
 lemma eva_le (d B X) :
     (F.eva p w d B).map X ≤ (F.LS p w d B).full := by
   simpa only [(h.eva_on ..).2] using (F.eva p w d B).map_le_full X
@@ -245,7 +242,6 @@ lemma local_eva (hd : 0 ≤ d) (B X) :
     ω.len.Local ((F.eva p w d B).map X) :=
   (F.localLS w ω hd B).of_le (h.eva_le ..)
 
-omit [EvalTheory] in
 lemma specKer_le (hd : 0 ≤ d) (P : Profile G) :
     F.specKer p w d P ≤ (F.LT p w d).full :=
   (W.extended p.val).spec_le hd (h.k.host_ker ..)
@@ -256,7 +252,6 @@ lemma local_specKer (hd : 0 ≤ d) (P : Profile G) :
 
 end Valid
 
-omit [EvalTheory] in
 lemma piece_back_rt (B : Box) (x : Z G) (n : ℤ) (hU : MeasurableSet U) :
     (B.profile.piece (back x n U)).rt (x^n) =
       (B.translate ((x^n).t)).profile.piece U := by

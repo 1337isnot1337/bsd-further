@@ -15,7 +15,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
-variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} [EvalTheory] (F : PhaseRF W S G)
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} (F : PhaseRF W S G)
 
 structure PushLaw {V : Coh} [V.Here] (f : W.Strong V) [f.Here] : Prop where
   slotKer (B w P) : (F.push f).slotKer B w P = f.g.cut (F.slotKer B w P)

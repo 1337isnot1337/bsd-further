@@ -89,7 +89,7 @@ theorem mass_nonneg {D : Coh} [D.Here]
   f.qdeg_S_nonneg (f.maxEval.eval_epi le_rfl) hZ
 
 variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] [EvalTheory] {G : QGroup}
+  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
   {i : W.Strong D} [i.Coords] {Q : Tests T W.N} {R : Rotation (W.evalBase P) G}
   {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n} {o : Renew.Output W D P G T}
   {d : ℕ} {v : PhaseV T W P G} {V : Vertical T D}
@@ -229,7 +229,7 @@ abbrev dom (d : ℕ) := mixedDom (Y d) {va} 0
 
 
 variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] [EvalTheory] {G : QGroup}
+  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
   {i : W.Strong D} [i.Coords] {Q : Tests T W.N} {R : Rotation (W.evalBase P) G}
   {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n} {o : Renew.Output W D P G T}
   {d : ℕ} {v : PhaseV T W P G} {V : Vertical T D}
@@ -379,7 +379,7 @@ theorem vol (x y : ℝ) : Cheap (fun B _ => x * B.vol * y) := by
     (((Real.tendsto_exp_atBot.const_mul B.vol).const_mul x).mul_const y)
 
 variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] [EvalTheory] {G : QGroup}
+  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
   {i : W.Strong D} [i.Coords] {Q : Tests T W.N} {R : Rotation (W.evalBase P) G}
   {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n} {o : Renew.Output W D P G T}
   {d : ℕ} {v : PhaseV T W P G} {V : Vertical T D}
@@ -560,7 +560,7 @@ theorem reg_extend {T : Tower} [T.Laws] [Pen.Steps] {D : Coh} [D.Coords]
 
 section
 variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] [EvalTheory] {G : QGroup}
+  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
   {i : W.Strong D} [i.Coords] {Q : Tests T W.N} {R : Rotation (W.evalBase P) G}
   {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n} {o : Renew.Output W D P G T}
   {d : ℕ} {v : PhaseV T W P G} {V : Vertical T D}

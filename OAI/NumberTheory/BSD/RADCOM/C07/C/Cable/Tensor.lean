@@ -27,7 +27,7 @@ private lemma killed_closed (hd : 0 ≤ d) : Pen.KClosed (v.Killed d) where
   plus := .plus
   kernel hm he hk _ := hk.of_mono ⟨rfl,he.mid⟩ hm
 
-variable [EvalTheory] [EvalFlatTheory]
+variable [EvalFlatTheory]
 
 lemma id_mul_exact {A} (ha : v.Flat d A)
     {f g : W.C.Arr} (he : ShortExact f g)
@@ -93,7 +93,7 @@ lemma raw_product {G : Pen T W.C}
     nonempty := j.nonempty (grid_nonempty ..) (grid_nonempty ..)
   }⟩
 
-omit [EvalTheory] [EvalFlatTheory] [Pen.Laws] in
+omit [EvalFlatTheory] [Pen.Laws] in
 theorem joint_rep
     {C : Sheet} [C.Tensor] [C.Linear KB]
     {F G H : Pen T C} {X Y : Cable T C} (hf : X.Rep S b F) (hg : Y.Rep U b G) (hh : H.Fine)

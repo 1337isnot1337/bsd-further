@@ -12,7 +12,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomGood
 
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-public class Spine [EvalTheory] : Prop where
+public class Spine : Prop where
   /-- The same rotation controls the upper bound for every order and
   supplies the lower-bound construction when the order is positive. -/
   bounds {E : Curve} {a : ℕ} (hord : PrimeEstimates E.tr a)

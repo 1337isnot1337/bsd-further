@@ -58,8 +58,7 @@ private theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [
   pressure d w _ _ _ _ c _ hp _ hx _ hm _ _ hd _ hc :=
     L.pressure d w ⟨c.color, c.width⟩ hp hx hm hd hc
 
-public theorem stage
-    [EvalTheory] [C08.PhasePriceTheory]
+public theorem stage [C08.PhasePriceTheory]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
     [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}]
     [C10.Room.Service]

@@ -103,7 +103,6 @@ theorem calibrate
 
 set_option maxHeartbeats 1000000 in
 public theorem shortRank
-    [EvalTheory]
     -- stages
     [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C09.Spine] [C10.Spine] [C11.Stage]
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]

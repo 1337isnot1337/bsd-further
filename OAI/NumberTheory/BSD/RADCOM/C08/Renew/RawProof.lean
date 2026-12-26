@@ -33,7 +33,7 @@ namespace Renew.RawProof
 open Filter Topology
 
 variable
-  {D : Coh} [EvalTheory] [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm] [HatTheory]
+  {D : Coh} [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm] [HatTheory]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   [R.rotor.Law] [R.rotor.HasTapes]
   (h : F.Ready R)
@@ -148,7 +148,7 @@ end Renew.RawProof
 namespace Renew
 open Filter
 
-variable [EvalTheory] [C08.PhasePriceTheory] [InputThm] [HatTheory]
+variable [C08.PhasePriceTheory] [InputThm] [HatTheory]
   [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 

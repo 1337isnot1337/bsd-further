@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Trial
 open Translation Mix Cones Cube
 
 section
-variable [EvalTheory]
 
 structure Route extends Inputs where
   [transfer : M.Transfer]

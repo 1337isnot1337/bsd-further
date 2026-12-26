@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Trial
 open Translation Mix Cones Cube
 
 namespace Run
-variable [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ} (x : Run r B ta tw e L)
+variable {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ} (x : Run r B ta tw e L)
 variable [VMark.PECTheory] (τ : ℕ → r.T.E.dyadic)
 
 omit x in

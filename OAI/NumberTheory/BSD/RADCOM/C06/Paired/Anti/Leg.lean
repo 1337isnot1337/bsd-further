@@ -71,7 +71,7 @@ structure Gaussian (s : Seat p) (E : Curve) (q : ℍ) (mate : Site → Site) : P
     : E.Matches .M (zAxes s.pin.pair) (s.row q) ((g s.pin.y.a - mate (g s.pin.x.a) : Site).val)
       (fun i => (g i).val)
 
-variable {T : Tower} {W : Coh} [W.Coords] [EvalTheory] {P : GoodSet} [W.RRegular P]
+variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
 
 structure Leg (v : VMark T .M W P) (p : Finset Pos) (m : Matchup T W Site) where
   seat : Seat p

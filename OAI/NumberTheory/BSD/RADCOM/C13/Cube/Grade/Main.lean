@@ -26,8 +26,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
 
 open Mix Translation Conservation Calibration.Dawn
 
-variable [EvalTheory]
-
 namespace Scene
 
 variable (s : Scene)
@@ -90,7 +88,7 @@ public theorem grade
     [VMark.PECTheory] [PhaseV.ProfileTheory] [Coh.HJetAPI] [Eul.GramTheory] :
     Grade where
   prepare := by
-    intro _ x B ta tw axis gen ok bh bal ta_pos tw_pos
+    intro x B ta tw axis gen ok bh bal ta_pos tw_pos
     have vt := axis.vertical
     obtain ⟨A, F, h⟩ :=
       DeckBuild.full x.M ok.spread ⟨vt.mixed B B.mass, vt.bun ..⟩

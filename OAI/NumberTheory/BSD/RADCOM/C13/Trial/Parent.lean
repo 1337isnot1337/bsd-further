@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Raw
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Shift
@@ -11,7 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Trial
 open Translation Mix Cones Cube Sheet
 
 namespace Route
-variable [EvalTheory] (r : Route)
+variable (r : Route)
 
 abbrev J := r.o.J.obj 0
 

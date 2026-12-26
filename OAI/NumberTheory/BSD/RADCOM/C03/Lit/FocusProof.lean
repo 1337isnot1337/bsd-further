@@ -84,10 +84,9 @@ lemma AV.ext_zone {v w : Abs r} (h : ∀ S : Zone r, v ∈ S ↔ w ∈ S) : v = 
 
 namespace Coh.Place.Ev
 open Sheet Ob Arr Cut
-variable [EvalTheory] {W : Coh} [W.Zonal]
+variable {W : Coh} [W.Zonal]
   (ω : (W.place r).Ev) {S T : Zone r} {A : W.C.Ob}
 
-omit [EvalTheory] in
 private lemma tape_loc : (W.place r).Local ((W.place r).tape 1) :=
   ((W.place r).killed_tape zero_le_one).isLocal
 

@@ -11,7 +11,7 @@ open Translation
 variable
   {T : Tower} [T.Bridge]
   {W D : Coh} [W.Coords] [D.Coords]
-  {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps] [EvalTheory]
+  {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps]
   {G : QGroup} {i : W.Strong D} [i.Coords]
   {Q : Tests T W.N} {R : Rotation (W.evalBase Ps) G} {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n}
   {o : Renew.Output W D Ps G T} {d : ℕ} {v : PhaseV T W Ps G} {V : Vertical T D} {Q' : Tests T D.N}

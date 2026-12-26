@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired.Player
 
 open Sheet Arr Ob Coh
 
-variable {T : Tower} {W : Coh} [W.Zonal] [EvalTheory] {J : Type}
+variable {T : Tower} {W : Coh} [W.Zonal] {J : Type}
   {m : Matchup T W J} (L H : Player m)
   (f : HMat ℕ → W.C.Arr)
 

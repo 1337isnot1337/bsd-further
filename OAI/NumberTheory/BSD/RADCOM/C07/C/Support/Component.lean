@@ -24,7 +24,7 @@ open Sheet Arr Set
 theorem whisker {C : Sheet} {f g k : C.Arr} (h : f ⊚ g = k) (r : C.Arr) :
     f ⊚ g ⊚ r = k ⊚ r := by rw [← comp_assoc, h]
 
-variable [EvalTheory] {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
+variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
   {p : Nat.Primes} {d : ℝ}
 
 section
@@ -119,7 +119,6 @@ public theorem witness_strip (hb : 0 < B.h) :
 
 end Rectangle
 
-omit [EvalTheory] in
 public theorem mask_cross_of_le (hd : 0 ≤ d) {A B} (hab : A ≤ B) (w)
     {m} (hm : MeasurableSet m) :
     F.loc p d A w m ⊚ F.fam.cross p d B A w =
@@ -132,7 +131,6 @@ section Longer
 variable {D : ℝ} (hd : 0 ≤ d) (hle : d ≤ D) {ω : (W.place p).Ev} {B : Box} {w : ℝ}
 include hd hle
 
-omit [EvalTheory] in
 theorem comp_square {m n} (hm : MeasurableSet m) (hn : MeasurableSet n) :
     F.component p d B w m n ⊚ (F.fam.cross p d (B.mid p D) (B.mid p d) w ⊚
       (W.place p).down D d (F.fam.S (B.mid p D) w)) =

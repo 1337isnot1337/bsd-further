@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Loop.Box
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Phase
@@ -9,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Sheet
 open scoped Quaternion
 
-variable [EvalTheory] {W : Coh} [W.Here] {P : GoodSet}
+variable {W : Coh} [W.Here] {P : GoodSet}
 
 section Witness
 

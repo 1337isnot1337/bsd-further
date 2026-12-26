@@ -56,7 +56,7 @@ lemma eventually_price (B : Box) :
 
 abbrev U (m : Mask) : Set (Z ⊤) := Z.s ⁻¹' m
 
-variable [EvalTheory] {T : Tower} [T.Bridge] {W : Coh} [W.Coords]
+variable {T : Tower} [T.Bridge] {W : Coh} [W.Coords]
   {P : GoodSet} [W.RRegular P]
   {Γ : Setup T W P} {s : Γ.Pin} {B : Box} {z : ℕ} {b : ℚ}
 
@@ -352,7 +352,7 @@ lemma kernel (hc : Above b c) (hm : MeasurableSet m) (g : T.E.dyadic) :
 end Good
 end PortBuild
 
-public theorem Setup.hasPorts [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+public theorem Setup.hasPorts {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P]
     [Pen.Laws] [Coh.HJetAPI]
     [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]

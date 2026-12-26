@@ -33,7 +33,7 @@ open Mix
 
 /-- Build one cube and certify its stability on the positive tail. -/
 class Grade : Prop where
-  prepare [EvalTheory] (x : Inputs) (B : Box) (ta tw : ℚ) :
+  prepare (x : Inputs) (B : Box) (ta tw : ℚ) :
     Axis x.i x.Q x.R x.K x.M x.j x.o (d := x.d) x.v x.V x.Q' x.s →
     (x.s.vertical B B.mass).gen = (x.v.vertical B B.mass).gen.push x.i.g →
     PostsOK x.p x.j → 0 < B.h → Balance x.d B (x.V.pen B B.mass) →

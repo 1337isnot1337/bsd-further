@@ -91,7 +91,7 @@ theorem Valid.relabel (hF : F.Valid) : (F.relabel r).Valid where
   rf := hF.rf
   specializable hp hd B w _ hm := hF.specializable hp hd B w (r.measurable hm)
 
-variable [EvalTheory] {R : Rotation (W.evalBase P) G} {S : Rotation (W.evalBase P) H}
+variable {R : Rotation (W.evalBase P) G} {S : Rotation (W.evalBase P) H}
 
 theorem Transport.relabel
     (hF : F.Transport R) (hr : ∀ x (n : ℤ) z, r (z * (R.α x ^ n)⁻¹) = r z * (S.α x ^ n)⁻¹)

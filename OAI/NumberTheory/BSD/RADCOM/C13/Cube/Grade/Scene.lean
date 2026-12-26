@@ -14,8 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
 
 open Mix Translation Conservation
 
-variable [EvalTheory]
-
 structure Scene extends Inputs where
   B : Box
   ta : ℚ

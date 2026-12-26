@@ -73,8 +73,7 @@ private lemma clear_approx (h : F.Valid) (w) (P)
     div_le_iff₀ h.ρ_pos, zero_mul, neg_nonpos] at cheap
   exact reg.clear_of_nonneg (h.rf.neutral_T w) cheap
 
-variable
-  [EvalTheory] [CheapService]
+variable [CheapService]
   {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
   {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop)
 

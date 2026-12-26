@@ -73,7 +73,7 @@ local notation "jc" => W.r C - h
 local notation "cyl" => Ob.full (W.η.ob C)
 
 section
-variable [EvalTheory] {R : Rotation (W.evalBase S) G}
+variable {R : Rotation (W.evalBase S) G}
 
 private theorem estimate (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) (hh : 0 < B.h) {a} (ha : B.ell ≤ a) :
@@ -160,7 +160,7 @@ private theorem split (hs : B.Split boxes) :
 
 end Split
 
-public theorem stable_rank [EvalTheory] {R : Rotation (W.evalBase S) G}
+public theorem stable_rank {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) :
     len (x w) * h ≤ len (U B w ⊓ x w * cyl) := by

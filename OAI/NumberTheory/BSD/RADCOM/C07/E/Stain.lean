@@ -93,7 +93,7 @@ end Sheet.LocLen
 
 namespace PhaseRF
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
   (F : PhaseRF W S G) (p : S) (ω : (W.place p.val).Ev) (w : ℝ)
 
 /-- Defect on a new piece, measured on the destination slot. -/

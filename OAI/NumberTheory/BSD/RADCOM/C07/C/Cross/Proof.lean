@@ -15,7 +15,6 @@ open Sheet MeasureTheory Filter
 namespace Bench.Valid
 
 variable
-  [EvalTheory]
   {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
   {J : Type} {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 variable
@@ -97,7 +96,7 @@ lemma bounded {r b R t}
   refine (sub_le_sub le le_rfl).trans ?_
   simpa only [h.rank wide yn wn sites e.pos, ← Finset.sum_div] using bound hε.1 m
 
-omit h e [EvalTheory] [EvalFlatTheory] [Pen.Laws] in
+omit h e [EvalFlatTheory] [Pen.Laws] in
 private lemma large (k : ℕ) (hk : 0 < (k : ℝ)) {g : ℝ} (hg : 0 < g) (z : ℝ) :
     ∃ N : ℕ, (k : ℚ) < N ∧ z < (N / (k : ℝ)) * g / k := by
   obtain ⟨N,hN⟩ := exists_nat_gt (max (k : ℝ) (z * k / g * k))

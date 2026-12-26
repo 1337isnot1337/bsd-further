@@ -17,7 +17,7 @@ open MeasureTheory
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-variable [EvalTheory] {W V : Coh} [W.Here] [V.Here] {P : GoodSet} {G : QGroup}
+variable {W V : Coh} [W.Here] [V.Here] {P : GoodSet} {G : QGroup}
 
 namespace Rotation
 

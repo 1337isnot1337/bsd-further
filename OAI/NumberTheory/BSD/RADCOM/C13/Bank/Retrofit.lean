@@ -47,7 +47,7 @@ theorem radEq {E : Curve} {σ : W.RFPacket E} {a : ℝ}
 end
 
 variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] [EvalTheory] {G : QGroup}
+  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
   {i : W.Strong D} [i.Coords] {Q : Tests T W.N} {R : Rotation (W.evalBase P) G}
   {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n} {o : Renew.Output W D P G T}
   {d : ℕ} {v : PhaseV T W P G} {V : Vertical T D}

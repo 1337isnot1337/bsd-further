@@ -8,8 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
-public theorem phasePriceTheory
-    [EvalTheory] [PhaseRF.InputThm]
+public theorem phasePriceTheory [PhaseRF.InputThm]
     : PhasePriceTheory where
   bridge {W} _ _ _ _ _ {F R} h := by
     have : R.rotor.Law := Rotation.rotor_law h.rotation_haar

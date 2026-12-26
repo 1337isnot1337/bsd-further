@@ -41,7 +41,7 @@ lemma eventually_pd {D : HMat ℕ} {s} (hd : D.Width s) :
       sub_pos] using hb.trans_lt (hc i)
   exact m.of_le ((width_diag ..).sub hd) (sub_le_sub_left le _)
 
-variable [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] {p : Nat.Primes}
 
 /-- Fixed prime, evaluation, engine. -/

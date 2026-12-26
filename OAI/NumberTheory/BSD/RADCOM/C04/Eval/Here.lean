@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Ev
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Here
 
 /-!
@@ -11,7 +11,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Here
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 
-variable [EvalTheory] {W V : Coh} [W.Here] [V.Here]
+variable {W V : Coh} [W.Here] [V.Here]
 
 namespace Map
 variable (F : W.Map V) [F.Here] (r : RP)

@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
 open Sheet RankVar
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {v : W.Place}
+variable {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {v : W.Place}
 
 structure Engine (d : ℝ) (ω : v.Ev) (Y : Tests T W.C) : Prop where
   pos : 0 < d

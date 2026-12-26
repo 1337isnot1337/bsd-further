@@ -38,8 +38,7 @@ private lemma center {G : QGroup} (B : Box) {z : Z G} (hz : z ∈ B.profile.supp
     ((isOpen_lt continuous_const (continuous_norm.pow 2)).mem_nhds hz'))
   exact ⟨q, (dist_comm _ _).trans_le (Metric.mem_ball.mp hq.1).le, le_of_lt hq.2⟩
 
-public theorem tilingTheory
-    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.PushThm]
+public theorem tilingTheory [C08.PhasePriceTheory] [PhaseRF.PushThm]
     : TilingTheory where
   tiles s {ε} hε := by
     have := Rotation.rotor_law s.axis.haar

@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Ev
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defect
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Basic
 
@@ -8,7 +9,7 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
 open Sheet Arr OAI.NumberTheory.HeckeWeil.AR MeasureTheory
 
-variable [EvalTheory] {W : Coh} [W.Strict] {A B : W.C.Ob}
+variable {W : Coh} [W.Strict] {A B : W.C.Ob}
   {f : W.C.Arr} {X Y : W.G.Cut} (v : W.Place)
   (hf : f :ₒ A ⟶ B) (x : v.Dom A X) (y : v.Dom B Y)
 include hf x y

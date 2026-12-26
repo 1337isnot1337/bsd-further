@@ -51,7 +51,6 @@ renewal; no rotation data through D₀ needed.
 -/
 class Stage : Prop where
   align
-    [EvalTheory]
     (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     {a : ℕ}
     {G : QGroup} (hG : G.Full)

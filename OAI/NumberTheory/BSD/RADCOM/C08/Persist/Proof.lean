@@ -25,7 +25,7 @@ lemma Strong.PreserveCore.mk' [W.Strict] [V.Strict] {F : W.Strong V}
   ⟨fun hx => ⟨core hx.core, F.reg hx.reg⟩,
     fun hx => (h hx.orbit).tr_eq (congrArg _ hx.tr_one)⟩
 
-variable [EvalTheory] [W.Here] [V.Here]
+variable [W.Here] [V.Here]
 namespace Strong
 variable (F : W.Strong V) [F.Here] {P : GoodSet} {R : Rotation (W.evalBase P) G}
 

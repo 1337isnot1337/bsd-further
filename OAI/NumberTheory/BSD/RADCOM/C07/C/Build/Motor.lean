@@ -114,7 +114,7 @@ end RankVar
 
 namespace Braid
 
-variable [EvalTheory] [EvalFlatTheory]
+variable [EvalFlatTheory]
 
 private theorem scaler {W : Coh} [W.Strict] {v : W.Place} {d : ℝ} {X} (hx : v.Flat d X) (ω : v.Ev)
     : Pen.Scaler (v.Killed d) ω.len.obj X (ω.len.obj X / d) where

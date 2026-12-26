@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Trial
 open Translation Mix Cones Cube Sheet
 
 namespace Route
-variable [EvalTheory] (r : Route)
+variable (r : Route)
 
 abbrev left := vw r.d r.w
 abbrev right := hw r.p r.A
@@ -61,7 +61,7 @@ lemma left_gen :
 end Route
 
 namespace Run
-variable [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
+variable {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
     (x : Run r B ta tw e L)
 
 lemma pin_mem : r.pin ∈ x.F₀.dom := x.diag_mem x.v x.z

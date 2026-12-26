@@ -107,7 +107,6 @@ public lemma loop_union_right (hn : MeasurableSet n) (hs : MeasurableSet s)
   rwₒ [((h.local hp hd.le).masks _ w).union_disjoint hn hs hsep, add_comp, comp_add, comp_add]
 
 section
-variable [EvalTheory]
 
 omit h hp hd hc in
 private lemma of_im {a b e : W.C.Arr} (h1 : a.tgt = b.src) (h2 : e.tgt = b.src)

@@ -20,7 +20,7 @@ structure Input
     : s.Nonempty → (∀ i ∈ s, color i = .E)
       → ∃ (q : PacketRF W P T.E) (m : MarkMap T (W.R P)), q.Full s 1 K ∧ q.Marked s m
 
-class Stage [EvalTheory] : Prop where
+class Stage : Prop where
   build
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]

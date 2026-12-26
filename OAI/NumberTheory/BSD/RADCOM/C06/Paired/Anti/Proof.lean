@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
@@ -26,7 +25,7 @@ open SF Coh
 namespace Leg
 
 variable
-  {p : Finset Pos} {T : Tower} {W : Coh} [W.Coords] [EvalTheory]
+  {p : Finset Pos} {T : Tower} {W : Coh} [W.Coords]
   {P : GoodSet} [W.RRegular P]
   {v : VMark T .M W P} {m : Matchup T W Site} {L U : Leg v p m} {K : ℝ} {u w : HMat ℕ}
 
@@ -156,8 +155,7 @@ lemma Duel.lower_bound (d : L.Duel U K)
 
 end Leg
 
-public theorem proveAntiTheory
-    [EvalTheory] [Pen.Steps] [HWallsAPI] [HJetAPI] [WallDetTheory]
+public theorem proveAntiTheory [Pen.Steps] [HWallsAPI] [HJetAPI] [WallDetTheory]
     [VMark.PECTheory] [VMark.JointTheory]
     : AntiTheory := by
   constructor

@@ -89,7 +89,6 @@ end Cable
 namespace Cable.Grows
 
 variable
-  [EvalTheory]
   {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
   {v : W.Place} {d : ℝ} {ω : v.Ev} {X Y : Cable T W.C}
 

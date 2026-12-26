@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Local
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Ev
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.Objects
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
 
@@ -14,7 +15,7 @@ Evaluation lengths compatible with tests from neutral category.
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-variable [EvalTheory] {W : Coh} [W.Strict] {v : W.Place}
+variable {W : Coh} [W.Strict] {v : W.Place}
 
 lemma Coh.Place.Ev.scale_len_right (ω : v.Ev) {X A} (hx : v.Local X) (ha : W.Bundle A) :
     ω.len.obj (X*A) = ω.len.obj X * W.r A := by

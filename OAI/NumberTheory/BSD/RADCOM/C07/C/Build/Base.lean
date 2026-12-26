@@ -13,7 +13,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Marker
 namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
 section
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {v : W.Place}
+variable {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {v : W.Place}
 
 /-- Engine with Gram formula on integral E rows. -/
 structure Motor (d : ℝ) (ω : v.Ev) (Y : Tests T W.C) : Prop extends Engine d ω Y where
@@ -41,7 +41,7 @@ abbrev hPkt (z : ℕ) (g : T.E.dyadic) (c : Widths) : W.C.Cut := W.hdyAt T.E .E 
 end
 
 section
-variable [EvalTheory] {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {p : Nat.Primes}
+variable {T : Tower} [T.CoreBridge] {W : Coh} [W.Coords] {p : Nat.Primes}
 
 structure Rail.Horizontal
     (A : Rail T W.C T.E.dyadic) (d : ℝ) (ω : (W.place p).Ev) (z : ℕ)

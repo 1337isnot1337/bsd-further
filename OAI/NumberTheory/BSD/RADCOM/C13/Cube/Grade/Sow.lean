@@ -21,8 +21,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
 
 open Mix Translation Conservation
 
-variable [EvalTheory]
-
 open Calibration.Dawn Cones
 
 namespace Scene

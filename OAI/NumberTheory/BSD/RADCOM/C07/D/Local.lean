@@ -28,7 +28,7 @@ structure Local (F : PhaseRF W P G) (p : Nat.Primes) (d : ℝ) : Prop where
   ker_spec (B w) {m} (hm : MeasurableSet m) :
     (F.loc p d B w m).ker = (W.place p).spec d (F.fam.S B w) (F.proj B w m).ker
   strip (B w) : F.loc p d B w B.strip = ((W.place p).red d (F.fam.S B w)).id
-  len_eval [EvalTheory] (ω : (W.place p).Ev) (B w) {m} (hm : MeasurableSet m) :
+  len_eval (ω : (W.place p).Ev) (B w) {m} (hm : MeasurableSet m) :
     ω.len.arr (F.loc p d B w m) = d * len (F.proj B w m)
   res (B A w) {m} (hm : MeasurableSet m) :
     F.loc p d A w m ⊚ (W.place p).redArr d (F.fam.res B A w) =

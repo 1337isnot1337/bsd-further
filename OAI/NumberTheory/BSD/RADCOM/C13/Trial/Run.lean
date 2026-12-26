@@ -15,7 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Trial
 open Translation Mix Cones Cube
 
 section
-variable [EvalTheory]
 
 namespace Route
 
@@ -52,7 +51,7 @@ structure Run (r : Route) (B : Box) (ta tw : ℚ) (e L : ℝ) where
 end
 
 namespace Run
-variable [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
+variable {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
     (x : Run r B ta tw e L)
 
 theorem start [Grade]

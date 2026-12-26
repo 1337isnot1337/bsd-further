@@ -133,7 +133,7 @@ public theorem stage [Calibration]
     [Pen.Laws] [Eul.GramTheory] [PadTheory.{1}] [AbilityTheory.{1}]
     : Stage := by
   constructor
-  intro _ T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L
+  intro T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L
     _ _ r I _ c hc H _ M _ _ N _ _ ν i _ _ Y hY
   have : Shifted N := ⟨(N.place none).toLines⟩
   obtain ⟨_, _, hb⟩ := Calibration.run T ν hc

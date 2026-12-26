@@ -18,8 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
 
 open Mix Translation Conservation
 
-variable [EvalTheory]
-
 open OAI.NumberTheory.HeckeWeil.AR
 
 variable [PhaseRF.PushThm] [Pen.Laws]

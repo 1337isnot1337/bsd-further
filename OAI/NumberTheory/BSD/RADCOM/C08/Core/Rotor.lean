@@ -16,7 +16,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Ob Arr
 
-variable [EvalTheory] {W : Coh}
+variable {W : Coh}
 
 namespace Rotation
 

@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Red
-public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Ev
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
@@ -58,7 +58,7 @@ lemma lat_left (k : v.Killed d X) (b : W.Bundle Y) :
     rw [k.left_cut u.2, k.left_cut w.2, k.left_cut (inf_le_left.trans u.2)]
     exact FlatCylinder.mul_inf u.2 w.2
 
-variable [EvalTheory] (ω : v.Ev)
+variable (ω : v.Ev)
 
 lemma loc (k : v.Killed d X) : ω.len.Local X.full :=
   ω.local_full k.isLocal
@@ -103,7 +103,7 @@ lemma cut_tensR_red {K : HMat ℕ → W.C.Cut} (k : ∀ u, v.Killed d (F.obj u))
   let := b.flat.flatCylinder
   exact (h.pushT Y.tensorRight).congr fun u hu => ((k u).right_cut (h.le hu) Y).symm
 
-lemma Ev.red_full_len [EvalTheory] (ω : v.Ev) (hd : 0 ≤ d) (b : W.Bundle Y) :
+lemma Ev.red_full_len (ω : v.Ev) (hd : 0 ≤ d) (b : W.Bundle Y) :
     ω.len (v.red d Y).full = d * W.r Y := by
   have k := v.killed_tape hd
   rw [red, ← k.mul_red_eq Y, full_mul, k.cylinder ω le_rfl b, ← LocLen.obj,

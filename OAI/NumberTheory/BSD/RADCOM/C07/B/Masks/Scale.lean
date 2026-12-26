@@ -29,7 +29,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Pen
 open Sheet Eul
 variable {T : Tower} {W : Coh} [W.Coords]
   {F L : Pen T W.C} {X : HMat ℕ → W.G.Cut} {G : Pen T W.G}
-  {v : W.Place} {d : ℝ} [EvalTheory]
+  {v : W.Place} {d : ℝ}
 
 section pointwise
 
@@ -125,7 +125,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 open Eul
 variable [MaskTheory] [Pen.Laws] [GramTheory]
 
-public theorem CalPair.localCalibration [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+public theorem CalPair.localCalibration {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]
     {G} {v : PhaseV T W P G} {y c K} {Y : Tests T W.N}
     (hv : v.Local y c K) (hm : v.Masks y) (good : ∀ p ∈ P, T.E.Good p) (hy : Y.Good)

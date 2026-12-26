@@ -96,7 +96,7 @@ end
 
 namespace Line.Build
 
-variable [EvalTheory] [W.Scaled] [W.TorComplete] [HatTheory]
+variable [W.Scaled] [W.TorComplete] [HatTheory]
   {S : GoodSet} {G : QGroup}
   {C : Clock L S G} {l : Line C}
   {F : PhaseRF W S G} {Y : D.C.RF}

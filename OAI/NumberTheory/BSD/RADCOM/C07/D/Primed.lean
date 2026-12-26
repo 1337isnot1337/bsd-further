@@ -21,7 +21,7 @@ variable
   {T : Tower} [T.CoreBridge]
   {W : Coh} [W.Coords]
   {P : GoodSet} [W.RRegular P]
-  {G : QGroup} [EvalTheory]
+  {G : QGroup}
 
 /-- Ready calibrated E markers for the common rotation system and quaternionic tests. -/
 structure Primed

@@ -23,7 +23,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Braid
 open Sheet
 
 section
-variable [EvalTheory]
 
 structure Setup (T : Tower) (W : Coh) [W.Coords] (P : GoodSet) where
   Y : Tests T W.N

@@ -19,7 +19,7 @@ open scoped Quaternion
 open Sheet MeasureTheory Filter
 
 section
-variable [EvalTheory] {W : Coh} [W.Strict] {v : W.Place}
+variable {W : Coh} [W.Strict] {v : W.Place}
     {d : ℝ} {ω : v.Ev}
 
 /-- Swap factors in rank; a local target on either side suffices. -/
@@ -56,7 +56,7 @@ private theorem tensor_sector {a f g : W.C.Arr} {X : W.C.Ob}
 
 end
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {J : Type}
+variable {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {J : Type}
     {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 
 namespace Rail.Valid

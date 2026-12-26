@@ -105,7 +105,7 @@ theorem WeakRF.trivial_valid (h : F.WeakRF P) (pos : 0 < F.ρ) :
     rw [indicator_indicator, integral_indicator_const _ (hm.inter B.measurableSet_strip), smul_eq_mul]
     ring
 
-theorem WeakRF.trivial_transport [EvalTheory] (h : F.WeakRF P)
+theorem WeakRF.trivial_transport (h : F.WeakRF P)
     (R : Rotation (W.evalBase P) G) :
     (F.trivialPhase P G).Transport R where
   loc_cross := by
@@ -188,7 +188,7 @@ private lemma small (h : F.WeakRF P) (hz : F.ρ = 0) (B : Box) (w : ℝ) :
   rw [t, Ob.full_zero] at le
   rw [le_bot_iff.mp le, (h.bundle_T w).deg_bot]
 
-variable [EvalTheory] [ST.UpgradeService] [C08.PhasePriceTheory]
+variable [ST.UpgradeService] [C08.PhasePriceTheory]
 
 private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
     (R : Rotation (W.evalBase P) ⊥) (B : Box) (w : ℝ) :
@@ -209,7 +209,7 @@ private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
 end
 
 public theorem kdTheory
-    [EvalTheory] [ST.UpgradeService] [C08.PhasePriceTheory] : KDTheory where
+    [ST.UpgradeService] [C08.PhasePriceTheory] : KDTheory where
   kd W _ _ _ P := by
     let R : Rotation (W.evalBase P) ⊥ := ⟨fun _ _ => 1, fun _ => measurable_const⟩
     constructor
