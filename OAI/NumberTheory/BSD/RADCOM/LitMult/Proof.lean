@@ -427,7 +427,7 @@ public theorem eventually_wall_small :
       (E.dLine D (r • v.sq)).Small w (wall E a v P r D) :=
   (wall_nice E hv hp hr).mono fun _ h _ w => h.small w
 
-public theorem good_wall : Good (r • v.sq) (wall E a v P r) (r*wallCost E) :=
+public theorem good_wall : Good (r • v.sq) (wall E a v P r) (r * wallCost E) :=
   .of_nice (hv.sq.coeff.rat_smul _) (wall_field E) (wall_nice E hv hp hr)
 
 end
