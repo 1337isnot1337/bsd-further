@@ -36,7 +36,7 @@ private lemma zero_of_band {n x} (h : ((color i).curve E).bandSec KB n x = 0) : 
   rwa [E.axisFrame_proj, Matrix.one_mulVec, E.axisFrame_synth, h, map_zero, map_zero] at e
 
 variable {E i} {P : ((color i).curve E).Point KB} {w r : ℚ}
-variable [Kit] [Arithmetic]
+variable [Kit]
 variable (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) (hw : r < w)
 include hp hr hw
 
@@ -123,7 +123,7 @@ end OAI.NumberTheory.BSD.RADCOM.HFrame
 
 namespace OAI.NumberTheory.BSD.RADCOM.HFrame
 
-public theorem axisImageAPI [Kit] [LitMult.Arithmetic] :
+public theorem axisImageAPI [Kit] :
     Coh.AxisImageAPI where
   act_wall_singleton := by
     intro W _ E a i w r P e hp hr hw

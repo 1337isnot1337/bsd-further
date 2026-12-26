@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Desk
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
@@ -131,7 +132,7 @@ lemma mem (i) : φ i ∈ T.H Δ :=
   | true => k.pen.right
 
 lemma admτ (i) : Adm L (τ i) := (k.good i).adm
-lemma admψ [Tower.BaseMultAPI] [T.Levels] (i) : Adm Δ (ψ i) :=
+lemma admψ [T.Levels] (i) : Adm Δ (ψ i) :=
   T.adm_baseMult r.twice.allowed (r.mem i)
 
 
@@ -164,7 +165,7 @@ lemma integral (i) :
     (M.integral r.f1 (k.good i))
 
 
-variable [M.Transfer] [Tower.BaseMultAPI] [T.Levels]
+variable [M.Transfer] [T.Levels]
 
 lemma cover_one (i) :
     (M.mult b A Δ (ψ i)).im ≤ (M.mult b A L (τ i)).im ⊔ (π).ker := by
@@ -243,7 +244,7 @@ lemma bound [M.Energy] : b.energy (A+L) ≤ h+C := by
 
 end Rig
 
-public theorem descent [Tower.BaseMultAPI] [T.Laws] [T.Levels] [W.Coords]
+public theorem descent [T.Laws] [T.Levels] [W.Coords]
     [M.Core] [M.Energy] [M.Transfer]
     (t : Ticket M b A h) (k : Pair T (A.onSet b.mark) L d m C)
     (hs : L.Step) (hw : L.Width b.mark) (h4 : b.Fits A ((4 : ℚ) • L))

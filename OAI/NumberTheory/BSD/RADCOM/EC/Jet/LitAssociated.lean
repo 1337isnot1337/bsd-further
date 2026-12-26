@@ -36,7 +36,6 @@ theorem bpf_param (hne : P ≠ Q) : Bpf (param E a v P) (param E a v Q) := by
   exact ((a.curve E).bpf_zAt_field (((a.curve E).project KB).injective.ne hne)).comap _
 
 theorem eventually_bpf_wall
-    [Arithmetic]
     {r s : ℚ}
     (hv : v.Integral True (fun _ => a) color) (hP : IsOfFinAddOrder P) (hQ : IsOfFinAddOrder Q)
     (hr : 0 ≤ r) (hs : 0 ≤ s) (hne : P ≠ Q)

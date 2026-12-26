@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Interpolate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ActBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -39,7 +40,7 @@ lemma eta_front (h : Good d m c) (ha : A.PD s) (ha' : (A + -d).PD s) :
     W.η.arr (front T W d m c A) = W.act T.E (A + -d) A m :=
   (W.integral_act ha' ha (by simpa)).eta_lift
 
-variable [T.Laws] [T.Levels] [T.Bridge] [Tower.BaseMultAPI]
+variable [T.Laws] [T.Levels] [T.Bridge]
 
 lemma front_hom (h : Good d m c) (s) :
     ((W.marker T s).shift (-d)).Hom
@@ -135,7 +136,7 @@ lemma lift_piece (hq : b.Fits Q d) (h : Good d m c) :
   · exact fun A k => W.integral_eta (M.bundle k.sub) ((M.bundle k.ok).shift _ _)
       (by rw [sub_eq_add_neg]; exact typed k)
 
-omit [Coh.MarkerAPI] [T.Levels] [Tower.BaseMultAPI] in
+omit [Coh.MarkerAPI] [T.Levels] in
 /-- Total choice at one width, without picking a cost coherently. -/
 lemma lift_at (b : Frame a) (d m Q) :
     ∃ g, (g :ₒ M.go b (Q-d) ⟶ M.go b Q) ∧

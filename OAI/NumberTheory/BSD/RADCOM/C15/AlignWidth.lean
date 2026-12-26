@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Align
 public import OAI.NumberTheory.BSD.RADCOM.Mix.RatPacket
@@ -42,7 +43,7 @@ lemma Apart.fits_diff (ha : p.Apart q) (h : p.OK A w) (k : q.OK B w')
 end Post
 
 variable {T : Tower} {W : Coh} (M : Mix T W a)
-  [W.Here] [M.Action] [BackAPI] [Arithmetic]
+  [W.Here] [M.Action] [BackAPI]
 
 lemma test_add (x) (h : p.OK A w) (hr : 0 ≤ r) (hs : 0 ≤ s)
     (hle : d.deg*(r+s) < w) :

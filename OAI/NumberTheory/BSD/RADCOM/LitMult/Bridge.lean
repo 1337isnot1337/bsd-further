@@ -41,16 +41,4 @@ lemma baseMult_pull [T.Levels] [T.Bridge]
     with D hD hd hs
   exact T.levelSection_pull hD hd hP rfl hs
 
-/-- Stationary multipliers have zero cost. -/
-class BaseMultAPI : Prop where
-  good_baseMult (T : Tower) [T.Levels] [T.Bridge] {d s}
-    : HMat.Allowed d → s ∈ T.H d → Good d (T.baseMult d s) 0
-
-export BaseMultAPI (good_baseMult)
-
-lemma adm_baseMult [BaseMultAPI] [T.Levels] [T.Bridge]
-    (hd : d.Allowed) (hs : s ∈ T.H d) :
-    Adm d (T.baseMult d s) :=
-  ⟨_, T.good_baseMult hd hs⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Tower

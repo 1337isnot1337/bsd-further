@@ -61,7 +61,7 @@ private lemma det_step (ha : A.PD s) (hd : d.Step) :
 
 /-! ## Generic law -/
 
-variable [Coh.HorizontalAPI] [Tower.BaseMultAPI]
+variable [Coh.HorizontalAPI]
 variable (W : Coh) [W.Coords] (T : Tower) [T.Levels] [T.Bridge] {x y : T.A}
 
 private lemma integral (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) :
@@ -76,7 +76,7 @@ private lemma map (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) :
     (W.marker T s).gen.map A B x = W.act T.E A B (T.baseMult (B-A) x) :=
   eta W T ha hb hx
 
-omit [Tower.BaseMultAPI] [T.Levels] in
+omit [T.Levels] in
 private lemma one (ha : A.PD s) :
     W.act T.E A A (T.baseMult (A-A) 1) = (W.η.ob (W.horiz T.E A)).id := by
   rw [sub_self, ← W.act_one T.E ha]
@@ -116,7 +116,7 @@ section
 variable (hp : T.Pencil d x y)
 include hp
 
-omit [Coh.HorizontalAPI] [Tower.BaseMultAPI] [T.Laws] in
+omit [Coh.HorizontalAPI] [T.Laws] in
 private lemma bpf : ∀ᶠ D in divFilter, AG.Bpf (T.baseMult d x D) (T.baseMult d y D) := by
   filter_upwards [T.eventually_level hp.left, T.eventually_level hp.right] with D h k
   exact (T.levelSection_bpf h k).mpr hp.bpf
@@ -155,7 +155,7 @@ private lemma epi (ha : A.PD s) (hb : (A+d).PD s) (hc : (A+d+d).PD s)
 
 end
 
-omit [Tower.BaseMultAPI] [T.Levels] [T.Laws] in
+omit [T.Levels] [T.Laws] in
 private lemma gen_rk (ha : A.PD s) :
     ((W.marker T s).gen.obj A).rk = (A.restr s).det :=
   W.r_horiz T.E ha
@@ -221,7 +221,7 @@ private lemma arr_mark {W V : Coh} [W.Coords] [V.Coords] (F : W.Map V) [F.Coords
 
 open CategoryTheory AG.Space Curve
 
-variable [Kit] [LitMult.Arithmetic]
+variable [Kit]
 
 omit [T.Laws] in
 private lemma deck_mark {t : pt KB ⟶ T.E.world} (ha : A.PD s) (hb : B.PD s)
@@ -253,7 +253,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.HFrame.MarkerProof
 open Curve
 
 public theorem markerAPI
-    [Coh.HorizontalAPI] [Kit] [LitMult.Arithmetic] [Tower.BaseMultAPI] :
+    [Coh.HorizontalAPI] [Kit] :
     Coh.MarkerAPI where
   marker_pd := by
     intro W _ T _ _ _ s

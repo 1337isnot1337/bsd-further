@@ -52,7 +52,7 @@ variable {m : Pairing (h.curve T.E).dyadic} {p : Nat.Primes} {d w : ℝ}
   {B U J : Box} {A A' C C' D : HMat ℕ}
 variable {i : ℕ} {a t : T.A} {q : ℚ}
 variable [JointTheory] [Coh.MarkerAPI] [LoomTheory]
-  [Coh.HJetAPI] [Coh.HWallsAPI] [Tower.BaseMultAPI] [LitMult.Arithmetic]
+  [Coh.HJetAPI] [Coh.HWallsAPI]
 variable (h₀ : Setup v y z c K m)
 include h₀
 

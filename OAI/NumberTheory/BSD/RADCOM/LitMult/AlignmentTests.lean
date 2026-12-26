@@ -33,7 +33,7 @@ lemma ell_bpf (hne : x ≠ y) (D : ℕ) (z : E.world (LR.self KB)) :
   · exact Or.inr (pow_ne_zero _ (mt (d.un_label ..).mp (h ▸ hne)))
   · exact Or.inl (pow_ne_zero _ (mt (d.un_label ..).mp h))
 
-variable [Arithmetic] {p : Nat.Primes}
+variable {p : Nat.Primes}
 
 lemma ell_small (hi : color i = .E) (hr : 0 ≤ r) (w : Abs (some p)) :
     ∀ᶠ D in divFilter, (E.dLine D (d.width i r)).Small w (d.ell E i x r D) := by
@@ -93,8 +93,6 @@ lemma param_diff_eq_zero (hj : color j = .E) (z : E.world R) :
   change E.projE i z - E.projE j z = (_ : E.X KB R) ↔ _
   erw [zz]
   exact sub_eq_zero
-
-variable [Arithmetic]
 
 lemma kill_wall_pow (hv : v.Integral True (fun _ => .E) color)
     (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) {M : Line E.world} {f}

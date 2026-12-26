@@ -25,8 +25,6 @@ namespace HJetProof
 
 variable {s t : Finset ℕ} {i : ℕ} {a : Color} {A B : HMat ℕ}
 variable {r : ℚ} {p : Nat.Primes} {h : ℝ}
-variable [Arithmetic]
-
 lemma axisAdm {E : Curve} {P : (a.curve E).Point KB}
     (hc : color i = a) (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) :
     Adm (r • diagId {i}) (wall E a (QMat.unitRow i) P r) := by
@@ -77,7 +75,7 @@ lemma act_hjet (ha : A.DP s) (hb : B.DP s) (hab : A ≤ B) (hi : i ∈ s)
       (by rw [sub_sub_cancel]; exact axisAdm hc hp hr) (e ▸ hm)]
   exact im_comp_le_im ..
 
-lemma mark_hjet [OAI.NumberTheory.BSD.RADCOM.Tower.BaseMultAPI] (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
+lemma mark_hjet (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
     (ha : A.DP s) (hb : B.DP s) (hi : i ∈ s) (hc : color i = a)
     {x} (hx : x ∈ T.H (B-A)) {j} (hj : IsOfFinAddOrder j) (b) :
     (W.η.arr (W.mark T A B x)).map (W.hjet T.E a A i j b) ≤ W.hjet T.E a B i j b := by
@@ -167,7 +165,7 @@ end HJetProof
 open HJetProof
 
 public theorem hJetAPI
-    [Arithmetic] [WallGeometry] [OAI.NumberTheory.BSD.RADCOM.Tower.BaseMultAPI] [MarkerAPI]
+    [WallGeometry] [MarkerAPI]
     [AxisImageAPI] [HWallsAPI] [JetLaw]
     : HJetAPI where
   reg_hjet W _ E := fun ha hi _ => HJetProof.reg_hjet W E _ ha hi

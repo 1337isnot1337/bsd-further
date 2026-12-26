@@ -72,7 +72,6 @@ end Frame
 
 section
 variable
-  [Arithmetic]
   {T : Tower} {W : Coh} (M : Mix T W a) [W.Zonal] [M.Action] [M.Transfer] [M.Energy]
   (P : T.E.dyadic)
 
@@ -133,7 +132,7 @@ variable {T : Tower} {W : Coh} (M : Mix T W a) [M.Energy]
 
 theorem rank_post (h : p.OK Q w) : W.r (M.obj p.fr Q) = w := (M.rank h.ok).trans h.det
 
-variable [Arithmetic] [BackAPI] [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
+variable [BackAPI] [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
 
 theorem len_bpacket (h : p.OK Q w) (hr : 0 ≤ r) (hle : r ≤ w)
     : len (M.bpacket p.fr Q p.z P r) = r := by
