@@ -106,10 +106,8 @@ variable [S.Laws]
 theorem satGap_nonneg (D : HMat I) (i : I) (hs : 0 ≤ s) : 0 ≤ S.satGap D i s :=
   sub_nonneg.mpr (S.center_secant 0 D i hs).2
 
-theorem continuous_satGap (i : I) (s : ℝ) : Continuous (fun D => S.satGap D i s) :=
-  (continuous_const.mul ((S.continuous_center _).comp (HMat.continuous_select _))).sub
-    (((S.continuous_center _).comp (continuous_id.add continuous_const)).sub
-      (S.continuous_center _))
+theorem continuous_satGap (i : I) (s : ℝ) : Continuous (fun D => S.satGap D i s) := by
+  unfold satGap without; fun_prop
 
 theorem isClosed_sat (i : I) : IsClosed {D | S.Sat D i} := by
   simp only [Sat, Set.ofPred_forall]

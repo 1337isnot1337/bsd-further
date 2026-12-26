@@ -20,7 +20,7 @@ namespace Theta.Duet.Baton
 variable {t : Duet K L} (b : t.Baton)
 variable [CFT.Post]
 
-lemma continuous_pitch (h : (Ade L)ˣ) (a : L) :
+@[fun_prop] lemma continuous_pitch (h : (Ade L)ˣ) (a : L) :
     Continuous fun g => pitch (b.lull g h) a := by
   simp_rw [pitch_def]
   refine (holoMean L).continuous (F:=fun g x =>
@@ -60,9 +60,7 @@ lemma pitch_lower (h : (Ade L)ˣ) (a : L) (s : Ade K) (g : GL2 (Ade K)) :
   · rw [Set.ofPred_forall]
     refine isClosed_iInter fun j => ?_
     have v : Continuous (fun x : Multiplicative (Ade K) => x.toAdd) := continuous_id'
-    exact isClosed_eq
-      ((b.continuous_pitch h a).comp ((continuous_lower.comp v).mul continuous_const))
-      ((Ade.continuous_ψ.comp (v.mul continuous_const)).mul continuous_const)
+    exact isClosed_eq (by fun_prop) (by fun_prop)
 
 end Theta.Duet.Baton
 

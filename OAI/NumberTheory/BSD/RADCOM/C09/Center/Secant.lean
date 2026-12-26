@@ -99,11 +99,7 @@ lemma loss_step {t δ : ℝ} (ht : 0 ≤ t) (hδ : 0 < δ) :
       t * S.center B (D' + bump y δ) - S.center (B.aug 0) (D'.aug x (t/a))
     f D ≤ f (D + y.cov) := by
   intro f
-  have hf : Continuous f :=
-    (continuous_const.mul ((S.continuous_center B).comp
-      (continuous_id.add continuous_const))).sub
-      ((S.continuous_center _).comp (HMat.continuous_aug.comp
-        (continuous_id.prodMk (continuous_const (y := (x,t/a))))))
+  have hf : Continuous f := by fun_prop
   suffices (1:ℝ) * 0 ≤ f (D + (1:ℝ) • y.cov) - f D by simpa using this
   refine segment hf D _ 0 zero_le_one ?_
   intro u _

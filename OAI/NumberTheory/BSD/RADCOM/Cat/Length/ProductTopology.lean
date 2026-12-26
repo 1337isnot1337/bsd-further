@@ -93,9 +93,7 @@ public instance : ContinuousMul C.Cut where
     refine squeeze_zero (fun _ => dist_nonneg) (fun z => dist_mul_mul_le z.1 z.2 p.1 p.2) ?_
     have h
         : Continuous (fun z : C.Cut × C.Cut => dist z.1 p.1 * len z.2 + len p.1 * dist z.2 p.2) :=
-      ((continuous_fst.dist continuous_const).mul
-          (len_lipschitz.continuous.comp continuous_snd)).add
-        (continuous_const.mul (continuous_snd.dist continuous_const))
+      by fun_prop
     simpa using h.tendsto p
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Cut

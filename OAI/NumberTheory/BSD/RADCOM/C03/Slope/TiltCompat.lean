@@ -65,10 +65,7 @@ private theorem mul_ext
     (h : ∀ x y, (∀ i, x i ∈ s) → (∀ i, y i ∈ u) → k (fun i => t (x i) (y i)) = f x * g y)
     (x y)
     : k (fun i => t (x i) (y i)) = f x * g y := by
-  have cl : Continuous (fun z : (ι → P) × (ι → Q) => k (fun i => t (z.1 i) (z.2 i))) := by
-    refine ck.comp' (continuous_pi fun i => ?_)
-    exact ct.comp₂ ((continuous_apply i).comp continuous_fst)
-      ((continuous_apply i).comp continuous_snd)
+  have cl : Continuous (fun z : (ι → P) × (ι → Q) => k (fun i => t (z.1 i) (z.2 i))) := by fun_prop
   refine congrFun
     (Continuous.ext_on
       ((dense_pi Set.univ (fun _ _ => ds)).prod (dense_pi Set.univ (fun _ _ => du))) cl

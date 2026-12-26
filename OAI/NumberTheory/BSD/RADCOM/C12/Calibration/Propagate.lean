@@ -122,8 +122,7 @@ private lemma propagate (hS : S.Bounds A B)
     (hC : 0 ≤ C) (hu : ∀ w, g.unary τ K w ≤ C * (‖τ.val s‖ * ‖w‖)) :
     g.pair ρ τ (J ×ˢ K) (x,y) ≤ (Real.sqrt 2 * Fintype.card I * B * C) * b := by
   have cp : IsCompact {p | ‖S.pairRead (ρ.val s) (τ.val s) p x y‖ ≤ b} :=
-    (isClosed_le (S.continuous_pairRead _ _ continuous_id continuous_const
-      continuous_const).norm continuous_const).isCompact
+    (isClosed_le (by fun_prop) continuous_const).isCompact
   have hv := τ.val_ne hg.ne
   have k := hg.partition_est ρ τ (hJ.meas.prod hK.meas) x y (B*b/‖τ.val s‖) cp
     (by

@@ -35,9 +35,7 @@ private theorem eq_of_levels
     : f x = g x := by
   have nonneg (t) : 0 ≤ (f x - t) * (g x - t) := by
     refine closure_minimal (t := {s | 0 ≤ (f x - s) * (g x - s)}) ?_
-      (isClosed_le continuous_const
-        ((continuous_const.sub continuous_id).mul (continuous_const.sub continuous_id)))
-      (ht t)
+      (isClosed_le (by fun_prop) (by fun_prop)) (ht t)
     · intro t tmem
       refine Measure.support_subset_of_isClosed
         (isClosed_le continuous_const ((hf.sub continuous_const).mul (hg.sub continuous_const))) ?_
@@ -88,10 +86,8 @@ private theorem score_int (x : I → ℤ)
     : σ (c.S.read 1 p (fun i => x i)) = ‖c.S.read 1 p (fun i => x i)‖ := by
   let f := fun l => σ (c.S.read 1 l (fun i => x i)) ^ 2
   let y := fun v : c.S.Val => ‖v.val.vec (fun i => x i)‖ ^ 2
-  have fc : Continuous f :=
-    (score.continuous.comp (c.S.continuous_read continuous_const continuous_id
-      continuous_const)).pow 2
-  have yc : Continuous y := (c.S.continuous_vec continuous_id continuous_const).norm.pow 2
+  have fc : Continuous f := (score.continuous.comp (by fun_prop)).pow 2
+  have yc : Continuous y := by fun_prop
   apply (sq_eq_sq₀ (score.nonneg _) (norm_nonneg _)).mp
   rw [c.S.norm_read, norm_one, mul_one]
   refine eq_of_levels hp fc (yc.comp continuous_fst) (pre x) ?_
