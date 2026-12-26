@@ -239,24 +239,9 @@ lemma three_airy [Finite G] (hp : (p:ℕ) = 3) : F.beat.Airy F.fan.Q := by
     have r := (mul_eq_zero.mp tr).resolve_left F.two
     apply Subtype.ext
     ext i j; fin_cases i <;> fin_cases j <;> simp [d,r,z,e]
-  let b := F.beat.breeze Q f
-  let mv : Move Q Q := ⟨fun g x ↦ x * g⁻¹,by simp,by simp [mul_assoc]⟩
-  have u : (F.beat.pre Q.subtype).Sync (mv.row k) b := fun g x ↦ funext fun j ↦ by
-    change f (F.beat j (F.beat g x)) = f (F.beat (j * g⁻¹⁻¹ : Q) x)
-    rw [inv_inv,Q.coe_mul,Dance.mul]
-  have inj : Injective b := u.mono F.fan.ord (pale_sl p) fun x h z ↦
-    fixed x (fun g hg ↦ h ⟨g,hg⟩ True.intro) (by
-      have := congrFun z 1
-      rwa [Dance.breeze_apply,Q.coe_one,Dance.one] at this)
-  have surj := (inj.bijective_of_nat_card_le
-    (by rw [Nat.card_fun,show Nat.card Q = p from F.fan.ord,
-      Nat.card_eq_fintype_card,ZMod.card,card_sl,hp])).surjective
-  intro x hx
-  obtain ⟨y,hy⟩ := surj (fun g ↦ if g = 1 then f x else 0)
-  refine ⟨y,?_⟩
-  rw [← sub_eq_zero]
-  let _ := Fintype.ofFinite Q
-  apply fixed _ (sub_mem (F.beat.sweep_fixed Q y) hx)
-  rw [map_sub,sub_eq_zero,Dance.sweep_apply,map_sum]
-  change ∑ g : Q, b y g = f x
-  rw [hy]; simp
+  -- The upper-right coordinate on the orbit determines a trace-zero
+  -- matrix. For p = 3 its three values fill the whole function space.
+  have inj := Dance.breeze_injective F.fan.ord (pale_sl p) f fixed
+  apply Dance.airy_of_breeze (f := f)
+  apply inj.bijective_of_nat_card_le
+  rw [Nat.card_fun, F.fan.ord, Nat.card_eq_fintype_card, ZMod.card, card_sl, hp]
