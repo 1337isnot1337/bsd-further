@@ -28,13 +28,6 @@ lemma rotate (σ : HPerm S) (d : S ⟶ᵢ I) :
   unfold Arena.Pt.d₁
   trop only [l, k σ d]
 
-private lemma sort_leak (P : zMat S) (k : zHt P = 0)
-    (d e d' e' : S ⟶ᵢ I) (hd : Fits P d d') (he : Fits P e e') :
-    (X d ⊓ X e).leak (b.seat P) (X d' ⊓ X e') ≺ₐ[z] 1 ∧
-    (X d ⊔ X e).leak (b.seat P) (X d' ⊔ X e') ≺ₐ[z] 1 := by
-  trop only [hx.follows k hd, hx.follows k he,
-    (X d).leak_sort (b.seat P) (X d') (X e) (X e')]
-
 lemma splice (c : Swatch S) (d e : S ⟶ᵢ I) :
     (X d ⊓ X e).d₁ (X (hsplice c d e) ⊓ X (hsplice c e d)) ≺ₐ[z] 1 ∧
     (X d ⊔ X e).d₁ (X (hsplice c d e) ⊔ X (hsplice c e d)) ≺ₐ[z] 1 := by
@@ -47,11 +40,9 @@ lemma splice (c : Swatch S) (d e : S ⟶ᵢ I) :
   have one (a b' : S ⟶ᵢ I) :
       (X a ⊓ X b').owe (X (hsplice c a b') ⊓ X (hsplice c b' a)) 0 ≺ₐ[z] 1 ∧
       (X a ⊔ X b').owe (X (hsplice c a b') ⊔ X (hsplice c b' a)) 0 ≺ₐ[z] 1 := by
-    have h := hx.sort_leak _ (zHt_mask _) _ _ _ _
-      (fits_splice c a b') (fits_splice c b' a)
+    have h := hx.sort_leak hx (zHt_mask _) (fits_splice c a b') (fits_splice c b' a)
     rw [inf_comm (X b'), sup_comm (X b')] at h
-    have k := hx.sort_leak _ (zHt_mask _) _ _ _ _
-      (fits_toggle c a b') (fits_toggle c b' a)
+    have k := hx.sort_leak hx (zHt_mask _) (fits_toggle c a b') (fits_toggle c b' a)
     exact ⟨sum h.1 k.1, sum h.2 k.2⟩
   have k := one (hsplice c d e) (hsplice c e d)
   rw [hsplice_twice,hsplice_twice] at k
@@ -78,13 +69,8 @@ theorem valuation (F : V.Pt → g.R) (lf : Legal F)
     trop only [h,m,n,hx.rotate σ e]
   · intro c a b'
     rw [sort,sort (X a)]
-    have box (d e : S ⟶ᵢ I) : ∃ r, r ≼ₐ[z] 1 ∧
-        (X d ⊓ X e).box r ∧ (X d ⊔ X e).box r := by
-      obtain ⟨r,m,k⟩ := hx.bound d
-      obtain ⟨s,n,l⟩ := hx.bound e
-      exact ⟨max r s, by trop only [m,n], by constructor <;> flat (X d) (X e) using k,l <;> cash⟩
-    obtain ⟨r,m,hi,hs⟩ := box a b'
-    obtain ⟨s,n,ki,ks⟩ := box (hsplice c a b') (hsplice c b' a)
+    obtain ⟨r, m, hi, hs⟩ := hx.sort_box hx a b'
+    obtain ⟨s, n, ki, ks⟩ := hx.sort_box hx (hsplice c a b') (hsplice c b' a)
     trop only [m,n,lip hi ki, lip hs ks, hx.splice c a b']
 
 theorem tr (d : S ⟶ᵢ I) :
