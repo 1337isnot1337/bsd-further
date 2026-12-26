@@ -18,7 +18,7 @@ namespace Template
 open Classical in
 /-- Fraction of reimbursed d² charged per mean neighbor.
 Active-active edges are paid from each side, so split the charge. -/
-@[legal_def 0] def share (e : Template) (u : Site) : 𝕜 := if e.On u then 1/4 else 1/2
+@[legal_def 0] def share (e : Template) (u : Site) : 𝕜 := if e.On u then 1 / 4 else 1 / 2
 
 @[legal_def 0] def total (e : Template) (r : ℝˢ) (f : Site → 𝕜) :=
   Scale.sumOn footprint (fun v => e.payment r v * f v)

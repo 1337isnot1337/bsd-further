@@ -45,7 +45,7 @@ theorem mod : G.Mod (a : ℤˢ) := a.property
   legal
 
 /-- Scalar inclusion into a larger growth bound. -/
-@[legal_def 2] def widen (h : G ≤ H) (a : G.Integer) : H.Integer := ⟨a.val,a.mod.mono h⟩
+@[legal_def 2] def widen (h : G ≤ H) (a : G.Integer) : H.Integer := ⟨a.val, a.mod.mono h⟩
 
 universe u
 variable {I : Obj.{u}} [G.Small I]

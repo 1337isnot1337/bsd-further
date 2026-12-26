@@ -18,7 +18,7 @@ namespace Spell
 
 variable {X Y : C.Obj}
 
-@[legal_def 3] def sub {f g : X ⟶ₕ Y} (p : Spell f) (q : Spell g) : Spell (f-g) :=
+@[legal_def 3] def sub {f g : X ⟶ₕ Y} (p : Spell f) (q : Spell g) : Spell (f - g) :=
   (p.add q.neg).move (sub_eq_add_neg _ _).symm
 
 variable [G.Small I] [G.Small J] {A : I → C.Obj} {B : J → C.Obj}

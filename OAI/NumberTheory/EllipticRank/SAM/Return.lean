@@ -47,7 +47,7 @@ theorem norm_unit {X : V.Flag} (h : X.Within 0 1) : X.norm ^ 2 ≤ V.dim := by
 variable {X}
 /-- Return map, for an axis (p,m). -/
 @[legal_def 3] def ringBack (p m X : V.Flag) : V.Flag := X + p + m
-@[legal_def 3] def energy (p m X : V.Flag) : G.R := X.d (ringBack p m X)^2
+@[legal_def 3] def energy (p m X : V.Flag) : G.R := X.d (ringBack p m X) ^ 2
 /-- Nonnegative cost (on axes) related in both directions to energy;
 see `Axis.energy_le` and `Axis.width_le`. -/
 @[legal_def 3] def width (p m X : V.Flag) : G.R := - X.pair p - X.pair m

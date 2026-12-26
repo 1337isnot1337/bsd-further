@@ -59,7 +59,7 @@ end Flag
 namespace Sector
 variable (s : V.Sector) (X Y : V.Flag)
 
-@[legal_def 3] def gain := ((s.see X).mid (s.see Y)).norm^2 - (s.see (X.mid Y)).norm^2
+@[legal_def 3] def gain := ((s.see X).mid (s.see Y)).norm ^ 2 - (s.see (X.mid Y)).norm ^ 2
 
 @[legal_def 3] def charge (c : ℝˢ) (m : G.Mod c) (r : G.R) := (s.see X).excess (s.obj.const c m) r
 

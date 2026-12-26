@@ -16,7 +16,8 @@ namespace Sector
 
 variable (s : V.Sector)
 
-@[legal_def 3] def downMap : CutMap V s.obj := ⟨s.down,s.down_mono,s.down_bot,s.down_top,by legal⟩
+@[legal_def 3] def downMap : CutMap V s.obj :=
+  ⟨s.down, s.down_mono, s.down_bot, s.down_top, by legal⟩
 
 /-- Induced flag on a sector. -/
 @[legal_def 3] def see := s.downMap.map

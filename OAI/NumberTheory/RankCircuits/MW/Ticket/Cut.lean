@@ -19,7 +19,7 @@ namespace Label
 
 open Ticket
 
-@[legal_def 4] def send (a : B.Label X) (U : X.Sub) (f : X ⟶ₕ T) : B.Ticket T := ⟨X,a,U,f⟩
+@[legal_def 4] def send (a : B.Label X) (U : X.Sub) (f : X ⟶ₕ T) : B.Ticket T := ⟨X, a, U, f⟩
 
 @[legal_def 4] def cut (a : B.Label X) (U : X.Sub) : B.Ticket X := a.send U (Hom.id X)
 

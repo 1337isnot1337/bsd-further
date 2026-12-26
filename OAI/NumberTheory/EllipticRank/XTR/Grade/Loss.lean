@@ -16,7 +16,7 @@ variable {n : ℕˢ} [G.Small (HFin n)] (s : Slices V n)
 variable (X Y Z W : V.Flag)
 
 /-- Squared distance loss during a grading. -/
-@[legal_def 3] def loss := X.d Y^2 - Scale.sum
+@[legal_def 3] def loss := X.d Y ^ 2 - Scale.sum
     (fun i => ((s.slice i).see X).d ((s.slice i).see Y)^2)
 
 theorem loss_nonneg : 0 ≤ s.loss X Y := sub_nonneg.mpr (s.d_sq X Y)

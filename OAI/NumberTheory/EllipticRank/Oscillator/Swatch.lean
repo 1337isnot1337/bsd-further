@@ -28,7 +28,7 @@ def flat (I : NSA.Obj.{0}) (U : X.Sub) : Swatch I X := ⟨fun _ => U,by legal⟩
 @[legal_def 5] def roll (π : I ⟶ᵢ I) : Swatch I X := ⟨fun i => A.val (π i), by legal⟩
 @[legal_def 6]
 def map (f : Lane I X Y) : Swatch I Y := ⟨fun i => (f.val i).image (A.val i), by legal⟩
-@[legal_def 6] def act (f : X ⟶ₕ Y) : Swatch I Y := A.map ⟨fun _ => f,by legal⟩
+@[legal_def 6] def act (f : X ⟶ₕ Y) : Swatch I Y := A.map ⟨fun _ => f, by legal⟩
 
 @[legal] theorem legal_flat : Legal (flat (X:=X) I) := by unfold flat; legal
 @[ext] theorem ext {A B : Swatch I X} (e : ∀ i, A.val i = B.val i) : A = B :=

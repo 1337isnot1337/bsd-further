@@ -37,7 +37,7 @@ theorem d_scale (a : ℝˢ) (m : G.Mod a) :
     (X.scale a m).d (Y.scale a m) = max (G.res a) 0 * X.d Y := by
   simp only [d,finePt_scale,Pt.d_smul]
 
-@[legal_def 3] def mid : V.Flag := (X+Y).scale (1/2)
+@[legal_def 3] def mid : V.Flag := (X + Y).scale (1 / 2)
 
 theorem finePt_mid :
     (X.mid Y).finePt = X.finePt.seg Y.finePt (1/2) := by

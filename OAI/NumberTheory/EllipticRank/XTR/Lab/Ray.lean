@@ -110,7 +110,8 @@ instance : Add E.Ray := ⟨fun X Y => ⟨fun w => X w + Y w, by legal⟩⟩
 @[legal_def 4] def cut (X : E.Ray) (t : ℝˢ) : E.Cut := ⟨fun w => (X w).cut t, by legal⟩
 @[labEval] theorem cut_val (X : E.Ray) (t : ℝˢ) (w) : cut X t w = (X w).cut t := rfl
 
-@[legal_def 4] def bend (X : E.Ray) (f : Curve G) : E.Ray := ⟨fun w => (X w).rescore f f.mono f.mod f.legal, by legal⟩
+@[legal_def 4] def bend (X : E.Ray) (f : Curve G) : E.Ray :=
+  ⟨fun w => (X w).rescore f f.mono f.mod f.legal, by legal⟩
 @[labEval] theorem bend_val (X : E.Ray) (f : Curve G) (w) : bend X f w = (X w).rescore f f.mono f.mod f.legal := rfl
 
 /-- Multiply scores by a (clipped to nonnegative). -/

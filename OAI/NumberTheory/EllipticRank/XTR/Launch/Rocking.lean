@@ -51,7 +51,7 @@ theorem cast_opp (r) : z.cast r + z.cast (oppSet r) ≈ᵣ[pearl G] z.pole := by
   rw [cast_empty,Ray.plus_zero] at k
   exact k.trans z.pole_near
 
-@[legal_def 0] def jog (k : ℕˢ) := min ((k:ℝˢ) / skips) 1 / K
+@[legal_def 0] def jog (k : ℕˢ) := min ((k : ℝˢ) / skips) 1 / K
 
 @[scoped trop_trigger jog] theorem jog_range (k) :
     0 ≤ jog k ∧ jog k ≤ K⁻¹ := by unfold jog; xtrop

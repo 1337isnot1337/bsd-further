@@ -46,8 +46,8 @@ end
 
 variable (E : Plan a)
 
-@[legal_def 1] abbrev input : z.sig.Wire := ⟨_,active_src E.fits_foot⟩
-@[legal_def 1] abbrev query : z.sig.Wire := ⟨_,active_test E.ok⟩
+@[legal_def 1] abbrev input : z.sig.Wire := ⟨_, active_src E.fits_foot⟩
+@[legal_def 1] abbrev query : z.sig.Wire := ⟨_, active_test E.ok⟩
 
 @[legal_def 1, internal] def load : Batch E.input := ★[s := E.foot](Parcel.load s)
 @[legal_def 1, internal] def probe : z.sig.Arr E.input E.query :=

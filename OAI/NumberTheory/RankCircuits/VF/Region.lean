@@ -126,7 +126,7 @@ open NSA VF Square Igneous
 
 variable (z : Archive) {s : Slot}
 
-@[legal_def 1] abbrev lReg (l : Low s) : Region z .low := ⟨s,l⟩
-@[legal_def 1] abbrev hReg (l : Low s) : Region z .high := ⟨s,l⟩
+@[legal_def 1] abbrev lReg (l : Low s) : Region z .low := ⟨s, l⟩
+@[legal_def 1] abbrev hReg (l : Low s) : Region z .high := ⟨s, l⟩
 
 end OAI.NumberTheory.RankCircuits.Archive

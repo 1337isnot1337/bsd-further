@@ -64,7 +64,7 @@ theorem den₂_le (p : HPrime) (x) : z.den₂ p ≤ z.red₂ p (z.v x) := by
   ⟨z.w, z.red₂ p (z.v x), z.den₂ p, z.den₂_le p x⟩
 
 /-- Where to start slicing -/
-@[legal_def 2] abbrev film (x : ℝˢ) (p : HPrime) := (z.V₂ x p).rollIm (z.B/2)
+@[legal_def 2] abbrev film (x : ℝˢ) (p : HPrime) := (z.V₂ x p).rollIm (z.B / 2)
 
 /-- Hot section (middle window at the prime). -/
 @[legal_def 2, implicit_reducible] def Vy (x : ℝˢ) (p : HPrime) :=

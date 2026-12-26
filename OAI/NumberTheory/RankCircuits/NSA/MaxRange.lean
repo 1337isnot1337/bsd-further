@@ -69,7 +69,7 @@ theorem Scale.probeDial_surject {x : g.R} (hp : 0 ≤ x) (hq : x ≤ 1) : ∃ i,
   obtain ⟨i,h⟩ := approx_meshWeight (x := x.val) (by rtrop) (by rtrop)
   exact ⟨i,res_eq (by rtrop [g.below])⟩
 
-@[legal_def 1] def Scale.probeMesh (a b : g.R) (i : MeshIndex) : g.R := a + g.probeDial i * (b-a)
+@[legal_def 1] def Scale.probeMesh (a b : g.R) (i : MeshIndex) : g.R := a + g.probeDial i * (b - a)
 
 theorem Scale.probeMesh_bounds {a b : g.R} (h : a ≤ b) (i : MeshIndex) :
     a ≤ probeMesh a b i ∧ probeMesh a b i ≤ b := by

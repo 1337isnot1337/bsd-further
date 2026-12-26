@@ -14,7 +14,7 @@ variable {g : Scale} {A : Arena g} {V : A.Obj}
 section
 variable (w : Weights) (X : Pin → V.Pt) (Y Z : V.Pt)
 
-@[legal_def 2] def fid := w.E (fun i => Y.d (X i)^2) / 2
+@[legal_def 2] def fid := w.E (fun i => Y.d (X i) ^ 2) / 2
 
 @[cash_rule rhs, trop_trigger fid] theorem fid_nonneg : 0 ≤ fid w X Y := by
   unfold fid; focus_sum; intro; cash

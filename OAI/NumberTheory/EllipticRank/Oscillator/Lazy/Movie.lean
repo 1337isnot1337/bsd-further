@@ -61,7 +61,7 @@ def e (a k) := (q.frame a).e (q.tap k)
 theorem nudge_triangle (a b c) : q.nudge a c ≤ q.nudge a b + q.nudge b c := V.triangle ..
 @[cash_rule rhs] theorem e_nn (a k) : 0 ≤ q.e a k := Curve.e_nn ..
 
-@[legal_def 4] def step (a k) := q.e a k - q.e a (k+1)/4
+@[legal_def 4] def step (a k) := q.e a k - q.e a (k + 1) / 4
 
 /-- Squared-length cost at the k-th dyadic pitch,
 scaled back to units of finest pitch. -/

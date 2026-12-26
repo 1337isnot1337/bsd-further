@@ -12,7 +12,7 @@ open NSA Growth Tally Dynamo Arena Igneous ScaleSeq Hearth Harp
 local notation "𝕜" => topS.R
 local notation "ρ" => topS.res
 
-@[legal_def 0] def pass (i : ℕˢ) := tries (i+1) (shape i)
+@[legal_def 0] def pass (i : ℕˢ) := tries (i + 1) (shape i)
 
 theorem pass_zero (i) : pass i 0 = shape i := tries_zero ..
 theorem pass_last (i) : pass i iters = shape (i+1) := (shape_succ _).symm

@@ -143,7 +143,7 @@ variable {q} (x : q.Sheet)
 /-- The paid condition required for receipts (not for playing). -/
 def Paid := ∀ i, k.PaidFlag (q.s i) (x.T i)
 
-@[legal_def 4] def gate (i) (t : ℝˢ) : q.game.b.Gate i := ((x.T i).cut t,(x.M i).cut t)
+@[legal_def 4] def gate (i) (t : ℝˢ) : q.game.b.Gate i := ((x.T i).cut t, (x.M i).cut t)
 
 theorem under (i) {t} (h : t ≤ -q.wall i) : x.gate i t = ⊤ :=
   Prod.ext (((q.face i).box (x.target i)).low h) (((q.face i).box (x.stored i)).low h)
@@ -164,9 +164,9 @@ theorem sound (p : x.Paid) (i t) :
   ok := by legal
   best i _ := x.optimal i _
 
-@[legal_def 4] def high (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t-q.radius i)
+@[legal_def 4] def high (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t - q.radius i)
 
-@[legal_def 4] def low (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t+q.radius i)
+@[legal_def 4] def low (t : ℝˢ) : q.game.b.State := fun i => x.gate i (t + q.radius i)
 
 theorem play_anti : Antitone x.play := fun _ _ h i _ => x.mono i (sub_le_sub_right h _)
 

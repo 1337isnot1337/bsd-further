@@ -48,7 +48,7 @@ def zero (X Y : C.Obj) : Spell (0 : X ⟶ₕ Y) := ofDesc (Descends.zero X Y)
     · induction x using Obj.El.ind; simp
     · induction x using Obj.El.ind; simp⟩
 
-@[legal_def 3] def add {g : X ⟶ₕ Y} (p : Spell f) (q : Spell g) : Spell (f+g) :=
+@[legal_def 3] def add {g : X ⟶ₕ Y} (p : Spell f) (q : Spell g) : Spell (f + g) :=
   ⟨_,p.desc.add q.desc,by
     conv_rhs => rw [←p.hom,←q.hom]
     ext x

@@ -75,7 +75,7 @@ end Sync
 
 variable {I : NSA.Obj.{0}}
 
-@[legal_def 9] def forward (A : Swatch I X) : Swatch I Y := ⟨fun i => f (A.val i),by legal⟩
+@[legal_def 9] def forward (A : Swatch I X) : Swatch I Y := ⟨fun i => f (A.val i), by legal⟩
 
 variable [HFinite I] [Nonempty I] [Testable I]
     {f} {A B : Swatch I X} {p : X.End} {q : Y.End}

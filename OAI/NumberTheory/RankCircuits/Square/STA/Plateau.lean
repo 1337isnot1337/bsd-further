@@ -21,7 +21,7 @@ variable (z : Station)
 @[trop_unfold]
 def Here (x : ℝˢ) := z.floorWide ≤ x ∧ x ≤ z.d.v^2
 
-@[legal_def 1] def clamp (x : ℝˢ) := max z.floorWide (min x (z.d.v^2))
+@[legal_def 1] def clamp (x : ℝˢ) := max z.floorWide (min x (z.d.v ^ 2))
 
 theorem here_start : Here z z.floorWide := by trop
 theorem here_clamp (x : ℝˢ) : Here z (clamp z x) := by unfold clamp; trop
