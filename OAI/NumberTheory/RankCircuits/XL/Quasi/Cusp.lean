@@ -307,7 +307,7 @@ private lemma radii (J : ℕ) (z : ℍ) (hz : (z : ℂ) = (6 * J / π : ℝ) * C
   · field_simp
     norm_num
 
-/-- The order bound needed for the bounded - height relation supplied by capacity.
+/-- The order bound needed for the bounded-height relation supplied by capacity.
 The original schedule leaves room for any power of H below 100. -/
 lemma fixed_order_bound (fit : g.Fits h) (ha : g.Anchor h)
     (hw : p.Homog v w) (bd : w ≤ tab h)
