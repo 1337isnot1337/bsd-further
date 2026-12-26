@@ -85,7 +85,10 @@ lemma sort_box (hz : Packed z b Z) (d : S ⟶ᵢ I) (e : S ⟶ᵢ J) :
   obtain ⟨r, m, l⟩ := hx.bound d
   obtain ⟨s, n, u⟩ := hz.bound e
   refine ⟨max r s, by trop only [m, n], ?_⟩
-  constructor <;> flat (X d) (Z e) using l, u <;> cash
+  have left := l.mono (le_max_left r s)
+  have right := u.mono (le_max_right r s)
+  exact ⟨⟨le_inf left.1 right.1, inf_le_left.trans left.2⟩,
+    ⟨left.1.trans le_sup_left, sup_le left.2 right.2⟩⟩
 
 /-- The two entries can follow different transitions along the same matrix. -/
 lemma sort_leak (hz : Packed z b Z) {P : zMat S} {d d' : S ⟶ᵢ I} {e e' : S ⟶ᵢ J}
