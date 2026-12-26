@@ -19,41 +19,6 @@ open DeskTheory.Proof XCfg Set
 
 variable {C : Costs S K} {L : XKit C}
 
-lemma hue_walls {x : XStation C α} {f : α → A}
-    (N : Finset (Face ι))
-    (exactly : ∀ p, (∀ r ∈ N, r p ≤ 0) → p ∈ k.cone)
-    (ray : ∀ r ∈ N, solo x a f r = 0) :
-    Hue a x k f := by
-  intro q low
-  apply le_antisymm _ (solo_nonneg ..)
-  have cv : ConvexOn ℝ univ (solo x a f) := by
-    refine ⟨convex_univ, ?_⟩
-    intro r _ z _ m n hm hn _
-    rw [smul_eq_mul,smul_eq_mul,←solo_smul _ _ _ hm, ←solo_smul _ _ _ hn]
-    simpa only [add_zero] using! solo_recede a f x good_zero (m • r) (n • z)
-  have cv' : Convex ℝ {r | solo x a f r ≤ 0} := by simpa using cv.convex_le 0
-  by_contra bad
-  obtain ⟨g,b,lt,gt⟩ := geometric_hahn_banach_closed_point cv'
-    (isClosed_le (continuousOn_univ.mp (cv.continuousOn isOpen_univ)) continuous_const)
-    (show q ∉ {r | solo x a f r ≤ 0} from bad)
-  let y := (InnerProductSpace.toDual ℝ (Space ι)).symm
-    (g.comp (dual ι).symm.toContinuousLinearMap)
-  have e (r : Face ι) : r (mom ι y) = g r := by
-    rw [← dual_inner, real_inner_comm, InnerProductSpace.toDual_symm_apply]
-    simp
-  have bp : 0 < b := by simpa using lt 0 (solo_zero ..).le
-  have mem : mom ι y ∈ k.cone := exactly _ fun r m => by
-    rw [e]
-    by_contra! pos
-    have le : solo x a f ((b/g r) • r) ≤ 0 := by rw [solo_smul _ _ _ (div_nonneg bp.le pos.le),
-      ray r m,mul_zero]
-    exact (lt _ le).ne (by rw [map_smul, smul_eq_mul, div_mul_cancel₀ _ pos.ne'])
-  rw [← e] at gt
-  obtain ⟨s,hs,u,hu,eq⟩ := mem
-  apply (bp.trans gt).not_ge
-  rw [eq,map_smul]
-  exact mul_nonpos_of_nonneg_of_nonpos hs (low u hu)
-
 variable [WAPI]
 open Filter XKit
 

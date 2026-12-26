@@ -2,6 +2,10 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Type
+public import OAI.NumberTheory.EllipticRank.ANG.Hull
+import Mathlib.Analysis.Convex.Continuous
+import Mathlib.Analysis.Convex.Cone.Dual
+import Mathlib.Topology.Algebra.Module.TopDualPairing
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Width
 
 @[expose] public section
@@ -97,12 +101,43 @@ lemma Hue.solo_le_rise (h : Hue a x k f) (p) :
     solo x a f p ≤ rise k p * rangeLog f :=
   ANG.solo_le_rise h.faces p
 
-lemma Hue.of_faces (h : ∀ r ∈ k.faces, solo x a f r = 0) : Hue a x k f := by
+/-- It suffices to check any family of walls cutting out the sector cone.
+The faces with zero cost form a closed cone, so we may test membership on its dual. -/
+lemma hue_walls (N : Set (Face ι))
+    (exactly : ∀ p, (∀ r ∈ N, r p ≤ 0) → p ∈ k.cone)
+    (ray : ∀ r ∈ N, solo x a f r = 0) :
+    Hue a x k f := by
+  have subadd (r z : Face ι) :
+      solo x a f (r + z) ≤ solo x a f r + solo x a f z := by
+    simpa only [add_zero] using! solo_recede a f x good_zero r z
+  have cv : ConvexOn ℝ Set.univ (solo x a f) := by
+    refine ⟨convex_univ, ?_⟩
+    intro r _ z _ m n hm hn _
+    rw [smul_eq_mul, smul_eq_mul, ← solo_smul _ _ _ hm, ← solo_smul _ _ _ hn]
+    exact subadd _ _
+  let Z : ProperCone ℝ (Face ι) :=
+    { carrier := {r | solo x a f r ≤ 0}
+      zero_mem' := (solo_zero a f x).le
+      add_mem' := fun {r z} hr hz => (subadd r z).trans (add_nonpos hr hz)
+      smul_mem' := fun ⟨t, ht⟩ r hr =>
+        (solo_smul a f x ht r).le.trans (mul_nonpos_of_nonneg_of_nonpos ht hr)
+      isClosed' := isClosed_le (continuousOn_univ.mp (cv.continuousOn isOpen_univ))
+        continuous_const }
+  intro q low
+  apply le_antisymm _ (solo_nonneg ..)
+  change q ∈ Z
+  rw [← ProperCone.dual_flip_dual (topDualPairing ℝ (Mom ι)) Z]
   intro p hp
-  have e : rise k p = 0 := by
-    rw [rise,setIntegral_congr_fun k.compact.measurableSet
-      (g := fun _ => 0) (fun s m => max_eq_right (hp s m)),integral_zero]
-  exact le_antisymm ((ANG.solo_le_rise h p).trans (by rw [e,zero_mul])) (solo_nonneg ..)
+  -- Every dual point has its negative in the sector cone.
+  have mem : -p ∈ k.cone := exactly _ fun r mr => by
+    rw [map_neg, neg_nonpos]
+    exact hp (show r ∈ Z from (ray r mr).le)
+  change 0 ≤ q p
+  simpa only [map_neg, neg_nonpos] using
+    side_cone (k := k) (f := q) (fun _ hs => low _ hs) mem
+
+lemma Hue.of_faces (h : ∀ r ∈ k.faces, solo x a f r = 0) : Hue a x k f :=
+  hue_walls k.faces (fun _ => Sector.cone_faces.mpr) h
 
 lemma rise_vert (k : Sector ι) : rise k (coord none) = k.mass := by
   simp [rise, Sector.mass]
