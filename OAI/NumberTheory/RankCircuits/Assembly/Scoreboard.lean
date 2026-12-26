@@ -4,6 +4,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Purse
 public import OAI.NumberTheory.RankCircuits.Collision.Desk
+import OAI.NumberTheory.SumRel
 
 noncomputable section
 
@@ -35,14 +36,8 @@ lemma Covers.add {x x'} {y y' : H.R} (h : Covers x y) (k : Covers x' y') :
 
 lemma Covers.sum {I : Type} [Fintype I] {f : I → ℝˢ} {g : I → H.R}
     (h : ∀ i, Covers (f i) (g i)) :
-    Covers (∑ i, f i) (∑ i, g i) := by
-  classical
-  generalize (Finset.univ : Finset I) = t
-  induction t using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,Finset.sum_empty]; exact AlmostLE.refl _
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha,Finset.sum_insert ha]
-    exact (h a).add ih
+    Covers (∑ i, f i) (∑ i, g i) :=
+  sum_rel (AlmostLE.refl _) (fun h h' => h.add h') fun i _ => h i
 
 lemma Covers.scale {x} {y : H.R} (h : Covers x y) {a : ℝ} (p : 0 ≤ a) :
     Covers (std a * x) (H.ofReal a * y) :=

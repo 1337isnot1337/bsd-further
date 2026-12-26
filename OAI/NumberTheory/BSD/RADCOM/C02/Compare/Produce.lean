@@ -222,7 +222,7 @@ lemma Rehearsed.xray (hs : 0 < s)
     Fintype.card_fin, nsmul_eq_mul]
   exact le_of_eq (by ring)
 
-lemma Trade.rehearse [WardAPI] [Finite ξ] [Nonempty ξ] {u : ℝ} {x : Play c ξ} {R b}
+lemma Trade.rehearse [Finite ξ] [Nonempty ξ] {u : ℝ} {x : Play c ξ} {R b}
     (hs : 0 < s) (trade : Trade G s u x R b) :
     Rehearsed G s (runup u) x R b := by
   induction trade with
@@ -237,10 +237,11 @@ lemma Trade.rehearse [WardAPI] [Finite ξ] [Nonempty ξ] {u : ℝ} {x : Play c �
   | mono _ hr hb h => exact h.mono hr hb
   | pull f _ h => exact h.pull f
 
-public theorem produce [WardAPI] : ProduceAPI := by
-  constructor
-  intros
-  rename_i hs _ trade
-  exact (trade.rehearse hs).victory
+/-- Repeating a trade gives a victory at the total price. -/
+public theorem Trade.victory [Finite α] [Nonempty α] {s u b : ℝ} (hs : 0 < s)
+    {x : Play c α} (trade : Trade G s u x Eq b) :
+    ∃ k : ℕ, 0 < k ∧
+      Victory G s (runup u) (∑ i : Fin k, Play.pull (fun f : Fin k → α => f i) x) (k * b) :=
+  (trade.rehearse hs).victory
 
 end OAI.NumberTheory.BSD.RADCOM.CT

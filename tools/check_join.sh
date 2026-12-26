@@ -344,6 +344,18 @@ BEGIN {
   n=split("TPM.Buckets Dusk.LegacyAPI Dusk.BoxCopyAPI Dusk.BoxPriceAPI Dusk.RealizeAPI Witt.BoxAPI " \
     "Stamp.DigitMove Enlarge.Start C02.ProductiveService", c02, " ")
   for (i=1; i<=n; i++) expand[c02[i]]=1
+  # The trade comparison uses the daily estimates, the secant bound and the repeated trade directly.
+  n=split("CT.WeatherAPI CT.DoubleAPI CT.SecantAPI", trade, " ")
+  for (i=1; i<=n; i++) expand[trade[i]]=closed[trade[i]]=1
+  n=split("CT.WardAPI CT.EconomicsAPI CT.ProduceAPI", trade, " ")
+  for (i=1; i<=n; i++) expand[trade[i]]=1
+  order["CT.TradeAPI"] = "Dusk.BranchAPI Dusk.DigitAPI CT.SlideAPI"
+  # The enlargement calls its five steps directly.
+  n=split("Enlarge.Raising Enlarge.Planting Enlarge.Combining Enlarge.Assignment Enlarge.Transfer", steps, " ")
+  for (i=1; i<=n; i++) expand[steps[i]]=closed[steps[i]]=1
+  expand["Enlarge.EnlargeAPI"] = 1
+  # The label maps use their pullback laws directly.
+  expand["HW.Ent.Enhanced"] = closed["HW.Ent.Enhanced"] = 1
   order["Rostrum.BrewService"] = ""
   order["Rostrum.Backend"] = "Rostrum.BrewService RankCircuits.Spectrum.WAPI Dusk.DigitAPI Dusk.BranchAPI " \
     "Witt.JetForceAPI Witt.JetRowAPI"
@@ -354,9 +366,9 @@ BEGIN {
   order["Rays.Material"] = "Fan.Density Dusk.DigitAPI Dusk.BranchAPI Witt.RowAPI Witt.JetRowAPI Witt.DigitAPI " \
     "Dusk.AskCopyAPI Dusk.AskCostAPI Dusk.PayAPI"
   order["C02.Opening"] = "Sep.VictoryAPI CT.ArithmeticAPI Print.Goal Print.SaneGoal Stamp.Transfer Stamp.Readout " \
-    "Print.PaintLawsAPI Print.PaintDistAPI HW.AR.DisplAPI CT.Radio CT.LocalRays Graph.SampleGoal Enlarge.EnlargeAPI"
+    "Print.PaintLawsAPI Print.PaintDistAPI HW.AR.DisplAPI CT.Radio CT.LocalRays Graph.SampleGoal"
   order["Tape.Approximation"] = "HW.AR.RecognitionAPI HW.AR.DisplAPI Witt.DigitAPI C02.LiftAPI C02.FestivalTheorem"
-  order["First.Factory"] = "HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.DigitAPI HW.AR.CutAPI HW.AR.AngleAPI First.SeedThm"
+  order["First.Factory"] = "HW.AR.RecognitionAPI Witt.DigitAPI HW.AR.CutAPI HW.AR.AngleAPI First.SeedThm"
   expand["C06.Transfer.Sight"] = 1
   expand["C06.Transfer.Casting"] = 1
   expand["C06.Transfer.Foundation"] = 1
@@ -563,7 +575,7 @@ function omit(ref,    name) {
   print body
   changed++
 }
-END { if (removed!=111 || decks!=1 || changed!=31) exit 1 }
+END { if (removed!=124 || decks!=1 || changed!=32) exit 1 }
 ' "$work/bank" > "$work/renew"
 
 # Core and splitting build their intermediate witnesses locally. In renewal,
@@ -753,7 +765,7 @@ BEGIN {
     "First.Koszul First.LowerStage First.ProjectionAPI First.SeedThm First.SlotStage Jet.CostsAPI " \
     "Jet.LaunchAPI Jet.LocalAPI SlotAffine SlotCompletion", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
-  order["First.Factory"]="HW.AR.RecognitionAPI HW.Ent.Enhanced Witt.DigitAPI HW.AR.CutAPI " \
+  order["First.Factory"]="HW.AR.RecognitionAPI Witt.DigitAPI HW.AR.CutAPI " \
     "HW.AR.AngleAPI LogChebot"
   order["C04.PairSupply"]="HW.AR.RecognitionAPI HW.AR.StrikeAPI HW.AR.AngleAPI LogChebot " \
     "Jet.GeometryAPI JetRowThm RowContact C04.Company C04.Raster.SandwichThm RowLocal RowSplitThm"
@@ -973,12 +985,12 @@ index($1, "public theorem " j)==1 {
 { print }
 END { if (removed!=49 || users!=41) exit 1 }
 ' "$work/c03" > "$work/ec"
-# The clearance, saturation, frame and permutation steps of C05, the slide, outer and oven steps of
-# C12, and the chart, pack, graded energy and coupling input laws are ordinary theorems now. Drop
-# them from the original proof, and give their outside inputs to the statements that used them, in
-# the order of first use. The rank ultraproduct takes no inputs, so its argument disappears.
-echo "Applying the C05 clearance, saturation, frame and permutation theorems and the C12 slide, outer and oven theorems directly."
-echo "Applying the chart, pack, graded energy, coupling input and rank ultraproduct theorems directly."
+# Expand these providers in the original proof. Their callers now use ordinary theorems.
+# Keep the external inputs in order of first use. The rank ultraproduct has no inputs.
+echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
+echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
+echo "Applying the C04 engine and receiving system theorems and the separation limit directly."
+echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 awk '
 BEGIN {
   RS=""; FS="\n"; ORS="\n\n"
@@ -986,7 +998,10 @@ BEGIN {
   n=split("C05.Sat.Saturation Clearance Diag.BakeTheory Diag.OuterTheorem Diag.SlideTheory " \
     "FrameBridge.Extraction Frames.Claim HasPerm.MapService PermService C05.CouplingInputTheory " \
     "Chart.FreeTheory Coh.ChartTheory Deg.MatrixLimitService Diag.BareTheory Diag.FlatTheory " \
-    "Diag.Pack.Theory Energy.GradedEI", names, " ")
+    "Diag.Pack.Theory Energy.GradedEI Renew.StableRankTheory Renew.RawTheory " \
+    "Renew.ExtensionTheory C04.Company C04.Lift.Receive C04.Lift.ReceiveComponent " \
+    "C04.PairSupply Sep.LimitKeep C07.RawThm Coh.GenericViaTheory Coh.IsoSatService " \
+    "PhaseRF.CollisionThm Rot.UnaryTheory", names, " ")
   for (i=1; i<=n; i++) direct[names[i]]=1
 }
 function bare(ref) {
@@ -1037,7 +1052,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=18 || users!=10 || models!=30) exit 1 }
+END { if (removed!=31 || users!=17 || models!=30) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

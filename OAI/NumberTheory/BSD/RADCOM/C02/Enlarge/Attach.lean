@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Overture
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.LongHold
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Result
+import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Ladder
 import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Plots
 
 /-! Transport all the attachments through the enlargement. -/
@@ -68,7 +69,7 @@ theorem nonemptyBeat {P : Type} [Nonempty P] {ν : P → ℝ} (R : Rhythm ν) :
   exact ⟨0,v,j⟩
 
 /-- With base data before enlargement, produce input to synchronization. -/
-public theorem overture [EnlargeAPI]
+public theorem overture
     {C : ℝ} {D₀ : ℕ → ℕ} {K : NF} {M : WeightPlan} {A : Finset Nat.Primes}
     [Fintype (Local K A)] [Nonempty (Local K A)] (R : Rhythm (localWeight K A))
     {F : Frame} [Copies F] [Full F]
@@ -80,7 +81,7 @@ public theorem overture [EnlargeAPI]
     (rep : Repertoire K M A C b Rhythm.Beat.v (R.zoom (fun a => (r a).room))) :
     Overture C D₀ K M A := by
   let := nonemptyBeat R
-  obtain ⟨out⟩ := EnlargeAPI.enlarge h
+  obtain ⟨out⟩ := h.enlarge
   let g := out.expand.zoom (fun a => R.rate a.i)
   refine ⟨R, Exp.frame F out.D, inferInstance, out.T, out.rooms, out.clear,
     ?_, out.windows, out.center, out.sep,

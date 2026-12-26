@@ -29,14 +29,4 @@ structure CutSystem
           gap (U B w) (F.slotKer B w P * (W.η.ob C).full ⊔ (W.η.ob (F.fam.S B w)).full * Y z)
             ≤ ε * (F.fam.ρ * P.mass)
 
-class StableRankTheory : Prop where
-  le
-    [EvalTheory]
-    {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
-    {S : GoodSet} {G : QGroup} {R : Rotation (W.evalBase S) G} {F : PhaseRF W S G} (hr : F.Ready R)
-    {C h Y U} (hc : CutSystem F C h Y U)
-    {B x} (hx : F.Stable B x)
-    (w)
-    : len (x w) * h ≤ len (U B w ⊓ x w * (W.η.ob C).full)
-
 end OAI.NumberTheory.BSD.RADCOM.Renew

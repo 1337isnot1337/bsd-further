@@ -108,7 +108,7 @@ private theorem ready
 public theorem opening
     [Sep.VictoryAPI] [ArithmeticAPI] [Goal] [SaneGoal]
     (transfer : Transfer) (readout : Readout)
-    [PaintLawsAPI] [PaintDistAPI] [AR.DisplAPI.{1}] [Radio] [LocalRays] [Graph.SampleGoal] [EnlargeAPI]
+    [PaintLawsAPI] [PaintDistAPI] [AR.DisplAPI.{1}] [Radio] [LocalRays] [Graph.SampleGoal]
     : Opening where
   start := by
     obtain ⟨N, τ, spec⟩ := Sep.VictoryAPI.victory

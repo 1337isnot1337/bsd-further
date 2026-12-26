@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Calibrate
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
-public import OAI.NumberTheory.BSD.RADCOM.C07.D.Raw
+public import OAI.NumberTheory.BSD.RADCOM.C07.D.RawProof
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
@@ -98,18 +98,20 @@ public theorem finish
 open PhaseV
 
 public theorem stage
-    [EvalTheory] [RawThm] [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
+    [EvalTheory] [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+    [WallDetTheory] [MaskTheory] [Pen.Laws] [Eul.GramTheory] [Trials.SeparatorThm]
+    [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
     [ST.FinishService] [PhaseRF.PushThm] [RFTransport]
-    [JetLaw] [Coh.HJetAPI] [Coh.MarkerAPI] [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory]
-    [MaskTheory]
+    [JetLaw] [Coh.HJetAPI] [Coh.MarkerAPI] [VMark.JointTheory] [VMark.PECTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
     have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩
     have prep {y} (hy : Axes y) : ∃ v : PhaseV T W P ⊤, v.Prepared y K Y := by
-      obtain ⟨v, hv⟩ := RawThm.raw h hy
+      obtain ⟨v, hv⟩ := Trials.Rig.exists_raw h hy
       exact ⟨v, hv.toPrepared⟩
     obtain ⟨R, trace, transport⟩ := CrossingTheory.rotation h₀ @prep
-    exact finish h.good (fun _ => RawThm.raw h) R trace transport (RebaseTheory.rebase h₀)
+    exact finish h.good (fun _ => Trials.Rig.exists_raw h) R trace transport
+      (RebaseTheory.rebase h₀)
   push h primes f _ := by
     refine ⟨h.good.pushT f.n, ?_⟩
     intro y hy

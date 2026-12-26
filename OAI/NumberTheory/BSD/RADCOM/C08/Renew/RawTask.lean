@@ -16,10 +16,6 @@ This is done before taking the ultralimit; widths can be negative.
 
 * `RawLaw`: on box slots the arrows (including crossing data and morphism
   lifts) are induced on slices, in the sense of the `Over` predicate.
-* `RawTheory.test`: the raw diagrams for vertical input yield a test
-  family in the sense of `OAI.NumberTheory.BSD.RADCOM.C04.Exact.UI`.
-* `RawTheory.negative`: the negative slope tail bound needed for spools,
-  for more general coded interval sequences.
 -/
 
 @[expose] public section
@@ -107,39 +103,4 @@ structure RawLaw : Prop where
 
 end PhaseRF
 
-namespace Renew
-universe u
-
-class RawTheory : Prop where
-  law
-    [EvalTheory]
-    {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Ready R)
-    {s} (hs : Coded R.rotor.action s)
-    : F.RawLaw R s
-  negative
-    [EvalTheory]
-    {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Ready R)
-    {B P} (hP : F.Mark B P)
-    (w : ℝ)
-    {ι : Type u} {U : Ultrafilter ι} {c : ι → ℝ} (hc : Tendsto c U atTop)
-    {s t : ι → W.C.Slice} (boost : Boosted U c s) (code : ∀ᶠ i in U, Coded R.rotor.action (s i))
-    (adm : Adm U (fun _ => W) (fun i => (W.place none).shift (c i) (s i).obj))
-    (hat
-      : ∀ᶠ i in U,
-        Hatted (F.PS B P (w+c i)) (F.hat R B P (w+c i)) (s i) (t i))
-    : ∀ ε : ℝ, 0 < ε → ∃ a, ∀ᶠ i in U, (W.slope (t i).obj).put a ≤ ε
-  test
-    [EvalTheory]
-    {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
-    (i : W.Strong D) [i.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Ready R)
-    {ι : Type u} [Small.{1} ι]
-    {U : Ultrafilter ι} [FreeUl U]
-    {c : ι → ℝ} (hc : Tendsto c U atTop)
-    {L : Limit U (fun _ => W) D} {s n} {j : L.BLink} {t} (line : LineInput R.rotor.action c s n j t)
-    : TestRF U S (fun k => F.raw R (s k) (c k - t)) (i.c.table F.fam) 1
-
-end Renew
 end OAI.NumberTheory.BSD.RADCOM

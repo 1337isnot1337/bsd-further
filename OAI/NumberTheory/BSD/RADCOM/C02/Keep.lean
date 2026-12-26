@@ -33,8 +33,17 @@ private lemma quasi {C D : Sheet} [C.Length] [D.Length] [D.Ab] (F : C.Map D)
   rw [Map.Trans.src_app,Map.Trans.tgt_app] at e
   exact e
 
-theorem keepLimit [Transfer] [UPTransfer.{u}] : LimitKeep.{u} where
-  limitTrim {ι} _ {U} _ {W} _ {_} _ {_} _ _ _ _ _ L F _ _ h r d := by
+/-- The separating test passes to the trim of a limit. -/
+theorem limitTrim [Transfer] [UPTransfer.{u}]
+    {ι : Type u} [Small.{1} ι]
+    {U : Ultrafilter ι} [FreeUl U]
+    {W : ι → Coh} [∀ i, (W i).Core]
+    {V : Coh} [V.Core]
+    {T : Coh} [T.Core] [T.Dense] [T.Trimmed] [∀ i, (W i).C.Linear ℚ] [T.C.Linear ℚ]
+    (L : Coh.Limit U W V)
+    (F : Coh.Strong T V) [F.Trim]
+    {d : ℕ → ℕ} (h : ∀ᶠ i in U, CatSep d (W i).N) : CatSep d T.N :=
+  fun r d => by
     have := quasi F.n
     apply Transfer.map (F.n.quasi.comp L.neutral) ⟨inferInstance⟩ ⟨inferInstance⟩
     exact UPTransfer.up U

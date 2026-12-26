@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Ready
 
@@ -60,12 +61,5 @@ def Raises (k : Fixed r) (pt : ∀ a, Paint (r a).W α) : Prop :=
   ∀ Δ c, TestDiff Δ → ComparesBoxes r pt Δ c → k.Compares Δ c
 
 end Fixed
-
-class Raising : Prop where
-  fixed {F : Frame} [Copies F] [Full F] {S : Signals F}
-      {τ : Type} {α : τ → Type} [∀ t, Fintype (α t)] {σ : Type 1} [Nonempty σ]
-      {D₀ : ℕ → ℕ} {req : τ → Sep.Request} {r : σ → Meter S τ}
-      {pt : ∀ a, Paint (r a).W α} :
-    Ready D₀ req r pt → ∃ k : Fixed r, k.Supports pt ∧ k.Raises pt
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

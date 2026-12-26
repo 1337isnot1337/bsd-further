@@ -3,6 +3,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.MW.Palette.Shop
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -99,12 +100,8 @@ theorem v_nn (i) : 0 ≤ O.v i := up_nn (mul_nonneg O.pos.2.2.1.le (O.nn i))
 
 theorem sum_st {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [EmbedStd K]
     {I : Type} [Fintype I] {f : I → K} {g : I → ℝ} (p : ∀ i, HasSt (f i) (g i)) :
-    HasSt (∑ i, f i) (∑ i, g i) := by
-  classical
-  generalize (Finset.univ : Finset I) = s
-  induction s using Finset.induction_on with
-  | empty => simpa using (HasSt.zero (K:=K))
-  | @insert i s b h => rw [Finset.sum_insert b, Finset.sum_insert b]; exact (p i).add h
+    HasSt (∑ i, f i) (∑ i, g i) :=
+  sum_rel .zero (fun h h' => h.add h') fun i _ => p i
 
 theorem v_st (i) : HasSt (O.v i) (O.k * O.w i) := HasSt.of_up _
 theorem r_st (i) : HasSt (O.r i) (P.ρ * mass (O.z i)) := P.charge (O.valid_z i)

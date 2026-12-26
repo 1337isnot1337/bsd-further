@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Compare.Wind
 
@@ -125,7 +126,7 @@ lemma chords {f g : ℝ → EReal} (hf : ConvexTab f) (hg : ConvexTab g)
   apply le_of_mul_le_mul_left _ p
   linarith only [H]
 
-lemma secant (ward : Ward v g)
+public theorem secant (ward : Ward v g)
     (hP : tab g P = z) (hL : tab g L = l) (hold : Free (w.xs D v.1 0) L)
     (back : tab g (P + w.ys D v.1 (-1)) ≤ b)
     (tip : tab g (grab Prod.fst P + grab Prod.snd L + w.mixes D v.1 1) ≤ h) :
@@ -159,8 +160,5 @@ lemma secant (ward : Ward v g)
     ward.stamps (fun i => (w.gust i).mix) _ _ _
   exact (add_le_add_right ll _).trans
     (chords hf hg hd hc back (couple 0 (hold.more _)) (couple _ hδ) (lift_tip w hH tip))
-
-public theorem secantAPI : SecantAPI where
-  bound ward _ _ _ _ _ _ w _ _ _ _ _ _ := secant w ward
 
 end OAI.NumberTheory.BSD.RADCOM.CT

@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.LimitLit
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.CoordTheory
-public import OAI.NumberTheory.BSD.RADCOM.C02.SepKeep
+public import OAI.NumberTheory.BSD.RADCOM.C02.Keep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Keep
 public import OAI.NumberTheory.BSD.RADCOM.C02.Book.Compact
 import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
@@ -196,7 +196,8 @@ lemma scaled_target (scale : ∀ i, (W i).Scaled) : V.Scaled where
     exact tendsto_nhds_unique a.r (tendsto_const_nhds.congr' (.of_forall fun i => (hA₁ i).symm))
 
 variable
-  [TrimTheory] [BookData.Compact.{u}] [BookData.Keep] [Sep.LimitKeep.{u}] [FreeUl U]
+  [TrimTheory] [BookData.Compact.{u}] [BookData.Keep] [Sep.Transfer]
+  [Sep.UPTransfer.{u}] [FreeUl U]
   [∀ i, (W i).C.Linear ℚ]
   (scale : ∀ i, (W i).Scaled) (book : ∀ i, (W i).Bookable)
   {D₀ : ℕ → ℕ} (sep : ∀ i, Sep.CatSep D₀ (W i).N)
@@ -221,7 +222,7 @@ lemma litReady_trim
   bookable := BookData.Keep.trim F (BookData.Compact.limit L (.of_forall book))
   sep := by
     let := T.C.restrictLinear ℚ KB
-    exact Sep.LimitKeep.limitTrim L F (.of_forall sep)
+    exact Sep.limitTrim L F (.of_forall sep)
 
 /-- Trim at the inner level. -/
 public theorem inner_trim {g : ι → Ground} (hg : Ultra.Exhaust U g) (R : ∀ i, (W i).Lit (g i))

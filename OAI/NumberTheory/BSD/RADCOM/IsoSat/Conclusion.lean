@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Service
+public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Defs
+public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Diagonal
+public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 import OAI.NumberTheory.BSD.RADCOM.IsoSat.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
@@ -124,8 +126,8 @@ theorem extract (places : ∀ k, ∃ v, L.Specializes v (vs k))
     fun k _ ht => (red k _ ht f on graph).1, fun k _ ht => (red k _ ht f on graph).2⟩,
     graph⟩
 
-/-- Simultaneous transfer and assembly. -/
-theorem sat (good : IsGoodUl U) (places : ∀ k, ∃ v, L.Specializes v (vs k)) :
+/-- Iso saturation in unrestricted limits over good ultrafilters. -/
+public theorem sat (good : IsGoodUl U) (places : ∀ k, ∃ v, L.Specializes v (vs k)) :
     V.IsoSat vs := by
   constructor
   intro p I A B r h
@@ -203,8 +205,5 @@ theorem sat (good : IsGoodUl U) (places : ∀ k, ∃ v, L.Specializes v (vs k)) 
     have rat : V.Rational _ _ _ := ⟨(iso i).left, (iso i).right, (iso i).on, r'⟩
     have int := rat.pole_le_iff.mp (sub_nonpos.mpr ge)
     exact ⟨int, (int.isom (iso i).iso hd.ge).iso_lift⟩
-
-public theorem serviceProof : IsoSatService where
-  sat _ good _ _ places := sat good places
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.IsoSatProof

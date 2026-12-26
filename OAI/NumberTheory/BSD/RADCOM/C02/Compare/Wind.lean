@@ -92,9 +92,6 @@ structure Ward (v : FinPlace F) (g : Day D.S v.1) : Prop where
     {k} (_hk : k ∈ Set.Ioc (0 : ℝ) 1)
     : Discount g (thump D v q x o d 1 1) (thump D v q x o d 1 k)
 
-class WardAPI : Prop where
-  day {F : NF} {M A} {c : Camp F M A} (G : Gala c) (v j) : Ward v.val (G.day v j)
-
 /--
 A pair of letters and its line of motion. x is the fresh one;
 y belongs to the packet; b is the anchor for x.
@@ -143,15 +140,5 @@ def mixes (t : ℝ) : Pouch D p (Ω × ξ) := ∑ i, badge D p ((w.gust i).atPos
 def launch (r : ℝ) : Pouch D p Ω := ∑ i, badge D p (r • core) (w.gust i).y
 
 end Wind
-
-class SecantAPI : Prop where
-  bound
-    {F : NF} {D : Deck} {v : FinPlace F} {g : Day D.S v.1} (ward : Ward v g)
-    {Ω ξ : Type} [Finite Ω] [Nonempty Ω] [Finite ξ] [Nonempty ξ]
-    (w : Wind Ω ξ)
-    {P : Pouch D v.1 Ω} {L : Pouch D v.1 ξ} {z l b h : ℝ} (hP : tab g P = z) (hL : tab g L = l)
-    (hold : L + w.xs D v.1 0 ≤ L) (back : tab g (P + w.ys D v.1 (-1)) ≤ b)
-    (tip : tab g (grab Prod.fst P + grab Prod.snd L + w.mixes D v.1 1) ≤ h)
-    : tab g (P + w.ys D v.1 0) ≤ ↑((b + h - l) / 2)
 
 end OAI.NumberTheory.BSD.RADCOM.CT

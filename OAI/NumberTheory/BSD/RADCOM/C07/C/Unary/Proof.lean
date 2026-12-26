@@ -1,6 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Task
+public import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Defs
+public import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Neutral
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
+public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralTensor
+public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
+public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
@@ -56,23 +61,24 @@ private theorem single [Laws] [Eul.GramTheory]
   exact (k hv).accepts hg' hu hc.stage hc.flat
     (fun hm => (hc.axes hm).2.2.1 rfl) (fun hm => (hc.axes hm).2.2.2 rfl)
 
-public theorem unaryTheory [Laws] [Eul.GramTheory]
-    [Coh.NSatTheory] [Coh.ReturnTheory.{0}]
-    [Coh.Limit.Theory.{0}] :
-    UnaryTheory where
-  universal := by
-    intro T _ W _ _ _ _ _ _ Y hy r
-    let := Coh.NSatTheory.sat W
-    obtain ⟨U,hU,hg⟩ := exists_gears hy r (fun x hx => FullScale.has_scale x hx.le)
-    let u : Ultrafilter ℕ := Ultrafilter.of atTop
-    have hu : (u : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
-    have : FreeUl u := FreeUl.of_nat hu
-    have h : (Y.push W.νη).Valid := hy.toValid.pushT W.νη
-    obtain ⟨_,hl⟩ := exists_portal u h r U
-    refine ⟨U, hl.rebase hu h ((W.νη.rk_ob (W.νη.dom_all U)).trans hU) ?_⟩
-    intro j i
-    obtain ⟨g,v,e,t,q⟩ := hg _ (r.norm_q j i)
-    rw [← t, ← e, ← q]
-    exact single W.νη v hu
+public theorem universal_neutral [Laws] [Eul.GramTheory]
+    [Coh.NSatTheory] [Coh.ReturnTheory.{0}] [Coh.Limit.Theory.{0}]
+    {T : Tower} [T.Laws]
+    {W : Coh} [W.Core] [W.Linear KB] [W.Dense] [W.Trimmed] [W.Monster] [W.Scaled]
+    {Y : Tests T W.N} (hy : Y.Good) :
+    Universal W.νη Y.g := by
+  intro r
+  let := Coh.NSatTheory.sat W
+  obtain ⟨U, hU, hg⟩ := exists_gears hy r (fun x hx => FullScale.has_scale x hx.le)
+  let u : Ultrafilter ℕ := Ultrafilter.of atTop
+  have hu : (u : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
+  have : FreeUl u := FreeUl.of_nat hu
+  have h : (Y.push W.νη).Valid := hy.toValid.pushT W.νη
+  obtain ⟨_, hl⟩ := exists_portal u h r U
+  refine ⟨U, hl.rebase hu h ((W.νη.rk_ob (W.νη.dom_all U)).trans hU) ?_⟩
+  intro j i
+  obtain ⟨g, v, e, t, q⟩ := hg _ (r.norm_q j i)
+  rw [← t, ← e, ← q]
+  exact single W.νη v hu
 
 end OAI.NumberTheory.BSD.RADCOM.Rot

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Grove
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Exhibit
@@ -69,13 +70,5 @@ structure Recipes (s : ∀ a, Gray g a) : Prop where
         (s a).reveal (x ⊗ᵍ y) =
           coreGate D v (.refl _) ▷ᵍ
             ruffle I h (coreZip D _ _ _ _ ▷ᵍ ((s a).reveal x ⊗ᵍ (s a).reveal y))
-
-class Assignment : Prop where
-  build {F : Frame} [Copies F] [Full F] {S : Signals F}
-    {τ : Type} {σ : Type 1} {r : σ → Meter S τ}
-    (hc : ∀ a, TrivialCenter (r a).W) (ht : ∀ a, AllTight (r a).W)
-    (hw : ∀ a, LooseWindow (r a).W) (hf : ∀ a, FuseMix (r a).W)
-    {D : τ → Slots} (g : Grove r D) :
-    ∃ s : ∀ a, Gray g a, Recipes s
 
 end OAI.NumberTheory.BSD.RADCOM.Enlarge

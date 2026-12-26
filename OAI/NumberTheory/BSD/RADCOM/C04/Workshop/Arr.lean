@@ -21,7 +21,7 @@ open OAI.NumberTheory.BSD.RADCOM Tape First OAI.NumberTheory.HeckeWeil AR Ent
   OAI.NumberTheory.RankCircuits NumberField Filter
 open scoped Classical
 
-variable [RecognitionAPI.{1}] [Enhanced]
+variable [RecognitionAPI.{1}]
 variable {F K L : NF} {M : WeightPlan} {d e f : Dim M}
 variable (S : Sys M.scale (weight F)) [S.FullEA]
 variable {N N' N'' : Modulus}
@@ -58,7 +58,7 @@ lemma arr_congr {A B : Op L e K d} (h : ∀ᶠ i in limFilter, A i = B i) (N N')
 lemma arr_id (N : Modulus) (x) : (arr S (Op.id K d) N N).map x = x := by
   rw [arr_map, Op.eval_id, pullObj_id]
 
-omit [RecognitionAPI.{1}] [Enhanced] in
+omit [RecognitionAPI.{1}] in
 private lemma eval_zero : (0 : Op L e K d).eval N N' = 0 :=
   add_eq_left.mp ((Op.eval_add 0 0 _ _).symm.trans (by rw [add_zero]))
 
@@ -131,7 +131,7 @@ lemma len_hop (h : N.width = N'.width) (v t x) :
 
 variable [CutAPI.{1}]
 
-omit [Enhanced] [S.FullEA] in
+omit [S.FullEA] in
 lemma total_ar (K : NF) (d : Dim M) (N : Modulus) :
     total (ar S K d N).L = d.ratio * absDeg K * N.width := by
   change total (Obj (Em S.G _)) = _
