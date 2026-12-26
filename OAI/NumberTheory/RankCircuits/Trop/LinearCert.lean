@@ -36,33 +36,23 @@ namespace Cone
 
 variable {signed : Bool} {t x y : k.K}
 
-private theorem mixed (hx : Good k signed false x) (hy : y ≺ t) : Cone k signed t false (x+y) := by
-  cases signed with
-  | false =>
-    change x = 0 at hx
-    rw [hx, zero_add]
-    exact Or.inr hy
-  | true =>
-    change 0 ≤ x at hx
-    rcases le_total 0 (x+y) with h | h
-    · exact Or.inl h
-    · have : |x+y| ≤ |y| := by
-        rw [abs_of_nonpos h]
-        exact (neg_le_neg (le_add_of_nonneg_left hx)).trans (neg_le_abs _)
-      exact Or.inr ((Grow.of_abs_le this).trans_much hy)
-
-theorem add (hx : Cone k signed t false x) (hy : Cone k signed t false y) : Cone k signed t false (x+y) := by
-  rcases hx with hx | hx <;> rcases hy with hy | hy
+theorem add (hx : Cone k signed t false x) (hy : Cone k signed t false y) :
+    Cone k signed t false (x + y) := by
+  refine add_of_dominant (Cone k signed t false) hx hy ?_
+  intro a b hab hb
+  have bound : a + b ≼ b := Grow.add_of_abs_le hab
+  rcases hb with good | small
   · left
     cases signed with
     | false =>
-      change x = 0 at hx; change y = 0 at hy
-      show x+y = 0; rw [hx, hy, add_zero]
-    | true => exact add_nonneg hx hy
-  · exact mixed k hx hy
-  · rw [add_comm]
-    exact mixed k hy hx
-  · exact Or.inr (Much.add hx hy)
+      change b = 0 at good
+      subst b
+      exact bound.eq_zero
+    | true =>
+      change 0 ≤ b at good
+      rw [abs_of_nonneg good] at hab
+      exact neg_le_iff_add_nonneg'.mp ((neg_le_abs a).trans hab)
+  · exact Or.inr (bound.trans_much small)
 
 end Cone
 end X.D
