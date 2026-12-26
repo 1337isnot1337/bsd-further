@@ -37,11 +37,4 @@ structure Produced (X : (z.main.X hiSlot).Flag) (o : Output z) : Prop
   height {x : ℝˢ} : Wide x →
     sectionCost z x (o.K x) ≤ₐ[z.main.G.res mist.v] highCost z X
 
-/-- VF production theorem. Legal input family; legal outputs
-meeting the guarantees wherever the input satisfies `Ready`. -/
-class Producer : Prop where
-  run (z : Archive) {I : NSA.Obj.{0}} [Testable I] (X : I → (z.main.X hiSlot).Flag)
-    (h : Legal X) :
-    ∃ o : I → Output z, Legal o ∧ ∀ i, Ready z (X i) → Produced (X i) (o i)
-
 end OAI.NumberTheory.RankCircuits.VF

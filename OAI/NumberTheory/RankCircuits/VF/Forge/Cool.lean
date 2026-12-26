@@ -80,20 +80,4 @@ theorem cool_produced (x : Ready z X) {p : (wheel z).Pick}
     trop -triggers only [outlook_round x.box f.box p,
       outlook_round x.box t p,f.optimal T t]
 
-theorem producer_of_sleet
-    (run : ∀ (z : Archive) {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z), Legal X →
-      ∃ o : I → Output z, Legal o ∧ ∀ i, Sleet (X i) → Produced (X i) (o i)) :
-    Producer := by
-  constructor
-  intro z I _ X L
-  obtain ⟨r,_,g⟩ := Flag.grains L
-  obtain ⟨p,lp,cheap⟩ := Grain.choose_pick (fun _ => wheel z)
-    (fun i t => (z.hReg low0_low).expense ((X i).cut t))
-    (fun i => wheel z ∪ r i) (fun _ => Grain.subset_union_left) (fun i t _ ht =>
-      congrArg _ (((g i).mono Grain.subset_union_right).ceil ht))
-  obtain ⟨o,lo,d⟩ := run z (fun i => (X i).round (p i)) (by legal)
-  refine ⟨o,lo, fun i x => ?_⟩
-  obtain ⟨h,s⟩ := cool_high x _ (cheap i)
-  exact cool_produced x h (d i s)
-
 end OAI.NumberTheory.RankCircuits.VF.Forge

@@ -3,6 +3,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Pair
 public import OAI.NumberTheory.RankCircuits.VF.Forge.Frost
+import OAI.NumberTheory.RankCircuits.SQ.VF.Close
 
 @[expose] public section
 noncomputable section
@@ -24,19 +25,14 @@ structure Run (p : Pair) (X : Wind z) (Y : Flurries z p)
   frost (i) : Frost (p.L i) X (Y i)
   response : (trio z p).Response X Y Z R T
 
-section sweep
-variable [SQ.VFSweep]
-
 theorem sweep (p : Pair) {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z) (Y : I → Flurries z p)
     (lx : Legal X) (ly : ∀ i, Legal (fun j => Y j i)) :
     ∃ (Z : I → Core z) (R : I → Wind z), Legal Z ∧ Legal R ∧ ∀ j,
       Sleet (X j) → (∀ i, Frost (p.L i) (X j) (Y j i)) →
       ∃ T, Run p (X j) (Y j) (Z j) (R j) T := by
-  obtain ⟨Z,R,T,lZ,lR,-,h⟩ := SQ.VFSweep.sweep (trio z p) X Y lx ly
+  obtain ⟨Z, R, T, lZ, lR, -, h⟩ := (trio z p).exists_response X Y lx ly
   exact ⟨Z,R,lZ,lR,fun j x y => ⟨_,x,y,h j ⟨x.grid,x.paid⟩
     (fun i => ⟨(y i).grid,(y i).paid x⟩)⟩⟩
-
-end sweep
 
 /-- Sum of high cost and scaled deficit. -/
 def fuel (Z : Core z) (R : Wind z) :=

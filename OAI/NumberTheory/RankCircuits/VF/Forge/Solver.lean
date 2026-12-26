@@ -47,18 +47,24 @@ theorem Fired.dawn (h : Fired X Z) : Dawn (extract Z) := by
     budgetK := k.budgetK
   }
 
-variable [SQ.VFSweep]
-
 theorem Fired.produced (h : Fired X Z) : Produced X (extract Z) where
   toDawn := h.dawn
   forecast l := h.forecast l (h.kindled.portrait (by xtrop only [l]))
   height := h.kindled.height
 
-/-- VF production, from the square inputs. -/
-theorem solver : Producer := by
-  apply producer_of_sleet
-  intro z I _ X l
-  obtain ⟨Z,zLegal,h⟩ := fire X l
-  exact ⟨fun i => extract (Z i),by legal,fun i hi => (h i hi).produced⟩
+/-- VF production theorem. Legal input family; legal outputs
+meeting the guarantees wherever the input satisfies `Ready`. -/
+theorem exists_produced (z : Archive) {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z)
+    (h : Legal X) :
+    ∃ o : I → Output z, Legal o ∧ ∀ i, Ready z (X i) → Produced (X i) (o i) := by
+  obtain ⟨r, _, g⟩ := Flag.grains h
+  obtain ⟨p, lp, cheap⟩ := Grain.choose_pick (fun _ => wheel z)
+    (fun i t => (z.hReg low0_low).expense ((X i).cut t))
+    (fun i => wheel z ∪ r i) (fun _ => Grain.subset_union_left) (fun i t _ ht =>
+      congrArg _ (((g i).mono Grain.subset_union_right).ceil ht))
+  obtain ⟨Z, lZ, fired⟩ := fire (fun i => (X i).round (p i)) (by legal)
+  refine ⟨fun i => extract (Z i), by legal, fun i x => ?_⟩
+  obtain ⟨cost, sleet⟩ := cool_high x _ (cheap i)
+  exact cool_produced x cost (fired i sleet).produced
 
 end OAI.NumberTheory.RankCircuits.VF.Forge
