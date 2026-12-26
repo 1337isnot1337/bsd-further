@@ -38,7 +38,6 @@ open Coh
 
 section
 variable
-  [HJetAPI]
   {W : Coh} [W.Coords]
   {Ps : GoodSet} (s : CombStage W Ps)
   (E : Curve)
@@ -50,7 +49,7 @@ private lemma axis_eq (W : Coh) [W.Coords] {i : ℕ} (hi : color i = .E)
     {w : ℝ} (hw : Bulk w) (j : E.dyadic) (t : ℝ) :
     W.hjet E .E (w • HMat.diagId {i}) i j.val t = W.jet E i w j t := by
   obtain ⟨r,rfl⟩ := hw.rat
-  rw [Rat.cast_smul_eq_qsmul, W.hjet_axis E hi (Rat.cast_pos.mp hw.pos)]
+  rw [Rat.cast_smul_eq_qsmul, W.hjet_axis]
   rfl
 
 private lemma pktX :
@@ -58,8 +57,8 @@ private lemma pktX :
   funext j t
   have hi : color 0 = .E := rfl
   rw [pkt, hdy, diag, W.horiz_add E (ha.axis 0).toPD (hc.axis 2).toPD (by simp),
-    W.hjet_add_left E (ha.axis 0) (hc.axis 2) (by simp) (by simp) hi,
-    s.sp_right (W.reg_hjet E (ha.axis 0) (by simp) hi _ _).toHost
+    W.hjet_add_left E (ha.axis 0) (hc.axis 2) (by simp) (by simp),
+    s.sp_right (W.reg_hjet E (ha.axis 0) (by simp) _ _).toHost
       (W.neutral_horiz E (hc.axis 2).toPD).bundle,
     horiz_axis E W 0 ha, horiz_axis E W 2 hc, axis_eq E W hi ha j t]
   rw [Nat.cast_zero, Nat.cast_ofNat]
@@ -70,14 +69,14 @@ private lemma pktY :
   funext j t
   have hi : color 2 = .E := rfl
   rw [pkt, hdy, diag, W.horiz_add E (ha.axis 0).toPD (hc.axis 2).toPD (by simp),
-    W.hjet_add_right E (ha.axis 0) (hc.axis 2) (by simp) (by simp) hi,
+    W.hjet_add_right E (ha.axis 0) (hc.axis 2) (by simp) (by simp),
     s.sp_left (W.neutral_horiz E (ha.axis 0).toPD).bundle
-      (W.reg_hjet E (hc.axis 2) (by simp) hi _ _).toHost,
+      (W.reg_hjet E (hc.axis 2) (by simp) _ _).toHost,
     horiz_axis E W 0 ha, horiz_axis E W 2 hc, axis_eq E W hi hc j t]
   rw [Nat.cast_zero, Nat.cast_ofNat]
   rfl
 
-private lemma axes_jet [W.TorComplete] [HWallsAPI] [JetShortenAPI]
+private lemma axes_jet [W.TorComplete]
     (good : ∀ p ∈ Ps, E.Good p) :
     (jetWeft s E 0 a).Axes (jetWeft s E 0 c) a c := by
   have h := direct s E good ha hc
@@ -92,7 +91,6 @@ end Reed
 open Coh in
 /-- Ordinary (horizontal-horizontal) directness. -/
 public theorem jetWeft_axes
-    [HJetAPI] [HWallsAPI] [JetShortenAPI]
     {W : Coh} [W.Coords] [W.TorComplete] {Ps : GoodSet} (s : CombStage W Ps)
     (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
     {a c : ℝ} (ra : RatReal a) (ha : 0 < a) (rc : RatReal c) (hc : 0 < c) :

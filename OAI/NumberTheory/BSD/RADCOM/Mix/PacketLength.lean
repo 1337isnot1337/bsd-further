@@ -95,7 +95,7 @@ lemma packet_bot (hq : b.OK Q) (hv : b.Row v) (h : ¬ 0 < b.mass Q v r) :
     h (Frame.mass_mono_pos hq.mass_pos_zero k.le))]
   exact le_antisymm (le_of_not_gt h) Frame.mass_nonneg
 
-theorem len_dualPacket [BackAPI] (hq : b.OK Q) (hv : b.Row v) (hr : 0 ≤ r)
+theorem len_dualPacket (hq : b.OK Q) (hv : b.Row v) (hr : 0 ≤ r)
     : len (M.dualPacket b Q v P r) = (Q.restr b.mark).det - b.mass Q v r := by
   rw [dualPacket, Ob.len_perp (M.packet_le ..), M.len_packet P hq hv hr, ← M.rank hq]
   rfl
@@ -132,7 +132,7 @@ variable {T : Tower} {W : Coh} (M : Mix T W a) [M.Energy]
 
 theorem rank_post (h : p.OK Q w) : W.r (M.obj p.fr Q) = w := (M.rank h.ok).trans h.det
 
-variable [BackAPI] [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
+variable [W.Zonal] [M.Action] [M.Transfer] (P : T.E.dyadic)
 
 theorem len_bpacket (h : p.OK Q w) (hr : 0 ≤ r) (hle : r ≤ w)
     : len (M.bpacket p.fr Q p.z P r) = r := by

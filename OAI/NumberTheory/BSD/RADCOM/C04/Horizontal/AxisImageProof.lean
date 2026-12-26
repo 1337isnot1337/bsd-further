@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.AxisImage
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Jet
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.Wall
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowSpec
@@ -120,13 +122,17 @@ private lemma result :
 
 end OAI.NumberTheory.BSD.RADCOM.HFrame
 
-namespace OAI.NumberTheory.BSD.RADCOM.HFrame
+namespace OAI.NumberTheory.BSD.RADCOM.Coh
+open Sheet LitMult
 
-public theorem axisImageAPI :
-    Coh.AxisImageAPI where
-  act_wall_singleton := by
-    intro W _ E a i w r P e hp hr hw
-    cases e
-    exact result W hp hr hw
+/-- Horizontal singleton literal wall image. -/
+public theorem act_wall_singleton
+    (W : Coh) [W.Coords] (E : Curve) {a : Color} {i : ℕ} {w r : ℚ} {P} (e : color i = a)
+    (hp : IsOfFinAddOrder P) (hr : 0 ≤ r) (hw : r < w)
+    : (W.act E ((w - r) • HMat.diagId {i}) (w • HMat.diagId {i})
+        (wall E a (QMat.unitRow i) P r)).im
+      = W.jet (a.curve E) i w P r := by
+  cases e
+  exact HFrame.result W hp hr hw
 
-end OAI.NumberTheory.BSD.RADCOM.HFrame
+end OAI.NumberTheory.BSD.RADCOM.Coh

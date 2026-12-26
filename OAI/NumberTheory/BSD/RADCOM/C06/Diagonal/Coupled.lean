@@ -40,7 +40,7 @@ structure Seat (p : Finset ℕ) where
   batch : Batch g p (s.systems p)
   ink : batch.Ink (fun i => (s.W i).mark p)
 
-theorem seat [WallFreezeTheory] [C.Ranked] [C.Ab] [T.BasicLaws] (hp : g.Scope p) :
+theorem seat [C.Ranked] [C.Ab] [T.BasicLaws] (hp : g.Scope p) :
     Nonempty (s.Seat p) := by
   obtain ⟨b⟩ := Batch.build_std hp (fun i => s.std i hp.upper)
   obtain ⟨ink⟩ := b.ink (m := fun i => (s.W i).mark p) (fun i =>
@@ -128,7 +128,7 @@ theorem iso : (tensor (s.S U) ((Y₁).wall p)).Iso (R p) (s.thinLim U p) (s.iden
 theorem typed : (tensor (s.S U) ((Y₁).wall p)).Typed (R p) := ⟨fun ha hw =>
   .mul ⟨rfl,rfl⟩ ((UP.diag U C).arr_on ((s.stdY.std a.sub).laws.on ha hw))⟩
 
-variable [FreeUl U] [C.Ranked] [WallRayTheory]
+variable [FreeUl U] [C.Ranked]
 
 def mark : MarkMap T (Limit U C) := transport (s.identifyLim U p) (a.ink.transfer U)
 
@@ -202,7 +202,7 @@ theorem assoc (ha : (R g.r).Valid A) :
     UP.arr_mul (s.fits U).id (.const ..), UP.arr_id (s.fits U)] at q
   exact q
 
-variable [FreeUl U] [T.BasicLaws] [C.Ranked] [WallRayTheory]
+variable [FreeUl U] [T.BasicLaws] [C.Ranked]
   {u : T.A}
 
 theorem trans (ha : (R g.r).Valid A) (h : (R g.r).Valid H) (hu : u ∈ T.H H) :
@@ -238,7 +238,7 @@ theorem compatible (ha : (R g.r).Valid A) (h : (R g.r).Valid H) (hu : u ∈ T.H 
 end Split
 
 include s in
-public theorem spectator [FreeUl U] [T.BasicLaws] [C.Ranked] [WallFreezeTheory]
+public theorem spectator [FreeUl U] [T.BasicLaws] [C.Ranked]
     (ht : t ⊆ g.env) (d : Disjoint g.r t) :
     ∃ S₀ m n, Spectator (T := T) g.r t (Y.map (UP.diag U C)) S₀ m n := by
   obtain ⟨a⟩ := s.seat g.minScope

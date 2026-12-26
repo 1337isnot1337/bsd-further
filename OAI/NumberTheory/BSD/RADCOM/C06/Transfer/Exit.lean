@@ -3,9 +3,9 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Blocks
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Thin
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
@@ -56,7 +56,7 @@ theorem thin_add {A} (h : (D b.r).Valid A) (i) : (D b.s).Valid (thin b.l i + A) 
   ((thin_valid _ _).mono b.left).add (h.mono b.right)
 
 theorem frozen_full
-    [JetLaw] {q : ℕ → PacketRF W P E} {K : ℝ} {i} (hf : (q i).Full b.s (scale b.l i) K)
+    {q : ℕ → PacketRF W P E} {K : ℝ} {i} (hf : (q i).Full b.s (scale b.l i) K)
     : (frozen b q i).Full b.r 1 K := by
   have e : b.s \ b.r = b.l := by
     ext i
@@ -79,7 +79,6 @@ theorem lift (W : Coh) [W.Coords] (P : GoodSet) [W.RRegular P] (U : Ultrafilter 
   arr h := UP.map_arr _ h
 
 variable
-  [PacketRF.Shortening]
   {b : Blocks} {q : ℕ → PacketRF W P E} {m : ℕ → MarkMap T (W.R P)}
   {n : MarkMap T (ultrapower U (W.R P))}
 
@@ -118,7 +117,7 @@ theorem remove {s t : Finset ℕ} (st : s ⊆ t) (hf : q.Full t 1 K) (hm : q.Mar
   rw [HMat.restr_diagId, HMat.detP_one, mul_one] at h
   exact ⟨_, _, h, hm.pad st v⟩
 
-theorem inflate [JetLaw] [W.Scaled] [T.Laws] {b : Blocks} (hf : q.Full b.s 1 K) (hh : b.Hybrid q m) (i : ℕ)
+theorem inflate [W.Scaled] [T.Laws] {b : Blocks} (hf : q.Full b.s 1 K) (hh : b.Hybrid q m) (i : ℕ)
     : ∃ (q' : PacketRF W P E) (m' : MarkMap T (W.R P)),
       q'.Full b.s (scale b.l i) K ∧ b.Hybrid q' m' := by
   obtain ⟨Y, hy⟩ := W.N.exists_rk_eq (scale_pos b.l i).le
@@ -140,7 +139,7 @@ theorem detects_rat
   h.map_cut_le hA hv h.toCore hA' hv fun d hr hd => e d ⟨hr, hd⟩
 
 /-- Apply the second diagonal transfer using the same facility as the optimizer. -/
-theorem exit [WallFreezeTheory] [JetLaw] [PacketRF.Shortening]
+theorem exit
     {T : Tower} [T.Laws] {W : Coh} [W.Coords] [W.Scaled]
     {P : GoodSet} [W.RRegular P] {E : Curve} {C : Controls E}
     {K : ℝ} {b : Blocks} {s : Finset ℕ} {q₀ : PacketRF W P E} {m₀ : MarkMap T (W.R P)}

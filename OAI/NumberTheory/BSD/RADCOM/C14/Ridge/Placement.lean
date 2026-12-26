@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Thicken
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ridge.Gust
@@ -14,7 +15,7 @@ variable {W : Coh}
 
 private def twist (A B : W.C.Ob) : W.C.Back.Arr := A.back.swap B.back
 
-private theorem twist_on [BackAPI] (A B : W.C.Ob) :
+private theorem twist_on (A B : W.C.Ob) :
     twist A B :ₒ (A*B).back ⟶ (B*A).back := by unfold twist; wt
 
 variable {R : Type*} [W.Here] {D : Drum W} {A : W.C.Ob}
@@ -24,9 +25,7 @@ def widen (L : Lodge W R) (P : Placement W R) (D : Drum W) (A : W.C.Ob) :
     Placement W R :=
   { P with V := Gust.gust D (L.U.back.swap A.back) (rect P.V (W.H A).full) }
 
-variable [BackAPI]
-
-omit [W.Here] [BackAPI] in
+omit [W.Here] in
 private theorem twist_iso (A B : W.C.Ob) : (twist A B).Iso := by unfold twist; wt
 
 private theorem twist_map {S U : W.C.Ob} {X Y H : W.G.Back.Cut}
@@ -108,8 +107,6 @@ private theorem widen_cost (a : W.Register A) (B w)
     (by rw [← mul_assoc]; exact hV.mul y.toRegular)).trans
   rw [← mul_assoc, rect_apply, hV.cost_mul y.toRegular, y.cost, mul_zero, zero_add, Ob.len_full, W.rk_H]
 
-variable [DrumAPI]
-
 omit [Fintype R] in
 private theorem widen_splits (h : D.Good) (a : W.Register A) (b : W.Register L.U)
     {B} (sp : (D.extend L.U).Splits B P.V) :
@@ -118,7 +115,7 @@ private theorem widen_splits (h : D.Good) (a : W.Register A) (b : W.Register L.U
   rw [extend_extend] at sp' ⊢
   exact Gust.splits (twist_on ..) h (a.mul b).bundle sp'
 
-omit [BackAPI] [DrumAPI] [Fintype R] in
+omit [Fintype R] in
 private theorem scaleBound (a : W.Register A) {B w} {x t : ℝ}
     (le : x ≤ W.r (D.S B w * L.U) * t) :
     x * W.r A ≤ W.r ((D.extend A).S B w * L.U) * t := by
@@ -126,7 +123,6 @@ private theorem scaleBound (a : W.Register A) {B w} {x t : ℝ}
   rw [S_extend, W.r_mul, W.r_mul, W.r_mul]
   ring
 
-omit [BackAPI] [DrumAPI] in
 private theorem gap (J : Finset ℝ) (k : ℝ → ℝ) (pos : ∀ t, t < k t) :
     ∃ g : ℝ, 0 < g ∧ ∀ t ∈ J, t + g ≤ k t := by
   rcases J.eq_empty_or_nonempty with e|h

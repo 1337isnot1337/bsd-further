@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Opposite
 
 /-!
-# Mirror service
+# The strict mirror exists
 -/
 
 public section
@@ -14,9 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Builder
 
 open Sheet Opposite
 
-theorem mirrorExists : MirrorExists := by
-  constructor
-  intro C
+theorem exists_mirror (C : Sheet) : ∃ m : C.Mirror, m.Laws := by
   obtain ⟨D, F, h, hz⟩ := Opposite.exists_simulation C
   let clip (X : C.Ob) (U : C.Cut) : L X := ⟨U ⊓ X.full, Set.mem_Iic.mpr inf_le_right⟩
   exact ⟨

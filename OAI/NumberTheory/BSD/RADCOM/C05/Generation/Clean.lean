@@ -45,8 +45,6 @@ theorem kills (u : (wd k s).IsFace F) :
   fun _ h => ⟨fun a => x.mem u a (u.step h) h,
     fun q v _ a => x.alt u a (u.step h) h q v⟩
 
-variable [WallFreezeTheory]
-
 theorem universal (u : (wd k s).IsFace F) :
     (X.wall ∅).Universal (wd k s) F (X.wall F) (X.res ∅ F) := by
   induction F using Finset.induction_on with

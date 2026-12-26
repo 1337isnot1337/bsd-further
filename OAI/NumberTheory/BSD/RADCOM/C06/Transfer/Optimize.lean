@@ -4,11 +4,11 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Shortening
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.ShorteningProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
@@ -34,7 +34,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06.Transfer
 open Sheet Filter
 
 theorem State.Windows.cash_nonneg
-    [PacketRF.Pricing]
     {W : Coh} [W.Coords]
     {P : GoodSet} [W.RRegular P]
     {E : Curve} {d : State W P E} {c : ℝ} (h : d.Windows c)
@@ -84,7 +83,7 @@ theorem closed {C : Controls E} (H : Facility W P C) :
   exact le_of_forall_gt_imp_ge_of_dense fun t ht => res.price hr (bound hr ht)
 
 theorem convex
-    [JetLaw] [T.Laws] [W.Scaled]
+    [T.Laws] [W.Scaled]
     : Convex ℝ (pool P E T b M) := by
   rintro x ⟨q, m, hq, hm, hx⟩ y ⟨r, n, hr, hn, hy⟩ a d ha hd he
   obtain ⟨A, rfl⟩ := W.N.exists_rk_eq ha
@@ -102,7 +101,7 @@ theorem convex
   exact add_le_add (mul_le_mul_of_nonneg_left (hx p hp) ha) (mul_le_mul_of_nonneg_left (hy p hp) hd)
 
 theorem dominates
-    [C05.Coupling] [WallFreezeTheory] [JetLaw] [PacketRF.Pricing]
+    [C05.Coupling]
     [T.Laws] [T.CouplingInput] [W.Scaled] {D₀ : ℕ → ℕ}
     {C : Controls E} (H : Facility W P C)
     (hp : ∀ d : State W P E, d.Valid 1 →
@@ -122,8 +121,8 @@ theorem dominates
 end Optimize
 
 /-- Use one facility for seeding, promotion, optimization and return. -/
-theorem by_rounds [Builder.Whiskering.Available] [WallTheory]
-    [C05.Coupling] [MachineTheory] [JetLaw] [PacketRF.Pricing] [PacketRF.Shortening] : Service where
+theorem by_rounds [Builder.Whiskering.Available]
+    [C05.Coupling] [MachineTheory] : Service where
   lift := by
     intro T _ _ W _ _ _ _ _ _ P _ E K D q good sep init _ _ hc
     obtain ⟨b, -, sub⟩ := Blocks.covering hc

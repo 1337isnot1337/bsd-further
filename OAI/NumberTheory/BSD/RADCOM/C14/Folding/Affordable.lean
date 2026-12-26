@@ -11,12 +11,11 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Folding
 
 open Sheet Cut Arr Ob OAI.NumberTheory.HeckeWeil.AR Filter Topology
 variable {W : Coh} {A B : W.C.Ob} {X Y : W.G.Back.Cut}
-  {t u : ℝ} [BackAPI]
+  {t u : ℝ}
 
 theorem cost_bound (x : W.Affordable A t X) : W.cost A X ≤ t * len X := by
   simpa only [cost_bot, Cut.len_bot, sub_zero] using x.diff x.bundle.regular_bot bot_le
 
-omit [BackAPI] in
 theorem affordable_free (x : W.Free A X) : W.Affordable A 0 X :=
   ⟨x.toRegular, fun y _ => by rw [x.cost, zero_mul, sub_nonpos]; exact y.cost_nonneg x.neutral⟩
 

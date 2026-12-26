@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Cheap
@@ -8,7 +9,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Cheap
 open Sheet NFlag Arr
 open scoped BigOperators
 
-variable {W : Coh} [W.Metric] [W.TensorCompat] [W.Strict] [BackAPI] [Coh.BackLocal]
+variable {W : Coh} [W.Metric] [W.TensorCompat] [W.Strict]
 variable {R : Type} [Fintype R] {Z : Sector W R} {v : W.Place} {T err : ℝ}
   {E A B : W.C.Ob} {X f f' j : W.G.Back.NFlag}
   {s : R → W.G.Back.Arr}

@@ -201,7 +201,7 @@ lemma eta_src : W.η.ob (M.obj m.block m.src) = m.srcX := by
 lemma eta_dst : W.η.ob (M.obj m.block m.dst) = m.dstX := by
   rw [m.obj_dst]; exact W.η.ob_mulT ..
 
-variable [BackAPI] [M.Action]
+variable [M.Action]
 
 private lemma relay {s} (h : M.Reaches m.block m.mid m.dst s)
     {f} (hf : f ∈ s) :

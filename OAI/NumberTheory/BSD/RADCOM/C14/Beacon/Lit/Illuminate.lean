@@ -47,7 +47,7 @@ structure Lens.Illuminates (L : Lens W G d) (J w : ℝ) (p : Polar W G D σ) : P
       F.host = W.H (A * L.L) ∧ F.mean ≤ eta q J d b w ∧ L.Envelops J w A S (fun g => p.P A (x g)) F
 
 namespace Lens.Illuminates
-variable [BackAPI] {L : Lens W G d} {J w : ℝ} {p : Polar W G D σ}
+variable {L : Lens W G d} {J w : ℝ} {p : Polar W G D σ}
 variable (h : L.Illuminates J w p) (hp : p.P.Valid) (hJ : 1 ≤ J) (hw : 1 ≤ w)
 include h hp hJ hw
 

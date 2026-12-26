@@ -169,7 +169,7 @@ theorem clock_off {b} (hb : ¬ b ≤ L.B) : k.engine.clock L D b = (k.ghost L D)
 theorem full : (k.rig L D).gen.full (L.anchor D) = (k.ghost L D).full :=
   congrArg (fun x => (W.η.ob x).full) h.rig_obj
 
-variable [Coh.HJetAPI] [LoomTheory]
+variable [LoomTheory]
 
 theorem flag (f) : k.view L D (flagExpr L.B D f) = k.engine.flag L D f := by
   cases f with

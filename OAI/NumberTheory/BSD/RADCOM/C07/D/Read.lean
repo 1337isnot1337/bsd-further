@@ -87,9 +87,6 @@ private structure Standard (r : Rig T W P) (j : ℕ) (c : Cell W.G) : Prop where
     count c b M =
       len (r.proj j (diagId (r.y j)) b 0 M) / (r.rf j (diagId (r.y j))).ρ
 
-section
-variable [WallDetTheory]
-
 private lemma standard (ha : A.DP (r.y j)) (B u) :
     Standard r j (r.cell j A B u) where
   decoded := hb.decoded ha ..
@@ -110,8 +107,6 @@ private lemma film_exists (j) :
     (fun B => ⟨_, standard hb (DP.diagId (r.y j)) B 0, rfl⟩)
     (fun _ h => h.decoded)
     (fun _ _ h k _ b b' _ hm => (h.eq b hm).trans (k.eq b' hm).symm)
-
-end
 
 /-! ## Masks -/
 
@@ -147,7 +142,7 @@ private lemma masks {f : Film}
     hb.proj_wall ha (axis_step hk hx hx' 0) (axis_dp ha hk hx hx' 0) B u
       (hm.preimage i.measurable_label)
 
-public theorem readout [WallDetTheory] : ∃ f, r.Reads f := by
+public theorem readout : ∃ f, r.Reads f := by
   choose f hf using film_exists hb
   exact ⟨f, {
     agrees := fun ha B u => hf _ (standard hb ha B u)

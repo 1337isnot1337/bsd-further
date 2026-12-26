@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Clash
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Expand
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Match
 
 /-!

@@ -70,7 +70,7 @@ private lemma adm_word (E : Curve) (z : Post a) (l) :
     rw [charge_cons,add_smul]
     exact (d.adm_ell E z.color_z α (F.tick_pos d).le).mul ih
 
-variable [W.Zonal] [BackAPI] [M.Transfer]
+variable [W.Zonal] [M.Transfer]
 
 namespace Found
 variable {v : W.Place} {R : ℝ} {c : ℚ} {f k x y : Post a}
@@ -100,7 +100,7 @@ private lemma disjoint_word (no : ¬ ∃ α, b.Located d α) (l)
       (ih (bond.step hp (e := d.deg * F.tick d) (by positivity) (by linarith) g)
         hq (by linarith))
 
-omit [W.Zonal] [BackAPI] [M.Transfer] [M.Action] [M.Alignment] in
+omit [W.Zonal] [M.Transfer] [M.Action] [M.Alignment] in
 lemma fits_tick (hp : k.OK P w) (hw : 1 < w) : k.fr.Fits P k.sq := by
   simpa using hp.fits hw
 
@@ -121,7 +121,7 @@ end Found
 namespace Session
 variable {n : ℕ} {s : Session M} {U : W.G.Back.Cut}
 
-lemma Catch.period [BackLocal]
+lemma Catch.period
     (c : s.Catch d n z P U) (hq : s.q ∈ F.S) (hn : 0 < n)
     (hp : z.OK P w) (wide : s.q.val * (n:ℚ) ≤ w)
     (hw : block n F.L s.q < w) :

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Zonal
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Dual
 
 /-! # Back-of-sheet sector projector -/
 
@@ -22,8 +23,6 @@ def bpjt (S : Zone r) (A : W.C.Back.Ob) : W.C.Back.Arr :=
 theorem bpjt_back (S : Zone r) (A) :
     W.bpjt S A.back = (W.project S A).back := by
   rw [bpjt, Ob.front_back]
-
-variable [BackAPI]
 
 @[simp] theorem src_bpjt (S : Zone r) (A) : (W.bpjt S A).src = A := by simp [bpjt]
 

@@ -37,7 +37,7 @@ def slice (B : Box) (w a u : ℝ) : W.G.Back.Arr :=
 def ink (B : Box) (w : ℝ) : W.G.Back.Cut := (D.ev B w).im
 
 namespace Good
-variable [W.Here] [BackAPI] {D} (h : D.Good)
+variable [W.Here] {D} (h : D.Good)
 include h
 
 theorem pair_trim {p q} (hp : p ∈ D.primes) (hq : q ∈ D.primes) (ne : p ≠ q)
@@ -157,7 +157,7 @@ theorem read_ev (B w a u) :
   have hu : u ≤ a+u := le_add_of_nonneg_left ha
   wt
 
-theorem mono_read_ev [DrumAPI] {B : Box} (hm : B.mass ≤ u)
+theorem mono_read_ev {B : Box} (hm : B.mass ≤ u)
     (ha : 0 ≤ a) (hw : a+u ≤ w) :
     (D.tape.read w a u ⊚ D.ev B w).Mono := by
   rw [h.read_ev]
@@ -176,11 +176,11 @@ theorem tree_ink (B) : D.tape.Tree (D.ink B) := by
   · intro u w hu hw
     rwₒ [ink, ← Arr.im_comp, h.suf_ev, (h.iso_del h.p_mem B hw).epi.im_comp, ink]
 
-theorem ink_full [DrumAPI] {B : Box} (hw : w ≤ B.mass) :
+theorem ink_full {B : Box} (hw : w ≤ B.mass) :
     D.ink B w = D.tape.full w := by
   rw [ink, (h.epi_ev hw).im, h.tgt_ev, tape_full]
 
-theorem len_ink [DrumAPI] {B : Box} (hw : B.mass ≤ w) :
+theorem len_ink {B : Box} (hw : B.mass ≤ w) :
     len (D.ink B w) = D.ρ * B.mass := by
   rw [ink, len_im, (h.mono_ev hw).len_eq, h.src_ev, W.rk_H, h.rank_S]
 
@@ -227,7 +227,7 @@ theorem map_padded (v : W.Place) (d) (hu : 0 ≤ u) (hw : u ≤ w)
 
 end Good
 
-variable {D} [W.Here] [BackAPI] {B : Box} {U : Strip W}
+variable {D} [W.Here] {B : Box} {U : Strip W}
 
 theorem Stable.slice (x : D.Stable B U) (h : D.Good)
     {a u w} (ha : 0 ≤ a) (hw : a+u ≤ w) :

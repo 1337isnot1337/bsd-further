@@ -12,7 +12,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable
   {M : Type 1} [RankLat M]
   {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
@@ -46,9 +46,6 @@ theorem tag_single {j} (eq : c.s = {j}) (r) : b.tag c r = dil (c.w j) (b.singleT
 theorem tag_add (dj : Disjoint c.s d.s) (r) : b.tag (c + d) r = cadd (b.tag c r) (b.tag d r) :=
   (b.tag_local r).meld_add dj
 
-section
-omit [BackAPI]
-
 theorem cap_nonneg (c : Load) : 0 ≤ cap p c :=
   Finset.sum_nonneg fun _ _ => mul_nonneg (c.nonneg _) (sq_nonneg _)
 
@@ -61,8 +58,6 @@ theorem cap_mono (h : d.Sub c) : cap p d ≤ cap p c := by
   obtain ⟨e, dj, rfl⟩ := h.split
   rw [cap_add dj]
   exact le_add_of_nonneg_right (cap_nonneg _)
-
-end
 
 theorem tag_cap (c r) : InCap (- cap p c) (cap p c) (b.tag c r) := by
   induction c using Load.meld_ind with

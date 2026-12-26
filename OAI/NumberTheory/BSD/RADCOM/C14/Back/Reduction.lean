@@ -22,12 +22,10 @@ variable {A B : W.C.Ob} {f g : W.C.Back.Arr}
 @[simp] theorem bredArr_back (f) : v.bredArr h f.back = (v.redArr h f).back := by
   rw [bredArr, Arr.front_back]
 
-theorem bar_le [BackAPI] (A X) : v.bar h A X ≤ (v.bred h A).full :=
+theorem bar_le (A X) : v.bar h A X ≤ (v.bred h A).full :=
   perp_le ..
 
 attribute [wt] bar_le
-
-variable [BackAPI]
 
 theorem bred_eq (A) : v.bred h A = (v.tape h).back * A.back :=
   Ob.back_mul ..

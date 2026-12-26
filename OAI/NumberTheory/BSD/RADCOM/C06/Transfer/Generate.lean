@@ -85,7 +85,6 @@ private def edge (i : M.S.Edge y y) {A} {p : Wall ℤ}
 
 end
 
-variable [WallDetTheory]
 variable [C.Ab] [C.Length] [C.Ranked]
 
 private theorem lane_propagation (hd : d.Valid 1) (ids : IdEdges M.coeff)

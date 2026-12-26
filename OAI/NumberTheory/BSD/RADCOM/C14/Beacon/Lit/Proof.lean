@@ -8,15 +8,13 @@ import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Ten
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Beacon
 open Coh Sheet
 
-variable [BackAPI]
-
 private lemma lens_stacks {W : Coh} [W.Zonal] {σ : Type} {Z : σ → Zone none}
     {G : Type} [AddCommGroup G] {D d : ℕ} {c : σ → Chart G D}
     {J w : ℝ} {l : Fin d → Lamp W G} (hl : ∀ i, Shines J Z c w (l i)) :
     (lens l).Stacks D w where
   grid e hn t := Sector.even_ten (fun i => (hl i).grid e hn (t i))
 
-public theorem lit [Affordable.API] [BackLocal] {W : Coh} [W.Zonal]
+public theorem lit [Affordable.API] {W : Coh} [W.Zonal]
     {G : Type} [AddCommGroup G] [Fintype G] {D : ℕ} [NeZero D]
     {σ : Type} [Fintype σ] [Nonempty σ] {J : ℝ} (hJ : 1 ≤ J) (Z : σ → Zone none)
     (orth : Pairwise (Function.onFun Disjoint Z)) (sup : Finset.univ.sup Z = ⊤)

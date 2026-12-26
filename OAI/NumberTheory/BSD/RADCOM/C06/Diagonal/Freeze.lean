@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Cheap
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Thin
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 
@@ -120,7 +121,7 @@ private theorem profile (hj : j ∈ g.l \ s) (ha : (g.dom p).Valid A) :
   rw [HMat.add_pull, HMat.smul_pull, ← QMat.sq_mul, g.delta_J hm, ← add_assoc, e,
     erase, ← mul_assoc]
 
-variable [C.Ranked] [C.Coker] [WallFreezeTheory]
+variable [C.Ranked] [C.Coker]
 
 private theorem insertOne (hb : (R p).Valid b) (hs : s ⊆ g.l) (hj : j ∈ g.l \ s) :
     ∃ D' q', Frozen g p i (insert j s) b c W D' q' := by
@@ -198,14 +199,14 @@ structure Batch (g : Chart) (p : Finset ℕ) (W : ℕ → WallRep C ℤ) where
 namespace Batch
 variable {W : ℕ → WallRep C ℤ}
 
-theorem build [C.Ranked] [C.Coker] [WallFreezeTheory] (hp : g.Scope p)
+theorem build [C.Ranked] [C.Coker] (hp : g.Scope p)
     {b : HMat ℕ} (hb : (R p).Valid b)
     {c : ℝ} (std : ∀ i, Shifted (W i) (g.l ∪ p) (scale g.l i * c) b) :
     Nonempty (Batch g p W) := by
   choose D q fz using fun i => Frozen.exists_frozen hp hb (std i) (Finset.Subset.refl g.l)
   exact ⟨⟨hp, b, hb, c, std, D, q, fz⟩⟩
 
-theorem build_std [C.Ranked] [C.Coker] [WallFreezeTheory] (hp : g.Scope p)
+theorem build_std [C.Ranked] [C.Coker] (hp : g.Scope p)
     (std : ∀ i, (W i).IsRat (g.l ∪ p) (scale g.l i)) :
     Nonempty (Batch g p W) := by
   refine build hp (valid_zero ..) (c := 1) fun i =>
@@ -226,7 +227,7 @@ theorem strip_rank (i) (ha : (R p).Valid A) :
     (thin_valid g.l i).on.detP_restr_add_union ((B.valid.add ha).on) B.scope.disj,
     mul_comm (scale ..), ← mul_assoc, mul_assoc B.c, scale_mul_detP_thin, mul_one]
 
-theorem mono [C.Ranked] [WallRayTheory] (a : Leg g) {t : ℚ} (ht : 0 ≤ t)
+theorem mono [C.Ranked] (a : Leg g) {t : ℚ} (ht : 0 ≤ t)
     (i) (ha : (g.dom p).Valid A) :
     ((B.D i).d (a.wall t i) A).Mono := by
   have step := a.step B.scope ht i

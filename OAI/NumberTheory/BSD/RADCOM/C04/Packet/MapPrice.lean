@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.MapTransport
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PPCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
@@ -41,8 +41,6 @@ lemma Typed.map_gridCut (t : q.Typed s) {r : GridTest E} (hr : r.Valid s) :
   refine (t.transport_gridCut hr ?_ (fun _ _ _ _ => rfl)).symm
   rw [gx,gx,map_gS]
   exact lat_cut ..
-
-variable [JetLaw]
 
 lemma Typed.map_dbCut (t : q.Typed s) {r : DBTest E} (hr : r.Valid s) :
     (q.map F).dbCut r = F.g.cut (q.dbCut r) := by

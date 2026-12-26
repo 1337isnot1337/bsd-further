@@ -2,7 +2,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
 import OAI.NumberTheory.BSD.RADCOM.Cat.Image
 
-/-! Consequences of core mirror laws. Used in both proof and applications of BackAPI. -/
+/-! Consequences of core mirror laws. Used to build the dual sheet and in its API. -/
 
 public section
 noncomputable section

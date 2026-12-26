@@ -15,7 +15,7 @@ open Finset (univ)
 
 variable {T : Tower} [T.Laws] [T.CoreBridge] {W : Coh} [W.Coords]
   {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
-  [BackAPI] [Mix.PacketAPI]
+  [Mix.PacketAPI]
   (p : Param) {k : Fin p.d → Post a}
 
 def tag (k : Fin p.d → Post a) (i : Fin p.d) : ℝ := spike k i
@@ -36,7 +36,7 @@ theorem backdrop_pure [Mix.MarkerAPI] (hk : Spread k) {w : ℚ} (hw : 0 < w) :
     · subst i; rfl
     · rfl
 
-omit [BackAPI] [PacketAPI] in
+omit [PacketAPI] in
 theorem AposQ : 0 < (p.A0 : ℚ) := Nat.cast_pos.mpr p.A0_pos
 
 theorem actual_sectors (hk : Spread k) (t) :
@@ -53,7 +53,7 @@ theorem actual_sectors (hk : Spread k) (t) :
     · subst i; rfl
     · rfl
 
-omit [T.Laws] [M.Transfer] [BackAPI] [PacketAPI] in
+omit [T.Laws] [M.Transfer] [PacketAPI] in
 theorem actual_good (hk : Spread k) (t) : (actual M p k t).Good where
   le _ _ := by dsimp only [actual, backdrop]; exact fmeet_le_self ..
   reg := by
@@ -77,7 +77,7 @@ structure Transport {V : Coh} [V.Here] {p : Param} {Λ : Type}
   spec : V.SpecIso V.place J.E (H.E * B) f
   rect g x : f.back.map (H.rect g x * (V.H B).full) = J.rect g x
 
-omit [BackAPI] [Mix.PacketAPI] in
+omit [Mix.PacketAPI] in
 private theorem move_meet {C : Sheet} [C.Tensor] [C.Rectangle] [C.PureRects]
     {ι : Type} [Fintype ι] {X B Y : C.Ob} {f : C.Arr} {U V : ι → C.Cut}
     (onf : f :ₒ (X * B) ⟶ Y) (iso : f.Iso)

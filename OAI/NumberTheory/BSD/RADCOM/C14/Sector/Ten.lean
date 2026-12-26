@@ -43,7 +43,7 @@ lemma register [W.Metric] [W.TensorCompat] (a : ∀ i ∈ s, W.Register (A i)) :
     W.Register (s.ten A) :=
   Finset.ten_induction W.Register (fun _ _ => Register.mul) W.register_one a
 
-variable [BackAPI] [W.Strict]
+variable [W.Strict]
 
 lemma obj (s : Finset ι) (A : ι → W.C.Ob) :
     W.H (s.ten A) = s.ten fun i => W.H (A i) :=
@@ -66,10 +66,10 @@ def ten (Z : ∀ i, Sector W (α i)) : Sector W (∀ i, α i) where
   E := univ.ten fun i => (Z i).E
   part j := univ.ten fun i => (Z i).part (j i)
 
-variable [BackAPI] [W.Strict] [W.Metric] [W.TensorCompat]
+variable [W.Strict] [W.Metric] [W.TensorCompat]
 variable {Z : ∀ i, Sector W (α i)} [∀ i, Fintype (α i)]
 
-omit [Fintype ι] [BackAPI] [W.Strict] in
+omit [Fintype ι] [W.Strict] in
 private lemma reg_list (z : ∀ i, (Z i).Even) (l : List ι) :
     W.Register (l.ten fun i => (Z i).E) := by
   induction l with
@@ -136,7 +136,7 @@ lemma even_ten (z : ∀ i, (Z i).Even) : (ten Z).Even := by
     simp only [size, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, rk_H]
     rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
 
-variable [BackLocal] {v : W.Place}
+variable {v : W.Place}
 
 omit [W.Metric] [W.TensorCompat] in
 lemma Good.here_of_span {κ : Type*} [Fintype κ] {S : Sector W κ} (s : S.Good)

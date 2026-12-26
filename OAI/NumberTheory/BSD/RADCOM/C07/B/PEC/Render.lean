@@ -52,7 +52,6 @@ variable {m : Pairing (h.curve T.E).dyadic} {p : Nat.Primes} {d w : ℝ}
   {B U J : Box} {A A' C C' D : HMat ℕ}
 variable {i : ℕ} {a t : T.A} {q : ℚ}
 variable [JointTheory] [LoomTheory]
-  [Coh.HJetAPI] [Coh.HWallsAPI]
 variable (h₀ : Setup v y z c K m)
 include h₀
 
@@ -91,7 +90,7 @@ private theorem left_le (ha : A.DP y) (hi : i ∈ y) (g b) :
 
 private theorem right_le (hc : C.DP z) (hi : i ∈ z) (g b) :
     W.hdy T.E h C i g b ≤ (W.η.ob ((Z).obj C)).full :=
-  W.hjet_le T.E hc hi (h₀.room.color hi) _ b
+  W.hjet_le T.E hc hi _ b
 
 private theorem left_dom (ha : A.DP y) (hi : i ∈ y) (g b) :
     (W.place p).Dom ((V).obj A) (v.yKer B w i g b A) :=

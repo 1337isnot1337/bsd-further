@@ -79,8 +79,6 @@ theorem Good.mean_mono (f : Ladder D.full F) (g : Ladder D.full G) (l : F ≤ G)
     : D.mean F ≤ D.mean G :=
   f.pay_mono g D.frac fun _ => h.frac_mono (l _)
 
-variable [BackAPI]
-
 theorem Good.frac_full : D.frac D.full = 1 := by
   rw [frac, h.len_full, mass_sample, mul_one, div_self h.pos.ne']
 
@@ -93,9 +91,7 @@ theorem Good.mean_bump (f : Ladder D.full F) (a) : D.mean (bump F a) = D.mean F 
 theorem Good.floor_le_mean (f : Ladder D.full F) (ha : F a = D.full) : a ≤ D.mean F :=
   (h.mean_rung a).symm.trans_le (h.mean_mono (ladder_rung ..) f (f.rung_le ha))
 
-variable [DrumAPI]
-
-variable [BackLocal] {B : Box} {V : Strip W} {J : ℝ → Strip W}
+variable {B : Box} {V : Strip W} {J : ℝ → Strip W}
 
 theorem Graded.nuLo (g : D.Graded B V J) (nn : J 0 = V) (w)
     : B.nuLo * pay (fun s => len (J s w)) ≤ D.payRate B J := by

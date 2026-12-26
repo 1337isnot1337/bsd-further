@@ -38,7 +38,7 @@ def hn (W : Coh) [W.Metric] (A : W.C.Ob) : W.G.Back.NFlag :=
     (hn W A).host = W.H A := rfl
 
 variable {W : Coh} [W.Metric] {A : W.C.Ob} {X : W.G.Back.Cut}
-  {a b t : ℝ} [BackAPI]
+  {a b t : ℝ}
 
 theorem affordable_core (ha : W.Bundle A) (t : ℝ) :
     W.Affordable A t (core W A t) := by

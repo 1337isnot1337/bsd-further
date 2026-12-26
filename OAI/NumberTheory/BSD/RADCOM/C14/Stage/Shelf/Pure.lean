@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Shelf
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Ten
 public import OAI.NumberTheory.BSD.RADCOM.C14.Sector.Jet
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
 
 noncomputable section
 @[expose] public section
@@ -28,7 +28,7 @@ def pure (W : Coh) [W.Coords] (p : Param) (E : Curve) (t : Fin p.d → ℝ) (w :
   rect g x := univ.ten fun i =>
     (W.η.ob (W.unary (t i) w)).perp (W.jet E (t i) w (g i) (x i))
 
-variable (W p E) (t : Fin p.d → ℝ) [BackAPI] {w : ℝ}
+variable (W p E) (t : Fin p.d → ℝ) {w : ℝ}
 
 theorem pure_good (hw : 0 < w) : (pure W p E t w).Good where
   reg := Coh.HostTen.register (fun _ _ => unaryRegister _ _ hw)
@@ -37,9 +37,7 @@ theorem pure_good (hw : 0 < w) : (pure W p E t w).Good where
     rw [Coh.HostTen.obj]
     exact Cut.ten_le_full fun _ _ => Ob.perp_le ..
 
-variable [JetLaw]
-
-theorem pure_sectors [Coh.BackLocal] {pr : Nat.Primes} (hp : E.Good pr) :
+theorem pure_sectors {pr : Nat.Primes} (hp : E.Good pr) :
     (sectors p E (pure W p E t (A p))).Even ∧
     (sectors p E (pure W p E t (A p))).Here (W.place pr) := by
   let P : E.grid p.D → E.Point KB := Subtype.val
@@ -83,8 +81,7 @@ theorem pure_lit [Coh.Affordable.API] {L : Lodge W (Labels E p)} {v : W.Place}
 
 variable (W p E)
 
-omit [JetLaw] in
-theorem pure_shift [Coh.JetShortenAPI] (rw' : RatReal w) (hw : 0 < w)
+theorem pure_shift (rw' : RatReal w) (hw : 0 < w)
     (g : Sites p E.dyadic) :
     let H := pure W p E t w
     ∃ f : W.G.Back.Arr, (f :ₒ W.H H.E ⟶ W.H H.E) ∧ f.Iso ∧

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Stairs
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Zone
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Folding
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR Set C14.Beacon
 
 
-theorem Recipe.term_eq {W : Coh} [W.Metric] [W.Strict] [BackAPI] [BackLocal]
+theorem Recipe.term_eq {W : Coh} [W.Metric] [W.Strict]
     {ι : Type} [Fintype ι] {v : W.Place} {b h s : ℝ} {A L : W.C.Ob} {D x}
     (r : Recipe v b h A L D x) (i : ι) (hs : s ∈ Icc b (b+h)) :
     term v b h A L D x i s =
@@ -72,16 +73,12 @@ theorem mono {c k} (lo : c ≤ b) (hi : b+h ≤ c+k) : Window Z c k A x :=
 
 theorem nonneg : 0 ≤ h := w.pos.le
 
-variable [BackAPI]
-
 theorem recipe : Recipe v b h A 1 (pieces Z W h) x :=
   ⟨w.toFamily, ⟨W.extended _, W.place_weight _⟩, w.pos,
     W.register_one, W.direct_zoneCut ((v).local_bred w.nonneg 1) w.orth w.sup, w.cap⟩
 
 theorem weight (i) : W.bmass (pieces Z W h i) / h = weights Z i := by
   rw [pieces, weights, W.bmass_zoneCut_tape _ w.nonneg, mul_div_cancel_right₀ _ w.pos.ne']
-
-variable [BackLocal]
 
 theorem target : Target v h A (keep Z b h A x) := by
   simpa only [mul_one, keep] using w.recipe.target
@@ -202,7 +199,7 @@ end Window
 def fold (W : Coh) [W.Zonal] (Z : σ → Zone none) : Fold W σ :=
   ⟨fun A x => Classical.epsilon fun F => ∀ b h, Window Z b h A x → out Z b h A x = F⟩
 
-theorem Window.fold_eq [BackAPI] [BackLocal] (w : Window Z b h A x) :
+theorem Window.fold_eq (w : Window Z b h A x) :
     fold W Z A x = out Z b h A x := by
   have e : ∃ F, ∀ b h, Window Z b h A x → out Z b h A x = F :=
     ⟨_, fun _ _ q => q.out_eq w⟩
@@ -232,8 +229,6 @@ theorem windows {B y} (u : Family W A x) (t : Family W B y) (d : ℝ) :
   · linarith only [le_max_left (l+h) (m+k-d)]
   · linarith only [min_le_right l (m-d)]
   · linarith only [le_max_right (l+h) (m+k-d)]
-
-variable [BackAPI] [BackLocal]
 
 theorem host (u : Family W A x) : (fold W Z A x).host = W.H A := by
   obtain ⟨_,_,w⟩ := z.window u

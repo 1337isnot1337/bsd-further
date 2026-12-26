@@ -13,7 +13,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable {M : Type 1} [RankLat M] {p : Param} {L : Lodge W R}
   {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
   (b : Board M p L v t ρ err)
@@ -76,17 +76,14 @@ def dropTemp (p : Param) := 1 / p.P^3000
 def bodyTemp (p : Param) := temp p - dropTemp p
 def bodyRate (p : Param) := 1/2 + 4 * dropTemp p
 
-omit [BackAPI] in
 theorem dropTemp_pos (p : Param) : 0 < dropTemp p := one_div_pos.mpr (pow_pos p.P_pos _)
 
-omit [BackAPI] in
 /-- `dropTemp = 1 / P ^ 3000` absorbs any power `P ^ k` with `k ≤ 3000`. -/
 theorem dropTemp_mul_P_pow_le (p : Param) {k : ℕ} (hk : k ≤ 3000) :
     dropTemp p * p.P ^ k ≤ 1 := by
   rw [dropTemp, one_div_mul_eq_div, div_le_iff₀ (pow_pos p.P_pos _), one_mul]
   exact pow_le_pow_right₀ p.one_lt_P.le hk
 
-omit [BackAPI] in
 /-- `bodyTemp = 1 - 3 dropTemp ≥ 1 / 4`, using `4 dropTemp = 4 / P ^ 3000 ≤ 1`. -/
 theorem bodyTemp_pos (p : Param) : 0 < bodyTemp p := by
   have h : 4 * dropTemp p ≤ 1 := by
@@ -97,7 +94,6 @@ theorem bodyTemp_pos (p : Param) : 0 < bodyTemp p := by
   change 0 < 1 - 2 * dropTemp p - dropTemp p
   linarith
 
-omit [BackAPI] in
 theorem bodyTemp_le_one (p : Param) : bodyTemp p ≤ 1 := by
   have := dropTemp_pos p
   unfold bodyTemp temp
@@ -114,7 +110,6 @@ structure SiteTests (j : ℕ) (w : ℝ) : Prop where
 def Small (η : ℝ) : Prop :=
   ∀ j w, 0 ≤ w → w ≤ η → b.SiteTests j w
 
-omit [BackAPI] in
 private theorem body_margin (p : Param) : (tol p + 1)^2 < 2 * (bodyTemp p * bodyRate p) := by
   -- Each of `tol ^ 2 = 1 / P ^ 24000`, `2 tol = 2 / P ^ 12000` and
   -- `24 dropTemp ^ 2 = 24 / P ^ 6000` is at most `dropTemp = 1 / P ^ 3000`,

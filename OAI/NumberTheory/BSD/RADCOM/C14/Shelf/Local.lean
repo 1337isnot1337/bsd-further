@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Shelf.Cheap
@@ -9,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14
 open Sheet Arr
 
-variable {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict]
   {R : Type} [Fintype R] {v : W.Place}
   {A B : W.C.Ob} {L : Lodge W R} {T err : ℝ}
 
@@ -51,7 +52,7 @@ end Good
 namespace OK
 open scoped unitInterval
 
-variable [W.TensorCompat] [Coh.BackLocal] {f g : W.G.Back.NFlag} (h : L.OK v T err A f)
+variable [W.TensorCompat] {f g : W.G.Back.NFlag} (h : L.OK v T err A f)
 include h
 
 theorem mix (k : L.OK v T err A g) (u : I) :

@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Press
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Director
@@ -93,7 +93,7 @@ theorem edge_play (str : q.Strict M.coeff) (hd : d.Valid 1)
 end
 
 public theorem exists_supply
-    [Builder.Whiskering.Available] [JetLaw] [PacketRF.Pricing] [WallTheory]
+    [Builder.Whiskering.Available]
     {W : Coh} [W.Coords] [W.Scaled]
     {P : GoodSet} [W.RRegular P]
     {E : Curve} {D₀ : ℕ → ℕ}

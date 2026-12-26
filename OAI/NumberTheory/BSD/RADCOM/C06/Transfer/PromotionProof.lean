@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
 public import OAI.NumberTheory.BSD.RADCOM.C06.Diagonal.Services
 public import OAI.NumberTheory.BSD.RADCOM.C05.Coupling.Theorem
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Moves
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MachineMarker
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
@@ -158,7 +158,7 @@ theorem promoted [C.Biexact] (has : HasSpectator T b.l b.r Y) (fac : Facility W 
 end
 
 /-- Promote an extreme state using its synthetic wall supply. -/
-public theorem promotion [C05.Coupling] [WallFreezeTheory]
+public theorem promotion [C05.Coupling]
     (T : Tower) [T.Laws] [T.CouplingInput]
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {E : Curve}
     {ctrl : Controls E} {D₀ : ℕ → ℕ} {b : Blocks} {q : PacketRF W P E}

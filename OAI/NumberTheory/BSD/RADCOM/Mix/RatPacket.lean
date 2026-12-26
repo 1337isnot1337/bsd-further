@@ -92,8 +92,6 @@ lemma packet_nonpos (hv : b.Row v) (hq : b.OK Q) {t : ℝ} (ht : t ≤ 0) :
   rwa [M.packet_rat P hv le_rfl (by simpa using hq.fits_zero),
     M.wallMult_zero P hv hq, Ob.im_id] at k
 
-variable [BackAPI]
-
 lemma dualPacket_rat (hv : b.Row v) (hr : 0 ≤ r)
     (hf : b.Fits Q (r • v.sq)) :
     M.dualPacket b Q v P r = (M.wallShort b Q v P r).ker := by

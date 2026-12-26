@@ -14,7 +14,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 open Atlas
 
-variable {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict]
   {α : Type} [DecidableEq α] {base : α → W.C.Ob}
   {M : Type 1} [RankLat M] {D : Atlas base M}
   {R : Type} [Fintype R] {rel : Setoid R} {P : Price W R}

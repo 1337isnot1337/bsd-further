@@ -32,11 +32,7 @@ def Catch (d : Coord) (n : ℚ) (z : Post a) (P : HMat ℕ) (U : W.G.Back.Cut) :
 
 lemma normal : s.v.Normal := ⟨W.extended _, W.place_weight _⟩
 
-variable [BackAPI]
-
 lemma bar_le (C) (U) : s.bar C U ≤ s.top C := s.v.bar_le ..
-
-variable [BackLocal]
 
 /-- Kernel fraction transfer from X to U. -/
 private lemma mass {A B : W.C.Ob} {X U : W.G.Back.Cut}
@@ -93,11 +89,11 @@ private lemma dies_align {z x : Post a} {P Q : HMat ℕ} {w n : ℚ} {U X}
   exact s.dies_bar (hz.allows_br hx a.apart he ez (by simpa))
     (Alignment.align_bracket a hz hx he ez ex)
 
-omit [W.Zonal] [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] in
+omit [W.Zonal] [M.Laws] [M.Action] [M.Alignment] in
 lemma scale {n : ℚ} (h : 0 ≤ n) : n ≤ s.q.val * n :=
   le_mul_of_one_le_left h (by exact_mod_cast s.q.prop.one_lt.le)
 
-omit [W.Zonal] [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] in
+omit [W.Zonal] [M.Laws] [M.Action] [M.Alignment] in
 lemma allows_phi {n w : ℚ} {z : Post a} {P} (d : Coord)
     (np : 0 < n) (hz : z.OK P w) (wide : s.q.val * n ≤ w) :
     (z.court P).Allows (s.phi d n z) :=
@@ -165,7 +161,7 @@ lemma Admissible.len_pos [M.Energy]
 /-- Prime-field test. The third cut need not be regular or positive;
 only alignment and widths are used. -/
 lemma Session.catch_of_align
-    [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] [M.Transfer]
+    [M.Laws] [M.Action] [M.Alignment] [M.Transfer]
     [M.Energy]
     (s : Session M) {d : Coord} {n w : ℚ} {z x y : Post a} {P : HMat ℕ} {U X Y v R c}
     (hn : 1 ≤ n) (xy : x.Apart y)

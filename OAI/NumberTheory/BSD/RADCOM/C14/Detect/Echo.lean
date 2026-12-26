@@ -14,7 +14,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Detect
 namespace Echo
 open Coh Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable [BackAPI] [BackLocal]
 variable {W : Coh} {v : W.Place}
 variable {A B : W.C.Ob} {U V X Y : W.G.Back.Cut} {r s h : ℝ}
 
@@ -78,7 +77,7 @@ theorem cylinder (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A)
 
 variable [W.Metric]
 
-omit [BackLocal] [W.Strict] in
+omit [W.Strict] in
 theorem lower (a : W.Bundle A) :
     (W.slope A).Lower r ↔ ∀ ⦃X⦄, W.Regular A X → r * len X ≤ W.cost A X := by
   rw [a.lower_iff]
@@ -105,7 +104,7 @@ theorem iff (hh : 0 ≤ h) (a : W.Bundle A) :
     have ne : X ≠ ⊥ := by rintro rfl; simp at b
     exact lt_of_le_of_ne (Cut.len_nonneg X) (Ne.symm (mt Cut.len_eq_zero.mp ne))
 
-omit [BackLocal] [W.Strict] in
+omit [W.Strict] in
 theorem lower_joint (a : W.Bundle A) (b : W.Bundle B) (lo : (W.slope B).Lower r)
     (joint : ∀ X ≤ (W.H A).full, X ≠ ⊥ →
       ∃ f, (f :ₒ A.back ⟶ B.back) ∧ (W.Harr f).map X ≠ ⊥) :
@@ -149,7 +148,7 @@ theorem cancel [W.TensorCompat] (e : v.Extended) (hh : 0 ≤ h)
 
 /-! Projection principle -/
 
-omit [BackLocal] [W.Strict] in
+omit [W.Strict] in
 theorem le_put (x : W.Regular A X) (r) :
     r * len X - W.cost A X ≤ (W.slope A).put r := by
   have h := x.bundle.good.score_le_H r x.reg
@@ -157,7 +156,7 @@ theorem le_put (x : W.Regular A X) (r) :
   rw [x.bundle.slope_put, cost]
   linarith
 
-omit [BackLocal] [W.Strict] in
+omit [W.Strict] in
 theorem put_post (x : W.Regular A X) (a : W.Neutral A) :
     (W.slope (W.bpost A X)).put 0 = W.cost A X := by
   let i := W.bproj A X
@@ -270,7 +269,7 @@ theorem project (n : v.Normal) (hh : 0 < h)
 
 end Echo
 
-public theorem EchoRules.of_normal [Sheet.BackAPI] [Coh.BackLocal]
+public theorem EchoRules.of_normal
     {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] {v : W.Place} {h : ℝ}
     (n : v.Normal) (hh : 0 < h) : EchoRules v h where
   map := Echo.map n.toExtended hh.le

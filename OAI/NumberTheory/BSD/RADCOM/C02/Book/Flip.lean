@@ -23,8 +23,6 @@ lemma ae_strict (x : X.Flag) : ∀ᵐ t, strictCut x t = cut x t := by
   simp_rw [strictCut_eq_cut_iff_continuousAt]
   exact (countable_cut x).measure_zero volume
 
-variable [BackAPI]
-
 def ann (u : Set.Iic X.full) : NC X.back :=
   ⟨X.perp u.1, X.perp_le _⟩
 
@@ -133,7 +131,7 @@ public lemma ae_flip (x : X.Flag) :
   filter_upwards [ae_strict x] with t h
   rw [cut_flip r, neg_neg, h]; rfl
 
-omit r [BackAPI] in
+omit r in
 public lemma ae_ext {x y : C.NFlag} (host : x.host = y.host)
     (h : ∀ᵐ t, x.cut (-t) = y.cut (-t)) : x = y := by
   cases x; cases y

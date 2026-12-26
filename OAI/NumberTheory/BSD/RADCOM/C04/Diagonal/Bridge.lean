@@ -4,7 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Criterion
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Wing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Quota
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleSplit
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import Mathlib.Tactic.LinearCombination
@@ -47,7 +47,7 @@ private theorem ker_semi {t : ℝ} (ha : W.Bundle A) (hb : W.Semi B t) {f : W.C.
 end Core
 
 section Jet
-variable [JetLaw] (W : Coh) [W.Coords] (E : Curve) (c : ℝ)
+variable (W : Coh) [W.Coords] (E : Curve) (c : ℝ)
 
 private def wings : Wing W E where
   amb := W.unary 0 c
@@ -68,7 +68,7 @@ private theorem light (m : Move E) {e : ℝ} (he : 0 < e) (he' : e < c) :
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hg
     (hp.mono (fun n hn => div_nonneg (excess_nonneg (W.reg_jet ..) _) hn.le)) ?_
   filter_upwards [hp] with n hn
-  obtain ⟨hb,f,hf,he,hker⟩ := W.arrow_jet E 0 (m.point n) he he'.le
+  obtain ⟨hb,f,hf,he,hker⟩ := W.arrow_jet E 0 (m.point n) he'.le
   rw [← hker]
   refine (div_le_div_of_nonneg_right (ker_semi (W.bundle_unary ..) hb hf he _) hn.le).trans_eq ?_
   rw [mul_div_right_comm, ← max_div_div_right hn.le, sub_div,
@@ -97,7 +97,7 @@ private theorem wing_laws (hc : 0 < c) : (wings W E c).Laws c where
 end Jet
 
 /-- Diagonal criterion. -/
-public theorem Series.packetDB [JetLaw] {W : Coh} [W.Coords] {E : Curve} {F : W.C.RF}
+public theorem Series.packetDB {W : Coh} [W.Coords] {E : Curve} {F : W.C.RF}
     {σ : ExtendedPacket W E} {w a Ps} (h : Series (kites F σ w) Ps a)
     {B} (hu : (kites F σ w B).Uniform B) {c} (hc : 0 < c) :
     F.PacketDB a (fun T u g => σ T u g.val) B w c := by

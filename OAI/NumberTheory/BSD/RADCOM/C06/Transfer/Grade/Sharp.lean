@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Setup
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Induce
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
@@ -58,8 +59,6 @@ theorem wallR : D.R.IsRat s D.cR where
 
 theorem triR : D.R.Triangle s :=
   D.hp.wall.triangle D.epi D.right.wall D.sharp.triangle
-
-variable [WallTheory]
 
 theorem wallL : D.L.IsRat s D.cL :=
   D.hi.wall.isStd_of_mono D.mono D.sharp.basic.wall D.left.wall (fun _ => D.left.rk)
@@ -197,8 +196,7 @@ theorem local_len {Λ : Type*} [Infinite Λ]
 end Local
 
 section Specialization
-variable [WallTheory]
-  (h : (WallDom.rat s).Valid A) (pd : A.PosDefOn s) (hv : PacketRow s v)
+variable (h : (WallDom.rat s).Valid A) (pd : A.PosDefOn s) (hv : PacketRow s v)
 include h pd hv
 
 theorem specialize {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
@@ -271,7 +269,7 @@ theorem vert_zone {p : Nat.Primes} {d : ℝ} (hd : 0 ≤ d)
     (W.project_natural S (l _) (l _) (D.loc h p d B w).ion).symm,
     (W.project_natural S (l _) (l _) (D.loc h p d B w).pon).symm⟩
 
-theorem map_cross [WallTheory] (pd : A.PosDefOn s) (hv : PacketRow s v)
+theorem map_cross (pd : A.PosDefOn s) (hv : PacketRow s v)
     {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
     {B C : Box} {n : ℤ} (a : Box.Aligned p d B C)
     (t : C.band.translate (n * logPrime p) = B.band)
@@ -289,8 +287,6 @@ theorem map_cross [WallTheory] (pd : A.PosDefOn s) (hv : PacketRow s v)
 end Crossing
 
 /-! ## Assembly -/
-
-variable [WallTheory]
 
 public theorem sharpL : Sharp D.L D.πL s D.cL where
   correct := D.correctL

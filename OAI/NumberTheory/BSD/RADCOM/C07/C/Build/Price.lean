@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.System
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Width
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Charge
@@ -310,15 +310,13 @@ lemma rectangle [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
   rw [Net.rect_singleton, root, bot_sup_eq] at small
   exact small
 
-variable [Coh.HJetAPI]
-
 lemma pair_packet [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
     h.event c ≤ (s.proj B g c * Γ.hproj z g c).ker := by
   have vy : W.Host ((h.loom c).R.S B s.w) ((h.loom c).packY s.y B s.w g 1) :=
     h.prep.full.host ⟨(h.dpY hc).on, (h.dpY hc).wallPD.rat⟩ (.axis h.memY) B s.w g 1
   have hz : W.Host (h.loom c).Z ((h.loom c).packZ z g 1) :=
     ⟨(W.neutral_horiz _ (h.dpZ hc).toPD).bundle,
-      W.hjet_le _ (h.dpZ hc) (Finset.mem_singleton_self z) (h.pair hc).color g.val 1⟩
+      W.hjet_le _ (h.dpZ hc) (Finset.mem_singleton_self z) (a := .E) g.val 1⟩
   have ky : (s.proj B g c).ker = s.pkt B g c :=
     Ob.ker_proj (((W.extended Γ.p).dom vy).spec_le h.pos.le)
   have kz : (Γ.hproj z g c).ker = hPkt T W Γ.p Γ.d z g c :=
@@ -354,7 +352,7 @@ end PortBuild
 
 public theorem Setup.hasPorts {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P]
-    [Pen.Laws] [Coh.HJetAPI]
+    [Pen.Laws]
     [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
     (Γ : Setup T W P) : Γ.HasPorts where
   offer {s} hs B {z} hz := by

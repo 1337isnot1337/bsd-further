@@ -18,7 +18,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable
   {M : Type 1} [RankLat M]
   {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
@@ -64,7 +64,7 @@ end Shelf.Board
 
 open Sheet
 
-public theorem shelf_collision [BackAPI] [Coh.BackLocal] [Crash.Impact.{1}] : Shelf where
+public theorem shelf_collision [Crash.Impact.{1}] : Shelf where
   collision n l win torch := by
     obtain ⟨_, _, ⟨b⟩⟩ := Shelf.exists_board n l win torch
     obtain ⟨_, pos, sm⟩ := b.exists_small

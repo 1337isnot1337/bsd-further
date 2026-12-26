@@ -44,8 +44,6 @@ lemma read_send (r : α → β) :
     e.read r = e.send ((B.page e.n).read (r ∘ e.label.symm)) :=
   (e.readAux r).prop
 
-variable [BackAPI]
-
 @[local wt] lemma host_send (x) : (e.send x).host = W.H e.box := by
   unfold send; wt
 
@@ -118,7 +116,6 @@ lemma act_send (g : α ≃ β)
     act_flip (perm_on ..) (perm_iso ..) (rk_bit ..) (rk_bit ..) x y h]
   rfl
 
-omit [BackAPI] in
 lemma uniform_label {r : α → β} (hr : Uniform r) :
     Uniform (r ∘ e.label.symm) :=
   hr.comp (uniform_equiv _)
@@ -173,7 +170,6 @@ public lemma read_snd' {r : β → γ} (hr : Uniform r) :
 
 end Prod
 
-omit [BackAPI] in
 public lemma read_map' {r : α → β} (hr : Uniform r) (g : β ≃ γ) :
     e.read (fun a => g (r a)) = e.read r := by
   rw [read_send, read_send]

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Sector
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -37,7 +38,6 @@ variable (W : Coh) [W.Zonal] {r : RP}
 def zoneCut (S : Zone r) (A : W.C.Back.Ob) : W.C.Back.Cut :=
   (W.bpjt S A).im
 
-variable [BackAPI]
 attribute [local wt] src_bpjt tgt_bpjt
 
 @[wt] theorem zoneCut_le (S : Zone r) (A) : W.zoneCut S A ≤ A.full := by
@@ -87,13 +87,12 @@ theorem bmass_zoneCut_tape (S : Zone r) (p : 0 ≤ h) :
   rw [zoneCut, Place.bred, (W.place r).red_one, bpjt_back]
   exact (W.charge.back_arr _).trans (W.charge_project_tape S p)
 
-omit [BackAPI] in
 theorem Place.local_bred {W : Coh} [W.Strict] (v : W.Place) (p : 0 ≤ h) (A) :
     v.Local (v.bred h A).front := by
   rw [bred, Ob.front_back]
   exact v.local_red p A
 
-theorem tailPart_zoneCut_le [BackLocal] (S : Zone r) (p : 0 ≤ s) (l : s ≤ h) (A : W.C.Ob) :
+theorem tailPart_zoneCut_le (S : Zone r) (p : 0 ≤ s) (l : s ≤ h) (A : W.C.Ob) :
     (W.place r).tailPart s h A (W.zoneCut S ((W.place r).bred h A)) ≤
       W.zoneCut S ((W.place r).bred (h-s) A) := by
   have a := (W.place r).local_bred (p.trans l) A

@@ -48,8 +48,6 @@ include cap in
 theorem thick_sector (r) : (thicken Z D A x M).sector r = rect (Z.sector r) (W.H A).full :=
   b_floor z (u.test r) (cap r) r le_rfl
 
-variable [BackAPI] [BackLocal]
-
 include h cap
 
 theorem thick_here
@@ -70,8 +68,6 @@ theorem thick_here
     (fun _ _ hu hv => Cut.inf_rmul hu hv ((W.place p).bar_le ..))
   rw [show X = _ from (W.place p).bar_full hd u.register.bundle, S_extend, Ob.full_rmul_full,
     (W.place p).bred_mul hd]
-
-variable [DrumAPI]
 
 omit cap in
 theorem branch_cross

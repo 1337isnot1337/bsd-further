@@ -40,7 +40,7 @@ theorem layer_mono (t) : Monotone (layer H K atSite t) := by
 
 end
 
-variable [BackAPI] [AddCommGroup R] [Fintype R]
+variable [AddCommGroup R] [Fintype R]
 
 /-- The layer fraction. -/
 def beta (L : Lodge W R) (H : Hz W p Λ) (atSite : R →+ Sites p Λ) (e : ℝ) : ℝ :=
@@ -54,7 +54,7 @@ namespace Site
 variable (site : Site L H a) (lg : L.Good v)
 include site lg
 
-omit [W.Core] [BackAPI] [Fintype R] lg in
+omit [W.Core] [Fintype R] lg in
 theorem U_eq : L.U = L.pkt * L.sep * H.E := by rw [site.matchE]; rfl
 
 theorem layer_bdd (t e) : layer H L.K a t e ≤ (W.H L.U).full := by
@@ -69,7 +69,6 @@ theorem contains (r) {e} (he : baseD p ≤ e) : L.I r ≤ layer H L.K a (a r) e 
   · simpa only [capD, Finset.sum_const, Finset.card_univ, Fintype.card_fin, baseD, nsmul_eq_mul]
       using he
 
-omit [BackAPI] in
 theorem len_layer (t e) : len (layer H L.K a t e) = W.r L.U * beta L H a e := by
   rw [site.same t, beta, mul_div_cancel₀ _ lg.register_U.pos.ne']
 

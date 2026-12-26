@@ -20,7 +20,7 @@ variable {T : Tower} {W : Coh} {a : ℕ} (M : Mix T W a)
 variable {p q : Post a} {d : Coord} {A B : HMat ℕ} {w w' e r s : ℚ}
 
 section
-variable [W.Zonal] [M.Transfer] [BackAPI]
+variable [W.Zonal] [M.Transfer]
 
 /-- If a tick of wall vanishing implies literal vanishing at
 all scheme-test points, the wall kernel suffices. -/
@@ -74,7 +74,7 @@ lemma proof_red_pair [M.Laws] {l t} (hp : T.E.Good l) (ht : 0 ≤ t)
 end
 
 section
-variable [W.Here] [M.Action] [BackAPI]
+variable [W.Here] [M.Action]
 
 lemma map_le_ker_short {b : Frame a} {Q d e : HMat ℕ} {m n : LitMult T.E}
     (hd : b.Fits Q d) (he : b.Fits Q e) (hs : b.Fits (Q-d) e)
@@ -92,7 +92,7 @@ end
 
 variable {M} {U V : W.G.Back.Cut}
 
-lemma proof_short [W.Here] [M.Laws] [M.Action] [BackAPI]
+lemma proof_short [W.Here] [M.Laws] [M.Action]
     (ha : M.Align p q A B U V e) (h : p.OK A w) (k : q.OK B w')
     (he : 0 ≤ e) (hr : 0 ≤ r) (hw : 2*e+r < w) (hw' : 2*e < w')
     {m} (hm : Adm (r • p.sq) m) :

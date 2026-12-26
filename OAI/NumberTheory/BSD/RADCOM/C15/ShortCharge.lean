@@ -19,12 +19,11 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet Coh LitMult OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} [W.Here] [BackAPI]
+variable {W : Coh} [W.Here]
 
 section
 variable {A B : W.C.Ob} {X : W.G.Back.Cut}
 
-omit [BackAPI] in
 private lemma unshift (t : ℝ)
     (a : W.Regular ((W.place none).shift t A) X) : W.Regular A X := by
   apply W.regular_of_le
@@ -52,7 +51,7 @@ private lemma local_ker {t : ℝ} {q : Nat.Primes} {h : ℝ}
   rw [Place.bredArr, Arr.front_back, (hf.specializes _ sp.nonneg).unique s, Arr.back_comp]
   exact Arr.ker_le_ker_comp ..
 
-private lemma charge [BackLocal] (x : W.Regular A X) (b : W.Bundle B)
+private lemma charge (x : W.Regular A X) (b : W.Bundle B)
     {g} (hg : g :ₒ A.back ⟶ B.back)
     (dis : X ⊓ (W.Harr g).ker = ⊥)
     (S : Finset Nat.Primes) (h : Nat.Primes → ℝ) (hh : ∀ q, 0 ≤ h q)
@@ -73,7 +72,7 @@ private lemma charge [BackLocal] (x : W.Regular A X) (b : W.Bundle B)
 
 end
 
-variable {T : Tower} {a : ℕ} (M : Mix T W a) [M.Action] [BackLocal]
+variable {T : Tower} {a : ℕ} (M : Mix T W a) [M.Action]
 
 lemma charge_short {b : Frame a} {P d : HMat ℕ} {X : W.G.Back.Cut}
     {m : LitMult T.E} {C : ℝ}

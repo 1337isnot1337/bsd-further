@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Tape
 
@@ -53,7 +54,6 @@ theorem gate_le_bar (D : Drum W) (d B U w s) :
 theorem gate_le_ker (D : Drum W) (d B U w s) :
     D.gate d B U w s ≤ D.ker D.p d B w s := inf_le_right
 
-variable [BackAPI]
 include h
 
 omit h in
@@ -121,8 +121,6 @@ theorem arrival_p (hd : 0 ≤ d) (hu : u ≤ w)
     Arr.map_comp]
   exact Arr.map_mono _ (x.gate_p h hd hu ht hs l)
 
-variable [BackLocal]
-
 theorem gate_q (hd : 0 ≤ d) (hu : u ≤ w) (s) :
     (D.v.bredArr d (D.bdel D.q B w u)).map (D.gate d B U w s) =
       D.gate d B U u s := by
@@ -150,7 +148,7 @@ theorem gate_slice (hd : 0 ≤ d) {a} (ha : 0 ≤ a) (hw : a+u ≤ w)
   rwₒ [bslice, Place.bredArr_comp, Arr.map_comp, x.gate_q h hd hw]
   exact x.gate_p h hd (le_add_of_nonneg_left ha) ht hs (by simpa using l)
 
-theorem mass_gate [DrumAPI] (w) (hs : 0 ≤ s) (hd : B.highDepth D.p s ≤ d) :
+theorem mass_gate (w) (hs : 0 ≤ s) (hd : B.highDepth D.p s ≤ d) :
     W.bmass (D.gate d B U w s) = s * D.rate B U :=
   x.kernel h w hs hd
 

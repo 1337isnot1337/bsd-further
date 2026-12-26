@@ -1003,10 +1003,14 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Expand these providers in the original proof. Their callers now use ordinary theorems.
 # Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
 # the exact window models, tensor pressure, restriction transport, slot theory,
-# the kernel laws, the profile slot laws and the evaluations have no inputs.
+# the kernel laws, the profile slot laws, the evaluations, the dual sheet, its local
+# laws, the drum primitives, the wall and packet theorems and the horizontal walls
+# and jets have no inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
+echo "Applying the dual sheet laws, their local form and the drum primitives directly."
+echo "Applying the wall, packet, horizontal wall and jet theorems directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
 echo "Applying free replacement, the cheap and coset theorems, the reel entropy theorem, the frame law and the venue construction directly."
@@ -1059,6 +1063,24 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "PhaseRF.PrSlotTheory ")==1 ||
   index($1, "public theorem " j "EvalTheory ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
+index($1, "public theorem " j "Sheet.MirrorExists ")==1 ||
+  index($1, "public theorem " j "Sheet.BackAPI ")==1 ||
+  index($1, "public theorem " j "Coh.BackLocal ")==1 ||
+  index($1, "public theorem " j "C14.DrumAPI ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]BackAPI|Coh[.]BackLocal|C14[.]DrumAPI)[)]", "") }
+index($1, "public theorem " j "JetLaw ")==1 ||
+  index($1, "public theorem " j "WallRayTheory ")==1 ||
+  index($1, "public theorem " j "WallFreezeTheory ")==1 ||
+  index($1, "public theorem " j "WallDetTheory ")==1 ||
+  index($1, "public theorem " j "WallTheory ")==1 ||
+  index($1, "public theorem " j "PacketRF.Shortening ")==1 ||
+  index($1, "public theorem " j "PacketRF.Pricing ")==1 ||
+  index($1, "public theorem " j "LitMult.WallGeometry ")==1 ||
+  index($1, "public theorem " j "Coh.AxisImageAPI ")==1 ||
+  index($1, "public theorem " j "Coh.HWallsAPI ")==1 ||
+  index($1, "public theorem " j "Coh.HJetAPI ")==1 ||
+  index($1, "public theorem " j "Coh.JetShortenAPI ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(JetLaw|Wall(Ray|Freeze|Det)?Theory|PacketRF[.](Shortening|Pricing)|LitMult[.]WallGeometry|Coh[.](AxisImageAPI|HWallsAPI|HJetAPI|JetShortenAPI))[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 # The statement of the Gaussian lift no longer takes the reset theorem.
@@ -1089,7 +1111,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=62 || users!=76 || models!=120 || lifts!=1) exit 1 }
+END { if (removed!=78 || users!=71 || models!=214 || lifts!=1) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

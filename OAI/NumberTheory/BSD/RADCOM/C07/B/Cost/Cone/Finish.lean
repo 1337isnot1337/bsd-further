@@ -30,8 +30,7 @@ private theorem paired_unit
   exact csInf_le (by bddDefault) (Set.mem_insert _ _)
 
 public theorem provide
-    [Coh.HJetAPI] [PacketRF.Shortening]
-    [LoomTheory] [JetLaw]
+    [LoomTheory]
     : CostTheory := by
   have paired : PairedEstimate := by
     intro W _ _ _ Ps _ E good q y c K full G retro I z j B A A' C L T N prm M neutral ι s τ U cuts F

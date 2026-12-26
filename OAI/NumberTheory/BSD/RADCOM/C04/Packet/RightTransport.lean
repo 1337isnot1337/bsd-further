@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Ops
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Cylinder
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.IsoCut
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
@@ -207,8 +207,6 @@ lemma Typed.right_gridCut (t : q.Typed s) {r : GridTest E} (hr : r.Valid s) :
 
 private lemma right_vx (r : DBTest E) : (q.right Y).vx r = q.vx r * W.νη.ob Y :=
   q.right_gS ..
-
-variable [JetLaw]
 
 private lemma right_dbCut (t : q.Typed s) {r : DBTest E} (hr : r.Valid s) :
     (q.right Y).dbCut r = middle (q.vx r) (W.νη.ob Y) (hx W r) (q.dbCut r) := by

@@ -16,7 +16,7 @@ open Sheet Coh Mix LitMult Filter
 section
 variable
   {T : Tower} {W : Coh} [W.Zonal]
-  {a : ℕ} {M : Mix T W a} [M.Action] [M.Alignment] [BackAPI]
+  {a : ℕ} {M : Mix T W a} [M.Action] [M.Alignment]
   (s : Session M) (c : ℚ) (d : Coord)
   {x y z : Post a} {n : ℚ}
 
@@ -33,7 +33,7 @@ private lemma column_dies (hn : 0 < n) (x : Post a) (g : T.E.dyadic)
   push_cast
   exact mul_le_mul_of_nonneg_right ht (by positivity)
 
-variable [M.Laws] [M.Transfer] [BackLocal]
+variable [M.Laws] [M.Transfer]
 
 private lemma grid_dies (xy : x.Apart y) (hn : 1 ≤ n) {u : ℕ}
     (hu : u = 1 ∨ u = s.q.val)
@@ -118,7 +118,6 @@ private lemma lit_test (xy : x.Apart y) (zx : z.Apart x) (zy : z.Apart y)
       (xl.le.trans (s.ker_le ..)) (.cons xl (.single xh))
   exact (le_inf (hit false) (hit true)).trans (twins.erase good gab).le
 
-omit [BackAPI] [BackLocal] in
 /-- The same prime and pairing work for every admissible choice of
 posts, scale, and width. The exceptional set only uses the curve. -/
 public theorem commonPairing (E : Curve) :

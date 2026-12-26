@@ -25,8 +25,6 @@ theorem Regular.fee_nonneg (h : W.Regular A X) (a : W.Register A) (ht : 0 < T) :
 theorem Free.fee (h : W.Free A X) (T) : W.fee T A X = 0 := by
   simp [Coh.fee, h.cost]
 
-variable [BackAPI]
-
 @[simp] theorem fee_bot (W : Coh) (T A) : W.fee T A ⊥ = 0 := by
   simp [fee]
 
@@ -62,7 +60,6 @@ theorem Regular.fee_full_mul [W.Strict] (k : W.Regular B Y) (a : W.Register A) (
 section
 variable [W.Metric] {x y : W.G.Back.NFlag}
 
-omit [BackAPI] in
 theorem FreeF.feeF (hx : W.FreeF A x) (T) : W.feeF T A x = 0 := by
   simp [Coh.feeF, (hx.free _).fee]
 
@@ -124,9 +121,6 @@ end
 
 variable {ι : Type*} [Fintype ι] {U : ι → W.G.Back.Cut}
 
-section
-omit [BackAPI]
-
 theorem integral_expect {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {g : ι → α → ℝ} (hg : ∀ i, Integrable (g i) μ) :
     ∫ t, 𝔼 i, g i t ∂μ = 𝔼 i, ∫ t, g i t ∂μ := by
@@ -146,8 +140,6 @@ theorem Register.delta_nonneg (a : W.Register A) (ht : 0 < T)
 theorem delta_const [Nonempty ι] (W : Coh) (T A X) :
     W.delta T A (fun _ : ι => X) = W.fee T A X :=
   Finset.expect_const Finset.univ_nonempty _
-
-end
 
 variable [W.Metric] {x : ι → W.G.Back.NFlag}
 

@@ -29,7 +29,7 @@ def reserve (F : ℝ → Thread W) (t : ℝ) : Thread W :=
 
 def eta (F : ℝ → Thread W) := D.tape.rate (D.early F)
 
-variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival]
+variable [Reception] [FiniteSurvival]
 variable {D} (h : D.Good) {F G : ℝ → Thread W}
 variable {A B : Box} {t u w : ℝ}
 

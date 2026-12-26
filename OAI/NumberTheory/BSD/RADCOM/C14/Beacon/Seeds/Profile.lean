@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Scaled
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Flame
@@ -70,8 +71,6 @@ variable [Coh.Book.Enc.Laws K] (e : K.Enc α) (e' : K.Enc α') {r : α → G}
 
 @[wt] lemma host_profile (r : α → G) (v : σ) :
     (s.profile e r v).host = W.H e.box := by unfold profile; wt
-
-variable [BackAPI]
 
 lemma good_profile (hr : s.Usable r) : Good W e.box (s.profile e r) where
   reg := e.register

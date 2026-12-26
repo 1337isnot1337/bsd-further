@@ -47,8 +47,6 @@ lemma redMult_on :
   (M.redMult_on ..).tgt
 
 
-variable [BackAPI]
-
 @[simp] lemma src_redShort : (M.redShort v h b Q d m).src = v.bred h (M.obj b Q) := by
   rw [redShort, Arr.src_back, tgt_redMult]; rfl
 

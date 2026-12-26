@@ -333,8 +333,6 @@ private lemma net {r : ℝ} (hr : 0 < r) :
   obtain ⟨i,hi⟩ : ∃ i : t, dist a i < r := by simpa using he (Set.mem_univ a)
   exact ⟨i,hi.le⟩
 
-variable [BackAPI]
-
 private lemma sum_back {C : Sheet} {ι : Type} [Fintype ι] {X : C.Ob} {f : ι → C.Arr}
     (hf : ∀ i, f i :ₒ X ⟶ X) :
     X.back.sumAll X.back (fun i => (f i).back) = (X.sumAll X f).back := by
@@ -360,7 +358,7 @@ private def Prism.blocks (p : Prism E w R W σs x t f) :
     sum := (sum_back p.typed).trans (by rw [p.sum, Ob.back_id]; rfl) }
   sub j := by rw [← back_comp, red, Place.bred, Ob.front_back, p.support]
 
-variable [Affordable.API] [JetLaw]
+variable [Affordable.API]
 
 private lemma shines (p : Prism E w R W σs x t f) (hw : 1 ≤ w)
     {J : ℝ} (hr : 4*R ≤ J) (hc : E.jetCostC ≤ J)

@@ -13,7 +13,7 @@ open Finset (univ)
 
 open Ob Cut Coh
 
-variable {W : Coh} [BackAPI]
+variable {W : Coh}
 
 section Common
 variable [W.Metric] [W.Strict] [Affordable.Rules W]
@@ -41,7 +41,7 @@ private theorem swap_affordable {A B : W.C.Ob} {U V : W.G.Back.Cut} {F : ℝ}
   have h := Affordable.map x b (f := A.back.swap B.back) (by wt)
   rwa [Harr_swap, map_swap_mul u v] at h
 
-omit [BackAPI] [W.Strict] in
+omit [W.Strict] in
 private theorem affordable_spanned {A : W.C.Ob} {F : ℝ}
     (a : W.Bundle A) {X : W.G.Back.Cut}
     {ι : Type} {s : Set ι} {f : ι → W.G.Back.Cut}
@@ -89,7 +89,7 @@ end Common
 
 variable {T : Tower} [T.Laws] [T.CoreBridge] [W.Coords]
   {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
-  [Mix.PacketAPI] [Mix.MarkerAPI] [JetLaw] [Affordable.API]
+  [Mix.PacketAPI] [Mix.MarkerAPI] [Affordable.API]
   {p : Param} {k : Fin p.d → Post a}
 
 theorem budget (hk : Spread k)

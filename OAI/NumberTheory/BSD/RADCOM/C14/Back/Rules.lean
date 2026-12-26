@@ -1,186 +1,269 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
+public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Reduction
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.WinSpec
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 
-namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
-open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR BackLocalData
+/-! Dual local laws: reduction, bars, slices, parts and restriction. -/
 
-variable [BackAPI] {W : Coh} [W.Strict] {h s : ℝ}
-  {A B : W.C.Ob} {X Y : W.G.Back.Cut} {U V : W.C.Back.Cut}
+public section
+namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
+open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
+
+variable {W : Coh} [W.Strict] {h s : ℝ}
+  {A B : W.C.Ob} {X Y : W.G.Back.Cut} {U V : W.C.Back.Cut} {f : W.C.Back.Arr}
 
 /-! ### Reduction -/
 
-lemma tape_back (v : W.Place) (hh : 0 ≤ h) (hu : U ≤ (v.bred h A).full) :
+private lemma tape_back (v : W.Place) (hh : 0 ≤ h) (hu : U ≤ (v.bred h A).full) :
     (v.tape h).back.full ⊛ U = U := by
   have k := v.killed_red hh A
   have e : v.tape h * v.red h A = v.red h A := k.red_eq
   rw [← perp_orth hu, ← perp_full_mul _ (orth_le ..), k.tape_mul (orth_le ..), e]
 
-variable (W) in
-public theorem redRules : RedRules W where
-  strict_bred v hh A := (v.tor_red hh A).strict_back
-  bmass_bred v hh a := by rw [bred, bmass_full_back, v.d_red hh a]
-  bred_mul v _ A B := by rw [bred, bred, bred, ← Ob.back_mul, red_mul_red]
-  apart_bred v _ ap := by
-    rw [bred, bred, apart_back, Apart, ← redArr_swap, ap.swap, redArr_id, red_mul_red]
-  bredArr_mul v _ f g := by rw [bredArr, bredArr, bredArr,
-    Arr.front_mul, ← Arr.back_mul, redArr_mul_redArr]
-  bredArr_local v hh rf := by
-    rw [bredArr, (v.killed_red hh _).redArr_eq (v.killed_red hh _) rf.front_eq, Arr.back_front]
-  rmul_full_bred {h A U} v hh hu B := by
-    have ap := (v.central_tape h (v.red h A)).back
-    rw [bred_eq, ← full_rmul_full, ← rmul_assoc hu le_rfl le_rfl, ap.symm.rmul_comm hu le_rfl,
-      tape_back v hh hu]
-  full_bred_rmul {h B V} v hh A hv := by
-    have ap := (v.central_tape h A).back
-    rw [bred_eq, ap.eq, ← full_rmul_full, rmul_assoc le_rfl le_rfl hv, tape_back v hh hv]
+section Reduction
+variable (v : W.Place) (hh : 0 ≤ h)
+include hh
 
-attribute [local instance] redRules
+@[wt] theorem strict_bred (A : W.C.Ob) : W.bmass.Strict (v.bred h A).full :=
+  (v.tor_red hh A).strict_back
+
+theorem bmass_bred (a : W.Bundle A) : W.bmass (v.bred h A).full = v.weight * h * W.r A := by
+  rw [bred, bmass_full_back, v.d_red hh a]
+
+omit hh in
+@[wt] theorem bred_mul (_ : 0 ≤ h) (A B : W.C.Ob) :
+    v.bred h (A * B) = v.bred h A * v.bred h B := by
+  rw [bred, bred, bred, ← Ob.back_mul, red_mul_red]
+
+omit hh in
+@[wt] theorem apart_bred (_ : 0 ≤ h) (ap : A.Apart B) : (v.bred h A).Apart (v.bred h B) := by
+  rw [bred, bred, apart_back, Apart, ← redArr_swap, ap.swap, redArr_id, red_mul_red]
+
+omit hh in
+theorem bredArr_mul (_ : 0 ≤ h) (f g : W.C.Back.Arr) :
+    v.bredArr h (f * g) = v.bredArr h f * v.bredArr h g := by
+  rw [bredArr, bredArr, bredArr, Arr.front_mul, ← Arr.back_mul, redArr_mul_redArr]
+
+theorem bredArr_local (rf : f :ₒ v.bred h A ⟶ v.bred h B) : v.bredArr h f = f := by
+  rw [bredArr, (v.killed_red hh _).redArr_eq (v.killed_red hh _) rf.front_eq, Arr.back_front]
+
+theorem rmul_full_bred (hu : U ≤ (v.bred h A).full) (B : W.C.Ob) :
+    U ⊛ B.back.full = U ⊛ (v.bred h B).full := by
+  have ap := (v.central_tape h (v.red h A)).back
+  rw [bred_eq, ← full_rmul_full, ← rmul_assoc hu le_rfl le_rfl, ap.symm.rmul_comm hu le_rfl,
+    tape_back v hh hu]
+
+theorem full_bred_rmul (A : W.C.Ob) (hv : V ≤ (v.bred h B).full) :
+    A.back.full ⊛ V = (v.bred h A).full ⊛ V := by
+  have ap := (v.central_tape h A).back
+  rw [bred_eq, ap.eq, ← full_rmul_full, rmul_assoc le_rfl le_rfl hv, tape_back v hh hv]
+
+end Reduction
 
 /-! ### Bar -/
 
 namespace Extended
-variable {v : W.Place} {f : W.C.Back.Arr}
+variable {v : W.Place} (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X)
+include e hh x
 
-lemma mass (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) :
-    W.bmass (v.bar h A X) = v.weight * h * len X := by
+theorem bmass_bar : W.bmass (v.bar h A X) = v.weight * h * len X := by
   rw [bmass_orth (bar_le ..), e.orth_bar hh x, v.d_red hh x.bundle,
     e.charge_spec hh x.host, x.len_orth, mul_sub, sub_sub_cancel]
 
-lemma bar_mono_arr (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) (b : W.Bundle B)
-    (hf : f :ₒ A.back ⟶ B.back) (m : f.Mono) :
+private lemma bar_mono_arr (b : W.Bundle B) (hf : f :ₒ A.back ⟶ B.back) (m : f.Mono) :
     (v.bredArr h f).map (v.bar h A X) = v.bar h B ((W.Harr f).map X) := by
   have y : W.BHost B ((W.Harr f).map X) := by wt
   refine (v.strict_bred hh _).eq_of_eq (bar_le ..) (e.map_bar hh x y hf le_rfl) ?_
-  rwₒ [W.bmass.map_mono_arr, e.mass hh x, e.mass hh y, (W.mono_Harr m).len_map]
+  rwₒ [W.bmass.map_mono_arr, e.bmass_bar hh x, e.bmass_bar hh y, (W.mono_Harr m).len_map]
 
 omit [W.Strict] in
-lemma inf_bar_le (e : v.Extended) (hh : 0 ≤ h) (x : W.BHost A X) (y : W.BHost A Y) :
-    v.bar h A (X ⊓ Y) ≤ v.bar h A X ⊓ v.bar h A Y :=
+theorem bar_inf_le (y : W.BHost A Y) : v.bar h A (X ⊓ Y) ≤ v.bar h A X ⊓ v.bar h A Y :=
   le_inf (e.bar_mono hh x inf_le_left) (e.bar_mono hh y inf_le_right)
+
+omit [W.Strict] in
+theorem le_bar_sup (y : W.BHost A Y) : v.bar h A X ⊔ v.bar h A Y ≤ v.bar h A (X ⊔ Y) :=
+  sup_le (e.bar_mono hh (by wt) le_sup_left) (e.bar_mono hh (by wt) le_sup_right)
+
+theorem gap_bar_le (y : W.BHost A Y) :
+    W.bmass.gap (v.bar h A X) (v.bar h A Y) ≤ v.weight * h * gap X Y := by
+  have z := (v.strict_bred hh A).mono_le (by wt) (e.bar_inf_le hh x y)
+  rwₒ [Charge.gap, gap, mul_sub, ← e.bmass_bar hh x, ← e.bmass_bar hh (A := A)]
+  exact sub_le_sub_left z _
+
+theorem map_bar_of_iso (b : W.Bundle B) (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) :
+    (v.bredArr h f).map (v.bar h A X) = v.bar h B ((W.Harr f).map X) :=
+  e.bar_mono_arr hh x b hf i.1
 
 end Extended
 
-variable (W) in
-public theorem barRules : BarRules W where
-  bmass_bar := Extended.mass
-  bar_inf_le := Extended.inf_bar_le
-  le_bar_sup e hh x y :=
-    sup_le (e.bar_mono hh (by wt) le_sup_left) (e.bar_mono hh (by wt) le_sup_right)
-  gap_bar_le {v _ A _ _} e hh x y := by
-    have z := (v.strict_bred hh A).mono_le (by wt) (e.inf_bar_le hh x y)
-    rwₒ [Charge.gap, gap, mul_sub, ← e.mass hh x, ← e.mass hh (A := A)]
-    exact sub_le_sub_left z _
-  map_bar_of_iso e hh x b hf i := e.bar_mono_arr hh x b hf i.1
+namespace Normal
+variable {v : W.Place} (n : v.Normal) (hh : 0 ≤ h)
+include n hh
 
-attribute [local instance] barRules
+theorem bmass_bred (a : W.Bundle A) : W.bmass (v.bred h A).full = h * W.r A := by
+  rw [v.bmass_bred hh a, n.one, one_mul]
 
-variable (W) in
-public theorem normalRules : NormalRules W where
-  bmass_bred {v} {_ _} n hh a := by rw [v.bmass_bred hh a, n.one, one_mul]
-  bmass_bar n hh x := by rw [n.toExtended.bmass_bar hh x, n.one, one_mul]
-  gap_bar_le n hh x y := by simpa only [n.one, one_mul] using n.toExtended.gap_bar_le hh x y
+theorem bmass_bar (x : W.BHost A X) : W.bmass (v.bar h A X) = h * len X := by
+  rw [n.toExtended.bmass_bar hh x, n.one, one_mul]
+
+theorem gap_bar_le (x : W.BHost A X) (y : W.BHost A Y) :
+    W.bmass.gap (v.bar h A X) (v.bar h A Y) ≤ h * gap X Y := by
+  simpa only [n.one, one_mul] using n.toExtended.gap_bar_le hh x y
+
+end Normal
 
 /-! ### Slice -/
 
-lemma tail_on' (v : W.Place) (s h A) :
+private lemma tail_on' (v : W.Place) (s h A) :
     v.tail s h A :ₒ v.bred h A ⟶ v.bline s * v.bred (h-s) A := by
   have t := (v.up_on (h-s) h A).back
   rw [shift, Ob.back_mul, show h - s - h = -s by abel] at t
   exact t
 
-lemma paste_shortExact (v : W.Place) (hs : 0 ≤ s) (le : s ≤ h) (a : W.Bundle A) :
-    ShortExact (v.paste s h A) (v.tail s h A) := by
+section Slice
+variable (v : W.Place) (hs : 0 ≤ s) (le : s ≤ h)
+
+@[wt] theorem src_tail (_ : 0 ≤ s) (_ : s ≤ h) (A : W.C.Ob) : (v.tail s h A).src = v.bred h A :=
+  (v.tail_on' ..).src
+
+@[wt] theorem tgt_tail (_ : 0 ≤ s) (_ : s ≤ h) (A : W.C.Ob) :
+    (v.tail s h A).tgt = v.bline s * v.bred (h-s) A :=
+  (v.tail_on' ..).tgt
+
+theorem tail_nat (_ : 0 ≤ s) (_ : s ≤ h) (hf : f :ₒ A.back ⟶ B.back) :
+    v.tail s h B ⊚ v.bredArr h f = (v.bline s).id * v.bredArr (h-s) f ⊚ v.tail s h A := by
+  rw [tail, bredArr, ← back_comp, ← v.up_redArr _ _ hf.front_eq, back_comp, tail, bredArr,
+    shiftArr, Arr.back_mul, show h - s - h = -s by abel, back_id, bline]
+
+theorem paste_mul_right (_ : 0 ≤ s) (_ : s ≤ h) (A B : W.C.Ob) :
+    v.paste s h (A*B) = v.paste s h A * B.back.id := by
+  rw [paste, down_mul, Arr.back_mul, back_id, paste]
+
+theorem paste_mul_left (_ : 0 ≤ s) (_ : s ≤ h) (A B : W.C.Ob) :
+    v.paste s h (A*B) = A.back.id * v.paste s h B := by
+  rw [paste, mul_down, Arr.back_mul, back_id, paste]
+
+@[wt] theorem mono_paste (_ : 0 ≤ s) (_ : s ≤ h) (A : W.C.Ob) : (v.paste s h A).Mono :=
+  (mono_back _).mpr (v.epi_down ..)
+
+include hs
+
+theorem paste_comp {t : ℝ} (lt : s ≤ t) (le : t ≤ h) (A : W.C.Ob) :
+    v.paste t h A ⊚ v.paste s t A = v.paste s h A := by
+  rw [paste, paste, ← back_comp, v.down_down hs lt le, paste]
+
+include le
+
+@[wt] theorem src_paste (A : W.C.Ob) : (v.paste s h A).src = v.bred s A :=
+  (v.down_on hs le A).back.src
+
+@[wt] theorem tgt_paste (A : W.C.Ob) : (v.paste s h A).tgt = v.bred h A :=
+  (v.down_on hs le A).back.tgt
+
+theorem paste_nat (hf : f :ₒ A.back ⟶ B.back) :
+    v.bredArr h f ⊚ v.paste s h A = v.paste s h B ⊚ v.bredArr s f := by
+  rw [bredArr, paste, ← back_comp, v.down_redArr hs le hf.front_eq, back_comp, paste, bredArr]
+
+theorem shortExact_paste (a : W.Bundle A) : ShortExact (v.paste s h A) (v.tail s h A) := by
   rw [paste, tail, shortExact_back]
   have t := v.shortExact_up_down (sub_nonneg.mpr le) (sub_le_self _ hs) a
   rwa [sub_sub_cancel] at t
 
-variable (W) in
-public theorem sliceRules : SliceRules W where
-  src_paste v hs le A := (v.down_on hs le A).back.src
-  tgt_paste v hs le A := (v.down_on hs le A).back.tgt
-  src_tail v _ _ _ := (v.tail_on' ..).src
-  tgt_tail v _ _ _ := (v.tail_on' ..).tgt
-  shortExact_paste := paste_shortExact
-  mono_paste v _ _ _ := (mono_back _).mpr (v.epi_down ..)
-  epi_tail v hs le a := (v.paste_shortExact hs le a).epi
-  paste_nat v hs le hf := by rw [bredArr, paste, ← back_comp, v.down_redArr hs le hf.front_eq,
-    back_comp, paste, bredArr]
-  tail_nat {s h _ _ _} v _ _ hf := by
-    rw [tail, bredArr, ← back_comp, ← v.up_redArr _ _ hf.front_eq, back_comp, tail, bredArr,
-      shiftArr, Arr.back_mul, show h - s - h = -s by abel, back_id, bline]
-  paste_mul_right v _ _ A B := by rw [paste, down_mul, Arr.back_mul, back_id, paste]
-  paste_mul_left v _ _ A B := by rw [paste, mul_down, Arr.back_mul, back_id, paste]
-  paste_comp v hs lt le A := by rw [paste, paste, ← back_comp, v.down_down hs lt le, paste]
+@[wt] theorem epi_tail (a : W.Bundle A) : (v.tail s h A).Epi := (v.shortExact_paste hs le a).epi
 
-attribute [local instance] sliceRules
+end Slice
 
 /-! ### Parts -/
 
-omit [W.Strict] in
-lemma map_tail' (v : W.Place) (s h A U) :
+section Parts
+variable (v : W.Place)
+
+omit [W.Strict]
+
+private lemma map_tail' (s h A U) :
     (v.tail s h A).map U = (v.bline s).full ⊛ v.tailPart s h A U :=
   (v.bline_rmul_neg_rmul s (map_le_full ..)).symm
 
-lemma tailPart_le' (v : W.Place) (hs : 0 ≤ s) (le : s ≤ h) (A U) :
+theorem frontPart_mono (s h : ℝ) (A : W.C.Ob) : Monotone (v.frontPart s h A) :=
+  fun _ _ e => comap_mono _ e
+
+theorem tailPart_mono (s h : ℝ) (A : W.C.Ob) : Monotone (v.tailPart s h A) :=
+  fun _ _ e => rmul_mono le_rfl (map_mono _ e)
+
+theorem tailPre_mono (s h : ℝ) (A : W.C.Ob) : Monotone (v.tailPre s h A) :=
+  fun _ _ e => comap_mono _ (rmul_mono le_rfl e)
+
+theorem map_frontPart (s h : ℝ) (A : W.C.Ob) (U : W.C.Back.Cut) :
+    (v.paste s h A).map (v.frontPart s h A U) = (v.paste s h A).im ⊓ U :=
+  map_comap ..
+
+variable [W.Strict] (hs : 0 ≤ s) (le : s ≤ h)
+include hs le
+
+@[wt] theorem frontPart_le (A : W.C.Ob) (U : W.C.Back.Cut) :
+    v.frontPart s h A U ≤ (v.bred s A).full := by unfold frontPart; wt
+
+@[wt] theorem tailPart_le (A : W.C.Ob) (U : W.C.Back.Cut) :
     v.tailPart s h A U ≤ (v.bred (h-s) A).full := by unfold tailPart; wt
 
-attribute [local wt] tailPart_le'
+@[wt] theorem tailPre_le (A : W.C.Ob) (V : W.C.Back.Cut) :
+    v.tailPre s h A V ≤ (v.bred h A).full := by unfold tailPre; wt
 
-variable (W) in
-public theorem partRules : PartRules W where
-  frontPart_le v hs le A U := by unfold frontPart; wt
-  tailPart_le := tailPart_le'
-  tailPre_le v hs le A V := by unfold tailPre; wt
-  frontPart_mono v s h A := fun _ _ e => comap_mono _ e
-  tailPart_mono v s h A := fun _ _ e => rmul_mono le_rfl (map_mono _ e)
-  tailPre_mono v s h A := fun _ _ e => comap_mono _ (rmul_mono le_rfl e)
-  map_frontPart v s h A U := map_comap ..
-  tailPart_le_iff {s _ _ _ _} v hs le hu hv := by
-    rwₒ [tailPre, ← map_le_iff_le_comap]
-    constructor
-    · intro e
-      rw [map_tail']
-      exact rmul_mono le_rfl e
-    · intro e
-      exact le_trans (rmul_mono le_rfl e) (v.bline_neg_rmul_rmul s hv).le
-  tailPre_tailPart v hs le a hu := by
-    rwₒ [tailPre, ← map_tail', comap_map, inf_of_le_left, (v.shortExact_paste hs le a).eq]
-  tailPart_tailPre v hs le a hv := by
-    rwₒ [tailPart, tailPre, (v.epi_tail hs le a).map_comap, v.bline_neg_rmul_rmul _ hv]
-  bmass_split {s h A U} v hs le a hu := by
-    have hu' := v.tailPart_le' hs le A U
-    rwₒ [frontPart, W.bmass.comap_mono_arr, (v.shortExact_paste hs le a).eq,
-      ← v.bmass_bline_rmul s (v.tor_red (sub_nonneg.mpr le) A) hu', ← map_tail',
-      inf_comm, add_comm, W.bmass.map]
-  tailPart_map {s _ _ _ _} v hs le hf U := by
-    rwₒ [tailPart, ← map_comp, v.tail_nat hs le hf, map_comp, map_tail',
-      (v.flat_bline s).map_full_rmul, v.bline_neg_rmul_rmul s (map_le_full ..)]
-  tailPre_comap v {_ _} hs le {_ _ _} hf {_} hv := by
-    rwₒ [tailPre, ← comap_full_rmul, ← comap_comp, ← v.tail_nat hs le hf, comap_comp, tailPre]
+theorem tailPart_le_iff (hu : U ≤ (v.bred h A).full) (hv : V ≤ (v.bred (h-s) A).full) :
+    v.tailPart s h A U ≤ V ↔ U ≤ v.tailPre s h A V := by
+  rwₒ [tailPre, ← map_le_iff_le_comap]
+  constructor
+  · intro e
+    rw [map_tail']
+    exact rmul_mono le_rfl e
+  · intro e
+    exact le_trans (rmul_mono le_rfl e) (v.bline_neg_rmul_rmul s hv).le
 
-attribute [local instance] partRules
+theorem tailPart_map (hf : f :ₒ A.back ⟶ B.back) (U : W.C.Back.Cut) :
+    v.tailPart s h B ((v.bredArr h f).map U) = (v.bredArr (h-s) f).map (v.tailPart s h A U) := by
+  rwₒ [tailPart, ← map_comp, v.tail_nat hs le hf, map_comp, map_tail',
+    (v.flat_bline s).map_full_rmul, v.bline_neg_rmul_rmul s (map_le_full ..)]
+
+theorem tailPre_comap (hf : f :ₒ A.back ⟶ B.back) (hv : V ≤ (v.bred (h-s) B).full) :
+    v.tailPre s h A ((v.bredArr (h-s) f).comap V) =
+      (v.bredArr h f).comap (v.tailPre s h B V) := by
+  rwₒ [tailPre, ← comap_full_rmul, ← comap_comp, ← v.tail_nat hs le hf, comap_comp, tailPre]
+
+variable (a : W.Bundle A)
+include a
+
+theorem tailPre_tailPart (hu : U ≤ (v.bred h A).full) :
+    v.tailPre s h A (v.tailPart s h A U) = (v.paste s h A).im ⊔ U := by
+  rwₒ [tailPre, ← map_tail', comap_map, inf_of_le_left, (v.shortExact_paste hs le a).eq]
+
+theorem tailPart_tailPre (hv : V ≤ (v.bred (h-s) A).full) :
+    v.tailPart s h A (v.tailPre s h A V) = V := by
+  rwₒ [tailPart, tailPre, (v.epi_tail hs le a).map_comap, v.bline_neg_rmul_rmul _ hv]
+
+theorem bmass_split (hu : U ≤ (v.bred h A).full) :
+    W.bmass (v.frontPart s h A U) + W.bmass (v.tailPart s h A U) = W.bmass U := by
+  have hu' := v.tailPart_le hs le A U
+  rwₒ [frontPart, W.bmass.comap_mono_arr, (v.shortExact_paste hs le a).eq,
+    ← v.bmass_bline_rmul s (v.tor_red (sub_nonneg.mpr le) A) hu', ← map_tail',
+    inf_comm, add_comm, W.bmass.map]
+
+end Parts
 
 /-! ### Restriction -/
 
-variable {v : W.Place}
+namespace Extended
+variable {v : W.Place} (e : v.Extended) (hs : 0 ≤ s) (le : s ≤ h) (x : W.BHost A X)
+include e hs le x
 
-lemma Extended.front_bar (e : v.Extended) (hs : 0 ≤ s) (le : s ≤ h) (x : W.BHost A X) :
-    v.frontPart s h A (v.bar h A X) = v.bar s A X := by
+theorem frontPart_bar : v.frontPart s h A (v.bar h A X) = v.bar s A X := by
   rw [frontPart, paste, bar, ← (v.down_on hs le A).perp_map, e.down_spec hs le x.host, bar]
 
-lemma Extended.tail_bar (e : v.Extended) (hs : 0 ≤ s) (le : s ≤ h) (x : W.BHost A X) :
-    v.tailPart s h A (v.bar h A X) = v.bar (h-s) A X := by
+theorem tailPart_bar : v.tailPart s h A (v.bar h A X) = v.bar (h-s) A X := by
   have hk := sub_nonneg.mpr le
   rw [tailPart, tail, bar, ← (v.up_on ..).perp_comap, (e.dom x.host).up_spec hk (sub_le_self _ hs),
     show h - s - h = -s by abel, shiftCut, shift, perp_full_mul _ (e.spec_le hk x.host)]
   exact v.bline_neg_rmul_rmul s (bar_le ..)
 
-variable (W) in
-public theorem restrictRules : RestrictRules W where
-  frontPart_bar := Extended.front_bar
-  tailPart_bar := Extended.tail_bar
-
+end Extended
 end OAI.NumberTheory.BSD.RADCOM.Coh.Place

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.HN
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -9,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Folding
 
 open Sheet Ob Arr Cut OAI.NumberTheory.HeckeWeil.AR
 
-variable {W : Coh} [W.Strict] [BackLocal]
+variable {W : Coh} [W.Strict]
   {v : W.Place} {b h : ℝ} {A B : W.C.Ob} {U V : W.C.Back.Cut}
   {X : W.G.Back.Cut}
 
@@ -45,8 +46,6 @@ theorem r : W.r (v.toward h A U) = W.r A :=
 theorem bundle : W.Bundle (v.toward h A U) :=
   v.bundle_toward u.pos u.reg.bundle u.le
 
-variable [BackAPI]
-
 theorem d : W.d (v.toward h A U) = h * W.r A - W.bmass U := by
   rw [← u.bundle.cost_full, u.H, u.cost u.reg.bundle.regular_full,
     u.reg.bundle.cost_full, u.reg.neutral.eq, len_full, rk_H, zero_add,
@@ -70,7 +69,6 @@ theorem capped : Capped W (v.toward h A U) (-h) 0 := by
 
 variable [W.Metric]
 
-omit [BackAPI] in
 theorem host : (project v b h A U).host = W.H A := u.H
 
 theorem cap : (project v b h A U).InCap b (b+h) := by
@@ -221,7 +219,7 @@ theorem gap_tailPre (n : v.Normal) (hs : 0 ≤ s) (l : s ≤ h) (a : W.Bundle A)
   rw [Charge.gap_eq_sup, Charge.gap_eq_sup, e,
     bmass_tailPre n hs l a w, bmass_tailPre n hs l a m, add_sub_add_left_eq_sub]
 
-theorem Target.expand_left [BackAPI] [W.Metric] (u : Target v (h-s) A U)
+theorem Target.expand_left [W.Metric] (u : Target v (h-s) A U)
     (hs : 0 ≤ s) (l : s ≤ h) :
     project v (b+s) (h-s) A U = project v b h A (v.tailPre s h A U) := by
   have q : Target v h A (v.tailPre s h A U) :=
@@ -233,7 +231,7 @@ theorem Target.expand_left [BackAPI] [W.Metric] (u : Target v (h-s) A U)
     u.n.toExtended.tailPart_bar hs l x.toBHost,
     show b+s+(h-s) = b+h by ring]
 
-omit [W.Strict] [BackLocal] in
+omit [W.Strict] in
 theorem project_shift [W.Metric] :
     project v (b+s) h A U = (project v b h A U).shift s := by
   rw [project, project, NFlag.shift_shift, add_right_comm]

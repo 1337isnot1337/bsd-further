@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Action
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.PairedBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.BandStable
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Sheet
@@ -43,7 +43,7 @@ private lemma map_ker {C : Sheet} {f p q : C.Arr} {X Y : C.Ob}
   rwₒ [Arr.map_le_iff_le_comap, ← Arr.ker_comp, ← e, Arr.ker_comp]
   exact f.comap_mono bot_le
 
-variable [Pen.Laws] [Coh.HJetAPI]
+variable [Pen.Laws]
   {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
   (h : Panel v y z c m)
   {A C D : HMat ℕ} {U : Set (Z G)} {e : Event}
@@ -99,7 +99,7 @@ private lemma pz {i} (hi : i ∈ z) (g d) :
   rw [h.dp ha hc hu]
   have r : (v.q.gS A B w).full ≤ (v.proj A B w U).src.full := by rw [src_proj]
   have j : W.hdy T.E .E C i g d ≤ (W.η.ob (W.horiz T.E C)).full :=
-    W.hjet_le T.E hc hi (h.room.color hi) g d
+    W.hjet_le T.E hc hi (a := .E) g d
   have k : (v.proj A B w U).map (v.q.gS A B w).full ≤ (v.q.gS A B w).full := by
     exact (Arr.map_le_full ..).trans (by rw [tgt_proj])
   exact (Arr.map_mul_id r j).le.trans (mul_le_mul' k le_rfl)

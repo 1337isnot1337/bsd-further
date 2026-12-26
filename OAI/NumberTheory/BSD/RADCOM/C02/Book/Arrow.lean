@@ -93,21 +93,17 @@ lemma tgt_perm {n m} (g : Wire n ≃ Wire m) : (perm B g).tgt = B.bit ^ m :=
 
 attribute [local wt] src_link tgt_link iso src_perm tgt_perm perm_iso
 
-variable [BackAPI]
-
 lemma arrow_on' (g : α ≃ β) : e.arrow f g :ₒ f.box.back ⟶ e.box.back := by
   rw [arrow_eq]; wt
 
 lemma arrow_iso' (g : α ≃ β) : (e.arrow f g).Iso := by
   rw [arrow_eq]; wt
 
-omit [BackAPI] in
 lemma arrow_eq_of (g : α ≃ β) (a : W.C.Arr) (ha : a.tgt = f.box)
     (h : perm B (e.code f g) ⊚ e.link = f.link ⊚ a) :
     e.arrow f g = a.back := by
   rwₒ [arrow_eq, h, ← Arr.comp_assoc, f.iso.inv_comp, Arr.id_comp]
 
-omit [BackAPI] in
 lemma perm_code_id (g : α ≃ β) (h : e.n = f.n)
     (label : ∀ x, f.label (g x) = cast (congrArg Wire h) (e.label x)) :
     perm B (e.code f g) = (B.bit ^ e.n).id :=
@@ -143,7 +139,6 @@ lemma arrow_symm' (g : α ≃ β) : f.arrow e g.symm = (e.arrow f g).inv := by
     ← (e.arrow_iso' f g).inv_comp, Arr.comp_assoc, ← arrow_trans',
     Equiv.self_trans_symm, arrow_refl', Arr.comp_id]
 
-omit [BackAPI] in
 lemma link_prod : (e.prod f).link = e.link * f.link := rfl
 
 lemma arrow_prodAssoc' (h : B.Enc γ) :

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Defs
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
@@ -8,7 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
 /-!
 # Unary jets are fans
 
-Packaged using lengths and adapted rows in JetLaw.
+Packaged using lengths and adapted rows in JetProof.
 -/
 
 public section
@@ -53,7 +53,7 @@ private lemma template {L : Type*} {Λ : Type} [Lattice L] [OrderBot L]
 
 namespace Coh
 
-variable [JetLaw] (W : Coh) [W.Coords] (E : Curve) (t : ℝ) {w : ℝ}
+variable (W : Coh) [W.Coords] (E : Curve) (t : ℝ) {w : ℝ}
 
 lemma fan_jet (hw : 0 < w) : IsFan ⊥ (W.η.ob (W.unary t w)).full w (W.jet E t w) := by
   refine template (.ofLen bot_le) Sheet.Cut.len_bot hw 1

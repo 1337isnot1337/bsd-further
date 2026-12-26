@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
+public import OAI.NumberTheory.BSD.RADCOM.HMat.Span
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
@@ -8,6 +10,15 @@ import OAI.NumberTheory.BSD.RADCOM.Region.Tangent
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open HMat
+
+/-- A closed domain supported on given axes, rays nonzero. -/
+structure WallDom.On (D : WallDom) (s : Finset ℕ) : Prop extends D.Closed where
+  valid {A} : D.Valid A → A.On s
+  cols {v} : D.Ray v → v.Cols s
+  ne {v} : D.Ray v → v ≠ 0
+
+theorem WallDom.axes_on (s : Finset ℕ) (rw : Bool) : (axes s rw).On s :=
+  ⟨axes_closed .., fun h => h.on, fun h => h.cols, fun h => h.ne⟩
 
 namespace WallRep.DetRay
 
@@ -84,7 +95,7 @@ theorem span_profile (h : W.IsDet D ℓ s c) (hv : D.Ray v) (hA : D.Valid A) (pd
   ring
 
 theorem freeze_length
-    [WallRayTheory] [ℓ.Strict] [Nontrivial J]
+    [ℓ.Strict] [Nontrivial J]
     {p : Wall J} {V : WallRep C J} {f : HMat ℕ → C.Arr}
     (h : W.IsDet D ℓ s c) (hp : D.Step p) (fz : W.Freeze D p V f) (t : V.Typed D) (hA : D.Valid A)
     : ℓ.obj (V.X A) = c * p.t * (diagId s).capacity p.v.sq A := by
@@ -95,18 +106,31 @@ theorem freeze_length
 theorem cost_sq (hv : D.Ray v) : (diagId s).IsCost v.sq := isCost_sq (diagId_nonneg s) (row d hv)
 
 end WallRep.DetRay
-open WallRep.DetRay
 
-theorem wall_det_theory [WallFreezeTheory] : WallDetTheory where
-  toWallFreezeTheory := inferInstance
-  grows h d hv := fun _ a =>
-    let ⟨_, g⟩ := profile d h hv a
-    g.growsAt d.toClosed h.isLocal a hv
-  profile h d := span_profile d h
-  freeze_shape h d hp fz t := by
-    obtain ⟨r, g⟩ :=
-      capacity_regular d (fz.isLocal d.toClosed hp t h.isLocal) (cost_sq d hp.ray)
-        (fun _ => freeze_length d h hp fz t)
-    exact ⟨r, fun _ hv ne => g hv (fun le => ne (le.trans ⟨_, rfl⟩))⟩
+namespace WallRep.IsDet
+
+variable
+  {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
+  {v : QRow ℕ} (h : W.IsDet D ℓ s c) (d : D.On s)
+include h d
+
+theorem grows (hv : D.Ray v) : W.Grows D ℓ v := fun _ a =>
+  let ⟨_, g⟩ := DetRay.profile d h hv a
+  g.growsAt d.toClosed h.isLocal a hv
+
+theorem profile {A : HMat ℕ} (hv : D.Ray v) (hA : D.Valid A) (pd : A.PosDefOn s)
+    : W.Profile D ℓ A v (A.span s v) (c * (A.restr s).detP / A.span s v) :=
+  DetRay.span_profile d h hv hA pd
+
+theorem freeze_shape
+    [ℓ.Strict] [Nontrivial J] {W' : WallRep C J} {p : Wall J} {f : HMat ℕ → C.Arr}
+    (hp : D.Step p) (fz : W.Freeze D p W' f) (t' : W'.Typed D)
+    : W'.Regular D ℓ ∧ ∀ ⦃v⦄, D.Ray v → ¬ v.RowLE p.v → W'.Grows D ℓ v := by
+  obtain ⟨r, g⟩ :=
+    DetRay.capacity_regular d (fz.isLocal d.toClosed hp t' h.isLocal) (DetRay.cost_sq d hp.ray)
+      (fun _ => DetRay.freeze_length d h hp fz t')
+  exact ⟨r, fun _ hv ne => g hv (fun le => ne (le.trans ⟨_, rfl⟩))⟩
+
+end WallRep.IsDet
 
 end OAI.NumberTheory.BSD.RADCOM

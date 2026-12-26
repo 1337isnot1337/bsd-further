@@ -26,8 +26,6 @@ private lemma Below.cost_le (h : W.Below A B) (x : W.Regular A X) :
   rw [cost_eq, cost_eq, ← h.eta]
   exact h.qdeg_le x.reg
 
-variable [BackAPI]
-
 private lemma Place.cost_shift (v : W.Place) (t) (x : W.Regular A X) :
     W.cost (v.shift t A) X = W.cost A X + v.weight*t*len X := by
   rw [cost_eq, cost_eq, v.eta_shift, v.qdeg_shift _ x.reg, Ob.codim, x.len_orth]
@@ -79,7 +77,7 @@ def first := 4 * returnPrecision * S.b
 
 abbrev seed := S.H S.r S.b S.first
 
-variable [BackAPI] [Coh.FlagLattice] [PacketAPI]
+variable [Coh.FlagLattice] [PacketAPI]
 variable [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
 variable {w : ℚ} {s t h i : ℝ} {X : W.G.Back.Cut}
 open Coh.FlagLattice

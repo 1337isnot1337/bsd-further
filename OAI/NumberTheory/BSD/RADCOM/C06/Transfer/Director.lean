@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Cast
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.TheoryProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.CastingProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Generate
@@ -39,7 +39,7 @@ theorem Pads.ranks {k : Deck C W P} (hk : Pads d r k) : k.Ranks := by
 
 include hd free
 
-theorem deck_exists [WallDetTheory]
+theorem deck_exists
     : ∃ k, Pads d r k := by
   have one A : ∃ (F : C.Map (W.R P)) (_ : F.Total) (_ : F.PP), Width A → IsPad d r A F := by
     by_cases h : Width A
@@ -78,7 +78,7 @@ theorem records {k : Deck C W P} (hk : Pads d r k) {π : Projections W E} (spot 
 
 /-- The stars generate because every base lane has zero deviation. Stacking on such a lane
 only renames the axes, so the recorded movie inherits the right action on its coefficient. -/
-private theorem generates_stars [JetLaw] [WallDetTheory] [C.Ab] [C.Ranked]
+private theorem generates_stars [C.Ab] [C.Ranked]
     {π : Projections W E} {k : Deck C W P} {x : Movie k E}
     (ids : IdEdges M.coeff) (sharp : π.Sharp d) (hx : Records d r π x) :
     Generates (x.Star M (d.cash M)) := by
@@ -110,7 +110,7 @@ private theorem generates_stars [JetLaw] [WallDetTheory] [C.Ab] [C.Ranked]
   rw [zero.ob l, State.atWidth_zero, State.play_rk, eq, hd.rk_zero, one_mul, mul_one] at h
   exact h.symm
 
-public theorem studio [JetLaw] [PacketRF.Pricing] [WallTheory]
+public theorem studio
     [W.Scaled] [C.Ab] [C.Ranked]
     (ext : Optimization.Extreme (attainable W P E M) (d.cash M)) (ids : IdEdges M.coeff) :
     HasStudio d r := by

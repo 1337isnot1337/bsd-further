@@ -38,7 +38,7 @@ lemma frequently_avoids {α} (h : ¬ RationalLabel α) : ∃ᶠ q in cofinite, A
       using (hq.1 σ).2
 
 lemma Session.Catch.excludes
-    [W.Zonal] [BackAPI] [M.Action] [M.Transfer] [M.Alignment]
+    [W.Zonal] [M.Action] [M.Transfer] [M.Alignment]
     {s : Session M} {d : Coord} {n w : ℚ} {z P U}
     (c : s.Catch d n z P U) (hn : 10 ≤ n) (hp : z.OK P w)
     (wide : 6*((s.q.val+1)*n) < w) (ne : U ≠ ⊥)
@@ -143,7 +143,7 @@ lemma Clear.step (cl : b.Clear N z P w U) (hz : z.OK P w) (he : 0 ≤ e)
       (by linarith) hm⟩
 
 /-- Without a candidate, tests preserve rank on bonded cuts. -/
-lemma Bond.disjoint [BackAPI] (bond : b.Bond P U) (hz : k.OK P w)
+lemma Bond.disjoint (bond : b.Bond P U) (hz : k.OK P w)
     {d : Coord} {α} (no : ¬ b.Located d α)
     (he : 0 ≤ e) (hw : 10 + d.deg * e < w) :
     U ⊓ (M.test k P d α e).ker = ⊥ := by
@@ -157,9 +157,9 @@ lemma Bond.disjoint [BackAPI] (bond : b.Bond P U) (hz : k.OK P w)
     (by linarith) (by linarith only [b.twentyF h])
 end
 
-variable [BackAPI] [M.Action] [M.Transfer]
+variable [M.Action] [M.Transfer]
 
-lemma exists_ranging [M.Laws] [M.Energy] [BackLocal]
+lemma exists_ranging [M.Laws] [M.Energy]
     (xy : x.Apart y) (cmp : M.Comparable v R c x y) :
     ∃ ρ > 0, ∀ᶠ q in cofinite, b.Ranging ρ q := by
   obtain ⟨ρ,pos,le,ev⟩ := cmp b.n₀ b.n_pos

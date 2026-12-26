@@ -4,8 +4,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Optics
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Grating
 import OAI.NumberTheory.BSD.RADCOM.C14.Detect.WallBoundary
@@ -27,8 +27,8 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Detect
 open Sheet Mix
 
-variable [BackAPI] [PacketAPI]
-variable [Kernel] [Coh.HWallsAPI] [WallDetTheory]
+variable [PacketAPI]
+variable [Kernel]
 
 namespace Optics.Valid
 
@@ -110,7 +110,7 @@ theorem spot (u t g : T.E.dyadic) (i : o.Arm)
     exact Step.map_packet M ok.jet_plane (ok.graph_step j) js
       (by rw [plane_sub_jet]; exact ok.graph_fits hc' j)
 
-variable [MarkerAPI] [Coh.JetShortenAPI]
+variable [MarkerAPI]
 
 public theorem ready : o.Ready M where
   header := ok.V_eq M

@@ -90,8 +90,6 @@ theorem deep : 4 * n.A ≤ n.c * n.p.T * n.p.L ^ 5 := by
 
 theorem reg : W.Register n.L.U := h.lodge.register_U
 
-variable [BackAPI]
-
 theorem k (i) : n.L.theta ≤ n.P.k i := by
   have l := len_mono (h.placement.contains 0 i)
   rw [h.lodge.len_I, h.placement.len] at l
@@ -99,14 +97,12 @@ theorem k (i) : n.L.theta ≤ n.P.k i := by
 
 theorem k_nn (i) : 0 ≤ n.P.k i := h.lodge.theta_nonneg.trans (h.k i)
 
-theorem dall [DrumAPI] : n.Dall.Good := h.drum.extend h.reg
+theorem dall : n.Dall.Good := h.drum.extend h.reg
 
-theorem scores [BackLocal] [DrumAPI] : n.Z.Scores n.D n.L.rel :=
+theorem scores : n.Z.Scores n.D n.L.rel :=
   Ridge.Wind.scores h.ridge h.drum
 
 end Good
-
-variable [BackAPI] [DrumAPI]
 
 theorem dall_full (n : Note W R) (B w) :
     n.Dall.full B w = n.D.full B w * (W.H n.L.U).full :=
@@ -118,7 +114,6 @@ theorem dall_rank (n : Note W R) (B w) :
 
 end Note
 
-variable [BackAPI] [BackLocal] [DrumAPI]
 variable [Reception] [FiniteSurvival] [TapeComparison]
 
 namespace Note

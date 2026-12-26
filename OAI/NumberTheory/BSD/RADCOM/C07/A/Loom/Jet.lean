@@ -2,8 +2,8 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.JetWeft
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.UnaryAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 
@@ -25,8 +25,6 @@ def taggedJet (s : CombStage W Ps) (E : Curve) (t c : ℝ) (tag : E.dyadic → E
   obj := W.unary t c
   pkt g := (jetWeft s E t c).pkt (tag g)
 
-variable [HJetAPI]
-
 theorem stage_hdy
     (s : CombStage W Ps)
     (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
@@ -34,8 +32,8 @@ theorem stage_hdy
     : IsFanFam ⊥ (s.hi (W.horiz E A)) t A.diagonal
       (fun i g x => s.sp (W.horiz E A) (W.hdy E a A i g x)) := by
   cases s with
-  | gen => exact W.fam_hdy E h (Finset.Subset.refl _) axes
-  | loc p d hp hd => exact W.fam_hdyAt E (good p hp) hd h (Finset.Subset.refl _) axes
+  | gen => exact W.fam_hdy E h (Finset.Subset.refl _)
+  | loc p d hp hd => exact W.fam_hdyAt E (good p hp) hd h (Finset.Subset.refl _)
 
 variable (E : Curve) (good : ∀ p ∈ Ps, E.Good p) {c : ℝ}
 include good
@@ -51,11 +49,9 @@ theorem jetWeft_zero_good (s : CombStage W Ps) (rc : RatReal c) (hc : 0 < c)
       (by simp)
   unfold hdy at hh
   rw [W.horiz_axis E 0 hq] at hh
-  simp_rw [W.hjet_axis E hcolor hq, Nat.cast_zero] at hh
+  simp_rw [W.hjet_axis, Nat.cast_zero] at hh
   rw [HMat.diagonal_rat_smul, HMat.diagonal_diagId, ite_eq_left (by simp), mul_one] at hh
   exact hh
-
-variable [JetShortenAPI]
 
 theorem jetWeft_iso
     (s : CombStage W Ps) (rc : RatReal c) (hc : 0 < c) (t : ℝ) {tag} (ht : SignedTag tag)
@@ -84,7 +80,6 @@ theorem jetWeft_good (s : CombStage W Ps) (rc : RatReal c) (hc : 0 < c) (t : ℝ
     : (jetWeft s E t c).Good c :=
   taggedJet_good E good s rc hc t .id
 
-omit [HJetAPI] in
 theorem jetWeft_shorten
     (s : CombStage W Ps) (t : ℝ)
     {d : ℝ}

@@ -89,7 +89,7 @@ variable [W.Zonal]
 private def wallTest (p : Post a) (w : ℚ) (x : Option KB) (r : ℚ) :=
   M.test p (S.form p w) .X x (r/2)
 
-variable [BackAPI] [Coh.FlagLattice] [PacketAPI]
+variable [Coh.FlagLattice] [PacketAPI]
 variable [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
 variable [AlignAPI]
 
@@ -103,7 +103,7 @@ private lemma guard :
     (by norm_num; linarith [S.tick_lt]) (by simp)] at h
   exact S.launch (bot_unique h)
 
-variable [M.Restores] [WallGeometry]
+variable [M.Restores]
 
 private lemma slow (tw : p.Twin S.r) {x}
     (guard : ¬ S.seed ≤ (M.test S.r (S.form S.r S.b) .X x (2*S.tick)).ker)
@@ -135,7 +135,7 @@ private lemma slow (tw : p.Twin S.r) {x}
     rw [Rat.cast_sub] at k
     linear_combination k
 
-omit [AlignAPI] [M.Restores] [WallGeometry] in
+omit [AlignAPI] [M.Restores] in
 private lemma intersects {s} (hw : 0 < w) (lt : r < w)
     (big : (w:ℝ)-len (S.H p w s) < r) (x) :
     S.H p w s ⊓ (S.wallTest p w x r).ker ≠ ⊥ := by

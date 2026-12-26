@@ -58,8 +58,6 @@ theorem liftPrice_le_price (u : ∀ i, W.Regular A (U i)) :
       Z.price v T A U :=
   le_add_of_nonneg_right (p.register.delta_nonneg p.rate.tpos u)
 
-variable [BackAPI] [BackLocal]
-
 theorem delta_le_price (U) : W.delta T A U ≤ Z.price v T A U :=
   le_add_of_nonneg_left (p.combined.liftPrice_nonneg (v.bar_le ..))
 

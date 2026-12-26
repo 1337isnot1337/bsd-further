@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Base
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Charge
@@ -52,8 +52,7 @@ structure Stage (T : Tower) (W : Coh) [W.Coords] (p : Nat.Primes) where
   hp : T.E.Good p
   e : Motor d ω Y
 
-variable [Coh.HWallsAPI]
-    [Pen.Laws] [Coh.HJetAPI]
+variable [Pen.Laws]
     {s t : Finset ℕ} (P : Stage T W p)
 local notation "v" => W.place p
 
@@ -266,12 +265,12 @@ lemma Reader.mul {P : Stage T W p} {g c} {a b : W.C.Arr}
   intro z hz col
   rw [Coh.hjetAt, diag_union hd, eq]
   rcases Finset.mem_union.mp hz with hz | hz
-  · rw [W.hjet_add_left T.E hs ht hd hz col,
-      ((W.reg_hjet T.E hs hz col _ _).dom v).spec_mul_red_full P.nn
+  · rw [W.hjet_add_left T.E hs ht hd hz,
+      ((W.reg_hjet T.E hs hz _ _).dom v).spec_mul_red_full P.nn
         (W.neutral_horiz _ ht.toPD).bundle, ← hb.src]
     exact (mul_le_mul' (ha.le hz col) le_rfl).trans (a.ker_mul_le b)
-  · rw [W.hjet_add_right T.E hs ht hd hz col,
-      ((W.reg_hjet T.E ht hz col _ _).dom v).spec_red_full_mul P.nn
+  · rw [W.hjet_add_right T.E hs ht hd hz,
+      ((W.reg_hjet T.E ht hz _ _).dom v).spec_red_full_mul P.nn
         (W.neutral_horiz _ hs.toPD).bundle, ← ha.src]
     exact (mul_le_mul' le_rfl (hb.le hz col)).trans (a.mul_ker_le b)
 

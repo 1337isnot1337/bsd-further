@@ -165,7 +165,7 @@ private lemma restoring [T.Laws] [M.Action] [M.Energy] [W.Linear ℂ]
       exact M.mult_natural hf (hf.add_aux hw) hm (by simpa)
     exact combo_comm x (by wt) (by wt) (e s hst.left) (e t hst.right)
 
-private lemma reach_add [T.Laws] [M.Action] [M.Energy] [W.Linear ℂ] [Pen.Steps] [BackAPI]
+private lemma reach_add [T.Laws] [M.Action] [M.Energy] [W.Linear ℂ] [Pen.Steps]
     {u : HMat ℕ} (hQ : b.OK Q) (hu : b.OK u)
     (hD : D.Step) (hon : D.On b.aux) (hz : ⟪D,b.gram⟫ = 0) (hle : u ≤ Q) :
     ∃ s, M.Reaches b Q (u+D) s := by
@@ -216,7 +216,7 @@ private lemma reach_add [T.Laws] [M.Action] [M.Energy] [W.Linear ℂ] [Pen.Steps
     rw [(iso hu).inv.iso.epi.im_comp (by wt)] at hk
     exact hk (Arr.mem_im.mpr ⟨x i, by rw [(onL i).src]; exact hx i, rfl⟩)
 
-public theorem restores [Pen.Steps] [BackAPI]
+public theorem restores [Pen.Steps]
     {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [W.Here]
     (M : Mix T W a) [M.Laws] [M.Action] [M.Energy]
     (lin : Nonempty (W.Linear ℂ)) : M.Restores := by

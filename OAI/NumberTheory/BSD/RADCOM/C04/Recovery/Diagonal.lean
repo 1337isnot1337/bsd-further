@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Recovery.Crossing
 public import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Criterion
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 import OAI.NumberTheory.BSD.RADCOM.C04.Diagonal.Bridge
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.DepthBasic
 
@@ -84,7 +84,7 @@ private lemma series (w : ℝ) :
       exact le_bot_iff.mp (((h.rf.valid.ker_arr_jointRes_iff W.η B A w X).mpr ⟨hi,le⟩).trans_eq
         (h.rf.iso_jointRes part w).mono.ker)
 
-lemma db [JetLaw] (B : Box) (w : ℝ) {c} (hc : 0 < c) :
+lemma db (B : Box) (w : ℝ) {c} (hc : 0 < c) :
     D.fam.PacketDB a (D.bloom Ps v) B w c :=
   (h.series good w).packetDB (h.uniform B w) hc
 

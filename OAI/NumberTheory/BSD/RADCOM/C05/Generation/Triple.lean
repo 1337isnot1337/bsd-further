@@ -24,7 +24,7 @@ private theorem freeze' {D E : GridDom} {X Y : Grid T C} {f : Face → HMat ℕ 
   rw [Finset.union_comm, add_comm]
 
 variable [C.Tensor] [C.Linear KB] [C.Rectangle] [C.Reg]
-   [C.Biexact] [C.Compatible KB] [T.BasicLaws] [WallFreezeTheory]
+   [C.Biexact] [C.Compatible KB] [T.BasicLaws]
   {t u i j o : Finset ℕ}
   {X Y Z U V W : Grid T C} {l r L R : Binary C}
 

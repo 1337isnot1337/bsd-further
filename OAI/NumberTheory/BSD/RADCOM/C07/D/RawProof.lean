@@ -110,7 +110,7 @@ private theorem raw
 
 /-- Permanent trials give markers with the separation properties. -/
 public theorem exists_raw [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [PhaseV.MaskTheory] [Pen.Laws] [SeparatorThm]
+    [PhaseV.MaskTheory] [Pen.Laws] [SeparatorThm]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]
     {P : GoodSet} [W.RRegular P]

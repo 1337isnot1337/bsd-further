@@ -4,8 +4,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Return
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.API
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Linear
@@ -318,7 +318,7 @@ def raw (q : ι → PacketRF W P E) : PacketRF J P E where
 
 lemma run (q : ι → PacketRF W P E) : k.machine.run q = (k.raw q).map r.back := rfl
 
-variable [FreeUl U] [L.Here] [D.Coords] [RFUITheory.{0}] [PacketRF.Pricing]
+variable [FreeUl U] [L.Here] [D.Coords] [RFUITheory.{0}]
 
 omit [r.back.Coords] in
 private lemma via_raw (hd : Detects C) (h : Controlled C U axes q a c) :
@@ -336,8 +336,6 @@ private lemma via_raw (hd : Detects C) (h : Controlled C U axes q a c) :
   · exact funext fun _ => k.via_ob _
   · exact funext fun _ => funext fun _ => k.via_arr _
   · rfl
-
-variable [JetLaw]
 
 lemma result (hd : Detects C) (h : Controlled C U axes q a c) : k.machine.Result q axes c := by
   have ht : (k.raw q).Typed axes := {
@@ -379,7 +377,7 @@ open Sheet Coh Filter
 
 public theorem machineTheory
     [Limit.Theory.{0}] [ReturnTheory.{0}]
-    [RLimitTheory.{0}] [JetLaw] [PacketRF.Pricing] :
+    [RLimitTheory.{0}] :
     MachineTheory where
   facility W _ _ _ _ _ _ P _ E _ := by
     obtain ⟨C,hd⟩ := exists_detects E

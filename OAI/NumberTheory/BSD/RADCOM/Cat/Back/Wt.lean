@@ -14,7 +14,7 @@ attribute [wt]
   Ob.back_mul Ob.back_zero Ob.back_plus Ob.front_one Ob.front_mul Ob.front_zero Ob.front_plus
   Ob.front_back Ob.back_front Arr.front_back Arr.back_front Ob.Apart.back Ob.Apart.front
 
-variable {C : Sheet} [BackAPI]
+variable {C : Sheet}
 
 @[wt]
 theorem Arr.Mono.back {f : C.Arr} (h : f.Mono) : f.back.Epi := (epi_back _).mpr h

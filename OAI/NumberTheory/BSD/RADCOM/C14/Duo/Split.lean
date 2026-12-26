@@ -33,7 +33,7 @@ lemma smaller {ι : Type} [Fintype ι] {F : ι → Box} (s : B.Split F) (a : A �
 lemma Allows.sub {x y : Depth d} (h : Allows e k B x y) (a : A ≤ B) : Allows e k A x y :=
   ⟨h.vx,h.hy,fun t ht => h.le t ⟨Band.cc_mono a.1 ht.1, ht.2.1, ht.2.2.trans a.2⟩⟩
 
-variable [BackAPI] [AddCommGroup Λ] (hv : V.Good) (hh : H.Good)
+variable [AddCommGroup Λ] (hv : V.Good) (hh : H.Good)
 include hv hh
 variable {g : Sites d Λ}
 
@@ -57,7 +57,7 @@ lemma up (h : A ≤ B) (w) :
   rwₒ [Drum.up_extend, map_mul_id, hv.map_up_raised a h]
   exact (cone_spans hv hh g e k B w).gens C r x y (a.trans h) valid
 
-public theorem sheetwise [DrumAPI] (g : Sites d Λ) (e k) :
+public theorem sheetwise (g : Sites d Λ) (e k) :
     (V.D.extend H.E).Sheetwise (cone V H g e k) where
   le _ _ := cone_le_full hv hh ..
   p _ _ _ h := del hv hh fun A r x => (hv.stable r x A).p h

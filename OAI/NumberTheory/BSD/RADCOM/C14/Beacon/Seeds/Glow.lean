@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Profile
 
@@ -107,8 +108,6 @@ private lemma gauss_scale (e : K.Enc α') {r t : α' → Dig (H q)}
   have hl : 0 ≤ log ((H q : ℝ)^2) :=
     log_nonneg (one_le_pow₀ (by exact_mod_cast (NeZero.one_le : 1 ≤ H q)))
   gcongr
-
-variable [BackAPI]
 
 include hn hH in
 lemma glow (e : K.Enc (α × U)) (hd : 0 < d)

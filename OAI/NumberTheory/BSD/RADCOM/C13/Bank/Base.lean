@@ -63,7 +63,7 @@ theorem push_rf : s.q.rf A = i.c.table (v.q.rf A) :=
 
 
 omit ha in
-theorem full [JetLaw] : (model h).Full (Y d) 1 K := by
+theorem full : (model h).Full (Y d) 1 K := by
   simpa only [model, spectator_rank, one_mul] using! h.finalStage.full.right (spectator h)
 
 omit ha in

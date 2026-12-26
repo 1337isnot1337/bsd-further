@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -24,7 +24,7 @@ variable
   {T : Tower} [T.Laws] [T.CoreBridge]
   {W : Coh} [W.Coords]
   {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
-  {b : Frame a} {Q : HMat ℕ} {i : ℕ} [Coh.HJetAPI] [PacketAPI]
+  {b : Frame a} {Q : HMat ℕ} {i : ℕ} [PacketAPI]
 
 omit [T.Laws] [M.Energy] [M.Transfer] [PacketAPI] in
 private lemma im_packet
@@ -44,8 +44,7 @@ private lemma agreement (hb : b.Valid) (he : b.slots = ∅) (hd : Q.DP b.mark) (
     M.hpacket b Q i = W.hdy T.E .E Q i := by
   have hq : b.OK Q := ⟨hb, by simpa [Frame.axes,Frame.aux,he] using hd.width, hd.pd⟩
   have hv := hb.row_unitRow hi
-  have fan := (W.fam_hdy T.E hd (Finset.Subset.refl _)
-    (a := .E) hb.color_mark).fan hi
+  have fan := (W.fam_hdy T.E hd (Finset.Subset.refl _) (a := .E)).fan hi
   funext P r
   have hle : W.hdy T.E .E Q i P r ≤ M.hpacket b Q i P r := by
     apply (M.le_packet_iff ..).mpr
@@ -88,13 +87,13 @@ private lemma agreement (hb : b.Valid) (he : b.slots = ∅) (hd : Q.DP b.mark) (
 
 end
 
-public theorem markerAPI [Coh.HJetAPI] [PacketAPI]
+public theorem markerAPI [PacketAPI]
     : MarkerAPI where
   hpacket_marker M := agreement M
   obj_axis {T} _ {W} _ {a} M _ {i q} hi hq := by
     rw [M.obj_marker (by simp [hi]) rfl, W.horiz_axis _ i hq]
   hpacket_axis {T} _ _ {W} _ {a} M _ _ _ {i q} hi hq P r := by
     rw [agreement M (by simp [hi]) rfl ((HMat.DP.diagId _).rat_smul hq) (by simp)]
-    exact W.hjet_axis _ hi hq _ _
+    exact W.hjet_axis _ _ _
 
 end OAI.NumberTheory.BSD.RADCOM.Mix

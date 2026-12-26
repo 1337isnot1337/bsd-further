@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Basic
 
@@ -22,7 +23,7 @@ def layer (X : W.C.Ob) (f : W.C.Back.Arr) : W.G.Back.Arr :=
 def gust (f : W.C.Back.Arr) (U : Thread W) : Thread W :=
   fun B w => (layer (D.S B w) f).map (U B w)
 
-variable [W.Here] [BackAPI]
+variable [W.Here]
 variable {A C : W.C.Ob} {f : W.C.Back.Arr} (hf : f :ₒ A.back ⟶ C.back)
 
 theorem layer_eq (X : W.C.Ob) (f : W.C.Back.Arr) :

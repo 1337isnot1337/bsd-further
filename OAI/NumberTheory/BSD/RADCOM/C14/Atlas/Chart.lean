@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Atlas.Defs
@@ -40,7 +41,7 @@ instance : Monoid (Chart W α) where
 
 end
 
-variable {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict]
   {α : Type} [DecidableEq α] {base : α → W.C.Ob} {M : Type 1} [RankLat M]
   (D : Atlas base M)
 

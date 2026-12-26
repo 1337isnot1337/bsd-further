@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.API
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.AxisTransport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.MapPrice
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.RightTransport
@@ -36,7 +36,7 @@ variable {W U : Coh} {P : GoodSet} {E : Curve} {s : Finset ℕ} {c c' K : ℝ}
 variable [W.Coords] [W.RRegular P]
   {q q' : PacketRF W P E}
 
-lemma Full.plus [JetLaw] (h : q.Full s c K) (h' : q'.Full s c' K) :
+lemma Full.plus (h : q.Full s c K) (h' : q'.Full s c' K) :
     (q.plus q').Full s (c + c') K where
   toBasic := h.toBasic.plus h'.toBasic
   K_nonneg := h.K_nonneg
@@ -44,7 +44,7 @@ lemma Full.plus [JetLaw] (h : q.Full s c K) (h' : q'.Full s c' K) :
     rw [h.price_plus h'.toBasic r, add_mul]
     exact add_le_add (h.priceBound r) (h'.priceBound r)
 
-lemma Full.right [JetLaw] (h : q.Full s c K) (Y : W.N.Ob) :
+lemma Full.right (h : q.Full s c K) (Y : W.N.Ob) :
     (q.right Y).Full s (c * Y.rk) K where
   toBasic := h.toBasic.right Y
   K_nonneg := h.K_nonneg
@@ -58,7 +58,7 @@ variable [U.Coords] [U.RRegular P]
 lemma Basic.map (h : q.Basic s c) : (q.map F).Basic s c :=
   (basic_map_iff F h.typed).mpr h
 
-lemma Full.map [JetLaw] (h : q.Full s c K) : (q.map F).Full s c K where
+lemma Full.map (h : q.Full s c K) : (q.map F).Full s c K where
   toBasic := h.toBasic.map F
   K_nonneg := h.K_nonneg
   priceBound _ r := (h.price_map F r).le.trans (h.priceBound r)

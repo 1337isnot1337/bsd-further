@@ -37,7 +37,7 @@ lemma spec_mult (p : Nat.Primes) {h} (hh : 0 ≤ h) (hf : b.Fits Q d) (hm : Adm 
     (W.coprime (by simp)) (W.extended p) hh).specializes
 
 section
-variable [BackAPI] (p : Nat.Primes) {h : ℝ}
+variable (p : Nat.Primes) {h : ℝ}
 local notation "v" => W.place p
 
 lemma map_redShort_bar_le (hh : 0 ≤ h) (hf : b.Fits Q d) (hm : Adm d m) (U) :
@@ -84,13 +84,9 @@ lemma redMult_tensor (hh : 0 ≤ h) (ha : b.Apart c) (hd : b.Fits Q d) (he : c.F
 
 end
 
-section
-
 lemma short_congr (hf : b.Fits Q d) (hm : Adm d m) (he : m =ᶠ[divFilter] n) :
     M.short b Q d m = M.short b Q d n :=
   congrArg Arr.back (M.mult_congr hf hm he)
-
-variable [BackAPI]
 
 lemma short_mul (hd : b.Fits Q d) (he : b.Fits (Q-d) e)
     (hm : Adm d m) (hn : Adm e n) :
@@ -117,13 +113,11 @@ lemma short_left (ha : b.Apart c) (hd : b.Fits Q d) (hr : c.OK R)
   simpa only [add_zero, mul_one, M.short_one hr] using
     M.short_tensor ha hd hr.fits_zero hm .one
 
-end
-
 section
 variable (p : Nat.Primes) {h : ℝ}
 local notation "v" => W.place p
 
-variable [BackAPI] (hh : 0 ≤ h)
+variable (hh : 0 ≤ h)
 include hh
 
 lemma redShort_mul (hd : b.Fits Q d) (he : b.Fits (Q-d) e)
