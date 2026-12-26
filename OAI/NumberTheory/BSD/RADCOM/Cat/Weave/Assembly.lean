@@ -31,19 +31,25 @@ public structure Assembly (ι α : Type*) [DecidableEq ι] where
 namespace Assembly
 variable {ι α : Type*} [DecidableEq ι] (A : Assembly ι α)
 
-/-- A product formed by adjoining one fresh label at a time. -/
-private inductive Built (f : ι → α) : Finset ι → α → Prop
-  | empty : Built f ∅ A.unit
-  | step {i s x} : i ∉ s → Built f s x → Built f (insert i s) (A.mul {i} s (f i) x)
+/-- The recursor only needs to supply a product for multisets without repeats. -/
+private def Product (m : Multiset ι) :=
+  ∀ h : m.Nodup, {x : α // A.good ⟨m, h⟩ x}
 
-variable {A} {f : ι → α} (hf : ∀ i, A.good {i} (f i)) {s : Finset ι} {x : α}
+variable {A} {f : ι → α} {s : Finset ι} {x : α}
 
-include hf in
-private lemma Built.good (h : A.Built f s x) : A.good s x := by
-  induction h with
-  | empty => exact A.unit_good
-  | step hi _ ih =>
-    simpa only [singleton_union] using A.mul_good (disjoint_singleton_left.mpr hi) (hf _) ih
+/-- Products on equal multisets agree if their values agree. -/
+private lemma Product.ext {m n : Multiset ι} (e : m = n) {p : A.Product m} {q : A.Product n}
+    (h : ∀ hm hn, (p hm).val = (q hn).val) : HEq p q := by
+  subst n
+  apply heq_of_eq
+  exact funext fun hm => Subtype.ext (h hm hm)
+
+/-- Adjoin a fresh label to a product. -/
+private def adjoin (hf : ∀ i, A.good {i} (f i)) (i : ι) (m : Multiset ι) (p : A.Product m) :
+    A.Product (i ::ₘ m) := fun h =>
+  ⟨A.mul {i} ⟨m, h.of_cons⟩ (f i) (p h.of_cons).val, by
+    rw [mk_cons, cons_eq_insert, ← singleton_union]
+    exact A.mul_good (disjoint_singleton_left.mpr h.notMem) (hf i) (p h.of_cons).property⟩
 
 /-- Two fresh labels can be inserted in either order. -/
 private lemma swap {i j : ι} (d : i ≠ j) (hi : i ∉ s) (hj : j ∉ s) (hx : A.good s x)
@@ -56,24 +62,6 @@ private lemma swap {i j : ι} (d : i ≠ j) (hi : i ∉ s) (hj : j ∉ s) (hx : 
   rw [← singleton_union, ← singleton_union, ← A.assoc ij di dj ha hb hx,
     A.comm ij ha hb, union_comm {i} {j}, A.assoc ij.symm dj di hb ha hx]
 
-include hf in
-/-- Move a specified label to the outside of a product. -/
-private lemma Built.split (h : A.Built f s x) {i : ι} (hi : i ∈ s) :
-    ∃ y, A.Built f (s.erase i) y ∧ x = A.mul {i} (s.erase i) (f i) y := by
-  induction h with
-  | empty => exact absurd hi (notMem_empty _)
-  | @step j s x hj h ih =>
-    rcases mem_insert.mp hi with rfl | hi
-    · rw [erase_insert hj]
-      exact ⟨_, h, rfl⟩
-    · obtain ⟨y, hy, rfl⟩ := ih hi
-      have ne : j ≠ i := fun e => hj (e.symm ▸ hi)
-      have hj' : j ∉ s.erase i := fun e => hj (erase_subset _ _ e)
-      rw [erase_insert_of_ne ne]
-      refine ⟨_, .step hj' hy, ?_⟩
-      simpa only [insert_erase hi] using
-        swap ne hj' (notMem_erase i s) (hy.good hf) _ _ (hf j) (hf i)
-
 variable (A)
 
 /-- Assemble a compatible family extending singleton values. -/
@@ -81,27 +69,25 @@ public theorem assemble (f : ι → α) (hf : ∀ i, A.good {i} (f i))
     : ∃ F : Finset ι → α,
       (∀ s, A.good s (F s)) ∧ F ∅ = A.unit ∧ (∀ i, F {i} = f i)
         ∧ (∀ {s t}, Disjoint s t → F (s ∪ t) = A.mul s t (F s) (F t)) := by
-  have unique (s : Finset ι) : ∃! x, A.Built f s x := by
-    induction s using Finset.induction_on with
-    | empty =>
-      refine ⟨_, .empty, ?_⟩
-      intro x h
-      generalize he : (∅ : Finset ι) = s at h
-      cases h with
-      | empty => rfl
-      | step => exact (insert_ne_empty _ _ he.symm).elim
-    | @insert i s hi ih =>
-      obtain ⟨x, hx, uniq⟩ := ih
-      refine ⟨_, .step hi hx, fun y hy => ?_⟩
-      have split := hy.split hf (mem_insert_self i s)
-      rw [erase_insert hi] at split
-      obtain ⟨z, hz, rfl⟩ := split
-      rw [uniq z hz]
-  choose F built using fun s => (unique s).exists
-  have good s := (built s).good hf
-  have empty : F ∅ = A.unit := (unique ∅).unique (built ∅) .empty
-  have step {i s} (hi : i ∉ s) : F (insert i s) = A.mul {i} s (f i) (F s) :=
-    (unique _).unique (built _) (.step hi (built s))
+  -- A finset is a multiset without repeats. To define its product by recursion,
+  -- it suffices to show that swapping two successive insertions preserves the value.
+  let prod (m : Multiset ι) : A.Product m :=
+    m.recOn (C := A.Product) (fun _ => ⟨A.unit, A.unit_good⟩) (adjoin hf) (by
+      intro i j t p
+      apply Product.ext (Multiset.cons_swap i j t)
+      intro h k
+      have ne : i ≠ j := fun e => h.notMem (Multiset.mem_cons.mpr (.inl e))
+      simp only [adjoin, mk_cons, cons_eq_insert]
+      have ht := h.of_cons.of_cons
+      exact swap (s := ⟨t, ht⟩) ne k.of_cons.notMem h.of_cons.notMem
+        (p ht).property (f i) (f j) (hf i) (hf j))
+  let F (s : Finset ι) := (prod s.val s.nodup).val
+  have good (s) : A.good s (F s) := (prod s.val s.nodup).property
+  have empty : F ∅ = A.unit := rfl
+  have step {i s} (hi : i ∉ s) : F (insert i s) = A.mul {i} s (f i) (F s) := by
+    rw [← cons_eq_insert i s hi]
+    change (prod (i ::ₘ s.val) (s.nodup.cons hi)).val = _
+    simp only [prod, Multiset.recOn_cons, adjoin, F]
   refine ⟨F, good, empty, ?_, ?_⟩
   · intro i
     rw [← Finset.insert_empty, step (notMem_empty _), empty,
