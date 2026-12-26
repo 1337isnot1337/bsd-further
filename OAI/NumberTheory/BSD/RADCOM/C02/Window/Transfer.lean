@@ -56,81 +56,57 @@ variable {α : Type*} {V : α → Type*} [∀ a, AddCommGroup (V a)] [∀ a, Mod
 section Product
 variable {W : Type*} [AddCommGroup W] [Module ℚ W] (e : W ≃ₗ[ℚ] ∀ a, V a) {ι κ : Type*}
 
-private def proj (x : ι → W) (a : α) : ι → V a := fun i => e (x i) a
-
-private theorem proj_surj : Function.Surjective (proj e (ι := ι)) := by
-  intro y
-  refine ⟨fun i => e.symm fun a => y a i, ?_⟩
-  funext a i
-  simp only [proj, LinearEquiv.apply_symm_apply]
-
-private theorem proj_ext {x y : ι → W} (h : ∀ a, proj e x a = proj e y a) : x = y :=
-  funext fun i => e.injective (funext fun a => congrFun (h a) i)
-
-@[simp]
-private theorem proj_zero (a : α) : proj e (0 : ι → W) a = 0 := by funext; simp [proj]
-
-@[simp]
-private theorem proj_add (x y : ι → W) (a : α) : proj e (x + y) a = proj e x a + proj e y a := by
-  funext; simp [proj]
-
-@[simp]
-private theorem proj_smul (r : ℚ) (x : ι → W) (a : α) : proj e (r • x) a = r • proj e x a := by
-  funext; simp [proj]
+-- Read each slot through e and group the resulting vectors by component.
+private def proj : (ι → W) ≃ₗ[ℚ] (∀ a, ι → V a) :=
+  (LinearEquiv.piCongrRight fun _ : ι => e).trans {
+    toEquiv := Equiv.piComm fun _ : ι => V
+    map_add' := fun _ _ => rfl
+    map_smul' := fun _ _ => rfl
+  }
 
 variable (B D : ∀ a, Submodule ℚ (ι → V a))
 
-private def product : Submodule ℚ (ι → W) where
-  carrier := {x | ∀ a, proj e x a ∈ B a}
-  zero_mem' a := by simp
-  add_mem' hx hy a := by rw [proj_add]; exact (B a).add_mem (hx a) (hy a)
-  smul_mem' r _ hx a := by rw [proj_smul]; exact (B a).smul_mem _ (hx a)
+private def product : Submodule ℚ (ι → W) :=
+  (Submodule.orderIsoMapComap (proj e)).symm (Submodule.pi Set.univ B)
 
 @[simp]
-private theorem mem_product (x : ι → W) : x ∈ product e B ↔ ∀ a, proj e x a ∈ B a := Iff.rfl
+private theorem mem_product (x : ι → W) : x ∈ product e B ↔ ∀ a, proj e x a ∈ B a := by
+  change proj e x ∈ Submodule.pi Set.univ B ↔ _
+  simp [Submodule.mem_pi]
 
 private theorem product_order_reflect (h : product e B ≤ product e D) : B ≤ D := by
   classical
+  have h' : Submodule.pi Set.univ B ≤ Submodule.pi Set.univ D :=
+    (Submodule.orderIsoMapComap (proj e (ι := ι))).symm.le_iff_le.mp h
   intro a v hv
-  obtain ⟨x, hx⟩ := proj_surj e (Pi.single a v)
-  have xB : x ∈ product e B := by
-    rw [mem_product, hx]
-    intro b
-    by_cases hb : b = a
-    · subst b; simpa using hv
-    · rw [Pi.single_eq_of_ne hb]; exact (B b).zero_mem
-  have := (mem_product ..).mp (h xB) a
-  rwa [hx, Pi.single_eq_same] at this
+  have hB : Pi.single a v ∈ Submodule.pi Set.univ B :=
+    Submodule.le_comap_single_pi (i := a) (I := Set.univ) B hv
+  simpa using Submodule.mem_pi.mp (h' hB) a (Set.mem_univ a)
 
 private theorem product_bot : product e (fun a => (⊥ : Submodule ℚ (ι → V a))) = ⊥ := by
-  apply le_bot_iff.mp
-  intro x hx
-  rw [Submodule.mem_bot ℚ]
-  refine proj_ext e fun a => ?_
-  rw [proj_zero]
-  exact (Submodule.mem_bot ..).mp ((mem_product ..).mp hx a)
+  unfold product
+  rw [Submodule.pi_univ_bot, map_bot]
 
-private theorem product_top : product e (fun a => (⊤ : Submodule ℚ (ι → V a))) = ⊤ := by ext x; simp
+private theorem product_top : product e (fun a => (⊤ : Submodule ℚ (ι → V a))) = ⊤ := by
+  unfold product
+  rw [Submodule.pi_top, map_top]
 
 private theorem product_inf : product e (fun a => B a ⊓ D a) = product e B ⊓ product e D := by
   ext x
   simp only [Submodule.mem_inf, mem_product, forall_and]
 
 private theorem product_sup : product e (fun a => B a ⊔ D a) = product e B ⊔ product e D := by
+  unfold product
+  rw [← map_sup]
+  congr 1
   ext z
-  simp only [mem_product, Submodule.mem_sup]
+  simp only [Submodule.mem_pi, Set.mem_univ, forall_true_left, Submodule.mem_sup]
   constructor
   · intro h
-    choose b hb d hd eq using h
-    obtain ⟨x, hx⟩ := proj_surj e b
-    obtain ⟨y, hy⟩ := proj_surj e d
-    subst b
-    subst d
-    refine ⟨x, hb, y, hd, proj_ext e fun a => ?_⟩
-    rw [proj_add]
-    exact eq a
+    choose x hx y hy eq using h
+    exact ⟨x, hx, y, hy, funext eq⟩
   · rintro ⟨x, hx, y, hy, rfl⟩ a
-    exact ⟨_, hx a, _, hy a, (proj_add ..).symm⟩
+    exact ⟨_, hx a, _, hy a, rfl⟩
 
 private theorem product_striped (b : κ → ∀ a, Submodule ℚ (ι → V a))
     : product e (fun a => striped _ fun i => b i a) = striped _ (fun i => product e (b i)) := by
@@ -147,8 +123,8 @@ private theorem product_map_expand [Fintype ι] (g : (ι → ℚ) →ₗ[ℚ] κ
   constructor
   · intro h
     choose b hb eqb using h
-    obtain ⟨x, rfl⟩ := proj_surj e b
-    refine ⟨x, hb, proj_ext e fun a => ?_⟩
+    obtain ⟨x, rfl⟩ := (proj e).surjective b
+    refine ⟨x, hb, (proj e).injective (funext fun a => ?_)⟩
     rw [eq, eqb]
   · rintro ⟨x, hx, rfl⟩ a
     exact ⟨_, hx a, (eq ..).symm⟩
