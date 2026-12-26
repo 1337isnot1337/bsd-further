@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Data.Nat.Choose.Dvd
 public import Mathlib.Algebra.Group.ForwardDiff
 public import Mathlib.RingTheory.Binomial
@@ -25,9 +26,7 @@ lemma diff_zero : Δ_[(1:ℤ)] (0 : ℤ → A) = 0 :=
 lemma diff_iter_map {F : Type*} [FunLike F A B] [AddMonoidHomClass F A B]
     (p : F) (m : ℕ) (f : ℤ → A) (x : ℤ) :
     Δ_[1]^[m] (fun z => p (f z)) x = p (Δ_[1]^[m] f x) := by
-  induction m generalizing x with
-  | zero => rfl
-  | succ m ih => rw [iterate_succ_apply', iterate_succ_apply', fwdDiff, fwdDiff, ih, ih, map_sub]
+  simp only [fwdDiff_iter_eq_sum_shift, map_sum, map_zsmul]
 
 namespace IsMahler
 
@@ -77,16 +76,21 @@ lemma shift (hf : IsMahler m f) (a : ℤ) : IsMahler m (fun x => f (x+a)) := by
 
 lemma diff (hf : IsMahler (m+1) f) : IsMahler m (Δ_[1] f) := hf
 
+lemma eq_const_of_diff_zero (h : Δ_[1] f = 0) (x : ℤ) : f x = f 0 := by
+  have period : Periodic f 1 := fun i => sub_eq_zero.mp (congrFun h i)
+  simpa using period.zsmul_eq x
+
 lemma diff_any (hf : IsMahler (m+1) f) (a : ℤ) : IsMahler m (Δ_[a] f) := by
-  induction a using Int.induction_on with
-  | zero => exact zero.congr (fun _ => by simp [fwdDiff])
-  | succ i ih =>
-    refine ((hf.diff.shift (i:ℤ)).add ih).congr (fun x => ?_)
-    simp [fwdDiff, add_assoc]
-  | pred i ih =>
-    refine (ih.sub (hf.diff.shift (-↑i - 1))).congr (fun x => ?_)
-    simp only [fwdDiff, add_assoc, sub_add_cancel]
-    abel
+  -- Commute the step past the unit differences. The m-th difference is constant.
+  have comm : Function.Commute (fwdDiff (1 : ℤ) : (ℤ → A) → _) (fwdDiff a) := by
+    intro g
+    funext x
+    simp only [fwdDiff, add_right_comm x 1 a]
+    exact sub_sub_sub_comm ..
+  have last : Δ_[1] (Δ_[1]^[m] f) = 0 := by
+    rwa [IsMahler, iterate_succ_apply'] at hf
+  rw [IsMahler, comm.iterate_left m f, funext (eq_const_of_diff_zero last)]
+  exact fwdDiff_const _ _
 
 lemma affine (hf : IsMahler m f) (a b : ℤ) : IsMahler m (fun x => f (a*x+b)) := by
   induction m generalizing f with
@@ -95,13 +99,6 @@ lemma affine (hf : IsMahler m f) (a b : ℤ) : IsMahler m (fun x => f (a*x+b)) :
     rw [isMahler_succ_iff]
     refine (ih (hf.diff_any a)).congr (fun x => ?_)
     rw [fwdDiff, fwdDiff, mul_add, mul_one, add_right_comm _ b a]
-
-lemma eq_const_of_diff_zero (h : Δ_[1] f = 0) (x : ℤ) : f x = f 0 := by
-  have H (i : ℤ) : f (i+1) = f i := sub_eq_zero.mp (congrFun h i)
-  induction x using Int.induction_on with
-  | zero => rfl
-  | succ i ih => rw [H, ih]
-  | pred i ih => rw [← H, sub_add_cancel, ih]
 
 lemma eq_zero (hf : IsMahler m f) (h : ∀ i : Fin m, f i = 0) : f = 0 := by
   induction m generalizing f with
