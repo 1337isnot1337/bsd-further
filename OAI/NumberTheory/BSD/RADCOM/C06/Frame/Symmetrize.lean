@@ -79,16 +79,8 @@ lemma bij_ax (f : Perm p) : Function.Bijective (ax f) := by
     (show Function.RightInverse (axisMap e.symm) (axisMap e) from congrFun r).surjective⟩
 
 lemma perm_swap (s : Sw p x y) :
-    ∃ g : Perm p, outer g = swap x y := by
-  refine ⟨swap ⟨x,s.left⟩ ⟨y,s.right⟩, ?_⟩
-  ext1 z
-  by_cases h : z ∈ p
-  · rw [outer, Perm.ofSubtype_apply_of_mem _ h]
-    simp only [swap_apply_def, Subtype.mk.injEq]
-    split_ifs <;> rfl
-  rw [outer, Perm.ofSubtype_apply_of_not_mem _ h,
-    swap_apply_of_ne_of_ne (Ne.symm (ne_of_mem_of_not_mem s.left h))
-      (Ne.symm (ne_of_mem_of_not_mem s.right h))]
+    ∃ g : Perm p, outer g = swap x y :=
+  ⟨swap ⟨x, s.left⟩ ⟨y, s.right⟩, Perm.ofSubtype_swap_eq _ _⟩
 
 lemma ax_comp_swap (s : Sw p x y) :
     ∃ e : Perm (Perm p), ∀ i, ax (e i) ∘ swapAxes x y = ax i := by

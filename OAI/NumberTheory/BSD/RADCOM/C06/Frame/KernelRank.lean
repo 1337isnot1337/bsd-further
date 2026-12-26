@@ -83,39 +83,36 @@ private lemma ker_diagonal_aux (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Rea
     (hc : p.card = 1) (hw : Ok p w) (hz : Ok q z)
     (hon : d.On (marks p)) (hd : d.Step) :
     len (a (w+z)).ker + len (a (w+z+d+d)).ker ≤ 2 * len (a (w+z+d)).ker := by
-  let δ := len (a (w + z)).ker + len (a (w + z + d + d)).ker - 2 * len (a (w + z + d)).ker
-  -- Among smaller inputs with the same rank increment, the defect is a
-  -- common lower bound for the target rank.
-  let lower (r : ℝ) := ∀ u, Ok p u → u ≤ w →
-    F.r (u + z + d) - F.r (u + z) = F.r (w + z + d) - F.r (w + z) → r ≤ G.r (u + z)
-  have defect : lower δ := by
-    intro u hu hle hF
-    have hs := union_sub hp hq
-    have ha' : (F.pen (p ∪ q)).HomOn (G.pen (p ∪ q)) a (F.pen (p ∪ q)).dom := by
-      simpa only [Pen.Hom, pen_dom, Set.inter_self] using ha.pen hs
-    have h : δ ≤ (F.r (w + z + d) - F.r (w + z)) -
+  -- For u ≤ w with the same source rank increment, the target rank bounds
+  -- the kernel defect. Halving the width at the single position halves this bound.
+  let ranks (r : ℝ) := ∃ u, Ok p u ∧ u ≤ w ∧
+    F.r (u + z + d) - F.r (u + z) = F.r (w + z + d) - F.r (w + z) ∧
+    G.r (u + z) = r
+  have start : ranks (G.r (w + z)) := ⟨w, hw, le_rfl, rfl, rfl⟩
+  have half : ∀ r, ranks r → ranks (r / 2) := by
+    rintro _ ⟨u, hu, hle, hF, rfl⟩
+    have hpos : (0 : ℚ) < 1 / 2 := by norm_num
+    have small : scale p u (1 / 2) ≤ u := by
+      rw [scale, sub_le_iff_le_add]
+      simpa using smul_le_smul_of_nonneg_right (show (1 : ℚ) / 2 ≤ 1 by norm_num) hu.pdf.nonneg
+    refine ⟨_, hu.scale hpos, small.trans hle, ?_, ?_⟩
+    · exact (half_diff hf hpq hp hq hc hu hz hon hd).trans hF
+    rw [Laws.rank_scale hg hp hq hpq hu hz hpos, hc, pow_one]
+    push_cast
+    ring
+  by_contra! h
+  obtain ⟨_, hlt, u, hu, hle, hF, rfl⟩ := exists_lt_of_halving start half (sub_pos.mpr h)
+  have hs := union_sub hp hq
+  have ha' : (F.pen (p ∪ q)).HomOn (G.pen (p ∪ q)) a (F.pen (p ∪ q)).dom := by
+    simpa only [Pen.Hom, pen_dom, Set.inter_self] using ha.pen hs
+  apply hlt.not_ge
+  calc
+    _ ≤ (F.r (w + z + d) - F.r (w + z)) -
         (F.r (u + z + d) - F.r (u + z)) + G.r (u + z) :=
       ha'.ker_defect_le rfl rfl (hf.ex hs) (hg.ex hs).toLex
         (Pen.isLocal_loc _) (Pen.isLocal_loc _) (hu.add hz hpq) (hw.add hz hpq)
         (add_le_add hle le_rfl) (hon.mono (marks_mono Finset.subset_union_left)) hd
-    rwa [hF, sub_self, zero_add] at h
-  -- Halving the input doubles every common lower bound. Evaluating at w
-  -- bounds them all from above, so none can be positive.
-  apply sub_nonpos.mp
-  refine le_of_double (P := lower) (f := id) (B := G.r (w + z))
-    (fun r hr => hr w hw le_rfl rfl) ?_ defect
-  intro r hr
-  refine ⟨2 * r, ?_, (add_zero _).ge⟩
-  intro u hu hle hF
-  have hpos : (0 : ℚ) < 1 / 2 := by norm_num
-  have small : scale p u (1 / 2) ≤ u := by
-    rw [scale, sub_le_iff_le_add]
-    simpa using smul_le_smul_of_nonneg_right (show (1 : ℚ) / 2 ≤ 1 by norm_num) hu.pdf.nonneg
-  have half := hr _ (hu.scale hpos) (small.trans hle)
-    ((half_diff hf hpq hp hq hc hu hz hon hd).trans hF)
-  rw [Laws.rank_scale hg hp hq hpq hu hz hpos, hc, pow_one] at half
-  push_cast at half
-  linarith only [half]
+    _ = G.r (u + z) := by rw [hF, sub_self, zero_add]
 
 lemma Hom.ker_diagonal (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (hp : (↑p : Set Pos) ⊆ Ω) (hw : Ok p w) (hwd : w.Diagonal)
