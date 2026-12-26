@@ -60,8 +60,9 @@ private lemma rep_ite_zero (p : Prop) [Decidable p] (a : Entry A) (x : m.V) :
 
 lemma play_one [DecidableEq ι] :
     m.play (1 : Wire A ι ι) = LinearMap.id := by
-  ext v i
-  simp [play_apply, Matrix.one_apply, rep_ite_zero]
+  refine LinearMap.ext fun v => funext fun i => ?_
+  simp only [play_apply, Matrix.one_apply, rep_ite_zero]
+  simp
 
 lemma play_rat (x : Matrix κ ι ℚ) :
     m.play (rat A x) = expand m.V x.mulVecLin := by
@@ -77,19 +78,22 @@ lemma play_rat (x : Matrix κ ι ℚ) :
 lemma play_beads (g : ι → (A ⟶ᵍ A)) :
     m.play (beads g) = (m.lanes g).toLinearMap := by
   classical
-  ext v i
+  refine LinearMap.ext fun v => funext fun i => ?_
   change m.play (beads g) v i = m.operate (g i) (v i)
-  simp [play_apply, beads_apply, rep_ite_zero]
+  simp only [play_apply, beads_apply, rep_ite_zero]
+  simp
 
 @[simp] lemma play_back (e : κ → ι) (v : ι → m.V) (j : κ) :
     m.play (back A e) v j = v (e j) := by
   classical
-  simp [play_apply, back_apply, rep_ite_zero]
+  simp only [play_apply, back_apply, rep_ite_zero]
+  simp
 
 lemma play_fwd (e : ι → κ) (h : Function.Injective e) (v : ι → m.V) (i : ι) :
     m.play (fwd A e) v (e i) = v i := by
   classical
-  simp [play_apply, fwd_apply, h.eq_iff, rep_ite_zero]
+  simp only [play_apply, fwd_apply, h.eq_iff, rep_ite_zero]
+  simp
 
 lemma play_fwd_off (e : ι → κ) (v : ι → m.V) (j : κ) (h : j ∉ Set.range e) :
     m.play (fwd A e) v j = 0 := by
