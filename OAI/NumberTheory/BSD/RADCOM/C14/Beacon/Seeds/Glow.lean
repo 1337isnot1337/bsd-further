@@ -31,10 +31,10 @@ private lemma usable_of_shift (f : α → G)
     (h : ∀ u, ∃ e : Equiv.Perm α, ∀ a, f (e a) = f a + l.val u) : s.Usable f := by
   intro v
   -- Lift a shift by -i to identify the fiber at i with the zero fiber.
+  choose u hu using l.bin_shift (p.c v) hn hH
+  choose e he using h
   refine uniform_of_fibers (B := {a // s.label v (f a) = 0}) fun i => ?_
-  obtain ⟨u, hu⟩ := l.bin_shift (p.c v) hn hH (-i)
-  obtain ⟨e, he⟩ := h u
-  exact e.subtypeEquiv fun a => by
+  exact (e (u (-i))).subtypeEquiv fun a => by
     simp only [Function.comp_apply, he, label, hu, ← sub_eq_add_neg, sub_eq_zero]
 
 include hn hH in
