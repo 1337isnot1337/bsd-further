@@ -176,15 +176,15 @@ section -- SectorChord
 /-!
 # Comparing affine chords with parallel displacements
 
-Contract one chord toward a center chosen to land its initial point at the
-interior base of the other chord. At a sufficiently small scale this center
-lies in the parameter domain, so Busemann convexity compares the two speeds.
+Tilt the chord pq towards r. A short initial part of this tilted chord
+is precisely the contraction of rs towards p. This compares speeds even
+when all four endpoints are on the boundary and the interior is empty.
 -/
 
 open Set Filter
 open scoped Topology
 
-variable {X E : Type*} [PseudoMetricSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {X E : Type*} [PseudoMetricSpace X] [AddCommGroup E] [Module ℝ E]
 variable
   {C : Set E} (H : E → X)
   (hseg : ∀ p ∈ C, ∀ q ∈ C, ∀ t : ℝ,
@@ -192,102 +192,54 @@ variable
   (hcon : ∀ z ∈ C, ∀ p ∈ C, ∀ q ∈ C, ∀ t : ℝ,
     t ∈ Icc 0 1 → dist (H ((1 - t) • z + t • p)) (H ((1 - t) • z + t • q)) ≤ t * dist (H p) (H q))
 
-include hseg hcon
+variable (hC : Convex ℝ C)
 
-/-- Comparing proportional chords when the chord on the left starts in the interior. -/
-theorem convex_chord_dist_le
-    {p q r s : E} (hp : p ∈ interior C) (hq : q ∈ C) (hr : r ∈ C) (hs : s ∈ C)
+include hseg hcon hC
+
+/-- Compare a chord with the contraction of a parallel chord towards its starting point. -/
+private theorem convex_chord_dist_le
+    {p q r s : E} (hp : p ∈ C) (hq : q ∈ C) (hr : r ∈ C) (hs : s ∈ C)
     {c : ℝ} (hc : 0 < c) (he : q - p = c • (s - r))
     : dist (H p) (H q) ≤ c * dist (H r) (H s) := by
-  let z (t : ℝ) := (1 - t)⁻¹ • (p - t • r)
-  have hcont : ContinuousAt z 0 := by dsimp [z]; fun_prop (disch := norm_num)
-  have hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ C := by
-    apply eventually_nhdsWithin_of_eventually_nhds
-    apply hcont (mem_interior_iff_mem_nhds.1 ?_)
-    simpa [z] using hp
-  have ht₁ : ∀ᶠ t in 𝓝[>] (0 : ℝ), t < 1 :=
-    eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds zero_lt_one)
-  have htc : ∀ᶠ t in 𝓝[>] (0 : ℝ), t < c :=
-    eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds hc)
-  have ht₀ : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
-  obtain ⟨t, hz, ht₁, htc, ht₀⟩ := (hz.and (ht₁.and (htc.and ht₀))).exists
-  have hbase : (1 - t) • z t + t • r = p := by simp [z, smul_smul, sub_ne_zero.mpr ht₁.ne']
-  have htI : t / c ∈ Icc 0 1 := ⟨div_nonneg ht₀.le hc.le, (div_le_one hc).2 htc.le⟩
-  have htq : (t / c) • (q - p) = t • (s - r) := by rw [he, smul_smul, div_mul_cancel₀ _ hc.ne']
-  have hend : (1 - t) • z t + t • s = (1 - t / c) • p + (t / c) • q := by
-    calc
-      (1 - t) • z t + t • s
-        = ((1 - t) • z t + t • r) + t • (s - r) := by rw [smul_sub]; abel
-      _ = p + (t / c) • (q - p) := by rw [hbase, htq]
-      _ = _ := by rw [smul_sub, sub_smul, one_smul]; abel
-  have h := hcon (z t) hz r hr s hs t ⟨ht₀.le, ht₁.le⟩
-  rw [hbase, hend, hseg p (interior_subset hp) q hq _ htI] at h
-  have h' := mul_le_mul_of_nonneg_left h hc.le
-  rw [← mul_assoc, mul_div_cancel₀ _ hc.ne'] at h'
-  apply le_of_mul_le_mul_left _ ht₀
-  convert h' using 1
-  ring
+  let tilt (a : E) (t : ℝ) := (1 - t) • a + t • r
+  have ht : Tendsto (fun t : ℝ ↦ t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have small : ∀ᶠ t : ℝ in 𝓝[>] 0, t ∈ Ioo 0 1 := Ioo_mem_nhdsGT zero_lt_one
+  have lim (a : E) (ha : a ∈ C) : Tendsto (fun t ↦ H (tilt a t)) (𝓝[>] 0) (𝓝 (H a)) := by
+    apply tendsto_iff_dist_tendsto_zero.mpr
+    simpa using (ht.mul_const (dist (H a) (H r))).congr'
+      (small.mono fun t h ↦ (hseg a ha r hr t ⟨h.1.le, h.2.le⟩).symm.trans (dist_comm _ _))
+  have len := ((tendsto_const_nhds (x := (1 : ℝ))).sub ht).mul_const c
+  rw [sub_zero, one_mul] at len
+  apply le_of_tendsto_of_tendsto ((lim p hp).dist (lim q hq)) (len.mul_const _)
+  filter_upwards [small, ht.eventually_lt len hc] with t ht hlt
+  let d := (1 - t) * c
+  have hd : 0 < d := ht.1.trans hlt
+  have mem (a : E) (ha : a ∈ C) : tilt a t ∈ C :=
+    hC ha hr (sub_nonneg.mpr ht.2.le) ht.1.le (sub_add_cancel _ _)
+  have cut : (1 - t / d) • tilt p t + (t / d) • tilt q t = (1 - t) • p + t • s := by
+    have e : tilt q t - tilt p t = d • (s - r) := by
+      simp only [tilt, d, add_sub_add_right_eq_sub, ← smul_sub, he, smul_smul]
+    rw [sub_smul, one_smul, sub_add_eq_add_sub, add_sub_assoc, ← smul_sub, e, smul_smul,
+      div_mul_cancel₀ _ hd.ne', smul_sub]
+    unfold tilt
+    abel
+  have h := hseg _ (mem p hp) _ (mem q hq) (t / d)
+    ⟨div_nonneg ht.1.le hd.le, (div_le_one hd).mpr hlt.le⟩
+  rw [cut] at h
+  have b := h.symm.trans_le (hcon p hp r hr s hs t ⟨ht.1.le, ht.2.le⟩)
+  rw [div_mul_eq_mul_div, div_le_iff₀ hd, mul_right_comm, mul_assoc] at b
+  exact le_of_mul_le_mul_left b ht.1
 
-/-- Proportional chords with both bases in the interior have equal rescaled lengths. -/
+/-- Parallel chords have proportional image lengths on any convex domain,
+even one without interior. No topology on the parameter space is required. -/
 theorem convex_chord_dist_eq
-    {p q r s : E} (hp : p ∈ interior C) (hq : q ∈ C) (hr : r ∈ interior C) (hs : s ∈ C)
+    {p q r s : E} (hp : p ∈ C) (hq : q ∈ C) (hr : r ∈ C) (hs : s ∈ C)
     {c : ℝ} (hc : 0 < c) (he : q - p = c • (s - r))
     : dist (H p) (H q) = c * dist (H r) (H s) := by
-  refine le_antisymm (convex_chord_dist_le H hseg hcon hp hq (interior_subset hr) hs hc he) ?_
+  refine le_antisymm (convex_chord_dist_le H hseg hcon hC hp hq hr hs hc he) ?_
   have he' : s - r = c⁻¹ • (q - p) := by rw [he, inv_smul_smul₀ hc.ne']
-  have h := convex_chord_dist_le H hseg hcon hr hs (interior_subset hp) hq (inv_pos.mpr hc) he'
+  have h := convex_chord_dist_le H hseg hcon hC hr hs hp hq (inv_pos.mpr hc) he'
   simpa only [mul_inv_cancel_left₀ hc.ne'] using mul_le_mul_of_nonneg_left h hc.le
-
-end
-
-section -- SectorBoundary
-
-/-!
-# Extending a seminorm description from the interior
-
-Moving both endpoints toward a fixed interior point gives interior chords.
-Their image endpoints tend to the original endpoints by the constant-speed law.
--/
-
-open Filter Set
-open scoped Topology
-
-variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [PseudoMetricSpace X]
-
-/--
-An affine constant-speed map on a convex set with nonempty interior inherits
-the interior seminorm distance formula on every chord of the set.
--/
-theorem convex_chord_dist_boundary
-    {C : Set E} (hC : Convex ℝ C) (hI : (interior C).Nonempty)
-    (H : E → X)
-    (hseg : ∀ p ∈ C, ∀ q ∈ C, ∀ t : ℝ,
-      t ∈ Icc 0 1 → dist (H p) (H ((1 - t) • p + t • q)) = t * dist (H p) (H q))
-    (N : Seminorm ℝ E) (hN : ∀ p ∈ interior C, ∀ q ∈ interior C, dist (H p) (H q) = N (p - q))
-    : ∀ p ∈ C, ∀ q ∈ C, dist (H p) (H q) = N (p - q) := by
-  obtain ⟨o, ho⟩ := hI
-  let chord (x : E) (t : ℝ) := (1 - t) • x + t • o
-  have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Ioo 0 1 := Ioo_mem_nhdsGT zero_lt_one
-  have hzero : Tendsto (fun t : ℝ ↦ t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-  have hlim (x : E) (hx : x ∈ C) : Tendsto (fun t ↦ H (chord x t)) (𝓝[>] 0) (𝓝 (H x)) := by
-    apply tendsto_iff_dist_tendsto_zero.mpr
-    have h := hzero.mul_const (dist (H x) (H o))
-    simp only [zero_mul] at h
-    apply h.congr'
-    filter_upwards [hsmall] with t ht
-    exact (hseg x hx o (interior_subset ho) t ⟨ht.1.le, ht.2.le⟩).symm.trans (dist_comm _ _)
-  have hint (x : E) (hx : x ∈ C) (t : ℝ) (ht : t ∈ Ioo 0 1) : chord x t ∈ interior C :=
-    hC.openSegment_self_interior_subset_interior hx ho
-      ⟨1 - t, t, sub_pos.mpr ht.2, ht.1, sub_add_cancel _ _, rfl⟩
-  intro p hp q hq
-  have hnorm := ((tendsto_const_nhds (x := (1 : ℝ))).sub hzero).mul_const (N (p - q))
-  apply tendsto_nhds_unique ((hlim p hp).dist (hlim q hq))
-  simp only [sub_zero, one_mul] at hnorm
-  apply hnorm.congr'
-  filter_upwards [hsmall] with t ht
-  rw [hN _ (hint p hp t ht) _ (hint q hq t ht)]
-  simp only [chord, add_sub_add_right_eq_sub, ← smul_sub, map_smul_eq_mul,
-    Real.norm_of_nonneg (sub_nonneg.mpr ht.2.le)]
 
 end
 
@@ -305,60 +257,6 @@ open Filter Set Topology
 
 variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [PseudoMetricSpace X]
 
-private theorem seminorm_of_interior_chords
-    {U : Set E} (hU : IsOpen U) (hne : U.Nonempty)
-    (H : E → X)
-    (hchord : ∀ {p q r s : E},
-      p ∈ U → q ∈ U → r ∈ U → s ∈ U
-        → ∀ {c : ℝ}, 0 < c → q - p = c • (s - r) → dist (H p) (H q) = c * dist (H r) (H s))
-    : ∃ N : Seminorm ℝ E, ∀ p ∈ U, ∀ q ∈ U, dist (H p) (H q) = N (p - q) := by
-  classical
-  obtain ⟨o, ho⟩ := hne
-  have shrink (v : E) : ∀ᶠ t : ℝ in 𝓝[>] 0, o + t • v ∈ U := by
-    have hlim : Tendsto (fun t : ℝ ↦ o + t • v) (𝓝[>] 0) (𝓝 o) := by
-      simpa using
-        ((tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)).smul_const v).const_add o
-    exact hlim (hU.mem_nhds ho)
-  have hpos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
-  choose k hk hkU using fun v ↦ (hpos.and (shrink v)).exists
-  let f (v : E) := dist (H o) (H (o + k v • v)) / k v
-  have rep {p q : E} (hp : p ∈ U) (hq : q ∈ U) {c : ℝ} (hc : 0 < c) (v : E) (he : q - p = c • v)
-      : dist (H p) (H q) = c * f v := by
-    calc
-      _ = (c / k v) * dist (H o) (H (o + k v • v)) := by
-        apply hchord hp hq ho (hkU v) (div_pos hc (hk v))
-        rw [add_sub_cancel_left, smul_smul, div_mul_cancel₀ _ (hk v).ne', he]
-      _ = _ := by dsimp [f]; ring
-  have fzero : f 0 = 0 := by simp [f]
-  have fneg (v : E) : f (-v) = f v := by
-    have h := rep (hkU v) ho (hk v) (-v) (by simp)
-    rw [dist_comm, rep ho (hkU v) (hk v) v (by simp)] at h
-    exact (mul_left_cancel₀ (hk v).ne' h).symm
-  have fpos (a : ℝ) (ha : 0 < a) (v : E) : f (a • v) = a * f v := by
-    let t := k (a • v)
-    have ht : 0 < t := hk _
-    have h : o + t • (a • v) ∈ U := hkU _
-    have hd := rep ho h ht (a • v) (by simp)
-    rw [rep ho h (mul_pos ht ha) v (by rw [add_sub_cancel_left, smul_smul]), mul_assoc] at hd
-    exact (mul_left_cancel₀ ht.ne' hd).symm
-  have fadd (v w : E) : f (v + w) ≤ f v + f w := by
-    obtain ⟨t, ht, hv, hvw⟩ := (hpos.and ((shrink v).and (shrink (v + w)))).exists
-    have hd := dist_triangle (H o) (H (o + t • v)) (H (o + t • (v + w)))
-    rw [rep ho hvw ht (v + w) (by simp), rep ho hv ht v (by simp),
-        rep hv hvw ht w (by simp [smul_add]), ← mul_add]
-      at hd
-    exact le_of_mul_le_mul_left hd ht
-  refine ⟨Seminorm.of f fadd (fun a v ↦ ?_), fun p hp q hq ↦ ?_⟩
-  · rcases lt_trichotomy a 0 with ha | rfl | ha
-    · have h := fpos (-a) (neg_pos.mpr ha) v
-      rw [neg_smul, fneg] at h
-      simpa [Real.norm_eq_abs, abs_of_neg ha] using h
-    · simp [fzero]
-    · rw [Real.norm_of_nonneg ha.le, fpos a ha]
-  · change dist (H p) (H q) = f (p - q)
-    rw [dist_comm]
-    simpa using rep hq hp zero_lt_one (p - q) (by simp)
-
 /--
 A constant-speed affine parametrization of a convex domain with nonempty
 interior in a Busemann convex space induces a seminorm on its difference space.
@@ -371,10 +269,51 @@ theorem convex_seminorm_of_affine
     (hcon : ∀ z ∈ C, ∀ p ∈ C, ∀ q ∈ C, ∀ t : ℝ,
       t ∈ Icc 0 1 → dist (H ((1 - t) • z + t • p)) (H ((1 - t) • z + t • q)) ≤ t * dist (H p) (H q))
     : ∃ N : Seminorm ℝ E, ∀ p ∈ C, ∀ q ∈ C, dist (H p) (H q) = N (p - q) := by
-  obtain ⟨N, hN⟩ :=
-    seminorm_of_interior_chords isOpen_interior hI H (fun {_ _ _ _} hp hq hr hs {_} hc he ↦
-      convex_chord_dist_eq H hseg hcon hp (interior_subset hq) hr (interior_subset hs) hc he)
-  exact ⟨N, convex_chord_dist_boundary hC hI H hseg N hN⟩
+  classical
+  obtain ⟨o, hi⟩ := hI
+  have ho := interior_subset hi
+  have shrink (v : E) : ∀ᶠ t : ℝ in 𝓝[>] 0, o + t • v ∈ C := by
+    have hlim : Tendsto (fun t : ℝ ↦ o + t • v) (𝓝[>] 0) (𝓝 o) := by
+      simpa using
+        ((tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)).smul_const v).const_add o
+    exact hlim (mem_interior_iff_mem_nhds.mp hi)
+  have hpos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
+  choose k hk hkC using fun v ↦ (hpos.and (shrink v)).exists
+  let f (v : E) := dist (H o) (H (o + k v • v)) / k v
+  have rep {p q : E} (hp : p ∈ C) (hq : q ∈ C) {c : ℝ} (hc : 0 < c) (v : E) (he : q - p = c • v)
+      : dist (H p) (H q) = c * f v := by
+    calc
+      _ = (c / k v) * dist (H o) (H (o + k v • v)) := by
+        apply convex_chord_dist_eq H hseg hcon hC hp hq ho (hkC v) (div_pos hc (hk v))
+        rw [add_sub_cancel_left, smul_smul, div_mul_cancel₀ _ (hk v).ne', he]
+      _ = _ := by dsimp [f]; ring
+  -- Signed parameters let us compare a chord in either orientation.
+  have signed {p q : E} (hp : p ∈ C) (hq : q ∈ C) (a : ℝ) (v : E) (he : q - p = a • v) :
+      dist (H p) (H q) = ‖a‖ * f v := by
+    rcases lt_trichotomy a 0 with ha | rfl | ha
+    · rw [dist_comm, Real.norm_eq_abs, abs_of_neg ha]
+      exact rep hq hp (neg_pos.mpr ha) v (by rw [neg_smul, ← he, neg_sub])
+    · simp [sub_eq_zero.mp (he.trans (zero_smul _ _))]
+    · rw [Real.norm_of_nonneg ha.le, rep hp hq ha v he]
+  have fadd (v w : E) : f (v + w) ≤ f v + f w := by
+    obtain ⟨t, ht, hv, hvw⟩ := (hpos.and ((shrink v).and (shrink (v + w)))).exists
+    have hd := dist_triangle (H o) (H (o + t • v)) (H (o + t • (v + w)))
+    rw [rep ho hvw ht (v + w) (by simp), rep ho hv ht v (by simp),
+        rep hv hvw ht w (by simp [smul_add]), ← mul_add]
+      at hd
+    exact le_of_mul_le_mul_left hd ht
+  refine ⟨Seminorm.of f fadd (fun a v ↦ ?_), fun p hp q hq ↦ ?_⟩
+  · let t := k (a • v)
+    have h : o + t • (a • v) ∈ C := hkC _
+    have ht : 0 < t := hk _
+    have hd := rep ho h ht (a • v) (by simp)
+    rw [signed ho h (t * a) v (by rw [add_sub_cancel_left, smul_smul]),
+      norm_mul, Real.norm_of_nonneg ht.le, mul_assoc] at hd
+    exact (mul_left_cancel₀ ht.ne' hd).symm
+  · change dist (H p) (H q) = f (p - q)
+    rw [dist_comm]
+    simpa using rep hq hp zero_lt_one (p - q) (by simp)
+
 
 end
 
