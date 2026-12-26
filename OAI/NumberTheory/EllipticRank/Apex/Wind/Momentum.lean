@@ -26,26 +26,27 @@ theorem lambda_blend {f : Mom ι → ℝ≥0∞} (hf : Measurable f) (h : f 0 = 
   simp_rw [map_smul]
   rfl
 
+/-- The substitution `p = a • x` in finite real coordinates, for positive `a`. -/
+theorem lintegral_dilate {f : (ι → ℝ) → ℝ≥0∞} (hf : Measurable f) {a : ℝ} (ha : 0 < a) :
+    ∫⁻ p, f p = ∫⁻ x, ENNReal.ofReal (a ^ Fintype.card ι) * f (a • x) := by
+  have hm : Measurable (fun x => f (a • x)) := hf.comp (measurable_const_smul a)
+  have e := lintegral_map (μ := volume) hm (measurable_const_smul a⁻¹)
+  rw [Measure.map_addHaar_smul _ (inv_ne_zero ha.ne'), lintegral_smul_measure,
+    Module.finrank_pi, inv_pow, inv_inv, abs_of_pos (pow_pos ha _)] at e
+  simpa only [smul_inv_smul₀ ha.ne', smul_eq_mul, lintegral_const_mul _ hm] using e.symm
+
 /-- At one Gaussian scale: Lebesgue change of variables. -/
 theorem at_scale {f : Mom ι → ℝ≥0∞} (hf : Measurable f) {r : ℝ} (hr : 0 < r)
     : ∫⁻ p, f ((rootTau/r) • mom ι p) ∂stdGaussian (Space ι)
       = ∫⁻ p, radial (dim ι) (radius p) r * f p := by
-  have h : 0 < rootTau := rootTau_pos
-  let g (p : Mom ι) := ENNReal.ofReal (fog (dim ι) ((r / rootTau) * radius p)) * f p
-  have mg : Measurable g := by unfold g; fun_prop
+  have h := rootTau_pos
   rw [← lintegral_map (f := fun p => f ((rootTau / r) • p)) (by fun_prop) (by fun_prop),
-    gaussian_mom, lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) (by fun_prop)]
-  trans ∫⁻ p, g ((rootTau/r) • p)
-  · refine lintegral_congr fun p => ?_
-    dsimp only [g, Pi.mul_apply]
-    rw [radius_smul, abs_of_pos (by positivity), ← mul_assoc, div_mul_div_cancel₀ h.ne',
-      div_self hr.ne', one_mul]
-  rw [← lintegral_map mg (by fun_prop), Measure.map_addHaar_smul _ (by positivity),
-    lintegral_smul_measure, smul_eq_mul, ← lintegral_const_mul _ mg]
-  have e : Module.finrank ℝ (Mom ι) = dim ι := by simp [Mom, dim]
-  rw [e, abs_of_pos (by positivity), ← inv_pow, inv_div]
-  simp only [g, radial, ENNReal.ofReal_mul (show 0 ≤ (r / rootTau) ^ dim ι by positivity),
-    mul_assoc]
+    gaussian_mom, lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) (by fun_prop),
+    lintegral_dilate (by fun_prop) (div_pos hr h)]
+  refine lintegral_congr fun p => ?_
+  simp only [Pi.mul_apply, smul_smul, div_mul_div_cancel₀ hr.ne', div_self h.ne', one_smul,
+    radius_smul, abs_of_pos (div_pos hr h), radial, dim,
+    ENNReal.ofReal_mul (pow_nonneg (div_pos hr h).le _), mul_assoc]
 
 /-- Momentum density. -/
 theorem lambda_density {f : Mom ι → ℝ≥0∞} (hf : Measurable f) (h : f 0 = 0)
