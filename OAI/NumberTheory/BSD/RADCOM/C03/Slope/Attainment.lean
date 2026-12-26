@@ -57,17 +57,6 @@ lemma Feasible.dense_differentiableAt_H (h : D.Feasible) :
     Dense {t | DifferentiableAt ℝ D.H t} :=
   Measure.dense_of_ae h.ae_differentiableAt_H
 
-lemma Feasible.exists_seq_score_tendsto (h : D.Feasible) (t : ℝ) :
-    ∃ u : ℕ → L, (∀ n, D.Reg (u n)) ∧ Tendsto (fun n ↦ D.score t (u n)) atTop (𝓝 (D.H t)) := by
-  have ne : (D.score t '' {x | D.Reg x}).Nonempty := Nonempty.image _ h.nonempty
-  have bd : BddAbove (D.score t '' {x | D.Reg x}) := by
-    refine ⟨D.H t, ?_⟩
-    rintro _ ⟨z, hz, rfl⟩
-    exact h.score_le_H t hz
-  obtain ⟨v, _, hv, hv'⟩ := exists_seq_tendsto_sSup ne bd
-  choose u hu eq using hv'
-  exact ⟨u, hu, hv.congr fun n ↦ (eq n).symm⟩
-
 lemma Sortable.stable (h : D.Sortable) (hd : DifferentiableAt ℝ D.H t)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃x y⦄, D.Reg x → D.Reg y →
@@ -90,19 +79,24 @@ variable (h : D.ClosedLaw)
 include h
 
 private lemma exists_opt_diff (hd : DifferentiableAt ℝ D.H t) : ∃ x, D.Opt t x := by
-  obtain ⟨u, hu, tu⟩ := h.exists_seq_score_tendsto t
+  -- It suffices to pass lower bounds for the scores to the limit.
+  obtain ⟨q, -, hq, tq⟩ := exists_seq_strictMono_tendsto (D.H t)
+  choose u hu above using fun n ↦ h.lt_H_iff.mp (hq n)
   have hc : CauchySeq u := by
     refine Metric.cauchySeq_iff.mpr fun ε hε ↦ ?_
     obtain ⟨δ, hδ, hs⟩ := h.stable hd hε
-    have he : ∀ᶠ n in atTop, D.H t - D.score t (u n) ≤ δ := by
-      have td := (tendsto_const_nhds (x := D.H t)).sub tu
-      rw [sub_self] at td
-      exact td.eventually (ge_mem_nhds hδ)
-    obtain ⟨N, hN⟩ := eventually_atTop.mp he
-    exact ⟨N, fun m hm n hn ↦ by rw [DistRank.eq]; exact hs (hu m) (hu n) (hN m hm) (hN n hn)⟩
+    obtain ⟨N, hN⟩ := eventually_atTop.mp
+      (tq.eventually (le_mem_nhds (sub_lt_self _ hδ)))
+    have near (n) (hn : N ≤ n) : D.H t - D.score t (u n) ≤ δ :=
+      sub_le_comm.mpr ((hN n hn).trans (above n).le)
+    exact ⟨N, fun m hm n hn ↦ by
+      rw [DistRank.eq]
+      exact hs (hu m) (hu n) (near m hm) (near n hn)⟩
   obtain ⟨b, hb⟩ := h.host
   obtain ⟨x, tx⟩ := IicComplete.cauchy_tendsto hc (Eventually.of_forall fun n ↦ hb (hu n))
-  exact ⟨x, h.opt_limit tx tendsto_const_nhds (Eventually.of_forall hu) tu⟩
+  obtain ⟨hx, le⟩ := h.usc_score tx (tendsto_const_nhds (x := t)) tq
+    (Eventually.of_forall fun n ↦ ⟨hu n, (above n).le⟩)
+  exact ⟨x, hx, (h.score_le_H t hx).antisymm le⟩
 
 private lemma hi_spec (t : ℝ) :
     D.Opt t (D.hi t) ∧
