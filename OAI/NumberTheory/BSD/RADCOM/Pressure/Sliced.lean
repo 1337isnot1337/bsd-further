@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.SlicedDefs
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.ScoreCover
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.Optimizer
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.Length
 
@@ -163,61 +162,71 @@ lemma score (hx : E.Reg x) (t : ℝ) :
   simp only [Deg.score, h.deg hx, h.valid.len_pull (h.le hx)]
   ring
 
-private lemma cover_of {D' E' : Deg C.Cut ℝ}
-    (push : ∀ x, D'.Reg x →
-      D.Reg x ∧ x ∈ Icc s.lo s.hi ∧ E'.Reg (s.push x))
-    (pull : ∀ y, E'.Reg y → E.Reg y ∧ D'.Reg (s.pull y))
-    (dd : D'.deg = D.deg) (de : E'.deg = E.deg) (t : ℝ) :
-    D'.ScoreCover E' s.push t t 1 (-D.score t s.lo) where
-  pos := one_pos
-  reg hx := (push _ hx).2.2
-  onto {y} hy := ⟨_,(pull _ hy).2,h.valid.push_pull (h.le (pull _ hy).1)⟩
-  score {x} hx := by
-    have ⟨_, ⟨hl,hu⟩,hx⟩ := push x hx
-    have e := h.score (pull _ hx).1 t
-    rw [h.valid.pull_push hl hu] at e
-    simpa [Deg.score, dd, de, sub_eq_add_neg] using e
+/-- Pulling back identifies the regular cuts in the two intervals. -/
+lemma image_reg_Icc {a : C.Cut} (ha : a ≤ s.obj.full) (b : C.Cut) :
+    s.pull '' {x | (E.restrict (· ∈ Icc a b)).Reg x} =
+      {y | (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).Reg y} := by
+  apply Set.Subset.antisymm
+  · rintro _ ⟨x, ⟨hx, hl, hu⟩, rfl⟩
+    exact ⟨h.pull hx, s.pull_mono hl, s.pull_mono hu⟩
+  · rintro y ⟨hy, hl, hu⟩
+    have ly := (s.lo_le_pull _).trans hl
+    have uy := hu.trans (s.pull_le_hi _)
+    have lower := (h.valid.push_pull ha).ge.trans (s.push_mono hl)
+    have upper := (h.valid.push_le_iff uy).mpr hu
+    exact ⟨s.push y, ⟨h.push hy ly uy, lower, upper⟩, h.valid.pull_push ly uy⟩
 
-lemma cover (t : ℝ) :
-    (D.restrict (· ∈ Icc s.lo s.hi)).ScoreCover E s.push t t 1 (-D.score t s.lo) :=
-  h.cover_of (D' := D.restrict (· ∈ Icc s.lo s.hi)) (E' := E)
-    (fun _ hx => ⟨hx.1,hx.2,h.push hx.1 hx.2.1 hx.2.2⟩)
-    (fun _ hy => ⟨hy,h.pull hy,s.lo_le_pull _,s.pull_le_hi _⟩)
-    rfl rfl t
-
-lemma cover_Icc {a : C.Cut} (ha : a ≤ s.obj.full) (b : C.Cut) (t : ℝ) :
-    (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).ScoreCover
-      (E.restrict (· ∈ Icc a b)) s.push t t 1 (-D.score t s.lo) := by
-  refine h.cover_of (D' := D.restrict (· ∈ Icc (s.pull a) (s.pull b)))
-    (E' := E.restrict (· ∈ Icc a b))
-    ?_ (fun _ hy => ⟨hy.1,h.pull hy.1,s.pull_mono hy.2.1,s.pull_mono hy.2.2⟩)
-    rfl rfl t
-  rintro x ⟨hx,hl,hu⟩
-  have lx := (s.lo_le_pull _).trans hl
-  have ux := hu.trans (s.pull_le_hi _)
-  exact ⟨hx,⟨lx,ux⟩,h.push hx lx ux,
-    (h.valid.push_pull ha).ge.trans (s.push_mono hl), (h.valid.push_le_iff ux).mpr hu⟩
-
-lemma cover_le (b : C.Cut) (t : ℝ) :
-    (D.restrict (· ∈ Icc s.lo (s.pull b))).ScoreCover
-      (E.restrict (· ≤ b)) s.push t t 1 (-D.score t s.lo) := by
-  simpa using h.cover_Icc bot_le b t
+private lemma restrict_full : E.restrict (· ≤ s.obj.full) = E :=
+  Deg.ext (fun _ => ⟨And.left, fun hx => ⟨hx, h.le hx⟩⟩) (fun _ => rfl)
 
 section
 variable (hd : D.Feasible)
 include hd
 
-lemma H (t : ℝ) :
-    E.H t =
-      (D.restrict (· ∈ Icc s.lo s.hi)).H t - D.score t s.lo := by
-  simpa [sub_eq_add_neg] using
-    (h.cover t).H (hd.restrict ⟨_,h.lo,le_rfl,s.lo_le_hi⟩)
+/-- The supremum over regular cuts shifts by the score at the lower end of the slice. -/
+lemma H_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b) (t : ℝ) :
+    (E.restrict (· ∈ Icc a b)).H t =
+      (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).H t - D.score t s.lo := by
+  have he := (h.feasible hd).restrict (r := (· ∈ Icc a b)) ⟨a, ha, le_rfl, hab⟩
+  have hf := hd.restrict (r := (· ∈ Icc (s.pull a) (s.pull b)))
+    ⟨_, h.pull ha, le_rfl, s.pull_mono hab⟩
+  apply eq_of_forall_ge_iff
+  intro c
+  rw [he.H_le_iff, sub_le_iff_le_add, hf.H_le_iff]
+  change (∀ x, (E.restrict (· ∈ Icc a b)).Reg x → E.score t x ≤ c) ↔
+    ∀ y ∈ {y | (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).Reg y},
+      D.score t y ≤ c + D.score t s.lo
+  rw [← h.image_reg_Icc (h.le ha) b, Set.forall_mem_image]
+  exact forall_congr' fun x => forall_congr' fun hx => by
+    rw [h.score hx.1, sub_le_iff_le_add]
+
+/-- Subtracting the score at the lower end of the slice preserves all maximizers. -/
+lemma image_opt_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b) (t : ℝ) :
+    s.pull '' {x | (E.restrict (· ∈ Icc a b)).Opt t x} =
+      {y | (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).Opt t y} := by
+  let F := D.restrict (· ∈ Icc (s.pull a) (s.pull b))
+  have opt : {x | (E.restrict (· ∈ Icc a b)).Opt t x} =
+      {x | (E.restrict (· ∈ Icc a b)).Reg x} ∩ s.pull ⁻¹' {y | D.score t y = F.H t} := by
+    ext x
+    change ((E.restrict (· ∈ Icc a b)).Reg x ∧
+        E.score t x = (E.restrict (· ∈ Icc a b)).H t) ↔
+      (E.restrict (· ∈ Icc a b)).Reg x ∧ D.score t (s.pull x) = F.H t
+    apply and_congr_right
+    intro hx
+    rw [h.score hx.1, h.H_Icc hd ha hab]
+    exact sub_left_inj
+  rw [opt, image_inter_preimage, h.image_reg_Icc (h.le ha)]
+  rfl
 
 lemma H_le (b : C.Cut) (t : ℝ) :
     (E.restrict (· ≤ b)).H t =
       (D.restrict (· ∈ Icc s.lo (s.pull b))).H t - D.score t s.lo := by
-  simpa [sub_eq_add_neg] using
-    (h.cover_le b t).H (hd.restrict ⟨_,h.lo,le_rfl,s.lo_le_pull _⟩)
+  simpa using h.H_Icc hd h.bot (bot_le : ⊥ ≤ b) t
+
+lemma H (t : ℝ) :
+    E.H t =
+      (D.restrict (· ∈ Icc s.lo s.hi)).H t - D.score t s.lo := by
+  simpa only [h.restrict_full, h.valid.pull_full] using h.H_le hd s.obj.full t
 
 lemma P (p : Pens ι C.Cut) (t : ℝ) :
     E.P (p.map s.push) t =
@@ -244,37 +253,46 @@ section
 variable [C.Complete] (hd : D.ClosedLaw)
 include hd
 
-lemma hi_push (t : ℝ) :
-    E.hi t =
-      s.push ((D.restrict (· ∈ Icc s.lo s.hi)).hi t) :=
-  (h.cover t).hi (hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_hi⟩)
-    (fun _ _ _ _ hxy => s.push_mono hxy)
-
 lemma pull_hi (t : ℝ) :
     s.pull (E.hi t) =
       (D.restrict (· ∈ Icc s.lo s.hi)).hi t := by
-  rw [h.hi_push hd t]
-  have h' : (D.restrict (· ∈ Icc s.lo s.hi)).ClosedLaw :=
-    hd.restrict_Icc ⟨_,h.lo,le_rfl,s.lo_le_hi⟩
-  obtain ⟨l,u⟩ := (h'.hi_reg t).2
-  exact h.valid.pull_push l u
+  have he := h.good hd
+  have hf := hd.restrict_Icc (a := s.lo) (b := s.hi) ⟨_, h.lo, le_rfl, s.lo_le_hi⟩
+  have greatest : IsGreatest {x | E.Opt t x} (E.hi t) :=
+    ⟨he.hi_opt t, fun _ hx => he.le_hi hx⟩
+  have mono : Monotone s.pull := fun _ _ hxy => s.pull_mono hxy
+  have image := h.image_opt_Icc hd.toFeasible h.bot (bot_le : ⊥ ≤ s.obj.full) t
+  simp [h.restrict_full, h.valid.pull_full] at image
+  have pulled := mono.map_isGreatest greatest
+  rw [image] at pulled
+  exact pulled.unique ⟨hf.hi_opt t, fun _ hx => hf.le_hi hx⟩
 
-lemma lo_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
-    (t : ℝ) :
-    (E.restrict (· ∈ Icc a b)).lo t =
-      s.push ((D.restrict (· ∈ Icc (s.pull a) (s.pull b))).lo t) :=
-  (h.cover_Icc (h.le ha) b t).lo (hd.restrict_Icc ⟨_,h.pull ha,le_rfl,s.pull_mono hab⟩)
-    (fun _ _ _ _ hxy => s.push_mono hxy)
+lemma hi_push (t : ℝ) :
+    E.hi t =
+      s.push ((D.restrict (· ∈ Icc s.lo s.hi)).hi t) := by
+  rw [← h.pull_hi hd]
+  exact (h.valid.push_pull (h.le ((h.good hd).hi_reg t))).symm
 
-lemma pull_lo_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b)
-    (t : ℝ) :
+lemma pull_lo_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b) (t : ℝ) :
     s.pull ((E.restrict (· ∈ Icc a b)).lo t) =
       (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).lo t := by
-  rw [h.lo_push_Icc hd ha hab t]
-  have h' : (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).ClosedLaw :=
-    hd.restrict_Icc ⟨_,h.pull ha,le_rfl,s.pull_mono hab⟩
-  obtain ⟨l,u⟩ := (h'.lo_reg t).2
-  exact h.valid.pull_push ((s.lo_le_pull _).trans l) (u.trans (s.pull_le_hi _))
+  have he := (h.good hd).closedLaw.restrict_Icc (a := a) (b := b) ⟨a, ha, le_rfl, hab⟩
+  have hf := hd.restrict_Icc (a := s.pull a) (b := s.pull b)
+    ⟨_, h.pull ha, le_rfl, s.pull_mono hab⟩
+  let G := E.restrict (· ∈ Icc a b)
+  have least : IsLeast {x | G.Opt t x} (G.lo t) :=
+    ⟨he.lo_opt t, fun _ hx => he.lo_le hx⟩
+  have mono : Monotone s.pull := fun _ _ hxy => s.pull_mono hxy
+  have pulled := mono.map_isLeast least
+  rw [h.image_opt_Icc hd.toFeasible ha hab t] at pulled
+  exact pulled.unique ⟨hf.lo_opt t, fun _ hx => hf.lo_le hx⟩
+
+lemma lo_push_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b) (t : ℝ) :
+    (E.restrict (· ∈ Icc a b)).lo t =
+      s.push ((D.restrict (· ∈ Icc (s.pull a) (s.pull b))).lo t) := by
+  have he := (h.good hd).closedLaw.restrict_Icc (a := a) (b := b) ⟨a, ha, le_rfl, hab⟩
+  rw [← h.pull_lo_Icc hd ha hab]
+  exact (h.valid.push_pull (h.le (he.lo_reg t).1)).symm
 
 end
 end Deg.Sliced
