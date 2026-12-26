@@ -122,19 +122,19 @@ lemma crossing (x : Γ) :
   rw [sect_zero_torspt, height, rowT_pathT, add_comm]
   exact eq_sub_iff_add_eq.symm.trans eq_comm
 
-lemma divide [CodeFacts] {D : Finset Γ} (h : P.crossings b v ⊆ D) :
+lemma divide {D : Finset Γ} (h : P.crossings b v ⊆ D) :
     ∃ c ∈ (divL D - P.Z.pull (path b v)).sects, divS D = c * (path b v).comap P.z := by
   have hZ := P.width.pull_path b v
   have hz := Line.comap_mem _ (path b v) P.mem
   let L := divL D - P.Z.pull (path b v)
   have e : P.Z.pull (path b v) + L = divL D := add_sub_cancel ..
   have hd : divS D ∈ (P.Z.pull (path b v) + L).sects := e.symm ▸ divS_mem D
-  obtain ⟨w,hw,he⟩ := CodeFacts.code_div hZ (P.crossings_card b v hv) (evalT_mem hz)
+  obtain ⟨w,hw,he⟩ := code_div hZ (P.crossings_card b v hv) (evalT_mem hz)
     (P.crossing b v hv) (evalT_mem hd) (fun x hx => (evalT_divS_zero ..).mpr (h hx))
   obtain ⟨c,hc,rfl⟩ := mem_code.mp hw
   refine ⟨c,hc,?_⟩
   rw [mul_comm]
-  exact CodeFacts.sect_ext hd (Line.mul_mem hz hc) (by rw [map_mul, he])
+  exact sect_ext hd (Line.mul_mem hz hc) (by rw [map_mul, he])
 
 end Parallel
 end OAI.NumberTheory.BSD.RADCOM.C11EC

@@ -25,8 +25,6 @@ variable
 local notation "D" => Deg.test (g.d A) (Beta.sq 1 (fun i ↦ x i))
 local notation "δ" => g.delta A x
 
-variable [CodeFacts]
-
 lemma deg_eq_delta {Z} (hz : (g.d A).Reg Z) :
     (D).deg Z = (δ).deg Z :=
   (Beta.sq_dot ..).trans (deg_quad hz x)

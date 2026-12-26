@@ -11,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Launch.Main
 public import OAI.NumberTheory.BSD.RADCOM.C11.Match.StageA
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Pi
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 /-!
 # From planes, products and projection to Stage B
@@ -64,7 +63,7 @@ private lemma corr {l : Lot} {m : Menu} {t : Time}
 
 private lemma synthesize
     {C : Sheet} [C.Ab] [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle]
-    [C11EC.CodeFacts] {β : Beta} {G : Guard C} {f α P}
+    {β : Beta} {G : Guard C} {f α P}
     (h : Prepared β G f α P)
     {l t K}
     (hs : Sale f (fun n => (P n).menu) (β.val⁻¹ / α) K l t)
@@ -107,7 +106,6 @@ private lemma synthesize
 
 /-- Stage A to stage B. -/
 public theorem exists_samples
-    [C11EC.CodeFacts] [C11EC.PathFacts]
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
     [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β : Beta} {u : Ultrafilter ℕ} {G : Guard C} {A : ℕ → StageA C}

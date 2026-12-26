@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Scores
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Estimate
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Integral
@@ -44,7 +43,7 @@ private lemma det_expansion (x y) (k : ℤ) (i) :
   simp [diag, inner_x, inner_y, (symm_inner A x y i).apply 0 1, e]
   ring
 
-variable [Fintype Λ] [C.Length] [C.Complete] [C.Reg] [CodeFacts]
+variable [Fintype Λ] [C.Length] [C.Complete] [C.Reg]
 
 omit [Fintype J] in
 private lemma baseline :
@@ -123,7 +122,7 @@ private lemma exists_k (x y) (r : J → ℤ) (a : J → ℝ) (B : ℝ) (d : ℤ)
 
 end SitePlane
 
-public theorem Grid.surface [CodeFacts]
+public theorem Grid.surface
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid V I Λ) (A : Atlas I Λ)

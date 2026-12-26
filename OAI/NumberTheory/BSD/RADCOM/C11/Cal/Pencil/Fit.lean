@@ -98,7 +98,7 @@ private lemma size_le (hrk : A.W.rk = 1) {y : A.W.Flag} {L} (hcap : InCap (-L) L
   have e : rate A.W.Flag = 1 := (total_obj (X := A.W.Flag)).symm.trans hrk
   simpa only [e, Real.sqrt_one, mul_one] using hcap.size_le_sqrt
 
-variable [C.Ab] [C.Rectangle] [C11EC.CodeFacts]
+variable [C.Ab] [C.Rectangle]
 variable {A} {K γ K' : ℝ} {N : ℕ} {β : Beta} {ε : ℝ}
 
 theorem exists_bounds (hK' : K ≤ K') (hp : Prices K γ K' N) (hε : 0 ≤ ε)

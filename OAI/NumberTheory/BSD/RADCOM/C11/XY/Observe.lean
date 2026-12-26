@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.Step
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.PicDiv
 
 /-! Perfect evaluations imply avoidance. -/
 
@@ -36,7 +37,7 @@ def Observes (S : Subalgebra KB W.End) : Prop :=
 
 variable {P a w d} {S : Subalgebra KB W.End}
 
-lemma actual_eq [PathFacts] (hd : 1 ≤ d) {v} (hv : Actual P a w d v) :
+lemma actual_eq (hd : 1 ≤ d) {v} (hv : Actual P a w d v) :
     ∃ b, gauged P a w v = (P.secMat a w (d • theta) d).mulVec b := by
   obtain ⟨f,hf,e⟩ := hv
   obtain ⟨v',e',b,h⟩ := actual_eval P a w (twist_theta d) (by omega) hf
@@ -44,7 +45,7 @@ lemma actual_eq [PathFacts] (hd : 1 ≤ d) {v} (hv : Actual P a w d v) :
       ((P.base_spec _).unit.mul_left_cancel ((e r).symm.trans (e' r)))
   exact ⟨b,funext h⟩
 
-lemma observes_of [PathFacts] (hd : 1 ≤ d)
+lemma observes_of (hd : 1 ≤ d)
     (h :
       let m := P.secMat a w (d • theta) d
       ∀ D : Finset Γ, D.card = d →
@@ -113,7 +114,7 @@ lemma tor_separate {Z : Space KB} {R : LR KB} (p : Z R) {r t : Γ}
   rw [a,a,evalT_pointS_one hn,(evalT_pointS_zero t t).mpr rfl,map_one,map_zero] at e
   exact one_ne_zero e
 
-lemma Observes.avoids [CodeFacts] [PathFacts] [IsDedekindFiniteMonoid W.End]
+lemma Observes.avoids [IsDedekindFiniteMonoid W.End]
     (obs : Observes P a w d S)
     (hp : P.Reflects) (hd : 4 ≤ d) :
     Avoids (walk P w) := by
@@ -121,7 +122,7 @@ lemma Observes.avoids [CodeFacts] [PathFacts] [IsDedekindFiniteMonoid W.End]
   classical
   obtain ⟨t,ne⟩ := exists_ne r
   obtain ⟨D,hD,dis,b,mem,zero⟩ :=
-    CodeFacts.boost (twist_theta (d-1)) (by omega) {r,t}
+    (twist_theta (d-1)).boost (by omega) {r,t}
   obtain ⟨s,hs⟩ := bridge P a w
   have m := canon_mul mem (sectionOne_mem (z := walk P w))
   rw [show 1 + (d-1) = d by omega] at m

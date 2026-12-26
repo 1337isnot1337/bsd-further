@@ -6,11 +6,9 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Main
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Axis.Match
 import OAI.NumberTheory.BSD.RADCOM.C11.XY.Anchor
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Lift.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.AmpleProvider
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Initial
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Finish
@@ -28,7 +26,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11
 open Sheet C11EC GrAssign AG AG.Space
 
 public theorem exists_opStep
-    [CodeFacts] [PathFacts]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
     [D.Rectangle] [D.Biexact] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]

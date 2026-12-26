@@ -130,7 +130,7 @@ end Codes
 namespace Grid
 open AG
 
-variable [C.Linear KB] [C.Ab] [CodeFacts]
+variable [C.Linear KB] [C.Ab]
   {I Λ : Type} [Fintype I] [Fintype Λ]
   (g : Grid V I Λ) (A J : Atlas I Λ) (x : I → ℤ) (H : Twist)
 
@@ -143,7 +143,7 @@ private def mult (P : Λ → (mp I).Fn) (w : GridBase I Λ) :=
 private def pen (P : Λ → (mp I).Fn) : V.End :=
   g.B (fun w ↦ evalTs (P w.1) w.2)
 
-omit [C.Length] [C.Complete] [C.Ab] [Fintype I] [Fintype Λ] [CodeFacts] in
+omit [C.Length] [C.Complete] [C.Ab] [Fintype I] [Fintype Λ] in
 private lemma pen_eval (P : Λ → (mp I).Fn) (t) :
     g.pen P * ρ t = ρ t * g.B (fun w ↦ mult x P w t) := by
   rw [pen, curveReturn, g.B_mul_σ]
@@ -152,7 +152,7 @@ private lemma pen_eval (P : Λ → (mp I).Fn) (t) :
   have e : w.2 + pathT 0 x t = pathT (w.2 + 0) x t := by funext i; simp [pathT]
   simp only [mult, evalT_path, Function.comp_apply, e]
 
-omit [Fintype Λ] [CodeFacts] in
+omit [Fintype Λ] in
 private lemma add_line (w) :
     (A + J).curveLine x 0 H.L w =
       A.curveLine x 0 H.L w + (J.L w.1).pull (path (w.2 + 0) x) := by
@@ -186,7 +186,7 @@ private lemma pen_split (rich : (A - J).Rich x H.deg)
       rw [← add_line, sub_add_cancel]
     have ht := (A-J).curveLine_twist x 0 H.isTwist w
     rw [← he] at ht
-    exact CodeFacts.code_pencil ht (rich w.1)
+    exact code_pencil ht (rich w.1)
       ((J.L w.1).comap_mem π (hP _)) ((J.L w.1).comap_mem π (hQ _))
       ((hpq w.1).map (Space.Hom.comap π).toRingHom) (by unfold π; rw [← add_line]; exact hu w)
   choose v hv z hz he using split
@@ -206,7 +206,6 @@ variable {R : Type*} [Ring R] (μ : MatrixUnits Bool R) (p q : R)
 private def branchL (i) := -q * μ.e false i + p * μ.e true i
 private def branchR (i) := p * μ.e i false + q * μ.e i true
 
-omit [CodeFacts] in
 private lemma branch_sum (a b : R) :
     (∑ i, branchR μ p q i * (μ.e false i * a + μ.e true i * b)) = p*a + q*b := by
   have eq (i) : branchR μ p q i * (μ.e false i * a + μ.e true i * b) =
@@ -216,7 +215,6 @@ private lemma branch_sum (a b : R) :
     simp [mul_assoc _ (μ.e _ _) (μ.e _ _), μ.mul]
   simp only [eq, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, μ.sum, mul_one]
 
-omit [CodeFacts] in
 private lemma branch_cross (cp : ∀ i j, Commute (μ.e i j) p) (cq : ∀ i j, Commute (μ.e i j) q)
     (c : Commute p q) (i j) :
     branchR μ p q i * branchL μ p q j = 0 := by
@@ -309,7 +307,7 @@ private lemma fork_rank (hm : A.Rich x H.deg)
     push_cast
     ring
 
-omit [C.Length] [C.Complete] [C.Ab] [CodeFacts] [Fintype I] [Fintype Λ] ha hb hpq hP hQ in
+omit [C.Length] [C.Complete] [C.Ab] [Fintype I] [Fintype Λ] ha hb hpq hP hQ in
 private lemma fork_cross : ∀ i j, bb i * aa j = 0 := by
   unfold pen
   exact branch_cross μ _ _ (fun i j ↦ (hc i j).B _) (fun i j ↦ (hc i j).B _) (g.commute_B ..)
@@ -337,7 +335,7 @@ private lemma delta_fork (hy : (g.delta A x).Reg Y)
 
 end Grid
 
-public theorem Grid.pencil_fork [CodeFacts]
+public theorem Grid.pencil_fork
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid V I Λ)

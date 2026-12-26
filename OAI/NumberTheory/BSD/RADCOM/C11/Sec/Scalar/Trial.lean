@@ -28,7 +28,7 @@ namespace Trial
 
 def score {A : Atlas I Λ} {x} (T : Trial A x) : C.Cut → ℝ := g.pay A x T.H T.J
 
-variable [Fintype Λ] [C.Reg] [C.Complete] [CodeFacts]
+variable [Fintype Λ] [C.Reg] [C.Complete]
 
 lemma pair (d : ℤ) (H H' : Twist) (J J' : Finset Γ) :
     ∃ T : Trial A x, d ≤ T.H.deg ∧
@@ -82,7 +82,7 @@ lemma bot (T : Trial A x) : T.score g ⊥ = 0 := by
   simp
 
 variable {g}
-omit [Fintype Λ] [C.Reg] [C.Complete] [CodeFacts] in
+omit [Fintype Λ] [C.Reg] [C.Complete] in
 lemma Seq.lower {T} (h : Seq g A x T) {Y : C.Cut} {b} :
     g.Lower A x Y b ↔ ∀ n, b ≤ (T n).score g Y :=
   lower_iff_pay.trans ⟨fun h' _ ↦ h' _ _, fun h' H J ↦

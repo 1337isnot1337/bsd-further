@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Stage
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Boundary
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
 
 /-! Bundle families of stacks, and interpretation of rows. -/
 
@@ -69,11 +70,9 @@ lemma isoA_val (q : FiberPt (mp I) F) (y : s.Ambient.fam q)
 
 end
 
-variable [PathFacts]
-
 lemma rel (i : Fin s.k) : RelRow (L i) (s.Block T i) (s.eval T i) := by
   rw [← h.eq]
-  exact PathFacts.hasRel_path (h.valid.isTwist h.symm i) (h.valid.pos i) _ _
+  exact (h.valid.isTwist h.symm i).hasRel _ _ (h.valid.pos i)
 
 def isoS : (s.Src T).fam.Iso (s.sections L) :=
   (Bundle.sigmaFam (s.Block T)).trans (LinFam.piIso fun i => (h.rel i).iso)

@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.Spectrum.ParaSym
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Side
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Lift
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11
@@ -24,8 +23,6 @@ variable
   (A : Atlas I Λ)
 
 local notation "sqZ" x:max => Beta.sq 1 (fun i => ((x : I → ℤ) i : ℝ))
-
-variable [C11EC.CodeFacts]
 
 /-- Version of the criterion with target a form. -/
 public theorem Grid.eval_bound

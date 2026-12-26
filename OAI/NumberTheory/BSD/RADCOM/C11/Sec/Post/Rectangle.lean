@@ -210,7 +210,7 @@ theorem parallelogram (hW : (g.dLat A).Reg W) :
 end SurfaceData
 
 /-- Reconstruction. -/
-theorem deg_quad [C11EC.CodeFacts]
+theorem deg_quad
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     {g : Grid V I Λ} {A : Atlas I Λ} {Y} (hY : (g.d A).Reg Y)

@@ -29,7 +29,6 @@ variable
   {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal} {A : Assign s w}
 
 variable [D.ProductLength]
-variable [C11EC.CodeFacts]
 variable
   (ha : A.Valid S s w L) (hl : GradeStep S s w L)
   {P : ∀ n, WordOps (s n).W} {Q : WordOps w.l.tgt} {p : ∀ n, GaugeOp (s n).W (Fin 2)}
@@ -39,7 +38,6 @@ include ha hl xp xq m
 
 omit [D.Ab] [D.Linear ℂ] [C.Complete] hl in
 theorem match_words
-    [C11EC.PathFacts]
     (comm
       : ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] E, (Q.point I).Comm (L.wordSel S I E))
     : ∀ (I : Type) [Fintype I] [Nonempty I] [DecidableEq I] {v},
@@ -78,7 +76,6 @@ theorem match_words
       (ihj (fun j => hv (e (.inl j)))) (ihk (fun k => hv (e (.inr k))))
 
 theorem opStep
-    [C11EC.PathFacts]
     (hw : w.Valid s) (pv : ∀ n, (P n).Valid (s n).plane.words)
     (pi : ∀ n, (P n).Integral (s n).plane.words) (qr : Q.Rich w.cen.words)
     : OpStep S s w L A P Q := by

@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.Compare
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Loss
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Probe
@@ -35,7 +34,7 @@ private lemma scale_interval
   simp only [LinearMap.smul_apply, smul_eq_mul]
   ring
 
-public theorem Grid.curve_call_bound [CodeFacts]
+public theorem Grid.curve_call_bound
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid V I Λ) (A : Atlas I Λ)

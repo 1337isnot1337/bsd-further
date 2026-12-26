@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Wire
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Chamber
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Sheared
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Stacks
@@ -35,7 +34,6 @@ theorem match_mtrx
 
 /-- For large `n`, every valid chamber trial of rank `n²` has a valid passage. -/
 public theorem exists_passage
-    [IncidenceFacts] [PathFacts]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
     [D.Rectangle] [D.Biexact] [D.PureRects] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]

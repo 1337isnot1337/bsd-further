@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Net
@@ -45,7 +46,7 @@ def credit (j : J) : ℝ :=
 def debit (j l : J) : ℝ := p.cross j l * len (F j ⊔ F l)
 
 section
-variable [C.Reg] [CodeFacts]
+variable [C.Reg]
 
 private lemma capital_diff [DecidableEq J] (hp : p.Positive A)
     {j T} (hj : j ∉ T) (G : Twist)
@@ -142,7 +143,7 @@ private lemma credits_net :
 
 open Rand Filter
 
-theorem lower [C.Reg] [CodeFacts] (hp : p.Positive A)
+theorem lower [C.Reg] (hp : p.Positive A)
     (hc : ∀ j, g.Lower A (p.slope j) (F j) (c j)) :
     (∑ i, (core A p.x p.y p.k i).det * len (g.lane.cut {i})) +
       (∑ j, (c j + p.k * ((p.r j : ℝ)^2 + 1) * len (F j))) +

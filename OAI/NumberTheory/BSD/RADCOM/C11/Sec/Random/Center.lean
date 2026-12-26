@@ -114,7 +114,7 @@ lemma trial_bdd (T : Trial A x) (t) {ι : Type} {Z : ι → C.Cut} (h : ∀ i, Z
   exact ((g.bdd_pay A x _ _ h).add ((bdd_len h).const_mul _)).sub
     (.sum fun _ _ ↦ (bdd_gap h).const_mul _)
 
-variable [C.Reg] [Fintype Λ] [CodeFacts]
+variable [C.Reg] [Fintype Λ]
 
 lemma center (t n) : ∃ H Y, g.Center A x F a t n H Y := by
   obtain ⟨H,Y,l,u,b⟩ := g.balance A (amp n • x) (fun i : Batch a n ↦ F i.1)
@@ -135,7 +135,6 @@ lemma le_RL (ha : ∀ j, 0 ≤ a j) {t n} {H : Twist}
     (mul_le_mul_of_nonneg_right lo (Cut.len_nonneg _))) (batch_le F a ha n Z))
     (g.le_load _ _ _ H l)
 
-omit [CodeFacts] in
 lemma nsmul_sites (m : ℕ) [NeZero m] (K : Finset Γ) :
     ∃ T : Finset Γ, (T : Set Γ) = (m • ·) ⁻¹' K ∧ T.card = m^2 * K.card := by
   have hm : (m : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne m

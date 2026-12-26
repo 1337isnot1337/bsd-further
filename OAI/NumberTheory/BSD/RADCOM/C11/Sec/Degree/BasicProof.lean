@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Mask
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntQuad
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Rectangle
@@ -15,7 +14,7 @@ open C11EC Sheet Energy OAI.NumberTheory.HeckeWeil.AR
 
 variable
   {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
-  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ] [CodeFacts]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
 
 namespace Grid
 

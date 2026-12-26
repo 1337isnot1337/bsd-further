@@ -89,7 +89,7 @@ lemma predict_axis (t i c) {n : ℕ} (hn : b ≤ n) {f}
     eval_project (P.secMat (anchor i c) (dir i) (n • theta) n) (sel {t})
       (fun j z => (pred i c n hn j t z S).mem) (hf S)⟩
 
-variable [C11EC.PathFacts] [D.Ranked]
+variable [D.Ranked]
 include hb
 section
 variable {d : Size} (hd : ∀ i, b ≤ d i)
@@ -129,7 +129,7 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
 
 end
 
-lemma matched [CodeFacts] [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
+lemma matched [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
     (comm : ∀ s, P.Comm (sel s)) {w : BVec} (hw : IsCoprime (w 0) (w 1)) :
     gr.MatchAt ops sel T P w := by
   refine GrAssign.cofinal_match h.toSetup comm ?_

@@ -66,7 +66,7 @@ private theorem open_theta (f : X ⟶ M) (n : ℕ) (hn : 2 ≤ n) :
   rw [← Line.pull_nsmul]
   exact ⟨_,hs.pull f⟩
 
-private theorem open_surf [CodeFacts] :
+private theorem open_surf :
     let x : surf ⟶ M := axis 0
     let y : surf ⟶ M := axis 1
     JointOpen ((2:ℕ) • theta.pull (x+y)) ((10:ℕ) • theta.pull x) ((10:ℕ) • theta.pull y) := by
@@ -80,7 +80,7 @@ private theorem open_surf [CodeFacts] :
   obtain ⟨t,ht⟩ := open_theta x 10 (by decide)
   obtain ⟨r,hr⟩ := open_theta y 10 (by decide)
   refine ⟨s,t,r,hs,ht,hr,fun i j => ?_⟩
-  refine CodeFacts.surf_pencil
+  refine surf_pencil
     ((((isMat_axis 1).nsmul 10).add ((isMat_axis 0).nsmul 10) |>.sub (hz.nsmul 2)).sub
       (hz.nsmul 2)) ?_ (hs.mem false) (hs.mem true) hs.gen ?_
   · simp only [BinPos, Matrix.det_fin_two, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply]
@@ -88,7 +88,7 @@ private theorem open_surf [CodeFacts] :
   · rw [sub_add_cancel]
     exact Line.mul_mem (hr.mem i) (ht.mem j)
 
-private theorem open_pair [CodeFacts] (x y : X ⟶ M) :
+private theorem open_pair (x y : X ⟶ M) :
     JointOpen ((2:ℕ) • theta.pull (x+y)) ((10:ℕ) • theta.pull x) ((10:ℕ) • theta.pull y) := by
   have h := JointOpen.pull open_surf (axes ![x,y])
   simp only [Line.pull_nsmul, ← Line.pull_comp] at h
@@ -217,7 +217,7 @@ private theorem twice_letter (u v : Channel I) :
     twice (letter u v) = (2:ℕ) • theta.pull (pairMark (u,v)) := by
   rw [twice_eq, map_nsmul, letter, wordLine_of]
 
-private theorem joint_letter [CodeFacts] (u v : Channel I) :
+private theorem joint_letter (u v : Channel I) :
     JointOpen (twice (letter u v)) (twice ((5:ℕ) • letter u 0))
       (twice ((5:ℕ) • letter 0 v)) := by
   rw [map_nsmul, map_nsmul, twice_letter, twice_letter, twice_letter,
@@ -293,7 +293,7 @@ private theorem periodic {U : ThetaWord I} (hz : Line.pic (wordLine U) = 0) :
   obtain ⟨_,a,b⟩ := Line.pic_eq.mp eq
   exact g.val_eq ((h i).isom_val ((R i).lframe_spec _) ((R i).lframe_spec _) a b)
 
-public theorem pencils [CodeFacts] :
+public theorem pencils :
     Pencils (lfState g R q F) where
   pencil L u v i := by
     obtain ⟨_,_,_,op,-⟩ := joint_letter u v

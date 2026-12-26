@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Lanes
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Pencil.Twist
 import OAI.NumberTheory.BSD.RADCOM.C11.World.RawGroup
@@ -21,8 +20,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.CAL
 open Energy OAI.NumberTheory.HeckeWeil.AR FrameBridge Filter
 
-variable [C11EC.CodeFacts]
-
 section
 
 variable
@@ -30,7 +27,7 @@ variable
   {A : StageA C} {m : Mixed A} {K γ ε : ℝ} {β : Beta}
   (h : A.Valid β K γ ε) (hm : m.Valid) (good : m.JointGood β)
 
-omit [C11EC.CodeFacts] [C.Ab] [C.Rectangle] in
+omit [C.Ab] [C.Rectangle] in
 private lemma fin (hm : m.Valid) : (m.joint β).FinReg m.X :=
   (m.fin β _).mpr ⟨hm.h, hm.sectionReg⟩
 

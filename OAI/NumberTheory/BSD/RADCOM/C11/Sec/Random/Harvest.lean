@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Random.Balance
@@ -44,7 +45,7 @@ lemma bdd_pay (G J) {Y : ι → C.Cut} {Z} (h : ∀ b, Y b ≤ Z) :
     Bounded (fun b ↦ g.pay A x G J (Y b)) :=
   (bdd_len fun _ ↦ via_le_full ..).sub ((bdd_len h).const_mul _)
 
-variable [C.Reg] [Finite Λ] [CodeFacts]
+variable [C.Reg] [Finite Λ]
   {H G : Twist}
 
 lemma load_mono (h : H.deg + 2 ≤ G.deg) :

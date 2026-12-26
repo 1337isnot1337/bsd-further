@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
+public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.RR
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Division
@@ -12,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathMaps
 import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathDivisor
 import OAI.NumberTheory.BSD.RADCOM.EC.H.Exact
 
-/-! Surface restriction and PathFacts provider. -/
+/-! Restriction of surface rows to paths. -/
 
 noncomputable section
 
@@ -38,7 +38,7 @@ lemma surj_path {F : Type} [Field F] (q : FiberPt surf F)
   rw [show L' = _ - _ from rfl, sub_sub_cancel]
   exact Line.extend_mem _ _ (PathDivisor.mem a w)
 
-lemma row_path (hp : BinPos B) (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1)) :
+public lemma row_path (hp : BinPos B) (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1)) :
     ∃ f ∈ (surfVB L B).hom (pathVB a w (L.pull (path a w)) (qval B w)),
       (BinPos (B - outer (perp w)) → Mat.SplitEpi f) ∧
       ∀ x, pathRow a w (L.pull (path a w)) (qval B w) x * f =
@@ -58,17 +58,5 @@ lemma row_path (hp : BinPos B) (a : Tor2) (w : BVec) (hw : IsCoprime (w 0) (w 1)
   exact k
 
 end IsMat
-
-public theorem provide_pathFacts : PathFacts where
-  hasRel_path h hd a w := h.hasRel a w hd
-  hasRel_surf h := h.hasRel
-  pathRows_left h hd a w := h.rows_left hd a w
-  pathRows_right h hd a w := h.rows_right hd a w
-  surfRows_left := IsMat.rows_left
-  pathRow_mul h hd h' hd' a w := h.row_mul hd a w h' hd'
-  pathRow_zero h hd a := h.row_zero hd a
-  pathRow_reindex h hd e a w := h.row_reindex hd a w e
-  pathRow_blocks := IsTwist.row_blocks
-  surfRow_path h := h.row_path
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

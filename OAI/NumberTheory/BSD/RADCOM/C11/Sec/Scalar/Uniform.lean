@@ -31,7 +31,7 @@ namespace Grid
 
 variable
   {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete]
-  {V : C.Ob} {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
+  {V : C.Ob} {I Λ : Type} [Fintype I] [Fintype Λ]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   {H G : Twist}
 
