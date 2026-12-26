@@ -109,7 +109,7 @@ private theorem ticket_of_tintable
         exact le_mul_of_one_le_right (by positivity) (Real.one_le_rpow (by norm_num) he)
   have bound : bits B + 0 ≤ c := by
     rw [add_zero]
-    rcases isEmpty_or_nonempty B with _|_
+    rcases isEmpty_or_nonempty B with _ | _
     · rwa [bits_subsingleton]
     exact (bits_le_iff B c).mpr hB
   refine (Single.of_sum M z (fun i => act (d i) v) p ez

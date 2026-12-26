@@ -151,7 +151,7 @@ lemma core_L : core r b + 2 * L r b = N r b := by
   have := four_L_le r b
   unfold core; omega
 
-lemma core_div_N : (core r b : ℝ)/(N r b) = 1-2*r.h := by
+lemma core_div_N : (core r b : ℝ) / (N r b) = 1 - 2 * r.h := by
   have h := r.pos_real
   have h' := b.pos_real
   rw [div_eq_iff (by exact_mod_cast (N_pos r b).ne')]
@@ -161,7 +161,7 @@ lemma core_div_N : (core r b : ℝ)/(N r b) = 1-2*r.h := by
   simp only [N, L, Batch.side, Batch.h, Nat.cast_mul, Nat.cast_pow]
   field_simp
 
-def Batch.of (k : ℕ) : Batch := ⟨k+4, by omega⟩
+def Batch.of (k : ℕ) : Batch := ⟨k + 4, by omega⟩
 
 open Filter Topology
 

@@ -81,7 +81,7 @@ theorem stock {A : Alpha K S} (hf : A.Finite) (hb : A ⊆ P.paid a δ b)
   refine word_induction (p := fun m y => Backed y (m * a) (m * δ) (issues M m)) hx ?_ ?_ ?_
   · simpa only [Nat.cast_zero, zero_mul] using
       (Backed.one (W := issues M 0) (Submonoid.one_mem M))
-  · exact fun m y hm hy => hs ⟨(m,y), hy⟩ hm
+  · exact fun m y hm hy => hs ⟨(m, y), hy⟩ hm
   · intro l u m v hu hv
     rw [Nat.cast_add, add_mul, add_mul]
     exact hu.mul hv fun _ _ _ _ hr hs _ => M.mul_mem hr hs

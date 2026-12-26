@@ -222,7 +222,7 @@ lemma reduction [Geometry K]
   let c : Challenge (E := E) K ι :=
     ⟨H, h, v, Obj.map k T, M, Finset.mem_insert_self ..,
       fun i j => Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_image_of_mem _ (Finset.mem_univ (i,j))))), η, pos, le,
+        (Finset.mem_image_of_mem _ (Finset.mem_univ (i, j))))), η, pos, le,
       fun q g e => cert q g (fun x hx => e x
         (Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_union_left _ hx))))⟩
   obtain ⟨w, p⟩ := win c

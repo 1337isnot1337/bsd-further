@@ -67,16 +67,16 @@ omit [Fintype ι] in
 /-- Translate a homogeneous price using joint convexity. -/
 lemma shifted [Laws] [Geometry K] {t : ℝ} (ht : 0 ≤ t) (x : E) (W) :
     c.H.pull (fun i => x + t • c.v i) W ≤ t * c.price W := by
-  have h := Geodesic.joint c.H (fun _ => (2:ℝ) • x) (fun i => (2*t) • c.v i)
-    (fun i => x + t • c.v i) (t := 1/2) (by constructor <;> norm_num) (fun i => by
+  have h := Geodesic.joint c.H (fun _ => (2 : ℝ) • x) (fun i => (2 * t) • c.v i)
+    (fun i => x + t • c.v i) (t := 1 / 2) (by constructor <;> norm_num) (fun i => by
       rw [c.base.dist, mul_smul]
-      have e : (2:ℝ) • x - (2:ℝ) • (t • c.v i) = (2:ℝ) • (x-t • c.v i) :=
+      have e : (2 : ℝ) • x - (2 : ℝ) • (t • c.v i) = (2 : ℝ) • (x - t • c.v i) :=
         (smul_sub ..).symm
       constructor <;> rw [dist_eq_norm, dist_eq_norm, e, norm_smul, two_smul] <;>
-        simp only [show x+x-(x+t • c.v i) = x-t • c.v i by abel,
-          show x+t • c.v i-(t • c.v i+t • c.v i) = x-t • c.v i by abel] <;>
+        simp only [show x + x - (x + t • c.v i) = x - t • c.v i by abel,
+          show x + t • c.v i - (t • c.v i + t • c.v i) = x - t • c.v i by abel] <;>
         norm_num <;> ring) W
-  rw [show c.H.pull (fun _ => (2:ℝ) • x) W = 0 from Laws.colocate ..,
+  rw [show c.H.pull (fun _ => (2 : ℝ) • x) W = 0 from Laws.colocate ..,
     c.base.homog.place (by positivity)] at h
   unfold price
   linarith
