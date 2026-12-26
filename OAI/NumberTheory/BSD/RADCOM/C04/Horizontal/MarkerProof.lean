@@ -121,7 +121,7 @@ private lemma bpf : ∀ᶠ D in divFilter, AG.Bpf (T.baseMult d x D) (T.baseMult
 
 omit [T.Laws]
 
-private lemma mono (ha : A.PD s) (hb : (A+d).PD s) :
+private lemma mono (ha : A.PD s) (hb : (A + d).PD s) :
     ((W.marker T s).gen.col A d x y).Mono := by
   have e : A+d-A = d := by abel
   have hx : x ∈ T.H (A+d-A) := e.symm ▸ hp.left

@@ -185,7 +185,7 @@ public theorem bounds_mul {x : LitMult E} (ha : A.PD s) (hb : B.PD s)
     (hx : LitMult.Good (B - A) x c) :
     Runs E A B (mul x) ∧ Cost (mat E A B (mul x)) c := by
   constructor
-  · filter_upwards [hx.mem, E.eventually_dLine_add (A := B-A) ha.allowed] with D xm h y hy
+  · filter_upwards [hx.mem, E.eventually_dLine_add (A := B - A) ha.allowed] with D xm h y hy
     rw [sub_add_cancel] at h
     rw [h]
     exact Line.mul_mem xm hy

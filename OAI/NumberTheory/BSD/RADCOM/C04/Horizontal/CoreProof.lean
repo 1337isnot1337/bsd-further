@@ -165,7 +165,7 @@ public theorem horiz_add (E : Curve) {s t A B} (ha : HMat.PD A s) (hb : HMat.PD 
 /-! ## Multiplication -/
 
 public theorem act_congr {E : Curve} {s A B} {m n : LitMult E} (ha : HMat.PD A s)
-    (hb : HMat.PD B s) (hm : Adm (B-A) m) (h : m =ᶠ[divFilter] n) :
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) (h : m =ᶠ[divFilter] n) :
     W.act E A B m = W.act E A B n := by
   rw [act_hsend, act_hsend]
   apply (valid_mul ha hb hm).send_congr W
@@ -180,15 +180,15 @@ public theorem act_one (E : Curve) {s A} (ha : HMat.PD A s) :
   rw [act_hsend, h, send_id W E ha]
 
 public theorem act_add {E : Curve} {s A B} {m n : LitMult E} (ha : HMat.PD A s)
-    (hb : HMat.PD B s) (hm : Adm (B-A) m) (hn : Adm (B-A) n) :
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) (hn : Adm (B - A) n) :
     W.act E A B (m + n) = W.act E A B m + W.act E A B n := by
-  have h : HFrame.mul (m+n) = HFrame.mul m + HFrame.mul n :=
+  have h : HFrame.mul (m + n) = HFrame.mul m + HFrame.mul n :=
     funext fun _ => LinearMap.ext (fun _ => add_mul ..)
   rw [act_hsend, act_hsend, act_hsend, h]
   exact (valid_mul ha hb hm).send_add W (valid_mul ha hb hn)
 
 public theorem act_smul {E : Curve} (x : KB) {s A B} {m : LitMult E} (ha : HMat.PD A s)
-    (hb : HMat.PD B s) (hm : Adm (B-A) m) :
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) :
     W.act E A B (x • m) = x • W.act E A B m := by
   have h : HFrame.mul (x • m) = x • HFrame.mul m :=
     funext fun D => LinearMap.ext (fun a => smul_mul_assoc x (m D) a)
@@ -196,18 +196,18 @@ public theorem act_smul {E : Curve} (x : KB) {s A B} {m : LitMult E} (ha : HMat.
   exact (valid_mul ha hb hm).send_smul W x
 
 public theorem act_comp {E : Curve} {s A B C} {m n : LitMult E} (ha : HMat.PD A s)
-    (hb : HMat.PD B s) (hc : HMat.PD C s) (hm : Adm (B-A) m) (hn : Adm (C-B) n) :
+    (hb : HMat.PD B s) (hc : HMat.PD C s) (hm : Adm (B - A) m) (hn : Adm (C - B) n) :
     W.act E B C n ⊚ W.act E A B m = W.act E A C (n * m) := by
-  have h : HFrame.mul (n*m) = HFrame.comp (HFrame.mul n) (HFrame.mul m) :=
+  have h : HFrame.mul (n * m) = HFrame.comp (HFrame.mul n) (HFrame.mul m) :=
     funext fun _ => LinearMap.ext (fun _ => mul_assoc ..)
   rw [act_hsend, act_hsend, act_hsend, h]
   exact (valid_mul hb hc hn).send_comp W (valid_mul ha hb hm)
 
 public theorem act_tensor {E : Curve} {s t A B C D} {m n : LitMult E} (ha : HMat.PD A s)
     (hb : HMat.PD B s) (hc : HMat.PD C t) (hd : HMat.PD D t) (h : Disjoint s t)
-    (hm : Adm (B-A) m) (hn : Adm (D-C) n) :
-    W.act E (A+C) (B+D) (m * n) = W.act E A B m * W.act E C D n := by
-  have hk : Adm (B+D-(A+C)) (m*n) := by
+    (hm : Adm (B - A) m) (hn : Adm (D - C) n) :
+    W.act E (A + C) (B + D) (m * n) = W.act E A B m * W.act E C D n := by
+  have hk : Adm (B + D - (A + C)) (m * n) := by
     rw [add_sub_add_comm]
     exact hm.mul hn
   exact (valid_mul (ha.add_union hc) (hb.add_union hd) hk).send_tensor W
@@ -215,12 +215,12 @@ public theorem act_tensor {E : Curve} {s t A B C D} {m n : LitMult E} (ha : HMat
     (.of_forall (fun _ _ _ _ _ => mul_mul_mul_comm ..))
 
 public theorem integral_act {E : Curve} {s A B c} {m : LitMult E} (ha : HMat.PD A s)
-    (hb : HMat.PD B s) (hm : Good (B-A) m c) :
+    (hb : HMat.PD B s) (hm : Good (B - A) m c) :
     W.Integral (W.horiz E A) ((W.place none).shift c (W.horiz E B)) (W.act E A B m) :=
   (valid_mul ha hb hm.adm).integral W (bounds_mul ha hb hm).2
 
 public theorem spec_act {E : Curve} (p : Nat.Primes) {h s A B} {m : LitMult E} (hh : 0 ≤ h)
-    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B-A) m) :
+    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B - A) m) :
     (W.place p).Specializes h (W.horiz E A) (W.horiz E B)
       (W.act E A B m) (W.actAt E p h A B m) :=
   (special W p hh ha hb hm).1
@@ -229,18 +229,18 @@ public theorem spec_act {E : Curve} (p : Nat.Primes) {h s A B} {m : LitMult E} (
 
 public theorem act_image_le {E : Curve} {ι : Type} [Fintype ι]
     {s} {A d : HMat ℕ} {e : ι → HMat ℕ} {m : LitMult E} {t : ι → LitMult E}
-    (ha : A.PD s) (hd : (A-d).PD s) (he : ∀ i, (A - e i).PD s)
+    (ha : A.PD s) (hd : (A - d).PD s) (he : ∀ i, (A - e i).PD s)
     (hm : Adm d m) (ht : ∀ i, Adm (e i) (t i)) (h : ImgLE A d m e t) :
-    (W.act E (A-d) A m).im ≤ Finset.univ.sup fun i => (W.act E (A - e i) A (t i)).im :=
+    (W.act E (A - d) A m).im ≤ Finset.univ.sup fun i => (W.act E (A - e i) A (t i)).im :=
   send_image_le W (valid_mul' ha hd hm) (fun i => valid_mul' ha (he i) (ht i))
     (range_sup hd he h)
 
 public theorem actAt_image_le {E : Curve} {ι : Type} [Fintype ι]
     {p : Nat.Primes} {h} {S : Zone p}
     {s} {A d : HMat ℕ} {e : ι → HMat ℕ} {m : LitMult E} {t : ι → LitMult E}
-    (hp : E.Good p) (hh : 0 ≤ h) (ha : A.PD s) (hd : (A-d).PD s) (he : ∀ i, (A - e i).PD s)
+    (hp : E.Good p) (hh : 0 ≤ h) (ha : A.PD s) (hd : (A - d).PD s) (he : ∀ i, (A - e i).PD s)
     (hm : Adm d m) (ht : ∀ i, Adm (e i) (t i)) (hv : ∀ v ∈ S, ImgLEAt v h A d m e t) :
-    W.part S ((W.place p).red h (W.horiz E A)) (W.actAt E p h (A-d) A m).im ≤
+    W.part S ((W.place p).red h (W.horiz E A)) (W.actAt E p h (A - d) A m).im ≤
       Finset.univ.sup fun i => (W.actAt E p h (A - e i) A (t i)).im :=
   imageAt W hp hh ha hd he hm ht hv
 
@@ -253,7 +253,7 @@ public theorem Map.ob_horiz (E : Curve) {s A} (ha : HMat.PD A s) :
   HFrame.ob_horiz E F ha
 
 public theorem Map.arr_act {E : Curve} {s A B} {m : LitMult E} (ha : HMat.PD A s)
-    (hb : HMat.PD B s) (hm : Adm (B-A) m) :
+    (hb : HMat.PD B s) (hm : Adm (B - A) m) :
     F.g.arr (W.act E A B m) = V.act E A B m :=
   (valid_mul ha hb hm).arr_send F
 
