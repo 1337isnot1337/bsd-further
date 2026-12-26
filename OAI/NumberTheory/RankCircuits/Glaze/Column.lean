@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Lantern
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -45,25 +46,26 @@ lemma compress {h : ℝ} (hp : 0 ≤ h) (dim : (Nat.card I : ℝ) ≤ exp h) (M 
     · refine (PiLp.norm_apply_le _ _).trans ?_
       rw [b.repr.norm_map]
       change ‖(x j).val‖ ≤ _
-      rw [EuclideanSpace.norm_eq]
-      apply sqrt_le_iff.mpr
-      refine ⟨(exp_pos _).le, (Finset.sum_le_sum fun i _ =>
-        pow_le_pow_left₀ (norm_nonneg _) (hm i j) 2).trans ?_⟩
+      -- The sum of the coordinate norms already gives the required bound.
+      let e := EuclideanSpace.basisFun I K
+      rw [← e.sum_repr (x j).val]
+      have term (i : I) : ‖e.repr (x j).val i • e i‖ ≤ exp h := by
+        rw [norm_smul, e.norm_eq_one, mul_one]
+        exact hm i j
+      refine (norm_sum_le_of_le _ fun i _ => term i).trans ?_
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-        exp_add, mul_pow]
-      exact mul_le_mul_of_nonneg_right
-        (dim.trans (by simpa using pow_le_pow_right₀ (one_le_exp_iff.mpr hp) (by decide : 1 ≤ 2)))
-        (sq_nonneg _)
+        exp_add]
+      exact mul_le_mul_of_nonneg_right dim (exp_pos h).le
     · simp [(exp_pos _).le]
   · intro i j p; simp [V,p]
   · ext i j
-    rw [Matrix.mul_apply, ← Fintype.sum_subtype_add_sum_subtype (· ∈ t)]
-    rw [show (∑ k : {k // k ∉ t}, U i k * V k j) = 0 from
-      Finset.sum_eq_zero fun k _ => by simp [V,k.prop], add_zero]
+    have outside (k : I) (_ : k ∈ Finset.univ) (hk : k ∉ t) : U i k * V k j = 0 := by
+      simp [V, hk]
+    rw [Matrix.mul_apply, ← Finset.sum_subset t.subset_univ outside, ← Finset.sum_coe_sort]
     change (x j).val i = _
     conv_lhs => rw [← b.sum_repr (x j)]
     simp only [Submodule.coe_sum, WithLp.ofLp_sum, Finset.sum_apply]
-    exact Finset.sum_congr (by ext; simp) fun k _ => by simp [U, V, mul_comm]
+    exact Finset.sum_congr rfl fun k _ => by simp [U, V, k.prop, mul_comm]
 
 /-- Convert arbitrary low-rank residual to a lantern. -/
 lemma lantern_of_rank {h δ ε : ℝ} {S : I → I → Prop} (hp : 0 ≤ h)

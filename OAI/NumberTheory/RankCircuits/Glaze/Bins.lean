@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Ripple
 
@@ -19,33 +20,34 @@ lemma bin_rank {ε : ℝ}
       Noise ε (A-B-R) ∧ R.rank ≤ bad.card + Nat.card J * Nat.card D := by
   choose u v hu using apx
   let B := Matrix.of fun i k => if label (bin i) = label (bin k) then A i k else 0
-  let U := Matrix.of fun (i : I) (d : bad ⊕ J × D) =>
-    d.elim (fun k : bad => if i = k then 1 else 0)
-      (fun c => if bin i = c.1 ∧ i ∉ bad then u c.1 c.2 i else 0)
-  let V := Matrix.of fun (d : bad ⊕ J × D) k =>
-    d.elim (fun i : bad => (A-B) i k)
-      (fun c => if label c.1 = label (bin k) then 0 else v c.1 c.2 k)
-  refine ⟨B,U*V, ?_, fun i k h => by simp [B,h], ?_, ?_⟩
-  · intro i k; simp only [B,Matrix.of_apply]; split <;> simp
+  -- Keep exceptional rows exactly. Each other row uses only its own bin's vectors.
+  let row (j : J) (d : D) (k : I) := if label j = label (bin k) then 0 else v j d k
+  let R : Matrix I I K := Matrix.of fun i =>
+    if i ∈ bad then (A-B).row i else ∑ d, u (bin i) d i • row (bin i) d
+  refine ⟨B, R, ?_, fun i k h => by simp [B, h], ?_, ?_⟩
   · intro i k
-    rw [Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
-    simp only [U,V,Matrix.of_apply,Sum.elim_inl,Sum.elim_inr]
-    rw [Finset.sum_eq_single (bin i) _ (by simp)]
-    · by_cases h : i ∈ bad
-      · rw [Finset.sum_eq_single (⟨i,h⟩ : bad) _ (by simp)]
-        · simp [h,(exp_pos ε).le]
-        · intro i' _ hi'
-          have w : i ≠ i'.val := fun he => hi' (Subtype.ext he.symm)
-          simp [w]
-      rw [Finset.sum_eq_zero]
-      · by_cases e : label (bin i) = label (bin k)
-        · simp [B,e,(exp_pos ε).le]
-        simpa [B,h,e] using hu (bin i) i k rfl h e
-      · intro i' _
-        have w : i ≠ i'.val := by rintro rfl; exact h i'.prop
-        simp [w]
-    intro j _ hj; simp [hj.symm]
-  · simpa [Nat.card_eq_fintype_card] using
-      (Matrix.rank_mul_le_left U V).trans U.rank_le_card_width
+    simp only [B, Matrix.of_apply]
+    split
+    · exact Or.inr rfl
+    exact Or.inl rfl
+  · intro i k
+    by_cases h : i ∈ bad
+    · simp [R, h, Matrix.row, (exp_pos ε).le]
+    by_cases e : label (bin i) = label (bin k)
+    · simp [R, h, Finset.sum_apply, row, B, e, (exp_pos ε).le]
+    simpa [R, h, Finset.sum_apply, row, B, e] using hu (bin i) i k rfl h e
+  · let generators : bad ⊕ J × D → I → K :=
+      Sum.elim (fun i => (A-B).row i) (fun jd => row jd.1 jd.2)
+    rw [Matrix.rank_eq_finrank_span_row]
+    refine (Submodule.finrank_mono (Submodule.span_le.mpr ?_)).trans
+      ((finrank_range_le_card (R := K) generators).trans ?_)
+    · rintro _ ⟨i, rfl⟩
+      simp only [R, Matrix.of_row]
+      split
+      · rename_i h
+        exact Submodule.subset_span ⟨Sum.inl ⟨i, h⟩, rfl⟩
+      exact Submodule.sum_mem _ fun d _ => Submodule.smul_mem _ _
+        (Submodule.subset_span ⟨Sum.inr (bin i, d), rfl⟩)
+    · simp [Nat.card_eq_fintype_card]
 
 end OAI.NumberTheory.RankCircuits.Glaze
