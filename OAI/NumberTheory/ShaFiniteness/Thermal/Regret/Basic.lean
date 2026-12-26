@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Tail
-public import OAI.NumberTheory.ShaFiniteness.Thermal.Response.Radial
 
 /-!
 ## Tangent regret
@@ -77,9 +76,6 @@ lemma call_lip (a z t) : r.call a z ≤ r.call a t + |z - t| := by
 variable (n : ℕ) {c a : ℝ}
 
 def voices (c : ℝ) (x : r.Tan) := 𝔼 i, r.P n (some i) c x
-
-lemma voices_double (hc : 0 < c) (x) : r.voices n (2*c) x ≤ r.voices n c x :=
-  avg_le fun i => r.P_double n i hc x
 
 @[simp] lemma voices_bot (c) : r.voices n c ⊥ = 0 := by simp [voices]
 

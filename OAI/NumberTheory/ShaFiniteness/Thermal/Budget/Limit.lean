@@ -19,6 +19,25 @@ open MeasureTheory
 open OAI.NumberTheory.HeckeWeil.AR Real Filter
 open scoped Topology BigOperators
 
+/-- Ultrafilter uniformization from the convergent-parameter criterion. -/
+private lemma ultra_uniform {B X : Type*} [TopologicalSpace X] {u : Ultrafilter B}
+    {s : Set X} (hs : IsCompact s) {P : B → X → Prop}
+    (h : ∀ x ∈ s, ∀ f : B → X, (∀ b, f b ∈ s) → Tendsto f u (𝓝 x) →
+      ∀ᶠ b in (u : Filter B), P b (f b)) :
+    ∀ᶠ b in (u : Filter B), ∀ x ∈ s, P b x := by
+  rcases s.eq_empty_or_nonempty with h' | ⟨x₀, h₀⟩
+  · simp [h']
+  have pick (b) : ∃ x ∈ s, P b x → ∀ y ∈ s, P b y := by
+    by_cases g : ∀ y ∈ s, P b y
+    · exact ⟨_, h₀, fun _ => g⟩
+    · push Not at g
+      obtain ⟨y, hy, hn⟩ := g
+      exact ⟨y, hy, fun h => False.elim (hn h)⟩
+  choose f hf e using pick
+  obtain ⟨x, hx, ht⟩ := hs.ultrafilter_le_nhds (u.map f)
+    (le_principal_iff.mpr (show ∀ᶠ b in (u : Filter B), f b ∈ s from .of_forall hf))
+  exact (h x hx f hf ht).mono e
+
 universe u
 variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [RankLat L]
   {D : Input p ι L} (r : Frame D) (n : ℕ)
