@@ -106,7 +106,7 @@ lemma ultralimit {u : Ultrafilter ι} (h : UI f u) : ∃ a, Tendsto f u (𝓝 a)
   have hm : Tendsto (fun i ↦ (f i).moment) u (𝓝 (C 0 - P 0)) := by
     simpa only [← moment_eq] using (hc 0).sub (hp 0)
   have ex : ∃ a : SLaw, a.call = C ∧ a.put = P ∧ a.mass = r ∧ a.moment = C 0 - P 0 := by
-    refine exists_law (ge_of_tendsto' hr (fun i ↦ (f i).mass_nonneg)) hc0 hp0 hca hpm ?_ ?_ ?_ ?_
+    refine exists_law ?_ ?_ ?_ ?_
     · intro t
       apply tendsto_nhds_unique ((hc t).sub (hp t))
       simpa only [parity] using hm.sub (hr.mul_const t)
