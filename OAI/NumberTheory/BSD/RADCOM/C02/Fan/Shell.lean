@@ -18,9 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Fan
 open Set MeasureTheory Filter ProbabilityTheory Real OAI.NumberTheory.RankCircuits.Momentum
 open scoped RealInnerProductSpace ENNReal
 
-variable
-  {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
-  [MeasurableSpace X] [BorelSpace X]
+variable {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 local notation "c₀" => Real.sqrt (2 * Real.pi)
 
@@ -68,6 +66,8 @@ private lemma radial_integral {a b : ℝ} (ha : 0 < a) (hb : a ≤ b)
   · rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => point t ht),
       setIntegral_indicator measurableSet_Ioo, inter_eq_self_of_subset_right sub,
       integral_const_mul, he, div_div_div_cancel_left' _ _ hH.ne']
+
+variable [FiniteDimensional ℝ X] [MeasurableSpace X] [BorelSpace X]
 
 /--
 Integrate any measurable Gaussian-integrable degree-one homogeneous function
