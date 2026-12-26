@@ -122,7 +122,6 @@ theorem law : c.Law where
       rw [(h.lawful i).deg_box ((h.reg _).mp hx) ((h.reg _).mp hy), mul_add]
   match_swap a b := h.match fun i => (h.lawful i).match_swap a b
   match_assoc a b c := h.match fun i => (h.lawful i).match_assoc a b c
-  match_swap23 a b c := h.match fun i => (h.lawful i).match_swap23 a b c
   integral_id a := h.integral fun i => (h.lawful i).integral_id a
 
 theorem defect (r : c.Rational A B f)

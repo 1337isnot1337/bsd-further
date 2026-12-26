@@ -34,16 +34,14 @@ lemma exists_zip {a} (ha : a ∈ ((A ⊞ B) ⊞ C).full) :
   obtain ⟨x,hx,y,hy,rfl⟩ := Ob.exists_zip hb
   exact ⟨x,hx,y,hy,z,hz,rfl⟩
 
-/-- Permute so the outer pair (1,3) comes first. -/
-def ac : G.Arr :=
-  (A.plusAssoc C B).inv ⊚ (A.id ⊞ B.plusSwap C) ⊚ A.plusAssoc B C
+/-- Bring the outside coordinates together using only a block swap and reassociation. -/
+def rotate : G.Arr :=
+  (C.plusAssoc A B).inv ⊚ (A ⊞ B).plusSwap C
 
-lemma src_ac : (ac A B C).src = (A ⊞ B) ⊞ C := by unfold ac; wt
+lemma src_rotate : (rotate A B C).src = (A ⊞ B) ⊞ C := by unfold rotate; wt
 
-lemma ac_zip (x y z) : ac A B C (zip A B C x y z) = zip A C B x z y := by
-  rwₒ [ac, comp_apply, comp_apply, zip, plusAssoc_zip,
-    plus_zip, tgt_id, tgt_plusSwap, plusSwap_zip, zip_id_left,
-    inv_plusAssoc_zip]
+lemma rotate_zip (x y z) : rotate A B C (zip A B C x y z) = zip C A B z x y := by
+  rwₒ [rotate, comp_apply, zip, plusSwap_zip, inv_plusAssoc_zip]
   rfl
 
 /- Graph cylinders with varying cut on the third axis. -/
@@ -52,7 +50,7 @@ def abG (f : G.Arr) : G.Cut :=
   (A ⊞ B).box C f.graph C.full
 
 def acG (f : G.Arr) (U : G.Cut) : G.Cut :=
-  (ac A B C).comap ((A ⊞ C).box B f.graph U)
+  (rotate A B C).comap ((C ⊞ A).box B ((C.plusSwap A).comap f.graph) U)
 
 def bcG (f : G.Arr) (U : G.Cut) : G.Cut :=
   (A.plusAssoc B C).comap (A.box (B ⊞ C) U f.graph)
@@ -60,7 +58,7 @@ def bcG (f : G.Arr) (U : G.Cut) : G.Cut :=
 lemma ab_le (f) : abG A B C f ≤ ((A ⊞ B) ⊞ C).full := box_le_full ..
 
 lemma ac_le (f U) : acG A B C f U ≤ ((A ⊞ B) ⊞ C).full := by
-  unfold acG; exact (src_ac A B C) ▸ comap_le_full ..
+  unfold acG; exact (src_rotate A B C) ▸ comap_le_full ..
 
 lemma bc_le (f U) : bcG A B C f U ≤ ((A ⊞ B) ⊞ C).full :=
   comap_le_full (A.plusAssoc B C) _
@@ -72,8 +70,9 @@ lemma mem_ab (hf : f :ₒ A ⟶ B) (hy : y ∈ B.full) (hz : z ∈ C.full) :
 
 lemma mem_ac (hf : f :ₒ A ⟶ C) {U} (hy : y ∈ B.full) (hz : z ∈ C.full) :
     zip A B C x y z ∈ acG A B C f U ↔ f x = z ∧ y ∈ U := by
-  rw [acG, mem_comap, src_ac, and_iff_right (zip_mem ..), ac_zip, zip,
-    zip_mem_box (Ob.zip_mem ..) hy, hf.zip_mem_graph hz]
+  rw [acG, mem_comap, src_rotate, and_iff_right (zip_mem ..), rotate_zip, zip,
+    zip_mem_box (Ob.zip_mem ..) hy, mem_comap, src_plusSwap, and_iff_right (Ob.zip_mem ..),
+    plusSwap_zip, hf.zip_mem_graph hz]
 
 lemma mem_bc (hf : f :ₒ B ⟶ C) {U} (hx : x ∈ A.full) (hz : z ∈ C.full) :
     zip A B C x y z ∈ bcG A B C f U ↔ x ∈ U ∧ f y = z := by
@@ -113,33 +112,36 @@ lemma sup_comp (hf : f :ₒ A ⟶ B) (hg : g :ₒ B ⟶ C) :
     ⟨_, hg.apply_mem y, (mem_bc A B C hg hx (hg.apply_mem y)).mpr ⟨hx, rfl⟩⟩
 
 lemma proj_comp (hf : f :ₒ A ⟶ B) (hg : g :ₒ B ⟶ C) :
-    ((A ⊞ C).fst B).map ((ac A B C).map (abG A B C f ⊓ bcG A B C g A.full)) =
-      (g ⊚ f).graph := by
+    ((C ⊞ A).fst B).map ((rotate A B C).map (abG A B C f ⊓ bcG A B C g A.full)) =
+      (C.plusSwap A).comap (g ⊚ f).graph := by
   apply le_antisymm
   · rintro _ ⟨_, ⟨a, h, rfl⟩, rfl⟩
     obtain ⟨h₁,h₂⟩ := Cut.mem_inf.mp h
     obtain ⟨x,hx,y,hy,z,hz,rfl⟩ := exists_zip A B C (ab_le A B C f h₁)
-    rw [ac_zip, zip, fst_zip, id_zip, (hg.comp hf).zip_mem_graph hz, comp_apply]
+    rw [rotate_zip, zip, fst_zip, id_zip, mem_comap, src_plusSwap, and_iff_right (Ob.zip_mem ..),
+      plusSwap_zip, (hg.comp hf).zip_mem_graph hz, comp_apply]
     rw [mem_ab _ _ _ hf hy hz] at h₁
     rw [mem_bc _ _ _ hg hx hz] at h₂
     exact h₁.symm ▸ h₂.2
   · intro a ha
-    obtain ⟨x,hx,z,hz,rfl⟩ := Ob.exists_zip ((hg.comp hf).graph_le_full ha)
-    rw [(hg.comp hf).zip_mem_graph hz, comp_apply] at ha
+    rw [mem_comap, src_plusSwap] at ha
+    obtain ⟨z,hz,x,hx,rfl⟩ := Ob.exists_zip ha.1
+    have h := ha.2
+    rw [plusSwap_zip, (hg.comp hf).zip_mem_graph hz, comp_apply] at h
     refine ⟨_, ⟨zip A B C x (f x) z, ⟨?_, ?_⟩, rfl⟩, ?_⟩
     · exact (mem_ab A B C hf (hf.apply_mem _) hz).mpr rfl
-    · exact (mem_bc A B C hg hx hz).mpr ⟨hx, ha⟩
-    · rw [ac_zip, zip, fst_zip, id_zip]
+    · exact (mem_bc A B C hg hx hz).mpr ⟨hx, h⟩
+    · rw [rotate_zip, zip, fst_zip, id_zip]
 
 lemma sec_comp (hf : f :ₒ A ⟶ B) (g) :
-    ((A ⊞ C).inr B).comap ((ac A B C).map (abG A B C f ⊓ bcG A B C g A.full)) = ⊥ := by
+    ((C ⊞ A).inr B).comap ((rotate A B C).map (abG A B C f ⊓ bcG A B C g A.full)) = ⊥ := by
   apply bot_unique
   rintro y ⟨hy, a, h, e⟩
   obtain ⟨h₁,-⟩ := Cut.mem_inf.mp h
   obtain ⟨x,hx,b,hb,z,hz,rfl⟩ := exists_zip A B C (ab_le A B C f h₁)
-  rw [ac_zip, zip, ← zip_zero_left,
-    zip_eq_iff (Ob.zip_mem ..) hb (Cut.zero_mem _) hy, zip_eq_zero_iff hx hz] at e
-  rw [mem_ab _ _ _ hf hb hz, e.1.1, map_zero, e.2] at h₁
+  rw [rotate_zip, zip, ← zip_zero_left,
+    zip_eq_iff (Ob.zip_mem ..) hb (Cut.zero_mem _) hy, zip_eq_zero_iff hz hx] at e
+  rw [mem_ab _ _ _ hf hb hz, e.1.2, map_zero, e.2] at h₁
   exact h₁.symm
 
 lemma inf_copair (hf : f :ₒ A ⟶ C) (hg : g :ₒ B ⟶ C) :
@@ -181,7 +183,7 @@ end Triple
 
 variable {S : Shell G} {c : Chart S ℝ} {A B C : S.F} {f g : G.Arr}
 
-open Triple (ac abG acG bcG)
+open Triple (rotate abG acG bcG)
 
 namespace Law
 variable (hc : c.Law)
@@ -190,10 +192,11 @@ def triple (S : Shell G) (A B C : S.F) : S.F := S.plus (S.plus A B) C
 
 include hc
 
-lemma match_ac (a : S.Ok A) (b : S.Ok B) (z : S.Ok C) :
-    c.Match (triple S A B C) (triple S A C B) (ac (S.η A) (S.η B) (S.η C)) :=
-  ((hc.match_assoc a b z).trans hc (hc.match_swap23 a b z)).trans hc
-    ((hc.match_assoc a z b).inv hc)
+lemma match_rotate (a : S.Ok A) (b : S.Ok B) (z : S.Ok C) :
+    c.Match (triple S A B C) (triple S C A B) (rotate (S.η A) (S.η B) (S.η C)) := by
+  have m := (hc.match_swap (S.ok_plus a b) z).trans hc ((hc.match_assoc z a b).inv hc)
+  rw [S.eta_plus] at m
+  exact m
 
 lemma box_reads {L R : G.Ob} {X Y : G.Cut} (hL : S.η A = L) (hR : S.η B = R)
     (hx : c.Reg A X) (hy : c.Reg B Y) :
@@ -214,9 +217,10 @@ lemma ac_reads {U} (hf : c.Rational A C f) (hu : c.Reg B U) :
     c.Reg (triple S A B C) (acG (S.η A) (S.η B) (S.η C) f U) ∧
     c.deg (triple S A B C) (acG (S.η A) (S.η B) (S.η C) f U) =
       c.d A - c.pole A C f + c.deg B U := by
-  obtain ⟨h,e⟩ := hc.box_reads (S.eta_plus ..) rfl hf.reg hu
-  rw [c.deg_graph] at e
-  have m := hc.match_ac hf.ok_src (hc.ok hu) hf.ok_tgt
+  have s := hc.match_swap hf.ok_tgt hf.ok_src
+  obtain ⟨h,e⟩ := hc.box_reads (S.eta_plus ..) rfl (s.comap hc hf.reg) hu
+  rw [s.deg_comap hc hf.reg, c.deg_graph] at e
+  have m := hc.match_rotate hf.ok_src (hc.ok hu) hf.ok_tgt
   exact ⟨m.comap hc h, (m.deg_comap hc h).trans e⟩
 
 lemma bc_reads {U} (hf : c.Rational B C f) (hu : c.Reg A U) :
@@ -285,12 +289,14 @@ lemma comp_aux (hc : c.Law) (hf : c.Rational A B f) (hg : c.Rational B C g) :
   have h := hc.supermod hx hy
   rw [ex, ey, ← d, Triple.sup_comp _ _ _ hf.on hg.on,
     hc.deg_triple hf.ok_src hf.ok_tgt hg.ok_tgt] at h
-  have m := hc.match_ac hf.ok_src hf.ok_tgt hg.ok_tgt
-  have j := hc.separate_right (S.ok_plus hf.ok_src hg.ok_tgt) hf.ok_tgt (m.map hc hi)
+  have m := hc.match_rotate hf.ok_src hf.ok_tgt hg.ok_tgt
+  have j := hc.separate_right (S.ok_plus hg.ok_tgt hf.ok_src) hf.ok_tgt (m.map hc hi)
   rw [S.eta_plus, Triple.proj_comp _ _ _ hf.on hg.on,
-    Triple.sec_comp _ _ _ hf.on,
-    c.deg_graph, hc.deg_bot hf.ok_tgt] at j
-  refine ⟨⟨hf.ok_src, hg.ok_tgt, hg.on.comp hf.on, j.1⟩, ?_⟩
+    Triple.sec_comp _ _ _ hf.on, hc.deg_bot hf.ok_tgt] at j
+  have s := hc.match_swap hg.ok_tgt hf.ok_src
+  have reg := (s.reg_comap_iff (by rw [S.eta_plus]; exact (hg.on.comp hf.on).graph_le_full)).mp j.1
+  rw [s.deg_comap hc reg, c.deg_graph] at j
+  refine ⟨⟨hf.ok_src, hg.ok_tgt, hg.on.comp hf.on, reg⟩, ?_⟩
   rw [← m.eq hi, Law.triple] at h
   linear_combination h + j.2.2
 

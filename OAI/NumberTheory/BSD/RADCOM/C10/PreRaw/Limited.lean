@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnBox
 
@@ -87,11 +88,6 @@ theorem pair (hf : R A B f) (hg : R A C g) : R A (B.plus C) (f.pair g) := by
   rw [(h.on hf).tgt, (h.on hg).tgt]
   exact h.add (h.comp (h.inl ..) hf) (h.comp (h.inr ..) hg)
 
-theorem plus {D} (hf : R A B f) (hg : R C D g) : R (A.plus C) (B.plus D) (f ⊞ g) := by
-  change R _ _ ((f ⊚ f.src.fst g.src).pair (g ⊚ f.src.snd g.src))
-  rw [(h.on hf).src, (h.on hg).src]
-  exact h.pair (h.comp hf (h.fst ..)) (h.comp hg (h.snd ..))
-
 theorem integral (hf : R A B f) : c.Integral A B f := by
   have reg : c.Reg (X.columnShell.plus A B) f.graph := by
     rw [graph, (h.on hf).src, Arr.im, src_pair, src_id]
@@ -136,7 +132,6 @@ theorem law : c.Law where
     rw [h.deg (h.reg_box hu hv), h.deg hu, h.deg hv]
     exact h.larger.deg_box (h.reg hu) (h.reg hv)
   match_swap a b := h.matches_of (h.swap ..) (h.larger.match_swap a b)
-  match_swap23 a b c := h.matches_of (h.plus (h.id _) (h.swap ..)) (h.larger.match_swap23 a b c)
   match_assoc {A B C} a b c := h.matches_of (h.pair (h.comp (h.fst A B) (h.fst _ C))
     (h.pair (h.comp (h.snd A B) (h.fst _ C)) (h.snd _ C))) (h.larger.match_assoc a b c)
   integral_id _ := h.integral (h.id _)

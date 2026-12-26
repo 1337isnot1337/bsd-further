@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Defs
@@ -110,9 +111,6 @@ structure Law : Prop where
   match_assoc {A B C} : S.Ok A → S.Ok B → S.Ok C →
     c.Match (S.plus (S.plus A B) C) (S.plus A (S.plus B C))
       ((S.η A).plusAssoc (S.η B) (S.η C))
-  match_swap23 {A B C} : S.Ok A → S.Ok B → S.Ok C →
-    c.Match (S.plus A (S.plus B C)) (S.plus A (S.plus C B))
-      ((S.η A).id ⊞ (S.η B).plusSwap (S.η C))
   integral_id {A} : S.Ok A → c.Integral A A (S.η A).id
 
 /-- Support for regular intervals and arbitrary carrier-isomorphic

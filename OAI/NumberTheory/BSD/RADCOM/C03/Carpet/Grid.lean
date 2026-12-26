@@ -196,10 +196,6 @@ lemma move_plusAssoc (A B C) : P.Move (S.plusAssoc A B C) 0 :=
   (h.plusAssoc A B C).move (h.split ..) (S.plusAssoc_iso ..)
     (by simp only [h.total_plus, add_assoc])
 
-lemma move_tailFlip (A B C) : P.Move (S.tailFlip A B C) 0 :=
-  (h.tailFlip A B C).move (h.split ..) (S.tailFlip_iso ..)
-    (by simp only [h.total_plus, add_comm (P.total B) (P.total C)])
-
 lemma move_disLeft (A B C) : P.Move (S.disLeft A B C) 0 :=
   (h.disLeft A B C).move (h.split ..) (S.disLeft_iso ..)
     (by simp only [h.toGrid.total_mul, h.total_plus, P.rk_plus]; ring)

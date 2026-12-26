@@ -86,7 +86,6 @@ theorem of_pd (h : ∀ X : Form v, X.PD → (c.test X).Law) : c.MatrixLaw := by
     ?_,
     fun a b => test_corr_of_forall_pd (fun X hX => (h X hX).match_swap a b) _,
     fun a b d => test_corr_of_forall_pd (fun X hX => (h X hX).match_assoc a b d) _,
-    fun a b d => test_corr_of_forall_pd (fun X hX => (h X hX).match_swap23 a b d) _,
     ?_
   ⟩
   · intro A a

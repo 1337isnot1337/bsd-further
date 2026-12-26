@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Graded.Scope
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Structural.Shear
@@ -124,17 +125,6 @@ theorem law : c.Law where
       (hd.match_assoc ha.ok_base hb.ok_base hz.ok_base)
     rw [← ha.base, ← ha.gr, ← hb.base, ← hb.gr, ← hz.base, ← hz.gr]
     exact ha.valid.equiv_plusAssoc hb.valid hz.valid
-  match_swap23 oa ob oz := by
-    obtain ⟨_,_,a⟩ := h.repr oa
-    have ha := h.frame a
-    obtain ⟨_,_,b⟩ := h.repr ob
-    have hb := h.frame b
-    obtain ⟨_,_,z⟩ := h.repr oz
-    have hz := h.frame z
-    apply (h.frame (h.plus a (h.plus b z))).corr (h.frame (h.plus a (h.plus z b)))
-      (hd.match_swap23 ha.ok_base hb.ok_base hz.ok_base)
-    rw [← ha.base, ← ha.gr, ← hb.base, ← hb.gr, ← hz.base, ← hz.gr]
-    exact ha.valid.equiv_id.plus (hb.valid.equiv_plusSwap hz.valid)
 
 end GradeScope
 

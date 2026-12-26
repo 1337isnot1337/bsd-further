@@ -97,11 +97,6 @@ theorem chart_law : W.chart.Law where
     simp only at *
     exact (W.isom ((a.plus b).plus c) (by wt) (iso_plusAssoc A B C)
       (W.η.arr_plusAssoc (by wt) (by wt) (by wt))).chart_match
-  match_swap23 {A B C} a b c := by
-    simp only at *
-    exact (W.isom (a.plus (b.plus c)) (by wt)
-      ((iso_id A).plus (iso_plusSwap B C))
-      (by rwₒ [W.η.arr_plusT, W.η.arr_idT, W.η.arr_plusSwap])).chart_match
 
 theorem chart_full : W.chart.Full W.shapes where
   incl {A X} x := by
