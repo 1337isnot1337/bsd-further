@@ -64,11 +64,6 @@ lemma Within.compact (h : A.Within s) (hs : IsClosed s) :
 
 end
 
-def linear (A : Amp X) : C(X,ℂ) →ₗ[ℂ] ℂ where
-  toFun f := A f
-  map_add' f g := A.eval_add f.continuous g.continuous
-  map_smul' c f := A.eval_left c f.continuous
-
 lemma Bound.representOn [CompactSpace Y] {p : Y → X}
     (h : A.Bound C (Set.range p)) (hp : Continuous p) :
     ∃ L : C(Y,ℂ) →L[ℂ] ℂ, ‖L‖ ≤ C ∧
@@ -100,29 +95,23 @@ lemma Within.represent [CompactSpace s] (h : A.Within s) :
   obtain ⟨L,_,e⟩ := b'.representOn continuous_subtype_val
   exact ⟨L,e⟩
 
-lemma eq_of_test [NormalSpace X] [T2Space X] {x y : X}
-    (h : ∀ f : X → ℂ, Continuous f → f x = f y) : x = y := by
-  by_contra ne
-  obtain ⟨f,e,e',_⟩ := exists_continuous_zero_one_of_isClosed
-    (s := {x}) (t := {y}) isClosed_singleton isClosed_singleton (by simp [ne])
-  have a : f x = 0 := e rfl
-  have b : f y = 1 := e' rfl
-  have := h (fun x => (f x : ℂ)) (by fun_prop)
-  simp [a,b] at this
-
 lemma push_injective [NormalSpace Y] [T2Space Y] {p : X → Y}
     (hp : Continuous p) (inj : Function.Injective p) : Function.Injective (push p) := by
   intro A B e
-  have T : Tests (fun f : X → ℂ => ∃ g, Continuous g ∧ f = fun x => g (p x)) := by
-    constructor
-    · rintro _ ⟨_,_,rfl⟩; fun_prop
-    · exact ⟨_,continuous_const,rfl⟩
-    · rintro _ _ ⟨_,hf,rfl⟩ ⟨_,hg,rfl⟩; exact ⟨_,hf.mul hg,rfl⟩
-    · rintro _ ⟨_,hf,rfl⟩; exact ⟨_,hf.star,rfl⟩
-  apply T.ext_amp
-  · intro x y h
-    exact inj (eq_of_test fun _ hg => h _ ⟨_,hg,rfl⟩)
-  rintro _ ⟨_,hg,rfl⟩
-  rw [← push_apply _ hp hg,e,push_apply _ hp hg]
+  obtain ⟨s, hs, h⟩ := (A - B).exists_within
+  have := isCompact_iff_compactSpace.mp hs
+  -- On s the injection is a closed embedding, so every test extends along it.
+  have emb : Topology.IsClosedEmbedding (fun x : s => p x) :=
+    (hp.comp continuous_subtype_val).isClosedEmbedding
+      (inj.comp Subtype.val_injective)
+  ext f hf
+  let testOnS : C(s, ℂ) := ⟨_, hf.comp continuous_subtype_val⟩
+  obtain ⟨g, hg⟩ := ContinuousMap.exists_extension emb testOnS
+  rw [← sub_eq_zero, ← sub_apply]
+  calc
+    (A - B) f = (A - B) (fun x => g (p x)) :=
+      h hf (g.continuous.comp hp) fun x hx => (ContinuousMap.congr_fun hg ⟨x, hx⟩).symm
+    _ = (A - B).push p g := (push_apply _ hp g.continuous).symm
+    _ = 0 := by rw [push_sub, e, sub_self, zero_apply]
 
 end OAI.NumberTheory.RankCircuits.LT.Amp
