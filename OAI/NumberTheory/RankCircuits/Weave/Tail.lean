@@ -7,26 +7,30 @@ public import OAI.NumberTheory.RankCircuits.Flags.MeanValue
 public section
 noncomputable section
 
-namespace OAI.NumberTheory.RankCircuits.Arena.Pt
+namespace OAI.NumberTheory.RankCircuits
 
 open NSA
 
+/-- Mean value bound with a witness. If `2 * d` is a slope of `f` up to a square error,
+then the change of `f` over `[a,b]` is at most `2 * (b-a)` times a value of `d`.
+Take `t` where `d` is largest; then `f x - 2 * x * d t` cannot increase. -/
+theorem NSA.Scale.exists_slope {g : Scale} {a b : g.R} (hab : a ≤ b) {f d : g.R → g.R}
+    (hf : Legal f) (hd : Legal d) (c : g.R)
+    (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → f y ≤ f x + 2 * (y-x) * d x + c * (y-x)^2) :
+    ∃ t, a ≤ t ∧ t ≤ b ∧ f b ≤ f a + 2 * (b-a) * d t := by
+  obtain ⟨t,_,hi⟩ := (Scale.covered_Icc (fun _ : fixed Unit => a) (fun _ => b)
+    (by legal) (by legal) (fun _ => hab)).max (fun _ s => d s) (by legal)
+  refine ⟨t (std ()),(t (std ())).property.1,(t (std ())).property.2,?_⟩
+  have key := Scale.mean_value_sq hab (fun x => f x - 2 * x * d (t (std ()))) (by legal) c (by
+    intro x y hx hxy hy
+    cash only [h x y hx hxy hy,
+      mul_le_mul_of_nonneg_left (hi (std ()) ⟨x,hx,hxy.trans hy⟩) (sub_nonneg.mpr hxy)])
+  cash only [key]
+
+namespace Arena.Pt
+
 variable {g : Scale} {A B : Arena g} {V : A.Obj} {U : B.Obj}
     (X Y : V.Pt) (Z W : U.Pt)
-
-/-- Weighted version of `tail_change_le`, with error. -/
-theorem tail_change_le_weights {a b c d E : g.R} (hab : a ≤ b)
-    (hc : 0 ≤ c) (hd : 0 ≤ d)
-    (h : ∀ t, a ≤ t → t ≤ b → c * X.owe Y t ≤ d * Z.owe W t + E) :
-    c * (X.tail Y b ^ 2 - X.tail Y a ^ 2) ≤
-      d * (Z.tail W b ^ 2 - Z.tail W a ^ 2) + 2 * (b-a) * E := by
-  let f t := (c * X.tail Y t ^ 2 - d * Z.tail W t ^ 2) - 2 * t * E
-  suffices f b ≤ f a by cash
-  apply Scale.mean_value_sq hab f (by unfold f; legal) (c * V.mass)
-  intro x y hx hy hb
-  cash only [mul_le_mul_of_nonneg_left (X.tail_sq_upper Y x y) hc,
-    mul_le_mul_of_nonneg_left (Z.tail_sq_lower W x y) hd,
-    mul_le_mul_of_nonneg_left (h x hx (hy.trans hb)) (sub_nonneg.mpr hy)] unfold [f]
 
 /-- Weighted tail mean value. The one-sided statement with witness
 is convenient for through-scale estimates. -/
@@ -35,13 +39,13 @@ theorem exists_tail_change_le_weights {a b c d : g.R}
     ∃ t, a ≤ t ∧ t ≤ b ∧
       c * (X.tail Y b ^ 2 - X.tail Y a ^ 2) ≤
         d * (Z.tail W b ^ 2 - Z.tail W a ^ 2) + 2 * (b-a) * (c * X.owe Y t - d * Z.owe W t) := by
-  obtain ⟨t,_,h⟩ := (Scale.covered_Icc (fun _ : fixed Unit => a) (fun _ => b)
-    (by legal) (by legal) (fun _ => hab)).max
-      (fun _ s => c * X.owe Y s - d * Z.owe W s) (by legal)
-  refine ⟨t (std ()),(t (std ())).property.1,(t (std ())).property.2,
-    tail_change_le_weights X Y Z W hab hc hd (fun s hs hb => ?_)⟩
-  rw [← sub_le_iff_le_add']
-  exact h (std ()) ⟨s,hs,hb⟩
+  obtain ⟨t,l,u,e⟩ := Scale.exists_slope hab
+    (f := fun t => c * X.tail Y t ^ 2 - d * Z.tail W t ^ 2)
+    (d := fun t => c * X.owe Y t - d * Z.owe W t) (by legal) (by legal) (c * V.mass) (by
+      intro x y _ _ _
+      cash only [mul_le_mul_of_nonneg_left (X.tail_sq_upper Y x y) hc,
+        mul_le_mul_of_nonneg_left (Z.tail_sq_lower W x y) hd])
+  exact ⟨t,l,u,by cash only [e]⟩
 
 /-- Single squared tail via lower anchor shift where the left tail is zero. -/
 theorem exists_tail_sq_le_weights {a b c d : g.R}
@@ -75,4 +79,5 @@ theorem d_sq_le_of_owe_le_mul {c : g.R} (hc : 0 ≤ c)
   exact add_le_add (tail_sq_le_of_owe_le_mul X Y Z W hc 0 h)
     (tail_sq_le_of_owe_le_mul Y X W Z hc 0 k)
 
-end OAI.NumberTheory.RankCircuits.Arena.Pt
+end Arena.Pt
+end OAI.NumberTheory.RankCircuits
