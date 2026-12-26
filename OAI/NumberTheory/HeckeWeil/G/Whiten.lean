@@ -154,7 +154,7 @@ def points (x : S.st.X (S.r A)) (m : I → ℕ) (i : I) :
     (node S i).st.X (reg S A m i) :=
   scalePt (√(N i))⁻¹ (powPt x (m i))
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
+variable [StrikeAPI] [DisplAPI.{1}]
 
 /-- Roots have normal limits: m-fold replication where k * m
 is the replication count used on the scene. -/
