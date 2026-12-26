@@ -79,42 +79,26 @@ lemma sum_packet_translate (x : Vec k) (f : Vec k → A) :
 
 lemma bit_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
 
-lemma packet_low (i : Fin k) :
-    x ∈ packet i.val 0 ↔ x ∈ packet (i.val + 1) 0 ∧ x i = 0 := by
-  simp only [mem_packet]
-  constructor
-  · intro h
-    exact ⟨by rw [← top_top (Nat.le_succ i.val), h, top_zero],
-      by simpa [top] using congrFun h i⟩
-  · rintro ⟨h, g⟩; ext j
-    rcases lt_trichotomy j i with l | rfl | l
-    · simp [top, (Fin.mk_lt_mk.mp l).not_ge]
-    · simpa [top]
-    · have e : i.val + 1 ≤ j.val := l
-      simpa [top, e, Nat.le_of_succ_le e] using congrFun h j
-
-lemma sum_packet_succ (i : Fin k) (f : Vec k → A) :
-    ∑ x ∈ packet (i.val + 1) 0, f x =
-      ∑ x ∈ packet i.val 0, f x + ∑ x ∈ packet i.val 0, f (x + Vec.e i) := by
-  rw [← sum_filter_add_sum_filter_not _ (fun x => x i = 0)]
-  congr 1
-  · exact sum_congr (by ext; rw [packet_low]; exact mem_filter) (fun _ _ => rfl)
-  symm
-  apply sum_equiv (Equiv.addRight (Vec.e i)) _ (fun _ _ => rfl)
-  intro x
-  have h : top (i.val + 1) (Vec.e i) = 0 := by
-    ext; simp only [top, Vec.e, Pi.zero_apply]; split_ifs <;> first | rfl | omega
-  rw [packet_low, mem_filter]; simp only [mem_packet, Equiv.coe_addRight, top_add, h, add_zero,
-    Pi.add_apply]
-  have e : Vec.e i i = 1 := by simp [Vec.e]
-  rcases bit_cases (x i) with g | g <;> simp [e, g, CharTwo.add_self_eq_zero]
-
+/-- The free coordinates of the zero packet are exactly the first `u` bits. -/
 lemma card_zero_packet (h : u ≤ k) : (packet u (0 : Vec k)).card = 2 ^ u := by
-  induction u with
-  | zero => simp
-  | succ u ih =>
-    have := sum_packet_succ (k := k) ⟨u, h⟩ (fun _ => 1 : _ → ℕ)
-    simpa [ih (by omega), pow_succ, mul_two] using this
+  rw [← card_vec (k := u), ← card_univ]
+  refine card_bij' (fun x _ i => x (Fin.castLE h i))
+    (fun y _ i => if e : i.val < u then y ⟨i.val, e⟩ else 0)
+    (fun _ _ => mem_univ _) ?_ ?_ ?_
+  · intro y _
+    rw [mem_packet]
+    ext i
+    simp only [top, Pi.zero_apply]
+    split_ifs <;> first | rfl | omega
+  · intro x hx
+    ext i
+    split
+    · rfl
+    · rename_i e
+      simpa [top, Nat.le_of_not_gt e] using (congrFun (mem_packet.mp hx) i).symm
+  · intro y _
+    ext i
+    simp
 
 lemma card_packet (h : u ≤ k) (hr : r ∈ heads k u) : (packet u r).card = 2 ^ u := by
   simpa [mem_heads.mp hr, card_zero_packet h] using
