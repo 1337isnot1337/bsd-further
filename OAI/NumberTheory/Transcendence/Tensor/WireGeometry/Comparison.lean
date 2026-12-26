@@ -54,7 +54,7 @@ private lemma optimum (h : WireLaws (dist : Distance X)) :
 /-- Spend the two squared tolls in any positive proportions. -/
 private lemma allocate {A B S : ℝ} (ha : 0 < A) (hb : 0 < B) (hs : 0 < S)
     (h : 2 * S ≤ A ^ 2 + B ^ 2) :
-    ∃ δ, -S < δ ∧ δ < S ∧ √(S+δ) ≤ A ∧ √(S-δ) ≤ B := by
+    ∃ δ, -S < δ ∧ δ < S ∧ √(S + δ) ≤ A ∧ √(S - δ) ≤ B := by
   simp only [Real.sqrt_le_iff]
   have pa := sq_pos_of_pos ha
   have pb := sq_pos_of_pos hb
