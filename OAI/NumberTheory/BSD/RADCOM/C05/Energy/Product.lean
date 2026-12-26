@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Energy.Perturb
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Grade
 public import OAI.NumberTheory.BSD.RADCOM.C05.Geom.Central
+import OAI.NumberTheory.SumRel
 
 /-!
 # Weighted-product energies
@@ -23,11 +24,8 @@ open scoped unitInterval Topology ENNReal
 open OAI.NumberTheory.ShaFiniteness.WProd
 
 lemma ereal_coe_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
-    ((∑ i ∈ s, f i : ℝ) : EReal) = ∑ i ∈ s, (f i : EReal) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, EReal.coe_add, ih]
+    ((∑ i ∈ s, f i : ℝ) : EReal) = ∑ i ∈ s, (f i : EReal) :=
+  map_sum_of_add Real.toEReal EReal.coe_zero EReal.coe_add s f
 
 section Product
 variable

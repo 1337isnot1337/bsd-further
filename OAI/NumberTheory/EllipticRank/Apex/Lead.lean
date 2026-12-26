@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.MvPolynomial.Basic
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -53,12 +54,8 @@ lemma mul (hp : Lead w p a) (hq : Lead w q b) : Lead w (p * q) (a + b) := by
 
 lemma prod {ι : Type} (u : Finset ι) {p : ι → MvPolynomial σ K} {a : ι → σ →₀ ℕ}
     (h : ∀ i ∈ u, Lead w (p i) (a i)) :
-    Lead w (∏ i ∈ u, p i) (∑ i ∈ u, a i) := by
-  induction u using Finset.cons_induction with
-  | empty => rw [prod_empty, sum_empty]; exact mon w _
-  | cons i u _ ih =>
-    rw [prod_cons, sum_cons]
-    exact (h i (by simp)).mul (ih (fun j hj => h j (by simp [hj])))
+    Lead w (∏ i ∈ u, p i) (∑ i ∈ u, a i) :=
+  prod_sum_rel (mon w _) .mul h
 
 end Lead
 end OAI.NumberTheory.EllipticRank.Apex

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rectangle.Local.Box
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -66,14 +67,8 @@ lemma box_mul (h : a ∈ box x y) (k : b ∈ box x z) : a*b ∈ box x (y*z) := b
   exact mem_box.mpr ⟨x*u*w+u*z*t+y*v*w, v*t, by ring⟩
 
 lemma box_prod {f g : ι → R} (h : ∀ i ∈ s, f i ∈ box x (g i)) :
-    (∏ i ∈ s, f i) ∈ box x (∏ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.prod_empty]; exact box_right x 1
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact box_mul h.1 (ih h.2)
+    (∏ i ∈ s, f i) ∈ box x (∏ i ∈ s, g i) :=
+  prod_rel (R := fun a b => a ∈ box x b) (box_right x 1) box_mul h
 
 lemma box_eq {u v : R} (hu : IsUnit u) (hv : IsUnit v) (h : x ∣ y*u-z*v) :
     box x y = box x z := by

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Expand
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -68,13 +69,8 @@ lemma cross (h : Match p q r) (n k : ℕ) :
 
 lemma sum {ι : Type*} (s : Finset ι) {a b : ι → Packet W} {e : ι → ℝ}
     (h : ∀ i, Match (a i) (b i) (e i)) :
-    Match (∑ i ∈ s, a i) (∑ i ∈ s, b i) (∑ i ∈ s, e i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using (Match.refl (0 : Packet W))
-  | @insert i s hi ih =>
-    rw [sum_insert hi, sum_insert hi, sum_insert hi]
-    exact (h i).add ih
+    Match (∑ i ∈ s, a i) (∑ i ∈ s, b i) (∑ i ∈ s, e i) :=
+  sum_sum_sum_rel (.refl _) .add fun i _ => h i
 
 /-- Coupling two multisets, padded crosswise. -/
 lemma counts {ι : Type*} [Fintype ι] (x : ι → W A) (hx : ∀ i, Center (dev (x i))) (k l : ι → ℕ) :

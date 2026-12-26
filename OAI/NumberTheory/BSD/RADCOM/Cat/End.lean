@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 public import Mathlib.Algebra.Algebra.Hom
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Basic
+import OAI.NumberTheory.SumRel
 
 /-!
 # Tensor endomorphisms
@@ -46,18 +47,12 @@ section
 variable {ι : Type*}
 
 theorem tensor_sum (s : Finset ι) (a : ι → Y.Hom Y') :
-    f.tensor (∑ i ∈ s, a i) = ∑ i ∈ s, f.tensor (a i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih => rw [Finset.sum_insert h, tensor_add, ih, Finset.sum_insert h]
+    f.tensor (∑ i ∈ s, a i) = ∑ i ∈ s, f.tensor (a i) :=
+  map_sum_of_add f.tensor (by simp) (fun _ _ => tensor_add ..) s a
 
 theorem sum_tensor (s : Finset ι) (a : ι → X.Hom X') :
-    (∑ i ∈ s, a i).tensor g = ∑ i ∈ s, (a i).tensor g := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih => rw [Finset.sum_insert h, add_tensor, ih, Finset.sum_insert h]
+    (∑ i ∈ s, a i).tensor g = ∑ i ∈ s, (a i).tensor g :=
+  map_sum_of_add (·.tensor g) (by simp) (fun _ _ => add_tensor ..) s a
 
 end
 

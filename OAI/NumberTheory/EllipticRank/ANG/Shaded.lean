@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Paint.Wash
 public import OAI.NumberTheory.EllipticRank.ANG.Algebra
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 
@@ -135,13 +136,8 @@ lemma add (h : Shaded τ X k T r s b f)
 lemma sum {I : Type*} (good : τ.Good X) (w : Finset I)
     (s b : I → ℝ) (f : I → E.Ω → A → ZMod m)
     (h : ∀ i ∈ w, Shaded τ X k T r (s i) (b i) (f i)) :
-    Shaded τ X k T r (∑ i ∈ w, s i) (∑ i ∈ w, b i) (∑ i ∈ w, f i) := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => simpa using zero good
-  | @insert i w n ih =>
-    simp only [Finset.sum_insert n]
-    exact (h _ (by simp)).add (ih fun _ a => h _ (Finset.mem_insert_of_mem a)) good
+    Shaded τ X k T r (∑ i ∈ w, s i) (∑ i ∈ w, b i) (∑ i ∈ w, f i) :=
+  sum_sum_sum_rel (R := Shaded τ X k T r) (zero good) (fun h k => h.add k good) h
 
 lemma finsum {I : Type*} [Finite I] (good : τ.Good X)
     (f : I → E.Ω → A → ZMod m)

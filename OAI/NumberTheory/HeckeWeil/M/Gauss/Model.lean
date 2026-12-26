@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Centered
+import OAI.NumberTheory.SumRel
 
 /-! Centered Gaussian model on coordinate space, given its law on linear forms. Also
 deducing this from marginal laws on cone. -/
@@ -52,11 +53,8 @@ variable (X Y : RV ι) (r : ℝ) (ω : Sample ι)
 @[simp] lemma smul_eval : (r • X) ω = r * X ω := rfl
 
 @[simp] lemma sum_eval {α : Type*} (A : Finset α) (f : α → RV ι) :
-    (∑ i ∈ A, f i) ω = ∑ i ∈ A, f i ω := by
-  classical
-  induction A using Finset.induction with
-  | empty => simp
-  | @insert i A hi ih => simp [hi, ih]
+    (∑ i ∈ A, f i) ω = ∑ i ∈ A, f i ω :=
+  map_sum_of_add (· ω) (by simp) (by simp) A f
 
 @[ext] lemma ext {X Y : RV ι} (e : ∀ ω, X ω = Y ω) : X = Y := Subtype.ext (funext e)
 

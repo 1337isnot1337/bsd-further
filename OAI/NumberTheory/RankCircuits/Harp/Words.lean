@@ -21,13 +21,8 @@ variable {E : Env} {I J : Obj.{0}}
   ★(Spectral.word a)
 
 private theorem prod_bound {K : Type} [Field K] [NumberField K] {A : Type}
-    (u : A → K) (s : Finset A) : ht (∏ i ∈ s, u i) ≤ ∑ i ∈ s, ht (u i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [ht_one]
-  | insert _ _ hi ih =>
-    rw [Finset.prod_insert hi,Finset.sum_insert hi]
-    exact (ht_mul_le ..).trans (add_le_add le_rfl ih)
+    (u : A → K) (s : Finset A) : ht (∏ i ∈ s, u i) ≤ ∑ i ∈ s, ht (u i) :=
+  s.apply_prod_le_sum_apply ht (by simp [ht_one]) fun _ _ => ht_mul_le ..
 
 theorem Portable.cheap_word {a : Book E I} (h : Portable a) : CheapBook (word a) := by
   obtain ⟨t,ht,bd⟩ := h.bound

@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.Trop
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import OAI.NumberTheory.SumRel
 
 /-!
 # Moderate two-rail arithmetic
@@ -40,11 +41,8 @@ theorem quarter (h : Duplex g x y) : Duplex g (x/4) (y/4) := by
 variable {I : Type*}
 
 theorem sum_on (s : Finset I) {f t : I → K} (h : ∀ i, Duplex g (f i) (t i)) :
-    Duplex g (∑ i ∈ s, f i) (∑ i ∈ s, t i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp; exact .refl (by trop)
-  | @insert i s p ih => simpa [p] using (h i).add ih
+    Duplex g (∑ i ∈ s, f i) (∑ i ∈ s, t i) :=
+  sum_rel (.refl (by trop)) .add fun i _ => h i
 
 theorem sum [Fintype I] {f t : I → K} (h : ∀ i, Duplex g (f i) (t i)) :
     Duplex g (∑ i, f i) (∑ i, t i) := sum_on _ h

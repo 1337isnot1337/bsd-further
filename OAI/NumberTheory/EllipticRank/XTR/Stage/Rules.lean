@@ -27,72 +27,55 @@ variable {A B : V.Flag} {f g : Fn} {a b : V.Sub} {p q : Pred}
 @[xderive] theorem Eval.const (s : Stage X Y) (t m) : s.Eval (V.const t m) (fun _ _ => t) :=
   ⟨s.F.const t m,fun _ => rfl⟩
 
-@[xderive] theorem Eval.add (h : s.Eval A f) (k : s.Eval B g) :
-    s.Eval (A+B) (fun x y => f x y + g x y) := by
+/-- An operation on codes acts on the evaluated expression. -/
+theorem Eval.map {m : ℝˢ → ℝˢ} (h : s.Eval A f)
+    (op : ∀ u : s.F.Code A, ∃ v : s.F.Code B, ∀ i, v.val i = m (u.val i)) :
+    s.Eval B (fun x y => m (f x y)) := by
+  obtain ⟨u,e⟩ := h
+  obtain ⟨v,d⟩ := op u
+  exact ⟨v,fun i => (d i).trans (congrArg m (e i))⟩
+
+/-- The version of `Eval.map` for two expressions. -/
+theorem Eval.map₂ {D : V.Flag} {m : ℝˢ → ℝˢ → ℝˢ} (h : s.Eval A f) (k : s.Eval B g)
+    (op : ∀ (u : s.F.Code A) (v : s.F.Code B), ∃ w : s.F.Code D,
+      ∀ i, w.val i = m (u.val i) (v.val i)) :
+    s.Eval D (fun x y => m (f x y) (g x y)) := by
   obtain ⟨u,e⟩ := h
   obtain ⟨v,d⟩ := k
-  refine ⟨u.add v,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e,← d]
-  rfl
+  obtain ⟨w,c⟩ := op u v
+  exact ⟨w,fun i => (c i).trans (congrArg₂ m (e i) (d i))⟩
+
+@[xderive] theorem Eval.add (h : s.Eval A f) (k : s.Eval B g) :
+    s.Eval (A+B) (fun x y => f x y + g x y) :=
+  h.map₂ k fun u v => ⟨u.add v,fun _ => rfl⟩
 
 @[xderive] theorem Eval.sup (h : s.Eval A f) (k : s.Eval B g) :
-    s.Eval (A ⊔ B) (fun x y => max (f x y) (g x y)) := by
-  obtain ⟨u,e⟩ := h
-  obtain ⟨v,d⟩ := k
-  refine ⟨u.sup v,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e,← d]
-  rfl
+    s.Eval (A ⊔ B) (fun x y => max (f x y) (g x y)) :=
+  h.map₂ k fun u v => ⟨u.sup v,fun _ => rfl⟩
 
 @[xderive] theorem Eval.inf (h : s.Eval A f) (k : s.Eval B g) :
-    s.Eval (A ⊓ B) (fun x y => min (f x y) (g x y)) := by
-  obtain ⟨u,e⟩ := h
-  obtain ⟨v,d⟩ := k
-  refine ⟨u.inf v,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e,← d]
-  rfl
+    s.Eval (A ⊓ B) (fun x y => min (f x y) (g x y)) :=
+  h.map₂ k fun u v => ⟨u.inf v,fun _ => rfl⟩
 
 @[xderive] theorem Eval.scale (h : s.Eval A f) (t m) :
-    s.Eval (A.scale t m) (fun x y => max t 0 * f x y) := by
-  obtain ⟨u,e⟩ := h
-  refine ⟨u.scale t m,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e]
-  rfl
+    s.Eval (A.scale t m) (fun x y => max t 0 * f x y) :=
+  h.map fun u => ⟨u.scale t m,fun _ => rfl⟩
 
 @[xderive] theorem Eval.shift (h : s.Eval A f) (t m) :
-    s.Eval (A.shift t m) (fun x y => f x y+t) := by
-  obtain ⟨u,e⟩ := h
-  refine ⟨u.shift t m,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e]
-  rfl
+    s.Eval (A.shift t m) (fun x y => f x y+t) :=
+  h.map (m := (· + t)) fun u => ⟨u.shift t m,fun _ => rfl⟩
 
 @[xderive] theorem Eval.clip (h : s.Eval A f) (t m) :
-    s.Eval (A.clip t m) (fun x y => min (max (f x y) (-t)) t) := by
-  obtain ⟨u,e⟩ := h
-  refine ⟨u.clip t m,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e]
-  rfl
+    s.Eval (A.clip t m) (fun x y => min (max (f x y) (-t)) t) :=
+  h.map (m := fun a => min (max a (-t)) t) fun u => ⟨u.clip t m,fun _ => rfl⟩
 
 @[xderive] theorem Eval.clamp (h : s.Eval A f) (l hi m n) :
-    s.Eval (A.clamp l hi m n) (fun x y => min (max (f x y) l) hi) := by
-  obtain ⟨u,e⟩ := h
-  refine ⟨u.clamp l hi m n,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e]
-  rfl
+    s.Eval (A.clamp l hi m n) (fun x y => min (max (f x y) l) hi) :=
+  h.map (m := fun a => min (max a l) hi) fun u => ⟨u.clamp l hi m n,fun _ => rfl⟩
 
 @[xderive] theorem Eval.rescore (h : s.Eval A f) (r m b l) :
-    s.Eval (A.rescore r m b l) (fun x y => r (f x y)) := by
-  obtain ⟨u,e⟩ := h
-  refine ⟨u.rescore r m b l,fun i => ?_⟩
-  dsimp only [run] at *
-  rw [← e]
-  rfl
+    s.Eval (A.rescore r m b l) (fun x y => r (f x y)) :=
+  h.map fun u => ⟨u.rescore r m b l,fun _ => rfl⟩
 
 @[xderive] theorem Eval.cut (h : s.Eval A f) (t) : s.Mark (A.cut t) (fun x y => t ≤ f x y) := by
   obtain ⟨u,e⟩ := h

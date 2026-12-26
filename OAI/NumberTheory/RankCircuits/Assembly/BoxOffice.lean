@@ -5,6 +5,7 @@ module
 public import OAI.NumberTheory.RankCircuits.Collision.Seam
 public import OAI.NumberTheory.RankCircuits.Assembly.Ledger
 public import OAI.NumberTheory.RankCircuits.Assembly.Invoice
+import OAI.NumberTheory.SumRel
 
 noncomputable section
 
@@ -54,11 +55,8 @@ lemma dot_bill (K : ℝ) (fee : 1000 * overhead z ≤ K) (j : L.d.Reg) :
 
 omit p in
 private lemma hyper_sum {J : Type} (s : Finset J) (f : J → ℝ) :
-    std (∑ i ∈ s, f i) = ∑ i ∈ s, std (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,Finset.sum_empty]; rfl
-  | insert i s h ih => rw [Finset.sum_insert h,Finset.sum_insert h,std_add,ih]
+    std (∑ i ∈ s, f i) = ∑ i ∈ s, std (f i) :=
+  map_sum_of_add std rfl std_add s f
 
 
 lemma board_h (j : L.d.Run) :

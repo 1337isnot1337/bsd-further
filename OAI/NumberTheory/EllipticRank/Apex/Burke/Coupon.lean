@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Burke.Flag
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -26,12 +27,8 @@ lemma sum {a} (s : Finset ι) {x : ι → A} (h : ∀ i ∈ s, f.ok a (x i)) :
   Finset.sum_induction _ _ (fun _ _ => f.add) (f.zero _) h
 
 lemma prod (s : Finset ι) {a : ι → ℝ} {x : ι → A} (h : ∀ i ∈ s, f.ok (a i) (x i)) :
-    f.ok (∑ i ∈ s, a i) (∏ i ∈ s, x i) := by
-  induction s using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty,Finset.prod_empty]; exact f.one
-  | cons i s _ ih =>
-    rw [Finset.sum_cons, Finset.prod_cons]
-    exact f.mul (h i (by simp)) (ih (fun _ hj => h _ (by simp [hj])))
+    f.ok (∑ i ∈ s, a i) (∏ i ∈ s, x i) :=
+  prod_sum_rel (R := fun x a => f.ok a x) f.one f.mul h
 
 lemma pow {a} {x : A} (h : f.ok a x) (n : ℕ) : f.ok (a*n) (x^n) := by
   induction n with

@@ -77,14 +77,8 @@ lemma Bi.powers (h : Bi x y) (n m : ℕ) : Bi (x^n) (y^m) :=
 variable {ι : Type} {s : Finset ι} {f : ι → R}
 
 lemma bi_prod (hx : IsRegular x) (h : ∀ i ∈ s, Bi x (f i)) :
-    Bi x (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty]; exact bi_one hx
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    rw [Finset.forall_mem_insert] at h
-    exact h.1.mul (ih h.2)
+    Bi x (∏ i ∈ s, f i) :=
+  Finset.prod_induction _ _ (fun _ _ => .mul) (bi_one hx) h
 
 def mult (x y : R) := rix (box x y) ⊤
 

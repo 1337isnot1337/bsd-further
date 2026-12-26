@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Drip
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Local
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Tilt
+import OAI.NumberTheory.SumRel
 
 /-!
 # Local laws across flavors
@@ -22,11 +23,8 @@ open Filter Topology
 
 lemma tokens_sum {S : Scene} {K α : Type} [Field K] {I : Type*}
     (s : Finset I) (f : I → XCfg S K α) :
-    (∑ i ∈ s, f i).tokens = ∑ i ∈ s, (f i).tokens := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih => simp [h,ih]
+    (∑ i ∈ s, f i).tokens = ∑ i ∈ s, (f i).tokens :=
+  map_sum_of_add XCfg.tokens (by simp) (by simp) s f
 
 variable {K α β : Type} [Field K] [NumberField K]
 variable {D : Deck} {B : TPM.Board D K} {u : Ultrafilter ℕ+}

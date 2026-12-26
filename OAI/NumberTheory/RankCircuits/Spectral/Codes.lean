@@ -4,6 +4,7 @@ module
 public import Mathlib.Algebra.Algebra.Operations
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Algebra.Algebra.Pi
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 
@@ -73,13 +74,8 @@ theorem pow (h : Below U V) (n : ℕ) : Below (U ^ n) (V ^ n) := by
 
 theorem prod
     {I : Type*} {s : Finset I} {U V : I → Submodule ℂ (X → ℂ)} (h : ∀ i ∈ s, Below (U i) (V i))
-    : Below (∏ i ∈ s, U i) (∏ i ∈ s, V i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.prod_empty]; exact refl _
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact (h i (by simp)).mul (ih (fun j hj => h j (by simp [hj])))
+    : Below (∏ i ∈ s, U i) (∏ i ∈ s, V i) :=
+  prod_rel (refl _) .mul h
 
 theorem of_span {s : Set (X → ℂ)} {k : X → ℂ} (n : ∀ x, k x ≠ 0) (h : ∀ u ∈ s, k * u ∈ V)
     : Below (Submodule.span ℂ s) V := by

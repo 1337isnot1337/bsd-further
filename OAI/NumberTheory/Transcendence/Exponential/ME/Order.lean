@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.Transcendence.Exponential.ME.Ramanujan
 public import Mathlib.Analysis.Analytic.Order
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+import OAI.NumberTheory.SumRel
 
 /-! # Vanishing on the upper half-plane and at infinity
 
@@ -319,13 +320,8 @@ lemma sum (s : Finset α) (F : α → ℍ → ℂ) (h : ∀ i, Vanish v n (F i))
 
 lemma prod (s : Finset α) (F : α → ℍ → ℂ) (N : α → ℕ)
     (h : ∀ i, Vanish v (N i) (F i)) :
-    Vanish v (∑ i ∈ s, N i) (∏ i ∈ s, F i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.prod_empty, Finset.sum_empty]; exact const 1
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact (h i).mul ih
+    Vanish v (∑ i ∈ s, N i) (∏ i ∈ s, F i) :=
+  prod_sum_rel (R := fun F n => Vanish v n F) (const 1) .mul fun i _ => h i
 
 lemma det [DecidableEq α] [Fintype α] (M : Matrix α α (ℍ → ℂ)) (N : α → ℕ)
     (h : ∀ i j, Vanish v (N j) (M i j)) :
