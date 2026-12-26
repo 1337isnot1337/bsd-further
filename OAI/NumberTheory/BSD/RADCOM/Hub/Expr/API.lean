@@ -31,40 +31,22 @@ variable {I : Type 1} {x y z u : Expr I}
     (mul : ∀ {x y z u} (f : Hom x y) (g : Hom z u),
       motive x y f → motive z u g → motive _ _ (f.mul g))
     {x y} (f : Hom x y) : motive x y f := by
-  have repl {x y} {g f : Hom x y} (h : motive _ _ f) (e : g = f) : motive x y g := e.symm ▸ h
-  suffices main : ∀ (w : Wire I) {x y} (h : w.On x y), motive x y (w.hom h) by
-    rw [← f.rep_eq]; apply main
-  intro w
-  induction w <;> rintro _ _ ⟨h,rfl,rfl⟩
-  case id => exact id _
-  case zero => exact zero _ _
-  case fst => exact fst _ _
-  case snd => exact snd _ _
-  case inl => exact inl _ _
-  case inr => exact inr _ _
-  case swap => exact swap _ _
-  case add f g ih ig =>
-    rw [Wire.Valid] at h
-    have hf : f.On f.src f.tgt := ⟨h.1,rfl,rfl⟩
-    have hg : g.On f.src f.tgt := ⟨h.2.1,h.2.2.1.symm,h.2.2.2.symm⟩
-    dsimp only [Wire.src, Wire.tgt]
-    refine repl (add _ _ (ih hf) (ig hg)) ?_
-    apply Hom.ext; intros; simp [eval_hom, Wire.eval]
-  case neg f ih =>
-    rw [Wire.Valid] at h
-    dsimp only [Wire.src, Wire.tgt]
-    refine repl (neg _ (ih ⟨h,rfl,rfl⟩)) ?_
-    apply Hom.ext; intros; simp [eval_hom, Wire.eval]
-  case comp g f ig ih =>
-    rw [Wire.Valid] at h
-    dsimp only [Wire.src, Wire.tgt]
-    refine repl (comp _ _ (ig ⟨h.1,rfl,rfl⟩) (ih ⟨h.2.1,rfl,h.2.2⟩)) ?_
-    apply Hom.ext; intros; simp [eval_hom, Wire.eval]
-  case mul f g ih ig =>
-    rw [Wire.Valid] at h
-    dsimp only [Wire.src, Wire.tgt]
-    refine repl (mul _ _ (ih ⟨h.1,rfl,rfl⟩) (ig ⟨h.2,rfl,rfl⟩)) ?_
-    apply Hom.ext; intros; simp [eval_hom, Wire.eval]
+  induction f using Quotient.inductionOn with
+  | _ w =>
+    obtain ⟨w, hw⟩ := w
+    change motive x y (w.hom hw)
+    induction hw with
+    | id x => exact id x
+    | zero x y => exact zero x y
+    | fst x y => exact fst x y
+    | snd x y => exact snd x y
+    | inl x y => exact inl x y
+    | inr x y => exact inr x y
+    | swap x y => exact swap x y
+    | add _ _ ih ig => exact add _ _ ih ig
+    | neg _ ih => exact neg _ ih
+    | comp _ _ ig ih => exact comp _ _ ig ih
+    | mul _ _ ih ig => exact mul _ _ ih ig
 
 variable {C : Sheet} [C.Tensor] (a : I → C.Ob)
 
@@ -150,18 +132,20 @@ def rename : Wire I → Wire J
 @[simp] lemma rename_id (x : Wire I) : x.rename _root_.id = x := by
   induction x <;> simp [rename, *]
 
-@[simp] lemma src_rename (x : Wire I) : (x.rename f).src = x.src.rename f := by
-  induction x <;> simp [src, rename, *]
-@[simp] lemma tgt_rename (x : Wire I) : (x.rename f).tgt = x.tgt.rename f := by
-  induction x <;> simp [tgt, rename, *]
-
-lemma Valid.rename {x : Wire I} (h : x.Valid) : (x.rename f).Valid := by
-  induction x <;> simp only [Wire.rename, Valid, src_rename, tgt_rename] at *
-  case add ih ig =>
-    exact ⟨ih h.1, ig h.2.1, congrArg _ h.2.2.1, congrArg _ h.2.2.2⟩
-  case neg ih => exact ih h
-  case comp ih ig => exact ⟨ih h.1, ig h.2.1, congrArg _ h.2.2⟩
-  case mul ih ig => exact ⟨ih h.1, ig h.2⟩
+lemma On.rename {w : Wire I} {x y : Expr I} (h : w.On x y) :
+    (w.rename f).On (x.rename f) (y.rename f) := by
+  induction h <;> simp only [Wire.rename, Expr.rename_plus, Expr.rename_mul]
+  case id => exact .id _
+  case zero => exact .zero _ _
+  case fst => exact .fst _ _
+  case snd => exact .snd _ _
+  case inl => exact .inl _ _
+  case inr => exact .inr _ _
+  case swap => exact .swap _ _
+  case add ih ig => exact .add ih ig
+  case neg ih => exact .neg ih
+  case comp ig ih => exact .comp ig ih
+  case mul ih ig => exact .mul ih ig
 
 @[simp] lemma eval_rename {C : Sheet} [C.Tensor] (a : J → C.Ob) (x : Wire I) :
     (x.rename f).eval a = x.eval (a ∘ f) := by

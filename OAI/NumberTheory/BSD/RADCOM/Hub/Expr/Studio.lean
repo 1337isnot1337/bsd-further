@@ -18,15 +18,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.Log
 open Sheet
 variable {I : Type 1} {C : Sheet} [C.Tensor] {x y z u : Expr I}
 
-lemma Wire.src_eval (a : I → C.Ob) (w : Wire I) : (w.eval a).src = w.src.eval a := by
-  induction w <;> simp [src, eval, *]
-lemma Wire.tgt_eval (a : I → C.Ob) (w : Wire I) : (w.eval a).tgt = w.tgt.eval a := by
-  induction w <;> simp [tgt, eval, *]
+lemma Wire.On.src_eval {w : Wire I} (h : w.On x y) (a : I → C.Ob) :
+    (w.eval a).src = x.eval a := by
+  induction h <;> simp [Wire.eval, *]
 
-structure Wire.On (w : Wire I) (x y : Expr I) : Prop where
-  valid : w.Valid
-  src : w.src = x
-  tgt : w.tgt = y
+lemma Wire.On.tgt_eval {w : Wire I} (h : w.On x y) (a : I → C.Ob) :
+    (w.eval a).tgt = y.eval a := by
+  induction h <;> simp [Wire.eval, *]
 
 def Wire.eqv (x y : Expr I) : Setoid {w : Wire I // w.On x y} where
   r f g := ∀ {D : Sheet} [D.Tensor] (a : I → D.Ob), f.val.eval a = g.val.eval a
@@ -43,105 +41,104 @@ def Wire.hom (w : Wire I) (hw : w.On x y) : Hom x y :=
 
 namespace Hom
 
-def rep (f : Hom x y) : Wire I := (Quotient.out f).val
-lemma rep_on (f : Hom x y) : f.rep.On x y := (Quotient.out f).property
-lemma rep_eq (f : Hom x y) : f.rep.hom f.rep_on = f := Quotient.out_eq _
-
-def eval (a : I → C.Ob) (f : Hom x y) := f.rep.eval a
+def eval (a : I → C.Ob) : Hom x y → C.Arr :=
+  Quotient.lift (fun w => w.val.eval a) (fun _ _ h => h a)
 
 lemma eval_hom (a : I → C.Ob) (w : Wire I) (hw : w.On x y) :
-    (w.hom hw).eval a = w.eval a :=
-  Quotient.exact (rep_eq (w.hom hw)) a
+    (w.hom hw).eval a = w.eval a := rfl
 
 lemma ext {f g : Hom x y}
     (h : ∀ {D : Sheet} [D.Tensor] (a : I → D.Ob), f.eval a = g.eval a) :
     f = g := by
-  rw [← f.rep_eq, ← g.rep_eq]
+  induction f, g using Quotient.inductionOn₂
   exact Quotient.sound h
 
 @[simp] lemma src_eval (a : I → C.Ob) (f : Hom x y) :
-    (f.eval a).src = x.eval a := by rw [eval, Wire.src_eval, f.rep_on.src]
+    (f.eval a).src = x.eval a := by
+  induction f using Quotient.inductionOn with
+  | _ w => exact w.property.src_eval a
+
 @[simp] lemma tgt_eval (a : I → C.Ob) (f : Hom x y) :
-    (f.eval a).tgt = y.eval a := by rw [eval, Wire.tgt_eval, f.rep_on.tgt]
+    (f.eval a).tgt = y.eval a := by
+  induction f using Quotient.inductionOn with
+  | _ w => exact w.property.tgt_eval a
 
 instance : Add (Hom x y) :=
-  ⟨fun f g => (f.rep.add g.rep).hom
-    ⟨by rw [Wire.Valid]; exact ⟨f.rep_on.valid, g.rep_on.valid,
-        f.rep_on.src.trans g.rep_on.src.symm, f.rep_on.tgt.trans g.rep_on.tgt.symm⟩,
-     by rw [Wire.src]; exact f.rep_on.src,
-     by rw [Wire.tgt]; exact f.rep_on.tgt⟩⟩
+  ⟨Quotient.map₂ (fun f g => ⟨.add f.val g.val, .add f.property g.property⟩) (by
+    intro f f' hf g g' hg _ _ a
+    simp only [Wire.eval, hf a, hg a])⟩
 
 @[simp] lemma eval_add (a : I → C.Ob) (f g : Hom x y) :
-    eval a (f+g) = eval a f + eval a g := by
-  change eval a ((f.rep.add g.rep).hom _) = _
-  rw [eval_hom, Wire.eval]; rfl
+    eval a (f + g) = eval a f + eval a g := by
+  induction f, g using Quotient.inductionOn₂
+  rfl
 
 instance : Neg (Hom x y) :=
-  ⟨fun f => f.rep.neg.hom
-    ⟨by rw [Wire.Valid]; exact f.rep_on.valid,
-     by rw [Wire.src]; exact f.rep_on.src,
-     by rw [Wire.tgt]; exact f.rep_on.tgt⟩⟩
+  ⟨Quotient.map (fun f => ⟨.neg f.val, .neg f.property⟩) (by
+    intro f f' hf _ _ a
+    simp only [Wire.eval, hf a])⟩
 
 @[simp] lemma eval_neg (a : I → C.Ob) (f : Hom x y) : eval a (-f) = -(eval a f) := by
-  change eval a (f.rep.neg.hom _) = _
-  rw [eval_hom, Wire.eval]; rfl
+  induction f using Quotient.inductionOn
+  rfl
 
-def comp (g : Hom y z) (f : Hom x y) : Hom x z :=
-  (g.rep.comp f.rep).hom
-    ⟨by rw [Wire.Valid]; exact ⟨g.rep_on.valid, f.rep_on.valid,
-        f.rep_on.tgt.trans g.rep_on.src.symm⟩,
-     by rw [Wire.src]; exact f.rep_on.src,
-     by rw [Wire.tgt]; exact g.rep_on.tgt⟩
+def comp : Hom y z → Hom x y → Hom x z :=
+  Quotient.map₂ (fun g f => ⟨.comp g.val f.val, .comp g.property f.property⟩) (by
+    intro g g' hg f f' hf _ _ a
+    simp only [Wire.eval, hg a, hf a])
 
-def mul (f : Hom x y) (g : Hom z u) : Hom (x*z) (y*u) :=
-  (f.rep.mul g.rep).hom
-    ⟨by rw [Wire.Valid]; exact ⟨f.rep_on.valid,g.rep_on.valid⟩,
-     by rw [Wire.src, f.rep_on.src, g.rep_on.src],
-     by rw [Wire.tgt, f.rep_on.tgt, g.rep_on.tgt]⟩
+def mul : Hom x y → Hom z u → Hom (x * z) (y * u) :=
+  Quotient.map₂ (fun f g => ⟨.mul f.val g.val, .mul f.property g.property⟩) (by
+    intro f f' hf g g' hg _ _ a
+    simp only [Wire.eval, hf a, hg a])
 
 def id (x : Expr I) : Hom x x :=
-  (Wire.id x).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.id x).hom (.id x)
 @[simp] lemma eval_id (a : I → C.Ob) (x : Expr I) :
-    eval a (id x) = (x.eval a).id := by rw [id, eval_hom, Wire.eval]
+    eval a (id x) = (x.eval a).id := rfl
 
 def zero (x y : Expr I) : Hom x y :=
-  (Wire.zero x y).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.zero x y).hom (.zero x y)
 @[simp] lemma eval_zero (a : I → C.Ob) (x y : Expr I) :
-    eval a (zero x y) = (x.eval a).zero (y.eval a) := by rw [zero, eval_hom, Wire.eval]
+    eval a (zero x y) = (x.eval a).zero (y.eval a) := rfl
 
 def fst (x y : Expr I) : Hom (x ⊞ y) x :=
-  (Wire.fst x y).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.fst x y).hom (.fst x y)
 @[simp] lemma eval_fst (a : I → C.Ob) (x y : Expr I) :
-    eval a (fst x y) = (x.eval a).fst (y.eval a) := by rw [fst, eval_hom, Wire.eval]
+    eval a (fst x y) = (x.eval a).fst (y.eval a) := rfl
 
 def snd (x y : Expr I) : Hom (x ⊞ y) y :=
-  (Wire.snd x y).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.snd x y).hom (.snd x y)
 @[simp] lemma eval_snd (a : I → C.Ob) (x y : Expr I) :
-    eval a (snd x y) = (x.eval a).snd (y.eval a) := by rw [snd, eval_hom, Wire.eval]
+    eval a (snd x y) = (x.eval a).snd (y.eval a) := rfl
 
 def inl (x y : Expr I) : Hom x (x ⊞ y) :=
-  (Wire.inl x y).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.inl x y).hom (.inl x y)
 @[simp] lemma eval_inl (a : I → C.Ob) (x y : Expr I) :
-    eval a (inl x y) = (x.eval a).inl (y.eval a) := by rw [inl, eval_hom, Wire.eval]
+    eval a (inl x y) = (x.eval a).inl (y.eval a) := rfl
 
 def inr (x y : Expr I) : Hom y (x ⊞ y) :=
-  (Wire.inr x y).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.inr x y).hom (.inr x y)
 @[simp] lemma eval_inr (a : I → C.Ob) (x y : Expr I) :
-    eval a (inr x y) = (x.eval a).inr (y.eval a) := by rw [inr, eval_hom, Wire.eval]
+    eval a (inr x y) = (x.eval a).inr (y.eval a) := rfl
 
 def swap (x y : Expr I) : Hom (x * y) (y * x) :=
-  (Wire.swap x y).hom ⟨by simp [Wire.Valid], by rw [Wire.src], by rw [Wire.tgt]⟩
+  (Wire.swap x y).hom (.swap x y)
 @[simp] lemma eval_swap (a : I → C.Ob) (x y : Expr I) :
-    eval a (swap x y) = (x.eval a).swap (y.eval a) := by rw [swap, eval_hom, Wire.eval]
+    eval a (swap x y) = (x.eval a).swap (y.eval a) := rfl
 
 instance : Zero (Hom x y) := ⟨zero x y⟩
 
 @[simp] lemma eval_zero' (a : I → C.Ob) : eval a (0 : Hom x y) = (x.eval a).zero (y.eval a) :=
   eval_zero a x y
 @[simp] lemma eval_comp (a : I → C.Ob) (g : Hom y z) (f : Hom x y) :
-    eval a (g.comp f) = eval a g ⊚ eval a f := by rw [comp, eval_hom, Wire.eval]; rfl
+    eval a (g.comp f) = eval a g ⊚ eval a f := by
+  induction f, g using Quotient.inductionOn₂
+  rfl
 @[simp] lemma eval_mul (a : I → C.Ob) (f : Hom x y) (g : Hom z u) :
-    eval a (f.mul g) = eval a f * eval a g := by rw [mul, eval_hom, Wire.eval]; rfl
+    eval a (f.mul g) = eval a f * eval a g := by
+  induction f, g using Quotient.inductionOn₂
+  rfl
 
 instance : AddCommGroup (Hom x y) where
   nsmul := nsmulRec

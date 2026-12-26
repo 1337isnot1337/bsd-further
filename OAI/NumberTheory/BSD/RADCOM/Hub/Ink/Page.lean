@@ -100,30 +100,28 @@ def pull : Page W X where
 
 end Page
 
-/-- A valid wire; we store its syntax rather than its image in `Hom`. -/
-abbrev Cord (X : Type 1) := {w : Wire (Letter X) // w.Valid}
+/-- A wire with its endpoints. Page assertions retain the syntax before quotienting. -/
+@[ext] structure Cord (X : Type 1) where
+  src : Host X
+  tgt : Host X
+  val : Wire (Letter X)
+  on : val.On src tgt
 
-namespace Cord
-variable (c : Cord X)
-
-abbrev src := c.val.src
-abbrev tgt := c.val.tgt
-def hom : OAI.NumberTheory.BSD.RADCOM.Log.Hom c.src c.tgt := c.val.hom ⟨c.property, rfl, rfl⟩
-
-end Cord
+def Cord.hom (c : Cord X) : OAI.NumberTheory.BSD.RADCOM.Log.Hom c.src c.tgt :=
+  c.val.hom c.on
 
 def cord (f : X → Y) (c : Cord X) : Cord Y :=
-  ⟨c.val.rename (letter f), c.property.rename (letter f)⟩
+  ⟨rename f c.src, rename f c.tgt, c.val.rename (letter f), c.on.rename (letter f)⟩
 
 @[simp] lemma cord_id (c : Cord X) : cord id c = c :=
-  Subtype.ext (Wire.rename_id _)
+  Cord.ext (rename_id _) (rename_id _) (Wire.rename_id _)
 @[simp] lemma cord_cord (g : Y → Z) (f : X → Y) (c) :
     cord g (cord f c) = cord (g ∘ f) c :=
-  Subtype.ext (Wire.rename_rename ..)
+  Cord.ext (rename_rename ..) (rename_rename ..) (Wire.rename_rename ..)
 @[simp] lemma cord_src (f : X → Y) (c) :
-    (cord f c).src = rename f c.src := Wire.src_rename ..
+    (cord f c).src = rename f c.src := rfl
 @[simp] lemma cord_tgt (f : X → Y) (c) :
-    (cord f c).tgt = rename f c.tgt := Wire.tgt_rename ..
+    (cord f c).tgt = rename f c.tgt := rfl
 
 @[simp] lemma Page.pull_arr (R : Page W Y) (f : X → Y) (c : Cord X) :
     (R.pull f).A.arr c.hom = R.A.arr (cord f c).hom := by
@@ -134,9 +132,7 @@ def cord (f : X → Y) (c : Cord X) : Cord Y :=
     {motive : (x y : Host X) → OAI.NumberTheory.BSD.RADCOM.Log.Hom x y → Prop}
     (cord : ∀ c : Cord X, motive c.src c.tgt c.hom) {x y}
     (f : OAI.NumberTheory.BSD.RADCOM.Log.Hom x y) : motive x y f := by
-  suffices ∀ (w : Wire (Letter X)) {x y} (h : w.On x y), motive x y (w.hom h) by
-    rw [← f.rep_eq]; apply this
-  rintro w x y ⟨h,rfl,rfl⟩
-  exact cord ⟨w,h⟩
+  induction f using Quotient.inductionOn with
+  | _ w => exact cord ⟨x, y, w.val, w.property⟩
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Ink
