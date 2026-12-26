@@ -107,7 +107,7 @@ private lemma dolls [NeZero m] [NeZero L]
     (int : ∀ n, ‖heard trio f n‖ ≤ 1) :
     ∃ F : ModularForm (Gamma0 L) 2,
       ∀ n, ‖heard trio F n - ι (uh n) * heard trio f n‖ ≤ rad ^ r := by
-  obtain ⟨g,hg,labelled⟩ := Quasi.exists_seed_forms (trio.val ^ r)
+  obtain ⟨g, hg, labelled⟩ := Quasi.exists_seed_forms (trio.val ^ r)
   obtain ⟨F,hF⟩ := Sew.sew md td f (fun j ↦ g (lift j)) (dolly hm md
     ((dvd_pow_self _ (by decide)).trans td) hf _ hg)
   refine ⟨F,fun n ↦ ?_⟩
