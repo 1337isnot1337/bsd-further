@@ -70,41 +70,18 @@ def create (i : Fin Q) : Matrix (Level Q (b + 1)) (Level Q b) K := fun U S =>
 def contract (j : Fin Q) : Matrix (Level Q b) (Level Q (b + 1)) K := fun R S =>
   if j ∈ S.val ∧ R.val = S.val.erase j then sign K j S.val else 0
 
-private theorem contract_create_entry (i j : Fin Q) (R S : Level Q b)
-    : (contract (b := b) K j * create (b := b) K i) R S
-      = if i ∉ S.val ∧ j ∈ insert i S.val ∧ R.val = (insert i S.val).erase j then
-          sign K i S.val * sign K j (insert i S.val)
-        else
-          0 := by
-  rw [Matrix.mul_apply]
-  by_cases hi : i ∈ S.val
-  · simp [create, hi]
-  let U : Level Q (b + 1) := ⟨insert i S.val, by simp [hi, S.property]⟩
-  rw [Finset.sum_eq_single U]
-  · dsimp [U, create, contract]
-    split_ifs <;> simp_all [mul_comm]
-  · intro V _ hV
-    have hne : V.val ≠ insert i S.val := fun h => hV (Subtype.ext h)
-    simp [create, hne]
-  · simp
-
-private theorem create_contract_entry (i j : Fin Q) (R S : Level Q (b + 1))
-    : (create (b := b) K i * contract (b := b) K j) R S
-      = if j ∈ S.val ∧ i ∉ S.val.erase j ∧ R.val = insert i (S.val.erase j) then
-          sign K j S.val * sign K i (S.val.erase j)
-        else
-          0 := by
-  rw [Matrix.mul_apply]
-  by_cases hj : j ∈ S.val
-  · let U : Level Q b := ⟨S.val.erase j, by rw [Finset.card_erase_of_mem hj, S.property]; rfl⟩
-    rw [Finset.sum_eq_single U]
-    · dsimp [U, create, contract]
-      split_ifs <;> simp_all [mul_comm]
-    · intro V _ hV
-      have hne : V.val ≠ S.val.erase j := fun h => hV (Subtype.ext h)
-      simp [contract, hne]
-    · simp
-  · simp [contract, hj]
+/-- A column indexed by subsets has at most one nonzero entry. -/
+private theorem sum_column (s : Finset (Fin Q)) (p : Prop) [Decidable p] (h : p → s.card = b)
+    (f : Level Q b → K) (v : K) :
+    (∑ U, f U * (if p ∧ U.val = s then v else 0)) =
+      if hp : p then v * f ⟨s, h hp⟩ else 0 := by
+  by_cases hp : p
+  · let V : Level Q b := ⟨s, h hp⟩
+    have eq (U : Level Q b) : U.val = s ↔ U = V :=
+      ⟨fun e => Subtype.ext e, fun e => congrArg Subtype.val e⟩
+    simp [hp, eq, mul_ite]
+    exact mul_comm _ _
+  · simp [hp]
 
 /--
 The creation/contraction anticommutator on degree `b + 1`. Its two
@@ -114,7 +91,12 @@ theorem anticommutator (i j : Fin Q)
     : contract K j * create K i + create K i * contract K j
       = (if i = j then 1 else 0 : Matrix (Level Q (b + 1)) (Level Q (b + 1)) K) := by
   ext R S
-  rw [Matrix.add_apply, contract_create_entry, create_contract_entry]
+  rw [Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply]
+  simp only [create, contract]
+  rw [sum_column K (b := b + 2) (insert i S.val) (i ∉ S.val)
+        (fun hi => by simp [hi, S.property]),
+      sum_column K (b := b) (S.val.erase j) (j ∈ S.val)
+        (fun hj => by rw [Finset.card_erase_of_mem hj, S.property]; rfl)]
   by_cases hij : i = j
   · subst j
     by_cases hi : i ∈ S.val <;> simp [hi, Matrix.one_apply, Subtype.ext_iff]
