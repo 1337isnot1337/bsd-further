@@ -190,30 +190,22 @@ lemma Full.up (h : Full E a m) (hx : (⟨x,u⟩ : Bid s D) ∈ m) (le : u ≤ v)
     (⟨x,v⟩ : Bid s D) ∈ m := by
   simpa using h.swap ((Swap.refl x).mono (sub_nonneg.mpr le)) hx
 
-lemma bot_le_of_eps {z : WithBot (Money s.u)} {v : Money s.u} (n : ℕ)
-    (h : ∀ ε : ℝ, 0 < ε → z ≤ ↑(v + n • Money.cast s.u ε)) :
-    z ≤ ↑v := by
-  rcases eq_or_ne z ⊥ with rfl|hz
-  · exact bot_le
-  obtain ⟨z,rfl⟩ := WithBot.ne_bot_iff_exists.mp hz
-  rw [WithBot.coe_le_coe]
-  refine Money.le_of_eps fun ε hε => ?_
-  rcases n.eq_zero_or_pos with rfl|hn
-  · specialize h ε hε
-    rw [zero_smul, add_zero, WithBot.coe_le_coe] at h
-    exact h.trans (le_add_of_nonneg_right (Money.cast_pos.mpr hε).le)
-  · specialize h (ε / n) (by positivity)
-    rwa [← map_nsmul, nsmul_eq_mul, mul_div_cancel₀ _ (by positivity), WithBot.coe_le_coe] at h
-
 lemma Full.closed (h : Full E a m)
     (ok : ∀ ε : ℝ, 0 < ε → (⟨x,v + Money.cast s.u ε⟩ : Bid s D) ∈ m) :
     (⟨x,v⟩ : Bid s D) ∈ m := by
-  apply h.mem
-  intro n c hc
-  simp only [Safe, Bid.pile_mul, Bid.pile_pow, Bid.val_mul, Bid.val_pow]
-  refine bot_le_of_eps n fun ε hε => ?_
-  rw [add_right_comm, ← nsmul_add]
-  exact h.adm.safe (h.mul (h.pow (ok ε hε) n) hc)
+  by_contra bad
+  obtain ⟨n, hn, c, hc, hu⟩ := h.tight bad
+  -- A strict violation has a finite floor and tests at least one copy.
+  change ¬ E.floor a (x ^ n * c.pile) ≤ ↑(n • v + c.val) at hu
+  rw [not_le] at hu
+  obtain ⟨z, hz⟩ := WithBot.ne_bot_iff_exists.mp (ne_bot_of_gt hu)
+  rw [← hz, WithBot.coe_lt_coe] at hu
+  apply hu.not_ge
+  refine Money.le_of_eps fun ε hε => ?_
+  have q := h.adm.safe (h.mul (h.pow (ok (ε / n) (by positivity)) n) hc)
+  simp only [Safe, Bid.pile_mul, Bid.pile_pow, Bid.val_mul, Bid.val_pow] at q
+  rwa [← hz, WithBot.coe_le_coe, nsmul_add, add_right_comm,
+    ← map_nsmul, nsmul_eq_mul, mul_div_cancel₀ _ (by positivity)] at q
 
 lemma Stage.raw_le (stage : Stage E a) (x : Pile S D) :
     (s.raw D).price x ≤ E.floor a x := by
