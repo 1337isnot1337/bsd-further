@@ -47,8 +47,14 @@ lemma WFinite.log_green (h : P ∈ Algebraic E) :
 lemma height_parallelogram (hp : P ∈ Algebraic E) (hq : Q ∈ Algebraic E) :
     height E (P+Q) + height E (P-Q) = 2 * (height E P + height E Q) := by
   unfold height
+  obtain ⟨hv, hz⟩ := asum_log_v (chord_mem E hp hq)
+  have hs := (WFinite.log_green hp).add (.log_green hq)
   have h := asum_congr (fun w => log_green_chord E w P Q)
-  rw [asum_add,asum_add,asum_const_mul,asum_add,asum_log_v (chord_mem E hp hq)] at h
+  -- Every summand factors through a number field and has finite support there.
+  simp only [two_mul] at h
+  rw [asum_add (.log_green ((Algebraic E).add_mem hp hq))
+    (.log_green ((Algebraic E).sub_mem hp hq)), asum_add hv (hs.add hs),
+    asum_add hs hs, asum_add (.log_green hp) (.log_green hq), hz] at h
   linarith
 
 lemma quadratic_height (E : Geo) : Quadratic (fun P : Algebraic E => height E P) :=
