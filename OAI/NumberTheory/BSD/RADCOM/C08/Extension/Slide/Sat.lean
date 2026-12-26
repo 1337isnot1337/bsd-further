@@ -82,18 +82,31 @@ theorem lo_post : (η (W.postSlice A x)).lo = x := by
 theorem hi_post : (η (W.postSlice A x)).hi = (W.η.ob A).full := by
   rw [hx.eta_postSlice, Ob.hi_quotSlice]
 
-theorem map_pre : F.g.slice (η (W.preSlice A x)) =
-    (F.g.ob (W.η.ob A)).subSlice (F.g.cut x) := by
-  rw [hx.eta_preSlice, F.g.slice_subSlice hx.le]
-
-theorem map_post : F.g.slice (η (W.postSlice A x)) =
-    (F.g.ob (W.η.ob A)).quotSlice (F.g.cut x) := by
-  rw [hx.eta_postSlice, F.g.slice_quotSlice hx.le]
-
 end
 
-variable [FreeUl U]
 variable {P Q : Pack F L} {x : D.G.Cut} {r : ι → W.G.Cut}
+
+omit [D.Here] in
+theorem cutSlices {l : L.g.UPLink} {a : ι → W.C.Slice} {Y : D.G.Ob}
+    (h : Endpt.Compat l (fun i => F.g.slice (W.η.slice (a i))))
+    (hr : ∀ᶠ i in U, W.Reg (a i).obj (r i))
+    (hc : l.Cut (fun i => F.g.cut (r i)) x) (e : l.tgt = Y) :
+    l.Slices (l.sub (fun i => F.g.cut (r i)))
+      (fun i => F.g.slice (W.η.slice (W.preSlice (a i).obj (r i)))) (Y.subSlice x) ∧
+    l.Slices (l.quot (fun i => F.g.cut (r i)))
+      (fun i => F.g.slice (W.η.slice (W.postSlice (a i).obj (r i)))) (Y.quotSlice x) := by
+  subst Y
+  constructor
+  · refine (subSlices hc).congr ?_
+    filter_upwards [hr, h.eq] with i b d
+    rw [b.eta_preSlice, F.g.slice_subSlice b.le, d]
+    rfl
+  · refine (quotSlices hc).congr ?_
+    filter_upwards [hr, h.eq] with i b d
+    rw [b.eta_postSlice, F.g.slice_quotSlice b.le, d]
+    rfl
+
+variable [FreeUl U]
 
 theorem clear_rec (hn : Q.NL) (hw : Q.Wit x)
     (he : ∀ᶠ i in U, W.Clear (Q.n i) (r i))
@@ -106,31 +119,25 @@ theorem clear_rec (hn : Q.NL) (hw : Q.Wit x)
   exact tendsto_const_nhds.congr' (h.mono fun _ hi => hi.eq.symm)
 
 namespace Pack
-variable {S : Pack F L} {f : D.G.Arr}
+variable {S : Pack F L}
 
-theorem of_mono (h : S.Tight P f) (g : Q.Tight P f) (m : f.Mono)
-    (e : S.tgt = Q.tgt) : S.Same Q := by
-  refine ⟨e, g.cancel_mono m ?_ ?_⟩
-  · simp only [base, e]; wt
-  · rw [Sheet.Arr.comp_id h.on.src]
-    exact h.toGraph
+theorem sliced_pre (h : S.Tight P (P.base.incl x)) : P.Sliced (P.base.subSlice x) S := by
+  refine ⟨Ob.valid_subSlice .., S, h, ?_⟩
+  change S.Tight S (P.base.incl x).src.id
+  rw [h.on.src]
+  exact .id S
 
-theorem of_epi (h : P.Tight S f) (g : P.Tight Q f) (m : f.Epi)
-    (e : S.tgt = Q.tgt) : S.Same Q := by
-  refine ⟨e, h.cancel_epi m ?_ ?_⟩
-  · simp only [base, e]; wt
-  · rw [Sheet.Arr.id_comp h.on.tgt]
-    exact g.toGraph
+theorem sliced_post (h : P.Tight S (P.base.proj x)) : P.Sliced (P.base.quotSlice x) S :=
+  ⟨Ob.valid_quotSlice .., P, .id P, h⟩
 
 end Pack
 
 theorem shadow_pre (hn : Q.NL) (hs : Q.Same P) (hw : P.Wit x)
     (he : ∀ᶠ i in U, W.Clear (Q.n i) (r i))
-    (hc : Q.g.Cut (fun i => F.g.cut (r i)) x) :
+    (k : Q.b.Recover (fun i => F.g.cut (r i)) x) :
     ∃ S : Pack F L, S.NL ∧ S.Same (P.pre x) ∧
       S.n = (fun i => W.pre (Q.n i) (r i)) ∧
       S.g = Q.g.sub (fun i => F.g.cut (r i)) := by
-  have k := clear_rec hn (hs.symm.wit hw) he hc
   have e : ∀ᶠ i in U, k.pre.src i = F.c.ob (W.pre (Q.n i) (r i)) := by
     filter_upwards [hn.eq, he] with i a b
     unfold Pack.src at a
@@ -149,17 +156,15 @@ theorem shadow_pre (hn : Q.NL) (hs : Q.Same P) (hw : P.Wit x)
       rw [F.g.arr_inclT b.le, a, F.eta_ob]
     · exact he.mono fun _ b => b.toReg.integral_incl
   rw [hs.base] at t
-  refine Pack.of_mono ((Pack.Same.refl S).tight_congr hs t) hw.incl (Ob.mono_incl ..) ?_
-  change D.pre Q.tgt x = _
-  rw [hw.pre_tgt, hs.eq]
+  have a := (Pack.Same.refl S).tight_congr hs t
+  exact (Pack.sliced_pre a).unique (Pack.sliced_pre hw.incl)
 
 theorem shadow_post (hn : Q.NL) (hs : Q.Same P) (hw : P.Wit x)
     (he : ∀ᶠ i in U, W.Clear (Q.n i) (r i))
-    (hc : Q.g.Cut (fun i => F.g.cut (r i)) x) :
+    (k : Q.b.Recover (fun i => F.g.cut (r i)) x) :
     ∃ S : Pack F L, S.NL ∧ S.Same (P.post x) ∧
       S.n = (fun i => W.post (Q.n i) (r i)) ∧
       S.g = Q.g.quot (fun i => F.g.cut (r i)) := by
-  have k := clear_rec hn (hs.symm.wit hw) he hc
   have e : ∀ᶠ i in U, k.post.src i = F.c.ob (W.post (Q.n i) (r i)) := by
     filter_upwards [hn.eq, he] with i a b
     unfold Pack.src at a
@@ -178,9 +183,8 @@ theorem shadow_post (hn : Q.NL) (hs : Q.Same P) (hw : P.Wit x)
       rw [F.g.arr_projT b.le, a, F.eta_ob]
     · exact he.mono fun _ b => b.toReg.integral_proj
   rw [hs.base] at t
-  refine Pack.of_epi (hs.tight_congr (Pack.Same.refl S) t) hw.proj (Ob.epi_proj ..) ?_
-  change D.post Q.tgt x = _
-  rw [hw.post_tgt, hs.eq]
+  have a := hs.tight_congr (Pack.Same.refl S) t
+  exact (Pack.sliced_post a).unique (Pack.sliced_post hw.proj)
 
 namespace Slide.Shows
 
@@ -235,70 +239,59 @@ theorem slice {R S : Pack F L} {C : ZSeq G ι → D.C.Ob} {l : ZSeq G ι → L.B
 variable (hw : P.Wit x) (w : s.Witness Φ c x r v)
 include hw w
 
-public theorem bare_pre :
-    Bare Φ c (P.pre x) (fun z => D.pre (B z) x) := by
-  obtain ⟨S, ns, ss, ne, ge⟩ := shadow_pre h.shadow_nl h.shadow_same hw
-    ((h.clear_obj.and w.clear).mono fun _ k => k.1 ▸ k.2) w.clear_cut
-  have reg (z) : D.Reg (B z) x := h.tgt z ▸ (w.recover z).reg
-  refine h.slice (k := fun z i => W.preSlice (s.slice z i).obj (v z i))
-    (k₀ := fun i => W.preSlice (s.clear i).obj (r i)) (l := fun z => (w.recover z).pre)
-    (t := s.shadow.g.tgt.subSlice x)
-    ⟨h.nl.pre hw, fun z => (reg z).bundle_pre, fun z => ?_⟩ ns ss
-    (w.clear.mono fun _ k => ⟨k.toReg.preSlice, rfl⟩)
-    (fun z => (w.reg z).mono fun _ k => ⟨k.preSlice, rfl⟩) ?_ ?_
-    (h.lo.changeCut fun z => (w.reg z).mono fun _ k => by rw [lo_pre k]; rfl)
-    (w.dancing.changeCut fun z => (w.reg z).mono fun _ k => by rw [hi_pre k])
-    (fun z => ?_) (fun z => congrArg (D.pre · x) (h.tgt z)) (fun z => ?_) ?_
-  · rw [Pack.base, hw.pre_tgt, hw.reg.eta_pre, (reg z).eta_pre, h.eta]
-  · exact h.clear_obj.mono fun i e => (congrArg (W.pre · (r i)) e).trans (congrFun ne i).symm
-  · exact w.clear.mono fun _ k => by
-      rw [lo_pre k.toReg, hi_pre k.toReg]; exact ⟨k.neutral.clear_bot, k⟩
-  · filter_upwards [h.src z, w.reg z, w.shifted z] with i e a b
-    change V.pre ((s.link z).src i) (F.g.cut (v z i)) = _
-    rw [e, ← F.ob_pre b]
-    exact congrArg F.c.ob ((W.place none).pre_shift _ a)
-  · have hl := subSlices (w.recover z).cut
-    rw [(h.align z).eq] at hl
-    refine hl.congr ?_
-    filter_upwards [w.reg z, (h.align z).src.eq] with i b e
-    rw [map_pre b, e]; rfl
-  · rw [ge]
-    refine (subSlices w.clear_cut).congr ?_
-    filter_upwards [w.clear, (h.align 1).tgt.eq] with i b e
-    rw [map_pre b.toReg, e]; rfl
-
-public theorem bare_post :
+public theorem bare_sat :
+    Bare Φ c (P.pre x) (fun z => D.pre (B z) x) ∧
     Bare Φ c (P.post x) (fun z => D.post (B z) x) := by
-  obtain ⟨S, ns, ss, ne, ge⟩ := shadow_post h.shadow_nl h.shadow_same hw
-    ((h.clear_obj.and w.clear).mono fun _ k => k.1 ▸ k.2) w.clear_cut
+  have he : ∀ᶠ i in U, W.Clear (s.shadow.n i) (r i) :=
+    (h.clear_obj.and w.clear).mono fun _ k => k.1 ▸ k.2
+  have recov := clear_rec h.shadow_nl (h.shadow_same.symm.wit hw) he w.clear_cut
   have reg (z) : D.Reg (B z) x := h.tgt z ▸ (w.recover z).reg
-  refine h.slice (k := fun z i => W.postSlice (s.slice z i).obj (v z i))
-    (k₀ := fun i => W.postSlice (s.clear i).obj (r i)) (l := fun z => (w.recover z).post)
-    (t := s.shadow.g.tgt.quotSlice x)
-    ⟨h.nl.post hw, fun z => (reg z).bundle_post, fun z => ?_⟩ ns ss
-    (w.clear.mono fun _ k => ⟨k.toReg.postSlice, rfl⟩)
-    (fun z => (w.reg z).mono fun _ k => ⟨k.postSlice, rfl⟩) ?_ ?_
-    (w.dancing.changeCut fun z => (w.reg z).mono fun _ k => by rw [lo_post k])
-    (h.hi.changeCut fun z => ((h.sat z).and (w.reg z)).mono fun _ k => by
-      rw [hi_post k.2]; exact k.1.eta.pull_full.symm)
-    (fun z => ?_) (fun z => congrArg (D.post · x) (h.tgt z)) (fun z => ?_) ?_
-  · rw [Pack.base, hw.post_tgt, hw.reg.eta_post, (reg z).eta_post, h.eta]
-  · exact h.clear_obj.mono fun i e => (congrArg (W.post · (r i)) e).trans (congrFun ne i).symm
-  · exact w.clear.mono fun _ k => by
-      rw [lo_post k.toReg, hi_post k.toReg]; exact ⟨k, k.neutral.clear_full⟩
-  · filter_upwards [h.src z, w.reg z, w.shifted z] with i e a b
-    change V.post ((s.link z).src i) (F.g.cut (v z i)) = _
-    rw [e, ← F.ob_post b]
-    exact congrArg F.c.ob ((W.place none).post_shift _ a)
-  · have hl := quotSlices (w.recover z).cut
-    rw [(h.align z).eq] at hl
-    refine hl.congr ?_
-    filter_upwards [w.reg z, (h.align z).src.eq] with i b e
-    rw [map_post b, e]; rfl
-  · rw [ge]
-    refine (quotSlices w.clear_cut).congr ?_
-    filter_upwards [w.clear, (h.align 1).tgt.eq] with i b e
-    rw [map_post b.toReg, e]; rfl
+  have cuts (z) := cutSlices (F := F) (a := s.slice z) (r := v z)
+    (h.align z).src (w.reg z) (w.recover z).cut (h.align z).eq
+  have cuts₀ := cutSlices (F := F) (a := s.clear) (r := r)
+    (h.align 1).tgt (w.clear.mono fun _ k => k.toReg) w.clear_cut rfl
+  constructor
+  · obtain ⟨S, ns, ss, ne, ge⟩ := shadow_pre h.shadow_nl h.shadow_same hw he recov
+    refine h.slice (k := fun z i => W.preSlice (s.slice z i).obj (v z i))
+      (k₀ := fun i => W.preSlice (s.clear i).obj (r i)) (l := fun z => (w.recover z).pre)
+      (t := s.shadow.g.tgt.subSlice x)
+      ⟨h.nl.pre hw, fun z => (reg z).bundle_pre, fun z => ?_⟩ ns ss
+      (w.clear.mono fun _ k => ⟨k.toReg.preSlice, rfl⟩)
+      (fun z => (w.reg z).mono fun _ k => ⟨k.preSlice, rfl⟩) ?_ ?_
+      (h.lo.changeCut fun z => (w.reg z).mono fun _ k => by rw [lo_pre k]; rfl)
+      (w.dancing.changeCut fun z => (w.reg z).mono fun _ k => by rw [hi_pre k])
+      (fun z => ?_) (fun z => congrArg (D.pre · x) (h.tgt z)) (fun z => (cuts z).1) ?_
+    · rw [Pack.base, hw.pre_tgt, hw.reg.eta_pre, (reg z).eta_pre, h.eta]
+    · exact h.clear_obj.mono fun i e => (congrArg (W.pre · (r i)) e).trans (congrFun ne i).symm
+    · exact w.clear.mono fun _ k => by
+        rw [lo_pre k.toReg, hi_pre k.toReg]; exact ⟨k.neutral.clear_bot, k⟩
+    · filter_upwards [h.src z, w.reg z, w.shifted z] with i e a b
+      change V.pre ((s.link z).src i) (F.g.cut (v z i)) = _
+      rw [e, ← F.ob_pre b]
+      exact congrArg F.c.ob ((W.place none).pre_shift _ a)
+    · rw [ge]
+      exact cuts₀.1
+  · obtain ⟨S, ns, ss, ne, ge⟩ := shadow_post h.shadow_nl h.shadow_same hw he recov
+    refine h.slice (k := fun z i => W.postSlice (s.slice z i).obj (v z i))
+      (k₀ := fun i => W.postSlice (s.clear i).obj (r i)) (l := fun z => (w.recover z).post)
+      (t := s.shadow.g.tgt.quotSlice x)
+      ⟨h.nl.post hw, fun z => (reg z).bundle_post, fun z => ?_⟩ ns ss
+      (w.clear.mono fun _ k => ⟨k.toReg.postSlice, rfl⟩)
+      (fun z => (w.reg z).mono fun _ k => ⟨k.postSlice, rfl⟩) ?_ ?_
+      (w.dancing.changeCut fun z => (w.reg z).mono fun _ k => by rw [lo_post k])
+      (h.hi.changeCut fun z => ((h.sat z).and (w.reg z)).mono fun _ k => by
+        rw [hi_post k.2]; exact k.1.eta.pull_full.symm)
+      (fun z => ?_) (fun z => congrArg (D.post · x) (h.tgt z)) (fun z => (cuts z).2) ?_
+    · rw [Pack.base, hw.post_tgt, hw.reg.eta_post, (reg z).eta_post, h.eta]
+    · exact h.clear_obj.mono fun i e => (congrArg (W.post · (r i)) e).trans (congrFun ne i).symm
+    · exact w.clear.mono fun _ k => by
+        rw [lo_post k.toReg, hi_post k.toReg]; exact ⟨k, k.neutral.clear_full⟩
+    · filter_upwards [h.src z, w.reg z, w.shifted z] with i e a b
+      change V.post ((s.link z).src i) (F.g.cut (v z i)) = _
+      rw [e, ← F.ob_post b]
+      exact congrArg F.c.ob ((W.place none).post_shift _ a)
+    · rw [ge]
+      exact cuts₀.2
 
 end Slide.Shows
 end

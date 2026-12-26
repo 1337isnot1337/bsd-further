@@ -37,7 +37,7 @@ theorem bare_seed {t : Seed F L G} {c P B} (k : t.Shows Φ c P B) : Bare Φ c P 
 
 public theorem slideOps [F.Here] [Shifted L] : SlideOps F L Φ where
   plus := Slide.Shows.addDiag
-  sat h hw w := ⟨h.bare_pre hw w, h.bare_post hw w⟩
+  sat := Slide.Shows.bare_sat
   of_isom h n f e := h.isoDiag n f e
   move h k := h.moveDiag k
   bare := bare_seed
