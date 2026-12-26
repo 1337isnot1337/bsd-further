@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Saturation
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open OAI.NumberTheory.HeckeWeil.AR PhaseRF Sheet
@@ -22,7 +23,7 @@ private theorem num
   linarith [(div_le_iff₀ p).mp ha, (div_le_iff₀ p).mp hb]
 
 private theorem crossing
-    [EvalTheory] [SlotTheory] [KernelTheory] [PrSlotTheory]
+    [EvalTheory] [KernelTheory] [PrSlotTheory]
     {W : Coh} [W.Here]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
     {p} (hp : p ∈ S)
@@ -65,7 +66,7 @@ private theorem crossing
   rw [Coh.qdeg, ← EReal.coe_le_coe_iff, ← F.charge_of_reg ym, h.charge_shift bound, EReal.coe_add]
   exact add_le_add hb le_rfl
 
-public theorem cheapProof [EvalTheory] [SlotTheory] [KernelTheory] [PrSlotTheory]
+public theorem cheapProof [EvalTheory] [KernelTheory] [PrSlotTheory]
     : CheapService where
   cheap {_} _ {S _ _ R} h {_} hu {_} hw := by
     obtain ⟨p, hp⟩ := S.exists_mem

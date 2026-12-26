@@ -24,7 +24,6 @@ open Sheet
 variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : Type}
   (k : Case W Ps E ι)
 
-variable [SlotTheory]
   [Coh.HJetAPI]
 
 private theorem switched (l : ℕ) :

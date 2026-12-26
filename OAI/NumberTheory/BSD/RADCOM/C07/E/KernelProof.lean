@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Local kernels; service for the kernel calculus
@@ -21,7 +22,7 @@ open Sheet Coh.Place
 
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
-private theorem Valid.basis [SlotTheory] (h : F.Valid) : F.Basis where
+private theorem Valid.basis (h : F.Valid) : F.Basis where
   toValid := h
   toMaxEval := h.rf.maxEval
   iso_rad B _ hq _ _ hu := (h.rf.sharp B hq hu).generic
@@ -62,7 +63,7 @@ private theorem loc : F.LocalLaw p d where
 
 end Basis
 
-public theorem kernelTheory [SlotTheory] : KernelTheory where
+public theorem kernelTheory : KernelTheory where
   law h := {
     toSlotLaw := h.basis.slotLaw
     toTapeLaw := h.basis.tapeLaw

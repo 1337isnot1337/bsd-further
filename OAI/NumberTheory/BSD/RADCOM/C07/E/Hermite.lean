@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Beam
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Triple
 
 /-!
 # Two-band Hermite bound with masks
@@ -197,7 +198,7 @@ lemma slice_eq_step (I : Band) {U : Set (Z G)} (hU : MeasurableSet U) (hI : U �
 
 namespace Seeded
 
-variable [KernelTheory] [W.TorComplete] [SlotTheory]
+variable [KernelTheory] [W.TorComplete]
 variable {F p} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
 
 local notation "α" => R.α (Sigma.mk p ω)
@@ -240,7 +241,7 @@ lemma hermite (I : Band) {U : Set (Z G)} (hU : MeasurableSet U)
   rw [back_zero] at H
   apply H
   rw [inf_comm, inf_comm _ (F.fam.crossKer _ _ _ _ (J.box r) _)]
-  refine SlotTheory.pairOverlap h.rf p.property w ji.symm ht ha ?_ g.cross f.cross hr nn ?_
+  refine C04.Overlap.pairOverlap h.rf p.property w ji.symm ht ha ?_ g.cross f.cross hr nn ?_
   · apply le_trans _ (mul_le_mul_of_nonneg_right hD hp)
     simp only [J, L, Band.nuHi_translate, Real.exp_neg, exp_logPrime, pWeight]
     exact le_of_eq (by ring)

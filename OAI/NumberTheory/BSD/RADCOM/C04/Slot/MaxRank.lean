@@ -3,12 +3,13 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Engine
-public import OAI.NumberTheory.BSD.RADCOM.ST.LogDensity
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Pay
 import OAI.NumberTheory.BSD.RADCOM.C04.First.EngineProof
+import OAI.NumberTheory.BSD.RADCOM.ST.PNT
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Table.MaxRank
+namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Table
+namespace MaxRank
 
 open Arr Coh OAI.NumberTheory.HeckeWeil.AR Filter C04.Engine
 
@@ -185,7 +186,7 @@ private theorem joint_mono {B : ι → Box}
     min_eq_left (max_le hw (Finset.sum_nonneg fun _ _ ↦ Box.mass_nonneg _)),
     (W.η.arr_on (F.joint_on ..)).src, ← Coh.r, h.rank_T]
 
-public theorem maxEval : F.MaxEval where
+private theorem maxEval : F.MaxEval where
   joint_mono := joint_mono h pnt
   eval_epi {B w} hw := h.valid.epi_arr_eval W.η
     (joint_epi h pnt (B := fun _ : Unit ↦ B) (by simp [Pairwise]) (by simpa)) ()
@@ -195,4 +196,11 @@ public theorem maxEval : F.MaxEval where
     rw [Arr.Mono, ← le_bot_iff, ← m.ker, h.valid.ker_arr_joint_iff]
     exact ⟨(h.reg_evalKer B w).le, fun _ ↦ le_rfl⟩
 
-end OAI.NumberTheory.BSD.RADCOM.Sheet.Table.MaxRank
+end MaxRank
+
+/-- Joint evaluation at full rank for weak restriction families. -/
+public theorem WeakRF.maxEval {W : Coh} [W.Here] {P : GoodSet} {F : W.C.RF}
+    (h : F.WeakRF P) : F.MaxEval :=
+  MaxRank.maxEval h logDensity_pWeight
+
+end OAI.NumberTheory.BSD.RADCOM.Sheet.Table

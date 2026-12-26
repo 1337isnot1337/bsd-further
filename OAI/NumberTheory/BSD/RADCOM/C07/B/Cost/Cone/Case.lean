@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.A.NetBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Configuration and comparison test for cone cost
@@ -191,11 +192,11 @@ theorem X_fee
     exact k.retro.pre k.full.K_nonneg k.p.enlarged k.B u.property
   · exact fun u => k.test_fee ((sub_le_self _ (mul_nonneg k.L_nn u.property.1)).trans ht)
 
-theorem d_nonneg [SlotTheory] : 0 ≤ W.d k.V' :=
+theorem d_nonneg : 0 ≤ W.d k.V' :=
   let h := k.retro.rf k.p.enlarged
   h.d_S_nonneg (h.maxEval.eval_epi le_rfl)
 
-theorem X_qdeg_nonneg [SlotTheory] (x) (hx : W.Reg (k.V' * k.H) x)
+theorem X_qdeg_nonneg (x) (hx : W.Reg (k.V' * k.H) x)
     : 0 ≤ W.qdeg (k.V' * k.H) x :=
   let h := (k.retro.rf k.p.enlarged).right k.neutralH
   h.qdeg_S_nonneg (h.maxEval.eval_epi (B := k.B) le_rfl) hx

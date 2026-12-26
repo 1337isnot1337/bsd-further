@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C04.FA.Harvest.Deck
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
@@ -167,7 +167,7 @@ lemma valid : (S.system s).Valid s o.T.C where
 end Orchard.Stock
 
 /-- The second-side ingredients for one curve give wall data with their properties. -/
-public theorem Orchard.exists_hamper [SlotTheory]
+public theorem Orchard.exists_hamper
     [V.FormComplete] [V.TorComplete] [V.RRegular P] (o : Orchard V P E) :
     ∃ H : Recovery.Hamper V P E, H.Family o.T.C := by
   obtain ⟨S⟩ := o.exists_stock

@@ -322,7 +322,7 @@ lemma bound : ∃ K : ℝ, 0 ≤ K ∧ ∀ B : Box,
       gcongr
       exact B.ell_mul_allowance_le
 
-variable [KernelTheory] [SlotTheory]
+variable [KernelTheory]
 
 lemma caps (hsup : Supply F) (q : G) {s t : ℝ} (hs : 0 ≤ s) (ht : s < t)
     (hu : IsOpen U) (sub : cap q s ⊆ U) :
@@ -404,7 +404,7 @@ lemma separates [PrSlotTheory] (hsup : Supply F) : F.Separates := by
 
 end Helps
 
-public theorem separation [KernelTheory] [SlotTheory] [PrSlotTheory] : SeparatorThm where
+public theorem separation [KernelTheory] [PrSlotTheory] : SeparatorThm where
   separates h := Helps.separates h
 
 end OAI.NumberTheory.BSD.RADCOM.Trials

@@ -9,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Interval
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.KD
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Plus
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C04.Completion.Service
 
 /-!
@@ -112,7 +112,7 @@ variable (h : TestRF U P X R c)
 variable {T : V.C.Radial} (a : L.Cover (fun i => (X i).tape) T)
 variable (lines : ∀ p : Nat.Primes, L.Lines (fun i => (W i).place p) (V.place p))
 
-variable [V.KD P] [SlotTheory]
+variable [V.KD P]
 include h a lines
 
 theorem no_escape

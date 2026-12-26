@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Density
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # An individual packet estimate
@@ -70,8 +71,6 @@ public lemma Core.vacuous (h : q.Core s c) (a : (rat s).Valid A) (pd : ¬ A.PosD
     le_bot_iff.mp ((h.le a hv ..).trans (by rw [Ob.rk_eq_zero.mp r]))]
   exact (q.bundle_S ..).reg_bot
 
-variable [SlotTheory]
-
 lemma qdeg_nonneg (q : PacketRF W P E) {B : Box} {U} (r : W.Reg (q.S A B B.mass) U) :
     0 ≤ W.qdeg (q.S A B B.mass) U :=
   (q.rf_laws A).qdeg_S_nonneg ((q.rf_laws A).maxEval.eval_epi le_rfl) r
@@ -82,7 +81,6 @@ public lemma Basic.price_nonneg' (h : q.Basic s c) {r : PRTest E} (hr : r.Valid 
   | grid r => exact q.qdeg_nonneg (h.grid_reg hr)
   | db r => exact q.dbPrice_nonneg r
 
-omit [SlotTheory] in
 public lemma Core.price_zero' (h : q.Core s 0) {r : PRTest E} (hr : r.Valid s) :
     q.price s r = 0 := by
   cases r with
@@ -116,7 +114,7 @@ lemma Core.compare (h : q.Core s c) (a : (rat s).Valid A) (hv : PacketRow s v)
   exact ⟨i.reg_comap reg, (le_add_of_nonneg_right (q.qdeg_nonneg (reg.sup rim))).trans
     (i.qdeg_comap reg)⟩
 
-omit [SlotTheory] [Shortening] in
+omit [Shortening] in
 /-- Enlarge span so that depth `b` becomes grid depth at level `n`. -/
 lemma Core.enlarge (h : q.Core s c) (a : (rat s).Valid A)
     (pd : A.PosDefOn s) (hv : PacketRow s v) (B : Box)

@@ -105,7 +105,7 @@ lemma exact_red (i) (p : W.Place) (d) :
   p.shortExact_redArr d (t.exact i)
     (by rw [(t.second.on i).tgt]; exact t.right.bundle i)
 
-lemma weak [SlotTheory] (f : F.WeakRF P) :
+lemma weak (f : F.WeakRF P) :
     L.WeakRF P ∧ R.WeakRF P := by
   have l := f.stage.pre t.left t.first t.inj
   have r := f.stage.post t.right t.second fun i => (t.exact i).epi
