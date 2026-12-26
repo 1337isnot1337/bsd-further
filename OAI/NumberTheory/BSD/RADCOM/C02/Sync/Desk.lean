@@ -83,7 +83,6 @@ instance : Blocks (desk u W) where
   stack_inf I {A} := Blocks.stack_inf (W := web u W) I (A := reg u A)
   dist_stack I {A} := Blocks.dist_stack (W := web u W) I (A := reg u A)
   stack_const I {A} := Blocks.stack_const (W := web u W) I (A := reg u A)
-  mix_id I {A} := Blocks.mix_id (W := web u W) I (A := reg u A)
   mix_trans I {A} := Blocks.mix_trans (W := web u W) I (A := reg u A)
   mix_inf I {A} := Blocks.mix_inf (W := web u W) I (A := reg u A)
   dist_mix I {A} := Blocks.dist_mix (W := web u W) I (A := reg u A)
@@ -91,7 +90,6 @@ instance : Blocks (desk u W) where
   mix_only I {A} := Blocks.mix_only (W := web u W) I (A := reg u A)
   stack_ten I {A B} := Blocks.stack_ten (W := web u W) I (A := reg u A) (B := reg u B)
   mix_ten I {A B} := Blocks.mix_ten (W := web u W) I (A := reg u A) (B := reg u B)
-  shear_elim {A} := Blocks.shear_elim (W := web u W) (A := reg u A)
   ctrl_stack I {A B} g x := by
     change (web u W).act (flat u _) _ = _
     rw [flat_ctrl]

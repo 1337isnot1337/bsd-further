@@ -133,7 +133,6 @@ instance [AllTight W] : Blocks p.web where
   perm_stack I J := perm_stack I J
   fuse_stack I J := fuse_stack I J
 
-  mix_id I {X} x := display_inj (lmix_id (A := face X) I (display x))
   mix_trans I {X} g h x := display_inj (lmix_trans (A := face X) I g h (display x))
   mix_inf I {X} g x y := display_inj (lmix_inf (A := face X) I g (display x) (display y))
   dist_mix I {X} g x y := dist_lmix (A := face X) I g (display x) (display y)

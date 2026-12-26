@@ -244,8 +244,6 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
     ((F.assoc _ _ _)⁻¹ᵍ ≫ᵍ F.fuse I J ⊠ᵍ F.id A) ▷ᵍ stack I (fun i => stack J (x i)) =
       stack (I.prod J) (fun ij => x ij.1 ij.2)
 
-  mix_id (I : Slots) {A : F} (x : W (F.copy I ▣ A)) :
-    mix I (.refl ..) x = x
   mix_trans (I : Slots) {A : F} (g h : I.GLQ) (x : W (F.copy I ▣ A)) :
     mix I (g.trans h) x = mix I h (mix I g x)
   mix_inf (I : Slots) {A : F} (g : I.GLQ) (x y : W (F.copy I ▣ A)) :
@@ -268,11 +266,23 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
       (x u : W A) (h : u ≤ x) :
     mix I g (stack I (I.only i x u)) = stack I (I.only j x u)
 
-  shear_elim {A : F} (x y u v : W A) (h₁ : u ≤ x) (h₂ : u ≤ y)
-      (h₃ : x ≤ v) (h₄ : y ≤ v) :
+namespace Blocks
+
+variable {W : Web F} [Lat W] [Blocks W]
+
+/-- Mixing by the identity is an idempotent isometry, hence the identity. -/
+theorem mix_id (I : Slots) {A : F} (x : W (F.copy I ▣ A)) :
+    mix I (.refl ..) x = x := by
+  apply (Isometry.of_dist_eq (dist_mix I (A := A) (W := W) (.refl ..))).injective
+  exact (mix_trans I (.refl ..) (.refl ..) x).symm
+
+theorem shear_elim {A : F} (x y u v : W A) (h₁ : u ≤ x) (h₂ : u ≤ y)
+    (h₃ : x ≤ v) (h₄ : y ≤ v) :
     shear x y ⊓ (v ⊕ᵍ u) = ((x ⊓ y) ⊕ᵍ u) ∧
     shear x y ⊔ (v ⊕ᵍ u) = (v ⊕ᵍ (x ⊔ y)) :=
-    deriveShear (stack .two) (mix .two) (stack_inf .two) (stack_sup .two) (mix_id .two)
-      (mix_trans .two) (mix_inf .two) (mix_only .two) x y u v h₁ h₂ h₃ h₄
+  deriveShear (stack .two) (mix .two) (stack_inf .two) (stack_sup .two) (mix_id .two)
+    (mix_trans .two) (mix_inf .two) (mix_only .two) x y u v h₁ h₂ h₃ h₄
+
+end Blocks
 
 end OAI.NumberTheory.HeckeWeil.G
