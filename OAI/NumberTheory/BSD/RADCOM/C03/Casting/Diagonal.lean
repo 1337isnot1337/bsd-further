@@ -54,17 +54,22 @@ lemma mixer_cross [DecidableEq J] {l r : I → J} (h : Fork l r) :
   -- No output of one unit can feed the input of another.
   let N : Matrix J J ℚ := ∑ i : I, Matrix.single (r i) (l i) 1
   have sq : N * N = 0 := by
-    simp only [N, Finset.sum_mul, Finset.mul_sum]
-    exact Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ =>
-      Matrix.single_mul_single_of_ne _ _ _ _ (h.ne i j) _
+    unfold N
+    rw [Finset.sum_mul]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_eq_zero fun j _ => Matrix.single_mul_single_of_ne _ _ _ _ (h.ne i j) _
   obtain ⟨g, hg⟩ := mixer_shear A N sq
   refine ⟨g, hg.trans (congrArg (1 + ·) ?_)⟩
   ext j k : 1
   rw [rat_apply, Matrix.mul_apply]
   simp only [N, Matrix.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.single_apply, fwd_apply, back_apply, eq_comm (r i) j, eq_comm (l i) k]
-  by_cases hj : j = r i <;> by_cases hk : k = l i <;> simp [hj, hk]
+  rw [Matrix.single_apply, fwd_apply, back_apply]
+  by_cases hj : j = r i
+  · subst j
+    simp [eq_comm]
+  · simp [hj, Ne.symm hj]
 
 variable {A} [Copies F] {W : Web F} [Lat W] [Blocks W] {d : Band}
 
