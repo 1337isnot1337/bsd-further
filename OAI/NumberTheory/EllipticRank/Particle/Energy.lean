@@ -1,6 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Particle.Panel
+public import OAI.NumberTheory.EllipticRank.Particle.Bill
+
+/-!
+# A first-order test for conditional probabilities
+
+Replacing a tape can change the measure used to average squared errors.
+The tangent identity below works under that new measure. Matching a single
+row test per task leaves only the quadratic remainder.
+-/
 
 @[expose] public section
 noncomputable section
@@ -16,91 +24,45 @@ variable (g : Game)
 
 theorem Rpos : 0 < (g.R : ℝ) := by exact_mod_cast (show 0 < g.R by have := g.ok.two; omega)
 
-variable (y : g.Panel)
+def loss (x : g.Lots) t i := (x i).eval fun c => (g.Q x i c - g.q t i c) ^ 2
 
-theorem err_bound (t v i b c) : (g.err y t v i b c) ^ 2 ≤ 1 := by
-  rw [← sq_abs, ← one_pow 2]
-  apply pow_le_pow_left₀ (abs_nonneg _)
-  unfold err
-  exact abs_sub_le_iff.mpr ⟨
-    (sub_le_self _ (g.Q_nonneg ..)).trans (g.Q_le ..),
-    (sub_le_self _ (g.Q_nonneg ..)).trans (g.Q_le ..)
-  ⟩
+def tangent (x : g.Lots) (t i) (a : g.Row) :=
+  let err := g.Q x i (a i) - g.q t i (a i)
+  (2 * (g.hit i a - g.q t i (a i)) - err) * err
 
-def offset (t v i c) := (fair g.S).eval (fun b => g.err y t v i b c)
+/-- Conditional on `a i = c`, the tangent averages to `(2v - u) * u`,
+where `u` and `v` are the old and new errors at `c`. Use `v² = (2v - u)u + (v - u)²`. -/
+private theorem loss_eq (x z : g.Lots) t i :
+    g.loss z t i = (joint z).eval (g.tangent x t i) +
+      (z i).eval (fun c => (g.Q z i c - g.Q x i c) ^ 2) := by
+  rw [resample z z i (fun _ _ => rfl), ← FMeasure.eval_add]
+  refine (z i).congr fun c _ => ?_
+  simp only [tangent, Function.update_self, eval_mul_right, FMeasure.eval_sub,
+    FMeasure.eval_mul, FProb.eval_const, Q]
+  ring
 
-theorem variance (h : g.Diagonal y) {t} (ht : t < g.R) (v i)
-    : (y v t i).eval (fun c => g.offset y t v i c ^ 2) ≤ 1 / (g.R : ℝ) ^ 2 := by
-  have eq c
-      : g.offset y t v i c ^ 2
-        = (fair g.S).eval
-          (fun b => (fair g.S).eval (fun d => g.err y t v i b c * g.err y t v i d c)) := by
-    simp only [FMeasure.eval_mul, eval_mul_right, offset, pow_two]
-  simp_rw [eq]
-  rw [FMeasure.eval_comm]
-  refine eval_le _ (fun b => ?_)
-  rw [FMeasure.eval_comm, eval_fair]
-  change (∑ d, g.cross y t v i b d) / _ ≤ _
-  rw [card_S, Nat.cast_pow, sum_eq_single b]
-  · exact div_le_div_of_nonneg_right
-      (eval_le _ (fun c => by simpa only [pow_two] using g.err_bound y t v i b c)) (sq_nonneg _)
-  · exact fun _ _ hd => h t ht v i _ _ hd.symm
-  · simp
+theorem loss_step (x z : g.Lots) t i {δ : ℝ}
+    (keep : (joint z).eval (g.tangent x t i) = (joint x).eval (g.tangent x t i))
+    (small : ∀ c, |g.Q z i c - g.Q x i c| ≤ δ) :
+    g.loss z t i ≤ g.loss x t i + δ ^ 2 := by
+  rw [g.loss_eq x z, keep, g.loss_eq x x]
+  simp
+  refine eval_le _ fun c => ?_
+  rw [← sq_abs]
+  exact pow_le_pow_left₀ (abs_nonneg _) (small c) _
 
-variable {w : g.Cost}
-
-theorem error (h : g.Diagonal y) {t} (ht : t < g.R) (v i) (hw : g.Box w)
-    : (y v t i).eval (fun c => g.offset y t v i c * w i c) ≤ g.M / g.R := by
+/-- Cauchy–Schwarz converts the squared error bound into a charge of `M / R` per task. -/
+theorem incur_le (x : g.Lots) (t) {w : g.Cost} (hw : g.Box w)
+    (h : ∀ i, g.loss x t i ≤ 1 / (g.R : ℝ) ^ 2) :
+    (joint x).eval (g.incur w) ≤
+      (∑ i, (x i).eval (fun c => g.q t i c * w i c)) + g.n * (g.M / g.R) := by
+  rw [incur_joint, n, ← nsmul_eq_mul, ← card_univ, ← sum_const, ← sum_add_distrib]
+  refine sum_le_sum fun i _ => ?_
+  rw [← sub_le_iff_le_add', ← FMeasure.eval_sub]
+  simp only [← sub_mul]
   apply le_of_sq_le_sq _ (div_nonneg g.Mpos.le g.Rpos.le)
-  refine ((y v t i).cs _ _).trans ?_
+  refine ((x i).cs _ _).trans ?_
   rw [div_pow, div_eq_inv_mul, ← one_div]
-  exact mul_le_mul (g.variance y h ht v i)
+  exact mul_le_mul (h i)
     (eval_le _ (fun c => pow_le_pow_left₀ (zero_le_one.trans (hw i c).1) (hw i c).2 _))
-    ((y v t i).nonneg (fun _ => sq_nonneg _)) (by positivity)
-
-def pool (t : ℕ) : g.Plan := (fair g.S).bind (fun b => (fair g.V).bind (g.exhibit y t b))
-
-theorem eval_pool t f
-    : (g.pool y t).eval f
-      = (fair g.S).eval (fun b => (fair g.V).eval (fun u => (g.exhibit y t b u).eval f)) :=
-  rfl
-
-private def cell (w : g.Cost) t i v b :=
-  (y v t i).eval fun c => g.Q (g.sight y t b (g.through v i b)) i c * w i c
-
-private theorem incur_pool t (w : g.Cost)
-    : (g.pool y t).eval (g.incur w)
-      = (fair g.V).eval (fun v => ∑ i, (fair g.S).eval (g.cell y w t i v)) := by
-  rw [eval_pool]
-  simp only [exhibit, incur_joint, FMeasure.eval_sum]
-  refine sum_congr rfl fun i _ => ?_
-  conv => rhs; rw [FMeasure.eval_comm]
-  refine (fair g.S).congr fun b _ => ?_
-  rw [fair_perm _ (g.visit b i).symm]
-  refine (fair g.V).congr fun v _ => ?_
-  have : g.sight y t b ((g.visit b i).symm v) i = y v t i := by
-    unfold sight line; rw [Equiv.apply_symm_apply]
-  rw [this]
-  rfl
-
-private theorem cell_le (h : g.Diagonal y) {t} (ht : t < g.R) (i v) (hw : g.Box w)
-    : (fair g.S).eval (g.cell y w t i v)
-      ≤ (y v t i).eval (fun c => g.q t i c * w i c) + g.M / g.R := by
-  have := g.error y h ht v i hw
-  simp only [offset, err, FMeasure.eval_sub, FProb.eval_const, sub_mul] at this
-  unfold cell
-  rw [FMeasure.eval_comm]
-  simp only [eval_mul_right]
-  exact (sub_le_iff_le_add'.mp this)
-
-theorem exposure (h : g.Diagonal y) (hw : g.Box w) {B} (hb : ∀ v, g.bill (y v) w ≤ g.R * B)
-    : ∑ t ∈ range g.R, (g.pool y t).eval (g.incur w) ≤ g.R * B + g.n * g.M := by
-  simp_rw [incur_pool]
-  rw [← (fair g.V).eval_sum _ (fun v t => ∑ i, (fair g.S).eval (g.cell y w t i v))]
-  refine eval_le _ (fun v => ?_)
-  refine
-    (sum_le_sum (fun t ht => sum_le_sum (fun i _ => g.cell_le y h (mem_range.mp ht) i v hw))).trans
-      ?_
-  simp only [sum_add_distrib, sum_const, card_range, card_univ, nsmul_eq_mul]
-  apply add_le_add (hb v)
-  rw [mul_left_comm, mul_div_cancel₀ _ g.Rpos.ne']
+    ((x i).nonneg fun _ => sq_nonneg _) (by positivity)
