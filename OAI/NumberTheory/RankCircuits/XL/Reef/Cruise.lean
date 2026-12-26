@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Voyage
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Gale
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Globe
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Spool
 
 @[expose] public section
 noncomputable section
@@ -22,7 +22,7 @@ structure Cruise (E : WeierstrassCurve ℚ) where
   smooth : ∀ᶠ u in 𝓝 1, ∀ g, go (g * u) = go g
   fresh : (go 1).x ∉ Set.range constX
 
-lemma cruise [Globe] (P : Harbor E Xcyc) (hx : Transcendental ℚ P.x) :
+lemma cruise (P : Harbor E Xcyc) (hx : Transcendental ℚ P.x) :
     Nonempty (Cruise E) := by
   let Q := Pt.act Xcyc.subtype P
   obtain ⟨m,hm,hm'⟩ := Xcyc_smooth P.x.prop
@@ -57,7 +57,7 @@ lemma cruise [Globe] (P : Harbor E Xcyc) (hx : Transcendental ℚ P.x) :
 namespace Cruise
 
 variable
-  {p : Nat.Primes} [Globe] [E.IsElliptic] [Geometry]
+  {p : Nat.Primes} [E.IsElliptic] [Geometry]
   (c : Cruise E)
   {W : GRep p} (r : Realization E W)
 
@@ -111,6 +111,7 @@ def braid : Tack.Braid W (Sect (V p)) where
     have :=
       strand_nonzero r c.fresh h (by omega) (by
         rintro k _ hh ⟨z, rfl⟩
-        exact ⟨z, ReturnLaw.descent p hn hh, rfl⟩)
+        have : NeZero n := ⟨by omega⟩
+        exact ⟨z, FieldChart.descent p hh, rfl⟩)
     obtain ⟨k, v, hv⟩ := this
     exact ⟨k, v, fun he => hv (DFunLike.congr_fun he 1)⟩

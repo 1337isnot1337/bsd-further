@@ -221,8 +221,6 @@ lemma zf : A.z ∈ A.F := A.C_le A.zc
 lemma mono {A B : Page q} (h : A ≤ B) : A.F ≤ B.F :=
   fun _ hx => B.mem_F.mpr (fiber_mono h.1 (Terrace.mono h.2) (A.mem_F.mp hx))
 
-variable [FiberAPI]
-
 lemma O_le : A.O ≤ A.F := A.integers.le.trans A.C_le
 
 lemma cover (q) (x : X) : ∃ A : Page q, x ∈ A.F := by

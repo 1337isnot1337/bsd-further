@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Tableau
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Cover
@@ -26,8 +27,6 @@ variable {n d : ℕ} {w : V p} {f : X}
 
 open Filter
 
-variable [FiberAPI]
-
 /-- Graph space. -/
 abbrev glacier (p q : Primes) := Glacier.ice q (asleep p q) (cart p q)
 
@@ -42,7 +41,6 @@ lemma Point.seat_le {A : Page q} (x : A.Point) : x.m ≤ x.seat.dust := by
   have h := x.seat.dust_le A
   rwa [x.lands] at h
 
-omit [FiberAPI] in
 lemma deep (q) (d) : ∀ᶠ A : Page q in atTop, d ≤ A.n :=
   (eventually_ge_atTop (first q d)).mono fun _ => mono_n
 

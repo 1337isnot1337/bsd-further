@@ -25,7 +25,7 @@ open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 lemma dewdrop_zero (N : ℕ) [NeZero N] : dewdrop (0 : Col N) = 0 := by
   simp [dewdrop]
 
-lemma gauss_ratio_dew [Weighted] {N} [NeZero N] {P Q R S : Col N} {v q}
+lemma gauss_ratio_dew {N} [NeZero N] {P Q R S : Col N} {v q}
     (hv : Reduces v q) (hP : Stout q P) (hQ : Stout q Q)
     (h : Stout q (P+Q)) (d : Pair q R S) :
     gaussV v (ratio P Q R S) = v (dewdrop (P-Q)) := by
@@ -72,7 +72,7 @@ lemma teeth (n : ℕ) (T) :
 lemma teeth_zero (n : ℕ) : tooth b q n 0 = 0 := by
   rw [teeth,map_zero,map_zero,add_zero,ratio_self]
 
-variable [Weighted] (hb : Pedestal b) (hq : ¬ q.val ∣ b)
+variable (hb : Pedestal b) (hq : ¬ q.val ∣ b)
 include hb hq
 
 lemma teeth_mem (n : ℕ) {K} (hK : HasRoots K (b * q.val ^ n)) (T) :

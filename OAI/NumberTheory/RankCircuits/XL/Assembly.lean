@@ -1,9 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Flare
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Helm
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
 public import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 public import OAI.NumberTheory.RankCircuits.XL.Cross.FanProof
 public import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
@@ -27,10 +25,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.Assembly
 scoped instance : Cross.Fan := Cross.fan
 
 -- Geometry
-scoped instance : OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted := Quasi.weighted
 scoped instance : Analytic.Generic := Analytic.FieldChart.generic_of_fleet
-scoped instance : Analytic.FiberAPI := Analytic.fiberAPI
-scoped instance : Analytic.Sparks := Analytic.sparks
 scoped instance (F : Type*) [Field F] : Silk.MicAPI F := Silk.micAPI F
 
 -- Arithmetic

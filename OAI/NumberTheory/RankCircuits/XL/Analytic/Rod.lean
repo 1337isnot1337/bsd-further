@@ -73,7 +73,7 @@ lemma one (h : Still b δ) : Rod b 1 δ 1 where
 lemma gauss_id (h : Rod b γ δ x) {v q} (hv : Reduces v q) (hq : ¬ q.val ∣ b) :
     gaussV v x = 1 := by simpa only [sgAct_one] using h.gauss_turn hv hq 1
 
-lemma rotate [Weighted] [NeZero b] (h : Rod b γ δ x) (v : SG) :
+lemma rotate [NeZero b] (h : Rod b γ δ x) (v : SG) :
     Rod b (γ * v⁻¹) (δ * v⁻¹) (sgAct v x) where
   toBright := h.toBright.rotate _
   mem hK := sgAct_fiber hK (h.mem hK) _
@@ -82,8 +82,6 @@ lemma rotate [Weighted] [NeZero b] (h : Rod b γ δ x) (v : SG) :
   gauss_turn hv hq u := by rw [← sgAct_mul,h.gauss_turn hv hq]
 
 end Rod
-
-variable [Weighted]
 
 lemma bar_haupt (hb : Pedestal b) : Bar b 1 S (haupt b) := by
   have : NeZero b := ⟨by have := hb.large; omega⟩
@@ -140,7 +138,6 @@ lemma any_bar (hb : Pedestal b) (h : ¬ Still b (γ * δ⁻¹)) :
 
 namespace Bar
 
-omit [Weighted] in
 section
 
 lemma inv (h : Bar b γ δ x) : Bar b δ γ x⁻¹ :=
@@ -197,7 +194,6 @@ lemma coordinate (h : Bar b γ δ x) (hb : Pedestal b) : Coordinate b x := by
 
 end Bar
 
-omit [Weighted] in
 lemma sg_const (u : SG) (c : ℂ) :
     sgAct u (constX c) = constX c := ratAct_const _ _
 
@@ -214,7 +210,6 @@ lemma Rod.lead (h : Rod b γ δ x) (u : SG) : Rod b u u (constX (wickLead x)) :=
 
 namespace Bar
 
-omit [Weighted] in
 lemma multiply (h : Bar b γ δ x) (h' : Rod b γ γ y) :
     Bar b γ δ (y*x) := ⟨h'.mul h.toRod, h.separates⟩
 

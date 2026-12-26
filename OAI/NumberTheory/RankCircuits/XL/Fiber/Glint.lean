@@ -67,7 +67,7 @@ lemma nat (A : Page q) (i : ℕ) : Glint A i i :=
 
 lemma one (A : Page q) : Glint A 1 1 := by simpa using nat A 1
 
-variable [FiberAPI] (h : Glint A f r)
+variable (h : Glint A f r)
 include h
 
 lemma mem (x : A.Point) : f ∈ x.R := by
@@ -146,7 +146,7 @@ lemma beta_glint (A : Page q) : Glint A (beta q) (b q) :=
 lemma glimmer_glint (A : Page q) : Glint A (glimmer q) (b q / a q) :=
   (beta_glint A).div (alpha_glint A) (a_ne q)
 
-variable [FiberAPI] (x : A.Point)
+variable (x : A.Point)
 
 lemma hub : UnitAt x.R (alpha q) ∧ UnitAt x.R (beta q) ∧
     UnitAt x.R (alpha q - beta q) :=
@@ -162,11 +162,11 @@ lemma spoke : Spoke x.R x.m (q.val + 1) (glimmer q) where
 
 end Rotor
 
-lemma Verse.alpha_fixed [FiberAPI] {P τ} {k : Kq q} (h : Verse P τ k) :
+lemma Verse.alpha_fixed {P τ} {k : Kq q} (h : Verse P τ k) :
     P • alpha q = alpha q := by
   rw [alpha,smul_constX,h.base,rise_fix q h.inert (amber_mem q)]
 
-lemma Verse.beta_fixed [FiberAPI] {P τ} {k : Kq q} (h : Verse P τ k) :
+lemma Verse.beta_fixed {P τ} {k : Kq q} (h : Verse P τ k) :
     P • beta q = beta q := by
   rw [beta,smul_pow',h.alpha_fixed]
 
@@ -212,8 +212,6 @@ private lemma twirl_glint (A : Page q) (h : τ ∈ inertia q) :
     rw [map_div₀,v_rise,div_self ((v q).pos A.uniform.2.1).ne']
   exact ⟨⟨_,div_mem (A.inert h _ A.uniform.1) A.uniform.1,e.le,rfl,rfl⟩,
     (rem_ne_zero q).mpr e⟩
-
-variable [FiberAPI]
 
 lemma twirl_action {P} {k : Kq q} (h : Verse P τ k) (A : Page q) :
     P • A.z = A.twirl τ * A.z := by

@@ -6,21 +6,14 @@ public import OAI.NumberTheory.RankCircuits.XL.Analytic.Coast
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Degree
 
 /-!
-# Globe: coupled action compatibility and level descent for roots
-
-This file records some analytic goals (`Globe`) and provides some immediate
-consequences as API.
+# Horizontal roots and leading coefficients
 
 Imports:
 
 * Coast: fixed-field criteria and smoothness on X (cyclotomic part).
 * Degree: algebraicity of X (`FieldChart.degree`).
-* Actions: compatibility-friendly actions on X and V.
-
-All three files are part of the Globe API. A user of `[Globe]` automatically
-has the simple analytic hypothesis `[Weighted]` (Weierstrass-function input)
-used in Coast etc. The targets here are the action on V working as intended
-and horizontal Kummer theory behaving well at principal levels ≥ 3.
+* Actions: compatibility-friendly actions on X and V. The action on V is shown
+  to work as intended in `Spool`.
 
 -/
 
@@ -33,47 +26,7 @@ open Nat (Primes)
 
 open Filter Topology
 
-/-- Roots descend to the level if horizontal. -/
-class ReturnLaw : Prop extends OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted where
-  descent
-    (p : Primes) {k N : ℕ} (hN : 3 ≤ N) {z : X} (hz : Horiz (full N) (p.val ^ k) (z ^ (p.val ^ k)))
-    : z ∈ full N
-
-/-- Coupled action and descent targets. -/
-class Globe : Prop extends ReturnLaw where
-  respects (p : Primes) : Respects (companionV p)
-  smooth {p : Primes} (w : V p) : ∀ᶠ a : CV in 𝓝 1, a • w = w
-
 variable {p : Primes} {N n k : ℕ} {x y z : X} {w : V p}
-
-section
-variable [Globe]
-
-lemma Rep.smul (h : Rep n w x) (a : CX) :
-    Rep n (cxCV a • w) (a • x) :=
-  Globe.respects p h a
-
-lemma Rep.rat (h : Rep n w x) (g : QG) :
-    Rep n (g • w) (Duo.rat cyclC g • x) := by
-  simpa only [cxCV_rat, rat_smul] using h.smul (Duo.rat cyclC g)
-
-lemma scalar_V (u : ℚˣ) (w : V p) : QG.scalar u • w = w := by
-  obtain ⟨N,_,k,x,hx,_⟩ := at_cover w
-  have h := hx.rat (QG.scalar u)
-  rw [scalar_X] at h
-  exact h.unique hx (pow_ne_zero k p.property.ne_zero)
-
-lemma linked (p : Primes) : Sect.Linked cyclHat (V p) :=
-  Sect.linked_of_smooth rat_smul Globe.smooth
-
-lemma sect_action (a : CV) (s : Sect (V p)) (g : GA) :
-    (a.base • s) (a.ga * g) = a • s g :=
-  Sect.act_mul_apply ℤ_[p] (linked p) ..
-
-lemma sect_smooth (s : Sect (V p)) : ∀ᶠ σ : GQ in 𝓝 1, σ • s = s :=
-  Sect.act_smooth ℤ_[p] continuous_cyclHat Globe.smooth s
-
-end
 
 lemma Horiz.lower {L : Subfield X} {m : ℕ}
     (h : Horiz L (n*m) x) : Horiz L n x where
@@ -91,26 +44,6 @@ lemma Horiz.unraise {L : Subfield X} {m : ℕ}
     obtain ⟨z,hz,e⟩ := h.unit v hv
     rw [pow_mul, ← div_pow, map_pow] at e
     exact ⟨z,hz,(pow_left_inj₀ (v.nonneg _) zero_le_one hm).mp (by rw [one_pow,e])⟩
-
-section
-variable [ReturnLaw]
-
-lemma At.rep (h : At N w) (hN : 3 ≤ N) (hk : (p.val ^ k : ℕ) • w = 0) :
-    ∃ x, Rep (p.val ^ k) w x ∧ Horiz (full N) (p.val ^ k) x := by
-  obtain ⟨m,z,hz,hz'⟩ := h
-  have hx := hz.raise (p.val ^ k)
-  have hx' := hz'.raise (p.val ^ k)
-  obtain ⟨x,e⟩ := (hk ▸ hx.lower : Rep (p.val ^ m) (0 : V p) _).of_zero
-  rw [← e] at hx hx'
-  have hm := ReturnLaw.descent p hN hx'.lower
-  rw [Nat.mul_comm] at hx hx'
-  have ne i := pow_ne_zero i p.property.ne_zero
-  have hh := hx'.unraise (ne m) hm
-  obtain ⟨v,hv⟩ := Horiz.exists_rep p hh (by omega)
-  obtain rfl := hx.unique (hv.raise _) (mul_ne_zero (ne k) (ne m))
-  exact ⟨x,hv,hh⟩
-
-end
 
 open FieldChart HahnSeries
 
@@ -132,8 +65,6 @@ lemma shine_mem {K : Subfield ℂ} (hx : x ∈ based K) : shine x ∈ K := by
   exact mem_based.mp hx _
 
 section
-
-variable [OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted]
 
 lemma shine_diag (σ) (x) : shine (diagAct σ x) = σ (shine x) := by
   by_cases hx : x = 0

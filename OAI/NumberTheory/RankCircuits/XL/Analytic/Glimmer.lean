@@ -126,8 +126,6 @@ lemma dance (h : Rooted N n x F) {g} (hg : g ∈ GammaQ N) :
     (funext (weak_fixed h.weak hg))
   exact ⟨c,hc,congrFun e⟩
 
-variable [Weighted]
-
 lemma upper (h : Rooted N n x F) {g} (hg : g ∈ GammaQ N) (hu : g.m.c = 0) (τ : ℍ) :
     F (g • τ) = F τ := by
   obtain ⟨y,my,e⟩ := h.horiz.unit far far_place
@@ -170,7 +168,7 @@ lemma Rooted.rotate (h : Rooted N n x F) (γ : SG) :
 
 open scoped OnePoint
 
-lemma Rooted.parabolic [Weighted] (h : Rooted N n x F) {g} (hg : g ∈ GammaQ N)
+lemma Rooted.parabolic (h : Rooted N n x F) {g} (hg : g ∈ GammaQ N)
     {z : Auto.P} (he : g • z = z) (τ : ℍ) :
     F (g • τ) = F τ := by
   obtain ⟨γ,rfl⟩ := exists_sgQ_infty z

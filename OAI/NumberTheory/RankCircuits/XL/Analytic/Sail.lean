@@ -89,8 +89,6 @@ lemma tx_slash (P : Col N) (γ : SG) :
   (slash_torsion (Or.inl rfl) (asRow P) γ⁻¹).trans
     (congrArg (torsion 2) (asRow_sg γ P))
 
-variable [Weighted]
-
 lemma sg_ratio (γ : SG) (hP : P ≠ 0) (hQ : Q ≠ 0) (d : Apart R S) :
     sgAct γ (ratio P Q R S) =
       ratio (spin (sg _ γ) P) (spin (sg _ γ) Q) (spin (sg _ γ) R) (spin (sg _ γ) S) := by

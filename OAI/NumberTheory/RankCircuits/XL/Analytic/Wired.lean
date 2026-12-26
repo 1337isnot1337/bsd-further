@@ -110,7 +110,7 @@ lemma inv (hf : Wired N K k f) (hn : ∀ z, f z ≠ 0) : Wired N K (-k) f⁻¹ w
 
 end Wired
 
-variable [Weighted] [NeZero N] {P Q R S : Col N}
+variable [NeZero N] {P Q R S : Col N}
 
 lemma wired_torsion (hK : HasRoots K N) {k : ℕ} (hk : k = 2 ∨ k = 3)
     {v : Row N} (hv : v ≠ 0) : Wired N K k (torsion k v) where

@@ -5,8 +5,6 @@ public import OAI.NumberTheory.RankCircuits.XL.Sys.Vapor
 public import OAI.NumberTheory.RankCircuits.XL.GK.Exposure
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
 import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Tributary
-import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
-import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
 
 @[expose] public section
 noncomputable section
@@ -19,7 +17,7 @@ open scoped Topology
 open Analytic
 
 /-- Kummer capacity and local constraints give a Sea. -/
-theorem rain [Chebot] [Sparks] : Sea := by
+theorem rain [Chebot] : Sea := by
   classical
   constructor
   intro p b
@@ -34,8 +32,6 @@ theorem rain [Chebot] [Sparks] : Sea := by
     obtain ⟨n, c⟩ := Fiber.spec p q h.symm
     exact ⟨n, c.submodule b.vapor map.shift eq vapor_torsion map.injective map.image⟩
   · intro U hU B hB hBp
-    let := Quasi.weighted
-    let := Analytic.candles
     obtain ⟨C, bound⟩ := GK.envelope p U hU B hB 0
     refine ⟨C, ?_⟩
     intro m T good

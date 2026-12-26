@@ -47,7 +47,7 @@ lemma peg2 (A : Page q) : A.peg e₂ = alpha q * A.posX - beta q * A.posY := by
 abbrev Point.volt {A : Page q} (x : A.Point) (d : ℕ) : Span X :=
   knot x.R A.posX A.posY A.z d
 
-variable [FiberAPI] {A : Page q} {x : A.Point}
+variable {A : Page q} {x : A.Point}
 
 namespace Point.Knot
 

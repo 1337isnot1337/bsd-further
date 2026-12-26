@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Watt
 
@@ -28,7 +29,7 @@ abbrev coil := MulSemiringAction.toRingEquiv CX X
 
 namespace Page.Point.Knot
 
-variable [FiberAPI] {A : Page q} {x : A.Point} (k : x.Knot)
+variable {A : Page q} {x : A.Point} (k : x.Knot)
 variable {d : ℕ} (r : A.Ripe d) {P : CX}
 
 include k r
@@ -98,7 +99,7 @@ end Page.Point.Knot
 
 namespace Page
 
-variable [FiberAPI] [MicAPI X] {A : Page q} {d : ℕ} (r : A.Ripe d)
+variable [MicAPI X] {A : Page q} {d : ℕ} (r : A.Ripe d)
 variable {n : ℕ} (c : Cool q n) {f : X}
 
 include r c

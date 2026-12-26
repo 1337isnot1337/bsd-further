@@ -137,8 +137,6 @@ lemma Lace.read (h : Lace N F) (hm : x ∈ full N) (hl : Light x)
   rw [← (h.expands.has.pow n).eq,he]
   exact hl.read hm
 
-variable [Weighted]
-
 lemma Rooted.period (h : Rooted N n x F) : Period N F :=
   period_of_rise (h.parabolic (rise_mem N) (rise_fix N))
 

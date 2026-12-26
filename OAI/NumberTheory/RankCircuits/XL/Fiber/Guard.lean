@@ -62,8 +62,6 @@ lemma guard_base (B : Terrace q) {a} (h : a ∈ A.guard) : ∀ c ∈ B.K, a.base
   let ⟨_,i,e⟩ := A.guard_rise h
   e ▸ B.inert i
 
-variable [FiberAPI]
-
 lemma quiet {x} : Quiet A.guard x ↔ x ∈ based A.K :=
   ⟨fun h => based_iff.mpr fun _ e => h ⟨rfl,e⟩,
    fun h _ g => by rw [← g.1]; exact based_iff.mp h _ g.2⟩
@@ -90,7 +88,7 @@ lemma rolls (B : Terrace q) {R : Span X} (h : ∀ x ∈ R, x ∈ based B.K) : Ro
   exact fun _ hc => hk hc
 
 lemma based_some (q) (x : X) : ∃ A : Terrace q, x ∈ based A.K := by
-  obtain ⟨_,hs,h⟩ := Passive.based_fg x
+  obtain ⟨_, hs, h⟩ := FieldChart.based_fg x
   obtain ⟨A,e⟩ := cofinal hs q
   exact ⟨A,based_mono e h⟩
 
@@ -117,9 +115,8 @@ lemma Rolls.noeth {H : Subgroup CX} {R S : Span X} (r : Rolls H S)
   exact this.sub (by silk) (by silk)
 
 namespace Terrace
-variable {A B : Terrace q} [FiberAPI]
+variable {A B : Terrace q}
 
-omit [FiberAPI] in
 lemma monoC (h : A ≤ B) : A.C ≤ B.C := by
   intro x hx
   obtain ⟨c,hc,rfl⟩ := A.mem_C.mp hx

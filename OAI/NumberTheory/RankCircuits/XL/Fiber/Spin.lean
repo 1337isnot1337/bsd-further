@@ -111,8 +111,6 @@ lemma wind_res {a b} (ha : a ∈ deck A.N) (hb : b ∈ deck A.N)
   exact (KA.res_eq_iff ..).mp
     (by rw [(Level.mem_full ..).mp (Deck.level ha), (Level.mem_full ..).mp (Deck.level hb)]) l
 
-variable [FiberAPI]
-
 lemma helm_agree {g h : Reel q} (e : Kq.res q A.n g.1 = Kq.res q A.n h.1)
     {x} (hx : x ∈ A.F) : helm g • x = helm h • x :=
   Deck.agree (helm_mem g) (helm_mem h)

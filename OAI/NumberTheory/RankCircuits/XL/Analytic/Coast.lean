@@ -26,8 +26,6 @@ open FieldChart OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 variable {x : X} {N : ℕ} [NeZero N] {a : CX} {K : Subfield ℂ}
 
 section
-variable [Weighted]
-
 lemma smul_constX (a : CX) (c : ℂ) : a • constX c = constX (a.base c) := by
   rw [companion_smul, diagAct_const]
   have := toward_ne (breath_dpos a)
@@ -42,7 +40,6 @@ lemma based_iff : x ∈ based K ↔
   simp only [companion_diag]
   exact ⟨fun hx _ hσ => diagAct_fixed hx hσ, based_of_fixed⟩
 
-omit [Weighted] in
 lemma cyclC_res_fixed (ha : a.ga ∈ (Level.full N).ga) :
     UnitHat.res N (cyclC a.base) = 1 := by
   obtain ⟨k,hk,he⟩ := ha
@@ -126,8 +123,6 @@ lemma fixed_closure {s : Set ℂ} {σ : Gal(ℂ/ℚ)} (h : ∀ c ∈ s, σ c = c
     Subfield.closure_le.mpr (fun _ hc => h _ hc)
   fun _ hc => e hc
 
-variable [Weighted]
-
 lemma Xcyc_smooth (hx : x ∈ Xcyc) :
     ∃ n, 0 < n ∧ ∀ a : CX, a.ga ∈ (Level.full n).ga → a • x = x := by
   obtain ⟨n,hn,he⟩ := full_cover x
@@ -144,7 +139,6 @@ lemma Xcyc_smooth (hx : x ∈ Xcyc) :
 /-- Change of absolute value along the coupled action. -/
 def ride (v : AbsoluteValue X ℝ) (a : CX) : AbsoluteValue X ℝ := v.comp (companion a).injective
 
-omit [Weighted] in
 lemma ride_apply (v) (a) (x) : ride v a x = v (a • x) := rfl
 
 lemma XPlace.ride {v} (hv : XPlace v) (a : CX) : XPlace (ride v a) where

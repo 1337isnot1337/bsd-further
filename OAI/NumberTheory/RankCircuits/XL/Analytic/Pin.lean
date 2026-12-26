@@ -95,8 +95,6 @@ lemma Here.alg_root {p : Polynomial ℂ} (hp : Here K p) {a : ℂ} (ha : a ∈ p
   rw [IsRoot, eval_map] at e
   exact ⟨q,hq,e⟩
 
-variable [Weighted]
-
 /-- Every nonzero element of K(j) is a multiplicative combination
 of constants and linear factors (geometric roots algebraic over K). -/
 lemma j_rat_induct (hx : x ∈ fiber 1 K) (hn : x ≠ 0)

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.FiberAPI
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
 public import OAI.NumberTheory.RankCircuits.XL.North.Surplus
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Spools
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Cuts
@@ -95,13 +95,13 @@ def glow (q) := stopDelta <| gaussV (v q)
 
 lemma glow_eq (q) : glow q = gaussV (v q) := stopDelta_eq _
 
-lemma glow_na [FiberAPI] (q) : IsNonarchimedean (glow q) :=
-  (glow_eq q).symm ▸ Passive.gauss_nonarch (v_nonarch q)
+lemma glow_na (q) : IsNonarchimedean (glow q) :=
+  (glow_eq q).symm ▸ FieldChart.gauss_nonarch (v_nonarch q)
 
-scoped instance [FiberAPI] (q) : Mist.Ultra (glow q) := ⟨glow_na q⟩
+scoped instance (q) : Mist.Ultra (glow q) := ⟨glow_na q⟩
 
-lemma glow_const [FiberAPI] (q) (c : ℂ) : glow q (constX c) = v q c :=
-  (glow_eq q).symm ▸ Passive.gauss_const (v_nonarch q) c
+lemma glow_const (q) (c : ℂ) : glow q (constX c) = v q c :=
+  (glow_eq q).symm ▸ FieldChart.gauss_const (v_nonarch q) c
 
 section Disk
 
@@ -225,8 +225,6 @@ lemma safeC : Safe A.C := by
 lemma zc : A.z ∈ A.C := A.mem_C.mpr ⟨_,A.uniform.1,rfl⟩
 
 lemma nz : A.z ≠ 0 := (map_ne_zero _).mpr A.uniform.2.1
-
-variable [FiberAPI]
 
 lemma small_z : glow q A.z < 1 := by
   rw [z,glow_const]; exact A.uniform.2.2.1

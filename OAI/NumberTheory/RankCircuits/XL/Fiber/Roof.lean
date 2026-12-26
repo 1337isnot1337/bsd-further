@@ -36,8 +36,6 @@ lemma roof_le : roof q t ⊆ sky q := fun _ h => h.1
 
 lemma Seat.roof (r : Seat q) (h : r.w t ≤ 1) : r.w ∈ roof q t := ⟨r.cut,h⟩
 
-variable [FiberAPI]
-
 lemma BaseParam.roof (h : BaseParam q t) (s : Sail q) : s.w ∈ roof q t :=
   ⟨s.cut,(h.one s).le⟩
 
@@ -50,8 +48,6 @@ lemma roof_inv_slide {w} (hw : w ∈ roof q t)
 def Shine (q) (x : X) := ∀ s : Sail q, s.w x = 1
 
 namespace Shine
-omit [FiberAPI]
-
 variable {x y : X}
 
 lemma one : Shine q 1 := fun s => map_one s.w
@@ -113,8 +109,8 @@ lemma invariant : hush (deck (plinth q)) (A.B t) ≤ adj A.O t := by
   intro x hx
   obtain ⟨b,h⟩ := mem_hush.mp hx
   obtain ⟨f,s⟩ := A.mem_B.mp b
-  obtain ⟨P,coeff,rfl⟩ := Passive.polynomial (pedestal q) p A.roots_plinth
-    ⟨Deck.quiet.mp h,A.coeff f⟩
+  obtain ⟨P, coeff, rfl⟩ := (FieldChart.edge_coord (pedestal q) p).polynomial
+    (mem_fiber.mp (p.mem_fiber (pedestal q) A.roots_plinth)).2 ⟨Deck.quiet.mp h, A.coeff f⟩
     (fun w place hw => s w (Seat.roof (q := q) ⟨w,place⟩ hw))
   refine in_adj fun i => A.integral (coeff i) ?_
   rw [← (mast q).const]
@@ -135,7 +131,7 @@ lemma seatB {r : Seat q} (h : t ∈ r.D) : A.B t ≤ r.D :=
 /-- A cut made small, first allowing arbitrary constants. -/
 private lemma nick (r : Seat q) (h : r.w t ≤ 1) :
     ∃ x ∈ full A.M, Shine q x ∧ r.w x < 1 ∧ ∀ w ∈ roof q t, w x ≤ 1 := by
-  obtain ⟨c,e⟩ := Passive.residue r.place h
+  obtain ⟨c, e⟩ := FieldChart.residue r.place h
   obtain ⟨d,vd⟩ : ∃ d, v q d = max 1 (v q c) := by
     rcases le_total 1 (v q c) with a | a
     · exact ⟨c,(max_eq_right a).symm⟩
