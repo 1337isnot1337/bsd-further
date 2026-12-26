@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Glow
 
@@ -52,16 +53,14 @@ private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
     (e.scaled q r).d₂ (e.scaled q (b ∘ r)) ≤ 1e-26 := by
   have := e.finite
   have := e.nonempty
-  let R := Slack γ (Dig (H q))
-  let t : α → R := fun a => (hb.chart (r a)).2
-  have he : (fun a => ((b ∘ r) a,t a)) = fun a => hb.chart (r a) := by
-    ext a : 1
-    exact Prod.ext (hb.chart_fst _).symm rfl
-  have hj := (uniform_equiv hb.chart).comp hr
+  let R := {x // b x = 0}
+  let C := hb.chart 0
+  let t : α → R := fun a => (C (r a)).2
+  have hj := (uniform_equiv C).comp hr
   have ht : Uniform t := (uniform_snd _ _).comp hj
-  rw [← he] at hj
-  have eq := e.scaled_joint q hj
-  rw [he,e.scaled_map q hr hb.chart] at eq
+  have : Nonempty R := ht.nonempty
+  have eq := (e.scaled_map q hr C).symm.trans
+    (e.scaled_joint q (r := b ∘ r) (s := t) hj)
   calc
     _ ≤ (e.scaled q t).size := by
       have H₂ := d₂_add (x := e.scaled q (b ∘ r)) (y := e.scaled q t)
@@ -70,7 +69,7 @@ private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
         d₂_zero (by wt)] at H₂
     _ ≤ _ := by
       have card : B q ^ 2 = H q ^ 2 * Nat.card R := by
-        rw [← hc, Nat.card_congr hb.chart, Nat.card_prod, card_dig]
+        rw [← hc, Nat.card_congr C, Nat.card_prod, card_dig]
       rw [e.size_scaled q ht]
       have c : (B q : ℝ)^2 = (H q : ℝ)^2 * Nat.card R := by exact_mod_cast card
       have hr1 : (1 : ℝ) ≤ Nat.card R := by exact_mod_cast Nat.card_pos (α := R)

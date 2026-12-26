@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Profile
 
@@ -22,28 +23,12 @@ variable {W : Coh} [W.Metric] {G : Type} [AddCommGroup G] {D : ℕ}
 namespace Seed
 open scoped BigOperators
 
-private lemma uniform_of_shift {A B : Type} [Finite A] [Nonempty A]
-    [AddCommGroup B] [Finite B] (r : A → B)
+private lemma uniform_of_shift {A B : Type} [AddCommGroup B] (r : A → B)
     (h : ∀ b, ∃ e : Equiv.Perm A, ∀ a, r (e a) = r a + b) : Uniform r := by
-  cases nonempty_fintype A
-  cases nonempty_fintype B
-  rw [uniform_iff_expect]
-  intro f
-  calc
-    _ = 𝔼 b, 𝔼 a, f (r a + b) := by
-      symm
-      have he (b) : (𝔼 a, f (r a + b)) = 𝔼 a, f (r a) := by
-        obtain ⟨e,he⟩ := h b
-        simp_rw [← he]
-        exact expect_equiv e (f ∘ r)
-      simp_rw [he]
-      simp
-    _ = _ := by
-      rw [Finset.expect_comm]
-      have he (a) : (𝔼 b, f (r a + b)) = 𝔼 b, f b :=
-        expect_equiv (Equiv.addLeft (r a)) _
-      simp_rw [he]
-      simp
+  -- Shifting by -i identifies the fiber at i with the fiber at zero.
+  refine uniform_of_fibers (B := {a // r a = 0}) fun i => ?_
+  obtain ⟨e, he⟩ := h (-i)
+  exact e.subtypeEquiv fun a => by rw [he, ← sub_eq_add_neg, sub_eq_zero]
 
 variable (s : Seed p q) {U : Type} [AddCommGroup U] [Finite U]
   {n : ℕ} (l : Grid G n U)

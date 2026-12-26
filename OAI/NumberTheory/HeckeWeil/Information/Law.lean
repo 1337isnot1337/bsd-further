@@ -62,23 +62,17 @@ lemma prob_exists {ι : Type*} [Fintype ι] (p : ι → A → Prop) :
       (by intros; split <;> norm_num) (mem_univ i))
   · exact sum_nonneg fun i _ => by split <;> norm_num
 
-lemma prob_prod [Finite B] (p : A → Prop) (q : B → Prop) :
-    prob (fun x : A × B => p x.1 ∧ q x.2) = prob p * prob q := by
-  let := Fintype.ofFinite A
-  let := Fintype.ofFinite B
-  simp only [prob_eq_expect, expect_prod]
-  rw [expect_mul]
-  refine expect_congr rfl fun a _ => ?_
-  rw [mul_expect]
-  refine expect_congr rfl fun b _ => ?_
-  by_cases hp : p a <;> simp [hp]
+end
 
-lemma mass_prod [Finite B] (f : A → α) (g : B → β) (x : α × β) :
+lemma prob_prod (p : A → Prop) (q : B → Prop) :
+    prob (fun x : A × B => p x.1 ∧ q x.2) = prob p * prob q := by
+  simp only [prob, Nat.card_congr (Equiv.subtypeProdEquivProd (p := p) (q := q)),
+    Nat.card_prod, Nat.cast_mul, mul_div_mul_comm]
+
+lemma mass_prod (f : A → α) (g : B → β) (x : α × β) :
     mass (fun y : A × B => (f y.1, g y.2)) x = mass f x.1 * mass g x.2 := by
   simp only [mass, Prod.ext_iff]
   exact prob_prod (fun a => f a = x.1) (fun b => g b = x.2)
-
-end
 
 /-! ## Uniform -/
 
@@ -179,17 +173,21 @@ lemma Uniform.info_comp (h : Uniform f) (g : α → β) :
 
 end
 
-lemma uniform_fst (A B : Type*) : Uniform (fun x : A × B => x.1) := by
-  intro i
-  let e : {x : A × B // x.1 = i} ≃ B :=
-    ⟨fun x => x.1.2, fun y => ⟨(i, y), rfl⟩, fun x => by simp [← x.2], fun _ => rfl⟩
-  rw [Nat.card_congr e, Nat.card_prod, mul_comm]
+/-- A common set of labels for the fibers splits the source as a product. -/
+def fiberCoords {f : A → α} (e : ∀ i, {a // f a = i} ≃ B) : A ≃ α × B :=
+  (Equiv.sigmaFiberEquiv f).symm.trans (Equiv.sigmaEquivProdOfEquiv e)
 
-lemma uniform_snd (A B : Type*) : Uniform (fun x : A × B => x.2) := by
+lemma uniform_of_fibers {f : A → α} (e : ∀ i, {a // f a = i} ≃ B) : Uniform f := by
   intro i
-  let e : {x : A × B // x.2 = i} ≃ A :=
+  rw [Nat.card_congr (e i), Nat.card_congr (fiberCoords e), Nat.card_prod, mul_comm]
+
+lemma uniform_fst (A B : Type*) : Uniform (fun x : A × B => x.1) :=
+  uniform_of_fibers (B := B) fun i =>
+    ⟨fun x => x.1.2, fun y => ⟨(i, y), rfl⟩, fun x => by simp [← x.2], fun _ => rfl⟩
+
+lemma uniform_snd (A B : Type*) : Uniform (fun x : A × B => x.2) :=
+  uniform_of_fibers (B := A) fun i =>
     ⟨fun x => x.1.1, fun y => ⟨(y, i), rfl⟩, fun x => by simp [← x.2], fun _ => rfl⟩
-  rw [Nat.card_congr e, Nat.card_prod]
 
 section
 variable [Finite A] [Nonempty A] [Finite B] [Nonempty B]
@@ -237,8 +235,7 @@ def fiberChart (b i : α) : {a // f a = i} ≃ {a // f a = b} :=
 
 /-- Read the value of the map and the label inside its fiber. -/
 def chart (b : α) : A ≃ α × {a // f a = b} :=
-  (Equiv.sigmaFiberEquiv f).symm.trans <|
-    (Equiv.sigmaCongrRight (h.fiberChart b)).trans (Equiv.sigmaEquivProd _ _)
+  fiberCoords (h.fiberChart b)
 
 @[simp] lemma chart_fst (b : α) (x : A) : (h.chart b x).1 = f x := rfl
 
