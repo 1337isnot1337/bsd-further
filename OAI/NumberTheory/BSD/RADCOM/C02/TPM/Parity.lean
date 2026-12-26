@@ -91,7 +91,7 @@ local notation "m" => Nat.card (Cell s (n + 1))
 omit sy in
 lemma lower :
     m * (width s * Real.log 2) ≤ A.frost.ice.real L (σ₀ ∘ probe) := by
-  obtain ⟨H,e⟩ := A.dawn_exact
+  obtain ⟨H, e⟩ := A.dawn_exact
   have h := lowerProbe H x n
   rw [show Finset.univ.image x = s from by ext; simp, e] at h
   rw [map_probe]

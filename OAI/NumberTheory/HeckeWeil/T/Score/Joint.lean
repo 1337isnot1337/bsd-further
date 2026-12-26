@@ -135,6 +135,8 @@ end Price
 
 namespace ExactPrice
 
+open OAI.NumberTheory.ExtendedRiemannHypothesis (scaleBot scaleBot_le_scaleBot scaleBot_add)
+
 variable (H : ExactPrice E K) {X : Type} [Finite X]
 
 /-- A layout with score zero has its ordinary price, so scored translation applies. -/
@@ -154,13 +156,12 @@ lemma placement_add {I : Type} (L : Layout I X) (T : X → K) (f g : I → E) :
   have h := H.val_joint not_false L f g T (a := 2⁻¹) (b := 2⁻¹)
     (by norm_num) (by norm_num) (by norm_num)
   have half : H.book.val (L.map ((2 : ℝ)⁻¹ • (f + g))) T =
-      OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot 2⁻¹ (H.book.val (L.map (f + g)) T) := by
+      scaleBot 2⁻¹ (H.book.val (L.map (f + g)) T) := by
     rw [show (2 : ℝ)⁻¹ • (f + g) = ((2 : ℝ)⁻¹ • ·) ∘ (f + g) from rfl, Layout.map_comp]
     exact H.hom _ _ (by norm_num)
-  rw [← smul_add, half] at h
-  simp only [← H.rules.coe_real _ hz, Price.mix_pair,
-    OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe, WithBot.coe_le_coe] at h
-  linarith
+  rw [← smul_add, half, Price.mix, ← scaleBot_add, scaleBot_le_scaleBot (by norm_num)] at h
+  rwa [← WithBot.coe_le_coe, WithBot.coe_add, H.rules.coe_real _ hz,
+    H.rules.coe_real _ hz, H.rules.coe_real _ hz]
 
 end ExactPrice
 
