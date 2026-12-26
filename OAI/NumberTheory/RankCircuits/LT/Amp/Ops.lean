@@ -48,9 +48,6 @@ def pushLinear (p : X → Y) : Amp X →ₗ[ℂ] Amp Y where
     · ext f hf; simp only [smul_apply, push_apply _ hp hf]
     simp only [push_of_not_continuous _ hp, smul_zero]
 
-@[simp] lemma pushLinear_apply (p : X → Y) (A : Amp X) :
-    pushLinear p A = push p A := rfl
-
 @[simp] lemma push_zero (p : X → Y)  :
     push p 0 = 0 :=
   map_zero (pushLinear p)
@@ -136,24 +133,6 @@ def weigh (p : X → ℂ) (A : Amp X) : Amp X := by
 lemma weigh_apply (A : Amp X) (hp : Continuous p) (hf : Continuous f) :
     A.weigh p f = A (fun x => p x * f x) := by
   rw [weigh, dite_eq_left hp, build_apply _ hf]
-
-lemma weigh_of_not_continuous (A : Amp X) (hp : ¬Continuous p) : A.weigh p = 0 := by
-  rw [weigh, dite_eq_right hp]
-
-def weighLinear (p : X → ℂ) : Amp X →ₗ[ℂ] Amp X where
-  toFun := weigh p
-  map_add' A B := by
-    by_cases hp : Continuous p
-    · ext f hf; simp only [add_apply, weigh_apply _ hp hf]
-    simp only [weigh_of_not_continuous _ hp, add_zero]
-  map_smul' c A := by
-    change weigh p (c • A) = c • weigh p A
-    by_cases hp : Continuous p
-    · ext f hf; simp only [smul_apply, weigh_apply _ hp hf]
-    simp only [weigh_of_not_continuous _ hp, smul_zero]
-
-@[simp] lemma weighLinear_apply (p : X → ℂ) (A : Amp X) :
-    weighLinear p A = weigh p A := rfl
 
 lemma weigh_const (A : Amp X) (c : ℂ) : A.weigh (fun _ => c) = c • A := by
   ext f hf; rw [weigh_apply _ continuous_const hf,eval_left _ _ hf,smul_apply]

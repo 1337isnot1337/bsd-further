@@ -13,10 +13,6 @@ open Square Crystal Deck
 
 variable {E : EC.Env}
 
-/-- Actual whole-grid Frobenius at a place. -/
-@[internal] def frob (i : Iris E) : GridM E ⟶ᵢ GridM E :=
-  ★[J := job E](Forecast.strain J i)
-
 /-- Dual (for test primes). -/
 @[internal] def bud (i : Iris E) : GridM E ⟶ᵢ GridM E :=
   ★[J := job E](Forecast.bud J i)

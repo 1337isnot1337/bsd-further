@@ -46,7 +46,6 @@ def constantLink : G.UPLink where
   isIso := l.isIso
 
 @[simp] theorem src_constantLink : (constantLink l).src = fun i => (F i).ob l.src := rfl
-@[simp] theorem tgt_constantLink : (constantLink l).tgt = l.tgt := rfl
 @[simp] theorem iso_constantLink : (constantLink l).iso = l.iso := rfl
 
 theorem constantLink_arr {f} (hf : f :ₒ l.src ⟶ m.src) :

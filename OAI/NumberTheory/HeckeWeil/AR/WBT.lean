@@ -44,7 +44,6 @@ instance : SortMetric X where
 
 instance : TopologicalLattice X := SortMetric.topo
 instance : OrderClosedTopology X := SortMetric.closed
-instance : SupConvergenceClass X := SortMetric.supConvergence
 instance : InfConvergenceClass X := SortMetric.infConvergence
 
 /-- Choice of joins and meets, if needed. -/

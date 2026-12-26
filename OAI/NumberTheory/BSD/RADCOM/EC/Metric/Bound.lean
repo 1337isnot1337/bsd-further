@@ -307,23 +307,4 @@ public theorem Tame.bound {s : X.Fn} (h : Tame L g) (hs : s ∈ L.sects)
   obtain ⟨n, hn⟩ := hsmall.factorial.exists
   exact (hx n).not_ge hn
 
-/-- The other direction, for any generating family. -/
-public theorem Tame.lower
-    {ι : Sort*}
-    (h : Tame L g)
-    (s : ι → X.Fn) (hs : ∀ i, s i ∈ L.sects) (hgen : ∀ ⦃R⦄ (x : X R), ∃ i, IsUnit (s i x))
-    : ∃ N,
-      0 < N
-        ∧ ∀ ⦃r⦄ (v : Abs r) (x : X (LR.self KB)), ∃ i,
-          (kCost r N)⁻¹ ≤ v.abs (s i x) * g.weight v x := by
-  by_contra! bad
-  choose r v x hx using fun n : ℕ => bad n.factorial n.factorial_pos
-  let p : Places := ⟨r, v⟩
-  obtain ⟨y, e⟩ := p.exists_lift x
-  obtain ⟨i, hi⟩ := hgen y
-  have hm := (p.mid_inc hi).mul (p.mid_amp x y e h)
-  rw [← p.size_eq x y e g (hs i)] at hm
-  obtain ⟨n, hn⟩ := hm.factorial.exists
-  exact (hx n i).not_ge hn
-
 end OAI.NumberTheory.BSD.RADCOM.AG.Gauge

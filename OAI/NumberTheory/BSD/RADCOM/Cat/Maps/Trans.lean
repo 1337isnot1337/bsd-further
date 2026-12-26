@@ -169,7 +169,6 @@ def refl (F : C.Map D) : F.Trans F where
 section
 variable (F : C.Map D)
 
-@[simp] theorem refl_app (X) : (refl F).app X = (F.ob X).id := rfl
 theorem isId_refl : (refl F).IsId := fun _ _ => rfl
 theorem monoidal_refl [C.Tensor] [D.Tensor] [F.Sym] : (refl F).Monoidal :=
   (isId_refl F).monoidal rfl (by intros; rfl)

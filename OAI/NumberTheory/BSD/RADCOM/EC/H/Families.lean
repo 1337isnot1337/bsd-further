@@ -83,9 +83,6 @@ def meet (T : ι → X.Sub) (w : Word ι n) : X.Sub where
   mem x := ∀ j, T (w j) x
   map_mem g _ h j := (T _).map_mem g (fun i => h i j)
 
-@[simp] lemma meet_apply (w : Word ι n) {R} (x : X R) :
-    meet T w x ↔ ∀ j, T (w j) x := .rfl
-
 lemma meet_le (T : ι → X.Sub) (w : Word ι n) (j) : meet T w ≤ T (w j) :=
   fun _ _ h => h j
 

@@ -203,9 +203,6 @@ def coord (v : W.Place) (X : W.C.Ob) : C(Space v,ℝ) :=
   ⟨_,continuous_coord v X⟩
 
 omit [W.Strict] in
-@[simp] theorem coord_apply (ω : Space v) (X) : coord v X ω = ω.val X := rfl
-
-omit [W.Strict] in
 theorem ext_local {ω₁ ω₂ : Space v}
     (h : ∀ X, v.Local X → ω₁.val X = ω₂.val X) : ω₁ = ω₂ := by
   ext X

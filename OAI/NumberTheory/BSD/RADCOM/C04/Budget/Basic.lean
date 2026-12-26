@@ -80,32 +80,10 @@ theorem evalK_mem (h : lo ≤ hi) (hx : ∀ i j, x i j ∈ Set.Icc lo hi) (t : T
     (fun _ _ ha hb => ⟨le_inf ha.1 hb.1, inf_le_left.trans ha.2⟩)
     t
 
-variable (lo hi x)
-
-@[simp]
-theorem evalK_bot : evalK lo hi x .bot = hi := rfl
-@[simp]
-theorem evalK_top : evalK lo hi x .top = lo := rfl
-@[simp]
-theorem evalK_atom (i : I) (j : J) : evalK lo hi x (.atom i j) = x i j := rfl
-@[simp]
-theorem evalK_sup (t u) : evalK lo hi x (.sup t u) = evalK lo hi x t ⊓ evalK lo hi x u := rfl
-@[simp]
-theorem evalK_inf (t u) : evalK lo hi x (.inf t u) = evalK lo hi x t ⊔ evalK lo hi x u := rfl
-
 end EvalK
 end Term
 
 variable [Fintype J] {b c : Term I J → ℝ}
-
-theorem Law.zero : Law (fun _ : Term I J => 0) := ⟨rfl, fun _ _ => le_rfl, fun _ _ => rfl⟩
-
-theorem Law.add (hb : Law b) (hc : Law c) : Law (fun t => b t + c t) where
-  bot := by rw [hb.bot, hc.bot, add_zero]
-  submod t u := by
-    rw [add_add_add_comm, add_add_add_comm (b t)]
-    exact add_le_add (hb.submod t u) (hc.submod t u)
-  cover i t := by rw [hb.cover, hc.cover]
 
 theorem Law.sum {K : Type*} (s : Finset K) {d : K → Term I J → ℝ} (hd : ∀ k ∈ s, Law (d k))
     : Law (fun t => ∑ k ∈ s, d k t) where

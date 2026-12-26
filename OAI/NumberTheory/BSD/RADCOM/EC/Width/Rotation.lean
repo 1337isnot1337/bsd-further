@@ -68,9 +68,6 @@ def map (f : A →+* B) : Rot E B :=
 
 @[simp] theorem neg_map (f : A →+* B) : (-u).map f = -(u.map f) := by ext; simp
 
-@[simp] theorem gauss_map (i : RootI A) (f : A →+* B) :
-    (gauss i).map f = gauss (i.map f) := rfl
-
 theorem on {x y : A} (h : E.On x y) :
     E.On (x * u.val ^ 2) (y * u.val) := by
   unfold On at *
@@ -125,10 +122,6 @@ theorem spec : u.raw P.toRaw = (u.proj P).scale (u.factor P) := by
       by rw [mul_assoc, ← pow_succ', u.pow_four, mul_one], trivial⟩
   · rw [dite_eq_right h, ite_eq_right h, Raw.scale_one]
 
-@[simp] theorem proj_affine (x y : A) (h : E.On x y) :
-    u.proj (Proj.affine x y h) = Proj.affine _ _ (u.on h) := by
-  rw [proj, dite_eq_left (by simp)]; rfl
-
 theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
   rw [proj, dite_eq_right h]
 
@@ -147,12 +140,6 @@ theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
   · next h =>
     rw [P.toRaw_neg_of_nonunit h]
     ext <;> simp
-
-@[simp] theorem one_proj : (1 : Rot E A).proj P = P := by
-  unfold proj
-  split
-  · next h => ext <;> simp [P.z_eq_one h]
-  · ext <;> simp
 
 theorem proj_proj : v.proj (u.proj P) = (u * v).proj P := by
   refine (Proj.scale_unique (((v.factor_isUnit (u.proj P)).mul (u.factor_isUnit P)))
@@ -236,16 +223,7 @@ variable {A B : Type} [CommRing A] [CommRing B] (i : RootI A)
 /-- Action of i on the auxiliary curve, normalized coordinates. -/
 def proj : aux.Proj A → aux.Proj A := (Rot.gauss i).proj
 
-theorem on {x y : A} (h : aux.On x y) : aux.On (-x) (i.val * y) := by
-  rw [mul_comm]
-  simpa [i.sq] using (Rot.gauss i).on h
-
 @[simp] theorem proj_zero [IsLocalRing A] : i.proj 0 = 0 := Rot.proj_zero _
-
-@[simp] theorem proj_affine (x y : A) (h : aux.On x y) :
-    i.proj (Proj.affine x y h) = Proj.affine _ _ (i.on h) := by
-  rw [proj, Rot.proj_affine]
-  ext <;> simp [i.sq, mul_comm]
 
 variable (P : aux.Proj A)
 

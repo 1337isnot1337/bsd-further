@@ -191,17 +191,4 @@ lemma tensorSL_bc {f : M →ₛₗ[φ] P} {g : N →ₛₗ[φ] Q} (hf : IsBC f) 
 
 end IsBC
 
-namespace Web
-
-variable {A : Type} [CommRing A]
-
-def tensor (U V : Web A) : Web A where
-  fiber {B} _ φ := U.fiber φ ⊗[B] V.fiber φ
-  send φ := IsBC.tensorSL (U.send φ) (V.send φ)
-  send_id x := by
-    induction x using TensorProduct.inductionOn with
-    | add _ _ h k => rw [map_add, h, k]
-    | tmul => rw [IsBC.tensorSL_tmul, U.send_id, V.send_id]
-
-end Web
 end OAI.NumberTheory.BSD.RADCOM.AG

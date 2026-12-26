@@ -30,7 +30,6 @@ namespace Arr
 theorem one_on : (1 : C.Arr) :ₒ 1 ⟶ 1 := ⟨src_one, tgt_one⟩
 
 @[simp] theorem iso_one : (1 : C.Arr).Iso := by rw [← id_one]; exact iso_id _
-@[simp] theorem epi_one : (1 : C.Arr).Epi := iso_one.epi
 @[simp] theorem mono_one : (1 : C.Arr).Mono := iso_one.mono
 
 @[simp] theorem src_mul (f g : C.Arr) : (f*g).src = f.src * g.src := Tensor.src_mul ..
@@ -159,9 +158,6 @@ theorem Apart.mul_right (p : X.Apart Y) (q : X.Apart Z) : X.Apart (Y*Z) :=
 def Central (X : C.Ob) : Prop := ∀ Y, X.Apart Y
 
 @[simp] theorem central_one : (1 : C.Ob).Central := one_apart
-
-theorem Central.mul (p : X.Central) (q : Y.Central) : (X*Y).Central :=
-  fun Z => (p Z).mul_left (q Z)
 
 end Ob
 

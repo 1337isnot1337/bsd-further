@@ -24,7 +24,6 @@ instance : Zero (Ore b) := ⟨★(0)⟩
 instance : One (Ore b) := ⟨★(1)⟩
 instance : Neg (Ore b) := ⟨fun x => ★(-x)⟩
 instance : Add (Ore b) := ⟨fun x y => ★(x+y)⟩
-instance : Mul (Ore b) := ⟨fun x y => ★(x*y)⟩
 instance : Sub (Ore b) := ⟨fun x y => ★(x-y)⟩
 instance : Star (Ore b) := ⟨fun x => ★(star x)⟩
 instance : SMul ℤˢ (Ore b) := ⟨fun k x => ★(k • x)⟩

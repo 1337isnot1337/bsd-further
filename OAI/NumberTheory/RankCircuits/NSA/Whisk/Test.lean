@@ -47,7 +47,6 @@ def space : Space where
 
 instance : Law Test space where code := id
 
-
 theorem witness {I : Obj} [Testable I] {f : I → Test} (lf : Legal f) :
     ∃ d, Legal d ∧ Approximates f d := by
   obtain ⟨J,r,s,eq⟩ := Testable.exists_retract (A := I)
@@ -79,7 +78,6 @@ def either (a b : Test) : Test := ⟨fun q => a.run q ∨ b.run q⟩
     intro q i
     change p i ↔ (if p i then 0 else 1) ≺ₐ[q] 1
     split <;> trop)⟩
-
 
 @[legal] theorem legal_both : Legal both := by
   legal_intro I a la b lb
@@ -130,7 +128,6 @@ variable {J : Obj.{u}}
 @[internal] private def valley (d : J ⟶ᵢ ℝˢ) : ℝˢ :=
   ★(sInf (insert (1:ℝ) (Set.range fun j => |d j|)))
 
-
 private theorem peak_tiny (q) (d : J ⟶ᵢ ℝˢ) :
     peak d ≺ₐ[q] 1 ↔ ∀ j, d j ≺ₐ[q] 1 := by
   have eq (x) : peak d ≤ x ↔ 0 ≤ x ∧ ∀ j, min |d j| 1 ≤ x := by
@@ -168,7 +165,6 @@ private theorem valley_tiny [Testable J] (q) (d : J ⟶ᵢ ℝˢ) :
 
 end
 
-
 @[legal] theorem legal_all : Legal (fun (J : Obj.{u}) [Testable J] => @all J) := by
   legal_intro I J lJ t _t f lf
   obtain ⟨J,rfl⟩ := lJ.internal
@@ -177,17 +173,6 @@ end
   beta_reduce
   rw [peak_tiny]
   exact forall_congr' (b i)
-
-@[legal] theorem legal_all_prop : Legal (fun J : Prop => @all J) := by
-  classical
-  have eq (p : Prop) (f : p → Test) :
-      all f = if h : p then f h else const True := by
-    ext q; split
-    · exact ⟨fun k => k (by assumption), fun e _ => e⟩
-    · exact ⟨fun _ => trivial, fun _ a => (by assumption : ¬p) a |>.elim⟩
-  simp_rw [show (fun J : Prop => @all J) = fun J f => _ from
-    funext fun _ => funext (eq _)]
-  legal
 
 @[legal] theorem legal_some : Legal (fun (J : Obj.{u}) [Testable J] => @some J) := by
   legal_intro I J lJ t _t f lf

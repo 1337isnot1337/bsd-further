@@ -108,20 +108,6 @@ theorem RFLaws.of_models (h : F.Valid) (law : ∀ ⦃r⦄, RFRel P r → F.Model
   res_eval ha w := law (.res_eval ha w)
 
 section
-variable {U V : C.Radial}
-
-theorem RadialLaws.of_mono
-    (hv : V.RadialLaws P) (hu : U.Valid) {m} (hm : U.IsHom V m) (mono : ∀ i, (m i).Mono)
-    : U.RadialLaws P :=
-  .of_models hu (fun _ h ↦ hm.models_of_mono hu (hv.models h) (mono _))
-
-theorem RadialLaws.of_epi
-    (hu : U.RadialLaws P) (hv : V.Valid) {m} (hm : U.IsHom V m) (epi : ∀ i, (m i).Epi)
-    : V.RadialLaws P :=
-  .of_models hv (fun _ h ↦ hm.models_of_epi hv (hu.models h) (epi _))
-end
-
-section
 variable {U V : C.RF}
 
 theorem RFLaws.of_mono

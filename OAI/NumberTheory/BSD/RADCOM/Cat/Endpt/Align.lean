@@ -212,12 +212,6 @@ theorem Align.arr [∀ i, (C i).Ab] (h : Align l s m t) (k : Align n u p v)
 
 variable [F.PP]
 
-theorem Under.move (h : Under l s m t) (ha : l.Cut A x) :
-    m.Cut (fun i => (t i).push ((s i).pull (A i))) x := by
-  have b := h.arr.map ha
-  rw [Ob.map_id, inf_eq_left.mpr ha.le_full] at b
-  exact b.congr (h.lane.over.mono fun _ o => o.map_eq_push_id _)
-
 theorem Under.move_back (h : Under l s m t) (hb : m.Cut B y) :
     l.Cut (fun i => (s i).push ((t i).pull (B i))) y := by
   have a := h.arr'.comap hb

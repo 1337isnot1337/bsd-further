@@ -117,9 +117,6 @@ variable [E.Smooth S]
 def mapAddHom (f : R →+* S) : E.Proj R →+ E.Proj S := .mk' (map f) (map_add f)
 
 @[simp]
-theorem mapAddHom_apply (f : R →+* S) (P : E.Proj R) : mapAddHom f P = P.map f := rfl
-
-@[simp]
 theorem map_sub (f : R →+* S) (P Q : E.Proj R) : (P - Q).map f = P.map f - Q.map f :=
   _root_.map_sub (mapAddHom f) P Q
 

@@ -12,7 +12,6 @@ open NSA Growth ScaleSeq HX HX.Obj Arena
 
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
-
 variable {z : G.R} {X Y Z : V.Flag}
 
 lemma unit_smul (X : V.Flag) (a : V.Aut) :
@@ -29,7 +28,6 @@ lemma unit_leak (X Y : V.Flag) (f : V.End) :
 lemma nd_smul (X Y : V.Flag) (a : V.Aut) :
     (a • X).nd (a • Y) = X.nd Y := by
   rw [Flag.nd,unit_smul,unit_smul,(V.unitView.act a).d]
-
 
 /-- RMS distance negligible through z. -/
 @[trop_unfold] def Mist (z : G.R) (X Y : V.Flag) := X.nd Y ≺ₐ[z] 1
@@ -49,15 +47,12 @@ lemma symm (h : Mist z X Y) : Mist z Y X := by
 lemma trans (h : Mist z X Y) (k : Mist z Y Z) : Mist z X Z := by
   trop only [h,k, Pt.d_triangle X.unitPt Y.unitPt Z.unitPt]
 
-instance : Trans (Mist z) (Mist z) (Mist z (V := V)) := ⟨trans⟩
-
 lemma smul (a : V.Aut) (h : Mist z X Y) : Mist z (a • X) (a • Y) := by
   unfold Mist; rw [nd_smul]; exact h
 
 lemma mono (h : Mist z X Y) {w : G.R} (k : w ≼ₐ[z] 1) : Mist w X Y := by trop only [h,k]
 
 end Mist
-
 
 local notation "π₀" => QS 1000000
 local notation "πr" => G.res (Q 1000000)
@@ -102,7 +97,6 @@ lemma Bye.of_dust (hx : Loft X) {f : V.End} (hd : Dust f 1) :
   rw [← hx.eq] at hd
   rtrop only [b,d,hd,hx.le,X.unitPt.leak_nonneg f X.unitPt]
 
-
 lemma Loft.move (hx : Loft X) (a : V.Aut) : Loft (a • X) :=
   ⟨hx.le,hx.eq,hx.box.move _⟩
 
@@ -119,7 +113,6 @@ lemma move_nd₁ (a : V.Aut) (X : V.Flag) :
   have h := (u X.unitPt).owe_neg X.unitPt 0
   rw [u.tr, neg_zero] at h
   cash only [h]
-
 
 lemma Bye.mist (hx : Loft X) {f : V.Aut} (h : Bye X f.hom) :
     Mist πr (f • X) X :=

@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits
 
 open NSA ScaleSeq Growth Square HX HX.Obj Igneous Freeze Assembly Pas VF Prism
 
-
 namespace Ink
 
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y Z W : V.Flag}
@@ -26,8 +25,6 @@ namespace Blur
 @[symm] lemma symm (h : Blur X Y) : Blur Y X := by trop only [h,X.nd_comm Y]
 
 lemma trans (h : Blur X Y) (j : Blur Y Z) : Blur X Z := by trop only [h,j,X.nd_triangle Y Z]
-
-instance : Trans (@Blur G _ C V) Blur Blur := ⟨trans⟩
 
 lemma act (h : Blur X Y) (u : V.Aut) : Blur (u • X) (u • Y) := by
   rw [Blur,nd_act]; exact h
@@ -43,7 +40,6 @@ lemma add (h : Blur X Y) (j : Blur Z W) : Blur (X+Z) (Y+W) := by
 lemma change_gate (h : Blur Z W) (d : X.nd Y ≼ 1) :
     X.npair Z - Y.npair Z =ₐ[2] X.npair W - Y.npair W := by
   xtrop only [h,d,X.abs_npair_diff Y Z W]
-
 
 lemma pair (h : Blur X Y) (m : Z.nnorm ≼ 1) :
     X.npair Z =ₐ[2] Y.npair Z := by trop only [h,m,X.abs_npair_sub Y Z]
@@ -65,7 +61,6 @@ open scoped Square.CastFees
 
 variable {z : Archive} {s : Slot} {m : ℕˢ} {D : Rotor z.Spect m}
   {X Y H : (z.main.X s).Flag}
-
 
 variable {o : Orders z.Spect} {T : Torch z} {reel : HPrime → Shift z.Spect}
 

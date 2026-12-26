@@ -13,12 +13,6 @@ open CategoryTheory Space
 
 variable {A : Type} [CommRing A]
 
-instance Space.Projective.prod (X Y : Space A) [h : X.Projective] [k : Y.Projective]
-    : (X.prod Y).Projective := by
-  obtain ⟨L, hl⟩ := h.exists_polar
-  obtain ⟨M, hm⟩ := k.exists_polar
-  exact (Line.Polar.external hl hm).projective
-
 instance Space.Projective.pi {ι : Type} [Finite ι] (F : ι → Space A) [h : ∀ i, (F i).Projective]
     : (Space.pi F).Projective := by
   cases nonempty_fintype ι

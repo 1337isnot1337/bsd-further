@@ -55,9 +55,6 @@ lemma Quote.mul_right (h : J.Quote n s x) (g : J.Quote 0 0 y) :
 lemma Quote.stamp {x : J.K} (h : J.Quote n s (J.incl x)) (a : n ≤ 100 := by decide) :
     J.Stamp s x := J.stamp h.ne (h.mono a le_rfl).bound h.unit
 
-lemma Quote.read (h : J.Quote n s x) (a : n ≤ 100 := by decide) :
-    J.Stamp s (J.read x) := Quote.stamp (by rwa [J.incl_read h.mem]) a
-
 lemma quote_unit (J : Job E) (m : x ∈ J.S) (u : ∀ w : World, w.v x = 1) :
     J.Quote 0 0 x :=
   ⟨m,by intro e; simpa [e] using u (.inf 1),

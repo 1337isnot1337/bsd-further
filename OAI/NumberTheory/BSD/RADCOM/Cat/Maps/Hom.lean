@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Reflection
@@ -38,30 +39,13 @@ theorem hom_injective [F.Faithful] (d : F.Dom X) (e : F.Dom Y) :
   apply Hom.ext
   rwₒ [← F.arr_inj, ← F.arr_hom d e, ← F.arr_hom d e, h]
 
-theorem hom_surjective [F.Full] (d : F.Dom X) (e : F.Dom Y) :
-    Function.Surjective (F.hom d e) := by
-  intro g
-  obtain ⟨f, t, h⟩ := F.arr_surj d e g.on
-  exact ⟨⟨f, t⟩, Hom.ext h⟩
-
 def mapEnd (d : F.Dom X) : X.End →+* (F.ob X).End where
   __ := F.hom d d
   map_one' := Hom.ext (F.arr_id d)
   map_mul' := F.hom_comp d d d
 
-@[simp] theorem arr_mapEnd (d : F.Dom X) (f : X.End) :
-    (F.mapEnd d f).arr = F.arr f.arr := rfl
-
 theorem mapEnd_injective [F.Faithful] (d : F.Dom X) :
     Function.Injective (F.mapEnd d) := F.hom_injective d d
-theorem mapEnd_surjective [F.Full] (d : F.Dom X) :
-    Function.Surjective (F.mapEnd d) := F.hom_surjective d d
-
-def endEquiv [F.Faithful] [F.Full] (d : F.Dom X) : X.End ≃+* (F.ob X).End :=
-  RingEquiv.ofBijective (F.mapEnd d) ⟨F.mapEnd_injective d, F.mapEnd_surjective d⟩
-
-@[simp] theorem endEquiv_apply [F.Faithful] [F.Full] (d : F.Dom X) (f : X.End) :
-    F.endEquiv d f = F.mapEnd d f := rfl
 
 namespace Link
 variable {F} (l m n : F.Link)
@@ -93,17 +77,11 @@ def mapEnd : l.src.End →+* l.tgt.End where
   map_one' := Hom.ext l.arr_id
   map_mul' := l.hom_comp l l
 
-@[simp] theorem arr_mapEnd (f : l.src.End) :
-    (l.mapEnd f).arr = l.arr l f.arr := rfl
-
 theorem mapEnd_injective [F.Faithful] : Function.Injective l.mapEnd := l.hom_injective l
 theorem mapEnd_surjective [F.Full] : Function.Surjective l.mapEnd := l.hom_surjective l
 
 def endEquiv [F.Faithful] [F.Full] : l.src.End ≃+* l.tgt.End :=
   RingEquiv.ofBijective l.mapEnd ⟨l.mapEnd_injective, l.mapEnd_surjective⟩
-
-@[simp] theorem endEquiv_apply [F.Faithful] [F.Full] (f : l.src.End) :
-    l.endEquiv f = l.mapEnd f := rfl
 
 end Link
 end Map

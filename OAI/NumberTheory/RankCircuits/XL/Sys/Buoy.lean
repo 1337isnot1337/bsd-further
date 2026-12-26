@@ -83,8 +83,6 @@ lemma post_pier {L : Level} (g : L.Good) : b.Post (b.pier L) :=
 
 variable {b} {V : b.packets} {S S' : Submodule ℤ_[p] b.H} {L : Level} {x y : b.sea}
 
-@[simp] lemma mem_deck : x ∈ b.deck V ↔ b.Eigen V x := Iff.rfl
-
 lemma pier_over : x ∈ Wave.over (QL p) (b.pier L) ↔ Fixed L x := Wave.fixed.symm
 
 lemma hears_iff : b.Hears L V ↔ ∃ x, Fixed L x ∧ x ≠ 0 ∧ b.Eigen V x := by

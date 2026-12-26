@@ -37,9 +37,6 @@ theorem reg_comap_const [X.ProperConnected] {s : X.Fn} (h : s ∈ X.Reg) (f g : 
     : f.comap s = g.comap s :=
   Fn.ext _ _ fun _ => reg_const h _ _
 
-instance : (pt A).ProperConnected where
-  base_const _ _ _ _ _ _ := rfl
-
 /-- Constructor testing pairs of global points over local bases. -/
 theorem properConnected_of_local
     (h : ∀ (B : Type) [CommRing B] [IsLocalRing B] (φ : A →+* B) (s : (X.base φ).Fn),
@@ -55,15 +52,6 @@ theorem properConnected_of_local
           (ofValue (X := X.base f) y)
       rw [value_ofValue, value_ofValue] at hh
       exact hh
-
-theorem ProperConnected.of_retract [X.ProperConnected] (i : Y ⟶ X) (p : X ⟶ Y) (h : i ≫ p = 𝟙 Y)
-    : Y.ProperConnected where
-  base_const := by
-    intro B _ φ s hs R x y
-    have hh := reg_const ((p.base φ).comap_reg hs) (i.base φ x) (i.base φ y)
-    change s ((i ≫ p).base φ x) = s ((i ≫ p).base φ y) at hh
-    rw [h] at hh
-    exact hh
 
 private theorem prod_aux
     [X.ProperConnected] [Y.ProperConnected] [IsLocalRing A]

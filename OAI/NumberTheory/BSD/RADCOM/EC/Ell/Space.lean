@@ -156,9 +156,6 @@ def origin : pt A ⟶ E.X A where
   natural g _ := (grid_zero E A g).1.symm
 
 @[simp]
-theorem origin_apply {R : LR A} (o : pt A R) : E.origin A o = (0 : E.Proj R) := rfl
-
-@[simp]
 theorem theta_origin : (E.theta A).pull (E.origin A) = 0 := by
   apply Line.ext
   intro S t

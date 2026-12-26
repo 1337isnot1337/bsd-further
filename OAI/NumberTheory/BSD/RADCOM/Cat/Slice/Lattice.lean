@@ -320,12 +320,6 @@ theorem mid_slice (X : C.Ob) (U V : C.Cut) : (X.slice U V).mid = X.sub V := rfl
 theorem obj_slice (X : C.Ob) (U V : C.Cut) : (X.slice U V).obj = X.cell U V := rfl
 
 @[simp]
-theorem i_slice (X : C.Ob) (U V : C.Cut) : (X.slice U V).i = X.incl V := rfl
-
-@[simp]
-theorem p_slice (X : C.Ob) (U V : C.Cut) : (X.slice U V).p = X.cls U V := rfl
-
-@[simp]
 theorem valid_slice (X : C.Ob) (U V : C.Cut) : (X.slice U V).Valid :=
   ⟨incl_on X V, ⟨src_cls X U V, tgt_cls X U V⟩, mono_incl X V, epi_cls X U V⟩
 

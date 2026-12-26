@@ -111,19 +111,6 @@ lemma IsAffine.base (h : X.IsAffine) (φ : A →+* B) : (X.base φ).IsAffine :=
   let := φ.toAlgebra
   (base_aux (B := B) h).1
 
-lemma Bounded.prod (hX : X.Bounded) (hY : Y.Bounded) : (X.prod Y).Bounded := by
-  obtain ⟨_,u,H,h⟩ := hX.exists_affine
-  obtain ⟨_,v,K,k⟩ := hY.exists_affine
-  refine (H.prod K).bounded.of_surjective (u.prod v) ?_
-  rintro S ⟨x,y⟩
-  obtain ⟨x,rfl⟩ := h S x
-  obtain ⟨y,rfl⟩ := k S y
-  exact ⟨(x,y),rfl⟩
-
-lemma Bounded.base (h : X.Bounded) (φ : A →+* B) : (X.base φ).Bounded := by
-  obtain ⟨_,u,H,k⟩ := h.exists_affine
-  exact (H.base φ).bounded.of_surjective (u.base φ) (fun S => k (S.restrict φ))
-
 section pi
 
 variable {I J : Type}
@@ -139,16 +126,6 @@ def piOptionIso (F : Option I → Space A) : pi F ≅ (F none).prod (pi fun i =>
 def piIndexIso (e : I ≃ J) (F : J → Space A) : pi F ≅ pi (fun i => F (e i)) :=
   (Hom.pi (fun i => proj F (e i))).isoOfBijective
     (fun S => (Equiv.piCongrLeft (fun j => F j S) e).symm.bijective)
-
-lemma IsAffine.pi [Finite I] (F : I → Space A) (h : ∀ i, (F i).IsAffine) :
-    (pi F).IsAffine := by
-  induction I using Finite.induction_empty_option with
-  | of_equiv e ih =>
-    exact (ih _ (fun i => h (e i))).of_iso (piIndexIso e F).symm
-  | h_empty =>
-    exact (IsAffine.pt A).of_iso (piEmptyIso F).symm
-  | h_option ih =>
-    exact ((h none).prod (ih _ (fun i => h (some i)))).of_iso (piOptionIso F).symm
 
 end pi
 

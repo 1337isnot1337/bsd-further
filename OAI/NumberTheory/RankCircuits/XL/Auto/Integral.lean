@@ -18,8 +18,6 @@ variable {R : Type*} [CommRing R] (x : GL2 R) (h : det x = 1)
 
 def toSL (h : det x = 1) : Matrix.SpecialLinearGroup (Fin 2) R := ⟨mat x, by simp [h]⟩
 
-@[simp] lemma ofSL_toSL : ofSL (toSL x h) = x := rfl
-
 end GL2
 
 namespace SG

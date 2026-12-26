@@ -38,9 +38,6 @@ theorem packetMeet_le {s : Finset Λ} (h : i ∈ s) : packetMeet hi P s d ≤ P 
 theorem packetMeet_le_hi : packetMeet hi P s d ≤ hi := fmeet_le_self ..
 
 @[simp]
-theorem packetMeet_empty : packetMeet hi P ∅ d = hi := rfl
-
-@[simp]
 theorem packetMeet_insert [DecidableEq Λ] (i : Λ)
     : packetMeet hi P (insert i s) d = P i (d i) ⊓ packetMeet hi P s d :=
   fmeet_insert ..

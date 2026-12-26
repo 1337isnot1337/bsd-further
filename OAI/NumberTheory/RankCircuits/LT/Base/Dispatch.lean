@@ -77,7 +77,6 @@ namespace Place
 
 variable (v : Place K)
 abbrev F := v.spot.F
-abbrev deg := v.spot.deg
 abbrev int := v.spot.int
 
 @[expose]
@@ -128,15 +127,6 @@ lemma read_post_of_ne {w : Place K} (h : w ≠ v) (x : v.F) : w.read (v.post x) 
 
 @[simp] lemma row_place (v : Spot K r) : v.place.row = r := rfl
 @[simp] lemma spot_place (v : Spot K r) : v.place.spot = v := rfl
-@[simp] lemma spot_eta (v : Place K) : v.spot.place = v := rfl
-
-def equiv : Place K ≃ (Σ r, Spot K r) where
-  toFun v := ⟨v.row, v.spot⟩
-  invFun s := s.2.place
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance : Countable (Place K) := equiv.injective.countable
 
 lemma cofinite_iff {P : Place K → Prop} :
     (∀ᶠ v in cofinite, P v) ↔ ∀ᶠ r in cofinite, ∀ v : Spot K r, P v.place := by

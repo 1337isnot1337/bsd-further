@@ -69,17 +69,6 @@ lemma entry_toll (s : X → ℝ) (t : Y → ℝ) (A : Matrix Y X K) (y) (x) :
 lemma le_feeOp (A : Matrix Y X K) (y) (x) : C.scalar (A y x) ≤ C.columnFee A := by
   simpa [columnFee] using C.entry_toll 0 0 A y x
 
-@[simp] lemma toll_eq_bot {s : X → ℝ} {t : Y → ℝ} {A : Matrix Y X K} :
-    C.columnToll s t A = ⊥ ↔ A = 0 := by
-  constructor
-  · intro h
-    ext y x
-    simpa [h] using C.entry_toll s t A y x
-  · rintro rfl
-    refine bot_unique ((C.toll_le_iff ..).mpr fun x => ?_)
-    change C.marks t (0 : Y → K) ≤ _
-    simp
-
 lemma feeOp_ultra (h : ¬ C.arch) {A : Matrix Y X K} {c}
     (he : ∀ y x, C.scalar (A y x) ≤ c) : C.columnFee A ≤ c := by
   let := Fintype.ofFinite Y

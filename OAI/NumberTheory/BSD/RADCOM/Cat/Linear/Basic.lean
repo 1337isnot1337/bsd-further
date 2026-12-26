@@ -112,8 +112,6 @@ def Ob.center (X : C.Ob) : C.Center →+* X.End where
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
 
-@[simp] theorem Ob.arr_center (X : C.Ob) (z) : (X.center z).arr = z.app X := rfl
-
 universe u
 variable {K : Type u} [Field K]
 

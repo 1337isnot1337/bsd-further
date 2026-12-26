@@ -275,8 +275,6 @@ namespace At
 lemma mono (hu : At N u) {M : ℕ} (d : N ∣ M) : At M u :=
   at_iff.mpr (onFull_mono d (at_iff.mp hu))
 
-lemma zero : At N (0 : V p) := ⟨0, 1, Rep.one, Horiz.one⟩
-
 lemma add (hu : At N u) (hv : At N v) : At N (u+v) := by
   rw [at_iff, map_add]
   exact add_mem (at_iff.mp hu) (at_iff.mp hv)
@@ -292,17 +290,6 @@ lemma nsmul (hu : At N u) (r : ℕ) : At N (r • u) := by
   rw [at_iff, map_nsmul]
   exact nsmul_mem (at_iff.mp hu) _
 
-lemma smul (hu : At N u) (a : ℤ_[p]) : At N (a • u) := by
-  obtain ⟨k, h⟩ := V.torsion u
-  rw [Primary.smul_eq_residue a h]
-  exact hu.nsmul _
-
 end At
-
-def stage (p : Primes) (N : ℕ) : Submodule ℤ_[p] (V p) where
-  carrier := {w | At N w}
-  zero_mem' := At.zero
-  add_mem' := At.add
-  smul_mem' := fun a _ h => At.smul h a
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

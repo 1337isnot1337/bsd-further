@@ -28,7 +28,6 @@ def scaleSetoid : Setoid ℝˢ where
     · exact fun h => h.symm
     · intro x y z h j; trop
 
-
 def horizonH : ℝˢ := horizonN
 
 @[trop_trigger horizonH] theorem horizon_inf :
@@ -79,7 +78,6 @@ variable {G H : Scale}
   split
   · exact le_rfl
   · exact le_max_left ..
-
 
 theorem below (G : Scale) : BelowHorizon G.v := by
   unfold v
@@ -162,7 +160,6 @@ theorem Mod.sub (h : G.Mod x) (j : G.Mod y) : G.Mod (x-y) := by trop
 theorem Mod.max (h : G.Mod x) (j : G.Mod y) : G.Mod (max x y) := by trop
 theorem Mod.min (h : G.Mod x) (j : G.Mod y) : G.Mod (min x y) := by trop
 
-theorem Tiny.neg (h : G.Tiny x) : G.Tiny (-x) := by trop
 theorem Tiny.abs (h : G.Tiny x) : G.Tiny |x| := by trop
 theorem Tiny.add (h : G.Tiny x) (j : G.Tiny y) : G.Tiny (x+y) := by trop
 theorem Tiny.sub (h : G.Tiny x) (j : G.Tiny y) : G.Tiny (x-y) := by trop

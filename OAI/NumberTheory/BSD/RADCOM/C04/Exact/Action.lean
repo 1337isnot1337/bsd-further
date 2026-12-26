@@ -29,12 +29,6 @@ abbrev neutralV (w : ℝ) : (W.R P).Map N₀ :=
 @[simp] theorem widen_ob_neutralV (w X) :
     ((W.neutralV P w).ob X).widen = (W.vertex P (.tape w)).ob X := rfl
 
-@[simp] theorem widen_arr_neutralV (w f) :
-    ((W.neutralV P w).arr f).widen = (W.vertex P (.tape w)).arr f := rfl
-
-@[simp] theorem widen_cut_neutralV (w U) :
-    ((W.neutralV P w).cut U).widen = (W.vertex P (.tape w)).cut U := rfl
-
 theorem reflects_neutralV {w : ℝ} (h : 0 < w) : (W.neutralV P w).Reflects := by
   have := W.reflects_vertex P (i := .tape w) (by simpa)
   infer_instance

@@ -121,12 +121,6 @@ theorem arr_sca (hx : Fits U X) (a : K) :
     arr U (fun i => (X i).sca a) = (ob U X).sca a :=
   arr_center hx (fun i => (C i).scalar K a)
 
-theorem arr_smul (hf : FitsArr U f) (a : K) :
-    arr U (fun i => a • f i) = a • arr U f := by
-  change _ = (arr U f).tgt.sca a ⊚ arr U f
-  rw [tgt_arr, ← arr_sca hf.tgt]
-  exact arr_comp (hf.tgt.sca a) hf
-
 end
 
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
@@ -160,12 +154,6 @@ theorem ob_tag (hx : Fits U X) (r : ℝ) :
     ob U (fun i => (X i).tag r) = (ob U X).tag r := by
   symm
   apply ob_congr
-  exact (rep_ob hx).mono fun i hi => by rw [hi]
-
-theorem arr_enter (hx : Fits U X) (r : ℝ) :
-    arr U (fun i => (X i).enter r) = (ob U X).enter r := by
-  symm
-  apply arr_congr
   exact (rep_ob hx).mono fun i hi => by rw [hi]
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

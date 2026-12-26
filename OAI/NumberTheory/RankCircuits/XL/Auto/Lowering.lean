@@ -80,9 +80,4 @@ lemma Stable.lower_W (h : Stable q (flag q (n+2)) x) :
 lemma New.up_succ_succ (h : New q (n+2) x) : Up q x = 0 := by
   simpa [h.stable.lower_W,smul_eq_zero_iff_eq] using h.right
 
-lemma Fixed.lower {L : Level} (h : Fixed L x)
-    (v : Stable q (flag q (n+1)) x) :
-    Fixed (L.set q (flag q n)) (Lower q (n+1) x) :=
-  fixed_set_iff.mpr ⟨v.lower, fun l ne => (h l).Lower_away _ ne⟩
-
 end OAI.NumberTheory.RankCircuits.XL.Auto

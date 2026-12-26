@@ -123,9 +123,6 @@ def diag (a : Fin g → ℝ) : Frame g := ⟨1, a, 1⟩
 @[simp] lemma diag_a (a : Fin g → ℝ) : (diag a).a = a := rfl
 @[simp] lemma diag_b (a : Fin g → ℝ) : (diag a).b = 1 := rfl
 
-@[simp] lemma diag_row (a : Fin g → ℝ) (i) : (diag a).row i = unitRow i.val :=
-  row_id rfl i
-
 @[simp] lemma diag_width (a : Fin g → ℝ) : (diag a).width = HMat.diag a := by
   apply HMat.ext
   simp [width]

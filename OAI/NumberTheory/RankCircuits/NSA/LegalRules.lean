@@ -41,7 +41,6 @@ def map (f : α → β) (x : Hy α) : Hy β :=
 def map₂ (f : α → β → γ) (x : Hy α) (y : Hy β) : Hy γ :=
   (germEquiv _).symm (G.map₂ f (germEquiv _ x) (germEquiv _ y))
 
-
 theorem map_eq (f : α → β) (x : Hy α) :
     map f x = ★(f x) := by
   obtain ⟨j,a,h⟩ := exists_rep_hy x
@@ -66,7 +65,6 @@ theorem plot_map (f : α → β) {I : Probe} {x : I → Hy α} (hx : Plot x) :
   rw [map_eq]
   standardize
   rfl
-
 
 theorem plot_map₂ (f : α → β → γ) {I : Probe} {x : I → Hy α} {y : I → Hy β}
     (hx : Plot x) (hy : Plot y) :
@@ -102,7 +100,6 @@ variable {I : Probe}
   simpa only [pushImpl, Lift.map₂, germEquiv_ibox] using
     Lift.plot_map₂ (pushDyn α) he (plot_ibox hx)
 
-
 @[legal] theorem plot_assumeProof (Γ : Type u) (P : Γ → Prop)
     {p : I → Prop} {e : I → Env Γ} {x : ∀ i, p i} (he : Plot e) :
     Plot (fun i => assumeProof Γ P (p i) (e i) (x i)) := by
@@ -130,7 +127,6 @@ variable {I : Probe}
   convert (Lift.plot_map g he).internal using 1
   ext i
 
-
   apply (germEquiv _).injective
   rw [germEquiv_ibox, read_impl, readImpl, payload_fromPayload,
     Lift.map,Equiv.apply_symm_apply]
@@ -148,7 +144,6 @@ attribute [legal] legal_truth legal_std_prop plot_ibox
     Legal (fun (A : Obj.{u}) (B : Obj.{v}) => @ieval A B) := by
   unfold ieval
   legal
-
 
 /-! ### Basic external syntax -/
 
@@ -178,7 +173,6 @@ variable {I : Probe} {α : I → Type u} {S : Space} [∀ i, Law (α i) S]
 
 end
 
-
 section
 variable {I : Probe} {α : I → Type u} {β : I → Type v}
   {S : Space} {T : Space} [∀ i, Law (α i) S] [∀ i, Law (β i) T]
@@ -206,7 +200,6 @@ variable {γ : ∀ i, α i → Type v} [∀ i a, Law (γ i a) T]
     (h : Plot x) : Plot (fun i => (x i).2) := h.2
 
 end
-
 
 section
 variable {I : Probe} {α : I → Sort u} {S : Space} [∀ i, Law (α i) S]
@@ -238,11 +231,9 @@ theorem legal_truth_unary (f : Prop → Prop) : Legal f :=
 theorem legal_truth_binary (f : Prop → Prop → Prop) : Legal f :=
   legal_prop_cases (legal_truth_unary _) (legal_truth_unary _)
 
-
 @[legal] theorem legal_and : Legal And := legal_truth_binary _
 @[legal] theorem legal_or : Legal Or := legal_truth_binary _
 @[legal] theorem legal_not : Legal Not := legal_truth_unary _
-@[legal] theorem legal_iff : Legal Iff := legal_truth_binary _
 
 @[legal] theorem legal_forall_proof :
     Legal (fun (p : Prop) (q : p → Prop) => ∀ h, q h) := by
@@ -256,23 +247,11 @@ theorem legal_truth_binary (f : Prop → Prop → Prop) : Legal f :=
   rw [eq]
   legal
 
-
 @[legal] theorem legal_internal_eq :
     Legal (fun (A : Obj) (x y : A) => x = y) := by
   have e : (fun (A : Obj) (x y : A) => x = y) =
       fun (A : Obj) (x y : A) => ★(x = y) := by
     funext A x y
-    apply propext
-    standardize
-    rfl
-  rw [e]
-  legal
-
-@[legal] theorem legal_internal_nonempty :
-    Legal (fun A : Obj => Nonempty A) := by
-  have e : (fun A : Obj => Nonempty A) =
-      fun A : Obj => ★(Nonempty A) := by
-    funext A
     apply propext
     standardize
     rfl

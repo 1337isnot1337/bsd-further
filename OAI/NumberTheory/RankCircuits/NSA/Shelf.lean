@@ -128,9 +128,6 @@ namespace Stage
 
 theorem le_iff {s t : Stage} : s ≤ t ↔ ∀ᶠ i in full, s.at i.outer ≤ t.at i.outer := Iff.rfl
 
-theorem total (s t : Stage) : s ≤ t ∨ t ≤ s :=
-  Ultrafilter.eventually_or.mp (Filter.Eventually.of_forall fun _ => le_total _ _)
-
 def first : Stage := fun _ => 0
 
 def joint (s t : Stage) : Stage := fun n => max (s.at n) (t.at n)

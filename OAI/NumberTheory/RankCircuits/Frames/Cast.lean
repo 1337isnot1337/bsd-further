@@ -31,9 +31,6 @@ theorem zv_add (x y : n → ℤ) : zv (x + y) = zv x + zv y := by ext; simp
 @[simp]
 theorem zv_zsmul (a : ℤ) (x : n → ℤ) : zv (a • x) = (a : ℝ) • zv x := by ext; simp
 
-@[simp]
-theorem zv_nsmul (a : ℕ) (x : n → ℤ) : zv (a • x) = (a : ℝ) • zv x := by ext; simp
-
 theorem zv_injective : Function.Injective (zv (n := n)) := Int.cast_injective.comp_left
 
 @[simp]

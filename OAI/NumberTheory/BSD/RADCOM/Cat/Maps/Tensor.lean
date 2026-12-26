@@ -29,7 +29,6 @@ section
 variable {ι : Type 1} [Monoid ι] {P : ι → Prop} {ob : ι → D.Ob}
     (s : Splits P ob)
 
-@[simp, wt] theorem src_unit : s.unit.src = ob 1 := s.unit_on.src
 @[simp, wt] theorem tgt_unit : s.unit.tgt = 1 := s.unit_on.tgt
 @[simp, wt] theorem src_split (X Y) : (s.split X Y).src = ob (X * Y) := (s.split_on X Y).src
 @[simp, wt] theorem tgt_split (X Y) : (s.split X Y).tgt = ob X * ob Y := (s.split_on X Y).tgt

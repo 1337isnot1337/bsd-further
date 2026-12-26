@@ -105,8 +105,6 @@ lemma smul_of_mem (h : A.Graded K c) {r : ℝ} (hr : ∀ i, (r : ℍ) ∈ K (c i
 
 lemma diagId (s : Finset ι) : (diagId s).Graded K c := QMat.Graded.diagId s
 
-lemma one [Finite ι] : (1 : HMat ι).Graded K c := QMat.Graded.one
-
 variable [StarMemClass S ℍ]
 
 lemma pull {P : QMat ι κ} (ha : A.Graded K c) (hp : P.Graded K c d) :

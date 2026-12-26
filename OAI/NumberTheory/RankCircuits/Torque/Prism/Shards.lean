@@ -10,8 +10,6 @@ noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
-
-
 namespace OAI.NumberTheory.RankCircuits.Pas.Board
 
 open NSA Growth HX HX.Obj IPred
@@ -67,7 +65,6 @@ lemma detect {I : NSA.Obj.{0}} [G.Small I]
     bot_sup_eq] at k
   exact sup_eq_right.mp (Sub.eq_of_le_of_dim_ge le_sup_right k).symm
 
-
 lemma detect_print [Nonempty S] {f : Paint S} (pf : Printable G f)
     {X Y : V.Flag} (sense : ∀ x, G.Mod x → X.Via (b.mask (mark f x)) Y) :
     X ≤ Y := by
@@ -86,7 +83,6 @@ lemma detect_print [Nonempty S] {f : Paint S} (pf : Printable G f)
     simp_rw [e]
     simp]
   exact sense _ (Grain.weight_mod i) t
-
 
 end Covers
 
@@ -112,7 +108,6 @@ lemma Match.plus (k : b.Match c X Y) (l : b.Match c Z W) :
 def Split (b : Board S V) (X : V.Flag) :=
   ∀ c, X.Via (b.mask c) X
 
-
 lemma Split.match_self (k : b.Split X) (c) : b.Match c X X :=
   ⟨k c,k c⟩
 
@@ -127,9 +122,6 @@ lemma Striped.agree (h : b.Covers ok) {f g : Paint S}
   ⟨k.image h l (h.ok_mask c) (fits_mask same),
     l.image h k (h.ok_mask c) (fits_mask (fun i a => (same i a).symm))⟩
 
-lemma Striped.split (h : b.Covers ok) {f} (k : b.Striped f X) :
-    b.Split X := fun _ => (k.agree h k (fun _ _ => rfl)).1
-
 namespace Covers
 variable (h : b.Covers ok) [Nonempty S] {f : Paint S}
 include h
@@ -138,8 +130,6 @@ lemma patch_const (pf : Printable G f) {x : ℝˢ} (m : G.Mod x) :
     b.Match (mark f x) (b.stripe f) (V.const x m) :=
   (h.stripe pf).agree h h.stripe_const
     (fun i e => by rw [iconst_apply]; exact (mark_value ..).mp e)
-
-
 
 lemma patch_shift (k : b.Split X) (pf : Printable G f)
     {x : ℝˢ} (m : G.Mod x) :
@@ -160,7 +150,6 @@ lemma map_split {κH : HX.Sig G} {H : HX G κH} {U : H.Obj} (d : Board S U)
       (d.mask c).image (φ u) ≤ φ v)
     (k : b.Split X) : d.Split (φ.map X) :=
   fun _ _ => ax (k _ _)
-
 
 lemma map_stripe {κH : HX.Sig G} {H : HX G κH} {U : H.Obj} {d : Board S U} {ok'}
     (i : d.Covers ok') (φ : CutMap V U)

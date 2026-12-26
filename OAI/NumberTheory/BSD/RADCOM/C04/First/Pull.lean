@@ -130,8 +130,6 @@ def comp (q : Pull L' L'') (r : Pull L L') : Pull L L'' where
 
 @[simp]
 theorem comp_map (q : Pull L' L'') (x) : (q.comp r).map x = q.map (r.map x) := rfl
-@[simp]
-theorem comp_comap (q : Pull L' L'') (y) : (q.comp r).comap y = r.comap (q.comap y) := rfl
 
 namespace Epi
 variable {r} (h : r.Epi)

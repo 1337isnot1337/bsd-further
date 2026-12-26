@@ -66,8 +66,6 @@ instance : SMulCommClass QG ℂ Tone :=
   ⟨fun g a f =>
     val_inj <| by simp only [smul_def, val_slash, map_smul, rat_smul_slash (rational_pos g⁻¹)]⟩
 
-instance : SMulCommClass ℂ QG Tone := .symm ..
-
 theorem Cusp.move {f : Tone} (hf : f.Cusp) (g : QG) : (g • f).Cusp := hf.slash _
 
 theorem at_iff {Γ : Subgroup SG} : f.At Γ ↔ ∀ γ ∈ Γ, sgQ γ • f = f := by

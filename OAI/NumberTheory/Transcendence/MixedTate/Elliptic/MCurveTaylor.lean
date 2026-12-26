@@ -33,10 +33,6 @@ variable {T : Subring (ι → ℂ)} {f g : ι → ℂ → ℂ}
 
 namespace TaylorOver
 
-lemma congr (hf : TaylorOver T f) (e : ∀ i, f i =ᶠ[𝓝 0] g i) : TaylorOver T g where
-  analytic i := (hf.analytic i).congr (e i)
-  mem n := by simp_rw [← taylorSeries_congr (e _)]; exact hf.mem n
-
 lemma C {c : ι → ℂ} (hc : c ∈ T) : TaylorOver T (fun i _ => c i) where
   analytic _ := analyticAt_const
   mem n := by

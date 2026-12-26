@@ -14,9 +14,6 @@ variable {S A B : Obj.{0}} {m : ℕˢ}
 @[internal] def Fits (P : zMat S) (f g : S ⟶ᵢ B) : Prop :=
   ∀ i j, P i j ≠ 0 → f j = g i
 
-lemma Fits.const (P : zMat S) (b : B) : Fits P (iconst S b) (iconst S b) :=
-  fun _ _ _ => by simp only [iconst_apply]
-
 lemma Fits.map {P : zMat S} {f g : S ⟶ᵢ B} (h : Fits P f g) (u : B ⟶ᵢ A) :
     Fits P (icomp u f) (icomp u g) := fun i j hp => by rw [icomp_apply,icomp_apply,h i j hp]
 
@@ -27,7 +24,6 @@ lemma Fits.inf {P : zMat A} {f g : A ⟶ᵢ B} (h : Fits P f g) (x : HP S A) :
   unfold Port.infM at hp
   rw [x.vary_of_fiber _ (x.fiber_of_vary_ne _ hp)] at hp
   exact h _ _ hp
-
 
 lemma hpFree.const (x : HP S A) (b : B) : hpFree x (iconst S b) := by
   standardize; exact Port.free_const b
@@ -57,7 +53,6 @@ lemma Fits.tick {f g : S ⟶ᵢ fixed ℝ} (h : Fits P f g) :
 lemma hpFree.neg (h : hpFree x f) : hpFree x (-f) := by
   standardize with h; exact h.map (-·)
 
-
 lemma hpFree.zero (x : HP S A) : hpFree x (0 : S ⟶ᵢ fixed ℤ) := by
   standardize; exact Port.free_const (0:ℤ)
 
@@ -83,7 +78,6 @@ lemma hpFree.fits_shift {x : HP S (HFin m)} {f : S ⟶ᵢ B} (hf : hpFree x f)
     (z : S ⟶ᵢ fixed ℤ) : Fits (hpShift x z) f f := by
   standardize with hf
   exact fun _ _ h => hf.fiber (x.fiber_of_vary_ne _ h)
-
 
 lemma hpOrth.shift_inf [HIdx S] [ha : HFinite A]
     {x : HP S (HFin m)} {y : HP S A} (h : hpOrth x y)

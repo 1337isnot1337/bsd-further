@@ -35,9 +35,6 @@ lemma adj_induction {p : F → Prop} (zero : p 0)
   rintro a _ h ⟨n,rfl⟩
   exact base a h n
 
-lemma adj_eq_mul (M : Span F) (x : F) : adj M x = M * adj 1 x := by
-  simp [adj]
-
 lemma adj_mul (M N : Span F) (x : F) : adj M x * adj N x = adj (M * N) x := by
   let H := hull (Set.range fun k : ℕ => x ^ k)
   have b : Box H := by

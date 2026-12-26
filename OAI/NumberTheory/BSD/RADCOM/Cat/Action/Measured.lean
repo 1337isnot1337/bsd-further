@@ -35,11 +35,6 @@ theorem of_obj [C.Reg] [F.ClosedSub] (h : ∀ X, F.Dom X → q.obj (F.ob X) = X.
 
 include h
 
-theorem obj {X} (d : F.Dom X) : q.obj (F.ob X) = X.rk * c := Preserves.obj h d
-
-theorem arr {f : C.Arr} (d : F.Dom f.src) (e : F.Dom f.tgt) : q.arr (F.arr f) = len f * c :=
-  Preserves.arr h d e
-
 theorem cut {X U} (d : F.Dom X) (u : U ≤ X.full) : q (F.cut U) = len U * c := h d u
 
 theorem gap {X U V} (d : F.Dom X) (u : U ≤ X.full) (v : V ≤ X.full)

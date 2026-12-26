@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
 public import Mathlib.Data.Finset.Union
@@ -45,9 +46,6 @@ structure Good (S : C.Weave ι) : Prop where
     Disjoint s t → Disjoint s u → Disjoint t u →
     S.mul (s ∪ t) u ⊚ S.mul s t * (S.obj u).id =
     S.mul s (t ∪ u) ⊚ (S.obj s).id * S.mul t u
-
-instance : One (C.Weave ι) :=
-  ⟨⟨fun _ => 1, 1, fun _ _ => 1⟩⟩
 
 /-- Tensoring two Weaves, defined objectwise. -/
 instance : Mul (C.Weave ι) where

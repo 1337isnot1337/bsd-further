@@ -20,20 +20,10 @@ namespace Wave
 variable {p : Primes} {M : Type} [AddCommGroup M] [Module ℤ_[p] M]
 
 instance : Module ℤ_[p] (Tide p M) := deck
-instance : SMulCommClass ℤ_[p] (QL p) (Tide p M) := deck_comm'
-instance : SMulCommClass (QL p) ℤ_[p] (Tide p M) := deck_comm
 instance : IsScalarTower ℤ_[p] (QL p) (Tide p M) := tower
 
 theorem ink_smul (x : Tide p M) (a : ℤ_[p]) : algebraMap _ (QL p) a • x = a • x :=
   algebraMap_smul _ _ _
-
-/-- Evaluation map. -/
-def sample (z : QL p) : Tide p M →ₗ[ℤ_[p]] M where
-  __ := read z
-  map_smul' _ _ := rfl
-
-@[simp]
-theorem sample_apply (z : QL p) (x : Tide p M) : sample z x = x z := rfl
 
 section
 variable (G : Type) [Monoid G] [DistribMulAction G M] [SMulCommClass G ℤ_[p] M]
@@ -52,9 +42,6 @@ section
 variable [DistribMulAction GA M] [SMulCommClass GA ℤ_[p] M]
 instance : DistribMulAction GA (Tide p M) := liftAction GA
 instance : SMulCommClass GA (QL p) (Tide p M) := ⟨fun _ _ _ => rfl⟩
-instance : SMulCommClass (QL p) GA (Tide p M) := ⟨fun _ _ _ => rfl⟩
-instance : SMulCommClass GA ℤ_[p] (Tide p M) := ⟨fun _ _ _ => ext fun _ => smul_comm _ _ _⟩
-instance : SMulCommClass ℤ_[p] GA (Tide p M) := .symm _ _ _
 
 @[simp] lemma ga_apply (g : GA) (x : Tide p M) (z) : (g • x) z = g • x z := rfl
 end
@@ -63,9 +50,6 @@ section
 variable [DistribMulAction GQ M] [SMulCommClass GQ ℤ_[p] M]
 instance : DistribMulAction GQ (Tide p M) := liftAction GQ
 instance : SMulCommClass GQ (QL p) (Tide p M) := ⟨fun _ _ _ => rfl⟩
-instance : SMulCommClass (QL p) GQ (Tide p M) := ⟨fun _ _ _ => rfl⟩
-instance : SMulCommClass GQ ℤ_[p] (Tide p M) := ⟨fun _ _ _ => ext fun _ => smul_comm _ _ _⟩
-instance : SMulCommClass ℤ_[p] GQ (Tide p M) := .symm _ _ _
 
 @[simp] lemma gq_apply (g : GQ) (x : Tide p M) (z) : (g • x) z = g • x z := rfl
 end

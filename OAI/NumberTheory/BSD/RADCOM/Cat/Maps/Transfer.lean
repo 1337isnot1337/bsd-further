@@ -73,32 +73,10 @@ theorem faithful [G.Faithful] : F.Faithful where
     rwₒ [← (i.model f.src).arr_inj (i.model f.tgt), model_arr, model_arr]
     assumption
 
-theorem full [G.Full] : F.Full where
-  surj X Y d e g t := by
-    obtain ⟨f, s, h⟩ := (i.model X).arr_surj (i.model Y) (g := g) (by wt)
-    rwₒ [model_arr] at h
-    exact ⟨f, by wt, h⟩
-
 theorem essSurj [G.EssSurj] (dom : ∀ X, G.Dom X → F.Dom X) : F.EssSurj where
   ess_surj Y := by
     obtain ⟨m, e⟩ := EssSurj.ess_surj (F := G) Y
     exact ⟨_, (i.rel_pull (dom _ m.dom)).tgt.trans e⟩
-
-theorem exactOn [G.ExactOn] : F.ExactOn where
-  short {f g} h d e k := by
-    have := h.mid.symm
-    have := (i.model f.src).shortExact_arr (i.model f.tgt) (i.model g.tgt)
-      (by wt) (by wt) h
-    rwₒ [model_arr, model_arr] at this
-    exact this
-
-theorem midExact [G.MidExact] : F.MidExact where
-  mid {f g} h d e k := by
-    have := h.mid.symm
-    have := (i.model f.src).exact_arr (i.model f.tgt) (i.model g.tgt)
-      (by wt) (by wt) h
-    rwₒ [model_arr, model_arr] at this
-    exact this
 
 variable [F.PP] [G.PP]
 
@@ -132,10 +110,6 @@ section
 variable (F : C.Map D) (K : D.Map E) (w : ∀ X, F.Dom X → K.Dom (F.ob X))
 include w
 
-theorem faithful_of_comp (h : (K.comp F).Faithful) : F.Faithful where
-  inj p d e r :=
-    h.inj p ⟨d, w _ d⟩ ⟨e, w _ e⟩ (congrArg K.arr r)
-
 theorem full_of_comp [K.Faithful] (h : (K.comp F).Full) : F.Full where
   surj X Y d e g t := by
     have := w _ d
@@ -154,24 +128,6 @@ theorem essSurj_of_comp [K.Total] [K.Full] [K.Faithful]
     exact ⟨⟨l.src, Y, l.dom.1, f, t, i⟩, rfl⟩
 
 variable [K.PP]
-
-theorem exactOn_of_comp [K.Reflects] (h : (K.comp F).ExactOn) : F.ExactOn where
-  short s d e k := by
-    have := s.mid.symm
-    have := w _ d
-    have := w _ e
-    have := w _ k
-    rwₒ [← K.shortExact_arr_iff]
-    exact h.short s (by wt) (by wt) (by wt)
-
-theorem midExact_of_comp [K.Reflects] (h : (K.comp F).MidExact) : F.MidExact where
-  mid s d e k := by
-    have := s.mid.symm
-    have := w _ d
-    have := w _ e
-    have := w _ k
-    rwₒ [← K.exact_arr_iff]
-    exact h.mid s (by wt) (by wt) (by wt)
 
 variable [F.PP]
 

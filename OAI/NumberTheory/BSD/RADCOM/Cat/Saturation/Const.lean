@@ -24,10 +24,7 @@ def link (h : r.Fixed X) : r.φ.UPLink where
   iso_on := by rw [r.ob_eq h]; wt
   isIso := by wt
 
-@[simp] theorem src_link (h : r.Fixed X) (i) : (r.link h).src i = X := rfl
-@[simp] theorem tgt_link (h : r.Fixed X) : (r.link h).tgt = X := rfl
 @[simp] theorem iso_link (h : r.Fixed X) : (r.link h).iso = X.id := rfl
-
 
 theorem link_mul (hX : r.Fixed X) (hY : r.Fixed Y) (h : r.Fixed (X * Y)) :
     r.link h = r.link hX * r.link hY := by

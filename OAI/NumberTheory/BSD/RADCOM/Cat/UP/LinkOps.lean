@@ -49,12 +49,6 @@ theorem iso_toLink (l : F.UPLink) : l.toLink.iso = l.iso := rfl
 theorem ext_link {l m : F.UPLink} (h : l.src = m.src) (e : l.toLink = m.toLink) : l = m :=
   ext h (congrArg Link.iso e)
 
-@[simp, wt]
-theorem src_ofLink (l : F.Link) (hx : Fits U X) (he) : (ofLink l hx he).src = X := rfl
-
-@[simp, wt]
-theorem tgt_ofLink (l : F.Link) (hx : Fits U X) (he) : (ofLink l hx he).tgt = l.tgt := rfl
-
 @[simp]
 theorem toLink_ofLink (l : F.Link) (hx : Fits U X) (he) : (ofLink l hx he).toLink = l :=
   Link.ext he rfl
@@ -63,8 +57,6 @@ instance : Zero F.UPLink := ⟨ofLink 0 fits_zero (UP.ob_zero U C)⟩
 
 instance : Inhabited F.UPLink := ⟨0⟩
 
-@[simp, wt]
-theorem src_zero : (0 : F.UPLink).src = fun _ => 0 := rfl
 @[simp, wt]
 theorem tgt_zero : (0 : F.UPLink).tgt = 0 := rfl
 @[simp]

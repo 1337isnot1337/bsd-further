@@ -30,11 +30,6 @@ lemma castExtend_smul (σ : A →+* A) (e : X.base σ = Y)
     castExtend σ e (k • s) = σ k • castExtend σ e s := by
   cases e; rfl
 
-lemma castExtend_comp (σ τ : A →+* A) (e : X.base (σ.comp τ) = Z)
-    (d : X.base τ = Y) (c : Y.base σ = Z) (s : X.Fn) :
-    castExtend (σ.comp τ) e s = castExtend σ c (castExtend τ d s) := by
-  cases d; cases c; rfl
-
 end Space
 
 namespace Line
@@ -81,18 +76,6 @@ lemma twist_algebraMap (k : KB) :
   simpa only [Algebra.smul_def, mul_one, map_one] using
     twist_smul σ (1 : X.Fn) k
 
-@[simp] lemma twist_one : X.twist 1 s = s := rfl
-
-lemma twist_mul :
-    X.twist (σ * τ) s = X.twist σ (X.twist τ s) :=
-  castExtend_comp σ.toRingHom τ.toRingHom _ _ _ _
-
-@[simp] lemma twist_inv_twist : X.twist σ⁻¹ (X.twist σ s) = s := by
-  rw [← twist_mul, inv_mul_cancel, twist_one]
-
-@[simp] lemma twist_twist_inv : X.twist σ (X.twist σ⁻¹ s) = s := by
-  rw [← twist_mul, mul_inv_cancel, twist_one]
-
 end Space
 
 namespace Line
@@ -115,9 +98,6 @@ lemma twist_mul : twist (σ * τ) L = twist σ (twist τ L) :=
 
 @[simp] lemma twist_inv_twist : twist σ⁻¹ (twist σ L) = L := by
   rw [← twist_mul, inv_mul_cancel, twist_one]
-
-@[simp] lemma twist_twist_inv : twist σ (twist σ⁻¹ L) = L := by
-  rw [← twist_mul, mul_inv_cancel, twist_one]
 
 end Line
 

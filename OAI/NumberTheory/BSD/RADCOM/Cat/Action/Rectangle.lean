@@ -146,10 +146,4 @@ instance (X : R.Ob) : (a.left X).PP where
   map g V _ _ h := by rwₒ [left_arr, map_star_cut, map_id, inf_idem]
   comap g V _ _ h := (a.comap_id_star X h).symm
 
-@[simp] theorem right_cut (Y : N.Ob) (U : R.Cut) :
-    (a.right Y).cut U = U ⋆[a] Y.full := rfl
-
-@[simp] theorem left_cut (X : R.Ob) (V : N.Cut) :
-    (a.left X).cut V = X.full ⋆[a] V := rfl
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Action

@@ -30,9 +30,6 @@ namespace Ob
 
 theorem full_eq_bot : X.full = ⊥ ↔ X = 0 := ⟨StrictZero.eq_zero _, fun h => h ▸ full_zero⟩
 
-theorem sub_eq_zero (h : U ≤ X.full) : X.sub U = 0 ↔ U = ⊥ :=
-  full_eq_bot.symm.trans (full_sub_eq_bot h)
-
 theorem quot_eq_zero (h : U ≤ X.full) : X.quot U = 0 ↔ U = X.full :=
   full_eq_bot.symm.trans (full_quot_eq_bot h)
 

@@ -20,11 +20,6 @@ lemma Core.typed [W.Zonal] [W.RRegular P] {q : PacketRF W P E} (h : q.Core s c) 
 section Agreement
 variable [W.Here] [W.RRegular P] {q q' : PacketRF W P E} {f k : HMat ℕ → (W.R P).Arr}
 
-lemma Iso.congr (i : q.Iso s q' f)
-    (e : ∀ ⦃A⦄, (WallDom.rat s).Valid A → f A = k A) : q.Iso s q' k where
-  wall := i.wall.congr (WallDom.axes_closed ..) e
-  cut_eq a v B w g b := by rw [← e a, i.cut_eq a v]
-
 lemma Iso.symm (i : q.Iso s q' f) (t : q.Typed s) (t' : q'.Typed s) :
     q'.Iso s q (fun A => (f A).inv) where
   wall := i.wall.symm (WallDom.axes_closed ..) t.wall t'.wall

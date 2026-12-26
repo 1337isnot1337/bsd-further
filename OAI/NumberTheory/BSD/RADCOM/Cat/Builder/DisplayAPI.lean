@@ -119,16 +119,6 @@ theorem cut_back_of_le {U} (hu : U ≤ (F.obj A).full) : F.cut (h.back A U) = U 
 theorem back_cut (u : Cut A) : h.back A (F.cut u) = u := by
   rw [← h.cut_inj, h.cut_back_of_le (F.cut_full _)]
 
-def cutIso (h : F.ExactCopy) (A) : Cut A ≃o Set.Iic (F.obj A).full where
-  toFun u := ⟨F.cut u, F.cut_full u⟩
-  invFun U := h.back A U.1
-  left_inv := h.back_cut
-  right_inv U := Subtype.ext (h.cut_back_of_le U.2)
-  map_rel_iff' := h.cut_le ..
-
-@[simp]
-theorem cutIso_apply (u : Cut A) : (h.cutIso A u).val = F.cut u := rfl
-
 end ExactCopy
 
 namespace Simulation

@@ -135,8 +135,6 @@ lemma gross_lower (base : ℝ) (h : F.I → ℝ) :
   rw [scene_price]
   exact run_le_run _ (add_le_add le_rfl (fire (sx.add sz) _ _ fireable))
 
-local instance (priority := high) (a b : F.Slot) : Decidable (a = b) := Classical.propDecidable _
-
 /--
 Gross price lower bound including bonus. Baseline estimate (`x`)
 yields long round; shifted estimates (`upper`, `lower`) control

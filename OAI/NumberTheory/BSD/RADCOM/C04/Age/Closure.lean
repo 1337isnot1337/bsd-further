@@ -111,12 +111,6 @@ def extend : EventChart L μ where
   has_inter h g := h.inter g
   closed h hae hx := .lim h hae hx
 
-@[simp] lemma lo_extend : C.extend.lo = C.lo := rfl
-
-@[simp] lemma hi_extend : C.extend.hi = C.hi := rfl
-
-@[simp] lemma scale_extend : C.extend.scale = C.scale := rfl
-
 lemma Has.extend {C : Prechart L μ} {e x} (h : C.Has e x) : C.extend.Has e x :=
   Ext.base h
 

@@ -30,12 +30,10 @@ def obj (A : O) : r.sheet.Ob := A
 def lab (X : r.sheet.Ob) : O := X
 
 @[simp] theorem lab_obj (A) : r.lab (r.obj A) = A := rfl
-@[simp] theorem obj_lab (X) : r.obj (r.lab X) = X := rfl
 
 theorem obj_injective : Function.Injective r.obj := fun _ _ h => h
 theorem obj_surjective : Function.Surjective r.obj := fun X => ⟨r.lab X, rfl⟩
 
-@[simp] theorem obj_inj (A B) : r.obj A = r.obj B ↔ A = B := .rfl
 theorem obj_zero : r.obj r.zero = 0 := rfl
 theorem obj_plus (A B) : r.obj (r.plus A B) = r.obj A ⊞ r.obj B := rfl
 
@@ -118,9 +116,6 @@ theorem cut_le_iff (h : r.good U) (S) : r.cut U h ≤ S ↔ U ≤ r.piece A S :=
 @[simp] theorem cut_le_cut (hu : r.good U) (hv : r.good V) :
     r.cut U hu ≤ r.cut V hv ↔ U ≤ V := by rw [cut_le_iff, piece_cut]
 
-@[simp] theorem cut_inj (hu : r.good U) (hv : r.good V) :
-    r.cut U hu = r.cut V hv ↔ U = V := by simp [le_antisymm_iff]
-
 theorem cut_piece (A S) :
     r.cut _ (r.piece_good A S) = S ⊓ (r.obj A).full := by
   refine le_antisymm (le_inf ((r.cut_le_iff ..).mpr le_rfl) (r.cut_le _)) ?_
@@ -148,8 +143,6 @@ def hom (A B) (f : r.sheet.Arr) : E A →+ E B := r.entry A B f.run
 section Arrows
 variable (f : E A →+ E B) (hf : r.Admits f)
 
-@[simp] theorem src_arrow : (r.arrow f hf).src = r.obj A := rfl
-@[simp] theorem tgt_arrow : (r.arrow f hf).tgt = r.obj B := rfl
 theorem arrow_on : r.arrow f hf :ₒ r.obj A ⟶ r.obj B := ⟨rfl,rfl⟩
 
 theorem arrow_apply (x) : r.arrow f hf x = r.single B (f (r.eval A x)) := rfl
@@ -163,10 +156,6 @@ theorem arrow_congr {f g : E A →+ E B} {hf : r.Admits f} {hg : r.Admits g}
 @[simp] theorem arrow_id (A) :
     r.arrow _ (r.admits_id A) = (r.obj A).id := rfl
 
-@[simp] theorem arrow_zero (A B) :
-    r.arrow _ (r.admits_zero A B) = (r.obj A).zero (r.obj B) :=
-  Arr.ext rfl rfl fun _ => map_zero (r.single B)
-
 theorem arrow_add (g : E A →+ E B) (hg : r.Admits g) :
     r.arrow _ (hf.add hg) = r.arrow f hf + r.arrow g hg := by
   refine Arr.ext rfl rfl fun x => ?_
@@ -177,12 +166,6 @@ theorem arrow_comp (g : E C →+ E A) (hg : r.Admits g) :
     r.arrow _ (hf.comp hg) = r.arrow f hf ⊚ r.arrow g hg := by
   refine Arr.ext rfl rfl fun x => ?_
   simp [arrow_apply]
-
-@[simp] theorem arrow_fst (A B) :
-    r.arrow _ (r.admits_wire (r.fst_wire A B)) = (r.obj A).fst (r.obj B) := rfl
-
-@[simp] theorem arrow_snd (A B) :
-    r.arrow _ (r.admits_wire (r.snd_wire A B)) = (r.obj A).snd (r.obj B) := rfl
 
 @[simp] theorem arrow_inl (A B) :
     r.arrow _ (r.admits_wire (r.inl_wire A B)) = (r.obj A).inl (r.obj B) := rfl

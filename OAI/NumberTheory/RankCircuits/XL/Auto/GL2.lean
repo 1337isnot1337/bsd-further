@@ -280,7 +280,6 @@ def toGL : GL2 R ≃* Matrix.GeneralLinearGroup (Fin 2) R where
   right_inv M := Units.ext (mat_ofGL M)
 
 @[simp] lemma val_toGL : (toGL X).val = mat X := rfl
-@[simp] lemma ofGL_toGL : ofGL (toGL X) = X := rfl
 @[simp] lemma symm_toGL : toGL.symm M = ofGL M := rfl
 @[simp] lemma toGL_ofGL : toGL (ofGL M) = M := toGL.apply_symm_apply M
 
@@ -302,8 +301,6 @@ variable (g : Matrix.SpecialLinearGroup (Fin 2) R)
 
 @[simp] lemma mat_ofSL : mat (ofSL g) = g := mat_ofGL _
 
-@[simp] lemma ofSL_a : (ofSL g).a = g 0 0 := rfl
-@[simp] lemma ofSL_b : (ofSL g).b = g 0 1 := rfl
 @[simp] lemma ofSL_c : (ofSL g).c = g 1 0 := rfl
 @[simp] lemma ofSL_d : (ofSL g).d = g 1 1 := rfl
 
