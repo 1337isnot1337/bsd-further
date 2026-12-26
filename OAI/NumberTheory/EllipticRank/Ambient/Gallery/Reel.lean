@@ -24,7 +24,7 @@ lemma spool_void {k} {f : Advert z.toPlayhouse} (h : f.Fit) (s : f.Print k)
     {a} (e : f.width a = 0) :
     (z.cable k).image (z.spool a) = ⊥ := by
   have v : z.axis 0 = ⊥ := by
-    rw [← Zone.dim_eq_zero,z.axis_dim z.size_zero,Scale.res_zero,mul_zero]
+    rw [← Zone.dim_eq_zero, z.axis_dim z.size_zero, Scale.res_zero, mul_zero]
   have t := z.image_spool_le_axis h s a
   rw [e,v] at t
   exact eq_bot_iff.mpr t

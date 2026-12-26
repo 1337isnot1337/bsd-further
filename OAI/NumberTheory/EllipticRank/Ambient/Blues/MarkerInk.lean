@@ -70,4 +70,4 @@ lemma marked_ext [Spectrum.WAPI] (hs : z.Lamp s) {p q : (z.X s).El ⊤}
 lemma sheet_dim (h : z.cfg.Strip x) :
     (z.V x).dim = z.base.unit * z.G.res x := by
   change (z.sheets.v x).obj.dim = _
-  rw [Zone.dim_obj,z.axis_strip h,z.axis_dim (z.fits h)]
+  rw [Zone.dim_obj, z.axis_strip h, z.axis_dim (z.fits h)]
