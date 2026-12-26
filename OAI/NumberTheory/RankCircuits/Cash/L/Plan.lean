@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public meta import OAI.NumberTheory.RankCircuits.Cash.L.Points
@@ -18,24 +19,14 @@ structure Wide where
   lits : Array Lit
   refute : Array Ev → Build Expr
 
-def registerWide (c : Wide) : Register Unit := do
-  let mut pos : Std.HashMap Nat Nat := {}
-  let mut ds : Array (Nat × Nat) := #[]
-  let mut which := #[]
-  for l in c.lits do
-    let r ← intern l.p
-    let d := r.turn (complD (maskOf l.kind))
-    let k := pos.getD r.id ds.size
-    which := which.push (k,d,r.r)
-    if k < ds.size then
-      let d := d &&& ds[k]!.2
-      if d == 0 then return
-      ds := ds.set! k (r.id,d)
-    else
-      ds := ds.push (r.id,d)
-      pos := pos.insert r.id k
-  pushBox <| nogood ds fun es =>
-    c.refute (which.map fun (k,d,s) => (es[k]!.relax d).scale s)
+/-- A binary clause from cash uses the same complementary domains as a longer one. -/
+def Wide.ofClause (c : Clause) : Wide where
+  lits := #[c.a, c.b]
+  refute es := do
+    ap ``orClash #[
+      ← vl c.a.p, ← vl c.b.p, kindExpr c.a.kind, kindExpr c.b.kind,
+      ← c.pf, ← es[0]!.pf, ← es[1]!.pf
+    ]
 
 /-- Cash problem plus log points and products. -/
 structure Input extends Problem where
@@ -127,10 +118,11 @@ def give (f : Fact) : Track Unit := do
   fact f
   seed f.p
 
-def clause (c : Clause) : Track Unit := do
-  registerClause c
-  seed c.a.p
-  seed c.b.p
+def clause (c : Wide) : Track Unit := do
+  let failures ← c.lits.mapM fun l => do
+    return (← intern l.p, complD (maskOf l.kind))
+  registerNogood failures c.refute
+  for l in c.lits do seed l.p
 
 variable (ps : Points)
 
@@ -189,11 +181,9 @@ def direct (s : Input) : Track Unit := do
 def setup (s : Input) : Track Unit := do
   fact (Fact.pos 1)
   fact Fact.zero
-  for c in s.clauses do clause c
+  for c in s.clauses do clause (.ofClause c)
   for f in s.facts do give f
-  for c in s.wide do
-    registerWide c
-    for l in c.lits do seed l.p
+  for c in s.wide do clause c
   for p in s.seeds do seed p
   for (p,q) in s.edges do
     let i ← seed? p
@@ -209,7 +199,7 @@ def setup (s : Input) : Track Unit := do
     if x == y then give (ps.theory.square p r)
     else
       let c := ps.theory.prod p q r
-      unless c.b.p.isZero do clause c
+      unless c.b.p.isZero do clause (.ofClause c)
   for p in ps.all do ps.theory.registerZero p
   direct ps s
 

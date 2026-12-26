@@ -140,25 +140,28 @@ end OrderBox
 
 noncomputable def oneK : K := leaf ⟨1, 0, 0⟩ eps
 
+/-- For positive x, the gap (x - 1) - log x is positive except at x = 1,
+where both the gap and x - 1 vanish. -/
+theorem tangentCases {x l d e : K} (h : Link x l) (hd : Diff x oneK d)
+    (he : Diff d l e) (xp : 0 < x) : 0 < e ∨ (d = 0 ∧ e = 0) := by
+  rw [diffEq he, diffEq hd, oneK, ← normOne, ← h]
+  rcases eq_or_ne x 1 with rfl | ne
+  · right
+    simp [Law.one]
+  exact Or.inl (sub_pos.mpr (Law.tangent x xp ne))
+
 theorem tangent
     (x l d e : K)
     (h : Link x l) (hd : Diff x oneK d) (he : Diff d l e) (p : D x 1) (q : D d 3) (r : D e 6)
     : False := by
-  have xp : 0 < x := unpackD x .gt p
-  have hd : d = x - 1 := by rw [diffEq hd, oneK, ← normOne]
-  have dn : d ≠ 0 := unpackNot d .eq q
-  rw [hd, sub_ne_zero] at dn
-  apply unpackNot e .gt r
-  rw [diffEq he, hd, ← h]
-  exact sub_pos.mpr (Law.tangent x xp dn)
+  rcases tangentCases h hd he (unpackD x .gt p) with pos | ⟨zero, _⟩
+  · exact unpackNot e .gt r pos
+  · exact unpackNot d .eq q zero
 
 theorem tangentWeak
     (x l d e : K) (h : Link x l) (hd : Diff x oneK d) (he : Diff d l e) (p : D x 1) (r : D e 2)
     : False := by
-  have xp : 0 < x := unpackD x .gt p
   apply unpackNot e .ge r
-  rw [diffEq he, diffEq hd, oneK, ← normOne, ← h]
-  apply sub_nonneg.mpr
-  rcases eq_or_ne x 1 with eq | ne
-  · rw [eq, Law.one, sub_self]
-  exact (Law.tangent x xp ne).le
+  rcases tangentCases h hd he (unpackD x .gt p) with pos | ⟨_, zero⟩
+  · exact pos.le
+  · exact zero.ge

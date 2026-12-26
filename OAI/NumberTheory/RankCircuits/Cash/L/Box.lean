@@ -238,23 +238,30 @@ def addUnit (e : Ev) : Register Unit := do
 
 def fact (f : Fact) : Register Unit := addUnit (.ofFact f)
 
-def registerClause (c : Clause) : Register Unit := do
-  let p := c.a.p
-  let q := c.b.p
-  let i ← intern p
-  let j ← intern q
-  let a := i.turn (complD (maskOf c.a.kind))
-  let b := j.turn (complD (maskOf c.b.kind))
-  let conflict : Ev → Ev → Build Expr := fun u v => do
-    ap ``orClash #[
-      ← vl p, ← vl q, kindExpr c.a.kind, kindExpr c.b.kind,
-      ← c.pf, ← (u.scale i.r).pf, ← (v.scale j.r).pf
-    ]
-  if i.id == j.id then
-    if a &&& b != 0 then
-      pushBox <| nogood #[(i.id, a &&& b)] fun es => conflict (es[0]!.relax a) (es[0]!.relax b)
-  else
-    pushBox <| nogood #[(i.id, a), (j.id, b)] fun es => conflict es[0]! es[1]!
+/--
+Forbid a simultaneous choice of signs on polynomials. Multiples of the same
+monic polynomial restrict one sign, so intersect their domains after accounting
+for the sign of each multiplier. An empty intersection needs no constraint.
+-/
+def registerNogood (restrictions : Array (Ref × Nat))
+    (conflict : Array Ev → Build Expr) : Register Unit := do
+  let mut pos : Std.HashMap Nat Nat := {}
+  let mut ds : Array (Nat × Nat) := #[]
+  let mut which := #[]
+  for (r, mask) in restrictions do
+    let d := r.turn mask
+    let k := pos.getD r.id ds.size
+    which := which.push (k, d, r.r)
+    if k < ds.size then
+      let common := d &&& ds[k]!.2
+      if common == 0 then return
+      ds := ds.set! k (r.id, common)
+    else
+      ds := ds.push (r.id, d)
+      pos := pos.insert r.id k
+  -- Recover each original restriction from the intersection in its row.
+  pushBox <| nogood ds fun es =>
+    conflict (which.map fun (k, d, scale) => (es[k]!.relax d).scale scale)
 
 /-- Register a product pair (IDs for monic nonconstant polynomials). -/
 def product (i j : Nat) : Register Unit := do

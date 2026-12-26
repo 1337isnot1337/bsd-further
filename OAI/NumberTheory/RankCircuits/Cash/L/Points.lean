@@ -66,8 +66,8 @@ def registerZero (p : Point) : Register Unit := do
   unless p.x.asConst?.isSome || p.l.isZero do
     let i ← intern p.x
     let j ← intern p.l
-    pushBox <| nogood #[(i.id,4),(j.id,3)] fun es => do
-      t.ap ``atZero #[← vl p.x, ← vl p.l, ← p.pf, ← (es[0]!.scale i.r).pf, ← (es[1]!.scale j.r).pf]
+    registerNogood #[(i, maskOf .eq), (j, complD (maskOf .eq))] fun es => do
+      t.ap ``atZero #[← vl p.x, ← vl p.l, ← p.pf, ← es[0]!.pf, ← es[1]!.pf]
 
 def tg (p : Point) : Vec := (p.x + -(1:Vec)) + -p.l
 
@@ -80,10 +80,11 @@ def registerTangent (p : Point) : Register Unit := do
   let k ← intern e
   let args : Build (Array Expr) := do
     return #[← vl p.x, ← vl p.l, ← vl d, ← vl e, ← p.pf, ← addOk d 1, ← addOk e p.l]
-  pushBox <| nogood #[(i.id,i.turn 1), (k.id,k.turn 2)] fun es => do
-    t.ap ``tangentWeak ((← args) ++ #[← (es[0]!.scale i.r).pf, ← (es[1]!.scale k.r).pf])
-  pushBox <| nogood #[(i.id,i.turn 1), (j.id,3), (k.id,k.turn 6)] fun es => do
-    t.ap ``tangent ((← args) ++ #[← (es[0]!.scale i.r).pf, ← (es[1]!.scale j.r).pf, ← (es[2]!.scale k.r).pf])
+  let positive := (i, maskOf .gt)
+  registerNogood #[positive, (k, complD (maskOf .ge))] fun es => do
+    t.ap ``tangentWeak ((← args) ++ (← es.mapM (·.pf)))
+  registerNogood #[positive, (j, complD (maskOf .eq)), (k, complD (maskOf .gt))] fun es => do
+    t.ap ``tangent ((← args) ++ (← es.mapM (·.pf)))
 
 def registerPair (p q : Point) : Register Unit := do
   let d := p.x + -q.x

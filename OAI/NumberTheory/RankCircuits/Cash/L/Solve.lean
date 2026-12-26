@@ -186,40 +186,20 @@ def eqBasis : Propagate Unit := do
         lp ← LP.pivot lp k (LP.cell lp k).col i r a 0
   set { s with lp, eqDone := lp.facts.size }
 
-/-- Implied domain for row expressed as combination on basis. -/
-def infer (s : LP.State) (p : Vec) : Nat :=
-  p.fold
-    (fun d k c =>
-      if d == topMask then
-        d
-      else
-        match (LP.cell s k).con with
-        | none => topMask
-        | some j =>
-          match (LP.fact s j).kind with
-          | .eq => d
-          | .gt =>
-            if c < 0 then
-              if d &&& 1 != 0 then topMask else 2
-            else if d &&& 2 != 0 then
-              topMask
-            else
-              1
-          | .ge =>
-            if c < 0 then
-              if d &&& 1 != 0 then
-                topMask
-              else if d == 2 then
-                2
-              else
-                6
-            else if d &&& 2 != 0 then
-              topMask
-            else if d == 1 then
-              1
-            else
-              5)
-    4
+/--
+Infer a bound on a row or its negation. Equality terms contribute zero.
+The inequality terms must point the same way, and one strict term makes
+the sum strict. A free slot or opposing bounds give no sign information.
+-/
+def infer (s : LP.State) (p : Vec) : Option (Kind × Bool) :=
+  p.fold (fun acc k c => do
+    let (sum, neg) ← acc
+    let i ← (LP.cell s k).con
+    let term := (LP.fact s i).kind
+    if term == .eq then return (sum, neg)
+    let flip := decide (c < 0)
+    guard (sum == .eq || neg == flip)
+    return (sum.add term, flip)) (some (.eq, false))
 
 def quick (i : Nat) : Propagate Bool := do
   let s ← get
@@ -228,12 +208,11 @@ def quick (i : Nat) : Propagate Bool := do
   let p := db.vars[i]!
   if p.fold (fun a k _ => a || ! s.lp.cells.contains k) false then return false
   let r ← LP.row s.lp p
-  let t := infer s.lp r
-  if subMask d t then return false
-  if t == 2 || t == 6 then
-    assertD db i <| (Ev.ofFact (← LP.prove s.lp (-r))).neg
-  else
-    assertD db i <| Ev.ofFact (← LP.prove s.lp r)
+  let some (kind, neg) := infer s.lp r | return false
+  let mask := maskOf kind
+  if subMask d (if neg then swapD mask else mask) then return false
+  let ev := Ev.ofFact (← LP.prove s.lp (if neg then -r else r))
+  assertD db i (if neg then ev.neg else ev)
   return true
 
 def saturate : Propagate Unit := do
