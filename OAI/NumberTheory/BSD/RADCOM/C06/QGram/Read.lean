@@ -50,27 +50,6 @@ private lemma path_pair (hj : Test J)
       insert_union, singleton_union, mul_assoc (br e.b _), mul_comm (br f.b _)]
     rfl
 
-private lemma path_point (hj : Test J) (he : Disjoint s e.supp) :
-    Path J s {e} e.a e.a 1 1 where
-  fresh := Fresh.singleton.mpr he
-  tail := by simp
-  head := by simp
-  op := .one
-  cycle g hg ha hb := by
-    -- Plücker through a repeated endpoint turns this into a one-cycle.
-    rw [footprint_singleton] at hg
-    have h₁ := Batch.fresh (Batch.singleton e)
-    have h₂ : Fresh (∅ ∪ footprint {e}) {g} := by simpa using hg
-    have ta := (QMat.RealRay.unit' g.a_mem ha.symm).tint
-    have tb := (QMat.RealRay.unit' g.b_mem hb.symm).tint
-    rw [mul_one, arc, bra_comm (unitRow e.a) (unitRow g.a),
-      (hj.shell (h₁.append h₂)).contract ta (.unitRow e.a) tb]
-    rw [← br, br_comm, ← add_zero (0 : HMat ℕ),
-      hj.tensorial.split_op h₁ h₂
-        (ux_on (QMat.cols_unitRow (by simp))) (br_on (by simp) (by simp))
-        (HMat.on_zero _) (HMat.on_zero _),
-      hj.u_a, hj.one g.reads_self (hb.symm.trans ha), one_mul, qRe_inner]
-
 variable (ht : Tensorial J s P) (hj : Test J) (hw : W.On s)
 include ht hj hw
 
@@ -112,19 +91,6 @@ private lemma arc_expand (he : Disjoint s e.supp)
   simpa only [mul_one] using!
     (path_single hj he e.reads_self).expand ht hj hw hx hy (F.mono (by simpa))
 
-/-- Independence within same label, by common fresh frame. -/
-private lemma arc_ind (he : Disjoint s e.supp) (hf : Disjoint s f.supp)
-    {c d : Color} (hx : x.RealRay c s) (hy : y.RealRay d s)
-    (hea : color e.a = c) (heb : color e.b = d)
-    (hfa : color f.a = c) (hfb : color f.b = d)
-    (heq : e.q = f.q) :
-    (arc x y e • P {e}) W = (arc x y f • P {f}) W := by
-  obtain ⟨F⟩ := exists_frame (s ∪ (e.supp ∪ f.supp)) c d qb.orthonormal
-  rw [arc_expand ht hj hw he hea heb hx hy F
-      (union_subset_union Subset.rfl subset_union_left),
-    arc_expand ht hj hw hf hfa hfb hx hy F
-      (union_subset_union Subset.rfl subset_union_right), heq]
-
 open GramAux
 variable {i j : ℕ}
 
@@ -142,15 +108,24 @@ private lemma re_sum (r : Fin 4 → ℝ) :
 private lemma Path.raw_read (h : Path J s T a b A q)
     (hi : i ∈ s) (hj' : j ∈ s) (ha : color i = color a) (hb : color j = color b) :
     ((br i a * br j b * A) • P T) W = -2 * (q * raw s P W i j).re := by
-  obtain ⟨F⟩ := exists_frame (s ∪ footprint T) (color a) (color b) qb.orthonormal
+  -- Use one frame for the path and all four probes defining the raw entry.
+  let E := edge s (color i) (color j)
+  let t := footprint (univ.image E)
+  obtain ⟨F⟩ := exists_frame ((s ∪ footprint T) ∪ t) (color a) (color b) qb.orthonormal
+  have hx := QMat.RealRay.unit' hi ha
+  have hy := QMat.RealRay.unit' hj' hb
   unfold br
-  rw [h.expand ht hj hw (.unit' hi ha) (.unit' hj' hb) F, raw_apply P W hi hj', re_sum]
+  rw [h.expand ht hj hw hx hy (F.mono subset_union_left), raw_apply P W hi hj', re_sum]
   refine sum_congr rfl fun k _ => ?_
-  obtain ⟨he,hea,heb,heq⟩ := edge_spec s (color i) (color j) k
-  congr 1
-  exact arc_ind ht hj hw ((F.de k).mono_left subset_union_left) he
-    (.unit' hi ha) (.unit' hj' hb) (F.ea k) (F.eb k) (hea.trans ha) (heb.trans hb)
-    ((F.eq k).trans heq.symm)
+  -- The probe labelled qb k picks out just the kth frame coefficient.
+  obtain ⟨he, hea, heb, heq⟩ := edge_spec s (color i) (color j) k
+  have hs : (E k).supp ⊆ t := supp_subset (mem_image_of_mem E (mem_univ k))
+  have hk := arc_expand ht hj hw he (hea.trans ha) (heb.trans hb) hx hy F
+    (union_subset_union subset_union_left hs)
+  rw [heq] at hk
+  simp only [orthonormal_iff_ite.mp qb.orthonormal, mul_ite, mul_one, mul_zero,
+    Fintype.sum_ite_eq'] at hk
+  exact congrArg (· * ⟪qb k, q⟫) hk.symm
 
 private lemma raw_eq (hi : i ∈ s) (hj' : j ∈ s) :
     raw s P W i j = gram s P W i j := by
@@ -200,22 +175,19 @@ public lemma pair (he : Disjoint s e.supp) (hf : Disjoint s f.supp)
   rw [mul_right_comm]
   exact (path_pair hj he hf hd hc).read ht hj hw hx hy
 
-private lemma empty_path {c} (hx : x.RealRay c s) (hy : y.RealRay c s) :
-    (bra x y • P ∅) W = -2 * ((gram s P W).rowPair x y).re := by
-  obtain ⟨e,he,ha,_⟩ := exists_edge s c c (q := 1) (by simp)
-  subst c
-  have h := (path_point hj he).read ht hj hw hx hy
-  rw [mul_one, one_mul, bra_comm y, (ht.shell_single he).contract hx.tint (.unitRow _) hy.tint,
-    mul_comm] at h
-  rw [← h, ← add_zero W]
-  rw [ht.split_single_op he (bra_on hx.cols hy.cols) (ux_on (QMat.cols_unitRow e.a_mem))
-    hw (HMat.on_zero _), add_zero, hj.u_a, mul_one]
-
 public lemma square {c} (hx : x.RealRay c s) :
     (ux x • P ∅) W = (gram s P W).quad x.adj := by
-  have hh := empty_path ht hj hw hx hx
-  rw [bra_self, two_mul, neg_smul, add_smul, Poly.neg_apply, Poly.add_apply,
-    HMat.rowPair_self_re] at hh
-  linarith
+  -- The label 1 reads the real part. Contract at x to separate the one-edge moment.
+  obtain ⟨e, he, ha, hb, hq⟩ := exists_edge s c c (q := 1) (by simp)
+  have read := single ht hj hw he (x := x) (y := x) (by rwa [ha]) (by rwa [hb])
+  have ta := (QMat.RealRay.unit' e.a_mem ha).tint
+  have tb := (QMat.RealRay.unit' e.b_mem hb).tint
+  rw [arc, bra_comm x (unitRow e.a), (ht.shell_single he).contract ta hx.tint tb,
+    ← br, br_comm, hq, one_mul, HMat.rowPair_self_re] at read
+  have split := ht.split_single_op he (ux_on hx.cols) (br_on e.b_mem e.a_mem)
+    hw (HMat.on_zero _)
+  rw [add_zero, hj.one e.reads_self (hb.trans ha.symm), hq, Quaternion.re_one, mul_one] at split
+  rw [split, mul_comm] at read
+  exact mul_left_cancel₀ (by norm_num : (-2 : ℝ) ≠ 0) read
 
 end OAI.NumberTheory.BSD.RADCOM.Eul.QProof
