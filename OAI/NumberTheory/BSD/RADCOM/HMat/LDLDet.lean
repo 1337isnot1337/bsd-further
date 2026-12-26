@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.LDL
 public import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 
 /-!
-# Determinant via LDL. Monotonicity and Cauchy-Schwarz style bounds.
+# Positive definiteness from LDL pivots. Monotonicity and Cauchy-Schwarz style bounds.
 -/
 
 @[expose] public noncomputable section
@@ -14,53 +14,16 @@ open scoped Quaternion
 
 namespace HMat
 
-variable {ι κ : Type} {A B : HMat ι} {s : Finset ι}
+variable {ι κ : Type} {A B : HMat ι}
 
 theorem diag_pull [Fintype ι] (d : ι → ℝ) (X : QMat ι κ)
     : (diag d).pull X = ∑ i, d i • (QMat.unitRow i * X).sq := by
   rw [diag_eq_sum, sum_pull]
   simp only [smul_pull, ← QMat.sq_adj, QMat.adj_unitCol, QMat.sq_mul]
 
-theorem diagOn_pull (s : Finset ι) (d : ι → ℝ) (X : QMat ι κ)
-    : (diagOn s d).pull X = ∑ i ∈ s, d i • (QMat.unitRow i * X).sq := by
-  rw [diagOn, ← pull_mul, diag_pull, ← Finset.sum_attach s]
-  rw [Finset.attach_eq_univ]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [show QMat.unitRow i * (QMat.pick s * X) = QMat.unitRow i.val * X by ext1; simp]
-
 section LDL
 
 variable [LinearOrder ι]
-
-theorem pull_ldlMat (h : 0 ≤ A) (ha : A.On s) : (diagOn s (A.ldlD s)).pull (A.ldlMat s) = A := by
-  rw [diagOn_pull]
-  refine Eq.trans ?_ (sum_ldl h ha)
-  exact Finset.sum_congr rfl fun i hi => by rw [ldlMat, QMat.unitRow_mul_stackRows _ hi]
-
-theorem gdet_ldlMat_restr (h : 0 ≤ A) (ha : A.On s)
-    : (QMat.pick s * A.ldlMat s * (QMat.pick s).adj).gdet = 1 := by
-  rw [QMat.gdet_triangular Subtype.val]
-  · simp [ldlMat_apply]
-  · intro i j hij hj
-    simp [ldlMat_apply,
-      ldlRow_of_lt h ha i.property (hj.lt_of_ne (Ne.symm (fun e => hij (Subtype.ext e))))]
-
-theorem det_restr_ldl (h : 0 ≤ A) (ha : A.On s) : (A.restr s).det = ∏ i ∈ s, A.ldlD s i := by
-  have e := pull_ldlMat h ha
-  rw [diagOn, ← pull_mul] at e
-  conv => lhs; rw [← e]
-  rw [restr_eq, ← pull_adj, ← pull_mul, det_pull_square, gdet_ldlMat_restr h ha, one_pow, mul_one,
-    det_diag]
-  simp_rw [abs_of_nonneg (ldlD_nonneg h s _)]
-  exact Finset.prod_attach _ _
-
-theorem posDefOn_iff_ldl (h : 0 ≤ A) (ha : A.On s) : A.PosDefOn s ↔ ∀ i ∈ s, 0 < A.ldlD s i := by
-  rw [← posDef_restr_iff, posDef_iff_nonneg_and_det_pos, and_iff_right (restr_nonneg h _),
-    det_restr_ldl h ha]
-  constructor
-  · intro hp i hi
-    exact (ldlD_nonneg h s i).lt_of_ne' (Finset.prod_ne_zero_iff.mp hp.ne' i hi)
-  exact Finset.prod_pos
 
 variable [Fintype ι]
 
@@ -77,8 +40,13 @@ theorem gdet_ldlMat (h : 0 ≤ A) : (A.ldlMat Finset.univ).gdet = 1 := by
     rw [ldlMat_apply, ite_eq_left (Finset.mem_univ i)]
     exact ldlRow_of_lt h (on_univ A) (Finset.mem_univ i) (lt_of_le_of_ne hj (Ne.symm hij))
 
+/-- `A` is congruent to its diagonal of pivots by a unit triangular, hence invertible, matrix. -/
 theorem posDef_iff_ldl (h : 0 ≤ A) : A.PosDef ↔ ∀ i, 0 < A.ldlD Finset.univ i := by
-  simpa using posDefOn_iff_ldl h (on_univ A)
+  have hx : (A.ldlMat Finset.univ).IsFullCol :=
+    QMat.isUnit_iff_isFullCol.mp (QMat.gdet_pos.mp (by rw [gdet_ldlMat h]; exact one_pos))
+  have e := posDef_pull_iff_of_card (A := diag (A.ldlD Finset.univ))
+    (X := A.ldlMat Finset.univ) rfl
+  rwa [pull_ldlMat_univ h, posDef_diag, and_iff_left hx] at e
 
 end LDL
 
