@@ -11,7 +11,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST
 open Filter
 open scoped Quaternion
 
-class CosetService [EvalTheory] : Prop where
+class CosetService : Prop where
   hasTurns
     {W : Coh} [W.Here] [W.TorComplete]
     {P : GoodSet} {G H : QGroup} {F : PhaseRF W P G} {R : Rotation (W.evalBase P) G}

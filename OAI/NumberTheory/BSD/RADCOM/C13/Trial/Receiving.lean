@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Trial
 open Translation Mix Cones Cube
 
 namespace Run
-variable [EvalTheory] {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
+variable {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ}
     (x : Run r B ta tw e L)
 open Sheet
 

@@ -33,8 +33,7 @@ private theorem generate {B : EvalBase} (R₀ : Rotation B ⊤)
   rintro _ ⟨p, ω, rfl⟩ -
   exact h p ω
 
-public theorem finish
-    [EvalTheory] [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [PhaseRF.PushThm]
+public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [PhaseRF.PushThm]
     {T : Tower} [T.CoreBridge]
     {W : Coh} [W.Coords] [W.TorComplete]
     {P : GoodSet} [W.RRegular P]
@@ -97,8 +96,7 @@ public theorem finish
 
 open PhaseV
 
-public theorem stage
-    [EvalTheory] [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+public theorem stage [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
     [WallDetTheory] [MaskTheory] [Pen.Laws] [Eul.GramTheory] [Trials.SeparatorThm]
     [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
     [ST.FinishService] [PhaseRF.PushThm]

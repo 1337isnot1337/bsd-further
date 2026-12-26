@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Defs
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Tensor
@@ -126,7 +127,7 @@ lemma mutes_mul {m n} (h : X.Mutes m n ∨ Y.Mutes m n) : (X*Y).Mutes m n := by
 
 end Wire
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {J : Type}
+variable {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB] {J : Type}
     {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 
 structure Wire.Sound (X : Wire T W.C J) (v : W.Place) (d : ℝ) (S : Finset ℕ) : Prop where

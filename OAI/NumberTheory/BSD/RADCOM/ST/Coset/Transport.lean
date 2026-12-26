@@ -30,7 +30,7 @@ private lemma Integral.loc_cross {m : Set (Z G)} (i : Integral F m) (h : F.Valid
   rw [l, l]
   exact h.rf.cross_nat hp hd hc h.rf hf w
 
-variable [EvalTheory]
+variable
   {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
   {p} (hp : p ∈ S) (ω : (W.place p).Ev)
 include h

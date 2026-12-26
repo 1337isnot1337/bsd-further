@@ -49,7 +49,6 @@ end Renew
 namespace PhaseRF
 
 variable
-  [EvalTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} (F : PhaseRF W S G) (R : Rotation (W.evalBase S) G)
   (s : W.C.Slice)

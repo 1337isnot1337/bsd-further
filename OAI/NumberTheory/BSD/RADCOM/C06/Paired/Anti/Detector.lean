@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired.Leg
 
 open SF Cones Sheet Coh
 
-variable {p : Finset Pos} {T : Tower} {W : Coh} [W.Coords] [EvalTheory]
+variable {p : Finset Pos} {T : Tower} {W : Coh} [W.Coords]
   {P : GoodSet} [W.RRegular P] {v : VMark T .M W P} {m : Matchup T W Site}
   {L : Leg v p m} {K : ℝ} {u : HMat ℕ}
 

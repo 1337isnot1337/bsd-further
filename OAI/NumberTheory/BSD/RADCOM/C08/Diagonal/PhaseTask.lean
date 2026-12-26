@@ -11,7 +11,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PriceDefs
 public section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-class C08.PhasePriceTheory [EvalTheory] : Prop where
+class C08.PhasePriceTheory : Prop where
   bridge
     {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
@@ -20,7 +20,7 @@ class C08.PhasePriceTheory [EvalTheory] : Prop where
 
 namespace PhaseRF.Prefull
 
-variable [EvalTheory] [C08.PhasePriceTheory]
+variable [C08.PhasePriceTheory]
 variable
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)

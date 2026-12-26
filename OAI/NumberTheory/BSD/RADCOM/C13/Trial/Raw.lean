@@ -74,7 +74,7 @@ end
 
 namespace Route
 
-variable [EvalTheory] (r : Route)
+variable (r : Route)
 
 lemma spread : Spread r.p := r.posts.spread
 

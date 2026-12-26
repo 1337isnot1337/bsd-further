@@ -36,7 +36,6 @@ theorem trace_aux
   linarith
 
 variable
-  [EvalTheory]
   {W : Coh} [W.Here]
   {P : GoodSet} {tr : Nat.Primes → ℤ} {c : ℕ → PhaseRF W P ⊤ → Prop} {p : Nat.Primes}
 

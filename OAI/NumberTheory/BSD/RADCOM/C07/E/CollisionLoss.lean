@@ -53,7 +53,6 @@ lemma overlap_pair (I : Band) (x : Z G) {A : Box}
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable [EvalTheory]
 variable
   {W : Coh} [W.Here]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
@@ -185,7 +184,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Filter Topology C09.Energy
 
 variable
-  [EvalTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 

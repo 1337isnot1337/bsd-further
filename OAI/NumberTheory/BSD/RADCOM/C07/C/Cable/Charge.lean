@@ -41,8 +41,7 @@ end Cable.Rep
 
 namespace Engine
 
-variable
-  [EvalTheory] [Pen.Laws]
+variable [Pen.Laws]
   {W : Coh} [W.Strict] [W.C.Linear KB]
   {v : W.Place} {d : ℝ} {ω : v.Ev} {Y : Tests T W.C} (e : Engine d ω Y)
   {X Z : Cable T W.C} {F G H : Pen T W.C} {c : Widths}

@@ -49,7 +49,6 @@ lemma surcharge {f : C.Arr} {X Y : C.Ob} (hf : f :ₒ X ⟶ Y)
 end Sheet.LocLen
 
 namespace PhaseRF
-variable [EvalTheory]
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
   (F : PhaseRF W S G) (p : S) (ω : (W.place p.val).Ev) (w : ℝ)
 
@@ -175,7 +174,6 @@ end Seeded
 def slice (I : Band) (U : Set (Z G)) (b : ℝ) : Profile G :=
   (I.box b).profile.piece U
 
-omit [EvalTheory] in
 lemma slice_rt_eq (I : Band) {U : Set (Z G)} (hU : MeasurableSet U) (b : ℝ) (x : Z G) :
     (slice I U b).rt x⁻¹ =
       ((I.translate (-x.t)).box b).profile.piece (back x 1 U) := by
@@ -185,7 +183,6 @@ lemma slice_rt_eq (I : Band) {U : Set (Z G)} (hU : MeasurableSet U) (b : ℝ) (x
   rw [zpow_one, he] at e
   rw [slice, ← e, Profile.rt_inv_cancel]
 
-omit [EvalTheory] in
 lemma slice_eq_step (I : Band) {U : Set (Z G)} (hU : MeasurableSet U) (hI : U ⊆ I.strip)
     (b : ℝ) :
     slice I U b = Profile.step U b := by

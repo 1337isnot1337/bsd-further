@@ -140,7 +140,7 @@ lemma valid (hy : Y.WeakRF S) (hr : Y.ρ = X.fam.ρ) : m.rephase.Valid where
     obtain ⟨w,rfl⟩ := unshift t v
     exact (m.shadow h hp hd B w he).1
 
-lemma transport [EvalTheory] {R} (hr : X.Transport R) : m.rephase.Transport R where
+lemma transport {R} (hr : X.Transport R) : m.rephase.Transport R where
   loc_cross := by
     intro p d hp hd ω B A ha n hn v E he
     obtain ⟨w,rfl⟩ := unshift t v
@@ -196,7 +196,7 @@ private lemma separates {F : PhaseRF W S G} {F' : PhaseRF D S G}
 universe u
 
 section
-variable [EvalTheory] [C08.PhasePriceTheory]
+variable [C08.PhasePriceTheory]
 
 section
 variable [D.Scaled] [D.TorComplete]
@@ -303,10 +303,10 @@ private theorem Line.result (l : Line C) :
 
 end
 
-public theorem abilityTheory [EvalTheory] [C08.PhasePriceTheory] [PushThm] [ST.UpgradeService]
+public theorem abilityTheory [C08.PhasePriceTheory] [PushThm] [ST.UpgradeService]
     [HatTheory] [InputThm] [RFUITheory.{u}] : AbilityTheory.{u} where
   ability := by
-    intro ev ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
+    intro ι _ U _ W D _ _ _ _ _ _ L _ i _ S G R c hc
     obtain ⟨n, hn⟩ := FreeUl.exists_tendsto (U := U)
     let f := Infinite.natEmbedding S
     have ht : Tendsto (fun k => (f (n k)).val) U cofinite :=

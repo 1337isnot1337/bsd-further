@@ -19,7 +19,7 @@ open Sheet Ob Arr Cut
 open Translation Cube
 
 variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
-  {P : GoodSet} [W.RRegular P] [D.RRegular P] [EvalTheory] {G : QGroup}
+  {P : GoodSet} [W.RRegular P] [D.RRegular P] {G : QGroup}
   {i : W.Strong D} [i.Coords] {Q : Tests T W.N} {R : Rotation (W.evalBase P) G}
   {K : ℝ} {n : ℕ} {M : Mix T D n} {j : Fin n} {o : Renew.Output W D P G T}
   {d : ℕ} {v : PhaseV T W P G} {V : Vertical T D}
@@ -87,7 +87,7 @@ theorem match_res (B C w) :
   simpa only [add_zero] using (matching h ha).res B C w
 
 
-omit h ha [D.RRegular P] [EvalTheory] in
+omit h ha [D.RRegular P] in
 private theorem renewal_path {F G : D.C.RF} (x : Renew.Match P 0 F G)
     (a : F.IsRF P) (b : G.IsRF P) :
     Path P (slots F) (slots G) (fun j => (D.η.ob (F.S j.1 j.2)).id) where

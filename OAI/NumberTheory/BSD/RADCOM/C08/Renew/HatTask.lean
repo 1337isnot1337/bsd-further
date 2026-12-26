@@ -13,7 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Renew
 
-variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} [EvalTheory]
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
 
 namespace PhaseRF
 variable (F : PhaseRF W S G) (R : Rotation (W.evalBase S) G)
@@ -78,7 +78,6 @@ namespace Renew
 
 class HatTheory : Prop where
   law
-    [EvalTheory]
     {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
     : F.Ready R → F.HatLaw R

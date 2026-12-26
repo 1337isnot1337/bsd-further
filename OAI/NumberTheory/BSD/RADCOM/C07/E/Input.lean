@@ -25,14 +25,14 @@ def kernel (w : ℝ) : Kernel W G where
   width := max w 0
   ρ := F.fam.ρ
 
-class InputThm [EvalTheory] : Prop where
+class InputThm : Prop where
   input
     {W : Coh} [W.Here] [W.TorComplete]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
     (w : ℝ)
     : (F.kernel w).Input R.rotor
 
-lemma Prefull.input [W.Here] [W.TorComplete] [EvalTheory] [InputThm]
+lemma Prefull.input [W.Here] [W.TorComplete] [InputThm]
     {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
     (h : F.Prefull R) (w : ℝ) : (F.kernel w).Input R.rotor :=
   InputThm.input h w

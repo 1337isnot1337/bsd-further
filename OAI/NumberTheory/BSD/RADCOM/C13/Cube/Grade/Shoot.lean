@@ -25,8 +25,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grading
 
 open Mix Translation Conservation
 
-variable [EvalTheory]
-
 open Sheet
 
 namespace Scene
@@ -67,7 +65,6 @@ theorem memA (hu : u.Width {va}) : u+p.b ∈ s.A.dom :=
 theorem le (f : Profile s.G) : p.mark f ≤ p.start.full :=
   (p.valid.k.host_slotKer ..).le
 
-omit [EvalTheory] in
 private theorem braid {C : Sheet} [C.Tensor] [C.Rectangle]
     {X Y Z : C.Ob} {k l : C.Cut} (hk : k ≤ X.full)
     (hl : l ≤ (X * Y * Z).full)

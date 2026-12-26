@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Rotation
 public import OAI.NumberTheory.BSD.RADCOM.ST.Full
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Defs
 public section
 namespace OAI.NumberTheory.BSD.RADCOM.C13
 
-variable {W : Coh} [W.Here] {Ps : GoodSet} [EvalTheory] {G : QGroup}
+variable {W : Coh} [W.Here] {Ps : GoodSet} {G : QGroup}
 
 /-- Standing assumptions beyond the usual instances. -/
 structure Setup (T : Tower) (D : Coh) [D.Here] (R : Rotation (W.evalBase Ps) G) : Prop where

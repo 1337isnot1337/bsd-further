@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open OAI.NumberTheory.BSD.RADCOM.ST Profile Sheet Filter
 
-variable [EvalTheory]
+variable
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
@@ -87,7 +87,7 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF
 
-public theorem upgrade [EvalTheory] [CheapService]
+public theorem upgrade [CheapService]
     : UpgradeService where
   prefull := prefull_of_haar
   law := Prefull.approxLaw

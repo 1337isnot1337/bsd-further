@@ -95,7 +95,7 @@ theorem extension [PadTheory.{u}] (pad : Φ.PadSupply) (ability : Ability L.toUl
 end
 
 /-- Vertical families over a joint limit extend along a rotation. -/
-public theorem extension_of_joint [PadTheory.{u}] [AbilityTheory.{u}] [EvalTheory]
+public theorem extension_of_joint [PadTheory.{u}] [AbilityTheory.{u}]
     {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
     {W D : Coh} [W.Here] [D.Here] [W.Scaled] [D.Scaled] [W.TorComplete] [D.TorComplete]
     [D.Linear KB] (L : Joint U W D) [L.Here] (i : L.Const) [i.Here]

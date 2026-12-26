@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Growth
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Gap
@@ -51,7 +52,7 @@ structure Splits {M : Type*} (f : Masks → M) [Add M] : Prop where
 def Shuttle.signal (L : Shuttle T C J) (j : J) (m : Masks) (c : Widths) : C.Arr :=
   L.sector j c ⊚ L.read j c ⊚ L.act m c
 
-variable [EvalTheory] {W : Coh} [W.Strict] [W.C.Linear KB] {v : W.Place}
+variable {W : Coh} [W.Strict] [W.C.Linear KB] {v : W.Place}
   {ω : v.Ev} {d : ℝ}
 
 structure Rail.Valid (H : Rail T W.C J) (d : ℝ) (ω : v.Ev) (z : ℕ) : Prop where

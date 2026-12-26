@@ -55,8 +55,6 @@ variable (p : Nat.Primes) (d : ℝ)
 
 abbrev calSpec : Pen T W.C := (v.calSlot B w i j e l).specQ (W.place p) d (v.calKer B w i j e l U)
 
-variable [EvalTheory]
-
 structure LocalCalibration : Prop where
   pec : (v.slot {j} B w).SpecPEC (v.calSlot B w i j e l).dom (v.calKer B w i j e l U) (W.place p) d
   scale (ω : (W.place p).Ev)

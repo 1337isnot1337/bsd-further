@@ -20,7 +20,7 @@ open Translation
 variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W D : Coh} [W.Coords] [D.Coords] [W.TorComplete] [D.TorComplete] [W.Scaled] [D.Scaled]
-  {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps] [EvalTheory]
+  {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps]
   {G : QGroup}
   (i : W.Strong D) [i.Coords]
   (Q : Tests T W.N) (R : Rotation (W.evalBase Ps) G) (K : ℝ)

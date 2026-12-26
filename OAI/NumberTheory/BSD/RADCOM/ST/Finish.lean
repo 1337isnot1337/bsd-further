@@ -16,7 +16,6 @@ open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet
 section
 
 variable
-  [EvalTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} {U : Ultrafilter ℝ}
 
@@ -53,7 +52,7 @@ public theorem prefull_of_haar [CheapService] (h : F.Seeded R) (r : R.Haar) : F.
 
 end
 
-public theorem finish [EvalTheory] [CheapService] [CosetService]
+public theorem finish [CheapService] [CosetService]
     : FinishService where
   haar {_} _ _ {_ _ _ R} h full {_} trace minimal :=
     R.haar_iff.mpr fun _ hU =>

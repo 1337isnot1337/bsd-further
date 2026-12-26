@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST
 open Filter OAI.NumberTheory.HeckeWeil.AR Sheet
 open scoped Quaternion
 
-class CheapService [EvalTheory] : Prop where
+class CheapService : Prop where
   cheap
     {W : Coh} [W.Here]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Seeded R)
@@ -35,7 +35,7 @@ structure Law {W : Coh} {S : GoodSet} {G : QGroup} (F : PhaseRF W S G) : Prop wh
   focus {w : ℝ} (hw : 0 < w) (z : Z G) {ε : ℝ} (hε : 0 < ε)
     : ∃ P, F.Test P ∧ P.ThinAt z ε ∧ 0 < P.mass ∧ F.h w P ≤ ↑(w * P.comass + ε * P.mass : ℝ)
 
-class UpgradeService [EvalTheory] : Prop where
+class UpgradeService : Prop where
   prefull
     {W : Coh} [W.Here]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
@@ -46,7 +46,7 @@ class UpgradeService [EvalTheory] : Prop where
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
     : Law F
 
-class FinishService [EvalTheory] : Prop where
+class FinishService : Prop where
   haar
     {W : Coh} [W.Here] [W.TorComplete]
     {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}

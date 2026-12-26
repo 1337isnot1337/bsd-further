@@ -31,7 +31,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Braid
 
 open scoped Quaternion
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
+variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
 
 namespace Setup
 
@@ -60,7 +60,6 @@ lemma phi_rel (h : Γ.Valid) (x) :
   rw [natCast_zsmul]
   exact Subtype.ext (T.E.frob_dyadic h.good_p Γ.ω.focus.isFrob_frob x.prop)
 
-omit [EvalTheory] in
 lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
     Axes.Valid ⟨y,w,0,8,16⟩ where
   nodup := by simp; omega

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Base
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Defs
@@ -10,7 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 namespace OAI.NumberTheory.BSD.RADCOM.Rotation
 open Sheet OAI.NumberTheory.HeckeWeil.AR MeasureTheory
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
   (R : Rotation (W.evalBase S) G)
 
 public theorem window_le_loss {A B : W.C.Ob} {e : W.C.Arr} (he : e :ₒ A ⟶ B)

@@ -53,7 +53,6 @@ private lemma Splits.refine {M : Type*} [Add M] {f : Masks → M}
     exact sub ⟨hi,ha⟩ ⟨hi,hb⟩
 
 variable
-  [EvalTheory]
   {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
   {J : Type} {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 

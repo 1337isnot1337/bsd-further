@@ -41,7 +41,7 @@ private theorem push_gap {s : W.C.Slice} (h : W.Sat s) {X} (x : W.Reg s.host X) 
   linarith
 
 namespace Line
-variable [EvalTheory]
+variable
   {ι : Type*} [Small.{1} ι] {U : Ultrafilter ι} {L : Limit U (fun _ => W) D}
   {S : GoodSet} {G : QGroup}
   {C : Clock L S G} {l : Line C} {X : Rack W G} {x : ℝ → W.G.Cut} {w : ℝ}

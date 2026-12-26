@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
 variable
   {W : Coh} [W.Here]
-  {P : GoodSet} {G : QGroup} [EvalTheory]
+  {P : GoodSet} {G : QGroup}
   (F : PhaseRF W P G) (R : Rotation (W.evalBase P) G)
 
 structure Seeded : Prop extends F.Valid where

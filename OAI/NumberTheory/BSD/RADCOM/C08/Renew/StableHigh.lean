@@ -37,7 +37,7 @@ local notation "q" => W.charge
 variable {w ε δ : ℝ} {x : ℝ → W.G.Cut}
 
 section Transport
-variable [EvalTheory] {R : Rotation (W.evalBase S) G}
+variable {R : Rotation (W.evalBase S) G}
 
 private theorem eval_le (hd : 0 ≤ d) {X Z : W.C.Cut} {D : W.C.Ob}
     {f : W.C.Arr} (hf : f.tgt = (v).red d D)
@@ -142,7 +142,7 @@ private theorem union_bound {D : W.C.Ob} {f : Set (Z G) → W.C.Arr} {V Z : W.C.
 
 end MaskAdd
 
-variable [EvalTheory] {R : Rotation (W.evalBase S) G}
+variable {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
 include hr hc
 

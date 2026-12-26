@@ -43,7 +43,6 @@ structure Deck [D.Coords] (M : Mix T D n) (B : Box) (V : Pen T D.C)
 end
 
 section
-variable [EvalTheory]
 
 /-- The common data for building and grading a cube along a chosen axis. -/
 structure Inputs where

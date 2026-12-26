@@ -78,7 +78,7 @@ end
 open Mix Translation Cube
 
 namespace Route
-variable [EvalTheory] (r : Route)
+variable (r : Route)
 
 variable [MarkerAPI] [PacketAPI] [DisplaceAPI]
 

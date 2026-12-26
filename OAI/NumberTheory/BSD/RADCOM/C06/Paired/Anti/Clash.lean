@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Play
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Focus
@@ -48,14 +49,14 @@ structure Valid (G : Gaze C J) (A : C.Ob) (w : ℝ) : Prop where
 
 end Gaze
 
-structure Matchup (T : Tower) (W : Coh) [W.Zonal] [EvalTheory] (J : Type) where
+structure Matchup (T : Tower) (W : Coh) [W.Zonal] (J : Type) where
   p : Nat.Primes
   d : ℝ
   ω : (W.place p).Ev
   mid : HMat ℕ
   finish : HMat ℕ
 
-variable {T : Tower} {W : Coh} [W.Zonal] [EvalTheory] {J : Type}
+variable {T : Tower} {W : Coh} [W.Zonal] {J : Type}
 
 structure Player (m : Matchup T W J) where
   vert : Pen T W.C

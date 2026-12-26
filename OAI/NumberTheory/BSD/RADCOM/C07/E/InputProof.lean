@@ -70,7 +70,7 @@ end Rotation
 
 namespace PhaseRF
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
 
 lemma integrable_len (p : S) (X : W.C.Cut) :
     Integrable (fun ω => ω.len X) (W.place p.val).law :=

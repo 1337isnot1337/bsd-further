@@ -26,7 +26,6 @@ def joint
   (stack fun j => (X.pkt (u j)).obj c).lift (X.src.obj c) (fun j => X.f m (u j) c)
 
 variable
-  [EvalTheory]
   {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
   {J : Type} {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 variable {X : Wire T W.C J} {x : Axes} {a p : ℤ} {b : ℚ} {s : Fin 4 → ℍ} {r : ℝ}

@@ -96,7 +96,7 @@ end Renew
 
 namespace PhaseRF
 
-variable [W.Here] [EvalTheory] {S : GoodSet} (F : PhaseRF W S G)
+variable [W.Here] {S : GoodSet} (F : PhaseRF W S G)
   (R : Rotation (W.evalBase S) G) (s : W.C.Slice)
 
 /-- Exit arrow on induced slice of box slot to profile slot. -/
@@ -229,7 +229,7 @@ theorem neutral : D.Neutral j.tgt := by
     filter_upwards [q.ev, u] with i x p
     exact p.le x
 
-variable [EvalTheory] [HatTheory] [W.Scaled] [W.TorComplete]
+variable [HatTheory] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} {B : Box} {P : Profile G}
 
 omit h in
@@ -246,7 +246,7 @@ end Renew.LineInput
 
 /-! ### Tape sections: functoriality along tape arrows -/
 namespace PhaseRF.Ready
-variable [EvalTheory] [W.Here] [W.TorComplete] [W.Scaled]
+variable [W.Here] [W.TorComplete] [W.Scaled]
   [InputThm]
   {S : GoodSet} {R : Rotation (W.evalBase S) G} [R.rotor.Law]
   {F F' : PhaseRF W S G} (h : F.Ready R)

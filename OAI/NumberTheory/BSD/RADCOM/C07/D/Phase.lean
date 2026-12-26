@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Base
@@ -42,8 +43,6 @@ theorem Valid.specializes {F} (hF : Valid (W := W) (P := P) (G := G) F)
     (W.place p).Specializes d (F.fam.S B w) (F.fam.S B w)
       (F.proj B w m) (F.loc p d B w m) :=
   (hF.specializable hp hd B w hm).specializes
-
-variable [EvalTheory]
 
 /-- Crossing compatibility up to an arrow of zero evaluated length. -/
 structure Transport (R : Rotation (W.evalBase P) G) : Prop where

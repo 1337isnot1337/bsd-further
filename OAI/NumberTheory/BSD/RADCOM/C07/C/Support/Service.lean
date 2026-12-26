@@ -22,21 +22,18 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.Support
 
 open Sheet Arr Set
 
-variable [EvalTheory] {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
+variable {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
   {p : Nat.Primes} {d : ℝ}
 
 def shift (m : Set (Z G)) (z : Z G) : Set (Z G) :=
   (· * z⁻¹) ⁻¹' m
 
-omit [EvalTheory] in
 theorem shift_one (m : Set (Z G)) : shift m 1 = m := by
   ext; simp [shift]
 
-omit [EvalTheory] in
 theorem shift_mul (m : Set (Z G)) (z y) : shift m (z*y) = shift (shift m z) y := by
   ext; simp [shift, mul_assoc]
 
-omit [EvalTheory] in
 theorem shift_meas {m : Set (Z G)} (hm : MeasurableSet m) (z) :
     MeasurableSet (shift m z) :=
   hm.preimage (continuous_id'.mul continuous_const).measurable
@@ -172,7 +169,7 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF.Support
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
 /-- One rotation transports every phase in a tested family. -/
-public theorem Tested.exists_rotation [EvalTheory] {W : Coh} [W.Here] {P : GoodSet}
+public theorem Tested.exists_rotation {W : Coh} [W.Here] {P : GoodSet}
     {tr : Nat.Primes → ℤ} {c : ℕ → PhaseRF W P ⊤ → Prop} (t : Tested tr c)
     : ∃ R : Rotation (W.evalBase P) ⊤, R.Trace tr ∧ ∀ {i F}, c i F → F.Transport R := by
   obtain ⟨R, h, b⟩ := Support.select t

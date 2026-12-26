@@ -25,7 +25,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 
 /-- Alias for organizing the proof of the hat laws. -/
-abbrev HatBase [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
+abbrev HatBase {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
     (F : PhaseRF W S G) (R : Rotation (W.evalBase S) G) := F.Ready R
 
 namespace HatBase
@@ -33,7 +33,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 set_option linter.unusedSectionVars false
 
-variable [EvalTheory] [InputThm]
+variable [InputThm]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]

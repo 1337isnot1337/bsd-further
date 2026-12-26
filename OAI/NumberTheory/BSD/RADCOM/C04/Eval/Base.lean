@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Here
 public import OAI.NumberTheory.BSD.RADCOM.ST.Rotation
@@ -15,7 +16,7 @@ interchangeable with `p : P`.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 
-abbrev evalBase [EvalTheory] (W : Coh) [W.Here] (P : GoodSet) : EvalBase where
+abbrev evalBase (W : Coh) [W.Here] (P : GoodSet) : EvalBase where
   good := P
   cofinite := P.cofinite
   Ω p := (W.place (some p.val)).Ev

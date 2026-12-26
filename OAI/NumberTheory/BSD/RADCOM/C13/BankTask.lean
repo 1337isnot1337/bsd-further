@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Stock
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Deck
@@ -74,7 +75,7 @@ class OpenBank : Prop where
     {W D : Coh} [W.Coords] [D.Coords]
     [W.TorComplete] [D.TorComplete] [W.Scaled] [D.Scaled]
     {Ps : GoodSet} [W.RRegular Ps] [D.RRegular Ps]
-    [EvalTheory] {G : QGroup}
+    {G : QGroup}
     (i : W.Strong D) [i.Coords] (Q : Tests T W.N)
     (R : Rotation (W.evalBase Ps) G) (K : ℝ)
     {n : ℕ} (M : Mix T D n) [M.Core] [M.Energy] [M.Transfer]

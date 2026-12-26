@@ -25,7 +25,7 @@ private theorem mask_gap {C : Sheet} {A B : C.Ob} {f g c : C.Arr} {S T : C.Cut}
   rw [map_comp, m, map_bot, sup_bot_eq]
   exact map_le_im ..
 
-variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
+variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
   {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   {P Q f : Profile G} {B : Box}
 

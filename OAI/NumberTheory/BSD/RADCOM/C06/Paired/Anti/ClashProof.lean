@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired.Player.Clash
 
 open Sheet Ob Arr Coh
 
-variable {T : Tower} {W : Coh} [W.Zonal] [EvalTheory] {J : Type}
+variable {T : Tower} {W : Coh} [W.Zonal] {J : Type}
   {m : Matchup T W J} {L H : Player m}
   {f : HMat ℕ → W.C.Arr} {s : ℝ}
 
@@ -29,7 +29,6 @@ private lemma hit_of_part
   exact sub_nonpos.mpr (ω.len.mono (((ω.local_full loc).of_le u).inf_left)
     (le_inf (W.part_le S loc U) h))
 
-omit [EvalTheory] in
 private lemma zone_map
     {r : RP} {A A' B C : W.C.Ob} {g : W.C.Arr}
     {U U' I V Z : W.C.Cut} {S : Zone r}

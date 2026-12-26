@@ -17,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Braid.Setup.Pin
 open Sheet Arr
 open scoped Quaternion
 
-variable [EvalTheory] {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
+variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet}
   [W.RRegular P] {Γ : Setup T W P}
 
 public abbrev cross (s : Γ.Pin) (A B : Box) (c : Widths) : W.C.Arr :=
@@ -38,7 +38,6 @@ public structure Strung (s : Γ.Pin) : Prop extends valid : s.Valid where
   packet (B g) : ∃ Q : Cable T W.C,
     Q.Sound (Γ.place.Flat Γ.d) {s.y} 1 ∧ (s.cable B).Hom Q 1 (s.proj B g)
 
-omit [EvalTheory] in
 lemma lift {m : Mask} (h : MeasurableSet m) :
     MeasurableSet (Z.s ⁻¹' m : Set (Z ⊤)) := h.preimage Z.continuous_s.measurable
 
@@ -149,7 +148,6 @@ end Strung
 
 /-! Kernel implications under post/precomposition in the vertical factor. -/
 
-omit [EvalTheory] in
 lemma post {C : Sheet} [C.Tensor] {q k a b : C.Arr}
     (hq : q.ker ≤ (a*b).ker) (e : k.src = a.tgt) :
     q.ker ≤ ((k ⊚ a)*b).ker := by
@@ -158,7 +156,6 @@ lemma post {C : Sheet} [C.Tensor] {q k a b : C.Arr}
   rw [eq]
   exact hq.trans (ker_le_ker_comp ..)
 
-omit [EvalTheory] in
 lemma pre {C : Sheet} [C.Tensor] {q u a b : C.Arr} {X Y}
     (hq : q.ker ≤ (a*b).ker) (e : q.src = X * Y)
     (h1 : a.src = X) (h2 : b.src = Y) (h3 : u.tgt = X) :

@@ -19,7 +19,6 @@ open scoped Quaternion
 open Sheet MeasureTheory Filter
 
 variable
-  [EvalTheory]
   {T : Tower} {W : Coh} [W.Strict] [W.C.Linear KB]
   {J : Type} {v : W.Place} {ω : v.Ev} {d : ℝ} {Y : Tests T W.C} {c : Widths}
 

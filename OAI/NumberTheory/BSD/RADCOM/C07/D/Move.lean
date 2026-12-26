@@ -59,7 +59,7 @@ public theorem push : (F.push f).Valid where
   specializable {p d} hp hd B w {m} hm :=
     ((hF.specializes hp hd B w hm).push (f.place _)).specializable
 
-public theorem push_transport [EvalTheory] {R} (hr : F.Transport R) :
+public theorem push_transport {R} (hr : F.Transport R) :
     (F.push f).Transport (R.push f) where
   loc_cross {p d} hp hd ω {B A} hc {n} hn w {m} hm := by
     rwₒ [push_fam, loc_push hF f hp hd A w hm,
@@ -108,7 +108,7 @@ public theorem right (h : W.Neutral Y) (hy : 0 < W.r Y) : (F.right Y).Valid wher
 open Ob
 
 omit hF [W.Here] in
-private theorem eval_mul [EvalTheory] [W.Strict] {v : W.Place} (ω : v.Ev)
+private theorem eval_mul [W.Strict] {v : W.Place} (ω : v.Ev)
     (hy : W.Bundle Y) {X U} (hx : v.Local X) (hu : U ≤ X.full) :
     ω.len (U * Y.full) = ω.len U * W.r Y := by
   -- As for len_bundle_mul_cut on the left (C08.Core.Rotor).
@@ -125,7 +125,7 @@ private theorem eval_mul [EvalTheory] [W.Strict] {v : W.Place} (ω : v.Ev)
   rw [E, e, mul_comm, ← ω.len_bundle_mul hy h']
   simpa using ω.len.obj_of_iso (iso_swap _ Y) (by simpa using h'.mul_right Y)
 
-public theorem right_transport [EvalTheory] {R} (hr : F.Transport R)
+public theorem right_transport {R} (hr : F.Transport R)
     (h : W.Neutral Y) : (F.right Y).Transport R where
   loc_cross {p d} hp hd ω {B A} hc {n} hn w {m} hm := by
     rwₒ [right_fam, loc_right hF hp hd h.bundle A w hm,

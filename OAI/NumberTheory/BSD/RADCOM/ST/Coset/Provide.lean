@@ -17,8 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.ST.Coset
 open PhaseRF Filter
 open scoped Quaternion
 
-variable
-  [EvalTheory] [CheapService]
+variable [CheapService]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   (h : F.Seeded R) (full : F.fam.IsRF S)

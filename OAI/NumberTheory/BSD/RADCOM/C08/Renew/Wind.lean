@@ -35,7 +35,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Coh Filter Renew
 universe u
-variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [EvalTheory]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W D : Coh} [W.Here] [D.Here] {L : Limit U (fun _ => W) D}
   {S : GoodSet} {G : QGroup}
 
