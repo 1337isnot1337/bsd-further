@@ -2,6 +2,7 @@
 module
 public import Mathlib.Algebra.Module.Pi
 public import OAI.NumberTheory.RankCircuits.Crystal.Radius
+import Mathlib.Algebra.Ring.GeomSum
 
 @[expose] public section
 noncomputable section
@@ -218,57 +219,6 @@ theorem harden {n} (hn : 0 < n) (h : (S.soft n).Fr d f)
   ⟩
 
 /--
-Soft-sharp lemma. Approximate f at fine depth at cost d, and at
-depth 1 at cost e. Then powers at fine depth have marginal cost e
-after a fixed cost.
--/
-theorem column (hf : (S.soft n).Fr d f) (he : (S.soft 1).Fr e f) (L : ℕ)
-    : ∃ b, ∀ i ≤ L, (S.soft n).Pack (L • e + n • (d + e)) b (f ^ i) := by
-  obtain ⟨a, b, ha, hb, ub, he⟩ := harden Nat.one_pos he
-  let u := b * f - a
-  have vu (x) : p.B 1 (u x) := he x
-  obtain ⟨c, uc, hc, hf⟩ := hf
-  let T := S.soft n
-  have hu : T.At (d + e) (c * u) := by
-    rw [show c * u = c * f * b - c * a from by dsimp [u]; rw [mul_sub, mul_comm b, mul_assoc]]
-    exact (hf.mul hb.soft).sub (hc.mul ha.soft)
-  suffices key : ∀ i j : ℕ, T.At (i • e + n • (d + e)) ((b * f) ^ i * (c ^ n * u ^ j)) by
-    refine ⟨
-      b ^ L * c ^ n,
-      fun i hi => ⟨
-        fun x => ((ub x).pow₀ L).mul₀ ((uc x).pow₀ n),
-        ((hb.soft.pow L).mul (hc.pow n)).inflate
-          (add_le_add le_rfl (nsmul_le_nsmul_right le_self_add _)),
-        ?_
-      ⟩
-    ⟩
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hi
-    rw [add_nsmul, pow_add, add_right_comm,
-      show b ^ i * b ^ k * c ^ n * f ^ i = (b * f) ^ i * (c ^ n * u ^ 0) * b ^ k by
-        rw [mul_pow, pow_zero, mul_one]
-        ac_rfl]
-    exact (key i 0).mul (hb.soft.pow _)
-  intro i
-  induction i with
-  | zero =>
-    intro j
-    rw [zero_smul, zero_add, pow_zero, one_mul]
-    rcases le_total n j with h | h
-    · exact at_tiny fun x => ((uc x).pow₀ n).down.lmul (((vu x).pow j).mono (by omega))
-    · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h
-      rw [hk, pow_add, mul_right_comm, ← mul_pow, add_nsmul]
-      exact (hu.pow _).mul ((hc.inflate le_self_add).pow _)
-  | succ i ih =>
-    intro j
-    rw [succ_nsmul, add_right_comm, pow_succ]
-    rw [show (b * f) ^ i * (b * f) * (c ^ n * u ^ j)
-        = (b * f) ^ i * (c ^ n * u ^ j) * a + (b * f) ^ i * (c ^ n * u ^ (j + 1)) by
-      rw [pow_succ, ← mul_assoc (c ^ n), ← mul_assoc _ _ u, ← mul_add,
-        show a + u = b * f by simp [u]]
-      ac_rfl]
-    exact ((ih _).mul ha.soft).add ((ih _).inflate le_self_add)
-
-/--
 Soft inverse by geometric series. f unit width d. At depth 1 inverse width e.
 At depth n get inverse width O(n(d+e)).
 -/
@@ -281,19 +231,18 @@ theorem soft_inv (hf : (S.soft n).At d f) (uf : ∀ x, p.Tight 0 (f x)) (he : (S
     change p.B 1 (1 - f x * b x)
     rw [← mul_inv_cancel₀ (uf x).ne, ← mul_sub]
     exact (uf x).down.lmul (he x)
-  have key (i : ℕ) : (S.soft n).At (i • (d + e)) ((1 - u ^ i) * f⁻¹) := by
-    induction i with
-    | zero => simp; exact at_zero
-    | succ i ih =>
-      have hu' : (1 - u) * f⁻¹ = b := by
-        rw [show 1 - u = f * b by simp [u], mul_comm f, mul_assoc,
-          show f * f⁻¹ = 1 from funext fun x => mul_inv_cancel₀ (uf x).ne, mul_one]
-      rw [succ_nsmul, pow_succ,
-        show 1 - u ^ i * u = (1 - u ^ i) * u + (1 - u) by
-          rw [sub_mul, one_mul, add_comm, sub_add_sub_cancel],
-        add_mul _ _ f⁻¹, hu', mul_right_comm]
-      exact (ih.mul hu).add (hb.soft.inflate (le_trans le_add_self le_add_self))
-  refine (key n).near fun x => ?_
+  -- The geometric sum times b has error u ^ n * f⁻¹.
+  have approx : (S.soft n).At (n • (d + e)) ((1 - u ^ n) * f⁻¹) := by
+    have first : (1 - u) * f⁻¹ = b := by
+      rw [show 1 - u = f * b by simp [u], mul_comm f, mul_assoc,
+        show f * f⁻¹ = 1 from funext fun x => mul_inv_cancel₀ (uf x).ne, mul_one]
+    rw [← geom_sum_mul_neg, mul_assoc, first, Finset.sum_mul]
+    refine at_sum fun i hi => ?_
+    have le : i + 1 ≤ n := Finset.mem_range.mp hi
+    have term := (hu.pow i).mul (hb.soft.inflate (le_add_self : e ≤ d + e))
+    rw [← succ_nsmul] at term
+    exact term.inflate (nsmul_le_nsmul_left zero_le le)
+  refine approx.near fun x => ?_
   change p.B n ((f x)⁻¹ - (1 - (u x) ^ n) * (f x)⁻¹)
   rw [sub_mul, one_mul, sub_sub_cancel]
   exact (((vu x).pow n).mono (by omega)).rmul (uf x).inv.down

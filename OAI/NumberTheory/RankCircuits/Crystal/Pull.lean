@@ -187,5 +187,33 @@ theorem Pull.adjoin
   rintro _ ⟨_, i, f, rfl⟩
   exact (h f).mul (all i)
 
+/--
+At depth n, one denominator suffices for all powers of f through L.
+A depth-one approximation of degree e costs e per power. Adjoining its
+error costs n • (d + e) once, where d is the degree at depth n.
+-/
+theorem column {e : D} (hf : (S.soft n).Fr d f) (he : (S.soft 1).Fr e f) (L : ℕ)
+    : ∃ b, ∀ i ≤ L, (S.soft n).Pack (L • e + n • (d + e)) b (f ^ i) := by
+  obtain ⟨a, b, ha, hb, ub, he⟩ := harden Nat.one_pos he
+  let u := b * f - a
+  have low (x) : p.B 1 (u x) := he x
+  have bound (x) : p.B 0 (u x) := (low x).mono (by decide)
+  let T := S.adjoin u bound
+  -- In T the numerator b * f = a + u already has degree e.
+  have pack : T.Pack e b f := by
+    refine ⟨ub, hb.adjoin, ?_⟩
+    rw [show b * f = a + u by simp [u]]
+    exact ha.adjoin.add adjoin_self
+  have error : (S.soft n).Fr (d + e) u := by
+    obtain ⟨c, uc, hc, hcf⟩ := hf
+    refine ⟨c, uc, hc.inflate le_self_add, ?_⟩
+    unfold u
+    rw [mul_sub, mul_comm b, ← mul_assoc]
+    exact (hcf.mul hb.soft).sub (hc.mul ha.soft)
+  have base : S.Pull (L • e) id (S.soft n) (L • e) := pull fun h => h.soft
+  obtain ⟨c, clearDenom⟩ := base.adjoin (bound := bound) low error
+  refine ⟨c * b ^ L, fun i hi => ?_⟩
+  exact (pack.pow_of_le hi).pull (k := id) clearDenom
+
 end Series
 end OAI.NumberTheory.RankCircuits.Crystal
