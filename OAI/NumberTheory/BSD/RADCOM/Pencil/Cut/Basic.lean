@@ -144,7 +144,7 @@ lemma FlatCut.change (h : F.FlatCut X) (hg : G.dom ⊆ F.dom)
 variable {a : HMat ℕ → C.Arr}
 
 lemma HomOn.comap_natural (ha : F.HomOn G a D) (hu : u ∈ D) (hv : v ∈ D)
-    (hs : s ∈ T.H (v-u)) (Z : C.Cut) :
+    (hs : s ∈ T.H (v - u)) (Z : C.Cut) :
     (a u).comap ((G.map u v s).comap Z) = (F.map u v s).comap ((a v).comap Z) := by
   rw [← comap_comp ((ha.on hu).tgt.trans (G.src_map u v s).symm), ha.natural hu hv hs,
     comap_comp ((F.tgt_map u v s).trans (ha.on hv).src.symm)]
@@ -189,7 +189,7 @@ lemma Generate.map (h : F.Generate X u v s t) (ha : F.HomOn G a D)
 /-- To descend detection, surjectivity is only needed at the source,
 and containment of the kernel only at the target. -/
 lemma Detect.map_of_epi (h : F.Detect X u v s t) (ha : F.HomOn G a D)
-    (hu : u ∈ D) (hv : v ∈ D) (hs : s ∈ T.H (v-u)) (ht : t ∈ T.H (v-u))
+    (hu : u ∈ D) (hv : v ∈ D) (hs : s ∈ T.H (v - u)) (ht : t ∈ T.H (v - u))
     (he : (a u).Epi) (hk : (a v).ker ≤ X v) :
     G.Detect (fun w => (a w).map (X w)) u v s t := by
   unfold Detect
