@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.GaussLaw
-public import OAI.NumberTheory.HeckeWeil.AR.Scores
+public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Mills
 
 /-!
@@ -24,7 +24,6 @@ open AR MeasureTheory ProbabilityTheory M.Gauss Set
 variable {X : Type*} [Flags X] {x : X}
 
 section
-variable [CutTheory X] [ScoreTheory X]
 
 lemma ind_pair_call (x : X) (u : Obj X) (t : ℝ) :
     pair (ind u) x ≤ call 0 x t + t * len u ∧
@@ -70,8 +69,7 @@ lemma Normal.call_add (h : Normal x) (hp : 0 < size x) (z : ℝ) :
   simp only [pow_one, strike]
   ring
 
-lemma Normal.len_cut [LawTheory X] [StrikeAPI] [CutTheory X]
-    (h : Normal x) (hp : 0 < size x) (z : ℝ) :
+lemma Normal.len_cut (h : Normal x) (hp : 0 < size x) (z : ℝ) :
     len (cut x (z * size x)) = tail z := by
   rw [← tail_displ, h.displ_eq, gauss_std, map_measureReal_apply (by fun_prop) measurableSet_Ici]
   unfold tail
@@ -79,20 +77,15 @@ lemma Normal.len_cut [LawTheory X] [StrikeAPI] [CutTheory X]
   ext y
   simp [hp, hp.ne']
 
-variable [CutTheory X]
-
-lemma Normal.ind_pair_le [ScoreTheory X] (h : Normal x) (hp : 0 < size x)
+lemma Normal.ind_pair_le (h : Normal x) (hp : 0 < size x)
     {u : Obj X} {z : ℝ} (hu : len u = tail z) :
     pair (ind u) x ≤ dens z * size x :=
   (ind_pair_call x u (z * size x)).1.trans_eq (by rw [hu, h.call_add hp])
 
-variable [LawTheory X] [StrikeAPI]
-
-lemma Normal.cut_pair [ScoreTheory X] (h : Normal x) (hp : 0 < size x) (z : ℝ) :
+lemma Normal.cut_pair (h : Normal x) (hp : 0 < size x) (z : ℝ) :
     pair (ind (cut x (z * size x))) x = dens z * size x :=
   ((ind_pair_call ..).2 rfl).trans (by rw [h.len_cut hp, h.call_add hp])
 
-omit [StrikeAPI] in
 lemma continuous_tail_probability {μ : Measure ℝ} [IsFiniteMeasure μ] [NullSingletonClass μ] :
     Continuous (fun t => μ.real (Ici t)) := by
   rw [continuous_iff_continuousAt]

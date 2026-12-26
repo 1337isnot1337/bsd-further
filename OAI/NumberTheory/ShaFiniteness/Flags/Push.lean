@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.ShaFiniteness.Flags.Calculus
+public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 public import OAI.NumberTheory.ShaFiniteness.Flags.Maps
 
 /-!
@@ -265,7 +265,7 @@ lemma marginal_push (x : X) :
   marginal_scale p.nonneg fun t => by rw [p.toPush.cut_push, p.len_eq]
 
 lemma len_push (x : X) : len (push f x : Y) = c * len x := by
-  have h := @LawTheory.displ_mean Y inferInstance inferInstance 0 (push f x : Y)
+  have h := displ_mean (0 : Y) (push f x)
   rw [p.marginal_push, integral_smul_measure, smul_eq_mul,
     ENNReal.toReal_ofReal p.nonneg, displ_mean,
     len_zero, len_zero, sub_zero, sub_zero] at h

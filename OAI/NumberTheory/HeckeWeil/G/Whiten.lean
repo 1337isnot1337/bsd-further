@@ -139,7 +139,7 @@ lemma dvd (k : ℕ) (hk : 0 < k) : ∀ᶠ i in U, k ∣ N i :=
 lemma tends_div (k : ℕ) (hk : 0 < k) : Tendsto (fun i => N i / k) U atTop :=
   (Nat.tendsto_div_const_atTop hk.ne').comp tends
 
-variable [RescaleAPI.{1}] [ResetAPI] (S : Scene ν F)
+variable [RescaleAPI.{1}] (S : Scene ν F)
 
 abbrev node (i : I) := S.lift (S.st.replication (pos i))
 def jump (i : I) : Arrow S (node S i) := S.liftArrow _
@@ -153,8 +153,6 @@ abbrev reg (A : F) (m : I → ℕ) : (world S).st.F :=
 def points (x : S.st.X (S.r A)) (m : I → ℕ) (i : I) :
     (node S i).st.X (reg S A m i) :=
   scalePt (√(N i))⁻¹ (powPt x (m i))
-
-variable [StrikeAPI] [DisplAPI.{1}]
 
 /-- Roots have normal limits: m-fold replication where k * m
 is the replication count used on the scene. -/

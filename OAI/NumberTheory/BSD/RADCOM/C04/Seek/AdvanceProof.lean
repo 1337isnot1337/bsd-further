@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Edge
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Smooth
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
@@ -168,7 +168,7 @@ private lemma cost_succ (p : s.Panel) (z : ℝ) (b k : ℕ) (U : s.B.L) :
 
 namespace Edge
 
-variable [AngleAPI.{1,0}] {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
+variable {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
   {p r : s.Panel} {i : Axis g} {β M : ℝ} {y : s.A.X}
   (e : s.Edge p r i β M y) (ok : s.Sound p) (good : s.Sound r)
   {z : ℝ} (hz : Window s.n z)
@@ -249,7 +249,7 @@ omit h in
 private lemma Route.sound {β} {p : s.Panel} (r : s.Route β p) : s.Sound p := by
   cases r <;> assumption
 
-private lemma iterate [AngleAPI.{1,0}] {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
+private lemma iterate {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (log s.n))
     {β} (hβ : ∀ i, 1 / (s.n:ℝ) ≤ β i) {p : s.Panel} (r : s.Route β p)
     {z u : ℝ} (hz : |z| ≤ log s.n) (hu : 0 ≤ u) :
     discount s.n ^ p.todo.card * smooth b p.todo.card (fun t => s.watch p t u) z ≤
@@ -303,7 +303,7 @@ private lemma iterate [AngleAPI.{1,0}] {b : ℕ} (hb : (b:ℝ) ∈ Set.Icc 1 (lo
 end Play
 
 /-- Smoothed bound via advancing panels. -/
-public theorem Play.Ready.advance [AngleAPI.{1,0}] {E : Curve} {g} {s : Play E g} (h : s.Ready)
+public theorem Play.Ready.advance {E : Curve} {g} {s : Play E g} (h : s.Ready)
     {β : Axis g → ℝ} (hβ : ∀ i, β i ∈ Set.Icc (1 / (s.n : ℝ)) (2 * s.n))
     {p : s.Panel} (r : s.Route β p) {b : ℕ} (hb : 0 < b) (hb' : (b : ℝ) ≤ Real.log s.n)
     {z : ℝ} (hz : |z| ≤ Real.log s.n) {u : ℝ} (hu : 0 ≤ u) :

@@ -53,8 +53,6 @@ lemma Lives.dil (hx : Lives D x) (s : ℝ) : Lives D (dil s x) := by
   · rw [dil_nonpos h]; exact lives_zero _
   intro t; rw [cut_dil h]; exact hx _
 
-variable [CutTheory X]
-
 lemma Lives.inf (hx : Lives D x) (hy : Lives D y) : Lives D (x ⊓ y) := by
   intro t; rw [cut_inf]
   exact D.inf_mem (hx t) (hy t)
@@ -77,8 +75,6 @@ lemma lives_closed (D : CompleteSublattice (Obj X)) : IsClosed {x : X | Lives D 
   exact D.isClosed.mem_of_frequently_of_tendsto
     ((mem_closure_iff_frequently.mp hx).mono fun y hy => hy u)
     ((continuousAt_cut hu).tendsto.comp (tendsto_id.prodMk_nhds tendsto_const_nhds))
-
-variable [ScoreTheory X]
 
 lemma Lives.cadd (hx : Lives D x) (hy : Lives D y) : Lives D (cadd x y) := by
   intro t

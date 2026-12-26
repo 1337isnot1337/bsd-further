@@ -25,13 +25,13 @@ lemma reverse_shift (t : ℝ) :
       l.plus t ++ m ++ full p G 0 ++ full p G t := by
   simp [Witt.Rows.shift, full, uniform, plus, Function.comp_def, List.append_assoc]
 
-variable [RowAPI] [Finite G] (hG : Primary p G)
+variable [Finite G] (hG : Primary p G)
 include hG
 
 lemma joint_pos {t} (ht : 0 ≤ t) :
     Witt.Rows.len (l ++ m.shift t) =
       m.len + l.dir m t + weight p G * t := by
-  rw [dir, RowAPI.len_shift hG _ ht]
+  rw [dir, Rows.len_shift hG _ ht]
   ring
 
 lemma joint_neg {t} (ht : 0 ≤ t) :
@@ -40,7 +40,7 @@ lemma joint_neg {t} (ht : 0 ≤ t) :
     apply ker_of_nonpos
     intro _ ha; obtain ⟨_,_,rfl⟩ := List.mem_map.mp ha; exact le_rfl
   refine add_right_cancel (b := weight p G * t) ?_
-  rw [← RowAPI.len_shift hG _ ht, reverse_shift, ← joint_pos m l hG ht,
+  rw [← Rows.len_shift hG _ ht, reverse_shift, ← joint_pos m l hG ht,
     Witt.Rows.len, Witt.Rows.len, Witt.Rows.shift]
   simp only [ker_append, z, inf_top_eq]
   rw [inf_comm (l.plus t).ker, inf_assoc]
@@ -62,7 +62,7 @@ namespace Good
 variable {l m} {C C' : ℝ}
 
 section
-variable [Finite G] [RowAPI] (hG : Primary p G)
+variable [Finite G] (hG : Primary p G)
 include hG
 
 lemma paired_on (l m : Piece p G) {H} (hp : 0 ≤ H) {q} (hq : q ∈ cone p 1 ι)
@@ -155,7 +155,7 @@ lemma ask_bind (l : Piece p G) (k' : Good C' m) (x y : Base) :
     (k'.ok _) (k'.onCone _) (k'.ok_plus _ _), ← add_assoc,
     (free_iff.mpr (stamp_le_ask ..)).eq]
 
-lemma cost_ticket [RowAPI] [AskCostAPI] (d : Day D.S p)
+lemma cost_ticket [AskCostAPI] (d : Day D.S p)
     (k : Good C l) (k' : Good C' m) {H} (hp : 0 ≤ H) :
     cost d (l.ticket D ι (-H • z ι) + m.ticket D ι 0) =
       ↑(H * logCard G + ((l.side m).excess H + (m.side l).excess H)) := by

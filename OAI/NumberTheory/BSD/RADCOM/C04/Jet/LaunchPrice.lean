@@ -43,7 +43,7 @@ private lemma launch_spread {J : Type} [Finite J] {x : J → A.L} {c : ℝ}
       rw [← len_val, d, len_bot, zero_add]
     rw [iSup_insert, z, add_mul, WithTop.coe_add]
     have m := A.arith.submod (ind (x i)) (ind y)
-    rw [← ind_meet, d, ind_bot, A.arith.zero, zero_add, ← ind_join] at m
+    rw [← ind_inf, d, ind_bot, A.arith.zero, zero_add, ← ind_sup] at m
     exact m.trans (add_le_add (h i) ih)
 
 end
@@ -128,7 +128,7 @@ lemma ht_level (c : Ceiling E C D) (price : T.Price C)
   exact (of_eht _ (mul_nonneg (len_nonneg _) hp) hh).trans
     (WithTop.coe_le_coe.mpr (mul_le_mul_of_nonneg_left hle (len_nonneg _)))
 
-lemma sim_height [GeometryAPI] (c : Ceiling E C D) (price : T.Price C)
+lemma sim_height (c : Ceiling E C D) (price : T.Price C)
     (hs : s.Valid W k) :
     (p.A W).h ((p.tuner W R).sim s) ≤
       ↑(len ((p.tuner W R).sim s) * s.box.nuHi * s.budget R W D k : ℝ) := by

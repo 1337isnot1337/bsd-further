@@ -112,7 +112,7 @@ private theorem cost (E : Curve) (ha : t.At s A) {K : ℝ} (hk : 0 ≤ K) (hs : 
   push_cast
   exact le_of_eq (by ring)
 
-variable [CostTheory] [PacketRF.Pricing] [FrameLaw]
+variable [CostTheory] [PacketRF.Pricing] [VMark.JointTheory]
   [Coh.HJetAPI] [LoomTheory]
 
 theorem priceBound {T : Tower} [T.Laws] [T.Levels] [T.Bridge]

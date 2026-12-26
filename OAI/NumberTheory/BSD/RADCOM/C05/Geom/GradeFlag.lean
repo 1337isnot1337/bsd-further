@@ -61,7 +61,7 @@ theorem pair_charge_le (x : s.total.Flag) (c : ι → ℝ)
 
 theorem displ_gradedFlag_charge (x : s.total.Flag) {c : ι → ℝ} (hc : Antitone c)
     : displ (s.gradedFlag x) (s.chargeFlag c) = displ x (s.chargeFlag c) := by
-  refine strike_ext (displ_int ..) (displ_int ..) fun a => ?_
+  refine Strike.ext (displ_int ..) (displ_int ..) fun a => ?_
   rw [displ_call, displ_call, call, call, ← integral_gap_cut, ← integral_gap_cut]
   refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
   dsimp only

@@ -146,7 +146,7 @@ lemma valid_ticket (sp : p.Spare) (hm : MeasurableSet m) :
 def patch (Y : Tests T W.N) (m : Set (Z G)) (j : ℕ) : ℍ :=
   ∑ i, p.r.q j i * g.cross Y p.v (m ∩ p.bucket j ⁻¹' {i})
 
-lemma ticket_patch [Eul.GramTheory] (hm : MeasurableSet m) {Y : Tests T W.N}
+lemma ticket_patch (hm : MeasurableSet m) {Y : Tests T W.N}
     (hy : Y.g.Good) :
     (g.ticket p.v m).patch (p.slot g) Y.g (p.vote g) g.point g.z = p.patch g Y m := by
   funext j

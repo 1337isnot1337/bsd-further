@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Topology.Algebra.Group.Order
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Affordable
@@ -81,7 +82,7 @@ theorem cut_hn : (hn W A).cut t = core W A (-t) := by
   let f : ℝ → NC (W.H A) :=
     fun s => ⟨core W A (-s), (affordable_core c.lower.bundle _).le⟩
   have hf : IsFil f := by
-    apply isFil_bounded (X := F (NC (W.H A))) f _ _ a b
+    apply isFil_bounded f _ _ a b
     · exact fun _ k => NC.ext (c.core_full k)
     · exact fun _ k => NC.ext (c.core_bot k)
     · exact fun _ _ k =>

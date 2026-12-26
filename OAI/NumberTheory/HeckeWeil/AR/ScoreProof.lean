@@ -6,7 +6,7 @@ public import OAI.NumberTheory.HeckeWeil.AR.Chain
 public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 
 /-!
-# Joint score interface discharge
+# Joint scores on maximal flats
 -/
 
 @[expose] public section
@@ -16,12 +16,11 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-section
-variable {X : Type*} [Flags X] [CutTheory X] [LawTheory X] [StrikeAPI]
+variable {X : Type*} [Flags X]
 
 /-- The pairing itself satisfies a layer formula. Just use the scores representing
 a common maximal flat; use layers of the first score in the product. -/
-lemma layer_pair_eq (x y : X) :
+private lemma layer_pair_eq (x y : X) :
     Integrable (layer (fun U => pair (ind U) y) x) ∧
     (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y := by
   obtain ⟨S, d, hx, hy⟩ := exists_maxFlat_pair x y
@@ -88,21 +87,31 @@ lemma MaxFlat.eq_supported {S : Set X} (h : MaxFlat S) : S = supported {U | ind 
   simp only [layer, lin _ (hz t), lin _ h.patch.top_mem]
   split <;> ring
 
-lemma scoreTheory : ScoreTheory X where
-  eq_supported h := h.eq_supported
-  scores_scale d := d.law
-  chains_flat h k := by
-    obtain ⟨x, p⟩ := encode_chain h
-    obtain ⟨y, q⟩ := encode_chain k
-    obtain ⟨S, d, hx, hy⟩ := exists_maxFlat_pair x y
-    exact ⟨S, d, fun U h => p U h ▸ d.cut_mem hx _, fun U h => q U h ▸ d.cut_mem hy _⟩
-  integrable_layer_pair x y := (layer_pair_eq x y).1
-  integral_layer_pair x y := (layer_pair_eq x y).2
+lemma MaxFlat.of_cuts {S : Set X} (h : MaxFlat S) {x : X}
+    (hx : ∀ t, ind (cut x t) ∈ S) : x ∈ S := by
+  rw [h.eq_supported]
+  exact hx
 
-end
+/-- Maximal flats carry scores. -/
+lemma scores_scale {S : Set X} (h : MaxFlat S) {c} (hc : 0 ≤ c) : ∃ μ, ScoreLaw S μ c :=
+  h.law hc
 
-attribute [local instance] strikeAPI cutAPI displAPI
+lemma MaxFlat.scores {S : Set X} (h : MaxFlat S) : ∃ μ, ScoreLaw S μ :=
+  h.law zero_le_one
 
-lemma scoreAPI : ScoreAPI := ⟨fun _ _ => scoreTheory⟩
+/-- Arbitrary two chains fit a maximal flat. -/
+lemma chains_flat {C D : Set (Obj X)} (h : IsChain (· ≤ ·) C) (k : IsChain (· ≤ ·) D) :
+    ∃ S : Set X, MaxFlat S ∧ (∀ U ∈ C, ind U ∈ S) ∧ (∀ U ∈ D, ind U ∈ S) := by
+  obtain ⟨x, p⟩ := encode_chain h
+  obtain ⟨y, q⟩ := encode_chain k
+  obtain ⟨S, d, hx, hy⟩ := exists_maxFlat_pair x y
+  exact ⟨S, d, fun U h => p U h ▸ d.cut_mem hx _, fun U h => q U h ▸ d.cut_mem hy _⟩
+
+lemma integrable_layer_pair (x y : X) : Integrable (layer (fun U => pair (ind U) y) x) :=
+  (layer_pair_eq x y).1
+
+/-- Level formula for pairing. -/
+lemma integral_layer_pair (x y : X) : (∫ t, layer (fun U => pair (ind U) y) x t) = pair x y :=
+  (layer_pair_eq x y).2
 
 end OAI.NumberTheory.HeckeWeil.AR

@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowProviders
 
 /-!
 # Stencils and trace
@@ -58,7 +58,7 @@ lemma shift (h : Allow l k t) (ht : 0 ≤ t) {a b d} (hb : b ≤ a + d) :
   obtain ⟨s,hs,hs'⟩ := h r hx
   exact ⟨s+a, List.mem_map.mpr ⟨_,hs,rfl⟩, by dsimp only; linarith⟩
 
-lemma len [RowAPI] [Finite G] (hG : Primary p G) (h : Allow l k t) (ht : 0 ≤ t) :
+lemma len [Finite G] (hG : Primary p G) (h : Allow l k t) (ht : 0 ≤ t) :
     k.len ≤ l.len + weight p G * t := by
   refine Witt.Rows.len_le_of_covers_shift hG _ _ ht ?_
   intro r hr
@@ -91,12 +91,10 @@ lemma append (h : Trace l L t) (j : Trace m M t) : Trace (l ++ m) (L ⊓ M) t :=
   obtain ⟨k',rfl,c,d⟩ := j
   exact ⟨_, Witt.Rows.ker_append .., a.append c, b.append d⟩
 
-variable [RowAPI]
-
 lemma comp (h : Trace l L t) (f : G' →+ G) :
     Trace (l.comp f) (L.comap (ambMap p f)) t := by
   obtain ⟨k,rfl,a,b⟩ := h
-  exact ⟨_, RowAPI.ker_comp .., a.comp _, b.comp _⟩
+  exact ⟨_, Rows.ker_comp .., a.comp _, b.comp _⟩
 
 variable [Finite G] (hG : Primary p G)
 include hG
@@ -111,7 +109,7 @@ lemma dir {u} (h : Trace l L t) (j : Trace m M u) (ht : 0 ≤ t) (hu : 0 ≤ u)
   have y₁ : u+d ≤ t+u+d := by linarith
   have f := (y.shift hu (show b ≤ a+d by linarith [abs_le.mp he])).mono y₁
   have g := (y'.shift hu (show a ≤ b+d by linarith [abs_le.mp he])).mono y₁
-  rw [← RowAPI.ker_shift hG _ hb, ← Witt.Rows.len, ← Witt.Rows.dir_eq,
+  rw [← Rows.ker_shift hG _ hb, ← Witt.Rows.len, ← Witt.Rows.dir_eq,
     Witt.Rows.dir, Witt.Rows.dir, abs_sub_le_iff]
   have ne := ht.trans x₁
   exact ⟨by linarith [((x'.mono x₁).append g).len hG ne, f.len hG ne],
@@ -120,7 +118,7 @@ lemma dir {u} (h : Trace l L t) (j : Trace m M u) (ht : 0 ≤ t) (hu : 0 ≤ u)
 lemma full {a b} (hb : Attain p b) (e : |a-b| ≤ t) :
     Trace (Witt.Rows.full p G a) (shift ⊤ b) t := by
   apply uniform e
-  rw [← Witt.Rows.ker_nil (D:=G), ← RowAPI.ker_shift hG _ hb]
+  rw [← Witt.Rows.ker_nil (D:=G), ← Rows.ker_shift hG _ hb]
   rfl
 
 end Trace

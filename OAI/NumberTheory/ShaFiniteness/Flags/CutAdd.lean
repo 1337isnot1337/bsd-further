@@ -22,7 +22,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 variable {X : Type*} [Flags X] {S : Set X}
 
 /-- The (distributive) complete sublattice corresponding to a maximal flat. -/
-def MaxFlat.lattice [CutTheory X] (h : MaxFlat S) : CompleteSublattice (Obj X) :=
+def MaxFlat.lattice (h : MaxFlat S) : CompleteSublattice (Obj X) :=
   .ofClosed {U | ind U ∈ S} h.patch.bot_mem h.patch.top_mem
     (fun {_ _} => h.patch.sup_mem)
     (fun {_ _} => h.patch.inf_mem)
@@ -39,7 +39,7 @@ lemma seen_mono {U V} (hu : ind U ∈ S) (hv : ind V ∈ S) (le : U ≤ V) :
   rw [inf_eq_left.mpr le] at e
   exact e.le.trans (Eventually.of_forall (fun _ hw => hw.2))
 
-lemma seen_le_iff [CutTheory X] (hs : MaxFlat S)
+lemma seen_le_iff (hs : MaxFlat S)
     {U V} (hu : ind U ∈ S) (hv : ind V ∈ S) (hc : c ≠ 0 := by exact one_ne_zero) :
     seen U ≤ᵐ[μ] seen V ↔ U ≤ V := by
   refine ⟨fun le => ?_, h.seen_mono hu hv⟩
@@ -59,7 +59,7 @@ end OAI.NumberTheory.HeckeWeil.AR
 namespace OAI.NumberTheory.ShaFiniteness
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
+variable {X : Type*} [Flags X]
 
 lemma inf_le_cut_cadd (x y : X) (a b : ℝ) :
     cut x a ⊓ cut y b ≤ cut (cadd x y) (a + b) := by
@@ -98,7 +98,6 @@ lemma cut_cadd_le (x y : X) {s t : ℝ} (hst : s < t) :
   obtain ⟨a, ha, hb⟩ := exists_rat_btwn (show s - ω y < ω x by linarith)
   exact hr a hb.le (by linarith)
 
-omit [CutTheory X] [ScoreTheory X] in
 lemma le_cut_of_forall_lt {x : X} {U : Obj X} {t : ℝ} (h : ∀ s, s < t → U ≤ cut x s) :
     U ≤ cut x t :=
   ge_of_tendsto ((isFil_cut x).left t |>.mono Set.Iio_subset_Iic_self)

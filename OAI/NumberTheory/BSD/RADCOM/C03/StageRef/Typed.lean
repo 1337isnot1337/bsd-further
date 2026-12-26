@@ -8,7 +8,7 @@ public import OAI.NumberTheory.HeckeWeil.G.Trim
 /-!
 # Stage reference degrees on indicators
 
-Use with RecognitionAPI, CutAPI. Also prove indicator density
+Use with RecognitionAPI. Also prove indicator density
 in a trimmed stage. For this, approximate any finite-height flag
 by HN optimizers all of whose levels have finite height.
 No coarea formula required.
@@ -30,8 +30,6 @@ def D (z : S.Ref A) : OAI.NumberTheory.BSD.RADCOM.Deg (Obj (S.X A)) ℝ where
 theorem D_reg {z : S.Ref A} {x} : (S.D z).Reg x ↔ S.h (ind x) ≠ ⊤ := Iff.rfl
 
 theorem D_deg (z : S.Ref A) (x) : (S.D z).deg x = S.val z (ind x) := rfl
-
-variable [CutAPI.{1}]
 
 theorem full_D {z : S.Ref A} (hz : S.Valid z) : (S.D z).Full where
   inf hx hy := by

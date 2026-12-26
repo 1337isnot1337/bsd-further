@@ -39,7 +39,7 @@ lemma tendsto_weight (G : Digit p M) :
   rw [weight, div_right_comm _ (Real.log p.val), div_eq_inv_mul _ (_ * _)]
   rfl
 
-variable [RowAPI] [Witt.DigitAPI] {a b : G.Pos}
+variable [Witt.DigitAPI] {a b : G.Pos}
 
 lemma Specimen.pointwise {n} {l k} {e f} {C C'} (x : Specimen a n l e C)
     (y : Specimen b n k f C') {v} (hv : 0 ≤ v)

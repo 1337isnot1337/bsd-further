@@ -31,11 +31,6 @@ variable {x y z : ∀ i, F (L i)} {μ ν ρ : Measure ℝ}
 def FixedLaw (l : Filter ι) (x : ∀ i, F (L i)) (μ : Measure ℝ) : Prop :=
   ∀ᶠ i in l, displ 0 (x i) = μ
 
-attribute [local instance] cutTheoryCone
-
-private local instance lawTheory {N : Type*} [RankLat N] [FTh N] : LawTheory (F N) :=
-  (FTh.theory N).laws _
-
 section Exact
 
 variable [l.NeBot]
@@ -241,7 +236,7 @@ lemma cadd_limF_eq_zero_fixedLaw (hx : FixedLaw l x μ) (hy : FixedLaw l y ν)
 
 open ProbabilityTheory
 
-lemma gaussian_displ_limF [StrikeAPI] (hx : FixedLaw l x μ) (hy : FixedLaw l y ν)
+lemma gaussian_displ_limF (hx : FixedLaw l x μ) (hy : FixedLaw l y ν)
     (h : ∀ᶠ i in l, displ (x i) (y i) =
       gaussianReal 0 (dist (x i) (y i) ^ 2).toNNReal) :
     displ (c.limF x) (c.limF y) =

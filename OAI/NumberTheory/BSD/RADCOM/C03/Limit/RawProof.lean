@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BoxProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
@@ -38,15 +38,14 @@ local instance lp_quasi {C D : Sheet} [C.Ab] [D.Ab] [C.Length] [D.Length]
 
 /-- Replacement of a rank complete tensor category by one with
 free shape, up to equivalence. -/
-public theorem Sheet.free_rank [FreeReplacement]
-    (C : Sheet) [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact]
+public theorem Sheet.free_rank (C : Sheet) [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact]
     [C.Length] [C.Complete] [C.ProductLength] :
     ∃ (G : Sheet) (_ : G.Ab) (_ : G.Tensor) (_ : G.Rectangle) (_ : G.Biexact)
       (_ : G.Tag) (_ : G.StrictZero) (_ : G.FreeShape)
       (_ : G.Length) (_ : G.Complete) (_ : G.ProductLength)
       (g : C.Map G) (_ : g.Total) (_ : g.PP) (_ : g.Sym) (_ : g.IsEquiv),
       g.LengthPreserving := by
-  obtain ⟨G, a, t, tg, z, f, F, _, _, _, _⟩ := FreeReplacement.exists_free C
+  obtain ⟨G, a, t, tg, z, f, F, _, _, _, _⟩ := Sheet.exists_free C
   let r := F.liftRectangle
   have : F.Rect := F.liftRect
   let l := F.pullLength
@@ -109,7 +108,7 @@ public theorem over [Envelope.Available] [FreeUl U]
   obtain ⟨O, s, m, r, h⟩ := Envelope.Available.realize_onto k.rel.law k.monoidal q
   exact ⟨O, s, m g.quasi.reflect_complete k.closed, _, (k.ultra r h).passLaw⟩
 
-public theorem exists_ultra [FreeReplacement] [Envelope.Available]
+public theorem exists_ultra [Envelope.Available]
     (U : Ultrafilter ι) [FreeUl U] (W : ι → Coh) [∀ i, (W i).Core] :
     ∃ (V : Coh) (_ : V.Strict) (_ : V.Metric) (_ : V.G.FreeShape),
       Nonempty (Ultra U W V) := by

@@ -76,7 +76,7 @@ lemma horiz_shift {P Q : ι → E.Point KB} (hP : ∀ j, P j ∈ E.rational T.K)
 namespace Page.Germ
 
 variable
-  [T.Valid] [Fintype ι] [DecidableEq ι] [AngleAPI.{1, 0}] {p : Page T E ι} (h : p.Germ v)
+  [T.Valid] [Fintype ι] [DecidableEq ι] {p : Page T E ι} (h : p.Germ v)
   {A B : Box} {w s t z : ℝ} {C D : Set T.Color} {P Q : ι → E.Point KB} {c : ι → ℝ}
 include h
 
@@ -113,7 +113,7 @@ lemma contact_horiz (hwA : A.h * logPrime v.1 ≤ w) (hwB : B.h * logPrime v.1 �
 
 open C04.FA
 
-omit h [T.Valid] [AngleAPI] in
+omit h [T.Valid] in
 private lemma shrink (hw : B.h * logPrime v.1 ≤ w) (I : Band)
     {f} (hf : 0 < f) (hz : 0 < z) :
     let a := (I.box (B.h - z/f)).h

@@ -174,7 +174,7 @@ lemma endo_swap (m' : Fused h g k (rev p) z') :
     ((shows_token_mul (rev p)).comp (shows_braid (spot a) (spot b) p))
     (m.loop_swap m')
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 lemma panel_right {x} (hx : IsInd x) :
     (panel k).raw.cut (z ▷ᵍ (x ⊗ᵍ 0)) =
@@ -211,7 +211,7 @@ lemma Grading.Powers.fuses (p : c.g.Powers A) (n m k : ℕ) (e : n+m=k) :
 
 namespace Loom
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 def series (p : c.g.Powers A) : Series c.S c.drawing A where
   B n := token (p.a n)

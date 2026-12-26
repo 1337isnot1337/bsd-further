@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C13.BuildMix.Realize
 import OAI.NumberTheory.BSD.RADCOM.Mix.Joint
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.N
@@ -43,7 +43,7 @@ variable {T : Tower} {a : ℕ}
 
 /-- The vertical vectors of the chosen frame give the unary families
 for renewal. Their products with the horizontal vectors give the mixed test. -/
-private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws] [Eul.GramTheory]
+private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws]
     {desk : Desk T D} (d : desk.Realization) (o : Fin a → d.L) (ho : Ortho o)
     {R : Rig (Strong.id V) N Ψ}
     (h : ∀ j, Shows (R.vertical T) d (fun z => (z.lim U).s • o j))
@@ -93,7 +93,7 @@ private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws] [Eul.GramTheory]
 
 /-- Alignment given witnessed basis stage. -/
 private lemma apply_synthesis
-    [Eul.GramTheory] [Pen.Laws] [T.Laws] [V.Linear KB] [D.Linear KB]
+    [Pen.Laws] [T.Laws] [V.Linear KB] [D.Linear KB]
     [FreeUl U] [Shifted N] [Ψ.Optimal]
     (hG : G.Full)
     {W : Coh} [W.Here] {F : W.Strong V} [F.Here] {Φ : CoreAction W G}
@@ -130,7 +130,7 @@ private lemma apply_synthesis
 end
 
 public theorem stage [Calibration]
-    [Pen.Laws] [Eul.GramTheory] [PadTheory.{1}] [AbilityTheory.{1}]
+    [Pen.Laws] [PadTheory.{1}] [AbilityTheory.{1}]
     : Stage := by
   constructor
   intro T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L

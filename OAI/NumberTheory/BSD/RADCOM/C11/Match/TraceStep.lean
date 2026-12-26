@@ -147,7 +147,7 @@ theorem Response.stage [DecidableEq Λ] {ε : ℝ} {G : Guard C}
 
 end Arena
 
-public theorem exists_stage [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+public theorem exists_stage [MRP.RecordEstimate] [MRP.RecordSelection]
     (C N : Sheet)
     [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB]

@@ -66,12 +66,16 @@ private theorem crossing
   rw [Coh.qdeg, ← EReal.coe_le_coe_iff, ← F.charge_of_reg ym, h.charge_shift bound, EReal.coe_add]
   exact add_le_add hb le_rfl
 
-public theorem cheapProof
-    : CheapService where
-  cheap {_} _ {S _ _ R} h {_} hu {_} hw := by
-    obtain ⟨p, hp⟩ := S.exists_mem
-    have l := h.tapeLaws hw
-    exact cheap (h.sep hw) l.r_anti l.r_subadd (crossing h hp _) hu (R.vague_σ hu)
-  negativeSep h _ hw := (h.sep hw).negativeSep
-
 end OAI.NumberTheory.BSD.RADCOM.ST
+
+namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
+open OAI.NumberTheory.BSD.RADCOM.ST Filter OAI.NumberTheory.HeckeWeil.AR
+
+public theorem Seeded.cheap {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
+    {R : Rotation (W.evalBase S) G} (h : F.Seeded R) {U : Ultrafilter ℝ} (hU : U.toFilter ≤ atTop)
+    {w : ℝ} (hw : 0 < w) : R.Cheap U w (fun P => len (F.ker w P) / F.fam.ρ) := by
+  obtain ⟨p, hp⟩ := S.exists_mem
+  have l := h.tapeLaws hw
+  exact ST.cheap (h.sep hw) l.r_anti l.r_subadd (crossing h hp _) hU (R.vague_σ hU)
+
+end OAI.NumberTheory.BSD.RADCOM.PhaseRF

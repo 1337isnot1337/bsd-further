@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Inner.Cell
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowProviders
 
 @[expose] public section
 noncomputable section
@@ -55,7 +55,7 @@ private lemma Bill.of_le (h : cellRows F x f U k ≤ cellRows F x f U l)
   h.trans (le_add_of_nonneg_right (cash_nonneg
     (mul_nonneg (sub_nonneg.mpr g) measureReal_nonneg)))
 
-variable [RowAPI] [TransferAPI.{1}] (hU : Away U)
+variable [TransferAPI.{1}] (hU : Away U)
 include hU
 
 /-- Extend the last digit, previous digits already held. -/
@@ -71,7 +71,7 @@ private lemma last (r : Row p D) (a : ℝ) {n} (hn : r.k = n+1)
     simpa only [Row.cut,hn,min_eq_left n.le_succ] using hl _ h
   let d := Rows.len ((r,a)::l) - l.len
   let gap := fun i => if i = n then d else 0
-  have gd : 0 ≤ d := sub_nonneg.mpr (RowAPI.len_anti (by
+  have gd : 0 ≤ d := sub_nonneg.mpr (Rows.len_anti (by
     rw [Rows.ker_cons]; exact inf_le_right))
   have sum : ∑ i ∈ Finset.range r.k, gap i = d := by simp [gap,hn]
   have bill := v.pay_cell (a:=a) (k:=r.k) s hU (hf.comp r.val) gap (fun i _ => by
@@ -87,17 +87,17 @@ private lemma last (r : Row p D) (a : ℝ) {n} (hn : r.k = n+1)
 private lemma cons (r : Row p D) (a : ℝ) : Bill x f U l ((r,a)::l) := by
   induction hn : r.k generalizing r with
   | zero =>
-    refine Bill.of_le ?_ (RowAPI.len_anti (by rw [Rows.ker_cons]; exact inf_le_right))
+    refine Bill.of_le ?_ (Rows.len_anti (by rw [Rows.ker_cons]; exact inf_le_right))
     rw [cellRows_cons,hn,nil hU]
     refine add_le_token (le_trans ?_ (stamp_le_cellRows ..)) le_rfl
     exact stamp_le _ _ _ (fun _ _ => congrArg _)
   | succ n ih =>
     refine (ih (r.cut n) (by simp [Row.cut, hn])).trans
-      ((last hU r a hn List.mem_cons_self).trans (Bill.of_le ?_ (RowAPI.len_anti ?_)))
+      ((last hU r a hn List.mem_cons_self).trans (Bill.of_le ?_ (Rows.len_anti ?_)))
     · rw [cellRows_cons, cellRows_cons, cellRows_cons]
       exact add_le_add le_rfl (le_add_of_nonneg_left (token_nn _))
     · rw [Rows.ker_cons,Rows.ker_cons,Rows.ker_cons]
-      exact le_inf inf_le_left (le_inf (inf_le_left.trans (RowAPI.ker_cut ..)) inf_le_right)
+      exact le_inf inf_le_left (le_inf (inf_le_left.trans (Row.ker_cut ..)) inf_le_right)
 
 private lemma front : Bill x f U l (k ++ l) := by
   induction k with

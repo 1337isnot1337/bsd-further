@@ -26,7 +26,7 @@ variable {r d : ℝ}
 
 section
 
-variable {X : Type*} [WBT X] [LawTheory X] {x y : X}
+variable {X : Type*} [WBT X] {x y : X}
 
 /-- Some exponential moment for bounded flags. -/
 lemma exists_capped (hn : rate X = 1) (hr : 0 < r) (hx : Capped x) (hy : Capped y) :
@@ -54,9 +54,9 @@ lemma chord (h : Bnd x y r d) {x' y'} (k : Bnd x' y' r d) (t : I) :
 
 end
 
-variable {X Y : Type*} [Flags X] [Flags Y] [LawTheory X]
+variable {X Y : Type*} [Flags X] [Flags Y]
 
-lemma push [LawTheory Y] {x y : X} (h : Bnd x y r d)
+lemma push {x y : X} (h : Bnd x y r d)
     {f : Obj X → Obj Y} (hf : Push 1 f) :
     Bnd (push f x : Y) (push f y) r d := by
   refine (bill_iff h.pos).mpr (h.bill.mono (tent_meas ..) (tent_nonneg _ _ _ _) fun u => ?_)

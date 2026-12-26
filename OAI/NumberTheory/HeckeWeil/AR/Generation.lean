@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Cut
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SumIntegralComparisons
 

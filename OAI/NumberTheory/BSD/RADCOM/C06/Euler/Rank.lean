@@ -8,7 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 # Rank Gram
 
 With good tests in a product length category. As in `Gram`,
-formulas computed via fresh tests need `[GramTheory]`.
+formulas computed via fresh tests need the laws in `QGram.Proof`.
 
 * Convenience wrappers: `Good.gram_ses`, `gram_iso`, `gram_nonneg`,
   `gram_mono`, `gram_tensL`, `gram_pull`, ...
@@ -26,7 +26,7 @@ variable {s t : Finset ℕ} {P L R J : PSys} (b : Blocks s t P L R)
 include b
 
 variable
-  [GramTheory] (h : Tensorial J (s ∪ t) P) (hj : Test J) {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
+  (h : Tensorial J (s ∪ t) P) (hj : Test J) {W U : HMat ℕ} (hw : W.On s) (hu : U.On t)
 include h hj hw hu
 
 end Eul.Blocks
@@ -68,8 +68,6 @@ lemma rank_tensorial : Tensorial Y.J F.supp (F.extSys Y Ob.rk) :=
 lemma rank_positive (hw : W ∈ F.dom) : PositiveAt F.supp (F.extSys Y Ob.rk) W :=
   h.tuned.positive hf.sound_true (fun _ _ => Ob.rk_nonneg _) hw
 
-variable [GramTheory]
-
 lemma gram_nonneg (hw : W ∈ F.dom) : 0 ≤ F.gram Y Ob.rk W :=
   (h.rank_tensorial hf).gram_nonneg h.test (h.rank_positive hf hw)
 
@@ -92,7 +90,7 @@ end
 variable (j : H.Joint F G) (hf : F.Fine) (hg : G.Fine) (hh : H.Fine)
 include j hf hg hh
 
-variable [GramTheory] (hw : W.On F.supp) (hu : U.On G.supp)
+variable (hw : W.On F.supp) (hu : U.On G.supp)
 include hw hu
 
 end Tests.Good

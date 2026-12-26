@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.PixelService
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.CutGram
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Move
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Deficit
@@ -23,14 +23,13 @@ open Conservation Sheet Pen OAI.NumberTheory.HeckeWeil.AR
 open scoped Quaternion
 variable {T : Tower} {W : Coh} [W.Linear KB]
 
-variable [T.Laws] [Laws] [Eul.GramTheory]
+variable [T.Laws] [Laws]
 variable {Y : Tests T W.G} {F G : Pen T W.G}
 variable {X X' l l' r r' : HMat ℕ → W.G.Cut} {b : HMat ℕ}
 variable (y : Y.Good) (f : F.Fine) (p : Pixel F X l r)
 
 include y f p
 
-omit [Eul.GramTheory] in
 /-- Subtracting the two quotient Grams cancels the common constraint. -/
 theorem Pixel.gram_quot (b : HMat ℕ) :
     gram F Y X l r b =

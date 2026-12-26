@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Price
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Diagonal
@@ -28,7 +28,7 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Pen.Laws] [VMark.PECTheory]
+  [VMark.JointTheory] [Pen.Laws] [VMark.PECTheory]
   {a b : Ask} {A : Box}
 
 theorem binds_left (A a b) : (clip A (two a b)).Binds a.t.y :=
@@ -87,7 +87,7 @@ theorem diamond (ha : a.Live L.B D) (hb : b.Live L.B D) (hne : a.t ≠ b.t) (c :
 
 end Active
 
-variable [Coh.HJetAPI] [LoomTheory] [GramTheory] [VMark.TwoPair]
+variable [Coh.HJetAPI] [LoomTheory] [VMark.TwoPair]
 
 public theorem short [CostTheory] [PacketRF.Pricing] (k : Kit T W P) :
     k.engine.Short k.ready where

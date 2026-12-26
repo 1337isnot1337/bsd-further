@@ -37,7 +37,7 @@ variable [RecognitionAPI.{1}]
 
 def chart (p : ℕ) (x : S.X A) (i : Fin (steps p)) : W.G.Cut := T.cut (ind ((grid p).sample x i))
 
-variable [CutAPI.{1}] (p : ℕ)
+variable (p : ℕ)
 
 lemma chart_le_full (x : S.X A) (i) : chart T p x i ≤ (W.η.ob B).full :=
   (T.host (isInd_ind _)).le
@@ -63,8 +63,6 @@ lemma dist_round {x : S.X A} (h : InCap (-20) 20 x) :
   refine ((grid p).dist_round h).trans ?_
   rw [Lat.rate_one, Real.sqrt_one, one_mul]
   exact (grid p).mesh_le (mesh_pos p).le (fun i => (grid_jump p i).le)
-
-variable [ScoreAPI.{1}]
 
 lemma distSq_chart (x y : S.X A) :
     distSq (mesh p) (chart T p x) (chart T p y) =

@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Price
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Vertical
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Cross.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Support.Service
@@ -69,7 +69,7 @@ lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled] [W.RRegular P]
 variable [Coh.HWallsAPI] [Coh.HJetAPI]
-  [Pen.Laws] [EvalFlatTheory]
+  [Pen.Laws]
 
 omit [W.TorComplete] [W.Scaled] in
 lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
@@ -127,8 +127,8 @@ end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
 variable [Coh.HWallsAPI] [Coh.HJetAPI]
-  [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-  [Eul.GramTheory] [VMark.VerticalTheory]
+  [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
+  [VMark.VerticalTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     (hs : ∀ ⦃y⦄, PhaseV.Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y) :
@@ -152,8 +152,8 @@ end
 
 public theorem crossingTheory
     [Coh.HWallsAPI] [Coh.HJetAPI]
-    [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-    [Eul.GramTheory] [VMark.VerticalTheory]
+    [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
+    [VMark.VerticalTheory]
     : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by
     obtain ⟨R, trace, t⟩ := (tested h hs).exists_rotation

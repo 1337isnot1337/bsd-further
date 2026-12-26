@@ -30,7 +30,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Diag Filter C11 Variation
 
 private theorem record
-    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+    [MRP.RecordEstimate] [MRP.RecordSelection]
     (C N : Sheet) [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.Length] [C.Complete]
     [C.ProductLength] [C.Linear KB] [C.Compatible KB] [N.Ab] [N.Tensor] [N.Rectangle] [N.Biexact]
     [N.Length] [N.Complete] [N.ProductLength] [N.Linear KB] [N.Compatible KB] [C.Catalytic]
@@ -51,7 +51,7 @@ public theorem spine
     [Coh.Limit.FlattenTheory.{0, 0, 0}]
     [Coh.Limit.Theory.{1}] [Coh.Limit.FlattenTheory.{1, 0, 1}]
     (matcher : Matcher)
-    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+    [MRP.RecordEstimate] [MRP.RecordSelection]
     [GridRich.Service.{0}]
     : Spine := by
   constructor

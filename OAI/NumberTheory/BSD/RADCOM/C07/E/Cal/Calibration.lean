@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Event
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.CutGram
@@ -58,7 +58,7 @@ lemma gram_preimage (hg : G.Fine) (hs : F.supp = G.supp)
   · intro D hd
     rw [Arr.ker_comp (by rw [hr.tgt hd, Pen.src_proj]), hz.ker_proj hd.2, hx.ker_proj hd.1, he D hd]
 
-lemma gram_law [Eul.GramTheory] {A} (ha : A ∈ F.dom) (i j : ℕ) :
+lemma gram_law {A} (ha : A ∈ F.dom) (i j : ℕ) :
     QuotLaw F (fun X => (F.quot X).gram Y Ob.rk A i j) where
   add {X X' Z} hx hx' span inf := by
     have full := hf.flatCut_full
@@ -76,8 +76,6 @@ lemma gram_law [Eul.GramTheory] {A} (ha : A ∈ F.dom) (i j : ℕ) :
       (hy.tendsto_gram_quot_of_le hf h' h le ht ha)
 
 end
-
-variable [Eul.GramTheory]
 
 section
 variable

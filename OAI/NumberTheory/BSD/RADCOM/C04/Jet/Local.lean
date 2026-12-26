@@ -22,8 +22,6 @@ abbrev absOf {K : NF} (v : FinPlace K) : Abs (some v.1) :=
 
 namespace Page
 
-variable [AngleAPI.{1, 0}]
-
 /-- Unary specialization laws on one page (at an unramified good prime). -/
 structure Local (p : Page T E ι) (w : ℝ) (v : T.Place) (i : ι) : Prop where
   cross {I : Band} {B : Box} {n : ℤ} {P Q β z}

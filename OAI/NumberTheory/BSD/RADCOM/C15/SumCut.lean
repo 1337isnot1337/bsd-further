@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ShaFiniteness.Flags.CutAdd
 
@@ -11,7 +12,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM
 open OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil.AR Filter MeasureTheory
 
-variable {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
+variable {X : Type*} [Flags X]
 
 lemma iInf_le_cut_cadd (x y : X) (t : ℝ) :
     ⨅ a, (cut x a ⊔ cut y (t-a)) ≤ cut (cadd x y) t := by

@@ -87,7 +87,7 @@ private lemma auxiliary [Fintype P] [Nonempty P] (tr : R.Transfers r) :
 
 omit hr triv
 
-public theorem core [ResetAPI] : Core where
+public theorem core : Core where
   solve := by
     intro F _ P _ _ ν R S r hr triv tr
     obtain ⟨p, hp⟩ := pool_exists hr tr

@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Target
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Launch
 public import OAI.NumberTheory.BSD.RADCOM.ST.LogChebot
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.LaunchProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.NavigateProof
 
@@ -83,7 +83,7 @@ private lemma exists_depth (E : Curve) (g : ℕ) :
   · exact_mod_cast (show Module.finrank ℚ (E.packetField (d n)) ≤ n from
       Nat.findGreatest_spec h.1 h.2)
 
-lemma reduce [AngleAPI.{1,0}] (p : ℕ → Input E g)
+lemma reduce (p : ℕ → Input E g)
     (R W C : ℝ) (hR : 1 ≤ R) (hW : 1 ≤ W)
     (hp : ∀ᶠ n in hyperfilter ℕ, (p n).Ok R W C (torStage g n))
     (ε : SeekIdx g → ℝ) (hε : ∀ i, 0 < ε i)
@@ -146,7 +146,7 @@ omit h in
 lemma nLarge : Tendsto (fun i : SeekIdx g => N i.2) (seekFilter g) atTop :=
   (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 4)).comp tendsto_snd_findUF
 
-lemma route [AngleAPI.{1,0}] [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
+lemma route [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
     ∀ᶠ i in seekFilter g,
       (∀ t, f.β e.W i.2 t ∈ Set.Icc (1 / (i.2:ℝ)) (2 * i.2)) ∧
       (e.play i).Route (f.β e.W i.2) (e.panel f i) := by
@@ -156,7 +156,7 @@ lemma route [AngleAPI.{1,0}] [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
   exact ⟨hf.beta_bounds h.wpos hr.pos hb,
     hr.route hs.ok hs.tor hf hfit hb⟩
 
-lemma sound [AngleAPI.{1,0}] [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
+lemma sound [LogChebot] {f : Target E g} (hf : f.Allowed e.W) :
     ∀ᶠ i in seekFilter g, (e.play i).Sound (e.panel f i) := by
   refine (h.route hf).mono fun i hi => ?_
   generalize e.panel f i = p at hi ⊢

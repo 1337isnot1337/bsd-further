@@ -119,7 +119,7 @@ theorem dall_rank (n : Note W R) (B w) :
 end Note
 
 variable [BackAPI] [BackLocal] [DrumAPI]
-variable [Reception] [FiniteSurvival] [Reel.Entropy] [TapeComparison]
+variable [Reception] [FiniteSurvival] [TapeComparison]
 
 namespace Note
 variable {W : Coh} [W.Here] {R : Type} [Fintype R] [AddCommGroup R] (n : Note W R)

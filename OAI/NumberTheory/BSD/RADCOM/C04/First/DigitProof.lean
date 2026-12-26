@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 import OAI.NumberTheory.HeckeWeil.AR.Sun
 import OAI.NumberTheory.BSD.RADCOM.C04.First.Charge
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Generation
@@ -16,8 +16,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.First
 open Tape OAI.NumberTheory.HeckeWeil.AR Filter OAI.NumberTheory.RankCircuits
 open scoped Topology
-
-variable [CutAPI.{1}]
 
 section
 variable {X : Type 1} [Flags X]
@@ -34,7 +32,6 @@ structure Uniform (x : X) (c : ℝ → Obj X) : Prop where
           ⊥
   len_eq (t) : len (cut x t) = total (Obj X) * min 1 (max (1 - t) 0)
 
-omit [CutAPI.{1}] in
 lemma Uniform.cut_at {x : X} {c} (h : Uniform x c) {t} (ht : t ∈ Set.Ioc (0 : ℝ) 1) :
     cut x t = c t := by rw [h.cut_eq, ite_eq_right ht.1.not_ge, ite_eq_left ht.2]
 
@@ -87,8 +84,7 @@ lemma uniform_make (c : ℝ → Obj X) (hc : AntitoneOn c (Set.Ioc 0 1))
 
 end
 
-omit [CutAPI.{1}] in
-lemma Uniform.equal [AngleAPI.{1,0}] {ι : Type} {ν : ι → ℝ}
+lemma Uniform.equal {ι : Type} {ν : ι → ℝ}
     (A : Arith.{1} ν) (v : ι) {x y : A.X} {c e}
     (hx : Uniform x c) (hy : Uniform y e)
     {m : ℝ} (hm : 0 ≤ m)
@@ -132,7 +128,7 @@ lemma uniform_digit (d : Dim T.M) (p : Nat.Primes) {w} (hw : 0 ≤ w) :
 
 variable [T.Slots]
 
-omit [CutAPI.{1}] [T.Drawing] [T.Seed] in
+omit [T.Drawing] [T.Seed] in
 lemma len_period (d : Dim T.M) {p : Nat.Primes} {h w : ℝ}
     {ι : Type} [Finite ι] {X : ι → Box}
     (hX : Box.Period p h X) (hw : h * logPrime p ≤ w) :
@@ -141,8 +137,6 @@ lemma len_period (d : Dim T.M) {p : Nat.Primes} {h w : ℝ}
   rw [(T.indep_slot_period d hX hw).prod_left.len_iSup, ← hX.sum_mass, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => T.len_iSup_slot d
     (((X i).mass_le_period p).trans (by rw [hX.thick]; exact hw))
-
-variable [AngleAPI.{1, 0}]
 
 lemma witness (d : Dim T.M) (p : Nat.Primes) (hp : Unram T.K p)
     {w} (hw : 0 ≤ w) (I : Band) :
