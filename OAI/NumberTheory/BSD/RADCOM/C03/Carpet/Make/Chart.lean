@@ -163,13 +163,6 @@ lemma chart_law : R.chart.Law where
     simp only [frame_plus, frame_eta]
     rw [← arr_plusAssoc]
     exact R.chart_match _ _ (S.plusAssoc_iso ..) (hp.move_plusAssoc ..)
-  match_swap23 {a b c} _ _ _ := by
-    induction a using R.frame_ind with | _ A l =>
-    induction b using R.frame_ind with | _ B m =>
-    induction c using R.frame_ind with | _ C n =>
-    simp only [frame_plus, frame_eta]
-    rw [← arr_tailFlip]
-    exact R.chart_match _ _ (S.tailFlip_iso ..) (hp.move_tailFlip ..)
   integral_id {a} _ := by
     induction a using R.frame_ind with | _ A l =>
     rw [frame_eta, ← arr_id]

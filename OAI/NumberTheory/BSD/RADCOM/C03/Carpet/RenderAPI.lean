@@ -223,11 +223,6 @@ lemma arr_flip :
   rw [e, arr_pair, arr_snd, arr_fst]
   rfl
 
-lemma arr_tailFlip :
-    R.arr (R.plus l (R.plus m n)) (R.plus l (R.plus n m)) (S.tailFlip A B C) =
-      (R.ob l).id ⊞ (R.ob m).plusSwap (R.ob n) := by
-  rw [Studio.tailFlip, arr_plusMap, arr_id, arr_flip]
-
 lemma arr_plusAssoc :
     R.arr (R.plus (R.plus l m) n) (R.plus l (R.plus m n)) (S.plusAssoc A B C) =
       (R.ob l).plusAssoc (R.ob m) (R.ob n) := by

@@ -217,9 +217,6 @@ lemma IsIso.plusMap {f : S.Hom A B} {g : S.Hom C D}
     S.IsIso (S.plusMap f g) :=
   ⟨S.plusMap hf.inv hg.inv, by simp [← S.plusMap_comp], by simp [← S.plusMap_comp]⟩
 
-lemma tailFlip_iso (A B C) : S.IsIso (S.tailFlip A B C) :=
-  (S.id_iso A).plusMap (S.flip_iso ..)
-
 lemma disLeft_iso (A B C) : S.IsIso (S.disLeft A B C) :=
   ((S.double B C).whisker A).copair_iso
 
