@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.XTR.AEP.Couple
 
@@ -25,33 +26,37 @@ lemma sampler (p : Prob A) (bad : A → Prop) {δ : ℝ} (pos : 0 ≤ δ)
 open Finset
 
 private def load (p : Prob A) (s : Finset A) (f : A → B) (b : B) :=
-  ∑ a ∈ s, if f a = b then p.mass a else 0
+  p.event fun a => a ∈ s ∧ f a = b
 
 omit [Finite A] in
 private lemma greedy (p : Prob A) {r : ℝ} (pos : 0 ≤ r)
     (s : Finset A) (ok : ∀ a ∈ s, p.mass a ≤ r) :
     ∃ f : A → B, ∀ b c, load p s f b ≤ load p s f c + r := by
-  let := Fintype.ofFinite B
   induction s using Finset.induction_on with
-  | empty => exact ⟨Classical.arbitrary _, by simpa [load]⟩
-
+  | empty => exact ⟨Classical.arbitrary _, by simpa [load, Prob.event]⟩
   | @insert a s ha ih =>
-    obtain ⟨f,h⟩ := ih (fun x hx => ok x (mem_insert_of_mem hx))
-    obtain ⟨d,_,m⟩ := exists_min_image univ (load p s f) univ_nonempty
+    obtain ⟨f, h⟩ := ih (fun x hx => ok x (mem_insert_of_mem hx))
+    -- Put the next atom in a lightest bin.
+    obtain ⟨d, lightest⟩ := Finite.exists_min (load p s f)
     let g x := if x = a then d else f x
-    have eq b : load p (insert a s) g b = (if d = b then p.mass a else 0) + load p s f b := by
-      unfold load
-      rw [sum_insert ha,show g a = d by simp [g]]
-      congr 1
-      refine sum_congr rfl (fun x hx => ?_)
-      have ne : x ≠ a := by rintro rfl; contradiction
-      simp [g,ne]
+    have update b :
+        load p (insert a s) g b = p.event (fun x => x = a ∧ d = b) + load p s f b := by
+      unfold load Prob.event
+      rw [← Prob.avg_add]
+      apply p.avg_congr
+      intro x
+      by_cases hx : x = a <;> simp [g, hx, ha]
     refine ⟨g, fun b c => ?_⟩
-    rw [eq,eq]
-    have nn : 0 ≤ if d = c then p.mass a else 0 := by split; exact p.mass_nonneg a; exact le_rfl
-    split
-    next q => subst b; linarith [m c (mem_univ _),ok a (mem_insert_self ..)]
-    next => linarith [h b c]
+    rw [update, update]
+    have nn := p.event_nonneg (fun x => x = a ∧ d = c)
+    by_cases hd : d = b
+    · subst b
+      have small := ok a (mem_insert_self ..)
+      unfold Prob.mass at small
+      simp only [eq_self_iff_true, and_true]
+      linarith [lightest c]
+    · have zero : p.event (fun x => x = a ∧ d = b) = 0 := by simp [hd, Prob.event]
+      linarith [h b c]
 
 /-- Extract roughly uniform bins. -/
 lemma extract (p : Prob A) (bad : A → Prop) {δ : ℝ} (pos : 0 ≤ δ)
@@ -63,19 +68,16 @@ lemma extract (p : Prob A) (bad : A → Prop) {δ : ℝ} (pos : 0 ≤ δ)
   let s := univ.filter (fun a => ¬bad a)
   obtain ⟨f,h⟩ := greedy (B := B) p (div_nonneg pos n.le) s
     (fun a ha => (le_div_iff₀ n).mpr (small a ((mem_filter.mp ha).2)))
+  -- Each good input contributes its mass to exactly one bin.
   have total : (∑ c, load p s f c) = 1 - p.event bad := by
-    unfold load
-    rw [sum_comm]
-    simp only [sum_ite_eq,mem_univ,↓reduceIte,s,sum_filter]
-    rw [Prob.event_eq,Prob.avg_eq_sum,← p.sum_mass]
-    -- also rewrites the 1 in indicator
-    rw [← sum_sub_distrib]
-    exact sum_congr rfl (fun a _ => by by_cases e : bad a <;> simp [e])
+    rw [← p.event_not bad]
+    simp only [load, Prob.event_eq, ← Prob.avg_sum]
+    apply p.avg_congr
+    intro a
+    by_cases h : bad a <;> simp [s, h]
   have dom b : load p s f b ≤ (p.map f).mass b := by
-    rw [Prob.mass_map,Prob.event_eq,Prob.avg_eq_sum]
-    simp only [load,s,sum_filter]
-    refine sum_le_sum fun a _ => ?_
-    split_ifs <;> simp [p.mass_nonneg]
+    rw [Prob.mass_map]
+    exact p.event_mono fun _ ha => ha.2
 
   refine ⟨f, ?_⟩
   rw [Prob.tv_comm]
