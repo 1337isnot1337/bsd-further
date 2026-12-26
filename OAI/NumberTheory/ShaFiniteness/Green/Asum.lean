@@ -24,69 +24,50 @@ private lemma lift_psum_le_field (hf : WFinite f) [NumberField K] [NumberField L
   exact congrArg psum (funext fun v => hK (by rw [place_liftWorld, ← restrict_place h,
     place_liftWorld]))
 
-lemma asum_spec :
-    ∀ (K : Amb) [NumberField K] (f : Place K → ℝ), (∀ᶠ v in cofinite, f v = 0) →
-      asum (fun w ↦ f (place K w)) = psum f := by
-  let D : Submodule ℝ (World → ℝ) :=
-    { carrier := {f | WFinite f}
-      zero_mem' := WFinite.zero
-      add_mem' := WFinite.add
-      smul_mem' := fun a _ h => WFinite.const_mul h a }
-  have hf (x : D) : WFinite x.val := x.property
-  have hex (x : D) : ∃ a, ∀ (K : Amb) [NumberField K], Over K x.val →
-      a = psum (fun v : Place K => x.val (liftWorld v)) := by
-    obtain ⟨K,_,hK⟩ := (hf x).field
-    exact ⟨_,fun L _ hL => (lift_psum_le_field (hf x) hK (L := K ⊔ L) le_sup_left).trans
-      (lift_psum_le_field (hf x) hL le_sup_right).symm⟩
-  choose a ha using hex
-  let l : D →ₗ[ℝ] ℝ :=
-    { toFun := a
-      map_add' := fun x y => by
-        obtain ⟨K,_,hx,hy⟩ := (hf x).field₂ (hf y)
-        rw [ha x K hx, ha y K hy, ha (x+y) K (fun _ _ h => congrArg₂ (·+·) (hx h) (hy h))]
-        exact psum_add ((hf x).lift_cofinite hx) ((hf y).lift_cofinite hy)
-      map_smul' := fun b x => by
-        obtain ⟨K,_,hx⟩ := (hf x).field
-        rw [ha x K hx, ha (b • x) K (fun _ _ h => congrArg (b * ·) (hx h))]
-        simp only [RingHom.id_apply, smul_eq_mul, psum, ← mul_div_assoc, mul_finsum]
-        rfl }
-  obtain ⟨l',hl⟩ := l.exists_extend
-  let P (l : (World → ℝ) →ₗ[ℝ] ℝ) :=
-    ∀ (K : Amb) [NumberField K] (f : Place K → ℝ), (∀ᶠ v in cofinite, f v = 0) →
-      l (fun w ↦ f (place K w)) = psum f
-  refine Classical.epsilon_spec (p := P) ⟨l', fun K _ f h => ?_⟩
-  let x : D := ⟨_,WFinite.place h⟩
-  exact (LinearMap.congr_fun hl x).trans ((ha x K (over_place f)).trans (congrArg psum
-    (funext fun v => congrArg f (place_liftWorld v))))
+/-- Two fields of definition give the same sum after restriction from their compositum. -/
+lemma asum_lift (hf : WFinite f) [NumberField K] (hK : Over K f) :
+    asum f = psum (fun v : Place K => f (liftWorld v)) := by
+  rw [asum, dite_eq_left hf]
+  let L := hf.field.choose
+  let : NumberField L := hf.field.choose_spec.1
+  have hL : Over L f := hf.field.choose_spec.2
+  exact (lift_psum_le_field hf hL (L := L ⊔ K) le_sup_left).trans
+    (lift_psum_le_field hf hK le_sup_right).symm
+
+lemma asum_spec (K : Amb) [NumberField K] (f : Place K → ℝ) (hf : ∀ᶠ v in cofinite, f v = 0) :
+    asum (fun w ↦ f (place K w)) = psum f := by
+  rw [asum_lift (.place hf) (over_place f)]
+  simp only [place_liftWorld]
 
 lemma asum_congr (h : ∀ w, f w = g w) : asum f = asum g :=
   congrArg _ (funext h)
 
-lemma asum_add (f g) :
-    asum (fun w => f w + g w) = asum f + asum g := map_add ..
+lemma asum_add (hf : WFinite f) (hg : WFinite g) :
+    asum (fun w => f w + g w) = asum f + asum g := by
+  obtain ⟨K, _, hx, hy⟩ := hf.field₂ hg
+  have h : Over K (fun w => f w + g w) := fun _ _ e => congrArg₂ (· + ·) (hx e) (hy e)
+  rw [asum_lift (hf.add hg) h, asum_lift hf hx, asum_lift hg hy]
+  exact psum_add (hf.lift_cofinite hx) (hg.lift_cofinite hy)
 
-lemma asum_neg (f) : asum (fun w => -f w) = -asum f := map_neg ..
+lemma WFinite.neg (hf : WFinite f) : WFinite (fun w => -f w) := by
+  obtain ⟨K, _, hK⟩ := hf.field
+  refine ⟨⟨K, inferInstance, fun _ _ h => congrArg Neg.neg (hK h)⟩, ?_⟩
+  filter_upwards [hf.fin] with p hp w
+  rw [hp, neg_zero]
 
-lemma asum_sub (f g) :
-    asum (fun w => f w - g w) = asum f - asum g := map_sub ..
-
-lemma asum_const_mul (a : ℝ) (f) : asum (fun w => a * f w) = a * asum f :=
-  map_smul asum a f
-
-lemma asum_lift (hf : WFinite f) [NumberField K] (hK : Over K f) :
-    asum f = psum (fun v : Place K => f (liftWorld v)) := by
-  rw [← asum_spec K _ (hf.lift_cofinite hK)]
-  exact asum_congr fun w => (hK.lift_place w).symm
-
-lemma asum_nonneg (hf : WFinite f) (h : ∀ w, 0 ≤ f w) : 0 ≤ asum f := by
-  obtain ⟨K,_,hK⟩ := hf.field
-  rw [asum_lift hf hK]
-  exact psum_nonneg fun _ => h _
+lemma asum_neg (f) : asum (fun w => -f w) = -asum f := by
+  by_cases hf : WFinite f
+  · obtain ⟨K, _, hK⟩ := hf.field
+    have hn : Over K (fun w => -f w) := fun _ _ h => congrArg Neg.neg (hK h)
+    rw [asum_lift hf.neg hn, asum_lift hf hK, psum, psum, finsum_neg_distrib, neg_div]
+  · have hn : ¬ WFinite (fun w => -f w) := fun h => hf (by simpa using h.neg)
+    simp [asum, hn, hf]
 
 lemma asum_mono (hf : WFinite f) (hg : WFinite g) (h : ∀ w, f w ≤ g w) :
     asum f ≤ asum g := by
-  rw [← sub_nonneg, ← asum_sub]
-  exact asum_nonneg (hg.sub hf) fun w => sub_nonneg.mpr (h w)
+  obtain ⟨K, _, hx, hy⟩ := hf.field₂ hg
+  rw [asum_lift hf hx, asum_lift hg hy]
+  exact psum_mono (hf.lift_cofinite hx) (hg.lift_cofinite hy) fun _ => h _
 
 lemma asum_wact (hf : WFinite f) (e : AutC) :
     asum (fun w => f (wact w e)) = asum f := by
@@ -103,10 +84,13 @@ lemma cofinite_v_le_one {x} (hx : x ∈ alg) :
   obtain ⟨K,_,hK⟩ := exists_numberField hx
   exact cofinite_place_iff.mp (cofinite_abs_le_one (⟨x,hK⟩ : K))
 
-lemma asum_log_v {x} (hx : x ∈ alg) : asum (fun w => Real.log (w.v x)) = 0 := by
-  obtain ⟨K,_,hK⟩ := exists_numberField hx
-  rw [← psum_log (⟨x,hK⟩ : K), ← asum_spec K _ (cofinite_log _)]
-  exact asum_congr fun w => congrArg Real.log (place_abs w ⟨x,hK⟩).symm
+lemma asum_log_v {x} (hx : x ∈ alg) :
+    WFinite (fun w => Real.log (w.v x)) ∧ asum (fun w => Real.log (w.v x)) = 0 := by
+  obtain ⟨K, _, hK⟩ := exists_numberField hx
+  let y : K := ⟨x, hK⟩
+  rw [show (fun w : World => Real.log (w.v x)) = (fun w => Real.log ((place K w).abs y)) from
+    funext fun w => congrArg Real.log (place_abs w y).symm]
+  exact ⟨.place (cofinite_log y), (asum_spec K _ (cofinite_log y)).trans (psum_log y)⟩
 
 end Algebraic
 
