@@ -148,13 +148,6 @@ theorem hintCast_strictMono : StrictMono (hintCast : X → K) := by
 
 end
 
-section
-variable {α : Type u}
-local notation "K" => Hy α
-local notation "X" => Obj.El ℚˢ
-
-end
-
 theorem hnat_lt {x y : ℕˢ} : x < y ↔ x + 1 ≤ y := by standardize; omega
 theorem hint_lt {x y : ℤˢ} : x < y ↔ x + 1 ≤ y := by standardize; omega
 

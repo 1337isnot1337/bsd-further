@@ -139,6 +139,8 @@ def Idx (X : Space A) : Type := (exists_family X).choose
 
 def fam (X : Space A) : Idx X → X.Sub := (exists_family X).choose_spec.choose
 
+instance (X : Space A) : Finite (Idx X) := (exists_family X).choose_spec.choose_spec.1
+
 lemma atlas_fam (X : Space A) [h : X.Admissible] : Atlas (fam X) :=
   (exists_family X).choose_spec.choose_spec.2 h
 

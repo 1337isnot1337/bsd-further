@@ -26,7 +26,7 @@ def Pull (S : Series p X D) (d : D) (k : Y → X) (T : Series p Y E) (e : E) :=
   ∃ b, ∀ {f}, S.At d f → T.Pack e b (f ∘ k)
 
 variable
-  {S : Series p X D} {T : Series p Y E} {U : Series p Z F} {d d' : D} {e e' : E} {k : Y → X}
+  {S : Series p X D} {T : Series p Y E} {U : Series p Z F} {d : D} {e e' : E} {k : Y → X}
   {f : X → ℂ}
 
 theorem pull (h : ∀ {f}, S.At d f → T.At e (f ∘ k)) : S.Pull d k T e :=
