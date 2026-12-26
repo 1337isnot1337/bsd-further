@@ -133,12 +133,21 @@ lemma Core.pair_seg (hx : R.Core x) (hy : R.Core y) (hz : R.Core z) {s} (hs : Un
   obtain ⟨c,k,rfl⟩ := hz
   exact h.pair_seg g k hs
 
-lemma Core.scale (hx : R.Core x) (s : ℝ) :
-    ∃ y, R.Core y ∧ ∀ z, R.Core z → pair y z = s*pair x z := by
-  obtain ⟨a,h,rfl⟩ := hx
-  refine ⟨a s, ⟨_,h.scale s,by simp⟩, ?_⟩
-  rintro _ ⟨b,g,rfl⟩
-  exact h.pair_scale g s
+/-- Pair the midpoint of two points on good lines with any point of the core. -/
+lemma Good.midpoint {u v : ℝ → P} (hu : R.Good u) (hv : R.Good v) (a b : ℝ) :
+    let w := seg (u a) (v b) (1 / 2)
+    R.Core w ∧ ∀ z, R.Core z → 2 * pair w z = a * pair (u 1) z + b * pair (v 1) z := by
+  have left : R.Core (u a) := ⟨_, hu.scale a, by simp⟩
+  have right : R.Core (v b) := ⟨_, hv.scale b, by simp⟩
+  refine ⟨left.segment right half, fun z hz => ?_⟩
+  rw [left.pair_seg right hz half]
+  obtain ⟨_, hz, rfl⟩ := hz
+  rw [hu.pair_scale hz, hv.pair_scale hz]
+  ring
+
+/-- Pairing with the unit direction recovers the trace. -/
+lemma pair_unit (x : P) : pair x (shift 0 1) = tr x := by
+  rw [pair_sym, pair_shift, zero_pair, one_mul, zero_add]
 
 lemma Core.sup (hx : R.Core x) (hy : R.Core y) : R.Core (x ⊔ y) := by
   obtain ⟨a,h,rfl⟩ := hx; obtain ⟨b,g,rfl⟩ := hy
@@ -179,14 +188,11 @@ lemma Dense.imp {p q} (h : R.Dense p)
 lemma Core.positive_diff (hx : R.Core x) (hy : R.Core y) (h : y ≤ x) :
     ∃ w, R.Core w ∧ 0 ≤ w ∧
       ∀ z, R.Core z → 2*pair w z = pair x z - pair y z := by
-  obtain ⟨a,g,rfl⟩ := hy
-  have n : R.Core (a (-1)) := ⟨_,g.scale (-1),by simp⟩
-  refine ⟨_,hx.segment n half, (g.flip ▸ seg_mono half h le_rfl : _),
-    fun z hz => ?_⟩
-  rw [hx.pair_seg n hz half]
-  obtain ⟨b,k,rfl⟩ := hz
-  rw [g.pair_scale k]
-  ring
+  obtain ⟨u, hu, rfl⟩ := hx
+  obtain ⟨v, hv, rfl⟩ := hy
+  obtain ⟨core, lin⟩ := hu.midpoint hv 1 (-1)
+  refine ⟨_, core, hv.flip ▸ seg_mono half h le_rfl, ?_⟩
+  simpa only [one_mul, neg_one_mul, sub_eq_add_neg] using lin
 
 lemma Core.dense_sup (hx : R.Core x) (hy : R.Core y) :
     R.Dense (fun z => pair (x ⊔ y) z = max (pair x z) (pair y z)) := by
@@ -216,14 +222,11 @@ lemma Core.le_of_dense (hx : R.Core x) (hy : R.Core y)
     (h : R.Dense (fun z => pair x z ≤ pair y z)) : x ≤ y := by
   obtain ⟨w,hw,pw,d⟩ := (hx.sup hy).positive_diff hy le_sup_right
   rcases pw.eq_or_lt with g|g
-  · refine sup_eq_right.mp (eq_of_D ?_)
-    have k := d y hy
-    have m := d _ (hx.sup hy)
-    rw [← g, zero_pair] at k m
-    unfold pair at k m
-    rw [D_self] at k m
-    rw [D_sym y (x ⊔ y)] at m
-    linarith only [k,m]
+  · -- The unit test gives equal traces for the comparable points y and x ⊔ y.
+    have unit := d _ (Core.zero.shifted 1)
+    rw [← g, zero_pair, mul_zero, pair_unit, pair_unit] at unit
+    by_contra n
+    exact (sub_pos.mpr (tr_strict (right_lt_sup.mpr n))).ne unit
   · obtain ⟨z,hz,pz,l,e⟩ := h.and (hx.dense_sup hy) w hw g
     obtain ⟨k,m⟩ := e z hz pz le_rfl
     rw [max_eq_right k] at m
