@@ -60,26 +60,6 @@ lemma down (h : Funds μ f a) (mg : Measurable g) (nn : ∀ x, 0 ≤ g x)
     (.of_forall fun x => by rw [Real.norm_of_nonneg (nn x)]; exact le _)
   ⟨i,(integral_mono i h.integrable le).trans h.bound⟩
 
-lemma series {f : ℕ → X → ℝ} {c : ℕ → ℝ}
-    (m : ∀ i, Measurable (f i)) (nn : ∀ i x, 0 ≤ f i x)
-    (fund : ∀ i, Funds μ (f i) (c i)) (sum : ∀ x, Summable (fun i => f i x))
-    (cost : Summable c) :
-    Funds μ (fun x => ∑' i, f i x) (∑' i, c i) := by
-  let b i := ∫ x, f i x ∂μ
-  have sb : Summable b :=
-    cost.of_nonneg_of_le (fun i => integral_nonneg (nn i)) (fun i => (fund i).bound)
-  have each i := (fund i).integrable
-  have mean n : HasMean μ (fun x => ∑ i ∈ Finset.range n, f i x)
-      (∑ i ∈ Finset.range n, b i) :=
-    ⟨integrable_finsetSum _ (fun i _ => each i), integral_finsetSum _ (fun i _ => each i)⟩
-
-  refine (Funds.of_mean (HasMean.monotone_limit mean
-    (fun n x => Finset.sum_nonneg (fun i _ => nn i x)) ?_
-    (Measurable.tsum m) (fun x => (sum x).hasSum.tendsto_sum_nat)
-    sb.hasSum.tendsto_sum_nat)).mono (sb.tsum_le_tsum (fun i => (fund i).bound) cost)
-  exact monotone_nat_of_le_succ fun n x =>
-    by rw [Finset.sum_range_succ]; exact le_add_of_nonneg_right (nn n x)
-
 end Funds
 end
 
@@ -130,121 +110,63 @@ lemma hinge_fund {c} (pos : 0 < c) :
   · exact le_add_of_nonneg_right (sq_nonneg _)
   · exact le_add_of_nonneg_left (sq_nonneg _)
 
-end Fit
+/-- Bound the squared distance by treating the error u and the linear tail
+separately. The mesh uses a constant u and the lag estimate uses 4 times speed. -/
+private lemma distance_of_tail {f g : Velo.Label} (hf : PL f) (hg : PL g)
+    {R a : ℝ} (hR : 0 < R) (L : ℝ) (u : Velo.Label)
+    (hu : Funds hp.plane.law (fun v => (u v)^2) a)
+    (h : ∀ v, |f v - g v| ≤ q.δ d * (u v + L * max (|v.1| - R) 0)) :
+    D (hp.plane.render f) (hp.plane.render g) ≤
+      (q.δ d)^2 * (2 * (a + L^2 * (2 * (K / (1 + R)^2)^2))) := by
+  have tail := (hp.hinge_fund hR).scale (sq_nonneg L)
+  have total := ((hu.add tail).scale (show (0 : ℝ) ≤ 2 by norm_num)).scale (sq_nonneg (q.δ d))
+  refine total.pay (hp.plane.distance hf hg) fun v => ?_
+  rw [← sq_abs]
+  refine (pow_le_pow_left₀ (abs_nonneg _) (h v) 2).trans ?_
+  rw [mul_pow, hinge, ← mul_pow L]
+  exact mul_le_mul_of_nonneg_left add_sq_le (sq_nonneg _)
 
-namespace Kurt
-
-def piece (n : ℕ) (v : Phase) := (n+1:ℝ)^2 * hinge (|v.1|-(n+1))
-
-lemma nn (n v) : 0 ≤ piece n v := by unfold piece hinge; positivity
-
-
-lemma sum (v) : Summable (fun n => piece n v) := by
-  obtain ⟨n,h⟩ := exists_nat_gt |v.1|
-  refine summable_of_ne_finset_zero (s:=Finset.range n) (fun k hk => ?_)
-  have l : (n:ℝ) ≤ k := by exact_mod_cast le_of_not_gt (mt Finset.mem_range.mpr hk)
-  rw [piece,hinge,max_eq_right (by linarith)]
-  simp
-
-lemma majorant (v) : (1+v.1^2)^2 ≤ 1024*(1+∑' n, piece n v) := by
-  have pos : 0 ≤ ∑' n, piece n v := tsum_nonneg fun n => nn n v
-  rw [← sq_abs v.1]
-  by_cases l : |v.1| ≤ 4
-  · calc
-      _ ≤ (1+(4:ℝ)^2)^2 := by gcongr
-      _ ≤ _ := by linarith
-  push Not at l
-  let n := ⌊|v.1|/2⌋₊
-  have a : (n:ℝ) ≤ |v.1|/2 := Nat.floor_le (by positivity)
-  have b : |v.1|/2 < (n:ℝ)+1 := Nat.lt_floor_add_one _
-  have c := (sum v).le_tsum n (fun i _ => nn i v)
-  rw [piece,hinge] at c
-  have d : (|v.1|/2)^2 * (|v.1|/4)^2 ≤ ∑' n, piece n v :=
-    le_trans (by gcongr; cash) c
-  nlinarith [sq_nonneg (|v.1|^2-1)]
-
-
-def diff (n : ℕ) := 1 / (n+1:ℝ) - 1 / ((n+1:ℝ)+1)
-
-lemma diff_sum : Summable diff := by
-  refine summable_of_sum_range_le (c:=1)
-    (fun n => by rw [diff]; apply sub_nonneg.mpr; gcongr; linarith) (fun n => ?_)
-  have h := Finset.sum_range_sub' (fun i => 1 / (i+1:ℝ)) n
-  simp only [Nat.cast_add,Nat.cast_one] at h
-  unfold diff
-  rw [h]
-  simp; positivity
-
-lemma piece_pay (hp : Fit p z K) (n : ℕ) :
-    Funds hp.plane.law (piece n) (2*K^2*diff n) := by
-  refine ((hp.hinge_fund (show 0 < (n+1:ℝ) by positivity)).scale (sq_nonneg _)).mono ?_
-  unfold diff
-  apply sub_nonneg.mp
-  field_simp
-  ring_nf
-  positivity
-
-
-end Kurt
-
-namespace Fit
-variable (hp : Fit p z K)
-
-lemma fourth :
-    Integrable (fun v => (1+v.1^2)^2) hp.plane.law := by
-  have s := Funds.series (by intro; unfold Kurt.piece hinge; fun_prop) Kurt.nn
-    (Kurt.piece_pay hp) Kurt.sum (Kurt.diff_sum.mul_left _)
-  exact ((((Funds.const 1).add s).scale (show (0:ℝ) ≤ 1024 by norm_num)).down
-    (by fun_prop) (fun _ => sq_nonneg _) Kurt.majorant).integrable
-
-lemma control {e : ℝ} (ep : 0 < e) :
-    ∃ c > 0, ∀ {r : ℝ} {f g : Velo.Label} {X Y},
+/-- For each fixed slope L, choose a cutoff R and tolerance c = K / (1 + R)²
+so that the resulting distance is capped by e. -/
+lemma control {e : ℝ} (L : ℝ) (ep : 0 < e) :
+    ∃ c > 0, ∃ R > 0, ∀ {r : ℝ} {f g : Velo.Label} {X Y},
       hp.Read r f X → hp.Read r g Y →
-      (∀ v, |f v-g v| ≤ q.δ d * (c*(1+v.1^2))) → Capped (X.d Y) e := by
-  obtain ⟨K₀,w⟩ : ∃ K₀, Funds hp.plane.law (fun v => (1+v.1^2)^2) K₀ :=
-    ⟨_, hp.fourth, le_rfl⟩
-  obtain ⟨c,pos,small⟩ : ∃ c > 0, (q.δ d*c)^2 * K₀ ≤ e^2 := by
-    let f := fun c => (q.δ d*c)^2 * K₀
-    have fc : ContinuousAt f 0 := by unfold f; fun_prop
-    have n : ∀ᶠ c in 𝓝[>] (0:ℝ), f c < e^2 :=
-      fc.tendsto.mono_left nhdsWithin_le_nhds |>.eventually
-        (gt_mem_nhds (by simp [f]; positivity))
-
-    obtain ⟨c,cpos,h⟩ := ((show ∀ᶠ c in 𝓝[>] (0:ℝ), 0<c from self_mem_nhdsWithin).and n).exists
-    exact ⟨c,cpos,h.le⟩
-  refine ⟨c,pos, ?_⟩
+      (∀ v, |f v - g v| ≤ q.δ d * (c + L * max (|v.1| - R) 0)) → Capped (X.d Y) e := by
+  let cost (c : ℝ) := (q.δ d)^2 * (2 * (c^2 + L^2 * (2 * c^2)))
+  have decay : Tendsto (fun R : ℝ => K / (1 + R)^2) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop
+      ((tendsto_pow_atTop two_ne_zero).comp (tendsto_atTop_add_const_left atTop 1 tendsto_id))
+  have small : ∀ᶠ R : ℝ in atTop, cost (K / (1 + R)^2) < e^2 := by
+    have cont : ContinuousAt cost 0 := by
+      unfold cost
+      fun_prop
+    have lt : cost 0 < e^2 := by simpa [cost] using pow_pos ep 2
+    exact (cont.tendsto.comp decay).eventually (gt_mem_nhds lt)
+  obtain ⟨R, hR, bound⟩ := ((eventually_gt_atTop 0).and small).exists
+  let c := K / (1 + R)^2
+  refine ⟨c, div_pos (zero_lt_one.trans_le hp.one) (by positivity), R, hR, ?_⟩
   intro r f g X Y x y le
-  have s := Capped.st (x.distance y) |>.mono
-    (((w.scale (sq_nonneg (q.δ d*c))).pay (hp.plane.distance x.pl y.pl)
-      (fun v => by
-        rw [← mul_pow,mul_assoc,← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) (le v) 2)).trans small)
+  have dist := hp.distance_of_tail x.pl y.pl hR L (fun _ => c) (Funds.const (c^2)) le
+  have s := (Capped.st (x.distance y)).mono (dist.trans bound.le)
   xrtrop +cash only [ep,s]
 
 
 lemma lag {f g : Velo.Label} {X Y} (x : hp.Draw f X) (y : hp.Draw g Y)
     (h : ∀ v, |f v - g v| ≤ q.δ d * (d.N * max (|v.1|-q.C) 0 + 4*|v.1|)) :
     Capped (X.d Y) (10*room d q K) := by
-  have ht := hp.hinge_fund q.clip
-  rw [div_eq_mul_inv, ← Strip.tail] at ht
-  let B := (q.δ d)^2 * (2*(d.N:ℝ)^2 * (2*(K*q.tail)^2) + 32*K^2)
-  have fund : Funds hp.plane.law (fun v =>
-      (q.δ d)^2 * (2*(d.N:ℝ)^2 * hinge (|v.1|-q.C) + 32*v.1^2)) B :=
-    ((ht.scale (by positivity)).add (hp.speed_fund.scale (by positivity))).scale (sq_nonneg _)
-  have cost : D (hp.plane.render f) (hp.plane.render g) ≤ B := by
-    refine fund.pay (hp.plane.distance x.pl y.pl) fun v => ?_
-    rw [← sq_abs]
-    refine (pow_le_pow_left₀ (abs_nonneg _) (h v) 2).trans ?_
-    rw [mul_pow]
-    apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-    rw [hinge, ← sq_abs v.1]
-    linear_combination sq_nonneg ((d.N:ℝ)*max (|v.1|-q.C) 0 - 4*|v.1|)
-
-  have bound : B ≤ (10 * room d q K)^2 := by
+  have speed : Funds hp.plane.law (fun v => (4 * |v.1|)^2) (4^2 * K^2) := by
+    simpa only [mul_pow, sq_abs] using hp.speed_fund.scale (sq_nonneg 4)
+  have cost := hp.distance_of_tail x.pl y.pl q.clip d.N (fun v => 4 * |v.1|) speed
+    (fun v => by
+      rw [add_comm (4 * |v.1|)]
+      exact h v)
+  rw [div_eq_mul_inv, ← Strip.tail] at cost
+  have bound : (q.δ d)^2 * (2 * (4^2 * K^2 + (d.N:ℝ)^2 * (2 * (K*q.tail)^2))) ≤
+      (10 * room d q K)^2 := by
     have := q.clip
     have := q.tail_pos
     apply sub_nonneg.mp
-    unfold B room
+    unfold room
     ring_nf
     positivity
   have s := (Capped.st (x.seen.D y.seen)).mono (cost.trans bound)
