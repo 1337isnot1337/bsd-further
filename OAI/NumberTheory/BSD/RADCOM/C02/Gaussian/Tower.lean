@@ -46,7 +46,7 @@ lemma Allowed.weaken (ha : Allowed ok n a) (h : m ≤ n) : Allowed ok m a :=
 end
 
 section
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 /-- Extra properties required of whitening arrows. -/
@@ -57,7 +57,6 @@ structure Bright (ok : Stage ν → Prop) (a : Arrow S T) : Prop extends a.White
   finish {final : Stage ν → Prop} : Finishable ok final → final T.st.trim
 
 open White in
-omit [TransverseAPI.{1}] in
 lemma white_relays (S : Scene ν F) :
     ∃ b : Arrow S (world S), Relays b ∧ b.White := by
   obtain ⟨b, hb⟩ := Ultra.exists_arrow (U := U) ⊤ (fun i _ => jump S i) (by
@@ -163,7 +162,7 @@ private lemma bid_limit {T : ι → Scene ν F} {q : ∀ i, Query (T i) A}
 end
 
 section
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 variable (hk : Stable ok) {ι : Type 1}
@@ -252,7 +251,7 @@ structure High (ok : Stage ν → Prop) (F : Frame) where
   lock (n : ℕ) : Locked ok (jump n) n
 
 section
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 lemma high (hk : Stable ok) (S : Scene ν F) (hg : ok S.st) :
@@ -320,7 +319,7 @@ def Cocone.post [ResetAPI] {d : High ok F} (b : d.Cocone T) (a : Arrow T V)
   gen n _ _ hx := congrArg a.gen.pt (b.gen n hx)
   loc n v _ _ hx := congrArg (a.loc v).pt (b.loc n v hx)
 
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 lemma cocone (hk : Stable ok) : ∃ T, Nonempty (d.Cocone T) := by
@@ -427,7 +426,7 @@ lemma post_image [ResetAPI] (a : Arrow T V) (ha : Bright ok a) :
 
 end High.Cocone
 
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 lemma upgrade (hk : Stable ok) (hf : Finishable ok final) (s : Stage ν) (hs : ok s) :

@@ -13,8 +13,6 @@ open scoped Topology unitInterval
 namespace Tra
 namespace Spot
 
-attribute [local instance] longitudeTheory
-
 variable {X Y : Type*} [Cone X] [Cat Y] {R : X → Y} (hR : IsSolar R) {d x : X}
 
 /-- Point in the transverse space reached by launch (for lit x). -/
@@ -71,7 +69,7 @@ lemma le_corr (hx : Lit R d x) {t : ℝ} (ht : 0 ≤ t) :
     fee R d x t ≤ corr R d x :=
   ge_of_tendsto (limit_fee hR hx) ((eventually_ge_atTop t).mono fun _ => fee_inc hR d x ht)
 
-lemma corr_pos (hx : Lit R d x) : 0 ≤ corr R d x :=
+lemma corr_nonneg (hx : Lit R d x) : 0 ≤ corr R d x :=
   (fee_pos hR d x le_rfl).trans (le_corr hR hx le_rfl)
 
 /-- Launch gives a good path. By flow variational inequality,
@@ -145,7 +143,7 @@ lemma speed_error (hx : Lit R d x) {u t : ℝ} (hu : 0 ≤ u) (ht : 0 ≤ t) :
       (R (flow (rad d) (dil (u ^ 2) x) t)) ≤ u * Real.sqrt (2 * corr R d x) := by
   rw [flow_eq_cadd, rad_apply, hR.dir_apply,
     ← sq_le_sq₀ dist_nonneg (by positivity), mul_pow, Real.sq_sqrt (by
-      have := corr_pos hR hx
+      have := corr_nonneg hR hx
       positivity)]
   apply (hR.launch_approx ..).trans
   rw [pair_dil_right ht, ← fee, fee_dil hR _ _ (sq_nonneg _), mul_left_comm]

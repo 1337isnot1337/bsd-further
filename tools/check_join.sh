@@ -986,10 +986,11 @@ index($1, "public theorem " j)==1 {
 END { if (removed!=49 || users!=41) exit 1 }
 ' "$work/c03" > "$work/ec"
 # Expand these providers in the original proof. Their callers now use ordinary theorems.
-# Keep the external inputs in order of first use. The rank ultraproduct has no inputs.
+# Keep the external inputs in order of first use. The rank ultraproduct and the transverse space laws
+# have no inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
-echo "Applying the C04 engine and receiving system theorems and the separation limit directly."
+echo "Applying the C04 engine and receiving system theorems, the separation limit and the transverse space lemmas directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 awk '
 BEGIN {
@@ -1028,6 +1029,8 @@ function expand(arg,    name,level,input,i) {
 }
 index($1, "public theorem " j "Sheet.UPTheory ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "Sheet[.]UPTheory[)]", "") }
+index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 index($1, "public theorem " j)==1 {
   key=substr($1,length("public theorem " j)+1)
   sub(/([.]\{.*)? :$/,"",key)
@@ -1052,7 +1055,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=31 || users!=17 || models!=30) exit 1 }
+END { if (removed!=32 || users!=17 || models!=32) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

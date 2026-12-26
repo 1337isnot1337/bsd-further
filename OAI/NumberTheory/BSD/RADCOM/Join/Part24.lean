@@ -223,7 +223,6 @@ import OAI.NumberTheory.HeckeWeil.AR.Recognition
 import OAI.NumberTheory.HeckeWeil.AR.RescaleCost
 import OAI.NumberTheory.HeckeWeil.AR.Revaluation
 import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
-import OAI.NumberTheory.HeckeWeil.AR.Transverse
 import OAI.NumberTheory.HeckeWeil.G.ResetProof
 import OAI.NumberTheory.ShaFiniteness.Thermal.Purity.Collision
 
@@ -359,7 +358,7 @@ theorem Join.C04.Construction : C04.Construction :=
   from_providers C04.construction Join.HW.AR.RecognitionAPI HeckeWeil.AR.strikeAPI
     HeckeWeil.AR.instAngleAPI logChebot Jet.geometryAPI HeckeWeil.AR.cutAPI HeckeWeil.AR.scoreAPI
     HeckeWeil.AR.displAPI Tape.approximation Witt.digitAPI Rostrum.prism HeckeWeil.AR.rescaleAPI
-    HeckeWeil.G.resetAPI HeckeWeil.AR.transverseAPI C02.Gaussian.Focus.api C02.festival
+    HeckeWeil.G.resetAPI C02.Gaussian.Focus.api C02.festival
     Join.C02.Opening C02.Sync.sync C02.Sync.core First.Workshop.factory
     BookData.creation HeckeWeil.AR.productDisplAPI C03.Casting.theory C02.Cell.exactTheory
     Join.Carpet.RealizationTheory Graph.castGoal Graph.decode BookData.casting Sep.casting_proof
