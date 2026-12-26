@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Preparation
@@ -66,10 +67,15 @@ structure Fence (c : r.Row K Ω axis) (w : Watch K Ω) (X : Trio (Ω → K)) : P
   lo1 : w.Slope c.l (c.s 1) (c.x 1)
   hi2 : w.Slope (-c.l) (-c.s 2) (c.x 2)
 
-/-- Final bounds. -/
+/-- The fine cuts enforce the labels on every input of positive rate,
+including inputs substituted later in a patch. -/
+structure Fine (c : r.Row K Ω axis) (a b cost : ℝ) : Prop extends c.Spec a b cost 2 where
+  bounds (j) {R : Stage K} {x : R.A} {t : ℝ} : 0 < t → R.Rate t x →
+    R.Mark c.l ((c.s j - r.eta) * t) ((c.cut j).act R x) ∧
+    R.Mark (-c.l) (-(c.s j + r.eta) * t) ((c.cut j).act R x)
+
 structure Sound (c : r.Row K Ω axis) (w : Watch K Ω) (X : Trio (Ω → K)) : Prop where
   read j : w.Reads (c.cut j) (X j) (c.x j)
-  near : c.Near r.eta w c.x
 
 end Row
 
@@ -180,10 +186,44 @@ lemma clip_bound (j) {x y B : ℝ} (hx : |x| ≤ B) (hy : |y| ≤ B) :
     |clip j x y| ≤ B := by
   unfold clip; split <;> cash
 
-lemma clip_third {R : Stage K} {l : Line} {ε} {x : R.A}
-    (hx : R.Near l ε a x) (h : R.Slope (-l) (-b) x) (he : 0 ≤ ε) :
-    R.Near l ε (clip 2 a b) x := by
-  simpa [clip,show -max (-a) (-b) = min a b by cash] using (hx.flip.clip h he).flip
+/-- Stop the fine grid one tolerance beyond the fence. This leaves
+the high cut unchanged on the fenced input, even at the fence itself. -/
+def edge (j : Fin 3) (ε x y : ℝ) :=
+  if j = 2 then min x (y + ε) else max x (y - ε)
+
+lemma Row.Fence.high {c : r.Row K Ω axis} {w : Watch K Ω} {X}
+    (h : c.Fence w X) (j) (x : ℝ) (p : w.R.Point) :
+    w.R.high c.l (edge j r.eta x (c.s j)) (p.e (w.e (c.x j))) =
+      w.R.high c.l x (p.e (w.e (c.x j))) := by
+  have he := r.eta_pos
+  unfold edge
+  split
+  · subst j
+    rcases le_total x (c.s 2 + r.eta) with hx | hx
+    · rw [min_eq_left hx]
+    rw [min_eq_right hx, h.hi2.high_zero (t := c.s 2 + r.eta) (by cash),
+      h.hi2.high_zero (t := x) (by cash)]
+  · rename_i hj
+    have low : w.Slope c.l (c.s j) (c.x j) := by
+      fin_cases j
+      · exact h.lo0
+      · exact h.lo1
+      · exact (hj rfl).elim
+    rcases le_total (c.s j - r.eta) x with hx | hx
+    · rw [max_eq_left hx]
+    rw [max_eq_right hx, low.high_eq (t := c.s j - r.eta) (by cash),
+      low.high_eq (t := x) (by cash)]
+
+/-- Both adjusted endpoints lie within one tolerance of the clipped label.
+A bin wholly beyond the adjusted fence collapses to a zero-width box. -/
+lemma edge_bounds (j) (x y : ℝ) (ε : ℝ) (he : 0 < ε) :
+    clip j x y - ε ≤ edge j ε x y ∧
+    edge j ε x y ≤ edge j ε (x + ε) y ∧
+    edge j ε (x + ε) y ≤ clip j x y + ε := by
+  unfold edge clip
+  split
+  · exact ⟨by cash, by cash, by cash⟩
+  · exact ⟨by cash, by cash, by cash⟩
 
 lemma clip_separated {s t : Trio ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : (a+b)*(s 2 + r.gap) ≤ a*s 0 + b*s 1) :
@@ -201,42 +241,48 @@ lemma total_cube {I : Type} [Fintype I] {X : Trio (Ω → K)}
   congr 1
   exact (tray_eta _).symm
 
-/-- Refine one coarse row by fine binning; clip labels. -/
+/-- Refine a coarse row by clipping both the labels and the fine cuts. -/
 lemma refine_row (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 10^10*r.p ≤ q)
     {c : r.Row K G.Ω axis} (hc : c.Spec a b (1000*q) 1) :
     G.Get (3*q) (fun U => ∃ d : r.FineIndex → r.Row K G.Ω axis,
       Total c.x (fun i => (d i).x) ∧
-      (∀ i, (d i).Spec a b (10^6*q) 2) ∧
+      (∀ i, (d i).Fine a b (10^6*q)) ∧
       ∀ w ∈ U, ∀ X, c.Fence w X → ∀ i, (d i).Sound w X) := by
   have hr := r.big
   refine (Get.batch (fun j => G.mesh r.fine (by cash) (by lcash [r.fine_size])
     (hc.int j) c.l) (3*q) (by rw [Fintype.card_fin]; lcash)).map ?_
   intro U h
   choose f e fs fc using h
-  let cut i := Cuts.box c.l (r.fine.label i) (r.fine.right i)
 
   let k (i : r.FineIndex) := tray i.1 i.2.1 i.2.2
   let s i j := r.fine.label (k i j)
+  let cut i j := Cuts.box c.l (edge j r.eta (s i j) (c.s j))
+    (edge j r.eta (s i j + r.eta) (c.s j))
   let d (i : r.FineIndex) : r.Row K G.Ω axis :=
     { l := c.l, axis_eq := c.axis_eq
       s := fun j => clip j (s i j) (c.s j)
       bound := fun j => clip_bound j (r.fine.bound _) (c.bound j)
       x := fun j => f j (k i j)
-      cut := fun j => (c.cut j).thenDo (cut (k i j))
+      cut := fun j => (c.cut j).thenDo (cut i j)
       over := fun j => ⟨c.over j, c.axis_eq⟩ }
   refine ⟨d,total_cube (f := f) e,fun i => ?_,?_⟩
-  · exact ⟨clip_separated (t := s i) ha hb hc.separation,
-      fun j => (fs j _).mono (by cash), fun j => by simp [d,cut,Cuts.length,hc.length]⟩
+  · refine ⟨⟨clip_separated (t := s i) ha hb hc.separation,
+      fun j => (fs j _).mono (by cash), fun j => by simp [d,cut,Cuts.length,hc.length]⟩, ?_⟩
+    intro j R x t ht hx
+    obtain ⟨lo, order, hi⟩ := edge_bounds j (s i j) (c.s j) r.eta r.eta_pos
+    have rate := (c.cut j).rate hx
+    exact ⟨(rate.box_lo ht.le order c.l).lower (mul_le_mul_of_nonneg_right lo ht.le),
+      (rate.box_hi ht.le order c.l).lower (mul_le_mul_of_nonneg_right (neg_le_neg hi) ht.le)⟩
   intro w hw X fence i
-  have g j := fc j w hw (fence.small j) (k i j)
-  have n j := r.fine.near (g j)
-  have pos := r.fine.pos.le
-  exact
-    { read := fun j => (fence.read j).chain (v := cut (k i j)) (g j)
-      near := three
-        ((n 0).clip ((g 0).keep (.refl _) fence.lo0) pos)
-        ((n 1).clip ((g 1).keep (.refl _) fence.lo1) pos)
-        (clip_third (n 2) ((g 2).keep ((Line.Compatible.refl _).neg) fence.hi2) pos) }
+  constructor
+  intro j
+  apply (fence.read j).chain (v := cut i j)
+  intro p
+  rw [fc j w hw (fence.small j) (k i j) p]
+  unfold cut
+  symm
+  rw [Cuts.act, box_def, fence.high, fence.high]
+  rfl
 
 /-- One-axis separation lemma. -/
 theorem separate (r : Resolution) (hq : 10^10*r.p ≤ q)
@@ -244,7 +290,7 @@ theorem separate (r : Resolution) (hq : 10^10*r.p ≤ q)
     (ha : 0 ≤ a) (hb : 0 ≤ b) :
     G.Get q (fun U => ∃ c : r.RowIndex → r.Row K G.Ω axis,
       Total X (fun i => (c i).x) ∧
-      (∀ i, (c i).Spec a b (10^6*q) 2) ∧
+      (∀ i, (c i).Fine a b (10^6*q)) ∧
       ∀ w ∈ U, (∀ j, r.Prepared axis (w.e (X j))) →
         ∀ i, (c i).Sound w X) := by
   have hr := r.big
