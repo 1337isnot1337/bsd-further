@@ -70,7 +70,7 @@ theorem retreat_good (u : ℝˢ) (z : Pole) (v : Glow) (a : HGL Marker ℝ)
     retreat u z v a b = pullPole (follow a) z b := by standardize with hb; exact ite_eq_left hb
 
 theorem Aimed.retreater {z : Pole} {v : Glow} {a : HGL Marker ℝ} (h : Aimed t z v)
-    (ht : |t| ≤ clockCap) (hu : |u| ≤ clockCap) (gap : u + 1 ≤ t)
+    (hu : |u| ≤ clockCap) (gap : u + 1 ≤ t)
     (mv : gS.Mod (hvnorm v)) (det : |hdet (hm a)| = 1) (m : Mild gS a)
     (aim : hexp ((u-t)/2) • swing (wide a) v = v) :
     Aimed u (retreat u z v a) v := by
@@ -86,12 +86,10 @@ theorem Aimed.retreater {z : Pole} {v : Glow} {a : HGL Marker ℝ} (h : Aimed t 
       standardize; rw [smul_sub]
     rw [mulSub,swing_sub]
     unfold swing
-    trop [h (moveTile (follow a) b),slack_range ht,slack_range hu,slack_retreat gap,
+    trop [h (moveTile (follow a) b),slack_range hu, slack_retreat gap,
       accurate_follow det m hb,(realizes_follow det m).tiles b]
   · have e : retreat u z v a b = snap u v b := by standardize with hb; exact ite_eq_right hb
-    have r : beam u (retreat u z v a) b = beam u (snap u v) b := by
-      unfold beam shine; rw [e]
-    rw [r]; exact aimed_snap hu _ b
+    simpa only [beam, shine, e] using aimed_snap hu v b
 end
 
 variable (E : Env)
