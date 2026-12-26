@@ -89,8 +89,6 @@ lemma base_keep {a : CX} (h : a ∈ harbor q) (c) (m : c ∈ (base q).K) :
   rw [← e]
   exact rise_mem_snow _ _ m
 
-variable [FiberAPI]
-
 lemma swing_page : Sends A.swing (base q).F A.F := by
   refine sends_page ?_ (fun c h =>
     Terrace.mono A.base_le.2 (base_keep A.swing_mem c h))
@@ -117,7 +115,6 @@ def yang (f : X) : X := A.swing • f
 /-- Base parameter transformed. -/
 def shade (f : X) : X := (A.swing*A.swing) • f
 
-omit [FiberAPI] in
 lemma yin_turn (f) : A.yin f = helm (Reel.turn (q := q)) • A.yang f := by
   rw [yang,swing,mul_smul,map_inv,smul_inv_smul]; rfl
 
@@ -125,7 +122,7 @@ end Page
 
 namespace Needle
 
-variable [FiberAPI] {t f : X} (p : Needle q t f)
+variable {t f : X} (p : Needle q t f)
 include p
 
 variable (A : Page q)

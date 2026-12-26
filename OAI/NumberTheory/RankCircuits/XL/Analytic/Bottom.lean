@@ -182,13 +182,11 @@ private lemma Lace.burden_sub (h : Lace N F) (g : Lace N G) {c : ℂ} (hc : c �
   · rw [e]; exact le_max_left ..
   · rw [e]; exact le_max_right ..
 
-variable [Weighted]
-
 private lemma Rooted.burden_pow {n} (r : Rooted N n x F) :
     burden N F ^ n = far x := by
   rw [far_def,r.lace.read r.horiz.mem r.light r.root,map_pow,burden,← mass_pow]; rfl
 
-omit [NeZero N] [Weighted] in
+omit [NeZero N] in
 private lemma Rooted.prop_eq {n} (r : Rooted N n x F) (t : Rooted N n y G)
     (hx : shine x = 1) (hy : shine y = 1) (c : ℂ) (e : F = c • G) : x = y := by
   have l := (Light.const (c^n)).mul t.light

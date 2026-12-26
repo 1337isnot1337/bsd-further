@@ -38,8 +38,6 @@ lemma enlarge (h : Admissible U N b t s) (z : N' ≠ 0) (d : N ∣ N') :
   eigen q g qn := h.eigen q g fun qd => qn (qd.trans d)
 
 section
-variable [Globe]
-
 lemma move (h : Admissible U N b t s)
     (σ : GQ) (m : σ ∈ U) (a : UnitHat) :
     Duo.diag cyclHat σ • s (flank a) = s (flank (cyclHat σ * a)) := by
@@ -86,7 +84,7 @@ lemma over_slot (h : Admissible U N b t s)
 
 end
 
-lemma seen [Candles] [NeZero N] (h : Admissible U N b t s)
+lemma seen [NeZero N] (h : Admissible U N b t s)
     (nn : 10 ≤ N) (d : 3 ∣ N) (pd : p.val ∣ N)
     {L : Subfield ℂ} [NumberField L] (o : Oversees L U)
     (hl : HasRoots L N) (a : UnitHat) :
@@ -96,8 +94,6 @@ lemma seen [Candles] [NeZero N] (h : Admissible U N b t s)
   exact DFunLike.congr_fun h.kill (flank a)
 
 end Admissible
-
-variable [Candles]
 
 private lemma count_here [NeZero N]
     (nn : 10 ≤ N) (d : 3 ∣ N) (pd : p.val ∣ N)
@@ -126,7 +122,7 @@ theorem envelope (p : Primes) (U : Subgroup GQ) (hU : IsOpen (U : Set GQ)) (B : 
         → S.card ≤ p.val ^ (C * p.val ^ r * (r + 1) ^ C) := by
   obtain ⟨K₀, _, h₀⟩ := oversees_exists hU
   obtain ⟨K, _, k₀, r₃, _⟩ := adjoin_mu K₀ 3
-  obtain ⟨_, l, m, xn, xf⟩ := Candles.wick r₃
+  obtain ⟨_, l, m, xn, xf⟩ := exists_light_far_lt_one r₃
   obtain ⟨R, hR⟩ := Filter.eventually_atTop.mp (glint_lamp (glint_exists l m xn xf))
   let A := B * 3 * p.val * (R + 10)
   have bp := Nat.pos_of_ne_zero hB

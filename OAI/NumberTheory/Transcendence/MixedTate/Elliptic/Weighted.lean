@@ -9,8 +9,6 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.LambertData
 
 `weierX`, `weierY` are ℘ and its derivative normalized with powers
 of 2πi, so they admit the arithmetic Lambert series expansions.
-
-Interface with modular q-expansions, joint holomorphicity.
 -/
 
 @[expose] public section
@@ -34,17 +32,5 @@ lemma coe_times {M : ℕ} (hM : 0 < M) (τ : ℍ) :
     (times M τ : ℂ) = M * (τ : ℂ) := by
   rw [times, ofComplex_apply_of_im_pos]
   simpa using mul_pos (Nat.cast_pos.mpr hM) τ.im_pos
-
-/-- Analytic input. -/
-class Weighted : Prop where
-  analytic_X {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ)
-    : AnalyticAt ℂ (fun p : ℂ × ℂ => weierX (ofComplex p.1) p.2) ((τ : ℂ), t)
-  analytic_Y {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ)
-    : AnalyticAt ℂ (fun p : ℂ × ℂ => weierY (ofComplex p.1) p.2) ((τ : ℂ), t)
-  lambert
-    : ∃ L : LambertData, ∀ (τ : ℍ) (t q u v : ℂ),
-      Complex.exp (ω * (τ : ℂ)) = q → Complex.exp (ω * t) = u → u * v = q → LambertDomain q u
-        → LambertDomain q v
-        → t ∉ lat τ ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic

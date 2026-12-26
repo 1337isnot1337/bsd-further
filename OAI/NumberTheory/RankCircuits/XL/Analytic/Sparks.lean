@@ -5,9 +5,9 @@ public import OAI.NumberTheory.RankCircuits.XL.Analytic.Globe
 public import OAI.NumberTheory.RankCircuits.XL.Auto.LoopLaw
 
 /-!
-# Sparks: Loop bridge target
+# Sparks: the loop relation
 
-Character germs via holomorphic roots on ℍ. Definition and intended laws.
+Character germs via holomorphic roots on ℍ. The laws are proved in `Flare`.
 
 -/
 
@@ -37,10 +37,5 @@ structure Flicker (w : V p) (f : QG → Divs p) (k : ℕ) (x : X) (F : ℍ → �
 
 /-- The character germ matches the horizontal Kummer class. -/
 def Loop : V p → (QG → Divs p) → Prop := stopDelta (fun w f => ∃ k x F, Flicker w f k x F)
-
-class Sparks : Prop extends Globe where
-  law (p : Primes) : LoopLaw p Loop
-  stage {p : Primes} {N : ℕ} {w : V p} {f : QG → Divs p} (hN : 3 ≤ N) (h : Loop w f) (hf : Par N f)
-    : At N w
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

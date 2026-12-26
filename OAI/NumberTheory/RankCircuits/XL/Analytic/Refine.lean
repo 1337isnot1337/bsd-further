@@ -179,7 +179,7 @@ lemma cover_one {ι : Type*} [Finite ι] (P : Submodule ℚ X) (Q : ι → Submo
   obtain ⟨i,hi⟩ := h x x.prop
   exact hx i hi
 
-variable [Weighted] {N : ℕ} [NeZero N] {x : X}
+variable {N : ℕ} [NeZero N] {x : X}
 
 lemma refine_pointwise (hK : HasRoots K N) (ha : XPlace a)
     (h : ∀ y ∈ fiber 1 K, a y ≤ 1 → v y ≤ 1)
@@ -240,10 +240,9 @@ lemma refine_XPlace (hK : HasRoots K N) (hv : Flat K v) :
     exact ⟨_, turn_place (anchor_place z) γ, hγ⟩
   exact ⟨_, far_place, fun x hx _ => not_lt.mp fun he => hn ⟨x,hx,he⟩⟩
 
-omit [Weighted] [NeZero N] in
+omit [NeZero N] in
 lemma fiber_top : fiber N ⊤ = full N := by rw [fiber, based_top, inf_top_eq]
 
-omit [Weighted] in
 lemma algPoint_top : ∀ z, AlgPoint ⊤ z
   | none => trivial
   | some _ => alg_of_mem trivial

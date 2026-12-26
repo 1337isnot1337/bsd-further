@@ -30,8 +30,6 @@ variable {N k : ℕ} {x y : X}
 
 namespace FieldChart
 
-variable [Weighted]
-
 lemma Shield.diag (s : Shield N k w x) (σ : Gal(ℂ/ℚ)) :
     Shield N k (furl (Duo.diag cyclC σ) w) (diagAct σ x) where
   rep := companion_diag σ x ▸ s.rep.furl (Duo.diag cyclC σ)
@@ -81,7 +79,6 @@ lemma Bottom.based (hN : 3 ≤ N) (b : Bottom N k w x B) :
   rintro _ ⟨σ,rfl⟩
   exact ⟨_,⟨_,b.diag σ⟩,diagAct_coeff ..⟩
 
-omit [Weighted] in
 lemma cxCV_eval {c : ℂ} (hc : IsAlgebraic ℚ c) :
     ∀ᶠ a in comap cxCV (𝓝 1), a.base c = c := by
   obtain ⟨z,rfl⟩ := descends QB (hc.tower_top QB)
@@ -124,12 +121,35 @@ lemma furl_eq (a : CX) (w : V p) : furl a w = cxCV a • w := by
 
 end FieldChart
 
-theorem globe [Weighted] : Globe where
-  toReturnLaw := returnLaw
-  respects := companionV_respects
-  smooth w := by
-    filter_upwards [furl_smooth w] with b h
-    obtain ⟨a, rfl⟩ := surjective_cxCV b
-    rw [← furl_eq, h a rfl]
+variable {n : ℕ}
+
+theorem companionV_smooth (w : V p) : ∀ᶠ a : CV in 𝓝 1, a • w = w := by
+  filter_upwards [furl_smooth w] with b h
+  obtain ⟨a, rfl⟩ := surjective_cxCV b
+  rw [← furl_eq, h a rfl]
+
+lemma Rep.smul (h : Rep n w x) (a : CX) :
+    Rep n (cxCV a • w) (a • x) :=
+  companionV_respects p h a
+
+lemma Rep.rat (h : Rep n w x) (g : QG) :
+    Rep n (g • w) (Duo.rat cyclC g • x) := by
+  simpa only [cxCV_rat, rat_smul] using h.smul (Duo.rat cyclC g)
+
+lemma scalar_V (u : ℚˣ) (w : V p) : QG.scalar u • w = w := by
+  obtain ⟨N, _, k, x, hx, _⟩ := at_cover w
+  have h := hx.rat (QG.scalar u)
+  rw [scalar_X] at h
+  exact h.unique hx (pow_ne_zero k p.property.ne_zero)
+
+lemma linked (p : Primes) : Sect.Linked cyclHat (V p) :=
+  Sect.linked_of_smooth rat_smul companionV_smooth
+
+lemma sect_action (a : CV) (s : Sect (V p)) (g : GA) :
+    (a.base • s) (a.ga * g) = a • s g :=
+  Sect.act_mul_apply ℤ_[p] (linked p) ..
+
+lemma sect_smooth (s : Sect (V p)) : ∀ᶠ σ : GQ in 𝓝 1, σ • s = s :=
+  Sect.act_smooth ℤ_[p] continuous_cyclHat companionV_smooth s
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

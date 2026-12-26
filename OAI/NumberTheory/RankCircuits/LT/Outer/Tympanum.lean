@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sonar
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Bridge
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Flare
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
 import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
 
@@ -53,10 +53,8 @@ lemma divide {q} (h : q ≠ p) {x : SymH p t} (hx : Sph q x)
   obtain ⟨y,fy,e⟩ := spill.by_nat hn (f.set hx)
   exact ⟨y,Fixed.sph fy (by simp),e⟩
 
-variable [Sparks]
-
 lemma bridged : SymH.IsBridge p t Loop (bridge t) :=
-  (Sparks.law p).bridge r.diag
+  (loopLaw p).bridge r.diag
 
 lemma moves (g) (x : SymH p t) :
     bridge t (move t g x) = g • bridge t x :=

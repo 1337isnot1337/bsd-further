@@ -29,7 +29,7 @@ open Auto.GL2
 
 namespace Page
 
-variable [FiberAPI] (A : Page q)
+variable (A : Page q)
 
 lemma panel_line {g h : Reel q}
     (e : A.panel (whirl g) = A.panel (whirl h)) :

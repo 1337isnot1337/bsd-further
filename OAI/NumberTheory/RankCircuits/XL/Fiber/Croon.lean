@@ -78,8 +78,6 @@ lemma Verse.factor (h : Verse a τ k) :
     simpa using congrFun e q
   exact ⟨⟨l,d⟩,mul_inv_eq_iff_eq_mul.mp (show b = _ from Duo.ext t z)⟩
 
-variable [FiberAPI]
-
 lemma croon_small (h : τ ∈ inertia q) {x} (b : glow q x ≤ 1) :
     glow q (croon q τ • x - x) < 1 := by
   rw [glow_eq] at *
@@ -130,16 +128,13 @@ def stride : FullReel q →* CX where
   map_one' := Duo.ext (map_one _) rfl
   map_mul' _ _ := Duo.ext (map_mul (hereG q) _ _) (mul_one _).symm
 
-omit [FiberAPI] in
 lemma stride_mem (g : FullReel q) : stride g ∈ harbor q := harbor_base rfl
 
-omit [FiberAPI] in
 lemma stride_cv (g : FullReel q) :
     cxCV (stride g) = Glacier.slot q g.1 g.2 := Duo.ext rfl (map_one resC)
 
 def leeward (x : ℚ_[q]) := stride (q := q) ⟨_,det_upper x⟩
 
-omit [FiberAPI] in
 lemma leeward_mem (x : ℚ_[q]) : leeward x ∈ harbor q := stride_mem _
 
 lemma leeward_small (x : ℚ_[q]) {f} (b : glow q f ≤ 1) :
@@ -148,7 +143,6 @@ lemma leeward_small (x : ℚ_[q]) {f} (b : glow q f ≤ 1) :
   exact residue_upper (reduces q) (t := x) rfl rfl b
 
 -- Generation.
-omit [FiberAPI] in
 lemma stride_induct (P : CX → Prop)
     (k : ∀ g : Reel q, P (helm g))
     (u : ∀ x : ℚ_[q], P (leeward x))

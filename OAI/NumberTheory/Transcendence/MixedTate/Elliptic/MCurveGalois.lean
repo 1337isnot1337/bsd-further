@@ -112,7 +112,7 @@ lemma auto_orderTop (σ : ℂ ≃+* ℂ) (s : ℂ⸨X⸩) : (auto σ s).orderTop
   simp [HahnSeries.le_orderTop_iff_forall, auto_coeff]
 
 open Polynomial in
-lemma auto_torsion [Weighted] (σ : ℂ ≃+* ℂ) {k : ℕ} (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
+lemma auto_torsion (σ : ℂ ≃+* ℂ) {k : ℕ} (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
     auto σ (expansion N (torsion k v)) =
       expansion N (torsion k (v ᵥ* diag (cyc N σ))) := by
   ext n
@@ -160,7 +160,7 @@ structure Conjugates (N : ℕ) [NeZero N] (σ : ℂ ≃+* ℂ) (k : ℤ) (f g : 
   right : Weak N k g
   rule (α : Deck N) : auto σ (cuspExp k α f) = cuspExp k (twist (cyc N σ) α) g
 
-theorem Weak.exists_conjugate [Weighted] (hf : Weak N k f) (σ : ℂ ≃+* ℂ)
+theorem Weak.exists_conjugate (hf : Weak N k f) (σ : ℂ ≃+* ℂ)
     : ∃ g, Conjugates N σ k f g := by
   have hc : Closed (fun k f => ∃ g, Conjugates N σ k f g) := {
     zero := ⟨0, .zero, .zero, by simp [cuspExp_zero]⟩

@@ -42,8 +42,6 @@ lemma mirror_frost (A : Page q) (e : d ≤ A.n) {τ : GLoc q}
     map_zero,map_one,and_true]
   exact root_injective z (h.trans (root_one z.pow_eq_one).symm)
 
-variable [FiberAPI]
-
 lemma bounded (g : Glacier.Bound q w) :
     ∃ n, Octave p n ∧ ∃ f, Rep n w f ∧ ∃ A : Page q, A.Minimal ∧ A.Round n f := by
   obtain ⟨d,t⟩ := g
@@ -107,7 +105,7 @@ lemma away_diff [MicAPI X] (g : Glacier.Bound q w)
 end Page
 
 theorem differences
-    [FiberAPI] [MicAPI X] (g : Glacier.Bound q w) (a : CV) (b : a.base = 1) (away : evG q a.ga = 1)
+    [MicAPI X] (g : Glacier.Bound q w) (a : CV) (b : a.base = 1) (away : evG q a.ga = 1)
     : a • w - w ∈ cart p q := by
   have e : a.base = North.loc q 1 := by simp [b]
   rw [← gust_cv _ _ e]

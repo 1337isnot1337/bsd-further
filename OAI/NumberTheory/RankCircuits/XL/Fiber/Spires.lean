@@ -40,8 +40,6 @@ end Sail
 
 namespace Mast
 
-variable [FiberAPI]
-
 lemma unique (s : Sail q) (e : s.push (helm_harbor (Reel.upper 1)) = s) :
     s = mast q := by
   ext x
@@ -62,7 +60,6 @@ lemma unique (s : Sail q) (e : s.push (helm_harbor (Reel.upper 1)) = s) :
   rw [l (Page.mono a h),
     (A.same ..).mp ((A.line_panel g 1).mp gu) h,whirl_one]
 
-omit [FiberAPI] in
 private lemma weave {g : Gq q} (h : g.c = 0) :
     ∃ z, SemiconjBy g (upper z) (upper 1) := by
   obtain ⟨z,e⟩ := (units_of_c_zero g h).1.dvd (a := g.d)
@@ -104,8 +101,6 @@ variable {x y z : Gq q}
 lemma agree_trans (h : Agree x y) (k : Agree y z) : Agree x z := by
   unfold Agree at *
   rw [← mul_inv_cancel_left y z,← mul_assoc,mul_c,h,k,zero_mul,mul_zero,add_zero]
-
-variable [FiberAPI]
 
 lemma pennon_gust {a} (g : a ∈ harbor q) (h : Agree (evG q a.ga) x) :
     pennon x = (mast q).push g := by

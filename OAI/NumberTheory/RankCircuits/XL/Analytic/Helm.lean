@@ -27,9 +27,6 @@ open OAI.NumberTheory.Transcendence.MixedTate.Elliptic MCurve
 
 open UpperHalfPlane ModularForm
 
-variable [Weighted]
-
-omit [Weighted] in
 lemma roots_cyc (N : ℕ) [NeZero N] : HasRoots cycConst N :=
   fun _ => mem_cyc_of_pow_eq_one (NeZero.ne N)
 
@@ -154,7 +151,6 @@ lemma fleet : ∃ ι T, Fleet ι T := by
 
 open Reef WeierstrassCurve
 
-omit [Weighted] in
 lemma Fleet.inject {ι T} (h : Fleet ι T) (E : WeierstrassCurve Xcyc) [E.IsElliptic]
     (b : Berth T (E.map ι)) (n : ℕ) [NeZero n] :
     ∃ P : Col n →+ Pt E, Function.Injective P := by

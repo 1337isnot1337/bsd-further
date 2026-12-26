@@ -39,7 +39,7 @@ lemma mem_stably {P : Type*} [Preorder P] {F : P → Span X} {x} :
 
 namespace Seat
 
-variable [FiberAPI] (r : Seat q)
+variable (r : Seat q)
 
 /-- Global point ring. -/
 def heart : Span X := stopDelta (stably fun A : Page q => (A.land r).R)
@@ -94,8 +94,6 @@ abbrev heart := disk s.w
 /-- Vertical dust. -/
 abbrev dust := core s.w
 
-variable [FiberAPI]
-
 lemma mem_heart {x} : x ∈ s.heart ↔ s.w x ≤ 1 := mem_disk s.na
 
 lemma mem_dust {x} : x ∈ s.dust ↔ s.w x < 1 := mem_core s.na
@@ -110,8 +108,6 @@ lemma dust_move {a} (g : a ∈ harbor q) :
   simp [Sends,mem_dust,push_w]
 
 end Sail
-
-variable [FiberAPI]
 
 namespace Seat.OverKnot
 

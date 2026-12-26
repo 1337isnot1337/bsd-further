@@ -32,8 +32,6 @@ lemma diag_mem (A : Page q) {σ : Gal(ℂ/ℚ)} (h : ∀ c ∈ A.K, σ c = c) :
     (Duo.diag cyclC σ).ga ∈ (Level.full A.M).ga := by
   rw [Duo.diag_ga,Level.ig_mem_ga,Level.mem_full,KA.res_diagA,A.diag_res h,map_one]
 
-variable [FiberAPI]
-
 lemma fixed (A : Page q) {x} :
     x ∈ A.F ↔ ∀ a : CX, a.ga ∈ (Level.full A.M).ga →
       (∀ c ∈ A.K, a.base c = c) → a • x = x :=
@@ -82,8 +80,6 @@ lemma cst (q : Primes) (c) (h : v q c ≤ 1) :
   rw [← rem_eq_iff _ k (by lcash only [h])]
   change rem q (rise q _ _) = _
   rw [rem_pow, rem_rise,(air_eq_drift q).mpr (Glacier.glide_froben q),drift_apply]
-
-variable [FiberAPI]
 
 lemma glow_same (q) (x) : glow q (dawn q • x) = glow q x := by
   rw [glow_eq]

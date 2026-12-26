@@ -63,10 +63,9 @@ private lemma divide_unit {R : Span X} {x y : X} (b : Box R) (n : y ≠ 0)
 
 namespace Page
 
-variable [FiberAPI] {A : Page q} {d : ℕ} (r : A.Ripe d)
+variable {A : Page q} {d : ℕ} (r : A.Ripe d)
 include r
 
-omit [FiberAPI] in
 lemma Ripe.cycl {ζ : ℂ} (h : IsPrimitiveRoot ζ (q.val ^ A.n)) :
     v q (ζ-1) = v q A.π ^ (d * (q.val+1)) := by
   have e := v_pow_primitive q (by rw [r.depth]; decide) h

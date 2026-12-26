@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Fleet
 
@@ -46,8 +47,6 @@ lemma staff_iff (i : A.Fleet 0) : i ∈ A.staff ↔ i.reel.1 ∈ flag q A.n := b
   change i.1 ∈ GL2.borel _ ↔ _
   rw [← i.res]
   rfl
-
-variable [FiberAPI]
 
 lemma staff_panel (i : A.Fleet 0) :
     A.panel (whirl i.reel⁻¹) = A.panel (mast q) ↔ i ∈ A.staff := by
@@ -100,7 +99,7 @@ lemma Bark.signal (hf : A.Bark n f) (pq : p ≠ q) (o : Octave p n) (r : Rep n w
 
 end Page
 
-theorem lift_mast [FiberAPI] [MicAPI X] (pq : p ≠ q)
+theorem lift_mast [MicAPI X] (pq : p ≠ q)
     (w : V p) (hw : w ∈ cart p q) (h : Glacier.Held q (flag q 1) w) :
     ∃ y ∈ cart p q, Glacier.Held q ⊤ y ∧ y - toll q • w ∈ asleep p q := by
   obtain ⟨_,o,_,r,B,k⟩ := Cart.bark hw

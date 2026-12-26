@@ -49,7 +49,7 @@ lemma far_lead_eq (hc : far (x-constX c) < 1) (hn : c ≠ 0) :
 lemma far_turn_cusp (γ) : Cusp (turn far γ) :=
   (cusp_turn ..).mpr (show 1 < far jX by rw [far_jX]; exact notch_gt _)
 
-variable [Weighted] {b : ℕ}
+variable {b : ℕ}
 
 open ModularGroup
 

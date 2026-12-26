@@ -38,8 +38,6 @@ open Analytic.FieldChart (stopDelta stopDelta_eq)
 
 variable {q : Primes}
 
-variable [FiberAPI]
-
 variable {a : CX}
 
 namespace Seat
@@ -120,7 +118,7 @@ lemma cusp_param (c : ¬ x.Clear) : ∃ t, BaseParam q t ∧ t ∈ x.m := by
   unfold Clear at c
   push Not at c
   obtain ⟨r,e,k⟩ := c
-  obtain ⟨t,p,h⟩ := (Passive.cusp_iff (pedestal q) r.place).mp k
+  obtain ⟨t, p, h⟩ := (FieldChart.cusp_iff (pedestal q) r.place).mp k
   exact ⟨t,p,cusp_m e p h⟩
 
 lemma Clear.motion (h : Sends a x.R y.R) (g : a ∈ harbor q)

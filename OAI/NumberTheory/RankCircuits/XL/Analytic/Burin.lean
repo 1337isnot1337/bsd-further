@@ -91,7 +91,7 @@ lemma wired_Dj_poly {p : Polynomial ℂ} (hp : Here K p) :
         normalizedDerivOfComplex_mul _ _ ih.1.weak.holo weakJ.holo]
       exact ⟨ih.1.mul (wired_j K), (ih.2.mul (wired_j K)).add (ih.1.mul (wired_Dj K))⟩
 
-variable [Weighted] {N : ℕ} [NeZero N]
+variable {N : ℕ} [NeZero N]
 
 lemma spot_uniformizer_of_unit {u : ℍ → ℂ} (hu : Wired N K 2 u) (hn : ∀ z, u z ≠ 0)
     {τ} {x : X} (hx : x ∈ based K) (hs : 1 < spot τ x) :

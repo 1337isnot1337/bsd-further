@@ -44,8 +44,6 @@ variable {A : Page q} {t f : X}
 lemma BaseParam.needle (p : BaseParam q t) : Needle q t t :=
   ⟨p,0,zero_mem _,by simp⟩
 
-variable [FiberAPI]
-
 namespace Needle
 
 variable (h : Needle q t f)

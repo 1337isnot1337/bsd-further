@@ -34,7 +34,7 @@ namespace Seat
 
 variable (r : Seat q)
 
-def push (a : CX) [FiberAPI] : Seat q where
+def push (a : CX) : Seat q where
   w := slide a r.w
   place := by
     have e : slide a r.w = ride r.w a⁻¹ := AbsoluteValue.ext fun _ => rfl
@@ -133,8 +133,6 @@ lemma residue (hx : x ∈ r.D) :
     rw [← map_sub,r.Pconst,← rem_eq_iff q s t,e]
   exact ⟨_,hd,t,by silk [r.core w]⟩
 
-variable [FiberAPI]
-
 lemma O (A : Terrace q) : A.O ≤ r.D := by
   intro x hx
   obtain ⟨xc,s⟩ := A.integers.mem.mp hx
@@ -144,7 +142,7 @@ lemma O (A : Terrace q) : A.O ≤ r.D := by
 
 lemma either (x : X) : x ∈ r.D ∨ x⁻¹ ∈ r.P := by
   by_cases h : r.w x ≤ 1
-  · obtain ⟨c,w⟩ := Passive.residue r.place h
+  · obtain ⟨c, w⟩ := FieldChart.residue r.place h
     by_cases s : v q c ≤ 1
     · exact .inl (r.mem_D.mpr ⟨_,s,w⟩)
     exact .inr (r.mem_P.mpr ⟨c⁻¹,by cash only [s],r.inv_res w (by xtrop +cash +canonProp only [s])⟩)
@@ -182,7 +180,7 @@ lemma specialize (b : Local R M) {A : Terrace q} (h : A.O ≤ R)
     (hor : R ≤ disk r.w) : M ≤ r.P := by
   intro x hx
   have xw := (mem_disk r.na).mp (hor (b.pocket.le hx))
-  obtain ⟨c,w⟩ := Passive.residue r.place xw
+  obtain ⟨c, w⟩ := FieldChart.residue r.place xw
   refine r.mem_P.mpr ⟨c,?_,w⟩
   by_contra! n
   obtain ⟨T,t⟩ := Terrace.cover q (c⁻¹)

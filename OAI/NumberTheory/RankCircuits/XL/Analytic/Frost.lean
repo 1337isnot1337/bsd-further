@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Dew
@@ -94,7 +95,7 @@ lemma froben_mod (hv : Reduces v q) (s : Series)
 
 /-! ### Extending residue action from generators -/
 
-variable [Weighted] {x : X}
+variable {x : X}
 
 /-- It suffices to know the desired congruence on a product and
 one factor of magnitude one. -/

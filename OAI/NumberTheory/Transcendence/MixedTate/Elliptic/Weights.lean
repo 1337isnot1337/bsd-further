@@ -7,16 +7,15 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted
 @[expose] public section
 noncomputable section
 
-namespace OAI.NumberTheory.RankCircuits.XL.Quasi
+namespace OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
-open OAI.NumberTheory.Transcendence OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 open UpperHalfPlane Filter Topology
 local notation "ω" => tatePeriod
 
 open Poch
 
 private lemma cancel {f g : ℂ → ℂ} {a} (hf : AnalyticAt ℂ f a) (hg : AnalyticAt ℂ g a)
-    (eq : ∀ᶠ z in 𝓝 a, z*f z = z*g z) : f a = g a := by
+    (eq : ∀ᶠ z in 𝓝 a, z * f z = z * g z) : f a = g a := by
   have neq : ∀ᶠ z in 𝓝[≠] a, z ≠ 0 := by
     by_cases h : a = 0
     · subst a; exact self_mem_nhdsWithin
@@ -61,27 +60,37 @@ private def slopes : LambertData where
       _ = _ := S_rec hu.1 hz
       _ = _ := by rw [s, S]; ring
 
-theorem weighted : Weighted where
-  analytic_X h := (X_joint h).ana.div_const
-  analytic_Y h := (Y_joint h).ana.div_const
-  lambert := by
-    refine ⟨slopes, ?_⟩
-    intro τ t q u v hq hu e huv hv
-    change ex τ = q at hq
-    change ex t = u at hu
-    subst hq
-    subst hu
-    have eh : v = ex (τ - t) := by rw [ex_sub, eq_div_iff (ex_ne _), mul_comm, e]
-    subst v
-    have h : t ∉ lat τ := by
-      rw [← theta_zero_iff]
-      exact div_ne_zero (mul_ne_zero (mul_ne_zero (ex_ne _) (P_ne huv.1 huv.2)) (P_ne hv.1 hv.2))
-        (theta_den τ)
-    refine ⟨h, ?_, ?_⟩
-    · rw [weierX, X_formula h, eta_diag, div_eq_iff (pow_ne_zero _ tatePeriod_ne_zero)]
-      simp only [R, LambertData.X, slopes]
-      ring
-    · rw [weierY, Y_formula h, mul_div_cancel_left₀ _ (pow_ne_zero _ tatePeriod_ne_zero)]
-      rfl
+theorem analyticAt_weierX {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ) :
+    AnalyticAt ℂ (fun p : ℂ × ℂ => weierX (ofComplex p.1) p.2) ((τ : ℂ), t) :=
+  (X_joint ht).ana.div_const
 
-end OAI.NumberTheory.RankCircuits.XL.Quasi
+theorem analyticAt_weierY {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ) :
+    AnalyticAt ℂ (fun p : ℂ × ℂ => weierY (ofComplex p.1) p.2) ((τ : ℂ), t) :=
+  (Y_joint ht).ana.div_const
+
+/-- The normalized coordinates have Lambert series expansions. -/
+theorem exists_lambertData :
+    ∃ L : LambertData, ∀ (τ : ℍ) (t q u v : ℂ),
+      Complex.exp (ω * (τ : ℂ)) = q → Complex.exp (ω * t) = u → u * v = q → LambertDomain q u
+        → LambertDomain q v
+        → t ∉ lat τ ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v := by
+  refine ⟨slopes, ?_⟩
+  intro τ t q u v hq hu e huv hv
+  change ex τ = q at hq
+  change ex t = u at hu
+  subst hq
+  subst hu
+  have eh : v = ex (τ - t) := by rw [ex_sub, eq_div_iff (ex_ne _), mul_comm, e]
+  subst v
+  have h : t ∉ lat τ := by
+    rw [← theta_zero_iff]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero (ex_ne _) (P_ne huv.1 huv.2)) (P_ne hv.1 hv.2))
+      (theta_den τ)
+  refine ⟨h, ?_, ?_⟩
+  · rw [weierX, X_formula h, eta_diag, div_eq_iff (pow_ne_zero _ tatePeriod_ne_zero)]
+    simp only [R, LambertData.X, slopes]
+    ring
+  · rw [weierY, Y_formula h, mul_div_cancel_left₀ _ (pow_ne_zero _ tatePeriod_ne_zero)]
+    rfl
+
+end OAI.NumberTheory.Transcendence.MixedTate.Elliptic

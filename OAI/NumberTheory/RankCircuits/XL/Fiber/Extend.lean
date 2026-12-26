@@ -25,8 +25,6 @@ open Analytic.FieldChart (stopDelta stopDelta_eq)
 
 variable {q : Primes}
 
-variable [FiberAPI]
-
 namespace Terrace
 
 variable {A E : Terrace q}

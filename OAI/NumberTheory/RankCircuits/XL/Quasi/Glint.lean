@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Quasi.Weights
+public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weights
 
 /-!
 # Covariance of theta's logarithmic derivative
