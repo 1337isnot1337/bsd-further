@@ -11,12 +11,8 @@ namespace OAI.NumberTheory.EllipticRank.IPC.Expedition
 
 open _root_.OAI.NumberTheory.EllipticRank.Inv LEX
 
-/--
-Any ready expedition sustains an inventory wallet bank, with extra realization.
-In particular `Wallet.Sound.honors`: tables agreeing with wallet quotes
-have `Expedition.Quote` (actual LEX realizations as specified there),
-under its conditions.
--/
+/-- A ready expedition sustains a wallet bank. In particular, a table
+agreeing with wallet quotes admits the fresh readings in `Expedition.Quote`. -/
 public theorem Ready.bank {E : Env} {P : Palette} {D : Expedition E P} (R : D.Ready)
     : Nonempty (P.Bank D.extra) := by
   exact ⟨{

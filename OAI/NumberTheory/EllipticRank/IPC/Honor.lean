@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.EllipticRank.IPC.Mask
+public import OAI.NumberTheory.EllipticRank.IPC.Fresh
 public import OAI.NumberTheory.EllipticRank.IPC.Core
+import OAI.NumberTheory.EllipticRank.Inv.Quote.Mapped
 
 @[expose] public section
 noncomputable section
@@ -28,35 +29,50 @@ structure AGREEMENT (S : D.Stage) (m : P.Menu) (u : P.Mask) (ws : Warm P) (p : P
   has : ∀ v l, m.fits l → S.wallet.Has ((back ws v).slots.prod (l.map u.play.slot))
   agrees : ∀ v (A : Block _ _), m.fits A.slots → p.cost v A = S.wallet.quotes ws u v A
 
+private lemma supply_reveals (c : Ctx P.C.Sym) {Q : Flow.Ports} (s : c.I → ℝ) :
+    (P.supply.ctx c).reveals (P := Q) s = (P.C.offer.ctx c).reveals s := by
+  have same (i : P.C.Slot) (d : ℝ) (f : c.Ω → P.C.Sym i) :
+      Test.exact (P := Q) d (P.supply.alphabet i ∘ f) =
+        Test.exact d (P.C.offer.alphabet i ∘ f) := by
+    cases i <;> rfl
+  exact Finset.sum_congr rfl (fun i _ => same (c.slot i) (s i) (c.sym i))
+
+/-- The supplied draw already reads the requested labels. Use invariance
+under masking to compare its price with the agreed quote. -/
 lemma AGREEMENT.reads (h : AGREEMENT S m u ws p)
     (g : S.Model T) (v) (a : D.Draw (back ws v).slots) (ma : a.box ⊆ T.box)
-    (c : Ctx P.C.tokens.Sym) (fits : m.fits c.toSlotList)
-    (x : D.Play u c) (mx : x.box ⊆ T.box)
-    (d : Disjoint a.box x.box)
-    (r : D.Box) (er : T.box \ (a.box ∪ x.box) = r)
-    (f) (act : Acts u c x f) :
+    (c : Ctx P.C.Sym) (fits : m.fits (P.C.offer.ctx c).toSlotList)
+    (z : D.Fresh c.toSlotList) (mx : (importTag z).box ⊆ T.box)
+    (d : Disjoint a.box (importTag z).box)
+    (r : D.Box) (er : T.box \ (a.box ∪ (importTag z).box) = r) :
     D.Reads T.τ p v
       (widen (tray r) + a.showAt v (back ws v))
-      (S.wallet.q.cost v (back ws v)) c f := by
+      (S.wallet.q.cost v (back ws v)) (P.C.offer.ctx c) (D.label c z) := by
   intro s t
-  let A : Block _ (P.K.ports v) := ⟨c,s,t⟩
-  let B := (back ws v).prod (A.map u.play)
-  have sub : (a.pair x d).box ⊆ T.box := by rw [Draw.pair_box]; exact Finset.union_subset ma mx
-
-  have one : x.showAt v (A.map u.play) = (D.test v (c.reveals s + t)).pull f := by
-    rw [← test_pull]
-    exact congrArg _ (act.film s t)
+  let A : Block P.C.Sym (P.K.ports v) := ⟨c, s, t⟩
+  let B := (back ws v).prod (A.map P.supply)
+  let x := importTag z
+  have sub : (a.pair x d).box ⊆ T.box := by
+    rw [Draw.pair_box]
+    exact Finset.union_subset ma mx
+  have one : x.showAt v (A.map P.supply) =
+      (D.test v ((P.C.offer.ctx c).reveals s + t)).pull (D.label c z) := by
+    rw [Draw.show_pull]
+    change (D.test v _).pull ((importTag z).read (P.supply.ctx c)) = _
+    rw [import_label, ← supply_reveals]
+    rfl
   have eq : T.watch v B (a.pair x d) =
       widen (tap D.y.sym) + (widen (tray r) + a.showAt v (back ws v)) +
-      (D.test v (c.reveals s + t)).pull f := by
+      (D.test v ((P.C.offer.ctx c).reveals s + t)).pull (D.label c z) := by
     unfold B
-    rw [watch,base,Draw.pair_box,er,map_add, Draw.show_pair, one]
+    rw [watch, base, Draw.pair_box, er, map_add, Draw.show_pair, one]
     abel
   dsimp only
   rw [← eq]
-  exact ⟨g.sound.toSafe.watch_valid v B sub,
-    (h.agrees v A fits).trans
-      (congrArg (· - S.wallet.q.cost v _) (g.cost v B (a.pair x d) sub))⟩
+  have price := ((Block.Same.refl (back ws v)).prod (u.map_offer A)).cost
+    (h.state.invariant h.ready)
+  refine ⟨g.sound.toSafe.watch_valid v B sub, (h.agrees v (A.map P.C.offer) fits).trans ?_⟩
+  exact congrArg (· - S.wallet.q.cost v _) (price.trans (g.cost v B (a.pair x d) sub))
 
 lemma AGREEMENT.start (h : AGREEMENT S m u ws p) (v) :
     ∃ (T : D.Stage) (a : D.Draw (back ws v).slots),
@@ -91,15 +107,15 @@ lemma AGREEMENT.quote (h : AGREEMENT S m u ws p) : D.Quote m p where
       · apply add_le_add le_rfl
         exact mul_le_mul_of_nonneg_right (e rfl ▸ h.ink) h.ready.leak_nn
     · intro c fits z d
-      obtain ⟨x,boxEq,act⟩ := acts_import u c z
-      have s : Supply T.τ.roots x.box := boxEq ▸ import_supply z d
-      have Dsj := g.sound.toSafe.dis s
-
-      have o := T.opens s
-      have tr : (T.plus x.box).τ = T.τ.enlarge z.roots := by rw [τ_plus,boxEq,import_sites]
+      have supply := import_supply z d
+      have dis := g.sound.toSafe.dis supply
+      have o := T.opens supply
+      have tr : (T.plus (importTag z).box).τ = T.τ.enlarge z.roots := by
+        rw [τ_plus, import_sites]
       rw [← watch, ← g.cost _ _ _ ma, ← tr]
-      exact h.reads (g.more o) v a (ma.trans o.sub) _ fits x Finset.subset_union_right
-        (Dsj.mono_left ma) _ (rest_put Dsj) _ act
+      exact h.reads (g.more o) v a (ma.trans o.sub) c fits z Finset.subset_union_right
+        (dis.mono_left ma) _ (rest_put dis)
+
 end Stage
 end Expedition
 end OAI.NumberTheory.EllipticRank.IPC
