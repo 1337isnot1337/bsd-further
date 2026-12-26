@@ -1,196 +1,243 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Routes
-import OAI.NumberTheory.HeckeWeil.Prism.Wire.Conclusion
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
-import Mathlib.Analysis.Real.Pi.Bounds
+public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Onset
+import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Walk
+import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Stairs
 
 /-!
 # Opposite pairs lower bound
 
-Interpolate a crossing pair with a change of orientation of one
-wire, so that at midpoint that wire is routed identically on the
-two branches. Up to bounded costs (tag bookkeeping), the midpoint
-thus reduces to the remaining wire, and the other endpoint to a
-wire of squared alphabet size. The Gaussian estimate gives both values up to
-lower order.
-
-Here work with any routes with the prescribed views.
+Start with two parallel wires and vary the penalties for switching at
+either end, in opposite orientations. The other diagonal has a known
+strictly higher cost. The selector staircase charges the difference to
+partially suppressed switches. All but the first switch have a small
+upper bound from short gates. The first is controlled by the desired
+box volume. The finite estimate uses only wire prices and the shear
+estimate for the approach to volume.
 -/
 
+noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sep.Fare
+
 open OAI.NumberTheory.HeckeWeil T
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-open OAI.NumberTheory.Transcendence.Tensor (Plane)
-open Real Filter Topology
-open MeasureTheory ProbabilityTheory
+open Selector Real Stair Filter
 open scoped Classical
 
-noncomputable section
+variable (f : Fare) (R : Type) [Fintype R]
 
-variable (f : Fare)
+private abbrev X (R : Type) := Bool × Bool × R × R
 
-/-- First route transverse, second center. -/
-@[expose]
-public def dest (i : Bool) : Plane := if i then 0 else f.z
+private def test {J : ℝ} (hj : 0 < J) : Test (X R) where
+  p := f.price
+  a := cloud 1 0
+  b := hub J
+  pos := by simpa [cloud,hub,abs_of_pos hj] using hj
+  V := f.board R J
+  x := Prod.fst
+  y p := p.2.1
+  hx := fun _ _ h => (Prod.mk.inj (h.1.1.1 (by simp))).1
+  hy := fun _ _ h => (Prod.mk.inj (h.1.2 (by simp))).1
+  sep := by
+    intro p q h
+    have e := Prod.mk.inj ((h (cloud 1 0)).1.1.1 (by simp))
+    exact Prod.ext e.1 (Prod.ext (Prod.mk.inj ((h (hub J)).1.2 (by simp))).1
+      (Prod.ext e.2 ((h (cloud 1 f.z)).1.1.2 (by simp))))
 
-private def single (A : Type) [Finite A] : Gen ℚ A :=
-  Gen.concat ∅ (fun i => Gen.wire ℚ A (f.dest i))
+omit [Fintype R] in
+private lemma length {J : ℝ} (hj : 0 < J) : (f.test R hj).J = J := by
+  simp [Test.J,test,cloud,hub,abs_of_pos hj]
 
-private lemma halfGauss : Prism.Wire.Studio.moment = (√(2 * π))⁻¹ := by
-  have h : (∫ z in Set.Ioi (0 : ℝ), z * exp (-(2:ℝ)⁻¹ * z ^ 2)) = 1 := by
-    apply Complex.ofReal_injective
-    rw [← integral_complex_ofReal]
-    push_cast
-    rw [integral_mul_cexp_neg_mul_sq (by norm_num)]
-    norm_num
-  rw [Prism.Wire.Studio.moment, integral_gaussianReal_eq_integral_smul one_ne_zero]
-  calc
-    _ = ∫ z : ℝ, (Set.Ioi (0:ℝ)).indicator
-        (fun z => (√(2 * π))⁻¹ * (z * exp (-(2:ℝ)⁻¹ * z ^ 2))) z := by
-          congr 1
-          funext z
-          by_cases hz : z ∈ Set.Ioi (0 : ℝ)
-          · rw [Set.indicator_of_mem hz, posPart_of_nonneg (le_of_lt hz)]
-            simp [gaussianPDFReal]
-            ring_nf
-          · rw [Set.indicator_of_notMem hz,
-              posPart_of_nonpos (le_of_not_gt hz), smul_zero]
-    _ = _ := by rw [integral_indicator measurableSet_Ioi, integral_const_mul, h, mul_one]
+omit [Fintype R] in
+private lemma cover {J : ℝ} (hj : 0 < J) : (f.test R hj).Cover (J + f.h) := by
+  refine ⟨add_pos hj f.pos, _, ?_, ?_, ?_, f.board_width hj.le⟩
+  · simp [test]
+  · simp [test]
+  · rintro a ⟨p,q,h⟩
+    by_contra hn
+    simp at hn
+    exact h (by simp [test,board,hn])
 
-open Prism.Wire.Studio in
-private lemma wire :
-    ∃ C : ℝ, ∀ (A : Type) [Finite A] [Nonempty A],
-      |f.law.vol 1 (f.single A) -
-        f.h * √(log (Nat.card A)) * (√(2 * π))⁻¹| ≤ C * log (2 + log (Nat.card A)) := by
-  refine ⟨2 * universal * f.h, fun A _ _ => ?_⟩
-  let := Fintype.ofFinite A
-  let v : Prism.Wire.Studio A := ⟨f.z⟩
-  have e := v.wire f.price
-  rw [V, quoteAt, gain_eq, halfGauss, ← mul_assoc, mul_comm (√v.L) ‖v.a‖] at e
-  refine e.trans_eq ?_
-  rw [b, D, L, d, v.W_eq]
-  change universal * (f.h * (2 * log (2 + log (Nat.card A)))) = _
+/-- Only the two centers observe the selector. They can simultaneously
+flip the two switches on one selected component. -/
+private lemma symmetry {J : ℝ} (hj : 0 < J) (t : ℝ) :
+    (f.test R hj).Le {(0,penalty t ∘ not)} {(0,penalty t)} := by
+  apply Test.Le.of_cost
+  intro C
+  obtain ⟨I,_,F,rfl⟩ := bundle_onto C
+  let G (y : Weights) : Option I → Term := (Option.elim · (0,y) F)
+  have e (y) : bundle (G y) = {(0,y)} + bundle F := by simp [bundle,G,Fintype.sum_option]
+  let flip (p : X R) : X R := (!p.1,!p.2.1,p.2.2)
+  let d (p : X R × Option I) := (if p.2.isNone then flip p.1 else p.1,p.2)
+  have inv : Function.Involutive d := by rintro ⟨p,(_|i)⟩ <;> simp [d,flip]
+  rw [← e, ← e, Test.cost_bundle, Test.cost_bundle]
+  refine le_of_eq ?_
+  refine f.price.sc_iso (inv.toPerm) ?_ ?_ (fun _ => rfl)
+  · intro a p q
+    change ((f.board R J).rel a p.1 q.1 ∧ (a ∈ {cloud 1 0, hub J} → p.2 = q.2)) ↔
+      ((f.board R J).rel a (d p).1 (d q).1 ∧ (a ∈ {cloud 1 0, hub J} → p.2 = q.2))
+    refine and_congr_left fun h => ?_
+    have h₁ : a = cloud 1 0 → p.2 = q.2 := fun z => h (by simp [z])
+    have h₂ : a = hub J → p.2 = q.2 := fun z => h (by simp [z])
+    simp only [board, View.rel_sup, View.rel_copies, Finset.mem_singleton, d]
+    by_cases he : p.2 = q.2
+    · rw [he]; by_cases hp : q.2 = none <;> simp [flip,hp]
+    have hn := mt h₁ he
+    have hn' := mt h₂ he
+    by_cases hp : p.2 = none <;> by_cases hq : q.2 = none <;> simp [flip,hn,hn',hp,hq]
+  · rintro ⟨p,(_|i)⟩ <;> rfl
+
+private def x (L : ℝ) (i : ℕ) : Weights :=
+  penalty (f.h * (if i = 0 then 0 else s L (i-1)))
+private def y (L : ℝ) (i : ℕ) : Weights :=
+  penalty (f.h * (4 * i * r L)) ∘ not
+
+private lemma start {J : ℝ} (hj : 0 < J) (L : ℝ) (n : ℕ) :
+    (f.test R hj).Le ({(f.x L 0,f.y L n)} + {(f.x L n,f.y L 0)})
+      ({(f.x L 0,f.y L 0)} + {(f.x L n,penalty (f.h * (4 * n * r L)))}) := by
+  have x0 : f.x L 0 = 0 := by ext i; cases i <;> simp [x,penalty]
+  have y0 : f.y L 0 = 0 := by ext i; cases i <;> simp [y,penalty]
+  have hx : f.x L n ≤ 0 := by
+    have := f.pos
+    rintro (_|_) <;> simp [x,penalty,s,t,r]
+    split <;> positivity
+  have hy : penalty (f.h * (4 * n * r L)) ≤ 0 := by
+    have := f.pos
+    rintro (_|_) <;> simp [penalty,r]
+    positivity
+  rw [x0, y0, add_comm, add_comm {(0,0)}]
+  exact ((Test.Le.refl _).add (f.symmetry R hj _)).trans ((f.test R hj).exchange hx hy)
+
+private def base (f : Fare) (L : ℝ) (n : ℕ) : Term :=
+  (f.x L n,penalty (f.h * (4 * n * r L)))
+
+private lemma increments {L : ℝ} (hl : 0 < L) (n : ℕ) :
+    let J := f.h * j L
+    let D := f.test R (show 0 < J from mul_pos f.pos (pow_pos hl _))
+    let S := 1 + ∑ i ∈ Finset.range n, (a L + b L i)
+    D.Le {D.mark (f.x L n, f.y L n) S}
+      ({f.base L n} + ∑ i ∈ Finset.range n,
+        ({D.mark (f.x L i,f.y L (i+1)) (a L)} +
+         {D.mark (f.x L (i+1),f.y L (i+1)) (b L i)})) := by
+  intro J D S
+  have hh := f.pos
+  have hr : 0 < r L := sqrt_pos.mpr hl
+  have hj : 0 < j L := pow_pos hl _
+  have ej : D.J = J := f.length R _
+  refine D.stairs n (f.x L) (f.y L) (a L) (b L) ?_ ?_ ?_ ?_ ?_ ?_ _ (f.start ..)
+  · exact sub_pos.mpr (one_lt_exp_iff.mpr (by positivity))
+  · intro i
+    apply sub_pos.mpr
+    rw [one_lt_exp_iff]
+    split <;> positivity
+  · apply antitone_nat_of_succ_le
+    intro i p
+    cases p <;> cases i <;> simp [x,penalty,s,t]
+    · positivity
+    gcongr; linarith
+  · apply antitone_nat_of_succ_le
+    intro i p
+    cases p <;> simp [y,penalty]
+    gcongr; linarith
+  · intro i p
+    unfold b
+    rw [ej, add_sub_cancel, log_exp]
+    cases p <;> cases i <;> simp [x,J,penalty,s,t] <;> field_simp <;> nlinarith
+  · intro i p
+    unfold a
+    rw [ej, add_sub_cancel, log_exp]
+    cases p <;> simp [y,J,penalty] <;> field_simp <;> nlinarith
+
+private lemma normalize {L : ℝ} (hl : 0 < L) (q k : ℝ) :
+    let J := f.h * j L
+    exp (2*J*L / (J+f.h)) * exp ((q + j L * log k) / W L) =
+    exp ((2*J*L + f.h * q + J * log k) / (J+f.h)) := by
+  intro J
+  have hh := f.pos
+  have hj : 0 < j L := pow_pos hl _
+  rw [← exp_add]
+  congr 1
+  unfold J W
+  field_simp
   ring
 
-variable (A : Type) [Finite A]
+private lemma scaled {L : ℝ} (hl : 0 < L) {z : Term} (q k : ℝ)
+    (h : f.boardPrice R (f.h * j L) z.1 z.2 ≤ ↑(2*(f.h*j L)*L + f.h*q)) :
+    let J := f.h * j L
+    let D := f.test R (show 0 < J from mul_pos f.pos (pow_pos hl _))
+    D.mass (J + f.h) {D.mark z k} ≤ exp (2*J*L / (J+f.h)) * exp ((q + j L * log k) / W L) := by
+  intro J D
+  have hp : 0 < J := mul_pos f.pos (pow_pos hl _)
+  rw [f.normalize hl, (f.cover R hp).le, Test.cost_mark, Test.cost_single,
+    f.length R hp, WithBot.coe_add]
+  exact add_le_add h le_rfl
 
-private def one : Routes (f.single A) where
-  x i a := ⟨i, a⟩
-  col _ a b := by change (1 : Matrix A A ℚ) a b = _; exact Matrix.one_apply
-  cover := by rintro _ ⟨i, a⟩ _; exact ⟨_, _, rfl⟩
-  tag := ⟨0, fun _ _ _ _ h => (h (.inl rfl)).choose.symm⟩
+private lemma after_step (L : ℝ) (i : ℕ) :
+    f.x L (i+1) = penalty (f.h * s L i) ∧ f.y L (i+1) = penalty (f.h * t L i) ∘ not :=
+  by simp [x,y,t]
 
-private lemma oneView (i : Bool) :
-    (f.one A).view i = View.atom (f.dest i) A :=
-  View.ext fun _ _ _ => Gen.rel_sumView _ _ _ _ _ _
+/-- Opposite choice of the two wires in a band costs at least a
+positive multiple of the square root of the alphabet's log size. -/
+public lemma cross_lower : ∀ᶠ L : ℝ in atTop, ∀ (R : Type) [Fintype R] [Nonempty R],
+    log (Fintype.card R) = L → 0.22 * f.h * √L ≤ f.w (duplex R) := by
+  filter_upwards [stair_gap, f.board_onset, eventually_ge_atTop (32:ℝ)] with
+    L gap onset hl R _ _ he
+  by_contra! hsmall
+  have hp : 0 < L := by linarith
+  have hh := f.pos
+  let J := f.h * j L
+  have hj : 0 < J := mul_pos hh (pow_pos hp _)
+  let D := f.test R hj
+  let w := J + f.h
+  let c := exp (2*J*L/w)
+  obtain ⟨n,hn,hgap⟩ := gap
+  let S := 1 + ∑ i ∈ Finset.range n, (a L + b L i)
+  let A (i) := D.mark (f.x L i,f.y L (i+1)) (a L)
+  let B (i) := D.mark (f.x L (i+1),f.y L (i+1)) (b L i)
+  have hlo : c * exp ((Q L + j L * log S) / W L) ≤
+      D.mass w {D.mark (f.x L n, f.y L n) S} := by
+    unfold c w
+    rw [f.normalize hp, (f.cover R hj).ge, Test.cost_mark, Test.cost_single,
+      f.length R hj, WithBot.coe_add]
+    refine add_le_add ?_ le_rfl
+    have e : 2*J*L + f.h*Q L = 2*√(J^2 + f.h^2)*L := by
+      rw [show J^2 + f.h^2 = f.h^2 * (j L ^ 2 + 1) by unfold J; ring,
+        sqrt_mul (sq_nonneg _), sqrt_sq hh.le]
+      unfold J Q
+      ring
+    rw [e]
+    exact f.board_lower R he J _ _
+  have hbase : D.mass w {f.base L n} ≤ c * exp (P L n / W L) := by
+    have h := f.board_suppressed R hl he false (s L (n-1)) (t L (n-1))
+    have ht : t L (n-1) = 4*n*r L := by
+      simp [t,Nat.cast_sub (show 1 ≤ n from hn)]
+    have hb := f.scaled R hp (z := f.base L n) (P L n) 1 (by
+      simpa [base,x,hn.ne',P,j,ht,r] using h)
+    simpa [D,w,c] using hb
+  have hv (i : ℕ) : D.mass w {B i} ≤ c * exp ((V L i + j L * log (b L i)) / W L) := by
+    refine f.scaled R hp _ _ (z := (f.x L (i+1),f.y L (i+1))) ?_
+    rw [(f.after_step L i).1, (f.after_step L i).2]
+    simpa [V,j,r,Function.comp_def] using f.board_suppressed R hl he true (s L i) (t L i)
+  have hu (i : ℕ) : D.mass w {A i} ≤ c * exp ((U L i + j L * log (a L)) / W L) := by
+    refine f.scaled R hp _ _ (z := (f.x L i,f.y L (i+1))) ?_
+    rw [(f.after_step L i).2]
+    cases i with
+    | zero =>
+      have ex : f.x L 0 = penalty 0 := by simp [x]
+      have et : t L 0 = 4 * √L := by simp [t,r]
+      rw [ex,et]
+      refine (onset R he).trans (WithBot.coe_le_coe.mpr ?_)
+      simp only [U,j,ite_true,et,r]
+      linarith
+    | succ i =>
+      rw [(f.after_step L i).1]
+      simpa [U,j,r,Function.comp_def] using f.board_suppressed R hl he true (s L i) (t L (i+1))
+  have cv := f.cover R hj
+  apply (not_le_of_gt (mul_lt_mul_of_pos_left hgap (show 0 < c from exp_pos _)))
+  refine hlo.trans (((f.increments R hp n).mass cv).trans
+    ((cv.sum (f.base L n) A B n).trans ?_))
+  rw [mul_add, Finset.mul_sum]
+  exact add_le_add hbase (Finset.sum_le_sum fun i _ => by rw [mul_add]; exact add_le_add (hu i) (hv i))
 
-private lemma oneFlat : (f.one A).Flat := fun _ _ => rfl
-
-private def half : Plane := (2 : ℝ)⁻¹ • f.z
-
-private def cloudSet : Finset Plane := {f.z, f.half}
-
-private lemma mem_dest (i : Bool) : f.dest i ∈ insert 0 f.cloudSet := by
-  cases i <;> simp [cloudSet, dest]
-
-private lemma oneIn : (f.single A).In f.cloudSet :=
-  Gen.in_concat (fun i => Gen.in_wire (f.mem_dest i)) (Finset.empty_subset _)
-
-/-- Straight, crossed and midway routing as placements on one diagram. -/
-private def path (b : Bool → Plane) : (Bool ⊕ Bool) → Plane := Sum.elim f.dest b
-
-private def mapView (A : Type) (i : Bool) : View (Bool ⊕ Bool) (A × A) :=
-  (View.atom (.inl i) A).prod (View.atom (.inr i) A)
-
-private lemma sepMV (A : Type) (i : Bool) : (mapView A i).Separates :=
-  fun _ _ h => Prod.ext ((h (.inl i)).1 rfl) ((h (.inr i)).2 rfl)
-
-private lemma tracksView (b : Bool → Plane) (i : Bool) :
-    (Sketch.tracks (sepMV A) (f.path b)).view i =
-      (View.atom (f.dest i) A).prod (View.atom (b i) A) := by
-  rw [Sketch.view_tracks, mapView, View.map_prod, View.map_atom, View.map_atom]
-  rfl
-
-private lemma pathIn (b : Bool → Plane) (h : ∀ i, b i ∈ insert 0 f.cloudSet) :
-    (Sketch.draw (sepMV A) (f.path b)).In f.cloudSet :=
-  Sketch.in_draw _ (Sum.rec f.mem_dest h)
-
-private lemma cross_compare [Nonempty A]
-    {g : Gen ℚ (A × A)} (hg : g.In {f.z})
-    (r : Routes g) (hr : r.Flat)
-    (he : ∀ i, r.view i = (View.atom (f.dest i) A).prod (View.atom (f.dest (!i)) A)) :
-    2 * f.law.vol 1 (f.single A) - f.law.vol 1 (f.single (A × A)) -
-      4 * Routes.noise f.cloudSet ≤ f.law.vol 1 g := by
-  have h1 := Routes.compare f (f.pathIn A (fun i => f.dest (!i)) (fun _ => f.mem_dest _))
-    (hg.mono (by simp [cloudSet])) (Sketch.tracks _ _) r (fun _ _ => rfl) hr
-    (by intro i; simp only [tracksView, he])
-  have h2 := Routes.compare f (f.pathIn A f.dest f.mem_dest) (f.oneIn _)
-    (Sketch.tracks _ _) _ (fun _ _ => rfl) (f.oneFlat _)
-    (by intro i; rw [tracksView, oneView]; ext p ⟨a,b⟩ ⟨c,d⟩; simp [imp_and])
-  have hm : f.half ∈ insert 0 f.cloudSet := by simp [cloudSet]
-  have h3 := Routes.compare f ((f.oneIn _).prod (Gen.in_wire hm))
-    (f.pathIn A (fun _ => f.half) (fun _ => hm))
-    _ (Sketch.tracks _ _) ((f.oneFlat _).prodWire _ _) (fun _ _ => rfl)
-    (by intro i; simp only [Routes.view_prodWire, oneView, tracksView])
-  rw [Law.vol_prod _ _ (f.one A).full (Gen.full_wire ..), Law.vol_wire, add_zero] at h3
-  have h4 := Sketch.midpoint (sepMV A) f (f.path (fun i => f.dest (!i)))
-    (f.path f.dest) (f.path (fun _ => f.half)) (by
-      rintro (i|i)
-      · simp [path, ← add_smul]
-        norm_num
-      · cases i <;> simp [path, dest, half])
-  linarith
-
-private lemma log_lim (b : ℝ) (hb : 0 < b) :
-    Tendsto (fun t => log (2 + b * t) / √t) atTop (𝓝 0) := by
-  have h : Tendsto (fun t => log t / √t) atTop (𝓝 0) := by
-    simp_rw [sqrt_eq_rpow]
-    exact (isLittleO_log_rpow_atTop (by norm_num)).tendsto_div_nhds_zero
-  have h' : Tendsto (fun t => log (2 / t + b) / √t) atTop (𝓝 0) :=
-    (((tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds).log
-      (by simpa using hb.ne')).div_atTop tendsto_sqrt_atTop
-  rw [← add_zero (0:ℝ)]
-  refine (h'.add h).congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with t ht
-  rw [← add_div, ← log_mul (by positivity) ht.ne', add_mul, div_mul_cancel₀ _ ht.ne']
-
-private lemma slope : 0.22 < (2 - √2) * (√(2 * π))⁻¹ := by
-  have h1 : √2 ≤ 1.42 := (sqrt_le_iff).mpr (by norm_num)
-  have h2 : √(2 * π) ≤ 2.6 := (sqrt_le_iff).mpr (by constructor; norm_num; linarith [pi_lt_d2])
-  rw [← div_eq_mul_inv, lt_div_iff₀ (by positivity)]
-  linarith
-
-/-- Lower bound for large opposite wirings. -/
-public lemma cross_lower :
-    ∀ᶠ t : ℝ in atTop, ∀ {R : Type} [Finite R] [Nonempty R], log (Nat.card R) = t →
-    ∀ {g : Gen ℚ (R × R)}, g.In {f.z} →
-    ∀ r : Routes g, r.Flat →
-    (∀ i, r.view i = (View.atom (f.dest i) R).prod (View.atom (f.dest (!i)) R)) →
-    0.22 * f.h * √t ≤ f.law.vol 1 g := by
-  obtain ⟨C,hC⟩ := f.wire
-  have h : Tendsto (fun t =>
-      (2*C * log (2+t) + C * log (2+2*t) + 4 * Routes.noise f.cloudSet) / √t)
-      atTop (𝓝 0) := by
-    have h1 := log_lim 1 one_pos
-    simp only [one_mul] at h1
-    have h2 := log_lim 2 two_pos
-    simp_rw [add_div, mul_div_assoc]
-    simpa using ((h1.const_mul (2*C)).add (h2.const_mul C)).add
-      (((tendsto_const_nhds (x := Routes.noise f.cloudSet)).div_atTop
-        tendsto_sqrt_atTop).const_mul 4)
-  filter_upwards [h.eventually (gt_mem_nhds
-    (mul_pos f.pos (sub_pos.mpr slope))), eventually_gt_atTop 0]
-    with t ht ht' R _ _ he g hg r hr hv
-  refine le_trans ?_ (f.cross_compare R hg r hr hv)
-  have hc : 0 < (Nat.card R : ℝ) := by exact_mod_cast Nat.card_pos
-  have h1 := (abs_le.mp (hC R)).1
-  have h2 := (abs_le.mp (hC (R × R))).2
-  rw [he] at h1
-  rw [Nat.card_prod, Nat.cast_mul, log_mul hc.ne' hc.ne', he, ← two_mul, sqrt_mul two_pos.le] at h2
-  rw [div_lt_iff₀ (by positivity)] at ht
-  linear_combination ht.le + 2*h1 + h2
-
-end
 end OAI.NumberTheory.BSD.RADCOM.Sep.Fare
