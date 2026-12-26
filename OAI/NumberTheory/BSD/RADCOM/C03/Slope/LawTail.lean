@@ -183,24 +183,4 @@ lemma TailLE.rfl : a.TailLE a := fun _ ↦ le_rfl
 lemma TailLE.antisymm (h : a.TailLE b) (k : b.TailLE a) : a = b :=
   h.callLE.antisymm k.callLE
 
-lemma tailLE_iff_call_sub : a.TailLE b ↔
-    ∀ s t, s ≤ t → a.call s - a.call t ≤ b.call s - b.call t := by
-  refine ⟨fun h _ _ ↦ h.call_sub, fun h t ↦ ?_⟩
-  apply le_of_tendsto_of_tendsto (a.call_secant_left t) (b.call_secant_left t)
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  exact div_le_div_of_nonneg_right (h _ _ (le_of_lt hs)) (sub_nonneg.mpr (le_of_lt hs))
-
-lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
-  rw [tailLE_iff_call_sub]
-  intro s t hst
-  rw [call_mul, call_mul, call_mul, call_mul,
-    ← integral_sub (c.call_mul_int ..) (c.call_mul_int ..),
-    ← integral_sub (c.call_mul_int ..) (c.call_mul_int ..)]
-  exact integral_mono ((c.call_mul_int ..).sub (c.call_mul_int ..))
-    ((c.call_mul_int ..).sub (c.call_mul_int ..))
-    (fun _ ↦ h.call_sub (sub_le_sub_right hst _))
-
-lemma TailLE.mul_right (h : a.TailLE b) (c : SLaw) : (a * c).TailLE (b * c) := by
-  rw [mul_comm a, mul_comm b]; exact h.mul_left c
-
 end OAI.NumberTheory.BSD.RADCOM.SLaw

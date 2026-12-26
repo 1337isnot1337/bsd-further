@@ -217,28 +217,6 @@ lemma lower_of_tendsto (hf : Tendsto f l (𝓝 a)) (hg : Tendsto u l (𝓝 t))
   (isClosed_lower continuous_fst continuous_snd).mem_of_tendsto (hf.prodMk_nhds hg) h
 end
 
-lemma eventually_Ici_lt (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
-    (hg : Tendsto g l (𝓝 t)) {r : ℝ} (hr : a.μ.real (Ici t) < r) :
-    ∀ᶠ i in l, (f i).μ.real (Ici (g i)) < r := by
-  obtain ⟨s, hsr, hst⟩ := (((a.call_secant_left t).eventually (eventually_lt_nhds hr)).and
-    (eventually_mem_nhdsWithin)).exists
-  have hst' : s < t := hst
-  have hsec := ((h.slCall s).sub (h.slCall₂ hg)).div (hg.sub_const s) (sub_pos.mpr hst').ne'
-  filter_upwards [hsec.eventually (eventually_lt_nhds hsr),
-    hg.eventually (eventually_gt_nhds hst')] with i hi hi'
-  exact ((f i).call_secant hi').1.trans_lt hi
-
-lemma eventually_lt_Ioi (h : Tendsto f l (𝓝 a)) {g : ι → ℝ}
-    (hg : Tendsto g l (𝓝 t)) {r : ℝ} (hr : r < a.μ.real (Ioi t)) :
-    ∀ᶠ i in l, r < (f i).μ.real (Ioi (g i)) := by
-  obtain ⟨s, hsr, hts⟩ := (((a.call_secant_right t).eventually (eventually_gt_nhds hr)).and
-    (eventually_mem_nhdsWithin)).exists
-  have hts' : t < s := hts
-  have hsec := ((h.slCall₂ hg).sub (h.slCall s)).div (hg.const_sub s) (sub_pos.mpr hts').ne'
-  filter_upwards [hsec.eventually (eventually_gt_nhds hsr),
-    hg.eventually (eventually_lt_nhds hts')] with i hi hi'
-  exact hi.trans_le ((f i).call_secant hi').2
-
 lemma call_error (a : SLaw) (s t) :
     |a.call s - a.mass * max (t - s) 0| ≤ a.dev t := by
   rw [call, mass, ← smul_eq_mul, ← integral_const,
