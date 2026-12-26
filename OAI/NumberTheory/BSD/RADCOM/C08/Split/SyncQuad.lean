@@ -108,7 +108,7 @@ theorem halfError_le (hi : g i) : ‖b i‖ ≤ d := by
   linarith only [via (h.gram_close hi hi) (h.diag hi)]
 
 theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 5 * d := by
-  simp only [step, if_pos (And.intro hi hj)]
+  simp only [step, ite_eq_left (And.intro hi hj)]
   rw [sub_right_comm]
   have corr := (norm_add_le ..).trans (add_le_add
     (norm_mul_le_of_le (h.halfError_le hi) (h.norm hi hj))
@@ -118,7 +118,7 @@ theorem movement (hi : g i) (hj : g j) : ‖z i j - x i j‖ ≤ 5 * d := by
 /-- The diagonal error after one step is a sum of products of two errors. -/
 theorem step_diag (hi : g i) : ‖z i i - 1‖ ≤ 2 * d ^ 2 := by
   have e : z i i - 1 = b i * (1 - x i i) + (1 - x i i) * b i := by
-    simp only [step, if_pos (And.intro hi hi)]
+    simp only [step, ite_eq_left (And.intro hi hi)]
     rw [sub_right_comm, ← halfError_add]
     noncomm_ring
   have diag : ‖1 - x i i‖ ≤ d := (norm_sub_rev ..).trans_le (h.diag hi)
@@ -157,8 +157,8 @@ theorem step_defect (hi : g i) (hj : g j) (hk : g k) :
     · noncomm_ring
     apply congrArg (· - (z i j - x i j) * (z j k - x j k))
     rw [mid]
-    simp only [step, if_pos (And.intro hi hk), if_pos (And.intro hi hj),
-      if_pos (And.intro hj hk), D]
+    simp only [step, ite_eq_left (And.intro hi hk), ite_eq_left (And.intro hi hj),
+      ite_eq_left (And.intro hj hk), D]
     noncomm_ring
   rw [e]
   have ends := (norm_add_le ..).trans (add_le_add

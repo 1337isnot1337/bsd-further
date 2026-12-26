@@ -141,11 +141,11 @@ theorem good_iff (i : ℕ) : good r t i ↔ 0 < freq r t ∧ score i t ≤ r.val
 eligible rows only when their density is already zero. -/
 theorem density_good : density (good r t) = freq r t := by
   by_cases hf : 0 < freq r t
-  · exact congrArg density (show good r t = (eligible r · t) from funext fun _ => if_pos hf)
+  · exact congrArg density (show good r t = (eligible r · t) from funext fun _ => ite_eq_left hf)
   have hn : 0 ≤ freq r t :=
     (hasAvg_const 0).le (hasAvg (fun i => norm_bit (eligible r i t))) fun _ => (bit_mem _).1
   rw [le_antisymm (not_lt.mp hf) hn]
-  simp only [density, good, if_neg hf]
+  simp only [density, good, ite_eq_right hf]
   exact avg_const 0
 
 theorem initial_near : Near (good r t) (initial t) (2 * r.val) := by
