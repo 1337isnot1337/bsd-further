@@ -2,11 +2,11 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Good
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Sums
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.IntegralArr
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.StackMaps
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathMaps
 
 /-! Tightness of gauged evaluations. -/
 
@@ -37,7 +37,6 @@ theorem tight_gaugedArr_integral
   exact iso.comp_mono hc iso.iso.mono (hi.tight_arr hc ha hb he (P.base_lines t) h hm)
 
 theorem tight_secArr_integral
-    [PathFacts]
     {L d} (h : IsTwist L d) (hd : 0 < d)
     (a w)
     {R : Finset Γ} (hr : d < R.card)
@@ -46,8 +45,8 @@ theorem tight_secArr_integral
     : c.Tight A B (P.secArr a w L d R) := by
   classical
   exact P.tight_gaugedArr_integral hc hi (P.frame_spec _)
-    (Bundle.mem_lines_right.mpr (fun x => PathFacts.pathRow_mem h hd a w _))
-    (.inl (PathFacts.pathRows_left h hd a w hr)) ha hb (fun _ => gauge _)
+    (Bundle.mem_lines_right.mpr (fun x => h.row_mem a w hd _))
+    (.inl (h.rows_left hd a w hr)) ha hb (fun _ => gauge _)
 
 end Integral
 end OAI.NumberTheory.BSD.RADCOM.C11.GaugeOp

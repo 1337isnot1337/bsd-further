@@ -124,7 +124,7 @@ lemma code_canon (hz : Avoids z) (hb : Generated (canon z d) d) :
     exact ⟨_, mul_scalar_mem hf a,
       fun _ => by rw [map_mul,scalar_at,ef,rm_apply,map_mul]⟩
 
-lemma canon_normal [CodeFacts] (hz : Avoids z)
+lemma canon_normal (hz : Avoids z)
     (hb : ∀ d, 1 ≤ d → Generated (canon z d) d) :
     Normal ecBase (canonCode z) where
   code hd := code_canon hz (hb _ hd)
@@ -210,7 +210,7 @@ lemma y (h : Tracks z d u a) (hz : Avoids z) :
 
 end Tracks
 
-lemma canon_root [CodeFacts] (hz : Avoids z)
+lemma canon_root (hz : Avoids z)
     (hb : ∀ d, 1 ≤ d → Generated (canon z d) d) :
     ∃ r : Root ecBase (canonCode z), r.X = xcoord z ∧ r.Y = -ycoord z := by
   obtain ⟨r⟩ := (canon_normal hz hb).root

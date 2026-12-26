@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Model
@@ -56,7 +57,7 @@ theorem axis_notMem (i) : axis i ∉ previous i := by simp [previous]
 
 abbrev vertical (i : ℕ) : SectCode V Γ := g.sec A p.y (p.column (axis i))
 
-variable [Fintype Λ] [C.Reg] [CodeFacts]
+variable [Fintype Λ] [C.Reg]
 
 def cutMap (i : ℕ) : (p.code g A).obj.Hom (p.vertical g A i).obj :=
   (p.restrict_column g A (axis i)).choose

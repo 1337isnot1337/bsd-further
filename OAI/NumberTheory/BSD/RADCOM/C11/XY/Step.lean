@@ -87,7 +87,7 @@ lemma bridge :
   obtain ⟨_,h,_⟩ := exists_link a w
   exact ⟨_, liftLink_frame P a w h (P.lframe_spec _)⟩
 
-lemma gen_walk [PathFacts] {d : ℕ} (hd : 1 ≤ d) :
+lemma gen_walk {d : ℕ} (hd : 1 ≤ d) :
     Generated (canon (walk P w) d) d := by
   obtain ⟨_,h⟩ := bridge P 0 w
   simpa only [Int.toNat_natCast] using

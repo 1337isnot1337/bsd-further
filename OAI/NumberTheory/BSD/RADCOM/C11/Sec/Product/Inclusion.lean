@@ -66,7 +66,7 @@ variable [C.Linear KB]
 local notation "x₁" => (x ∘ e ∘ Sum.inl)
 local notation "x₂" => (x ∘ e ∘ Sum.inr)
 
-variable [Fintype Λ₁] [Fintype Λ₂] [Fintype Λ] [C.Reg] [C.Complete] [CodeFacts]
+variable [Fintype Λ₁] [Fintype Λ₂] [Fintype Λ] [C.Reg] [C.Complete]
 
 include hg hA
 

@@ -114,7 +114,7 @@ lemma rate_zero_le : r 0 Y ≤ len (S 0).obj.full := by
 lemma delta_bdd : ∃ B : ℝ, ∀ ⦃Y⦄, (δ).Reg Y → (δ).deg Y ≤ B :=
   ⟨_,fun _ hy ↦ ((deg_lower hy).rate 0).trans rate_zero_le⟩
 
-variable (g A x) [Fintype Λ] [C.Reg] [CodeFacts]
+variable (g A x) [Fintype Λ] [C.Reg]
 variable {H G : Twist}
 
 lemma pay_step {D} (h : H.Step G D) {J K : Set Γ} (dis : Disjoint (D : Set Γ) J)
@@ -226,7 +226,7 @@ lemma Atlas.Rich.nsmul {A : Atlas I Λ} {x d} (h : A.Rich x d) (n : ℕ) [NeZero
 
 namespace Grid
 
-variable [Fintype Λ] [C.Reg] [C.Complete] [CodeFacts]
+variable [Fintype Λ] [C.Reg] [C.Complete]
 
 lemma sec_rk {H : Twist} (hp : A.Rich x H.deg) :
     (g.sec A x H).obj.rk = (H.deg : ℝ) * V.rk +

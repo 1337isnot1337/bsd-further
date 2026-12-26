@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
@@ -44,7 +45,7 @@ lemma lane_pair (i : Λ₁) (j : Λ₂) :
   unfold Selector.cut
   rw [← hg.iso.epi.im_comp (by simp [hg.on.tgt]), eq, Arr.im_comp, Arr.im_mul]
 
-variable [Fintype Λ₁] [Fintype Λ₂] [Fintype Λ] [C.Reg] [C.Complete] [CodeFacts] [C.ProductLength]
+variable [Fintype Λ₁] [Fintype Λ₂] [Fintype Λ] [C.Reg] [C.Complete] [C.ProductLength]
 
 include hA in
 lemma total :

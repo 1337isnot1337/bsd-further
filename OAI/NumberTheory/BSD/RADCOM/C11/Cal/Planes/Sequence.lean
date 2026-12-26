@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.Pair
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Frame.Supply
 public import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.Output
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Planes.HandEnergy
 import OAI.NumberTheory.BSD.RADCOM.C05.FrameBridge.LaneAPI
@@ -35,7 +34,6 @@ lemma polar_lane (A : FrameBridge.Data) (L : Axis →ₗ[ℝ] Param A.r) (x y : 
 namespace Hand
 
 variable
-  [C11EC.CodeFacts]
   {C : Sheet} [C.Tensor] [C.Linear KB] [C.Length] [C.Complete] [C.Rectangle] [C.Ab]
   {G : Guard C} {β : Beta}
 
@@ -87,7 +85,7 @@ lemma sequence {f : Filter ℕ} {α M} {H : ℕ → Hand C β}
 
 end Hand
 
-public lemma pairs [C11EC.CodeFacts]
+public lemma pairs
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB]
     {β} {u : Ultrafilter ℕ} {A : ℕ → StageA C} {G : Guard C}

@@ -9,7 +9,6 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnLemmas
 import OAI.NumberTheory.BSD.RADCOM.C11.Score.ColumnShiftProof
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Moment.Evaluator.Provider
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Integrality
 
@@ -145,7 +144,7 @@ lemma Y_sel (t E) :
   rwₒ [Arr.id_comp, Arr.comp_id] at hh
   exact hh
 
-theorem exists_mosaic [PathFacts]
+theorem exists_mosaic
     {cen : Plane β W} (hc : cen.words.Law) (hw : w.Law)
     (hl : CoupledPlane S cen w L) (hq : Q.Valid w.words)
     (hs : ∀ t : I → S, (wordBin t).IsSymm) :

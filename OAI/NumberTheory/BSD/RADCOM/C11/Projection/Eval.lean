@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Service
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Read
 import OAI.NumberTheory.BSD.RADCOM.MatrixUnits.Op
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C11.Projection
@@ -111,7 +111,7 @@ public def evalCode : SectCode W Γ where
 
 variable {H d}
 
-public lemma sec_eq [PathFacts] (h : IsTwist H d) (hd : 0 < d) (S : Finset Γ) :
+public lemma sec_eq (h : IsTwist H d) (hd : 0 < d) (S : Finset Γ) :
     (piGaugeOp y act gauge).sec a w H d S =
       ((evalCode y act gauge a w H d).evs (fun i : S => i.val)).im := by
   classical
@@ -122,7 +122,7 @@ public lemma sec_eq [PathFacts] (h : IsTwist H d) (hd : 0 < d) (S : Finset Γ) :
   let m := fun r : S => pathRow a w H d r.val
   let Q := Matrix.of (fun r : S => row y act gauge a w H d r.val)
   have he : P.Frame (pathVB a w H d) e := piFrame_spec x _
-  have hm (r : S) := PathFacts.pathRow_mem h hd a w r.val
+  have hm (r : S) := h.row_mem a w hd r.val
   have hm' : Mat.rows m ∈ (pathVB a w H d).hom (Bundle.lines fun r => torLine (t r)) :=
     Bundle.mem_lines_right.mpr hm
   have hQ : P.gaugedMat t e m = Q :=

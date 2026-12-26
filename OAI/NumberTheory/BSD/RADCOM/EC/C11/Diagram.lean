@@ -132,7 +132,7 @@ lemma cardN :
   have := n.val_neg
   omega
 
-def input [PathFacts] :
+def input :
     ((s.positive P E).Src t.T).fam.Iso (P.div.sections t.line) :=
   (t.testsP p).isoS
 
@@ -162,8 +162,6 @@ variable (e : H.fam.Iso (t.line.cohomFam 1)) (d : N.fam.Iso (Q.div.targets t.lin
 include n in
 lemma restrict_mono : Mat.SplitMono (rep e d (Q.div.restrict t.line)) :=
   rep_mono _ _ _ fun q => Q.div.restrict_inj _ _ (t.negative_vanish n q)
-
-variable [PathFacts]
 
 lemma boundary_epi : Mat.SplitEpi (rep (t.input p) e (P.div.boundary t.line)) :=
   rep_epi _ _ _ fun q => P.div.boundary_surj _ _
@@ -237,18 +235,22 @@ theorem realize {p' q' : Bool → BVec} (C : Config p' q')
 end Label
 end Scene
 
-open Scene in
-theorem provide_incidenceFacts
-    [PathFacts] [CodeFacts] : IncidenceFacts where
-  exists_incidence {I} _ _ A p q hp hq D hD S hS h0 good := by
-    let s : Stage I := ⟨A,D,hD⟩
-    let t (T : S) : Label s := ⟨T, (good _ T.property).1⟩
-    have : Finite S := hS
-    have : Nonempty S := ⟨⟨0,h0⟩⟩
-    obtain ⟨C,hC⟩ := exists_config (fun T => (t T).B) hp hq
-      (fun T => (t T).B_symm) (fun i T => (good _ T.property).2.2.1 i)
-      (fun j T => (good _ T.property).2.2.2 j)
-    exact ⟨s.incidence C, fun T hT =>
-      (t ⟨T,hT⟩).realize C (hC _) (good _ hT).2.1⟩
+open Scene Matrix in
+theorem exists_incidence {I : Type} [Fintype I] [DecidableEq Γ] (A : Matrix I (Fin 2) ℤ)
+    (p q : Bool → BVec) (hp : ∀ i, IsCoprime (p i 0) (p i 1)) (hq : ∀ j, IsCoprime (q j 0) (q j 1))
+    (D : BMat) (hD : D.IsSymm) (S : Set (Matrix I I ℤ)) (hS : S.Finite) (h0 : 0 ∈ S)
+    (good : ∀ T ∈ S, T.IsSymm ∧
+      let B := D + Aᵀ * T * A
+      B.det < 0 ∧ (∀ i, 0 < qval B (p i)) ∧ (∀ j, qval B (q j) < 0)) :
+    ∃ c : Incidence A p q, ∀ T ∈ S, Nonempty (Realization c (D + Aᵀ * T * A) T) := by
+  let s : Stage I := ⟨A,D,hD⟩
+  let t (T : S) : Label s := ⟨T, (good _ T.property).1⟩
+  have : Finite S := hS
+  have : Nonempty S := ⟨⟨0,h0⟩⟩
+  obtain ⟨C,hC⟩ := exists_config (fun T => (t T).B) hp hq
+    (fun T => (t T).B_symm) (fun i T => (good _ T.property).2.2.1 i)
+    (fun j T => (good _ T.property).2.2.2 j)
+  exact ⟨s.incidence C, fun T hT =>
+    (t ⟨T,hT⟩).realize C (hC _) (good _ hT).2.1⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C11EC

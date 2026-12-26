@@ -130,6 +130,11 @@ lemma hasRel (hd : 0 < d) :
     HasRel (family (path a w) L) d.toNat :=
   Line.Relative.hasRel proj_M (h.relative_pos a w hd)
 
+lemma row_mem (hd : 0 < d) (x : Γ) :
+    pathRow a w L d x ∈ (pathVB a w L d).hom (torLine (pathT a w x)).bundle := by
+  rw [← family_path_at _ _ h]
+  exact testEval_at (h.hasRel a w hd) _
+
 end IsTwist
 
 namespace IsMat
@@ -148,6 +153,11 @@ lemma relative_pos (hp : BinPos B) :
 lemma hasRel (hp : BinPos B) :
     HasRel (family (𝟙 _) L) B.det.toNat :=
   Line.Relative.hasRel proj_surf (h.relative_pos hp)
+
+lemma row_mem (hp : BinPos B) (x : Tor2) :
+    surfRow L B x ∈ (surfVB L B).hom (torLine x).bundle := by
+  rw [← family_surf_at h]
+  exact testEval_at (h.hasRel hp) _
 
 end IsMat
 end OAI.NumberTheory.BSD.RADCOM.C11EC

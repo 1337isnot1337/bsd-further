@@ -1004,9 +1004,11 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
 # the exact window models, tensor pressure, restriction transport, slot theory,
 # the kernel laws, the profile slot laws and the evaluations have no inputs.
+# The C11 code, path and incidence facts have none either.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
+echo "Applying the C11 code, path and incidence facts directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 awk '
 BEGIN {
@@ -1053,6 +1055,10 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "PhaseRF.PrSlotTheory ")==1 ||
   index($1, "public theorem " j "EvalTheory ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
+index($1, "public theorem " j "C11EC.CodeFacts ")==1 ||
+  index($1, "public theorem " j "C11EC.PathFacts ")==1 ||
+  index($1, "public theorem " j "C11EC.IncidenceFacts ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(C11EC[.]CodeFacts|C11EC[.]PathFacts|C11EC[.]IncidenceFacts)[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 index($1, "public theorem " j)==1 {
@@ -1079,7 +1085,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=44 || users!=45 || models!=120) exit 1 }
+END { if (removed!=47 || users!=45 || models!=123) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Program
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Ready
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Primary
@@ -44,7 +43,7 @@ lemma claim {l t} (h : holds P v l t) : P.Claim β G l t := by
   exact ⟨_,p,desk hP.desk hG J, hp.valid, hp.ready, rfl, hp.e,
     fun x => (vh_le _ hP.desk hp.valid hv x).trans (hp.h x), hp.d⟩
 
-variable [C.Ab] [C11EC.CodeFacts]
+variable [C.Ab]
 
 lemma start : ∃ l, holds P v l 0 ∧ l.Valid ∧ ∀ i x a, l.g i x a = 0 := by
   let J : Deck := { I := Unit, start := () }
@@ -86,7 +85,7 @@ lemma start : ∃ l, holds P v l 0 ∧ l.Valid ∧ ∀ i x a, l.g i x a = 0 := b
     exact (p.g_smul i 0 x a).trans (by simp)
 
 open Energy Deg in
-omit hG hP hv [C11EC.CodeFacts] in
+omit hG hP hv in
 lemma bound {t : Time} {f : Spot → ℝ} {l : Lot} (hl : l.Valid)
     {b : l.ι → Spot} {q : ℝ} {x : EReal} {y : l.ι → EReal}
     (hx : x ≤ bill t f) (hy : ∀ i, y i ≤ ((q^4 * f (b i) : ℝ) : EReal)) :
@@ -130,7 +129,7 @@ lemma step (s : Step P J) {t} (h : OK P v s.p t) :
 end ProdStep
 open ProdStep
 
-public theorem Program.Valid.exists_open [C11EC.CodeFacts]
+public theorem Program.Valid.exists_open
     {C : Sheet} [C.Ab] [C.Tensor] [C.Biexact] [C.Rectangle] [C.PureRects] [C.Length]
     [C.ProductLength] [C.Complete] [C.Linear KB]
     {P : Program C} {G : Guard C} {β}

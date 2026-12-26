@@ -1,11 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Sec
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.SelDefs
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Gauged
 import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Read
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.ColsTensor
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathMaps
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathBlocks
 
 /-!
 # Compatibility of curve section tests
@@ -55,16 +57,16 @@ theorem combine (h₁ : P₁.Frame U₁ E₁) {S : Type} [Finite S]
   exact W₁.cols_opMat W _ h.on _ (fun x => h.entry h₁ (hr₁ x))
 
 include h in
-public theorem reindex_sec [PathFacts] {L d} (hL : IsTwist L d) (hd : 0 < d)
+public theorem reindex_sec {L d} (hL : IsTwist L d) (hd : 0 < d)
     (a w) (S : Finset Γ) :
     (f.cols S).map (P₁.sec (a ∘ e) (w ∘ e) L d S) = P.sec a w L d S := by
   classical
   apply (h.combine (P₁.frame_spec _) (fun x : S => pathT a w x)
-    (fun x => PathFacts.pathRow_mem hL hd (a ∘ e) (w ∘ e) x)).trans
-  obtain ⟨g,hg,ep,hr⟩ := PathFacts.pathRow_reindex hL hd e a w
+    (fun x => hL.row_mem (a ∘ e) (w ∘ e) hd x)).trans
+  obtain ⟨g,hg,ep,hr⟩ := hL.row_reindex hd a w e
   simp_rw [← hr]
   exact P.im_gaugedArr_mul (h.frame (P₁.frame_spec _)) (P.frame_spec _) hg
-    (Bundle.mem_lines_right.mpr (fun x => PathFacts.pathRow_mem hL hd a w x)) (.of_unit ep)
+    (Bundle.mem_lines_right.mpr (fun x => hL.row_mem a w hd x)) (.of_unit ep)
 
 end Reindex
 
@@ -167,7 +169,7 @@ theorem combine (h₁ : P₁.Frame U₁ E₁) (h₂ : P₂.Frame U₂ E₂) {S :
   · exact (h.on.cols (J₁ × J₂)).tgt
 
 include h in
-public theorem combine_sec [PathFacts] {L₁ L₂ d₁ d₂}
+public theorem combine_sec {L₁ L₂ d₁ d₂}
     (h₁ : IsTwist L₁ d₁) (h₂ : IsTwist L₂ d₂) (hd : 2 ≤ d₁) (lt : d₁ < d₂)
     (a w) (S : Finset Γ) :
     (W.sel (fun x : S => (x,x))).map ((f.cols (S × S)).map (W₁.rowsTensor W₂ S S
@@ -176,14 +178,14 @@ public theorem combine_sec [PathFacts] {L₁ L₂ d₁ d₂}
       P.sec a w (L₁ + L₂) (d₁ + d₂) S := by
   classical
   apply (h.combine (P₁.frame_spec _) (P₂.frame_spec _) (fun x : S => pathT a w x)
-    (fun x => PathFacts.pathRow_mem h₁ (by omega) (a ∘ l₁) (w ∘ l₁) x)
-    (fun x => PathFacts.pathRow_mem h₂ (by omega) (a ∘ l₂) (w ∘ l₂) x)).trans
-  obtain ⟨g,hg,ep,hr⟩ := PathFacts.pathRow_blocks h₁ h₂ hd lt e a w
+    (fun x => h₁.row_mem (a ∘ l₁) (w ∘ l₁) (by omega) x)
+    (fun x => h₂.row_mem (a ∘ l₂) (w ∘ l₂) (by omega) x)).trans
+  obtain ⟨g,hg,ep,hr⟩ := h₁.row_blocks h₂ hd lt e a w
   refine Eq.trans ?_ (P.im_gaugedArr_mul
     (tensor_frame _ (h.left.frame (P₁.frame_spec _)) (h.right.frame (P₂.frame_spec _)))
     (P.frame_spec _) hg
     (Bundle.mem_lines_right.mpr (fun x : S =>
-      PathFacts.pathRow_mem (h₁.add h₂) (by omega) a w x)) ep)
+      (h₁.add h₂).row_mem a w (by omega) x)) ep)
   simp_rw [hr]
   rfl
 
