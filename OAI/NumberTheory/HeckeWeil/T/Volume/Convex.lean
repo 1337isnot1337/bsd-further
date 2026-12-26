@@ -14,24 +14,15 @@ open OAI.NumberTheory.Transcendence Tensor
 open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
 open Filter
 
-variable {K R X : Type} [Field K] [Finite R] [Finite X]
+variable {K R : Type} [Field K] [Finite R]
 
 open Gen
 
-variable {C : Tariff K} {g h : Gen K R}
+variable {C : Tariff K} {g : Gen K R}
 
 namespace Law
 
 variable (L : Law Site C) (r : ℝ)
-
-lemma v_cvx {j : Gen K R} (hg : g.Full) (hh : h.Full) (hj : j.Full)
-    {a b : ℝ} (hab : a + b = 1)
-    (hyp : ∀ (P : Price Site C) J, P.hubReal r j J ≤ a * P.hubReal r g J + b * P.hubReal r h J) :
-    L.vol r j ≤ a * L.vol r g + b * L.vol r h := by
-  refine le_of_tendsto_of_tendsto' (L.net_lim r hj)
-    (((L.net_lim r hg).const_mul a).add ((L.net_lim r hh).const_mul b)) fun J => ?_
-  obtain rfl : a = 1 - b := by linarith
-  unfold net hubReal; linarith [hyp L.price J]
 
 lemma vol_convex (hg : g.Full)
     {s t u} (hs : g.view.Score s) (ht : g.view.Score t) (hu : g.view.Score u)
@@ -39,42 +30,17 @@ lemma vol_convex (hg : g.Full)
     (he : u = a • s + b • t) :
     L.vol r (g.rescore u hu) ≤ a * L.vol r (g.rescore s hs) + b * L.vol r (g.rescore t ht) := by
   subst u
-  apply L.v_cvx r _ _ _ hab
-  · intro P J
-    exact P.real_convex (Ctx.sep_place g r (hub J))
+  refine le_of_tendsto_of_tendsto' (L.net_lim r (g := g.rescore _ hu) hg)
+    (((L.net_lim r (g := g.rescore _ hs) hg).const_mul a).add
+      ((L.net_lim r (g := g.rescore _ ht) hg).const_mul b)) fun J => ?_
+  have bound : L.price.hubReal r (g.rescore _ hu) J ≤
+      a * L.price.hubReal r (g.rescore _ hs) J + b * L.price.hubReal r (g.rescore _ ht) J :=
+    L.price.real_convex (Ctx.sep_place g r (hub J))
       (Ctx.sc_place (g.rescore _ hs) ..) (Ctx.sc_place (g.rescore _ ht) ..) g.tensor ha hb hab
-  all_goals exact hg
-
-lemma v_joint (hc : ¬ C.arch)
-    {S : Type} {V : View S X} (hV : V.Separates)
-    {s t u} (hs : V.Score s) (ht : V.Score t) (hu : V.Score u)
-    {T : Matrix R X K} (hT : LinearIndependent K T)
-    (f g : S → Plane) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
-    (he : u = a • s + b • t) :
-    L.vol r (Gen.placed hV T (a • f + b • g) u (hu.map _)) ≤
-      a * L.vol r (Gen.placed hV T f s (hs.map _)) +
-      b * L.vol r (Gen.placed hV T g t (ht.map _)) := by
-  subst u
-  apply L.v_cvx r _ _ _ hab
-  · intro P J
-    let W := (View.atom (none : Option S) R).prod (V.map some)
-    let k (q : S → Plane) (x : Option S) := x.elim (hub J) (cloud r ∘ q)
-    have hk : a • k f + b • k g = k (a • f + b • g) := by
-      funext x
-      cases x
-      · simp [k, ← add_smul, hab]
-      · apply WithLp.ofLp_injective
-        simp [k, cloud, smul_add, smul_comm r]
-    have sc {z} (hz : V.Score z) : W.Score (z ∘ Prod.snd) :=
-      (hz.map _).comap _ (fun _ _ _ e => e.2)
-    have hw : W.Separates := (View.separates_atom ..).prod (sep_map hV _)
-    have q := P.real_joint hc hw (sc hs) (sc ht) (k f) (k g)
-      (fun i => T i.1 i.2) ha hb hab
-    rw [hk] at q
-    simp only [Price.hubReal, Price.hubPrice, place, placed, View.map_map]
-    simp only [W, View.map_prod, View.map_atom, View.map_map] at q
-    exact q
-  all_goals exact hT
+  -- Both scores pay the same rent at this hub.
+  obtain rfl : a = 1 - b := by linarith
+  unfold net hubReal
+  linarith only [bound]
 
 lemma v_offset_le [Nonempty R] (hg : g.Full) (e : Plane) (J : ℝ) :
     L.net r g (2 * J) ≤
