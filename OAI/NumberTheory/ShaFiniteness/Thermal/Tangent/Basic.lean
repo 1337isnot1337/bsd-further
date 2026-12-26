@@ -56,6 +56,17 @@ lemma ultr_eq {l : Filter B} [l.NeBot]
 
 end Limits
 
+omit [FlagTheory.{u}] in
+/-- A pointwise limit of budgets is a budget: nonnegativity and the
+splitting inequality pass to the limit on each segment. -/
+lemma Budget.of_tendsto {M : Type*} [Lattice M] {B : Type*} {l : Filter B} [NeBot l]
+    {cost : B → Seg M → ℝ} {c : Seg M → ℝ}
+    (h : ∀ I, Tendsto (fun b => cost b I) l (𝓝 (c I)))
+    (hb : ∀ b, Budget (cost b)) : Budget c where
+  nn I := ge_of_tendsto' (h I) fun b => (hb b).nn I
+  split I _ hx :=
+    le_of_tendsto_of_tendsto' ((h _).add (h _)) (h I) fun b => (hb b).split I hx
+
 namespace Bin
 variable (b : Bin D)
 
