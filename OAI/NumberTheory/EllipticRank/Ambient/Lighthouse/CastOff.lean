@@ -30,7 +30,7 @@ abbrev flotilla : Buoyant z.base where
 
 variable [Spectrum.WAPI]
 
-lemma fair [z.Starry] (g : Provisions z.p)
+lemma fair (g : Provisions z.p)
     {t : Printing z.sheets} (col : z.Colored t) :
     Fair (z.boat t z.flotilla) where
   toSectionPage := col.toSectionPage
@@ -39,7 +39,7 @@ lemma fair [z.Starry] (g : Provisions z.p)
   sharp_eq := rfl
   space := rfl
   unit_pos := z.unit_pos
-  dim_strip hx := Eq.trans (congrArg Zone.dim (z.axis_strip hx)) (z.dims (z.strip_fits hx))
+  dim_strip hx := Eq.trans (congrArg Zone.dim (z.axis_strip hx)) (z.axis_dim (z.strip_fits hx))
   under hx _ := by
     exact Eq.trans_le (congrArg (z.base.red₂ _) (z.axis_strip hx))
       (z.aboard_fleet _ (z.strip_fits hx))
@@ -62,7 +62,7 @@ lemma fair [z.Starry] (g : Provisions z.p)
   monochrome hp hs hx := z.monochrome col hp g hs hx
   duplex hp hs hx hy ha m _ _ n pay := z.duplex col hp hs hx hy ha m n pay
 
-theorem launch : z.Launch := fun g _ _ col => ⟨_, z.fair g col⟩
+theorem launch : z.Launch := fun g _ col => ⟨_, z.fair g col⟩
 
 end Run
 

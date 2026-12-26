@@ -25,7 +25,6 @@ lemma stitch_colored {p : Printing z.sheets} (s : z.Colored p) (h : Printing z.s
 
 /-- All parts for one run. -/
 structure Engagement where
-  starry : z.Starry
   scope : ScopeLaw (t := z.sheets) z.motor
   canopy : Canopy scope.action StageSize.rolls
   printing : Printing z.sheets
@@ -39,11 +38,11 @@ Stitch color data through the final pages. -/
 lemma engage [Spectrum.WAPI] (hall : Hall) (supplies : Provisions z.p)
     (refund : z.NilSale) : Nonempty z.Engagement := by
   have spans := hall.span z
-  obtain ⟨a,can⟩ := spans.2.1
+  obtain ⟨a,can⟩ := spans.1
   obtain ⟨p,color⟩ := hall.guard z spans refund
-  obtain ⟨k,fair⟩ := hall.launch z supplies spans.1 p color
+  obtain ⟨k,fair⟩ := hall.launch z supplies p color
   obtain ⟨h,pages,cost,air⟩ := hall.regatta (z.boat p k) fair
-  exact ⟨⟨spans.1, a, can, (z.plates p).stitch h, z.stitch_colored color h, pages, cost, air⟩⟩
+  exact ⟨⟨a, can, (z.plates p).stitch h, z.stitch_colored color h, pages, cost, air⟩⟩
 
 end Run
 end OAI.NumberTheory.EllipticRank.Casting

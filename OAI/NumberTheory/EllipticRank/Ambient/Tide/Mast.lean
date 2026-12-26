@@ -57,11 +57,9 @@ lemma focus_masts : z.Focus z.masts z.braces (z.rangeLog z.master) := by
 lemma aboard : z.Cued z.mast z.bull := z.cued_sail z.size_master
 lemma together : z.Cued z.masts z.bulls := z.aboard.combine z.aboard
 
-variable [z.Starry]
-
 lemma weight_sail {x} (hx : z.Size x) :
     (z.rc (z.sail x)).dim = z.base.unit * z.G.res x :=
-  (z.tapped_axis hx).dim.symm.trans (z.dims hx)
+  (z.tapped_axis hx).dim.symm.trans (z.axis_dim hx)
 
 lemma laden : z.Laden z.mast z.halyard := by
   refine ⟨z.aboard,z.focus_sail z.size_master,z.cfg.modL,?_⟩

@@ -43,11 +43,10 @@ lemma row_col (i : Quota) :
       z.spool (z.stepIn (z.seat i)) :=
   Knobs.Coherent.eval_tuple (by legal) (by legal)
 
-variable [PrismAPI] [z.toPlayhouse.OffBook] [z.Starry]
+variable [PrismAPI] [z.toPlayhouse.OffBook]
 variable (sale : z.NilSale) {c : Quote} {f : z.cfg.Cart}
 include sale
 
-omit [z.Starry] in
 lemma cart_print (hc : z.cfg.Client c) (hf : z.cfg.Filled c f) :
     (z.cart c f).Print (z.cartKey c f) :=
   (z.cart_keeps sale z.v hc hf).stamp
@@ -66,7 +65,7 @@ lemma tapped_cart (hc : z.cfg.Client c) (hf : z.cfg.Filled c f) :
 
 lemma cartzone_le (hc : z.cfg.Client c) (hf : z.cfg.Filled c f) :
     z.cartzone c f ≤ (Zone.pi fun _ : Quota => z.axis c.x).prod (z.axis c.y) := by
-  have u := z.sheath (z.cart_fit hc hf) (z.cart_print sale hc hf)
+  have u := z.image_spool_le_axis (z.cart_fit hc hf) (z.cart_print sale hc hf)
   refine Zone.image_le_iff.mpr fun _ h => ?_
   rw [wheel,HX.act_pair,Zone.mem_prod,Pin.fst_pair,Pin.snd_pair,Zone.mem_pi]
   constructor
@@ -93,7 +92,6 @@ lemma cartzone_dim (hc : z.cfg.Client c) (hf : z.cfg.Filled c f) :
     ←Scale.res_sub ((n.mul a).add b) m]
   exact z.le_dim_cable q (((n.mul a).add b).sub m)
 
-omit [z.Starry] in
 lemma cartzone_price (hc : z.cfg.Client c) (hf : z.cfg.Filled c f) :
     z.base.height (z.cartzone c f) ≤ z.G.res (z.cfg.cashBound c) * z.base.unit := by
   have m : z.G.Mod (z.cfg.cashBound c) := by

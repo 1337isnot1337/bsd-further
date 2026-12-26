@@ -51,7 +51,7 @@ private lemma sound_through (hp : z.cfg.Has p) {o} {i : z.H.Pin o R}
 
 end
 
-variable [z.toPlayhouse.OffBook] [z.Starry] [Spectrum.WAPI]
+variable [z.toPlayhouse.OffBook] [Spectrum.WAPI]
     (g : Provisions z.p) (hp : z.cfg.Has p) {o : Obs z.G} {i j : z.Bit o}
 include g hp
 

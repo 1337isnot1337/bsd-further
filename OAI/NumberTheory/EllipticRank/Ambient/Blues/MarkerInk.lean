@@ -67,7 +67,7 @@ lemma marked_ext [Spectrum.WAPI] (hs : z.Lamp s) {p q : (z.X s).El ⊤}
     (h : ∀ᶠ b : z.Bench in atTop, b.mark s p = b.mark s q) : p = q :=
   z.note_injective (z.detect_eq hs.1 (z.note_axis p hs.mu) (z.note_axis q hs.mu) h)
 
-lemma sheet_dim [z.Starry] (h : z.cfg.Strip x) :
+lemma sheet_dim (h : z.cfg.Strip x) :
     (z.V x).dim = z.base.unit * z.G.res x := by
   change (z.sheets.v x).obj.dim = _
-  rw [Zone.dim_obj,z.axis_strip h,z.dims (z.fits h)]
+  rw [Zone.dim_obj,z.axis_strip h,z.axis_dim (z.fits h)]

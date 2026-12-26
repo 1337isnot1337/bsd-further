@@ -17,7 +17,7 @@ open Filter HX.Obj
 variable [PrismAPI] [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
 
-variable [z.Starry] [Spectrum.WAPI]
+variable [Spectrum.WAPI]
 
 variable {I : NSA.Obj.{0}} [z.G.Small I] {u : I → Slot}
 

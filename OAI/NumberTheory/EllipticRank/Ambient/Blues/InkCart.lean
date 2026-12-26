@@ -17,7 +17,7 @@ open Filter HX.Obj
 variable [PrismAPI] [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
 
-variable [z.Starry] [Spectrum.WAPI]
+variable [Spectrum.WAPI]
 
 local instance : (⊤ : Obs z.G).q.Small Quota := inferInstanceAs (z.G.Small Quota)
 
@@ -27,7 +27,7 @@ abbrev castBox (x : ℝˢ) := Πₕ _ : Quota, z.V x
 def castCart (c : Quote) (f : z.cfg.Cart) : (z.castBox c.x ×ₕ z.V c.y).Sub :=
   (z.castBox c.x ×ₕ z.V c.y).hull (z.cartzone c f)
 
-omit [Spectrum.WAPI] [z.Starry] in
+omit [Spectrum.WAPI] in
 lemma den_box (x y) : (z.castBox x ×ₕ z.V y).den = ⊥ := by
   apply den_prod _ rfl
   exact Zone.pi_bot
