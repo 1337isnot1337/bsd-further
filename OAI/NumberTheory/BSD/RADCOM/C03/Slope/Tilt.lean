@@ -45,16 +45,10 @@ lemma dist_deg_tilt (X : C.Cut) :
   exact (Finset.abs_sum_le_sum_abs ..).trans <| Finset.sum_le_sum fun i _ =>
     (abs_pair_sub_left ..).trans <| mul_le_mul_of_nonneg_left (size_indic_le _) dist_nonneg
 
-private lemma continuous_pair_apply {L X : Type*} [TopologicalSpace L] [MetricSpace X] [Zero X]
-    {f g : L → X} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun u => pair (f u) (g u)) :=
-  continuous_pair.comp (hf.prodMk hg)
-
 lemma continuous_deg_tilt (X : C.Cut) :
     Continuous (fun x : ι → U.Flag => (D.tilt x).deg X) := by
   simp only [deg_tilt]
-  exact continuous_const.add <| continuous_finsetSum _ fun i _ =>
-    continuous_pair_apply (continuous_apply i) continuous_const
+  fun_prop
 
 variable {D x y}
 
@@ -87,8 +81,7 @@ lemma Good.tilt (h : D.Good) (le : ∀ ⦃X⦄, D.Reg X → X ≤ U) (x : ι →
   host := h.host
   closed := by
     have hcont : Continuous U.bound := by unfold Cut.bound; fun_prop
-    exact h.usc.plus <| continuous_finsetSum _ fun i _ =>
-      continuous_pair_apply continuous_const (continuous_indic.comp hcont)
+    exact h.usc.plus <| continuous_finsetSum _ fun i _ => by fun_prop
   bdd := by
     obtain ⟨c,hc⟩ := h.bdd
     refine ⟨c + (∑ i, dist (x i) 0) * √(len U), fun X hx => ?_⟩

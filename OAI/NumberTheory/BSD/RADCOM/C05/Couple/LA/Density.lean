@@ -165,8 +165,7 @@ public theorem pred_sum
     rw [pred_add c hi, ih hi.right, Finset.prod_insert h]
 
 theorem continuous_relDelta (L : Slot k) : Continuous L.width.relDelta := by
-  rw [← funext (HMat.capacity_zero_cost L.width)]
-  exact (HMat.isCost_zero L.nonneg).continuous_capacity
+  unfold HMat.relDelta; fun_prop
 
 /-- Dense tests on active region. -/
 @[expose]

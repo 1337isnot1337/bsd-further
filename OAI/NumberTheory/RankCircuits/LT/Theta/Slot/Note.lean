@@ -33,7 +33,7 @@ lemma ping_def (d : v.F) (y x : t.J v) :
     (hy : Continuous y) (hx : Continuous x) :
     Continuous fun z => t.ping v d (y z) (x z) := by
   unfold ping
-  exact v.continuous_ψ.comp ((t.continuous_cross v hy hx).neg.div_const _)
+  fun_prop
 
 lemma norm_ping (d : v.F) (y x : t.J v) : ‖t.ping v d y x‖ = 1 := v.norm_ψ _
 

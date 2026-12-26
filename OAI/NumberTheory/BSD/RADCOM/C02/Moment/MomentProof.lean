@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Match
 public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
@@ -104,38 +105,22 @@ private lemma Twin.tilt : ∃ t : Tilt W, ∀ ⦃A⦄ (x : W A), len (t.see x) =
     ten := ?_
   }, fun _ => ell _⟩
   · intro A x t
-    induction x using (dense W A).induction_on with
-    | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-    | ih x =>
-      rw [ext, ← seeShift]
-      exact ext A (shift x t)
+    refine (dense W A).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun x => ?_
+    rw [ext, ← seeShift]
+    exact ext A (shift x t)
   · intro A x y
-    induction x using (dense W A).induction_on with
-    | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-    | ih x =>
-      induction y using (dense W A).induction_on with
-      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-      | ih y =>
-        rw [ext, ext, ← seeInf]
-        exact ext _ (x ⊓ y)
+    refine (dense W A).induction_on₂ (isClosed_eq (by fun_prop) (by fun_prop)) (fun x y => ?_) x y
+    rw [ext, ext, ← seeInf]
+    exact ext _ (x ⊓ y)
   · intro A x y
-    induction x using (dense W A).induction_on with
-    | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-    | ih x =>
-      induction y using (dense W A).induction_on with
-      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-      | ih y =>
-        rw [ext, ext, ← seeSup]
-        exact ext _ (x ⊔ y)
+    refine (dense W A).induction_on₂ (isClosed_eq (by fun_prop) (by fun_prop)) (fun x y => ?_) x y
+    rw [ext, ext, ← seeSup]
+    exact ext _ (x ⊔ y)
   · intro A B x y
-    induction x using (dense W A).induction_on with
-    | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-    | ih x =>
-      induction y using (dense W B).induction_on with
-      | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
-      | ih y =>
-        rw [ext, ext, ← seeTen]
-        exact ext _ (cappedTen x y)
+    refine (dense W A).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun x =>
+      (dense W B).induction_on y (isClosed_eq (by fun_prop) (by fun_prop)) fun y => ?_
+    rw [ext, ext, ← seeTen]
+    exact ext _ (cappedTen x y)
 
 end
 

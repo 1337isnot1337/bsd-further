@@ -287,9 +287,8 @@ lemma _root_.Filter.Tendsto.clip {ι : Type*} {l : Filter ι}
 @[fun_prop] lemma _root_.Continuous.clip {ι : Type*} [TopologicalSpace ι]
     {f : ι → X} {g : ι → ℝ} {h : ι → ℝ}
     (hf : Continuous f) (hg : Continuous g) (hh : Continuous h) :
-    Continuous (fun i => clip (f i) (g i) (h i)) :=
-  let hh := continuous_clip.comp (hf.prodMk (hg.prodMk hh))
-  hh
+    Continuous (fun i => clip (f i) (g i) (h i)) := by
+  fun_prop
 
 lemma Tight.tendsto_clip (hx : Tight x) :
     Tendsto (fun t => clip x (-t) t) atTop (𝓝 x) := by

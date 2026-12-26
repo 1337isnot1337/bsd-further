@@ -53,13 +53,10 @@ private theorem max_extend
     : ∀ x y, ∃ p ∈ closure H, g.deg ρ τ E x y ≤ g.mass E * ‖S.pairRead z w p x y‖ ^ 2 := by
   refine of_scaled_integers_prod _ ?_ ?_
   · exact isClosed_exists ((isClosed_closure.preimage continuous_snd).inter
-      (isClosed_le ((g.deg_continuous ..).comp continuous_fst)
-        (continuous_const.mul
-          ((S.continuous_pairRead z w continuous_snd continuous_fst.fst continuous_fst.snd).norm.pow
-            2))))
+      (isClosed_le ((g.deg_continuous ..).comp continuous_fst) (by fun_prop)))
   · intro r _ x y
-    have hc : Continuous (fun p => ‖S.pairRead z w p (fun i => x i) (fun i => y i)‖ ^ 2) :=
-      (S.continuous_pairRead z w continuous_id continuous_const continuous_const).norm.pow 2
+    have hc : Continuous (fun p => ‖S.pairRead z w p (fun i => x i) (fun i => y i)‖ ^ 2) := by
+      fun_prop
     obtain ⟨p, hp, max⟩ := isClosed_closure.isCompact.exists_isMaxOn hne.closure hc.continuousOn
     refine ⟨p, hp, ?_⟩
     rw [deg_smul, S.pairRead_smul, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs,

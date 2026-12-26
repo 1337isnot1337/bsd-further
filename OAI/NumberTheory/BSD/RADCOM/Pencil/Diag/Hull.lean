@@ -90,9 +90,7 @@ lemma forall_finset {ι : Type*} {I : Finset ι} {P : ι → HMat ℕ → Prop}
 lemma lt_diag (i : ℕ) (a : ℝ) : PDOpen s (fun A => a < A.diagonal i) where
   upper _ h _ hl := h.trans_le (diagonal_mono hl i)
   scale {A} _ h := by
-    have hc : Continuous (fun t : ℝ => (t • A).diagonal i) := by
-      simp_rw [diagonal_smul]
-      fun_prop
+    have hc : Continuous (fun t : ℝ => (t • A).diagonal i) := by fun_prop
     refine hc.continuousAt.eventually (lt_mem_nhds ?_)
     simpa
 

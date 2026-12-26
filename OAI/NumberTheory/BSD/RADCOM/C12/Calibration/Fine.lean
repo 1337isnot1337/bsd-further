@@ -61,9 +61,8 @@ lemma read_surjective {z : ℍ} (hz : z ≠ 0) (l : S.Fine) :
 
 def rough (p : S.Fine × S.Fine) : S.PairVal := ((p.1.1, p.2.1), p.1.2⁻¹ * p.2.2)
 
-lemma continuous_rough : Continuous S.rough :=
-  (continuous_fst.fst.prodMk continuous_snd.fst).prodMk
-    (continuous_fst.snd.inv.mul continuous_snd.snd)
+lemma continuous_rough : Continuous S.rough := by
+  unfold rough; fun_prop
 
 lemma measurable_rough : Measurable S.rough := S.continuous_rough.measurable
 
@@ -83,24 +82,22 @@ variable {T : Type*} [TopologicalSpace T]
 lemma continuous_frame : Continuous S.frame :=
   continuous_snd.subtype_val.qmat_mul continuous_fst.subtype_val
 
-lemma continuous_vec {l : T → S.Val} {x : T → I → ℝ}
+@[fun_prop] lemma continuous_vec {l : T → S.Val} {x : T → I → ℝ}
     (hl : Continuous l) (hx : Continuous x) :
     Continuous (fun t => (l t).val.vec (x t)) :=
   hl.subtype_val.qmat_mul (QMat.realCol.continuous_of_finiteDimensional.comp hx)
 
-lemma continuous_read {l : T → S.Fine} {z : T → ℍ} {x : T → I → ℝ}
+@[fun_prop] lemma continuous_read {l : T → S.Fine} {z : T → ℍ} {x : T → I → ℝ}
     (hz : Continuous z) (hl : Continuous l) (hx : Continuous x) :
     Continuous (fun t => S.read (z t) (l t) (x t)) :=
   ((S.continuous_frame.comp hl).qmat_mul
     (QMat.realCol.continuous_of_finiteDimensional.comp hx)).qmat_mul
     (QMat.continuous_scalar.comp hz)
 
-lemma continuous_pairRead {p : T → S.PairVal} (z w : ℍ) {x y : T → I → ℝ}
+@[fun_prop] lemma continuous_pairRead {p : T → S.PairVal} (z w : ℍ) {x y : T → I → ℝ}
     (hp : Continuous p) (hx : Continuous x) (hy : Continuous y) :
-    Continuous (fun t => S.pairRead z w (p t) (x t) (y t)) :=
-  ((S.continuous_vec hp.fst.fst hx).qmat_mul continuous_const).add
-    (hp.snd.subtype_val.qmat_mul
-      ((S.continuous_vec hp.fst.snd hy).qmat_mul continuous_const))
+    Continuous (fun t => S.pairRead z w (p t) (x t) (y t)) := by
+  unfold pairRead; fun_prop
 
 lemma pairRead_smul (z w : ℍ) (p : S.PairVal) (r : ℝ) (x y : I → ℝ) :
     S.pairRead z w p (r • x) (r • y) = r • S.pairRead z w p x y := by
