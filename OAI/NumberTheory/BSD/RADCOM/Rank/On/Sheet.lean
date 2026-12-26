@@ -57,17 +57,13 @@ theorem CompleteOn.rank (h : ℓ.CompleteOn V) : IsRankOn ⊥ V ℓ where
     obtain ⟨x, hx⟩ := hn
     exact ⟨_, isLUB_lowerBounds.mp (h.isLUB_sSup (fun _ hy => (hy hx).trans (hs hx).2))⟩
   complete {f} hf hc := by
-    let g (n) : ℓ.Dom := ⟨f n, h.isLocal.of_le (hf n).2⟩
-    have hg : CauchySeq g := by
-      rw [Metric.cauchySeq_iff]
-      simp only [dist_dom]
-      exact hc
-    obtain ⟨x, hx, hlim⟩ :=
-      h.complete _ hg
-        (le_principal_iff.mpr (mem_map.mpr (Eventually.of_forall (fun n => (hf n).2))))
-    have ht := tendsto_iff_dist_tendsto_zero.mp (show Tendsto g atTop _ from hlim)
-    simp only [dist_dom] at ht
-    exact ⟨x.val, ⟨bot_le, hx⟩, ht⟩
+    -- In the rank lattice of local cuts below V, length is ℓ on the underlying cut.
+    let v : ℓ.Dom := ⟨V, h.isLocal⟩
+    have : Fact (ℓ.CompleteOn v.val) := ⟨h⟩
+    let g (n) : Iic v := ⟨⟨f n, h.isLocal.of_le (hf n).2⟩, (hf n).2⟩
+    obtain ⟨x, _, hlim⟩ := (IsRankOn.whole (Iic v)).complete (f := g)
+      (fun _ => ⟨bot_le, le_top⟩) hc
+    exact ⟨x.val.val, ⟨bot_le, x.property⟩, hlim⟩
 
 end LocLen
 end OAI.NumberTheory.BSD.RADCOM.Sheet
