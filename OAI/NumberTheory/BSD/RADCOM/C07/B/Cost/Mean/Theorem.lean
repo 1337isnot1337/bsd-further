@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Meets
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Visible
+import OAI.NumberTheory.BSD.RADCOM.C05.GridLaw.Monotone
 
 noncomputable section
 /-! ## Scalar summation
@@ -26,32 +27,6 @@ private lemma scale_pos {T : ℝ} (h : 0 < T) (n : ℕ) : 0 < scale T n := by
 
 private lemma scale_succ (T : ℝ) (n : ℕ) : scale T (n+1) = scale T n / 2 := by
   unfold scale; rw [pow_succ]; ring
-
-private lemma majorize {μ : Measure ℝ} {F : ℕ → ℝ → ℝ} {M : ℝ}
-    (nn : ∀ n t, 0 ≤ F n t) (mono : Monotone F)
-    (meas : ∀ n, Measurable (F n)) (int : ∀ n, Integrable (F n) μ)
-    (le : ∀ n, (∫ t, F n t ∂μ) ≤ M) :
-    ∃ H, (∀ t, 0 ≤ H t) ∧ Integrable H μ ∧ (∫ t, H t ∂μ) ≤ M ∧
-      ∀ᵐ t ∂μ, ∀ n, F n t ≤ H t := by
-  let g t := ⨆ n, ENNReal.ofReal (F n t)
-  have gm : Measurable g := Measurable.iSup fun n => (meas n).ennreal_ofReal
-  have gl : (∫⁻ t, g t ∂μ) ≤ ENNReal.ofReal M := by
-    unfold g
-    rw [lintegral_iSup (fun n => (meas n).ennreal_ofReal)
-      (fun _ _ h t => ENNReal.ofReal_le_ofReal (mono h t))]
-    refine iSup_le fun n => ?_
-    rw [← ofReal_integral_eq_lintegral_ofReal (int n) (Eventually.of_forall (nn n))]
-    exact ENNReal.ofReal_le_ofReal (le n)
-  have gt := (gl.trans_lt ENNReal.ofReal_lt_top).ne
-  have ae := ae_lt_top gm gt
-  refine ⟨fun t => (g t).toReal, fun _ => ENNReal.toReal_nonneg,
-    integrable_toReal_of_lintegral_ne_top gm.aemeasurable gt, ?_, ?_⟩
-  · have hM : 0 ≤ M := (integral_nonneg (nn 0)).trans (le 0)
-    rw [integral_toReal gm.aemeasurable ae]
-    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top gl).trans_eq (ENNReal.toReal_ofReal hM)
-  · filter_upwards [ae] with t ht n
-    exact (ENNReal.toReal_ofReal (nn n t)).symm.trans_le
-      (ENNReal.toReal_mono ht.ne (le_iSup (fun n => ENNReal.ofReal (F n t)) n))
 
 private lemma bounded_ii {f : ℝ → ℝ} {C : ℝ}
     (mf : Measurable f) (bd : ∀ t, f t ∈ Icc 0 C) (a b : ℝ) :
@@ -143,12 +118,12 @@ private lemma scalar {T J K : ℝ}
   have fi j : IntervalIntegrable (f j) volume 0 T :=
     bounded_ii (fm j) (fun t => gb j _) _ _
   have fn j t : 0 ≤ f j t := (gb j _).1
-  refine majorize (fun n t => Finset.sum_nonneg fun j _ => fn j t)
-    (monotone_nat_of_le_succ fun n t => ?_) (fun _ => ?_) (fun _ => ?_) (fun n => ?_)
+  refine C05.GridLaw.integrable_majorant (fun n t => ∑ j ∈ Finset.range n, f j t)
+    (fun n t => Finset.sum_nonneg fun j _ => fn j t)
+    (monotone_nat_of_le_succ fun n t => ?_) (fun _ => ?_) (fun n => ?_)
   · dsimp
     rw [Finset.sum_range_succ]
     exact le_add_of_nonneg_right (fn _ _)
-  · exact Finset.measurable_sum _ fun j _ => fm j
   · exact integrable_finsetSum _ fun j _ => (fi j).1
   change (∫ t in Ioc 0 T, ∑ j ∈ Finset.range n, f j t) ≤ _
   rw [← intervalIntegral.integral_of_le hT.le,

@@ -145,7 +145,7 @@ theorem finite_ae {B : ℝ} (h : ∀ᶠ i in (l : Filter ℕ), (D i).avg (fun a 
   let g (n : ℕ) i a := min (n : ℝ) |f i a|
   have hn n i a : 0 ≤ g n i a := by unfold g; positivity
   have b n : bounded (g n) := ⟨n, fun i a ↦ (abs_of_nonneg (hn n i a)).le.trans (min_le_left ..)⟩
-  obtain ⟨F, hi, _, ha⟩ :=
+  obtain ⟨F, _, hi, _, ha⟩ :=
     integrable_majorant
       (fun n ↦ obs (g n))
       (fun n x ↦ ge_of_tendsto' ((b n).tendsto x) (fun _ ↦ hn ..))
