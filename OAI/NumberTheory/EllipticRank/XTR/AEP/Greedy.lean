@@ -53,7 +53,7 @@ private lemma greedy (p : Prob A) {r : ℝ} (pos : 0 ≤ r)
     · subst b
       have small := ok a (mem_insert_self ..)
       unfold Prob.mass at small
-      simp only [eq_self_iff_true, and_true]
+      simp only [and_true]
       linarith [lightest c]
     · have zero : p.event (fun x => x = a ∧ d = b) = 0 := by simp [hd, Prob.event]
       linarith [h b c]
