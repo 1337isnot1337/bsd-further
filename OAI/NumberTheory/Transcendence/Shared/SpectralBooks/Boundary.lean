@@ -72,7 +72,7 @@ private theorem shifted (i j : ℕ) :
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
       rw [fwdDiff_iter_choose, P, Nat.choose_symm_add]
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hij
-    rw [show j + k + 1=k + 1 + j by omega, Function.iterate_add_apply,
+    rw [show j + k + 1 = k + 1 + j by omega, Function.iterate_add_apply,
       show (fwdDiff 1)^[j] (fun n : ℕ => (n.choose j : ℤ)) = fun x => (x.choose 0 : ℤ) by
         simpa only [add_zero] using fwdDiff_iter_choose (R := ℤ) 0 j]
     simp_rw [Nat.choose_zero_right, Nat.cast_one, Function.iterate_succ_apply, fwdDiff_const,
