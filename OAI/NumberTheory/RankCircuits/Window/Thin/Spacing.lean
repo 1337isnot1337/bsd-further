@@ -25,9 +25,10 @@ structure Separated (x : ι → ℝ) : Prop where
 /-!
 # Separated blocks
 
-The two digits of a block label are an index and its square. There is no
-carry in a weighted sum of total weight at most eight. Strict convexity
-then rules out a third label at a weighted mean of two distinct labels.
+For the quadratic label, subtracting its tangent at index `k` leaves
+the square of the distance to `k`. For two distinct indices and positive
+integer weights of total at most eight, the weighted remainder is positive
+and smaller than the slope. It cannot be an integer multiple of the slope.
 -/
 
 namespace Thin
@@ -44,35 +45,35 @@ lemma label_lt {i j : Fin (n+1)} (h : i < j) : label i < label j := by
 private lemma convex {i j : Fin (n+1)} (k : Fin (n+1)) (hij : i ≠ j)
     {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a+b ≤ 8) :
     a * label i + b * label j ≠ (a+b) * label k := by
-  have hn : 0 < n := by
-    have := i.isLt
-    have := j.isLt
-    omega
-  have bound (u : Fin (n+1)) : u.val^2 ≤ n^2 := Nat.pow_le_pow_left (Nat.le_of_lt_succ u.isLt) _
-  let L := 9 * n^2
-  have low : (a+b)*n^2 < L :=
-    Nat.mul_lt_mul_of_pos_right (by omega) (by positivity)
-  have left : a*i.val^2 + b*j.val^2 < L :=
-    lt_of_le_of_lt (Nat.add_le_add (Nat.mul_le_mul_left _ (bound i))
-      (Nat.mul_le_mul_left _ (bound j))) (by rwa [← Nat.add_mul])
-  have right := lt_of_le_of_lt (Nat.mul_le_mul_left (a+b) (bound k)) low
   intro eq
-  have h : a*i.val^2 + b*j.val^2 + L*(a*i.val+b*j.val) =
-      (a+b)*k.val^2 + L*((a+b)*k.val) := by
-    unfold label at eq
-    unfold L
+  unfold label at eq
+  zify at eq hab
+  let slope : ℤ := 9 * (n : ℤ) ^ 2 + 2 * k.val
+  let error (u : Fin (n + 1)) := ((u.val : ℤ) - k.val) ^ 2
+  have divides : slope ∣ a * error i + b * error j := by
+    refine ⟨((a : ℤ) + b) * k.val - a * i.val - b * j.val, ?_⟩
+    unfold slope error
     linear_combination eq
-  have h₂ := congrArg (· % L) h
-  simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt left, Nat.mod_eq_of_lt right] at h₂
-  rw [h₂] at h
-  have h₁ := Nat.eq_of_mul_eq_mul_left (by unfold L; positivity : 0 < L) (Nat.add_left_cancel h)
-  -- Equality of the two digits forces the weighted variance to vanish.
-  zify at h₁ h₂
-  have variance : (a : ℤ) * b * ((i.val : ℤ) - j.val) ^ 2 = 0 := by
-    linear_combination ((a : ℤ) + b) * h₂ -
-      (a * (i.val : ℤ) + b * (j.val : ℤ) + ((a : ℤ) + b) * k.val) * h₁
-  have distinct : (i.val : ℤ) ≠ j.val := by exact_mod_cast (Fin.val_ne_of_ne hij)
-  exact (mul_ne_zero (by positivity) (pow_ne_zero 2 (sub_ne_zero.mpr distinct))) variance
+  have pos : 0 < a * error i + b * error j := by
+    unfold error
+    by_cases h : i = k
+    · have h' : (j.val : ℤ) - k.val ≠ 0 := by omega
+      positivity
+    · have h' : (i.val : ℤ) - k.val ≠ 0 := by omega
+      positivity
+  have bound (u : Fin (n + 1)) : error u ≤ (n : ℤ) ^ 2 :=
+    sq_le_sq' (by omega) (by omega)
+  apply (Int.le_of_dvd pos divides).not_gt
+  calc
+    _ ≤ (a : ℤ) * n ^ 2 + (b : ℤ) * n ^ 2 :=
+      add_le_add (mul_le_mul_of_nonneg_left (bound i) (by positivity))
+        (mul_le_mul_of_nonneg_left (bound j) (by positivity))
+    _ = ((a : ℤ) + b) * n ^ 2 := (add_mul ..).symm
+    _ ≤ 8 * (n : ℤ) ^ 2 := mul_le_mul_of_nonneg_right hab (sq_nonneg _)
+    _ < slope := by
+      have hn : 0 < n := by omega
+      unfold slope
+      linarith [show 0 < (n : ℤ) ^ 2 by positivity]
 
 def point (i : Fin (n+1)) (t : Fin M) : ℝ :=
   1000 * M * (label i : ℝ) + (t.val : ℝ) * width
