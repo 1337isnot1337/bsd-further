@@ -1,9 +1,14 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
+import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
-# Open and closed upper tails, quantiles
+# Open and closed upper tails, stochastic comparison
+
+The difference of two calls is the integral of the tail masses between their strikes.
+So tail order (`TailLE`) bounds calls and total mass. For laws of equal mass, it also
+bounds moments and reverses the put order.
 -/
 
 public section
@@ -99,102 +104,8 @@ lemma Ici_atBot : Tendsto (fun s ↦ a.μ.real (Ici s)) atBot (𝓝 a.mass) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le a.Ioi_atBot tendsto_const_nhds
     a.Ioi_le_Ici (fun _ ↦ a.measureReal_le_mass _)
 
-/-! ### Quantiles -/
-
-variable {r : ℝ}
-
-lemma le_quant_iff (hr : r ∈ Ioo 0 a.mass) :
-    t ≤ a.quant r ↔ r ≤ a.μ.real (Ici t) := by
-  rw [quant, ite_eq_left (mem_Ioo.mp hr)]
-  let S := {t | r ≤ a.μ.real (Ici t)}
-  have hne : S.Nonempty := by
-    obtain ⟨t,h⟩ := (a.Ici_atBot.eventually (eventually_gt_nhds hr.2)).exists
-    exact ⟨t,h.le⟩
-  have hb : BddAbove S := by
-    obtain ⟨t,h⟩ := (a.Ici_atTop.eventually (eventually_lt_nhds hr.1)).exists
-    exact ⟨t, fun _ hs ↦ le_of_not_ge fun h' ↦ h.not_ge (le_trans hs (a.Ici_antitone h'))⟩
-  refine ⟨fun ht ↦ ?_, fun ht ↦ le_csSup hb ht⟩
-  apply ge_of_tendsto (a.Ici_left t)
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  obtain ⟨u, hu, hsu⟩ := exists_lt_of_lt_csSup hne (lt_of_lt_of_le hs ht)
-  exact le_trans hu (a.Ici_antitone hsu.le)
-
-lemma quant_lt_iff (hr : r ∈ Ioo 0 a.mass) :
-    a.quant r < t ↔ a.μ.real (Ici t) < r := by
-  rw [← not_le, a.le_quant_iff hr, not_le]
-
-lemma quant_antitone : AntitoneOn a.quant (Ioo 0 a.mass) :=
-  fun _ hr _ hs hrs ↦ (a.le_quant_iff hr).mpr (hrs.trans ((a.le_quant_iff hs).mp le_rfl))
-
-lemma quant_mem (hr : r ∈ Ioo 0 a.mass) :
-    r ∈ Icc (a.μ.real (Ioi (a.quant r))) (a.μ.real (Ici (a.quant r))) := by
-  refine ⟨le_of_tendsto (a.Ici_right _) ?_, (a.le_quant_iff hr).mp le_rfl⟩
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  exact ((a.quant_lt_iff hr).mp hs).le
-
-lemma quant_of_notMem (hr : r ∉ Ioo 0 a.mass) : a.quant r = 0 :=
-  ite_eq_right (mt mem_Ioo.mpr hr)
-
-lemma quant_measurable : Measurable a.quant := by
-  apply measurable_of_restrict_of_restrict_compl (s := Ioo 0 a.mass) measurableSet_Ioo
-  · exact Antitone.measurable (fun x y ↦ a.quant_antitone x.property y.property)
-  · rw [show (Ioo 0 a.mass)ᶜ.domRestrict a.quant = (fun _ ↦ 0)
-        from funext fun x ↦ a.quant_of_notMem x.property]
-    exact measurable_const
-
-lemma map_quant : (volume.restrict (Ioo 0 a.mass)).map a.quant = a.μ := by
-  apply Measure.ext_of_Ici
-  intro t
-  rw [Measure.map_apply a.quant_measurable measurableSet_Ici,
-    Measure.restrict_apply (a.quant_measurable measurableSet_Ici)]
-  calc
-    _ = volume (Ioc 0 (a.μ.real (Ici t))) := by
-      apply measure_congr
-      filter_upwards [Ioo_ae_eq_Ioc (μ := volume) (a := 0) (b := a.mass)] with r hr
-      change (r ∈ Ioo 0 a.mass) = (r ∈ Ioc 0 a.mass) at hr
-      change (t ≤ a.quant r ∧ r ∈ Ioo 0 a.mass) = (r ∈ Ioc _ _)
-      apply propext
-      refine ⟨fun h ↦ ⟨h.2.1,(a.le_quant_iff h.2).mp h.1⟩, fun h ↦ ?_⟩
-      have hr' : r ∈ Ioo 0 a.mass := hr.mpr ⟨h.1,h.2.trans (a.measureReal_le_mass _)⟩
-      exact ⟨(a.le_quant_iff hr').mpr h.2,hr'⟩
-    _ = _ := by rw [Real.volume_Ioc, sub_zero, ofReal_measureReal]
-
-lemma integral_quant {f : ℝ → ℝ} (hf : Integrable f a.μ) :
-    (∫ r in Ioo 0 a.mass, f (a.quant r)) = ∫ x, f x ∂a.μ := by
-  rw [← integral_map a.quant_measurable.aemeasurable _, map_quant]
-  rw [map_quant]; exact hf.1
-
-lemma integrable_quant {f : ℝ → ℝ} (hf : Integrable f a.μ) :
-    Integrable (fun r ↦ f (a.quant r)) (volume.restrict (Ioo 0 a.mass)) := by
-  rw [← a.map_quant] at hf
-  exact (integrable_map_measure hf.1 a.quant_measurable.aemeasurable).mp hf
-
-lemma quant_int_on : Integrable a.quant (volume.restrict (Ioo 0 a.mass)) :=
-  a.integrable_quant a.integrable
-
-lemma quant_int : Integrable a.quant volume := by
-  have h : (Ioo 0 a.mass).indicator a.quant = a.quant := by
-    funext r; by_cases hr : r ∈ Ioo 0 a.mass
-    · exact indicator_of_mem hr _
-    · rw [indicator_of_notMem hr, a.quant_of_notMem hr]
-  rw [← h]
-  exact (integrable_indicator_iff measurableSet_Ioo).mpr a.quant_int_on
-
-lemma integral_quant_full {f : ℝ → ℝ} (hf : Integrable f a.μ) (h0 : f 0 = 0) :
-    (∫ r, f (a.quant r)) = ∫ x, f x ∂a.μ := by
-  rw [← a.integral_quant hf]
-  symm
-  apply setIntegral_eq_integral_of_forall_compl_eq_zero
-  intro r hr; rw [a.quant_of_notMem hr, h0]
-
-lemma integral_abs_quant_eq : (∫ r, |a.quant r|) = a.dev 0 := by
-  rw [a.integral_quant_full a.integrable.abs (by simp)]
-  simp [dev]
-
 variable {a b}
 
-lemma TailLE.mass (h : a.TailLE b) : a.mass ≤ b.mass :=
-  le_of_tendsto_of_tendsto' a.Ici_atBot b.Ici_atBot h
 lemma TailLE.Ioi (h : a.TailLE b) (t) : a.μ.real (Ioi t) ≤ b.μ.real (Ioi t) :=
   le_of_tendsto_of_tendsto' (a.Ici_right t) (b.Ici_right t) h
 lemma tailLE_iff_Ioi : a.TailLE b ↔ ∀ t, a.μ.real (Ioi t) ≤ b.μ.real (Ioi t) :=
@@ -208,27 +119,55 @@ lemma tailLE_of_lt
   obtain ⟨u, hu, hu'⟩ := exists_between (show s < t from hs)
   exact (a.Ici_le_Ioi hu').trans (h s u hu)
 
-lemma TailLE.quant (h : a.TailLE b) (hr : r ∈ Ioo 0 a.mass) : a.quant r ≤ b.quant r :=
-  (b.le_quant_iff ⟨hr.1,hr.2.trans_le h.mass⟩).mpr ((a.quant_mem hr).2.trans (h _))
+/-- The price of a call spread is the integral of the tail masses between its strikes. -/
+lemma ofReal_call_sub (a : SLaw) (hst : s ≤ t) :
+    ENNReal.ofReal (a.call s - a.call t) =
+      ∫⁻ r in Ioi 0, if s + r < t then a.μ (Ioi (s + r)) else 0 := by
+  have hn (x : ℝ) : 0 ≤ max (x - s) 0 - max (x - t) 0 :=
+    sub_nonneg.mpr (max_le_max (sub_le_sub_left hst x) le_rfl)
+  have hi : Integrable (fun x ↦ max (x - s) 0 - max (x - t) 0) a.μ :=
+    (a.call_int s).sub (a.call_int t)
+  rw [call, call, ← integral_sub (a.call_int _) (a.call_int _),
+    ofReal_integral_eq_lintegral_ofReal hi (.of_forall hn),
+    lintegral_eq_lintegral_meas_lt _ (.of_forall hn) (by fun_prop)]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
+  have hr' : 0 < r := hr
+  -- For `0 < r < t - s`, the spread payoff exceeds `r` exactly when `x > s + r`.
+  -- For `r ≥ t - s`, it never exceeds `r`.
+  split_ifs with h
+  · congr 1
+    ext x
+    simp only [mem_ofPred_eq, mem_Ioi]
+    grind
+  · convert measure_empty (μ := a.μ)
+    ext x
+    simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
+    grind
+
+lemma TailLE.call_sub (h : a.TailLE b) (hst : s ≤ t) :
+    a.call s - a.call t ≤ b.call s - b.call t := by
+  rw [← ENNReal.ofReal_le_ofReal_iff (sub_nonneg.mpr (b.call_antitone hst)),
+    a.ofReal_call_sub hst, b.ofReal_call_sub hst]
+  refine lintegral_mono fun r ↦ ?_
+  dsimp only
+  split_ifs
+  · exact (ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mp (h.Ioi _)
+  · exact le_rfl
+
+/-- Let the upper strike of a call spread go to infinity. -/
+lemma TailLE.callLE (h : a.TailLE b) : a.CallLE b := fun s ↦ by
+  have ha := a.call_tail.const_sub (a.call s)
+  have hb := b.call_tail.const_sub (b.call s)
+  rw [sub_zero] at ha hb
+  refine le_of_tendsto_of_tendsto ha hb ?_
+  filter_upwards [eventually_ge_atTop s] with t hst
+  exact h.call_sub hst
+
+lemma TailLE.mass (h : a.TailLE b) : a.mass ≤ b.mass := h.callLE.mass
 
 lemma TailLE.reflect (h : a.TailLE b) (hm : a.mass = b.mass) :
     b.reflect.TailLE a.reflect := by
   intro t; rw [Ici_reflect, Ici_reflect, hm]; exact sub_le_sub_left (h.Ioi _) _
-
-lemma TailLE.integral_nonneg_test (h : a.TailLE b) {f : ℝ → ℝ} (hf : Monotone f)
-    (hn : ∀ x, 0 ≤ f x) (ha : Integrable f a.μ) (hb : Integrable f b.μ) :
-    ∫ x, f x ∂a.μ ≤ ∫ x, f x ∂b.μ := by
-  have hsub : Ioo 0 a.mass ⊆ Ioo 0 b.mass := Ioo_subset_Ioo le_rfl h.mass
-  rw [← a.integral_quant ha, ← b.integral_quant hb]
-  refine le_trans ?_ (setIntegral_mono_set (b.integrable_quant hb)
-    (.of_forall fun _ ↦ hn _) (Eventually.of_forall hsub))
-  exact setIntegral_mono_on (a.integrable_quant ha)
-    (IntegrableOn.mono_set (b.integrable_quant hb) hsub) measurableSet_Ioo
-    (fun _ hr ↦ hf (h.quant hr))
-
-lemma TailLE.callLE (h : a.TailLE b) : a.CallLE b := fun t ↦
-  h.integral_nonneg_test (fun _ _ he ↦ max_le_max (sub_le_sub_right he _) le_rfl)
-    (fun _ ↦ le_max_right ..) (a.call_int t) (b.call_int t)
 
 lemma TailLE.putLE (h : a.TailLE b) (hm : a.mass = b.mass) : b.PutLE a := by
   simpa using (h.reflect hm).callLE.reflect
@@ -243,15 +182,6 @@ lemma TailLE.eq (h : a.TailLE b) (hm : a.mass = b.mass)
 lemma TailLE.rfl : a.TailLE a := fun _ ↦ le_rfl
 lemma TailLE.antisymm (h : a.TailLE b) (k : b.TailLE a) : a = b :=
   h.callLE.antisymm k.callLE
-
-lemma TailLE.call_sub (h : a.TailLE b) (hst : s ≤ t) :
-    a.call s - a.call t ≤ b.call s - b.call t := by
-  rw [call, call, call, call, ← integral_sub (a.call_int _) (a.call_int _),
-    ← integral_sub (b.call_int _) (b.call_int _)]
-  refine h.integral_nonneg_test ?_ ?_
-    ((a.call_int _).sub (a.call_int _)) ((b.call_int _).sub (b.call_int _))
-  · intro x y hxy; grind
-  · intro x; exact sub_nonneg.mpr (max_le_max (sub_le_sub_left hst x) le_rfl)
 
 lemma tailLE_iff_call_sub : a.TailLE b ↔
     ∀ s t, s ≤ t → a.call s - a.call t ≤ b.call s - b.call t := by
@@ -272,7 +202,5 @@ lemma TailLE.mul_left (h : a.TailLE b) (c : SLaw) : (c * a).TailLE (c * b) := by
 
 lemma TailLE.mul_right (h : a.TailLE b) (c : SLaw) : (a * c).TailLE (b * c) := by
   rw [mul_comm a, mul_comm b]; exact h.mul_left c
-
-variable (a b)
 
 end OAI.NumberTheory.BSD.RADCOM.SLaw
