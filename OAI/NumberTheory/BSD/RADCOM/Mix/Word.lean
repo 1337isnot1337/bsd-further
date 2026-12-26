@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Preliminary
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Word
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.Letters
 import OAI.NumberTheory.BSD.RADCOM.Pencil.WordAPI
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
@@ -70,7 +71,7 @@ def inputPen (A : Lane a → Pen T W.C) (s : Finset (Letter a)) :=
 def pens (A : Lane a → Pen T W.C) (b : Frame a) :=
   Pen.word (inputPen A) ink b.letters
 
-variable [T.Laws] [T.Levels] [Coh.MarkerAPI]
+variable [T.Laws] [T.Levels]
 
 lemma pre_at_mark (A : Lane a → Pen T W.C) (he : b.slots = ∅) :
     AtFrame b (pre A b) := by

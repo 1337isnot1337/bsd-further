@@ -2,7 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Basic
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Slot
@@ -98,7 +98,7 @@ lemma swing_mul (t a d c) {U V : b.W.G.Cut}
 
 namespace Turn
 
-variable [Coh.MarkerAPI] {b} {i j : ℕ} {t : b.Shift} {Δ : b.Λ} {S : Finset ℕ}
+variable {b} {i j : ℕ} {t : b.Shift} {Δ : b.Λ} {S : Finset ℕ}
     {a d c : HMat ℕ}
     (turn : b.Turn t j Δ)
     (hd : d.DP {j}) (hc : c.DP S) (dis : Disjoint ({j} : Finset ℕ) S)
@@ -138,7 +138,6 @@ lemma y (g h) : b.swing t a d c ((b.net a d).y i g h) = (b.net a (d+c)).y i g h 
 
 variable [Coh.HJetAPI]
 
-omit [Coh.MarkerAPI] in
 lemma z (g : b.Λ) (h) :
     b.swing t a d c ((b.net a d).z j g h) = (b.net a (d+c)).z j (g+Δ) h := by
   have hj := Finset.mem_singleton_self j

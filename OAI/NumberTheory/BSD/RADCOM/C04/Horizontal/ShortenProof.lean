@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetBase
@@ -195,8 +195,6 @@ lemma neg_match (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     (by rw [e]; exact (dp (sub_pos.mpr lt)).toPD) m
   rwa [e, Finset.sup_singleton, ← jet W E hw] at h
 
-variable [MarkerAPI]
-
 lemma motion_neg [JetLaw] (hw : 0 < w) :
     ∃ f : W.C.Arr, (f :ₒ W.unary I w ⟶ W.unary I w) ∧ f.Iso ∧
       ∀ (g : E.dyadic) b, (W.η.arr f).map (W.jet E I w g b) = W.jet E I w (-g : E.dyadic) b := by
@@ -268,7 +266,7 @@ end ShortenProof
 open ShortenProof Sheet
 
 public theorem jetShortenAPI [JetLaw]
-    [MarkerAPI] [HJetAPI] [HWallsAPI] : JetShortenAPI where
+    [HJetAPI] [HWallsAPI] : JetShortenAPI where
   jet_shorten := by
     rintro W _ E t _ _ g ⟨w, rfl⟩ ⟨r, rfl⟩ hr lt
     obtain ⟨f,k⟩ := witness W E t g (Rat.cast_nonneg.mp hr) (Rat.cast_lt.mp lt)

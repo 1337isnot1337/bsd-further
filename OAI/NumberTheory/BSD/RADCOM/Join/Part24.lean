@@ -74,7 +74,6 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.AxisImageProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
-import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.GeometryProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Join.ConstructionProof
@@ -386,11 +385,8 @@ theorem Join.C06.Transfer.MachineTheory : C06.Transfer.MachineTheory :=
 
 theorem Join.Pen.Laws : Pen.Laws := from_providers Pen.laws Pen.steps
 
-theorem Join.Coh.MarkerAPI : Coh.MarkerAPI :=
-  from_providers HFrame.MarkerProof.markerAPI
-
 theorem Join.VMark.JointTheory : VMark.JointTheory :=
-  from_providers VMark.jointTheory Join.Pen.Laws Join.Coh.MarkerAPI
+  from_providers VMark.jointTheory Join.Pen.Laws
 
 theorem Join.LitMult.WallGeometry : LitMult.WallGeometry :=
   from_providers LitKernel.wallGeometry
@@ -401,11 +397,11 @@ theorem Join.Coh.HWallsAPI : Coh.HWallsAPI :=
 
 theorem Join.Coh.HJetAPI : Coh.HJetAPI :=
   from_providers Coh.hJetAPI Join.LitMult.WallGeometry
-    Join.Coh.MarkerAPI HFrame.axisImageAPI Join.Coh.HWallsAPI
+    HFrame.axisImageAPI Join.Coh.HWallsAPI
     Join.JetLaw
 
 theorem Join.Coh.JetShortenAPI : Coh.JetShortenAPI :=
-  from_providers Coh.jetShortenAPI Join.JetLaw Join.Coh.MarkerAPI
+  from_providers Coh.jetShortenAPI Join.JetLaw
     Join.Coh.HJetAPI Join.Coh.HWallsAPI
 
 theorem Join.Cones.LoomTheory : Cones.LoomTheory :=
@@ -413,7 +409,7 @@ theorem Join.Cones.LoomTheory : Cones.LoomTheory :=
     Join.Coh.JetShortenAPI Join.Coh.HWallsAPI
 
 theorem Join.VMark.PECTheory : VMark.PECTheory :=
-  from_providers VMark.Paint.theory Join.VMark.JointTheory Join.Coh.MarkerAPI
+  from_providers VMark.Paint.theory Join.VMark.JointTheory
     Join.Cones.LoomTheory Join.Coh.HJetAPI Join.Coh.HWallsAPI
     Join.Pen.Laws
 
@@ -428,7 +424,7 @@ theorem Join.C06.Stage : C06.Stage :=
     Join.C05.Coupling wall_freeze_theory wall_ray_theory Join.C06.Transfer.MachineTheory
     PacketRF.shortening PacketRF.vMarkSeed Join.Pen.Laws Paired.proveTheory Pen.steps
     Paired.Stage.proveTheory Join.VMark.JointTheory Join.VMark.PECTheory SecondDiff.twoPair
-    Join.Cones.LoomTheory Join.Coh.MarkerAPI Join.Coh.HJetAPI
+    Join.Cones.LoomTheory Join.Coh.HJetAPI
     Join.SlotTheory Paired.proveClearTheory Paired.proveAntiTheory
     Coh.Place.Evaluation.eval Join.Coh.HWallsAPI Join.SplittingTheory SF.jointTheory
     Pen.wordService
@@ -439,7 +435,7 @@ theorem Join.PhaseV.MaskTheory : PhaseV.MaskTheory :=
 
 theorem Join.Trials.BatchService : Trials.BatchService :=
   from_providers Trials.batchService Join.Cones.LoomTheory Trials.Kit.frameLaw
-    Join.VMark.JointTheory Join.Coh.MarkerAPI Join.Pen.Laws Join.VMark.PECTheory
+    Join.VMark.JointTheory Join.Pen.Laws Join.VMark.PECTheory
     Join.Coh.HJetAPI Eul.gramTheory SecondDiff.twoPair Pen.steps
     Join.JetLaw Join.PacketRF.Pricing
     Cones.CostProof.provide Join.SlotTheory PacketRF.shortening
@@ -455,7 +451,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     PacketRF.vMarkSeed Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
     Join.PhaseV.MaskTheory Eul.gramTheory Trials.separation
     Join.PhaseRF.KernelTheory Join.SlotTheory Join.PhaseRF.PrSlotTheory Braid.crossingTheory
-    Join.Coh.MarkerAPI Join.Coh.HWallsAPI Join.Coh.HJetAPI
+    Join.Coh.HWallsAPI Join.Coh.HJetAPI
     Coh.Place.Evaluation.evalFlat Join.VMark.JointTheory
     Join.VMark.PECTheory VMark.verticalTheory Pen.steps PhaseV.RebaseTheory.built
     Coh.nSatTheory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Rot.rfRotation ST.Coset.provide
@@ -499,7 +495,7 @@ theorem Join.PhaseV.ProfileTheory : PhaseV.ProfileTheory :=
     Join.VMark.PECTheory Join.PhaseV.MaskTheory Join.PhaseRF.KernelTheory
 
 theorem Join.C13.Stage : C13.Stage :=
-  from_providers C13.stage Mix.construction Join.Coh.MarkerAPI
+  from_providers C13.stage Mix.construction
     Join.Pen.Laws Pen.wordService Mix.EnergySlope.energyService Pen.steps
     Mix.transferAPI C13.Match.comparison Join.Coh.HWallsAPI C13.translate
     C13.Opening.openBank Join.SlotTheory rfTransport Join.JetLaw Join.PacketRF.Pricing
@@ -530,7 +526,7 @@ theorem Join.C15.Stage : C15.Stage :=
     Join.C14.DrumAPI C14.Drum.reception C14.finiteSurvival C14.Reel.entropy C14.Drum.tapeComparison
     C14.collision C14.shelf_collision C14.Crash.Arena.impact ShaFiniteness.Thermal.packing
     Join.Mix.PacketAPI LitKernel.Detect.kernel Join.Coh.HWallsAPI
-    Join.WallDetTheory Join.Mix.MarkerAPI Join.Coh.JetShortenAPI Mix.shearAPI Join.Coh.MarkerAPI
+    Join.WallDetTheory Join.Mix.MarkerAPI Join.Coh.JetShortenAPI Mix.shearAPI
     Join.Pen.Laws Coh.prove_flagLattice Join.Mix.AlignAPI Join.LitMult.WallGeometry C14.Duo.api
     C14.Packets.providePacketAPI C14.Drum.oneTest
 

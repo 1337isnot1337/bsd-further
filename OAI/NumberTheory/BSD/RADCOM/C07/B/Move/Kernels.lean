@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Compat
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.NetMap
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
@@ -178,7 +178,7 @@ lemma fiber_right (N : W.N.Ob) (v : PhaseV T W P G) :
     rfl
   axes _ _ _ _ _ _ := rfl
 
-lemma tail_push [Coh.MarkerAPI] [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
+lemma tail_push [Coh.HJetAPI] (T : Tower) [T.Laws] [T.Levels] [T.Bridge]
     (f : W.Strong U) [f.Coords] :
     Tail T f.g f.g (fun X Y => (f.g.ob (X*Y)).id) where
   on X Y := by rw [← f.g.ob_mulT]; wt

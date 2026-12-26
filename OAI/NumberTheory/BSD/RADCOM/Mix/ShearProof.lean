@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Shear
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.ShearAction
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Tensor
@@ -31,7 +31,7 @@ lemma fits_wall (h : b.CanShear i v) (hq : b.OK Q) (hw : b.Row w) :
   · rw [← wall_pull]
     exact h.fits
 
-variable [Coh.MarkerAPI] [Pen.Laws]
+variable [Pen.Laws]
     {T : Tower} [T.Laws] [T.CoreBridge] {W : Coh} [W.Coords]
     {M : Mix T W a} [M.Core] {f : HMat ℕ → W.C.Arr}
 

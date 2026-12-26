@@ -290,7 +290,7 @@ lemma seen [W.TorComplete] [VMark.PECTheory] (j) :
   · rw [wall, Arr.im_mul, Ob.im_id]
     exact le_sup_of_le_right (mul_le_mul_right (H.stroke_kills j) _)
 
-variable [MarkerAPI] [HWallsAPI] [WallDetTheory]
+variable [HWallsAPI] [WallDetTheory]
 
 lemma turn {r} (hr : L.Gen r) (ne : L.label r ≠ 0) {s t} (pen : T.Pencil L.step s t) :
     Orients (L.axisH L.short) (L.axisH L.target) L.stroke (L.mark s) (L.mark t) (L.hRect r) := by
@@ -313,7 +313,7 @@ lemma turn_detector (hu : u.DP (yAxes p)) {r} (hr : L.Gen r) (ne : L.label r ≠
 
 variable [W.TorComplete] [VMark.PECTheory]
 
-omit [MarkerAPI] [HJetAPI] [HWallsAPI] [WallDetTheory] in
+omit [HJetAPI] [HWallsAPI] [WallDetTheory] in
 private lemma le_comap (hu : u.DP (yAxes p)) {B : W.C.Ob} {f : W.C.Arr}
     (on : f :ₒ B ⟶ (L.vert.obj u * L.axisH L.target)) (x : W.C.Cut) :
     x ≤ f.comap (L.cut L.target u) ↔

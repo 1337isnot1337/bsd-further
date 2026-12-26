@@ -25,7 +25,7 @@ variable {W : Coh} [W.Coords] {Ps : GoodSet} [W.RRegular Ps] {E : Curve} {ι : T
   (k : Case W Ps E ι)
 
 variable [SlotTheory]
-  [Coh.MarkerAPI] [Coh.HJetAPI]
+  [Coh.HJetAPI]
 
 private theorem switched (l : ℕ) :
     ∃ f, W.Rational (k.V' * k.H) (k.V' * k.H) f ∧

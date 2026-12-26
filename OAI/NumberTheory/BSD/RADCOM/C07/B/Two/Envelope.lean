@@ -161,7 +161,7 @@ lemma envelope_tag (hq : q.Full y c K) (p : Pair y) (B : Box) (w i : ℝ)
 
 end
 
-variable [PacketRF.Pricing] [JetLaw] [Coh.HJetAPI] [Coh.MarkerAPI]
+variable [PacketRF.Pricing] [JetLaw] [Coh.HJetAPI]
 
 lemma envelope {E : Curve} {h : Color} {q : PacketRF W P (h.curve E)} {c K : ℝ}
     (hq : q.Full y c K) (p : Pair y) (s : Pair z) (B : Box) (w : ℝ)
