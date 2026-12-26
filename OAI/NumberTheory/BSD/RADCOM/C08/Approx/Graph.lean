@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -21,6 +22,9 @@ lemma mark.one {p} (hp : p) : mark p = 1 := ite_eq_left hp
 lemma mark.zero {p} (hp : ¬p) : mark p = 0 := ite_eq_right hp
 lemma mark.nn {p} : 0 ≤ mark p := by unfold mark; split <;> simp
 lemma mark.le_one {p} : mark p ≤ 1 := by unfold mark; split <;> simp
+
+lemma mark.and (p q : Prop) : mark (p ∧ q) = mark p * mark q := by
+  by_cases h : p <;> simp [mark, h]
 
 lemma mark.or {p q r : Prop} (h : p → q ∨ r) : mark p ≤ mark q + mark r := by
   unfold mark
@@ -76,54 +80,9 @@ lemma Web.Hits.bound {G : Web I d} (g : G.Hits τ) (A B : I → Prop) :
   refine expect_le_expect fun j _ ↦ mark.or fun ⟨hi, hj⟩ ↦ ?_
   exact or_iff_not_imp_right.mpr fun h ↦ ⟨⟨hi, h⟩, hj⟩
 
-/-- Hitting set for events of density ≥ τ, by counting length-`k` tuples. -/
-private lemma greedy (ok : I → J → Prop)
-    (k : ℕ) (s : Finset J) (hs : ∀ j ∈ s, τ ≤ 𝔼 i, mark (ok i j))
-    (hk : (1 - τ)^k * #s < 1) :
-    ∃ t : Finset I, #t ≤ k ∧ ∀ j ∈ s, ∃ i ∈ t, ok i j := by
-  let bad j := Fintype.piFinset fun _ : Fin k ↦ ({i | ¬ok i j} : Finset I)
-  have hlt : (#(s.biUnion bad) : ℝ) < #(univ : Finset (Fin k → I)) := by
-    refine ((Nat.cast_le (α := ℝ)).mpr card_biUnion_le).trans_lt ?_
-    rw [Nat.cast_sum]
-    refine (sum_le_card_nsmul s _ (((1 - τ) * Fintype.card I) ^ k) fun j hj ↦ ?_).trans_lt ?_
-    · rw [Fintype.card_piFinset_const, Nat.cast_pow]
-      refine pow_le_pow_left₀ (Nat.cast_nonneg _) ((div_le_iff₀ (by positivity)).mp ?_) _
-      simpa only [← sum_mark, ← Fintype.expect_eq_sum_div_card, mark.not, expect_sub_distrib,
-        Fintype.expect_const] using sub_le_sub_left (hs j hj) 1
-    · rw [nsmul_eq_mul, mul_pow, mul_left_comm (#s : ℝ), ← mul_assoc, card_univ,
-        Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
-      simpa only [one_mul] using mul_lt_mul_of_pos_right hk (by positivity)
-  obtain ⟨f, -, hf⟩ := exists_mem_notMem_of_card_lt_card (Nat.cast_lt.mp hlt)
-  refine ⟨univ.image f, card_image_le.trans (by simp), fun j hj ↦ ?_⟩
-  by_contra! h
-  exact hf (by simpa [bad] using ⟨j, hj, fun a ↦ h _ (mem_image_of_mem f (mem_univ a))⟩)
-
 omit [Nonempty I] in
 lemma pair_avg [Fintype J] (f : I × J → ℝ) :
     𝔼 x, f x = 𝔼 i, 𝔼 j, f (i,j) := by rw [← univ_product_univ, expect_product]
-
-variable {b : ℕ}
-private lemma sparse (hτ : τ ≤ 1) (hb : (1-τ)^b < (1/4 : ℝ)) :
-    ∃ t : Finset (I × I), #t ≤ b * Fintype.card I ∧
-      ∀ A B : I → Prop, (∀ i j, (i,j) ∈ t → ¬(A i ∧ B j)) →
-        𝔼 i, 𝔼 j, mark (A i ∧ B j) ≤ τ := by
-  let ok (x : I × I) (y : Set I × Set I) := x.1 ∈ y.1 ∧ x.2 ∈ y.2
-  let s := {y | τ ≤ 𝔼 x, mark (ok x y)}.toFinset
-  have miss : (1-τ)^(b * Fintype.card I) * #s < 1 := by
-    have hn := s.card_le_univ
-    rw [Fintype.card_prod, Fintype.card_set, ← mul_pow] at hn
-    have hn' : (#s : ℝ) ≤ 4 ^ Fintype.card I := by exact_mod_cast hn
-    have hp := sub_nonneg.mpr hτ
-    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left hn' (pow_nonneg hp _)) ?_
-    rw [pow_mul, ← mul_pow]
-    exact pow_lt_one₀ (by positivity) (by linarith) Fintype.card_ne_zero
-  obtain ⟨t, ht, hs⟩ := greedy ok _ s (fun y h ↦ by simpa [s] using h) miss
-  refine ⟨t, ht, fun A B h ↦ ?_⟩
-  by_contra! hτ'
-  let y : Set I × Set I := (A,B)
-  have hy : τ ≤ 𝔼 x, mark (ok x y) := by rw [pair_avg]; exact hτ'.le
-  obtain ⟨⟨i,j⟩, hij, hh⟩ := hs y (Set.mem_toFinset.mpr hy)
-  exact h i j hij hh
 
 omit [Nonempty I] in
 lemma markov {p : I → Prop} {f : I → ℝ} {x y : ℝ}
@@ -137,73 +96,112 @@ lemma markov {p : I → Prop} {f : I → ℝ} {x y : ℝ}
   · simpa [mark.one h] using hp i h
   · simpa [mark.zero h] using hf i
 
-private lemma web_aux (hτ : τ ≤ 1) (hb : (1-τ)^b < (1/4 : ℝ))
-    (hd : 0 < d) (hd' : 2 * (b : ℝ) ≤ d * τ) :
-    ∃ G : Web I (d+1), G.Hits (3*τ) := by
-  obtain ⟨t, ht, hh⟩ := sparse (I := I) hτ hb
-  let adj i j := (i,j) ∈ t ∨ (j,i) ∈ t
-  let deg i := ∑ j, mark (adj i j)
-  let bad i := (d : ℝ) < deg i
-  have hb : 𝔼 i, mark (bad i) ≤ τ := by
-    refine markov (x := d) (f := deg) (by positivity) (fun _ ↦ sum_nonneg fun _ _ ↦ mark.nn)
-      (fun _ h ↦ le_of_lt h) (le_trans ?_ hd')
-    rw [Fintype.expect_eq_sum_div_card, div_le_iff₀ (by positivity)]
-    have : ∑ i, ∑ j, mark ((i,j) ∈ t) = #t := by
-      rw [← sum_product', univ_product_univ, sum_mark]
-      simp
-    refine le_trans (sum_le_sum fun i _ ↦ sum_le_sum fun j _ ↦
-      mark.or (q := (i,j) ∈ t) (r := (j,i) ∈ t) id) ?_
-    simp only [sum_add_distrib]
-    rw [this, sum_comm, this, mul_assoc, two_mul]
-    exact add_le_add (by exact_mod_cast ht) (by exact_mod_cast ht)
-  let G : Web I (d+1) := {
-    nb := fun i ↦ insert i ({j | ¬bad i ∧ ¬bad j ∧ adj i j} : Finset I)
-    refl := fun _ ↦ mem_insert_self ..
+private def miss (A B : Finset I) : Finset (Equiv.Perm I) :=
+  {σ : Equiv.Perm I | ∀ i ∈ A, σ i ∉ B}
+
+omit [Nonempty I] in
+/-- Switch the image of `i` with a free label. This removes one restriction
+on the permutation and leaves the old image as a label outside `B`. -/
+private lemma switch_bound (A B : Finset I) {i : I} (hi : i ∉ A) :
+    #(miss (insert i A) B) * Fintype.card I ≤ #(miss A B) * #Bᶜ := by
+  let swap (x : Equiv.Perm I × I) := (x.1.trans (Equiv.swap (x.1 i) x.2), x.1 i)
+  have inv : Function.Involutive swap := by
+    rintro ⟨σ, j⟩
+    simp [swap, Equiv.trans_assoc, Equiv.swap_comm j (σ i)]
+  rw [← card_univ, ← card_product, ← card_product]
+  refine card_le_card_of_injOn swap ?_ inv.injective.injOn
+  rintro ⟨σ, j⟩ h
+  have avoid := (mem_filter.mp (mem_product.mp h).1).2
+  have safe := avoid i (mem_insert_self ..)
+  refine mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, fun k hk ↦ ?_⟩, mem_compl.mpr safe⟩
+  have ne : σ k ≠ σ i := σ.injective.ne (ne_of_mem_of_not_mem hk hi)
+  simp only [swap, Equiv.trans_apply, Equiv.swap_apply_def, ite_eq_right ne]
+  split
+  · exact safe
+  · exact avoid k (mem_insert_of_mem hk)
+
+/-- A uniform permutation misses the rectangle with probability at most
+`exp (-|A| |B| / |I|)`. -/
+private lemma miss_bound (A B : Finset I) :
+    (#(miss A B) : ℝ) ≤
+      Real.exp (-(#A * (#B / (Fintype.card I : ℝ)))) * Fintype.card (Equiv.Perm I) := by
+  have hn : 0 < (Fintype.card I : ℝ) := by positivity
+  have hb : (#Bᶜ : ℝ) ≤ Real.exp (-(#B / (Fintype.card I : ℝ))) * Fintype.card I := by
+    rw [← div_le_iff₀ hn, card_compl, Nat.cast_sub B.card_le_univ, sub_div, div_self hn.ne',
+      sub_eq_neg_add]
+    exact Real.add_one_le_exp _
+  induction A using Finset.induction_on with
+  | empty => simp [miss]
+  | @insert i A hi ih =>
+    apply le_of_mul_le_mul_right _ hn
+    refine le_trans (by exact_mod_cast switch_bound A B hi)
+      ((mul_le_mul ih hb (by positivity) (by positivity)).trans_eq ?_)
+    rw [card_insert_of_notMem hi, Nat.cast_add, Nat.cast_one, add_mul, one_mul, neg_add,
+      Real.exp_add]
+    ring
+
+/-- For each fixed large rectangle, fewer than a `4 ^ (-|I|)` fraction
+of the lists of `d` permutations miss it. Take the union over all rectangles. -/
+private lemma family (hd : Real.log 4 < d * τ) :
+    ∃ f : Fin d → Equiv.Perm I, ∀ A B : Finset I,
+      (∀ k, f k ∈ miss A B) → #A * (#B / (Fintype.card I : ℝ)) ≤ τ * Fintype.card I := by
+  let n := Fintype.card I
+  let large : Finset (Finset I × Finset I) :=
+    {p | τ * n < #p.1 * (#p.2 / (n : ℝ))}
+  let bad (p : Finset I × Finset I) := Fintype.piFinset fun _ : Fin d ↦ miss p.1 p.2
+  have few : (#large : ℝ) * Real.exp (-(τ * n)) ^ d < 1 := by
+    have h := large.card_le_univ
+    rw [Fintype.card_prod, Fintype.card_finset, ← mul_pow] at h
+    rw [Real.exp_neg, inv_pow, ← div_eq_mul_inv, div_lt_one (by positivity)]
+    refine lt_of_le_of_lt (by exact_mod_cast h : _ ≤ (4 : ℝ) ^ n) ?_
+    rw [← Real.exp_log (by norm_num : (0 : ℝ) < 4), ← Real.exp_nat_mul, ← Real.exp_nat_mul,
+      Real.exp_lt_exp, mul_comm τ, mul_left_comm (d : ℝ)]
+    exact mul_lt_mul_of_pos_left hd (by unfold n; positivity)
+  have hlt : (#(large.biUnion bad) : ℝ) < #(univ : Finset (Fin d → Equiv.Perm I)) := by
+    refine ((Nat.cast_le (α := ℝ)).mpr card_biUnion_le).trans_lt ?_
+    rw [Nat.cast_sum]
+    refine (sum_le_card_nsmul large _
+      ((Real.exp (-(τ * n)) * Fintype.card (Equiv.Perm I)) ^ d) fun p hp ↦ ?_).trans_lt ?_
+    · rw [Fintype.card_piFinset_const, Nat.cast_pow]
+      refine pow_le_pow_left₀ (by positivity) ((miss_bound ..).trans ?_) _
+      exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (neg_le_neg (mem_filter.mp hp).2.le))
+        (by positivity)
+    · rw [nsmul_eq_mul, mul_pow, ← mul_assoc, card_univ, Fintype.card_fun,
+        Fintype.card_fin, Nat.cast_pow]
+      exact mul_lt_of_lt_one_left (by positivity) few
+  obtain ⟨f, -, hf⟩ := exists_mem_notMem_of_card_lt_card (Nat.cast_lt.mp hlt)
+  refine ⟨f, fun A B h ↦ le_of_not_gt fun h' ↦ hf ?_⟩
+  exact mem_biUnion.mpr ⟨(A, B), mem_filter.mpr ⟨mem_univ _, h'⟩, Fintype.mem_piFinset.mpr h⟩
+
+/-- Use each permutation and its inverse as neighbors. Every vertex has
+degree at most `2 * d + 1` before testing any rectangles. -/
+theorem Web.exists_hits_degree (hd : Real.log 4 < d * τ) : ∃ G : Web I (2 * d + 1), G.Hits τ := by
+  obtain ⟨f, hf⟩ := family (I := I) hd
+  let G : Web I (2 * d + 1) := {
+    nb i := insert i (univ.image (fun k ↦ f k i) ∪ univ.image (fun k ↦ (f k).symm i))
+    refl _ := mem_insert_self ..
     symm := by
       intro i j
-      simp only [mem_insert, mem_filter_univ]
-      rintro (h|⟨hi,hj,h⟩)
-      · exact Or.inl h.symm
-      · exact Or.inr ⟨hj,hi,or_comm.mp h⟩
-    degree := by
-      intro i
-      refine (card_insert_le ..).trans (Nat.add_le_add_right ?_ _)
-      by_cases h : bad i
-      · simp [h]
-      have hh : deg i ≤ d := le_of_not_gt h
-      unfold deg at hh
-      rw [sum_mark] at hh
-      refine le_trans (card_le_card ?_) (Nat.cast_le.mp hh)
-      intro j
-      simp only [mem_filter_univ]
-      exact fun hj ↦ hj.2.2
+      simp [Equiv.eq_symm_apply, eq_comm, or_comm]
+    degree i := by
+      refine (card_insert_le ..).trans (Nat.add_le_add_right ((card_union_le ..).trans ?_) _)
+      rw [two_mul]
+      exact Nat.add_le_add (card_image_le.trans (by simp)) (card_image_le.trans (by simp))
   }
   refine ⟨G, fun A B h ↦ ?_⟩
-  let A' i := ¬bad i ∧ A i
-  let B' i := ¬bad i ∧ B i
-  have T := hh A' B' fun i j ht ⟨⟨hi,ha⟩,hj,hb⟩ ↦
-    h i j (mem_insert_of_mem (mem_filter.mpr ⟨mem_univ _,hi,hj,Or.inl ht⟩)) ⟨ha,hb⟩
-  have point i j : mark (A i ∧ B j) ≤ mark (A' i ∧ B' j) + (mark (bad i) + mark (bad j)) := by
-    refine le_trans ?_ (add_le_add le_rfl (mark.or id))
-    exact mark.or fun ⟨ha,hb⟩ ↦ or_iff_not_imp_right.mpr fun h ↦
-      ⟨⟨(not_or.mp h).1,ha⟩,(not_or.mp h).2,hb⟩
-  refine le_trans (expect_le_expect fun i _ ↦ expect_le_expect fun j _ ↦ point i j) ?_
-  simp only [expect_add_distrib, Fintype.expect_const]
-  linarith only [T,hb]
+  have no k : f k ∈ miss (univ.filter A) (univ.filter B) := by
+    refine mem_filter.mpr ⟨mem_univ _, fun i hi hj ↦ ?_⟩
+    exact h i (f k i)
+      (mem_insert_of_mem (mem_union_left _ (mem_image_of_mem _ (mem_univ k))))
+      ⟨(mem_filter.mp hi).2, (mem_filter.mp hj).2⟩
+  simp_rw [mark.and, ← mul_expect, ← expect_mul, Fintype.expect_eq_sum_div_card, sum_mark]
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  exact hf _ _ no
 
 /-- Arbitrarily large weak expanders of uniformly bounded degree. -/
 theorem Web.exists_hits (hτ : 0 < τ)
     : ∃ d, ∀ (I : Type*) [Fintype I] [Nonempty I], ∃ G : Web I d, G.Hits τ := by
-  let x := min (τ / 3) 1
-  have hx : 0 < x := by unfold x; positivity
-  obtain ⟨b, hb⟩ :=
-    exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / 4 by norm_num) (show 1 - x < 1 by linarith)
-  obtain ⟨d, hd⟩ := exists_nat_gt (2 * b / x)
-  have hd' : (0 : ℝ) < d := lt_of_le_of_lt (by positivity) hd
-  refine ⟨d + 1, fun I _ _ ↦ ?_⟩
-  obtain ⟨G, h⟩ :=
-    web_aux (I := I) (show x ≤ 1 from min_le_right ..) hb (Nat.cast_pos.mp hd')
-      ((div_lt_iff₀ hx).mp hd).le
-  exact ⟨G, fun A B he ↦ (h A B he).trans (by linarith only [show x ≤ τ/3 from min_le_left ..])⟩
+  obtain ⟨d, hd⟩ := exists_nat_gt (Real.log 4 / τ)
+  exact ⟨2 * d + 1, fun _ _ _ ↦ Web.exists_hits_degree ((div_lt_iff₀ hτ).mp hd)⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx
