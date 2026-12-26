@@ -2,13 +2,14 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Extension
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import Mathlib.RingTheory.Spectrum.Prime.Topology
 
 /-!
 # Existence of joint labels from commuting marginals
 
-First realize a label from any family of pairwise commuting idempotents, as
-Bits on a Boolean cube. The event projector assignment on a cylinder algebra
-will be characterized by action on simultaneous eigenspaces in the ring itself.
+The idempotents generate a commutative subring. Read them as clopens in its
+prime spectrum, extend the inverse correspondence to a label, and record
+membership in these clopens as bits on a Boolean cube.
 -/
 
 @[expose] public section
@@ -35,139 +36,64 @@ def bit (i : ι) : Set (ι → Bool) := {x | x i = true}
 lemma gen_bit : generateFrom (range (bit (ι := ι))) = .pi := by
   apply le_antisymm
   · exact generateFrom_le (by rintro _ ⟨i,rfl⟩; exact measurableSet_bit i)
-  · let m := generateFrom (range (bit (ι := ι)))
-    refine iSup_le fun i ↦ measurable_iff_comap_le.mp (measurable_to_countable' ?_)
-    have h : MeasurableSet (bit i) := GenerateMeasurable.basic _ (mem_range_self i)
-    rintro (_|_)
-    · convert h.compl using 1; ext x; simp [bit]
-    · exact h
+  · refine iSup_le fun i ↦ measurable_iff_comap_le.mp (measurable_to_bool ?_)
+    exact GenerateMeasurable.basic (bit i) (mem_range_self i)
 
 lemma ext_bit [RankedRing R] {A B : Label R (ι → Bool)}
     (h : ∀ i, A.event (bit i) = B.event (bit i)) : A = B :=
   ext_of_generateFrom gen_bit (by rintro _ ⟨i,rfl⟩; exact h i)
 
-namespace Bits
-section
-omit [MetricSpace R]
-variable (p : ι → R)
-
-private def Sim (a : Finset ι) (x : ι → Bool) (z : R) : Prop :=
-  ∀ i ∈ a, p i * z = if x i then z else 0
-
-variable (hi : ∀ i, IsIdempotentElem (p i)) (hc : Pairwise (fun i j ↦ Commute (p i) (p j)))
-
-include hi hc in
-private lemma eq_of_mul_sim (a : Finset ι) (b c : R)
-    (h : ∀ x z, Sim p a x z → b * z = c * z) : b = c := by
-  induction a using Finset.induction_on with
-  | empty => simpa using h (fun _ ↦ false) 1 (fun _ hi ↦ by simp at hi)
-  | @insert i a him ih =>
-    apply ih
-    intro x z hx
-    have hs (j) (hj : j ∈ a) : p j * (p i * z) = if x j then p i * z else 0 := by
-      rw [(hc (ne_of_mem_of_not_mem hj him)).left_comm, hx j hj]
-      split <;> simp
-    have h₁ : Sim p (insert i a) (Function.update x i true) (p i * z) := by
-      intro j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · rw [← mul_assoc, hi _, Function.update_self, ite_eq_left rfl]
-      · rw [Function.update_of_ne (ne_of_mem_of_not_mem hj him), hs j hj]
-    have h₀ : Sim p (insert i a) (Function.update x i false) (z - p i * z) := by
-      intro j hj
-      rw [mul_sub]
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · rw [← mul_assoc, hi _, sub_self, Function.update_self]; simp
-      · rw [Function.update_of_ne (ne_of_mem_of_not_mem hj him), hs j hj, hx j hj]
-        split <;> simp
-    rw [← sub_add_cancel z (p i * z), mul_add, mul_add c, h _ _ h₁, h _ _ h₀]
-
-private def Rep (s : Set (ι → Bool)) (b : R) : Prop :=
-  ∃ a, ∀ x z, Sim p a x z → b * z = if x ∈ s then z else 0
-
-variable {p} {s t : Set (ι → Bool)} {b c : R}
-
-include hi hc in
-private lemma Rep.eq (hb : Rep p s b) (hc' : Rep p s c) : b = c := by
-  obtain ⟨a,h⟩ := hb
-  obtain ⟨a',h'⟩ := hc'
-  exact eq_of_mul_sim p hi hc (a ∪ a') b c fun x z hx ↦
-    (h x z fun i hi ↦ hx i (Finset.mem_union_left _ hi)).trans
-      (h' x z fun i hi ↦ hx i (Finset.mem_union_right _ hi)).symm
-
-private lemma rep_bit (p : ι → R) (i) : Rep p (bit i) (p i) :=
-  ⟨{i}, fun x z hx ↦ by rw [hx i (by simp)]; simp [bit]⟩
-
-private lemma rep_univ (p : ι → R) : Rep p univ 1 :=
-  ⟨∅, fun _ _ _ ↦ by simp⟩
-
-private lemma Rep.compl (hb : Rep p s b) : Rep p sᶜ (1-b) := by
-  obtain ⟨a,h⟩ := hb
-  refine ⟨a, fun x z hx ↦ ?_⟩
-  rw [sub_mul, one_mul, h x z hx]
-  by_cases x ∈ s <;> simp [*]
-
-private lemma Rep.inter (hb : Rep p s b) (hc' : Rep p t c) : Rep p (s ∩ t) (b * c) := by
-  obtain ⟨a,h⟩ := hb
-  obtain ⟨a',h'⟩ := hc'
-  refine ⟨a ∪ a', fun x z hx ↦ ?_⟩
-  rw [mul_assoc, h' x z fun i hi ↦ hx i (Finset.mem_union_right _ hi)]
-  by_cases ht : x ∈ t
-  · simpa [ht] using h x z fun i hi ↦ hx i (Finset.mem_union_left _ hi)
-  simp [ht]
-
-variable (p)
-private def alg : Set (Set (ι → Bool)) := {s | MeasurableSet s ∧ IsClopen s ∧ ∃ b, Rep p s b}
-
-private lemma bit_mem (i) : bit i ∈ alg p :=
-  ⟨measurableSet_bit _, (isClopen_discrete {true}).preimage (continuous_apply i),
-   _, rep_bit _ _⟩
-
-private lemma isAlg : IsSetAlgebra (alg p) := by
-  have c {s} (hs : s ∈ alg p) : sᶜ ∈ alg p := by
-    obtain ⟨h,k,b,l⟩ := hs
-    exact ⟨h.compl, k.compl, _, l.compl⟩
-  refine ⟨?_, fun _ h ↦ c h, ?_⟩
-  · rw [← compl_univ]
-    exact c ⟨.univ, isClopen_univ, _, rep_univ p⟩
-  intro s t hs ht
-  obtain ⟨h,k,b,l⟩ := c hs
-  obtain ⟨h',k',b',l'⟩ := c ht
-  rw [← compl_compl (s ∪ t), compl_union]
-  exact c ⟨h.inter h', k.inter k', _, l.inter l'⟩
-
-private lemma gen : generateFrom (alg p) = .pi :=
-  le_antisymm (generateFrom_le fun _ h ↦ h.1) <|
-    gen_bit.symm.trans_le <| generateFrom_mono (range_subset_iff.mpr (bit_mem p))
-
-end
-end Bits
-
-open Bits in
+open scoped IsMulCommutative in
 lemma exists_bit [RankedRing R] [CompleteSpace R]
     (p : ι → R) (hi : ∀ i, IsIdempotentElem (p i))
     (hc : Pairwise (fun i j ↦ Commute (p i) (p j))) :
     ∃ B : Label R (ι → Bool), ∀ i, B.event (bit i) = p i := by
-  choose! e he using (fun s (h : s ∈ alg p) ↦ h.2.2)
-  have ha := isAlg p
-  have g : OnGen (alg p) e :=
-    ⟨ha, gen p,
-     (he _ ha.univ_mem).eq hi hc (rep_univ _),
-     fun hs ↦ (he _ (ha.compl_mem hs)).eq hi hc (he _ hs).compl,
-     fun hs ht ↦ (he _ (ha.inter_mem hs ht)).eq hi hc ((he _ hs).inter (he _ ht))⟩
-  refine Exists.elim (g.exists_of_cont ?_) (fun B hB ↦ ⟨B, fun i ↦ (hB _ (bit_mem p i)).trans
-    ((he _ (bit_mem p i)).eq hi hc (rep_bit p i))⟩)
-  intro s hs ha h0
-  have : ∃ i, s i = ∅ := by
-    by_contra! hn
-    have hC i := (hs i).2.1.isClosed
-    exact (IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed s
-      (fun i ↦ ha (Nat.le_succ _)) hn
-      (hC 0).isCompact hC).ne_empty h0
-  obtain ⟨i,hi⟩ := this
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [eventually_ge_atTop i] with j hj
-  have hj : s j = ∅ := subset_empty_iff.mp ((ha hj).trans hi.subset)
-  exact (hj ▸ g.bot).symm
+  let A := Subring.closure (range p)
+  have : IsMulCommutative A := Subring.isMulCommutative_closure (Pairwise.range_pairwise hc)
+  let G := {s : Set (PrimeSpectrum A) | IsClopen s}
+  let : MeasurableSpace (PrimeSpectrum A) := generateFrom G
+  let T := PrimeSpectrum.isIdempotentElemEquivClopens (R := A)
+  let val (x : {a : A // IsIdempotentElem a}) : R := x.1.1
+  let e (s : Set (PrimeSpectrum A)) : R :=
+    if hs : IsClopen s then val (T.symm ⟨s, hs⟩) else 0
+  have g : OnGen G e := by
+    refine ⟨⟨isClopen_empty, fun _ h ↦ IsClopen.compl h, fun _ _ h k ↦ IsClopen.union h k⟩,
+      rfl, ?_, ?_, ?_⟩
+    · simp only [e, dite_eq_left isClopen_univ]
+      exact congrArg val (map_top T.symm)
+    · intro s hs
+      change IsClopen s at hs
+      simp only [e, dite_eq_left hs.compl, dite_eq_left hs]
+      exact congrArg val (map_compl T.symm ⟨s, hs⟩)
+    · intro s t hs ht
+      change IsClopen s at hs
+      change IsClopen t at ht
+      simp only [e, dite_eq_left (hs.inter ht), dite_eq_left hs, dite_eq_left ht]
+      exact congrArg val (map_inf T.symm
+        (⟨s, hs⟩ : TopologicalSpace.Clopens (PrimeSpectrum A))
+        (⟨t, ht⟩ : TopologicalSpace.Clopens (PrimeSpectrum A)))
+  refine Exists.elim (g.exists_of_cont ?_) ?_
+  · intro s hs ha h0
+    obtain ⟨i, hi⟩ := exists_subset_nhds_of_compactSpace ha.directed_ge
+      (fun j ↦ IsClopen.isClosed (hs j)) (isOpen_empty.mem_nhdsSet.mpr h0.subset)
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop i] with j hj
+    have hj : s j = ∅ := subset_empty_iff.mp ((ha hj).trans hi)
+    exact (hj ▸ g.bot).symm
+  intro B hB
+  let q (i : ι) : {a : A // IsIdempotentElem a} :=
+    ⟨⟨p i, Subring.subset_closure (mem_range_self i)⟩, Subtype.ext (hi i)⟩
+  let f (x : PrimeSpectrum A) (i : ι) := decide (x ∈ T (q i))
+  have pre i : f ⁻¹' bit i = ↑(T (q i)) := by ext; simp [f, bit]
+  have hf : Measurable f := by
+    refine Measurable.of_eval fun i ↦ measurable_to_bool ?_
+    change MeasurableSet (f ⁻¹' bit i)
+    rw [pre]
+    exact g.meas (T (q i)).isClopen
+  refine ⟨B.map f, fun i ↦ ?_⟩
+  rw [B.event_map hf (measurableSet_bit _), pre, hB _ (T (q i)).isClopen]
+  simp only [e, dite_eq_left (T (q i)).isClopen]
+  exact congrArg val (T.symm_apply_apply (q i))
 
 variable [RankedRing R] [CompleteSpace R] [StandardBorelSpace α] [StandardBorelSpace β]
 
