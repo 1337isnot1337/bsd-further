@@ -22,29 +22,10 @@ open scoped Classical
 namespace OAI.NumberTheory.BSD.RADCOM.CT
 open Fan Rostrum Dusk
 
-open scoped RealInnerProductSpace in
-lemma widths_eq {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    {s : Finset E} (hs : s.Nonempty) :
-    gwidth s = OAI.NumberTheory.HeckeWeil.T.width s := by
-  rw [BorelSpace.measurable_eq (α := E)]
-  simp only [OAI.NumberTheory.HeckeWeil.T.width, dite_eq_left hs, gwidth]
-  congr 2
-  ext g
-  have := hs.to_subtype
-  apply le_antisymm
-  · exact ciSup_le fun x => by
-      rw [real_inner_comm]
-      exact Finset.le_sup' _ x.property
-  · exact Finset.sup'_le _ _ fun x hx => by
-      rw [real_inner_comm]
-      exact Finite.le_ciSup (fun y : s => ⟪(y:E), g⟫) ⟨x,hx⟩
-
 attribute [local instance high] Aero.Inner.decSite
 lemma width_rate (D : Deck) (p : Nat.Primes) {s : Finset Base} (hs : s.Nonempty) :
     Tendsto (fun i => i.q.width (s.image D.a.site)) (dawn D.S p)
       (𝓝 (OAI.NumberTheory.HeckeWeil.T.width s)) := by
-  rw [← widths_eq hs]
   refine tendsto_dawn _ _ (.of_forall fun n u hu => ?_)
   exact (self p).limit_width ⟨u,hu.toGood⟩ D.a hs
 

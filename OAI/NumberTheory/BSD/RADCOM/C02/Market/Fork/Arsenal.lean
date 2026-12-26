@@ -33,6 +33,7 @@ def Fees.total {S : Scene} {α : Type} [Finite α] [Nonempty α] (f : Fees K) (x
     + (x.tokens.map (fun z => f.showFee z.script)).sum
 
 open Filter
+open OAI.NumberTheory.Transcendence.TensorRate (width)
 
 section Cluster
 variable {α B I : Type} [Fintype I]
@@ -67,14 +68,14 @@ structure Costs (S : Scene) (K : Type) [Field K] [NumberField K] where
   diag {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] (v) (α : Type) [Finite α] [Nonempty α] (a : S.Apt E)
     {s : Finset (FloorSpace E)} (hs : s.Nonempty) :
-    cost v (∑ p ∈ s, record (a.site p) (@id α)) = gwidth s * Real.log (Nat.card α)
+    cost v (∑ p ∈ s, record (a.site p) (@id α)) = width s * Real.log (Nat.card α)
   copy {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {α : Type} [Finite α] [Nonempty α]
     {v : Flavor K} (hv : v.NA) {x : XCfg S K α} (hx : x.Valid) (a : S.Apt E)
     {s r : Finset (FloorSpace E)} (hs : s.Nonempty) (hr : s ⊆ r)
     {B : Type} {f : α → B} (h : ∀ p ∈ s, x.Holds (a.site p) f) :
     cost v (x + ∑ p ∈ r, record (a.site p) f)
-      ≤ cost v x + (gwidth r - gwidth s) * rangeLog f
+      ≤ cost v x + (width r - width s) * rangeLog f
   held_sensor {α : Type} [Finite α] [Nonempty α] {v : Flavor K} (hv : v.NA)
     {x : XCfg S K α} (hx : x.Valid) {z : Sensor K α} (hz : 0 ≤ z.size)
     (h : x.Holds (S.core z.plus) z.read) :

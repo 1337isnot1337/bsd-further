@@ -144,7 +144,7 @@ lemma gaussian_wedge (b : ℝ) :
   let W (t : ℝ) := (leg (b+t-1) + ‖v‖ + t)/2
   have eq (t : ℝ) (ht : 0 < t) : W t = c * ∫ q, Gaussian.support (K t) q ∂γ := by
     unfold W K
-    rw [← Gaussian.width_eq, Gaussian.width_triangle, Gaussian.perim3,
+    rw [← Gaussian.width_eq, Transcendence.TensorRate.width_triangle,
       dist_leg hx hy hxy b t, dist_zero_right, dist_zero_left,
       norm_smul, hx, mul_one, Real.norm_of_nonneg ht.le]
   let a := c * ∫ q in s, (⟪x,q⟫)⁺ ∂γ

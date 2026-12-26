@@ -21,6 +21,7 @@ open OAI.NumberTheory.RankCircuits Aero XCfg
 open Filter Topology
 
 open Config (rangeLog)
+open OAI.NumberTheory.Transcendence.TensorRate (width)
 open NumberField
 
 variable {K L α β : Type} [Field K] [Field L] {D : Deck}
@@ -153,7 +154,7 @@ variable
   {s g : Finset (FloorSpace E)}
 
 lemma diag (hs : s.Nonempty) :
-    r.price (∑ p ∈ s, record (a.site p) (@id α)) = gwidth s * Real.log (Nat.card α) := by
+    r.price (∑ p ∈ s, record (a.site p) (@id α)) = width s * Real.log (Nat.card α) := by
   have := hs.to_subtype
   rw [← Finset.sum_coe_sort]
   apply r.wire
@@ -162,7 +163,7 @@ lemma diag (hs : s.Nonempty) :
 
 lemma copy_trade (hs : s.Nonempty) (hg : s ⊆ g)
     {f : α → β} (h : ∀ p ∈ s, x.Holds (a.site p) f) :
-    r.Trade ((gwidth g - gwidth s) * rangeLog f)
+    r.Trade ((width g - width s) * rangeLog f)
       (fun i => rawX d i (x + ∑ p ∈ g, record (a.site p) f))
       (fun i => rawX d i x) := by
   refine ⟨_, ((d.limit_width r.toRep a (hs.mono hg)).sub
@@ -177,7 +178,7 @@ lemma copy_trade (hs : s.Nonempty) (hg : s ⊆ g)
 lemma copy (hx : x.Valid) (hs : s.Nonempty) (hg : s ⊆ g)
     {f : α → β} (h : ∀ p ∈ s, x.Holds (a.site p) f) :
     r.price (x + ∑ p ∈ g, record (a.site p) f)
-      ≤ r.price x + (gwidth g - gwidth s) * rangeLog f :=
+      ≤ r.price x + (width g - width s) * rangeLog f :=
   r.transfer (hx.add (by simp)) hx (r.copy_trade a hs hg h)
 
 end Frost

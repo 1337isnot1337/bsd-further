@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Bose.Echo
-public import OAI.NumberTheory.RankCircuits.GWidth
+public import OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
 
 /-!
 # From Bose prices to Gaussian width
@@ -18,6 +18,7 @@ namespace OAI.NumberTheory.RankCircuits.Bose
 
 open Chip Momentum MeasureTheory ProbabilityTheory Filter Topology
 open scoped RealInnerProductSpace Classical
+open OAI.NumberTheory.Transcendence.TensorRate
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -81,24 +82,23 @@ private lemma ridge_integrable (ho : o ∈ s) :
   exact (real_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right (hC ⟨⟨x,hx⟩,rfl⟩) (norm_nonneg _))
 
-private lemma ridge_gwidth (ho : o ∈ s) :
-    Real.sqrt (2 * Real.pi) * (∫ k, ridge o s k ∂stdGaussian E) = gwidth s := by
-  have e k : (⨆ x : s, ⟪(x:E),k⟫) = ridge o s k + ⟪o,k⟫ := by
-    let : Nonempty s := ⟨⟨_,ho⟩⟩
+private lemma ridge_width (ho : o ∈ s) :
+    Real.sqrt (2 * Real.pi) * (∫ k, ridge o s k ∂stdGaussian E) = width s := by
+  have hs : s.Nonempty := ⟨o,ho⟩
+  have e k : DiagonalPrice.support s hs k = ridge o s k + ⟪o,k⟫ := by
     apply eq_of_forall_ge_iff
     intro r
-    rw [ciSup_le_iff (Set.finite_range _).bddAbove,← le_sub_iff_add_le, ridge_le ho]
-    simp [inner_sub_left]
+    rw [DiagonalPrice.support,Finset.sup'_le_iff,← le_sub_iff_add_le, ridge_le ho]
+    simp [inner_sub_right,real_inner_comm k]
   have hi : Integrable (fun x => x) (stdGaussian E) := IsGaussian.integrable_id
-  unfold gwidth
-  simp_rw [e]
+  simp_rw [width_eq hs,e]
   rw [integral_add (ridge_integrable ho) (hi.const_inner o),integral_inner hi o,
     integral_id_stdGaussian,inner_zero_right,add_zero]
 
 open Set
 
 private lemma ridge_tail (ho : o ∈ s) {a : ℝ} (ha : 0 < a) :
-    Λ E {k | a < ridge o s k} = ENNReal.ofReal (gwidth s / a) := by
+    Λ E {k | a < ridge o s k} = ENNReal.ofReal (width s / a) := by
   have hm := measurableSet_lt (measurable_const (a:=a)) (ridge_meas o s)
   have hn : {k | a < ridge o s k} ⊆ {(0:E)}ᶜ := by
     rintro k hk (e : k = 0)
@@ -108,8 +108,8 @@ private lemma ridge_tail (ho : o ∈ s) {a : ℝ} (ha : 0 < a) :
   rw [Λ,Measure.restrict_apply hm,Set.inter_eq_self_of_subset_left hn,
     Measure.map_apply (by fun_prop) hm,
     Measure.prod_apply (hm.preimage (by fun_prop))]
-  have eq : gwidth s / a = ∫ k, scaleInv a * ridge o s k ∂stdGaussian E := by
-    rw [← ridge_gwidth ho,integral_const_mul]
+  have eq : width s / a = ∫ k, scaleInv a * ridge o s k ∂stdGaussian E := by
+    rw [← ridge_width ho,integral_const_mul]
     unfold scaleInv
     ring
   rw [eq,ofReal_integral_eq_lintegral_ofReal
@@ -134,14 +134,14 @@ private lemma ridge_tail (ho : o ∈ s) {a : ℝ} (ha : 0 < a) :
 
 private lemma integral_cap (ho : o ∈ s)
     (hi : Integrable (fun k => cap (ridge o s k)) (Λ E)) :
-    (∫ k, cap (ridge o s k) ∂Λ E) = gwidth s * Real.log 2 := by
-  have hg : 0 ≤ gwidth s := by
-    rw [← ridge_gwidth ho]
+    (∫ k, cap (ridge o s k) ∂Λ E) = width s * Real.log 2 := by
+  have hg : 0 ≤ width s := by
+    rw [← ridge_width ho]
     exact mul_nonneg (by positivity) (integral_nonneg (ridge_nn ho))
   rw [hi.integral_eq_integral_meas_lt (.of_forall fun _ => cap_nonneg _),
     setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
       (show Ioo (0:ℝ) 1 ⊆ Ioi 0 from Ioo_subset_Ioi_self) ?_]
-  · trans ∫ x in Ioo (0:ℝ) 1, gwidth s * (1/(1+x))
+  · trans ∫ x in Ioo (0:ℝ) 1, width s * (1/(1+x))
     · apply setIntegral_congr_fun measurableSet_Ioo
       intro x hx
       have e : {k | x < cap (ridge o s k)} = {k | 1+x < ridge o s k} := by
@@ -169,7 +169,8 @@ variable {ι : Type*} {K S : Type} [Field K]
 
 lemma Air.width_of_doubling (hd : Doubling S K) (A : Air ι E K S)
     (s : Finset E) (hs : s.Nonempty) :
-    Tendsto (fun i => A.width i (s.image (A.site i))) A.u (𝓝 (gwidth s)) := by
+    Tendsto (fun i => A.width i (s.image (A.site i))) A.u
+      (𝓝 (Transcendence.TensorRate.width s)) := by
   obtain ⟨o,ho⟩ := hs
   let w i := A.width i (s.image (A.site i))
   let f a i T := thermal (A.price i) (A.site i) T (row0 o) (probes s a)
@@ -184,7 +185,8 @@ lemma Air.width_of_doubling (hd : Doubling S K) (A : Air ι E K S)
   have hb := fun k => cap_small (ridge o s k)
   have hi := (hh.defect_bound hb 1 zero_lt_one).1
   have hl : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
-  suffices h : Tendsto (fun i => w i * Real.log 2) A.u (𝓝 (gwidth s * Real.log 2)) by
+  suffices h : Tendsto (fun i => w i * Real.log 2) A.u
+      (𝓝 (Transcendence.TensorRate.width s * Real.log 2)) by
     simpa only [mul_div_cancel_right₀ _ hl] using h.div_const (Real.log 2)
   obtain ⟨c,hc⟩ := (hf _ zero_lt_two).doubles
   rw [← integral_cap ho hi]

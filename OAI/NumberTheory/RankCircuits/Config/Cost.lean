@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Config.Syntax
-public import OAI.NumberTheory.RankCircuits.GWidth
+public import OAI.NumberTheory.Transcendence.TensorRate.Width
 public import OAI.NumberTheory.RankCircuits.Place
 
 @[expose] public section

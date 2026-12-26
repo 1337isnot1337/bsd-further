@@ -11,6 +11,7 @@ namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits XCfg DeskTheory DeskTheory.Proof Wind
 open Filter MeasureTheory
+open OAI.NumberTheory.Transcendence.TensorRate (width)
 open scoped Topology Classical
 
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
@@ -23,7 +24,7 @@ private lemma offer_copy (x : XStation C α) {P Q : Finset (Space ι)}
     (ne : P.Nonempty) (sub : P ⊆ Q)
     (h : ∀ y ∈ P, u.Holds (a.site y) f) :
     Offer (cold x) u (∑ y ∈ Q, record (a.site y) f)
-      ((gwidth Q - gwidth P) * rangeLog f) := by
+      ((width Q - width P) * rangeLog f) := by
   have G : (∑ y ∈ Q, record (K := K) (a.site y) f).Good :=
     (good_sum ..).mpr fun _ _ => good_record
   refine ⟨G, fun {z} gz => ?_⟩
