@@ -41,21 +41,16 @@ class Kit (P : Type*) [Lattice P] [Zero P] where
     : UnitSeg t → D (seg x y t) z ≤ (1 - t) * D x z + t * D y z - t * (1 - t) * D x y
   D_seg (x y : P) {s t} : UnitSeg s → UnitSeg t → D (seg x y s) (seg x y t) = (s - t) ^ 2 * D x y
   sorting (x y u v : P) : D (x ⊓ y) (u ⊓ v) + D (x ⊔ y) (u ⊔ v) ≤ D x u + D y v
-  D_top (x y : P) : D x (x ⊔ y) + D (x ⊔ y) y = D x y
-  D_bot (x y : P) : D x (x ⊓ y) + D (x ⊓ y) y = D x y
-  D_sort (x y : P) : D (x ⊓ y) (x ⊔ y) = D x y
   D_shift (x y : P) (c : ℝ) : D (shift x c) y = D x y + 2 * c * (tr x - tr y) + c ^ 2
   tr_shift (x : P) (c : ℝ) : tr (shift x c) = tr x + c
   tr_zero : tr (0 : P) = 0
   tr_strict {x y : P} : x < y → tr x < tr y
-  /-- Quadratic remainder for positive-part square. -/
-  D_taylor (x y : P) (c : ℝ) : |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2*c*(tr (x ⊔ y) - tr y)| ≤ c ^ 2
   /-- No escape of second moment. -/
   D_tail (x y : P) (ε : ℝ) (h : 0 < ε) : ∃ T : ℝ, ∀ t ≥ T, D (shift x (-t) ⊔ y) y ≤ ε
 
 export Kit
-  (D seg shift tr D_nn D_zero D_sym cat D_seg sorting D_top D_bot D_sort D_shift
-    tr_shift tr_zero tr_strict D_taylor D_tail)
+  (D seg shift tr D_nn D_zero D_sym cat D_seg sorting D_shift
+    tr_shift tr_zero tr_strict D_tail)
 attribute [simp] Kit.tr_zero
 
 variable {P : Type*} [Lattice P] [Zero P] [Kit P]
@@ -75,6 +70,75 @@ lemma D_quad (x y z w : P) :
   rw [D_sym z m] at h
   unfold m at h
   linear_combination h + 2 * cat x y z half + 2 * cat x y w half
+
+/-- Opposite sides of the lattice rectangle have equal squared lengths. -/
+lemma D_inf_eq (x y : P) : D (x ⊓ y) y = D x (x ⊔ y) := by
+  have hi : y ≤ x ⊔ y := le_sup_right
+  have lo : x ⊓ y ≤ x := inf_le_left
+  apply le_antisymm
+  · simpa only [inf_eq_right.mpr hi, sup_eq_left.mpr hi, D_self, add_zero] using
+      sorting x y (x ⊔ y) y
+  · simpa only [inf_eq_right.mpr lo, sup_eq_left.mpr lo, D_self, zero_add,
+      D_sym (x ⊔ y) x, D_sym y (x ⊓ y)] using sorting x y x (x ⊓ y)
+
+/-- The join projects x onto the upper set of y. -/
+lemma D_project (x : P) {y z : P} (h : y ≤ z) :
+    D x (x ⊔ y) + D (x ⊔ y) z ≤ D x z := by
+  have bound := sorting x y z y
+  rwa [inf_eq_right.mpr h, sup_eq_left.mpr h, D_inf_eq, D_self, add_zero] at bound
+
+lemma D_chain {x y z : P} (h : x ≤ y) (k : y ≤ z) :
+    D x y + D y z ≤ D x z := by
+  simpa only [sup_eq_right.mpr h] using D_project x k
+
+namespace Kit
+
+private lemma D_inf_left (x y : P) : D (x ⊓ y) x = D (x ⊔ y) y := by
+  rw [inf_comm, D_inf_eq, sup_comm, D_sym y]
+
+private lemma rectangle (x y : P) :
+    D x (x ⊔ y) + D (x ⊔ y) y = D x y ∧ D (x ⊓ y) (x ⊔ y) = D x y := by
+  -- Each diagonal has squared length at least the sum of the squares
+  -- of two adjacent sides. The quadrilateral inequality forces equality.
+  have original := D_project x (le_refl y)
+  have sorted := D_chain (show x ⊓ y ≤ y from inf_le_right) (show y ≤ x ⊔ y from le_sup_right)
+  rw [D_inf_eq, D_sym y] at sorted
+  have quad := D_quad (x ⊓ y) (x ⊔ y) x y
+  rw [D_inf_left, D_inf_eq, D_sym (x ⊔ y) x] at quad
+  constructor
+  · linarith only [original, sorted, quad]
+  · linarith only [original, sorted, quad]
+
+lemma D_top (x y : P) : D x (x ⊔ y) + D (x ⊔ y) y = D x y :=
+  (rectangle x y).1
+
+lemma D_bot (x y : P) : D x (x ⊓ y) + D (x ⊓ y) y = D x y := by
+  rw [D_sym x (x ⊓ y), D_inf_left, D_inf_eq, add_comm, D_top]
+
+lemma D_sort (x y : P) : D (x ⊓ y) (x ⊔ y) = D x y :=
+  (rectangle x y).2
+
+/-- Quadratic remainder for positive-part square. -/
+lemma D_taylor (x y : P) (c : ℝ) :
+    |D (shift x c ⊔ y) y - D (x ⊔ y) y - 2 * c * (tr (x ⊔ y) - tr y)| ≤ c ^ 2 := by
+  -- Test each projection against the other join.
+  have lower := D_project (shift x c) (show y ≤ x ⊔ y from le_sup_right)
+  have upper := D_project x (show y ≤ shift x c ⊔ y from le_sup_right)
+  have shifted := D_top (shift x c) y
+  rw [D_shift x (x ⊔ y)] at lower
+  rw [D_shift x y] at shifted
+  have nonneg : 0 ≤ D (shift x c ⊔ y) y - D (x ⊔ y) y - 2 * c * (tr (x ⊔ y) - tr y) := by
+    linear_combination lower + D_nn (shift x c ⊔ y) (x ⊔ y) - shifted + D_top x y
+  rw [abs_of_nonneg nonneg]
+  -- The squared distance from the shifted old join to the new join
+  -- accounts for the gap in the upper bound.
+  have gap := D_nn (shift (x ⊔ y) c) (shift x c ⊔ y)
+  rw [D_shift] at gap shifted
+  linear_combination upper + gap + shifted - D_top x y
+
+end Kit
+
+export Kit (D_top D_bot D_sort D_taylor)
 
 lemma D_mid (x y z w : P) :
     2 * D (seg x y (1/2)) (seg z w (1/2)) ≤ D x z + D y w := by

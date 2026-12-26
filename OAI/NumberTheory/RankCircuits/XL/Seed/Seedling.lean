@@ -69,7 +69,7 @@ private lemma expo {q : Nat.Primes} (ne : q ≠ trio) {n : ℕ}
     exact_mod_cast h
   rw [Nat.factorization_eq_zero_of_not_dvd d]; exact Nat.zero_le _
 
-private lemma buds [Analytic.Lantern] (h : w.Realized) :
+private lemma buds (h : w.Realized) :
     Classic.Bud trio w.lvl w.shoot.trFr := by
   obtain ⟨f,d,e⟩ := h
   refine raiseWeight w.lvl_pos w.lvl_dvd f d (by rw [funext e]; exact w.good) ?_
@@ -77,7 +77,7 @@ private lemma buds [Analytic.Lantern] (h : w.Realized) :
   change (uh (cycl trio _) • w.S _).trace = _
   rw [cycl_frob ne.symm,Matrix.trace_smul,smul_eq_mul]
 
-theorem octagon_of [Analytic.Lantern] (h : ∀ r : GRes trio, r.Adequate → ∃ w : Frond r, w.Realized)
+theorem octagon_of (h : ∀ r : GRes trio, r.Adequate → ∃ w : Frond r, w.Realized)
     : Octagon where
   bloom p hp r adeq := by
     obtain rfl : p = trio := Subtype.ext hp

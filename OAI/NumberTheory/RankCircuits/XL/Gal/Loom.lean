@@ -47,23 +47,4 @@ def Anchor.Power
           → (∀ j, (fun i => (z i).tr (gs j)) ∈ R)
           → ∀ g, (fun i => (z i).tr g) ∈ R
 
-class Loom : Prop where
-  trace_gen
-    {p : Nat.Primes} {a : Anchor p} {ι : Type} [Finite ι]
-    (z : ι → Packet a)
-    {R : Subalgebra ℤ_[p] (ι → QL p)} (ht : ∀ g, (fun i => (z i).tr g) ∈ R)
-    : EntriesIn R (fun i => (z i).toLifting)
-  gauges {p q : Nat.Primes} (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5) (r : LRes p q)
-    : ∃ b : Gauge r, (q = p → Nonempty (Chart b Set.univ)) ∧ (q ≠ p → b.Away)
-  auxiliary
-    {p : Nat.Primes} (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5) (a : Anchor p) (had : a.bar.Adequate)
-    (S : Finset Nat.Primes)
-    (hm : p ∈ S) (hur : ∀ q ∉ S, a.bar.Ur q) (b : (q : S) → Gauge (a.bar.here q.val))
-    : ∃ e h : ℕ,
-      e + (∑ q : S, (a.bar.here q.val).h0) + 1 = h
-        ∧ ∀ n : ℕ,
-          1 ≤ n
-            → ∃ Q : Finset Nat.Primes,
-              Q.card = h ∧ a.Aux S n Q ∧ ∃ gs : Fin e → GQ, Anchor.Power b Q gs
-
 end OAI.NumberTheory.RankCircuits.XL.Gal

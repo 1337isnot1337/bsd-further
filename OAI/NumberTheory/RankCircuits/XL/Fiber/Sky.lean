@@ -29,8 +29,6 @@ def sky (q : Primes) : Set (AV X) :=
 lemma Seat.cut (r : Seat q) : r.w ∈ sky q := .inl ⟨r,rfl⟩
 lemma Sail.cut (s : Sail q) : s.w ∈ sky q := .inr ⟨s,rfl⟩
 
-variable [FiberAPI]
-
 lemma sky_na {w} (h : w ∈ sky q) : IsNonarchimedean w := by
   rcases h with ⟨r,rfl⟩ | ⟨s,rfl⟩
   · exact r.na
@@ -59,7 +57,7 @@ lemma finite_poles (hu : U ⊆ sky q) (x) :
   by_cases n : x = 0
   · simp [poles,n, not_lt.mpr (zero_le_one : (0:ℝ) ≤ 1)]
   have h := finite_via (g := cutBall A.F)
-    (Passive.finite_support n (NeZero.pos A.M)) (by
+    (FieldChart.finite_support A.M n) (by
       intro v _ w _ e
       refine twins_iff.mpr fun y hy => ?_
       have : y ∈ closedUnit (full A.M) v ↔ y ∈ closedUnit (full A.M) w := by rw [e]

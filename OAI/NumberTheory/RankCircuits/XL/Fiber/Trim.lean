@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Bar
 
@@ -26,7 +27,7 @@ variable {q : Primes}
 
 namespace Page.Point
 
-variable [FiberAPI] {A : Page q} {x : A.Point}
+variable {A : Page q} {x : A.Point}
 
 /-- There is always a needle through a point. -/
 lemma pin (x : A.Point) : ∃ t f, Needle q t f ∧ f ∈ x.m := by

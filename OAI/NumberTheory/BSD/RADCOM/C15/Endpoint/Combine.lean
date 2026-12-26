@@ -140,7 +140,7 @@ lemma rational_site {E : Curve} {x : Coord → Option KB}
   · exact ⟨0, fun Q hQ => (h ⟨Q,hQ⟩).elim⟩
 
 section
-variable [BackAPI] [Arithmetic]
+variable [BackAPI]
 section
 variable [W.Strict]
 
@@ -184,7 +184,7 @@ private lemma enough {R : ℝ} (hR : 0 < R) (ha : 0 < a) (C : ℝ) :
 /-- One positive rate suffices. Once a relation has been scaled far enough,
 combine the tickets at that scale and compare the descent and gain bounds. -/
 public theorem independence
-    [BackAPI] [Arithmetic] [Tower.BaseMultAPI]
+    [BackAPI]
     {T : Tower} {W : Coh} {a : ℕ} [T.Laws] [T.Levels] [T.Bridge] [W.Coords]
     (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer]
     (ha : 0 < a) (h : M.Supported) :

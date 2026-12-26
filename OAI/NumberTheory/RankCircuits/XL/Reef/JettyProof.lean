@@ -1,10 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Geometry
-public import OAI.NumberTheory.RankCircuits.XL.Reef.Jetty
+public import OAI.NumberTheory.RankCircuits.XL.Reef.Ledge
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Generic
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Mast
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Cruise
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Sparks
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Flare
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
 
 @[expose] public section
@@ -20,10 +22,13 @@ private lemma puff (p : Nat.Primes) :
   exact ⟨b,Nat.cast_ne_zero.mpr h.pos.ne',fun x hx => by
     rw [Nat.cast_smul_eq_nsmul]; exact h.es x hx⟩
 
-theorem jetty [Geometry] [Ledge] [Germs] [Sparks] [Sys.Bell] : Jetty where
-  signal {E} _ P hP {p} hp W hr hi := by
-    obtain ⟨c⟩ := Jet.cruise P hP
-    obtain ⟨A, ha, _⟩ := Ledge.matchPoly E
-    have he := ha p hp W hr
-    obtain ⟨r⟩ := hr
-    exact (c.braid r).signal hi (Sys.Bell.diagnostic W hp hi) he (puff p) scalar_V (Sparks.law p)
+theorem signal_of_transcendental [Geometry] [Ledge] [Sys.Bell]
+    {E : WeierstrassCurve ℚ} [E.IsElliptic]
+    (P : Pt (spread E Xcyc)) (hP : Transcendental ℚ P.x)
+    {p : Nat.Primes} (hp : 2 < p.val) (W : GRep p) (hr : Realizes E W) (hi : W.Irred) :
+    Classic.Signal p W.trFr := by
+  obtain ⟨c⟩ := Jet.cruise P hP
+  obtain ⟨A, ha, _⟩ := Ledge.matchPoly E
+  have he := ha p hp W hr
+  obtain ⟨r⟩ := hr
+  exact (c.braid r).signal hi (Sys.Bell.diagnostic W hp hi) he (puff p) scalar_V (loopLaw p)

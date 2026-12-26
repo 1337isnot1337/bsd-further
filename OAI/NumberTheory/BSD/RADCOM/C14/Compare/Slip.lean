@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
 
@@ -16,33 +17,36 @@ private lemma one_slip (h : x ≤ (d ⊓ y) ⊔ p) :
     _ = d ⊓ p ⊔ (d ⊓ y) := (inf_sup_assoc_of_le _ inf_le_left).symm
     _ ≤ _ := sup_le le_sup_right (inf_le_right.trans le_sup_left)
 
-private lemma two_slips (h : x ≤ (d ⊓ y) ⊔ p) (h' : x' ≤ (d ⊓ y') ⊔ p)
-    (hw : (y ⊔ q) ⊓ (y' ⊔ q) ≤ w ⊔ q) :
-    gap (d ⊓ ((x ⊓ x') ⊔ p)) (d ⊓ (w ⊔ q)) ≤ 2 * gap (d ⊓ p) q := by
-  let a := d ⊓ ((x ⊓ x') ⊔ p)
-  rw [gap_eq, ← inf_assoc, inf_eq_left.mpr inf_le_left, ← gap_eq, two_mul]
-  refine (gap_mono (x := a) (y := _ ⊓ _) ?_ hw).trans <|
-    (gap_inf_le ..).trans (add_le_add (one_slip h) (one_slip h'))
-  exact le_inf (inf_le_inf_left _ <| sup_le_sup_right inf_le_left _)
-    (inf_le_inf_left _ <| sup_le_sup_right inf_le_right _)
-
 /-- Error in replacing a vertical factor by a surrogate.
 `x`, `x'` are grids with vertical packets; `y`, `y'` corresponding
 grids with surrogate packets. `p`, `q` are sums of twenty auxiliary
-packets; `d` is the cone used for transfer. -/
+packets; `d` is the cone used for transfer.
+
+Choose representatives *in the first grid* modulo `p`. This costs nothing,
+so only the second grid and the return trip contribute to the error. -/
 public theorem slip
     (h : x ≤ (d ⊓ y) ⊔ p)
     (h' : x' ≤ (d ⊓ y') ⊔ p)
     (hw : (y ⊔ q) ⊓ (y' ⊔ q) ≤ w ⊔ q)
     (hspan : w ≤ (d ⊓ w) ⊔ q) :
     gap ((x ⊓ x') ⊔ p) (w ⊔ p) ≤
-      2 * gap (d ⊓ p) q + gap (d ⊓ q) p := by
-  have hdp : (x ⊓ x') ⊔ p ≤ d ⊔ p := sup_le
-    (inf_le_left.trans <| h.trans <| sup_le_sup_right inf_le_left _) le_sup_right
-  have hm : gap (d ⊓ ((x ⊓ x') ⊔ p)) (w ⊔ p) ≤ _ :=
-    (gap_triangle ..).trans (add_le_add (two_slips h h' hw) (one_slip hspan))
-  replace hm := (gap_sup_right_le _ _ p).trans hm
-  rwa [sup_assoc, sup_idem, inf_comm d, inf_sup_assoc_of_le _ le_sup_right,
-    inf_eq_left.mpr hdp] at hm
+      gap (d ⊓ p) q + gap (d ⊓ q) p := by
+  let u := ((x ⊓ x') ⊔ p) ⊓ (d ⊓ y)
+  have hu : u ⊔ p = (x ⊓ x') ⊔ p := by
+    unfold u
+    rw [inf_sup_assoc_of_le _ le_sup_right]
+    exact inf_eq_left.mpr (sup_le (inf_le_left.trans h) le_sup_right)
+  have low : u ≤ d ⊓ y := inf_le_right
+  have high : u ≤ d ⊓ (x' ⊔ p) :=
+    le_inf (low.trans inf_le_left) (inf_le_left.trans (sup_le_sup_right inf_le_right _))
+  have lift : u ⊓ (y' ⊔ q) ≤ d ⊓ (w ⊔ q) :=
+    le_inf (inf_le_left.trans (low.trans inf_le_left))
+      ((inf_le_inf_right _ (low.trans (inf_le_right.trans le_sup_left))).trans hw)
+  have bound := gap_triangle u (u ⊓ (y' ⊔ q)) (w ⊔ p)
+  rw [gap_inf] at bound
+  have total := (gap_sup_right_le _ _ p).trans <| bound.trans <| add_le_add
+    ((gap_mono_left high _).trans (one_slip h'))
+    ((gap_mono_left lift _).trans (one_slip hspan))
+  rwa [hu, sup_assoc, sup_idem] at total
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

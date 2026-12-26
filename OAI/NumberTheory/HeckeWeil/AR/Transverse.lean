@@ -18,9 +18,7 @@ lemma slide_cont {X : Type*} [Cat X] {D : Tits X}
     Continuous (fun i => slide (f i) (g i)) :=
   continuous_op slide continuous_slide hf hg
 
-attribute [local instance] longitudeTheory
-
-namespace Spot
+open Spot
 
 private lemma closed_domain {X Y : Type*} [MetricSpace X] [MetricSpace Y]
     [CompleteSpace Y] {g : Set (X × Y)} (hg : IsClosed g)
@@ -121,7 +119,7 @@ lemma sun_dil (hx : Lit R d x) (s : ℝ) :
   · rw [dil_nonpos hs, dil_nonpos hs, proj_zero]
   rw [dil_proj hs]
 
-lemma charge_rebase (hx : Lit R d x) {z : ℝ → Y} {b : Tra (hR.dir d)} (hz : Lim z b) :
+lemma tendsto_charge (hx : Lit R d x) {z : ℝ → Y} {b : Tra (hR.dir d)} (hz : Lim z b) :
     Tendsto (fun t => charge R x (z t) - t * pair x d)
       atTop (𝓝 (charge (sun hR d) (proj (rad d) x) b + corr R d x)) := by
   nth_rw 2 [charge]
@@ -149,7 +147,7 @@ lemma solar_sun : IsSolar (sun hR d) :=
   ⟨fun a => size_graph (sun_mem hR hd a),
     fun _ _ => dist_graph (sun_mem hR hd _) (sun_mem hR hd _)⟩
 
-lemma slide_sun (a : Tra (rad d)) (s : ℝ) :
+lemma sun_slide (a : Tra (rad d)) (s : ℝ) :
     sun hR d (slide a s) = slide (sun hR d a) s :=
   sun_eq (slide_graph (sun_mem hR hd _) _)
 
@@ -162,25 +160,25 @@ lemma lim_launch_dense (x : X) :
   rw [← sun_proj hR hy]
   exact ((solar_sun hR hd).dist_le ..).trans_lt ((dist_proj_le ..).trans_lt hxy)
 
-lemma lim_dense (x : X) {s : ℝ} (hs : 0 ≤ s) :
+lemma lim_sun_dense (x : X) {s : ℝ} (hs : 0 ≤ s) :
     Lim (fun t => flow (hR.dir x) (R (dil t d)) s)
       (sun hR d (dil s (proj (rad d) x))) := by
   simpa only [hR.launch_dil, hR.dir_apply, ← dil_proj hs] using lim_launch_dense hR hd (dil s x)
 
-lemma longitude_of_sun (a : Tra (rad d)) : longitude (sun hR d a) = longitude a :=
+lemma longitude_sun (a : Tra (rad d)) : longitude (sun hR d a) = longitude a :=
   longitude_graph (sun_mem hR hd a)
 
-lemma charge_left (a : Tra (rad d)) (s : ℝ) (b : Tra (hR.dir d)) :
+lemma charge_sun_slide (a : Tra (rad d)) (s : ℝ) (b : Tra (hR.dir d)) :
     charge (sun hR d) (slide a s) b = charge (sun hR d) a b + s * longitude b := by
   have g := solar_sun hR hd
   apply tendsto_nhds_unique_of_eventuallyEq (g.tendsto_pair ..) ((g.tendsto_pair ..).add_const _)
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-  rw [dil_slide ht.le, slide_sun hR hd, pair_slide, add_div, mul_assoc,
+  rw [dil_slide ht.le, sun_slide hR hd, pair_slide, add_div, mul_assoc,
     mul_div_cancel_left₀ _ ht.ne']
 
 end
 
-lemma axial [AxialCone X] [Axial Y] {R : X → Y} (hR : AxialSolar R)
+lemma axialSolar_sun [AxialCone X] [Axial Y] {R : X → Y} (hR : AxialSolar R)
     {d : X} (hd : Dense {x | Lit R d x}) :
     AxialSolar (sun hR.toIsSolar d) := by
   have g := solar_sun hR.toIsSolar hd
@@ -189,29 +187,9 @@ lemma axial [AxialCone X] [Axial Y] {R : X → Y} (hR : AxialSolar R)
       (g.continuous.comp (continuous_id.shift continuous_const))
       (g.continuous.shift continuous_const)
   intro x s
-  rw [← slide_shift, ← proj_shift, slide_sun _ hd, slide_sun _ hd, ← slide_shift]
+  rw [← slide_shift, ← proj_shift, sun_slide _ hd, sun_slide _ hd, ← slide_shift]
   exact congrArg (slide · s)
     ((lim_launch_dense _ hd _).eq ((lim_launch_dense _ hd x).shift t)
       fun _ => hR.launch_shift ..)
 
-end Spot
-
-open Spot
-
-lemma sunTheory (X Y : Type*) [Cone X] [Cat Y] : SunTheory X Y where
-  corr_nonneg := fun hR => fun hx => corr_pos hR hx
-  tendsto_charge := fun hR => fun hx => fun hz => charge_rebase hR hx hz
-  lim_sun_dense := fun hR => fun hd => lim_dense hR hd
-  sun_slide := fun hR => fun hd => slide_sun hR hd
-  longitude_sun := fun hR => fun hd => longitude_of_sun hR hd
-  charge_sun_slide := fun hR => fun hd => charge_left hR hd
-
-end Tra
-
-instance transverseAPI : TransverseAPI where
-  longitude := Tra.longitudeTheory
-  solar := Tra.sunTheory
-  axialSolar_sun := fun hR => fun hd => Tra.Spot.axial hR hd
-  tendsto_pair_tra := Tra.tendsto_pair_proj
-
-end OAI.NumberTheory.HeckeWeil.AR
+end OAI.NumberTheory.HeckeWeil.AR.Tra

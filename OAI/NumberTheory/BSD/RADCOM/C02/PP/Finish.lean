@@ -161,7 +161,7 @@ lemma sup (h : Limit x P) (k : Limit y Q) :
 lemma move (e : Iso A B) (h : Limit x P) :
     Limit (motion e (.refl _) x) (fun n => Obj.move e (.refl _) (P n)) := by
   simp only [Limit, ← motion_put]
-  exact ((continuous_motion ..).tendsto x).comp h
+  exact ((continuous_motion e _ continuous_id).tendsto x).comp h
 
 lemma stack {x : I → Space E A L} {P : I → ℕ → Obj E A L}
     (h : ∀ i, Limit (x i) (P i)) :
@@ -169,7 +169,7 @@ lemma stack {x : I → Space E A L} {P : I → ℕ → Obj E A L}
   have t : Tendsto (fun n i => put (P i n)) atTop (𝓝 x) :=
     tendsto_pi_nhds.mpr h
   simp only [Limit, ← array_put]
-  exact ((continuous_array I).tendsto x).comp t
+  exact ((continuous_array I continuous_apply).tendsto x).comp t
 
 end Limit
 

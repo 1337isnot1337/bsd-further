@@ -109,7 +109,7 @@ structure Step (Y : Tests T W.N) (R : RStep T W P p.r U) : Prop extends p.Sound 
     g.cross Y (p.after R) m = g.cross Y p.v m
 
 variable [Laws] [Eul.GramTheory] [PhaseV.MaskTheory] [VMark.PECTheory] [Coh.HJetAPI]
-  [VMark.JointTheory] [Coh.MarkerAPI] (hy : Y.g.Good)
+  [VMark.JointTheory] (hy : Y.g.Good)
 include good hy
 
 lemma reading (s : p.Sound R) {i} (g : Panel T p.y i) {F} (hf : g.Matches (p.after R) F)

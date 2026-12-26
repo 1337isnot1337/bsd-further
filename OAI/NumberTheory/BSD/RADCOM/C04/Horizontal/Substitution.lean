@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 /-!
 # Substitutions on the horizontal system
 
-Pullback and deck actions; part of MarkerAPI.
+Pullback and deck actions, used in `MarkerProof`.
 -/
 
 public section
@@ -22,8 +22,6 @@ open Filter Sheet CategoryTheory AG Space Curve
 variable (W : Coh) [W.Coords] (E : Curve)
 variable {s t : Finset ℕ} {A B : HMat ℕ} {P Q : QMat ℕ ℕ}
 
-variable [Kit]
-
 lemma validPull (hp : Coh.CanPull A P) :
     Valid E A (A.pull P) (pull E A P) := by
   obtain ⟨_, _, ha, hb, h⟩ := hp.pd
@@ -33,7 +31,7 @@ private lemma pull_int (hp : Coh.CanPull A P) :
     W.Integral (W.horiz E A) (W.horiz E (A.pull P))
       (W.hsend E A (A.pull P) (pull E A P)) := by
   obtain ⟨_, _, ha, hb, _⟩ := hp.pd
-  exact (validPull E hp).integral_zero W (Kit.pull E ha hb hp.integral).2
+  exact (validPull E hp).integral_zero W (bounds_pull E ha hb hp.integral).2
 
 lemma eta_hpull (hp : Coh.CanPull A P) :
     W.η.arr (W.hpull E A P) = W.hsend E A (A.pull P) (pull E A P) :=
@@ -42,7 +40,7 @@ lemma eta_hpull (hp : Coh.CanPull A P) :
 private lemma deck_int (ha : A.PD s) {x : pt KB ⟶ E.world} (hx : IsOfFinAddOrder x) :
     W.Integral (W.horiz E A) (W.horiz E A)
       (W.hsend E A A (deck E A x)) :=
-  (valid_deck E ha hx).integral_zero W (Kit.deck E ha hx).2
+  (valid_deck E ha hx).integral_zero W (bounds_deck E ha hx).2
 
 lemma eta_deck (ha : A.PD s) {x : pt KB ⟶ E.world} (hx : IsOfFinAddOrder x) :
     W.η.arr (W.deck E A x) = W.hsend E A A (deck E A x) :=
@@ -84,7 +82,6 @@ lemma hpull_diagId (ha : A.PD s) :
   · rw [← Nat.cast_smul_eq_nsmul ℝ]
     exact ha.on.smul _
 
-omit [Kit] in
 private lemma pull_mul (ha : A.Allowed) (hb : B.Allowed) (hp : P.Integral True color color) :
     ∀ᶠ D in divFilter, ∀ x y,
       pull E (A+B) P D (x*y) = pull E A P D x * pull E B P D y := by
@@ -94,7 +91,6 @@ private lemma pull_mul (ha : A.Allowed) (hb : B.Allowed) (hp : P.Integral True c
 
 variable {x y : pt KB ⟶ E.world}
 
-omit [Kit] in
 private lemma deck_mul (ha : A.Allowed) (hb : B.Allowed) (hx : IsOfFinAddOrder x) :
     ∀ᶠ D in divFilter, ∀ a b,
       deck E (A+B) x D (a*b) = deck E A x D a * deck E B x D b := by
@@ -134,9 +130,8 @@ lemma deck_iso (ha : A.PD s) (hx : IsOfFinAddOrder x) :
   · rw [← deck_add W E ha hx.neg hx, neg_add_cancel, deck_zero W E ha, W.src_deck]
   · rw [← deck_add W E ha hx hx.neg, add_neg_cancel, deck_zero W E ha, W.tgt_deck]
 
-variable [LitMult.Arithmetic] {m : LitMult E}
+variable {m : LitMult E}
 
-omit [Kit] [LitMult.Arithmetic] in
 lemma act_eq (A B m) : W.act E A B m = W.hsend E A B (mul m) := rfl
 
 lemma deck_act (ha : A.PD s) (hb : B.PD s) (hm : LitMult.Adm (B-A) m)

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.GenericMap
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic
 
 /-! Tensor property of interpolated actions. -/
@@ -30,8 +31,6 @@ lemma fitBox_add (hd : b.Apart c)
 
 variable {T : Tower} {W : Coh} [T.CoreBridge] [W.Coords]
     (M : Mix T W a) [M.Interpolated] {m n : LitMult T.E}
-
-variable [Coh.HorizontalAPI]
 
 lemma tensor_box (hd : b.Apart c)
     (h : b.FitBox A B d) (k : c.FitBox A' B' e)

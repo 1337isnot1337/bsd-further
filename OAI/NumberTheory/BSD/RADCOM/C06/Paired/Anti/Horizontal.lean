@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Orient
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
@@ -79,8 +79,6 @@ private lemma cleans [WallDetTheory] (room : (A - d - d).PD s) :
     W.hwallsAt_d_mk _ _ _ _ _ _ _ _ B, sub_add_cancel,
     W.hwallsAt_im_mk _ _ _ _ _ _ B, W.hwallsAt_im_mk _ _ _ _ _ _ room] at c
   exact c
-
-variable [HorizontalAPI] [Arithmetic]
 
 private lemma filled_of_adm {m e : LitMult E} {D : HMat ℕ}
     (room : (A - D - d - d).PD s)
@@ -174,7 +172,7 @@ private lemma orient_of_cover [WallDetTheory]
 
 end Wall
 
-variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] [MarkerAPI]
+variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
 
 private lemma mark_cover {D : HMat ℕ} {u z : T.A}
     (room : (A-D-D).PD s) (on : D.On s) (step : D.Step) (pen : T.Pencil D u z) :
@@ -188,6 +186,7 @@ private lemma mark_cover {D : HMat ℕ} {u z : T.A}
   rwₒ [(W.place p).im_redArr _ (W.tgt_mark ..), (W.place p).im_redArr _ (W.tgt_mark ..),
     ← Arr.map_sup, c, map_full, ((W.place p).epi_reduce ..).im, Place.tgt_reduce]
 
+omit [T.Laws] in
 private lemma eq_mark {D : HMat ℕ} {u : T.A}
     (pos : 0 ≤ b) (B : (A-D).PD s) (ha : A.PD s) (hu : u ∈ T.H D) :
     (W.place p).redArr b (W.mark T (A-D) A u) =
@@ -196,7 +195,7 @@ private lemma eq_mark {D : HMat ℕ} {u : T.A}
     (W.neutral_horiz T.E ha).bundle (W.mark_on T _ _ u)).shadow
   rw [← c, W.eta_mark T B ha (by simpa), sub_sub_cancel]; rfl
 
-variable [Arithmetic] [Tower.BaseMultAPI] [HWallsAPI] [HJetAPI] [WallDetTheory]
+variable [HWallsAPI] [HJetAPI] [WallDetTheory]
 
 theorem orients (good : T.E.Good p) (pos : 0 < b)
     {t : Finset ℕ} {g : ℕ → (a.curve T.E).dyadic} {x : ℕ → ℝ}

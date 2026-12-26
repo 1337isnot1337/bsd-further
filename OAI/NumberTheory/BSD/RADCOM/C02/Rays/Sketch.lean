@@ -64,11 +64,6 @@ lemma Specimen.integrated {n} {l k} {e f} {C C'} (x : Specimen a n l e C)
         ((∫ r in dial p, e r + f r + meshLoss p v n ∂dR) / Tape.n n) := by
   let d := (Tape.n n : ℝ)^2 * M.val n
   have hd : 0 < d := mul_pos (sq_pos_of_pos (Tape.n_pos_real _)) (M.pos_real _)
-  have t : 0 ≤ Tape.n n * v := by positivity
-  have tot : (l.side k).total (Tape.n n * v) =
-      ∫ r in dial p, (l.side k).g r (Tape.n n * v) ∂dR :=
-    (setIntegral_eq_integral_of_forall_compl_eq_zero
-      (fun _ hr => x.good.g_zero (G.primary n) t hr)).symm
   have id (w E : ℝ) :
       2 * (w / ((Tape.n n : ℝ) * M.val n)) * (E / Tape.n n) =
         2 * w * E / d := by
@@ -77,8 +72,8 @@ lemma Specimen.integrated {n} {l k} {e f} {C C'} (x : Specimen a n l e C)
     ring
   rw [Digit.Pos.nlen, Digit.Pos.nlen, ← sub_div, ← sub_div, abs_div, abs_of_pos hd, id]
   apply div_le_div_of_nonneg_right _ hd.le
-  rw [tot, ← Mesh.avg_sub, dR_mesh,
-    ← integral_sub ((x.good.side (G.primary n) y.good).g_int _ t).integrableOn
+  rw [x.good.total_dial, ← Mesh.avg_sub, dR_mesh,
+    ← integral_sub (x.good.g_integrable y.good _).integrableOn
       (int_mesh n (fun m => colength (a.val n m) - colength ((a ⊓ PosLat.shift b v).val n m))),
     ← integral_const_mul, ← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le (hi.const_mul _) ?_

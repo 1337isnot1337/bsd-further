@@ -12,8 +12,7 @@ Preserves the light ring, and full levels. Conjugation of the special-linear
 actions. Fields of definition and finiteness. The essential inputs for
 these facts are supplied by the MCurve library.
 
-This part uses the ℘ formulas (`Weighted`), as do various subsequent
-parts. Their proofs are delegated (XL Quasi).
+This part uses the ℘ formulas, as do various subsequent parts.
 -/
 
 @[expose] public section
@@ -36,8 +35,6 @@ lemma widen_auto (σ : Gal(ℂ/ℚ)) (s : ℂ⸨X⸩) :
 lemma auto_shape {σ : Gal(ℂ/ℚ)} {f g} (h : Conjugates N σ.toRingEquiv 0 f g) :
     hSeries σ (qxp (shape f)) = qxp (shape g) := by
   rw [shape_qxp h.left, shape_qxp h.right, ← widen_auto, h.infinity]
-
-variable [Weighted]
 
 lemma exists_diag_on (hx : x ∈ full N) (σ : Gal(ℂ/ℚ)) :
     ∃ y ∈ full N, qxp y = hSeries σ (qxp x) := by
@@ -131,7 +128,6 @@ lemma diagAct_fixed {σ : Gal(ℂ/ℚ)} (hx : x ∈ based K)
   rw [diagAct_coeff]
   exact h _ (mem_based.mp hx i)
 
-omit [Weighted] in
 lemma mem_of_fixed {z : ℂ}
     (h : ∀ σ : Gal(ℂ/ℚ), (∀ c ∈ K, σ c = c) → σ z = z) : z ∈ K := by
   have h' (σ : Gal(ℂ/K)) : σ z = z :=
@@ -160,7 +156,6 @@ lemma far_diag (σ : Gal(ℂ/ℚ)) (x) : far (diagAct σ x) = far x := by
   obtain ⟨s, hs⟩ := reads hx
   rw [far_def, far_def, hs.diagonal σ, hs, widen_orderTop, widen_orderTop, auto_orderTop]
 
-omit [Weighted] in
 lemma sgAct_shape (γ : SG) {f} (hf : Works f) :
     sgAct γ (shape f) = shape (SlashAction.map (0:ℤ) γ⁻¹ f) := by
   rw [sgAct, ratAct_shape _ hf]
@@ -191,7 +186,6 @@ lemma diagAct_line {u a} (h : Line u⁻¹ a 0) (σ : Gal(ℂ/ℚ)) (x) :
   ext i
   rw [← mul_div_cancel₀ i h.pos.ne', diagAct_coeff, h.coeff_b0, h.coeff_b0, diagAct_coeff]
 
-omit [Weighted] in
 lemma cyc_fixed (hK : HasRoots K N) {σ : Gal(ℂ/ℚ)} (h : ∀ c ∈ K, σ c = c) :
     cyc N σ.toRingEquiv = 1 := by
   symm
@@ -226,12 +220,10 @@ def Here (K : Subfield ℂ) (p : Polynomial ℂ) : Prop := ∀ i, p.coeff i ∈ 
 
 variable {t : X} {p : Polynomial ℂ}
 
-omit [Weighted] in
 lemma Here.lift (hp : Here K p) :
     ∃ P : Polynomial K, P.map K.subtype = p :=
   (mem_lifts _).mp ((lifts_iff_coeff_lifts p).mpr (fun i => ⟨⟨_, hp i⟩, rfl⟩))
 
-omit [Weighted] in
 lemma Here.eval_mem (hp : Here K p) (R : Subring X)
     (hK : ∀ c ∈ K, constX c ∈ R) (ht : t ∈ R) : aeval t p ∈ R := by
   rw [aeval_eq_sum_range]
@@ -239,23 +231,21 @@ lemma Here.eval_mem (hp : Here K p) (R : Subring X)
   rw [Algebra.smul_def]
   exact mul_mem (hK _ (hp i)) (pow_mem ht _)
 
-omit [Weighted] in
 lemma Here.based (hp : Here K p) (ht : t ∈ based K) :
     aeval t p ∈ based K :=
   hp.eval_mem _ (fun _ h => constX_mem_based.mpr h) ht
 
-omit [Weighted] [NeZero N] in
+omit [NeZero N] in
 lemma eval_full (ht : t ∈ full N) (p : Polynomial ℂ) :
     aeval t p ∈ full N :=
   Here.eval_mem (K := ⊤) (fun _ => trivial) (full N).toSubring
     (fun _ _ => constX_mem_full ..) ht
 
-omit [Weighted] [NeZero N] in
+omit [NeZero N] in
 lemma Here.fiber (hp : Here K p) (ht : t ∈ fiber N K) :
     aeval t p ∈ fiber N K :=
   ⟨eval_full ht.1 p, hp.based ht.2⟩
 
-omit [Weighted] in
 lemma Light.eval (ht : Light t) (p : Polynomial ℂ) : Light (aeval t p) :=
   Here.eval_mem (K := ⊤) (fun _ => trivial) lightAlg.toSubring
     (fun _ _ => Light.const _) ht
@@ -309,7 +299,6 @@ lemma descend_denom (ht : t ∈ based K) (hx : x ∈ based K)
   exact (coeff_map σ.toRingEquiv.toRingHom i).symm.trans
     (congrArg (fun q => q.coeff i) he.symm)
 
-omit [Weighted] in
 lemma eval_ne (ht : Transcendental ℂ t) (hp : p ≠ 0) : aeval t p ≠ 0 :=
   fun e => ht ⟨p, hp, e⟩
 

@@ -45,7 +45,6 @@ structure Mult (s : Finset ℕ) (A : HMat ℕ) (x : LitMult E) : Prop where
 theorem Mult.width (h : Mult s A x) : A.Width s := ⟨h.adm.allowed, h.support⟩
 
 theorem Mult.wall
-    [Arithmetic]
     {a} {v : QRow ℕ} {P : (Color.curve a E).Point KB} {r : ℚ}
     (hv : v.Integral True (fun _ => a) color) (hs : v.Cols s) (hP : IsOfFinAddOrder P) (hr : 0 ≤ r)
     : Mult s (r • v.sq) (wall E a v P r) where
@@ -166,7 +165,7 @@ end Match
 
 /-! ## Single wall -/
 
-theorem single_imgLE [Arithmetic]
+theorem single_imgLE
     {E : Curve} {A L : HMat ℕ} {m : LitMult E} {a : Color} {v : QRow ℕ} {P : (a.curve E).Point KB}
     {r : ℚ} (hL : L.Allowed) (hv : v.Integral True (fun _ => a) color)
     (hv1 : ∃ i, v () i = 1) (hP : IsOfFinAddOrder P) (hr : 0 ≤ r)

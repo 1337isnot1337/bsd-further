@@ -72,26 +72,17 @@ lemma f_real : (f q : ℝ) = (B q : ℝ) ^ 16 := by simp [f]
 lemma t_lt_X : (q.t : ℝ) < q.X := by
   rw [Param.X_eq]; exact_mod_cast Nat.lt_two_pow_self
 
-/-- `X = 2 ^ t ≥ 2 ^ 400 ≥ 10 ^ 120`. -/
 lemma X_ge : (10 : ℝ) ^ 120 ≤ q.X := by
-  rw [Param.X_eq]
-  calc (10 : ℝ) ^ 120 = ((10 : ℝ) ^ 60) ^ 2 := by ring
-    _ ≤ ((2 : ℝ) ^ 200) ^ 2 := by
-      gcongr; exact_mod_cast (by norm_num : (10 : ℕ) ^ 60 ≤ 2 ^ 200)
-    _ = 2 ^ (200 * 2) := (pow_mul _ _ _).symm
-    _ ≤ 2 ^ q.t := pow_le_pow_right₀ (by norm_num) ((by norm_num : 200 * 2 ≤ 10 ^ 100).trans q.t_ge)
+  simpa using q.absorb (a := 10 ^ 120) (k := 0) (n := 1) (by norm_num) (by decide) (by decide)
 
 /-- `B = X ^ (t + 1) ≥ X ^ 20` because `t ≥ 19`. -/
 lemma X_pow_le_B : q.X ^ 20 ≤ B q := by
   have ht : 19 ≤ q.t := (by norm_num : 19 ≤ 10 ^ 100).trans q.t_ge
   rw [B_real]; exact pow_le_pow_right₀ q.one_lt_X.le (by omega)
 
-/-- `log X ≥ log 2 ≥ 1 - 1 / 2` because `X ≥ 2`. -/
 lemma half_le_log_X : 1 / 2 ≤ log q.X := by
-  have h2 := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
-  have hX := X_ge q
-  have := Real.log_le_log (by norm_num : (0 : ℝ) < 2) (by linarith)
-  norm_num at h2
+  have := q.L_large
+  unfold Param.L Param.h at this
   linarith
 
 lemma log_B_sq : log ((B q : ℝ) ^ 2) = 2 * (q.t + 1) * log q.X := by
@@ -261,20 +252,6 @@ lemma depth_step (j : ℕ) : depth 4 (width q j) (N q j) ∈ Set.Ioc 0 0.1 := by
   rw [this]
   exact ⟨div_pos (by norm_num) (by linarith), by rw [div_le_iff₀ (by linarith)]; linarith⟩
 
-/-- `4096 * m ^ 50 ≤ 2 ^ m` for `m ≥ 10 ^ 100`: with `k = m / 120`,
-`m ≤ 2 ^ (k + 7)`, while `50 * (k + 7) + 12 ≤ 120 * k ≤ m`. -/
-lemma poly_le_two_pow {m : ℕ} (hm : 10 ^ 100 ≤ m) : 4096 * (m : ℝ) ^ 50 ≤ 2 ^ m := by
-  have hm' : 10000 ≤ m := le_trans (by norm_num) hm
-  have hk : m ≤ 2 ^ (m / 120 + 7) := by
-    have := Nat.lt_two_pow_self (n := m / 120)
-    rw [pow_add]; omega
-  have h : 4096 * m ^ 50 ≤ 2 ^ m :=
-    calc 4096 * m ^ 50 ≤ 2 ^ 12 * (2 ^ (m / 120 + 7)) ^ 50 :=
-          Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_left hk 50)
-      _ = 2 ^ (12 + (m / 120 + 7) * 50) := by rw [← pow_mul, ← pow_add]
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-  exact_mod_cast h
-
 /-- With `m = t + j`, the strike `X * 2 ^ j` is `2 ^ m`. The tail term of the fee is at most
 a multiple of `m ^ 2 / m ^ 6`, and the slope term is at most a multiple of `m ^ 3 / 2 ^ m`.
 Both are far below `1 / m ^ 2 ≤ 1 / ((j + 1) * (j + 2))`. -/
@@ -292,7 +269,9 @@ lemma fee_step (j : ℕ) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
     exact_mod_cast this
   have hJ0 : 0 ≤ J := by linarith [hJ.1]
   have hJm : J ≤ m := hJ.2.trans htm
-  have hpoly := poly_le_two_pow hmN
+  have hpoly : 4096 * (m : ℝ) ^ 50 ≤ 2 ^ m := by
+    refine le_trans ?_ (Param.dyadic_envelope hmN)
+    gcongr <;> nlinarith
   have hy : 0 < (H q : ℝ) := by linarith [one_le_H q]
   have hS0 : (0 : ℝ) < 2 ^ m := by positivity
   have hN : (N q j : ℝ) = H q * 2 ^ m := by rw [N_real, hS]
@@ -551,13 +530,6 @@ lemma detect (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ))
       (mul_le_mul_of_nonneg_left loss (by norm_num))) (by positivity))).trans ?_
   norm_num
 
-/-- `P ^ (-c) = 1 / X ^ n` when `n = 100 * c`, since `P = X ^ 100`. -/
-lemma P_rpow_neg (p : Param) {c : ℝ} (n : ℕ) (h : (n : ℝ) = 100 * c) :
-    p.P ^ (-c) = 1 / p.X ^ n := by
-  rw [Real.rpow_neg p.P_pos.le, one_div, Param.P, ← Real.rpow_natCast p.X 100,
-    ← Real.rpow_mul p.X_pos.le, ← Real.rpow_natCast p.X n, h]
-  norm_num
-
 /-- `A0 / 2 ≤ w ≤ 2 * A0` with `A0 = X ^ (2 * 10 ^ 9)`, up to one factor of `X`. -/
 lemma strike_bounds (p : Param) {w : ℝ} (hw : w ∈ Set.Icc (p.A0/2 : ℝ) (2*(p.A0:ℝ))) :
     p.X ^ 1999999999 ≤ w ∧ w ≤ p.X ^ 2000000001 := by
@@ -625,7 +597,7 @@ lemma high (p : Param) {J : ℝ} (hJ : J ∈ Set.Icc 1 (p.t : ℝ))
   obtain ⟨hg0, hg, hgl⟩ := grid_high p hJ (by linarith) hwu
   have hl := loss_high p hJ hw1 hwu
   have he := eta_high q p hJ hp hwl
-  rw [P_rpow_neg p 20 (by norm_num), P_rpow_neg p 10 (by norm_num)]
+  rw [p.inv_power 20 (by norm_num), p.inv_power 10 (by norm_num)]
   refine ⟨hw1, ⟨hg0, hg.trans ((inv_X_pow_small p (by norm_num)).trans (by norm_num))⟩,
     ⟨by positivity, (inv_X_pow_small p (by norm_num)).trans (by norm_num)⟩, hl.trans ?_,
     1 / p.X ^ 20, by positivity, ?_⟩

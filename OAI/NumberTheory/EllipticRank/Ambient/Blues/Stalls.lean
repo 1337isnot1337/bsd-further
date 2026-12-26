@@ -41,7 +41,7 @@ def ribbon (s : Slot) (x y : ℝˢ) (A : z.Col) : (z.V x ×ₕ z.V y).Sub :=
 lemma deny (x y) : (z.V x ×ₕ z.V y).den = ⊥ :=
   den_prod rfl rfl
 
-variable [z.Starry] (hs : z.Lamp s) (hx : z.cfg.Strip x) (hy : z.cfg.Strip y) (ha : z.Handy A)
+variable (hs : z.Lamp s) (hx : z.cfg.Strip x) (hy : z.cfg.Strip y) (ha : z.Handy A)
 include hs hx hy ha
 
 lemma ribbon_zone : (z.ribbon s x y A).zone = z.pairzone s x y A := by

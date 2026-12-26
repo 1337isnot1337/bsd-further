@@ -61,7 +61,7 @@ lemma meets_subtype_congr {α ι : Type*} [InfSet α]
   obtain rfl : p = q := funext fun i => propext (h i)
   exact congrArg (meets x) (funext fun i => f i i.property i.property)
 
-variable [W.Here] [M.Action] [Arithmetic] {v : QRow ℕ} (P : T.E.dyadic)
+variable [W.Here] [M.Action] {v : QRow ℕ} (P : T.E.dyadic)
 
 lemma wallMult_tensor (hd : b.Apart c) (hr : c.OK R)
     (hv : b.Row v) {s : ℚ} (hs : 0 ≤ s) (hf : b.Fits Q (s • v.sq)) :

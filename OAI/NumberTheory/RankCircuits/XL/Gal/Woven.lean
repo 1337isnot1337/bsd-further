@@ -88,15 +88,13 @@ theorem away (hp : 3 ≤ (p : ℕ)) (hne : q ≠ p) (r : LRes p q) : ∃ b : Gau
 
 end Still
 
-theorem loom [TW] : Loom where
-  trace_gen := Packet.trace_gen
-  gauges {p q} hp r := by
-    by_cases he : q = p
-    · subst q
-      obtain ⟨b, hb⟩ := Pit.atP hp r
-      exact ⟨b, fun _ => hb, fun h => (h rfl).elim⟩
-    · obtain ⟨b, hb⟩ := Still.away (by omega) he r
-      exact ⟨b, fun h => (he h).elim, fun _ => hb⟩
-  auxiliary := Auxiliary.auxiliary
+theorem exists_gauge {p q : Nat.Primes} (hp : (p : ℕ) = 3 ∨ (p : ℕ) = 5) (r : LRes p q) :
+    ∃ b : Gauge r, (q = p → Nonempty (Chart b Set.univ)) ∧ (q ≠ p → b.Away) := by
+  by_cases he : q = p
+  · subst q
+    obtain ⟨b, hb⟩ := Pit.atP hp r
+    exact ⟨b, fun _ => hb, fun h => (h rfl).elim⟩
+  · obtain ⟨b, hb⟩ := Still.away (by omega) he r
+    exact ⟨b, fun h => (he h).elim, fun _ => hb⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Gal

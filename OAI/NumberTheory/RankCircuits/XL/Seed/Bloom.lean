@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Might
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Lantern
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Octagon
 
 import OAI.NumberTheory.RankCircuits.XL.Seed.Seedling
@@ -15,7 +14,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 
 /-- Starting the lifting machine. -/
-theorem octagon [Might] [Analytic.Lantern] : Octagon := by
+theorem octagon [Might] : Octagon := by
   have := swoop.2.2
   apply Frond.octagon_of
   intro r ad

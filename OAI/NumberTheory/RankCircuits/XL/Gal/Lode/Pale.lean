@@ -108,16 +108,22 @@ lemma adjust_two (hp : 3 ≤ p.val) (V : GRep p) (hv : Settled V) :
 
 omit hq
 
-theorem twist_law : Twist where
-  find hp V hu := by
-    obtain ⟨U, h₁, su⟩ := adjust_odd hp V hu
-    let q : Nat.Primes := ⟨2, Nat.prime_two⟩
-    obtain ⟨W, h₂, sw, m⟩ := adjust_two (q := q) rfl hp U su
-    obtain ⟨z, sp⟩ := h₁.trans h₂
-    obtain ⟨d, hd⟩ := sp.rat
-    have hn : d ≠ 0 := by rintro rfl; rw [Rat.cast_zero] at hd; exact sp.ne (sq_eq_zero_iff.mp hd)
-    refine ⟨W, d, hn, ?_, sp.adequate, fun y hy => sp.rule' (hy.trans hd.symm)⟩
-    intro l hl
-    rcases l.2.two_le.eq_or_lt with e | e
-    · rwa [show l = q from Subtype.ext e.symm]
-    · exact odd_mild e hl (sw _ e)
+/-- A global integral representation has a quadratic twist which is mild everywhere away from p. -/
+theorem exists_mild_twist {p : Nat.Primes} (hp : 3 ≤ p.val) (V : GRep p)
+    (hu : ∀ᶠ q in cofinite, V.Ur q) :
+    ∃ (W : GRep p) (d : ℚ),
+      d ≠ 0 ∧ W.Mild ∧ (V.Adequate → W.Adequate)
+        ∧ ∀ z : QB,
+          z ^ 2 = d → ∀ g : GQ,
+            (g z = z → W.rho g = V.rho g) ∧ (g z = -z → W.rho g = - V.rho g) := by
+  obtain ⟨U, h₁, su⟩ := adjust_odd hp V hu
+  let q : Nat.Primes := ⟨2, Nat.prime_two⟩
+  obtain ⟨W, h₂, sw, m⟩ := adjust_two (q := q) rfl hp U su
+  obtain ⟨z, sp⟩ := h₁.trans h₂
+  obtain ⟨d, hd⟩ := sp.rat
+  have hn : d ≠ 0 := by rintro rfl; rw [Rat.cast_zero] at hd; exact sp.ne (sq_eq_zero_iff.mp hd)
+  refine ⟨W, d, hn, ?_, sp.adequate, fun y hy => sp.rule' (hy.trans hd.symm)⟩
+  intro l hl
+  rcases l.2.two_le.eq_or_lt with e | e
+  · rwa [show l = q from Subtype.ext e.symm]
+  · exact odd_mild e hl (sw _ e)

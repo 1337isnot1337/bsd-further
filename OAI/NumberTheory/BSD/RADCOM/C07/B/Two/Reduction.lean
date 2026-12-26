@@ -150,8 +150,8 @@ private lemma slotFacts [VMark.JointTheory] [VMark.PECTheory] :
     (events.quotient he w).ex⟩
 
 theorem twoPair
-    [Pen.Steps] [LoomTheory] [LitMult.Arithmetic] [Tower.BaseMultAPI]
-    [Coh.MarkerAPI] [Coh.HJetAPI] [JetLaw] [PacketRF.Pricing] [VMark.JointTheory] [VMark.PECTheory]
+    [Pen.Steps] [LoomTheory]
+    [Coh.HJetAPI] [JetLaw] [PacketRF.Pricing] [VMark.JointTheory] [VMark.PECTheory]
     : VMark.TwoPair := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ h v m B e y z c K hv good room valid signed he i j hi hj ne color_eq

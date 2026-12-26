@@ -78,7 +78,7 @@ lemma season (s : Shore p S R L) (dq : Disjoint Q S) (d : Dry b n Q)
     rw [e]
     exact (pass q ne).lower _ Q far
 
-variable [Sea] [Width] [Ihara]
+variable [Sea]
 
 lemma spring (s : Shore p S R L) :
     Spring b.anchor S R b.wheel b.tr (Harbor b.H L) where

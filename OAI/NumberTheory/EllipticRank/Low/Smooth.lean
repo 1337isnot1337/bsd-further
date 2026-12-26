@@ -53,6 +53,12 @@ def Sends {G L} (_ : Tune G L) (P Q : Prop) := P → Q
 
 theorem Sends.atHigh {G L} (t : Tune G L) {P Q : Prop} (p : P) (s : Sends t P Q) : Q := s p
 
+/-- To transfer a statement about every `i`, match the indices and transfer each instance.
+Hypotheses are indices too: a hypothesis of the new statement must imply the old one. -/
+theorem Sends.all {G L} {t : Tune G L} {ι κ : Sort*} {P : ι → Prop} {Q : κ → Prop}
+    (f : κ → ι) (h : ∀ i, Sends t (P (f i)) (Q i)) : Sends t (∀ i, P i) (∀ i, Q i) :=
+  fun p i => h i (p (f i))
+
 end OAI.NumberTheory.EllipticRank.Low
 
 declare_aesop_rule_sets [relay]

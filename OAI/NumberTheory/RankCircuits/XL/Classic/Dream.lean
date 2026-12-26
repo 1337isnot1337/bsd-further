@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Reverie
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Resultant
 public import OAI.NumberTheory.RankCircuits.XL.Cross.Fan
 
@@ -60,9 +61,9 @@ theorem readPage
     push Not at hx
     rw [P.vanish x hx, LinearMap.zero_apply]
 
-theorem reverie [Lantern] [Criterion] [Fan] : Reverie := by
-  constructor
-  intro A p t hp hs ht
+/-- A signal whose values are almost all traces gives weak modularity. -/
+theorem weak_of_signal [Fan] (hp : 2 < p.val) (hs : Signal p t)
+    (ht : ∀ᶠ q in cofinite, t q = A.trace q) : A.WeakMod := by
   obtain ⟨D, M, K, C, hM, sig⟩ := hs
   obtain ⟨K', hK⟩ := large_iff.mp (A.often.and (ht.and ((large_not_dvd hM).and (large_val K))))
   let B := max p.val K'

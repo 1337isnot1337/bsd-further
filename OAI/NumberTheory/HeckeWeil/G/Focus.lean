@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.TraBlocks
 public import OAI.NumberTheory.HeckeWeil.G.Trim
-public import OAI.NumberTheory.HeckeWeil.AR.TraSun
+public import OAI.NumberTheory.HeckeWeil.AR.Transverse
 
 @[expose] public section
 noncomputable section
@@ -100,8 +101,6 @@ include hd
 
 lemma lit_dense : Dense {x | Lit (S.R v) (f.d A) x} :=
   (hd A).mono fun _ => f.lit v
-
-variable [TransverseAPI.{1}]
 
 lemma solar : AxialSolar (f.R v (A := A)) :=
   axialSolar_sun (S.solar v) (f.lit_dense v hd)

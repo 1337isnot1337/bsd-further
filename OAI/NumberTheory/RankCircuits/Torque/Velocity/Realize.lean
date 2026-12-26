@@ -21,18 +21,6 @@ lemma UnitSeg.cast {t} (h : UnitSeg t) (g : Scale) :
 namespace Focus.Tang
 variable {C : Focus V} {X Y : V.Pt} {x y : C.Tang}
 
-private lemma taylor (x y : C.Tang) (c : ℝ) :
-    |(x.translate c ⊔ y).square y - (x ⊔ y).square y -
-      2*c*((x ⊔ y).trace - y.trace)| ≤ c^2 := by
-  have h := x.rep.sup y.rep
-  shadow_part g.R [((x.rep.translate c).sup y.rep).sq y.rep, h.sq y.rep, h.diff y.rep]
-  apply AlmostLE.of_le
-  apply abs_le.mpr
-  constructor <;> flat (mass := C.mass) x.out y.out
-  · cash
-  · cash
-
-
 private lemma tight (x y : C.Tang) (ε : ℝ) (h : 0 < ε) :
     ∃ T : ℝ, ∀ t ≥ T, (x.translate (-t) ⊔ y).square y ≤ ε := by
   let r := Real.sqrt ε
@@ -82,23 +70,6 @@ instance : Kit C.Tang where
     shadow_part g.R [(x.rep.inf y.rep).sq (u.rep.inf v.rep),
       (x.rep.sup y.rep).sq (u.rep.sup v.rep), x.rep.sq u.rep, y.rep.sq v.rep]
     exact AlmostLE.of_le (Pt.d_sort ..)
-  D_top x y := by
-    have h := x.rep.sup y.rep
-    shadow_part g.R [x.rep.sq h, h.sq y.rep, x.rep.sq y.rep]
-    apply promote
-    flat x.out y.out
-    cash
-  D_bot x y := by
-    have h := x.rep.inf y.rep
-    shadow_part g.R [x.rep.sq h, h.sq y.rep, x.rep.sq y.rep]
-    apply promote
-    flat x.out y.out
-    cash
-  D_sort x y := by
-    shadow_part g.R [(x.rep.inf y.rep).sq (x.rep.sup y.rep), x.rep.sq y.rep]
-    apply promote
-    flat x.out y.out
-    cash
   D_shift x y c := by
     shadow_part g.R [(x.rep.translate c).sq y.rep, x.rep.sq y.rep, x.rep.diff y.rep]
     apply promote
@@ -117,7 +88,6 @@ instance : Kit C.Tang where
     have t := x.out.owe_neg y.out 0
     rw [neg_zero, zero_mul] at t
     trop
-  D_taylor := by apply taylor
   D_tail := by apply tight
 
 lemma Seen.seg (h : x.Seen X) (k : y.Seen Y) (t : ℝ) :

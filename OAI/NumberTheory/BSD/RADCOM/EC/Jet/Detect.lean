@@ -176,8 +176,6 @@ private theorem cuts_transverse
 /-! ## Service -/
 
 section
-variable [Arithmetic]
-
 private theorem assoc (hf : f.Valid s) : ∀ᶠ D in divFilter, Assoc f D :=
   wall_associated E hf.integral (E.dyadic_le_tors f.g.property) hf.pos.le
 
@@ -186,7 +184,7 @@ private theorem mult (hf : f.Valid s) : Mult s f.dec f.m :=
 
 end
 
-public theorem kernel [Arithmetic] : C14.Detect.Kernel where
+public theorem kernel : C14.Detect.Kernel where
   rectangle := by
     intro E J _ _ f h s A _ hf hh hi hit w pd
     apply img_cuts w (mult hf) (fun j => mult (hh j)) pd

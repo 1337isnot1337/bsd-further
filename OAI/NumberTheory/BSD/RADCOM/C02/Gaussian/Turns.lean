@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Gaussian.Trim
 public import OAI.NumberTheory.HeckeWeil.EN.LandSys
@@ -282,7 +283,7 @@ lemma landed (h : StepRelays u.step) :
 
 end
 
-variable [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI]
   [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
 
 lemma land {ok final : Stage ν → Prop} (hk : Stable ok)

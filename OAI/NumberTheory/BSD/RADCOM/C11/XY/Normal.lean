@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.High
@@ -67,14 +68,12 @@ variable [Infinite T]
 
 lemma down (N : Normal B U) {d} (hd : 1 ≤ d) {f}
     (hf : f ∈ U (d+1)) (h : f 0 = 0) : ∃ g ∈ U d, f = sm B.s g := by
-  obtain ⟨D, hc, hx⟩ := exists_avoiding (0 : T) d
-  obtain ⟨g, hg, e⟩ := (N.code hd).onto hc f
-  have hd' : (insert 0 D).card = d + 1 := by rw [card_insert_of_notMem hx, hc]
-  refine ⟨g, hg, (N.code (by omega)).ext hf (N.up hd hg) hd' ?_⟩
-  intro t ht
-  rcases mem_insert.mp ht with rfl|ht
-  · rw [sm_apply, B.s0, zero_smul, h]
-  · rw [sm_apply, B.s1 t (ne_of_mem_of_not_mem ht hx), one_smul, e t ht]
+  refine N.toHigh.divide hd (card_singleton 0) B.s_mem ?_ hf ?_
+  · intro t
+    rcases eq_or_ne t 0 with rfl | ht
+    · simp [B.s0]
+    · simp [B.s1 t ht, ht]
+  · simpa using h
 
 lemma down₂ (N : Normal B U) {f} (hf : f ∈ U 2) (h : f 0 = 0) :
     ∃ r : R, f = fun t => B.s t • r := by

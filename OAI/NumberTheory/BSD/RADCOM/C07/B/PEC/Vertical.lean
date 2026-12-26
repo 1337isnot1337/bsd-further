@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Pattern
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
@@ -49,8 +49,6 @@ variable
   {P : GoodSet} [W.RRegular P]
   {h : Color} {v : VMark T h W P} {c K w : ℝ} {g : (h.curve T.E).dyadic}
 
-variable [Coh.MarkerAPI]
-
 omit [T.Laws] [T.Levels] in
 private theorem dp (hp : v.PECLaw y ∅ c) (hi : i ∈ y)
     : (dpDom y).EqOn (v.rectKer ∅ B w (single B i g b)) (v.yKer B w i g b) := by
@@ -76,7 +74,6 @@ private theorem agree (hj : v.JointLaw y ∅)
     have e := prod.map ha hc hz hz hs (T.one_at 0)
     rwa [add_zero, add_zero, mul_one, one.map_one hz, one.obj, Tensor.id_one, mul_one] at e
 
-omit [Coh.MarkerAPI] in
 private theorem room : Room h y ∅ := by constructor <;> simp
 
 private theorem transfer
@@ -96,7 +93,7 @@ private theorem transfer
 
 end
 
-public theorem verticalTheory [Coh.MarkerAPI] [Steps] [JointTheory] [PECTheory]
+public theorem verticalTheory [Steps] [JointTheory] [PECTheory]
     : VerticalTheory where
   packet hv good := ⟨
     fun hi B w g b => (transfer hv (hv.pec good room) hi B w g b).1,

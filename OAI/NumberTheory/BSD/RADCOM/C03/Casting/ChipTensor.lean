@@ -129,8 +129,6 @@ lemma pane_right (x : Chip S A ι) (h : Nonempty (ι × κ)) :
 
 variable [Polished S.X]
 
-variable [Cell.ExactTheory]
-
 lemma right_map [DecidableEq κ] (m : Wire A ι τ) (x : Chip S A ι) :
     right z κ (map m x) =
       map (Wire.tensor z m (1 : Wire B κ κ)) (right z κ x) := by

@@ -2,7 +2,10 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sounding
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Jump
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Launch
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Signal
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Playback
 
 @[expose] public section
@@ -54,7 +57,7 @@ lemma play_roll (s : Script p) (g : GA) : Commute (play b.tr s) (roll p b.H g) :
   | mul _ _ h k => rw [map_mul]; exact h.mul_left k
   | add _ _ h k => rw [map_add]; exact h.add_left k
 
-variable [Chebot] [Sea] [Width]
+variable [Chebot] [Sea]
 
 lemma hearing {N r} [NeZero N] (h : Classic.Step p N r b.seed.trFr) :
     ∃ t : Finset b.H, (∀ x ∈ t, Fixed (Level.gamma0 N) x) ∧
@@ -89,7 +92,7 @@ lemma hearing {N r} [NeZero N] (h : Classic.Step p N r b.seed.trFr) :
 
 end Bay
 
-variable [Chebot] [Sea] [Width]
+variable [Chebot] [Sea]
 
 lemma Voyage.visible
     {b : Bay p} {goal N} (v : Voyage b goal N) (bud : Classic.Bud p N b.seed.trFr) :
@@ -112,7 +115,7 @@ lemma Voyage.visible
   have kz : g • play b.tr s x = 0 := u.symm.trans (hs _ (Finset.mem_image_of_mem _ hx))
   exact (smul_left_cancel_iff g).mp (kz.trans (smul_zero g).symm)
 
-omit [Chebot] [Sea] [Width] in
+omit [Chebot] [Sea] in
 lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 < r)
     {x : b.H} (hx : Fixed (blank p (Level.full M)) x)
     (short : Cool (kPieces b.wheel) d x)
@@ -143,14 +146,15 @@ lemma Bay.relocate (b : Bay p) (t : Primes → ℤ_[p]) {M d B r : ℕ} (hr : 0 
   · apply SymH.val_injective
     rw [SymH.val_Hec, map_smul, hy, ← SymH.val_Hec, e q h, map_smul]
 
-theorem jump [Current] [Ihara] [TyphoonLaw] [Patch.Standard] : Jump where
-  signal {p seed goal N} h bud := by
-    obtain ⟨b, rfl, ⟨v⟩⟩ := h.voyage
-    obtain ⟨M, nz, C, w⟩ := v.sunshine b.sounding (v.visible bud)
-    obtain ⟨B, out⟩ := large_iff.mp ((eventually_cofinite_ne p).and (large_not_dvd nz))
-    let := bell
-    refine ⟨Bell.diagnostic goal h.three_le h.adequate.irred, M, B, C, nz, fun r hr => ?_⟩
-    obtain ⟨x, f, n, c, e⟩ := w r
-    refine b.relocate _ hr f c n (fun q hq => ?_)
-    obtain ⟨ne, nd⟩ := out q hq
-    exact (b.es ne (f.sph (by rw [blank_ne _ ne, Level.full_of_not_dvd nd]))).symm.trans (e _)
+theorem signal_of_launch [Current] [TyphoonLaw]
+    {seed goal : GRep p} {N : ℕ} (h : Launch seed goal N) (bud : Classic.Bud p N seed.trFr) :
+    Classic.Signal p goal.trFr := by
+  obtain ⟨b, rfl, ⟨v⟩⟩ := h.voyage
+  obtain ⟨M, nz, C, w⟩ := v.sunshine b.sounding (v.visible bud)
+  obtain ⟨B, out⟩ := large_iff.mp ((eventually_cofinite_ne p).and (large_not_dvd nz))
+  let := bell
+  refine ⟨Bell.diagnostic goal h.three_le h.adequate.irred, M, B, C, nz, fun r hr => ?_⟩
+  obtain ⟨x, f, n, c, e⟩ := w r
+  refine b.relocate _ hr f c n (fun q hq => ?_)
+  obtain ⟨ne, nd⟩ := out q hq
+  exact (b.es ne (f.sph (by rw [blank_ne _ ne, Level.full_of_not_dvd nd]))).symm.trans (e _)

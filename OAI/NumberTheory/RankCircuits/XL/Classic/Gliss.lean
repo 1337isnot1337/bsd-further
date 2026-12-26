@@ -86,7 +86,7 @@ def Stage (p : Primes) (t : Primes → ℤ_[p]) (M B N K : ℕ) : Prop :=
   ∀ (P : Page p t M B N) (x : Tide p t), stays M x →
     ∀ l : Ear p →+ ℂ, Records K (fun n => l (b P x n))
 
-theorem stage [Lantern] (p : Primes) (t : Primes → ℤ_[p]) (M B N)
+theorem stage (p : Primes) (t : Primes → ℤ_[p]) (M B N)
     (ha : ∀ q : Primes, B < q.val → ¬ q.val ∣ M) (hN : 0 < N) :
     ∃ K, 0 < K ∧ Stage p t M B N K := by
   obtain ⟨K,hK,T⟩ := tiles_modular N hN

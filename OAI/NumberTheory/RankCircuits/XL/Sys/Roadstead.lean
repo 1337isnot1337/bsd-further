@@ -26,7 +26,7 @@ lemma Eigen.script {x : b.sea} (e : b.Eigen V x) (f : Script p) :
     Wave.act (QL p) (play b.tr f) x = page V f • x :=
   word_wave (f := b.tr) (a := V.tr) e f
 
-lemma Post.visible [Width] (h : b.Post S) (hx : b.Occurs S V) : Visible b.tr S V := by
+lemma Post.visible (h : b.Post S) (hx : b.Occurs S V) : Visible b.tr S V := by
   obtain ⟨x,m,n,e⟩ := hx
   intro ε hε
   obtain ⟨s,hs,t⟩ := h.sense.listen_eigen m n (Metric.ball_mem_nhds _ hε)
@@ -66,7 +66,7 @@ lemma holds_tr (L : Level) : Holds b.tr (b.pier L) :=
 lemma holds_wheel (L : Level) : Holds (⇑b.wheel) (b.pier (blank p L)) :=
   fun _ _ hx => blank_local hx _
 
-lemma spin [Width] : Spin b.wheel :=
+lemma spin : Spin b.wheel :=
   reel_spin SymH.centered b.floats
 
 lemma res_smul {x : b.H} (h : p.val • x = 0) (g : GQ) :
@@ -75,7 +75,7 @@ lemma res_smul {x : b.H} (h : p.val • x = 0) (g : GQ) :
   rw [residue_eq_iff, pow_one, ← Auto.toZMod_eq_zero]
   simp [resTr, b.bar_trace]
 
-variable [Chebot] [Sea] [Width]
+variable [Chebot] [Sea]
 
 lemma res_fixed {x : b.H} (e : Patch.Eigen b.tr (resTr b.anchor) x)
     (f : GQ) (hf : f ∈ b.anchor.bar.rho.ker) :

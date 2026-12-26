@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Casting.Diagonal
 
@@ -38,7 +39,7 @@ lemma tensor (z : A ▣ B ⟶ᵍ C) (h : Decor a b m)
 
 section
 open Chip
-variable [Polished S.X] [Cell.ExactTheory]
+variable [Polished S.X]
 
 lemma reg (h : Decor a b m) (x : Chip S A ι) :
     (map m x).Reg ↔ x.Reg := by
@@ -90,7 +91,7 @@ lemma pair {σ ς : Type} [Fintype σ] [Fintype ς]
   · exact ⟨c,d,n,Dye.pair_right p a c,Dye.pair_right q b d,k,wr⟩
 
 open Chip in
-lemma deg_graph [Polished S.X] [Cell.ExactTheory]
+lemma deg_graph [Polished S.X]
     (h : Decor a b m) {l : ι → τ} {r : κ → τ} (q : Fork l r)
     {x : Chip S A ι} (hx : x.Reg) :
     Chip.deg (Dye.pair q a b) (map (fwd A l + fwd A r * m) x) = Chip.deg a x := by

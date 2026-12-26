@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Shear
 public import OAI.NumberTheory.BSD.RADCOM.Mix.GenericMap
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 
 /-!
 # Shearing the mixed pencil
@@ -46,7 +46,7 @@ lemma pull_sec (h : b.CanShear i v) {T : Tower} [T.BasicLaws] {x}
   rw [← T.pull_diagId hB hx, T.pull_pull h.fitsPull.allowed (.diagId _),
     Frame.mul_shear_eq (QMat.cols_diagId _) b.aux_sub (Finset.disjoint_left.mp h.disj h.mem)]
 
-variable (W : Coh) [W.Coords] (E : Curve) [Coh.MarkerAPI]
+variable (W : Coh) [W.Coords] (E : Curve)
 
 lemma hpull_comp (h : b.CanShear i v) (hA : A.PD b.mark) :
     W.hpull E (A.pull S) (b.shear i (-v)) ⊚ W.hpull E A S = (W.horiz E A).id := by
@@ -82,7 +82,7 @@ structure ShearIso (b : Frame a) (S₀ : QMat ℕ ℕ) (f : HMat ℕ → W.C.Arr
   box {A B : HMat ℕ} : A.PD b.mark → b.rear.OK B →
     f (A+B) = W.hpull T.E A S₀ * (M.obj b.rear B).id
 
-variable [T.Laws] [T.Levels] [T.Bridge] [M.Preliminary] [Coh.MarkerAPI]
+variable [T.Laws] [T.Levels] [T.Bridge] [M.Preliminary]
 
 open Pen
 

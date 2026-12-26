@@ -146,7 +146,7 @@ open Cones Move
 
 /-- Calibration is preserved by pushforward. -/
 theorem Calibration.push [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
-    [Coh.HJetAPI] [Coh.MarkerAPI] [JetLaw] [RFTransport]
+    [Coh.HJetAPI] [JetLaw] [RFTransport]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W U : Coh} [W.Coords] [U.Coords] {P : GoodSet} [W.RRegular P] [U.RRegular P]
     [W.TorComplete] [U.TorComplete] {G : QGroup}

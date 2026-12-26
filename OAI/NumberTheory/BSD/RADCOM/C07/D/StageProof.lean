@@ -102,7 +102,7 @@ public theorem stage
     [WallDetTheory] [MaskTheory] [Pen.Laws] [Eul.GramTheory] [Trials.SeparatorThm]
     [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
     [ST.FinishService] [PhaseRF.PushThm] [RFTransport]
-    [JetLaw] [Coh.HJetAPI] [Coh.MarkerAPI] [VMark.JointTheory] [VMark.PECTheory]
+    [JetLaw] [Coh.HJetAPI] [VMark.JointTheory] [VMark.PECTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
     have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩

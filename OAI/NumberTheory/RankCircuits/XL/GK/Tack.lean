@@ -17,8 +17,6 @@ open PowerSeries hiding X
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
 variable {L : Subfield ℂ} [NumberField L] {x : X} {N : ℕ} [NeZero N]
-variable [Weighted]
-
 lemma primitive_denominator (hx : Light x) (hb : x ∈ based L) :
     ∃ d : ℤ, d ≠ 0 ∧ ∀ r, IsIntegral ℤ (d*((qxp x).coeff r)) := by
   classical

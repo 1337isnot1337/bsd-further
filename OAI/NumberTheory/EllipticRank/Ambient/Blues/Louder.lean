@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Ambient.Blues.ChorusLaws
+import OAI.NumberTheory.EllipticRank.Ambient.Sections.NightSky
 
 @[expose] public section
 noncomputable section
@@ -16,7 +17,7 @@ open Filter HX.Obj
 variable [PrismAPI] [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
 
-variable [z.Starry] [Spectrum.WAPI]
+variable [Spectrum.WAPI]
 
 section
 variable (hx : z.cfg.Strip x) (hy : z.cfg.Strip y) (le : x ≤ y)
@@ -27,7 +28,7 @@ omit [Spectrum.WAPI] in
 def louder (hx : z.cfg.Strip x) (hy : z.cfg.Strip y) (le : x ≤ y) : z.V x ⟶ₕ z.V y :=
   (z.sheets.v x).map (z.sheets.v y) (Knobs.id _) (by
     rw [Zone.image_id,z.axis_strip hx,z.axis_strip hy]
-    exact z.widen (z.fits hx) (z.fits hy) (by trop))
+    exact z.axis_widen (z.fits hx) (z.fits hy) (by trop))
 
 omit [Spectrum.WAPI] in
 lemma louder_note (p : (z.V x).El ⊤) :
@@ -48,7 +49,7 @@ lemma ev_epi (hs : z.Lamp s) (hy : z.cfg.Strip y) (le : s.mu ≤ y) :
   refine Hom.surjective_iff.mpr fun p => ⟨_, (z.ev_louder hs.mu hy le hs p).trans ?_⟩
   rw [z.ev_self hs,Hom.id_apply]
 
-omit [z.Starry] [Spectrum.WAPI] in
+omit [Spectrum.WAPI] in
 lemma desc_note {f} (d : Descends (z.V x) (z.V y) f) (p : (z.V x).El ⊤) :
     z.note (d.hom p) = z.C.act f (z.note p) := by
   induction p using El.ind

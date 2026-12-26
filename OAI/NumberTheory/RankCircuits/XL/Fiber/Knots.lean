@@ -26,8 +26,6 @@ lemma upper_helm (z : ℤ_[q]) :
   rw [helm_ga, ← hereG_kin]
   exact congrArg _ (kin_upper ..)
 
-variable [FiberAPI]
-
 lemma upper_small (z : ℤ_[q]) {f} (h : glow q f ≤ 1) :
     glow q (helm (Reel.upper z) • f - f) < 1 := by
   rw [glow_eq] at *
@@ -90,7 +88,6 @@ lemma Knot.fixed {y : A.Point} (k : x.Knot)
     {g : Reel q} (s : Sends (helm g) x.R y.R) : y = x :=
   (Deck.inverse (helm_mem g) s).unique (Deck.inverse (helm_mem g) (k.spin g))
 
-omit [FiberAPI] in
 lemma e₂_out (p : A.n ≠ 0) : e₂ ∉ line A.n (1 : Kq q) := by
   have : Fact (1 < q.val ^ A.n) := ⟨one_lt_pow₀ q.2.one_lt p⟩
   simp [line_one,e₂]

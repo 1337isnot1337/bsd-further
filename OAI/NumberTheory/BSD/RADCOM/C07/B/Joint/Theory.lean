@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Linear
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
@@ -76,7 +76,7 @@ end
 private lemma fine {T : Tower} {C : Sheet} [C.Linear KB] {F : Pen T C} {s} (h : F.PD s) :
     F.Fine := ⟨h.ex, h.linear, h.nonempty⟩
 
-public theorem jointTheory [Pen.Laws] [Coh.MarkerAPI] : JointTheory where
+public theorem jointTheory [Pen.Laws] : JointTheory where
   action hf hg hd := action _ hf hg hd
   joint {T} _ _ _ {W} _ {P} _ {h v y z} hv hd := by
     have hm := W.marker_pd T z

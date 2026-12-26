@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Kit
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.KitProof
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.MatOps
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.WidthRank
 import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Kunneth
@@ -63,15 +63,13 @@ private lemma emp_sec : 1 ∈ (E.dLine D 0).sects := by
   rw [E.dLine_zero]
   exact Line.one_mem
 
-variable [Kit]
-
 /-! ## Global admissibility -/
 
 lemma global_join_eq (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) (hc : C = A+B) :
     (join E A B C).Global ⊤ := by
   subst C
   refine ⟨⟨(good E ha).mul (good E hb), good E (ha.add_union hb), ?_,
-    (Kit.join E ha hb).based, ?_, ?_⟩, _, (Kit.join E ha hb).pays⟩
+    (cost_join E ha hb).based, ?_, ?_⟩, _, (cost_join E ha hb).pays⟩
   · rw [grade_mul, grade E ha, grade E hb, grade E (ha.add_union hb),
       Finset.card_union_of_disjoint h]
   · filter_upwards [frame_for E ha, frame_for E hb, frame_for E (ha.add_union hb),
@@ -89,8 +87,8 @@ lemma global_join (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
   global_join_eq E ha hb h rfl
 
 lemma global_unit : (unit E).Global ⊤ := by
-  refine ⟨⟨good_one, good E emp, (grade E emp).symm, (Kit.unit E).based, ?_, ?_⟩,
-    _, (Kit.unit E).pays⟩
+  refine ⟨⟨good_one, good E emp, (grade E emp).symm, (cost_unit E).based, ?_, ?_⟩,
+    _, (cost_unit E).pays⟩
   · filter_upwards [frame_for E emp] with D f
     rw [proj]
     ext i j
@@ -100,8 +98,6 @@ lemma global_unit : (unit E).Global ⊤ := by
 /-! ## Range -/
 
 section
-omit [Kit]
-
 lemma range_join (ha : A.PD s) (hb : B.PD t) (h : Disjoint s t) :
     ∀ᶠ D in divFilter,
       LinearMap.range ((sh E (A+B)).id D).mulVecLin ≤
@@ -183,7 +179,6 @@ lemma join_assoc (ha : A.PD s) (hb : B.PD t) (hc : C.PD u)
 
 /-! ## Tensor squares -/
 
-omit [Kit] in
 lemma mat_join {s' t' : Finset ℕ} {A' B' : HMat ℕ} {f g k : Op E}
     (ha : A.PD s) (hb : B.PD t) (ha' : A'.PD s') (hb' : B'.PD t')
     (hf : Runs E A A' f) (hg : Runs E B B' g)
@@ -232,18 +227,18 @@ lemma valid (ha : A.PD s) (hb : B.PD t) (hst : s.card = t.card)
 lemma valid_pull {P : QMat ℕ ℕ} (ha : A.PD s) (hb : (A.pull P).PD t) (hst : s.card = t.card)
     (hp : P.Integral True color color) :
     Valid E A (A.pull P) (pull E A P) :=
-  valid E ha hb hst (Kit.pull E ha hb hp)
+  valid E ha hb hst (bounds_pull E ha hb hp)
 
 open CategoryTheory Space in
 lemma valid_deck {u : pt KB ⟶ E.world} (ha : A.PD s) (hu : IsOfFinAddOrder u) :
     Valid E A A (deck E A u) :=
-  valid E ha ha rfl (Kit.deck E ha hu)
+  valid E ha ha rfl (bounds_deck E ha hu)
 
 variable {E}
 
 lemma valid_mul {m : LitMult E} (ha : A.PD s) (hb : B.PD s) (hm : LitMult.Adm (B-A) m) :
     Valid E A B (mul m) :=
-  hm.elim fun _ hm => valid E ha hb rfl (Kit.mul ha hb hm)
+  hm.elim fun _ hm => valid E ha hb rfl (bounds_mul ha hb hm)
 
 lemma valid_mul' {d : HMat ℕ} {m : LitMult E} (ha : A.PD s) (hb : (A-d).PD s)
     (hm : LitMult.Adm d m) :
@@ -251,8 +246,6 @@ lemma valid_mul' {d : HMat ℕ} {m : LitMult E} (ha : A.PD s) (hb : (A-d).PD s)
   valid_mul hb ha (by rwa [sub_sub_cancel])
 
 variable {f g : Op E}
-
-omit [Kit]
 
 lemma Pos.mat_congr (ha : Pos A) (B)
     (h : ∀ᶠ D in divFilter, ∀ x ∈ (E.dLine D A).sects, f D x = g D x) :

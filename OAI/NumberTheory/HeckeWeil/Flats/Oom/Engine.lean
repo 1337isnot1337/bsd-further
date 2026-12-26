@@ -155,11 +155,16 @@ partial def binary? (d : Driver) (x : Expr) : MetaM (Option Expr) := do
 
 end Driver
 
+-- Instantiate the order laws before Template reads the variables f x as L x or V x.
+private def scaleArgs (log : Bool) : Array Expr :=
+  if log then #[mkConst ``L, mkConst ``L_le]
+  else #[mkConst ``V, mkConst ``V_le]
+
 def Fact.tmpl (f : Fact) (log : Bool) : Tmpl :=
   if f.rel == .lt then
     ⟨if log then ``Laws.L_ltRow else ``Laws.V_lt, #[f.x, f.y, f.pf]⟩
   else
-    ⟨if log then ``Laws.L_leRow else ``Laws.V_le, #[f.x, f.y, f.le]⟩
+    ⟨``Laws.leRow, scaleArgs log ++ #[f.x, f.y, f.le]⟩
 
 def edgeLaw (d : Driver) (k : Key) (up : Bool) (name : Name) (args : Array Expr) : MetaM Tmpl := do
   let f ← applyFact name args
@@ -228,8 +233,8 @@ def laws (d : Driver) (k : Key) (up : Bool) : MetaM (Array Tmpl) := do
     match op with
     | .add => return #[⟨both ``L_add_up ``L_add_lo ``V_add_up ``V_add_lo, a⟩]
     | .sub => return #[⟨both ``L_sub_up ``L_sub_lo ``V_sub_up ``V_sub_lo, a⟩]
-    | .mini => return #[⟨both ``L_min_up ``L_min_lo ``V_min_up ``V_min_lo, a⟩]
-    | .maxi => return #[⟨both ``L_max_up ``L_max_lo ``V_max_up ``V_max_lo, a⟩]
+    | .mini => return #[⟨pick ``min_up ``min_lo, scaleArgs k.log ++ a⟩]
+    | .maxi => return #[⟨pick ``max_up ``max_lo, scaleArgs k.log ++ a⟩]
     | .pow =>
       unless k.log do
         return #[]
@@ -242,9 +247,10 @@ def laws (d : Driver) (k : Key) (up : Bool) : MetaM (Array Tmpl) := do
     | .mul =>
       if k.log then return #[⟨pick ``L_mulRow_up ``L_mulRow_lo, a⟩]
       if let some (n, h) := num? y then
-        return #[⟨pick ``V_mul_r_up ``V_mul_r_lo, a ++ #[mkRawNatLit n, h]⟩]
+        return #[⟨pick ``V_mul_up ``V_mul_lo, a ++ #[mkRawNatLit n, h]⟩]
       if let some (n, h) := num? x then
-        return #[⟨pick ``V_mul_l_up ``V_mul_l_lo, #[y, x, z, nrfl z, mkRawNatLit n, h]⟩]
+        let comm := mkApp2 (mkConst ``Nat.mul_comm) x y
+        return #[⟨pick ``V_mul_up ``V_mul_lo, #[y, x, z, comm, mkRawNatLit n, h]⟩]
       return #[]
     | .div =>
       if let some (0, h) := num? y then return #[← edgeLaw d k up ``divZero #[x, y, h]]

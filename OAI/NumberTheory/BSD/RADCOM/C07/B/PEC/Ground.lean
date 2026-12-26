@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Plot
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Extend
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -58,7 +58,7 @@ end
 
 namespace Setup
 
-variable [JointTheory] [Coh.MarkerAPI] [LoomTheory]
+variable [JointTheory] [LoomTheory]
 variable (h₀ : Setup v y z c K m)
 include h₀
 

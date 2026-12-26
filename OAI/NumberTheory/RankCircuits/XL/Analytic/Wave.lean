@@ -22,7 +22,7 @@ open Nat (Primes)
 
 open FieldChart OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
-variable [Weighted] {x : X} {w : AbsoluteValue X ℝ}
+variable {x : X} {w : AbsoluteValue X ℝ}
 
 namespace FieldChart
 

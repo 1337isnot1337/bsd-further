@@ -197,17 +197,11 @@ lemma closed_regular : IsClosed {v : Value E | Regular v} := by
   exact
     { mono := fun h => (isClosed_le (continuous_value _) (continuous_value _)).closure_subset
         (closure_mono (fun _ k => Regular.mono k h) hv)
-      move_eq := fun e r P => eq (continuous_value _) (continuous_value _)
-        fun _ k => k.move_eq e r P
-      lift_eq := fun P t => eq (continuous_value _) ((continuous_value _).add continuous_const)
-        fun _ k => k.lift_eq P t
-      grade := fun g P => eq (continuous_const.mul (continuous_value _))
-        ((continuous_const.mul (continuous_value _)).add
-          (continuous_const.mul (continuous_value _)))
-        fun _ k => k.grade g P
-      zero := fun A L => eq (continuous_value _) continuous_const fun _ k => k.zero A L
-      atom_eq := fun hx => eq (continuous_value _) continuous_const fun _ k => k.atom_eq hx
-      tail := fun P _ hy => eq (continuous_value _) ((continuous_value _).add continuous_const)
-        fun _ k => k.tail P hy }
+      move_eq := fun e r P => eq (by fun_prop) (by fun_prop) fun _ k => k.move_eq e r P
+      lift_eq := fun P t => eq (by fun_prop) (by fun_prop) fun _ k => k.lift_eq P t
+      grade := fun g P => eq (by fun_prop) (by fun_prop) fun _ k => k.grade g P
+      zero := fun A L => eq (by fun_prop) (by fun_prop) fun _ k => k.zero A L
+      atom_eq := fun hx => eq (by fun_prop) (by fun_prop) fun _ k => k.atom_eq hx
+      tail := fun P _ hy => eq (by fun_prop) (by fun_prop) fun _ k => k.tail P hy }
 
 end OAI.NumberTheory.BSD.RADCOM.PP

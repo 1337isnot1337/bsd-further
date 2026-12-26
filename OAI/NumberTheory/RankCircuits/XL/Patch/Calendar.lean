@@ -36,9 +36,9 @@ structure Calendar (b : Gauges a S) (R : Finset Primes) where
   outside (n q) : q ∈ Q n → q ∉ S
   π (n : ℕ) : Season a S R wheel tr V loss (n + 1) (Q n)
 
-theorem Spring.calendar [Loom] (sp : Spring a S R wheel tr V) (z : Zone a S R) (b : Gauges a S)
+theorem Spring.calendar (sp : Spring a S R wheel tr V) (z : Zone a S R) (b : Gauges a S)
     : Nonempty (Calendar wheel tr V b R) := by
-  obtain ⟨e, h, rfl, hh⟩ := Loom.auxiliary z.prime a z.adequate S z.mem z.outside b
+  obtain ⟨e, h, rfl, hh⟩ := Gal.Auxiliary.auxiliary z.prime a z.adequate S z.mem z.outside b
   choose Q size aux gs power using fun n : ℕ => hh (n+1) (Nat.succ_pos _)
   obtain ⟨loss, hl⟩ := sp.seasons
   exact ⟨⟨
@@ -69,14 +69,14 @@ variable (K : Calendar wheel tr V b R)
 def Lit (U : Finset Primes) (thin : Option Primes) (d : Bed b) : Prop :=
   ∃ D, ∀ᶠ n in atTop, (K.π n).On U thin d.marker D
 
-variable [Loom] [Gear] {d : Bed b}
+variable {d : Bed b}
 
 /-- Start with visibility on the base level. -/
 theorem light (hu : U ⊆ R) {Z : Packet a} (hz : Visible tr (V U) Z) (hm : d.marker Z ≠ 0)
     : K.Lit U none d := by
   classical
   obtain ⟨s, hs, detect⟩ := hz _ (norm_pos_iff.mpr hm)
-  choose dep cool using Gear.cool a.three_le K.spring.spin
+  choose dep cool using K.spring.spin.cool a.three_le
   refine ⟨s.sup dep, Eventually.of_forall ?_⟩
   intro n t
   obtain ⟨f, hf⟩ := d.script (insert Z t)

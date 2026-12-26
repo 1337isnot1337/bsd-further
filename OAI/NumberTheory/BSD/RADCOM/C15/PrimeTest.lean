@@ -71,7 +71,7 @@ lemma commute {A B : Court a} (ha : A.OK) (hb : B.OK) (ab : A.Apart B) {X Y}
     X ⊛ Y = Y ⊛ X :=
   (s.v.apart_bred s.pos.le (M.apart ab ha hb)).rmul_comm x y
 
-variable [M.Action] [M.Alignment] [Arithmetic]
+variable [M.Action] [M.Alignment]
 
 private lemma dies_align {z x : Post a} {P Q : HMat ℕ} {w n : ℚ} {U X}
     (d : Coord) (hz : z.OK P w) (hx : x.OK Q n) (wide : n ≤ w)
@@ -93,7 +93,7 @@ private lemma dies_align {z x : Post a} {P Q : HMat ℕ} {w n : ℚ} {U X}
   exact s.dies_bar (hz.allows_br hx a.apart he ez (by simpa))
     (Alignment.align_bracket a hz hx he ez ex)
 
-omit [W.Zonal] [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] [Arithmetic] in
+omit [W.Zonal] [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] in
 lemma scale {n : ℚ} (h : 0 ≤ n) : n ≤ s.q.val * n :=
   le_mul_of_one_le_left h (by exact_mod_cast s.q.prop.one_lt.le)
 
@@ -166,7 +166,7 @@ lemma Admissible.len_pos [M.Energy]
 only alignment and widths are used. -/
 lemma Session.catch_of_align
     [BackAPI] [BackLocal] [M.Laws] [M.Action] [M.Alignment] [M.Transfer]
-    [Arithmetic] [M.Energy]
+    [M.Energy]
     (s : Session M) {d : Coord} {n w : ℚ} {z x y : Post a} {P : HMat ℕ} {U X Y v R c}
     (hn : 1 ≤ n) (xy : x.Apart y)
     (ax : M.Admissible v R c x n X)

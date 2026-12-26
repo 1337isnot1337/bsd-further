@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Augment
@@ -93,8 +94,6 @@ private lemma joint :
 private lemma slot_supp : L.slotRed.supp = yAxes p ∪ zAxes p :=
   (H.joint_law.slot_pd L.k.B 1).supp
 
-variable [MarkerAPI]
-
 private lemma slice_eq (hc : L.Zside c) :
     (L.slotRed.slice (yAxes p) c).EqOn (L.split c) L.lane := by
   have z := W.marker_pd T (zAxes p)
@@ -145,7 +144,7 @@ lemma exchange [Pen.Steps] (pull : ∀ u : HMat ℕ, u ∈ L.lane → u.DP (yAxe
     (H.split_supp L.short ▸ H.cofinal) (fun u hu => pull u hu.1 hu.2)
 
 
-omit [VMark.JointTheory] [MarkerAPI] in
+omit [VMark.JointTheory] in
 private lemma bill_unit (hm : u ∈ L.slot.dom) :
     m.ω.len.gap (L.slotRed.obj u).full (L.kernel u) =
       m.d * ((L.slot.gen.obj u).quot (L.generic u)).rk := by
@@ -209,8 +208,6 @@ variable [T.CoreBridge]
 lemma rank_final : W.r (L.player.vert.obj m.finish) = L.yRank * (wide : ℝ)^2 := by
   rw [H.finish]
   exact H.vert_rank (by unfold wide; positivity)
-
-variable [HorizontalAPI]
 
 lemma horiz_bundle : W.Bundle L.player.horiz :=
   (W.neutral_horiz T.E H.target_dp.toPD).bundle

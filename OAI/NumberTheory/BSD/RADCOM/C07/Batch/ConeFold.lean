@@ -100,7 +100,7 @@ theorem clk_spec (L : Arena T W P) (hp : p ∈ P) (hd : 0 ≤ d) {b} (hb : b ≤
   exact heq
 
 theorem net_fold_local
-    [Coh.HorizontalAPI] (h : k.Active L D) (ha : a.t ∈ D) (hp : p ∈ P) (hd : 0 ≤ d)
+    (h : k.Active L D) (ha : a.t ∈ D) (hp : p ∈ P) (hd : 0 ≤ d)
     : Fold L.B a ((W.place p).red d L.slot) ((W.place p).red d (litSeat T W D))
       (fun b => ((W.place p).redArr d (L.res b)).ker)
       (fun i u => (W.place p).spec d L.slot (L.packet a.t i u))
@@ -140,7 +140,7 @@ theorem litPacket_union
     d
 
 theorem cone_union
-    [W.Scaled] [Coh.HorizontalAPI]
+    [W.Scaled]
     {S} (hs : k.Active L S)
     (hd : Compatible D) (h : k.Active L (S ∪ D)) (sep : Separate S D) (ha : a.t ∈ S)
     : k.cone L (S ∪ D) a = k.cone L S a * (k.engine.gext D).full := by

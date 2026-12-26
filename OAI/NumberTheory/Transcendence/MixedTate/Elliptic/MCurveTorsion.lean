@@ -5,6 +5,7 @@ public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weighted
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveTaylor
 public import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.MCurveLevel
+import OAI.NumberTheory.Transcendence.MixedTate.Elliptic.Weights
 
 /-!
 # The torsion modular forms of weights two and three
@@ -131,7 +132,7 @@ lemma act_torsion (hk : k = 2 ∨ k = 3) (v : Row N) (α : Deck N) :
     act k α (torsion k v) = torsion k (v ᵥ* α.val) := by
   rw [act, slash_torsion hk, red_rep]
 
-lemma holo_torsion [Weighted] (k : ℕ) (hv : v ≠ 0) : MDiff (torsion k v) := by
+lemma holo_torsion (k : ℕ) (hv : v ≠ 0) : MDiff (torsion k v) := by
   intro z
   have ha : AnalyticAt ℂ (fun x => (ofComplex x : ℂ)) (z : ℂ) :=
     analyticAt_id.congr (eventuallyEq_coe_comp_ofComplex z.im_pos).symm
@@ -145,9 +146,11 @@ lemma holo_torsion [Weighted] (k : ℕ) (hv : v ≠ 0) : MDiff (torsion k v) := 
   unfold torsion coord
   by_cases hk : k = 2
   · simp only [ite_eq_left hk]
-    exact ((Weighted.analytic_X hn).comp (f := fun x => (x, arg v (ofComplex x))) hpair).differentiableAt
+    exact ((analyticAt_weierX hn).comp (f := fun x => (x, arg v (ofComplex x)))
+      hpair).differentiableAt
   · simp only [ite_eq_right hk]
-    exact ((Weighted.analytic_Y hn).comp (f := fun x => (x, arg v (ofComplex x))) hpair).differentiableAt
+    exact ((analyticAt_weierY hn).comp (f := fun x => (x, arg v (ofComplex x)))
+      hpair).differentiableAt
 
 /-! ## Lambert formulas -/
 
@@ -197,8 +200,8 @@ def LambertFormula (N : ℕ) [NeZero N] (L : LambertData) : Prop :=
         let u' := A ^ (N - 1) * t ^ (N - m)
         LambertDomain (t ^ N) u ∧ ∀ k, torsion k v z = coord k (L.X (t ^ N) u u') (L.Y (t ^ N) u u')
 
-lemma lambert_formula (N : ℕ) [NeZero N] [Weighted] : ∃ L, LambertFormula N L := by
-  obtain ⟨L, h⟩ := Weighted.lambert
+lemma lambert_formula (N : ℕ) [NeZero N] : ∃ L, LambertFormula N L := by
+  obtain ⟨L, h⟩ := exists_lambertData
   refine ⟨L, ?_⟩
   intro v hv z m A t u u'
   have hA : ‖A‖ = 1 := by simp [A, ZMod.stdAddChar_apply]
@@ -236,7 +239,7 @@ lemma LambertFormula.pad {L : LambertData} (h : LambertFormula N L)
   obtain ⟨hu, e⟩ := h v hv z
   rw [padDisk_eq L hk _ _ hu, e]
 
-lemma bounded_torsion [Weighted] (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
+lemma bounded_torsion (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
     Bounded k (torsion k v) := by
   obtain ⟨L, h⟩ := lambert_formula N
   intro γ
@@ -249,11 +252,9 @@ lemma bounded_torsion [Weighted] (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
   exact (hu.congr (f₂ := torsion k w) (fun z => by
     rw [Function.comp_apply, h.pad hk hn, inv_mul_cancel_left₀ (padFactor_ne k hn)])).isBigO_one ℝ
 
-lemma weak_torsion [Weighted] (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
+lemma weak_torsion (hk : k = 2 ∨ k = 3) (hv : v ≠ 0) :
     Weak N k (torsion k v) :=
   (bounded_torsion hk hv).weak (fixed_torsion hk v) (holo_torsion k hv)
-
-variable [Weighted]
 
 open Polynomial LaurentSeries
 
@@ -324,7 +325,6 @@ def Small (s : ℂ⸨X⸩) : Prop := ∃ L : Submodule ℤ ℂ, L.FG ∧ ∀ n, 
 
 variable {s t : ℂ⸨X⸩}
 
-omit [Weighted] in
 section
 
 lemma Over.small (hs : Over ⊥ s) : Small s := by

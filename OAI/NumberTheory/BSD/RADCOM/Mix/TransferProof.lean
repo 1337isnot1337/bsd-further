@@ -24,7 +24,7 @@ lemma Comparison.map_part {ι : Type} {m : ι → LitMult T.E}
     W.project_natural S ((W.place p).killed_red hh _).isLocal
       ((W.place p).killed_red hh _).isLocal (c.fred_on p h)]
 
-lemma TransferAt.transport [M.Action] [Arithmetic] (a : M.TransferAt b Q)
+lemma TransferAt.transport [M.Action] (a : M.TransferAt b Q)
     (hc : ∀ {ι : Type} (m : ι → LitMult T.E), Nonempty (M.Comparison b Q R m)) :
     M.TransferAt b R where
   im_le {ι} _ _ m _ t hf hm he ht le := by
@@ -51,7 +51,7 @@ lemma TransferAt.transport [M.Action] [Arithmetic] (a : M.TransferAt b Q)
 
 end
 
-public theorem transferAPI [Match.Service] [Arithmetic] [Coh.HorizontalAPI] [Coh.HWallsAPI]
+public theorem transferAPI [Match.Service] [Coh.HWallsAPI]
     : TransferAPI where
   transfer M _ _ sat := by
     rw [M.transfer_iff]

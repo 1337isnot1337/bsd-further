@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PaintField
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Sample
@@ -33,7 +33,7 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P}
-  [FrameLaw] [Coh.MarkerAPI] [Pen.Laws] [VMark.PECTheory] [PhaseV.MaskTheory] [GramTheory]
+  [FrameLaw] [Pen.Laws] [VMark.PECTheory] [PhaseV.MaskTheory] [GramTheory]
 
 namespace SignalAux
 

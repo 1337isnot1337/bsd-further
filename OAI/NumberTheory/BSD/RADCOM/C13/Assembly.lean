@@ -7,7 +7,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13
 open Mix
 
 public theorem stage
-    [Construction] [Coh.HorizontalAPI] [EnergyService] [TransferAPI] [Translate]
+    [Construction] [EnergyService] [TransferAPI] [Translate]
     : Stage where
   exists_mix i _ Q R K _ A h p a := by
     obtain ⟨M, hc, lanes⟩ := Construction.extend A a.1

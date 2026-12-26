@@ -23,7 +23,7 @@ variable {q : Primes}
 
 namespace Page.Point
 
-variable [FiberAPI] {A : Page q}
+variable {A : Page q}
 
 structure Bar (x : A.Point) (f : X) (P : Reel q → Prop) : Prop where
   mem : f ∈ x.R
@@ -113,7 +113,7 @@ namespace Page
 /-- Distinguished tooth peg (for a column completing to a basis). -/
 def rib (A : Page q) (g : Kq q) := A.peg (act g e₁)
 
-variable [FiberAPI] {A : Page q}
+variable {A : Page q}
 
 lemma rib_one {g} {s : Reel q} (e : line A.n s.1 ≠ line A.n g) :
     (whirl s).w (A.rib g) = 1 :=

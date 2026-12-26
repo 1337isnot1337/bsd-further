@@ -73,7 +73,7 @@ variable {W : Coh} [W.Coords] {Ps : GoodSet} (E : Curve) (h : Color) (good : ∀
 
 include good
 
-variable [HorizontalAPI] [HJetAPI] [JetShortenAPI]
+variable [HJetAPI] [JetShortenAPI]
 
 lemma jet_shuttle [HWallsAPI] [W.TorComplete] (s : CombStage W Ps) :
     Shuttle (jetWeft s E 0) where
@@ -107,7 +107,7 @@ end Assemble
 open Assemble
 
 public theorem loomTheory
-    [PacketRF.Pricing] [HorizontalAPI] [HJetAPI] [JetShortenAPI] [HWallsAPI]
+    [PacketRF.Pricing] [HJetAPI] [JetShortenAPI] [HWallsAPI]
     : LoomTheory := by
   constructor
   intro W _ _ Ps _ E h q Y Z A C m c K full good axes ha hc vp signed

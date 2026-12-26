@@ -45,12 +45,6 @@ lemma tail_mono (hc : 0 < c) (z) : Monotone (r.tail n l c z) := by
     le_sup_right (Seg.mk h)
   simpa [Seg.d] using! t
 
-lemma tail_anti (hc : 0 < c) {s t : ℝ} (h : s ≤ t) (I : Seg r.Tan) :
-    I.d (r.tail n l c t) ≤ I.d (r.tail n l c s) :=
-  r.resp_mono n l hc (((D.probe_cap l).shift _).sup capped_zero)
-    (((D.probe_cap l).shift _).sup capped_zero)
-    (sup_le_sup (monotone_shift _ (neg_le_neg h)) le_rfl) I
-
 lemma tail_dominates (hc : 0 < c) (z) (I : Seg r.Tan) :
     I.d (r.P n l c) - z * I.d (r.ν l) ≤ I.d (r.tail n l c z) := by
   have cp := (D.probe_cap l).shift (-z)

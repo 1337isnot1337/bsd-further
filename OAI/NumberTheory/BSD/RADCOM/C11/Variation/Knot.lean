@@ -83,41 +83,26 @@ lemma euler {F : Plane → ℝ} {z : ℝ} {f : ℝ → ℝ}
     (he : ∀ w : Plane, 0 < w.1 → F w = w.1^2 * f ((w.2-z)/w.1^2 + z)) :
     ∀ᵐ t : ℝ, DifferentiableAt ℝ F (1,t) ∧
       (t ≤ 0 → F (1,t) ≤ fderiv ℝ F (1,t) ((2:ℝ)⁻¹,-z)) := by
-  let g (w : Plane) := (w.2-z)/w.1^2 + z
   filter_upwards [hm.ae_differentiableAt] with t ht
-  have eg : g (1,t) = t := by simp [g]
-  have hf : DifferentiableAt ℝ F (1,t) := by
-    have h₁ : DifferentiableAt ℝ g (1,t) := by unfold g; fun_prop (disch := simp)
-    apply DifferentiableAt.congr_of_eventuallyEq (f := fun w => w.1^2 * f (g w))
-    · exact DifferentiableAt.mul (by fun_prop) ((eg.symm ▸ ht).comp _ h₁)
-    · filter_upwards [(continuous_fst.tendsto ((1:ℝ),t)).eventually (lt_mem_nhds zero_lt_one)]
-        with w hw using he w hw
-  refine ⟨hf, fun ht0 => ?_⟩
-  let v : Plane := ((2:ℝ)⁻¹,-z)
-  let q (r : ℝ) := ((1:ℝ),t) + r • v
-  have d := hasDerivAt_id' (0:ℝ)
-  have da : HasDerivAt (fun r => (q r).1^2) 1 0 := by
-    convert! ((d.mul_const (2:ℝ)⁻¹).const_add 1).pow 2 using 1
-    norm_num
-  have db : HasDerivAt (fun r => (q r).2 - z) (-z) 0 := by
-    simpa only [one_mul] using! ((d.mul_const (-z)).const_add t).sub_const z
-  have dg : HasDerivAt (fun r => g (q r)) (-t) 0 := by
-    convert! (db.div da (by simp [q])).add_const z using 1
-    simp [q]; ring
-  have e : g (q 0) = t := by simpa [q] using eg
-  have dt : HasDerivAt f (deriv f t) (g (q 0)) := by rw [e]; exact ht.hasDerivAt
-  have dh : HasDerivAt (fun r => F (q r)) (f t + deriv f t * (-t)) 0 := by
-    have hd := da.mul (dt.comp 0 dg)
-    have hq : Continuous (fun r => (q r).1) := by unfold q; fun_prop
-    apply HasDerivAt.congr_of_eventuallyEq
-    · simpa only [Function.comp_apply, e, one_mul, q, zero_smul, add_zero,
-        one_pow, eg] using hd
-    · filter_upwards [(hq.tendsto 0).eventually (lt_mem_nhds
-        (show (0:ℝ) < (q 0).1 from by simp [q]))] with r hr using he _ hr
-  have eq := (line_deriv hf v).unique dh
-  rw [eq, he _ zero_lt_one, show ((1,t) : Plane).fst = 1 from rfl,
-      one_pow, one_mul, div_one, sub_add_cancel]
-  exact le_add_of_nonneg_right (mul_nonneg hm.deriv_nonneg (neg_nonneg.mpr ht0))
+  -- Differentiate both factors together. Along the given arrow, the
+  -- radial factor has derivative 1 and the inner argument has derivative −t.
+  have da := (hasFDerivAt_fst (𝕜 := ℝ) (p := ((1, t) : Plane))).pow 2
+  have db := (hasFDerivAt_snd (𝕜 := ℝ) (p := ((1, t) : Plane))).sub_const z
+  have di := (hasDerivAt_inv (show ((1 : ℝ) ^ 2) ≠ 0 by simp)).comp_hasFDerivAt
+    (f := fun w : Plane => w.1 ^ 2) (1, t) da
+  have dg := (db.fun_mul di).add_const z
+  have dt : HasDerivAt f (deriv f t) ((t - z) * ((1 : ℝ) ^ 2)⁻¹ + z) := by
+    simpa using ht.hasDerivAt
+  have eq : F =ᶠ[𝓝 (1, t)] fun w => w.1 ^ 2 * f ((w.2 - z) * (w.1 ^ 2)⁻¹ + z) := by
+    filter_upwards [(continuous_fst.tendsto ((1 : ℝ), t)).eventually (lt_mem_nhds zero_lt_one)]
+      with w hw
+    rw [he w hw, div_eq_mul_inv]
+  have df := (da.fun_mul (dt.comp_hasFDerivAt
+    (f := fun w : Plane => (w.2 - z) * (w.1 ^ 2)⁻¹ + z) (1, t) dg)).congr_of_eventuallyEq eq
+  refine ⟨df.differentiableAt, fun h => ?_⟩
+  rw [df.fderiv, eq.eq_of_nhds]
+  norm_num
+  linarith only [mul_nonneg (show 0 ≤ deriv f t from hm.deriv_nonneg) (neg_nonneg.mpr h)]
 
 namespace Valid
 variable {s} (h : s.Valid)

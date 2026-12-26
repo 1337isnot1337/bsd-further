@@ -179,18 +179,11 @@ lemma final_ten (P : Obj E A L) (Q : Obj E B M) :
     finalVal E (ten P Q) = finalVal E P + finalVal E Q :=
   sub_eq_iff_eq_add'.mp (congrArg (fun v : Value E => v Q) (fixed_final E P))
 
-/-! ## Symmetry via simultaneous upper bound -/
+/-! ## Swapping factors -/
 
 namespace Obj
 
 variable {p : Mat S A} {i : Mat B S} {q : Mat T C} {j : Mat D T}
-
-lemma move_mono (e : Iso A B) (r : L.Hom M) :
-    Monotone (move (E := E) e r) :=
-  fun _ _ h => Form.rel_mono _ (Form.im_mono _ h)
-
-lemma gate_mono (g : A.Gate B) (r : L.Hom M) :
-    Monotone (gate (E := E) g r) := move_mono (.gate g) r
 
 lemma swap_spot {P : Obj E A L} {Q : Obj E C M} (s : Spot P) (t : Spot Q) :
     gate (.swap A C) (.swap L M) (ten P Q) = ten Q P := by
@@ -220,23 +213,6 @@ lemma swap_bothCut (g : Grade p i) (h : Grade q j) (Y : Obj E (S.prod T) L) (r :
   congr 1
   exact (Mat.swap_natural j i).symm
 
-lemma ten_le_both (g : Grade p i) (h : Grade q j) (P : Obj E S L) (Q : Obj E T M) :
-    ten (ker g P) (ker h Q) ≤ bothCut g h (ten P Q) := by
-  rw [ten_ker]
-  exact ker_mono _ (ker_ten_le g P Q)
-
-lemma ker_val_eq (g : Grade p i) {P Q : Obj E S L} (h : P ≤ Q)
-    (e : finalVal E P = finalVal E Q) :
-    finalVal E (ker g P) = finalVal E (ker g Q) := by
-  have r := regular_final E
-  apply le_antisymm (r.mono (ker_mono g h))
-  apply (mul_le_mul_iff_right₀ (mass_pos B)).mp
-  have k := r.grade g Q
-  rw [← e, r.grade g P] at k
-  exact le_of_add_le_add_left ((add_le_add
-    (mul_le_mul_of_nonneg_left (r.mono (proj_mono g.proj h)) (mass_pos A).le)
-    le_rfl).trans k.ge)
-
 lemma ker_ten_eq_val (g : Grade p i) (P : Obj E S L) {Q : Obj E T M} (t : Spot Q) :
     finalVal E (ten (ker g P) Q) = finalVal E (ker (g.prod_right T) (ten P Q)) := by
   have r := regular_final E
@@ -244,21 +220,6 @@ lemma ker_ten_eq_val (g : Grade p i) (P : Obj E S L) {Q : Obj E T M} (t : Spot Q
   rw [← proj_ten_spot g.proj _ t, final_ten, final_ten, mul_add, r.grade g P,
     g.mass_eq, add_mul, add_add_add_comm, ← mul_add, ← mul_add, ← final_ten (ker g P)] at k
   exact mul_left_cancel₀ (mass_ne B) (add_left_cancel k)
-
-lemma ten_both_eq_val (g : Grade p i) (h : Grade q j) (P : Obj E S L) {Q : Obj E T M}
-    (t : Spot Q) :
-    finalVal E (ten (ker g P) (ker h Q)) = finalVal E (bothCut g h (ten P Q)) := by
-  rw [ten_ker]
-  exact ker_val_eq _ (ker_ten_le g P Q) (ker_ten_eq_val g P t)
-
-lemma swap_bound (P : Obj E A L) (Q : Obj E B M) :
-    ∃ R, gate (.swap A B) (.swap L M) (ten P Q) ≤ R ∧ ten Q P ≤ R ∧
-      finalVal E (ten Q P) = finalVal E R := by
-  obtain ⟨_, b, Y, s, rfl⟩ := P.restrict
-  obtain ⟨_, c, Z, t, rfl⟩ := Q.restrict
-  refine ⟨_, ?_, ten_le_both .., ten_both_eq_val _ _ _ s⟩
-  refine (gate_mono _ _ (ten_le_both ..)).trans ?_
-  rw [swap_bothCut, swap_spot s t]
 
 end Obj
 end OAI.NumberTheory.BSD.RADCOM.PP

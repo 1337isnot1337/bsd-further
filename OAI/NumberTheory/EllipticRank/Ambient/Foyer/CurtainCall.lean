@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Foyer.Engagement
 public import OAI.NumberTheory.EllipticRank.Ambient.Foyer.Refreshment
 public import OAI.NumberTheory.EllipticRank.Ambient.Foyer.Splice
+import OAI.NumberTheory.EllipticRank.Ambient.Sections.NightSky
 
 @[expose] public section
 noncomputable section
@@ -52,9 +53,8 @@ lemma soloEar {x} (hx : (z.raw v).Width x) (j) :
 
 lemma v_dim (r) {x} (hx : (z.raw v).Width x) :
     ((d.piece.plates v r).v x).dim = (z.chassis v r).unit * v.level.res x := by
-  let := (d.date v r).starry
   rw [d.axis v r hx]
-  exact Run.Starry.dims (z := z.gala v r) (z.width_size v hx)
+  exact (z.gala v r).axis_dim (z.width_size v hx)
 
 /-- Big section is product of solo sections: each coordinate image
 is solo section by pin presentation; now dimensions suffice. -/

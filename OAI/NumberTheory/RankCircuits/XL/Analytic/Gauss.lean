@@ -117,7 +117,7 @@ lemma mul (h : Peak v s a) (h' : Peak v t b) (hv : IsNonarchimedean v) :
 
 end Peak
 
-variable [Weighted] {x : X}
+variable {x : X}
 
 lemma Light.exists_peak (hx : Light x) (hv : IsNonarchimedean v) :
     ∃ a, Peak v (qxp x) a := by
@@ -225,12 +225,10 @@ lemma gauss_diag {u : AbsoluteValue ℂ ℝ}
   gauss_match hv hu _ (fun _ hx => hx.diagonal σ)
     (fun _ _ => by simp only [diagAct_coeff, he]) x
 
-omit [Weighted] in
 lemma val_root (v : AbsoluteValue ℂ ℝ) {ζ : ℂ} {n : ℕ} (hn : n ≠ 0) (h : ζ ^ n = 1) :
     v ζ = 1 :=
   (pow_left_inj₀ (v.nonneg _) zero_le_one hn).mp (by rw [← map_pow, h, map_one, one_pow])
 
-omit [Weighted] in
 lemma val_exp (v : AbsoluteValue ℂ ℝ) (r : ℚ) :
     v (Complex.exp (2 * Real.pi * Complex.I * r)) = 1 := by
   have e := congrArg (fun y : ℚ => (y : ℂ)) (Rat.den_mul_eq_num r)

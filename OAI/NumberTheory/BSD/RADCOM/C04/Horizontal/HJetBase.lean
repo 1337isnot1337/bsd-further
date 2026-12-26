@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJet
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFan
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Erase
@@ -63,7 +63,7 @@ lemma subSteps {d : ℕ → ℚ} (ha : A.DP s) (h : t ⊆ s)
     rw [diagonal_sub, diag_off (by rintro rfl; contradiction), sub_zero]
     exact hd j (Finset.mem_insert_of_mem hj)
 
-variable (W : Coh) [W.Coords] [HorizontalAPI] (E : Curve)
+variable (W : Coh) [W.Coords] (E : Curve)
 
 lemma horiz_factor (ha : A.DP s) (hi : i ∈ s) :
     W.horiz E A = W.unary i (A.diagonal i) *
@@ -150,7 +150,7 @@ lemma fam_hdy (ha : A.DP s) (ht : t ⊆ s) :
 
 variable {p : Nat.Primes} {h : ℝ}
 
-omit [HorizontalAPI] [JetLaw] in
+omit [JetLaw] in
 private lemma good_curve (hp : E.Good p) : (a.curve E).Good p := by
   cases a
   · exact hp

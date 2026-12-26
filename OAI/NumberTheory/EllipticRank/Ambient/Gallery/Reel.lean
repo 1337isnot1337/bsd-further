@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.BoxOffice
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.ColorGuard
 public import OAI.NumberTheory.EllipticRank.Ambient.Gallery.Tapped
+public import OAI.NumberTheory.EllipticRank.Ambient.Sections.NightSky
 
 @[expose] public section
 noncomputable section
@@ -17,14 +18,14 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
   FQ.Input.many Performance.padWire Performance.rawWire snapshot
 
 namespace Run
-variable (z : Run) [PrismAPI] [z.toPlayhouse.OffBook] [z.Starry]
+variable (z : Run) [PrismAPI] [z.toPlayhouse.OffBook]
 
 lemma spool_void {k} {f : Advert z.toPlayhouse} (h : f.Fit) (s : f.Print k)
     {a} (e : f.width a = 0) :
     (z.cable k).image (z.spool a) = ⊥ := by
   have v : z.axis 0 = ⊥ := by
-    rw [← Zone.dim_eq_zero,z.dims z.size_zero,Scale.res_zero,mul_zero]
-  have t := z.sheath h s a
+    rw [← Zone.dim_eq_zero, z.axis_dim z.size_zero, Scale.res_zero, mul_zero]
+  have t := z.image_spool_le_axis h s a
   rw [e,v] at t
   exact eq_bot_iff.mpr t
 
@@ -56,7 +57,7 @@ lemma tapped_pair (hs : z.Spot s) (hx : z.Size x) (hy : z.Size y) (hA : z.Handy 
 
 lemma pairzone_le (hs : z.Spot s) (hx : z.Size x) (hy : z.Size y) (hA : z.Handy A) :
     z.pairzone s x y A ≤ (z.axis x).prod (z.axis y) := by
-  have u := z.sheath (z.card_fit hs hx hy hA) (z.card_keeps z.v hs hx hy hA).stamp
+  have u := z.image_spool_le_axis (z.card_fit hs hx hy hA) (z.card_keeps z.v hs hx hy hA).stamp
   have l := u z.here; have r := u z.there
   rw [Advert.width_here, Playhouse.card_x] at l
   rw [Advert.width_there, Playhouse.card_y] at r

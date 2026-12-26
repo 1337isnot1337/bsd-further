@@ -88,7 +88,6 @@ private theorem depth_choice (h d C L : ℕ)
 
 /-- Uniform choice of depth gives high entropy and a small crown when visible. -/
 theorem harvest
-    [Gear]
     (sp : Spring a S R wheel tr V) (hu : U ⊆ R) (ht : ∀ q, thin = some q → q ∈ U)
     {b : End ℤ_[p] H} {c F G : ℕ} (pr : Primer a wheel tr (V U) b c F G)
     (h d L : ℕ)
@@ -122,7 +121,7 @@ theorem harvest
   have comm (g i) : Commute (tr g) (π.ops i) :=
     commute_gust (fun k => (sp.wheel_tr k g).symm) (fun j => (π.comm_tr j g).symm) i
   have cf (i) : Commute (play tr f) (π.ops i) := (comm_play (fun g => (comm g i).symm) f).symm
-  have amp := Gear.amplify a.three_le sp.spin π.diamonds hD lay.sail cf hx cd hne k
+  have amp := amplify a.three_le sp.spin π.diamonds hD lay.sail cf hx cd hne k
   rw [Fintype.card_coe, size, ← hT] at amp
   let Y := Mt.map (play tr f)
   have mth : Holds tr Mt := fun g _ hx => ⟨lay.holds_tr g hx.1, (mem_chill.mp hx.2).map (comm g)⟩

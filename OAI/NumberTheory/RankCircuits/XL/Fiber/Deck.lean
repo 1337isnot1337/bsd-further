@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Page
 
@@ -54,8 +55,6 @@ lemma anti {n} [NeZero n] (d : m ∣ n) : deck n ≤ deck m :=
   fun _ h => mem_deck.mpr
     ⟨Level.ga_mono (Level.full_anti (NeZero.ne n) d) (mem_deck.mp h).1, base h⟩
 
-variable [FiberAPI]
-
 lemma const (h : a ∈ deck m) (c) : a • constX c = constX c := by
   rw [smul_constX, base h]; rfl
 
@@ -79,7 +78,7 @@ end Deck
 
 namespace Page
 
-variable [FiberAPI] (A : Page q)
+variable (A : Page q)
 
 lemma staysF (m) : Stays (deck m) A.F :=
   fun _ h _ => A.keep (Deck.integral h) (by rw [Deck.base h]; exact fun _ hx => hx)

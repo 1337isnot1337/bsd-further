@@ -107,8 +107,6 @@ lemma up (h : A.Mild n f) (l : A ≤ B) : B.Mild n f :=
 lemma cut (h : A.Mild n f) (x : A.Point) : CutRoot (beams q x.R) A.F n f :=
   ⟨h.ne,h.mem,fun _ hv => h.root _ hv.1⟩
 
-variable [FiberAPI]
-
 lemma smul (h : A.Mild n f) {a} (g : a ∈ harbor q) (s : Sends a A.F B.F) :
     B.Mild n (a • f) := by
   refine ⟨puff_ne _ h.ne,s h.mem,fun v hv => ?_⟩
@@ -132,8 +130,6 @@ lemma cover (h : A.Mild n f) (pos : 0 < n)
   exact MicAPI.regular x.sheet e pos (h.cut x)
 
 end Mild
-
-variable [FiberAPI]
 
 lemma round (fF : f ∈ A.F) (h : Horiz (full A.M) n f) : A.Round n f :=
   h.to_fiber A.large A.roots (A.mem_F.mp fF).2
@@ -167,8 +163,6 @@ lemma smul [MicAPI X] (h : A.Cover n f) {a} (g : a ∈ harbor q) (s : Sends a A.
   have t := (k.clear.sends g s x.lands).unit u
   rw [smul_mul',smul_pow'] at t
   exact ⟨_,s b,t⟩
-
-omit [FiberAPI]
 
 lemma nth (hf : f ∈ A.F) (nf : f ≠ 0) : A.Cover n (f^n) :=
   ⟨pow_ne_zero _ nf, A.safe.box.pow_mem hf _, fun x =>
@@ -255,8 +249,6 @@ lemma Cover.tint (h : A.Cover n f) (pos : 0 < n) (x : A.Point) :
   silk [x.ring]
 
 end Page
-
-variable [FiberAPI]
 
 /-- Cartier space, for C in Glacier. -/
 def cart (p q : Primes) : AddSubgroup (V p) where

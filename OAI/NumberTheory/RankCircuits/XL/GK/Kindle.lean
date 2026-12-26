@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.GK.Wick
-public import OAI.NumberTheory.RankCircuits.XL.Analytic.Candles
+public import OAI.NumberTheory.RankCircuits.XL.Analytic.Inflame
 public import OAI.NumberTheory.RankCircuits.XL.North.Global
 
 @[expose] public section
@@ -70,12 +70,9 @@ private lemma hue {Y : ℂ⟦X⟧} (hx : x ≠ 0) (e : qxp x = (puff N Y)^p.val)
   change f _ = _
   rw [← coeff_map, puff_inj eq]
 
-variable [Candles]
-
-private lemma peel (hn : 3 ≤ N)
-    (hx : Horiz (full N) p.val x) (hl : Light x) (hf : far x ≤ 1) :
+private lemma peel (hx : Horiz (full N) p.val x) (hl : Light x) (hf : far x ≤ 1) :
     ∃ Y, qxp x = (puff N Y)^p.val := by
-  obtain ⟨s,_,h⟩ := Candles.root hn p.prop.ne_zero hx hl
+  obtain ⟨s, _, h⟩ := exists_glowRoot p.prop.ne_zero hx hl
   have ho : (s^p.val).HasOrder 0 := h.reads.far_le_one.mp hf
   have ne := h.reads.ne.mpr hx.ne
   have ns : s ≠ 0 := fun z => ne (by rw [z,zero_pow p.prop.ne_zero])
@@ -91,10 +88,9 @@ private lemma peel (hn : 3 ≤ N)
       rw [LaurentSeries.coeff_coe_powerSeries,coeff_mk]
   exact ⟨Y,by rw [h.reads, ey,map_pow,puff_apply]⟩
 
-private lemma bloom (hn : 3 ≤ N)
-    (hx : Horiz (full N) p.val x) (hl : Light x) {Y}
+private lemma bloom (hx : Horiz (full N) p.val x) (hl : Light x) {Y}
     (e : qxp x = (puff N Y)^p.val) : ∃ A, Glow N Y A := by
-  obtain ⟨s,F,h⟩ := Candles.root hn p.prop.ne_zero hx hl
+  obtain ⟨s, F, h⟩ := exists_glowRoot p.prop.ne_zero hx hl
   have pow : qxp x = (widen N s)^p.val := by rw [h.reads, map_pow]
   have ns : widen N s ≠ 0 := fun z =>
     (map_ne_zero qxp).mpr hx.ne (by rw [pow,z,zero_pow p.prop.ne_zero])
@@ -117,7 +113,7 @@ private structure Bud (L : Subfield ℂ) (N : ℕ) (w : V p) (x : X) : Prop wher
 
 variable {w : V p}
 
-omit [Candles] [NeZero N] in
+omit [NeZero N] in
 private lemma Bud.shift (h : Bud L N w x)
     {y : X} (hy : y ∈ fiber N L) (hl : Light y) (hne : y ≠ 0) :
     Bud L N w (x*y^p.val) :=
@@ -131,7 +127,7 @@ private lemma unfurl (hn : 3 ≤ N)
     (h : Bud L N w x) (hf : far x ≤ 1)
     (hi : ∀ i, IsIntegral ℤ ((qxp x).coeff i)) :
     Seen L N w := by
-  obtain ⟨Y,e⟩ := peel hn h.horiz h.light hf
+  obtain ⟨Y, e⟩ := peel h.horiz h.light hf
   obtain ⟨a,ha,hs⟩ := h.shine
   refine ⟨Y, ⟨hue h.rep.ne e h.based (hl.of_dvd pd) ha hs,
     ?_, _, h.rep,e,h.horiz.to_fiber hn hl h.based⟩, ?_⟩
@@ -140,7 +136,7 @@ private lemma unfurl (hn : 3 ≤ N)
     exact hi _
 
   · intro σ
-    refine bloom (p:=p) hn ?_ (h.light.diagonal σ) ?_
+    refine bloom (p := p) ?_ (h.light.diagonal σ) ?_
     · rw [← companion_diag]
       exact h.horiz.smul_full ⟨_,rfl⟩
     · rw [← map_pow,← map_pow]
@@ -173,7 +169,7 @@ lemma seen_of_candles (hn : 3 ≤ N) (hd : 3 ∣ N)
   obtain ⟨x,r,g,b,l,s⟩ := ho.rep_prime hn hw hk
   have h : Bud L N w x :=
     ⟨r,g,b,l,1,one_mem _,by rw [s,one_pow]⟩
-  obtain ⟨y,ly,my,ny,fy⟩ := Candles.wick (hl.of_dvd hd)
+  obtain ⟨y, ly, my, ny, fy⟩ := exists_light_far_lt_one (hl.of_dvd hd)
   have mm : y ∈ fiber N L := ⟨full_mono hd my.1,my.2⟩
   have t : Tendsto (fun k : ℕ => far x * ((far y)^k)^p.val) atTop (𝓝 0) := by
     simpa [zero_pow p.prop.ne_zero] using

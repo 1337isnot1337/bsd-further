@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Interpolate
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
+public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ActBasic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
@@ -33,13 +34,13 @@ lemma front_on (d m c A) :
     front T W d m c A :ₒ W.horiz T.E (A + -d) ⟶
       (W.place none).shift c (W.horiz T.E A) := W.lift_on ..
 
-variable {s : Finset ℕ} {A : HMat ℕ} [Coh.MarkerAPI]
+variable {s : Finset ℕ} {A : HMat ℕ}
 
 lemma eta_front (h : Good d m c) (ha : A.PD s) (ha' : (A + -d).PD s) :
     W.η.arr (front T W d m c A) = W.act T.E (A + -d) A m :=
   (W.integral_act ha' ha (by simpa)).eta_lift
 
-variable [T.Laws] [T.Levels] [T.Bridge] [Tower.BaseMultAPI]
+variable [T.Levels] [T.Bridge]
 
 lemma front_hom (h : Good d m c) (s) :
     ((W.marker T s).shift (-d)).Hom
@@ -63,7 +64,7 @@ lemma front_hom (h : Good d m c) (s) :
     exact W.act_central hA' hA hB' hB (by simp) ⟨c, by simpa⟩
       (by simpa using T.adm_baseMult (hB.allowed.sub hA.allowed) hx)
 
-variable {T W} (M : Mix T W a) [M.Preliminary]
+variable {T W} [T.Laws] (M : Mix T W a) [M.Preliminary]
     [Pen.Laws] {b : Frame a} {Q : HMat ℕ}
 
 lemma lift_hom (hq : b.Fits Q d) (h : Good d m c) :
@@ -135,7 +136,7 @@ lemma lift_piece (hq : b.Fits Q d) (h : Good d m c) :
   · exact fun A k => W.integral_eta (M.bundle k.sub) ((M.bundle k.ok).shift _ _)
       (by rw [sub_eq_add_neg]; exact typed k)
 
-omit [Coh.MarkerAPI] [T.Levels] [Tower.BaseMultAPI] in
+omit [T.Levels] in
 /-- Total choice at one width, without picking a cost coherently. -/
 lemma lift_at (b : Frame a) (d m Q) :
     ∃ g, (g :ₒ M.go b (Q-d) ⟶ M.go b Q) ∧

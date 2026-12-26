@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Propagation.Move
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
@@ -46,7 +47,7 @@ private lemma mult_right_im (ha : b.Apart c) (hb : b.OK A) (hf : c.Fits B D) (hu
 
 end
 
-variable [W.Zonal] [M.Transfer] [WallGeometry] [Arithmetic]
+variable [W.Zonal] [M.Transfer] [WallGeometry]
 
 private lemma match_grid {b : Frame a} {A : HMat ℕ} {v : QRow ℕ} {e : ℚ}
     (hv : b.Row v) (he : 0 ≤ e) (fit : b.Fits A (e • v.sq)) (d : ℕ → ℚ)
@@ -106,7 +107,7 @@ private lemma wm_im (hw : 0 < w) (hr : 0 ≤ r) (h : r < w) :
     (wm M p (S.form p w) r).im = S.cup p w r :=
   (M.packet_rat 0 p.row hr ((S.ok p hw).fits h)).symm
 
-omit [Arithmetic] [M.Action] [W.Zonal] in
+omit [M.Action] [W.Zonal] in
 private lemma wm_im_le (A : HMat ℕ) :
     (wm M p A r).im ≤ (W.η.ob (M.obj p.fr A)).full :=
   (M.mult_on ..).tgt ▸ im_le_full _
@@ -185,7 +186,7 @@ public lemma Relay.rectangle {m : S.Move} {f} (hf : m.Relay f) {i j r s : ℚ}
 omit [WallGeometry] [M.Transfer]
 variable [BackAPI]
 
-omit [M.Action] [W.Zonal] [Arithmetic] in
+omit [M.Action] [W.Zonal] in
 private lemma strip {X X' Y : W.G.Ob} {f} (hf : f :ₒ X' ⟶ X) :
     (X * Y).perp (f.im * Y.full) = f.back.ker * Y.back.full := by
   rw [perp_mul_full (hf.tgt ▸ im_le_full _), hf.perp_im, Cut.rmul_eq_mul]

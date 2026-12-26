@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
+import OAI.NumberTheory.BSD.RADCOM.C02.Witt.Length
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Pay
 public import OAI.NumberTheory.BSD.RADCOM.C02.Rays.Radial
 
@@ -78,6 +79,13 @@ abbrev raise (ι : Tilt) : Folio p G Base := l.pull (radius ι)
 
 def Good (C : ℝ) (l : Piece p G) : Prop := ∀ r ∈ l, Control p C r.2
 
+/-- The directed length subtracts a nonnegative colength from the left height.
+This bound holds for every displacement, including negative ones. -/
+lemma g_le_ht [RowAPI] (r x : ℝ) : (l.side m).g r x ≤ l.ht r := by
+  change (l.eval r).dir (m.eval r) (x * |r|) ≤ (l.eval r).len
+  rw [Witt.Rows.dir_eq]
+  exact sub_le_self _ ((RowAPI.mk_sized (l.eval r)).up le_sup_left).colength_nonneg
+
 namespace Good
 variable {l m}
 
@@ -147,22 +155,30 @@ lemma g_meas (k : Good C l) (k' : Good C' m) :
   simp only [Folio.eval_append, l', m', Folio.eval_shift, Folio.eval_pull] at t
   exact t
 
+lemma g_zero (k : Good C l) {r} (hr : r ∉ dial p) (x : ℝ) :
+    (l.side m).g r x = 0 :=
+  le_antisymm ((g_le_ht l m r x).trans_eq (k.ht_zero hr)) (Witt.Rows.dir_nonneg ..)
+
+lemma g_integrable (k : Good C l) (k' : Good C' m) (x : ℝ) :
+    Integrable (fun r => (l.side m).g r x) dR := by
+  have meas := (k.g_meas k').comp (measurable_id'.prodMk (measurable_const (a := x)))
+  exact k.ht_int.mono_nonneg meas.aestronglyMeasurable
+    (.of_forall fun _ => Witt.Rows.dir_nonneg ..) (.of_forall fun r => g_le_ht l m r x)
+
+lemma total_dial (k : Good C l) (m : Piece p G) (x : ℝ) :
+    (l.side m).total x = ∫ r in dial p, (l.side m).g r x ∂dR :=
+  (setIntegral_eq_integral_of_forall_compl_eq_zero (fun _ hr => k.g_zero hr x)).symm
+
 variable [Finite G] (hG : Primary p G)
 include hG
 
-lemma g_zero (k : Good C l) {x} (hx : 0 ≤ x) {r} (hr : r ∉ dial p) :
-    (l.side m).g r x = 0 :=
-  Witt.Rows.dir_of_depth_le hG _ _ (fun z hz =>
-    (k.eval_zero hr z hz).trans (mul_nonneg hx (abs_nonneg _)))
-
 lemma total_zero (k : Good C l) {x} (hx : 0 ≤ x) (hb : C ≤ x) :
     (l.side m).total x = 0 := by
-  refine integral_eq_zero_of_ae (.of_forall fun r => ?_)
-  by_cases hr : r ∈ dial p
-  · exact Witt.Rows.dir_of_depth_le hG _ _ fun z hz =>
-      (k.eval_le _ z hz).trans (hb.trans
-        (le_mul_of_one_le_right hx (hr.1.trans (le_abs_self _))))
-  exact k.g_zero hG hx hr
+  rw [k.total_dial]
+  refine setIntegral_eq_zero_of_forall_eq_zero fun r hr => ?_
+  exact Witt.Rows.dir_of_depth_le hG _ _ fun z hz =>
+    (k.eval_le _ z hz).trans (hb.trans
+      (le_mul_of_one_le_right hx (hr.1.trans (le_abs_self _))))
 
 lemma side (k : Good C l) (k' : Good C' m) : (l.side m).Good where
   h_meas := k'.ht_meas
@@ -171,19 +187,7 @@ lemma side (k : Good C l) (k' : Good C' m) : (l.side m).Good where
   g_nn _ _ _ := Witt.Rows.dir_nonneg ..
   g_anti := fun _ _ hx _ _ h => sub_nonneg.mp (RowAPI.dir_step hG _ _
     (mul_nonneg hx (abs_nonneg _)) (mul_le_mul_of_nonneg_right h (abs_nonneg _))).1
-  g_int x hx := by
-    refine (Radial.of_bound measurableSet_Ico (dial_finite p) (dial_pos p)
-      ((k.g_meas k').comp (measurable_id'.prodMk (measurable_const (a:=x))))
-      (fun r => Witt.Rows.dir_nonneg ..) (c := weight p G * C⁺) ?_
-      (fun _ => k.g_zero hG hx)).int
-    intro r _
-    have b₀ := (RowAPI.dir_step hG (l.eval r) (m.eval r) le_rfl
-      (mul_nonneg hx (abs_nonneg r))).1
-    have b := (RowAPI.dir_step hG (l.eval r) (m.eval r) le_rfl
-      (posPart_nonneg C)).2
-    rw [Witt.Rows.dir_of_depth_le hG _ _ (fun z hz =>
-      (k.eval_le r z hz).trans (le_posPart C)), sub_zero, sub_zero] at b
-    exact (sub_nonneg.mp b₀).trans b
+  g_int x _ := k.g_integrable k' x
 
 end Good
 end Piece

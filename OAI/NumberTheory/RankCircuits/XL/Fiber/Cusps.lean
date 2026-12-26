@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Needle
 
@@ -24,14 +25,14 @@ variable {q : Primes}
 
 namespace Page.Point
 
-variable [FiberAPI] {A : Page q} {x : A.Point} {t : X}
+variable {A : Page q} {x : A.Point} {t : X}
 
 /-- Uniqueness of vanishing parameter. -/
 lemma cusp_unique (p : BaseParam q t) (h : t ∈ x.m)
     {u} (p' : BaseParam q u) (h' : u ∈ x.m) : t = u := by
   have mem {c} (a : c ∈ tips (plinth q)) : c ∈ A.K :=
-    Passive.tips_mem (pedestal q) A.roots_plinth a
-  have sep := fun {c d} => Passive.tips_diff (pedestal q) (reduces q) (tame_plinth q)
+    FieldChart.tip_mem (pedestal q) A.roots_plinth a
+  have sep := fun {c d} => FieldChart.tip_diff (pedestal q) (reduces q) (tame_plinth q)
     (c := c) (d := d)
   have r := x.ring
   have no {c} (a : c ∈ tips (plinth q)) :
@@ -39,7 +40,7 @@ lemma cusp_unique (p : BaseParam q t) (h : t ∈ x.m)
     have : v q c ≤ 1 := by
       by_cases e : c = 0
       · simp [e]
-      simpa only [sub_zero] using (sep a (Passive.tips_zero (pedestal q)) e).le
+      simpa only [sub_zero] using (sep a (FieldChart.tip_zero (pedestal q)) e).le
     have b := x.constants (A.integral (mem a) this)
     silk [(haupt_edge (pedestal q)).ne_zero (pedestal q)]
   rcases p with rfl | ⟨c,a,rfl⟩ <;> rcases p' with rfl | ⟨d,b,rfl⟩
@@ -53,7 +54,7 @@ lemma cusp_unique (p : BaseParam q t) (h : t ∈ x.m)
 
 lemma all_cusps (p : BaseParam q t) (h : t ∈ x.m)
     {r} (e : A.land r = x) (k : Cusp r.w) : r.w t < 1 := by
-  obtain ⟨_,p',z⟩ := (Passive.cusp_iff (pedestal q) r.place).mp k
+  obtain ⟨_, p', z⟩ := (FieldChart.cusp_iff (pedestal q) r.place).mp k
   rwa [cusp_unique p h p' (cusp_m e p' z)]
 
 lemma riser {r : Seat q} (p : BaseParam q t) (above : r.w t < 1) (e : A.land r = x)
@@ -79,7 +80,6 @@ lemma riser {r : Seat q} (p : BaseParam q t) (above : r.w t < 1) (e : A.land r =
   -- locality applied twice.
   silk [x.ring,p.ne,f⁻¹,inv_pow f (A.M / plinth q)]
 
-omit [FiberAPI] in
 private lemma upper_code {m b : ℕ} [NeZero m] [NeZero b]
     (d : b ∣ m) {k} (h : KA.res b k = 1) {y}
     (u : KA.res m k = GL2.upper y) :
@@ -123,7 +123,7 @@ lemma sprue_thin {r : Seat q} {k} (p : BaseParam q t)
 
 lemma cusp_thin (c : ¬ x.Clear) : x.Thin := by
   obtain ⟨_,p,m⟩ := cusp_param c
-  obtain ⟨w,_,z⟩ := FiberAPI.cusp_packet (pedestal q) (reduces q) (tame_plinth q)
+  obtain ⟨w, _, z⟩ := FieldChart.packet (pedestal q) (reduces q) (tame_plinth q)
     A.plinth_dvd A.roots p
   let r : Seat q := ⟨w,z.place⟩
   obtain ⟨_,d,s⟩ := p.needle.conjugate (cusp_m (r := r) rfl p z.above) m
@@ -134,7 +134,7 @@ lemma Clear.posts_le (c : x.Clear) : x.posts ≤ deck A.N := by
   obtain ⟨d,b⟩ := mem_deck.mp (stop_le h)
   refine mem_deck.mpr ⟨?_,b⟩
   by_contra n
-  obtain ⟨_,f,g,u,w⟩ := FiberAPI.tame (pedestal q) (reduces q) A.step A.tame
+  obtain ⟨_, f, g, u, w⟩ := FieldChart.detect_tame (pedestal q) (reduces q) A.step A.tame
     (A.roots.of_dvd A.N_dvd) d n
   have f' := fiber_mono A.N_dvd le_rfl f
   have g' := fiber_mono A.N_dvd le_rfl g
@@ -157,7 +157,7 @@ lemma tame_thin (x : A.Point) (z : A.n = 0) : x.Thin := by
 
 end Page.Point
 
-lemma Page.tame_panel [FiberAPI] (A : Page q) (z : A.n = 0) :
+lemma Page.tame_panel (A : Page q) (z : A.n = 0) :
     Subsingleton A.Panel :=
   A.connected fun x _ _ => (x.tame_thin z).unique
 

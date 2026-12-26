@@ -194,7 +194,7 @@ end Session
 
 section Brackets
 
-variable [Arithmetic] {p q : Post a} {d : Coord} {P Q : HMat ℕ} {w t e : ℚ}
+variable {p q : Post a} {d : Coord} {P Q : HMat ℕ} {w t e : ℚ}
 
 lemma Post.sound (p : Post a) (d : Coord) (E : Curve) : d.Sound E p.z :=
   ⟨d.standard_baseWidth _, d.nice_pencil E p.color_z⟩
@@ -230,7 +230,6 @@ lemma allows_self (h : p.OK P w) {u : ℕ} (he : 0 ≤ e)
   rw [d.brWidth_self]
   exact h.fits_coord hw
 
-omit [Arithmetic] in
 lemma room (d : Coord) (he : 0 ≤ e) (hw : 3*e < w) : (d.deg : ℚ) * e < w :=
   (mul_le_mul_of_nonneg_right (by exact_mod_cast d.le_three) he).trans_lt hw
 

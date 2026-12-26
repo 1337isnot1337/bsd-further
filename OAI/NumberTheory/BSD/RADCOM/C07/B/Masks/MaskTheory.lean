@@ -152,8 +152,6 @@ lemma rank (he : e.Valid B m.s) (hu : MeasurableSet U) (hd : D.DP (y ∪ z)) (w)
     rfl
   rw [Finset.prod_congr rfl da, Finset.prod_congr rfl dc, f]
 
-variable [Coh.HorizontalAPI]
-
 lemma masked (he : e.Valid B m.s) (hu : MeasurableSet U) :
     v.MaskedCuts y z c m B e U where
   pec := h.maskedPEC he hu
@@ -166,7 +164,7 @@ lemma masked (he : e.Valid B m.s) (hu : MeasurableSet U) :
 
 end Panel
 
-variable [Pen.Laws] [Coh.HJetAPI] [Coh.HorizontalAPI]
+variable [Pen.Laws] [Coh.HJetAPI]
   [VMark.JointTheory] [VMark.PECTheory]
 
 section

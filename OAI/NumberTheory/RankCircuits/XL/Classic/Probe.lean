@@ -98,7 +98,7 @@ theorem weightC_render (u n : ℕ)
     map_intCast]
 
 include P in
-theorem approx [NeZero N] [Lantern] {d' : ℕ} (hd : d + 2 ≤ d')
+theorem approx [NeZero N] {d' : ℕ} (hd : d + 2 ≤ d')
     : ApproxAt p (loud p) (N ^ 2) N r d' (PowerSeries.expand 2 (by decide) (intSeries a)) := by
   obtain ⟨Q, hq, he⟩ :=
     orchestra_split (embed p) ((p : ℂ) ^ r) P.poly

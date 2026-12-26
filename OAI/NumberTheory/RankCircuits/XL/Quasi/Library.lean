@@ -64,25 +64,31 @@ private lemma seed_make (s : ZMod N) :
     ((moderate_gleam h 0 0).smul _) v
   exact ⟨F,e,fun n => f.symm ▸ seed_coeff s n⟩
 
-theorem lantern : Lantern where
-  form N _ r s hr hs i := by
-    rw [torch_spectrum s r hr, ← Nat.cast_add_one]
-    apply AddSubgroup.sum_mem (qExpansionAddHom (Γ := Gamma1 (N ^ 2)) one_pos (by simp)
-      ((i + 1 : ℕ) : ℤ)).range
-    intro b _
-    refine Exists.imp
-      (fun F ⟨_, e⟩ => e)
-      (make _ _ (((shows_gleam hs b i).sub (shows_gleam hs 0 i)).smul (wick r b))
-        (((moderate_gleam hs b i).sub (moderate_gleam hs 0 i)).smul _) (fun γ e τ => ?_))
-    simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    rw [gleam_diff γ τ e hs b i, mul_left_comm]
-  seed N _ := by
-    choose H f g using seed_make (N:=N)
-    refine ⟨H, fun s γ e => ?_, g⟩
-    rw [f, f]
-    funext τ
-    rw [SL_slash_apply, seed_covary s γ e, zpow_neg, zpow_one]
-    have := denom_ne_zero γ τ
-    field_simp
+theorem exists_torch_form (N : ℕ) [NeZero N] (r s : ZMod N) (hr : r ≠ 0) (hs : s ≠ 0) (i : ℕ) :
+    ∃ f : ModularForm (Gamma1 (N ^ 2)) ((i : ℤ) + 1), qExpansion 1 f = torch N r s i 0 := by
+  rw [torch_spectrum s r hr, ← Nat.cast_add_one]
+  apply AddSubgroup.sum_mem (qExpansionAddHom (Γ := Gamma1 (N ^ 2)) one_pos (by simp)
+    ((i + 1 : ℕ) : ℤ)).range
+  intro b _
+  refine Exists.imp
+    (fun F ⟨_, e⟩ => e)
+    (make _ _ (((shows_gleam hs b i).sub (shows_gleam hs 0 i)).smul (wick r b))
+      (((moderate_gleam hs b i).sub (moderate_gleam hs 0 i)).smul _) (fun γ e τ => ?_))
+  simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+  rw [gleam_diff γ τ e hs b i, mul_left_comm]
+
+theorem exists_seed_forms (N : ℕ) [NeZero N] :
+    ∃ H : ZMod N → ModularForm (Gamma1 N) 1,
+      (∀ (a : ZMod N) (γ : SL(2, ℤ)),
+          γ ∈ Gamma0 N → ((H a : ℍ → ℂ) ∣[(1 : ℤ)] γ) = (H ((γ.1 0 0 : ZMod N) * a) : ℍ → ℂ))
+        ∧ ∀ (a : ZMod N) (n : ℕ), ∃ z : ℤ,
+          2 * ((qExpansion 1 (H a)).coeff n - if n = 0 then (a.val : ℂ) else 0) = (N : ℂ) * z := by
+  choose H f g using seed_make (N:=N)
+  refine ⟨H, fun s γ e => ?_, g⟩
+  rw [f, f]
+  funext τ
+  rw [SL_slash_apply, seed_covary s γ e, zpow_neg, zpow_one]
+  have := denom_ne_zero γ τ
+  field_simp
 
 end OAI.NumberTheory.RankCircuits.XL.Quasi

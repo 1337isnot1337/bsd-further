@@ -49,13 +49,12 @@ lemma axis_widen {x y} (hx : z.Size x) (hy : z.Size y)
   have h := z.axis_strut hx hy z.scored_one (by rw [zero_div,add_zero]; exact c)
   rwa [z.motor.strut_one,Zone.image_id] at h
 
-/-- Dimensions, widening and spool containment. -/
-lemma star_on : z.Starry where
-  dims := z.axis_dim
-  widen := z.axis_widen
-  sheath fit t a := by
-    have h := z.into_axis (fit.nominal a) t (a := a) z.scored_one (by rw [zero_div,add_zero]; exact .refl _)
-    rwa [z.motor.strut_one,Zone.image_id] at h
+/-- The image of a cable along each spool lies in the axis of the spool's width. -/
+lemma image_spool_le_axis {k} {f : Advert z.toPlayhouse} (fit : f.Fit) (t : f.Print k) (a) :
+    (z.cable k).image (z.spool a) ≤ z.axis (f.width a) := by
+  have h := z.into_axis (fit.nominal a) t (a := a) z.scored_one
+    (by rw [zero_div, add_zero]; exact .refl _)
+  rwa [z.motor.strut_one, Zone.image_id] at h
 
 omit [PrismAPI] [z.toPlayhouse.OffBook] in
 lemma strip_fits {x} (h : 0 ≤ x ∧ x ≤ z.cfg.bar) : z.Size x := by

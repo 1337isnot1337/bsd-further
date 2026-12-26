@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.PacketLength
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Pull
@@ -51,7 +52,7 @@ lemma detect_mult [M.Laws] (hm : Adm e m)
 
 end
 
-variable [Arithmetic] [W.Zonal] [M.Action] [M.Laws] [M.Transfer] [M.Energy]
+variable [W.Zonal] [M.Action] [M.Laws] [M.Transfer] [M.Energy]
   (P : T.E.dyadic) {r : ℝ}
 
 lemma packet_lexCut (hb : b.Valid) (hv : b.Row v) :

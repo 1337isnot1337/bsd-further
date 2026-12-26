@@ -26,8 +26,6 @@ open Analytic.FieldChart (stopDelta stopDelta_eq)
 
 variable {q : Primes}
 
-variable [FiberAPI]
-
 namespace Page
 
 variable (A : Page q) {t f : X}
@@ -75,24 +73,20 @@ lemma complete (d : ℕ) : Thick A.z (A.L d) := by
 
 end Page
 
-omit [FiberAPI] in
 /-- The degree d allowance at a cut. -/
 def weight (q) (w : AV X) (d : ℕ) := max 1 (w (axis q)) ^ d
 
 local notation "H" => axis q
 
-omit [FiberAPI] in
 lemma weight_one {w : AV X} (h : w H ≤ 1) (d) : weight q w d = 1 := by
   rw [weight,max_eq_left h,one_pow]
 
 lemma weight_inv {w : AV X} (h : w H⁻¹ ≤ 1) (d) : weight q w d = w (H ^ d) := by
   rw [weight,max_eq_right (by xtrop +cash only [h,(axis_param q).ne]),map_pow]
 
-omit [FiberAPI] in
 lemma weight_add (q w d k) : weight q w (d+k) = weight q w d * weight q w k :=
   pow_add ..
 
-omit [FiberAPI] in
 lemma weight_mono (q w) {d k : ℕ} (h : d ≤ k) : weight q w d ≤ weight q w k :=
   pow_le_pow_right₀ (le_max_left ..) h
 

@@ -25,9 +25,8 @@ def taggedJet (s : CombStage W Ps) (E : Curve) (t c : ℝ) (tag : E.dyadic → E
   obj := W.unary t c
   pkt g := (jetWeft s E t c).pkt (tag g)
 
-variable [HorizontalAPI] [HJetAPI]
+variable [HJetAPI]
 
-omit [HorizontalAPI] in
 theorem stage_hdy
     (s : CombStage W Ps)
     (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
@@ -85,7 +84,7 @@ theorem jetWeft_good (s : CombStage W Ps) (rc : RatReal c) (hc : 0 < c) (t : ℝ
     : (jetWeft s E t c).Good c :=
   taggedJet_good E good s rc hc t .id
 
-omit [HorizontalAPI] [HJetAPI] in
+omit [HJetAPI] in
 theorem jetWeft_shorten
     (s : CombStage W Ps) (t : ℝ)
     {d : ℝ}

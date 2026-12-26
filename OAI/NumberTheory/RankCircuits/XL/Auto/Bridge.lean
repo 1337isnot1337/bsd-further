@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Boundary
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Extend
-public import OAI.NumberTheory.RankCircuits.XL.Auto.GermAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Transport
 public import OAI.NumberTheory.RankCircuits.XL.Auto.FG
 
 /-!
@@ -120,11 +120,5 @@ lemma bridge (d : Diagnostic p t) :
   exact ⟨SymH.of _ a b, by rw [LinearMap.comp_apply,SymH.val_of,e]⟩
 
 end LoopLaw
-
-theorem germs : Germs where
-  par_ext _ _ h _ _ hf hg e := par_ext h hf hg e
-  par_finite := par_finite
-  symbol_par := symbol_par
-  bridge d _ _ _ _ _ _ h := h.bridge d
 
 end OAI.NumberTheory.RankCircuits.XL.Auto

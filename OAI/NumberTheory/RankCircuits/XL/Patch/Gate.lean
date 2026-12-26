@@ -130,9 +130,9 @@ def Bed.Gate (lo : Bed b) (R : Finset Primes) (Y : Packet a) : Prop :=
 variable {Z Y : Packet a}
 
 /-- Furnish the common (bottom) bed. -/
-theorem Zone.gate [Loom] (z : Zone a S R) (goal : Endpt R Y L) (solid : Y.Solid)
+theorem Zone.gate (z : Zone a S R) (goal : Endpt R Y L) (solid : Y.Solid)
     : ∃ b : Gauges a S, ∃ lo : Bed b, lo.Gate R Y := by
-  choose b hp ha using fun q : S => Loom.gauges z.prime (a.bar.here q.val)
+  choose b hp ha using fun q : S => exists_gauge z.prime (a.bar.here q.val)
   have (q : S) : ∃ l : Cot (b q), l.Gate R (Y.here q.val) := by
     have hy := solid.here q.val
     by_cases hqp : q.val = p
@@ -172,17 +172,24 @@ theorem Bed.Gate.cube
   have hz (q) : (C.mix U none q).Hits (Z.here q.val) := by simpa [Cube.mix, C] using hit q
   exact ⟨C, fun q => (hz q).1, (C.mix U none).mark_ne.mpr (fun q => (hz q).2)⟩
 
-/-- Closure of the finite patching argument. -/
-theorem standard [Loom] [Gear] : Standard where
-  lift zone _ _ _ spring _ _ _ _ start detect goal solid good profiles := by
-    obtain ⟨b, lo, gate⟩ := zone.gate goal solid
-    obtain ⟨K⟩ := spring.calendar zone b
-    -- Descend to common bed, ascend with goal packet.
-    obtain ⟨C, _, hit⟩ := gate.cube start profiles
-    have light := (C.iff_light K (Finset.Subset.refl _)).mp (K.light start.sub detect hit)
-    obtain ⟨D, fit, _⟩ := gate.cube goal (fun _ _ _ _ => rfl)
-    have lit := (D.iff_light K (Finset.Subset.refl _)).mpr light
-    exact lit.sun (D.safe (Finset.Subset.refl _) (by simp)) solid good fit
+/-- The finite patching claim, with Euler-trace precision and depth controlled. -/
+theorem sun_of_spring
+    {p : Primes} {H : Type} [AddCommGroup H] [Module ℤ_[p] H]
+    {a : Anchor p} {S R : Finset Primes} (zone : Zone a S R)
+    {wheel : Kq p →* End ℤ_[p] H} {tr : GQ → End ℤ_[p] H} {V : Finset Primes → Submodule ℤ_[p] H}
+    (spring : Spring a S R wheel tr V)
+    {Z Y : Packet a} {U L : Finset Primes}
+    (start : Endpt R Z U) (detect : Visible tr (V U) Z) (goal : Endpt R Y L) (solid : Y.Solid)
+    (good : ∀ q ∉ S, Y.Ur q) (profiles : ∀ q ∈ S, q ∉ R → q ≠ p → Z.profile q = Y.profile q)
+    : Sun wheel tr (V L) Y := by
+  obtain ⟨b, lo, gate⟩ := zone.gate goal solid
+  obtain ⟨K⟩ := spring.calendar zone b
+  -- Descend to common bed, ascend with goal packet.
+  obtain ⟨C, _, hit⟩ := gate.cube start profiles
+  have light := (C.iff_light K (Finset.Subset.refl _)).mp (K.light start.sub detect hit)
+  obtain ⟨D, fit, _⟩ := gate.cube goal (fun _ _ _ _ => rfl)
+  have lit := (D.iff_light K (Finset.Subset.refl _)).mpr light
+  exact lit.sun (D.safe (Finset.Subset.refl _) (by simp)) solid good fit
 
 end
 end OAI.NumberTheory.RankCircuits.XL.Patch

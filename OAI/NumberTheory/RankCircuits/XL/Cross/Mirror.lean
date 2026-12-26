@@ -132,7 +132,7 @@ theorem mirror_deviation (n : ℕ) (f : Functional p t)
 
 end
 
-theorem mirror_localized [Width] (f : Functional p t) : Localized p t (C.mirror hu m f) := by
+theorem mirror_localized (f : Functional p t) : Localized p t (C.mirror hu m f) := by
   let S := (layer U m : Submodule ℤ_[p] (SymH p t)).carrier
   have fin : S.Finite := SymH.finite p t hu.good m
   have hl : ∀ᶠ q in cofinite, ∀ x ∈ S, nilAt p t q x :=

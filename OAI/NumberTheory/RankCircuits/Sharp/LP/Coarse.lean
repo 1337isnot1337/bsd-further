@@ -13,51 +13,15 @@ namespace Coarse
 
 variable {C y t M X K : ℝ} {R : Region}
 
-def fee (C t M g d : ℝ) := C * g ^ 4 * (d + exp (-g) + M⁻¹) + C * (t + g)
-
-lemma step (law : Hard R M C (fun g => C*(t+g))) (hC : 1 ≤ C)
-    {x d g : ℝ} (r : Reach R x d) (hg : C ≤ g) (hd : 0 ≤ d) :
-    Reach R (x + fee C t M g d) (exp (-g)) := by
-  rw [fee, ← add_assoc]
-  exact r.hard law hC hg hd
-
-lemma first (hC : 1 ≤ C) (ht : C ≤ t) (hm : M⁻¹ ≤ 1) :
-    fee C t M C (404*C*t) ≤ (406*C^6 + 2*C)*t := by
-  have h1 : 1 ≤ t := hC.trans ht
-  have he : exp (-C) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  have hi := one_le_mul_of_one_le_of_one_le hC h1
-  unfold fee
-  calc
-    _ ≤ C*C^4*(404*C*t + C*t + C*t) + C*(t+t) := by
-        have he' := he.trans hi
-        have hm' := hm.trans hi
-        gcongr
-    _ = _ := by ring
-
-lemma second (hC : 1 ≤ C) (hy : C ≤ y) (hyt : y ≤ t) (ht : y^4=t) (hm : M⁻¹ ≤ 1) :
-    fee C t M y (exp (-C)) ≤ 5*C*t := by
-  have h1 : 1 ≤ t := by linarith
-  have he : exp (-C) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  have he' : exp (-y) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  rw [fee, ht]
-  calc
-    _ ≤ C*t*(1+1+1) + C*(t+t) := by gcongr
-    _ = _ := by ring
-
-lemma third (h : Large C y) (hyt : y ≤ t) (ht : y^4=t) (hm : M⁻¹ ≤ exp (-y)) :
-    fee C t M (10*t) (exp (-y)) ≤ 14*C*t := by
-  obtain ⟨ci,cy,ten,rate⟩ := h
-  have h1 : 1 ≤ t := by linarith
-  have he : exp (-(10*t)) ≤ exp (-y) := exp_le_exp.mpr (by linarith)
-  have hprod : (10*t)^4*exp (-y) ≤ t := by
-    refine le_trans ?_ h1
-    rw [exp_neg, ← div_eq_mul_inv, div_le_one (exp_pos _)]
-    calc
-      _ ≤ (y*t)^4 := by gcongr
-      _ = y^20 := by rw [← ht]; ring
-      _ ≤ _ := rate
-  unfold fee
-  linear_combination C*(10*t)^4*he + C*(10*t)^4*hm + 3*C*hprod
+/-- To spend at most `a * C * t`, bound both error terms by `u`
+and check the budget after factoring out `C`. -/
+lemma step (a : ℝ) (law : Hard R M C (fun g => C * (t + g))) (hC : 1 ≤ C)
+    {x d g u : ℝ} (r : Reach R x d) (hg : C ≤ g) (hd : 0 ≤ d)
+    (he : exp (-g) ≤ u) (hm : M⁻¹ ≤ u)
+    (budget : g ^ 4 * (d + 2 * u) + t + g ≤ a * t) :
+    Reach R (x + a * C * t) (exp (-g)) := by
+  refine (r.hard law hC hg hd).mono ?_ le_rfl
+  linear_combination C * (g ^ 4 * (he + hm) + budget)
 
 def factor (C : ℝ) := 122 * C + 406 * C ^ 6
 
@@ -75,18 +39,38 @@ lemma run (h : Large C y) (ht : y^4=t) (hm : exp (t/10) ≤ M)
   have hm' : M⁻¹ ≤ exp (-y) := by
     rw [exp_neg]
     exact inv_anti₀ (exp_pos _) ((exp_le_exp.mpr hy).trans hm)
-  have hm1 : M⁻¹ ≤ 1 := hm'.trans (exp_le_one_iff.mpr (by linarith))
+  have he : exp (-C) ≤ 1 := exp_le_one_iff.mpr (by linarith)
+  have hy1 : exp (-y) ≤ 1 := (exp_le_exp.mpr (neg_le_neg cy)).trans he
+  have hm1 := hm'.trans hy1
   have r0 : Reach R (101*C*t) (404*C*t) := by
     apply (seed.integrate hk hx 2 (by norm_num)).mono <;> push_cast
     · linear_combination 51*hxt + 50*hkt
     · linear_combination 204*hxt + 200*hkt
-  have r1 := step law ci r0 le_rfl (by positivity)
-  have r2 := step law ci r1 cy (by positivity)
-  have r3 := step law ci r2 (by linarith : C ≤ 10*t) (by positivity)
+  -- The step at C bounds the deficit by 1.
+  have r1 := step (406 * C ^ 5 + 2) law ci r0 le_rfl (by positivity) he hm1 (by
+    have unit : 1 ≤ C * t := one_le_mul_of_one_le_of_one_le ci ht1
+    linear_combination 2 * C ^ 4 * unit + cy + hyt)
+  -- At y the quartic factor is exactly t.
+  have r2 := step 5 law ci r1 cy (exp_pos _).le hy1 hm1 (by
+    rw [ht]
+    linear_combination t * he + hyt)
+  -- Now the exponential saving pays for the jump to 10t.
+  have jump : (10 * t) ^ 4 * exp (-y) ≤ t := by
+    refine le_trans ?_ ht1
+    rw [exp_neg, ← div_eq_mul_inv, div_le_one (exp_pos _)]
+    calc
+      _ ≤ (y * t) ^ 4 := by gcongr
+      _ = y ^ 20 := by
+        rw [← ht]
+        ring
+      _ ≤ _ := h.rate
+  have last : exp (-(10 * t)) ≤ exp (-y) := exp_le_exp.mpr (by linarith)
+  have r3 := step 14 law ci r2 (by linarith : C ≤ 10 * t) (exp_pos _).le last hm' (by
+    linear_combination 3 * jump)
   rw [neg_mul]
-  refine r3.mono ?_ le_rfl
+  refine r3.mono (le_of_eq ?_) le_rfl
   unfold factor
-  linarith only [first ci (cy.trans hyt) hm1, second ci cy hyt ht hm1, third h hyt ht hm']
+  ring
 
 theorem main (C : ℝ) (hC : 1 ≤ C)
     : ∃ D : ℝ,

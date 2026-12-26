@@ -19,7 +19,7 @@ open Filter C02 OAI.NumberTheory.Transcendence.Schanuel.CAT.UL
 
 class Service : Prop where
   stable
-    [RescaleAPI.{1}] [ResetAPI] [TransverseAPI.{1}]
+    [RescaleAPI.{1}] [ResetAPI]
     {P : Type} {ν : P → ℝ}
     (K : Type) [Field K]
     (v : P → K → ℝ) (active : P → Prop)

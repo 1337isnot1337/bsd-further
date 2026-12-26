@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Refine
@@ -24,7 +25,7 @@ open scoped LaurentSeries
 variable {x : X}
 
 /-- No poles implies constant. -/
-lemma constant [Weighted] (h : ∀ w, XPlace w → w x ≤ 1) :
+lemma constant (h : ∀ w, XPlace w → w x ≤ 1) :
     ∃ c, x = constX c := by
   let R := (integralClosure ℂ X).toSubring
   have : IsIntegrallyClosedIn R X :=
@@ -76,7 +77,7 @@ lemma Horiz.unit_ne {L : Subfield X} {n} {x} (h : Horiz L n x)
 
 open OAI.NumberTheory.Transcendence.MixedTate.Elliptic FieldChart
 
-lemma Horiz.val_ring [Weighted] {N : ℕ} [NeZero N] {K} (hK : HasRoots K N)
+lemma Horiz.val_ring {N : ℕ} [NeZero N] {K} (hK : HasRoots K N)
     (v : ValuationSubring (fiber N K))
     (h : ∀ c : ℂ, ∀ hc : c ∈ K,
       (⟨constX c, constX_mem_fiber.mpr hc⟩ : fiber N K) ∈ v)

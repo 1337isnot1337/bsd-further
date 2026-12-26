@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Analytic.Tips
@@ -86,7 +87,7 @@ lemma stout_test {q} (hb : Pedestal b) (hq : ¬ q.val ∣ b)
   · rw [← sub_sub,sub_self,zero_sub]
     exact (((apart_std hb.large).tame hq).left.lift d).neg
 
-variable [Weighted] {v : AbsoluteValue ℂ ℝ} {q : Primes} {K : Subfield ℂ}
+variable {v : AbsoluteValue ℂ ℝ} {q : Primes} {K : Subfield ℂ}
 
 lemma sprig (hb : Pedestal b) (hv : Reduces v q) (hq : ¬ q.val ∣ b)
     (d : b ∣ N) (hK : HasRoots K N) {T : Col N} (hT : T.2 = 1) :
@@ -161,7 +162,7 @@ lemma sprig_riser (hb : Pedestal b) (hv : Reduces v q) (hq : ¬ q.val ∣ b)
     · rw [turn_apply,map_sub (sgAct δ),sg_const]
       exact wickLead_res e
 
-omit [Weighted] [NeZero b] in
+omit [NeZero b] in
 lemma choose_test (hb : Pedestal b) (d : b ∣ N) (g : GL2 (ZMod N)) (hd : g.det = 1)
     (hk : GL2.map (down d) g = 1) :
     ∃ T : Col N, T.2 = 1 ∧ (spanZ (spin g T).2 = 1 → ∃ x, g = GL2.upper x) := by

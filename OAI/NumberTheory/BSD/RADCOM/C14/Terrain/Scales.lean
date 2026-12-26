@@ -76,17 +76,8 @@ lemma one_le_d : (1 : ℝ) ≤ p.d := Nat.one_le_cast.mpr p.d_pos
 
 lemma D_cast_pos : (0 : ℝ) < p.D := Nat.cast_pos.mpr p.D_pos
 
-/-- `2 ^ 11 = 2048 ≤ 2 ^ t = X`, since `t ≥ 10 ^ 100 ≥ 11`. -/
-lemma two_pow_11_le_X : 2048 ≤ p.X := by
-  rw [p.X_eq]
-  exact le_trans (by norm_num) (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2)
-    (le_trans (by norm_num) p.t_ge : 11 ≤ p.t))
-
-/-- `gate = P ^ (-0.2) = X ^ (-20)`. -/
-lemma gate_eq : gate p = 1 / p.X ^ 20 := by
-  rw [gate, Param.P, ← Real.rpow_natCast, ← Real.rpow_mul p.X_pos.le,
-    show ((100 : ℕ) : ℝ) * (-0.2) = -((20 : ℕ) : ℝ) by norm_num,
-    Real.rpow_neg p.X_pos.le, Real.rpow_natCast, one_div]
+/-- Convert the gate to an integer power of X. -/
+lemma gate_eq : gate p = 1 / p.X ^ 20 := p.inv_power 20 (by norm_num)
 
 /-- `gate = P ^ (-0.2) ≤ P ^ 0 = 1`. -/
 lemma gate_le_one : gate p ≤ 1 :=
@@ -121,37 +112,19 @@ lemma base_small : baseD p ≤ gate p / 1000 := by
           _ = (p.P ^ Param.B) ^ 2 := by ring
     _ ≤ gate p / 1000 := by gcongr; exact inv_P_le_gate p
 
-/-- `P ^ (-0.1) = 1 / X ^ 10 ≤ 1 / L ^ 5`, since `L = 100 * log X ≤ 100 * X` and
-`(100 * X) ^ 5 = 100 ^ 5 * X ^ 5 ≤ X ^ 10` for `X ≥ 100`. -/
 lemma err : p.P ^ (-0.1 : ℝ) ≤ 1 / p.L ^ 5 := by
-  have hX := p.X_pos
-  have hX100 : 100 ≤ p.X := le_trans (by norm_num) (two_pow_11_le_X p)
-  have hP : p.P ^ (-0.1 : ℝ) = 1 / p.X ^ 10 := by
-    rw [Param.P, ← Real.rpow_natCast, ← Real.rpow_mul hX.le,
-      show ((100 : ℕ) : ℝ) * (-0.1) = -((10 : ℕ) : ℝ) by norm_num,
-      Real.rpow_neg hX.le, Real.rpow_natCast, one_div]
-  have hL : p.L ≤ 100 * p.X := by
-    rw [Param.L, Param.h]
-    linarith [Real.log_le_sub_one_of_pos hX]
-  have hL5 : p.L ^ 5 ≤ p.X ^ 10 :=
-    calc p.L ^ 5 ≤ (100 * p.X) ^ 5 := pow_le_pow_left₀ p.L_pos.le hL 5
-      _ = 100 ^ 5 * p.X ^ 5 := by ring
-      _ ≤ p.X ^ 5 * p.X ^ 5 := by gcongr
-      _ = p.X ^ 10 := by ring
-  rw [hP]
-  exact one_div_le_one_div_of_le (pow_pos p.L_pos 5) hL5
+  rw [p.inv_power 10 (by norm_num)]
+  apply one_div_le_one_div_of_le (pow_pos p.L_pos 5)
+  simpa only [one_mul] using
+    p.absorb (a := 1) (k := 5) (n := 10) (by norm_num) (by decide) (by decide)
 
 lemma grain_pos {w : ℝ} (hw : 0 < w) : 0 < grain p w := div_pos hw (pow_pos (D_cast_pos p) 2)
 
-/-- `grain w = w / D ^ 2 ≤ w / 1000`, since `D ^ 2 ≥ D ≥ X ≥ 1000`. -/
 lemma grain_small {w : ℝ} (hw : 0 < w) : grain p w ≤ w / 1000 := by
-  have hX : (1000 : ℝ) ≤ p.D := by
-    rw [p.D_real]
-    exact le_trans (le_trans (by norm_num) (two_pow_11_le_X p))
-      (le_self_pow₀ p.one_lt_X.le (by norm_num [Param.B]))
-  have hD : (1000 : ℝ) ≤ (p.D : ℝ) ^ 2 :=
-    hX.trans (le_self_pow₀ (by linarith) (by norm_num))
-  exact div_le_div_of_nonneg_left hw.le (by norm_num) hD
+  apply div_le_div_of_nonneg_left hw.le (by norm_num)
+  rw [D_eq_P, ← pow_mul]
+  simpa only [pow_zero, mul_one] using
+    p.mul_P_pow_le (c := 1000) (a := 0) (b := Param.B * 2) (by norm_num) (by decide)
 
 lemma height_pos {w : ℝ} (hw : 0 < w) : 0 < height p w :=
   mul_pos (mul_pos p.P_pos (Nat.cast_pos.mpr p.d_pos)) (grain_pos p hw)
@@ -163,11 +136,10 @@ lemma tick_pos {n : ℕ} (hn : 0 < n) : 0 < tick p n :=
 `2000 * X ^ 20 ≤ X ^ 21 ≤ X ^ 100` for `X ≥ 2000`. -/
 lemma whole_small : 2 / p.P ≤ gate p / 1000 := by
   have hX := p.X_pos
-  have h : 2000 * p.X ^ 20 ≤ p.X ^ 100 :=
-    calc 2000 * p.X ^ 20 ≤ p.X * p.X ^ 20 := by
-          gcongr; exact le_trans (by norm_num) (two_pow_11_le_X p)
-      _ = p.X ^ 21 := by ring
-      _ ≤ p.X ^ 100 := pow_le_pow_right₀ p.one_lt_X.le (by norm_num)
+  have h : 2000 * p.X ^ 20 ≤ p.X ^ 100 := by
+    have hx : 2000 ≤ p.X ^ 80 := by
+      simpa using p.absorb (a := 2000) (k := 0) (n := 80) (by norm_num) (by decide) (by decide)
+    simpa only [← pow_add] using mul_le_mul_of_nonneg_right hx (pow_nonneg hX.le 20)
   rw [gate_eq, Param.P, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
   linarith
 
@@ -397,51 +369,26 @@ lemma powers : 1e10 * (p.d : ℝ)^3 * A p ≤ 2 ^ powCount p * gate p := by
         mul_le_mul h (inv_P_le_gate p) (one_div_pos.mpr hP).le (pow_nonneg hP.le _)
     _ = p.D * gate p := by rw [D_eq_P]
 
-/-- With `s = powCount + 1 = 100 * B * t + 1 ≤ 2 ^ 35 * X` (as `t < 2 ^ t = X`) and
-`10 / P + gate ≤ 11 / X ^ 20`, the bracket is at most `3 + 11 * 2 ^ 70 / X ^ 18 ≤ 6`;
-then `C * 6 ≤ 6 * t ≤ 100 * t * log 2 = L`. -/
+/-- Both the number of doublings and C grow at most linearly in L. -/
 lemma amplified {C : ℝ} (h : C ≤ (p.t : ℝ)) :
     C * (3 + (10/p.P + gate p) * (powCount p + 1 : ℝ)^2) ≤ p.L := by
-  have hX := p.X_pos
-  have hX1 := p.one_lt_X
-  have ht : (p.t : ℝ) < p.X := by rw [p.X_eq]; exact_mod_cast Nat.lt_two_pow_self
-  have ht1 : (1 : ℝ) ≤ p.t := by exact_mod_cast (le_trans (by norm_num) p.t_ge : 1 ≤ p.t)
-  have hs : (powCount p + 1 : ℝ) ≤ 2 ^ 35 * p.X := by
+  have hs : (powCount p + 1 : ℝ) ≤ 1e9 * p.L := by
     rw [powCount]
     push_cast
     norm_num [Param.B]
-    linarith
-  have hg : 10 / p.P + gate p ≤ 11 / p.X ^ 20 := by
-    rw [gate_eq, Param.P]
-    calc 10 / p.X ^ 100 + 1 / p.X ^ 20 ≤ 10 / p.X ^ 20 + 1 / p.X ^ 20 := by
-          gcongr
-          · exact hX1.le
-          · norm_num
-      _ = 11 / p.X ^ 20 := by ring
-  have hF : (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2 ≤ 3 := by
-    have h18 : (2048 : ℝ) ^ 18 ≤ p.X ^ 18 := pow_le_pow_left₀ (by norm_num) (two_pow_11_le_X p) 18
-    calc (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2
-          ≤ 11 / p.X ^ 20 * (2 ^ 35 * p.X) ^ 2 := by
-            gcongr
-      _ = 11 * 2 ^ 70 / p.X ^ 18 := by field_simp
-      _ ≤ 3 := by
-            rw [div_le_iff₀ (by positivity)]
-            norm_num at h18 ⊢
-            linarith
-  have hL : 6 * (p.t : ℝ) ≤ p.L := by
-    rw [Param.L, Param.h, p.X_eq, Real.log_pow]
-    have h2 : 1 / 2 ≤ Real.log 2 := by
-      have := Real.one_sub_inv_le_log_of_pos (x := 2) (by norm_num)
-      norm_num at this ⊢
-      linarith
-    nlinarith
-  have hF0 : 0 ≤ 3 + (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2 :=
-    add_nonneg (by norm_num) (mul_nonneg
-      (add_nonneg (div_pos (by norm_num) p.P_pos).le (gate_pos p).le) (by positivity))
-  calc C * (3 + (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2)
-        ≤ p.t * (3 + (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2) :=
-          mul_le_mul_of_nonneg_right h hF0
-    _ ≤ p.t * 6 := by gcongr; linarith
-    _ ≤ p.L := by linarith
+    linarith [p.L_lower, p.L_large]
+  have hg : 10 / p.P + gate p ≤ 11 * gate p := by
+    linear_combination 10 * inv_P_le_gate p
+  have gpos := gate_pos p
+  have hF : (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2 ≤ 1 := by
+    have hX := p.X_pos
+    calc _ ≤ 11 * gate p * (1e9 * p.L) ^ 2 := by gcongr
+      _ = 11e18 * p.L ^ 2 / p.X ^ 20 := by rw [gate_eq]; ring
+      _ ≤ 1 := (div_le_one (by positivity)).mpr (p.absorb (by norm_num) (by decide) (by decide))
+  have := p.P_pos
+  calc _ ≤ p.t * (3 + (10 / p.P + gate p) * (powCount p + 1 : ℝ) ^ 2) :=
+      mul_le_mul_of_nonneg_right h (by positivity)
+    _ ≤ p.t * 4 := by gcongr; linarith
+    _ ≤ p.L := by linarith [p.L_lower]
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Terrain

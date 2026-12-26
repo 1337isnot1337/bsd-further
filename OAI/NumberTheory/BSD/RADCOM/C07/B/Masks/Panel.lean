@@ -210,7 +210,7 @@ lemma comap {b} (hb : b ≤ B) (he' : e.Valid b m.s) (hd : D.PD (y ∪ z)) (w) :
     h.events.comap he hb he' hd]
   exact (h.ker (he.inf (Event.valid_box.mpr hb)) hu hd w).symm
 
-variable [Coh.HorizontalAPI] {p : Nat.Primes} {d : ℝ}
+variable {p : Nat.Primes} {d : ℝ}
 
 lemma masked_spec_dp (ha : A.DP y) (hc : C.DP z) (hp : p ∈ P) (hd : 0 ≤ d) (w) :
     (v.slot z B w).spec (W.place p) d (v.maskedKer z B w m e U) (A+C) =

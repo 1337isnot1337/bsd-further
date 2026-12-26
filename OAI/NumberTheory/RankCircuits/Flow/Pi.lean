@@ -25,55 +25,42 @@ namespace Ctx
 section Exchange
 variable (c : I → F.Ctx) [DecidableEq I] (i : I)
 
-private def exchIndexFn : (pi c).I ⊕ (c i).I → (pi c).I ⊕ (c i).I
-  | .inl ⟨j, k⟩ => if h : j = i then .inr (h ▸ k) else .inl ⟨j, k⟩
-  | .inr k => .inl ⟨i, k⟩
-
-private theorem exchIndex_inv : Function.Involutive (exchIndexFn c i) := by
-  rintro (⟨j, k⟩ | k)
-  · by_cases h : j = i
-    · subst j; simp [exchIndexFn]
-    · simp [exchIndexFn, h]
-  · simp [exchIndexFn]
-
-private def exchFn (p : (pi c).Ω × (c i).Ω) : (pi c).Ω × (c i).Ω :=
-  (Function.update p.1 i p.2, p.1 i)
-
-private theorem exch_inv : Function.Involutive (exchFn c i) := by
-  intro p
-  simp [exchFn]
-
 /-- Trade an index for its fresh independent copy. -/
 theorem exchange {A : Type} (s : ∀ i, (c i).I → ℝ) (f : (pi c).Ω → A)
     : Deck.mk ((pi c).prod (c i)) (Sum.elim (fun k ↦ s k.1 k.2) (s i))
         (fun p ↦ f (Function.update p.1 i p.2))
       = Deck.mk (pi c) (fun k ↦ s k.1 k.2) f := by
-  let d := (pi c).prod (c i)
-  let t : d.I → ℝ := Sum.elim (fun k ↦ s k.1 k.2) (s i)
-  let a := (exchIndex_inv c i).toPerm _
-  let b := (exch_inv c i).toPerm _
-  have aligned k
-      : d.desk k = d.desk (exchIndexFn c i k) ∧ t k = t (exchIndexFn c i k)
-        ∧ ∀ p, d.sym k p ≍ d.sym (exchIndexFn c i k) (b p) := by
-    rcases k with (⟨j, k⟩ | k)
-    · by_cases h : j = i
-      · subst j
-        rw [exchIndexFn, dite_eq_left rfl]
-        exact ⟨rfl, rfl, fun _ ↦ .refl _⟩
-      · rw [exchIndexFn, dite_eq_right h]
-        refine ⟨rfl, rfl, fun p ↦ ?_⟩
-        change (c j).sym k (p.1 j) ≍ (c j).sym k (Function.update p.1 i p.2 j)
-        rw [Function.update_of_ne h]
-
-    · refine ⟨rfl, rfl, fun p ↦ ?_⟩
-      change (c i).sym k p.2 ≍ (c i).sym k (Function.update p.1 i p.2 i)
-      rw [Function.update_self]
-  refine Eq.trans ?_ (Deck.fst (pi c) (c i) (fun k ↦ s k.1 k.2) (s i) f)
-  exact Deck.reindex d d a b
-    (fun k ↦ (aligned k).1)
-    (fun k p ↦ eq_of_heq ((cast_heq ..).trans ((aligned k).2.2 p)))
-    (fun k ↦ (aligned k).2.1)
-    (fun _ ↦ rfl)
+  let rest := pi (fun j : {j // j ≠ i} ↦ c j)
+  let t : (pi c).I → ℝ := fun k ↦ s k.1 k.2
+  let r : rest.I → ℝ := fun k ↦ s k.1 k.2
+  let e := Equiv.piSplitAt i (fun j ↦ (c j).Ω)
+  -- Split the desks and the symbols at the same coordinate.
+  let slots j := (c j).I
+  let a : (c i).I ⊕ rest.I ≃ (pi c).I :=
+    ((Equiv.sigmaSubtype (β := slots) i).symm.sumCongr
+      (Equiv.subtypeSigmaEquiv slots (· ≠ i)).symm).trans
+      (Equiv.sumCompl (fun k : Sigma slots ↦ k.1 = i))
+  have split : Deck.mk (pi c) t e =
+      (Deck.mk (c i) (s i) id).prod (Deck.mk rest r id) := by
+    rw [Deck.prod_mk]
+    symm
+    refine Deck.reindex _ _ a e.symm (by rintro (_ | _) <;> rfl) ?_
+      (by rintro (_ | _) <;> rfl) (fun p ↦ (e.apply_symm_apply p).symm)
+    intro k p
+    obtain ⟨x, rfl⟩ := e.surjective p
+    rw [e.symm_apply_apply]
+    cases k <;> rfl
+  -- Forget the old coordinate, then pair the rest with the independent copy.
+  have drop : Deck.mk (pi c) t (fun x ↦ (e x).2) = Deck.mk rest r id := by
+    change (Deck.mk (pi c) t e).push Prod.snd = _
+    rw [split]
+    exact Deck.snd (c i) rest (s i) r id
+  rw [Deck.swap]
+  -- Recombining the fresh coordinate and the restriction is Function.update.
+  change ((Deck.mk (c i) (s i) id).prod
+    (Deck.mk (pi c) t (fun x ↦ (e x).2))).push (f ∘ e.symm) = _
+  rw [drop, ← split]
+  simp [Deck.push_mk, Function.comp_def, t]
 
 end Exchange
 variable (c : I → F.Ctx) (s : ∀ i, (c i).I → ℝ)

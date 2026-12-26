@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetBase
@@ -119,14 +119,13 @@ lemma image (hr : 0 ≤ r) (lt : r < w) (g : E.dyadic) :
   rw [sub_smul, jet W E hw, W.act_axis_im E (dp hw) hi hc (tor E g) hr (diag lt)]
 end
 
-variable [Arithmetic] in
 lemma adm (g : E.dyadic) (w : ℚ) (hr : 0 ≤ r) :
     Adm (w • A - (w-r) • A) (wall E .E v g.val r) := by
   rw [sub_smul, sub_sub_cancel, ← QMat.sq_unitRow]
   exact hv.adm (tor E g) hr
 
 section
-variable [Arithmetic] [HJetAPI] [HWallsAPI] [MarkerAPI] [JetLaw]
+variable [HJetAPI] [HWallsAPI] [JetLaw]
 
 lemma witness (t : ℝ) (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     ∃ f, Witness W E t (w-r) w r g f := by
@@ -196,9 +195,7 @@ lemma neg_match (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     (by rw [e]; exact (dp (sub_pos.mpr lt)).toPD) m
   rwa [e, Finset.sup_singleton, ← jet W E hw] at h
 
-variable [MarkerAPI]
-
-lemma motion_neg [JetLaw] [Arithmetic] (hw : 0 < w) :
+lemma motion_neg [JetLaw] (hw : 0 < w) :
     ∃ f : W.C.Arr, (f :ₒ W.unary I w ⟶ W.unary I w) ∧ f.Iso ∧
       ∀ (g : E.dyadic) b, (W.η.arr f).map (W.jet E I w g b) = W.jet E I w (-g : E.dyadic) b := by
   let f := W.hpull E (w • A) N
@@ -243,7 +240,7 @@ lemma motion_add (hw : 0 < w) (g : E.dyadic) :
     rw [add_comm, ← sub_neg_eq_add, jet W E hw, jet W E hw]
     exact W.deck_hjet E (dp hw) hi hc ht (tor E j) e b
 
-lemma signed [JetLaw] [Arithmetic] (hw : 0 < w) (t t' : ℝ) (g : E.dyadic) (z : ℤ)
+lemma signed [JetLaw] (hw : 0 < w) (t t' : ℝ) (g : E.dyadic) (z : ℤ)
     (hz : z = 1 ∨ z = -1) :
     ∃ f : W.C.Arr, (f :ₒ W.unary t w ⟶ W.unary t' w) ∧ f.Iso ∧
       ∀ (j : E.dyadic) b, (W.η.arr f).map (W.jet E t w j b) =
@@ -268,8 +265,8 @@ end ShortenProof
 
 open ShortenProof Sheet
 
-public theorem jetShortenAPI [LitMult.Arithmetic] [JetLaw]
-    [MarkerAPI] [HJetAPI] [HWallsAPI] : JetShortenAPI where
+public theorem jetShortenAPI [JetLaw]
+    [HJetAPI] [HWallsAPI] : JetShortenAPI where
   jet_shorten := by
     rintro W _ E t _ _ g ⟨w, rfl⟩ ⟨r, rfl⟩ hr lt
     obtain ⟨f,k⟩ := witness W E t g (Rat.cast_nonneg.mp hr) (Rat.cast_lt.mp lt)

@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Gliss
 public import OAI.NumberTheory.RankCircuits.XL.Auto.SymH
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
-public import OAI.NumberTheory.RankCircuits.XL.Auto.WidthAPI
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Width
 
 /-! Semisimplicity via fixed level tile testing. -/
 
@@ -30,7 +30,7 @@ private theorem drowned {p r : Primes} {t : Primes → ℤ_[p]} {s : SymH p t}
     rw [pow_succ, Module.End.mul_apply, eig, map_smul] at hn
     exact ih (h.neg.smul_eq_zero.mp hn)
 
-theorem simple [Fan] [Lantern] [Width] {p : Primes} {t : Primes → ℤ_[p]} {L : Level}
+theorem simple [Fan] {p : Primes} {t : Primes → ℤ_[p]} {L : Level}
     (hp : 2 < p.val) (hd : Diagnostic p t) (hl : L.Good) :
     ∀ᶠ q in cofinite, ∀ (a : QL p) (x y : QL p →ₗ[ℤ_[p]] SymH p t),
       (∀ b, Fixed L (x b)) → (∀ b, Fixed L (y b)) →

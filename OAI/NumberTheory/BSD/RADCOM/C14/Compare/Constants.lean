@@ -35,7 +35,7 @@ lemma pack_pos : 0 < pack := τ_pos.trans τ_lt_pack
 lemma pack_small : pack < 1 / 20 := by norm_num [pack, σ, τ]
 lemma pack_eq : 20 * pack + σ = 1 := by norm_num [pack, σ, τ]
 
-/-- Error tolerance after surrogate replacement. -/
-def tol : ℝ := 1 / 10 ^ 90
+/-- Error tolerance after surrogate replacement, one hundred times the cone depth. -/
+def tol : ℝ := 1 / 10 ^ 98
 
 end OAI.NumberTheory.BSD.RADCOM.Compare

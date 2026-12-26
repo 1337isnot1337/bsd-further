@@ -76,7 +76,7 @@ private abbrev dstFlag : m.dstX.Flag :=
 
 variable [BackAPI] [PacketAPI]
 variable [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
-variable [Arithmetic] [WallGeometry]
+variable [WallGeometry]
 variable {m} {f : W.G.Arr}
 
 private lemma Relay.advance (hf : m.Relay f) (t) :

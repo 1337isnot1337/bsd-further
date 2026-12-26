@@ -116,7 +116,7 @@ theorem start_echo
   rw [extra]
   exact dummy
 
-variable [M.Restores] [Kernel] [LitMult.Arithmetic]
+variable [M.Restores] [Kernel]
 
 theorem sends_center
     : Sends (M.obj d.hall d.initial) (d.start M) (M.obj d.hall d.pivot) (d.center M) := by
@@ -157,7 +157,7 @@ end Device
 
 open OAI.NumberTheory.ShaFiniteness in
 public theorem resonance
-    [Kernel] [LitMult.Arithmetic] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal]
+    [Kernel] [PacketAPI] [ShearAPI] [BackAPI] [Coh.BackLocal]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords]
     {a : ℕ} (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [M.Restores]

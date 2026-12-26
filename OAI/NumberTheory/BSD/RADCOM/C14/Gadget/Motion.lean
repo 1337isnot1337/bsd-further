@@ -18,24 +18,6 @@ open OAI.NumberTheory.ShaFiniteness Sheet NFlag
 namespace C14.Gadget
 open OAI.NumberTheory.HeckeWeil.Information
 
-/-- For `k ≤ 10 ^ 100`, `2 ^ k ≤ 2 ^ t = X`, since `t ≥ 10 ^ 100`. -/
-theorem two_pow_le_X (p : Param) {k : ℕ} (hk : k ≤ 10 ^ 100) : (2 : ℝ) ^ k ≤ p.X :=
-  p.X_eq ▸ pow_le_pow_right₀ (by norm_num) (hk.trans p.t_ge)
-
-/-- `L = 100 log X ≥ 50`, since `X ≥ 2` and `log X ≥ 1 - 1 / X ≥ 1 / 2`. -/
-theorem fifty_le_L (p : Param) : 50 ≤ p.L := by
-  have hX : 2 ≤ p.X := by simpa using two_pow_le_X p (k := 1) (by norm_num)
-  have h := Real.one_sub_inv_le_log_of_pos p.X_pos
-  have hi : p.X⁻¹ ≤ 1 / 2 := by rw [← one_div]; exact one_div_le_one_div_of_le (by norm_num) hX
-  unfold Param.L Param.h
-  linarith
-
-/-- `L = 100 log X ≤ 100 (X - 1) ≤ 100 X`. -/
-theorem L_le_hundred_mul_X (p : Param) : p.L ≤ 100 * p.X := by
-  have := Real.log_le_sub_one_of_pos p.X_pos
-  unfold Param.L Param.h
-  linarith
-
 /-- `L = log P ≤ P - 1 ≤ P`. -/
 theorem L_le_P (p : Param) : p.L ≤ p.P := by
   have := Real.log_le_sub_one_of_pos p.P_pos
@@ -145,7 +127,7 @@ theorem Good.motion_le (h : g.Good τ) (hτ : 1/p.L ≤ τ)
   have hL := p.L_pos
   have e : 2 * (p.L / 2 * (1 / p.L ^ 3)) = 1 / p.L * (1 / p.L) := by
     field_simp
-  have h2 : 1 / p.L ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith [fifty_le_L p])
+  have h2 : 1 / p.L ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith [p.L_large])
   have := mul_le_mul h2 hτ (by positivity) (by norm_num)
   linarith
 

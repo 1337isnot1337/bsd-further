@@ -214,7 +214,7 @@ lemma credit_moment (ι : Type*) [Fintype ι] [DecidableEq ι] {r : ℕ} (hr : 0
   rw [sub_le_comm, ← Finset.expect_sub_distrib]
   refine le_trans ?_ (Fintype.expect_const (ι := ι → Fin k) _).le
   apply Finset.expect_le_expect; intro x _
-  -- as in Seek.Discrete.pow_bound
+  -- On [0, 1], taking rth powers multiplies the score difference by at most r.
   refine (le_abs_self _).trans ((abs_pow_sub_pow_le ..).trans ?_)
   refine (mul_le_of_le_one_right (by positivity)
     (pow_le_one₀ (by positivity) ?_)).trans ?_

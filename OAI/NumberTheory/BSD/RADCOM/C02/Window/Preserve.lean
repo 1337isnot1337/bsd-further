@@ -251,7 +251,7 @@ private theorem windows_pinned (w : S.Windows) : S.pinned.Windows where
   gen {A} := w.gen (A := A.1)
   loc v {A} := w.loc v (A := A.1)
 
-private theorem windows_focus [ResetAPI] [TransverseAPI.{1}] (w : S.Windows)
+private theorem windows_focus [ResetAPI] (w : S.Windows)
     (ht : S.Trimmed) : (S.universal.stage ht.pinned).Windows where
   gen := S.universal.gx.windows (windows_pinned S w).gen
   loc v := (S.universal.ly v).windows ((windows_pinned S w).loc v)

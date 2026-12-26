@@ -320,12 +320,26 @@ abbrev Space (E : Env X) [E.Laws] (A : Rows ι) (L : Layout τ) := (reach_final 
 
 abbrev put (P : Obj E A L) : Space E A L := (reach_final E).map P
 
+lemma put_ker {p : Mat S A} {i : Mat B S} (g : Grade p i) {P Q : Obj E S L} (h : put P = put Q) :
+    put (Obj.ker g P) = put (Obj.ker g Q) := by
+  have k := (reach_final E).d_ker g P Q
+  rw [show (reach_final E).d P Q = 0 from dist_eq_zero.mpr h, zero_pow two_ne_zero, mul_zero] at k
+  exact dist_eq_zero.mp (sq_nonpos_iff _ |>.mp (nonpos_of_mul_nonpos_right k (mass_pos B)))
+
+/-- Restricting both factors restricts the product, once the right factor is a spot. -/
+lemma put_bothCut {p : Mat S A} {i : Mat B S} {q : Mat T C} {j : Mat D T}
+    (g : Grade p i) (h : Grade q j) (P : Obj E S L) {Q : Obj E T M} (t : Spot Q) :
+    put (ten (Obj.ker g P) (Obj.ker h Q)) = put (bothCut g h (ten P Q)) := by
+  rw [ten_ker]
+  exact put_ker _ ((reach_final E).map_eq (ker_ten_le g P Q) (ker_ten_eq_val g P t))
+
 lemma swap (P : Obj E A L) (Q : Obj E B M) :
     put (gate (.swap A B) (.swap L M) (ten P Q)) = put (ten Q P) := by
-  obtain ⟨R,h,k,e⟩ := P.swap_bound Q
-  exact ((reach_final E).map_eq h
-    (by rw [(regular_final E).gate_eq, ← e, final_ten, final_ten, add_comm])).trans
-    ((reach_final E).map_eq k e).symm
+  obtain ⟨_, b, Y, s, rfl⟩ := P.restrict
+  obtain ⟨_, c, Z, t, rfl⟩ := Q.restrict
+  rw [put_bothCut _ _ Z s, ← swap_spot s t, ← swap_bothCut]
+  exact dist_eq_zero.mp (((reach_final E).d_gate ..).trans
+    (dist_eq_zero.mpr (put_bothCut _ _ Y t)))
 
 lemma d_ten (P : Obj E A L) (Q Q' : Obj E B M) :
     (reach_final E).d (ten P Q) (ten P Q') = (reach_final E).d Q Q' :=

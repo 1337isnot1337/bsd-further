@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Workbench
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.PaintField
@@ -29,7 +29,7 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Coh.MarkerAPI] [Pen.Laws] [VMark.PECTheory]
+  [FrameLaw] [Pen.Laws] [VMark.PECTheory]
 
 section
 variable (k L D) (p : Nat.Primes) (d : ℝ)

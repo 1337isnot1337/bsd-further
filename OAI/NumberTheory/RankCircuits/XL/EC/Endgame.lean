@@ -1,14 +1,15 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.EC.Spinnaker
+public import OAI.NumberTheory.RankCircuits.XL.Assembly
+public import OAI.NumberTheory.RankCircuits.XL.EC.Turn
 public import OAI.NumberTheory.RankCircuits.XL.EC.NorthStar
 public import OAI.NumberTheory.RankCircuits.XL.EC.Vane
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Jump
-public import OAI.NumberTheory.RankCircuits.XL.Reef.Jetty
-public import OAI.NumberTheory.RankCircuits.XL.Gal.Twist
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Concert
-public import OAI.NumberTheory.RankCircuits.XL.Classic.Reverie
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Landfall
+public import OAI.NumberTheory.RankCircuits.XL.Reef.JettyProof
+public import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Pale
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Finale
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Dream
 public import OAI.NumberTheory.RankCircuits.XL.Classic.Stages
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.NumberTheory.Padics.PadicIntegers
@@ -25,6 +26,7 @@ namespace OAI.NumberTheory.RankCircuits.XL.EC
 
 open North Gal Reef Classic Filter
 open Nat (Primes)
+open scoped Assembly
 
 variable {p : Primes} {V : GRep p} {E : WeierstrassCurve ℚ} {A : Atlas}
 
@@ -46,11 +48,11 @@ def Ready (p : Primes) : Prop :=
 
 variable [E.IsElliptic] [E.IsShortNF]
 
-theorem Ready.strong [Ledge] [Twist] [Concert] [Reverie] (r : Ready p) (hp : 2 < p.val)
+theorem Ready.strong (r : Ready p) (hp : 2 < p.val)
     (m : Matches E A) (h : Clear p E) : A.Strong := by
   obtain ⟨V,v,a⟩ := h
   have ea := m p hp V v
-  obtain ⟨W,d,nd,mi,ad,h⟩ := Twist.find hp V (often_ur ea)
+  obtain ⟨W, d, nd, mi, ad, h⟩ := Lode.exists_mild_twist hp V (often_ur ea)
   obtain ⟨z,hz,n,_,χ,hχ⟩ := turnVane d nd
   have nz : z ≠ 0 := fun eq => nd (Rat.cast_eq_zero.mp (hz.symm.trans (by rw [eq]; simp)))
   have split (g : GQ) : g z = z ∨ g z = -z :=
@@ -72,8 +74,8 @@ theorem Ready.strong [Ledge] [Twist] [Concert] [Reverie] (r : Ready p) (hp : 2 <
   obtain ⟨B,mB,-⟩ := Ledge.matchPoly D
   have eb := mB p hp W w
   have spot : Spot D W := ⟨w, ad a, mi, often_ur eb⟩
-  have weak := Reverie.weak hp (r spot) eb.traces
-  apply Concert.upgrade (pervasive m)
+  have weak := weak_of_signal hp (r spot) eb.traces
+  apply Music.strong_of_weak (pervasive m)
   apply weak.twist χ
   filter_upwards [hχ,ea.traces,eb.traces] with q hq hx hy
   apply Int.cast_injective (α := ℤ_[p])
@@ -91,13 +93,13 @@ theorem Ready.strong [Ledge] [Twist] [Concert] [Reverie] (r : Ready p) (hp : 2 <
     simp
 
 section Jump
-variable [Seed.Octagon] [Sys.Jump]
+variable [Seed.Octagon]
 
 /-- Jumping from an Artin seed. -/
 theorem ready3 : Ready p3 := by
   intro E _ _ V s
   obtain ⟨W,N,he,pos,bud,away⟩ := Seed.Octagon.bloom p3 rfl V.bar s.adequate
-  refine Sys.Jump.signal ?_ bud
+  refine Sys.signal_of_launch ?_ bud
   exact
     { prime := .inl rfl
       same := he
@@ -110,16 +112,14 @@ theorem ready3 : Ready p3 := by
       finite := fun _ q h => (away q h).1
       tame_bound := fun _ q h t => (away q h).2.2 (he ▸ t.bar) }
 
-variable [Ledge] [Twist] [Concert] [Reverie] [Spinnaker]
-
 /-- Switching. -/
 theorem ready5 : Ready p5 := by
   intro E _ _ V s
-  obtain ⟨D,_,_,c,W,w,e⟩ := Spinnaker.turn s.realizes
+  obtain ⟨D, _, _, c, W, w, e⟩ := exists_switch s.realizes
   obtain ⟨B,m,-⟩ := Ledge.matchPoly D
   have g := m p5 (by decide) W w
   obtain ⟨N,h⟩ := Ready.strong ready3 (by decide) m c
-  refine Sys.Jump.signal ?_ (h.bud g.traces)
+  refine Sys.signal_of_launch ?_ (h.bud g.traces)
   exact
     { prime := .inr rfl
       same := e
@@ -140,27 +140,25 @@ end Jump
 open Analytic
 
 omit [E.IsShortNF] [E.IsElliptic] in
-theorem Beacon.spill [Generic] (light : Beacon E) : Spill E Xcyc := by
+theorem Beacon.spill (light : Beacon E) : Spill E Xcyc := by
   obtain ⟨D,_,_,hj,f⟩ := @Generic.curve _ (Classical.typeDecidableEq _)
   exact light Xcyc_root D hj f
-
-variable [Ledge] [Concert] [Reverie] [Generic] [Jetty]
 
 omit [E.IsShortNF] in
 theorem Beacon.strong (light : Beacon E) (m : Matches E A) : A.Strong := by
   obtain ⟨P,h⟩ := light.spill
   obtain ⟨p,hp,-,V,v,i⟩ := dark_tate m 0
-  exact Concert.upgrade (pervasive m) (Reverie.weak hp (Jetty.signal P h hp V v i)
-    (m p hp V v).traces)
+  exact Music.strong_of_weak (pervasive m)
+    (weak_of_signal hp (signal_of_transcendental P h hp V v i) (m p hp V v).traces)
 
-variable [Seed.Octagon] [Sys.Jump] [Twist] [Spinnaker]
+variable [Seed.Octagon]
 
 theorem strongShort (m : Matches E A) : A.Strong := by
   by_cases h : Clear p3 E
   · exact Ready.strong ready3 (by decide) m h
   by_cases h' : Clear p5 E
   · exact Ready.strong ready5 (by decide) m h'
-  exact Beacon.strong (Spinnaker.light h h') m
+  exact Beacon.strong (beacon_of_not_clear h h') m
 
 omit [E.IsShortNF] in
 theorem strong (m : Matches E A) : A.Strong := by

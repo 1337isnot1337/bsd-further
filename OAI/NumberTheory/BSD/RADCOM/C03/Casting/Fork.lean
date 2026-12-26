@@ -129,7 +129,7 @@ open Wire
 
 def sides (x : Chip S A ι) (y : Chip S A κ) : ∀ i, Chip S A (side ι κ i) := both x y
 
-variable [Polished S.X] [Cell.ExactTheory]
+variable [Polished S.X]
 
 lemma pack_finite {D : Type*} [Fintype D] {I : D → Type} [∀ p, Fintype (I p)]
     {e : ∀ p, I p → κ} (he : Divides e) (x : ∀ p, Chip S A (I p)) :

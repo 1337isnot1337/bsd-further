@@ -59,7 +59,6 @@ structure Via (d d' : Bed b) (y : Site a S) : Prop where
 def Crossing (q : S) (d d' : Bed b) : Prop := ∃ y, Via d d' y ∧ (y.here q).St ∧ (y.here q).Ur
 
 namespace Calendar.Lit
-variable [Loom] [Gear]
 variable {K : Calendar wheel tr V b R}
 
 private theorem moveVia

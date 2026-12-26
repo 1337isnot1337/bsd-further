@@ -180,7 +180,7 @@ theorem box : ∀ j, d.band M r * d.extra M ≤ (d.track r j).packet M d.hall d.
   | some none => d.left M r (d.mid_in r) (d.band_mid M r)
   | some (some i) => d.left M r ((d.finger_in r i).mono d.fr_le.1) (d.band_finger M r i)
 
-variable [Kernel] [LitMult.Arithmetic]
+variable [Kernel]
 
 /-- The tensor echo will land in the wall packet. -/
 theorem landing : d.target M * d.extra M ≤ d.bar.packet M d.hall d.initial := by

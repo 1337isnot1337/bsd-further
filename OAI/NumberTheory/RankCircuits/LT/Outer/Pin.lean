@@ -86,7 +86,7 @@ lemma Letters.integral (l : Letters t S y) {a}
   rw [d.bad p hp k hk]
   exact zero_mem _
 
-lemma budding [XL.Analytic.Lantern] (m : Menu o t S) (l : Letters t S y) (good : GoodOne t S) :
+lemma budding (m : Menu o t S) (l : Letters t S y) (good : GoodOne t S) :
     ∃ N, 0 < N ∧ Bud trio N (lift y) := by
   obtain ⟨N,f,hn,dvd,ch,d⟩ := good
   refine ⟨N,hn,Seed.raiseWeight hn dvd f
@@ -165,7 +165,7 @@ end GPin
 open GPin Analytic
 
 theorem Satellite.tepee
-    [Chebot] [XL.Analytic.Lantern] [Germs] [Sparks] [Width]
+    [Chebot]
     (satellite : Satellite)
     : Tepee := by
   intro o

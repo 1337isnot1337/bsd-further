@@ -67,7 +67,7 @@ private theorem fits_single [Fintype ι] {h : ι → Step E}
   total.mono (hv i).width
     (Finset.single_le_sum (fun j _ => (hv j).nonneg) (Finset.mem_univ i))
 
-theorem Valid.adm [Arithmetic] (hf : f.Valid s) : Adm f.dec f.m :=
+theorem Valid.adm (hf : f.Valid s) : Adm f.dec f.m :=
   adm_wall _ hf.integral (E.dyadic_le_tors f.g.property) hf.pos.le
 
 end
@@ -110,8 +110,6 @@ private theorem short_mul {d e m n}
   unfold Mix.short
   rw [M.mult_mul hd he hm hn, Arr.back_comp]
 
-variable [Arithmetic]
-
 theorem comm
     (fv : f.Valid b.mark) (gv : g.Valid b.mark)
     (hf : b.Fits Q f.dec) (hg : b.Fits (Q-f.dec) g.dec) :
@@ -135,7 +133,7 @@ theorem short_tensor {c : Frame a} {R}
 
 variable [M.Transfer]
 
-omit [M.Action] [Arithmetic] in
+omit [M.Action] in
 private theorem test [Fintype ι] [Nonempty ι] {d m} {e : ι → HMat ℕ} {n : ι → LitMult T.E}
     (hd : b.Fits Q d) (had : Adm d m) (he : ∀ i, b.Fits Q (e i)) (hae : ∀ i, Adm (e i) (n i))
     (hit : ImgLE (Q.onSet b.mark) d m e n)
@@ -153,7 +151,7 @@ private theorem test [Fintype ι] [Nonempty ι] {d m} {e : ι → HMat ℕ} {n :
 
 variable [T.Laws] [M.Laws] [M.Energy] [PacketAPI]
 
-omit [BackAPI] [Arithmetic] in
+omit [BackAPI] in
 theorem packet_eq (fv : f.Valid b.mark) (hf : b.Fits Q f.dec) :
     f.packet M b Q = (f.short M b Q).ker :=
   M.packets.dualPacket_eq fv.row fv.pos.le hf

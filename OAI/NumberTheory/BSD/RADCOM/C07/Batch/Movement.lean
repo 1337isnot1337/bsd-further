@@ -104,7 +104,7 @@ theorem clock (b) : k.engine.clock L D b = (L.net D).box b * (W.η.ob (k.passive
 end
 
 namespace Active
-variable [W.Scaled] [Coh.HorizontalAPI]
+variable [W.Scaled]
 variable (h : k.Active L D)
 include h
 
