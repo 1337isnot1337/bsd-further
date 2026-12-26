@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Joint vertical pencils
@@ -52,8 +53,6 @@ lemma grid_hull : hull (I.y ∪ {I.x}) I.grid = mixedDom I.y {I.x} 0 := by
   unfold grid left
   rw [← hull_boxDom_hull_left (dp_grid I.y).toWidths, hull_dpDom]
   exact mixedDom.product_pd_all I.disj
-
-variable [PhaseRF.PrSlotTheory]
 
 lemma XY (B w) :
     Pen.Match I.y {I.x} I.left I.right (I.X B w) (I.Y B w) := by

@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.Cat.LocLen.ChargeGap
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Crossing compatibility via generation
@@ -117,9 +118,7 @@ end OAI.NumberTheory.BSD.RADCOM.Renew
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.HatBase
 open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
-variable [EvalTheory] [ST.UpgradeService]
-  [PrSlotTheory] [InputThm]
-  [C08.PhasePriceTheory]
+variable [EvalTheory] [ST.UpgradeService] [InputThm] [C08.PhasePriceTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]

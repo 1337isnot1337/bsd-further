@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Choosing spools and aligned generic links
@@ -121,7 +122,7 @@ def prRack (B : Box) (P : Profile G) : Rack W G :=
   ⟨F.prSlot B P, F.hat R B P, F.fam.ρ, P⟩
 
 namespace Ready
-variable {F R} [PrSlotTheory]
+variable {F R}
 
 theorem rack_box (h : F.Ready R) (B : Box) :
     F.prRack R B B.profile = F.boxRack R B := by

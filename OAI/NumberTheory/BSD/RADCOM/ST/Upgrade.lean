@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.ST.SeparatorBridge
 import OAI.NumberTheory.BSD.RADCOM.ST.Low
 import OAI.NumberTheory.BSD.RADCOM.ST.Finish
@@ -11,8 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open OAI.NumberTheory.BSD.RADCOM.ST Profile Sheet Filter
 
-variable
-  [EvalTheory] [PrSlotTheory]
+variable [EvalTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
@@ -35,7 +33,6 @@ private theorem Seeded.layer (h : F.Seeded R) : Layerable F.Test where
 private theorem Seeded.dense_test (h : F.Seeded R) : Dense {P | F.Test P} :=
   (h.sep one_pos).dense_regular.mono (fun _ hp => ⟨hp.2, hp.1⟩)
 
-omit [PrSlotTheory] in
 private theorem Prefull.dist_ker_le (h : F.Prefull R) (w P Q)
     : dist (F.ker w P) (F.ker w Q) ≤ F.fam.ρ * dist P Q := by
   apply (h.k.dist_ker_le ..).trans_eq
@@ -90,7 +87,7 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF
 
-public theorem upgrade [EvalTheory] [PrSlotTheory] [CheapService]
+public theorem upgrade [EvalTheory] [CheapService]
     : UpgradeService where
   prefull := prefull_of_haar
   law := Prefull.approxLaw

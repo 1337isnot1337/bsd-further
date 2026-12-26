@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
-# Profile slot law, from kernel theory and flow calculations
+# Profile slot laws, from the kernel laws and flow calculations
 -/
 
 noncomputable section
@@ -122,7 +122,8 @@ lemma coarse : F.Coarse where
     · rw [h.rank_PS r, h.rank_PS r, inf_eq_left.mpr hp,
         inf_eq_left.mpr (hp.trans (Box.profile_mono a))]
 
-lemma law : F.PrSlotLaw where
+/-- The profile slot laws hold for every valid family. -/
+public theorem ps : F.PrSlotLaw where
   charge r := r.charge_PS
   charge_add := h.coarse.charge_add
   recover full := h.coarse.recover full
@@ -140,8 +141,5 @@ lemma law : F.PrSlotLaw where
   eval := h.eval
 
 end Valid
-
-public theorem prSlotTheory : PrSlotTheory :=
-  ⟨fun h => h.law⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

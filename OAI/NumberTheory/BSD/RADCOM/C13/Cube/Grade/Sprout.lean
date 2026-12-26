@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Shoot
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Heat
@@ -23,7 +22,7 @@ variable [EvalTheory]
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [PhaseRF.PushThm] [PhaseRF.PrSlotTheory] [Pen.Laws]
+variable [PhaseRF.PushThm] [Pen.Laws]
 
 namespace Scene
 

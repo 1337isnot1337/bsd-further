@@ -94,8 +94,7 @@ end Renew.RawProof
 
 open Renew.RawProof
 namespace PhaseRF.Ready
-variable [EvalTheory] [W.Here] [W.Scaled] [W.TorComplete]
-    [InputThm] [PrSlotTheory] [HatTheory]
+variable [EvalTheory] [W.Here] [W.Scaled] [W.TorComplete] [InputThm] [HatTheory]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)
