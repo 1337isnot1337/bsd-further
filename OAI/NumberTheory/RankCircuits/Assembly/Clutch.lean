@@ -8,6 +8,7 @@ public import OAI.NumberTheory.RankCircuits.Assembly.Fairway
 public import OAI.NumberTheory.RankCircuits.Assembly.BoxOffice
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Contract
 public import OAI.NumberTheory.RankCircuits.SQ.Eng.Transport
+import OAI.NumberTheory.RankCircuits.SQ.Endgame.Close
 
 noncomputable section
 
@@ -20,7 +21,7 @@ open NSA Growth HX HX.Obj Square Igneous Freeze VF
 variable {z : Archive}
 
 namespace Cab
-open ScaleSeq St Filter SQ Eng Collision
+open ScaleSeq St Filter Collision
 
 variable {F : Cab z} {G : Gear z.rankR} {K : ℝ}
 
@@ -59,8 +60,7 @@ local notation "Y" => Param.y 0
 local notation "stampFor" q:max j:max => F.seal L.d q j c.pace.eps
 
 /-- Launch Award at every sufficiently slow stabilization. -/
-theorem prize [Engine] (q : Strip) (j : L.d.Reg)
-    (legality : L.Legal (airspace z)) :
+theorem prize (q : Strip) (j : L.d.Reg) (legality : L.Legal (airspace z)) :
     let m := stampFor q j
     ∀ᶠ b in Swell,
       (Q j).Valid z.torque deskScale ε (std G.m) b boot
@@ -73,7 +73,7 @@ theorem prize [Engine] (q : Strip) (j : L.d.Reg)
   have f := L.board_fair z j legality c.pace.1
   filter_upwards [swell_pos,swell_inf,swell_tiny c.pace.2.1] with b p i t
   have v := c.hoard.valid f ⟨p,i,by trop only [p,i,t]⟩
-  exact ⟨v,Engine.award (v.mark m) (c.freight.seal_pay L.d q j c.pace)⟩
+  exact ⟨v, (v.mark m).exists_award (c.freight.seal_pay L.d q j c.pace)⟩
 
 
 end Clutch

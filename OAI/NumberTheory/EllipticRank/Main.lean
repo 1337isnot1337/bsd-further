@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Arithmetic
 import OAI.NumberTheory.EllipticRank.Production
 import OAI.NumberTheory.EllipticRank.Desk.Premium
 import OAI.NumberTheory.EllipticRank.Down.Test
-import OAI.NumberTheory.RankCircuits.SQ.Endgame.Close
 import OAI.NumberTheory.RankCircuits.MW.Breeze.Coupons
 import OAI.NumberTheory.EllipticRank.Oscillator.Completion
 
@@ -15,7 +14,6 @@ open OAI.NumberTheory.RankCircuits
 
 public theorem arithmetic : Arithmetic := by
   obtain ⟨rh, setup⟩ := production Desk.luxury
-  have := SQ.Eng.engine
   exact Down.arithmetic rh setup (fun h => Down.activate h) MW.Breeze.coupons
 
 end OAI.NumberTheory.EllipticRank

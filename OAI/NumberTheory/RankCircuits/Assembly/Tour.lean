@@ -49,8 +49,7 @@ private lemma debit {x y : ℝˢ} {s t} (h : Capped (x+y) s) (g : std t ≤ₐ[2
   rw [std_sub]
   trop only [h,g]
 
-theorem Clutch.tour [Engine]
-    (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (u : Por.Span F ξ ε) :
+theorem Clutch.tour (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (u : Por.Span F ξ ε) :
     ∃ R, Tour L M j G K R := by
   let r := M.trips L leg j
   have route (i) : TestPrime z.E (r.edge i).p := clean_test (leg.edges i).1

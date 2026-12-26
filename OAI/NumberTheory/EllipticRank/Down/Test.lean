@@ -12,7 +12,6 @@ public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 public import OAI.NumberTheory.RankCircuits.SQ.Passage
 public import OAI.NumberTheory.RankCircuits.SQ.Carrier
 public import OAI.NumberTheory.RankCircuits.SQ.Tight
-public import OAI.NumberTheory.RankCircuits.SQ.Eng.Contract
 
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
 import OAI.NumberTheory.RankCircuits.Assembly.Sink
@@ -26,7 +25,6 @@ namespace OAI.NumberTheory.EllipticRank.Down
 open OAI.NumberTheory.RankCircuits NSA Growth Square Assembly
 
 public theorem arithmetic
-    [SQ.Eng.Engine]
     (rh : Zeta.RH ℚ) (setup : Desk.Arranges)
     (flare : ∀ {z : Archive}, Album z.main (Ramp.ticket z.E) → Nonempty (Igneous.Freeze.Flare z))
     (coupons : ∀ {z : Archive} (F : Cab z), F.Coupons) :
