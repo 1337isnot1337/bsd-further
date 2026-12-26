@@ -71,16 +71,14 @@ lemma iso (u : r.Sync s i) (h : Pale p A) (bij : Bijective i) : T.val r = T.val 
       exact ⟨by rintro rfl; exact ⟨0,rfl⟩,by rintro ⟨a,rfl⟩; exact a.2⟩⟩
   simpa only [T.zero r0,zero_add] using T.cost h e
 
-def index (u : r.Sync s i) := T.val u.ker - T.val u.cok
-
-lemma index_iso (u : r.Sync s i) (bij : Bijective i) : T.index u = 0 := by
+private lemma of_bijective (u : r.Sync s i) (bij : Bijective i) : T.val u.ker = T.val u.cok := by
   have : Subsingleton i.ker :=
     ⟨fun x y ↦ Subtype.ext (bij.injective (x.2.trans y.2.symm))⟩
   have : Subsingleton (B ⧸ i.range) :=
     subsingleton_of_forall_eq 0 fun x ↦ by
       obtain ⟨b,rfl⟩ := QuotientAddGroup.mk'_surjective _ x
       exact (QuotientAddGroup.eq_zero_iff _).mpr (bij.surjective b)
-  rw [index,T.zero,T.zero,sub_self]
+  rw [T.zero,T.zero]
 
 end Test
 variable {f : A →+ B} {g : B →+ A}
@@ -99,109 +97,79 @@ lemma Pairing.pale [Finite A] [Finite B] (h : Pairing p f g) :
     rw [← map_nsmul]
     exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨_,h.2 y⟩
 
-def stampMul (p : Nat.Primes) (A : Type) [AddCommGroup A] := (p : ℕ) • AddMonoidHom.id A
+/-- Restrict both arrows of a pairing to the image of the opposite arrow. -/
+private def inside (f : A →+ B) (g : B →+ A) : g.range →+ f.range :=
+  f.rangeRestrict.comp g.range.subtype
 
-lemma stamp_apply (p : Nat.Primes) (x : A) :
-    stampMul p A x = (p:ℕ) • x := AddMonoidHom.nsmul_apply ..
-
-lemma Dance.stamp (r : Dance G A) (p : Nat.Primes) :
-    r.Sync r (stampMul p A) :=
-  fun _ _ ↦ by rw [stamp_apply,stamp_apply,map_nsmul]
+private lemma Dance.Sync.inside_map (u : r.Sync s f) (v : s.Sync r g) :
+    v.ran.Sync u.ran (inside f g) := fun σ x ↦ Subtype.ext (u σ x.val)
 
 namespace Test
 variable (T : Test p G)
 
-lemma compose [Finite A] [Finite B] (u : r.Sync s f) (v : s.Sync r g)
+/-- The map ker f → A / im g has kernel ker(f|im g) and cokernel
+im f / f(im g). Splitting at its image only uses additivity on
+the two elementary modules ker f and A / im g. -/
+private lemma restrict [Finite A] [Finite B] (u : r.Sync s f) (v : s.Sync r g)
     (h : Pairing p f g) :
-    T.index u + T.index v = T.index (r.stamp p) := by
-  let m := stampMul p A
-  have gf (x) : g (f x) = m x := (h.1 x).trans (stamp_apply ..).symm
-  have w : r.Sync r m := r.stamp p
-  have hp : Pairing p m (.id _) := ⟨stamp_apply p,stamp_apply p⟩
-  let i : m.ker →+ g.ker := (f.comp m.ker.subtype).codRestrict _
-    (fun x ↦ (gf x.val).trans x.2)
-  let j : g.ker →+ B ⧸ f.range := (QuotientAddGroup.mk' _).comp g.ker.subtype
-  let k : B ⧸ f.range →+ A ⧸ m.range := QuotientAddGroup.map _ _ g
-    (by rintro _ ⟨x,rfl⟩; exact ⟨x,(gf x).symm⟩)
-  have si : w.ker.Sync v.ker i := fun _ _ ↦ Subtype.ext (u ..)
-  have sj : v.ker.Sync u.cok j := fun _ _ ↦ rfl
-  have sk : u.cok.Sync w.cok k := fun σ x ↦ by
-    obtain ⟨y,rfl⟩ := QuotientAddGroup.mk'_surjective _ x
-    exact congrArg (QuotientAddGroup.mk' _) (v σ y)
-  have le : f.ker ≤ m.ker := fun x (hx : f x = 0) ↦ by
-    rw [AddMonoidHom.mem_ker,← gf,hx,map_zero]
-  have e1 : Short u.ker w.ker si.ran (AddSubgroup.inclusion le) i.rangeRestrict := by
-    refine ⟨fun _ _ ↦ rfl,si.rest,?_,i.rangeRestrict_surjective,fun y ↦ ?_⟩
-    · exact fun x y hxy ↦ Subtype.ext (congrArg m.ker.subtype hxy)
-    · rw [Subtype.ext_iff,Subtype.ext_iff]
-      change f y.val = 0 ↔ _
-      exact ⟨fun hy ↦ ⟨⟨_,hy⟩,rfl⟩,by rintro ⟨x,rfl⟩; exact x.2⟩
-  have e2 : Short si.ran v.ker sj.ran i.range.subtype j.rangeRestrict := by
-    refine ⟨si.in_ran,sj.rest,Subtype.val_injective,j.rangeRestrict_surjective,fun y ↦ ?_⟩
-    rw [Subtype.ext_iff]
-    change (y.val : B ⧸ f.range) = 0 ↔ _
-    rw [QuotientAddGroup.eq_zero_iff]
-    constructor
-    · rintro ⟨x,hx⟩
-      refine ⟨⟨y,⟨x,?_⟩,Subtype.ext hx⟩,rfl⟩
-      rw [AddMonoidHom.mem_ker,← gf,hx]; exact y.2
-    · rintro ⟨⟨_,x,rfl⟩,rfl⟩
-      exact ⟨x.val,rfl⟩
-  let q := QuotientAddGroup.mk' f.range
-  have e3 : Short sj.ran u.cok sk.ran j.range.subtype k.rangeRestrict := by
-    refine ⟨sj.in_ran,sk.rest,Subtype.val_injective,k.rangeRestrict_surjective,fun y ↦ ?_⟩
-    rw [Subtype.ext_iff]
-    constructor
-    · obtain ⟨y,rfl⟩ := QuotientAddGroup.mk'_surjective _ y
-      change ((g y : A) : A ⧸ m.range) = 0 → _
+    T.val u.ker + T.val (u.inside_map v).cok =
+      T.val (u.inside_map v).ker + T.val v.cok := by
+  let a := inside f g
+  let q := QuotientAddGroup.mk' g.range
+  let k := q.comp f.ker.subtype
+  have w : u.ker.Sync v.cok k := fun _ _ ↦ rfl
+  let i : a.ker →+ f.ker := (g.range.subtype.comp a.ker.subtype).codRestrict _
+    (fun x ↦ congrArg f.range.subtype x.2)
+  have left : Short (u.inside_map v).ker u.ker w.ran i k.rangeRestrict := by
+    refine ⟨fun _ _ ↦ rfl,w.rest,?_,k.rangeRestrict_surjective,fun x ↦ ?_⟩
+    · exact fun _ _ e ↦ Subtype.ext (Subtype.ext (congrArg f.ker.subtype e))
+    · rw [Subtype.ext_iff]
+      change (x.val : A ⧸ g.range) = 0 ↔ _
       rw [QuotientAddGroup.eq_zero_iff]
-      rintro ⟨x,hx⟩
-      have d : y - f x ∈ g.ker := by rw [AddMonoidHom.mem_ker,map_sub,gf,hx,sub_self]
-      refine ⟨⟨_,⟨_,d⟩,rfl⟩, ?_⟩
-      have : q (f x) = 0 := (QuotientAddGroup.eq_zero_iff _).mpr ⟨_,rfl⟩
-      exact show q (y - f x) = q y from by rw [map_sub,this,sub_zero]
-    · rintro ⟨⟨_,y,rfl⟩,rfl⟩
-      exact (QuotientAddGroup.eq_zero_iff (g y.val)).mpr
-        (show g y.val ∈ m.range by rw [show g y.val = 0 from y.2]; exact zero_mem _)
-  let l : A ⧸ m.range →+ A ⧸ g.range := QuotientAddGroup.map _ _ (.id _)
-    (by rintro _ ⟨x,rfl⟩; exact ⟨_,gf x⟩)
-  have e4 : Short sk.ran w.cok v.cok k.range.subtype l := by
-    refine ⟨sk.in_ran,?_,Subtype.val_injective,?_,fun x ↦ ⟨?_,?_⟩⟩
-    · intro σ x; obtain ⟨x,rfl⟩ := QuotientAddGroup.mk'_surjective _ x; rfl
-    · intro x; obtain ⟨x,rfl⟩ := QuotientAddGroup.mk'_surjective _ x; exact ⟨x,rfl⟩
-    · obtain ⟨x,rfl⟩ := QuotientAddGroup.mk'_surjective _ x
-      change (x : A ⧸ g.range) = 0 → _
-      rw [QuotientAddGroup.eq_zero_iff]
-      rintro ⟨y,rfl⟩
-      exact ⟨⟨_, q y,rfl⟩,rfl⟩
-    · rintro ⟨⟨_,x,rfl⟩,rfl⟩
+      exact ⟨fun hx ↦ ⟨⟨⟨_,hx⟩,Subtype.ext x.2⟩,rfl⟩,by rintro ⟨y,rfl⟩; exact y.val.2⟩
+  have sub : g.range ≤ a.range.comap f.rangeRestrict := fun x hx ↦ ⟨⟨x,hx⟩,rfl⟩
+  let j := QuotientAddGroup.map g.range a.range f.rangeRestrict sub
+  have right : Short w.ran v.cok (u.inside_map v).cok k.range.subtype j := by
+    refine ⟨w.in_ran,?_,Subtype.val_injective,?_,fun x ↦ ?_⟩
+    · intro σ x
       obtain ⟨x,rfl⟩ := QuotientAddGroup.mk'_surjective _ x
-      exact show (g x : A ⧸ g.range) = 0 from
-        (QuotientAddGroup.eq_zero_iff _).mpr ⟨_,rfl⟩
-  change T.val u.ker - T.val u.cok + (T.val v.ker - T.val v.cok) =
-    T.val w.ker - T.val w.cok
-  rw [T.cost hp.pale.1 e1, T.cost h.swap.pale.1 e2, T.cost h.pale.2 e3, T.cost hp.pale.2 e4]
-  abel
-
-lemma stamp_zero [Finite A] (r : Dance G A) : T.index (r.stamp p) = 0 := by
-  induction hn : Nat.card A using Nat.strong_induction_on generalizing A with
-  | h n ih =>
-    let m := stampMul p A
-    have w : r.Sync r m := r.stamp p
-    by_cases e : Nat.card m.range < n
-    · have h : Pairing p m.rangeRestrict m.range.subtype :=
-        ⟨stamp_apply p,fun _ ↦ Subtype.ext (stamp_apply ..)⟩
-      rw [← T.compose w.rest w.in_ran h,add_comm,T.compose w.in_ran w.rest h.swap]
-      exact ih _ e _ rfl
-    · have le : Nat.card A ≤ Nat.card m.range := hn.symm ▸ not_lt.mp e
-      have surj := (m.range.subtype_injective.bijective_of_nat_card_le le).surjective
-      have onto : Surjective m := fun x ↦ by obtain ⟨x,rfl⟩ := surj x; exact x.2
-      exact T.index_iso w ((Finite.surjective_iff_bijective).mp onto)
+      exact congrArg (QuotientAddGroup.mk' _) (u.rest σ x)
+    · exact QuotientAddGroup.map_surjective_of_surjective g.range a.range f.rangeRestrict
+        ((QuotientAddGroup.mk'_surjective _).comp f.rangeRestrict_surjective) sub
+    · have drop : g.range.map q = ⊥ :=
+        (AddSubgroup.map_eq_bot_iff _).mpr (QuotientAddGroup.ker_mk' _).ge
+      have ex : j.ker = k.range := by
+        refine (QuotientAddGroup.ker_map g.range a.range f.rangeRestrict sub).trans ?_
+        change (a.range.comap f.rangeRestrict).map q = k.range
+        have ea : a.range = g.range.map f.rangeRestrict := by
+          simp only [a,inside,AddMonoidHom.range_comp,AddSubgroup.range_subtype]
+        unfold k
+        rw [ea,AddSubgroup.comap_map_eq,AddMonoidHom.ker_rangeRestrict,
+          AddSubgroup.map_sup,drop,bot_sup_eq,AddMonoidHom.range_comp,AddSubgroup.range_subtype]
+      change x ∈ j.ker ↔ x ∈ k.range.subtype.range
+      rw [ex,AddSubgroup.range_subtype]
+  rw [T.cost h.pale.1 left,T.cost h.swap.pale.2 right,add_assoc]
 
 lemma balance [Finite A] [Finite B] (u : r.Sync s f) (v : s.Sync r g)
     (h : Pairing p f g) : T.val u.ker + T.val v.ker = T.val u.cok + T.val v.cok := by
-  rw [← sub_eq_zero,add_sub_add_comm]
-  exact (T.compose u v h).trans (T.stamp_zero _)
+  induction hn : Nat.card A + Nat.card B using Nat.strong_induction_on generalizing A B with
+  | h n ih =>
+    by_cases e : Nat.card g.range + Nat.card f.range < n
+    · have step : Pairing p (inside f g) (inside g f) :=
+        ⟨fun x ↦ Subtype.ext (h.1 x.val), fun y ↦ Subtype.ext (h.2 y.val)⟩
+      have eq := ih _ e (u.inside_map v) (v.inside_map u) step rfl
+      have key := congrArg₂ (· + ·) (T.restrict u v h) (T.restrict v u h.swap)
+      rw [add_add_add_comm, add_add_add_comm (T.val (u.inside_map v).ker), eq,
+        add_comm (T.val v.cok), add_comm _ (T.val u.cok + _)] at key
+      exact add_right_cancel key
+    · have hf := Nat.card_le_card_of_surjective _ f.rangeRestrict_surjective
+      have hg := Nat.card_le_card_of_surjective _ g.rangeRestrict_surjective
+      have hf' := Nat.card_le_card_of_injective _ f.range.subtype_injective
+      have hg' := Nat.card_le_card_of_injective _ g.range.subtype_injective
+      have bf := f.rangeRestrict_surjective.bijective_of_nat_card_le (by omega)
+      have bg := g.rangeRestrict_surjective.bijective_of_nat_card_le (by omega)
+      rw [T.of_bijective u ((f.range.subtype_injective.bijective_of_nat_card_le (by omega)).comp bf),
+        T.of_bijective v ((g.range.subtype_injective.bijective_of_nat_card_le (by omega)).comp bg)]
 
 end Test
 
