@@ -888,8 +888,11 @@ index($1, "public theorem " j)==1 {
       if (n!=size) exit 1
       for (i=1; i<=n; i++) {
         found=0
-        for (k=1; k<=size; k++) if (bare(args[k])==seq[i]) { body=body "\n" args[k]; found++ }
+        for (k=1; k<=size; k++) if (bare(args[k])==seq[i]) { input=args[k]; found++ }
         if (found!=1) exit 1
+        # by_rounds gets WallFreezeTheory through WallTheory and WallDetTheory.
+        if (key=="C06.Transfer.Service" && seq[i]=="WallFreezeTheory") { inherited++; continue }
+        body=body "\n" input
       }
     } else for (i=1; i<=size; i++) body=body "\n" args[i]
     print body
@@ -898,7 +901,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=44 || users!=25) exit 1 }
+END { if (removed!=44 || users!=25 || inherited!=1) exit 1 }
 ' "$work/c04" > "$work/c03"
 # The curve, jet, band and Riemann-Roch steps, the C13 grade steps and the C07 laws are ordinary theorems now.
 # Drop them from the original proof, and give their outside inputs to the statements that used
