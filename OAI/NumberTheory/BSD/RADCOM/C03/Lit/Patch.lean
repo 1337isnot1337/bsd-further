@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.PatchDefs
-public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Glue
+public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.Models
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.ZoneShadow
 
 /-! # Patch via global models
@@ -19,16 +19,6 @@ open Sheet Budget Mold Mold.Mat
 variable {X Y Z T : Mold} {r : RP} {S : Zone r} {h k c d : ℝ} {A B : X.Mat Y}
 
 namespace Mold.Mat
-
-structure Masked (S : Zone r) (h c : ℝ) (A B : X.Mat Y) : Prop extends Models S h c A B where
-  away : ∀ v ∉ S, Low v (c-h) (entries B)
-
-lemma Local.masked (ha : A.Local S c) (p : 0 ≤ h) :
-    ∃ B, Masked S h c A B := by
-  obtain ⟨D,l,s,t⟩ := ha.mask (sub_le_self _ p)
-  have m := l.models h
-  refine ⟨_, (m.shrink le_top).congr s.low, fun v hv => ?_⟩
-  simpa using ent_sub (t.low v hv) (m.err v (by simp))
 
 lemma Masked.mono (m : Masked S h c A B) (le : c ≤ d) : Masked S h d A B :=
   ⟨m.toModels.mono le, fun v hv => (m.away v hv).mono (by gcongr)⟩
