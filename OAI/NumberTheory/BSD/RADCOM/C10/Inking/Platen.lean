@@ -46,7 +46,7 @@ theorem input (a : D ↪ C) (y) : (S.read a y).Input (S.host C y).full where
   full _ := h.full _ _
   deg_nonpos hU := h.deg_nonpos hU
 
-variable [s.Law] [Nonempty D]
+variable [Nonempty D]
 
 theorem run_law (hp : p.Law) (a : D ↪ C) (y) : (r.run a y).Law (S.read a y) (S.host C y).full where
   toInput := h.input a y
@@ -69,7 +69,7 @@ public theorem stageLaw (hp : p.Law) : r.StageLaw S where
   toCoherent := h.toCoherent
   law := h.run_law hp
 
-public theorem slotsLaw [G.Ab] [G.Biexact] (hp : p.Law)
+public theorem slotsLaw [s.Law] [G.Ab] [G.Biexact] (hp : p.Law)
     : S.Law where
   rk := h.rk
   read a y := (h.run_law hp a y).recovery.toLaw
