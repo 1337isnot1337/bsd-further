@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Board
-public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Refine
+public import OAI.NumberTheory.HeckeWeil.T.Score.Refine
 
 /-!
 # Partially tagged sums
