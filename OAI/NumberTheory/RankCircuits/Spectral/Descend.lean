@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Place.Divisor
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 
@@ -19,13 +20,8 @@ variable [NumberField K]
 omit [NumberField K] in
 lemma cost_prod (s : Finset N) (x : N → K) (d : N → Divisor K)
     (h : ∀ i, (d i).Cost (x i)) :
-    (∑ i ∈ s, d i).Cost (∏ i ∈ s, x i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => intro v; simp
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact (h i).mul ih
+    (∑ i ∈ s, d i).Cost (∏ i ∈ s, x i) :=
+  prod_sum_rel (R := fun x d => Divisor.Cost d x) (fun v => by simp) .mul fun i _ => h i
 
 variable [DecidableEq N] [Fintype N]
 

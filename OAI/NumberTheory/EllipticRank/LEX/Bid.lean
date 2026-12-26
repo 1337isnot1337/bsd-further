@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.EllipticRank.LEX.Limit
 public import OAI.NumberTheory.EllipticRank.LEX.Tap
+import OAI.NumberTheory.SumRel
 
 /-! Bid calculus on limiting bill upper bounds. -/
 
@@ -121,13 +122,8 @@ lemma add (h : τ.Discount v X Z x) (k : τ.Discount v Y Z y) :
 
 lemma sum {ι : Type*} {s : Finset ι} {X : ι → Test (E.port v) E.Ω} {x : ι → ℝ}
     (h : ∀ i ∈ s, τ.Discount v (X i) Z (x i)) :
-    τ.Discount v (∑ i ∈ s, X i) Z (∑ i ∈ s, x i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,Finset.sum_empty]; exact .le Test.nonneg
-  | @insert i s n ih =>
-    rw [Finset.sum_insert n,Finset.sum_insert n]
-    exact (h i (by simp)).add (ih fun _ m => h _ (Finset.mem_insert_of_mem m))
+    τ.Discount v (∑ i ∈ s, X i) Z (∑ i ∈ s, x i) :=
+  sum_rel (R := fun X x => τ.Discount v X Z x) (.le Test.nonneg) .add h
 
 end Discount
 

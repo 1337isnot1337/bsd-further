@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.NSA.ShadowPart
+import OAI.NumberTheory.SumRel
 
 noncomputable section
 
@@ -39,14 +40,8 @@ lemma add (h : Capped x a) (k : Capped y b) : Capped (x+y) (a+b) := by
   exact AlmostLE.add h k
 
 lemma sum {ι : Type*} (s : Finset ι) {f : ι → K} {g : ι → ℝ}
-    (h : ∀ i ∈ s, Capped (f i) (g i)) : Capped (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty,Finset.sum_empty]; exact zero
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi,Finset.sum_insert hi]
-    exact add (h _ (Finset.mem_insert_self ..))
-      (ih (fun _ hj => h _ (Finset.mem_insert_of_mem hj)))
+    (h : ∀ i ∈ s, Capped (f i) (g i)) : Capped (∑ i ∈ s, f i) (∑ i ∈ s, g i) :=
+  sum_rel zero add h
 
 lemma mul (h : Capped x a) (k : HasSt y b) (hy : 0 ≤ y) : Capped (y*x) (b*a) :=
   down (st (k.mul (.of_up _))) (AlmostLE.mul_left_nonneg h hy k.bdd)

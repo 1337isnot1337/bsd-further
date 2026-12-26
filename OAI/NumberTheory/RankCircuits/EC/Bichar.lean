@@ -2,6 +2,7 @@
 module
 public import Mathlib.Algebra.Field.Basic
 public import Mathlib.Algebra.Group.AddChar
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 
@@ -51,12 +52,9 @@ lemma sub_left (x z y) : B (x-z) y = B x y / B z y := by
   rw [sub_eq_add_neg, add_left, neg_left, div_eq_mul_inv]
 
 lemma sum_left {ι : Type*} (s : Finset ι) (f : ι → A) (y : A) :
-    B (∑ i ∈ s, f i) y = ∏ i ∈ s, B (f i) y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s h ih =>
-    rw [Finset.sum_insert h, Finset.prod_insert h, add_left, ih]
+    B (∑ i ∈ s, f i) y = ∏ i ∈ s, B (f i) y :=
+  prod_sum_rel (R := fun a x => B x y = a) (by simp) (fun h k => by rw [add_left, h, k])
+    fun _ _ => rfl
 
 lemma neg_right (y x) : B y (-x) = (B y x)⁻¹ :=
   (B.row y).map_neg_eq_inv x
@@ -71,12 +69,9 @@ lemma sub_right (y x z) : B y (x-z) = B y x / B y z := by
   rw [sub_eq_add_neg, add_right, neg_right, div_eq_mul_inv]
 
 lemma sum_right {ι : Type*} (s : Finset ι) (f : ι → A) (y : A) :
-    B y (∑ i ∈ s, f i) = ∏ i ∈ s, B y (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s h ih =>
-    rw [Finset.sum_insert h, Finset.prod_insert h, add_right, ih]
+    B y (∑ i ∈ s, f i) = ∏ i ∈ s, B y (f i) :=
+  prod_sum_rel (R := fun a x => B y x = a) (by simp) (fun h k => by rw [add_right, h, k])
+    fun _ _ => rfl
 
 /-- Perfect alternating pairing. -/
 structure Perfect : Prop where

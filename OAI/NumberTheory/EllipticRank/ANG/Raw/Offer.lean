@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.EllipticRank.ANG.Raw.Solo
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 
@@ -55,13 +56,8 @@ lemma then_offer (h : Offer b u v c) (g : Offer b (u+v) w d) : Offer b u w (c+d)
   exact b.mono (hz.add g.good) h.good
 
 lemma sum {i : Type*} (s : Finset i) (v : i → XCfg S K α) (c : i → ℝ)
-    (h : ∀ j ∈ s, Offer b u (v j) (c j)) : Offer b u (∑ j ∈ s, v j) (∑ j ∈ s, c j) := by
-  classical
-  induction s using Finset.induction with
-  | empty => rw [Finset.sum_empty,Finset.sum_empty]; exact zero
-  | insert j s js ih =>
-    rw [Finset.sum_insert js,Finset.sum_insert js]
-    exact (h j (Finset.mem_insert_self ..)).add (ih (fun _ m => h _ (Finset.mem_insert_of_mem m)))
+    (h : ∀ j ∈ s, Offer b u (v j) (c j)) : Offer b u (∑ j ∈ s, v j) (∑ j ∈ s, c j) :=
+  sum_rel zero .add h
 
 lemma cost (h : Offer b u v c) (hu : u.Good) : b.q (u+v) ≤ b.q u + c := by
   simpa using h.le (z := 0) (by simpa)

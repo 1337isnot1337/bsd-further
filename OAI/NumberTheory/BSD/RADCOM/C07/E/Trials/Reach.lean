@@ -219,12 +219,8 @@ lemma seen_mul (hf : Seen s f) {r} (hr : 0 ≤ r) : Seen s (fun a => r * f a) :=
 
 lemma seen_sum (t : Finset ι) {F : ι → α → ℝ} (h : ∀ i, Seen s (F i)) :
     Seen s (fun a => ∑ i ∈ t, F i a) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simpa using hs.seen_const 0
-  | insert i _ hi ih =>
-    simp_rw [Finset.sum_insert hi]
-    exact hs.seen_add (h _) ih
+  simpa only [Finset.sum_fn] using
+    Finset.sum_induction F (Seen s) (fun _ _ => hs.seen_add) (hs.seen_const 0) fun i _ => h i
 
 lemma seen_lt (hf : Seen s f) (hg : Measurable[hs.fields] g) :
     Reach s {a | g a < f a} := by

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Norm
+import OAI.NumberTheory.SumRel
 
 /-!
 # Logged norms
@@ -52,10 +53,8 @@ lemma uncharge_soft [Fintype X] (f : X → WithBot ℝ) :
   OAI.NumberTheory.ExtendedRiemannHypothesis.expBot_soft C.pos.ne' _
 
 lemma scalar_prod (s : Finset X) (f : X → K) :
-    C.scalar (∏ x ∈ s, f x) = ∑ x ∈ s, C.scalar (f x) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, C.scalar_mul, ih, Finset.sum_insert ha]
+    C.scalar (∏ x ∈ s, f x) = ∑ x ∈ s, C.scalar (f x) :=
+  map_prod_of_mul C.scalar (by simp) (fun _ _ => C.scalar_mul ..) s f
 
 lemma expBot_c (h : C.arch) (x : WithBot ℝ) :
     expBot (scaleBot C.c⁻¹ x) = C.uncharge x ^ 2 := by

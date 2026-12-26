@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Config.Syntax
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 
@@ -276,13 +277,8 @@ variable {t : ℝ} {z : XCfg S K α}
 
 theorem Mix.sum {s : Finset I} {x y z : I → XCfg S K α}
     (h : ∀ i ∈ s, Mix t (x i) (y i) (z i)) :
-    Mix t (∑ i ∈ s, x i) (∑ i ∈ s, y i) (∑ i ∈ s, z i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using Mix.refl _
-  | insert _ _ hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, Finset.sum_insert hi]
-    exact add (h _ (Finset.mem_insert_self ..)) (ih fun _ hj => h _ (Finset.mem_insert_of_mem hj))
+    Mix t (∑ i ∈ s, x i) (∑ i ∈ s, y i) (∑ i ∈ s, z i) :=
+  sum_sum_sum_rel (.refl _) add h
 
 theorem Mix.pull (h : Mix t x y z) (g : β → α) : Mix t (pull g x) (pull g y) (pull g z) := by
   induction h with

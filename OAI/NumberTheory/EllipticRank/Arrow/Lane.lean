@@ -78,11 +78,7 @@ theorem slot_lane_comm (s a)
     : (t.slotMul r s).comp (t.laneMul r a) = (t.laneMul r a).comp (t.slotMul r s) := by
   let := Fintype.ofFinite t.stock.slot
   let := Fintype.ofFinite t.D
-  apply LinearMap.ext
-  intro x
-  apply (t.S r).coord.injective
-  funext b
-  obtain ⟨z, j⟩ := b
+  refine Shape.hom_ext fun x ⟨z, j⟩ => ?_
   simp -proj only [LinearMap.comp_apply, slotMul_trim, laneMul_coord, finsum_eq_sum_of_fintype,
     Finset.smul_sum]
   rw [Finset.sum_comm]
@@ -92,22 +88,14 @@ theorem slotMul_identity : t.slotMul r t.stock.identity = LinearMap.id := by
   let := Fintype.ofFinite t.stock.slot
   have h z i : t.trim t.stock.identity z i = if z = i then 1 else 0 := by
     by_cases e : z = i <;> simp [trim, Stock.identity, e]
-  apply LinearMap.ext
-  intro x
-  apply (t.S r).coord.injective
-  funext b
-  obtain ⟨z, j⟩ := b
+  refine Shape.hom_ext fun x ⟨z, j⟩ => ?_
   rw [slotMul_trim, finsum_eq_sum_of_fintype]
   simp [h, ite_smul]
 
 theorem slotMul_add (s q) : t.slotMul r (s + q) = t.slotMul r s + t.slotMul r q := by
   let := Fintype.ofFinite t.stock.slot
   have h z i : t.trim (s + q) z i = t.trim s z i + t.trim q z i := by unfold trim; split <;> simp
-  apply LinearMap.ext
-  intro x
-  apply (t.S r).coord.injective
-  funext b
-  obtain ⟨z, j⟩ := b
+  refine Shape.hom_ext fun x ⟨z, j⟩ => ?_
   simp -proj only [LinearMap.add_apply, map_add, Pi.add_apply, slotMul_trim, h, add_smul,
     finsum_eq_sum_of_fintype, Finset.sum_add_distrib]
 
@@ -115,11 +103,7 @@ theorem slotMul_mul
     {s q} (hs : Scalar t.stock s) (hq : Scalar t.stock q) (hm : Scalar t.stock (t.stock.mul s q))
     : t.slotMul r (t.stock.mul s q) = (t.slotMul r s).comp (t.slotMul r q) := by
   let := Fintype.ofFinite t.stock.slot
-  apply LinearMap.ext
-  intro x
-  apply (t.S r).coord.injective
-  funext b
-  obtain ⟨z, j⟩ := b
+  refine Shape.hom_ext fun x ⟨z, j⟩ => ?_
   rw [slotMul_coord _ _ hm, LinearMap.comp_apply, slotMul_coord _ _ hs]
   simp only [slotMul_coord _ _ hq, Stock.mul, finsum_eq_sum_of_fintype, Finset.smul_sum,
     Finset.sum_smul, mul_smul]

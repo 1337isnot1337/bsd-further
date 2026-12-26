@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.Unary.Defs
+import OAI.NumberTheory.SumRel
 
 /-! Unary divisor arithmetic. -/
 
@@ -58,14 +59,8 @@ lemma nsmul (h : L.HasDiv d a) (n : ℕ) : (n • L).HasDiv (n*d) (n • a) := b
 
 lemma sum {ι : Type*} {L : ι → Line (E.X F)} {d : ι → ℤ} {a : ι → E.Point F}
     {S : Finset ι} (h : ∀ i ∈ S, (L i).HasDiv (d i) (a i)) :
-    (∑ i ∈ S, L i).HasDiv (∑ i ∈ S, d i) (∑ i ∈ S, a i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact zero
-  | @insert i S hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact add (h _ (Finset.mem_insert_self ..))
-      (ih fun _ hmem => h _ (Finset.mem_insert_of_mem hmem))
+    (∑ i ∈ S, L i).HasDiv (∑ i ∈ S, d i) (∑ i ∈ S, a i) :=
+  sum_sum_sum_rel (R := fun (L : Line (E.X F)) d a => L.HasDiv d a) zero add h
 
 omit [E.Smooth F] in
 private lemma comp_toPt {X Y : Space F} (f : X ⟶ Y) : f ≫ toPt _ = toPt _ := rfl

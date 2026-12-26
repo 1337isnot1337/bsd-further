@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawConv
+import OAI.NumberTheory.SumRel
 
 /-!
 # Second moment of a slope law
@@ -255,13 +256,8 @@ lemma VarGood.mul (ha : a.VarGood δ m) (hb : b.VarGood δ' m') :
       mul_le_mul_of_nonneg_left hb.bound a.mass_nonneg]
 
 lemma VarGood.prod {d u : ι → ℝ} (h : ∀ i ∈ s, (f i).VarGood (d i) (u i)) :
-    (∏ i ∈ s, f i).VarGood (∑ i ∈ s, d i) (∑ i ∈ s, u i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using varGood_one
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (by simp)).mul (ih (fun j hj => h j (by simp [hj])))
+    (∏ i ∈ s, f i).VarGood (∑ i ∈ s, d i) (∑ i ∈ s, u i) :=
+  prod_sum_sum_rel (R := VarGood) varGood_one .mul h
 
 /-- Variance via a single call at the mean; no lower variance input. -/
 lemma varGood_of_call {l u : ℝ} (hl : a.Lower l) (hu : a.Upper u)

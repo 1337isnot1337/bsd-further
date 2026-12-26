@@ -57,11 +57,7 @@ theorem poke_coord (j x i k t)
   exact map_zero _
 
 theorem pick_poke (j) : (s.pick r j).comp (s.poke r j) = LinearMap.id := by
-  apply LinearMap.ext
-  intro x
-  apply (s.Raw r).coord.injective
-  funext t
-  obtain ⟨i, t⟩ := t
+  refine Shape.hom_ext fun x ⟨i, t⟩ => ?_
   rw [LinearMap.comp_apply, pick_coord, poke_coord, ite_eq_left rfl, LinearMap.id_apply]
 
 abbrev Beam := Matrix s.Rows s.Rows ℤ
@@ -76,31 +72,19 @@ theorem strut_coord (M x i j)
 
 theorem strut_one [DecidableEq s.Rows] : s.strut r 1 = LinearMap.id := by
   let := Fintype.ofFinite s.Rows
-  apply LinearMap.ext
-  intro x
-  apply (s.Raw r).coord.injective
-  funext t
-  obtain ⟨i, j⟩ := t
+  refine Shape.hom_ext fun x ⟨i, j⟩ => ?_
   rw [strut_coord]
   simp [Matrix.one_apply, finsum_eq_sum_of_fintype, ite_smul]
 
 theorem strut_add (M N) : s.strut r (M + N) = s.strut r M + s.strut r N := by
   let := Fintype.ofFinite s.Rows
-  apply LinearMap.ext
-  intro x
-  apply (s.Raw r).coord.injective
-  funext t
-  obtain ⟨i, j⟩ := t
+  refine Shape.hom_ext fun x ⟨i, j⟩ => ?_
   simp -proj only [LinearMap.add_apply, map_add, Pi.add_apply, strut_coord, Matrix.add_apply,
     add_smul, finsum_eq_sum_of_fintype, Finset.sum_add_distrib]
 
 theorem strut_mul [Fintype s.Rows] (M N)
     : s.strut r (M * N) = (s.strut r M).comp (s.strut r N) := by
-  apply LinearMap.ext
-  intro x
-  apply (s.Raw r).coord.injective
-  funext t
-  obtain ⟨i, j⟩ := t
+  refine Shape.hom_ext fun x ⟨i, j⟩ => ?_
   simp -proj only [LinearMap.comp_apply, strut_coord, finsum_eq_sum_of_fintype, Matrix.mul_apply,
     Finset.smul_sum, Finset.sum_smul, mul_smul]
   exact Finset.sum_comm
@@ -112,11 +96,7 @@ def block (j k : s.Pad) (M : s.Beam) : s.stage.D → s.stage.D → ℤ := fun z 
 theorem block_eq (j k M)
     : s.stage.laneMul r (s.block j k M) = (s.poke r j).comp ((s.strut r M).comp (s.pick r k)) := by
   let := Fintype.ofFinite s.Rows
-  apply LinearMap.ext
-  intro x
-  apply (s.Stereo r).coord.injective
-  funext z
-  obtain ⟨i, l, u⟩ := z
+  refine Shape.hom_ext fun x ⟨i, l, u⟩ => ?_
   simp -proj only [LinearMap.comp_apply, Stage.laneMul_coord, poke_coord, strut_coord, pick_coord,
     finsum_eq_sum_of_fintype]
   change (∑ᶠ k1 : s.Pad × s.Rows, s.block j k M (l,u) k1 • (s.Stereo r).coord x (i,k1)) = _
