@@ -23,10 +23,8 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 
 /-- The slope proxy associated to a hot test flag, normalized to a
 monotone, submodular, dimension-like potential at `box 2`. -/
-def tangent (F : V.Flag) (U : V.Sub) : G.R :=
+@[legal_def 3] def tangent (F : V.Flag) (U : V.Sub) : G.R :=
   (2 * U.dim - F.moment U)/4
-
-@[legal] theorem legal_tangent : Legal (@tangent G _ C) := by unfold tangent; legal
 
 @[simp] theorem tangent_bot (F : V.Flag) : F.tangent ⊥ = 0 := by simp [tangent]
 

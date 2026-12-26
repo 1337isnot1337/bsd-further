@@ -95,17 +95,13 @@ def p : G.R := z.w / z.T
 def M : G.R := z.n / z.T
 
 /-- Core restriction at a single cut. -/
-def focus (U : X.Sub) : z.V.Sub := ⋀ₕ j, (z.f j).preimage U
-
-@[legal] theorem legal_focus : Legal z.focus := by unfold focus; legal
+@[legal_def 6] def focus (U : X.Sub) : z.V.Sub := ⋀ₕ j, (z.f j).preimage U
 
 
 open scoped Classical in
 /-- Charged interaction, earlier records only. -/
-def pastCharge (i k : z.I) : G.R :=
+@[legal_def 6] def pastCharge (i k : z.I) : G.R :=
   if k ∈ past i then z.pair i k else 0
-
-@[legal] theorem legal_pastCharge : Legal z.pastCharge := by unfold pastCharge; legal
 
 /-- The record-to-record ticket hypothesis for evaluation at `i`, sample `α`. -/
 def Fence (i : z.I) (α : z.Ω) : Prop :=

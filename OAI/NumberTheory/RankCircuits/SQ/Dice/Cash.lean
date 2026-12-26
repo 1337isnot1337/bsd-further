@@ -19,20 +19,16 @@ variable {z : Station} {k : Setup z} {I : Deck} (a : Game k I)
 variable (g : a.Profile)
 
 /-- Portion of sweep cash tied up in card exposures. -/
-def escrow (Z : k.space.Sub) :=
+@[legal_def 4] def escrow (Z : k.space.Sub) :=
   ∑ i, a.price i * a.avg (fun d => (a.b.see (a.state g d) Z i).dim)
 
 /-- Expected through potential. -/
-def pot (c : z.G.R) (Z : k.space.Sub) :=
+@[legal_def 4] def pot (c : z.G.R) (Z : k.space.Sub) :=
   a.avg fun d => a.b.pot (a.state g d) c Z
 
 /-- Net cash, including a small spread charge to cover updating the cut. -/
-def net (spread : z.G.R) (f : a.Profile) (c : z.G.R) (Z : k.space.Sub) :=
+@[legal_def 4] def net (spread : z.G.R) (f : a.Profile) (c : z.G.R) (Z : k.space.Sub) :=
   a.pot f c Z - a.escrow f Z - k.corr.c * spread * Z.dim
-
-@[legal] theorem legal_escrow : Legal a.escrow := by unfold escrow; legal
-@[legal] theorem legal_pot : Legal a.pot := by unfold pot; legal
-@[legal] theorem legal_net : Legal a.net := by unfold net; legal
 
 theorem escrow_mono {f g} (h : f ≤ g) (Z) : a.escrow f Z ≤ a.escrow g Z := by
   unfold escrow
@@ -44,10 +40,8 @@ theorem escrow_mono {f g} (h : f ≤ g) (Z) : a.escrow f Z ≤ a.escrow g Z := b
 section
 
 /-- Pass during grade to the sky at a tighter cut. -/
-def exit (Z Y : k.space.Sub) (L : a.b.State) :=
+@[legal_def 4] def exit (Z Y : k.space.Sub) (L : a.b.State) :=
   (z.ev k.B k.W.v).pass (a.b.run L Z) Y
-
-@[legal] theorem legal_exit : Legal a.exit := by unfold exit; legal
 
 variable {Z Y : k.space.Sub}
 

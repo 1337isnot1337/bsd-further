@@ -14,13 +14,11 @@ namespace Heat
 variable (G) (a s : ℝˢ) (m : accuracy.Mod a) (n : accuracy.Mod s)
 
 /-- Root of expected squared hinge after Gaussian shift. -/
-def hot (m : accuracy.Mod a) (n : accuracy.Mod s) : Curve G where
+@[legal_def 2] def hot (m : accuracy.Mod a) (n : accuracy.Mod s) : Curve G where
   run x := htail s (x+a)
   mono := by intro x y h; standardize with h; apply tail_mono; linarith
   mod := by intros; trop [m,n]
   legal := by legal
-
-@[legal] theorem legal_hot : Legal (hot G) := by unfold hot; legal
 
 theorem hotSoft {p : G.R}
     (k : accuracy.v ≼ₐ[p.val] 1) :

@@ -29,9 +29,7 @@ set_option linter.unusedSectionVars false
 variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
 
 /-- Restriction by identity pen. -/
-def shrinkGlass (s t r u p) := z.refract s t r u p 1
-
-@[legal] theorem legal_shrinkGlass : Legal z.shrinkGlass := by unfold shrinkGlass; legal
+@[legal_def 3] def shrinkGlass (s t r u p) := z.refract s t r u p 1
 
 variable {z} {s t : Slot} {k : ℕˢ}
 

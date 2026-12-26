@@ -14,16 +14,13 @@ variable {V : E.Obj} {O : C.Obj} (v : Vertical D V O)
 
 variable {N : ℤˢ} (cap : FitsZ G N)
 
-def gate (n i j : ℤˢ) (a : V.Sector) :=
+@[legal_def 10] def gate (n i j : ℤˢ) (a : V.Sector) :=
   if i ≤ 0 then v.north else
     if i ≤ j ∧ j ≤ n then a ⊓ v.north ⊔ v.south else v.south
 
-def form (n : ℤˢ) (z : ZSeg 0 N → V.Sector) (i : ℤˢ) :=
+@[legal_def 10] def form (n : ℤˢ) (z : ZSeg 0 N → V.Sector) (i : ℤˢ) :=
   letI := (cap.mono v.fine).seg
   Sector.join fun j => v.gate n i (ZSeg.val j) (z j)
-
-@[legal] theorem legal_gate : Legal v.gate := by unfold gate; legal
-@[legal] theorem legal_form : Legal (@form G H D κ C κ₂ E V O v) := by unfold form; legal
 
 theorem ready_gate {n} (p : 0 ≤ n) (j a) : v.Ready n (fun i => v.gate n i j a) where
   leg := by legal

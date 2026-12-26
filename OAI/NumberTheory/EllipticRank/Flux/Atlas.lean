@@ -135,9 +135,7 @@ end Browsable
 variable {m : Mill z}
 
 /-- Mill enumeration clamped to cuts. -/
-def browseSub (n : ℕ) (X : m.C.Obj) (j : ℕˢ) := X.hull (m.browse n X.wire j)
-
-@[legal] theorem legal_browseSub (n : ℕ) : Legal (@browseSub z m n) := by unfold browseSub; legal
+@[legal_def 3] def browseSub (n : ℕ) (X : m.C.Obj) (j : ℕˢ) := X.hull (m.browse n X.wire j)
 
 theorem browseSub_all {P : Probe} {A : P → m.C.Obj} (ha : Legal A)
     {U : ∀ i, (A i).Sub} (hu : Legal U) :

@@ -14,19 +14,15 @@ namespace Booth
 
 variable (b : Booth) {a c : b.reel.sig.Wire}
 
-def paint (p) {X : b.Q.C.Obj} (U : X.Sub) : (b.oven p X).Sub :=
+@[legal_def 1] def paint (p) {X : b.Q.C.Obj} (U : X.Sub) : (b.oven p X).Sub :=
   ⟨b.Q.red p U.zone,b.Q.red_mono p U.lo,b.Q.red_mono p U.hi⟩
-
-@[legal] theorem legal_paint : Legal (@paint b) := by unfold paint; legal
 
 theorem paint_free {p} (hp : p ∈ b.labels) {X : b.Q.C.Obj} (U : X.Sub) :
     (b.paint p U).Free b.D U.dim :=
   Sub.free_obj.mp (b.oven_free hp U.obj)
 
-def dye (p : b.P) (U : Film b.cold a) : Film b.hot a :=
+@[legal_def 1] def dye (p : b.P) (U : Film b.cold a) : Film b.hot a :=
   b.emit p (fun j => b.paint p (U.still j)) (by legal)
-
-@[legal] theorem legal_dye : Legal (@dye b) := by unfold dye; legal
 
 open Classical in
 theorem frame_dye (p) (U : Film b.cold a) (k) :

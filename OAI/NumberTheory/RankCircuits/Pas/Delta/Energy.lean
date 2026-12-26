@@ -13,13 +13,9 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X Y Z : C.Obj}
 namespace Hom
 variable (f : X ⟶ₕ Y)
 
-def shadow (A : X.Flag) : f.ker.quo.Flag := f.ker.proj_surjective.push A
+@[legal_def 3] def shadow (A : X.Flag) : f.ker.quo.Flag := f.ker.proj_surjective.push A
 
-def energy (A B : X.Flag) : G.R := (f.shadow A).chordSq (f.shadow B)
-
-@[legal] theorem legal_shadow : Legal (@shadow G _ C) := by unfold shadow; legal
-
-@[legal] theorem legal_energy : Legal (@energy G _ C) := by unfold energy; legal
+@[legal_def 3] def energy (A B : X.Flag) : G.R := (f.shadow A).chordSq (f.shadow B)
 
 theorem leak_shadow (A B : X.Flag) (t u) :
     ((f.shadow A).cut t).leak ((f.shadow B).cut u) =

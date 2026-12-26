@@ -46,10 +46,8 @@ lemma sticker_thrust (a r θ) :
     (show IsInternal (fun i => @vaults E _ _ (h i) (u i) (f i)) from by is_internal).legal
 
 /-- Hardware part of deck step map. Shared for step code f and slots. -/
-def pulley (s : Slot) {a b : Duet} (h : Adjacent a b) (f : Foot) :=
+@[legal_def 1] def pulley (s : Slot) {a b : Duet} (h : Adjacent a b) (f : Foot) :=
   z.rally s (vaults h s.a f)
-
-@[legal] theorem legal_pulley : Legal (@pulley z) := by unfold pulley; legal
 
 include l
 variable {a b : Duet} (h : Adjacent a b) (f : Foot)

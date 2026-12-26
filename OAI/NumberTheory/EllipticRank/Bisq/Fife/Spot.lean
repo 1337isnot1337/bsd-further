@@ -21,26 +21,18 @@ namespace Spot
 
 variable [z.Paver] (x y : Spot z)
 
-def grain (i) := (x.val i).val
+@[legal_def 2] def grain (i) := (x.val i).val
 
-@[legal] theorem legal_grain : Legal (grain (z := z)) := by unfold grain; legal
+@[legal_def 2] def pile : Pile z := ⟨fun i => x.val (listen i), by legal⟩
 
-def pile : Pile z := ⟨fun i => x.val (listen i), by legal⟩
-
-@[legal] theorem legal_pile : Legal (pile (z := z)) := by unfold pile; legal
-
-def signal : Signal z := fun i => (x.grain i).toRaw
-
-@[legal] theorem legal_signal : Legal (signal (z := z)) := by unfold signal; legal
+@[legal_def 2] def signal : Signal z := fun i => (x.grain i).toRaw
 
 def shift (p : HPerm (Ear z.E)) : Spot z :=
   ⟨fun i => x.val (p i), by legal⟩
 
 variable [z.Ukulele] [z.PaverOK]
 
-def play (x : Spot z) := x.pile.plant
-
-@[legal] theorem legal_play : Legal (play (z := z)) := by unfold play; legal
+@[legal_def 4] def play (x : Spot z) := x.pile.plant
 
 theorem act (p : HPerm (Ear z.E)) (h : ∀ i, y.grain (p i) = x.grain i) :
     action z p x.play = y.play :=

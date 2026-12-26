@@ -170,9 +170,7 @@ open NSA Growth
 variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ} (V : C.Obj)
 
 /-- Fine, original unit. -/
-abbrev fine : C.View G := ⟨V,1,zero_lt_one,by rtrop,le_rfl⟩
-
-@[legal] theorem legal_fine : Legal (@fine G κ C) := by unfold fine; legal
+@[legal_def 3] abbrev fine : C.View G := ⟨V,1,zero_lt_one,by rtrop,le_rfl⟩
 
 @[simp] theorem read_fine (a) : V.fine.read a = a := by simp [Chart.read,Chart.rel]
 @[simp] theorem mass_fine : V.fine.mass = V.dim := by rw [Arena.Obj.mass_eq,read_fine]

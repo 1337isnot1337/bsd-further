@@ -15,14 +15,11 @@ namespace Obj.Sector
 variable {V W : C.Obj}
 
 /-- Encode a pair as one cut. -/
-def envelope (x : V.Sector) := x.lo.prod x.hi
+@[legal_def 3] def envelope (x : V.Sector) := x.lo.prod x.hi
 
 /-- Left adjoint and retraction to `envelope`. -/
-def openAt (U : (V ×ₕ V).Sub) : V.Sector :=
+@[legal_def 3] def openAt (U : (V ×ₕ V).Sub) : V.Sector :=
   ⟨(Hom.fst _ _).image U, (Hom.fst _ _).image U ⊔ (Hom.snd _ _).image U,le_sup_left⟩
-
-@[legal] theorem legal_envelope : Legal (@envelope G kx C) := by unfold envelope; legal
-@[legal] theorem legal_openAt : Legal (@openAt G kx C) := by unfold openAt; legal
 
 theorem openAt_mono : Monotone (openAt (V := V)) :=
   fun _ _ h => ⟨Hom.image_mono _ h,sup_le_sup (Hom.image_mono _ h) (Hom.image_mono _ h)⟩

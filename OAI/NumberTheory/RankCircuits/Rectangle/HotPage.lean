@@ -18,10 +18,8 @@ namespace Plates
 variable (z : Plates plain)
 
 /-- Local action of powers of p -/
-abbrev powY (s : Slot) (p : HPrime) (m : Mode) (e : ℕˢ) :=
+@[legal_def 2] abbrev powY (s : Slot) (p : HPrime) (m : Mode) (e : ℕˢ) :=
   z.verY s p m m (z.powMat p e)
-
-@[legal] theorem legal_powY : Legal z.powY := by unfold powY; legal
 
 end Plates
 

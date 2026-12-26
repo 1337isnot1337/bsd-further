@@ -23,10 +23,8 @@ variable (d : Deck E)
 
 /-- Response of clipped square to tester Z (signed depending on s),
 i.e., Wind pairing with linear term removed. -/
-def tap (u : Pairing) (s : Bit) (Z : E.Ray) :=
+@[legal_def 6] def tap (u : Pairing) (s : Bit) (Z : E.Ray) :=
   (d.Wind u s).pair Z - punch G * (d.X u s).pair Z
-
-@[legal] theorem legal_tap : Legal d.tap := by unfold tap; legal
 
 /-- Cancellation between sides. -/
 theorem tap_flip (u s) {Z} (z : d.bay.Cal Z) :

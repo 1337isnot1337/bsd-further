@@ -43,7 +43,7 @@ lemma lip_eq (i) : lip d q i = std (halfWidth d q) * |jitterU i| := by standardi
 variable (ε : ℝˢ) {S : Obj.{0}} [HIdx S] [Nonempty S] {X : C.Obj}
 variable (b : Board S X) (f : S ⟶ᵢ lane) (Y : X.Flag) (Z : Paint S → X.Flag) (P : X.Flag)
 
-def spinVote : X.Flag :=
+@[legal_def 5] def spinVote : X.Flag :=
   let U := icomp (lip d q) f
   let V := Z (icomp (ask d q ε) f)
   let W := Z (icomp (murmur d ε) f)
@@ -51,11 +51,8 @@ def spinVote : X.Flag :=
   let B := (W ⊔ (Y + b.stripe (-U))) ⊓ (Y + b.stripe U)
   A.seg B (1/2)
 
-def vote : X.Flag :=
+@[legal_def 6] def vote : X.Flag :=
   spinVote d q ε b f Y Z + P.scale (std (rampAmt d q j))
-
-@[legal] theorem legal_spinVote : Legal (@spinVote d q G _ C) := by unfold spinVote; legal
-@[legal] theorem legal_vote : Legal (@vote d q j G _ C) := by unfold vote; legal
 
 lemma lip_bounds (i) : 0 ≤ lip d q i ∧ lip d q i ≤ std (halfWidth d q) := by
   rw [lip_eq]

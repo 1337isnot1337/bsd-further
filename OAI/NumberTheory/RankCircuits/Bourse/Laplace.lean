@@ -12,10 +12,8 @@ open NSA Growth ScaleSeq Igneous Square Harp Leaf Hearth Ramp Tunnel Arena.Pt
 
 variable {A : Arena topS} {V : A.Obj}
 
-def risk (w : ℝˢ) (X Y Z : V.Pt) : topS.R :=
+@[legal_def 3] def risk (w : ℝˢ) (X Y Z : V.Pt) : topS.R :=
   Y.d X ^ 2 + topS.res w * Z.d X ^ 2 + Y.d Z ^ 2
-
-@[legal] theorem legal_risk (w : ℝˢ) : Legal (risk (V:=V) w) := by unfold risk; legal
 
 /-- Dual pairing slope for a ray R. -/
 def edge (R X Y : V.Pt) (a : topS.R) :=

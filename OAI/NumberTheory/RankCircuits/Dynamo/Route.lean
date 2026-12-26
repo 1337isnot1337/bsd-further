@@ -73,11 +73,9 @@ open RP
 
 
 /-- Final sequential run. -/
-def route := D.run Zoom.final 0
+@[legal_def 5] def route := D.run Zoom.final 0
 
 def charge (f : Fuel) (v : Site) := D.cost (tag f v)
-
-@[legal] theorem legal_route : Legal D.route := by unfold route; legal
 
 variable (f : Fuel) (X : V.Pt) {v : Site}
 

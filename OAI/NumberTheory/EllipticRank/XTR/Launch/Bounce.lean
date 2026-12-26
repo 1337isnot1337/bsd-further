@@ -21,10 +21,8 @@ variable {T : NSA.Obj.{0}} [HFinite T] [Testable T] [Nonempty T]
 variable (U W : (room T pos).Ray)
 
 /-- Ray → graded ray (per sample, clamp cuts to sector). -/
-def bounce : z.tray.lab.Ray :=
+@[legal_def 11] def bounce : z.tray.lab.Ray :=
   ⟨fun w => (z.piece w).see (U (ifst w)), by legal⟩
-
-@[legal] theorem legal_bounce : Legal z.bounce := by unfold bounce; legal
 
 @[labEval] theorem bounce_val (w) :
     z.bounce U w = (z.piece w).see (U (ifst w)) := rfl

@@ -124,44 +124,35 @@ variable {A : Arena g} {V : A.Obj} (X Y : V.Pt)
 instance : Zero V.Pt := ⟨V.const 0⟩
 instance : Inhabited V.Pt := ⟨0⟩
 
-def pair := A.pairing X Y
-def tr := X.pair (V.const 1)
-
-/-- Order range [−a,a]. -/
-def box (a : g.R) : Prop := V.const (-a) ≤ X ∧ X ≤ V.const a
-
-def shift (a : g.R) := X + V.const a
-
-/-- [−b,b] (b upper bound; if negative, output b). -/
-def clip (b : g.R) := (X ⊔ V.const (-b)) ⊓ V.const b
-
-/-- Segment X→Y at t, parameter clamped. -/
-def seg (t : g.R) := (1 - min (max t 0) 1) • X + min (max t 0) 1 • Y
-
-def d := (X.pair X + Y.pair Y - 2 * X.pair Y).sqrt
-
-def norm := X.d 0
-
-def owe (a : g.R) := (X.shift a ⊔ Y).tr - Y.tr
-
-def tail (a : g.R) := (X.shift a ⊔ Y).d Y
-
-def d₁ := X.owe Y 0 + Y.owe X 0
-
 @[legal] theorem legal_zero : Legal (fun V : A.Obj => (0 : V.Pt)) := by
   change Legal (fun V : A.Obj => V.const 0)
   legal
 
+def pair := A.pairing X Y
 @[legal] theorem legal_pair : Legal (@pair _ A) := A.legal_pairing
-@[legal] theorem legal_tr : Legal (@tr _ A) := by unfold tr; legal
-@[legal] theorem legal_shift : Legal (@shift _ A) := by unfold shift; legal
-@[legal] theorem legal_clip : Legal (@clip _ A) := by unfold clip; legal
-@[legal] theorem legal_seg : Legal (@seg _ A) := by unfold seg; legal
-@[legal] theorem legal_d : Legal (@d _ A) := by unfold d; legal
-@[legal] theorem legal_norm : Legal (@norm _ A) := by unfold norm; legal
-@[legal] theorem legal_owe : Legal (@owe _ A) := by unfold owe; legal
-@[legal] theorem legal_tail : Legal (@tail _ A) := by unfold tail; legal
-@[legal] theorem legal_d₁ : Legal (@d₁ _ A) := by unfold d₁; legal
+
+@[legal_def 2] def tr := X.pair (V.const 1)
+
+/-- Order range [−a,a]. -/
+def box (a : g.R) : Prop := V.const (-a) ≤ X ∧ X ≤ V.const a
+
+@[legal_def 2] def shift (a : g.R) := X + V.const a
+
+/-- [−b,b] (b upper bound; if negative, output b). -/
+@[legal_def 2] def clip (b : g.R) := (X ⊔ V.const (-b)) ⊓ V.const b
+
+/-- Segment X→Y at t, parameter clamped. -/
+@[legal_def 2] def seg (t : g.R) := (1 - min (max t 0) 1) • X + min (max t 0) 1 • Y
+
+@[legal_def 2] def d := (X.pair X + Y.pair Y - 2 * X.pair Y).sqrt
+
+@[legal_def 2] def norm := X.d 0
+
+@[legal_def 2] def owe (a : g.R) := (X.shift a ⊔ Y).tr - Y.tr
+
+@[legal_def 2] def tail (a : g.R) := (X.shift a ⊔ Y).d Y
+
+@[legal_def 2] def d₁ := X.owe Y 0 + Y.owe X 0
 
 theorem add_le_add_pt {X Y Z U : V.Pt} : X ≤ Y → Z ≤ U → X + Z ≤ Y + U := A.add_mono
 

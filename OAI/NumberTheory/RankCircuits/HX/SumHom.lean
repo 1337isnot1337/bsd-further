@@ -19,15 +19,13 @@ variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {I : NSA.Obj.{0}} [G
 variable {X Y Z : C.Obj} {A B : I → C.Obj}
 
 
-def Hom.sum (f : I → (X ⟶ₕ Y)) : X ⟶ₕ Y :=
+@[legal_def 3] def Hom.sum (f : I → (X ⟶ₕ Y)) : X ⟶ₕ Y :=
   (Hom.codiag I Y).comp (pi f)
 
 scoped notation3 "∑ₕ " (...) ", " r:67:(scoped f => Hom.sum f) => r
 
 namespace Hom
 open Obj
-
-@[legal] theorem legal_sum : Legal (@sum G kx C) := by unfold sum; legal
 
 variable {f g : I → (X ⟶ₕ Y)}
 
@@ -101,10 +99,8 @@ theorem pi_left_ext {f g : (Πₕ i, A i) ⟶ₕ X}
   apply El.sum_congr
   intro i; rw [← comp_apply,h,comp_apply]
 
-def copi (f : ∀ i, A i ⟶ₕ X) : (Πₕ i, A i) ⟶ₕ X :=
+@[legal_def 3] def copi (f : ∀ i, A i ⟶ₕ X) : (Πₕ i, A i) ⟶ₕ X :=
   ∑ₕ i, (f i).comp (eval A i)
-
-@[legal] theorem legal_copi : Legal (@copi G kx C) := by unfold copi; legal
 
 
 theorem copi_apply [s.q.Small I] {f : ∀ i, A i ⟶ₕ X} {x : (Πₕ i, A i).El s}

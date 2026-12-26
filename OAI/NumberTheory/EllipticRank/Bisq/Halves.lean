@@ -58,9 +58,7 @@ private theorem turn (t : ℝˢ) :
     refine ⟨Eq.trans (b := 2*n-2) ?_ (Eq.symm ?_), Eq.trans (b := 2*n-1) ?_ (Eq.symm ?_)⟩
     all_goals rw [Int.ceil_eq_iff]; push_cast; constructor <;> linarith
 
-def selfLeak (X : V.Flag) (f : V.End) := X.leak f X
-
-@[legal] theorem legal_selfLeak : Legal (selfLeak (V := V)) := by unfold selfLeak; legal
+@[legal_def 4] def selfLeak (X : V.Flag) (f : V.End) := X.leak f X
 
 theorem Integral.halve_loss (hx : X.Integral) (hy : Y.Integral) (f : V.End) :
     (X.halve Y (std false)).selfLeak f + (X.halve Y (std true)).selfLeak f ≤

@@ -263,6 +263,36 @@ def prove (goal : Expr) : MetaM Expr := withNewMCtxDepth do
   expect goal pf
   return pf
 
+/-- `@[legal_def n]` fixes the first `n` parameters of a definition and proves that
+the remaining function is legal. For example, on a definition `pair` with initial
+parameters `G κ C`, `@[legal_def 3]` derives the rule `legal_pair : Legal (@pair G κ C)`.
+Count implicit and instance parameters too. The proof unfolds just the head and uses
+the existing solver, so rules for the body must already be in scope. -/
+syntax (name := legal_def) "legal_def " num : attr
+
+initialize registerBuiltinAttribute {
+  name := `legal_def
+  descr := "derive a legality rule for a definition with a fixed prefix"
+  add := fun decl stx kind => do
+    ensureAttrDeclIsPublic `legal_def decl kind
+    let some arity := stx[1].isNatLit? | throwError "expected number of fixed parameters"
+    let .str ns base := decl | throwError "expected a named definition"
+    let name := ns.str ("legal_" ++ base)
+    let info ← getConstInfo decl
+    let f := mkConst decl (info.levelParams.map Level.param)
+    let (type, value) ← MetaM.run' <| forallBoundedTelescope info.type arity fun xs _ => do
+      unless xs.size == arity do throwError "too many fixed parameters for {decl}"
+      let x := mkAppN f xs
+      let goal ← mkAppOptM ``Legal #[none, none, none, some x]
+      let some body ← delta? x | throwError "cannot unfold {decl}"
+      let pf ← prove (mkApp goal.appFn! body)
+      return (← mkForallFVars xs (← instantiateMVars goal), ← mkLambdaFVars xs pf)
+    addDecl (.thmDecl { name, levelParams := info.levelParams, type, value })
+    let some r := rule? (mkConst name) type (eval_prio default) |
+      throwError "expected legality rule for {decl}"
+    ext.add r kind
+}
+
 end LegalMeta
 
 /-- Prove legality by registered rules. Use `set_option trace.NSA.legal true`

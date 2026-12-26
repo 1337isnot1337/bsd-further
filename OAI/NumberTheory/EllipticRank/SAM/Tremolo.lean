@@ -34,10 +34,8 @@ theorem tremolo_eval (z : c.Time) (i j) :
 
 variable {k : ℕˢ} [G.Small (HFin m)] [G.Small (HFin k)]
 
-def slot (j : HFin k) : Stage X k ⟶ₕ Stage Z m :=
+@[legal_def 14] def slot (j : HFin k) : Stage X k ⟶ₕ Stage Z m :=
   (r.run k M).comp ((key X j).comp (Hom.eval _ j))
-
-@[legal] theorem legal_slot : Legal (r.slot (k:=k) M) := by unfold slot; legal
 
 theorem sum_slot : (∑ₕ j, r.slot M j) = r.run k M := by
   unfold slot key; rw [←comp_sum, sum_single_eval _,comp_id]

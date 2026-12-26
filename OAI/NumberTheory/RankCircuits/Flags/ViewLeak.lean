@@ -24,11 +24,9 @@ variable {V W U : (C.views g).Obj} {X X' : V.carrier.Flag} {Y Y' : W.carrier.Fla
 namespace Obj
 
 /-- V's carrier, larger unit. -/
-abbrev jointUnit (V W : (C.views g).Obj) : C.View g :=
+@[legal_def 4] abbrev jointUnit (V W : (C.views g).Obj) : C.View g :=
   ⟨V.carrier,max V.unit W.unit,lt_of_lt_of_le V.pos (le_max_left ..), by
     rtrop [V.small_dim],V.le⟩
-
-@[legal] theorem legal_jointUnit : Legal (@jointUnit G g κ C) := by unfold jointUnit; legal
 
 theorem _root_.OAI.NumberTheory.RankCircuits.HX.Obj.Flag.leak_const
     {A B : C.Obj} (f : A ⟶ₕ B) (a ma) :

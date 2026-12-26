@@ -23,10 +23,8 @@ variable {X Y Z : C.Obj} {A B : I → C.Obj}
 namespace Obj.Sub
 
 /-- Product of subspaces. -/
-def pi (U : ∀ i, (A i).Sub) : (Πₕ i, A i).Sub :=
+@[legal_def 3] def pi (U : ∀ i, (A i).Sub) : (Πₕ i, A i).Sub :=
   (Πₕ i, A i).hull (Zone.pi fun i => (U i).zone)
-
-@[legal] theorem legal_pi : Legal (@pi G kx C) := by unfold pi; legal
 
 variable {U V : ∀ i, (A i).Sub}
 
@@ -94,10 +92,8 @@ theorem Descends.diag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) :
 
 namespace Hom
 
-def diag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) : X ⟶ₕ (Πₕ _ : I, X) :=
+@[legal_def 3] def diag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) : X ⟶ₕ (Πₕ _ : I, X) :=
   (Descends.diag I X).hom
-
-@[legal] theorem legal_diag : Legal (@diag G kx C) := by unfold diag; legal
 
 @[simp] theorem eval_diag (x : X.El s) (i : I) : (diag I X x).eval i = x := by
   induction x using Obj.El.ind with | view p hp =>
@@ -107,14 +103,12 @@ def diag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) : X ⟶ₕ (Πₕ _ : I, X) :
 end Hom
 
 
-def Obj.Sub.meet (U : I → X.Sub) : X.Sub :=
+@[legal_def 3] def Obj.Sub.meet (U : I → X.Sub) : X.Sub :=
   (Hom.diag I X).preimage (pi U)
 
 scoped notation3 "⋀ₕ " (...) ", " r:60:(scoped f => Obj.Sub.meet f) => r
 
 namespace Obj.Sub
-
-@[legal] theorem legal_meet : Legal (@meet G kx C) := by unfold meet; legal
 
 variable {U V : I → X.Sub}
 

@@ -162,15 +162,11 @@ theorem eqAt_iff : U ≡[s] V ↔ ∀ x : X.El s, x ∈ₕ U ↔ x ∈ₕ V :=
 
 theorem eqAt_mem (h : U ≡[s] V) : x ∈ₕ U ↔ x ∈ₕ V := eqAt_iff.mp h x
 
-def dim (U : X.Sub) : G.R := U.zone.dim - X.den.dim
-
-@[legal] theorem legal_dim : Legal (@dim G kx C) := by unfold dim; legal
+@[legal_def 3] def dim (U : X.Sub) : G.R := U.zone.dim - X.den.dim
 
 @[simp] theorem dim_bot : (⊥ : X.Sub).dim = 0 := by simp [dim]
 
-def leak (U V : X.Sub) : G.R := U.dim - (U ⊓ V).dim
-
-@[legal] theorem legal_leak : Legal (@leak G kx C) := by unfold leak; legal
+@[legal_def 3] def leak (U V : X.Sub) : G.R := U.dim - (U ⊓ V).dim
 
 @[simp] theorem leak_zone (U V : X.Sub) : U.zone.leak V.zone = U.leak V := by
   simp [Zone.leak, leak, dim]
@@ -208,19 +204,16 @@ theorem leak_eq (U V : X.Sub) : U.leak V = (U ⊔ V).dim - V.dim := by
 end Sub
 
 /-- Length of an object. -/
-def dim (X : C.Obj) : G.R := (⊤ : X.Sub).dim
+@[legal_def 3] def dim (X : C.Obj) : G.R := (⊤ : X.Sub).dim
 
-@[legal] theorem legal_dim : Legal (@dim G kx C) := by unfold dim; legal
 @[simp] theorem Sub.dim_top : (⊤ : X.Sub).dim = X.dim := rfl
 
 theorem dim_nonneg (X : C.Obj) : 0 ≤ X.dim := Sub.dim_nonneg _
 theorem Sub.dim_le (U : X.Sub) : U.dim ≤ X.dim := Sub.dim_mono le_top
 
 /-- Intersect with the numerator and take the image. -/
-def hull (X : C.Obj) (U : C.Zone X.wire) : X.Sub :=
+@[legal_def 3] def hull (X : C.Obj) (U : C.Zone X.wire) : X.Sub :=
   ⟨U ⊓ X.num ⊔ X.den, le_sup_right, sup_le inf_le_right X.le⟩
-
-@[legal] theorem legal_hull : Legal (@hull G kx C) := by unfold hull; legal
 
 @[hx_mem] theorem mem_hull {U : C.Zone X.wire} {x : X.El s} :
     x ∈ₕ X.hull U ↔ ∃ p ∈ₕ U, ∃ h, X.view p h = x := by

@@ -55,18 +55,14 @@ theorem hom_injective : Function.Injective (@hom G kx C X Y) := by
 @[ext] theorem ext {u v : X ≃ₕ Y} (h : ∀ x : X.El ⊤, u x = v x) : u = v :=
   hom_injective (Hom.ext h)
 
-def refl (X : C.Obj) : X ≃ₕ X :=
+@[legal_def 3] def refl (X : C.Obj) : X ≃ₕ X :=
   ⟨Hom.id X, Hom.bijective_of_inverse (Hom.id X) (by simp) (by simp)⟩
 
-def symm (u : X ≃ₕ Y) : Y ≃ₕ X :=
+@[legal_def 3] def symm (u : X ≃ₕ Y) : Y ≃ₕ X :=
   ⟨u.hom.inv u.bijective, Hom.inv_bijective _⟩
 
-def trans (u : X ≃ₕ Y) (v : Y ≃ₕ Z) : X ≃ₕ Z :=
+@[legal_def 3] def trans (u : X ≃ₕ Y) (v : Y ≃ₕ Z) : X ≃ₕ Z :=
   ⟨v.hom.comp u, v.bijective.comp u.bijective⟩
-
-@[legal] theorem legal_refl : Legal (@refl G kx C) := by unfold refl; legal
-@[legal] theorem legal_symm : Legal (@symm G kx C) := by unfold symm; legal
-@[legal] theorem legal_trans : Legal (@trans G kx C) := by unfold trans; legal
 
 variable (u : X ≃ₕ Y)
 

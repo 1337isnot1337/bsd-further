@@ -49,10 +49,8 @@ theorem dial_int (d) :
 
 open Sampling
 
-def localHue (a : k.reg.panel.hue) (i : k.Rix) : k.node s i ⟶ₕ k.node s i :=
+@[legal_def 3] def localHue (a : k.reg.panel.hue) (i : k.Rix) : k.node s i ⟶ₕ k.node s i :=
   k.act s i (z.scalar (k.reg.lift a i))
-
-@[legal] theorem legal_localHue : Legal (localHue k s) := by unfold localHue; legal
 
 def hue (a : k.reg.panel.hue) : k.screen s ⟶ₕ k.screen s :=
   Hom.block (localHue k s a)

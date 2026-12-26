@@ -27,10 +27,8 @@ structure Walk (f : Fuel) (g : Gain) (v : Weights) (n : ℕˢ) (sd : ℝˢ) : Pr
   bound : accuracy.Mod sd
 
 /-- Heat sd for prefix j: remaining steps plus floor noise. -/
-def blur (f : Fuel) (g : Gain) (v : Weights) (j : ℕˢ) :=
+@[legal_def 1] def blur (f : Fuel) (g : Gain) (v : Weights) (j : ℕˢ) :=
   hsqrt (lineVar f.val g.val v j + (δ⁻¹)^2)
-
-@[legal] theorem legal_blur (f) : Legal (blur f) := by unfold blur; legal
 
 theorem blur_sq (f g v j) :
     δ⁻¹ ≤ blur f g v j ∧ blur f g v j ^2 =

@@ -31,13 +31,11 @@ instance [HFinite I] : HFinite (Token G I) := by
   unfold Token; infer_instance
 
 /-- Menu of candidate masks. -/
-def mask (A : I → V.Sub) (t : Token G I) : V.Sub :=
+@[legal_def 3] def mask (A : I → V.Sub) (t : Token G I) : V.Sub :=
   let rest := isnd (isnd t)
   if ifst t = std true then ⊤
   else if ifst (isnd t) = std true then ⊥
   else response A ⊤ (ifst rest) (ifst (isnd rest)) (isnd (isnd rest))
-
-@[legal] theorem legal_mask : Legal (@mask G _ C) := by unfold mask; legal
 
 theorem has_top [Nonempty I] (A : I → V.Sub) : ∃ t, mask A t = ⊤ := by
   exact ⟨ipair (std true) Classical.ofNonempty, by simp [mask]⟩

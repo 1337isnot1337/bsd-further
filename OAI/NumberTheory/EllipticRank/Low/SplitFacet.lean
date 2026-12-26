@@ -14,7 +14,7 @@ open Obj
 section
 variable {G : Scale} {K : Sig G} {C : HX G K} {X Y : C.Obj}
 
-def subIso (F : X ≃ₕ Y) (U : X.Sub) : U.obj ≃ₕ (F.image U).obj where
+@[legal_def 3] def subIso (F : X ≃ₕ Y) (U : X.Sub) : U.obj ≃ₕ (F.image U).obj where
   hom := F.hom.subMap _ _ le_rfl
   bijective := by
     constructor
@@ -27,9 +27,7 @@ def subIso (F : X ≃ₕ Y) (U : X.Sub) : U.obj ≃ₕ (F.image U).obj where
       obtain ⟨x,rfl⟩ := Sub.exists_inc hx
       exact ⟨x,(F.image U).inc_injective (by simpa)⟩
 
-@[legal] theorem legal_subIso : Legal (@subIso G K C) := by unfold subIso; legal
-
-def quotientIso (F : X ⟶ₕ Y) (k : F.Surjective) : F.ker.quo ≃ₕ Y where
+@[legal_def 3] def quotientIso (F : X ⟶ₕ Y) (k : F.Surjective) : F.ker.quo ≃ₕ Y where
   hom := F.desc _ le_rfl
   bijective := by
     constructor
@@ -41,8 +39,6 @@ def quotientIso (F : X ⟶ₕ Y) (k : F.Surjective) : F.ker.quo ≃ₕ Y where
     · intro s y
       obtain ⟨x,rfl⟩ := k y
       exact ⟨_,Hom.desc_proj ..⟩
-
-@[legal] theorem legal_quotientIso : Legal (@quotientIso G K C) := by unfold quotientIso; legal
 
 end
 

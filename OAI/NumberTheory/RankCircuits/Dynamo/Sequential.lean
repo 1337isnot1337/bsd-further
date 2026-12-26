@@ -48,13 +48,10 @@ variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (D : Instrumen
 variable (e : Template) (f : Fuel) (X : V.Pt)
 
 /-- Terminal output. -/
-def out := D.run e 0 f X e.terminal
+@[legal_def 4] def out := D.run e 0 f X e.terminal
 
 /-- Values on the root gate. -/
-def path (j : ℕˢ) := D.run e 0 f X (e.along j)
-
-@[legal] theorem legal_out : Legal (@out A _ E V) := by unfold out; legal
-@[legal] theorem legal_path : Legal (@path A _ E V) := by unfold path; legal
+@[legal_def 4] def path (j : ℕˢ) := D.run e 0 f X (e.along j)
 
 variable {e} {x : Template}
 

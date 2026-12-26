@@ -82,11 +82,8 @@ lemma pad_size (hy : 0 ≤ y) : z.logSize (pad z y) =ₐ[z.sharp.v] y := by
   exact z.step_sharp z.q_mem hy
 
 /-- A legally chosen complement (through the full bar). -/
-def tail (y : ℝˢ) : z.C.Zone z.w :=
+@[legal_def 1] def tail (y : ℝˢ) : z.C.Zone z.w :=
   (z.v (z.bar-y)).image (z.track (z.natMat (pad z y)))
-
-omit [Bound z] in
-@[legal] theorem legal_tail : Legal (tail z) := by unfold tail; legal
 
 /-- An internal envelope around Pass. -/
 @[internal] def Ready (x y : ℝˢ) (A : z.mat) :=

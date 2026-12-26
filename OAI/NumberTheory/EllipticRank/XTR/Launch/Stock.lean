@@ -81,8 +81,7 @@ namespace Stock
 variable {T : NSA.Obj.{0}} [HFinite T] [Testable T] [Nonempty T]
     {pos : 0 < V.dim} (z : Stock T pos)
 
-def X (r : Reads) := z.pool (ink r)
-@[legal] theorem legal_X : Legal z.X := by unfold X; legal
+@[legal_def 10] def X (r : Reads) := z.pool (ink r)
 @[simp] theorem empty : z.X ∅ = 0 := by rw [X,ink_empty,z.none]
 
 theorem thin {a b c d} (h : Rect a b c d) :

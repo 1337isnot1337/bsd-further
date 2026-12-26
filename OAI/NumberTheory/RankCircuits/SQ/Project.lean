@@ -19,14 +19,11 @@ open scoped Square.CastFees HX.Sizes
 variable {z : Station} (k : Setup z) {s : Slot}
 
 /-- Reading a global-length or other section. -/
-def lensEye (s : Slot) (x) : (k.port s).Sensor (z.Vy x) :=
+@[legal_def 2] def lensEye (s : Slot) (x) : (k.port s).Sensor (z.Vy x) :=
   fun i => (k.hi s i).comp (z.ey k.B (k.prime i) x)
 
-def project (s : Slot) (x) :=
+@[legal_def 2] def project (s : Slot) (x) :=
   (k.port s).read (z.sec x) (k.lensEye s x)
-
-@[legal] theorem legal_lensEye : Legal k.lensEye := by unfold lensEye; legal
-@[legal] theorem legal_project : Legal k.project := by unfold project; legal
 
 theorem carries_scope (s : Slot) {x} (hx : z.Width x) :
     Correction.Carries (z.sec x) (k.lensEye s x) k.sky (k.scope s)

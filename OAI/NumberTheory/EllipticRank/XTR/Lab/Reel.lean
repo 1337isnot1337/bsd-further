@@ -41,8 +41,7 @@ instance : G.Small R.Edge :=
 theorem short : G.res (hcard R.Edge) ≼ₐ[p] 1 := by
   rw [hcard_hFin]; xrtrop +cash only [R.count_val,R.tame]
 
-def mark (i : R.Edge) := -R.r + hval i + 1
-@[legal] theorem legal_mark : Legal R.mark := by unfold mark; legal
+@[legal_def 3] def mark (i : R.Edge) := -R.r + hval i + 1
 
 theorem bounds (i : R.Edge) : -R.r < R.mark i ∧ R.mark i ≤ R.r := by
   have c := R.count_val
@@ -58,17 +57,15 @@ theorem telescope (f : ℤˢ → G.R) (l : Legal f) :
   simp only [← add_assoc] at h
   exact h.symm
 
-def clip (i : ℤˢ) : ℝˢ := min R.r (max (-R.r : ℝˢ) i)
+@[legal_def 3] def clip (i : ℤˢ) : ℝˢ := min R.r (max (-R.r : ℝˢ) i)
 theorem clip_mod (i) : G.Mod (R.clip i) := by unfold clip; trop only [R.mod]
 
-def head (i : ℤˢ) : Curve G where
+@[legal_def 3] def head (i : ℤˢ) : Curve G where
   run x := min x (R.clip i)
   mono := fun _ _ h => min_le_min h le_rfl
   mod := fun _ m => m.min (R.clip_mod i)
   legal := by legal
 
-@[legal] theorem legal_clip : Legal R.clip := by unfold clip; legal
-@[legal] theorem legal_head : Legal R.head := by unfold head; legal
 
 theorem clip_eq {j : ℤˢ} (a : -R.r ≤ j) (b : j ≤ R.r) : R.clip j = j := by
   unfold clip; xrtrop +cash
@@ -79,12 +76,11 @@ theorem clip_step (i) :
   exact ⟨R.clip_eq h.1.le h.2, by
     rw [clip_eq] <;> xrtrop +cash⟩
 
-def track (j : ℤˢ) : Curve G where
+@[legal_def 3] def track (j : ℤˢ) : Curve G where
   run x := R.head j x + (R.r - R.clip j)/2
   mono := fun _ _ h => add_le_add ((R.head j).mono h) le_rfl
   mod := fun x m => by trop only [(R.head j).mod m,R.mod,R.clip_mod j]
   legal := by legal
-@[legal] theorem legal_track : Legal R.track := by unfold track; legal
 
 /-- Two-state spin ±1/2. -/
 def spin (G : Scale) (j : ℤˢ) : Curve G where

@@ -41,10 +41,8 @@ namespace Batch
 variable (x : Batch a) (f : z.sig.Arr a b)
 
 /-- Graph batch via padding then wiring isomorphism (reflection). -/
-@[internal] def chart : Batch (prod a b) :=
+@[legal_def 1, internal] def chart : Batch (prod a b) :=
   ★[y := x.pair (pad b)](y.turn (reflect f))
-
-@[legal] theorem legal_chart : Legal (@chart z) := by legal
 
 @[simp] theorem depth_chart : (x.chart f).depth = x.depth := by
   have e : (x.chart f).depth = (x.pair (pad b)).depth := by standardize; rfl
@@ -74,13 +72,10 @@ theorem sale_chart (h : x.Ready) :
   pane_chart ..
 
 /-- Split graph for kernel. -/
-@[internal] def sortK := (x.chart f).low
+@[legal_def 1, internal] def sortK := (x.chart f).low
 
 /-- Split graph for image. -/
-@[internal] def sortI := (x.chart f).high
-
-@[legal] theorem legal_sortK : Legal (@sortK z) := by legal
-@[legal] theorem legal_sortI : Legal (@sortI z) := by legal
+@[legal_def 1, internal] def sortI := (x.chart f).high
 
 @[simp] theorem depth_sortI : (x.sortI f).depth = x.depth + 1 := by simp [sortI]
 @[simp] theorem depth_sortK : (x.sortK f).depth = x.depth + 1 := by simp [sortK]

@@ -31,7 +31,7 @@ end Curve
 namespace Reel
 variable (R : Reel p) (f : Curve G) {X : E.Ray} (x : X.ZBox R.r)
 
-def rise (i : R.Edge) : ℝˢ :=
+@[legal_def 4] def rise (i : R.Edge) : ℝˢ :=
   f (R.mark i) - f (R.mark i - 1)
 
 theorem rise_nn (i) : 0 ≤ R.rise f i :=
@@ -42,8 +42,6 @@ theorem rise_tame (t : f.Tame p) (i) : R.rise f i ≼ₐ[p.val] 1 := by
   unfold rise; trop only [t m,t (x := R.mark i - 1) (by trop)]
 
 variable (t : f.Tame p)
-
-@[legal] theorem legal_rise : Legal (R.rise f) := by unfold rise; legal
 
 include t
 theorem rise_mod (i) : G.Mod (R.rise f i) := by rtrop only [R.rise_tame f t i]

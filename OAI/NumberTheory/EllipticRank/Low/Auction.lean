@@ -20,8 +20,7 @@ def τ := factor b.bar * b.L.res b.L.v
 theorem v_pos : 0 < b.L.res b.L.v := by rtrop
 theorem τ_nonneg : 0 ≤ b.τ := mul_nonneg (factor_nonneg _) b.v_pos.le
 
-def limit (a : b.W) := b.τ * (b.s.spool.roof b.t a).dim + 1
-@[legal] theorem legal_limit : Legal b.limit := by unfold limit; legal
+@[legal_def 1] def limit (a : b.W) := b.τ * (b.s.spool.roof b.t a).dim + 1
 
 def cost (V : Film b.cold a) := b.t.clip (b.limit a) (b.total V)
 

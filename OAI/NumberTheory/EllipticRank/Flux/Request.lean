@@ -75,14 +75,12 @@ section
 variable {V Z : m.C.Obj} {K I : NSA.Obj.{0}} [z.G.Small K] [z.G.Small I]
 
 /-- Tube powered (switching indices). -/
-def tubePow (t : Z ⟶ₕ V.pow K) : Z.pow I ⟶ₕ (V.pow I).pow K :=
+@[legal_def 2] def tubePow (t : Z ⟶ₕ V.pow K) : Z.pow I ⟶ₕ (V.pow I).pow K :=
   (V.powSwap K I).hom.comp (t.pow I)
 
 /-- Pull back through a tube after duplication. -/
 def probe (t : Z ⟶ₕ V.pow K) (Y : (V.pow I).Sub) : (Z.pow I).Sub :=
   (tubePow t).preimage (Y.pow K)
-
-@[legal] theorem legal_tubePow : Legal (@tubePow z m) := by unfold tubePow; legal
 
 /-- Fee paid on a cut.
 Sign convention: larger is worse; we seek an interval with small fee *gain*.
@@ -108,9 +106,7 @@ structure Request (m : Mill z) where
 attribute [instance] Request.small
 
 /-- Defect of stability: leak of image relative to original. -/
-def spill {V : m.C.Obj} (f : V ⟶ₕ V) (Y : V.Sub) : z.G.R := (f.image Y).leak Y
-
-@[legal] theorem legal_spill : Legal (@spill z m) := by unfold spill; legal
+@[legal_def 2] def spill {V : m.C.Obj} (f : V ⟶ₕ V) (Y : V.Sub) : z.G.R := (f.image Y).leak Y
 
 namespace Request
 

@@ -15,9 +15,7 @@ variable (z : Archive)
 
 /-- Here the arenas at Sharp and High simply differ in observation scale;
 after adjusting that scale, the identification is definitional. -/
-def into : z.Zg.Pt → z.High.Pt := fun x => x
-
-@[legal] theorem legal_into : Legal z.into := by unfold into; legal
+@[legal_def 1] def into : z.Zg.Pt → z.High.Pt := fun x => x
 
 theorem embeds_into : Arena.Embeds z.into :=
   ⟨fun _ _ => rfl, fun _ _ h => h, fun _ => rfl⟩

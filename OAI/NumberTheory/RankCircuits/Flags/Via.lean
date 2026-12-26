@@ -24,11 +24,9 @@ def Via (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) : Prop :=
   ∀ t, f.image (X.cut t) ≤ Y.cut t
 
 /-- Connect X → Y by growing Y. -/
-def feed (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) :=
+@[legal_def 3] def feed (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) :=
   X.zip Y (fun a b => f.image a ⊔ b)
     ⟨fun l r => sup_le_sup (f.image_mono l) r,by simp,by simp⟩
-
-@[legal] theorem legal_feed : Legal (@feed G κ C) := by unfold feed; legal
 
 variable {X Z : V.Flag} {f : V ⟶ₕ W} {Y T : W.Flag}
 

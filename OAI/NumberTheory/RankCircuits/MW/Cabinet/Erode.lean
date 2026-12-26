@@ -18,10 +18,8 @@ open HX HX.Obj Tariff Stencil Tally
 
 
 /-- Normalized self leakage. -/
-def fee (s : Slot) (X : (C.z.X s).Flag) (x : C.Line) : C.G.R :=
+@[legal_def 2] def fee (s : Slot) (X : (C.z.X s).Flag) (x : C.Line) : C.G.R :=
   X.leak (C.listen s x) X / (C.z.X s).dim
-
-@[legal] theorem legal_fee (s) : Legal (C.fee s) := by unfold fee; legal
 
 theorem nn (s X x) : 0 ≤ C.fee s X x := div_nonneg (Flag.leak_nonneg ..) (dim_nonneg _)
 

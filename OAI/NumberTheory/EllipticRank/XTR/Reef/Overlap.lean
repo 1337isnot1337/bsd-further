@@ -11,16 +11,13 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
 
 /-- Overlap length: X upper or lower, Y upper (threshold `strip`). -/
-def topHit (X Y : V.Flag) :=
+@[legal_def 3] def topHit (X Y : V.Flag) :=
   (X.cut strip ⊓ Y.cut strip).leak ⊥ + (Y.cut strip).leak (X.cut (-strip))
 
 /-- Overlap length: X upper or lower, Y lower. -/
-def bottomHit (X Y : V.Flag) :=
+@[legal_def 3] def bottomHit (X Y : V.Flag) :=
   (X.cut strip).leak (Y.cut (-strip)) +
   (⊤ : V.Sub).leak (X.cut (-strip) ⊔ Y.cut (-strip))
-
-@[legal] theorem legal_topHit : Legal (@topHit G κ C) := by unfold topHit; legal
-@[legal] theorem legal_bottomHit : Legal (@bottomHit G κ C) := by unfold bottomHit; legal
 
 theorem topHit_nn (X Y : V.Flag) : 0 ≤ topHit X Y := add_nonneg (Sub.leak_nonneg ..) (Sub.leak_nonneg ..)
 theorem bottomHit_nn (X Y : V.Flag) : 0 ≤ bottomHit X Y := add_nonneg (Sub.leak_nonneg ..) (Sub.leak_nonneg ..)

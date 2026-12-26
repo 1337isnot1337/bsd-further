@@ -19,12 +19,10 @@ namespace Scroll
 variable {p : HPrime} {w : ℝˢ} (u : Scroll k p w)
 
 /-- Optical score along suffix chain. -/
-def score (c : z.G.R) (X Z : k.space.Flag) (i : ℕˢ) : z.G.R :=
+@[legal_def 5] def score (c : z.G.R) (X Z : k.space.Flag) (i : ℕˢ) : z.G.R :=
   let Q := (u.draw i).map X
   let F := (u.draw i).map Z;
   - (z.sec (u.v i)).dg F + c * F.d Q ^ 2 - F.tr
-
-@[legal] theorem legal_score : Legal u.score := by unfold score; legal
 
 theorem score_zero (c X Z) : u.score c X Z 0 = 0 := by
   have e := z.dim_V (u.filament 0).width

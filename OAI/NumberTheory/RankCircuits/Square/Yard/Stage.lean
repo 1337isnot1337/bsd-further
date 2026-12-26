@@ -63,18 +63,13 @@ instance : AllLegal (Stage A X) :=
   legal_intro I A hA X hX t ht
   exact ht.2
 
-abbrev src : C.Obj := s.gate.obj
+@[legal_def 3] abbrev src : C.Obj := s.gate.obj
 abbrev Good : Prop := s.proj.Surjective
-abbrev ofProj (X : C.Obj) {Y : C.Obj} (f : X ⟶ₕ Y) : Stage X.wire Y :=
+@[legal_def 3] abbrev ofProj (X : C.Obj) {Y : C.Obj} (f : X ⟶ₕ Y) : Stage X.wire Y :=
   ⟨.ofObj X,f⟩
 
-def pull (U : X.Sub) : C.Zone A := (s.proj.preimage U).zone
-def send (R : C.Zone A) : X.Sub := s.proj.image (s.src.hull R)
-
-@[legal] theorem legal_src : Legal (@src G _ C) := by unfold src; legal
-@[legal] theorem legal_ofProj : Legal (@ofProj G _ C) := by unfold ofProj; legal
-@[legal] theorem legal_pull : Legal (@pull G _ C) := by unfold pull; legal
-@[legal] theorem legal_send : Legal (@send G _ C) := by unfold send; legal
+@[legal_def 3] def pull (U : X.Sub) : C.Zone A := (s.proj.preimage U).zone
+@[legal_def 3] def send (R : C.Zone A) : X.Sub := s.proj.image (s.src.hull R)
 
 theorem pull_top : s.pull ⊤ = s.src.num := by simp [pull]
 theorem pull_bot : s.pull ⊥ = s.proj.ker.zone := rfl

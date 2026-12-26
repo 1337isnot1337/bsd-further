@@ -63,10 +63,8 @@ namespace Plates
 variable {plain : Bool} (z : Plates plain)
 
 /-- Arc-measured image dimension. -/
-def heat (p : HPrime) (x : ℝˢ) (U : (z.Vy x p).Sub) (a b : ℝˢ) :=
+@[legal_def 2] def heat (p : HPrime) (x : ℝˢ) (U : (z.Vy x p).Sub) (a b : ℝˢ) :=
   ((z.arc p x a b).image U).dim
-
-@[legal] theorem legal_heat : Legal z.heat := by unfold heat; legal
 
 variable [DigitPage z] {p : HPrime} (hp : z.Has p)
 include hp

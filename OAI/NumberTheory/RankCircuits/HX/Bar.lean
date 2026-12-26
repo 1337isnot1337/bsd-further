@@ -16,9 +16,7 @@ variable {X Y : C.Obj} {U V : X.Sub} {B m n k : G.R}
 namespace Obj
 
 /-- Self-depth through time t: colength of roll. -/
-def Sub.depth (U : X.Sub) (t : G.R) := U.dim - (U.roll t).dim
-
-@[legal] theorem Sub.legal_depth : Legal (@Sub.depth G kx C _) := by unfold Sub.depth; legal
+@[legal_def 4] def Sub.depth (U : X.Sub) (t : G.R) := U.dim - (U.roll t).dim
 
 /-- Self-depth: colength of roll. -/
 def depth (X : C.Obj) (t : G.R) := X.dim - (X.rollIm t).dim

@@ -56,19 +56,16 @@ lemma poolOp_fixed (A) : z.poolOp s (fixedCar A) = z.poolAct s A :=
   congrArg (z.poolDrive s) <| Cab.ext fun _ _ => by rw [mobile_apply,fixedCar_apply,Cab.vert_apply]
 
 /-- Action of a place-adaptive actor permutation. -/
-abbrev rally (s : Slot) (f : Rally z.E) : (z.Pool s).Aut :=
+@[legal_def 1] abbrev rally (s : Slot) (f : Rally z.E) : (z.Pool s).Aut :=
   z.poolOp s (patrol f)
 
 /-- Action of a vertical actor permutation. -/
-abbrev poolPerm (s : Slot) (σ : HPerm (Actor z.E)) : (z.Pool s).Aut :=
+@[legal_def 1] abbrev poolPerm (s : Slot) (σ : HPerm (Actor z.E)) : (z.Pool s).Aut :=
   z.poolAct s (z.k.pm σ)
 
 /-- Marker action on pool. -/
 abbrev poolMotion (s : Slot) (m : Move) : (z.Pool s).Aut :=
   z.poolPerm s (moveActor z.E m)
-
-@[legal] theorem legal_rally : Legal z.rally := by unfold rally; legal
-@[legal] theorem legal_poolPerm : Legal z.poolPerm := by unfold poolPerm; legal
 
 /-- Certificate for placewise calculations. -/
 def Badge {s : Slot} (a : (z.Pool s).Aut) (f : z.k.Iris → ActorMat z.E) :=

@@ -35,9 +35,7 @@ structure Envelope (B : ℝˢ → 𝕜) : Prop where
   deep {t : _} : Here t → B t ≤ ρ (W^8) → Deep t
 
 /-- Boundary cushion. -/
-def snow (t : ℝˢ) := readout ((1+ |t|/W^3)^128 / W^64)
-
-@[legal] theorem legal_snow : Legal snow := by unfold snow; legal
+@[legal_def 0] def snow (t : ℝˢ) := readout ((1+ |t|/W^3)^128 / W^64)
 
 private theorem snow_ratio (n : |s - t| ≤ 8*T) :
     (1 + |s|/W^3)^128 ≤ (1 + damp^2)*(1 + |t|/W^3)^128 := by

@@ -25,14 +25,12 @@ variable {X₀ Y₀ : HPrime → H.Obj}
   {s : Scale}
 
 /-- Wear through a smaller hot lattice. -/
+@[legal_def 7]
 def wear (a : W.Bundle X X') (i : ∀ p, X₀ p ⟶ₕ X' p) (U : X.Sub) (p : HPrime) : G.R :=
   (a.red p U).leak (i p).range
 
-def fee (a : W.Bundle X X') (i : ∀ p, X₀ p ⟶ₕ X' p) (U : X.Sub) : G.R :=
+@[legal_def 7] def fee (a : W.Bundle X X') (i : ∀ p, X₀ p ⟶ₕ X' p) (U : X.Sub) : G.R :=
   Scale.sumOn t.pays (a.wear i U)
-
-@[legal] theorem legal_wear : Legal (@wear G _ C _ H t W) := by unfold wear; legal
-@[legal] theorem legal_fee : Legal (@fee G _ C _ H t W) := by unfold fee; legal
 
 /-- A smaller-lattice label on the same cold object, specialising via
 `i`, with sharp volume change. Asymptotics through `s` (default `r`). -/

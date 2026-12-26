@@ -60,10 +60,8 @@ end ArcLaw
 
 /-- Execution evaluating all knots of an arc stretching from hot clock t,
 with the i-position as designated output (clamped when endpoint). -/
-def segment (e : Template) (K : ℕˢ) (t : ℝˢ) (i : ℕˢ) :=
+@[legal_def 5] def segment (e : Template) (K : ℕˢ) (t : ℝˢ) (i : ℕˢ) :=
   v.D.path (arc K i e) (.one v.row (t-i*tick)) v.X
-
-@[legal] theorem legal_segment : Legal v.segment := by unfold segment; legal
 
 variable {e : Template} {K : ℕˢ} (h : Short e) (s : Size K) (t : ℝˢ) {i : ℕˢ}
 include h s

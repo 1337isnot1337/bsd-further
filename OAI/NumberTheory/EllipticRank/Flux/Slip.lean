@@ -28,27 +28,17 @@ theorem browsable : Browsable (p.Slip t I) :=
     (fun a => ⟨a.1,fun i => a.1.down (a.2 i)⟩)
     (fun x l => ⟨⟨x.1,fun i => x.1.up (x.2 i)⟩,by legal,by simp⟩)
 
-def width := x.1.obj.dim
+@[legal_def 7] def width := x.1.obj.dim
 /-- Price gain excess over `6*target` times width. -/
-def pay (j : p.tests) :=
+@[legal_def 7] def pay (j : p.tests) :=
   (p.deck I).price j x.1.hi - (p.deck I).price j x.1.lo - 6 * p.target j * x.width
 /-- Lifted signal. -/
-def signal (i) := x.1.up (t.emit x.2 i)
+@[legal_def 7] def signal (i) := x.1.up (t.emit x.2 i)
 /-- Maximum security cost of ends and signals (legal slip). -/
-def warn :=
+@[legal_def 7] def warn :=
   alarm (max ((p.deck I).security x.1.lo) ((p.deck I).security x.1.hi))
     (fun i => (p.deck I).security (x.signal i))
-def pen := t.penalty x.2
-
-@[legal] theorem legal_width : Legal (width (p:=p) (t:=t) (I:=I)) := by unfold width; legal
-
-@[legal] theorem legal_pay : Legal (pay (p:=p) (t:=t) (I:=I)) := by unfold pay; legal
-
-@[legal] theorem legal_signal : Legal (signal (p:=p) (t:=t) (I:=I)) := by unfold signal; legal
-
-@[legal] theorem legal_warn : Legal (warn (p:=p) (t:=t) (I:=I)) := by unfold warn; legal
-
-@[legal] theorem legal_pen : Legal (pen (p:=p) (t:=t) (I:=I)) := by unfold pen; legal
+@[legal_def 7] def pen := t.penalty x.2
 
 theorem warn_le (l : Legal x) {e} :
     x.warn ≤ e ↔ ((p.deck I).security x.1.lo ≤ e ∧ (p.deck I).security x.1.hi ≤ e) ∧

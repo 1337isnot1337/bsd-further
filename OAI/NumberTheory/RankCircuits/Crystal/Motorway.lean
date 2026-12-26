@@ -53,10 +53,8 @@ lemma counter' (h : z.Street s u) : z.Street s (counter u) := fun _ hp => (h _ h
 end Street
 
 /-- Pool action from a cab in low coordinates. -/
-abbrev poolDrive (s : Slot) (w : z.main.Cabs) : (z.Pool s).Aut :=
+@[legal_def 1] abbrev poolDrive (s : Slot) (w : z.main.Cabs) : (z.Pool s).Aut :=
   (z.Pool s).act (z.main.convoy s hiSlot w)
-
-@[legal] theorem legal_poolDrive : Legal z.poolDrive := by unfold poolDrive; legal
 
 variable {w w' : z.main.Cabs}
 include l
@@ -76,14 +74,11 @@ lemma poolDrive_congr (h : z.Fueled s w) (g : z.Fueled s w')
   congrArg (z.Pool s).act (z.main.convoy_congr (z.stop_unram l) h g e)
 
 omit l
-abbrev poolOp (s : Slot) (u : Roving z.E) : (z.Pool s).Aut :=
+@[legal_def 1] abbrev poolOp (s : Slot) (u : Roving z.E) : (z.Pool s).Aut :=
   z.poolDrive s (z.mobile u)
 
-abbrev poolAct (s : Slot) (A : ActorMat z.E) : (z.Pool s).Aut :=
+@[legal_def 1] abbrev poolAct (s : Slot) (A : ActorMat z.E) : (z.Pool s).Aut :=
   z.poolDrive s (Cab.vert (z.mainActor A))
-
-@[legal] theorem legal_poolOp : Legal z.poolOp := by unfold poolOp; legal
-@[legal] theorem legal_poolAct : Legal z.poolAct := by unfold poolAct; legal
 
 variable {u v : Roving z.E}
 include l

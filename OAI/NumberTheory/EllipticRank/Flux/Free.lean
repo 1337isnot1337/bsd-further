@@ -23,10 +23,8 @@ variable (d : Menu p) (t : z.G.R) (a : p.Seat)
 def free (U V : a.X.Sub) :=
   d.B a U + d.B a V + d.D a V - U.delta V - t * (U.dim + V.dim)
 
-def sorted (U V : a.X.Sub) : a.X.Sector :=
+@[legal_def 4] def sorted (U V : a.X.Sub) : a.X.Sector :=
   ⟨U ⊓ V,U ⊔ V,inf_le_left.trans le_sup_left⟩
-
-@[legal] theorem legal_sorted : Legal (@sorted z _ m p) := by unfold sorted; legal
 
 theorem free_pot (x : a.X.Sector) :
     d.free t a x.lo x.hi = d.pot t a x := by

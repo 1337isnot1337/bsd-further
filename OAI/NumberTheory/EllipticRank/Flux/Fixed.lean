@@ -102,12 +102,8 @@ theorem stays_mask (h : OddStock V) {a} (p : Stays W (w.row V b a))
 @[internal] def keepsPred (i : I) : IPred Ω ⟶ᵢ IPred I :=
   ★(fun p j => ∀ a, p a → (∀ k, w.src a k = k) → w.mute b a i → w.mute b a j)
 
-@[internal] def keeps (i : I) (p : IPred Ω) (j : I) : Prop :=
+@[legal_def 6, internal] def keeps (i : I) (p : IPred Ω) (j : I) : Prop :=
   j ∈ w.keepsPred b i p
-
-@[legal] theorem legal_keeps (i : I) : Legal (w.keeps b i) := by
-  unfold keeps
-  legal
 
 theorem full_keeps (i j) : w.keeps b i IPred.fullP j ↔ j = i := by
   standardize

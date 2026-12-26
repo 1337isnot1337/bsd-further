@@ -21,11 +21,8 @@ variable {I : NSA.Obj.{0}}
 open Classical in
 /-- Temperature flag family (ray per temperature): run quantized
 program; literal zero at zero. -/
-def field (d : Deck E) (e : Seats I) (f : Fuel) (v : Temp I) : E.Ray :=
+@[legal_def 9] def field (d : Deck E) (e : Seats I) (f : Fuel) (v : Temp I) : E.Ray :=
   if v = tempZero I then 0 else d.line (jump f) (stamp e (quant v)) plus N
-
-@[legal] theorem legal_field (d : Deck E) (e : Seats I) (f) :
-    Legal (d.field e f) := by unfold field; legal
 
 variable {d : Deck E}
 

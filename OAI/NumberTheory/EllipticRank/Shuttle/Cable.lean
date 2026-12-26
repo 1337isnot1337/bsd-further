@@ -28,9 +28,7 @@ variable {A B : r.high.sig.Wire} {a b : z.sig.Wire} (p : Cable c A a) (q : Cable
 
 /-- Transfer upstairs zones by sending into a common wire then dropping. Preserves meets and
 joins; lengths and heights compare. -/
-def zip (U : M.C.Zone A) := c.drop (U.image p.out)
-
-@[legal] theorem legal_zip : Legal p.zip := by unfold zip; legal
+@[legal_def 8] def zip (U : M.C.Zone A) := c.drop (U.image p.out)
 
 @[simp] theorem zip_bot : p.zip ⊥ = ⊥ := by simp [zip,c.drop_bot]
 

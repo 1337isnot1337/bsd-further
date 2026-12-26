@@ -61,22 +61,18 @@ end LensOnAir
 variable (z)
 
 /-- Projection from low slot via CRT selector. -/
-def sightLo (s t : Slot) (p : HPrime) :
+@[legal_def 3] def sightLo (s t : Slot) (p : HPrime) :
     (z.hull s p .canon).obj ⟶ₕ (z.glass s t p).obj :=
   render (z.LensOnAir s t p) _ _ _ _ _ _ (z.polaris s t)
     (fun h _ => ⟨h.portSide.fits,h.glass⟩)
 
-def sightAux (s t : Slot) (p : HPrime) :
+@[legal_def 3] def sightAux (s t : Slot) (p : HPrime) :
     (z.hull t p .canon).obj ⟶ₕ (z.glass s t p).obj :=
   render (z.LensOnAir s t p) _ _ _ _ _ _ (z.polaris t s)
     (fun h _ => ⟨h.starSide.fits,h.glass'⟩)
 
 /-- The high branch uses the opposite sign. -/
-def sightHi (s t p) := -(z.sightAux s t p)
-
-@[legal] theorem legal_sightLo : Legal z.sightLo := by unfold sightLo; legal
-@[legal] theorem legal_sightAux : Legal z.sightAux := by unfold sightAux; legal
-@[legal] theorem legal_sightHi : Legal z.sightHi := by unfold sightHi; legal
+@[legal_def 3] def sightHi (s t p) := -(z.sightAux s t p)
 
 namespace Hinge
 variable {z} (h : z.Hinge s t p k)

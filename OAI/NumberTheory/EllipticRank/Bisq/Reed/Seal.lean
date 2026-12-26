@@ -36,9 +36,7 @@ private theorem paired {G : Scale} {a b : Pipe → G.R}
 variable (c : Coat z.E) (f : z.rawDeck.End)
 
 /-- Average self-leakage against the map f, at one stage of the ensemble. -/
-def flux (r) := ravg fun j => (p.blob c r j).selfLeak f
-
-@[legal] theorem legal_flux : Legal (p.flux c f) := by unfold flux; legal
+@[legal_def 8] def flux (r) := ravg fun j => (p.blob c r j).selfLeak f
 
 theorem fee (u : Chip z.E) (s : z.pins f) (X : z.rawDeck.Flag) :
     (X + (n.dot u).val.val).selfLeak f ≤ X.selfLeak f := by
@@ -94,19 +92,15 @@ theorem clean_pipe (s : z.pins f) (r j) :
   have := Bench.pipe_small z
   exact ravg_lt (by legal) (by legal) (fun _ => Flag.leak_nonneg ..) ⟨j,h⟩
 
-def bud (r : StageRow) (j : Pipe) : Pebble z :=
+@[legal_def 6] def bud (r : StageRow) (j : Pipe) : Pebble z :=
   ⟨(p.band c r j).dust, fun t f s =>
     ((p.band c r j).low.integral.free f).mp (p.clean_pipe c f s r j) t⟩
-
-@[legal] theorem legal_bud : Legal p.bud := by unfold bud; legal
 
 @[internal] def last := row breaths 0
 @[internal] def lip := socket 0
 
-def lump (v : Ink z.E) :=
+@[legal_def 6] def lump (v : Ink z.E) :=
   p.blob (ifst v) last lip + (n.dot (isnd v)).val.val
-
-@[legal] theorem legal_lump : Legal p.lump := by unfold lump; legal
 
 theorem lump_band (v) : Banded (count last + 1) (p.lump v) :=
   (p.band _ last lip).add (count_le _) (n.box_dot _)
@@ -116,8 +110,6 @@ theorem lump_clean (v) (s : z.pins f) : (p.lump v).selfLeak f = 0 :=
 
 /-- The local performance of a single ink letter. Add a chip to a coat
 played at the distinguished output. -/
-def fleck (v : Ink z.E) : Pebble z :=
+@[legal_def 6] def fleck (v : Ink z.E) : Pebble z :=
   ⟨(p.lump_band v).dust, fun t f s =>
     ((p.lump_band v).low.integral.free f).mp (p.lump_clean f v s) t⟩
-
-@[legal] theorem legal_fleck : Legal p.fleck := by unfold fleck; legal

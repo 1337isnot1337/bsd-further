@@ -15,10 +15,8 @@ variable {A : Arena topS} {E : EC.Env} {V : A.Obj} [A.BoxCompact]
 
 variable (D : Instrument E V)
 
-def spark (f : Fuel) (X : V.Pt) :=
+@[legal_def 4] def spark (f : Fuel) (X : V.Pt) :=
   (D.fire f).prox Weights.unary (fun _ => X)
-
-@[legal] theorem legal_spark : Legal (@spark A E V _) := by unfold spark; legal
 
 theorem spark_gap (f) (X Y) :
     D.fire f (D.spark f X) + (D.spark f X).d X ^ 2/2 +

@@ -81,13 +81,11 @@ instance : AddCommGroup (G.MatZ I J) where
 @[simp] theorem sub_entry (A B : G.MatZ I J) (i j) : (A-B) i j = A i j - B i j := by
   rw [sub_eq_add_neg,sub_eq_add_neg]; rfl
 
-def comp (A : G.MatZ I J) (B : G.MatZ J K) : G.MatZ I K :=
+@[legal_def 1] def comp (A : G.MatZ I J) (B : G.MatZ J K) : G.MatZ I K :=
   ⟨fun i k => Integer.sum (fun j => A i j * B j k), by legal⟩
 
 theorem comp_entry (A : G.MatZ I J) (B : G.MatZ J K) (i k) :
     A.comp B i k = Integer.sum (fun j => A i j * B j k) := rfl
-
-@[legal] theorem legal_comp : Legal (@comp G) := by unfold comp; legal
 
 open Classical in
 /-- Matrix selecting entries of the input according to a legal function. -/
@@ -108,10 +106,9 @@ open Classical in
   · intro j h; rw [pick_entry,ite_eq_right (Ne.symm h),zero_mul]
   · legal
 
-def transpose (A : G.MatZ I J) : G.MatZ J I :=
+@[legal_def 1] def transpose (A : G.MatZ I J) : G.MatZ J I :=
   ⟨fun j i => A i j, by legal⟩
 
-@[legal] theorem legal_transpose : Legal (@transpose G) := by unfold transpose; legal
 @[simp] theorem transpose_entry (A : G.MatZ I J) (j i) : A.transpose j i = A i j := rfl
 
 @[simp] theorem comp_pick_transpose_entry (A : G.MatZ I J) (p : K → J) (hp : Legal p) (i k) :

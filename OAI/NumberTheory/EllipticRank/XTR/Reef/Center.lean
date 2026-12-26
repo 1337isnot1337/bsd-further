@@ -36,19 +36,16 @@ theorem excess_shift (X Y : V.Flag) (a ma r) :
 variable (g : Bins G) (p : V.Flag)
 
 abbrev Box := g.Shift ×ᵢ g.Row
-def bankPart (i : Box g) := g.part (ifst i) p (isnd i)
-@[legal] theorem legal_bankPart : Legal (bankPart g p) := by unfold bankPart; legal
+@[legal_def 6] def bankPart (i : Box g) := g.part (ifst i) p (isnd i)
 
 abbrev Nest := Πₕ i, (bankPart g p i).obj
 
 /-- Graded flag on all layers and shifts at once, recentering in each bin. -/
-def sewBox (X : V.Flag) : (Nest g p).Flag := Flag.pi fun i =>
+@[legal_def 6] def sewBox (X : V.Flag) : (Nest g p).Flag := Flag.pi fun i =>
   ((bankPart g p i).see X).shift _ ((g.center_mod (hval (isnd i))).neg)
 
 def prints := G.res (hcard g.Shift)
 
-
-@[legal] theorem legal_sewBox : Legal (sewBox g p) := by unfold sewBox; legal
 
 theorem part_eq (j i) : bankPart g p (ipair j i) = g.part j p i := by simp [bankPart]
 

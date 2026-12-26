@@ -86,11 +86,9 @@ instance : Nonempty s.index := (exists_weight_eq s.lo_mem).nonempty
 
 instance : HasSubset (Grain G) := ⟨fun s t => ∀ ⦃x⦄, x ∈ s → x ∈ t⟩
 
-def single (x : ℝˢ) (m : G.Mod x) : Grain G :=
+@[legal_def 1] def single (x : ℝˢ) (m : G.Mod x) : Grain G :=
   ⟨{x}, inferInstance, ⟨x, HFinset.mem_singleton.mpr rfl⟩,
     fun h => (HFinset.mem_singleton.mp h).symm ▸ m⟩
-
-@[legal] theorem legal_single : Legal (@single G) := by unfold single; legal
 
 @[simp] theorem mem_single (m : G.Mod x) : y ∈ single x m ↔ y = x :=
   HFinset.mem_singleton
@@ -128,14 +126,12 @@ theorem card_imagePoints [HFinite I] (f : I → ℝˢ) :
 
 variable [G.Small I] [Nonempty I]
 
-def image (f : I → ℝˢ) (m : ∀ i, G.Mod (f i)) (l : Legal f := by legal) : Grain G :=
+@[legal_def 1] def image (f : I → ℝˢ) (m : ∀ i, G.Mod (f i)) (l : Legal f := by legal) : Grain G :=
   have := G.small_hFinite I
   ⟨imagePoints f,
     ⟨by trop [card_imagePoints f, G.small_mod I]⟩,
     ⟨_,(mem_imagePoints l).mpr ⟨Classical.ofNonempty,rfl⟩⟩,
     fun h => let ⟨i,e⟩ := (mem_imagePoints l).mp h; e ▸ m i⟩
-
-@[legal] theorem legal_image : Legal (@image G) := by unfold image; legal
 
 @[simp] theorem mem_image {f : I → ℝˢ} {m l} :
     x ∈ image (G := G) f m l ↔ ∃ i, f i = x :=
@@ -144,11 +140,9 @@ def image (f : I → ℝˢ) (m : ∀ i, G.Mod (f i)) (l : Legal f := by legal) :
 
 end
 
-def map (s : Grain G) (f : ℝˢ → ℝˢ) (m : ∀ x ∈ s, G.Mod (f x))
+@[legal_def 1] def map (s : Grain G) (f : ℝˢ → ℝˢ) (m : ∀ x ∈ s, G.Mod (f x))
     (l : Legal f := by legal) : Grain G :=
   image (fun i => f (s.weight i)) (fun i => m _ (weight_mem i))
-
-@[legal] theorem legal_map : Legal (@map G) := by unfold map; legal
 
 @[simp] theorem mem_map {f : ℝˢ → ℝˢ} {m l} :
     y ∈ s.map f m l ↔ ∃ x ∈ s, f x = y := by

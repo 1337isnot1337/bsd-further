@@ -17,9 +17,7 @@ open HX.Obj
 variable (z : Station)
 variable {g : Scale} {s : Slot}
 
-abbrev weaveArc (s v : Slot) (X) := z.weave v (z.arcFlags s v X)
-
-@[legal] theorem legal_weaveArc : Legal z.weaveArc := by unfold weaveArc; legal
+@[legal_def 1] abbrev weaveArc (s v : Slot) (X) := z.weave v (z.arcFlags s v X)
 
 variable (hs : z.Live s) (w : s.Warm g z.G)
 variable {X Y : (z.X s).Flag}

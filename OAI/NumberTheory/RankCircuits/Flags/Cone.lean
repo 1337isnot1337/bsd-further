@@ -17,32 +17,28 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 instance : Add V.Flag := ⟨fun X Y =>
   X.combine Y (· + ·) ⟨fun h k => add_le_add h k, fun m n => m.add n, by legal⟩⟩
 
-def shift (X : V.Flag) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
+@[legal_def 3] def shift (X : V.Flag) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
   X.rescore (· + a) (fun _ _ h => add_le_add h le_rfl) (fun _ m => m.add ma)
 
 /-- Multiply scores by max a 0. -/
-def scale (X : V.Flag) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
+@[legal_def 3] def scale (X : V.Flag) (a : ℝˢ) (ma : G.Mod a := by score_mod) : V.Flag :=
   X.rescore (fun x => max a 0 * x)
     (fun _ _ h => mul_le_mul_of_nonneg_left h (le_max_right ..))
     (fun _ m => (ma.max G.mod_zero).mul m)
 
 /-- Segment X→Y at clamped parameter. -/
-def seg (X Y : V.Flag) (t : ℝˢ) :=
+@[legal_def 3] def seg (X Y : V.Flag) (t : ℝˢ) :=
   X.scale (1 - min (max t 0) 1) + Y.scale (min (max t 0) 1)
 
 /-- Clip to [a,b]; constant b when a > b. -/
-def clamp (X : V.Flag) (a b : ℝˢ)
+@[legal_def 3] def clamp (X : V.Flag) (a b : ℝˢ)
     (ma : G.Mod a := by score_mod) (mb : G.Mod b := by score_mod) :=
   (X ⊔ V.const a ma) ⊓ V.const b mb
 
+@[legal_def 3]
 def clip (X : V.Flag) (b : ℝˢ) (mb : G.Mod b := by score_mod) := X.clamp (-b) b mb.neg mb
 
 @[legal] theorem legal_add : Legal (fun (V : C.Obj) (X Y : V.Flag) => X + Y) := by legal
-@[legal] theorem legal_shift : Legal (@shift G κ C) := by unfold shift; legal
-@[legal] theorem legal_scale : Legal (@scale G κ C) := by unfold scale; legal
-@[legal] theorem legal_seg : Legal (@seg G κ C) := by unfold seg; legal
-@[legal] theorem legal_clamp : Legal (@clamp G κ C) := by unfold clamp; legal
-@[legal] theorem legal_clip : Legal (@clip G κ C) := by unfold clip; legal
 
 variable {X Y X' Y' : V.Flag} {s r : Grain G} {u : V.Sub}
 variable {a b c d t : ℝˢ} {ma : G.Mod a} {mb : G.Mod b}

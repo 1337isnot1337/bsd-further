@@ -64,7 +64,7 @@ theorem On.after (hx : X.On s) (t) : X.after t = X.cut (above s t) :=
 namespace Rect
 open IPred
 
-def high (X Y : V.Flag) (p : grid s r) := X.after (x p) ⊔ Y.after (y p)
+@[legal_def 3] def high (X Y : V.Flag) (p : grid s r) := X.after (x p) ⊔ Y.after (y p)
 
 @[internal] def total (p : grid s r) := x p + y p
 
@@ -81,16 +81,11 @@ theorem ext (a : x p = x q) (b : y p = y q) : p = q := by
   standardize with a b; exact Prod.ext (Subtype.ext a) (Subtype.ext b)
 
 open Classical in
-def span (X Y : V.Flag) (u : IPred (grid s r)) :=
+@[legal_def 3] def span (X Y : V.Flag) (u : IPred (grid s r)) :=
   ⋁ₕ i, if i ∈ u then lo X Y i else ⊥
 
-def pre (X Y : V.Flag) (p : grid s r) := span X Y (before p)
-def post (X Y : V.Flag) (p : grid s r) := span X Y (plus p (before p))
-
-@[legal] theorem legal_high : Legal (@high G κ C) := by unfold high; legal
-@[legal] theorem legal_span : Legal (@span G κ C) := by unfold span; legal
-@[legal] theorem legal_pre : Legal (@pre G κ C) := by unfold pre; legal
-@[legal] theorem legal_post : Legal (@post G κ C) := by unfold post; legal
+@[legal_def 3] def pre (X Y : V.Flag) (p : grid s r) := span X Y (before p)
+@[legal_def 3] def post (X Y : V.Flag) (p : grid s r) := span X Y (plus p (before p))
 
 theorem span_le {u : IPred (grid s r)} {a} :
     span X Y u ≤ a ↔ ∀ i, i ∈ u → lo X Y i ≤ a := by

@@ -36,9 +36,7 @@ structure Walks (a : ℕˢ → Row) : Prop where
   nice : Legal a
   step (k) : k < n → a (k+1) = (a k).flap (r.mask k) (switch k)
 
-def fixup (A : Row) : Row := A.map ⟨fun x => (r.xorLane x).hom,by legal⟩
-
-@[legal] theorem legal_fixup : Legal r.fixup := by unfold fixup; legal
+@[legal_def 6] def fixup (A : Row) : Row := A.map ⟨fun x => (r.xorLane x).hom,by legal⟩
 
 @[simp] theorem fixup_val (A : Row) (x) :
     (r.fixup A).val x = (r.xorLane x).image (A.val x) := rfl

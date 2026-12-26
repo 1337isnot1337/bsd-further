@@ -46,7 +46,7 @@ theorem gatherLight {s : I → Grain G} (l : Legal s) : G.Light (gatherPoints s)
     exact_mod_cast Finset.card_biUnion_le
   rtrop
 
-def gather (s : I → Grain G) (l : Legal s := by legal) : Grain G :=
+@[legal_def 1] def gather (s : I → Grain G) (l : Legal s := by legal) : Grain G :=
   have := gatherLight l
   ⟨gatherPoints s ∪ {0}, inferInstance,
     ⟨0,HFinset.mem_union.mpr (.inr (by simp))⟩,
@@ -55,8 +55,6 @@ def gather (s : I → Grain G) (l : Legal s := by legal) : Grain G :=
       · obtain ⟨i,k⟩ := (mem_gatherPoints l).mp h
         exact (s i).mod k
       · rw [HFinset.mem_singleton.mp h]; exact G.mod_zero⟩
-
-@[legal] theorem legal_gather : Legal (@gather G) := by unfold gather; legal
 
 theorem subset_gather (s : I → Grain G) (i : I) (l : Legal s := by legal) :
     s i ⊆ gather s l :=

@@ -55,13 +55,10 @@ theorem ht_nn : 0 ≤ g.ht := by unfold ht; rtrop [g.nn,g.mh]
 theorem err_nn : 0 ≤ g.err := by unfold err error; rtrop [g.nn,g.mh,g.k_ge]
 
 /-- Reference center for slice j (continues constant beyond last slice). -/
-def center (j : ℕˢ) := g.a + (min j g.n : ℕˢ) * g.h
+@[legal_def 2] def center (j : ℕˢ) := g.a + (min j g.n : ℕˢ) * g.h
 /-- jth threshold, j=0,...,n−1. -/
-def line (p : g.Shift) (j : ℕˢ) : ℝˢ :=
+@[legal_def 2] def line (p : g.Shift) (j : ℕˢ) : ℝˢ :=
   g.a + j * g.h + hval p * g.error
-
-@[legal] theorem legal_center : Legal g.center := by unfold center; legal
-@[legal] theorem legal_line : Legal g.line := by unfold line; legal
 
 theorem center_mod (j) : G.Mod (g.center j) := by
   have : ((min j g.n : ℕˢ) : ℝˢ) ≤ g.n := by exact_mod_cast min_le_right j g.n

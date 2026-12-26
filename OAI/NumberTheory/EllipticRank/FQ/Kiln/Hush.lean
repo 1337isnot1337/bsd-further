@@ -15,10 +15,8 @@ open Classical HX
 namespace Batch
 variable (x : Batch a) (p : z.P) {r : z.Voices a}
 
-def cloak (h : x.Clear r) (t : z.Cmd r) (ht : z.Valid t) : Plan a :=
+@[legal_def 1] def cloak (h : x.Clear r) (t : z.Cmd r) (ht : z.Valid t) : Plan a :=
   (x.pan p h.1).both (x.smelt h.sings t ht)
-
-@[legal] theorem legal_cloak : Legal (@cloak z) := by unfold cloak; legal
 
 @[simp] theorem cloak_local (h : x.Clear r) {t : z.Cmd r} (ht : z.Valid t) (i : z.loc) :
     (localAt i).zone (x.cloak p h t ht) =
@@ -29,10 +27,8 @@ def cloak (h : x.Clear r) (t : z.Cmd r) (ht : z.Valid t) : Plan a :=
   · exact bot_inf_eq _
 
 /-- Batch mute in integrated hot. Laws by checking locally. -/
-def hush (h : x.Clear r) (t : z.Cmd r) (ht : z.Valid t) : (H z).Zone a :=
+@[legal_def 1] def hush (h : x.Clear r) (t : z.Cmd r) (ht : z.Valid t) : (H z).Zone a :=
   (ambient z).zone (x.cloak p h t ht)
-
-@[legal] theorem legal_hush : Legal (@hush z) := by unfold hush; legal
 
 variable (h : x.Clear r) {t : z.Cmd r}
 

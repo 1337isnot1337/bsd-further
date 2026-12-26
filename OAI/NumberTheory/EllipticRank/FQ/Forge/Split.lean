@@ -46,20 +46,14 @@ end
 
 variable (E : Plan a)
 
-abbrev input : z.sig.Wire := ⟨_,active_src E.fits_foot⟩
-abbrev query : z.sig.Wire := ⟨_,active_test E.ok⟩
+@[legal_def 1] abbrev input : z.sig.Wire := ⟨_,active_src E.fits_foot⟩
+@[legal_def 1] abbrev query : z.sig.Wire := ⟨_,active_test E.ok⟩
 
-@[internal] def load : Batch E.input := ★[s := E.foot](Parcel.load s)
-@[internal] def probe : z.sig.Arr E.input E.query :=
+@[legal_def 1, internal] def load : Batch E.input := ★[s := E.foot](Parcel.load s)
+@[legal_def 1, internal] def probe : z.sig.Arr E.input E.query :=
   ★[s := E.foot, g := E.g](Parcel.testMap s g)
-@[internal] def read : z.sig.Arr E.input a :=
+@[legal_def 1, internal] def read : z.sig.Arr E.input a :=
   ★[s := E.foot, x := E.x](Parcel.dataMap s x)
-
-@[legal] theorem legal_input : Legal (@input z) := by legal
-@[legal] theorem legal_query : Legal (@query z) := by legal
-@[legal] theorem legal_load : Legal (@load z) := by legal
-@[legal] theorem legal_probe : Legal (@probe z) := by legal
-@[legal] theorem legal_read : Legal (@read z) := by legal
 
 theorem ready_load : E.load.Ready :=
   (free_rack Oracle.master (cold z) E.foot E.fits_foot).ok.1.sound.project (by

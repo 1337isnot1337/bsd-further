@@ -22,14 +22,10 @@ variable {p : HPrime}
 abbrev JointObj (z : Station) (s : Slot) (p : HPrime) := z.Y s p .canon
 
 /-- Hot entry assuming canonical mode. -/
-def ignite (k : Setup z) (s : Slot) (p : HPrime) :
+@[legal_def 2] def ignite (k : Setup z) (s : Slot) (p : HPrime) :
     z.Vy k.W.v p ⟶ₕ JointObj z s p :=
   (z.verY s p .canon .canon (z.powMat k.p₀ (-(k.offset : ℤˢ)))).comp
     (z.ey s p k.W.v)
-
-@[legal] theorem legal_ignite (k : Setup z) : Legal k.ignite := by
-  unfold ignite
-  legal
 
 /-- Prime conditions here, plus a bound on its log for convenience. -/
 structure Lit (k : Setup z) (p : HPrime) : Prop where
@@ -38,17 +34,14 @@ structure Lit (k : Setup z) (p : HPrime) : Prop where
   away : p ≠ k.p₀
   bounded : k.g.Mod p.log
 
-abbrev paint (z : Station) (s : Slot) (p : HPrime) := z.paint s p .canon
+@[legal_def 1] abbrev paint (z : Station) (s : Slot) (p : HPrime) := z.paint s p .canon
 
-def flame (k : Setup z) (s : Slot) (p : HPrime) (B : (z.V k.W.v).Sub) :=
+@[legal_def 2] def flame (k : Setup z) (s : Slot) (p : HPrime) (B : (z.V k.W.v).Sub) :=
   (k.ignite s p).image ((z.sec k.W.v).red p B)
 
+@[legal_def 2]
 def hearth (k : Setup z) (s : Slot) (p : HPrime) (B : (z.V k.W.v).Sub) (X : (z.X s).Sub) :=
   k.flame s p B ⊔ paint z s p X
-
-@[legal] theorem legal_paint (z : Station) : Legal (paint z) := by unfold paint; legal
-@[legal] theorem legal_flame (k : Setup z) : Legal k.flame := by unfold flame; legal
-@[legal] theorem legal_hearth (k : Setup z) : Legal k.hearth := by unfold hearth; legal
 
 namespace Lit
 
@@ -96,11 +89,9 @@ structure Socket (k : Setup z) (p : HPrime) (s : Slot) (X : z.H.Obj) where
   good : s.Good k.g
 
 /-- Capture available as a function of radial position. -/
-def piece (z : Station) (s : Slot) (p : HPrime)
+@[legal_def 1] def piece (z : Station) (s : Slot) (p : HPrime)
     (M : (JointObj z s p).Sub) (U : (z.X s).Sub) (x : ℝˢ) :=
   (paint z s p (U ⊓ (z.rad s x).range)).leak M
-
-@[legal] theorem legal_piece (z : Station) : Legal (piece z) := by unfold piece; legal
 
 namespace Lit
 variable (l : k.Lit p)

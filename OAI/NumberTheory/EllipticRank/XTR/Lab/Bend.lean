@@ -12,12 +12,11 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {E : Lab C}
 variable {p : G.R} {X X' Y Y' Z W : E.Ray}
 namespace Curve
 
-def flip (f : Curve G) : Curve G :=
+@[legal_def 1] def flip (f : Curve G) : Curve G :=
   ⟨fun x => -f (-x), fun _ _ h => neg_le_neg (f.mono (neg_le_neg h)),
     fun _ h => (f.mod h.neg).neg, by legal⟩
 
 @[simp] theorem flip_run (f : Curve G) (x) : f.flip x = -f (-x) := rfl
-@[legal] theorem legal_flip : Legal (@flip G) := by unfold flip; legal
 
 structure Gentle (p : G.R) (f : Curve G) (d : ℝˢ) : Prop where
   lip {x y} (h : x ≤ y) : f y - f x ≤ d * (y - x)

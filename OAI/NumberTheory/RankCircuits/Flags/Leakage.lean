@@ -25,27 +25,20 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 
 variable {W U : C.Obj} (X Y : V.Flag)
 
-def tr := X.lift Sub.dim
+@[legal_def 3] def tr := X.lift Sub.dim
 
-@[legal] theorem legal_tr : Legal (@tr G κ C) := by unfold tr; legal
 attribute [layer_integral] tr
 
-def over := X.cross Y Sub.leak
+@[legal_def 3] def over := X.cross Y Sub.leak
 
-def d₁ := X.over Y + Y.over X
+@[legal_def 3] def d₁ := X.over Y + Y.over X
 
-def leak (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) :=
+@[legal_def 3] def leak (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) :=
   X.cross Y fun x y => (f.image x).leak y
-
-@[legal] theorem legal_over : Legal (@over G κ C) := by unfold over; legal
-@[legal] theorem legal_d₁ : Legal (@d₁ G κ C) := by unfold d₁; legal
-@[legal] theorem legal_leak : Legal (@leak G κ C) := by unfold leak; legal
 
 attribute [layer_integral] d₁
 
-def overDensity := X.crossDensity Y Sub.leak (by legal)
-
-@[legal] theorem legal_overDensity : Legal (@overDensity G κ C) := by unfold overDensity; legal
+@[legal_def 3] def overDensity := X.crossDensity Y Sub.leak (by legal)
 
 @[layer_val] theorem overDensity_val (t) :
     X.overDensity Y t = (X.cut t).leak (Y.cut t) := by
@@ -54,10 +47,8 @@ def overDensity := X.crossDensity Y Sub.leak (by legal)
 @[layer_integral] theorem over_layer : X.over Y = (X.overDensity Y).integral :=
   cross_layer ..
 
-def leakDensity (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) :=
+@[legal_def 3] def leakDensity (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag) :=
   X.crossDensity Y (fun x y => (f.image x).leak y) (by legal)
-
-@[legal] theorem legal_leakDensity : Legal (@leakDensity G κ C) := by unfold leakDensity; legal
 
 @[layer_val] theorem leakDensity_val (f : V ⟶ₕ W) (Z : W.Flag) (t) :
     X.leakDensity f Z t = (f.image (X.cut t)).leak (Z.cut t) := by

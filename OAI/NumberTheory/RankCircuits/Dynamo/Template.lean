@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Dynamo.Barrier
 public import OAI.NumberTheory.RankCircuits.Dynamo.Subterm
@@ -92,10 +93,8 @@ abbrev Good := e.OK depthMax offsetMax
 @[internal] def barrier (v : Site) : ℝˢ :=
   ★[B := spanMax, D := depthMax](e.barrier B D v)
 
-def wire (v : Site) : Pin → Site :=
+@[legal_def 0] def wire (v : Site) : Pin → Site :=
   triple (e.prev v) (e.next v) (e.back v)
-
-@[legal] theorem legal_wire : Legal wire := by unfold wire; legal
 
 theorem inlet_off : ¬ e.On inlet := by standardize; exact e.inlet_off
 

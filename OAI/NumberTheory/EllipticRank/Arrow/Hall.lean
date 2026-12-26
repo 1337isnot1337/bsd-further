@@ -17,10 +17,8 @@ variable (z : Performance) [z.Airy] (m : FQ.Mill z.input)
 instance (z : Performance) : (no_index z.G).Light z.input.marks := z.input.marks_light
 
 /-- Zone from mark. -/
-def inscription (x : z.Mark) : m.C.Zone z.pairWire :=
+@[legal_def 3] def inscription (x : z.Mark) : m.C.Zone z.pairWire :=
   m.useOre _ (z.fine_note x)
-
-@[legal] theorem legal_inscription : Legal (z.inscription m) := by unfold inscription; legal
 
 theorem dim_inscription (x) :
     z.rate x =ₐ[z.G.v] (z.inscription m x).dim.val := by
@@ -76,10 +74,8 @@ theorem ht_hall :
   rtrop
 
 /-- Mark as relation on hall. -/
-def line (x : z.Mark) : (Du (z.hall m)).Sub :=
+@[legal_def 3] def line (x : z.Mark) : (Du (z.hall m)).Sub :=
   (Du (z.hall m)).subzone (z.inscription m x)
-
-@[legal] theorem legal_line : Legal (z.line m) := by unfold line; legal
 
 theorem zone_line (x) :
     (z.line m x).zone = m.ingot (z.note x) := rfl

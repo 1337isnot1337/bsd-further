@@ -46,10 +46,8 @@ theorem reserve_fired {p : Permit} {f : Fuel} {c}
     let p := gears_paid _ _ _ h _ m hot
     y.hidden p.1 (p.2 i)⟩
 
-def stake (z : Archive) [z.Ukulele] [z.Printer] (r : Row) (j : ℕˢ) :=
+@[legal_def 3] def stake (z : Archive) [z.Ukulele] [z.Printer] (r : Row) (j : ℕˢ) :=
   topS.res (1/Ramp.gain) • z.ray (cog z.E r j)
-
-@[legal] theorem legal_stake (z : Archive) [z.Ukulele] [z.Printer] : Legal (stake z) := by unfold stake; legal
 
 theorem stake_norm (h : j < heightN z.E (rowLevel r)) :
     (stake z r j).norm.val^2 =ₐ[Q 499] bitMass z.E := by

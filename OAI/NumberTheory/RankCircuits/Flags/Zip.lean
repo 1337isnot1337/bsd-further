@@ -127,10 +127,8 @@ instance : AllLegal (CutMap V W) := ⟨fun f => f.legal⟩
 
 variable (f : CutMap V W)
 
-def map (X : V.Flag) : W.Flag :=
+@[legal_def 5] def map (X : V.Flag) : W.Flag :=
   X.zip X (fun x _ => f x) ⟨fun h _ => f.mono h, f.bot, f.top⟩
-
-@[legal] theorem legal_map : Legal (@map G κ C κ₁ D) := by unfold map; legal
 
 @[simp] theorem cut_map (X : V.Flag) (t) : (f.map X).cut t = f (X.cut t) := rfl
 
@@ -141,10 +139,8 @@ theorem map_mono : Monotone f.map := fun _ _ h t => f.mono (h t)
 
 @[simp] theorem map_zero : f.map 0 = 0 := f.map_const _ _
 
-def comp (g : CutMap W U) (f : CutMap V W) : CutMap V U :=
+@[legal_def 7] def comp (g : CutMap W U) (f : CutMap V W) : CutMap V U :=
   ⟨fun x => g (f x), g.mono.comp f.mono, by simp, by simp, by legal⟩
-
-@[legal] theorem legal_comp : Legal (@comp G κ C κ₁ D κ₂ E) := by unfold comp; legal
 
 end CutMap
 namespace Obj.Flag
@@ -153,10 +149,8 @@ variable {X : V.Flag}
 theorem On.map (hx : X.On s) (f : CutMap V W) : (f.map X).On s := hx.zip hx
 theorem Within.map (hx : X.Within a b) (f : CutMap V W) : (f.map X).Within a b := hx.zip hx
 
-def boxCuts (X : V.Flag) (f : V.Sub → W.Sub) (a b t : ℝˢ) : W.Sub :=
+@[legal_def 5] def boxCuts (X : V.Flag) (f : V.Sub → W.Sub) (a b t : ℝˢ) : W.Sub :=
   if b < t then ⊥ else if t ≤ a then ⊤ else f (X.cut t)
-
-@[legal] theorem legal_boxCuts : Legal (@boxCuts G κ C κ₁ D) := by unfold boxCuts; legal
 
 theorem On.boxCuts (hx : X.On s) (ha : a ∈ s) (hb : b ∈ s)
     (f : V.Sub → W.Sub) (m : Monotone f) :
@@ -214,10 +208,8 @@ end Obj.Flag
 namespace Obj.Sub
 
 /-- Binary flag, score 1 on x, 0 on quotient. -/
-def flag (x : V.Sub) :=
+@[legal_def 3] def flag (x : V.Sub) :=
   (0 : V.Flag).boxMap (fun _ => x) 0 1 (fun _ _ _ => le_rfl)
-
-@[legal] theorem legal_flag : Legal (@flag G κ C) := by unfold flag; legal
 
 @[simp] theorem cut_flag (x : V.Sub) (t) :
     x.flag.cut t = if 1 < t then ⊥ else if t ≤ 0 then ⊤ else x := rfl

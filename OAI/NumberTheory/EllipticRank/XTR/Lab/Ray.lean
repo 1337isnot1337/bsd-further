@@ -107,38 +107,32 @@ instance : Add E.Ray := ⟨fun X Y => ⟨fun w => X w + Y w, by legal⟩⟩
 @[labEval] theorem zero_val (w) : (0 : E.Ray) w = 0 := rfl
 @[labEval] theorem add_val (X Y : E.Ray) (w) : (X + Y) w = X w + Y w := rfl
 
-def cut (X : E.Ray) (t : ℝˢ) : E.Cut := ⟨fun w => (X w).cut t, by legal⟩
-@[legal] theorem legal_cut : Legal (@cut G κ C E) := by unfold cut; legal
+@[legal_def 4] def cut (X : E.Ray) (t : ℝˢ) : E.Cut := ⟨fun w => (X w).cut t, by legal⟩
 @[labEval] theorem cut_val (X : E.Ray) (t : ℝˢ) (w) : cut X t w = (X w).cut t := rfl
 
-def bend (X : E.Ray) (f : Curve G) : E.Ray := ⟨fun w => (X w).rescore f f.mono f.mod f.legal, by legal⟩
-@[legal] theorem legal_bend : Legal (@bend G κ C E) := by unfold bend; legal
+@[legal_def 4] def bend (X : E.Ray) (f : Curve G) : E.Ray := ⟨fun w => (X w).rescore f f.mono f.mod f.legal, by legal⟩
 @[labEval] theorem bend_val (X : E.Ray) (f : Curve G) (w) : bend X f w = (X w).rescore f f.mono f.mod f.legal := rfl
 
 /-- Multiply scores by a (clipped to nonnegative). -/
 def scale (X : E.Ray) (a : ℝˢ) (m : G.Mod a := by score_mod) : E.Ray := ⟨fun w => (X w).scale a m, by legal⟩
 @[labEval] theorem scale_val (X : E.Ray) (a : ℝˢ) (m : G.Mod a) (w) : scale X a m w = (X w).scale a m := rfl
 
-def d2 (X Y : E.Ray) := E.mean (fun w => (X w).d (Y w) ^ 2)
-@[legal] theorem legal_d2 : Legal (@d2 G κ C E) := by unfold d2; legal
+@[legal_def 4] def d2 (X Y : E.Ray) := E.mean (fun w => (X w).d (Y w) ^ 2)
 @[xderive] theorem stat_d2 (X Y : E.Ray) :
     E.Stat (d2 X Y) (fun w => (X w).d (Y w) ^ 2) :=
   E.stat_mean _
 
-def pair (X Y : E.Ray) := E.mean (fun w => (X w).pair (Y w))
-@[legal] theorem legal_pair : Legal (@pair G κ C E) := by unfold pair; legal
+@[legal_def 4] def pair (X Y : E.Ray) := E.mean (fun w => (X w).pair (Y w))
 @[xderive] theorem stat_pair (X Y : E.Ray) :
     E.Stat (pair X Y) (fun w => (X w).pair (Y w)) :=
   E.stat_mean _
 
-def over (X Y : E.Ray) := E.mean (fun w => (X w).over (Y w))
-@[legal] theorem legal_over : Legal (@over G κ C E) := by unfold over; legal
+@[legal_def 4] def over (X Y : E.Ray) := E.mean (fun w => (X w).over (Y w))
 @[xderive] theorem stat_over (X Y : E.Ray) :
     E.Stat (over X Y) (fun w => (X w).over (Y w)) :=
   E.stat_mean _
 
-def tr (X : E.Ray) := E.mean (fun w => (X w).tr)
-@[legal] theorem legal_tr : Legal (@tr G κ C E) := by unfold tr; legal
+@[legal_def 4] def tr (X : E.Ray) := E.mean (fun w => (X w).tr)
 @[xderive] theorem stat_tr (X : E.Ray) :
     E.Stat (tr X) (fun w => (X w).tr) :=
   E.stat_mean _
@@ -149,22 +143,19 @@ def tail2 (X Y : E.Ray) (a : G.R) := E.mean (fun w => (X w).tail (Y w) a ^ 2)
     E.Stat (tail2 X Y a) (fun w => (X w).tail (Y w) a ^ 2) :=
   E.stat_mean _
 
-def energy (X : E.Ray) := X.pair X
-@[legal] theorem legal_energy : Legal (@energy G κ C E) := by unfold energy; legal
+@[legal_def 4] def energy (X : E.Ray) := X.pair X
 @[xderive] theorem stat_energy (X : E.Ray) :
     E.Stat X.energy (fun w => (X w).pair (X w)) := stat_pair X X
 end Ray
 
 namespace Cut
 
-def dim (x : E.Cut) := E.mean (fun w => (x w).dim)
-@[legal] theorem legal_dim : Legal (@dim G κ C E) := by unfold dim; legal
+@[legal_def 4] def dim (x : E.Cut) := E.mean (fun w => (x w).dim)
 @[xderive] theorem stat_dim (x : E.Cut) :
     E.Stat (dim x) (fun w => (x w).dim) :=
   E.stat_mean _
 
-def leak (x y : E.Cut) := E.mean (fun w => (x w).leak (y w))
-@[legal] theorem legal_leak : Legal (@leak G κ C E) := by unfold leak; legal
+@[legal_def 4] def leak (x y : E.Cut) := E.mean (fun w => (x w).leak (y w))
 @[xderive] theorem stat_leak (x y : E.Cut) :
     E.Stat (leak x y) (fun w => (x w).leak (y w)) :=
   E.stat_mean _

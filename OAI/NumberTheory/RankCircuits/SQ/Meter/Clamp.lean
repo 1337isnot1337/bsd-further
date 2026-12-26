@@ -15,19 +15,14 @@ open Growth NSA Tally HX HX.Obj
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {r : ℝˢ}
 variable (s : Span G (-r) r) (Y X : V.Flag)
 
-def lower := Y.shift (-r) s.lo
-def upper := Y.shift r s.hi
+@[legal_def 3] def lower := Y.shift (-r) s.lo
+@[legal_def 3] def upper := Y.shift r s.hi
 
 /-- Clamp X to a band around Y. -/
-def clamp := (X ⊓ s.upper Y) ⊔ s.lower Y
+@[legal_def 3] def clamp := (X ⊓ s.upper Y) ⊔ s.lower Y
 
 /-- Signed mean displacement. -/
-def swing := (s.clamp Y X).ntr - Y.ntr
-
-@[legal] theorem legal_lower : Legal (@lower G _ C) := by unfold lower; legal
-@[legal] theorem legal_upper : Legal (@upper G _ C) := by unfold upper; legal
-@[legal] theorem legal_clamp : Legal (@clamp G _ C) := by unfold clamp; legal
-@[legal] theorem legal_swing : Legal (@swing G _ C) := by unfold swing; legal
+@[legal_def 3] def swing := (s.clamp Y X).ntr - Y.ntr
 
 include s in theorem nonneg : 0 ≤ r := by cash only [s.le]
 include s in theorem res_nonneg : 0 ≤ G.res r := by xrtrop only [s.hi,s.nonneg]

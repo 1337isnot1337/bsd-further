@@ -50,13 +50,9 @@ instance : Law (Portal X X') (space H) :=
 
 variable (P : Portal X X')
 
-abbrev lattice := P.i.range
-def cross (U : X.Sub) := U ⊓ P.lattice
-def send (U : X.Sub) := P.j.image (P.i.preimage U)
-
-@[legal] theorem legal_lattice : Legal (@lattice G _ H) := by unfold lattice; legal
-@[legal] theorem legal_cross : Legal (@cross G _ H) := by unfold cross; legal
-@[legal] theorem legal_send : Legal (@send G _ H) := by unfold send; legal
+@[legal_def 3] abbrev lattice := P.i.range
+@[legal_def 3] def cross (U : X.Sub) := U ⊓ P.lattice
+@[legal_def 3] def send (U : X.Sub) := P.j.image (P.i.preimage U)
 
 /-- Pair across span. -/
 def Sees (x : X.El s) (x' : X'.El s) := ∃ z, P.i z = x ∧ P.j z = x'

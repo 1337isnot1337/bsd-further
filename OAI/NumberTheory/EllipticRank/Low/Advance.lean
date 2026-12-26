@@ -82,13 +82,11 @@ theorem fresh_cheap (k : b.Fresh U) : b.s.spool.Cheap (b.white U) := by
     unfold Shoot.budget
     linarith [(Shoot.bounds (j i)).1]
 
-def ice (U : b.Q.C.Zone (core w)) (k : b.Fresh U) : b.C.Zone w :=
+@[legal_def 1] def ice (U : b.Q.C.Zone (core w)) (k : b.Fresh U) : b.C.Zone w :=
   b.s.spool.project b.t (b.white U) (b.fresh_cheap k).dubs
 
 theorem hit_ice (k : b.Fresh U) : b.pale.Hit U (b.ice U k) :=
   ⟨k.has,b.s.spool.screens ..⟩
-
-@[legal] theorem legal_ice : Legal (@ice b) := by unfold ice; legal
 
 theorem beat (k : b.Fresh U) {u : b.C.Zone w} (e : b.pale.Hit U u) :
     (b.gauge.ht u).val ≤ₐ[b.L.v] (b.Q.ht U / b.s.unit).val := by

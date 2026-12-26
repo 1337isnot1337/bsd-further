@@ -98,10 +98,8 @@ end Descends
 
 namespace Hom
 
-def codiag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) :
+@[legal_def 3] def codiag (I : NSA.Obj.{0}) [G.Small I] (X : C.Obj) :
     (Πₕ _ : I, X) ⟶ₕ X := (Descends.codiag I X).hom
-
-@[legal] theorem legal_codiag : Legal (@codiag G kx C) := by unfold codiag; legal
 
 @[simp] theorem codiag_single (i : I) (x : X.El s) :
     codiag I X (single (fun _ => X) i x) = x := by

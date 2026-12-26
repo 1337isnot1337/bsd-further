@@ -73,7 +73,7 @@ theorem red_prod {A B} (U : z.C.Zone A) (V : z.C.Zone B) :
     z.red₂ p (U.prod V) = (z.red₂ p U).prod (z.red₂ p V) :=
   z.Q.red_prod ..
 
-abbrev prod : Back z (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) where
+@[legal_def 1] abbrev prod : Back z (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) where
   wire := Knobs.prod a.wire b.wire
   cold := a.cold.prod b.cold
   hot p := (a.hot p).prod (b.hot p)
@@ -96,7 +96,6 @@ abbrev prod : Back z (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) where
 def mark' (U : X.Sub) := z.height (a.cold.pull ⊥) - z.height (a.cold.pull U)
 def red' (p : HPrime) (U : X.Sub) := (a.hot p).send (z.red₂ p (a.cold.pull U))
 
-@[legal] theorem legal_prod : Legal (@prod z) := by unfold prod; legal
 @[legal] theorem legal_mark' : Legal (@mark' z) := by unfold mark'; legal
 @[legal] theorem legal_red' : Legal (@red' z) := by unfold red'; legal
 

@@ -40,8 +40,7 @@ instance : AllLegal (Bar V W) := ⟨fun b I =>
 
 variable (b : Bar V W)
 
-def charge (X : V.carrier.Flag) := X.lift b.fee
-@[legal] theorem legal_charge : Legal (@charge G g _ C _ D) := by unfold charge; legal
+@[legal_def 6] def charge (X : V.carrier.Flag) := X.lift b.fee
 
 structure Good : Prop where
   gap : g < G

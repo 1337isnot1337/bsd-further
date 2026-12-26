@@ -19,9 +19,7 @@ variable (b : Booth) {a c : b.W}
 
 abbrev tune := b.s.tune
 
-abbrev lane (a : b.W) (p) := b.oven p (bay a)
-
-@[legal] theorem legal_lane : Legal b.lane := by unfold lane; legal
+@[legal_def 1] abbrev lane (a : b.W) (p) := b.oven p (bay a)
 
 /-- Arrows on a lane. -/
 theorem descLane (f : b.reel.sig.Arr a c) (p) :
@@ -36,10 +34,8 @@ def wireLane (f : b.reel.sig.Arr a c) (p) :=
 open Classical
 
 /-- Zero-off-label map. -/
-def flash (a : b.W) (p l) : b.lane a p ⟶ₕ b.lane a l :=
+@[legal_def 1] def flash (a : b.W) (p l) : b.lane a p ⟶ₕ b.lane a l :=
   if h : p = l then Hom.ofEq (by rw [h]) else 0
-
-@[legal] theorem legal_flash : Legal b.flash := by unfold flash; legal
 
 @[simp] theorem flash_self (p) : b.flash a p p = Hom.id _ := by rw [flash,dite_eq_left rfl]; rfl
 

@@ -17,9 +17,7 @@ variable (z : Archive)
 
 variable [z.Ukulele]
 
-def atop (A : ActiveMat z.E) : z.High.Aut := z.High.act (z.pilotZ A)
-
-@[legal] theorem legal_atop : Legal z.atop := by unfold atop; legal
+@[legal_def 2] def atop (A : ActiveMat z.E) : z.High.Aut := z.High.act (z.pilotZ A)
 
 def beneath (A : ActiveMat z.E) : z.Zg.Aut :=
   z.Zg.act (z.pilotZ A)

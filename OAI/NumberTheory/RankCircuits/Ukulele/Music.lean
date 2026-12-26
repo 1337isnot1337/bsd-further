@@ -13,15 +13,11 @@ variable (z : Archive)
 variable {A B : ActiveMat z.E}
 
 /-- Total action by fractions on Tuned. -/
-def soundboard (A : ActiveMat z.E) : (z.main.X hiSlot).End :=
+@[legal_def 1] def soundboard (A : ActiveMat z.E) : (z.main.X hiSlot).End :=
   if h : z.Tuned A then
     ((z.chords.root (z.tuning A)).inv (z.tuning_bijective h)).comp
       (z.chords.play (z.tuning A • A))
   else 0
-
-@[legal] theorem legal_soundboard : Legal z.soundboard := by
-  unfold soundboard
-  legal
 
 theorem soundboard_strike (h : z.Tuned A) : z.chords.Strike A (z.soundboard A) := by
   have c := z.tuning_clears A

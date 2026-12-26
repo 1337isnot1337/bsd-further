@@ -31,10 +31,8 @@ theorem charge_tip (f Y) :
     D.charge f tip Y = ρ spring * D.fire f Y := by
   rw [charge,tag,tip,Zoom.final_tag,D.cost_burn_apply _ (by unfold BurnOK; trop)]
 
-def diagonal (X : V.Pt) (r : Row) (t : ℝˢ) (s : Row) (u : ℝˢ) (v : Site) :=
+@[legal_def 5] def diagonal (X : V.Pt) (r : Row) (t : ℝˢ) (s : Row) (u : ℝˢ) (v : Site) :=
   D.dot X r s (.mk t v) (.mk u v)
-
-@[legal] theorem legal_diagonal : Legal D.diagonal := by unfold diagonal; legal
 
 variable {t u : ℝˢ}
 

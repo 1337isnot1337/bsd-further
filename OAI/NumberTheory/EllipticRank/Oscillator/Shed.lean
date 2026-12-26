@@ -12,7 +12,7 @@ open scoped Classical
 variable {z : Station} (p : z.Scope)
 
 /-- Mask via first digit. -/
-def shade (t : IPred z.coords) : p.tape.End := p.head (z.slat t)
+@[legal_def 2] def shade (t : IPred z.coords) : p.tape.End := p.head (z.slat t)
 
 def tintHom : (HPerm z.coords) →* p.tape.End where
   toFun σ := p.head (z.prism σ)
@@ -20,11 +20,8 @@ def tintHom : (HPerm z.coords) →* p.tape.End where
   map_mul' σ τ := by rw [z.prism_mul, p.head_mul (z.prism_thin _) (z.prism_thin _)]
 
 /-- Permutation via first digit. -/
-def tint (σ : HPerm z.coords) : p.tape.Aut :=
+@[legal_def 2] def tint (σ : HPerm z.coords) : p.tape.Aut :=
   ⟨p.head (z.prism σ), Hom.isUnit_iff.mp ((Group.isUnit σ).map p.tintHom)⟩
-
-@[legal] theorem legal_shade : Legal p.shade := by unfold shade; legal
-@[legal] theorem legal_tint : Legal p.tint := by unfold tint; legal
 
 @[simp] theorem tint_one : p.tint 1 = 1 := Iso.hom_injective p.tintHom.map_one
 

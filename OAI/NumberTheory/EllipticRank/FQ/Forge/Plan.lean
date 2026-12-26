@@ -25,17 +25,17 @@ namespace Plan
 def nil (a : z.sig.Wire) : Plan a :=
   ⟨⊥,0,(stock z).ok_bot,(stock z).good_zero⟩
 
-def map (E : Plan a) (f : z.sig.Arr a b) : Plan b :=
+@[legal_def 1] def map (E : Plan a) (f : z.sig.Arr a b) : Plan b :=
   (Lab.cold z).motor.image E f
 
-def ker (E : Plan a) (f : z.sig.Arr a b) : Plan a :=
+@[legal_def 1] def ker (E : Plan a) (f : z.sig.Arr a b) : Plan a :=
   (Lab.cold z).motor.cutBy E f
 
-def pair (E : Plan a) (F : Plan b) : Plan (prod a b) :=
+@[legal_def 1] def pair (E : Plan a) (F : Plan b) : Plan (prod a b) :=
   (Lab.cold z).motor.product E F
 
 def either (E F : Plan a) := (E.pair F).map (add a)
-def both (E F : Plan a) := ((E.pair F).ker (sub a)).map (fst a a)
+@[legal_def 1] def both (E F : Plan a) := ((E.pair F).ker (sub a)).map (fst a a)
 
 def run (E : Plan a) (d : Tick z.G) : Plan a := E.move d.mod
 
@@ -125,8 +125,3 @@ def planPi (E : ∀ i, Plan (w i)) (hw : Legal w) (he : Legal E) : Plan (pi w) :
 end
 
 namespace Plan
-
-@[legal] theorem legal_map : Legal (@map z) := by unfold map; legal
-@[legal] theorem legal_ker : Legal (@ker z) := by unfold ker; legal
-@[legal] theorem legal_pair : Legal (@pair z) := by unfold pair; legal
-@[legal] theorem legal_both : Legal (@both z) := by unfold both; legal

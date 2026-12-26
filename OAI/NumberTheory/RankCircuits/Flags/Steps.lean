@@ -96,10 +96,8 @@ def Nested (v : s.cell → V.Sub) : Prop :=
 variable (s) (v : s.cell → V.Sub)
 
 open Classical in
-def stepCuts (t : ℝˢ) : V.Sub :=
+@[legal_def 3] def stepCuts (t : ℝˢ) : V.Sub :=
   if h : s.Inside t then v (s.cellAt t h) else if t ≤ s.lo then ⊤ else ⊥
-
-@[legal] theorem legal_stepCuts : Legal (@stepCuts G κ C) := by unfold stepCuts; legal
 
 theorem stepCuts_cell {t i} (h : s.Has i t) : stepCuts s v t = v i := by
   rw [stepCuts,dite_eq_left h.inside,h.cellAt]
@@ -128,10 +126,8 @@ theorem stepCuts_grained (m : Nested v) : Grained (stepCuts s v) s where
         · rw [s.right_injective r]
 
 /-- Make the flag supported on s with given cell cuts v. -/
-def steps (m : Nested v) (l : Legal v := by legal) :=
+@[legal_def 3] def steps (m : Nested v) (l : Legal v := by legal) :=
   make s (stepCuts s v) (stepCuts_grained s v m)
-
-@[legal] theorem legal_steps : Legal (@steps G κ C) := by unfold steps; legal
 
 theorem steps_on (m l) : (steps s v m l).On s := stepCuts_grained s v m
 

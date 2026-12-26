@@ -28,7 +28,7 @@ variable [W.HasPi]
 
 namespace Port
 
-def pi (B : I → q.Port H) (hB : Legal B) : q.Port H where
+@[legal_def 5] def pi (B : I → q.Port H) (hB : Legal B) : q.Port H where
   atPrime j := Πₕ i, (B i).atPrime j
   legal₀ := by legal
   mod_at j := by
@@ -36,24 +36,17 @@ def pi (B : I → q.Port H) (hB : Legal B) : q.Port H where
     vfocus_sum
     exact fun i => (B i).mod_at j
 
-@[legal] theorem legal_pi : Legal (@pi G _ H t q) := by
-  unfold pi
-  legal
-
 end Port
 
 namespace Label
 
 include hA hA' hα
 
-def pi : q.Label W (Πₕ i, A i) (fun p => Πₕ i, A' i p) where
+@[legal_def 9] def pi : q.Label W (Πₕ i, A i) (fun p => Πₕ i, A' i p) where
   raw := Bundle.pi (fun i => (α i).raw)
   port := Port.pi (fun i => (α i).port) (by legal)
   sensor s j := Hom.block (fun i => (α i).sensor s j)
   sensorsLegal := by legal
-
-omit hA hA' hα in
-@[legal] theorem legal_pi : Legal (@pi G _ C _ H t W q _) := by unfold pi; legal
 
 theorem arrow_eval (i : I) :
     (pi α hA hA' hα).Arrow (α i) (Hom.eval A i) (fun _ => Hom.eval _ i) := by

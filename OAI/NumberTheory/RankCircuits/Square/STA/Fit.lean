@@ -17,9 +17,7 @@ variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {X X' Y Y' : C.Obj}
 
 namespace Portal
 
-abbrev mount {U : X.Sub} (π : U.obj ⟶ₕ Y) : Portal X Y := ⟨U.obj,U.inc,π⟩
-
-@[legal] theorem legal_mount : Legal (@mount G _ C) := by unfold mount; legal
+@[legal_def 3] abbrev mount {U : X.Sub} (π : U.obj ⟶ₕ Y) : Portal X Y := ⟨U.obj,U.inc,π⟩
 
 theorem lattice_mount {U : X.Sub} (π : U.obj ⟶ₕ Y) :
     (mount π).lattice = U := U.inc_range

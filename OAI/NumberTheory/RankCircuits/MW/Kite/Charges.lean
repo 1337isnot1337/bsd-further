@@ -38,9 +38,7 @@ instance : HFinite k.I := G.small_hFinite _
 
 def mass := Scale.sum k.w
 def bid := Scale.sum fun i => k.w i * k.r i
-def mix (i) := k.mass * k.r i + k.bid
-
-@[legal] theorem legal_mix : Legal k.mix := by unfold mix; legal
+@[legal_def 2] def mix (i) := k.mass * k.r i + k.bid
 
 structure Good : Prop where
   count : G.res (hcard k.I) ≼ₐ[b] 1

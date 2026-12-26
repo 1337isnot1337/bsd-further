@@ -14,11 +14,9 @@ variable {s : AlphabetH} {G : Scale} {b : Budget G s} {K : Sig G}
 variable {a : Target s}
 
 /-- Shift times of card. -/
-def Card.move (E : Card b a) {d} (md : G.Mod d) : Card b a :=
+@[legal_def 3] def Card.move (E : Card b a) {d} (md : G.Mod d) : Card b a :=
   ⟨E.g.move (Socket.id s) d,post (Socket.id s) d ⋆ₑ E.x,
     E.ok.move _ md,E.good.post _ md⟩
-
-@[legal] theorem Card.legal_move : Legal (@Card.move _ _ b) := by unfold move; legal
 
 @[simp] theorem Socket.comp_right_id (i : Socket s) : i.comp (Socket.id s) = i :=
   Socket.ext _ _ (by simp)

@@ -83,9 +83,7 @@ lemma retag_helm (j) : (K.retag j).helm = K.helm := by
     · rfl
 
 
-def wind (u : Swarm z) : X.Aut := K.unit (z.main.atPrime p (T.branch u))
-
-@[legal] theorem legal_wind : Legal (@wind z T) := by unfold wind; legal
+@[legal_def 2] def wind (u : Swarm z) : X.Aut := K.unit (z.main.atPrime p (T.branch u))
 
 variable {u v : Swarm z}
 

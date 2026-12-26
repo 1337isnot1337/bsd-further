@@ -19,10 +19,8 @@ variable (z : Run) [PrismAPI] [z.toPlayhouse.OffBook]
 
 /-- Axis (raw section zone; will have good properties through master width).
 Image along the first input spool of a cube cable. -/
-def axis (x : ℝˢ) : z.C.Zone z.String :=
+@[legal_def 3] def axis (x : ℝˢ) : z.C.Zone z.String :=
   (z.cable (z.cubeKey x)).image z.pull
-
-@[legal] theorem legal_axis : Legal z.axis := by unfold axis; legal
 
 abbrev liner : Liner true z.base where
   v x := z.axis (min z.bar (max 0 x))

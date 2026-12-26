@@ -46,8 +46,7 @@ instance : Law (b.Facet p a X) (space b) :=
 
 variable (h : b.Facet p a X)
 
-abbrev obj := h.low.obj
-@[legal] theorem legal_obj : Legal (@obj b) := by unfold obj; legal
+@[legal_def 1] abbrev obj := h.low.obj
 
 theorem has_gate : ∃ T, Portal.Maps T h.lit.gate h.plate.hom (Hom.id _) :=
   have id : (Hom.id h.obj).Bijective := (Iso.refl _).bijective
@@ -85,10 +84,8 @@ theorem stable {F : X ⟶ₕ X} {f : h.obj ⟶ₕ h.obj} (e : h.gate.Maps h.gate
 
 variable {R : Band b.Q.H (core a)} {r : Band b.H a}
 
-abbrev blank (i : (b.ruby p).Lit R r) : b.Facet p a R.obj :=
+@[legal_def 1] abbrev blank (i : (b.ruby p).Lit R r) : b.Facet p a R.obj :=
   ⟨_,_,i, Iso.refl _⟩
-
-@[legal] theorem legal_blank : Legal (@blank b) := by unfold blank; legal
 
 theorem gate_blank (i : (b.ruby p).Lit R r) : (blank i).gate = i.gate := by
   apply Portal.ext; apply AddEquiv.ext; intro z

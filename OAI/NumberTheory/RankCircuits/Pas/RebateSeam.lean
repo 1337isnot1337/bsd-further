@@ -47,11 +47,9 @@ variable {z : Archive} {s : Slot} {r : ℝˢ} (a : Ticket z s r)
 
 def cold := (a.f • a.src.Y s).ntail (a.tgt.Y s) 0
 
-def hot (p : HPrime) :=
+@[legal_def 4] def hot (p : HPrime) :=
   let D := z.main.engrave s p (shallow r p)
   (D (a.f • a.src.Y s)).ntail (D (a.tgt.Y s)) 0
-
-@[legal] theorem legal_hot : Legal a.hot := by unfold hot; legal
 
 end Ticket
 

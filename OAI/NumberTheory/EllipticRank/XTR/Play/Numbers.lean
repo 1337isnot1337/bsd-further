@@ -17,29 +17,26 @@ namespace Deck
 variable (d : Deck E)
 
 /-- Base variable (divided by K). -/
-def Y (r : Reads) (s : Bit) := cool.on (d.base r s)
-@[legal] theorem legal_Y : Legal d.Y := by unfold Y; legal
+@[legal_def 6] def Y (r : Reads) (s : Bit) := cool.on (d.base r s)
 theorem Y_beam (r s) :
     d.bay.Beam (d.Y r s) (d.Y r (rev s)) :=
   cool.beam (d.base_wave ..).beam
 
 /-- Singleton. -/
-def X (u : Pairing) (s : Bit) := cool.on (d.x u s)
-@[legal] theorem legal_X : Legal d.X := by unfold X; legal
+@[legal_def 6] def X (u : Pairing) (s : Bit) := cool.on (d.x u s)
 theorem X_beam (u s) :
     d.bay.Beam (d.X u s) (d.X u (rev s)) :=
   cool.beam (d.x_wave ..).beam
 
 /-- Variance rescore of singleton. -/
-def Wind (u : Pairing) (s : Bit) := dry.on (d.a u variance s)
-@[legal] theorem legal_Wind : Legal d.Wind := by unfold Wind; legal
+@[legal_def 6] def Wind (u : Pairing) (s : Bit) := dry.on (d.a u variance s)
 theorem Wind_beam (u s) :
     d.bay.Beam (d.Wind u s) (d.Wind u (rev s)) :=
   dry.beam (d.a_wave ..).beam
 
 /-- Linear program sum through prefix (coefficients intended Valid). -/
+@[legal_def 6]
 def run (b : Bit) (v : Weights) (s : Bit) (j : ℕˢ) := cool.on (d.path b (linear v) s j)
-@[legal] theorem legal_run : Legal d.run := by unfold run; legal
 theorem run_beam (b v s j) :
     d.bay.Beam (d.run b v s j) (d.run b v (rev s) j) :=
   cool.beam (d.path_wave ..).beam

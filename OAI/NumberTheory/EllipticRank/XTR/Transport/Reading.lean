@@ -38,9 +38,7 @@ theorem room : p.space.dim = p.h.lo.leak p.l.hi := by
   rw [Sector.dim_obj,p.peak,Sub.leak_eq]; rfl
 
 /-- Interpret a token as a cut on the actual through-space. -/
-def image (x : V.Sector) : p.space.Sub := p.sector.down (p.h ⊓ x).lo
-
-@[legal] theorem legal_image : Legal p.image := by unfold image; legal
+@[legal_def 11] def image (x : V.Sector) : p.space.Sub := p.sector.down (p.h ⊓ x).lo
 
 theorem image_mono : Monotone p.image := fun _ _ h =>
   p.sector.down_mono (inf_le_inf le_rfl h.1)

@@ -57,9 +57,7 @@ theorem source_arrow {f : P.Space ⟶ₕ S.V} {D}
 
 variable (x : C.Loop)
 
-def score (z : Ink) (s : P.Sheet) : P.Space ⟶ₕ S.V := Hom.copi (P.note x z s)
-
-@[legal] theorem legal_score : Legal P.score := by unfold score; legal
+@[legal_def 4] def score (z : Ink) (s : P.Sheet) : P.Space ⟶ₕ S.V := Hom.copi (P.note x z s)
 
 theorem coordinate (z s q) :
     (P.score x z s).comp (P.single q) = P.note x z s q :=
@@ -76,9 +74,7 @@ theorem score_arrow (m : R.Mark z) (s) :
   exact Sign.send S.modest_zero m.fund.modest (spare_post S)
     (by rw [sub_zero]; exact P.eval_sign x m s q)
 
-def half (z : Ink) (b : Bool) (i : P.Word) := P.score x z (P.wing b i)
-
-@[legal] theorem legal_half (z b) : Legal (P.half x z b) := by unfold half; legal
+@[legal_def 7] def half (z : Ink) (b : Bool) (i : P.Word) := P.score x z (P.wing b i)
 
 theorem extracts (m : R.Mark z) (b q) :
     Extracts (P.half x z b) q (P.pitch x z b q) (fun i => P.tune (P.wing b i) q) := by

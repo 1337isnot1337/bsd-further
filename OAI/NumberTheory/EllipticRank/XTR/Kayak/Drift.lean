@@ -14,22 +14,18 @@ variable {G : Scale} {κ : HX.Sig G} {C : HX G κ} {V : C.Obj}
 open HX HX.Obj ScaleSeq OAI.NumberTheory.EllipticRank.SAM
 open Current
 
-def bill (Y : Run V) (i : Time) (w : Stream) (C S T L R : Mask) :=
+@[legal_def 3] def bill (Y : Run V) (i : Time) (w : Stream) (C S T L R : Mask) :=
   gap
     (Y (hval i) w (S ∪ C ∪ L))
     (Y (hval i) w (T ∪ C ∪ L))
     (Y (hval i) w (T ∪ C ∪ R))
     (Y (hval i) w (S ∪ C ∪ R))
 
-@[legal] theorem legal_bill : Legal (@bill G κ C) := by unfold bill; legal
-
 /-- Pair cost measured with future suffix. Drift pays 1/4 of expected
 rectangle gap (up to errors). -/
-def weight (Y : Run V) (t : ℕˢ) (S T : Mask) :=
+@[legal_def 3] def weight (Y : Run V) (t : ℕˢ) (S T : Mask) :=
   ravg fun w => ravg fun b =>
     d2 (Y t w (S ∪ road t w b)) (Y t w (T ∪ road t w b))
-
-@[legal] theorem legal_weight : Legal (@weight G κ C) := by unfold weight; legal
 
 theorem union_assoc {I : NSA.Obj.{0}} (a b c : HFinset I) : a ∪ b ∪ c = a ∪ (b ∪ c) :=
   HFinset.ext (by simp [or_assoc])
@@ -57,11 +53,8 @@ private theorem steps (i : Time) (w S T C) :
   simp only [← union_assoc]
   exact gap_step h.charge.dim (h.unit _ _ _) (h.unit _ _ _) (st _) (st _)
 
-def toll (Y : Run V) (i : Time) (S T : Mask) (w) (b) (p) :=
+@[legal_def 3] def toll (Y : Run V) (i : Time) (S T : Mask) (w) (b) (p) :=
   bill Y i w (road (hval i+1) w b) S T (left (hval i) p) (rhs (hval i) p)
-
-omit h in
-@[legal] theorem legal_toll : Legal (@toll G κ C) := by unfold toll; legal
 
 theorem fresh (i S T) :
     ravg (fun w => ravg (fun b => toll Y i S T w b (w i))) =
@@ -116,11 +109,8 @@ theorem diam {t} (m : t ≤ rounds) (w S T) :
   refine e.trans ?_
   unfold dust cap; xrtrop +cash only [h.root_le,h.charge.pos]
 
-def billAvg (Y : Run V) (i S T) :=
+@[legal_def 3] def billAvg (Y : Run V) (i S T) :=
   ravg (fun w => ravg (fun b => ravg (toll Y i S T w b)))
-
-omit h in
-@[legal] theorem legal_billAvg : Legal (@billAvg G κ C) := by unfold billAvg; legal
 
 theorem drift_avg {S T} (s : S ⊆ deck) (t : T ⊆ deck) :
     ravg (fun i => billAvg Y i S T) ≤ r / G.res Current.base ^ 45 := by

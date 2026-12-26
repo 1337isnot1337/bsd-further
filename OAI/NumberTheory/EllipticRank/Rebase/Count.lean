@@ -26,9 +26,7 @@ theorem flies_mask (s p m) (f : IPred (z.k.fin p)) : z.Flies s p m m (z.mask f) 
     intro v g σ _
     by_cases h : f v <;> simp [h]
 
-def count₂ (s p) (i : ℕˢ) := z.air.fly₂ s p (z.vertical p (z.natMat i))
-
-@[legal] theorem legal_count₂ : Legal z.count₂ := by unfold count₂; legal
+@[legal_def 2] def count₂ (s p) (i : ℕˢ) := z.air.fly₂ s p (z.vertical p (z.natMat i))
 
 theorem flies_nat (s p) (i : ℕˢ) :
     z.Flies s p .canon .canon (z.vertical p (z.natMat i)) :=

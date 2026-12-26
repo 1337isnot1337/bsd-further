@@ -14,9 +14,7 @@ variable {V : E.Obj} {O : C.Obj} (v : Vertical D V O)
 
 variable {m : ℤˢ} (mx : FitsZ G m)
 
-def roundMerge (x y : ℤˢ → V.Sector) (b k : ℤˢ) := v.merge mx x y (k+k-b)
-@[legal] theorem legal_roundMerge : Legal (@roundMerge G H D κ C κ₂ E V O v) := by
-  unfold roundMerge; legal
+@[legal_def 10] def roundMerge (x y : ℤˢ → V.Sector) (b k : ℤˢ) := v.merge mx x y (k+k-b)
 
 variable {v} {x y : ℤˢ → V.Sector} {b : ℤˢ}
 

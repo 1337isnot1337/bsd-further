@@ -54,7 +54,7 @@ theorem tick_zero (h : 0 < n) : ∃ i : HFin n, ∀ j, tick j = 0 ↔ i = j := b
 @[legal] theorem legal_tick : Legal (@tick n) := (show IsInternal _ from by is_internal).legal
 end
 
-def budget (j : s.J) := s.start + 16 + 64 * tick j
+@[legal_def 3] def budget (j : s.J) := s.start + 16 + 64 * tick j
 
 theorem old {i j : s.J} (h : tick i ≤ tick j) : s.budget i ≤ s.budget j := by
   unfold budget
@@ -62,8 +62,6 @@ theorem old {i j : s.J} (h : tick i ≤ tick j) : s.budget i ≤ s.budget j := b
 
 theorem pos_budget (j) : 0 ≤ s.budget j := by
   unfold budget; linarith [s.nonneg,(bounds j).1]
-
-@[legal] theorem legal_budget : Legal s.budget := by unfold budget; legal
 
 theorem budget_ok (j) : s.budget j ≼ q.A := by
   have : 1 ≼ (s.n : ℝˢ) := by trop [s.long]

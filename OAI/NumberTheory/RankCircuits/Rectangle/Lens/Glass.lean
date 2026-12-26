@@ -82,12 +82,10 @@ lemma Hinge.glass_dim (h : z.Hinge s t p k) :
 variable (z)
 
 /-- Render a lens arrow from a pen. -/
-def refract (s t r u : Slot) (p : HPrime) (a : z.Pen p) :
+@[legal_def 3] def refract (s t r u : Slot) (p : HPrime) (a : z.Pen p) :
     (z.glass s t p).obj ⟶ₕ (z.glass r u p).obj :=
   render (z.LensOnAir s t p ∧ z.LensOnAir r u p) _ _ _ _ _ _ a
     (fun h _ => ⟨h.1.glass.fits,h.2.glass⟩)
-
-@[legal] theorem legal_refract : Legal z.refract := by unfold refract; legal
 
 variable {z}
 

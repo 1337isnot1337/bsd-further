@@ -35,9 +35,7 @@ theorem integer_constant (u : G.Integer → (X ⟶ₕ Y))
 
 variable (X)
 
-def copies (n : ℕˢ) [G.Small (HFin n)] : X ⟶ₕ X := ∑ₕ _ : HFin n, id X
-
-@[legal] theorem legal_copies : Legal (@copies G kx C) := by unfold copies; legal
+@[legal_def 3] def copies (n : ℕˢ) [G.Small (HFin n)] : X ⟶ₕ X := ∑ₕ _ : HFin n, id X
 
 theorem copies_congr {m n : ℕˢ} [G.Small (HFin m)] [G.Small (HFin n)] (e : m = n) :
     copies X m = copies X n := by cases e; rfl
@@ -67,9 +65,7 @@ theorem copies_step {m n : ℕˢ} [G.Small (HFin m)] [G.Small (HFin n)] (e : m =
 
 /-- Natural action on `X` by a value-moderate integer. Laws via
   `integer_constant`, reducing to adding one (`scalar_step`). -/
-def scalar (a : G.Integer) : X ⟶ₕ X := copies X a.pos - copies X (Integer.pos (-a))
-
-@[legal] theorem legal_scalar : Legal (@scalar G kx C) := by unfold scalar; legal
+@[legal_def 3] def scalar (a : G.Integer) : X ⟶ₕ X := copies X a.pos - copies X (Integer.pos (-a))
 
 @[simp] theorem scalar_zero : scalar X 0 = 0 := by
   unfold scalar; apply sub_eq_zero.mpr; apply copies_congr; rw [neg_zero]

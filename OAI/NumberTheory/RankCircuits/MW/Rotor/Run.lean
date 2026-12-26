@@ -81,10 +81,8 @@ theorem run [C.G.Small I]
 namespace Run
 variable {P x} {z : I → Ink} {U : I → S.V.Sub} (u : P.Run x z U)
 
-def fresh (i : I) := u.net.ink (atRec i)
+@[legal_def 9] def fresh (i : I) := u.net.ink (atRec i)
 def seat (i : I) := (flash S x (u.fresh i - z i)).image (U i)
-
-@[legal] theorem legal_fresh : Legal u.fresh := by unfold fresh; legal
 
 
 @[legal] theorem legal_seat : Legal u.seat := by
@@ -101,8 +99,7 @@ theorem bright (i) : R.Mark (u.fresh i) := (u.repaint i).fresh
 theorem active (i) : R.Token x (u.fresh i) (u.seat i) :=
   (u.repaint i).token (u.token i)
 
-def δ (v : Pool I) (k : I) (s) := u.net.edge v (atRec k) s
-@[legal] theorem legal_δ : Legal u.δ := by unfold δ; legal
+@[legal_def 9] def δ (v : Pool I) (k : I) (s) := u.net.edge v (atRec k) s
 
 theorem fund (v k s) : S.Fund (u.δ v k s) := u.net.fund ..
 theorem fee (v k s) : S.fee (u.δ v k s) =ₐ[S.D.r] R.charge (u.y v - z k) / P.T := by

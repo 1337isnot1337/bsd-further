@@ -47,15 +47,10 @@ omit [G.Small (HFin k)] in
 @[simp] theorem mem_early (a : HFin k) (i : Stop k) :
     a ∈ early i ↔ hval a < hval i := by standardize; rfl
 
-def left (i : Stop k) := (board X).atSet (early i)
-def right (i : Stop k) := (board X).atSet (¬ₚearly i)
+@[legal_def 6] def left (i : Stop k) := (board X).atSet (early i)
+@[legal_def 6] def right (i : Stop k) := (board X).atSet (¬ₚearly i)
 /-- Columns among first i but past first j. -/
-def band (j i : Stop k) := left X i ⊓ right X j
-
-@[legal] theorem legal_left : Legal (left X (k:=k)) := by unfold left; legal
-@[legal] theorem legal_right : Legal (right X (k:=k)) := by unfold right; legal
-
-@[legal] theorem legal_band : Legal (band X (k:=k)) := by unfold band; legal
+@[legal_def 6] def band (j i : Stop k) := left X i ⊓ right X j
 
 theorem mono {i j : Stop k} (le : hval j ≤ hval i) : left X j ≤ left X i :=
   (board X).mono (by simp; exact fun _ h => h.trans_le le)
@@ -102,9 +97,7 @@ theorem left_dim (i : Stop k) :
 variable {X}
 
 /-- Prefix dimension profile of a cut (e.g., kernel). -/
-def stock (U : (Stage X k).Sub) (i : Stop k) := (left X i ⊓ U).dim
-
-@[legal] theorem legal_stock : Legal (stock (X:=X) (k:=k)) := by unfold stock; legal
+@[legal_def 6] def stock (U : (Stage X k).Sub) (i : Stop k) := (left X i ⊓ U).dim
 
 variable (U : (Stage X k).Sub)
 
@@ -132,9 +125,7 @@ theorem band_last (j : Stop k) :
   rw [apart,cover,Sub.dim_bot,Sub.dim_top,left_dim] at h
   rw [band,full,top_inf_eq]; linarith only [h]
 
-def key (j : HFin k) : X ⟶ₕ Stage X k := Hom.single (fun _ => X) j
-
-@[legal] theorem legal_key : Legal (key X (k:=k)) := by unfold key; legal
+@[legal_def 6] def key (j : HFin k) : X ⟶ₕ Stage X k := Hom.single (fun _ => X) j
 
 theorem key_inj (j : HFin k) : (key X j).Injective := by
   intro _ _ _ h

@@ -22,12 +22,10 @@ variable {I A : NSA.Obj.{0}} {g : Scale}
 open Classical
 
 /-- One component of the virtual probe. -/
-def chirp (s : Rod z.E) (T : Pick z.E) (q : ℝˢ) (r : Rung z.E) : Loss z.Z :=
+@[legal_def 2] def chirp (s : Rod z.E) (T : Pick z.E) (q : ℝˢ) (r : Rung z.E) : Loss z.Z :=
   if EmitAt z.E q 0 (hval r) then
     z.ping (probeLine (up s (hval r)) T) (octaveTotal z.E q 0)
   else 0
-
-@[legal] theorem legal_chirp : Legal z.chirp := by unfold chirp; legal
 
 theorem mute_chirp (s) {T} (p : Priced T) (q r) :
     Loss.Mute z.sounds (z.chirp s T q r) := by
@@ -37,10 +35,8 @@ theorem mute_chirp (s) {T} (p : Priced T) (q r) :
   · exact Loss.mute_zero
 
 /-- Charge via the full prefix, even in dense use. -/
-def peep (s : Rod z.E) (T : Pick z.E) (q : ℝˢ) : Loss z.Z :=
+@[legal_def 2] def peep (s : Rod z.E) (T : Pick z.E) (q : ℝˢ) : Loss z.Z :=
   Loss.rsum (z.chirp s T q)
-
-@[legal] theorem legal_peep : Legal z.peep := by unfold peep; legal
 
 theorem mute_peep (s) {T} (p : Priced T) (q) : Loss.Mute z.sounds (z.peep s T q) :=
   .rsum (z.mute_chirp s p q)
@@ -64,10 +60,8 @@ theorem peep_literal (s T) {q} (l : Literal z.E q) :
   exact Loss.rsum_spike _ _
 
 /-- Charge a query. -/
-def plunk (P : Pool z.E I) (u : Query z.E I) : Loss z.Z :=
+@[legal_def 3] def plunk (P : Pool z.E I) (u : Query z.E I) : Loss z.Z :=
   z.peep (P.rod u.vec) u.test u.rate
-
-@[legal] theorem legal_plunk : Legal (z.plunk (I:=I)) := by unfold plunk; legal
 
 theorem mute_plunk (h : P.Valid g u) : Loss.Mute z.sounds (z.plunk P u) :=
   z.mute_peep _ h.priced _

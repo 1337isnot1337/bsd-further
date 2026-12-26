@@ -59,11 +59,9 @@ end Flag
 namespace Sector
 variable (s : V.Sector) (X Y : V.Flag)
 
-def gain := ((s.see X).mid (s.see Y)).norm^2 - (s.see (X.mid Y)).norm^2
-@[legal] theorem legal_gain : Legal (@gain G κ C) := by unfold gain; legal
+@[legal_def 3] def gain := ((s.see X).mid (s.see Y)).norm^2 - (s.see (X.mid Y)).norm^2
 
-def charge (c : ℝˢ) (m : G.Mod c) (r : G.R) := (s.see X).excess (s.obj.const c m) r
-@[legal] theorem legal_charge : Legal (@charge G κ C) := by unfold charge; legal
+@[legal_def 3] def charge (c : ℝˢ) (m : G.Mod c) (r : G.R) := (s.see X).excess (s.obj.const c m) r
 
 theorem gain_bound (c : ℝˢ) (m : G.Mod c) {r : G.R} (h : 0 ≤ r) :
     s.gain X Y ≤

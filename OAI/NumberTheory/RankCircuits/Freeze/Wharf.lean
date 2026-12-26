@@ -29,11 +29,8 @@ abbrev wharf (z : Archive) (s : Slot) := wharfAt z s le_rfl
 namespace Torch
 
 /-- Action on slot arena. -/
-abbrev dock (T : Torch z) (s : Slot) (l : g ≤ Camp.main.G) (u : Swarm z) :=
+@[legal_def 3] abbrev dock (T : Torch z) (s : Slot) (l : g ≤ Camp.main.G) (u : Swarm z) :=
   (wharfAt z s l).act (T.cold s u)
-
-@[legal] theorem legal_dock (T : Torch z) : Legal (T.dock (g := g)) := by
-  unfold dock; legal
 
 variable (T : Torch z) (hs : z.main.Live s)
 

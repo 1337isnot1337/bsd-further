@@ -19,10 +19,8 @@ namespace Yard.Stage
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {A B : κC.Wire} {X Y : C.Obj}
   (s : Stage A X) (t : Stage B Y)
 
-abbrev prod : Stage (Knobs.prod A B) (X ×ₕ Y) :=
+@[legal_def 3] abbrev prod : Stage (Knobs.prod A B) (X ×ₕ Y) :=
   .ofProj (s.src ×ₕ t.src) (s.proj.prod t.proj)
-
-@[legal] theorem legal_prod : Legal (@prod G _ C) := by unfold prod; legal
 
 theorem pull_prod (U : X.Sub) (V : Y.Sub) :
     (s.prod t).pull (U.prod V) = (s.pull U).prod (t.pull V) := by
@@ -74,11 +72,8 @@ section
 variable {I : NSA.Obj.{0}} [G.Small I] {W : I → κC.Wire} {M : I → C.Obj}
   (P : ∀ i, Stage (W i) (M i))
 
-abbrev pi : Stage (Knobs.pi W) (Πₕ i, M i) :=
+@[legal_def 3] abbrev pi : Stage (Knobs.pi W) (Πₕ i, M i) :=
   .ofProj (Πₕ i, (P i).src) (Hom.block fun i => (P i).proj)
-
-omit [G.Small I] in
-@[legal] theorem legal_pi : Legal (@pi G _ C) := by unfold pi; legal
 
 theorem pull_pi (U : ∀ i, (M i).Sub)
     (hw : Legal W := by legal) (hm : Legal M := by legal) (hp : Legal P := by legal)

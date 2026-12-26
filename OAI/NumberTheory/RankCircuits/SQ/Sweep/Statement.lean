@@ -20,47 +20,34 @@ variable {z : Station} {k : Setup z} {I : Deck} {q : Sweep k I}
 
 variable (u : q.Run)
 
-abbrev target (i) := u.x.T i
+@[legal_def 4] abbrev target (i) := u.x.T i
 
-def floor (i) := (q.circle i).lower (u.target i)
+@[legal_def 4] def floor (i) := (q.circle i).lower (u.target i)
 def ceiling (i) := (q.circle i).upper (u.target i)
-def reply (i d) := (q.circle i).clamp (u.target i) (u.answer i d)
+@[legal_def 4] def reply (i d) := (q.circle i).clamp (u.target i) (u.answer i d)
 
 /-- Ordinary (vertical) swing. -/
-def vertical (i d) :=
+@[legal_def 4] def vertical (i d) :=
   (q.circle i).swing (u.target i) (u.answer i d)
 
 /-- The slot expense: change in the cost (negative degree)
 from target to clamped reply. -/
-def expense (i d) :=
+@[legal_def 4] def expense (i d) :=
   (k.body (q.s i) 0).dg (u.target i) -
   (k.body (q.s i) 0).dg (u.reply i d)
 
 /-- Expense, less vertical allowance. -/
-def debit (i d) :=
+@[legal_def 4] def debit (i d) :=
   u.expense i d - q.H * q.μ i * (u.vertical i d + q.r i)
 
-def high (t) := u.x.high (u.time t)
-def low (t) := u.x.low (u.time t)
-def slip (t) := q.game.receipt (u.old t) (u.new t) (u.high t) (u.low t)
+@[legal_def 4] def high (t) := u.x.high (u.time t)
+@[legal_def 4] def low (t) := u.x.low (u.time t)
+@[legal_def 4] def slip (t) := q.game.receipt (u.old t) (u.new t) (u.high t) (u.low t)
   (q.tilt (u.time t)) (u.Z.cut t)
-def chip (t) := q.game.reward (u.old t) (u.new t) (u.high t) (u.low t) (u.Z.cut t)
+@[legal_def 4] def chip (t) := q.game.reward (u.old t) (u.new t) (u.high t) (u.low t) (u.Z.cut t)
 
-def statement (i d) := q.field.area (fun t => u.slip t i d)
-def tip (i d) := q.field.area (fun t => u.chip t i d)
-
-@[legal] theorem legal_target : Legal (target (q := q)) := by unfold target; legal
-@[legal] theorem legal_floor : Legal (floor (q := q)) := by unfold floor; legal
-@[legal] theorem legal_reply : Legal (reply (q := q)) := by unfold reply; legal
-@[legal] theorem legal_vertical : Legal (vertical (q := q)) := by unfold vertical; legal
-@[legal] theorem legal_expense : Legal (expense (q := q)) := by unfold expense; legal
-@[legal] theorem legal_debit : Legal (debit (q := q)) := by unfold debit; legal
-@[legal] theorem legal_high : Legal (high (q := q)) := by unfold high; legal
-@[legal] theorem legal_low : Legal (low (q := q)) := by unfold low; legal
-@[legal] theorem legal_slip : Legal (slip (q := q)) := by unfold slip; legal
-@[legal] theorem legal_chip : Legal (chip (q := q)) := by unfold chip; legal
-@[legal] theorem legal_statement : Legal (statement (q := q)) := by unfold statement; legal
-@[legal] theorem legal_tip : Legal (tip (q := q)) := by unfold tip; legal
+@[legal_def 4] def statement (i d) := q.field.area (fun t => u.slip t i d)
+@[legal_def 4] def tip (i d) := q.field.area (fun t => u.chip t i d)
 
 theorem target_box (i) : (u.target i).box (q.wall i) :=
   (q.face i).box (u.x.target i)

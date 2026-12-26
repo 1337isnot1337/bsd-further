@@ -17,30 +17,23 @@ variable {z : Archive} (F : Cab z)
 namespace Assembly.Cab
 
 /-- Packed stage operators. -/
-def board (s : Slot) : Board lane (z.main.X s) := (z.helm s).focus F.air.mix
+@[legal_def 2] def board (s : Slot) : Board lane (z.main.X s) := (z.helm s).focus F.air.mix
 
 /-- Packed turn at lane phase. -/
-def turn (s : Slot) (w : Paint lane) :=
+@[legal_def 2] def turn (s : Slot) (w : Paint lane) :=
   F.torch.swing s F.air.home (icomp w (hpGet F.air.mix))
 
-@[legal] theorem legal_board : Legal F.board := by unfold board; legal
-@[legal] theorem legal_turn : Legal F.turn := by unfold turn; legal
-
 /-- Rescale by ε⁻¹ (capped for legality). -/
-def base (ε : ℝˢ) (p : HParam) (s : Slot) :=
+@[legal_def 2] def base (ε : ℝˢ) (p : HParam) (s : Slot) :=
   (F.lamp s p).scale (min (max ε⁻¹ 0) z.main.G.v)
 
-@[legal] theorem legal_base : Legal F.base := by unfold base; legal
-
 /-- `(F.stage ε p s).run` and `(F.stage ε p s).vote d q j ε`. -/
-def stage (ε : ℝˢ) (p : HParam) (s : Slot) : Stage (z.main.X s) where
+@[legal_def 2] def stage (ε : ℝˢ) (p : HParam) (s : Slot) : Stage (z.main.X s) where
   y := F.base ε p s
   board := F.board s
   P := z.main.rampX s
   turn := F.turn s
   legalTurn := by legal
-
-@[legal] theorem legal_stage : Legal F.stage := by unfold stage; legal
 
 
 end Assembly.Cab

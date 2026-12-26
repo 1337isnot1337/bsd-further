@@ -188,9 +188,7 @@ def clock (t : ℝˢ) := z.G.res (min (2*q.A) (max (-2*q.A) t))
 @[legal] theorem legal_clock : Legal q.clock :=
   Scale.legal_res_of_mod (by legal) (fun _ => by xtrop only [q.span_ok])
 
-def tilt (t) := q.H - q.κ * q.clock t
-
-@[legal] theorem legal_tilt : Legal q.tilt := by unfold tilt; legal
+@[legal_def 4] def tilt (t) := q.H - q.κ * q.clock t
 
 theorem clock_bound (t) :
     |q.clock t| ≤ 2*z.G.res q.A ∧ k.g.Mod (q.clock t) := by

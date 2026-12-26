@@ -53,15 +53,12 @@ variable {A : I → C.Obj} (T : (Πₕ i, A i).Sub)
 
 open Classical in
 /-- Inside a product, the part of `T` vanishing on `p` (legal product, top precision). -/
-def tail (p : IPred I) := T ⊓ pi (fun i => if i ∈ p then ⊥ else ⊤)
+@[legal_def 3] def tail (p : IPred I) := T ⊓ pi (fun i => if i ∈ p then ⊥ else ⊤)
 
 /-- Possible leading slot at `i` when all preceding slots are zero
   (legal product, top precision). -/
-def fragment (i : I) : (A i).Sub :=
+@[legal_def 3] def fragment (i : I) : (A i).Sub :=
   (Hom.eval _ i).image (T.tail (before i))
-
-@[legal] theorem legal_tail : Legal (@tail G kx C) := by unfold tail; legal
-@[legal] theorem legal_fragment : Legal (@fragment G kx C) := by unfold fragment; legal
 
 theorem tail_fullP : T.tail fullP = ⊥ := by simp [tail]
 theorem tail_emptyP (hA : Legal A := by legal) : T.tail emptyP = T := by

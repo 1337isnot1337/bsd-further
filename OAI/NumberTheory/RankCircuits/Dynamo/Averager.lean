@@ -53,7 +53,7 @@ namespace Voice
 
 variable {A : Arena topS} [A.BoxCompact] {E : EC.Env} {V : A.Obj} (v : Voice E V)
 
-def branch (i : ℕˢ) (e : Template) (t : ℝˢ) (d r : ℕˢ) :=
+@[legal_def 5] def branch (i : ℕˢ) (e : Template) (t : ℝˢ) (d r : ℕˢ) :=
   v.knot (tree (len i) e d r) t
 
 def mean (i : ℕˢ) (e : Template) (t : ℝˢ) :=
@@ -61,8 +61,6 @@ def mean (i : ℕˢ) (e : Template) (t : ℝˢ) :=
 
 def error (i : ℕˢ) (e : Template) (t : ℝˢ) :=
   (v.knot e t).d (v.mean i e t)
-
-@[legal] theorem legal_branch : Legal v.branch := by unfold branch; legal
 
 @[trop_trigger error] theorem error_nonneg (i e t) : 0 ≤ v.error i e t := Pt.d_nonneg ..
 

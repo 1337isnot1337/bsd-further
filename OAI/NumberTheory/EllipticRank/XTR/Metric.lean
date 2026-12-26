@@ -37,8 +37,7 @@ theorem d_scale (a : ℝˢ) (m : G.Mod a) :
     (X.scale a m).d (Y.scale a m) = max (G.res a) 0 * X.d Y := by
   simp only [d,finePt_scale,Pt.d_smul]
 
-def mid : V.Flag := (X+Y).scale (1/2)
-@[legal] theorem legal_mid : Legal (@mid G κ C) := by unfold mid; legal
+@[legal_def 3] def mid : V.Flag := (X+Y).scale (1/2)
 
 theorem finePt_mid :
     (X.mid Y).finePt = X.finePt.seg Y.finePt (1/2) := by
@@ -64,9 +63,8 @@ theorem mid_pair :
 
 /-- Gap for a quadrilateral with cyclic order X Y Z W.
 The comparison numerically charged during padding. -/
-def quadGap :=
+@[legal_def 3] def quadGap :=
   X.d Y^2 + Y.d Z^2 + Z.d W^2 + W.d X^2 - X.d Z^2 - Y.d W^2
-@[legal] theorem legal_quadGap : Legal (@quadGap G κ C) := by unfold quadGap; legal
 
 private lemma d_mid_aux {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (a b c d e f u v t : K)

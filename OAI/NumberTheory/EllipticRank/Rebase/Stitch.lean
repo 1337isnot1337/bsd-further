@@ -19,15 +19,12 @@ variable {L U : X.Sub} {K V : Y.Sub}
 variable {N D : C.Zone X.wire}
 
 /-- New object on same wire, `N/D`. -/
-abbrev sheetObj (X : C.Obj) {N D : C.Zone X.wire} (e : D ≤ N) : C.Obj :=
+@[legal_def 3] abbrev sheetObj (X : C.Obj) {N D : C.Zone X.wire} (e : D ≤ N) : C.Obj :=
   ⟨X.wire,N,D,e⟩
 
 /-- Relate via common representative in `U`. -/
-def stitch (U : X.Sub) (e : D ≤ N) : Trace X (sheetObj X e) :=
+@[legal_def 3] def stitch (U : X.Sub) (e : D ≤ N) : Trace X (sheetObj X e) :=
   (X ×ₕ sheetObj X e).hull (U.zone.image ((Knobs.id _).pair (Knobs.id _)))
-
-@[legal] theorem legal_sheetObj : Legal (@sheetObj G κ C) := by unfold sheetObj; legal
-@[legal] theorem legal_stitch : Legal (@stitch G κ C) := by unfold stitch; legal
 
 variable {e : D ≤ N}
 
@@ -141,10 +138,8 @@ theorem sends_wire {M F : C.Zone Y.wire} {i : F ≤ M} {s : Trace Y (sheetObj Y 
 end Anchor
 
 /-- Canonical sector quotient. -/
-def stone (s : X.Sector) : Trace X s.obj :=
+@[legal_def 3] def stone (s : X.Sector) : Trace X s.obj :=
   stitch s.hi (Sub.zone_le.mpr s.le)
-
-@[legal] theorem legal_stone : Legal (@stone G κ C) := by unfold stone; legal
 
 theorem stone_frames (s : X.Sector) : Frames (stone s) s.lo s.hi :=
   (Anchor.mk_stitch (inf_eq_right.mpr (Sub.zone_le.mpr s.le)).symm

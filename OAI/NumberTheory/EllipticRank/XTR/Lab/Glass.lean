@@ -100,10 +100,8 @@ theorem energy (x : g.cable.Wire X U) : U.energy =ₐ[p] X.energy :=
 
 variable (R : Reel p)
 
-def click (X : E.Ray) (i : ℤˢ) : D.Cut :=
+@[legal_def 8] def click (X : E.Ray) (i : ℤˢ) : D.Cut :=
   if i ≤ -R.r then ⊤ else if R.r < i then ⊥ else g.showCut (X.cut i)
-
-@[legal] theorem legal_click : Legal (g.click R) := by unfold click; legal
 
 theorem steps (X : E.Ray) (w) :
     Flag.StepCuts (fun i => g.click R X i w) (-R.r) R.r where
@@ -118,12 +116,10 @@ theorem steps (X : E.Ray) (w) :
     split_ifs <;> first | exact bot_le | exact le_top | exact m w | exfalso; xrtrop +cash
 
 /-- Use transported cuts (with endpoints fixed to top/bottom). -/
-def emit (X : E.Ray) : D.Ray where
+@[legal_def 8] def emit (X : E.Ray) : D.Ray where
   val w := (g.steps R X w).flag ((neg_nonpos.mpr R.nn).trans R.nn)
     (by push_cast; trop only [R.mod]) R.mod (by legal)
   legal := by legal
-
-@[legal] theorem legal_emit : Legal (g.emit R) := by unfold emit; legal
 
 theorem zbox (X) : (g.emit R X).ZBox R.r := by intro; dsimp [emit]; exact Flag.StepCuts.zOn _
 

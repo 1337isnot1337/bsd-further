@@ -27,7 +27,7 @@ theorem V_small (x : ℝˢ) : z.r.Mod (z.V x).dim := by
 
 theorem height_bot {A} : z.height (⊥ : z.C.Zone A) = 0 := z.Q.ht_bot
 
-abbrev secBack (x : ℝˢ) : Back z (z.V x) (z.V₂ x) where
+@[legal_def 1] abbrev secBack (x : ℝˢ) : Back z (z.V x) (z.V₂ x) where
   wire := z.w
   cold := .ofProj (z.V x) (Hom.id _)
   hot p := .ofProj (z.V₂ x p) (Hom.id _)
@@ -45,8 +45,6 @@ abbrev secBack (x : ℝˢ) : Back z (z.V x) (z.V₂ x) where
   bot _ := by rw [Stage.pull_id,Stage.pull_id]; exact z.Q.red_bot _ (A := z.w)
   top _ := by rw [Stage.pull_id,Stage.pull_id]; rfl
 
-@[legal] theorem legal_secBack : Legal z.secBack := by unfold secBack; legal
-
 theorem slice_valid (x : ℝˢ) (p : HPrime) :
     (Portal.mount (z.slice x p)).Valid z.B := by
   apply Portal.valid_mount
@@ -54,7 +52,7 @@ theorem slice_valid (x : ℝˢ) (p : HPrime) :
   · exact z.slice_surj _ _
   · exact ((z.film x p).obj.rollIm z.B).proj_ker
 
-abbrev secCover (x : ℝˢ) : Cover z.yard (z.V x) (z.Vy x) where
+@[legal_def 1] abbrev secCover (x : ℝˢ) : Cover z.yard (z.V x) (z.Vy x) where
   hot := z.V₂ x
   root := (z.secBack x).label
   way p := .mount (z.slice x p)
@@ -62,13 +60,9 @@ abbrev secCover (x : ℝˢ) : Cover z.yard (z.V x) (z.Vy x) where
   legal_way' := by legal
   valid := fun {p} _ => z.slice_valid x p
 
-@[legal] theorem legal_secCover : Legal z.secCover := by unfold secCover; legal
-
 /-- Section bundle. -/
-def sec (x : ℝˢ) : z.curve.Bundle (z.V x) (z.Vy x) :=
+@[legal_def 1] def sec (x : ℝˢ) : z.curve.Bundle (z.V x) (z.Vy x) :=
   (z.secCover x).label
-
-@[legal] theorem legal_sec : Legal z.sec := by unfold sec; legal
 
 theorem sec_straight (x : ℝˢ) : (z.secCover x).Straight := by
   intro p _

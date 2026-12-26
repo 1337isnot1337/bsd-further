@@ -62,9 +62,7 @@ namespace Cab
 variable (F : Cab z)
 
 /-- Scalar mast. -/
-def rod (s : Slot) (j : ℤˢ) := F.torch.mast s (iconst _ j)
-
-@[legal] theorem legal_rod : Legal F.rod := by unfold rod; legal
+@[legal_def 2] def rod (s : Slot) (j : ℤˢ) := F.torch.mast s (iconst _ j)
 
 theorem rod_zero {s} (h : z.main.Live s) : F.rod s 0 = 1 := by
   unfold rod

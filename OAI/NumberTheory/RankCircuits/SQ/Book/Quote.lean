@@ -30,13 +30,12 @@ def share (k : Setup z) (s : Slot) (Z : k.space.Sub)
     (M N : (k.screen s).Sub) :=
   M ⊔ (k.scan s Z ⊓ N)
 
-def rebate (k : Setup z) (s : Slot) (U : (z.V k.W.v).Sub) (X : (z.X s).Sub) :=
+@[legal_def 2] def rebate (k : Setup z) (s : Slot) (U : (z.V k.W.v).Sub) (X : (z.X s).Sub) :=
   Scale.sumOn k.roof.pays ((z.sec k.W.v).refund (k.skin s) (k.enter s) U X)
 
 section
 
 variable (k)
-@[legal] theorem legal_rebate : Legal k.rebate := by unfold rebate; legal
 
 theorem rebate_nonneg (s U X) : 0 ≤ k.rebate s U X := by
   unfold rebate; focus_sum

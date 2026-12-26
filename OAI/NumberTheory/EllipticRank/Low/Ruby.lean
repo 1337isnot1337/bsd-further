@@ -30,10 +30,8 @@ theorem amber_d (p) (a c : b.W) :
   change b.Q.red p (b.room _).d = _
   rw [b.d_prod]; exact b.Q.red_prod ..
 
-def glint (p : b.P) (U : b.Q.H.Zone (core a)) :=
+@[legal_def 1] def glint (p : b.P) (U : b.Q.H.Zone (core a)) :=
   b.emit p (fun _ => (b.lane a p).hull U) (by legal)
-
-@[legal] theorem legal_glint : Legal (@glint b) := by unfold glint; legal
 
 open Classical in
 theorem frame_glint (k : (b.amber p a).Has U) (j) :
@@ -68,13 +66,11 @@ abbrev ruby (p : b.P) : Lamp b where
     split; rfl
     exact b.amber_d ..)
 
-def melt (p : b.P) (U : b.Q.H.Zone (core a)) : b.H.Zone a :=
+@[legal_def 1] def melt (p : b.P) (U : b.Q.H.Zone (core a)) : b.H.Zone a :=
   b.q.showFilm b.t (b.glint p U)
 
 theorem hit_melt (k : (b.amber p a).Has U) : (b.ruby p).Hit U (b.melt p U) :=
   ⟨k,b.q.screen ..⟩
-
-@[legal] theorem legal_melt : Legal (@melt b) := by unfold melt; legal
 
 theorem hit_red (p) {W : b.Q.C.Zone (core a)} {w : b.C.Zone a} (e : b.pale.Hit W w) :
     (b.ruby p).Hit (b.Q.red p W) (b.red p w) := by

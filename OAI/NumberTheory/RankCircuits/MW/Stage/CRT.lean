@@ -22,8 +22,7 @@ open scoped Bounds
 variable {z : Station} (S : Stage z)
 
 
-abbrev label (D : Tariff z.k) := (S.adel D).tag
-@[legal] theorem legal_label : Legal S.label := by unfold label; legal
+@[legal_def 2] abbrev label (D : Tariff z.k) := (S.adel D).tag
 
 structure Fund (R : Tariff z.k) : Prop where
   nn : 0 ≤ R

@@ -26,16 +26,13 @@ variable (a b) (f : X ⟶ₕ Y)
 
 /-- Local deficit between reduced image-side cut and image generated
 using the reduced graph over `U`. -/
-def refund (U : X.Sub) (V : Y.Sub) (p : HPrime) : G.R :=
+@[legal_def 7] def refund (U : X.Sub) (V : Y.Sub) (p : HPrime) : G.R :=
   (b.red p (f.pass U V)).leak
     ((Hom.snd ..).pass ((a ×ᵥ b).red p (f.graphOver U)) (b.red p V))
 
 /-- Aggregate of local deficits over paying primes. -/
-def rebate (U : X.Sub) (V : Y.Sub) : G.R :=
+@[legal_def 7] def rebate (U : X.Sub) (V : Y.Sub) : G.R :=
   Scale.sumOn t.pays (a.refund b f U V)
-
-@[legal] theorem legal_refund : Legal (@refund G _ C _ H t W) := by unfold refund; legal
-@[legal] theorem legal_rebate : Legal (@rebate G _ C _ H t W) := by unfold rebate; legal
 
 theorem legal_refund_p (U : X.Sub) (V : Y.Sub) : Legal (a.refund b f U V) := by
   have ha : Legal X' := a.legal_hot

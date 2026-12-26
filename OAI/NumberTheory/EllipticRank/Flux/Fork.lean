@@ -40,10 +40,8 @@ theorem engine_id : run p (Little.id A) = Hom.id _ := Little.run_id ..
 variable {p}
 
 /-- Pair two pointers. -/
-def fork (F : Pointer p A) (H : Pointer p B) : Pointer p (Little.prod A B) :=
+@[legal_def 6] def fork (F : Pointer p A) (H : Pointer p B) : Pointer p (Little.prod A B) :=
   (run p (Little.inl ..)).comp F + (run p (Little.inr ..)).comp H
-
-@[legal] theorem legal_fork : Legal (fork (p:=p) (A:=A) (B:=B)) := by unfold fork; legal
 
 theorem fork_passable {F : Pointer p A} {H : Pointer p B} (h : Passable F) (k : Passable H) :
     Passable (fork F H) :=

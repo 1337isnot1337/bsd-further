@@ -69,12 +69,9 @@ variable (hp : z.Has p) (hs : z.Live s)
 variable (ha : z.Valid a) (hb : z.Valid b)
 
 /-- Restriction (single). -/
-def clipHull (s t p a) := z.sail s t p a a 1
+@[legal_def 3] def clipHull (s t p a) := z.sail s t p a a 1
 /-- Restriction (double). -/
-def clipHull₂ (s t p) := z.sail₂ s t p 1
-
-@[legal] theorem legal_clipHull : Legal z.clipHull := by unfold clipHull; legal
-@[legal] theorem legal_clipHull₂ : Legal z.clipHull₂ := by unfold clipHull₂; legal
+@[legal_def 3] def clipHull₂ (s t p) := z.sail₂ s t p 1
 
 include hp hs
 lemma plot_clipHull₂ (l : t ≤ s) : z.Cruise₂ (z.clipHull₂ s t p) 1 :=

@@ -19,8 +19,7 @@ structure Ready (n : ℤˢ) (x : ℤˢ → V.Sector) : Prop where
 
 def clean (x : ℤˢ → V.Sector) := ∀ i, v.Tight (x i)
 
-def nil (i : ℤˢ) := if i ≤ 0 then v.north else v.south
-@[legal] theorem legal_nil : Legal v.nil := by unfold nil; legal
+@[legal_def 10] def nil (i : ℤˢ) := if i ≤ 0 then v.north else v.south
 
 theorem ready_nil : v.Ready 0 v.nil where
   leg := by legal

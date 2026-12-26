@@ -15,15 +15,13 @@ open NSA
 
 variable {G : Scale} {kx : Sig G} {C : HX G kx} {s : Obs G} {X Y Z : C.Obj}
 
-abbrev Obj.prod (X Y : C.Obj) : C.Obj where
+@[legal_def 3] abbrev Obj.prod (X Y : C.Obj) : C.Obj where
   wire := Knobs.prod X.wire Y.wire
   num := X.num.prod Y.num
   den := X.den.prod Y.den
   le := by intro s z h; rw [Zone.mem_prod] at h ⊢; exact ⟨X.le h.1,Y.le h.2⟩
 
 scoped infixr:35 " ×ₕ " => Obj.prod
-
-@[legal] theorem Obj.legal_prod : Legal (@prod G kx C) := by unfold prod; legal
 
 namespace Descends
 
@@ -51,14 +49,10 @@ end Descends
 namespace Obj
 namespace El
 
-def fst (z : (X ×ₕ Y).El s) : X.El s := (Descends.fst X Y).act z
-def snd (z : (X ×ₕ Y).El s) : Y.El s := (Descends.snd X Y).act z
-def pair (x : X.El s) (y : Y.El s) : (X ×ₕ Y).El s :=
+@[legal_def 4] def fst (z : (X ×ₕ Y).El s) : X.El s := (Descends.fst X Y).act z
+@[legal_def 4] def snd (z : (X ×ₕ Y).El s) : Y.El s := (Descends.snd X Y).act z
+@[legal_def 4] def pair (x : X.El s) (y : Y.El s) : (X ×ₕ Y).El s :=
   (Descends.inl X Y).act x + (Descends.inr X Y).act y
-
-@[legal] theorem legal_fst : Legal (@fst G kx C s) := by unfold fst; legal
-@[legal] theorem legal_snd : Legal (@snd G kx C s) := by unfold snd; legal
-@[legal] theorem legal_pair : Legal (@pair G kx C s) := by unfold pair; legal
 
 @[simp] theorem view_fst (p : C.Pin s (X ×ₕ Y).wire) (h : p ∈ₕ (X ×ₕ Y).num) :
     ((X ×ₕ Y).view p h).fst = X.view p.fst (Zone.mem_prod.mp h).1 := rfl
@@ -124,12 +118,10 @@ end El
 
 namespace Sub
 
-def prod (U : X.Sub) (V : Y.Sub) : (X ×ₕ Y).Sub where
+@[legal_def 3] def prod (U : X.Sub) (V : Y.Sub) : (X ×ₕ Y).Sub where
   zone := U.zone.prod V.zone
   lo := by intro s z h; rw [Zone.mem_prod] at h ⊢; exact ⟨U.lo h.1,V.lo h.2⟩
   hi := by intro s z h; rw [Zone.mem_prod] at h ⊢; exact ⟨U.hi h.1,V.hi h.2⟩
-
-@[legal] theorem legal_prod : Legal (@prod G kx C) := by unfold prod; legal
 
 @[simp] theorem mem_prod {z : (X ×ₕ Y).El s} {U : X.Sub} {V : Y.Sub} :
     z ∈ₕ U.prod V ↔ z.fst ∈ₕ U ∧ z.snd ∈ₕ V := by

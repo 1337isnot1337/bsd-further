@@ -37,10 +37,8 @@ instance : AllLegal (Film h a) := ⟨fun U => U.legal_still⟩
   legal_intro P a ha U hU
   exact hU
 
-def montage (U : Film h a) : (h.box a).Sub :=
+@[legal_def 2] def montage (U : Film h a) : (h.box a).Sub :=
   Sub.pi U.still
-
-@[legal] theorem legal_montage : Legal (@montage r h) := by unfold montage; legal
 
 @[simp] theorem mem_montage {s : Obs r.G} [s.q.Small h.J] (U : Film h a)
     (x : (h.box a).El s) :
@@ -48,10 +46,8 @@ def montage (U : Film h a) : (h.box a).Sub :=
   unfold montage
   exact Sub.mem_pi (by legal) (by legal)
 
-def frame (U : Film h a) (j : h.J) : h.B.Zone (core a) :=
+@[legal_def 2] def frame (U : Film h a) (j : h.J) : h.B.Zone (core a) :=
   (U.still j).zone
-
-@[legal] theorem legal_frame : Legal (@frame r h) := by unfold frame; legal
 
 theorem lo (U : Film h a) (j) : h.d.get a j ≤ U.frame j := (U.still j).lo
 theorem hi (U : Film h a) (j) : U.frame j ≤ h.n.get a j := (U.still j).hi
@@ -83,22 +79,17 @@ instance : Min (Film h a) :=
     (U ⊓ V).montage = U.montage ⊓ V.montage :=
   Sub.pi_inf (by legal) (by legal) (by legal)
 
-def image (U : Film h a) (f : r.sig.Arr a b) : Film h b :=
+@[legal_def 2] def image (U : Film h a) (f : r.sig.Arr a b) : Film h b :=
   ⟨fun j => (h.step f j).image (U.still j),by legal⟩
 
-def pre (V : Film h b) (f : r.sig.Arr a b) : Film h a :=
+@[legal_def 2] def pre (V : Film h b) (f : r.sig.Arr a b) : Film h a :=
   ⟨fun j => (h.step f j).preimage (V.still j),by legal⟩
 
-def ker (U : Film h a) (f : r.sig.Arr a b) : Film h a :=
+@[legal_def 2] def ker (U : Film h a) (f : r.sig.Arr a b) : Film h a :=
   U ⊓ pre ⊥ f
 
-def prod (U : Film h a) (V : Film h b) : Film h (Knobs.prod a b) :=
+@[legal_def 2] def prod (U : Film h a) (V : Film h b) : Film h (Knobs.prod a b) :=
   U.pre (Knobs.fst _ _) ⊓ V.pre (Knobs.snd _ _)
-
-@[legal] theorem legal_image : Legal (@image r h) := by unfold image; legal
-@[legal] theorem legal_pre : Legal (@pre r h) := by unfold pre; legal
-@[legal] theorem legal_ker : Legal (@ker r h) := by unfold ker; legal
-@[legal] theorem legal_prod : Legal (@prod r h) := by unfold prod; legal
 
 section
 variable (U : Film h a) (V : Film h b) (f : r.sig.Arr a b) (j : h.J)

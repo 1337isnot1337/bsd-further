@@ -42,9 +42,7 @@ theorem unison (t) (l : t ≤ breaths) (j : Pipe) :
     (fun _ _ => rfl)).bake le_rfl
   exact (e j).symm.trans (e lip)
 
-def coat (s : Sheet z.E) := p.cell (stageFilm s) last lip
-
-@[legal] theorem legal_coat : Legal p.coat := by unfold coat; legal
+@[legal_def 6] def coat (s : Sheet z.E) := p.cell (stageFilm s) last lip
 
 theorem cook (s : Sheet z.E) :
     ∃ t : ℕˢ → z.Z.Pt, Legal t ∧ t 0 = 0 ∧ t breaths = p.coat s ∧

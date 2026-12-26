@@ -16,11 +16,10 @@ namespace NSA.Piece
 open Tally
 
 /-- Density of a single cell difference. -/
-def slope (x : ℝˢ) (m : G.Mod x) : Piece G :=
+@[legal_def 1] def slope (x : ℝˢ) (m : G.Mod x) : Piece G :=
   make (fun t => 2 * G.res' (if 0 < t then max (x - t) 0 else 0) (by split <;> trop)) (by legal) 0 x G.mod_zero m
     (by intro t h; simp only [Scale.res']
         rw [show (if 0 < t then max (x-t) 0 else 0) = 0 by split <;> trop,Scale.res_zero,mul_zero])
-@[legal] theorem legal_slope : Legal (@slope G) := by unfold slope; legal
 
 theorem slope_val (x : ℝˢ) (m : G.Mod x) (t) (mt : G.Mod t) :
     slope x m t = if 0 < t then 2 * max (G.res x - G.res t) 0 else 0 := by
@@ -63,9 +62,8 @@ variable {κC : HX.Sig G} {C : HX G κC} {V W : C.Obj}
 namespace Flag
 variable (X : V.Flag) (f : V ⟶ₕ W) (Y : W.Flag)
 
-def stain (t u : ℝˢ) : G.R :=
+@[legal_def 3] def stain (t u : ℝˢ) : G.R :=
   if 0 < t then 2 * (f.image (X.cut (u+t))).leak (Y.cut u) else 0
-@[legal] theorem legal_stain : Legal (@stain G _ C) := by unfold stain; legal
 
 theorem stain_support {a b} (hx : X.box a) (hy : Y.box b)
     {t u} (z : X.stain f Y t u ≠ 0) :
@@ -124,9 +122,7 @@ def pond : Piece G :=
     _,m.add n,fun i => stainRow_on _ _ _ (xs i) (ys i)⟩
 
 /-- Squared-directional leakage along a map. -/
-@[layer_integral] def bleed := (X.pond f Y).integral
-
-@[legal] theorem legal_bleed : Legal (@bleed G _ C) := by unfold bleed; legal
+@[legal_def 3, layer_integral] def bleed := (X.pond f Y).integral
 
 theorem stainRow_slide (t) (mt : G.Mod t) :
     (X.stainRow f Y t).integral =
@@ -148,13 +144,10 @@ theorem bleed_nonneg : 0 ≤ X.bleed f Y := by
 variable (Y : V.Flag)
 
 /-- Directed hinge² at zero. -/
-@[layer_integral] def pondSq := X.bleed (Hom.id V) Y
+@[legal_def 3, layer_integral] def pondSq := X.bleed (Hom.id V) Y
 
 /-- Distance². -/
-@[layer_integral] def chordSq := X.pondSq Y + Y.pondSq X
-
-@[legal] theorem legal_pondSq : Legal (@pondSq G _ C) := by unfold pondSq; legal
-@[legal] theorem legal_chordSq : Legal (@chordSq G _ C) := by unfold chordSq; legal
+@[legal_def 3, layer_integral] def chordSq := X.pondSq Y + Y.pondSq X
 
 theorem stain_id (t u) : X.stain (Hom.id V) Y t u =
     if 0 < t then 2 * (X.cut (u+t)).leak (Y.cut u) else 0 := by

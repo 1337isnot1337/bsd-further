@@ -23,26 +23,24 @@ variable {X Y Z : C.Obj} {X' Y' Z' : HPrime → H.Obj}
 
 namespace Port
 
-def prod (P Q : q.Port H) : q.Port H where
+@[legal_def 5] def prod (P Q : q.Port H) : q.Port H where
   atPrime i := P.atPrime i ×ₕ Q.atPrime i
   legal₀ := by legal
   mod_at i := by
     rw [dim_prod]
     rtrop only [P.mod_at i, Q.mod_at i]
 
-@[legal] theorem legal_prod : Legal (@prod G _ H t q) := by unfold prod; legal
-
 end Port
 
 namespace Label
 
-def cost (a : q.Label W X X') (U : X.Sub) : G.R := penalty q.c (a.reading U)
+@[legal_def 8] def cost (a : q.Label W X X') (U : X.Sub) : G.R := penalty q.c (a.reading U)
 
-def mark (a : q.Label W X X') (U : X.Sub) : G.R := a.raw.mark U - a.cost U
+@[legal_def 8] def mark (a : q.Label W X X') (U : X.Sub) : G.R := a.raw.mark U - a.cost U
 
-def red (a : q.Label W X X') := a.raw.red
+@[legal_def 8] def red (a : q.Label W X X') := a.raw.red
 
-def prod (a : q.Label W X X') (b : q.Label W Y Y') :
+@[legal_def 8] def prod (a : q.Label W X X') (b : q.Label W Y Y') :
     q.Label W (X ×ₕ Y) (fun p => X' p ×ₕ Y' p) where
   raw := a.raw ×ᵥ b.raw
   port := a.port.prod b.port
@@ -51,11 +49,6 @@ def prod (a : q.Label W X X') (b : q.Label W Y Y') :
     have : Legal X' := a.legal_hot
     have : Legal Y' := b.legal_hot
     legal
-
-@[legal] theorem legal_cost : Legal (@cost G _ C _ H t W q) := by unfold cost; legal
-@[legal] theorem legal_mark : Legal (@mark G _ C _ H t W q) := by unfold mark; legal
-@[legal] theorem legal_red : Legal (@red G _ C _ H t W q) := by unfold red; legal
-@[legal] theorem legal_prod : Legal (@prod G _ C _ H t W q) := by unfold prod; legal
 
 def Arrow (a : q.Label W X X') (b : q.Label W Y Y')
     (f : X ⟶ₕ Y) (f' : ∀ p, X' p ⟶ₕ Y' p) : Prop :=

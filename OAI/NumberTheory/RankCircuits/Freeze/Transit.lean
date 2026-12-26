@@ -23,10 +23,8 @@ def inbound (s : Slot) (U : z.main.branch) : (z.Pool s).Aut :=
   z.poolDrive s (Cab.branch U)
 
 /-- Send from high side. -/
-def outbound (s : Slot) (U : z.main.branch) : (z.Pool s).Aut :=
+@[legal_def 1] def outbound (s : Slot) (U : z.main.branch) : (z.Pool s).Aut :=
   z.poolDrive s (Cab.branch U).hiToLo
-
-@[legal] theorem legal_outbound : Legal (outbound (z:=z)) := by unfold outbound; legal
 
 namespace Clearance
 variable (l : Low s) {U : z.main.branch} (h : Clearance U)
@@ -69,12 +67,8 @@ theorem clearance : Clearance C.packet := C.admits_base.clearance
   standardize
   exact ⟨_,fun _ => rfl⟩
 
-def pilot := z.main.pilot hiSlot C.packet
+@[legal_def 1] def pilot := z.main.pilot hiSlot C.packet
 def high : z.High.Aut := atSlot hiSlot C.packet
-def insert (s : Slot) := outbound s C.packet
-
-@[legal] theorem legal_pilot : Legal (pilot (z:=z)) := by unfold pilot; legal
-
-@[legal] theorem legal_insert : Legal (insert (z:=z)) := by unfold insert; legal
+@[legal_def 1] def insert (s : Slot) := outbound s C.packet
 
 end OAI.NumberTheory.RankCircuits.Igneous.Freeze.Course

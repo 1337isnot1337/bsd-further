@@ -53,9 +53,7 @@ attribute [legal] ls lt
 attribute [instance] small
 instance : z.G.Small c.J := c.small.mono (by xtrop)
 
-abbrev node (a) := z.Lens (c.s a) (c.t a) c.p
-
-@[legal] theorem legal_node : Legal c.node := by unfold node; legal
+@[legal_def 7] abbrev node (a) := z.Lens (c.s a) (c.t a) c.p
 
 def left : q.Carriage i c.p c.node where
   left := (q.s j).a / c.ratio

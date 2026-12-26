@@ -19,8 +19,7 @@ open Stairs
 variable {G : Scale} {κC : HX.Sig G} {C : HX G κC} {κD : HX.Sig G} {D : HX G κD} {V : C.Obj} {W : D.Obj}
 variable (S : Slope V) (u : ℝˢ)
 
-def apron (r : ℝˢ) := if r ≤ u then (⊤ : V.Sub) else S.tail r
-@[legal] theorem legal_apron : Legal (S.apron u) := by unfold apron; legal
+@[legal_def 6] def apron (r : ℝˢ) := if r ≤ u then (⊤ : V.Sub) else S.tail r
 
 def shelf := ramp (S.apron u)
 lemma shelf_follows : Follows (S.apron u) (S.shelf u) :=

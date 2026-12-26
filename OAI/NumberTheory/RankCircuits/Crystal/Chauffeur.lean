@@ -36,15 +36,12 @@ lemma ready_varnish (h : Varnish z.E A) :
 section
 
 /-- Actor vertical pilot action at the main cold station. Raw. -/
-abbrev stagePilot (s : Slot) (A : ActorMat z.E) : (z.main.X s).Aut :=
+@[legal_def 1] abbrev stagePilot (s : Slot) (A : ActorMat z.E) : (z.main.X s).Aut :=
   z.main.pilot s (z.main.vert (z.mainActor A))
 
 /-- Actor vertical action at the main cold station, through g. -/
-abbrev stageOp (s : Slot) (A : ActorMat z.E) : (z.stageView s).Aut :=
+@[legal_def 1] abbrev stageOp (s : Slot) (A : ActorMat z.E) : (z.stageView s).Aut :=
   (z.stageView s).act (z.stagePilot s A)
-
-@[legal] theorem legal_stagePilot : Legal z.stagePilot := by unfold stagePilot; legal
-@[legal] theorem legal_stageOp : Legal z.stageOp := by unfold stageOp; legal
 
 lemma stagePilot_hom {s} (hs : z.main.Live s) (h : Varnish z.E A) :
     (z.stagePilot s A).hom = z.main.ver s (z.mainActor A) :=

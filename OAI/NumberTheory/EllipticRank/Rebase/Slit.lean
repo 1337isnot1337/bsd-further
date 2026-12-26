@@ -17,20 +17,16 @@ attribute [local implicit_reducible] sheets
 variable {z : Plates true} [Rooted z] (b : Span z)
 
 /-- Relation to rebased cold section, by stitching on common wire. -/
-def rx (x) : Trace (z.V x) (b.sheets.V x) :=
+@[legal_def 3] def rx (x) : Trace (z.V x) (b.sheets.V x) :=
   stitch (z.restrict b.U x) (b.sheets.den_le x)
 
 /-- Relation to rebased hot double section, again stitching. -/
-def rf₂ (x p) : Trace (z.V₂ x p) (b.sheets.V₂ x p) :=
+@[legal_def 3] def rf₂ (x p) : Trace (z.V₂ x p) (b.sheets.V₂ x p) :=
   stitch (z.bind₂ b.U p x) (b.sheets.den₂_le p x)
 
 /-- Middle-window relation via double: pull back to films, project via slices. -/
-def rf (x p) : Trace (z.Vy x p) (b.sheets.Vy x p) :=
+@[legal_def 3] def rf (x p) : Trace (z.Vy x p) (b.sheets.Vy x p) :=
   ((b.rf₂ x p).on (z.film x p) (b.sheets.film x p)).off (z.slice x p) (b.sheets.slice x p)
-
-@[legal] theorem legal_rx : Legal b.rx := by unfold rx; legal
-@[legal] theorem legal_rf₂ : Legal b.rf₂ := by unfold rf₂; legal
-@[legal] theorem legal_rf : Legal b.rf := by unfold rf; legal
 
 variable {x} (hx : z.Slim x)
 include hx

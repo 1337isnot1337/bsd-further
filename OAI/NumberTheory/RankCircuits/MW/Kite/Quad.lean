@@ -24,9 +24,7 @@ def tri (G : Scale) (s t : ℝˢ) : G.R :=
 @[legal] theorem legal_tri : Legal (tri G) := by unfold tri; legal
 
 /-- Weight = -s on (a,0]. -/
-def weight (s : ℝˢ) : G.R := lineInt a 0 (tri G s) ma
-
-@[legal] theorem legal_weight : Legal (weight a ma) := by unfold weight; legal
+@[legal_def 3] def weight (s : ℝˢ) : G.R := lineInt a 0 (tri G s) ma
 
 theorem weight_eq {s} (lo : a < s) (hi : s ≤ 0) :
     weight a ma s = -G.res s := by
@@ -47,9 +45,7 @@ theorem weight_eq {s} (lo : a < s) (hi : s ≤ 0) :
   rtrop
 
 
-def defect (U : V.Sub) := (V.dim - U.dim) / V.dim
-
-@[legal] theorem legal_defect : Legal (@defect G _ C V) := by unfold defect; legal
+@[legal_def 4] def defect (U : V.Sub) := (V.dim - U.dim) / V.dim
 
 theorem tail_lift (X : V.Flag) (U : V.Sub) :
     mom X U - mom X ⊤ = X.lift (fun W => defect (U ⊔ W)) := by

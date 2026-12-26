@@ -24,20 +24,14 @@ attribute [legal] Deck.legal
 namespace Deck
 variable (d : Deck E)
 
-def base (r : Reads) (s : Bit) := d.tok (ipair (readName r) s)
-def path (b : Bit) (q : Page) (s : Bit) (j : ℕˢ) := d.tok (ipair (pathName b q j) s)
-def x (u : Pairing) := d.base {u}
-def a (u : Pairing) (c : Cell) (s : Bit) :=
+@[legal_def 6] def base (r : Reads) (s : Bit) := d.tok (ipair (readName r) s)
+@[legal_def 6] def path (b : Bit) (q : Page) (s : Bit) (j : ℕˢ) := d.tok (ipair (pathName b q j) s)
+@[legal_def 6] def x (u : Pairing) := d.base {u}
+@[legal_def 6] def a (u : Pairing) (c : Cell) (s : Bit) :=
   (d.x u (side c s)).bend (dial G c s)
 /-- Instruction applied to singleton wave of base. -/
-def atom (b : Bit) (q : Page) (s : Bit) (i : Bank) :=
+@[legal_def 6] def atom (b : Bit) (q : Page) (s : Bit) (i : Bank) :=
   d.a (ipair b i) (q i) s
-
-@[legal] theorem legal_base : Legal d.base := by unfold base; legal
-@[legal] theorem legal_path : Legal d.path := by unfold path; legal
-@[legal] theorem legal_x : Legal d.x := by unfold x; legal
-@[legal] theorem legal_a : Legal d.a := by unfold a; legal
-@[legal] theorem legal_atom : Legal d.atom := by unfold atom; legal
 
 theorem base_wave (r s) : d.bay.Wave (d.base r s) (d.base r (rev s)) := d.wave _ _
 theorem path_wave (b q s j) :

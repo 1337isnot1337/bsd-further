@@ -21,19 +21,15 @@ namespace Pier
 variable {A B : NSA.Obj.{0}} (r : Pier z n A B)
 
 /-- Input rows on occupied address cube. -/
-def castOff (F : Inkpot p A) : Wing.Seed p n :=
+@[legal_def 6] def castOff (F : Inkpot p A) : Wing.Seed p n :=
   ⟨⟨fun x => F.val.val (r.send x),by legal⟩,fun _ => F.property _⟩
-
-@[legal] theorem legal_castOff : Legal (r.castOff (p:=p)) := by unfold castOff; legal
 
 variable [HFinite A] [HFinite B]
 
 abbrev Loom (p : z.Scope) := Wing.Press (r.wing p)
 
 /-- Paving via the cube. -/
-def pave (P : r.Loom p) (F : Inkpot p A) : p.tape.Sub := P.cut (r.castOff F)
-
-@[legal] theorem legal_pave (P : r.Loom p) : Legal (r.pave P) := by unfold pave; legal
+@[legal_def 9] def pave (P : r.Loom p) (F : Inkpot p A) : p.tape.Sub := P.cut (r.castOff F)
 
 variable [Testable (Dice n)] (P : r.Loom p)
 

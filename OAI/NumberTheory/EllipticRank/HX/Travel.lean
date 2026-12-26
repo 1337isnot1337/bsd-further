@@ -17,9 +17,7 @@ namespace Zone
 variable {U V : C.Zone A}
 
 /-- Symmetric distance between cuts/zones (also dimension of join minus dimension of meet). -/
-def delta (U V : C.Zone A) : G.R := U.leak V + V.leak U
-
-@[legal] theorem legal_delta : Legal (@delta G kx C) := by unfold delta; legal
+@[legal_def 3] def delta (U V : C.Zone A) : G.R := U.leak V + V.leak U
 
 theorem delta_nonneg (U V : C.Zone A) : 0 ≤ U.delta V :=
   add_nonneg (leak_nonneg ..) (leak_nonneg ..)

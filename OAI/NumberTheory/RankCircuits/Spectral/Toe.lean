@@ -17,14 +17,12 @@ variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ}
   (n : ℕˢ) [G.Small (HFin n)] [g.Small (HFin n)]
 
 /-- Lower-triangular Toeplitz (from i to j at offset j-i). -/
-def toe (f : ℕˢ → V.Edge) : (V.rack (HFin n)).Edge :=
+@[legal_def 4] def toe (f : ℕˢ → V.Edge) : (V.rack (HFin n)).Edge :=
   V.blocks (fun i j => if hval i ≤ hval j then f (hval j - hval i) else 0)
 
 /-- One offset. -/
 def hop (a : V.Edge) (d : ℕˢ) : (V.rack (HFin n)).Edge :=
   V.blocks (fun i j => if hval i + d = hval j then a else 0)
-
-@[legal] theorem legal_toe : Legal (@toe G g κ C) := by unfold toe; legal
 
 variable (f : ℕˢ → V.Edge) (a : V.Edge) (d : ℕˢ)
 variable {n}

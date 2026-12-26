@@ -22,14 +22,12 @@ abbrev barRed (s : Slot) (p : HPrime) (m : Mode) :=
   (z.home s m).barRed p
 
 /-- Slot-local bar reduction of flag. -/
-abbrev barDy (s : Slot) (p : HPrime) (m : Mode) :=
+@[legal_def 1] abbrev barDy (s : Slot) (p : HPrime) (m : Mode) :=
   (z.home s m).barDy p
 
 /-- CutMap on slot to local bar. -/
 abbrev barDye (s : Slot) {p : HPrime} (hp : z.Has p) (m : Mode) :=
   (z.home s m).barDye hp
-
-@[legal] theorem legal_barDy : Legal z.barDy := by unfold barDy; legal
 
 variable {s : Slot} {p : HPrime} {h : z.G.R}
 

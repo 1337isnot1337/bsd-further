@@ -72,10 +72,8 @@ theorem ear_wind (a : (z.V p.w ×ₕ z.V p.w).El o) :
   simp [ear]
 
 /-- Action: matrix from single to double width, then read. -/
-def hear (A : z.mat) : (z.V p.w).End :=
+@[legal_def 3] def hear (A : z.mat) : (z.V p.w).End :=
   s.ear.comp (z.vx p.w p.double A)
-
-@[legal] theorem legal_hear : Legal s.hear := by unfold hear; legal
 
 /-- For a passing matrix, equivalence with even a single-width witness. -/
 theorem heard {A} (h : z.Pass p.w p.double A) (a : (z.V p.w).El o) :

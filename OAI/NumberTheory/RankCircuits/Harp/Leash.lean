@@ -67,9 +67,7 @@ open Tally
 variable (z : Archive) [z.Ukulele] (s : Rod z.E)
 
 /-- Sum of tilt checks (unscaled). -/
-def leash := Loss.rsum (fun i => z.harp.note (tiltNote s i))
-
-@[legal] theorem legal_leash : Legal z.leash := by unfold leash; legal
+@[legal_def 2] def leash := Loss.rsum (fun i => z.harp.note (tiltNote s i))
 
 theorem mute_leash : Loss.Mute z.sounds (z.leash s) :=
   Loss.Mute.rsum fun _ => z.mute_note _

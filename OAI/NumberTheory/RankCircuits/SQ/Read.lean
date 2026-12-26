@@ -16,14 +16,14 @@ open scoped Classical
 
 variable {z : Station} (k : Setup z)
 
-abbrev screen (s) := (k.port s).total
+@[legal_def 2] abbrev screen (s) := (k.port s).total
 
 /-- Readout on a single node. Includes the tuning. -/
-def pixel (s) (U : (z.X s).Sub) (i : k.Rix) : (k.node s i).Sub :=
+@[legal_def 2] def pixel (s) (U : (z.X s).Sub) (i : k.Rix) : (k.node s i).Sub :=
   (k.tuned s i .canon).image (z.paint s (k.prime i) .canon U)
 
 /-- Reading a cut on the full screen. -/
-def read (s) (U : (z.X s).Sub) : (k.screen s).Sub :=
+@[legal_def 2] def read (s) (U : (z.X s).Sub) : (k.screen s).Sub :=
   Sub.pi (k.pixel s U)
 
 def spin (s : Slot) (d : k.corr.samples) : k.screen s ⟶ₕ k.screen s :=
@@ -33,15 +33,9 @@ def spin (s : Slot) (d : k.corr.samples) : k.screen s ⟶ₕ k.screen s :=
 def cost (s) (U : (z.X s).Sub) : z.G.R :=
   penalty k.corr.c (fun d => (k.spin s d).image (k.read s U))
 
-@[legal] theorem legal_screen : Legal k.screen := by unfold screen; legal
-@[legal] theorem legal_pixel : Legal k.pixel := by unfold pixel; legal
-@[legal] theorem legal_read : Legal k.read := by unfold read; legal
-
-def eye (s : Slot) (M : Swatch) :
+@[legal_def 2] def eye (s : Slot) (M : Swatch) :
     (k.port s).Sensor (fun p => z.Y s p (M p)) :=
   fun i => k.tuned s i (M (k.prime i))
-
-@[legal] theorem legal_eye : Legal k.eye := by unfold eye; legal
 
 variable {s : Slot} {M : Swatch}
 

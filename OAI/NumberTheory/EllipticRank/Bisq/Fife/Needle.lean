@@ -34,9 +34,7 @@ namespace Needle
 open Signal
 variable [z.Paver] (n : Needle z) (v w : Temp z.E)
 
-def wave := amp (n.book.flag v)
-
-@[legal] theorem legal_wave : Legal n.wave := by unfold wave; legal
+@[legal_def 3] def wave := amp (n.book.flag v)
 
 theorem quiet : n.wave (silence z.E) = silent z := by
   funext i; unfold wave amp silence silent
@@ -69,9 +67,7 @@ theorem thin (h : Soft v) (i) : (n.flake v i).Box short := by
   rw [flake,tooth,ite_eq_left h]
   exact fine.fits _
 
-def stem : Signal z := fun i => (n.flake v i).toRaw
-
-@[legal] theorem legal_stem : Legal n.stem := by unfold stem; legal
+@[legal_def 3] def stem : Signal z := fun i => (n.flake v i).toRaw
 
 variable {v w}
 

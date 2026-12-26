@@ -16,13 +16,10 @@ namespace Sector
 
 variable (s : V.Sector)
 
-def downMap : CutMap V s.obj := ⟨s.down,s.down_mono,s.down_bot,s.down_top,by legal⟩
+@[legal_def 3] def downMap : CutMap V s.obj := ⟨s.down,s.down_mono,s.down_bot,s.down_top,by legal⟩
 
 /-- Induced flag on a sector. -/
-def see := s.downMap.map
-
-@[legal] theorem legal_downMap : Legal (@downMap G κ C) := by unfold downMap; legal
-@[legal] theorem legal_see : Legal (@see G κ C) := by unfold see; legal
+@[legal_def 3] def see := s.downMap.map
 
 variable (X Y : V.Flag)
 
@@ -85,9 +82,7 @@ variable (X Y : V.Flag)
   ring
 
 /-- Jensen excess at a cut. -/
-def fat (A : V.Sub) := (X.mid Y).moment A - (X.moment A + Y.moment A) / 2
-
-@[legal] theorem legal_fat : Legal (@fat G κ C) := by unfold fat; legal
+@[legal_def 3] def fat (A : V.Sub) := (X.mid Y).moment A - (X.moment A + Y.moment A) / 2
 
 @[simp] theorem fat_bot : X.fat Y ⊥ = 0 := by simp [fat]
 @[simp] theorem fat_top : X.fat Y ⊤ = 0 := by simp [fat]

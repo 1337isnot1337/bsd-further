@@ -92,11 +92,9 @@ theorem square_all (s : Scene p) (i j) (ne : i ≠ j) :
       s.push_fixed i _ hi,Hom.id_comp,Hom.comp_id]
 
 /-- Whole completion. -/
-def ride (s : Scene p) (i : Color) : V ⟶ₕ V :=
+@[legal_def 6] def ride (s : Scene p) (i : Color) : V ⟶ₕ V :=
   Hom.advance (width p i) (a.mod_width i) (fun k => a.edge (s.push i k) i)
     (by legal) (width p i)
-
-@[legal] theorem legal_ride : Legal a.ride := by unfold ride; legal
 
 theorem ride_in (s i) : (a.ride s i).image (a.store s) ≤ a.store (s.fill i) := by
   have h := Hom.advance_in _ (a.mod_width i) (fun k => a.edge (s.push i k) i)
@@ -143,9 +141,7 @@ theorem ride_comm (s i j) (ne : i ≠ j) :
 
 /-- Kernel of completion along a color (within state space).
 By small cokernel its dimension is approximately the dimension loss. -/
-def drop (s : Scene p) (i) := a.store s ⊓ (a.ride s i).ker
-
-@[legal] theorem legal_drop : Legal a.drop := by unfold drop; legal
+@[legal_def 6] def drop (s : Scene p) (i) := a.store s ⊓ (a.ride s i).ker
 
 theorem drop_bill (s i) :
     let loss := (a.store s).dim - (a.store (s.fill i)).dim

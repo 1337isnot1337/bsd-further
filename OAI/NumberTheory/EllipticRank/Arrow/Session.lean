@@ -16,8 +16,7 @@ attribute [local implicit_reducible] Knobs.prod Knobs.pi
 variable {z : Playhouse} (b : Showpiece z) (v : View)
 
 /-- Solo plate section as a subobject of booth. -/
-abbrev pit (x : ℝˢ) : (z.box v).Sub := (z.box v).subzone ((b.plates v .solo).v x)
-@[legal] theorem legal_pit : Legal (b.pit v) := by unfold pit; legal
+@[legal_def 3] abbrev pit (x : ℝˢ) : (z.box v).Sub := (z.box v).subzone ((b.plates v .solo).v x)
 
 abbrev _root_.OAI.NumberTheory.EllipticRank.Casting.Playhouse.soloBand (z : Playhouse) (v : View) :
     Housing.Action (z.showing v).env (z.showing v).stock (z.box v) :=

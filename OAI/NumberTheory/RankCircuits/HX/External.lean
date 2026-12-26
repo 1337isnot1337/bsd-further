@@ -94,19 +94,16 @@ def act : X.El s → Y.El s :=
   legal
 
 /-- (Low-level) image and preimage operations. -/
-def push (U : X.Sub) : Y.Sub :=
+@[legal_def 3] def push (U : X.Sub) : Y.Sub :=
   ⟨U.zone.image f ⊔ Y.den, le_sup_right, sup_le
     ((Zone.image_mono f U.hi).trans h.num_image) Y.le⟩
 
-def pull (V : Y.Sub) : X.Sub :=
+@[legal_def 3] def pull (V : Y.Sub) : X.Sub :=
   ⟨X.num.whereIn f V.zone,
     by
       intro s x hx; rw [Zone.mem_whereIn]
       exact ⟨X.le hx,V.lo (h.den hx)⟩,
     by intro s x hx; exact (Zone.mem_whereIn.mp hx).1⟩
-
-@[legal] theorem legal_push : Legal (@push G kx C) := by unfold push; legal
-@[legal] theorem legal_pull : Legal (@pull G kx C) := by unfold pull; legal
 
 @[hx_mem] theorem mem_push {U : X.Sub} {y : Y.El s} :
     y ∈ₕ h.push U ↔ ∃ x ∈ₕ U, h.act x = y := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.WC.Shrink
@@ -24,12 +25,10 @@ variable {X₀ Y₀ : HPrime → H.Obj}
   {s : Scale}
 
 /-- Effect on pole locally: graph wear minus source wear. -/
-def damage (a : W.Bundle X X') (b : W.Bundle Y Y')
+@[legal_def 7] def damage (a : W.Bundle X X') (b : W.Bundle Y Y')
     (i : ∀ p, X₀ p ⟶ₕ X' p) (j : ∀ p, Y₀ p ⟶ₕ Y' p)
     (f : X ⟶ₕ Y) (p : HPrime) : G.R :=
   (a ×ᵥ b).wear (fun p => (i p).prod (j p)) f.graph p - a.wear i ⊤ p
-
-@[legal] theorem legal_damage : Legal (@damage G _ C _ H t W) := by unfold damage; legal
 
 /-- Formula for damage at a prime where the map specialises. -/
 theorem Spec.damage_eq [W.Sound] {f f'} (hf : a.Spec b p f f')

@@ -15,9 +15,8 @@ variable {G H D : Scale} {κ : HX.Sig G} {C : HX G κ} {κ₂ : HX.Sig H} {E : H
 variable {V : E.Obj} {O : C.Obj} (v : Vertical D V O)
 
 /-- Nonnegative version. -/
-def toll (x : V.Sector) := max (v.slack x) 0
+@[legal_def 10] def toll (x : V.Sector) := max (v.slack x) 0
 
-@[legal] theorem legal_toll : Legal v.toll := by unfold toll; legal
 theorem toll_nonneg (x) : 0 ≤ v.toll x := le_max_right ..
 
 theorem toll_comp (x y) :
@@ -90,10 +89,8 @@ variable {I : NSA.Obj.{0}} [G.Small I] [H.Small I]
 variable {z : I → V.Sector}
 
 open Classical in
-def partials (z : I → V.Sector) (p : IPred I) :=
+@[legal_def 10] def partials (z : I → V.Sector) (p : IPred I) :=
   v.south ⊔ Sector.join (fun i => if i ∈ p then z i else ⊥)
-@[legal] theorem legal_partials : Legal (@partials G H D κ C κ₂ E V O v) := by
-  unfold partials; legal
 
 variable (lz : Legal z)
 include lz

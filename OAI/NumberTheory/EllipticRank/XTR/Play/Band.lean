@@ -39,10 +39,8 @@ structure Band (d : Deck E) where
 
 @[local trop_unfold] private abbrev bins := QN 503500000
 
-def grid (n : ℕˢ) : ℤˢ :=
+@[legal_def 0] def grid (n : ℕˢ) : ℤˢ :=
   hfloor (((Q 2000)⁻¹ + 2*catchMax*(n / δ : ℝˢ))/divisor.val)
-
-@[legal] theorem legal_grid : Legal grid := by unfold grid; legal
 
 private theorem grid_floor (n) :
     divisor.val * grid n ≤ (Q 2000)⁻¹ + 2*catchMax*(n / δ : ℝˢ) ∧

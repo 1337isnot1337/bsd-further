@@ -25,20 +25,16 @@ namespace Menu
 variable (d : Menu p)
 
 /-- Source reward at tilt t. -/
-def left (t : z.G.R) (a : p.Seat) (U : a.X.Sub) : z.G.R :=
+@[legal_def 4] def left (t : z.G.R) (a : p.Seat) (U : a.X.Sub) : z.G.R :=
   d.B a U + (1-t)*U.dim
 
 /-- Destination reward at tilt t. -/
-def right (t : z.G.R) (a : p.Seat) (U : a.X.Sub) : z.G.R :=
+@[legal_def 4] def right (t : z.G.R) (a : p.Seat) (U : a.X.Sub) : z.G.R :=
   d.B a U + d.D a U + (-1-t)*U.dim
 
 /-- Pair potential to maximize. -/
-def pot (t : z.G.R) (a : p.Seat) (x : a.X.Sector) :=
+@[legal_def 4] def pot (t : z.G.R) (a : p.Seat) (x : a.X.Sector) :=
   d.left t a x.lo + d.right t a x.hi
-
-@[legal] theorem legal_left : Legal (@left z _ m p) := by unfold left; legal
-@[legal] theorem legal_right : Legal (@right z _ m p) := by unfold right; legal
-@[legal] theorem legal_pot : Legal (@pot z _ m p) := by unfold pot; legal
 
 variable (t : z.G.R)
 

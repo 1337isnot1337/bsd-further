@@ -61,10 +61,8 @@ namespace Span
 variable {z : Plates true} (b : Span z)
 
 /-- Between-cut difference of lengths modulo `D`. -/
-def spread {s p m} (D : (z.Y s p m).Sub) :=
+@[legal_def 2] def spread {s p m} (D : (z.Y s p m).Sub) :=
   (z.knot b.U s p m).leak D - (z.knot b.L s p m).leak D
-
-@[legal] theorem legal_spread : Legal (@spread z b) := by unfold spread; legal
 
 theorem amount_nonneg : 0 ≤ b.amount := sub_nonneg.mpr (z.mass_mono b.le)
 

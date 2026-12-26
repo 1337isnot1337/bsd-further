@@ -41,7 +41,7 @@ abbrev pool : Pool (z.input .high) where
   rich := by pstd; exact P.rich
   small := z.rollSmall
 
-def paint (k : (z.showing .high).U) :
+@[legal_def 1] def paint (k : (z.showing .high).U) :
     z.pool.Paint (@Knobs.prod (z.input .high).knobs (z.rawWire .high) (z.rawWire .high)) where
   src := (z.showing .high).pairWire
   batch := (z.showing .high).note ((z.showing .high).mask k)
@@ -50,9 +50,6 @@ def paint (k : (z.showing .high).U) :
   lock := 0
   fine := (z.showing .high).fine_note _
   allowed := by pstd; intro; exact ⟨_,rfl⟩
-
-@[legal] theorem legal_paint : Legal z.paint := by
-  unfold paint; legal
 
 theorem read_paint (k) :
     (z.paint k).read (z.fuel .high).toMill = z.pins .high k := by

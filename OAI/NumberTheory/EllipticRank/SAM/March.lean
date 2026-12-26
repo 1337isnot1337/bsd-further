@@ -63,14 +63,11 @@ namespace March
 variable {s} {T : s.I ⟶ᵢ Choir I D m} (μ : s.March T)
 variable (j : HFin c.q)
 
-def anchor (x : s.Book) (v : s.I) : s.Trip :=
+@[legal_def 11] def anchor (x : s.Book) (v : s.I) : s.Trip :=
   ipair x (hsymm (Path.route μ.g x (hval j)) v)
 
-def view (x : s.Book) (v : s.I) (y : s.PathSeed) (z : c.Time) : s.Trip :=
+@[legal_def 11] def view (x : s.Book) (v : s.I) (y : s.PathSeed) (z : c.Time) : s.Trip :=
   μ.anchor j (Deck.write x (hval j) (ipair y z)) (walk s.p y c.t v)
-
-@[legal] theorem legal_anchor : Legal μ.anchor := by unfold anchor; legal
-@[legal] theorem legal_view : Legal μ.view := by unfold view; legal
 
 /-- Uniform generation from current vertex v (see `here` and `earlier`
 for dependence). -/

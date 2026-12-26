@@ -26,37 +26,27 @@ open Params Chassis Sheets Plates Trial Factory
 variable (z : Station)
 
 /-- Common target of the two projections at the hit. -/
-abbrev lensObj (n : HitSide) (L H : Slot) (p : HPrime) :=
+@[legal_def 2] abbrev lensObj (n : HitSide) (L H : Slot) (p : HPrime) :=
   z.Lens (n.low L H p) (n.high L H p) p
 
-abbrev lensLow (n : HitSide) (L H : Slot) (p : HPrime) :
+@[legal_def 2] abbrev lensLow (n : HitSide) (L H : Slot) (p : HPrime) :
     z.Y L p .canon ⟶ₕ z.lensObj n L H p :=
   z.loOn (n.low L H p) (n.high L H p) L p
 
-abbrev lensHigh (n : HitSide) (L H : Slot) (p : HPrime) :
+@[legal_def 2] abbrev lensHigh (n : HitSide) (L H : Slot) (p : HPrime) :
     z.Y H p .canon ⟶ₕ z.lensObj n L H p :=
   z.hiOn (n.low L H p) (n.high L H p) H p
 
-@[legal] theorem legal_lensObj (n : HitSide) : Legal (z.lensObj n) := by unfold lensObj; legal
-@[legal] theorem legal_lensLow (n : HitSide) : Legal (z.lensLow n) := by unfold lensLow; legal
-@[legal] theorem legal_lensHigh (n : HitSide) : Legal (z.lensHigh n) := by unfold lensHigh; legal
-
 
 /-- Projection of low reduction. -/
-abbrev lensLowAt (n : HitSide) (L H : Slot) (p : HPrime)
+@[legal_def 2] abbrev lensLowAt (n : HitSide) (L H : Slot) (p : HPrime)
     (U : (z.X L).Sub) : (z.lensObj n L H p).Sub :=
   (z.lensLow n L H p).image (z.paint L p .canon U)
 
 /-- Projection of high reduction. -/
-abbrev lensHighAt (n : HitSide) (L H : Slot) (p : HPrime)
+@[legal_def 2] abbrev lensHighAt (n : HitSide) (L H : Slot) (p : HPrime)
     (U : (z.X H).Sub) : (z.lensObj n L H p).Sub :=
   (z.lensHigh n L H p).image (z.paint H p .canon U)
-
-@[legal] theorem legal_lensLowAt (n : HitSide) : Legal (z.lensLowAt n) := by
-  unfold lensLowAt; legal
-
-@[legal] theorem legal_lensHighAt (n : HitSide) : Legal (z.lensHighAt n) := by
-  unfold lensHighAt; legal
 
 namespace LensCross
 variable {z} {n : HitSide} {L H : Slot} {S : HFinset hPrimes} {p : HPrime}

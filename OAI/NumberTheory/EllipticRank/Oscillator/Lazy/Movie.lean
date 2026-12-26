@@ -61,11 +61,11 @@ def e (a k) := (q.frame a).e (q.tap k)
 theorem nudge_triangle (a b c) : q.nudge a c ≤ q.nudge a b + q.nudge b c := V.triangle ..
 @[cash_rule rhs] theorem e_nn (a k) : 0 ≤ q.e a k := Curve.e_nn ..
 
-def step (a k) := q.e a k - q.e a (k+1)/4
+@[legal_def 4] def step (a k) := q.e a k - q.e a (k+1)/4
 
 /-- Squared-length cost at the k-th dyadic pitch,
 scaled back to units of finest pitch. -/
-def energy (a k) := q.e a k * shrinkBy k ^ 2
+@[legal_def 4] def energy (a k) := q.e a k * shrinkBy k ^ 2
 
 theorem step_eq (a k) (h : k ≤ kTop) :
     q.step a k = (q.frame a).step (q.tap k) := by
@@ -77,9 +77,6 @@ theorem energy_step (a k) (h : k ≤ kTop) :
   unfold step energy; rw [← shrink_step k h]; ring
 
 theorem step_nn (a k) (h : k ≤ kTop) : 0 ≤ q.step a k := by rw [step_eq _ _ _ h]; cash
-
-@[legal] theorem legal_energy : Legal q.energy := by unfold energy; legal
-@[legal] theorem legal_step : Legal q.step := by unfold step; legal
 
 theorem mod_top : scl.Mod kTop := by trop [bounds]
 theorem mod_below {a b : ℕˢ} (m : scl.Mod b) (h : a ≤ b) : scl.Mod a := by
@@ -102,8 +99,7 @@ theorem stretch_id (k) : stretch k ^ 2 * shrinkBy k ^ 2 = 1 := by
   have : stretch k * shrinkBy k = 1 := by unfold stretch shrinkBy; rw [← Scale.res_mul (by trop) (by trop), mul_inv_cancel₀ (by trop),Scale.res_one]
   rw [this]; ring
 
-def gap (a k) := (q.energy a 0 - q.energy a k) * stretch k ^ 2
-@[legal] theorem legal_gap : Legal q.gap := by unfold gap; legal
+@[legal_def 4] def gap (a k) := (q.energy a 0 - q.energy a k) * stretch k ^ 2
 
 theorem gap_eq (a k) :
     q.energy a 0 = (q.e a k + q.gap a k) * shrinkBy k ^ 2 := by
