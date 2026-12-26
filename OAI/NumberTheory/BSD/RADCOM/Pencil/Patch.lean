@@ -220,7 +220,7 @@ lemma Patched.presents {K : HMat ℕ → C.Cut} {Q : ι → Pen T C} {R : Pen T 
     fun hu => (hb _ hu).1, fun hu => (hb _ hu).2⟩
 
 /-- Patching fine actions. -/
-lemma Patched.fine [C.Linear KB] [C.Ab] [T.Laws] [Laws] (h : G.Patched F p)
+lemma Patched.fine [C.Linear KB] [C.Ab] [T.Laws] (h : G.Patched F p)
     (hg : Domain G.supp G.dom) (hne : G.dom.Nonempty) (hf : ∀ i, (F i).Fine)
     (hs : ∀ i, (F i).supp = G.supp) (hd : ∀ i, (F i).dom = G.dom)
     (hh : ∀ i, (F i).HomOn (F i) (p i) G.dom) :

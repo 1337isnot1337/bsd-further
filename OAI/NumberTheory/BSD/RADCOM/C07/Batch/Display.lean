@@ -29,7 +29,6 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [VMark.JointTheory] [Pen.Laws] [VMark.PECTheory]
 
 section
 variable (k L D) (p : Nat.Primes) (d : ℝ)
@@ -168,8 +167,6 @@ theorem clock_off {b} (hb : ¬ b ≤ L.B) : k.engine.clock L D b = (k.ghost L D)
 
 theorem full : (k.rig L D).gen.full (L.anchor D) = (k.ghost L D).full :=
   congrArg (fun x => (W.η.ob x).full) h.rig_obj
-
-variable [LoomTheory]
 
 theorem flag (f) : k.view L D (flagExpr L.B D f) = k.engine.flag L D f := by
   cases f with

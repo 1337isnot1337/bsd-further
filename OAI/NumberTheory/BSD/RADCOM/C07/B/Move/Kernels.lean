@@ -9,6 +9,9 @@ import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 
 /-!
 # Transport of vertical markers: masked kernels
@@ -118,7 +121,6 @@ end
 attribute [local wt] src_proj tgt_proj
 
 lemma masked [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [U.TorComplete]
-    [VMark.PECTheory] [MaskTheory]
     (t : Tail T L M φ) (f : Fiber L v.q u.q)
     (hv : v.Valid y c K) (hu : u.Valid y c' K') (hm : v.Masks y) (hm' : u.Masks y)
     (good : ∀ p ∈ P, T.E.Good p) (room : VMark.Room .E y z)
@@ -206,7 +208,7 @@ lemma fiber_push (f : W.Strong U) [f.Coords] (v : PhaseV T W P G) :
 
 /-- Masked kernels are compatible with tensoring a neutral through vertically,
 even as marker actions change. -/
-theorem spectator [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
+theorem spectator
     [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
     {v : PhaseV T W P G} {u : PhaseV T W P G'} {y z c c' K K'}
     (hv : v.Valid y c K) (hu : u.Valid y c' K') (hm : v.Masks y) (hm' : u.Masks y)

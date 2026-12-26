@@ -21,6 +21,8 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Scale
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-!
 # Ports from calibration
@@ -131,9 +133,6 @@ lemma nonempty : (h.amb.slice Duo s.D).dom.Nonempty := by
 
 variable [T.Laws] [T.Levels] {m : Mask}
 
-section
-variable [VMark.JointTheory]
-
 lemma joint : s.v.JointLaw s.S {z} :=
   h.prep.jointLaw (by simpa using h.fresh)
 
@@ -180,12 +179,7 @@ lemma rep (hf : h.amb.Fine) :
     have off : (Γ.horiz z).map c i q t = ((Γ.horiz z).obj c).id := ite_eq_right hi.2
     rw [Cable.map_mul, Cable.obj_mul, s.cable_map_off hi.1, off, Ob.id_mul]
 
-end
-
 variable [W.TorComplete]
-
-section
-variable [PhaseV.MaskTheory]
 
 lemma masked (hm : MeasurableSet m) :
     s.v.MaskedCuts s.S {z} 1 (.one s.y z) B (.coneConst {s.y} (price B) B.nuHi) (U m) := by
@@ -200,11 +194,6 @@ lemma flat (hm : MeasurableSet m) :
   have host : W.Host (h.bundlePen.obj A) (h.cut m A) :=
     ⟨pec.sound.all ha, pec.flat.le ha⟩
   exact Γ.place.flat_spec_quot h.pos.le ((W.extended _).dom host)
-
-end
-
-section
-variable [PhaseV.MaskTheory] [Pen.Laws]
 
 lemma calibration (hm : MeasurableSet m) (hc : Above b c) :
     s.v.LocalCalibration Γ.Y s.S 1 B s.w s.y z (price B) B.nuHi (U m)
@@ -222,12 +211,10 @@ lemma usable (hm : MeasurableSet m) : h.Usable m := by
   have pe := (h.calibration hm hc).pec
   exact ⟨pe.fine, pe.flat.toStable, pe.quotient⟩
 
-lemma thin_rep [VMark.JointTheory] (hm : MeasurableSet m) :
+lemma thin_rep (hm : MeasurableSet m) :
     (h.port m).tgt.Rep Duo b (h.thin m) :=
   Cable.rep_fromPen ((h.usable hm).quot.slice
     (show Duo ⊆ h.amb.supp from h.supp.symm ▸ h.subs) h.nonempty) rfl h.slice_mem
-
-variable [VMark.JointTheory]
 
 lemma sound (hm : MeasurableSet m) : (h.port m).tgt.Sound (Γ.place.Flat Γ.d) Duo b :=
   ⟨⟨_, h.thin_rep hm⟩, fun hc => h.flat hm (h.thick hc)⟩
@@ -274,8 +261,6 @@ lemma small : SmallCost h.port Γ.ω Γ.Y.c b Duo s.y z := by
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left ..)
     measureReal_nonneg) (sq_nonneg _)
 
-end
-
 /-! ### Kernel test -/
 
 abbrev loom (_ : Good s B z b) (c : Widths) : Loom W T.E.dyadic :=
@@ -288,7 +273,7 @@ abbrev event (h : Good s B z b) (c : Widths) :=
   (h.net c).event B (.one s.y z) (.coneConst {s.y} (price B) B.nuHi)
 
 /-- Take the whole-box depth-one paired grant. -/
-lemma rectangle [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
+lemma rectangle (hc : Above b c) (g : T.E.dyadic) :
     h.event c ≤ (h.net c).y s.y g 1 ⊔ (h.net c).z z g 1 := by
   have p := h.pair hc
   have l := ((h.prep.pec h.primes_E p.room).loom (h.dpY hc) (h.dpZ hc)
@@ -310,7 +295,7 @@ lemma rectangle [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
   rw [Net.rect_singleton, root, bot_sup_eq] at small
   exact small
 
-lemma pair_packet [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
+lemma pair_packet (hc : Above b c) (g : T.E.dyadic) :
     h.event c ≤ (s.proj B g c * Γ.hproj z g c).ker := by
   have vy : W.Host ((h.loom c).R.S B s.w) ((h.loom c).packY s.y B s.w g 1) :=
     h.prep.full.host ⟨(h.dpY hc).on, (h.dpY hc).wallPD.rat⟩ (.axis h.memY) B s.w g 1
@@ -328,8 +313,6 @@ lemma pair_packet [VMark.PECTheory] (hc : Above b c) (g : T.E.dyadic) :
   · refine le_trans (le_of_eq ?_) (Arr.mul_ker_le ..)
     rw [kz, Setup.Pin.proj, Ob.src_proj]
     exact Loom.locNet_z _ h.pos.le vy.bundle hz
-
-variable [VMark.PECTheory] [PhaseV.MaskTheory] [Pen.Laws]
 
 lemma kernel (hc : Above b c) (hm : MeasurableSet m) (g : T.E.dyadic) :
     ((h.port m).q c).ker ≤ ((s.proj B g c ⊚ s.loc B m c) * Γ.hproj z g c).ker := by
@@ -352,8 +335,6 @@ end PortBuild
 
 public theorem Setup.hasPorts {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P]
-    [Pen.Laws]
-    [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
     (Γ : Setup T W P) : Γ.HasPorts where
   offer {s} hs B {z} hz := by
     filter_upwards [PortBuild.eventually_price B] with b hb

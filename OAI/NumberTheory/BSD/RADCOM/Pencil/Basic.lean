@@ -9,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic
 
 * restriction (`over`)
 * congruence (`EqOn`)
-* accessing fills
+* raw modules from axis conditions
 -/
 
 @[expose] public section
@@ -234,35 +234,8 @@ end EqOn
 
 theorem Widths.subset_up (h : Widths F.supp F.dom) : F.dom ⊆ F.up.dom := h.subset_hull
 
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws]
 
-theorem RawLex.fill_lex (h : F.RawLex) : F.fill.Lex := h.fills.toLex
-
-theorem RawLex.fill_eqOn (h : F.RawLex) : F.fill.EqOn F F.dom := h.fills.toEqOn
-
-theorem RawLex.up_lex (h : F.RawLex) : F.up.Lex :=
-  h.fill_lex.over h.toGrid.hull.subset_all h.toGrid.hull
-
-theorem RawEx.up_ex (h : F.RawEx) : F.up.Ex := h.rawLex.fills.ex h
-
-theorem RawLex.up_eqOn (h : F.RawLex) : F.up.EqOn F F.dom := (F.fill.eqOn_over _).trans h.fill_eqOn
-
-theorem RawEx.ex (h : F.RawEx) (hd : Domain F.supp F.dom) : F.Ex :=
-  h.rawLex.up_eqOn.symm.ex h.up_ex (Finset.Subset.refl _) h.subset_up hd
-
-theorem RawLex.lexAt
-    (h : F.RawLex) (hu : u ∈ F.dom) (hv : u + d ∈ F.dom) (hw : u + d + d ∈ F.dom)
-    (hon : d.On F.supp) (hs : d.Step) (hp : T.Pencil d s t)
-    : F.LexAt u d s t :=
-  (h.up_eqOn.lexAt hu hv hw hp).mp (h.up_lex.lexAt (h.subset_up hu) hon hs hp)
-
-theorem RawEx.exAt
-    (h : F.RawEx) (hu : u ∈ F.dom) (hv : u + d ∈ F.dom) (hw : u + d + d ∈ F.dom) (hon : d.On F.supp)
-    (hs : d.Step) (hp : T.Pencil d s t)
-    : F.ExAt u d s t :=
-  (h.rawLex.up_eqOn.exAt hu hv hw hp).mp (h.up_ex.exAt (h.subset_up hu) hon hs hp)
-
-omit [Laws] [C.Reg] in
 theorem RawLex.of_axis
     (hd : Grid F.supp F.dom) (ha : F.Act)
     (he
@@ -270,7 +243,6 @@ theorem RawLex.of_axis
     : F.RawLex :=
   { hd, ha with exists_lex := .of_axis he }
 
-omit [Laws] [C.Reg] in
 theorem RawEx.of_axis
     (hd : Grid F.supp F.dom) (ha : F.Act)
     (he : ∀ i ∈ F.supp, ∀ u ∈ F.dom, ∀ s t, T.Pencil (.diagId {i}) s t → F.ExAt u (.diagId {i}) s t)

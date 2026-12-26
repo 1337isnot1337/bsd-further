@@ -17,7 +17,7 @@ variable
 
 variable {c : Set ℕ} {v w : HMat ℕ} {p q : Finset Pos} {n : ℕ} {t : ℝ}
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
+variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
 
 open Label Set
 open scoped Classical
@@ -144,7 +144,7 @@ private lemma integral (u) :
 
 end Ready
 
-omit [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor] in
+omit [C.Ab] [C.Linear KB] [C.Tensor] in
 private lemma same_eval {A B : C.Ob} {L : Label A.End Sample} {M : Label B.End Sample}
     (h : A = B)
     (he : ∀ (w : HMat ℕ) (t : ℝ),
@@ -356,6 +356,6 @@ private theorem build : JointTheory where
 
 end OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
-public theorem OAI.NumberTheory.BSD.RADCOM.SF.jointTheory [OAI.NumberTheory.BSD.RADCOM.Pen.Laws]
+public theorem OAI.NumberTheory.BSD.RADCOM.SF.jointTheory
     : OAI.NumberTheory.BSD.RADCOM.SF.JointTheory :=
   OAI.NumberTheory.BSD.RADCOM.SF.Frame.build

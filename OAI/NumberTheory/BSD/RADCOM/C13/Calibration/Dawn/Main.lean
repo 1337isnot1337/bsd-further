@@ -57,8 +57,6 @@ variable {b : Bank} (x : Target b) {a : HMat ℕ} {i j : ℕ}
 
 abbrev Q := b.v.preQ x.z b.B b.w x.p x.ev
 
-variable [PhaseV.ProfileTheory]
-
 namespace Spot
 
 variable {x} (ha : x.Spot a)
@@ -95,8 +93,6 @@ lemma moments (p : x.Pair i j) :
   rw [integral_const_mul, integral_const_mul]
 
 end Spot
-
-variable [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory]
 
 lemma gram_eq :
     x.H a = (x.Q b.g).gram b.Y.g Ob.rk a - (x.Q b.f).gram b.Y.g Ob.rk a :=

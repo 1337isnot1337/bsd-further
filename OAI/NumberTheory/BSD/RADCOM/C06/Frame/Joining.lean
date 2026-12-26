@@ -50,7 +50,7 @@ lemma eventually_stable (U : Ultrafilter ι) (Y : ι → Frame T C) :
     rw [← e n]
     exact RArr_eq R h
 
-variable [C.Sat] [C.Linear KB] [T.Laws] [Pen.Laws]
+variable [C.Sat] [C.Linear KB] [T.Laws]
   [C.Compatible KB] [C.Biexact]
 
 public lemma exists_join (d : Apart i j) (a : A.Ready i) (b : B.Ready j) :
@@ -83,7 +83,7 @@ public lemma exists_join (d : Apart i j) (a : A.Ready i) (b : B.Ready j) :
     filter_upwards [cq.sw s, cp.good hu, cq.good hv] with n s hu hv
     exact (h n).sw_right s hu hv
 
-omit [C.Linear KB] [T.Laws] [Pen.Laws] [C.Compatible KB] [C.Biexact] in
+omit [C.Linear KB] [T.Laws] [C.Compatible KB] [C.Biexact] in
 lemma ent_of_fin {f} (h : ∀ p : Finset Pos, (↑p : Set Pos) ⊆ i → F.Ent p G f) :
     F.Ent i G f := by
   let U : Ultrafilter ℕ := Ultrafilter.of atTop
@@ -135,7 +135,7 @@ private lemma Join.sw_right_zero (h : Join i j A B F) (s : Sw j x y) :
     F.sw x y 0 = (A.obj 0).id * B.sw x y 0 := by
   simpa using h.sw_right s .zero .zero
 
-public lemma weave_join [T.Laws] [Pen.Laws] [C.Reg]
+public lemma weave_join [T.Laws] [C.Reg]
     [C.Rectangle] [C.ProductLength] [C.Sat] [Laws T C] {A' B'} {f g}
     (h : Join i j A B F) (k : Join i j A' B' G)
     (hf : (A.tensor S).Ent i A' f) (hg : (B.tensor D).Ent j B' g) :

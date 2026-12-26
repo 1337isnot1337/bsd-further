@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Calibrate
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Range
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
+import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
 
 /-!
 # Setting up a translation along an aligned axis
@@ -18,10 +19,9 @@ private lemma axes {d} (hd : 0 < d) : PhaseV.Axes (Y d) :=
   ⟨Y_nonempty hd, Y_mod⟩
 
 public theorem translate
-    [OpenBank] [LoomTheory] [MarkerAPI] [PacketAPI] [DisplaceAPI] [Grade]
-    [VMark.PECTheory] [Pen.Laws] [Match.Service] [CostTheory] [Amp.Service]
-    [Vertical.Service] [PhaseRF.PushThm]
-    [VMark.JointTheory] [PhaseV.MaskTheory]
+    [OpenBank] [MarkerAPI] [PacketAPI] [DisplaceAPI] [Grade]
+    [Match.Service] [Amp.Service]
+    [Vertical.Service]
     : Translate where
   translates := by
     intro T _ _ _ W D _ _ _ _ _ _ Ps _ _ G i _ Q R K n M _ _ _ setup h cal aligned

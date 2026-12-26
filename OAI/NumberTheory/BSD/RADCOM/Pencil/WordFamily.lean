@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.WordAPI
 `Family.fuse`: family of product presentations with an intersection
 property. Produces a single pencil realizing all of them.
 This supplies the inductive step of the word theorem. This file
-discharges `WordService` relative to `Pen.Laws`.
+discharges `WordService`.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen.WordFamily
@@ -20,7 +20,7 @@ variable {T : Tower} {C : Sheet} {ι : Type*}
 /-! ## Gluing on cofinal grids -/
 
 section
-variable [T.Laws] [Laws] [C.Tensor] [C.Tag] [C.Linear KB]
+variable [T.Laws] [C.Tensor] [C.Tag] [C.Linear KB]
 variable (P : ι → Pen T C) (D : ι → Set (HMat ℕ)) (color : Set ℝ)
 
 /-- Glue pens agreeing on chart overlaps. Tag off the charts. -/
@@ -154,7 +154,7 @@ theorem matching
       (ej.mono (Set.subset_inter sub Set.inter_subset_right))
   ⟩
 
-variable [T.Laws] [Laws] [Nonempty ι]
+variable [T.Laws] [Nonempty ι]
 
 theorem fuse_of_products
     (fam : Family L R c) (prod : ∀ i, (P i).Product (L i) (R i)) (fine : ∀ i, (P i).Fine)
@@ -251,7 +251,7 @@ theorem shift (hab : a ⊆ b) (hb : b ⊂ S) (ha : S \ a ⊂ S)
     rwa [e₁] at p
   · exact e ▸ h.product (Finset.disjoint_sdiff.mono_left Finset.sdiff_subset) (e.symm ▸ ha)
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem sound (ha : a ⊂ S) : (P a).Sound V :=
   (h.strict ha).sound (h.input.mono ha.1) Finset.Subset.rfl
@@ -361,7 +361,7 @@ theorem local_choice
   · exact (agree p x gp y h).trans (dite_eq_left h)
   · exact (wellFounded_lt.fix_eq recStep y).symm
 
-variable [T.Laws] [Laws] [C.Reg] [C.Compatible KB]
+variable [T.Laws] [C.Reg] [C.Compatible KB]
 
 theorem exists_word (P : Finset α → Pen T C) (color : α → Set ℝ) : ∃ Q, WordOutput P color Q := by
   let G (Q : Finset α → Pen T C) (S : Finset α) :=
@@ -413,7 +413,7 @@ end OAI.NumberTheory.BSD.RADCOM.Pen.WordFamily
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen
 
-public theorem wordService [Laws] : WordService where
+public theorem wordService : WordService where
   build := WordFamily.exists_word
 
 end OAI.NumberTheory.BSD.RADCOM.Pen

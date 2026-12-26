@@ -43,7 +43,7 @@ private theorem budget (Q : Quotes X d ω Y x a p b c) (s : Fin 4 → ℍ) (r : 
   · exact bound j (m.piece j l).2 _ (m.rat j l) _ he (m.near j l)
 
 theorem bound
-    [T.Laws] [Pen.Laws]
+    [T.Laws]
     (e : Engine d ω Y) (axes : x.Valid) (sound : X.Sound v d x.supp)
     (mute : ∀ {i j}, Tile.Away i j → X.Mutes i j) (Q : Quotes X d ω Y x a p b c) (hb : 1 ≤ b)
     (hc : Above b c)

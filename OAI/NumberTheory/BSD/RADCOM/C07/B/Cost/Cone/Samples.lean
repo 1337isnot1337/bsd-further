@@ -160,7 +160,7 @@ theorem yRect_eq (s : k.Sample l t)
       = k.Vg.cross k.Hg (k.vertical k.A s.u s.g) (k.horiz (k.shift s.g + k.τ s.a) s.d s.a) := by
   rw [yRect, k.ambient_eq, k.strip_eq, Ob.cross_assoc]
 
-variable [LoomTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 theorem Y_le (s : k.Sample l t) : k.Y (t + k.δ l) ≤ k.yRect s :=
   fmeet_le_of_le s.ha <| Ob.cross_mono _ _

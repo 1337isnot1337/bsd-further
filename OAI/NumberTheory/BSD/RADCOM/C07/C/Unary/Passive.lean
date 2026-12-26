@@ -23,7 +23,7 @@ variable
 namespace Turn
 
 theorem passive
-    [T.Laws] [Steps] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Reg] [C.Linear KB]
+    [T.Laws] [C.Rectangle] [C.ProductLength] [C.Biexact] [C.Reg] [C.Linear KB]
     [C.Compatible KB]
     {Z F' H' : Pen T C} {G' : Pen T (UP u (fun _ => C))}
     (h : g.Turn F.dom F H G a) (hg : g.Valid) (hz : Z.Fine) (hf : F.Fine) (sub : F.dom ⊆ G.dom)

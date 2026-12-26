@@ -68,7 +68,6 @@ lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
     omega
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled] [W.RRegular P]
-variable [Pen.Laws]
 
 omit [W.TorComplete] [W.Scaled] in
 lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
@@ -125,8 +124,6 @@ lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
-variable [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-  [VMark.VerticalTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
     (hs : ∀ ⦃y⦄, PhaseV.Axes y → ∃ v : PhaseV T W P ⊤, v.Prepared y K Y) :
@@ -149,8 +146,6 @@ lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
 end
 
 public theorem crossingTheory
-    [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
-    [VMark.VerticalTheory]
     : PhaseV.CrossingTheory where
   rotation {T} _ _ _ {W} _ _ _ {P} _ {Y K} h hs := by
     obtain ⟨R, trace, t⟩ := (tested h hs).exists_rotation

@@ -51,7 +51,7 @@ lemma gm_comp {x y} (hq : b.OK Q) (hr : b.OK R) (hk : b.OK R')
 end
 
 section
-variable [W.Coords] [M.Laws] [T.Laws] [Pen.Laws]
+variable [W.Coords] [M.Laws] [T.Laws]
 
 attribute [local wt] src_gm tgt_gm
 

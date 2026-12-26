@@ -52,8 +52,7 @@ structure Stage (T : Tower) (W : Coh) [W.Coords] (p : Nat.Primes) where
   hp : T.E.Good p
   e : Motor d ω Y
 
-variable [Pen.Laws]
-    {s t : Finset ℕ} (P : Stage T W p)
+variable {s t : Finset ℕ} (P : Stage T W p)
 local notation "v" => W.place p
 
 namespace Stage

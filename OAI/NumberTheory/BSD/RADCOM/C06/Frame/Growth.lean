@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Slope
 
@@ -98,7 +99,7 @@ private lemma upper_bound (ht : 0 ≤ t)
 
 end
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
+variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
   [C.Length] [C.Complete] [Laws T C]
 
 namespace Ready

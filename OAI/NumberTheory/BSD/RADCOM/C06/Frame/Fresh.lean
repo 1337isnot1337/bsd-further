@@ -100,7 +100,7 @@ lemma freezes_cloud (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) 
   exact tendsto_nhds_unique_of_eventuallyEq ((fit hu).rank R (hv.good hq))
     tendsto_const_nhds ((cv.sub hq).mono fun i hq => (hf i).rank hu hq d hv)
 
-variable [Pen.Laws] {u : HMat ℕ}
+variable {u : HMat ℕ}
 
 lemma fresh_mono (h : F.Ready (cloud c)) (hp : (↑p : Set Pos) ⊆ cloud c) (hu : Ok p u) :
     ∃ (Y : Frame T C) (r : ℝ), Y.Ready (cloud c) ∧ 0 < r ∧
@@ -144,7 +144,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.SF.Frame
 
 /-- Basic frame theory over any suitable category. -/
 public theorem laws
-    [Pen.Laws]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Complete] [C.Sat] : Laws T C where

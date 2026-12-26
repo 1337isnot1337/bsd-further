@@ -68,7 +68,7 @@ end Eul.Tensorial
 namespace Tests.Tuned
 
 variable
-  {T : Tower} {C : Sheet} [T.Laws] [Pen.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
+  {T : Tower} {C : Sheet} [T.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable
   {Y : Tests T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} {J : PSys} {F G : Pen T C} {W U : HMat ℕ}
   {S : Finset Edge}

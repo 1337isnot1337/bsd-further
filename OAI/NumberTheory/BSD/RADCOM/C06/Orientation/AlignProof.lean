@@ -55,7 +55,7 @@ lemma Join.pdJoint [C.Linear KB] [C.Tensor] [C.Length]
 
 end
 
-variable [T.Laws] [Pen.Laws] [C.Linear KB]
+variable [T.Laws] [C.Linear KB]
 
 lemma peer_place {x y : Pos} {σ : Equiv.Perm ℕ} (rel : y.recopy σ = x)
     (hx : (F.pd {x}).PD x.face.supp)
@@ -79,7 +79,6 @@ lemma peer_place {x y : Pos} {σ : Equiv.Perm ℕ} (rel : y.recopy σ = x)
       ((hy.mem_iff.mp hv).on.sub (hy.mem_iff.mp hu).on) eq]
     rfl
 
-omit [Pen.Laws] in
 lemma offset_pd {W : HMat ℕ} {s} (w : W.Width s) (p : 0 ≤ W) :
     (W + (1/2 : ℚ) • HMat.diagId s).PD s := by
   rw [add_comm]
@@ -136,7 +135,7 @@ variable [C.Linear KB] [C.Tensor] [C.Length]
 def score (A : Pen T C) (r : Channel) :=
   Ori.gap (edge r.src 0) (edge r.src 1) (A.prod (place A (edge r.src 0) (edge r.src 1))) r.phase
 
-lemma score_frame [T.Laws] [Pen.Laws] [C.Ab] [C.Compatible KB] [C.Biexact]
+lemma score_frame [T.Laws] [C.Ab] [C.Compatible KB] [C.Biexact]
     (sq : Frame.Square F P) (r : Channel) :
     r.score (F.pd {start r.src 0}) = r.pulse 0 1 0 P.r := by
   rw [score,pulse,point_start,point_start,edge,edge]
@@ -163,7 +162,6 @@ lemma anchors_of_lit {A : Color → Pen T C} (h : ∀ c, Single (edge c 0) (A c)
 
 variable
   [T.Laws] [C.Ab] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.ProductLength] [C.Sat]
-  [Pen.Laws]
 
 /-- If a lit target is a limit of single-pen gap scores, then aligned anchors exist. -/
 lemma anchors_limit {A : Color → ℕ → Pen T C} (h : ∀ c i, Single (edge c 0) (A c i))
@@ -203,7 +201,7 @@ open SF
 
 /-- Alignment theorem. -/
 public theorem anchors_of_seed
-    [JointTheory] [Pen.Laws]
+    [JointTheory]
     (T : Tower) [T.Laws]
     (C : Sheet) [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact] [C.Tag]
     [C.Length] [C.ProductLength] [C.Complete] [C.FullScale] [C.Sat] [Splitting C]

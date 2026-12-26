@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Check
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Linearity
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # The new vertical action
@@ -124,7 +125,7 @@ private lemma passive_laws (hU : U.rk = 1) (hd : d.DP {p.x}) :
   exact ⟨(h.ex.slice (by rw [h.supp]; exact Finset.erase_subset ..) _).rawEx.over sub (dp_grid _),
     (h.linear.slice ..).over sub⟩
 
-lemma action [Laws] (h : Series Y p.r U l) : ∀ᶠ R in l, p.Action R := by
+lemma action (h : Series Y p.r U l) : ∀ᶠ R in l, p.Action R := by
   have hf : ∀ᶠ R in l, ∀ b ∈ dpDom p.passive, (p.left R b).Fine :=
     h.all fun _ => h.imp fun hb => h.fine (p.voter_valid hb)
   filter_upwards [hf, p.pairing h] with R hf hm
@@ -236,7 +237,7 @@ private lemma masks (hf : ∀ b B w m, b ∈ dpDom p.passive → MeasurableSet m
 
 end Action
 
-lemma after_masks [T.Laws] [Laws] (h : Series Y p.r U l) :
+lemma after_masks [T.Laws] (h : Series Y p.r U l) :
     ∀ᶠ R in l, (p.after R).Masks p.y := by
   refine (p.action h).mp ?_
   refine Eventually.mono ?_ (fun R hmask hr => hr.masks hmask)

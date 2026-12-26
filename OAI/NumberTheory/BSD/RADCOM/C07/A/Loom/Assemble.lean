@@ -1,6 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Packet
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Shape
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Full
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Jet
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.View
@@ -104,10 +107,15 @@ end Assemble
 
 open Assemble
 
-public theorem loomTheory
-    : LoomTheory := by
-  constructor
-  intro W _ _ Ps _ E h q Y Z A C m c K full good axes ha hc vp signed
+public theorem loom_law
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {Ps : GoodSet} [W.RRegular Ps]
+    (E : Curve) (h : Color)
+    {q : PacketRF W Ps (h.curve E)} {Y Z : Finset ℕ} {A C : HMat ℕ} {m : Pairing (h.curve E).dyadic}
+    {c K : ℝ} (full : q.Full Y c K)
+    (good : ∀ p ∈ Ps, E.Good p) (axes : ∀ i ∈ Z, color i = h) (ha : A.DP Y) (hc : C.DP Z)
+    (vp : m.Valid Y Z) (signed : m.Signed)
+    : (q.loom E h A C).Law Ps (.diag Y Z A C) m := by
   have st : (q.loom E h A C).Strung Ps (.diag Y Z A C) := {
     rf := (W.isRF (q.X A)).toPeriodRF
     thread := fun _ hi => threaded full ha hi

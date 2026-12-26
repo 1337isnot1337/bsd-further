@@ -69,7 +69,7 @@ private lemma Wide.isLocal (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ
     (hu : u ∈ F.dom) : ℓ.Local (X u) :=
   (hl (hf.add_step hu h.on_ h.step)).of_le (h.le hu)
 
-private lemma Wide.mono [Steps] [T.Laws]
+private lemma Wide.mono [T.Laws]
     (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ (X u)) F.dom := by
   intro u hu v hv huv
@@ -125,7 +125,7 @@ private lemma Wide.double [T.BasicLaws]
     exact (hf.lexAt hu h.on_ h.step h.pen).row_rank_eq
       (h.isLocal hf hl hu) (h.le hu) (hl hu) (h.left hu) (h.right hu)
 
-private lemma Wide.diff_mono [T.Laws] [Steps]
+private lemma Wide.diff_mono [T.Laws]
     (h : Wide F d s t X) (hf : F.Lex) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ (X u) - ℓ.obj (F.obj u)) F.dom := by
   intro u hu v hv huv
@@ -140,7 +140,7 @@ private lemma Wide.diff_mono [T.Laws] [Steps]
 
 end Amplify
 
-lemma Lex.diff_mono [T.Laws] [Steps] (hf : F.Lex) (hl : F.IsLocal ℓ)
+lemma Lex.diff_mono [T.Laws] (hf : F.Lex) (hl : F.IsLocal ℓ)
     (hon : d.On F.supp) (hd : d.Step) :
     MonotoneOn (fun u => ℓ.obj (F.obj (u+d)) - ℓ.obj (F.obj u)) F.dom := by
   obtain ⟨s,t,hp⟩ := T.exists_pencil hd
@@ -152,7 +152,7 @@ lemma Lex.diff_mono [T.Laws] [Steps] (hf : F.Lex) (hl : F.IsLocal ℓ)
       simpa using (F.map (u+d) (v+d) w).map_le_full (F.obj (u+d)).full
   exact hw.diff_mono hf hl
 
-lemma LexCut.diff_mono [C.Reg] [T.Laws] [Steps] {X : HMat ℕ → C.Cut}
+lemma LexCut.diff_mono [C.Reg] [T.Laws] {X : HMat ℕ → C.Cut}
     (h : F.LexCut X) (hf : F.Lex) (hl : F.IsLocal ℓ)
     (hon : d.On F.supp) (hd : d.Step) :
     MonotoneOn (fun u => ℓ (X (u+d)) - ℓ (X u)) F.dom := by
@@ -184,7 +184,7 @@ variable
   (hf : F.Ex) (hg : G.Lex) (hl : F.IsLocal ℓ) (hm : G.IsLocal ℓ)
 include ha hD hs hf hg hl hm
 
-variable [Steps] [C.Reg] {v : HMat ℕ}
+variable [C.Reg] {v : HMat ℕ}
 
 lemma image_diff_le
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (huv : u ≤ v)

@@ -43,8 +43,7 @@ private lemma map_ker {C : Sheet} {f p q : C.Arr} {X Y : C.Ob}
   rwₒ [Arr.map_le_iff_le_comap, ← Arr.ker_comp, ← e, Arr.ker_comp]
   exact f.comap_mono bot_le
 
-variable [Pen.Laws]
-  {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
+variable {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
   (h : Panel v y z c m)
   {A C D : HMat ℕ} {U : Set (Z G)} {e : Event}
 

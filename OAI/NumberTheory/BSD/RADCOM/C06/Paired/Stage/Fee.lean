@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Cheap rectangles
@@ -148,10 +149,8 @@ omit [T.Laws] [T.Levels] in
 lemma isRF (v : VMark T h W P) (p A) : (family v p A).IsRF P :=
   W.isRF _
 
-variable [VMark.JointTheory]
-
 lemma jointLaw (S : Session v p K) : v.JointLaw (yAxes p) (zAxes p) :=
-  VMark.JointTheory.joint S.strong.toActions S.room.disjoint
+  VMark.Actions.jointLaw S.strong.toActions S.room.disjoint
 
 lemma family_split (S : Session v p K) (a : A.DP (yAxes p)) (c : C.DP (zAxes p)) :
     family v p (A+C) = (v.q.rf A).right (W.horiz T.E C) := by
@@ -221,7 +220,7 @@ private lemma pay_z
   rw [diagonal_rat_smul]
   exact mul_le_mul_of_nonneg_left hb' g.c_pos'.le
 
-variable [W.TorComplete] [LoomTheory]
+variable [W.TorComplete]
 
 omit hx in
 private lemma rect_eq (α β : ℝ) :
@@ -238,8 +237,6 @@ private lemma rect_eq (α β : ℝ) :
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
-variable [VMark.JointTheory]
-variable [LoomTheory]
 
 private lemma fee (S : Session v p K) (f : Split p A C) (g : k.Good) (hr : r ∈ P)
     {x : Pos} (hx : x ∈ p) (α : ℝ) {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a)

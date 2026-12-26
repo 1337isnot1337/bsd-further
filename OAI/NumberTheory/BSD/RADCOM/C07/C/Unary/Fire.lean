@@ -45,7 +45,7 @@ theorem Fire.push
   exact
     ⟨h.old.pushT _, h.support, h.widths, h.new.pushT _, h.supp, h.dom, _, _, hh.pushT _, ht.push η⟩
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem Fire.natural
     {F' G'} (h : g.Fire F G) (h' : g.Fire F' G') (hg : g.Valid) {f} (hf : F.Hom F' f)

@@ -1011,6 +1011,7 @@ echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
 echo "Applying the dual sheet laws, their local form and the drum primitives directly."
 echo "Applying the wall, packet, horizontal wall and jet theorems directly."
+echo "Applying the pencil laws, the C07 pencil, cost and kernel theorems and the haar and price theorems directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
 echo "Applying free replacement, the cheap and coset theorems, the reel entropy theorem, the frame law and the venue construction directly."
@@ -1081,6 +1082,26 @@ index($1, "public theorem " j "JetLaw ")==1 ||
   index($1, "public theorem " j "Coh.HJetAPI ")==1 ||
   index($1, "public theorem " j "Coh.JetShortenAPI ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(JetLaw|Wall(Ray|Freeze|Det)?Theory|PacketRF[.](Shortening|Pricing)|LitMult[.]WallGeometry|Coh[.](AxisImageAPI|HWallsAPI|HJetAPI|JetShortenAPI))[)]", "") }
+index($1, "public theorem " j "Pen.Steps ")==1 ||
+  index($1, "public theorem " j "Pen.Laws ")==1 ||
+  index($1, "public theorem " j "VMark.JointTheory ")==1 ||
+  index($1, "public theorem " j "Cones.LoomTheory ")==1 ||
+  index($1, "public theorem " j "VMark.PECTheory ")==1 ||
+  index($1, "public theorem " j "PhaseV.MaskTheory ")==1 ||
+  index($1, "public theorem " j "VMark.VerticalTheory ")==1 ||
+  index($1, "public theorem " j "VMark.TwoPair ")==1 ||
+  index($1, "public theorem " j "Cones.CostTheory ")==1 ||
+  index($1, "public theorem " j "PhaseV.ProfileTheory ")==1 ||
+  index($1, "public theorem " j "PhaseRF.PushThm ")==1 ||
+  index($1, "public theorem " j "ST.UpgradeService ")==1 ||
+  index($1, "public theorem " j "ST.FinishService ")==1 ||
+  index($1, "public theorem " j "PhaseRF.InputThm ")==1 ||
+  index($1, "public theorem " j "C08.PhasePriceTheory ")==1 ||
+  index($1, "public theorem " j "Renew.HatTheory ")==1 ||
+  index($1, "public theorem " j "Coh.KDTheory ")==1 ||
+  index($1, "public theorem " j "Trials.SeparatorThm ")==1 ||
+  index($1, "public theorem " j "PacketRF.VMarkSeed ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(Pen[.](Steps|Laws)|VMark[.](JointTheory|PECTheory|VerticalTheory|TwoPair)|Cones[.](LoomTheory|CostTheory)|PhaseV[.](MaskTheory|ProfileTheory)|PhaseRF[.](PushThm|InputThm)|ST[.](UpgradeService|FinishService)|C08[.]PhasePriceTheory|Renew[.]HatTheory|Coh[.]KDTheory|Trials[.]SeparatorThm|PacketRF[.]VMarkSeed)[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 # The statement of the Gaussian lift no longer takes the reset theorem.
@@ -1111,7 +1132,7 @@ index($1, "public theorem " j)==1 {
   }
 }
 { print }
-END { if (removed!=78 || users!=71 || models!=214 || lifts!=1) exit 1 }
+END { if (removed!=97 || users!=60 || models!=297 || lifts!=1) exit 1 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in
   --wiring)

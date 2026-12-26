@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 
 /-!
 # Width domains
@@ -111,12 +112,6 @@ theorem Domain.inter (h : Domain S D) (h' : Domain S E) : Domain S (D ∩ E) := 
 
 /-! ## Cofinality -/
 
-theorem bound_diag (hu : u.On S) : ∃ q : ℚ, 0 < q ∧ u ≤ q • diagId S := by
-  obtain ⟨q, hq⟩ := exists_rat_gt ‖u‖
-  refine ⟨q, by exact_mod_cast lt_of_le_of_lt (norm_nonneg _) hq, ?_⟩
-  rw [← Rat.cast_smul_eq_qsmul ℝ]
-  exact hu.le_norm_smul_diagId.trans (smul_le_smul_of_nonneg_right hq.le (diagId_nonneg _))
-
 theorem eventually_le_diag (hu : u.On S) : ∀ᶠ q : ℚ in atTop, u ≤ q • diagId S := by
   obtain ⟨q, _, huq⟩ := bound_diag hu
   exact (eventually_ge_atTop q).mono fun _ h =>
@@ -178,7 +173,7 @@ theorem Cofinal.inter_domain (h : Cofinal S D) (he : Domain S E) (hne : E.Nonemp
 /-! ## Propagation by steps -/
 
 section
-variable [Steps] {P : HMat ℕ → Prop}
+variable {P : HMat ℕ → Prop}
 
 /--
 Walk from one width up to another. The step rule goes from the
@@ -191,7 +186,7 @@ theorem Domain.walk
     (step : ∀ w ∈ D, ∀ d : HMat ℕ, d.On S → d.Step → P (w + d) → P (w + d + d))
     : P v := by
   obtain ⟨q, hq, hl⟩ := h.lower hu
-  apply Steps.walk (h.width hu) (h.width hv) hle hq base
+  apply HMat.Width.walk (h.width hu) (h.width hv) hle hq base
   intro a d ha hon hs hd ha' _ hP
   have hw : a - d ∈ D := h.upper hl (ha.sub (hs.width hon)) (sub_le_sub ha' hd)
   have hh := step (a - d) hw d hon hs
@@ -209,7 +204,7 @@ theorem Domain.walk_down
     (step : ∀ w ∈ D, ∀ d : HMat ℕ, d.On S → d.Step → P (w + d) → P w)
     : P u := by
   -- Carry the implication `P a → P u` up from `a = u` to `a = v`.
-  refine Steps.walk (P := fun a => P a → P u)
+  refine HMat.Width.walk (P := fun a => P a → P u)
     (h.width hu) (h.width hv) hle one_pos _root_.id ?_ base
   intro a d ha hon hs _ hua _ ih hP
   have ha' : a ∈ D := h.upper hu ha hua

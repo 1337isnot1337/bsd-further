@@ -53,7 +53,7 @@ lemma Hom.gen {a} (h : F.Hom G a) :
 lemma Iso.gen {a} (h : F.Iso G a) :
     F.gen.Iso G.gen (fun u => W.η.arr (a u)) := h.pushT W.η
 
-lemma Separated.r_mono [Steps] [T.Laws] (h : F.Separated) :
+lemma Separated.r_mono [T.Laws] (h : F.Separated) :
     MonotoneOn (fun u => W.r (F.obj u)) F.dom :=
   h.gen.rank_mono F.gen.isLocal_loc
 
@@ -133,7 +133,7 @@ end
 
 section
 
-variable [Steps] [T.Laws] (h : Domain F.supp F.dom) (hb : F.Bun)
+variable [T.Laws] (h : Domain F.supp F.dom) (hb : F.Bun)
 include h hb
 
 lemma LexCut.reg_down (hx : F.gen.LexCut X)

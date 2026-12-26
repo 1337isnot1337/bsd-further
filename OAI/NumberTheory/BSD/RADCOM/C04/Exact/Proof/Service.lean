@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.KD
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.KDProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Plus
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Regular
@@ -18,9 +18,9 @@ open Coh Sheet.Table
 public theorem rTheory : RTheory where
   regular _ _ P _ := regular_of_ops (IsRF.zero P) (fun {_ _} => IsRF.plus) (fun {_ _} => IsRF.right)
 
-public theorem restrictionTheory [RTheory] [KDTheory] : RestrictionTheory where
+public theorem restrictionTheory [RTheory] : RestrictionTheory where
   regular_here W _ _ _ P :=
-    have := KDTheory.kd W P
+    have := Coh.kd W P
     RTheory.regular W P
 
 end OAI.NumberTheory.BSD.RADCOM

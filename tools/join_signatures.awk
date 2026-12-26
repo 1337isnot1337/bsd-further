@@ -47,5 +47,5 @@ $1 ~ /^public theorem / {
   print "theorem " p binders " : " type[name] " := ⟨" rhs "True.intro⟩"
   count++
 }
-# 208 retained upstream interfaces. Arithmetic also supplies the rational zero bound.
-END { if (count != 208) exit 1 }
+# 189 retained upstream interfaces. Arithmetic also supplies the rational zero bound.
+END { if (count != 189) exit 1 }
