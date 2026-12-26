@@ -208,7 +208,11 @@ where
       let body ← canon i (mkApp goal.appArg! (.bvar 0))
       let key := (i, body)
       if let some cached := (← get).cache[key]? then
-        let some pf := cached | throwError "cycle in legality rules:{indentExpr goal}"
+        let pf ← cached.getDM do
+          -- A premise can bind the plot whose proof is in progress outside the binder.
+          let some h ← findLocalDeclWithType? goal |
+            throwError "cycle in legality rules:{indentExpr goal}"
+          return mkFVar h
         expect goal pf
         return pf
       modify fun s => { s with cache := s.cache.insert key none }
