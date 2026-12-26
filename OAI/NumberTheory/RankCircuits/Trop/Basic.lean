@@ -20,6 +20,16 @@ omit [IsStrictOrderedRing K] in
 theorem two_le_scale (g : K) : 2 ≤ scale g := le_max_left _ _
 theorem scale_pos (g : K) : 0 < scale g := lt_of_lt_of_le zero_lt_two (two_le_scale g)
 
+omit [IsStrictOrderedRing K] in
+/-- To prove closure under addition, it suffices to preserve `P` when adding
+a term of no greater absolute value to a term satisfying `P`. -/
+theorem add_of_dominant (P : K → Prop) (hx : P x) (hy : P y)
+    (step : ∀ {a b : K}, |a| ≤ |b| → P b → P (a + b)) : P (x + y) := by
+  rcases le_total |x| |y| with h | h
+  · exact step h hy
+  · rw [add_comm]
+    exact step h hx
+
 namespace Grow
 
 omit [IsStrictOrderedRing K] in
@@ -83,9 +93,9 @@ theorem add_of_abs_le (h : |x| ≤ |y|) : x+y ≼ₐ[g] y := by
   exact mul_le_mul_of_nonneg_right (two_le_scale g) (abs_nonneg y)
 
 theorem add (h : x ≼ₐ[g] z) (h' : y ≼ₐ[g] z) : x+y ≼ₐ[g] z := by
-  rcases le_total |x| |y| with e | e
-  · exact (add_of_abs_le e).trans h'
-  · rw [add_comm]; exact (add_of_abs_le e).trans h
+  refine add_of_dominant (· ≼ₐ[g] z) h h' ?_
+  intro a b hab hb
+  exact (add_of_abs_le hab).trans hb
 
 theorem nsmul (x : K) (n : ℕ) : n • x ≼ₐ[g] x := by
   induction n with
@@ -121,8 +131,8 @@ theorem Much.trans_grow (h : x ≺ₐ[g] y) (h' : y ≼ₐ[g] z) : x ≺ₐ[g] z
 theorem Much.trans (h : x ≺ₐ[g] y) (h' : y ≺ₐ[g] z) : x ≺ₐ[g] z := h.trans_grow h'.grow
 
 theorem Much.add (h : x ≺ₐ[g] z) (h' : y ≺ₐ[g] z) : x+y ≺ₐ[g] z := by
-  rcases le_total |x| |y| with e | e
-  · exact (Grow.add_of_abs_le e).trans_much h'
-  · rw [add_comm]; exact (Grow.add_of_abs_le e).trans_much h
+  refine add_of_dominant (· ≺ₐ[g] z) h h' ?_
+  intro a b hab hb
+  exact (Grow.add_of_abs_le hab).trans_much hb
 
 end OAI.NumberTheory.RankCircuits.Growth
