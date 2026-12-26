@@ -21,15 +21,20 @@ open Sheet Filter
 
 namespace Portfolio.Record.Presses
 variable
-  {s : Kit} {Ω : Samples} {I : Type 1} [Preorder I] [Nonempty I] [IsDirectedOrder I]
-  {p : Portfolio s Ω I} {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle] [G.Ranked] [G.ProductLength]
+  {s : Kit} {Ω : Samples} {I : Type 1} [Preorder I]
+  {p : Portfolio s Ω I} {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle]
   {Φ : s.N.Map G} [Φ.PP] [Φ.Sym]
   {r : p.Record Φ} {S : Slots Φ} (h : r.Presses S)
   {C C' J : Type} [Fintype C] [Fintype C'] [Fintype J] [Nonempty C] [Nonempty C'] [Nonempty J]
   {y z : Φ.Link} {U V : G.Cut}
 include h
 
-variable [s.Law] {D : Type} [Fintype D] [Nonempty D]
+variable {D : Type} [Fintype D]
+
+theorem run_le (a : D ↪ C) (y) {i j : I} (hij : i ≤ j) : (r.run a y).Le i j :=
+  ⟨(p.step hij).ext a y.src, h.lift hij y⟩
+
+variable [Nonempty I] [IsDirectedOrder I] [G.Ranked] [G.ProductLength]
 
 theorem input (a : D ↪ C) (y) : (S.read a y).Input (S.host C y).full where
   visible_le hU := h.vis_le hU
@@ -41,8 +46,7 @@ theorem input (a : D ↪ C) (y) : (S.read a y).Input (S.host C y).full where
   full _ := h.full _ _
   deg_nonpos hU := h.deg_nonpos hU
 
-theorem run_le (a : D ↪ C) (y) {i j : I} (hij : i ≤ j) : (r.run a y).Le i j :=
-  ⟨(p.step hij).ext a y.src, h.lift hij y⟩
+variable [s.Law] [Nonempty D]
 
 theorem run_law (hp : p.Law) (a : D ↪ C) (y) : (r.run a y).Law (S.read a y) (S.host C y).full where
   toInput := h.input a y
