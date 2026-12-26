@@ -270,8 +270,7 @@ def restore (c : Continuation (trim a) S) : Continuation a S :=
       rw [enter, dite_eq_left hf]
       exact c.solar (A := A) (x := ⟨x, T.mem_trimSet hf⟩) v hx hf hd ht }
 
-variable [RescaleAPI.{1}] [ResetAPI]
-  [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
 
 lemma builder {ok final : Stage ν → Prop} (hk : Stable ok)
     (hf : Finishable ok final) : Builder s ok final := by
