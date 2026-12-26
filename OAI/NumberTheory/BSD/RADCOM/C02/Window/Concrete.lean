@@ -39,34 +39,20 @@ variable {M N : Submodule ℚ V} {W : Type*} [AddCommGroup W] [Module ℚ W]
 
 private theorem preimage_sup (f : V →ₗ[ℚ] W) (hf : Function.Surjective f) (x y : Submodule ℚ W)
     : (x ⊔ y).comap f = x.comap f ⊔ y.comap f := by
-  ext v
-  simp only [Submodule.mem_comap, Submodule.mem_sup]
-  constructor
-  · rintro ⟨x', hx, y', hy, h⟩
-    obtain ⟨a, rfl⟩ := hf x'
-    refine ⟨a, hx, v - a, ?_, by abel⟩
-    rwa [map_sub, ← h, add_sub_cancel_left]
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, ha, _, hb, (map_add f a b).symm⟩
-
-private def cols (I : Slots) (f : V →ₗ[ℚ] W) : (I → V) →ₗ[ℚ] (I → W) where
-  toFun x i := f (x i)
-  map_add' _ _ := funext fun _ => map_add ..
-  map_smul' _ _ := funext fun _ => map_smul ..
+  rw [← Submodule.map_sup_comap_of_surjective hf x y, Submodule.comap_map_eq]
+  exact sup_eq_left.mpr (le_sup_of_le_left (LinearMap.ker_le_comap f))
 
 private theorem cols_expand (I J : Slots) (f : V →ₗ[ℚ] W) (g : (I → ℚ) →ₗ[ℚ] J → ℚ) (x : I → V)
-    : cols J f (expand V g x) = expand W g (cols I f x) :=
+    : f.compLeft J (expand V g x) = expand W g (f.compLeft I x) :=
   funext fun j => map_expand f g x j
 
 variable (q : N →ₗ[ℚ] W)
 
 private def window (I : Slots) (x : Submodule ℚ (I → W)) : Submodule ℚ (I → V) :=
-  (x.comap (cols I q)).map (cols I N.subtype)
+  (x.comap (q.compLeft I)).map (N.subtype.compLeft I)
 
 private theorem mem_window (I : Slots) (x : Submodule ℚ (I → W)) (v : I → V)
-    : v ∈ window q I x ↔ ∃ y, cols I q y ∈ x ∧ cols I N.subtype y = v := by
-  rw [window, Submodule.mem_map]
-  simp only [Submodule.mem_comap]
+    : v ∈ window q I x ↔ ∃ y, q.compLeft I y ∈ x ∧ N.subtype.compLeft I y = v := Iff.rfl
 
 private theorem window_stack (K I : Slots) (x : K → Submodule ℚ (I → W))
     : striped _ (fun k => window q I (x k)) = window q (K.prod I) (striped _ x) := by
@@ -100,7 +86,7 @@ private theorem window_map (I J : Slots) (g : (I → ℚ) ≃ₗ[ℚ] J → ℚ)
 private theorem concrete_via
     [Small.{1} W] (mn : M ≤ N) (hq : Function.Surjective q) (ker : ∀ v, q v = 0 ↔ (v : V) ∈ M)
     : (concrete V).Win (boxed · M) (boxed · N) := by
-  have test (I : Slots) (y : I → N) : cols I q y = 0 ↔ cols I N.subtype y ∈ boxed I M := by
+  have test (I : Slots) (y : I → N) : q.compLeft I y = 0 ↔ N.subtype.compLeft I y ∈ boxed I M := by
     rw [funext_iff, mem_boxed]
     exact forall_congr' fun i => ker (y i)
   refine Cover.win (W := W) {
@@ -116,7 +102,7 @@ private theorem concrete_via
     mix := ?_
   }
   · intro I x hx hx'
-    refine ⟨(x.comap (cols I N.subtype)).map (cols I q), ?_⟩
+    refine ⟨(x.comap (N.subtype.compLeft I)).map (q.compLeft I), ?_⟩
     unfold window
     rw [Submodule.comap_map_eq, sup_eq_left.mpr _, Submodule.map_comap_eq_self]
     · intro v hv
