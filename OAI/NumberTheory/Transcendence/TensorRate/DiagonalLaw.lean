@@ -48,10 +48,11 @@ theorem price_increment_le_of_subset
     {I A : Finset α} (hI : I.Nonempty) (hIA : I ⊆ A)
     (z : α)
     : δ (insert z A) - δ A ≤ δ (insert z I) - δ I := by
-  have h : I ⊆ A ∩ insert z I := Finset.subset_inter hIA (Finset.subset_insert ..)
-  have h' := hsub (hI.mono h)
-  rw [Finset.union_insert, Finset.union_eq_left.mpr hIA] at h'
-  linarith only [h', hmono hI h]
+  have hIinter : I ⊆ insert z I ∩ A := Finset.subset_inter (Finset.subset_insert ..) hIA
+  have bound := hsub (hI.mono hIinter)
+  rw [Finset.insert_union, Finset.union_eq_right.mpr hIA] at bound
+  rw [sub_le_sub_iff]
+  exact (add_le_add le_rfl (hmono hI hIinter)).trans bound
 
 end Increments
 
@@ -90,14 +91,13 @@ theorem price_add_le_of_jointConvex
     (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
     : δ (S + T) ≤ δ S + δ T := by
   let r : ℝ := 1 / 2
-  have hr : 0 < r := by norm_num [r]
-  have h := hjoint (S ×ˢ T) (hS.product hT) r r hr.le hr.le (by norm_num [r])
+  have hr : 0 < r := half_pos one_pos
+  have h := hjoint (S ×ˢ T) (hS.product hT) r r hr.le hr.le (add_halves _)
   have himage : (S ×ˢ T).image (fun p ↦ r • p.1 + r • p.2) = (S + T).image (r • ·) := by
     simp only [Finset.add_def, Finset.image_image, Function.comp_def, smul_add]
-  rw [himage, hscale _ (hS.add hT) r hr, Finset.product_image_fst hT, Finset.product_image_snd hS]
-    at h
-  dsimp [r] at h
-  linarith
+  rw [himage, hscale _ (hS.add hT) r hr, Finset.product_image_fst hT,
+    Finset.product_image_snd hS, ← mul_add] at h
+  exact (mul_le_mul_iff_right₀ hr).mp h
 
 omit [Module ℝ E] in
 /-- Adding a singleton gives a translate, and adding its negative translates back. -/
@@ -108,13 +108,11 @@ theorem price_translate_of_add_le
     (S : Finset E) (hS : S.Nonempty)
     (v : E)
     : δ (S + {v}) = δ S := by
-  apply le_antisymm
-  · simpa [hsingle] using hsubadd S {v} hS (Finset.singleton_nonempty _)
-  · have h :=
-      hsubadd (S + {v}) {-v} (hS.add (Finset.singleton_nonempty _)) (Finset.singleton_nonempty _)
-    simpa only [add_assoc, Finset.singleton_add_singleton, add_neg_cancel, hsingle, add_zero,
-        show ({0} : Finset E) = 0 by rfl]
-      using h
+  have translate_le (U : Finset E) (hU : U.Nonempty) (w : E) : δ (U + {w}) ≤ δ U := by
+    simpa [hsingle] using hsubadd U {w} hU (Finset.singleton_nonempty w)
+  apply le_antisymm (translate_le S hS v)
+  simpa [add_assoc, Finset.singleton_zero] using
+    translate_le (S + {v}) (hS.add (Finset.singleton_nonempty v)) (-v)
 
 end DiagonalPrice
 
