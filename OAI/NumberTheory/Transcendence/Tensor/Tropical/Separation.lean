@@ -108,81 +108,69 @@ private structure CancelOrder (R : A → A → Prop) : Prop extends Compatible R
 private structure TotalOrder (R : A → A → Prop) : Prop extends CancelOrder R where
   total (x y : A) : R x y ∨ R y x
 
-private lemma closure_cancelOrder [SupDistrib A] (hR : Compatible R)
-    {S P : A → A → Prop} (hiff : ∀ x y, S x y ↔ ∃ c d, P c d ∧ R (x * c) (y * d))
-    (h1 : P 1 1)
-    (hmul : ∀ {c d c' d'}, P c d → P c' d' → P (c * c') (d * d'))
-    (hle : ∀ {c d}, P c d → R c d)
-    (hcan : ∀ {x y c d e}, P c d → R (x * e * c) (y * e * d) → S x y) :
-    CancelOrder S where
-  of_le h := (hiff _ _).mpr ⟨1, 1, h1, by simpa using hR.of_le h⟩
-  one_le x := (hiff _ _).mpr ⟨1, 1, h1, by simpa using hR.one_le x⟩
-  cancel h := let ⟨_, _, hP, g⟩ := (hiff _ _).mp h; hcan hP g
-  mul_right z h :=
-    let ⟨c, d, hP, g⟩ := (hiff _ _).mp h
-    (hiff _ _).mpr ⟨c, d, hP, by rw [mul_right_comm, mul_right_comm _ z]; exact hR.mul_right z g⟩
-  trans h g := by
-    obtain ⟨c, d, hP, h⟩ := (hiff _ _).mp h
-    obtain ⟨c', d', hP', g⟩ := (hiff _ _).mp g
-    refine (hiff _ _).mpr ⟨c * c', d * d', hmul hP hP', ?_⟩
-    rw [← mul_assoc]
-    refine hR.trans (hR.mul_right c' h) ?_
-    rw [mul_right_comm, mul_comm d d', ← mul_assoc]
-    exact hR.mul_right d g
-  sup_le h g := by
-    obtain ⟨c, d, hP, h⟩ := (hiff _ _).mp h
-    obtain ⟨c', d', hP', g⟩ := (hiff _ _).mp g
-    refine (hiff _ _).mpr ⟨c * c', d * d', hmul hP hP', ?_⟩
-    rw [SupDistrib.sup_mul]
-    refine hR.sup_le ?_ ?_
-    · rw [← mul_assoc, ← mul_assoc]; exact hR.mul h (hle hP')
-    · rw [mul_comm c c', ← mul_assoc, mul_comm d d', ← mul_assoc]
-      exact hR.mul g (hle hP)
-
-/-- Impose comparison `a ≤ b`. -/
+/-- Allow both a common catalyst and a power of the comparison `a ≤ b`.
+For `a = b = 1` this is exactly the catalytic preorder. -/
 private def impose (R : A → A → Prop) (a b x y : A) : Prop :=
-  ∃ n : ℕ, R (x * b ^ n) (y * (a ⊔ b) ^ n)
+  ∃ n : ℕ, catalytic R (x * b ^ n) (y * (a ⊔ b) ^ n)
 
-private lemma Compatible.expand_impose (hR : Compatible R) {n : ℕ}
-    (h : R (x * b ^ n) (y * (a ⊔ b) ^ n)) (m : ℕ) :
-    R (x * b ^ (n + m)) (y * (a ⊔ b) ^ (n + m)) := by
-  rw [pow_add, pow_add, ← mul_assoc, ← mul_assoc]
-  exact hR.mul h (hR.pow _ (hR.of_le le_sup_right))
+private lemma Compatible.imposed [SupDistrib A] (hR : Compatible R) (a b) :
+    CancelOrder (impose R a b) where
+  of_le h := ⟨0, 1, by simpa using hR.of_le h⟩
+  one_le x := ⟨0, 1, by simpa using hR.one_le x⟩
+  cancel := by
+    rintro x y e ⟨n, c, h⟩
+    refine ⟨n, e * c, ?_⟩
+    simpa only [mul_assoc, mul_left_comm, mul_comm] using h
+  mul_right z h := by
+    obtain ⟨n, c, h⟩ := h
+    refine ⟨n, c, ?_⟩
+    simpa only [mul_assoc, mul_left_comm, mul_comm] using hR.mul_right z h
+  trans h g := by
+    obtain ⟨n, c, h⟩ := h
+    obtain ⟨m, d, g⟩ := g
+    refine ⟨n + m, c * d, ?_⟩
+    have f := hR.mul_right (b ^ m * d) h
+    have k := hR.mul_right ((a ⊔ b) ^ n * c) g
+    simp only [pow_add, mul_assoc, mul_left_comm, mul_comm] at f k ⊢
+    exact hR.trans f k
+  sup_le h g := by
+    obtain ⟨n, c, h⟩ := h
+    obtain ⟨m, d, g⟩ := g
+    have mono (n : ℕ) (c : A) :=
+      hR.mul_right c (hR.pow n (hR.of_le (show b ≤ a ⊔ b from le_sup_right)))
+    refine ⟨n + m, c * d, ?_⟩
+    rw [SupDistrib.sup_mul, SupDistrib.sup_mul]
+    apply hR.sup_le
+    · simpa only [pow_add, mul_assoc, mul_left_comm, mul_comm] using hR.mul h (mono m d)
+    · simpa only [pow_add, mul_assoc, mul_left_comm, mul_comm] using hR.mul g (mono n c)
 
-private lemma CancelOrder.imposed [SupDistrib A] (hR : CancelOrder R) (a b) :
-    CancelOrder (impose R a b) :=
-  closure_cancelOrder hR.toCompatible (P := fun c d => ∃ n : ℕ, c = b ^ n ∧ d = (a ⊔ b) ^ n)
-    (fun _ _ => ⟨fun ⟨n, h⟩ => ⟨_, _, ⟨n, rfl, rfl⟩, h⟩, fun ⟨_, _, ⟨n, rfl, rfl⟩, h⟩ => ⟨n, h⟩⟩)
-    ⟨0, by simp⟩
-    (by rintro _ _ _ _ ⟨n, rfl, rfl⟩ ⟨m, rfl, rfl⟩; exact ⟨n + m, by simp [pow_add]⟩)
-    (by rintro _ _ ⟨n, rfl, rfl⟩; exact hR.pow n (hR.of_le le_sup_right))
-    (by rintro _ _ _ _ e ⟨n, rfl, rfl⟩ h
-        rw [mul_right_comm, mul_right_comm _ e] at h; exact ⟨n, hR.cancel h⟩)
-
-private lemma Compatible.sup_pow_le [SupDistrib A] (hR : Compatible R) {k : ℕ}
-    (h : ∀ i j : ℕ, i + j = k → R (x * a ^ i * b ^ j) z) :
-    R (x * (a ⊔ b) ^ k) z := by
-  induction k generalizing x with
-  | zero => simpa using h 0 0 rfl
-  | succ k ih =>
-    rw [pow_succ', ← mul_assoc, SupDistrib.mul_sup, SupDistrib.sup_mul]
-    exact hR.sup_le
-      (ih fun i j hij => by rw [mul_assoc x, ← pow_succ']; exact h _ _ (by omega))
-      (ih fun i j hij => by rw [mul_right_comm x, mul_assoc _ b, ← pow_succ']; exact h _ _ (by omega))
-
-/-- If a comparison follows from imposing in either direction, it already holds. -/
+/-- If a comparison follows from imposing in either direction, it already holds.
+Peel off one factor at a time. Once the b exponent is one, each remaining
+a factor can be paired with b to cancel a copy of their join. -/
 private lemma CancelOrder.of_both [SupDistrib A] (hR : CancelOrder R)
     (h : impose R a b x y) (g : impose R b a x y) : R x y := by
-  obtain ⟨n, hn⟩ := h
-  obtain ⟨m, hm⟩ := g
-  refine hR.cancel (c := (a ⊔ b) ^ (n + m)) (hR.sup_pow_le fun i j hij => ?_)
-  by_cases hj : n ≤ j
-  · rw [mul_right_comm, ← hij, add_comm, pow_add, ← mul_assoc y]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hj
-    exact hR.mul (hR.expand_impose hn k) (hR.pow _ (hR.of_le le_sup_left))
-  · rw [sup_comm, ← hij, pow_add, ← mul_assoc y]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show m ≤ i by omega)
-    exact hR.mul (hR.expand_impose hm k) (hR.pow _ (hR.of_le le_sup_left))
+  obtain ⟨n, c, hn⟩ := h
+  have u := hR.cancel hn
+  clear hn
+  induction n generalizing x y with
+  | zero => simpa using u
+  | succ n ih =>
+    have hr := hR.imposed b a
+    have step : R (x * b) (y * (a ⊔ b)) :=
+      ih (hr.mul g (hr.of_le le_sup_right)) (by simpa only [pow_succ', mul_assoc] using u)
+    obtain ⟨m, d, hm⟩ := g
+    have v := hR.cancel hm
+    rw [sup_comm b a] at v
+    clear hm u
+    induction m generalizing x y with
+    | zero => simpa using v
+    | succ m ih' =>
+      apply hR.cancel (c := a ⊔ b)
+      rw [SupDistrib.mul_sup]
+      refine hR.sup_le (ih' ?_ ?_) step
+      · rw [mul_right_comm x]
+        exact hR.mul step (hR.of_le le_sup_left)
+      · simpa only [pow_succ', mul_assoc] using v
 
 private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
     {bad : A → A → Prop}
@@ -190,11 +178,6 @@ private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
       ∀ S, Compatible S → (S x y ∨ S a b) → S p q)
     (ha : ∀ x y, bad x y → ¬ catalytic R x y) :
     ∃ S, TotalOrder S ∧ R ≤ S ∧ ∀ x y, bad x y → ¬ S x y := by
-  have hcat : CancelOrder (catalytic R) :=
-    closure_cancelOrder hR (P := (· = ·))
-      (fun _ _ => ⟨fun ⟨c, h⟩ => ⟨c, c, rfl, h⟩, fun ⟨_, _, rfl, h⟩ => ⟨_, h⟩⟩)
-      rfl (by rintro _ _ _ _ rfl rfl; rfl) (by rintro _ _ rfl; exact hR.refl _)
-      (by rintro _ _ _ _ e rfl h; exact ⟨e * _, by simpa only [mul_assoc] using h⟩)
   let good := {S | CancelOrder S ∧ ∀ x y, bad x y → ¬ S x y}
   obtain ⟨S, hRS, ⟨hS, hs⟩, hmax⟩ := zorn_le_nonempty₀ good (fun c hc hchain t ht => by
     have hdir := hchain.directedOn
@@ -210,13 +193,16 @@ private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
         let ⟨r, hrc, hsr, hsr'⟩ := hdir s hsc s' hsc'
         ⟨r, hrc, (hc hrc).1.sup_le (hsr _ _ h) (hsr' _ _ g)⟩ },
       fun _ _ h ⟨s, hsc, g⟩ => (hc hsc).2 _ _ h g⟩, fun s h _ _ p => ⟨s, h, p⟩⟩)
-    (catalytic R) ⟨hcat, ha⟩
+    (impose R 1 1) ⟨hR.imposed 1 1, by
+      rintro x y h ⟨n, g⟩
+      exact ha x y h (by simpa using g)⟩
   have violation (a b) (hn : ¬ S a b) : ∃ x y, bad x y ∧ impose S a b x y := by
     by_contra! h
-    have hself : impose S a b a b := ⟨1, by
-      rw [pow_one, pow_one, mul_comm]; exact hS.mul_left _ (hS.of_le le_sup_left)⟩
-    exact hn (hmax ⟨hS.imposed a b, h⟩ (fun _ _ g => ⟨0, by simpa⟩) _ _ hself)
-  refine ⟨S, ⟨hS, fun a b => ?_⟩, fun _ _ g => hRS _ _ ⟨1, by simpa using g⟩, hs⟩
+    have hself : impose S a b a b := ⟨1, 1, by
+      rw [pow_one, pow_one, mul_one, mul_one, mul_comm]
+      exact hS.mul_left _ (hS.of_le le_sup_left)⟩
+    exact hn (hmax ⟨hS.imposed a b, h⟩ (fun _ _ g => ⟨0, 1, by simpa⟩) _ _ hself)
+  refine ⟨S, ⟨hS, fun a b => ?_⟩, fun _ _ g => hRS _ _ ⟨0, 1, by simpa using g⟩, hs⟩
   by_contra! h
   obtain ⟨_, _, p, f⟩ := violation _ _ h.1
   obtain ⟨_, _, q, g⟩ := violation _ _ h.2
