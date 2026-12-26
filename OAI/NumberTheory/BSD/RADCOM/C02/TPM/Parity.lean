@@ -29,20 +29,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.TPM
 
 set_option linter.unusedSectionVars false
 
-lemma frost_sublinear (H : Frost E K) {I X : Type} [Finite X]
-    (L : Layout I X) (T : X → K) (f g : I → E) :
-    H.ice.real (L.map (f + g)) T ≤ H.ice.real (L.map f) T + H.ice.real (L.map g) T := by
-  let t : ℝ := 1/2
-  have ht : t ∈ Set.Icc (0 : ℝ) 1 := by constructor <;> norm_num [t]
-  have h := H.ice.joint L T f g ((t • ·) ∘ (f+g)) ht (fun i _ => by
-    rw [Function.comp_apply, Pi.add_apply, smul_add,
-      ← show AffineMap.lineMap (f i) (g i) t = t • f i + t • g i from by
-        rw [AffineMap.lineMap_apply_module, show 1-t=t by norm_num [t]]]
-    simp [Ice.Between, H.exact_dist, dist_left_lineMap, dist_lineMap_right,
-      abs_of_nonneg ht.1, abs_of_nonneg (sub_nonneg.mpr ht.2)])
-  rw [Layout.map_comp, H.hom _ _ (by norm_num [t])] at h
-  unfold t at h; linarith
-
 namespace Sky
 variable {σ₀ : Arch K} (A : Sky (Grove E) σ₀)
 
@@ -66,8 +52,9 @@ lemma base_shift (v : Flavor K) (t : ℕ+) (ω) {X : Type} [Finite X]
   rw [base,Quote.pull_real,Quote.pull_real,← Layout.map_comp]
   exact h
 
+omit sy in
 lemma dawn_exact :
-    ∃ H : ExactPrice E ℂ, PlacementAdd H ∧
+    ∃ H : ExactPrice E ℂ,
       ∀ {X : Type} [Finite X] (L : Layout E X) (T),
         H.real L T = A.dawn.ice.real L T := by
   obtain ⟨ω⟩ := (A.law .cold 1).μ.nonempty
@@ -84,18 +71,8 @@ lemma dawn_exact :
       by_cases n : T = 0
       · simp [n]
       rw [q.price.val_eq_real _ n, q.price.val_eq_real _ n, e, e, OAI.NumberTheory.ExtendedRiemannHypothesis.scaleBot_coe,
-        A.dawn.hom _ _ hr]
-    transl L T z := by
-      change q.price.val _ T = q.price.val _ T
-      by_cases n : T = 0
-      · simp [n]
-      rw [q.price.val_eq_real _ n, q.price.val_eq_real _ n]
-      exact congrArg _ (A.base_shift sy ..) }
-  refine ⟨H, ?_, e⟩
-  intro I X _ L T f g
-  change q.price.real _ _ ≤ q.price.real _ _ + q.price.real _ _
-  rw [e,e,e]
-  exact frost_sublinear ..
+        A.dawn.hom _ _ hr] }
+  exact ⟨H, e⟩
 
 omit sy in
 lemma map_probe {I F : Type} [Fintype I] [Field F] (e : K →+* F) (n : ℕ) :
@@ -111,10 +88,11 @@ local notation "x" => (Subtype.val : s → E)
 local notation "L" => (Layout.map (test x n) Grove.base)
 local notation "m" => Nat.card (Cell s (n + 1))
 
+omit sy in
 lemma lower :
     m * (width s * Real.log 2) ≤ A.frost.ice.real L (σ₀ ∘ probe) := by
-  obtain ⟨H,ha,e⟩ := A.dawn_exact sy
-  have h := lowerProbe ha x n
+  obtain ⟨H,e⟩ := A.dawn_exact
+  have h := lowerProbe H x n
   rw [show Finset.univ.image x = s from by ext; simp, e] at h
   rw [map_probe]
   exact h
@@ -165,7 +143,7 @@ lemma excess_le :
   rw [Mean.sub, Mean.const_mul, Mean.mul_const, Mean.const] at h
   have mp : 0 < (m:ℝ) := by exact_mod_cast Nat.card_pos
   rw [div_le_iff₀ (mul_pos mp (Real.log_pos one_lt_two))]
-  refine (sub_le_sub h (A.lower sy s n)).trans_eq ?_
+  refine (sub_le_sub h (A.lower s n)).trans_eq ?_
   rw [avgWidth, ratio]
   field_simp
   ring

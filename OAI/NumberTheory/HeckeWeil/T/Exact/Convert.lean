@@ -166,27 +166,6 @@ def price (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : Price E (Tariff.cold 
     rw [show (Tariff.cold K).c = 0 by simp, add_zero, ← flat p hd hp hs, ← quote_width p hs]
     exact (quote p).direct hs hL hT
 
-omit [FiniteDimensional ℝ E] in
-lemma subadd (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p)
-    {I : Type} (f g : I → E) (x) :
-    p (Obj.map (f + g) x) ≤ p (Obj.map f x) + p (Obj.map g x) := by
-  let t : ℝ := 1 / 2
-  have ht : t ∈ Set.Icc (0 : ℝ) 1 := by constructor <;> norm_num [t]
-  let h := (t • ·) ∘ (f + g)
-  have k (i : I) : h i = AffineMap.lineMap (f i) (g i) t := by
-    rw [AffineMap.lineMap_apply_module, show 1 - t = t by norm_num [t], ← smul_add]
-    rfl
-  let := Cube.Geodesic.geometry (Classical.arbitrary (K →+* ℂ))
-  have j := Cube.Geodesic.joint p f g h ht (fun i => by
-    rw [hd, k]
-    exact ⟨by rw [dist_left_lineMap, Real.norm_of_nonneg ht.1],
-      by rw [dist_lineMap_right, Real.norm_of_nonneg (sub_nonneg.mpr ht.2)]⟩) x
-  simp only [Price.pull_apply] at j
-  unfold h at j
-  rw [← Obj.map_map, show p (Obj.map (t • ·) _) = _ from hp _ ht.1 _] at j
-  unfold t at j
-  linarith only [j]
-
 /-- Convert a homogeneous flat price to `ExactPrice`. -/
 def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K where
   toPrice := price p hd hp
@@ -198,20 +177,6 @@ def exactPrice (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) : ExactPrice E K w
       show p (Raw.of (L.map (r • ·)) T).obj = r * p (Raw.of L T).obj from
         hp r hr.le (Raw.of L T).obj,
       mul_assoc]
-  transl L T e := by
-    change v p _ _ = v p L T
-    by_cases h : T = 0
-    · simp [h, (bot p).mpr rfl]
-    let x := (Raw.of L T).obj
-    have le (f : E → E) (c : E) : p (Obj.map (fun a => f a + c) x) ≤ p (Obj.map f x) := by
-      simpa only [p.colocate, add_zero] using! subadd p hd hp f (fun _ => c) x
-    rw [v_eq _ h, v_eq _ h]
-    congr 2
-    change p (Obj.map (· + e) x) = p x
-    apply le_antisymm
-    · simpa only [Obj.map_id] using! le id e
-    · have b := le (· + e) (-e)
-      rwa [show (fun a => a + e + -e) = id by funext; simp, Obj.map_id] at b
 
 lemma real (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) (L : Layout E X) (T : X → K) :
     (exactPrice p hd hp).real L T = p (Raw.of L T).obj * Real.log 2 := by
