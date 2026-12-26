@@ -90,7 +90,7 @@ theorem exists_budget_divisor
   have bounds (v : Place K) : f v ≤ g v ∧ g v ≤ f v + M v := by
     rcases (nonneg v).eq_or_lt with hm | hm
     · simp [g, hm.symm]
-    · simp only [g, if_neg hm.ne']
+    · simp only [g, ite_eq_right hm.ne']
       refine ⟨(div_le_iff₀ hm).mp (Int.le_ceil _), ?_⟩
       rw [← le_div_iff₀ hm, add_div, div_self hm.ne']
       exact (Int.ceil_lt_add_one _).le
