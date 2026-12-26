@@ -38,15 +38,11 @@ private theorem grid {ε L C U : ℝ} (he : 0 < ε) (hL : 1 < L) (hC : 0 < C)
   obtain ⟨N, hN⟩ := exists_nat_gt (max 0 (C * U / (ε / 8)))
   have hN0 := (max_lt_iff.mp hN).1
   have hN1 := (div_lt_iff₀ (by positivity : 0 < ε / 8)).mp (max_lt_iff.mp hN).2
-  obtain ⟨h, hh, hL', he'⟩ : ∃ h : ℝ, 0 < h ∧ 1 + N * h < L ∧ N * h * C < ε / 4 := by
-    have h1 : ∀ᶠ h : ℝ in 𝓝[>] 0, 1 + N*h < L :=
-      (show Continuous (fun h : ℝ => 1 + N * h) by fun_prop).continuousWithinAt.eventually
-        (gt_mem_nhds (by simpa))
-    have h2 : ∀ᶠ h : ℝ in 𝓝[>] 0, N*h*C < ε/4 :=
-      (show Continuous (fun h : ℝ => N * h * C) by fun_prop).continuousWithinAt.eventually
-        (gt_mem_nhds (by simpa using (show 0 < ε / 4 by positivity)))
-    exact (Eventually.and (show ∀ᶠ h : ℝ in 𝓝[>] 0, 0 < h from self_mem_nhdsWithin)
-      (h1.and h2)).exists
+  have hδ : 0 < min (L - 1) (ε / 4 / C) := lt_min (sub_pos.mpr hL) (by positivity)
+  obtain ⟨h, hh, small⟩ := exists_between (div_pos hδ hN0)
+  obtain ⟨room, err⟩ := lt_min_iff.mp ((lt_div_iff₀' hN0).mp small)
+  have hL' := lt_sub_iff_add_lt'.mp room
+  have he' := (lt_div_iff₀ hC).mp err
   refine ⟨h, hh, fun {n m} F R hm hnm hR hlip hstep => ?_⟩
   let s (j i : ℕ) := 1 - j * m + i * h
   have hs {j i} (hj : j ≤ n) (hi : i ≤ N) : s j i ∈ Icc 0 L := by
@@ -54,19 +50,19 @@ private theorem grid {ε L C U : ℝ} (he : 0 < ε) (hL : 1 < L) (hC : 0 < C)
     · exact add_nonneg (sub_nonneg.mpr (le_trans (by gcongr) hnm.le)) (by positivity)
     unfold s
     exact le_trans (add_le_add (sub_le_self _ (by positivity)) (by gcongr)) hL'.le
-  let Y (j : ℕ) := ∑ i ∈ Finset.range N, F j (s j i)
-  have hY (j : ℕ) (hj : j < n) : dist (Y j) (Y (j + 1)) ≤ m * (N * (ε / 4)) := by
+  let path (i j : ℕ) := F j (s j i)
+  have step (j : ℕ) (hj : j < n) :
+      ∑ i ∈ Finset.range N, dist (path i j) (path i (j+1)) ≤ m * (N * (ε / 4)) := by
     let r (i : ℕ) := R j (s (j + 1) i)
     have hb : r 0 - r N ≤ U :=
       sub_le_self _ (hR j hj.le _ (hs hj le_rfl)).1
         |>.trans (hR j hj.le _ (hs hj (Nat.zero_le _))).2
     calc
-      _ ≤ ∑ i ∈ Finset.range N, dist (F j (s j i)) (F (j+1) (s (j+1) i)) := dist_sum_sum_le ..
       _ ≤ ∑ i ∈ Finset.range N, m * (C * (r i - r (i+1)) + ε/8) := by
         refine Finset.sum_le_sum fun i hi => ?_
         have hi := Finset.mem_range.mp hi
         have e : s (j + 1) (i + 1) = s (j + 1) i + h := by unfold s; push_cast; ring
-        unfold r
+        unfold r path
         rw [e, show s j i = s (j + 1) i + m by unfold s; push_cast; ring]
         exact hstep j hj _ (hs hj hi.le) (e ▸ hs hj hi)
       _ ≤ _ := by
@@ -74,27 +70,24 @@ private theorem grid {ε L C U : ℝ} (he : 0 < ε) (hL : 1 < L) (hC : 0 < C)
           Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         apply mul_le_mul_of_nonneg_left _ hm.le
         linarith only [hN1, mul_le_mul_of_nonneg_left hb hC.le]
-  have htotal : dist (Y 0) (Y n) ≤ N * (ε / 4) := by
-    apply (dist_le_range_sum_dist Y n).trans
-    apply (Finset.sum_le_sum (fun j hj => hY j (Finset.mem_range.mp hj))).trans
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← mul_assoc, hnm, one_mul]
-  have hend (j) (hj : j ≤ n) : dist (N * F j (s j 0)) (Y j) ≤ N * (ε / 4) := by
-    rw [show (N : ℝ) * F j (s j 0) = ∑ _i ∈ Finset.range N, F j (s j 0) by simp]
-    apply (dist_sum_sum_le ..).trans
-    rw [show (N : ℝ) * (ε / 4) = ∑ _i ∈ Finset.range N, (ε/4) by simp]
-    refine Finset.sum_le_sum fun i hi => ?_
+  -- At least one translated path has small total displacement.
+  obtain ⟨i, hi, close⟩ : ∃ i ∈ Finset.range N, dist (path i 0) (path i n) ≤ ε / 4 := by
+    refine Finset.exists_le_of_sum_le (Finset.nonempty_range_iff.mpr (by exact_mod_cast hN0.ne')) ?_
+    refine (Finset.sum_le_sum fun i _ => dist_le_range_sum_dist (path i) n).trans ?_
+    rw [Finset.sum_comm]
+    refine (Finset.sum_le_sum fun j hj => step j (Finset.mem_range.mp hj)).trans ?_
+    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← mul_assoc, hnm, one_mul, le_refl]
+  have hend (j) (hj : j ≤ n) : dist (F j (s j 0)) (path i j) ≤ ε / 4 := by
     have hi := (Finset.mem_range.mp hi).le
     have hs' : s j 0 ≤ s j i := by unfold s; gcongr; exact Nat.zero_le _
     apply (hlip j hj _ (hs hj (Nat.zero_le _)) _ (hs hj hi) hs').trans
     rw [show s j i - s j 0 = i * h by simp [s]]
     exact le_trans (by gcongr) he'.le
-  rw [← show s 0 0 = 1 by simp [s]]
-  conv => lhs; arg 2; rw [← show s n 0 = 0 by simp [s, hnm]]
-  apply (mul_lt_mul_iff_right₀ hN0).mp
-  rw [Real.dist_eq, ← abs_of_pos hN0, ← abs_mul, abs_of_pos hN0, mul_sub, ← Real.dist_eq]
-  apply lt_of_le_of_lt (dist_triangle4 _ (Y 0) (Y n) _)
-  rw [dist_comm (Y n)]
-  linarith only [hend 0 (Nat.zero_le _), hend n le_rfl, htotal, mul_pos hN0 he]
+  have d : dist (F 0 (s 0 0)) (F n (s n 0)) < ε := by
+    refine (dist_triangle4 _ (path i 0) (path i n) _).trans_lt ?_
+    rw [dist_comm (path i n)]
+    linarith only [hend 0 (Nat.zero_le _), hend n le_rfl, close, he]
+  simpa [s, hnm] using d
 
 /-! ## Transport with prefactor -/
 
