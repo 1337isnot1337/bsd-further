@@ -62,3 +62,17 @@ theorem mod {x} (h : o.out.G.Mod x) : z.G.Mod x := by
   trop [ρ.le]
 
 end Render
+
+/-- `transfer_page F h` proves a law of the rendered plates from the same law `h` of the
+original plates. It matches variables and hypotheses one at a time (`Sends.all`), then relates
+the two conclusions through the portals of `F`. -/
+macro "transfer_page " F:term:max ppSpace h:term:max : tactic => `(tactic| (
+  refine @Sends.atHigh _ _ (Render.tune $F) _ _ $h ?_
+  repeat
+    with_reducible refine Sends.all ?_ ?_
+    · first | exact fun i => i | exact Render.pass $F | exact (Render.flies $F).mpr
+    intro _
+  first
+    | aesop (rule_sets := [relay]) (config := { enableSimp := false })
+    | exact sends_on _ (fun _ => by
+        aesop (rule_sets := [relay]) (config := { enableSimp := false })) (by legal)))

@@ -121,57 +121,44 @@ theorem up_block [r.L.Small I] {A B : I → r.knobs.Wire}
   rw [up_tuple hB (by legal)]
   simp only [up_comp, up_eval hA]
 
+/-- A family of arrows is legal once its upstairs arrows are. -/
+local macro "legal_up" : tactic => `(tactic| (
+  refine plotUp ?_
+  dsimp only [up_id, up_zero, up_add, up_neg, up_sub, up_pair, up_fst, up_snd, up_inl, up_inr,
+    core_prod]
+  legal))
+
 instance : r.knobs.Coherent where
   legal_zero := by
     legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_zero]
-    legal
+    legal_up
   legal_hadd := by
     legal_intro P a ha b hb f hf g hg
-    refine plotUp ?_
-    dsimp only [up_add]
-    legal
+    legal_up
   legal_neg := by
     legal_intro P a ha b hb f hf
-    refine plotUp ?_
-    dsimp only [up_neg]
-    legal
+    legal_up
   legal_hsub := by
     legal_intro P a ha b hb f hf g hg
-    refine plotUp ?_
-    dsimp only [up_sub]
-    legal
+    legal_up
   legal_id := by
     legal_intro P a ha
-    refine plotUp ?_
-    dsimp only [up_id]
-    legal
+    legal_up
   legal_pair := by
     legal_intro P a ha b hb c hc f hf g hg
-    refine plotUp ?_
-    dsimp only [up_pair,core_prod]
-    legal
+    legal_up
   legal_fst := by
     legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_fst,core_prod]
-    legal
+    legal_up
   legal_snd := by
     legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_snd,core_prod]
-    legal
+    legal_up
   legal_inl := by
     legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_inl,core_prod]
-    legal
+    legal_up
   legal_inr := by
     legal_intro P a ha b hb
-    refine plotUp ?_
-    dsimp only [up_inr,core_prod]
-    legal
+    legal_up
   legal_comp := legComp
   legal_prod := legal_prod
   legal_eval := legEval

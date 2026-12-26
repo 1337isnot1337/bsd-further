@@ -39,16 +39,10 @@ theorem getSectionPage (crew : Crew o.out) : SectionPage o.out where
       z.slice_vy h (F.pass k)
     refine Sends.atHigh F.tune (m) ?_
     aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  vx_radix := by
-    intro x y w m h1 h2 h3 h4 h5 h6
-    refine Sends.atHigh F.tune (@SectionPage.vx_radix false z _ x y w m h1 h2 h3 h4 h5 h6) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  vx_radix := by transfer_page F (@SectionPage.vx_radix _ z _)
 
 theorem getColdPage : ColdPage o.out where
-  ev_self := by
-    intro s h1
-    refine Sends.atHigh F.tune (@ColdPage.ev_self false z _ s h1) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  ev_self := by transfer_page F (@ColdPage.ev_self _ z _)
   ev_pi_dim_mass := by
     intro x I _ s hx ls hs apart
     have : z.G.Small I := F.tune.obs.small I
@@ -57,48 +51,18 @@ theorem getColdPage : ColdPage o.out where
         (F.tune.fix_sum_res (g := fun i => (s i).mu) (by legal)
           (fun i => by trop [ρ.bigger,hs i]))))
       (z.ev_pi_dim_mass hx ls hs apart)
-  br_one := by
-    intro s h1
-    refine Sends.atHigh F.tune (@ColdPage.br_one false z _ s h1) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  br_add := by
-    intro s A B h1 h2 h3
-    refine Sends.atHigh F.tune (@ColdPage.br_add false z _ s A B h1 h2 h3) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  br_mul := by
-    intro s A B h1 h2 h3
-    refine Sends.atHigh F.tune (@ColdPage.br_mul false z _ s A B h1 h2 h3) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  br_full := by
-    intro s A h1 h2 h3
-    refine Sends.atHigh F.tune (@ColdPage.br_full false z _ s A h1 h2 h3) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  ev_vx := by
-    intro s x y A h1 h2
-    refine Sends.atHigh F.tune (@ColdPage.ev_vx false z _ s x y A h1 (F.pass h2)) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  res_ev := by
-    intro s t x h1 h2 h3
-    refine Sends.atHigh F.tune (@ColdPage.res_ev false z _ s t x h1 h2 h3) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  res_br := by
-    intro s t A h1 h2 h3
-    refine Sends.atHigh F.tune (@ColdPage.res_br false z _ s t A h1 h2 h3) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  rad_on := by
-    intro s h1
-    refine Sends.atHigh F.tune (@ColdPage.rad_on false z _ s h1) ?_
-    refine sends_on _ (fun _ => by aesop (rule_sets := [relay]) (config := { enableSimp := false })) (by legal)
+  br_one := by transfer_page F (@ColdPage.br_one _ z _)
+  br_add := by transfer_page F (@ColdPage.br_add _ z _)
+  br_mul := by transfer_page F (@ColdPage.br_mul _ z _)
+  br_full := by transfer_page F (@ColdPage.br_full _ z _)
+  ev_vx := by transfer_page F (@ColdPage.ev_vx _ z _)
+  res_ev := by transfer_page F (@ColdPage.res_ev _ z _)
+  res_br := by transfer_page F (@ColdPage.res_br _ z _)
+  rad_on := by transfer_page F (@ColdPage.rad_on _ z _)
   rad_rank_mass := by
     intro s l r h1 h2
     exact (((F.rad s r).sub (F.rad s l)).range.dim.eq
       (F.unit_mul (F.tune.fix_res (by trop [ρ.bigger]))))
       (@ColdPage.rad_rank_mass false z _ s l r h1 h2)
-  res_rad := by
-    intro s t h1 h2 a
-    refine Sends.atHigh F.tune (@ColdPage.res_rad false z _ s t h1 h2 a) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
-  rad_br := by
-    intro s A h1 h2 a
-    refine Sends.atHigh F.tune (@ColdPage.rad_br false z _ s A h1 h2 a) ?_
-    aesop (rule_sets := [relay]) (config := { enableSimp := false })
+  res_rad := by transfer_page F (@ColdPage.res_rad _ z _)
+  rad_br := by transfer_page F (@ColdPage.rad_br _ z _)
