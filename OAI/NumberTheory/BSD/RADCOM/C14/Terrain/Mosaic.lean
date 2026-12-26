@@ -111,21 +111,14 @@ lemma distrib_rect (x : I → ℝ) :
 
 lemma cut_insert (x : I → ℝ) (hu : Clear M P g w U) (hv : Clear M P g w V) :
     U ⊓ (rect M P g x ⊔ V) = (U ⊓ rect M P g x) ⊔ (U ⊓ V) := by
-  refine le_antisymm ?_ (sup_le (inf_le_inf_left _ le_sup_left)
-    (inf_le_inf_left _ le_sup_right))
   set R := rect M P g x
-  have aux : U ⊓ (R ⊔ V) ≤ (U ⊓ R) ⊔ V := by
-    calc
-      _ ≤ (V ⊔ R) ⊓ (U ⊔ V) := le_inf (by rw [sup_comm]; exact inf_le_right)
-        (inf_le_left.trans le_sup_left)
-      _ = V ⊔ ((U ⊔ V) ⊓ R) := by
-        rw [sup_inf_assoc_of_le _ le_sup_right, inf_comm]
-      _ ≤ _ := by
-        rw [distrib_rect fan x hu hv]
-        exact sup_le le_sup_right (sup_le le_sup_left (inf_le_left.trans le_sup_right))
+  -- Inside U ⊔ V, distributivity for R lets us replace R by U ⊓ R modulo V.
   calc
-    _ ≤ ((U ⊓ R) ⊔ V) ⊓ U := le_inf aux inf_le_left
-    _ = _ := by rw [sup_inf_assoc_of_le _ inf_le_left, inf_comm V]
+    U ⊓ (R ⊔ V) = U ⊓ ((U ⊔ V) ⊓ (R ⊔ V)) := by rw [← inf_assoc, inf_sup_self]
+    _ = U ⊓ ((U ⊓ R) ⊔ V) := by
+      rw [← inf_sup_assoc_of_le _ le_sup_right, distrib_rect fan x hu hv,
+        sup_assoc, sup_eq_right.mpr (show V ⊓ R ≤ V from inf_le_left)]
+    _ = _ := by rw [sup_comm (U ⊓ R), ← inf_sup_assoc_of_le _ inf_le_left, sup_comm]
 
 variable {ι : Type*}
 
@@ -147,12 +140,8 @@ omit [Nontrivial Λ] [IsModularLattice L] in
 lemma rect_inf (x y : I → ℝ) :
     rect M P g x ⊓ rect M P g y = rect M P g (x ⊓ y) := by
   rw [rect, rect, rect, fmeet_inf_fmeet, inf_idem]
-  refine fmeet_congr (fun i _ => ?_)
-  rcases le_total (x i) (y i) with h | h
-  · rw [Pi.inf_apply, inf_eq_left.mpr h,
-      inf_eq_left.mpr ((fan.fan (mem_univ i)).mono _ h)]
-  · rw [Pi.inf_apply, inf_eq_right.mpr h,
-      inf_eq_right.mpr ((fan.fan (mem_univ i)).mono _ h)]
+  refine fmeet_congr fun i _ => ?_
+  exact (((fan.fan (mem_univ i)).mono (g i)).map_inf (x i) (y i)).symm
 
 end
 
