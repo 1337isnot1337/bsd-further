@@ -139,35 +139,59 @@ lemma interpolation (z : Z) (hd : 0 < d) :
 
 variable {T} {e : ℤ} {z w : Z} {s t f : Z → ℂ}
 
-/-- Solve modulo a product of n theta factors. The coefficient of t has degree
-k + n and label u plus the sum of the factor labels. The factors may repeat. -/
-private lemma pencil_prod (ht : T.Sec d z t) {k : ℤ} (hk : 0 ≤ k) {u : Z}
-    (hu : k = 0 → pr u ≠ 0) {n : ℕ} (p : Fin n → Z) (hp : ∀ i, t (-p i) ≠ 0)
-    (hf : T.Sec (d + (k + n)) (z + (u + ∑ i, p i)) f) :
-    ∃ a b, T.Sec (d + k) (z + u) a ∧ T.Sec (k + n) (u + ∑ i, p i) b ∧
-      ∀ x, f x = (∏ i, T.psi (p i) x) * a x + t x * b x := by
-  induction n generalizing f with
-  | zero =>
-    exact ⟨f, _, hf.adjust (by simp) (by simp), T.sec_zero _ _, by simp⟩
-  | succ n ih =>
-    let v := u + ∑ i : Fin n, p i.succ
-    have label : u + ∑ i, p i = v + p 0 := by
-      rw [Fin.sum_univ_succ, add_comm (p 0), ← add_assoc]
-    rw [Nat.cast_succ, ← add_assoc k, label] at hf ⊢
-    -- Match f at the first zero before dividing the difference by its factor.
-    have avoid (h : k + n = 0) : pr (v + p 0 + -p 0) ≠ 0 := by
-      have hn : n = 0 := by omega
-      subst n
-      simpa [v] using hu (by omega)
-    obtain ⟨g, hg, eg⟩ := T.interpolate_one (m := k + n) (by omega) (v + p 0) (-p 0)
-      avoid (f (-p 0) / t (-p 0))
-    have van : f (-p 0) - t (-p 0) * g (-p 0) = 0 := by
-      rw [eg, mul_div_cancel₀ _ (hp 0), sub_self]
-    obtain ⟨r, hr, eq⟩ := (hf.sub (ht.mul hg)).divide_psi van
-    rw [← add_assoc d, add_sub_cancel_right, ← add_assoc z, add_sub_cancel_right] at hr
-    obtain ⟨a, b, ha, hb, er⟩ := ih (fun i => p i.succ) (fun i => hp i.succ) hr
-    refine ⟨a, _, ha, (hb.mul (T.sec_psi (p 0))).add hg, fun x => ?_⟩
-    rw [Fin.prod_univ_succ, sub_eq_iff_eq_add.mp (eq x), er]
+/-- Solve f = s * a + t * b when s and t have no common zero.
+Removing a common factor from s and f - t * g preserves the degree
+and label of a. Repeated zeros require no separate case. -/
+private lemma pencil_of_cover (ht : T.Sec d z t) (hd : 0 < d)
+    {n : ℤ} {v : Z} (hn : 0 ≤ n) (hs : T.Sec n v s)
+    (cover : ∀ x, s x ≠ 0 ∨ t x ≠ 0) (he : n ≤ e) (hne : e = n → pr w ≠ pr v)
+    (hf : T.Sec (d + e) (z + w) f) :
+    ∃ a b, T.Sec (d + e - n) (z + w - v) a ∧ T.Sec e w b ∧
+      ∀ x, f x = s x * a x + t x * b x := by
+  induction n, hn using Int.leInduction generalizing v s e w f with
+  | base =>
+    -- A degree-zero section nonzero at a root of t is nowhere zero.
+    obtain ⟨x, hx⟩ := ht.exists_zero hd
+    have nz := (cover x).resolve_right (not_not.mpr hx)
+    rw [hs.phase_of_zero] at nz
+    have unit (y) : s y ≠ 0 := by
+      rw [hs.phase_of_zero]
+      exact mul_ne_zero (left_ne_zero_of_mul nz) (by simp)
+    refine ⟨_, _, hf.div hs unit, T.sec_zero e w, fun y => ?_⟩
+    rw [mul_div_cancel₀ _ (unit y), mul_zero, add_zero]
+  | succ n hn ih =>
+    -- In degree one the label determines the zero. Otherwise any zero works.
+    obtain ⟨p, hp, avoid⟩ : ∃ p, s (-p) = 0 ∧ (e - 1 = 0 → pr (w + -p) ≠ 0) := by
+      by_cases h : e = 1
+      · obtain rfl : n = 0 := by omega
+        rw [zero_add] at hs
+        refine ⟨v, hs.zero_of_one, fun _ => ?_⟩
+        rw [← sub_eq_add_neg, map_sub]
+        exact sub_ne_zero.mpr (hne (by omega))
+      obtain ⟨x, hx⟩ := hs.exists_zero (by omega)
+      exact ⟨-x, by simpa using hx, by omega⟩
+    -- Match f by t * g at this zero, then divide both s and f - t * g.
+    have nt := (cover (-p)).resolve_left (not_not.mpr hp)
+    obtain ⟨g, hg, eg⟩ := T.interpolate_one (m := e - 1) (by omega) w (-p)
+      avoid (f (-p) / t (-p))
+    rw [sub_add_cancel] at hg
+    obtain ⟨u, hu, eu⟩ := hs.divide_psi hp
+    rw [add_sub_cancel_right] at hu
+    obtain ⟨r, hr, er⟩ := (hf.sub (ht.mul hg)).divide_psi (a := p)
+      (by rw [eg, mul_div_cancel₀ _ nt, sub_self])
+    rw [add_sub_assoc, add_sub_assoc] at hr
+    have cover' (x) : u x ≠ 0 ∨ t x ≠ 0 := by
+      have h := cover x
+      rw [eu] at h
+      exact h.imp_left right_ne_zero_of_mul
+    have labels (h : e - 1 = n) : pr (w - p) ≠ pr (v - p) := by
+      rw [map_sub, map_sub, ne_eq, sub_left_inj]
+      exact hne (by omega)
+    obtain ⟨a, b, ha, hb, eq⟩ := ih hu cover' (by omega) labels hr
+    refine ⟨a, _, ha.adjust (by omega) (by abel),
+      ((hb.mul (T.sec_psi p)).adjust (sub_add_cancel ..) (sub_add_cancel ..)).add hg, ?_⟩
+    intro x
+    rw [sub_eq_iff_eq_add.mp (er x), eq, eu]
     ring
 
 /-- Base point free pencil trick. -/
@@ -176,27 +200,8 @@ lemma pencil_trick (hs : T.Sec d z s) (ht : T.Sec d z t)
     (he : d ≤ e) (hne : e = d → pr w ≠ pr z)
     (hf : T.Sec (d+e) (z+w) f) :
     ∃ a b, T.Sec e w a ∧ T.Sec e w b ∧ ∀ x, f x = s x * a x + t x * b x := by
-  lift d to ℕ using hd.le
-  obtain ⟨p, c, sum, eq⟩ := hs.factor_pos (by omega)
-  -- The cover makes t nonzero at every root of s and s nonzero at a root of t.
-  have hp (i) : t (-p i) ≠ 0 := by
-    apply (cover _).resolve_left
-    apply not_not.mpr
-    rw [eq, Finset.prod_eq_zero (Finset.mem_univ i) (by simp), mul_zero]
-  have hc : c ≠ 0 := by
-    obtain ⟨x, hx⟩ := ht.exists_zero hd
-    have nz := (cover x).resolve_right (not_not.mpr hx)
-    rw [eq] at nz
-    exact left_ne_zero_of_mul nz
-  have hu : e - d = 0 → pr (w - z) ≠ 0 := by
-    intro h
-    rw [map_sub]
-    exact sub_ne_zero.mpr (hne (by omega))
-  obtain ⟨a, b, ha, hb, rep⟩ := pencil_prod ht (sub_nonneg.mpr he) hu p hp
-    (hf.adjust (by omega) (by rw [sum, sub_add_cancel]))
-  rw [sum, sub_add_cancel, sub_add_cancel] at hb
-  refine ⟨_, b, (ha.div_const c).adjust (by omega) (add_sub_cancel ..), hb, fun x => ?_⟩
-  rw [rep, eq, mul_comm c, mul_assoc, mul_div_cancel₀ _ hc]
+  obtain ⟨a, b, ha, hb, eq⟩ := pencil_of_cover ht hd hd.le hs cover he hne hf
+  exact ⟨a, b, ha.adjust (by omega) (by abel), hb, eq⟩
 
 end Theta
 end OAI.NumberTheory.RankCircuits.EC
