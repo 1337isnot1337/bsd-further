@@ -7,9 +7,10 @@ import Mathlib.Tactic.Linarith
 /-! # Inner product rigidity
 
 Maximize the ratio in the parallelogram inequality on the plane spanned by the
-two vectors. Moving both endpoints towards their midpoint shortens one diagonal
-and preserves the other. The two possible moves contradict shifted crossing
-unless the optimal ratio is one.
+two vectors. Translating `a` and `b` a short way along `-(a + b)` shortens
+the sum diagonal and preserves the difference. Replacing `b` by `-b` exchanges
+the two diagonals. The two moves contradict shifted crossing unless the optimal
+ratio is one.
 -/
 
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
