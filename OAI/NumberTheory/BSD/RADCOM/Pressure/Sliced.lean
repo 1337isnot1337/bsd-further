@@ -94,6 +94,23 @@ lemma feasible (hd : D.Feasible) : E.Feasible where
     exact sub_le_sub_right (hc (h.pull hx)) _
   host := ⟨_, fun _ hx => h.le hx⟩
 
+/-- Pulling back identifies the regular cuts in the two intervals. -/
+lemma image_reg_Icc {a : C.Cut} (ha : a ≤ s.obj.full) (b : C.Cut) :
+    s.pull '' {x | (E.restrict (· ∈ Icc a b)).Reg x} =
+      {y | (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).Reg y} := by
+  apply Set.Subset.antisymm
+  · rintro _ ⟨x, ⟨hx, hl, hu⟩, rfl⟩
+    exact ⟨h.pull hx, s.pull_mono hl, s.pull_mono hu⟩
+  · rintro y ⟨hy, hl, hu⟩
+    have ly := (s.lo_le_pull _).trans hl
+    have uy := hu.trans (s.pull_le_hi _)
+    have lower := (h.valid.push_pull ha).ge.trans (s.push_mono hl)
+    have upper := (h.valid.push_le_iff uy).mpr hu
+    exact ⟨s.push y, ⟨h.push hy ly uy, lower, upper⟩, h.valid.pull_push ly uy⟩
+
+private lemma restrict_full : E.restrict (· ≤ s.obj.full) = E :=
+  Deg.ext (fun _ => ⟨And.left, fun hx => ⟨hx, h.le hx⟩⟩) (fun _ => rfl)
+
 variable [C.Length]
 
 lemma weak (hd : D.RelativeLaw) : E.Weak where
@@ -161,23 +178,6 @@ lemma score (hx : E.Reg x) (t : ℝ) :
     E.score t x = D.score t (s.pull x) - D.score t s.lo := by
   simp only [Deg.score, h.deg hx, h.valid.len_pull (h.le hx)]
   ring
-
-/-- Pulling back identifies the regular cuts in the two intervals. -/
-lemma image_reg_Icc {a : C.Cut} (ha : a ≤ s.obj.full) (b : C.Cut) :
-    s.pull '' {x | (E.restrict (· ∈ Icc a b)).Reg x} =
-      {y | (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).Reg y} := by
-  apply Set.Subset.antisymm
-  · rintro _ ⟨x, ⟨hx, hl, hu⟩, rfl⟩
-    exact ⟨h.pull hx, s.pull_mono hl, s.pull_mono hu⟩
-  · rintro y ⟨hy, hl, hu⟩
-    have ly := (s.lo_le_pull _).trans hl
-    have uy := hu.trans (s.pull_le_hi _)
-    have lower := (h.valid.push_pull ha).ge.trans (s.push_mono hl)
-    have upper := (h.valid.push_le_iff uy).mpr hu
-    exact ⟨s.push y, ⟨h.push hy ly uy, lower, upper⟩, h.valid.pull_push ly uy⟩
-
-private lemma restrict_full : E.restrict (· ≤ s.obj.full) = E :=
-  Deg.ext (fun _ => ⟨And.left, fun hx => ⟨hx, h.le hx⟩⟩) (fun _ => rfl)
 
 section
 variable (hd : D.Feasible)
