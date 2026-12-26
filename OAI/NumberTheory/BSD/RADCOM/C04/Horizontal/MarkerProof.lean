@@ -182,8 +182,8 @@ variable (W : Coh) [W.Coords]
 variable (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Levels] [T.Bridge] {x y : T.A}
 variable {A B : HMat ℕ} {s : Finset ℕ}
 
-public theorem eta_mark (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) :
-    W.η.arr (W.mark T A B x) = W.act T.E A B (T.baseMult (B-A) x) :=
+public theorem eta_mark (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B - A)) :
+    W.η.arr (W.mark T A B x) = W.act T.E A B (T.baseMult (B - A) x) :=
   eta W T ha hb hx
 
 variable [T.Laws]
@@ -268,11 +268,11 @@ public theorem hpull_diagId (E : Curve) {s A} (ha : HMat.PD A s) :
   HFrame.hpull_diagId W E ha
 
 public theorem hpull_act {E : Curve} {s t A B} {P : QMat ℕ ℕ} {m : LitMult E}
-    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B-A) m)
+    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B - A) m)
     (hp : P.Integral True color color) (h : s.card = t.card)
     (ha' : (A.pull P).PD t) (hb' : (B.pull P).PD t) :
     W.η.arr (W.hpull E B P) ⊚ W.act E A B m =
-      W.act E (A.pull P) (B.pull P) (LitMult.pull (B-A) P m) ⊚ W.η.arr (W.hpull E A P) :=
+      W.act E (A.pull P) (B.pull P) (LitMult.pull (B - A) P m) ⊚ W.η.arr (W.hpull E A P) :=
   HFrame.hpull_act W E ha hb hm hp h ha' hb'
 
 public theorem deck_zero (E : Curve) {s A} (ha : HMat.PD A s) :
@@ -281,7 +281,7 @@ public theorem deck_zero (E : Curve) {s A} (ha : HMat.PD A s) :
 
 public theorem deck_add (E : Curve) {s A} {t u : pt KB ⟶ E.world} (ha : HMat.PD A s)
     (ht : IsOfFinAddOrder t) (hu : IsOfFinAddOrder u) :
-    W.deck E A (t+u) = W.deck E A t ⊚ W.deck E A u :=
+    W.deck E A (t + u) = W.deck E A t ⊚ W.deck E A u :=
   HFrame.deck_add W E ha ht hu
 
 public theorem deck_iso (E : Curve) {s A} {t : pt KB ⟶ E.world} (ha : HMat.PD A s)
@@ -289,9 +289,9 @@ public theorem deck_iso (E : Curve) {s A} {t : pt KB ⟶ E.world} (ha : HMat.PD 
   HFrame.deck_iso W E ha ht
 
 public theorem deck_act {E : Curve} {s A B} {m : LitMult E} {t : pt KB ⟶ E.world}
-    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B-A) m) (ht : IsOfFinAddOrder t) :
+    (ha : HMat.PD A s) (hb : HMat.PD B s) (hm : Adm (B - A) m) (ht : IsOfFinAddOrder t) :
     W.η.arr (W.deck E B t) ⊚ W.act E A B m =
-      W.act E A B (LitMult.deck (B-A) t m) ⊚ W.η.arr (W.deck E A t) :=
+      W.act E A B (LitMult.deck (B - A) t m) ⊚ W.η.arr (W.deck E A t) :=
   HFrame.deck_act W E ha hb hm ht
 
 end OAI.NumberTheory.BSD.RADCOM.Coh
