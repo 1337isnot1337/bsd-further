@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Assembly.Null
-public import OAI.NumberTheory.RankCircuits.Flags.MeanValue
+public import OAI.NumberTheory.RankCircuits.Weave.Tail
 
 noncomputable section
 
@@ -19,12 +19,8 @@ variable {g : Scale} {A A' : Arena g} {V : A.Obj} {U : A'.Obj}
 theorem tail_change_error (X Y : V.Pt) (Z W : U.Pt) {a b e : g.R} (hab : a ≤ b)
     (h : ∀ t, a ≤ t → t ≤ b → X.owe Y t ≤ Z.owe W t + e) :
     X.tail Y b ^ 2 - X.tail Y a ^ 2 ≤ Z.tail W b ^ 2 - Z.tail W a ^ 2 + 2*e*(b-a) := by
-  have l := Scale.mean_value_sq hab (fun t => X.tail Y t ^ 2 - Z.tail W t ^ 2 - 2*e*t)
-    (by legal) V.mass (by
-      intro p q hp pq hq
-      have := mul_le_mul_of_nonneg_left (h p hp (pq.trans hq)) (sub_nonneg.mpr pq)
-      cash [X.tail_sq_upper Y p q,Z.tail_sq_lower W p q])
-  cash
+  obtain ⟨t,l,u,k⟩ := X.exists_tail_change_le_weights Y Z W hab zero_le_one zero_le_one
+  cash only [k,mul_le_mul_of_nonneg_left (h t l u) (sub_nonneg.mpr hab)]
 
 theorem tail_zero_le (X Y : V.Pt) (Z W : U.Pt) (u : X.UITail Y)
     (h : ∀ t, t ≤ 0 → t ≼ 1 → X.owe Y t ≤ₐ[2] Z.owe W t) :
