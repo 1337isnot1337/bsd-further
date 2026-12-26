@@ -32,53 +32,37 @@ def grid (a b : ℝ) (d : ℕ) (p : ℝ → ℝ) : ℝ := (b / d) * ∑ j ∈ ra
 lemma Tangents.tendsto {H p : ℝ → ℝ} (hp : Tangents H p)
     {a : ℕ → ℝ} {s b : ℝ} (ha : Tendsto a atTop (𝓝 s)) (hb : 0 ≤ b) :
     Tendsto (fun d => grid (a d) b d p) atTop (𝓝 (H (s+b) - H s)) := by
-  let h (d : ℕ) := b/d
-  have left : ∀ᶠ d in atTop,
-      H (a d + b - h d) - H (a d - h d) ≤ grid (a d) b d p := by
-    filter_upwards [eventually_gt_atTop 0] with d hd
+  let h (d : ℕ) := b / d
+  -- The two endpoint sums bound the same telescoping increment.
+  have bounds (u : ℝ) {d : ℕ} (hd : 0 < d) :
+      grid u b d p ≤ H (u + b) - H u ∧ H (u + b) - H u ≤ grid (u + h d) b d p := by
+    let f (j : ℕ) := u + j * h d
+    have step j : f (j + 1) = f j + h d := by simp [f, add_mul, add_assoc]
     have hh : 0 ≤ h d := div_nonneg hb (Nat.cast_nonneg d)
-    let f (j : ℕ) := a d + j * h d - h d
-    have f₀ : f 0 = a d - h d := by simp [f]
-    have fd : f d = a d + b - h d := by
-      have : (d:ℝ) * h d = b := mul_div_cancel₀ _ (by positivity)
-      unfold f; rw [this]
-    rw [← fd, ← f₀]
-    calc
-      _ = ∑ j ∈ range d, (H (f (j+1)) - H (f j)) := (sum_range_sub (H ∘ f) d).symm
-      _ ≤ _ := by
-        rw [grid, mul_sum]
-        refine sum_le_sum fun j _ => ?_
-        have step : f (j+1) - f j = h d := by unfold f; push_cast; ring
-        have h' := hp.upper (sub_nonneg.mp (step.symm ▸ hh) : f j ≤ f (j+1))
-        rw [step] at h'
-        refine h'.trans (le_of_eq ?_)
-        rw [show f (j+1) = a d + j * h d by unfold f; push_cast; ring]
-  have right : ∀ᶠ d in atTop, grid (a d) b d p ≤ H (a d + b) - H (a d) := by
-    filter_upwards [eventually_gt_atTop 0] with d hd
-    have hh : 0 ≤ h d := div_nonneg hb (Nat.cast_nonneg d)
-    let f (j : ℕ) := a d + j * h d
-    have f₀ : f 0 = a d := by simp [f]
-    have fd : f d = a d + b := by
-      have : (d:ℝ) * h d = b := mul_div_cancel₀ _ (by positivity)
-      unfold f; rw [this]
-    calc
-      _ ≤ ∑ j ∈ range d, (H (f (j+1)) - H (f j)) := by
-        rw [grid, mul_sum]
-        refine sum_le_sum fun j _ => ?_
-        have step : f (j+1) - f j = h d := by unfold f; push_cast; ring
-        have h' := hp.lower (sub_nonneg.mp (step.symm ▸ hh) : f j ≤ f (j+1))
-        rw [step] at h'
-        exact h'
-      _ = H (f d) - H (f 0) := sum_range_sub (H ∘ f) d
-      _ = _ := by rw [fd, f₀]
+    have tel : ∑ j ∈ range d, (H (f (j + 1)) - H (f j)) = H (u + b) - H u := by
+      refine (sum_range_sub (H ∘ f) d).trans ?_
+      have endpt : (d : ℝ) * h d = b := mul_div_cancel₀ _ (by positivity)
+      simp [f, endpt]
+    rw [← tel, grid, grid, mul_sum, mul_sum]
+    constructor
+    · refine sum_le_sum fun j _ => ?_
+      rw [step]
+      simpa only [add_sub_cancel_left] using hp.lower (le_add_of_nonneg_right hh : f j ≤ _)
+    · refine sum_le_sum fun j _ => ?_
+      rw [step, add_right_comm u (h d)]
+      simpa only [add_sub_cancel_left] using hp.upper (le_add_of_nonneg_right hh : f j ≤ _)
   have th : Tendsto h atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' ?_ ?_ left right
-  · simpa only [sub_zero, Function.comp_def] using
-      (hp.continuous.continuousAt.tendsto.comp ((ha.add_const b).sub th)).sub
-        (hp.continuous.continuousAt.tendsto.comp (ha.sub th))
-  · exact (hp.continuous.continuousAt.tendsto.comp (ha.add_const b)).sub
-      (hp.continuous.continuousAt.tendsto.comp ha)
+  have inc {u : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 s)) :
+      Tendsto (fun d => H (u d + b) - H (u d)) atTop (𝓝 (H (s+b) - H s)) :=
+    (hp.continuous.continuousAt.tendsto.comp (hu.add_const b)).sub
+      (hp.continuous.continuousAt.tendsto.comp hu)
+  -- Shift the starting point back one cell to use the grid as a right sum.
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    (inc (u := fun d => a d - h d) (by simpa using ha.sub th)) (inc ha) ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with d hd
+    simpa only [sub_add_cancel] using (bounds (a d - h d) hd).2
+  · exact (eventually_gt_atTop 0).mono fun d hd => (bounds (a d) hd).1
 
 private lemma grid_upper {H p : ℝ → ℝ} (hm : Monotone H) (hz : H 0 = 0)
     (hp : Tangents H p)
