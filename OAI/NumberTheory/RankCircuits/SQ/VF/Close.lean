@@ -63,36 +63,33 @@ theorem response (pd : u.Paid) (sel : u.Select d) :
     rw [← two_sum, Finset.sum_add_distrib,two_sum,two_sum,← add_assoc,add_assoc (q.κ * _)]
     exact e
 
+/-- Legal families of targets have legal families of responses. -/
+theorem exists_response {I : NSA.Obj.{0}} [Testable I] (H : I → q.High) (L : I → ∀ i, q.Low i)
+    (lh : Legal H) (ll : ∀ i, Legal (fun j => L j i)) :
+    ∃ (Z : I → k.space.Flag) (RH : I → q.High) (RL : I → ∀ i, q.Low i),
+      Legal Z ∧ Legal RH ∧ (∀ i, Legal (fun j => RL j i)) ∧
+      ∀ j, q.Target q.H (H j) → (∀ i, q.Target (q.L i) (L j i)) →
+        q.Response (H j) (L j) (Z j) (RH j) (RL j) := by
+  let T := fun b => q.bundle (H b) (L b)
+  have swap : Legal (fun i b => T b i) := Deck.legal_pi (fan lh ll)
+  obtain ⟨u, d, lu, ld, ok⟩ := q.game.family T (by
+    change Legal (fun b i => (fun j t => T t j) i b)
+    legal)
+  have l (i) : Legal (fun b => (u b).roster (d b) i) := by unfold Sweep.Run.roster; legal
+  refine ⟨(fun b => (u b).Z), _, (fun b i => (u b).roster (d b) (Trio.low i)),
+    ?_, l Trio.high, (fun i => l (Trio.low i)), ?_⟩
+  · show Legal (fun b => (u b).Z)
+    legal
+  intro b h t
+  have tg : ∀ i, q.Target (q.game.s i) (T b i) := fan h t
+  have eq : (u b).target = T b := funext fun i =>
+    (ok b).2 i (q.target_on i (tg i).grid)
+  have pd : (u b).Paid := by
+    intro i
+    change k.PaidFlag _ ((u b).target i)
+    rw [eq]; exact (tg i).paid
+  have r := q.response (u b) (d b) pd (ok b).1
+  rw [eq] at r
+  exact r
+
 end OAI.NumberTheory.RankCircuits.SQ.Setup.Trio
-
-namespace OAI.NumberTheory.RankCircuits.SQ
-
-open Square Setup Setup.Trio NSA
-
-/-- Seam discharged. -/
-theorem vfSweep : VFSweep where
-  sweep := by
-    intro z k q I hI H L lh ll
-    let T := fun b => q.bundle (H b) (L b)
-    have swap : Legal (fun i b => T b i) := Deck.legal_pi (fan lh ll)
-    obtain ⟨u,d,lu,ld,ok⟩ := q.game.family T (by
-      change Legal (fun b i => (fun j t => T t j) i b)
-      legal)
-    have l (i) : Legal (fun b => (u b).roster (d b) i) := by unfold Sweep.Run.roster; legal
-    refine ⟨(fun b => (u b).Z), _, (fun b i => (u b).roster (d b) (Trio.low i)),
-      ?_, l Trio.high, (fun i => l (Trio.low i)), ?_⟩
-    · show Legal (fun b => (u b).Z)
-      legal
-    intro b h t
-    have tg : ∀ i, q.Target (q.game.s i) (T b i) := fan h t
-    have eq : (u b).target = T b := funext fun i =>
-      (ok b).2 i (q.target_on i (tg i).grid)
-    have pd : (u b).Paid := by
-      intro i
-      change k.PaidFlag _ ((u b).target i)
-      rw [eq]; exact (tg i).paid
-    have r := q.response (u b) (d b) pd (ok b).1
-    rw [eq] at r
-    exact r
-
-end OAI.NumberTheory.RankCircuits.SQ

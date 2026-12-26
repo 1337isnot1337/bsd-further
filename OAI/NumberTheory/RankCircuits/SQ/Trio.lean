@@ -111,14 +111,4 @@ structure Response (TH : q.High) (TL : ∀ i, q.Low i)
 end Trio
 end Setup
 
-/-- VF sweep seam. -/
-class VFSweep : Prop where
-  sweep {z : Station} {k : Setup z} (q : k.Trio) {I : NSA.Obj.{0}} [Testable I]
-      (TH : I → q.High) (TL : I → ∀ i, q.Low i)
-      (lh : Legal TH) (ll : ∀ i, Legal (fun j => TL j i)) :
-    ∃ (Z : I → k.space.Flag) (RH : I → q.High) (RL : I → ∀ i, q.Low i),
-      Legal Z ∧ Legal RH ∧ (∀ i, Legal (fun j => RL j i)) ∧
-      ∀ j, q.Target q.H (TH j) → (∀ i, q.Target (q.L i) (TL j i)) →
-        q.Response (TH j) (TL j) (Z j) (RH j) (RL j)
-
 end OAI.NumberTheory.RankCircuits.SQ

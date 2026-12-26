@@ -18,7 +18,6 @@ variable [z.Weld]
 
 /-- Delivery on an archive with a suitable bay; see Voyage. -/
 theorem deliver
-    [Producer]
     {a : Bay}
     (ld : z.Pursuit) (anchor : z.harp.Anchor z.seed a) (energy : Chart z a)
     (geometry : ∀ {R : Cruise z}, R.Valid a → R.Geometry) (wheel : Turntable z)

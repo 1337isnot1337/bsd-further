@@ -14,7 +14,6 @@ open Igneous.Freeze
 
 /-- Activation from the indicated data, in particular the printer. -/
 theorem concert_flare
-    [VF.Producer]
     (z : Archive) [z.Ukulele] [z.Printer] [z.PrinterOK] [z.Weld] [z.Lacquer]
     (cleans : z.ClearHarp z.seed) (forte : z.Forte) (screen : z.Gobo (actorTag z.E) z.seed)
     (visible : ∀ (s : Slot) (l : Low s) (x : z.Cast), z.Visible l (z.Zdrop (z.enact x)))

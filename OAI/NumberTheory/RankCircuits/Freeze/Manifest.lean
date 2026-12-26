@@ -7,6 +7,7 @@ public import OAI.NumberTheory.RankCircuits.Freeze.Inset
 public import OAI.NumberTheory.RankCircuits.Freeze.Dust
 public import OAI.NumberTheory.RankCircuits.Freeze.Lobe
 public import OAI.NumberTheory.RankCircuits.Backpost.Fulfill
+import OAI.NumberTheory.RankCircuits.VF.Forge.Solver
 
 @[expose] public section
 noncomputable section
@@ -58,11 +59,11 @@ structure Arrived (Y : Family z) : Prop extends Presto R where
 
 variable {R}
 
-theorem Manifest.arrives [Producer] (m : R.Manifest) (h : R.Presto) {c}
+theorem Manifest.arrives (m : R.Manifest) (h : R.Presto) {c}
     (f : R.Placid low0_low c) :
     ∃ Y, R.Arrived Y := by
   obtain ⟨X,u,a,k,n⟩ := m
-  obtain ⟨Y,v,e⟩ := Producer.run z X u
+  obtain ⟨Y, v, e⟩ := VF.Forge.exists_produced z X u
   refine ⟨fun p => Y (snapfilm _ p),h,⟨_,f⟩,by legal,fun b => (e _ (a _ b).1).toDawn, ?_,?_,?_⟩
   · intro s l p b
     obtain ⟨r,pools⟩ := a p b

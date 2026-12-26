@@ -40,8 +40,6 @@ theorem strike_pick {I : NSA.Obj.{0}} [Testable I] (W : I → Core z) (R : I →
     (((ha i).mono subset_union_left).mono subset_union_right).ceil ht,
     ((((hc i).mono subset_union_right).mono subset_union_right).mono subset_union_right).ceil ht]
 
-variable [SQ.VFSweep]
-
 theorem fire {I : NSA.Obj.{0}} [Testable I] (X : I → Wind z) (lx : Legal X) :
     ∃ Z : I → Core z, Legal Z ∧ ∀ j, Sleet (X j) → Fired (X j) (Z j) := by
   let p : Pair := ⟨fun _ => low0, fun _ => low0_low⟩

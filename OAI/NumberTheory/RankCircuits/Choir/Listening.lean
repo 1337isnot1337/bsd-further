@@ -26,7 +26,7 @@ open Igneous.Freeze
 variable (z : Archive) [z.Ukulele] [z.Printer] [z.Airtime] [z.Weld] [z.Lacquer]
 
 /-- Delivery from activation hypotheses. -/
-theorem listen [VF.Producer]
+theorem listen
     (forte : z.Forte)
     (screen : z.Gobo (actorTag z.E) z.seed)
     (t : z.harp.Tuned z.motionPlay z.seed)
