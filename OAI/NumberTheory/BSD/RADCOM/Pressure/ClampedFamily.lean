@@ -54,9 +54,9 @@ lemma scale_restricted_P {D D' : Deg L ℝ} {c : ℝ}
     (hc : 0 < c) (t : ℝ) (eq : ∀ R ≥ 0,
       D'.P (((p.push R a).push R b).scale c) (c * (t + R)) =
         c * D.P ((p.push R a).push R b) (t + R)) :
-    (D'.restrict (· ∈ Icc a b)).P (p.scale c) (c*t) =
+    (D'.restrict (· ∈ Icc a b)).P (p.scale c) (c * t) =
       c * (D.restrict (· ∈ Icc a b)).P p t := by
-  have lim := (h'.tendsto_clamped ha' hb' hab (hp.scale hc.le) (c*t)).comp
+  have lim := (h'.tendsto_clamped ha' hb' hab (hp.scale hc.le) (c * t)).comp
     (tendsto_id.const_mul_atTop hc)
   refine tendsto_nhds_unique_of_eventuallyEq lim
     ((h.tendsto_clamped ha hb hab hp t).const_mul c) ?_

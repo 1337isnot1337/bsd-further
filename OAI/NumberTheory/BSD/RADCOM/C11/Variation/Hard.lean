@@ -72,7 +72,7 @@ private lemma continuous_clamp {r} (hr : 0 ≤ r) {U V}
     (hu : c.d.Reg U) (hv : c.d.Reg V) :
     Continuous (fun p : QCol D × ℝ => (c.h p.1).clamped .empty p.2 U V r) :=
   (h.pressure ((Pens.empty_nonneg.push hr U).push hr V)
-    (by rintro ((i|_)|_); cases i; exact hu; exact hv)
+    (by rintro ((i | _) | _); cases i; exact hu; exact hv)
     continuous_fst (continuous_snd.add continuous_const)).sub continuous_const
 
 include hb le
@@ -92,7 +92,7 @@ lemma scale_hard (x t) {s : ℝ} (hs : 0 < s) :
   have eq := Deg.scale_restricted_P (h.full x).relativeLaw (h.full (s • x)).relativeLaw
     Pens.empty_nonneg le (h.reg _ ha) (h.reg _ hb) (h.reg _ ha) (h.reg _ hb)
     (sq_pos_of_pos hs) t (fun R hR => h.scale ((Pens.empty_nonneg.push hR A).push hR B)
-      (by rintro ((i|_)|_); cases i; exact ha; exact hb) x _ hs)
+      (by rintro ((i | _) | _); cases i; exact ha; exact hb) x _ hs)
   rw [Pens.scale_empty] at eq
   rw [hard, hard, eq, anchor, anchor, HMat.quad_smul]
   ring
@@ -130,7 +130,7 @@ lemma barrier_joint {A B} (ha : c.d.Reg A) (hb : c.d.Reg B) (le : A ≤ B)
       (𝓝 (c.hard A B x t)) := by
   have par := hx.prodMk_nhds ht
   refine tendsto_order.mpr ⟨fun y hy => ?_, fun y hy => ?_⟩
-  · have lim := ((h.continuous_hard ha hb le).tendsto (x,t)).comp par
+  · have lim := ((h.continuous_hard ha hb le).tendsto (x, t)).comp par
     filter_upwards [lim.eventually (lt_mem_nhds hy)] with i hi
     refine lt_of_lt_of_le hi ((h.hard_le_iff ha le ..).mpr ?_)
     intro V hV hmem
@@ -138,9 +138,9 @@ lemma barrier_joint {A B} (ha : c.d.Reg A) (hb : c.d.Reg B) (le : A ≤ B)
     simpa [Deg.pObj, gap_of_le hmem.1, gap_of_le hmem.2, sub_le_iff_le_add] using d
   · have lim := ((h.full x).tendsto_clamped (h.reg _ ha) (h.reg _ hb) le
       Pens.empty_nonneg t).sub_const (c.anchor A x t)
-    obtain ⟨r,hp,good⟩ := ((eventually_ge_atTop (0 : ℝ)).and
+    obtain ⟨r, hp, good⟩ := ((eventually_ge_atTop (0 : ℝ)).and
       (lim.eventually (gt_mem_nhds hy))).exists
-    have ct := ((h.continuous_clamp hp ha hb).sub (c.continuous_anchor A)).tendsto (x,t)
+    have ct := ((h.continuous_clamp hp ha hb).sub (c.continuous_anchor A)).tendsto (x, t)
     filter_upwards [(ct.comp par).eventually (gt_mem_nhds good),
       hr.eventually (eventually_ge_atTop r), hs.eventually (eventually_ge_atTop r)] with i hi hR hS
     refine lt_of_le_of_lt ((h.barrier_le_iff ..).mpr ?_) hi

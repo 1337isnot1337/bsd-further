@@ -86,19 +86,19 @@ lemma euler {F : Plane → ℝ} {z : ℝ} {f : ℝ → ℝ}
   filter_upwards [hm.ae_differentiableAt] with t ht
   -- Differentiate both factors together. Along the given arrow, the
   -- radial factor has derivative 1 and the inner argument has derivative −t.
-  have da := (hasFDerivAt_fst (𝕜 := ℝ) (p := ((1,t) : Plane))).pow 2
-  have db := (hasFDerivAt_snd (𝕜 := ℝ) (p := ((1,t) : Plane))).sub_const z
-  have di := (hasDerivAt_inv (show ((1:ℝ)^2) ≠ 0 by simp)).comp_hasFDerivAt
-    (f := fun w : Plane => w.1^2) (1,t) da
+  have da := (hasFDerivAt_fst (𝕜 := ℝ) (p := ((1, t) : Plane))).pow 2
+  have db := (hasFDerivAt_snd (𝕜 := ℝ) (p := ((1, t) : Plane))).sub_const z
+  have di := (hasDerivAt_inv (show ((1 : ℝ) ^ 2) ≠ 0 by simp)).comp_hasFDerivAt
+    (f := fun w : Plane => w.1 ^ 2) (1, t) da
   have dg := (db.fun_mul di).add_const z
-  have dt : HasDerivAt f (deriv f t) ((t - z) * ((1:ℝ)^2)⁻¹ + z) := by
+  have dt : HasDerivAt f (deriv f t) ((t - z) * ((1 : ℝ) ^ 2)⁻¹ + z) := by
     simpa using ht.hasDerivAt
-  have eq : F =ᶠ[𝓝 (1,t)] fun w => w.1^2 * f ((w.2-z) * (w.1^2)⁻¹ + z) := by
-    filter_upwards [(continuous_fst.tendsto ((1:ℝ),t)).eventually (lt_mem_nhds zero_lt_one)]
+  have eq : F =ᶠ[𝓝 (1, t)] fun w => w.1 ^ 2 * f ((w.2 - z) * (w.1 ^ 2)⁻¹ + z) := by
+    filter_upwards [(continuous_fst.tendsto ((1 : ℝ), t)).eventually (lt_mem_nhds zero_lt_one)]
       with w hw
     rw [he w hw, div_eq_mul_inv]
   have df := (da.fun_mul (dt.comp_hasFDerivAt
-    (f := fun w : Plane => (w.2-z) * (w.1^2)⁻¹ + z) (1,t) dg)).congr_of_eventuallyEq eq
+    (f := fun w : Plane => (w.2 - z) * (w.1 ^ 2)⁻¹ + z) (1, t) dg)).congr_of_eventuallyEq eq
   refine ⟨df.differentiableAt, fun h => ?_⟩
   rw [df.fderiv, eq.eq_of_nhds]
   norm_num
