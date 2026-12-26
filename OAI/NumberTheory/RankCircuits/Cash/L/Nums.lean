@@ -21,16 +21,6 @@ local instance : IsStrictOrderedRing K := Setup.h
 variable [Law K]
 open Law (log)
 
-theorem assemble (x y t l m n : K)
-    (a : Link x l) (b : Link y m)
-    (px : Holds .gt x) (py : Holds .gt y)
-    (h : MulOK x y t) (g : AddOK l m n) :
-    Link t n := by
-  unfold MulOK at h
-  unfold Link at *
-  subst t
-  rw [Law.prod x y (ne_of_gt px) (ne_of_gt py), a, b, g]
-
 theorem ratio (x y t l m n : K)
     (a : Link x l) (b : Link y m)
     (pt : Holds .gt t) (py : Holds .gt y)
@@ -73,25 +63,42 @@ theorem pow3_eq (x n : Nat) : pow3 x n = x^n := by
   congr 1
   omega
 
-theorem log_pow (x : K) (hx : 0 < x) (n : Nat) :
-    log (x^n) = n * log x := by
+theorem log_pow (x : K) (n : Nat) : log (x ^ n) = n * log x := by
   induction n with
   | zero => rw [pow_zero, Law.one, Nat.cast_zero, zero_mul]
   | succ n ih =>
-    rw [pow_succ, Law.prod _ _ (pow_pos hx n).ne' hx.ne', ih, Nat.cast_succ, add_mul, one_mul]
+    rcases eq_or_ne x 0 with rfl | hx
+    · rw [zero_pow (Nat.succ_ne_zero n), Law.zero, mul_zero]
+    rw [pow_succ, Law.prod _ _ (pow_ne_zero n hx) hx, ih, Nat.cast_succ, add_mul, one_mul]
 
-theorem numCmp (x y a b : Nat) (l m s t d : K)
+/-- The solver represents a generator's logarithm by one atom with coefficient one.
+Raising the generator to a natural power changes only the coefficient. -/
+noncomputable def logTerm (x a : Nat) : K :=
+  leaf ⟨a, 0, 0⟩ (pre (Lg (cn x)) 1 eps)
+
+theorem linkPower (x a : Nat) : Link (cn (pow3 x a)) (logTerm x a : K) := by
+  unfold Link logTerm Lg cn
+  rw [pow3_eq, ← normNat, Nat.cast_pow, log_pow, ← normNat]
+  simp [leaf, val, pre, eps]
+
+/-- An addition node in the log sum represents a product of positive integers. -/
+theorem linkProduct (x y : Nat) (l m : K)
     (hx : Link (cn x) l) (hy : Link (cn y) m)
-    (px : Holds .gt (cn x : K)) (py : Holds .gt (cn y : K))
-    (hs : MulOK (cn a) l s) (ht : MulOK (cn b) m t)
-    (e : Diff t s d)
-    (k : Nat.ble (pow3 x a + 1) (pow3 y b)) :
+    (px : Nat.ble 1 x) (py : Nat.ble 1 y) :
+    Link (cn (x * y)) (node l m) := by
+  simp only [Link, cn, ← normNat, node, Nat.cast_mul] at hx hy ⊢
+  have xPos : 0 < (x : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true px)
+  have yPos : 0 < (y : K) := Nat.cast_pos.mpr (Nat.le_of_ble_eq_true py)
+  rw [Law.prod _ _ xPos.ne' yPos.ne', hx, hy]
+
+theorem numCmp (x y a b : Nat) (d : K)
+    (e : Diff (logTerm y b) (logTerm x a) d)
+    (pos : Nat.ble 1 (pow3 x a)) (lt : Nat.ble (pow3 x a + 1) (pow3 y b)) :
     Holds .gt d := by
-  have f (n : Nat) : (cn n : K) = n := (normNat n).symm
-  simp only [Link, f, MulOK, Holds] at *
-  rw [diffEq e, ← hs, ← ht, ← hx, ← hy, ← log_pow _ px, ← log_pow _ py]
+  rw [diffEq e, ← linkPower x a, ← linkPower y b]
   apply sub_pos.mpr
-  apply Law.strict _ _ (pow_pos px _)
-  rw [pow3_eq, pow3_eq] at k
-  have z : ((x^a : Nat) : K) < ((y^b : Nat) : K) := Nat.cast_lt.mpr (Nat.le_of_ble_eq_true k)
-  simpa using z
+  apply Law.strict
+  · rw [cn, ← normNat]
+    exact Nat.cast_pos.mpr (Nat.le_of_ble_eq_true pos)
+  · simp only [cn, ← normNat]
+    exact Nat.cast_lt.mpr (Nat.le_of_ble_eq_true lt)
