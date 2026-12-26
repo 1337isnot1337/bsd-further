@@ -87,29 +87,13 @@ lemma shows_of {T : Pins J} {c : Ctx T} {Y} (hy : T.Legal Y) (hc : c.Weighs Y)
     let g := e.extendFrom .inl hf.equiv.toEmbedding rfl
     refine ⟨K, inferInstance, g.trans c.incl, _, QMat.select f * u,
       rfl, hy.select g, hc.restrict (g.free_of_surjective he), ?_⟩
-    have hl : (QMat.select (Sum.inl : I → I ⊕ K)) * (QMat.select g.anc * u) = 0 := by
-      rw [← QMat.mul_assoc, QMat.select_mul]; exact hu
-    have hr : QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u) =
-        QMat.select f * u := by rw [← QMat.mul_assoc, QMat.select_mul]; rfl
-    rw [← hr, show (g.trans c.incl).anc = g.anc.trans c.incl.anc from rfl, sel_mul_trans]
-    have h := sel_adj_mul (e := g.anc) hf.equiv.surjective
-    have h1 : (QMat.select (Sum.inr : K → I ⊕ K)).adj * (QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u)) =
-        QMat.select g.anc * u := by
-      have hres : (QMat.select (Sum.inl : I → I ⊕ K)).adj * QMat.select (Sum.inl : I → I ⊕ K) +
-          (QMat.select (Sum.inr : K → I ⊕ K)).adj * QMat.select (Sum.inr : K → I ⊕ K) = 1 := by
-        hblock
-      have := congrArg (· * (QMat.select g.anc * u)) hres
-      simpa [qmat_simp, QMat.mul_assoc, hl] using this
-    calc (QMat.select c.incl.anc).adj * u
-        = (QMat.select c.incl.anc).adj * ((QMat.select g.anc).adj * (QMat.select g.anc * u)) := by
-          rw [← QMat.mul_assoc (QMat.select g.anc).adj, h, QMat.one_mul]
-      _ = (QMat.select c.incl.anc).adj * ((QMat.select g.anc).adj *
-            ((QMat.select (Sum.inr : K → I ⊕ K)).adj *
-              (QMat.select (Sum.inr : K → I ⊕ K) * (QMat.select g.anc * u)))) := by
-          rw [h1]
-      _ = _ := by
-          simp only [qmat_simp, QMat.mul_assoc]
-          convert rfl
+    -- The old anchors see zero, so the fresh projection fixes the signal.
+    have fresh : (QMat.select f).adj * (QMat.select f * u) = u := by
+      simpa only [QMat.add_mul, QMat.mul_assoc, hu, QMat.mul_zero,
+        zero_add, QMat.one_mul] using congrArg (fun A => A * u) hf.resolution
+    rw [← QMat.mul_assoc, ← QMat.adj_mul, QMat.select_mul]
+    change _ = (QMat.select (f.trans c.incl.anc)).adj * (QMat.select f * u)
+    rw [sel_mul_trans, QMat.adj_mul, QMat.mul_assoc, fresh]
 
 namespace Shows
 variable {c : Ctx P} {z : QCol I} {x : QCol c.I} (h : c.Shows X z x)
