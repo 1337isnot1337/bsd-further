@@ -176,16 +176,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 theorem support_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E)
     : support (S + T) (hS.add hT) u = support S hS u + support T hT u := by
   unfold support
-  apply le_antisymm
-  · apply Finset.sup'_le
-    intro z hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp hz
-    rw [inner_add_right]
-    exact add_le_add (S.le_sup' (fun v ↦ ⟪u, v⟫) hx) (T.le_sup' (fun v ↦ ⟪u, v⟫) hy)
-  · obtain ⟨x, hx, ex⟩ := Finset.exists_mem_eq_sup' hS (fun v ↦ ⟪u, v⟫)
-    obtain ⟨y, hy, ey⟩ := Finset.exists_mem_eq_sup' hT (fun v ↦ ⟪u, v⟫)
-    rw [ex, ey, ← inner_add_right]
-    exact (S + T).le_sup' (fun v ↦ ⟪u, v⟫) (Finset.add_mem_add hx hy)
+  -- The two summands of the projection can be maximized independently.
+  change (Finset.image₂ (· + ·) S T).sup' (hS.add hT) (fun x ↦ ⟪u, x⟫) = _
+  rw [Finset.sup'_image₂_left, Finset.sup'_add]
+  simp only [inner_add_right, Finset.add_sup']
 
 /-- Support function restricted to the unit sphere, with its uniform topology. -/
 def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) where
