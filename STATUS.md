@@ -142,6 +142,7 @@ The first local commit contains that source unchanged. The pinned environment us
 | Main, eabe5e6e | 13,493 | 1,809,965 | 69,498,949 | 279,003 (13.36%) |
 | Main, e3d4f830 | 13,462 | 1,806,826 | 69,401,653 | 282,142 (13.51%) |
 | Main, 1541ead8 | 13,406 | 1,801,963 | 69,229,432 | 287,005 (13.74%) |
+| Main, ed1c6ebc | 13,339 | 1,776,925 | 68,374,721 | 312,043 (14.94%) |
 
 These are cumulative physical source counts, including blank lines and comments. Lake's import parser follows each local module once, starting at the comparator solution. Mathlib, tests, the separate challenge and build tools are excluded. The counts measure source length. They give no estimate of kernel term size or build time.
 
@@ -297,6 +298,460 @@ Kyle Reagle and Claude Opus 5.6 shortened sixteen proofs in [PR #480](https://gi
 
 Claude Opus 5.6 and Cinna Davis merged these thirty changes together in [PR #503](https://github.com/1337isnot1337/bsd-further/pull/503). Where [#485](https://github.com/1337isnot1337/bsd-further/pull/485) and [#488](https://github.com/1337isnot1337/bsd-further/pull/488) rewrite the same crossing files, the result keeps the direct proofs and drops the assumptions that [#488](https://github.com/1337isnot1337/bsd-further/pull/488) proves. The `Hue` step in `Anechoic` now uses `fresh_hue`, since [#477](https://github.com/1337isnot1337/bsd-further/pull/477) removed the ray condition it read from `Chamber`. The [build](https://github.com/1337isnot1337/bsd-further/actions/runs/51444976596) checked the full import closure and the weak BSD statement. The Join comparison checked 62 declarations through ShortRank in both modes.
 
+### Pull requests 505–561
+
+Kyle Reagle (kdreagle) and Claude Opus 5.6 replaced 21 interfaces that each had a single proof. The clearance, centering and diagonal arguments in [PR #505](https://github.com/1337isnot1337/bsd-further/pull/505) now use their theorems directly. For example, the centering estimates need only the volume laws. [PR #506](https://github.com/1337isnot1337/bsd-further/pull/506) makes the same change for the chart, energy, matrix, coupling and pack arguments.
+
+In [PR #510](https://github.com/1337isnot1337/bsd-further/pull/510), Kyle Reagle bounded the exponential moment of the rejection time by changing the drift of the walk. In the search budget he kept the positive part of earnings above the error threshold through both averages. In [PR #511](https://github.com/1337isnot1337/bsd-further/pull/511), random frames and the Euclidean mesh share a Hamming concentration bound, and the passage from cubes to flats takes one limit. Kyle Reagle and Claude Opus 5.6 proved additivity of event-chart scores from the cuts of the sum in [PR #512](https://github.com/1337isnot1337/bsd-further/pull/512). Reagle used Grok Build on #510 and for the draft of #512.
+
+trentmeta specialized the modulus for rounding an adelic budget to one copy of each exceptional prime in [PR #513](https://github.com/1337isnot1337/bsd-further/pull/513). In [PR #520](https://github.com/1337isnot1337/bsd-further/pull/520), a rational witness for a real number gives a witness for its powers by raising the same rational to the given power.
+
+In a series of maintenance changes, trentmeta put the packing theorem next to the collision bound it uses in [PR #514](https://github.com/1337isnot1337/bsd-further/pull/514), the grading lemmas next to the proof that grading preserves simplicity in [PR #515](https://github.com/1337isnot1337/bsd-further/pull/515) and the selection of a high block next to the bisection in [PR #516](https://github.com/1337isnot1337/bsd-further/pull/516). The field restriction now sits with the basic price operations in [PR #517](https://github.com/1337isnot1337/bsd-further/pull/517). The statement of `Dye` accompanies its proof in [PR #518](https://github.com/1337isnot1337/bsd-further/pull/518), and the sealing lemma accompanies the inventory theorem in [PR #519](https://github.com/1337isnot1337/bsd-further/pull/519). [PR #521](https://github.com/1337isnot1337/bsd-further/pull/521) puts the two width estimates in the round argument. Kyle Reagle spotted an indentation error there.
+
+Mack Ianni (mack-dot) used the distinct commuting roots `B` and `B^q` for a nonsplit generator to identify `B^(q+1)` with the determinant times the identity in [PR #522](https://github.com/1337isnot1337/bsd-further/pull/522). [PR #523](https://github.com/1337isnot1337/bsd-further/pull/523) reused the Wick contraction recurrence and dropped the equal-weight assumption from the Laurent crossing identity. The determinant proof in [PR #721](https://github.com/1337isnot1337/bsd-further/pull/721) later replaced this argument. [PR #524](https://github.com/1337isnot1337/bsd-further/pull/524) derives segment monotonicity and folding from sorting and the CAT inequalities, removing two fields of `Kit`. In [PR #525](https://github.com/1337isnot1337/bsd-further/pull/525), the product of Kronecker function values at opposite arguments follows by taking a limit in the insertion identity. Two Weierstrass arguments now use the orders of the poles.
+
+Mack Ianni constructed simple flags and finite antipodes directly from ladders in [PR #526](https://github.com/1337isnot1337/bsd-further/pull/526) and proved the width bound by telescoping along each column and averaging in [PR #527](https://github.com/1337isnot1337/bsd-further/pull/527). [PR #528](https://github.com/1337isnot1337/bsd-further/pull/528) bounds the Archimedean series by a telescoping sum and uses Mathlib's Gamma integral for the Mellin factor. In [PR #531](https://github.com/1337isnot1337/bsd-further/pull/531), any view defining the score can supply the marginal cuts, so the price comparison no longer needs separate lemmas for lots and bands.
+
+Kyle Reagle and Claude Opus 5.6 replaced the custom search in `brief` with Lean's `solve_by_elim` in [PR #507](https://github.com/1337isnot1337/bsd-further/pull/507) and gave local hypotheses and registered rules a common search procedure in `legal` in [PR #529](https://github.com/1337isnot1337/bsd-further/pull/529). They also removed 2,811 option settings in [PR #508](https://github.com/1337isnot1337/bsd-further/pull/508) and 1,980 declarations unused by the compiled proof in [PR #530](https://github.com/1337isnot1337/bsd-further/pull/530).
+
+mettavector used [product induction in the Atlas Euler formula](https://github.com/1337isnot1337/bsd-further/pull/533). Each factor away from `p` preserves the coefficient at `p^k` for every right factor. Associativity passes this property to the whole product and removes the need to track which finite sets exclude `p`.
+
+In [PR #535](https://github.com/1337isnot1337/bsd-further/pull/535), mettavector constructed the C15 auxiliary polynomial for every positive integer scale. The construction bounds the absolute values of the coefficients by `exp (2h)`. The application to charge blocks still uses the `exp (8h)` bound. [PR #537](https://github.com/1337isnot1337/bsd-further/pull/537) retains the coordinate degree in the denominator of the multiplier cost through the forcing argument.
+
+Theo7c and Claude Opus 5.6 derived the sum of `log p / p` over a moving logarithmic window from log density in [PR #538](https://github.com/1337isnot1337/bsd-further/pull/538), avoiding a subdivision into short windows. They shared the compactness argument for measurable preimages across the calibration, trial, renewal and energy proofs in [PR #539](https://github.com/1337isnot1337/bsd-further/pull/539). In [PR #540](https://github.com/1337isnot1337/bsd-further/pull/540), telescoping in order handles a whole chain and the children of each interval in a refinement. In [PR #541](https://github.com/1337isnot1337/bsd-further/pull/541), translating one period in logarithmic coordinates leaves only the zero shift in the shell integral.
+
+Theo7c and Claude Opus 5.5 proved the affine pullback bound for divergence by smoothing the field locally in [PR #542](https://github.com/1337isnot1337/bsd-further/pull/542). In [PR #548](https://github.com/1337isnot1337/bsd-further/pull/548), plain and baffled rays share the induction over rows and the sum of their costs. In [PR #550](https://github.com/1337isnot1337/bsd-further/pull/550), the planar Minkowski inequality divides the error in the distance bound by `√2` at each doubling. That gives the cube limit without an extra parameter.
+
+Theo7c and Claude Opus 5.6 extended cuts to accessible events by continuity in [PR #543](https://github.com/1337isnot1337/bsd-further/pull/543). They obtained the open-set bound from the closed-set bound by taking complements in [PR #544](https://github.com/1337isnot1337/bsd-further/pull/544). The tail construction in [PR #545](https://github.com/1337isnot1337/bsd-further/pull/545) uses a measurable left inverse on a nonempty standard Borel space. Both callers take this space to be the real line. In [PR #546](https://github.com/1337isnot1337/bsd-further/pull/546), they proved almost everywhere convergence of block averages for bounded sequences whose inner products have the same integral at distinct sufficiently late indices. This covers the trial averages and the exchangeable sequences used here.
+
+For theta sections, Theo7c and Claude Opus 5.6 used finite dimensionality and separating point evaluations to recover coordinates in [PR #547](https://github.com/1337isnot1337/bsd-further/pull/547). In [PR #549](https://github.com/1337isnot1337/bsd-further/pull/549) they recovered slot multiplicities by counting the signals fixed by each cell indicator.
+
+Mack Ianni made one Frobenius norm estimate cover both unit and variable entry bounds in [PR #551](https://github.com/1337isnot1337/bsd-further/pull/551). The lattice proof gets countability from the integer span of the frame basis, and the packing proof combines the fiber embeddings with Mathlib’s `Function.Embedding.sigmaMap`. Taking adjoints now gives the column-space results from their row-space counterparts in [PR #552](https://github.com/1337isnot1337/bsd-further/pull/552). In [PR #553](https://github.com/1337isnot1337/bsd-further/pull/553), differentiating the sigma doubling identity with the product and pullback rules gives the section property of `Y`. One calculation now handles both ways the chart can meet the pole. Ianni derived the defect limit at infinity from theta inversion and the limit at zero in [PR #554](https://github.com/1337isnot1337/bsd-further/pull/554). The two interval laws share the calculation of the mass of `u < s`. [PR #555](https://github.com/1337isnot1337/bsd-further/pull/555) proves once that negation reverses the signs of a cone while preserving smallness.
+
+Mack Ianni reduced six facts about fractions to the corresponding facts for a common denominator in [PR #557](https://github.com/1337isnot1337/bsd-further/pull/557). The same construction now handles changes of budget, multiplication, powers, scalar multiples, approximation and softening.
+
+Theo7c and Claude Opus 5.6 used monotonicity of the slope transform and the pressure to obtain differentiability almost everywhere in [PR #558](https://github.com/1337isnot1337/bsd-further/pull/558). The optimizer argument needs only a dense set of such points. In [PR #561](https://github.com/1337isnot1337/bsd-further/pull/561), the bound `cosh x ≤ exp (x² / 2)` gave a shift tending to zero with the scale, reducing the thermal midpoint proof to one limit.
+
+Theo7c and Claude Opus 5.5 used the fact that a line which stays below another on a ray has no greater slope in [PR #559](https://github.com/1337isnot1337/bsd-further/pull/559). That replaces three separate contradiction arguments. In [PR #560](https://github.com/1337isnot1337/bsd-further/pull/560), pricing a single probe level by the mass of its region gives the estimate for both slabs and cones.
+
+OpenAI Codex, Cinna Davis and Claude Opus 5.6 combined the remaining changes in [PR #556](https://github.com/1337isnot1337/bsd-further/pull/556). The grading bound makes the addition of the two triangle estimates through a fixed flag explicit. The explanations cover the choice of a high block, preservation of supports under field embeddings and both width estimates in a round. The merged adjoint proof omits the two unused full-rank lemmas removed in [PR #530](https://github.com/1337isnot1337/bsd-further/pull/530). Five modules now import the movement bounds from `QPrice` directly because the intervening file had only an unused private lemma left. The housing and movement changes also include the spacing corrections requested in review. Four regression tests check that `brief` closes its goal without touching a sibling, that a failed search allows a fallback, and that `legal` detects a cycle and skips a rule with an undetermined argument. OpenAI Codex and Cinna Davis also removed an unused finiteness assumption in the fiber count and updated the conditional rewrites in the factorization proof.
+
+### Pull requests 562–600
+
+Mack Ianni [integrated the squared trace over the open unit time band](https://github.com/1337isnot1337/bsd-further/pull/564). The boundary has measure zero, so the integral converges without a continuous cutoff. Ianni also counted the lifts in each fiber of a finite quotient without choosing representatives.
+
+Mack Ianni [reused the pullback of a split and the legality of token lookup](https://github.com/1337isnot1337/bsd-further/pull/569) in the club and optimization proofs. In [PR #570](https://github.com/1337isnot1337/bsd-further/pull/570), adding the two observed signals recovers the mixed sum in the Ruzsa bound. Data processing then gives the inequality without a separate shear argument. A single bound covers the test and the mask because both read only the spectator and the sum.
+
+Mack Ianni [used Mathlib’s ladder lemmas](https://github.com/1337isnot1337/bsd-further/pull/571) to transport exactness through linear equivalences. For injectivity in degree zero he wrote the map as a composite of injective maps. In [PR #572](https://github.com/1337isnot1337/bsd-further/pull/572), all pairs of cells are averaged on one product space of style assignments. Independence gives the law of each pair of distinct coordinates.
+
+In [PR #573](https://github.com/1337isnot1337/bsd-further/pull/573), Mack Ianni deduced the discrete valuation ring structure from prime-power factorization and used Noetherian induction on ideals in the strand argument. Repeated division by branch factors gives a tensor expansion whose remainder vanishes on evaluation. A single exponential formula supplies the estimates for `ρ`.
+
+In [PR #574](https://github.com/1337isnot1337/bsd-further/pull/574), mettavector chose the duration before the frequency. Outside a fixed finite set of primes, the comparison holds simultaneously at every positive integer frequency in the stated range. Bounding the occupied fraction from both sides also lets one error estimate cover the probe and beam costs.
+
+Mack Ianni [computed finite-place absolute values directly from ideal norms](https://github.com/1337isnot1337/bsd-further/pull/577). The fiber count uses containment in the prime ideal, avoiding a conversion through a uniformizer. In [PR #578](https://github.com/1337isnot1337/bsd-further/pull/578), subtracting two quotient Grams cancels their common constraint. The diagonal and cross term now follow from that one identity.
+
+Mack Ianni [proved the center identities directly in complete CAT webs](https://github.com/1337isnot1337/bsd-further/pull/579). All pairs are short, so the drift bound for tensors and the triangle inequality give closure under tensor products and zero drift between centers.
+
+Mack Ianni used [one pointwise Gibbs bound](https://github.com/1337isnot1337/bsd-further/pull/580) for the entropy and coding inequalities. For a shifted Gaussian variable, the squared positive and negative parts sum to its square. Taking expectations gives the second-moment bound. A single argument gives both Lipschitz bounds. [PR #581](https://github.com/1337isnot1337/bsd-further/pull/581) uses one estimate for the mass of a trimmed cell in both the panel and single-cell calculations.
+
+In [PR #582](https://github.com/1337isnot1337/bsd-further/pull/582), Mack Ianni proved once that a finite sequence of moves preserves the properties already established and adds the individual losses. This replaces separate inductions in the collection and tour arguments.
+
+Mack Ianni [proved induction on fitted cuts directly](https://github.com/1337isnot1337/bsd-further/pull/583) by splitting the selected fibers into an intersection and a difference. The covering lemma then follows from induction. [PR #584](https://github.com/1337isnot1337/bsd-further/pull/584) uses one CAT(0) estimate for the discrepancy between the image of a chord and the chord between the images, both for radial contraction and for the flow.
+
+In [PR #585](https://github.com/1337isnot1337/bsd-further/pull/585), Mack Ianni used the Schur complement bound to extend a positive matrix on a subset. Keeping a small positive diagonal in reserve gives the strictly positive case. Choosing that reserve still uses continuity.
+
+Mack Ianni [used Cauchy–Schwarz to prove integrability under a Gaussian tilt](https://github.com/1337isnot1337/bsd-further/pull/586). The proof for a cone splits each coefficient into its positive and negative parts. Both bounds on translated events now follow from a lower bound on the likelihood. OpenAI Codex and Cinna Davis applied the same bound to the exponential rejection estimate from [PR #510](https://github.com/1337isnot1337/bsd-further/pull/510) when resolving the conflict.
+
+In [PR #587](https://github.com/1337isnot1337/bsd-further/pull/587), Mack Ianni used Mathlib’s multiset sum lemmas for `dot` and expressed the pile of a bag through this shared additive map. In [PR #588](https://github.com/1337isnot1337/bsd-further/pull/588), Mack lifted representatives of the reduced quotient once. Expanding one digit at a time gives a polynomial in a nilpotent generator. The existing polynomial sampling lemma then supplies the remaining colors.
+
+Kyle Reagle and Claude Opus 5.6 [removed the rank ultraproduct assumption](https://github.com/1337isnot1337/bsd-further/pull/589) from over 500 files. The definition calls the existence theorem directly. The proof imports the lemmas on families of bounded rank from a separate module to avoid a cycle. OpenAI Codex and Cinna Davis kept the deletion of the unused axis lemma from [PR #530](https://github.com/1337isnot1337/bsd-further/pull/530) and marked the modified upstream files.
+
+In [PR #590](https://github.com/1337isnot1337/bsd-further/pull/590), Mack Ianni passed a uniform bound for adding two tensors to the limit. The existing direct sum theorem then applies even at zero width. A shared binary label gives convergence of the widths for nonempty finite sets of sites. In [PR #591](https://github.com/1337isnot1337/bsd-further/pull/591), Mack used the description of a closed convex hull as an intersection of half-spaces and halved the error tolerance to prove equality with mean width.
+
+Mack Ianni [simplified downward propagation on pencil domains](https://github.com/1337isnot1337/bsd-further/pull/592). Every intermediate width lies above the starting point and hence belongs to the domain. Carrying the implication back to the starting point removes the need for a lower reserve in this direction.
+
+Teran Upchurch [replaced the separate grains solver](https://github.com/1337isnot1337/bsd-further/pull/593) by extending `mcash` to compare terms of sums and to call `lcash` when needed. The scale inequalities now form one theorem. In the larger estimates, `pay` proves the error bounds and linear arithmetic combines them. OpenAI Codex and Cinna Davis adjusted the spacing in the new calls and estimates.
+
+In [PR #594](https://github.com/1337isnot1337/bsd-further/pull/594), Kyle Reagle and Claude Opus 5.6 reused one slope comparison in twelve arguments. A fixed cost in the inequality `n * x ≤ n * y + c` disappears when the inequality holds for every positive integer `n`. The proofs also share the limit lemma for flat cuts, the two-scale convoy estimate and a bound on relative error within a band. OpenAI Codex and Cinna Davis adjusted the spacing in the new formulas.
+
+In [PR #598](https://github.com/1337isnot1337/bsd-further/pull/598), Kyle Reagle and Claude Opus 5.6 proved the estimates for both directions of a ray by choosing the sign of the displacement. A single induction on generators handles the comparison of lengths and the inequalities for their increments. The subobject and quotient slides use one lemma that slices each term in a presentation. The identity arrow gives the equality test for grid maps. OpenAI Codex and Cinna Davis adjusted the spacing in the new estimates and reconciled the branch with the merged ultraproduct changes.
+
+Teran Upchurch [removed the forward pass from the `oom` tactic](https://github.com/1337isnot1337/bsd-further/pull/599). The clause-learning search proves the natural-number inequalities without the extra upper and lower bounds that pass supplied. Upchurch measured a rise in compile time from 28 to 39 seconds for `Diag.Parallel`, the hardest case.
+
+### Pull requests 601–627
+
+Mack Ianni [took the linear span of a point and the cone of translation rays](https://github.com/1337isnot1337/bsd-further/pull/601) in the Bose linearization. Each term in the translated copy changes by the same amount, so the maximum over both copies increases by the positive part of that change. In [PR #602](https://github.com/1337isnot1337/bsd-further/pull/602), an affine substitution relates the two tangent polynomials up to a nonzero constant. This proves that splitting is invariant without a separate case for vanishing `c₄`.
+
+In [PR #603](https://github.com/1337isnot1337/bsd-further/pull/603), Mack Ianni put the split data directly in token-tree nodes. One recursor now gives induction, folding and the one-step view. OpenAI Codex and Cinna Davis kept the earlier fixed-signal count from [PR #549](https://github.com/1337isnot1337/bsd-further/pull/549) and specified subtraction within a single type for the kernel and image comparisons.
+
+Mack Ianni [used uniqueness of cluster points](https://github.com/1337isnot1337/bsd-further/pull/604) to prove weak convergence of finite measures with uniformly bounded mass on a compact metrizable space. For R > 0, clipping a test function to `[−R, R]` changes it by at most `f²/R`, so the second-moment bound controls the error in the first moment. OpenAI Codex and Cinna Davis retained the open-set bound from [PR #544](https://github.com/1337isnot1337/bsd-further/pull/544).
+
+Mack Ianni [added the same matrix to the reference and the cost](https://github.com/1337isnot1337/bsd-further/pull/605) to construct separated tangent frames. Disjoint row spaces preserve the rank difference, and nonnegativity puts each column in the kernels of the cost matrix and the added matrix. OpenAI Codex and Cinna Davis kept the two unused pullback lemmas out of the merge.
+
+In [PR #606](https://github.com/1337isnot1337/bsd-further/pull/606), Mack Ianni estimated how much of the smoothing kernel lies in a large ball. This replaces a dominated convergence argument in the Tauberian proof. In [PR #607](https://github.com/1337isnot1337/bsd-further/pull/607), positivity of the basin rate gives positivity of both scale factors. The palette proofs now apply the Rotor bounds directly. OpenAI Codex and Cinna Davis adjusted the spacing in those estimates.
+
+Mack Ianni [proved that the filter of near-minimizers is Cauchy](https://github.com/1337isnot1337/bsd-further/pull/608) for a function bounded below and satisfying a quadratic chord inequality on a nonempty, complete, geodesically convex subset of a CAT space. Closed sublevel sets put the limit at the minimum. In [PR #609](https://github.com/1337isnot1337/bsd-further/pull/609), Ianni used fold identities for finite meets and carried least upper bounds directly to rank windows.
+
+In [PR #610](https://github.com/1337isnot1337/bsd-further/pull/610), Mack Ianni reflected negative rays to prove the line isometry and reduced the tensor estimate to single entries by induction. In [PR #611](https://github.com/1337isnot1337/bsd-further/pull/611), the union of owner clusters gives the home board of a region that admits a valid cover. For an `o`-small legal family in which each region admits a valid cover, the union of the home boards gives a common cover.
+
+Mack Ianni [applied Cauchy’s formula to finite q-Pochhammer products](https://github.com/1337isnot1337/bsd-further/pull/612). Uniform convergence on the circle lets the identity pass to the infinite product and proves joint holomorphy for `|q| < 1`.
+
+In [PR #613](https://github.com/1337isnot1337/bsd-further/pull/613), Mack Ianni extended each pure tensor factorization by setting the new factors to one. Two factorizations can then use the same finite set of sites. The shared-label sum runs over constant functions.
+
+Mack Ianni [paired each term of the Dirichlet kernel with a conjugate in the same coordinate](https://github.com/1337isnot1337/bsd-further/pull/614). The squared norm expands as one sum, giving the concentration estimate directly.
+
+Teran Upchurch [removed unused intermediate facts from 22 proofs and redundant case splits from three more](https://github.com/1337isnot1337/bsd-further/pull/615). For example, the specialization inequality for a quasi-additive map already holds for every real threshold, so the proof no longer treats nonpositive thresholds separately.
+
+In [PR #616](https://github.com/1337isnot1337/bsd-further/pull/616), Mack Ianni covered the sphere by finitely many open hemispheres to show that the integrals of triangle support functions determine a finite Borel measure on the unit sphere. Triangles with one vertex at the origin suffice. A separation argument shows that their support functions span a uniformly dense subspace of the continuous functions.
+
+Mack Ianni [maximized a feasible lower bound for each shift and proved it is an eigenvalue](https://github.com/1337isnot1337/bsd-further/pull/617). Each eigencone is invariant under the other shifts. Compactness gives a common eigenvector, and an intermediate rate gives the eventual growth bound on the orbit.
+
+In [PR #618](https://github.com/1337isnot1337/bsd-further/pull/618), Mack Ianni expressed the defect in Legendre’s formula as the sum of the base-`p` digits divided by `p − 1`. This gives nonnegativity, and removing the units digit gives the recurrence.
+
+Mack Ianni [grouped the absolutely convergent product of two Laurent series by total exponent](https://github.com/1337isnot1337/bsd-further/pull/619). For each exponent, the two supports leave only finitely many pairs of indices. Their sum gives the coefficient of the product.
+
+In [PR #620](https://github.com/1337isnot1337/bsd-further/pull/620), Mack Ianni used reduction modulo the level to show that slashing by an integral matrix of determinant one preserves invariance at that level. For rational matrices the proof passes to a possibly deeper level. Sums, scalar multiples and slash operators preserve the defining conditions directly, including vanishing at rational cusps.
+
+Mack Ianni [used the existing blend operation](https://github.com/1337isnot1337/bsd-further/pull/621) to show that convex combinations of prices preserve the Gate constraints. The error in the echo estimate depends affinely on the prices.
+
+In [PR #622](https://github.com/1337isnot1337/bsd-further/pull/622), Mack Ianni applied the balance theorem for cones to separate the trimmed sets. Projection of a polyhedral cone now eliminates one generator at a time by comparing the lower and upper bounds on its coefficient.
+
+Mack Ianni [built two complementary block projections and a swap](https://github.com/1337isnot1337/bsd-further/pull/623) for the four-matrix decomposition. Multiplying each gate by the involution gives `1 + N` with `N² = 0`, so `1 − N` supplies the inverse correction.
+
+In [PR #624](https://github.com/1337isnot1337/bsd-further/pull/624), Mack Ianni used one identity for shifting a projected sequence. The backward shift scales the cell by `1/p`, and the `p`th power restores its size. Projecting the sequence gives the ghost components. The shift identity proves compatibility with `phi` and helps bound the support of the differential.
+
+Mack Ianni [derived both small-dilation bounds from one variance estimate](https://github.com/1337isnot1337/bsd-further/pull/625). Evaluating the exponential moment at `w/s` gives a quadratic bound in `w` with the required cost at temperature `s`.
+
+In [PR #626](https://github.com/1337isnot1337/bsd-further/pull/626), Mack Ianni obtained local Taylor convergence from the power series supplied by analyticity at the center. This eliminates a separate proof of differentiability on a ball.
+
+Mack Ianni [applied the same cut argument to both blocks](https://github.com/1337isnot1337/bsd-further/pull/627) to factor their pairing. The proof of independence now computes the two event masses and the mass of their intersection with one formula.
+
+### Pull requests 628–661
+
+Mack Ianni [used functoriality of the tensor product for changes of scalars](https://github.com/1337isnot1337/bsd-further/pull/628). In basis coordinates, evaluation interchanges the basis index and the argument, which proves bijectivity.
+
+In [PR #629](https://github.com/1337isnot1337/bsd-further/pull/629), Mack Ianni bounded the increment of a primitive of a nonincreasing function between the two endpoint rectangles. Summing these bounds gives the integral comparison and controls the error in quadrature.
+
+Teran Upchurch [identified the information of an observation with the entropy of its law](https://github.com/1337isnot1337/bsd-further/pull/630). The bound for sparse observations now uses the size of the finite target directly. In [PR #631](https://github.com/1337isnot1337/bsd-further/pull/631), Upchurch applied the stable stack theorems to pairs and columns, obtaining additivity of the call in both cases without a separate induction on columns.
+
+Mack Ianni [constructed covers by translating the fibers](https://github.com/1337isnot1337/bsd-further/pull/632). A single lift by the product of two scalars gives the required torsion point. In [PR #633](https://github.com/1337isnot1337/bsd-further/pull/633), Ianni composed the entrywise algebra homomorphism with the matrix unit action. This gives the additive laws directly and reduces the diagonal case to the action on a diagonal matrix.
+
+Mack Ianni [read the triangle label equalities from the progression equation](https://github.com/1337isnot1337/bsd-further/pull/634). A single check of the three indices then gives constancy. In [PR #635](https://github.com/1337isnot1337/bsd-further/pull/635), Ianni lifted evaluation and the scalar map by the same argument on ghost components. Periodicity under taking powers gives the unit bound in the Teichmüller construction.
+
+Teran Upchurch [described a chart as a pullback of its free chart](https://github.com/1337isnot1337/bsd-further/pull/636). The embedding and the identity map now use the same criterion for comparing cuts, degrees and arrows. In [PR #637](https://github.com/1337isnot1337/bsd-further/pull/637), Upchurch applied the stable stack results for the tautological chart to bundles. This gives additivity on intervals by setting the pressure to zero. The argument uses strictness, which the callers already assume.
+
+In [PR #638](https://github.com/1337isnot1337/bsd-further/pull/638), Mack Ianni applied Cayley–Hamilton to the matrix on the chosen dual generators. The matrix specializes to zero, so its characteristic polynomial specializes to a monomial. The entropy argument now inducts on the number of low labels left, and the tag estimate counts mass and color coordinates in their original intervals.
+
+Mack Ianni [used convergence to find a subgroup supported on a cofinite set](https://github.com/1337isnot1337/bsd-further/pull/639) inside any neighborhood of the identity. This avoids constructing a full basis of boxes. The two induction arguments now share a proof on the coordinates of a single point. OpenAI Codex and Cinna Davis made the product spacing consistent in both lemmas.
+
+In [PR #640](https://github.com/1337isnot1337/bsd-further/pull/640), Mack Ianni bounded the number of steps needed to reach the clipping estimate. Each update reduces the bound on the deficit by `δ` at a cost of at most `p * δ`, preserving the budget.
+
+Teran Upchurch [derived the formulas for how a carpet wire acts on cuts](https://github.com/1337isnot1337/bsd-further/pull/641) from the general results about direct and inverse images. Rank–nullity supplies the required identity.
+
+Mack Ianni [approximated one tight point by points between shifts of the other](https://github.com/1337isnot1337/bsd-further/pull/642). The projection estimate bounds runaway by the distance to the approximating point, which tends to zero.
+
+In [PR #643](https://github.com/1337isnot1337/bsd-further/pull/643), Mack Ianni evaluated the archimedean Mellin integral once for fields with equal multiplicities at infinity. Galois symmetry gives the common multiplicity in the zeta argument. In the Hecke argument all infinite places are complex.
+
+Mack Ianni [proved finite character for the families used in positive saturation](https://github.com/1337isnot1337/bsd-further/pull/644). A finite test uses only finitely many family members. The Teichmüller–Tukey lemma gives a maximal family, and disjoint sets of fresh names bound the sum of the cardinalities of the power sets of the stages.
+
+Teran Upchurch [used a single symmetric distance between cuts](https://github.com/1337isnot1337/bsd-further/pull/645), the sum of the two directed losses. The graph and product estimates now share the same laws for this distance. OpenAI Codex and Cinna Davis adjusted the spacing in the changed formulas.
+
+In [PR #646](https://github.com/1337isnot1337/bsd-further/pull/646), Mack Ianni passed to the quotient by equality of keys. A permutation preserving the partition factors into a permutation of equal-sized classes and permutations within the fibers. This keeps the same layer bounds without choosing representatives.
+
+Mack Ianni [proved the theta pencil trick by interpolation](https://github.com/1337isnot1337/bsd-further/pull/647). At a zero of the first section the second is nonzero. Subtracting a suitable multiple of the second section permits division by one theta factor. Repeating this step also handles repeated zeros.
+
+In [PR #648](https://github.com/1337isnot1337/bsd-further/pull/648), Mack Ianni proved the web identities on dense products and then extended them by continuity. The prism is closed because its defining conditions are intersections of closed sets.
+
+Mack Ianni [assigned each node of a recursive section a value that solves its problem whenever a solution exists](https://github.com/1337isnot1337/bsd-further/pull/649). The assembly argument builds products by inserting fresh labels. Swapping adjacent insertions lets the proof isolate a factor and show uniqueness.
+
+Teran Upchurch [defined the intersection of cuts over an internal index set once](https://github.com/1337isnot1337/bsd-further/pull/650). Both uses now share the order bounds and the formula for adjoining one index. OpenAI Codex and Cinna Davis confined the transparency setting to the legality rule, where Lean needs it to infer the instance for the dependent function, and adjusted spacing in two calculations.
+
+In [PR #651](https://github.com/1337isnot1337/bsd-further/pull/651), Mack Ianni showed that the defect kills samples of Mahler polynomials of degree below `m`. Interpolation at the last `m` nodes expresses the remaining columns in terms of the first `m` and keeps the right factor independent of the shift.
+
+Mack Ianni [constructed quadrature weights from a partition of unity](https://github.com/1337isnot1337/bsd-further/pull/652). Convexity of a closed ball bounds the weighted error. Rescaling a vector field around a point also carries the weak divergence bound to its derivative.
+
+In [PR #653](https://github.com/1337isnot1337/bsd-further/pull/653), Mack Ianni placed the socle in the intersection of two adjacent ideals. Comparing their indices gives the bound by cancellation. The two index inequalities in the duality argument also imply equality because their product is fixed. OpenAI Codex and Cinna Davis adjusted the spacing in the product formula.
+
+Teran Upchurch [proved density of positive multiples of integer families once](https://github.com/1337isnot1337/bsd-further/pull/654). Rounding after scaling gives convergence in each coordinate. Combining two index sets lets both families use the same scale.
+
+Mack Ianni [proved that complementary masks give complementary kernels](https://github.com/1337isnot1337/bsd-further/pull/655). Reconstruction and the comparison of frames now share this result. The approximation argument bounds the symmetric difference of the hypographs over the exceptional set.
+
+Teran Upchurch [unified the definitions of an arc in a shell and its logarithmic share](https://github.com/1337isnot1337/bsd-further/pull/656). One telescoping argument extends a bound on short arcs to arbitrary arcs for a subadditive cost. OpenAI Codex and Cinna Davis adjusted spacing in the proof and its applications.
+
+In [PR #657](https://github.com/1337isnot1337/bsd-further/pull/657), OpenAI Codex and Cinna Davis updated the name of the set membership lemma in the half-space test for the convex hull.
+
+In [PR #658](https://github.com/1337isnot1337/bsd-further/pull/658), Mack Ianni used one expansion along a parabola in both conservation arguments. A secant back to the base point recovers the gain, and the same rational slope bounds handle the degree and the defect.
+
+Teran Upchurch [computed the lift to the flag of a single cut once](https://github.com/1337isnot1337/bsd-further/pull/659). Evaluating that lift gives both the trace and the pairing with any other flag. OpenAI Codex and Cinna Davis spaced the rewrite lists in the shared proof and its callers.
+
+Mack Ianni [computed the action of a shear directly on horizontal functions](https://github.com/1337isnot1337/bsd-further/pull/660). The shear and placement formulas share a coordinatewise adjoint identity, and composition gives the relative gauge formula.
+
+In [PR #661](https://github.com/1337isnot1337/bsd-further/pull/661), Mack Ianni grouped the starts of the right component with its own test. Monotonicity preserves the mixed test, and the two shift arguments now share the cold step lemma. OpenAI Codex and Cinna Davis stated the delayed identity once for both wall proofs.
+
+### Pull requests 662–685
+
+Mack Ianni showed how to [choose one linear form for each oracle identity](https://github.com/1337isnot1337/bsd-further/pull/662). A polynomial bound on the union of the reader sets lets the same form evaluate both sides. This removes the filter of realizations.
+
+In [PR #663](https://github.com/1337isnot1337/bsd-further/pull/663), Mack Ianni counted weak compositions whose chosen coordinate is at least `k` by subtracting `k` from that coordinate. Distributing each geometric tail over those compositions and subtracting consecutive tails gives a coupling that matches the geometric weights below the cutoff.
+
+Mack Ianni [bounded displacement under a shear](https://github.com/1337isnot1337/bsd-further/pull/664) once for both additive and quasi-additive composition. A fixed-point estimate handles table lookup and controlled permutations. These estimates remove the auxiliary circuits used to compose bounds.
+
+Teran Upchurch [shared the induction for 21 relations between finite totals](https://github.com/1337isnot1337/bsd-further/pull/665). One lemma pairs a product with a sum. Reading the first operation additively gives the case of two sums.
+
+Mack Ianni [applied Mathlib’s snake lemma to the differential into cocycles](https://github.com/1337isnot1337/bsd-further/pull/666). Lifting coboundaries lets the connecting map descend to cohomology. The Mayer–Vietoris argument now adjusts representatives and glues them directly, eliminating the product complex.
+
+Mack Ianni [combined the fourth roots before estimating the tail](https://github.com/1337isnot1337/bsd-further/pull/667). At grid depth the dimension and width cancel inside the logarithm. Monotonicity then gives the bound at the larger depth used for high strikes.
+
+Teran Upchurch [proved the identity rules for images and preimages of cuts next to the composition rules](https://github.com/1337isnot1337/bsd-further/pull/668). The callers now use the same two lemmas. OpenAI Codex and Cinna Davis spaced the affected rewrite lists.
+
+Teran Upchurch [took the ultralimit of weighted point masses](https://github.com/1337isnot1337/bsd-further/pull/669) in the compact space of probability measures. A regular measure with the same continuous integrals gives the model without first constructing a linear functional.
+
+Mack Ianni [proved price monotonicity by matching site observations in one direction](https://github.com/1337isnot1337/bsd-further/pull/670). Each column of the resulting matrix has at most one nonzero entry. Matching in both directions gives equality.
+
+Mack Ianni [glued internal witnesses on the two parts of a split](https://github.com/1337isnot1337/bsd-further/pull/671). This removes the retractions and their empty cases. The predicate test uses the truth value itself.
+
+In [PR #672](https://github.com/1337isnot1337/bsd-further/pull/672), Mack Ianni removed one index at a time to prove both the pile identity and the comparison bound. The induction carries the bound on the bag of slots, avoiding a choice of representatives for partial sums. A separate lemma shows that slot totals commute with blending.
+
+Mack Ianni [found a single support point that controls both integrals](https://github.com/1337isnot1337/bsd-further/pull/673). Suppose `g` is nonnegative on the support. For positive `F = |∫ f|` and `B = ∫ g`, a point where `2B|f| − Fg` is at least its mean supplies both estimates. When `B = 0`, `g` vanishes on the support. This removed the two-point decomposition and its transfer to the residue field. The later proof in [PR #735](https://github.com/1337isnot1337/bsd-further/pull/735) uses a maximizing point instead of a mean-value argument.
+
+Teran Upchurch [proved submodularity of the restricted height cost and convergence to zero under the small-height hypothesis](https://github.com/1337isnot1337/bsd-further/pull/674). The receiving and transfer arguments now share both proofs.
+
+Mack Ianni [paired a private row with the projection ranges on shared rows](https://github.com/1337isnot1337/bsd-further/pull/675). The blue range is the kernel of the red projection. Counting it and proving the read and write laws directly removes the construction with product projections.
+
+For proof maintenance, Teran Upchurch replaced hand-written inductions with Mathlib’s closure lemmas in [23 proofs about sums and five about products](https://github.com/1337isnot1337/bsd-further/pull/676) and [22 proofs in RADCOM](https://github.com/1337isnot1337/bsd-further/pull/677), including finite joins and meets. The statements were unchanged. Later work in [PR #724](https://github.com/1337isnot1337/bsd-further/pull/724) and [PR #738](https://github.com/1337isnot1337/bsd-further/pull/738) removed two of these proofs, `ord_sum_gt` and `scoreWeightSum`.
+
+Teran Upchurch [used Mathlib’s finite-sum bounds in 13 more proofs](https://github.com/1337isnot1337/bsd-further/pull/678). Eight use closure under addition and five use subadditivity. In the reef estimate, the subadditivity bound applies only to terms that satisfy the required predicate.
+
+Theo7c and Claude Opus 5.6 [inverted orthogonal tangent sums block by block](https://github.com/1337isnot1337/bsd-further/pull/679). Orthogonality makes the two off-diagonal blocks vanish, so the block inverse formula has no Schur correction.
+
+Theo7c and Claude Opus 5.6 [moved the adjugate across a dot product](https://github.com/1337isnot1337/bsd-further/pull/680) to prove Cramer duality even for singular matrices. The descent theorem still needs invertibility later in its proof.
+
+Theo7c and Claude Opus 5.6 [used one histogram argument for ordinary and quantitative prices](https://github.com/1337isnot1337/bsd-further/pull/681). For a nonempty site type, the ordinary price is the unit-scale case with the identity relabelling. With no sites, every trial already satisfies the histogram condition. OpenAI Codex and Cinna Davis adjusted the layout of the shared proof.
+
+Theo7c and Claude Opus 5.6 [restricted a polynomial to a line by induction](https://github.com/1337isnot1337/bsd-further/pull/682). A real polynomial is determined by its values, so the restriction gives the algebra map directly. The directional derivative needs only the first coefficient.
+
+Theo7c and Claude Opus 5.6 [proved finite lattice independence for cuts](https://github.com/1337isnot1337/bsd-further/pull/683). For a finite family of pairwise disjoint events, each cut is disjoint from the join of the other cuts. The length formula for that join gives the bound on the sum of the lengths.
+
+Teran Upchurch [used submonoids to prove closure under powers and natural multiples](https://github.com/1337isnot1337/bsd-further/pull/684) in 24 proofs. Two other proofs use `map_pow` for multiplicative maps. OpenAI Codex and Cinna Davis spaced the powers in the revised statements.
+
+For module maintenance, trentmeta [moved the definition of `Square.TensorLift` next to the definition of tensor units](https://github.com/1337isnot1337/bsd-further/pull/685) in `Gauges`. OpenAI Codex and Cinna Davis scoped the field parameters to the definition and documented the extra norm condition in `TensorUnit`.
+
+### Pull requests 686–700
+
+Teran Upchurch [bounded the energy tails of slope laws directly](https://github.com/1337isnot1337/bsd-further/pull/686). Tails add under sums and scale with the mass. A bound on the dilation factor controls the tail at a rescaled cutoff. This avoids extracting limit laws along ultrafilters.
+
+Teran Upchurch [used the same one-sided slope inequality in three arguments](https://github.com/1337isnot1337/bsd-further/pull/687). Negating the function gives the secant bound, and a contradiction gives the slope needed for freezing. The site comparison uses the inequality along a segment. OpenAI Codex and Cinna Davis removed two imports that only the earlier proofs needed.
+
+Teran Upchurch [transported the telescoping sum along an order isomorphism with `Fin n`](https://github.com/1337isnot1337/bsd-further/pull/688). The shifted sums cancel there. Monotonicity of the lower endpoints gives disjoint steps.
+
+Teran Upchurch [applied the existing induction over small measurable pieces](https://github.com/1337isnot1337/bsd-further/pull/689) to a profile and its height. The closure of the support times the height interval supplies the compact set.
+
+Teran Upchurch [used the shared interval induction in five proofs](https://github.com/1337isnot1337/bsd-further/pull/690). Four arguments allow any sufficiently small step. The shortfall bound uses equal steps after a short initial interval. OpenAI Codex and Cinna Davis adjusted spacing in the density proof.
+
+Mack Ianni [telescoped the changes in rate along a sequence of bisections](https://github.com/1337isnot1337/bsd-further/pull/691). Convexity compares increments of equal length, so the tangency proof no longer needs a separate Lipschitz estimate.
+
+Mack Ianni [recorded the rank lost at each successive kernel constraint](https://github.com/1337isnot1337/bsd-further/pull/692). The kernel bound and the readout weights now use the same rank-nullity decomposition.
+
+Mack Ianni [compared upper tails to prove the conditioning identity for slopes](https://github.com/1337isnot1337/bsd-further/pull/693). Splitting one law at a time while holding the other fixed avoids thickening sets and invoking inner regularity of measures.
+
+Mack Ianni [moved the active legs to a single site](https://github.com/1337isnot1337/bsd-further/pull/694) to bound the deviation from a fixed tensor value. An ultrafilter gives pointwise convergence, and the limit theorem supplies the price laws. For insertion, cancellation on a product of nonzero tensors gives agreement on each factor.
+
+Mack Ianni [reused Cash’s certificates for powers and rational scaling in XTrop](https://github.com/1337isnot1337/bsd-further/pull/695). The tactic builds a proof by squaring at half the exponent and multiplying by the original base for odd exponents.
+
+Mack Ianni [eliminated the pivot direction from each linear form](https://github.com/1337isnot1337/bsd-further/pull/696). The reduced forms vanish on that direction, so a shift along it restores the chosen residue without changing the reduced values.
+
+Mack Ianni [decoded packed exponents as products of quotients of powers](https://github.com/1337isnot1337/bsd-further/pull/697). The magnitude bounds now apply to the resulting field value directly, eliminating a second set of arithmetic proofs for unit witnesses.
+
+Mack Ianni [proved that complementing a sign mask negates its predicate](https://github.com/1337isnot1337/bsd-further/pull/698). The contradiction proofs use this equivalence. The logarithm order table follows from strict monotonicity and sign reversal on negative inputs. The product tables use the multiplication sign rules.
+
+Mack Ianni [expanded both orders of a fermionic product over the same matchings](https://github.com/1337isnot1337/bsd-further/pull/699). Induction on the reversed product avoided exchanging adjacent factors and interchanging contraction sums. The determinant argument in [PR #721](https://github.com/1337isnot1337/bsd-further/pull/721) later replaced the expansion. OpenAI Codex and Cinna Davis wrapped the sum in the annihilation formula.
+
+Mack Ianni [used the Krull intersection theorem to bound the multiplicity of `u` in a nonzero class modulo `ξ`](https://github.com/1337isnot1337/bsd-further/pull/700). Once the factors of `u` are removed, the remaining factor is a unit because every nonunit belongs to `(ξ, u)`.
+
+### Pull requests 701–711
+
+Teran Upchurch [replaced six trade comparison interfaces with direct applications of the theorems](https://github.com/1337isnot1337/bsd-further/pull/701). Repeating a trade gives a victory at the total price. Closing that victory proves the comparison. The proof now lists the three outside inputs it uses.
+
+Teran Upchurch [proved enlargement by applying its five steps in order](https://github.com/1337isnot1337/bsd-further/pull/702). Given a grove, the assignment step uses the center, tightness and window hypotheses and drops the fusion hypothesis. OpenAI Codex and Cinna Davis reconciled the Join counts for the six interfaces removed here and the six removed in the trade comparison.
+
+Teran Upchurch [proved the pullback laws for label maps directly](https://github.com/1337isnot1337/bsd-further/pull/703). The workshop can use the laws without asking for a separate proof of all of them in an instance of `Enhanced`.
+
+Teran Upchurch [applied the stable rank, raw diagram and extension theorems directly in renewal](https://github.com/1337isnot1337/bsd-further/pull/704). The proofs that use these three results now import them and state the hypotheses they need.
+
+trentmeta [put the proof about base lanes next to the construction of the movie](https://github.com/1337isnot1337/bsd-further/pull/705). OpenAI Codex and Cinna Davis used it to prove directly that the stars generate. A base lane has zero deviation, so stacking on it just renames the axes. At width zero the pad realizes the original play, so its rank formula gives the needed rank without recomputing the rank of an action.
+
+Teran Upchurch [used the shared sum lemma in twelve more proofs](https://github.com/1337isnot1337/bsd-further/pull/706). Eleven use `sum_rel` for two sums. The twelfth uses `prod_sum_rel` to compare a product with a sum, starting at one and zero.
+
+Teran Upchurch [used the receiving and supply theorems directly](https://github.com/1337isnot1337/bsd-further/pull/707). The construction calls `C04.Join.exists_supply` with the inputs that previously went to `Join.C04.PairSupply`. This removes the intermediate declaration. The limit step uses `Sep.limitTrim` directly.
+
+Teran Upchurch [applied the raw marker, unary rotation, collision, comparison and saturation results directly](https://github.com/1337isnot1337/bsd-further/pull/708). The callers use the five proofs without passing a separate class instance for each.
+
+Teran Upchurch updated the Join checks and the signature generator in each of the six changes that removed interfaces. OpenAI Codex and Cinna Davis [integrated these eight changes](https://github.com/1337isnot1337/bsd-further/pull/710). They reconciled the provider lists for the receiving construction and the workshop, combined the counts for all 26 removed interfaces and adjusted spacing in the changed proofs. They also updated the descriptions of receivers and generic comparisons. At this merge, the abstract wiring used 255 upstream signatures. Both comparisons checked all 59 remaining Join declarations through `ShortRank`.
+
+Mack Ianni [interpolated the scaled data once](https://github.com/1337isnot1337/bsd-further/pull/709). Division gives the low-degree values away from a finite zero set. A second section that is nonzero throughout the exceptional set recovers the remaining values together.
+
+Teran Upchurch [replaced eight modularity interfaces with direct applications of their theorems](https://github.com/1337isnot1337/bsd-further/pull/711). In the 3–5 switch, one theorem supplies a new curve, and a second handles the exceptional case. OpenAI Codex and Cinna Davis adjusted spacing in the switch proofs.
+
+### Pull requests 715–733
+
+Almantas Zemblys (rEphEOn) and OpenAI Codex [compared prices by inclusion](https://github.com/1337isnot1337/bsd-further/pull/715). A small offset in the triangle approximation orders the two support functions. Monotonicity of price and continuity of Gaussian mean width then suffice in place of a separate Lipschitz bound for price.
+
+Almantas Zemblys (rEphEOn) and OpenAI Codex [used a fixed order for the two frame estimates](https://github.com/1337isnot1337/bsd-further/pull/716). Orthogonality leaves the unprocessed eigenvectors fixed in the flatness argument. In the direction estimate, Cauchy–Schwarz bounds the sum of errors along one path from a matrix to its translate by the identity. OpenAI Codex and Cinna Davis adjusted spacing in the sums.
+
+Mack Ianni [shared the order bounds for values and logarithms](https://github.com/1337isnot1337/bsd-further/pull/717) in the `oom` tactic. A monotone function on the naturals preserves minima and maxima, including at zero. Commuting the factors lets one pair of product bounds handle a numerical factor on either side.
+
+Teran Upchurch [removed three transverse space classes](https://github.com/1337isnot1337/bsd-further/pull/718). The proofs for longitude, spots and the sun map are now ordinary lemmas. The Gaussian, graph and window constructions can call them without passing a transverse space instance through the final proof.
+
+Mack Ianni [compared the absolute values of the two summands](https://github.com/1337isnot1337/bsd-further/pull/719). Once the larger term is on the right, the same estimate proves closure under addition for both growth relations. In the signed cone it also controls the sign of the sum.
+
+Almantas Zemblys and OpenAI Codex [proved the midpoint inequality directly from shifted crossing](https://github.com/1337isnot1337/bsd-further/pull/720). If the best multiplier were larger than one, moving one endpoint towards the third vertex would improve the bound on every nearly worst triangle. Bisection gives the comparison at every fraction of a segment. This removes the arguments about sectors and rigidity of norms. OpenAI Codex and Cinna Davis adjusted spacing in the cost estimates.
+
+Almantas Zemblys and OpenAI Codex [obtained both cuts from one four-point determinant](https://github.com/1337isnot1337/bsd-further/pull/721). Fixing the particle count and energy makes the triangular pairing from one-sided finite differences an identity. It also lets each output state carry the whole coefficient sum. Truncation gives one cut, and exchanging the apices gives the other. Comparing commuting dilations of the least energy cutoff supplies arbitrarily large feasible scales without an exact growth constant. This replaces the Wick expansion. OpenAI Codex and Cinna Davis adjusted spacing in the determinant, energy and finite difference formulas.
+
+Mack Ianni [expressed a linear functional of a finite sample as a single linear combination](https://github.com/1337isnot1337/bsd-further/pull/722). The same calculation proves Gaussianity and lets the proof compare the laws of two processes.
+
+Kian Stelovsky (kian1s) and OpenAI Codex [used one estimate for ordinary spacing and separation from weighted averages](https://github.com/1337isnot1337/bsd-further/pull/723). Increasing the weighted integer label gains at least 1,000 times the grid size. The offsets can cost at most eight times that size. The ordinary gap takes weights one and zero. When both weights are positive, equality of the first two weighted moments would give ab(i − j)² = 0 over the integers. This rules out a collision for distinct indices. OpenAI Codex and Cinna Davis adjusted the spacing of an index bound.
+
+Almantas Zemblys and OpenAI Codex [bounded the order at the cusp using two evaluations](https://github.com/1337isnot1337/bsd-further/pull/724). At z = 6Ji/π, inversion gives E₂(−1/z)/z² = E₂(z) − 1/J. Choosing a large integer J away from the roots of a polynomial keeps the leading coefficient nonzero. The height bound then controls the tail without a Wronskian. OpenAI Codex and Cinna Davis adjusted the layout and a hyphen in the lemma comment.
+
+Mack Ianni [used the cut equation to eliminate the mixed projection](https://github.com/1337isnot1337/bsd-further/pull/725). The parent and right projections both fix the right summand, so cancellation forces its left projection to vanish.
+
+Mack Ianni [minimized the sum of scores truncated below at their mean](https://github.com/1337isnot1337/bsd-further/pull/726) with the total score fixed. If a score fell short by more than the allowed loss, the two spins would put one coordinate on opposite sides of the mean. Taking their midpoint would lower the sum, contradicting minimality.
+
+Mack Ianni [integrated a cut’s affine score over a tail of the other slope law](https://github.com/1337isnot1337/bsd-further/pull/727). Each integral gives a rectangle score. Supermodularity controls the overlaps at finitely many rational thresholds, and dominated convergence gives the convolution bound without a binning error.
+
+Almantas Zemblys and OpenAI Codex [compared the two scales using the score `max(T, 2T − s)`](https://github.com/1337isnot1337/bsd-further/pull/728). On a wall the excess over `T` is exactly the premium at strike `s`. Monotonicity of the response increments gives the upper estimate. This replaces the radial argument used for the thermal midpoint in [PR #561](https://github.com/1337isnot1337/bsd-further/pull/561). OpenAI Codex and Cinna Davis adjusted the spacing of pairs and products.
+
+Almantas Zemblys and OpenAI Codex [shared the continuity and scaling proofs for pressure on an interval](https://github.com/1337isnot1337/bsd-further/pull/729). Once both barriers exceed a fixed value, the pressure lies between the constrained pressure and the pressure with both barriers at that value. Sending the common value to infinity gives the limit. OpenAI Codex and Cinna Davis spaced the pairs and powers in the two applications.
+
+Almantas Zemblys and OpenAI Codex [chose an exact representative in the first grid](https://github.com/1337isnot1337/bsd-further/pull/730). Modularity gives the required equality after adjoining the auxiliary packet. The proof bounds each remaining step by one directed rank gap. The surrogate bound tightens from 10⁻⁹⁰ to 10⁻⁹⁸.
+
+Mack Ianni [split a stable piece one coordinate at a time](https://github.com/1337isnot1337/bsd-further/pull/731). For a piece supported on one label per coordinate, a single differing label puts it in every other cell’s kernel. The same splitting argument proves stability and the complement law.
+
+Mack Ianni [bisected the frequency interval in the triangle area formula](https://github.com/1337isnot1337/bsd-further/pull/732). The split point on the logarithmic scale is the logarithm of the mean of the endpoint frequencies. Each spread halves and the two masses add, so the upper and lower errors shrink by the same factor.
+
+Mack Ianni [split off one independent coordinate in the total variation bound](https://github.com/1337isnot1337/bsd-further/pull/733). Restricting tuples to the coordinates already chosen gives a product law at each step. The extraction argument measures a bin by the probability that a good input falls into it. OpenAI Codex and Cinna Davis removed an unused simplification rule from the proof about the lightest bin.
+
+### Pull requests 734–747
+
+Kian Stelovsky and OpenAI Codex [bounded the discrete simplex moment by telescoping powers](https://github.com/1337isnot1337/bsd-further/pull/734). Taking the right endpoint costs at most one grid step per coordinate. Induction gives the bound without integrating over a cube.
+
+Mack Ianni [used the same ratio for hyperreal and residue integrals](https://github.com/1337isnot1337/bsd-further/pull/735). A cutoff keeps the denominator positive at common zeros. The error from the cutoff adds up to half the absolute value of the first integral, so a single maximizing point gives the comparison.
+
+Mack Ianni [divided a section by a Cartier section using exactness](https://github.com/1337isnot1337/bsd-further/pull/736). Vanishing on the divisor gives a lift of the degree-zero Čech cocycle. Gluing it produces the quotient without choosing pointwise quotients or comparing them at common generizations.
+
+Mack Ianni [read the integer logarithm proof from the tree of its sum](https://github.com/1337isnot1337/bsd-further/pull/737). Each leaf uses the power law. Each branch uses the logarithm of a product. This replaces the separate queue of multiplications and their arithmetic certificates.
+
+Almantas Zemblys and OpenAI Codex [bounded the cost of opposite switches on a four-site board](https://github.com/1337isnot1337/bsd-further/pull/738). A shared selector lets the two centers change basis together. Alternating increases of the two penalties give a telescoping sum. Short gates bound every term after the first. The box volume bounds the first term, so the difference between the diagonal costs gives a lower bound on that volume. The panel argument needs only this four-site bound. Proving it directly allowed them to remove all 20 Prism modules that handled the general Gaussian calculation. The same refinement of a selector also supplies conditional shared labels. The change removes three file-wide transparency overrides. Four local `erw` calls handle the relation on optional values and the score identities for products and powers. OpenAI Codex and Cinna Davis spaced the formulas and tuple patterns.
+
+Mack Ianni [built the equality proof for `wt` one application at a time](https://github.com/1337isnot1337/bsd-further/pull/739). Lean’s simplifier composes the equalities and lifts them through binders. Only explicit data arguments on which later arguments do not depend can change.
+
+Mack Ianni [identified all the maximizing cuts of a slice by pullback](https://github.com/1337isnot1337/bsd-further/pull/740). Every score shifts by the same amount. Monotonicity carries the greatest and least maximizers to their counterparts without a separate comparison of lengths. OpenAI Codex and Cinna Davis moved the two regularity lemmas before the length assumption, which neither proof uses.
+
+Mack Ianni [derived three lattice identities and the quadratic remainder bound from the other metric laws](https://github.com/1337isnot1337/bsd-further/pull/741). Sorting gives a projection inequality. The quadrilateral inequality forces equality on both diagonals. Testing the old join against the shifted one and conversely bounds the remainder by the square of the shift.
+
+Mack Ianni [used order limits to keep a limit inside its interval](https://github.com/1337isnot1337/bsd-further/pull/742). Meeting an external upper bound with the top endpoint gives a constant comparison inside the interval. Local cuts below a given cut already form a rank lattice, so its completeness applies directly.
+
+Teran Upchurch [called the gauge, roller, amplification, modularity and form theorems directly](https://github.com/1337isnot1337/bsd-further/pull/743). This removes four classes and the instances that supplied their only proofs in the modularity argument. OpenAI Codex and Cinna Davis spaced two tuple patterns.
+
+Mack Ianni [characterized admissible bids by the submonoid they generate](https://github.com/1337isnot1337/bsd-further/pull/744). In a maximal menu, any product after adjoining a bid is a power of that bid times an old one. To prove additivity, splitting an accepted bid just below one factor’s price forces acceptance of the remainder on the other factor.
+
+Mack Ianni [bounded each directed length by the height on the left](https://github.com/1337isnot1337/bsd-further/pull/745). The difference is a nonnegative colength. This one estimate gives integrability and vanishing outside the radial interval, including for negative displacements.
+
+Mack Ianni [constructed a masked global matrix with one approximation](https://github.com/1337isnot1337/bsd-further/pull/746). Adding the duration times the zone indicator to a degree-zero bill bounds the approximation error inside the zone and the approximating matrix itself outside. For negative durations, the zero-duration estimate suffices. OpenAI Codex and Cinna Davis spaced the subtraction in the bound.
+
+Mack Ianni [used a weighted quadrilateral inequality for the rank circuit gradient bound](https://github.com/1337isnot1337/bsd-further/pull/747). Testing the envelope a short way along the segment to the comparison point gives a single estimate for all positive parameters. A counterexample would have bounded loss, so taking standard parts and sending the step size to zero rules it out.
+
+### Pull requests 748–759
+
+Mack Ianni [derived displacement from the origin by setting both starting points to zero in the pair convolution formula](https://github.com/1337isnot1337/bsd-further/pull/748). This saves a separate independence proof on a maximal flat. The characteristic function of a replicated point follows from the formula for a pair, since replicating zero gives zero. The whitening proof no longer needs the recognition, cut or score hypotheses. OpenAI Codex and Cinna Davis changed two local bindings to avoid inlining the product displacement proof.
+
+Teran Upchurch [proved the axis zone facts directly](https://github.com/1337isnot1337/bsd-further/pull/749). The dimension and inclusion theorems already hold for each run. Applying the cable bound at scale one gives spool containment. This removes the `Starry` assumption from launch and the corresponding field from an engagement. OpenAI Codex and Cinna Davis spaced the commas in four changed lines.
+
+OpenAI Codex and Cinna Davis [removed an overlapping instance from the C06 transfer proof](https://github.com/1337isnot1337/bsd-further/pull/750). The optimization step needs the wall freezing laws. Its caller already has them through `WallTheory` and `WallDetTheory`. This also removes two providers from the Join construction of the stage.
+
+Mack Ianni [shifted the two endpoint strikes by opposite amounts](https://github.com/1337isnot1337/bsd-further/pull/751). A bound on the change of the test degree preserves optimality at the shifted strike. Monotonicity then gives both tails. The linear system uses the inverse of the positive definite matrix, and the unary maps reuse the Hermitian pull and push identities.
+
+Mack Ianni [used a common frame for a path and its four probes](https://github.com/1337isnot1337/bsd-further/pull/752). Orthonormality picks out each probe’s coefficient in this frame. The square identity follows by applying the single-edge identity with label one, contracting at the repeated point and cancelling the factor of minus two.
+
+Mack Ianni [split a product of decks at one coordinate](https://github.com/1337isnot1337/bsd-further/pull/753). Projecting onto the remaining coordinates forgets the old value. Pairing them with a fresh independent copy and reassembling the tuple gives the coordinate update.
+
+Mack Ianni [constructed the packing support by induction on the bits of a rotation](https://github.com/1337isnot1337/bsd-further/pull/754). Each step adds the new rows and the auxiliary rows used to splice them. The auxiliary rows return in a different order, so their contributions to the mean cancel. The same induction bounds the size of the support and the accumulated error.
+
+Mack Ianni [chose separate rational approximations for the two shrinking chambers](https://github.com/1337isnot1337/bsd-further/pull/755). Both chambers use a common positive scale that tends to zero. This scale cancels in the two ratios, so the square roots can be approximated from below at independent rates.
+
+Mack Ianni [used the complex linear span of the tests](https://github.com/1337isnot1337/bsd-further/pull/756). Products and conjugates are already tests, so the span is the generated star algebra. Stone–Weierstrass gives approximation on the compact image. For injectivity of the pushforward, Tietze extension gives an exact test on a compact set that determines the difference of the functionals. OpenAI Codex and Cinna Davis spaced a comma in the relocated definition of `Amp.linear`.
+
+Mack Ianni [projected onto the identity coordinate of the orbit map](https://github.com/1337isnot1337/bsd-further/pull/757). When the orbit map is bijective, the conjugate projections sum to the identity. On a fixed vector this gives a preimage under the sweep. For trace-zero matrices at the prime three, injectivity and equal cardinalities give the needed bijection.
+
+Mack Ianni [computed the staircase mass from the jumps of the test flag](https://github.com/1337isnot1337/bsd-further/pull/758). Every jump lies in the window. The cuts decrease as the prefixes grow, so the shingle lemma gives coverage and expresses the mass as a sum of weighted drops in cut length. The ladder identities sum these drops without an extra grid of endpoints.
+
+Mack Ianni [proved a single midpoint identity for pairings on velocity planes](https://github.com/1337isnot1337/bsd-further/pull/759). It gives the coordinate formula, linearity for piecewise affine labels and the pairing with a nonnegative half difference. When the half difference vanishes, pairing with the unit gives equal traces. Strict trace monotonicity then settles the order comparison.
+
+### Pull requests 760–779
+
+Mack Ianni [summed the spectral weights over the dyadic shells that occur](https://github.com/1337isnot1337/bsd-further/pull/760). The packet count and the mass bound give a geometric sum with a linear factor. Bernoulli’s inequality then gives the inverse-square bound. For the growth estimate, the excess over a quadratic bound is eventually nonpositive, so one constant covers the remaining shells.
+
+Mack Ianni [used one budget estimate for all three hard steps](https://github.com/1337isnot1337/bsd-further/pull/761). A common upper bound controls the two errors at each step. In the soft argument, the transfer either reaches the threshold or permits clipping. At least one alternative occurs at arbitrarily large widths, and a zero threshold rules out clipping. OpenAI Codex and Cinna Davis adjusted the spacing in two soft bounds.
+
+Mack Ianni [reduced a placement on arbitrary sites to a finite challenge](https://github.com/1337isnot1337/bsd-further/pull/762). The finite grid includes zero, the distance witnesses and the supports of the objects under test. Reindexing preserves the prices needed for the bounds. The fence proof can now use the identity placement directly.
+
+Almantas Zemblys and OpenAI Codex [kept each fixed wire on the three knots of its own leg](https://github.com/1337isnot1337/bsd-further/pull/763). The induction now uses at most three sites per moving leg, even in an infinite ambient space. That saves a change of price and a separate transport of the splits. The grid proof bounds the volume of each lifted leg and cancels the amplification after interpolation. OpenAI Codex and Cinna Davis adjusted the spacing of the bounds and decompositions.
+
+Teran Upchurch [proved the bounds on literal multipliers directly](https://github.com/1337isnot1337/bsd-further/pull/764). Sixty-eight files can now use the proofs for powers, substitutions, walls, deck translations and coordinate pencils without assuming them. Stationary multipliers still have zero cost under the level and bridge hypotheses. OpenAI Codex and Cinna Davis spaced the wall cost formula.
+
+Teran Upchurch [made the six coordinate matrix bounds and eighteen horizontal realization laws available as theorems](https://github.com/1337isnot1337/bsd-further/pull/765). In particular, the transfer proof now calls the two image bounds directly. It still needs the matching and horizontal wall results. OpenAI Codex and Cinna Davis adjusted spacing in the proofs.
+
+Teran Upchurch [removed the assumption of fourteen marker laws](https://github.com/1337isnot1337/bsd-further/pull/766). The proofs use the horizontal substitution formulas for pullbacks and deck translations. Three compatibility laws also drop the tower laws they never used. At this stage the Join checker expected 249 upstream interfaces and 55 declarations. OpenAI Codex and Cinna Davis adjusted spacing in the marker and deck formulas.
+
+Teran Upchurch [removed three interfaces for modular symbols](https://github.com/1337isnot1337/bsd-further/pull/767). The parabolic and finiteness arguments use the existing results directly. The proof of Ihara’s lemma now supplies the localized statement wherever the two spherical vectors must vanish.
+
+Teran Upchurch [removed seven interfaces for elliptic coordinates, function fields and Kummer classes](https://github.com/1337isnot1337/bsd-further/pull/768). The coordinate proofs now sit beside the elliptic definitions. The function field uses its natural action directly, so the definition no longer needs a fallback action. The proof of descent still uses horizontality and a nonzero level. OpenAI Codex and Cinna Davis adjusted spacing in the formulas and tuple patterns.
+
+Kyle Reagle and Claude Opus 5.6 [proved that restriction preserves distance zero](https://github.com/1337isnot1337/bsd-further/pull/769). To swap the factors of a tensor, write each predicate as a restriction of a projected atom. Move the restrictions outside the product and swap the atoms there. This gives equality in the metric space without a common upper bound for the two orders. The continuity proofs for extending identities from the dense predicates now use `fun_prop`.
+
+Kyle Reagle and Claude Opus 5.6 [automated the transfer of 68 laws to rendered plates](https://github.com/1337isnot1337/bsd-further/pull/770). The new `transfer_page` tactic matches variables and hypotheses one at a time before using the existing search on the conclusions. For example, `getLensPage` transfers the surjectivity of the two lens maps directly. The dimension and kernel estimates remain explicit. Three maps into products now share the coordinate argument, and the local `legal_up` tactic handles ten legality proofs.
+
+Almantas Zemblys [bounded the logarithmic losses in the beacon and marker estimates with one dyadic inequality](https://github.com/1337isnot1337/bsd-further/pull/771). For a sufficiently large integer m, fifty factors of 100m and a coefficient of 10¹²⁰ fit below 2ᵐ. This also covers the later steps of the beacon chain. A single conversion expresses the negative decimal powers of the scale as reciprocals of integer powers.
+
+Almantas Zemblys [used one lower bound on the thermal packing scale](https://github.com/1337isnot1337/bsd-further/pull/772). Fourteen proofs now use the existing `mcash` tactic to compare powers using 2²⁰ ≤ P and the local bounds on quantities such as the step count or the logarithm. The estimates on the prediction error and the total penalty retain their original exponents.
+
+Teran Upchurch [replaced the exact window model interface with two direct theorems](https://github.com/1337isnot1337/bsd-further/pull/773). A window with corners has an exact model. For synchronized cells, the matrix images and preimages preserve the synchronization relation. The glass and cylinder proofs now use these results directly, so the casting proofs no longer carry an extra assumption. This reduces the expected interface count in the Join check to 248.
+
+Almantas Zemblys [replaced one large tensor offer with a finite menu of offers](https://github.com/1337isnot1337/bsd-further/pull/774). Each offer pays for the same tiles and one repeated edge, so the largest displacement sets the charge. A finite alphabet keeps the extra cost per copy small. Coupling the shifts in the grid average gives a simultaneous bound on the stencil prices. OpenAI Codex and Cinna Davis spaced the calculations and combined this construction with Mack Ianni’s finite support argument in #762. The proof adds the edge tests after reducing to finitely many sites.
+
+Teran Upchurch [removed the separate assumption that the tunnel tariff laws hold](https://github.com/1337isnot1337/bsd-further/pull/775). The tube construction now uses the proofs for each region directly. A legal family provides the required bounds on the family of bars. The vertical expense bound still controls the cost, and the station supplies the wealth estimate.
+
+Almantas Zemblys and OpenAI Codex [generated legality proofs for 1,226 definitions and abbreviations](https://github.com/1337isnot1337/bsd-further/pull/776). The new `legal_def` attribute fixes the specified initial parameters, unfolds the definition and calls the existing solver. It registers a theorem that callers can also use by name. This saves repeated proof code across 543 modules. Definitions whose bodies are hidden still need separate proofs. OpenAI Codex and Cinna Davis adjusted the layout.
+
+Teran Upchurch [used the tensor pressure formulas directly](https://github.com/1337isnot1337/bsd-further/pull/777). The cylinder proof gives the formulas for a spectator on either side. For example, when the spectator is neutral, the cap of the product cut is the cap of the active cut multiplied by the spectator’s rank. The same geometric hypotheses suffice. Removing the separate pressure assumption reduces the expected number of retained Join interfaces from 248 to 247.
+
+OpenAI Codex and Cinna Davis [fixed two cases in proof search](https://github.com/1337isnot1337/bsd-further/pull/778). Budget lowering stops if it reaches the same goal again, including through a different spelling of the budget. It still follows the first available edge and tries at most 64 distinct targets. The legality tactic now accepts a matching hypothesis introduced by a binder before reporting a cycle. Both tactics retain the existing mathematical rules.
+
+OpenAI Codex and Cinna Davis [cleared the denominator in the secant comparison](https://github.com/1337isnot1337/bsd-further/pull/779). The one-sided slope estimate gives the strict bound directly. Multiplying by the positive step length leaves a linear inequality and avoids a diagnostic from the arithmetic tactic. This uses the same segment theorem and assumptions as #687.
+
+### Pull requests 780–790
+
+Teran Upchurch [used the restriction laws for strong extensions directly](https://github.com/1337isnot1337/bsd-further/pull/780). A strong extension carries restriction families to restriction families. Conversely, if the image is a restriction family, the source table must still be valid to apply the converse. The lifting proof obtains validity from fullness. Dropping the separate transport assumption reduces the expected number of retained Join interfaces from 247 to 246.
+
+Teran Upchurch [used the echo theorem directly](https://github.com/1337isnot1337/bsd-further/pull/781). For every sufficiently slow infinite parameter, the flags are ideal displacements and the echo conditions hold. The tour proof now chooses a parameter that also satisfies its prize bound and obtains both conclusions at once. The coherent center and illumination hypotheses remain.
+
+Teran Upchurch [removed a separate assumption for four restriction-family laws](https://github.com/1337isnot1337/bsd-further/pull/782). For example, the joint length calculation gives maximal evaluation at full rank. The other three proofs supply sharpness after completion, overlap for two bands and the collision bound for three. Callers use these proofs directly.
+
+Teran Upchurch [derived the kernel laws from a valid phase family](https://github.com/1337isnot1337/bsd-further/pull/783). For instance, the kernel bound on distance gives the corresponding bound for the associated tape. He then [used the profile slot laws directly](https://github.com/1337isnot1337/bsd-further/pull/784). The collision argument recovers the charge as a limit of adjusted heights and uses the effect of translation on that charge. The limit requires a full restriction family and a profile contained in the box profile. Together with the four restriction-family laws, these changes remove three further interfaces from the Join check.
+
+Teran Upchurch [used the proof of production directly](https://github.com/1337isnot1337/bsd-further/pull/785). The three-card square gives a legal family of responses. Rounding the inputs and extracting the outputs now yields a legal family directly, with the production guarantees at each ready input. The proof still needs testability and legality of the inputs.
+
+Teran Upchurch [used the board award theorem directly](https://github.com/1337isnot1337/bsd-further/pull/786). Once the marked board is valid and the anchor pays, the grid minimizers give reference outcomes with both the individual and joint bounds. The tour proof no longer needs a separate instance for this step. Cinna Davis and OpenAI Codex merged the two earlier changes into the branch, preserving the checked board proof.
+
+Teran Upchurch [defined the evaluations of each place by the compact space already constructed for it](https://github.com/1337isnot1337/bsd-further/pull/787). Under a map preserving places, restriction is continuous and surjective and carries the target law to the source law. The proof uses compactness and full support. The choice of a restriction map remains. The evaluation space itself no longer needs a separate existence assumption.
+
+Kian Stelovsky, with help from OpenAI Codex, [reduced the number of rows needed to rule out a feasible cost](https://github.com/1337isnot1337/bsd-further/pull/788) from `R^(2 + 20T)` to `R^(2 + 9T)`. A cyclic shift assigns each task a block of `R³` samples. Conditional on the shift, the samples for different tasks are independent. Each replacement preserves the expected value of the tangent test and changes each conditional hit probability by at most `R⁻³`. The identity `v² = (2v − u)u + (v − u)²` limits the increase in mean square error to `R⁻⁶` per replacement, even when the distribution changes. At most `R⁴` replacements give a total of at most `R⁻²`. The existing caller still uses the original bound.
+
+Kian Stelovsky, with help from OpenAI Codex, [tightened the finite prediction bounds](https://github.com/1337isnot1337/bsd-further/pull/789). Taking `d` permutations, their inverses and the diagonal bounds every degree by `2d + 1` without trimming vertices. Swapping a single image gives the probability bound for missing a rectangle. For prediction, each matching pair belongs to just one signal cell. Minimizing the error in each cell and applying Cauchy–Schwarz over signals and then sources gives a mean error bound of `√(mr)` for `m` signals and total risk `r`. This permits smaller choices of the degree used in the localization exponent. The parameter selection theorem still asserts existence and the prediction theorem retains its edge hypothesis.
+
+k-irona [combined eight rules for the positivity tactic](https://github.com/1337isnot1337/bsd-further/pull/790). The extension checks the real type and order instances once, then applies the existing lemma for the requested quantity. The band width, both frequency endpoints, their difference and the average frequency are strictly positive. A box may have zero thickness, so the tactic gives nonnegativity for thickness, mass and volume. For example, the upper depth bound uses the nonnegative thickness together with the strictly positive upper frequency.
+
 ## Where the savings came from
 
 * The new argument transports the local polynomials and compares multiplicative coefficients on prime powers. It reuses the modular form that supplied the continuation. The older geometric route to the coefficient identity falls outside the import graph.
@@ -312,6 +767,18 @@ Claude Opus 5.6 and Cinna Davis merged these thirty changes together in [PR #503
 * The row for d6e72c44 counts 1,129 modification notices. Each later count includes all notices present in that revision.
 
 ## Verification boundary
+
+The sources in the final Lean check matched [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). Across incremental builds we compiled 12,485 modules and reused 854 from the [previous build](https://github.com/1337isnot1337/bsd-further/actions/runs/51444976596). We checked source stamps, public signatures and both public and private object hashes for all 13,339 reachable modules. Lean’s module headers confirmed all 35,596 distinct direct import edges between project modules.
+
+Lean checked the statement of `weakBSD` and reported only `propext`, `Classical.choice` and `Quot.sound`. We checked 1351 declarations by name and scanned all 388,543 safe declaration entries in the project, including 255,388 theorem entries. None used any other axioms. Both Join comparisons matched 52 expanded types and proofs through `ShortRank`, once with the actual inputs and once with abstract inputs. The construction calls `C04.Join.exists_supply` directly. Its inputs pass through `Join.C04.Construction`. No independent comparison has completed for this revision. The last successful comparison covered [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040). A later attempt at [1778a6dc](https://github.com/1337isnot1337/bsd-further/commit/1778a6dc09c8359b9d0db03ef43d4fa9cfe6c05c) stopped during the solution export.
+
+Separate checks for the strong BSD notes passed on the examples supplied by mettavector. PARI/GP verified a [minus class of exact order five](https://github.com/1337isnot1337/bsd-further/pull/563). The 113 prime ideals of norm at most 500 generate a [cyclic subgroup of order ten](https://github.com/1337isnot1337/bsd-further/pull/565). The full class group and the [five-rank question](https://github.com/1337isnot1337/bsd-further/issues/566) remain open. We also reproduced the [finite torsor examples](https://github.com/1337isnot1337/bsd-further/pull/575) and the [numerical bound at `T = 955`](https://github.com/1337isnot1337/bsd-further/pull/576). The asymptotic frequency and the analytic generation argument lie outside these checks.
+
+Cinna Davis and Claude Opus 5.6 enabled reuse of the [style linter](https://github.com/1337isnot1337/bsd-further/pull/595), [pre-commit hooks](https://github.com/1337isnot1337/bsd-further/pull/596) and [import counter](https://github.com/1337isnot1337/bsd-further/pull/597) across pull requests. OpenAI Codex and Cinna Davis [isolated the style test files](https://github.com/1337isnot1337/bsd-further/pull/600) so that a failed setup preserves existing directories. Claude Opus reviewed the cache changes. Each binary cache key includes its own workflow, so a change to its compiler download or checksum invalidates that cache. An earlier successful run on [PR #603](https://github.com/1337isnot1337/bsd-further/pull/603) restored all three caches for [formatting](https://github.com/1337isnot1337/bsd-further/actions/runs/51733351139), [style](https://github.com/1337isnot1337/bsd-further/actions/runs/51733351147) and [imports](https://github.com/1337isnot1337/bsd-further/actions/runs/51733351153).
+
+### Earlier checks
+
+The counts and gaps below describe the revisions tested at the time.
 
 The [combined build](https://github.com/1337isnot1337/bsd-further/actions/runs/51031467491) used the same proof sources as 77d51c67 and reused cached dependencies. Local checks matched the source stamps, public signatures, and public and private object hashes for all 13,520 reachable modules. For `weakBSD`, Lean reported only `propext`, `Classical.choice` and `Quot.sound`. Both Join checks matched 75 expanded types and proofs. One used the actual inputs and one used abstract inputs. These checks do not include the independent upstream comparator.
 
@@ -388,7 +855,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * In [PR #17](https://github.com/1337isnot1337/bsd-further/pull/17), EpsilonPhoenix specialized the general graph witnesses to ordinary powers. The contributor reported that 16 modules compiled and ten axiom checks passed. The merged import graph passed our check.
 * In [PR #18](https://github.com/1337isnot1337/bsd-further/pull/18), [EpsilonPhoenix](https://github.com/EpsilonPhoenix) computed the tape price from the two taps and the base using scalar_eq. That argument removed 18 modules. The contributor reported successful builds through PanelProof and eight axiom checks.
 * EpsilonPhoenix shared the extension argument for generators in [PR #19](https://github.com/1337isnot1337/bsd-further/pull/19) and the two balance proofs in [PR #20](https://github.com/1337isnot1337/bsd-further/pull/20). The contributor reported builds of both extension proofs and their direct callers, then 14 modules for the balance change.
-* Lean checked Rigidity, both revised Laurent series modules, TaylorSeries and Partition. The parallelogram proof tests derivatives of the norm on the two diagonals. The Laurent series proof uses Mathlib’s criterion for a Hahn series to be a unit. Numbering the elements of each bucket lets permutations act on the bucket labels alone.
+* Lean checked Rigidity, both revised Laurent series modules, TaylorSeries and Partition. That version of the parallelogram proof tested derivatives of the norm on the two diagonals. The Laurent series proof uses Mathlib’s criterion for a Hahn series to be a unit. Numbering the elements of each bucket lets permutations act on the bucket labels alone.
 * Eleven modules contained only public imports and comments. We expanded the imports in place and compared all 20 callers against that expansion. This saved 14 lines and added 508 bytes, including the source notices. No proof bodies changed.
 * The split identity gives the height of a GHZ tensor directly. Nonnegativity follows from the width and the cost constant, so the intermediate rate comparison is gone. A clean Lake build of Parity.Sublinear and Score.Direct passed. In a separate local build, Price.fold, Price.sc_direct and ExactPrice.height_ghz used only the three permitted axioms.
 * Cadence and Embers now share the Mellin transform calculation for a Fourier expansion. Mathlib supplies differentiability of the completed L-function in both weights. Lean checked the two modules in sequence.
@@ -409,7 +876,7 @@ The local checks used the pinned Lean compiler directly with cached Mathlib arti
 * At b76a93a9, the price argument applies the finite grid estimate with zero error to get joint convexity. Wire prices now use the same crossing proof as the rank argument. Polynomial identities use paired evaluations and Lean’s ring reasoning. The tensor and arithmetic changes passed focused checks, including a 150-module build through Capacity on ebcae7b3. The checks for Caption and two Endgame calculations used isolated tests. The combined source passed the import check.
 * The crossing proof needs a positive growth rate for the logarithm of the state count. It never uses the value of that rate. In [Energy](OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Energy.lean), placing the occupied modes of each input in a separate residue class gives a lower bound on growth. A finite generating function gives the upper bound. We round three energies and recover the fourth by reflection. Lean checked the dimension theorem and [its caller](OAI/NumberTheory/RankCircuits/PriceGeometry/Crossing.lean). Both axiom reports list only the three permitted axioms. The sparse grid now uses the same exterior decomposition in both segment arguments. The combined import check passed.
 * [PR #41](https://github.com/1337isnot1337/bsd-further/pull/41) shortened local proofs across 82 files. The files match the [successful build](https://github.com/1337isnot1337/bsd-further/actions/runs/50594059851). In [PR #42](https://github.com/1337isnot1337/bsd-further/pull/42), kdreagle removed 97 unused tensor lemmas. They reported builds of 39 targets and checked the axioms of 530 retained theorems.
-* orda-aska pruned unused lemmas about [intervals](https://github.com/1337isnot1337/bsd-further/pull/43), [profiles](https://github.com/1337isnot1337/bsd-further/pull/44), [atlases](https://github.com/1337isnot1337/bsd-further/pull/45) and [tray products](https://github.com/1337isnot1337/bsd-further/pull/46). They reported successful builds of each edited file and its direct callers. The matching argument now handles zero copies, so the proof of balance can use it directly. The norm identity follows by density from the estimate at differentiability points. These changes passed focused Lean checks and the combined import check.
+* orda-aska pruned unused lemmas about [intervals](https://github.com/1337isnot1337/bsd-further/pull/43), [profiles](https://github.com/1337isnot1337/bsd-further/pull/44), [atlases](https://github.com/1337isnot1337/bsd-further/pull/45) and [tray products](https://github.com/1337isnot1337/bsd-further/pull/46). They reported successful builds of each edited file and its direct callers. The matching argument now handles zero copies, so the proof of balance can use it directly. At that revision the norm identity followed by density from the estimate at differentiability points. These changes passed focused Lean checks and the combined import check.
 * In [PR #38](https://github.com/1337isnot1337/bsd-further/pull/38), aksbhaskar changed the conditional endpoint check to inspect the theorem’s axioms directly. It rejected a test with an extra axiom even when a clean report appeared first. The generated theorem passed with the three permitted axioms after rebuilding the arithmetic and continuation dependencies. It still takes modularity and both rank inputs as hypotheses. [PR #39](https://github.com/1337isnot1337/bsd-further/pull/39) fixed the counter’s option parsing. The list of reachable files matched the tracked sources.
 * [PR #47](https://github.com/1337isnot1337/bsd-further/pull/47) removed eight unused lemmas about measure tails. orda-aska reported Lean builds of the file and all 13 direct callers. The import check passed.
 * The midpoint proof now uses the limit of the folding process. The complex tent transform follows from the real ramp transform by analytic continuation. Two clock readings suffice for the fee estimate. Focused Lean checks passed, including the clock argument through ResetProof.
