@@ -7,7 +7,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh.Strong
 
 variable
-  [RFTransport]
   {W V : Coh} [W.Here] [V.Here]
   (F : W.Strong V) [F.Here]
   (P : GoodSet) [W.RRegular P] [V.RRegular P]

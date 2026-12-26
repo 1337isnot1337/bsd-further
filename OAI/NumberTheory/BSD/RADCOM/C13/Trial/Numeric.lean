@@ -292,7 +292,7 @@ public def bound (E : Curve) (K : ℝ) := max 1 (max (unaryK E K) (4 * factor K)
 public lemma one_le_bound (E : Curve) (K : ℝ) : 1 ≤ bound E K := le_max_left ..
 
 public theorem Route.joint [EvalTheory] [CostTheory] [Amp.Service] [MarkerAPI]
-    [PacketAPI] [DisplaceAPI] [LoomTheory] [Grade] [RFTransport]
+    [PacketAPI] [DisplaceAPI] [LoomTheory] [Grade]
     [VMark.PECTheory] [Pen.Laws] [Match.Service]
     (v : Route) (k : 0 ≤ v.K) :
     Translation.Joint v.M v.Ps (bound v.T.E v.K) v.aim v.p v.w v.A := by

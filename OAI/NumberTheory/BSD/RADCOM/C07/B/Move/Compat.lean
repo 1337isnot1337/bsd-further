@@ -134,7 +134,7 @@ lemma across_right (v : VMark T h W P) (N : W.N.Ob) :
   d _ _ := rfl
   axes _ _ _ _ _ _ := rfl
 
-lemma across_push [RFTransport] (v : VMark T h W P) (f : W.Strong U) [f.Coords] :
+lemma across_push (v : VMark T h W P) (f : W.Strong U) [f.Coords] :
     Across (f.rf P) f.g v (v.push f) where
   gv_ob := f.ob_gv_rf P
   gv_arr := f.arr_gv_rf P
@@ -159,7 +159,7 @@ lemma right (hv : v.Valid y c K) (N : W.N.Ob) :
     (v.right N).Valid y (c * N.rk) K :=
   (across_right v N).valid hv (hv.full.right N)
 
-lemma push [RFTransport] (hv : v.Valid y c K) (f : W.Strong U) [f.Coords] :
+lemma push (hv : v.Valid y c K) (f : W.Strong U) [f.Coords] :
     (v.push f).Valid y c K :=
   (across_push v f).valid hv (hv.full.map f)
 
@@ -175,7 +175,7 @@ lemma right (hm : v.Masks y) (hv : v.Valid y c K) {N : W.N.Ob} (hN : 0 < N.rk) :
   rw [right_phase]
   exact (hm.phase ha).right N.property ((W.r_widen N).symm ▸ hN)
 
-lemma push [RFTransport] (hm : v.Masks y) (hv : v.Valid y c K)
+lemma push (hm : v.Masks y) (hv : v.Valid y c K)
     (f : W.Strong U) [f.Coords] :
     (v.push f).Masks y := by
   refine (across_push v.toVMark f).masks hv hm (by intros; rfl) ?_

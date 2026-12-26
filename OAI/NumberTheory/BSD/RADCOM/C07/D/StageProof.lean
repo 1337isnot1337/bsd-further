@@ -101,7 +101,7 @@ public theorem stage
     [EvalTheory] [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
     [WallDetTheory] [MaskTheory] [Pen.Laws] [Eul.GramTheory] [Trials.SeparatorThm]
     [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
-    [ST.FinishService] [PhaseRF.PushThm] [RFTransport]
+    [ST.FinishService] [PhaseRF.PushThm]
     [JetLaw] [Coh.HJetAPI] [VMark.JointTheory] [VMark.PECTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by

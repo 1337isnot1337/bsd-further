@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.RackMap
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
 
 /-!
 # Transport of restrictions along strong extensions
@@ -16,22 +17,14 @@ commuting with vertex evaluations.
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 
-/-- Transport of restriction laws. -/
-class RFTransport : Prop where
-  map {W V : Coh} [W.Here] [V.Here] (F : W.Strong V) [F.Here] {X : W.C.RF} {P : GoodSet}
-    : X.IsRF P → (F.c.table X).IsRF P
-  reflect {W V : Coh} [W.Here] [V.Here] (F : W.Strong V) [F.Here] {X : W.C.RF} {P : GoodSet}
-    : X.Valid → (F.c.table X).IsRF P → X.IsRF P
-
 namespace Coh.Strong
 
 variable
-  [RFTransport]
   {W V : Coh} [W.Here] [V.Here]
   (F : W.Strong V) [F.Here]
   (P : GoodSet) [W.RRegular P] [V.RRegular P]
 
-theorem allows : (W.rack P).Allows (V.rack P) F.c := fun X => RFTransport.map F (W.isRF X)
+theorem allows : (W.rack P).Allows (V.rack P) F.c := fun X => (W.isRF X).map F
 
 /-- The functor on restrictions. -/
 def rf : (W.R P).Map (V.R P) := (F.allows P).map

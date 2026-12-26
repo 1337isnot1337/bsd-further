@@ -29,8 +29,6 @@ lemma rf_right (Y : W.N.Ob) (A) :
     (v.right Y).q.rf A = (v.q.rf A).right Y.widen :=
   W.rf_star P (v.q.X A) Y
 
-variable [RFTransport]
-
 def push (f : W.Strong U) [f.Here] : VMark T h U P where
   q := v.q.map f
   V := v.V.push (f.rf P)
@@ -56,8 +54,6 @@ def right (Y : W.N.Ob) : PhaseV T W P G where
 lemma right_phase (Y : W.N.Ob) (A) :
     (v.right Y).phase A = (v.phase A).right Y.widen :=
   PhaseRF.ext (v.rf_right Y A) rfl rfl
-
-variable [RFTransport]
 
 def push (f : W.Strong U) [f.Here] : PhaseV T U P G where
   toVMark := v.toVMark.push f
