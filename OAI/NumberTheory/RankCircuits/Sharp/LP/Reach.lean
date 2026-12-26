@@ -59,14 +59,14 @@ private lemma soft_or_clip (z : ℝ) (r : Reach R x d) (law : Soft R p C)
   · gcongr
 
 lemma Reach.soft (r : Reach R x d) (law : Soft R p C) (hC : 1 ≤ C) (hg : C ≤ g) :
-    Reach R (x + exp (-g)*(2+d)) (C*g) := by
+    Reach R (x + exp (-g) * (2 + d)) (C * g) := by
   have update := (soft_or_clip 0 r law hC hg).resolve_right (fun h => lt_irrefl _ h.1)
   exact update.mono le_rfl (min_le_left ..)
 
 lemma Reach.split (z : ℝ) (r : Reach R x d) (law : Soft R p C)
     (hC : 1 ≤ C) (hg : C ≤ g) :
-    Reach R (x + exp (-g)*(2+d)) (d - z + exp (-g)) ∨
-    Reach R (x + C*p*g) (z + exp (-g)) :=
+    Reach R (x + exp (-g) * (2 + d)) (d - z + exp (-g)) ∨
+    Reach R (x + C * p * g) (z + exp (-g)) :=
   (soft_or_clip z r law hC hg).imp (fun h => h.mono le_rfl (min_le_right ..)) And.right
 
 /-- Large enough for uniform exponential estimates. -/
