@@ -32,7 +32,7 @@ lemma bundle_onto (C : Bag) : ∃ (I : Type) (_ : Fintype I) (A : I → Term), b
   induction C using Multiset.induction with
   | empty => exact ⟨Empty, inferInstance, Empty.elim, by simp [bundle]⟩
   | cons a s ih =>
-    obtain ⟨I,_,A,rfl⟩ := ih
+    obtain ⟨I, _, A, rfl⟩ := ih
     exact ⟨Option I, inferInstance, (Option.elim · a A), by simp [bundle, Fintype.sum_option]⟩
 
 lemma bundle_iso {A : I → Term} {B : K → Term} (h : bundle A = bundle B) :
@@ -80,7 +80,7 @@ lemma prices : ∃ q : Bag → WithBot ℝ, ∀ (I : Type) [Fintype I] (A : I �
     q (bundle A) = D.charge A := by
   choose L inst F h using bundle_onto
   refine ⟨fun C => D.charge (F C), fun I _ A => ?_⟩
-  obtain ⟨e,he⟩ := bundle_iso (h (bundle A))
+  obtain ⟨e, he⟩ := bundle_iso (h (bundle A))
   refine D.p.sc_iso ((Equiv.refl X).prodCongr e) ?_ ?_ (fun _ => rfl)
   · intro j p q
     change _ ∧ (j ∈ _ → p.2 = q.2) ↔ _ ∧ (j ∈ _ → e p.2 = e q.2)
@@ -106,26 +106,26 @@ lemma Le.of_cost (h : ∀ K, D.cost (A + K) ≤ D.cost (B + K)) : D.Le A B :=
 lemma Le.refl (A) : D.Le A A := ⟨0, fun _ => le_rfl⟩
 
 lemma Le.trans (h : D.Le A B) (k : D.Le B C) : D.Le A C := by
-  obtain ⟨M,h⟩ := h
-  obtain ⟨N,k⟩ := k
-  refine ⟨M+N, fun K => ?_⟩
-  have h' := h (N+K)
-  have k' := k (M+K)
+  obtain ⟨M, h⟩ := h
+  obtain ⟨N, k⟩ := k
+  refine ⟨M + N, fun K => ?_⟩
+  have h' := h (N + K)
+  have k' := k (M + K)
   simp only [add_comm, add_left_comm] at h' k' ⊢
   exact h'.trans k'
 
 lemma Le.append (h : D.Le A B) (C : Bag) : D.Le (A + C) (B + C) := by
-  obtain ⟨M,h⟩ := h
+  obtain ⟨M, h⟩ := h
   refine ⟨M, fun K => ?_⟩
-  simpa only [add_assoc, add_comm, add_left_comm] using h (C+K)
+  simpa only [add_assoc, add_comm, add_left_comm] using h (C + K)
 
-lemma Le.add (h : D.Le A B) (k : D.Le C E) : D.Le (A+C) (B+E) := by
+lemma Le.add (h : D.Le A B) (k : D.Le C E) : D.Le (A + C) (B + E) := by
   apply (h.append C).trans
   rw [add_comm, add_comm B E]; exact k.append _
 
-lemma Le.cancel (h : D.Le (A+C) (B+C)) : D.Le A B := by
-  obtain ⟨M,h⟩ := h
-  exact ⟨C+M, by simpa only [add_assoc] using h⟩
+lemma Le.cancel (h : D.Le (A + C) (B + C)) : D.Le A B := by
+  obtain ⟨M, h⟩ := h
+  exact ⟨C + M, by simpa only [add_assoc] using h⟩
 
 
 variable (D)
@@ -135,7 +135,7 @@ lemma split (A B T : Term) (u v : ℝ)
     (hv : ∀ p, D.eval B p = D.eval T p + v)
     (hw : exp (u / D.J) + exp (v / D.J) = 1) (C : Bag) :
     D.cost ({A} + {B} + C) = D.cost ({T} + C) := by
-  obtain ⟨I,_,F,rfl⟩ := bundle_onto C
+  obtain ⟨I, _, F, rfl⟩ := bundle_onto C
   let G : Option I → Term := (Option.elim · T F)
   let H : Bool ⊕ I → Term := Sum.elim (fun i => if i then A else B) F
   have eg : bundle G = {T} + bundle F := by simp [bundle, Fintype.sum_option, G]
@@ -149,47 +149,47 @@ lemma split (A B T : Term) (u v : ℝ)
     · have h : U false = Pi.single false 1 := by ext i; cases i <;> simp [U]
       rw [h, D.p.sc_single]
       simp [t]
-    rw [tags,D.p.ghz_score (by simp)]
+    rw [tags, D.p.ghz_score (by simp)]
     have he (i) : U true i = 1 := rfl
     simp only [he, Tariff.scalar_one, zero_add, width_pair, Tariff.cold_c, add_zero]
     rw [Fare.soft_real D.pos, Fintype.sum_bool]
-    change ↑(D.J * log (exp (u / D.J) + exp (v / D.J))) = (↑(0:ℝ):WithBot ℝ)
+    change ↑(D.J * log (exp (u / D.J) + exp (v / D.J))) = (↑(0 : ℝ) : WithBot ℝ)
     simp [hw]
   have h := D.p.sc_refine (D.sep_sites _) (D.scored G)
     (u := {D.a, D.b}) (by simp) (f := fun p => p.2.isNone)
     (fun _ ha _ _ r => congrArg Option.isNone (r.2 ha)) (fun _ => 1) U t (fun _ => 0) hg
   simp only [add_zero, one_mul] at h
-  let e : Bool ⊕ I → Option I × Bool := Sum.elim (none, ·) (fun i => (some i,false))
-  let j (p : X × (Bool ⊕ I)) := ((p.1,(e p.2).1), (e p.2).2)
+  let e : Bool ⊕ I → Option I × Bool := Sum.elim (none, ·) (fun i => (some i, false))
+  let j (p : X × (Bool ⊕ I)) := ((p.1, (e p.2).1), (e p.2).2)
   have he : Function.Injective e := by
-    rintro (a|a) (b|b) <;> simp [e]
+    rintro (a | a) (b | b) <;> simp [e]
   refine Eq.trans ?_ h
   refine D.p.sc_embed j ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨x,i⟩ ⟨y,k⟩ h
-    exact Prod.ext (congrArg (fun q => q.1.1) h) (he (congrArg (fun q => (q.1.2,q.2)) h))
+  · rintro ⟨x, i⟩ ⟨y, k⟩ h
+    exact Prod.ext (congrArg (fun q => q.1.1) h) (he (congrArg (fun q => (q.1.2, q.2)) h))
   · intro a p q
     change (_ ∧ (a ∈ _ → p.2 = q.2)) ↔ (_ ∧ (a ∈ _ → (e p.2).1 = (e q.2).1)) ∧
       (a ∈ _ → (e p.2).2 = (e q.2).2)
     rw [and_assoc]
     exact and_congr_right' (by simp only [← forall_and, ← Prod.ext_iff, he.eq_iff])
-  · rintro ⟨p,((_|_)|i)⟩ _ <;> simp [j,e,w,G,H,t,hu,hv]
-  · rintro ⟨p,((_|_)|i)⟩ <;> rfl
-  · rintro ⟨⟨p,(_|i)⟩,b⟩ hb
-    · exact ⟨(p,.inl b),rfl⟩
+  · rintro ⟨p, ((_ | _) | i)⟩ _ <;> simp [j, e, w, G, H, t, hu, hv]
+  · rintro ⟨p, ((_ | _) | i)⟩ <;> rfl
+  · rintro ⟨⟨p, (_ | i)⟩, b⟩ hb
+    · exact ⟨(p, .inl b), rfl⟩
     cases b
-    · exact ⟨(p,.inr i),rfl⟩
+    · exact ⟨(p, .inr i), rfl⟩
     simp [U] at hb
 
 lemma repeated (A : Bag) (n : ℕ) (hn : 0 < n) :
     D.cost (n • A) = D.cost A + ↑(D.J * log n) := by
-  obtain ⟨I,_,F,rfl⟩ := bundle_onto A
+  obtain ⟨I, _, F, rfl⟩ := bundle_onto A
   let G (i : I × Fin n) := F i.1
   have h : bundle G = n • bundle F := by
     simp [bundle, G, Fintype.sum_prod_type, Finset.smul_sum]
   have hp : D.p.score (D.tags (Fin n)) (fun _ => 0) (fun _ => 1) =
       ↑(D.J * log n) := by
     let : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
-    rw [tags,D.p.ghz_score (by simp)]
+    rw [tags, D.p.ghz_score (by simp)]
     simp only [Tariff.scalar_one, zero_add, width_pair, Tariff.cold_c, add_zero]
     rw [Fare.soft_real D.pos]
     simp [J]
@@ -213,7 +213,7 @@ private lemma component {A : I → Term} {B : K → Term} (i : I → K) (hi : Fu
     (h : ∀ j, B (i j) = A j) :
     D.charge A = D.p.score (D.sites K) (D.w B)
       ({p | p.2 ∈ Set.range i}.indicator (fun _ => 1)) := by
-  refine D.p.sc_embed (fun p => (p.1,i p.2)) (fun _ _ h => Prod.ext (congrArg (@Prod.fst X K) h)
+  refine D.p.sc_embed (fun p => (p.1, i p.2)) (fun _ _ h => Prod.ext (congrArg (@Prod.fst X K) h)
     (hi (congrArg Prod.snd h))) ?_ ?_ ?_ ?_
   · intro j p q
     change (_ ∧ (j ∈ _ → p.2 = q.2)) ↔ (_ ∧ (j ∈ _ → i p.2 = i q.2))
@@ -222,20 +222,20 @@ private lemma component {A : I → Term} {B : K → Term} (i : I → K) (hi : Fu
     change _ = D.eval (B (i p.2)) p.1
     rw [h]; rfl
   · intro p
-    exact (Set.indicator_of_mem (show (p.1,i p.2) ∈ {q : X × K | q.2 ∈ Set.range i}
-      from ⟨_,rfl⟩) (fun _ => (1:ℚ))).symm
-  · rintro ⟨x,k⟩ h
-    obtain ⟨j,rfl⟩ : k ∈ Set.range i := (Set.indicator_apply_ne_zero.mp h).1
-    exact ⟨(x,j),rfl⟩
+    exact (Set.indicator_of_mem (show (p.1, i p.2) ∈ {q : X × K | q.2 ∈ Set.range i}
+      from ⟨_, rfl⟩) (fun _ => (1 : ℚ))).symm
+  · rintro ⟨x, k⟩ h
+    obtain ⟨j, rfl⟩ : k ∈ Set.range i := (Set.indicator_apply_ne_zero.mp h).1
+    exact ⟨(x, j), rfl⟩
 
-lemma cost_add_left (A B : Bag) : D.cost A ≤ D.cost (A+B) := by
-  obtain ⟨I,_,F,rfl⟩ := bundle_onto A
-  obtain ⟨K,_,G,rfl⟩ := bundle_onto B
-  rw [← bundle_sum,cost_bundle,cost_bundle,
+lemma cost_add_left (A B : Bag) : D.cost A ≤ D.cost (A + B) := by
+  obtain ⟨I, _, F, rfl⟩ := bundle_onto A
+  obtain ⟨K, _, G, rfl⟩ := bundle_onto B
+  rw [← bundle_sum, cost_bundle, cost_bundle,
     D.component (A := F) (B := Sum.elim F G) .inl Sum.inl_injective (fun _ => rfl)]
   refine D.p.sc_box ?_ _ _
   rintro p hp
-  obtain ⟨q,hq,r⟩ := hp D.a
+  obtain ⟨q, hq, r⟩ := hp D.a
   change p.2 ∈ Set.range (@Sum.inl I K)
   rw [show p.2 = q.2 from r.2 (by simp)]
   exact hq
@@ -253,10 +253,10 @@ structure Cover (W : ℝ) : Prop where
 variable {D} {W : ℝ}
 
 lemma Cover.add (h : D.Cover W) (A B : Bag) :
-    D.mass W (A+B) ≤ D.mass W A + D.mass W B := by
-  obtain ⟨I,_,F,rfl⟩ := bundle_onto A
-  obtain ⟨K,_,G,rfl⟩ := bundle_onto B
-  obtain ⟨u,ha,hb,hv,hw⟩ := h.has
+    D.mass W (A + B) ≤ D.mass W A + D.mass W B := by
+  obtain ⟨I, _, F, rfl⟩ := bundle_onto A
+  obtain ⟨K, _, G, rfl⟩ := bundle_onto B
+  obtain ⟨u, ha, hb, hv, hw⟩ := h.has
   let L := Sum.elim F G
   let S := D.sites (I ⊕ K)
   let M := {p : X × (I ⊕ K) | p.2 ∈ Set.range (@Sum.inl I K)}
@@ -264,17 +264,17 @@ lemma Cover.add (h : D.Cover W) (A B : Bag) :
   let T (b : Bool) := (if b then M else N).indicator (fun _ => (1 : ℚ))
   have hs : S.supp ⊆ u := by
     refine (View.supp_prod ..).trans (Set.union_subset hv ?_)
-    refine (View.supp_copies {D.a,D.b} id).trans ?_
+    refine (View.supp_copies {D.a, D.b} id).trans ?_
     intro z hz
     simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl|rfl <;> assumption
+    rcases hz with rfl | rfl <;> assumption
   have e : ∑ b, T b = (fun _ => 1) := by
     rw [Fintype.sum_bool]
-    ext ⟨x,(i|k)⟩ <;> simp [T,M,N,Set.indicator]
-  have p := D.p.sc_fold (D.p.fold_sharp ⟨D.a,ha⟩) hs (D.scored L) T
-  rw [e,Tariff.cold_c,add_zero,hw] at p
+    ext ⟨x, (i | k)⟩ <;> simp [T, M, N, Set.indicator]
+  have p := D.p.sc_fold (D.p.fold_sharp ⟨D.a, ha⟩) hs (D.scored L) T
+  rw [e, Tariff.cold_c, add_zero, hw] at p
   unfold mass
-  rw [← bundle_sum,cost_bundle,cost_bundle,cost_bundle]
+  rw [← bundle_sum, cost_bundle, cost_bundle, cost_bundle]
   refine (expBot_le_expBot.mpr ((scaleBot_le_scaleBot (inv_pos.mpr h.pos)).mpr p)).trans_eq ?_
   rw [expBot_soft h.pos.ne', Fintype.sum_bool, D.component (B := L) .inl Sum.inl_injective
     (A := F) (fun _ => rfl), D.component (B := L) .inr Sum.inr_injective (A := G) (fun _ => rfl)]
@@ -282,13 +282,13 @@ lemma Cover.add (h : D.Cover W) (A B : Bag) :
 
 /-- Recycling a fixed auxiliary summand has vanishing cost per copy. -/
 lemma Le.mass (h : D.Le A B) (cv : D.Cover W) : D.mass W A ≤ D.mass W B := by
-  obtain ⟨C,h⟩ := h
-  have rep (n : ℕ) (K : Bag) : D.cost (n • A+C+K) ≤ D.cost (n • B+C+K) := by
+  obtain ⟨C, h⟩ := h
+  have rep (n : ℕ) (K : Bag) : D.cost (n • A + C + K) ≤ D.cost (n • B + C + K) := by
     induction n generalizing K with
     | zero => simp
     | succ n ih =>
-      have h₁ := h (n • A+K)
-      have h₂ := ih (B+K)
+      have h₁ := h (n • A + K)
+      have h₂ := ih (B + K)
       simp only [succ_nsmul, add_assoc, add_comm, add_left_comm] at h₁ h₂ ⊢
       exact h₁.trans h₂
   let f (n : ℕ) := exp (W⁻¹ * (D.J * log n))
@@ -302,7 +302,7 @@ lemma Le.mass (h : D.Le A B) (cv : D.Cover W) : D.mass W A ≤ D.mass W B := by
   refine ge_of_tendsto lt ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
   have q := (D.cost_add_left (n • A) C).trans (by simpa using rep n 0 :
-    D.cost (n • A+C) ≤ D.cost (n • B+C))
+    D.cost (n • A + C) ≤ D.cost (n • B + C))
   have r : D.mass W (n • A) ≤ D.mass W (n • B) + D.mass W C :=
     (expBot_le_expBot.mpr ((scaleBot_le_scaleBot (inv_pos.mpr cv.pos)).mpr q)).trans
       (cv.add _ _)

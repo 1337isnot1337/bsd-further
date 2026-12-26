@@ -50,7 +50,7 @@ private lemma tail_step {R : ℝ} (hR : 10000 ≤ R) (u : ℝ) :
   exact le_trans (exp_le_exp.mpr ((div_le_iff₀ hp).mpr (by linarith))) he
 
 private lemma tail_sum {f : ℕ → ℝ} (hf : ∀ i, 0 ≤ f i)
-    (hd : ∀ i, f (i+1) ≤ 0.001 * f i) (n : ℕ) :
+    (hd : ∀ i, f (i + 1) ≤ 0.001 * f i) (n : ℕ) :
     ∑ i ∈ range n, f i ≤ 1.002 * f 0 := by
   have h := sum_le_sum (s := range n) (fun i _ => hd i)
   rw [← mul_sum, ← add_le_add_iff_right (f 0), ← sum_range_succ', sum_range_succ] at h
@@ -83,17 +83,17 @@ private lemma tail_bounds (hR : 10000 ≤ r L) :
 private lemma tails {p : ℕ} (hR : 10000 ≤ r L) (hp : L ^ (1 / 4 : ℝ) ≤ p)
     (hp' : (p : ℝ) + 1 ≤ 0.0001 * r L) (hj : 0 < j L)
     (hj1 : 1 ≤ j L) (hlog : log (j L) + 4 ≤ p) (herr : 10 * L / j L ≤ 1) :
-    P L (p+1) ≤ r L / j L ∧
-    ∑ i ∈ range (p+1), U L i ≤ 0.2315 * r L ∧
-    ∑ i ∈ range (p+1), V L i ≤ 0.0112 * r L := by
+    P L (p + 1) ≤ r L / j L ∧
+    ∑ i ∈ range (p + 1), U L i ≤ 0.2315 * r L ∧
+    ∑ i ∈ range (p + 1), V L i ≤ 0.0112 * r L := by
   obtain ⟨ht, hs⟩ := tail_bounds hR
   have ht' := tail_sum (f := fun i => boardTail (r L) (t L i))
     (fun i => by unfold boardTail r; positivity)
-    (fun i => by rw [show t L (i+1) = t L i + 4 * r L by unfold t; push_cast; ring]
-                 exact tail_step hR _) (p+1)
+    (fun i => by rw [show t L (i + 1) = t L i + 4 * r L by unfold t; push_cast; ring]
+                 exact tail_step hR _) (p + 1)
   have hs' := tail_sum (f := fun i => boardTail (r L) (s L i))
     (fun i => by unfold boardTail r; positivity)
-    (fun i => by rw [show s L (i+1) = s L i + 4 * r L by unfold s t; push_cast; ring]
+    (fun i => by rw [show s L (i + 1) = s L i + 4 * r L by unfold s t; push_cast; ring]
                  exact tail_step hR _)
   have hc : ((p : ℝ) + 1) * (10 * L / j L) ≤ 0.0001 * r L :=
     (mul_le_of_le_one_right (by positivity) herr).trans hp'
@@ -126,7 +126,7 @@ private lemma tails {p : ℕ} (hR : 10000 ≤ r L) (hp : L ^ (1 / 4 : ℝ) ≤ p
   · unfold V
     rw [sum_add_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul]
     push_cast
-    linarith [hs' (p+1)]
+    linarith [hs' (p + 1)]
 
 /-- Write each exponential as its mass times a small correction. The log cost
 is bounded uniformly because every nonzero mass is at least 1/J. -/
@@ -134,8 +134,8 @@ private lemma weighted {D R J : ℝ} (hR : 10000 ≤ R) (hJ : 100000 * R ≤ J)
     (hl : log J ≤ R) (hD : 4 ≤ D) (hD' : D ≤ 5) {w : ℝ}
     (hw : w = exp (D * R / J) - 1) :
     0 < w ∧ w ≤ 6 * (R / J) ∧ ∀ u, 0 ≤ u → u ≤ R →
-      exp ((u + J * log w) / (J+1)) ≤
-        w + (D + 0.02) * (R / J) * (u + log J) / (J+1) := by
+      exp ((u + J * log w) / (J + 1)) ≤
+        w + (D + 0.02) * (R / J) * (u + log J) / (J + 1) := by
   have hj : 0 < J := by linarith
   have hr : 0 < R := by linarith
   have hd : 0 < D := by linarith
@@ -155,18 +155,18 @@ private lemma weighted {D R J : ℝ} (hR : 10000 ≤ R) (hJ : 100000 * R ≤ J)
     have h := log_le_log (by positivity) hw'
     rw [log_div (by norm_num) hj.ne', log_one] at h
     linarith
-  have hx' : (u + log J) / (J+1) ≤ 0.0001 := by
+  have hx' : (u + log J) / (J + 1) ≤ 0.0001 := by
     rw [div_le_iff₀ (by positivity)]
     linarith
   have hh : 0 ≤ u + log J := add_nonneg hu (log_nonneg (by linarith))
-  rw [show (u + J * log w) / (J+1) = log w + (u - log w) / (J+1) by field_simp; ring,
+  rw [show (u + J * log w) / (J + 1) = log w + (u - log w) / (J + 1) by field_simp; ring,
     exp_add, exp_log hw0]
   have h := (exp_le_exp.mpr (div_le_div_of_nonneg_right
-    (show u - log w ≤ u + log J by linarith) (by positivity : 0 ≤ J+1))).trans
+    (show u - log w ≤ u + log J by linarith) (by positivity : 0 ≤ J + 1))).trans
       (exp_small (by positivity) hx')
   refine (mul_le_mul_of_nonneg_left h hw0.le).trans ?_
   rw [mul_add, mul_one, add_le_add_iff_left,
-    show w * (1.001 * ((u + log J) / (J+1))) = (w * 1.001) * (u + log J) / (J+1) by ring]
+    show w * (1.001 * ((u + log J) / (J + 1))) = (w * 1.001) * (u + log J) / (J + 1) by ring]
   have : w * 1.001 ≤ (D + 0.02) * (R / J) := by
     refine (mul_le_mul_of_nonneg_right hw1 (by norm_num : (0 : ℝ) ≤ 1.001)).trans ?_
     rw [mul_right_comm]
@@ -234,7 +234,7 @@ private lemma lower {S : ℝ} {n : ℕ} (hL : 0 < L) (hR : 10000 ≤ r L)
       field_simp
       nlinarith
     have he : 0.998 * r L * (r L / j L) = 2 * L * (0.499 / j L) := by
-      rw [show 0.998 * r L * (r L / j L) = 2 * (r L)^2 * (0.499 / j L) by ring,
+      rw [show 0.998 * r L * (r L / j L) = 2 * (r L) ^ 2 * (0.499 / j L) by ring,
         r, sq_sqrt hL.le]
     rw [he, Q]
     gcongr
@@ -246,11 +246,11 @@ private lemma lower {S : ℝ} {n : ℕ} (hL : 0 < L) (hR : 10000 ≤ r L)
     linarith
   have hp := (exp_le_exp.mpr (div_le_div_of_nonneg_right hP hw.le)).trans
     (exp_small (by positivity) hg)
-  have hl : 0.995 * r L * (r L / j L) ≤ Q L - log (1+S) := by
+  have hl : 0.995 * r L * (r L / j L) ≤ Q L - log (1 + S) := by
     have : 0 < r L * (r L / j L) := by positivity
-    linarith [log_le_sub_one_of_pos (by positivity : 0 < 1+S)]
+    linarith [log_le_sub_one_of_pos (by positivity : 0 < 1 + S)]
   rw [show (Q L + j L * log (1 + S)) / W L =
-    log (1+S) + (Q L - log (1+S)) / W L by unfold W; field_simp; ring,
+    log (1 + S) + (Q L - log (1 + S)) / W L by unfold W; field_simp; ring,
     exp_add, exp_log (by positivity)]
   have he := (add_one_le_exp _).trans'
     (add_le_add_left (div_le_div_of_nonneg_right hl hw.le) 1)
@@ -303,7 +303,7 @@ theorem stair_gap : ∀ᶠ L : ℝ in atTop, ∃ n : ℕ, 0 < n ∧
       norm_num
       ring
     linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 10000000)]
-  have hl' : ((p+1 : ℕ) : ℝ) * log (j L) ≤ 0.0001 * r L := by
+  have hl' : ((p + 1 : ℕ) : ℝ) * log (j L) ≤ 0.0001 * r L := by
     push_cast
     refine (mul_le_mul hp' hl (log_nonneg (by linarith)) (by positivity)).trans ?_
     nlinarith
@@ -315,7 +315,7 @@ theorem stair_gap : ∀ᶠ L : ℝ in atTop, ∃ n : ℕ, 0 < n ∧
   obtain ⟨hP, hu, hv⟩ := tails hr hq hpr hj0 (by linarith) (by linarith)
     ((div_le_iff₀ hj0).mpr (by linarith))
   obtain ⟨hs, hs', hc⟩ := cost hL0 hr hjr (by linarith) hl' hu hv
-  refine ⟨p+1, Nat.succ_pos _, lt_of_le_of_lt (add_le_add_right hc _)
+  refine ⟨p + 1, Nat.succ_pos _, lt_of_le_of_lt (add_le_add_right hc _)
     (lower hL0 hr hjr hP hs (hs'.trans ?_))⟩
   rw [← mul_assoc]
   push_cast

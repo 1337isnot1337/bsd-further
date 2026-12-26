@@ -58,34 +58,34 @@ lemma sc_offer [Nonempty I] {u : Finset E} (hu : u.Nonempty)
       rw [h, P.sc_single]
       simp [q]
     have h : P.score (ghzView u I) (fun _ => -d) (fun _ => 1) = ↑(0 : ℝ) := by
-      rw [P.ghz_score ⟨_,ha⟩]
-      simp only [Tariff.scalar_one,zero_add,OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const,
-        ← WithBot.coe_add,d,Nat.card_eq_fintype_card,neg_add_cancel]
+      rw [P.ghz_score ⟨_, ha⟩]
+      simp only [Tariff.scalar_one, zero_add, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const,
+        ← WithBot.coe_add, d, Nat.card_eq_fintype_card, neg_add_cancel]
     refine Eq.trans ?_ h
     symm
     refine P.sc_embed some (Option.some_injective _) ?_ (fun _ _ => rfl) (fun _ => rfl) ?_
     · simp [ghzView]
-    · rintro (_|i) hi
+    · rintro (_ | i) hi
       · simp [F] at hi
-      exact ⟨_,rfl⟩
-  have h := P.sc_refine hw ht ⟨_,ha⟩ read U F q (fun _ => 0) paid
+      exact ⟨_, rfl⟩
+  have h := P.sc_refine hw ht ⟨_, ha⟩ read U F q (fun _ => 0) paid
   simp only [add_zero] at h
   refine le_of_eq (Eq.trans ?_ h)
   have sep : (ghzView u (Option I)).Separates := fun _ _ r => r a ha
-  refine P.sc_match_sep hv (hw.prod sep) id (fun x => (f x,l x)) rel
-    (fun x _ => ⟨_,rfl⟩) ?_ ?_ ?_
-  · rintro ⟨y,k⟩ hy
-    obtain ⟨x,rfl⟩ : ∃ x, f x = y := ⟨_, rep_eq y⟩
+  refine P.sc_match_sep hv (hw.prod sep) id (fun x => (f x, l x)) rel
+    (fun x _ => ⟨_, rfl⟩) ?_ ?_ ?_
+  · rintro ⟨y, k⟩ hy
+    obtain ⟨x, rfl⟩ : ∃ x, f x = y := ⟨_, rep_eq y⟩
     have e : (l x).isSome = k.isSome := by
       by_contra hn
-      simp [F,hb,hn] at hy
-    obtain ⟨z,hz,hk⟩ := fill x k e
-    exact ⟨z,Prod.ext hz hk⟩
+      simp [F, hb, hn] at hy
+    obtain ⟨z, hz, hk⟩ := fill x k e
+    exact ⟨z, Prod.ext hz hk⟩
   · intro x
-    rw [hb,id_eq,cost]
-    cases l x <;> simp [q,d,sub_eq_add_neg]
+    rw [hb, id_eq, cost]
+    cases l x <;> simp [q, d, sub_eq_add_neg]
   · intro x
-    simp [F,hb,get]
+    simp [F, hb, get]
 
 end Price
 end
@@ -130,7 +130,7 @@ lemma k_supply (hg : g.In s) (I : Type) [Finite I] :
     · rename_i x y
       obtain ⟨i, x⟩ := x
       obtain ⟨j, y⟩ := y
-      simp only [f,l]
+      simp only [f, l]
       erw [some_rel (k.mono ht), some_rel (hg.mono ht)]
       simp only [Finset.mem_insert]
       change _ ↔ _ ∧ (b ∈ live s → some i = some j)

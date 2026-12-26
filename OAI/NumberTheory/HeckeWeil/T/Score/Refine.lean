@@ -51,7 +51,7 @@ private lemma lift_layers {V : View E X} {W : View E Y} {s t}
   · simp [Light, Nat.card_eq_fintype_card]
   have hb : Box (W.pow n) {x | wordType (g ∘ x) = B} := by
     intro x hx
-    obtain ⟨y,hy,r⟩ := hx a
+    obtain ⟨y, hy, r⟩ := hx a
     exact (congrArg wordType (show g ∘ x = g ∘ y from funext fun i => hg (r i))).trans hy
   refine (P.sc_box hb (tsumScore t n) (tpow U n)).trans_eq ?_
   erw [P.sc_pi (V := fun _ : Fin n => W) (fun _ => ht) (fun _ => U),
@@ -103,8 +103,8 @@ lemma sc_refine {V : View E X} (hv : V.Separates) {s} (hs : V.Score s)
             by_contra hn
             simp [M, layer, hn] at hx
           simp only [Finset.sum_add_distrib]
-          exact congrArg _ (Fintype.sum_equiv (e ⟨x,hx'⟩) _ _ fun i =>
-            congrArg r (he ⟨x,hx'⟩ i).symm))]
+          exact congrArg _ (Fintype.sum_equiv (e ⟨x, hx'⟩) _ _ fun i =>
+            congrArg r (he ⟨x, hx'⟩ i).symm))]
     simp [W, hr, WithBot.coe_sum]
   refine Eq.trans ?_ eq
   let l (p : Z × (Fin n → Y)) (i) := (p.1.val i, p.2 (e p.1 i))
@@ -112,7 +112,7 @@ lemma sc_refine {V : View E X} (hv : V.Separates) {s} (hs : V.Score s)
   have sep {D : Type} {L : View E D} (h : L.Separates) : (L.pow n).Separates :=
     fun _ _ H => funext fun i => h fun j => H j i
   refine P.sc_match_sep (sep (hv.prod hw)) ((sep hv).prod (sep hw)) l d ?_ ?_ ?_ ?_ ?_
-  · rintro j ⟨x,y⟩ ⟨x',y'⟩
+  · rintro j ⟨x, y⟩ ⟨x', y'⟩
     change (∀ i, V.rel j (x.val i) (x'.val i) ∧ (j ∈ u → y (e x i) = y' (e x' i))) ↔
       (∀ i, V.rel j (x.val i) (x'.val i)) ∧ ∀ i, j ∈ u → y i = y' i
     rw [forall_and]
@@ -126,14 +126,14 @@ lemma sc_refine {V : View E X} (hv : V.Separates) {s} (hs : V.Score s)
     have H : wordType (f ∘ (Prod.fst ∘ x)) = wordType b :=
       (Set.indicator_apply_ne_zero.mp hx).1
     let z : Z := ⟨_, H⟩
-    exact ⟨(z,fun i => (x ((e z).symm i)).2), funext fun i => by simp [l,z]⟩
-  · rintro ⟨x,y⟩ h
-    exact ⟨(⟨x, (Set.indicator_apply_ne_zero.mp (left_ne_zero_of_mul h)).1⟩,y),rfl⟩
-  · rintro ⟨x,y⟩
+    exact ⟨(z, fun i => (x ((e z).symm i)).2), funext fun i => by simp [l, z]⟩
+  · rintro ⟨x, y⟩ h
+    exact ⟨(⟨x, (Set.indicator_apply_ne_zero.mp (left_ne_zero_of_mul h)).1⟩, y), rfl⟩
+  · rintro ⟨x, y⟩
     simp only [l, d, tsumScore, Finset.sum_add_distrib]
     exact congrArg _ (Fintype.sum_equiv (e x) _ _ fun i => by rw [he])
-  · rintro ⟨x,y⟩
-    have h : l (x,y) ∈ {w | wordType ((f ∘ Prod.fst) ∘ w) = wordType b} := x.property
+  · rintro ⟨x, y⟩
+    have h : l (x, y) ∈ {w | wordType ((f ∘ Prod.fst) ∘ w) = wordType b} := x.property
     rw [layer, Set.indicator_of_mem h]
     have hx : M x.val = tpow T n x.val := by simp [M, layer]
     simp only [tmul, tpow, tpi_apply, Finset.prod_mul_distrib, l, d, hx]

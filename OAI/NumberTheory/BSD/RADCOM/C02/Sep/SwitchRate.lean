@@ -64,7 +64,7 @@ for every row admits an effective comparison with its limiting volume. -/
 public theorem hub_error (x : QBox A E) (hx : x.Lit) (hs : ∀ c, x.s c = 0)
     {b J : ℝ} (hb : 0 ≤ b) (hJ : 0 < J) :
     f.price.hubReal 1 (x.plant f.z) J - J * log (Nat.card A) ≤
-      f.w x + f.h * ((Fintype.card E : ℝ)^2 * exp (-b / f.h)) + 8 * b ^ 2 / J := by
+      f.w x + f.h * ((Fintype.card E : ℝ) ^ 2 * exp (-b / f.h)) + 8 * b ^ 2 / J := by
   let y := x.concat ((units A E).shift (-b))
   have sub : x ≤ y := x.le_concat_left _
   have hy : y.Full := hx.full.mono sub

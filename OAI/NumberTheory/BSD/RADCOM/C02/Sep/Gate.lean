@@ -55,14 +55,14 @@ def plug {R : Type} (p : Bool × Bool × R × R) : Pin R × Pin R :=
 omit [Fintype R] in
 lemma fits (p : Pin R × Pin R) :
     p ∈ Set.range plug ↔ first p.1 = first p.2 ∧ last p.1 = last p.2 := by
-  rcases p with ⟨⟨x,i,j⟩,y,k,l⟩
+  rcases p with ⟨⟨x, i, j⟩, y, k, l⟩
   constructor
-  · rintro ⟨⟨x',y',i',j'⟩, h⟩
+  · rintro ⟨⟨x', y', i', j'⟩, h⟩
     simp [plug] at h
-    obtain ⟨⟨rfl,rfl,rfl⟩,rfl,rfl,rfl⟩ := h
+    obtain ⟨⟨rfl, rfl, rfl⟩, rfl, rfl, rfl⟩ := h
     cases x' <;> cases y' <;> simp [first, last]
   · intro h
-    refine ⟨(x,y,i,j), ?_⟩
+    refine ⟨(x, y, i, j), ?_⟩
     cases x <;> cases y <;> simp [first, last, plug] at h ⊢ <;> grind
 
 /-- Join the two gates at their output ports by testing equality at each port
@@ -80,8 +80,8 @@ lemma glue (J : ℝ) (u v : Site) (x y : Bool → ℝ) :
     exact ⟨⟨⟨h.1.1.1.1, h.1.1.1.2⟩, h.2.1.1.1⟩, h.2.1.1.2⟩
   have hb : Box V (Set.range plug) := by
     intro p hp
-    obtain ⟨q,hq,h⟩ := hp u
-    obtain ⟨r,hr,k⟩ := hp v
+    obtain ⟨q, hq, h⟩ := hp u
+    obtain ⟨r, hr, k⟩ := hp v
     exact (fits R p).mpr ⟨(h.1.1.2 rfl).trans (((fits R q).mp hq).1.trans (h.2.1.2 rfl).symm),
       (k.1.2 rfl).trans (((fits R r).mp hr).2.trans (k.2.2 rfl).symm)⟩
   have drop := (f.price.flux_ultra not_false he).score
@@ -92,7 +92,7 @@ lemma glue (J : ℝ) (u v : Site) (x y : Bool → ℝ) :
   refine drop.trans (le_trans ?_ (f.price.sc_box hb s _))
   apply le_of_eq
   refine f.price.sc_embed plug ?_ (fun _ _ _ => Iff.rfl) (fun _ _ => rfl) ?_ ?_
-  · rintro ⟨i,j,k,l⟩ ⟨i',j',k',l'⟩ h
+  · rintro ⟨i, j, k, l⟩ ⟨i', j', k', l'⟩ h
     simp [plug] at h ⊢
     tauto
   · intro p
@@ -111,7 +111,7 @@ lemma extend (a b u v u' v' : Site) (x : Bool → ℝ) :
 
 variable [Nonempty R]
 
-private def link (a b : Site) := View.copies {a,b} (id : R → R)
+private def link (a b : Site) := View.copies {a, b} (id : R → R)
 
 private lemma single_price (a b : Site) (s : ℝ) :
     f.price.score (link R a b) (fun _ => s) (fun _ => 1) =
@@ -147,7 +147,7 @@ private lemma part_price (a b u v : Site) (x : Bool → ℝ) (e : Bool) :
     _ _ _ _ _ ?_ (fun _ => rfl) (by simp [part]) ?_
   · intro w p q
     cases e <;> simp [gate, first, last] <;> tauto
-  · rintro ⟨i,p⟩ h
+  · rintro ⟨i, p⟩ h
     simp [part] at h
     exact ⟨p, by rw [h]⟩
 
@@ -157,28 +157,28 @@ lemma lower (J s t : ℝ) :
   let B : Set (Bool × Bool × R × R) := {p | p.1 = false ∧ p.2.1 = true}
   have hb : Box (f.board R J) B := by
     intro p hp
-    obtain ⟨q,hq,h⟩ := hp (cloud 1 0)
-    obtain ⟨r,hr,k⟩ := hp (hub J)
+    obtain ⟨q, hq, h⟩ := hp (cloud 1 0)
+    obtain ⟨r, hr, k⟩ := hp (hub J)
     exact ⟨(Prod.mk.inj (h.1.1.1 (by simp))).1.trans hq.1,
       (Prod.mk.inj (k.1.2 (by simp))).1.trans hr.2⟩
   refine le_trans ?_ (f.price.sc_box hb _ _)
-  rw [f.pair_price R (fun p => (false,true,p)) (by simp [Function.Injective])
+  rw [f.pair_price R (fun p => (false, true, p)) (by simp [Function.Injective])
     (cloud 1 0) (cloud 1 f.z) (hub J + cloud 1 f.z) (hub J) 0, zero_add]
   · intro w p q
     simp [board]
     tauto
   · simp [penalty]
   · simp [B]
-  · rintro ⟨i,j,p⟩ h
+  · rintro ⟨i, j, p⟩ h
     simp [B, Set.indicator] at h
     exact ⟨p, by rw [h.1, h.2]⟩
 
 lemma gate_upper (a b u v : Site) (x : Bool → ℝ) :
-    f.toll R a b u v x ≤ soft (width {a,b,u,v}) fun e : Bool =>
+    f.toll R a b u v x ≤ soft (width {a, b, u, v}) fun e : Bool =>
       ↑(x e + (dist a (if e then v else u) + dist b (if e then u else v)) *
         log (Nat.card R) : ℝ) := by
-  have supp : (gate R a b u v).supp ⊆ (↑({a,b,u,v} : Finset Site) : Set Site) := by
-    rintro w ⟨p,q,h⟩
+  have supp : (gate R a b u v).supp ⊆ (↑({a, b, u, v} : Finset Site) : Set Site) := by
+    rintro w ⟨p, q, h⟩
     by_contra hn
     simp at hn
     exact h (by simp [gate, hn])
@@ -192,15 +192,15 @@ lemma gate_upper (a b u v : Site) (x : Bool → ℝ) :
   exact h
 
 lemma rect_width (a u z : Site) :
-    width {a,a+z,u,u+z} = dist a u + ‖z‖ := by
-  have he : ({a,a+z,u,u+z} : Finset Site) = ({a,u} : Finset Site) + {0,z} := by
+    width {a, a + z, u, u + z} = dist a u + ‖z‖ := by
+  have he : ({a, a + z, u, u + z} : Finset Site) = ({a, u} : Finset Site) + {0, z} := by
     ext x
     simp [Finset.mem_add, or_and_right, and_or_left, exists_or]
     grind
   rw [he, Width.add (by simp) (by simp), width_pair, width_pair, dist_zero_left]
 
 lemma diag_dist (a b : ℝ) :
-    dist (hub a) (hub b + cloud 1 f.z) = √((a-b)^2 + f.h^2) := by
+    dist (hub a) (hub b + cloud 1 f.z) = √((a - b) ^ 2 + f.h ^ 2) := by
   rw [WithLp.prod_dist_eq_of_L2]
   simp [hub, cloud, h, Real.dist_eq]
 
