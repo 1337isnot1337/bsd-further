@@ -400,8 +400,8 @@ theorem Matching.eventually_clear_term
     (α β : State) (s : ℤ)
     : let L := order (wordWeight Prod.snd l) (wordWeight Prod.snd r)
       let P := mixedNormal p.residual α β
-      ∀ᶠ N in atTop, ((1-T 1)^L * (p.weight (contractionPolynomial N) * P)).coeff s -
-        ((1-T 1)^L * (p.weight (fun x y => -contractionPolynomial N y x) * P)).coeff s =
+      ∀ᶠ N in atTop, ((1 - T 1) ^ L * (p.weight (contractionPolynomial N) * P)).coeff s -
+        ((1 - T 1) ^ L * (p.weight (fun x y => -contractionPolynomial N y x) * P)).coeff s =
         if p.residual = [] then p.weight (fun x y => kernelNumerator x.2 y.2) *
           (if α = β then 1 else 0) else 0 := by
   obtain ⟨k, balance, both⟩ := p.pole_balance l r hl hr
