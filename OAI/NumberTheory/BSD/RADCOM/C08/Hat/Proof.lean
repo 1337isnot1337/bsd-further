@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.HatTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableTask
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Section
@@ -17,6 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Degree identity on stable cuts. End of hat proof
@@ -64,9 +64,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 set_option linter.unusedSectionVars false
 
-variable [EvalTheory] [ST.UpgradeService]
-  [PrSlotTheory] [InputThm]
-  [C08.PhasePriceTheory]
+variable [EvalTheory] [ST.UpgradeService] [InputThm] [C08.PhasePriceTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
@@ -289,9 +287,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open PhaseRF Coh
 
 public theorem hatTheory [EvalTheory] [ST.UpgradeService]
-    [PrSlotTheory] [InputThm]
-    [C08.PhasePriceTheory] :
-    HatTheory where
+    [InputThm] [C08.PhasePriceTheory] : HatTheory where
   law h := by
     let := Rotation.rotor_law h.rotation_haar
     let := h.hasTapes

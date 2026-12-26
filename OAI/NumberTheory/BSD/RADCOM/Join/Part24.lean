@@ -115,7 +115,6 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.InputProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KDProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Separation
-import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Padding
 import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
@@ -321,11 +320,8 @@ theorem Join.Coh.ComparisonTheory : Coh.ComparisonTheory :=
 theorem Join.Coh.Limit.Theory.{u} : Coh.Limit.Theory.{u} :=
   from_providers Coh.Limit.theory Envelope.available Sheet.freeReplacement
 
-theorem Join.PhaseRF.PrSlotTheory : PhaseRF.PrSlotTheory := PhaseRF.prSlotTheory
-
 theorem Join.ST.UpgradeService : @ST.UpgradeService Coh.Place.Evaluation.eval :=
-  from_providers ST.upgrade Coh.Place.Evaluation.eval
-    Join.PhaseRF.PrSlotTheory ST.cheapProof
+  from_providers ST.upgrade Coh.Place.Evaluation.eval ST.cheapProof
 
 theorem Join.C08.PhasePriceTheory : @C08.PhasePriceTheory Coh.Place.Evaluation.eval :=
   from_providers C08.phasePriceTheory Coh.Place.Evaluation.eval
@@ -438,8 +434,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
   from_providers C07.stage Coh.Place.Evaluation.eval Join.Trials.BatchService
     C06.Transfer.unfreeze Join.C06.Transfer.MachineTheory Join.JetLaw
     PacketRF.vMarkSeed Join.Pen.Laws Join.WallDetTheory PacketRF.shortening wall_theory
-    Join.PhaseV.MaskTheory Eul.gramTheory Trials.separation
-    Join.PhaseRF.PrSlotTheory Braid.crossingTheory
+    Join.PhaseV.MaskTheory Eul.gramTheory Trials.separation Braid.crossingTheory
     Join.Coh.HWallsAPI Join.Coh.HJetAPI
     Coh.Place.Evaluation.evalFlat Join.VMark.JointTheory
     Join.VMark.PECTheory VMark.verticalTheory Pen.steps PhaseV.RebaseTheory.built
@@ -466,7 +461,7 @@ theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration Join.Pen.Laws Eul.gramTheory
     Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory
     Coh.Place.Evaluation.eval Join.ST.UpgradeService
-    Join.PhaseRF.PrSlotTheory PhaseRF.inputThm Join.C08.PhasePriceTheory
+    PhaseRF.inputThm Join.C08.PhasePriceTheory
     rfUITheory Coh.kdTheory
     Join.PhaseRF.PushThm
 
@@ -492,7 +487,7 @@ theorem Join.C13.Stage : C13.Stage :=
     Join.VMark.PECTheory Join.Cones.LoomTheory Join.Mix.MarkerAPI Join.Mix.PacketAPI Mix.displaceAPI
     Join.Sheet.BackAPI C13.Cube.Grading.grade Coh.Place.Evaluation.eval Eul.gramTheory
     C13.Cube.Grading.tilingTheory Join.C08.PhasePriceTheory
-    Join.PhaseRF.PushThm Join.PhaseV.ProfileTheory Join.Coh.HJetAPI Join.PhaseRF.PrSlotTheory
+    Join.PhaseRF.PushThm Join.PhaseV.ProfileTheory Join.Coh.HJetAPI
     Cones.CostProof.provide C13.Amp.provide C13.Vertical.serviceProof Join.PhaseV.MaskTheory
 
 theorem Join.Coh.BackLocal : Coh.BackLocal := from_providers Coh.BackLocal.proved Join.Sheet.BackAPI
@@ -522,8 +517,7 @@ theorem Join.C15.Stage : C15.Stage :=
 public theorem Join.ShortRank : ShortRank :=
   from_providers Spine.shortRank Coh.Place.Evaluation.eval
     Tower.Construction.existence Join.C04.Construction Join.C06.Stage Join.C07.Stage C09.stage
-    Join.C08.PhasePriceTheory
-    Join.PhaseRF.PrSlotTheory EllipticRank.arithmetic C09.Energy.numeric
+    Join.C08.PhasePriceTheory EllipticRank.arithmetic C09.Energy.numeric
     Coh.Pan.theory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Coh.nSatTheory
     C09.SoftHard.service C10.Room.service Join.C10.Spine Join.C11.Stage C12.installer
     Coh.Limit.FlattenProof.flattenTheory Join.C12.Stage Join.C13.Stage Join.C15.Stage

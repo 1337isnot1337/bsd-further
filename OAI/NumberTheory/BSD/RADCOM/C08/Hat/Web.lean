@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 public section
 noncomputable section
@@ -17,8 +18,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 set_option linter.unusedSectionVars false
 
-variable [EvalTheory] [ST.UpgradeService]
-  [PrSlotTheory] [InputThm]
+variable [EvalTheory] [ST.UpgradeService] [InputThm]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]

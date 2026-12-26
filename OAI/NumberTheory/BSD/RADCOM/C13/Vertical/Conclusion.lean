@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C03.SpecArrow.Basic
@@ -111,8 +110,6 @@ lemma old_isRF (ha : A ∈ I.left) : (I.phase A).fam.IsRF P := by
   exact h
 
 variable [T.Laws] [Pen.Laws]
-variable [PhaseRF.PrSlotTheory]
-
 lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
     (hu : u ∈ I.right) (hu' : u' ∈ I.right)
     (hs : s ∈ T.H (A'-A)) (hr : r ∈ T.H (u'-u)) :
@@ -137,7 +134,6 @@ lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
 
 /- Extend a transformation given on the split grid; conclude the
 prescription on pure marker widths (shift zero). -/
-omit [PhaseRF.PrSlotTheory] in
 lemma extend {C : Sheet} {F H : Pen T C}
     (a : HMat ℕ → HMat ℕ → ℝ → C.Arr)
     (hf : F.Lex) (hh : H.Lex)
@@ -216,9 +212,7 @@ lemma result :
 
 end Input
 
-public theorem serviceProof
-    [Pen.Laws] [PhaseRF.PrSlotTheory] :
-    Service where
+public theorem serviceProof [Pen.Laws] : Service where
   exists_vertical := by
     intro T _ W D _ _ _ _ _ _ P _ _ i _ G old new v o y x hx ha hm hv hr h
     let I : Input T W D P G :=

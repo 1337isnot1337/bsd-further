@@ -6,13 +6,13 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Input
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.ST.SepTheory
 import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Savings
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Three
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Collision savings bounded by degree loss
@@ -211,8 +211,7 @@ lemma Seeded.bump (h : F.Seeded R) {U : Set (Z G)} (hU : U ∈ 𝓝 (1 : Z G)) :
     exact zero_lt_one
 
 /-- The collision law of a ready phase. -/
-public theorem Ready.collision [W.TorComplete]
-    [PrSlotTheory] (h : F.Ready R) :
+public theorem Ready.collision [W.TorComplete] (h : F.Ready R) :
     CollisionLaw R F.h (fun B => F.charge B 0) where
   ae {P Q} heq {w} _ := by
     have e : F.intensity.δ P Q = 0 := by

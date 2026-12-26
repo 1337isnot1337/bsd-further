@@ -1,14 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open OAI.NumberTheory.BSD.RADCOM.ST Profile Sheet Filter
 
-variable
-  [EvalTheory] [PrSlotTheory]
+variable [EvalTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 

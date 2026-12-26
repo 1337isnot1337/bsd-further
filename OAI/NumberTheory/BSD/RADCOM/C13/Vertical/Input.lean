@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Generic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Map
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
 
 /-!
 # Input bundle for the vertical renewal construction
@@ -125,7 +125,7 @@ lemma Y_obj (ha : A ∈ I.left) (hu : u ∈ I.right) (B w) :
     (I.Y B w A).obj u = (I.newF A u).S B (w + I.t u) :=
   ((I.Y_layer ha B w).layer hu).box rfl
 
-lemma Y_map [PhaseRF.PrSlotTheory] (ha : A ∈ I.left) (hu : u ∈ I.right)
+lemma Y_map (ha : A ∈ I.left) (hu : u ∈ I.right)
     (hu' : u' ∈ I.right) (hr : r ∈ T.H (u'-u)) (B w) :
     D.η.arr ((I.Y B w A).map u u' r) =
       ((I.V₀ B w).obj A).id * I.J.gen.map u u' r := by
