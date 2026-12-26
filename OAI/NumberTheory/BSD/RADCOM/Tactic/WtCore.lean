@@ -3,6 +3,7 @@ module
 
 public meta import Lean.Elab.Tactic.Rewrite
 public meta import Lean.Meta.DiscrTree
+public meta import Lean.Meta.Tactic.Simp.Types
 
 /-!
 Syntax-directed tactic for typing side conditions. See `OAI.NumberTheory.BSD.RADCOM.Tactic.Wt`.
@@ -297,16 +298,6 @@ completeness for predictability and speed. In particular, there's no preprocessi
 saturation of the *whole* local context under all the rules.
 -/
 
-structure Change where
-  expr : Expr
-  proof? : Option Expr := none
-deriving Inhabited
-
-def Change.andThen (a b : Change) : MetaM Change := do
-  let some h := a.proof? | return b
-  let some g := b.proof? | return {b with proof? := some h}
-  return ⟨b.expr,some (← mkEqTrans h g)⟩
-
 structure Ctx where
   slow : Bool
   depth : Nat := 0
@@ -314,7 +305,7 @@ structure Ctx where
 
 structure Cache where
   solves : Std.HashMap Expr (Option Expr) := {}
-  norms  : Std.HashMap Expr Change := {}
+  norms  : Std.HashMap Expr Simp.Result := {}
   bounds : Std.HashMap (DiscrTree.Key × Expr) (Option Expr) := {}
   nodes  : Nat := 0
 deriving Inhabited
@@ -342,15 +333,6 @@ def appView (e : Expr) : MetaM Expr := do
   -- Avoid exposing projection redexes; look through local lets.
   withConfig idxCfg <| DiscrTree.reduceDT e true
 
-/-- Change an argument using congruence under an application. Form a lambda around just
-the argument, assuming (via getFunInfo) independence. -/
-def changeArg (f : Expr) (args : Array Expr) (i : Nat) (a : Change) : MetaM Change := do
-  let e' := mkAppN f (args.set! i a.expr)
-  let some h := a.proof? | return {expr := e'}
-  let lam := mkLambda `x .default (← inferType args[i]!)
-      (mkAppN f (args.set! i (.bvar 0)))
-  return ⟨e', some (← mkCongrArg lam h)⟩
-
 def changeable (info : FunInfo) (i : Nat) : Bool :=
   if h : i < info.paramInfo.size then
     let p := info.paramInfo[i]
@@ -360,44 +342,44 @@ def changeable (info : FunInfo) (i : Nat) : Bool :=
 def deeper {α : Type} (x : M α) : M α := withIncRecDepth do
   withReader (fun c => {c with depth := c.depth + 1}) x
 
+/-- Take one nontrivial left-to-right rewrite at the head. -/
+def rewriteHead? (discharge : Expr → M (Option Expr)) (e : Expr) : M (Option Simp.Result) := do
+  for rule in ← rules .rewrite e do
+    let some (ty, pf) ← matchRule discharge .rewrite rule e | continue
+    let .eq _ y := view ty | continue
+    if y == e then continue
+    trace[OAI.NumberTheory.BSD.RADCOM.wt] "normalizing {e} to {y}"
+    return some { expr := y, proof? := some pf }
+  return none
+
 /-- Try rewriting a strict application prefix. -/
-def prefixChange (discharge : Expr → M (Option Expr)) (e : Expr) : M (Option Change) := do
+def prefixChange (discharge : Expr → M (Option Expr)) (e : Expr) : M (Option Simp.Result) := do
   let mut p := e
   let mut args := []
   while p.isApp do
     args := p.appArg! :: args
     p := p.appFn!.consumeMData
-    for rule in ← rules .rewrite p do
-      if let some (ty,pf) ← matchRule discharge .rewrite rule p then
-        if let .eq _ y := view ty then
-          if y == p then continue
-          trace[OAI.NumberTheory.BSD.RADCOM.wt] "prefix {p} to {y}"
-          let expr := mkAppN y args.toArray
-          let h ← args.foldlM (fun pf x => mkCongrFun pf x) pf
-          return some ⟨expr,some h⟩
+    if let some ch ← rewriteHead? discharge p then
+      return some (← ch.addExtraArgs args.toArray)
   return none
 
 /-- Normalize terms by equality rules (unconditional or via discharger). Matching at the
 head first; recurse on explicit nondependent arguments as needed. -/
-partial def normalize (discharge : Expr → M (Option Expr)) (e : Expr) : M Change := do
+partial def normalize (discharge : Expr → M (Option Expr)) (e : Expr) : M Simp.Result := do
   if let some r := (← get).norms[e]? then return r
-  let start := {expr := e : Change}
+  let start := { expr := e : Simp.Result }
   if ← cutoff then return start
   modify fun c => {c with norms := c.norms.insert e start}
   let r ← deeper do
-    for rule in ← rules .rewrite e do
-      if let some (ty,pf) ← matchRule discharge .rewrite rule e then
-        if let .eq _ y := view ty then
-          if y == e then continue
-          trace[OAI.NumberTheory.BSD.RADCOM.wt] "normalizing {e} to {y}"
-          return ← Change.andThen ⟨y,some pf⟩ (← normalize discharge y)
+    if let some ch ← rewriteHead? discharge e then
+      return ← ch.mkEqTrans (← normalize discharge ch.expr)
     let t ← appView e
     if (← read).slow then
       if let some ch ← prefixChange discharge e then
-        return ← ch.andThen (← normalize discharge ch.expr)
+        return ← ch.mkEqTrans (← normalize discharge ch.expr)
       if t != e then
         if let some ch ← prefixChange discharge t then
-          return ← ch.andThen (← normalize discharge ch.expr)
+          return ← ch.mkEqTrans (← normalize discharge ch.expr)
     -- Prefer normalizing under the binder to eta-reducing an explicit
     -- lambda. No new assumptions; preserve cache discipline.
     let l := if e.consumeMData.isLambda then e.consumeMData else t
@@ -408,24 +390,21 @@ partial def normalize (discharge : Expr → M (Option Expr)) (e : Expr) : M Chan
         let ch ← normalize discharge e0
         modify fun c => { cache with nodes := c.nodes }
         if e0 == ch.expr then return start
-        let l' ← mkLambdaFVars #[x] ch.expr
-        let some h := ch.proof? | return {expr := l'}
-        let type ← mkLambdaFVars #[x] (← inferType e0)
-        let pf ← mkAppOptM ``funext #[ty,type,l,l',← mkLambdaFVars #[x] h]
-        return ⟨l',some pf⟩
+        return ← ch.addLambdas #[x]
     unless t.isApp do return start
     let f := t.getAppFn
-    let mut args := t.getAppArgs
-    let mut cur := start
+    let args := t.getAppArgs
     let info ← getFunInfoNArgs f args.size
-    for i in [:args.size] do
+    -- Extend the equality of partial applications one argument at a time.
+    -- Only explicit, nondependent data arguments can change.
+    let mut cur : Simp.Result := { expr := f }
+    for arg in args, i in [:args.size] do
       if changeable info i then
-        let arg ← normalize discharge args[i]!
-        if arg.expr != args[i]! then
-          cur ← cur.andThen (← changeArg f args i arg)
-          args := args.set! i arg.expr
-    if cur.expr == e then return start
-    return ← cur.andThen (← normalize discharge cur.expr)
+        cur ← Simp.mkCongr cur (← normalize discharge arg)
+      else
+        cur ← Simp.mkCongrFun cur arg
+    if cur.expr == t || cur.expr == e then return start
+    return ← cur.mkEqTrans (← normalize discharge cur.expr)
   modify fun c => {c with norms := c.norms.insert e r}
   return r
 
@@ -434,19 +413,19 @@ def eqByCongr (solve : Expr → M (Option Expr)) (x y : Expr) : M (Option Expr) 
   let y ← appView y
   let f := x.getAppFn
   let ys := y.getAppArgs
-  let mut xs := x.getAppArgs
+  let xs := x.getAppArgs
   unless x.isApp && f == y.getAppFn && xs.size == ys.size do return none
-  let mut cur : Change := {expr := x}
   let info ← getFunInfoNArgs f xs.size
-  for i in [:xs.size] do
-    unless ← matchesDefEq xs[i]! ys[i]! do
+  let mut cur : Simp.Result := { expr := f }
+  for a in xs, b in ys, i in [:xs.size] do
+    if ← matchesDefEq a b then
+      cur ← Simp.mkCongrFun cur a
+    else
       unless changeable info i do return none
-      unless ← matchesDefEq (← inferType xs[i]!) (← inferType ys[i]!) do return none
-      let some pf ← solve (← mkEq xs[i]! ys[i]!) | return none
-      cur ← cur.andThen (← changeArg f xs i ⟨ys[i]!,some pf⟩)
-      xs := xs.set! i ys[i]!
-  if cur.proof?.isNone then return some (← mkEqRefl x)
-  return cur.proof?
+      unless ← matchesDefEq (← inferType a) (← inferType b) do return none
+      let some pf ← solve (← mkEq a b) | return none
+      cur ← Simp.mkCongr cur { expr := b, proof? := some pf }
+  return some (← cur.getProof)
 
 /-- Slow fallback per side of equality. -/
 def eqByStep (solve : Expr → M (Option Expr)) (x y : Expr) (rev : Bool) :
@@ -515,12 +494,8 @@ def quickEq (solve : Expr → M (Option Expr)) (x y : Expr) : M (Option Expr) :=
   let l ← normalize solve x
   let r ← normalize solve y
   unless ← matchesDefEq l.expr r.expr do return none
-  if let some g := r.proof? then
-    if let some h := l.proof? then
-      return some (← mkEqTrans h (← mkEqSymm g))
-    return some (← mkEqSymm g)
-  if let some h := l.proof? then return some h
-  return some (← mkEqRefl x)
+  let eq ← l.mkEqTrans (← r.mkEqSymm y)
+  return some (← eq.getProof)
 
 def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr) := do
   if goal.isForall then return ← solveForall solve goal
