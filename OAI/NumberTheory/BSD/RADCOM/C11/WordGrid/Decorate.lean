@@ -40,11 +40,8 @@ variable {g : Grid X I L} (d : g.Decoration Λ)
 
 namespace Decoration
 
-private theorem hB (f) : d.P.Commutes (g.B f) :=
-  d.P.commutes_iff.mpr fun i => (d.commute i).B f
-
 private def B : (GridBase I Λ → KB) →ₐ[KB] X.End :=
-  (d.P.combine g.B d.hB).comp (AlgHom.pi fun i =>
+  (d.P.combine g.B (fun i => (d.commute i).B)).comp (AlgHom.pi fun i =>
     AlgHom.pi fun w => Pi.evalAlgHom _ _ (i, w.2))
 
 private theorem left (f i) :
@@ -76,15 +73,15 @@ theorem σ (a) : d.grid.σ a = g.σ a := by rfl
 theorem zone (f) : d.grid.zone f = g.zone f :=
   d.P.eq_of_left fun i => d.left_B i (fun w => f w.2)
 
-private theorem color : d.grid.color = d.P.eval KB := by
-  apply AlgHom.ext
-  intro f
-  rw [color_apply]
-  refine d.P.eq_of_left fun i => ?_
-  rw [d.left_B,d.P.left_eval,← g.B.commutes]
-  rfl
-
-theorem lane : d.grid.lane = d.P := by rw [Grid.lane,d.color,d.P.ofPi_eval]
+theorem lane : d.grid.lane = d.P := by
+  refine Selector.ext fun s => d.P.eq_of_left fun i => ?_
+  -- On lane i the indicator of s acts by the constant 1 or 0.
+  rw [lane_apply, color_apply, d.left_B]
+  by_cases hi : i ∈ s
+  · rw [d.P.mul_of_subset (Set.singleton_subset_iff.mpr hi)]
+    simp only [Set.indicator_of_mem hi, Pi.one_apply, ← Pi.one_def, map_one, mul_one]
+  · rw [d.P.mul_of_disjoint (Set.disjoint_singleton_left.mpr hi)]
+    simp only [Set.indicator_of_notMem hi, ← Pi.zero_def, map_zero, mul_zero]
 
 theorem integral {c : Chart X.columnShell ℝ} (hg : g.Integral c) (hc : c.Law)
     (h : ∀ i, c.Integral X.oneCol X.oneCol (d.P {i}).arr) :
