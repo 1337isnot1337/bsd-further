@@ -86,6 +86,9 @@ def boost (h : ℕ) := h ^ 24
 
 def testTo (h : ℕ) := cutoff (boost h)
 
+/-- Common growth exponent after clearing the anomaly denominators. -/
+def cuspGrowth (h : ℕ) := (2 * h + 2) * tab h * 4 + side h + h + 4
+
 structure Fits (g : Gauge) (h : ℕ) : Prop where
   small
     : (side h) ^ 4 * (2 ^ (side h) * (testTo h + 2) ^ (tab h) * g.u (tab h) ^ (tab h))
@@ -93,8 +96,9 @@ structure Fits (g : Gauge) (h : ℕ) : Prop where
   many : (h ^ 23 + 1) * g.seats (tab h) (h ^ 23) < side h * (side h) ^ 4
   bits : (side h) ^ 4 ≤ 2 ^ h
   cost : tab h + side h + h < boost h
-  mult : (tab h + 1) ^ 2 < cutoff h
-  room : (tab h + 1) ^ 2 + side h * cutoff (h + 1) < testTo h
+  shift : (cuspGrowth h + 2) * (100 * h) + tab h < boost h
+  mult : boost h ^ 3 < cutoff h
+  room : boost h ^ 3 + side h * cutoff (h + 1) < testTo h
 
 open Deg CongruenceSubgroup
 
@@ -105,15 +109,18 @@ lemma fits (g : Gauge) : ∀ᶠ h in atTop, g.Fits h := by
   have seats : Deg (fun h => g.seats (tab h) (h^23)) 69 :=
     (c _).mul ((((c g.C).mul (t.add (x.pow 23))).add (c 1)).pow 3)
   have u : Deg (fun h => g.u (tab h)) 21 := (c 1).add ((c g.D).mul t)
-  have m := (t.add (c 1)).pow 2
+  have m := (x.pow 24).pow 3
+  have grow : Deg cuspGrowth 22 :=
+    (((((((c 2).mul x).add (c 2)).mul t).mul (c 4)).add s).add x).add (c 4)
   filter_upwards [(s.pow 4).exp, (test.add (c 2)).exp, u.exp,
     (x.add ((s.add (x.mul t)).add (x.mul t))).lt 23 (by decide),
     (((x.pow 23).add (c 1)).mul seats).lt 100 (by decide),
     ((t.add s).add x).lt 24 (by decide),
+    (((grow.add (c 2)).mul ((c 100).mul x)).add t).lt 24 (by decide),
     m.lt 100 (by decide),
     (m.add (s.mul ((x.add (c 1)).pow 100))).lt (24*100) (by decide)]
-    with h hb he hu hl hn hc hm hr
-  refine ⟨?_, ?_, hb, hc, hm, ?_⟩
+    with h hb he hu hl hn hc hs hm hr
+  refine ⟨?_, ?_, hb, hc, hs, hm, ?_⟩
   · refine lt_of_le_of_lt ?_ (Nat.pow_lt_pow_right (by decide : 1 < 2) hl)
     rw [pow_add,pow_add,pow_add,pow_mul]
     gcongr
