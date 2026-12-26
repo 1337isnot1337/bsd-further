@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.G.Focus
 public import OAI.NumberTheory.HeckeWeil.G.DupBlocks
@@ -71,7 +72,7 @@ lemma still_gx (h : f.d A = 0) : f.gx.Still A := by
 lemma still_ly (h : f.d A = 0) (v) : (f.ly v).Still A := by
   intro t; rw [← f.R_D, f.still_gx h, S.R_zero]
 
-lemma still_R [TransverseAPI.{1}] (h : f.d A = 0)
+lemma still_R (h : f.d A = 0)
     (hd : S.Trimmed) (v : P) (x : S.X A) :
     f.R v (f.gx.project x) = (f.ly v).project (S.R v x) := by
   refine (f.R_one v hd x).eq ((f.still_ly h v).lim _) (fun t => ?_)
