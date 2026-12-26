@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Paid
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Peel
 public import Mathlib.NumberTheory.NumberField.Basic
+import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Shear
 
 /-!
 # Consequences of being a paid spin
@@ -45,23 +46,9 @@ public lemma Light.clear [NumberField K] (h : x.Light) : ∃ d, x.Cleared d := b
 private lemma Shear.cleared {m b : ℝ} (h : x.Shear M m b) : x.Cleared 1 := by
   classical
   intro y i j
-  let C := x.mat y - 1
-  have mask k l (nk : C k l ≠ 0) : h.high y k = false ∧ h.high y l = true := by
-    by_cases e : k = l
-    · simp [C, e, h.diag] at nk
-    apply h.mask _ _ _ e
-    simpa [C, Matrix.one_apply, e] using nk
-  have sq : C * C = 0 := by
-    ext k l
-    rw [Matrix.mul_apply, Matrix.zero_apply]
-    refine Finset.sum_eq_zero fun r _ => ?_
-    by_contra nz
-    have a := (mask k r (left_ne_zero_of_mul nz)).2
-    have b := (mask r l (right_ne_zero_of_mul nz)).1
-    simp [a] at b
-  have eqn : x.mat y * (1 - C) = 1 := by
-    rw [show x.mat y = 1 + C by unfold C; abel, mul_sub, mul_one, add_mul, one_mul, sq]
-    abel
+  have cut := ShearNF.cut_sub_one (h.diag y) (h.mask y)
+  have eqn : x.mat y * (1 - (x.mat y - 1)) = 1 := by
+    simpa only [add_sub_cancel] using cut.mul_one_sub
   have hz : IsIntegral ℤ ((1 : Matrix (A y) (A y) K) i j) := by
     rw [Matrix.one_apply]; split
     · exact isIntegral_one

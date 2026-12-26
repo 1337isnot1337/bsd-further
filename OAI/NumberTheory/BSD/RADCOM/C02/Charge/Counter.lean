@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Charge.Cert
+import OAI.NumberTheory.HeckeWeil.T.Norm.Mixed
 
 /-! # A shared interface for pricing devices at a place -/
 
@@ -21,14 +22,6 @@ lemma coe_lick (d : ℝ) (a : I → ℝ) :
     (lick d a : WithBot ℝ) = soft d (fun i => (a i : WithBot ℝ)) :=
   WithBot.coe_unbot ..
 
-lemma le_lick {d : ℝ} (hd : 0 ≤ d) (a : I → ℝ) (i) : a i ≤ lick d a := by
-  rw [← WithBot.coe_le_coe, coe_lick]; exact le_soft hd (fun i => ↑(a i)) i
-
-lemma lick_upper {d : ℝ} (hd : 0 ≤ d) {a : I → ℝ} {x} (h : ∀ i, a i ≤ x) :
-    lick d a ≤ x + d * log (Fintype.card I) := by
-  rw [← WithBot.coe_le_coe, coe_lick, WithBot.coe_add]
-  exact soft_le_add_log_card hd (fun i => WithBot.coe_le_coe.mpr (h i))
-
 lemma lick_exp {d : ℝ} (hd : 0 < d) (a : I → ℝ) :
     exp (lick d a / d) = ∑ i, exp (a i / d) := by
   have := expBot_soft hd.ne' (fun i => (a i : WithBot ℝ))
@@ -48,40 +41,19 @@ lemma lick_scale {s d : ℝ} (hs : 0 ≤ s) (hd : 0 < d) (a : I → ℝ) :
   rw [lick_pos (by positivity), lse, lse, mul_assoc]
   simp_rw [mul_div_mul_left _ _ hs.ne']
 
-lemma lick_mass {d : ℝ} (hd : 0 < d) (a : I → ℝ) (x : ℝ) :
-    exp ((lick d a - x) / d) = ∑ i, exp ((a i - x) / d) := by
-  simp_rw [sub_div, exp_sub, lick_exp hd, Finset.sum_div]
-
+open OAI.NumberTheory.HeckeWeil.T (soft_mono_width soft_subadditive) in
 lemma lick_secant {d e : ℝ} (hd : 0 ≤ d) (h : d ≤ e) (a : I → ℝ) :
     lick d a ≤ lick e a ∧
     lick e a ≤ lick d a + (e - d) * log (Fintype.card I) := by
-  have he := hd.trans h
-  obtain rfl | hd := hd.eq_or_lt
-  · exact ⟨by simpa using lick_upper (le_refl 0) (le_lick he a),
-      by simpa using lick_upper he (le_lick (le_refl 0) a)⟩
-  replace he := hd.trans_le h
   constructor
-  · rw [← sub_nonneg, ← div_le_div_iff_of_pos_right he, zero_div, ← one_le_exp_iff, lick_mass he]
-    rw [show (1:ℝ) = exp ((lick d a - lick d a)/d) by simp, lick_mass hd]
-    refine Finset.sum_le_sum fun i _ => exp_le_exp.mpr ?_
-    rw [div_le_div_iff₀ hd he]
-    exact mul_le_mul_of_nonpos_left h (sub_nonpos.mpr (le_lick hd.le a i))
-  rw [← sub_nonpos, ← div_le_div_iff_of_pos_right he, zero_div, ← exp_le_one_iff, lick_mass he]
-  calc
-    _ ≤ ∑ i, (d/e * exp ((a i - lick d a)/d) + (1 - d/e) * exp (-log (Fintype.card I))) := by
-      refine Finset.sum_le_sum fun i _ => ?_
-      have := convexOn_exp.2 (Set.mem_univ ((a i - lick d a)/d))
-        (Set.mem_univ (-log (Fintype.card I))) (div_nonneg hd.le he.le)
-        (sub_nonneg.mpr ((div_le_one he).mpr h)) (add_sub_cancel ..)
-      simp only [smul_eq_mul] at this
-      refine le_trans (le_of_eq (congrArg exp ?_)) this
-      field_simp
-      ring
-    _ = 1 := by
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← lick_mass hd, sub_self,
-        zero_div, exp_zero, exp_neg, exp_log (by positivity), Finset.sum_const,
-        Finset.card_univ, nsmul_eq_mul]
-      field_simp; ring
+  · rw [← WithBot.coe_le_coe, coe_lick, coe_lick]
+    exact soft_mono_width hd h _
+  -- Give the extra width e - d to the zero scores. Their soft maximum is
+  -- exactly (e - d) * log (card I).
+  rw [← WithBot.coe_le_coe, WithBot.coe_add, coe_lick, coe_lick]
+  have bound := soft_subadditive hd (sub_nonneg.mpr h)
+    (fun i => (a i : WithBot ℝ)) (fun _ => 0)
+  simpa only [add_sub_cancel, add_zero, soft_const, zero_add] using bound
 
 lemma lick_diff {d e δ : ℝ} (hd : 0 ≤ d) (he : 0 ≤ e) (h : |d - e| ≤ δ) (a : I → ℝ) :
     |lick d a - lick e a| ≤ δ * log (Fintype.card I) := by
