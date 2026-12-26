@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Controls
-import OAI.NumberTheory.RankCircuits.PriceGeometry.Landscape
 import all OAI.NumberTheory.RankCircuits.PriceGeometry.Grid
 
 noncomputable section
@@ -85,24 +84,20 @@ public def CanSplit (site : Knot → S) (τ cap err : ℝ) : Prop :=
       → ∃ (Y : Type) (_ : Fintype Y) (_ : Nonempty Y) (V V' : Quad X Y → K),
         V + V' = tmul (wire X K) (wire Y K) ∧ Routes p V site τ s err L ∧ Routes p V' site τ s err R
 
-private lemma pull_split {S' : Type} (f : S' → S) (site : Knot → S') {τ cap err : ℝ}
-    (h : CanSplit p (f ∘ site) τ cap err) :
-    CanSplit (p.pull f) site τ cap err := by
-  intro s X _ _ hx
-  obtain ⟨Y,_,_,V,V',he,hv,hv'⟩ := h s hx
-  have aux (q) (W : Quad X Y → K) (hW : Routes p W (f ∘ site) τ s err q) :
-      Routes (p.pull f) W site τ s err q := by
-    intro i j hj
-    rw [QPrice.pull_val, QPrice.pull_dist]
-    simp only [Layout.wire, Layout.map_prod, Layout.map_atom]
-    exact hW i j hj
-  exact ⟨Y, inferInstance, inferInstance, V, V', he, aux _ _ hv, aux _ _ hv'⟩
+private lemma lift_vol {S X : Type} [Finite X] [Nonempty X] (N : Layout J X) (j : J) (n : ℕ) :
+    vol (((N.pow n).map (Sum.inl : J → J ⊕ S)).Leg (.inl j)) ≤ n * vol (N.Leg j) := by
+  refine le_trans (leg_vol_le _ _ (fun x i => N.coord j (x i)) ?_) ?_
+  · intro x y e l el
+    have : l = j := Sum.inl.inj el
+    subst l
+    exact fun i => (N.coord_eq_iff ..).mp (congrFun e i)
+  · simp [vol, Nat.card_fun, log_pow]
 
 variable [Fintype J] {τ D A err : ℝ} {n : ℕ} {X : Type} [Finite X]
 
-/-- Uniform toll bound for the finite restriction given an origin-distance bound D. -/
+/-- Uniform toll bound for all segment sites given an origin-distance bound D. -/
 @[expose]
-public def tollCap (J : Type) (D : ℝ) : ℝ := (D + Nat.card (Option (J × Knot)) * D) * log 2
+public def tollCap (J : Type) (D : ℝ) : ℝ := (D + Nat.card (J × Knot) * D) * log 2
 
 /-- Quantitative grid interpolation from splices for the n²-amplified legs. -/
 public lemma grid (site : J → Knot → S) (hτ : τ ∈ Set.Ioo 0 1)
@@ -138,48 +133,41 @@ public lemma grid (site : J → Knot → S) (hτ : τ ∈ Set.Ioo 0 1)
       mul_le_mul_of_nonneg_left (osc z (fun _ => L)) (sub_nonneg.mpr hτ.2.le),
       mul_le_mul_of_nonneg_left (osc z (fun _ => R)) hτ.1.le]
 
-  -- Restrict to a finite set of sites and control toll.
-  let S' := Option (J × Knot)
-  let g : S' → S := fun x => Option.elim x a (fun z => site z.1 z.2)
-  let q := p.pull g
-  let site' (j : J) (i : Knot) : S' := some (j,i)
-  have htoll : toll q ≤ tollCap J D := by
+  -- All background wires use just the given segment sites.
+  have htoll : toll p site ≤ tollCap J D := by
     apply mul_le_mul_of_nonneg_right _ (log_nonneg (by norm_num))
-    have hd (x) : q.dist none x ≤ D := by
-      unfold q; rw [QPrice.pull_dist]
-      cases x
-      · exact haa
-      · exact ha _ _
-    rw [show (Nat.card S' : ℝ) * D = ∑ _ : S', D by
-      simp [Nat.card_eq_fintype_card]]
-    exact (q.width_le_star none _).trans
-      (add_le_add (hd none) (Finset.sum_le_sum (fun _ _ => hd _)))
-  have eq (z) : q.val (N.map (place site' z)) T = ↑(f z) := by
-    unfold q
-    rw [QPrice.pull_val, ← Layout.map_comp, p.val_eq_real _ hT]
-    rfl
+    apply (p.width_le_star a _).trans
+    refine add_le_add haa ?_
+    have hc : (segmentSites site).card ≤ Nat.card (J × Knot) := by
+      exact Finset.card_image_le.trans (by simp [Nat.card_eq_fintype_card])
+    calc
+      _ ≤ ∑ _ ∈ segmentSites site, D := Finset.sum_le_sum fun x hx => by
+        obtain ⟨⟨j,i⟩,_,rfl⟩ := Finset.mem_image.mp hx
+        exact ha j i
+      _ ≤ _ := by simpa using mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hD
 
-  -- Amplify and invoke quantitative induction.
+  -- Lift the tensor and its entire price profile to the same scaled grid.
   let cost := err + tollCap J D
-  change f (fun _ => M) ≤ P + Fintype.card J * (r/2^n + cost/n)
-  rw [← WithBot.coe_le_coe, ← eq]
-  apply lift_amplify (f := f) (cap := fun j => vol (N.Leg j)) q site' (pow_pos hn 2) _ N T
-    (fun _ => le_rfl) (fun z => (eq z).le)
-  rw [Nat.cast_pow]
-  let OK := Controls q site' (fun j => (n:ℝ)^2 * vol (N.Leg j))
+  let m := (n:ℝ)^2
+  have hm : 0 < m := by unfold m; positivity
+  let W := (N.pow (n^2)).map (Sum.inl : J → J ⊕ J × Knot)
+  have eq (z) : p.val (W.map (sched site z)) (tpow T (n^2)) = ↑(m * f z) := by
+    have e : W.map (sched site z) = (N.map (place site z)).pow (n^2) := by
+      unfold W
+      rw [← Layout.map_comp, Layout.pow, Layout.map_pi]
+      rfl
+    rw [e, p.val_tpow]
+    rw [p.val_eq_real _ hT, ← WithBot.coe_nsmul,
+      nsmul_eq_mul, Nat.cast_pow]
+
+  let OK := Controls p site (fun j => (n:ℝ)^2 * vol (N.Leg j))
   have base : ∀ F b, F (fun _ => M) ≤ b → OK F b := by
     intro F b h _ _ _ _ _ _ _ hF
     exact (hF _).trans (WithBot.coe_le_coe.mpr (by gcongr))
   have split : ∀ F j c b, OK (shave τ F j c L) b → OK (shave τ F j c R) b →
       OK F (b + cost) := by
-    intro F j c b hL hR
-    have hs := pull_split p g (site' j) (hsplit j)
-    apply Controls.mono (Controls.split hL hR (hs c))
-    unfold cost
-    rw [← add_assoc]
-    gcongr
-  let m := (n:ℝ)^2
-  have hm : 0 ≤ m := sq_nonneg _
+    intro F j c b hL hR A _ _ Z
+    exact Controls.split (add_le_add le_rfl htoll) hL hR (hsplit j c) Z
   have diag : avg τ Finset.univ (fun z => m * f z) = m * P := by
     have un k : pt Finset.univ k = (fun _ : J => k) := by funext; simp [pt]
     rw [avg, un, un]; unfold P; ring
@@ -190,12 +178,19 @@ public lemma grid (site : J → Knot → S) (hτ : τ ∈ Set.Ioo 0 1)
         mul_div_cancel₀ _ (by positivity : (n : ℝ) ≠ 0)]
     rw [Finset.card_univ, ← hc]
     ring
-  rw [he]
-  intro Y I H Z
-  exact induction OK hτ (mul_le_mul_of_nonneg_left
-    (show P ≤ P+r from le_add_of_nonneg_right hr) hm) base split n Finset.univ
-    (fun z => m * f z) (fun z => mul_le_mul_of_nonneg_left (upper z) hm)
-    _ le_rfl diag.le Z
+
+  have ctrl : OK (fun z => m * f z) (m * (P + Fintype.card J * (r / 2^n + cost/n))) := by
+    rw [he]
+    exact induction OK hτ (mul_le_mul_of_nonneg_left
+      (show P ≤ P+r from le_add_of_nonneg_right hr) hm.le) base split n Finset.univ
+      (fun z => m * f z) (fun z => mul_le_mul_of_nonneg_left (upper z) hm.le)
+      _ le_rfl diag.le
+  have result := ctrl W (fun j => by
+    rw [← Nat.cast_pow]
+    exact lift_vol (S := J × Knot) N j (n^2))
+    (tpow T (n^2)) 0 (fun z => by rw [eq, zero_add])
+  rw [eq, zero_add, WithBot.coe_le_coe] at result
+  exact le_of_mul_le_mul_left result hm
 
 end OAI.NumberTheory.BSD.RADCOM.TPM.Motion
 
