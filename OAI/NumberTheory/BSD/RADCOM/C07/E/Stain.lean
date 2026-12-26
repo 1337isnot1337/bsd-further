@@ -12,7 +12,7 @@ the joint cokernel (colength of their sum, after evaluation). It
 is supermodular in the profile, consistent under box restriction,
 and fits the ray calculus.
 
-For use with SlotTheory.threeCollision we also implement lower
+For use with C04.Overlap.threeCollision we also implement lower
 and upper masked colengths. Work directly with primal cuts, no
 duality or actual projector-idempotent splitting needed after
 setting up the lower≤upper inequality.

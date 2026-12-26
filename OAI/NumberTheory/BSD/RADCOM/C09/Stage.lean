@@ -60,7 +60,7 @@ private theorem copy_masked {W : Coh} [W.Strict] {G : QGroup} (L : Weaver W G) [
 
 public theorem stage
     [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.KernelTheory]
-    [PhaseRF.PrSlotTheory] [SlotTheory]
+    [PhaseRF.PrSlotTheory]
     (arithmetic : OAI.NumberTheory.RankCircuits.Arithmetic) (energy : Statement.{1})
     [Coh.Pan.Theory] [Coh.NSatTheory] [SoftHard.Service.{0}]
     [C10.Room.Service]

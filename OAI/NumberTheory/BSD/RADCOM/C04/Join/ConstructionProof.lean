@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.Construction
 public import OAI.NumberTheory.BSD.RADCOM.C04.Join.PairProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Lift.Outer
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
@@ -25,7 +25,7 @@ public theorem construction
     [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}] [Tape.Approximation] [First.Factory]
     [BookData.Creation] [C03.Casting.Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
     [RescaleAPI.{1}] [TrimTheory] [Limit.Theory.{0}] [Sep.Transfer] [Sep.UPTransfer.{0}]
-    [BookData.Compact.{0}] [BookData.Keep] [Outer.{0}] [SlotTheory]
+    [BookData.Compact.{0}] [BookData.Keep] [Outer.{0}]
     [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [JetLaw] [Sep.Keep]
     : Construction where
   simultaneous s ne := by

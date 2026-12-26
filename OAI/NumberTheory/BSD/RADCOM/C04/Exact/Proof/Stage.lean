@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Proof.Tests
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.SharpCut
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Box
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Passing tests to a balanced subobject or quotient
@@ -19,7 +20,7 @@ variable {W : Coh} [W.Here] {P : GoodSet} {F G : W.C.RF}
 structure Stage (F : W.C.RF) (P : GoodSet) : Prop extends F.SharpRF P where
   massIso (B : Box) : (W.η.arr (F.eval B B.mass)).Iso
 
-lemma WeakRF.stage [SlotTheory] (h : F.WeakRF P) : F.Stage P where
+lemma WeakRF.stage (h : F.WeakRF P) : F.Stage P where
   toSharpRF := h.toSharpRF
   massIso _ := ⟨h.maxEval.eval_mono le_rfl, h.maxEval.eval_epi le_rfl⟩
 

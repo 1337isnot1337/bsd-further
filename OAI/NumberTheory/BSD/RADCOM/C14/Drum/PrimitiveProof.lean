@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Sharp
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.PeriodGeneric
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Equality
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-! Drum primitives from restriction family theory. -/
 
@@ -48,7 +49,7 @@ private theorem ker_sharp {v : W.Place} {A B f lo hi}
     v.bredArr_back, bmass_orth (A := v.red d B) (by have := s.on; wt),
     (v.redArr_on d s.on).orth_ker]
 
-private theorem primitives [BackLocal] [SlotTheory] : Primitives W where
+private theorem primitives [BackLocal] : Primitives W where
   mono_ev {_} h {_ _} hw := by
     rw [ev, bev, W.Harr_back]
     exact (h.rf.maxEval.eval_epi hw).back
@@ -93,7 +94,7 @@ private theorem primitives [BackLocal] [SlotTheory] : Primitives W where
 
 end Drum
 
-public theorem drumAPI [BackAPI] [BackLocal] [SlotTheory] : DrumAPI where
+public theorem drumAPI [BackAPI] [BackLocal] : DrumAPI where
   primitives _ := Drum.primitives
 
 end OAI.NumberTheory.BSD.RADCOM.C14

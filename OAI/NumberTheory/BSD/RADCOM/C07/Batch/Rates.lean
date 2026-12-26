@@ -89,7 +89,7 @@ end Active
 
 variable [Coh.HJetAPI] [LoomTheory] [GramTheory] [VMark.TwoPair]
 
-public theorem short [CostTheory] [PacketRF.Pricing] [SlotTheory] (k : Kit T W P) :
+public theorem short [CostTheory] [PacketRF.Pricing] (k : Kit T W P) :
     k.engine.Short k.ready where
   one {a L} h ha := by
     change k.Active L {a.t} at h

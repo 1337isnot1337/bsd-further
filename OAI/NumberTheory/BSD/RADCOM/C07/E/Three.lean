@@ -4,11 +4,12 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Stain
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Local
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Triple
 
 /-!
 # Three aligned cells
 
-An application of SlotTheory.threeCollision to masked colengths.
+An application of C04.Overlap.threeCollision to masked colengths.
 Mask coordinates always on the **low** strip.
 -/
 
@@ -112,7 +113,7 @@ lemma beam_exists (p : Nat.Primes) (I : Band) {D : ℝ} (hD : 0 ≤ D) (H : ℝ)
 
 namespace Prefull
 
-variable [EvalTheory] [KernelTheory] [SlotTheory]
+variable [EvalTheory] [KernelTheory]
 variable
   {W : Coh} [W.Here] [W.TorComplete]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
@@ -147,7 +148,7 @@ public theorem three
   have jk : A.band = J.translate L := by simp [high, J, Band.translate_translate, two_mul]
   have cols :=
     ω.len.proj_colengths (F.localLS w ω hD M) (((h.toValid.local p.property hD).masks M w).proj hU)
-  apply le_trans (SlotTheory.threeCollision h.rf p.property w (I := I) (J := J) rfl jk ha hb hc
+  apply le_trans (C04.Overlap.threeCollision h.rf p.property w (I := I) (J := J) rfl jk ha hb hc
     total dur f0.cross f1.cross f2.cross (mask_weighted h.ρ_pos.le I hU) cols ?_)
   · let C := A.band.box c
     have ca : C ≤ A := ⟨le_rfl, (A.band.h_box_of_nonneg hc).trans_le ch⟩
@@ -263,7 +264,7 @@ lemma inf_piece (P : Profile G) {s t : Set (Z G)}
 
 namespace Prefull
 
-variable [EvalTheory] [KernelTheory] [SlotTheory]
+variable [EvalTheory] [KernelTheory]
 variable
   {W : Coh} [W.Here] [W.TorComplete]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)

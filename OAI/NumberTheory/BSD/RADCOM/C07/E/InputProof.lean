@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.ST.Germ
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 noncomputable section
 
@@ -82,7 +83,7 @@ lemma integrable_shortfall (p : S) (w d : ℝ) (B : Box) :
 
 namespace Valid
 
-variable [SlotTheory] (h : F.Valid)
+variable (h : F.Valid)
 include h
 
 lemma integral_shortfall (p : S) {w : ℝ} {B : Box} (hw : B.mass ≤ w)
@@ -198,7 +199,7 @@ lemma fusion_of_nonpos (g : R.Germ) (w : ℝ) (hw : w ≤ 0)
   refine tendsto_const_nhds.congr fun i => ?_
   rw [h.toValid.twoGap_zero _ _ (mul_nonneg hB (pWeight_pos _).le) hw, zero_div]
 
-variable [W.TorComplete] [SlotTheory]
+variable [W.TorComplete]
 
 lemma fusion (g : R.Germ) (w : ℝ) (I : Band) {U : Set (Z G)} (hU : MeasurableSet U)
     {a t r B b : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (hr : 0 ≤ r)
@@ -269,7 +270,7 @@ lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
 
 end Prefull
 
-public theorem inputThm [KernelTheory] [SlotTheory] [ST.UpgradeService]
+public theorem inputThm [KernelTheory] [ST.UpgradeService]
     : InputThm where
   input h := h.supply
 

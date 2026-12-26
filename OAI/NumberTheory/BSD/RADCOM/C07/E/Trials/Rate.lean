@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
+import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
 
 /-!
 # Paying for a directional score
@@ -43,7 +44,7 @@ variable {c : Cell W.G} {B : Box} {label : Zraw → Z G} {turn : Zraw → ℍ}
 section Cost
 
 local notation "S" => F.fam.S B B.mass
-variable [SlotTheory] (v : F.Valid)
+variable (v : F.Valid)
 include v
 
 private lemma nn {x} (hx : W.Reg S x) : 0 ≤ W.qdeg S x / F.fam.ρ :=
@@ -84,7 +85,7 @@ namespace Realizes
 variable (h : c.Realizes F B label turn)
 include h
 
-public lemma cost [SlotTheory] [KernelTheory] (v : F.Valid) :
+public lemma cost [KernelTheory] (v : F.Valid) :
     Cost (range c.token) (c.rate F B) where
   toSeeds := c.seeds
   nil := by
@@ -135,7 +136,7 @@ end
 variable (v : F.Valid)
 include v
 
-lemma turn_cost [SlotTheory] {E : Set ℍ} (he : MeasurableSet E) :
+lemma turn_cost {E : Set ℍ} (he : MeasurableSet E) :
     c.rate F B (c.maskEvent (turn ⁻¹' E)) ≤
       .ofReal (W.d (F.fam.S B B.mass) / F.fam.ρ) := by
   rw [rate, ← mask, ← h.good.decoded.ker_proj (h.measurable_turn he)]
@@ -244,7 +245,7 @@ private lemma meas_Y (w e l q) : Measurable (c.signalY label w e l q) := by
   unfold signalY
   simpa only [Function.comp_def] using cont.measurable.comp (h.meas_out.prodMk h.good.laws.coord_law.measurable)
 
-variable [SlotTheory] [KernelTheory] {K L : ℝ}
+variable [KernelTheory] {K L : ℝ}
 include h v
 
 private lemma single (hk : 0 ≤ K) (hl : 0 ≤ L)

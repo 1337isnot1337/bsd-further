@@ -10,7 +10,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Series
 import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Fee
@@ -87,8 +87,6 @@ lemma tape_sound (k : Chamber) :
     ⟨f.toEx, f.toLinear, h.sound.nonempty.mono h.subset⟩
   exact (good.sound (fun _ _ => W.neutral_tape ..)).over h.subset
     h.sound.domain h.sound.nonempty
-
-variable [SlotTheory]
 
 omit [VMark.JointTheory] in
 lemma shadow_flat (g : k.Good) (hr : r ∈ P) :
@@ -170,7 +168,7 @@ end
 
 public theorem proveTheory
     [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair] [LoomTheory]
-    [Coh.HJetAPI] [JetLaw] [SlotTheory] [PacketRF.Pricing] [Pen.Steps]
+    [Coh.HJetAPI] [JetLaw] [PacketRF.Pricing] [Pen.Steps]
     [ClearTheory]
     : StageTheory where
   stage S w := ⟨series S w, displays S w⟩

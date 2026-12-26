@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Theory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.RFDefs
 import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Descend
 import OAI.NumberTheory.BSD.RADCOM.C07.C.RF.Carry
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.NeutralLinear
@@ -55,7 +55,7 @@ private theorem series (hy : Y.Valid) :
 
 end
 
-public theorem rfRotation [Pen.Laws] [SlotTheory] : RTheory where
+public theorem rfRotation [Pen.Laws] : RTheory where
   build {T} _ {W} _ _ _ hy hu P _ r := by
     obtain ⟨t⟩ := wires W P
     obtain ⟨_, _, h⟩ := hu r

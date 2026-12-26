@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Trials
 open Kit Cones Eul
 
 variable [FrameLaw] [Pen.Laws] [VMark.PECTheory] [Coh.HJetAPI]
-  [GramTheory] [VMark.TwoPair] [LoomTheory] [CostTheory] [PacketRF.Pricing] [SlotTheory]
+  [GramTheory] [VMark.TwoPair] [LoomTheory] [CostTheory] [PacketRF.Pricing]
   [PhaseV.MaskTheory]
 
 private theorem done

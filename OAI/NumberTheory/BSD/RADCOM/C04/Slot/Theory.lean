@@ -75,25 +75,4 @@ def ThreeCollision (F : W.C.RF) (p : Nat.Primes) (w : ℝ) : Prop :=
 
 end Sheet.Table
 
-class SlotTheory : Prop where
-  maxEval {W : Coh} [W.Here] {P : GoodSet} {F : W.C.RF} (h : F.WeakRF P) : F.MaxEval
-  upgrade {W : Coh} [W.Here] [W.TorComplete] {P : GoodSet} {F : W.C.RF}
-    (h : F.PeriodRF P)
-    (lower : ∀ (B : Box) (p : Nat.Primes), p ∈ P → ∀ u v, u ≤ v →
-      ((F.slot B).rad p u v).im ≤ (W.place p).power (B.lowDepth p (v-u)) (F.S B v))
-    (slope : ∀ (B : Box) (u v : ℝ), u ≤ v →
-      W.d (F.S B v) - W.d (F.S B u) ≤ F.ρ * B.vol * (v-u)) :
-    F.SharpRF P
-  pairOverlap {W : Coh} [W.Here] [W.TorComplete] {P : GoodSet} {F : W.C.RF}
-    (h : F.WeakRF P) {p : Nat.Primes} (hp : p ∈ P) (w : ℝ) : F.PairOverlap p w
-  threeCollision {W : Coh} [W.Here] [W.TorComplete] {P : GoodSet} {F : W.C.RF}
-    (h : F.WeakRF P) {p : Nat.Primes} (hp : p ∈ P) (w : ℝ) : F.ThreeCollision p w
-
-namespace Sheet.Table.WeakRF
-
-theorem maxEval [SlotTheory] {W : Coh} [W.Here] {P : GoodSet} {F : W.C.RF}
-    (h : F.WeakRF P) : F.MaxEval :=
-  SlotTheory.maxEval h
-
-end Sheet.Table.WeakRF
 end OAI.NumberTheory.BSD.RADCOM
