@@ -43,8 +43,10 @@ open Classical in
 @[legal] theorem legal_listen : Legal C.listen := by unfold listen read; legal
 
 /-- Spectral iso for unit-valued arrays with pointwise reasonable prices. -/
-@[legal_def 1, no_expose] def play (s : Slot) (x : C.Line) : (C.z.X s).Aut :=
+@[no_expose] def play (s : Slot) (x : C.Line) : (C.z.X s).Aut :=
   (C.must s (C.mask x)).symm * C.must s (C.mask x * x)
+
+@[legal] theorem legal_play : Legal C.play := by unfold play; legal
 
 variable {C} {s : Slot} (l : C.z.Live s) {x y : C.Line}
 include l
