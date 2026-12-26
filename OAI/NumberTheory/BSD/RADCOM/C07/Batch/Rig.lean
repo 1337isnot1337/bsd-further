@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Movement
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Spec
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
 
@@ -25,7 +25,7 @@ variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
-  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [FrameLaw] [Coh.MarkerAPI]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [FrameLaw]
 
 theorem field_bun (L : Arena T W P) (D : Finset Draw) : (L.fieldPen D).Bun := fun U _ =>
   (W.isRF ((L.fieldRF D).obj U)).bundle_S _ _

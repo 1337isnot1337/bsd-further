@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 /-!
 # Substitutions on the horizontal system
 
-Pullback and deck actions; part of MarkerAPI.
+Pullback and deck actions, used in `MarkerProof`.
 -/
 
 public section

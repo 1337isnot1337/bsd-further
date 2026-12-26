@@ -69,7 +69,7 @@ lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
     omega
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled] [W.RRegular P]
-variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI]
+variable [Coh.HWallsAPI] [Coh.HJetAPI]
   [Pen.Laws] [EvalFlatTheory]
 
 omit [W.TorComplete] [W.Scaled] in
@@ -127,7 +127,7 @@ lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
-variable [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI]
+variable [Coh.HWallsAPI] [Coh.HJetAPI]
   [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
   [Eul.GramTheory] [VMark.VerticalTheory]
 
@@ -152,7 +152,7 @@ lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
 end
 
 public theorem crossingTheory
-    [Coh.MarkerAPI] [Coh.HWallsAPI] [Coh.HJetAPI]
+    [Coh.HWallsAPI] [Coh.HJetAPI]
     [Pen.Laws] [EvalFlatTheory] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
     [Eul.GramTheory] [VMark.VerticalTheory]
     : PhaseV.CrossingTheory where

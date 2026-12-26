@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Transform
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
@@ -35,7 +35,7 @@ lemma map_act_im {E : Curve} {A B d : HMat ℕ} {x y : LitMult E}
     ← W.act_comp ha' hb' hb hx' hb'', Arr.im_comp]
   exact Arr.map_le_im ..
 
-lemma map_hpull_wall [Coh.MarkerAPI] {E : Curve} {h : Color} {A B : HMat ℕ} {v : QRow ℕ} {g}
+lemma map_hpull_wall {E : Curve} {h : Color} {A B : HMat ℕ} {v : QRow ℕ} {g}
     {r : ℚ} {S : QMat ℕ ℕ} (ha : A.PD s) (hb : B.PD s)
     (hv : v.Integral True (fun _ => h) color)
     (hg : IsOfFinAddOrder (g : (h.curve E).Point KB)) (hr : 0 ≤ r)
@@ -96,8 +96,6 @@ lemma shearMap_on (E : Curve) (b n) :
   constructor
   · rw [shearMap, W.η.src_arr, W.src_hpull]
   · rw [shearMap, W.η.tgt_arr, W.tgt_hpull, p.pull_plain]
-
-variable [Coh.MarkerAPI]
 
 lemma iso_shearMap (E : Curve) (hb : 0 < b) (hn : 0 < n) :
     (p.shearMap W E b n).Iso := by

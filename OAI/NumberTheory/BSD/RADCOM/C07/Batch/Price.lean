@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
@@ -113,7 +113,7 @@ private theorem cost (E : Curve) (ha : t.At s A) {K : ℝ} (hk : 0 ≤ K) (hs : 
   exact le_of_eq (by ring)
 
 variable [CostTheory] [PacketRF.Pricing] [SlotTheory] [FrameLaw]
-  [Coh.HJetAPI] [LoomTheory] [Coh.MarkerAPI]
+  [Coh.HJetAPI] [LoomTheory]
 
 theorem priceBound {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]

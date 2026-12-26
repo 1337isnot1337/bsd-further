@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.AxisImage
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
@@ -75,7 +75,7 @@ lemma act_hjet (ha : A.DP s) (hb : B.DP s) (hab : A ≤ B) (hi : i ∈ s)
       (by rw [sub_sub_cancel]; exact axisAdm hc hp hr) (e ▸ hm)]
   exact im_comp_le_im ..
 
-lemma mark_hjet [MarkerAPI] (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
+lemma mark_hjet (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge]
     (ha : A.DP s) (hb : B.DP s) (hi : i ∈ s) (hc : color i = a)
     {x} (hx : x ∈ T.H (B-A)) {j} (hj : IsOfFinAddOrder j) (b) :
     (W.η.arr (W.mark T A B x)).map (W.hjet T.E a A i j b) ≤ W.hjet T.E a B i j b := by
@@ -90,7 +90,7 @@ lemma mark_hjet [MarkerAPI] (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.
   exact act_hjet W _ ha hb (sub_nonneg.mp (T.nonneg hx e)) hi hc ad hj b
 
 open CategoryTheory AG.Space in
-lemma deck_hjet [MarkerAPI] (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
+lemma deck_hjet (ha : A.DP s) (hi : i ∈ s) (hc : color i = a)
     {t : pt KB ⟶ E.world} (ht : IsOfFinAddOrder t) (hp : IsOfFinAddOrder P)
     {Δ} (he : t ≫ E.row kbI a color (QMat.unitRow i) = (a.curve E).points KB Δ) :
     ∀ b, (W.η.arr (W.deck E A t)).map (W.hjet E a A i P b) = W.hjet E a A i (P-Δ) b := by
@@ -165,7 +165,7 @@ end HJetProof
 open HJetProof
 
 public theorem hJetAPI
-    [WallGeometry] [MarkerAPI]
+    [WallGeometry]
     [AxisImageAPI] [HWallsAPI] [JetLaw]
     : HJetAPI where
   reg_hjet W _ E := fun ha hi _ => HJetProof.reg_hjet W E _ ha hi

@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Orient
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.WallDomain
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
 import OAI.NumberTheory.BSD.RADCOM.Rank.On.Coh
@@ -172,7 +172,7 @@ private lemma orient_of_cover [WallDetTheory]
 
 end Wall
 
-variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] [MarkerAPI]
+variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
 
 private lemma mark_cover {D : HMat ℕ} {u z : T.A}
     (room : (A-D-D).PD s) (on : D.On s) (step : D.Step) (pen : T.Pencil D u z) :
@@ -186,6 +186,7 @@ private lemma mark_cover {D : HMat ℕ} {u z : T.A}
   rwₒ [(W.place p).im_redArr _ (W.tgt_mark ..), (W.place p).im_redArr _ (W.tgt_mark ..),
     ← Arr.map_sup, c, map_full, ((W.place p).epi_reduce ..).im, Place.tgt_reduce]
 
+omit [T.Laws] in
 private lemma eq_mark {D : HMat ℕ} {u : T.A}
     (pos : 0 ≤ b) (B : (A-D).PD s) (ha : A.PD s) (hu : u ∈ T.H D) :
     (W.place p).redArr b (W.mark T (A-D) A u) =

@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Core
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Word
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.Mix.Word
 import OAI.NumberTheory.BSD.RADCOM.Mix.Lift
 import OAI.NumberTheory.BSD.RADCOM.Mix.Algebra
@@ -14,7 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.TensorAction
 
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 
-variable [Coh.MarkerAPI] [Pen.Laws]
+variable [Pen.Laws]
 
 lemma Interpolated.core {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] {a : ℕ}

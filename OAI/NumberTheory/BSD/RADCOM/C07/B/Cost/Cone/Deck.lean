@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Hom
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
@@ -57,7 +58,7 @@ variable (M : W.C.Ob)
 private def deck (x : pt KB ⟶ E.world) : (W.horiz E C * M).End :=
   ⟨W.deck E C x * M.id, by wt⟩
 
-variable {C z} [Coh.MarkerAPI] {x y : pt KB ⟶ E.world}
+variable {C z} {x y : pt KB ⟶ E.world}
 
 private lemma deck_zero (hc : C.DP z) : deck W E C M 0 = 1 := by
   apply Ob.Hom.ext

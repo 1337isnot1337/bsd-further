@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.System
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalLaw
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Width
@@ -139,8 +139,6 @@ lemma joint : s.v.JointLaw s.S {z} :=
 
 lemma supp : h.amb.supp = s.S ∪ {z} := (h.joint.slot_pd B s.w).supp
 
-variable [Coh.MarkerAPI]
-
 lemma rep (hf : h.amb.Fine) :
     (s.cable B * Γ.horiz z).Rep Duo b (h.amb.slice Duo s.D) := by
   have vy := h.prep.vertical_pd B s.w
@@ -234,7 +232,7 @@ variable [VMark.JointTheory] [EvalFlatTheory]
 lemma sound (hm : MeasurableSet m) : (h.port m).tgt.Sound (Γ.place.Flat Γ.d) Duo b :=
   ⟨⟨_, h.thin_rep hm⟩, fun hc => h.flat hm (h.thick hc)⟩
 
-lemma port_valid [Coh.MarkerAPI] (hm : MeasurableSet m) :
+lemma port_valid (hm : MeasurableSet m) :
     (h.port m).Valid Γ.place Γ.d b Duo (s.cable B * Γ.horiz z) := by
   have u := h.usable hm
   refine ⟨h.sound hm, ?_, fun _ => h.amb.epi_proj ..⟩
@@ -356,7 +354,7 @@ end PortBuild
 
 public theorem Setup.hasPorts [EvalTheory] {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.TorComplete] [W.Scaled] {P : GoodSet} [W.RRegular P]
-    [Pen.Laws] [Coh.MarkerAPI] [Coh.HJetAPI]
+    [Pen.Laws] [Coh.HJetAPI]
     [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
     [Eul.GramTheory] [EvalFlatTheory] (Γ : Setup T W P) : Γ.HasPorts where
   offer {s} hs B {z} hz := by

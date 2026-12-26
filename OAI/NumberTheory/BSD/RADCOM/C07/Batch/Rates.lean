@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Diagonal
 
 /-!
@@ -28,7 +28,7 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
-  [FrameLaw] [Coh.MarkerAPI] [Pen.Laws] [VMark.PECTheory]
+  [FrameLaw] [Pen.Laws] [VMark.PECTheory]
   {a b : Ask} {A : Box}
 
 theorem binds_left (A a b) : (clip A (two a b)).Binds a.t.y :=
