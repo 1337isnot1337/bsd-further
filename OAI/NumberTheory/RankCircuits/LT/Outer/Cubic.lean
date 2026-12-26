@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Stages
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
+public import OAI.NumberTheory.RankCircuits.LT.Whit.Sent
+import OAI.NumberTheory.RankCircuits.LT.Match.Done
 
 @[expose] public section
 noncomputable section
@@ -66,7 +67,7 @@ lemma flat (k : Land K inside) (sub : inside ≤ o.quats)
   · exact fun h n => (n (sub h)).elim
   · intro h; rw [k.degree_out (tb.good p hp) v h]
 
-theorem Peak.plateau [CFT.Global] [Descent] [Lyric] (pk : Peak) : Plateau := by
+theorem Peak.plateau (pk : Peak) : Plateau := by
   intro o K _ _ k
   by_cases sub : inside ≤ o.quats
   · have l : Land K o.quats := by rwa [o.quats_inside.antisymm sub]
@@ -75,12 +76,12 @@ theorem Peak.plateau [CFT.Global] [Descent] [Lyric] (pk : Peak) : Plateau := by
   obtain ⟨L, f, n, l⟩ := land o.quats o.quats_open
   obtain ⟨t, cubic, guide⟩ := k.cubic l sub
   obtain ⟨S, a, ta, high⟩ := pk o L l
-  obtain ⟨b, d, unique⟩ := Descent.cubic (ta.summit guide) cubic
+  obtain ⟨b, d, unique⟩ := (Match.bundle (ta.summit guide)).cubic (ta.summit guide) cubic
   have iff := guest_system k l cubic ta high
   have mid := ((iff b).mp d).2
   refine ⟨S, b, ta.down d (allComplex (k (Classical.arbitrary _)).le) ?_, mid⟩
   intro p hp v σ
-  have occ := Lyric.conjugate d.occurs σ
+  have occ := Singer.conjugate d.occurs σ
   exact unique _ ((iff _).mpr ⟨occ, fun q hq _ => mid q hq _⟩) p hp v
 
 end OAI.NumberTheory.RankCircuits.LT.Outer

@@ -16,11 +16,9 @@ open North Gal Auto Module Filter
 open scoped Topology
 open Analytic
 
-/-- Kummer capacity and local constraints give a Sea. -/
-theorem rain [Chebot] : Sea := by
+/-- Kummer capacity and local constraints bound the packet. -/
+theorem Bay.buoyant {p : Primes} (b : Bay p) : Buoyant p b.seed.trFr := by
   classical
-  constructor
-  intro p b
   obtain ⟨s, eq⟩ := b.vapor_eq
   apply salt_buoyant s
   let := s.action

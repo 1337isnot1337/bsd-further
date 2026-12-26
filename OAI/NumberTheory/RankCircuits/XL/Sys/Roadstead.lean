@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Sys.Reel
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Radiance
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Words
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Standard
+import OAI.NumberTheory.RankCircuits.XL.Sys.Rain
 
 @[expose] public section
 noncomputable section
@@ -34,7 +35,7 @@ lemma Post.visible (h : b.Post S) (hx : b.Occurs S V) : Visible b.tr S V := by
   have := t _ _ (word_move h.closed f) hf (e.script f)
   rwa [Metric.mem_ball, dist_zero_right] at this
 
-lemma Post.support [Current] (h : b.Post S) (hs : Spills S) {x} (hx : x ∈ S) :
+lemma Post.support (h : b.Post S) (hs : Spills S) {x} (hx : x ∈ S) :
     ∃ s : Finset b.packets, (∀ V ∈ s, b.Occurs S V) ∧ Supported b.tr s x := by
   classical
   revert x
@@ -75,8 +76,6 @@ lemma res_smul {x : b.H} (h : p.val • x = 0) (g : GQ) :
   rw [residue_eq_iff, pow_one, ← Auto.toZMod_eq_zero]
   simp [resTr, b.bar_trace]
 
-variable [Chebot] [Sea]
-
 lemma res_fixed {x : b.H} (e : Patch.Eigen b.tr (resTr b.anchor) x)
     (f : GQ) (hf : f ∈ b.anchor.bar.rho.ker) :
     f • x = x := by
@@ -98,7 +97,7 @@ lemma base (st : Stock L) :
     have op : IsOpen (b.anchor.bar.rho.ker : Set GQ) :=
       (isOpen_discrete ({1} : Set _)).preimage b.anchor.bar.continuous
     obtain ⟨B,n,d,l,out⟩ := st.gk_bound p
-    obtain ⟨C,hC⟩ := (Sea.buoyant b).bound _ op B n d
+    obtain ⟨C,hC⟩ := b.buoyant.bound _ op B n d
     refine ⟨C,fun m s hs => hC m s (fun x hx => ?_)⟩
     obtain ⟨fx,k,e,f⟩ := hs x hx
     refine ⟨k, ((fixed_plug x.centered).mpr ⟨fx,f⟩).mono (l m), b.res_fixed e, ?_⟩

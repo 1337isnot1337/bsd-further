@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Bell
 public import OAI.NumberTheory.RankCircuits.XL.Auto.SymH
+public import OAI.NumberTheory.RankCircuits.XL.Auto.Localized
+public import OAI.NumberTheory.RankCircuits.XL.Gal.GRep
 
 @[expose] public section
 noncomputable section
@@ -35,6 +36,3 @@ structure Clause (V : GRep p) (x : QL p →ₗ[ℤ_[p]] Symb (Divs p)) (q : Prim
         (∀ b, Wq q 1 • x b = -(s : ℤ) • x b)
           → V.HasInv q ∧ V.trFr q = ((s : ℤ) : ℤ_[p]) * ((q : ℕ) + 1)
   higher (n : ℕ) : 2 ≤ n → (∀ b, New q n (x b)) → ¬ V.HasInv q
-
-class Euler : Prop where
-  clause {p : Primes} {V : GRep p} {x} (h : Plays V x) (q : Primes) (hq : q ≠ p) : Clause V x q

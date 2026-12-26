@@ -90,13 +90,13 @@ end Turn
 open Turn _root_.OAI.NumberTheory.RankCircuits.XL.EC.Star Reef Gal
 
 /-- The exceptional cases of the 3–5 switch. -/
-theorem beacon_of_not_clear [Geometry] [Ledge] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+theorem beacon_of_not_clear {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (h : ¬ Clear p3 E) (k : ¬ Clear p5 E) : Beacon E := by
   intro F _ _ l
   exact luminous h k l
 
 /-- The 3–5 switch itself. -/
-theorem exists_switch [Geometry] [Ledge] {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
+theorem exists_switch {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     {V : GRep p5} (hv : Realizes E V) :
     ∃ D : WeierstrassCurve ℚ,
       D.IsShortNF ∧ D.IsElliptic ∧ Clear p3 D ∧ ∃ W : GRep p5, Realizes D W ∧ W.bar = V.bar := by

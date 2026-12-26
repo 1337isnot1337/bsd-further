@@ -171,36 +171,37 @@ lemma Fleet.inject {ι T} (h : Fleet ι T) (E : WeierstrassCurve Xcyc) [E.IsElli
   have he' : g x = g y := (hp x).symm.trans ((congrArg f e).trans (hp y))
   exact EC.Grid.pair_bijective.1 (Subtype.ext (b.equiv.injective he'))
 
-lemma generic_of_fleet : Generic where
-  curve := by
-    intro dec
-    have e : dec = Classical.typeDecidableEq _ := Subsingleton.elim ..
-    subst dec
-    obtain ⟨ι,T,h⟩ := fleet
-    obtain ⟨u,hu⟩ := h.a
-    obtain ⟨v,hv⟩ := h.b
-    let E : WeierstrassCurve Xcyc := ⟨0,0,0,u,v⟩
-    have b : Berth T (E.map ι) := ⟨map_zero _,map_zero _,map_zero _,hu,hv⟩
-    have hd : (E.map ι).Δ = disc T.pair.g₂ T.pair.g₃ := by
-      simp only [Δ,b₂,b₄,b₆,b₈,b.a₁,b.a₂,b.a₃,b.a₄,b.a₆,EC.Theta.A,EC.Theta.B,disc]
-      ring
-    have : E.IsElliptic := by
-      rw [isElliptic_iff,isUnit_iff_ne_zero,← map_ne_zero ι,← map_Δ,hd]
-      exact disc_ne _
-    refine ⟨E,this,⟨rfl,rfl,rfl⟩,?_,fun n hn => ?_⟩
-    · -- As in OAI.NumberTheory.Transcendence.Modularity.EC.Short short_j.
-      have hc : (E.map ι).c₄ = 12 * T.pair.g₂ := by
-        rw [c₄,b₂,b₄,b.a₁,b.a₂,b.a₃,b.a₄,EC.Theta.A]; ring
-      have he : ι E.j = pairJ T.pair := by
-        rw [← map_j,WeierstrassCurve.j,hc,Units.val_inv_eq_inv_val,pairJ,invariant]
-        change (E.map ι).Δ⁻¹ * _ = _
-        rw [hd]; ring
-      intro ha
-      apply h.transcendental
-      rw [← he]
-      exact IsAlgebraic.algHom ι.toRatAlgHom ha
-    · have : NeZero n := ⟨hn⟩
-      exact h.inject E b n
+theorem generic_curve [dec : DecidableEq Xcyc] :
+    ∃ E : WeierstrassCurve Xcyc, ∃ _ : E.IsElliptic,
+      E.IsShortNF ∧ Transcendental ℚ E.j
+        ∧ ∀ n : ℕ, n ≠ 0 → ∃ P : ZMod n × ZMod n →+ E.toAffine.Point, Function.Injective P := by
+  have e : dec = Classical.typeDecidableEq _ := Subsingleton.elim ..
+  subst dec
+  obtain ⟨ι,T,h⟩ := fleet
+  obtain ⟨u,hu⟩ := h.a
+  obtain ⟨v,hv⟩ := h.b
+  let E : WeierstrassCurve Xcyc := ⟨0,0,0,u,v⟩
+  have b : Berth T (E.map ι) := ⟨map_zero _,map_zero _,map_zero _,hu,hv⟩
+  have hd : (E.map ι).Δ = disc T.pair.g₂ T.pair.g₃ := by
+    simp only [Δ,b₂,b₄,b₆,b₈,b.a₁,b.a₂,b.a₃,b.a₄,b.a₆,EC.Theta.A,EC.Theta.B,disc]
+    ring
+  have : E.IsElliptic := by
+    rw [isElliptic_iff,isUnit_iff_ne_zero,← map_ne_zero ι,← map_Δ,hd]
+    exact disc_ne _
+  refine ⟨E,this,⟨rfl,rfl,rfl⟩,?_,fun n hn => ?_⟩
+  · -- As in OAI.NumberTheory.Transcendence.Modularity.EC.Short short_j.
+    have hc : (E.map ι).c₄ = 12 * T.pair.g₂ := by
+      rw [c₄,b₂,b₄,b.a₁,b.a₂,b.a₃,b.a₄,EC.Theta.A]; ring
+    have he : ι E.j = pairJ T.pair := by
+      rw [← map_j,WeierstrassCurve.j,hc,Units.val_inv_eq_inv_val,pairJ,invariant]
+      change (E.map ι).Δ⁻¹ * _ = _
+      rw [hd]; ring
+    intro ha
+    apply h.transcendental
+    rw [← he]
+    exact IsAlgebraic.algHom ι.toRatAlgHom ha
+  · have : NeZero n := ⟨hn⟩
+    exact h.inject E b n
 
 end FieldChart
 

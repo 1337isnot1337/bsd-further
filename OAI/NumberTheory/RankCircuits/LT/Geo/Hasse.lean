@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Side
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
+public import OAI.NumberTheory.RankCircuits.LT.CFT.Done
 
 @[expose] public section
 noncomputable section
@@ -160,9 +160,9 @@ private theorem local_sol (r) {δ} (sol : (Side.up t).SolvesB q r δ)
   rw [Flight.i_NB, B.map_diag, omega_map, ← bfold_comm]
   exact hx
 
-private theorem global_sol [CFT.Global] (loc : ∀ r, ∃ δ, (Side.up t).SolvesB q r δ)
+private theorem global_sol (loc : ∀ r, ∃ δ, (Side.up t).SolvesB q r δ)
     : ∃ δ, (Side.up t).Solves q δ := by
-  obtain ⟨u, hu⟩ := CFT.Global.hasse (trip q) ω fun r => (loc r).elim fun _ => local_sol q r
+  obtain ⟨u, hu⟩ := CFT.hasse (trip q) ω fun r => (loc r).elim fun _ => local_sol q r
   have cert : bfold (trip q).job t.d u = ω := by
     change bfold (trip q).job (trip q).d u = ω
     rw [bfold_comm, ← Flight.i_N, hu, omega_map]
@@ -177,7 +177,7 @@ private theorem global_sol [CFT.Global] (loc : ∀ r, ∃ δ, (Side.up t).Solves
 
 end Aux
 
-theorem hasse [CFT.Global] (loc : ∀ r, ∃ δ, (Side.up t).SolvesB q r δ)
+theorem hasse (loc : ∀ r, ∃ δ, (Side.up t).SolvesB q r δ)
     : ∃ δ, (Side.up t).Solves q δ :=
   Aux.global_sol q loc
 

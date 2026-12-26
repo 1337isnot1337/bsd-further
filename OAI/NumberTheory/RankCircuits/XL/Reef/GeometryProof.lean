@@ -103,7 +103,8 @@ private lemma card_from_patches {X : Type} (n : ℕ) (hn : n ≠ 0)
   obtain ⟨T,f,hT,hf,hs⟩ := h _ (Set.to_countable Set.univ)
   exact (Nat.card_eq_of_bijective f ⟨hf,fun _ => hs trivial⟩).symm.trans hT
 
-private lemma fiber (E : WeierstrassCurve F) [E.IsElliptic] : Fibrous (Pt E) := by
+/-- Characteristic-zero torsion result. -/
+theorem fibrous (E : WeierstrassCurve F) [E.IsElliptic] : Fibrous (Pt E) := by
   intro n hn Q
   apply card_from_patches _ (pow_ne_zero _ hn)
   intro s hs
@@ -135,5 +136,4 @@ private lemma fiber (E : WeierstrassCurve F) [E.IsElliptic] : Fibrous (Pt E) := 
     ⟨⟨_, inc (.inr (.inr ⟨P,hp,rfl⟩))⟩,rfl⟩
   exact ⟨⟨P',ji (by unfold j; rw [map_nsmul, eP, P.prop, eq])⟩,Subtype.ext eP⟩
 
-theorem geometry : Geometry := ⟨fiber⟩
 end OAI.NumberTheory.RankCircuits.XL.Reef

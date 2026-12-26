@@ -3,7 +3,8 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Core
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Halo
 public import OAI.NumberTheory.RankCircuits.LT.Base.Tight
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
+public import OAI.NumberTheory.RankCircuits.LT.Base.Transfer
+import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Box
 
 @[expose] public section
 noncomputable section
@@ -141,7 +142,7 @@ lemma pickup_hit {f : (Ade L)ˣ → ℂ} (c : Continuous f)
   change f (h * (u.val * Ade.diagU b)) = _
   rw [← mul_assoc,inv]
 
-lemma continuous_pickup [CFT.Global] {X : Type} [TopologicalSpace X]
+lemma continuous_pickup {X : Type} [TopologicalSpace X]
     {f : X → (Ade L)ˣ → ℂ} {vol : X → (Ade K)ˣ}
     (cf : Continuous (Function.uncurry f))
     (inv : ∀ x h b, f x (h * Ade.diagU b) = f x h)
@@ -153,7 +154,7 @@ lemma continuous_pickup [CFT.Global] {X : Type} [TopologicalSpace X]
       ∀ᶠ y in 𝓝 x, ∃ v ∈ U, vol y = vol x * t.NAU v := by
     have h : Tendsto (fun y => (vol x)⁻¹ * vol y) (𝓝 x) (𝓝 (t.NAU 1)) := by
       simpa using (show Continuous (fun y => (vol x)⁻¹ * vol y) from continuous_const.mul cv).tendsto x
-    filter_upwards [h ((CFT.Global.isOpenMap t.toFlight).image_mem_nhds n)]
+    filter_upwards [h ((CFT.row_sum_open t.toFlight).image_mem_nhds n)]
     rintro y ⟨v,hv,e⟩
     exact ⟨v,hv,by rw [e,mul_inv_cancel_left]⟩
   intro S hS

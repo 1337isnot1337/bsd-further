@@ -44,11 +44,11 @@ lemma matches_here [(gulf W).IsElliptic] (ht : Tight W)
 
 end Buoy
 
-/-- Proof of Tate realization and local matches. -/
-theorem ledge : Ledge := by
-  let := geometry
-  refine ⟨tate, based, ?_⟩
-  intro E hE
+/-- An atlas with the local factors of `E` matches its Galois representations. -/
+theorem exists_matching_atlas (E : WeierstrassCurve ℚ) [E.IsElliptic] :
+    ∃ A,
+      Matches E A
+        ∧ ∀ q : Nat.Primes, (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q := by
   obtain ⟨A, hA, hpoly⟩ := Pier.exists_atlas E
   refine ⟨A, ?_, hpoly⟩
   intro p hp V hv q hq

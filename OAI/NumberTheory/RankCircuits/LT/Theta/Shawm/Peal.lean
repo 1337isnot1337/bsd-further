@@ -60,8 +60,6 @@ private lemma flags (q : ℂ) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
 def peal (g : GL2 v.F) (x : t.J v) :=
   (∑ s ∈ v.reps, t.clang v (g * (upper s * diagA v.pi)) x) + t.clang v (g * diagD v.pi) x
 
-variable [CFT.Post]
-
 lemma law_peal : t.Law v v.pi (t.peal v) := by
   have h := t.law_clang v
   unfold peal

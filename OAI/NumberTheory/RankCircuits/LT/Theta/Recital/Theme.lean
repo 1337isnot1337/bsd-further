@@ -33,8 +33,6 @@ lemma gain_def (h : (Ade L)ˣ) : b.gain h = Real.sqrt (Ade.mass h) * b.χ h := b
 lemma gain_prin (a : Lˣ) : b.gain (Ade.diagU a) = 1 := by
   simp [gain_def,Ade.mass_diag,b.prin]
 
-variable [CFT.Post]
-
 /-- The summand at a single rational point. -/
 @[no_expose]
 def string (g : GL2 (Ade K)) (h : (Ade L)ˣ) (x : L) := b.gain h * b.packet g (h.val * Ade.diag x)
@@ -80,7 +78,7 @@ def theta (g : GL2 (Ade K)) := t.pickup (det g) (b.harp g)
 
 variable {g : GL2 (Ade K)} {h : (Ade L)ˣ}
 
-@[fun_prop] lemma continuous_theta [CFT.Global] : Continuous b.theta :=
+@[fun_prop] lemma continuous_theta : Continuous b.theta :=
   t.continuous_pickup b.cont_harp b.harp_prin (by fun_prop)
 
 lemma hit (m : t.Hit (det g) h) :
