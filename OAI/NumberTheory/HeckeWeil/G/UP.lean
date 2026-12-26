@@ -93,10 +93,11 @@ lemma cases₂ {P : UP U X → UP U Y → Prop} (a : UP U X) (b : UP U Y)
 
 lemma all_surjective [∀ i, Nonempty (X i)] :
     Function.Surjective (all U : _ → UP U X) := by
-  classical
-  intro a; cases a; rename_i p x
-  refine ⟨fun i => if h : p i then x i h else Classical.choice inferInstance, ?_⟩
-  exact mk_eq.mpr (Eventually.of_forall fun _ _ h => dite_eq_left h)
+  intro a
+  cases a
+  rename_i p x
+  refine ⟨fun i => Function.sometimes (x i), ?_⟩
+  exact mk_eq.mpr (Eventually.of_forall fun i _ h => Function.sometimes_eq (x i) h)
 
 lemma mk_surjective [∀ i, Nonempty (X i)] (p : Patch U) :
     Function.Surjective (mk p : _ → UP U X) := by
@@ -134,45 +135,32 @@ def map₂ (f : ∀ i, X i → Y i → Z i) : UP U X → UP U Y → UP U Z :=
   change mk (p ⊓ p) _ = _
   exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => rfl)
 
-/-- Ultraproduct commutes with a fixed finite product. -/
-def project {J : Type*} (a : UP U (fun i => J → X i)) : J → UP U X := fun j =>
-  map (fun _ x => x j) a
-
-lemma project_mk {J : Type*} (p : Patch U) (x : ∀ i, p i → J → X i) :
-    project (mk p x) = fun j => mk p (fun i h => x i h j) := rfl
-
 variable {J : Type*} [Finite J]
 
-lemma project_bijective :
-    Function.Bijective (project : UP U (fun i => J → X i) → _) := by
-  constructor
-  · intro a b
-    cases a; cases b
-    rename_i p x q y
-    simp only [project_mk, funext_iff, mk_eq]
-    intro h
-    filter_upwards [eventually_all.mpr h] with i hi s t
-    exact fun j => hi j s t
-  · intro g
-    have mkable (a : UP U X) : ∃ p x, mk p x = a := by cases a; exact ⟨_, _, rfl⟩
-    choose p x h using fun j => mkable (g j)
-    let q : Patch U := ⟨fun i => ∀ j, p j i, eventually_all.mpr fun j => (p j).often⟩
-    refine ⟨mk q (fun i h j => x j i (h j)), funext fun j => ?_⟩
-    rw [← h j]
-    exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => rfl)
-
-def collect : (J → UP U X) → UP U (fun i => J → X i) :=
-  (Equiv.ofBijective project project_bijective).symm
-
-@[simp] lemma collect_mk (p : Patch U) (x : J → p.Sec X) :
-    collect (fun j => mk p (x j)) = mk p (fun i h j => x j i h) :=
-  (Equiv.symm_apply_eq _).mpr rfl
-
+/-- Restrict representatives of a finite family to the intersection of their patches. -/
 lemma exists_batch (g : J → UP U X) :
     ∃ (p : Patch U) (x : J → p.Sec X), g = fun j => mk p (x j) := by
-  obtain ⟨z, rfl⟩ := project_bijective.2 g
-  cases z
-  rename_i p x
-  exact ⟨p, fun j i h => x i h j, rfl⟩
+  have rep (j : J) : ∃ p x, g j = mk p x := by
+    cases g j
+    exact ⟨_, _, rfl⟩
+  choose p x hx using rep
+  let q : Patch U := ⟨fun i => ∀ j, p j i, eventually_all.mpr fun j => (p j).often⟩
+  refine ⟨q, fun j i h => x j i (h j), funext fun j => ?_⟩
+  rw [hx j]
+  exact mk_eq.mpr (Eventually.of_forall fun _ _ _ => rfl)
+
+/-- Apply a finite-arity operation on a common patch of representatives. -/
+def mapFamily (f : ∀ i, (J → X i) → Y i) (g : J → UP U X) : UP U Y :=
+  let p := (exists_batch g).choose
+  let x := (exists_batch g).choose_spec.choose
+  mk p fun i h => f i (fun j => x j i h)
+
+@[simp] lemma mapFamily_mk (f : ∀ i, (J → X i) → Y i) (p : Patch U) (x : J → p.Sec X) :
+    mapFamily f (fun j => mk p (x j)) = mk p (fun i h => f i (fun j => x j i h)) := by
+  have e := (exists_batch (fun j => mk p (x j))).choose_spec.choose_spec
+  -- The chosen representatives agree with the given ones simultaneously almost everywhere.
+  apply mk_eq.mpr
+  filter_upwards [eventually_all.mpr fun j => mk_eq.mp (congrFun e j)] with i hi s t
+  exact congrArg (f i) (funext fun j => (hi j t s).symm)
 
 end OAI.NumberTheory.HeckeWeil.G.UP

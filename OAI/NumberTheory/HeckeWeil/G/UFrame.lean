@@ -62,18 +62,18 @@ lemma faithful (g k : Gs U A B)
   induction g, k using UP.cases₂
   rename_i p g k
   rw [UP.mk_eq]
-  -- Choose a label detecting any difference, at each index.
-  have h (i : ι) : ∃ (w : (F i).Ω) (x : (F i).L (A i) w),
-      ∀ s : p i, (F i).eval (g i s) w x = (F i).eval (k i s) w x → g i s = k i s := by
-    by_contra! bad
-    have w : (F i).Ω := Classical.choice inferInstance
-    obtain ⟨s, _, ne⟩ := bad w (Classical.choice inferInstance)
-    apply ne
-    exact (F i).faithful fun w a => (bad w a).choose_spec.1
-  choose w x good using h
+  -- Where the gates differ, choose a label that separates them.
+  have detect (i : ι) (s : p i) (hne : g i s ≠ k i s) :
+      ∃ (w : (F i).Ω) (x : (F i).L (A i) w),
+        (F i).eval (g i s) w x ≠ (F i).eval (k i s) w x := by
+    by_contra! h
+    exact hne ((F i).faithful h)
+  choose! w x separates using detect
   specialize eq w (UP.mk p fun i _ => x i)
   rw [eval_mk, eval_mk, UP.mk_eq] at eq
-  exact eq.mono fun i h s t => good i s (h s t)
+  filter_upwards [eq] with i hi s t
+  by_contra hne
+  exact separates i s hne (hi s t)
 
 lemma all_labels (p : Patch U) (P : L U A ω → Prop) :
     (∀ x, P x) ↔ ∀ y, P (UP.mk p y) :=
