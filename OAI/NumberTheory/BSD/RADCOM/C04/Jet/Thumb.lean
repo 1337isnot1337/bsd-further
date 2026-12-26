@@ -97,38 +97,26 @@ private lemma row_sum_rank {n K : Type*} [Field K] [Fintype n]
     (h : ∀ j l, A j * B l = if j = l then A j else 0) :
     Module.finrank K (⨆ j, S j : Submodule K (n → K)) =
       ∑ j, Module.finrank K (S j) := by
-  rw [← Finset.sup_univ_eq_iSup]
-  generalize (Finset.univ : Finset κ) = t
-  induction t using Finset.induction_on with
-  | empty => simp
-  | @insert j t hj ih =>
+  have ind : iSupIndep S := by
+    rw [iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero]
+    intro t v hv hz j hj
+    -- The j-th projection reads off the j-th term of any relation.
     let f := (B j).vecMulLinear
-    have h1 : S j ≤ LinearMap.ker (LinearMap.id - f) := by
+    have act (l : κ) :
+        Set.EqOn f (if l = j then 1 else 0 : Module.End K (n → K)) (S l) := by
       rw [hS]
-      rintro _ hm
-      refine Submodule.span_le.mpr ?_ hm
-      rintro _ ⟨i,rfl⟩
-      change _ ∈ LinearMap.ker _
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
-      change _ = (A j * B j) i
-      rw [h, ite_eq_left rfl]
-      rfl
-    have h2 : t.sup S ≤ f.ker := by
-      refine Finset.sup_le fun l hl => ?_
-      rw [hS]
-      refine Submodule.span_le.mpr ?_
-      rintro _ ⟨i,rfl⟩
-      change (A l * B j) i = 0
-      rw [h, ite_eq_right (ne_of_mem_of_not_mem hl hj)]
-      rfl
-
-    have hd : Disjoint (S j) (t.sup S) := by
-      rw [Submodule.disjoint_def]
-      intro x hx hx'
-      have e := LinearMap.mem_ker.mp (h1 hx)
-      rwa [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.mem_ker.mp (h2 hx'), sub_zero] at e
-    rw [Finset.sup_insert, Finset.sum_insert hj, ← ih,
-      ← Submodule.finrank_sup_add_finrank_inf_eq, hd.eq_bot, finrank_bot, add_zero]
+      apply LinearMap.eqOn_span'
+      rintro _ ⟨i, rfl⟩
+      change (A l * B j) i = _
+      rw [h]
+      split <;> rfl
+    have e := congrArg f hz
+    rw [map_sum, map_zero, Finset.sum_eq_single_of_mem j hj] at e
+    · simpa [e] using (act j (hv j hj)).symm
+    · intro l hl hlj
+      simpa [hlj] using act l (hv l hl)
+  rw [Submodule.iSup_eq_range_dfinsupp_lsum,
+    LinearMap.finrank_range_of_inj ind.dfinsupp_lsum_injective, ← Module.finrank_directSum]
 
 omit [DecidableEq κ] in
 lemma Valid.ratio_fingers (hp : p.Valid) (hd : 0 ≤ d) (hs : ∑ j, d j < p.span i)
