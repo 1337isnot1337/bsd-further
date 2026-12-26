@@ -24,7 +24,7 @@ open OAI.NumberTheory.EllipticRank.Star
 open OAI.NumberTheory.RankCircuits
 open OAI.NumberTheory.Transcendence.Tensor
 
-variable {S K : Type} [Field K] [MetricSpace S] [Zero S] [SMul ℝ S]
+variable {S K : Type} [Field K] [MetricSpace S] [Zero S]
 
 namespace Sand
 
@@ -60,7 +60,7 @@ lemma contact {i j : Ray} (ne : i ≠ j) :
     (le_antisymm (Finset.sum_le_sum le) ?_) ⟨(i,j),ne⟩ (Finset.mem_univ _)
   simpa [Nat.card_eq_fintype_card] using q.tips
 
-variable (h : Charts S)
+variable [SMul ℝ S] (h : Charts S)
 include h
 
 lemma tips_one {i j : Ray} (ne : i ≠ j) (x : S) :
@@ -105,7 +105,7 @@ lemma fiber (x : S) (r s : Tripod) :
   · rename_i e; rw [e,q.vert]
   · rename_i ne; exact q.opposite h ne x r.radius_nonneg s.radius_nonneg
 
-omit h in
+omit h [SMul ℝ S] in
 lemma square_of_eq (x y : S) {r s : Tripod} (e : r.dir = s.dir) :
     q.ice.dist (place x r) (place y s) ^ 2 = dist x y ^ 2 + dist r s ^ 2 := by
   rw [place,place,e,dot,dot,q.flat,Duet.dist_sq,Hub.dist_eq,ite_eq_left e]
@@ -139,7 +139,7 @@ lemma geom (x y : Duet S Tripod) : q.sheet.dist x y = dist x y := by
     sheet, QPrice.pull_dist, Duet.dist_sq]
   exact q.square h ..
 
-omit h in
+omit h [SMul ℝ S] in
 lemma roster : Lists (dist 0) q.sheet := by
   refine Lists.pull q.lists (fun _ => dist_nonneg) placard fun x => le_of_eq ?_
   rw [rad,dist_comm,dist_comm 0,
@@ -149,6 +149,8 @@ lemma roster : Lists (dist 0) q.sheet := by
   simp [Hub.dist_zero]
 
 end Sand
+
+variable [SMul ℝ S]
 
 /-- A price inducing the chart metric and satisfying the list bounds suffices.
 Rescale the temperature and caps with the chart before passing to the homogeneous limit. -/
@@ -162,15 +164,15 @@ public theorem Lists.ready {p : Ice S K} (lists : Lists (dist 0) p)
     (w := fun _ => postage (dist 0) s)
     (fun U _ => (hF L U).sub (hF L T)) (fun _ _ => tendsto_const_nhds) ?_
   filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
-  have hp := lists.pull (r' := fun x : S => r * dist 0 x)
-    (fun _ => dist_nonneg) (r • ·) fun x => by
-      simpa only [h.smul_zero hr.le] using (h.dist hr.le 0 x).le
+  have hp := Lists.pull lists (r' := fun x : S => r * dist 0 x)
+    (fun _ => dist_nonneg) (r • ·) (fun x => by
+      simpa only [h.smul_zero hr.le] using (h.dist hr.le 0 x).le) s hs L hL T ht it
   intro τ hτ σ vs hvs cap offers
   have cost : postage (fun x => r * dist 0 x) s (r * τ) =
       r * postage (dist 0) s τ := by
     rw [postage, postage, ← Finset.mul_sum, mul_add, mul_left_comm r]
   rw [← mul_nonneg_iff_of_pos_left hr, Finset.mul_sum]
-  refine hp s hs L hL T ht it (r * τ) (mul_nonneg hr.le hτ) σ vs hvs
+  refine hp (r * τ) (mul_nonneg hr.le hτ) σ vs hvs
     (fun v => r * cap v) ?_
   intro v hv
   obtain ⟨l, hl⟩ := offers v hv
@@ -182,6 +184,6 @@ public theorem grow (build : AlmanacThm) : Grow := by
   intro K _ _ _ S _ _ _ h ready
   obtain ⟨a⟩ := build K S h ready
   obtain ⟨q⟩ := a.sand
-  exact q.roster.ready (h.prod Charts.tripod) (q.geom h)
+  exact Lists.ready q.roster (h.prod Charts.tripod) (q.geom h)
 
 end OAI.NumberTheory.BSD.RADCOM.TPM
