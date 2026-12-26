@@ -13,8 +13,8 @@ import Mathlib.Data.Fintype.Pi
 # Submodularity bound on a finite grid
 
 A dimension-free estimate: if each coordinate partition has low
-submodularity defect, then every binary partition does. We induct by
-restricting and contracting along one atom of one coordinate partition.
+submodularity defect, then every binary partition does. Induct on the
+free part U of an interval [A, A ∪ U], splitting at one coordinate fiber.
 Then we descend syntactic budgets to costs on the grid.
 -/
 
@@ -32,56 +32,6 @@ public structure Normal {Ω : Type*} (f : Set Ω → ℝ) : Prop where
   empty : f ∅ = 0
   submod (s t) : f (s ∪ t) + f (s ∩ t) ≤ f s + f t
 
-section
-variable {Ω : Type*} {f : Set Ω → ℝ}
-
-def cond (f : Set Ω → ℝ) (b : Set Ω) (s : Set Ω) : ℝ := f (b ∪ s) - f b
-
-theorem Normal.cond_ok (hf : Normal f) (b) : Normal (cond f b) where
-  empty := by simp [cond]
-  submod s t := by
-    have h := hf.submod (b ∪ s) (b ∪ t)
-    rw [show (b ∪ s) ∪ (b ∪ t) = b ∪ (s ∪ t) by tauto_set, ← union_inter_distrib_left] at h
-    unfold cond
-    linear_combination h
-
-def res (f : Set Ω → ℝ) (b : Set Ω) (s : Set Ω) : ℝ := f (b ∩ s)
-
-theorem Normal.res_ok (hf : Normal f) (b) : Normal (res f b) where
-  empty := by simp [res, hf.empty]
-  submod s t := by
-    have h := hf.submod (b ∩ s) (b ∩ t)
-    rw [show (b ∩ s) ∩ (b ∩ t) = b ∩ (s ∩ t) by tauto_set, ← inter_union_distrib_left] at h
-    exact h
-
-def Supp (f : Set Ω → ℝ) (U : Set Ω) : Prop := ∀ s t, U ∩ s = U ∩ t → f s = f t
-
-theorem Supp.res_ok {U} (h : Supp f U) (b) : Supp (res f b) (U ∩ b) := fun _ _ e =>
-  h _ _ (by rw [← inter_assoc, ← inter_assoc]; exact e)
-
-theorem Supp.cond_ok {U} (h : Supp f U) (b) : Supp (cond f b) (U ∩ bᶜ) := by
-  intro s t e
-  unfold cond
-  rw [h (b ∪ s) (b ∪ t) (by tauto_set)]
-
-def err (f : Set Ω → ℝ) (b s : Set Ω) : ℝ := f s - (res f b s + cond f b s)
-
-theorem err_top (b) : err f b univ = 0 := by simp [err, res, cond]
-
-theorem err_nonneg (hf : Normal f) (b s) : 0 ≤ err f b s := by
-  unfold err res cond
-  linear_combination hf.submod b s
-
-theorem err_le (hf : Normal f) (b s) : err f b s ≤ err f b bᶜ := by
-  have h := hf.submod (b ∩ s) (bᶜ ∩ s)
-  have h' := hf.submod (b ∪ s) bᶜ
-  rw [show (b ∩ s) ∪ (bᶜ ∩ s) = s by tauto_set, show (b ∩ s) ∩ (bᶜ ∩ s) = b ∩ bᶜ by tauto_set] at h
-  rw [show (b ∪ s) ∪ bᶜ = b ∪ bᶜ by tauto_set, show (b ∪ s) ∩ bᶜ = bᶜ ∩ s by tauto_set] at h'
-  unfold err res cond
-  linear_combination h + h'
-
-end
-
 variable [Fintype I] [Fintype J]
 
 /-- The grid submodularity estimate. -/
@@ -95,71 +45,87 @@ theorem Good.add (hf : Good f) (hg : Good g) : Good (fun s => f s + g s) := by
   simp_rw [Finset.sum_add_distrib, add_sub_add_comm _ _ (f univ), Finset.sum_add_distrib]
   linear_combination hf s + hg s
 
-theorem err_good (hf : Normal f) (i : I) (j : J) : Good (err f (fiber i j)ᶜ) := by
-  intro s
-  simp only [err_top, zero_add, sub_zero]
-  rw [two_mul]
-  let r := err f (fiber i j)ᶜ
-  have h (x) : r x ≤ ∑ i, ∑ j, r (fiber i j) :=
+/-- On the interval [A, A ∪ U], evaluate an event relative to the cost of A. -/
+private def intervalCost (f : Set (I → J) → ℝ) (A U t : Set (I → J)) :=
+  f (A ∪ (U ∩ t)) - f A
+
+/-- Cut the interval at the complement of a coordinate fiber. Submodularity
+bounds the error on both sides of any binary partition by the error on this
+one fiber, paid for by the sum over coordinates. -/
+private theorem good_split (hf : Normal f) (A U) (i : I) (j : J) :
+    let b := (fiber i j)ᶜ
+    Good (intervalCost f A (U ∩ b)) → Good (intervalCost f (A ∪ (U ∩ b)) (U ∩ bᶜ)) →
+      Good (intervalCost f A U) := by
+  intro b hl hr
+  let g := intervalCost f A U
+  have sub (s t) : g (s ∪ t) + g (s ∩ t) ≤ g s + g t := by
+    have h := hf.submod (A ∪ (U ∩ s)) (A ∪ (U ∩ t))
+    rw [show (A ∪ (U ∩ s)) ∪ (A ∪ (U ∩ t)) = A ∪ (U ∩ (s ∪ t)) by tauto_set,
+      ← union_inter_distrib_left, inter_inter_inter_comm, inter_self] at h
+    unfold g intervalCost
+    linear_combination h
+  let e t := g t + g b - (g (b ∪ t) + g (b ∩ t))
+  have en t : 0 ≤ e t := sub_nonneg.mpr ((sub b t).trans_eq (add_comm ..))
+  have bound t : e t ≤ ∑ i, ∑ j, e (fiber i j) := by
+    have h := sub (b ∩ t) (bᶜ ∩ t)
+    have k := sub (b ∪ t) bᶜ
+    rw [show (b ∩ t) ∪ (bᶜ ∩ t) = t by tauto_set,
+      show (b ∩ t) ∩ (bᶜ ∩ t) = b ∩ bᶜ by tauto_set] at h
+    rw [show (b ∪ t) ∪ bᶜ = b ∪ bᶜ by tauto_set,
+      show (b ∪ t) ∩ bᶜ = bᶜ ∩ t by tauto_set] at k
     calc
-      r x
-        ≤ r (fiber i j) := by simpa using err_le hf (fiber i j)ᶜ x
-      _ ≤ ∑ j, r (fiber i j) :=
-        Finset.single_le_sum
-          (f := fun j => r (fiber i j))
-          (fun _ _ => err_nonneg hf _ _)
-          (Finset.mem_univ j)
-      _ ≤ _ :=
-        Finset.single_le_sum
-          (fun _ _ => Finset.sum_nonneg fun _ _ => err_nonneg hf _ _)
-          (Finset.mem_univ i)
-  exact add_le_add (h _) (h _)
+      e t ≤ e bᶜ := by unfold e; linear_combination h + k
+      _ = e (fiber i j) := by simp [b]
+      _ ≤ ∑ j, e (fiber i j) :=
+        Finset.single_le_sum (fun j _ => en (fiber i j)) (Finset.mem_univ j)
+      _ ≤ _ := Finset.single_le_sum (fun k _ =>
+        Finset.sum_nonneg fun j _ => en (fiber k j)) (Finset.mem_univ i)
+  have he : Good e := by
+    intro s
+    have top : e univ = 0 := by simp [e]
+    simpa only [top, zero_add, sub_zero, two_mul] using add_le_add (bound s) (bound sᶜ)
+  -- The two interval costs and their submodularity error recover the original cost.
+  have recover : (fun t => e t +
+      (intervalCost f A (U ∩ b) t + intervalCost f (A ∪ (U ∩ b)) (U ∩ bᶜ) t)) = g := by
+    funext t
+    unfold e g intervalCost
+    rw [inter_assoc U b t, show A ∪ (U ∩ b) ∪ (U ∩ bᶜ ∩ t) = A ∪ (U ∩ (b ∪ t)) by tauto_set]
+    ring
+  change Good g
+  rw [← recover]
+  exact he.add (hl.add hr)
 
-theorem singleton_good (hf : Normal f) (x : I → J) (hs : Supp f {x}) : Good f := by
+private theorem good_interval (hf : Normal f) (U A) : Good (intervalCost f A U) := by
   classical
-  intro s
-  have yes {s} (hx : x ∈ s) : f s = f univ := hs _ _ (by simp [hx])
-  have no {s} (hx : x ∉ s) : f s = 0 := (hs _ ∅ (by simp [hx])).trans hf.empty
-  have hat (i) : ∑ j, f (fiber i j) = f univ := by
-    rw [Finset.sum_eq_single (x i)]
-    · exact yes rfl
-    · intro j _ hj
-      exact no (Ne.symm hj)
-    · simp
-  simp_rw [hat, sub_self, Finset.sum_const_zero, mul_zero, add_zero]
-  by_cases hx : x ∈ s
-  · rw [yes hx, no (notMem_compl_iff.mpr hx), add_zero]
-  · rw [no hx, yes (mem_compl hx), zero_add]
-
-theorem good_induction (hf : Normal f) (U) (hs : Supp f U) : Good f := by
-  classical
-  have hw : WellFounded ((· < ·) : Set (I → J) → _ → _) := wellFounded_lt
-  induction U using hw.induction generalizing f with
-  | h U ih =>
+  induction U using WellFoundedLT.induction generalizing A with
+  | ind U ih =>
     rcases U.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-    · have hz (s) : f s = 0 := (hs _ ∅ (by simp)).trans hf.empty
-      simp [Good, hz]
-    by_cases h : U ⊆ {x}
-    · rw [h.antisymm (singleton_subset_iff.mpr hx)] at hs
-      exact singleton_good hf x hs
-    obtain ⟨y, hy, hy'⟩ := not_subset.mp h
-    have ne : y ≠ x := hy'
-    obtain ⟨i, hi⟩ : ∃ i, y i ≠ x i := by
-      by_contra! hh
-      exact ne (funext hh)
-    let b := (fiber i (x i))ᶜ
-    have hxb : x ∉ b := notMem_compl_iff.mpr rfl
-    have hyb : y ∈ b := hi
-    have hlt : U ∩ b < U := ⟨inter_subset_left, fun h => hxb (h hx).2⟩
-    have hlt' : U ∩ bᶜ < U := ⟨inter_subset_left, fun h => (h hy).2 hyb⟩
-    have hr := ih _ hlt (hf.res_ok b) (hs.res_ok b)
-    have hc := ih _ hlt' (hf.cond_ok b) (hs.cond_ok b)
-    have he : Good (err f b) := err_good hf i (x i)
-    simpa only [err, sub_add_cancel] using he.add (hr.add hc)
+    · simp [Good, intervalCost]
+    by_cases hs : U ⊆ {x}
+    · rw [hs.antisymm (singleton_subset_iff.mpr hx)]
+      let g := intervalCost f A {x}
+      have at_x t : g t = if x ∈ t then g univ else 0 := by
+        by_cases h : x ∈ t <;> simp [g, intervalCost, h]
+      have rows i : ∑ j, g (fiber i j) = g univ := by
+        rw [Finset.sum_eq_single_of_mem (x i) (Finset.mem_univ _)]
+        · exact (at_x _).trans (ite_eq_left rfl)
+        · intro j _ ne
+          exact (at_x _).trans (ite_eq_right fun h => ne (Eq.symm h))
+      change Good g
+      intro s
+      rw [at_x s, at_x sᶜ]
+      by_cases h : x ∈ s <;> simp [rows, h]
+    obtain ⟨y, hy, ne⟩ := not_subset.mp hs
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp (show y ≠ x from ne)
+    have hx' : x ∉ (fiber i (x i))ᶜ := notMem_compl_iff.mpr rfl
+    have hy' : y ∈ (fiber i (x i))ᶜ := hi
+    exact good_split hf A U i (x i)
+      (ih _ ⟨inter_subset_left, fun h => hx' (h hx).2⟩ _)
+      (ih (U ∩ (fiber i (x i))ᶜᶜ) ⟨inter_subset_left, fun h => (h hy).2 hy'⟩ _)
 
 public theorem grid (hf : Normal f) (s : Set (I → J))
-    : f s + f sᶜ ≤ f univ + 2 * ∑ i, ((∑ j, f (fiber i j)) - f univ) :=
-  good_induction hf univ (by simp [Supp]) s
+    : f s + f sᶜ ≤ f univ + 2 * ∑ i, ((∑ j, f (fiber i j)) - f univ) := by
+  simpa [intervalCost, hf.empty] using good_interval hf univ ∅ s
 
 end Partition
 
