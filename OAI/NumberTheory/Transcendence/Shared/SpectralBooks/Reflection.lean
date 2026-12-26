@@ -89,10 +89,10 @@ theorem reversed {u v : R} (h : u * v = 1) (a b : Pair k) (x y : Pair d) :
 
 /-- Padding on one side. It makes the reciprocal degree independent of the
 labels, without changing evaluation at one or mixing the two sides. -/
-def pad (K : ℕ) (a : Pair k) (x : Pair d) := 2 * (K - (power a + power x))
+def pad (K : ℕ) (a : Pair k) (x : Pair d) := 4 * (K - (power a + power x))
 
 def Q (K : ℕ) (u : R) (a b : Pair k) (x y : Pair d) :=
-  u ^ (pad K a x + pad K b y) * (M u a b x y).det
+  u ^ K * (M u a b x y).det
 
 theorem map_Q {S : Type} [CommRing S] (φ : R →+* S) (K : ℕ) (u : R)
     (a b : Pair k) (x y : Pair d) :
@@ -140,16 +140,17 @@ private theorem split {t w : ℕ} (p q : Polynomial ℤ) (z : ℤ)
 are precisely the first w degrees of the reciprocal polynomial. -/
 theorem split_Q {t w K : ℕ} (htw : t + w = 8 * K) (a b : Pair k) (x y : Pair d)
     (hmax : max (power a) (power b) + max (power x) (power y) ≤ K) :
-    (M (1 : ℤ) a b x y).det = low (t + 1) (Q K Polynomial.X a b x y) +
-      (-1) ^ (power a + power b) * low w (Q K Polynomial.X b a x y) := by
+    (M (1 : ℤ) a b x y).det = low (t + 1) (Q (pad K a x) Polynomial.X a b x y) +
+      (-1) ^ (power a + power b) * low w (Q (pad K b y) Polynomial.X b a x y) := by
   have inv : (T 1 : LaurentPolynomial ℤ) * T (-1) = 1 := by rw [← T_add]; simp
-  have e : (M (1 : ℤ) a b x y).det = eval 1 (Q K Polynomial.X a b x y) := by
+  have e : (M (1 : ℤ) a b x y).det = eval 1 (Q (pad K a x) Polynomial.X a b x y) := by
     change _ = evalRingHom _ _
     rw [map_Q]
     simp [Q]
   rw [e]
   apply split
-  have hflip : invert (Q K (T 1 : LaurentPolynomial ℤ) b a x y) = Q K (invert (T 1)) b a x y :=
+  have hflip : invert (Q (pad K b y) (T 1 : LaurentPolynomial ℤ) b a x y) =
+      Q (pad K b y) (invert (T 1)) b a x y :=
     map_Q (invert (R := ℤ)).toAlgHom.toRingHom _ _ _ _ _ _
   rw [map_Q, map_Q, Polynomial.toLaurent_X, hflip, invert_T, Q, Q, reversed inv]
   simp only [map_pow, map_neg, map_one, T_pow, ← mul_assoc]

@@ -51,33 +51,36 @@ theorem mem_states {S : State} {B : ℤ} : S ∈ states B ↔ (weight S : ℤ) �
 @[simp]
 theorem empty_mem_states_nat (H : ℕ) : ∅ ∈ states (H : ℤ) := by simp [weight]
 
+/-- Fixing cardinality and energy costs only a polynomial factor in dimension. -/
+def shell (s : State) := (s.card, weight s)
 
-/-- Restrict to one cardinality slice to use square determinants. This costs
-only a polynomial factor in dimension. -/
 theorem wide (H : ℕ) :
-    ∃ k, (states H).card ≤ (H + 1) * ((states H).filter (·.card = k)).card := by
-  obtain ⟨k, _, hk⟩ := exists_max_image (range (H + 1))
-    (fun k => ((states H).filter (·.card = k)).card) (by simp)
-  have hc : Set.MapsTo Finset.card (↑(states H) : Set State) (↑(range (H + 1)) : Set ℕ) := by
+    ∃ k, (states H).card ≤ (H + 1) ^ 2 * ((states H).filter (shell · = k)).card := by
+  let R := range (H + 1) ×ˢ range (H + 1)
+  obtain ⟨k, _, hk⟩ := exists_max_image R
+    (fun k => ((states H).filter (shell · = k)).card) (by simp [R])
+  have hc : Set.MapsTo shell (↑(states H) : Set State) (↑R : Set (ℕ × ℕ)) := by
     intro S h
-    exact mem_range.mpr (Nat.lt_succ_iff.mpr ((card_le_weight S).trans
-      (Int.ofNat_le.mp (mem_states.mp h))))
+    have le := Int.ofNat_le.mp (mem_states.mp h)
+    simpa [R, shell] using And.intro ((card_le_weight S).trans le) le
   refine ⟨k, ?_⟩
   rw [card_eq_sum_card_fiberwise hc]
-  simpa using sum_le_sum hk
+  simpa [R, sq] using sum_le_sum hk
 
-noncomputable def arity (H : ℕ) := (wide H).choose
+noncomputable def level (H : ℕ) := (wide H).choose
+noncomputable abbrev arity (H : ℕ) := (level H).1
 
-abbrev Label (H : ℕ) := ↥((states H).filter (·.card = arity H))
+abbrev Label (H : ℕ) := ↥((states H).filter (shell · = level H))
 
-theorem card_label (H : ℕ) : (states H).card ≤ (H + 1) * Fintype.card (Label H) := by
+theorem card_label (H : ℕ) : (states H).card ≤ (H + 1) ^ 2 * Fintype.card (Label H) := by
   rw [Fintype.card_coe]
   exact (wide H).choose_spec
 
-theorem label_arity {H : ℕ} (i : Label H) : i.val.card = arity H := (mem_filter.mp i.property).2
+theorem label_arity {H : ℕ} (i : Label H) : i.val.card = arity H :=
+  congrArg Prod.fst (mem_filter.mp i.property).2
 
-theorem label_weight_le {H : ℕ} (i : Label H) : weight i.val ≤ H :=
-  Int.ofNat_le.mp (mem_states.mp (mem_filter.mp i.property).1)
+theorem label_weight {H : ℕ} (i : Label H) : weight i.val = (level H).2 :=
+  congrArg Prod.snd (mem_filter.mp i.property).2
 
 end Fermion
 
@@ -102,45 +105,6 @@ def Factors.entry
     {I A P M : Type*} [Fintype P] [Fintype M] (F : Factors I A P M) (i j : I) (α β : A)
     : ℤ :=
   (∑ k, F.plusLeft i α k * F.plusRight j β k) + ∑ k, F.minusLeft i β k * F.minusRight j α k
-
-variable {I J A P M : Type*}
-
-/-- Independent integral changes of basis on the two ends of the first wire
-preserve both channel dimensions. -/
-
-
-def Factors.pull (F : Factors I A P M) (s : J → Finset I) (l r : J → I → ℤ) :
-    Factors J A P M where
-  plusLeft i a t := ∑ x ∈ s i, l i x * F.plusLeft x a t
-  plusRight j b t := ∑ y ∈ s j, r j y * F.plusRight y b t
-  minusLeft i b t := ∑ x ∈ s i, l i x * F.minusLeft x b t
-  minusRight j a t := ∑ y ∈ s j, r j y * F.minusRight y a t
-
-theorem Factors.pull_entry [Fintype P] [Fintype M] (F : Factors I A P M)
-    (s : J → Finset I) (l r : J → I → ℤ) (i j : J) (a b : A) :
-    (F.pull s l r).entry i j a b =
-    ∑ x ∈ s i, ∑ y ∈ s j, l i x * r j y * F.entry x y a b := by
-  simp only [pull, entry, sum_mul_sum]
-  simp only [mul_add, mul_sum, sum_add_distrib]
-  congr 1 <;> rw [sum_comm] <;> apply sum_congr rfl <;> intro x _ <;> rw [sum_comm]
-  all_goals exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => mul_mul_mul_comm ..
-
-/--
-The scalar product of two truncated Pascal rows is the symmetric
-binomial coefficient of their indices.
--/
-theorem pascal_gram_entry {N i j : ℕ} (hi : i < N)
-    : (∑ k ∈ range N, (i.choose k : ℤ) * (j.choose k : ℤ)) = ((i + j).choose i : ℤ) := by
-  have hN
-      : (∑ k ∈ range N, i.choose k * j.choose k) = ∑ k ∈ range (i+1), i.choose k * j.choose k := by
-    symm
-    apply sum_subset_zero_on_sdiff (range_mono hi) <;> simp_all [Nat.choose_eq_zero_of_lt]
-  exact_mod_cast hN.trans (by
-    rw [Nat.add_comm i j, Nat.add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    apply sum_congr rfl
-    intro k hk
-    rw [Nat.choose_symm (mem_range_succ_iff.mp hk), mul_comm])
-
 
 theorem weight_enumeration (S : Finset ℕ) {k : ℕ} (h : S.card = k)
     : weight S = ∑ i : Fin k, (2 * S.orderEmbOfFin h i + 1) := by
