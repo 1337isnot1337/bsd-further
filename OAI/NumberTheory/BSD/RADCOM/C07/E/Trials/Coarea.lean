@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Reach
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Coarea bound for a submodular cost
@@ -181,68 +182,42 @@ lemma indicator (ha : Reach s A) (hk : 0 ≤ K) (hb : c A ≤ .ofReal K) (hr : 0
     rw [show lev X t = univ from eq_univ_of_forall (fun a => hn.trans_le (pos a)), inter_univ]
     exact hb
 
-omit h in
-private lemma grid {x : ℝ} (hx : x ∈ Icc 0 1) (hr : 0 ≤ r) (n : ℕ) (hn : 0 < n) :
-    ∑ i ∈ Finset.range n, (if (i : ℝ) / n < x then r / n else 0) ∈ Icc (r*x) (r*x + r/n) := by
-  have p : (0 : ℝ) < n := by positivity
-  have hc : ⌈x * n⌉₊ ≤ n := Nat.ceil_le.mpr (mul_le_of_le_one_left p.le hx.2)
-  simp_rw [div_lt_iff₀ p, ← Nat.lt_ceil]
-  have e : {i ∈ Finset.range n | i < ⌈x * n⌉₊} = Finset.range ⌈x * n⌉₊ := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_range]
-    omega
-  rw [← Finset.sum_filter, e, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  constructor
-  · rw [← mul_div_assoc, le_div_iff₀ p, mul_assoc, mul_comm _ r]
-    gcongr
-    exact Nat.le_ceil _
-  · have := mul_le_mul_of_nonneg_right
-      (Nat.ceil_lt_add_one (mul_nonneg hx.1 p.le)).le hr
-    field_simp
-    linarith only [this]
-
-lemma scaled (hx : Seen s X) (hx' : ∀ a, X a ∈ Icc 0 1) (hk : 0 ≤ K)
-    (hb : ∀ t, 0 ≤ t → c (lev X t) ≤ .ofReal K) (hr : 0 ≤ r) :
-    Affordable s c (fun a => r * X a) (r * K) := by
-  let F (n : ℕ) (a : α) := ∑ i ∈ Finset.range (n+1),
-    (lev X (i / ((n+1 : ℕ) : ℝ))).indicator (fun _ => r / ((n+1 : ℕ) : ℝ)) a
-  refine h.limit (F := F) (fun n => ?_) (measurable_const.mul hx.meas)
-    (fun a => mul_nonneg hr (hx' a).1) (.of_forall fun a => ?_)
-  · have : r * K = (Finset.range (n+1)).card * (r / ((n+1 : ℕ) : ℝ) * K) := by
-      rw [Finset.card_range]
-      field_simp
-    rw [this]
-    exact h.sum _ fun i => h.indicator (hx _) hk (hb _ (by positivity)) (by positivity)
-  · have g n : F n a ∈ Icc (r*X a) (r*X a + r / ((n+1 : ℕ) : ℝ)) := by
-      classical
-      simpa [F, lev, Set.indicator] using grid (hx' a) hr (n+1) (by positivity)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
-      (fun n => (g n).1) (fun n => (g n).2)
-    simpa only [add_zero, Function.comp_def] using
-      (tendsto_const_nhds (x := r) |>.div_atTop
-        (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))).const_add (r*X a)
-
 lemma weighted (hx : Seen s X) (hx' : ∀ a, X a ∈ Icc 0 1)
     (hk : 0 ≤ K) (hb : ∀ t, c (lev X t) ≤ .ofReal K)
     (ha : Reach s A) (hl : 0 ≤ L) (hb' : c A ≤ .ofReal L) (hr : 0 ≤ r) :
     Affordable s c (fun a => r * (X a * A.indicator (fun _ => 1) a)) (r * (K + L)) := by
-  let Y (a : α) := X a * A.indicator (fun _ => 1) a
-  have y a : Y a ∈ Icc 0 1 := by
-    by_cases ha : a ∈ A <;> simp [Y,ha,(hx' a).1,(hx' a).2]
-  have e t (ht : 0 ≤ t) : lev Y t = lev X t ∩ A := by
-    ext a
-    by_cases h : a ∈ A <;> simp [lev, Y, h, ht]
-  refine h.scaled ?_ y (add_nonneg hk hl) ?_ hr
-  · intro t
-    change Reach s (lev Y t)
-    rcases lt_or_ge t 0 with ht | ht
-    · rw [show lev Y t = univ from eq_univ_of_forall fun a => ht.trans_le (y a).1]
-      exact h.all
-    rw [e t ht]
-    exact h.inter (hx t) ha
-  · intro t ht
-    rw [e t ht, ENNReal.ofReal_add hk hl]
-    exact (h.inter_le (hx t) ha).trans (add_le_add (hb t) hb')
+  classical
+  let F (n : ℕ) (a : α) := ∑ i ∈ Finset.range (n+1),
+    (lev X (i / ((n+1 : ℕ) : ℝ)) ∩ A).indicator (fun _ => r / ((n+1 : ℕ) : ℝ)) a
+  refine h.limit (F := F) (fun n => ?_)
+    (measurable_const.mul (hx.meas.mul (measurable_const.indicator ha.meas)))
+    (fun a => mul_nonneg hr (mul_nonneg (hx' a).1 (indicator_nonneg (fun _ _ => zero_le_one) a)))
+    (.of_forall fun a => ?_)
+  · have budget : r * (K + L) = (Finset.range (n+1)).card * (r / ((n+1 : ℕ) : ℝ) * (K + L)) := by
+      rw [Finset.card_range]
+      field_simp
+    rw [budget]
+    refine h.sum _ fun i => h.indicator (h.inter (hx _) ha) (add_nonneg hk hl) ?_ (by positivity)
+    rw [ENNReal.ofReal_add hk hl]
+    exact (h.inter_le (hx _) ha).trans (add_le_add (hb _) hb')
+  · by_cases ha' : a ∈ A
+    · rw [indicator_of_mem ha', mul_one]
+      refine (((tendsto_nat_ceil_mul_div_atTop (hx' a).1).comp
+        (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))).const_mul r).congr fun n => ?_
+      -- Exactly the first ⌈X a * (n+1)⌉ thresholds contribute.
+      have p : (0 : ℝ) < ((n+1 : ℕ) : ℝ) := by positivity
+      have hc : ⌈X a * (n+1 : ℕ)⌉₊ ≤ n+1 :=
+        Nat.ceil_le.mpr (mul_le_of_le_one_left p.le (hx' a).2)
+      have e : {i ∈ Finset.range (n+1) | i < ⌈X a * (n+1 : ℕ)⌉₊} =
+          Finset.range ⌈X a * (n+1 : ℕ)⌉₊ := by
+        ext i
+        simp only [Finset.mem_filter, Finset.mem_range]
+        omega
+      simp only [Function.comp_apply, F, Set.indicator, mem_inter_iff, ha', and_true, lev,
+        mem_ofPred_eq, div_lt_iff₀ p, ← Nat.lt_ceil]
+      rw [← Finset.sum_filter, e, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      ring
+    · simp [F, Set.indicator, ha']
 
 lemma area_le (hx : Affordable s c X K) (T) :
     area c T X ≤ .ofReal K := by
