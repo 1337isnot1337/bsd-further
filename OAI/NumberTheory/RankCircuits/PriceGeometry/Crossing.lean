@@ -11,7 +11,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Geo
 open Filter Topology Real OAI.NumberTheory.Transcendence.Tensor
-open OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
+open OAI.NumberTheory.Transcendence.Shared.SpectralBooks Fermion
 
 variable {S K : Type} [Field K] {v : AbsoluteValue K ℝ}
 
@@ -54,24 +54,35 @@ public theorem crossing
     : t * p.dist x y + u * p.dist z w
       ≤ max (charge p.dist x y z w a b t u √(t ^ 2 + u ^ 2 + δ))
         (charge p.dist x y w z c d t u √(t ^ 2 + u ^ 2 - δ)) := by
-  obtain ⟨H, E, s, hx, hy, hp, hm⟩ := exists_scaled_dimensions t u δ ht hu hl hr
-  have hN := tendsto_natCast_atTop_atTop (R := ℝ)
-  rw [mul_comm t, mul_comm u, ← add_zero (max _ _)]
+  let R := √(t ^ 2 + u ^ 2 + δ)
+  let S := √(t ^ 2 + u ^ 2 - δ)
+  have rp : 0 < R := sqrt_pos.mpr (by linarith)
+  have sp : 0 < S := sqrt_pos.mpr (by linarith)
+  have ee : R ^ 2 + S ^ 2 = 2 * (t ^ 2 + u ^ 2) := by
+    unfold R S
+    rw [sq_sqrt (by linarith), sq_sqrt (by linarith)]
+    ring
+  have lim (x : ℝ) : Tendsto (fun ε : ℝ => x + ε) (𝓝[>] 0) (𝓝 x) := by
+    simpa using
+      (show Tendsto id (𝓝[>] (0 : ℝ)) (𝓝 0)
+        from tendsto_id.mono_left nhdsWithin_le_nhds).const_add x
   unfold charge
-  apply le_of_tendsto_of_tendsto ((hx.const_mul _).add (hy.const_mul _))
+  apply ge_of_tendsto (((lim R).mul_const (p.dist a b)).const_add _ |>.max
+    (((lim S).mul_const (p.dist c d)).const_add _))
+  filter_upwards [self_mem_nhdsWithin] with ε (he : 0 < ε)
+  have hR : 0 < R + ε := by positivity
+  have hS : 0 < S + ε := by positivity
+  obtain ⟨H, E, T, W, htw, hx, hy, hp, hm⟩ := scaled ht hu hR hS (by nlinarith)
+  rw [mul_comm t, mul_comm u, ← add_zero (max _ _)]
+  apply le_of_tendsto_of_tendsto_of_frequently ((hx.const_mul _).add (hy.const_mul _))
     (((((hx.mul_const _).add (hy.mul_const _)).add (hp.mul_const _)).max
         (((hx.mul_const _).add (hy.mul_const _)).add (hm.mul_const _))).add
-      (tendsto_const_nhds.div_atTop (a := p.width {x,y,z,w} * log 2) hN))
-  filter_upwards [hx.eventually_const_lt ht, hy.eventually_const_lt hu,
-    hp.eventually_const_lt (sqrt_pos.mpr (by linarith only [hl])),
-    hm.eventually_const_lt (sqrt_pos.mpr (by linarith only [hr])),
-    hN.eventually (eventually_gt_atTop 0)] with n hx hy hp hm hn
-  obtain ⟨B, hB⟩ := pairing_left_inverse (H n)
-  have h := coefficientIdentity
-  obtain ⟨F, hF⟩ :=
-    exists_integral_factors h
-      (fun i j hij => by simp [pairing, stateMinor, Ne.symm hij])
-      (H n) (E n) (s n) B hB
+      (tendsto_const_nhds.div_atTop (a := p.width {x, y, z, w} * log 2) tendsto_id))
+  refine htw.and_eventually (((hx.eventually_const_lt ht).and
+    (hy.eventually_const_lt hu)).and (((hp.eventually_const_lt hR).and
+      (hm.eventually_const_lt hS)).and (eventually_gt_atTop 0))) |>.mono ?_
+  rintro n ⟨heq, ⟨hx, hy⟩, ⟨hp, hm⟩, hn⟩
+  obtain ⟨F, hF⟩ := Compound.crossing_factors (H n) (E n) (T n) (W n) heq
   refine finite_cross p _ _ _ _
     ⟨
       fun i a k => F.plusLeft i a k,
@@ -90,9 +101,6 @@ public theorem crossing
     by_cases he : r = s <;> by_cases he' : i = j
       <;> simpa [wire, Cut.eval, flipY, Factors.entry, he, he'] using
         congrArg (Int.cast : ℤ → K) (hF i j r s)
-  all_goals rw [vol, Nat.card_eq_fintype_card]
-  · rw [Fintype.card_coe]
-  · rw [card_channel, Fintype.card_coe]
-  · rw [card_channel, Fintype.card_coe]
+  all_goals rw [vol, Nat.card_eq_fintype_card, id_eq]
 
 end OAI.NumberTheory.RankCircuits.Geo
