@@ -141,34 +141,45 @@ private lemma compactness [Geometry K] {H : Price K E} (h : Base H)
   rw [eq] at low
   linarith only [low]
 
-lemma Base.certified [Geometry K] {H : Price K E} (h : Base H) [Finite S]
-    (s : S → E) (T : Obj K S) :
-    ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (v : ι → E) (k : S → ι),
-      v ∘ k = s ∧ ∃ L η, 0 < η ∧ η ≤ 1 / 4 ∧ Certified H v (Obj.map k T) L η := by
+/-- Use one finite set of sites for the distance tests and the supports of
+the price tests, target and menu. Reindexing preserves their prices even
+when the placement has infinite range. -/
+lemma Base.certified [Geometry K] {H : Price K E} (h : Base H)
+    (s : S → E) (T : Obj K S) (L : Finset (Obj K S)) :
+    ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (v : ι → E) (k : S → ι)
+      (M : Finset (Obj K ι)),
+      (∀ x ∈ insert T L, Obj.map k x ∈ M ∧ H.pull v (Obj.map k x) = H.pull s x) ∧
+      ∃ η, 0 < η ∧ η ≤ 1 / 4 ∧ Certified H v (Obj.map k T) M η := by
   obtain ⟨A, B, η, hη, le, g⟩ := compactness h (Obj.map s T)
-  let D := insert (0 : E) (range s ∪ A ∪ ⋃ x ∈ B, x.supp)
+  let tests := B ∪ (insert T L).image (Obj.map s)
+  let D := insert (0 : E) ((A : Set E) ∪ ⋃ x ∈ tests, x.supp)
   have hd : D.Finite :=
-    (((finite_range s).union A.finite_toSet).union (B.finite_toSet.biUnion
-      fun x _ => x.finite_supp)).insert _
+    (A.finite_toSet.union (tests.finite_toSet.biUnion fun x _ => x.finite_supp)).insert _
   have : Nonempty D := ⟨⟨0, mem_insert ..⟩⟩
   let v : D → E := Subtype.val
   let f := Function.invFun v
   have e {a} (ha : a ∈ D) : v (f a) = a := Function.invFun_eq ⟨⟨_, ha⟩, rfl⟩
-  have vk : v ∘ (f ∘ s) = s :=
-    funext fun i => e (.inr (.inl (.inl (mem_range_self i))))
-  refine ⟨D, hd.fintype, this, v, f ∘ s, vk, B.image (Obj.map f), η, hη, le, ?_⟩
+  have price (x) (hx : x ∈ tests) : H.pull v (Obj.map f x) = H x := by
+    have eq : EqOn (v ∘ f) id x.supp :=
+      fun _ hi => e (.inr (.inr (mem_iUnion₂_of_mem hx hi)))
+    rw [Price.pull_apply, Obj.map_map, Obj.map_congr eq, Obj.map_id]
+  have keep (x) (hx : x ∈ insert T L) : Obj.map s x ∈ tests :=
+    Finset.mem_union_right _ (Finset.mem_image_of_mem _ hx)
+  refine ⟨D, hd.fintype, this, v, f ∘ s, tests.image (Obj.map f), ?_, η, hη, le, ?_⟩
+  · intro x hx
+    rw [← Obj.map_map]
+    exact ⟨Finset.mem_image_of_mem _ (keep x hx), price _ (keep x hx)⟩
   intro q dq test
-  rw [Price.pull_apply, Obj.map_map, vk, ← Obj.map_map]
+  rw [← Obj.map_map, price _ (keep T (Finset.mem_insert_self ..))]
   refine g (q.pull f) ?_ ?_
   · intro a ha b hb
     specialize dq (f a) (f b)
-    rw [e (.inr (.inl (.inr ha))), e (.inr (.inl (.inr hb)))] at dq
+    rw [e (.inr (.inl ha)), e (.inr (.inl hb))] at dq
     rwa [Price.d_pull]
   · intro x hx
-    specialize test _ (Finset.mem_image_of_mem _ hx)
-    have eq : EqOn (v ∘ f) id x.supp :=
-      fun _ hi => e (.inr (.inr (mem_iUnion₂_of_mem hx hi)))
-    rw [Price.pull_apply, Obj.map_map, Obj.map_congr eq, Obj.map_id] at test
+    have mem : x ∈ tests := Finset.mem_union_left _ hx
+    specialize test _ (Finset.mem_image_of_mem _ mem)
+    rw [price x mem] at test
     exact test
 
 /-! ### Reduction to certified placement -/
@@ -176,23 +187,23 @@ lemma Base.certified [Geometry K] {H : Price K E} (h : Base H) [Finite S]
 variable {ι B : Type}
 
 lemma Good.reindex {H : Price K E} {w : Outline H}
-    {v : ι → E} {k : S → ι} {T : Obj K S} {L : Finset (Obj K S)}
+    {v : ι → E} {s : S → E} {k : S → ι} {T : Obj K S} {L : Finset (Obj K S)}
     {L' : Finset (Obj K ι)} {d : Device K ι w.B}
     (g : Good w v (Obj.map k T) L' d)
-    (h : ∀ x ∈ L, Obj.map k x ∈ L') :
-    Good w (v ∘ k) T L (d.reindex k) where
+    (h : ∀ x ∈ insert T L, Obj.map k x ∈ L' ∧ H.pull v (Obj.map k x) = H.pull s x) :
+    Good w s T L (d.reindex k) where
   sparse := g.sparse
   lower q hq := by
     have := g.lower q hq
     simp_rw [Device.place_map] at this
-    rw [Price.pull_comp]
+    rw [(h T (Finset.mem_insert_self ..)).2] at this
     exact this
   upper f p hp := by
     obtain ⟨q, eq, bound, e, nn, le, tile⟩ := g.upper f p hp
     refine ⟨q, eq, bound, e, nn, le, fun i x hx => ?_⟩
-    specialize tile i _ (h x hx)
-    rw [Device.place_map] at tile
-    rw [Price.pull_comp]
+    obtain ⟨mem, price⟩ := h x (Finset.mem_insert_of_mem hx)
+    specialize tile i _ mem
+    rw [Device.place_map, price] at tile
     exact tile
   rough f p := by
     obtain ⟨q, eq, bound, tile⟩ := g.rough f p
@@ -220,17 +231,13 @@ def Challenge.Won (c : Challenge (E := E) K ι) : Prop :=
 lemma reduction [Geometry K]
     (win : ∀ {ι : Type} [Fintype ι] [Nonempty ι] (c : Challenge (E := E) K ι), c.Won)
     {H : Price K E} (h : Base H) : Square H := by
-  intro S _ _ s T L
-  obtain ⟨ι, _, _, v, k, rfl, B, η, pos, le, cert⟩ := h.certified s T
-  let M := insert (Obj.map k T) (B ∪ L.image (Obj.map k))
+  intro S s T L
+  obtain ⟨ι, _, _, v, k, M, keep, η, pos, le, cert⟩ := h.certified s T L
   let c : Challenge (E := E) K ι :=
-    ⟨H, h, v, Obj.map k T, M, Finset.mem_insert_self .., η, pos, le,
-      fun q g e => cert q g (fun x hx => e x
-        (Finset.mem_insert_of_mem (Finset.mem_union_left _ hx)))⟩
+    ⟨H, h, v, Obj.map k T, M, (keep T (Finset.mem_insert_self ..)).1, η, pos, le, cert⟩
   obtain ⟨w, p⟩ := win c
   refine ⟨w, fun t => ?_⟩
   obtain ⟨d, large, good⟩ := p t
-  exact ⟨d.reindex k, large, good.reindex fun x hx => Finset.mem_insert_of_mem
-    (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hx))⟩
+  exact ⟨d.reindex k, large, good.reindex keep⟩
 
 end OAI.NumberTheory.Transcendence.Schanuel.Cube.FlatGrid

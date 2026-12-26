@@ -66,11 +66,11 @@ structure Good
 
 /--
 Square-style amplification ability for a price on the flat.
-For any testing placement, object and menu, obtain a boundary
-then arbitrarily fine good devices.
+For any placement, target and finite menu, obtain a boundary
+and arbitrarily fine good devices. The site type can be infinite.
 -/
 def Square (H : Price K E) : Prop :=
-  ∀ {S : Type} [Finite S] [Nonempty S] (s : S → E) (T : Obj K S) (L : Finset (Obj K S)),
+  ∀ {S : Type} (s : S → E) (T : Obj K S) (L : Finset (Obj K S)),
     ∃ w : Outline H, ∀ t : ℕ, ∃ d : Device K S w.B,
       t ≤ d.N ∧ Good w s T L d
 
