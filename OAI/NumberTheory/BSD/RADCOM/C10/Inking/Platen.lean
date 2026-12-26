@@ -19,8 +19,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet Filter
 
-set_option linter.unusedSectionVars false
-
 namespace Portfolio.Record.Presses
 variable
   {s : Kit} {Ω : Samples} {I : Type 1} [Preorder I] [Nonempty I] [IsDirectedOrder I]
@@ -67,7 +65,6 @@ public theorem stageLaw (hp : p.Law) : r.StageLaw S where
   toCoherent := h.toCoherent
   law := h.run_law hp
 
-omit [G.Ranked] in
 public theorem slotsLaw [G.Ab] [G.Biexact] (hp : p.Law)
     : S.Law where
   rk := h.rk

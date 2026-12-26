@@ -504,7 +504,7 @@ theorem host_rank :
   change (((d.prog i).Cf.letter C y.src).rk / (d.prog i).wt C) = _
   rw [Prog.rk_letterCf, mul_div_cancel_left₀ _ ((d.prog i).wt_pos C).ne']
 
-variable [G.ProductLength] [Nonempty R]
+variable [G.Ranked] [G.ProductLength] [Nonempty R]
 
 open Filter
 
