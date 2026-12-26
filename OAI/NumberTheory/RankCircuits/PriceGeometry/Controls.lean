@@ -74,13 +74,13 @@ lemma Controls.split {t s e cost : ℝ} (hc : e + toll p site ≤ cost) {j : J}
         Routes p V (site j) t s e L ∧ Routes p V' (site j) t s e R) :
     Controls p site cap F (B + cost) := by
   intro A _ _ M' hM T r hT
-  obtain ⟨X,I,_,_,_,N,f,hcard,hj,rfl⟩ := M'.exists_split (.inl j)
+  obtain ⟨X, I, _, _, _, N, f, hcard, hj, rfl⟩ := M'.exists_split (.inl j)
   have : Nonempty I := ⟨(f Classical.ofNonempty).2⟩
   let := Fintype.ofFinite X
   let U := T ∘ f.symm
   let W := (Layout.atom (.inl j) X).prod N
   simp_rw [Layout.map_comap, show T = U ∘ f by ext; simp [U], p.val_comap] at hT ⊢
-  obtain ⟨Y,_,_,V,V',he,hv,hv'⟩ := h (X:=X) (by simpa only [vol,hcard] using hM j)
+  obtain ⟨Y, _, _, V, V', he, hv, hv'⟩ := h (X := X) (by simpa only [vol, hcard] using hM j)
 
   -- The new wire changes no moving coordinate, so the original cap still applies.
   let Z := W.prod (Layout.wire (.inr (j, R)) (.inr (j, L)) Y)
@@ -125,11 +125,11 @@ lemma Controls.split {t s e cost : ℝ} (hc : e + toll p site ≤ cost) {j : J}
   have both := max_le (branch hL hv) (branch hR hv')
   have hs : (Z.map (sched site fun _ => M)).supp ⊆ segmentSites site := by
     rw [Layout.supp_map]
-    rintro _ ⟨i|i, _, rfl⟩
-    · exact Finset.mem_image.mpr ⟨(i,M), Finset.mem_univ _, rfl⟩
+    rintro _ ⟨i | i, _, rfl⟩
+    · exact Finset.mem_image.mpr ⟨(i, M), Finset.mem_univ _, rfl⟩
     · exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩
   have hn : (segmentSites site).Nonempty :=
-    ⟨site j M, Finset.mem_image.mpr ⟨(j,M), Finset.mem_univ _, rfl⟩⟩
+    ⟨site j M, Finset.mem_image.mpr ⟨(j, M), Finset.mem_univ _, rfl⟩⟩
   have u := le_trans (p.val_add_le hn hs _ _) (add_le_add both le_rfl)
   rw [join_add U he, child, p.val_tmul, p.val_wire, ← WithBot.coe_add] at u
   refine WithBot.le_of_add_le_add_right
