@@ -118,7 +118,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.HatBase
 open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 variable [EvalTheory] [ST.UpgradeService]
-  [KernelTheory] [PrSlotTheory] [InputThm]
+  [PrSlotTheory] [InputThm]
   [C08.PhasePriceTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}

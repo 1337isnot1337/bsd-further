@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Input
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Hermite
@@ -14,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.ST.Germ
 import OAI.NumberTheory.BSD.RADCOM.ST.Vague
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 noncomputable section
 
@@ -189,7 +189,7 @@ lemma tendsto_shift_dist (g : R.Germ) (Q : Profile G) :
   rw [e, ← Profile.rt_rt, ← Profile.rt_rt, Profile.dist_rt]
   rfl
 
-variable [KernelTheory] (h : F.Prefull R)
+variable (h : F.Prefull R)
 include h
 
 lemma fusion_of_nonpos (g : R.Germ) (w : ℝ) (hw : w ≤ 0)
@@ -270,7 +270,7 @@ lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
 
 end Prefull
 
-public theorem inputThm [KernelTheory] [ST.UpgradeService]
+public theorem inputThm [ST.UpgradeService]
     : InputThm where
   input h := h.supply
 

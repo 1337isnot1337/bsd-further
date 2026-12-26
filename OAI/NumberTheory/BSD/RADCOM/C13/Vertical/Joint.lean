@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Input
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -52,7 +53,7 @@ lemma grid_hull : hull (I.y ∪ {I.x}) I.grid = mixedDom I.y {I.x} 0 := by
   rw [← hull_boxDom_hull_left (dp_grid I.y).toWidths, hull_dpDom]
   exact mixedDom.product_pd_all I.disj
 
-variable [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory]
+variable [PhaseRF.PrSlotTheory]
 
 lemma XY (B w) :
     Pen.Match I.y {I.x} I.left I.right (I.X B w) (I.Y B w) := by

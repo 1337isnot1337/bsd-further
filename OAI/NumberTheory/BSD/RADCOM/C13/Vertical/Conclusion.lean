@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.C13.Vertical.Joint
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
@@ -111,7 +111,7 @@ lemma old_isRF (ha : A ∈ I.left) : (I.phase A).fam.IsRF P := by
   exact h
 
 variable [T.Laws] [Pen.Laws]
-variable [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory]
+variable [PhaseRF.PrSlotTheory]
 
 lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
     (hu : u ∈ I.right) (hu' : u' ∈ I.right)
@@ -137,7 +137,7 @@ lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
 
 /- Extend a transformation given on the split grid; conclude the
 prescription on pure marker widths (shift zero). -/
-omit [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] in
+omit [PhaseRF.PrSlotTheory] in
 lemma extend {C : Sheet} {F H : Pen T C}
     (a : HMat ℕ → HMat ℕ → ℝ → C.Arr)
     (hf : F.Lex) (hh : H.Lex)
@@ -217,7 +217,7 @@ lemma result :
 end Input
 
 public theorem serviceProof
-    [Pen.Laws] [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] :
+    [Pen.Laws] [PhaseRF.PrSlotTheory] :
     Service where
   exists_vertical := by
     intro T _ W D _ _ _ _ _ _ P _ _ i _ G old new v o y x hx ha hm hv hr h

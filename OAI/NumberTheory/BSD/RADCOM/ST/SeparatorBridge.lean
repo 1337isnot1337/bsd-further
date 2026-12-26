@@ -1,18 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open OAI.NumberTheory.BSD.RADCOM.ST Profile Sheet Filter
 
 variable
-  [EvalTheory] [KernelTheory] [PrSlotTheory]
+  [EvalTheory] [PrSlotTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
-omit [KernelTheory] [EvalTheory] in
+omit [EvalTheory] in
 public theorem Valid.charge_shift (h : F.Valid) {B : Box} {P} (hP : P ≤ B.profile) (w : ℝ)
     : F.charge B w P = F.charge B 0 P + ↑(w * F.intensity.M P : ℝ) := by
   simpa only [zero_add, inf_eq_left.mpr hP] using h.ps.charge_add B P 0 w

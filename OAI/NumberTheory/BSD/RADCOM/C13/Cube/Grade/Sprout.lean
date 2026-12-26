@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Family.Proof
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Shoot
@@ -82,7 +81,7 @@ private theorem bound
 
 end Scene
 
-public theorem Scene.partition [PhaseRF.KernelTheory] [VMark.JointTheory] [PhaseV.ProfileTheory]
+public theorem Scene.partition [VMark.JointTheory] [PhaseV.ProfileTheory]
     (s : Scene) {ε} (u : Tiling s ε) :
     ∃ p p', (∀ k, s.fromP (p k) (s.profilePrefix (u.f k))) ∧
       Good s.m s.A s.H s.F s.ta s.tw s.B.nuLo ε ⟨u.n, p, p', u.q⟩ := by

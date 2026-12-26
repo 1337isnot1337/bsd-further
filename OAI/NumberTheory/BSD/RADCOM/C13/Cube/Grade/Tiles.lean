@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Price
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Uniform profile chains for grading, using the common price
@@ -39,7 +39,7 @@ private lemma center {G : QGroup} (B : Box) {z : Z G} (hz : z ∈ B.profile.supp
   exact ⟨q, (dist_comm _ _).trans_le (Metric.mem_ball.mp hq.1).le, le_of_lt hq.2⟩
 
 public theorem tilingTheory
-    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.KernelTheory] [PhaseRF.PushThm]
+    [EvalTheory] [C08.PhasePriceTheory] [PhaseRF.PushThm]
     : TilingTheory where
   tiles s {ε} hε := by
     have := Rotation.rotor_law s.axis.haar

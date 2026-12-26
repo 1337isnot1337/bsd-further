@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.KD
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
@@ -15,6 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.SpecIntertwine
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Sheet
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cross
 import OAI.NumberTheory.BSD.RADCOM.Cat.ArrSub
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Degree rigidity via trivial phase
@@ -132,7 +132,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF.Valid
 open Set
 
 variable {W : Coh} [W.Here] {S : GoodSet} {G : QGroup} {F : PhaseRF W S G}
-  [KernelTheory]
 
 lemma box_bound (h : F.Valid) : ∃ C : ℝ, 0 < C ∧ ∀ B : Box,
     F.charge B 0 B.profile ≤ ↑(C * B.nuLo * B.h^2 : ℝ) := by
@@ -189,7 +188,7 @@ private lemma small (h : F.WeakRF P) (hz : F.ρ = 0) (B : Box) (w : ℝ) :
   rw [t, Ob.full_zero] at le
   rw [le_bot_iff.mp le, (h.bundle_T w).deg_bot]
 
-variable [EvalTheory] [PhaseRF.KernelTheory] [ST.UpgradeService] [C08.PhasePriceTheory]
+variable [EvalTheory] [ST.UpgradeService] [C08.PhasePriceTheory]
 
 private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
     (R : Rotation (W.evalBase P) ⊥) (B : Box) (w : ℝ) :
@@ -210,7 +209,7 @@ private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
 end
 
 public theorem kdTheory
-    [EvalTheory] [PhaseRF.KernelTheory] [ST.UpgradeService] [C08.PhasePriceTheory] : KDTheory where
+    [EvalTheory] [ST.UpgradeService] [C08.PhasePriceTheory] : KDTheory where
   kd W _ _ _ P := by
     let R : Rotation (W.evalBase P) ⊥ := ⟨fun _ _ => 1, fun _ => measurable_const⟩
     constructor

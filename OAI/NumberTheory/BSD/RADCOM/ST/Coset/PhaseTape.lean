@@ -1,8 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Tape
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Bridge to tape laws
@@ -13,7 +14,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open Sheet
 
-lemma Valid.tapeLaws [KernelTheory] {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
+lemma Valid.tapeLaws {W : Coh} [W.Here] {P : GoodSet} {G : QGroup}
     {F : PhaseRF W P G} (h : F.Valid) {w} (hw : 0 < w) :
     ST.TapeLaws w F.fam.ρ F.intensity (F.ker w) where
   width_pos := hw

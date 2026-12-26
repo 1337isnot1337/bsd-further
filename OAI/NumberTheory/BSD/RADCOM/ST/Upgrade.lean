@@ -1,18 +1,18 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 import OAI.NumberTheory.BSD.RADCOM.ST.SeparatorBridge
 import OAI.NumberTheory.BSD.RADCOM.ST.Low
 import OAI.NumberTheory.BSD.RADCOM.ST.Finish
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ChargeDist
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseRF
 open OAI.NumberTheory.BSD.RADCOM.ST Profile Sheet Filter
 
 variable
-  [EvalTheory] [KernelTheory] [PrSlotTheory]
+  [EvalTheory] [PrSlotTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
@@ -90,7 +90,7 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF
 
-public theorem upgrade [EvalTheory] [KernelTheory] [PrSlotTheory] [CheapService]
+public theorem upgrade [EvalTheory] [PrSlotTheory] [CheapService]
     : UpgradeService where
   prefull := prefull_of_haar
   law := Prefull.approxLaw

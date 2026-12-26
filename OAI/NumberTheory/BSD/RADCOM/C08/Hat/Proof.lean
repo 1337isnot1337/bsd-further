@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.HatTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableTask
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
@@ -17,6 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Generic
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Degree identity on stable cuts. End of hat proof
@@ -65,7 +65,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 set_option linter.unusedSectionVars false
 
 variable [EvalTheory] [ST.UpgradeService]
-  [KernelTheory] [PrSlotTheory] [InputThm]
+  [PrSlotTheory] [InputThm]
   [C08.PhasePriceTheory]
   {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
@@ -289,7 +289,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open PhaseRF Coh
 
 public theorem hatTheory [EvalTheory] [ST.UpgradeService]
-    [KernelTheory] [PrSlotTheory] [InputThm]
+    [PrSlotTheory] [InputThm]
     [C08.PhasePriceTheory] :
     HatTheory where
   law h := by

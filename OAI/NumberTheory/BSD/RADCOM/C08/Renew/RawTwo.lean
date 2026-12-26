@@ -155,7 +155,7 @@ end Sheet.Slice.Over
 
 namespace PhaseRF.Ready
 variable [EvalTheory] [W.Here] [W.Scaled] [W.TorComplete]
-    [InputThm] [KernelTheory] [PrSlotTheory] [HatTheory]
+    [InputThm] [PrSlotTheory] [HatTheory]
     {S : GoodSet} {G : QGroup} {F F' : PhaseRF W S G}
     {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
     (h : F.Ready R) {s : W.C.Slice} (c : Coded R.rotor.action s)

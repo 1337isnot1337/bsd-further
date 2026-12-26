@@ -2,11 +2,12 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Subdivision
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Interval
 import OAI.NumberTheory.BSD.RADCOM.Cat.Diagram.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Flow
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Profile slot law, from kernel theory and flow calculations
@@ -38,7 +39,7 @@ lemma eta_exit_ker (B w) : (W.η.arr (F.prExit B P w)).ker = F.slotKer B w P := 
 
 end Regular
 
-variable [W.Here] [KernelTheory]
+variable [W.Here]
 
 namespace Valid
 variable (h : F.Valid)

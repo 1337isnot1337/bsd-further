@@ -5,9 +5,9 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTask
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Induced slices on slots
@@ -107,7 +107,7 @@ namespace Ready
 variable {F R s} (h : F.Ready R) {B : Box} {P : Profile G}
 include h
 
-theorem mark_box [KernelTheory] (B : Box) : F.Mark B B.profile :=
+theorem mark_box (B : Box) : F.Mark B B.profile :=
   ⟨h.k.test_box B,le_rfl⟩
 
 variable [PrSlotTheory]
@@ -143,8 +143,6 @@ theorem d_hat (hp : F.Mark B P) (w b : ℝ) :
       (W.d s.obj + b * W.r s.obj) * (F.fam.ρ * P.comass) := by
   rw [(h.hats.indu hp _).d c (h.hatted c hp _), h.d_PS hp]
   ring
-
-variable [KernelTheory]
 
 omit c in
 theorem indu_box (B w) :
@@ -252,7 +250,7 @@ end Renew.LineInput
 /-! ### Tape sections: functoriality along tape arrows -/
 namespace PhaseRF.Ready
 variable [EvalTheory] [W.Here] [W.TorComplete] [W.Scaled]
-  [InputThm] [KernelTheory]
+  [InputThm]
   {S : GoodSet} {R : Rotation (W.evalBase S) G} [R.rotor.Law]
   {F F' : PhaseRF W S G} (h : F.Ready R)
   {A : W.C.Ob} {X} (c : R.rotor.action.Code A X)
