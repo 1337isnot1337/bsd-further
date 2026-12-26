@@ -57,26 +57,29 @@ lemma IsCell.closedAt_zero (h : IsCell U) : 0 ∈ closure U → 0 ∈ U := by
   | empty => simp
   | cut _ x b _ hok ih =>
     intro h0
-    have hU := ih (closure_mono inter_subset_left h0)
-    have : ⟪x, (0 : E)⟫ ≤ b :=
-      closure_minimal (fun _ hk => le_of_lt (mem_half.mp hk.2))
-        (isClosed_le (show Continuous (inner ℝ x) from by fun_prop) continuous_const) h0
-    rw [inner_zero_right] at this
-    exact ⟨hU, by simpa using lt_of_le_of_ne this (hok hU).symm⟩
+    obtain ⟨hU, hhalf⟩ := closure_inter_subset h0
+    have hcont : Continuous (inner ℝ x) := by fun_prop
+    have hle : ⟪x, (0 : E)⟫ ≤ b := closure_lt_subset_le hcont continuous_const hhalf
+    have hmem := ih hU
+    exact ⟨hmem, hle.lt_of_ne (by simpa using (hok hmem).symm)⟩
 
 lemma IsCell.convex (h : IsCell U) : Convex ℝ U := by
   induction h with
   | univ => exact convex_univ
   | empty => exact convex_empty
   | cut _ x _ _ _ ih =>
-    exact ih.inter (convex_halfSpace_lt ⟨inner_add_right x, fun _ _ => inner_smul_right ..⟩ _)
+    exact ih.inter (convex_halfSpace_lt (innerₗ E x).isLinear _)
 
 lemma half_smul (x : E) (b : ℝ) {t : ℝ} (ht : 0 < t) :
     t • half x b = half x (t * b) := by
   ext k
-  obtain ⟨k,rfl⟩ := show ∃ y, t • y = k from ⟨t⁻¹ • k, smul_inv_smul₀ ht.ne' _⟩
-  rw [smul_mem_smul_set_iff₀ ht.ne', mem_half, mem_half,
-    inner_smul_right, mul_lt_mul_iff_right₀ ht]
+  rw [mem_smul_set_iff_inv_smul_mem₀ ht.ne', mem_half, mem_half,
+    inner_smul_right, inv_mul_lt_iff₀ ht]
+
+lemma smul_allowed {b t : ℝ} (ht : 0 < t) (hok : 0 ∈ U → b ≠ 0) :
+    0 ∈ t • U → t * b ≠ 0 := by
+  rw [mem_smul_set_iff_inv_smul_mem₀ ht.ne', smul_zero]
+  exact fun h0 => mul_ne_zero ht.ne' (hok h0)
 
 lemma IsCell.smul (h : IsCell U) {t : ℝ} (ht : 0 < t) : IsCell (t • U) := by
   induction h with
@@ -84,7 +87,6 @@ lemma IsCell.smul (h : IsCell U) {t : ℝ} (ht : 0 < t) : IsCell (t • U) := by
   | empty => rw [smul_set_empty]; exact .empty
   | cut _ x b hx hok ih =>
     rw [smul_set_inter₀ ht.ne', half_smul _ _ ht]
-    exact ih.cut _ _ hx fun h0 => mul_ne_zero ht.ne' (hok (by
-      rwa [← smul_mem_smul_set_iff₀ ht.ne', smul_zero]))
+    exact ih.cut _ _ hx (smul_allowed ht hok)
 
 end OAI.NumberTheory.RankCircuits.Spectrum
