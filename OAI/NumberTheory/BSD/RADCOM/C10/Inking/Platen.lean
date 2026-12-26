@@ -68,7 +68,7 @@ public theorem stageLaw (hp : p.Law) : r.StageLaw S where
   law := h.run_law hp
 
 omit [G.Ranked] in
-public theorem slotsLaw [G.Ab] [G.Biexact] [G.Complete] (hp : p.Law)
+public theorem slotsLaw [G.Ab] [G.Biexact] (hp : p.Law)
     : S.Law where
   rk := h.rk
   read a y := (h.run_law hp a y).recovery.toLaw
