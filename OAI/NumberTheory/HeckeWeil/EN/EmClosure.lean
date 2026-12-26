@@ -134,12 +134,18 @@ lemma member_grade1 (hz : Member z) : Member (grade z).1 := by
   apply map_member hz (fun z => (grade z).1) continuous_grade.fst
   intro z hz
   obtain ⟨a, b, l, u⟩ := hz.2
-  exact ⟨grade1 _ (emit_quotient (subset_closure hz)), a, b, lower_grade1 l, upper_grade1 u⟩
+  -- The upper bound of `z` passes to its quotient along `inl` followed by `fst`.
+  have q := emit_quotient (subset_closure hz)
+  exact ⟨grade1 _ q, a, b, lower_grade1 l,
+    (u.emit (Value.inl A B)).comp q (by intros; rfl)⟩
 
 lemma member_grade2 (hz : Member z) : Member (grade z).2 := by
   apply map_member hz (fun z => (grade z).2) continuous_grade.snd
   intro z hz
   obtain ⟨a, b, l, u⟩ := hz.2
-  exact ⟨target2 _ (emit_kernel (subset_closure hz)), a, b, lower_grade2 l, upper_grade2 u⟩
+  -- The lower bound of `z` passes to its kernel along `inr` followed by `snd`.
+  have k := emit_kernel (subset_closure hz)
+  exact ⟨target2 _ k, a, b,
+    k.comp (lower_linear l (Value.snd A B) (by intros; rfl)) (by intros; rfl), upper_grade2 u⟩
 
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof
