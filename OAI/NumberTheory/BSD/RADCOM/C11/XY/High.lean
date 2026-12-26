@@ -93,99 +93,88 @@ lemma scancel {a : k} (ha : a ≠ 0) {x y : R} : a • x = a • y ↔ x = y :=
   ⟨fun h => by rw [← inv_smul_smul₀ ha x, h, inv_smul_smul₀ ha],
     fun h => by rw [h]⟩
 
+/-- If a degree-`n` section vanishes at exactly `n` sites, division by it
+takes codewords vanishing there from degree `d + n` to degree `d`, for `b ≤ d`. -/
+lemma High.divide [Infinite T] (P : High B b U) (hd : b ≤ d)
+    {n : ℕ} {D : Finset T} (hD : D.card = n)
+    {g} (hg : g ∈ B.H n) (z : ∀ t, g t = 0 ↔ t ∈ D)
+    {v} (hv : v ∈ U (d + n)) (van : ∀ t ∈ D, v t = 0) :
+    ∃ w ∈ U d, v = sm g w := by
+  -- Interpolate the quotient away from D. Multiplication restores the data on D too.
+  obtain ⟨E, he, hc⟩ := D.finite_toSet.infinite_compl.exists_subset_card_eq d
+  obtain ⟨w, hw, e⟩ := (P.code hd).onto hc (fun t => (g t)⁻¹ • v t)
+  have disj : Disjoint E D := disjoint_left.mpr fun _ ht => he ht
+  have size : (E ∪ D).card = d + n := by
+    rw [card_union_of_disjoint disj, hc, hD]
+  refine ⟨w, hw, (P.code (hd.trans (Nat.le_add_right d n))).ext hv (P.mult hd hw hg) size ?_⟩
+  intro t ht
+  rw [sm_apply]
+  rcases mem_union.mp ht with h | h
+  · rw [e t h, smul_inv_smul₀ ((z t).not.mpr (he h))]
+  · rw [van t h, (z t).mpr h, zero_smul]
+
 namespace LowAux
 
-/--
-To interpolate in degree d at S from data a:
-boost by g with zero set D, and interpolate at S ∪ D.
--/
-structure PartialTuple
-    (B : Base T k) (b : ℕ) (U : ℕ → Set (T → R)) (d : ℕ) (S : Finset T) (a : T → R) where
-  D : Finset T
-  disj : Disjoint D S
-  high : b ≤ d + D.card
-  g : T → k
-  gmem : g ∈ B.H D.card
-  zeros : ∀ t, g t = 0 ↔ t ∈ D
-  v : T → R
-  mem : v ∈ U (d + D.card)
-  data : ∀ t ∈ S, v t = g t • a t
-  van : ∀ t ∈ D, v t = 0
+variable {S : Finset T}
 
-variable {S : Finset T} {a : T → R}
-
-lemma exists_pt (P : High B b U) (hd : S.card = d) (a : T → R) (F : Finset T) :
-    ∃ p : PartialTuple B b U d S a, Disjoint p.D F := by
-  obtain ⟨D, hD, dd, g, hg, z⟩ := B.boost (b + 2) (by omega) (S ∪ F)
-  obtain ⟨dd, dd'⟩ := disjoint_union_right.mp dd
-  have hz : b ≤ d + D.card := by omega
-  have hs : (S ∪ D).card = d + D.card := by
-    rw [card_union_of_disjoint dd.symm, hd]
-  obtain ⟨v, hv, e⟩ := (P.code hz).onto hs (fun t => g t • a t)
-  refine ⟨⟨D, dd, hz, g, hD.symm ▸ hg, z, v, hv,
-    fun t ht => e t (mem_union_left _ ht), ?_⟩, dd'⟩
-  intro t ht; rw [e t (mem_union_right _ ht), (z t).mpr ht, zero_smul]
-
-lemma cross (P : High B b U) (hd : S.card = d)
-    (p q : PartialTuple B b U d S a) (dd : Disjoint p.D q.D) (t : T) :
-    q.g t • p.v t = p.g t • q.v t := by
-  have hc : (S ∪ p.D ∪ q.D).card = d + p.D.card + q.D.card := by
-    rw [card_union_of_disjoint (disjoint_union_left.mpr ⟨q.disj.symm, dd⟩),
-      card_union_of_disjoint p.disj.symm, hd]
-  have m := P.mult p.high p.mem q.gmem
-  have n := P.mult q.high q.mem p.gmem
-  rw [add_right_comm] at n
-  refine congrFun ((P.code (p.high.trans (Nat.le_add_right ..))).ext m n hc ?_) t
-  intro x hx
-  rw [sm_apply, sm_apply]
-  rw [mem_union, mem_union] at hx
-  rcases hx with (h|h)|h
-  · rw [p.data x h, q.data x h, smul_comm]
-  · rw [p.van x h, (p.zeros x).mpr h, smul_zero, zero_smul]
-  · rw [q.van x h, (q.zeros x).mpr h, smul_zero, zero_smul]
-
-lemma glue (P : High B b U) (hd : S.card = d) (a : T → R) (t : T) :
-    ∃ x : R, (t ∈ S → x = a t) ∧
-      ∀ q : PartialTuple B b U d S a, q.v t = q.g t • x := by
-  obtain ⟨p, dp⟩ := exists_pt P hd a {t}
-  have np : p.g t ≠ 0 := (p.zeros t).not.mpr (disjoint_singleton_right.mp dp)
-  let x := (p.g t)⁻¹ • p.v t
-  have e : p.g t • x = p.v t := smul_inv_smul₀ np _
-  refine ⟨x, fun ht => (scancel np).mp (e.trans (p.data t ht)), ?_⟩
-  intro q
-  obtain ⟨r, dr⟩ := exists_pt P hd a ({t} ∪ p.D ∪ q.D)
-  rw [disjoint_union_right, disjoint_union_right, disjoint_singleton_right] at dr
-  have er : r.v t = r.g t • x := by
-    rw [← scancel np, cross P hd r p dr.1.2, smul_comm _ _ x, e]
-  rw [← scancel ((r.zeros t).not.mpr dr.1.1), cross P hd q r dr.2.symm, er,
-    smul_comm]
+/-- If every sufficiently high multiple of `a` agrees with a codeword off a
+fixed finite set `D`, we can fill in the values on `D` simultaneously. -/
+private lemma extend [Infinite T] (P : High B b U) (D : Finset T) (a : T → R)
+    (lift : ∀ n, b ≤ d + n → ∀ h ∈ B.H n, ∃ w ∈ U (d + n), ∀ t ∉ D, w t = h t • a t) :
+    ∃ f ∈ low B b U d, ∀ t ∉ D, f t = a t := by
+  -- One section k nonzero throughout D determines all the missing values.
+  obtain ⟨_, _, disj, k, hk, zeros⟩ := B.boost (b + 2) (by omega) D
+  have hl : b ≤ d + (b + 2) := by omega
+  obtain ⟨u, hu, eu⟩ := lift _ hl k hk
+  let f (t : T) := if t ∈ D then (k t)⁻¹ • u t else a t
+  refine ⟨f, ?_, fun t ht => ite_eq_right ht⟩
+  intro n hn h hh
+  obtain ⟨w, hw, ew⟩ := lift n hn h hh
+  -- The products agree off D, hence everywhere by uniqueness in the higher code.
+  have cross : sm k w = sm h u := by
+    have mem := P.mult hl hu hh
+    rw [add_right_comm] at mem
+    obtain ⟨E, he, hc⟩ := D.finite_toSet.infinite_compl.exists_subset_card_eq (d + n + (b + 2))
+    refine (P.code (hn.trans (Nat.le_add_right _ _))).ext (P.mult hn hw hk) mem hc ?_
+    intro r hr
+    rw [sm_apply, sm_apply, ew r (he hr), eu r (he hr), smul_comm]
+  suffices w = sm h f from this ▸ hw
+  funext t
+  rw [sm_apply]
+  by_cases ht : t ∈ D
+  · have ne := (zeros t).not.mpr (disjoint_right.mp disj ht)
+    apply (scancel ne).mp
+    rw [show f t = (k t)⁻¹ • u t from ite_eq_left ht, smul_comm (k t) (h t), smul_inv_smul₀ ne]
+    exact congrFun cross t
+  · rw [show f t = a t from ite_eq_right ht, ew t ht]
 
 lemma onto [Infinite T] (P : High B b U) (hd : S.card = d) (a : T → R) :
     ∃ f ∈ low B b U d, ∀ t ∈ S, f t = a t := by
-  choose f e g using glue P hd a
-  refine ⟨f, ?_, e⟩
-  intro n hn h hh
-  obtain ⟨D, hc⟩ := exists_card_eq (α := T) (d + n)
-  obtain ⟨v, hv, ev⟩ := (P.code hn).onto hc (sm h f)
-  suffices v = sm h f from this ▸ hv
-  funext t
-  obtain ⟨p, dp⟩ := exists_pt P hd a ({t} ∪ D)
-  rw [disjoint_union_right, disjoint_singleton_right] at dp
-  have hd' : (D ∪ p.D).card = d + n + p.D.card := by
-    rw [card_union_of_disjoint dp.2.symm, hc]
-  have eqn : sm p.g v = sm h p.v := by
-    have m := P.mult hn hv p.gmem
-    have m' := P.mult p.high p.mem hh
-    rw [add_right_comm] at m'
-    refine (P.code (hn.trans (Nat.le_add_right ..))).ext m m' hd' ?_
-    intro r hr
-    rw [sm_apply, sm_apply]
-    rcases mem_union.mp hr with hr|hr
-    · rw [ev r hr, sm_apply, g r p, smul_comm]
-    · rw [p.van r hr, (p.zeros r).mpr hr, zero_smul, smul_zero]
-  have ht := congrFun eqn t
-  rw [sm_apply, sm_apply, g t p, smul_comm] at ht
-  exact (scancel ((p.zeros t).not.mpr dp.1)).mp ht
+  -- Boost by g with zero set D and interpolate once at S ∪ D.
+  obtain ⟨D, hD, disj, g, hg, z⟩ := B.boost (b + 2) (by omega) S
+  have hm : b ≤ d + (b + 2) := by omega
+  have size : (S ∪ D).card = d + (b + 2) := by
+    rw [card_union_of_disjoint disj.symm, hd, hD]
+  obtain ⟨v, hv, e⟩ := (P.code hm).onto size (sm g a)
+  -- Off D the desired tuple is v / g. Each high multiple extends by division.
+  let q (t : T) := (g t)⁻¹ • v t
+  have lift (n) (hn : b ≤ d + n) (h) (hh : h ∈ B.H n) :
+      ∃ w ∈ U (d + n), ∀ t ∉ D, w t = h t • q t := by
+    have mem := P.mult hm hv hh
+    rw [add_right_comm] at mem
+    have zero (t) (ht : t ∈ D) : sm h v t = 0 := by
+      rw [sm_apply, e t (mem_union_right _ ht), sm_apply, (z t).mpr ht, zero_smul, smul_zero]
+    obtain ⟨w, hw, eq⟩ := P.divide hn hD hg z mem zero
+    refine ⟨w, hw, fun t ht => ?_⟩
+    have at_t : h t • v t = g t • w t := congrFun eq t
+    unfold q
+    rw [smul_comm (h t), at_t, inv_smul_smul₀ ((z t).not.mpr ht)]
+  obtain ⟨f, hf, ef⟩ := extend P D q lift
+  refine ⟨f, hf, fun t ht => ?_⟩
+  have out := disjoint_right.mp disj ht
+  rw [ef t out]
+  unfold q
+  rw [e t (mem_union_left _ ht), sm_apply, inv_smul_smul₀ ((z t).not.mpr out)]
 
 lemma ext (P : High B b U) (hd : S.card = d)
     {f f'} (hf : f ∈ low B b U d) (hf' : f' ∈ low B b U d)
