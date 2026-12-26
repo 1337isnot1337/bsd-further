@@ -82,17 +82,12 @@ lemma paired_on (l m : Piece p G) {H} (hp : 0 ≤ H) {q} (hq : q ∈ cone p 1 ι
       posPart_eq_zero.mpr (neg_nonpos.mpr t), mul_zero, add_zero]
     exact joint_neg _ _ hG t
 
-lemma paired_off (k : Good C l) (k' : Good C' m) {H} (hp : 0 ≤ H)
+omit [Finite G] hG in
+lemma paired_off (k : Good C l) (k' : Good C' m) (H : ℝ)
     {q} (hr : radius ι q ∉ dial p) : l.paired m ι H q = 0 := by
   change (ang ι q).1 ∉ dial p at hr
-  unfold paired Side.pair
-  split
-  next hy =>
-    rw [k.g_zero hG (mul_nonneg hp hy) hr, add_zero]
-    exact k'.ht_zero hr
-  next hy =>
-    rw [k'.g_zero hG (mul_nonneg hp (neg_nonneg.mpr (le_of_not_ge hy))) hr, add_zero]
-    exact k.ht_zero hr
+  simp only [paired, Side.pair, k.g_zero hr, k'.g_zero hr, add_zero]
+  simp only [Piece.side, k.ht_zero hr, k'.ht_zero hr, ite_self]
 
 lemma integral_bind [Density] (k : Good C l) (k' : Good C' m) {H} (hp : 0 ≤ H) :
     (∫ q in cone p 1 ι, ((l.bind m ι (H • z ι)).eval q).len ∂Λ Base) + l.offset + m.offset =
@@ -110,13 +105,9 @@ lemma integral_bind [Density] (k : Good C l) (k' : Good C' m) {H} (hp : 0 ≤ H)
     exact paired_on ι hG l m hp hq ne
   have all : (∫ q in cone p 1 ι, l.paired m ι H q ∂Λ Base) =
       ∫ q, l.paired m ι H q ∂Λ Base := by
-    rw [← integral_indicator sh.meas]
-    refine integral_congr_ae ?_
-    filter_upwards [ae_radius ι 1] with q ne
-    by_cases hq : q ∈ cone p 1 ι
-    · exact indicator_of_mem hq _
-    · rw [indicator_of_notMem hq]
-      exact (k.paired_off ι hG k' hp (fun h => hq (dial_mem_cone h ne))).symm
+    apply setIntegral_eq_integral_of_ae_compl_eq_zero
+    filter_upwards [ae_radius ι 1] with q ne hq
+    exact k.paired_off ι k' H (fun h => hq (dial_mem_cone h ne))
   have scalar : weight p G * (Real.log p.val * ‖H • z ι‖) = H * logCard G := by
     rw [weight, norm_smul, norm_z, mul_one, Real.norm_of_nonneg hp, ← mul_assoc,
       div_mul_cancel₀ _ (OAI.NumberTheory.RankCircuits.W.log_pos p).ne', mul_comm]
