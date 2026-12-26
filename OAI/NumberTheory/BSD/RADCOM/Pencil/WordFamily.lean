@@ -7,10 +7,10 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.WordAPI
 /-!
 # Simultaneous strict products
 
-`Family.fuse`: family of product presentations with an intersection
-property. Produces a single pencil realizing all of them.
-This supplies the inductive step of the word theorem. This file
-discharges `WordService` relative to `Pen.Laws`.
+Orient the binary splittings of a word towards one letter. Nested
+splittings agree by triple associativity, so on any two grids we can
+compare through their intersection splitting. Glue the products to
+obtain the inductive step for `WordService` relative to `Pen.Laws`.
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM.Pen.WordFamily
@@ -83,116 +83,9 @@ theorem glue
 
 end
 
-/-! ## Family of products -/
-
-variable [C.Tensor]
-
-/--
-L,R and L',R' are two product presentations where the latter is
-obtained from the former by moving a factor across.
--/
-def Shift (L R L' R' : Pen T C) : Prop := ∃ M, L'.Product L M ∧ R.Product M R' ∧ Domain M.supp M.dom
-
-theorem Shift.matching
-    [T.BasicLaws]
-    {L R L' R' H H' : Pen T C} (s : Shift L R L' R') (p : H.Product L R) (q : H'.Product L' R')
-    (h : H.Act) (h' : H'.Act) (hl : Domain L.supp L.dom) (hr : Domain R'.supp R'.dom)
-    : H.supp = H'.supp ∧ H.dom = H'.dom
-      ∧ H.EqOn H' (boxDom L.dom R.dom ∩ boxDom L'.dom R'.dom) := by
-  obtain ⟨M, pl, pr, hm⟩ := s
-  refine ⟨
-    (q.assoc_supp pl.toJoint p.toJoint pr.toJoint).symm,
-    (q.assoc_dom pl p pr hl.toWidths hm.toWidths hr.toWidths).symm,
-    ?_
-  ⟩
-  rw [Set.inter_comm, pl.assoc_overlap pr hl hm hr q.disjoint]
-  exact (q.assoc_eqOn pl.toJoint p.toJoint pr.toJoint h' h hl.toWidths hm.toWidths hr.toWidths).symm
-
-variable [C.Linear KB] [C.Tag]
-
-/--
-A family of matching product presentations. For every pair of
-indices, there is another index giving a common refinement by a shift,
-with left support the intersection of the two left supports.
--/
-structure Family (L R : ι → Pen T C) (c : Set ℝ) : Prop where
-  ink : c.Nonempty
-  left (i) : (L i).Fine
-  right (i) : (R i).Fine
-  colors_left (i) : (L i).Colors c
-  colors_right (i) : (R i).Colors c
-  meet (i j)
-    : ∃ k,
-      (L k).supp = (L i).supp ∩ (L j).supp ∧ Shift (L k) (R k) (L i) (R i)
-        ∧ Shift (L k) (R k) (L j) (R j)
-
-namespace Family
-variable {L R P : ι → Pen T C} {c : Set ℝ}
-
-theorem matching
-    [T.BasicLaws]
-    (fam : Family L R c) (prod : ∀ i, (P i).Product (L i) (R i)) (act : ∀ i, (P i).Act) (i j : ι)
-    : (P i).supp = (P j).supp ∧ (P i).dom = (P j).dom
-      ∧ (P i).EqOn (P j) (boxDom (L i).dom (R i).dom ∩ boxDom (L j).dom (R j).dom) := by
-  obtain ⟨k, hk, si, sj⟩ := fam.meet i j
-  let box a := boxDom (L a).dom (R a).dom
-  have hl a := (fam.left a).domain
-  have hr a := (fam.right a).domain
-  obtain ⟨li, di, ei⟩ := si.matching (prod k) (prod i) (act k) (act i) (hl k) (hr i)
-  obtain ⟨lj, dj, ej⟩ := sj.matching (prod k) (prod j) (act k) (act j) (hl k) (hr j)
-  have split (a) {w} (hw : w ∈ box a) : SplitAt (L a).supp w :=
-    (hl a).toWidths.splitAt (hr a).toWidths (prod a).disjoint hw
-  have sub : box i ∩ box j ⊆ box k := by
-    rintro w ⟨hi, hj⟩
-    apply ((prod k).boxDom_iff_splitAt (hl k) (hr k) (di.ge ((prod i).subset hi))).mpr
-    rw [hk]
-    exact (split i hi).inter (split j hj)
-  exact ⟨
-    li.symm.trans lj,
-    di.symm.trans dj,
-    (ei.symm.mono (Set.subset_inter sub Set.inter_subset_left)).trans
-      (ej.mono (Set.subset_inter sub Set.inter_subset_right))
-  ⟩
-
-variable [T.Laws] [Laws] [Nonempty ι]
-
-theorem fuse_of_products
-    (fam : Family L R c) (prod : ∀ i, (P i).Product (L i) (R i)) (fine : ∀ i, (P i).Fine)
-    : ∃ F : Pen T C, F.Fine ∧ F.Colors c ∧ ∀ i, F.Product (L i) (R i) := by
-  have m := fam.matching prod (fun i => (fine i).act)
-  obtain ⟨F, hf, col, h⟩ :=
-    glue P
-      (fun i => boxDom (L i).dom (R i).dom)
-      c fam.ink fine
-      (fun i j => (m i j).1)
-      (fun i j => (m i j).2.1)
-      (fun i => (prod i).subset)
-      (fun i => by
-        rw [(prod i).supp]
-        exact boxDom_eventually_diag ((fam.left i).eventually_diag (fam.left i).nonempty)
-          ((fam.right i).eventually_diag (fam.right i).nonempty) (prod i).disjoint)
-      (fun i j => (m i j).2.2)
-      (by
-        rintro i _ ⟨u, hu, v, hv, rfl⟩
-        rw [(prod i).obj hu hv]
-        exact .mul (fam.colors_left i hu) (fam.colors_right i hv))
-  exact ⟨F, hf, col, fun i => (prod i).of_eqOn (h i).1 (h i).2.1 (h i).2.2⟩
-
-theorem fuse [C.Reg] [C.Compatible KB] (fam : Family L R c) (ready : ∀ i, (L i).Ready (R i))
-    : ∃ F : Pen T C, F.Fine ∧ F.Colors c ∧ ∀ i, F.Product (L i) (R i) :=
-  fam.fuse_of_products
-    (P := fun i => (L i).prod (R i))
-    (fun i => (ready i).product)
-    (fun i => ⟨
-      (ready i).ex (fam.left i).ex (fam.right i).ex,
-      (ready i).linear,
-      (ready i).product.nonempty (fam.left i).nonempty (fam.right i).nonempty
-    ⟩)
-
-end Family
-
 /-! ## Word induction step -/
 
+variable [C.Tensor] [C.Linear KB] [C.Tag]
 variable {α : Type} [DecidableEq α]
 variable {P : Finset α → Pen T C} {color : α → Set ℝ} {S a b : Finset α} {V : C.Ob → Prop}
 
@@ -207,9 +100,6 @@ namespace MissingTop
 variable (h : MissingTop P color S V)
 include h
 
-theorem product (hd : Disjoint a b) (hab : a ∪ b ⊂ S) : (P (a ∪ b)).Product (P a) (P b) :=
-  (h.strict hab).product Finset.subset_union_left Finset.subset_union_right hd
-
 theorem supp (ha : a ⊂ S) : (P a).supp = a.biUnion fun i => (P {i}).supp :=
   (h.strict ha).supp Finset.Subset.rfl
 
@@ -219,45 +109,31 @@ theorem colors (ha : a ⊂ S) : (P a).Colors (⋃ i ∈ a, color i) :=
 theorem colors_full (ha : a ⊂ S) : (P a).Colors (⋃ i ∈ S, color i) :=
   (h.colors ha).mono (Set.biUnion_subset_biUnion_left ha.1)
 
-theorem apart (ha : a ⊂ S) (hb : b ⊂ S) (hd : Disjoint a b) : (P a).Apart (P b) :=
-  (h.colors ha).apart (h.colors hb) (h.input.separate_iUnion ha.1 hb.1 hd)
-
-theorem disjoint (ha : a ⊂ S) (hb : b ⊂ S) (hd : Disjoint a b)
-    : Disjoint (P a).supp (P b).supp := by
-  rw [h.supp ha, h.supp hb]
-  exact h.input.disjoint_biUnion ha.1 hb.1 hd
-
-theorem inter (ha : a ⊂ S) (hb : b ⊂ S) : (P (a ∩ b)).supp = (P a).supp ∩ (P b).supp := by
-  rw [h.supp ha, h.supp hb, h.supp ((Finset.inter_subset_left (s₁ := a)).trans_ssubset ha)]
-  exact h.input.inter_biUnion ha.1 hb.1
-
-theorem shift (hab : a ⊆ b) (hb : b ⊂ S) (ha : S \ a ⊂ S)
-    : Shift (P a) (P (S \ a)) (P b) (P (S \ b)) := by
-  have e : b \ a ∪ (S \ b) = S \ a := by
-    ext
-    simp only [Finset.mem_union, Finset.mem_sdiff]
-    exact ⟨
-      fun h => h.elim (fun k => ⟨hb.1 k.1, k.2⟩) (fun k => ⟨k.1, fun z => k.2 (hab z)⟩),
-      fun k => if t : _ ∈ b then Or.inl ⟨t, k.2⟩ else Or.inr ⟨k.1, t⟩
-    ⟩
-  refine ⟨
-    P (b \ a),
-    ?_,
-    ?_,
-    ((h.strict (Finset.sdiff_subset.trans_ssubset hb)).ex Finset.Subset.rfl).toDomain
-  ⟩
-  · have e₁ := Finset.union_sdiff_of_subset hab
-    have p := h.product Finset.disjoint_sdiff (e₁.symm ▸ hb)
-    rwa [e₁] at p
-  · exact e ▸ h.product (Finset.disjoint_sdiff.mono_left Finset.sdiff_subset) (e.symm ▸ ha)
+/-- Nested splits are two parenthesizations of the same three factors. -/
+theorem nested [T.BasicLaws] (hab : a ⊆ b) (hb : b ⊂ S) (ha : S \ a ⊂ S)
+    {A B : Pen T C} (p : A.Product (P a) (P (S \ a))) (q : B.Product (P b) (P (S \ b)))
+    (hp : A.Act) (hq : B.Act) :
+    B.supp = A.supp ∧ B.dom = A.dom ∧
+      B.EqOn A (boxDom (P b).dom (P (S \ b)).dom ∩ boxDom (P a).dom (P (S \ a)).dom) := by
+  have pl := (h.strict hb).product hab Finset.sdiff_subset Finset.disjoint_sdiff
+  rw [Finset.union_sdiff_of_subset hab] at pl
+  have pr := (h.strict ha).product (Finset.sdiff_subset_sdiff hb.1 Finset.Subset.rfl)
+    (Finset.sdiff_subset_sdiff Finset.Subset.rfl hab)
+    (Finset.disjoint_sdiff.mono_left Finset.sdiff_subset)
+  rw [Finset.union_comm, Finset.sdiff_union_sdiff_cancel hb.1 hab] at pr
+  have dom {s} (hs : s ⊂ S) := ((h.strict hs).ex Finset.Subset.rfl).toDomain
+  have l := dom (hab.trans_ssubset hb)
+  have m := dom (Finset.sdiff_subset.trans_ssubset hb : b \ a ⊂ S)
+  have r := dom ((Finset.sdiff_subset_sdiff Finset.Subset.rfl hab).trans_ssubset ha)
+  refine ⟨q.assoc_supp pl.toJoint p.toJoint pr.toJoint,
+    q.assoc_dom pl p pr l.toWidths m.toWidths r.toWidths, ?_⟩
+  rw [pl.assoc_overlap pr l m r q.disjoint]
+  exact q.assoc_eqOn pl.toJoint p.toJoint pr.toJoint hq hp l.toWidths m.toWidths r.toWidths
 
 variable [T.Laws] [Laws]
 
 theorem sound (ha : a ⊂ S) : (P a).Sound V :=
   (h.strict ha).sound (h.input.mono ha.1) Finset.Subset.rfl
-
-theorem ready (ha : a ⊂ S) (hb : b ⊂ S) (hd : Disjoint a b) : (P a).Ready (P b) :=
-  h.input.closed.ready (h.sound ha) (h.sound hb) (h.disjoint ha hb hd)
 
 variable [C.Reg] [C.Compatible KB]
 
@@ -266,48 +142,71 @@ theorem top
       F.Fine ∧ F.Colors (⋃ i ∈ S, color i)
         ∧ ∀ ⦃a b : Finset α⦄, a ⊂ S → b ⊂ S → Disjoint a b → a ∪ b = S → F.Product (P a) (P b) := by
   obtain ⟨i, hi⟩ := Finset.card_pos.mp (lt_trans Nat.zero_lt_one h.large)
+  -- Orient every split towards i. Intersecting two left factors then gives another split.
   let J := {a : Finset α // a ⊂ S ∧ i ∈ a}
-  have : Nonempty J := ⟨⟨
-    {i},
-    ⟨
-      Finset.singleton_subset_iff.mpr hi,
-      fun h' => (not_le.mpr h.large) (by simpa using Finset.card_le_card h')
-    ⟩,
-    by simp
-  ⟩⟩
+  have : Nonempty J :=
+    ⟨⟨{i}, ⟨Finset.singleton_subset_iff.mpr hi,
+      fun hs => h.large.not_ge (by simpa using Finset.card_le_card hs)⟩, by simp⟩⟩
   have co (j : J) : S \ j.1 ⊂ S :=
     ⟨Finset.sdiff_subset, fun k => (Finset.mem_sdiff.mp (k hi)).2 j.2.2⟩
-  have fam : Family (fun j : J => P j.1) (fun j => P (S \ j.1)) (⋃ i ∈ S, color i) := by
-    refine ⟨
-      (h.input.ink hi).mono (Set.subset_biUnion_of_mem hi),
-      fun j => (h.sound j.2.1).fine,
-      fun j => (h.sound (co j)).fine,
-      fun j => h.colors_full j.2.1,
-      fun j => h.colors_full (co j),
-      ?_
-    ⟩
-    intro j k
-    let m : J :=
-      ⟨j.1 ∩ k.1, Finset.inter_subset_left.trans_ssubset j.2.1, Finset.mem_inter.mpr ⟨j.2.2, k.2.2⟩⟩
-    exact ⟨
-      m,
-      h.inter j.2.1 k.2.1,
-      h.shift Finset.inter_subset_left j.2.1 (co m),
-      h.shift Finset.inter_subset_right k.2.1 (co m)
-    ⟩
-  obtain ⟨F, fine, col, prod⟩ := fam.fuse fun j => h.ready j.2.1 (co j) Finset.disjoint_sdiff
+  let Q (j : J) := (P j.1).prod (P (S \ j.1))
+  let D (j : J) := boxDom (P j.1).dom (P (S \ j.1)).dom
+  have l (j : J) := (h.sound j.2.1).fine
+  have r (j : J) := (h.sound (co j)).fine
+  have ready (j : J) : (P j.1).Ready (P (S \ j.1)) := by
+    apply h.input.closed.ready (h.sound j.2.1) (h.sound (co j))
+    rw [h.supp j.2.1, h.supp (co j)]
+    exact h.input.disjoint_biUnion j.2.1.1 Finset.sdiff_subset Finset.disjoint_sdiff
+  have prod (j : J) : (Q j).Product (P j.1) (P (S \ j.1)) := (ready j).product
+  have fine (j : J) : (Q j).Fine :=
+    ⟨(ready j).ex (l j).ex (r j).ex, (ready j).linear,
+      (prod j).nonempty (l j).nonempty (r j).nonempty⟩
+  -- Both charts agree with the intersection chart throughout their overlap.
+  have matchQ (a b : J) :
+      (Q a).supp = (Q b).supp ∧ (Q a).dom = (Q b).dom ∧ (Q a).EqOn (Q b) (D a ∩ D b) := by
+    let m : J := ⟨a.1 ∩ b.1, Finset.inter_subset_left.trans_ssubset a.2.1,
+      Finset.mem_inter.mpr ⟨a.2.2, b.2.2⟩⟩
+    have compare (j : J) (hm : m.1 ⊆ j.1) :=
+      h.nested hm j.2.1 (co m) (prod m) (prod j) (fine m).act (fine j).act
+    obtain ⟨sa, da, ea⟩ := compare a Finset.inter_subset_left
+    obtain ⟨sb, db, eb⟩ := compare b Finset.inter_subset_right
+    have split (j : J) {w} (hw : w ∈ D j) :=
+      (l j).domain.toWidths.splitAt (r j).domain.toWidths (prod j).disjoint hw
+    have sub : D a ∩ D b ⊆ D m := by
+      rintro w ⟨ha, hb⟩
+      apply ((prod m).boxDom_iff_splitAt (l m).domain (r m).domain (da.le ((prod a).subset ha))).mpr
+      have eq : (P m.1).supp = (P a.1).supp ∩ (P b.1).supp := by
+        rw [h.supp m.2.1, h.supp a.2.1, h.supp b.2.1]
+        exact h.input.inter_biUnion a.2.1.1 b.2.1.1
+      rw [eq]
+      exact (split a ha).inter (split b hb)
+    exact ⟨sa.trans sb.symm, da.trans db.symm,
+      (ea.mono (Set.subset_inter Set.inter_subset_left sub)).trans
+        (eb.symm.mono (Set.subset_inter Set.inter_subset_right sub))⟩
+  obtain ⟨F, hf, col, eq⟩ :=
+    glue Q D (⋃ i ∈ S, color i) ((h.input.ink hi).mono (Set.subset_biUnion_of_mem hi)) fine
+      (fun a b => (matchQ a b).1) (fun a b => (matchQ a b).2.1) (fun j => (prod j).subset)
+      (fun j => by
+        rw [(prod j).supp]
+        exact boxDom_eventually_diag ((l j).eventually_diag (l j).nonempty)
+          ((r j).eventually_diag (r j).nonempty) (prod j).disjoint)
+      (fun a b => (matchQ a b).2.2)
+      (by
+        rintro j _ ⟨u, hu, v, hv, rfl⟩
+        rw [(prod j).obj hu hv]
+        exact .mul (h.colors_full j.2.1 hu) (h.colors_full (co j) hv))
   have left {a b} (ha : a ⊂ S) (hd : Disjoint a b) (e : a ∪ b = S) (hi : i ∈ a)
       : F.Product (P a) (P b) := by
-    have : S \ a = b := by
-      rw [← e, Finset.union_comm, Finset.union_sdiff_self, Finset.sdiff_eq_self_of_disjoint hd.symm]
-    rw [← this]
-    exact prod ⟨a, ha, hi⟩
-  refine ⟨F, fine, col, ?_⟩
+    let j : J := ⟨a, ha, hi⟩
+    rw [← show S \ a = b by rw [← e, Finset.union_sdiff_cancel_left hd]]
+    exact (prod j).of_eqOn (eq j).1 (eq j).2.1 (eq j).2.2
+  refine ⟨F, hf, col, ?_⟩
   intro a b ha hb hd e
   rw [← e] at hi
   rcases Finset.mem_union.mp hi with ha' | hb'
   · exact left ha hd e ha'
-  · exact (left hb hd.symm ((Finset.union_comm ..).trans e) hb').symm (h.apart hb ha hd.symm)
+  · exact (left hb hd.symm ((Finset.union_comm ..).trans e) hb').symm
+      ((h.colors hb).apart (h.colors ha) (h.input.separate_iUnion hb.1 ha.1 hd.symm))
 
 /-- Fill in a missing top word. -/
 theorem extend : ∃ Q, (∀ ⦃a⦄, a ⊂ S → Q a = P a) ∧ StrictOn Q color S := by
@@ -333,7 +232,7 @@ theorem extend : ∃ Q, (∀ ⦃a⦄, a ⊂ S → Q a = P a) ∧ StrictOn Q colo
     · rw [e, qS]; exact prod pa pb hd e
     · have pab := Finset.ssubset_iff_subset_ne.mpr ⟨Finset.union_subset ha hb, e⟩
       rw [eq pab]
-      exact h.product hd pab
+      exact (h.strict pab).product Finset.subset_union_left Finset.subset_union_right hd
 
 end MissingTop
 
