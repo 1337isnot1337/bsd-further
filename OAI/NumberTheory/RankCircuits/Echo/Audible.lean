@@ -15,7 +15,8 @@ variable {z : Station} {k : Setup z}
 
 open Prism Eng Filter
 
-
+/-- For every sufficiently slow infinite `b`, the flags `L` are ideal displacements and satisfy
+the conditions of `Board.Echo`. -/
 theorem Flash.perform {I : Type} [Fintype I]
     {m : Scale} {p : HPrime} {ε ξ η lam : ℝˢ}
     {Q : Board z (I × Bool)} {y : ∀ s, (z.X s).Flag} {L : Q.Flags}
@@ -39,11 +40,5 @@ theorem Flash.perform {I : Type} [Fintype I]
 
   have h : f.Stage Q y L Y := ⟨a,center,showing⟩
   exact ⟨h.ideal,h.echo lit (b := b) rfl (show b * ε ≺ 1 by xtrop)⟩
-
-/-- Echo contract, given the SQ passage seams. -/
-theorem resonance : Resonance where
-  echo a center lit := by
-    have hit := a.perform center lit
-    exact ⟨hit.exists.choose_spec.1,hit.mono fun _ i => i.2⟩
 
 end OAI.NumberTheory.RankCircuits.SQ.Setup

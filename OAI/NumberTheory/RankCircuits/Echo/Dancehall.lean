@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank (sparse legality / new wire or station setup). -/
 module
+public import OAI.NumberTheory.RankCircuits.Echo.Audible
 public import OAI.NumberTheory.RankCircuits.Echo.Lighthouse
 public import OAI.NumberTheory.RankCircuits.Collision.Backbeat
 public import OAI.NumberTheory.RankCircuits.Collision.Wave
@@ -40,17 +41,17 @@ theorem flash (u : Por.Span F ξ ε) (leg : L.Legal (airspace z)) :
     let T (a) : Phrase := ⟨L.d,L.slot a,j⟩
     exact R.demonstrated u (T (i,true)) (T (i,false)) L.ret leg.prime (leg.pairs i) rfl
 
-/-- Echo seam, unmarked game. -/
-theorem resonance [Setup.Resonance]
+/-- `Flash.perform` for the unmarked game. -/
+theorem resonance
     (u : Por.Span F ξ ε) (leg : L.Legal (airspace z))
     {lam : ℝˢ} {o : Output z}
     (x : Dawn o) (nn : 0 ≤ lam) (lim : lam ≼ 1)
     (sec : SectionFloor z (QS 30000) ε lam o ((F.ret y₀).K z.torque.len)) :
-    (L.board z j ε).Ideal ε (L.center F j ε) (L.ideals F j ε) ∧
     ∀ᶠ b in Swell,
+      (L.board z j ε).Ideal ε (L.center F j ε) (L.ideals F j ε) ∧
       (L.board z j ε).Echo z.torque (QS 30000) ε lam b (4 * L.blur z)
         (o.K z.torque.len) ((F.ret y₀).K z.torque.len) (L.center F j ε) (L.ideals F j ε) :=
-  Setup.Resonance.echo (R.flash u leg)
+  (R.flash u leg).perform
     ((F.dawn_ret (ns_std _)).backdrop (torquePost z) (by trop only) (by trop only))
     (sec.litFrom x (by trop only) (by trop only [R.tangent]) nn lim)
 
