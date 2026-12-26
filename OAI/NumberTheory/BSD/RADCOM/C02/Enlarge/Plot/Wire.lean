@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Algebra
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Full
+import OAI.NumberTheory.BSD.RADCOM.C02.Enlarge.Paste
 
 /-!
 # Wiring
@@ -88,14 +89,8 @@ variable [Full F]
 
 abbrev solo := Slots.of Unit
 
-def soloUnit (F : Frame) [Copies F] [Full F] :
-    F.copy solo ⟶ᵍ F.unit :=
-  (Full.realize _ _ (fun ω =>
-    (F.write solo ω).symm.trans (show Unit ≃ F.L F.unit ω from
-      ⟨fun _ => F.dot ω, fun _ => (), fun _ => rfl, fun _ => Subsingleton.elim _ _⟩))).choose
-
 def pop (A : F) : (F.copy solo ▣ A) ⟶ᵍ A :=
-  soloUnit F ⊠ᵍ F.id _ ≫ᵍ F.swap .. ≫ᵍ F.unitor _
+  singletonUnit F solo ⊠ᵍ F.id _ ≫ᵍ F.swap .. ≫ᵍ F.unitor _
 
 def one (g : S ⟶ᵍ T) : Wire S T :=
   ⟨solo, T.1, fun _ => g, pop _⟩
@@ -107,12 +102,11 @@ lemma one_send (g : S ⟶ᵍ T) (i : solo) {ω} (p : F.L S.1 ω) :
 
 lemma one_run (g : S ⟶ᵍ T) (x : W S) : (one g).run x = g ▷ᵍ x := by
   change rowOnly (pop T.1) T.2 ▷ᵍ lstk solo (fun _ => g ▷ᵍ x) = _
-  rw [lstk_const, ← act_seq]
-  let m := Mark.frame F τ
-  let k : (F.copy solo ⌢ₘ empty) ⟶ᵍ m.unit := rowOnly (soloUnit F) _
-  refine Route.changeGate (k ⊠ᵍ m.id T ≫ᵍ m.swap _ _ ≫ᵍ m.unitor T) (by apply equal; simp [mark_simp, pop, k, m]) ?_
-  rw [act_seq, act_par, act_zero, act_id, act_seq, act_swap]
-  exact W.act_unitor _
+  rw [lstk_const]
+  change (((singletonUnit F solo ⊠ᵍ F.id T.1) ⌣ₘ .refl T.2) ≫ᵍ rowOnly (unitLeft T.1) T.2)
+    ▷ᵍ paste (0 : base W (F.copy solo)) (g ▷ᵍ x) = _
+  rw [act_seq, paste_act, act_zero, paste_unit]
+  exact W.act_id (g ▷ᵍ x)
 
 end one
 

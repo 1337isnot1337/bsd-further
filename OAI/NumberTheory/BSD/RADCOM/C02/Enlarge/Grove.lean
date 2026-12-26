@@ -22,19 +22,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Enlarge
 
 open OAI.NumberTheory.HeckeWeil G AR C02 Mark Exp Layout
 
-section
-
-/-- Realize a given row permutation. -/
-def realize {F : Frame} [Full F] (A B : F) (f : ∀ ω, F.L A ω ≃ F.L B ω) :
-    A ⟶ᵍ B :=
-  (Full.realize A B f).choose
-
-lemma eval_realize {F : Frame} [Full F] (A B : F) (f : ∀ ω, F.L A ω ≃ F.L B ω)
-    (ω) : F.eval (realize A B f) ω = f ω :=
-  (Full.realize A B f).choose_spec ω
-
-end
-
 variable {F : Frame} [Copies F] {τ : Type}
 
 abbrev nursery (F : Frame) [Copies F] (D : τ → Slots) (L : Layout τ) :
