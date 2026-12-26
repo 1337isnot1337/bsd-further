@@ -66,15 +66,13 @@ private lemma convex {i j : Fin (n+1)} (k : Fin (n+1)) (hij : i ≠ j)
   simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt left, Nat.mod_eq_of_lt right] at h₂
   rw [h₂] at h
   have h₁ := Nat.eq_of_mul_eq_mul_left (by unfold L; positivity : 0 < L) (Nat.add_left_cancel h)
-  have h₁' : (a:ℝ)*i.val + b*j.val = (a+b:ℝ)*k.val := by exact_mod_cast h₁
-  have h₂' : (a:ℝ)*i.val^2 + b*j.val^2 = (a+b:ℝ)*k.val^2 := by exact_mod_cast h₂
-  have z : (a:ℝ)*(i.val-(k.val:ℝ))^2 + b*(j.val-(k.val:ℝ))^2 = 0 := by
-    linear_combination h₂' - 2*(k.val:ℝ)*h₁'
-  have ai : (a:ℝ) ≠ 0 := by positivity
-  have bi : (b:ℝ) ≠ 0 := by positivity
-  have e := (add_eq_zero_iff_of_nonneg (by positivity) (by positivity)).mp z
-  simp [ai, bi, sub_eq_zero] at e
-  exact hij (Fin.ext (e.1.trans e.2.symm))
+  -- Equality of the two digits forces the weighted variance to vanish.
+  zify at h₁ h₂
+  have variance : (a : ℤ) * b * ((i.val : ℤ) - j.val) ^ 2 = 0 := by
+    linear_combination ((a : ℤ) + b) * h₂ -
+      (a * (i.val : ℤ) + b * (j.val : ℤ) + ((a : ℤ) + b) * k.val) * h₁
+  have distinct : (i.val : ℤ) ≠ j.val := by exact_mod_cast (Fin.val_ne_of_ne hij)
+  exact (mul_ne_zero (by positivity) (pow_ne_zero 2 (sub_ne_zero.mpr distinct))) variance
 
 def point (i : Fin (n+1)) (t : Fin M) : ℝ :=
   1000 * M * (label i : ℝ) + (t.val : ℝ) * width
@@ -83,45 +81,42 @@ private lemma margin (t : Fin M) : (t.val : ℝ) * width ≤ M := by
   exact (mul_le_of_le_one_right (by positivity) (width_lt_half.trans (by norm_num)).le).trans
     (by exact_mod_cast t.isLt.le)
 
-lemma gap {i j : Fin (n+1)} (h : i < j) (s t : Fin M) : 100 < point j t - point i s := by
-  have le : (label i : ℝ) + 1 ≤ label j := by exact_mod_cast label_lt h
-  have one : (1:ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M from Nat.zero_lt_of_lt t.isLt)
+/-- Moving to a larger weighted label gains at least 1000M. The offsets
+on the smaller side cost at most 8M, and those on the larger side only help. -/
+private lemma weighted_gap {i j k l : Fin (n + 1)} {a b : ℕ} (hab : a + b ≤ 8)
+    (h : a * label i + b * label j < a * label k + b * label l)
+    (s t u v : Fin M) :
+    100 < a * point k u + b * point l v - (a * point i s + b * point j t) := by
+  have one : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M from Nat.zero_lt_of_lt s.isLt)
+  have le : (a : ℝ) * label i + b * label j + 1 ≤ a * label k + b * label l := by
+    exact_mod_cast h
+  have h₈ : (a : ℝ) + b ≤ 8 := by exact_mod_cast hab
+  have pos (w : Fin M) := mul_nonneg (Nat.cast_nonneg (α := ℝ) w.val) width_pos.le
   unfold point
-  linarith [mul_le_mul_of_nonneg_left le (Nat.cast_nonneg (α := ℝ) M),
-    margin s, mul_nonneg (Nat.cast_nonneg (α := ℝ) t.val) width_pos.le]
+  linarith only [one, mul_le_mul_of_nonneg_left le (Nat.cast_nonneg (α := ℝ) M),
+    mul_le_mul_of_nonneg_right h₈ (Nat.cast_nonneg (α := ℝ) M),
+    mul_le_mul_of_nonneg_left (margin s) (Nat.cast_nonneg (α := ℝ) a),
+    mul_le_mul_of_nonneg_left (margin t) (Nat.cast_nonneg (α := ℝ) b),
+    mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (pos u),
+    mul_nonneg (Nat.cast_nonneg (α := ℝ) b) (pos v)]
+
+lemma gap {i j : Fin (n+1)} (h : i < j) (s t : Fin M) : 100 < point j t - point i s := by
+  simpa using weighted_gap (i := i) (j := i) (k := j) (l := j) (a := 1) (b := 0)
+    (by decide) (by simpa using label_lt h) s s t t
 
 lemma separated (t : Fin (n+1) → Fin M) : Separated (fun i => point i (t i)) := by
   refine ⟨fun i j hij => ?_, fun i j k hij a b ha hb hab => ?_⟩
-  · rcases lt_or_gt_of_ne hij with h|h
+  · rcases lt_or_gt_of_ne hij with h | h
     · rw [abs_sub_comm]
       exact (gap h _ _).trans_le (le_abs_self _)
     · exact (gap h _ _).trans_le (le_abs_self _)
-  · let A := a * label i + b * label j
-    let B := (a+b) * label k
-    have one : (1:ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M from Nat.zero_lt_of_lt (t k).isLt)
-    have h₈ : (a:ℝ)+b ≤ 8 := by exact_mod_cast hab
-    have off (l : Fin (n+1)) := margin (t l)
-    have pos (l : Fin (n+1)) := mul_nonneg (Nat.cast_nonneg (α := ℝ) (t l).val) width_pos.le
-    have hi := mul_le_mul_of_nonneg_left (off i) (Nat.cast_nonneg (α := ℝ) a)
-    have hj := mul_le_mul_of_nonneg_left (off j) (Nat.cast_nonneg (α := ℝ) b)
-    have hk := mul_le_mul_of_nonneg_left (off k) (by positivity : (0:ℝ) ≤ a+b)
-    have hl := mul_le_mul_of_nonneg_left h₈ (Nat.cast_nonneg (α := ℝ) M)
-    dsimp only [point]
-    apply lt_abs.mpr
-    rcases lt_or_gt_of_ne (convex k hij ha hb hab) with h|h
-    · have h' : (A:ℝ)+1 ≤ B := by exact_mod_cast h
-      have r := mul_le_mul_of_nonneg_left h' (Nat.cast_nonneg (α := ℝ) M)
-      dsimp [A,B] at r
-      push_cast at r
-      right
-      linarith only [r,one,hi,hj,hl,mul_nonneg (by positivity : (0:ℝ) ≤ a+b) (pos k)]
-    · have h' : (B:ℝ)+1 ≤ A := by exact_mod_cast h
-      have r := mul_le_mul_of_nonneg_left h' (Nat.cast_nonneg (α := ℝ) M)
-      dsimp [A,B] at r
-      push_cast at r
-      left
-      linarith only [r,one,hk,hl,mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (pos i),
-        mul_nonneg (Nat.cast_nonneg (α := ℝ) b) (pos j)]
+  · have different := convex k hij ha hb hab
+    rw [add_mul] at different ⊢
+    apply lt_trans (show (10 : ℝ) < 100 by norm_num)
+    rcases lt_or_gt_of_ne different with h | h
+    · rw [abs_sub_comm]
+      exact (weighted_gap hab h (t i) (t j) (t k) (t k)).trans_le (le_abs_self _)
+    · exact (weighted_gap hab h (t k) (t k) (t i) (t j)).trans_le (le_abs_self _)
 
 lemma within (hn : 0 < n) (i : Fin (n+1)) (t : Fin M) :
     point i t ∈ Set.Icc 0 (10001 * (M:ℝ) * (n:ℝ)^3) := by
