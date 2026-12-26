@@ -436,7 +436,7 @@ theorem Join.C06.Stage : C06.Stage :=
   from_providers C06.stage Coh.nSatTheory Join.Coh.Limit.Theory
     Join.Coh.ReturnTheory Join.LitMult.Arithmetic C06.Transfer.by_rounds
     Builder.whiskering_available Join.WallDetTheory Join.JetLaw Join.PacketRF.Pricing wall_theory
-    Join.C05.Coupling wall_freeze_theory wall_ray_theory Join.C06.Transfer.MachineTheory
+    Join.C05.Coupling Join.C06.Transfer.MachineTheory
     PacketRF.shortening PacketRF.vMarkSeed Join.Pen.Laws Paired.proveTheory Pen.steps
     Paired.Stage.proveTheory Join.VMark.JointTheory Join.VMark.PECTheory SecondDiff.twoPair
     Join.Cones.LoomTheory Join.Tower.BaseMultAPI Join.Coh.MarkerAPI Join.Coh.HJetAPI
