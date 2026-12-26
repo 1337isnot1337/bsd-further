@@ -18,7 +18,7 @@ public theorem integrable_majorant
     {μ : Measure X} {B : ℝ}
     (f : ℕ → X → ℝ) (hn : ∀ n x, 0 ≤ f n x) (hm : Monotone f) (hi : ∀ n, Integrable (f n) μ)
     (hb : ∀ n, ∫ x, f n x ∂μ ≤ B)
-    : ∃ F, Integrable F μ ∧ (∫ x, F x ∂μ) ≤ B ∧ ∀ᵐ x ∂μ, ∀ n, f n x ≤ F x := by
+    : ∃ F, (∀ x, 0 ≤ F x) ∧ Integrable F μ ∧ (∫ x, F x ∂μ) ≤ B ∧ ∀ᵐ x ∂μ, ∀ n, f n x ≤ F x := by
   let g (n : ℕ) x := ENNReal.ofReal (f n x)
   let G x := ⨆ n, g n x
   have hg n : AEMeasurable (g n) μ := (hi n).aemeasurable.ennreal_ofReal
@@ -29,7 +29,8 @@ public theorem integrable_majorant
     rw [← ofReal_integral_eq_lintegral_ofReal (hi n) (Eventually.of_forall (hn n))]
     exact ENNReal.ofReal_le_ofReal (hb n)
   have h' := (h.trans_lt ENNReal.ofReal_lt_top).ne
-  refine ⟨_, integrable_toReal_of_lintegral_ne_top hG h', ?_, ?_⟩
+  refine ⟨fun x => (G x).toReal, fun _ => ENNReal.toReal_nonneg,
+    integrable_toReal_of_lintegral_ne_top hG h', ?_, ?_⟩
   · rw [integral_toReal hG (ae_lt_top' hG h')]
     exact ENNReal.toReal_le_of_le_ofReal ((integral_nonneg (hn 0)).trans (hb 0)) h
   · filter_upwards [ae_lt_top' hG h'] with x hx n
