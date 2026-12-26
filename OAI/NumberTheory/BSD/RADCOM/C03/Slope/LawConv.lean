@@ -216,11 +216,6 @@ lemma dev_dilate (c t) : (a.dilate c).dev (c * t) = |c| * a.dev t := by
   rw [dilate, dev_map, dev, ← integral_const_mul]
   congr 1; funext x; rw [← mul_sub, abs_mul]
 
-lemma dilate_neg (c) : a.dilate (-c) = (a.dilate c).reflect := by
-  apply ext
-  rw [μ_dilate, μ_reflect, μ_dilate, Measure.map_map (by fun_prop) (by fun_prop)]
-  simp [Function.comp_def]
-
 lemma callLE_dirac (t) (h : a.mass * t ≤ a.moment) : ((dirac t).scale a.mass).CallLE a := by
   intro s
   rw [call_scale _ a.mass_nonneg, call_dirac, mul_max_of_nonneg _ _ a.mass_nonneg, mul_zero]
