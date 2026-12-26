@@ -37,19 +37,19 @@ private theorem free {b} (r : Region z b) (a : r.slot.Good z.main.u)
     r.expense (z.armada _ F) =ₐ[z.main.G.res gS.v] 0 := by
   rtrop -triggers only [r.panel_free a F h,gS_brisk,edge_v (brisk_G z),edge_v (gS_G z)]
 
-variable [Rails] {s : Slot} (l : Low s)
+variable {s : Slot} (l : Low s)
 
 theorem visible_panel (H : z.craft z.mastHigh) (h : z.Afloat z.mastHigh H) :
     z.Visible l (z.Zg.flashFlag (z.armada _ H)) := by
   obtain ⟨F,f,e⟩ := z.shared_pool H h l
   have a : (z.express l).Link (z.into (z.Zg.flashFlag (z.armada _ H)))
       ((z.Pool s).flashFlag (z.main.poolHigh s hiSlot (z.armada _ H))) :=
-    origin (Rails.good (z.hReg l)) _ (z.free (z.hReg l) z.mastHigh H h)
+    origin (bar_good (z.hReg l)) _ (z.free (z.hReg l) z.mastHigh H h)
   unfold Visible ferry
   rw [(((z.express l).link_iff ..).mp a).2]
   refine ⟨a,?_⟩
   rw [← e]
-  exact ⟨_,origin (Rails.good (z.lReg l)) _ (z.free (z.lReg l) (z.mastLow l) F f)⟩
+  exact ⟨_, origin (bar_good (z.lReg l)) _ (z.free (z.lReg l) (z.mastLow l) F f)⟩
 
 theorem visible_raw : z.RawBaking (fun x => z.Visible l (z.Zdrop x)) := by
   intro u b h e

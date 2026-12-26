@@ -7,7 +7,7 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
 
-open Tunnel Playbill
+open Playbill
 set_option linter.unusedSectionVars false
 
 private theorem selection {I A : Type} [Nonempty A] (R : I → A → A → Prop) :
@@ -39,7 +39,7 @@ lemma air_sat (q : HPerm (Packet E)) (t r d w) :
 
 end
 
-variable [Rails] {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.PrinterOK]
+variable {z : Archive} [z.Ukulele] [z.Printer] [z.Weld] [z.PrinterOK]
   {s : Slot} {l : Low s} {I : NSA.Obj.{0}} {X : Packet z.E ⟶ᵢ I} {strong : Hy Bool}
   {x y : z.Cast} {u v : z.LaneFilm}
 

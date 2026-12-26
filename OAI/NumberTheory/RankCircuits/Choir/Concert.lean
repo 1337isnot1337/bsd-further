@@ -10,8 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA
 
-open Tunnel
-variable [Rails]
 open Igneous.Freeze
 
 /-- Activation from the indicated data, in particular the printer. -/

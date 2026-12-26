@@ -3,7 +3,6 @@
 module
 public import OAI.NumberTheory.RankCircuits.Tunnel.Tariff
 public import OAI.NumberTheory.RankCircuits.VF.Rebate
-public import OAI.NumberTheory.RankCircuits.VF.Sideways
 public import OAI.NumberTheory.RankCircuits.WFlags.Degree
 
 public import OAI.NumberTheory.RankCircuits.VF.RichRegion
@@ -34,7 +33,8 @@ private theorem we_neg_ratio {G m g : Scale} (l : g ≤ m) (r : m ≤ G)
   refine AlmostLE.mul_right_nonneg (by trop) (by trop) ?_
   rtrop
 
-theorem stand : r.bar.Good := by
+/-- The bar of a region satisfies the tariff laws. -/
+theorem bar_good : r.bar.Good := by
   have p : gS ≤ z.vf.roof.h := by trop
   have q : z.vf.roof.h ≤ z.main.G := by trop
   have u := r.base_pin.2.1.mono (show pin ≤ z.vf.roof.h by trop)
@@ -52,13 +52,11 @@ theorem stand : r.bar.Good := by
   · exact ⟨brisk,gS_brisk,brisk_G z,fun _ _ x y =>
       we_eq gS_brisk.le (brisk_G z) (Region.Brisk.leak (r:=r) x y)⟩
 
-theorem stood : Rails where
-  wealth z := Station.warm z.main
-  ready {z} {a} {I} r hr :=
-    ⟨by rich, by rich, by rich,
-      fun _ _ _ _ hx => Region.rich_send (by rich) hx,
-      fun _ _ _ _ hx => Region.penalty_expense (by rich) hx⟩
-  good r := stand r
-  cheap r _ _ e k := r.expense_vertical (by trop) k e
+/-- The bars of a legal family of regions are ready to carry tubes. -/
+theorem bar_ready {I : Probe} (r : I → Region z a) (hr : Legal r) :
+    Bar.Ready (fun i => (r i).bar) :=
+  ⟨by rich, by rich, by rich,
+    fun _ _ _ _ hx => Region.rich_send (by rich) hx,
+    fun _ _ _ _ hx => Region.penalty_expense (by rich) hx⟩
 
 end OAI.NumberTheory.RankCircuits.Tunnel

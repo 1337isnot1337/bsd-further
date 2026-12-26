@@ -8,9 +8,9 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Archive
 open Square Igneous NSA Growth HX
 
-open Tunnel Playbill Ramp Leaf
+open Playbill Ramp Leaf
 
-variable [Rails] (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
+variable (z : Archive) [z.Ukulele] [z.Printer] [z.Weld]
   {s : Slot} {l : Low s}
 
 /-- Pool a vertical permutation matching payloads locally in RMS. -/

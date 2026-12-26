@@ -61,8 +61,8 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive)
 
-open Arena Tunnel
-variable [Rails] [z.Ukulele]
+open Arena
+variable [z.Ukulele]
 variable {s : Slot} {l : Low s}
 
 open Harp Dynamo Crystal.Port
@@ -84,7 +84,7 @@ lemma Exploit.riff :
   have w := cheap_chord h.neck sp (fun _ => h.probe)
   rtrop [h.guard1.price]
 
-omit h [z.Ukulele] [Rails] in
+omit h [z.Ukulele] in
 lemma Riff.raise {Y : (z.Pool s).Pt} {P P'} (r : z.Riff Y y q P) (h : P ≤ₐ[gS.v] P') :
     z.Riff Y y q P' :=
   ⟨fun sp hq => by trop [r.1 sp hq],r.2⟩

@@ -13,7 +13,7 @@ open Growth ScaleSeq Square Igneous HX
 
 variable (z : Archive) [z.Ukulele]
 
-open Arena Tunnel Crystal.Deck Hearth Dynamo Harp Stencil Crystal.Port
+open Arena Crystal.Deck Hearth Dynamo Harp Stencil Crystal.Port
 
 variable {a b : Duet}
 
@@ -65,7 +65,7 @@ lemma Node.switcher_mellow {p X} (n : z.Node p X) (fresh : FreshPair p b) :
   standardize with o
   exact congrArg Prod.snd o
 
-variable [Rails] [z.Airtime] {s : Slot}
+variable [z.Airtime] {s : Slot}
 
 lemma Node.backBeat (l : Low s) {p X} (n : z.Node p X)
     (h : Adjacent a b) (fresh : FreshPair p b) {w i j y r t u}

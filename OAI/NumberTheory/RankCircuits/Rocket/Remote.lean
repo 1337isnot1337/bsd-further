@@ -7,7 +7,7 @@ public import OAI.NumberTheory.RankCircuits.Rocket.Broadcast
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open Square Igneous NSA Growth HX Arena Tunnel Harp Hearth Dynamo
+open Square Igneous NSA Growth HX Arena Harp Hearth Dynamo
 variable (z : Archive) [z.Ukulele]
 variable {s : Slot}
 
@@ -29,7 +29,7 @@ lemma remote_band (j : (z.Pool s).Aut) (d : Tag) (a : ∀ r, d.Uses r → z.Remo
     congrArg (fun i : (z.Pool s).Aut => i x) (a r u i n).eq.symm
   rw [z.pool_note_apply,z.pool_note_apply,c,j.owe]
 
-variable [Rails] [z.Printer] [z.Airtime]
+variable [z.Printer] [z.Airtime]
 variable (l : Low s) {p q : Permit} {S Y : z.Z.Pt}
 
 /-- Subharmonic induction, measured in the pool.

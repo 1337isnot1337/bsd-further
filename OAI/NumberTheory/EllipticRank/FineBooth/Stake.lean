@@ -17,9 +17,7 @@ open NSA Growth ScaleSeq Arena Square HX HX.Obj VF
 
 variable {z : Archive}
 
-open Tunnel
-
-theorem penalty_toll [Rails] {J : NSA.Obj.{3}} {X : J → Slate z} (h : Richly X)
+theorem penalty_toll {J : NSA.Obj.{3}} {X : J → Slate z} (h : Richly X)
     (b : ∀ j, (X j).box amplitude) :
     Penalty (fun j => toll (X j)) := by
   have f : Penalty (fun j => highCost z (X j)) :=
@@ -32,7 +30,7 @@ theorem penalty_toll [Rails] {J : NSA.Obj.{3}} {X : J → Slate z} (h : Richly X
 def stake (x : (V z).Pt) (X : Slate z) (y : (V z).Pt) :=
   toll X + weight * (x.d y) ^ 2
 
-theorem penalty_stake [Rails] {J : NSA.Obj.{3}} {x y : J → (V z).Pt} {X : J → Slate z}
+theorem penalty_stake {J : NSA.Obj.{3}} {x y : J → (V z).Pt} {X : J → Slate z}
     (l : Richly x) (u : Richly X) (v : Richly y)
     (b : ∀ j, (X j).box amplitude) :
     Penalty (fun j => stake (x j) (X j) (y j)) := by
@@ -44,7 +42,7 @@ def Minimizes (x : (V z).Pt) (X : Slate z) :=
   X.box amplitude ∧ ∃ y, (V z).Projects X y ∧ ∀ Y : Slate z, Y.box amplitude →
     ∀ w, (V z).Projects Y w → stake x X y ≤ stake x Y w
 
-theorem reserve_exists [Rails] {I : NSA.Obj.{0}} [Testable I] (x : I → (V z).Pt) (l : Legal x) :
+theorem reserve_exists {I : NSA.Obj.{0}} [Testable I] (x : I → (V z).Pt) (l : Legal x) :
     ∃ X : I → Slate z, Legal X ∧ ∀ i, Minimizes (x i) (X i) := by
   obtain ⟨k,lo,hi,fine⟩ := Grain.exists_fine z.main.G (-amplitude) amplitude
     z.main.G.v⁻¹ (ab:=by trop) (p:=by trop)

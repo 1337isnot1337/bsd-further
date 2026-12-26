@@ -9,7 +9,7 @@ public import OAI.NumberTheory.EllipticRank.FineBooth.Broadcast
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.Igneous.Freeze
 
-open NSA Growth ScaleSeq Arena Square HX HX.Obj VF Film Tunnel
+open NSA Growth ScaleSeq Arena Square HX HX.Obj VF Film
 
 variable {z : Archive}
 
@@ -54,7 +54,7 @@ theorem Minimizes.reserves {X} (h : Minimizes x X) (f : Cover x y) : Reserves y 
 
 open Dynamo Harp Hearth
 
-theorem stocking [Rails] [z.Ukulele] {base : z.Z.Pt} (h : z.Gobo (Archive.actorTag z.E) base)
+theorem stocking [z.Ukulele] {base : z.Z.Pt} (h : z.Gobo (Archive.actorTag z.E) base)
     {I : NSA.Obj.{0}} [Testable I] (t : Hist) (C : Course z)
     (f : I → Fuel) (v : I → Move) (lf : Legal f) (lv : Legal v) :
     ∃ X : I → Slate z, Legal X ∧ ∀ i,

@@ -26,8 +26,7 @@ end Backpost
 
 namespace VF
 
-variable [Rails]
-  {z : Archive} {s : Slot} {o : Output z}
+variable {z : Archive} {s : Slot} {o : Output z}
   {X : (z.main.X hiSlot).Flag} {x : (z.Pool s).Pt}
   (l : Low s)
   (p : (z.Pool s).Projects ((z.main.poolHigh s hiSlot).map X) x)
@@ -37,7 +36,7 @@ include p
 theorem competitor (box : x.box (gS.res amplitude)) :
     ∃ T : (z.main.X s).Flag, T.box amplitude ∧
       (outlook z s X T).val ≤ₐ[gS.v] ((z.localTube l).symm.envelope.D x).val := by
-  obtain ⟨T,_,q,t,u⟩ := (Rails.good (z.lReg l)).clipped
+  obtain ⟨T, _, q, t, u⟩ := (bar_good (z.lReg l)).clipped
     ((z.localTube l).symm.ticket x) (a := amplitude) (by trop) (by trop)
   rw [((z.localTube l).symm.envelope.box box).clip] at q
   change (z.Pool s).Projects ((z.main.poolLow s hiSlot).map T) _ at q

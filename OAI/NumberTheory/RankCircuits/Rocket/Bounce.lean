@@ -12,12 +12,11 @@ public import OAI.NumberTheory.RankCircuits.Crystal.Shellac
 noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.Archive
-open Square Igneous NSA Growth HX Arena Tunnel
+open Square Igneous NSA Growth HX Arena
 variable (z : Archive) [z.Ukulele]
-variable [Rails] {s : Slot}
+variable {s : Slot}
 
 open Harp
-omit [Rails] in
 lemma hiHarp_eq : z.hiHarp = z.stageHarp hiSlot := by
   unfold hiHarp stageHarp
   congr 1

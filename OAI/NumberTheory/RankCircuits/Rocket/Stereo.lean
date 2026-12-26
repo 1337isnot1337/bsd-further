@@ -9,7 +9,7 @@ noncomputable section
 
 
 namespace OAI.NumberTheory.RankCircuits
-open Square Igneous NSA Growth HX Arena Tunnel Dynamo
+open Square Igneous NSA Growth HX Arena Dynamo
 
 /-- Exact optimizer success bridges linkage, even without any compactness. -/
 lemma Arena.Tube.Carries.send_best
@@ -24,7 +24,7 @@ lemma Arena.Tube.Carries.send_best
 
 namespace Archive
 variable (z : Archive)
-variable [Rails] {s : Slot}
+variable {s : Slot}
 
 /-- Match a loss all along. -/
 def Simulcast (l : Low s) (L : Loss z.Z) (M : Loss (z.Pool s)) : Prop :=

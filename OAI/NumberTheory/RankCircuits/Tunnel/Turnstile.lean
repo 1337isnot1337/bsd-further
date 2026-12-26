@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.Tunnel.Toll
 public import OAI.NumberTheory.RankCircuits.Tunnel.Witness
 public import OAI.NumberTheory.RankCircuits.Crystal.Motorway
+import OAI.NumberTheory.RankCircuits.VF.Sideways
 
 @[expose] public section
 noncomputable section
@@ -12,7 +13,6 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace OAI.NumberTheory.RankCircuits.Archive
 open NSA Growth Igneous Square HX VF Tunnel ScaleSeq
-variable [Rails]
 variable (z : Archive) {s : Slot}
 
 variable (l : Low s)
@@ -22,7 +22,7 @@ theorem roofTube_couples' (i : (z.main.X hiSlot).Aut) (w : z.main.Cabs)
     (cost : ∀ {X}, X.Fits gS →
       highCost z (i.move X) =ₐ[z.main.G.res gS.v] highCost z X) :
     (z.roofTube l).Couples (z.High.act i) (z.poolDrive s w.hiToLo) := by
-  refine Bar.couples (Rails.good (z.hReg l)) i _ (z.main.poolHigh_tether (z.stop_unram l) t) ?_
+  refine Bar.couples (bar_good (z.hReg l)) i _ (z.main.poolHigh_tether (z.stop_unram l) t) ?_
   intro X h
   rw [Region.bar_charge,Region.bar_charge]
   exact cost h
@@ -41,7 +41,7 @@ theorem localTube_couples' (i : (z.main.X s).Aut) (w : z.main.Cabs)
     (cost : ∀ {X}, X.Fits gS →
       lowCost z s (i.move X) =ₐ[z.main.G.res gS.v] lowCost z s X) :
     (z.localTube l).Couples ((z.stageView s).act i) (z.poolDrive s w) := by
-  refine Bar.couples (Rails.good (z.lReg l)) i _ (z.main.poolLow_tether (z.stop_unram l) t) ?_
+  refine Bar.couples (bar_good (z.lReg l)) i _ (z.main.poolLow_tether (z.stop_unram l) t) ?_
   intro X h
   rw [Region.bar_charge,Region.bar_charge]
   exact cost h
@@ -58,18 +58,16 @@ theorem localTube_couples (i : (z.main.X s).Aut) (w : z.main.Cabs)
 variable {A : ActorMat z.E} (h : Varnish z.E A)
 include h
 
-omit [Rails] in
 theorem varnish_price :
     z.main.price (z.mainActor A) ≺ₐ[gS.v] wickRatio := by
   have w := (h.1.clone z.mainActor_clone).price
   unfold Params.price; trop [NF.price_nonneg (z.mainActor A)]
 
-omit [Rails] h in
+omit h in
 private theorem varnish_hilo :
     (Cab.vert (z.mainActor A)).hiToLo = Cab.vert (z.mainActor A) := by standardize; rfl
 
 include l in
-omit [Rails] in
 private theorem varnish_tether {t} (v : z.main.Live t) :
     ∀ p, z.Stop s p → z.main.Tether t p (z.stagePilot t A) (Cab.vert (z.mainActor A)) :=
   fun p hp => z.tether_stagePilot v (z.main.hits_has hp) (z.stop_unram l p hp)
@@ -77,7 +75,7 @@ private theorem varnish_tether {t} (v : z.main.Live t) :
 
 private theorem varnish_free {a} (r : Region z a) (v : z.main.Live r.slot) :
     ∀ u, r.expense ((z.stagePilot r.slot A).image u) =ₐ[z.main.G.res gS.v] r.expense u :=
-  Rails.cheap r (z.varnish_price h) (z.stagePilot_hom v h)
+  r.expense_vertical (by trop) (z.stagePilot_hom v h) (z.varnish_price h)
 
 theorem roofTube_varnish :
     (z.roofTube l).Couples (z.stageOp hiSlot A) (z.poolAct s A) := by

@@ -9,10 +9,9 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits
 
 namespace Igneous.HighSeas
-open NSA Growth ScaleSeq Crystal.Deck Arena.Pt Archive Dynamo Freeze Harp.Instrument Square Tunnel
+open NSA Growth ScaleSeq Crystal.Deck Arena.Pt Archive Dynamo Freeze Harp.Instrument Square
 set_option linter.unusedSectionVars false
 
-variable [Rails]
 variable {z : Archive} [z.Ukulele] [z.Printer] (R : Cruise z)
 
 /-- Raw unsailed Sharp, as a function of clock offsets. -/
