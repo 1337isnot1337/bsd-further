@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Multilinear.Curry
 
 /-!
 # Determinant gluing
@@ -59,10 +61,9 @@ private theorem separate (M : A → B → Matrix I I ℤ) (r c : I → Bool)
 and the identity on the others. -/
 def masked {R : Type} [CommRing R] (D : Matrix I I R) (U : Matrix I J R)
     (V : Matrix J I R) (s : Finset J) : Matrix (I ⊕ J) (I ⊕ J) R :=
-  Matrix.of fun i j => match i with
-    | .inl a => Sum.elim (D a) (U a) j
-    | .inr b => if b ∈ s then Sum.elim (fun k => -V b k) (fun _ => 0) j
-        else Sum.elim (fun _ => 0) ((1 : Matrix J J R) b) j
+  Matrix.of <| Sum.elim (fun a => Sum.elim (D a) (U a)) fun b =>
+    if b ∈ s then Sum.elim (fun k => -V b k) (fun _ => 0)
+    else Sum.elim (fun _ => 0) ((1 : Matrix J J R) b)
 
 theorem expand {R : Type} [CommRing R] (D : Matrix I I R) (U : Matrix I J R)
     (V : Matrix J I R) (t : J → R) :
@@ -70,33 +71,21 @@ theorem expand {R : Type} [CommRing R] (D : Matrix I I R) (U : Matrix I J R)
       ∑ s : Finset J, (∏ i ∈ s, t i) * (masked D U V s).det := by
   let W := Matrix.of fun i j => t i * V i j
   rw [← sub_neg_eq_add, ← Matrix.mul_neg, ← det_fromBlocks_one₂₂]
-  have rowExp (M : Matrix (I ⊕ J) (I ⊕ J) R) := (det_transpose M).symm.trans (det_apply' M.transpose)
-  simp only [rowExp, Fintype.prod_sum_type, transpose_apply, mul_sum]
-  rw [sum_comm (s := (univ : Finset (Finset J)))]
-  apply sum_congr rfl
-  intro σ _
-  let Y (j : J) := Sum.elim (fun i => -V j i) (fun _ : J => 0) (σ (.inr j))
-  let Z (j : J) := Sum.elim (fun _ : I => 0) ((1 : Matrix J J R) j) (σ (.inr j))
-  have h (j : J) : fromBlocks D U (-W) 1 (.inr j) (σ (.inr j)) = t j * Y j + Z j := by
-    unfold Y Z
-    cases σ (.inr j) <;> simp [W]
-  unfold W at h
-  simp_rw [h]
-  rw [Fintype.prod_add, mul_sum, mul_sum]
-  apply sum_congr rfl
-  intro s _
-  have top (i : I) : fromBlocks D U (-W) 1 (.inl i) (σ (.inl i)) =
-      masked D U V s (.inl i) (σ (.inl i)) := by
-    cases σ (.inl i) <;> simp [masked]
-  unfold W at top
-  have bot : (∏ i, masked D U V s (.inr i) (σ (.inr i))) =
-      (∏ i ∈ s, Y i) * ∏ i ∈ sᶜ, Z i := by
-    rw [← prod_mul_prod_compl s]
-    exact congrArg₂ (· * ·) (prod_congr rfl fun i hi => by simp [masked, hi, Y])
-      (prod_congr rfl fun i hi => by simp [masked, mem_compl.mp hi, Z])
-  simp_rw [top]
-  rw [bot, prod_mul_distrib]
-  ac_rfl
+  -- Freeze the top block. Each bottom row is a weighted coupling plus an identity row.
+  let top (i : I) := Sum.elim (D i) (U i)
+  let F := (detRowAlternating (n := I ⊕ J) (R := R)).toMultilinearMap.currySum top
+  let coupling (j : J) := Sum.elim (fun i => -V j i) (fun _ : J => (0 : R))
+  let unit (j : J) := Sum.elim (fun _ : I => (0 : R)) ((1 : Matrix J J R) j)
+  let rows (j : J) := Sum.elim ((-W) j) ((1 : Matrix J J R) j)
+  have h : rows = (fun j => t j • coupling j) + unit := by
+    funext j k
+    cases k <;> simp [rows, W, coupling, unit]
+  change F rows = _
+  rw [h, F.map_add_univ]
+  refine sum_congr rfl fun s _ => ?_
+  change _ = (∏ j ∈ s, t j) • F (s.piecewise coupling unit)
+  rw [← F.map_piecewise_smul]
+  exact congrArg F (funext fun j => by by_cases hj : j ∈ s <;> simp [Finset.piecewise, hj])
 
 /-- The diagonal block, emissions and receptions at one end. -/
 structure Port (I J : Type) where
@@ -130,11 +119,12 @@ private theorem fixed (color : J → Bool) (s : Finset J) :
   · rintro a b ((i|i)|i) j
     all_goals
       rcases j with (j|j)|j
-      all_goals simp [term, masked, inputs, outputs, corePair, r, c, side, one_apply] <;> grind
+      all_goals
+        simp [term, masked, ite_apply, inputs, outputs, corePair, r, c, side, one_apply] <;> grind
   · rintro a b b' ((i|i)|i) ((j|j)|j)
-    all_goals simp [term, masked, inputs, outputs, corePair, c, side] <;> grind
+    all_goals simp [term, masked, ite_apply, inputs, outputs, corePair, c, side] <;> grind
   · rintro a a' b ((i|i)|i) ((j|j)|j)
-    all_goals simp [term, masked, inputs, outputs, corePair, c, side] <;> grind
+    all_goals simp [term, masked, ite_apply, inputs, outputs, corePair, c, side] <;> grind
 
 def join {R : Type} [CommRing R] (color : J → Bool) (a b : Port I J) (t : J → R) :
     Matrix (I ⊕ I) (I ⊕ I) R :=
@@ -160,7 +150,7 @@ theorem glue {R : Type} [CommRing R] (color : J → Bool) (t : J → R) :
   congr 1
   ext i j
   rcases i with i|i <;> rcases j with j|j <;>
-    simp [V, term, masked, one_apply]
+    simp [V, term, masked, ite_apply, one_apply]
 
 end Port
 end OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Compound
