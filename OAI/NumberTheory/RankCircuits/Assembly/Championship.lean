@@ -16,16 +16,13 @@ open NSA Growth HX HX.Obj Square Igneous Freeze VF
 variable {z : Archive}
 
 namespace Cab
-open ScaleSeq St Filter SQ Eng Collision
+open ScaleSeq St Filter Collision
 
 variable {F : Cab z} {G : Gear z.rankR} {K : ℝ}
 
 variable {ε ξ : ℝˢ} (M : Compass F ξ ε)
 
-variable [Engine]
-
-theorem Clutch.budget (c : F.Clutch G ε K)
-    (u : Por.Span F ξ ε) :
+theorem Clutch.budget (c : F.Clutch G ε K) (u : Por.Span F ξ ε) :
     Budget G M.tracks (1024*K) := by
   intro I E _ _ L leg
   choose B b using c.bank L leg

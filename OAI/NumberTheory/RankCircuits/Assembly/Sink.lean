@@ -18,9 +18,7 @@ open NSA Growth HX HX.Obj Square Igneous Freeze VF
 
 variable {z : Archive}
 
-open SQ Eng Collision Filter
-
-variable [Engine]
+open Collision Filter
 
 /-- Choose the reference games and tracks simultaneously; deduce the layout bounds. -/
 theorem Cab.airBudget (F : Cab z) (r : F.Lit) (c : F.Choreography)

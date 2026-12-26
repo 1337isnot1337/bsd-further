@@ -38,12 +38,13 @@ theorem award (h : t.References R) :
     xtrop +cash only [b]
 end Tableau
 
-/-- Engine seam discharged. -/
-theorem engine : Engine where
-  award := by
-    intro z k D _ Q m ε lam b τ a X Y xa ya x y valid pay
-    let t : Tableau k D := ⟨Q,m,ε,lam,b,τ,a,X,Y,xa,ya,x,y,valid,pay⟩
-    obtain ⟨R,h⟩ := t.references
-    exact ⟨R,Tableau.award h⟩
+/-- A valid board whose anchor pays has reference outcomes satisfying the award. -/
+theorem Board.Valid.exists_award {Q : Board z I} {m : Scale} {ε lam b τ : ℝˢ} {a : Slot}
+    {X Y : k.space.Flag} {xa ya : (z.X a).Flag} {x y : Q.Flags}
+    (valid : Q.Valid k m ε lam b a X Y xa ya x y) (pay : AnchorPay k m ε lam τ a xa ya) :
+    ∃ R, Q.Award k m ε lam b τ X Y x y R := by
+  let t : Tableau k I := ⟨Q, m, ε, lam, b, τ, a, X, Y, xa, ya, x, y, valid, pay⟩
+  obtain ⟨R, h⟩ := t.references
+  exact ⟨R, Tableau.award h⟩
 
 end OAI.NumberTheory.RankCircuits.SQ.Eng

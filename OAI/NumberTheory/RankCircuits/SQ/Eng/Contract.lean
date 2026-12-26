@@ -33,13 +33,4 @@ structure Award [Fintype I] (Q : Board z I) (k : Setup z)
 
 end Board
 
-/-- ENG seam. -/
-class Engine : Prop where
-  award {z : Station} {k : Setup z} {I : Type} [Fintype I] {Q : Board z I}
-      {m : Scale} {ε lam b τ : ℝˢ} {a : Slot} {X Y : k.space.Flag}
-      {xa ya : (z.X a).Flag} {x y : Q.Flags}
-      (valid : Q.Valid k m ε lam b a X Y xa ya x y)
-      (pay : AnchorPay k m ε lam τ a xa ya) :
-    ∃ R, Q.Award k m ε lam b τ X Y x y R
-
 end OAI.NumberTheory.RankCircuits.SQ.Eng

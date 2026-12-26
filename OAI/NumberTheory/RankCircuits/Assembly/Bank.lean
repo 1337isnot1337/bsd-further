@@ -16,7 +16,7 @@ open NSA Growth HX HX.Obj Square Igneous Freeze VF
 variable {z : Archive}
 
 namespace Cab
-open ScaleSeq St Filter SQ Eng Collision
+open ScaleSeq St Filter Collision
 
 variable {F : Cab z} {G : Gear z.rankR} {K : ℝ}
 
@@ -60,8 +60,7 @@ lemma Clutch.bank_of (c : F.Clutch G ε K)
 
 end
 
-theorem Clutch.bank [Engine] [Fintype I]
-    (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (i : I × Bool) :
+theorem Clutch.bank [Fintype I] (leg : L.Legal (airspace z)) (c : F.Clutch G ε K) (i : I × Bool) :
     ∃ R, Bank (ε:=ε) L.d (L.slot i) F G K R := by
   obtain ⟨_,_,R,a⟩ := (c.prize L (L.slot i) none leg).exists
   refine ⟨R i, c.bank_of L.d (L.slot i) _ ⟨(a.box i).fits (by trop only),a.near i⟩ ?_⟩
