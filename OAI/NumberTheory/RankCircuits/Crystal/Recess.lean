@@ -33,8 +33,7 @@ lemma hit (N n : ℕ) (x : FinEmb K q → K) (z : K)
   have qpos := q.prop.pos
   have dne : d ≠ 0 := by unfold d; positivity
   obtain ⟨y,arch,aim,away⟩ := Pas.approx_prime d dne x z hx
-  have nn p (m : ℕ) : ‖(m : Cp p)‖ ≤ 1 := by
-    rw [cp_norm_nat]; simpa using Padic.norm_int_le_one (p:=p.val) m
+  have nn p (m : ℕ) : ‖(m : Cp p)‖ ≤ 1 := natCast_mem (cpInt p) m
   refine ⟨y,?_,?_,fun p ne v => (away p ne v).trans (nn ..),?_⟩
   · intro σ
     refine (arch σ).trans (exp_le_exp.mpr ?_)

@@ -9,21 +9,9 @@ open Classical
 
 variable {K : Type*} [Field K] {p : Nat.Primes}
 
-def tin (w : FinEmb K p) : Subring K where
-  carrier := {x | ‖w x‖ ≤ 1}
-  zero_mem' := by simp
-  one_mem' := by simp
-  add_mem' := by
-    rintro x y (hx : ‖w x‖ ≤ 1) (hy : ‖w y‖ ≤ 1)
-    change ‖w (x+y)‖ ≤ _
-    rw [map_add]
-    exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le hx hy)
-  mul_mem' := by
-    rintro x y (hx : ‖w x‖ ≤ 1) (hy : ‖w y‖ ≤ 1)
-    change ‖w (x*y)‖ ≤ _
-    rw [map_mul, norm_mul]
-    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right hx (norm_nonneg _) hy
-  neg_mem' := by simp
+/-- The elements integral at the finite embedding `w`. -/
+def tin (w : FinEmb K p) : Subring K :=
+  (cpInt p).toSubring.comap w
 
 variable (w : FinEmb K p) (e : ℕ)
 
@@ -90,12 +78,13 @@ lemma clip_mul (hx : x ∈ tin w) (hy : y ∈ tin w) :
 
 lemma clip_sum {ι : Type*} {f : ι → K} (hf : ∀ i, f i ∈ tin w) (s : Finset ι) :
     clip w e (∑ i ∈ s, f i) = ∑ i ∈ s, clip w e (f i) := by
-
-  induction s using Finset.induction with
-  | empty => simp [clip_zero]
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi,Finset.sum_insert hi,
-      clip_add e (hf i) (sum_mem (fun i _ => hf i)),ih]
+  let g : ι → tin w := fun i => ⟨f i, hf i⟩
+  calc
+    _ = clip w e (↑(∑ i ∈ s, g i) : K) :=
+      congrArg (clip w e) (map_sum (tin w).subtype g s).symm
+    _ = _ := by
+      rw [clip_val, map_sum]
+      exact Finset.sum_congr rfl fun i _ => (clip_val w e (g i)).symm
 
 variable {I J D : Type*}
 
