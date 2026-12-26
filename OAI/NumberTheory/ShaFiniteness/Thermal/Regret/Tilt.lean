@@ -12,7 +12,7 @@ on each cell by θ times that slot's score. Such shifts will be
 implemented by shearing. Here we prove the two simultaneous upper
 bounds on the sum of biased cells. The comparison from the smaller
 scale is pointwise in slots. For the larger scale, cap the secant
-by reading the score max(T, 2T-s) at the smaller scale. The gain
+by reading the score max(T, 2T - s) at the smaller scale. The gain
 above T on a gate is exactly the premium for the strike s. The
 argument uses monotonicity of the response in its input only.
 -/
@@ -83,7 +83,7 @@ private lemma raised_wall (hc : 0 < c) (s k) :
   ring_nf
 
 private lemma raised_dominates (hc : 0 < c) (s) (I : Seg r.Tan) :
-    2 * I.d (r.voices n (2*c)) - s * I.d (r.ν none) ≤ I.d (r.raised n c s) := by
+    2 * I.d (r.voices n (2 * c)) - s * I.d (r.ν none) ≤ I.d (r.raised n c s) := by
   rw [d_voices, ← d_avg, Finset.mul_expect, Finset.mul_expect, ← Finset.expect_sub_distrib,
     Seg.d, raised, raised, ← Finset.expect_sub_distrib]
   refine avg_le fun i => ?_
@@ -131,7 +131,7 @@ lemma tilted_upper_scale (hc : 0 < c) (z x) :
     rw [← r.pane_tails n hc]
     simp only [Seg.d, gapFn, Seg.slice, Seg.mk_fst, Seg.mk_snd, pane, ← r.raised_wall n hc]
     ring
-  rw [g, cell, cell, d_Q, d_Q, one_mul (2*c), D.localZ_shift]
+  rw [g, cell, cell, d_Q, d_Q, one_mul (2 * c), D.localZ_shift]
   linear_combination ρ p * r.raised_dominates n hc (D.localZ 1 z j) ((r.pane n j).slice x) +
     ((r.pane n j).slice x).d (r.ν none) * D.localZ_eq 1 z j
 
