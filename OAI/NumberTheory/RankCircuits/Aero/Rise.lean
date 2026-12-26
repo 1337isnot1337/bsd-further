@@ -77,7 +77,7 @@ def up (A : Book F.M) (p : Pair F.M) (T : ℝ) :=
 
 lemma rise_map (A : Book F.M) (p : Pair F.M) :
     d.rise i (A.map F.site) (p.map F.site) = d.up i F A p i.t := by
-  simp [rise,rentUp,rent,up,thermal,pairs_map,Finset.image_image]
+  simp [rise,rentUp,rent,up,thermal,Book.pairs_map,Finset.image_image]
   rfl
 
 variable {A : Book F.M} {p : Pair F.M}

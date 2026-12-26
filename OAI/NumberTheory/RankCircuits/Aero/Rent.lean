@@ -28,11 +28,8 @@ lemma cozy_more {A : Book X} {q : Pair X} (hl : q.score < A.row.score) :
     Good A.row (A.pairs ∪ {q}) := by
   simpa [Good,hl] using cozy A
 
-lemma pairs_map (A : Book X) (f : X → Y) :
-    (A.map f).pairs = A.pairs.image (Pair.map f) := by simp [Book.pairs,Book.map]
-
 lemma fits_map {A B : Book X} (h : A.Fits B) (f : X → Y) : (A.map f).Fits (B.map f) := by
-  rw [Book.Fits,pairs_map,pairs_map]
+  rw [Book.Fits,Book.pairs_map,Book.pairs_map]
   intro q hq
   obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hq
   obtain ⟨r,hr,e⟩ := h p hp

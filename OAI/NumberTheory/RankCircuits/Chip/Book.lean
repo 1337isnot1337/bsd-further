@@ -62,6 +62,9 @@ def map (f : X → Y) (A : Book X) : Book Y := ⟨
     exact A.strict p hp
 ⟩
 
+lemma pairs_map (A : Book X) (f : X → Y) :
+    (A.map f).pairs = A.pairs.image (Pair.map f) := by simp [Book.pairs, Book.map]
+
 def profile [NormedAddCommGroup X] [InnerProductSpace ℝ X] (A : Book X) (k : X) : ℝ :=
   A.pairs.sup' A.pairs_nonempty fun p => p.profile k
 

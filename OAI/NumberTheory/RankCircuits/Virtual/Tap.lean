@@ -34,9 +34,6 @@ variable {X Y : Type}
 lemma fits_map {p q : Pair X} (h : p.Fits q) (f : X → Y) :
     (p.map f).Fits (q.map f) := ⟨congrArg f h.1,h.2⟩
 
-lemma pairs_map (A : Book X) (f : X → Y) :
-    (A.map f).pairs = A.pairs.image (Pair.map f) := by simp [Book.pairs, Book.map]
-
 def Under (p : Pair X) (s : Finset (Pair X)) : Prop :=
   ∃ q ∈ s, p.Fits q
 

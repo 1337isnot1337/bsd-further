@@ -44,7 +44,7 @@ lemma fork_lower (s : F.Slot) :
   let b := (c.cut n s).map C.site
   have incl : b.lo ∈ b.B.pairs := by
     change _ ∈ (c.logbook n s).pairs
-    rw [logbook,Inner.pairs_map]
+    rw [logbook,Book.pairs_map]
     exact Finset.mem_image_of_mem _ (c.center_mem n s)
   have dummy : d.rentUp i b.B b.lo = d.rent i b.B := by
     rw [Inner.rentUp,Inner.rent,Finset.union_singleton,Finset.insert_eq_of_mem incl]

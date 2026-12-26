@@ -369,7 +369,7 @@ omit [Finite α] [Nonempty α] in
 private lemma licensed_has {t : Tape S L α} {n} {A : Book F.M}
     (h : Licensed T A n) (g : ∀ p ∈ T, Has t n z (plot F p n)) :
     HasBook t n z (A.map F.site) := by
-  intro q hq; rw [pairs_map] at hq
+  intro q hq; rw [Book.pairs_map] at hq
   obtain ⟨q,hq',rfl⟩ := Finset.mem_image.mp hq
   obtain ⟨p,hp,fit⟩ := h q hq'
   obtain ⟨p,hp',rfl⟩ := Finset.mem_image.mp hp
@@ -414,7 +414,7 @@ lemma Exposes.row_line (h : W.Exposes r z (design F s))
   obtain ⟨q,hq,fit⟩ := hn
   refine ⟨q.map F.site,?_,fits_map fit F.site⟩
   rw [design,Split.map]
-  simpa [pairs_map] using Finset.mem_image_of_mem (Pair.map F.site) hq
+  simpa [Book.pairs_map] using Finset.mem_image_of_mem (Pair.map F.site) hq
 
 end XWorld
 end OAI.NumberTheory.RankCircuits.Virtual
