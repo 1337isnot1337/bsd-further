@@ -57,7 +57,9 @@ theorem left {c} (p : Span G a c) (h : c ≤ b)
   rw [e]
   exact s.congr _ _ (fun t lo _ => by simp only [lo,true_and])
 
-@[legal_def 4] def clip (_s : Span G a b) (t : ℝˢ) := max a (min b t)
+def clip (_s : Span G a b) (t : ℝˢ) := max a (min b t)
+
+@[legal] theorem legal_clip : Legal s.clip := by unfold clip; legal
 
 theorem clip_mod (t) : G.Mod (s.clip t) := by
   unfold clip; xtrop only [s.lo,s.hi]
