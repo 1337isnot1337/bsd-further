@@ -18,13 +18,6 @@ variable {x y z : E.Ω → ZMod m}
 
 open Set
 
-lemma side_strict {f : Face ι} (ne : f ≠ 0) (low : k.carrier ⊆ side f)
-    {p : Mom ι} (m : p ∈ interior k.cone) : f p < 0 := by
-  have h : k.cone ⊆ f ⁻¹' Iic 0 := fun _ => side_cone low
-  have t := interior_mono h m
-  rw [interior_half ne] at t
-  exact t
-
 /-- Cellwise comparison. -/
 def Facing (k l : Sector ι) : Prop := k ≤ l ∨ Disjoint (interior k.cone) l.cone
 
