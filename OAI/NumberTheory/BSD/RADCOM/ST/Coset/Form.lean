@@ -1,11 +1,13 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Defs
 import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Extend
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 public section
 
@@ -48,7 +50,7 @@ neutral generic cuts. -/
 @[expose] def Integral (m : Set (Z G)) : Prop :=
   ∃ f, F.fam.IsHom F.fam f ∧ ∀ B w, W.η.arr (f (.slot B w)) = F.proj B w m
 
-variable {F} [KernelTheory] (h : F.Valid) {m : Set (Z G)}
+variable {F} (h : F.Valid) {m : Set (Z G)}
 include h
 
 private theorem Blind.rad {u v : ℝ} {x y : W.G.Cut}
@@ -65,7 +67,7 @@ private theorem Blind.eval {w} {x} (hx : Blind F w m x) (hm : MeasurableSet m) (
   rw [h.k.ker_of_le_box B.profile.piece_le, h.k.slotKer_proj B w hm, map_comap]
   exact inf_le_right
 
-omit h [KernelTheory] [W.Here] in
+omit h [W.Here] in
 private theorem Tomography.projection {w} (hw : Tomography F m w) :
     ∃ p : W.G.Arr, p.Proj (W.η.ob (F.fam.T w)) ∧ W.Integral (F.fam.T w) (F.fam.T w) p ∧
       Blind F w m p.ker ∧ Blind F w mᶜ p.im := by

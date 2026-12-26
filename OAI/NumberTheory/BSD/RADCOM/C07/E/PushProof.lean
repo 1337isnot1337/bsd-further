@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
@@ -15,6 +14,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Slot
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Wt
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Kernel transport
@@ -92,7 +92,7 @@ private theorem separates_iff (h : ∀ B w P, F'.charge B w P = F.charge B w P) 
   unfold Separates
   rw [funext fun B => funext (h B 0)]
 
-private theorem pushLaw [KernelTheory] [EvalTheory] [f.Here]
+private theorem pushLaw [EvalTheory] [f.Here]
     (v : F.Valid) : F.PushLaw f := by
   have c (B w P) : (F.push f).charge B w P = F.charge B w P := by
     unfold charge
@@ -140,7 +140,7 @@ private theorem right_cost (a : W.Neutral A) (p : 0 < W.r A) {B X} (x : W.Host B
       ← sub_mul, mul_div_mul_right _ _ p.ne']
   · rw [ite_eq_right r, ite_eq_right (hr.not.mpr r)]
 
-private theorem rightLaw [KernelTheory] [EvalTheory]
+private theorem rightLaw [EvalTheory]
     (v : F.Valid) (a : W.Neutral A) (p : 0 < W.r A) : F.RightLaw A := by
   have c (B w P) : (F.right A).charge B w P = F.charge B w P := by
     unfold charge
@@ -154,7 +154,7 @@ private theorem rightLaw [KernelTheory] [EvalTheory]
 
 end Right
 
-public theorem pushService [EvalTheory] [KernelTheory] : PushThm where
+public theorem pushService [EvalTheory] : PushThm where
   push h f := pushLaw f h
   right h _ ha hp := rightLaw h ha hp
 

@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Energy.Savings
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Three
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Loss.Sum
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Collision savings bounded by degree loss
@@ -52,7 +53,7 @@ lemma overlap_pair (I : Band) (x : Z G) {A : Box}
 
 open Sheet OAI.NumberTheory.HeckeWeil.AR
 
-variable [EvalTheory] [KernelTheory]
+variable [EvalTheory]
 variable
   {W : Coh} [W.Here]
   {S : GoodSet} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
@@ -211,7 +212,7 @@ lemma Seeded.bump (h : F.Seeded R) {U : Set (Z G)} (hU : U ∈ 𝓝 (1 : Z G)) :
 
 /-- The collision law of a ready phase. -/
 public theorem Ready.collision [W.TorComplete]
-    [KernelTheory] [PrSlotTheory] (h : F.Ready R) :
+    [PrSlotTheory] (h : F.Ready R) :
     CollisionLaw R F.h (fun B => F.charge B 0) where
   ae {P Q} heq {w} _ := by
     have e : F.intensity.δ P Q = 0 := by

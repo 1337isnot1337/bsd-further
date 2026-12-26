@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Hermite
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Local collision defect
@@ -99,7 +100,7 @@ variable [EvalTheory] {W : Coh} [W.Here] {S : GoodSet} {G : QGroup}
 def stain (D : ℝ) (X : W.C.Cut) (B : Box) (P : Profile G) :=
   ω.len.common (F.LS p w D B) ((F.eva p w D B).map X) (F.locSlotKer p D B w P)
 
-variable [KernelTheory] {F p} {R : Rotation (W.evalBase S) G}
+variable {F p} {R : Rotation (W.evalBase S) G}
   {D : ℝ} {B : Box} {P : Profile G}
 
 namespace Prefull

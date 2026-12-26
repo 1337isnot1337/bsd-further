@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 public import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Task
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawNegative
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawPeriod
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
@@ -35,7 +34,7 @@ open Filter Topology
 
 variable
   {D : Coh} [EvalTheory] [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm]
-  [KernelTheory] [PrSlotTheory] [HatTheory]
+  [PrSlotTheory] [HatTheory]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   [R.rotor.Law] [R.rotor.HasTapes]
   (h : F.Ready R)
@@ -150,7 +149,7 @@ end Renew.RawProof
 namespace Renew
 open Filter
 
-variable [EvalTheory] [C08.PhasePriceTheory] [InputThm] [KernelTheory] [PrSlotTheory] [HatTheory]
+variable [EvalTheory] [C08.PhasePriceTheory] [InputThm] [PrSlotTheory] [HatTheory]
   [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 

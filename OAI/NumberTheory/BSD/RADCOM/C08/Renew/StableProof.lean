@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableTask
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.StableHigh
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Tensor
@@ -74,7 +73,7 @@ local notation "jc" => W.r C - h
 local notation "cyl" => Ob.full (W.η.ob C)
 
 section
-variable [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
+variable [EvalTheory] {R : Rotation (W.evalBase S) G}
 
 private theorem estimate (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) (hh : 0 < B.h) {a} (ha : B.ell ≤ a) :
@@ -161,7 +160,7 @@ private theorem split (hs : B.Split boxes) :
 
 end Split
 
-public theorem stable_rank [EvalTheory] [KernelTheory] {R : Rotation (W.evalBase S) G}
+public theorem stable_rank [EvalTheory] {R : Rotation (W.evalBase S) G}
     (hr : F.Ready R) (hc : CutSystem F C h Y U)
     (hx : F.Stable B x) (w) :
     len (x w) * h ≤ len (U B w ⊓ x w * cyl) := by

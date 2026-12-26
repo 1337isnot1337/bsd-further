@@ -3,11 +3,12 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Decoder
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Coarea
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Paying for a directional score
@@ -85,7 +86,7 @@ namespace Realizes
 variable (h : c.Realizes F B label turn)
 include h
 
-public lemma cost [KernelTheory] (v : F.Valid) :
+public lemma cost (v : F.Valid) :
     Cost (range c.token) (c.rate F B) where
   toSeeds := c.seeds
   nil := by
@@ -245,7 +246,7 @@ private lemma meas_Y (w e l q) : Measurable (c.signalY label w e l q) := by
   unfold signalY
   simpa only [Function.comp_def] using cont.measurable.comp (h.meas_out.prodMk h.good.laws.coord_law.measurable)
 
-variable [KernelTheory] {K L : ℝ}
+variable {K L : ℝ}
 include h v
 
 private lemma single (hk : 0 ≤ K) (hl : 0 ≤ L)

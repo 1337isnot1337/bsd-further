@@ -59,7 +59,7 @@ private theorem to_cal
       (s.fromP_cal hflat hy) (pk k) (pk (k + 1)) (s.qualified u k safe τ)
   exact ⟨fun k => (cell k).left_meet, fun ha hw i k _ => (cell k).cell ha hw i⟩
 
-variable [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory]
+variable [TilingTheory] [PhaseRF.PushThm] [PhaseRF.PrSlotTheory]
 
 private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
   -- At each scale the same partition calibrates every safe lifted cut.
@@ -86,7 +86,7 @@ private theorem works : Stable s.s s.M s.o.J s.p s.B s.ta s.tw s.A s.F s.g := by
 end Scene
 
 public theorem grade
-    [TilingTheory] [PhaseRF.PushThm] [PhaseRF.KernelTheory] [Pen.Laws] [VMark.JointTheory]
+    [TilingTheory] [PhaseRF.PushThm] [Pen.Laws] [VMark.JointTheory]
     [VMark.PECTheory] [PhaseV.ProfileTheory] [Coh.HJetAPI] [Eul.GramTheory]
     [PhaseRF.PrSlotTheory] : Grade where
   prepare := by

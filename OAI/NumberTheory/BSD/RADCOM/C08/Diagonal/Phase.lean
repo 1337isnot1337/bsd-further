@@ -3,13 +3,13 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
 public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Input
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08
 
 public theorem phasePriceTheory
-    [EvalTheory] [PhaseRF.KernelTheory] [PhaseRF.InputThm]
+    [EvalTheory] [PhaseRF.InputThm]
     : PhasePriceTheory where
   bridge {W} _ _ _ _ _ {F R} h := by
     have : R.rotor.Law := Rotation.rotor_law h.rotation_haar

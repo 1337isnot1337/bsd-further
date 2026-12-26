@@ -2,13 +2,13 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
 public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.PhaseTape
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Frame
 import OAI.NumberTheory.BSD.RADCOM.ST.Haar
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
 import OAI.NumberTheory.BSD.RADCOM.ST.Propagate
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Density
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet
@@ -16,7 +16,7 @@ open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet
 section
 
 variable
-  [EvalTheory] [KernelTheory]
+  [EvalTheory]
   {W : Coh} [W.Here]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} {U : Ultrafilter ℝ}
 
@@ -53,7 +53,7 @@ public theorem prefull_of_haar [CheapService] (h : F.Seeded R) (r : R.Haar) : F.
 
 end
 
-public theorem finish [EvalTheory] [KernelTheory] [CheapService] [CosetService]
+public theorem finish [EvalTheory] [CheapService] [CosetService]
     : FinishService where
   haar {_} _ _ {_ _ _ R} h full {_} trace minimal :=
     R.haar_iff.mpr fun _ hU =>

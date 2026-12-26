@@ -58,7 +58,7 @@ variable (l)
 
 theorem build [L.Here] [C.i.Here] [FreeUl U] [W.Scaled] [D.Scaled]
     [W.TorComplete] [D.TorComplete] [HatTheory]
-    [PhaseRF.KernelTheory] [PhaseRF.PrSlotTheory] [C08.PhasePriceTheory]
+    [PhaseRF.PrSlotTheory] [C08.PhasePriceTheory]
     [PhaseRF.InputThm] [RFUITheory.{u}]
     (h : F.Ready C.R) :
     ∃ Y, ∃ a : L.Cover (l.raw F) Y, Build a := by

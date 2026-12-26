@@ -8,6 +8,7 @@ import OAI.NumberTheory.BSD.RADCOM.ST.Coset.PhaseTape
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cover
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Cost
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Integral projectors from excess
@@ -53,7 +54,7 @@ private lemma blind_lat (eq : ∀ (D : Box), D.mass = w →
 
 end Lat
 
-variable {W : Coh} [W.Here] {S : GoodSet} {F : PhaseRF W S G} [KernelTheory]
+variable {W : Coh} [W.Here] {S : GoodSet} {F : PhaseRF W S G}
 
 private lemma clear_approx (h : F.Valid) (w) (P)
     (approx : ∀ {ε : ℝ}, 0 < ε → ∃ Q,

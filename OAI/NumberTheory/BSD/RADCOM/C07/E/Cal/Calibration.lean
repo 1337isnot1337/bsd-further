@@ -4,13 +4,14 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
+public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Event
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.CutGram
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 /-!
 # Profile calibration
@@ -132,7 +133,7 @@ lemma profileLaw
 end
 
 public theorem profileTheory
-    [VMark.JointTheory] [VMark.PECTheory] [MaskTheory] [PhaseRF.KernelTheory]
+    [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
     : ProfileTheory where
   law good valid masks := by
     obtain rfl := valid.y_eq

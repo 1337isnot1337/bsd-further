@@ -134,11 +134,11 @@ theorem prValid (h : F.Ready R) {B P} (hp : F.Mark B P) :
   have := R.rotor_law h.rotation_haar
   exact ⟨(h.ps.flow hp.regular B).toIsFlow, h.hats.indu hp, inferInstance⟩
 
-theorem boxValid [KernelTheory] (h : F.Ready R) (B) :
+theorem boxValid (h : F.Ready R) (B) :
     (F.boxRack R B).Valid R :=
   h.rack_box B ▸ h.prValid (h.mark_box B)
 
-theorem valid_spool [C08.PhasePriceTheory] [KernelTheory] [InputThm]
+theorem valid_spool [C08.PhasePriceTheory] [InputThm]
     (C : Clock L S G) (h : F.Ready C.R)
     {B P} (hp : F.Mark B P) (w) :
     (C.spool (F.prRack C.R B P) w).Valid C.R.rotor.action C.c

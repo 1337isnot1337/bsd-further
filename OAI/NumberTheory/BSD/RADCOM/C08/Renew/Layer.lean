@@ -96,7 +96,7 @@ end
 namespace Line.Build
 
 variable [EvalTheory] [W.Scaled] [W.TorComplete] [HatTheory]
-  [PhaseRF.PrSlotTheory] [PhaseRF.KernelTheory] {S : GoodSet} {G : QGroup}
+  [PhaseRF.PrSlotTheory] {S : GoodSet} {G : QGroup}
   {C : Clock L S G} {l : Line C}
   {F : PhaseRF W S G} {Y : D.C.RF}
   {a : L.Cover (l.raw F) Y} (h : Build a)
