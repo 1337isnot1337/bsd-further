@@ -37,14 +37,6 @@ private lemma pair (h : IsDFan hi 1 P) (ht : t.card = 20) {a : Λ} (ha : a ∉ t
     DFanPair 1 P (P a σ) (aux P t) :=
   h.pair_one ha σ_pos.le (fun _ _ => pack_pos.le) (by rw [tsum ht, add_sub_cancel])
 
-omit [OrderBot L] in
-private lemma mirror (hp : Prism len hi P Q d) : Prism len hi Q P d where
-  le := hp.le
-  cost := hp.cost
-  left i := by rw [inf_comm]; exact hp.right i
-  right i := by rw [inf_comm]; exact hp.left i
-  meet i := by rw [inf_comm (Q _ _)]; exact hp.meet i
-
 variable [IsModularLattice L]
 
 private lemma stable (h : CompatibleDFans hi 1 1 P Q)
@@ -65,7 +57,7 @@ private lemma ride (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q d)
 
 variable [Infinite Λ]
 
-private lemma spectator (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q d)
+private lemma spectator (h : CompatibleDFans hi 1 1 P Q) (send : ∀ i, P i σ ⊓ Q i δ ≤ d)
     (hw : DFanStable hi 1 P w) (hw' : DFanStable hi 1 Q w)
     (ht : t.card = 20) :
     w ≤ (d ⊓ w) ⊔ aux P t := by
@@ -79,31 +71,25 @@ private lemma spectator (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q 
     ((hw.inf (h.stable_right ..)).splits (pair h.left ht (hu hi))).le
       (le_trans (le_inf ?_ (inf_le_left.trans inf_le_left)) le_sup_left)
       (inf_le_right.trans le_sup_right)
-  exact (le_inf inf_le_right (inf_le_left.trans inf_le_right)).trans (hp.right _)
-
-private lemma full (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q d)
-    (ht : t.card = 20) :
-    d ⊔ aux P t = hi := by
-  have hw := spectator h hp h.left.stable_hi h.right.stable_hi ht
-  rw [inf_eq_left.mpr hp.le] at hw
-  exact le_antisymm (sup_le hp.le (Finset.sup_le fun _ _ => h.left.le ..)) hw
+  exact (le_inf inf_le_right (inf_le_left.trans inf_le_right)).trans (send _)
 
 omit [IsModularLattice L] in
-private lemma len_inf (hz : len (⊥ : L) = 0) (h : IsDFan hi 1 P) (hw : DFanStable hi 1 P w)
+private lemma residue (hz : len (⊥ : L) = 0) (h : IsDFan hi 1 P) (hw : DFanStable hi 1 P w)
     (ht : t.card = 20) :
-    len (w ⊓ aux P t) = len w * (1 - σ) := by
-  rw [aux, h.rank_inf_join (.ofLen bot_le) hz hw]
+    gap w (aux P t) = σ * len w := by
+  rw [gap_eq, aux, h.rank_inf_join (.ofLen bot_le) hz hw]
   simp only [max_eq_right pack_pos.le, tsum ht, min_eq_right (sub_le_self _ σ_pos.le), div_one]
+  ring
 
 private lemma gap_aux (hz : len (⊥ : L) = 0) (h : IsDFan hi 1 P) {x : L}
     (hx : DFanStable hi 1 P x) (hw : DFanStable hi 1 P w)
     (ht : t.card = 20) :
     gap (x ⊔ aux P t) (w ⊔ aux P t) = σ * gap x w := by
-  rw [gap_eq_sup, show (x ⊔ aux P t) ⊔ (w ⊔ aux P t) = (x ⊔ w) ⊔ aux P t from by
-    rw [sup_sup_sup_comm, sup_idem], gap_eq_sup]
-  linear_combination
-    (len_val (x ⊔ w) (aux P t)) - (len_val w (aux P t)) -
-    len_inf hz h (hx.sup hw) ht + len_inf hz h hw ht
+  rw [gap_eq_sup, sup_sup_sup_comm, sup_idem, gap_eq_sup]
+  have total := residue hz h (hx.sup hw) ht
+  have part := residue hz h hw ht
+  rw [gap_eq_sup] at total part
+  linear_combination total - part
 
 omit [Infinite Λ] [IsModularLattice L] in
 private lemma lower (hz : len (⊥ : L) = 0)
@@ -123,19 +109,25 @@ private lemma lower (hz : len (⊥ : L) = 0)
   simpa only [sum_const, ht, nsmul_eq_mul, Nat.cast_ofNat]
     using sum_le_sum (s := t) (fun i _ => hp.meet i)
 
+/-- Both projections leave at least σ of the ambient rank. Their common
+kernel is counted by the same twenty packet intersections. -/
 private lemma small (hz : len (⊥ : L) = 0)
     (h : CompatibleDFans hi 1 1 P Q) (hp : Prism len hi P Q d)
     (ht : t.card = 20) :
-    gap (d ⊓ aux P t) (aux Q t) ≤ σ * tol / 3 * len hi := by
-  have hn : 2 * τ - σ - 20 * (pack * τ - 2 * τ ^ 2) ≤ σ * tol / 3 := by
+    gap (d ⊓ aux Q t) (aux P t) + gap (d ⊓ aux P t) (aux Q t) ≤ σ * (tol * len hi) := by
+  have bound {F : Λ → ℝ → L} (fan : IsDFan hi 1 F) (span : hi ≤ d ⊓ hi ⊔ aux F t) :
+      len (d ⊓ aux F t) ≤ len d - σ * len hi := by
+    have le := gap_mono_left (span.trans (sup_le_sup_right inf_le_left _)) (aux F t)
+    rw [residue hz fan fan.stable_hi ht, gap_sup, gap_eq] at le
+    exact le_sub_comm.mp le
+  have left := bound h.left (spectator h hp.right h.left.stable_hi h.right.stable_hi ht)
+  have right := bound h.right (spectator h.symm (fun i => (inf_comm ..).le.trans (hp.left i))
+    h.right.stable_hi h.left.stable_hi ht)
+  have num : 2 * (2 * τ - σ - 20 * (pack * τ - 2 * τ ^ 2)) ≤ σ * tol := by
     norm_num [tol, pack, σ, τ]
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right hn (hz ▸ len_mono bot_le))
-  have hl := len_inf hz h.left h.left.stable_hi ht
-  rw [inf_eq_right.mpr (show aux P t ≤ hi from Finset.sup_le fun _ _ => h.left.le ..)] at hl
-  have hv := len_val d (aux P t)
-  rw [full h hp ht] at hv
-  rw [gap_eq]
-  linear_combination hp.cost + hl + hv + lower hz h hp ht
+  rw [gap_eq, gap_eq, inf_right_comm d (aux Q t)]
+  linear_combination left + right + 2 * hp.cost + 2 * lower hz h hp ht +
+    mul_le_mul_of_nonneg_right num (hz ▸ len_mono (bot_le : ⊥ ≤ hi))
 
 /--
 Transfer an inclusion from grids on the surrogate fan `Q` to grids
@@ -155,12 +147,12 @@ public theorem surrogate
   rw [← gap_aux hz h.right ((stable h hxq _ _).inf (stable h hxq' _ _)) hw' ht]
   refine (slip (ride h hp hxq ht (fun i hi hm => ha hm (Or.inl ⟨i, hi, rfl⟩)))
     (ride h hp hxq' ht (fun i hi hm => ha hm (Or.inr ⟨i, hi, rfl⟩))) ?_
-    (spectator h hp hw hw' ht)).trans ?_
+    (spectator h hp.right hw hw' ht)).trans ?_
   · obtain ⟨a, ha⟩ := t.finite_toSet.infinite_compl.nonempty
     have hc := pair h.left ht ha
     rw [← (((stable h.symm hxp g σ).splits hc).symm.inf_sup
       ((stable h.symm hxp' g' σ).splits hc).symm)]
     exact sup_le_sup_right he _
-  · linear_combination 2 * small hz h.symm (mirror hp) ht + small hz h hp ht
+  · exact small hz h hp ht
 
 end OAI.NumberTheory.BSD.RADCOM.Compare
