@@ -122,7 +122,7 @@ private lemma as_layout [Finite E] (x : QBox A E) (J : ℝ) :
 
 variable [Finite E] [Finite F] {x : QBox A E} {y : QBox A F}
 
-private lemma hub_pass (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pass p) (J : ℝ) :
+lemma hub_pass (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pass p) (J : ℝ) :
     f.price.hubPrice 1 (x.plant f.z) J ≤ f.price.hubPrice 1 (y.plant f.z) J := by
   let := Fintype.ofFinite A
   let := Fintype.ofFinite F
