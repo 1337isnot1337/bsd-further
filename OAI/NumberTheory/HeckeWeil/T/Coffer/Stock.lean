@@ -8,10 +8,9 @@ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 /-!
 # Stock up
 
-Through batching, we cash a finite alphabet of bonds:
-words become liquid, at per-copy mass and overhead losses
-as small as desired, with payouts from a finitely generated
-inventory. Then take the nonnegative weight cut.
+It suffices to stock the payouts for each letter separately.
+Closing the stock under multiplication funds all words in the
+alphabet. Then take the nonnegative weight cut.
 -/
 
 @[expose] public noncomputable section
@@ -58,83 +57,34 @@ variable [NumberField K] [Ports K]
 private def reserve (P : Policy K S I) (b : I → ℝ) (s : Set (Token K S)) : Submonoid (Token K S) :=
   Submonoid.closure (s ∩ P.bank b)
 
-private def Cashable
-    (P : Policy K S I) (b : I → ℝ) (a δ : ℝ) (t : Multiplicative ℕ × Obj K S) (s : Set (Token K S))
-    (c : ℝ)
-    : Prop :=
-  let n := toAdd t.1
-  Liquid t.2 (n * a + (n * δ + c)) (n * δ + c) (issues (reserve P b s) n)
-
-private lemma batch (P : Policy K S I) (b : I → ℝ) (a δ : ℝ) :
-    Batch (Cashable P b a δ) where
-  mono h hs le := by
-    unfold Cashable at *
-    exact h.mono (by gcongr) (by gcongr)
-      (fun _ _ hx => Submonoid.closure_mono (Set.inter_subset_inter_left _ hs) hx)
-  one := by
-    simp only [Cashable, Prod.snd_one, Prod.fst_one, toAdd_one, Nat.cast_zero,
-      zero_mul, add_zero]
-    exact Liquid.one (Submonoid.one_mem _)
-  mul hx hy := by
-    simp only [Cashable, Prod.snd_mul, Prod.fst_mul, toAdd_mul, Nat.cast_add,
-      add_mul] at *
-    rw [add_add_add_comm (_ * δ), add_add_add_comm (_ * a)]
-    exact hx.mul hy (fun _ _ _ _ hr hs _ => Submonoid.mul_mem _ hr hs)
-
 variable {P : Policy K S I} {b : I → ℝ} {a δ : ℝ}
 
-private lemma cash {n : ℕ} {x : Obj K S} {e c : ℝ}
-    (hn : 0 < n)
-    (h : Liquid x (n * a + e) e (P.within (fun i => n * b i)))
-    (le : e ≤ n * δ + c) :
-    ∃ s, s.Finite ∧ Cashable P b a δ (ofAdd n, x) s c := by
-  have key : ∀ᶠ s : Finset (Token K S) in atTop,
-      Liquid x (n * a + e) e (issues (reserve P b s) n) := by
+/-- Collect the finitely many payouts from each letter. -/
+theorem stock {A : Alpha K S} (hf : A.Finite) (hb : A ⊆ P.paid a δ b)
+    : ∃ M : Submonoid (Token K S),
+      M.FG ∧ M ≤ P.bank b ∧ ∀ n, ∀ x ∈ Words A n, Backed x (n * a) (n * δ) (issues M n) := by
+  let : Finite A := hf
+  have key : ∀ᶠ s : Finset (Token K S) in atTop, ∀ p : A, 0 < p.val.1 →
+      Backed p.val.2 (p.val.1 * a) (p.val.1 * δ) (issues (reserve P b s) p.val.1) := by
+    refine eventually_all.mpr fun p => eventually_all.mpr fun hn => ?_
+    have h : Backed p.val.2 (p.val.1 * a) (p.val.1 * δ)
+        (P.within fun i => p.val.1 * b i) := hb p.property
     apply h.finite_mono
     intro y j _ hy
-    filter_upwards [eventually_finset_mem_atTop (issue n y j)] with s hs
+    filter_upwards [eventually_finset_mem_atTop (issue p.val.1 y j)] with s hs
     exact Submonoid.subset_closure ⟨hs, hy, fun z => (hn.ne' z).elim⟩
   obtain ⟨s, hs⟩ := key.exists
-  exact ⟨s, s.finite_toSet, hs.mono (add_le_add_right le _) le (fun _ _ => id)⟩
-
-/--
-Uniform inventory funding words at the stated liquidity, up to
-a per-unit charge δ and a constant charge.
--/
-theorem stock
-    [Finite S]
-    {A : Alpha K S} (hf : A.Finite) (hb : ∀ n x, (n, x) ∈ A → Bond P x (n * a) (fun i => n * b i))
-    (hd : 0 < δ)
-    : ∃ M : Submonoid (Token K S),
-      M.FG ∧ M ≤ P.bank b
-        ∧ ∃ c : ℝ, ∀ n, ∀ x ∈ Words A n,
-          Liquid x (n * a + (n * δ + c)) (n * δ + c) (issues M n) := by
-  refine (fun H => ?_) ((batch P b a δ).uniformly (Alpha.generators_finite hf) ?_ ?_)
-  · obtain ⟨s, fs, c, g⟩ := H
-    refine ⟨
-      reserve P b s,
-      ?_,
-      Submonoid.closure_le.mpr Set.inter_subset_right,
-      c,
-      fun n x hx => g (ofAdd n, x) (words_iff.mp hx)
-    ⟩
-    have f := fs.inter_of_left (P.bank b)
+  let M := reserve P b s
+  refine ⟨M, ?_, Submonoid.closure_le.mpr Set.inter_subset_right, fun n x hx => ?_⟩
+  · have f := s.finite_toSet.inter_of_left (P.bank b)
     exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
-  · rintro _ ⟨⟨n, x⟩, ⟨hx, hn⟩, rfl⟩
-    obtain ⟨c, h⟩ := (hb n x hx).liquid
-    obtain ⟨s, fs, g⟩ := cash (δ := δ) (c := c) hn h (le_add_of_nonneg_left (by positivity))
-    exact ⟨s, fs, c, g⟩
-  · rintro _ ⟨⟨n, x⟩, ⟨hx, hn⟩, rfl⟩
-    change 0 < n at hn
-    obtain ⟨m, hm, h⟩ := (hb n x hx).liquid_pow (by positivity : (0 : ℝ) < n * δ)
-    simp only [← mul_assoc (m : ℝ), ← Nat.cast_mul] at h
-    obtain ⟨s, fs, g⟩ :=
-      cash (δ := δ) (c := 0) (Nat.mul_pos hm hn) h
-        (by rw [Nat.cast_mul, add_zero]; exact le_of_eq (by ring))
-    refine ⟨s, fs, m, hm, ?_⟩
-    have eq : (ofAdd n, x) ^ m = (ofAdd (m * n), x ^ m) := Prod.ext (ofAdd_nsmul m n).symm rfl
-    rw [eq]
-    exact g
+  refine word_induction (p := fun m y => Backed y (m * a) (m * δ) (issues M m)) hx ?_ ?_ ?_
+  · simpa only [Nat.cast_zero, zero_mul] using
+      (Backed.one (W := issues M 0) (Submonoid.one_mem M))
+  · exact fun m y hm hy => hs ⟨(m, y), hy⟩ hm
+  · intro l u m v hu hv
+    rw [Nat.cast_add, add_mul, add_mul]
+    exact hu.mul hv fun _ _ _ _ hr hs _ => M.mul_mem hr hs
 
 omit [NumberField K] [Ports K] in
 /--
@@ -173,34 +123,35 @@ Cash a funded ticket using a single finite alphabet (uniform as
 power varies), with small overhead rate.
 -/
 theorem redeem
-    [Finite S]
-    {A : Alpha K S} (hf : A.Finite) (hb : ∀ n x, (n, x) ∈ A → Bond P x (n * a) (fun i => n * b i))
-    (r : Raw K S)
+    {A : Alpha K S} (hf : A.Finite) (r : Raw K S)
     {c ε : ℝ} (hc : 0 < c) (he : 0 < ε) (room : a + ε / 2 + c + 2 * bits r.X ≤ 0)
+    (hb : A ⊆ P.paid a (ε / 4) b)
     : ∃ B : Alpha K S,
       B.Finite ∧ (∀ n x, (n, x) ∈ B → ∀ i, P.price i x ≤ n * b i)
         ∧ ∀ᶠ n in atTop,
             DualBound (Words A n) (c * n) (ε / 2 * n) (r.obj ^ n) →
             DualBound (Words B n) (c * n) (ε * n) (r.obj ^ n) := by
-  have hd : 0 < ε / 8 := by positivity
-  obtain ⟨M, fg, ok, d, stock⟩ := stock hf hb hd
+  obtain ⟨M, fg, ok, stock⟩ := stock hf hb
   obtain ⟨B, fb, cheap, bank⟩ := withdraw fg ok
   refine ⟨B, fb, cheap, ?_⟩
-  have large (x : ℝ) : ∀ᶠ n : ℕ in atTop, x < n * (ε / 8) :=
-    (tendsto_natCast_atTop_atTop.atTop_mul_const hd).eventually (eventually_gt_atTop _)
-  filter_upwards [large (-d), large (d + bits (Till K))] with n h1 h2
+  have hd : 0 < ε / 4 := by positivity
+  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const hd).eventually
+    (eventually_gt_atTop (bits (Till K)))] with n h2
   let := Fintype.ofFinite r.X
   rw [← r.power_obj]
   intro t
   apply Tests.ticket (L := r.lay.pow n) (t := tpow r.val n)
   rw [show ε * n = ε / 2 * n + ε / 2 * n by ring]
   refine (t _ _ _ rfl).trans (fun w hw => ?_)
-  have g := stock n _ hw (r.lay.pow n) w rfl
-  refine (g.exit (by linarith only [h1]) (mul_nonneg hc.le (Nat.cast_nonneg n)) ?_
+  by_cases hn : (Raw.of (r.lay.pow n) w).obj = 0
+  · rw [show w = 0 from Raw.obj_zero.mp hn]
+    exact Tests.zero ..
+  have g := stock n _ hw hn (r.lay.pow n) w rfl
+  refine (g.exit (by positivity) (mul_nonneg hc.le (Nat.cast_nonneg n)) ?_
     (fun y j hy _ hj => bank n y j hy hj)).mono Set.Subset.rfl le_rfl ?_
   · rw [bits_fun, Nat.card_fin]
-    linarith only [mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) room,
-      h2, bits_nonneg (Till K)]
-  · linarith only [h2, bits_nonneg (Till K)]
+    linarith only [mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) room, h2,
+      bits_nonneg (Till K)]
+  · linarith only [h2]
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.PlaceGrid

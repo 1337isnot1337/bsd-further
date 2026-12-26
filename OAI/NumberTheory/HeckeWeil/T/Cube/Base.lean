@@ -192,9 +192,10 @@ lemma Good.reindex {H : Price K E} {w : Outline H}
     (g : Good w v (Obj.map k T) L' d)
     (h : ∀ x ∈ insert T L, Obj.map k x ∈ L' ∧ H.pull v (Obj.map k x) = H.pull s x) :
     Good w s T L (d.reindex k) where
-  sparse := g.sparse
-  lower q hq := by
-    have := g.lower q hq
+  lower q hq close := by
+    have := g.lower q hq (by
+      rw [(h T (Finset.mem_insert_self ..)).2]
+      exact close)
     simp_rw [Device.place_map] at this
     rw [(h T (Finset.mem_insert_self ..)).2] at this
     exact this
@@ -205,11 +206,6 @@ lemma Good.reindex {H : Price K E} {w : Outline H}
     specialize tile i _ mem
     rw [Device.place_map, price] at tile
     exact tile
-  rough f p := by
-    obtain ⟨q, eq, bound, tile⟩ := g.rough f p
-    refine ⟨q, eq, bound, fun i x => ?_⟩
-    rw [← Device.place_map]
-    exact tile ..
 
 /-- Data after enlarging placement. -/
 structure Challenge (K ι : Type) [Field K] where
@@ -219,6 +215,7 @@ structure Challenge (K ι : Type) [Field K] where
   T : Obj K ι
   L : Finset (Obj K ι)
   target : T ∈ L
+  edge (i j : ι) : (Raw.edge K i j (Fin 2)).obj ∈ L
   η : ℝ
   pos : 0 < η
   le : η ≤ 1 / 4
@@ -233,11 +230,16 @@ lemma reduction [Geometry K]
     {H : Price K E} (h : Base H) : Square H := by
   intro S s T L
   obtain ⟨ι, _, _, v, k, M, keep, η, pos, le, cert⟩ := h.certified s T L
+  -- Add the edge tests on the finite sites. The original menu still certifies the target.
+  let W := Finset.univ.image (fun z : ι × ι => (Raw.edge K z.1 z.2 (Fin 2)).obj)
   let c : Challenge (E := E) K ι :=
-    ⟨H, h, v, Obj.map k T, M, (keep T (Finset.mem_insert_self ..)).1, η, pos, le, cert⟩
+    ⟨H, h, v, Obj.map k T, M ∪ W, Finset.mem_union_left _ (keep T (Finset.mem_insert_self ..)).1,
+      fun i j => Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ (i, j))),
+      η, pos, le, fun q g e => cert q g (fun x hx => e x (Finset.mem_union_left _ hx))⟩
   obtain ⟨w, p⟩ := win c
   refine ⟨w, fun t => ?_⟩
   obtain ⟨d, large, good⟩ := p t
-  exact ⟨d.reindex k, large, good.reindex keep⟩
+  exact ⟨d.reindex k, large, good.reindex fun x hx =>
+    ⟨Finset.mem_union_left _ (keep x hx).1, (keep x hx).2⟩⟩
 
 end OAI.NumberTheory.Transcendence.Schanuel.Cube.FlatGrid

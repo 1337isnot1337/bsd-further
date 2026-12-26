@@ -3,13 +3,15 @@ module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Vault
 public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Signs
+public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Composition
 
 /-!
 # Cash a restriction
 
 Applying the tinting lemma to the payout terms in the vault for
-a power gives liquidity for that power of any restriction (with
-only logarithmic losses plus those coming from the original overhead).
+a power makes every restriction attainable at rate zero from the
+alphabet of backed objects. A small positive budget per copy absorbs
+all the logarithmic overhead.
 -/
 
 @[expose] public noncomputable section
@@ -63,7 +65,7 @@ private theorem fits_scaled {v : X → K} (a g : ℝ)
 variable {L : Layout S X} {M : Layout S Y} {v : X → K} {z : Y → K}
 variable {W : Accept K S}
 
-private theorem liquid_of_tintable
+private theorem ticket_of_tintable
     {a b c : ℝ} (h : Vault L v a b W)
     (stable : ∀ r s j, Obj.Res r s → W r j → s ≠ 0 → W s j) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (tintable : ∀ (E : Type) [Fintype E] (f : E → X → ℂ), ∃ (B : Type) (_ : Fintype B),
@@ -73,7 +75,9 @@ private theorem liquid_of_tintable
             ∧ ∀ i,
               (L.prod M).Pure (d i)
                 ∧ ∑ e, ∑ y, ‖∑ x, f e x * d i (x, y)‖ ^ 2 ≤ Fintype.card Y * ∑ e, ∑ x, ‖f e x‖ ^ 2)
-    : Liquid (Raw.of M z).obj (a + (bits (NumberField.InfinitePlace K) + b)) (b + c) W := by
+    {A : Alpha K S} {k : ℕ} (hk : 0 < k)
+    (accept : ∀ x, Backed x (a + (bits (NumberField.InfinitePlace K) + b)) b W → (k, x) ∈ A)
+    : Single A k (Raw.of M z).obj c := by
   obtain ⟨hv, u, hu, h⟩ := h
   choose I tI hi w j eq g using h
   let E := Σ σ : NumberField.InfinitePlace K, I (.inr σ)
@@ -103,16 +107,13 @@ private theorem liquid_of_tintable
       _ ≤ _ := by
         rw [sq]
         exact le_mul_of_one_le_right (by positivity) (Real.one_le_rpow (by norm_num) he)
-  apply Flow.liquid
-  refine ⟨
-    B,
-    tB,
-    hB.trans (two_mono (le_add_of_nonneg_left hb)),
-    p,
-    (fun i => act (d i) v),
-    ez,
-    fun i => ?_
-  ⟩
+  have bound : bits B + 0 ≤ c := by
+    rw [add_zero]
+    rcases isEmpty_or_nonempty B with _ | _
+    · rwa [bits_subsingleton]
+    exact (bits_le_iff B c).mpr hB
+  refine (Single.of_sum M z (fun i => act (d i) v) p ez
+    (fun i => Single.atom (accept _ (Vault.backed ?_)) hk)).mono Set.Subset.rfl bound
   refine ⟨
     fun y => IsIntegral.sum _ (fun x _ => (hv x).mul (isIntegral_intCast _)),
     (fun t => extra + u t),
@@ -125,7 +126,7 @@ private theorem liquid_of_tintable
   refine ⟨
     I t,
     tI t,
-    (hi t).trans (two_mono (le_add_of_nonneg_right hc)),
+    hi t,
     (fun k => act (d i) (w t k)),
     j t,
     fun y => ?_,
@@ -155,15 +156,18 @@ private theorem liquid_of_tintable
         ⟨_, (h i).1.hom (Int.castRingHom K), fun _ => rfl⟩)
     exact stable _ _ _ rel ((g t k).2 (rel.ne hn)) hn
 
-private theorem liquid_power [Fintype S] [Nonempty X] (res : L.Res v M z)
+private theorem ticket_power [Fintype S] [Nonempty X] (res : L.Res v M z)
     : ∃ d, ∀ (n : ℕ) (a b : ℝ) (W : Accept K S),
-      0 ≤ b → (∀ r s j, Obj.Res r s → W r j → s ≠ 0 → W s j) → Vault (L.pow n) (tpow v n) a b W
-        → Liquid ((Raw.of M z).obj ^ n) (a + (bits (NumberField.InfinitePlace K) + b))
-          (b + charge d n) W := by
+      0 ≤ b → (∀ r s j, Obj.Res r s → W r j → s ≠ 0 → W s j) → Vault (L.pow n) (tpow v n) a b W →
+      ∀ {A : Alpha K S} {k : ℕ}, 0 < k →
+      (∀ x, Backed x (a + (bits (NumberField.InfinitePlace K) + b)) b W → (k, x) ∈ A) →
+      Single A k ((Raw.of M z).obj ^ n) (charge d n) := by
   obtain ⟨m, hm, hz⟩ := (Layout.res_iff _ _ _ _).mp res
-  refine ⟨Fintype.card (X × Y) + Fintype.card X * Fintype.card S, fun n a b W hb stable h => ?_⟩
+  refine ⟨Fintype.card (X × Y) + Fintype.card X * Fintype.card S,
+    fun n a b W hb stable h A k hk accept => ?_⟩
   rw [← Raw.power_obj]
-  refine liquid_of_tintable (M := M.pow n) (z := tpow z n) h stable hb (charge_nonneg ..) ?_
+  refine ticket_of_tintable (M := M.pow n) (z := tpow z n)
+    h stable hb (charge_nonneg ..) ?_ hk accept
   intro E tE f
   obtain ⟨B, tB, hB, p, d, e, pure⟩ := benign_power hm n f
   refine ⟨B, tB, by rw [two_charge]; exact_mod_cast hB, p, d, fun y => ?_, pure⟩
@@ -174,7 +178,7 @@ private theorem liquid_power [Fintype S] [Nonempty X] (res : L.Res v M z)
   simp_rw [Finset.mul_sum, tpow_apply]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_left_comm ..
 
-/-! ### Bonds and their liquidity -/
+/-! ### Bonds and their rates -/
 
 universe u
 
@@ -307,51 +311,105 @@ theorem crude (x : Obj K S)
     simpa only [eq] using Layout.res_mul (z • r.val) (L.pure_const z⁻¹)
   exact (((of_fits (L := L) h ha).res inv).mono le_rfl fun i => (P.price i).res rel)
 
-private theorem liquidity_core [Fintype S] (h : Bond P x a b) (hx : x ≠ 0)
-    : ∃ d, ∀ n : ℕ,
-      let e := bits (NumberField.InfinitePlace K) + charge d n
-      Liquid (x ^ n) (n * a + e) e (P.within (fun i => n * b i)) := by
+end Bond
+
+/-- Vault alphabet indexed by length. -/
+def Policy.paid (P : Policy K S I) (a δ : ℝ) (b : I → ℝ) : Alpha K S :=
+  {p | Backed p.2 (p.1 * a) (p.1 * δ) (P.within fun i => p.1 * b i)}
+
+variable {P : Policy K S I} {x : Obj K S} {a δ : ℝ} {b : I → ℝ}
+
+open Filter in
+lemma Bond.rate [Finite S] {m : ℕ} (hc : Complete (P.paid a δ b)) (hm : 0 < m)
+    (hδ : 0 < δ) (h : Bond P x (m * (a - δ)) (fun i => m * b i)) :
+    Rate (P.paid a δ b) m x 0 := by
+  by_cases hx : x = 0
+  · rw [hx]; exact rate_zero _ _
+  let := Fintype.ofFinite S
   obtain ⟨r, rfl⟩ := x.exists_rep
   let := Fintype.ofFinite r.X
   obtain ⟨X, tX, L, v, rel, c, g⟩ := h hx
   have : Nonempty X := ⟨(Raw.exists_ne (rel.ne hx)).choose⟩
-  obtain ⟨d, p⟩ := liquid_power (Obj.res_obj.mp rel)
-  refine ⟨c + d, fun n => ?_⟩
-  dsimp only
-  rw [charge_add]
-  have transfer
-      : ∀ r s j,
-        Obj.Res r s → P.within (fun i => n * b i) r j → s ≠ 0 → P.within (fun i => n * b i) s j :=
-    fun _ _ _ rs hr _ i => (add_le_add_left ((P.price i).res rs) _).trans (hr i)
-  refine (p n _ _ _ (charge_nonneg ..) transfer (g n)).mono ?_
-    (le_add_of_nonneg_left (bits_nonneg _)) (fun _ _ => id)
-  linarith only [charge_nonneg d n]
-
-lemma liquid [Finite S] (h : Bond P x a b) :
-    ∃ e, Liquid x (a + e) e (P.within b) := by
-  by_cases hx : x = 0
-  · rw [hx]
-    exact ⟨0, Liquid.zero⟩
-  let := Fintype.ofFinite S
-  obtain ⟨d, g⟩ := h.liquidity_core hx
-  exact ⟨bits (NumberField.InfinitePlace K) + charge d 1, by simpa using g 1⟩
+  obtain ⟨d, p⟩ := ticket_power (Obj.res_obj.mp rel)
+  apply rate_of_exact hc hm
+  intro ε he
+  have half : 0 < (m : ℝ) * δ / 2 := by positivity
+  have big := (tendsto_natCast_atTop_atTop.atTop_mul_const half).eventually
+    (eventually_ge_atTop (bits (NumberField.InfinitePlace K)))
+  obtain ⟨n, hn, large, cl, dl⟩ := ((eventually_gt_atTop 0).and
+    (big.and ((eventually_charge_le c half).and
+      (eventually_charge_le d (by positivity : 0 < ε * m))))).exists
+  refine ⟨n, hn, Single.mono (p n _ _ _ (charge_nonneg ..) ?_ (g n)
+    (Nat.mul_pos hm hn) ?_) Set.Subset.rfl ?_⟩
+  · exact fun _ _ _ rs hr _ i => (add_le_add_left ((P.price i).res rs) _).trans (hr i)
+  · intro y hy hnz Y _ M z eq
+    dsimp only
+    rw [Nat.cast_mul]
+    refine (hy hnz M z eq).mono ?_ ?_ ?_
+    · linarith only [large, cl]
+    · linarith only [cl, charge_nonneg c n]
+    · intro u j hu i
+      simpa only [mul_assoc, mul_left_comm (m : ℝ) (n : ℝ)] using hu i
+  · rwa [Nat.cast_mul, ← mul_assoc]
 
 open Filter in
-lemma liquid_pow [Finite S] (h : Bond P x a b) {ε : ℝ} (he : 0 < ε) :
-    ∃ n : ℕ, 0 < n ∧
-      Liquid (x ^ n) (n * a + ε * n) (ε * n) (P.within (fun i => n * b i)) := by
-  by_cases hx : x = 0
-  · exact ⟨1, by decide, by rw [hx, pow_one]; exact Liquid.zero⟩
-  let := Fintype.ofFinite S
-  obtain ⟨d, g⟩ := h.liquidity_core hx
-  have big := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
-    (eventually_ge_atTop (bits (NumberField.InfinitePlace K) / (ε / 2)))
-  obtain ⟨n, np, hn, cn⟩ := ((eventually_gt_atTop 0).and
-    (big.and (eventually_charge_le d (half_pos he)))).exists
-  have le : bits (NumberField.InfinitePlace K) + charge d n ≤ ε * n := by
-    linarith only [(div_le_iff₀ (half_pos he)).mp hn, cn]
-  exact ⟨n, np, (g n).mono (by gcongr) le (fun _ _ => id)⟩
-
-end Bond
+/-- A nonzero bonded object supplies all coordinate vectors after passing
+to a sufficiently large multiple. The same multiple works in every format. -/
+lemma Bond.complete {J : ℕ} (hj : 0 < J) (hδ : 0 < δ) (hx : x ≠ 0)
+    (h : Bond P x (J * (a - δ)) (fun i => J * b i)) :
+    ∃ k : ℕ, 0 < k ∧ Complete (P.paid (↑(J * k) * a) (↑(J * k) * δ) (fun i => ↑(J * k) * b i)) := by
+  obtain ⟨X, _, L, v, rel, d, g⟩ := h hx
+  obtain ⟨k, hk⟩ := eventually_atTop.1 ((eventually_gt_atTop 0).and
+    (eventually_charge_le d (by positivity : 0 < J * δ)))
+  have hk' (n) (hn : k ≤ n) := (hk n hn).2
+  refine ⟨k, (hk k le_rfl).1, complete_of_basis ?_⟩
+  intro m hm Y _ M y
+  let := Fintype.ofFinite Y
+  let n := m * k
+  obtain ⟨i, hi⟩ := Raw.exists_ne (show ((Raw.of L v).power n).obj ≠ 0 by
+    rw [Raw.power_obj]; exact pow_ne_zero _ (rel.ne hx))
+  obtain ⟨hv, u, hu, h⟩ := g n
+  let basis (t : K) (z : Y) := if z = y then t else 0
+  refine ⟨_, hi, Vault.backed (v := basis (tpow v n i)) ?_⟩
+  refine ⟨fun z => ?_, u, ?_, fun t => ?_⟩
+  · unfold basis
+    split
+    · exact hv i
+    · exact isIntegral_zero
+  · dsimp only
+    rw [Nat.cast_mul]
+    unfold n at hu
+    rw [Nat.cast_mul] at hu
+    linarith only [hu, bits_nonneg Y, mul_nonneg (by positivity : 0 ≤ (m : ℝ) * J * k) hδ.le]
+  obtain ⟨D, _, count, w, j, eq, low⟩ := h t
+  refine ⟨D, inferInstance, count.trans (two_mono ?_), fun l => basis (w l i), j,
+    fun z => ?_, fun l => ⟨?_, fun ne => ?_⟩⟩
+  · refine (hk' n (Nat.le_mul_of_pos_left _ hm)).trans_eq ?_
+    unfold n
+    push_cast
+    ring
+  · by_cases h : z = y <;> simp [basis, h]
+    exact eq i
+  · cases t with
+    | inl =>
+      intro z
+      dsimp only [basis]
+      split
+      · exact (low l).1 i
+      · exact Small.zero
+    | inr σ =>
+      simp [Fits, basis, apply_ite norm, apply_ite σ.embedding, ite_pow]
+      exact pow_le_pow_left₀ (norm_nonneg _) ((low l).1.entry i) _
+  · have nz : (Raw.of (L.pow n) (w l)).obj ≠ 0 := by
+      intro ez
+      have e : w l = 0 := Raw.obj_zero.mp ez
+      exact ne (Raw.obj_zero.mpr (by ext; simp [basis, e]))
+    have pure : M.Pure (basis (w l i)) := by
+      simpa [basis, ite_mul] using
+        (Layout.pure_eq (K := K) M.local_id (M.local_const _ y)).mul (M.pure_const (w l i))
+    intro p
+    have restriction := Obj.Res.pure (r := Raw.of M (basis (w l i))) nz pure
+    have est := (add_le_add_left ((P.price p).res restriction) _).trans ((low l).2 nz p)
+    simpa only [n, Nat.cast_mul, mul_assoc, mul_left_comm (↑J : ℝ) (↑k : ℝ)] using est
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.PlaceGrid
