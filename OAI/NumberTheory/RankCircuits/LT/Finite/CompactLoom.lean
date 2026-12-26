@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.Normed.Group.Ultra
+import Mathlib.Topology.UniformSpace.HeineCantor
 
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Shuttle
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Basic
@@ -14,28 +15,16 @@ open XL Auto
 
 namespace Threader
 
--- Recover a Haar integral of f by summing over any finite group J
--- mapping onto a finite quotient on which f is defined.
-private theorem sample
-    {G H J : Type*}
-    [Group G] [Group H] [Group J] [Fintype J] [TopologicalSpace G] [IsTopologicalGroup G]
-    (A : Amp G) (mass : A.mass = 1) (inv : ∀ x, Amp.point x * A = A)
-    (q : G →* H)
-    (p : J →* H) (hp : Function.Surjective p)
-    (lift : J → G) (hl : ∀ i, q (lift i) = p i)
-    {f : G → ℂ} (hf : Continuous f) (factor : ∀ x y, q x = q y → f x = f y)
-    : (Fintype.card J : ℂ) * A f = ∑ i, f (lift i) := by
-  have e : (fun x => ∑ i, f (lift i * x)) = (fun _ => ∑ i, f (lift i)) := by
-    funext x
-    obtain ⟨j, hj⟩ := hp (q x)
-    refine Fintype.sum_equiv (Equiv.mulRight j) _ _ (fun i => factor _ _ ?_)
-    rw [map_mul, hl, hl, ← hj, ← map_mul]
-    rfl
-  have z := congrArg (fun g => A g) e
+-- A finite list of translates whose sum is constant computes the Haar average.
+private theorem sample {G J : Type*} [Group G] [Fintype J] [TopologicalSpace G]
+    [IsTopologicalGroup G] (A : Amp G) (mass : A.mass = 1) (inv : ∀ x, Amp.point x * A = A)
+    (lift : J → G) {f : G → ℂ} (hf : Continuous f)
+    (h : ∀ x, ∑ i, f (lift i * x) = ∑ i, f (lift i)) :
+    (Fintype.card J : ℂ) * A f = ∑ i, f (lift i) := by
+  have z := congrArg (fun g => A g) (funext h)
   rw [Amp.eval_const, mass, Amp.eval_sum] at z
-  · simpa only [← Amp.point_mul_apply _ A hf, inv, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-        one_mul]
-      using z
+  · simpa only [← Amp.point_mul_apply _ A hf, inv, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul, one_mul] using z
   · intro i hi; fun_prop
 
 section
@@ -90,96 +79,61 @@ private theorem finite_stage
   let a (j : J) := lift j.2
   let b (j : J) : spool (GL2.map s) := ⟨lift j.1, fixed _ j.1.2⟩
 
-  have per : ∀ x, t^[d] x = x := by
-    rintro x
-    obtain ⟨x, rfl⟩ := onto x
-    rw [← link.iterate_right d, hc]
+  have per : ∀ x, t^[d] x = x :=
+    onto.forall.mpr fun x => by rw [← link.iterate_right d, hc]
   have sep' : ∀ i ∈ Set.Ioo 0 d, ∃ a, IsUnit (a - t^[i] a) := by
     intro i hi
     obtain ⟨x, h⟩ := sep i hi
     exact ⟨q x, by rw [← link.iterate_right i, ← map_sub]; exact h.map q⟩
   have locality' : ∀ x y : S, IsUnit (x + y) → IsUnit x ∨ IsUnit y := by
-    intro x y
-    obtain ⟨x, rfl⟩ := onto x
-    obtain ⟨y, rfl⟩ := onto y
+    refine onto.forall₂.mpr fun x y => ?_
     rw [← map_add]
-    intro h
-    exact (locality x y (lift_unit _ h)).imp (·.map q) (·.map q)
+    exact fun h => (locality x y (lift_unit _ h)).imp (·.map q) (·.map q)
   obtain ⟨π, hπ⟩ := loom t dpos per locality' sep'
 
-  let qB : spool (GL2.map s) →* spool (GL2.map t) :=
-    MonoidHom.codRestrict ((GL2.map q).comp (spool _).subtype) _ (by
-      intro x
-      change GL2.map t (GL2.map q x.val) = GL2.map q x.val
-      calc
-        _ = GL2.map q (GL2.map s x.val) := by ext <;> exact (link _).symm
-        _ = _ := congrArg (GL2.map q) x.property)
+  -- Right translation in either group permutes one coordinate of J.
   have cfa : Continuous (fun x => f (traceDet (bfold (GL2.map s) d x))) := by fun_prop
   have cfb : Continuous (fun x : spool (GL2.map s) => f (traceDet x.val)) := by fun_prop
-
   apply mul_left_cancel₀ (Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := J)))
-  rw [sample (J := J) A ma ia (GL2.map q) (.snd _ _)
-      (fun y => ⟨(1, y), rfl⟩)
-      a
-      (fun _ => lifted _)
-      cfa,
-    sample (J := J) B mb ib qB (.fst _ _)
-      (fun x => ⟨(x, 1), rfl⟩)
-      b
-      (fun _ => Subtype.ext (lifted _))
-      cfb]
+  rw [sample A ma ia a cfa, sample B mb ib b cfb]
   · refine Fintype.sum_equiv π _ _ fun i => fin _ _ ?_
     unfold a b
     rw [← traceDet_map, ← traceDet_map, glmap_bfold _ q link]
     simp only [lifted]
     exact (hπ i).symm
-  · intro x y e
-    refine fin _ _ ?_
-    rw [← traceDet_map, ← traceDet_map]
-    exact congrArg traceDet (congrArg Subtype.val e)
-  · intro x y e
-    refine fin _ _ ?_
-    rw [← traceDet_map, ← traceDet_map, glmap_bfold _ q link, glmap_bfold _ q link, e]
+  · intro x
+    have fix : GL2.map t (GL2.map q x.val) = GL2.map q x.val := by
+      rw [← show GL2.map q (GL2.map s x.val) = GL2.map t (GL2.map q x.val) by
+        ext <;> exact link _, show GL2.map s x.val = x.val from x.property]
+    let k : J := (⟨_, fix⟩, 1)
+    refine Fintype.sum_equiv (Equiv.mulRight k) _ _ fun i => fin _ _ ?_
+    change Prod.map q q (traceDet (lift i.1 * x.val)) =
+      Prod.map q q (traceDet (lift (i * k).1))
+    rw [← traceDet_map, ← traceDet_map, map_mul, lifted, lifted]
+    rfl
+  · intro x
+    refine Fintype.sum_equiv (Equiv.mulRight ((1, GL2.map q x) : J)) _ _ fun i => fin _ _ ?_
+    unfold a
+    rw [← traceDet_map, ← traceDet_map, glmap_bfold _ q link, glmap_bfold _ q link,
+      map_mul, lifted, lifted]
+    rfl
 
 end
 
--- SW by uniformly coarse tests
-private theorem amp_coarse
-    {X : Type*} [MetricSpace X] [IsUltrametricDist X]
-    (A B : Amp X)
-    (h : ∀ f : X → ℂ, Continuous f → ∀ r : ℝ, 0 < r → (∀ x y, dist x y < r → f x = f y) → A f = B f)
-    : A = B := by
-  let P (f : X → ℂ) := ∃ r > 0, ∀ x y, dist x y < r → f x = f y
-  have T : Amp.Tests P := by
-    constructor
-    · rintro f ⟨r, hr, p⟩
-      exact Metric.continuous_iff.mpr (fun x ε e =>
-        ⟨r, hr, fun y h' => by rw [p y x h', dist_self]; exact e⟩)
-    · exact ⟨1, one_pos, fun _ _ _ => rfl⟩
-    · rintro f g ⟨r, hr, p⟩ ⟨s, hs, q⟩
-      exact ⟨
-        min r s,
-        lt_min hr hs,
-        fun x y h' => congrArg₂ _ (p x y (lt_min_iff.mp h').1) (q x y (lt_min_iff.mp h').2)
-      ⟩
-    · rintro f ⟨r, hr, p⟩
-      exact ⟨r, hr, fun x y h' => congrArg star (p x y h')⟩
-  refine T.ext_amp ?_ ?_
-  · intro x y he
-    by_contra hne
-    let f (z : X) : ℂ := if dist z y < dist x y then 1 else 0
-    have ok : P f := by
-      refine ⟨_, dist_pos.mpr hne, fun z w zw => ?_⟩
-      have e : dist z y < dist x y ↔ dist w y < dist x y := ⟨
-        fun l => (dist_triangle_max w z y).trans_lt (max_lt (by rwa [dist_comm]) l),
-        fun l => (dist_triangle_max z w y).trans_lt (max_lt zw l)
-      ⟩
-      simp only [f, e]
-    simpa [f, hne] using he f ok
-  · intro f p
-    have c := T.cont p
-    obtain ⟨r, hr, z⟩ := p
-    exact h f c r hr z
+-- It suffices to match continuous tests up to arbitrarily small uniform errors.
+open Filter Topology in
+private theorem amp_approx {X : Type*} [TopologicalSpace X] (A B : Amp X)
+    (h : ∀ f : X → ℂ, Continuous f → ∀ ε : ℝ, 0 < ε →
+      ∃ g, Continuous g ∧ (∀ x, dist (f x) (g x) ≤ ε) ∧ A g = B g) : A = B := by
+  obtain ⟨C, _, _, H⟩ := (A - B).bounded
+  refine Amp.ext fun f hf => ?_
+  rw [← sub_eq_zero, ← Amp.sub_apply]
+  have b (ε : ℝ) (hε : 0 < ε) : dist ((A - B) f) 0 ≤ C * ε := by
+    obtain ⟨g, hg, close, eq⟩ := h f hf ε hε
+    simpa only [Amp.sub_apply, eq, sub_self] using H.dist hf hg hε.le (fun x _ => close x)
+  have t : Tendsto (fun ε => C * ε) (𝓝[>] (0 : ℝ)) (𝓝 (C * 0)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id.const_mul _)
+  simpa using ge_of_tendsto t (eventually_nhdsWithin_of_forall b)
 
 /-- The integral-unit compact matching. -/
 theorem compact_loom
@@ -191,16 +145,12 @@ theorem compact_loom
     (A : Amp (GL2 R)) (B : Amp (spool (GL2.map s))) (ma : A.mass = 1)
     (ia : ∀ x, Amp.point x * A = A) (mb : B.mass = 1) (ib : ∀ x, Amp.point x * B = B)
     : B.push (fun x => traceDet x.1) = A.push (fun x => traceDet (bfold (GL2.map s) d x)) := by
-  have : IsUltrametricDist (R × R) :=
-    ⟨fun x y z => by
-      simp only [Prod.dist_eq]
-      rw [max_max_max_comm (dist x.1 y.1)]
-      exact max_le_max (dist_triangle_max ..) (dist_triangle_max ..)⟩
   have cs := isom.continuous
-  refine amp_coarse _ _ fun f hf r hr coarse => ?_
-  rw [Amp.push_apply _ (by fun_prop) hf, Amp.push_apply _ (by fun_prop) hf]
+  refine amp_approx _ _ fun f hf ε hε => ?_
+  obtain ⟨r, hr, close⟩ := Metric.uniformContinuous_iff.mp
+    (CompactSpace.uniformContinuous_of_continuous hf) ε hε
 
-  -- The test factors through a finite quotient ring
+  -- The small ball ideal gives a finite quotient with uniformly small fibers.
   let r' := min 1 r
   have r'pos : 0 < r' := lt_min one_pos hr
   let I : Ideal R := {
@@ -229,8 +179,22 @@ theorem compact_loom
     rcases le_max_iff.mp (h ▸ IsUltrametricDist.norm_add_le_max x y) with l | l
     · exact .inl ((ball x).antisymm l)
     · exact .inr ((ball y).antisymm l)
+
+  -- Choosing any representative in each fiber approximates the original test.
+  let Q := Prod.map q q
+  have fiber (x y) : Q x = Q y ↔ dist x y < r' := by
+    rw [Prod.ext_iff, Prod.dist_eq, dist_eq_norm, dist_eq_norm, max_lt_iff]
+    exact and_congr (Ideal.Quotient.eq (I := I)) (Ideal.Quotient.eq (I := I))
+  have rep (x) : Q (Function.invFun Q (Q x)) = Q x := Function.invFun_eq ⟨x, rfl⟩
+  let g := f ∘ Function.invFun Q ∘ Q
+  have cg : Continuous g :=
+    Metric.continuous_iff.mpr fun x _ h =>
+      ⟨r', r'pos, fun y hy => by simp [g, (fiber y x).mpr hy, h]⟩
+  refine ⟨g, cg, fun x => (close ?_).le, ?_⟩
+  · exact ((fiber _ _).mp (rep x).symm).trans_le (min_le_right ..)
+  rw [Amp.push_apply _ (by fun_prop) cg, Amp.push_apply _ (by fun_prop) cg]
   refine finite_stage s t q dpos hc cs link Ideal.Quotient.mk_surjective unit ?_ loc sep A B ma ia
-    mb ib hf ?_
+    mb ib cg (fun _ _ he => congrArg (f ∘ Function.invFun Q) he)
   · intro x hx
     obtain ⟨y', hy⟩ := hx.exists_right_inv
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y'
@@ -239,11 +203,6 @@ theorem compact_loom
     rcases loc (x * y) (1 - x * y) (by simp) with h | h
     · exact (IsUnit.mul_iff.mp h).1
     · exact ((lt_min_iff.mp small).1.ne ((locality _).mp h)).elim
-  · intro x y he
-    refine coarse _ _ (lt_of_lt_of_le ?_ (min_le_right 1 _))
-    rw [Prod.dist_eq, dist_eq_norm, dist_eq_norm]
-    exact max_lt (Ideal.Quotient.eq.mp (congrArg Prod.fst he))
-      (Ideal.Quotient.eq.mp (congrArg Prod.snd he))
 
 end Threader
 
