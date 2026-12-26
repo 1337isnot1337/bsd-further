@@ -117,7 +117,6 @@ instance : Blocks (W.scaled c) where
   ctrl_stack I _ _ g x := Rescale.ext (Blocks.ctrl_stack I g (fun i => (x i).val))
   perm_stack I J _ e x := Rescale.ext (Blocks.perm_stack I J e (fun i => (x i).val))
   fuse_stack I J _ x := Rescale.ext (Blocks.fuse_stack I J (fun i j => (x i j).val))
-  mix_id I _ x := Rescale.ext (Blocks.mix_id I x.val)
   mix_trans I _ g h x := Rescale.ext (Blocks.mix_trans I g h x.val)
   mix_inf I _ g x y := Rescale.ext (Blocks.mix_inf I g x.val y.val)
   dist_mix I _ g x y := congrArg (factor c * ·) (Blocks.dist_mix I g x.val y.val)
@@ -128,13 +127,6 @@ instance : Blocks (W.scaled c) where
     apply Rescale.ext
     rw [val_mix, val_stack_only, val_stack_only]
     exact Blocks.mix_only I g i j hg x.val u.val h
-  shear_elim x y u v h₁ h₂ h₃ h₄ := by
-    have h := Blocks.shear_elim x.val y.val u.val v.val h₁ h₂ h₃ h₄
-    constructor
-    · apply Rescale.ext
-      simpa only [val_inf, shear, val_mix, val_pairStack] using h.1
-    · apply Rescale.ext
-      simpa only [val_sup, shear, val_mix, val_pairStack] using h.2
 
 end Scaled
 

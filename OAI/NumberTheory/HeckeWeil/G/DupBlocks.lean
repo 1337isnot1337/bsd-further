@@ -73,9 +73,6 @@ instance [Rich F] : Blocks (web W) where
     apply ((st I h).act _ _).eq (st J fun j => h (e.symm j))
     rw [Frame.par_id, perm_stack]
   fuse_stack I J _ := by exact fuse I J
-  mix_id I _ a := by
-    obtain ⟨T, x, h⟩ := one a
-    exact (h.split.mix I _).eq h.split (mix_id ..)
   mix_trans I _ g k a := by
     obtain ⟨T, x, h⟩ := one a
     exact (h.split.mix I _).eq ((h.split.mix I g).mix I k) (mix_trans ..)

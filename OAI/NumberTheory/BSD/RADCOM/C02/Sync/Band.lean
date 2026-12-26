@@ -255,12 +255,6 @@ lemma bstack (j : J) (I : Slots) (x : I → band W A) :
 lemma bmix (j : J) (I : Slots) (g : I.GLQ) (x : band W (F.copy I ▣ A)) :
     coord j (mix I g x) = mix I g (coord j x) := rfl
 
-lemma bpair (j : J) (x y : band W A) :
-    coord j (x ⊕ᵍ y) = coord j x ⊕ᵍ coord j y := by
-  unfold pairStack
-  rw [bstack]
-  exact congrArg (stack .two) (funext (fun | true => rfl | false => rfl))
-
 lemma bonly (j : J) (I : Slots) (i : I) (x u : band W A) :
     coord j (stack I (I.only i x u)) = stack I (I.only i (coord j x) (coord j u)) := by
   rw [bstack]
@@ -278,7 +272,6 @@ instance : Blocks (band W) where
   ctrl_stack I _ _ g x := ext fun j => Blocks.ctrl_stack I g (fun i => coord j (x i))
   perm_stack I K _ e x := ext fun j => Blocks.perm_stack I K e (fun i => coord j (x i))
   fuse_stack I K _ z := ext fun j => Blocks.fuse_stack I K (fun i k => coord j (z i k))
-  mix_id I _ X := ext fun j => Blocks.mix_id I (coord j X)
   mix_trans I _ g h X := ext fun j => Blocks.mix_trans I g h (coord j X)
   mix_inf I _ g X Y := ext fun j => Blocks.mix_inf I g (coord j X) (coord j Y)
   mix_act I _ _ g e X := ext fun j => Blocks.mix_act I g e (coord j X)
@@ -292,13 +285,6 @@ instance : Blocks (band W) where
     rw [band_le] at h
     refine ext fun j => ?_
     rw [bmix, bonly, bonly, Blocks.mix_only I g i k hg _ _ (h j)]
-  shear_elim x y u v h₁ h₂ h₃ h₄ := by
-    rw [band_le] at h₁ h₂ h₃ h₄
-    have h j := Blocks.shear_elim _ _ _ _ (h₁ j) (h₂ j) (h₃ j) (h₄ j)
-    constructor <;> refine ext fun j => ?_ <;>
-      simp only [shear, coord_inf, coord_sup, bpair, bmix]
-    · exact (h j).1
-    · exact (h j).2
 
 end
 
@@ -309,6 +295,9 @@ end
     coord j (mix I g x) = mix I g (coord j x) := rfl
 
 @[simp] lemma coord_pairStack (j : J) (x y : band W A) :
-    coord j (x ⊕ᵍ y) = coord j x ⊕ᵍ coord j y := bpair j x y
+    coord j (x ⊕ᵍ y) = coord j x ⊕ᵍ coord j y := by
+  unfold pairStack
+  rw [coord_stack]
+  exact congrArg (stack .two) (funext (fun | true => rfl | false => rfl))
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Sync

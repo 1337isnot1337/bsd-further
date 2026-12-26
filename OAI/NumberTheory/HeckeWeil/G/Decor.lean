@@ -161,7 +161,6 @@ instance [Blocks W] : Blocks (W.decor D) where
   ctrl_stack I _ _ g := Blocks.ctrl_stack (W := W) I (fun i => (g i).1)
   perm_stack I J A := Blocks.perm_stack (W := W) I J (A := A.1)
   fuse_stack I J A := Blocks.fuse_stack (W := W) I J (A := A.1)
-  mix_id I A := Blocks.mix_id (W := W) I (A := A.1)
   mix_trans I A := Blocks.mix_trans (W := W) I (A := A.1)
   mix_inf I A := Blocks.mix_inf (W := W) I (A := A.1)
   dist_mix I A := Blocks.dist_mix (W := W) I (A := A.1)
@@ -169,7 +168,6 @@ instance [Blocks W] : Blocks (W.decor D) where
   mix_ten I A B := Blocks.mix_ten (W := W) I (A := A.1) (B := B.1)
   mix_const I A := Blocks.mix_const (W := W) I (A := A.1)
   mix_only I A := Blocks.mix_only (W := W) I (A := A.1)
-  shear_elim := Blocks.shear_elim (W := W)
 
 end
 
