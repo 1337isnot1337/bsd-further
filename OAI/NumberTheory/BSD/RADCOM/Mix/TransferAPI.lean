@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Mix.Core
 public import OAI.NumberTheory.BSD.RADCOM.Mix.EnergySpec
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Transfer
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Defs
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 
 /-!
 # Completing core mixed systems
@@ -35,7 +35,7 @@ lemma Frame.OK.markerPD (hb : b.OK Q) (h : b.slots = ∅) : Q.PD b.mark :=
   ⟨(Frame.axes_eq_mark h ▸ hb.width : Q.Width b.mark), hb.pd⟩
 end
 
-variable {T : Tower} {W : Coh} [W.Coords] {a : ℕ} [Coh.HorizontalAPI]
+variable {T : Tower} {W : Coh} [W.Coords] {a : ℕ}
 
 lemma markerEnergy [T.CoreBridge] (M : Mix T W a) [M.Core] : M.MarkerEnergy where
   rank h he := by rw [M.obj_marker h.valid he]; exact W.r_horiz _ (h.markerPD he)

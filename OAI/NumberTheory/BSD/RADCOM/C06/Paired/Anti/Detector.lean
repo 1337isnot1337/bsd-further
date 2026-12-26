@@ -98,8 +98,6 @@ lemma net_hi (hu : u.DP (yAxes p)) :
   rw [H.vobj hu, axisH, Place.red_mul_red]; rfl
 
 section
-variable [HorizontalAPI]
-
 private lemma hbun : W.Bundle (W.horiz T.E L.target) :=
   (W.neutral_horiz T.E H.target_dp.toPD).bundle
 
@@ -175,7 +173,7 @@ lemma le_cut (hu : u.DP (yAxes p)) {U : ℕ → Set Site}
   exact (H.law hu).le_span L.active_sub (fun _ hr => hr.1.1)
     (by rwa [H.net_hi hu]) (fun r hr => le r hr.1 hr.2)
 
-lemma cut_rectangle [HorizontalAPI] [HJetAPI] (hu : u.DP (yAxes p)) {r} (hr : L.Gen r)
+lemma cut_rectangle [HJetAPI] (hu : u.DP (yAxes p)) {r} (hr : L.Gen r)
     (hb : r.b = L.k.B) :
     L.cut L.target u ≤ (L.vert.obj u).cross (L.axisH L.target) (L.vRect u r) (L.hRect r) := by
   apply (H.cut_detector hu hr).trans
@@ -281,7 +279,7 @@ lemma stroke_kills (j) : L.stroke.im ≤ L.hGaze.rect j := by
   exact W.actAt_wall_matched T.E H.good H.pos.le H.target_dp
     (L.short_eq ▸ H.zpd H.zshort) mat
 
-variable [T.Laws] [T.Levels] [T.Bridge] [MarkerAPI]
+variable [T.Laws] [T.Levels] [T.Bridge]
 
 lemma seen [W.TorComplete] [VMark.PECTheory] (j) :
     L.player.cut m.finish ≤ L.player.endY.cross L.player.z (L.player.up.rect j) (L.player.across.rect j) := by
@@ -292,7 +290,7 @@ lemma seen [W.TorComplete] [VMark.PECTheory] (j) :
   · rw [wall, Arr.im_mul, Ob.im_id]
     exact le_sup_of_le_right (mul_le_mul_right (H.stroke_kills j) _)
 
-variable [HWallsAPI] [WallDetTheory]
+variable [MarkerAPI] [HWallsAPI] [WallDetTheory]
 
 lemma turn {r} (hr : L.Gen r) (ne : L.label r ≠ 0) {s t} (pen : T.Pencil L.step s t) :
     Orients (L.axisH L.short) (L.axisH L.target) L.stroke (L.mark s) (L.mark t) (L.hRect r) := by

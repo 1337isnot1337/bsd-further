@@ -22,7 +22,7 @@ namespace Interpolated
 
 attribute [local wt] src_mult tgt_mult src_gm tgt_gm
 
-variable [T.Laws] [Pen.Laws] [Coh.HorizontalAPI]
+variable [T.Laws] [Pen.Laws]
 
 lemma congr (hq : b.Fits Q d) (hm : Adm d m) (e : m =ᶠ[divFilter] n) :
     M.mult b Q d m = M.mult b Q d n := by

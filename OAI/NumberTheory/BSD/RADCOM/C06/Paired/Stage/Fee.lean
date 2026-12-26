@@ -152,8 +152,6 @@ variable [VMark.JointTheory]
 lemma jointLaw (S : Session v p K) : v.JointLaw (yAxes p) (zAxes p) :=
   VMark.JointTheory.joint S.strong.toActions S.room.disjoint
 
-variable [Coh.HorizontalAPI]
-
 lemma family_split (S : Session v p K) (a : A.DP (yAxes p)) (c : C.DP (zAxes p)) :
     family v p (A+C) = (v.q.rf A).right (W.horiz T.E C) := by
   have hz : C ∈ (W.nmarker T (zAxes p)).dom := c.toPD
@@ -209,7 +207,7 @@ private lemma pay_y [PacketRF.Pricing] (α : ℝ) :
   rw [yRate, ← span, ← mul_assoc (K * _)]
   exact S.strong.full.qdeg_cut_le a.wallPD.valid a.pd y k.B t (.inl d)
 
-private lemma pay_z [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw]
+private lemma pay_z [Coh.HJetAPI] [JetLaw]
     {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a) :
     Pays (W.horiz T.E (k.c • C))
       (W.hdy T.E h (k.c • C) x.a t (k.c * β))
@@ -239,7 +237,7 @@ private lemma rect_eq (α β : ℝ) :
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
-variable [Coh.HorizontalAPI] [Coh.HJetAPI] [JetLaw] [VMark.JointTheory]
+variable [Coh.HJetAPI] [JetLaw] [VMark.JointTheory]
 variable [LoomTheory] [SlotTheory] [PacketRF.Pricing]
 
 private lemma fee (S : Session v p K) (f : Split p A C) (g : k.Good) (hr : r ∈ P)

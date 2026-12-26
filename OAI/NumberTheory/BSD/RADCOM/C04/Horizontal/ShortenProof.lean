@@ -125,7 +125,7 @@ lemma adm (g : E.dyadic) (w : ℚ) (hr : 0 ≤ r) :
   exact hv.adm (tor E g) hr
 
 section
-variable [HJetAPI] [HWallsAPI] [MarkerAPI] [JetLaw]
+variable [HJetAPI] [HWallsAPI] [JetLaw]
 
 lemma witness (t : ℝ) (g : E.dyadic) (hr : 0 ≤ r) (lt : r < w) :
     ∃ f, Witness W E t (w-r) w r g f := by

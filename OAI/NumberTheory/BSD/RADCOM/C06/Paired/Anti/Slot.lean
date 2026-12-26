@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Anti.Augment
@@ -209,8 +210,6 @@ variable [T.CoreBridge]
 lemma rank_final : W.r (L.player.vert.obj m.finish) = L.yRank * (wide : ℝ)^2 := by
   rw [H.finish]
   exact H.vert_rank (by unfold wide; positivity)
-
-variable [HorizontalAPI]
 
 lemma horiz_bundle : W.Bundle L.player.horiz :=
   (W.neutral_horiz T.E H.target_dp.toPD).bundle

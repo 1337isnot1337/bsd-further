@@ -165,48 +165,63 @@ private theorem isometry
 
 open Curve
 
-public theorem kit : Kit where
-  unit E := cost_coord (HMat.pd_empty.mpr rfl) (clear_mult _ (LitMult.Good.one (E := E)))
-  proj E {s A} ha := by
-    rw [← mat_id]
-    exact cost_mat ha (clear_sec E ha)
-  join E {s t A B} ha hb := by
-    let ι := (sh E A * sh E B).ix
-    have h :=
-      ((clear_sec E ha).reindex (κ := ι) fun _ ij => ij.1).mul
-        ((clear_sec E hb).reindex fun _ ij => ij.2) hb.allowed
-    rw [zero_add] at h
-    exact cost_coord (ha.add_union hb) h
-  mul {E s A B x c} ha hb hx := by
-    constructor
-    · filter_upwards [hx.mem, E.eventually_dLine_add (A := B-A) ha.allowed] with D xm h y hy
-      rw [sub_add_cancel] at h
-      rw [h]
-      exact Line.mul_mem xm hy
-    · have h := (clear_mult _ hx).mul (clear_sec E ha) ha.allowed
-      rw [sub_add_cancel, add_zero] at h
-      exact cost_mat hb h
-  pull E {s t A P} ha hb hp := by
-    have hd := ha.allowed.eventually_doubled_sq
-    refine
-      isometry ha hb ?_ iField le_rfl (fun _ _ => E.over_widthPull _ _ _ (fun _ => le_rfl) _ _) ?_
-    · filter_upwards [hd] with D h _ hx
-      rw [dLine, ← width_nsmul_pull]
-      exact E.widthPull_mem kbI h hp hx
-    · filter_upwards [hd] with D h r v x _ hx y
-      rw [pull, dLine, ← width_nsmul_pull, wLine, E.size_widthPull kbI h hp]
-      exact hx _
-  deck E {s A u} ha hu := by
-    obtain ⟨F, hF⟩ := E.exists_over_tuple_tors color hu
-    obtain ⟨n, hn, hu⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hu
-    have hd := HMat.eventually_lower_doubled ha.allowed.eventually_doubled_sq hn
-    refine isometry ha ha ?_ (iField ⊔ F) le_sup_left
-      (fun _ _ => E.over_deck _ _ (fun _ => le_sup_left) _ (hF.mono le_sup_right))
-      ?_
-    · filter_upwards [hd] with D h _ hx
-      exact E.deck_mem kbI hn h.standard hu hx
-    · filter_upwards [hd] with D h r v x _ hx y
-      rw [HFrame.deck, dLine, wLine, E.size_deck kbI hn h.standard hu]
-      exact hx _
+public theorem cost_unit (E : Curve) : Cost (unit E) 0 :=
+  cost_coord (HMat.pd_empty.mpr rfl) (clear_mult _ (LitMult.Good.one (E := E)))
+
+public theorem cost_proj (E : Curve) (ha : A.PD s) : Cost (sh E A).id 0 := by
+  rw [← mat_id]
+  exact cost_mat ha (clear_sec E ha)
+
+public theorem cost_join (E : Curve) (ha : A.PD s) (hb : B.PD t) :
+    Cost (join E A B (A + B)) 0 := by
+  let ι := (sh E A * sh E B).ix
+  have h :=
+    ((clear_sec E ha).reindex (κ := ι) fun _ ij => ij.1).mul
+      ((clear_sec E hb).reindex fun _ ij => ij.2) hb.allowed
+  rw [zero_add] at h
+  exact cost_coord (ha.add_union hb) h
+
+public theorem bounds_mul {x : LitMult E} (ha : A.PD s) (hb : B.PD s)
+    (hx : LitMult.Good (B - A) x c) :
+    Runs E A B (mul x) ∧ Cost (mat E A B (mul x)) c := by
+  constructor
+  · filter_upwards [hx.mem, E.eventually_dLine_add (A := B - A) ha.allowed] with D xm h y hy
+    rw [sub_add_cancel] at h
+    rw [h]
+    exact Line.mul_mem xm hy
+  · have h := (clear_mult _ hx).mul (clear_sec E ha) ha.allowed
+    rw [sub_add_cancel, add_zero] at h
+    exact cost_mat hb h
+
+public theorem bounds_pull (E : Curve) {P : QMat ℕ ℕ} (ha : A.PD s) (hb : (A.pull P).PD t)
+    (hp : P.Integral True color color) :
+    Runs E A (A.pull P) (pull E A P) ∧ Cost (mat E A (A.pull P) (pull E A P)) 0 := by
+  have hd := ha.allowed.eventually_doubled_sq
+  refine
+    isometry ha hb ?_ iField le_rfl (fun _ _ => E.over_widthPull _ _ _ (fun _ => le_rfl) _ _) ?_
+  · filter_upwards [hd] with D h _ hx
+    rw [dLine, ← width_nsmul_pull]
+    exact E.widthPull_mem kbI h hp hx
+  · filter_upwards [hd] with D h r v x _ hx y
+    rw [pull, dLine, ← width_nsmul_pull, wLine, E.size_widthPull kbI h hp]
+    exact hx _
+
+public theorem bounds_deck (E : Curve) {u : pt KB ⟶ E.world} (ha : A.PD s)
+    (hu : IsOfFinAddOrder u) :
+    Runs E A A (deck E A u) ∧ Cost (mat E A A (deck E A u)) 0 := by
+  obtain ⟨F, hF⟩ := E.exists_over_tuple_tors color hu
+  obtain ⟨n, hn, hu⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hu
+  have hd := HMat.eventually_lower_doubled ha.allowed.eventually_doubled_sq hn
+  refine isometry ha ha ?_ (iField ⊔ F) le_sup_left
+    (fun _ _ => E.over_deck _ _ (fun _ => le_sup_left) _ (hF.mono le_sup_right))
+    ?_
+  · filter_upwards [hd] with D h _ hx
+    exact E.deck_mem kbI hn h.standard hu hx
+  · filter_upwards [hd] with D h r v x _ hx y
+    rw [HFrame.deck, dLine, wLine, E.size_deck kbI hn h.standard hu]
+    exact hx _
+
+public theorem good (E : Curve) (ha : A.PD s) : (sh E A).Good ⊤ :=
+  good_of_cost E ha (cost_proj E ha)
 
 end OAI.NumberTheory.BSD.RADCOM.HFrame

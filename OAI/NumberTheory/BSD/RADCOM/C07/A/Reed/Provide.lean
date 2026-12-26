@@ -38,14 +38,14 @@ open Coh
 
 section
 variable
-  [HJetAPI] [HorizontalAPI]
+  [HJetAPI]
   {W : Coh} [W.Coords]
   {Ps : GoodSet} (s : CombStage W Ps)
   (E : Curve)
   {a c : ℝ} (ha : Bulk a) (hc : Bulk c)
 include ha hc
 
-omit s ha hc [HorizontalAPI] in
+omit s ha hc in
 private lemma axis_eq (W : Coh) [W.Coords] {i : ℕ} (hi : color i = .E)
     {w : ℝ} (hw : Bulk w) (j : E.dyadic) (t : ℝ) :
     W.hjet E .E (w • HMat.diagId {i}) i j.val t = W.jet E i w j t := by
@@ -92,7 +92,7 @@ end Reed
 open Coh in
 /-- Ordinary (horizontal-horizontal) directness. -/
 public theorem jetWeft_axes
-    [HJetAPI] [HorizontalAPI] [HWallsAPI] [JetShortenAPI]
+    [HJetAPI] [HWallsAPI] [JetShortenAPI]
     {W : Coh} [W.Coords] [W.TorComplete] {Ps : GoodSet} (s : CombStage W Ps)
     (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
     {a c : ℝ} (ra : RatReal a) (ha : 0 < a) (rc : RatReal c) (hc : 0 < c) :

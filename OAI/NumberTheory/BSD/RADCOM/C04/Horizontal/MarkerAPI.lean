@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Core
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Marker
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdDefs
 
@@ -21,8 +21,8 @@ structure CanPull (A : HMat ℕ) (P : QMat ℕ ℕ) : Prop where
   integral : P.Integral True color color
   pd : ∃ s t, A.PD s ∧ (A.pull P).PD t ∧ s.card = t.card
 
-/-- Marker API (including horizontal action API). -/
-class MarkerAPI : Prop extends HorizontalAPI where
+/-- Marker API. -/
+class MarkerAPI : Prop where
   marker_pd (W : Coh) [W.Coords] (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge] (s) : (W.marker T s).PD s
   marker_isOne (W : Coh) [W.Coords] (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge] : (W.marker T ∅).IsOne
   marker_product (W : Coh) [W.Coords] (T : OAI.NumberTheory.BSD.RADCOM.Tower) [T.Laws] [T.Levels] [T.Bridge] {s t} :

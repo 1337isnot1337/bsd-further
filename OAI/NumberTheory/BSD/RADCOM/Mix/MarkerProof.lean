@@ -88,7 +88,7 @@ private lemma agreement (hb : b.Valid) (he : b.slots = ∅) (hd : Q.DP b.mark) (
 
 end
 
-public theorem markerAPI [Coh.HJetAPI] [Coh.HorizontalAPI] [PacketAPI]
+public theorem markerAPI [Coh.HJetAPI] [PacketAPI]
     : MarkerAPI where
   hpacket_marker M := agreement M
   obj_axis {T} _ {W} _ {a} M _ {i q} hi hq := by

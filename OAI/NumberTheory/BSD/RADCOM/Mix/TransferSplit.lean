@@ -89,7 +89,7 @@ lemma redMult_split (p : Nat.Primes) {h : ℝ} (hh : 0 ≤ h)
 lemma Frame.Row.horizontalRay {v} (hv : b.Row v) : v.HorizontalRay .E b.mark :=
   ⟨hv.integral, hv.cols, hv.ne⟩
 
-lemma transferAt_split [Coh.HorizontalAPI] [Coh.HWallsAPI] (hs : b.Split Q) :
+lemma transferAt_split [Coh.HWallsAPI] (hs : b.Split Q) :
     M.TransferAt b Q where
   im_le hf hm he ht le := by
     rw [M.mult_split hs hf hm, Arr.im_mul]

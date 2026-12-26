@@ -79,8 +79,6 @@ private lemma fr_direct :
   simpa [shape, Shape.diag, diagonal_rat_smul] using
     ((law S g f).single (b_mem_yAxes.mpr hx)).direct
 
-variable [Coh.HorizontalAPI]
-
 private lemma pack_rank {I : Finset (h.curve T.E).dyadic} (hne : I.Nonempty)
     (pk : Single.Pack k.B.band (k.s * A.diagonal x.b) (k.c * C.diagonal x.a)
       0 I (fun _ => k.s * α) (fun _ => k.c * β)) :
@@ -137,8 +135,6 @@ private lemma comap_sup {D : Sheet} {f : D.Arr} (iso : f.Iso) {ι : Type*}
   induction s using Finset.induction_on with
   | empty => simpa using iso.mono.ker
   | @insert i s hi ih => rw [Finset.sup_insert, Finset.sup_insert, iso.epi.comap_sup, ih]
-
-variable [Coh.HorizontalAPI]
 
 /-- Approximate clearance from through-box rectangles. -/
 lemma almostCheap (S : Session v p K) (f : Split p A C)

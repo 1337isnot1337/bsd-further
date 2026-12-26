@@ -61,7 +61,6 @@ private lemma det_step (ha : A.PD s) (hd : d.Step) :
 
 /-! ## Generic law -/
 
-variable [Coh.HorizontalAPI]
 variable (W : Coh) [W.Coords] (T : Tower) [T.Levels] [T.Bridge] {x y : T.A}
 
 private lemma integral (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) :
@@ -82,7 +81,6 @@ private lemma one (ha : A.PD s) :
   rw [sub_self, ← W.act_one T.E ha]
   exact (W.act_congr ha ha (by rw [sub_self]; exact .one) T.baseMult_one.symm).symm
 
-omit [Coh.HorizontalAPI] in
 private lemma adm (ha : A.PD s) (hb : B.PD s) (hx : x ∈ T.H (B-A)) :
     LitMult.Adm (B-A) (T.baseMult (B-A) x) :=
   T.adm_baseMult (hb.allowed.sub ha.allowed) hx
@@ -116,14 +114,14 @@ section
 variable (hp : T.Pencil d x y)
 include hp
 
-omit [Coh.HorizontalAPI] [T.Laws] in
+omit [T.Laws] in
 private lemma bpf : ∀ᶠ D in divFilter, AG.Bpf (T.baseMult d x D) (T.baseMult d y D) := by
   filter_upwards [T.eventually_level hp.left, T.eventually_level hp.right] with D h k
   exact (T.levelSection_bpf h k).mpr hp.bpf
 
 omit [T.Laws]
 
-private lemma mono [Kit] (ha : A.PD s) (hb : (A+d).PD s) :
+private lemma mono (ha : A.PD s) (hb : (A + d).PD s) :
     ((W.marker T s).gen.col A d x y).Mono := by
   have e : A+d-A = d := by abel
   have hx : x ∈ T.H (A+d-A) := e.symm ▸ hp.left
@@ -161,8 +159,6 @@ private lemma gen_rk (ha : A.PD s) :
   W.r_horiz T.E ha
 
 section
-variable [Kit]
-
 private lemma gen_ex (s) : (W.marker T s).gen.Ex := by
   have dm := Pen.pd_domain s
   refine Pen.ex_iff.mpr ⟨dm, gen_act W T s, ?_⟩
@@ -221,8 +217,6 @@ private lemma arr_mark {W V : Coh} [W.Coords] [V.Coords] (F : W.Map V) [F.Coords
 
 open CategoryTheory AG.Space Curve
 
-variable [Kit]
-
 omit [T.Laws] in
 private lemma deck_mark {t : pt KB ⟶ T.E.world} (ha : A.PD s) (hb : B.PD s)
     (hx : x ∈ T.H (B-A)) (ht : IsOfFinAddOrder t) :
@@ -252,9 +246,7 @@ end OAI.NumberTheory.BSD.RADCOM.HFrame.MarkerProof
 namespace OAI.NumberTheory.BSD.RADCOM.HFrame.MarkerProof
 open Curve
 
-public theorem markerAPI
-    [Coh.HorizontalAPI] [Kit] :
-    Coh.MarkerAPI where
+public theorem markerAPI : Coh.MarkerAPI where
   marker_pd := by
     intro W _ T _ _ _ s
     exact pd W T s
@@ -297,6 +289,5 @@ public theorem markerAPI
   deck_act := by
     intro W _ E s A B m t
     exact deck_act W E
-  toHorizontalAPI := inferInstance
 
 end OAI.NumberTheory.BSD.RADCOM.HFrame.MarkerProof
