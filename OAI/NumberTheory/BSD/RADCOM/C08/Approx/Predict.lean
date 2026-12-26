@@ -70,27 +70,29 @@ lemma two {p : Ω → Ω → Prop} {safe : Ω → Prop} {r : ℝ}
   simp only [P.add, P.const, P.event_not]
   linarith
 
-private lemma center [Nonempty Ω] (cell : Ω → Prop) (bad : Ω → Ω → Prop)
-    (cost : Ω → Ω → Prop)
-    (h : ∀ x y, cell x → cell y → bad x y → cost x y)
-    (t : ℝ) :
-    ∃ z, (P.avg fun y ↦ mark (cell y ∧ bad z y)) * t ≤
-      t^2 + P.avg fun x ↦ P.avg fun y ↦ mark (cost x y) := by
-  let err x := P.avg fun y ↦ mark (cell y ∧ bad x y)
-  obtain ⟨z, _, hz⟩ := exists_min_image univ err univ_nonempty
-  refine ⟨z, ?_⟩
-  change err z * t ≤ _
-  have b x : mark (cell x ∧ bad z x) * err z ≤ P.avg fun y ↦ mark (cost x y) := by
-    by_cases hx : cell x ∧ bad z x
-    · rw [mark.one hx, one_mul]
-      exact (hz x (mem_univ _)).trans (P.mono fun y ↦ mark.mono fun ⟨hy,hb⟩ ↦ h x y hx.1 hy hb)
-    · rw [mark.zero hx, zero_mul]
-      exact P.nonneg fun y ↦ mark.nn
-  have a := P.mono b
-  rw [P.mul_right] at a
-  change err z * err z ≤ _ at a
-  refine le_trans ?_ (add_le_add le_rfl a)
-  nlinarith only [sq_nonneg (t - err z), sq_nonneg t, sq_nonneg (err z)]
+/-- Minimize the mass of errors `e k` separately in each signal cell.
+Summing `e k ^ 2` costs at most the probability of a bad pair with matching
+signals, since each sample in cell `k` has error mass at least `e k` there. -/
+private lemma center [Nonempty Ω] [Fintype C] (s : Ω → C) (bad : Ω → Ω → Prop) :
+    ∃ guess : C → Ω, (P.avg fun y ↦ mark (bad (guess (s y)) y)) ^ 2 ≤
+      Fintype.card C * (P.avg fun x ↦ P.avg fun y ↦ mark (s x = s y ∧ bad x y)) := by
+  let err k x := P.avg fun y ↦ mark (k = s y ∧ bad x y)
+  choose guess _ best using fun k ↦ exists_min_image univ (err k) univ_nonempty
+  let e k := err k (guess k)
+  have cells (w : C → ℝ) : ∑ k, w k * e k =
+      P.avg fun x ↦ mark (bad (guess (s x)) x) * w (s x) := by
+    simp_rw [mul_comm _ (e _), e, err, ← P.mul_right]
+    rw [← P.sum univ (fun x k ↦ mark (k = s x ∧ bad (guess k) x) * w k)]
+    have step (k l : C) (z : ℝ) : mark (k = l) * z = if k = l then z else 0 := by
+      simp [mark, ite_mul]
+    simp [mark.and, step]
+  have cs := sum_mul_sq_le_sq_mul_sq univ (fun _ ↦ (1 : ℝ)) e
+  rw [cells] at cs
+  simp only [one_pow, sum_const, card_univ, nsmul_eq_mul, mul_one, fun k ↦ pow_two (e k),
+    cells] at cs
+  refine ⟨guess, cs.trans (mul_le_mul_of_nonneg_left (P.mono fun x ↦ ?_) (by positivity))⟩
+  have nn : 0 ≤ e (s x) := P.nonneg fun _ ↦ mark.nn
+  exact (mul_le_of_le_one_left nn mark.le_one).trans (best (s x) x (mem_univ _))
 
 variable [Fintype I] [Nonempty I]
 
@@ -108,9 +110,11 @@ private lemma propagate {τ e : ℝ} {d : ℕ} {G : Web I d} (g : G.Hits τ)
 
 end Law
 
-/-- Smallness conditions for prediction. -/
+/-- Smallness conditions for prediction. For `m` possible signals, squared
+error costs at most `m` times the bound on the risk of a bad pair. -/
 def Threshold (τ ξ ρ : ℝ) (d m : ℕ) : Prop :=
-  ∃ t : ℝ, 0 < t ∧ t ^ 2 < 1 ∧ 2 * m * t ≤ ρ ∧ τ + d * (2 * ξ) + ξ ≤ t ^ 2
+  let risk := τ + d * (2 * ξ) + ξ
+  0 ≤ ρ ∧ risk < 1 ∧ m * risk ≤ ρ ^ 2
 
 variable [Fintype I] [Nonempty I] [Fintype C]
 
@@ -139,13 +143,12 @@ theorem Law.predict
       good j
         ∧ ∃ guess : I → C → Ω,
           𝔼 i, (P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)) ≤ ρ := by
-  obtain ⟨t, htp, ht1, hρ, ht⟩ := ht
   let A x y i := good i ∧ s i x = s i y
   let B x y j := good j ∧ bad j x y
   let c i j := P.avg fun x ↦ P.avg fun y ↦ mark (A x y i ∧ B x y j)
-  have hc : 𝔼 j, ((𝔼 i, c i j) + mark (¬good j)) ≤ t ^ 2 := by
+  have hc : 𝔼 j, ((𝔼 i, c i j) + mark (¬good j)) ≤ τ + d * (2 * ξ) + ξ := by
     rw [expect_add_distrib]
-    refine le_trans (add_le_add ?_ hg) ht
+    refine add_le_add ?_ hg
     refine P.propagate g A B (by positivity) fun i j hij ↦ ?_
     by_cases h : good i ∧ good j
     · obtain ⟨safe, hp, hs⟩ := edge i j h.1 h.2 hij
@@ -158,29 +161,17 @@ theorem Law.predict
     by_contra hn
     rw [mark.one hn] at hj
     have hnn : 0 ≤ 𝔼 i, c i j := expect_nonneg fun i _ ↦ P.nonneg fun x ↦ P.nonneg fun y ↦ mark.nn
-    linarith only [hj,ht1,hnn]
+    linarith only [hj, ht.2.1, hnn]
   rw [mark.zero (not_not.mpr hjg), add_zero] at hj
-  choose guess hguess using fun i k ↦
-    P.center (fun x ↦ good i ∧ s i x = k) (bad j)
-      (fun x y ↦ A x y i ∧ B x y j)
-      (fun x y hx hy hb ↦ ⟨⟨hx.1,hx.2.trans hy.2.symm⟩,hjg,hb⟩) t
-  refine ⟨j, hjg, guess, ?_⟩
-  refine le_trans ?_ hρ
-  refine le_of_mul_le_mul_right ?_ htp
-  rw [expect_mul]
-  have a i
-      : (P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)) * t
-        ≤ Fintype.card C * (t ^ 2 + c i j) := by
-    have b y
-        : mark (good i ∧ bad j (guess i (s i y)) y)
-          ≤ ∑ k, mark ((good i ∧ s i y = k) ∧ bad j (guess i k) y) :=
-      mark.sum fun ⟨hi, hb⟩ ↦ ⟨s i y, mem_univ _, ⟨hi, rfl⟩, hb⟩
-    refine le_trans (mul_le_mul_of_nonneg_right (P.mono b) htp.le) ?_
-    rw [P.sum, sum_mul, ← nsmul_eq_mul, ← card_univ]
-    exact sum_le_card_nsmul _ _ _ fun k _ ↦ hguess i k
-  refine le_trans (expect_le_expect fun i _ ↦ a i) ?_
-  rw [← mul_expect, expect_add_distrib, Fintype.expect_const]
-  exact (mul_le_mul_of_nonneg_left (add_le_add le_rfl hj) (by positivity)).trans_eq (by ring)
+  choose guess hguess using fun i ↦ P.center (s i) (fun x y ↦ good i ∧ bad j x y)
+  let error i := P.avg fun y ↦ mark (good i ∧ bad j (guess i (s i y)) y)
+  have cs := expect_mul_sq_le_sq_mul_sq univ (fun _ ↦ (1 : ℝ)) error
+  simp only [one_mul, one_pow, Fintype.expect_const] at cs
+  refine ⟨j, hjg, guess, le_of_sq_le_sq (cs.trans ?_) ht.1⟩
+  refine le_trans ?_ ((mul_le_mul_of_nonneg_left hj (by positivity)).trans ht.2.2)
+  rw [mul_expect]
+  refine expect_le_expect fun i _ ↦ ?_
+  simpa only [error, c, A, B, hjg, true_and, and_assoc, and_left_comm] using hguess i
 
 /-- Parameter-selection convenience: holds at all sufficiently small positives. -/
 def Tiny (p : ℝ → Prop) : Prop := ∃ a : ℝ, 0 < a ∧ ∀ x : ℝ, 0 < x → x ≤ a → p x
@@ -210,10 +201,11 @@ end Tiny
 
 lemma threshold_exists {ρ : ℝ} (hρ : 0 < ρ) (m : ℕ) :
     ∃ τ : ℝ, 0 < τ ∧ ∀ d, Tiny fun ξ ↦ Threshold τ ξ ρ d m := by
-  obtain ⟨t,ht,ht1,hm⟩ :=
-    ((Tiny.le (show (0:ℝ) < 1/2 by norm_num)).and (Tiny.mul (2*m) hρ)).pick
-  have hτ : 0 < t^2 / 2 := by positivity
-  refine ⟨_, hτ, fun d ↦ (Tiny.mul (d*2 + 1) hτ).mono fun ξ _ h ↦ ?_⟩
-  exact ⟨t, ht, by nlinarith only [ht,ht1], hm, by linarith only [h]⟩
+  obtain ⟨τ, hτ, hsmall, hm⟩ :=
+    ((Tiny.le (show (0 : ℝ) < 1 / 4 by norm_num)).and (Tiny.mul (2 * m) (sq_pos_of_pos hρ))).pick
+  refine ⟨τ, hτ, fun d ↦ (Tiny.mul (d * 2 + 1) hτ).mono fun ξ _ h ↦ ?_⟩
+  have risk : τ + d * (2 * ξ) + ξ ≤ 2 * τ := by linarith only [h]
+  exact ⟨hρ.le, risk.trans_lt (by linarith only [hsmall]),
+    (mul_le_mul_of_nonneg_left risk (Nat.cast_nonneg _)).trans (by linarith only [hm])⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C08.Approx
