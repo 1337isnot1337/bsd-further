@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.Algebra.Order.MultiplicationBounds
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C15.SectionEval
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
+import OAI.NumberTheory.BSD.RADCOM.LitMult.Basic
 
 /-!
 # Literal image tests via evaluation
@@ -36,50 +36,42 @@ end
 
 private lemma zero : E.wLine 0 = 0 := E.width_zero ..
 
-private lemma add {W V : HMat ℕ} (h : V.Standard True color) :
-    E.wLine (W + V) = E.wLine W + E.wLine V := E.width_add _ h
+/-- Take no finite places for the global test and just v for the local test.
+In a nonstandard degree only the zero section is admitted. -/
+private structure RingGrade (T : Set (Σ p : Nat.Primes, Abs (some p))) (W : HMat ℕ)
+    (x : E.world.Fn) : Prop where
+  mem : x ∈ (E.wLine W).sects
+  standard : x = 0 ∨ W.Standard True color
+  le : ∀ v ∈ T, (E.wLine W).LE v.2 x 1
 
-private def RingGrade (W : HMat ℕ) (x : E.world.Fn) : Prop :=
-  x ∈ (E.wLine W).sects ∧ (x = 0 ∨ W.Standard True color)
-
-private theorem closed : SectionEval.Closed (RingGrade (E := E)) where
-  zero _ := ⟨zero_mem _, .inl rfl⟩
-  neg hx := ⟨neg_mem hx.1, hx.2.imp_left neg_eq_zero.mpr⟩
-  add hx hy := ⟨
-    add_mem hx.1 hy.1,
-    (or_iff_not_imp_right.mpr fun h => by rw [hx.2.resolve_right h, hy.2.resolve_right h, add_zero])
-  ⟩
-  one := ⟨by rw [zero]; exact Line.one_mem, .inr .zero⟩
+private theorem closed (T : Set (Σ p : Nat.Primes, Abs (some p))) :
+    SectionEval.Closed (RingGrade (E := E) T) where
+  zero _ := ⟨zero_mem _, .inl rfl, fun _ _ => .zero zero_le_one⟩
+  neg hx := ⟨neg_mem hx.mem, hx.standard.imp_left neg_eq_zero.mpr, fun v hv => (hx.le v hv).neg⟩
+  add hx hy := by
+    refine ⟨add_mem hx.mem hy.mem, ?_, fun v hv => ?_⟩
+    · apply or_iff_not_imp_right.mpr
+      intro h
+      rw [hx.standard.resolve_right h, hy.standard.resolve_right h, add_zero]
+    · simpa only [archLoss_some, one_mul] using (hx.le v hv).add (hy.le v hv)
+  one := by
+    refine ⟨?_, .inr .zero, fun _ _ => ?_⟩
+    · rw [zero]
+      exact Line.one_mem
+    · rw [zero]
+      exact Line.LE.one
   mul := by
     intro W V x y hx hy
-    rcases hx.2 with rfl | hW
-    · rw [zero_mul]; exact ⟨zero_mem _, .inl rfl⟩
-    rcases hy.2 with rfl | hV
-    · rw [mul_zero]; exact ⟨zero_mem _, .inl rfl⟩
-    exact ⟨by rw [add hV]; exact Line.mul_mem hx.1 hy.1, .inr (hW.add hV)⟩
-
-private def SmallGrade (v : Abs (some q)) (W : HMat ℕ) (x : E.world.Fn) : Prop :=
-  RingGrade W x ∧ (E.wLine W).LE v x 1
-
-private theorem closedAt (v : Abs (some q)) : SectionEval.Closed (SmallGrade (E := E) v) where
-  zero _ := ⟨closed.zero _, fun _ => by rw [Line.size_zero]; exact zero_le_one⟩
-  neg hx := ⟨closed.neg hx.1, fun _ => by rw [Line.size_neg]; exact hx.2 _⟩
-  add hx hy := ⟨
-    closed.add hx.1 hy.1,
-    fun _ =>
-      (Line.size_add_le ..).trans <| by
-        rw [show archLoss (some q) 2 = 1 from rfl, one_mul]
-        exact max_le (hx.2 _) (hy.2 _)
-  ⟩
-  one := ⟨closed.one, fun _ => by rw [zero]; simp⟩
-  mul := by
-    intro W V x y hx hy
-    refine ⟨closed.mul hx.1 hy.1, fun _ => ?_⟩
-    rcases hy.1.2 with rfl | hV
-    · rw [mul_zero, Line.size_zero]; exact zero_le_one
-    rw [add hV, Line.size_mul]
-    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (hx.2 _) (Line.size_nonneg ..)
-      (hy.2 _)
+    by_cases h : x * y = 0
+    · rw [h]
+      exact ⟨zero_mem _, .inl rfl, fun _ _ => .zero zero_le_one⟩
+    have hW := hx.standard.resolve_left (left_ne_zero_of_mul h)
+    have hV := hy.standard.resolve_left (right_ne_zero_of_mul h)
+    refine ⟨?_, .inr (hW.add hV), fun v hv => ?_⟩
+    · rw [E.wLine_add hV]
+      exact Line.mul_mem hx.mem hy.mem
+    · rw [E.wLine_add hV]
+      simpa only [one_mul] using (hx.le v hv).mul (hy.le v hv)
 
 variable {ι : Type} [Fintype ι] {A d : HMat ℕ} {m : LitMult E} {e : ι → HMat ℕ} {t : ι → LitMult E}
 
@@ -100,18 +92,18 @@ public theorem ImgLE.of_eval
   filter_upwards [test, h.eventually_doubled_sq] with D ht hd
   intro f hf
   obtain ⟨g, hg, he⟩ :=
-    SectionEval.decompose closed (d := D ^ 2 • A) (x := m D * f)
+    SectionEval.decompose (closed ∅) (d := D ^ 2 • A) (x := m D * f)
       (e := fun i => D ^ 2 • e i)
       (y := fun i => t i D)
       (by
         intro S _ u hc hz
-        have cv : Covers u := fun _ _ hw hx => hc ⟨hx, .inr hw⟩
+        have cv : Covers u := fun _ _ hw hx => hc ⟨hx, .inr hw, by simp⟩
         obtain ⟨a, ha⟩ := cv hd.standard hf
         exact (((ht S u cv hz).mul ha).cast (by rw [← smul_add, add_sub_cancel])).congr
           (zero_mul a))
   refine ⟨g, fun i => ?_, he⟩
   rw [Curve.dLine, smul_sub]
-  exact (hg i).1
+  exact (hg i).mem
 
 private lemma error_LE (v : Abs (some q)) (L : Line E.world) (k : ℕ) (b : ℝ) (D : ℕ)
     (hk : b * D ^ 2 ≤ k * Real.log q.val) {x : E.world.Fn} (hx : L.LE v x 1) :
@@ -144,22 +136,24 @@ public theorem ImgLEAt.of_eval
   intro f hf
   obtain ⟨k, hk, ht⟩ := ht
   obtain ⟨g, hg, he⟩ :=
-    SectionEval.decompose (closedAt v) (d := D ^ 2 • A) (x := m D * f)
+    SectionEval.decompose (closed {⟨q, v⟩}) (d := D ^ 2 • A) (x := m D * f)
       (e := fun i => Option.elim i 0 fun j => D ^ 2 • e j)
       (y := fun i => Option.elim i (q.val ^ k) fun j => t j D)
       (by
         intro S _ u hc hz
-        have cv : CoversAt v u := fun _ _ hw hx => hc ⟨⟨hx.1, .inr hw⟩, hx.2⟩
+        have cv : CoversAt v u := fun _ _ hw hx =>
+          hc ⟨hx.1, .inr hw, Set.forall_mem_singleton.mpr hx.2⟩
         obtain ⟨a, ha⟩ := cv hd.standard hf
         have hy := ht S u cv (hz none ((u.natCast q.val).pow₀ k)) (fun i {_} => hz (some i))
         exact ((hy.mul ha).cast (by rw [← smul_add, add_sub_cancel])).congr (zero_mul a))
   refine ⟨fun i => g (some i), fun i => ?_, ?_⟩
   · rw [Curve.dLine, smul_sub]
-    exact ⟨(hg (some i)).1.1, (hg (some i)).2⟩
+    have hi := hg (some i)
+    exact ⟨hi.mem, hi.le ⟨q, v⟩ (Set.mem_singleton _)⟩
   · rw [he, Fintype.sum_option]
     simp only [Option.elim_none, Option.elim_some, add_sub_cancel_right]
     apply error_LE _ _ _ _ _ hk
-    simpa [Curve.dLine] using (hg none).2
+    simpa [Curve.dLine] using (hg none).le ⟨q, v⟩ (Set.mem_singleton _)
 
 variable {u : SectionEval (HMat ℕ) E.world.Fn S}
 
