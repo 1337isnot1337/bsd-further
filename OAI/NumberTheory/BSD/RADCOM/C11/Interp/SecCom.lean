@@ -57,7 +57,7 @@ theorem Comm.len_map_sec (h : P.Comm p) {L q} (hL : IsTwist L q) (hq : 0 < q)
     (a w) {S : Finset Γ} (hS : q < S.card) :
     len ((p.cols S).arr.map (P.sec a w L q S)) = q * len p.arr := by
   rw [sec, ← Arr.im_comp, h.secArr_comm, Arr.im_comp]
-  have m := P.secLaw.mono_secArr hL hq a w hS
+  have m := P.mono_secArr hL hq a w hS
   rw [m.len_map ((p.cols (Fin q.toNat)).arr.im_le_full),
     Ob.Hom.arr_cols, Ob.colsMap_eq _ p.on]
   change len (p.arr.cols _) = _
@@ -67,7 +67,7 @@ theorem len_sec (P : GaugeOp W I) {L q} (hL : IsTwist L q) (hq : 0 < q)
     (a w) {S : Finset Γ} (hS : q < S.card) :
     len (P.sec a w L q S) = q * W.rk := by
   change len (P.secArr a w L q S) = _
-  rw [(P.secLaw.mono_secArr hL hq a w hS).len_eq, src_secArr, Ob.rk_cols]
+  rw [(P.mono_secArr hL hq a w hS).len_eq, src_secArr, Ob.rk_cols]
   rw [card_degree hq.le]
 
 end Comm
@@ -98,7 +98,7 @@ theorem len_surfSec [C.Length] [C11EC.PathFacts] {L B} (h : IsMat L B) (hp : Bin
     (hS : ∀ x ∈ S₁, ∀ y ∈ S₂, ![x,y] ∈ S) :
     len (P.surfSec L B S) = B.det * W.rk := by
   change len (P.surfSecArr L B S) = _
-  rw [(P.surfLaw.mono_surfSecArr h hp h₁ h₂ hS).len_eq,
+  rw [(P.mono_surfSecArr h hp h₁ h₂ hS).len_eq,
     (P.surfSecArr_on ..).src, Ob.rk_cols, card_degree hp.det_pos.le]
 
 end OAI.NumberTheory.BSD.RADCOM.C11.GaugeOp

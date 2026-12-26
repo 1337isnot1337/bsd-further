@@ -95,7 +95,7 @@ theorem map_sec (h : IsTwist L d) (hd : 0 < d)
     (W.mtrx (matrix u S R)).map (P.sec a w L d S) ≤ P.sec a w L' d' (S ∪ R) := by
   have i : S ⊆ S ∪ R := Finset.subset_union_left
   rw [← P.res_sec a w L d i, ← Arr.map_comp, comp_restrict W hz]
-  exact P.secLaw.mul_sec h hd h' hd' hu ..
+  exact P.mulSec h hd h' hd' hu ..
 
 theorem shorten [D.Length] [D.Ranked] (dis : Disjoint S R)
     (h : IsTwist L d) (hd : 0 < d) (h' : IsTwist L' d') (hu : u ∈ code (L'-L))
@@ -113,7 +113,7 @@ theorem shorten [D.Length] [D.Ranked] (dis : Disjoint S R)
   have i : R ⊆ S ∪ R := Finset.subset_union_right
   have eq := Arr.len_map (f := W.colsRes i)
     (P.sec_le_full a w L' (d + R.card) (S ∪ R))
-  rw [P.res_sec, P.secLaw.sec_full h' hd' a w (by omega),
+  rw [P.res_sec, P.sec_full h' hd' a w (by omega),
     gap, P.len_sec h' hd' a w hs'] at eq
   change (W.cols R).rk = _ at eq
   rw [W.rk_cols, Nat.card_eq_fintype_card, Fintype.card_coe,
@@ -234,7 +234,7 @@ theorem eval_le (h : IsTwist L d) (hd : 0 < d)
   refine Finset.sup_le fun j _ => ?_
   obtain ⟨u,hu,e⟩ := hc j
   rw [e]
-  exact P.secLaw.col_sec h hd hu ..
+  exact P.colSec h hd hu ..
 
 omit [C11EC.PathFacts] in
 theorem cut_full (h : gr.Valid KB) (ι : Type) [Finite ι] :
