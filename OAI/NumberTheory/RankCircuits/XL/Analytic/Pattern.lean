@@ -123,17 +123,17 @@ end FieldChart
 lemma At.rep (h : At N w) (hN : 3 ≤ N) (hk : (p.val ^ k : ℕ) • w = 0) :
     ∃ x, Rep (p.val ^ k) w x ∧ Horiz (full N) (p.val ^ k) x := by
   have : NeZero N := ⟨by omega⟩
-  obtain ⟨m,z,hz,hz'⟩ := h
+  obtain ⟨m, z, hz, hz'⟩ := h
   have hx := hz.raise (p.val ^ k)
   have hx' := hz'.raise (p.val ^ k)
-  obtain ⟨x,e⟩ := (hk ▸ hx.lower : Rep (p.val ^ m) (0 : V p) _).of_zero
+  obtain ⟨x, e⟩ := (hk ▸ hx.lower : Rep (p.val ^ m) (0 : V p) _).of_zero
   rw [← e] at hx hx'
   have hm := descent p hx'.lower
   rw [Nat.mul_comm] at hx hx'
   have ne i := pow_ne_zero i p.property.ne_zero
   have hh := hx'.unraise (ne m) hm
-  obtain ⟨v,hv⟩ := Horiz.exists_rep p hh (by omega)
+  obtain ⟨v, hv⟩ := Horiz.exists_rep p hh (by omega)
   obtain rfl := hx.unique (hv.raise _) (mul_ne_zero (ne k) (ne m))
-  exact ⟨x,hv,hh⟩
+  exact ⟨x, hv, hh⟩
 
 end OAI.NumberTheory.RankCircuits.XL.Analytic

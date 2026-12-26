@@ -137,7 +137,7 @@ lemma Rep.rat (h : Rep n w x) (g : QG) :
   simpa only [cxCV_rat, rat_smul] using h.smul (Duo.rat cyclC g)
 
 lemma scalar_V (u : ℚˣ) (w : V p) : QG.scalar u • w = w := by
-  obtain ⟨N,_,k,x,hx,_⟩ := at_cover w
+  obtain ⟨N, _, k, x, hx, _⟩ := at_cover w
   have h := hx.rat (QG.scalar u)
   rw [scalar_X] at h
   exact h.unique hx (pow_ne_zero k p.property.ne_zero)

@@ -15,7 +15,7 @@ local notation "ω" => tatePeriod
 open Poch
 
 private lemma cancel {f g : ℂ → ℂ} {a} (hf : AnalyticAt ℂ f a) (hg : AnalyticAt ℂ g a)
-    (eq : ∀ᶠ z in 𝓝 a, z*f z = z*g z) : f a = g a := by
+    (eq : ∀ᶠ z in 𝓝 a, z * f z = z * g z) : f a = g a := by
   have neq : ∀ᶠ z in 𝓝[≠] a, z ≠ 0 := by
     by_cases h : a = 0
     · subst a; exact self_mem_nhdsWithin

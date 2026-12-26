@@ -40,7 +40,7 @@ lemma OverField.rep_fiber (h : OverField K w)
     (hw : At N w) {k : ℕ} (hk : (p.val ^ k : ℕ) • w = 0) :
     ∃ x, Rep (p.val ^ k) w x ∧ Horiz (fiber N K) (p.val ^ k) x := by
   obtain ⟨x, hx, hx', hk', -⟩ := h.exists_rep hN hw hk
-  exact ⟨x,hx,hx'.to_fiber hN hK hk'⟩
+  exact ⟨x, hx, hx'.to_fiber hN hK hk'⟩
 
 theorem exists_glowRoot [NeZero N] {n : ℕ} (hn : n ≠ 0) {x : X} (hx : Horiz (full N) n x)
     (hl : Light x) : ∃ s F, GlowRoot N n x s F := by

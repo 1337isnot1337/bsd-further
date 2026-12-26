@@ -136,7 +136,7 @@ private lemma unfurl (hn : 3 ≤ N)
     exact hi _
 
   · intro σ
-    refine bloom (p:=p) ?_ (h.light.diagonal σ) ?_
+    refine bloom (p := p) ?_ (h.light.diagonal σ) ?_
     · rw [← companion_diag]
       exact h.horiz.smul_full ⟨_,rfl⟩
     · rw [← map_pow,← map_pow]

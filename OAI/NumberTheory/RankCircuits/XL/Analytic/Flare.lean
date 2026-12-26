@@ -132,14 +132,14 @@ lemma Flicker.move (h : Flicker w f k x F) (δ : QG) :
   rep := by rw [← companion_rat]; exact h.rep.rat δ
   light := h.light.rat δ
   holo := h.holo.comp (mdiff_QG_smul _)
-  root := by rw [h.light.face_rat,← h.root]; rfl
+  root := by rw [h.light.face_rat, ← h.root]; rfl
   dance := by
     filter_upwards [(tendsto_conj_congr δ⁻¹).eventually h.dance] with γ hγ τ
-    simpa only [inv_inv,mul_smul,smul_inv_smul] using hγ (δ⁻¹ • τ)
+    simpa only [inv_inv, mul_smul, smul_inv_smul] using hγ (δ⁻¹ • τ)
 
 lemma Loop.shift (h : Loop w f) (γ : QG) :
     Loop (γ • w) (fun x => f (γ⁻¹ * x * γ)) := by
-  obtain ⟨_,_,_,h⟩ := loop_iff.mp h
+  obtain ⟨_, _, _, h⟩ := loop_iff.mp h
   exact (h.move γ).loop
 
 end
