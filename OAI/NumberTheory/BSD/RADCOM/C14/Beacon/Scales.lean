@@ -252,9 +252,30 @@ lemma depth_step (j : ℕ) : depth 4 (width q j) (N q j) ∈ Set.Ioc 0 0.1 := by
   rw [this]
   exact ⟨div_pos (by norm_num) (by linarith), by rw [div_le_iff₀ (by linarith)]; linarith⟩
 
-/-- With `m = t + j`, the strike `X * 2 ^ j` is `2 ^ m`. The tail term of the fee is at most
-a multiple of `m ^ 2 / m ^ 6`, and the slope term is at most a multiple of `m ^ 3 / 2 ^ m`.
-Both are far below `1 / m ^ 2 ≤ 1 / ((j + 1) * (j + 2))`. -/
+/-- Combine the two fourth roots in `eta`. Once the coefficient is at most `C`,
+the target `1 / T` only requires a polynomial lower bound on the width. -/
+private lemma eta_le_of_square {J d b w C T : ℝ} (hd : 0 < d) (hb : 0 < b) (hw : 0 < w)
+    (hC : 0 < C) (hT : 0 < T) (hc : 576000 * (log ((H q : ℝ) ^ 2) + 1) * d ≤ C)
+    (h : (16 * (H q * d) * b * J * (C * T) ^ 4) ^ 2 ≤ w) :
+    eta q J d b w ≤ 1 / T := by
+  calc
+    eta q J d b w = 576000 * (log ((H q : ℝ) ^ 2) + 1) * d *
+        (√√(4 * (H q : ℝ) * d * b) * √√(4 * J / √w)) := by
+          unfold eta scale
+          ring
+    _ ≤ C * (1 / (C * T)) := by
+      refine mul_le_mul hc ?_ (by positivity) hC.le
+      rw [← Real.sqrt_mul (Real.sqrt_nonneg _), ← Real.sqrt_mul (by positivity)]
+      apply sqrt_sqrt_le (by positivity)
+      rw [← mul_div_assoc, div_pow, one_pow,
+        div_le_div_iff₀ (Real.sqrt_pos.mpr hw) (by positivity), one_mul]
+      rw [show 4 * (H q : ℝ) * d * b * (4 * J) = 16 * (H q * d) * b * J by ring]
+      exact Real.le_sqrt_of_sq_le h
+    _ = 1 / T := by field_simp
+
+/-- With `m = t + j`, the strike `X * 2 ^ j` is `2 ^ m`. Both logarithms are
+bounded by the grid logarithm, and the same dyadic bound gives `1 / m ^ 4`
+for each of the two terms in the fee. -/
 lemma fee_step (j : ℕ) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
     4 * fee q J 4 1 (width q j) (N q j) ≤ 1e-23 / ((j+1)*(j+2)) := by
   obtain ⟨m, hm⟩ : ∃ m : ℕ, m = q.t + j := ⟨_, rfl⟩
@@ -269,77 +290,55 @@ lemma fee_step (j : ℕ) {J : ℝ} (hJ : J ∈ Set.Icc 1 (q.t : ℝ)) :
     exact_mod_cast this
   have hJ0 : 0 ≤ J := by linarith [hJ.1]
   have hJm : J ≤ m := hJ.2.trans htm
-  have hpoly : 4096 * (m : ℝ) ^ 50 ≤ 2 ^ m := by
+  have hpoly {a : ℝ} {k : ℕ} (ha : a ≤ 1e120) (hk : k ≤ 50) : a * (m : ℝ) ^ k ≤ 2 ^ m := by
     refine le_trans ?_ (Param.dyadic_envelope hmN)
-    gcongr <;> nlinarith
+    refine mul_le_mul ha ?_ (by positivity) (by norm_num)
+    exact (pow_le_pow_right₀ hm1 hk).trans (pow_le_pow_left₀ hm0.le (by linarith) _)
   have hy : 0 < (H q : ℝ) := by linarith [one_le_H q]
-  have hS0 : (0 : ℝ) < 2 ^ m := by positivity
   have hN : (N q j : ℝ) = H q * 2 ^ m := by rw [N_real, hS]
   have hW : width q j = (H q : ℝ) ^ 2 * 2 ^ m := by
     rw [width, hN, hS]; field_simp
-  have h2 : log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have h20 : 0 ≤ log 2 := Real.log_nonneg (by norm_num)
-  have hlH : log ((H q : ℝ) ^ 2) ≤ 2 * m ^ 2 := by
-    rw [H_real, Param.X_eq, ← pow_mul, ← pow_mul, Real.log_pow]
+  have hlog : 1 + log (2 * (N q j : ℝ) ^ 2) ≤ 6 * (m : ℝ) ^ 2 := by
+    rw [N_dyadic, Nat.cast_pow, Nat.cast_ofNat, ← pow_mul, ← pow_succ', Real.log_pow,
+      initialExp, add_assoc (q.t * q.t), ← hm]
     push_cast
-    calc (q.t : ℝ) * (q.t * 2) * log 2 ≤ m * (m * 2) * 1 := by gcongr
-      _ = 2 * (m : ℝ) ^ 2 := by ring
-  have hlH0 : 0 ≤ log ((H q : ℝ) ^ 2) := Real.log_nonneg (one_le_pow₀ (one_le_H q))
-  -- The two fourth roots combine: `H` cancels and `64 * J / √(2 ^ m) ≤ 1 / m ^ 24`.
-  have hroot : √√(4 * (H q : ℝ) * 4 * 1) * √√(4 * J / √((H q : ℝ) ^ 2 * 2 ^ m)) ≤
-      1 / (m : ℝ) ^ 6 := by
-    have hs : 64 * (m : ℝ) ^ 25 ≤ √(2 ^ m) :=
-      Real.le_sqrt_of_sq_le (le_trans (le_of_eq (by ring)) hpoly)
-    have hs0 : (0 : ℝ) < √(2 ^ m) := Real.sqrt_pos.mpr hS0
-    rw [← Real.sqrt_mul (Real.sqrt_nonneg _), ← Real.sqrt_mul (by positivity),
-      Real.sqrt_mul (by positivity) ((2 : ℝ) ^ m), Real.sqrt_sq hy.le]
-    apply sqrt_sqrt_le (by positivity)
-    rw [show 4 * (H q : ℝ) * 4 * 1 * (4 * J / (H q * √(2 ^ m))) = 64 * J / √(2 ^ m) by
-      field_simp; ring, div_pow, one_pow, ← pow_mul, div_le_div_iff₀ hs0 (by positivity)]
-    calc 64 * J * (m : ℝ) ^ (6 * 4) ≤ 64 * m * (m : ℝ) ^ (6 * 4) := by gcongr
-      _ = 64 * (m : ℝ) ^ 25 := by ring
-      _ ≤ 1 * √(2 ^ m) := by rwa [one_mul]
-  have heta : eta q J 4 1 (width q j) ≤ 6912000 / (m : ℝ) ^ 4 := by
-    calc eta q J 4 1 (width q j) = 2304000 * (log ((H q : ℝ) ^ 2) + 1) *
-          (√√(4 * (H q : ℝ) * 4 * 1) * √√(4 * J / √((H q : ℝ) ^ 2 * 2 ^ m))) := by
-          rw [hW]; unfold eta scale; ring
-      _ ≤ 2304000 * (2 * m ^ 2 + m ^ 2) * (1 / (m : ℝ) ^ 6) := by
-          gcongr; exact one_le_pow₀ hm1
-      _ = 6912000 / (m : ℝ) ^ 4 := by field_simp; ring
-  have hdepth : depth 4 (width q j) (N q j) = 4 / 2 ^ m := by
-    rw [depth, hW, hN]; field_simp
+    have h2 : log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have h20 : 0 ≤ log 2 := Real.log_nonneg (by norm_num)
+    calc _ ≤ 1 + (((m : ℝ) * m + m) * 2 + 1) * 1 := by gcongr
+      _ ≤ _ := by nlinarith
+  have heta : eta q J 4 1 (width q j) ≤ 1 / (m : ℝ) ^ 4 := by
+    rw [hW]
+    refine eta_le_of_square q (C := 1e8 * (m : ℝ) ^ 2) (by norm_num) zero_lt_one
+      (by positivity) (by positivity) (by positivity) ?_ ?_
+    · have hHN : (H q : ℝ) ≤ N q j := by
+        exact_mod_cast Nat.le_of_dvd (NeZero.pos _) ((H_dvd_B q).trans (B_dvd_N q j))
+      have hs : (H q : ℝ) ^ 2 ≤ 2 * (N q j : ℝ) ^ 2 :=
+        (pow_le_pow_left₀ hy.le hHN 2).trans (le_mul_of_one_le_left (by positivity) (by norm_num))
+      linarith only [hlog, Real.log_le_log (pow_pos hy 2) hs, sq_nonneg (m : ℝ)]
+    · -- The factor H² cancels, leaving exactly the fiftieth power in the dyadic bound.
+      calc _ ≤ (16 * ((H q : ℝ) * 4) * 1 * m * (1e8 * (m : ℝ) ^ 2 * m ^ 4) ^ 4) ^ 2 := by
+              gcongr
+        _ = (H q : ℝ) ^ 2 * ((64 * (1e8 : ℝ) ^ 4) ^ 2 * (m : ℝ) ^ 50) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left (hpoly (by norm_num) (by norm_num)) (sq_nonneg _)
   have hloss : loss J 4 (width q j) (depth 4 (width q j) (N q j)) ≤ 1 / (m : ℝ) ^ 4 := by
-    have hl : log (2 * 4 * width q j / (4 / 2 ^ m)) ≤ 5 * (m : ℝ) ^ 2 := by
-      rw [hW, show 2 * 4 * ((H q : ℝ) ^ 2 * 2 ^ m) / (4 / 2 ^ m) =
-        2 * ((H q : ℝ) ^ 2 * (2 ^ m) ^ 2) by field_simp,
-        Real.log_mul (by norm_num) (by positivity), Real.log_mul (by positivity) (by positivity),
-        ← pow_mul, Real.log_pow 2 (m * 2)]
-      push_cast
-      nlinarith [mul_le_mul_of_nonneg_left h2 hm0.le]
-    have hbig : 24 * (m : ℝ) ^ 7 ≤ 2 ^ m := by
-      refine le_trans ?_ hpoly
-      have := pow_le_pow_right₀ hm1 (by norm_num : 7 ≤ 50)
-      nlinarith [pow_pos hm0 7]
-    rw [loss, hdepth]
-    calc J * (4 / 2 ^ m) * (1 + log (2 * 4 * width q j / (4 / 2 ^ m)))
-        ≤ J * (4 / 2 ^ m) * (6 * m ^ 2) := by
-          gcongr; linarith [one_le_pow₀ (n := 2) hm1]
+    have hdepth : depth 4 (width q j) (N q j) = 4 / 2 ^ m := by
+      rw [depth, hW, hN]; field_simp
+    rw [loss, hdepth, show 2 * 4 * width q j / (4 / 2 ^ m) = 2 * (N q j : ℝ) ^ 2 by
+      rw [width, hS]; field_simp]
+    calc _ ≤ J * (4 / 2 ^ m) * (6 * m ^ 2) := mul_le_mul_of_nonneg_left hlog (by positivity)
       _ ≤ m * (4 / 2 ^ m) * (6 * m ^ 2) := by gcongr
       _ = 24 * (m : ℝ) ^ 3 / 2 ^ m := by ring
       _ ≤ 1 / (m : ℝ) ^ 4 := by
-          rw [div_le_div_iff₀ hS0 (by positivity)]
-          linarith [show 24 * (m : ℝ) ^ 3 * m ^ 4 = 24 * m ^ 7 by ring]
+          rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul, mul_assoc, ← pow_add]
+          exact hpoly (by norm_num) (by norm_num)
   have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
   calc 4 * fee q J 4 1 (width q j) (N q j)
-      ≤ 4 * (6912000 / (m : ℝ) ^ 4 + 2 * (1 / (m : ℝ) ^ 4)) := by unfold fee; gcongr
-    _ = 27648008 / (m : ℝ) ^ 2 / m ^ 2 := by field_simp; ring
-    _ ≤ 1e-23 / (m : ℝ) ^ 2 := by
-        gcongr
-        rw [div_le_iff₀ (by positivity)]
-        nlinarith
+      ≤ 4 * (1 / (m : ℝ) ^ 4 + 2 * (1 / (m : ℝ) ^ 4)) := by unfold fee; gcongr
+    _ = 12 / (m : ℝ) ^ 4 := by ring
     _ ≤ 1e-23 / ((j + 1) * (j + 2)) := by
-        gcongr
-        nlinarith
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        calc _ ≤ (1e-23 * (m : ℝ) ^ 2) * ((m : ℝ) * m) := by gcongr <;> nlinarith
+          _ = _ := by ring
 
 /-- Numerical conditions for final uses of synthesis. -/
 structure Fits (q : Param) (J d b w n a err : ℝ) : Prop where
@@ -367,33 +366,15 @@ private lemma eta_le_of_width {J d b w R T : ℝ} (hJ : J ∈ Set.Icc 1 T)
     rw [Real.log_pow]
     push_cast
     linarith [Real.log_le_self (Nat.cast_nonneg (H q) : (0 : ℝ) ≤ H q)]
-  have hs : R ^ 8 ≤ √w := by
-    apply Real.le_sqrt_of_sq_le
-    rw [← pow_mul]
-    exact hw
-  have hroot : √√(4 * (H q : ℝ) * d * b) * √√(4 * J / √w) ≤ 1 / (R * T ^ 2) := by
-    rw [← Real.sqrt_mul (Real.sqrt_nonneg _), ← Real.sqrt_mul (by positivity)]
-    apply sqrt_sqrt_le (by positivity)
-    rw [← mul_div_assoc, div_pow, one_pow,
-      div_le_div_iff₀ ((pow_pos hR0 8).trans_le hs) (by positivity), one_mul]
-    calc 4 * (H q : ℝ) * d * b * (4 * J) * (R * T ^ 2) ^ 4
-        = 16 * (H q * d) * b * J * (R * T ^ 2) ^ 4 := by ring
-      _ ≤ T * R * R * T * (R * T ^ 2) ^ 4 := by gcongr
-      _ = (T ^ 5) ^ 2 * R ^ 6 := by ring
-      _ ≤ R ^ 2 * R ^ 6 := by gcongr
-      _ = R ^ 8 := by ring
-      _ ≤ √w := hs
-  have hc : 576000 * (log ((H q : ℝ) ^ 2) + 1) * d ≤ T * R := by
-    calc _ ≤ 576000 * (3 * H q) * d := by gcongr
+  refine eta_le_of_square q hd hb ((pow_pos hR0 16).trans_le hw) (mul_pos hT0 hR0) hT0 ?_ ?_
+  · calc _ ≤ 576000 * (3 * H q) * d := by gcongr
       _ = 1728000 * (H q * d) := by ring
       _ ≤ T * R := by gcongr
-  calc eta q J d b w = 576000 * (log ((H q : ℝ) ^ 2) + 1) * d *
-        (√√(4 * (H q : ℝ) * d * b) * √√(4 * J / √w)) := by
-          unfold eta scale
-          ring
-    _ ≤ T * R * (1 / (R * T ^ 2)) :=
-        mul_le_mul hc hroot (by positivity) (by positivity)
-    _ = 1 / T := by field_simp
+  · calc _ ≤ (T * R * R * T * (T * R * T) ^ 4) ^ 2 := by gcongr
+      _ = ((T ^ 5) ^ 2 * R ^ 6) ^ 2 := by ring
+      _ ≤ (R ^ 2 * R ^ 6) ^ 2 := by gcongr
+      _ = R ^ 16 := by ring
+      _ ≤ w := hw
 
 private lemma inv_X_pow_small (p : Param) {n : ℕ} (hn : n ≠ 0) :
     1 / p.X ^ n ≤ 1e-100 := by
