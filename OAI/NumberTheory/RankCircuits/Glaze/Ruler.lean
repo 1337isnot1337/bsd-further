@@ -49,25 +49,22 @@ lemma peel {b r : ℕ} (hp : 0 < b) {x y : ZMod m} (ok : x ∉ strip m b r)
     simp [k,ZMod.coe_valMinAbs]
   have gy : y.val = k.toNat := cast ▸ ZMod.val_natCast_of_lt (by omega)
   rw [gy]
-  apply le_antisymm
-  · exact Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul hp).mpr (show k.toNat < (q+1)*b by omega))
-  · exact (Nat.le_div_iff_mul_le hp).mpr (show q*b ≤ k.toNat by omega)
+  exact Nat.div_eq_of_lt_le (show q*b ≤ k.toNat by omega)
+    (show k.toNat < (q+1)*b by omega)
 
 lemma span_div {b : ℕ} (hp : 0 < b) {x y : ZMod m}
     (h : x.val/b = y.val/b) : (y-x).valMinAbs.natAbs ≤ b := by
-  have half (x y : ZMod m) (h : x.val/b = y.val/b) (le : x.val ≤ y.val) :
-      (y-x).valMinAbs.natAbs ≤ b := by
-    rw [ZMod.valMinAbs_natAbs_eq_min]
-    apply le_trans (min_le_left ..)
-    have cast : ((y.val-x.val:ℕ) : ZMod m) = y-x := by rw [Nat.cast_sub le]; simp
-    rw [← cast,ZMod.val_natCast_of_lt ((Nat.sub_le ..).trans_lt y.val_lt)]
-    have lo := Nat.div_mul_le_self x.val b
-    have hi : y.val < (x.val/b+1)*b := (Nat.div_lt_iff_lt_mul hp).mp (by rw [h]; exact lt_add_one _)
-    rw [add_mul,one_mul] at hi; omega
-  rcases le_total x.val y.val with le|le
-  · exact half x y h le
-  rw [← neg_sub x y, ZMod.natAbs_valMinAbs_neg]
-  exact half y x h.symm le
+  -- The common quotient cancels, leaving two remainders less than b.
+  have hx := Nat.mod_add_div x.val b
+  have hy := Nat.mod_add_div y.val b
+  rw [h] at hx
+  have rx := Nat.mod_lt x.val hp
+  have ry := Nat.mod_lt y.val hp
+  rcases le_total x.val y.val with le | le
+  · rw [ZMod.valMinAbs_natAbs_eq_min, ZMod.val_sub le]
+    omega
+  rw [← neg_sub x y, ZMod.natAbs_valMinAbs_neg, ZMod.valMinAbs_natAbs_eq_min, ZMod.val_sub le]
+  omega
 
 /-- Grid arm radius, in integral units, when centered at zero. -/
 lemma grid_distance (x : Grid m) :

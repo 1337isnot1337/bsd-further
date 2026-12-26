@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Glaze.Column
+import Mathlib.LinearAlgebra.Matrix.Block
 
 @[expose] public section
 noncomputable section
@@ -82,22 +84,20 @@ lemma lantern_pow {C : Type*} (key : I → C) (up : 1 ≤ u) (d : (Nat.card I : 
     apply t.mono
     rw [←le_sub_iff_add_le]
     exact max_le (by linarith) (by linarith)
-  have bs (m : ℕ) (i j) (h : key i ≠ key j) : (B^m) i j = 0 := by
-    induction m generalizing j with
-    | zero => simp [show i ≠ j from ne_of_apply_ne key h]
-    | succ m ih =>
-      rw [pow_succ, Matrix.mul_apply]
-      apply Finset.sum_eq_zero; intro x _
-      by_cases e' : key i = key x
-      · rw [supp x j (fun e'' => h (e'.trans e'')),mul_zero]
-      rw [ih x e',zero_mul]
+  -- Powers preserve block triangularity for every partition of the keys into two sets.
+  have blocks (f : C → Bool) : B.BlockTriangular (f ∘ key) :=
+    fun x y lt => supp x y (ne_of_apply_ne f lt.ne.symm)
+  have bs (i j : I) (h : key i ≠ key j) : (B^k) i j = 0 := by
+    classical
+    apply (blocks (fun c => decide (c = key i))).pow k
+    simp [h.symm]
   have r' : (T.rank : ℝ) ≤ k*δ*Nat.card I := by
     refine (Nat.cast_le (α := ℝ) |>.mpr r).trans ?_
     rw [Nat.cast_mul,mul_assoc]
     exact mul_le_mul_of_nonneg_left rank hz
   exact (lantern_of_rank (h := 6*(k+1)*u) (by linarith)
     (d.trans (exp_le_exp.mpr (by linarith)))
-    ((a.pow k).mono (by linarith)) ((b.pow k).mono (by linarith)) hn (bs k) r' n).mono
+    ((a.pow k).mono (by linarith)) ((b.pow k).mono (by linarith)) hn bs r' n).mono
     (by linarith) le_rfl le_rfl
 
 end OAI.NumberTheory.RankCircuits.Glaze
