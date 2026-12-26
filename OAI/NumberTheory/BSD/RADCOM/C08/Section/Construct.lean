@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Kernel
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.Cap
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 
 /-!
 # Constructing the sections, proving capacity and degree scaling
@@ -29,8 +28,6 @@ Finally, we prove the uniform leakage estimate even there.
 
 namespace OAI.NumberTheory.BSD.RADCOM.C08.Construct
 open Sheet OAI.NumberTheory.HeckeWeil.AR Filter Topology Kernel
-
-attribute [local instance] tensorPressureTheory
 
 variable
   {W : Coh} [W.Core] [W.Scaled]

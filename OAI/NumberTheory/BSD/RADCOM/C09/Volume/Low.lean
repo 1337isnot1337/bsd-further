@@ -43,7 +43,6 @@ lemma Weaver.Cloth.pair_cross [L.Ready] [L.Shaded] (c : L.Cloth (Unit ⊕ Unit))
 section
 
 variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
-  [TensorPressureTheory]
 
 lemma Weaver.Link.threeRaw (h : L.Link R S) : S.ThreeRaw := by
   have := h.ready
@@ -107,8 +106,6 @@ lemma over_inf (a : W.Neutral A) (ht : 0 ≤ t) (x y : W.G.Cut) :
     over W A t x + over W A t y ≤ over W A t (x ⊓ y) :=
   (over_sort a t x y).trans (add_le_of_nonpos_right (over_nonpos a ht _))
 
-variable [TensorPressureTheory]
-
 lemma over_mul {x y : W.G.Cut} (h : W.Clear A x) (hy : W.Host B y) (t : ℝ) :
     over W (A*B) t (x*y) = len x * over W B t y := by
   rw [over, h.cap_mul hy, over, Cut.len_mul h.le hy.le]
@@ -164,7 +161,6 @@ lemma over_grid (a : W.Neutral A) (b : W.Neutral B) (ht : 0 ≤ t)
 end TwoSlots
 
 variable [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
-  [TensorPressureTheory]
 
 open TwoSlots
 

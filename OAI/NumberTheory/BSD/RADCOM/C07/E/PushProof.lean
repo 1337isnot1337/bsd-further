@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.Move
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Pin
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Ops.Strong
@@ -127,7 +128,7 @@ private theorem right_ker (h : F.Valid) (w P) :
   rwₒ [right_slot A h, ← Arr.comap_mul_id, ← W.η.arr_idT, ← W.η.arr_mul]
   rfl
 
-variable {A} [TensorPressureTheory]
+variable {A}
 
 private theorem right_cost (a : W.Neutral A) (p : 0 < W.r A) {B X} (x : W.Host B X) :
     (F.right A).cutCost (B * A) (X * (W.η.ob A).full) = F.cutCost B X := by
@@ -153,8 +154,7 @@ private theorem rightLaw [KernelTheory] [EvalTheory]
 
 end Right
 
-public theorem pushService [EvalTheory] [KernelTheory]
-    [TensorPressureTheory] : PushThm where
+public theorem pushService [EvalTheory] [KernelTheory] : PushThm where
   push h f := pushLaw f h
   right h _ ha hp := rightLaw h ha hp
 

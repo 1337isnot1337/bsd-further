@@ -91,7 +91,7 @@ theorem closed_compat (F : W.LineAction X) (γ : AG.Line Y → AG.Line Z → W.C
   ((closed_acts F).and (all fun l => all fun m => comm (W.η.arr (γ l m)))).congr
     fun _ => ⟨fun h => ⟨h.1,h.2⟩, fun h => ⟨h.acts,h.comm⟩⟩
 
-variable [TensorPressureTheory] [W.TiltCompat]
+variable [W.TiltCompat]
 
 theorem acts_descend (ex : F.Ex) (o : F.Over A) (n : W.Bundle N) (e : W.η.ob N = B)
     (pos : 0 < B.rk) (hp : p :ₒ A ⟶ A) (h : (F.amp N).Acts (p * B.id)) : F.Acts p := by

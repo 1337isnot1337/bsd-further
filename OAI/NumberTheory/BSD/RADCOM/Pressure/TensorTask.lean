@@ -43,20 +43,6 @@ structure PCylinder (W : Coh) (S A B : W.C.Ob) (f : W.G.Cut → W.G.Cut) : Prop 
     : W.PFormula S A B f p
   facts {X} (hx : X ≤ (W.η.ob A).full) : W.CylinderFacts S A B f X
 
-end Coh
-
-class TensorPressureTheory : Prop where
-  full_mul
-    {W : Coh} [W.Strict] [W.Metric] [W.TiltCompat]
-    {S A : W.C.Ob} (hS : W.Bundle S) (hA : W.Bundle A)
-    : W.PCylinder S A (S * A) ((W.η.ob S).full * ·)
-  mul_full
-    {W : Coh} [W.Strict] [W.Metric] [W.TiltCompat]
-    {A S : W.C.Ob} (hA : W.Bundle A) (hS : W.Bundle S)
-    : W.PCylinder S A (A * S) (· * (W.η.ob S).full)
-
-namespace Coh
-
 variable {W : Coh} {S A B : W.C.Ob} {ι : Type*} [Fintype ι] {p : Pens ι W.G.Cut}
 
 theorem PCylinder.formula
@@ -67,27 +53,5 @@ theorem PCylinder.formula
   simp only [Pens.map_reindex, Deg.penalize_reindex_equiv, Deg.P_reindex_equiv] at n l d h hn
   exact ⟨n, l, d, h, hn⟩
 
-namespace Bundle
-variable [TensorPressureTheory] [W.Strict] [W.Metric] [W.TiltCompat] {X : W.G.Cut}
-
-theorem P_full_mul
-    (hS : W.Bundle S) (hA : W.Bundle A) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
-    : W.PFormula S A (S * A) ((W.η.ob S).full * ·) p :=
-  (TensorPressureTheory.full_mul hS hA).formula hp hle
-
-theorem P_mul_full
-    (hA : W.Bundle A) (hS : W.Bundle S) (hp : p.Nonneg) (hle : ∀ i, p.tgt i ≤ (W.η.ob A).full)
-    : W.PFormula S A (A * S) (· * (W.η.ob S).full) p :=
-  (TensorPressureTheory.mul_full hA hS).formula hp hle
-
-theorem facts_full_mul (hS : W.Bundle S) (hA : W.Bundle A) (hx : X ≤ (W.η.ob A).full)
-    : W.CylinderFacts S A (S * A) ((W.η.ob S).full * ·) X :=
-  (TensorPressureTheory.full_mul hS hA).facts hx
-
-theorem facts_mul_full (hA : W.Bundle A) (hS : W.Bundle S) (hx : X ≤ (W.η.ob A).full)
-    : W.CylinderFacts S A (A * S) (· * (W.η.ob S).full) X :=
-  (TensorPressureTheory.mul_full hA hS).facts hx
-
-end Bundle
 end Coh
 end OAI.NumberTheory.BSD.RADCOM

@@ -12,7 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.Room
 namespace OAI.NumberTheory.BSD.RADCOM.C10
 open Sheet
 
-public theorem Room.limitLaw [TensorPressureTheory]
+public theorem Room.limitLaw
     {W : Coh} [W.Core] {G : QGroup}
     {a : ℕ} (r : Room W G a) [r.Good] [r.Φ.Optimal] :
     r.limit.Law := by

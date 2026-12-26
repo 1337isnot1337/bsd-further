@@ -4,7 +4,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Refine
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Outer
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotLift
 import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.RotAction
 import OAI.NumberTheory.BSD.RADCOM.C06.Label.Cylinder
@@ -29,7 +28,6 @@ private theorem closed_graph (P : Pack F L) : EndClosed (P.Graph P) :=
   ⟨Pack.Graph.closed P P, fun f g _ => f.sub g, fun f g => f.comp g⟩
 
 private theorem combine
-    [TensorPressureTheory]
     {l : c.FineLabel}
     (hc : c.Good s) (hp : p.Valid R) (h : c.Refines l) (k : ∀ J, p.P.Graph p.P (l.snd.proj J))
     : c.FineAction l ∧ FineWitness p l := by
@@ -51,7 +49,7 @@ private theorem combine
       exact Pack.Graph.id _
 
 theorem exists_fineLabel
-    [TensorPressureTheory] [Split.RepSplitting (UP U (fun _ => W.N))]
+    [Split.RepSplitting (UP U (fun _ => W.N))]
     (hc : c.Good s) (hp : p.Valid R)
     : ∃ l, c.FineAction l ∧ FineWitness p l := by
   obtain ⟨o⟩ := Diag.exists_outer F L

@@ -208,7 +208,6 @@ import OAI.NumberTheory.BSD.RADCOM.Mix.TransferProof
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Laws
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 import OAI.NumberTheory.BSD.RADCOM.Pencil.WordFamily
-import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.ST.CheapProof
 import OAI.NumberTheory.BSD.RADCOM.ST.ChebotProof
 import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Provide
@@ -442,7 +441,6 @@ theorem Join.Trials.BatchService : Trials.BatchService :=
 
 theorem Join.PhaseRF.PushThm : @PhaseRF.PushThm Coh.Place.Evaluation.eval :=
   from_providers PhaseRF.pushService Coh.Place.Evaluation.eval Join.PhaseRF.KernelTheory
-    tensorPressureTheory
 
 theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
   from_providers C07.stage Coh.Place.Evaluation.eval Join.Trials.BatchService
@@ -457,7 +455,7 @@ theorem Join.C07.Stage : @C07.Stage Coh.Place.Evaluation.eval :=
     ST.cheapProof Join.ST.UpgradeService ST.finish Join.PhaseRF.PushThm rfTransport
 
 theorem Join.C10.Spine : C10.Spine :=
-  from_providers C10.spine tensorPressureTheory Join.Coh.Limit.Theory
+  from_providers C10.spine Join.Coh.Limit.Theory
     Coh.Limit.FlattenProof.flattenTheory Variation.matcher Variation.auditBound
     Variation.variational Variation.knotTheorem Variation.finiteBalance Variation.calc_service
     Variation.amplification MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
@@ -470,10 +468,10 @@ theorem Join.C11EC.PathFacts : C11EC.PathFacts := from_providers C11EC.provide_p
 theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage Join.Coh.Limit.Theory Coh.Limit.FlattenProof.flattenTheory
     Diag.Padding.padTheory Join.C11EC.CodeFacts Join.C11EC.PathFacts
-    C11EC.provide_incidenceFacts tensorPressureTheory
+    C11EC.provide_incidenceFacts
 
 theorem Join.C12.Stage : C12.Stage :=
-  from_providers C12.stage C12.calibration tensorPressureTheory Join.Pen.Laws Eul.gramTheory
+  from_providers C12.stage C12.calibration Join.Pen.Laws Eul.gramTheory
     Diag.Padding.padTheory Renew.abilityTheory Renew.hatTheory
     Coh.Place.Evaluation.eval Join.ST.UpgradeService Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory PhaseRF.inputThm Join.SlotTheory Join.C08.PhasePriceTheory
@@ -534,7 +532,7 @@ public theorem Join.ShortRank : ShortRank :=
     Tower.Construction.existence Join.C04.Construction Join.C06.Stage Join.C07.Stage C09.stage
     Join.C08.PhasePriceTheory Join.PhaseRF.KernelTheory
     Join.PhaseRF.PrSlotTheory Join.SlotTheory EllipticRank.arithmetic C09.Energy.numeric
-    Coh.Pan.theory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Coh.nSatTheory tensorPressureTheory
+    Coh.Pan.theory Join.Coh.Limit.Theory Join.Coh.ReturnTheory Coh.nSatTheory
     C09.SoftHard.service C10.Room.service Join.C10.Spine Join.C11.Stage C12.installer
     Coh.Limit.FlattenProof.flattenTheory Join.C12.Stage Join.C13.Stage Join.C15.Stage
     Join.RestrictionTheory Join.PhaseRF.PushThm BookData.keep

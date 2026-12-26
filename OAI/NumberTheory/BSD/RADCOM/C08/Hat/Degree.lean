@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Balance
 public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+import OAI.NumberTheory.BSD.RADCOM.Pressure.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pressure.PinLimit
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Stair
@@ -50,7 +51,7 @@ theorem push_cyl {s : W.G.Slice} (hs : s.Valid) {C : W.G.Ob} (ha : a ≤ s.lo) (
     hs.push_full, Ob.push_whole, inf_of_le_left hy,
     ((hs.mul C.valid_whole).push_eq_bot_iff hi).mpr lo, sup_bot_eq]
 
-variable [W.Strict] [W.TiltCompat] [TensorPressureTheory]
+variable [W.Strict] [W.TiltCompat]
 
 /--
 Weighted objective on slot cuts x. At x intersect V with that cylinder;
@@ -84,7 +85,7 @@ theorem bill_incr
 
 abbrev part (A : W.C.Ob) (a b : W.G.Cut) : Deg W.G.Cut ℝ := (D A).restrict (· ∈ Set.Icc a b)
 
-omit [W.TiltCompat] [W.Strict] [TensorPressureTheory] in
+omit [W.TiltCompat] [W.Strict] in
 theorem closed_part (ra : W.Reg A a) (ab : a ≤ b) : (part A a b).ClosedLaw :=
   ra.bundle.good.closedLaw.restrict_Icc ⟨_, ra, le_rfl, ab⟩
 
@@ -249,7 +250,7 @@ variable {V : W.G.Cut} {k : Profile G → W.G.Cut} {h : ℝ} {m : Profile G → 
 
 /-- Telescoped degree estimate along the endpoint path. -/
 theorem Strand.degree
-    [W.Strict] [W.Metric] [W.TiltCompat] [TensorPressureTheory]
+    [W.Strict] [W.Metric] [W.TiltCompat]
     (s : Strand T (W.η.ob A) (W.η.ob B) V k h Y) (p : Balanced (W.η.ob A) (W.η.ob B) h V)
     (hb : W.Bundle B) (hv : W.Reg (A * B) V) (reg : ∀ {L}, T.Node L → W.Reg A (k L))
     (tight : ∀ {L}, T.Node L → Tight (W.η.ob A) (W.η.ob B) h V (k L)) (b : Bounds T B Y g)
@@ -322,7 +323,7 @@ Overall bound on degree. The only input besides rank and leakage
 is a continuous upper bound on target degrees.
 -/
 theorem Web.degree
-    [W.Strict] [W.Metric] [W.TiltCompat] [TensorPressureTheory]
+    [W.Strict] [W.Metric] [W.TiltCompat]
     (s : Web T (W.η.ob A) (W.η.ob B) V k h Y)
     (rank : ∀ {L M}, T.Span L M → len (k L) - len (k M) = T.size L M) (lenV : len V = W.r A * h)
     (hb : W.Bundle B) (hv : W.Reg (A * B) V) (reg : ∀ {L}, T.Node L → W.Reg A (k L))

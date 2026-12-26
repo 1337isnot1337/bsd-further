@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.GammaDefs
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
+public import OAI.NumberTheory.BSD.RADCOM.Pressure.CapDefs
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Focus
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Paid
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
@@ -69,7 +69,7 @@ lemma tr (z : Z G) : T.Pass R A X (move (T.obj * A) U z) where
 end
 
 variable
-  [TensorPressureTheory] [W.Core] [R.Law] {z : Z G} {F : Profile G} {M : W.G.Cut} {ε N η : ℝ}
+  [W.Core] [R.Law] {z : Z G} {F : Profile G} {M : W.G.Cut} {ε N η : ℝ}
 
 private lemma point (f : T.GoodFocus F z M ε) (hT : T.Normal R)
     (hA : W.Neutral A) (hB : W.Neutral (T.obj * A)) (hx : X ≤ e[A])
@@ -103,7 +103,6 @@ private lemma point (f : T.GoodFocus F z M ε) (hT : T.Normal R)
     dist_nonneg (x := U) (y := Y) +
     (F.comass + N) * hB.le hY
 
-omit [TensorPressureTheory] in
 private lemma trim {x y : ℝ} (c : ℝ) (h : ∀ᶠ ε in 𝓝[>] 0, x ≤ y + c * ε) : x ≤ y := by
   have t : Tendsto (fun ε => y + c * ε) (𝓝[>] 0) (𝓝 y) := by
     simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi 0) (a := (0:ℝ))

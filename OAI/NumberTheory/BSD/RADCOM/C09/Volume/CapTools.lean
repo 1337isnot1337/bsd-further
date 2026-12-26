@@ -62,7 +62,7 @@ lemma Reg.mul_cap_le_right (hx : W.Reg A x) (hy : W.Host B y)
   rw [hx.toHost.cap_swap hy]
   exact hx.mul_cap_le hy.bundle y h
 
-variable [W.TiltCompat] [TensorPressureTheory]
+variable [W.TiltCompat]
 
 lemma Clear.cap_mul (hx : W.Clear A x) (hy : W.Host B y) (t : ℝ) :
     W.cap (A*B) (x*y) t = len x * W.cap B y t := by

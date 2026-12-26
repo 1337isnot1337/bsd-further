@@ -7,7 +7,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
 public import OAI.NumberTheory.BSD.RADCOM.C12.Calibration.Witness
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Land
 import OAI.NumberTheory.BSD.RADCOM.C11.Ferry.Load
 import OAI.NumberTheory.BSD.RADCOM.C11.Palette.Prefix

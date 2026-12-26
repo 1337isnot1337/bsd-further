@@ -2,7 +2,6 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Star.SoftHard
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 import OAI.NumberTheory.BSD.RADCOM.C09.Star.SHUpper
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.TenSheet
@@ -141,7 +140,7 @@ lemma loss_push (hi : i ∉ f) (X) :
   congr 1
   exact sum_congr rfl (fun j hj => by simp [(mem_erase.mp hj).1])
 
-lemma step [TensorPressureTheory] (f g i) :
+lemma step (f g i) :
     Step q R K h (s.room f) (s.pens f g) (p.w i) (s.target f i) (T i) (J i) where
   toFrame := s.frame.mul (s.bead f)
   nonneg j := by
@@ -176,8 +175,6 @@ lemma press_univ (Y t) :
     s.press univ Y t = W.cap (s.room univ) (s.stage univ Y) (q*t) := by
   rw [press, Coh.cap, Deg.cap_eq_P]
   exact Deg.P_loss_congr _ (fun _ _ => by rw [s.loss_zero, Pens.loss_empty])
-
-variable [TensorPressureTheory]
 
 lemma shadow_stage (hx : W.Reg B X) (t : ℝ) (f : Finset ι) :
     W.Reg (s.room f) (s.stage f X) ∧
@@ -272,7 +269,7 @@ theorem boundsCore : Bounds B p T J q h R K where
 
 end Setup
 
-public theorem service [TensorPressureTheory] : Service.{u} where
+public theorem service : Service.{u} where
   bounds s := s.boundsCore
 
 end OAI.NumberTheory.BSD.RADCOM.C09.SoftHard

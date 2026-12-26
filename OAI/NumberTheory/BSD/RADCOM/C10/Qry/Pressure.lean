@@ -95,7 +95,7 @@ theorem R_tr
   let u := realPens p.w (fun j => r.repTerm c y (p.tgt j)) i
   exact (r.testD_tr c.toDesk i (ask σ i) (y i) (u := u) hp (fun j => W.clear_νη (hi j)) z t).symm
 
-theorem rawPress [TensorPressureTheory] : r.limit.RawPress where
+theorem rawPress : r.limit.RawPress where
   star_raw hx _ p _ hb _ fit k := r.star_raw_result hx p hb fit k
   R_spectator u _ _ hx _ hz q _ hp t := r.spectator_result u hx hz q hp t
   R_amp hx q _ hp t Z := r.amp_result hx q hp t Z

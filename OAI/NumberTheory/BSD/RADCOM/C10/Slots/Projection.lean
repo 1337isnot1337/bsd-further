@@ -5,7 +5,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Lens
 public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Law
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.OptimalDefs
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Inking
-public import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorTask
 public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Polar
 public import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Camera
 import OAI.NumberTheory.BSD.RADCOM.C10.Slots.Film
@@ -168,7 +167,7 @@ theorem pressure (c : C → Cfg G κ) {p : Pens ι (g.Tpl C y.src)} (hp : p.Nonn
 
 end Panel
 
-variable [TensorPressureTheory] [s.PPRank] [Φ.Total] [Φ.LengthPreserving]
+variable [s.PPRank] [Φ.Total] [Φ.LengthPreserving]
     {lens : Lens ext N}
 
 /-- Build cursor quadratures from the lens by cells and stacks. -/
