@@ -53,8 +53,10 @@ lemma cord_fin (w : Cord X) :
       cord f w = cord g w := by
   classical
   obtain ⟨t,h⟩ := w.val.rename_support
-  filter_upwards [eventually_ge_atTop (t.image Prod.fst)] with s hs Y f g e
-  exact Subtype.ext (h (fun i hi => Prod.ext (e (hs (Finset.mem_image_of_mem _ hi))) rfl))
+  filter_upwards [rename_fin w.src, rename_fin w.tgt, eventually_ge_atTop (t.image Prod.fst)]
+    with s hsrc htgt hs Y f g e
+  refine Cord.ext (hsrc e) (htgt e) ?_
+  exact h (fun i hi => Prod.ext (e (hs (Finset.mem_image_of_mem _ hi))) rfl)
 
 lemma label_fin (a : Label X) :
     ∀ᶠ s : Finset X in atTop, ∀ {Y : Type 1} {f g : X → Y}, Set.EqOn f g s →
