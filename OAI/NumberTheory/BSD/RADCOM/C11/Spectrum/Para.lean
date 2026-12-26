@@ -85,26 +85,23 @@ def polarLeft (h : Para f) (z : G) : G →+ V where
   map_zero' := by simp [polar, h.zero]
   map_add' x y := h.polar_add_left x y z
 
-def polarRight (h : Para f) (x : G) : G →+ V where
-  toFun := polar f x
-  map_zero' := by simp [polar, h.zero]
-  map_add' := h.polar_add_right x
-
 lemma polar_zero_left (h : Para f) (z : G) :
     polar f 0 z = 0 :=
   map_zero (h.polarLeft z)
 
 lemma polar_zero_right (h : Para f) (z : G) :
-    polar f z 0 = 0 :=
-  map_zero (h.polarRight z)
+    polar f z 0 = 0 := by
+  rw [polar_comm f z 0]
+  exact map_zero (h.polarLeft z)
 
 lemma polar_neg_left (h : Para f) (x z : G) :
     polar f (-x) z = -polar f x z :=
   map_neg (h.polarLeft z) x
 
 lemma polar_neg_right (h : Para f) (z x : G) :
-    polar f z (-x) = -polar f z x :=
-  map_neg (h.polarRight z) x
+    polar f z (-x) = -polar f z x := by
+  rw [polar_comm f z (-x), polar_comm f z x]
+  exact map_neg (h.polarLeft z) x
 
 lemma polar_sub_left (h : Para f) (x y z : G) :
     polar f (x - y) z = polar f x z - polar f y z :=
@@ -115,24 +112,27 @@ lemma polar_nsmul_left (h : Para f) (n : ℕ) (x z : G) :
   map_nsmul (h.polarLeft z) n x
 
 lemma polar_nsmul_right (h : Para f) (n : ℕ) (z x : G) :
-    polar f z (n • x) = n • polar f z x :=
-  map_nsmul (h.polarRight z) n x
+    polar f z (n • x) = n • polar f z x := by
+  rw [polar_comm f z (n • x), polar_comm f z x]
+  exact map_nsmul (h.polarLeft z) n x
 
 lemma polar_zsmul_left (h : Para f) (n : ℤ) (x z : G) :
     polar f (n • x) z = n • polar f x z :=
   map_zsmul (h.polarLeft z) n x
 
 lemma polar_zsmul_right (h : Para f) (n : ℤ) (z x : G) :
-    polar f z (n • x) = n • polar f z x :=
-  map_zsmul (h.polarRight z) n x
+    polar f z (n • x) = n • polar f z x := by
+  rw [polar_comm f z (n • x), polar_comm f z x]
+  exact map_zsmul (h.polarLeft z) n x
 
 lemma polar_sum_left (h : Para f) {ι : Type*} (s : Finset ι) (a : ι → G) (z : G) :
     polar f (∑ i ∈ s, (a i)) z = ∑ i ∈ s, polar f (a i) z :=
   map_sum (h.polarLeft z) a s
 
 lemma polar_sum_right (h : Para f) {ι : Type*} (s : Finset ι) (a : ι → G) (z : G) :
-    polar f z (∑ i ∈ s, (a i)) = ∑ i ∈ s, polar f z (a i) :=
-  map_sum (h.polarRight z) a s
+    polar f z (∑ i ∈ s, (a i)) = ∑ i ∈ s, polar f z (a i) := by
+  rw [polar_comm f z (∑ i ∈ s, a i), h.polar_sum_left]
+  exact Finset.sum_congr rfl fun i _ => polar_comm f (a i) z
 
 lemma nsmul (h : Para f) (n : ℕ) (x : G) :
     f (n • x) = (n:ℝ)^2 • f x := by
