@@ -52,7 +52,7 @@ theorem Ready.strong (r : Ready p) (hp : 2 < p.val)
     (m : Matches E A) (h : Clear p E) : A.Strong := by
   obtain ⟨V,v,a⟩ := h
   have ea := m p hp V v
-  obtain ⟨W,d,nd,mi,ad,h⟩ := Lode.exists_mild_twist hp V (often_ur ea)
+  obtain ⟨W, d, nd, mi, ad, h⟩ := Lode.exists_mild_twist hp V (often_ur ea)
   obtain ⟨z,hz,n,_,χ,hχ⟩ := turnVane d nd
   have nz : z ≠ 0 := fun eq => nd (Rat.cast_eq_zero.mp (hz.symm.trans (by rw [eq]; simp)))
   have split (g : GQ) : g z = z ∨ g z = -z :=
@@ -115,7 +115,7 @@ theorem ready3 : Ready p3 := by
 /-- Switching. -/
 theorem ready5 : Ready p5 := by
   intro E _ _ V s
-  obtain ⟨D,_,_,c,W,w,e⟩ := exists_switch s.realizes
+  obtain ⟨D, _, _, c, W, w, e⟩ := exists_switch s.realizes
   obtain ⟨B,m,-⟩ := Ledge.matchPoly D
   have g := m p5 (by decide) W w
   obtain ⟨N,h⟩ := Ready.strong ready3 (by decide) m c
