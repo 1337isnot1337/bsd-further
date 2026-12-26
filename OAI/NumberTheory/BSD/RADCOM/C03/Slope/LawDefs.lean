@@ -84,14 +84,6 @@ def call (a : SLaw) (t : ℝ) : ℝ := ∫ x, max (x - t) 0 ∂a.μ
 def put (a : SLaw) (t : ℝ) : ℝ := ∫ x, max (t - x) 0 ∂a.μ
 def dev (a : SLaw) (t : ℝ) : ℝ := ∫ x, |x - t| ∂a.μ
 
-/--
-Decreasing quantile, defined on the open interval from zero to mass.
-At jumps take the left-continuous choice; equivalently
-`t ≤ a.quant r` iff `r ≤ a.μ.real (Ici t)`.
--/
-def quant (a : SLaw) (r : ℝ) : ℝ :=
-  if 0 < r ∧ r < a.mass then sSup {t | r ≤ a.μ.real (Ici t)} else 0
-
 instance : TopologicalSpace SLaw := TopologicalSpace.induced (fun a ↦ (a.call, a.put)) inferInstance
 
 /-- Scale mass by a real (negative sends to zero). -/

@@ -4,10 +4,11 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 
 /-!
-# Convergence via quantiles
+# Continuity of convolution and dilation
 
-In particular bounded Lipschitz distance, weak convergence and continuity
-under convolution.
+The call of a product is the integral of calls of one factor against the other. When a law
+converges, its calls converge uniformly, up to an error growing linearly in the strike.
+Finite first moments control the integral of that error, in either factor.
 -/
 
 public section
@@ -20,140 +21,101 @@ variable (a b : SLaw) {s t : ℝ}
 
 variable {ι : Type*} {l : Filter ι} {f : ι → SLaw}
 
-/-- L¹ distance of quantiles (extended by zero when unequal masses). -/
-@[expose] def qdist : ℝ := ∫ r, |a.quant r - b.quant r|
+/-- Near `b`, calls are close to those of `b` at all strikes, relative to `1 + |s|`. -/
+lemma eventually_call_near (b : SLaw) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ c in 𝓝 b, ∀ s, |c.call s - b.call s| ≤ ε * (1 + |s|) := by
+  have hε' : 0 < ε / 2 := half_pos hε
+  -- Beyond some `T`, the calls to the right and the puts to the left are small.
+  obtain ⟨T, hc, hp⟩ := ((b.call_tail.eventually (eventually_lt_nhds hε')).and
+    (b.put_neg_tail.eventually (eventually_lt_nhds hε'))).exists
+  -- In between, use compactness.
+  have hmid : ∀ᶠ c in 𝓝 b, ∀ s ∈ Icc (-T) T, |c.call s - b.call s| < ε := by
+    refine isCompact_Icc.eventually_forall_of_forall_eventually fun s _ ↦ ?_
+    have hcont : Continuous fun z : SLaw × ℝ ↦ |z.1.call z.2 - b.call z.2| :=
+      ((continuous_call₂ continuous_fst continuous_snd).sub
+        (b.call_continuous.comp continuous_snd)).abs
+    exact (hcont.tendsto (b, s)).eventually (eventually_lt_nhds (by simpa using hε))
+  have hid : Tendsto (fun c : SLaw ↦ c) (𝓝 b) (𝓝 b) := tendsto_id
+  have hmass := (hid.slMass.sub_const b.mass).abs
+  have hmoment := (hid.slMoment.sub_const b.moment).abs
+  rw [sub_self, abs_zero] at hmass hmoment
+  filter_upwards [hmid, (hid.slCall T).eventually (eventually_lt_nhds hc),
+    (hid.slPut (-T)).eventually (eventually_lt_nhds hp),
+    hmass.eventually (eventually_lt_nhds hε), hmoment.eventually (eventually_lt_nhds hε')]
+    with c hmid hcT hpT hm hM s
+  have hs := mul_nonneg hε.le (abs_nonneg s)
+  rcases le_total T s with hTs | hsT
+  · have h₁ := (c.call_antitone hTs).trans_lt hcT
+    have h₂ := (b.call_antitone hTs).trans_lt hc
+    rw [abs_le]
+    constructor <;> linarith [c.call_nonneg s, b.call_nonneg s]
+  rcases le_total (-T) s with hs' | hs'
+  · exact (hmid s ⟨hs', hsT⟩).le.trans (by linarith)
+  · -- By parity a call to the left is a put, plus a term from the mass and moment.
+    have h₁ := (c.put_monotone hs').trans_lt hpT
+    have h₂ := (b.put_monotone hs').trans_lt hp
+    have hput : |c.put s - b.put s| ≤ ε / 2 := by
+      rw [abs_le]
+      constructor <;> linarith [c.put_nonneg s, b.put_nonneg s]
+    have hsmall : |(c.mass - b.mass) * s| ≤ ε * |s| := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_right hm.le (abs_nonneg s)
+    have hsplit : c.call s - b.call s =
+        (c.put s - b.put s) + (c.moment - b.moment) - (c.mass - b.mass) * s := by
+      linarith [c.parity s, b.parity s]
+    rw [hsplit]
+    refine (abs_sub _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
+    linarith
 
-lemma qdist_int : Integrable (fun r ↦ |a.quant r - b.quant r|) volume :=
-  (a.quant_int.sub b.quant_int).abs
+/-- Closeness of calls survives convolution with a third law. -/
+lemma call_mul_near {b c : SLaw} {ε : ℝ} (h : ∀ s, |c.call s - b.call s| ≤ ε * (1 + |s|))
+    (a : SLaw) (t : ℝ) :
+    |(a * c).call t - (a * b).call t| ≤ ε * (a.mass + a.dev t) := by
+  have hone : a.mass = ∫ _, (1 : ℝ) ∂a.μ := by simp [mass]
+  rw [call_mul, call_mul, ← integral_sub (a.call_mul_int c t) (a.call_mul_int b t), hone, dev,
+    ← integral_add (integrable_const _) (a.dev_int t), ← integral_const_mul]
+  refine abs_integral_le_integral_abs.trans (integral_mono
+    ((a.call_mul_int c t).sub (a.call_mul_int b t)).abs
+    (((integrable_const _).add (a.dev_int t)).const_mul ε) fun x ↦ ?_)
+  simpa only [abs_sub_comm t x] using h (t - x)
 
-lemma integral_quant_center {φ : ℝ → ℝ} (hφ : Integrable φ a.μ) :
-    (∫ r, φ (a.quant r) - φ 0) = (∫ x, φ x ∂a.μ) - a.mass * φ 0 := by
-  rw [mass, ← smul_eq_mul, ← integral_const, ← integral_sub hφ (integrable_const _)]
-  exact a.integral_quant_full (hφ.sub (integrable_const _)) (by simp)
-
-lemma integrable_quant_full {φ : ℝ → ℝ} (hφ : Integrable φ a.μ) (h0 : φ 0 = 0) :
-    Integrable (fun r ↦ φ (a.quant r)) volume := by
-  have h := (integrable_indicator_iff measurableSet_Ioo).mpr (a.integrable_quant hφ)
-  refine h.congr (.of_forall fun r ↦ ?_)
-  by_cases hr : r ∈ Ioo 0 a.mass
-  · exact indicator_of_mem hr _
-  · dsimp only
-    rw [indicator_of_notMem hr, a.quant_of_notMem hr, h0]
-
-lemma integrable_quant_center {φ : ℝ → ℝ} (hφ : Integrable φ a.μ) :
-    Integrable (fun r ↦ φ (a.quant r) - φ 0) volume :=
-  a.integrable_quant_full (hφ.sub (integrable_const _)) (by simp)
-
-lemma lipschitz_qdist_center {φ : ℝ → ℝ} {K : ℝ}
-    (h : ∀ x y, |φ x - φ y| ≤ K * |x - y|)
-    (ha : Integrable φ a.μ) (hb : Integrable φ b.μ) :
-    |((∫ x, φ x ∂a.μ) - a.mass * φ 0) - ((∫ x, φ x ∂b.μ) - b.mass * φ 0)| ≤ K * a.qdist b := by
-  rw [← a.integral_quant_center ha, ← b.integral_quant_center hb,
-    ← integral_sub (a.integrable_quant_center ha) (b.integrable_quant_center hb),
-    qdist, ← integral_const_mul]
-  apply abs_integral_le_integral_abs.trans
-  refine integral_mono ((a.integrable_quant_center ha).sub (b.integrable_quant_center hb)).abs
-    ((a.qdist_int b).const_mul K) ?_
-  intro r; simpa using h (a.quant r) (b.quant r)
-
-lemma lipschitz_qdist {φ : ℝ → ℝ} {K : ℝ}
-    (h : ∀ x y, |φ x - φ y| ≤ K * |x - y|)
-    (ha : Integrable φ a.μ) (hb : Integrable φ b.μ) :
-    |(∫ x, φ x ∂a.μ) - (∫ x, φ x ∂b.μ)| ≤
-      K * a.qdist b + |a.mass - b.mass| * |φ 0| := by
-  rw [← abs_mul]
-  apply (abs_sub_le _ ((∫ x, φ x ∂b.μ) + (a.mass - b.mass) * φ 0) _).trans
-  rw [add_sub_cancel_left]
-  refine add_le_add ?_ le_rfl
-  exact le_trans (le_of_eq (congrArg abs (by ring))) (a.lipschitz_qdist_center b h ha hb)
-
-lemma call_mul_qdist (c : SLaw) (t) :
-    |(a * c).call t - (b * c).call t| ≤ c.mass * a.qdist b + |a.mass - b.mass| * c.call t := by
-  rw [call_mul, call_mul]
-  have h : ∀ x y, |c.call (t - x) - c.call (t - y)| ≤ c.mass * |x - y| := by
-    intro x y; exact (c.call_lip _ _).trans_eq (by rw [sub_sub_sub_cancel_left, abs_sub_comm])
-  simpa only [sub_zero, abs_of_nonneg (c.call_nonneg t)]
-    using a.lipschitz_qdist b h (a.call_mul_int c t) (b.call_mul_int c t)
+/-- Replace the two factors one at a time. -/
+lemma tendsto_call_mul (a b : SLaw) (t : ℝ) :
+    Tendsto (fun p : SLaw × SLaw ↦ (p.1 * p.2).call t) (𝓝 (a, b)) (𝓝 ((a * b).call t)) := by
+  let R (p : SLaw × SLaw) : ℝ := p.1.mass + p.1.dev t + (b.mass + b.dev t)
+  have hfst : Tendsto (fun p : SLaw × SLaw ↦ p.1) (𝓝 (a, b)) (𝓝 a) := continuous_fst.tendsto _
+  have hsnd : Tendsto (fun p : SLaw × SLaw ↦ p.2) (𝓝 (a, b)) (𝓝 b) := continuous_snd.tendsto _
+  have hR : Tendsto R (𝓝 (a, b)) (𝓝 (R (a, b))) :=
+    (hfst.slMass.add (hfst.slDev t)).add tendsto_const_nhds
+  have hR0 : 0 ≤ R (a, b) := add_nonneg (add_nonneg a.mass_nonneg (a.dev_nonneg t))
+    (add_nonneg b.mass_nonneg (b.dev_nonneg t))
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hR1 : 0 < R (a, b) + 1 := add_pos_of_nonneg_of_pos hR0 one_pos
+  let δ := ε / (R (a, b) + 1)
+  have hδ : 0 < δ := div_pos hε hR1
+  filter_upwards [hfst.eventually (a.eventually_call_near hδ),
+    hsnd.eventually (b.eventually_call_near hδ),
+    hR.eventually (eventually_lt_nhds (lt_add_one _))] with p ha hb hp
+  have h₁ := call_mul_near hb p.1 t
+  have h₂ := call_mul_near ha b t
+  rw [mul_comm b, mul_comm b] at h₂
+  calc
+    dist ((p.1 * p.2).call t) ((a * b).call t)
+      ≤ |(p.1 * p.2).call t - (p.1 * b).call t| + |(p.1 * b).call t - (a * b).call t| :=
+        abs_sub_le _ _ _
+    _ ≤ δ * R p := (add_le_add h₁ h₂).trans_eq (mul_add _ _ _).symm
+    _ < δ * (R (a, b) + 1) := mul_lt_mul_of_pos_left hp hδ
+    _ = ε := div_mul_cancel₀ _ hR1.ne'
 
 variable {a b}
-
-lemma quant_tendsto (h : Tendsto f l (𝓝 a)) {r : ℝ}
-    (hr : r ≠ a.mass) (hrq : ∀ q : ℚ, r ≠ a.μ.real (Ici (q : ℝ))) :
-    Tendsto (fun i ↦ (f i).quant r) l (𝓝 (a.quant r)) := by
-  rcases le_or_gt r 0 with hr0|hr0
-  · apply tendsto_const_nhds.congr
-    intro i
-    exact (a.quant_of_notMem (fun he ↦ hr0.not_gt he.1)).trans
-      ((f i).quant_of_notMem (fun he ↦ hr0.not_gt he.1)).symm
-  rcases hr.lt_or_gt with hr'|hr'
-  · have hra : r ∈ Ioo 0 a.mass := ⟨hr0,hr'⟩
-    have hrf : ∀ᶠ i in l, r ∈ Ioo 0 (f i).mass := by
-      filter_upwards [h.slMass.eventually (eventually_gt_nhds hr')] with i hi
-      exact ⟨hr0,hi⟩
-    apply tendsto_order.mpr
-    constructor
-    · intro x hx
-      obtain ⟨q, hxq, hq⟩ := exists_rat_btwn hx
-      have hlt := ((a.le_quant_iff hra).mp hq.le).lt_of_ne (hrq q)
-      obtain ⟨y,hxy,hyq⟩ := exists_between hxq
-      have hy := hlt.trans_le (a.Ici_le_Ioi hyq)
-      filter_upwards [hrf, eventually_lt_Ioi h tendsto_const_nhds hy] with i hi hi'
-      exact hxy.trans_le (((f i).le_quant_iff hi).mpr (hi'.le.trans ((f i).Ioi_le_Ici _)))
-    · intro x hx
-      have hx' := (a.quant_lt_iff hra).mp hx
-      filter_upwards [hrf, eventually_Ici_lt h tendsto_const_nhds hx'] with i hi hi'
-      exact ((f i).quant_lt_iff hi).mpr hi'
-  · apply tendsto_const_nhds.congr'
-    filter_upwards [h.slMass.eventually (eventually_lt_nhds hr')] with i hi
-    exact (a.quant_of_notMem (fun he ↦ hr'.not_gt he.2)).trans
-      ((f i).quant_of_notMem (fun he ↦ hi.not_gt he.2)).symm
-
-lemma ae_quant_tendsto (h : Tendsto f l (𝓝 a)) :
-    ∀ᵐ r ∂volume, Tendsto (fun i ↦ (f i).quant r) l (𝓝 (a.quant r)) := by
-  have hne (x : ℝ) : ∀ᵐ r ∂volume, r ≠ x := by simp [ae_iff]
-  filter_upwards [hne a.mass, ae_all_iff.mpr (fun q : ℚ ↦ hne (a.μ.real (Ici (q : ℝ))))]
-    with r hr hrq
-  exact quant_tendsto h hr hrq
-
-lemma qdist_lim (a : SLaw) : Tendsto (fun b ↦ b.qdist a) (𝓝 a) (𝓝 0) := by
-  have h₁ := tendsto_id.slDev (a := a) 0
-  have h₂ : Tendsto (fun b : SLaw ↦ ∫ r, |b.quant r| - |b.quant r - a.quant r|) (𝓝 a)
-      (𝓝 (∫ r, |a.quant r|)) := by
-    apply tendsto_integral_filter_of_dominated_convergence (fun r ↦ |a.quant r|)
-      (.of_forall fun b ↦ (b.quant_int.abs.sub (b.qdist_int a)).1) _ a.quant_int.abs
-    · filter_upwards [ae_quant_tendsto (a := a) tendsto_id] with r hr
-      simpa using hr.abs.sub (hr.sub_const (a.quant r)).abs
-    · filter_upwards with b
-      filter_upwards with r
-      rw [Real.norm_eq_abs]
-      exact (abs_abs_sub_abs_le_abs_sub ..).trans_eq (by rw [sub_sub_cancel])
-  rw [integral_abs_quant_eq] at h₂
-  rw [← sub_self (a.dev 0)]
-  refine (h₁.sub h₂).congr fun b ↦ ?_
-  rw [integral_sub b.quant_int.abs (b.qdist_int a), integral_abs_quant_eq, id_eq, sub_sub_cancel]
-  rfl
-
-lemma _root_.Filter.Tendsto.slQdist (h : Tendsto f l (𝓝 a)) :
-    Tendsto (fun i ↦ (f i).qdist a) l (𝓝 0) :=
-  (qdist_lim a).comp h
 
 lemma tendsto_mul (h : Tendsto f l (𝓝 a)) {g : ι → SLaw} (k : Tendsto g l (𝓝 b)) :
     Tendsto (fun i ↦ f i * g i) l (𝓝 (a * b)) := by
   apply tendsto_of_call
   · simpa only [mass_mul] using h.slMass.mul k.slMass
   · simpa only [moment_mul] using (h.slMoment.mul k.slMass).add (h.slMass.mul k.slMoment)
-  intro t
-  have h₂ : Tendsto (fun i ↦ (a * g i).call t) l (𝓝 ((a * b).call t)) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    simp only [Real.dist_eq, mul_comm a]
-    refine squeeze_zero (fun _ ↦ abs_nonneg _) (fun _ ↦ call_mul_qdist ..) ?_
-    simpa using (k.slQdist.const_mul a.mass).add
-      ((k.slMass.sub_const b.mass).abs.mul_const (a.call t))
-  apply h₂.congr_dist
-  apply squeeze_zero (fun _ ↦ dist_nonneg)
-    (fun i ↦ (show dist _ _ = |(f i * g i).call t - (a * g i).call t| by
-        rw [dist_comm, Real.dist_eq]).trans_le ((f i).call_mul_qdist a (g i) t))
-  simpa using (k.slMass.mul h.slQdist).add ((h.slMass.sub_const a.mass).abs.mul (k.slCall t))
+  · exact fun t ↦ (tendsto_call_mul a b t).comp (h.prodMk_nhds k)
 
 instance : ContinuousMul SLaw where
   continuous_mul := continuous_iff_continuousAt.mpr fun _ ↦
