@@ -79,8 +79,6 @@ lemma Like.twins (e : Like K v w) : Twins K v w :=
   twins_iff.mpr fun _ hx => by rw [e hx]
 
 lemma Like.symm (e : Like K v w) : Like K w v := fun _ hx => (e hx).symm
-lemma Like.trans (e : Like K v w) {u} (h : Like K w u) : Like K v u :=
-  fun _ hx => (e hx).trans (h hx)
 
 private lemma weak {ι : Type*} [Finite ι] {v : ι → AV F}
     (h : ∀ i, (v i).IsNontrivial) (sep : Pairwise (fun i j => ¬(v i).IsEquiv (v j)))

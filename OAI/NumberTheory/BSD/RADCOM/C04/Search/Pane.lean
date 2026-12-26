@@ -72,10 +72,6 @@ structure Free (x : L) (P : ι → L) : Prop where
 
 namespace Free
 
-/-- Taking the empty stack shows that every member contains the base. -/
-lemma le (f : Free x P) (i) : x ≤ P i :=
-  (f.meet (Finset.notMem_empty i)).symm.le.trans inf_le_right
-
 lemma of_rank [Fintype ι] (h : ∀ i, x ≤ P i)
     (full : len (stack x P Finset.univ) - len x = ∑ i, (len (P i) - len x)) :
     Free x P := by

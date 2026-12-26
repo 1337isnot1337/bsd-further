@@ -199,12 +199,6 @@ lemma Free.pair {f : S → C} (hx : x.Free f) (hy : y.Free f) (h : x.Orth y) :
     (x.pair y h).Free f := by
   intro s a; rw [pair_put, hx, hy]
 
-lemma Orth.pair {z : Port S C} (hx : z.Orth x) (hy : z.Orth y) (h : x.Orth y) :
-    z.Orth (x.pair y h) where
-  free := hx.free.map₂ hy.free Prod.mk
-  other := hx.other.pair hy.other h
-  put _ _ _ := by rw [pair_put, pair_put, hy.put, hx.put]
-
 def coord {ι : Type*} [DecidableEq ι] (T : ι → Type*) (i : ι) : Port ((k : ι) → T k) (T i) where
   get s := s i
   put s a := Function.update s i a

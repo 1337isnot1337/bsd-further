@@ -69,14 +69,6 @@ lemma Ready.full [Finite (Pin α)] (h : ∀ u, Valid α u) : Ready α :=
 instance : Ready Bool :=
   .full (fun u => ⟨u (), funext (fun | () => rfl)⟩)
 
-instance : Ready Prop := by
-  apply Ready.full
-  intro u
-  refine ⟨u (), ?_⟩
-  funext i; cases i
-  change @decide (u () = true) (Classical.propDecidable _) = _
-  simp
-
 instance : Ready Unit :=
   letI : IsEmpty (Pin Unit) := inferInstanceAs (IsEmpty Empty)
   Ready.empty
@@ -151,13 +143,6 @@ section Subtype
 variable {p : α → Prop}
 
 instance : Bus {a // p a} := Bus.induce _ Subtype.val_injective
-instance [Finite (Pin α)] : Finite (Pin {a // p a}) :=
-  inferInstanceAs (Finite (Pin α))
-
-@[oom_hint] lemma width_subtype : width {a // p a} = width α := rfl
-
-@[wire_rule] lemma Gates.val : Gates (@Subtype.val _ p) 0 :=
-  Cost.own {a // p a}
 
 end Subtype
 

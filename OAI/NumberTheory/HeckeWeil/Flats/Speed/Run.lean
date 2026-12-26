@@ -22,8 +22,6 @@ def valid (q : Query n w) : ℚ := (called q).eval
 @[simp] lemma valid_none : valid (n := n) (w := w) none = 1 :=
   Call.eval_idle
 
-@[simp] lemma valid_some (c : Call n w) : valid (some c) = c.eval := rfl
-
 @[oom_inline]
 abbrev Finish (n w : ℕ) (I : Type) := SignType × (I → Query n w)
 

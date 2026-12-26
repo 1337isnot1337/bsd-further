@@ -86,12 +86,6 @@ include H
 
 lemma ordered (i) : OrderedSolar (R i) := ⟨H.solar i, H.mono i⟩
 
-lemma restrict {μ : ι → ℝ} (hμ : 0 ≤ μ) (hle : μ ≤ ν) :
-    Arithmetic μ R h :=
-  ⟨H.toGoodHeight.restrict hμ hle, H.mono, fun _ z =>
-    (aug_submod_iff ..).mpr fun x y => sum_restrict hμ hle
-      (fun t _ => (aug_submod_iff ..).mp (H.aug_submod t z) x y)⟩
-
 lemma aug_bt : BTCost (aug ν R h s z f) :=
   ⟨H.aug_cost .., submod_aug_of_zero _ _ _ _ _ _ (H.aug_submod s z),
     _, H.aug_shift s z f⟩

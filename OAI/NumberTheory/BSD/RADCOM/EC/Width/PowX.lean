@@ -33,12 +33,6 @@ def axisLine (i : ι) : Line (E.powX A c) := (((c i).curve E).theta A).pull (E.a
 /-- Project to a family of axes. -/
 def axes (f : κ → ι) : E.powX A c ⟶ E.powX A (c ∘ f) := Hom.pi fun j => E.axis A c (f j)
 
-@[simp]
-theorem axis_apply (i : ι) {R} (x : E.powX A c R) : E.axis A c i x = x i := rfl
-
-@[simp]
-theorem axes_apply (f : κ → ι) {R} (x : E.powX A c R) (j : κ) : E.axes A c f x j = x (f j) := rfl
-
 variable {A}
 
 variable {E c}

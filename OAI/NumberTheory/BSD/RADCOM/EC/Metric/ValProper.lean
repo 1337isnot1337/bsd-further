@@ -24,9 +24,6 @@ class ValProper (X : Space A) : Prop where
     (f : O →ₐ[A] K) (hf : ∀ x, f x = x)
     : Bijective (X.mapOne (R := LR.of A O) (S := LR.of A K) f)
 
-instance : (pt A).ValProper where
-  bijective _ _ _ _ _ := ⟨fun _ _ _ => rfl, fun _ => ⟨(), rfl⟩⟩
-
 instance [X.ValProper] [Y.ValProper] : (X.prod Y).ValProper where
   bijective O _ _ f hf :=
     (ValProper.bijective (X := X) O f hf).prodMap (ValProper.bijective (X := Y) O f hf)

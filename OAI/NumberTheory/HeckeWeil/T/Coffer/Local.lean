@@ -53,11 +53,6 @@ namespace Fits
 
 variable {t : Till K} {σ : NumberField.InfinitePlace K} {a b : ℝ} {v : X → K}
 
-theorem zero : Fits t (0 : X → K) a := by
-  cases t with
-  | inl => exact fun x => Small.zero
-  | inr => simp [Fits, sq_nonneg]
-
 theorem mono (h : Fits t v a) (e : a ≤ b) : Fits t v b := by
   cases t with
   | inl => exact fun x => (h x).mono e

@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.NSA
 
 universe u v w
 
-
 /-!
 # Hyper arithmetic
 -/
@@ -116,12 +115,6 @@ instance [DivInvMonoid α] : DivInvMonoid (Hy α) where
   zpow_zero' := by standardize; exact DivInvMonoid.zpow_zero'
   zpow_succ' := by intro n; standardize; exact DivInvMonoid.zpow_succ' n
   zpow_neg' := by intro n; standardize; exact DivInvMonoid.zpow_neg' n
-
-instance [Group α] : Group (Hy α) where
-  inv_mul_cancel := by standardize; exact Group.inv_mul_cancel
-
-instance [CommGroup α] : CommGroup (Hy α) where
-  mul_comm := by standardize; exact mul_comm
 
 instance [Nontrivial α] : Nontrivial (Hy α) where
   exists_pair_ne := by standardize; exact Nontrivial.exists_pair_ne
@@ -237,7 +230,6 @@ instance [AddMonoidWithOne α] [CharZero α] : CharZero (Hy α) where
 @[simp] theorem std_zero [Zero α] : std (0:α) = 0 := rfl
 @[simp] theorem std_one [One α] : std (1:α) = 1 := rfl
 @[simp] theorem std_natCast [NatCast α] (n : ℕ) : std (n:α) = n := rfl
-@[simp] theorem std_intCast [IntCast α] (n : ℤ) : std (n:α) = n := rfl
 @[simp] theorem std_ofNat [NatCast α] (n : ℕ) [n.AtLeastTwo] : std (ofNat(n):α) = ofNat(n) := rfl
 
 theorem std_add [Add α] (x y : α) :
@@ -264,15 +256,10 @@ abbrev stdRingHom (α : Type u) [Semiring α] : α →+* Hy α where
   map_add' := std_add
   map_mul' := std_mul
 
-@[simp] theorem stdRingHom_apply [Semiring α] (x : α) : stdRingHom _ x = std x := rfl
-
 @[coe, internal] def hnatCast [NatCast α] (x : ℕˢ) : Hy α := ★(↑x)
 instance [NatCast α] : CoeHTCT ℕˢ (Hy α) := ⟨hnatCast⟩
 
 @[coe, internal] def hintCast [IntCast α] (x : ℤˢ) : Hy α := ★(↑x)
 instance [IntCast α] : CoeHTCT ℤˢ (Hy α) := ⟨hintCast⟩
-
-@[coe, internal] def hratCast [RatCast α] (x : ℚˢ) : Hy α := ★(↑x)
-instance [RatCast α] : CoeHTCT ℚˢ (Hy α) := ⟨hratCast⟩
 
 end OAI.NumberTheory.RankCircuits.NSA

@@ -38,16 +38,6 @@ lemma zHt_one : zHt (1 : zMat S) = 0 := by
   standardize with h
   exact zHeight_one
 
-lemma zHt_neg (P : zMat S) : zHt (-P) = zHt P := by
-  have h : HFinite S := inferInstance
-  standardize with h
-  exact zHeight_neg P
-
-lemma zHt_add (P Q : zMat S) : zHt (P+Q) ≤ max (zHt P) (zHt Q) + 1 := by
-  have h : HFinite S := inferInstance
-  standardize with h
-  exact zHeight_add P Q
-
 lemma zHt_mul (P Q : zMat S) : zHt (P*Q) ≤ zHt P + zHt Q := by
   standardize
   exact zHeight_mul P Q

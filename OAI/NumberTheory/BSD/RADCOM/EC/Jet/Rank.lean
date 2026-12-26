@@ -41,11 +41,6 @@ def jetSeqs (L : Line (E.X A)) (P : ι → E.Proj A) (r : ι → ℕ)
 
 variable (L : Line (E.X A))
 
-@[simp]
-theorem jetSeq_apply (P : E.Proj A) (r : ℕ) (s : L.sects) (j : Fin r)
-    : L.jetSeq P r s j = E.jet P j s.val :=
-  rfl
-
 theorem jetSeq_eq_zero (P : E.Proj A) (r : ℕ) (s : L.sects)
     : L.jetSeq P r s = 0 ↔ E.Van P r s.val :=
   van_iff_seq.symm

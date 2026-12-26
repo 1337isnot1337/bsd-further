@@ -30,18 +30,6 @@ def localZone (i) : b.zone {i} ≃ₜ* X i where
 
 variable [ContinuousMul G]
 
-def split (s : Set ι) : G ≃ₜ* (b.zone s × b.zone sᶜ) where
-  toFun g := (⟨b.clip s g, b.clip_mem _ _⟩, ⟨b.clip sᶜ g, b.clip_mem _ _⟩)
-  invFun z := z.1 * (z.2 : G)
-  left_inv g := b.clip_mul_compl s g
-  right_inv z := by
-    rcases z with ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
-    simp [b.clip_of_mem hx, b.clip_of_mem hy, b.clip_of_disjoint disjoint_compl_right hy,
-      b.clip_of_disjoint disjoint_compl_left hx]
-  map_mul' x y := by ext <;> simp
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
-
 def splitWithin
     {H A B : Subgroup G}
     (d : Disjoint s t) (hz : H ≤ b.zone (s ∪ t)) (az : A ≤ b.zone s) (bz : B ≤ b.zone t) (a : A ≤ H)

@@ -11,7 +11,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet} {ι κ : Type*}
 open scoped Classical
 
-
 open Ob Arr Cut
 namespace Stack
 variable [Finite ι] (s t : C.Stack ι)
@@ -35,10 +34,8 @@ def push (s : C.Stack ι) (Y : C.Ob) (e : C.Arr)
 
 @[simp, wt] theorem push_total : (s.push Y e he hi).total = Y := rfl
 @[simp, wt] theorem push_part : (s.push Y e he hi).part = s.part := rfl
-@[wt] theorem push_part_apply (i : ι) : (s.push Y e he hi).part i = s.part i := rfl
 
 @[simp] theorem push_inc (i : ι) : (s.push Y e he hi).inc i = e ⊚ s.inc i := rfl
-@[simp] theorem push_pr (i : ι) : (s.push Y e he hi).pr i = s.pr i ⊚ e.inv := rfl
 
 theorem compare_push : s.compare (s.push Y e he hi) = e :=
   s.inc_ext (by wt) he fun i => s.compare_inc (s.push Y e he hi) rfl i
@@ -73,15 +70,6 @@ def repart (s : C.Stack ι) (p : ι → C.Ob) (e : ι → C.Arr)
         rw [comp_apply, comp_apply, (hi i).comp_inv_apply, (he i).tgt,
           apply_id (s.src_inc i)])
 
-@[simp, wt] theorem repart_total : (s.repart p e he hi).total = s.total := rfl
-@[simp, wt] theorem repart_part : (s.repart p e he hi).part = p := rfl
-@[wt] theorem repart_part_apply (i : ι) : (s.repart p e he hi).part i = p i := rfl
-
-
-@[simp] theorem repart_inc (i : ι) : (s.repart p e he hi).inc i = s.inc i ⊚ e i := rfl
-@[simp] theorem repart_pr (i : ι) :
-    (s.repart p e he hi).pr i = (e i).inv ⊚ s.pr i := rfl
-
 end
 
 /-! Construct from inclusions or projections -/
@@ -89,35 +77,17 @@ section
 
 variable (p : ι → C.Ob) (Y : C.Ob) (f : ι → C.Arr)
 
-
 /-- Construct a decomposition from the inclusions inducing an isomorphism.
 The `inc` projection agrees with `f` when typed, but not definitionally. -/
 def ofInc (hi : ((stack p).desc Y f).Iso) : C.Stack ι :=
   (stack p).push Y ((stack p).desc Y f) (by wt) hi
 
-/-- Construct a decomposition from projections. -/
-def ofPr (hi : ((stack p).lift Y f).Iso) : C.Stack ι :=
-  (stack p).push Y ((stack p).lift Y f).inv (by wt) hi.inv
-
 section
 variable (hi : ((stack p).desc Y f).Iso)
-
-@[simp, wt] theorem ofInc_total : (ofInc p Y f hi).total = Y := rfl
-@[simp, wt] theorem ofInc_part : (ofInc p Y f hi).part = p := rfl
-@[wt] theorem ofInc_part_apply (i : ι) : (ofInc p Y f hi).part i = p i := rfl
 
 theorem ofInc_inc (hf : ∀ i, f i :ₒ p i ⟶ Y) :
     (ofInc p Y f hi).inc = f :=
   funext fun i => (stack p).desc_inc hf i
-
-end
-
-section
-variable (hi : ((stack p).lift Y f).Iso)
-
-@[simp, wt] theorem ofPr_total : (ofPr p Y f hi).total = Y := rfl
-@[simp, wt] theorem ofPr_part : (ofPr p Y f hi).part = p := rfl
-@[wt] theorem ofPr_part_apply (i : ι) : (ofPr p Y f hi).part i = p i := rfl
 
 end
 

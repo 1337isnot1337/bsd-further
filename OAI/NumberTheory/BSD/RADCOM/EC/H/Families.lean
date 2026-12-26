@@ -83,9 +83,6 @@ def meet (T : ι → X.Sub) (w : Word ι n) : X.Sub where
   mem x := ∀ j, T (w j) x
   map_mem g _ h j := (T _).map_mem g (fun i => h i j)
 
-@[simp] lemma meet_apply (w : Word ι n) {R} (x : X R) :
-    meet T w x ↔ ∀ j, T (w j) x := .rfl
-
 lemma meet_le (T : ι → X.Sub) (w : Word ι n) (j) : meet T w ≤ T (w j) :=
   fun _ _ h => h j
 
@@ -141,8 +138,6 @@ private lemma exists_family (X : Space A) :
 def Idx (X : Space A) : Type := (exists_family X).choose
 
 def fam (X : Space A) : Idx X → X.Sub := (exists_family X).choose_spec.choose
-
-instance (X : Space A) : Finite (Idx X) := (exists_family X).choose_spec.choose_spec.1
 
 lemma atlas_fam (X : Space A) [h : X.Admissible] : Atlas (fam X) :=
   (exists_family X).choose_spec.choose_spec.2 h

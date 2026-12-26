@@ -30,11 +30,6 @@ lemma smul (hf : V.Score f) (a : ℝ) : V.Score (a • f) := by
       rw [smul_add]
       exact i.plus j
 
-lemma neg (hf : V.Score f) : V.Score (-f) := by simpa using hf.smul (-1)
-
-lemma sub (hf : V.Score f) (hg : V.Score g) : V.Score (f - g) := by
-  rw [sub_eq_add_neg]; exact hf.plus hg.neg
-
 lemma sum {I : Type*} (s : Finset I) {u : I → X → ℝ} (h : ∀ i ∈ s, V.Score (u i)) :
     V.Score (fun x => ∑ i ∈ s, u i x) := by
   rw [← Finset.sum_fn]
@@ -79,27 +74,5 @@ lemma extend (hf : V.Score f) {W : View S Y} (e : X → Y) (h : V ≤ W.comap e)
 lemma extend_layout [Finite X] (hf : V.Score f) :
     ∃ u, V.layout.view.Score u ∧ u ∘ V.encode = f :=
   hf.extend _ (fun _ _ _ e => Quotient.exact e)
-
-lemma split (hf : V.Score f) {s : Finset S} (hs : s.Nonempty) (h : V.supp ⊆ (s : Set S)) :
-    ∃ u : S → X → ℝ, (∀ a, V.Has a (u a)) ∧ ∀ x, ∑ a ∈ s, u a x = f x := by
-  have one (f : X → ℝ) (a : S) (ha : a ∈ s) (hf : V.Has a f) :
-      ∃ u : S → X → ℝ, (∀ a, V.Has a (u a)) ∧ ∀ x, ∑ a ∈ s, u a x = f x := by
-    refine ⟨fun b x => if b = a then f x else 0, ?_, by simp [ha]⟩
-    intro b x y e
-    by_cases he : b = a
-    · subst b; simp [hf e]
-    · simp [he]
-  obtain ⟨a, ha⟩ := hs
-  induction hf with
-  | const c => exact one _ _ ha (fun _ _ _ => rfl)
-  | site b hb =>
-      by_cases hs : b ∈ s
-      · exact one _ _ hs hb
-      · exact one _ _ ha (fun x y _ => hb (V.rel_of_notMem (mt (@h b) hs) x y))
-  | add _ _ i j =>
-      obtain ⟨u, hu, eu⟩ := i; obtain ⟨v, hv, ev⟩ := j
-      exact ⟨fun a x => u a x + v a x,
-        fun a _ _ e => congrArg₂ (· + ·) (hu a e) (hv a e),
-        fun x => by rw [Finset.sum_add_distrib, eu, ev]⟩
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis.View.Score

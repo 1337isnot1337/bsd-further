@@ -71,19 +71,6 @@ variable [Finite σ]
   simpa only [add_zero, zspan, Int.natAbs_neg, sub_eq_add_neg] using
     addInt hx (hy.map Gates.negInt)
 
-@[wire_rule] lemma iteInt {p : σ → Prop} [∀ s, Decidable (p s)]
-    (hp : Cost D p k) (hx : Cost D x l) (hy : Cost D y m) :
-    Cost D (fun s => if p s then x s else y s)
-      (k + l + m + 128 * (1 + zspan x + zspan y)) := by
-  rw [Nat.add_assoc (k + l)]
-  apply hp.bind₂ hx
-  apply ((hy.weaken p).weaken x).bind
-  apply cost_int.mpr
-  refine Cost.congr (x := fun s =>
-    (if p s then (x s).toNat else (y s).toNat, if p s then (-x s).toNat else (-y s).toNat))
-    ?_ (by intro; split <;> rfl)
-  wire; oom
-
 @[wire_rule] lemma mulInt (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s * y s) (k + l + shield 268435456 * (1 + zspan x + zspan y) ^ 2) := by
   apply hx.bind₂ hy

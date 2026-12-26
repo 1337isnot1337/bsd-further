@@ -36,6 +36,4 @@ instance [D.Length] [p.LengthPreserving] : p.desc.LengthPreserving := by
   rw [p.desc_ob hx]
   exact tendsto_nhds_unique (LengthPreserving.tendsto_rk hx) (ob_rk hx)
 
-instance [D.Length] [p.LengthPreserving] : p.desc.Reflects := p.desc.reflects_of_length
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP.PreFun

@@ -87,25 +87,12 @@ theorem isIso_compare : s.compare.IsIso := by
 instance [F.Total] : s.lift.Total := ⟨fun _ => by wt⟩
 
 instance [F.ClosedSub] : s.lift.ClosedSub := ⟨fun m d => F.dom_mono m d⟩
-instance [F.ClosedQuot] : s.lift.ClosedQuot := ⟨fun m d => F.dom_epi m d⟩
-
-instance [F.Faithful] : s.lift.Faithful :=
-  faithful_of_comp _ J (by intros; wt) s.isIso_compare.faithful
-
-instance [F.Full] : s.lift.Full :=
-  full_of_comp _ J (by intros; wt) s.isIso_compare.full
 
 instance [J.Total] [F.EssSurj] : s.lift.EssSurj :=
   essSurj_of_comp _ J (s.isIso_compare.essSurj (by intros; wt))
 
 section
 variable [J.PP]
-
-instance [J.Reflects] [F.ExactOn] : s.lift.ExactOn :=
-  exactOn_of_comp _ J (by intros; wt) s.isIso_compare.exactOn
-
-instance [J.Reflects] [F.MidExact] : s.lift.MidExact :=
-  midExact_of_comp _ J (by intros; wt) s.isIso_compare.midExact
 
 variable [J.Embeds] [F.PP]
 

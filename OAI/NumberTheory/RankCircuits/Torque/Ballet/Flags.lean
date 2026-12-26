@@ -6,7 +6,6 @@ public import OAI.NumberTheory.RankCircuits.Torque.Ballet.Base
 public import OAI.NumberTheory.RankCircuits.Assembly.NearFlag
 public import OAI.NumberTheory.RankCircuits.Flags.UI
 
-
 @[expose] public section
 noncomputable section
 
@@ -155,8 +154,6 @@ lemma nn (h : Span X Y r) : 0 ≤ r :=
 
 lemma of_tiny (h : X.nd Y ≺ 1) : Span X Y 0 :=
   Capped.zero.down (by trop only [h])
-
-lemma refl (X : V.Flag) : Span X X 0 := (Jog.refl X).span
 
 lemma mono (h : Span X Y r) (k : r ≤ s) : Span X Y s := h.cap.mono k
 

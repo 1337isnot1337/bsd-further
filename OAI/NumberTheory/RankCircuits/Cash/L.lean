@@ -80,34 +80,3 @@ instance realLaw : Law ℝ where
 @[lcash_rule lhs] theorem intGap (n : ℤ) :
     (n : ℝ) = 0 ∨ 1 ≤ (n : ℝ) ∨ (n : ℝ) ≤ -1 := by
   exact_mod_cast (show n = 0 ∨ 1 ≤ n ∨ n ≤ -1 by omega)
-
-@[lcash_rule lhs] theorem natLogFacts {K : Type*} [NatCast K] (b x : ℕ) :
-    ((Nat.log b x : ℕ) : K) = Nat.log b x ∧
-    (Nat.log b x = 0 ∨ 1 < b) ∧
-    (Nat.log b x = 0 ∨ 1 < x) ∧
-    (b ^ Nat.log b x ≤ x ∨ x = 0) ∧
-    (x < b ^ (Nat.log b x + 1) ∨ b ≤ 1) :=
-  ⟨rfl, (le_or_gt b 1).imp_left (fun h => Nat.log_of_left_le_one h x),
-   (le_or_gt x 1).imp_left (fun h => by rcases (show x = 0 ∨ x = 1 by omega) with rfl|rfl <;> simp),
-   or_iff_not_imp_right.mpr (Nat.pow_log_le_self b),
-   (lt_or_ge 1 b).imp_left (fun h => Nat.lt_pow_succ_log_self h x)⟩
-
-@[lcash_rule lhs] theorem natClogFacts {K : Type*} [NatCast K] (b x : ℕ) :
-    ((Nat.clog b x : ℕ) : K) = Nat.clog b x ∧
-    (Nat.clog b x = 0 ∨ 1 < b) ∧
-    (x ≤ b ^ Nat.clog b x ∨ b ≤ 1) ∧
-    (Nat.clog b x = 0 ∨ b ^ Nat.clog b x < x*b) := by
-  refine ⟨rfl, (le_or_gt b 1).imp_left (fun h => Nat.clog_of_left_le_one h x),
-    (lt_or_ge 1 b).imp_left (fun h => Nat.le_pow_clog h x), ?_⟩
-  rcases le_or_gt b 1 with g|g
-  · exact .inl (Nat.clog_of_left_le_one g x)
-  rcases le_or_gt x 1 with h|h
-  · left; rcases (show x = 0 ∨ x = 1 by omega) with rfl|rfl <;> simp
-  have t := Nat.pow_pred_clog_lt_self g h
-  generalize Nat.clog b x = z at t ⊢
-  cases z with
-  | zero => exact .inl rfl
-  | succ z =>
-    right
-    rw [pow_succ]
-    exact Nat.mul_lt_mul_of_pos_right t (by omega)

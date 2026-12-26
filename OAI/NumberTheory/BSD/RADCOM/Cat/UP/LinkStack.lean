@@ -83,12 +83,6 @@ theorem exists_stack
 
 def stack : F.UPLink := select (exists_stack l s t hs ht)
 
-@[simp, wt]
-theorem src_stack : (stack l s t hs ht).src = fun i => (s i).total := rfl
-
-@[simp, wt]
-theorem tgt_stack : (stack l s t hs ht).tgt = t.total := rfl
-
 theorem stacked_stack : Stacked l s t (stack l s t hs ht) := select_spec (exists_stack l s t hs ht)
 
 end
@@ -100,14 +94,6 @@ def sum (l : J → F.UPLink) : F.UPLink :=
     (Sheet.stack (fun j => (l j).tgt))
     (fun _ => .of_forall fun _ => rfl)
     (fun _ => rfl)
-
-@[simp, wt]
-theorem src_sum (l : J → F.UPLink)
-    : (sum l).src = fun i => (Sheet.stack (fun j => (l j).src i)).total :=
-  rfl
-
-@[simp, wt]
-theorem tgt_sum (l : J → F.UPLink) : (sum l).tgt = (Sheet.stack (fun j => (l j).tgt)).total := rfl
 
 theorem stacked_sum (l : J → F.UPLink)
     : Stacked l

@@ -207,9 +207,6 @@ def base (φ : A →+* B) : Bundle (X.base φ) m :=
     (fun _ _ _ => V.proj ..)
     (fun g h x => V.comp (fun j => (g j).restrict φ) (h.restrict φ) x)
 
-@[simp] lemma pull_act (u : Y ⟶ X) {S} (t : Y.Test S) :
-    (V.pull u).act t = V.act (t.post u) := rfl
-
 lemma pull_free (u : Y ⟶ X) : (free X m).pull u = free Y m := rfl
 
 variable {V}
@@ -229,11 +226,6 @@ def mulLeft (hf : f ∈ V.hom W) (P : Bundle X p) : P.hom V →ₗ[X.Reg] P.hom 
   toFun s := ⟨f * s.val, mul_mem hf s.property⟩
   map_add' _ _ := Subtype.ext (Matrix.mul_add ..)
   map_smul' _ _ := Subtype.ext (Matrix.mul_smul ..)
-
-def mulRight (hf : f ∈ V.hom W) (P : Bundle X p) : W.hom P →ₗ[X.Reg] V.hom P where
-  toFun s := ⟨s.val * f, mul_mem s.property hf⟩
-  map_add' _ _ := Subtype.ext (Matrix.add_mul ..)
-  map_smul' _ _ := Subtype.ext (Matrix.smul_mul ..)
 
 variable (V W)
 
@@ -255,23 +247,8 @@ variable {V W}
 
 def Γmap (hf : f ∈ V.hom W) : V.sects →ₗ[A] W.sects := (mulLeft hf (free X Unit)).restrictScalars A
 
-@[simp] lemma mulLeft_val (hf : f ∈ V.hom W) (s : P.hom V) :
-    (mulLeft hf P s).val = f * s.val := rfl
-
-@[simp] lemma mulRight_val (hf : f ∈ V.hom W) (s : W.hom P) :
-    (mulRight hf P s).val = s.val * f := rfl
-
-@[simp] lemma homPull_val (u : Y ⟶ X) (s : V.hom W) :
-    (homPull V W u s).val = s.val.map u.comap := rfl
-
-@[simp] lemma homBase_val (φ : A →+* B) (s : V.hom W) :
-    (homBase V W φ s).val = s.val.map (X.extend φ) := rfl
-
 @[simp] lemma Γpull_val (u : Y ⟶ X) (s : V.sects) :
     (Γpull V u s).val = s.val.map u.comap := rfl
-
-@[simp] lemma Γbase_val (φ : A →+* B) (s : V.sects) :
-    (Γbase V φ s).val = s.val.map (X.extend φ) := rfl
 
 @[simp] lemma Γmap_val (hf : f ∈ V.hom W) (s : V.sects) :
     (Γmap hf s).val = f * s.val := rfl
@@ -382,9 +359,6 @@ def sectsEquiv : L.sects ≃ₗ[A] L.bundle.sects := L.sectsEquivReg.restrictSca
 
 @[simp] lemma sectsEquiv_val (s : L.sects) :
     (L.sectsEquiv s).val = Matrix.of fun _ _ => s.val := rfl
-
-@[simp] lemma sectsEquiv_symm_val (s : L.bundle.sects) :
-    (L.sectsEquiv.symm s).val = s.val () () := rfl
 
 end Line
 

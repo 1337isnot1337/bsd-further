@@ -88,11 +88,6 @@ instance : AddCommGroup (Line X) where
   | zero => simp
   | succ n ih => rw [succ_nsmul, add_act, ih, pow_succ]
 
-@[simp] lemma zsmul_act (n : ℤ) {S} (t : X.Test S) : (n • L).act t = L.act t ^ n := by
-  cases n with
-  | ofNat _ => simp
-  | negSucc n => rw [show Int.negSucc n = -(↑(n+1 : ℕ) : ℤ) from rfl, neg_smul, neg_act, zpow_neg, zpow_natCast, natCast_zsmul, nsmul_act]
-
 /-- Sections as raw functions passing every twisted test. -/
 def sects : Submodule X.Reg X.Fn where
   carrier := {s | ∀ ⦃S⦄ (t : X.Test S), t.tgt s = L.act t * t.src s}
@@ -243,8 +238,6 @@ def V (hs : s ∈ L.sects) : X.Sub where
     rw [mem_sects_grid.mp hs g x, show (fun i => s (x i)) = 0 from funext h, map_zero, mul_zero]
 
 @[simp] lemma D_apply (hs : s ∈ L.sects) {R} (x : X R) : L.D hs x ↔ IsUnit (s x) := Iff.rfl
-
-@[simp] lemma V_apply (hs : s ∈ L.sects) {R} (x : X R) : L.V hs x ↔ s x = 0 := Iff.rfl
 
 end Line
 

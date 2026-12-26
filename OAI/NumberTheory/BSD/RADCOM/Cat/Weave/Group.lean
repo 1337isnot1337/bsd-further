@@ -59,18 +59,6 @@ theorem comp (g : T.Hom U G) (f : S.Hom T F) :
     have := f.typed
     rwₒ [comp_assoc, f.mul d, ← comp_assoc, g.mul d, comp_assoc, comp_mul_comp]
 
-theorem inv (f : S.Hom T F) (hs : S.Good) (ht : T.Good) (h : ∀ s, (F s).Iso) :
-    T.Hom S (fun s => (F s).inv) where
-  typed s := by have := f.typed s; wt
-  unit := by
-    have := f.typed
-    rwₒ [← f.unit, ← comp_assoc, (h _).inv_comp, id_comp]
-  mul {inst s t} d := by
-    have := f.typed
-    apply (h (s ∪ t)).mono.cancel (by wt) (by wt)
-    rwₒ [← comp_assoc, (h _).comp_inv, id_comp, ← comp_assoc, f.mul d, comp_assoc,
-      ← Iso.inv_mul, Iso.comp_inv, comp_id]
-
 theorem empty (f : S.Hom T F) (hs : S.Good) :
     F ∅ = T.unit ⊚ S.unit.inv := by
   have := f.typed

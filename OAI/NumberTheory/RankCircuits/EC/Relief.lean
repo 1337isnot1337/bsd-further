@@ -49,9 +49,6 @@ lemma relief_fin {p : Nat.Primes} (e : ℂ ≃+* Cp p) :
     (E.allow w t = 1 ∧ E.relief w = 0) := by
   rcases E.relief_cases w with h|⟨h,-⟩ <;> simp [allow,h]
 
-@[cash_rule lhs] lemma relief_eq_or : E.relief w = 1 ∨ E.relief w = 0 :=
-  (E.relief_cases w).imp id And.left
-
 /-- The two cases of `allow_cases` as conditions that can be used one at a time. -/
 @[cash_rule lhs] lemma allow_clauses (t) :
     (E.allow w t = Real.exp t ∨ E.allow w t = 1) ∧

@@ -28,9 +28,6 @@ def groupSigma (h : ∀ i j, r.part ⟨i,j⟩ = (t i).part j) : C.Stack ι :=
 
 variable (h : ∀ i j, r.part ⟨i,j⟩ = (t i).part j)
 
-@[simp, wt] theorem groupSigma_total : (r.groupSigma t h).total = r.total := rfl
-@[simp, wt] theorem groupSigma_part (i : ι) : (r.groupSigma t h).part i = (t i).total := rfl
-
 theorem groupSigma_inc_inc (i : ι) (j : J i) :
     (r.groupSigma t h).inc i ⊚ (t i).inc j = r.inc ⟨i,j⟩ := by
   rw [groupSigma, push_inc, comp_assoc]
@@ -71,9 +68,6 @@ def groupProd (h : ∀ i j, r.part ⟨i,j⟩ = (t i).part j) : C.Stack ι :=
     (funext fun p => (h p.1 p.2).symm))
 
 variable (h : ∀ i j, r.part ⟨i,j⟩ = (t i).part j)
-
-@[simp, wt] theorem groupProd_total : (r.groupProd t h).total = r.total := rfl
-@[simp, wt] theorem groupProd_part (i : ι) : (r.groupProd t h).part i = (t i).total := rfl
 
 theorem groupProd_inc_inc (i : ι) (j : κ) :
     (r.groupProd t h).inc i ⊚ (t i).inc j = r.inc ⟨i,j⟩ := by

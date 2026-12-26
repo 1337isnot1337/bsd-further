@@ -23,8 +23,6 @@ variable (p q : Wall J) (f g : ℕ → ℕ)
 @[simp]
 theorem v_ren : (p.ren f).v = p.v.renR f := rfl
 @[simp]
-theorem j_ren : (p.ren f).j = p.j := rfl
-@[simp]
 theorem t_ren : (p.ren f).t = p.t := rfl
 
 @[simp]

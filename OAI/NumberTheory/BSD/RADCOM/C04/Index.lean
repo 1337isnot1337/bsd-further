@@ -103,8 +103,6 @@ def wt : TI →ₗ[ℝ] (HMat ℕ × ℝ) := WI.wt.prodMap DI.wt
 @[simp] lemma wt_fst (x : TI) : (wt x).1 = WI.wt x.1 := rfl
 @[simp] lemma wt_snd (x : TI) : (wt x).2 = DI.wt x.2 := rfl
 
-@[simp] lemma wt_mk (w d) : wt (w, d) = (WI.wt w, DI.wt d) := rfl
-
 lemma wt_mono : Monotone wt :=
   fun _ _ h => ⟨WI.wt_mono h.1, DI.wt_strictMono.monotone h.2⟩
 

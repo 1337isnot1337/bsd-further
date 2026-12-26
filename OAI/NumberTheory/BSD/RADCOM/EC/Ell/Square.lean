@@ -106,9 +106,6 @@ variable {A : Type} [CommRing A] {Y : Space A}
 
 def sk (E : Curve) (A : Type) [CommRing A] (i : Bool) : (E.X A).Fn := fun _ P => P.kum.pair i
 
-@[simp]
-theorem sk_apply (i) {R : LR A} (P : E.X A R) : E.sk A i P = P.kum.pair i := rfl
-
 theorem sk_mem (E : Curve) (A : Type) [CommRing A] (i) : E.sk A i ∈ (2 • E.theta A).sects := by
   cases i
   · exact E.sx_mem A
@@ -152,11 +149,6 @@ private theorem factor_mem
 variable [E.Smooth A]
 
 def sqFactor (p q : Y ⟶ E.X A) : Y.Fn := fun _ y => (p y).sqFactor (q y)
-
-@[simp]
-theorem sqFactor_apply (p q : Y ⟶ E.X A) {R : LR A} (y : Y R)
-    : sqFactor p q y = (p y).sqFactor (q y) :=
-  rfl
 
 theorem sqFactor_isUnit (p q : Y ⟶ E.X A) : IsUnit (sqFactor p q) := by
   rw [Fn.isUnit_iff]

@@ -242,7 +242,6 @@ variable (d : F.Dom X) (i : (η.app X).Iso)
 include d i
 
 @[wt] theorem src_link : (η.link X).src = X := by rwₒ [link, src_linkOf]
-@[wt] theorem tgt_link : (η.link X).tgt = G.ob X := by rwₒ [link, tgt_linkOf]
 theorem iso_link : (η.link X).iso = η.app X := by rwₒ [link, iso_linkOf]
 
 theorem rel_link : η.Rel (η.link X) (G.link X) := by

@@ -19,9 +19,6 @@ variable {C : Sheet} [C.Tensor] {N : Net} {X Y : C.Table N} {A B : C.Ob}
   · intro; rw [obj_right, mul_one]
   · intro; rw [arr_right, id_one, mul_one]
 
-theorem Valid.right (hx : X.Valid) (A : C.Ob) : (X.right A).Valid :=
-  fun e => (hx e).mul (by wt)
-
 theorem IsHom.right (hf : X.IsHom Y f) (hx : X.Valid) (hy : Y.Valid)
     {g : C.Arr} (hg : g :ₒ A ⟶ B) :
     (X.right A).IsHom (Y.right B) fun i => f i * g where
@@ -29,15 +26,6 @@ theorem IsHom.right (hf : X.IsHom Y f) (hx : X.Valid) (hy : Y.Valid)
   comm e := by
     have := hf.on
     rwₒ [arr_right, arr_right, ← comp_mul_comp, ← comp_mul_comp, hf.comm, comp_id, id_comp]
-
-theorem IsCut.right [C.Rectangle] {U : N.V → C.Cut}
-    (hu : X.IsCut U) (hx : X.Valid) {W} (hw : W ≤ A.full) :
-    (X.right A).IsCut fun i => U i * W where
-  le i := Cut.mul_le_full (hu.le i) hw
-  stable e := by
-    have := hu.le
-    rwₒ [arr_right, map_mul_id]
-    exact mul_le_mul' (hu.stable e) le_rfl
 
 theorem right_right (X : C.Table N) (A B : C.Ob) :
     (X.right A).right B = X.right (A * B) := by

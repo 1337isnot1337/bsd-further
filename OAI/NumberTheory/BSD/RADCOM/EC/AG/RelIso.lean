@@ -29,9 +29,6 @@ def Hom.relComap (f : Y ⟶ X.base φ) : X.Fn →+* Y.Fn := f.comap.toRingHom.co
 
 def Hom.relReg (f : Y ⟶ X.base φ) : X.Reg →+* Y.Reg := f.reg.toRingHom.comp (X.extendReg φ)
 
-@[simp] lemma Hom.relReg_val (f : Y ⟶ X.base φ) (s : X.Reg) :
-    (f.relReg s).val = f.relComap s.val := rfl
-
 variable {f : Y ⟶ X.base φ}
 
 /-- A lift on points lifts tests without any extra compatibility. -/

@@ -205,9 +205,6 @@ def Γeval (x : X D) : V.sects →ₗ[A] Matrix m Unit D where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-@[simp] lemma Γeval_apply (x : X D) (s : V.sects) :
-    V.Γeval x s = s.val.map (Fn.eval x) := rfl
-
 lemma free_eval_bijective [Fintype n] [DecidableEq n] (h : Universal x) :
     Function.Bijective (fun s : (free X n).hom V => s.val.map (Fn.eval x)) := by
   constructor

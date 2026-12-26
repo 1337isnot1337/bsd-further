@@ -33,11 +33,6 @@ variable {R : Type*}
 
 def Suede.mat [Ring R] (W : Suede R) (p : R) := cup p W.a * cup p W.b * cup p W.c * cup 1 W.d
 
-lemma Suede.det [CommRing R] (W : Suede R) (p : R) :
-    (W.mat p).det = p ^ 6 := by
-  simp only [mat, Matrix.det_mul, cup_det]
-  ring
-
 open Matrix
 
 private lemma cup_factor [Field R] (A : Square R) (h : A.det = 1) (d : R)

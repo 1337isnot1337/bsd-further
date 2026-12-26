@@ -87,41 +87,6 @@ def regRectangleOfEpi [C.Reg]
 def regRectangle (C : Sheet) [C.Tensor] [C.RightExact] [C.Reg] : C.Rectangle :=
   regRectangleOfEpi fun _ _ => Epi.mul
 
-namespace Rectangle
-
-/-- Product for a specified rectangle structure. -/
-def mul (r : C.Rectangle) (U V : C.Cut) : C.Cut :=
-  let := r
-  U * V
-
-theorem ext (r s : C.Rectangle)
-    (h : ∀ (X Y : C.Ob) (U V : C.Cut), U ≤ X.full → V ≤ Y.full →
-      r.mul U V = s.mul U V) : r = s := by
-  suffices hc : @Rectangle.cutMonoid _ _ r = @Rectangle.cutMonoid _ _ s by
-    cases r; cases s; cases hc; rfl
-  apply Monoid.ext
-  funext U V
-  induction U using induction_sup with
-  | sup A B ih ik =>
-    exact (@Rectangle.sup_mul _ _ r A B V).trans ((congrArg₂ (· ⊔ ·) ih ik).trans
-      (@Rectangle.sup_mul _ _ s A B V).symm)
-  | single X U hu =>
-    induction V using induction_sup with
-    | sup A B ih ik =>
-      exact (@Rectangle.mul_sup _ _ r U A B).trans ((congrArg₂ (· ⊔ ·) ih ik).trans
-        (@Rectangle.mul_sup _ _ s U A B).symm)
-    | single Y V hv => exact h _ _ _ _ hu hv
-
-instance [C.Reg] : Subsingleton C.Rectangle where
-  allEq r s := by
-    apply ext
-    intro X Y U V hu hv
-    obtain ⟨f,_,rfl⟩ := exists_im hu
-    obtain ⟨g,_,rfl⟩ := exists_im hv
-    exact (@im_mul _ _ r f g).symm.trans (@im_mul _ _ s f g)
-
-end Rectangle
-
 omit [C.Tensor] in
 theorem Arr.comap_im_via_ker (t : f.tgt = g.tgt) :
     f.comap g.im = (f.src.fst g.src).map (f.copair g).ker := by
@@ -255,22 +220,10 @@ theorem comap_mul_id_mul (e : f.Epi)
     rwₒ [map_mul_id, e.map_comap]
   rwₒ [h, comap_map, e.ker_mul_id, inf_of_le_left]
 
-theorem comap_id_mul_mul (e : g.Epi)
-    (hu : U ≤ X.full) (hv : V ≤ g.tgt.full) :
-    (X.id * g).comap (U*V) = X.full * g.ker ⊔ U * g.comap V := by
-  have h : U*V = (X.id * g).map (U * g.comap V) := by
-    rwₒ [map_id_mul, e.map_comap]
-  rwₒ [h, comap_map, e.ker_id_mul, inf_of_le_left]
-
 theorem comap_mul_id (e : f.Epi) (hu : U ≤ f.tgt.full) (Y : C.Ob) :
     (f * Y.id).comap (U * Y.full) = f.comap U * Y.full := by
   rw [e.comap_mul_id_mul hu le_rfl,
       sup_of_le_right (mul_le_mul_left (ker_le_comap ..) _)]
-
-theorem comap_id_mul (e : g.Epi) (X : C.Ob) (hv : V ≤ g.tgt.full) :
-    (X.id * g).comap (X.full * V) = X.full * g.comap V := by
-  rw [e.comap_id_mul_mul le_rfl hv,
-      sup_of_le_right (mul_le_mul_right (ker_le_comap ..) _)]
 
 end Arr.Epi
 

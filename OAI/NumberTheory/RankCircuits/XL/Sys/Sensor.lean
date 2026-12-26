@@ -64,7 +64,7 @@ lemma Sense.small (hS : Sense S) (l : End R S →ₗ[R] L) {U : Set L} (hU : U �
   obtain ⟨hv, hv'⟩ := Set.mem_iUnion.mp hv
   exact hv' (hf v hv)
 
-attribute [local instance] Wave.deck Wave.tower Wave.deck_comm Wave.deck_comm'
+attribute [local instance] Wave.deck Wave.tower Wave.deck_comm
 
 /-- Endomorphism orbit of a wave in finite level. -/
 def strokes (x : Wave R L M) (hx : x ∈ Wave.over L S) : End R S →ₗ[R] Wave R L M where

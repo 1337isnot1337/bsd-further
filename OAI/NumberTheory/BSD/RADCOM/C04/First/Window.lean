@@ -96,9 +96,6 @@ end
 @[simp] lemma val_bot : (⊥ : Win Y t).val = 0 := rfl
 @[simp] lemma val_top : (⊤ : Win Y t).val = anchor (max t 0) := rfl
 
-@[simp] lemma val_sup (x y : Win Y t) : (x ⊔ y).val = x.val ⊔ y.val := rfl
-@[simp] lemma val_inf (x y : Win Y t) : (x ⊓ y).val = x.val ⊓ y.val := rfl
-
 @[simp] lemma len_val (x : Win Y t) : len x.val = len x := rfl
 
 variable {s : ℝ}
@@ -106,8 +103,6 @@ variable {s : ℝ}
 /-- Prefix inclusion. -/
 def widen (h : s ≤ t) (x : Win Y s) : Win Y t :=
   ⟨x.val, x.cap.1, x.cap.2.trans (monotone_shift 0 (max_le_max_right _ h))⟩
-
-@[simp] lemma val_widen (h : s ≤ t) (x : Win Y s) : (widen h x).val = x.val := rfl
 
 @[simp] lemma len_widen (h : s ≤ t) (x : Win Y s) : len (widen h x) = len x := rfl
 

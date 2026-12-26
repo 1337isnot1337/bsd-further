@@ -101,12 +101,6 @@ theorem Kills.map {p : Wall J} (h : W.Kills D p) : (W.map F).Kills D p where
   zero ha := (congrArg F.arr (h.zero ha)).trans (F.arr_zeroT _ _)
   alt hq he := (h.alt hq he).map F
 
-theorem Stabilize.map {r : Wall J} (h : W.Stabilize D r W' f) (dc : D.Closed)
-    (hw : W.Typed D) (hw' : W'.Typed D) :
-    (W.map F).Stabilize D r (W'.map F) (fun A => F.arr (f A)) where
-  toHom := h.toHom.map F dc hw hw'
-  iso ha := (h.iso ha).mono fun _ hn => F.iso_arrT hn
-
 end WallRep
 
 theorem WallRep.Lex.map [F.MidExact] (h : W.Lex D) : (W.map F).Lex D :=
@@ -154,7 +148,6 @@ theorem Freeze.map {p : Wall J} (h : W.Freeze D p W' f) (dc : D.Closed)
   kills := h.kills.map F
   ker ha := by rw [← F.cut_kerT, h.ker ha, map_im]
   epi ha := (h.epi ha).mono fun _ hn => F.epi_arrT hn
-
 
 variable [C.Length] [C'.Length]
 

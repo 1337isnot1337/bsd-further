@@ -41,7 +41,6 @@ lemma val_injective : Function.Injective (val : Rescale c X → X) := fun _ _ =>
 
 instance [Zero X] : Zero (Rescale c X) := ⟨⟨0⟩⟩
 @[simp] lemma val_zero [Zero X] : (0 : Rescale c X).val = 0 := rfl
-@[simp] lemma rescale_zero [Zero X] (c : ℝ) : rescale c (0 : X) = 0 := rfl
 
 section
 variable [MetricSpace X]

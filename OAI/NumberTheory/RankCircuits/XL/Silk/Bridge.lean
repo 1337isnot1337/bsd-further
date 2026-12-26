@@ -20,10 +20,6 @@ def Box.ring (r : Box R) : Subring F where
   one_mem' := r.one_mem
   mul_mem' := r.mul_mem
 
-def Safe.field (s : Safe K) : Subfield F where
-  __ := s.box.ring
-  inv_mem' := s.inv
-
 def Over.module (m : Over R M) (r : Box R) : Submodule r.ring F where
   carrier := M
   zero_mem' := zero_mem M

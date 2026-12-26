@@ -22,13 +22,6 @@ theorem j_add (p q : Wall J) : (p + q).j = p.j := rfl
 theorem t_add (p q : Wall J) : (p + q).t = p.t + q.t := rfl
 
 @[simp]
-theorem v_sub (p q : Wall J) : (p - q).v = p.v := rfl
-@[simp]
-theorem j_sub (p q : Wall J) : (p - q).j = p.j := rfl
-@[simp]
-theorem t_sub (p q : Wall J) : (p - q).t = p.t - q.t := rfl
-
-@[simp]
 theorem v_smul (a : R) (p : Wall J) : (a • p).v = p.v := rfl
 @[simp]
 theorem j_smul (a : R) (p : Wall J) : (a • p).j = p.j := rfl
@@ -52,20 +45,12 @@ theorem wt_smul [SMul R (HMat ℕ)] [IsScalarTower R ℝ (HMat ℕ)] (a : R) (p 
     : (a • p).wt = a • p.wt :=
   smul_assoc ..
 
-@[simp]
-theorem wt_setT (p : Wall J) (t : ℝ) : (p.setT t).wt = t • p.v.sq := rfl
-
 theorem wt_zero (h : p.t = 0) : p.wt = 0 := by simp [wt, h]
-
-@[simp]
-theorem same_refl (p : Wall J) : p.Same p := ⟨rfl, rfl⟩
 
 @[symm]
 theorem Same.symm (h : p.Same q) : q.Same p := ⟨h.1.symm, h.2.symm⟩
 @[symm]
 theorem Alt.symm (h : p.Alt q) : q.Alt p := ⟨h.1.symm, h.2.symm⟩
-
-theorem Same.trans (h : p.Same q) (g : q.Same r) : p.Same r := ⟨h.1.trans g.1, h.2.trans g.2⟩
 
 theorem Same.wt_add (h : p.Same q) : (p + q).wt = p.wt + q.wt := Wall.wt_add h.1
 
@@ -81,15 +66,9 @@ def retag {K : Type} (p : Wall J) (k : K) : Wall K := ⟨p.v, k, p.t⟩
 section
 variable {K : Type} (p : Wall J) (k : K)
 @[simp]
-theorem v_retag : (p.retag k).v = p.v := rfl
-@[simp]
 theorem j_retag : (p.retag k).j = k := rfl
 @[simp]
-theorem t_retag : (p.retag k).t = p.t := rfl
-@[simp]
 theorem wt_retag : (p.retag k).wt = p.wt := rfl
-@[simp]
-theorem retag_self : p.retag p.j = p := rfl
 end
 
 end Wall

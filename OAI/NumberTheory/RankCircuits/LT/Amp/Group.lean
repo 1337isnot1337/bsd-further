@@ -15,25 +15,6 @@ scoped instance unitsSecond (M : Type*) [Monoid M] [TopologicalSpace M] [SecondC
   have : SecondCountableTopology Mᵐᵒᵖ := MulOpposite.opHomeomorph.symm.secondCountableTopology
   exact Units.isEmbedding_embedProduct.isInducing.secondCountableTopology
 
-scoped instance unitsBorel
-    (M : Type*) [Monoid M] [TopologicalSpace M] [ContinuousMul M] [T2Space M]
-    [LocallyCompactSpace M] [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M]
-    : BorelSpace Mˣ where
-  measurable_eq := by
-    apply le_antisymm
-    · rw [Units.instMeasurableSpace, BorelSpace.measurable_eq (α := M), ← measurable_iff_comap_le]
-      exact Units.continuous_val.borel_measurable
-    rw [borel_eq_generateFrom_isClosed]
-    apply MeasurableSpace.generateFrom_le
-    intro s hs
-    change IsClosed s at hs
-    obtain ⟨K, cK, eK⟩ := isSigmaCompact_univ (X := Mˣ)
-    rw [← Set.univ_inter s, ← eK, Set.iUnion_inter]
-    apply MeasurableSet.iUnion
-    intro n
-    refine ⟨Units.val '' (K n ∩ s), ?_, Set.preimage_image_eq _ Units.val_injective⟩
-    exact (((cK n).inter_right hs).image Units.continuous_val).measurableSet
-
 variable {R : Type*} [CommRing R] [TopologicalSpace R]
 
 scoped instance glMeasurable : MeasurableSpace (GL2 R) := borel _

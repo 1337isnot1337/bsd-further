@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet}
 open scoped Classical
 
-
 namespace Ob
 open Arr
 variable [C.Tensor] (X Y : C.Ob) (ι κ : Type*) [Finite ι] [Finite κ]
@@ -29,22 +28,12 @@ theorem tensorJoinRight_eq :
     X.tensorJoinRight Y ι = ((X.colsStack ι).tensorRight Y).compare ((X * Y).colsStack ι) := by
   rw [Stack.compare_eq_lift]; rfl
 
-@[simp, wt] theorem iso_tensorJoinRight : (X.tensorJoinRight Y ι).Iso := by
-  rw [tensorJoinRight_eq]; exact Stack.iso_compare _ _ rfl
-
 theorem pr_tensorJoinRight (i : ι) :
     ((X * Y).colsStack ι).pr i ⊚ X.tensorJoinRight Y ι =
       (X.colsStack ι).pr i * Y.id := by
   rw [tensorJoinRight_eq, Stack.pr_compare]
   · rfl
   · rfl
-
-theorem tensorJoinLeft_eq :
-    X.tensorJoinLeft Y κ = ((Y.colsStack κ).tensorLeft X).compare ((X * Y).colsStack κ) := by
-  rw [Stack.compare_eq_lift]; rfl
-
-@[simp, wt] theorem iso_tensorJoinLeft : (X.tensorJoinLeft Y κ).Iso := by
-  rw [tensorJoinLeft_eq]; exact Stack.iso_compare _ _ rfl
 
 variable {X' Y' : C.Ob} {f g : C.Arr}
 

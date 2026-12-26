@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet}
 open scoped Classical
 
-
 variable {X Y : C.Ob} {f g : C.Arr}
 
 namespace Ob
@@ -53,14 +52,6 @@ theorem cols_comp (h : f.tgt = g.src) :
     (g ⊚ f).cols ι = g.cols ι ⊚ f.cols ι := by
   simpa only [cols,src_comp,tgt_comp,← h] using
     (Ob.colsMap_comp ι (show f :ₒ f.src ⟶ f.tgt from ⟨rfl,rfl⟩) g.tgt g)
-
-@[wt] theorem Mono.cols (h : f.Mono) : (f.cols ι).Mono :=
-  (f.src.colsStack ι).mono_diag (f.tgt.colsStack ι) (f := fun _ => f)
-    (fun _ => ⟨rfl,rfl⟩) (fun _ => h)
-
-@[wt] theorem Epi.cols (h : f.Epi) : (f.cols ι).Epi :=
-  (f.src.colsStack ι).epi_diag (f.tgt.colsStack ι) (f := fun _ => f)
-    (fun _ => ⟨rfl,rfl⟩) (fun _ => h)
 
 @[wt] theorem Iso.cols (h : f.Iso) : (f.cols ι).Iso :=
   (f.src.colsStack ι).iso_diag (f.tgt.colsStack ι) (f := fun _ => f)

@@ -30,9 +30,6 @@ theorem mul_def (g f : X.End) : g * f = g ⊚ₜ f := rfl
 
 def inv (f : X.Hom Y) : Y.Hom X := ⟨f.arr.inv, ⟨by simp, by simp⟩⟩
 
-@[simp]
-theorem arr_inv (f : X.Hom Y) : f.inv.arr = f.arr.inv := rfl
-
 variable {f : X.Hom Y}
 
 theorem inv_comp (hf : f.arr.Iso) : f.inv ⊚ₜ f = 1 := ext (hf.inv_comp.trans (by simp))

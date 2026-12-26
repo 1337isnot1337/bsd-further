@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Direct.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Transport
@@ -23,13 +24,6 @@ lemma _root_.Finset.SupIndep.map_mono {s : Finset ι} {U : ι → C.Cut}
     s.SupIndep (fun i => f.map (U i)) :=
   h.map_below f.map le_rfl f.map_bot
     (fun _ _ _ _ => f.map_sup ..) (fun _ _ _ _ => hf.map_inf ..)
-
-lemma Direct.map [Fintype ι] {U : ι → C.Cut} (h : Direct X U)
-    (hf : f :ₒ X ⟶ Y) (hi : f.Iso) :
-    Direct Y (fun i => f.map (U i)) :=
-  h.transport f.map f.map_bot
-    ((map_full hf.src).trans (hi.epi.trans (congrArg Ob.full hf.tgt)))
-    (fun _ _ _ _ => f.map_sup ..) (fun _ _ _ _ => hi.mono.map_inf ..)
 
 lemma _root_.Finset.SupIndep.zero_of_sum {s : Finset ι} {U : ι → C.Cut} (h : s.SupIndep U)
     {x : ι → C.El} (hx : ∀ i ∈ s, x i ∈ U i)
@@ -121,11 +115,6 @@ def stack (h : Direct X U) : C.Stack ι :=
       apply (Stack.iso_desc_iff _ (by intro; wt)).mpr
       refine ⟨fun i => by wt, ?_⟩
       simpa only [Ob.im_incl (h.le _)] using h)
-
-@[simp, wt] lemma stack_total (h : Direct X U) : h.stack.total = X := rfl
-
-@[simp, wt] lemma stack_part (h : Direct X U) (i : ι) :
-    h.stack.part i = X.sub (U i) := rfl
 
 lemma stack_inc (h : Direct X U) (i : ι) :
     h.stack.inc i = X.incl (U i) := by

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.HN
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
@@ -106,15 +107,6 @@ theorem affordable (s : ℝ) :
   change W.cost A X - _ ≤ W.cost _ X - _
   rw [v.cost_toward u.pos x u.le, v.cost_toward u.pos y u.le]
   linarith only [i]
-
-/-- Basic and tensor transfer. -/
-theorem transfer (q : Target v h B V)
-    {f : W.C.Back.Arr} (hf : f :ₒ A.back ⟶ B.back)
-    (m : (v.bredArr h f).map U ≤ V) (s : ℝ) :
-    (W.Harr f).map ((project v b h A U).cut s) ≤ (project v b h B V).cut s := by
-  obtain ⟨g,hg,e⟩ := v.exists_toward_arr u.pos u.reg.bundle u.le q.reg.bundle q.le hf m
-  rw [← e, q.cut]
-  exact le_core (affordable_map (u.aff s) q.bundle hg)
 
 section
 variable [W.TensorCompat] {T : W.C.Ob} {t : ℝ}

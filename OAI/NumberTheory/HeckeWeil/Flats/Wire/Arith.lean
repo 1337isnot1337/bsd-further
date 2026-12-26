@@ -101,59 +101,6 @@ lemma qrNat (hx : Cost D x k) (hy : Cost D y l) :
       (k + l + span x * (shield 65536 * (1 + span x + span y))) :=
   (qrNat hx hy).snd
 
-@[wire_rule 1] lemma testBitNat (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => (x s).testBit (y s))
-      (k + l + shield 65536 * (1 + span x) * (1 + Nat.clog 2 (span x) + span y)) := by
-  apply hx.bind₂ hy
-  refine Cost.congr (x := fun s =>
-    decide (∃ i : Fin (span x), i.val = y s ∧ (x s).testBit i = true)) ?_ ?_
-  · wire; oom
-  · intro s
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq]
-    constructor
-    · rintro ⟨i, h, g⟩; rwa [← h]
-    intro ht
-    have h : y s < span x := by
-      by_contra! h
-      rw [Nat.testBit_lt_two_pow ((span_lt x s).trans_le
-        (Nat.pow_le_pow_right (by decide) h))] at ht
-      contradiction
-    exact ⟨⟨_, h⟩, rfl, ht⟩
-
-lemma bitwiseNat (f : Bool → Bool → Bool) (hf : f false false = false)
-    (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => Nat.bitwise f (x s) (y s))
-      (k + l + max (span x) (span y)) := by
-  apply hx.bind₂ hy
-  let n := max (span x) (span y)
-  have gf := Gates.binary f
-  refine Cost.congr (x := fun s =>
-    ofBits (fun i : Fin n => f ((x s).testBit i) ((y s).testBit i))) ?_ ?_
-  · wire [gf]; oom
-  · intro s
-    have h : Nat.bitwise f (x s) (y s) < 2 ^ n :=
-      Nat.bitwise_lt_two_pow
-        ((span_lt x s).trans_le (Nat.pow_le_pow_right (by decide) (le_max_left ..)))
-        ((span_lt y s).trans_le (Nat.pow_le_pow_right (by decide) (le_max_right ..)))
-    refine Eq.trans ?_ (ofBits_bits _ h)
-    congr 1; funext i; exact (Nat.testBit_bitwise hf ..).symm
-
-@[wire_rule] lemma andNat (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => x s &&& y s) (k + l + max (span x) (span y)) :=
-  (bitwiseNat Bool.and rfl hx hy).congr (by
-    intro s; apply Nat.eq_of_testBit_eq; intro i; rw [Nat.testBit_and, Nat.testBit_bitwise rfl])
-
-@[wire_rule] lemma orNat (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => x s ||| y s) (k + l + max (span x) (span y)) :=
-  (bitwiseNat Bool.or rfl hx hy).congr (by
-    intro s; apply Nat.eq_of_testBit_eq; intro i; rw [Nat.testBit_or, Nat.testBit_bitwise rfl])
-
-@[wire_rule] lemma xorNat (hx : Cost D x k) (hy : Cost D y l) :
-    Cost D (fun s => x s ^^^ y s) (k + l + max (span x) (span y)) :=
-  (bitwiseNat Bool.xor rfl hx hy).congr (by
-    intro s; apply Nat.eq_of_testBit_eq; intro i; rw [Nat.testBit_xor, Nat.testBit_bitwise rfl])
-
 @[wire_rule] lemma sumNat {f : σ → α → ℕ} {ks : α → ℕ}
     (t : Finset α) (h : ∀ i, Cost D (fun s => f s i) (ks i)) :
     Cost D (fun s => t.sum (f s))

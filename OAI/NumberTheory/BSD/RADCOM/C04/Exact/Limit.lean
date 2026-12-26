@@ -73,18 +73,6 @@ variable (l : (L.rf P).UPLink)
 
 def vertex (j : SlotV) : L.BLink := l.coverRF.pt j
 
-@[simp] lemma src_vertex (j) :
-    (l.vertex j).src = fun i => (W.vertex P j).ob (l.src i) := rfl
-
-@[simp] lemma tgt_vertex (j) :
-    (l.vertex j).tgt = (V.vertex P j).ob l.tgt := rfl
-
-@[simp] lemma src_g_vertex (j) :
-    (l.vertex j).g.src = fun i => (W.gv P j).ob (l.src i) := rfl
-
-@[simp] lemma tgt_g_vertex (j) :
-    (l.vertex j).g.tgt = (V.gv P j).ob l.tgt := rfl
-
 lemma vertex_edge (e : SlotE) :
     (l.vertex e.src).Arr (l.vertex e.tgt)
       (fun i => (W.rf (l.src i)).arr e) ((V.rf l.tgt).arr e) :=
@@ -104,17 +92,11 @@ def rfSquare (j : SlotV) : UP.Square id (L.rf P) L.g (fun _ => W.gv P j) (V.gv P
   bind l := (l.coverRF.bind j).bind
   natural h := (h.vertex j).eta
 
-@[simp] lemma rfSquare_send (j) (l : (L.rf P).UPLink) :
-    (L.rfSquare P j).send l = (l.vertex j).g := rfl
-
 variable {P} {X : ι → (W.R P).Ob} {Y : (V.R P).Ob} (a : L.Cover (fun i => W.rf (X i)) (V.rf Y))
 
 include a
 
 def byCover : (L.rf P).UPLink := ((L.rfPackage P).surj a).choose.link
-
-@[simp] lemma src_byCover : (L.byCover a).src = X := rfl
-@[simp] lemma tgt_byCover : (L.byCover a).tgt = Y := rfl
 
 lemma coverRF_byCover : (L.byCover a).coverRF = a :=
   ((L.rfPackage P).surj a).choose_spec

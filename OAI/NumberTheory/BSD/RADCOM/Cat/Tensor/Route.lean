@@ -220,10 +220,6 @@ theorem Route.substitute (r : Route X l k f) (m : ι → List κ)
   | mul _ _ h g => rw [List.flatMap_append, List.flatMap_append]; exact h.mul g
   | comp _ _ h g => exact h.comp g
 
-theorem Route.flatMap {m : ι → List κ} (r : Route (fun i => (m i).ten Z) l k f) :
-    Route Z (l.flatMap m) (k.flatMap m) f :=
-  r.substitute m (fun _ _ => rfl)
-
 theorem Route.rename (r : Route X l k f) (e : ι → κ)
     (hx : ∀ i ∈ l, X i = Z (e i)) :
     Route Z (l.map e) (k.map e) f := by
@@ -235,35 +231,6 @@ theorem Route.rename (r : Route X l k f) (e : ι → κ)
 theorem Route.map {e : ι → κ} (r : Route (fun i => Z (e i)) l k f) :
     Route Z (l.map e) (k.map e) f :=
   r.rename e (fun _ _ => rfl)
-
-/-- Stack routes in parallel. -/
-theorem Route.list_ten {m n : ι → List κ} {a : ι → C.Arr}
-    (h : ∀ i ∈ l, Route Z (m i) (n i) (a i)) :
-    Route Z (l.flatMap m) (l.flatMap n) (l.ten a) := by
-  induction l with
-  | nil => simpa [id_one] using Route.id (X := Z) []
-  | cons i l ih =>
-    rw [List.forall_mem_cons] at h
-    rw [List.flatMap_cons, List.flatMap_cons, List.ten_cons]
-    exact h.1.mul (ih h.2)
-
-theorem Route.ten {s : Finset ι} {m n : ι → List κ} {a : ι → C.Arr}
-    (h : ∀ i ∈ s, Route Z (m i) (n i) (a i)) :
-    Route Z (s.toList.flatMap m) (s.toList.flatMap n) (s.ten a) :=
-  Route.list_ten (by simpa using h)
-
-theorem Route.inv (r : Route X l k f) : Route X k l f.inv := by
-  induction r with
-  | id l =>
-    have h : (l.ten X).id.inv = (l.ten X).id :=
-      (iso_id _).inv_eq_of_right (by wt) (by rwₒ [id_comp, tgt_id])
-    rw [h]
-    exact .id _
-  | swap => rw [inv_swap]; exact .swap ..
-  | mul r t h g => rw [r.iso.inv_mul t.iso]; exact h.mul g
-  | comp r t h g =>
-    rw [inv_comp_eq r.iso t.iso (t.on.tgt.trans r.on.src.symm)]
-    exact g.comp h
 
 theorem Route.nat (r : Route X l k f) {a : ι → C.Arr} (ha : ∀ i ∈ l, a i :ₒ X i ⟶ Y i) :
     ∃ b, Route Y l k b ∧ k.ten a ⊚ f = b ⊚ l.ten a := by

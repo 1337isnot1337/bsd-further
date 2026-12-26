@@ -33,9 +33,4 @@ def stageSites : p.Labels (E.grid p.D) →+ p.Labels E.dyadic where
   map_zero' := funext (fun _ => map_zero _)
   map_add' _ _ := funext (fun _ => map_add _ _ _)
 
-@[simp]
-theorem stageSites_apply (r : p.Labels (E.grid p.D)) (i)
-    : E.stageSites p r i = E.stageLabel p (r i) :=
-  rfl
-
 end OAI.NumberTheory.BSD.RADCOM.Curve

@@ -348,13 +348,6 @@ theorem Clear.free_perp {P} (h : W.Clear A P) : W.Free A ((W.η.ob A).perp P) :=
 
 namespace Free
 
-omit [BackAPI] in
-theorem clear (x : W.Free A X) : W.Clear A ((W.η.ob A).orth X) := by
-  refine ⟨x.reg, x.neutral, ?_⟩
-  have h := x.cost
-  rw [Coh.cost, x.neutral.eq, sub_eq_zero] at h
-  exact h.symm
-
 @[wt] theorem inf (x : W.Free A X) (y : W.Free A Y) : W.Free A (X ⊓ Y) := by
   refine (x.toRegular.inf y.toRegular).free x.neutral ?_
   linarith only [x.toRegular.submod y.toRegular, x.cost, y.cost,

@@ -105,7 +105,6 @@ lemma apply_of_not_continuous (A : Amp X) (hf : ¬Continuous f) : A f = 0 := A.2
 
 @[simp] lemma zero_apply (f : X → ℂ) : (0 : Amp X) f = 0 := rfl
 @[simp] lemma add_apply (A B : Amp X) (f : X → ℂ) : (A+B) f = A f+B f := rfl
-@[simp] lemma neg_apply (A : Amp X) (f : X → ℂ) : (-A) f = -A f := rfl
 @[simp] lemma sub_apply (A B : Amp X) (f : X → ℂ) : (A-B) f = A f-B f := rfl
 @[simp] lemma smul_apply (c : ℂ) (A : Amp X) (f : X → ℂ) : (c • A) f = c*A f := rfl
 

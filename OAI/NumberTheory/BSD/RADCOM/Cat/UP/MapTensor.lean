@@ -39,19 +39,6 @@ end
 variable [∀ i, (C i).Tensor] [∀ i, (C i).Rectangle] [∀ i, (C i).ProductLength]
 variable [∀ i, (D i).Tensor] [∀ i, (D i).Rectangle] [∀ i, (D i).ProductLength]
 
-section
-variable [Small.{1} ι]
-variable [∀ i, (C i).Reg] [∀ i, (D i).Reg]
-variable [∀ i, (C i).Tag] [∀ i, (D i).Tag]
-
-instance [∀ i, (F i).StrictTag] : (map U F).StrictTag where
-  enter x r _ := by
-    obtain ⟨X, hx, rfl⟩ := ob_lift x
-    rw [← arr_enter hx, map_arr F (hx.enter r), map_ob F hx, ← arr_enter (hx.ob F)]
-    exact arr_congr (.of_forall fun _ => Map.StrictTag.enter _ r (Map.dom_all ..))
-
-end
-
 variable [∀ i, (F i).Sym]
 
 theorem fits_unit : FitsArr U (fun i => (F i).unit) :=

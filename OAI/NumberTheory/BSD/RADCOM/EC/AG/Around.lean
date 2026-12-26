@@ -25,9 +25,6 @@ abbrev self (A : Type) [CommRing A] [IsLocalRing A] : LR A := of A A
 /-- Canonical map to a test ring over this one. -/
 def up (R : LR A) (S : LR R) : R →ₐ[A] S.restrict (algebraMap A R) := ⟨algebraMap R S, fun _ => rfl⟩
 
-@[simp]
-theorem up_apply (R : LR A) (S : LR R) (a : R) : R.up S a = algebraMap R S a := rfl
-
 theorem self_restrict_eq (R : LR A) : (self R).restrict (algebraMap A R) = R :=
   congrArg (@LR.mk A _ R _ _) (Algebra.algebra_ext _ _ (fun _ => rfl))
 

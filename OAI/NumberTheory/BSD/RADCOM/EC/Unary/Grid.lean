@@ -36,10 +36,6 @@ variable [IsLocalRing F]
 def ev {Y : Space F} (L : Line Y) {K : Type} (x : K → Y (.self F)) : L.sects →ₗ[F] (K → F) :=
   LinearMap.pi fun k => L.Γeval (x k)
 
-@[simp] lemma ev_apply {Y : Space F} (L : Line Y) {K : Type} (x : K → Y (.self F))
-    (s : L.sects) (k : K) :
-    ev L x s k = s.val (x k) := rfl
-
 variable (x : ∀ i, J i → X i (.self F))
 
 def grid (j : ∀ i, J i) : pi X (.self F) := fun i => x i (j i)

@@ -115,16 +115,6 @@ lemma Light.hom_finite (hm : Light p M) (hn : Light p N) :
   ext x
   exact hb (f x) fun i => DFunLike.congr_fun (congrFun hf i) x
 
-lemma Light.of_injective (hn : Light p N) (f : M →ₗ[ℤ_[p]] N)
-    (hf : Function.Injective f) : Light p M where
-  torsion x := by
-    obtain ⟨n, hn⟩ := hn.torsion (f x)
-    exact ⟨n, hf (by rw [map_nsmul, hn, map_zero])⟩
-  fin := (hn.fin.preimage hf.injOn).subset (fun x hx => by
-    change p.val • x = 0 at hx
-    change p.val • f x = 0
-    rw [← map_nsmul, hx, map_zero])
-
 /-- p-divisible submodule. -/
 def Spills (S : Submodule ℤ_[p] M) : Prop := ∀ x ∈ S, ∃ y ∈ S, p.val • y = x
 

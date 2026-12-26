@@ -13,7 +13,6 @@ open NSA Growth ScaleSeq HX HX.Obj Arena
 variable {G g : Scale} {κC : HX.Sig G} {C : HX G κC} {V : C.Obj}
 variable {S A : NSA.Obj.{0}} [HIdx S]
 
-
 namespace Parcel
 variable [Nonempty S] [Testable S] {W : C.View g} {z : g.R} {b : Board S W.carrier}
 variable {p q : W.Pt} {s t : S → W.Pt}
@@ -32,7 +31,6 @@ lemma gap_cut (h : Parcel z b p s) (k : Parcel z b q t) {a : g.R} (ha : a ≼ₐ
 
 end Parcel
 
-
 omit [HIdx S] in
 lemma tiny_expect [Testable S] {z : g.R} {f : S → g.R} (P : HDist S) (l : Legal f)
     (h : ∀ i, f i ≺ₐ[z] 1) :
@@ -49,7 +47,6 @@ lemma tiny_expect [Testable S] {z : g.R} {f : S → g.R} (P : HDist S) (l : Lega
       fun i => by unfold a; trop only [k,h i]
   have : rexpect P f = 0 := by unfold a at *; cash only [u,d]
   trop only [k,this]
-
 
 variable {z w : G.R} {b : Board S V} {X Y Z : V.Flag}
 
@@ -68,8 +65,6 @@ lemma symm (h : Fog z X Y) : Fog z Y X := by unfold Fog; rw [Pt.gap_comm]; exact
 lemma trans (h : Fog z X Y) (k : Fog z Y Z) : Fog z X Z := by
   trop only [h,k,X.unitPt.gap_triangle Y.unitPt Z.unitPt 1]
 
-instance : Trans (Fog z) (Fog z) (Fog z (V := V)) := ⟨trans⟩
-
 lemma smul (a : V.Aut) (h : Fog z X Y) : Fog z (a • X) (a • Y) := by
   unfold Fog; rw [unit_smul,unit_smul]
   unfold Pt.gap Pt.oweCut
@@ -77,7 +72,6 @@ lemma smul (a : V.Aut) (h : Fog z X Y) : Fog z (a • X) (a • Y) := by
   exact h
 
 end Fog
-
 
 local notation "πr" => G.res (Q 1000000)
 
@@ -112,7 +106,6 @@ lemma mist (hz : z ≼ₐ[πr] 1) (p : ∀ i, Mist z (u i) (v i)) :
   have t := tiny_expect (z:=z) (HDist.unif S) (f:=fun i => (u i).unitPt.d (v i).unitPt ^ 2)
   have lu := h.reg; have lv := k.reg
   trop only [hz,h.parcel.d_sq k.parcel,t (by legal) (fun i => by trop only [p i])]
-
 
 lemma fog (hz : z ≼ₐ[πr] 1) (p : ∀ i, Fog z (u i) (v i)) :
     Fog z X Y := by

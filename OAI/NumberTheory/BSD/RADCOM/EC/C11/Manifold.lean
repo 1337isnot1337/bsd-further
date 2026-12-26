@@ -36,11 +36,6 @@ def axis (i : I) : mp I ⟶ M := proj _ i
 def axes (x : I → (X ⟶ M)) : X ⟶ mp I := Hom.pi x
 def rename (f : I → J) : mp J ⟶ mp I := axes (fun i => axis (f i))
 
-@[simp] lemma axis_apply (i : I) (x : mp I R) : axis i x = x i := rfl
-@[simp] lemma axes_apply (x : I → (X ⟶ M)) (z : X R) (i : I) :
-    axes x z i = x i z := rfl
-@[simp] lemma rename_apply (f : I → J) (x : mp J R) (i : I) :
-    rename f x i = x (f i) := rfl
 @[simp] lemma axes_axis (x : I → (X ⟶ M)) (i : I) : axes x ≫ axis i = x i := rfl
 @[simp] lemma rename_axis (f : I → J) (i : I) :
     rename f ≫ axis i = axis (f i) := rfl
@@ -56,8 +51,6 @@ def renameIso (e : I ≃ J) : mp J ≅ mp I where
   inv := rename e.symm
   hom_inv_id := by rw [← rename_comp, Equiv.self_comp_symm, rename_id]
   inv_hom_id := by rw [← rename_comp, Equiv.symm_comp_self, rename_id]
-
-instance (e : I ≃ J) : IsIso (rename e) := inferInstanceAs (IsIso (renameIso e).hom)
 
 lemma additive_axis (i : I) : (axis i).Additive := Hom.Additive.proj
 lemma additive_axes [Space.Group X] {x : I → (X ⟶ M)} (h : ∀ i, (x i).Additive) :
@@ -85,15 +78,10 @@ def tors (a : I → Γ) : X ⟶ mp I := axes fun i => tor (a i)
 @[simp] lemma value_tors (a : I → Γ) : value (tors a) = torspt a :=
   funext fun i => value_tor (a i)
 
-@[simp] lemma torspt_apply (a : I → Γ) (i : I) : torspt a i = torpt (a i) := rfl
-
 @[simp] lemma tors_axis (a : I → Γ) (i : I) :
     tors (X := X) a ≫ axis i = tor (a i) := rfl
 
 lemma tor_apply_testKB (x : Γ) (z : X testKB) : tor x z = torpt x := value_tor x
-
-@[simp] lemma tors_apply (a : I → Γ) (z : X R) (i : I) :
-    tors a z i = tor (a i) z := rfl
 
 @[simp] lemma comp_tor (f : Y ⟶ X) (x : Γ) : f ≫ tor x = tor x := rfl
 @[simp] lemma comp_tors (f : Y ⟶ X) (a : I → Γ) : f ≫ tors a = tors a := rfl
@@ -321,8 +309,6 @@ lemma aff_aff [Fintype J] [Fintype K]
 
 lemma stepM_one (b : Γ) : stepM b 1 = translate (tor b) := by
   simp [stepM, translate, add_comm]
-
-instance (b : Γ) : IsIso (stepM b 1) := by rw [stepM_one]; infer_instance
 
 /-! Additivity. -/
 

@@ -124,9 +124,7 @@ def focus : Focus c where
   v_eq := by oom
 
 @[oom_hint] theorem focus_d : s.focus.d = s.dst.d := rfl
-@[oom_hint] theorem focus_b : s.focus.b = s.dst.n := rfl
 @[oom_hint] theorem focus_w : s.focus.w = s.dst.w := rfl
-@[oom_hint] theorem focus_v : s.focus.v = 4 * s.src.w := rfl
 @[oom_hint] theorem focus_hop : s.focus.hop = s.dst.hop := rfl
 
 /-- Short calls per call after radix -/

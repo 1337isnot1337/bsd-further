@@ -25,7 +25,6 @@ namespace NC
 attribute [wt] NC.le
 
 @[simp] theorem val_top : (⊤ : NC X).val = X.full := rfl
-@[simp] theorem val_bot : (⊥ : NC X).val = ⊥ := rfl
 @[simp] theorem val_inf (a b : NC X) : (a ⊓ b).val = a.val ⊓ b.val := rfl
 @[simp] theorem val_sup (a b : NC X) : (a ⊔ b).val = a.val ⊔ b.val := rfl
 theorem le_def {a b : NC X} : a ≤ b ↔ a.val ≤ b.val := Iff.rfl
@@ -74,7 +73,6 @@ namespace NFlag
 variable {x y z : C.NFlag}
 
 @[simp, wt] theorem host_mk (X : C.Ob) (f : F (NC X)) : (mk X f).host = X := rfl
-@[simp] theorem val_mk (X : C.Ob) (f : F (NC X)) : (mk X f).val = f := rfl
 @[simp] theorem mk_val (x : C.NFlag) : mk x.host x.val = x := rfl
 
 theorem valAt_host (x : C.NFlag) : x.valAt x.host = x.val := by
@@ -230,8 +228,6 @@ theorem valAt_indic (h : X = Y) (U : C.Cut) :
 
 section
 variable [C.Tensor]
-
-@[wt, simp] theorem host_one : (1 : C.NFlag).host = 1 := rfl
 
 variable [C.Rectangle]
 

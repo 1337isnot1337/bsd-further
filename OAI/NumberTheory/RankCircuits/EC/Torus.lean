@@ -37,7 +37,6 @@ def v : Z →L[ℝ] ℝ :=
 
 @[simp] lemma u_mk (a b : ℝ) : u (mk a b) = a := rfl
 @[simp] lemma v_mk (a b : ℝ) : v (mk a b) = b := rfl
-@[simp] lemma mk_eta (z : Z) : mk (u z) (v z) = z := rfl
 @[simp] lemma mk_zero : mk 0 0 = 0 := rfl
 
 @[ext] lemma ext {x y : Z} (hu : u x = u y) (hv : v x = v y) : x = y :=
@@ -75,7 +74,6 @@ namespace Pt
 def coord : Pt ≃+ UnitAddCircle × UnitAddCircle := AddEquiv.refl _
 
 instance : CompactSpace Pt := inferInstanceAs (CompactSpace (UnitAddCircle × UnitAddCircle))
-instance : ConnectedSpace Pt := inferInstanceAs (ConnectedSpace (UnitAddCircle × UnitAddCircle))
 instance : DivisibleBy Pt ℤ := inferInstanceAs (DivisibleBy (UnitAddCircle × UnitAddCircle) ℤ)
 
 lemma norm_coord (x : Pt) : ‖coord x‖ = ‖x‖ := rfl

@@ -23,20 +23,6 @@ instance hyperLaw : Law ℝˢ where
   tangent := by standardize; exact Law.tangent (K := ℝ)
   two := by standardize; exact Law.two (K := ℝ)
 
-@[lcash_rule lhs] theorem stdLog (x : ℝ) : std (Real.log x) = hlog (std x) :=
-  by standardize; rfl
-
-@[lcash_rule lhs] theorem stdExp (x : ℝ) : std (Real.exp x) = hexp (std x) :=
-  by standardize; rfl
-
-@[lcash_rule lhs] theorem stdLogb (x y : ℝ) :
-    std (Real.logb x y) = hlog (std y) / hlog (std x) :=
-  by standardize; rfl
-
-@[lcash_rule lhs] theorem stdRpow (x y : ℝ) :
-    std (x ^ y) = std x ^ std y :=
-  by standardize; rfl
-
 @[lcash_rule] theorem exp (x : ℝˢ) :
     0 < hexp x ∧ hlog (hexp x) = x :=
   by standardize; exact Rules.exp x
@@ -53,23 +39,12 @@ instance hyperLaw : Law ℝˢ where
     (hsqrt x) = (hsqrt x) ∧ (hlog (hsqrt x) = hlog x / 2 ∨ x < 0) :=
   by standardize; exact Rules.sqrt x
 
-@[lcash_rule lhs] theorem npow (x : ℝˢ) (n : ℕ) :
-    (x ^ n = 1 ∨ (n : ℝˢ) ≠ 0) ∧
-    (x ^ n = 0 ∨ x ≠ 0 ∨ (n : ℝˢ) = 0) ∧
-    (x = 0 ∨ x ^ n ≠ 0) ∧
-    hlog (x ^ n) = n * hlog x :=
-  by standardize; exact Rules.npow x n
-
 @[lcash_rule lhs] theorem hnpow (x : ℝˢ) (n : ℕˢ) :
     (x ^ n = 1 ∨ (n : ℝˢ) ≠ 0) ∧
     (x ^ n = 0 ∨ x ≠ 0 ∨ (n : ℝˢ) = 0) ∧
     (x = 0 ∨ x ^ n ≠ 0) ∧
     hlog (x ^ n) = n * hlog x :=
   by standardize; exact Rules.npow x n
-
-@[lcash_rule lhs] theorem natGap (n : ℕ) :
-    (n : ℝˢ) = 0 ∨ 1 ≤ (n : ℝˢ) :=
-  by standardize; exact Rules.natGap n
 
 @[lcash_rule lhs] theorem hnatGap (n : ℕˢ) :
     (n : ℝˢ) = 0 ∨ 1 ≤ (n : ℝˢ) :=

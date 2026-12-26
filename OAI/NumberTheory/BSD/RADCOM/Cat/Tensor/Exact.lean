@@ -187,9 +187,6 @@ theorem Flat.retract (h : Y.Flat)
 theorem Flat.iso (h : X.Flat) (hf : f :ₒ X ⟶ Y) (i : f.Iso) : Y.Flat :=
   h.retract (u := f.inv) (by wt) hf (by rw [i.comp_inv, hf.tgt])
 
-theorem Flat.mul_flip (h : (X*Y).Flat) : (Y*X).Flat :=
-  h.iso (swap_on ..) (iso_swap ..)
-
 end Ob
 
 omit [C.Tensor] in
@@ -207,18 +204,6 @@ theorem Exact.of_epi_mono_mono (p : Exact f' g')
   · simpa only [src_comp, ← hv] using congrArg Arr.src sg.symm
   rw [← mw.ker_comp hw, sg, ker_comp mid, ← p.eq, ← eu.im_comp hu, ← sf,
       im_comp, mv.comap_map (by wt)]
-
-theorem Ob.mulPlus_nat_id (f : C.Arr) (X Y : C.Ob) :
-    mulPlus f.tgt X Y ⊚ f * (X ⊞ Y).id =
-      (f * X.id ⊞ f * Y.id) ⊚ mulPlus f.src X Y := by
-  simpa only [src_id,tgt_id,id_plus_id] using mulPlus_nat f X.id Y.id
-
-@[wt] theorem Ob.Flat.plus (h : X.Flat) (k : Y.Flat) : (X ⊞ Y).Flat := by
-  intro f g p
-  apply ((h p).plus (k p)).of_epi_mono_mono
-    (epi_mulPlus ..) (mono_mulPlus ..) (mono_mulPlus g.tgt X Y)
-    (mulPlus_nat_id ..) _ (by wt) (by wt) (by wt)
-  rw [p.mid, mulPlus_nat_id]
 
 /-- Every object has an epi from a flat object. -/
 class EnoughFlat (C : Sheet) [C.Tensor] : Prop where

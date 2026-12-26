@@ -34,12 +34,6 @@ theorem InCap.floor (cap : x.InCap a b) (h : x.host = X) :
 theorem InCap.ceil (cap : x.InCap a b) : Ceil x.cut b :=
   fun _ => cap.cut_bot
 
-theorem Simple.cap (hx : x.Simple) (h : x.host = X)
-    (lo : x.cut a = X.full) (hi : Ceil x.cut b) : x.InCap a b := by
-  rwₒ [inCap_iff h, le_iff_cut, le_iff_cut]
-  simp_rw [cut_anchor]
-  exact ⟨(hx.ladder h).rung_le lo, (hx.ladder h).le_rung hi⟩
-
 theorem Simple.pay_inf (hx : x.Simple) (h : x.host = X) {U} (hu : U ≤ X.full) :
     pay (fun t => len (x.cut t ⊓ U)) = X.rk * x.pair (X.indic U) := by
   obtain ⟨a,b,cap⟩ := hx.inCap

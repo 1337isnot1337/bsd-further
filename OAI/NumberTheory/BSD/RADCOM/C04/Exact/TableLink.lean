@@ -34,10 +34,6 @@ variable {L} {A : ∀ i, (W i).C.Ob} {B : V.C.Ob}
 def BBind.link (b : L.BBind A B) : L.BLink :=
   ⟨_, _, b.bind.link, b.pass⟩
 
-@[simp] lemma BBind.src_link (b : L.BBind A B) : b.link.src = A := rfl
-@[simp] lemma BBind.tgt_link (b : L.BBind A B) : b.link.tgt = B := rfl
-@[simp] lemma BBind.g_link (b : L.BBind A B) : b.link.g = b.bind.link := rfl
-
 def BBind.mk' (l : L.g.UPLink)
     (hs : l.src = fun i => (W i).η.ob (A i)) (h : L.Pass A l B) : L.BBind A B where
   bind := .mk' l hs (L.passLaw.typed h).2.2.2.symm
@@ -69,10 +65,6 @@ variable (c : L.Cover X Y)
 def pt (j : N.V) : L.BLink := (c.bind j).link
 
 @[simp] lemma src_pt (j) : (c.pt j).src = fun i => (X i).obj j := rfl
-@[simp] lemma tgt_pt (j) : (c.pt j).tgt = Y.obj j := rfl
-@[simp] lemma src_g_pt (j) :
-    (c.pt j).g.src = fun i => (W i).η.ob ((X i).obj j) := rfl
-@[simp] lemma tgt_g_pt (j) : (c.pt j).g.tgt = V.η.ob (Y.obj j) := rfl
 
 lemma arr (e) :
     (c.pt (N.src e)).Arr (c.pt (N.tgt e)) (fun i => (X i).arr e) (Y.arr e) :=
@@ -85,7 +77,6 @@ lemma ext {a b : L.Cover X Y} (h : ∀ j, (a.pt j).g = (b.pt j).g) : a = b := by
   have e : a.bind = b.bind := funext fun j => BBind.ext (h j)
   rcases a; rcases b; cases e; rfl
 end Cover
-
 
 lemma exists_cover [L.BundleLaws] (X : ∀ i, (W i).C.Table N)
     (ha : ∀ j, Adm U W (fun i => (X i).obj j))

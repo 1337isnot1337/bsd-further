@@ -18,9 +18,6 @@ variable {α : Type u}
 local notation "K" => Hy α
 local notation "X" => Obj.El ℕˢ
 
-@[simp, norm_cast] theorem hnatCast_id (x : X) :
-    (hnatCast x : X) = x := by standardize; rfl
-
 @[simp] theorem hnatCast_std [NatCast α] (x : ℕ) :
     (hnatCast (std x) : K) = ↑x := by standardize; rfl
 
@@ -33,8 +30,6 @@ abbrev hnatCastHom (α : Type u) [Semiring α] : X →+* Hy α where
   map_one' := by standardize; simp
   map_add' := by standardize; simp
   map_mul' := by standardize; simp
-
-@[simp] theorem hnatCastHom_apply (x : X) : hnatCastHom α x = hnatCast x := rfl
 
 @[simp, norm_cast] theorem hnatCast_zero :
     (hnatCast 0 : K) = 0 :=
@@ -90,12 +85,6 @@ variable {α : Type u}
 local notation "K" => Hy α
 local notation "X" => Obj.El ℤˢ
 
-@[simp, norm_cast] theorem hintCast_id (x : X) :
-    (hintCast x : X) = x := by standardize; rfl
-
-@[simp] theorem hintCast_std [IntCast α] (x : ℤ) :
-    (hintCast (std x) : K) = ↑x := by standardize; rfl
-
 variable [Ring α]
 
 /-- Hyper Int cast as ring hom. -/
@@ -105,8 +94,6 @@ abbrev hintCastHom (α : Type u) [Ring α] : X →+* Hy α where
   map_one' := by standardize; simp
   map_add' := by standardize; simp
   map_mul' := by standardize; simp
-
-@[simp] theorem hintCastHom_apply (x : X) : hintCastHom α x = hintCast x := rfl
 
 @[simp, norm_cast] theorem hintCast_zero :
     (hintCast 0 : K) = 0 :=
@@ -165,28 +152,6 @@ section
 variable {α : Type u}
 local notation "K" => Hy α
 local notation "X" => Obj.El ℚˢ
-
-@[simp, norm_cast] theorem hratCast_id (x : X) :
-    (hratCast x : X) = x := by standardize; rfl
-
-@[simp] theorem hratCast_std [RatCast α] (x : ℚ) :
-    (hratCast (std x) : K) = ↑x := by standardize; rfl
-
-variable [Field α] [CharZero α]
-
-/-- Hyper Rat cast as ring hom. -/
-abbrev hratCastHom (α : Type u) [Field α] [CharZero α] : X →+* Hy α where
-  toFun := hratCast
-  map_zero' := by standardize; simp
-  map_one' := by standardize; simp
-  map_add' := by standardize; simp
-  map_mul' := by standardize; simp
-
-@[simp] theorem hratCastHom_apply (x : X) : hratCastHom α x = hratCast x := rfl
-
-variable [LinearOrder α] [IsStrictOrderedRing α]
-
-omit [CharZero α]
 
 end
 

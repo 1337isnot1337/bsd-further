@@ -148,8 +148,6 @@ instance [WBTCone X] {D : Tits X} : WBTCone (Tra D) where
     rw [inf_eq_left.mpr h] at e
     exact inf_eq_left.mp e.symm
 
-instance [BTCone X] {D : Tits X} : BTCone (Tra D) where
-
 end Tra
 
 end OAI.NumberTheory.HeckeWeil.AR

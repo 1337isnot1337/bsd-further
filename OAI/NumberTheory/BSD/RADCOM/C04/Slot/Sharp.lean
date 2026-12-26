@@ -21,7 +21,6 @@ set_option linter.unusedSectionVars false
 variable {W : Coh} [W.Strict] {v w : W.Place}
   {A B C D : W.C.Ob} {f g i j : W.C.Arr} {d lo hi lo' hi' : ℝ}
 
-
 theorem redArr_zero_iff (v : W.Place) (d) (hf : f :ₒ A ⟶ B) :
     v.redArr d f = (v.red d A).zero (v.red d B) ↔ f.im ≤ v.power d B := by
   rwₒ [eq_zero_iff_im, v.im_redArr d hf.tgt, map_eq_bot_iff, v.ker_reduce]
@@ -29,7 +28,6 @@ theorem redArr_zero_iff (v : W.Place) (d) (hf : f :ₒ A ⟶ B) :
 theorem power_add_mul (v : W.Place) {h k} (p : 0 ≤ h) (q : 0 ≤ k) (A B) :
     v.power (h+k) (A*B) = v.power h A * v.power k B := by
   rw [v.power_add p q, v.mul_power _ A, ← mul_assoc, v.power_one_mul]
-
 
 theorem epi_redArr_criterion (v : W.Place) (d) (t : f.tgt = B) :
     (v.redArr d f).Epi ↔ v.power d B ⊔ f.im = B.full := by
@@ -73,19 +71,6 @@ theorem plus (hg : v.Sharp C D g lo hi) :
   · exact box_mono _ _ hf.lower hg.lower
   · exact box_mono _ _ hf.upper hg.upper
 
-theorem comp (hg : v.Sharp C A g lo' hi') :
-    v.Sharp C B (f ⊚ g) (lo'+lo) (hi'+hi) := by
-  refine ⟨hf.toIsogeny.comp hg.toIsogeny, add_nonneg hg.nonneg hf.nonneg,
-    add_le_add hg.le hf.le, ?_, ?_⟩
-  · rw [im_comp, v.power_add hg.nonneg hf.nonneg]
-    refine (f.map_mono hg.lower).trans ?_
-    rw [v.map_power _ hf.on.src]
-    exact mul_le_mul' le_rfl hf.lower
-  · rw [im_comp, v.power_add hg.hi_nonneg hf.hi_nonneg]
-    refine le_trans ?_ (f.map_mono hg.upper)
-    rw [v.map_power _ hf.on.src]
-    exact mul_le_mul' le_rfl hf.upper
-
 theorem mul (hg : v.Sharp C D g lo' hi') :
     v.Sharp (A*C) (B*D) (f*g) (lo+lo') (hi+hi') := by
   refine ⟨hf.toIsogeny.mul hg.toIsogeny, add_nonneg hf.nonneg hg.nonneg,
@@ -98,10 +83,6 @@ theorem mul (hg : v.Sharp C D g lo' hi') :
 theorem mul_id (c : W.Bundle C) :
     v.Sharp (A*C) (B*C) (f*C.id) lo hi := by
   simpa only [add_zero] using hf.mul (Sharp.id _ c)
-
-theorem id_mul (c : W.Bundle C) :
-    v.Sharp (C*A) (C*B) (C.id*f) lo hi := by
-  simpa only [zero_add] using (Sharp.id _ c).mul hf
 
 theorem localIso (c : w.Coprime v) : w.LocalIso f := by
   refine LocalEpi.localIso hf.on hf.source hf.target ?_ hf.toIsogeny.r_eq.le
@@ -122,10 +103,6 @@ theorem isogeny : W.Isogeny A B f := by
   obtain ⟨_,_,h⟩ := hf; exact h.toIsogeny
 
 attribute [wt_fwd] isogeny
-
-theorem comp (hg : v.IsSharp C A g) : v.IsSharp C B (f ⊚ g) := by
-  obtain ⟨_,_,h⟩ := hf; obtain ⟨_,_,k⟩ := hg
-  exact (h.comp k).isSharp
 
 theorem plus (hg : v.IsSharp C D g) : v.IsSharp (A ⊞ C) (B ⊞ D) (f ⊞ g) := by
   obtain ⟨_,hi,h⟩ := hf; obtain ⟨_,hi',k⟩ := hg

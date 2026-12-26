@@ -37,9 +37,6 @@ def scalar : UnitHat →* KA where
 lemma continuous_scalar : Continuous scalar :=
   continuous_pi fun q => GL2.continuous_scalar.comp (continuous_apply q)
 
-@[simp] lemma det_scalar (u : UnitHat) : det (scalar u) = u ^ 2 :=
-  funext fun _ => GL2.det_scalar _
-
 def diagA : UnitHat →* KA where
   toFun u := fun q => GL2.diagA (u q)
   map_one' := funext fun _ => map_one _

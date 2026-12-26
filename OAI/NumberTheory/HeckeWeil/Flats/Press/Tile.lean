@@ -95,8 +95,6 @@ def tile (b : Box g B Y) : Tile g k D J := ⟨p.layout b.1, fun i => r.gate (coo
 
 lemma small (h : r.Small) (b) : (p.tile r b).Small := fun _ => h _
 
-@[simp] lemma coord_box (z) : coord (p.box z) z.2.2 = z := rfl
-
 variable [AddCommGroup Y]
 
 lemma box_coord {f} (h : p.Valid f) (b : Box g B Y) (i : Vec k) (hi : (p.layout b.1).active i) :

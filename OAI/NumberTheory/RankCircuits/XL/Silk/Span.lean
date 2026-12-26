@@ -51,7 +51,6 @@ instance : IsConcreteLE (Span F) F := ⟨Iff.rfl⟩
 
 instance : MulLeftMono (Span F) := inferInstanceAs (MulLeftMono (Submodule ℤ F))
 instance : MulRightMono (Span F) := inferInstanceAs (MulRightMono (Submodule ℤ F))
-instance : CanonicallyOrderedAdd (Span F) := inferInstanceAs (CanonicallyOrderedAdd (Submodule ℤ F))
 instance : IsOrderedRing (Span F) := inferInstanceAs (IsOrderedRing (Submodule ℤ F))
 instance : NoZeroDivisors (Span F) := inferInstanceAs (NoZeroDivisors (Submodule ℤ F))
 instance : Nontrivial (Span F) := inferInstanceAs (Nontrivial (Submodule ℤ F))

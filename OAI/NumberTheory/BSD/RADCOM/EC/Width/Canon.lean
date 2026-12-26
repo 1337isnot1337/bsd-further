@@ -35,10 +35,6 @@ theorem id_comap (s : X.Fn) : Hom.comap (𝟙 X) s = s := rfl
 
 theorem comp_comap (g : Z ⟶ Y) (f : Y ⟶ X) (s : X.Fn) : (g ≫ f).comap s = g.comap (f.comap s) := rfl
 
-theorem extend_comap (φ : A →+* B) (f : Y ⟶ X) (s : X.Fn)
-    : Y.extend φ (f.comap s) = (f.base φ).comap (X.extend φ s) :=
-  rfl
-
 end Space
 
 namespace Line
@@ -108,12 +104,6 @@ theorem pow (h : L.Rigid o s) (n : ℕ) : (n • L).Rigid o (s ^ n) :=
 
 theorem comap (h : L.Rigid o s) (f : Y ⟶ X) (hf : y ≫ f = o) : (L.pull f).Rigid y (f.comap s) :=
   ⟨L.comap_mem f h.mem, h.isUnit.map _, by rw [← comp_comap, hf, h.comap_eq]⟩
-
-theorem extend (h : L.Rigid o s) (φ : A →+* B) : (L.base φ).Rigid (o.base φ) (X.extend φ s) := ⟨
-  L.extend_mem φ h.mem,
-  h.isUnit.map _,
-  (extend_comap φ o s).symm.trans (by rw [h.comap_eq, map_one])
-⟩
 
 variable [X.ProperConnected]
 
@@ -189,9 +179,6 @@ theorem canon_basepoint (L : Line X) (o : pt A ⟶ X) {R} (x : pt A R) : L.canon
 
 def canonUnit (L : Line X) (o : pt A ⟶ X) : X.Fnˣ := (L.canon_isUnit o).unit
 
-@[simp]
-theorem canonUnit_val (L : Line X) (o : pt A ⟶ X) : (L.canonUnit o).val = L.canon o := rfl
-
 theorem Ready.canon_mem (h : L.Ready o) : L.canon o ∈ L.sects := h.rigid.mem
 
 theorem Rigid.eq_canon [X.ProperConnected] (h : L.Rigid o s) : s = L.canon o :=
@@ -216,8 +203,6 @@ theorem trans (h : (M - L).Ready o) (k : (N - M).Ready o) : (N - L).Ready o :=
 
 theorem pull (h : L.Ready o) (f : Y ⟶ X) (hf : y ≫ f = o) : (L.pull f).Ready y :=
   (h.rigid.comap f hf).ready
-
-theorem base (h : L.Ready o) (φ : A →+* B) : (L.base φ).Ready (o.base φ) := (h.rigid.extend φ).ready
 
 theorem canon_mul_mem_iff (h : (M - L).Ready o) : (M - L).canon o * s ∈ M.sects ↔ s ∈ L.sects :=
   mul_mem_iff h.canon_mem (canon_isUnit _ _)

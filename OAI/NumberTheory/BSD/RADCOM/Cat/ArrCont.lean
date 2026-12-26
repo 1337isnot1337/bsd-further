@@ -15,7 +15,6 @@ open Filter OAI.NumberTheory.HeckeWeil.AR Set Topology
 
 variable {C : Sheet} [C.Length] {X Y Z : C.Ob} {U V : C.Cut} {f g f' g' : C.Arr}
 
-
 namespace Arr
 
 lemma dist_eq (p : f.Par g) : dist f g = len (f - g) := by
@@ -66,11 +65,6 @@ lemma dist_neg (p : f.Par f') : dist (-f) (-f') = dist f f' := by
     rw [sub_apply p', neg_apply, neg_apply, neg_apply, sub_apply p, neg_sub_neg, neg_sub]
   rw [dist_eq p', this, len_neg, dist_eq p]
 
-lemma dist_sub_le (p : f.Par f') (q : g.Par g') :
-    dist (f - g) (f' - g') ≤ dist f f' + dist g g' := by
-  rw [← dist_neg q]
-  exact dist_add_le p ⟨q.src,q.tgt⟩
-
 private lemma gap_le_dist (p : f.Par g) (h : U ≤ f.src.full)
     (ha : ∀ x ∈ U, f x = g x → x ∈ V) :
     gap U V ≤ dist f g := by
@@ -119,7 +113,6 @@ private lemma cont2 {op : C.Arr → C.Arr → C.Arr}
     (continuous_snd.tendsto x).eventually (eventually_par _)] with _ hf hg using h hf hg
 
 instance : ContinuousAdd C.Arr := ⟨cont2 dist_add_le⟩
-instance : ContinuousSub C.Arr := ⟨cont2 dist_sub_le⟩
 instance : ContinuousNeg C.Arr :=
   ⟨continuous_of_dist_bound (fun x y ↦ dist y x) (by fun_prop) (fun x ↦ dist_self _)
     (fun x ↦ (eventually_par x).mono fun _ p ↦ (dist_neg p).le)⟩

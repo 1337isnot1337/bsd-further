@@ -146,9 +146,6 @@ private def onShallow : Shallow.group q M →+ M :=
 
 lemma zero : f 0 = 0 := map_zero h.onShallow
 
-lemma neg (hx : Shallow q x) : f (-x) = -f x :=
-  map_neg h.onShallow ⟨x, hx⟩
-
 lemma sub (hx : Shallow q x) (hy : Shallow q y) : f (x - y) = f x - f y :=
   map_sub h.onShallow ⟨x, hx⟩ ⟨y, hy⟩
 

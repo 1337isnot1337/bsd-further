@@ -100,10 +100,6 @@ instance : OrderBot ℓ.Dom where
   bot_le x := bot_le (a := x.val)
 
 @[simp]
-theorem val_bot : (⊥ : ℓ.Dom).val = ⊥ := rfl
-@[simp]
-theorem val_inf (x y : ℓ.Dom) : (x ⊓ y).val = x.val ⊓ y.val := rfl
-@[simp]
 theorem val_sup (x y : ℓ.Dom) : (x ⊔ y).val = x.val ⊔ y.val := rfl
 
 instance : ValLat ℓ.Dom where
@@ -150,19 +146,6 @@ instance [ℓ.Strict] (x : ℓ.Dom) [Fact (ℓ.CompleteOn x.val)] : RankLat (Iic
   have : CompleteSpace (Iic x) := (Fact.out (p := ℓ.CompleteOn x.val)).complete.completeSpace_coe
   RankLat.of _ Dom.len_bot (fun _ _ => rfl)
 
-theorem CompleteOn.of_le [ℓ.Strict] (h : ℓ.CompleteOn V) (hUV : U ≤ V) : ℓ.CompleteOn U where
-  isLocal := h.isLocal.of_le hUV
-  complete := by
-    intro f hf hf'
-    obtain ⟨x, -, hx⟩ :=
-      h.complete f hf (hf'.trans (Filter.principal_mono.mpr (Iic_subset_Iic.mpr hUV)))
-    have := hf.1
-    exact ⟨
-      x,
-      isClosed_Iic.mem_of_tendsto (Filter.tendsto_id'.mpr hx) (Filter.le_principal_iff.mp hf'),
-      hx
-    ⟩
-
 end LocLen
 
 namespace Length
@@ -185,17 +168,7 @@ def loc (C : Sheet) [C.Length] : C.LocLen where
 instance [C.Ranked] : (loc C).Strict := ⟨fun _ h => strictMono_len h⟩
 
 @[simp]
-theorem loc_local (U : C.Cut) : (loc C).Local U := trivial
-@[simp]
-theorem loc_apply (U : C.Cut) : loc C U = len U := rfl
-@[simp]
 theorem loc_obj (X : C.Ob) : (loc C).obj X = X.rk := rfl
-@[simp]
-theorem loc_arr (f : C.Arr) : (loc C).arr f = len f := rfl
-@[simp]
-theorem loc_gap (U V : C.Cut) : (loc C).gap U V = gap U V := rfl
-@[simp]
-theorem loc_d1 (U V : C.Cut) : (loc C).d1 U V = dist U V := rfl
 
 end Length
 end OAI.NumberTheory.BSD.RADCOM.Sheet

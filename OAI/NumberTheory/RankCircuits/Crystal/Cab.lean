@@ -50,7 +50,6 @@ lemma ext {w w' : Cab k I} (h : ∀ i σ, w i σ = w' i σ) : w = w' := by
   intro i σ; rw [loToHi_apply,hiToLo_apply,NF.Iris.up_down]
 
 @[simp] lemma branch_apply (A : k.Gal ⟶ᵢ k.mat I I) : branch A i σ = A σ := by standardize; rfl
-@[simp] lemma rove_apply (u : k.irises ⟶ᵢ k.mat I I) : rove u i σ = u i := by standardize; rfl
 @[simp] lemma vert_apply (A : k.mat I I) : vert A i σ = A := by standardize; rfl
 
 lemma one_apply : (1 : Cab k I) i σ = 1 := by standardize; rfl
@@ -70,13 +69,6 @@ lemma one_apply : (1 : Cab k I) i σ = 1 := by standardize; rfl
   exact ⟨_,fun _ => rfl⟩
 
 @[legal] lemma legal_branch : Legal (@branch k I) := by
-  legal_intro J x hx
-  obtain ⟨x,rfl⟩ := hx.internal
-  apply lit
-  standardize
-  exact ⟨_,fun _ => rfl⟩
-
-@[legal] lemma legal_rove : Legal (@rove k I) := by
   legal_intro J x hx
   obtain ⟨x,rfl⟩ := hx.internal
   apply lit

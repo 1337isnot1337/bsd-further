@@ -136,7 +136,6 @@ def sheet : Sheet := r.raw.sheet
 def obj (X : O) : r.sheet.Ob := X
 def lab (X : r.sheet.Ob) : O := X
 
-@[simp] theorem obj_lab (X : r.sheet.Ob) : r.obj (r.lab X) = X := rfl
 @[simp] theorem lab_obj (X : O) : r.lab (r.obj X) = X := rfl
 def el (X : O) : r.sheet.El →+ C.El :=
   (r.ob X).full.sg.subtype.comp (r.raw.eval X)
@@ -149,7 +148,6 @@ theorem mem_of_eval (X : O) (U : r.sheet.Cut) {x : r.sheet.El}
     (hx : x ∈ (r.obj X).full) :
     r.raw.eval X x ∈ r.raw.piece X U ↔ x ∈ U := by
   rw [r.raw.mem_piece, r.raw.single_eval_of_mem (A := X) hx]
-
 
 theorem adm_el (X : O) {U : r.sheet.Cut} (hu : U ≤ (r.obj X).full) :
     C.adm (U.sg.map (r.el X)) := by

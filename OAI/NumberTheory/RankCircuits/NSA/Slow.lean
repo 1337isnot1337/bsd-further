@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 
@@ -10,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.NSA
 
 open Filter Growth
-
 
 /-- All sufficiently slow positive infinitesimal ε (i.e., above some infinitesimal cutoff). -/
 def Slow : Filter ℝˢ where
@@ -52,7 +52,6 @@ private theorem upper_seq_tiny (c : ℕ → ℝˢ) (h : ∀ i, c i ≺ 1) :
   have t : (⊥ : Scale).Tiny b := Scale.tiny_iff.mpr (fun n => (hb n).2)
   exact ⟨b,by trop only [t],fun n => (hb n).1⟩
 
-
 instance : CountableInterFilter Slow where
   countable_sInter_mem := by
     intro S h m
@@ -66,8 +65,6 @@ instance : CountableInterFilter Slow where
     rintro _ ⟨i,rfl⟩
     exact u i ε p q ((hb i).trans e)
 
-instance : CountableInterFilter Swell := by unfold Swell; infer_instance
-
 theorem slow_pos : ∀ᶠ ε in Slow, 0 < ε := ⟨0,by trop,fun _ p _ _ => p⟩
 theorem slow_tiny : ∀ᶠ ε in Slow, ε ≺ 1 := ⟨0,by trop,fun _ _ q _ => q⟩
 theorem slow_ge {c : ℝˢ} (h : c ≺ 1) : ∀ᶠ ε in Slow, c ≤ ε := ⟨_,h,fun _ _ _ => id⟩
@@ -75,7 +72,6 @@ theorem slow_ge {c : ℝˢ} (h : c ≺ 1) : ∀ᶠ ε in Slow, c ≤ ε := ⟨_,
 theorem via_slow {P : ℝˢ → Prop} (h : ∀ᶠ ε in Slow, P ε⁻¹) : ∀ᶠ q in Swell, P q := h
 theorem via_swell {P : ℝˢ → Prop} (h : ∀ᶠ q in Swell, P q⁻¹) : ∀ᶠ ε in Slow, P ε :=
   by simpa only [Swell, eventually_map, inv_inv] using h
-
 
 theorem swell_pos : ∀ᶠ q in Swell, 0 < q := via_slow (slow_pos.mono fun _ p => inv_pos.mpr p)
 theorem swell_inf : ∀ᶠ q in Swell, 1 ≺ q :=

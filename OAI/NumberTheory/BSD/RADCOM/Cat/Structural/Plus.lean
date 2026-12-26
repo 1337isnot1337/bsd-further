@@ -40,9 +40,6 @@ variable (X Y Z : C.Ob)
 @[simp, wt] theorem src_plusSwap : (X.plusSwap Y).src = X ⊞ Y := rfl
 @[simp, wt] theorem tgt_plusSwap : (X.plusSwap Y).tgt = Y ⊞ X := rfl
 
-@[simp] theorem fst_plusSwap : Y.fst X ⊚ X.plusSwap Y = X.snd Y :=
-  fst_comp_pair rfl rfl
-
 @[simp] theorem snd_plusSwap : Y.snd X ⊚ X.plusSwap Y = X.fst Y :=
   snd_comp_pair rfl rfl rfl
 

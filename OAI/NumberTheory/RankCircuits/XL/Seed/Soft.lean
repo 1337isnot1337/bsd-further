@@ -40,9 +40,6 @@ lemma add (hx : Soft S r x) (hy : Soft S r y) : Soft S r (x+y) :=
 lemma neg (hx : Soft S r x) : Soft S r (-x) :=
   fun _ p a ↦ by simpa using hx p a
 
-lemma sub (hx : Soft S r x) (hy : Soft S r y) : Soft S r (x-y) := by
-  rw [sub_eq_add_neg]; exact hx.add hy.neg
-
 lemma sum {ι} {s : Finset ι} {f : ι → K} (hr : 0 ≤ r) (h : ∀ i ∈ s, Soft S r (f i)) :
     Soft S r (∑ i ∈ s, f i) :=
   Finset.sum_induction f (Soft S r) (fun _ _ ↦ add) (zero hr) h

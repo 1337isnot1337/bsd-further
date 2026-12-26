@@ -154,12 +154,6 @@ instance [F.StrictQuot] : h.map.StrictQuot where
       Map.StrictQuot.proj _ _ ((S.pt i).dom_all _), pt_map_ob, pt_map_cut]
 
 omit [F.PP] in
-instance [F.Faithful] : h.map.Faithful where
-  inj p _ _ e := R.faithful p fun i => by
-    apply Map.Faithful.inj (by wt) (F.dom_all _) (by wt)
-    rw [← pt_map_arr h, ← pt_map_arr h, e]
-
-omit [F.PP] in
 instance [F.Full] [F.Faithful] : h.map.Full where
   surj X Y _ _ g hg := by
     have h0 := S.isHom_raw_of_on hg

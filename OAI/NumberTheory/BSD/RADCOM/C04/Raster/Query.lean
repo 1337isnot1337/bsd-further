@@ -22,8 +22,6 @@ def All (good : P → Prop) (m : Mask g P) : Prop := ∀ i, good (m.label i)
 
 def map (f : P → P') (m : Mask g P) : Mask g P' := ⟨m.active, f ∘ m.label⟩
 
-@[simp] lemma active_map (f : P → P') (m : Mask g P) :
-    (m.map f).active = m.active := rfl
 @[simp] lemma label_map (f : P → P') (m : Mask g P) (i) :
     (m.map f).label i = f (m.label i) := rfl
 
@@ -34,9 +32,6 @@ lemma All.map {m : Mask g P} {good : P → Prop} {good' : P' → Prop} {f : P �
 
 /-- Scoring function for ages, ignoring the labels. -/
 def score (m : Mask g P) (y : Fin g → ℝ) : ℝ := ∑ i ∈ m.active, y i
-
-@[simp] lemma score_map (f : P → P') (m : Mask g P) (y) :
-    (m.map f).score y = m.score y := rfl
 
 variable [Zero P] [Zero P']
 

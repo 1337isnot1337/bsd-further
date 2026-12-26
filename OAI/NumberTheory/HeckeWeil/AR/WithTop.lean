@@ -179,11 +179,6 @@ lemma _root_.LowerSemicontinuous.wtMul {X : Type*} [TopologicalSpace X]
     LowerSemicontinuous (fun x => ↑r * f x) :=
   (continuous_scale h).comp_lowerSemicontinuous hf (fun _ _ => mul_le h)
 
-lemma _root_.Filter.Tendsto.wtMul {X : Type*} {l : Filter X}
-    {f : X → WithTop ℝ} (hf : Tendsto f l (𝓝 x)) (h : 0 ≤ r) :
-    Tendsto (fun i => ↑r * f i) l (𝓝 (↑r * x)) :=
-  ((continuous_scale h).tendsto _).comp hf
-
 lemma add_mul (ha : 0 ≤ a) (hb : 0 ≤ b) (x : WithTop ℝ) :
     ↑(a + b : ℝ) * x = ↑a * x + ↑b * x := by
   rcases ha.eq_or_lt with h | h

@@ -191,10 +191,6 @@ lemma le (hf : R.Form f) (hx : R.Le a x) (hy : R.Le b y) :
     R.Le (a+b) (f x y) :=
   hf.pass le_all.hardy le_all.hardy le_all.hardy le_prod hx hy
 
-lemma pos (hf : R.Form f) (hx : R.Pos x) (hy : R.Pos y) :
-    R.Pos (f x y) :=
-  hf.pass ge_all.hardy ge_all.hardy ge_all.hardy pos_prod hx hy
-
 lemma rate (hf : R.Form f) (hx : R.Rate a x) (hy : R.Rate b y) :
     R.Rate (a+b) (f x y) :=
   ⟨hf.ge hx.ge hy.ge,hf.le hx.le hy.le⟩
@@ -271,14 +267,6 @@ lemma port (hf : R.Double r f x) (h : ∀ i j a b, R.Join i j a b r → P (f i j
     exact h i j _ _ hj
   · rw [hf.support i j hj]
     exact P.zero
-
-lemma sub (hf : R.Double r f x) (hg : R.Double r g y) :
-    R.Double r (fun i j => f i j - g i j) (x-y) where
-  total := by
-    obtain ⟨_,p,q⟩ := hf.total
-    obtain ⟨_,p',q'⟩ := hg.total
-    exact ⟨_,p.sub p',fun i => (q i).sub (q' i)⟩
-  support i j h := sub_eq_zero.mpr ((hf.support i j h).trans (hg.support i j h).symm)
 
 lemma sum {J : Type*} {f : J → R.I → R.I → R.A} {x : J → R.A}
     (h : ∀ k, R.Double r (f k) (x k)) (s : Finset J) :

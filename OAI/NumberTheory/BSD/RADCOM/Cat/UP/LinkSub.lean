@@ -81,9 +81,6 @@ def sub (l : F.UPLink) (A : ∀ i, (C i).Cut) : F.UPLink :=
 @[simp, wt] theorem src_sub (l : F.UPLink) (A) :
     (l.sub A).src = fun i => (l.src i).sub (A i) := rfl
 
-@[simp, wt] theorem tgt_sub (l : F.UPLink) (A) :
-    (l.sub A).tgt = l.tgt.sub (l.cut A) := rfl
-
 theorem Arr.incl (l : F.UPLink) (A) :
     (l.sub A).Arr l (fun i => (l.src i).incl (A i)) (l.tgt.incl (l.cut A)) :=
   select_spec (exists_sub l A)
@@ -107,26 +104,10 @@ def quot (l : F.UPLink) (A : ∀ i, (C i).Cut) : F.UPLink :=
 @[simp, wt] theorem src_quot (l : F.UPLink) (A) :
     (l.quot A).src = fun i => (l.src i).quot (A i) := rfl
 
-@[simp, wt] theorem tgt_quot (l : F.UPLink) (A) :
-    (l.quot A).tgt = l.tgt.quot (l.cut A) := rfl
-
 theorem Arr.proj (l : F.UPLink) (A : ∀ i, (C i).Cut) :
     l.Arr (l.quot A) (fun i => (l.src i).proj (A i)) (l.tgt.proj (l.cut A)) :=
   select_spec (exists_quot l A)
 
 end
-
-variable [∀ i, (C i).Ab] [D.Ab]
-
-def cell (l : F.UPLink) (A B : ∀ i, (C i).Cut) : F.UPLink :=
-  (l.sub B).quot (fun i => ((l.src i).incl (B i)).comap (A i))
-
-@[simp, wt] theorem src_cell (l : F.UPLink) (A B) :
-    (l.cell A B).src = fun i => (l.src i).cell (A i) (B i) := rfl
-
-@[simp, wt] theorem tgt_cell (l : F.UPLink) (A B) :
-    (l.cell A B).tgt = l.tgt.cell (l.cut A) (l.cut B) := by
-  rw [cell, tgt_quot, (Arr.incl l B).cut_comap]
-  rfl
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Map.UPLink

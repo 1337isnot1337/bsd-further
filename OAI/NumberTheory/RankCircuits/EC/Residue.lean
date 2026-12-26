@@ -132,10 +132,6 @@ lemma zero_iff (hx : Red e x r) : r = 0 ↔ (World.fin e).v x < 1 := by
 lemma eq_iff (hx : Red e x r) (hy : Red e y s) :
     r = s ↔ (World.fin e).v (x-y) < 1 := by rw [←(hx.sub hy).zero_iff, sub_eq_zero]
 
-lemma close (hx : Red e x r) (h : (World.fin e).v (y-x) < 1) : Red e y r := by
-  obtain ⟨s,hs⟩ := of_int e (x := y) (by cash only [h,hx.bound])
-  exact (hs.eq_iff hx).mpr h ▸ hs
-
 end Red
 
 instance : CharP (RF p) p.val where

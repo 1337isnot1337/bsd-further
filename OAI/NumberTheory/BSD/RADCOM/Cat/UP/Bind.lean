@@ -28,9 +28,6 @@ variable {F : (UP U C).Map D} {A : ∀ i, (C i).Ob} {B : D.Ob}
 
 def Bind.link (b : F.Bind A B) : F.UPLink := { b with src := A, tgt := B }
 
-@[simp] lemma Bind.src_link (b : F.Bind A B) : b.link.src = A := rfl
-@[simp] lemma Bind.tgt_link (b : F.Bind A B) : b.link.tgt = B := rfl
-
 def UPLink.bind (l : F.UPLink) : F.Bind l.src l.tgt := { l with }
 
 @[simp] lemma UPLink.link_bind (l : F.UPLink) : l.bind.link = l := rfl

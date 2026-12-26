@@ -88,11 +88,3 @@ theorem align
   exact h.smul _
 
 end Board.Tuned
-
-
-variable {x : HP S (HFin m)} {p : HP S A} {k : A ⟶ᵢ fixed ℤ}
-
-omit [HIdx S] in
-lemma Ready.get (hm : Vol m) (hx : hpOrth x p) (hk : Loads k) :
-    Ready x (icomp k (hpGet p)) :=
-  ⟨hm, by intro s; rw [icomp_apply]; exact hk _, hx.get.map k⟩

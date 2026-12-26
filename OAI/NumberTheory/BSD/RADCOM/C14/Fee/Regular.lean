@@ -55,18 +55,6 @@ variable [BackAPI]
 
 namespace StepF
 
-@[wt] theorem inf (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x ⊓ y) := by
-  have e : x.host = y.host := hx.host.trans hy.host.symm
-  refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.inf hy.simple e⟩
-  rw [cut_inf e]
-  exact (hx.regular t).inf (hy.regular t)
-
-@[wt] theorem sup (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x ⊔ y) := by
-  have e : x.host = y.host := hx.host.trans hy.host.symm
-  refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.sup hy.simple e⟩
-  rw [cut_sup e]
-  exact (hx.regular t).sup (hy.regular t)
-
 @[wt] theorem add (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x + y) := by
   have e : x.host = y.host := hx.host.trans hy.host.symm
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.add hy.simple e⟩
@@ -114,16 +102,6 @@ end StepF
   split
   · exact a.free_full
   · exact a.free_bot
-
-@[wt] theorem Free.test_indic (h : W.Free A X) :
-    W.TestF A ((W.H A).indic X) := by
-  refine ⟨⟨rfl, fun u => ?_⟩, simple_indic ..⟩
-  rw [cut_indic h.le]
-  split
-  · exact h.neutral.free_full
-  split
-  · exact h
-  · exact h.neutral.free_bot
 
 namespace TestF
 

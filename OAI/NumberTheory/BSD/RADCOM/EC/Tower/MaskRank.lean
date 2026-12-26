@@ -58,20 +58,6 @@ theorem disjoint_rowSpace_colsOn {s t : Set κ} (A : QMat ι κ) (B : QMat γ κ
 
 end
 
-section
-
-variable {A : QMat ι κ} {B : QMat ι γ}
-
-theorem ColLE.colsOn (h : A.ColLE B) (s : Set κ) : (A.colsOn s).ColLE B := by
-  obtain ⟨M, rfl⟩ := h
-  rw [colsOn_mul]
-  exact mul_colLE ..
-
-@[simp]
-theorem colsOn_colLE (A : QMat ι κ) (s : Set κ) : (A.colsOn s).ColLE A := (ColLE.refl A).colsOn s
-
-end
-
 end QMat
 
 namespace HMat

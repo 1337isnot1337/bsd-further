@@ -210,8 +210,6 @@ lemma defect_univ_le (t) : defect E t univ ≤ ENNReal.ofReal t⁻¹ := by
   apply le_trans (Measure.restrict_le_self _)
   rw [Measure.map_apply (by fun_prop) MeasurableSet.univ, preimage_univ, measure_univ]
 
-instance (t) : IsFiniteMeasure (defect E t) := ⟨(defect_univ_le E t).trans_lt ENNReal.ofReal_lt_top⟩
-
 omit [BorelSpace E] in
 lemma ν_of_nonpos (ht : t ≤ 0) : ν E t = 0 := by
   rw [ν, blend, radialLaw,
