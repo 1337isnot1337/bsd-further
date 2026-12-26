@@ -186,11 +186,10 @@ theorem price_add_triangle
 
 end DiagonalPrice
 
-/-! # Uniform support bounds control polytope prices
+/-! # Inclusion from support order
 
-A fixed polytope containing the unit ball absorbs errors in support values.
-Separation of a point from a finite convex hull detects inclusion by testing
-against unit vectors.
+The price only needs to respect the order on support functions. We obtain this
+from monotonicity on finite sets and invariance under adding interior or boundary points.
 -/
 
 namespace DiagonalPrice
@@ -227,67 +226,20 @@ private theorem mem_hull_of_forall_unit
     simp only [real_inner_smul_left] at hxy
     exact ⟨y, hy, le_of_mul_le_mul_left hxy (inv_pos.mpr hpos)⟩
 
-private theorem subset_hull_add_of_support_le
-    (S T Q : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (hQ : Q.Nonempty)
-    (hball : closedBall (0 : E) 1 ⊆ convexHull ℝ (Q : Set E))
-    (ε : ℝ) (h : ∀ u ∈ sphere (0 : E) 1, support S hS u ≤ support T hT u + ε)
-    : (S : Set E) ⊆ convexHull ℝ ((T + Q.image (ε • ·) : Finset E) : Set E) := by
+private theorem price_le_of_support_le
+    {δ : Finset E → ℝ} (hj : JointlyConvexPrice δ)
+    (hm : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
+    (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty)
+    (h : sphereSupport P hP ≤ sphereSupport Q hQ) : δ P ≤ δ Q := by
+  refine (hm hP (Finset.subset_union_right (s₁ := Q))).trans_eq
+    (price_union_of_subset_convexHull hj hm Q P hQ ?_)
   intro x hx
-  apply mem_hull_of_forall_unit _ (hT.add (hQ.image _))
+  apply mem_hull_of_forall_unit _ hQ
   intro u hu
-  have hus : u ∈ sphere (0 : E) 1 := by simpa using hu
-  obtain ⟨y, hy, hsup⟩ := T.exists_mem_eq_sup' hT (fun y ↦ ⟪u, y⟫)
-  refine ⟨y + ε • u, ?_, ?_⟩
-  · rw [Finset.coe_add, Finset.coe_image, convexHull_add]
-    have hscale : ε • u ∈ convexHull ℝ ((fun y : E ↦ ε • y) '' (Q : Set E)) := by
-      change ε • u ∈ convexHull ℝ (ε • (Q : Set E))
-      rw [convexHull_smul]
-      exact Set.smul_mem_smul_set (hball (sphere_subset_closedBall hus))
-    exact Set.add_mem_add (subset_convexHull ℝ (T : Set E) hy) hscale
-  · have hl : ⟪u, x⟫ ≤ support S hS u := S.le_sup' _ hx
-    have hr : support T hT u = ⟪u, y⟫ := hsup
-    simpa only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu, one_pow,
-        mul_one, hr]
-      using hl.trans (h u hus)
-
-/--
-Uniform support approximation on the unit sphere bounds the price error by
-the same error times the price of a fixed polytope containing the unit ball.
--/
-theorem exists_price_lipschitz_of_jointConvex
-    (δ : Finset E → ℝ)
-    (hjoint : JointlyConvexPrice δ) (hmono : ∀ ⦃S T : Finset E⦄, S.Nonempty → S ⊆ T → δ S ≤ δ T)
-    (hscale : ∀ (S : Finset E), S.Nonempty → ∀ r : ℝ, 0 < r → δ (S.image (r • ·)) = r * δ S)
-    : ∃ C : ℝ, ∀ ε > 0, ∀ S T : Finset E, ∀ hS : S.Nonempty, ∀ hT : T.Nonempty,
-      (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) → |δ S - δ T| ≤ C * ε := by
-  obtain ⟨Q, hQball, _⟩ :=
-    (convex_closedBall (0 : E) 1).exists_subset_interior_convexHull_finset_of_isCompact
-      (isCompact_closedBall _ _) (t := Set.univ) Filter.univ_mem
-  have hball := hQball.trans interior_subset
-  have hQ : Q.Nonempty := by
-    by_contra! h
-    subst Q
-    simpa using hball (show (0 : E) ∈ closedBall 0 1 by simp)
-  refine ⟨δ Q, ?_⟩
-  intro ε he S T hS hT h
-  have hdir
-      (A B : Finset E) (hA : A.Nonempty) (hB : B.Nonempty)
-      (hAB : ∀ u ∈ sphere (0 : E) 1, support A hA u ≤ support B hB u + ε)
-      : δ A ≤ δ B + ε * δ Q := by
-    let P := B + Q.image (ε • ·)
-    have hP : P.Nonempty := hB.add (hQ.image _)
-    have hsub := subset_hull_add_of_support_le A B Q hA hB hQ hball ε hAB
-    calc
-      δ A
-        ≤ δ (P ∪ A) := hmono hA Finset.subset_union_right
-      _ = δ P := price_union_of_subset_convexHull hjoint hmono P A hP hsub
-      _ ≤ δ B + δ (Q.image (ε • ·)) :=
-        price_add_le_of_jointConvex δ hjoint hscale B _ hB (hQ.image _)
-      _ = _ := by rw [hscale Q hQ ε he]
-  have hST := hdir S T hS hT (fun u hu ↦ by linarith [(abs_le.mp (h u hu)).2])
-  have hTS := hdir T S hT hS (fun u hu ↦ by linarith [(abs_le.mp (h u hu)).1])
-  rw [mul_comm]
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
+  obtain ⟨y, hy, he⟩ := Finset.exists_mem_eq_sup' hQ (fun y ↦ ⟪u, y⟫)
+  refine ⟨y, subset_convexHull ℝ _ hy, ?_⟩
+  exact (P.le_sup' (fun y ↦ ⟪u, y⟫) hx).trans
+    ((h ⟨u, by simpa using hu⟩).trans_eq he)
 
 end
 
@@ -318,10 +270,9 @@ end DiagonalPrice
 
 /-! # From triangle support density to the homogeneous flat diagonal law
 
-Adding a triangle leaves the difference between price and Gaussian mean
-width unchanged. This lets us shift the support-norm estimate by any signed
-triangle support, hence by their full linear span. Density then forces the
-difference to vanish on every polytope.
+Approximate a support difference from **above**. This gives exact inclusion
+after adding triangles to the two configurations. Only the known Gaussian
+width needs a continuity estimate. No regularity of the unknown price is needed.
 -/
 
 namespace DiagonalPrice
@@ -335,7 +286,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 /--
-Triangle additivity identifies a support-Lipschitz price on the homogeneous
+Triangle additivity identifies an order-preserving price on the homogeneous
 flat once the continuous triangle supports have dense linear span.
 -/
 theorem price_eq_meanWidth_of_dense_triangleSupports
@@ -343,8 +294,8 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
     (δ : Finset E → ℝ) (hzero : δ {0} = 0)
     (hadd : ∀ (S : Finset E),
       S.Nonempty → ∀ a b c : E, δ (S + {a, b, c}) = δ S + (dist a b + dist b c + dist c a) / 2)
-    (hL : ∃ C : ℝ, ∀ ε > 0, ∀ S T : Finset E, ∀ hS : S.Nonempty, ∀ hT : T.Nonempty,
-      (∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε) → |δ S - δ T| ≤ C * ε)
+    (hmono : ∀ P Q : Finset E, ∀ hP : P.Nonempty, ∀ hQ : Q.Nonempty,
+      sphereSupport P hP ≤ sphereSupport Q hQ → δ P ≤ δ Q)
     (S : Finset E) (hS : S.Nonempty)
     : δ S = meanWidth S hS := by
   let D (P : Finset E) (hP : P.Nonempty) := δ P - meanWidth P hP
@@ -356,23 +307,32 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
     have hw := meanWidth_triangle (0 : E) 0 0
     simp at hw
     simp [D, hzero, hw]
-  obtain ⟨C, hC⟩ := hL
   let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
-  have hbound (ε : ℝ) (hε : 0 < ε) : |D S hS| ≤ (C + A) * ε := by
-    -- Translate the error estimate itself through the span. A signed triangle
-    -- can be absorbed on the two sides without changing either defect.
+  have compare (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty) : D P hP ≤ D Q hQ := by
+    apply sub_nonpos.mp
+    refine BSD.RADCOM.nonpos_of_halving (P := fun ε : ℝ ↦ 0 < ε) one_pos
+      (fun _ hε ↦ half_pos hε) (b := 2 * A) ?_
+    intro ε hε
+    -- The signed triangle shift preserves the defect on either side.
     let B (g : C(sphere (0 : E) 1, ℝ)) :=
       ∀ (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty),
-        ‖sphereSupport P hP - sphereSupport Q hQ - g‖ ≤ ε → |D P hP - D Q hQ| ≤ (C + A) * ε
+        dist (sphereSupport P hP - sphereSupport Q hQ + ContinuousMap.const _ ε) g < ε →
+          D P hP - D Q hQ ≤ ε * (2 * A)
     have base : B 0 := by
-      intro P Q hP hQ h
-      rw [sub_zero] at h
-      have close (u : E) (hu : u ∈ sphere (0 : E) 1) : |support P hP u - support Q hQ u| ≤ ε :=
-        ((sphereSupport P hP - sphereSupport Q hQ).norm_coe_le_norm ⟨u, hu⟩).trans h
-      unfold D
-      rw [sub_sub_sub_comm, add_mul]
-      exact (abs_sub _ _).trans
-        (add_le_add (hC ε hε P Q hP hQ close) (abs_meanWidth_sub_le P Q hP hQ close))
+      intro U V hU hV h
+      have bounds (u : sphere (0 : E) 1) :
+          |support U hU u - support V hV u + ε| < ε := by
+        have hu := (ContinuousMap.dist_lt_iff hε).mp h u
+        rw [Real.dist_eq, ContinuousMap.zero_apply, sub_zero] at hu
+        exact hu
+      have price := hmono U V hU hV fun u ↦
+        show support U hU u ≤ support V hV u by linarith [(abs_lt.mp (bounds u)).2]
+      have width := abs_meanWidth_sub_le V U hV hU (ε := 2 * ε) fun u hu ↦ by
+        obtain ⟨l, r⟩ := abs_lt.mp (bounds ⟨u, hu⟩)
+        dsimp only at l r
+        exact abs_le.mpr ⟨by linarith, by linarith⟩
+      unfold D A
+      linarith only [price, le_of_abs_le width]
     have shift (g) (hg : g ∈ Submodule.span ℝ (triangleSupports E)) : ∀ t, B t → B (t + g) := by
       induction hg using Submodule.closure_induction with
       | zero => simp
@@ -400,22 +360,15 @@ theorem price_eq_meanWidth_of_dense_triangleSupports
         rw [sphereSupport_add P _ hP (ne u), sphereSupport_add Q _ hQ (ne s), scaled _ hu,
           scaled _ hs]
         rw [sub_smul] at h
-        have reorder (x y p q z : C(sphere (0 : E) 1, ℝ))
-            : x + p - (y + q) - z = x - y - (z + (q - p)) := by
-          abel
-        rw [reorder]
-        exact h
-    obtain ⟨g, hg, hd⟩ := Metric.mem_closure_iff.mp (hdense (sphereSupport S hS)) ε hε
-    rw [dist_eq_norm] at hd
-    have bg : B g := by simpa only [zero_add] using shift g hg 0 base
-    simpa only [h0, sub_zero] using
-      bg S {0} hS (Finset.singleton_nonempty _)
-        (by simpa only [sphereSupport_zero, sub_zero] using hd.le)
-  -- The bound holds for every positive ε, and positive ε can be halved.
-  have hz : |D S hS| ≤ 0 :=
-    BSD.RADCOM.nonpos_of_halving (P := fun ε : ℝ ↦ 0 < ε) one_pos (fun _ hε ↦ half_pos hε)
-      fun ε hε ↦ (hbound ε hε).trans_eq (mul_comm _ _)
-  exact sub_eq_zero.mp (abs_nonpos_iff.mp hz)
+        rw [dist_eq_norm] at h ⊢
+        convert h using 2
+        abel
+    obtain ⟨g, hg, hd⟩ := Metric.mem_closure_iff.mp
+      (hdense (sphereSupport P hP - sphereSupport Q hQ + ContinuousMap.const _ ε)) ε hε
+    exact (show B g by simpa only [zero_add] using shift g hg 0 base) P Q hP hQ hd
+  have eq := (compare S {0} hS (Finset.singleton_nonempty _)).antisymm
+    (compare _ _ (Finset.singleton_nonempty _) hS)
+  exact sub_eq_zero.mp (eq.trans h0)
 
 /--
 For a homogeneous price, wire normalization and the half-perimeter upper
@@ -437,7 +390,7 @@ theorem homogeneousFlatLaw_of_triangle_le
   have hseg := price_add_segment δ hmono htrans hsubmod hsum hpair
   exact price_eq_meanWidth_of_dense_triangleSupports dense_span_triangleSupports δ (hsingle 0)
     (price_add_triangle δ hsum hseg hupper)
-    (exists_price_lipschitz_of_jointConvex δ hjoint hmono hscale) S hS
+    (price_le_of_support_le hjoint hmono) S hS
 
 end
 
