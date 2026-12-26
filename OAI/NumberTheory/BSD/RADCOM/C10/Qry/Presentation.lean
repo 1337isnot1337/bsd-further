@@ -114,36 +114,24 @@ private theorem splits_diff {e : PinEmb P Q} {f : K ↪ J}
     let X₂ := (PinEmb.sum_pad Unit hs hp).anc.block Y (X.select f)
     ∃ B : QMat I (J ⊕ Unit),
       B * O.adj = 0 ∧ B * (u.vcat (1 : QCol Unit)) = 0 ∧ X₁.mat - X₂.mat = O.adj * B + B.adj * O := by
+  -- The projections onto the fresh and old anchors are complementary.
+  have fresh : (QMat.select f).adj * QMat.select f =
+      1 - (QMat.select e.anc).adj * QMat.select e.anc :=
+    (sub_eq_iff_eq_add'.mpr hs.resolution.symm).symm
   refine ⟨QMat.hcat
       (QMat.select e.anc * X.mat * (QMat.select f).adj * QMat.select f)
       (-(QMat.select e.anc * (X.mat * u))), ?_, ?_, ?_⟩
-  · have ho : QMat.select f * (QMat.select e.anc).adj = 0 := by
-      simpa [qmat_simp] using congrArg QMat.adj hs.orthogonal
-    hblock; simp only [qmat_simp, QMat.mul_assoc, ho]
-  · have hr : (QMat.select e.anc).adj * QMat.select e.anc + (QMat.select f).adj * QMat.select f = 1 :=
-      hs.resolution
-    have h1 : (QMat.select f).adj * (QMat.select f * u) = u := by
-      have := congrArg (· * u) hr
-      simp only [qmat_simp, QMat.mul_assoc, hz] at this
-      exact this
-    hblock; simp only [qmat_simp, QMat.mul_assoc, h1]
+  · hblock
+    simp only [qmat_simp, QMat.mul_assoc, hs.symm.orthogonal]
+  · hblock
+    simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq fresh, hz]
   · unfold Split.block
     rw [PinEmb.select_pad]
     change (X.pull (QMat.select Sum.inl) + (HMat.scalar d).pull (QMat.select Sum.inr)).mat -
       (_ + (X.select f).pull (QMat.select (fun i => Sum.inl (f i)))).mat = _
-    have hr := hs.resolution
-    have htop : X.mat - ((QMat.select e.anc).adj * (QMat.select e.anc * (X.mat * ((QMat.select e.anc).adj * QMat.select e.anc))) +
-        (QMat.select f).adj * (QMat.select f * (X.mat * ((QMat.select f).adj * QMat.select f)))) =
-        (QMat.select e.anc).adj * (QMat.select e.anc * (X.mat * ((QMat.select f).adj * QMat.select f))) +
-        (QMat.select f).adj * (QMat.select f * (X.mat * ((QMat.select e.anc).adj * QMat.select e.anc))) := by
-      have h1 : X.mat = ((QMat.select e.anc).adj * QMat.select e.anc + (QMat.select f).adj * QMat.select f) *
-          X.mat * ((QMat.select e.anc).adj * QMat.select e.anc + (QMat.select f).adj * QMat.select f) := by
-        rw [hr, QMat.one_mul, QMat.mul_one]
-      conv_lhs => arg 1; rw [h1]
-      simp only [qmat_simp, QMat.mul_assoc]; abel
     hblock
-    simp only [qmat_simp, QMat.mul_assoc]
-    repeat (first | apply And.intro | trivial | exact htop | abel)
+    simp only [qmat_simp, QMat.mul_assoc, fresh, QMat.mul_assoc_of_eq fresh]
+    repeat (first | apply And.intro | trivial | abel)
 
 variable {ι : Type} [Fintype ι] {s : Kit} {Y : s.N.Ob}
 
@@ -186,17 +174,10 @@ private theorem raw_eq_unit {X : HMat J} (hx : Q.Legal X)
   let q' := Sum.elim q (fun _ : Unit => Signal.std 1)
   have hcol : sigCol q' = (sigCol q).vcat 1 := by
     refine QMat.ext ?_
-    rintro (i|j) k
-    · rfl
-    · cases k; cases j
-      rw [sigCol_apply]
-      change (Signal.std 1).q = (1 : QCol Unit) () ()
-      simp [QMat.one_apply]
+    rintro (i | ⟨⟩) ⟨⟩ <;> simp [q', QMat.one_apply]
   have hq : q' ∘ (e.pad Unit).anc = unitSig I := by
     funext i
-    rcases i with i|i
-    · exact hf.zero i
-    · rfl
+    exact Sum.casesOn i (fun j => hf.zero j) (fun _ => rfl)
   let g := e.trans (Q.mapEmb (.inl : J ↪ J ⊕ Unit))
   rw [← hq]
   have h₁ := PinEmb.sum_inl Q Unit
