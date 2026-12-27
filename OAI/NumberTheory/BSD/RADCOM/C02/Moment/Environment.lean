@@ -196,31 +196,13 @@ private lemma good_ten (hx : (D.desk _ _).Good x) (hz : (D.desk _ _).Good z) :
   obtain ⟨_,_,b,q⟩ := hz.lower
   exact ⟨h.fair_ten hx.fair hz.fair, _,_, X.ten_mono a b, h.align_ten p q⟩
 
-private lemma q_prod (hx : (D.desk _ _).Good x) (hz : (D.desk _ _).Good z) (hJ : 0 < J) :
-    (D.desk _ _).q (X.ten x z) (Y _ _).o J =
-      (D.desk _ _).q x (Y _ _).o J + (D.desk _ _).q z (Y _ _).o J := by
-  have := h.desk
-  unfold Desk.q Desk.R
-  rw [h.Q_prod hx.fair hz.fair hJ, ENNReal.toReal_mul, Real.log_mul, mul_add]
-  · exact (hx.R_pos (Desk.good_o _) hJ).ne'
-  · exact (hz.R_pos (Desk.good_o _) hJ).ne'
-
-private lemma v_prod (hx : (D.desk _ _).Good x) (hz : (D.desk _ _).Good z) :
-    (D.desk _ _).v (X.ten x z) = (D.desk _ _).v x + (D.desk _ _).v z := by
-  have := h.desk
-  exact tendsto_nhds_unique_of_eventuallyEq (h.good_ten hx hz).q_v
-    (hx.q_v.add hz.q_v) ((eventually_gt_atTop 0).mono fun _ => h.q_prod hx hz)
-
 private lemma gen_ten (hx : (D.desk _ _).Gen x) (hz : (D.desk _ _).Gen z) :
     (D.desk _ _).Gen (X.ten x z) := by
   have := h.desk
-  obtain ⟨C,k⟩ := hx.qerr_bounded
-  obtain ⟨E,l⟩ := hz.qerr_bounded
-  refine (h.good_ten hx.toGood hz.toGood).gen (C := C+E) ?_
-  filter_upwards [k, l, eventually_gt_atTop 0] with J k l hJ
-  rw [h.q_prod hx.toGood hz.toGood hJ, h.v_prod hx.toGood hz.toGood,
-    add_sub_add_comm, mul_add]
-  exact add_le_add k l
+  refine (h.good_ten hx.toGood hz.toGood).gen_of_R_mul hx hz ?_
+  intro J hJ
+  unfold Desk.R
+  rw [h.Q_prod hx.fair hz.fair hJ, ENNReal.toReal_mul]
 
 end Ten
 
