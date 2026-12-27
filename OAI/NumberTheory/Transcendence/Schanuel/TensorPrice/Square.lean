@@ -207,10 +207,7 @@ public theorem of_estimates
   wirelaws := laws
   stretch := stretch
   compact := Price.compact
-  summation p := p.summation
-  width_mono p := fun _ _ => p.width_mono
   d_width p := p.d_width
-  width_star p := p.width_star
   cost p r := p.cost r
   colocate := Price.colocate
   move := Price.move

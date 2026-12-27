@@ -352,25 +352,8 @@ class Laws : Prop where
     : ∃ q : Price K T, q.pull i = p ∧ ∀ x, q x ≤ (1 - t) * p (Obj.map f x) + t * p (Obj.map g x)
   compact {K S : Type} [Field K] (D : S → S → ℝ)
     : IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
-  /-- Sharp sum cost at the actual site set. -/
-  summation
-    {K S : Type} [Field K]
-    (p : Price K S)
-    {X I J : Type} [Finite X] [Finite I] [Fintype J] [Nonempty J]
-    (L : Layout S X)
-    (t : J → X → K)
-    (g : I → S) (h : L.supp ⊆ Set.range g)
-    : ∃ j, p (Raw.of L (∑ j, t j)).obj ≤ p (Raw.of L (t j)).obj + p.width g * bits J
-  width_mono
-    {K S : Type} [Field K]
-    (p : Price K S)
-    {I J : Type} [Finite I] [Finite J]
-    (f : I → S) (g : J → S) (h : Set.range f ⊆ Set.range g)
-    : p.width f ≤ p.width g
   d_width {K S : Type} [Field K] (p : Price K S) {I : Type} [Finite I] (g : I → S) (i j : I)
     : p.d (g i) (g j) ≤ p.width g
-  width_star {K S : Type} [Field K] (p : Price K S) {I : Type} [Fintype I] (g : I → S) (a : S)
-    : p.width g ≤ ∑ i, p.d a (g i)
   /-- Format bound via width. -/
   cost
     {K S : Type} [Field K]

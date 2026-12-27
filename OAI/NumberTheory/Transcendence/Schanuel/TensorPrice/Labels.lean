@@ -280,17 +280,6 @@ lemma colocate (x : Obj K S') (a : S) :
     fun _ _ e => congrArg r.val (r.lay.separate (fun i => e i rfl))
   exact h.pure
 
-lemma width_star [Fintype I] (g : I → S) (a : S) :
-    p.width g ≤ ∑ i, p.d a (g i) := by
-  let r := Raw.label K g (Fin 2)
-  let c (i : I) (x : I → Fin 2) := x i
-  have h (i : I) : r.lay.At (g i) (c i) := fun _ _ e => e i rfl
-  refine (p.relay_cost r.val (r.lay.map (fun _ => a)) r.lay c g (fun _ => a)
-    (fun i => (h i).map _) h (fun _ _ e => funext e)).trans ?_
-  change p (Obj.map (fun _ => a) r.obj) + _ ≤ _
-  simp_rw [p.colocate, zero_add, bits_two, mul_one]
-  exact le_of_eq (Finset.sum_congr rfl (fun i _ => p.d_symm _ _))
-
 lemma move (r : Raw K S') (s : Finset S') (hs : r.lay.supp ⊆ s) (f g : S' → S) :
     p (Obj.map f r.obj) ≤ p (Obj.map g r.obj) + (∑ i ∈ s, p.d (f i) (g i)) * bits r.X := by
   by_cases z : r.obj = 0
@@ -431,16 +420,6 @@ lemma sum_hit (L : Layout S X) (t : J → X → K)
   rw [← p.label]
   exact ⟨j,(mul_ne_zero_iff.mp hz).1,
     k.trans ((p.le_pay hx).trans (e.le.trans (p.mul_le _ _)))⟩
-
-lemma summation (L : Layout S X) (t : J → X → K)
-    (g : I → S) (h : L.supp ⊆ Set.range g) :
-    ∃ j, p (Raw.of L (∑ j, t j)).obj ≤ p (Raw.of L (t j)).obj + p.width g * bits J := by
-  by_cases z : (Raw.of L (∑ j, t j)).obj = 0
-  · rw [z,p.zero]
-    exact ⟨Classical.ofNonempty,
-      add_nonneg (p.nonneg _) (mul_nonneg (p.width_nonneg _) (bits_nonneg _))⟩
-  obtain ⟨_,_,b⟩ := p.sum_hit L t g h z
-  exact ⟨_,b⟩
 
 end Price
 
