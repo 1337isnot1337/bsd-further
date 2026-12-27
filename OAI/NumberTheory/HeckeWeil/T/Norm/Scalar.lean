@@ -26,16 +26,13 @@ lemma scalar_sum [Fintype X] (f : X → K) :
   · rw [C.c_arch h, add_halves, ← C.uncharge_strictMono.le_iff_le, C.uncharge_scalar,
       C.uncharge_soft]
     simpa only [C.uncharge_scalar] using C.abv.sum_le Finset.univ f
-  generalize ha : soft _ (fun x => C.scalar (f x)) = a
-  have h0 (x) : C.scalar (f x) ≤ a := ha ▸
-    OAI.NumberTheory.ExtendedRiemannHypothesis.le_soft (add_nonneg C.c_nonneg C.c_nonneg) (fun x => C.scalar (f x)) x
-  rw [scalar, C.charge_le (C.abv.nonneg _)]
-  induction (Finset.univ : Finset X) using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, map_zero]; exact C.uncharge_nonneg _
-  | insert x s hx ih =>
-    rw [Finset.sum_insert hx]
-    exact (C.ultra h _ _).trans
-      (max_le ((C.charge_le (C.abv.nonneg _)).mp (h0 x)) ih)
+  rcases isEmpty_or_nonempty X with hX | hX
+  · simp
+  -- A nonempty ultrametric sum is bounded by one of its summands.
+  obtain ⟨x, -, hx⟩ := (C.ultra h).finset_image_add_of_nonempty f Finset.univ_nonempty
+  exact (C.charge_mono (C.abv.nonneg _) hx).trans
+    (OAI.NumberTheory.ExtendedRiemannHypothesis.le_soft
+      (add_nonneg C.c_nonneg C.c_nonneg) (fun x => C.scalar (f x)) x)
 
 variable {I : Type} [Fintype I] [Finite X]
 
