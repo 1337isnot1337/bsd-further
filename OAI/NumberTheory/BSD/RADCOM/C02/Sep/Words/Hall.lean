@@ -1,7 +1,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Words.Binary
-public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Walsh
+public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Words.Matrix
 public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Passive
 
 /-! Row costs in the abstract Hall. A diagonal family of row operators

@@ -208,7 +208,7 @@ lemma interpolant_meets (t : I) (ht : 0 < (t : ℝ)) :
     have e : 0 ≤ eps q.p * t := by unfold eps; positivity
     linarith only [d, h, s.upper t j, e]
   · rw [le_div_iff₀ ht, le_div_iff₀ (by positivity)]
-    have h := H.dp_sub_le dQ (transpose q.D) (d := dQ)
+    have h := H.dp_sub_le dQ q.w.diagonal (d := dQ)
       (chord s.a s.b t) (s.interpolant G t)
     rw [dist_comm] at h
     have e : eps q.p ≤ 1 := by

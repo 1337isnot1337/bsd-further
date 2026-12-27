@@ -23,7 +23,7 @@ structure Segment (H : Hall) (q : Request) where
   upper (t) (j)
     : H.dp (fins (q.tests j).k) (fins q.D) i (q.tests j).g (chord a b t)
       ≤ t * (eps q.p / 2 + fee q.D (q.tests j).k)
-  lower (t) : 3e-8 * t ≤ H.dp (fins q.D) (fins q.D) i (transpose q.D) (chord a b t)
+  lower (t) : 8e-9 * t ≤ H.dp (fins q.D) (fins q.D) i q.w.diagonal (chord a b t)
 
 end Hall
 

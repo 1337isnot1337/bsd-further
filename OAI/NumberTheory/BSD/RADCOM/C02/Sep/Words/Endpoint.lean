@@ -24,7 +24,7 @@ theorem endpoints {n : ℕ} (hd : q.D = 2 ^ n)
   obtain ⟨p, hp⟩ := prepare q hd tiny sm
   refine ⟨p, fun f hf => ⟨(hp f hf).1, ?_⟩⟩
   intro H s t
-  obtain ⟨j, x, z, cz, pz, l, b, d, up⟩ := (hp f hf).2 t
+  obtain ⟨j, x, z, cz, pz, l, b, d, mv, up⟩ := (hp f hf).2 t
   have fix (s : ℝ) (g) : H.act D g (shift z s) = shift z s := by
     rw [(H.actRow _ _).shift_eq, pz.act]
   have hx : x ∈ Set.Icc (shift z (-1e7)) (shift z 1e7) := ⟨l, b⟩
@@ -56,6 +56,12 @@ theorem endpoints {n : ℕ} (hd : q.D = 2 ^ n)
       refine (dist_triangle _ (H.act D g y) _).trans (add_le_add ?_ ?_)
       · rw [(H.actRow _ _).dist_eq, dist_comm]; exact (dist_chord_right ..).le
       · rw [dist_comm]; exact H.dist_act_le ..
-    change 3e-8 * (t : ℝ) ≤ H.dp D D j (transpose q.D) y
-    linarith only [u, mul_le_mul_of_nonneg_right (show 0.06 ≤ dist a x by linarith only [k, d]) t.prop.1]
+    have hw : cost y q.w.walsh ≤ 1e-6 * (t : ℝ) * 0.002 := by
+      unfold cost y
+      rw [(H.actRow _ _).chord_eq, pa.act]
+      exact (dist_chord_tip ..).trans (mul_le_mul_of_nonneg_left mv (r * t).prop.1)
+    have h := swap_bound q.w y
+    change 8e-9 * (t : ℝ) ≤ H.dp D D j q.w.diagonal y
+    linarith only [u, hw, h, t.prop.1,
+      mul_le_mul_of_nonneg_right (show 0.06 ≤ dist a x by linarith only [k, d]) t.prop.1]
 end OAI.NumberTheory.BSD.RADCOM.WordPanel

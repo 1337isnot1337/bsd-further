@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Words.Hall
 /-! Four generators control every row operation on an arbitrary Hall point.
 The repeated Walsh transform is charged, while the transform on the
 fresh copy register is free. We use the three-shear identity from
-C05.Perm.Walsh for transposition. -/
+Words.Matrix for transposition. -/
 
 @[expose] public section
 noncomputable section
@@ -62,6 +62,20 @@ lemma phase_control (x : H.Pt ((F).prod i)) {r : ℝ} (hr : 0 ≤ r)
     exact sub_le_iff_le_add'.mp ((le_abs_self _).trans ((conj x _ _ _
       (act_gate w (shrink w.m b).symm a)).trans (mul_le_mul_of_nonneg_left e (by norm_num))))
 
+omit [NeZero w.m] in
+lemma swap_bound (x : H.Pt ((F).prod i)) :
+    H.dp F F i (transpose D) x ≤ 3 * H.dp F F i w.diagonal x + 2 * cost x w.walsh := by
+  let y := H.ap F x
+  change cost y (transpose D) ≤ 3 * cost y w.diagonal + _
+  have b : cost y w.rowH ≤ cost x w.walsh :=
+    cost_local x _ dist_nonneg (fun _ => le_rfl)
+  have c : cost y w.copyH = 0 := copy_fix x _
+  have a₁ := (abs_le.mp (conj y _ _ _ w.copy_conj)).1
+  have a₂ := (abs_le.mp (conj y _ _ _ w.row_conj)).1
+  rw [← w.swap]
+  refine (cost_tri ..).trans ((add_le_add le_rfl (cost_tri ..)).trans ?_)
+  linarith only [a₁, a₂, b, c]
+
 lemma swap_control (x : H.Pt ((F).prod i)) {r : ℝ} (hr : 0 ≤ r)
     (test : ∀ j, cost x (menu w j) ≤ r) :
     H.dp F F i (transpose D) x ≤ 41 * √w.m * r := by
@@ -69,16 +83,11 @@ lemma swap_control (x : H.Pt ((F).prod i)) {r : ℝ} (hr : 0 ≤ r)
   have d : cost y w.diagonal ≤ 13 * √w.m * r := by
     refine cost_local _ _ (by positivity) (fun j => ?_)
     simpa only [Function.comp_apply, funext (allPhases w j)] using phase_control w x hr test (w.equiv j)
-  have b : cost y w.rowH ≤ r := cost_local x _ hr (fun _ => test 3)
-  have c : cost y w.copyH = 0 := copy_fix x _
   have s : 1 ≤ √w.m := one_le_sqrt.mpr (by exact_mod_cast NeZero.pos w.m)
   have v := mul_le_mul_of_nonneg_right s hr
-  have a₁ := (abs_le.mp (conj y _ _ _ w.copy_conj)).1
-  have a₂ := (abs_le.mp (conj y _ _ _ w.row_conj)).1
-  change cost y (transpose D) ≤ _
-  rw [← w.swap]
-  refine (cost_tri ..).trans ((add_le_add le_rfl (cost_tri ..)).trans ?_)
-  linarith only [v, a₁, a₂, b, c, d]
+  have u := swap_bound w x
+  change _ ≤ 3 * cost y w.diagonal + _ at u
+  linarith only [v, u, d, show cost x w.walsh ≤ r from test 3]
 
 theorem poincare (x : H.Pt ((F).prod i)) {r : ℝ} (hr : 0 ≤ r)
     (test : ∀ j, cost x (menu w j) ≤ r) (g : Gate D) :

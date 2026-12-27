@@ -113,7 +113,7 @@ theorem meets (one : W.r B = 1) (r : Request)
     exact h
   · intro i
     linarith [(abs_le.mp (err _ (r.tests i).g)).2, hm.upper i, eps_pos r.p]
-  · linarith [(abs_le.mp (err _ (transpose r.D))).1, hm.lower, eps_le_one r.p]
+  · linarith [(abs_le.mp (err _ r.w.diagonal)).1, hm.lower, eps_le_one r.p]
 
 end Chart
 

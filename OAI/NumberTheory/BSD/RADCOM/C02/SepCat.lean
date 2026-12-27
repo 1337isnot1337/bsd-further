@@ -62,7 +62,7 @@ structure CatMeets (r : Request) (A : C.Ob) (x : r.ix → C.Cut) : Prop where
   onRow (i) : x i ≤ (row A r.D).total.full
   anti : Antitone x
   upper (i) : catDispl r A x (r.tests i).k (r.tests i).g ≤ 2 * eps r.p + fee r.D (r.tests i).k
-  lower : 5e-9 ≤ catDispl r A x r.D (transpose r.D)
+  lower : 2e-9 ≤ catDispl r A x r.D r.w.diagonal
 
 end
 

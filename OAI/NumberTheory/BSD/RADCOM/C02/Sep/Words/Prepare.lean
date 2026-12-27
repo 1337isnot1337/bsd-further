@@ -2,7 +2,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Words.Package
 
-/-! Use a common register of size K for all three tests. The cost of the full
+/-! Use a common register of size K for both tests. The cost of the full
 exchange uses log K, but each individual test pays only for its own factor. -/
 
 @[expose] public section
@@ -25,7 +25,7 @@ theorem prepare {n : ℕ} (hd : q.D = 2 ^ n)
       ∀ {H : Hall} {u : Scene H (Fin A)}, u.Renders p →
       ∃ (j : Slots) (x y : H.Pt ((D).prod j)), Capped y ∧ H.Passive y ∧
         shift y (-1e7) ≤ x ∧ x ≤ shift y 1e7 ∧
-        0.12 ≤ H.dp D D j (transpose q.D) x ∧
+        0.12 ≤ H.dp D D j (transpose q.D) x ∧ cost x q.w.walsh ≤ 0.002 ∧
         ∀ i, H.dp (fins (q.tests i).k) D j (q.tests i).g x ≤
           1e6 * (eps q.p / 2 + fee q.D (q.tests i).k) := by
   intro A
@@ -73,8 +73,9 @@ theorem prepare {n : ℕ} (hd : q.D = 2 ^ n)
     (height_pos ag) hh (u.trans (le_min_iff.mp sm).2) small
   refine ⟨p, fun f hf => ⟨(hp f hf).1, ?_⟩⟩
   intro H v r
-  obtain ⟨j, x, y, cy, py, l, b, d, t⟩ := (hp f hf).2 r
-  refine ⟨j, x, y, cy, py, l, b, d, fun i => (t i).trans ?_⟩
+  obtain ⟨j, x, y, cy, py, l, b, d, mv, t⟩ := (hp f hf).2 r
+  refine ⟨j, x, y, cy, py, l, b, d, mv.trans (by linarith [(le_min_iff.mp sm).2]),
+    fun i => (t i).trans ?_⟩
   have h := mul_le_mul_of_nonneg_right (sqrt_dim (tests i)) (height_pos ag).le
   have y := mul_le_mul_of_nonneg_left u (sqrt_nonneg (log (q.tests i).k))
   have p := mul_le_mul_of_nonneg_left (u.trans (le_min_iff.mp sm).1)
