@@ -60,7 +60,7 @@ theorem clip_contact (w : Words D) [NeZero w.m] (g : I → Gate D)
       SlotsLA.relabel ℚ (Equiv.prodComm ..) := LinearEquiv.ext fun _ => rfl
     rw [e, mix_relabel]
     exact lb
-  have size : 512 * (82 * √w.m) * (100 * h) ≤ 1e7 := by
+  have size : 1024 * (82 * √w.m) * (100 * h) ≤ 1e7 := by
     linarith only [mul_le_mul_of_nonneg_right (sqrt_dim w) hh.le, he]
   obtain ⟨y, cy, py, d⟩ := clipped w x (r.capped cb) (by positivity) size
     (fun j => ax (.inl j))
