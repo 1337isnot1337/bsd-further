@@ -70,8 +70,8 @@ theorem contact (g : I → A.GLQ) (hi : Fintype.card I ≤ 32) {h : ℝ} (hh : 0
       exact ((((H.faces x).rep A).rep U).perm _).ext
         ((((H.faces x).rep A).perm _).rep U) fun _ _ => Iff.rfl
     change 0.2 ≤ dist _ (H.perm _ _) at l
-    erw [w, (H.repRow U).dist_eq] at l
-    exact l
+    exact l.trans_eq ((congrArg (dist (H.rep U (H.rep A x))) w).trans
+      ((H.repRow U).dist_eq _ _))
   · have aux (j) : shift (H.mix (k j) x) (-(100 * h)) ≤ x := by
       have u := t.mono ((r.good.mix (k j)).shift _) r.good (b j)
       rwa [t.shift _ _ (r.good.mix _), t.mix _ _ r.good] at u
