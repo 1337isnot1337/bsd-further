@@ -76,7 +76,7 @@ abbrev placeA : Bank (Multiplicative (Ade K)) (fun v : Place K => Multiplicative
   get_send_of_ne h x := Place.read_send_of_ne h (toAdd x)
   ext := (placeDisplay K).extA
   fill := (placeDisplay K).fillA Place.ballA_late
-  tendsto' := (placeDisplay K).tendstoA Place.ballA_late
+  tendsto := (placeDisplay K).tendstoA Place.ballA_late
 
 end Ade
 end OAI.NumberTheory.RankCircuits.LT

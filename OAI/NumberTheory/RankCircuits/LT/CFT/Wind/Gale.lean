@@ -24,10 +24,9 @@ private lemma inv_tip {A : Type} [Group A] [TopologicalSpace A] [ContinuousInv A
     Tendsto Inv.inv (𝓝 (1 : A)) (𝓝 1) := by simpa using continuous_inv.tendsto (1 : A)
 
 lemma bill_flat : ∀ᶠ x : Ide K in 𝓝 1, bill x = 0 := by
-  have v : ∀ᶠ x : Ide K in 𝓝 1, ∀ r, x.val r ∈ B.int K r :=
-    (Units.continuous_val.tendsto (1 : Ide K))
-      ((Ade.open_box (K := K) (fun r => B.int K r) (fun _ => B.int_open) (by simp)).mem_nhds
-        (fun r => by simp))
+  have v : ∀ᶠ x : Ide K in 𝓝 1, ∀ r, x.val r ∈ B.int K r := by
+    simpa using (Units.continuous_val.tendsto (1 : Ide K)).eventually
+      ((Ade.tail_open Set.univ).mem_nhds (by simp))
   filter_upwards [v, (inv_tip.eventually v)] with x hx hy
   exact bill_zero_rows.mpr fun r => ⟨hx r, hy r⟩
 
