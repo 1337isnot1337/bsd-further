@@ -1,10 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.RankCircuits.LT.Amp.Fubini
+public import OAI.NumberTheory.RankCircuits.LT.Amp.Mirror
+public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.LocallyConvex.SeparatingDual
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Holomorphicity from a holomorphic Gram kernel
@@ -13,11 +13,9 @@ For a full-support finite measure and jointly continuous, suitably bounded
 `F x z`, holomorphicity of the Gram kernel in its second variable implies
 holomorphicity of `F x` for *every* `x` (not just almost surely).
 
-The general lemma: sample functions lie in the compact-open closure of the
-span of the kernel sections. On any compact set, a continuous linear
-functional annihilating all sections induces a random variable with zero
-second moment.
-
+A functional that annihilates every kernel section takes a value on `F x` with zero
+second moment, so it annihilates every sample. We apply this to the difference between the
+two sides of Cauchy's integral formula.
 -/
 
 @[expose] public section
@@ -25,119 +23,116 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT
 
-open MeasureTheory Set Filter Topology
-open scoped ContDiff ComplexConjugate
+open MeasureTheory Set Metric
+open scoped ComplexConjugate Manifold Real
 open UpperHalfPlane
-open scoped Manifold
 
 namespace Arch
 
 namespace Gram
 
-variable
-  {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
-  [SecondCountableTopology X] [TopologicalSpace Y]
+variable {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X]
+  [OpensMeasurableSpace X] [SecondCountableTopology X]
+  [TopologicalSpace Y] [WeaklyLocallyCompactSpace Y]
 variable (μ : Measure X) [IsFiniteMeasure μ] [μ.IsOpenPosMeasure]
 
-lemma compact_closure [CompactSpace Y] (V : Submodule ℂ C(Y,ℂ)) {F : X → C(Y,ℂ)}
-    (cf : Continuous F) {C : ℝ} (bd : ∀ x, ‖F x‖ ≤ C)
-    (hg : ∀ y, ∃ g ∈ V, ∀ t, g t = ∫ x, conj (F x y) * F x t ∂μ)
-    (x₀ : X) :
-    F x₀ ∈ closure (V : Set C(Y,ℂ)) := by
-  let W := V.topologicalClosure
-  have hW : IsClosed (W : Set C(Y,ℂ)) := V.isClosed_topologicalClosure
-  change F x₀ ∈ W
-  apply (Submodule.Quotient.mk_eq_zero W).mp
-  apply SeparatingDual.eq_zero_of_forall_dual_eq_zero (R := ℂ)
-  intro L
-  let A := L.comp W.mkQL
-  change A (F x₀) = 0
-  have hc : 0 ≤ C := (norm_nonneg _).trans (bd x₀)
-  let B (D : C(Y,ℂ) →L[ℂ] ℂ) x := conj (D (F x)) • F x
-  have db (D : C(Y,ℂ) →L[ℂ] ℂ) x : ‖D (F x)‖ ≤ ‖D‖ * C := D.le_opNorm_of_le (bd x)
-  have bi (D) : Integrable (B D) μ := by
-    refine .of_bound (Continuous.aestronglyMeasurable (by unfold B; fun_prop))
-      (‖D‖ * C * C) (.of_forall fun x => ?_)
-    unfold B
-    rw [norm_smul, RCLike.norm_conj]
-    exact mul_le_mul (db D x) (bd x) (norm_nonneg _) (by positivity)
-  have van : (∫ x, B A x ∂μ) = 0 := by
-    ext y
-    obtain ⟨g,hg,e⟩ := hg y
-    let D := ContinuousMap.evalCLM ℂ y (M := ℂ)
-    have he : g = ∫ x, B D x ∂μ := by
-      ext t
-      rw [ContinuousMap.integral_apply (bi D), e t]
-      rfl
-    have za : A g = 0 := by
-      simp [A, (Submodule.Quotient.mk_eq_zero W).mpr (subset_closure hg)]
-    rw [he, ← A.integral_comp_comm (bi D)] at za
-    rw [ContinuousMap.integral_apply (bi A)]
-    simpa [B, D, mul_comm, ← integral_conj] using congrArg (conj) za
-  have ha := congrArg A van
-  rw [← A.integral_comp_comm (bi A), map_zero] at ha
-  have idn (x) : A (B A x) = ((‖A (F x)‖^2:ℝ):ℂ) := by
-    unfold B
-    rw [map_smul, smul_eq_mul, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have i := (A.integrable_comp (bi A)).re
-  simp only [idn, integral_complex_ofReal, Complex.ofReal_eq_zero] at i ha
-  by_contra h
-  exact (integral_pos_of_integrable_nonneg_nonzero (by fun_prop) i
-    (fun _ => sq_nonneg _) (pow_ne_zero _ (norm_ne_zero_iff.mpr h))).ne' ha
+omit [OpensMeasurableSpace X] [SecondCountableTopology X] [WeaklyLocallyCompactSpace Y]
+  [μ.IsOpenPosMeasure] in
+lemma dominated {F : X → Y → ℂ} (cf : Continuous (Function.uncurry F))
+    {B : Y → ℝ} (cB : Continuous B) (bd : ∀ x y, ‖F x y‖ ≤ B y) :
+    Amp.Dominated μ fun (z : Y × Y) x => conj (F x z.1) * F x z.2 := by
+  refine Amp.dominated_of_bound (by fun_prop) fun s hs => ?_
+  obtain ⟨C, hC⟩ := hs.exists_bound_of_continuousOn (f := fun z => B z.1 * B z.2) (by fun_prop)
+  exact ⟨C, fun z hz x => (norm_mul_le_of_le (by simpa using bd x z.1) (bd x z.2)).trans
+    ((le_abs_self _).trans (hC z hz))⟩
 
-lemma closure (V : Submodule ℂ C(Y,ℂ)) {F : X → C(Y,ℂ)}
-    (cf : Continuous F)
-    (bd : ∀ s, IsCompact s → ∃ C, ∀ x y, y ∈ s → ‖F x y‖ ≤ C)
-    (hg : ∀ y, ∃ g ∈ V, ∀ t, g t = ∫ x, conj (F x y) * F x t ∂μ)
-    (x₀ : X) :
-    F x₀ ∈ closure (V : Set C(Y,ℂ)) := by
-  rw [mem_closure_iff_frequently,
-    (nhds_basis_uniformity' Metric.uniformity_basis_dist.compactConvergenceUniformity).frequently_iff]
-  rintro ⟨s,ε⟩ ⟨hs,he⟩
-  have : CompactSpace s := isCompact_iff_compactSpace.mp hs
-  let r := ContinuousMap.compCLM ℂ ℂ (⟨_,continuous_subtype_val⟩ : C(s,Y))
-  obtain ⟨C,hC⟩ := bd s hs
-  have br (x) : ‖r (F x)‖ ≤ |C| :=
-    (ContinuousMap.norm_le _ (abs_nonneg _)).mpr fun y => (hC x y y.2).trans (le_abs_self C)
-  have cl := compact_closure μ (V.map r.toLinearMap) (r.continuous.comp cf) br (fun y => by
-    obtain ⟨g,hg,e⟩ := hg y
-    exact ⟨r g,⟨g,hg,rfl⟩,fun t => e t⟩) x₀
-  obtain ⟨_,⟨g,hg,rfl⟩,h⟩ := Metric.mem_closure_iff.mp cl ε he
-  exact ⟨g,fun y hy => lt_of_le_of_lt (ContinuousMap.dist_apply_le_dist ⟨y,hy⟩) h,hg⟩
+/-- A functional that kills every section of the Gram kernel kills every sample, because its
+value on `F x` has second moment zero. -/
+lemma vanish {F : X → Y → ℂ} (cf : Continuous (Function.uncurry F))
+    {B : Y → ℝ} (cB : Continuous B) (bd : ∀ x y, ‖F x y‖ ≤ B y) (A : Amp Y)
+    (h : ∀ y, A (fun t => ∫ x, conj (F x y) * F x t ∂μ) = 0) (x : X) : A (F x) = 0 := by
+  have cx x : Continuous (F x) := cf.comp (.prodMk_right x)
+  have d := dominated μ cf cB bd
+  have sq x : A.mirror.prod A (fun z => conj (F x z.1) * F x z.2) = (‖A (F x)‖ ^ 2 : ℝ) := by
+    have cc : Continuous fun y => conj (F x y) := Complex.continuous_conj.comp (cx x)
+    rw [Amp.prod_apply_mul _ _ cc (cx x), Amp.mirror_apply _ cc]
+    simp [Complex.conj_mul']
+  obtain ⟨i, v⟩ := d.fubini (A.mirror.prod A)
+  simp only [Amp.prod_apply _ _ d.continuous, h, Amp.eval_zero, sq, integral_complex_ofReal,
+    eq_comm (a := (0 : ℂ)), Complex.ofReal_eq_zero] at i v
+  have cA : Continuous fun x => A (F x) := A.continuous cf
+  by_contra hx
+  exact (integral_pos_of_integrable_nonneg_nonzero (cA.norm.pow 2) i.re
+    (fun _ => sq_nonneg _) (pow_ne_zero 2 (norm_ne_zero_iff.mpr hx))).ne' v
 
-lemma holo {q : Y → ℍ} {s : ℍ → Y} (cq : Continuous q) (cs : Continuous s)
+omit [WeaklyLocallyCompactSpace Y] in
+/-- Integration around a circle, transported to `Y` by `p` and weighted by `k`. -/
+lemma circle_admissible {c : ℂ} {R : ℝ} (hR : 0 ≤ R) {k : ℂ → ℂ} {p : ℂ → Y}
+    (ck : ContinuousOn k (sphere c R)) (cp : ContinuousOn p (sphere c R)) :
+    Amp.Admissible fun f : Y → ℂ => ∮ z in C(c, R), k z * f (p z) := by
+  have ci {f : Y → ℂ} (hf : Continuous f) : CircleIntegrable (fun z => k z * f (p z)) c R :=
+    (ck.mul (hf.comp_continuousOn cp)).circleIntegrable hR
+  refine ⟨fun hf hg => ?_, fun a f _ => ?_, ?_⟩
+  · simp only [mul_add]
+    exact circleIntegral.integral_add (ci hf) (ci hg)
+  · simp only [mul_left_comm _ a]
+    exact circleIntegral.integral_const_mul ..
+  · obtain ⟨D, hD⟩ := (isCompact_sphere c R).exists_bound_of_continuousOn ck
+    refine ⟨2 * π * R * |D|, p '' sphere c R, (isCompact_sphere c R).image_of_continuousOn cp,
+      by positivity, fun {f} _ r hr b => ?_⟩
+    rw [mul_assoc]
+    exact circleIntegral.norm_integral_le_of_norm_le_const hR fun z hz =>
+      norm_mul_le_of_le ((hD z hz).trans (le_abs_self D)) (b _ (mem_image_of_mem _ hz))
+
+/-- If the Gram kernel is holomorphic in its second variable, then so is every sample. Cauchy's
+formula holds for the kernel sections, so by `vanish` it holds for `F x`. -/
+lemma holo {q : Y → ℍ} {s : ℍ → Y} (cs : Continuous s)
     (e : ∀ z, q (s z) = z)
     {F : X → Y → ℂ} (cf : Continuous (Function.uncurry F))
-    (bd : ∀ k, IsCompact k → ∃ C, ∀ x y, y ∈ k → ‖F x y‖ ≤ C)
+    {B : Y → ℝ} (cB : Continuous B) (bd : ∀ x y, ‖F x y‖ ≤ B y)
     (hg : ∀ y, ∃ g : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g ∧
       ∀ t, (∫ x, conj (F x y) * F x t ∂μ) = g (q t)) (x : X) :
     ∃ g : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g ∧ ∀ y, F x y = g (q y) := by
-  let V : Submodule ℂ C(Y,ℂ) :=
-    { carrier := {f | DifferentiableOn ℂ ((f ∘ s) ∘ ofComplex) {z | 0 < z.im} ∧
-        ∀ y, f y = f (s (q y))}
-      add_mem' := fun h k => ⟨h.1.add k.1, fun y => congrArg₂ (· + ·) (h.2 y) (k.2 y)⟩
-      zero_mem' := ⟨differentiableOn_const 0,fun _ => rfl⟩
-      smul_mem' := fun c _ h => ⟨(differentiableOn_const c).mul h.1,
-        fun y => congrArg (c * ·) (h.2 y)⟩ }
-  let f := ContinuousMap.curry ⟨_,cf⟩
-  let p := 𝓝[(V : Set C(Y,ℂ))] (f x)
-  have : p.NeBot := mem_closure_iff_nhdsWithin_neBot.mp (closure μ V f.continuous bd (fun y => by
-    obtain ⟨g,h,t⟩ := hg y
-    refine ⟨⟨_, h.continuous.comp cq⟩,⟨UpperHalfPlane.mdifferentiable_iff.mp ?_,
-      fun u => congrArg g (e (q u)).symm⟩, fun _ => (t _).symm⟩
-    change MDifferentiable _ _ (fun z => g (q (s z)))
-    simpa only [e]) x)
-  have ti : Tendsto id p (𝓝 (f x)) := tendsto_id.mono_left nhdsWithin_le_nhds
-  let r := ContinuousMap.compCLM ℂ ℂ (⟨s,cs⟩ : C(ℍ,Y))
-  have t := ContinuousMap.tendsto_iff_tendstoLocallyUniformly.mp
-    ((r.continuous.tendsto _).comp ti)
-  refine ⟨r (f x), UpperHalfPlane.mdifferentiable_iff.mpr ?_, fun y => ?_⟩
-  · exact (t.tendstoLocallyUniformlyOn.comp ofComplex (mapsTo_univ _ _) (fun _ h =>
-      (mdifferentiableAt_ofComplex h).continuousAt.continuousWithinAt)).differentiableOn
-      (eventually_mem_nhdsWithin.mono fun _ hf => hf.1)
-      isOpen_upperHalfPlaneSet
-  · exact (isClosed_eq (continuous_eval_const y) (continuous_eval_const (s (q y)))).mem_of_tendsto ti
-      (eventually_mem_nhdsWithin.mono fun _ hf => hf.2 y)
+  have cx : Continuous (F x) := cf.comp (.prodMk_right x)
+  have path {c : ℂ} {R : ℝ} (hc : closedBall c R ⊆ {z | 0 < z.im}) :
+      ContinuousOn (fun z => s (ofComplex z)) (sphere c R) := fun z hz =>
+    (cs.continuousAt.comp (mdifferentiableAt_ofComplex
+      (hc (sphere_subset_closedBall hz))).continuousAt).continuousWithinAt
+  have cauchy {c : ℂ} {R : ℝ} (hR : 0 < R) (hc : closedBall c R ⊆ {z | 0 < z.im}) {y}
+      (hy : (q y : ℂ) ∈ ball c R) :
+      F x y = (2 * π * Complex.I)⁻¹ * ∮ z in C(c, R), (z - q y)⁻¹ * F x (s (ofComplex z)) := by
+    have adm := circle_admissible hR.le (k := fun z => (z - q y)⁻¹)
+      ((continuousOn_id.sub continuousOn_const).inv₀ fun z hz =>
+        sub_ne_zero.mpr (ne_of_mem_of_not_mem hy (by simp [mem_sphere.mp hz])).symm) (path hc)
+    have := vanish μ cf cB bd (.point y - (2 * π * Complex.I)⁻¹ • .build _ adm) (fun y' => by
+      obtain ⟨g, hg, eg⟩ := hg y'
+      have cg : Continuous fun t => g (q t) := by
+        simpa only [eg, Function.comp_def] using
+          (dominated μ cf cB bd).continuous.comp (.prodMk_right y')
+      have cauchy :=
+        (UpperHalfPlane.mdifferentiable_iff.mp hg |>.mono hc).circleIntegral_sub_inv_smul hy
+      simp only [Function.comp_apply, smul_eq_mul, ofComplex_apply] at cauchy
+      simp only [eg, Amp.sub_apply, Amp.smul_apply, Amp.point_apply _ cg, Amp.build_apply adm cg,
+        e, cauchy, inv_mul_cancel_left₀ Complex.two_pi_I_ne_zero, sub_self]) x
+    simpa only [Amp.sub_apply, Amp.smul_apply, Amp.point_apply _ cx, Amp.build_apply adm cx,
+      sub_eq_zero] using this
+  have disc (z : ℍ) : ∃ R > 0, closedBall (z : ℂ) R ⊆ {z | 0 < z.im} :=
+    nhds_basis_closedBall.mem_iff.mp (isOpen_upperHalfPlaneSet.mem_nhds z.im_pos)
+  refine ⟨fun z => F x (s z), UpperHalfPlane.mdifferentiable_iff.mpr fun w hw => ?_, fun y => ?_⟩
+  · obtain ⟨R, hR, hc⟩ := disc ⟨w, hw⟩
+    have d := Complex.hasDerivAt_circleIntegral_sub_inv_smul (w := w)
+      ((cx.comp_continuousOn (path hc)).circleIntegrable hR.le) (by simp [abs_of_pos hR, hR.ne])
+    refine ((d.const_mul (2 * π * Complex.I)⁻¹).congr_of_eventuallyEq
+      ?_).differentiableAt.differentiableWithinAt
+    filter_upwards [ball_mem_nhds w hR] with v hv
+    have ev : (q (s (ofComplex v)) : ℂ) = v := by
+      rw [e, ofComplex_apply_of_im_pos (hc (ball_subset_closedBall hv))]
+    have := cauchy hR hc (y := s (ofComplex v)) (by rwa [ev])
+    rwa [ev] at this
+  · obtain ⟨R, hR, hc⟩ := disc (q y)
+    have := cauchy hR hc (y := s (q y)) (by rw [e]; exact mem_ball_self hR)
+    rw [e] at this
+    exact (cauchy hR hc (mem_ball_self hR)).trans this.symm
 
 end Gram
 end Arch
