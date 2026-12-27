@@ -69,7 +69,7 @@ lemma exists_of_upper (fz : f 0 = 0)
     (safe : G → Prop) (stable : ∀ x, safe x → safe (x+x))
     (sharp : ∀ x, safe x → f (x+x) = 4*f x)
     (B : ℝ) (lower : ∀ x, 4*f x - B ≤ f (x+x)) :
-    ∃ q, Quadratic q ∧ (∀ x, f x - B ≤ q x ∧ q x ≤ f x) ∧
+    ∃ q, Quadratic q ∧ (∀ x, f x - B/3 ≤ q x ∧ q x ≤ f x) ∧
         ∀ x, safe x → q x = f x := by
   have b : 0 ≤ B := by have := lower 0; rw [add_zero,fz] at this; linarith
   let s (x) (n : ℕ) := f ((2^n : ℕ) • x) / 4^n
@@ -78,22 +78,24 @@ lemma exists_of_upper (fz : f 0 = 0)
     simp [s,pow_succ,mul_smul,two_smul]; ring
 
   have mono (x) : Antitone (s x) := by
-    apply antitone_nat_of_succ_le
-    intro n
+    refine antitone_nat_of_succ_le fun n => ?_
+    have h := upper ((2^n : ℕ) • x) ((2^n : ℕ) • x)
+    rw [sub_self, fz] at h
+    simp only [s, pow_succ', mul_smul, two_smul, ← div_div]
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+  -- The error interval is invariant since (B + B/3) / 4 = B/3.
+  have approx (x n) : f x - B/3 ≤ s x n ∧ (safe x → s x n = f x) := by
     induction n generalizing x with
-    | zero =>
-      rw [step,z,z]
-      have := upper x x; rw [sub_self,fz] at this; linarith
+    | zero => rw [z]; exact ⟨by linarith, fun _ => rfl⟩
     | succ n ih =>
-      rw [step x _,step x n]
-      gcongr; exact ih _
-  have low (x n) : f x - B ≤ s x n := by
-    induction n generalizing x with
-    | zero => rw [z]; linarith
-    | succ n ih => rw [step]; linarith [lower x, ih (x+x)]
+      obtain ⟨lo, eq⟩ := ih (x+x)
+      rw [step]
+      refine ⟨by linarith [lower x], fun hx => ?_⟩
+      rw [eq (stable _ hx), sharp _ hx]
+      ring
   let q x := ⨅ n, s x n
   have lim (x) : Tendsto (s x) atTop (𝓝 (q x)) :=
-    tendsto_atTop_ciInf (mono x) ⟨_, by rintro _ ⟨n,rfl⟩; exact low x n⟩
+    tendsto_atTop_ciInf (mono x) ⟨_, by rintro _ ⟨n,rfl⟩; exact (approx x n).1⟩
 
   refine ⟨q,?_,?_,?_⟩
   · have dbl (x) : q x = q (x+x) / 4 := by
@@ -109,15 +111,11 @@ lemma exists_of_upper (fz : f 0 = 0)
     rw [show x+y+(x-y)=x+x by abel, show x+y-(x-y)=y+y by abel] at this
     linarith [upper' x y,dbl x,dbl y]
   · intro x
-    exact ⟨ge_of_tendsto' (lim x) (low x), le_of_tendsto' (lim x)
+    exact ⟨ge_of_tendsto' (lim x) fun n => (approx x n).1, le_of_tendsto' (lim x)
       (fun n ↦ (mono x (Nat.zero_le n)).trans (z x).le)⟩
   · intro x hx
-    refine tendsto_nhds_unique_of_eventuallyEq (lim x) tendsto_const_nhds (.of_forall ?_)
-    intro n
-    change s x n = f x
-    induction n generalizing x with
-    | zero => exact z x
-    | succ n ih => rw [step,ih _ (stable _ hx),sharp x hx]; ring
+    exact tendsto_nhds_unique_of_eventuallyEq (lim x) tendsto_const_nhds
+      (.of_forall fun n => (approx x n).2 hx)
 
 end Quadratic
 end OAI.NumberTheory.RankCircuits.EC
