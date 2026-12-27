@@ -86,15 +86,7 @@ lemma sub_sup (hu : P (X.sub U)) (hv : P (X.sub V)) : P (X.sub (U ⊔ V)) := by
 
 lemma d_map (f : C.Arr) (hu : P (f.src.sub U)) :
     d (f.src.sub (U ⊓ f.ker)) + d (f.tgt.sub (f.map U)) = d (f.src.sub U) := by
-  have le : f.src.id.map (U ⊓ f.ker) ≤ U := by
-    rw [map_id]
-    exact inf_le_left.trans inf_le_left
-  have ses : ShortExact (f.src.id.subMap (U ⊓ f.ker) U) (f.subMap U (f.map U)) := by
-    refine ⟨⟨by simp, ?_⟩, f.src.mono_id.subMap le, epi_subMap rfl⟩
-    rw [im_subMap le, ker_subMap le_rfl, map_id]
-    rw [inf_right_comm, ← im_incl_inf, comap_inf, tgt_id, comap_im]
-    exact inf_of_le_right (comap_le_full ..)
-  simpa using h.add _ _ ses (by simpa)
+  simpa using h.add _ _ (f.shortExact_subMap_map U) (by simpa)
 
 lemma d_bot (X : C.Ob) : d (X.sub ⊥) = 0 := by
   simpa using h.d_map X.id (h.on_bot _)
