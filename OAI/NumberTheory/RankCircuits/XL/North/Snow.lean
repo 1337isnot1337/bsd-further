@@ -146,25 +146,29 @@ lemma approx_snow {x : ℂ} (hx : x ∈ snow p) {ε : ℝ} (he : 0 < ε) :
   exact ⟨y, (IntermediateField.mem_fixedField_iff (inertia p) y).mp hy,
     by rwa [v_eq, map_sub, into_pour, ← dist_eq_norm]⟩
 
-scoped instance : Algebra.IsAlgebraic (snow p) ℂ := by
-  let j := ((into p).comp (snow p).subtype).codRestrict (Dew p) (fun x => x.2)
-  constructor
-  intro x
-  refine IsAlgebraic.of_ringHom_of_comp_eq j (into p) (alg_into p x) ?_ (into p).injective
-    (RingHom.ext (fun _ => rfl))
+private def toDew : snow p →+* Dew p :=
+  ((into p).comp (snow p).subtype).codRestrict (Dew p) (fun x => x.2)
+
+private lemma toDew_surjective : Surjective (toDew p) := by
   rintro ⟨y, hy⟩
   obtain ⟨z, rfl⟩ := dew_range p hy
   exact ⟨⟨z, hy⟩, rfl⟩
 
+scoped instance : Algebra.IsAlgebraic (snow p) ℂ := by
+  constructor
+  intro x
+  exact IsAlgebraic.of_ringHom_of_comp_eq (toDew p) (into p) (alg_into p x)
+    (toDew_surjective p) (into p).injective (RingHom.ext (fun _ => rfl))
+
 abbrev Complete := Total (v p)
 
-lemma complete_snow : Complete p (snow p) := by
-  have ht := (total_iff (Dew p)).mpr ((dew_closed p).completeSpace_coe)
-  intro b hb hb' s hs
-  obtain ⟨y,hy,h⟩ := ht b hb hb' (fun n => into p (s n)) fun n =>
-    ⟨(hs n).1, by rw [← map_sub]; exact (hs n).2⟩
-  obtain ⟨x,rfl⟩ := dew_range p hy
-  exact ⟨x,hy,fun n => by rw [v_eq, map_sub]; exact h n⟩
+lemma complete_snow : letI := (v p).toNormedField; CompleteSpace (snow p) := by
+  let := (v p).toNormedField
+  have h : Isometry (toDew p) := Isometry.of_dist_eq fun x y => by
+    rw [dist_eq_norm, ← map_sub, dist_eq_norm]
+    rfl
+  exact (h.isUniformInducing.completeSpace_congr (toDew_surjective p)).mpr
+    (dew_closed p).completeSpace_coe
 
 namespace Aux
 
