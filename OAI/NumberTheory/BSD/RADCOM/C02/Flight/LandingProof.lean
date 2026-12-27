@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Flight.Service
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Quote
 import OAI.NumberTheory.HeckeWeil.T.Core.Shift
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
@@ -262,7 +262,7 @@ lemma hw_le (P : Price E C) (na : ¬ C.arch) {L : Loc E X}
     {T U : X → K} (e : ∀ x, U x = T x * f x) :
     P.score L.view t U ≤ P.score L.view s T := by
   rw [show U = mv (Matrix.diagonal f) T by rw [mv_diagonal]; ext x; rw [e,mul_comm]]
-  refine (P.score_mv hs ht (.diagonal hf) T).trans (add_le_of_nonpos_right ?_)
+  refine (P.sc_mv hs ht (.diagonal hf) T).trans (add_le_of_nonpos_right ?_)
   rw [← WithBot.coe_zero]
   apply C.toll_le_of_nonarch na
   intro y x
@@ -299,9 +299,9 @@ lemma bridge [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
   let s₂ x := d * s x
   have hs₂ : L₂.IsScore s₂ := (hs.map ψ).const_mul d
   by_cases hz : T = 0
-  · rw [(P.score_eq_bot sep).mpr hz, Q.sector_eq_bot.mpr hz, embedBot_bot,
+  · rw [(P.sc_eq_bot sep).mpr hz, Q.sector_eq_bot.mpr hz, embedBot_bot,
         EReal.bot_mul_coe_of_pos hd]
-  obtain ⟨a,ha⟩ := WithBot.ne_bot_iff_exists.mp (mt (P.score_eq_bot sep (s := s)).mp hz)
+  obtain ⟨a,ha⟩ := WithBot.ne_bot_iff_exists.mp (mt (P.sc_eq_bot sep (s := s)).mp hz)
   obtain ⟨b,hb⟩ : ∃ b : ℝ, (b : EReal) = Q.sector L₂ s₂ T :=
     ⟨_, EReal.coe_toReal (Q.sector_ne_top _ _ _) (mt Q.sector_eq_bot.mp hz)⟩
   rw [← ha, ← hb, embedBot_coe, ← EReal.coe_mul]
@@ -320,18 +320,19 @@ lemma bridge [IsAlgClosed K] (P : Price E C) (na : ¬ C.arch)
   have back x : T x = U x * (f x)⁻¹ := by rw [fwd,mul_inv_cancel_right₀ (nz x)]
   have z : U ≠ 0 := fun hu => hz (funext fun x => by rw [back,hu]; simp)
   let r := P.real L₁ U
-  have val : P.val L₁ U = ↑r := by
+  have val : P.book.val L₁ U = ↑r := by
     obtain ⟨c,hc⟩ := WithBot.ne_bot_iff_exists.mp (mt (P.val_eq_bot (L := L₁)).mp z)
     simp [r, Price.real, ← hc]
   have eq : r*d = Q.real L₂ U := matchPrice _
   have al : r + -ε ≤ a := by
     have l := hw_le P na hs₁ (.const (-ε)) (hf.map φ) nz
       (fun x => by linarith [(h x).2.2]) fwd
-    rwa [P.score_const_layout, val, ← ha, ← WithBot.coe_add, WithBot.coe_le_coe] at l
+    rwa [P.sc_const, P.rules.vval_view, val, ← ha, ← WithBot.coe_add, WithBot.coe_le_coe] at l
   have au : a ≤ r := by
     have l := hw_le P na (.const 0) hs₁ ((inverse hf).map φ)
       (fun x => inv_ne_zero (nz x)) (fun x => by rw [wage_inv]; linarith [(h x).2.1]) back
-    rwa [P.score_const_layout, val, ← ha, WithBot.coe_zero, add_zero, WithBot.coe_le_coe] at l
+    rwa [P.sc_const, P.rules.vval_view, val, ← ha, WithBot.coe_zero, add_zero,
+      WithBot.coe_le_coe] at l
   have bl : r*d + (-ε*d) ≤ b := by
     have l := rc_le Q (t := fun _ => -ε*d) hs₂ (hf.map ψ) (fun x => by
       rw [rel]; unfold s₂

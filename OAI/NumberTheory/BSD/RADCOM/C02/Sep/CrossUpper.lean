@@ -44,7 +44,7 @@ private lemma score_branch (r : Routes g) (i : Bool) {y : Plane} {t : ℝ}
     f.price.score (g.place 1 (hub J)) (g.s ∘ Prod.snd) (branch r i) =
       ↑(t + dist (hub J) (cloud 1 y) * log (Nat.card A)) := by
   let := Fintype.ofFinite A
-  rw [f.score_diagonal (sep_place ..) (score_place ..)
+  rw [f.score_diagonal (sep_place ..)
     (fun a => (a, r.x i a)) (hub J) (cloud 1 y)]
   · simp [hs, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card]
   · intro v a b
@@ -67,7 +67,7 @@ private lemma two_branch (r : Routes g) {u : Finset Site} (hu : u.Nonempty)
   refine (Law.vol_le_hub _ _ r.full J).trans ?_
   rw [Tariff.cold_c, add_zero, sub_le_iff_le_add, ← WithBot.coe_le_coe, f.price_real r.full,
     Price.hubPrice, he]
-  refine (Price.score_sum_le _ (sep_place ..) (score_place ..) hu supp _).trans ?_
+  refine (Price.sc_sum_le _ hu supp (score_place ..) _).trans ?_
   rw [Tariff.cold_c, add_zero, mul_zero, zero_mul, WithBot.coe_zero, add_zero]
   simp_rw [ht]
   rw [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_add_const, soft_real hw, ← WithBot.coe_add]

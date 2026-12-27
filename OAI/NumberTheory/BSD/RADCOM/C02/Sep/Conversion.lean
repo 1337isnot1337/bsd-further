@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.FareBasic
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Transfer
 import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 import OAI.NumberTheory.HeckeWeil.T.Core.Local
 
@@ -112,7 +112,7 @@ variable [Finite A]
 
 lemma price_real [Nonempty A] {g : Gen ℚ A} (hg : g.Full) (J : ℝ) :
     ↑(f.law.hubReal 1 g J) = f.price.hubPrice 1 g J :=
-  Price.scoreReal_mk f.price (sep_place ..) _ hg.tensor_ne_zero
+  Price.coe_sc f.price (sep_place ..) _ hg.tensor_ne_zero
 
 private lemma as_layout [Finite E] (x : QBox A E) (J : ℝ) :
     (x.plant f.z).place 1 (hub J) =
@@ -138,7 +138,7 @@ lemma hub_pass (p : (F → ℚ) →ₗ[ℚ] (E → ℚ)) (h : x ≤ y.pass p) (J
   have sy := score_place (y.plant f.z) J
   rw [as_layout] at sx sy
   rw [Price.hubPrice, Price.hubPrice, as_layout, as_layout, ← hmv]
-  refine (Price.score_mv f.price sy sx (A := M)
+  refine (Price.sc_mv f.price sy sx (A := M)
     ((IsLocal.atom ..).kron ((IsLocal.atom ..).kron (IsLocal.atom ..))) _).trans ?_
   apply add_le_of_nonpos_right
   refine Tariff.toll_le_of_nonarch _ not_false _ _ _ fun i j => ?_

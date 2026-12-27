@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Readout
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Pulse

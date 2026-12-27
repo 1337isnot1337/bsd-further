@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Volume.Transport
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 
 /-!
 # Volume at a fixed price
@@ -130,7 +130,7 @@ lemma v_bound [Nonempty R] (hg : g.Full) (hh : h.Full)
 
 lemma vol_gets {r} [Nonempty R] (p : Gets C r s c g h) (hg : g.Full) :
     L.vol r g ≤ L.vol r h + c :=
-  L.v_bound r hg (p.k_full hg ⟨L.price⟩) (fun P => p.k_hub P)
+  L.v_bound r hg (p.full hg ⟨L.price⟩) (fun P => p.hub P)
 
 lemma v_mono (hg : g.Full) (hh : h.Full)
     (p : ∀ (P : Price Site C) J, P.hubPrice r g J ≤ P.hubPrice r h J) :
