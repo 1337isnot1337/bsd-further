@@ -39,12 +39,12 @@ def distSq {L : Type*} [ValLat L] {n : ℕ} (δ : ℝ) (x y : Fin n → L) : ℝ
       len (x i ⊓ y j) - len (y i ⊓ x j))
 
 -- Keep the potentially large natural out of definitional-equality checking.
-def steps (p : ℕ) := (show ∃ n : ℕ, n = 40000 * (p + 1) from ⟨_, rfl⟩).choose
+def steps (p : ℕ) := (show ∃ n : ℕ, n = 400000000000 * (p + 1) from ⟨_, rfl⟩).choose
 
-lemma steps_eq (p : ℕ) : steps p = 40000 * (p + 1) :=
-  (show ∃ n : ℕ, n = 40000 * (p + 1) from ⟨_, rfl⟩).choose_spec
+lemma steps_eq (p : ℕ) : steps p = 400000000000 * (p + 1) :=
+  (show ∃ n : ℕ, n = 400000000000 * (p + 1) from ⟨_, rfl⟩).choose_spec
 
-def mesh (p : ℕ) : ℝ := eps p / 1000
+def mesh (p : ℕ) : ℝ := eps p / 1e10
 
 abbrev Request.ix (r : Request) := Fin (steps r.p)
 
@@ -62,7 +62,7 @@ structure CatMeets (r : Request) (A : C.Ob) (x : r.ix → C.Cut) : Prop where
   onRow (i) : x i ≤ (row A r.D).total.full
   anti : Antitone x
   upper (i) : catDispl r A x (r.tests i).k (r.tests i).g ≤ 2 * eps r.p + fee r.D (r.tests i).k
-  lower : 0.01 ≤ catDispl r A x r.D (transpose r.D)
+  lower : 5e-9 ≤ catDispl r A x r.D (transpose r.D)
 
 end
 

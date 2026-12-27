@@ -260,7 +260,7 @@ theorem catDispl_cost (r : Request) {x : (row A r.D).total.Flag}
 theorem response {D₀} (sep : CatSep D₀ C) (r : Request) (big : D₀ r.p ≤ r.D) :
     ∃ (A : C.Ob) (x : (row A r.D).total.Flag),
       A.rk = 1 ∧ Simple x ∧ InCap (-0.5) 0.5 x ∧
-      0.00025 ≤ cost A x (transpose r.D) ∧
+      1.25e-10 ≤ cost A x (transpose r.D) ∧
       ∀ i, cost A x (r.tests i).g ≤ (2 * eps r.p + fee r.D (r.tests i).k) / 40 := by
   obtain ⟨A,U,h⟩ := sep r big
   let V (i : Fin (grid r.p).n) : Set.Iic (row A r.D).total.full := ⟨U i,h.onRow i⟩

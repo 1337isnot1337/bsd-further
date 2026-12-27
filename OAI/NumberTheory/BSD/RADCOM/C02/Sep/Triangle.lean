@@ -82,16 +82,6 @@ lemma iso_tag_prod (x : QBox A E) (y : QBox A F) (w : QBox B G) :
   refine ⟨.sumProdDistrib .., by rintro ⟨(_|_),_⟩ <;> rfl, ?_⟩
   rintro ⟨(_|_),_⟩ _ ⟨(_|_),_⟩ <;> first | rfl | exact zero_mul _
 
-lemma iso_tag_shift (x : QBox A E) (y : QBox A F) (s : ℝ) :
-    ((x.tag y).shift s).Iso ((x.shift s).tag (y.shift s)) (.refl _) (.refl _) :=
-  ⟨.refl _, by rintro (_|_) <;> rfl, fun _ _ _ => rfl⟩
-
-lemma iso_tag_mix (x : QBox A E) (y : QBox A F)
-    (g : (A → ℚ) ≃ₗ[ℚ] (B → ℚ)) :
-    ((x.tag y).mix g).Iso ((x.mix g).tag (y.mix g)) (.refl _) (.refl _) := by
-  refine ⟨.refl _, fun _ => rfl, ?_⟩
-  rintro (_|_) _ (_|_) <;> first | rfl | exact congrFun (map_zero g) _
-
 lemma Has.sub {u v r} (hu : x.Has u r) (hv : x.Has v r) : x.Has (u - v) r := by
   obtain ⟨b,hb,h⟩ := hu
   obtain ⟨c,hc,h'⟩ := hv
@@ -205,41 +195,17 @@ lemma gain_prod [Nonempty B] {w : QBox B G} (hx : x.Full) (y : QBox A F) (hw : w
   rw [gain, gain, ← f.w_iso (x.iso_tag_prod ..), w_prod _ (hx.tag _) hw, w_prod _ hx hw]
   ring
 
-lemma gain_shift (hx : x.Full) (y : QBox A F) (s : ℝ) :
-    f.gain (x.shift s) (y.shift s) = f.gain x y := by
-  rw [gain, gain, ← f.w_iso (x.iso_tag_shift ..), w_shift _ (hx.tag _), w_shift _ hx]
-  ring
-
-omit [Nonempty A] in
-lemma gain_mix (hx : x.Full) (y : QBox A F) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
-    f.gain (x.mix g) (y.mix g) = f.gain x y := by
-  rw [gain, gain, ← f.w_iso (x.iso_tag_mix ..), w_mix _ (hx.tag _), w_mix _ hx]
-
-lemma w_from_tag {w : QBox A G} (hw : w.Full)
-    (p : (E → ℚ) →ₗ[ℚ] (G → ℚ)) (q : (F → ℚ) →ₗ[ℚ] (G → ℚ))
-    (h : w ≤ (x.pass p).concat (y.pass q)) :
-    f.w w ≤ f.w (x.tag y) := by
-  let r : (E ⊕ F → ℚ) →ₗ[ℚ] (G → ℚ) :=
-    p.comp (.funLeft ℚ ℚ Sum.inl) + q.comp (.funLeft ℚ ℚ Sum.inr)
-  refine f.w_pass hw r (h.trans (le_of_columns fun c => ?_))
-  refine (((x.tag y).pass r).column c).like ?_
-  intro a i
-  rcases c with c|c
-  · change p (x.col c a) i = p (x.col c a) i + q 0 i
-    simp
-  · change q (y.col c a) i = p 0 i + q (y.col c a) i
-    simp
-
+/-- Forget the tags by adding the two copies of the output space. -/
 lemma w_concat (hx : x.Full) (y : QBox A E) :
-    f.w (x.concat y) ≤ f.w (x.tag y) :=
-  f.w_from_tag (hx.concat y) .id .id le_rfl
-
-lemma w_tag_pass {w : QBox A H} (hz : z.Full)
-    (p : (E → ℚ) →ₗ[ℚ] (G → ℚ)) (q : (F → ℚ) →ₗ[ℚ] (H → ℚ))
-    (hz' : z ≤ x.pass p) (hw' : w ≤ y.pass q) :
-    f.w (z.tag w) ≤ f.w (x.tag y) :=
-  f.w_from_tag (hz.tag w) ((putL G H).comp p) ((putR G H).comp q)
-    (tag_mono hz' hw')
+    f.w (x.concat y) ≤ f.w (x.tag y) := by
+  let r : (E ⊕ E → ℚ) →ₗ[ℚ] (E → ℚ) :=
+    LinearMap.funLeft ℚ ℚ Sum.inl + LinearMap.funLeft ℚ ℚ Sum.inr
+  refine f.w_pass (hx.concat y) r (le_of_columns fun c => ?_)
+  refine (((x.tag y).pass r).column c).like ?_
+  rintro a i
+  rcases c with c | c
+  · exact (add_zero (x.col c a i)).symm
+  · exact (zero_add (y.col c a i)).symm
 
 end Sep.Fare
 end OAI.NumberTheory.BSD.RADCOM

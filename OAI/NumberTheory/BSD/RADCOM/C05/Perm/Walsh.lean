@@ -144,15 +144,15 @@ theorem cost_swap : cost A x (transpose D) ≤ 3 * cost A x w.diagonal + 2 * cos
   linarith [cost_conj_le A x _ _ _ w.copy_conj, cost_conj_le A x _ _ _ w.row_conj]
 
 theorem large_sign
-    {n : ℕ} (hn : 1000 ≤ n)
-    (lo : 0.00025 ≤ cost A x (transpose D))
+    {n : ℕ} (hn : 10000000000 ≤ n)
+    (lo : 1.25e-10 ≤ cost A x (transpose D))
     (hi : cost A x w.test.g ≤ (2 * eps n + fee D w.test.k) / 40)
-    : ∃ a, 0.00005 ^ 2 * D ≤ (row A D).dispSign x a ^ 2 := by
+    : ∃ a, 2e-11 ^ 2 * D ≤ (row A D).dispSign x a ^ 2 := by
   have fee0 : fee D w.test.k = 0 := by simp [fee, test]
-  have en : eps n ≤ 0.001 := by
+  have en : eps n ≤ 1e-10 := by
     rw [eps, div_le_iff₀ (by positivity)]
-    linarith [show (1000 : ℝ) ≤ n by exact_mod_cast hn]
-  have dl : 0.00005 ≤ cost A x w.diagonal := by linarith [w.cost_swap A x]
+    linarith [show (10000000000 : ℝ) ≤ n by exact_mod_cast hn]
+  have dl : 2e-11 ≤ cost A x w.diagonal := by linarith [w.cost_swap A x]
   have dl' := pow_le_pow_left₀ (by norm_num) dl 2
   have pd : 0 < (D : ℝ) := by exact_mod_cast NeZero.pos D
   rw [diagonal, cost_signs, le_div_iff₀ pd] at dl'
@@ -205,17 +205,24 @@ theorem controls
 /-- Three requests: Walsh and two prescribed families of signs. -/
 theorem three
     {D₀} (sep : CatSep D₀ C)
-    {n} (hn : 1000 ≤ n) (big : D₀ n ≤ D)
+    {n} (hn : 10000000000 ≤ n) (big : D₀ n ≤ D)
     (d : 2 ≤ D) (pow : D = 2 ^ m)
     {J : Type} [Fintype J] [Nonempty J]
     (p : I → Fin D → ZMod 2) (q : J → Fin D → ZMod 2) (i : Fintype.card I ≤ D)
     (j : Fintype.card J ≤ D)
+    (si : ∃ t : ℕ, Fintype.card I = 2 ^ t ∧ 10 ^ 14 * t ≤ m)
+    (sj : ∃ t : ℕ, Fintype.card J = 2 ^ t ∧ 10 ^ 14 * t ≤ m)
     : ∃ (A : C.Ob) (x : (row A D).total.Flag),
       A.rk = 1 ∧ Simple x ∧ InCap (-0.5) 0.5 x ∧ Controls n A x p ∧ Controls n A x q
-        ∧ ∃ a, 0.00005 ^ 2 * D ≤ (row A D).dispSign x a ^ 2 := by
+        ∧ ∃ a, 2e-11 ^ 2 * D ≤ (row A D).dispSign x a ^ 2 := by
   obtain ⟨w⟩ := Words.exists_of_pow pow
   let : NeZero D := ⟨by omega⟩
-  let r : Request := ⟨n, D, d, ![w.test, tests p i, tests q j]⟩
+  let r : Request := ⟨n, D, d, ![w.test, tests p i, tests q j], by
+    refine ⟨m, pow, fun i => ?_⟩
+    fin_cases i
+    · exact ⟨0, rfl, by simp⟩
+    · exact si
+    · exact sj⟩
   obtain ⟨A, x, one, simple, cap, lo, hi⟩ := response sep r big
   exact ⟨
     A,

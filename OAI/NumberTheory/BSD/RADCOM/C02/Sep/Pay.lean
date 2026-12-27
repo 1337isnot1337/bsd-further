@@ -138,7 +138,7 @@ variable (f : Fare)
 private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
     {u : QBox A E} (hu : u.Full) (hw : f.w u = 0)
     (v : QBox A E) (hh : f.h ≤ 0.00001)
-    (hd : Decay (fun q => f.w (trail u v q))) (p : A ≃ A)
+    (hd : Decay (fun q => f.w (trail u v (4 * f.h * q)))) (p : A ≃ A)
     (J : Type) [Fintype J] [Nonempty J] :
     let x := u.concat v
     f.gain (u.power J) ((u.perm p).power J) ≤
@@ -146,18 +146,31 @@ private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
         0.002 * √(Fintype.card J) := by
   intro x
   have hm : (1:ℝ) ≤ Fintype.card J := by exact_mod_cast Fintype.card_pos
-  have law : Pay.Law (Fintype.card J) (fun q => f.w (trail u v q)) (f.costAt u v J p) := by
-    refine ⟨hm, fun q => ?_, hd, f.trail_convex u v hu, f.trail_anti u v hu, fun q d => ?_⟩
+  have law : Pay.Law (Fintype.card J) (fun q => f.w (trail u v (4 * f.h * q)))
+      (fun q => f.costAt u v J p (4 * f.h * q)) := by
+    refine ⟨hm, fun q => ?_, hd, ⟨convex_univ, ?_⟩, ?_, fun q d => ?_⟩
     · exact hw.symm.le.trans (f.w_mono hu (le_concat_left ..))
-    · refine (f.step_raw u v hu p q d).trans (add_le_add ?_ le_rfl)
-      linarith
+    · intro a _ b _ c d hc hd e
+      dsimp only
+      rw [smul_eq_mul, smul_eq_mul, show 4 * f.h * (c * a + d * b) = c • (4 * f.h * a) + d • (4 * f.h * b) by
+        simp only [smul_eq_mul]; ring]
+      exact (f.trail_convex u v hu).2 (Set.mem_univ _) (Set.mem_univ _) hc hd e
+    · exact fun a b e => f.trail_anti u v hu (mul_le_mul_of_nonneg_left e
+        (mul_nonneg (by norm_num) f.pos.le))
+    · rw [mul_add (4 * f.h) q d]
+      refine (f.step_raw u v hu p (4 * f.h * q) (4 * f.h * d)).trans
+        (add_le_add (by linarith) (mul_le_mul_of_nonneg_left
+          (sub_le_sub le_rfl (mul_le_mul_of_nonneg_left (f.trail_anti u v hu ?_) (by norm_num)))
+          (by positivity)))
+      have e : (4 * f.h) ^ 2 ≤ 4 * f.h := by nlinarith [f.pos]
+      linear_combination 1000 * d ^ 2 * e
   obtain ⟨q,hq⟩ := law.close
-  have hx := f.bound_bare (J := J) u v hu p q
+  have hx := f.bound_bare (J := J) u v hu p (4 * f.h * q)
   rw [hw, sub_zero] at hx
   refine hx.trans (hq.trans ?_)
   have hf : x.Full := hu.concat v
   have hs : 1 ≤ √(Fintype.card J) := by simpa using sqrt_le_sqrt hm
-  simp only [costAt, gain, trail_zero]
+  simp only [costAt, gain, mul_zero, trail_zero]
   rw [w_power _ hf]
   linarith [f.w_tag_le (hf.power J) ((x.perm p).power J)]
 
@@ -167,7 +180,7 @@ public lemma power_pay
     (v : QBox (R × E × E) E)
     (he : f.h * √(log (Fintype.card E)) = 0.5)
     (hh : f.h ≤ 0.00001)
-    (hd : Decay (fun q => f.w (trail ((band E E).repeatOn R) v q))) :
+    (hd : Decay (fun q => f.w (trail ((band E E).repeatOn R) v (4 * f.h * q)))) :
     let x := ((band E E).repeatOn R).concat v
     let y := x.perm ((Equiv.refl R).prodCongr (.prodComm E E))
     ∀ᶠ m : ℕ in atTop, ∀ (J : Type) [Fintype J] [Nonempty J], Fintype.card J = m →

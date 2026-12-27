@@ -264,8 +264,8 @@ def witness : H.Witness q where
 end Segment
 
 public theorem segment_api : SegmentAPI where
-  segment {H q B} h := by
-    obtain ⟨s⟩ := h.segment
+  segment {H q} h := by
+    obtain ⟨s⟩ := h
     obtain ⟨G⟩ := gauge_exists q.p
     exact ⟨s.witness G⟩
 

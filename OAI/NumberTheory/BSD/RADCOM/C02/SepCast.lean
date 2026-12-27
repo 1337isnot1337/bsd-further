@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepJoin
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepMap
@@ -98,7 +99,7 @@ theorem meets (one : W.r B = 1) (r : Request)
     CatMeets r (W.η.ob B) (chart (T.slots (slots r.D)) r.p x) := by
   have err (k : ℕ) [NeZero k] (g : Mixer k r.D) :
       |catDispl r (W.η.ob B) (chart (T.slots (slots r.D)) r.p x) k g -
-        Sep.displ x k g| ≤ 2 * (eps r.p / 1000) :=
+        Sep.displ x k g| ≤ 2 * (eps r.p / 1e10) :=
     error_aux T _ (join k) x one hx g
   refine {
     one := one

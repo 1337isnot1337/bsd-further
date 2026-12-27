@@ -30,6 +30,12 @@ structure Request where
   D : ℕ
   ge : 2 ≤ D
   tests : Fin 3 → Test D
+  shape : ∃ n : ℕ, D = 2 ^ n ∧ ∀ i, ∃ t : ℕ, (tests i).k = 2 ^ t ∧ 10 ^ 14 * t ≤ n
+
+def Request.width (r : Request) : ℕ := r.D * 2 ^ (r.D.log2 / 10 ^ 14)
+
+lemma Request.width_ge (r : Request) : r.D ≤ r.width :=
+  Nat.le_mul_of_pos_right _ (by positivity)
 
 instance (r : Request) : NeZero r.D := ⟨by have := r.ge; omega⟩
 
@@ -52,6 +58,6 @@ in the separating property, in metric stages.
 -/
 structure Meets (r : Request) (displ : ∀ k : ℕ, [NeZero k] → Mixer k r.D → ℝ) : Prop where
   upper (i) : displ (r.tests i).k (r.tests i).g ≤ eps r.p + fee r.D (r.tests i).k
-  lower : 0.02 ≤ displ r.D (transpose r.D)
+  lower : 1e-8 ≤ displ r.D (transpose r.D)
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

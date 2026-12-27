@@ -2,13 +2,12 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.CrossLower
-public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.CrossUpper
 
 /-!
 # Wire boxes
 
 Basic isomorphisms; volume zero. Repetition of a box costs nothing.
-Then transfer simple switch bounds and opposite power bounds
+Then transfer opposite power bounds
 to these boxes.
 -/
 
@@ -51,12 +50,6 @@ lemma lit_outer (E : Type) : (outer E).Lit :=
   fun a => ⟨_, (outer E).column (), a, fun _ => rfl⟩
 
 lemma full_outer (E : Type) [Finite E] : (outer E).Full := (lit_outer E).full
-
-lemma iso_outer_prod (A B : Type) :
-    (outer (A × B)).Iso ((outer A).prod (outer B)) (.refl _) (.refl _) := by
-  refine ⟨(Equiv.prodUnique Unit Unit).symm, fun _ => (add_zero _).symm, ?_⟩
-  rintro c ⟨a,b⟩ ⟨a',b'⟩
-  by_cases h : b = b' <;> simp [outer, prod, h]
 
 lemma iso_repeat (x : QBox A E) (I : Type) [Fintype I] :
     (x.repeatOn I).Iso ((coreWire I).prod x) (.refl _) (Equiv.uniqueProd E Unit).symm := by
@@ -112,17 +105,6 @@ lemma Iso.perm {A' B' : Type} {x : QBox A E} {y : QBox B F} {e i}
   (((x.iso_perm p).symm.trans h).trans (y.iso_perm q)).congr
     (p.surjective.forall.mpr (by simp [hp])) (fun _ => rfl)
 
-lemma Iso.shift {x : QBox A E} {y : QBox B F} {e i}
-    (h : x.Iso y e i) (s : ℝ) :
-    (x.shift s).Iso (y.shift s) e i := by
-  obtain ⟨p,hs,hc⟩ := h
-  exact ⟨p, by simp [QBox.shift, hs], hc⟩
-
-lemma shift_prod (x : QBox A E) (y : QBox B F) (s : ℝ) :
-    (x.prod y).shift s = (x.shift s).prod y := by
-  simp [shift, prod]
-  ext; exact add_right_comm ..
-
 end QBox
 
 namespace Sep.Fare
@@ -162,78 +144,6 @@ lemma gain_repeat [Finite F] (hx : x.Full) (y : QBox A F)
     f.gain (x.repeatOn I) (y.repeatOn I) = f.gain x y := by
   rw [f.gain_iso (x.iso_repeat _) (y.iso_repeat _),
     f.gain_iso (iso_prod_flip ..) (iso_prod_flip ..), f.gain_prod hx _ (full_coreWire _)]
-
-end
-
-/-- Coordinates certifying the tensor of a wire. -/
-private structure Lead (x : QBox A E) where
-  c : A → x.C
-  e : A → E
-  col : ∀ a b, x.col (c b) a (e b) = if a = b then 1 else 0
-  cover : ∀ c' a i, x.col c' a i ≠ 0 → c' = c a ∧ i = e a
-
-private def pair [Finite E] [Finite F] {y : QBox A F} (l : Lead x) (r : Lead y)
-    : Routes ((x.tag y).plant f.z) where
-  x
-    | false, a => (.inl (l.c a), .inl (l.e a))
-    | true, a => (.inr (r.c a), .inr (r.e a))
-  col := by
-    rintro (_ | _)
-    · exact l.col
-    · exact r.col
-  cover := by
-    rintro a ⟨c | c, i | i⟩ h
-    · obtain ⟨rfl, rfl⟩ := l.cover _ _ _ h
-      exact ⟨false, a, rfl⟩
-    · exact (h rfl).elim
-    · exact (h rfl).elim
-    · obtain ⟨rfl, rfl⟩ := r.cover _ _ _ h
-      exact ⟨true, a, rfl⟩
-  tag := by
-    use 0
-    rintro (_ | _) _ (_ | _) _ h <;> first | rfl | cases h.1 rfl
-
-private abbrev nearLead (A : Type) [Fintype A] : Lead (coreWire A) where
-  c := id
-  e _ := ()
-  col _ _ := rfl
-  cover := by simp [coreWire]
-
-private abbrev farLead (A : Type) : Lead (outer A) where
-  c _ := ()
-  e := id
-  col _ _ := rfl
-  cover := by simp [outer]
-
-private abbrev shiftLead (l : Lead x) (s : ℝ) : Lead (x.shift s) := ⟨l.c, l.e, l.col, l.cover⟩
-
-section
-
-open OAI.NumberTheory.ExtendedRiemannHypothesis (View)
-
-lemma gain_near (A : Type) [Fintype A] [Nonempty A] (t : ℝ) {J : ℝ} (hJ : 0 < J) :
-    f.gain (coreWire A) ((outer A).shift (-t)) ≤ burst f.h (Real.log (Nat.card A)) J t := by
-  rw [gain, w_coreWire, sub_zero]
-  refine f.switch_upper (f.pair (nearLead A) (shiftLead (farLead A) _))
-    (plant_in ..) (.inl ⟨?_,?_⟩) ?_ hJ
-  · ext; simp [Routes.view, pair, plant_rel]
-    exact imp_congr_right fun _ => ⟨fun h => Sum.inl.inj h, congrArg _⟩
-  · ext; simp [Routes.view, pair, plant_rel]
-  · rintro (_|_) _
-    · rfl
-    · exact zero_add _
-
-lemma gain_far (A : Type) [Fintype A] [Nonempty A] (t : ℝ) {J : ℝ} (hJ : 0 < J) :
-    f.gain (outer A) ((coreWire A).shift (-t)) ≤ burst f.h (Real.log (Nat.card A)) J t := by
-  rw [gain, w_outer, sub_zero]
-  refine f.switch_upper (f.pair (farLead A) (shiftLead (nearLead A) _))
-    (plant_in ..) (.inr ⟨?_,?_⟩) ?_ hJ
-  · ext; simp [Routes.view, pair, plant_rel]
-  · ext; simp [Routes.view, pair, plant_rel]
-    exact imp_congr_right fun _ => ⟨fun h => Sum.inr.inj h, congrArg _⟩
-  · rintro (_|_) _
-    · rfl
-    · exact zero_add _
 
 end
 
@@ -279,59 +189,4 @@ lemma gain_big_swap
 
 end Sep.Fare
 
-namespace QBox
-
-variable {A E : Type}
-
-lemma mix_cancel (x : QBox A E) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
-    (x.mix g).mix g.symm = x := by simp [mix]; rfl
-
-lemma mix_shift (x : QBox A E) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) (s : ℝ) :
-    (x.shift s).mix g = (x.mix g).shift s := rfl
-
-private lemma pass_outer [Fintype A] (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
-    ∃ p, (outer A).mix g ≤ (outer A).pass p := by
-  let u := (outer A).mix g
-  let p : (A → ℚ) →ₗ[ℚ] (A → ℚ) :=
-    { toFun := fun v i => ∑ a, v a * u.col () a i
-      map_add' := by intros; ext; simp [add_mul, Finset.sum_add_distrib]
-      map_smul' := by intros; ext; simp [Finset.mul_sum, mul_assoc] }
-  refine ⟨p, le_of_columns ?_⟩
-  rintro ⟨⟩
-  exact (((outer A).pass p).column ()).like fun a i => by simp [pass, p, u, outer]
-
-end QBox
-
-namespace Sep.Fare
-open QBox Real
-
-variable (f : Fare)
-
-private lemma gain_outer_mix {A E : Type} [Fintype A] [Nonempty A] [Finite E]
-    (x : QBox A E) (g : (A → ℚ) ≃ₗ[ℚ] (A → ℚ)) :
-    f.gain (outer A) (x.mix g) ≤ f.gain (outer A) x := by
-  rw [← gain_mix _ (full_outer _) _ g.symm, mix_cancel, gain, gain,
-    w_mix _ (full_outer _)]
-  obtain ⟨p,hp⟩ := pass_outer g.symm
-  exact sub_le_sub_right (f.w_tag_pass ((full_outer A).mix _) p .id hp le_rfl) _
-
-lemma gain_gate
-    (I E : Type) [Fintype I] [Nonempty I] [Fintype E] [Nonempty E]
-    (g : (I × E → ℚ) ≃ₗ[ℚ] (I × E → ℚ)) (t : ℝ) {J : ℝ} (hJ : 0 < J) :
-    f.gain (band I E) (((band I E).mix g).shift (-t)) ≤
-      2 * burst f.h (log (Fintype.card I)) J (t/2) := by
-  refine (f.gain_triangle (full_band ..) ((full_outer (I × E)).shift (-(t/2))) _).trans ?_
-  rw [band, two_mul, ← Nat.card_eq_fintype_card]
-  apply add_le_add
-  · rw [f.gain_iso ((outer E).iso_repeat I) ((iso_outer_prod ..).shift _),
-      shift_prod, gain_prod _ (full_coreWire _) _ (full_outer _)]
-    exact f.gain_near I _ hJ
-  · rw [show -t = -(t/2)+ -(t/2) by ring, ← shift_shift,
-      gain_shift _ (full_outer _), ← mix_shift]
-    refine (f.gain_outer_mix ..).trans ?_
-    rw [f.gain_iso (iso_outer_prod ..) ((iso_repeat ..).shift _),
-      shift_prod, gain_prod _ (full_outer _) _ (full_outer _)]
-    exact f.gain_far I _ hJ
-
-end Sep.Fare
 end OAI.NumberTheory.BSD.RADCOM

@@ -9,7 +9,7 @@ import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
 
 Ordinary volume of a direct sum — stack tagged on the transverse
 as well as center alphabet — is exactly the mean with an entropy
-correction. Without transverse tagging this is an upper bound.
+correction.
 -/
 
 @[expose] public section
@@ -24,13 +24,6 @@ variable {I : Type} [Fintype I] {A : I → Type} {E : Type} {F : I → Type}
 
 namespace QBox
 
-/-- Stack with varying rows. -/
-@[instance_reducible]
-def pile (x : ∀ i, QBox (A i) E) : QBox (Σ i, A i) E where
-  C := Σ i, (x i).C
-  s c := (x c.1).s c.2
-  col c a j := if h : a.1 = c.1 then (x c.1).col c.2 (h ▸ a.2) j else 0
-
 /-- Tagged stack (direct sum). -/
 @[instance_reducible]
 def blocks (x : ∀ i, QBox (A i) (F i)) : QBox (Σ i, A i) (Σ i, F i) where
@@ -41,19 +34,6 @@ def blocks (x : ∀ i, QBox (A i) (F i)) : QBox (Σ i, A i) (Σ i, F i) where
       (if e : j.1 = c.1 then (x c.1).col c.2 (h ▸ a.2) (e ▸ j.2) else 0)
     else
       0
-
-lemma full_pile [∀ i, Finite (A i)] {x : ∀ i, QBox (A i) E} (hx : ∀ i, (x i).Full) :
-    (pile x).Full := by
-  let := fun i => Fintype.ofFinite (A i)
-  refine full_iff.mpr ?_
-  rintro b hb ⟨i,a⟩
-  refine full_iff.mp (hx i) (fun a => b ⟨i,a⟩) (fun c j => ?_) a
-  specialize hb ⟨i,c⟩ j
-  rw [Fintype.sum_sigma, Finset.sum_eq_single i] at hb
-  · simpa [pile] using hb
-  · intro k _ h
-    simp [pile, h]
-  · simp
 
 lemma plant_in {B : Type} (x : QBox B E) [Finite E] (z : Plane) :
     (x.plant z).In {z} := by
@@ -150,18 +130,6 @@ private lemma hub_blocks (x : ∀ i, QBox (A i) (F i)) (J : ℝ) :
     rw [show T i (e i p) = g.tensor (e i p) from
       Set.indicator_of_mem (show e i p ∈ Set.range (e i) from ⟨p,rfl⟩) g.tensor]
     simp [g, Gen.tensor, plant, blocks, e]
-
-lemma w_pile_blocks [Finite E] [Nonempty (Σ i, A i)]
-    {x : ∀ i, QBox (A i) E} (hx : ∀ i, (x i).Full)
-    : f.w (pile x) ≤ f.w (blocks x) := by
-  let fold : ((Σ _ : I, E) → ℚ) →ₗ[ℚ] (E → ℚ) :=
-    { toFun := fun v e => ∑ i, v ⟨i,e⟩
-      map_add' := by intros; ext; simp [Finset.sum_add_distrib]
-      map_smul' := by intros; ext; simp [Finset.mul_sum] }
-  refine f.w_pass (full_pile hx) fold (le_of_columns fun c => ?_)
-  convert ((blocks x).pass fold).column c using 1
-  funext a e
-  by_cases h : a.1 = c.1 <;> simp [pass, pile, blocks, fold, h]
 
 def rcard (D : Type) : ℝ := Nat.card D
 

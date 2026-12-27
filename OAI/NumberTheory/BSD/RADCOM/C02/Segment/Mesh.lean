@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C02.Segment.Chord
+public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Clipper
 
 /-!
 # Mesh approximation of the chord
@@ -155,11 +155,11 @@ structure Gauge (p : ℕ) where
   n : ℕ
   r : ℝ
   nonneg : 0 ≤ r
-  small : Real.sqrt (40 * r) ≤ eps p / 200
+  small : Real.sqrt (40 * r) ≤ eps p / 10000000000
   full : Mesh.strike r n = 20
 
 lemma gauge_exists (p) : Nonempty (Gauge p) := by
-  obtain ⟨n, h⟩ := exists_nat_gt (1600 / (eps p / 200)^2)
+  obtain ⟨n, h⟩ := exists_nat_gt (1600 / (eps p / 10000000000) ^ 2)
   have hn : 0 < (n : ℝ) := lt_trans (by positivity) h
   refine ⟨n, 40/n, by positivity, ?_, ?_⟩
   · rw [Real.sqrt_le_iff]
@@ -196,7 +196,7 @@ lemma interpolant_le {t : ℝ} {z} :
 
 lemma interpolant_meets (t : I) (ht : 0 < (t : ℝ)) :
     Meets q (fun k _ g => H.dp (fins k) dQ _ g (s.interpolant G t) / Real.sqrt 2 / t) := by
-  have d : dist (s.interpolant G t) (chord s.a s.b t) ≤ t * (eps q.p/200) :=
+  have d : dist (s.interpolant G t) (chord s.a s.b t) ≤ t * (eps q.p / 10000000000) :=
     (Mesh.close (H.rate_one _) s.close.1 s.close.2 G.nonneg t G.n G.full).trans
       (mul_le_mul_of_nonneg_left G.small ht.le)
   constructor
