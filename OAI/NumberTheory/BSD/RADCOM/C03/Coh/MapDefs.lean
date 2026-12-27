@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 
@@ -7,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Defs
 Use with the Strict instances. In particular `Rational` uses strict
 biproduct preservation. Operations on forms (bundles over the same
 generic object) are on objects; `Comm` means commensurable, the usual
-hypothesis for `meet`/`join`. Morphisms of coherent categories
+hypothesis for `meet` and `join` in `Forms`. Morphisms of coherent categories
 here are strict maps of the abelian categories preserving charges and
 bundles; "strong maps" will have further requirements.
 -/
@@ -39,18 +40,6 @@ def formGap (A B : W.C.Ob) : ℝ :=
   W.pole A B (W.η.ob A).id
 
 def formDist (A B : W.C.Ob) : ℝ := W.formGap A B + W.formGap B A
-
-/-- Meet in a forms component. -/
-def meet (A B : W.C.Ob) : W.C.Ob :=
-  have : Nonempty W.C.Ob := ⟨A⟩
-  Classical.epsilon fun C => W.Below C A ∧ W.Below C B ∧
-    (∀ D, W.Below D A → W.Below D B → W.Below D C)
-
-/-- Join in a forms component. -/
-def join (A B : W.C.Ob) : W.C.Ob :=
-  have : Nonempty W.C.Ob := ⟨A⟩
-  Classical.epsilon fun C => W.Below A C ∧ W.Below B C ∧
-    (∀ D, W.Below A D → W.Below B D → W.Below C D)
 
 /-- Domain of a rational map: subform on which it's integral. -/
 def domain (A B : W.C.Ob) (g : W.G.Arr) : W.C.Ob :=
