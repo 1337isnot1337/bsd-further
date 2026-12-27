@@ -186,146 +186,121 @@ private lemma balance [IsFiniteMeasure μ] (i : ι) {x : Set Ω × L}
     mul_add, add_sub_add_comm]
   rfl
 
-private structure Fine (x : Set Ω × L) : Prop where
-  meas : NullMeasurableSet x.1 μ
-  splits (i) : Split (R.P i) (R.Q i) x
-  zero : R.error x = 0
-  localized (i) : R.error (x ⊓ R.P i) = 0
+/-- A pair comes from the old chart or from pasting two earlier pairs
+along a requested splitting. Only the two restrictions need to agree. -/
+private inductive Piece : Set Ω × L → Prop
+  | root {x : Set Ω × L} (hx : C.Has x.1 x.2) : Piece x
+  | paste {x y z : Set Ω × L} (i : ι) (hm : NullMeasurableSet x.1 μ)
+      (hs : ∀ j, Split (R.P j) (R.Q j) x)
+      (hy : Piece y) (hz : Piece z)
+      (ey : x ⊓ R.P i = y ⊓ R.P i) (ez : x ⊓ R.Q i = z ⊓ R.Q i) : Piece x
 
-private structure Good (S : Set (Set Ω × L)) : Prop where
-  root {x} : C.Has x.1 x.2 → x ∈ S
-  sup {x y} : x ∈ S → y ∈ S → x ⊔ y ∈ S
-  inf {x y} : x ∈ S → y ∈ S → x ⊓ y ∈ S
-  fine {x} : x ∈ S → R.Fine x
+variable {R} {x y : Set Ω × L}
 
-private lemma good_root (lo : C.lo = ⊥) : R.Good {x | C.Has x.1 x.2} where
-  root h := h
-  sup hx hy := C.has_union hx hy
-  inf hx hy := C.has_inter hx hy
-  fine h := {
-    meas := C.nullMeasurable h
-    splits i := R.splits_of i (R.split_root i h)
-    zero := by rw [error, C.len_eq h, lo, len_bot, zero_add, sub_self]
-    localized i := sub_eq_zero.mpr (R.len_root i h)
-  }
+private lemma Piece.meas (h : R.Piece x) : NullMeasurableSet x.1 μ := by
+  cases h with
+  | root hx => exact C.nullMeasurable hx
+  | paste _ hm => exact hm
 
-private def paste (i : ι) (S : Set (Set Ω × L)) : Set (Set Ω × L) :=
-  {x | (∀ j, Split (R.P j) (R.Q j) x) ∧ NullMeasurableSet x.1 μ ∧
-    (∃ y ∈ S, x ⊓ R.P i = y ⊓ R.P i) ∧ (∃ y ∈ S, x ⊓ R.Q i = y ⊓ R.Q i)}
+private lemma Piece.splits (h : R.Piece x) (i : ι) : Split (R.P i) (R.Q i) x := by
+  cases h with
+  | root hx => exact R.splits_of i (R.split_root i hx)
+  | paste _ _ hs => exact hs i
 
-variable {R} {S : Set (Set Ω × L)}
+/-- Take a join and a meet one piece at a time. -/
+private lemma Piece.extend (hx : R.Piece x) (hy : R.Piece y)
+    (base : ∀ {p : Set Ω × L}, C.Has p.1 p.2 → R.Piece (p ⊔ y) ∧ R.Piece (p ⊓ y)) :
+    R.Piece (x ⊔ y) ∧ R.Piece (x ⊓ y) := by
+  induction hx with
+  | root h => exact base h
+  | paste i hm hs hp hq ep eq ip iq =>
+    have d := R.pq_disjoint i
+    constructor
+    · refine .paste i (hm.union hy.meas) (fun j => (hs j).sup (hy.splits j)) ip.1 iq.1 ?_ ?_
+      · rw [(hs i).proj_sup (hy.splits i) d, ep, (hp.splits i).proj_sup (hy.splits i) d]
+      · rw [(hs i).symm.proj_sup (hy.splits i).symm d.symm, eq,
+          (hq.splits i).symm.proj_sup (hy.splits i).symm d.symm]
+    · refine .paste i (hm.inter hy.meas)
+        (fun j => (hs j).inf (hy.splits j) (R.pq_disjoint j)) ip.2 iq.2 ?_ ?_
+      · rw [inf_right_comm, ep, inf_right_comm]
+      · rw [inf_right_comm, eq, inf_right_comm]
 
-private lemma Good.subset_paste (h : R.Good S) (i : ι) : S ⊆ R.paste i S :=
-  fun _ hx => ⟨(h.fine hx).splits, (h.fine hx).meas, ⟨_, hx, rfl⟩, ⟨_, hx, rfl⟩⟩
-
-private lemma Good.double (h : R.Good S) {x} (hx : x ∈ S) (i j : ι) :
-    R.error (x ⊓ R.P j ⊓ R.P i) = 0 := by
-  rcases R.chain i j with hi|hj|hle|hle
-  · rw [inf_right_comm]
-    exact (h.fine (h.inf hx (h.root hi))).localized j
-  · exact (h.fine (h.inf hx (h.root hj))).localized i
-  · rw [inf_assoc, inf_of_le_right (show R.P i ≤ R.P j from hle)]
-    exact (h.fine hx).localized i
-  · rw [inf_assoc, inf_of_le_left (show R.P j ≤ R.P i from hle)]
-    exact (h.fine hx).localized j
-
-private lemma Good.mem_paste (hg : R.Good S) (lo : C.lo = ⊥) (i : ι) :
-    R.P i ∈ R.paste i S ∧ R.Q i ∈ R.paste i S := by
-  have top : R.P i ⊔ R.Q i ∈ S := by rw [R.pq_cover]; exact hg.root C.univ
-  have bot : ⊥ ∈ S := hg.root (show C.Has ∅ ⊥ by rw [← lo]; exact C.empty)
-  constructor
-  · refine ⟨fun j => R.splits_P j i, R.measurable i,
-      ⟨_, top, ?_⟩, ⟨_, bot, ?_⟩⟩
-    · rw [inf_idem, inf_eq_right.mpr le_sup_left]
-    · rw [(R.pq_disjoint i).eq_bot, bot_inf_eq]
-  · refine ⟨fun j => R.splits_Q j i, (R.measurable i).compl,
-      ⟨_, bot, ?_⟩, ⟨_, top, ?_⟩⟩
-    · rw [(R.pq_disjoint i).symm.eq_bot, bot_inf_eq]
-    · rw [inf_idem, inf_eq_right.mpr le_sup_right]
-
-variable [IsFiniteMeasure μ]
-
-private lemma Good.fine_paste (h : R.Good S) (i : ι) {x} (hx : x ∈ R.paste i S) :
-    R.Fine x := by
-  obtain ⟨hs, hm, ⟨y, hy, ey⟩, ⟨z, hz, ez⟩⟩ := hx
-  have fy := h.fine hy
-  have fz := h.fine hz
-  refine ⟨hm, hs, ?_, fun j => ?_⟩
-  · have k := R.balance i (fz.splits i)
-    rw [fz.localized, fz.zero, zero_add] at k
-    rw [R.balance i (hs i), ey, ez, fy.localized, ← k, zero_add]
-  · have k (t) (st : Split (R.P i) (R.Q i) t) :
-        R.error (t ⊓ R.P j) =
-        R.error (t ⊓ R.P j ⊓ R.P i) + R.error (t ⊓ R.P j ⊓ R.Q i) :=
-      R.balance i (st.inf (R.splits_P i j) (R.pq_disjoint i))
-    have kz := k z (fz.splits i)
-    rw [fz.localized, h.double hz, zero_add] at kz
-    rw [k x (hs i), inf_right_comm x _ (R.P i), inf_right_comm x _ (R.Q i),
-      ey, ez, h.double hy, zero_add, inf_right_comm, ← kz]
-
-private lemma Good.paste (h : R.Good S) (i : ι) : R.Good (R.paste i S) := by
-  refine ⟨fun {_} hx => h.subset_paste i (h.root hx), ?_, ?_, fun {_} => h.fine_paste i⟩
-  · rintro x y ⟨sx, mx, ⟨p, hp, ep⟩, ⟨q, hq, eq⟩⟩ ⟨sy, my, ⟨u, hu, eu⟩, ⟨v, hv, ev⟩⟩
-    refine ⟨fun j => (sx j).sup (sy j), mx.union my, ⟨_, h.sup hp hu, ?_⟩,
-      ⟨_, h.sup hq hv, ?_⟩⟩
-    · rw [(sx i).proj_sup (sy i) (R.pq_disjoint i), ep, eu]
-      exact (((h.fine hp).splits i).proj_sup ((h.fine hu).splits i) (R.pq_disjoint i)).symm
-    · rw [(sx i).symm.proj_sup (sy i).symm (R.pq_disjoint i).symm, eq, ev]
-      exact (((h.fine hq).splits i).symm.proj_sup ((h.fine hv).splits i).symm
-        (R.pq_disjoint i).symm).symm
-  · rintro x y ⟨sx, mx, ⟨p, hp, ep⟩, ⟨q, hq, eq⟩⟩ ⟨sy, my, ⟨u, hu, eu⟩, ⟨v, hv, ev⟩⟩
-    refine ⟨fun j => (sx j).inf (sy j) (R.pq_disjoint j), mx.inter my, ⟨_, h.inf hp hu, ?_⟩,
-      ⟨_, h.inf hq hv, ?_⟩⟩
-    · rw [inf_right_comm, ep, inf_right_comm, inf_assoc, eu, ← inf_assoc]
-    · rw [inf_right_comm, eq, inf_right_comm, inf_assoc, ev, ← inf_assoc]
+private lemma Piece.combine (hx : R.Piece x) (hy : R.Piece y) :
+    R.Piece (x ⊔ y) ∧ R.Piece (x ⊓ y) := by
+  refine hx.extend hy fun {p} h => ?_
+  rw [sup_comm, inf_comm]
+  exact hy.extend (.root h) fun k => ⟨.root (C.has_union k h), .root (C.has_inter k h)⟩
 
 variable (R)
 
-private lemma exists_good (lo : C.lo = ⊥) :
-    ∃ S, R.Good S ∧ ∀ i, R.P i ∈ S ∧ R.Q i ∈ S := by
-  -- Take all pairs that can be adjoined to any good family.
-  let S : Set (Set Ω × L) := {x | ∀ T, R.Good T → ∃ U, R.Good U ∧ T ⊆ U ∧ x ∈ U}
-  -- Adjoin two pairs in succession to obtain a common family for either lattice operation.
-  have closed {x y z : Set Ω × L} (hx : x ∈ S) (hy : y ∈ S)
-      (op : ∀ {T}, R.Good T → x ∈ T → y ∈ T → z ∈ T) : z ∈ S := by
-    intro T ht
-    obtain ⟨U, hu, htu, hxu⟩ := hx T ht
-    obtain ⟨V, hv, huv, hyv⟩ := hy U hu
-    exact ⟨V, hv, htu.trans huv, op hv (huv hxu) hyv⟩
-  refine ⟨S, ?_, fun i => ?_⟩
-  · refine ⟨fun hx T ht => ⟨T, ht, Subset.rfl, ht.root hx⟩,
-      fun hx hy => closed hx hy (fun ht => ht.sup),
-      fun hx hy => closed hx hy (fun ht => ht.inf), ?_⟩
-    intro x hx
-    obtain ⟨_, hu, _, hxu⟩ := hx _ (R.good_root lo)
-    exact hu.fine hxu
-  · exact ⟨fun T ht => ⟨_, ht.paste i, ht.subset_paste i, (ht.mem_paste lo i).1⟩,
-      fun T ht => ⟨_, ht.paste i, ht.subset_paste i, (ht.mem_paste lo i).2⟩⟩
+/-- Test the error after restricting to an old pair, optionally intersected
+with a requested left side. The chain condition keeps these tests closed
+under further left restrictions. -/
+private def Test (x : Set Ω × L) : Prop :=
+  C.Has x.1 x.2 ∨ ∃ (y : Set Ω × L) (i : ι), C.Has y.1 y.2 ∧ x = y ⊓ R.P i
+
+private lemma restrict {x} (h : R.Test x) (i : ι) : R.Test (x ⊓ R.P i) := by
+  rcases h with hx | ⟨y, j, hy, rfl⟩
+  · exact .inr ⟨x, i, hx, rfl⟩
+  rcases R.chain i j with hi | hj | le | le
+  · exact .inr ⟨y ⊓ R.P i, j, C.has_inter hy hi, inf_right_comm ..⟩
+  · exact .inr ⟨y ⊓ R.P j, i, C.has_inter hy hj, rfl⟩
+  · exact .inr ⟨y, i, hy, by rw [inf_assoc, inf_of_le_right (show R.P i ≤ R.P j from le)]⟩
+  · exact .inr ⟨y, j, hy, by rw [inf_assoc, inf_of_le_left (show R.P j ≤ R.P i from le)]⟩
+
+variable [IsFiniteMeasure μ]
+
+private lemma zero (lo : C.lo = ⊥) (hx : R.Piece x) (ht : R.Test y) :
+    R.error (x ⊓ y) = 0 := by
+  induction hx generalizing y with
+  | root h =>
+    rcases ht with hy | ⟨z, i, hz, rfl⟩
+    · exact sub_eq_zero.mpr (by simpa [lo, len_bot] using C.len_eq (C.has_inter h hy))
+    · rw [← inf_assoc]
+      exact sub_eq_zero.mpr (R.len_root i (C.has_inter h hz))
+  | paste i _ hs _ hq ep eq ip iq =>
+    have sy : Split (R.P i) (R.Q i) y := by
+      rcases ht with hy | ⟨z, j, hz, rfl⟩
+      · exact R.splits_of i (R.split_root i hy)
+      exact (R.splits_of i (R.split_root i hz)).inf (R.splits_P i j) (R.pq_disjoint i)
+    have t := R.restrict ht i
+    have a := iq ht
+    rw [R.balance i ((hq.splits i).inf sy (R.pq_disjoint i)), inf_assoc, iq t, zero_add] at a
+    rw [R.balance i ((hs i).inf sy (R.pq_disjoint i)), inf_right_comm _ y, ep,
+      inf_right_comm _ y, eq, inf_right_comm _ (R.P i), inf_assoc, ip t, zero_add,
+      inf_right_comm, a]
+
+private lemma accurate (lo : C.lo = ⊥) (hx : R.Piece x) : R.error x = 0 := by
+  have h := R.zero lo hx (show R.Test (univ, C.hi) from .inl C.univ)
+  cases hx with
+  | root hc => exact sub_eq_zero.mpr (by simpa [lo, len_bot] using C.len_eq hc)
+  | paste i _ hs => rwa [inf_eq_left.mpr ((hs i).le.trans_eq (R.pq_cover i))] at h
 
 theorem adjoin (lo : C.lo = ⊥)
     : ∃ D : Prechart L μ,
       D.lo = ⊥ ∧ D.hi = C.hi ∧ D.scale = C.scale ∧ (∀ ⦃s x⦄, C.Has s x → D.Has s x)
         ∧ ∀ i, D.Has (R.e i) (R.left i) ∧ D.Has (R.e i)ᶜ (R.right i) := by
-  obtain ⟨S, h, hs⟩ := R.exists_good lo
-  exact ⟨
-    {
-      C with
-      Has := fun s x => (s, x) ∈ S
-      empty := h.root C.empty
-      univ := h.root C.univ
-      nullMeasurable := fun hx => (h.fine hx).meas
-      len_eq := fun hx => by
-        rw [lo, len_bot, zero_add]
-        exact sub_eq_zero.mp (h.fine hx).zero
-      has_union := fun hx hy => h.sup hx hy
-      has_inter := fun hx hy => h.inf hx hy
-    },
-    lo,
-    rfl,
-    rfl,
-    fun _ _ hx => h.root hx,
-    hs
-  ⟩
+  have top (i) : R.Piece (R.P i ⊔ R.Q i) := by rw [R.pq_cover]; exact .root C.univ
+  have bot : R.Piece ⊥ := .root (show C.Has ∅ ⊥ by rw [← lo]; exact C.empty)
+  refine ⟨{
+    C with
+    Has := fun s x => R.Piece (s, x)
+    empty := .root C.empty
+    univ := .root C.univ
+    nullMeasurable := fun hx => hx.meas
+    len_eq := fun hx => by
+      rw [lo, len_bot, zero_add]
+      exact sub_eq_zero.mp (R.accurate lo hx)
+    has_union := fun hx hy => (hx.combine hy).1
+    has_inter := fun hx hy => (hx.combine hy).2
+  }, lo, rfl, rfl, fun _ _ hx => .root hx, fun i => ?_⟩
+  constructor
+  · refine Piece.paste (x := R.P i) i (R.measurable i) (fun j => R.splits_P j i) (top i) bot ?_ ?_
+    · rw [inf_idem, inf_eq_right.mpr le_sup_left]
+    · rw [(R.pq_disjoint i).eq_bot, bot_inf_eq]
+  · refine Piece.paste (x := R.Q i) i (R.measurable i).compl (fun j => R.splits_Q j i) bot (top i) ?_ ?_
+    · rw [(R.pq_disjoint i).symm.eq_bot, bot_inf_eq]
+    · rw [inf_idem, inf_eq_right.mpr le_sup_right]
 
 end
 
