@@ -73,17 +73,6 @@ private theorem eventually_large (o : Optics) : ∀ᶠ p in large, o.Large p := 
       ← pow_add]
     exact pow_le_pow_right₀ h1X.le (by norm_num [Param.B, Param.C])
 
-private theorem eventually_digit (o : Optics) (B : ℕ) [NeZero B] :
-    ∀ᶠ p : Param in large, ∀ i : o.Arm, ∀ a : ZMod B,
-      |(((a.val : ℤ) * o.ray i : ℤ) : ℝ)| ≤ Real.sqrt p.P := by
-  filter_upwards [Param.tendsto_P.eventually (eventually_ge_atTop ((B * (o.n : ℝ)) ^ 2))]
-    with p hp i a
-  refine le_trans ?_ (Real.le_sqrt_of_sq_le hp)
-  have h : |(a.val : ℤ) * o.ray i| ≤ (B : ℤ) * o.n := by
-    rw [abs_mul, abs_of_nonneg (Int.natCast_nonneg a.val)]
-    exact mul_le_mul (by exact_mod_cast (ZMod.val_lt a).le) (o.ray_le i) (abs_nonneg _) (by positivity)
-  exact_mod_cast h
-
 /-! ## Center choice
 
 Can choose input centers after outer parameter and arbitrarily
@@ -252,16 +241,17 @@ private theorem scaled_probe [BackAPI] [Collision] [Simultaneous]
     {g : Gadget W p G} {τ : ℝ}
     {Z : Sector W (p.Labels G)}
     (esc : (g.lodge Z).Escarp p pr)
-    (hτ : 1 / p.L ≤ τ) (h : g.Good τ) :
+    (hτ : 1 / p.L ≤ τ) (h : g.Good τ)
+    {B : ℕ} [NeZero B] (b : g.book.Enc (ZMod B))
+    (hb : B ≤ p.Pn) (lo : 4 ≤ Real.log B) :
     ∃ e : Fin p.d → ℤ, IsEdge e ∧ ∀ t : ℝ, W.Affordable g.sep t g.X →
-      ∀ {B : ℕ} (b : g.book.Enc (ZMod B)) (k : ℤ),
-      (∀ a : ZMod B, |(((a.val : ℤ) * k : ℤ) : ℝ)| ≤ Real.sqrt p.P) →
+      ∀ k : ℤ, |k| ≤ p.Pn →
       Z.price (W.place pr) p.T (b.box * g.sep)
         (fun r => g.probe b (k • p.dotE e r)) ≤ 22 * t * g.theta / p.T + 130 * τ + 1 / p.L := by
   have h0 : 0 ≤ τ := (div_nonneg zero_le_one p.L_pos.le).trans hτ
   obtain ⟨e, ne, win⟩ := Collision.edge n hτ h esc.toGood
-    (Simultaneous.winPrice esc (by positivity))
-  refine ⟨e, ne, fun t x {_} b k digit => ?_⟩
+    (Simultaneous.winPrice esc (by positivity)) b hb lo
+  refine ⟨e, ne, fun t x k digit => ?_⟩
   have fee : W.fee p.T g.sep g.X ≤ 2 * t * g.theta / p.T := by
     have a : W.Register g.sep := esc.sep
     have d := x.diff a.bundle.regular_bot bot_le
@@ -272,8 +262,7 @@ private theorem scaled_probe [BackAPI] [Collision] [Simultaneous]
     calc
       2 * W.cost g.sep g.X ≤ 2 * (t * len g.X) := mul_le_mul_of_nonneg_left d (by norm_num)
       _ = _ := by field_simp
-  have h := win b (fun a => (a.val : ℤ) * k) digit
-  simp only [mul_smul] at h
+  have h := win k digit
   refine le_trans h ?_
   change _ + (W.fee p.T g.sep g.X + _ + _) ≤ _
   simp only [div_eq_mul_inv] at fee ⊢
@@ -307,7 +296,7 @@ public theorem conclusion
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post
   -- Fix optics, then error budget ε.
   have norm : (W.place pr).Normal := ⟨W.extended _, W.place_weight _⟩
-  obtain ⟨B,f,h₀,Bpos,fpos,range,supply⟩ :=
+  obtain ⟨B,f,h₀,Bpos,lo,fpos,range,supply⟩ :=
     StageExit.exit M Ps cfg.sat cfg.book (fun _ => cfg.good) pr hp
   have : NeZero B := ⟨Bpos.ne'⟩
   obtain ⟨o,rfl,rfl,ok⟩ := Optics.exists_valid f h₀ fpos range
@@ -324,10 +313,13 @@ public theorem conclusion
   -- The rates tend to infinity on the same filter used for the estimates.
   apply rate.frequently
   apply Eventually.frequently
-  filter_upwards [supply, eventually_large o, eventually_digit o B,
+  filter_upwards [supply, eventually_large o,
+    Param.tendsto_P.eventually (eventually_ge_atTop ((max B o.n : ℕ) : ℝ)),
     err_vanish.eventually (ge_mem_nhds hε), eventual_jet_fee ready hε,
     dummy]
     with p stage size digit err_ok jet_fee dummy_ok
+  rw [← p.Pn_real] at digit
+  obtain ⟨hb, hn⟩ := max_le_iff.mp (show max B o.n ≤ p.Pn by exact_mod_cast digit)
   intro i
   obtain ⟨g,b,spark,rays,ranges⟩ := stage
   obtain ⟨t,far⟩ := far o p (C * o.rate p)
@@ -336,7 +328,7 @@ public theorem conclusion
 
   -- Successful signed direction.
   have ht : 1 / p.L ≤ τ p := div_le_div_of_nonneg_right (by norm_num) p.L_pos.le
-  obtain ⟨e, edge, price⟩ := scaled_probe norm esc ht spark.good
+  obtain ⟨e, edge, price⟩ := scaled_probe norm esc ht spark.good b hb lo
   have a : W.Register g.sep := esc.sep
   have move := motion_good g b esc.sep esc.regular
   obtain ⟨low, high⟩ := occupied a move.register (fun u => (move.regular u).le) spark
@@ -365,7 +357,8 @@ public theorem conclusion
   have echo := test norm p.T_pos _ _ _ (M.stageZ p k t) (p.dotE e)
     lens move contrast_ok esc.even esc.here (fun _ => jet_fee _)
     fee (fun i => by
-      have h := price 2 spark.affordable b (o.ray i) (digit i)
+      have h := price 2 spark.affordable (o.ray i)
+        ((o.ray_le i).trans (by exact_mod_cast hn))
       rw [show (22 : ℝ) * 2 = 44 by norm_num] at h
       exact h.trans budget)
   have ret := resonance M norm ok size edge (post i) k

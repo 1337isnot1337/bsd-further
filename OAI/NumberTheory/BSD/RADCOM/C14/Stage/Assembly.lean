@@ -127,9 +127,9 @@ public theorem assembly
     : StageExit := by
   constructor
   intro T _ _ _ W _ a M _ _ _ Ps _ sat book good pr mem
-  obtain ⟨B, f, h, hB, hf, hh, flash⟩ := torch T.E book
+  obtain ⟨B, f, h, hB, lo, hf, hh, flash⟩ := torch T.E book
   obtain ⟨C, _, translation⟩ := M.translation Ps
-  refine ⟨B, f, h, hB, hf, hh, ?_⟩
+  refine ⟨B, f, h, hB, lo, hf, hh, ?_⟩
   filter_upwards [flash,
     (Param.tendsto_T.atTop_mul_atTop₀ Param.tendsto_P).eventually
       (eventually_ge_atTop (logPrime pr)),
