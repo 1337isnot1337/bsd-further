@@ -82,55 +82,55 @@ private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
     φ (if c = a then _ else _)
   split <;> simp
 
-private def compTweak (a b : d) := expand U (extendGL d i (tweak d a b)).toLinearMap
-
-/-- Joining a stack to its shear adds row `b` to row `a`. The shear
-difference is exactly a single injected row, including when `a = b`. -/
-lemma tweak_join (d : Slots) (a b : d) (A : d → Submodule ℚ (i → U)) :
+/-- Joining a stack with its shear adds precisely the source submodule
+to the target row. The same row injection works for arbitrary stacks in
+the passive representation argument below. -/
+lemma tweak_join (a b : d) (A : d → Submodule ℚ (i → U)) :
     (striped U A).map (expand U (extendGL d i (tweak d a b)).toLinearMap) ⊔ striped U A =
       striped U (fun c => if c = a then A a ⊔ A b else A c) := by
-  let S := (striped U A).map (compTweak a b) ⊔ striped U A
-  have sub : striped U A ≤ striped U (fun c => if c = a then A a ⊔ A b else A c) := by
+  let T := expand U (extendGL d i (tweak d a b)).toLinearMap
+  let B (c) := if c = a then A a ⊔ A b else A c
+  have sub : striped U A ≤ striped U B := by
     intro u hu c
-    by_cases hc : c = a
+    by_cases h : c = a
     · subst c
-      simp only [ite_true]
+      simp only [B, ↓reduceIte]
       exact Submodule.mem_sup_left (hu a)
-    simpa [hc] using hu c
-  refine le_antisymm (sup_le ?_ sub) ?_
-  · rintro _ ⟨u, hu, rfl⟩
-    rw [← sub_add_cancel (expand U (extendGL d i (tweak d a b)).toLinearMap u) u, tweak_delta]
-    refine Submodule.add_mem _ (fun c => ?_) (sub hu)
-    by_cases hc : c = a
+    · simpa only [B, ite_eq_right h] using hu c
+  apply le_antisymm
+  · refine sup_le ?_ sub
+    rintro _ ⟨u, hu, rfl⟩
+    rw [← sub_add_cancel (T u) u, tweak_delta]
+    refine (striped U B).add_mem (fun c => ?_) (sub hu)
+    by_cases h : c = a
     · subst c
-      simpa [inject] using (Submodule.mem_sup_right (S := A a) (hu b))
-    simp [inject, hc]
-    exact (A c).zero_mem
+      simpa [B, inject] using
+        (Submodule.mem_sup_right (hu b) : (fun s => u (b, s)) ∈ A a ⊔ A b)
+    · simp [inject, h, ← Pi.zero_def]
   · intro u hu
     have ha := hu a
-    simp only [ite_true] at ha
+    simp only [↓reduceIte] at ha
     obtain ⟨v, hv, w, hw, e⟩ := Submodule.mem_sup.mp ha
-    have hb : inject d b w ∈ striped U A := by
+    let y := inject d b w
+    have hy : y ∈ striped U A := by
       intro c
-      by_cases hc : c = b
-      · subst c
-        simpa [inject] using hw
-      simp [inject, hc]
-      exact (A c).zero_mem
-    have hm : inject d a w ∈ S := by
-      have hh := S.sub_mem (Submodule.mem_sup_left (Submodule.mem_map_of_mem hb))
-        (Submodule.mem_sup_right hb)
-      unfold compTweak at hh
-      rw [tweak_delta] at hh
-      simpa [inject] using hh
-    rw [← sub_add_cancel u (inject d a w)]
-    refine S.add_mem (Submodule.mem_sup_right (fun c => ?_)) hm
-    by_cases hc : c = a
+      by_cases h : c = b
+      · subst c; simpa [y, inject] using hw
+      · simp [y, inject, h, ← Pi.zero_def]
+    have z : T y - y = inject d a w := by
+      rw [show T y - y = _ from tweak_delta d a b y]
+      simp [y, inject]
+    refine Submodule.mem_sup.mpr ⟨T y, ⟨y, hy, rfl⟩, u - T y, ?_, add_sub_cancel ..⟩
+    rw [show u - T y = u - (T y - y) - y by abel, z]
+    refine (striped U A).sub_mem (fun c => ?_) hy
+    by_cases h : c = a
     · subst c
-      simp only [inject, LinearMap.coe_mk, AddHom.coe_mk, Pi.sub_apply, ite_true]
-      change (fun p => u (a, p)) - w ∈ A a
-      rwa [← e, add_sub_cancel_right]
-    simpa [inject, hc] using hu c
+      change ((fun s => u (a, s)) - fun s => inject d a w (a, s)) ∈ A a
+      rw [← e]
+      simpa [inject] using hv
+    · simpa [inject, h] using hu c
+
+private def compTweak (a b : d) := expand U (extendGL d i (tweak d a b)).toLinearMap
 
 private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
     ∃ B, rack d (i := i) B =
@@ -156,6 +156,27 @@ private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
     exact rack_le d B _ (sub hu)
 
 end
+
+/-- A shear joined with the original stack performs a join on one row. -/
+lemma tweak_pack (a b : d) (x : d → H.Pt i) :
+    H.act d (tweak d a b) (H.pack d i x) ⊔ H.pack d i x =
+      H.pack d i (fun c => if c = a then x a ⊔ x b else x c) := by
+  let hx c := H.faces (x c)
+  let hy := Face.pack _ _ hx
+  refine ((hy.mix_map (extendGL d i (tweak d a b))).sup hy).eq
+    (Face.pack _ _ ?_) (fun _ => tweak_join ..)
+  intro c
+  by_cases h : c = a
+  · simpa [h] using (hx a).sup (hx b)
+  · simpa [h] using hx c
+
+lemma tweak_fixed (a b : d) (x : d → H.Pt i) (hx : x b ≤ x a) :
+    H.act d (tweak d a b) (H.pack d i x) = H.pack d i x := by
+  refine eq_of_len_eq ?_ ((H.actRow _ _).len_eq _)
+  rw [← sup_eq_right, tweak_pack, sup_eq_left.mpr hx]
+  congr 1
+  funext c
+  by_cases e : c = a <;> simp [e]
 
 lemma passive_of_fixed (x : H.Pt (d.prod i))
     (h : ∀ g, H.act d g x = x) : H.Passive x := by
