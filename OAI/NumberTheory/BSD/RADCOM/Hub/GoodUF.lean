@@ -91,40 +91,32 @@ lemma partitions [Infinite I] :
     ∃ z : Set I → I → Finset I, ∀ (d : Finset (Set I)) (a : Set I → Finset I),
       ∃ i, ∀ p ∈ d, z p i = a p := by
   classical
-  let C := Finset I × Finset I
-  let sat (c : C) (p : Set I) := (∀ i ∈ c.1, i ∈ p) ∧ (∀ i ∈ c.2, i ∉ p)
-  have hcard : #(Finset (C × Finset I)) = #I := by
-    dsimp [C]
-    rw [mk_finset_of_infinite]
+  -- Read a finite table indexed by the trace of p on a finite set of coordinates.
+  have card : #(Finset I × Finset (Finset I × Finset I)) = #I := by
     simp only [mk_prod, lift_id, mk_finset_of_infinite, mul_eq_self (aleph0_le_mk I)]
-  obtain ⟨e⟩ : Nonempty (I ≃ Finset (C × Finset I)) := Cardinal.eq.mp hcard.symm
-  refine ⟨fun p i => ((e i).filter fun r => sat r.1 p).biUnion Prod.snd, ?_⟩
+  obtain ⟨e⟩ := Cardinal.eq.mp card.symm
+  let key (s : Finset I) (p : Set I) := s.filter (· ∈ p)
+  refine ⟨fun p i => ((e i).2.filter (·.1 = key (e i).1 p)).biUnion Prod.snd, ?_⟩
   intro d a
-  have sep (p : Set I) : ∃ c, sat c p ∧ ∀ q ∈ d, sat c q → q = p := by
-    choose f hf using show ∀ q : Set I, ∃ i, (i ∈ p ↔ i ∈ q) → q = p from by
-      intro q
-      by_contra! hn
-      exact (hn (Classical.ofNonempty : I)).2 (Set.ext fun i => (hn i).1.symm)
-    let s := d.image f
-    refine ⟨(s.filter (· ∈ p), s.filter (· ∉ p)), ⟨?_, ?_⟩, ?_⟩
-    · exact fun i hi => (Finset.mem_filter.mp hi).2
-    · exact fun i hi => (Finset.mem_filter.mp hi).2
-    · intro q hq hmatch
-      have hs : f q ∈ s := Finset.mem_image_of_mem _ hq
-      exact hf q ⟨fun hp => hmatch.1 _ (Finset.mem_filter.mpr ⟨hs,hp⟩), not_imp_not.mp fun hp =>
-        hmatch.2 _ (Finset.mem_filter.mpr ⟨hs,hp⟩)⟩
-  choose c hc using sep
-  obtain ⟨i, hi⟩ := e.surjective (d.image fun p => (c p, a p))
+  -- Finitely many distinct sets are eventually distinguished by their traces.
+  have sep : ∀ᶠ s : Finset I in atTop, ∀ p ∈ d, ∀ q ∈ d, key s p = key s q → p = q := by
+    refine d.finite_toSet.eventually_all.2 fun p _ => d.finite_toSet.eventually_all.2 fun q _ => ?_
+    by_cases h : p = q
+    · simp [h]
+    obtain ⟨j, hj⟩ := not_forall.mp (mt Set.ext h)
+    filter_upwards [eventually_ge_atTop ({j} : Finset I)] with s hs eq
+    have := Finset.singleton_subset_iff.mp hs
+    exact (hj (by simpa [key, this] using Finset.ext_iff.mp eq j)).elim
+  obtain ⟨s, hs⟩ := sep.exists
+  obtain ⟨i, hi⟩ := e.surjective (s, d.image fun p => (key s p, a p))
   refine ⟨i, fun p hp => ?_⟩
-  have hflt : ((e i).filter fun r => sat r.1 p) = {(c p, a p)} := by
-    ext r
-    rw [hi, Finset.mem_filter, Finset.mem_image, Finset.mem_singleton]
-    constructor
-    · rintro ⟨⟨q, hq, rfl⟩, hm⟩
-      rw [(hc q).2 p hp hm]
-    · rintro rfl
-      exact ⟨⟨p, hp, rfl⟩,(hc p).1⟩
-  simp [hflt]
+  ext x
+  simp only [hi, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_image]
+  constructor
+  · rintro ⟨_, ⟨⟨q, hq, rfl⟩, eq⟩, hx⟩
+    obtain rfl := hs q hq p hp eq
+    exact hx
+  · exact fun hx => ⟨_, ⟨⟨p, hp, rfl⟩, rfl⟩, hx⟩
 
 variable (z : Set I → I → Finset I)
 
