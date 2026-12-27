@@ -21,11 +21,12 @@ theorem prepare {n : ℕ} (hd : q.D = 2 ^ n)
     (tiny : ∀ i, ∃ t, (q.tests i).k = 2 ^ t ∧ 10 ^ 14 * t ≤ n)
     (sm : height q.D ≤ min (eps q.p) 0.00001) :
     let A := q.D * 2 ^ (n / 10 ^ 14)
-    ∃ p : Panel (Fin A), ∀ f : Fare, f.h = height A → p.Gain f ∧
-      ∀ {H : Hall} {u : Scene H (Fin A)}, u.Renders p →
+    ∃ p : Panel (Fin q.D × Fin (2 ^ (n / 10 ^ 14))), ∀ f : Fare, f.h = height A → p.Gain f ∧
+      ∀ {H : Hall} {u : Scene H (Fin q.D × Fin (2 ^ (n / 10 ^ 14)))}, u.Renders p →
       ∃ (j : Slots) (x y : H.Pt ((D).prod j)), Capped y ∧ H.Passive y ∧
-        shift y (-1e7) ≤ x ∧ x ≤ shift y 1e7 ∧
-        0.12 ≤ H.dp D D j (transpose q.D) x ∧ cost x q.w.walsh ≤ 0.002 ∧
+        shift y (-2e7) ≤ x ∧ x ≤ shift y 2e7 ∧
+        (∀ u : unitInterval, 0.034 * u ≤ H.dp D D j (transpose q.D) (chord y x u)) ∧
+        cost x q.w.walsh ≤ 0.002 ∧
         ∀ i, H.dp (fins (q.tests i).k) D j (q.tests i).g x ≤
           1e6 * (eps q.p / 2 + fee q.D (q.tests i).k) := by
   intro A
@@ -33,7 +34,6 @@ theorem prepare {n : ℕ} (hd : q.D = 2 ^ n)
   let K := 2 ^ m
   have dk : q.D ≤ A := Nat.le_mul_of_pos_right _ (by positivity)
   have ag : 2 ≤ A := q.ge.trans dk
-  let : NeZero A := ⟨by omega⟩
   let : NeZero K := ⟨by unfold K; positivity⟩
   have d : 0 < log q.D := log_pos (by exact_mod_cast q.ge)
   have b : log q.D ≤ log A := log_le_log (by exact_mod_cast NeZero.pos q.D) (by exact_mod_cast dk)
@@ -44,10 +44,11 @@ theorem prepare {n : ℕ} (hd : q.D = 2 ^ n)
     have := sqrt_pos_of_pos a
     field_simp
     norm_num
-  have eA : A = 2 ^ (n + m) := by change q.D * 2 ^ m = _; rw [hd, pow_add]
-  let w := words eA
-  have hn : n ≠ 0 := by intro h; rw [h, pow_zero] at hd; have := q.ge; omega
-  let : NeZero w.m := ⟨by change n + m ≠ 0; omega⟩
+  let : NeZero q.w.m := ⟨by
+    intro hz
+    have e : q.D = 1 := by simpa [ZMod.card, hz] using Fintype.card_congr q.w.equiv
+    have := q.ge
+    omega⟩
   let k := words (show K = 2 ^ m from rfl)
   have small : 8200 * √k.m * height A ≤ 0.03 := by
     have root : 1e7 * √m ≤ √n := by
@@ -66,15 +67,15 @@ theorem prepare {n : ℕ} (hd : q.D = 2 ^ n)
     change Fintype.card (Fin K) = Fintype.card (Fin (q.tests i).k × Fin (2 ^ (m - z i)))
     simp only [Fintype.card_prod, Fintype.card_fin, hz, ← pow_add]
     rw [Nat.add_sub_of_le (by have := lz i; unfold m; omega)]
-  let e : fins A ≃ (D).prod (fins K) := Fintype.equivOfCardEq (by
-    change Fintype.card (Fin A) = Fintype.card (Fin q.D × Fin K)
-    simp [A, K, m])
-  obtain ⟨p, hp⟩ := package q w k tests e c (fun i => (split i).some)
-    (height_pos ag) hh (u.trans (le_min_iff.mp sm).2) small
+  have size : 1024 * (82 * √q.w.m) * (100 * height A) ≤ 2e7 := by
+    have h : √q.w.m ≤ 2 * √(log A) := (sqrt_dim q.w).trans (by gcongr)
+    linarith only [mul_le_mul_of_nonneg_right h (height_pos ag).le, hh]
+  obtain ⟨p, hp⟩ := package q k tests c (fun i => (split i).some)
+    (height_pos ag) hh (u.trans (le_min_iff.mp sm).2) size small
   refine ⟨p, fun f hf => ⟨(hp f hf).1, ?_⟩⟩
   intro H v r
-  obtain ⟨j, x, y, cy, py, l, b, d, mv, t⟩ := (hp f hf).2 r
-  refine ⟨j, x, y, cy, py, l, b, d, mv.trans (by linarith [(le_min_iff.mp sm).2]),
+  obtain ⟨x, y, cy, py, l, b, d, mv, t⟩ := (hp f hf).2 r
+  refine ⟨_, x, y, cy, py, l, b, d, mv.trans (by linarith [(le_min_iff.mp sm).2]),
     fun i => (t i).trans ?_⟩
   have h := mul_le_mul_of_nonneg_right (sqrt_dim (tests i)) (height_pos ag).le
   have y := mul_le_mul_of_nonneg_left u (sqrt_nonneg (log (q.tests i).k))

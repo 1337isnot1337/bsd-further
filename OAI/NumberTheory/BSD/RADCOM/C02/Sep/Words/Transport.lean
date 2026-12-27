@@ -60,39 +60,4 @@ theorem fresh (x : H.Pt (d.prod ((fins K).prod j))) (g : ((fins K).prod d).GLQ) 
 
 abbrev turn (x : H.Pt (d.prod j)) := dist (H.rep d x) (H.flip (H.rep d x))
 
-def joinK (k d j : Slots) :
-    d.prod (k.prod (k.prod (d.prod j))) ≃ (k.prod d).prod ((k.prod d).prod j) where
-  toFun p := ((p.2.1, p.1), (p.2.2.1, p.2.2.2.1), p.2.2.2.2)
-  invFun p := (p.1.2, p.1.1, p.2.1.1, p.2.1.2, p.2.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-def joinD (k d j : Slots) :
-    k.prod (d.prod (d.prod (k.prod j))) ≃ (k.prod d).prod ((k.prod d).prod j) where
-  toFun p := ((p.2.2.2.1, p.2.1), (p.1, p.2.2.1), p.2.2.2.2)
-  invFun p := (p.2.1.1, p.1.2, p.2.1.2, p.1.1, p.2.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-theorem turn_le (x : H.Pt (d.prod (k.prod j))) :
-    turn (inside x) ≤ turn (H.flip x) + turn x := by
-  let a := k.prod d
-  let y := H.rep k (H.flip x)
-  let z := H.rep d x
-  have f := ((H.faces x).perm (j := a.prod j) (pull d k j)).rep a
-  have g := ((H.faces x).perm (j := k.prod (d.prod j)) (swapOut ..)).rep k
-  have h := (H.faces x).rep d
-  have l : H.rep a (inside x) = H.perm (joinK k d j) (H.rep d y) := by
-    refine f.ext ((g.rep d).perm _) fun _ _ => ?_
-    exact Prod.forall.trans forall_comm
-  have m : H.perm (joinK k d j) (H.rep d (H.flip y)) = H.perm (joinD k d j) (H.rep k z) := by
-    refine (((g.perm _).rep d).perm _).ext ((h.rep k).perm _) fun _ _ => ?_
-    exact forall_comm
-  have r : H.flip (H.rep a (inside x)) = H.perm (joinD k d j) (H.rep k (H.flip z)) := by
-    refine (f.perm _).ext (((h.perm _).rep k).perm _) fun _ _ => ?_
-    exact Prod.forall
-  unfold turn
-  rw [r, l]
-  refine (dist_triangle _ (H.perm (joinK k d j) (H.rep d (H.flip y))) _).trans ?_
-  rw [(H.permRow _).dist_eq, (H.repRow _).dist_eq, m, (H.permRow _).dist_eq, (H.repRow _).dist_eq]
 end OAI.NumberTheory.BSD.RADCOM.WalshCost

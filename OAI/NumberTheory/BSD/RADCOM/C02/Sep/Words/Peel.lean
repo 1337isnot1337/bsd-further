@@ -27,38 +27,34 @@ lemma control (w : Words K) (x : H.Pt ((fins K).prod j)) {r : ℝ} (hr : 0 ≤ r
   · let : NeZero w.m := ⟨h⟩
     exact swap_control w x hr test
 
-def peel (e : a ≃ d.prod b) (w : Words K) (f : b ≃ (fins K).prod c)
-    (g : ((fins K).prod d).GLQ) : Option (Fin 4) → a.GLQ :=
-  let u := e.trans ((Equiv.refl d).prodCongr f)
-  let v : a ≃ (fins K).prod (d.prod c) := u.trans (swapOut ..)
-  let t : a ≃ ((fins K).prod d).prod c := v.trans (Equiv.prodAssoc ..).symm
+def peel (w : Words K) (f : b ≃ (fins K).prod c)
+    (g : ((fins K).prod d).GLQ) : Option (Fin 4) → (d.prod b).GLQ :=
+  let u := (Equiv.refl d).prodCongr f
+  let v : d.prod b ≃ (fins K).prod (d.prod c) := u.trans (swapOut ..)
+  let t : d.prod b ≃ ((fins K).prod d).prod c := v.trans (Equiv.prodAssoc ..).symm
   fun p => match p with
     | none => embed t g
     | some i => embed v (menu w i)
 
-lemma peel_bound (e : a ≃ d.prod b) (w : Words K) (f : b ≃ (fins K).prod c)
-    (g : ((fins K).prod d).GLQ) (x : H.Pt (a.prod j)) {r : ℝ} (hr : 0 ≤ r)
-    (test : ∀ i, cost x (peel e w f g i) ≤ r) :
-    H.dp (fins K) d _ g (split e x) ≤ r + 82 * √w.m * r := by
+lemma peel_bound (w : Words K) (f : b ≃ (fins K).prod c)
+    (g : ((fins K).prod d).GLQ) (x : H.Pt (d.prod b)) {r : ℝ} (hr : 0 ≤ r)
+    (test : ∀ i, dist x (H.mix (peel w f g i) x) ≤ r) :
+    H.dp (fins K) d _ g x ≤ r + 82 * √w.m * r := by
   let k := fins K
-  let u : a ≃ d.prod (k.prod c) := e.trans ((Equiv.refl d).prodCongr f)
-  let v : a ≃ k.prod (d.prod c) := u.trans (swapOut ..)
-  let t : a ≃ (k.prod d).prod c := v.trans (Equiv.prodAssoc ..).symm
-  let z : H.Pt (d.prod (k.prod (c.prod j))) := H.perm
-    ((u.prodCongr (.refl j)).trans ((Equiv.prodAssoc ..).trans
-      ((Equiv.refl d).prodCongr (Equiv.prodAssoc ..)))) x
-  have l (g) : cost (H.flip z) g = cost x (embed v g) := by
-    refine (cost_relabel (Equiv.prodAssoc d c j) (split v x) _ ?_ g).trans (split_cost ..)
-    exact (((H.faces x).perm _).perm _).ext (((H.faces x).perm _).perm _) fun _ _ => Iff.rfl
-  have m : inside z = split t x :=
-    (((H.faces x).perm _).perm _).ext ((H.faces x).perm _) fun _ _ => Iff.rfl
-  have y : H.dp k d _ g z = H.dp k d _ g (split e x) := by
-    refine dp_relabel ((f.prodCongr (.refl j)).trans (.prodAssoc ..)) _ _ ?_ g
-    exact ((H.faces x).perm _).ext (((H.faces x).perm _).perm _) fun _ _ => Iff.rfl
-  have b := control w (H.flip z) hr fun i => (l _).trans_le (test (some i))
+  let u : d.prod b ≃ d.prod (k.prod c) := (Equiv.refl d).prodCongr f
+  let v : d.prod b ≃ k.prod (d.prod c) := u.trans (swapOut ..)
+  let t : d.prod b ≃ (k.prod d).prod c := v.trans (Equiv.prodAssoc ..).symm
+  let z : H.Pt (d.prod (k.prod c)) := H.perm u x
+  have y : H.dp k d _ g z = H.dp k d _ g x := by
+    exact dp_relabel f _ g
+  have b := control w (H.perm (j := k.prod (d.prod c)) v x) hr fun i =>
+    (split_cost ..).trans_le (test (some i))
   have p := fresh z g
-  rw [dp_swap, m, split_cost] at p
-  rw [← y]
+  have l : H.perm (j := k.prod (d.prod c)) (swapOut ..) z = H.perm v x :=
+    (((H.faces x).perm _).perm _).ext ((H.faces x).perm _) fun _ _ => Iff.rfl
+  have m : inside z = H.perm t x :=
+    (((H.faces x).perm _).perm _).ext ((H.faces x).perm _) fun _ _ => Iff.rfl
+  rw [dp_swap, l, m, split_cost, y] at p
   refine p.trans (add_le_add (test none) ?_)
   exact (mul_le_mul_of_nonneg_left b (by norm_num : (0 : ℝ) ≤ 2)).trans (by ring_nf; exact le_rfl)
 

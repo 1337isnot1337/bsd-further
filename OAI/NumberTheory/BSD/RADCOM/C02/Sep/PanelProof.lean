@@ -76,7 +76,8 @@ public theorem panelAPI : PanelAPI where
     have w : q.width = q.D * 2 ^ (n / 10 ^ 14) := by
       simp only [Request.width, hd, Nat.log2_eq_log_two, Nat.log_pow (by decide : 1 < 2)]
     rw [w] at he
-    let e := Fintype.equivOfCardEq ((Fintype.card_fin _).trans he.symm)
+    let e := Fintype.equivOfCardEq (show Fintype.card (Fin q.D × Fin (2 ^ (n / 10 ^ 14))) =
+      Fintype.card E by simp [he])
     refine ⟨p.rename e, fun f hf => Panel.works_rename ?_ e⟩
     rw [w] at hf
     exact ⟨(hp f hf).1, (hp f hf).2⟩
