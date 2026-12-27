@@ -123,22 +123,9 @@ lemma Shunt.invert {E : Echo} {μ} (hn : 0 < N) (h : Shunt E N μ)
 
 open MatrixGroups CongruenceSubgroup ModularForm
 
-/-- Cf. Quasi.Library make. -/
 lemma Echo.send (L : ℕ) [NeZero L]
     (slash : ∀ γ : SL(2,ℤ), γ ∈ Gamma1 L → E.spray ∣[(1:ℤ)] γ = E.spray) :
     ∃ f : ModularForm (Gamma1 L) 1, ⇑f = E.spray ∧ ∀ n, (qExpansion 1 f).coeff n = E.coeff n := by
-  have le : Γ(L) ≤ Gamma1 L := by intro; simp only [Gamma_mem,Gamma1_mem]; tauto
-  obtain ⟨G,g⟩ := mem_hol.mp (E.moderate.hol_of_slash E.shows (NeZero.pos L)
-    (w := 1) (fun γ e ↦ slash γ (le e)))
-  let F : ModularForm (Gamma1 L) 1 := {
-    toFun := E.spray
-    slash_action_eq' := by rintro _ ⟨γ,e,rfl⟩; exact slash γ e
-    holo' := E.holo
-    bdd_at_cusps' := by
-      intro c hc
-      rw [E.shows.unique g]
-      apply ModularFormClass.bdd_at_cusps
-      rwa [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc ⊢ }
-  refine ⟨F,rfl,fun n ↦ ?_⟩
-  rw [(shows_qExpansion F one_pos (by simp)).series_unique E.shows one_pos,
-    PowerSeries.coeff_mk]
+  obtain ⟨f,hf,hq⟩ := E.moderate.gamma1_form (w := 1) E.shows slash
+  refine ⟨f,hf,fun n ↦ ?_⟩
+  rw [hq, PowerSeries.coeff_mk]
