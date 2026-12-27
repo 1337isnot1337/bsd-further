@@ -4,21 +4,15 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Mono
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Basic
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Green
-public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Error
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Condition
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.OverX
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Mono
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Natural
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Galois
-import OAI.NumberTheory.BSD.RADCOM.EC.Metric.Theta
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Const
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Basis
-import OAI.NumberTheory.BSD.RADCOM.EC.Local.Sharp
 
-/-! # Monomial coordinates; fields of definition
-
-The sharp coefficient estimates in monomial coordinates.
--/
+/-! # Monomial coordinates; fields of definition -/
 
 public section
 
@@ -84,77 +78,6 @@ theorem monoFrame_coord_eval (hs : s ∈ (n • E.theta KB).sects) {P : E.Point 
       rw [Fn.smul_apply, E.mono_at_point p hP, mul_assoc]
       rfl
     _ = _ := by rw [E.sum_monoFrame_coord hs]
-
-theorem monoFrame_fin
-    {p : Nat.Primes} (v : Abs (some p))
-    {B : ℝ}
-    (hs : s ∈ (n • E.theta KB).sects) (h : ∀ P, (n • E.theta KB).size v s P ≤ B) (i : Pole n)
-    : v.abs ((E.monoFrame n).coord s i) ≤ B / v.abs 2 := by
-  refine E.sharp_fin v n _ _ (fun i => yp_le i.val) (Pole.xp_yp_injective n) _ _ ?_ i ?_
-  · intro P hP
-    rw [E.monoFrame_coord_eval hs hP, ← size_nsmul_theta]
-    exact h _
-  · rw [xp_yp i.ne_one]
-    exact i.le
-
-open OAI.NumberTheory.RankCircuits.EC (Pt)
-
-theorem monoFrame_arch
-    : ∃ C : ℝ,
-      0 ≤ C
-        ∧ ∀ {σ : Emb KB none} {a : Pt} {c : ℝ},
-          0 ≤ c → c ≤ 1
-            → ∀ {n : ℕ},
-              0 < n
-                → ∀ {s : (E.X KB).Fn},
-                  s ∈ (n • E.theta KB).sects
-                    → ∀ {B : ℝ},
-                      (∀ P : E.Point KB,
-                          (n • E.theta KB).size σ.av s P.toProj
-                            ≤ B * Real.exp (-c * n * dist (E.arch σ P) a ^ 2))
-                        → ∀ (i : Pole n),
-                          σ.av.abs ((E.monoFrame n).coord s i)
-                            ≤ B * Real.exp
-                              (-c * n * dist 0 a ^ 2 + C * jetErr n (n - i.val : ℕ)) := by
-  obtain ⟨C, hC, h⟩ := E.sharp_arch.{0}
-  refine ⟨C, hC, ?_⟩
-  intro σ a c hc hc' n hn s hs B hb i
-  refine h σ a c ⟨hc, hc'⟩ n hn _ _ (fun j => yp_le j.val) (Pole.xp_yp_injective n) _ _ ?_ ?_ i _ ?_
-  · exact nonneg_of_mul_nonneg_left ((Line.size_nonneg ..).trans (hb 0)) (Real.exp_pos _)
-  · intro P hP
-    rw [E.monoFrame_coord_eval hs hP, ← size_nsmul_theta]
-    exact hb P
-  · rw [xp_yp i.ne_one, Nat.add_sub_of_le i.le]
-
-theorem monoFrame_inf
-    : ∃ C : ℝ,
-      0 ≤ C
-        ∧ ∀ {v : Abs none} {B : ℝ} {n : ℕ} {s : (E.X KB).Fn},
-          s ∈ (n • E.theta KB).sects → (∀ P, (n • E.theta KB).size v s P ≤ B)
-            → ∀ (i : Pole n), v.abs ((E.monoFrame n).coord s i) ≤ B * Real.exp (C * n) := by
-  obtain ⟨C, hC, h⟩ := E.monoFrame_arch
-  refine ⟨C, hC, ?_⟩
-  intro v B n s hs hb i
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have hm : s = (E.monoFrame 0).coord s i • (1 : (E.X KB).Fn) := by
-      have he (p : Pole 0) : p = 0 := Pole.ext (Nat.eq_zero_of_le_zero p.le)
-      convert (E.sum_monoFrame_coord hs).symm using 1
-      rw [Finset.sum_eq_single i]
-      · rw [he i, mono_zero, pow_zero]
-      · intro p _ ne
-        exact False.elim (ne ((he p).trans (he i).symm))
-      · simp
-    have hz := hb 0
-    rw [hm, Line.size_smul, Line.size_origin, Fn.one_apply, map_one, mul_one] at hz
-    simpa using hz
-  obtain ⟨σ, rfl⟩ := Emb.av_surjective v
-  refine (h (a := 0) le_rfl zero_le_one hn hs (B := B) (fun P => ?_) i).trans ?_
-  · simpa using hb P.toProj
-  · apply mul_le_mul_of_nonneg_left _ ((Line.size_nonneg ..).trans (hb 0))
-    apply Real.exp_le_exp.mpr
-    simpa using
-      mul_le_mul_of_nonneg_left (jetErr_upper (Nat.cast_nonneg (n - i.val)) (Nat.cast_pos.mpr hn))
-        hC
 
 /-! ## Point evaluation and jets -/
 
