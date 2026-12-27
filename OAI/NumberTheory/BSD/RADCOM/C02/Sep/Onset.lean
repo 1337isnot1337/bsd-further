@@ -65,35 +65,6 @@ lemma toll_duplex (J : ℝ) :
       simp [entry, first, last]
       grind
 
-omit [Nonempty R] in
-lemma spread {J r L : ℝ} (hJ : J = f.h * L ^ 10) (hl : 32 ≤ L)
-    (hL : log (Nat.card R) = L) (hr : r = √L) {m : ℝ} (hm : m = f.h * r / 2) :
-    f.toll R (cloud 1 0) (cloud 1 f.z) (f.port (J - m) true) (f.port (J - m) false) (penalty 0) ≤
-      f.toll R (cloud 1 0) (cloud 1 f.z) (hub (J / 3)) (hub (J / 3)) (penalty 0) +
-      ↑(2 * (J - m - J / 3) * L + f.h * (10 * L / L ^ 10) : ℝ) := by
-  have hh := f.pos
-  have hp : 0 < L := by linarith
-  have hr' : r ≤ L := by rw [hr, sqrt_le_iff]; constructor <;> nlinarith
-  have he : 3 * L ≤ L ^ 10 := by
-    calc
-      _ ≤ L ^ 2 := by nlinarith
-      _ ≤ _ := pow_le_pow_right₀ (by linarith) (by decide)
-  have hmid : f.h * L ^ 10 / 2 ≤ J - m - J / 3 := by
-    rw [hJ, hm]; nlinarith [mul_le_mul_of_nonneg_left (show 3 * r ≤ L ^ 10 by linarith) hh.le]
-  have hpos : 0 < J - m - J / 3 := lt_of_lt_of_le (by positivity) hmid
-  refine (f.extend R _ _ _ _ _ _ _).trans (add_le_add le_rfl ?_)
-  rw [WithBot.coe_le_coe, hL]
-  change (dist (f.port (J / 3) false) _ + dist (f.port (J / 3) false) _) * L ≤ _
-  rw [port_dist, port_dist, show J / 3 - (J - m) = -(J - m - J / 3) by ring,
-    abs_neg, abs_of_pos hpos, neg_sq]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  have h := (hyp_excess (h := f.h) hpos).trans
-    (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hmid)
-  have h' : f.h ^ 2 / (f.h * L ^ 10 / 2) * L ≤ f.h * (10 * L / L ^ 10) := by
-    field_simp
-    norm_num
-  linarith [mul_le_mul_of_nonneg_right h hp.le, show 0 < f.h * (10 * L / L ^ 10) by positivity]
-
 open Filter in
 lemma board_onset : ∀ᶠ L : ℝ in atTop, ∀ (X : Type) [Fintype X] [Nonempty X],
     log (Fintype.card X) = L →
@@ -115,8 +86,12 @@ lemma board_onset : ∀ᶠ L : ℝ in atTop, ∀ (X : Type) [Fintype X] [Nonempt
     (by rintro (c | c) <;> rfl) he
   have hX : 0 < (Nat.card X : ℝ) := by exact_mod_cast Nat.card_pos
   rw [Nat.card_prod, Nat.cast_mul, log_mul hX.ne' hX.ne', hL] at hu
-  have low := f.spread X (J := J) rfl hl hL rfl (m := m) rfl
+  have small : 6 * m ≤ J := f.short_length hl
+  have span : J / 2 ≤ J - m - J / 3 := by linarith
+  have low := f.port_move X hp hL span (cloud 1 0) (cloud 1 f.z) true false (penalty 0)
+  change f.toll X _ _ _ _ _ ≤ f.toll X _ _ (hub (J / 3)) (hub (J / 3)) _ + _ at low
   rw [f.toll_duplex] at low
+  simp only [Bool.true_or, ite_true] at low
   have right := f.short_gate X J (J - m) true hL hr hq (m := m) rfl
     (by rw [sub_sub_cancel, abs_of_pos hm]) (4 * r)
   simp only [Bool.true_xor] at right
