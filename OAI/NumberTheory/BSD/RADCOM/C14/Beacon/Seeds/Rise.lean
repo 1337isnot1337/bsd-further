@@ -145,9 +145,9 @@ lemma rise (b : K.Enc (Digit q × U))
     obtain ⟨t,ht,h⟩ := ih ll bb hn' rfl
     refine ⟨t,ht,?_⟩
     have hb := B_dvd_N q j
-    have leap := s.step ll l hn ((H_dvd_B q).trans hb) v (ready.motion _ (width_one q j))
-      (depth_step q j) bb b t (Grid.enlarge hb ht)
-    have fee := fee_step q j ⟨ready.one,hJ⟩
+    obtain ⟨w,hw,hd,fee⟩ := fee_step q j ⟨ready.one,hJ⟩
+    have leap := s.step ll l hn ((H_dvd_B q).trans hb) v (ready.motion w hw)
+      hd bb b t (Grid.enlarge hb ht)
     have e : (1e-23 : ℝ) / (j+1) = 1e-23 / ((j+1)*(j+2)) + 1e-23 / (j+2) := by field_simp; ring
     push_cast
     rw [show (j:ℝ)+1+1 = j+2 by ring]
