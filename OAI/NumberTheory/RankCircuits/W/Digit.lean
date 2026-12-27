@@ -88,30 +88,39 @@ lemma Model.Symbol.wval_iter {M : Model S (Cp p)} (x : M.Symbol α) (f) (i : ℕ
   | zero => rfl
   | succ i ih => simp only [Function.iterate_succ_apply',wval_D,ih]
 
+/-- Every digit of a residue-class function lies in a filtered subring
+containing the constants and the first k digits of the integer input. -/
+lemma Model.Symbol.filtered_digit {M : Model S (Cp p)} [Finite α] (σ : M.Symbol α)
+    {G : ℝ → W p M.A → Prop} (hg : Filtered G)
+    (hc : ∀ r : Ainf p, G 0 (algebraMap (Ainf p) _ r)) {k : ℕ} (x : α → ℤ)
+    (hx : ∀ l < k, G 0 (D^[l] (σ.wval (fun a => x a))))
+    (f : α → Ainf p) (hf : ∀ i j, x i ≡ x j [ZMOD (p.val:ℤ)^k] → f i = f j) (m : ℕ) :
+    G 0 (D^[m] (σ.wval f)) := by
+  let B : Subring (W p M.A) :=
+    { carrier := {y | G 0 y}
+      zero_mem' := hg.zero _
+      one_mem' := by simpa using hg.int 1
+      add_mem' := hg.add
+      neg_mem' := hg.neg
+      mul_mem' := fun ha hb => by simpa using hg.mul (h := 0) (g := 0) ha hb }
+  rw [← σ.wval_iter]
+  change (fun i => D^[m] (f i)) ∈ B.comap σ.wval.toRingHom
+  refine interpolate (B.comap σ.wval.toRingHom) ?_ _ ?_
+  · intro r
+    change G 0 (σ.wval (algebraMap _ _ r))
+    rw [AlgHom.commutes]
+    exact hc r
+  · intro i j h
+    obtain ⟨l,hl,u⟩ := digit_separate
+      (show ¬ x i ≡ x j [ZMOD (p.val:ℤ)^k] from fun e => h (congrArg _ (hf i j e)))
+    refine ⟨fun a => D^[l] (x a : Ainf p), ?_, u⟩
+    change G 0 (σ.wval _)
+    rw [σ.wval_iter]
+    exact hx l hl
+
 namespace World
 
 variable {w : World S p α} {F : Frame S} {d : ℝ} {k : ℕ}
-
-private lemma slope_const (r : Ainf p) :
-    w.M.Slope F k d 0 (w.x.wval (fun _ => r)) := by
-  change w.M.Slope _ _ _ _ (w.x.wval (algebraMap _ _ r))
-  rw [AlgHom.commutes,w.M.algebraMap_apply]
-  exact Model.slope_scalar r
-
-private def slopeRing (w : World S p α) (F : Frame S) (k : ℕ) (d : ℝ) : Subring (α → Ainf p) where
-  carrier := {f | w.M.Slope F k d 0 (w.x.wval f)}
-  zero_mem' := slope_const 0
-  one_mem' := slope_const 1
-  add_mem' := by
-    simp only [Set.mem_ofPred_eq, map_add]
-    exact fun hf hg => Model.Slope.add hf hg
-  neg_mem' := by
-    simp only [Set.mem_ofPred_eq, map_neg]
-    exact fun hf => (w.M.slope_filtered ..).neg hf
-  mul_mem' := by
-    simp only [Set.mem_ofPred_eq, map_mul]
-    intro f g hf hg
-    simpa using hf.mul hg
 
 /-- Integer digits slope readout on finite alphabets. -/
 lemma finite_digit [Finite α] (hw : w.Forward) (x : α → ℤ)
@@ -120,15 +129,11 @@ lemma finite_digit [Finite α] (hw : w.Forward) (x : α → ℤ)
     w.M.Slope F n d 0 (w.x.wval f) := by
   rw [Model.slope_iff (hw.wval F f)]
   intro m _
-  rw [← w.x.wval_iter]
-  apply interpolate (w.slopeRing F 1 d) (fun _ => slope_const _)
-  intro i j h
-  obtain ⟨l,hl,u⟩ := digit_separate
-    (show ¬x i ≡ x j [ZMOD (p.val:ℤ)^k] from fun e => h (congrArg _ (hf i j e)))
-  refine ⟨fun a => D^[l] (x a:Ainf p), ?_, u⟩
-  change w.M.Slope ..
-  rw [w.x.wval_iter]
-  exact (Model.slope_iff hx.forward).mp hx l hl
+  refine w.x.filtered_digit (w.M.slope_filtered F 1 d) ?_ x
+    ((Model.slope_iff hx.forward).mp hx) f hf m
+  intro r
+  rw [w.M.algebraMap_apply]
+  exact Model.slope_scalar r
 
 lemma Forward.mapped_digit {β : Type} (hw : w.Forward) (f : α → β) :
     (w.map f).Forward := by
