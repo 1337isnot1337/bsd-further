@@ -23,65 +23,30 @@ variable (P : Spot X)
   {e : Matrix ι ι P.aff.Fn} {e' : Matrix κ κ P.aff.Fn} {e'' : Matrix τ τ P.aff.Fn}
   {f : Matrix κ ι X.Fn} {g : Matrix τ κ X.Fn}
 
-theorem readMat_back (he : P.Frame U e) (he' : P.Frame V e') (hf : f ∈ U.hom V) :
-    e' * ((P.readMat e e' f).map (Spec.coord k P.A)) * e⁻¹ = f.map P.y.comap := by
-  rw [P.readMat_spec he he' hf, Matrix.mul_assoc, he.mul_inv, Matrix.mul_one]
-
-theorem readMat_splitMono_iff (he : P.Frame U e) (he' : P.Frame V e')
-    (hf : f ∈ U.hom V) :
-    Mat.SplitMono (P.readMat e e' f) ↔ Mat.SplitMono (f.map P.y.comap) := by
-  rw [← Spec.splitMono_coord_iff k (P.readMat e e' f)]
-  constructor
-  · intro h
-    rw [← P.readMat_back he he' hf]
-    exact ((Mat.SplitMono.of_unit he'.unit).mul h).mul (.of_unit (Mat.unit_inv he.unit))
-  · intro h
-    rw [P.coord_readMat he he' hf]
-    exact ((Mat.SplitMono.of_unit (Mat.unit_inv he'.unit)).mul h).mul (.of_unit he.unit)
-
+-- In coordinates a splitting is preserved by the frame changes.
+-- Reflect it along the coordinate map to obtain a splitting over the actor ring.
 theorem readMat_splitMono (he : P.Frame U e) (he' : P.Frame V e')
     (hf : f ∈ U.hom V) (h : Mat.SplitMono f) :
-    Mat.SplitMono (P.readMat e e' f) :=
-  (P.readMat_splitMono_iff he he' hf).mpr (h.map _)
-
-theorem readMat_splitEpi_iff (he : P.Frame U e) (he' : P.Frame V e')
-    (hf : f ∈ U.hom V) :
-    Mat.SplitEpi (P.readMat e e' f) ↔ Mat.SplitEpi (f.map P.y.comap) := by
-  rw [← Spec.splitEpi_coord_iff k (P.readMat e e' f)]
-  constructor
-  · intro h
-    rw [← P.readMat_back he he' hf]
-    exact ((Mat.SplitEpi.of_unit he'.unit).mul h).mul (.of_unit (Mat.unit_inv he.unit))
-  · intro h
-    rw [P.coord_readMat he he' hf]
-    exact ((Mat.SplitEpi.of_unit (Mat.unit_inv he'.unit)).mul h).mul (.of_unit he.unit)
+    Mat.SplitMono (P.readMat e e' f) := by
+  apply (Spec.splitMono_coord_iff k _).mp
+  rw [P.coord_readMat he he' hf]
+  have left := Mat.SplitMono.of_unit (Mat.unit_inv he'.unit)
+  exact (left.mul (h.map P.y.comap)).mul (.of_unit he.unit)
 
 theorem readMat_splitEpi (he : P.Frame U e) (he' : P.Frame V e')
     (hf : f ∈ U.hom V) (h : Mat.SplitEpi f) :
-    Mat.SplitEpi (P.readMat e e' f) :=
-  (P.readMat_splitEpi_iff he he' hf).mpr (h.map _)
-
-theorem readMat_split_iff (he : P.Frame U e) (he' : P.Frame V e') (he'' : P.Frame Z e'')
-    (hf : f ∈ U.hom V) (hg : g ∈ V.hom Z) :
-    Mat.Split (P.readMat e e' f) (P.readMat e' e'' g) ↔
-      Mat.Split (f.map P.y.comap) (g.map P.y.comap) := by
-  rw [← Spec.split_coord_iff k (P.readMat e e' f)]
-  constructor
-  · intro h
-    have hh := h.conj (Mat.unit_inv he.unit) (Mat.unit_inv he'.unit) (Mat.unit_inv he''.unit)
-    rwa [Matrix.nonsing_inv_nonsing_inv e'
-        ((Matrix.isUnit_iff_isUnit_det _).mp he'.unit),
-      Matrix.nonsing_inv_nonsing_inv e''
-        ((Matrix.isUnit_iff_isUnit_det _).mp he''.unit),
-      P.readMat_back he he' hf, P.readMat_back he' he'' hg] at hh
-  · intro h
-    rw [P.coord_readMat he he' hf, P.coord_readMat he' he'' hg]
-    exact h.conj he.unit he'.unit he''.unit
+    Mat.SplitEpi (P.readMat e e' f) := by
+  apply (Spec.splitEpi_coord_iff k _).mp
+  rw [P.coord_readMat he he' hf]
+  have left := Mat.SplitEpi.of_unit (Mat.unit_inv he'.unit)
+  exact (left.mul (h.map P.y.comap)).mul (.of_unit he.unit)
 
 theorem readMat_split (he : P.Frame U e) (he' : P.Frame V e') (he'' : P.Frame Z e'')
     (hf : f ∈ U.hom V) (hg : g ∈ V.hom Z) (h : Mat.Split f g) :
-    Mat.Split (P.readMat e e' f) (P.readMat e' e'' g) :=
-  (P.readMat_split_iff he he' he'' hf hg).mpr (h.map _)
+    Mat.Split (P.readMat e e' f) (P.readMat e' e'' g) := by
+  apply (Spec.split_coord_iff k _ _).mp
+  rw [P.coord_readMat he he' hf, P.coord_readMat he' he'' hg]
+  exact (h.map P.y.comap).conj he.unit he'.unit he''.unit
 
 end Spot
 
@@ -142,33 +107,25 @@ variable {U : Bundle X ι} {V : Bundle X κ} {Z : Bundle X τ}
   {e : Matrix ι ι P.aff.Fn} {e' : Matrix κ κ P.aff.Fn} {e'' : Matrix τ τ P.aff.Fn}
   {f : Matrix κ ι X.Fn} {g : Matrix τ κ X.Fn}
 
-theorem mat_leftInverse (he : P.Frame U e) (he' : P.Frame V e')
-    (hf : f ∈ U.hom V) (h : Mat.SplitMono f) :
-    ∃ M : Matrix ι κ W.End, M * P.mat e e' f = 1 := by
-  obtain ⟨A,hA⟩ := P.readMat_splitMono he he' hf h
-  use A.map P.act
-  rw [mat, ← Matrix.map_mul, hA, Matrix.map_one _ (map_zero _) (map_one _)]
-
 theorem arr_mono (hs : ∀ i, s.part i = W) (ht : ∀ i, t.part i = W)
     (he : P.Frame U e) (he' : P.Frame V e')
     (hf : f ∈ U.hom V) (h : Mat.SplitMono f) :
-    (P.arr s t e e' f).Mono :=
-  let ⟨M,hM⟩ := P.mat_leftInverse he he' hf h
-  s.mono_opMat t hs ht _ M hM
-
-theorem mat_rightInverse (he : P.Frame U e) (he' : P.Frame V e')
-    (hf : f ∈ U.hom V) (h : Mat.SplitEpi f) :
-    ∃ M : Matrix ι κ W.End, P.mat e e' f * M = 1 := by
-  obtain ⟨A,hA⟩ := P.readMat_splitEpi he he' hf h
-  use A.map P.act
-  rw [mat, ← Matrix.map_mul, hA, Matrix.map_one _ (map_zero _) (map_one _)]
+    (P.arr s t e e' f).Mono := by
+  obtain ⟨A, hA⟩ := P.readMat_splitMono he he' hf h
+  change (P.actArr s t (P.readMat e e' f)).Mono
+  apply Arr.mono_of_left_inv (g := P.actArr t s A)
+  rw [← P.actArr_mul hs ht hs, hA, P.actArr_one hs]
+  rfl
 
 theorem arr_epi (hs : ∀ i, s.part i = W) (ht : ∀ i, t.part i = W)
     (he : P.Frame U e) (he' : P.Frame V e')
     (hf : f ∈ U.hom V) (h : Mat.SplitEpi f) :
-    (P.arr s t e e' f).Epi :=
-  let ⟨M,hM⟩ := P.mat_rightInverse he he' hf h
-  s.epi_opMat t hs ht _ M hM
+    (P.arr s t e e' f).Epi := by
+  obtain ⟨A, hA⟩ := P.readMat_splitEpi he he' hf h
+  change (P.actArr s t (P.readMat e e' f)).Epi
+  apply Arr.epi_of_right_inv (g := P.actArr t s A)
+  rw [← P.actArr_mul ht hs ht, hA, P.actArr_one ht]
+  rfl
 
 theorem arr_iso (hs : ∀ i, s.part i = W) (ht : ∀ i, t.part i = W)
     (he : P.Frame U e) (he' : P.Frame V e')
