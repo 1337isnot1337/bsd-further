@@ -1,7 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
+public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
+import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Extension
 public import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Comparison
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Realize
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
@@ -16,21 +17,11 @@ open scoped Classical unitInterval
 
 variable {K S T : Type} [Field K]
 
-/-- A subset of the laws for a fixed field. -/
+/-- Wire geometry over a fixed field. -/
 class Geometry (K : Type) [Field K] : Prop where
   wirelaws {S : Type} (p : Price K S) : WireLaws p.d
-  compact {S : Type} (D : S → S → ℝ) : IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
-  stretch
-    {S T : Type} [Finite S] [Nonempty S] [Finite T] [Nonempty T]
-    (p : Price K S)
-    (i : S → T) (f g : T → S) (hf : Function.LeftInverse f i) (hg : Function.LeftInverse g i)
-    (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
-    : ∃ q : Price K T, q.pull i = p ∧ ∀ x, q x ≤ (1 - t) * p (Obj.map f x) + t * p (Obj.map g x)
 
-lemma geometry [Laws] (e : K →+* ℂ) : Geometry K where
-  wirelaws := Laws.wirelaws e
-  compact := Laws.compact
-  stretch := Laws.stretch
+lemma geometry [Laws] (e : K →+* ℂ) : Geometry K := ⟨Laws.wirelaws e⟩
 
 lemma pull_id (p : Price K S) : p.pull id = p := by
   ext; rw [Price.pull_apply, Obj.map_id]
@@ -53,30 +44,15 @@ lemma finite_source [Nonempty S] (x : Obj K S) :
   exact ⟨s, x.finite_supp.insert _, this, Subtype.val,
     lift_obj x _ (fun _ hi => ⟨⟨_, Or.inr hi⟩, rfl⟩)⟩
 
-variable [Geometry K]
-
 /-- The distance matrix depends properly on price, even on infinite site sets. -/
-theorem proper [Nonempty S] : IsProperMap (Price.d : Price K S → Distance S) := by
+theorem proper : IsProperMap (Price.d : Price K S → Distance S) := by
   refine isProperMap_iff_ultrafilter_of_t2.mpr
-    ⟨continuous_pi fun _ => continuous_pi fun _ => Price.continuous_d .., ?_⟩
-  intro F d hd
-  have lim (x : Obj K S) : ∃ r, Tendsto (fun p : Price K S => p x) F (𝓝 r) := by
-    obtain ⟨A, _, _, e, y, rfl⟩ := finite_source x
-    let P (p : Price K S) := p.pull e
-    have bound : ∀ᶠ p in F, ∀ a b, (P p).d a b ≤ d (e a) (e b) + 1 := by
-      refine eventually_all.mpr fun a => eventually_all.mpr fun b => ?_
-      unfold P
-      simp only [Price.d_pull]
-      exact tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hd (e a)) (e b) (ge_mem_nhds (lt_add_one _))
-    obtain ⟨q, _, h⟩ :=
-      (Geometry.compact (K := K) fun a b => d (e a) (e b) + 1)
-        |>.ultrafilter_le_nhds (F.map P) (le_principal_iff.mpr bound)
-    exact ⟨_, ((Price.continuous_eval y).tendsto q).comp (show Tendsto P F (𝓝 q) from h)⟩
-  choose p hp using lim
-  exact ⟨
-    ⟨p, Price.closed.mem_of_tendsto (tendsto_pi_nhds.mpr hp) (Eventually.of_forall Price.spec)⟩,
-    tendsto_id'.mp (IsInducing.subtypeVal.tendsto_nhds_iff.mpr (tendsto_pi_nhds.mpr hp))
-  ⟩
+    ⟨continuous_pi fun _ => continuous_pi fun _ => Price.continuous_d .., fun F d hd => ?_⟩
+  obtain ⟨p, hp⟩ := Price.ultralimit (fun a b => d a b + 1) id F fun a b =>
+    tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hd a) b (ge_mem_nhds (lt_add_one _))
+  exact ⟨p, tendsto_id'.mp hp⟩
+
+variable [Geometry K]
 
 /-- Stretch, with incidence conclusion. -/
 theorem stretch
@@ -87,7 +63,7 @@ theorem stretch
     : ∃ q : Price K T,
       q.pull i = p ∧ (∀ x, q x ≤ (1 - t) * p (Obj.map f x) + t * p (Obj.map g x))
         ∧ ∀ z, Between q.d (i (f z)) (i (g z)) z t := by
-  obtain ⟨q, eq, h⟩ := Geometry.stretch p i f g hf hg t ht
+  obtain ⟨q, eq, h⟩ := TensorPrice.stretch p i f g hf hg t ht
   refine ⟨q, eq, h, fun z => ?_⟩
   have d (x y) : q.d x y ≤ (1 - t) * p.d (f x) (f y) + t * p.d (g x) (g y) := by
     rw [← Price.d_pull, ← Price.d_pull]
@@ -131,13 +107,11 @@ lemma space_of_segments [MetricSpace S] (p : Price K S) (e : p.d = dist)
 
 /-! ### Compactness construction of geodesic hulls -/
 
-variable [Laws]
-
 omit [Geometry K] in
 private lemma pull_le (p : Price K T) (f g : S → T) (h : ∀ i, p.d (f i) (g i) = 0)
     (x : Obj K S) : p.pull f x ≤ p.pull g x := by
   obtain ⟨r, rfl⟩ := x.exists_rep
-  simpa [h] using Laws.move p r (r.lay.finite_supp.toFinset) (by simp) f g
+  simpa [h] using p.move r (r.lay.finite_supp.toFinset) (by simp) f g
 
 lemma pull_eq (p : Price K T) (f g : S → T) (h : ∀ i, p.d (f i) (g i) = 0) :
     p.pull f = p.pull g :=
@@ -157,7 +131,7 @@ theorem realize [Finite S] [Nonempty S] (p : Price K S)
       Price.d dist_pull
       (fun _ => True)
       (fun M => {q | ∀ x y, q.d x y ≤ M})
-      (fun M => Geometry.compact fun _ _ => M)
+      (fun M => Price.compact fun _ _ => M)
       (fun _ _ => Price.continuous_d ..)
       (Price.continuous_pull Term.leaf)
       (fun _ => Geometry.wirelaws _)

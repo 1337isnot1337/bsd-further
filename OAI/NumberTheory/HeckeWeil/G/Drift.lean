@@ -17,7 +17,7 @@ variable {F : Frame} {A B : F} {W : Web F} {x x' : W A}
 @[simp] lemma zero_powPt (n : ℕ) : powPt (0 : W A) n = 0 := by
   induction n <;> simp [*, powPt_succ]
 
-/-- Drift. For short moves in curved webs this is the asymptotic distance rate of powers. -/
+/-- Drift. In complete CAT webs this is the asymptotic distance rate of powers. -/
 def drift (x x' : W A) : ℝ := √(coupling x x' x x' / 2)
 
 lemma drift_nonneg (x x' : W A) : 0 ≤ drift x x' := Real.sqrt_nonneg _
@@ -35,9 +35,28 @@ lemma center_iff_coupling : Center x ↔ coupling x 0 x 0 = 0 := by
 lemma Center.drift_zero (hx : Center x) : drift x 0 = 0 := by
   simp [drift, center_iff_coupling.mp hx]
 
-variable [Curved W]
+lemma drift_ten_r (x x' : W A) (y : W B) : drift (x ⊗ᵍ y) (x' ⊗ᵍ y) = drift x x' := by
+  unfold drift coupling
+  rw [← W.dist_act (F.shuffle ..)]
+  simp
 
-lemma Short.tendsto_sq (h : Short x x') :
+lemma drift_ten_l (x : W A) (y y' : W B) : drift (x ⊗ᵍ y) (x ⊗ᵍ y') = drift y y' := by
+  unfold drift coupling
+  rw [← W.dist_act (F.shuffle ..)]
+  simp
+
+variable [CompleteCat W]
+
+private lemma dist_sq_powPt (x x' : W A) (n : ℕ) :
+    dist (powPt x n) (powPt x' n) ^ 2 =
+      n * dist x x' ^ 2 + n * ((n : ℝ) - 1) * (coupling x x' x x' / 2) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [powPt_succ, powPt_succ, dist_sq_ten, ih, coupling_comm _ _ (powPt x n), coupling_pow, Nat.cast_succ]
+    ring
+
+private lemma tendsto_sq (x x' : W A) :
     Tendsto (fun n => (dist (powPt x n) (powPt x' n) / n) ^ 2)
       atTop (𝓝 (coupling x x' x x' / 2)) := by
   let c := coupling x x' x x' / 2
@@ -46,59 +65,40 @@ lemma Short.tendsto_sq (h : Short x x') :
   rw [add_zero] at this
   apply this.congr'
   filter_upwards [eventually_gt_atTop 0] with n hn
-  rw [div_pow, h.dist_sq_pow]
+  rw [div_pow, dist_sq_powPt]
   unfold c
   field_simp
   ring
 
-lemma Short.tendsto_drift (h : Short x x') :
-    Tendsto (fun n => dist (powPt x n) (powPt x' n) / n) atTop (𝓝 (drift x x')) := by
-  refine h.tendsto_sq.sqrt.congr fun n => Real.sqrt_sq (by positivity)
+lemma tendsto_drift (x x' : W A) :
+    Tendsto (fun n => dist (powPt x n) (powPt x' n) / n) atTop (𝓝 (drift x x')) :=
+  (tendsto_sq x x').sqrt.congr fun n => Real.sqrt_sq (by positivity)
 
-lemma Short.drift_sq (h : Short x x') : drift x x' ^ 2 = coupling x x' x x' / 2 :=
-  tendsto_nhds_unique (h.tendsto_drift.pow 2) h.tendsto_sq
+lemma drift_sq (x x' : W A) : drift x x' ^ 2 = coupling x x' x x' / 2 :=
+  tendsto_nhds_unique ((tendsto_drift x x').pow 2) (tendsto_sq x x')
 
-lemma Short.coupling_bound (h : Short x x') (y y' : W B) :
+lemma dist_sq_pow (x x' : W A) (n : ℕ) :
+    dist (powPt x n) (powPt x' n) ^ 2 =
+      n * dist x x' ^ 2 + n * ((n : ℝ) - 1) * drift x x' ^ 2 := by
+  rw [drift_sq, dist_sq_powPt]
+
+lemma coupling_bound (x x' : W A) (y y' : W B) :
     |coupling x x' y y'| ≤ 2 * drift x x' * dist y y' := by
-  apply ge_of_tendsto ((h.tendsto_drift.const_mul 2).mul_const (dist y y'))
+  apply ge_of_tendsto (((tendsto_drift x x').const_mul 2).mul_const (dist y y'))
   filter_upwards [eventually_gt_atTop 0] with n hn
-  have a := (h.pow n).abs_coupling y y'
-  rw [h.couple_pow, abs_mul, Nat.abs_cast] at a
+  have a := abs_coupling_le (powPt x n) (powPt x' n) y y'
+  rw [coupling_pow, abs_mul, Nat.abs_cast] at a
   field_simp
   linarith
 
-lemma Short.dist_sq_ten_of_drift (h : Short x x') (hd : drift x x' = 0)
-    (y y' : W B) :
-    dist (x ⊗ᵍ y) (x' ⊗ᵍ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 := by
-  have : coupling x x' y y' = 0 := by simpa [hd] using h.coupling_bound y y'
-  rw [dist_sq_ten, this, add_zero]
-
-lemma Short.center (h : Short x 0) (hd : drift x 0 = 0) : Center x := by
-  rw [center_iff_coupling]
-  linarith [h.drift_sq, congrArg (· ^ 2) hd]
-
-lemma Short.drift_triangle {y : W A} (h : Short x x') (h₁ : Short x y) (h₂ : Short y x') :
-    drift x x' ≤ drift x y + drift y x' := by
-  refine le_of_tendsto_of_tendsto' h.tendsto_drift (h₁.tendsto_drift.add h₂.tendsto_drift) ?_
-  intro n
+lemma drift_triangle (x y z : W A) : drift x z ≤ drift x y + drift y z := by
+  refine le_of_tendsto_of_tendsto' (tendsto_drift ..)
+    ((tendsto_drift ..).add (tendsto_drift ..)) fun n => ?_
   rw [← add_div]
   exact div_le_div_of_nonneg_right (dist_triangle ..) (by positivity)
 
-omit [Curved W] in
-lemma drift_ten_r (x x' : W A) (y : W B) : drift (x ⊗ᵍ y) (x' ⊗ᵍ y) = drift x x' := by
-  unfold drift coupling
-  rw [← W.dist_act (F.shuffle ..)]
-  simp
-
-omit [Curved W] in
-lemma drift_ten_l (x : W A) (y y' : W B) : drift (x ⊗ᵍ y) (x ⊗ᵍ y') = drift y y' := by
-  unfold drift coupling
-  rw [← W.dist_act (F.shuffle ..)]
-  simp
-
-lemma Short.drift_ten {y y' : W B} (hx : Short x x') (hy : Short y y') :
+lemma drift_ten_le (x x' : W A) (y y' : W B) :
     drift (x ⊗ᵍ y) (x' ⊗ᵍ y') ≤ drift x x' + drift y y' := by
-  simpa [drift_ten_l, drift_ten_r] using
-    (hx.ten hy).drift_triangle (hx.ten (.refl y)) ((Short.refl x').ten hy)
+  simpa [drift_ten_l, drift_ten_r] using drift_triangle (x ⊗ᵍ y) (x' ⊗ᵍ y) (x' ⊗ᵍ y')
 
 end OAI.NumberTheory.HeckeWeil.G

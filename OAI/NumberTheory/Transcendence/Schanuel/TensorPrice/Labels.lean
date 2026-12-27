@@ -223,6 +223,23 @@ lemma AsymptoticOrder.of_prices (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Liv
   Menu.compare_of_unit coin_ne coin_unit (m := ⟨U,hu,hu'⟩) (n := ⟨V,hv,hv'⟩)
     (fun p => p.pay_le_pay.mpr (h p))
 
+lemma buy_of_prices [Nonempty S] (x : Obj K S)
+    (V : Set (Obj K S)) (hV : V.Finite) (hl : Live V)
+    (h : ∀ p : Price K S, ∃ y ∈ V, p x ≤ p y) :
+    AsymptoticSpan x V := by
+  have t := AsymptoticOrder.of_prices {x,1} V
+    ((Set.finite_singleton _).insert _) ⟨1,by simp,one_ne_zero⟩ hV hl
+    (by
+      rintro p _ (rfl | rfl)
+      · exact h p
+      · obtain ⟨y,hy,_⟩ := hl
+        exact ⟨y,hy,p.one.le.trans (p.nonneg y)⟩)
+  have e : ⇑(Obj.map id) = id (α := Obj K S) := funext Obj.map_id
+  specialize t S id 1 x
+  rw [e, Set.image_id, pow_one] at t
+  specialize t (by simp) 1 x (by rw [one_mul])
+  simpa using t
+
 end Compare
 
 /-! ### Motion
@@ -361,6 +378,12 @@ lemma ultralimit {A : Type*} (D : S → S → ℝ) (f : A → Price K S) (l : Ul
     tendsto_subtype_rng.mpr t⟩
 
 end Price
+
+lemma obj_motion [Fintype S] (x : Obj K S) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {T} (p : Price K T) (f g : S → T),
+      p (Obj.map f x) ≤ p (Obj.map g x) + (∑ i, p.d (f i) (g i)) * C := by
+  obtain ⟨r,rfl⟩ := x.exists_rep
+  exact ⟨bits r.X, bits_nonneg _, fun p => p.move r _ (by simp)⟩
 
 /-! ### Sharp shared-label summation -/
 

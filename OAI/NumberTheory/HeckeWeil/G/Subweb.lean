@@ -154,13 +154,6 @@ instance : Blocks (W.sub s) where
     apply Region.ext
     rw [val_mix, val_stack_only, val_stack_only]
     exact Blocks.mix_only I g i j hg x.val u.val h
-  shear_elim x y u v h₁ h₂ h₃ h₄ := by
-    have h := Blocks.shear_elim x.val y.val u.val v.val h₁ h₂ h₃ h₄
-    constructor
-    · apply Region.ext
-      simpa only [val_inf, shear, val_mix, val_pairStack] using h.1
-    · apply Region.ext
-      simpa only [val_sup, shear, val_mix, val_pairStack] using h.2
 
 end Subweb
 

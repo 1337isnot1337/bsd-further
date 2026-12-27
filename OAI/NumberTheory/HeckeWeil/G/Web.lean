@@ -99,10 +99,6 @@ abbrev Web.o (W : Web F) (A : F) : W A := 0
 
 def Center (x : W A) : Prop := size (x ⊗ᵍ x) ^ 2 = 2 * size x ^ 2
 
-/-- Isometric embedding in some complete CAT space. -/
-class Curved (W : Web F) : Prop where
-  ambient (A : F) : ∃ (X : Type 1) (_ : Cat X) (f : W A → X), Isometry f
-
 class CompleteCat (W : Web F) : Prop where
   comparison (A : F) : OAI.NumberTheory.Transcendence.Schanuel.CAT.Space (W A)
   complete (A : F) : CompleteSpace (W A)
@@ -110,9 +106,6 @@ class CompleteCat (W : Web F) : Prop where
 instance [CompleteCat W] : Cat (W A) where
   comparison := CompleteCat.comparison A
   complete := CompleteCat.complete A
-
-instance [CompleteCat W] : Curved W where
-  ambient _ := ⟨_, inferInstance, id, isometry_id⟩
 
 /-- WBT extension of specified Cat. -/
 structure LatKit (X : Type*) (c : Cat X) where

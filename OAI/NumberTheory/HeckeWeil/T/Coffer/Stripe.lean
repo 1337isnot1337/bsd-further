@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Cash
 public import OAI.NumberTheory.HeckeWeil.T.Core.Times
 import OAI.NumberTheory.HeckeWeil.T.Norm.Scalar
+import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 /-!
 # Tile expansion
@@ -66,8 +67,6 @@ lemma AtMost.pi {n : ℕ} {v : Fin n → X → K} {b : Fin n → ℝ}
   rw [Raw.pi_obj]
   exact prod h
 
-variable [Laws]
-
 lemma AtMost.sum (hg : L.supp ⊆ Set.range g)
     {v : Y → X → K} (h : ∀ i, AtMost p (Raw.of L (v i)).obj b) :
     AtMost p (Raw.of L (∑ i, v i)).obj (b + p.width g * bits Y) := by
@@ -76,14 +75,13 @@ lemma AtMost.sum (hg : L.supp ⊆ Set.range g)
     by_contra! he
     exact hn (Raw.obj_zero.mpr (Finset.sum_eq_zero fun i _ => Raw.obj_zero.mp (he i)))
   have : Nonempty Y := ⟨i⟩
-  obtain ⟨j, hj⟩ := Laws.summation p L v g hg
+  obtain ⟨j, hj⟩ := p.summation L v g hg
   refine hj.trans (add_le_add_left ?_ _)
   by_cases e : (Raw.of L (v j)).obj = 0
   · rw [e, p.zero]
     exact (p.nonneg _).trans (h i hi)
   · exact h j e
 
-omit [Laws] in
 private lemma tally {n : ℕ} (f : Fin n → Y) (j : Y → ℤ) :
     ∑ i, j (f i) = ∑ y, ((wordType f y).val : ℤ) * j y := by
   rw [← Fintype.sum_fiberwise f]
