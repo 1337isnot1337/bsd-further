@@ -87,9 +87,10 @@ theorem tolerance (q p : Param) :
   field_simp
   linarith only [β_one q]
 
+omit [W.TensorCompat] in
 theorem stable (valid : P.P.Valid) (hx : S.Plain x)
     (thin : (P.P S.sep x).Thin s (1e-21)⁻¹)
-    (calm : S.Calm q (tol q p) x)
+    (calm : S.Steady q (tol q p) (P.P S.sep x))
     (γ : Type) [AddCommGroup γ] :
     (make S p (P.P S.sep x) s).Stable γ (1e30 / p.L) := by
   intro α e r hr f
@@ -105,11 +106,11 @@ theorem stable (valid : P.P.Valid) (hx : S.Plain x)
   rw [he, d₁_comm (by wt)]
   exact (thin.displace hd (valid.host hx.toFamily) (by wt) (S.iso_shift ..)
     (by wt) (posH hx.reg) (e.scaled_pos ..) (S.shift_scaled e q hr _)).trans
-    ((add_le_add (mul_le_mul_of_nonneg_left (calm.fold hx valid e hr f) hd.le) le_rfl).trans
+    ((add_le_add (mul_le_mul_of_nonneg_left (calm e hr f) hd.le) le_rfl).trans
       (tolerance ..))
 
 theorem output [Nonempty σ] (valid : P.P.Valid) (hx : S.Bright q P x 1e-19)
-    (calm : S.Calm q (tol q p) x) :
+    (calm : S.Steady q (tol q p) (P.P S.sep x)) :
     ∃ (g : Gadget W p G) (b : g.book.Enc (ZMod (B q))),
       g.Spark b ∧ Flare q P g := by
   obtain ⟨b,t,hmove⟩ := hx.moves

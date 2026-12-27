@@ -2,159 +2,92 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Scaled
-import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Flags
+import OAI.NumberTheory.ShaFiniteness.Flags.LevelsAdd
 
 /-!
-# Finite antipode after rounding
+# An antipode on a reflected score grid
 
-Build a simple antipodal flag from a monotone system of complements,
-read in reverse order.
+At each gap of the rounding grid, put the complement of the sampled
+cut on the reflected gap. These are all the samples needed.
 -/
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM
-open Sheet
+namespace OAI.NumberTheory.BSD.RADCOM.Coh.Book.Enc
+open OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil AR Information Sheet
 
-namespace Sheet.NFlag
-open Filter Topology Set
-
-variable {C : Sheet} [C.Length] [C.Complete] {X : C.Ob}
-  {x y : C.NFlag}
-
-theorem strict_score (simple : x.Simple) (t : ℝ) :
-    ∃ m, t < m ∧ ∀ u, t < u → x.cut u ≤ x.cut m := by
-  have hf : (x.cut '' Ioi t).Finite := (simple_iff_finite.mp simple).subset (image_subset_range ..)
-  obtain ⟨_,⟨m,hm,rfl⟩,max⟩ := hf.exists_maximal (nonempty_Ioi.image _)
-  refine ⟨m,hm,fun u hu => ?_⟩
-  rcases le_total u m with h | h
-  · exact max (mem_image_of_mem _ hu) (x.anti h)
-  · exact x.anti h
-
-/-- Reconstruction criterion from complementary cuts. -/
-theorem antipode_eq (hx : x.host = X) (hy : y.host = X) (simple : x.Simple)
-    (disj : ∀ s t, 0 < s+t → Disjoint (x.cut s) (y.cut t))
-    (spans : ∀ s, ∃ u > s, x.cut u ⊔ y.cut (-s) = X.full) :
-    x + y = X.anchor 0 := by
-  have lower : X.full ≤ (x+y).cut 0 := by
-    by_contra bad
-    -- Highest level not already accounted for
-    let S : Set ℝ := {s | ¬ x.cut s ≤ (x+y).cut 0}
-    have ne : S.Nonempty := by
-      obtain ⟨s,hs⟩ := (simple.ladder hx).full.exists
-      exact ⟨s,by simpa [S,hs]⟩
-    have bd : BddAbove S := by
-      obtain ⟨t,ht⟩ := (simple.ladder hx).nil.exists
-      exact ⟨t,fun s hs => le_of_not_ge fun h => hs ((x.anti h).trans (ht ▸ bot_le))⟩
-    let s := sSup S
-    obtain ⟨a,ha,hleft⟩ := mem_nhdsLE_iff_exists_Ioc_subset.mp (simple.cut_left s)
-    obtain ⟨r,hr,har⟩ := exists_lt_of_lt_csSup ne ha
-    apply hr
-    rw [show x.cut r = x.cut s from hleft ⟨har, le_csSup bd hr⟩]
-    obtain ⟨u,hu,he⟩ := spans s
-    have ok : x.cut u ≤ (x+y).cut 0 :=
-      of_not_not fun hn => hu.not_ge (le_csSup bd hn)
-    rw [← inf_eq_right.mpr (show x.cut s ≤ X.full by wt), ← he,
-      sup_inf_assoc_of_le _ (x.anti hu.le), inf_comm]
-    exact sup_le ok (le_cut_add (by wt) (by simp))
-  refine ext (by wt) (fun t => ?_)
-  rw [cut_anchor]
+/-- Adjacent complementary cuts force the cone sum to have score zero. -/
+private theorem reflected_sum_zero {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
+    (g h : Levels) (x y : X) (p : g.Supports x) (q : h.Supports y)
+    (r : ∀ i : Fin g.n, ∃ j : Fin h.n, h j.castSucc = -g i.succ ∧ h j.succ = -g i.castSucc)
+    (lo : h.lo = -g.hi) (hi : h.hi = -g.lo)
+    (opp : ∀ i : Fin g.n, IsCompl (cut x (g i.succ)) (cut y (-g i.castSucc))) :
+    cadd x y = 0 := by
+  -- Ascend the complementary cuts, picking up one layer at a time.
+  have lower (i : Fin (g.n + 1)) : cut y (-g i) ≤ cut (cadd x y) 0 := by
+    induction i using Fin.induction with
+    | zero =>
+      rw [g.val_zero]
+      simpa [p.lo le_rfl] using inf_le_cut_cadd x y g.lo (-g.lo)
+    | succ i ih =>
+      have l := antitone_cut y (neg_le_neg (g.lt_succ i).le)
+      rw [← top_inf_eq (cut y (-g i.succ)), ← (opp i).symm.sup_eq_top, sup_inf_assoc_of_le _ l]
+      exact sup_le ih (by simpa using inf_le_cut_cadd x y (g i.succ) (-g i.succ))
+  apply cut_ext
+  intro t
+  rw [cut_zero]
   split_ifs with ht
-  · exact le_antisymm (by wt) (lower.trans ((x+y).anti ht))
-  · exact bot_unique (simple.cut_add_le (by wt) fun s =>
-      (disj s (t-s) (by linarith)).le_bot)
+  · have k := lower (Fin.last _)
+    rw [g.val_last, ← lo, q.lo le_rfl] at k
+    exact top_unique (k.trans (antitone_cut _ ht))
+  -- At a positive score each intersection lies in a complementary pair.
+  rw [p.cut_cadd]
+  refine bot_unique (iSup_le fun i => ?_)
+  cases i using Fin.cases with
+  | zero => rw [g.val_zero, q.hi (by rw [hi]; linarith), inf_bot_eq]
+  | succ i =>
+    obtain ⟨j, l, u⟩ := r i
+    refine le_trans (inf_le_inf_left _ ?_) (opp i).disjoint.le_bot
+    rcases le_total (t - g i.succ) (-g i.castSucc) with a | a
+    · rw [← u]
+      exact (q.gap j (by rw [l]; linarith) (a.trans u.ge)).le
+    exact antitone_cut _ a
 
-
-theorem exists_antipode (hx : x.host = X) (simple : x.Simple) (P : C.Cut → Prop)
-    (F : C.Cut → C.Cut) (anti : AntitoneOn F (range x.cut))
-    (hF : ∀ t, P (F (x.cut t)) ∧ Disjoint (x.cut t) (F (x.cut t)) ∧
-      x.cut t ⊔ F (x.cut t) = X.full) :
-    ∃ y : C.NFlag, y.host = X ∧ y.Simple ∧ (∀ t, P (y.cut t)) ∧ x + y = X.anchor 0 := by
-  choose m hm max using strict_score simple
-  let g (t : ℝ) := F (x.cut (m (-t)))
-  have g_anti : Antitone g := fun s t h => anti (mem_range_self _) (mem_range_self _)
-    (max _ _ ((neg_le_neg h).trans_lt (hm _)))
-  have ladder : C14.Ladder X.full g := by
-    refine ⟨C14.Stepped.of_anti g_anti ?_ ?_, g_anti, ?_, ?_⟩
-    · exact ((simple_iff_finite.mp simple).image F).subset
-        (by rintro _ ⟨t,rfl⟩; exact ⟨_,mem_range_self _,rfl⟩)
-    · intro t
-      apply mem_nhdsLE_iff_exists_Ioc_subset.mpr
-      refine ⟨-m (-t), neg_lt.mp (hm _), fun s hs => ?_⟩
-      apply congrArg F
-      exact le_antisymm (max _ _ ((neg_le_neg hs.2).trans_lt (hm _)))
-        (max _ _ (neg_lt.mp hs.1))
-    · -- For `t ≤ -a`, the level `x.cut (m (-t))` is `⊥`, so `g t` is the complement of `⊥`.
-      obtain ⟨a,ha⟩ := (simple.ladder hx).nil.exists
-      filter_upwards [eventually_le_atBot (-a)] with t ht
-      rw [← (hF (m (-t))).2.2]
-      have bot := bot_unique ((x.anti ((le_neg.mp ht).trans (hm _).le)).trans ha.le)
-      simp [g,bot]
-    · -- For `t > -a`, the level `x.cut (m (-t))` is full, so `g t` is the complement of `X.full`.
-      obtain ⟨a,ha⟩ := (simple.ladder hx).full.exists
-      filter_upwards [eventually_gt_atTop (-a)] with t ht
-      show F (x.cut (m (-t))) = ⊥
-      have le : F (x.cut (m (-t))) ≤ x.cut (m (-t)) :=
-        le_sup_right.trans ((hF _).2.2.le.trans (ha.ge.trans (max _ a (neg_lt.mp ht))))
-      exact ((hF _).2.1.mono_left le).eq_bot_of_self
-  refine ⟨X.flag g,rfl,ladder.simple,fun t => ?_,
-    antipode_eq hx rfl simple (fun s t h => ?_) (fun s => ?_)⟩
-  · rw [ladder.cut_flag]; exact (hF _).1
-  · rw [ladder.cut_flag]; exact (hF _).2.1.mono_left (max _ _ (by linarith))
-  · simp only [ladder.cut_flag, g, neg_neg]
-    exact ⟨_,hm s,(hF _).2.2⟩
-
-end Sheet.NFlag
-
-namespace Coh
-open OAI.NumberTheory.ShaFiniteness Sheet NFlag OAI.NumberTheory.HeckeWeil.Information
-
-variable {W : Coh} [W.Metric] [BackAPI]
-
-theorem FreeF.antipode {A : W.C.Ob} {x} (hx : W.FreeF A x)
-    (Y : ℝ → W.G.Back.Cut) (mono : Monotone Y)
-    (hY : ∀ t, W.Free A (Y t) ∧ Disjoint (x.cut t) (Y t) ∧
-      x.cut t ⊔ Y t = (W.H A).full)
-    (g : Levels) :
-    ∃ y, W.TestF A y ∧ x.rnd g + y = (W.H A).anchor 0 := by
-  have test := hx.rnd g
-  have choose : ∀ U ∈ Set.range (x.rnd g).cut, ∃ V,
-      (W.Free A V ∧ Disjoint U V ∧ U ⊔ V = (W.H A).full) ∧
-      ((U = ⊥ ∧ V = (W.H A).full) ∨ (U = (W.H A).full ∧ V = ⊥) ∨
-        ∃ t, U = x.cut t ∧ V = Y t) := by
-    rintro _ ⟨s,rfl⟩
-    rcases cut_rnd g x s with h | h | ⟨t,h⟩
-    · rw [h]
-      exact ⟨_, ⟨hx.neutral.free_full, by simp⟩, .inl ⟨rfl,rfl⟩⟩
-    · rw [h,hx.host]
-      exact ⟨_, ⟨hx.neutral.free_bot, by simp⟩, .inr (.inl ⟨rfl,rfl⟩)⟩
-    · rw [h]
-      exact ⟨_, hY t, .inr (.inr ⟨t,rfl,rfl⟩)⟩
-  have : Nonempty W.G.Back.Cut := ⟨⊥⟩
-  choose! F hF using choose
-  have anti : AntitoneOn F (Set.range (x.rnd g).cut) := by
-    intro U hu V hv h
-    by_cases he : V ≤ U
-    · exact le_of_eq (congrArg F (le_antisymm he h))
-    rcases (hF U hu).2 with h0 | h1 | ⟨s,hs,hs'⟩
-    · rw [h0.2]
-      exact le_sup_right.trans (hF V hv).1.2.2.le
-    · exact (he (le_sup_left.trans ((hF V hv).1.2.2.trans h1.1.symm).le)).elim
-    rcases (hF V hv).2 with h0 | h1 | ⟨t,ht,ht'⟩
-    · exact (he (h0.1.le.trans bot_le)).elim
-    · rw [h1.2]; exact bot_le
-    rw [hs',ht']
-    rw [hs,ht] at he
-    exact mono (le_of_not_ge (fun h' => he (x.anti h')))
-  obtain ⟨y,t,s,h,e⟩ := exists_antipode test.host test.simple (W.Free A) F anti
-    (fun u => (hF _ (Set.mem_range_self u)).1)
-  exact ⟨y,⟨⟨t,h⟩,s⟩,e⟩
-
-public theorem Book.Enc.antipode {K : W.Book} [Book.Enc.Laws K] {α γ : Type}
+public theorem antipode {W : Coh} [W.Metric] [BackAPI] {K : W.Book} [Laws K] {α γ : Type}
     (e : K.Enc α) (q : Param) {r : α → γ} (hr : Uniform r) (g : Levels) :
     ∃ y, W.TestF e.box y ∧
       (e.scaled q r).rnd g + y = (W.H e.box).anchor 0 := by
-  obtain ⟨Y,h,k⟩ := e.compl_scaled q hr
-  exact (e.freeF_scaled q hr).antipode Y h k g
+  obtain ⟨Y, m, k⟩ := e.compl_scaled q hr
+  let X := W.H e.box
+  let x := (e.scaled q r).valAt X
+  let h : Levels := ⟨g.n, fun i => -g i.rev,
+    fun _ _ l => neg_lt_neg (g.strictMono (Fin.rev_lt_rev.mpr l))⟩
+  let f (i : Fin g.n) : NC X := ⟨Y (g i.rev.succ), le_sup_right.trans (k _).2.2.le⟩
+  have a : Antitone f := fun _ _ l =>
+    m (g.strictMono.monotone (Fin.succ_le_succ_iff.mpr (Fin.rev_le_rev.mpr l)))
+  let y : F (NC X) := h.flag f
+  have s := h.supports_flag (X := F (NC X)) f
+  have opp (i : Fin g.n) : IsCompl (cut (g.round x) (g i.succ)) (cut y (-g i.castSucc)) := by
+    have d : h i.rev.succ = -g i.castSucc := by simp [h, Fin.rev_succ]
+    rw [← d, h.cut_flag a, g.cut_round]
+    have b := (k (g i.succ)).2
+    rw [NFlag.cut_at X (e.host_scaled q r)] at b
+    simp only [f, Fin.rev_rev]
+    exact ⟨disjoint_iff.mpr (NC.ext b.1.eq_bot), codisjoint_iff.mpr (NC.ext b.2)⟩
+  have eq := reflected_sum_zero g h _ _ (g.supports_round x) s
+    (fun i => ⟨i.rev, by simp [h, Fin.rev_castSucc], by simp [h, Fin.rev_succ]⟩)
+    (by simp [h, Levels.lo]) (by simp [h, Levels.hi]) opp
+  -- The rounded flag is centered. Translate its opposite by the same amount in reverse.
+  refine ⟨⟨X, shift y (len (g.round x))⟩, ⟨⟨rfl, fun t => ?_⟩, s.simple.shift _⟩, ?_⟩
+  · change W.Free _ (cut (shift y _) t).val
+    rw [cut_shift]
+    have n := e.register.neutral
+    refine s.cases_cut (P := fun u : NC X => W.Free e.box u.val) n.free_full n.free_bot ?_ _
+    intro i
+    rw [h.cut_flag a]
+    exact (k _).1
+  · have hx : (e.scaled q r).host = X := e.host_scaled q r
+    flag_at X
+    rw [NFlag.valAt_rnd hx, C14.Rounding.rnd, C14.Rounding.center, cadd_shift, eq,
+      neg_add_cancel, shift_zero, anchor_zero]
 
-end Coh
-end OAI.NumberTheory.BSD.RADCOM
+end OAI.NumberTheory.BSD.RADCOM.Coh.Book.Enc
