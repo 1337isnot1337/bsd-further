@@ -37,11 +37,8 @@ theorem eta (h : Rows U A B l) : ∀ᶠ i in U, (X i).η.ob (B i) = (l i).tgt :=
   Filter.Eventually.mono h fun _ hi => hi.eta
 
 theorem eta_src (h : Rows U A B l)
-    : ∀ᶠ i in U, ∀ᶠ j in V i, (W (z i j)).η.ob (A (z i j)) = (l i).src j := by
-  apply Filter.Eventually.mono h
-  rintro i ⟨a, eq, eg, -⟩
-  rw [← eg]
-  filter_upwards [a.eta,eq] with j e f using f ▸ e
+    : ∀ᶠ i in U, ∀ᶠ j in V i, (W (z i j)).η.ob (A (z i j)) = (l i).src j :=
+  Filter.Eventually.mono h fun _ hi => hi.eta_src
 
 theorem adm_of_pass (hp : ∀ᶠ i in U, (K i).Pass (fun j => A (z i j)) (l i) (B i)) (adm : Adm U X B)
     : Adm F W A := by
