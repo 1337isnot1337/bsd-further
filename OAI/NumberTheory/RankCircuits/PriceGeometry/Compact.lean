@@ -48,7 +48,7 @@ private lemma pointwise_limit {Ws : I → Finset S → ℝ}
     have h := (q i).move L T id (fun _ => a)
     rw [Layout.map_id, Layout.map_const, collapse, show (q i).dist = _ from (ps i).unit_d] at h
     exact h.trans (Finset.sum_le_sum fun x hx =>
-      mul_le_mul_of_nonneg_right (hi x hx) (QPrice.nn_log_card _))
+      mul_le_mul_of_nonneg_right (hi x hx) (Real.log_natCast_nonneg _))
   have lim := OAI.NumberTheory.BSD.RADCOM.TPM.lim_abs u
     (g := fun i => (q i).real L T - c) bound
   exact ⟨_, (lim.add_const c).congr fun _ => sub_add_cancel _ _⟩

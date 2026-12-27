@@ -40,9 +40,9 @@ theorem Trail.barrier
 
 theorem sq_avg {w : Weights} {y : topS.R} {x : Pin → topS.R}
     (n : 0 ≤ y) (h : y ≤ w.E x) : y^2 ≤ w.E (fun i => x i ^ 2) := by
-  have b : 2*y*w.E x - y^2 ≤ w.E (fun i => x i ^ 2) := by
-    focus_sum; intro i; cash [sq_nonneg (y - x i)]
-  cash [mul_le_mul_of_nonneg_left h n]
+  have e := w.E_jensen_sq x 0
+  simp only [zero_sub, neg_sq] at e
+  exact (pow_le_pow_left₀ n h 2).trans e
 
 /-- Transport a single weighted cost along the trail. The squared distances
 give the same quadratic gap as the proximal minimization at each endpoint. -/

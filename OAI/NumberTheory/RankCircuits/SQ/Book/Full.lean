@@ -17,20 +17,7 @@ namespace Deck
 variable (I : Deck)
 
 /-- Equivalence to the fixed finite object. -/
-def bridge : I ≃ fixed I := Equiv.ofBijective std ⟨std_injective, by
-  intro i
-  suffices ∀ s : Finset I, ★(i ∈ s) → ∃ j, std j = i from
-    this .univ (by standardize; simp)
-  intro s
-  induction s using Finset.induction_on with
-  | empty =>
-    have h : ¬ ★(i ∈ (∅ : Finset I)) := by standardize; simp
-    exact fun hi => (h hi).elim
-  | @insert a s _ ih =>
-    intro h
-    have e : i = std a ∨ ★(i ∈ s) := by
-      standardize with h; exact Finset.mem_insert.mp h
-    exact e.elim (fun e => ⟨_,e.symm⟩) ih⟩
+def bridge : I ≃ fixed I := Equiv.ofBijective std ⟨std_injective, std_surjective⟩
 
 def decode := I.bridge.symm.toFun
 

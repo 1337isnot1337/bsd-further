@@ -34,6 +34,12 @@ theorem Fits.up {g' : Scale} (h : X.Fits g) (l : g ≤ g') : X.Fits g' :=
 theorem Fits.bound (h : X.Fits g) : ∃ b, 0 ≤ b ∧ g.Mod b ∧ X.box b :=
   let ⟨_,m,k⟩ := h; ⟨_,le_max_left ..,g.mod_zero.max m,k.mono (le_max_right ..)⟩
 
+theorem Fits.far (h : X.Fits g) {t} (l : ¬g.Mod t) : X.cut t = (0 : V.Flag).cut t := by
+  obtain ⟨_,_,_,e⟩ := h.bound
+  rw [cut_zero]; split
+  · exact e.low (by trop)
+  · exact e.high (by trop)
+
 variable {κ₁ : HX.Sig G} {D : HX G κ₁} {W : D.Obj}
 
 theorem Fits.both {Z : W.Flag} (h : X.Fits g) (k : Z.Fits g) :

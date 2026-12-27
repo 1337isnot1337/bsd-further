@@ -42,11 +42,8 @@ def pass (m : Finset ι) (ε : ι → Bool) :=
 theorem out_mark (i b) : R.Mark (out P i b) := by
   unfold out; split; exact P.mark_seed _; exact (P.mark_seed _).neg
 
-theorem works (m ε) : C.Works (pass P m ε) := by
-  unfold pass
-  induction m using Finset.induction_on with
-  | empty => simpa using C.works_one
-  | @insert i m u h => rw [Finset.prod_insert u]; exact ((out_mark P i _).works _).mul h
+theorem works (m ε) : C.Works (pass P m ε) :=
+  Finset.prod_induction _ _ (fun _ _ => .mul) C.works_one fun i _ => (out_mark P i _).works _
 
 /-- Possible placements of the seed after handling m. -/
 def lands (m : Finset ι) (F G : S.V.Flag) (ε : ι → Bool) :=
