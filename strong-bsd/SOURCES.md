@@ -1,6 +1,14 @@
 # Sources and assumptions
 
-The calculations use the [OpenAI Math snapshot at `da599f2cecbc41da346df8a6f7af76ef37f27771`](https://github.com/openai/math/tree/da599f2cecbc41da346df8a6f7af76ef37f27771). The statements below are **hypotheses in these notes**. We have not independently verified the preprints. The [weak BSD formalization](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md) concerns the rank equality.
+## Strong BSD update, December 27, 2026
+
+OpenAI [merged the December 25 release](https://github.com/openai/math/pull/11) at [`0364b3e06d1c3b91010358658966a9ae79491f15`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026). The [elliptic curve paper](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/README.md) and [number field paper](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields-December-25-2026/README.md) give the leading coefficient in every rank. The [Lean scope](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) lists the formal statements. Our [comparison with the calculations](OPENAI-387.md) uses this release as an external input.
+
+The same release [corrected Proposition 18.3, p. 479](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/README.md#correction-december-25-2026) in the December 19 finiteness paper. The bound at S applies to the station list. A separate bound on the logarithm of the generator count suffices. The theorem statement is unchanged.
+
+## Original inputs
+
+The original calculations use the [OpenAI Math snapshot at `da599f2cecbc41da346df8a6f7af76ef37f27771`](https://github.com/openai/math/tree/da599f2cecbc41da346df8a6f7af76ef37f27771). The statements below are **hypotheses in these notes**. We have not independently verified the preprints. The [weak BSD formalization](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md) concerns the rank equality.
 
 ## Manuscripts
 

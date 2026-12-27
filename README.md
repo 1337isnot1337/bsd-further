@@ -6,9 +6,15 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) in a focused build on the same Git tree as [7093d27c](https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436). It reported only the three permitted axioms. The project-wide scan covers [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). No independent comparison has completed for this revision. The latest [independent comparison](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040).
+Lean [checked the weak BSD theorem](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) in a focused build on the same Git tree as [7093d27c](https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436). It reported only the three permitted axioms. The project-wide scan covers [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). No independent comparison has completed for this revision. The latest [independent comparison](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
+
+## Strong BSD
+
+OpenAI’s [December 25, 2026 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) gives the first nonzero Taylor coefficient in every rank for elliptic curves over ℚ and, more generally, abelian varieties over number fields. The [family 387 guide](strong-bsd/OPENAI-387.md) explains a second route to rank equality and what the formula implies for [our calculations](strong-bsd/).
+
+The Lean proof and counts here still cover weak BSD from family 386. We have not independently checked the family 387 proofs.
 
 ## Measuring progress
 
@@ -76,16 +82,12 @@ lean --run checks/Closure.lean
 
 The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex and the [contributors](#contributors) worked to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
 
-## Strong BSD
-
-Another goal is to prove the strong Birch and Swinnerton-Dyer conjecture over ℚ, which also predicts the first nonzero Taylor coefficient of the L-function at 1. Our [research notes and computations](strong-bsd/) describe the partial results and the gap in rank two and higher.
-
 <details>
 <summary>Citation</summary>
 
 If you use a specific improvement, credit its author or coauthors by name and cite the pull request or commit that introduced it. See the [credits for individual improvements](STATUS.md#credits-for-individual-improvements) for names and pull requests.
 
-For a research note or computation, credit its authors and cite the exact version you used.
+For a research note or computation, credit its authors and cite the exact version you used. For the strong BSD input, cite [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026).
 
 For the project as a whole, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the revision you used from https://github.com/1337isnot1337/bsd-further.
 
