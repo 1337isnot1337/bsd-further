@@ -7,7 +7,7 @@ public import Mathlib.Order.Filter.FilterProduct
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.RingTheory.Valuation.LocalSubring
 public import Mathlib.Algebra.Order.Archimedean.Basic
-public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Algebra.Category.Grp.Injective
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FieldSimp
 
@@ -160,37 +160,22 @@ lemma discrete {x : H} (hx : x ∈ ballast) (h : |x| < 1) : x = 0 := by
   norm_cast at ln un ⊢
   omega
 
-def slow (d : ℕ) : Submodule ℚ shore where
-  carrier := {x | ∃ c : ℕ, c ≠ 0 ∧ c * N^d * inc x ∈ ballast}
-  zero_mem' := ⟨1, one_ne_zero, by simp⟩
-  add_mem' := by
-    rintro x y ⟨a, ha, hx⟩ ⟨b, hb, hy⟩
-    refine ⟨a * b, mul_ne_zero ha hb, ?_⟩
-    have l := ballast.add_mem (ballast.nsmul_mem hx b) (ballast.nsmul_mem hy a)
-    rw [nsmul_eq_mul, nsmul_eq_mul] at l
-    rw [Nat.cast_mul, map_add]
-    convert l using 1
-    ring
-  smul_mem' := by
-    rintro q x ⟨a, ha, hx⟩
-    refine ⟨a * q.den, mul_ne_zero ha q.den_ne_zero, ?_⟩
-    have l := ballast.zsmul_mem hx q.num
-    have hq : (q.den : H) * (q : H) = q.num := by exact_mod_cast q.den_mul_eq_num
-    rw [zsmul_eq_mul, ← hq] at l
-    rw [Nat.cast_mul, Algebra.smul_def, map_mul]
-    change _ * ((q : H) * _) ∈ _
-    convert l using 1
-    ring
-
 variable {g : ℚ[X][X]}
 
-lemma no_slow (h : Forecast g) (d : ℕ) :
-    ∀ᶠ j : ℕ in cofinite, ∀ y ∈ slow d, (sail g (τ*j)).eval y ≠ 0 := by
-  let dust := (Ideal.span {τ^(d+1)}).restrictScalars ℚ
-  have dis : Disjoint (slow d) dust := by
-    rw [Submodule.disjoint_def]
-    rintro x ⟨c,hc,hx⟩ hd
-    obtain ⟨z,hz⟩ := Ideal.mem_span_singleton.mp hd
+lemma no_slow (h : Forecast g) (d c : ℕ) (hc : c ≠ 0) :
+    ∀ᶠ j : ℕ in cofinite, ∀ y : shore, c * N^d * inc y ∈ ballast →
+      (sail g (τ*j)).eval y ≠ 0 := by
+  -- Keep the common denominator from `clear`. On this additive subgroup the
+  -- jet modulo τ^(d+1) determines the whole element, by discreteness.
+  let lattice := ballast.comap ((c * N^d : H) • inc.toAddMonoidHom)
+  let jet := (Ideal.Quotient.mk (Ideal.span {τ^(d+1)})).toAddMonoidHom
+  have inj : Function.Injective (jet.comp lattice.subtype) := by
+    rw [injective_iff_map_eq_zero]
+    intro y hy
+    let x : shore := y
+    have hx : c * N^d * inc x ∈ ballast := y.property
+    obtain ⟨z,hz⟩ := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp
+      (show Ideal.Quotient.mk (Ideal.span {τ^(d+1)}) x = 0 from hy))
     have eq : c * N^d * inc x = inc (c*z) / N := by
       rw [hz,map_mul,map_mul,map_pow,map_natCast]
       change _ * (N⁻¹^(d+1) * _) = _
@@ -203,18 +188,17 @@ lemma no_slow (h : Forecast g) (d : ℕ) :
     have zero := discrete hx lt
     rw [mul_eq_zero, or_iff_right (mul_ne_zero (Nat.cast_ne_zero.mpr hc)
       (pow_ne_zero _ positive.ne'))] at zero
-    exact Subtype.ext zero
-  obtain ⟨p,hp,compl⟩ := dis.exists_isCompl
-  let L := inc.toAddMonoidHom.comp (p.projection dust compl).toAddMonoidHom
-  have kill : ∀ y, τ^(d+1) ∣ y → L y = 0 := by
+    exact Subtype.ext (Subtype.ext zero)
+  -- Divisibility of H extends the inverse additively to every jet.
+  obtain ⟨L,hL⟩ := (Module.Baer.of_divisible H).extension_property_addMonoidHom
+    _ inj (inc.toAddMonoidHom.comp lattice.subtype)
+  have kill : ∀ y, τ^(d+1) ∣ y → (L.comp jet) y = 0 := by
     intro y dy
-    have l : p.projection dust compl y = 0 :=
-      Submodule.projection_apply_right compl ⟨y,Ideal.mem_span_singleton.mpr dy⟩
-    simp [L,l]
-
+    have e : jet y = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr dy)
+    rw [AddMonoidHom.comp_apply,e,map_zero]
   have ne : inc τ ≠ 0 := inv_ne_zero positive.ne'
-  refine (cast_off h inc small ne L (d+1) kill).mono (fun j hj y hy => hj y ?_)
-  exact congrArg inc (Submodule.projection_apply_left compl ⟨y,hp hy⟩)
+  refine (cast_off h inc small ne (L.comp jet) (d+1) kill).mono fun j hj y hy => hj y ?_
+  exact DFunLike.congr_fun hL ⟨y,hy⟩
 
 lemma pulls (h : Forecast g) (t : shore) (x : H)
     (hx : (sail g (inc t)).eval x = 0) :
@@ -230,7 +214,7 @@ lemma pulls (h : Forecast g) (t : shore) (x : H)
 theorem halcyon (h : Forecast g)
     : ∀ᶠ j : ℕ in cofinite, ∀ᶠ n : ℕ in U, ¬ ∃ y : ℚ, (sail g ((n:ℚ)⁻¹*j)).eval y = 0 := by
   obtain ⟨d, c, hc, hgrid⟩ := clear h.monic
-  refine (no_slow h d).mono fun j hj => ?_
+  refine (no_slow h d c hc).mono fun j hj => ?_
   rcases (hyperfilter ℕ).em (fun n : ℕ => ∃ y : ℚ, (sail g ((n : ℚ)⁻¹ * j)).eval y = 0) with ev | ev
   swap
   · exact ev
@@ -242,7 +226,7 @@ theorem halcyon (h : Forecast g)
     rw [← follow]
     refine Germ.coe_eq.mpr (hx.mono fun n hn => (follow g (Pi.evalRingHom _ n) r x).trans hn)
   obtain ⟨y, hy, e⟩ := pulls h _ _ hx'
-  refine (hj y ⟨c, hc, ?_⟩ e).elim
+  refine (hj y ?_ e).elim
   rw [hy]
   refine ⟨fun n => c * (n : ℚ) ^ d * x n, rfl, ?_⟩
 
