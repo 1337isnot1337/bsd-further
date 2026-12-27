@@ -84,9 +84,11 @@ abbrev blocks (_s : Segment H q) (G : Gauge q.p) := Slots.of (Bool × G.Nodes)
 abbrev ids (_s : Segment H q) (G : Gauge q.p) := Slots.of (Option (G.Nodes × G.Nodes))
 abbrev inner := (s.blocks G).prod ((dQ).prod s.i)
 
+/-- Auxiliary blocks start at the mesh grades. This keeps them below the
+primary block, so every diagonal ray starts at the same stack. -/
 def base : s.blocks G → H.Pt ((dQ).prod s.i)
   | (true, _) => s.a
-  | (false, j) => shift s.b (- G.u j)
+  | (false, j) => Mesh.step s.a s.b (G.u j)
 
 def liftBase (t : ℝ) (c : s.blocks G) := shift (s.base G c) (t * if c.1 then 0 else 40)
 
@@ -95,18 +97,18 @@ def target (t : ℝ) (c : s.blocks G) :=
 
 lemma base_capped (c) : Capped (s.base G c) := by
   rcases c with ⟨_ | _, j⟩
-  · exact s.capB.shift _
+  · exact s.capA.inf (s.capB.shift _)
   · exact s.capA
 
 def line : (s.ids G) → ℝ → H.Pt (s.inner G)
   | none => fun t => H.pack _ _ (s.liftBase G t)
   | some (j, l) =>
-    diagonal (k := s.blocks G) (a := (true, j)) (b := (false, l)) (by simp) (s.base G) (G.u l + 20)
+    diagonal (k := s.blocks G) (a := (true, j)) (b := (false, l)) (s.base G) (G.u l + 20)
 
 lemma line_literal (w) : H.Literal _ (s.line G w) := by
   rcases w with _ | ⟨j, l⟩
   · exact literal_stack ..
-  · exact diagonal_literal _ _ (by linarith [(G.limits l).1])
+  · exact diagonal_literal ..
 
 abbrev y := H.pack _ _ (s.base G)
 
@@ -121,7 +123,7 @@ lemma line_bounds (w) {t : ℝ} (ht : 0 ≤ t) :
       monotone_shift _ (mul_le_mul_of_nonneg_left (by split <;> norm_num) ht)⟩
   · rw [line]
     have hl := G.limits l
-    exact (diagonal_bounds _ _ (by linarith [hl.1]) ht).imp id (fun h =>
+    exact (diagonal_bounds _ _ _ inf_le_left (by linarith [hl.1]) ht).imp id (fun h =>
       h.trans (monotone_shift _ (mul_le_mul_of_nonneg_left (by linarith [hl.2]) ht)))
 
 abbrev down (w) (t) := shift (s.line G w t) (t * (-20))
@@ -137,7 +139,7 @@ lemma part_eq (w) {t : ℝ} (ht : 0 ≤ t) :
   rw [down, down, ← shift_sup]
   rcases w with _ | ⟨j, l⟩
   · rw [sup_idem, line, pack_shift]; rfl
-  rw [line, line, diagonal_join _ _ _ _ _ (s.base_le_lift G ht), pack_shift]
+  rw [line, line, diagonal_join _ _ _ _ _ _ (s.base_le_lift G ht), pack_shift]
   · congr 1
     funext c
     rw [part]
@@ -147,7 +149,7 @@ lemma part_eq (w) {t : ℝ} (ht : 0 ≤ t) :
       rw [shift_sup, shift_shift, show t*(G.u l+20)+t*(-20)=t*G.u l by ring]
       rfl
     · rfl
-  · refine (shift_mono _ inf_le_right).trans (monotone_shift _ ?_)
+  · apply monotone_shift
     exact mul_le_mul_of_nonneg_left (by simp; linarith [(G.limits l).2]) ht
 
 abbrev unite (t) (c) := Finset.univ.sup' Finset.univ_nonempty (fun w => s.part G t w c)

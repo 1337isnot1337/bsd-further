@@ -84,6 +84,54 @@ private lemma tweak_delta (d : Slots) (a b : d) (u : d.prod i → U) :
 
 private def compTweak (a b : d) := expand U (extendGL d i (tweak d a b)).toLinearMap
 
+/-- Joining a stack to its shear adds row `b` to row `a`. The shear
+difference is exactly a single injected row, including when `a = b`. -/
+lemma tweak_join (d : Slots) (a b : d) (A : d → Submodule ℚ (i → U)) :
+    (striped U A).map (expand U (extendGL d i (tweak d a b)).toLinearMap) ⊔ striped U A =
+      striped U (fun c => if c = a then A a ⊔ A b else A c) := by
+  let S := (striped U A).map (compTweak a b) ⊔ striped U A
+  have sub : striped U A ≤ striped U (fun c => if c = a then A a ⊔ A b else A c) := by
+    intro u hu c
+    by_cases hc : c = a
+    · subst c
+      simp only [ite_true]
+      exact Submodule.mem_sup_left (hu a)
+    simpa [hc] using hu c
+  refine le_antisymm (sup_le ?_ sub) ?_
+  · rintro _ ⟨u, hu, rfl⟩
+    rw [← sub_add_cancel (expand U (extendGL d i (tweak d a b)).toLinearMap u) u, tweak_delta]
+    refine Submodule.add_mem _ (fun c => ?_) (sub hu)
+    by_cases hc : c = a
+    · subst c
+      simpa [inject] using (Submodule.mem_sup_right (S := A a) (hu b))
+    simp [inject, hc]
+    exact (A c).zero_mem
+  · intro u hu
+    have ha := hu a
+    simp only [ite_true] at ha
+    obtain ⟨v, hv, w, hw, e⟩ := Submodule.mem_sup.mp ha
+    have hb : inject d b w ∈ striped U A := by
+      intro c
+      by_cases hc : c = b
+      · subst c
+        simpa [inject] using hw
+      simp [inject, hc]
+      exact (A c).zero_mem
+    have hm : inject d a w ∈ S := by
+      have hh := S.sub_mem (Submodule.mem_sup_left (Submodule.mem_map_of_mem hb))
+        (Submodule.mem_sup_right hb)
+      unfold compTweak at hh
+      rw [tweak_delta] at hh
+      simpa [inject] using hh
+    rw [← sub_add_cancel u (inject d a w)]
+    refine S.add_mem (Submodule.mem_sup_right (fun c => ?_)) hm
+    by_cases hc : c = a
+    · subst c
+      simp only [inject, LinearMap.coe_mk, AddHom.coe_mk, Pi.sub_apply, ite_true]
+      change (fun p => u (a, p)) - w ∈ A a
+      rwa [← e, add_sub_cancel_right]
+    simpa [inject, hc] using hu c
+
 private lemma rack_tweaks (E : Submodule ℚ (d.prod i → U)) :
     ∃ B, rack d (i := i) B =
       E ⊔ (⨆ p : d × d, E.map (compTweak p.1 p.2)) := by
