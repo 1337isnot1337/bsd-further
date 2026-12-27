@@ -6,8 +6,10 @@ public import OAI.NumberTheory.BSD.RADCOM.HMat.Mask
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Defs
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Det
+import Mathlib.Topology.Instances.Real.Lemmas
 import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
+import OAI.NumberTheory.BSD.RADCOM.ConvexSequence
 import OAI.NumberTheory.BSD.RADCOM.HMat.DetBlock
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Domain
 
@@ -103,40 +105,40 @@ private lemma neg_convex {r : ℚ} (ha : A + r • d ∈ D) (hon : d.On s) (hd :
 
 lemma step (ha : A ∈ D) (hon : d.On s) (hd : d.Step) :
     f A ≤ f (A+d) := by
-  by_contra! hlt
-  obtain ⟨q,hq⟩ := exists_rat_gt (max 1 (f A / (f A - f (A+d))))
-  have h1q : 1 ≤ q := by exact_mod_cast ((le_max_left ..).trans hq.le)
-  have hx := (div_lt_iff₀ (sub_pos.mpr hlt)).mp ((le_max_right ..).trans_lt hq)
-  have hy := h.nonneg (hD.add_step ha (hon.rat_smul _) (hd.rat_smul (zero_le_one.trans h1q)))
-  have hc := (h.neg_convex hD (r := 0) (A := A) (by simpa using ha) hon hd).chord
-    le_rfl zero_le_one h1q
-  simp only [Rat.cast_one, Rat.cast_zero, zero_smul, add_zero, one_smul] at hc
-  linarith only [hc, hx, hy]
+  -- On the integer ray, -f is a convex sequence bounded above by zero.
+  let g (n : ℕ) := -f (A + (n : ℚ) • d)
+  have bound (n : ℕ) : g n ≤ 0 :=
+    neg_nonpos.mpr (h.nonneg (hD.add_step ha (hon.rat_smul _) (hd.rat_smul n.cast_nonneg)))
+  have cv := h.neg_convex hD (r := 0) (A := A) (by simpa using ha) hon hd
+  suffices g 1 ≤ g 0 by simpa [g] using this
+  refine nat_slope_nonpos g ?_ ⟨0, bound⟩
+  intro n
+  simpa only [g, show n + 2 = n + 1 + 1 from rfl, Nat.cast_add, Nat.cast_one] using
+    cv (Nat.cast_nonneg n) zero_lt_one
 
 lemma monotoneOn [Pen.Steps] : MonotoneOn f D := fun A ha _ hb hab =>
   hD.walk (P := fun X => f A ≤ f X) ha hb hab le_rfl fun _ hw _ hon hd ih =>
     ih.trans (h.step hD (hD.add_step hw hon hd) hon hd)
 
-lemma step_le (ha : A ∈ D) (hon : d.On s) (hd : d.Step) {k : ℝ} (hk : 0 ≤ k)
+open Filter in
+lemma step_le (hon : d.On s) (hd : d.Step) {k : ℝ} (hk : 0 ≤ k)
     (hline : ∀ r : ℚ, 0 < 1 + r * k → A + r • d ∈ D) :
     f (A+d) ≤ f A * (1+k) := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  have hp : 0 < f A + 1 := by linarith only [h.nonneg ha]
-  obtain ⟨q,hqk,hq⟩ := exists_rat_btwn (lt_add_of_pos_right k (div_pos hε hp))
-  have hqp := hk.trans_lt hqk
-  have hr : -q⁻¹ ≤ 0 := neg_nonpos.mpr (inv_nonneg.mpr (by exact_mod_cast hqp.le))
-  have hm := hline (-q⁻¹) (by
-    rw [Rat.cast_neg, Rat.cast_inv, neg_mul, ← sub_eq_add_neg,
-      sub_pos, inv_mul_lt_iff₀ hqp, mul_one]
-    exact hqk)
-  have hc := (h.neg_convex hD hm hon hd).chord le_rfl hr zero_le_one
-  simp only [Rat.cast_one, Rat.cast_zero, Rat.cast_neg, Rat.cast_inv,
-    zero_smul, add_zero, one_smul] at hc
-  have hi : (q : ℝ)⁻¹ * (f (A+d) - f A) ≤ f A := by
-    linarith only [hc, h.nonneg hm]
-  rw [inv_mul_le_iff₀ hqp] at hi
-  have hqe := (lt_div_iff₀ hp).mp (sub_lt_iff_lt_add'.mpr hq)
-  linarith only [hi, hqk, hqe]
+  -- For rational q > k the backward point at -1/q lies in the domain.
+  -- Bound the forward gain by q times the initial value and let q decrease to k.
+  obtain ⟨q, _, hq, lim⟩ := Real.exists_seq_rat_strictAnti_tendsto k
+  apply ge_of_tendsto' ((lim.const_add 1).const_mul (f A))
+  intro n
+  have pos := hk.trans_lt (hq n)
+  have hr : -(q n)⁻¹ < 0 := neg_neg_of_pos (inv_pos.mpr (by exact_mod_cast pos))
+  have hm := hline (-(q n)⁻¹) (by
+    rw [Rat.cast_neg, Rat.cast_inv, neg_mul, ← sub_eq_add_neg, sub_pos,
+      inv_mul_lt_iff₀ pos, mul_one]
+    exact hq n)
+  have slopes := (h.neg_convex hD hm hon hd).adjacent le_rfl hr zero_lt_one
+  simp only [Rat.cast_one, Rat.cast_zero, Rat.cast_neg, Rat.cast_inv, zero_smul, add_zero,
+    one_smul, zero_sub, neg_neg, div_inv_eq_mul, sub_zero, div_one] at slopes
+  linarith only [slopes, mul_nonneg (h.nonneg hm) pos.le]
 
 end
 
@@ -159,7 +161,7 @@ lemma ratio_step (ha : A ∈ mixedDom m u t) (hon : d.On (m ∪ u)) (hd : d.Step
   rw [div_le_div_iff₀ hb.2.restr.det_pos ha.2.restr.det_pos,
     add_sub_right_comm, he, ← mul_assoc, mul_right_comm (f A)]
   exact mul_le_mul_of_nonneg_right
-    (h.step_le (mixedDom.domain ..) ha hon hd hk hline) (det_nonneg _)
+    (h.step_le (mixedDom.domain ..) hon hd hk hline) (det_nonneg _)
 
 variable [Pen.Steps]
 
@@ -283,16 +285,19 @@ theorem mixedDom.back_small
   obtain ⟨hw, hp⟩ := mixedDom.mem_zero.mp ha
   obtain ⟨k, -, hk, hk'⟩ := hd.det_line hp
   have hk := hk.mpr hne
-  let M := max 1 (c * (A.restr m).det)
-  have hM : 0 < M := lt_max_of_lt_left zero_lt_one
-  have h : -1 < ε / M - 1 := by linarith only [div_pos hε hM]
-  obtain ⟨r, hr, hr'⟩ := exists_rat_btwn (div_lt_div_of_pos_right h hk)
-  rw [div_lt_iff₀ hk, neg_lt_iff_pos_add, add_comm] at hr
-  rw [lt_div_iff₀ hk, lt_sub_iff_add_lt', lt_div_iff₀ hM, mul_comm _ M] at hr'
-  refine ⟨_, mixedDom.mem_zero.mpr ⟨hw.add ((hd.width hon).rat_smul r), ?_⟩, ?_, -r, by simp⟩
+  -- Approach the zero of the determinant from the positive definite side.
+  obtain ⟨r, _, hr, lim⟩ := Real.exists_seq_rat_strictAnti_tendsto (-k⁻¹)
+  have det := (((lim.mul_const k).const_add 1).abs.const_mul (A.restr m).det).const_mul c
+  rw [neg_mul, inv_mul_cancel₀ hk.ne', add_neg_cancel, abs_zero, mul_zero, mul_zero] at det
+  obtain ⟨n, small⟩ := (det.eventually (gt_mem_nhds hε)).exists
+  refine ⟨_, mixedDom.mem_zero.mpr ⟨hw.add ((hd.width hon).rat_smul (r n)), ?_⟩,
+    ?_, -(r n), by simp⟩
   · rw [← Rat.cast_smul_eq_qsmul ℝ]
-    exact (hk' _).1.mpr hr
-  · rw [← Rat.cast_smul_eq_qsmul ℝ, (hk' _).2, abs_of_pos hr, ← mul_assoc]
-    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_max_right ..) hr.le) hr'
+    apply (hk' _).1.mpr
+    have h := mul_lt_mul_of_pos_right (hr n) hk
+    rw [neg_mul, inv_mul_cancel₀ hk.ne'] at h
+    linarith only [h]
+  · rw [← Rat.cast_smul_eq_qsmul ℝ, (hk' _).2]
+    exact small
 
 end OAI.NumberTheory.BSD.RADCOM
