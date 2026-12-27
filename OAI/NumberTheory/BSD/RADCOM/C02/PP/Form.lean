@@ -231,10 +231,6 @@ lemma pre_inr_sum (P : Form X A L) (Q : Form X B L) :
     pre .inr (sum P Q) = Q :=
   ext_mem fun _ _ => inr_mem_sum
 
-lemma sum_inf (P P' : Form X A L) (Q Q' : Form X B L) :
-    sum (P ⊓ P') (Q ⊓ Q') = sum P Q ⊓ sum P' Q' :=
-  ext_mem fun _ _ => and_and_and_comm
-
 lemma sum_sup (P P' : Form X A L) (Q Q' : Form X B L) :
     sum (P ⊔ P') (Q ⊔ Q') = sum P Q ⊔ sum P' Q' := by
   simp only [sum_eq_sup, im_sup]; exact sup_sup_sup_comm ..
