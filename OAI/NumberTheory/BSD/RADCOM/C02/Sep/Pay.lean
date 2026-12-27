@@ -176,21 +176,19 @@ private lemma replace_tail {A E : Type} [Finite A] [Finite E] [Nonempty A]
 
 /-- The crossed lower bound survives adding a tail of rapid cost decay. -/
 public lemma power_pay
-    {E R : Type} [Fintype E] [Nonempty E] [Fintype R] [Nonempty R]
-    (v : QBox (R × E × E) E)
+    {E : Type} [Fintype E] [Nonempty E]
+    (v : QBox (E × E) E)
     (he : f.h * √(log (Fintype.card E)) = 0.5)
     (hh : f.h ≤ 0.00001)
-    (hd : Decay (fun q => f.w (trail ((band E E).repeatOn R) v (4 * f.h * q)))) :
-    let x := ((band E E).repeatOn R).concat v
-    let y := x.perm ((Equiv.refl R).prodCongr (.prodComm E E))
+    (hd : Decay (fun q => f.w (trail (band E E) v (4 * f.h * q)))) :
+    let x := (band E E).concat v
+    let y := x.perm (.prodComm E E)
     ∀ᶠ m : ℕ in atTop, ∀ (J : Type) [Fintype J] [Nonempty J], Fintype.card J = m →
       m * f.w x + 0.1 * √m ≤ f.w ((x.power J).concat (y.power J)) := by
   intro x y
-  filter_upwards [f.gain_big_swap E R he] with m hm J _ _ e
+  filter_upwards [f.gain_big_swap E he] with m hm J _ _ e
   subst m
-  have h := (hm J rfl).trans (f.replace_tail
-    ((full_band E E).repeatOn _) ((f.w_repeat (full_band ..) _).trans (f.w_band ..))
-    v hh hd _ _)
+  have h := (hm J rfl).trans (f.replace_tail (full_band E E) (f.w_band ..) v hh hd _ _)
   linarith [sqrt_nonneg (Fintype.card J)]
 
 end

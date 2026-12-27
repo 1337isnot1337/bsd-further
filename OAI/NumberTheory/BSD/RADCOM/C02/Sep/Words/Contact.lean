@@ -14,34 +14,29 @@ open C02 OAI.NumberTheory.BSD.RADCOM.Sep Sep.Hall QBox Real Filter
 
 variable {A : Slots} {I : Type} [Fintype I]
 
-private abbrev U := Slots.of Unit
-
 private def panel (x : QBox A A) (hx : x.Good) : Panel A where
-  i := U.prod (A.prod A)
-  P := (x.repeatOn A).repeatOn U
-  good := (hx.repeatOn _).repeatOn _
-  S := (Equiv.refl U).prodCongr (.prodComm A A)
+  i := A.prod A
+  P := x.repeatOn A
+  good := hx.repeatOn _
+  S := .prodComm A A
   invol _ := rfl
 
 private lemma gain (v : QBox A A) (hx : ((outer A).concat v).Good) (f : Fare)
     (he : f.h * √(log (Fintype.card A)) = 0.5) (hh : f.h ≤ 0.00001)
     (hv : mass f.h v ≤ 1e-13) : (panel _ hx).Gain f := by
-  let w := (v.repeatOn A).repeatOn U
-  let y := ((band A A).repeatOn U).concat w
-  have hw (q : ℝ) : f.w (Fare.trail ((band A A).repeatOn U) w q) =
-      f.w (Fare.trail (outer A) v q) := by
-    have e : (((Fare.trail (outer A) v q).repeatOn A).repeatOn U).Iso
-        (Fare.trail ((band A A).repeatOn U) w q) (.refl _) (.refl _) :=
-      (((iso_repeat_concat (outer A) (v.shift (-q))).repeatOn (.refl U)).trans
-        (iso_repeat_concat _ _))
-    rw [← f.w_iso e, Fare.trail, f.w_repeat (((full_outer A).concat _).repeatOn A),
-      f.w_repeat ((full_outer A).concat _)]
-  have hd : Fare.Decay fun q => f.w (Fare.trail ((band A A).repeatOn U) w (4 * f.h * q)) :=
-    fun q hq => by dsimp only; rw [hw]; exact decay f v hv (by linarith) q hq
-  have b := f.power_pay (E := A) (R := U) w he hh hd
+  let w := v.repeatOn A
+  let y := (band A A).concat w
+  have hd : Fare.Decay fun q => f.w (Fare.trail (band A A) w (4 * f.h * q)) := by
+    intro q hq
+    have e : ((Fare.trail (outer A) v (4 * f.h * q)).repeatOn A).Iso
+        (Fare.trail (band A A) w (4 * f.h * q)) (.refl _) (.refl _) :=
+      iso_repeat_concat (outer A) (v.shift _)
+    dsimp only
+    rw [← f.w_iso e, Fare.trail, f.w_repeat ((full_outer A).concat _)]
+    exact decay f v hv (by linarith) q hq
+  have b := f.power_pay (E := A) w he hh hd
   let p := panel _ hx
-  have e : p.P.Iso y (.refl _) (.refl _) :=
-    ((iso_repeat_concat (outer A) v).repeatOn (.refl U)).trans (iso_repeat_concat _ _)
+  have e : p.P.Iso y (.refl _) (.refl _) := iso_repeat_concat (outer A) v
   have e' : p.Q.Iso (y.perm p.S) (.refl _) (.refl _) := e.perm _ _ fun _ => rfl
   filter_upwards [b] with m hm J eq
   change _ + _ ≤ f.w ((p.P.power J).concat (p.Q.power J))
@@ -60,18 +55,12 @@ theorem contact (g : I → A.GLQ) (hi : Fintype.card I ≤ 32) {h : ℝ} (hh : 0
   refine ⟨panel _ r.good, fun f hf => ⟨gain v _ f (hf.symm ▸ he) (hf.symm ▸ hs) (hf.symm ▸ m), ?_⟩⟩
   intro H s t
   let x := s.pt A y
-  have e : s.pt (panel _ r.good).i (panel _ r.good).P = H.rep U (H.rep A x) := by
-    exact (t.stack U _ (fun _ => r.good.repeatOn A)).trans
-      (congrArg (H.rep U) (t.stack A _ (fun _ => r.good)))
   refine ⟨x, t.valued.capped A r, ?_, fun i => ?_⟩
   · have l := t.apart
+    have e : s.pt (panel _ r.good).i (panel _ r.good).P = H.rep A x :=
+      t.stack A _ (fun _ => r.good)
     rw [Panel.Q, t.perm _ _ _ (panel _ r.good).good, e] at l
-    have w : H.perm (panel _ r.good).S (H.rep U (H.rep A x)) = H.rep U (H.cross A x) := by
-      exact ((((H.faces x).rep A).rep U).perm _).ext
-        ((((H.faces x).rep A).perm _).rep U) fun _ _ => Iff.rfl
-    change 0.2 ≤ dist _ (H.perm _ _) at l
-    exact l.trans_eq ((congrArg (dist (H.rep U (H.rep A x))) w).trans
-      ((H.repRow U).dist_eq _ _))
+    exact l
   · have aux (j) : shift (H.mix (k j) x) (-(100 * h)) ≤ x := by
       have u := t.mono ((r.good.mix (k j)).shift _) r.good (b j)
       rwa [t.shift _ _ (r.good.mix _), t.mix _ _ r.good] at u
