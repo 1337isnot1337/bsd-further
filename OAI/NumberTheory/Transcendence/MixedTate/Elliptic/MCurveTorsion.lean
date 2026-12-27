@@ -201,35 +201,19 @@ def LambertFormula (N : ℕ) [NeZero N] (L : LambertData) : Prop :=
         LambertDomain (t ^ N) u ∧ ∀ k, torsion k v z = coord k (L.X (t ^ N) u u') (L.Y (t ^ N) u u')
 
 lemma lambert_formula (N : ℕ) [NeZero N] : ∃ L, LambertFormula N L := by
-  obtain ⟨L, h⟩ := exists_lambertData
+  obtain ⟨L, h⟩ := exists_lambertData_of_off
   refine ⟨L, ?_⟩
   intro v hv z m A t u u'
-  have hA : ‖A‖ = 1 := by simp [A, ZMod.stdAddChar_apply]
-  have ht : ‖t‖ < 1 := (q_mem _ z).2
   have he : ex z = t^N := by
     rw [q_pow]
     simpa [q] using ex_q (↑(1:ℕ)) z
-  have ht' : ‖t^N‖ < 1 := he ▸ ex_lt z
   have hm : m < N := ZMod.val_lt _
-  have hu : LambertDomain (t^N) u := by
-    unfold u
-    by_cases hm₀ : m = 0
-    · rw [hm₀, pow_zero, mul_one]
-      exact lambertDomain_unit ht' hA.le (char_ne_one hv hm₀)
-    · apply lambertDomain_ball ht'
-      rw [norm_mul, hA, one_mul, norm_pow]
-      exact pow_lt_one₀ (norm_nonneg _) ht hm₀
-  have hu' : LambertDomain (t^N) u' := by
-    apply lambertDomain_ball ht'
-    unfold u'
-    rw [norm_mul, norm_pow, hA, one_pow, one_mul, norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) ht (by omega)
   have e : u * u' = t^N := by
     unfold u u'
     rw [mul_mul_mul_comm, ← pow_add, ← pow_succ', show N-1+1=N by omega,
       show m + (N-m)=N by omega, char_pow, one_mul]
+  obtain ⟨hu, hx, hy⟩ := h z _ _ _ _ he (ex_arg v z) e (arg_not_mem hv z)
   refine ⟨hu, fun k => ?_⟩
-  obtain ⟨-, hx, hy⟩ := h z _ _ _ _ he (ex_arg v z) e hu hu'
   rw [torsion, hx, hy]
 
 lemma LambertFormula.pad {L : LambertData} (h : LambertFormula N L)
