@@ -30,32 +30,20 @@ lemma mem_ink : A ∈ ink R ↔ ∀ i, coeff i A ∈ R := by
     rw [coeff_map, coeff_mk]
     rfl
 
-lemma ink_C (h : c ∈ R) : C c ∈ ink R := by
-  rw [mem_ink]
-  intro i
-  rw [coeff_C]
-  split
-  · exact h
-  · exact zero_mem _
+lemma ink_C (h : c ∈ R) : C c ∈ ink R :=
+  ⟨C (⟨c,h⟩ : R), PowerSeries.map_C R.subtype _⟩
 
 lemma ink_mono {S : Subring ℂ} (h : R ≤ S) : ink R ≤ ink S :=
   fun _ hA => mem_ink.mpr fun _ => h (mem_ink.mp hA _)
 
 lemma ink_rescale (hc : c ∈ R) (h : A ∈ ink R) : rescale c A ∈ ink R := by
-  rw [mem_ink] at h ⊢
-  intro i
-  rw [coeff_rescale]
-  exact mul_mem (pow_mem hc _) (h _)
+  obtain ⟨F,rfl⟩ := h
+  exact ⟨_, (rescale_map R.subtype ⟨c,hc⟩ F).symm⟩
 
 lemma ink_expand (h : A ∈ ink R) (k : ℕ) (hk : k ≠ 0) :
     expand k hk A ∈ ink R := by
-  rw [mem_ink] at h ⊢
-  intro i
-  rw [coeff_expand]
-
-  split
-  · exact h _
-  · exact zero_mem _
+  obtain ⟨F,rfl⟩ := h
+  exact ⟨_, map_expand k hk R.subtype F⟩
 
 lemma ink_map {S : Subring ℂ} (σ : ℂ →+* ℂ) (hσ : ∀ c ∈ R, σ c ∈ S)
     (h : A ∈ ink R) : PowerSeries.map σ A ∈ ink S :=
@@ -277,17 +265,17 @@ lemma push (h : Fleck R p n F b) (hn : 0 < n) (hp : p ≠ 0) (hb : b/p ∈ R) :
   · calc C c*H^p*A = C c*H^p*A*(D*E)^p := by rw [e, one_pow,mul_one]
          _ = _ := by rw [mul_pow,mul_pow]; ring
 
-lemma scaled_root {q : Primes} (h : Fleck (atP q) p n (F^p) b) (hp : p ≠ 0)
-    (hc : c ∈ atP q) (hn : c^n / p^2 ∈ atP q) :
-    PowerSeries.rescale c F ∈ ink (atP q) := by
-  by_cases hf : F = 0
-  · simp [hf]
+/-- Peel off the integral factor H and the constant term z. The remaining
+series D starts with one, and its p-th power has the prescribed jet. -/
+lemma normalized_root (h : Fleck R p n (F^p) b) (hp : p ≠ 0) (hf : F ≠ 0) :
+    ∃ H ∈ ink R, ∃ z : ℂ, z^p ∈ R ∧ ∃ D : ℂ⟦X⟧,
+      Jet n D ∧ D^p ∈ ink R ∧ coeff n (D^p) = b ∧ F = H * (C z * D) := by
   have factor {X Y Z : ℂ⟦X⟧} (hx : X ≠ 0) (e : X^p = Y^p * Z) :
       ∃ T, X = Y * T ∧ T^p = Z := by
     obtain ⟨T, rfl⟩ := (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd hp).mp ⟨Z, e⟩
     rw [mul_pow] at e
     exact ⟨T, rfl, mul_left_cancel₀ (pow_ne_zero p (left_ne_zero_of_mul hx)) e⟩
-  obtain ⟨d, hd, H, hh, A, ha, j, _, e⟩ := h
+  obtain ⟨d, hd, H, hh, A, ha, j, rfl, e⟩ := h
   rw [mul_comm (C d), mul_assoc] at e
   obtain ⟨G, rfl, eg⟩ := factor hf e
   let z := constantCoeff G
@@ -297,13 +285,21 @@ lemma scaled_root {q : Primes} (h : Fleck (atP q) p n (F^p) b) (hp : p ≠ 0)
   have hz : z ≠ 0 := fun h0 => right_ne_zero_of_mul hf (by simpa [h0] using eq)
   have hu : constantCoeff D = 1 :=
     mul_left_cancel₀ hz (by simpa using congrArg constantCoeff eq.symm)
-  rw [eq, map_mul, map_mul, rescale_C]
-  refine mul_mem (ink_rescale hc hh) (mul_mem (ink_C (atP_pow hp (ez.symm ▸ hd))) ?_)
-  refine ink_root hp ((j.root hp hu).rescale c).unit ?_
+  exact ⟨H,hh,z,ez.symm ▸ hd,D,j.root hp hu,ha,rfl,by rw [eq]⟩
+
+lemma scaled_root {q : Primes} (h : Fleck (atP q) p n (F^p) b) (hp : p ≠ 0)
+    (hc : c ∈ atP q) (hn : c^n / p^2 ∈ atP q) :
+    PowerSeries.rescale c F ∈ ink (atP q) := by
+  by_cases hf : F = 0
+  · simp [hf]
+  obtain ⟨H,hh,z,hz,D,j,ha,_,rfl⟩ := h.normalized_root hp hf
+  rw [map_mul, map_mul, rescale_C]
+  refine mul_mem (ink_rescale hc hh) (mul_mem (ink_C (atP_pow hp hz)) ?_)
+  refine ink_root hp (j.rescale c).unit ?_
   intro i hi
   rw [← map_pow, coeff_rescale]
   rcases lt_or_ge i n with hil | hin
-  · simp [j.van i hi hil]
+  · simp [(j.pow p).van i hi hil]
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hin
   rw [pow_add, mul_assoc, mul_div_right_comm]
   exact mul_mem hn (mul_mem (pow_mem hc _) (mem_ink.mp ha _))
