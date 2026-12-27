@@ -47,21 +47,7 @@ theorem onSet_zero : (0 : HMat ι).onSet s = 0 := by apply ext; simp [mat_onSet]
 theorem onSet_add : (A + B).onSet s = A.onSet s + B.onSet s := by apply ext; simp [mat_onSet]
 
 @[simp]
-theorem onSet_neg : (-A).onSet s = - A.onSet s := by apply ext; simp [mat_onSet]
-
-@[simp]
-theorem onSet_sub : (A - B).onSet s = A.onSet s - B.onSet s := by apply ext; simp [mat_onSet]
-
-@[simp]
 theorem onSet_smul (r : ℝ) : (r • A).onSet s = r • A.onSet s := by apply ext; simp [mat_onSet]
-
-@[simp]
-theorem onSet_rat_smul (r : ℚ) : (r • A).onSet s = r • A.onSet s := by apply ext; simp [mat_onSet]
-
-@[simp]
-theorem onSet_sum {α : Type*} (u : Finset α) (a : α → HMat ι)
-    : (∑ i ∈ u, a i).onSet s = ∑ i ∈ u, (a i).onSet s := by
-  apply ext; simp [mat_onSet]
 
 /-- onSet as a linear map. -/
 def onSetLinear : HMat ι →ₗ[ℝ] HMat ι where
@@ -71,6 +57,21 @@ def onSetLinear : HMat ι →ₗ[ℝ] HMat ι where
 
 @[simp]
 theorem onSetLinear_apply : onSetLinear s A = A.onSet s := rfl
+
+@[simp]
+theorem onSet_neg : (-A).onSet s = - A.onSet s := map_neg (onSetLinear s) A
+
+@[simp]
+theorem onSet_sub : (A - B).onSet s = A.onSet s - B.onSet s := map_sub (onSetLinear s) A B
+
+@[simp]
+theorem onSet_rat_smul (r : ℚ) : (r • A).onSet s = r • A.onSet s :=
+  map_rat_smul (onSetLinear s) r A
+
+@[simp]
+theorem onSet_sum {α : Type*} (u : Finset α) (a : α → HMat ι)
+    : (∑ i ∈ u, a i).onSet s = ∑ i ∈ u, (a i).onSet s :=
+  map_sum (onSetLinear s) _ _
 
 theorem onSet_coe (u : Finset ι) : A.onSet u = A.pull (QMat.diagId u) := by
   apply ext
