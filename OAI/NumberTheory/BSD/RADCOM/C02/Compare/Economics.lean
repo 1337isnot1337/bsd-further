@@ -57,12 +57,10 @@ lemma turn_price_le {P : Package D F α} (ready : P.Ready)
     rfl
   rw [e, add_sub_cancel]
   have h' := ((tab d).monotone (add_le_add_right l (crate P v j))).trans h
-  apply EReal.coe_le_coe_iff.mp
-  rw [EReal.coe_toReal ((lt_of_le_of_lt h' (by simp)).ne) ?_]
-  exact h'
-  apply ne_of_gt
-  apply lt_of_lt_of_le _ ((tab d).monotone (le_add_of_nonneg_right (token_nn _)))
-  rw [crate_price ready]; simp
+  obtain ⟨_, price, _, upper⟩ := priceBetween (crate_price ready v j d)
+    (le_add_of_nonneg_right (token_nn _)) h'
+  rw [price, EReal.toReal_coe]
+  exact upper
 
 end Market
 
@@ -94,13 +92,6 @@ structure Settle
   submit (v j t) : stash (P.add q v j t) = stage P v j + a.q.submit P v t
   bounded (l v) : Mean.Bounded (z l v)
   price (l v d) : tab (G.day v d) (Play.glance l v x) = ↑(k * (factor s l * z l v d))
-
-lemma cash_test [Finite Ω] {d : Day D.S p} {x y : Pouch D p Ω} {b r : ℝ}
-    (hx : x ≤ y + cash r) (hy : tab d y ≤ b) :
-    tab d x ≤ ↑(b+r) := by
-  apply ((tab d).monotone hx).trans
-  rw [tab_cash, EReal.coe_add]
-  exact add_le_add_left hy _
 
 namespace Settle
 

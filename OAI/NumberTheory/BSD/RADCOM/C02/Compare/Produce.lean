@@ -125,10 +125,8 @@ lemma y_deals (hs : 0 < s)
       ((wind a x y s).ys c.deck v.val.1 0) (s*fwd) := by
   obtain ⟨hb,hf⟩ := rates.copies _ dvd hs _ y fit paid
   rw [back_eq, launch_eq, base_eq, ← stash_stamp, ← stash_stamp, ← stash_stamp]
-  refine ⟨?_, Deal.of_haze hf⟩
-  rw [← map_zero stash]
-  apply Deal.of_haze
-  rw [map_zero, add_zero]
+  refine ⟨?_, hf⟩
+  rw [Deal, map_zero, add_zero]
   exact hb
 
 variable [DigitAPI]
@@ -157,12 +155,12 @@ lemma lane_deals (ha : a.Valid) (hK : Tape.FieldOK K) (hs : 0 < s)
     rw [submit_eq, grab_eq σ f ha hK hs _ P, factor, cut]
     have e := (estimates 1 zero_lt_one).1
     rw [one_mul] at e
-    exact Deal.of_haze e
+    exact e
   · dsimp only
     rw [mix_eq, submit_eq, grab_eq σ f ha hK hs _ P, factor, cut, ← map_add]
     have e := (estimates s hs).2
     rw [add_assoc, ← map_add] at e
-    exact Deal.of_haze e
+    exact e
 
 variable [Fintype (Tape.Local F A)]
 
