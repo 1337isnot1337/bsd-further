@@ -137,41 +137,26 @@ lemma pair_ten_left_dev (hx : Center (dev x)) (hy : Center (dev y))
   rw [shift_ten_shift, pair_shift_left, pair_shift_left, pair_shift_left, len_ten] at h
   linarith
 
-/-! Commutation with dilations automatically follows from chords. -/
-
-/-- To commute with dilation at all scales, it suffices to
-commute up to unit scale. -/
-lemma radial_extends {Y : Type*} [Cone Y] {Z : Type*} (d : ℝ → Z → Z)
-    (dnonpos : ∀ s, s ≤ 0 → ∀ z, d s z = d 0 z)
-    (dinv : ∀ s, 0 < s → ∀ z, d s⁻¹ (d s z) = z)
-    (f : Z → Y) (hf : ∀ (t : I) z, f (d t z) = dil t (f z)) (s : ℝ) (z : Z) :
-    f (d s z) = dil s (f z) := by
-  rcases le_total s 0 with h | h
-  · rw [dnonpos s h, dil_nonpos h]
-    simpa using hf 0 z
-  rcases le_total s 1 with h' | h'
-  · exact hf ⟨s, h, h'⟩ z
-  have e := hf ⟨s⁻¹, by positivity, inv_le_one_of_one_le₀ h'⟩ (d s z)
-  have hs : 0 < s := by linarith
-  rw [dinv s hs] at e
-  rw [e, dil_inv_dil hs]
-
 section
 variable [Conic W]
 
-lemma act_dil (g : A ⟶ᵍ B) (x : W A) (s : ℝ) : g ▷ᵍ dil s x = dil s (g ▷ᵍ x) := by
-  refine radial_extends dil (fun _ h _ => by simp [dil_nonpos h])
-    (fun _ h => inv_dil_dil h) (W.act g) ?_ s x
-  intro t z
-  rw [← chord_zero_left, act_chord, act_zero, chord_zero_left]
+lemma act_dil (g : A ⟶ᵍ B) (x : W A) (s : ℝ) : g ▷ᵍ dil s x = dil s (g ▷ᵍ x) :=
+  (W.act_isometry g).map_dil (W.act_zero g) x s
 
 lemma ten_dil (x : W A) (y : W B) (s : ℝ) :
     dil s x ⊗ᵍ dil s y = dil s (x ⊗ᵍ y) := by
-  let d (s : ℝ) (z : W A × W B) := (dil s z.1, dil s z.2)
-  refine radial_extends d (fun _ h _ => by simp [d, dil_nonpos h])
-    (fun _ h _ => by simp [d, inv_dil_dil h]) (fun z => z.1 ⊗ᵍ z.2) ?_ s (x, y)
-  intro t z
-  simp only [d, ← chord_zero_left, ten_chord, ten_zero]
+  rcases le_total s 0 with h | h
+  · simp [dil_nonpos h]
+  -- Contractions are chords from the origin; an expansion is undone by a contraction.
+  have small {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) (x : W A) (y : W B) :
+      dil t x ⊗ᵍ dil t y = dil t (x ⊗ᵍ y) := by
+    simpa only [chord_zero_left, ten_zero] using ten_chord 0 x 0 y ⟨t, ht, ht'⟩
+  rcases le_total s 1 with h' | h'
+  · exact small h h' x y
+  have hs : 0 < s := by linarith
+  have e := small (inv_nonneg.mpr h) (inv_le_one_of_one_le₀ h') (dil s x) (dil s y)
+  rw [inv_dil_dil hs, inv_dil_dil hs] at e
+  rw [e, dil_inv_dil hs]
 
 lemma ten_cadd (x x' : W A) (y y' : W B) :
     cadd x x' ⊗ᵍ cadd y y' = cadd (x ⊗ᵍ y) (x' ⊗ᵍ y') := by

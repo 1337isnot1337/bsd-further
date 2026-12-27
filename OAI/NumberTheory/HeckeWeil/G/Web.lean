@@ -14,14 +14,6 @@ open OAI.NumberTheory.HeckeWeil.AR
 
 open scoped BigOperators
 
-private lemma eq_shift_of_dist_sq {X : Type*} [Axial X] {x y : X} {s : ℝ}
-    (hd : dist y x ^ 2 = rate X * s ^ 2) (hl : len y = len x + rate X * s) :
-    y = shift x s := by
-  apply dist_eq_zero.mp
-  apply sq_eq_zero_iff.mp
-  rw [dist_sq_shift_right, hd, hl]
-  ring
-
 lemma map_shift_of_average {ι X Y : Type*} [Fintype ι] [Nonempty ι] [Axial X] [Axial Y]
     (f : (ι → X) → Y) (hRate : rate X = rate Y)
     (hZero : f (fun _ => 0) = 0) (hOne : f (fun _ => anchor 1) = anchor 1)
@@ -35,18 +27,11 @@ lemma map_shift_of_average {ι X Y : Type*} [Fintype ι] [Nonempty ι] [Axial X]
       Finset.expect_sub_distrib, Finset.expect_add_distrib]
   have hlen (a : ι → X) : len (f a) = 𝔼 i, len (a i) := by
     simpa [hOne] using hp a (fun _ => anchor 1)
-  apply eq_shift_of_dist_sq
-  · rw [havg]
-    simp [dist_sq_shift, hRate]
+  apply eq_shift
   · rw [hlen, hlen]
     simp [len_shift, hRate, Finset.expect_add_distrib]
-
-lemma map_shift_of_isometry {X Y : Type*} [Axial X] [Axial Y]
-    (f : X → Y) (hf : Isometry f) (hRate : rate X = rate Y)
-    (hZero : f 0 = 0) (hOne : f (anchor 1) = anchor 1) (x : X) (s : ℝ) :
-    f (shift x s) = shift (f x) s := by
-  simpa using map_shift_of_average (ι := Unit) (fun z => f (z ()))
-    hRate hZero hOne (fun a b => by simp [hf.dist_eq]) (fun _ => x) s
+  · rw [havg]
+    simp [dist_sq_shift, hRate]
 
 /-- In a WBT lattice, the rectangle diagonal determines the join once the meet is preserved. -/
 lemma map_sup_of_map_inf_of_dist_sq {X Y : Type*} [Lattice X] [WBT Y]

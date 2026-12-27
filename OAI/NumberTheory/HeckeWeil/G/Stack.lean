@@ -101,12 +101,11 @@ lemma stack_chord (x y : I → W A) (t : unitInterval) :
 
 lemma stack_dil [Conic W] (x : I → W A) (s : ℝ) :
     stack I (fun i => dil s (x i)) = dil s (stack I x) := by
-  refine radial_extends (fun s x i => dil s (x i))
-    (by intros; funext; simp [dil_nonpos, *])
-    (by intro _ h _; funext; simp [inv_dil_dil h])
-    (stack I) ?_ s x
-  intro t z
-  simp only [← chord_zero_left, stack_chord, stack_zero]
+  rcases le_total s 0 with h | h
+  · simp [dil_nonpos h]
+  apply eq_dil h
+  · simp only [mul_pow, size_sq_stack, size_dil h, mul_expect]
+  · simp only [pair_stack, size_sq_stack, pair_dil_left h, pair_self, mul_expect]
 
 lemma stack_cadd [Conic W] (x y : I → W A) :
     stack I (fun i => cadd (x i) (y i)) = cadd (stack I x) (stack I y) := by
