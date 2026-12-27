@@ -255,34 +255,19 @@ theorem tstrict_iff_quad {ι : Type} {I C W : HMat ι} (h : I.IsCost C) (hw : W.
     fun hq => (tstrict_iff_posDef h hw hy).mpr (posDef_tframe_of_quad hy hq)
   ⟩
 
-theorem tstrict_mono
-    {ι : Type} {I C W Z : HMat ι}
-    (h : I.IsCost C) (hz : Z.mat.RowLE I.mat) (hp : I.TStrict C W) (hle : C.TLe W Z)
-    : I.TStrict C Z :=
-  (tstrict_iff_quad h hz).mpr fun _ ht hx => (tstrict_quad hp ht hx).trans_le (hle ht)
-
 theorem eventually_le_padding
     {ι : Type} {I C W Z : HMat ι}
     (h : I.IsCost C) (hw : W.mat.RowLE I.mat) (hz : Z.mat.RowLE I.mat) (hle : C.TLe W Z)
     {ε : ℝ} (he : 0 < ε)
     : ∀ᶠ t : ℝ in atTop, W ≤ Z + ε • I + t • C := by
   have hs : I.TStrict C (Z + ε • I - W) := by
-    refine tstrict_mono h ((hz.add ((QMat.RowLE.refl _).smul ε)).sub hw)
-      ((strict_smul_self I he).tstrict C) ?_
-    intro x hx
-    rw [sub_quad, add_quad, le_sub_iff_add_le, add_comm]
-    exact add_le_add (hle hx) le_rfl
+    refine (tstrict_iff_quad h ((hz.add ((QMat.RowLE.refl _).smul ε)).sub hw)).mpr ?_
+    intro x hx hx'
+    rw [sub_quad, add_quad, smul_quad, sub_pos]
+    exact (hle hx).trans_lt (lt_add_of_pos_right _ (mul_pos he hx'))
   filter_upwards [hs.eventually_strict h.nonneg] with t ht
   rw [← sub_nonneg, add_sub_right_comm]
   exact ht.nonneg h.ref_nonneg
-
-theorem tstrict_mono_cost
-    {ι : Type} {I C D W : HMat ι}
-    (_h : I.IsCost C) (k : I.IsCost D) (hle : C.mat.RowLE D.mat) (hp : I.TStrict C W)
-    : I.TStrict D W := by
-  obtain ⟨s, hs⟩ := hp
-  obtain ⟨t, -, ht⟩ := exists_le_smul_of_rowLE (A := s • C) k.nonneg (hle.smul s)
-  exact ⟨t, hs.mono (add_le_add le_rfl ht)⟩
 
 theorem capacity_pos_mono_cost
     {ι : Type} {I C D W : HMat ι}
@@ -291,7 +276,8 @@ theorem capacity_pos_mono_cost
   have hs := (isCost_zero h.ref_nonneg).tcompress_rowLE W
   rw [← capacity_compress h W, capacity_pos h hs] at hp
   rw [← capacity_compress k W, capacity_pos k hs]
-  exact tstrict_mono_cost h k hle hp
+  -- Every direction killed by D is already killed by C.
+  exact (tstrict_iff_quad k hs).mpr fun _ hx => tstrict_quad hp (hle.mul_eq_zero hx)
 
 theorem capacity_mono_tle {ι : Type} {I C W Z : HMat ι} (h : I.IsCost C) (hle : C.TLe W Z)
     : I.capacity C W ≤ I.capacity C Z := by
