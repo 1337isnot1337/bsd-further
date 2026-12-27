@@ -81,23 +81,11 @@ variable (W e) (K : Face) (S : HMat ℕ)
 @[simp] theorem Edge.freeze_wall (F p A) :
     (Edge.wall F p A : Edge T).freeze K S = Edge.wall (K ∪ F) p (S + A) := rfl
 
-@[simp] theorem freeze_d (F p A) :
-    (W.freeze K S).d F p A = W.d (K ∪ F) p (S + A) := rfl
-
 @[simp] theorem Edge.freeze_mark (F B A t) :
     (Edge.mark F B A t : Edge T).freeze K S = Edge.mark (K ∪ F) B (S + A) t := rfl
 
-@[simp] theorem freeze_mark (F B A t) :
-    (W.freeze K S).mark F B A t = W.mark (K ∪ F) B (S + A) t := rfl
-
 @[simp] theorem Edge.freeze_res (F G A) :
     (Edge.res F G A : Edge T).freeze K S = Edge.res (K ∪ F) (K ∪ G) (S + A) := rfl
-
-@[simp] theorem freeze_res (F G A) :
-    (W.freeze K S).res F G A = W.res (K ∪ F) (K ∪ G) (S + A) := rfl
-
-@[simp] theorem freeze_X (F A) :
-    (W.freeze K S).X F A = W.X (K ∪ F) (S + A) := rfl
 
 theorem freeze_arrow : (W.freeze K S).arrow e = W.arrow (e.freeze K S) :=
   by cases e <;> rfl
@@ -118,18 +106,6 @@ variable (W e) (S : HMat ℕ)
 
 @[simp] theorem Edge.shift_tgtA : (e.shift S).tgtA = S + e.tgtA :=
   by cases e <;> simp [Edge.shift, reindex, add_assoc]
-
-@[simp] theorem shift_d (F p A) :
-    (W.shift S).d F p A = W.d F p (S + A) := rfl
-
-@[simp] theorem shift_mark (F B A t) :
-    (W.shift S).mark F B A t = W.mark F B (S + A) t := rfl
-
-@[simp] theorem shift_res (F G A) :
-    (W.shift S).res F G A = W.res F G (S + A) := rfl
-
-@[simp] theorem shift_X (F A) :
-    (W.shift S).X F A = W.X F (S + A) := rfl
 
 theorem shift_arrow : (W.shift S).arrow e = W.arrow (e.shift S) :=
   by cases e <;> rfl
