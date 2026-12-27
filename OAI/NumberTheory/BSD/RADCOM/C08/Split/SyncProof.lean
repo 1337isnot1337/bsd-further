@@ -183,13 +183,13 @@ theorem meas_corrected (i j : ℕ) : AEMeasurable (corrected r i j) μ := by
 
 theorem integral_close
     : ∫ t, dist (corrected r 0 1 t) (link 0 1 0 t) ∂μ
-      ≤ 20 * r.val + defect μ + 4 * (defect μ / r.val) := by
-  have ia : Integrable (fun t => 20 * r.val + row1 0 1 0 t) μ :=
-    (integrable_const (20 * r.val)).add ((hm.sym_row1 0 1).int 0)
+      ≤ 12 * r.val + defect μ + 4 * (defect μ / r.val) := by
+  have ia : Integrable (fun t => 12 * r.val + row1 0 1 0 t) μ :=
+    (integrable_const (12 * r.val)).add ((hm.sym_row1 0 1).int 0)
   have ib : Integrable (fun t => 2 * ((1 - bit (good r t 0)) + (1 - bit (good r t 1)))) μ :=
     ((hm.int_bad r 0).add (hm.int_bad r 1)).const_mul 2
   calc
-    _ ≤ ∫ t, 20 * r.val + row1 0 1 0 t +
+    _ ≤ ∫ t, 12 * r.val + row1 0 1 0 t +
         2 * ((1 - bit (good r t 0)) + (1 - bit (good r t 1))) ∂μ := by
       apply integral_mono _ (ia.add ib) (fun _ => corrected_close ..)
       exact .of_bound
@@ -201,7 +201,7 @@ theorem integral_close
         integral_add (hm.int_bad r 0) (hm.int_bad r 1)]
       linarith only [hm.integral_bad r 0, hm.integral_bad r 1]
 
-theorem alignment {ε : ℝ} (hr : r.val ≤ ε / 32) (hdef : defect μ ≤ r.val ^ 2)
+theorem alignment {ε : ℝ} (hr : r.val ≤ ε / 17) (hdef : defect μ ≤ r.val ^ 2)
     : Nonempty (Alignment μ ε) := by
   have h1 : defect μ / r.val ≤ r.val := (div_le_iff₀ r.pos).mpr (by simpa [sq] using hdef)
   have h2 : defect μ ≤ r.val := by nlinarith only [r.pos, r.small, hdef]
@@ -251,7 +251,7 @@ end SymGrid
 public theorem unitary_alignable : Alignable (unitary A) := by
   intro ε hε
   let r : Threshold :=
-    ⟨min (1 / 1024) (ε / 32), by positivity, by linarith [min_le_left (1 / 1024) (ε / 32)]⟩
+    ⟨min (1 / 44) (ε / 17), by positivity, by linarith [min_le_left (1 / 44) (ε / 17)]⟩
   refine ⟨r.val ^ 2, pow_pos r.pos _, ?_⟩
   intro μ _ hm hdef
   exact hm.alignment r (min_le_right _ _) hdef
