@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.Data.Nat.Order.Lemmas
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Vest
 
 @[expose] public section
@@ -10,28 +11,44 @@ variable {F : Type*} [Field F]
 variable {K R I J M N m : Span F} {x y z f g : F} {n : ℕ}
 variable {V : Set (AbsoluteValue F ℝ)} {v : AbsoluteValue F ℝ}
 
+/-- Among the candidates in a Noetherian module, choose one for which the set
+of tests containing it is minimal under inclusion. Each test is an R-submodule. -/
+private lemma Noeth.minimal_membership (h : Noeth R M) (r : Box R)
+    {ι κ : Type*} [Nonempty ι] (f : ι → F) (hf : ∀ i, f i ∈ M)
+    (A : κ → Span F) (o : ∀ k, Over R (A k)) :
+    ∃ i, ∀ j, (∀ k, f j ∈ A k → f i ∈ A k) → ∀ k, f i ∈ A k → f j ∈ A k := by
+  -- Enlarge N as long as some candidate belongs only to tests containing N.
+  let p (N : Span F) := (Over R N ∧ N ≤ M) ∧ ∃ i, ∀ k, f i ∈ A k → N ≤ A k
+  obtain ⟨a⟩ := ‹Nonempty ι›
+  have init : p 0 := ⟨⟨by silk, bot_le⟩, a, fun _ _ => bot_le⟩
+  obtain ⟨N, ⟨⟨onN, le⟩, i, cover⟩, max⟩ := h.maximal r (p := p) (fun _ g => g.1) ⟨0, init⟩
+  refine ⟨i, fun j smaller k hi => ?_⟩
+  have gain : p (N + R * ⌜f j⌝) := by
+    refine ⟨⟨by silk, by silk [hf j]⟩, j, fun t ht => ?_⟩
+    exact sup_le (cover t (smaller t ht)) (by silk [o t])
+  have mem : f j ∈ N := by silk [max gain le_sup_left]
+  exact cover k hi mem
+
 lemma Noeth.vmax (r : Box R) (h : Noeth R M)
     (na : IsNonarchimedean v) (le : R ≤ disk v)
     {s : Set F} (ne : s.Nonempty) (sub : ∀ x ∈ s, x ∈ M) :
     ∃ x ∈ s, ∀ y ∈ s, v y ≤ v x := by
   have : Nonempty s := ne.to_subtype
   have : Mist.Ultra v := ⟨na⟩
-  let A (x : s) := Span.ofPred (fun y => y ∈ M ∧ v y ≤ v x)
-    ⟨by silk, by cash only⟩ (by rintro _ _ ⟨_,a⟩ ⟨_,b⟩; exact ⟨by silk, by cash only [a,b]⟩)
-  have mem {x y} : y ∈ A x ↔ y ∈ M ∧ v y ≤ v (x : F) := Span.mem_ofPred
-  have o (x) : Over R (A x) := Span.mul_le.mpr fun _ _ g w =>
-    let ⟨_,b⟩ := mem.mp w
-    mem.mpr ⟨by silk, by cash only [b,(mem_disk na).mp (le g)]⟩
-  have mono (x y : s) (g : v x ≤ v y) : A x ≤ A y :=
-    fun _ w => mem.mpr ⟨(mem.mp w).1,(mem.mp w).2.trans g⟩
-  have d : Directed (· ≤ ·) A := by
-    intro x y
-    rcases le_total (v x) (v y) with g|g
-    · exact ⟨y,mono x y g,le_rfl⟩
-    · exact ⟨x,le_rfl,mono y x g⟩
-  obtain ⟨x,g⟩ := h.directed r d o (fun _ _ w => (mem.mp w).1)
-  refine ⟨x,x.prop,fun y hy => ?_⟩
-  exact (mem.mp (g ⟨y,hy⟩ (mem.mpr ⟨sub y hy,le_rfl⟩))).2
+  -- The closed balls are nested, so minimal membership gives the largest value.
+  let ball (x : F) := Span.ofPred (fun y => v y ≤ v x) (by cash only)
+    (fun _ _ a b => by cash only [a, b])
+  have mem {x y} : y ∈ ball x ↔ v y ≤ v x := Span.mem_ofPred
+  have stable (x) : Over R (ball x) := by
+    refine Span.mul_le.mpr fun _ _ ha hb => mem.mpr ?_
+    cash only [(mem_disk na).mp (le ha), mem.mp hb]
+  obtain ⟨x, max⟩ := h.minimal_membership r (fun x : s => x.val)
+    (fun x => sub x x.property) ball stable
+  simp only [mem] at max
+  refine ⟨x, x.property, fun y hy => ?_⟩
+  rcases le_total (v y) (v x) with le | le
+  · exact le
+  exact max ⟨y, hy⟩ (fun _ g => le.trans g) x le_rfl
 
 namespace Cuts
 variable (c : Cuts V K R)
@@ -56,34 +73,31 @@ lemma isolated_clear (h : Noeth R R) (hz : z ∈ K) (hv : v ∈ V) (big : 1 < v 
     (restore : ∀ y ∈ K, poles V y ⊆ poles V z → v y ≤ 1 → y ∈ R)
     (hx : x ∈ K) :
     ∃ d ∈ R, poles V (d*x) ⊆ poles V z ∧ v d = 1 := by
-  have flip {w : F} :
-      poles V w ⊆ poles V z ↔ ∀ u ∈ V, u z ≤ 1 → u w ≤ 1 :=
-    ⟨fun g u vu b => le_of_not_gt fun l => (g ⟨vu,l⟩).2.not_ge b,
-      fun g _ ⟨vu,l⟩ => ⟨vu,lt_of_not_ge fun b => l.not_ge (g _ vu b)⟩⟩
-  let s := {d | d ∈ R ∧ poles V (d*x) ⊆ poles V z}
-  obtain ⟨b,hb,nb,e⟩ := c.fraction hx
-  have bs : b ∈ s := ⟨hb,flip.mpr fun _ vu _ => c.bound vu e⟩
-  obtain ⟨d,⟨hd,sub⟩,max⟩ := h.vmax c.box (c.ultra _ hv) (c.le_disk hv)
-    (show s.Nonempty from ⟨b,bs⟩) (fun _ g => g.1)
-  refine ⟨d,hd,sub,?_⟩
+  let s := {d | d ∈ R ∧ poles V (d * x) ⊆ poles V z}
+  obtain ⟨b, hb, nb, e⟩ := c.fraction hx
+  have bs : b ∈ s := ⟨hb, fun _ hu => (hu.2.not_ge (c.bound hu.1 e)).elim⟩
+  obtain ⟨d, ⟨hd, sub⟩, max⟩ := h.vmax c.box (c.ultra _ hv) (c.le_disk hv)
+    (show s.Nonempty from ⟨b, bs⟩) (fun _ g => g.1)
+  refine ⟨d, hd, sub, (c.bound hv hd).eq_or_lt.resolve_right fun lt => ?_⟩
+  -- If v d < 1, the step that clears the pole gives a better denominator.
+  have clears : ∃ k : ℕ, v (z * d ^ k) ≤ 1 := by
+    obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (show 0 < (v z)⁻¹ by cash only [big]) lt
+    exact ⟨k, by cash only [big, hk]⟩
+  obtain ⟨k, before, after⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun k : ℕ => v (z * d ^ k) ≤ 1) (by simpa using big) clears
+  have pole := lt_of_not_ge before
+  rw [pow_succ, ← mul_assoc] at after
+  have better : z * d ^ k * d ∈ s := by
+    refine ⟨restore _ (by silk [c.le, c.safe]) ?_ after, ?_⟩
+    · rw [mul_assoc, ← pow_succ, mul_comm]
+      exact c.poles_mul_subset (c.box.pow_mem hd _)
+    · rw [mul_assoc]
+      rintro u ⟨hu, high⟩
+      refine ⟨hu, lt_of_not_ge fun low => ?_⟩
+      have bound : u (d * x) ≤ 1 := le_of_not_gt fun g => (sub ⟨hu, g⟩).2.not_ge low
+      cash only [high, low, bound, c.bound hu (c.box.pow_mem hd k)]
   have pd : 0 < v d := by xtrop +cash only [max b bs, nb]
-  have stubborn (k : ℕ) : 1 < v (z * d ^ k) := by
-    induction k with
-    | zero => simpa
-    | succ k ih =>
-      rw [pow_succ, ← mul_assoc]
-      by_contra! w
-      have y : z * d ^ k * d ∈ R := by
-        refine restore _ (by silk [c.le,c.safe]) (flip.mpr fun u vu t => ?_) w
-        cash only [t,c.bound vu hd, c.bound vu (c.box.pow_mem hd k)]
-      have t : z * d ^ k * d ∈ s := by
-        refine ⟨y,flip.mpr fun u vu t => ?_⟩
-        rw [mul_assoc]
-        cash only [t,c.bound vu (c.box.pow_mem hd k), flip.mp sub u vu t]
-      cash only [max _ t, ih, pd]
-  refine (c.bound hv hd).eq_or_lt.resolve_right fun lt => ?_
-  obtain ⟨k,w⟩ := exists_pow_lt_of_lt_one (show 0 < (v z)⁻¹ by cash only [big]) lt
-  cash only [stubborn k, w]
+  cash only [max _ better, pole, pd]
 
 /-- Maximize cuts where an element has value 1, caring only about a
 specified subset. Use noetherianity of the ring. -/
@@ -91,21 +105,14 @@ lemma maximize_units (h : Noeth R R) {ι : Type*} [Nonempty ι]
     (f : ι → F) (hf : ∀ i, f i ∈ R) {U} (sub : U ⊆ V) :
     ∃ i, ∀ j, (∀ v ∈ U, v (f i) = 1 → v (f j) = 1) →
       (∀ v ∈ U, v (f j) = 1 → v (f i) = 1) := by
-  let p := fun M => Pocket R M ∧ ∃ i, ∀ v ∈ U, v (f i) ≠ 1 → M ≤ core v
-  obtain ⟨a⟩ := ‹Nonempty ι›
-  have init : p 0 := ⟨by silk,a,fun _ _ _ => bot_le⟩
-  obtain ⟨M,⟨m,i,e⟩,max⟩ := h.maximal c.box (p := p)
-    (fun _ g => ⟨g.1.over,g.1.le⟩) ⟨0,init⟩
-  refine ⟨i,fun j g v vu w => ?_⟩
-  have gain : p (M + R * ⌜f j⌝) := by
-    refine ⟨by silk [c.box,hf j], j, fun u hu n => ?_⟩
-    have : f j ∈ core u := (c.mem_core (sub hu)).mpr
-      ((c.bound (sub hu) (hf j)).lt_of_ne n)
-    silk [local_disk (c.ultra _ (sub hu)), c.le_disk (sub hu), e u hu (mt (g u hu) n)]
-
-  by_contra n
-  have : f j ∈ core v := by silk [e v vu n, max gain le_sup_left,c.box]
-  exact ((c.mem_core (sub vu)).mp this).ne w
+  -- On R, the core of a cut is exactly where the value is not one.
+  have stable (v : U) : Over R (core v) := by
+    silk [local_disk (c.ultra _ (sub v.property)), c.le_disk (sub v.property)]
+  have mem (i) (v : U) : f i ∈ core v ↔ v.val (f i) ≠ 1 := by
+    rw [c.mem_core (sub v.property)]
+    exact ⟨fun lt => lt.ne, (c.bound (sub v.property) (hf i)).lt_of_ne⟩
+  simpa only [mem, ne_eq, not_imp_not, Subtype.forall] using
+    h.minimal_membership c.box f hf (fun v : U => core v) stable
 
 private lemma takes (hv : v ∈ V)
     (unit : v (f * x ^ n) = 1) (lt : v (f * y ^ n) < 1) :
