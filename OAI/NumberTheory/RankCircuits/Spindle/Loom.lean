@@ -185,9 +185,6 @@ lemma Xi_eq (j) : ∃ a b : R, IsUnit a ∧ IsUnit b ∧
     P.Xi j = (p.val:R) * a - u ^ P.e j * b :=
   (P.strand _).equation _ (P.e_pos _).ne' (P.ρ_e _)
 
-lemma ζ_lifts (j) (x : K) (hx : ‖v x‖ ≤ 1) : v x ∈ (P.ζ j).range :=
-  (P.strand _).lifts v _ P.primitive ⟨_,P.ζ_mark j⟩ x hx
-
 lemma Xi_cross {j j'} (hne : j ≠ j') :
     ‖P.ζ j (P.Xi j')‖ = P.ρ j ^ P.e (max j j') := by
   obtain ⟨a,b,ha,hb,h⟩ := P.Xi_eq j'
