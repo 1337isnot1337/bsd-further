@@ -65,7 +65,7 @@ private theorem pick (hs : Function.Bijective s) (cycle : ∀ x, s^[d] x = x) (h
     inv_mem' := fun hx a b w hw => (hx a b w hw).inv_right
   }
   -- Natural assignments commute pointwise, even when H is nonabelian.
-  letI : CommGroup K := {
+  let : CommGroup K := {
     (inferInstance : Group K) with
     mul_comm := fun x y => Subtype.ext (funext fun a => (commutes x.property y.property a).eq)
   }
