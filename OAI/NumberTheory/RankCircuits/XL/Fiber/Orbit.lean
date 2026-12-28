@@ -90,7 +90,7 @@ lemma product_over_image {α β : Type*} {s : Set α} {c : α → β}
     (factor : ∀ i ∈ s, ∃ d ∈ M, ∀ e ∈ M, ∀ j ∈ s, c i = c j → P j (d * e)) :
     ∃ d ∈ M, ∀ j ∈ s, P j d := by
   classical
-  letI := fin.fintype
+  let := fin.fintype
   choose i hi eq using fun b : c '' s => b.property
   choose d hd works using fun b => factor (i b) (hi b)
   refine ⟨∏ b, d b, M.prod_mem (fun b _ => hd b), fun j hj => ?_⟩

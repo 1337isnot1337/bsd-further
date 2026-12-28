@@ -104,7 +104,7 @@ theorem patch (hk : Safe K) {S : Set (AV F)} (fin : (cutBall K '' S).Finite)
     ∃ y ∈ K, ∀ v ∈ S, P v y := by
   -- Index weak approximation by the distinct cut balls.
   let I := cutBall K '' S
-  letI : Finite I := fin.to_subtype
+  let : Finite I := fin.to_subtype
   choose v hv eq using fun i : I => i.property
   choose x hx r hr loc using fun i => h (v i) (hv i)
   have sep : Pairwise fun i j => ¬(restr hk (v i)).IsEquiv (restr hk (v j)) := by
