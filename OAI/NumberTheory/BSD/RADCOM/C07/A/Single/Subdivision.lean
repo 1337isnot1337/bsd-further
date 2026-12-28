@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Single.Basic
+import OAI.NumberTheory.BSD.RADCOM.Rank.On.Basic
 
 @[expose] public section
 noncomputable section
@@ -8,30 +9,12 @@ open Set Filter
 open scoped Topology
 namespace OAI.NumberTheory.BSD.RADCOM.Cones.Single
 
-private theorem expand
-    {L ι : Type*} [Lattice L]
-    {r : L → ℝ} {a b : L} (v : IsValOn a b r)
-    (s : Finset ι) (f g : ι → L)
-    (hf : ∀ i, f i ∈ Icc a b) (hg : ∀ i, g i ∈ Icc a b) (le : ∀ i ∈ s, f i ≤ g i)
-    : r (fmeet b s g) - r (fmeet b s f) ≤ ∑ i ∈ s, (r (g i) - r (f i)) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert i s hi ih =>
-    have ls : ∀ j ∈ s, f j ≤ g j := fun j hj => le j (Finset.mem_insert_of_mem hj)
-    rw [fmeet_insert, fmeet_insert, Finset.sum_insert hi]
-    have h1 := v.val (hf i) ⟨le_fmeet v.le (fun j (_ : j ∈ s) => (hf j).1), fmeet_le_self ..⟩
-    have h2 := v.val (hg i) ⟨le_fmeet v.le (fun j (_ : j ∈ s) => (hg j).1), fmeet_le_self ..⟩
-    have lm := sup_le_sup (le i (Finset.mem_insert_self ..)) (fmeet_mono (le_refl b) ls)
-    have h3 :=
-      v.mono ⟨le_sup_of_le_left (hf i).1, sup_le (hf i).2 (fmeet_le_self ..)⟩
-        ⟨le_sup_of_le_left (hg i).1, sup_le (hg i).2 (fmeet_le_self ..)⟩ lm
-    linarith only [h1,h2,h3,ih ls]
-
 variable {Λ L : Type*} [Infinite Λ] [Lattice L] [SupSet L] [InfSet L]
 variable {F : Frame Λ L} {B A : Box} {r : L → ℝ} {m a c d : ℝ} {P : Price} {s : Finset Λ}
 variable {w : L}
 
+/-- Each packed rectangle contributes at least its touch rank to the colength
+of the join of the cone with `w`. Directness lets us sum these contributions. -/
 private theorem subdivide_lower
     (f : F.Regular B r m a c) (h : F.Law B r m a c) (hA : A ≤ B) (hp : P.Valid A.band) (hd : 0 ≤ d)
     (tan : TangentSmall P .vert d A.cell a c) (whi : w ≤ F.hi)
@@ -67,15 +50,21 @@ private theorem subdivide_lower
         _ ≤ z := hz _ xA
     exact sup_le (f.rect_le_rect hA le hy zz)
       ((test g hi X le z' py.z_nonneg hx).trans (f.rect_anti hy le_rfl))
-  have tm (i : Λ) : T i ∈ Icc F.lo F.hi := f.touch_mem hA
-  have expn :=
-    expand f.val s R T
-      (fun i => f.nested_rect.mem f.grid hA)
-      tm
-      (fun i hi => le_sup_left.trans (rwTouch i hi))
+  let K := F.cone P A ⊔ w
+  have ns := (f.nested_cone (P := P)).sup_const whi
+  have km : K ∈ Icc F.lo F.hi := ns.mem f.grid hA
+  have rm (i : Λ) : R i ∈ Icc F.lo F.hi := f.nested_rect.mem f.grid hA
   let τ := m * A.cell.integral (touchDensity P .vert d a c)
   let σ := m * A.cell.area * (d / a * (z / c))
-  have diff (i : Λ) (hi : i ∈ s) : r (T i) - r (R i) = σ - τ := by
+  -- The gap to one rectangle costs at most its colength minus the touch rank.
+  have loss (i : Λ) (hi : i ∈ s) : rankGap r K (R i) ≤ σ - τ := by
+    have le : K ⊔ R i ≤ T i := by
+      unfold K
+      rw [sup_assoc, sup_comm w]
+      refine sup_le ?_ (rwTouch i hi)
+      unfold T
+      rw [f.touch_cell hA]
+      exact le_sup_left
     have eT := (h.tangent (D := A.cell) hA hp i hd tan).1
     unfold Frame.TouchRank at eT
     rw [f.grid.cell_floor hA] at eT
@@ -84,23 +73,22 @@ private theorem subdivide_lower
       f.amount_pack h.direct (D := A.cell) hA (pk.mono le_rfl (Finset.singleton_subset_iff.mpr hi))
     rw [f.nested_pack.amount_cell f.grid hA, f.pack_singleton hA, Finset.sum_singleton] at eR
     change r F.hi - r (R i) = σ at eR
-    linarith only [eT,eR]
-  rw [Finset.sum_congr rfl diff, Finset.sum_const, nsmul_eq_mul] at expn
-  have dir : r F.hi - r (fmeet F.hi s R) = s.card * σ := by
-    have dir := f.amount_pack h.direct (D := A.cell) hA pk
-    rw [f.nested_pack.amount_cell f.grid hA, f.pack_eq hA, Finset.sum_const, nsmul_eq_mul] at dir
-    exact dir.trans (by dsimp [σ]; ring)
-  have ns := (f.nested_cone (P := P)).sup_const whi
+    rw [f.val.gap_eq_sup km (rm i), ← eR, ← eT, sub_sub_sub_cancel_left]
+    exact sub_le_sub_right (f.val.mono (sup_mem_Icc km (rm i)) (f.touch_mem hA) le) _
+  -- Bound the gap to the whole pack directly, then cancel its known colength.
+  have rects : ∀ i ∈ s, R i ∈ Icc F.lo F.hi := fun i _ => rm i
+  have gaps := f.val.gap_fmeet_right km f.val.right rects
+  rw [rankGap_of_le r km.2, zero_add] at gaps
+  have bound := (f.val.sub_le_gap km (fmeet_mem_Icc f.val.right rects)).trans
+    (gaps.trans (Finset.sum_le_sum loss))
+  rw [Finset.sum_const, nsmul_eq_mul] at bound
+  have dir := f.amount_pack h.direct (D := A.cell) hA pk
+  rw [f.nested_pack.amount_cell f.grid hA, f.pack_eq hA, Finset.sum_const, nsmul_eq_mul,
+    mul_left_comm (m * A.cell.area)] at dir
+  change r F.hi - r (fmeet F.hi s R) = s.card * σ at dir
   rw [ns.amount_cell f.grid hA]
-  refine le_trans (b := r F.hi - r (fmeet F.hi s T)) ?_ ?_
-  · change ↑s.card * τ ≤ _
-    linarith only [dir,expn]
-  · apply sub_le_sub_left
-    apply f.val.mono (ns.mem f.grid hA) ⟨le_fmeet f.val.le (fun i _ => (tm i).1), fmeet_le_self ..⟩
-    apply le_fmeet (ns.bound hA).2
-    intro i hi
-    exact sup_le (by rw [show T i = _ from f.touch_cell hA]; exact le_sup_left)
-      (le_sup_right.trans (rwTouch i hi))
+  change ↑s.card * τ ≤ r F.hi - r K
+  linarith only [dir, bound]
 
 private theorem tweak
     (ha : 0 < a) (hc : 0 < c)
@@ -166,23 +154,17 @@ theorem Frame.Regular.subdivide
       0 ≤ z → (∀ t ∈ X.cc, z ≤ P.surplus (t, X.h) + Real.exp t * d) → w ≤ F.rect i d z X)
     : w ≤ F.cone P A := by
   have ns := (f.nested_cone (P := P)).sup_const whi
-  suffices goal
-      : ∀ η ∈ Ioo (0 : ℝ) 1,
-        η * (m * A.cell.integral (P.frac a c)) ≤ F.amount r (fun X => F.cone P X ⊔ w) A.cell by
-    have clim : 1 ∈ closure (Ioo (0 : ℝ) 1) := by
-      rw [closure_Ioo zero_ne_one]; exact ⟨zero_le_one, le_rfl⟩
-    have ge :=
-      (isClosed_le (continuous_id'.mul (continuous_const (y := m * A.cell.integral (P.frac a c))))
-        continuous_const).closure_subset_iff.mpr goal clim
-    change (1 : ℝ) * _ ≤ _ at ge
-    rw [one_mul, ← h.rank (D := A.cell) hA hp, f.nested_cone.amount_cell f.grid hA,
-        ns.amount_cell f.grid hA, sub_le_sub_iff_left]
-      at ge
-    rw [← sup_eq_left]
-    by_contra neq
-    exact (f.isRank.strict (f.nested_cone.mem f.grid hA) (ns.mem f.grid hA)
-      (lt_of_le_of_ne le_sup_left (Ne.symm neq))).not_ge ge
-  intro η hη
+  rw [← sup_eq_left]
+  symm
+  apply f.isRank.eq_of_le (f.nested_cone.mem f.grid hA) (ns.mem f.grid hA) le_sup_left
+  rw [← sub_le_sub_iff_left (r F.hi), ← ns.amount_cell f.grid hA,
+    ← f.nested_cone.amount_cell f.grid hA, h.rank (D := A.cell) hA hp]
+  -- Use a strict fraction of the available depth on each band, then let it tend to one.
+  have lim : Tendsto (fun η : ℝ => η) (𝓝[<] 1) (𝓝 1) :=
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+  rw [← one_mul (m * A.cell.integral (P.frac a c))]
+  apply le_of_tendsto (lim.mul_const _)
+  filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with η hη
   let D := A.cell.withBand
   have DA {I : Band} (i : I ≤ A.band) : D I ≤ A.cell := Cell.withBand_le i
   apply Band.patch (I := A.band)
