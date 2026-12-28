@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 open Coh Sheet
 
 public theorem proveClearTheory
-    [Pen.Steps] [Limit.Theory.{0}] [ReturnTheory.{0}]
+    [Limit.Theory.{0}] [ReturnTheory.{0}]
     : ClearTheory where
   shows {W} _ _ _ _ _ _ {T} _ {U} _ _r _S _D _F _X h := by
     apply h.shows_of_one

@@ -73,7 +73,7 @@ private theorem arrow (l : ℕ) :
   rw [Arr.comap_comp (h.rational.on.tgt.trans hg.on.src.symm), test,
     comap_left on (k.vertical_bound ..) (k.horiz_bound _ _ s.ha), eq, k.yRect_eq]
 
-variable [W.TorComplete] [LoomTheory]
+variable [W.TorComplete]
 
 theorem arrows (l : ℕ) :
     ∃ f, W.Rational (k.V * k.H) (k.V' * k.H) f ∧

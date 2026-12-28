@@ -2,13 +2,14 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawProof
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Task
-public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.Slice
+public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.HatSlice
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkArr
 import OAI.NumberTheory.BSD.RADCOM.Cat.Endpt.Align
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
+import OAI.NumberTheory.BSD.RADCOM.C08.Hat.Proof
 
 /-!
 # Choosing spools and aligned generic links
@@ -128,7 +129,7 @@ theorem rack_box (h : F.Ready R) (B : Box) :
     F.prRack R B B.profile = F.boxRack R B := by
   rw [prRack, h.ps.slot_box]; rfl
 
-variable [HatTheory] [W.Scaled] [W.TorComplete]
+variable [W.Scaled] [W.TorComplete]
 
 theorem prValid (h : F.Ready R) {B P} (hp : F.Mark B P) :
     (F.prRack R B P).Valid R := by
@@ -139,7 +140,7 @@ theorem boxValid (h : F.Ready R) (B) :
     (F.boxRack R B).Valid R :=
   h.rack_box B ▸ h.prValid (h.mark_box B)
 
-theorem valid_spool [C08.PhasePriceTheory] [InputThm]
+theorem valid_spool
     (C : Clock L S G) (h : F.Ready C.R)
     {B P} (hp : F.Mark B P) (w) :
     (C.spool (F.prRack C.R B P) w).Valid C.R.rotor.action C.c

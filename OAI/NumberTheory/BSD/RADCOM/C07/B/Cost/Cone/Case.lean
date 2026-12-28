@@ -5,7 +5,7 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Cross
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Strip
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Horizontal
@@ -201,10 +201,10 @@ theorem pair_valid (τ) : (k.pair τ).Valid k.y k.z :=
 
 theorem Y_bound (t) : k.Y t ≤ (k.ambient * k.Mg).full := fmeet_le_self ..
 
-variable [LoomTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 theorem law (τ) : k.net.Law k.B k.shape OAI.NumberTheory.HeckeWeil.AR.len k.loom.mult (k.pair τ) :=
-  (LoomTheory.law E .E k.full k.good k.p.axes k.p.dp k.p.horiz (k.pair_valid τ)
+  (Cones.loom_law E .E k.full k.good k.p.axes k.p.dp k.p.horiz (k.pair_valid τ)
     (fun _ _ => SignedTag.plus _)).generic k.B k.w
 
 theorem cone_bound (τ t) : k.cone τ t ≤ k.ambient.full :=

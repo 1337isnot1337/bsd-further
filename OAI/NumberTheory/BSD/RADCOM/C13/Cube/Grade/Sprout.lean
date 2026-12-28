@@ -20,8 +20,6 @@ open Mix Translation Conservation
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [PhaseRF.PushThm] [Pen.Laws]
-
 namespace Scene
 
 variable {s : Scene} {f : Profile s.G} {X XF : HMat ℕ → s.D.G.Cut}
@@ -78,7 +76,7 @@ private theorem bound
 
 end Scene
 
-public theorem Scene.partition [VMark.JointTheory] [PhaseV.ProfileTheory]
+public theorem Scene.partition
     (s : Scene) {ε} (u : Tiling s ε) :
     ∃ p p', (∀ k, s.fromP (p k) (s.profilePrefix (u.f k))) ∧
       Good s.m s.A s.H s.F s.ta s.tw s.B.nuLo ε ⟨u.n, p, p', u.q⟩ := by

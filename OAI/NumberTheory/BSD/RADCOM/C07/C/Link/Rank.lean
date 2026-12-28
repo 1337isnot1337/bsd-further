@@ -26,9 +26,8 @@ structure Pair (L : LinkRay) (F F' : Pen T C) (ℓ : C.LocLen) : Prop
   loc' : F'.IsLocal ℓ
   scale (u t) : u ∈ F.dom → 0 < t → ℓ.obj (F'.obj (u + L.test t)) = t * ℓ.obj (F.obj u)
 
-variable [T.Laws] [Pen.Steps]
+variable [T.Laws]
 
-omit [Pen.Steps] in
 private theorem axis_on {i} {S} (hi : i ∈ S) : (axis i).On S := (axis_width hi).on
 
 namespace Pair

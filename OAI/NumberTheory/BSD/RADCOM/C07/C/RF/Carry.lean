@@ -55,7 +55,7 @@ theorem Stage.wire_add (h : c.Stage F) (hD : F.dom = widths r.x)
   rw [wire, ← hD]
   exact uncurryBox_add h.left.toWidths h.right.toWidths h.disjoint _ hu hd
 
-variable [T.Laws] [Pen.Laws] [G.Ab] [G.Biexact] [G.Compatible KB]
+variable [T.Laws] [G.Ab] [G.Biexact] [G.Compatible KB]
 
 theorem Stage.iso_pair (h : c.Stage F) (h' : c.Stage F')
     (hs : F.supp = F'.supp) (hd : F.dom = F'.dom)

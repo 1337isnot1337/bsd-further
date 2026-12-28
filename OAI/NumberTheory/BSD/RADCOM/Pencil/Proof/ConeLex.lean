@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Descent
 
@@ -205,7 +206,7 @@ theorem Koszul.hasTest (k : Koszul F F.dom u d s t) (ih : HasTest F (u+d)) :
   exact ⟨fun e => ⟨e.move hs, e.move ht⟩,
     fun e => k.cancel (hx.pre hf) (hy.pre hf) e.1 e.2⟩
 
-theorem hasTest [Steps] (hf : F.RawLex) (hu : u.Width F.supp) : HasTest F u := by
+theorem hasTest (hf : F.RawLex) (hu : u.Width F.supp) : HasTest F u := by
   refine descend_all hf (HasTest F) ?_ ?_ ?_ u hu
   · intro he u X x y _ _
     refine ⟨X.full, le_rfl, fun Z f hf => ⟨fun _ => by wt, fun _ => ⟨?_⟩⟩⟩

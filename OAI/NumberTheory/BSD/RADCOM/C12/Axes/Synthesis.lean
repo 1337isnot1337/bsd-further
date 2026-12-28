@@ -33,7 +33,7 @@ structure Exhibits (F : Pen T W.C) (v : ℕ → Fin a → ℍ) : Prop where
 
 variable {F G : Pen T W.C} {v : ℕ → Fin a → ℍ}
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 namespace Exhibits
 

@@ -76,7 +76,7 @@ private lemma half_diff (hf : F.Ready Ω)
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [Pen.Laws] [C.Reg] {a : HMat ℕ → C.Arr}
+variable [C.Reg] {a : HMat ℕ → C.Arr}
 
 private lemma ker_diagonal_aux (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω)
     (hpq : Disjoint p q) (hp : (↑p : Set Pos) ⊆ Ω) (hq : (↑q : Set Pos) ⊆ Ω)

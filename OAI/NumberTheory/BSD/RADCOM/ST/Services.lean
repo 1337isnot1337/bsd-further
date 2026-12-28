@@ -22,24 +22,4 @@ structure Law {W : Coh} {S : GoodSet} {G : QGroup} (F : PhaseRF W S G) : Prop wh
   focus {w : ℝ} (hw : 0 < w) (z : Z G) {ε : ℝ} (hε : 0 < ε)
     : ∃ P, F.Test P ∧ P.ThinAt z ε ∧ 0 < P.mass ∧ F.h w P ≤ ↑(w * P.comass + ε * P.mass : ℝ)
 
-class UpgradeService : Prop where
-  prefull
-    {W : Coh} [W.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
-    (h : F.Seeded R) (r : R.Haar)
-    : F.Prefull R
-  law
-    {W : Coh} [W.Here]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G} (h : F.Prefull R)
-    : Law F
-
-class FinishService : Prop where
-  haar
-    {W : Coh} [W.Here] [W.TorComplete]
-    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
-    (h : F.Seeded R) (full : F.fam.IsRF S)
-    {a} (trace : R.Trace a)
-    (minimal : ∀ H : QGroup, (∀ p ω, (R.h p ω : ℍ) ∈ H) → G ≤ H)
-    : R.Haar
-
 end OAI.NumberTheory.BSD.RADCOM.ST

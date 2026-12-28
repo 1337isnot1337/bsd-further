@@ -64,8 +64,7 @@ private abbrev tgt : Target (s.bank u k safe) where
   signed _ _ := SignedTag.plus _
 
 include safe in
-public theorem qualified [Pen.Laws] [PhaseV.ProfileTheory] [VMark.JointTheory]
-    [VMark.PECTheory]
+public theorem qualified
     : Calibration.Calibrated s.P s.Q'.g s.m s.ta s.tw (s.cut τ e L) (s.profilePrefix (u.f k))
       (s.profilePrefix (u.f (k + 1))) ε (quat (u.q k)) := by
   let x := s.tgt u k safe τ

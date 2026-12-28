@@ -13,6 +13,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF Filter OAI.NumberTheory.HeckeWeil.AR Sheet
+open scoped Quaternion
 
 section
 
@@ -53,12 +54,17 @@ public theorem prefull_of_haar (h : F.Seeded R) (r : R.Haar) : F.Prefull R := by
 
 end
 
-public theorem finish : FinishService where
-  haar {_} _ _ {_ _ _ R} h full {_} trace minimal :=
-    R.haar_iff.mpr fun _ hU =>
-      let gen := R.generates density trace minimal (Coset.coset h full)
-      (from_kill h hU (fun _ hw =>
-        R.propagate gen hU hw (h.tapeLaws hw).r_nonneg (h.tapeLaws hw).r_subadd
-          (h.cheap hU hw) (band h hU hw))).1
+public theorem haar_of_trace
+    {W : Coh} [W.Here] [W.TorComplete]
+    {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
+    (h : F.Seeded R) (full : F.fam.IsRF S)
+    {a} (trace : R.Trace a)
+    (minimal : ∀ H : QGroup, (∀ p ω, (R.h p ω : ℍ) ∈ H) → G ≤ H)
+    : R.Haar :=
+  R.haar_iff.mpr fun _ hU =>
+    let gen := R.generates density trace minimal (Coset.coset h full)
+    (from_kill h hU (fun _ hw =>
+      R.propagate gen hU hw (h.tapeLaws hw).r_nonneg (h.tapeLaws hw).r_subadd
+        (h.cheap hU hw) (band h hU hw))).1
 
 end OAI.NumberTheory.BSD.RADCOM.ST

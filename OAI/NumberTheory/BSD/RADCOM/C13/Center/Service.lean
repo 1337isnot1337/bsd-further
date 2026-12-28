@@ -94,7 +94,7 @@ private lemma realize (sat : W.IsoSat v) (p : W.IsoSatParams)
 
 end
 
-public theorem straight [Pen.Steps] {T : Tower} [T.Laws] [W.Strict] [Nonempty I]
+public theorem straight {T : Tower} [T.Laws] [W.Strict] [Nonempty I]
     {d : ℕ} {Y : Fin d → ℕ} {l : ℕ} (hd : 0 < d)
     (hv : ∀ k, (v k).Extended) (sat : W.IsoSat v) (p : W.IsoSatParams)
     (F : I → Pen T W.C) {ρ D c : I → ℝ} (vert : ∀ i, Vertical Y l (F i) (ρ i) (D i) (c i))

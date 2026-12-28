@@ -70,7 +70,7 @@ theorem litPacket_le (T : Tower) (W : Coh) [W.Coords] (ht : t ∈ D) (i d)
     : litPacket T W D t i d ≤ (W.η.ob (litSeat T W D)).full :=
   W.hjet_le T.E (scan_dp D) (in_legs ht) (a := .E) i d
 
-variable [W.TorComplete] [LoomTheory]
+variable [W.TorComplete]
 
 theorem net_fold_generic (h : k.Active L D) (ha : a.t ∈ D)
     : Fold L.B a L.gslot (W.η.ob (litSeat T W D)) L.clk (L.packet a.t) (litPacket T W D a.t)

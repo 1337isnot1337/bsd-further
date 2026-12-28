@@ -122,7 +122,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Tests.Good
 open Sheet Eul
 
 variable
-  {T : Tower} [T.Laws] [Pen.Laws]
+  {T : Tower} [T.Laws]
   {C : Sheet} [C.Tensor] [C.Length] [C.Biexact] [C.Rectangle] [C.ProductLength] [C.Reg]
   [C.Linear KB] [C.Compatible KB]
   {F : Pen T C} {A : HMat ℕ} {Y : Tests T C} (hy : Y.Good) (hf : F.Fine)
@@ -151,7 +151,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 open Sheet MeasureTheory Eul
 
 variable
-  [MaskTheory]
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
@@ -161,7 +160,7 @@ variable
 
 include hv
 
-omit [T.Laws] [T.Levels] [MaskTheory] [W.TorComplete] in
+omit [T.Laws] [T.Levels] [W.TorComplete] in
 lemma calQ_supp : (v.calQ B w i j e l U).supp = y ∪ {j} := by
   rw [← hv.y_eq]
   rfl
@@ -186,7 +185,6 @@ lemma CalPair.rank_affine :
 
 end
 
-variable [Pen.Laws]
 include hy
 
 include pair hU in

@@ -77,7 +77,7 @@ lemma LexAt.row_ker_rank (h : F.LexAt u d s t) (hl : ℓ.Local (F.obj u).full) :
 
 section Doubling
 
-variable [Steps] [T.Laws]
+variable [T.Laws]
 
 lemma Lex.row_ker_mono (hf : F.Lex) (hl : F.IsLocal ℓ)
     (hon : d.On F.supp) (hd : d.Step) (hp : T.Pencil d s t) :
@@ -135,7 +135,7 @@ lemma LexAt.map_ker_le (h : F.LexAt u d s t) :
 
 namespace Lex
 
-variable [Steps] [T.Laws]
+variable [T.Laws]
 variable (hf : F.Lex) (hl : F.IsLocal ℓ) (hon : d.On F.supp) (hd : d.Step)
 include hf hl hon hd
 
@@ -197,7 +197,7 @@ end Lex
 
 namespace ZeroRay
 
-variable [Steps] [T.Laws]
+variable [T.Laws]
 variable (hr : F.ZeroRay ℓ u d)
 include hr
 

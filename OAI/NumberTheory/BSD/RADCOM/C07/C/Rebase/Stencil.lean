@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Rebase.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Kernels
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 
 /-!
 # The calibration coupon, pieces and spectators
@@ -45,7 +46,7 @@ lemma swapped : g.Swapped v m (g.stencil v m) :=
 
 end
 
-variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [MaskTheory]
+variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
   (h : Ready v y K)
 include h
 
@@ -74,8 +75,6 @@ lemma cut_piece {n} (hm : MeasurableSet m) (hn : MeasurableSet n)
     rwₒ [Ob.comap_swap, ← Arr.map_comp, ← Ob.swap_nat_on pon (show H.id :ₒ H ⟶ H by wt), Arr.map_comp, eq]
     exact Arr.map_mono _ (law.stable hn pd g.w)
 
-variable [VMark.JointTheory]
-
 lemma ker_le (hm : MeasurableSet m) (hc : c.DP {g.z}) (hu : u.DP {x})
     (hd : c+u ∈ g.grid) :
     g.ker v m ((u+g.b)+c) ≤
@@ -89,11 +88,11 @@ end Panel
 
 namespace Drill
 open Panel
-variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [MaskTheory]
+variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
 variable (p : Drill T W P G) (good : ∀ q ∈ P, T.E.Good q)
   {U : W.N.Ob} {R : RStep T W P p.r U} {m : Set (Z G)}
 
-omit [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [MaskTheory] in
+omit [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] in
 lemma ready (good : ∀ q ∈ P, T.E.Good q) : Panel.Ready p.v p.y p.K := ⟨p.valid,p.masks,good⟩
 
 def Spare := ∀ z, z % 8 = 0 → z ≠ p.r.a ∧ z ≠ p.r.b
@@ -125,8 +124,6 @@ lemma piece {c u : HMat ℕ} (hm : MeasurableSet m)
   dsimp only [Coupon.piece]
   rw [map]
   exact g.cut_piece (p.ready good) hm (p.piece_meas ..) hc hu hd
-
-variable [VMark.JointTheory] [Laws]
 
 lemma valid_ticket (sp : p.Spare) (hm : MeasurableSet m) :
     (g.ticket p.v m).Valid (p.slot g) (p.vote g) := by
@@ -161,7 +158,6 @@ lemma ticket_patch (hm : MeasurableSet m) {Y : Tests T W.N}
 
 end Active
 
-variable [VMark.JointTheory] [VMark.PECTheory]
 variable {x : ℕ} (g : Panel T p.y x)
 
 include good

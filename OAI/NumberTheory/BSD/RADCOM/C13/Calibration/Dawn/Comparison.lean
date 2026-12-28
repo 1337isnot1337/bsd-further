@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Form
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Turn
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Hom
 import OAI.NumberTheory.BSD.RADCOM.C07.B.LegalAPI
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Unary-to-many comparison
@@ -68,15 +69,11 @@ lemma split_spot {a} (ha : x.Spot a) :
 
 end Pair
 
-variable [VMark.JointTheory]
-
 abbrev slot (x : Target b) := (b.v.slot x.z b.B b.w).gen
 
 lemma slot_mem {w : HMat ℕ} (h : w.DP x.axes) : w ∈ x.slot.dom :=
   let k := (b.valid.toActions.jointLaw x.room.disjoint).slot_pd b.B b.w
   show w ∈ (b.v.slot x.z b.B b.w).dom from k.dom.symm ▸ h.toPD
-
-variable [Pen.Laws] [VMark.PECTheory] [PhaseV.ProfileTheory]
 
 lemma compares {a} (ha : x.Spot a)
     (off : ∃ Δ, ∀ g, x.p.tag i g = g + Δ) :
@@ -135,8 +132,7 @@ lemma compares {a} (ha : x.Spot a)
 end Target
 
 public theorem Target.exists_comparesTo
-    [VMark.JointTheory] [Pen.Laws] [VMark.PECTheory]
-    [PhaseV.ProfileTheory] {b : Bank} {x : Target b}
+    {b : Bank} {x : Target b}
     {i j a} (p : x.Pair i j) (s : x.Spot a) (off : ∃ t, ∀ g, x.p.tag i g = g + t)
     : ∃ u : Target b, u.z = {j} ∧ u.p = .one i j ∧ x.ComparesTo u a :=
   ⟨p.unary, rfl, rfl, Target.compares p s off⟩

@@ -43,7 +43,7 @@ private lemma five (i : Fin a) : List.Pairwise Post.Twin
   exact List.pairwise_map.mpr (this.imp (fun h => twin h i))
 
 public theorem stage
-    [ReturnsThm] [Pen.Steps] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
+    [ReturnsThm] [Coh.FlagLattice] [Mix.PacketAPI] [AlignAPI]
     [Duo.API]
     [C14.PacketAPI] [OneTest] : Stage := by
   constructor

@@ -1025,6 +1025,7 @@ echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
 echo "Applying the dual sheet, drum, wall, packet and jet theorems directly."
 echo "Applying the prism and spectral world theorems directly."
+echo "Applying the pencil, vertical marker and phase theorems directly."
 echo "Applying the C11 code, path and incidence facts directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
@@ -1045,6 +1046,8 @@ BEGIN {
 }
 function bare(ref) {
   sub(/^      [(]@_root_[.]OAI[.]NumberTheory[.]BSD[.]RADCOM[.]Join[.]/,"",ref)
+  # A type argument can end the signature on the same line.
+  sub(/ :=$/,"",ref)
   sub(/[)]$/,"",ref)
   sub(/[.]\{.*/,"",ref)
   return ref
@@ -1078,7 +1081,9 @@ function provider(name, proof, arityCount, sites,    prefix,suffix,decl,actual,t
   actual=arityCount==2 ? ".{(0 + 1), 0}" : (arityCount==1 ? ".{(0 + 1)}" : "")
   ty=prefix suffix decl
   if (name ~ /^RankCircuits[.]/) ty="@_root_.OAI.NumberTheory." name
-  if (name=="EvalFlatTheory" || name=="ST.CheapService" || name=="ST.CosetService")
+  if (name=="EvalFlatTheory" || name=="ST.CheapService" || name=="ST.CosetService" ||
+      name=="ST.UpgradeService" || name=="ST.FinishService" || name=="PhaseRF.PushThm" ||
+      name=="PhaseRF.InputThm" || name=="C08.PhasePriceTheory")
     ty=ty input("EvalTheory")
   original[name]="public theorem " j name decl " :\n    " ty " :=\n  " prefix proof decl
   n=split(sites,loc," ")
@@ -1118,6 +1123,67 @@ BEGIN {
     "LitMult.Arithmetic JetLaw Coh.MarkerAPI Coh.HJetAPI Coh.HWallsAPI")
   model("RankCircuits.PrismAPI", "Rostrum.prism", "")
   model("RankCircuits.Spectrum.WAPI", "Rostrum.wapi", "RankCircuits.PrismAPI")
+  model("RFTransport", "rfTransport", "")
+  model("SlotTheory", "provideSlotTheory", "")
+  model("PhaseRF.KernelTheory", "PhaseRF.kernelTheory", "SlotTheory")
+  model("PhaseRF.PrSlotTheory", "PhaseRF.prSlotTheory", "PhaseRF.KernelTheory")
+  calls("RFTransport",
+    "RestrictionTheory:4 C07.Stage:13 C13.OpenBank:6 C13.Vertical.Service:4 C13.Translate:18")
+  calls("SlotTheory",
+    "Coh.RTheory:4 PhaseRF.KernelTheory:4 ST.CheapService:6 PhaseRF.InputThm:7 " \
+    "C04.Construction:8 PacketRF.Pricing:4 Coh.RFUITheory:4 Paired.StageTheory:11 " \
+    "Cones.CostTheory:4 Trials.BatchService:14 Trials.SeparatorThm:5 Rot.RTheory:5 " \
+    "PhaseRF.CollisionThm:8 C13.OpenBank:4 C14.DrumAPI:6")
+  calls("PhaseRF.KernelTheory",
+    "PhaseRF.PrSlotTheory:4 ST.CheapService:7 ST.UpgradeService:6 PhaseRF.InputThm:6 " \
+    "C08.PhasePriceTheory:6 Coh.KDTheory:5 Trials.SeparatorThm:4 ST.CosetService:6 " \
+    "ST.FinishService:6 PhaseRF.PushThm:6 PhaseRF.CollisionThm:6 Renew.StableRankTheory:4 " \
+    "Renew.HatTheory:6 Renew.RawTheory:7 Renew.AbilityTheory:4 " \
+    "C13.Cube.Grading.TilingTheory:7 PhaseV.ProfileTheory:9 C13.Cube.Grade:7 " \
+    "C13.Vertical.Service:6")
+  calls("PhaseRF.PrSlotTheory",
+    "ST.CheapService:8 ST.UpgradeService:7 Trials.SeparatorThm:6 PhaseRF.CollisionThm:7 " \
+    "Renew.HatTheory:7 Renew.RawTheory:8 Renew.AbilityTheory:5 C13.Cube.Grade:15 " \
+    "C13.Vertical.Service:7")
+  model("Pen.Steps", "Pen.steps", "")
+  model("Pen.Laws", "Pen.laws", "Pen.Steps")
+  model("VMark.JointTheory", "VMark.jointTheory", "Pen.Laws Coh.MarkerAPI")
+  model("Cones.LoomTheory", "Cones.loomTheory",
+    "PacketRF.Pricing Coh.HorizontalAPI Coh.HJetAPI Coh.JetShortenAPI Coh.HWallsAPI")
+  model("VMark.PECTheory", "VMark.Paint.theory",
+    "VMark.JointTheory Coh.MarkerAPI Cones.LoomTheory Coh.HJetAPI Coh.HWallsAPI " \
+    "Tower.BaseMultAPI LitMult.Arithmetic Pen.Laws")
+  model("PhaseV.MaskTheory", "PhaseV.maskTheory",
+    "Pen.Laws Coh.HJetAPI Coh.HorizontalAPI VMark.JointTheory VMark.PECTheory")
+  model("VMark.VerticalTheory", "VMark.verticalTheory",
+    "Coh.MarkerAPI Pen.Steps VMark.JointTheory VMark.PECTheory")
+  model("VMark.TwoPair", "SecondDiff.twoPair",
+    "Pen.Steps Cones.LoomTheory LitMult.Arithmetic Tower.BaseMultAPI Coh.MarkerAPI " \
+    "Coh.HJetAPI JetLaw PacketRF.Pricing VMark.JointTheory VMark.PECTheory")
+  model("Cones.CostTheory", "Cones.CostProof.provide",
+    "SlotTheory Coh.MarkerAPI Coh.HJetAPI PacketRF.Shortening Cones.LoomTheory JetLaw")
+  model("PhaseV.ProfileTheory", "PhaseV.profileTheory",
+    "Pen.Laws Eul.GramTheory VMark.JointTheory VMark.PECTheory PhaseV.MaskTheory " \
+    "PhaseRF.KernelTheory")
+  model("PhaseRF.PushThm", "PhaseRF.pushService",
+    "EvalTheory PhaseRF.KernelTheory TensorPressureTheory")
+  model("ST.UpgradeService", "ST.upgrade",
+    "EvalTheory PhaseRF.KernelTheory PhaseRF.PrSlotTheory ST.CheapService")
+  model("ST.FinishService", "ST.finish",
+    "EvalTheory PhaseRF.KernelTheory ST.CheapService ST.CosetService")
+  model("PhaseRF.InputThm", "PhaseRF.inputThm",
+    "EvalTheory PhaseRF.KernelTheory SlotTheory ST.UpgradeService")
+  model("C08.PhasePriceTheory", "C08.phasePriceTheory",
+    "EvalTheory PhaseRF.KernelTheory PhaseRF.InputThm")
+  model("Renew.HatTheory", "Renew.hatTheory",
+    "EvalTheory ST.UpgradeService PhaseRF.KernelTheory PhaseRF.PrSlotTheory " \
+    "PhaseRF.InputThm C08.PhasePriceTheory TensorPressureTheory Renew.StableRankTheory")
+  model("Coh.KDTheory", "Coh.kdTheory",
+    "EvalTheory PhaseRF.KernelTheory ST.UpgradeService C08.PhasePriceTheory")
+  model("Trials.SeparatorThm", "Trials.separation",
+    "PhaseRF.KernelTheory SlotTheory PhaseRF.PrSlotTheory")
+  model("PacketRF.VMarkSeed", "PacketRF.vMarkSeed",
+    "Pen.Laws WallDetTheory PacketRF.Shortening")
   calls("Sheet.MirrorExists",
     "Sheet.BackAPI:4")
   calls("Sheet.BackAPI",
@@ -1171,6 +1237,52 @@ BEGIN {
     "Rostrum.Panorama:4")
   calls("RankCircuits.Spectrum.WAPI",
     "Rostrum.Backend:5 Rostrum.Supplied:5 Rostrum.Panorama:5")
+  calls("Pen.Steps",
+    "Pen.Laws:4 VMark.TwoPair:4 Paired.ClearTheory:5 Paired.StageTheory:13 " \
+    "Paired.AntiTheory:5 Paired.Theory:6 VMark.VerticalTheory:5 Mix.EnergyService:4 " \
+    "C13.Match.Service:4 C13.Amp.Service:4 C15.Stage:5")
+  calls("Pen.Laws",
+    "PacketRF.VMarkSeed:4 VMark.JointTheory:4 VMark.PECTheory:11 SF.JointTheory:4 " \
+    "Pen.WordService:4 C06.Stage:12 PhaseV.MaskTheory:4 Trials.BatchService:6 C07.RawThm:9 " \
+    "PhaseV.CrossingTheory:11 Rot.UnaryTheory:5 Rot.RTheory:4 PhaseV.RebaseTheory:6 " \
+    "C07.Stage:17 C12.Calibration:9 Diag.BakeTheory:6 Renew.ExtensionTheory:4 C12.Stage:8 " \
+    "Mix.Construction:6 C13.OpenBank:5 PhaseV.ProfileTheory:4 C13.Cube.Grade:8 " \
+    "C13.Vertical.Service:5 C13.Translate:11 Mix.ShearAPI:6")
+  calls("VMark.JointTheory",
+    "VMark.PECTheory:4 VMark.TwoPair:12 Paired.StageTheory:4 Paired.AntiTheory:13 " \
+    "Trials.Kit.FrameLaw:4 PhaseV.MaskTheory:7 VMark.VerticalTheory:6 " \
+    "PhaseV.CrossingTheory:13 PhaseV.RebaseTheory:11 C07.Stage:18 PhaseV.ProfileTheory:6 " \
+    "C13.Cube.Grade:9 C13.Translate:22")
+  calls("Cones.LoomTheory",
+    "VMark.PECTheory:6 VMark.TwoPair:5 Paired.StageTheory:7 Cones.CostTheory:8 " \
+    "Trials.BatchService:11 C13.Translate:5")
+  calls("VMark.PECTheory",
+    "VMark.TwoPair:13 Paired.StageTheory:5 Paired.AntiTheory:12 PhaseV.MaskTheory:8 " \
+    "Trials.BatchService:7 VMark.VerticalTheory:7 PhaseV.CrossingTheory:14 " \
+    "PhaseV.RebaseTheory:9 C07.Stage:19 PhaseV.ProfileTheory:7 C13.Cube.Grade:10 " \
+    "C13.Translate:10")
+  calls("PhaseV.MaskTheory",
+    "Trials.BatchService:15 C07.RawThm:8 PhaseV.CrossingTheory:15 PhaseV.RebaseTheory:8 " \
+    "C07.Stage:20 PhaseV.ProfileTheory:8 C13.Translate:23")
+  calls("VMark.VerticalTheory",
+    "PhaseV.CrossingTheory:17 PhaseV.RebaseTheory:13 C13.OpenBank:9")
+  calls("VMark.TwoPair", "Paired.StageTheory:6 Trials.BatchService:10")
+  calls("Cones.CostTheory", "Trials.BatchService:12 C13.Translate:13")
+  calls("PhaseV.ProfileTheory", "C13.Cube.Grade:11")
+  calls("PhaseRF.PushThm",
+    "C07.Stage:12 Renew.AbilityTheory:8 C13.Cube.Grading.TilingTheory:8 C13.Cube.Grade:6 " \
+    "C13.Translate:17 ShortRank:20")
+  calls("ST.UpgradeService",
+    "PhaseRF.InputThm:8 Coh.KDTheory:6 C07.Stage:10 Renew.HatTheory:5 Renew.AbilityTheory:9")
+  calls("ST.FinishService", "C07.Stage:11")
+  calls("PhaseRF.InputThm", "C08.PhasePriceTheory:7 Renew.HatTheory:8 Renew.RawTheory:6")
+  calls("C08.PhasePriceTheory",
+    "Coh.KDTheory:7 C09.Spine:8 Renew.HatTheory:9 Renew.RawTheory:5 Renew.AbilityTheory:7 " \
+    "C13.Cube.Grading.TilingTheory:6 ShortRank:24")
+  calls("Renew.HatTheory", "Renew.RawTheory:9 Renew.AbilityTheory:10")
+  calls("Coh.KDTheory", "RestrictionTheory:6 Coh.RFUITheory:5")
+  calls("Trials.SeparatorThm", "C07.RawThm:11")
+  calls("PacketRF.VMarkSeed", "C06.Stage:8 C07.RawThm:6")
   provider("HW.AR.StrikeAPI", "AR.strikeAPI", 0,
     "C02.LiftAPI:10 Stamp.Readout:4 CT.Radio:6 CT.LocalRays:6 Print.LatticeGoal:4 " \
     "Graph.SampleGoal:5 BookData.Creation:4 C04.Company:6 C04.PairSupply:6 BookData.Casting:5 " \
@@ -1284,6 +1396,26 @@ index($1, "public theorem " j "JetLaw ")==1 ||
 index($1, "public theorem " j "RankCircuits.PrismAPI ")==1 ||
   index($1, "public theorem " j "RankCircuits.Spectrum.WAPI ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(RankCircuits[.]PrismAPI|RankCircuits[.]Spectrum[.]WAPI)[)]", "") }
+index($1, "public theorem " j "Pen.Steps ")==1 ||
+  index($1, "public theorem " j "Pen.Laws ")==1 ||
+  index($1, "public theorem " j "VMark.JointTheory ")==1 ||
+  index($1, "public theorem " j "Cones.LoomTheory ")==1 ||
+  index($1, "public theorem " j "VMark.PECTheory ")==1 ||
+  index($1, "public theorem " j "PhaseV.MaskTheory ")==1 ||
+  index($1, "public theorem " j "VMark.VerticalTheory ")==1 ||
+  index($1, "public theorem " j "VMark.TwoPair ")==1 ||
+  index($1, "public theorem " j "Cones.CostTheory ")==1 ||
+  index($1, "public theorem " j "PhaseV.ProfileTheory ")==1 ||
+  index($1, "public theorem " j "PhaseRF.PushThm ")==1 ||
+  index($1, "public theorem " j "ST.UpgradeService ")==1 ||
+  index($1, "public theorem " j "ST.FinishService ")==1 ||
+  index($1, "public theorem " j "PhaseRF.InputThm ")==1 ||
+  index($1, "public theorem " j "C08.PhasePriceTheory ")==1 ||
+  index($1, "public theorem " j "Renew.HatTheory ")==1 ||
+  index($1, "public theorem " j "Coh.KDTheory ")==1 ||
+  index($1, "public theorem " j "Trials.SeparatorThm ")==1 ||
+  index($1, "public theorem " j "PacketRF.VMarkSeed ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(Pen[.](Steps|Laws)|VMark[.](JointTheory|PECTheory|VerticalTheory|TwoPair)|Cones[.](LoomTheory|CostTheory)|PhaseV[.](MaskTheory|ProfileTheory)|PhaseRF[.](PushThm|InputThm)|ST[.](UpgradeService|FinishService)|C08[.]PhasePriceTheory|Renew[.]HatTheory|Coh[.]KDTheory|Trials[.]SeparatorThm|PacketRF[.]VMarkSeed)[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 # The statement of the Gaussian lift no longer takes the reset theorem.
@@ -1318,7 +1450,7 @@ END {
   for (key in original) if (!found[key]) exit 1
   for (slot in required) exit 1
   for (title in expected) exit 1
-  if (removed!=83 || users!=71 || models!=224 || stage!=1 || lifts!=1) exit 1
+  if (removed!=102 || users!=60 || models!=307 || stage!=1 || lifts!=1) exit 1
 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in

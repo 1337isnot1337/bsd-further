@@ -143,7 +143,7 @@ lemma detector_cross (hu : u.DP (yAxes p)) (r) :
   refine ⟨x ⊔ L.vRect u r, sup_le b (H.vRect_le hu r), ?_⟩
   rw [H.detector_eq hu, e, Ob.cross, Ob.cross, Cut.sup_mul_cut, sup_assoc]
 
-variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [VMark.PECTheory]
+variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
 
 lemma law (hu : u.DP (yAxes p)) :
     (L.net u).Law L.k.B (.diag (yAxes p) (zAxes p) u L.target)
@@ -274,7 +274,7 @@ lemma stroke_kills (j) : L.stroke.im ≤ L.hGaze.rect j := by
 
 variable [T.Laws] [T.Levels] [T.Bridge]
 
-lemma seen [W.TorComplete] [VMark.PECTheory] (j) :
+lemma seen [W.TorComplete] (j) :
     L.player.cut m.finish ≤ L.player.endY.cross L.player.z (L.player.up.rect j) (L.player.across.rect j) := by
   apply sup_le
   · have le := H.cut_rectangle H.finish_dp (H.quarter j) rfl
@@ -302,7 +302,7 @@ lemma turn_detector (hu : u.DP (yAxes p)) {r} (hr : L.Gen r) (ne : L.label r ≠
   rw [Charge.loc_local, H.vobj hu, axisH, Place.red_mul_red]
   exact ((W.place m.p).tor_red H.pos.le _).strict
 
-variable [W.TorComplete] [VMark.PECTheory]
+variable [W.TorComplete]
 
 private lemma le_comap (hu : u.DP (yAxes p)) {B : W.C.Ob} {f : W.C.Arr}
     (on : f :ₒ B ⟶ (L.vert.obj u * L.axisH L.target)) (x : W.C.Cut) :
@@ -337,8 +337,6 @@ lemma wall_detect (hu : u.DP (yAxes p)) {s t} (pen : T.Pencil L.step s t) :
     · exact h.trans inf_le_right
   · rintro ⟨⟨b,h⟩,⟨_,k⟩⟩
     exact ⟨b,fun r hr ne => H.turn_detector hu hr ne pen ▸ le_inf (h r hr ne) (k r hr ne)⟩
-
-variable [Pen.Steps] [VMark.JointTheory]
 
 lemma switch : L.Exchange := by
   obtain ⟨s,t,pen⟩ := T.exists_pencil H.step

@@ -41,7 +41,7 @@ def lowSlope : SLaw := (F.degree Ω u (-1)).slope.reflect
 
 end
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
+variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor] [C.Length] [C.Complete] [Laws T C]
 
 lemma Flat.degree (hx : F.Flat Ω X) (hf : F.Ready Ω) (hu : Good Ω u) (b) :
     (F.degree Ω u b).deg (X 0) = b * len (X u) :=

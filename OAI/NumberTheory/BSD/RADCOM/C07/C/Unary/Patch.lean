@@ -39,7 +39,7 @@ variable {η : N.Map G}
 
 namespace Coupon
 
-variable [G.Ab] [G.Biexact] [G.Compatible KB] [T.Laws] [Laws]
+variable [G.Ab] [G.Biexact] [G.Compatible KB] [T.Laws]
 
 lemma Stage.hom_pair {F F' : Pen T G} (h : c.Stage F) (h' : c.Stage F')
     (hs : F.supp = F'.supp) (hd : F.dom = F'.dom) {a b}
@@ -55,7 +55,7 @@ lemma Stage.hom_pair {F F' : Pen T G} (h : c.Stage F) (h' : c.Stage F')
 
 variable [N.Linear KB] [η.Total] [η.Linear KB] [η.ExactOn]
 
-omit [G.Ab] [G.Biexact] [G.Compatible KB] [T.Laws] [Laws] in
+omit [G.Ab] [G.Biexact] [G.Compatible KB] [T.Laws] in
 lemma Valid.pieceMap_add (hc : c.Valid η v) (hv : v.Valid) (j i)
     {u d} (hu : u ∈ c.Z.dom) (hd : d ∈ v.pen.dom) :
     c.pieceMap η v j i (u+d) = (c.Z.obj u).id * η.arr (v.proj j i d) :=
@@ -123,7 +123,7 @@ lemma patched :
       (fun i d => v.proj j i d * U.id) :=
   patched_patch (fun _ hd => PointPart.pushT (h.valid.part j hd) U.tensorRight) h.hom
 
-lemma fine [T.Laws] [Laws] [N.Ab] : ((patch R).apply v).Fine :=
+lemma fine [T.Laws] [N.Ab] : ((patch R).apply v).Fine :=
   h.patched.fine h.valid.toDomain h.valid.nonempty h.finePiece
     (fun i => (R i).supp v) (fun i => (R i).dom v) h.hom
 
@@ -154,7 +154,7 @@ lemma stagePiece (i) : c.Stage ((R i).g η v) :=
   (hc.loose h.valid).stage.change ((h.finePiece i).pushT η)
     ((R i).g_supp ..) ((R i).g_dom ..)
 
-variable [N.Ab] [T.Laws] [Laws]
+variable [N.Ab] [T.Laws]
 
 lemma stage : c.Stage ((patch R).g η v) :=
   (hc.loose h.valid).stage.change (h.fine.pushT η) rfl rfl

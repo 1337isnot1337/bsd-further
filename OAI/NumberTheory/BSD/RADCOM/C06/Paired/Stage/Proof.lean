@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
@@ -43,7 +43,7 @@ open SF HMat Cones Sheet Filter OAI.NumberTheory.HeckeWeil.AR
 
 lemma high_split {p : Finset Pos} {A : HMat ℕ} (ha : A ∈ high p) :
     ∃ B C, Split p B C ∧ B+C ∈ high p ∧ A ≤ B+C := by
-  obtain ⟨q, _, le⟩ := Pen.bound_diag ((high_domain p).width ha).on
+  obtain ⟨q, _, le⟩ := HMat.bound_diag ((high_domain p).width ha).on
   have high := (high_domain p).upper ha ((Width.diagId _).rat_smul q) le
   obtain ⟨B,C,f,e⟩ := (fit_of_high high ((Diagonal.diagId _).rat_smul q)).split
   exact ⟨B,C,f,e ▸ high,e ▸ le⟩
@@ -76,7 +76,7 @@ lemma tape_obj (v : VMark T h W P) (k : Chamber) (p A) :
   change (family v p (_+0)).T _ = _
   rw [add_zero]; rfl
 
-variable [W.TorComplete] [VMark.PECTheory] [VMark.JointTheory] (S : Session v p K)
+variable [W.TorComplete] (S : Session v p K)
 include S
 
 lemma tape_sound (k : Chamber) :
@@ -88,7 +88,6 @@ lemma tape_sound (k : Chamber) :
   exact (good.sound (fun _ _ => W.neutral_tape ..)).over h.subset
     h.sound.domain h.sound.nonempty
 
-omit [VMark.JointTheory] in
 lemma shadow_flat (g : k.Good) (hr : r ∈ P) :
     (tape v k p).gen.FlatCut (shadow v k p r) := by
   refine (pec S (Finset.Subset.refl p) k).flat.comap_iso (fun _ => id)
@@ -114,7 +113,6 @@ lemma forClear (g : k.Good) (hr : r ∈ P) :
   · exact ((tape_sound S k).pull fits (ne.mono sub)).over sub (high_domain p) ne
   · exact ((shadow_flat S g hr).pull (marks p) fits.allowed 0).over sub
 
-omit [VMark.JointTheory] in
 lemma shadow_read (g : k.Good) (hr : r ∈ P) (ha : A ∈ high p) :
     (W.r ((finalTape v k p).obj A) - len (finalShadow v k p r A)) / k.unit p =
       (k.readings v p).whole A := by
@@ -131,7 +129,6 @@ lemma shadow_read (g : k.Good) (hr : r ∈ P) (ha : A ∈ high p) :
     (measure_eq S g (Finset.Subset.refl p) ar).symm
 
 variable
-  [Pen.Steps] [LoomTheory]
   {k : ℕ → Chamber}
 
 lemma clearing {L : Filter ℕ} (w : Chamber.Shrinks L k) (hr : r ∈ P) :
@@ -167,8 +164,6 @@ lemma displays [W.Dense] [W.Trimmed] [W.Monster] [W.Scaled] [ClearTheory]
 end
 
 public theorem proveTheory
-    [VMark.JointTheory] [VMark.PECTheory] [VMark.TwoPair] [LoomTheory]
-    [Pen.Steps]
     [ClearTheory]
     : StageTheory where
   stage S w := ⟨series S w, displays S w⟩

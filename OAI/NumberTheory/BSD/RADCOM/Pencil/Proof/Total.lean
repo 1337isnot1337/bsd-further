@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Proof.Propagation
 
@@ -233,7 +234,7 @@ theorem axes (h : (F.over B).RawEx) : (grading F).Axes B := by
   exact ⟨q,_,_,hq,P,⟨hd,P.step.nonneg,fun hu => h.step hu hi hq.le⟩,
     fun u hu => (epi_iff P (h.width hu)).mp (ex u hu).epi⟩
 
-theorem ex_hull [Steps] (h : (F.over B).RawEx) :
+theorem ex_hull (h : (F.over B).RawEx) :
     (F.over (hull F.supp B)).Ex where
   toLex := Full.lex.over (fun _ hu => Full.mem hu.1) h.toGrid.hull
   epi hu hon hs p := by
@@ -243,7 +244,7 @@ theorem ex_hull [Steps] (h : (F.over B).RawEx) :
 end Total
 
 /-- Lex extension gives Ex extension over the upper hull. -/
-theorem extension_ex [T.Laws] [Steps] (hf : F.RawEx)
+theorem extension_ex [T.Laws] (hf : F.RawEx)
     {G : Pen T C} (hs : G.supp = F.supp) (hd : G.dom = all F.supp)
     (e : G.EqOn F F.dom) (hg : G.Lex) :
     (G.over (hull F.supp F.dom)).Ex := by

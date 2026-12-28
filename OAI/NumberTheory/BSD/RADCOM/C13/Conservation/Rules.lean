@@ -27,7 +27,7 @@ variable {m u s : Finset ℕ} {t b x y : HMat ℕ} {c : Color} {p v : QRow ℕ}
 variable {T : Tower} {W : Coh} {F : Pen T W.C} {L H X : HMat ℕ → W.G.Cut}
 
 theorem Mixed.engine
-    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] (h : Mixed F m u t)
+    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] (h : Mixed F m u t)
     : Engine F m u t :=
   ⟨h, h.rule, intervalRule⟩
 

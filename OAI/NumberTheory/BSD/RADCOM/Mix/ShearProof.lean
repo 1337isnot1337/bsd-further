@@ -31,8 +31,7 @@ lemma fits_wall (h : b.CanShear i v) (hq : b.OK Q) (hw : b.Row w) :
   · rw [← wall_pull]
     exact h.fits
 
-variable [Pen.Laws]
-    {T : Tower} [T.Laws] [T.CoreBridge] {W : Coh} [W.Coords]
+variable {T : Tower} [T.Laws] [T.CoreBridge] {W : Coh} [W.Coords]
     {M : Mix T W a} [M.Core] {f : HMat ℕ → W.C.Arr}
 
 lemma ShearIso.map_wall (g : M.ShearIso b S f) (h : b.CanShear i v)
