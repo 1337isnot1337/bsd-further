@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Square.RowHt
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
 
 @[expose] public section
 noncomputable section
@@ -34,9 +35,14 @@ theorem Clear.mono (h : Clear A b r) (hrs : r ≤ s) : Clear A b s := {
   row := h.row.trans hrs
 }
 
+private theorem commonClear_lower [Nonempty α] (F : α → Matrix ι κ K) :
+    0 ∈ lowerBounds {r | ∃ b, ∀ i, Clear (F i) b r} := by
+  rintro _ ⟨_, h⟩
+  exact (h (Classical.arbitrary α)).nonneg
+
 theorem commonPrice_le [Nonempty α] {F : α → Matrix ι κ K} (h : ∀ i, Clear (F i) b r)
     : commonPrice F ≤ r :=
-  csInf_le ⟨0, fun _ ⟨_, e⟩ => (e (Classical.arbitrary α)).nonneg⟩ ⟨b, h⟩
+  csInf_le ⟨0, commonClear_lower F⟩ ⟨b, h⟩
 
 theorem Clear.rowPrice_le (h : Clear A b r) : rowPrice A ≤ r := commonPrice_le fun _ => h
 
@@ -95,14 +101,14 @@ private theorem commonClear_nonempty (F : α → Matrix ι κ K)
     IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors (𝓞 K))
       (fun z : α × ι × κ => F z.1 z.2.1 z.2.2)
   have b_ne : (b : K) ≠ 0 := by exact_mod_cast nonZeroDivisors.ne_zero hb
-  refine ⟨⨆ i, max (house (b:K)) (rowHt ((b:K) • F i)), (b : K), fun i => ?_⟩
-  have le :=
-    le_ciSup (Set.finite_range (fun i => max (house (b : K)) (rowHt ((b : K) • F i)))).bddAbove i
-  refine ⟨b_ne, b.property, fun j k => ?_, (max_le_iff.mp le).1, (max_le_iff.mp le).2⟩
-  obtain ⟨a, ha⟩ := h (i, j, k)
-  change (a : K) = ((b : K) • F i) j k at ha
-  rw [← ha]
-  exact a.property
+  obtain ⟨r, hr⟩ := (Set.finite_range fun i => rowHt ((b : K) • F i)).bddAbove
+  refine ⟨max (house (b : K)) r, (b : K), fun i => ?_⟩
+  refine ⟨b_ne, b.property, fun j k => ?_, le_max_left .., le_max_of_le_right ?_⟩
+  · obtain ⟨a, ha⟩ := h (i, j, k)
+    change (a : K) = ((b : K) • F i) j k at ha
+    rw [← ha]
+    exact a.property
+  · exact hr (Set.mem_range_self i)
 
 theorem commonPrice_exists {F : α → Matrix ι κ K} (h : commonPrice F < r)
     : ∃ b, ∀ i, Clear (F i) b r := by
@@ -115,23 +121,27 @@ theorem rowPrice_exists (h : rowPrice A < r) : ∃ b, Clear A b r := by
 
 variable [Nonempty α] (F G : α → Matrix ι κ K)
 
+private theorem commonPrice_glb :
+    IsGLB {r | ∃ b, ∀ i, Clear (F i) b r} (commonPrice F) :=
+  isGLB_csInf (commonClear_nonempty F) ⟨0, commonClear_lower F⟩
+
 theorem commonPrice_nonneg : 0 ≤ commonPrice F :=
-  le_csInf (commonClear_nonempty _) (fun _ ⟨_, e⟩ => (e (Classical.arbitrary α)).nonneg)
+  (commonPrice_glb F).2 (commonClear_lower F)
 
 theorem rowPrice_nonneg (A : Matrix ι κ K) : 0 ≤ rowPrice A := commonPrice_nonneg _
 
 theorem commonPrice_add : commonPrice (fun i => F i + G i) ≤ commonPrice F + commonPrice G + 1 := by
-  refine le_of_forall_pos_le_add fun ε h => ?_
-  obtain ⟨_, f⟩ := commonPrice_exists (lt_add_of_pos_right (commonPrice F) (half_pos h))
-  obtain ⟨_, g⟩ := commonPrice_exists (lt_add_of_pos_right (commonPrice G) (half_pos h))
-  exact (commonPrice_le (fun i => (f i).add (g i))).trans_eq (by ring)
+  rw [← sub_le_iff_le_add]
+  apply ((commonPrice_glb F).add (commonPrice_glb G)).2
+  rintro _ ⟨_, ⟨_, f⟩, _, ⟨_, g⟩, rfl⟩
+  exact sub_le_iff_le_add.mpr (commonPrice_le fun i => (f i).add (g i))
 
 theorem rowPrice_add (A B : Matrix ι κ K) : rowPrice (A + B) ≤ rowPrice A + rowPrice B + 1 :=
   commonPrice_add (fun (_ : Unit) => A) (fun _ => B)
 
 theorem commonPrice_neg : commonPrice (fun i => - F i) = commonPrice F := by
   have le (F : α → Matrix ι κ K) : commonPrice (fun i => - F i) ≤ commonPrice F :=
-    le_csInf (commonClear_nonempty _) (fun _ ⟨_, e⟩ => commonPrice_le (fun i => (e i).neg))
+    (commonPrice_glb F).2 (fun _ ⟨_, e⟩ => commonPrice_le (fun i => (e i).neg))
   apply le_antisymm (le F)
   simpa using le (fun i => - F i)
 
@@ -149,10 +159,9 @@ variable [Fintype κ] [Finite ρ]
 
 theorem commonPrice_mul [Finite α] [Nonempty α] (F : α → Matrix ι κ K) (G : α → Matrix κ ρ K)
     : commonPrice (fun i => F i * G i) ≤ commonPrice F + commonPrice G := by
-  refine le_of_forall_pos_le_add fun ε h => ?_
-  obtain ⟨_, f⟩ := commonPrice_exists (lt_add_of_pos_right (commonPrice F) (half_pos h))
-  obtain ⟨_, g⟩ := commonPrice_exists (lt_add_of_pos_right (commonPrice G) (half_pos h))
-  exact (commonPrice_le (fun i => (f i).mul (g i))).trans_eq (by ring)
+  apply ((commonPrice_glb F).add (commonPrice_glb G)).2
+  rintro _ ⟨_, ⟨_, f⟩, _, ⟨_, g⟩, rfl⟩
+  exact commonPrice_le fun i => (f i).mul (g i)
 
 theorem rowPrice_mul (A : Matrix ι κ K) (B : Matrix κ ρ K)
     : rowPrice (A * B) ≤ rowPrice A + rowPrice B :=
