@@ -141,7 +141,7 @@ theorem push_on (i k) : (s.push i k).n i = min (s.n i + k) (p.full i) := by simp
 
 @[simp]
 theorem push_off (i k j) (ne : j ≠ i) : (s.push i k).n j = s.n j := by
-  rw [push_n, if_neg ne]
+  rw [push_n, ite_eq_right ne]
 
 theorem n_le_push (i k j) : s.n j ≤ (s.push i k).n j := s.lower (Pi.single i k) j
 
