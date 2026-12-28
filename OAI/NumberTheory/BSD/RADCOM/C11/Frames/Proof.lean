@@ -7,7 +7,6 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Label.Tensor
 import OAI.NumberTheory.BSD.RADCOM.C11.World.Iso
 import OAI.NumberTheory.BSD.RADCOM.C11.Frames.Cyl
 import OAI.NumberTheory.BSD.RADCOM.C11.Gram.Thin
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 
 /-!
@@ -112,7 +111,6 @@ private theorem gram_marg
 variable [C.Biexact]
 
 public theorem assemble
-    [C11EC.CodeFacts]
     {a : ℕ} (ha : 0 < a) (hb : (β : ℝ) = (a : ℝ)⁻¹)
     (hw : w.Valid) (hP : P.Rich w.words) (h : j.Valid w P L) (hc : Fintype.card I = 4 * a)
     : ∃ e : StageE W a I, e.Valid w.words P := by

@@ -169,9 +169,6 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Kit
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Mirror
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringService
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeProvider
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.Diagram
-import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathProvider
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Detect
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Horizontal
 import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Literal
@@ -446,14 +443,9 @@ theorem Join.C10.Spine : C10.Spine :=
     Variation.amplification MRP.recordLaws MRP.recordEstimate MRP.projection MRP.recordSelection
     C11.GridRich.gridRich_service
 
-theorem Join.C11EC.CodeFacts : C11EC.CodeFacts := from_providers C11EC.provide_codeFacts
-
-theorem Join.C11EC.PathFacts : C11EC.PathFacts := from_providers C11EC.provide_pathFacts
-
 theorem Join.C11.Stage : C11.Stage :=
   from_providers C11.stage Join.Coh.Limit.Theory Coh.Limit.FlattenProof.flattenTheory
-    Diag.Padding.padTheory Join.C11EC.CodeFacts Join.C11EC.PathFacts
-    C11EC.provide_incidenceFacts
+    Diag.Padding.padTheory
 
 theorem Join.C12.Stage : C12.Stage :=
   from_providers C12.stage C12.calibration Join.Pen.Laws Eul.gramTheory

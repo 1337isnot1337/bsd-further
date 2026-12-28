@@ -67,7 +67,7 @@ private theorem stable_slots (hr : p.Ready) {n} (s : Grid.Slots (Fin n)) (i j)
     (stabilizer (p.c.hi a)).mul_mem (hr.move _ a).2 (hr.touch _ a).2
   ⟩
 
-public theorem project [C.Ab] [C11EC.CodeFacts] [C11EC.PathFacts]
+public theorem project [C.Ab]
     (h : p.Valid) (hr : p.Ready) (n : ℕ)
     : ∃ m > n, ∃ P, p.Projected m P := by
   obtain ⟨m, mn, b, cols, iso⟩ := h.cols n
