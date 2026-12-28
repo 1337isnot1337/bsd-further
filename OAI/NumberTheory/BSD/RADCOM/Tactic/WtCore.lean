@@ -486,13 +486,19 @@ def quickEq (solve : Expr → M (Option Expr)) (x y : Expr) : M (Option Expr) :=
 
 /-- Given `h : R x u` and goal `R x y`, reduce the goal to `u ≤ y` by transitivity.
 Try the instance before recursing, as an arbitrary membership need not respect order. -/
-def mkChain? (goal : Expr) (r : Relation) (x u y h : Expr) : MetaM (Option (Expr × Expr)) :=
+def mkChain? (goal : Expr) (r : Relation) (x y ty h : Expr) : MetaM (Option (Expr × Expr)) :=
   observing? do
     let rel := goal.appFn!.appFn!
     -- Membership.mem takes the container first.
     let rel ← match r with
       | .le => pure rel
       | .mem => whnfD (← mkAppM ``flip #[rel])
+    -- A hypothesis may display membership in the underlying carrier of a cut.
+    -- Infer the middle term in the goal's relation before looking for its order.
+    let u ← mkFreshExprMVar (← inferType y)
+    unless ← matchesDefEq (mkApp2 rel x u) ty do failure
+    let u ← instantiateMVars u
+    if ← hasAssignableMVar u then failure
     let bound ← mkAppM ``LE.le #[u, y]
     let step ← mkAppOptM ``Trans.trans
       #[none, none, none, rel, bound.appFn!.appFn!, rel, none, x, u, y, h]
@@ -536,8 +542,7 @@ def searchStep (solve : Expr → M (Option Expr)) (goal : Expr) : M (Option Expr
   | .rel r x y =>
     for rule in ← rules (.left r) x do
       let some (ty, h) ← matchRule solve (.left r) rule x | continue
-      let .rel _ _ u := view ty | continue
-      let some (bound, step) ← mkChain? goal r x u y h | continue
+      let some (bound, step) ← mkChain? goal r x y ty h | continue
       if let some hu ← solve bound then
         return some (mkApp step hu)
   | _ => pure ()
