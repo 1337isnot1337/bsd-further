@@ -37,23 +37,22 @@ lemma Rail.avg {p : Nat.Primes} {d θ : ℝ} (R : Rail d θ)
       (fun t => ∫ z, F (pairAt φ z.2) ∂R.strip (Ioc (t+a) (t+b)))
       (max (b-a) 0 * ∫ v, F v ∂pair φ) := by
   rw [← int_map (pair_mp φ) F hm.aestronglyMeasurable]
-  have vol (t : ℝ) : (volume.restrict (Ioc (t+a) (t+b))).real univ = max (b-a) 0 := by
-    rw [measureReal_def, Measure.restrict_apply_univ, ← measureReal_def,
-      volume_real_Ioc, add_sub_add_left_eq_sub]
+  have vol (t : ℝ) : (volume (Ioc (t + a) (t + b))).toReal = max (b - a) 0 := by
+    rw [← measureReal_def, volume_real_Ioc, add_sub_add_left_eq_sub]
   by_cases h : θ ≠ π/2
   · apply ShiftMean.of_eq
     intro t
-    rw [R.strip_gaussian (ht.irrational h) measurableSet_Ioc measure_Ioc_lt_top.ne,
-      integral_fun_snd (fun v => F (pairAt φ v)), vol, smul_eq_mul]
+    rw [← integral_map measurable_snd.aemeasurable
+        (hm.fun_comp (measurable_pairAt φ)).aestronglyMeasurable,
+      R.strip_velocity (ht.irrational h) measurableSet_Ioc measure_Ioc_lt_top.ne,
+      integral_smul_measure, smul_eq_mul, vol]
   push Not at h
   subst θ
   rcases hφ with rfl|rfl
   · have eq (v) : pairAt (π/2) v = v := by simp [pairAt]
     simp_rw [eq]
     have mp : MeasurePreserving (fun v => (v.2,-v.1)) (gauss.prod gauss) (gauss.prod gauss) := by
-      have swap : MeasurePreserving Prod.swap (gauss.prod gauss) (gauss.prod gauss) :=
-        ⟨by fun_prop, Measure.prod_swap⟩
-      exact ((MeasurePreserving.id gauss).prod gauss_neg).comp swap
+      exact ((MeasurePreserving.id gauss).prod gauss_neg).comp Measure.measurePreserving_swap
     have val := quarter_avg mp hm hb (c := c) (fun v => hc v.1 v.2)
     rw [add_self_div_two, probReal_univ, one_mul] at val
     rw [val]
@@ -63,8 +62,7 @@ lemma Rail.avg {p : Nat.Primes} {d θ : ℝ} (R : Rail d θ)
     simp only [Nat.cast_one, one_mul, add_right_comm t _ d] at mps
     rw [quarter_avg mps (hm.fun_comp measurable_snd) (c := c)
         (fun z => hb z.2) (fun z => by simpa [railShift, rot] using hc z.2.1 z.2.2)]
-    rw [measureReal_def, R.strip_univ measurableSet_Ioc, ← measureReal_def, volume_real_Ioc,
-      add_sub_add_left_eq_sub]
+    rw [measureReal_def, R.strip_univ measurableSet_Ioc, vol]
   · have eq (v) : pairAt (2*(π/2)) v = (v.1,-v.1) := by
       rw [show 2*(π/2) = π by ring]
       simp [pairAt]
@@ -73,7 +71,8 @@ lemma Rail.avg {p : Nat.Primes} {d θ : ℝ} (R : Rail d θ)
     intro t
     have hh := int_map (R.strip_marginal (s := Ioc (t+a) (t+b)) measurableSet_Ioc)
       (fun v => F (v.2,-v.2)) (by exact (hm.fun_comp (by fun_prop)).aestronglyMeasurable)
-    rw [integral_fun_snd (fun x => F (x,-x)), vol, smul_eq_mul] at hh
+    rw [integral_fun_snd (fun x => F (x,-x)), measureReal_def, Measure.restrict_apply_univ,
+      vol, smul_eq_mul] at hh
     rw [integral_fun_fst (fun x => F (x,-x)), probReal_univ, one_smul]
     exact hh
 
