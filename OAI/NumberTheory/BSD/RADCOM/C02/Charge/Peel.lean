@@ -62,13 +62,8 @@ public lemma dilate (P : Peel A z τ f b e) (hc : 0 ≤ c) :
 public lemma light {V : Matrix I I ℂ} (he : 0 ≤ e)
     (ha : ∀ i j, ‖A i j‖ ≤ exp e) (hv : ∀ i j, ‖V i j‖ ≤ exp e) (hi : V * A = 1) :
     Nonempty (Peel A z τ 0 0 e) := by
-  have idb i j : ‖(1 : Matrix I I ℂ) i j‖ ≤ exp e := by
-    rw [one_apply]
-    split
-    · rw [norm_one]
-      exact one_le_exp he
-    rw [norm_zero]
-    exact (exp_pos e).le
+  have idb i j : ‖(1 : Matrix I I ℂ) i j‖ ≤ exp e :=
+    (ShearNF.entry_le_one (A := 1) (by simp) i j).trans (one_le_exp he)
   have tri i j : (1 : Matrix I I ℂ) i j ≠ 0 → z j ≤ z i := by
     by_cases h : i = j <;> simp [one_apply, h]
   refine ⟨⟨A, V, 1, 1, fun _ => 0, ha, hv, idb, idb, ?_, ?_, ?_, ?_, hi, one_mul _, tri, tri, ?_⟩⟩
@@ -92,19 +87,17 @@ public lemma tensor (P : Peel A z τ f b d) (Q : Peel B y τ g c e) :
     exact (abs_add_le ..).trans (add_le_add (P.bound _) (Q.bound _))
   · simp [Fintype.sum_prod_type, Finset.sum_add_distrib, Q.zero, ← Finset.mul_sum, P.zero]
   · intro q hq
-    calc
-      0 ≤ (∑ i, exp (q * z i) * P.w i) * (∑ j, exp (q * y j)) +
-          (∑ i, exp (q * z i)) * (∑ j, exp (q * y j) * Q.w j) :=
-        add_nonneg (mul_nonneg (P.sign hq) (Finset.sum_nonneg fun _ _ => (exp_pos _).le))
-          (mul_nonneg (Finset.sum_nonneg fun _ _ => (exp_pos _).le) (Q.sign hq))
-      _ = _ := by
-        simp only [Fintype.sum_prod_type, mul_add, exp_add, Finset.sum_mul_sum,
-          ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro i _
-        apply Finset.sum_congr rfl
-        intro j _
-        ring
+    -- For each summand of the weight, sum over its own factor first.
+    simp only [mul_add, exp_add, Finset.sum_add_distrib]
+    apply add_nonneg
+    · rw [Fintype.sum_prod_type_right]
+      refine Finset.sum_nonneg fun j _ => ?_
+      simp only [mul_right_comm _ (exp (q * y j)), ← Finset.sum_mul]
+      exact mul_nonneg (P.sign hq) (exp_pos _).le
+    · rw [Fintype.sum_prod_type]
+      refine Finset.sum_nonneg fun i _ => ?_
+      simp only [mul_assoc, ← Finset.mul_sum]
+      exact mul_nonneg (exp_pos _).le (Q.sign hq)
   · simp only [Fintype.sum_prod_type, add_mul, mul_add, Finset.sum_add_distrib, ← Finset.mul_sum,
       ← Finset.sum_mul, Finset.sum_const, Finset.card_univ, P.zero, Q.zero, mul_zero,
       nsmul_eq_mul, zero_add, add_zero, Fintype.card_prod, Nat.cast_mul]
@@ -171,12 +164,14 @@ private lemma shear_nf (hb : 0 ≤ b) (hτ : 0 ≤ τ) (he : 0 < e)
     · rw [hz, ite_eq_left h, mul_one]
       exact le_mul_of_one_le_left (mul_nonneg hb (div_nonneg (hi i h) ht.le)) (one_le_exp hq)
     simp [hz, h]
-  · rw [← mul_assoc, ← hm, ← Fintype.sum_subtype_add_sum_subtype (fun i => p i)]
-    simp only [hz, show ∀ i : {i // p i}, p i = true from fun i => i.property, ite_true, one_mul]
-    rw [Finset.sum_eq_zero (s := Finset.univ (α := {i // ¬p i}))
-      (fun i _ => by rw [ite_eq_right i.property, zero_mul]), add_zero]
-    simpa using Finset.sum_le_sum (s := Finset.univ (α := {i // p i}))
-      (fun i _ => (le_abs_self _).trans (bound i))
+  · -- The score is the indicator of the high columns, with total mass card I * m.
+    have mass : ∑ i, z i = Fintype.card I * m := by
+      simp only [hz, Finset.sum_boole, ← hm, Fintype.card_subtype]
+    rw [← mul_assoc, ← mass, Finset.sum_mul]
+    refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
+      ((le_abs_self _).trans (bound i)) ?_
+    rw [hz]
+    split <;> norm_num
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc N.Uᴴ, N.gram, one_mul, diagonal_mul_diagonal]
     simp only [← Complex.ofReal_mul, ← exp_add, neg_add_cancel, exp_zero, Complex.ofReal_one]
     simp
