@@ -21,7 +21,7 @@ universe u
 
 variable
   {ι : Type u} [Small.{1} ι]
-  {U : Ultrafilter ι} [FreeUl U]
+  {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here]
   {F : W.Strong V} {L : Joint U V D} {G : QGroup} {Φ : CoreAction W G} {M : Rig F L Φ}
 
@@ -58,7 +58,7 @@ end Diag.Pack.Isom
 namespace Diag.Rig.Ready
 
 variable
-  [F.Here] [Shifted L] [Φ.Optimal]
+  [Φ.Optimal]
   {I : Type*} {A : I → Pack F L} {B : I → ZSeq G ι → D.C.Ob} {c : I → ι → ℝ}
 
 theorem ten_list {l : List I} (h : ∀ i ∈ l, M.Ready (c i) (A i) (B i))
@@ -87,20 +87,17 @@ variable (p : Pad G F L P)
 @[expose]
 noncomputable def power (I : Type) [Fintype I] : Pack F L := univ.ten fun _ : I => p.spectator
 
-omit [FreeUl U] [D.Here] in
+omit [D.Here] in
 theorem form : D.Form p.spectator.tgt p.base := ⟨p.spectator.bundle, rfl⟩
 
-omit [FreeUl U] in
 theorem form_power (I : Type) [Fintype I] : D.Form (p.power I).tgt (p.base.word I) := by
   rw [power, Pack.tgt_ten]
   exact D.form_ten_univ fun _ => p.form
 
-omit [FreeUl U] in
 theorem base_power : (p.power I).base = p.base.word I := (p.form_power I).eta
 
 variable {r : Realize G F L P}
 
-omit [FreeUl U] in
 theorem word_of_isH (hv : r.Valid X) {m : I → WaveMode G ι P} (hm : ∀ i, (m i).IsH)
     : p.word r X m = (p.power I).tgt * r.wordObj m := by
   rw [word, wordObj, power, Pack.tgt_ten]
@@ -140,7 +137,7 @@ theorem form_word : D.Form (p.word r X m) (p.base.word I * X.word I) :=
 end
 
 include hv
-variable [F.Here] [Shifted L] [Φ.Optimal]
+variable [FreeUl U] [Φ.Optimal]
 
 theorem ready_columns (q : I → P)
     : ∃ c, ∀ A : (X.word I).Col,

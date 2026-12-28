@@ -41,8 +41,6 @@ lemma Dancing.promote {A x} {y : ZSeq G ι → ι → V.G.Cut}
     filter_upwards [h.tr z, map z, map 1, h.code 1] with i hi eq eq1 h1
     rw [eq1, pres.tr h1.core, hi, eq]
 
-variable [FreeUl U] [D.Here]
-
 namespace Pack
 
 def promote (P : Pack F L) : Pack (Strong.id V) L where

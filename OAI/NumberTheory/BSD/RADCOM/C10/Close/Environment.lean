@@ -70,8 +70,6 @@ theorem exists_cursor (I : Type 1) [Preorder I] [Nonempty I] [IsDirectedOrder I]
   exact ⟨j,hj,hk.frequently.filter_mono (Ultrafilter.of_le _)⟩
 
 
-variable [FreeUl A] [FreeUl U] [FreeUl (fubiniOn A (fun _ => U) Prod.mk)]
-
 variable (t ν)
 
 theorem exists_wired (he : ExtLaw ext) : ∃ ext', Wired ext ext' t ν := by

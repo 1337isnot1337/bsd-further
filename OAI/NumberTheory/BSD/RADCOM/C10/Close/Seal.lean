@@ -134,12 +134,10 @@ theorem pressureH
 
 section
 
-variable [FreeUl U]
-
 theorem neutral_letter (c : C → Cfg G ι) (y : Φ.Link) : D.Neutral (R.r.letterObj c (ext y)) :=
   (Coh.neutral_ten (fun i _ => hr.neutral (c i))).mul (hr.extLaw.nl y).neutral
 
-public theorem presses : R.recd.Presses R.slots where
+public theorem presses [FreeUl U] : R.recd.Presses R.slots where
   toCoherent := hr.coherent
   vis_eq := rfl
   rk := hr.rk

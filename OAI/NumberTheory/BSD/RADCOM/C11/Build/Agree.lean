@@ -148,13 +148,12 @@ theorem recovering {xs x} (h : c.VR m xs x) : (c.bundle s m).Recover xs x := by
   rw [← eq]
   exact h.lim.congr' (h.ev.mono fun i hi => (b.sim i).agrees.eq _ _ hi)
 
-variable [FreeUl U] [FreeUl (jointU u U)]
-
-omit [DecidableEq I] [Nonempty I] in
+omit [DecidableEq I] [Nonempty I] [FreeUl u] in
 theorem pack : Pack.Flat ν (fun i => (b.r i).ampPack (c.a i) (row m i)) c.k (s.r.ampPack c.A m) :=
   (s.flat.wordPack m).amp c.link
 
-theorem wit {x} (hm : ∀ j, (m j).IsH) (hx : (c.DV m).Reg x) : (s.r.ampPack c.A m).Wit x := by
+theorem wit [FreeUl U] [FreeUl (jointU u U)] {x} (hm : ∀ j, (m j).IsH)
+    (hx : (c.DV m).Reg x) : (s.r.ampPack c.A m).Wit x := by
   have hs i j : (row m i j).IsH := (WaveCfg.isH_comp ..).mpr (hm j)
   have eq : (c.pack s m).link = c.bundle s m :=
     Coh.Ultra.BLink.ext (funext fun i => (b.sim i).valid.ampPack_tgt (c.a i) (hs i))

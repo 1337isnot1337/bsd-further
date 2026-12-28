@@ -70,7 +70,7 @@ lemma wit_ok (h : Agreement f.base d H A Q) (hf : d.Filters f) (hH : H) (i) :
     h.wit hH (hf.lo i), h.wit hH (hf.hi i)⟩
 
 variable
-  [FreeUl U] {X : D.G.Ob} {ww : Words X P} (hv : r.Valid X) (h : r.Agrees ww t)
+  {X : D.G.Ob} {ww : Words X P} (hv : r.Valid X) (h : r.Agrees ww t)
 include hv h
 
 section
@@ -105,8 +105,6 @@ namespace RealStep
 
 lemma valid (h : RealStep f t σ w w' r r') : r'.Valid f.gr :=
   ⟨h.blank, fun m => (h.letter m).bundle.form⟩
-
-variable [FreeUl U]
 
 lemma exists_step (hv : r.Valid f.base) (ha : r.Agrees w t)
     (hl : w.Law) (hg : w.Grades f σ w') (hz : σ 0 = 0) :

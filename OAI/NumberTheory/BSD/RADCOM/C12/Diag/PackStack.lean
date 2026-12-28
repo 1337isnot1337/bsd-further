@@ -18,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Finset
 universe u
 
-variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
+variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
 variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L} {X Y : D.G.Ob}
@@ -55,7 +55,7 @@ variable {p : I → Pack F L} {q : J → Pack F L}
 
 namespace Stable
 
-omit [FreeUl U] [D.Here] in
+omit [D.Here] in
 theorem reindex (h : Stable s p P) (e : J ≃ I) :
     Stable (s.reindex e) (fun j => p (e j)) P where
   total := h.total
