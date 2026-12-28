@@ -90,7 +90,7 @@ lemma risk_le_cost (z : ℝ) {x : L} (h : x ∈ I) : g.risk I z ≤ g.cost I z x
   ciInf_le (g.cost_bddBelow I z) ⟨x, h⟩
 
 lemma le_risk {z t : ℝ} (h : ∀ x ∈ I, t ≤ g.cost I z x) : t ≤ g.risk I z := by
-  haveI : Nonempty ↥I := I.coe_nonempty.to_subtype
+  have : Nonempty ↥I := I.coe_nonempty.to_subtype
   exact le_ciInf fun x => h x x.property
 
 lemma risk_nn (z : ℝ) : 0 ≤ g.risk I z := g.le_risk I fun _ => g.cost_nn I z
@@ -213,7 +213,7 @@ variable {g I}
 lemma Opt.risk_split (h : g.Opt I z x) (w : ℝ) :
     g.risk (I.left h.mem) w + g.risk (I.right h.mem) w = g.risk I w := by
   apply le_antisymm (g.risk_superadd I h.mem w)
-  haveI : ∀ J : Seg L, Nonempty ↥J := fun J => J.coe_nonempty.to_subtype
+  have : ∀ J : Seg L, Nonempty ↥J := fun J => J.coe_nonempty.to_subtype
   refine le_ciInf_add_ciInf fun u v => ?_
   -- Adding back the cost at the cut cancels both internal endpoints.
   have cancel : g.cost (I.left h.mem) w u + g.cost (I.right h.mem) w v + g.cost I w x =
