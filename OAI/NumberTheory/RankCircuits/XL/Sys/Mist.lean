@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sensor
 public import Mathlib.Analysis.Normed.Field.Lemmas
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 @[expose] public section
 noncomputable section
@@ -21,15 +22,12 @@ variable {f : End R M} {a b : R}
 
 lemma ker (h : Mist f a) (hba : IsUnit (b - a)) {x}
     (hx : f x = b • x) : x = 0 := by
-  have e (n : ℕ) : ((f - a • 1)^n) x = (b - a)^n • x := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', pow_succ', End.mul_apply, ih, map_smul]
-      simp [hx, ← sub_smul, smul_smul, mul_comm]
+  by_contra hne
+  have he : (f - a • 1).HasEigenvector (b - a) x :=
+    ⟨End.mem_eigenspace_iff.mpr (by simp [hx, sub_smul]), hne⟩
   obtain ⟨n, hn⟩ := h x
-  rw [e] at hn
-  exact (hba.pow n).smul_eq_zero.mp hn
+  rw [he.pow_apply] at hn
+  exact hne ((hba.pow n).smul_eq_zero.mp hn)
 
 lemma injective (h : Mist f a) (hba : IsUnit (b - a)) :
     Function.Injective (f - b • 1 : End R M) :=
@@ -44,32 +42,27 @@ lemma surjective (h : Mist f a) (hba : IsUnit (b - a)) :
   induction n generalizing x with
   | zero =>
     rw [pow_zero, End.one_apply] at hn
-    rw [hn]; exact S.zero_mem
+    rw [hn]
+    exact S.zero_mem
   | succ n ih =>
     rw [pow_succ, End.mul_apply] at hn
+    -- Modulo the range of f - b, the operator f - a acts by the unit b - a.
+    apply (S.smul_mem_iff_of_isUnit hba).mp
     have hm := S.sub_mem (ih _ hn) (show (f - b • 1) x ∈ S from ⟨x, rfl⟩)
-    have hm' : (b - a) • x ∈ S := by simpa [sub_smul] using hm
-    obtain ⟨u, hu⟩ := hba
-    rw [← hu] at hm'
-    have e := S.smul_mem (u⁻¹ : Rˣ).val hm'
-    rwa [← mul_smul, u.inv_mul, one_smul] at e
-
-private lemma powered {u v : End R M} (hc : Commute u v) {x}
-    (hx : u x = v x) (n : ℕ) : (u^n) x = (v^n) x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', End.mul_apply, ih, ← End.mul_apply, (hc.pow_right n).eq,
-      End.mul_apply, hx, ← End.mul_apply, pow_succ]
+    simpa [sub_smul] using hm
 
 lemma via (h : ∀ x, ∃ (g : End R M) (c : R), Commute f g ∧ f x = g x ∧ a • x = c • x ∧
     ∃ n : ℕ, ((g - c • 1)^n) x = 0) : Mist f a := by
   intro x
   obtain ⟨g, c, hc, hx, he, n, hn⟩ := h x
-  refine ⟨n, (powered ?_ ?_ n).trans hn⟩
-  · exact (hc.sub_left ((Commute.one_left _).smul_left _)).sub_right
+  have comm : Commute (f - a • 1) (g - c • 1) :=
+    (hc.sub_left ((Commute.one_left _).smul_left _)).sub_right
       ((Commute.one_right _).smul_right _)
-  · simp [hx, he]
+  have comm_apply : Function.Commute ⇑(f - a • 1) ⇑(g - c • 1) :=
+    fun y => DFunLike.congr_fun comm.eq y
+  refine ⟨n, ?_⟩
+  rw [End.pow_apply] at hn ⊢
+  exact (comm_apply.iterate_eq_of_map_eq n (x := x) (by simp [hx, he])).trans hn
 
 lemma common (h : Mist f a) (xs : Finset M) :
     ∃ n : ℕ, ∀ x ∈ xs, ((f - a • 1)^n) x = 0 := by
@@ -87,23 +80,18 @@ lemma near [TopologicalSpace R] [CompactSpace R] {L : Type} [NormedField L] [Alg
     {α : L} (he : Wave.act L f x = α • x) :
     ‖α - algebraMap R L a‖ < 1 := by
   let u := f - a • 1
-  have hs (n : ℕ) : ∀ v ∈ S, (u^n) v ∈ S := by
-    induction n with
-    | zero => rw [pow_zero]; exact fun _ hv => hv
-    | succ n ih =>
-      rw [pow_succ]; exact fun _ hv => ih _ (S.sub_mem (hf _ hv) (S.smul_mem _ hv))
+  have hs : Set.MapsTo u S S := fun _ hv => S.sub_mem (hf _ hv) (S.smul_mem _ hv)
   have hu : Wave.act L u x = (α - algebraMap R L a) • x := by
     rw [sub_smul, algebraMap_smul, ← he]
     rfl
   obtain ⟨xs, -, hb⟩ := hS.listen_eigen hx hne (Metric.ball_mem_nhds _ zero_lt_one)
   obtain ⟨n, hn⟩ := h.common xs
-  have hpow (k : ℕ) : Wave.act L (u^k) x = (α - algebraMap R L a)^k • x := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ', map_mul, End.mul_apply, ih, map_smul, hu,
-        smul_smul, pow_succ]
-  have := hb _ _ (hs n) hn (hpow n)
+  have eigen : (Wave.act L u).HasEigenvector (α - algebraMap R L a) x :=
+    ⟨End.mem_eigenspace_iff.mpr hu, hne⟩
+  have stable : ∀ v ∈ S, (u ^ n) v ∈ S := by
+    rw [End.coe_pow]
+    exact fun _ hv => hs.iterate n hv
+  have := hb (u ^ n) ((α - algebraMap R L a) ^ n) stable hn (by rw [map_pow, eigen.pow_apply])
   rw [Metric.mem_ball, dist_zero_right, norm_pow] at this
   exact lt_of_not_ge fun h' => this.not_ge (one_le_pow₀ h')
 

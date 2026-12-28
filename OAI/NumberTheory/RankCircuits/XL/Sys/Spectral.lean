@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Sensor
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
 
 @[expose] public section
 noncomputable section
@@ -19,50 +19,38 @@ variable {L M : Type} [Field L] [AddCommGroup M] [Module L M]
 def Trim (f : End L M) (S : Submodule L M) : Prop :=
   ∀ (a : L) (x y : M), x ∈ S → y ∈ S → f x - a • x = y → f y = a • y → y = 0
 
-private lemma split_single [IsAlgClosed L] {f : End L M} {S P : Submodule L M}
-    (ht : Trim f S) [Module.Finite L P] (hPS : P ≤ S) (hf : ∀ x ∈ P, f x ∈ P) :
-    P ≤ ⨆ a, P ⊓ f.eigenspace a := by
-  let g : End L P := f.restrict hf
-  suffices h : (⊤ : Submodule L P) ≤
-      Submodule.comap P.subtype (⨆ a, P ⊓ f.eigenspace a) from
-    fun x hx => @h ⟨x, hx⟩ Submodule.mem_top
-  refine (g.iSup_maxGenEigenspace_eq_top.ge.trans (iSup_le ?_))
-  intro a x hx
-  obtain ⟨k, hk⟩ := (End.mem_maxGenEigenspace _ _ _).mp hx
-  have hl : P ⊓ f.eigenspace a ≤ ⨆ a, P ⊓ f.eigenspace a :=
-    le_iSup (fun a => P ⊓ f.eigenspace a) a
-  refine hl ⟨x.property, End.mem_eigenspace_iff.mpr ?_⟩
-
-  clear hx
+/-- On an invariant subspace of `S`, `Trim` reduces every generalized eigenvector
+to an eigenvector equation with the same scalar. -/
+private lemma Trim.of_pow {f : End L M} {S P : Submodule L M}
+    (ht : Trim f S) (hPS : P ≤ S) (hf : ∀ x ∈ P, f x ∈ P)
+    {a : L} {x : P} {k : ℕ} (hk : ((f.restrict hf - a • 1) ^ k) x = 0) :
+    f x = a • (x : M) := by
   induction k generalizing x with
   | zero =>
     rw [pow_zero, End.one_apply] at hk
     simp [hk]
   | succ k ih =>
     rw [pow_succ, End.mul_apply] at hk
-    exact sub_eq_zero.mp (ht a x _ (hPS x.property) (hPS (((g - a • 1) x).property)) rfl (ih hk))
+    let y := (f.restrict hf - a • 1) x
+    exact sub_eq_zero.mp (ht a x y (hPS x.property) (hPS y.property) rfl (ih hk))
 
 lemma diagonalize [IsAlgClosed L] {ι : Type*} (D : ι → End L M) {S P C : Submodule L M}
     (ht : ∀ i, Trim (D i) S)
     (hc : ∀ i j, Commute (D i) (D j)) (he : ∀ x ∈ S, (∀ i, ∃ a : L, D i x = a • x) → x ∈ C)
     (hfg : P.FG) (hPS : P ≤ S) (hP : ∀ i, ∀ x ∈ P, D i x ∈ P) :
     P ≤ C := by
-  induction P using (measure (fun P : Submodule L M => finrank L P)).wf.induction with
-  | h P ih =>
-    by_cases hall : ∀ i, ∃ a, P ≤ (D i).eigenspace a
-    · intro x hx
-      refine he x (hPS hx) fun i => ?_
-      obtain ⟨a, ha⟩ := hall i
-      exact ⟨a, End.mem_eigenspace_iff.mp (ha hx)⟩
-    push Not at hall
-    obtain ⟨i, hi⟩ := hall
-    have := Module.Finite.of_fg hfg
-    refine (split_single (ht i) hPS (hP i)).trans (iSup_le fun a => ?_)
-    have hlt : P ⊓ (D i).eigenspace a < P :=
-      lt_of_le_not_ge inf_le_left (fun h => hi a (h.trans inf_le_right))
-    refine ih _ (Submodule.finrank_lt_finrank_of_lt hlt) (hfg.of_le hlt.le)
-      (hlt.le.trans hPS) fun j x hx =>
-        ⟨hP j _ hx.1, End.mapsTo_genEigenspace_of_comm (hc i j) a 1 hx.2⟩
+  have := Module.Finite.of_fg hfg
+  let F (i : ι) : End L P := (D i).restrict (hP i)
+  have span : ⨆ a : ι → L, ⨅ i, (F i).maxGenEigenspace (a i) = ⊤ :=
+    End.iSup_iInf_maxGenEigenspace_eq_top_of_iSup_maxGenEigenspace_eq_top_of_commute F
+      (fun i j _ => LinearMap.restrict_commute (hc i j) (hP i) (hP j))
+      (fun i => (F i).iSup_maxGenEigenspace_eq_top)
+  suffices h : (⊤ : Submodule L P) ≤ C.comap P.subtype from
+    fun x hx => @h ⟨x, hx⟩ Submodule.mem_top
+  rw [← span]
+  refine iSup_le fun a x hx => he x (hPS x.property) fun i => ?_
+  obtain ⟨k, hk⟩ := (End.mem_iInf_maxGenEigenspace_iff F a x).mp hx i
+  exact ⟨a i, (ht i).of_pow hPS (hP i) hk⟩
 
 end Linear
 
