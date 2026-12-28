@@ -29,12 +29,6 @@ theorem Simple.finite_score
   refine ⟨(finite_range g.val).toFinset, ?_⟩
   simpa only [Finite.mem_toFinset] using hg.score_mem h xm
 
-theorem Simple.finite_displ (hx : Simple x)
-    : ∃ S : Finset ℝ, ∀ᵐ a ∂displ 0 x, a ∈ S := by
-  obtain ⟨g, hg⟩ := hx.levels
-  refine ⟨(finite_range g.val).toFinset, ?_⟩
-  simpa only [Finite.mem_toFinset] using hg.ae_mem
-
 namespace Coalesce
 open Fold
 
