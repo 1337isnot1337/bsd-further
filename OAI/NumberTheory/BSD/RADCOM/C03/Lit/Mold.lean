@@ -93,8 +93,6 @@ def swap (X Y : Mold) : (X * Y).Mat (Y * X) := Mat.perm fun _ => Equiv.prodComm 
 
 def lunit (X : Mold) : (1 * X).Mat X := Mat.perm fun _ => Equiv.punitProd _
 
-def runit (X : Mold) : (X * 1).Mat X := Mat.perm fun _ => Equiv.prodPUnit _
-
 def assoc (X Y Z : Mold) : (X * Y * Z).Mat (X * (Y * Z)) := Mat.perm fun _ => Equiv.prodAssoc _ _ _
 
 def num (x : ℕ → KB) : Mat 1 1 := fun D => Matrix.of fun _ _ => x D
