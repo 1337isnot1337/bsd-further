@@ -87,13 +87,6 @@ private theorem eq_of_test (p q : ProbabilityMeasure X) (h : ∀ n, eval n p = e
 
 variable [Nonempty X]
 
-private def term' (μ : FiniteMeasure X) (n : ℕ) : ℝ := μ.mass * term n μ.normalize
-
-omit [BorelSpace X] in
-private theorem term'_hasSum (μ : FiniteMeasure X)
-    : HasSum (term' μ) (μ.mass * energy μ.normalize) :=
-  (term_summable μ.normalize).hasSum.mul_left _
-
 omit [BorelSpace X] in
 private theorem mass_eval (μ : FiniteMeasure X) (n : ℕ)
     : (μ.mass : ℝ) * eval n μ.normalize = ∫ x, test X n x ∂μ := by
@@ -101,40 +94,35 @@ private theorem mass_eval (μ : FiniteMeasure X) (n : ℕ)
   rw [FiniteMeasure.toMeasure_smul, integral_smul_nnreal_measure]
   rfl
 
-private theorem variance
-    {a b x y z c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 < c) (h : (a + b) * z = a * x + b * y)
-    : (a + b) * (c * z ^ 2) ≤ a * (c * x ^ 2) + b * (c * y ^ 2)
-      ∧ (a * (c * x ^ 2) + b * (c * y ^ 2) ≤ (a + b) * (c * z ^ 2) → 0 < a → x = z) := by
-  have e
-      : a * (c * x ^ 2) + b * (c * y ^ 2) - (a + b) * (c * z ^ 2)
-        = c * (a * (x - z) ^ 2 + b * (y - z) ^ 2) := by
-    linear_combination -2*c*z*h
-  constructor
-  · rw [← sub_nonneg, e]
-    positivity
-  intro hle ha'
-  rw [← sub_nonpos, e] at hle
-  by_contra hne
-  exact (not_lt_of_ge hle) (by have := sq_pos_of_ne_zero (sub_ne_zero.mpr hne); positivity)
+/-- Weighted squared deviations of the two test averages from their pooled average. -/
+private def variance (μ ν : FiniteMeasure X) (n : ℕ) : ℝ :=
+  coeff X n * (μ.mass * (eval n μ.normalize - eval n (μ + ν).normalize) ^ 2 +
+    ν.mass * (eval n ν.normalize - eval n (μ + ν).normalize) ^ 2)
 
-private theorem term_add (μ ν : FiniteMeasure X) (n : ℕ)
-    : term' (μ + ν) n ≤ term' μ n + term' ν n
-      ∧ (term' μ n + term' ν n ≤ term' (μ + ν) n → 0 < (μ.mass : ℝ)
-        → eval n μ.normalize = eval n (μ + ν).normalize) := by
-  have he : ((μ + ν).mass : ℝ) = μ.mass + (ν.mass : ℝ) := by
-    change (((μ + ν : FiniteMeasure X) : Measure X)).real _ = _
-    rw [FiniteMeasure.toMeasure_add, measureReal_add_apply]
-    rfl
-  unfold term'
-  rw [he]
-  apply variance (by positivity) (by positivity) (coeff_pos n)
-  rw [← he, mass_eval, mass_eval, mass_eval, FiniteMeasure.toMeasure_add,
-    integral_add_measure (cmInt _ _) (cmInt _ _)]
+omit [BorelSpace X] in
+private theorem variance_nonneg (μ ν : FiniteMeasure X) (n : ℕ) : 0 ≤ variance μ ν n :=
+  mul_nonneg (coeff_pos n).le (by positivity)
+
+/-- The drop in mass-weighted energy under addition is the sum of the test variances. -/
+private theorem hasSum_variance (μ ν : FiniteMeasure X) :
+    HasSum (variance μ ν) (μ.mass * energy μ.normalize + ν.mass * energy ν.normalize -
+      (μ + ν).mass * energy (μ + ν).normalize) := by
+  have weighted (ρ : FiniteMeasure X) :=
+    (term_summable ρ.normalize).hasSum.mul_left (ρ.mass : ℝ)
+  refine (((weighted μ).add (weighted ν)).sub (weighted (μ + ν))).congr_fun fun n => ?_
+  have mean : ((μ + ν).mass : ℝ) * eval n (μ + ν).normalize =
+      μ.mass * eval n μ.normalize + ν.mass * eval n ν.normalize := by
+    rw [mass_eval, mass_eval, mass_eval, FiniteMeasure.toMeasure_add,
+      integral_add_measure (cmInt _ _) (cmInt _ _)]
+  have mass : ((μ + ν).mass : ℝ) = μ.mass + (ν.mass : ℝ) := measureReal_add_apply
+  unfold variance term
+  rw [mass] at mean ⊢
+  linear_combination 2 * coeff X n * eval n (μ + ν).normalize * mean
 
 public theorem energy_add_le (μ ν : FiniteMeasure X)
     : (μ + ν).mass * energy (μ + ν).normalize
       ≤ μ.mass * energy μ.normalize + ν.mass * energy ν.normalize :=
-  hasSum_le (fun n => (term_add μ ν n).1) (term'_hasSum _) ((term'_hasSum μ).add (term'_hasSum ν))
+  sub_nonneg.mp ((hasSum_variance μ ν).nonneg (variance_nonneg μ ν))
 
 public theorem normalize_eq_of_le_energy_add
     (μ ν : FiniteMeasure X)
@@ -142,12 +130,15 @@ public theorem normalize_eq_of_le_energy_add
       ≤ (μ + ν).mass * energy (μ + ν).normalize)
     (hμ : 0 < (μ.mass : ℝ))
     : μ.normalize = (μ + ν).normalize := by
-  refine eq_of_test _ _ (fun n => (term_add μ ν n).2 ?_ hμ)
-  by_contra! hlt
-  exact not_lt_of_ge h
-    (hasSum_lt
-      (fun n => (term_add μ ν n).1)
-      hlt (term'_hasSum _) ((term'_hasSum μ).add (term'_hasSum ν)))
+  refine eq_of_test _ _ fun n => ?_
+  have bound := le_hasSum (hasSum_variance μ ν) n (fun i _ => variance_nonneg μ ν i)
+  -- Each variance is at most the energy drop, which is nonpositive by hypothesis.
+  unfold variance at bound
+  have deviations := nonpos_of_mul_nonpos_right (bound.trans (sub_nonpos.mpr h)) (coeff_pos n)
+  rw [← sub_eq_zero, ← sq_nonpos_iff]
+  apply nonpos_of_mul_nonpos_right _ hμ
+  refine le_trans (le_add_of_nonneg_right ?_) deviations
+  positivity
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Split
