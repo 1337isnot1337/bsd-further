@@ -61,27 +61,28 @@ private lemma move {q s : ℝ} (hk : Bound X q) (hs : s ∈ Icc (0 : ℝ) 1)
     2 * sq_nonneg (dist x o - dist x p) + 2 * sq_nonneg (dist z o - dist z p)
 
 private lemma midpoint_bound : Bound X 0 := by
-  let S := {q : ℝ | 0 ≤ q ∧ Bound X q}
-  have closed : IsClosed S := by
-    simp only [S, Bound, ofPred_and, ofPred_forall]
-    exact isClosed_Ici.inter (isClosed_iInter fun _ => isClosed_iInter fun _ =>
-      isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_iInter fun _ =>
-        isClosed_le continuous_const (by fun_prop))
-  have init : (1 : ℝ) ∈ S := ⟨zero_le_one, coarse h⟩
-  have lb : BddBelow S := ⟨0, fun _ hk => hk.1⟩
-  let q := sInf S
-  obtain ⟨hq, hk⟩ : 0 ≤ q ∧ Bound X q := closed.csInf_mem ⟨1, init⟩ lb
-  rcases hq.eq_or_lt with eq | pos
-  · rwa [eq]
-  have top : q ≤ 1 := csInf_le lb init
+  -- Continuous induction from 1 down to 0 needs only a strict improvement
+  -- at each admissible positive coefficient.
+  have closed : IsClosed {q : ℝ | Bound X q} := by
+    simp only [Bound, ofPred_forall]
+    exact isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_iInter fun _ =>
+      isClosed_iInter fun _ => isClosed_iInter fun _ =>
+        isClosed_le continuous_const (by fun_prop)
+  refine (closed.inter isClosed_Icc).mem_of_ge_of_forall_exists_lt (coarse h) zero_le_one ?_
+  rintro q ⟨hk, pos, top⟩
+  change Bound X q at hk
   let s := q ^ 2 / 2
-  have sp : 0 < s := by unfold s; positivity
-  have small : s ≤ 1 / 2 := by unfold s; nlinarith
+  have sp : 0 < s := by
+    unfold s
+    positivity
+  have small : s ≤ 1 / 2 := by
+    unfold s
+    nlinarith
   have si : s ∈ Icc (0 : ℝ) 1 := ⟨sp.le, by linarith⟩
   let q' := q * (1 - s / 4)
   have nonneg : 0 ≤ q' := mul_nonneg pos.le (by linarith)
   have improve : q' < q := mul_lt_of_lt_one_right pos (by linarith)
-  suffices Bound X q' from (improve.not_ge (csInf_le lb (show q' ∈ S from ⟨nonneg, this⟩))).elim
+  refine ⟨q', ?_, nonneg, improve⟩
   intro x y o z ho
   have xy : dist x y = 2 * dist x o := by linarith [ho.1]
   have yo : dist y o = dist x o := by rw [dist_comm]; linarith [ho.1, ho.2]
@@ -136,45 +137,43 @@ private lemma midpoint_bound : Bound X 0 := by
   · linarith only [l, hp, bad]
   · linarith only [r, hm, bad]
 
-/-- A uniform comparison error can be halved by using a midpoint on the same segment. -/
+/-- Fix the point o and its parameter t. Replacing the endpoints by the
+midpoints of ao and ob preserves t and divides the squared length by four.
+The two midpoint inequalities then halve the comparison error coefficient. -/
 private lemma comparison (z : X) {x y o : X} {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) (ho : Between dist x y o t) :
-    dist z o ^ 2 ≤ (1 - t) * dist z x ^ 2 + t * dist z y ^ 2 - t * (1 - t) * dist x y ^ 2 := by
-  let bound (r : ℝ) := ∀ a b p : X, ∀ s ∈ Icc (0 : ℝ) 1, Between dist a b p s →
-    dist z p ^ 2 ≤ (1 - s) * dist z a ^ 2 + s * dist z b ^ 2 -
-      s * (1 - s) * dist a b ^ 2 + r * dist a b ^ 2
-  have base : bound 1 := by
-    intro a b p s hs hp
-    have d := h.convex z z z a b p s hs (by simp [Between]) hp
-    have hs₀ := hs.1
-    have hs₁ := sub_nonneg.mpr hs.2
-    have u : s * (1 - s) ≤ 1 := by nlinarith [sq_nonneg (s - 1)]
+    dist o z ^ 2 ≤ (1 - t) * dist x z ^ 2 + t * dist y z ^ 2 - t * (1 - t) * dist x y ^ 2 := by
+  have ht₀ := ht.1
+  have ht₁ := sub_nonneg.mpr ht.2
+  let bound (r : ℝ) := ∀ a b : X, Between dist a b o t →
+    dist o z ^ 2 ≤ (1 - t) * dist a z ^ 2 + t * dist b z ^ 2 -
+      t * (1 - t) * dist a b ^ 2 + r * dist a b ^ 2
+  have base : bound (t * (1 - t)) := by
+    intro a b hp
+    have d := h.convex a b o z z z t ht hp (by simp [Between])
     linear_combination pow_le_pow_left₀ dist_nonneg d 2 +
-      s * (1 - s) * sq_nonneg (dist z a - dist z b) +
-      mul_le_mul_of_nonneg_right u (sq_nonneg (dist a b))
+      t * (1 - t) * sq_nonneg (dist a z - dist b z)
   have halve (r : ℝ) (hr : bound r) : bound (r / 2) := by
-    intro a b p s hs hp
-    wlog hs_half : s ≤ 1 / 2 generalizing a b s
-    · have rev : Between dist b a p (1 - s) := by
-        rw [Between, dist_comm b a, dist_comm b p, dist_comm p a, sub_sub_cancel]
-        exact ⟨hp.2, hp.1⟩
-      have e := this b a (1 - s) ⟨sub_nonneg.mpr hs.2, sub_le_self _ hs.1⟩ rev (by linarith)
-      rw [dist_comm b a, sub_sub_cancel] at e
-      linear_combination e
-    -- The midpoint between a and the point at time 2s is p by uniqueness.
-    have hs' : 2 * s ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hs.1], by linarith⟩
-    obtain ⟨v, hv⟩ := g a b _ hs'
-    obtain ⟨m, hm⟩ := g a v (1 / 2) (by norm_num)
-    have between : Between dist a b m s := by
-      constructor <;>
-        linarith only [hm.1, hm.2, hv.1, hv.2, dist_triangle a m b, dist_triangle m v b]
-    have mp : m = p := dist_le_zero.mp (by simpa using h.convex a b m a b p _ hs between hp)
-    subst m
-    have mid := midpoint_bound h g a v p z hm
-    rw [dist_comm a z, dist_comm v z, hp.1] at mid
-    linear_combination mid / 2 + hr a b v _ hs' hv / 2
+    intro a b hp
+    obtain ⟨u, hu⟩ := g a o (1 / 2) (by norm_num)
+    obtain ⟨v, hv⟩ := g o b (1 / 2) (by norm_num)
+    have len : dist u v = dist a b / 2 := by
+      linarith only [hp.1, hp.2, hu.1, hu.2, hv.1, hv.2,
+        dist_triangle u o v, dist_triangle a u b, dist_triangle u v b]
+    have between : Between dist u v o t := by
+      rw [Between, len, hu.2, hv.1, hp.1, hp.2]
+      constructor
+      · ring
+      · ring
+    have innerBound := hr u v between
+    rw [len] at innerBound
+    have left := midpoint_bound h g a o u z hu
+    have right := midpoint_bound h g o b v z hv
+    rw [dist_comm z u, hu.1, hp.1] at left
+    rw [dist_comm z v, hv.1, hp.2] at right
+    linear_combination 2 * innerBound + (1 - t) * left + t * right
   refine sub_nonpos.mp (BSD.RADCOM.nonpos_of_halving base halve (b := dist x y ^ 2) ?_)
-  exact fun _ hr => sub_le_iff_le_add'.mpr (hr x y o t ht ho)
+  exact fun _ hr => sub_le_iff_le_add'.mpr (hr x y ho)
 
 omit h g in
 public theorem Family.cat (F : Family) {I : Type} [Fintype I] [Nonempty I]
@@ -183,7 +182,6 @@ public theorem Family.cat (F : Family) {I : Type} [Fintype I] [Nonempty I]
     : d o z ^ 2 ≤ (1 - t) * d x z ^ 2 + t * d y z ^ 2 - t * (1 - t) * d x y ^ 2 := by
   obtain ⟨Y, _, p, hY, hp, seg⟩ := F.realize hd
   have r : Between dist (p x) (p y) (p o) t := by simpa only [Between, hp] using ho
-  have v := comparison hY.laws seg (p z) ht r
-  rwa [dist_comm (p z) (p o), dist_comm (p z) (p x), dist_comm (p z) (p y), hp, hp, hp, hp] at v
+  simpa only [hp] using comparison hY.laws seg (p z) ht r
 
 end OAI.NumberTheory.Transcendence.Tensor.WireGeometry
