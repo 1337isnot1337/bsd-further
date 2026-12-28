@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Tensor
 public import OAI.NumberTheory.EllipticRank.Gate.Cash.Pad
@@ -26,7 +27,7 @@ inductive Origin {t : Theater} {r : Shard} :
   | full {a} (x : Pile t r a) (h : x.e = a.vol) : Origin x
   | tag {A : t.Item} (p : A.Entry r) (hA : A.Initial) (h : p.Top) : Origin p.x
 
-lemma Origin.copy [WAPI] {a : Shape (t.g r)} {x : Pile t r a}
+lemma Origin.copy {a : Shape (t.g r)} {x : Pile t r a}
     (h : x.Origin) (C : t.Rolling) (u : Shard.Lift r s) : (x.copy u).Origin := by
   cases h with
   | full x h => exact .full _ ((x.copy_e u).trans h)
@@ -42,7 +43,7 @@ structure Bill.Scope (b : Bill t r R) (size : ℝ) : Prop where
   fog (j) : (b.fog j).vol ≤ t.I.M
   origin (j) : (b.pile j).Origin
 
-lemma Bill.Scope.lift [WAPI] {b : Bill t r R} {size} (h : b.Scope size)
+lemma Bill.Scope.lift {b : Bill t r R} {size} (h : b.Scope size)
     (C : t.Rolling) (u : Shard.Lift r s) : (b.lift u).Scope size :=
   ⟨h.src,h.len,h.dst,h.fog,fun j => (h.origin j).copy C u⟩
 
@@ -82,7 +83,7 @@ lemma scope_many {J : Type} [Fintype J] (d : J → Coupon D R)
 def serves (q : Receipt t r R) : Prop :=
   ∃ d, (m.bill d).Scope t.I.M ∧ q = m.invoice d
 
-variable [WAPI] (C : t.Rolling) (h : t.Social)
+variable (C : t.Rolling) (h : t.Social)
 include C h
 
 def Secure (q : Receipt t r R) : Prop := ∀ x, q.Near x → x.Flat
@@ -93,7 +94,7 @@ lemma secure (b : Bill t r R) (w : b.Scope (t.I.H^2)) (u : Shard.Lift r s) :
   have e := b.near_lift u C x n
   exact h _ (w.lift C u) _ e
 
-omit C h [WAPI] in
+omit C h in
 private lemma sizeH (t : Theater) : (t.I.M : ℝ) ≤ t.I.H := by gpay t
 
 lemma series : Receipt.Series (m.serves (R := R)) where

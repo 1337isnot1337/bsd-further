@@ -1018,11 +1018,13 @@ END { if (removed!=49 || users!=41) exit 1 }
 # the exact window models, tensor pressure, restriction transport, slot theory,
 # the kernel laws, the profile slot laws and the evaluations have no inputs.
 # Duality, drum, wall, packet and jet results now follow from direct proofs.
+# The prism and spectral world results likewise use their direct proofs.
 # Incidence depends on the path and code facts, with no further inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
 echo "Applying the dual sheet, drum, wall, packet and jet theorems directly."
+echo "Applying the prism and spectral world theorems directly."
 echo "Applying the C11 code, path and incidence facts directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
@@ -1114,6 +1116,8 @@ BEGIN {
     "Coh.HWallsAPI JetLaw")
   model("Coh.JetShortenAPI", "Coh.jetShortenAPI",
     "LitMult.Arithmetic JetLaw Coh.MarkerAPI Coh.HJetAPI Coh.HWallsAPI")
+  model("RankCircuits.PrismAPI", "Rostrum.prism", "")
+  model("RankCircuits.Spectrum.WAPI", "Rostrum.wapi", "RankCircuits.PrismAPI")
   calls("Sheet.MirrorExists",
     "Sheet.BackAPI:4")
   calls("Sheet.BackAPI",
@@ -1162,6 +1166,11 @@ BEGIN {
     "Mix.MarkerAPI:4 C13.Cube.Grade:13 C13.Translate:20")
   calls("Coh.JetShortenAPI",
     "Cones.LoomTheory:7 C14.Stage.Shelf:11 Mix.ReturnsThm:16")
+  calls("RankCircuits.PrismAPI",
+    "RankCircuits.Spectrum.WAPI:4 Witt.JetRowAPI:4 Witt.JetForceAPI:4 Rostrum.Supplied:4 " \
+    "Rostrum.Panorama:4")
+  calls("RankCircuits.Spectrum.WAPI",
+    "Rostrum.Backend:5 Rostrum.Supplied:5 Rostrum.Panorama:5")
   provider("HW.AR.StrikeAPI", "AR.strikeAPI", 0,
     "C02.LiftAPI:10 Stamp.Readout:4 CT.Radio:6 CT.LocalRays:6 Print.LatticeGoal:4 " \
     "Graph.SampleGoal:5 BookData.Creation:4 C04.Company:6 C04.PairSupply:6 BookData.Casting:5 " \
@@ -1272,6 +1281,9 @@ index($1, "public theorem " j "JetLaw ")==1 ||
   index($1, "public theorem " j "Coh.HJetAPI ")==1 ||
   index($1, "public theorem " j "Coh.JetShortenAPI ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(JetLaw|Wall(Ray|Freeze|Det)?Theory|PacketRF[.](Shortening|Pricing)|LitMult[.]WallGeometry|Coh[.](AxisImageAPI|HWallsAPI|HJetAPI|JetShortenAPI))[)]", "") }
+index($1, "public theorem " j "RankCircuits.PrismAPI ")==1 ||
+  index($1, "public theorem " j "RankCircuits.Spectrum.WAPI ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(RankCircuits[.]PrismAPI|RankCircuits[.]Spectrum[.]WAPI)[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 # The statement of the Gaussian lift no longer takes the reset theorem.
@@ -1306,7 +1318,7 @@ END {
   for (key in original) if (!found[key]) exit 1
   for (slot in required) exit 1
   for (title in expected) exit 1
-  if (removed!=81 || users!=71 || models!=217 || stage!=1 || lifts!=1) exit 1
+  if (removed!=83 || users!=71 || models!=224 || stage!=1 || lifts!=1) exit 1
 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in

@@ -35,8 +35,6 @@ theorem play_add (A B : z.Col) (x : z.Chord r) : z.play (A + B) x = z.play A x +
 theorem play_mul (A B : z.Col) (x : z.Chord r) : z.play (A * B) x = z.play A (z.play B x) :=
   funext fun _ => funext fun _ => (Matrix.mulVec_mulVec ..).symm
 
-variable [PrismAPI]
-
 /-- Silence at all seats on the core (if any). -/
 def shade (s : Stamp) : Mark z.theater.P (z.Chord r) :=
   Mark.all fun v =>

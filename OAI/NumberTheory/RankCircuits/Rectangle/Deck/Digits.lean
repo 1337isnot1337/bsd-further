@@ -59,7 +59,7 @@ lemma min (hy : z.Digits p k y) (l : x ≤ₐ[z.G.v] y) :
 
 end Digits
 
-variable [PrismAPI] (z)
+variable (z)
 
 lemma wall_density (j r) (c : z.Cell p) :
     z.density (z.wall j r) z.earth c = z.runs j * c.height (z.rhythm r c) := by

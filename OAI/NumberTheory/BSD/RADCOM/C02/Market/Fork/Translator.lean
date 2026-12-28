@@ -3,10 +3,11 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Mount
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Arena
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 public import OAI.NumberTheory.RankCircuits.W.Slope
 public import OAI.NumberTheory.RankCircuits.Momentum.Homogeneous
 public import OAI.NumberTheory.RankCircuits.DeskTheory.CompilerEq
+import OAI.NumberTheory.RankCircuits.W.Transport
 
 @[expose] public section
 noncomputable section
@@ -212,12 +213,12 @@ lemma pass_lim {ι : Type} {w : ι → Word S (Cp p) α → ℝ}
   intro j r n hn V s i b e
   exact le_of_tendsto (tendsto_pi_nhds.mp lim _) (ev.mono fun _ t => t j r n hn V s i b e)
 
-lemma pass_world [World.Rules S p] (w : World S p α) :
+lemma pass_world (w : World S p α) :
     Pass w.N l h d f ↔ w.Hit l h d f := by
   constructor
   · obtain ⟨j,r⟩ := (l.eventually_ready p h d).exists
-    exact fun t => (World.Rules.accepts w l j h d r f).mpr (t j r)
-  · exact fun t j r => (World.Rules.accepts w l j h d r f).mp t
+    exact fun t => (World.hit_accepts r f).mpr (t j r)
+  · exact fun t j r => (World.hit_accepts r f).mp t
 
 end
 
@@ -248,8 +249,6 @@ lemma world_of_valid (R : XArena C v.2) (hx : x.valid) (c : ℝ) :
   obtain ⟨M, z, e⟩ := (R.theory hx).model c
   exact ⟨⟨M, z⟩, funext e⟩
 
-variable [World.Rules S v.1]
-
 lemma has_id_world {w} (hw : World.N w = x.signal R c f) :
     x.Has R c l h d f ↔ w.Hit l h d id := by
   rw [has_id, ← hw, pass_world]
@@ -257,7 +256,7 @@ lemma has_id_world {w} (hw : World.N w = x.signal R c f) :
 lemma Open.has_iff (hx : x.Open c f) (r : l.Ready v.1 j h d) :
     x.Has R c l h d f ↔ ∀ n < l.k, l.Accepts (R.N x.c x.ts c) f j h d n := by
   obtain ⟨w, hw⟩ := world_of_valid R hx.valid c
-  rw [Has, ← hw, pass_world, World.Rules.accepts w l j h d r f]
+  rw [Has, ← hw, pass_world, World.hit_accepts r f]
 
 lemma Open.installed (hx : x.Open c f) (r : l.Ready v.1 j h d)
     (inst : l.compile f j c h d ⊆ x.ts) :
@@ -273,7 +272,7 @@ lemma Has.shift (u : x.Has R c l h d f) (hx : x.Open c f) (hy : x.Open c' f) :
   obtain ⟨w,hw⟩ := hx.world R
   obtain ⟨w',hw'⟩ := hy.world R
   rw [has_id_world hw']
-  refine World.Rules.shift_hit ?_ ((has_id_world hw).mp u)
+  refine World.Shift.carry_hit ?_ ((has_id_world hw).mp u)
   intro F U i _ b e z
   rw [hw,hw']
   exact hx.transport R hy F U i b e z
@@ -288,14 +287,14 @@ lemma Open.has_exact (hx : x.Open c f) (hy : x.Open d f) :
   refine Has.recenter (c := d) ?_ hy hx
   obtain ⟨w,hw⟩ := hy.world R
   rw [has_id_world hw]
-  exact World.Rules.hit_free w l _ _ _ (by simp)
+  exact World.hit_of_deep (W.deep_nonpos le_rfl) (by simp)
 
 lemma Has.mono (u : x.Has R c l h d f) (hx : x.valid) {k : ℕ} {h' d' : ℝ}
     (hk : k ≤ l.k) (le : ∀ q ∈ l.U, h' + q.fst*d' ≤ h + q.fst*d) :
     x.Has R c {l with k} h' d' f := by
   obtain ⟨w, hw⟩ := world_of_valid R hx c
   rw [Has, ← hw, pass_world] at u ⊢
-  exact World.Rules.hit_mono u hk le
+  exact u.lower hk le
 
 lemma Has.shallow (u : x.Has R c l h d f) (hx : x.valid) {d' : ℝ}
     (le : d' ≤ d) : x.Has R c l h d' f := by
@@ -567,7 +566,7 @@ lemma free_tape {y : XSession S v Ω} (r : T.Ready w)
     obtain ⟨s,u⟩ := h a (sub i)
     exact ⟨s.sub (y.ask_sub _) vy,u.subsession s (y.ask_sub _) vy⟩
 
-variable (R) [World.Rules S v.1]
+variable (R)
 
 omit [Nonempty Ω] in
 lemma installed (r : T.Ready w) (h : XLegit T.c x w) {q} (hq : q ∈ w) :
@@ -590,7 +589,6 @@ lemma cost_eq (r : T.Ready w) (s : U.Ready w) (h : XLegit T.c x w)
     R.cost x (T.translate w) = R.cost x (U.translate w) :=
   le_antisymm (T.cost_le U R r s h k) (U.cost_le T R s r k h)
 
-omit [World.Rules S v.1] in
 lemma wick_add (c : ℝ) (x : XCfg S K Ω) (w : Tape (Hot S v) Ω) {d l f}
     (o : ((wick c).run x w).Open c f)
     (p : ((wick c).run x w).Has R c l 0 (d-c) f) :
@@ -602,8 +600,6 @@ lemma wick_add (c : ℝ) (x : XCfg S K Ω) (w : Tape (Hot S v) Ω) {d l f}
 end XTranslator
 
 open XTranslator
-
-variable [World.Rules S v.1]
 
 def hotLabX (R : XArena C v.2) : XLab C (.fin v) (Hot S v) where
   cost h x w := R.cost x ((wick h).translate w)

@@ -40,7 +40,7 @@ variable {A} {I : Type} {c : A.Chip}
 end Atlas
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {I : NSA.Obj.{0}}
 
@@ -111,7 +111,7 @@ end Params
 scoped notation:50 x:51 " ∈ₗ " X:51 => Params.Land.Holds X x
 
 namespace Params.Land
-variable [PrismAPI] {z : Params} {p : HPrime} {c : z.Cell p} {I : NSA.Obj.{0}}
+variable {z : Params} {p : HPrime} {c : z.Cell p} {I : NSA.Obj.{0}}
     {X Y : z.Land p I} {x y : z.vec c I}
 
 lemma le_iff : X ≤ Y ↔ ∀ ⦃c : z.Cell p⦄ ⦃x : z.vec c I⦄, x ∈ₗ X → x ∈ₗ Y := by

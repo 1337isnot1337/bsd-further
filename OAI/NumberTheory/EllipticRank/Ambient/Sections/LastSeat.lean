@@ -67,8 +67,6 @@ lemma roll_tail :
   push_cast at *
   linarith only [w]
 
-variable [PrismAPI]
-
 /-- Thus width-one zone shifts to last slot with kernel zone bottom. -/
 lemma last_slot :
     (z.axis 1).ker (z.motor.slide (Square.base z.cfg.n ^ (rolls-1))) = ⊥ := by

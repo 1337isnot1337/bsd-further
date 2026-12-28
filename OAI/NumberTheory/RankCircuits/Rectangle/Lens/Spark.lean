@@ -15,7 +15,7 @@ open HX
 
 namespace Boat
 open Params
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 variable (hp : z.Has p) (hs : z.Live s)
 variable (ha : z.Valid a) (hb : z.Valid b)

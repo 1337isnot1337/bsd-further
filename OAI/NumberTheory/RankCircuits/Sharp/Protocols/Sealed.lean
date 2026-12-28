@@ -48,7 +48,7 @@ theorem blank (h : x.Vanish X) : Mark ι b m x X :=
 theorem narrow (h : Mark ι b m x X) {c : Band} (sub : c ⊆ b) :
     Mark ι c m x X := fun i => (h i).narrow sub
 
-variable [Spectrum.WAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 theorem holds (h : Mark ι b m x X) {y : Desk P β} {p} (e : Holds x y p) :
     Mark ι b m y (X ∘ p) :=
@@ -98,7 +98,7 @@ theorem cube : x.Cube w := h.2
 theorem narrow {c : Band} (sub : c ⊆ b) : Sealed ι c m w x :=
   ⟨h.marked.narrow sub,h.2⟩
 
-theorem copy [Spectrum.WAPI] [IsGalois ℚ K] {y} (c : x.Copy y) : Sealed ι b m w y :=
+theorem copy [IsGalois ℚ K] {y} (c : x.Copy y) : Sealed ι b m w y :=
   ⟨c.tagged h.1,c.cube h.2⟩
 
 theorem harvest [Laws P] [Harvest P] [IsGalois ℚ K] :

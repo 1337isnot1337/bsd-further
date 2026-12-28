@@ -86,7 +86,7 @@ structure Good
   tag : Y.Tagged σ b m
   quiet (i) : Quiet Y.desk C (fun a => Y.signal a i)
 
-variable [IsGalois ℚ F] [WAPI]
+variable [IsGalois ℚ F]
 
 omit [Fintype I] in
 lemma Good.of_out {C : Set Base} {x : Desk A α} {f : α → I → 𝓞 F}
@@ -163,7 +163,6 @@ private lemma series [Nonempty (Batch A F)]
       linarith only [he']
 
 variable [Nonempty J] [NeZero M] {N : J → Finset Base}
-variable [PrismAPI]
 
 private lemma split_aux (o : Office A P) [Nonempty (Batch A F)]
     (hn : ∀ j, 0 ∉ N j)

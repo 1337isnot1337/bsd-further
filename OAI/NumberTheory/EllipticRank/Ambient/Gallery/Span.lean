@@ -15,11 +15,11 @@ open Gate Gems FQ NSA Growth HX ScaleSeq
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
-variable (z : Run) [PrismAPI] [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
 
 /-- Axis (raw section zone; will have good properties through master width).
 Image along the first input spool of a cube cable. -/
-@[legal_def 3] def axis (x : ℝˢ) : z.C.Zone z.String :=
+@[legal_def 2] def axis (x : ℝˢ) : z.C.Zone z.String :=
   (z.cable (z.cubeKey x)).image z.pull
 
 abbrev liner : Liner true z.base where

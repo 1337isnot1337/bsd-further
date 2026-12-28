@@ -42,5 +42,5 @@ lemma lot {k} {a : z.C.Pin ⊤ z.Sock} (h : a ∈ₕ z.cable k) :
     ∀ᶠ b : z.Bench in atTop, ∃ g, z.Projects b.x (z.lot k) g ∧ z.C.act g b.a = a :=
   eventually_ge_atTop (⟨_,_,z.feed_lot k,a,h⟩ : z.Bench)
 
-instance [PrismAPI] [z.toPlayhouse.OffBook] : Nonempty z.Bench :=
+instance [z.toPlayhouse.OffBook] : Nonempty z.Bench :=
   ⟨⟨_, _, z.feed_lot (z.cubeKey 0), 0, Zone.zero_mem _⟩⟩

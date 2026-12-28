@@ -17,7 +17,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat)
+variable (z : Boat)
 
 /-- Presentation of a hot object on the standard wire. -/
 structure Stage where

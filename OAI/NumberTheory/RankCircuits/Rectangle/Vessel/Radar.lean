@@ -20,7 +20,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 
 lemma bow_part (l : t ≤ s) (x) (K : z.soil p) :
@@ -33,11 +33,11 @@ lemma bow_part (l : t ≤ s) (x) (K : z.soil p) :
     · rw [z.prune_off k,z.prune_off ((h.fog l x).not.mp k),sub_self]; simp
   · exact z.ghost_all h _
 
-@[legal_def 3] def rotor (s p a) (x : ℝˢ) : RadialView (z.hull s p a).obj :=
+@[legal_def 2] def rotor (s p a) (x : ℝˢ) : RadialView (z.hull s p a).obj :=
   fun y => z.sail s s p a a (z.bow x y)
 
 /-- Radial projectors on slot by arc masks. -/
-@[legal_def 3] def radar (s p a) := z.rotor s p a s.a
+@[legal_def 2] def radar (s p a) := z.rotor s p a s.a
 
 variable (hp : z.Has p) (hs : z.Live s)
 variable (ha : z.Valid a) (hb : z.Valid b)

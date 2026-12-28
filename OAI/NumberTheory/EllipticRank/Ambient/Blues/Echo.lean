@@ -31,8 +31,6 @@ lemma read_spec {f} (h : b.Mild f) :
     rw [read,dite_eq_left ex]
     exact ex.choose_spec
 
-variable [PrismAPI]
-
 /-- Color reading at a string pin. Read it with a mild listener if possible,
  taking the class in `Dye`. On axis pins (in range) we'll have listeners for sufficiently
  high benches (`axis_read`, `short_cube`), forcing this reading (`echo_spec`). -/
@@ -78,7 +76,7 @@ lemma echo_track (s) {x y A f} (ok : z.cfg.Pass x y A) (h : b.Short f) :
 
 end Bench
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 open Filter
 
 lemma axis_read {x} {a : z.Note} (ha : a ∈ₕ z.axis x) :

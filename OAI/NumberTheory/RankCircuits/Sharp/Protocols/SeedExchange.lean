@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.SeedRig
@@ -24,7 +25,7 @@ variable {K : Type} [Field K] [NumberField K] {N : Type}
 variable [Laws P] {t s : Wing} {D ε v : ℝ} {ι : K →+* F} [Fintype N]
 variable {z f : Batch.On P K (N × Fin t.L)} {x : Batch.On P K N}
 
-variable [Spectrum.WAPI] [IsGalois ℚ K] [Harvest P]
+variable [IsGalois ℚ K] [Harvest P]
 
 theorem Wing.discount {x : Batch P K} {w w' d : ℝ} (f : t.Fly ι w' x)
     (p : w ≤ w') (tax : w' - w ≤ t.L * d)
@@ -41,7 +42,7 @@ theorem Wing.discount {x : Batch P K} {w w' d : ℝ} (f : t.Fly ι w' x)
 
 namespace Gap
 
-omit [Spectrum.WAPI] [IsGalois ℚ K] in
+omit [IsGalois ℚ K] in
 theorem fuel : t.fuel K (t.L*v) ≤ s.low.fuel K v + rdLog K + 1 := by
   have h := (t.fuel_bounds (K := K) (t.L*v)).2
   rw [mul_div_cancel_left₀ _ (by lcash only)] at h

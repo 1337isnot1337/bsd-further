@@ -16,7 +16,7 @@ open scoped Topology NumberField
 variable {S : Scene} {K : Type} [Field K] [NumberField K] {C : Costs S K}
 variable {Ω Ω' α β : Type}
 open Spectrum
-variable {v : FinPlace K} [World.Rules S v.1]
+variable {v : FinPlace K}
 variable [Finite Ω] [Nonempty Ω]
 variable {R : XArena C v.2}
 
