@@ -63,16 +63,16 @@ lemma area_bound (f : ℝ → ℝ) (r : ℝ)
 
 variable {L : Type*} [RankLat L]
 
+/-- Enlarging u to v can close at most as much of the gap for J as for w
+when J lies below u ⊔ w. -/
 lemma stripe {J u v w : L} (hj : J ≤ u ⊔ w) (hu : u ≤ v) :
-    len (J ⊓ v) - len (J ⊓ u) ≤
-      len (u ⊔ w) + len v - len (v ⊔ w) - len u := by
-  have hle : u ⊔ (J ⊓ v) ≤ (u ⊔ w) ⊓ v :=
-    sup_le (le_inf le_sup_left hu) (inf_le_inf_right _ hj)
-  have h₁ := len_val (u ⊔ w) v
-  have h₂ := len_val u (J ⊓ v)
-  rw [sup_right_comm, sup_of_le_right hu] at h₁
-  rw [inf_left_comm, inf_of_le_left hu] at h₂
-  linarith only [h₁, h₂, len_mono hle]
+    gap J u - gap J v ≤ gap w u - gap w v := by
+  have h := gap_anti_right v (show J ⊔ u ≤ w ⊔ u from
+    sup_le (hj.trans_eq (sup_comm u w)) le_sup_right)
+  rw [gap_eq_sup, gap_eq_sup, sup_left_comm v w u, sup_left_comm v J u,
+    sup_of_le_left hu] at h
+  simp only [gap_eq_sup]
+  linarith only [h]
 
 structure Table (b : L) (Y Z : ℝ → L) (r : ℝ) : Prop where
   y0 : Y 0 = b
@@ -90,18 +90,24 @@ lemma Table.len_y (h : Table b Y Z r) (hx : Good x) :
     len (⊤ : L) - len (Y x) = r * (4-x) * (4-0) := by
   simpa only [h.with_zero hx] using h.join hx .zero
 
+/-- The rank contributed by the second wall beyond the first. -/
+lemma Table.gap_z (h : Table b Y Z r) (hx : Good x) (hy : Good y) :
+    gap (Z y) (Y x) = r * (4 - x) * y := by
+  rw [gap_eq_sup, sup_comm]
+  linear_combination h.len_y hx - h.join hx hy
+
 lemma Table.bound (h : Table b Y Z r) (J : L) (hj : ∀ t, Good t → J ≤ Y t ⊔ Z (1-t)) :
     len J - len b ≤ r/2 := by
-  have harea : len (J ⊓ Y 1) - len (J ⊓ Y 0) ≤ r/2 := by
-    refine area_bound (fun t => len (J ⊓ Y t)) r ?_
-    intro x y hx hy hxy
-    refine (stripe (hj x hx) (h.ymono hx hy hxy)).trans (le_of_eq ?_)
-    linear_combination
-      - h.join hx hx.compl - h.len_y hy + h.join hy hx.compl + h.len_y hx
+  -- Track the rank of J still outside Y t. At t = 1 the gap vanishes.
   have he := hj 1 .one
   rw [sub_self, h.with_zero .one] at he
-  rw [inf_of_le_left he, h.y0] at harea
-  exact (sub_le_sub le_rfl (len_mono inf_le_right)).trans harea
+  have harea := area_bound (fun t => -gap J (Y t)) r (by
+    intro x y hx hy hxy
+    have step := stripe (hj x hx) (h.ymono hx hy hxy)
+    rw [h.gap_z hx hx.compl, h.gap_z hy hx.compl] at step
+    linear_combination step)
+  rw [gap_of_le he, h.y0, neg_zero, zero_sub, neg_neg] at harea
+  exact (sub_le_gap J b).trans harea
 
 lemma Table.capture (h : Table b Y Z r) (hx : Good x) (J : L)
     (hj : ∀ t, Good t → J ≤ Y t ⊔ Z (1-t)) (hl : r/2 ≤ len J - len b) :
@@ -112,10 +118,8 @@ lemma Table.capture (h : Table b Y Z r) (hx : Good x) (J : L)
     · exact (inf_le_left.trans (h.ymono hx ht hle)).trans le_sup_left
     · exact (inf_le_right.trans (h.zmono hx.compl ht.compl
         (sub_le_sub le_rfl hle))).trans le_sup_right
-  rw [← sup_eq_right]
-  symm
-  exact of_not_not fun hn => (strictMono_len (lt_of_le_of_ne le_sup_right hn)).not_ge
-    ((sub_le_sub_iff_right _).mp (hu.trans hl))
+  exact sup_eq_right.mp (eq_of_len le_sup_right
+    ((sub_le_sub_iff_right _).mp (hu.trans hl))).symm
 
 open QMat
 
@@ -152,21 +156,10 @@ lemma det_pair {s : Finset ℕ} {i j}
 lemma sup_wall {i j : ℕ} (hne : i ≠ j) (k l : ℤ) (hx : Good x) (hy : Good y) :
     TI.wall (unitRow i) k x ⊔ TI.wall (unitRow j) l y =
       TI.wall (unitRow i) k x + TI.wall (unitRow j) l y := by
-  classical
   have hpair : (unitRow i, k) ≠ (unitRow j, l) := by
     intro h
     simpa [unitRow_apply, hne] using congrArg (fun a : QRow ℕ × ℤ => a.1 () i) h
-  apply Prod.ext
-  · apply Finsupp.ext
-    intro a
-    rw [Prod.fst_sup, Prod.fst_add, Finsupp.sup_apply, Finsupp.add_apply, TI.wall_fst,
-      TI.wall_fst, Finsupp.single_apply, Finsupp.single_apply]
-    by_cases h : (unitRow i, k) = a
-    · subst a
-      rw [ite_eq_left rfl, ite_eq_right (Ne.symm hpair), sup_of_le_left hx.lo, add_zero]
-    rw [ite_eq_right h, zero_add]
-    exact sup_of_le_right (by split <;> [exact hy.lo; exact le_rfl])
-  · simp
+  exact Prod.ext (sup_singles hpair hx.lo hy.lo) (by simp)
 
 end Triangle
 
