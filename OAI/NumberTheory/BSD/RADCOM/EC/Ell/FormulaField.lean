@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Formula
+import OAI.NumberTheory.RankCircuits.EC.Standard
 
 /-!
 # Verification of the addition relation on fields
@@ -19,31 +20,7 @@ section Chord
 
 open WeierstrassCurve
 
-private theorem negY_short (x y : F) : (E.weier F).toAffine.negY x y = -y := by
-  simp [Affine.negY, weier, integral, toAffine]
-
-private theorem slope_rel
-    [DecidableEq F]
-    {p y q z : F}
-    (hp : E.On p y) (hq : E.On q z) (hne : ¬(p = q ∧ y = (E.weier F).toAffine.negY q z))
-    : let m := (E.weier F).toAffine.slope p q y z
-      m * (p - q) = y - z ∧ m * (y + z) = p ^ 2 + p * q + q ^ 2 + E.a := by
-  unfold On at hp hq
-  by_cases h : p = q
-  · subst q
-    have hy : y ≠ (E.weier F).toAffine.negY p z := fun he => hne ⟨rfl, he⟩
-    rw [Affine.slope_of_Y_ne rfl hy, negY_short]
-    rw [negY_short] at hy
-    have he : y = z := (sq_eq_sq_iff_eq_or_eq_neg.mp (hp.trans hq.symm)).resolve_right hy
-    subst z
-    have hn : y + y ≠ 0 := by simpa using sub_ne_zero.mpr hy
-    simp [weier, integral, toAffine, hn]
-    ring
-  · intro m
-    have he : m * (p - q) = y - z := by
-      rw [show m = _ from Affine.slope_of_X_ne h, div_mul_cancel₀ _ (sub_ne_zero.mpr h)]
-    refine ⟨he, mul_left_cancel₀ (sub_ne_zero.mpr h) ?_⟩
-    linear_combination (y+z) * he + hp - hq
+open OAI.NumberTheory.RankCircuits.EC
 
 private theorem chord_poly
     {p q r y z m n a b : F} (hp : y ^ 2 = p ^ 3 + a * p + b) (hd : m * (p - q) = y - z)
@@ -65,8 +42,8 @@ public theorem chord_exists
         ∧ w = -(m * r + n) ∧ z = m * q + n ∧ (E.a : F) = p * q + (p + q) * r + 2 * m * n
         ∧ (E.b : F) = n ^ 2 - p * q * r := by
   classical
-  let W := (E.weier F).toAffine
-  have hne' : ¬(p = q ∧ y = W.negY q z) := by rwa [negY_short]
+  let W := standard E.a E.b F
+  have hne' : ¬(p = q ∧ y = W.negY q z) := by rwa [standard.neg_y]
   let m := W.slope p q y z
   let n := y - m * p
   let r := W.addX p q m
@@ -74,13 +51,14 @@ public theorem chord_exists
   have hr : E.On r w :=
     (E.equation_iff ..).mp
       (Affine.equation_add ((E.equation_iff ..).mpr hp) ((E.equation_iff ..).mpr hq) hne')
-  obtain ⟨hd, hs⟩ := slope_rel hp hq hne'
-  have hm : m ^ 2 = p + q + r := by simp [r, W, Affine.addX, weier, integral]
+  obtain ⟨hd, hs⟩ := standard.slope (a := E.a) (b := E.b) (x := p) (y := y)
+    (u := q) (v := z) hp hq hne'
+  have hm : m ^ 2 = p + q + r := by simp [r, W, Affine.addX, standard, shortCurve]
   have hy : y = m * p + n := by unfold n; ring
   refine ⟨m, n, r, w, hr, ?_, hm, hy, ?_, chord_poly hp hd hs hm hy⟩
   · exact Affine.Point.add_some hne'
   · unfold w
-    rw [Affine.addY, negY_short, Affine.negAddY]
+    rw [Affine.addY, standard.neg_y, Affine.negAddY]
     change -(m * (r - p) + y) = _
     unfold n
     ring
