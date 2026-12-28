@@ -99,14 +99,13 @@ theorem debt_local (p : P) (i j)
 
 def probes (z : P × Fin n) (i : Fin D) : ZMod 2 := y (L.π i z.1, z.2)
 
-theorem separates (good : ∑ p, debt L y p ≤ R / 8)
-    : Discrete.Separates (probes L y) univ (1 / 1024 * Fintype.card (P × Fin n)) := by
+theorem separates : Discrete.Separates (probes L y) univ (bits n * (R / 4 - ∑ p, debt L y p)) := by
   intro i j ne
   have ct
       : (univ.filter fun z => probes L y z i ≠ probes L y z j).card
         = ∑ p, diffCount y (L.π i p) (L.π j p) := by
     simp_rw [diffCount, card_filter, Fintype.sum_prod_type, probes]
-  rw [ct, Fintype.card_prod, Fintype.card_fin]
+  rw [ct]
   push_cast
   have loc (p)
       : (if L.π i p ≠ L.π j p then (bits n : ℝ) else 0)
@@ -115,11 +114,8 @@ theorem separates (good : ∑ p, debt L y p ≤ R / 8)
   have hs := sum_le_sum (s := univ) fun p _ => loc p
   rw [← sum_filter, sum_const, nsmul_eq_mul, sum_add_distrib, ← mul_sum] at hs
   have f := (Nat.cast_le (α := ℝ)).mpr (L.far ne)
-  have b := (Nat.cast_le (α := ℝ)).mpr L.bits_lower
-  push_cast at f b
-  have nz : (0 : ℝ) ≤ bits n := by positivity
-  linarith [mul_le_mul_of_nonneg_left b (show 0 ≤ R by positivity),
-    mul_le_mul_of_nonneg_left good nz, mul_le_mul_of_nonneg_right f nz]
+  push_cast at f
+  linarith [mul_le_mul_of_nonneg_right f (show 0 ≤ (bits n : ℝ) by positivity)]
 
 variable [NeZero n] [NeZero g] [NeZero h]
 variable {W : (Fin D → ℝ) → ℝ}
@@ -137,48 +133,45 @@ theorem slot_scale
   rw [mul_div_cancel₀ _ (by positivity)]
   rfl
 
-theorem width_slot_single
-    (hw : Discrete.Width W) (a : Fin D → ZMod 2) (good : ∑ p, debt L y p ≤ R / 8)
-    : 2 * (W (signVec a) / 10 ^ 10) ≤ 𝔼 x, W (∑ p, slot L x y p) := by
+/-- Average the separation certificate itself. Its dependence on the debt is affine. -/
+theorem width_slot (hw : Discrete.Width W) (a : Fin D → ZMod 2)
+    : W (signVec a) / 32768 ≤ 𝔼 y, 𝔼 x, W (∑ p, slot L x y p) := by
+  let N : ℝ := Fintype.card (P × Fin n)
+  have pos : 0 < N := by unfold N; exact_mod_cast Fintype.card_pos
+  have q := expect_le_expect (s := univ) fun y _ =>
+    hw.compare_linear (b := probes L y) (d := bits n * (R / 4 - ∑ p, debt L y p) / N)
+      (by rw [div_mul_cancel₀ _ pos.ne']; exact separates L y) a
+  rw [← expect_mul, ← expect_mul, ← expect_div, ← expect_div, ← mul_expect,
+    expect_sub_distrib, expect_const univ_nonempty, expect_sum_comm] at q
+  have rate : 3 / 2048 ≤ (bits n : ℝ) * (R / 4 - ∑ p, 𝔼 y, debt L y p) / N := by
+    have d := sum_le_sum (s := univ) fun p _ => debt_expect L p
+    rw [sum_const, card_univ, nsmul_eq_mul] at d
+    have b := (Nat.cast_le (α := ℝ)).mpr L.bits_lower
+    rw [le_div_iff₀ pos]
+    unfold N
+    rw [Fintype.card_prod, Fintype.card_fin]
+    push_cast at b ⊢
+    linarith [mul_le_mul_of_nonneg_left b (show 0 ≤ R by positivity),
+      mul_le_mul_of_nonneg_left d (show 0 ≤ (bits n : ℝ) by positivity)]
   have fp : 0 < count g h := NeZero.pos _
   have np : 0 < n := NeZero.pos _
-  have q := hw.compare (by norm_num) (by norm_num) (separates L y good) a
   apply le_of_mul_le_mul_left _ (show 0 < √F * √n by positivity)
-  rw [mul_expect]
-  have scale (x)
+  have scale (x y)
       : √F * √n * W (∑ p, slot L x y p) = W (∑ z, signVal (x z) • signVec (probes L y z)) := by
     rw [← slot_scale, hw.smul, abs_of_pos (by positivity)]
-  simp_rw [scale]
+  simp_rw [mul_expect, scale]
   refine le_trans ?_ q
-  have e : √F * √n ≤ 2 * √(Fintype.card (P × Fin n)) := by
+  have e : √F * √n ≤ 3 / 2 * √N := by
+    unfold N
     rw [Fintype.card_prod, Fintype.card_fin, count, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat]
     rw [← sqrt_mul (by positivity), mul_assoc, sqrt_mul (by positivity : (0 : ℝ) ≤ 2)]
     gcongr
     exact sqrt_le_iff.mpr (by norm_num)
   have wa := hw.nonneg (signVec a)
-  linarith [mul_le_mul_of_nonneg_right e wa,
-    mul_nonneg wa (sqrt_nonneg (Fintype.card (P × Fin n) : ℝ))]
-
-theorem width_slot (hw : Discrete.Width W) (a : Fin D → ZMod 2)
-    : W (signVec a) / 10 ^ 10 ≤ 𝔼 y, 𝔼 x, W (∑ p, slot L x y p) := by
-  let c := W (signVec a) / 10 ^ 10
-  have cp : 0 ≤ c := div_nonneg (hw.nonneg _) (by positivity)
-  have rp : 0 < R := by exact_mod_cast Fintype.card_pos
-  have h (y) : R * (2 * c) ≤ R * (𝔼 x, W (∑ p, slot L x y p)) + (∑ p, debt L y p) * (16 * c) := by
-    by_cases good : ∑ p, debt L y p ≤ R / 8
-    · exact le_add_of_le_of_nonneg
-        (mul_le_mul_of_nonneg_left (width_slot_single L y hw a good) rp.le)
-        (mul_nonneg (sum_nonneg fun _ _ => debt_nonneg ..) (by positivity))
-    · apply le_add_of_nonneg_of_le (mul_nonneg rp.le (expect_nonneg fun _ _ => hw.nonneg _))
-      linarith [mul_le_mul_of_nonneg_right (not_le.mp good).le cp]
-  have q := expect_le_expect (s := univ) fun y _ => h y
-  rw [expect_const univ_nonempty, expect_add_distrib, ← mul_expect, ← expect_mul, expect_sum_comm]
-    at q
-  have d := sum_le_sum (s := univ) fun p _ => debt_expect L p
-  rw [sum_const, card_univ, nsmul_eq_mul] at d
-  apply le_of_mul_le_mul_left _ rp
-  change R * c ≤ _
-  linarith [mul_le_mul_of_nonneg_right d cp]
+  calc
+    _ ≤ 3 / 2048 / 32 * W (signVec a) * √N := by
+      linarith only [mul_le_mul_of_nonneg_right e wa]
+    _ ≤ _ := by gcongr
 
 omit [NeZero n] [NeZero g] [NeZero h]
 

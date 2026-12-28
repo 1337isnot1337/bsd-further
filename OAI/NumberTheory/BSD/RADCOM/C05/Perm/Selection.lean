@@ -233,7 +233,7 @@ theorem trimmed_control {B} (b : 0 < B) (low : LowInfluence S c X)
 theorem finalWidth_bound
     {B} (b : 0 < B)
     (low : LowInfluence S c X) (cap : ∀ s, InCap (-0.5) 0.5 (X s)) (a : Fin D → ZMod 2)
-    : (𝔼 s, S.width (X s) (signVec a)) / 10 ^ 10
+    : (𝔼 s, S.width (X s) (signVec a)) / 32768
       ≤ h * ((𝔼 s, finalWidth L S s (X s)) + 2 / B * S.total.rk) + 4 * h * (B / √M₀) * c
         + 2 / B * S.total.rk := by
   calc
@@ -274,7 +274,7 @@ theorem finalWidth_large
   have fp : 0 < count g h := NeZero.pos _
   have Rn := S.total.rk_nonneg
   have q :=
-    (div_le_div_of_nonneg_right large (by positivity : (0 : ℝ) ≤ 10 ^ 10)).trans
+    (div_le_div_of_nonneg_right large (by positivity : (0 : ℝ) ≤ 32768)).trans
       (finalWidth_bound L S X (clipRate_pos h) low cap a)
   have e : 4 * h * (clipRate h / √M₀) * (S.total.rk / slack g h) = 4 * S.total.rk / 10 ^ 38 := by
     unfold slack shiftRate clipRate
