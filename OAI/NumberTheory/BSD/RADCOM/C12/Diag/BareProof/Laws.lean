@@ -1,9 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Witness
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Add
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Sat
 import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 import OAI.NumberTheory.BSD.RADCOM.ST.ZFacts
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Witness
 import OAI.NumberTheory.BSD.RADCOM.C03.Strong.Neutral
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Slice.Basic
@@ -16,7 +17,8 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Diag.BareProof
+namespace OAI.NumberTheory.BSD.RADCOM.Diag.Bare
+open BareProof
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 universe u
@@ -29,14 +31,16 @@ variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
 variable [Φ.Optimal]
 
 variable
-  {Q : Pack F L} {C : ZSeq G ι → D.C.Ob} [FreeUl U] [Pack.Family F L] [SlideOps F L Φ]
+  {Q : Pack F L} {C : ZSeq G ι → D.C.Ob}
   {z : ZSeq G ι} {f : D.G.Arr} {x : D.G.Cut}
 
-lemma plus (a : Bare Φ c P B) (b : Bare Φ c Q C) :
+public lemma plus (a : Bare Φ c P B) (b : Bare Φ c Q C) :
     Bare Φ c (P+Q) (fun z => B z ⊞ C z) := by
   obtain ⟨_, h⟩ := a.exists_slide
   obtain ⟨_, k⟩ := b.exists_slide
-  exact (h.plus k).bare
+  exact (h.addDiag k).bare
+
+variable [FreeUl U]
 
 lemma price (a : Bare Φ c P B) (hx : P.Wit x) (rx : D.Reg (B z) x) (w) :
     D.chart.deg (B w) x = (w.lim U).R / (z.lim U).R * D.chart.deg (B z) x := by
@@ -48,21 +52,22 @@ lemma price_d (a : Bare Φ c P B) (z w) :
   rw [Chart.d, Chart.d, shell_eta, a.eta z, a.eta w]
   exact price a P.wit_full ((a.eta z) ▸ D.chart_law.full (a.bundle z)) w
 
-public theorem laws : Bare.Laws F L Φ where
-  reg a hx rx w := (cost a hx rx w).1
-  d a z := by
-    have hd (A : D.C.Ob) : D.chart.d A = D.d A := D.deg_full _
-    simpa [hd] using price_d a 1 z
+public theorem reg (a : Bare Φ c P B) (hx : P.Wit x) (rx : D.Reg (B z) x) (w) :
+    D.Reg (B w) x :=
+  (cost a hx rx w).1
+
+public theorem d (a : Bare Φ c P B) (z) : D.d (B z) = (z.lim U).R * D.d (B 1) := by
+  have hd (A : D.C.Ob) : D.chart.d A = D.d A := D.deg_full _
+  simpa [hd] using price_d a 1 z
 
 lemma sat (a : Bare Φ c P B) (hx : P.Wit x) (rx : D.Reg (B 1) x) :
     Bare Φ c (P.pre x) (fun z => D.pre (B z) x) ∧
       Bare Φ c (P.post x) (fun z => D.post (B z) x) := by
   obtain ⟨s,h⟩ := a.exists_slide
-  have : Slide.Shows.Laws F L Φ := witnessLaws
   obtain ⟨_,_,w⟩ := h.witness hx rx
-  exact SlideOps.sat h hx w
+  exact h.bare_sat hx w
 
-lemma of_mono (a : Bare Φ c P B) (q : Q.NL) (g : Q.Graph P f)
+public lemma of_mono (a : Bare Φ c P B) (q : Q.NL) (g : Q.Graph P f)
     (m : f.Mono) (t : ∀ z, D.chart.Tight (C z) (B z) f) : Bare Φ c Q C := by
   have tg := q.tight a.nl g
   have w := tg.im
@@ -77,13 +82,13 @@ lemma of_mono (a : Bare Φ c P B) (q : Q.NL) (g : Q.Graph P f)
     tg.cancel_mono m
       ⟨(Arr.src_into ..).trans w.incl.on.src, (Arr.tgt_into ..).trans g.on.src⟩
       (by rw [e]; exact w.incl.graph)
-  refine b.of_isom q ⟨b.nl.tight q graph, iso⟩ (fun z => ⟨?_, iso⟩)
+  refine b.isoDiag q ⟨b.nl.tight q graph, iso⟩ (fun z => ⟨?_, iso⟩)
   apply ((t z).tight_post D.chart_law m ((Arr.tgt_into ..).trans (t z).on.src)).mp
   rw [e]
   rw [← a.eta z]
   exact D.chart_full.incl (r z)
 
-lemma of_epi (a : Bare Φ c P B) (q : Q.NL) (g : P.Graph Q f)
+public lemma of_epi (a : Bare Φ c P B) (q : Q.NL) (g : P.Graph Q f)
     (m : f.Epi) (t : ∀ z, D.chart.Tight (B z) (C z) f) : Bare Φ c Q C := by
   have w := (a.nl.tight q g).ker
   have r z := (t z).ker D.chart_law
@@ -98,7 +103,7 @@ lemma of_epi (a : Bare Φ c P B) (q : Q.NL) (g : P.Graph Q f)
     w.proj.cancel_epi epi
       ⟨(Arr.src_outOf ..).trans w.proj.on.tgt, (Arr.tgt_outOf ..).trans g.on.tgt⟩
       (by rw [e]; exact g)
-  refine b.of_isom q ⟨b.nl.tight q graph, iso⟩ (fun z => ⟨?_, iso⟩)
+  refine b.isoDiag q ⟨b.nl.tight q graph, iso⟩ (fun z => ⟨?_, iso⟩)
   have tp : D.chart.Tight (B z) (D.post (B z) f.ker) p := by
     unfold p
     rw [← a.eta z]
@@ -107,9 +112,4 @@ lemma of_epi (a : Bare Φ c P B) (q : Q.NL) (g : P.Graph Q f)
   rw [e]
   exact t z
 
-public theorem closure : Bare.Closure F L Φ where
-  plus := plus
-  of_mono := of_mono
-  of_epi := of_epi
-
-end OAI.NumberTheory.BSD.RADCOM.Diag.BareProof
+end OAI.NumberTheory.BSD.RADCOM.Diag.Bare

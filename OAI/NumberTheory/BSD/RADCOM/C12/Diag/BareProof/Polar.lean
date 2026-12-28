@@ -1,9 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareTheory
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Service
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Laws
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Witness
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.BareProof.Laws
+public import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Boost
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Additive
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Slice
 import OAI.NumberTheory.BSD.RADCOM.C03.Stack.Total
@@ -13,7 +11,6 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Clear.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Twist
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.Action
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Box
-import OAI.NumberTheory.BSD.RADCOM.C08.Extension.Slide.Service
 
 /-!
 # Ready families: elementary closure properties
@@ -25,7 +22,7 @@ family. For the second test condition, swap just the last two factors.
 set_option linter.unusedSectionVars false
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Diag.BareProof
+namespace OAI.NumberTheory.BSD.RADCOM.Diag
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 universe u
@@ -34,10 +31,9 @@ variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι}
   {W V D : Coh} [W.Here] [V.Here] [D.Here] {G : QGroup}
   {F : W.Strong V} {L : Joint U V D} {Φ : CoreAction W G}
 variable {P : Pack F L} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob}
-namespace Polar
+namespace Rig
 
-variable [Φ.Optimal] [Pack.Family F L]
-  [SlideOps F L Φ] [Bare.Laws F L Φ] [Bare.Closure F L Φ]
+variable [Φ.Optimal]
 variable {Q R : Pack F L} {d : ι → ℝ} {C : ZSeq G ι → D.C.Ob}
 
 variable (Φ) in
@@ -62,14 +58,12 @@ lemma blankSeed (p : P.NL)
 
 variable (M : Rig F L Φ)
 
-lemma unit : M.Test 0 1 1 := by
-  obtain ⟨s, h⟩ := blankSeed (c := 0) (P := (1 : Pack F L)) Φ .one
-    (fun _ _ => by rw [Pi.zero_apply, mul_zero, Place.shift_zero])
-  exact ⟨h.bare, fun ⦃_ _ _⦄ k => by simpa using M.good.bare k⟩
+lemma unit : M.Test 0 1 1 :=
+  ⟨Pack.NL.one.bare_blank, fun ⦃_ _ _⦄ k => by simpa using M.good.bare k⟩
 
 variable {M}
 
-lemma ready (h : ∀ ⦃d Q C⦄, M.Test d Q C → Bare Φ (d+c) (Q*P) (C*B)) :
+lemma of_tests (h : ∀ ⦃d Q C⦄, M.Test d Q C → Bare Φ (d+c) (Q*P) (C*B)) :
     M.Ready c P B := by
   have a : Bare Φ c P B := by simpa using h (unit M)
   have keep : ∀ ⦃d Q C⦄, M.Test d Q C → M.Test (d+c) (Q*P) (C*B) := by
@@ -80,7 +74,7 @@ lemma ready (h : ∀ ⦃d Q C⦄, M.Test d Q C → Bare Φ (d+c) (Q*P) (C*B)) :
     have u := h (r.right t)
     rw [add_right_comm, mul_assoc, mul_assoc] at u
     rw [mul_assoc, mul_assoc]
-    refine u.of_isom (r.nl.mul (a.nl.mul b.nl)) ((Pack.Isom.id Q).mul (Pack.Isom.swap R P)) ?_
+    refine u.isoDiag (r.nl.mul (a.nl.mul b.nl)) ((Pack.Isom.id Q).mul (Pack.Isom.swap R P)) ?_
     intro z
     rw [← r.eta z, ← a.eta z, ← b.eta z]
     exact D.chart_monoidal.isom D.chart_law D.chart_law D.chart_law
@@ -88,31 +82,35 @@ lemma ready (h : ∀ ⦃d Q C⦄, M.Test d Q C → Bare Φ (d+c) (Q*P) (C*B)) :
   exact ⟨by simpa using keep (unit M), keep⟩
 
 variable (M) in
-lemma seeded {s} (h : Seed.Shows s Φ c P B) : M.Ready c P B :=
-  ready fun ⦃_ _ _⦄ b => b.toBare.mul_seed h
+public lemma ready {s} (h : Seed.Shows s Φ c P B) : M.Ready c P B :=
+  of_tests fun ⦃_ _ _⦄ b => b.toBare.mul_seed h
 
 variable (M) in
-lemma blank (p : P.NL) : M.Ready 0 P (fun _ => P.tgt) :=
-  seeded M (blankSeed (c := 0) Φ p (by simp)).choose_spec
+public lemma blank (p : P.NL) : M.Ready 0 P (fun _ => P.tgt) :=
+  ready M (blankSeed (c := 0) Φ p (by simp)).choose_spec
 
-theorem rigLaws : Rig.Laws F L Φ where
-  ready M {_ _ _ _} h := seeded M h
-  blank M {_} p := blank M p
-  zero M c := seeded M (blankSeed (c := c) (P := 0) Φ .zero (by simp)).choose_spec
-  one M := blank (P := 1) M .one
+variable (M) in
+public lemma zero (c) : M.Ready c 0 0 :=
+  ready M (blankSeed (c := c) (P := 0) Φ .zero (by simp)).choose_spec
 
-lemma plus (a : M.Ready c P B) (b : M.Ready c Q C) :
+variable (M) in
+public lemma one : M.Ready 0 1 1 :=
+  blank (P := 1) M .one
+
+namespace Ready
+
+public lemma plus (a : M.Ready c P B) (b : M.Ready c Q C) :
     M.Ready c (P+Q) (fun z => B z ⊞ C z) := by
-  apply ready
+  apply of_tests
   intro _ R _ r
-  refine (((a.keep r).toBare).plus ((b.keep r).toBare)).of_isom
+  refine (((a.keep r).toBare).plus ((b.keep r).toBare)).isoDiag
     (r.nl.mul (a.nl.plus b.nl)) (Pack.Isom.mulPlus R P Q).inv ?_
   intro z
   rw [← a.eta z, ← b.eta z, ← r.eta z]
   exact (D.chart_monoidal.isom_mulPlus D.chart_law D.chart_law D.chart_law
     (r.bundle z) (a.bundle z) (b.bundle z)).inv D.chart_law
 
-variable {f : D.G.Arr}
+variable [FreeUl U] {f : D.G.Arr}
 
 lemma tight (a : Bare Φ c P B) (z) {X Y} (t : D.chart.Tight X Y f) :
     D.chart.Tight (B z * X) (B z * Y) (P.base.id * f) := by
@@ -120,38 +118,39 @@ lemma tight (a : Bare Φ c P B) (z) {X Y} (t : D.chart.Tight X Y f) :
   exact D.chart_monoidal.tight D.chart_law D.chart_law D.chart_law
     (D.chart_law.isom_id (a.bundle z)).toTight t
 
-lemma of_mono (a : M.Ready c P B) (q : Q.NL) (g : Q.Graph P f) (m : f.Mono)
+public lemma of_mono (a : M.Ready c P B) (q : Q.NL) (g : Q.Graph P f) (m : f.Mono)
     (t : ∀ z, D.chart.Tight (C z) (B z) f) : M.Ready c Q C := by
-  apply ready
+  apply of_tests
   intro _ R _ r
   exact ((a.keep r).toBare).of_mono (r.nl.mul q) ((Pack.Graph.id R).mul g)
     (.mul (Pack.Isom.id R).iso.mono m) (fun z => tight r.toBare z (t z))
 
-lemma of_epi (a : M.Ready c P B) (q : Q.NL) (g : P.Graph Q f) (m : f.Epi)
+public lemma of_epi (a : M.Ready c P B) (q : Q.NL) (g : P.Graph Q f) (m : f.Epi)
     (t : ∀ z, D.chart.Tight (B z) (C z) f) : M.Ready c Q C := by
-  apply ready
+  apply of_tests
   intro _ R _ r
   exact ((a.keep r).toBare).of_epi (r.nl.mul q) ((Pack.Graph.id R).mul g)
     (.mul (Pack.Isom.id R).iso.epi m) (fun z => tight r.toBare z (t z))
 
-lemma move (a : M.Ready c P B) {t : ℝ} (ht : Tendsto (d-c) U (𝓝 t)) :
+variable [Shifted L] [F.Here] in
+public lemma move (a : M.Ready c P B) {t : ℝ} (ht : Tendsto (d-c) U (𝓝 t)) :
     M.Ready d P (fun z => (D.place none).shift ((z.lim U).R * t) (B z)) := by
-  apply ready
+  apply of_tests
   intro e R E r
   have lim : Tendsto (e+d-(e+c)) U (𝓝 t) := by
     rwa [add_sub_add_left_eq_sub]
-  simpa only [Pi.mul_apply, Place.mul_shift] using! ((a.keep r).toBare).move lim
+  simpa only [Pi.mul_apply, Place.mul_shift] using! ((a.keep r).toBare).moveDiag lim
 
-lemma of_isom (a : M.Ready c P B) (q : Q.NL) (e : P.Isom Q f)
+public lemma of_isom (a : M.Ready c P B) (q : Q.NL) (e : P.Isom Q f)
     (t : ∀ z, D.chart.Isom (B z) (C z) f) : M.Ready c Q C :=
   of_epi a q e.graph e.iso.epi fun z => (t z).toTight
 
-lemma same (a : M.Ready c P B) (q : Q.NL) (e : P.Same Q) : M.Ready c Q B :=
+public lemma same (a : M.Ready c P B) (q : Q.NL) (e : P.Same Q) : M.Ready c Q B :=
   of_isom a q e.isom fun z => by
     rw [← a.eta z]
     exact D.chart_law.isom_id (a.bundle z)
 
-lemma sliced (a : M.Ready c P B) (q : Q.NL) {s} (slice : P.Sliced s Q)
+public lemma sliced (a : M.Ready c P B) (q : Q.NL) {s} (slice : P.Sliced s Q)
     (t : ∀ z, D.chart.Sliced (B z) s (C z)) : M.Ready c Q C := by
   have ok := slice.ok
   obtain ⟨R, i, p, n⟩ := ok.exists_tight
@@ -167,8 +166,6 @@ def Factors (M : Rig F L Φ) (c : ι → ℝ) (P : Pack F L)
   ∃ Q C g h, M.Ready c Q C ∧ P.Graph Q g ∧ Q.Graph P h ∧
     (∀ z, D.chart.Integral (B z) (C z) g) ∧
     (∀ z, D.chart.Integral (C z) (B z) h) ∧ f = h ⊚ g
-
-variable [Rig.Laws F L Φ]
 
 namespace Factors
 
@@ -200,7 +197,7 @@ lemma ready (a : Placed P B) (h : Factors M c P B P.base.id) : M.Ready c P B := 
 
 end Factors
 
-lemma stable {I : Type} [Finite I] {P : I → Pack F L} {B : I → _} {t}
+public lemma stable {I : Type} [Finite I] {P : I → Pack F L} {B : I → _} {t}
     (a : ∀ i, M.Ready c (P i) (B i)) (q : Q.NL) (g : Pack.Stable t P Q)
     (h : ∀ z, D.Stable t (fun i => B i z) (C z)) :
     M.Ready c Q C := by
@@ -220,7 +217,7 @@ lemma stable {I : Type} [Finite I] {P : I → Pack F L} {B : I → _} {t}
       fun z => D.chart_integral.mpr ((h z).pr i),
       fun z => D.chart_integral.mpr ((h z).inc i),rfl⟩ ih
 
-lemma total {I : Type} [Finite I] {P : I → Pack F L} {B : I → _}
+public lemma total {I : Type} [Finite I] {P : I → Pack F L} {B : I → _}
     (a : ∀ i, M.Ready c (P i) (B i)) (t : D.G.Stack I)
     (e : ∀ i, (P i).base = t.part i) :
     M.Ready c (Pack.total t P) (fun z => D.total t (fun i => B i z)) :=
@@ -228,44 +225,48 @@ lemma total {I : Type} [Finite I] {P : I → Pack F L} {B : I → _}
     (fun z => D.stable_total t (fun i =>
       ⟨(a i).bundle z, ((a i).eta z).trans (e i)⟩))
 
-theorem readyLaws (M : Rig F L Φ) : Rig.Ready.Laws M where
-  plus := plus
-  same := same
-  of_mono := of_mono
-  of_epi := of_epi
-  of_isom := of_isom
-  transport {P _ _ _} a e i :=
-    of_isom a (a.nl.transport e i) (P.isom_transport e i)
-      fun z => D.chart_full.move (a.bundle z) (e.trans (a.eta z).symm) i
-  move a h := move a h
-  shift a r := move a (tendsto_const_nhds.congr fun _ => (add_sub_cancel_left ..).symm)
-  congr {_ c _ d} a e := by
-    have l : Tendsto (d-c) U (𝓝 0) := tendsto_const_nhds.congr'
-      (e.mono fun _ h => (sub_eq_zero.mpr h.symm).symm)
-    simpa using move a l
-  pre a hx rx :=
-    of_mono a (a.nl.pre hx) hx.incl.graph (Ob.mono_incl ..) fun z => by
-      rw [← a.eta z]; exact D.chart_full.incl (a.reg hx rx z)
-  post a hx rx :=
-    of_epi a (a.nl.post hx) hx.proj.graph (Ob.epi_proj ..) fun z => by
-      rw [← a.eta z]; exact D.chart_full.proj (a.reg hx rx z)
-  sliced a q p := sliced a q p
-  slice a p t :=
-    sliced a (p.nl a.nl) p.sliced fun z =>
-      D.chart_full.slice D.chart_law
-        ⟨p.valid, p.host.trans (a.eta z).symm,
-          a.reg p.lo t.lo z, a.reg p.hi t.hi z⟩
-  stable := stable
-  total := total
-  amp a p e := total (fun _ => a) p.stack fun i => e.trans (p.part i).symm
+public lemma transport (a : M.Ready c P B) (e : f.src = P.base) (i : f.Iso) :
+    M.Ready c (P.transport f) (fun z => D.transport (B z) f) :=
+  of_isom a (a.nl.transport e i) (P.isom_transport e i)
+    fun z => D.chart_full.move (a.bundle z) (e.trans (a.eta z).symm) i
 
-end Polar
+variable [Shifted L] [F.Here] in
+public lemma shift (a : M.Ready c P B) (r : ℝ) :
+    M.Ready (fun i => c i + r) P (fun z => (D.place none).shift ((z.lim U).R * r) (B z)) :=
+  move a (tendsto_const_nhds.congr fun _ => (add_sub_cancel_left ..).symm)
 
-public instance bareFamily [FreeUl U] [F.Here] [Shifted L] [Φ.Optimal] : BareFamily F L Φ := by
-  have : SlideOps F L Φ := slideOps
-  have : Bare.Laws F L Φ := laws
-  have : Bare.Closure F L Φ := closure
-  have : Rig.Laws F L Φ := Polar.rigLaws
-  exact ⟨inferInstance, witnessLaws, inferInstance, inferInstance, inferInstance, Polar.readyLaws⟩
+variable [Shifted L] [F.Here] in
+public lemma congr (a : M.Ready c P B) (e : c =ᶠ[(U : Filter ι)] d) : M.Ready d P B := by
+  have l : Tendsto (d-c) U (𝓝 0) := tendsto_const_nhds.congr'
+    (e.mono fun _ h => (sub_eq_zero.mpr h.symm).symm)
+  simpa using move a l
 
-end OAI.NumberTheory.BSD.RADCOM.Diag.BareProof
+public lemma pre (a : M.Ready c P B) {x} (hx : P.Wit x) (rx : D.Reg (B 1) x) :
+    M.Ready c (P.pre x) (fun z => D.pre (B z) x) :=
+  of_mono a (a.nl.pre hx) hx.incl.graph (Ob.mono_incl ..) fun z => by
+    rw [← a.eta z]; exact D.chart_full.incl (a.reg hx rx z)
+
+public lemma post (a : M.Ready c P B) {x} (hx : P.Wit x) (rx : D.Reg (B 1) x) :
+    M.Ready c (P.post x) (fun z => D.post (B z) x) :=
+  of_epi a (a.nl.post hx) hx.proj.graph (Ob.epi_proj ..) fun z => by
+    rw [← a.eta z]; exact D.chart_full.proj (a.reg hx rx z)
+
+public lemma slice (a : M.Ready c P B) {s} (p : P.SliceOK s) (t : D.chart.SliceOK (B 1) s) :
+    M.Ready c (P.slice s) (fun z => D.shapes.slice (B z) s) :=
+  sliced a (p.nl a.nl) p.sliced fun z =>
+    D.chart_full.slice D.chart_law
+      ⟨p.valid, p.host.trans (a.eta z).symm,
+        a.reg p.lo t.lo z, a.reg p.hi t.hi z⟩
+
+public lemma amp (a : M.Ready c P B) {X : D.G.Ob} (p : X.Col) (e : P.base = X) :
+    M.Ready c (P.amp p) (fun z => D.amp p (B z)) :=
+  total (fun _ => a) p.stack fun i => e.trans (p.part i).symm
+
+end Ready
+end Rig
+
+namespace Seed.Shows
+export Rig (ready)
+end Seed.Shows
+
+end OAI.NumberTheory.BSD.RADCOM.Diag

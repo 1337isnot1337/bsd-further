@@ -1,9 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Price
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Basic
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Base
-import OAI.NumberTheory.BSD.RADCOM.C12.Diag.PackProof.Price
 import OAI.NumberTheory.BSD.RADCOM.Cat.ImageAdd
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Domain
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
@@ -59,7 +57,7 @@ private theorem int_deg_graph {A B : D.C.Ob} (hf : D.Integral A B f) :
     D.deg (A ⊞ B) f.graph = D.d A :=
   (sub_eq_zero.mp hf.pole_zero).symm
 
-theorem graph_price_iff :
+public theorem Graph.price_iff :
     P.Graph Q f ↔ (f :ₒ P.base ⟶ Q.base) ∧ (P + Q).Price f.graph (D.d P.tgt) := by
   constructor
   · exact fun h => ⟨h.on, (int_deg_graph h.integral) ▸ h.wit.price⟩
@@ -68,21 +66,19 @@ theorem graph_price_iff :
     exact ⟨hr.pole_le_iff.mp (sub_nonpos.mpr h.le), h.wit (sub_nonneg.mp hr.pole_nonneg)⟩
 
 theorem Graph.price_d (hf : P.Graph Q f) : (P + Q).Price f.graph (D.d P.tgt) :=
-  (graph_price_iff.mp hf).2
+  (Graph.price_iff.mp hf).2
 
-variable [Pack.Laws F L]
-
-theorem closed_graph (P Q : Pack F L) : IsClosed {f | P.Graph Q f} := by
-  simp only [graph_price_iff, Set.ofPred_and]
+public theorem Graph.closed [Family F L] (P Q : Pack F L) : IsClosed {f | P.Graph Q f} := by
+  simp only [Graph.price_iff, Set.ofPred_and]
   exact (Sheet.Arr.isClosed_on ..).inter ((P+Q).closed_price.preimage
     (Sheet.Arr.continuous_graph.prodMk continuous_const))
 
-theorem graph_of_link {fs : ι → W.G.Arr}
+public theorem Graph.of_link {fs : ι → W.G.Arr}
     (arr : P.g.Arr Q.g (fun i => F.g.arr (fs i)) f)
     (iw : ∀ᶠ i in U, W.Integral (P.n i) (Q.n i) (fs i))
     (iv : ∀ᶠ i in U, V.Integral (P.src i) (Q.src i) (F.g.arr (fs i))) :
     P.Graph Q f := by
-  refine graph_price_iff.mpr ⟨?_, Quote.price (xs := fun i => (fs i).graph) ?_⟩
+  refine Graph.price_iff.mpr ⟨?_, Quote.price (xs := fun i => (fs i).graph) ?_⟩
   · exact ⟨arr.on.src.trans P.b.eta_tgt.symm, arr.on.tgt.trans Q.b.eta_tgt.symm⟩
   constructor
   · filter_upwards [iw,P.ae,Q.ae] with i h hp hq
@@ -94,7 +90,7 @@ theorem graph_of_link {fs : ι → W.G.Arr}
   · simp only [Map.cut_graphT]
     exact P.b.d.congr' (iv.mono fun _ h => (int_deg_graph h).symm)
 
-theorem graph_price (hf : P.Graph Q f) (hx : P.Price x s) (hy : Q.Price y t) :
+public theorem Graph.price (hf : P.Graph Q f) (hx : P.Price x s) (hy : Q.Price y t) :
     ∃ u v, P.Price (x ⊓ f.comap y) u ∧ Q.Price (f.map x ⊔ y) v ∧ s + t ≤ u + v := by
   obtain ⟨a,b,pa,pb,h⟩ := price_inf_sup hf.price_d (price_box hx hy)
   obtain ⟨u,c,pu,pc,ha⟩ := price_project pa
@@ -108,16 +104,16 @@ theorem graph_price (hf : P.Graph Q f) (hx : P.Price x s) (hy : Q.Price y t) :
   have hd : d ≤ D.d P.tgt := pd.le.trans (D.deg_full _).le
   exact ⟨_, _, pu, pv, by linarith only [h,ha,hb,hc,hd]⟩
 
-theorem graph_exchange (hf : P.Graph Q f) (hx : P.Wit x) (hy : Q.Wit y)
+public theorem Graph.exchange (hf : P.Graph Q f) (hx : P.Wit x) (hy : Q.Wit y)
     (le : D.deg P.tgt (x ⊓ f.comap y) + D.deg Q.tgt (f.map x ⊔ y) ≤
       D.deg P.tgt x + D.deg Q.tgt y) :
     P.Wit (x ⊓ f.comap y) ∧ Q.Wit (f.map x ⊔ y) :=
-  let ⟨_,_,pu,pv,h⟩ := graph_price hf hx.price hy.price
+  let ⟨_, _, pu, pv, h⟩ := Graph.price hf hx.price hy.price
   pu.wit_pair pv (le.trans h)
 
 theorem Graph.price_map (hf : P.Graph Q f) (hx : P.Price x s) :
     Q.Price (f.map x) (s - D.deg P.tgt (x ⊓ f.ker)) := by
-  obtain ⟨u,v,pu,pv,h⟩ := graph_price hf hx (price_bot_pf Q)
+  obtain ⟨u, v, pu, pv, h⟩ := Graph.price hf hx (price_bot_pf Q)
   rw [sup_bot_eq] at pv
   rw [add_zero] at h
   exact pv.mono (sub_le_iff_le_add'.mpr (h.trans (add_le_add pu.le le_rfl)))
@@ -132,7 +128,7 @@ theorem Graph.price_map_of_mono (hf : P.Graph Q f) (hx : P.Price x s) (hm : f.Mo
 
 theorem Graph.price_comap (hf : P.Graph Q f) (hy : Q.Price y t) :
     P.Price (f.comap y) (D.d P.tgt + t - D.deg Q.tgt (f.im ⊔ y)) := by
-  obtain ⟨u,v,pu,pv,h⟩ := graph_price hf (price_full_pf P) hy
+  obtain ⟨u, v, pu, pv, h⟩ := Graph.price hf (price_full_pf P) hy
   rw [inf_eq_right.mpr (by rw [← hf.on.src]; exact f.comap_le_full y)] at pu
   rw [Sheet.Arr.map_full hf.on.src] at pv
   exact pu.mono (sub_le_iff_le_add.mpr (h.trans (add_le_add le_rfl pv.le)))
@@ -214,11 +210,9 @@ theorem neg (hf : P.Linkable Q f) : P.Linkable Q (-f) := by
   filter_upwards [h] with i h
   exact ⟨h.1.neg,h.2.1.neg,by rw [F.g.arr_negT,h.2.2]⟩
 
-variable [Pack.Laws F L]
-
 theorem graph (hf : P.Linkable Q f) : P.Graph Q f := by
   obtain ⟨x,_,a,h⟩ := hf
-  refine graph_of_link (fs := x) (a.congr (h.mono fun _ h => h.2.2.symm)) (h.mono fun _ h => h.1) ?_
+  refine Graph.of_link (fs := x) (a.congr (h.mono fun _ h => h.2.2.symm)) (h.mono fun _ h => h.1) ?_
   filter_upwards [h] with i h
   rw [h.2.2]
   exact h.2.1
@@ -334,32 +328,30 @@ variable {W V D : Coh} [W.Here] [V.Here] [D.Here]
 variable {F : W.Strong V} {L : Joint U V D}
 variable {P Q : Pack F L}
 variable {R S : Pack F L}
-variable [Pack.Laws F L]
 variable {f g : D.G.Arr}
 
 open Sheet.Arr
 
-omit [Pack.Laws F L] in
 public theorem Price.sup_of_disjoint {x y} {s t} (hx : P.Price x s) (hy : P.Price y t)
     (hd : x ⊓ y = ⊥) : P.Price (x ⊔ y) (s + t) := by
   obtain ⟨_,_,a,b,h⟩ := price_inf_sup hx hy
   rw [hd] at a
   exact b.mono (h.trans (add_le_of_nonpos_left (a.le.trans P.bundle.deg_bot.le)))
 
-private theorem graph_plus (hf : P.Graph Q f) (hg : R.Graph S g) :
+public theorem Graph.plus (hf : P.Graph Q f) (hg : R.Graph S g) :
     (P + R).Graph (Q + S) (f ⊞ g) := by
   obtain ⟨hd, h⟩ := Sheet.Arr.graph_plus hf.on hg.on
-  rw [graph_price_iff, base_plus,base_plus,tgt_plus,D.d_plus]
+  rw [Graph.price_iff, base_plus, base_plus, tgt_plus, D.d_plus]
   refine ⟨hf.on.plus hg.on, ?_⟩
   rw [← h]
   exact Price.sup_of_disjoint
     (((Linkable.inl P R).plus (Linkable.inl Q S)).graph.price_map_of_mono hf.price_d (by wt))
     (((Linkable.inr P R).plus (Linkable.inr Q S)).graph.price_map_of_mono hg.price_d (by wt)) hd
 
-private theorem graph_comp (hg : Q.Graph R g) (hf : P.Graph Q f) :
+public theorem Graph.comp (hg : Q.Graph R g) (hf : P.Graph Q f) :
     P.Graph R (g ⊚ f) := by
-  rw [graph_price_iff,← hf.on.pack_graph_comp_map hg.on]
-  exact ⟨hg.on.comp hf.on, (graph_plus (Linkable.id P).graph hg).price_map_of_disjoint
+  rw [Graph.price_iff, ← hf.on.pack_graph_comp_map hg.on]
+  exact ⟨hg.on.comp hf.on, (Graph.plus (Linkable.id P).graph hg).price_map_of_disjoint
     hf.price_d (graph_comp_disjoint hf.on hg.on)⟩
 
 private theorem graph_mul_id (hf : P.Graph Q f) (R : Pack F L) :
@@ -369,64 +361,70 @@ private theorem graph_mul_id (hf : P.Graph Q f) (R : Pack F L) :
       ((Linkable.snd P Q).mul (Linkable.id R))).graph
   have h := pm.price_map_of_mono (price_mul hf.price_d (price_full_pf R)) (by wt)
   rw [Sheet.Arr.graph_mul_id hf.on,len_graph,hf.on.src] at h
-  rw [graph_price_iff,base_mul,base_mul,tgt_mul,D.d_mul P.bundle, add_comm (_ * D.d _)]
+  rw [Graph.price_iff, base_mul, base_mul, tgt_mul, D.d_mul P.bundle, add_comm (_ * D.d _)]
   exact ⟨hf.on.mul (by wt), h⟩
 
 private theorem graph_id_mul (P : Pack F L) (hg : R.Graph S g) :
     (P * R).Graph (P * S) (P.base.id * g) := by
-  have h := graph_comp (graph_comp (Linkable.swap S P).graph (graph_mul_id hg P))
+  have h := Graph.comp (Graph.comp (Linkable.swap S P).graph (graph_mul_id hg P))
     (Linkable.swap P R).graph
   have og := hg.on
   rwₒ [Ob.swap_nat_on og (show P.base.id :ₒ P.base ⟶ P.base by wt),
     comp_assoc, Ob.swap_swap,comp_id] at h
   exact h
 
-private theorem graph_mul (hf : P.Graph Q f) (hg : R.Graph S g) :
+public theorem Graph.mul (hf : P.Graph Q f) (hg : R.Graph S g) :
     (P * R).Graph (Q * S) (f * g) := by
-  have h := graph_comp (graph_mul_id hf S) (graph_id_mul P hg)
+  have h := Graph.comp (graph_mul_id hf S) (graph_id_mul P hg)
   rwa [← comp_mul_comp hf.on.src.symm hg.on.tgt, comp_id hf.on.src,id_comp hg.on.tgt] at h
 
-private theorem graph_pair (hf : P.Graph Q f) (hg : P.Graph R g) :
+public theorem Graph.pair (hf : P.Graph Q f) (hg : P.Graph R g) :
     P.Graph (Q + R) (f.pair g) := by
-  have h := graph_comp (graph_plus hf hg) ((Linkable.id P).pair (Linkable.id P)).graph
+  have h := Graph.comp (Graph.plus hf hg) ((Linkable.id P).pair (Linkable.id P)).graph
   have ofl := hf.on
   have og := hg.on
   rwₒ [plus_pair, comp_id,comp_id] at h
   exact h
 
-private theorem graph_add (hf : P.Graph Q f) (hg : P.Graph Q g) :
+public theorem Graph.add (hf : P.Graph Q f) (hg : P.Graph Q g) :
     P.Graph Q (f + g) := by
-  have h := graph_comp ((Linkable.id Q).copair (Linkable.id Q)).graph (graph_pair hf hg)
+  have h := Graph.comp ((Linkable.id Q).copair (Linkable.id Q)).graph (Graph.pair hf hg)
   rwa [copair_pair hf.on.tgt hg.on.tgt,id_comp hf.on.tgt,id_comp hg.on.tgt] at h
 
-private theorem graph_neg (hf : P.Graph Q f) : P.Graph Q (-f) := by
-  have h := graph_comp hf (Linkable.id P).neg.graph
+public theorem Graph.neg (hf : P.Graph Q f) : P.Graph Q (-f) := by
+  have h := Graph.comp hf (Linkable.id P).neg.graph
   rwa [comp_neg, comp_id hf.on.src] at h
 
-public theorem lawsGraph : Graph.Laws F L where
-  price_iff := graph_price_iff
-  closed := closed_graph
-  of_link := graph_of_link
-  price := graph_price
-  exchange := graph_exchange
-  id P := (Linkable.id P).graph
-  zero P Q := (Linkable.zero P Q).graph
-  one := by simpa only [base_one, Ob.id_one] using (Linkable.id (1 : Pack F L)).graph
-  fst P Q := (Linkable.fst P Q).graph
-  snd P Q := (Linkable.snd P Q).graph
-  inl P Q := (Linkable.inl P Q).graph
-  inr P Q := (Linkable.inr P Q).graph
-  comp := graph_comp
-  plus := graph_plus
-  mul := graph_mul
-  add := graph_add
-  neg := graph_neg
-  sub hf hg := graph_add hf (graph_neg hg)
-  pair := graph_pair
-  copair {P Q R f g} hf hg := by
-    have h := graph_comp ((Linkable.id R).copair (Linkable.id R)).graph (graph_plus hf hg)
-    rwa [copair_plus hf.on.tgt hg.on.tgt,id_comp hf.on.tgt,id_comp hg.on.tgt] at h
-  shift hf u := by
-    simpa only [base_line_pf,Ob.id_one,one_mul,shift] using graph_id_mul (line F L u) hf
+public theorem Graph.id (P : Pack F L) : P.Graph P P.base.id := (Linkable.id P).graph
+
+public theorem Graph.zero (P Q : Pack F L) : P.Graph Q (P.base.zero Q.base) :=
+  (Linkable.zero P Q).graph
+
+public theorem Graph.one : (1 : Pack F L).Graph 1 1 :=
+  by simpa only [base_one, Ob.id_one] using (Linkable.id (1 : Pack F L)).graph
+
+public theorem Graph.fst (P Q : Pack F L) : (P + Q).Graph P (P.base.fst Q.base) :=
+  (Linkable.fst P Q).graph
+
+public theorem Graph.snd (P Q : Pack F L) : (P + Q).Graph Q (P.base.snd Q.base) :=
+  (Linkable.snd P Q).graph
+
+public theorem Graph.inl (P Q : Pack F L) : P.Graph (P + Q) (P.base.inl Q.base) :=
+  (Linkable.inl P Q).graph
+
+public theorem Graph.inr (P Q : Pack F L) : Q.Graph (P + Q) (P.base.inr Q.base) :=
+  (Linkable.inr P Q).graph
+
+public theorem Graph.sub (hf : P.Graph Q f) (hg : P.Graph Q g) : P.Graph Q (f - g) :=
+  Graph.add hf (Graph.neg hg)
+
+public theorem Graph.copair (hf : P.Graph R f) (hg : Q.Graph R g) :
+    (P + Q).Graph R (f.copair g) := by
+  have h := Graph.comp ((Linkable.id R).copair (Linkable.id R)).graph (Graph.plus hf hg)
+  rwa [copair_plus hf.on.tgt hg.on.tgt, id_comp hf.on.tgt, id_comp hg.on.tgt] at h
+
+public theorem Graph.shift [Shifted L] (hf : P.Graph Q f) (u) :
+    (P.shift u).Graph (Q.shift u) f := by
+  simpa only [base_line_pf, Ob.id_one, one_mul, Pack.shift] using graph_id_mul (line F L u) hf
 
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

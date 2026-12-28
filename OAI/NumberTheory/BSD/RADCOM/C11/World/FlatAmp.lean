@@ -60,8 +60,6 @@ theorem Ultra.Pass.amp
 
 end Coh
 
-variable [∀ i, Pack.Family F (K i)] [Pack.Family F N] [FlatFamily F K L N]
-
 theorem Diag.Pack.Flat.amp
     {A : ∀ i, Pack F (K i)} {B : Pack F N} {l m : L.g.UPLink}
     (h : Pack.Flat ν A l B) (hc : l.Col m a b)
