@@ -30,36 +30,25 @@ namespace FinPlace
 
 variable (v : FinPlace K)
 
-/-!
-All facts about `v.abv` below are read off from Mathlib's absolute value
-`v.mathlib = v.abv ^ v.deg` (`abv_pow_deg`), which sends `x` to `N(v) ^ n`
-when the valuation of `x` is `exp n`.
--/
-
-lemma mathlib_apply (x : K) :
-    v.mathlib x = (WithZeroMulInt.toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v)
-      (v.valuation K x) : ℝ) := by
-  rw [mathlib, FinitePlace.equivHeightOneSpectrum_symm_apply, FinitePlace.norm_embedding']
-
 private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
   rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
   simp [WithZero.exp]
 
+/-- When the valuation of `x` is `exp n`, Mathlib's normalization gives `N(v) ^ n`. -/
 lemma abv_pow_deg_of_valuation {x : K} {n : ℤ} (h : v.valuation K x = exp n) :
     v.abv x ^ v.deg = (v.asIdeal.absNorm : ℝ) ^ n := by
   rw [abv_pow_deg, mathlib_apply, h, toNNReal_exp, NNReal.coe_natCast]
 
 lemma abv_le_one_iff (x : K) : v.abv x ≤ 1 ↔ v.valuation K x ≤ 1 := by
-  rw [← pow_le_one_iff_of_nonneg (v.abv.nonneg _) v.deg_pos.ne', abv_pow_deg, mathlib_apply,
-    NNReal.coe_le_one]
-  exact WithZeroMulInt.toNNReal_le_one_iff (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v)
+  rw [abv_apply, NNReal.coe_le_one]
+  exact WithZeroMulInt.toNNReal_le_one_iff v.one_lt_adicBase
 
 lemma abv_le_one (x : 𝓞 K) : v.abv (x:K) ≤ 1 :=
-  (v.abv_le_one_iff _).mpr (v.valuation_le_one x)
+  v.adicAbv_coe_le_one v.one_lt_adicBase x
 
-lemma abv_eq_one_iff (x : 𝓞 K) : v.abv (x:K) = 1 ↔ x ∉ v.asIdeal := by
-  rw [← abv_lt_one_iff, not_lt, (v.abv_le_one x).ge_iff_eq]
+lemma abv_eq_one_iff (x : 𝓞 K) : v.abv (x:K) = 1 ↔ x ∉ v.asIdeal :=
+  v.adicAbv_coe_eq_one_iff v.one_lt_adicBase x
 
 lemma valuation_resPrime :
     v.valuation K v.resPrime.val = exp (-(v.e : ℤ)) := by
@@ -73,12 +62,11 @@ lemma valuation_resPrime :
   rw [← map_natCast (algebraMap (𝓞 K) K), HeightOneSpectrum.valuation_of_algebraMap,
     v.intValuation_eq_exp_neg_multiplicity (by exact_mod_cast hp), he]
 
-/-- Since `N(v) = p ^ f` and `v(p) = exp (-e)`, we get `|p|_v ^ (e * f) = p ^ (-(e * f))`. -/
+/-- The valuation of `p` is `exp (-e)`, so the normalized absolute value is `1 / p`. -/
 lemma abv_resPrime :
     v.abv v.resPrime.val = (v.resPrime.val : ℝ)⁻¹ := by
-  apply (pow_left_inj₀ (v.abv.nonneg _) (by positivity) v.deg_pos.ne').mp
-  rw [v.abv_pow_deg_of_valuation v.valuation_resPrime, absNorm_eq, Nat.cast_pow, zpow_neg,
-    zpow_natCast, ← pow_mul, inv_pow, deg, mul_comm v.e]
+  rw [abv_apply, valuation_resPrime, toNNReal_exp, zpow_neg, zpow_natCast,
+    ← NNReal.coe_pow, NNReal.rpow_inv_natCast_pow _ v.e_pos.ne', NNReal.coe_natCast]
 
 lemma abv_resPrime_lt_one : v.abv v.resPrime.val < 1 := by
   rw [abv_resPrime]
