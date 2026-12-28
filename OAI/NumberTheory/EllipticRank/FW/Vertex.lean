@@ -85,7 +85,7 @@ theorem vertex_push {i j g h} (nf : i ≠ fog) (ne : i ≠ j) :
     · simp [e, f, t, one, vertex]
 
 theorem one_push (i) (nf : i ≠ fog) (a) : (one p i a).push i (p.full i) = terminal p := by
-  rw [one, vertex_push p nf nf, if_neg nf.symm, terminal]
+  rw [one, vertex_push p nf nf, ite_eq_right nf.symm, terminal]
 
 /-- Reset two compatible colors. Fog stays empty and has the default glyph. -/
 def pair {i a j b} (h : Compat i a j b) : Board p :=
@@ -98,8 +98,8 @@ theorem pair_push {i a j b} (ni : i ≠ fog) (nj : j ≠ fog) (h : Compat i a j 
     (pair p h).push j (p.full j) = one p i a := by
   unfold pair
   constructor
-  · rw [vertex_push p ni h.ne, if_neg h.ne.symm]
-  · rw [vertex_swap, vertex_push p nj h.ne.symm, if_pos rfl]
+  · rw [vertex_push p ni h.ne, ite_eq_right h.ne.symm]
+  · rw [vertex_swap, vertex_push p nj h.ne.symm, ite_eq_left rfl]
 
 theorem count_terminal : (terminal p).count = 48 := by
   simp [terminal, one, vertex, Shape.count, Stage.full, p.cast_w, p.cast_marker]
