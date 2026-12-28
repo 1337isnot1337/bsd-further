@@ -219,26 +219,6 @@ lemma iteN (n) (fx : ∀ s, x s < 2 ^ n) (fy : ∀ s, y s < 2 ^ n)
     Cost D (fun s => if p s then x s else y s) (k + (l + m) + 4 * max (span x) (span y)) :=
   iteN _ (below (le_max_left ..)) (below (le_max_right ..)) hp hx hy
 
-@[wire_rule] lemma diteNat [Finite σ]
-    (a : (s : σ) → p s → ℕ) (b : (s : σ) → ¬p s → ℕ)
-    (hp : Cost D p k)
-    (ha : Cost (D.pull Subtype.val) (fun t : {s // p s} => a t.1 t.2) l)
-    (hb : Cost (D.pull Subtype.val) (fun t : {s // ¬p s} => b t.1 t.2) m) :
-    Cost D (fun s => dite (p s) (a s) (b s))
-      (k + (l + m) + 4 * max (span (fun t : {s // p s} => a t.1 t.2))
-        (span (fun t : {s // ¬p s} => b t.1 t.2))) := by
-  let f := fun t : {s // p s} => a t.1 t.2
-  let g := fun t : {s // ¬p s} => b t.1 t.2
-  let n := max (span f) (span g)
-  have hf : ∀ t, f t < 2 ^ n := below (le_max_left ..)
-  have hg : ∀ t, g t < 2 ^ n := below (le_max_right ..)
-  have h := (ditePin
-    (fun s e => (⟨a s e, hf ⟨s, e⟩⟩ : Fin (2 ^ n)))
-    (fun s e => (⟨b s e, hg ⟨s, e⟩⟩ : Fin (2 ^ n))) hp
-    (fin hf ha) (fin hg hb)).fin_val
-  rw [width_fin, Nat.clog_pow _ _ (by decide)] at h
-  exact h.congr (by intro s; split <;> rfl)
-
 end
 
 variable [Finite σ]
@@ -295,9 +275,6 @@ def ofBits (b : Bits n) : ℕ := ((bitsEquiv n).symm b).val
 
 lemma ofBits_bits (x : ℕ) (h : x < 2 ^ n) : ofBits (bits n x) = x :=
   congrArg Fin.val ((bitsEquiv n).symm_apply_apply ⟨x, h⟩)
-
-@[wire_rule] lemma Gates.toBits : Gates (bits n) 0 :=
-  Makes.sub (by rintro _ ⟨⟨i, _⟩, rfl⟩; exact ⟨i.val, rfl⟩)
 
 @[wire_rule] lemma Gates.fromBits : Gates (@ofBits n) 0 := by
   apply Makes.free

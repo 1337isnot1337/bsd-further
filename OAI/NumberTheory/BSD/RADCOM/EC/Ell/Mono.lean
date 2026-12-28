@@ -44,11 +44,6 @@ def top (h : n ≠ 1) : Pole n := ⟨n, h, le_rfl⟩
 @[simp]
 theorem val_top (h : n ≠ 1) : (top h).val = n := rfl
 
-def lift (p : Pole n) (h : n ≤ m) : Pole m := ⟨p, p.ne_one, p.le.trans h⟩
-
-@[simp]
-theorem val_lift (p : Pole n) (h : n ≤ m) : (p.lift h).val = p := rfl
-
 def equivFin (n : ℕ) : Pole n ≃ Fin (max n 1) where
   toFun p := ⟨p.val - 1, by have := p.le; omega⟩
   invFun i := ⟨if i.val = 0 then 0 else i.val + 1, by split <;> omega⟩

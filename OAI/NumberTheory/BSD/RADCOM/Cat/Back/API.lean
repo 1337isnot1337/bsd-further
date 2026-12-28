@@ -215,10 +215,6 @@ theorem back_copair (f g : C.Arr) : (f.copair g).back = f.back.pair g.back := by
     Exact g.front f.front ↔ Exact f g := by
   rw [← exact_back, back_front, back_front]
 
-@[simp] theorem shortExact_front (f g : C.Back.Arr) :
-    ShortExact g.front f.front ↔ ShortExact f g := by
-  rw [← shortExact_back, back_front, back_front]
-
 section
 
 variable {X Y : C.Ob} {f : C.Arr} {g : C.Back.Arr}

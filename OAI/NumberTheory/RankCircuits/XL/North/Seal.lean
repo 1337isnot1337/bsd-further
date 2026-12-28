@@ -94,15 +94,11 @@ instance : CharZero (OL p) := by
   intro m n h
   simpa using congrArg (algebraMap (OL p) (QL p)) h
 
-instance : IsUltrametricDist (OL p) := inferInstanceAs (IsUltrametricDist (ice p))
-
 instance : NormMulClass (OL p) := ⟨fun x y => norm_mul (x : QL p) y⟩
 
 instance : NormSMulClass ℤ_[p] (OL p) :=
   ⟨fun a x => by
     rw [Algebra.smul_def, norm_mul, ← norm_coe (algebraMap _ _ a), coe_int, norm_intQL]⟩
-
-instance : NormSMulClass (OL p) (QL p) := ⟨fun a x => norm_mul (a : QL p) x⟩
 
 lemma dvd_iff {x y : OL p} : x ∣ y ↔ ‖y‖ ≤ ‖x‖ := by
   constructor
@@ -172,8 +168,6 @@ lemma red_int (x : ℤ_[p]) :
   · exact isClosed_eq ((continuous_red p).comp (continuous_algebraMap ..))
       (continuous_of_discreteTopology.comp continuous_toZMod)
   · simp
-
-instance : ContinuousSMul (OL p) (kL p) := continuousSMul_of_algebraMap _ _ (continuous_red p)
 
 /-- Reduction (zero on nonintegers). -/
 def small (x : QL p) : kL p := if h : ‖x‖ ≤ 1 then red p (OL.mk x h) else 0
@@ -248,13 +242,6 @@ lemma small_of_close {x y : QL p} (h : ‖x - y‖ < 1) : small p x = small p y 
   by_cases hy : ‖y‖ ≤ 1
   · exact (small_eq_iff p (trans x y h hy) hy).mpr h
   rw [small_out p (mt (trans y x (by rwa [norm_sub_rev])) hy), small_out p hy]
-
-instance : IsLocalHom (red p) := inferInstanceAs (IsLocalHom (residue (OL p)))
-
-lemma OL.norm_int (x : ℤ_[p]) : ‖algebraMap _ (OL p) x‖ = ‖x‖ := norm_intQL p x
-
-instance : IsLocalHom (algebraMap ℤ_[p] (OL p)) where
-  map_nonunit x := by rw [OL.isUnit_iff, OL.norm_int, PadicInt.isUnit_iff]; exact id
 
 open Polynomial
 

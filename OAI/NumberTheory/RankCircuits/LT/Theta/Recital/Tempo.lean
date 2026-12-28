@@ -52,8 +52,6 @@ lemma closed_circle : IsClosed (t.circle : Set (Ade L)ˣ) := by
       with y hy h using fun m => h ⟨hy,m⟩
   exact hc.preimage (Units.continuous_map (Ade.continuous_normMap t.i))
 
-instance : LocallyCompactSpace t.circle := (t.closed_circle).locallyCompactSpace
-
 def Round (f : t.circle → ℂ) : Prop := ∀ x b, f (x * t.host b) = f x
 
 @[no_expose]

@@ -14,7 +14,6 @@ namespace Foggy
 lemma nn (x : ℂˢ) : 0 ≤ hnorm x := by standardize; exact norm_nonneg _
 lemma sum (x y : ℂˢ) : hnorm (x+y) ≤ hnorm x + hnorm y := by standardize; exact norm_add_le ..
 lemma mul (x y : ℂˢ) : hnorm (x*y) = hnorm x * hnorm y := by standardize; exact norm_mul ..
-lemma sub (x y : ℂˢ) : hnorm (x-y) ≤ hnorm x + hnorm y := by standardize; exact norm_sub_le ..
 lemma diff (x y : ℂˢ) : |hnorm x - hnorm y| ≤ hnorm (x-y) := by
   standardize; exact abs_norm_sub_norm_le ..
 lemma zero : hnorm (0 : ℂˢ) = 0 := by standardize; simp
@@ -24,7 +23,7 @@ lemma inv (x : ℂˢ) : hnorm x⁻¹ = (hnorm x)⁻¹ := by standardize; simp
 lemma real (x : ℝˢ) : hnorm (x : ℂˢ) = |x| := by standardize; simp
 lemma zero_iff (x : ℂˢ) : hnorm x = 0 ↔ x = 0 := by standardize; simp
 
-attribute [scoped trop_trigger NSA.hnorm] nn sum mul sub zero one neg inv real
+attribute [scoped trop_trigger NSA.hnorm] nn sum mul zero one neg inv real
 
 end Foggy
 open scoped Foggy

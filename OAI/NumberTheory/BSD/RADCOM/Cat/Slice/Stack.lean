@@ -89,9 +89,4 @@ theorem bundle_spec (hf : ∀ i, (f i).Valid)
     Bundle f (bundle f a b) a b :=
   bundleWith_spec hf ha hb fun _ => rfl
 
-variable (f a b)
-
-@[simp] theorem bundle_host : (bundle f a b).host = a.total := rfl
-@[simp] theorem bundle_obj : (bundle f a b).obj = b.total := rfl
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.Slice

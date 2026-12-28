@@ -60,7 +60,4 @@ theorem gal_labels (g : Gal(KB/ℚ)) {P} (h : P ∈ E.labels) : E.gal g P ∈ E.
   obtain ⟨k, h⟩ := h
   exact ⟨k, E.gal_rational_normal g h⟩
 
-instance : Infinite E.labels := by
-  exact Infinite.of_injective _ (AddSubgroup.inclusion_injective E.dyadic_labels)
-
 end OAI.NumberTheory.BSD.RADCOM.Curve

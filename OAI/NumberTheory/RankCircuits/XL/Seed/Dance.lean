@@ -122,9 +122,6 @@ def quotient (u : r.Stable U) : Dance G (A ⧸ U) where
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective U x
     exact congrArg (QuotientAddGroup.mk' U) (r.mul g h a)
 
-@[simp] lemma quotient_mk (u : r.Stable U) (g : G) (a : A) :
-    r.quotient u g a = ↑(r g a) := rfl
-
 def Sync (f : A →+ B) := ∀ g a, f (r g a) = s g (f a)
 
 lemma sync_sub (u : r.Stable U) : (r.sub u).Sync r U.subtype := fun _ _ ↦ rfl

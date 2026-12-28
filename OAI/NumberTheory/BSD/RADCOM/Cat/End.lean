@@ -90,14 +90,6 @@ def endLeft (X Y : C.Ob) : X.End →+* (Y * X).End where
   map_mul' a b := by rw [Hom.tensor_mul_tensor, mul_one]
   map_one' := Hom.one_tensor_one
 
-section
-variable (X Y)
-
-@[simp] theorem arr_endRight (a : X.End) : (X.endRight Y a).arr = a.arr * Y.id := rfl
-@[simp] theorem arr_endLeft (a : X.End) : (X.endLeft Y a).arr = Y.id * a.arr := rfl
-
-end
-
 variable {K : Type*} [Field K] [C.Linear K] [C.Compatible K]
 
 namespace Hom

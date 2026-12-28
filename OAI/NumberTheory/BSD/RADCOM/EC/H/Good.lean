@@ -141,18 +141,6 @@ lemma Vanishes.pull [X.Admissible] (h : L.Vanishes) (e : Y ≅ X) :
 lemma Acyclic.pull [X.Admissible] (h : L.Acyclic) (e : Y ≅ X) : (L.pull e.hom).Acyclic :=
   Concentrated.pull h e
 
-lemma GoodBaseChange.base [X.Admissible] (h : L.GoodBaseChange) (φ : A →+* B) :
-    (L.base φ).GoodBaseChange :=
-  Bundle.GoodBaseChange.base h φ
-
-lemma Concentrated.base {q : ℕ} (h : L.Concentrated q) (g : L.GoodBaseChange)
-    (φ : A →+* B) : (L.base φ).Concentrated q :=
-  Bundle.Concentrated.base h g φ
-
-lemma Acyclic.base (h : L.Acyclic) (g : L.GoodBaseChange)
-    (φ : A →+* B) : (L.base φ).Acyclic :=
-  Concentrated.base h g φ
-
 lemma Polar.of_pic (h : L.Polar) (e : L.pic = M.pic) : M.Polar := by
   have := h.ample.admissible
   obtain ⟨N,hN⟩ := h.positive
@@ -168,14 +156,6 @@ lemma Polar.pull (h : L.Polar) (e : Y ≅ X) : (L.pull e.hom).Polar := by
   intro n hn
   rw [← pull_nsmul]
   exact ⟨(hN n hn).1.pull e,(hN n hn).2.pull e⟩
-
-lemma Polar.base (h : L.Polar) (φ : A →+* B) : (L.base φ).Polar := by
-  have := h.ample.admissible
-  obtain ⟨N,hN⟩ := h.positive
-  refine ⟨h.ample.base φ,N,?_⟩
-  intro n hn
-  rw [← base_nsmul]
-  exact ⟨(hN n hn).1.base (hN n hn).2 φ,(hN n hn).2.base φ⟩
 
 lemma Polar.nsmul (h : L.Polar) {m : ℕ} (hm : 0 < m) : (m • L).Polar := by
   obtain ⟨N,hN⟩ := h.positive
@@ -195,13 +175,4 @@ lemma polar_zero_pt (A : Type) [CommRing A] : (0 : Line (pt A)).Polar :=
 
 end Line
 
-namespace Space.Projective
-
-instance base [h : X.Projective] (φ : A →+* B) : (X.base φ).Projective := by
-  obtain ⟨_, hp⟩ := h.exists_polar
-  exact (hp.base φ).projective
-
-instance point (A : Type) [CommRing A] : (pt A).Projective := (Line.polar_zero_pt A).projective
-
-end Space.Projective
 end OAI.NumberTheory.BSD.RADCOM.AG

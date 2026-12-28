@@ -58,8 +58,6 @@ variable (X Y : RV ι) (r : ℝ) (ω : Sample ι)
   | empty => simp
   | @insert i A hi ih => simp [hi, ih]
 
-@[ext] lemma ext {X Y : RV ι} (e : ∀ ω, X ω = Y ω) : X = Y := Subtype.ext (funext e)
-
 @[elab_as_elim]
 lemma induction {p : RV ι → Prop}
     (coord : ∀ i : ι, p (coord i))

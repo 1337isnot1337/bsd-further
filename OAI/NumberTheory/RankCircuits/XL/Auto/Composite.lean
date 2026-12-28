@@ -128,7 +128,4 @@ def HecNL (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X] : Module.
   map_add' := HecN_add n
   map_smul' := HecN_smul n
 
-@[simp] lemma HecNL_apply (R : Type*) [Semiring R] [Module R X] [SMulCommClass GA R X]
-    (x : X) : HecNL n R x = HecN n x := rfl
-
 end OAI.NumberTheory.RankCircuits.XL.Auto
