@@ -17,6 +17,14 @@ variable (r : Route l m n)
 /-- Inner indices i of route (a prefix). -/
 abbrev Node := {i : Fin l // ∃ k, r.y i k}
 
+/-- Sum over all inner indices when the summand vanishes outside the route. -/
+theorem sum_nodes {M : Type*} [AddCommMonoid M] (g : r.Node → M) (f : Fin l → M)
+    (outside : ∀ i, (¬ ∃ j, r.y i j) → f i = 0)
+    (onNode : ∀ a : r.Node, g a = f a) :
+    ∑ a, g a = ∑ i, f i :=
+  Fintype.sum_of_injective Subtype.val Subtype.val_injective g f
+    (fun i hi => outside i fun h => hi ⟨⟨i, h⟩, rfl⟩) onNode
+
 def row (i : r.Node) : Fin m := i.property.choose
 
 theorem row_mem (i : r.Node) : r.y i (r.row i) := i.property.choose_spec
@@ -65,14 +73,9 @@ private theorem priority_aux
   have bp : 1 ≤ base l := by unfold base; nlinarith
   have nn j : 0 ≤ w j := by unfold w; split; exact pow_nonneg (by omega) _; exact le_rfl
   have total : (∑ i, w (f i)) ≤ ∑ i : r.Node, w i := by
-    rw [Fintype.sum_of_injective Subtype.val Subtype.val_injective
-      (fun i : r.Node => w i)
-      w _
-      (fun _ => rfl)]
-    · exact Finset.sum_le_sum_of_injOn f inj.injOn (Finset.subset_univ _)
-        (fun _ _ => le_rfl)
-        (fun j _ _ => nn j)
-    · exact fun j hj => dite_eq_right fun h => hj ⟨⟨j, h⟩, rfl⟩
+    rw [r.sum_nodes (fun i => w i) w (fun _ h => dite_eq_right h) (fun _ => rfl)]
+    exact Finset.sum_le_sum_of_injOn f inj.injOn (Finset.subset_univ _)
+      (fun _ _ => le_rfl) (fun j _ _ => nn j)
   have move (i : r.Node) (hi : f i ≠ i) : 2 * cost i i + w i < 2 * cost i (f i) + w (f i) := by
     rw [lin i hi, lin i hi, W i]
     have pos := pow_pos (show 0 < base l by omega) (wt i)

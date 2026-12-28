@@ -75,48 +75,36 @@ namespace Flag
 open Burke Route
 variable {F : Fleet} (k : F.I) (r : Route (F.c k).l (F.c k).m (F.c k).n)
 
+/-- A slot in column i can occur only in the term of the node over i. -/
+private lemma path_at (s : F.Slot) (i : (F.c k).Col) (p : (F.c k).Col → Prop)
+    (support : ∀ a, p a → ∃ j, r.y a j)
+    (entry : ∀ a : r.Node,
+      (xw k r a a + yw k r a a) s = if a.val = i ∧ p a then 1 else 0) :
+    path k r s = if p i then 1 else 0 := by
+  rw [path, tracks, Finsupp.finsetSum_apply]
+  trans ∑ a, if a = i ∧ p a then 1 else 0
+  · refine r.sum_nodes _ _ ?_ entry
+    exact fun a ha => ite_eq_right fun h => ha (support a h.2)
+  · simp [ite_and]
+
 lemma path_at_y (i : (F.c k).Col) (j : (F.c k).Row) :
     path k r (F.y k j i) = if r.y i j then 1 else 0 := by
-  rw [path,tracks,Finsupp.finsetSum_apply]
-  have miss (a : r.Node) : xw k r a a (F.y k j i) = 0 := by
-    rw [xw]
-    split <;> simp [Fleet.x,Fleet.y,Chunk.x,Chunk.y]
-  simp only [Finsupp.add_apply, miss, zero_add]
-  simp only [Equiv.Perm.one_apply, yw,
-    Finsupp.single_apply, Fleet.y, Chunk.y, Sigma.mk.injEq, heq_eq_eq, true_and,
-    Sum.inr.injEq, Prod.mk.injEq]
-  by_cases h : r.y i j
-  · let a : r.Node := ⟨i,j,h⟩
-    rw [ite_eq_left h,Finset.sum_eq_single_of_mem a (Finset.mem_univ _)]
-    · rw [ite_eq_left (And.intro ((r.row_eq a j).mp h) (show a.val = i from rfl))]
-    · exact fun b _ ne => ite_eq_right fun e => ne (Subtype.ext e.2)
-  · rw [ite_eq_right h]
-    exact Finset.sum_eq_zero fun b _ => ite_eq_right (by
-      rintro ⟨rfl,rfl⟩; exact h (r.row_mem b))
+  apply path_at k r _ i (fun a => r.y a j) (fun _ h => ⟨j, h⟩)
+  intro a
+  have miss : xw k r a a (F.y k j i) = 0 := by
+    unfold xw
+    split <;> simp [Fleet.x, Fleet.y, Chunk.x, Chunk.y]
+  rw [Finsupp.add_apply, miss, zero_add]
+  simp [yw, Finsupp.single_apply, Fleet.y, Chunk.y, r.row_eq a, and_comm]
 
 lemma path_at_x (i : (F.c k).Col) (j : (F.c k).Lane) :
     path k r (F.x k i j) = if r.x i j then 1 else 0 := by
-  rw [path,tracks,Finsupp.finsetSum_apply]
-  have miss (a : r.Node) : yw k r a a (F.x k i j) = 0 := by
-    simp [yw,Fleet.x,Fleet.y,Chunk.x,Chunk.y]
-  simp only [Finsupp.add_apply, Equiv.Perm.one_apply, miss,add_zero]
-  by_cases h : r.x i j
-  · let a : r.Node := ⟨i,r.link h⟩
-    have mark : r.Mark a := ⟨j,h⟩
-    rw [ite_eq_left h,Finset.sum_eq_single_of_mem a (Finset.mem_univ _)]
-    · rw [xw,dite_eq_left mark,(lane_eq mark j).mp h,Finsupp.single_eq_same]
-    · intro b _ ne
-      have : b.val ≠ i := fun e => ne (Subtype.ext e)
-      rw [xw]; split <;> simp [Fleet.x,Chunk.x,this]
-  · rw [ite_eq_right h]
-    refine Finset.sum_eq_zero fun b _ => ?_
-    rw [xw]; split
-    · rename_i hb
-      rw [Finsupp.single_apply,ite_eq_right]
-      simp only [Fleet.x,Chunk.x,Sigma.mk.injEq, heq_eq_eq,true_and,
-        Sum.inl.injEq, Prod.mk.injEq]
-      rintro ⟨rfl,rfl⟩; exact h (lane_mem hb)
-    · rfl
+  apply path_at k r _ i (fun a => r.x a j) (fun _ h => r.link h)
+  intro a
+  by_cases h : r.Mark a
+  · simp [xw, yw, h, Finsupp.single_apply, Fleet.x, Fleet.y, Chunk.x, Chunk.y, lane_eq h]
+  · have miss : ¬ r.x a j := fun hj => h ⟨j, hj⟩
+    simp [xw, yw, h, Fleet.x, Fleet.y, Chunk.x, Chunk.y, miss]
 
 lemma path_out (k' : F.I) (ne : k ≠ k') (s : (F.c k').Slot) :
     path k r ⟨k',s⟩ = 0 := by
@@ -127,21 +115,15 @@ lemma path_out (k' : F.I) (ne : k ≠ k') (s : (F.c k').Slot) :
 
 theorem marks : r.marks = ∑ i, if r.Mark i then 1 else 0 := by
   unfold Route.marks
-  have sub
-      : (∑ i : r.Node, ∑ j, if r.x i j then 1 else 0) = ∑ i, ∑ j, if r.x i j then 1 else 0 := by
-    refine (Finset.sum_subtype (Finset.univ.filter fun i => ∃ j, r.y i j)
-      (fun _ => by simp)
-      (fun i => ∑ j, if r.x i j then 1 else 0)).symm.trans ?_
-    exact Finset.sum_subset (Finset.filter_subset _ _) (fun i hi hn =>
-      Finset.sum_eq_zero fun _ _ =>
-        ite_eq_right fun hx => hn (Finset.mem_filter.mpr ⟨hi, r.link hx⟩))
-  rw [← sub]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  split
-  · rename_i h
-    simp [lane_eq h]
-  · rename_i h
-    exact Finset.sum_eq_zero fun j _ => ite_eq_right fun e => h ⟨j, e⟩
+  symm
+  refine r.sum_nodes _ _ ?_ ?_
+  · intro i hi
+    exact Finset.sum_eq_zero fun j _ => ite_eq_right fun h => hi (r.link h)
+  intro i
+  by_cases h : r.Mark i
+  · simp [h, lane_eq h]
+  · rw [ite_eq_right h]
+    exact (Finset.sum_eq_zero fun j _ => ite_eq_right fun e => h ⟨j, e⟩).symm
 
 /-- Score route determinant: linear plus bonus e per mark. -/
 theorem coupon
