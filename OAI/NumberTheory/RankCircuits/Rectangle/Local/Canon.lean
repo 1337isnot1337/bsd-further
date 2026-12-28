@@ -86,11 +86,12 @@ lemma cut_order (e : y ∈ box x z) : P.cut x y ≤ P.cut x z := by
 
 lemma rix_cut (h : P.Clean x) (y : P.T) :
     rix (P.cut x y) (P.lat x) = mult x y := by
-  symm
-  refine rix_via P.incl (fun _ _ => (P.ι_cut h).symm) (fun z _ => P.ι_lat _ _) ?_
-  intro a ha
-  obtain ⟨t,e⟩ := P.mem_lat.mp ha
-  exact ⟨t,trivial, (P.on_cut _ _).of_zero (by rw [map_sub,e]; exact sub_self _)⟩
+  -- The cut already contains I x, so the integral representatives suffice.
+  have span : P.cut x y ⊔ P.O = P.lat x :=
+    le_antisymm (sup_le (P.cut_lat x y) (P.O_lat x))
+      (sup_le le_sup_right (le_sup_of_le_left (P.on_cut x y)))
+  rw [← span, rix_sup, O, rix_range, mult]
+  exact rix_congr (fun _ _ => P.ι_cut h)
 
 lemma step_of_mult (h : P.Clean x) {u : P.Fˣ} (e : (u:P.F) = P.ι y) {n : ℕ}
     (m : mult x y = P.q ^ n) : StepCost u (P.lat x) (n * P.μ) := by

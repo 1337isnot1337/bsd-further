@@ -69,24 +69,27 @@ lemma rix_via (f : M →ₗ[R] N) {X' Y' : Submodule R N}
 
 variable {ι : Type}
 
+lemma rix_range (f : M →ₗ[R] N) (X : Submodule R N) :
+    rix X f.range = rix (X.comap f) ⊤ := by
+  rw [rix_comap, Submodule.map_top]
+
 lemma rix_slice (X Y : Submodule R M) : rix (X.comap Y.subtype) ⊤ = rix X Y := by
-  rw [rix_comap, Submodule.map_top, Submodule.range_subtype]
+  rw [← rix_range, Submodule.range_subtype]
 
 lemma rix_pi [Fintype ι] {V : ι → Type} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
     (X Y : ∀ i, Submodule R (V i)) :
     rix (Submodule.pi Set.univ X) (Submodule.pi Set.univ Y) =
       ∏ i, rix (X i) (Y i) := by
   classical
-  simp_rw [← rix_slice _ (Y _)]
-  let Z i := (X i).comap (Y i).subtype
-  simp_rw [rix_top, ← Nat.card_pi]
-  rw [← Nat.card_congr (Submodule.quotientPi Z).toEquiv, ← rix_top]
-  symm
-  refine rix_via (LinearMap.piMap (fun i => (Y i).subtype)) (fun x _ => Iff.rfl)
-    (fun x _ i _ => (x i).2) ?_
-  intro y hy
-  exact ⟨fun i => ⟨y i, hy _ (Set.mem_univ i)⟩, trivial,
-    show y - y ∈ _ by rw [sub_self]; exact zero_mem _⟩
+  -- Pull back along the product of the inclusions Y i ↪ V i.
+  let f := LinearMap.piMap (fun i => (Y i).subtype)
+  have range : f.range = Submodule.pi Set.univ Y := by
+    apply SetLike.coe_injective
+    simpa only [Subtype.range_coe_subtype] using!
+      Set.range_piMap (fun i => (Subtype.val : Y i → V i))
+  rw [← range, rix_range]
+  simp_rw [← rix_slice _ (Y _), rix_top, ← Nat.card_pi]
+  exact Nat.card_congr (Submodule.quotientPi (fun i => (X i).comap (Y i).subtype)).toEquiv
 
 /-- Lane power -/
 def lanes (ι : Type) (X : Submodule R M) : Submodule R (ι → M) := Submodule.pi Set.univ (fun _ => X)
