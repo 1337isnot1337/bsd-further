@@ -146,13 +146,11 @@ def exp (l : ℕ) (a b : Fin k → ℕ) : Slots k d → ℕ :=
 private theorem contract {u : R} (hu : u ^ N = 0) (j l : ℕ) (f : ℕ → R) :
     (∑ n : Fin N, f n.val * (u ^ (4 * n.val + l) * (δ j n.val : R))) =
       f j * u ^ (4 * j + l) := by
-  by_cases h : j < N
-  · rw [sum_eq_single (⟨j, h⟩ : Fin N)]
-    · simp [δ]
-    · exact fun n _ hn => by simp [δ, Ne.symm ((Fin.ne_iff_vne _ _).mp hn)]
-    · simp
+  rw [Fin.sum_univ_eq_sum_range (fun n ↦ f n * (u ^ (4 * n + l) * (δ j n : R)))]
+  simp only [δ, apply_ite, Int.cast_one, Int.cast_zero, mul_one, mul_zero, sum_ite_eq, mem_range]
+  split_ifs with hj
+  · rfl
   · rw [pow_eq_zero_of_le (show N ≤ 4 * j + l by omega) hu, mul_zero]
-    exact sum_eq_zero fun n _ => by simp [δ, show j ≠ n.val by omega]
 
 private theorem joined {u : R} (hu : u ^ N = 0)
     (a b : Pair k) (x y : Pair d) :
