@@ -46,7 +46,7 @@ private lemma hits_excess [Finite E] [Finite J] (t : E → J) (x : E → Prop)
       exact congrArg Subtype.val (Subsingleton.elim (α := fibre) ⟨e, a, b⟩ ⟨e', a', b'⟩)
     apply le_trans (b := 2) _ two
     split_ifs <;> decide
-  · rw [if_neg h, add_zero]
+  · rw [ite_eq_right h, add_zero]
     split
     next hit =>
       obtain ⟨e, a, b⟩ := hit
