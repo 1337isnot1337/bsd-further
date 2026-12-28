@@ -159,9 +159,10 @@ lemma envelope_tag (hq : q.Full y c K) (p : Pair y) (B : Box) (w i : ℝ)
 
 end
 
+-- The color equality selects h at the call site. The bound itself is uniform in h.
 lemma envelope {E : Curve} {h : Color} {q : PacketRF W P (h.curve E)} {c K : ℝ}
     (hq : q.Full y c K) (p : Pair y) (s : Pair z) (B : Box) (w : ℝ)
-    (hc : color s.i = h) (hb : 0 < b) {r : ℝ} (hr : 0 ≤ r) :
+    (_hc : color s.i = h) (hb : 0 < b) {r : ℝ} (hr : 0 ≤ r) :
     ∃ C : ℝ, ∀ n, 0 < n →
       Envelope (q.gS (p.D b n) B w) (W.η.ob (W.horiz E (s.D b n)))
         (fun g => q.cut (p.D b n) B w p.row g r)

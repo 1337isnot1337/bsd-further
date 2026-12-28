@@ -208,6 +208,7 @@ private lemma pay_y (α : ℝ) :
   rw [yRate, ← span, ← mul_assoc (K * _)]
   exact S.strong.full.qdeg_cut_le a.wallPD.valid a.pd y k.B t (.inl d)
 
+omit [W.RRegular P] S in
 private lemma pay_z
     {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a) :
     Pays (W.horiz T.E (k.c • C))
@@ -252,7 +253,7 @@ private lemma fee (S : Session v p K) (f : Split p A C) (g : k.Good) (hr : r ∈
   exact shine_cross g hr (W.isRF _)
     (S.strong.full.packet a.wallPD.valid a.pd (.axis (b_mem_yAxes.mpr hx)))
     (W.neutral_horiz T.E (f.z_scaled g).toPD)
-    (pay_y S f g hx t α) (pay_z S f g hx t hb hb')
+    (pay_y S f g hx t α) (pay_z (T := T) (h := h) f g hx t hb hb')
 
 open scoped Topology
 

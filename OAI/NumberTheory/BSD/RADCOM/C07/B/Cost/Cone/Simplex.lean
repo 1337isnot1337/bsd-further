@@ -52,7 +52,7 @@ theorem horizontalFee_nn (hc : C.DP z) (τ : ℕ → E.dyadic) : 0 ≤ horizonta
 variable (W : Coh) [W.Coords]
 
 theorem unaryFee
-    (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
+    (hc : C.DP z)
     {i : ℕ} (hi : i ∈ z)
     (g : E.dyadic)
     {b : ℝ} (hb : 0 ≤ b)
@@ -81,7 +81,7 @@ private theorem fee_add
   have : j ∉ ({i} : Finset ℕ) := by simpa using ne_of_mem_of_not_mem hj hi
   rw [HMat.diagonal_add, ha.on.diagonal_eq_zero this, zero_add]
 
-theorem simplexFee (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ : ℕ → E.dyadic) (e : ℝ)
+theorem simplexFee (hc : C.DP z) (τ : ℕ → E.dyadic) (e : ℝ)
     : W.Fee (W.horiz E C) ((W.η.ob (W.horiz E C)).horizontal (W.hdy E .E C) z τ e)
       (horizontalFee E C z τ * W.r (W.horiz E C)) := by
   induction z using Finset.induction_on generalizing C e with
@@ -97,9 +97,6 @@ theorem simplexFee (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ : ℕ → 
     rw [← Finset.singleton_union] at hc
     obtain ⟨A, D, ha, hd, rfl⟩ := hc.split dis
     have hs : i ∈ ({i} : Finset ℕ) := Finset.mem_singleton_self _
-    have ci := hz i (Finset.mem_insert_self _ _)
-    have ca : ∀ j ∈ ({i} : Finset ℕ), color j = .E := by simpa using ci
-    have cd : ∀ j ∈ z, color j = .E := fun _ hj => hz _ (Finset.mem_insert_of_mem hj)
     have f := (W.fam_hdy E ha (Finset.Subset.refl _) (a := .E)).fan hs
     rw [W.horiz_add E ha.toPD hd.toPD dis, W.η.ob_mulT, fee_add ha hd hi,
       Ob.horizontal_insert (l := W.hdy E .E A i (τ i)) (q := W.hdy E .E D) hi]
@@ -107,8 +104,8 @@ theorem simplexFee (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ : ℕ → 
         (fun _ _ h => f.anti _ h)
         (fun _ _ h => Ob.horizontal_antitone _ _ _ _ (sub_le_sub_left (Subtype.coe_le_coe.mpr h) _))
         (mul_nonneg (ha.pos hs).le (E.jetRate_nonneg _)) (horizontalFee_nn hd τ)
-        (fun b => unaryFee W ha ca hs _ b.property)
-        (fun b => ih hd cd _)
+        (fun b => unaryFee W ha hs _ b.property)
+        (fun b => ih hd _)
     · exact fun _ => (f.mem ..).2
     · exact fun _ hj _ => W.hjet_le E hd hj _ _
     · exact W.hjet_add_left E ha hd dis hs _

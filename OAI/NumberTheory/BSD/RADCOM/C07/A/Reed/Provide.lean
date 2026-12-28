@@ -45,34 +45,32 @@ variable
 include ha hc
 
 omit s ha hc in
-private lemma axis_eq (W : Coh) [W.Coords] {i : ℕ} (hi : color i = .E)
+private lemma axis_eq (W : Coh) [W.Coords] (i : ℕ)
     {w : ℝ} (hw : Bulk w) (j : E.dyadic) (t : ℝ) :
     W.hjet E .E (w • HMat.diagId {i}) i j.val t = W.jet E i w j t := by
-  obtain ⟨r,rfl⟩ := hw.rat
+  obtain ⟨r, rfl⟩ := hw.rat
   rw [Rat.cast_smul_eq_qsmul, W.hjet_axis]
   rfl
 
 private lemma pktX :
     pkt s E a c 0 = ((jetWeft s E 0 a).right (W.unary 2 c)).pkt := by
   funext j t
-  have hi : color 0 = .E := rfl
   rw [pkt, hdy, diag, W.horiz_add E (ha.axis 0).toPD (hc.axis 2).toPD (by simp),
     W.hjet_add_left E (ha.axis 0) (hc.axis 2) (by simp) (by simp),
     s.sp_right (W.reg_hjet E (ha.axis 0) (by simp) _ _).toHost
       (W.neutral_horiz E (hc.axis 2).toPD).bundle,
-    horiz_axis E W 0 ha, horiz_axis E W 2 hc, axis_eq E W hi ha j t]
+    horiz_axis E W 0 ha, horiz_axis E W 2 hc, axis_eq E W 0 ha j t]
   rw [Nat.cast_zero, Nat.cast_ofNat]
   rfl
 
 private lemma pktY :
     pkt s E a c 2 = ((jetWeft s E 2 c).left (W.unary 0 a)).pkt := by
   funext j t
-  have hi : color 2 = .E := rfl
   rw [pkt, hdy, diag, W.horiz_add E (ha.axis 0).toPD (hc.axis 2).toPD (by simp),
     W.hjet_add_right E (ha.axis 0) (hc.axis 2) (by simp) (by simp),
     s.sp_left (W.neutral_horiz E (ha.axis 0).toPD).bundle
       (W.reg_hjet E (hc.axis 2) (by simp) _ _).toHost,
-    horiz_axis E W 0 ha, horiz_axis E W 2 hc, axis_eq E W hi hc j t]
+    horiz_axis E W 0 ha, horiz_axis E W 2 hc, axis_eq E W 2 hc j t]
   rw [Nat.cast_zero, Nat.cast_ofNat]
   rfl
 

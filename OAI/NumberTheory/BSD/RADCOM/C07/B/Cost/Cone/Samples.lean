@@ -112,7 +112,7 @@ theorem X_le (s : k.Sample l t) : k.X t ≤ k.xRect s := by
     (Ob.cross_mono _ _ le_sup_left (Ob.horizontalTest_le _ _ _ _ _ _ s.ha s.nd s.hd))
 
 theorem horiz_bound (τ d) {a} (ha : a ∈ k.s) : k.horiz τ d a ≤ k.Hg.full :=
-  Ob.cross_le_full (hzRect_bound W E k.p.horiz k.p.axes ..) (k.ub ha)
+  Ob.cross_le_full (hzRect_bound W E k.p.horiz ..) (k.ub ha)
 
 theorem le_X
     (l)

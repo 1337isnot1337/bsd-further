@@ -48,7 +48,7 @@ def hzRect (τ : ℕ → E.dyadic) (d : ℕ → ℝ) : W.G.Cut :=
 
 variable {C z} in
 theorem hzRect_bound
-    (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ d) :
+    (hc : C.DP z) (τ d) :
     hzRect W E C z τ d ≤ (W.η.ob (W.horiz E C)).full :=
   fjoin_le bot_le fun _ hi => W.hjet_le E hc hi _ _
 
@@ -94,7 +94,7 @@ private lemma comap_hzRect (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
     rw [add_sub_cancel_left]
   rw [← map]
   apply (W.η.iso_arrT (W.deck_iso E hc.toPD hx)).mono.comap_map
-  simpa using hzRect_bound W E hc hz (g+τ) d
+  simpa using hzRect_bound W E hc (g+τ) d
 
 theorem deck_shifts (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
     {n : ℕ} (hn : 0 < n)
@@ -121,7 +121,7 @@ theorem deck_shifts (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
     have hf : W.η.arr (W.deck E C (x a)) :ₒ
         W.η.ob (W.horiz E C) ⟶ W.η.ob (W.horiz E C) := by wt
     change (W.η.arr (W.deck E C (x a) * M.id)).comap _ = _
-    rw [W.η.arr_mulT, W.η.arr_idT, comap_left hf (hzRect_bound W E hc hz τ v) hU,
+    rw [W.η.arr_mulT, W.η.arr_idT, comap_left hf (hzRect_bound W E hc τ v) hU,
       comap_hzRect W E hc hz (hx a) (g a) (hit a)]
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.CostProof

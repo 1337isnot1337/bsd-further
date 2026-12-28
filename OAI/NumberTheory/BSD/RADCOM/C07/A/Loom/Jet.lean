@@ -25,10 +25,11 @@ def taggedJet (s : CombStage W Ps) (E : Curve) (t c : ℝ) (tag : E.dyadic → E
   obj := W.unary t c
   pkt g := (jetWeft s E t c).pkt (tag g)
 
+-- Callers can supply the axis colors to infer a. The fan laws now hold for every color.
 theorem stage_hdy
     (s : CombStage W Ps)
     (E : Curve) (good : ∀ p ∈ Ps, E.Good p)
-    {a : Color} {t : Finset ℕ} {A : HMat ℕ} (h : A.DP t) (axes : ∀ i ∈ t, color i = a)
+    {a : Color} {t : Finset ℕ} {A : HMat ℕ} (h : A.DP t) (_axes : ∀ i ∈ t, color i = a)
     : IsFanFam ⊥ (s.hi (W.horiz E A)) t A.diagonal
       (fun i g x => s.sp (W.horiz E A) (W.hdy E a A i g x)) := by
   cases s with
@@ -43,7 +44,6 @@ theorem jetWeft_zero_good (s : CombStage W Ps) (rc : RatReal c) (hc : 0 < c)
   refine ⟨W.bundle_unary .., ?_⟩
   obtain ⟨q, rfl⟩ := rc
   have hq := Rat.cast_pos.mp hc
-  have hcolor : color 0 = .E := rfl
   have hh :=
     (stage_hdy s E good (a := .E) ((HMat.DP.diagId {0}).rat_smul hq) (by simp)).fan (i := 0)
       (by simp)

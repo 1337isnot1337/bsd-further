@@ -53,7 +53,7 @@ private def wings : Wing W E where
   amb := W.unary 0 c
   pkt := W.jet E 0 c
 
-private theorem light (m : Move E) {e : ℝ} (he : 0 < e) (he' : e < c) :
+private theorem light (m : Move E) {e : ℝ} (hlt : e < c) :
     Light (W.unary 0 c) c m (fun n => W.jet E 0 c (m.point n) e) := by
   let t n := E.jetCost c (m.point n) e
   have ht : Tendsto (fun n => t n / m.height n) highFilter (𝓝 c) := by
@@ -68,7 +68,7 @@ private theorem light (m : Move E) {e : ℝ} (he : 0 < e) (he' : e < c) :
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hg
     (hp.mono (fun n hn => div_nonneg (excess_nonneg (W.reg_jet ..) _) hn.le)) ?_
   filter_upwards [hp] with n hn
-  obtain ⟨hb,f,hf,he,hker⟩ := W.arrow_jet E 0 (m.point n) he'.le
+  obtain ⟨hb, f, hf, he, hker⟩ := W.arrow_jet E 0 (m.point n) hlt.le
   rw [← hker]
   refine (div_le_div_of_nonneg_right (ker_semi (W.bundle_unary ..) hb hf he _) hn.le).trans_eq ?_
   rw [mul_div_right_comm, ← max_div_div_right hn.le, sub_div,
@@ -84,7 +84,7 @@ private theorem wing_laws (hc : 0 < c) : (wings W E c).Laws c where
     change W.r (W.unary 0 c) - len (W.jet E 0 c P z) ≤ max z 0
     rw [W.r_unary,max_eq_left hc.le,W.len_jet]
     exact sub_le_comm.mp (le_max_left ..)
-  light := light W E c
+  light := fun m {_} _ hlt => light W E c m hlt
   contact := by
     intro p hp F s P Q l δ e D hp' hq' _ he hd _ hD
     rw [hD, ← he]

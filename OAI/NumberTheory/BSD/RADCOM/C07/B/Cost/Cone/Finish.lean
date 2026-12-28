@@ -75,7 +75,7 @@ public theorem provide
     (horizontalFee_nn prm.horiz τ) (by
       intro t _
       rw [mul_one, W.η.ob_one, Loom.horizontalTest, Ob.horizontalTest_unit]
-      exact simplexFee W prm.horiz prm.axes τ t)
+      exact simplexFee W prm.horiz τ t)
   simpa only [mul_one, W.η.ob_one, paired_unit] using h
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.CostProof
