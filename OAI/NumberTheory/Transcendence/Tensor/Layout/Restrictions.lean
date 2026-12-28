@@ -197,20 +197,44 @@ theorem res_kernel [Fintype X] (T : X → K) {f : X × Y → K} (hf : (L.prod M)
     : L.Res T M (fun y => ∑ x, T x * f (x,y)) :=
   (L.res_iff M ..).mpr ⟨f, hf, fun _ => rfl⟩
 
+/-- Summing out a finite output index preserves a restriction. -/
+theorem Res.contract [Finite X] [Fintype Z] {W : Y × Z → K}
+    (h : L.Res T (M.prod N) W) : L.Res T M (fun y => ∑ z, W (y, z)) := by
+  let := Fintype.ofFinite X
+  rw [res_iff] at h ⊢
+  obtain ⟨f, hf, e⟩ := h
+  have assoc : ((L.prod M).prod N).Local (L.prod (M.prod N)) (Equiv.prodAssoc X Y Z) :=
+    fun _ _ _ h => and_assoc.mp h
+  refine ⟨_, (hf.pull assoc).contract, ?_⟩
+  intro y
+  simp only [e, Finset.mul_sum, Equiv.prodAssoc_apply]
+  rw [Finset.sum_comm]
+
 theorem Res.trans [Finite X] [Finite Y] (h : L.Res T M U) (k : M.Res U N V) : L.Res T N V := by
   let := Fintype.ofFinite X
   let := Fintype.ofFinite Y
-  rw [res_iff] at h k ⊢
+  rw [res_iff] at h k
   obtain ⟨f, hf, e⟩ := h
   obtain ⟨g, hg, e'⟩ := k
-  let a (p : (X × Z) × Y) := (p.1.1, p.2)
-  let b (p : (X × Z) × Y) := (p.2, p.1.2)
-  have ha : ((L.prod N).prod M).Local (L.prod M) a := fun _ _ _ h => ⟨h.1.1, h.2⟩
-  have hb : ((L.prod N).prod M).Local (M.prod N) b := fun _ _ _ h => ⟨h.2, h.1.2⟩
-  refine ⟨_, ((hf.pull ha).mul (hg.pull hb)).contract, ?_⟩
-  intro z
-  simp only [e', e, a, b, Finset.sum_mul, Finset.mul_sum, mul_assoc]
-  rw [Finset.sum_comm]
+  -- Keep the intermediate index y in the output until both kernels are applied.
+  have ha : (L.prod (N.prod M)).Local (L.prod M) (fun p => (p.1, p.2.2)) :=
+    fun _ _ _ h => ⟨h.1, h.2.2⟩
+  have hb : (L.prod (N.prod M)).Local (M.prod N) (fun p => (p.2.2, p.2.1)) :=
+    fun _ _ _ h => ⟨h.2.2, h.2.1⟩
+  rw [funext e']
+  simp_rw [e, Finset.sum_mul, mul_assoc]
+  exact (res_kernel T ((hf.pull ha).mul (hg.pull hb))).contract
+
+theorem res_pull_mul
+    [Finite X] (T : X → K) {f : Y → X} {g : Y → K} (hf : M.Local L f) (hg : M.Pure g)
+    : L.Res T M (fun y => T (f y) * g y) := by
+  classical
+  let := Fintype.ofFinite X
+  rw [res_iff]
+  have graph := pure_eq (K := K) (L.local_fst M) (hf.comp (L.local_snd M))
+  refine ⟨_, (hg.pull (L.local_snd M)).mul graph, ?_⟩
+  intro y
+  simp
 
 /--
 Pull back along a local map, multiply by a pure tensor and sum out
@@ -220,25 +244,8 @@ theorem res_pull_contract
     [Finite X] [Fintype Z]
     (T : X → K)
     {f : Y × Z → X} {g : Y × Z → K} (hf : (M.prod N).Local L f) (hg : (M.prod N).Pure g)
-    : L.Res T M (fun y => ∑ z, T (f (y,z)) * g (y,z)) := by
-  classical
-  let := Fintype.ofFinite X
-  rw [res_iff]
-  let a (p : (X × Y) × Z) := p.1.1
-  let b (p : (X × Y) × Z) := (p.1.2, p.2)
-  have ha : ((L.prod M).prod N).Local L a := fun _ _ _ h => h.1.1
-  have hb : ((L.prod M).prod N).Local (M.prod N) b := fun _ _ _ h => ⟨h.1.2, h.2⟩
-  refine ⟨_, ((hg.pull hb).mul (pure_eq ha (hf.comp hb))).contract, ?_⟩
-  intro y
-  simp only [a, b, Finset.mul_sum]
-  rw [Finset.sum_comm (f := fun x z => T x * _)]
-  simp
-
-theorem res_pull_mul
-    [Finite X] (T : X → K) {f : Y → X} {g : Y → K} (hf : M.Local L f) (hg : M.Pure g)
-    : L.Res T M (fun y => T (f y) * g y) := by
-  have h := M.local_fst (subsingle S Unit)
-  simpa using res_pull_contract T (hf.comp h) (hg.pull h)
+    : L.Res T M (fun y => ∑ z, T (f (y,z)) * g (y,z)) :=
+  (res_pull_mul T hf hg).contract
 
 theorem res_pull [Finite X] (T : X → K) {f : Y → X} (hf : M.Local L f)
     : L.Res T M (fun y => T (f y)) := by
