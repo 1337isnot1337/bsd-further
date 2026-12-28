@@ -2,62 +2,72 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Shrink
+public import OAI.NumberTheory.BSD.RADCOM.C09.Star.Link
+public import OAI.NumberTheory.BSD.RADCOM.C03.Core
+public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Focus
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Price
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Star
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.ProbeCouple
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Project
 
 /-!
 # From finite section laws to the width comparison
 -/
 
-@[expose] public section
-
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C09
 
-open Filter MeasureTheory
+open OAI.NumberTheory.HeckeWeil.AR Sheet Filter MeasureTheory
 open scoped Topology Classical Profile
+
+section
+variable {W : Coh} [W.Core] {G : QGroup} {a : ℕ}
+variable {L : Weaver W G} {R : Rotor W G} {S : Sky G a}
+
+private lemma Weaver.Link.focus
+    [W.Scaled] [R.Law] [R.HasTapes] [S.Basic]
+    (h : L.Link R S) {w : ℝ} (hw : 0 < w) :
+    ∃ F : ℕ → Profile G,
+      (∀ᶠ i in atTop, S.regular (F i) ∧ 0 < (F i).mass) ∧
+      (∀ ε > 0, ∀ᶠ i in atTop, (F i).ThinAt 1 ε) ∧
+      Tendsto (fun i => (F i).mass) atTop (𝓝 0) ∧
+      Tendsto (fun i => (F i).comass / (F i).mass) atTop (𝓝 1) ∧
+      Tendsto (fun i => (∫ z, |z-w| ∂S.layer w 0 (F i)) / (F i).mass) atTop (𝓝 0) := by
+  have hT := h.normal 0 w
+  have we : (L.tape 0 w).width = w := max_eq_left hw.le
+  let M := (W.η.ob (L.tape 0 w).obj).full
+  have ml : len M = w := hT.rank_eq.trans we
+  let e (i : ℕ) := 1 / (i+1:ℝ)
+  have he : Tendsto e atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  unfold M at ml
+  choose F hf using fun i => hT.exists_focus (by rwa [we]) 1 (e i) (by unfold e; positivity)
+  have good : ∀ᶠ i in atTop, S.regular (F i) ∧ 0 < (F i).mass := by
+    filter_upwards [he.eventually (gt_mem_nhds hw)] with i hi
+    rw [h.regular]
+    exact ⟨hT.toInput.regular (hf i).lsc
+      ((hf i).mass_le.trans_lt (we.symm ▸ hi)) (hf i).reg, (hf i).mass_pos⟩
+  refine ⟨F,good,fun ε hε => ?_, ?_, ?_, ?_⟩
+  · filter_upwards [he.eventually (gt_mem_nhds hε)] with i hi
+    exact (hf i).thin.mono (le_of_lt hi)
+  · exact squeeze_zero (fun i => (hf i).mass_pos.le) (fun i => (hf i).mass_le) he
+  · refine tendsto_iff_dist_tendsto_zero.mpr
+      (squeeze_zero (fun _ => dist_nonneg) (fun i => ?_) he)
+    rw [Real.dist_eq, div_sub_one (hf i).mass_pos.ne', abs_div, abs_of_pos (hf i).mass_pos,
+        div_le_iff₀ (hf i).mass_pos]
+    simpa using (hf i).comass_close
+  · refine squeeze_zero' (.of_forall fun i => div_nonneg (integral_nonneg fun _ => abs_nonneg _)
+      (hf i).mass_pos.le) ?_ he
+    filter_upwards [good] with i hi
+    rw [div_le_iff₀ hi.2, h.layer 0 _ S.regular_zero hi.1 zero_le,
+      hT.toBasic.ker_zero]
+    simpa only [Z.R_one, one_mul, mul_one, inf_eq_right.mpr (hT.toBasic.ker_le _), ml, SLaw.dev]
+      using (hf i).dev
+
+end
 
 namespace Sky
 variable {ι : Type} {G : QGroup} {a : ℕ}
-
-/-- Slot/section inequalities used in the width comparison. -/
-class Wing (S : Sky G a) : Prop where
-  project
-    {ι : Type} [Finite ι]
-    (i : ι) (E F : Edges ι (Profile G))
-    (hE : E.All S.regular) (hF : F.Lsc) (hEF : (E + F).All S.regular) (hoff : F.erase i = 0)
-    (p p' : ι → Profile G)
-    (hp : ∀ j, S.regular (p j)) (hp' : S.regular (p' i)) (hsame : ∀ j, j ≠ i → p' j = p j)
-    (hle : p i ≤ p' i) (hrect : ∀ j, j ≠ i → (p j).Rect (F i j) (p' i - p i))
-    (w)
-    {W : ℝ} (hW : (p' i).mass < W)
-    : S.raw (E.aug p) (vaug w W) - S.raw (E.aug p') (vaug w W)
-      ≤ ∫ x, S.raw (E + F) (w + atOne i x) ∂S.layer W (p i) (p' i)
-  jensen
-    {ι : Type} [Finite ι]
-    {E : Edges ι (Profile G)} (hE : E.All S.regular)
-    (x : ι) (w : ι → ℝ)
-    {P} (hP : S.regular P)
-    {W : ℝ} (hW : P.mass < W)
-    : let t := W - P.mass
-      t * S.raw E (w - atOne x (S.price W P / t)) ≤ S.raw (E.aug (atOne x P)) (vaug w W)
-  couple
-    {ι : Type} [Finite ι]
-    {E : Edges ι (Profile G)} (hE : E.All S.regular)
-    {x y : ι} (hne : x ≠ y)
-    {w : ι → ℝ} (hw : 0 ≤ w x)
-    {P} (hP : S.regular P)
-    {W : ℝ} (hW : P.mass < W)
-    {F : Profile G} (hF : F.Lsc)
-    {n m : ℕ}
-    (hn : 0 < n) (hm : 0 < m) (hb : W - P.mass ≤ n * F.mass) (hc : w y - E.cost y ≤ m * F.comass)
-    : let U := S.raw (E.aug (atOne x P)) (vaug w W)
-      ((n : ℝ) + m - 1) / (n * m) * U ≤ U - S.raw (E.aug (atOne x P + atOne y F)) (vaug w W)
-  focus {W : ℝ} (hW : 0 < W)
-    : ∃ F : ℕ → Profile G,
-      (∀ᶠ i in atTop, S.regular (F i) ∧ 0 < (F i).mass) ∧ (∀ ε > 0, ∀ᶠ i in atTop, (F i).ThinAt 1 ε)
-        ∧ Tendsto (fun i => (F i).mass) atTop (𝓝 0)
-        ∧ Tendsto (fun i => (F i).comass / (F i).mass) atTop (𝓝 1)
-        ∧ Tendsto (fun i => (∫ z, |z-W| ∂S.layer W 0 (F i)) / (F i).mass) atTop (𝓝 0)
-
 variable (S : Sky G a) [S.Basic]
 
 private lemma raw_layer_err [Finite ι] {E : Edges ι (Profile G)} (hE : E.Lsc)
@@ -83,9 +93,10 @@ private lemma raw_layer_err [Finite ι] {E : Edges ι (Profile G)} (hE : E.Lsc)
         integral_const, smul_eq_mul, integral_mul_const]
       simp only [μ, hmass]
 
-variable [S.Wing]
+variable {C : Coh} [C.Core] [C.Scaled] {L : Weaver C G} {R : Rotor C G} [R.Law] [R.HasTapes]
 
-private lemma finite_step [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.regular)
+private lemma finite_step (link : L.Link R S) [Finite ι]
+    {E : Edges ι (Profile G)} (hE : E.All S.regular)
     {x y : ι} (hne : x ≠ y) {w : ι → ℝ} (hw : 0 ≤ w x)
     {P} (hP : S.regular P) {W : ℝ} (hW : P.mass < W)
     {Q : Profile G} (hQ : Q.Lsc) (hadd : (E + Edges.single x y Q).All S.regular)
@@ -95,7 +106,7 @@ private lemma finite_step [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.r
     ((n:ℝ)+m-1)/(n*m) * S.raw (E.aug (atOne x P)) (vaug w W) ≤
       F.mass * S.raw (E + Edges.single x y Q) (w + atOne y W) +
       (∫ z, |z-W| ∂S.layer W 0 F) * budget (verase w y) := by
-  apply (Wing.couple hE hne hw hP hW (Basic.regular_lsc hF) hn hm hb hc).trans
+  apply (link.couple hE hne hw hP hW (Basic.regular_lsc hF) hn hm hb hc).trans
   refine le_trans ?_ (S.raw_layer_err (S.lsc_of_regular hadd) w y hF hle)
   let p := atOne x P
   let q := p + atOne y F
@@ -113,9 +124,9 @@ private lemma finite_step [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.r
       rw [hz]
       intro _ _ hp
       simp at hp
-  have z := Wing.project y E _ hE (Edges.lsc_single x y hQ) hadd
+  have z := link.project y E _ hE (Edges.lsc_single x y hQ) hadd
     (Edges.erase_single_right ..) p q (S.regular_atOne x hP)
-    (by rw [eq]; exact hF) off (by rw [ep]; exact zero_le) hr w (W := W)
+    (by rw [eq]; exact hF) off (by rw [ep]; exact zero_le) hr w (u := W)
     (by rw [eq]; exact hle)
   rw [ep, eq] at z
   exact z
@@ -143,7 +154,8 @@ private lemma scale_step {n m f D U V L : ℝ}
     _ ≤ (n*m*f) * (f * V + D * L) := by gcongr
     _ = _ := by field_simp
 
-private lemma limit_step [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.regular)
+private lemma limit_step (link : L.Link R S) [Finite ι]
+    {E : Edges ι (Profile G)} (hE : E.All S.regular)
     {x y : ι} (hne : x ≠ y) {w : ι → ℝ} (hw : 0 ≤ w x)
     {P} (hP : S.regular P) {W t u : ℝ}
     (et : W - P.mass = t) (ht : 0 < t)
@@ -154,7 +166,7 @@ private lemma limit_step [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.re
       t * u * S.raw (E + Edges.single x y Q) (w + atOne y W) := by
   have hW : P.mass < W := sub_pos.mp (et.symm ▸ ht)
   have hW' := P.mass_nonneg.trans_lt hW
-  obtain ⟨F,hpos,hthin,hmass,hratio,herr⟩ := Wing.focus (S := S) hW'
+  obtain ⟨F,hpos,hthin,hmass,hratio,herr⟩ := link.focus hW'
   obtain ⟨δ,hδ,r⟩ := hbelow.rev.thin_rect (Basic.regular_lsc hP).rev
   have hf := hpos.mono (fun i hi => hi.2)
   have hg : ∀ᶠ i in atTop, 0 < (F i).comass := by
@@ -185,13 +197,13 @@ private lemma limit_step [Finite ι] {E : Edges ι (Profile G)} (hE : E.All S.re
   have hn : 0 < ⌈t / (F i).mass⌉₊ := Nat.ceil_pos.mpr (div_pos ht hi.2)
   have hm : 0 < ⌈u / (F i).comass⌉₊ := Nat.ceil_pos.mpr (div_pos hu hc)
   apply scale_step (Nat.cast_pos.mpr hn) (Nat.cast_pos.mpr hm) hi.2
-  apply S.finite_step hE hne hw hP hW hQ hadd hi.1 hle rect hn hm
+  apply S.finite_step link hE hne hw hP hW hQ hadd hi.1 hle rect hn hm
   · rw [et]; exact (div_le_iff₀ hi.2).mp (Nat.le_ceil _)
   · rw [eu]; exact (div_le_iff₀ hc).mp (Nat.le_ceil _)
 
 variable [S.ShrinkLaw]
 
-private lemma packet_step [Finite ι] (B : Edges ι Packet) (p : Packet)
+private lemma packet_step (link : L.Link R S) [Finite ι] (B : Edges ι Packet) (p : Packet)
     {x y : ι} (hne : x ≠ y) (w : ι → ℝ)
     {W t u : ℝ} (et : W - (p.profile G).mass = t) (ht : 0 < t)
     (eu : w y - (B.profile G).cost y = u) (hu : 0 < u) :
@@ -208,7 +220,7 @@ private lemma packet_step [Finite ι] (B : Edges ι Packet) (p : Packet)
   let q := p.shrink n
   have hz := S.profile_regular (B + Edges.single x y q)
   rw [Edges.profile_add, Edges.profile_single] at hz
-  apply (S.limit_step (S.profile_regular B) hne hw hp et ht eu hu
+  apply (S.limit_step link (S.profile_regular B) hne hw hp et ht eu hu
     (Packet.lsc_profile G q) hz (p.shrink_compactlyBelow G n)).trans
   refine mul_le_mul_of_nonneg_left
     (Basic.raw_le (Edges.profile_lsc _ _) (S.lsc_of_regular hz) ?_ _) (mul_nonneg ht.le hu.le)
@@ -217,8 +229,9 @@ private lemma packet_step [Finite ι] (B : Edges ι Packet) (p : Packet)
   rw [Edges.add_apply, Edges.add_apply]
   exact add_le_add_left ((B i j).profile_shrink_le G n) _
 
-theorem wing_layered : S.Layered where
-  project := Wing.project
+/-- Derive the width comparison on the same link that supplies the section bounds. -/
+public theorem wing_layered (link : L.Link R S) : S.Layered where
+  project := link.project
   width B k x y hne hy p t ht := by
     let w := k + B.fee + atOne x p.comass
     let W := t + p.mass
@@ -229,12 +242,12 @@ theorem wing_layered : S.Layered where
       rw [B.cost_profile S.full]
       simp [w, hne.symm]
     have hW : (p.profile G).mass < W := sub_pos.mp (et.symm ▸ ht)
-    have z := Wing.jensen (S.profile_regular B) x w (Basic.regular_profile p) hW
+    have z := link.jensen (S.profile_regular B) x w (Basic.regular_profile p) hW
     rw [et] at z
     dsimp only at z
     have step :=
       (mul_le_mul_of_nonneg_left z (add_nonneg ht.le hy.le)).trans
-        (S.packet_step B p hne w et ht hw hy)
+        (S.packet_step link B p hne w et ht hw hy)
     rw [S.v_eq_raw, S.v_eq_raw, div_le_div_iff₀ hy (add_pos hy ht)]
     have e
         : k - atOne x (S.energy p t / t) + B.fee = w - atOne x (S.price W (p.profile G) / t) := by
