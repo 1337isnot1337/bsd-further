@@ -194,14 +194,15 @@ lemma slash_bounded (hf : Moderate f) (hd : MDiff f) (w : ℕ) (γ : SL(2,ℤ))
   exact (mul_le_of_le_one_right (norm_nonneg _) (inv_le_one_of_one_le₀ (one_le_pow₀
     (denom_one γ z hz)))).trans (b _ _ (one_le_mul_of_one_le_of_one_le hK hz) (s z hz hr))
 
-lemma hol_of_slash (hf : Moderate f) {s : PowerSeries ℂ} (hs : Shows 1 s f)
-    {N w : ℕ} (hN : 0 < N) (h : ∀ γ ∈ Γ(N), f ∣[(w:ℤ)] γ = f) :
-    s ∈ hol N w := by
-  have hd := hs.holomorphic one_pos
-  refine ⟨{ toFun := f
-            slash_action_eq' := by rintro _ ⟨γ,hγ,rfl⟩; exact h γ hγ
-            holo' := hd
-            bdd_at_cusps' := ?_ }, hs⟩
+/-- Invariance under a subgroup containing Γ(N) gives a form at that subgroup.
+Only the proof of periodicity at the other cusps needs the normal subgroup Γ(N). -/
+private def formOfSlash (hf : Moderate f) (hd : MDiff f) {N w : ℕ} (hN : 0 < N)
+    {Δ : Subgroup SL(2,ℤ)} (le : Γ(N) ≤ Δ) (h : ∀ γ ∈ Δ, f ∣[(w:ℤ)] γ = f) :
+    ModularForm Δ w := by
+  refine { toFun := f
+           slash_action_eq' := by rintro _ ⟨γ,hγ,rfl⟩; exact h γ hγ
+           holo' := hd
+           bdd_at_cusps' := ?_ }
   intro c hc
   apply (OnePoint.isBoundedAt_iff_forall_SL2Z (hc.mono (Subgroup.map_le_range ..))).mpr
   intro γ _
@@ -211,8 +212,20 @@ lemma hol_of_slash (hf : Moderate f) {s : PowerSeries ℂ} (hs : Shows 1 s f)
       rintro _ ⟨x,hx,rfl⟩
       change (f ∣[(w:ℤ)] γ) ∣[(w:ℤ)] x = _
       rw [← SlashAction.slash_mul, ← show (γ*x*γ⁻¹)*γ = γ*x by simp, SlashAction.slash_mul,
-        h _ ((Gamma_normal N).conj_mem x hx γ)]⟩
+        h _ (le ((Gamma_normal N).conj_mem x hx γ))]⟩
   exact SlashInvariantFormClass.periodic_comp_ofComplex F (by simp)
+
+lemma hol_of_slash (hf : Moderate f) {s : PowerSeries ℂ} (hs : Shows 1 s f)
+    {N w : ℕ} (hN : 0 < N) (h : ∀ γ ∈ Γ(N), f ∣[(w:ℤ)] γ = f) :
+    s ∈ hol N w :=
+  ⟨hf.formOfSlash (hs.holomorphic one_pos) hN le_rfl h, hs⟩
+
+lemma gamma1_form (hf : Moderate f) {s : PowerSeries ℂ} (hs : Shows 1 s f)
+    {N w : ℕ} [NeZero N] (h : ∀ γ ∈ Gamma1 N, f ∣[(w:ℤ)] γ = f) :
+    ∃ F : ModularForm (Gamma1 N) w, ⇑F = f ∧ qExpansion 1 F = s := by
+  have le : Γ(N) ≤ Gamma1 N := by intro; simp only [Gamma_mem, Gamma1_mem]; tauto
+  let F := hf.formOfSlash (hs.holomorphic one_pos) (NeZero.pos N) le h
+  exact ⟨F, rfl, (shows_qExpansion F one_pos (by simp)).series_unique hs one_pos⟩
 
 end Moderate
 end OAI.NumberTheory.RankCircuits.XL.Quasi
