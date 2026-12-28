@@ -9,56 +9,18 @@ noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.MixedTate.Elliptic
 
-open UpperHalfPlane Filter Topology
+open UpperHalfPlane
 local notation "ω" => tatePeriod
 
 open Poch
-
-private lemma cancel {f g : ℂ → ℂ} {a} (hf : AnalyticAt ℂ f a) (hg : AnalyticAt ℂ g a)
-    (eq : ∀ᶠ z in 𝓝 a, z * f z = z * g z) : f a = g a := by
-  have neq : ∀ᶠ z in 𝓝[≠] a, z ≠ 0 := by
-    by_cases h : a = 0
-    · subst a; exact self_mem_nhdsWithin
-    exact (eventually_ne_nhds h).filter_mono nhdsWithin_le_nhds
-  refine tendsto_nhds_unique_of_eventuallyEq
-    (hf.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[≠] a ≤ _))
-    (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) ?_
-  filter_upwards [neq, eq.filter_mono nhdsWithin_le_nhds] with z h e
-  exact mul_left_cancel₀ h e
 
 private def slopes : LambertData where
   R q := deriv (H q)
   S q := deriv (R q)
   analytic_R hu := (H_joint hu.1 (P_ne hu.1 hu.2)).deriv
   analytic_S hu := (R_joint hu.1 (P_ne hu.1 hu.2)).deriv
-  recur_R {q u} hu := by
-    have ne := P_ne hu.1 hu.2
-    obtain ⟨h1, h2⟩ := ne_next hu.1 ne
-    refine cancel
-      (g := fun z ↦ 1 / (1 - z) ^ 2 + q * deriv (H q) (z * q))
-      (H_joint hu.1 ne).deriv.slice ?_ ?_
-    · apply AnalyticAt.add
-      · apply AnalyticAt.div (by fun_prop) (by fun_prop); exact pow_ne_zero _ h1
-      · exact analyticAt_const.mul
-          ((H_joint hu.1 h2).deriv.slice.comp (f := fun z => z * q) (by fun_prop))
-    filter_upwards [(P_joint hu.1 u).slice.continuousAt.eventually_ne ne] with z hz
-    calc
-      _ = _ := R_rec hu.1 hz
-      _ = _ := by rw [r, R]; ring
-  recur_S {q u} hu := by
-    have ne := P_ne hu.1 hu.2
-    obtain ⟨h1, h2⟩ := ne_next hu.1 ne
-    refine cancel
-      (g := fun z ↦ (1 + z) / (1 - z) ^ 3 + q * deriv (R q) (z * q))
-      (R_joint hu.1 ne).deriv.slice ?_ ?_
-    · apply AnalyticAt.add
-      · apply AnalyticAt.div (by fun_prop) (by fun_prop); exact pow_ne_zero _ h1
-      · exact analyticAt_const.mul
-          ((R_joint hu.1 h2).deriv.slice.comp (f := fun z => z * q) (by fun_prop))
-    filter_upwards [(P_joint hu.1 u).slice.continuousAt.eventually_ne ne] with z hz
-    calc
-      _ = _ := S_rec hu.1 hz
-      _ = _ := by rw [s, S]; ring
+  recur_R hu := deriv_H_rec hu.1 (P_ne hu.1 hu.2)
+  recur_S hu := deriv_R_rec hu.1 (P_ne hu.1 hu.2)
 
 theorem analyticAt_weierX {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ) :
     AnalyticAt ℂ (fun p : ℂ × ℂ => weierX (ofComplex p.1) p.2) ((τ : ℂ), t) :=
@@ -68,29 +30,46 @@ theorem analyticAt_weierY {τ : ℍ} {t : ℂ} (ht : t ∉ lat τ) :
     AnalyticAt ℂ (fun p : ℂ × ℂ => weierY (ofComplex p.1) p.2) ((τ : ℂ), t) :=
   (Y_joint ht).ana.div_const
 
+private lemma ex_reflected {τ : ℍ} {t v : ℂ} (e : ex t * v = ex τ) :
+    v = ex (τ - t) := by
+  rw [ex_sub, eq_div_iff (ex_ne _), mul_comm, e]
+
+/-- Off the lattice, the first exponential lies in the Lambert domain and the
+normalized coordinates are given by the two Lambert formulas. -/
+theorem exists_lambertData_of_off :
+    ∃ L : LambertData, ∀ (τ : ℍ) (t q u v : ℂ),
+      ex τ = q → ex t = u → u * v = q → t ∉ lat τ →
+        LambertDomain q u ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v := by
+  refine ⟨slopes, ?_⟩
+  intro τ t q u v hq hu e h
+  subst hq
+  subst hu
+  rw [ex_reflected e]
+  refine ⟨⟨ex_lt τ, ex_mul_pow_ne_one h⟩, ?_, ?_⟩
+  · rw [weierX, X_formula h, eta_diag, div_eq_iff (pow_ne_zero _ tatePeriod_ne_zero)]
+    simp only [R, LambertData.X, slopes]
+    ring
+  · rw [weierY, Y_formula h, mul_div_cancel_left₀ _ (pow_ne_zero _ tatePeriod_ne_zero)]
+    rfl
+
 /-- The normalized coordinates have Lambert series expansions. -/
 theorem exists_lambertData :
     ∃ L : LambertData, ∀ (τ : ℍ) (t q u v : ℂ),
       Complex.exp (ω * (τ : ℂ)) = q → Complex.exp (ω * t) = u → u * v = q → LambertDomain q u
         → LambertDomain q v
         → t ∉ lat τ ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v := by
-  refine ⟨slopes, ?_⟩
+  obtain ⟨L, formula⟩ := exists_lambertData_of_off
+  refine ⟨L, ?_⟩
   intro τ t q u v hq hu e huv hv
   change ex τ = q at hq
   change ex t = u at hu
   subst hq
   subst hu
-  have eh : v = ex (τ - t) := by rw [ex_sub, eq_div_iff (ex_ne _), mul_comm, e]
-  subst v
   have h : t ∉ lat τ := by
+    rw [ex_reflected e] at hv
     rw [← theta_zero_iff]
     exact div_ne_zero (mul_ne_zero (mul_ne_zero (ex_ne _) (P_ne huv.1 huv.2)) (P_ne hv.1 hv.2))
       (theta_den τ)
-  refine ⟨h, ?_, ?_⟩
-  · rw [weierX, X_formula h, eta_diag, div_eq_iff (pow_ne_zero _ tatePeriod_ne_zero)]
-    simp only [R, LambertData.X, slopes]
-    ring
-  · rw [weierY, Y_formula h, mul_div_cancel_left₀ _ (pow_ne_zero _ tatePeriod_ne_zero)]
-    rfl
+  exact ⟨h, (formula τ t _ _ v rfl rfl e h).2⟩
 
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic
