@@ -74,16 +74,21 @@ variable [Finite σ]
 @[wire_rule] lemma mulInt (hx : Cost D x k) (hy : Cost D y l) :
     Cost D (fun s => x s * y s) (k + l + shield 268435456 * (1 + zspan x + zspan y) ^ 2) := by
   apply hx.bind₂ hy
+  apply cost_int.mpr
+  -- Multiply the magnitudes once. The negative parts determine which output gets the product.
   refine Cost.congr (x := fun s =>
-    let a := (x s).toNat * (y s).toNat + (-x s).toNat * (-y s).toNat
-    let b := (x s).toNat * (-y s).toNat + (-x s).toNat * (y s).toNat
-    (a : ℤ) - (b : ℤ)) ?_ ?_
-  · wire; oom
+    let mag := (x s).natAbs * (y s).natAbs
+    let opposite := xor (decide (0 < (-x s).toNat)) (decide (0 < (-y s).toNat))
+    (if opposite then 0 else mag, if opposite then mag else 0)) ?_ ?_
+  · wire
+    oom
   · intro s
-    dsimp only; push_cast
-    have e (z : ℤ) : (z.toNat : ℤ) - (-z).toNat = z := by omega
-    conv => rhs; rw [← e (x s), ← e (y s)]
-    ring
+    cases x s <;> cases y s
+    all_goals
+      simp only [Int.ofNat_eq_coe, Int.neg_negSucc, Int.ofNat_mul_negSucc,
+        Int.negSucc_mul_ofNat, Int.negSucc_mul_negSucc, ← Int.natCast_mul,
+        neg_neg, Int.toNat_natCast, Int.toNat_neg_natCast]
+      rfl
 
 section Sum
 variable (t : Finset ι)
@@ -96,30 +101,11 @@ variable (t : Finset ι)
     (h : ∀ i, Cost D (fun s => f s i) (ks i)) :
     Cost D (fun s => t.sum (f s)) (t.sum ks +
       t.card * (1024 * (1 + 2 * span (fun s => ∑ i ∈ t, (f s i).natAbs)))) := by
-  let n := span (fun s => ∑ i ∈ t, (f s i).natAbs)
-  have lt : ∀ s, ∑ i ∈ t, (f s i).natAbs < 2 ^ n := span_lt _
-  change Cost _ _ (_ + _ * (1024 * (1 + 2 * n)))
-  clear_value n
-  have zs (g : σ → ℤ) (hg : ∀ s, (g s).natAbs < 2 ^ n) : zspan g ≤ n := by
-    apply (Nat.clog_le_iff_le_pow (by decide)).mpr
-    have hp : peak (fun s => (g s).natAbs) ≤ 2 ^ n - 1 :=
-      peak_le (fun s => by have := hg s; omega)
-    have : 0 < 2 ^ n := by positivity
-    omega
-  classical
-  induction t using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty, Finset.card_empty, zero_mul, add_zero]
-    wire; oom
-  | @insert i t hi ih =>
-    simp only [Finset.sum_insert hi] at lt ⊢
-    have lt' : ∀ s, ∑ j ∈ t, (f s j).natAbs < 2 ^ n :=
-      fun s => (Nat.le_add_left ..).trans_lt (lt s)
-    have h1 := zs (fun s => f s i) (fun s => (Nat.le_add_right ..).trans_lt (lt s))
-    have h2 := zs (fun s => t.sum (f s)) (fun s => (sum_abs ..).trans_lt (lt' s))
-    apply (addInt (h i) (ih lt')).le
-    rw [Finset.card_insert_of_notMem hi, add_mul, one_mul]
-    oom -log
+  refine sumBounded t h Int.natAbs sum_abs le_rfl ?_
+  intro x y k l hx hy cx cy
+  apply (addInt cx cy).le
+  unfold zspan
+  omega
 
 end Sum
 end Cost
