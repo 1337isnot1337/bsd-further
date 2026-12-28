@@ -82,34 +82,6 @@ class Atlas where
 attribute [instance_reducible] Atlas.rank
 attribute [instance] Atlas.rank
 
-/-- Cylinder and map rules independently of Atlas. -/
-class Passage : Prop where
-  leak_cyl_left (g) {b A B s x y}
-    : 0 < b → W.VisibleSeq A s → W.VisibleSeq B x → W.VisibleSeq B y
-      → R.leak g b (A * B) (cylSeq W A B s x) (cylSeq W A B s y)
-        = (W.r A - ulen g.U s) * R.leak g b B x y
-  leak_cyl_right (g) {b A B x y s}
-    : 0 < b → W.VisibleSeq A x → W.VisibleSeq A y → W.VisibleSeq B s
-      → R.leak g b (A * B) (cylSeq W A B x s) (cylSeq W A B y s)
-        = R.leak g b A x y * (W.r B - ulen g.U s)
-  relay_cyl_right {g b L A B x y x' y' s}
-    : 0 < b → b ≤ L → W.VisibleSeq A x → W.VisibleSeq A y → W.VisibleSeq A x' → W.VisibleSeq A y'
-      → W.VisibleSeq B s → R.Relay g L b A x y x' y'
-      → R.Relay g L b (A * B) (cylSeq W A B x s) (cylSeq W A B y s) (cylSeq W A B x' s)
-        (cylSeq W A B y' s)
-  leak_map (g) {b A B f x y}
-    : 0 < b → W.Neutral A → W.Neutral B → W.Integral A B f → f.Mono → W.VisibleSeq A x
-      → W.VisibleSeq A y
-      → R.leak g b B (fun n => f.map (x n)) (fun n => f.map (y n)) = R.leak g b A x y
-  relay_map {g b L A B f x y x' y'}
-    : 0 < b → b ≤ L → W.Neutral A → W.Neutral B → W.Integral A B f → f.Mono → W.VisibleSeq A x
-      → W.VisibleSeq A y → W.VisibleSeq A x' → W.VisibleSeq A y' → R.Relay g L b A x y x' y'
-      → R.Relay g L b B
-        (fun n => f.map (x n))
-        (fun n => f.map (y n))
-        (fun n => f.map (x' n))
-        (fun n => f.map (y' n))
-
 /-- Discrepancy bounds from costs. -/
 class Audit : Prop where
   disc_const (g) {b A X Y}
@@ -129,15 +101,6 @@ class Audit : Prop where
             g.U = u → f g.z ≤ ∑ i ∈ Finset.range N, R.disc g b A (x i) (y i))
           → ∀ s < ∫ z, f z ∂kappa G,
             ∀ᶠ n in u.toFilter, s < ∑ i ∈ Finset.range N, surplus W A (x i n) (y i n)
-
-/--
-General profile fusion. Both thresholds only required on
-`0 < D`.
--/
-class Fuse : Prop where
-  fusion (g) {T : Kernel W G} (P Q D : Profile G) {L b : ℝ}
-    : T.Input R → 0 < b → b ≤ L → (∀ z, 0 < D z → D z + b / z.R ≤ min (P z + Q z) (L / z.R))
-      → T.Fusion R g P Q D L b
 
 end Rotor
 
