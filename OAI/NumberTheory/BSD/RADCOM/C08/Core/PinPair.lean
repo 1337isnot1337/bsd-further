@@ -137,47 +137,5 @@ lemma continuous_high : Continuous (T.high g b) :=
 lemma continuous_low : Continuous (T.low g b) :=
   continuous_of_gap h g hb (h.gap_low g hb)
 
-omit [R.Audit]
-variable [R.Fuse]
-
-/-- Pin of any sequence common to both input kernels lies under both target
-pins. Apply fusion from sufficiently long duration. -/
-lemma fuse_seq {P Q D : Profile G}
-    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ P z + Q z)
-    {x} (hx : W.VisibleSeq T.obj x)
-    (hp : x ≤ fun _ => T.ker P) (hq : x ≤ T.sweep g Q) :
-    pin g b T.obj x ≤ T.high g b D ⊓ T.low g b D := by
-  let L := D.rev.height + b
-  have hL : b ≤ L := le_add_of_nonneg_left D.rev.height_nonneg
-  have pL := hb.trans_le hL
-  rw [← shorter_pin g hb hL hx]
-  have hle : pin g L T.obj x ≤ T.high g L P ⊓ T.low g L Q :=
-    le_inf (pin_mono g pL hx (h.visible _).seq hp)
-      (pin_mono g pL hx (h.visible_sweep g Q) hq)
-  refine (shorter_mono g hb hL h.neutral.bundle hle).trans ?_
-  rw [← h.fusion_iff g hb hL]
-  apply Fuse.fusion g _ _ _ h hb hL
-  intro z hz
-  refine le_min (hd z hz) ((le_div_iff₀ z.R_pos).mpr ?_)
-  rw [add_mul, div_mul_cancel₀ _ z.R_pos.ne', mul_comm, ← Profile.rev_inv]
-  exact add_le_add_left (D.rev.le_height _) _
-
-lemma high_le_low {P D : Profile G}
-    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ P z) :
-    T.high g b P ≤ T.low g b D := by
-  have hd' : ∀ z, 0 < D z → D z + b / z.R ≤ P z + (0 : Profile G) z := by simpa
-  refine (h.fuse_seq g hb hd' (h.visible _).seq le_rfl ?_).trans inf_le_right
-  intro n
-  rw [sweep, Profile.rt_zero, h.ker_zero]
-  exact (h.visible _).le
-
-lemma low_le_high {P D : Profile G}
-    (hd : ∀ z, 0 < D z → D z + b / z.R ≤ P z) :
-    T.low g b P ≤ T.high g b D := by
-  have hd' : ∀ z, 0 < D z → D z + b / z.R ≤ (0 : Profile G) z + P z := by simpa
-  refine (h.fuse_seq g hb hd' (h.visible_sweep g _) ?_ le_rfl).trans inf_le_left
-  rw [h.ker_zero]
-  exact (h.visible_sweep g _).le
-
 end Input
 end OAI.NumberTheory.BSD.RADCOM.Kernel
