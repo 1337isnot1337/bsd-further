@@ -73,25 +73,21 @@ private theorem comparison_point (S : (I → K) → K) [Summator S]
   obtain ⟨i, hi, largest⟩ := peak ⟨x, hx⟩ δ hd
   let C := |f i| / d i
   have hc : 0 ≤ C := div_nonneg (abs_nonneg _) (hd i hi).le
-  have bound (j) (hj : j ∈ s) : |f j| ≤ C * g j + δ := by
+  -- Test the excess over C * g at one point. Above δ the cutoff is inactive.
+  have total : |S f| - C * S g ≤ Summator.mass S * δ := by
+    rcases Attains.abs_sub_bound S false (p := fun j => j ∈ s) (fun _ hj => hj)
+        (Sums.self S f lf) (Sums.mul_left S C (Sums.self S g lg)) with eq | ⟨j, hj, bound⟩
+    · rw [eq, sub_self]
+      exact (mul_pos m (div_pos pos m)).le
+    refine bound.trans (mul_le_mul_of_nonneg_left ?_ m.le)
     rcases le_total |f j| δ with small | large
-    · exact small.trans (le_add_of_nonneg_left (mul_nonneg hc (hg j hj)))
+    · exact (sub_le_self _ (mul_nonneg hc (hg j hj))).trans small
     have eq : d j = g j := max_eq_left ((sub_nonpos.mpr large).trans (hg j hj))
-    have h : |f j| ≤ C * d j := (div_le_iff₀ (hd j hj)).mp (largest j hj)
-    rw [eq] at h
-    exact h.trans (le_add_of_nonneg_right (div_pos pos m).le)
-  -- Sum both signs of f against the same upper bound.
-  have total : |S f| ≤ C * S g + Summator.mass S * δ := by
-    apply abs_le'.mpr
-    constructor
-    · focus_sum +ae [S]
-      intro j hj
-      simpa only [one_mul] using (le_abs_self _).trans (bound j hj)
-    · focus_sum +ae [S]
-      intro j hj
-      simpa only [one_mul] using (neg_le_abs _).trans (bound j hj)
+    have upper : |f j| ≤ C * d j := (div_le_iff₀ (hd j hj)).mp (largest j hj)
+    rw [eq] at upper
+    exact (sub_nonpos.mpr upper).trans (div_pos pos m).le
   rw [show Summator.mass S * δ = |S f| / 2 from mul_div_cancel₀ _ m.ne',
-    ← sub_le_iff_le_add, sub_half] at total
+    sub_le_comm, sub_half] at total
   refine .inr ⟨i, hi, total.trans (mul_le_mul_of_nonneg_right ?_ nonneg)⟩
   rcases (hg i hi).eq_or_lt with h | h
   · simp only [C, hz i hi h.symm, abs_zero, zero_div, le_refl]
