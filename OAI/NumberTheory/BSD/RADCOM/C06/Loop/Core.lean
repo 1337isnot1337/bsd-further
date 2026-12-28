@@ -115,10 +115,10 @@ private theorem reconstruct
           - s.i * (x * s.j - s.j * y) + (x * s.k - s.k * y) := by
         simp only [← s.i_mul_j, sub_mul, mul_add, add_mul, mul_sub, mul_assoc]
         abel
-      _ = _ := by simp [ha, hb, hc, hd, smul_mul_assoc, mul_smul_comm]
+      _ = _ := by simp [ha, hb, hc, hd]
   -- Right multiplication by k turns the left side into -2x.
   have e := congrArg (· * s.k) twice
-  simp [add_mul, sub_mul, mul_assoc, smul_mul_assoc] at e
+  simp [add_mul, sub_mul, mul_assoc] at e
   rw [lift_mk]
   linear_combination (norm := module) (-1 / 2 : ℝ) • e
 
