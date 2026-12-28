@@ -3,18 +3,15 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Win.Potential
 
 /-!
-# Purity from winner stability
+# Purity and stability of the winner
 
-Second induction: all pairs of votes are orthogonal (have zero
-error in rectangle rank). To handle a given vote X we can use X
-itself as a marker, by linearizing the bonus. Its tint references
-are formed from earlier votes by operations that preserve
-orthogonality against initial segments of votes, so we can
-bootstrap using stability of earlier votes, then of X itself.
+Induct on the ticket whose score we want to protect. If no step lowers
+an earlier score, the current ticket has nonpositive error on every cut.
+We prove that its error vanishes on all votes by induction on requests
+and their references. Each vote is a marker after linearizing its bonus.
 
-Votes are dense, so this gives full rectangle rank purity in the
-winning carpet. Also, by stability again, all step ballots now
-dominate all winning scores.
+Density extends vanishing to every cut. This gives the step score bound
+for the current ticket and, after induction, purity of the winning carpet.
 -/
 
 @[expose] public section
@@ -68,57 +65,26 @@ namespace Ballot
 
 variable {W : Ballot σ}
 
-/-- Orthogonality through a ticket (inclusive). -/
-def Silent (W : Ballot σ) (i : Ticket P) (x : W.Q.Cut A) : Prop := ∀ j ≤ i, W.err j x = 0
-
-lemma silent_cut (W : Ballot σ) (i) (x : P.Cut A) : W.Silent i (W.e.cut x) := by
-  intro j _
+lemma err_cut (W : Ballot σ) (i : Ticket P) (x : P.Cut A) : W.err i (W.e.cut x) = 0 := by
   rw [err, W.Q.error_comm, W.Q.error_eq_zero]
   exact W.orth ..
+
+/-- For nonpositive error, a preimage of a zero-error cut has zero error.
+Intersecting with the image of the whole source cannot decrease the error. -/
+lemma err_comap {i : Ticket P} (nonpos : ∀ x : W.Q.Cut B, W.err i x ≤ 0)
+    (f : S.Hom A B) {y} (hy : W.err i y = 0) : W.err i (W.Q.comap f y) = 0 := by
+  let x := W.e.cut (P.map f ⊤)
+  have h : W.err i x + W.err i y ≤ W.err i (x ⊓ y) + W.err i (x ⊔ y) :=
+    W.Q.error_supermod ..
+  have hx : W.err i x = 0 := W.err_cut i _
+  rw [hx, hy, zero_add] at h
+  rw [err, W.error_comap]
+  exact le_antisymm (nonpos (x ⊓ y)) (h.trans (add_le_of_nonpos_right (nonpos (x ⊔ y))))
 
 namespace Winner
 
 variable (hw : W.Winner)
 include hw
-
-lemma silent_inf_sup {i} {x y : W.Q.Cut A}
-    (hx : W.Silent i x) (hy : W.Silent i y) :
-    W.Silent i (x ⊓ y) ∧ W.Silent i (x ⊔ y) := by
-  have both (j) (hj : j ≤ i) :
-      W.err j (x ⊓ y) = 0 ∧ W.err j (x ⊔ y) = 0 := by
-    induction j using WellFoundedLT.induction with
-    | ind j ih =>
-      have h₁ := (hw.stable j).sign (x ⊓ y) fun k hk => (ih k hk (hk.le.trans hj)).1
-      have h₂ := (hw.stable j).sign (x ⊔ y) fun k hk => (ih k hk (hk.le.trans hj)).2
-      have h₃ : W.err j x + W.err j y ≤ W.err j (x ⊓ y) + W.err j (x ⊔ y) :=
-        W.Q.error_supermod ..
-      constructor <;> linarith only [h₁, h₂, h₃, hx j hj, hy j hj]
-  exact ⟨fun j hj => (both j hj).1, fun j hj => (both j hj).2⟩
-
-lemma silent_comap {i} (f : S.Hom A B) {y} (hy : W.Silent i y) :
-    W.Silent i (W.Q.comap f y) := by
-  intro j hj
-  rw [err, W.error_comap]
-  exact (hw.silent_inf_sup (W.silent_cut _ _) hy).1 j hj
-
-lemma silent_read (k i : Ticket P) (h : ∀ j < i, W.Silent k (W.vote j.req))
-    (u : Ref P A) (hu : u.depth < i.depth) :
-    W.Silent k (W.read u) := by
-  cases u with
-  | old x => exact W.silent_cut k x
-  | gen r =>
-    rw [Ref.depth] at hu
-    exact h r.ticket (Ticket.lt_of_depth_lt hu)
-  | cyl r B =>
-    rw [Ref.depth] at hu
-    intro j hj
-    rw [err, read, W.Q.error_right]
-    have he : W.err j (W.vote r) = 0 := h r.ticket (Ticket.lt_of_depth_lt hu) j hj
-    unfold err at he
-    rw [he, mul_zero]
-  | pre f r =>
-    rw [Ref.depth] at hu
-    exact hw.silent_comap f (h r.ticket (Ticket.lt_of_depth_lt hu))
 
 lemma vote_opt (r : Request P A) :
     (W.Q.dyed (W.tint r)).Opt (r.strike - 2 * r.beta * len (W.vote r)) (W.vote r) := by
@@ -128,52 +94,61 @@ lemma vote_opt (r : Request P A) :
   rw [Deg.score, Deg.score]
   linarith only [h, mul_nonneg r.pos.le (sq_nonneg (len x - len (W.vote r)))]
 
-lemma clean_vote (k i : Ticket P) (h : ∀ j < i, W.Silent k (W.vote j.req)) :
-    W.err k (W.vote i.req) = 0 := by
-  have hu : W.Silent k (W.tint i.req).u := hw.silent_read k i h _ i.req.u_lt
-  have hv : W.Silent k (W.tint i.req).v := hw.silent_read k i h _ i.req.v_lt
-  exact ((hw.stable k).protect (s := W.tint i.req)
-    (fun j hj => ⟨hu j hj, hv j hj⟩)).1 ⟨_, _, hw.vote_opt i.req⟩
+lemma F_top_zero {i : Ticket P} {s : Tint (W.Q.Cut A)}
+    (hu : W.err i s.u = 0) (hv : W.err i s.v = 0) : W.F i s ⊤ = 0 := by
+  rw [hw.F_top, hu, hv, add_zero, mul_zero]
 
-lemma clean (i : Ticket P) : W.Silent i (W.vote i.req) := by
+/-- Fix the ticket and follow the construction of the vote, including its references. -/
+lemma err_vote_of_earlier {i : Ticket P}
+    (prior : ∀ {B} (t : Tint (W.Q.Cut B)), Earlier hw i t)
+    (r : Request P A) : W.err i (W.vote r) = 0 := by
+  induction r using Request.rec (motive_2 := fun _ u => W.err i (W.read u) = 0) with
+  | mk u v w hw' t β hβ hu hv =>
+    let r : Request P _ := .mk u v w hw' t β hβ
+    have top := hw.F_top_zero (i := i) (s := W.tint r) hu hv
+    let p : W.Mark (W.tint r) := ⟨_, _, hw.vote_opt r⟩
+    exact (vanish (prior (W.tint r)) (fun q => stable_sign prior q.x) top p).1
+  | old x _ => exact W.err_cut i x
+  | gen _ h => exact h
+  | cyl r B h =>
+    rw [read, err, W.Q.error_right]
+    unfold err at h
+    rw [h, mul_zero]
+  | pre f _ h => exact err_comap (stable_sign prior) f h
+
+/-- At each ticket we obtain orthogonality against every cut and the score
+bound needed by later tickets. -/
+lemma stable (i : Ticket P) :
+    (∀ {A} (x : W.Q.Cut A), W.err i x = 0) ∧
+    (∀ {A} {s : Tint (W.Q.Cut A)} (m : W.Step s), W.score i ≤ (m.ballot hw).score i) := by
   induction i using WellFoundedLT.induction with
   | ind i ih =>
-    have cross (j k : Ticket P) (hj : j < i) (hk : k < i) :
-        W.err k (W.vote j.req) = 0 := by
-      rcases le_total k j with h|h
-      · exact ih j hj k h
-      · exact (W.Q.error_comm ..).trans (ih k hk j h)
-    have early (k) (hk : k < i) : W.err k (W.vote i.req) = 0 :=
-      hw.clean_vote k i (fun j hj l hl => cross j l hj (hl.trans_lt hk))
-    intro k hk
-    rcases hk.lt_or_eq with h|rfl
-    · exact early k h
-    · apply hw.clean_vote
-      intro j hj l hl
-      rcases hl.lt_or_eq with h|e
-      · exact cross j l hj h
-      · subst l
-        exact (W.Q.error_comm ..).trans (early j hj)
+    have prior {A} (s : Tint (W.Q.Cut A)) : Earlier hw i s :=
+      fun m j hj => (ih j hj).2 m
+    have zero {A} (x : W.Q.Cut A) : W.err i x = 0 := by
+      have cont : Continuous (fun y : W.Q.Cut A => W.err i y) :=
+        (W.Q.continuous_error A i.A).comp (continuous_id.prodMk continuous_const)
+      exact (hw.dense A).induction_on (p := fun y => W.err i y = 0) x
+        (isClosed_eq cont continuous_const) (hw.err_vote_of_earlier prior)
+    refine ⟨zero, ?_⟩
+    intro A s m
+    exact step_good (prior s) (fun p => (zero p.x).le)
+      (hw.F_top_zero (s := s) (zero s.u) (zero s.v)) m
 
-lemma err_vote (i j : Ticket P) : W.err i (W.vote j.req) = 0 := by
-  rcases le_total i j with h|h
-  · exact hw.clean j i h
-  · exact (W.Q.error_comm ..).trans (hw.clean i j h)
+lemma err_zero (i : Ticket P) (x : W.Q.Cut A) : W.err i x = 0 :=
+  (hw.stable i).1 x
 
 lemma pure : W.Q.Pure where
   len_box {A B} x y := by
     apply (W.Q.error_eq_zero ..).mp
-    refine ((hw.dense A).prodMap (hw.dense B)).induction_on
-      (p := fun z => W.Q.error z.1 z.2 = 0) (x,y)
-      (isClosed_eq (W.Q.continuous_error ..) continuous_const) ?_
-    exact fun z => hw.err_vote z.2.ticket z.1.ticket
-
-lemma err_zero (i : Ticket P) (x : W.Q.Cut A) : W.err i x = 0 :=
-  (W.Q.error_eq_zero ..).mpr (hw.pure.len_box ..)
+    have cont : Continuous (fun z : W.Q.Cut B => W.Q.error x z) :=
+      (W.Q.continuous_error A B).comp (continuous_const.prodMk continuous_id)
+    exact (hw.dense B).induction_on (p := fun z => W.Q.error x z = 0) y
+      (isClosed_eq cont continuous_const) (fun r => hw.err_zero r.ticket x)
 
 lemma step_score {s : Tint (W.Q.Cut A)} (m : W.Step s) (i) :
     W.score i ≤ (m.ballot hw).score i :=
-  ((hw.stable i).protect (s := s) (fun _ _ => ⟨hw.err_zero .., hw.err_zero ..⟩)).2 m
+  (hw.stable i).2 m
 
 /-- Dot transform estimate on small steps. -/
 lemma step_uniform (t : Tint (W.Q.Cut B)) {K : Set ℝ} (hc : IsCompact K)

@@ -13,7 +13,7 @@ namespace OAI.NumberTheory.RankCircuits.EC.Model
 
 theorem exists_geo (E : Model) : ∃ G : Geo, G.toModel = E := by
   obtain ⟨A,a⟩ := E.arch_metric
-  let B := |(discriminant E.a E.b : ℝ)|^2
+  let B := |(discriminant E.a E.b : ℝ)|
   obtain ⟨N,n⟩ := exists_nat_gt (max A B)
   let C := N + E.a.natAbs + E.b.natAbs + 1
   have large : max A B ≤ C := n.le.trans (by exact_mod_cast show N ≤ C by unfold C; omega)

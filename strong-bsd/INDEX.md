@@ -1,6 +1,6 @@
 # Index of the strong BSD notes
 
-Start with [the leading coefficient and the open problem](README.md). The [source list](SOURCES.md) gives the assumptions and the versions used. The [reproduction guide](checks/README.md) covers the programs and data.
+Start with [the leading coefficient formula](README.md) and [OpenAI family 387](OPENAI-387.md). The [source list](SOURCES.md) distinguishes the original hypotheses from the later strong BSD input. The [reproduction guide](checks/README.md) covers the programs and data.
 
 The first draft of a calculation may use different notation from its review. A label such as “proved” records a judgment in that note under its hypotheses. None of these arguments has been checked in Lean.
 
@@ -37,7 +37,8 @@ The first draft of a calculation may use different notation from its review. A l
 
 ## Overview and normalization
 
-- [Strong Birch and Swinnerton-Dyer over the rationals](notes/PROGRESS.md)
+- [Family 387 and its consequences for the calculations](OPENAI-387.md) (December 27, 2026)
+- [Strong Birch and Swinnerton-Dyer over the rationals](notes/PROGRESS.md) (December 19, 2026)
 - [The scale integral and a formal duality identity](notes/scale-integral.md)
 - [Internal review of the strong BSD calculations](notes/LEDGER.md)
 

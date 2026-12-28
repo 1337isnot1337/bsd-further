@@ -57,29 +57,27 @@ theorem capacity_cov_of_pos (h : I.IsCost C) (hp : 0 < I.capacity C W)
       I.capacity C W * (1 + t * (I.tinv C W).quad x) := by
   rw [h.capacity_cov hp hx, max_eq_left ((h.capacity_cov_pos_iff hp hx).mp hp').le]
 
+/-- On the updated column, the resolvent identity is a scalar rescaling. -/
+theorem rescale_cov {A B : HMat ι} {t : ℝ}
+    (h : A.mat - B.mat = A.mat * (t • x.cov).mat * B.mat) :
+    (1 + t * A.quad x) • (B.mat * x) = A.mat * x := by
+  have hq : x.adj * (A.mat * x) = A.quad x • 1 := by rw [← QMat.mul_assoc, A.quad_mat x]
+  have e := congrArg (fun M => M.adj * x) h
+  simp only [qmat_simp, QMat.mul_assoc, hq] at e
+  rw [add_smul, one_smul, ← e]
+  abel
+
 private theorem invUpdate {A B : HMat ι} {t : ℝ}
     (h : A.mat - B.mat = A.mat * (t • x.cov).mat * B.mat)
     (hp : 0 < 1 + t * A.quad x) :
     B = A - (t / (1 + t * A.quad x)) • (A.mat * x).cov := by
-  have hq : x.adj * (A.mat * x) = A.quad x • 1 := by rw [← QMat.mul_assoc, A.quad_mat x]
-  have e : A.mat * x = (1 + t * A.quad x) • (B.mat * x) := by
-    have h1 := congrArg (· * x) (congrArg QMat.adj h)
-    have h1' : (A.mat - B.mat) * x = (B.mat * (t • x.cov).mat * A.mat) * x := by
-      simpa [qmat_simp, QMat.mul_assoc] using h1
-    simp only [qmat_simp, QMat.mul_assoc, hq] at h1'
-    rw [add_smul, one_smul, ← sub_eq_zero,
-      show A.mat * x - (B.mat * x + (t * A.quad x) • (B.mat * x)) =
-        (A.mat * x - B.mat * x) - (t * A.quad x) • (B.mat * x) by abel, h1', sub_self]
+  have col : B.mat * x = (1 + t * A.quad x)⁻¹ • (A.mat * x) := by
+    rw [← rescale_cov h, inv_smul_smul₀ hp.ne']
+  have row : x.adj * B.mat = (1 + t * A.quad x)⁻¹ • (x.adj * A.mat) := by
+    simpa only [qmat_simp] using congrArg QMat.adj col
   apply HMat.ext
-  have eb : x.adj * B.mat = (1 + t * A.quad x)⁻¹ • (x.adj * A.mat) := by
-    have h2 : B.mat * x = (1 + t * A.quad x)⁻¹ • (A.mat * x) := by
-      rw [e, inv_smul_smul₀ hp.ne']
-    simpa [qmat_simp, QMat.mul_assoc] using congrArg QMat.adj h2
-  have hB : B.mat = A.mat - t • ((A.mat * x) * (x.adj * B.mat)) := by
-    have h1 := eq_sub_of_add_eq' (sub_eq_iff_eq_add.mp h).symm
-    simpa [qmat_simp, QMat.mul_assoc] using h1
-  rw [hB, eb]
-  simp only [qmat_simp, QMat.mul_assoc, div_eq_mul_inv]
+  rw [eq_sub_of_add_eq' (sub_eq_iff_eq_add.mp h).symm]
+  simp only [qmat_simp, QMat.mul_assoc, row, div_eq_mul_inv]
 
 /-- Rank-one update of tangent inverse. -/
 theorem tinv_cov (h : I.IsCost C) (hp : 0 < I.capacity C W)

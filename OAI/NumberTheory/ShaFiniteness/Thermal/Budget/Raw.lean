@@ -129,7 +129,7 @@ lemma excess_eq (hc : 0 < c) {z x}
 
 lemma band_probe (hs : 0 < s) :
     (b.test n s).Band b.I (-(b.t^4)-s*M p) (s*M p) := by
-  simpa using! b.band.perturb (b.X.near_kick hs.le (D.reg_bound (b.j n)))
+  simpa using! b.X.band_kick b.band hs.le (D.reg_bound (b.j n))
 
 lemma excess_tail (hs : 0 < s) (ht : b.t^4 ≤ s*M p) {z}
     (hz : z ∉ Set.Icc (-(2*M p)) (2*M p)) :

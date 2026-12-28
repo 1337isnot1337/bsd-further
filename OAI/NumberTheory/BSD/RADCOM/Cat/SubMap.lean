@@ -70,6 +70,17 @@ theorem epi_subMap (h : f.map U = V) : (f.subMap U V).Epi := by
 theorem Iso.subMap (i : f.Iso) (h : f.map U = V) : (f.subMap U V).Iso :=
   ⟨i.mono.subMap h.le, epi_subMap h⟩
 
+/-- The kernel part of a cut and its image form a short exact sequence. -/
+theorem shortExact_subMap_map (f : C.Arr) (U : C.Cut) :
+    ShortExact (f.src.id.subMap (U ⊓ f.ker) U) (f.subMap U (f.map U)) := by
+  have le : f.src.id.map (U ⊓ f.ker) ≤ U := by
+    rw [map_id]
+    exact inf_le_left.trans inf_le_left
+  refine ⟨⟨by simp, ?_⟩, f.src.mono_id.subMap le, epi_subMap rfl⟩
+  rw [im_subMap le, ker_subMap le_rfl, map_id]
+  rw [inf_right_comm, ← im_incl_inf, comap_inf, tgt_id, comap_im]
+  exact inf_of_le_right (comap_le_full ..)
+
 end
 section
 variable [C.Coker]

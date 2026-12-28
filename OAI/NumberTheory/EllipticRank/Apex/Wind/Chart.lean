@@ -38,10 +38,6 @@ variable {ι}
 theorem mom_none (p : Space ι) : mom ι p none = p.fst := rfl
 @[simp]
 theorem mom_some (p : Space ι) (i) : mom ι p (some i) = p.snd i := rfl
-@[simp]
-theorem fst_mom_symm (p : Mom ι) : ((mom ι).symm p).fst = p none := rfl
-@[simp]
-theorem snd_mom_symm (p : Mom ι) (i) : ((mom ι).symm p).snd i = p (some i) := rfl
 
 @[simp]
 theorem radius_mom (p : Space ι) : radius (mom ι p) = ‖p‖ := by

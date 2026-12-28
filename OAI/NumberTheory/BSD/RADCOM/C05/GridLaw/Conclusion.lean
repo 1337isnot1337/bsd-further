@@ -67,7 +67,7 @@ public theorem Comparison.majorant
     refine (integral_mono (hi t) (hi t') (hm h)).trans ?_
     rw [← avg_eq (hi t')]
     exact (D.bound (hv t')).2
-  obtain ⟨H, hI, hB, hH⟩ :=
+  obtain ⟨H, _, hI, hB, hH⟩ :=
     integrable_majorant
       (fun n ↦ f n)
       (fun _ y ↦ D.nonneg y (hvy ..))

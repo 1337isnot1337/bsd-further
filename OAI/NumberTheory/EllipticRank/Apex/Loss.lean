@@ -29,10 +29,9 @@ private lemma charge_mul {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
 
 private lemma charge_prod {I : Type} (u : Finset I) (f : I → ℕ) (hf : ∀ i, 0 < f i) :
     charge v k (∏ i ∈ u, f i) = ∑ i ∈ u, charge v k (f i) := by
-  induction u using Finset.cons_induction with
-  | empty => simp [charge]
-  | cons i u _ ih =>
-    rw [prod_cons, charge_mul _ _ (hf i) (prod_pos (fun _ _ => hf _)), ih, sum_cons]
+  unfold charge
+  rw [Nat.cast_prod, v.map_prod,
+    Real.log_prod (fun i _ => (v.pos (Nat.cast_ne_zero.mpr (hf i).ne')).ne'), Finset.mul_sum]
 
 include hv hk
 
@@ -46,15 +45,16 @@ private lemma slope {ε : ℝ} (hε : 0 < ε) :
     let C := charge v k p
     have c : 0 ≤ C := mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hk)
       (log_nonpos (v.nonneg _) low.le)
-    obtain ⟨δ, pos, lt⟩ := exists_pos_mul_lt hε C
-    refine ⟨C / (p-1), C * (2/δ), fun n => ?_⟩
+    have hq : 0 < (p:ℝ) - 1 := sub_pos.mpr (by exact_mod_cast hp.one_lt)
+    refine ⟨C / (p-1), C^2 / (2*ε*(p-1)), fun n => ?_⟩
     rw [show C / (p-1) * n - charge v k n.factorial = C * defect p n by
       unfold defect C charge
       rw [av_natCast hv low n.factorial_ne_zero, log_pow]
       ring]
-    refine ⟨mul_nonneg c (defect_nonneg _), (mul_le_mul_of_nonneg_left (defect_le δ pos n) c).trans ?_⟩
-    rw [mul_add, ← mul_assoc]
-    gcongr
+    refine ⟨mul_nonneg c (defect_nonneg _), ?_⟩
+    rw [← sub_le_iff_le_add', le_div_iff₀ (by positivity)]
+    have bound := mul_le_mul_of_nonneg_left (defect_sq (p := p) n) (mul_nonneg (sq_nonneg ε) hq.le)
+    nlinarith only [bound, sq_nonneg (C - ε * (p-1) * defect p n)]
 
   · push Not at h
     refine ⟨0, 0, fun n => ?_⟩

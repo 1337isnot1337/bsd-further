@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.EllipticRank.IPC.Expedition
 public import OAI.NumberTheory.EllipticRank.LEX.Stamp
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -62,10 +63,8 @@ lemma test_exact (d) (f : Ω → F) :
     D.test v (Test.exact d f) = Test.exact d f := lift_exact (D.ports v) _ _
 
 lemma test_sum {I : Type*} (s : Finset I) (T : I → Test _ Ω) :
-    D.test v (∑ i ∈ s, T i) = ∑ i ∈ s, D.test v (T i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s n ih => rw [Finset.sum_insert n,Finset.sum_insert n,test_add,ih]
+    D.test v (∑ i ∈ s, T i) = ∑ i ∈ s, D.test v (T i) :=
+  map_sum_of_add (D.test v) (test_zero ..) (fun _ _ => test_add ..) s T
 
 end Expedition
 end OAI.NumberTheory.EllipticRank.IPC

@@ -174,8 +174,6 @@ local notation "Da" => WallDom.axes s rw
 local notation "ell" => Length.loc C
 open OAI.NumberTheory.HeckeWeil.AR
 
-theorem regular : W.Regular Da ell := h.toDet.regular (WallDom.axes_on ..)
-
 variable [C.Ranked] [Nontrivial J]
 
 theorem lex : W.Lex Da := h.toDet.lex (WallDom.axes_on ..)

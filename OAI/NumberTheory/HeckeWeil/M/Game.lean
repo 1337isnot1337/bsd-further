@@ -83,10 +83,6 @@ lemma sub (hp : Charge p) (hq : Charge q) : Charge (fun s => p s - q s) where
   split s _ mt := by linarith [hp.split s mt, hq.split s mt]
   cont hf := (hp.cont hf).sub (hq.cont hf)
 
-lemma mul (hp : Charge p) (a : ℝ) : Charge (fun s => p s * a) where
-  split s _ mt := by rw [← add_mul, hp.split s mt]
-  cont hf := (hp.cont hf).mul_const _
-
 lemma restrict (hp : Charge p) (a : Set α) : Charge (fun s => p (s ∩ a)) where
   split s t mt := by
     rw [inter_right_comm, show (s \ t) ∩ a = (s ∩ a) \ t by grind]

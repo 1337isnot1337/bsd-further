@@ -13,8 +13,11 @@ namespace Tint
 open Real Set
 variable (T : Tint)
 
-def step := (1+100*T.q)*T.h
-def n := ⌊(1-500*T.q)*log 2/T.h⌋₊
+def step := (1 + 25*T.q)*T.h
+
+/-- Put one centre at each step in the half-open log interval, starting
+at 32q and stopping strictly before log 2 − 32q. -/
+def n := ⌈(log 2 - 64*T.q) / T.step⌉₊
 abbrev Bin := Fin T.n
 def c (i : T.Bin) := exp (32*T.q + i.val*T.step)
 
@@ -34,23 +37,21 @@ omit g in
 lemma log2 : 1/2 ≤ log 2 := by
   linarith [one_sub_inv_le_log_of_pos (by norm_num : (0:ℝ) < 2)]
 
-lemma count : (1-600*T.q)*log 2 ≤ T.n*T.h := by cash [g.tiny,log2] unfold [n]
+lemma count : (1-153*T.q)*log 2 ≤ T.n*T.h := by
+  have h : log 2 - 64*T.q ≤ T.n*T.step :=
+    (div_le_iff₀ (by cash [g.tiny] unfold [step])).mp (Nat.le_ceil _)
+  apply le_of_mul_le_mul_left _ (show 0 < 1 + 25*T.q by cash [g.tiny])
+  unfold step at h
+  nlinarith only [h, mul_le_mul_of_nonneg_left log2 g.q_pos.le,
+    mul_nonneg (sq_nonneg T.q) (show 0 ≤ log 2 by positivity)]
 
 lemma left (i : T.Bin) : 1+32*T.q ≤ T.c i :=
   le_trans (by cash [g.tiny] unfold [step]) (add_one_le_exp _)
 
 lemma right (i : T.Bin) : T.c i ≤ 2-32*T.q := by
-  have k : 32*T.q + i.val*T.step + 32*T.q ≤ log 2 := by
-    have d : i.val*T.h ≤ (1-500*T.q)*log 2 := by
-      have j := i.isLt
-      change i.val < ⌊(1-500*T.q)*log 2/T.h⌋₊ at j
-      cash [g.tiny,log2]
-    have tiny := g.tiny
-    have e : (1+100*T.q)*(1-500*T.q) ≤ 1-400*T.q := by cash
-    have f := mul_le_mul_of_nonneg_left d (show 0 ≤ 1+100*T.q by cash)
-    have z := mul_le_mul_of_nonneg_right e (show 0 ≤ log 2 by positivity)
-    unfold step
-    nlinarith only [f,z,mul_le_mul_of_nonneg_left log2 g.q_pos.le,g.q_pos]
+  have d := (lt_div_iff₀ (show 0 < T.step by cash [g.tiny] unfold [step])).mp
+    (Nat.lt_ceil.mp (show i.val < ⌈(log 2 - 64*T.q) / T.step⌉₊ from i.isLt))
+  have k : 32*T.q + i.val*T.step + 32*T.q ≤ log 2 := by linarith
   have e := exp_le_exp.mpr k
   rw [exp_add,exp_log (by norm_num)] at e
   change T.c i * _ ≤ _ at e
@@ -69,20 +70,16 @@ lemma gap_aux {i j : T.Bin} (hij : i < j) :
 lemma gap {i j : T.Bin} (hij : i ≠ j) :
     T.c i * (1+20*T.q)*T.h < |T.c i - T.c j| := by
   have q := g.tiny
+  have sep : (1+20*T.q)*T.h*(1+T.step) < T.step := by
+    have w : (1+25*T.q)*(1+20*T.q)*T.h ≤ 4*T.q :=
+      mul_le_mul (by cash) g.h_le g.h_pos.le (by norm_num)
+    unfold step
+    nlinarith only [mul_pos g.q_pos g.h_pos, mul_le_mul_of_nonneg_right w g.h_pos.le]
   rcases hij.lt_or_gt with w | w
-  · have e : (1+20*T.q)*T.h < T.step := by cash unfold [step]
-    cash [g.gap_aux w,T.c_pos i]
-  · have f : 0 < 1-(1+20*T.q)*T.h := by cash
-    have e : 1 < (1+T.step)*(1-(1+20*T.q)*T.h) := by
-      have w : (1+100*T.q)*(1+20*T.q)*T.h ≤ 4*T.q :=
-        mul_le_mul (by cash) g.h_le g.h_pos.le (by norm_num)
-      unfold step
-      nlinarith only [mul_pos g.q_pos g.h_pos,
-        mul_le_mul_of_nonneg_right w g.h_pos.le]
-    have t := (mul_lt_mul_of_pos_left e (T.c_pos j))
-    rw [mul_one,← mul_assoc] at t
-    have k := t.trans_le (mul_le_mul_of_nonneg_right (g.gap_aux w) f.le)
-    nlinarith only [k,le_abs_self (T.c i - T.c j)]
+  · cash [g.gap_aux w, T.c_pos i] unfold [step]
+  · apply lt_of_mul_lt_mul_right _ (show 0 ≤ 1+T.step by cash unfold [step])
+    refine lt_of_lt_of_le ?_ (mul_le_mul_of_nonneg_right (le_abs_self _) (by cash unfold [step]))
+    linarith only [g.gap_aux w, mul_lt_mul_of_pos_left sep (T.c_pos i)]
 
 lemma middle (i : T.Bin) {x} (hx : |x-1| ≤ 2*T.q) :
     T.c i*x ∈ Ioo (1+10*T.q) (2-10*T.q) := by

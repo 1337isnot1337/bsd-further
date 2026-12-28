@@ -52,9 +52,6 @@ def eval (x : X R) : X.Fn →ₐ[A] R where
 
 @[simp] lemma smul_apply (a : A) : (a • f : X.Fn) x = a • f x := rfl
 
-@[simp] lemma algebraMap_apply (a : A) :
-    (algebraMap A X.Fn a) x = algebraMap A R a := rfl
-
 @[simp] lemma pow_apply (n : ℕ) :
     (f ^ n : X.Fn) x = f x ^ n := map_pow (eval x) f n
 
@@ -154,12 +151,6 @@ def extendReg (X : Space A) (φ : A →+* B) : X.Reg →+* (X.base φ).Reg where
   map_zero' := rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
-
-@[simp] lemma Hom.reg_val (f : X ⟶ Y) (s : Y.Reg) :
-    (f.reg s).val = f.comap s := rfl
-
-@[simp] lemma extendReg_val (φ : A →+* B) (s : X.Reg) :
-    (X.extendReg φ s).val = X.extend φ s := rfl
 
 end Space
 

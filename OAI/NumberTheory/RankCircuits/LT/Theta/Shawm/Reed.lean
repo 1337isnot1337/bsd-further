@@ -53,8 +53,7 @@ lemma reed_ind {C : Set (t.J v)} (hc : IsCompact C) (ho : IsOpen C) :
 lemma ping_lc (d : v.F) : IsLocallyConstant (Function.uncurry (t.ping v d)) := by
   unfold Function.uncurry
   simp only [ping_def]
-  exact v.isLocallyConstant_ψ.comp_continuous <|
-    (t.continuous_cross v continuous_fst continuous_snd).neg.div_const d
+  exact v.isLocallyConstant_ψ.comp_continuous (by fun_prop)
 
 lemma whirl_zero (d : v.F) :
     t.whirl v d (fun _ => 0) = (fun _ => 0) := by

@@ -22,14 +22,7 @@ open scoped Classical
 variable {I : Type 1} {K : Type} [Field K] [CharZero K]
 
 /-- Table of decks. -/
-structure Table (S : Setup K I) where
-  /-- Plate whose elements are decks. -/
-  X : Rows I → Plate
-  deck (A : Rows I) : (∀ i, Gen K (A i)) → X A
-  perm {A B : Rows I} : A.Gate B → X A → X B
-  prod {A B : Rows I} : X A → X B → X (A.prod B)
-  stk (P : Slots) {A : Rows I} : (P → X A) → X (copies P A)
-  mix (P : Slots) {A : Rows I} : P.GLQ → X (copies P A) → X (copies P A)
+structure Table (S : Setup K I) extends DeckData K I where
   repr {A} (x : X A) : ∃ y, Near S.u y ∧ deck A y = x
   deck_le_iff {A} {x y} (hx : Near S.u x) (hy : Near S.u y)
     : deck A x ≤ deck A y ↔ Before (A := A) S x y
@@ -51,12 +44,7 @@ variable {S : Setup K I}
 
 /-- Any inked printer yields a table. -/
 abbrev Printer.table [Nonempty I] {τ : Type} {D : Decor τ} (F : Printer S D) [F.Ink] : Table S := ⟨
-  F.X,
-  F.deck,
-  F.perm,
-  F.prod,
-  F.stk,
-  F.mix,
+  F.toDeckData,
   Ink.repr,
   Ink.deck_le_iff,
   Ink.deck_wire,

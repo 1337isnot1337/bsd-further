@@ -90,17 +90,6 @@ lemma Away.licit (h : Away U) (a : ℝ) :
     Licit (U.indicator (fun _ => a)) :=
   .of_int (h.int a)
 
--- Same proof as Virtual.wall_null; repeat to avoid large dependencies.
 lemma ae_inner_ne {u : E} (hu : u ≠ 0) (b : ℝ) :
-    ∀ᵐ q ∂Λ E, ⟪u,q⟫ ≠ b := by
-  let wall : AffineSubspace ℝ E := ⟨{q | ⟪u,q⟫ = b}, by
-    intro c x y z hx hy hz
-    simp only [Set.mem_ofPred_eq,vsub_eq_sub,vadd_eq_add] at *
-    rw [inner_add_right,inner_smul_right,inner_sub_right,hx,hy,hz]
-    ring⟩
-  rw [ae_iff]
-  simp only [ne_eq,not_not]
-  refine ac_Λ E (Measure.addHaar_affineSubspace _ wall ?_)
-  intro h
-  have he (q : E) : ⟪u,q⟫ = b := show q ∈ wall from by rw [h]; trivial
-  exact hu (inner_self_eq_zero.mp (by rw [he,← he 0,inner_zero_right]))
+    ∀ᵐ q ∂Λ E, ⟪u,q⟫ ≠ b :=
+  Momentum.ae_avoid_wall E hu b

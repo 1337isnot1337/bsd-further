@@ -176,7 +176,6 @@ def emit : Duo u →+ Note u a where
   map_zero' := by ext i; simp
   map_add' _ _ := by funext; simp
 
-@[simp] lemma lid_advance (x) : lid (advance ρ x) = lid x := rfl
 @[simp] lemma drum_advance (x) : drum (advance ρ x) = drum x := rfl
 lemma lines_advance (x) : lines (advance ρ x) = lines x + buzz (lid x) ρ := rfl
 

@@ -51,7 +51,7 @@ theorem block (k : T.Key) : (T.B k).Valid (spec e) (e.eps⁻¹ ^ 100) where
   cover_y _ _ _ hp := ⟨_,rfl,ycover hp⟩
   cover_z _ _ _ hp := ⟨_,rfl,zcover hp⟩
   cols := by
-    change P e ^ 200 * (Nat.card Unit) * _ ≤ (Nat.card (Fin (l e)) : ℝ)
+    change P e ^ 64 * (Nat.card Unit) * _ ≤ (Nat.card (Fin (l e)) : ℝ)
     simp
     lcash [eps_small e,l_lower e] unfold [P]
   rows _ := by

@@ -51,9 +51,10 @@ theorem mark_incident {i : Hue} {x y : Glyph}
         s.fill M = miss p (std i) (std y) := by
     standardize
     have nm : mark ≠ fog := by decide
-    refine ⟨Board.pair p nf nm h,?_,?_,Board.pair_push p nf nm h⟩
-    · simp [Board.pair]
-    · apply Board.count_mark; simp [Board.pair]
+    refine ⟨Board.pair p h, ?_, ?_, Board.pair_push p nf nm h⟩
+    · simp [Board.pair, Board.vertex]
+    · apply Board.count_mark
+      simp [Board.pair, Board.vertex]
   have r := a.common_lower fresh (i := std i) (by standardize; exact nf)
     mark_nf (by standardize; exact h.ne)
   rw [count,e,f] at r
@@ -75,29 +76,21 @@ theorem contrast (x) : (a.ink B x ⊓ a.ink R x).dim ≤ 12 * a.δ := by
   rw [count,e,f] at r
   simpa [ink] using r
 
-/-- Mark/blue intersection. Large leak against same-glyph red, small leak
-against red for orthogonal glyphs. Uses mark dimension ~1,
-mark intersections ~1 when compatible, and same-glyph red-blue
-intersection ~0. -/
-def point (x : Glyph) : V.Sub := a.ink M x ⊓ a.ink B x
-
-theorem point_in (x) : a.point x ≤ a.sheet :=
-  le_trans inf_le_left (a.ink_in _ _ mark_nf)
-
-theorem diagonal (x) : a.signal - 20 * a.δ ≤ (a.point x).leak (a.ink R x) := by
-  have h : a.signal - 8 * a.δ ≤ (a.point x).dim :=
+/-- The leak from mark to red is at least the difference between
+the dimensions of the blue intersections with mark and with red. -/
+theorem diagonal (x) : a.signal - 20 * a.δ ≤ (a.ink M x).leak (a.ink R x) := by
+  have h : a.signal - 8 * a.δ ≤ (a.ink M x ⊓ a.ink B x).dim :=
     a.mark_incident (i := blue) (by decide) (show Compat blue x mark x from rfl)
-  have k : (a.point x ⊓ a.ink R x).dim ≤ 12 * a.δ :=
-    (Sub.dim_mono (inf_le_inf (show a.point x ≤ a.ink B x from inf_le_right) le_rfl)).trans
-      (a.contrast x)
-  rw [Sub.leak]; linarith only [h,k]
+  have triangle := Sub.leak_triangle (a.ink B x) (a.ink M x) (a.ink R x)
+  rw [Sub.leak, Sub.leak, inf_comm (a.ink B x) (a.ink M x)] at triangle
+  linarith only [triangle, h, a.contrast x]
 
 theorem off {x y} (h : Glyph.Orthogonal x y) :
-    (a.point y).leak (a.ink R x) ≤ 11 * a.δ := by
-  refine (Sub.leak_mono_left (show a.point y ≤ a.ink M y from inf_le_left) _).trans ?_
+    (a.ink M y).leak (a.ink R x) ≤ 11 * a.δ := by
   have l : a.signal - 8 * a.δ ≤ (a.ink M y ⊓ a.ink R x).dim :=
     a.mark_incident (i := red) (by decide) h
-  rw [Sub.leak]; linarith only [l,a.mark_bound y]
+  rw [Sub.leak]
+  linarith only [l, a.mark_bound y]
 
 end Cube
 end OAI.NumberTheory.EllipticRank.FW

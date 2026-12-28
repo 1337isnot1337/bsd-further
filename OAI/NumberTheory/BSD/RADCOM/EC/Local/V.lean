@@ -85,20 +85,6 @@ theorem V_int_unit (n : ℤ) : IsUnit (n : v.V) ↔ ¬ (p.val : ℤ) ∣ n := by
   rw [V_unit, ← v.int_unit, ← map_intCast v.V.subtype]
   rfl
 
-instance : CharP (ResidueField v.V) p.val where
-  cast_eq_zero_iff n := by
-    rw [← map_natCast (residue v.V), ← not_ne_iff, residue_ne_zero_iff_isUnit, V_nat_unit, not_not]
-
 end
-
-variable (v : AV L (some p)) (f : K →+* L)
-
-/-- Functoriality. -/
-@[expose]
-def Vmap : (v.comp f).V →+* v.V :=
-  (f.comp ((v.comp f).V.subtype)).codRestrict v.V fun x => v.mem_V.mpr ((v.comp f).V_le x)
-
-instance : IsLocalHom (v.Vmap f) where
-  map_nonunit x h := ((v.comp f).V_unit x).mpr ((v.V_unit _).mp h)
 
 end OAI.NumberTheory.BSD.RADCOM.AV

@@ -11,7 +11,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 variable {C : Sheet} {ι κ : Type*}
 
-
 attribute [wt] Ob.src_sum Ob.tgt_sum Ob.src_sumAll Ob.tgt_sumAll
 attribute [wt] stack_part
 
@@ -29,30 +28,11 @@ variable [Finite ι] [Finite κ] (s t : C.Stack ι) {f : ι → C.Arr}
     (hm : ∀ i, (f i).Mono) : (s.diag t f).Mono :=
   (s.mono_diag_iff t hf).mpr hm
 
-@[wt] theorem epi_diag (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i)
-    (hm : ∀ i, (f i).Epi) : (s.diag t f).Epi :=
-  (s.epi_diag_iff t hf).mpr hm
-
 @[wt] theorem iso_diag (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i)
     (hm : ∀ i, (f i).Iso) : (s.diag t f).Iso :=
   (s.iso_diag_iff t hf).mpr hm
 
 @[wt] theorem stack_part_apply (X : ι → C.Ob) (i : ι) : (stack X).part i = X i := rfl
-
-@[wt] theorem reindex_part_apply (e : κ ≃ ι) (i : κ) :
-    (s.reindex e).part i = s.part (e i) := rfl
-
-@[wt] theorem single_part_apply (X : C.Ob) (i : Unit) : (single X).part i = X := rfl
-
-@[wt] theorem pair_part_left (X Y : C.Ob) : (pair X Y).part false = X := rfl
-@[wt] theorem pair_part_right (X Y : C.Ob) : (pair X Y).part true = Y := rfl
-
-
-@[wt] theorem plus_part_left (v : C.Stack κ) (i : ι) :
-    (s.plus v).part (.inl i) = s.part i := rfl
-
-@[wt] theorem plus_part_right (v : C.Stack κ) (j : κ) :
-    (s.plus v).part (.inr j) = v.part j := rfl
 
 end Stack
 end OAI.NumberTheory.BSD.RADCOM.Sheet

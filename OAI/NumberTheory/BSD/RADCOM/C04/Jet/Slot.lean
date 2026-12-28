@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.Linarith
@@ -49,8 +50,6 @@ variable {ι : Type} (s : Shape ι)
 
 @[instance_reducible]
 def slot (k : ℕ) : Slot ι := ⟨s.span, s.deg k, s.aux k⟩
-
-@[simp] lemma span_slot (k : ℕ) : (s.slot k).span = s.span := rfl
 
 end Shape
 

@@ -87,62 +87,34 @@ lemma res_before_pos (h : Y.PosDef) : (R.res (R.before Y)).PosDef :=
 
 lemma after_eq (h : X.PosDef) (hR : (R.res X).PosDef) :
     R.after X = X + (R.res X)⁻¹.push (X.mat * R.mat) := by
-  apply HMat.ext
-  apply QMat.inv_eq_of_mul_eq_one
-  have h1 := hR.mul_inv
-  change (X⁻¹ - R.mat.cov).mat * _ = _
-  unfold res at h1 ⊢
-  have h1' : (1 - R.mat.adj * (X.mat * R.mat)) * (1 - X.pull R.mat)⁻¹.mat = 1 := by
-    simpa [qmat_simp, QMat.mul_assoc] using h1
-  simp only [qmat_simp, QMat.mul_assoc, h.inv_mul, QMat.mul_assoc_of_eq h.inv_mul]
-  have h2 : R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat)) -
-      R.mat * (R.mat.adj * (X.mat * (R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat))))) =
-      R.mat * (R.mat.adj * X.mat) := by
-    have := congrArg (fun M => R.mat * (M * (R.mat.adj * X.mat))) h1'
-    simpa [qmat_simp, QMat.mul_assoc] using this
-  calc _ = 1 + (R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat)) -
-        R.mat * (R.mat.adj * (X.mat * (R.mat * ((1 - X.pull R.mat)⁻¹.mat * (R.mat.adj * X.mat)))))) -
-        R.mat * (R.mat.adj * X.mat) := by abel
-    _ = 1 := by rw [h2, add_sub_cancel_right]
+  have hS : IsUnit (1 + (-1 : ℝ) • X⁻¹⁻¹.pull R.mat).mat := by
+    simpa only [h.inv_inv, neg_one_smul, ← sub_eq_add_neg, res] using hR.isUnit
+  simpa only [after, res, h.inv_inv, neg_one_smul, ← sub_eq_add_neg, sub_neg_eq_add] using
+    HMat.inv_add_cov_smul X⁻¹ R.mat (-1) h.inv.isUnit hS
 
 lemma before_eq (h : Y.PosDef) :
     R.before Y = Y - (1 + Y.pull R.mat)⁻¹.push (Y.mat * R.mat) := by
   have hR : (1 + Y.pull R.mat).PosDef :=
     HMat.posDef_one.of_le (le_add_of_nonneg_right (HMat.pull_nonneg h.nonneg _))
-  apply HMat.ext
-  apply QMat.inv_eq_of_mul_eq_one
-  have h1' : (1 + R.mat.adj * (Y.mat * R.mat)) * (1 + Y.pull R.mat)⁻¹.mat = 1 := by
-    simpa [qmat_simp, QMat.mul_assoc] using hR.mul_inv
-  have h2 : R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat)) +
-      R.mat * (R.mat.adj * (Y.mat * (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat))))) =
-      R.mat * (R.mat.adj * Y.mat) := by
-    have := congrArg (fun M => R.mat * (M * (R.mat.adj * Y.mat))) h1'
-    simpa [qmat_simp, QMat.mul_assoc] using this
-  simp only [qmat_simp, QMat.mul_assoc, h.inv_mul, QMat.mul_assoc_of_eq h.inv_mul]
-  calc _ = 1 + R.mat * (R.mat.adj * Y.mat) -
-        (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat)) +
-          R.mat * (R.mat.adj * (Y.mat * (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * Y.mat)))))) := by abel
-    _ = 1 := by rw [h2, add_sub_cancel_right]
+  have hS : IsUnit (1 + (1 : ℝ) • Y⁻¹⁻¹.pull R.mat).mat := by
+    simpa only [h.inv_inv, one_smul] using hR.isUnit
+  simpa only [before, h.inv_inv, one_smul] using
+    HMat.inv_add_cov_smul Y⁻¹ R.mat 1 h.inv.isUnit hS
 
 lemma res_before_eq (h : Y.PosDef) :
     R.res (R.before Y) = (1 + Y.pull R.mat)⁻¹ := by
   have hR : (1 + Y.pull R.mat).PosDef :=
     HMat.posDef_one.of_le (le_add_of_nonneg_right (HMat.pull_nonneg h.nonneg _))
   rw [res, R.before_eq h]
-  have h1' : (1 + Y.pull R.mat)⁻¹.mat + R.mat.adj * (Y.mat * (R.mat * (1 + Y.pull R.mat)⁻¹.mat)) = 1 := by
-    simpa [qmat_simp, QMat.mul_assoc] using hR.mul_inv
-  apply HMat.ext
-  have h2 : R.mat.adj * (Y.mat * (R.mat * ((1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat))))) =
-      R.mat.adj * (Y.mat * R.mat) - (1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat)) := by
-    have := congrArg (· * (R.mat.adj * (Y.mat * R.mat))) h1'
-    simp only [qmat_simp, QMat.mul_assoc] at this
-    exact eq_sub_of_add_eq' this
-  have h3 : (1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat)) = 1 - (1 + Y.pull R.mat)⁻¹.mat := by
-    have h1'' : (1 + Y.pull R.mat)⁻¹.mat + (1 + Y.pull R.mat)⁻¹.mat * (R.mat.adj * (Y.mat * R.mat)) = 1 := by
-      simpa [qmat_simp, QMat.mul_assoc] using hR.inv_mul
-    exact eq_sub_of_add_eq' h1''
-  simp only [qmat_simp, QMat.mul_assoc]
-  rw [h2, h3]; abel
+  let B := (Y.pull R.mat).mat
+  let T := (1 + Y.pull R.mat)⁻¹.mat
+  have left : B * T = 1 - T := eq_sub_of_add_eq' (by
+    simpa only [B, T, qmat_simp, QMat.mul_assoc, add_comm] using hR.mul_inv)
+  have right : T * B = 1 - T := eq_sub_of_add_eq' (by
+    simpa only [B, T, qmat_simp, QMat.mul_assoc] using hR.inv_mul)
+  have e : 1 - (B - B * (T * B)) = T := by
+    rw [right, QMat.mul_sub, QMat.mul_one, sub_sub_cancel, left, sub_sub_cancel]
+  exact HMat.ext (by simpa only [B, T, qmat_simp, QMat.mul_assoc] using e)
 
 omit [Finite I] in
 lemma res_le_one (h : 0 ≤ X) : R.res X ≤ 1 :=

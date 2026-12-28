@@ -16,8 +16,9 @@ def K := p.A^500
 /-- Number of test designs. -/
 def tests := p.A^400
 
-/-- Number of possible translations in one axis. -/
-def samples := p.A^1000
+/-- Translations per axis. A tile is on the scale of A⁻³⁰⁰ relative to
+the shift window, and the occupancy estimate asks for relative error A⁻²⁴⁰. -/
+def samples := p.A^541
 /-- Trim loss per axis. -/
 def cut := 1 / (p.A : ℝ)^200
 /-- Trimmed width factor. -/
@@ -29,7 +30,7 @@ def retained := p.band ^ p.e.d
 
 @[scoped lcash_rule lhs] theorem cast_K : (p.K : ℝ) = (p.A : ℝ)^500 := Nat.cast_pow _ _
 @[scoped lcash_rule lhs] theorem cast_tests : (p.tests : ℝ) = (p.A : ℝ)^400 := Nat.cast_pow _ _
-@[scoped lcash_rule lhs] theorem cast_samples : (p.samples : ℝ) = (p.A : ℝ)^1000 := Nat.cast_pow _ _
+@[scoped lcash_rule lhs] theorem cast_samples : (p.samples : ℝ) = (p.A : ℝ)^541 := Nat.cast_pow _ _
 @[scoped lcash_rule lhs] theorem cut_eq : p.cut = 1 / (p.A : ℝ)^200 := rfl
 @[scoped lcash_rule lhs] theorem swing_eq : p.swing = p.cut / 5 := rfl
 

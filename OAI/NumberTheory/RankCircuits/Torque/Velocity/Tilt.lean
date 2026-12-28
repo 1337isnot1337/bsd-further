@@ -10,18 +10,12 @@ namespace OAI.NumberTheory.RankCircuits.Velo
 
 variable {P : Type*} [Lattice P] [Zero P] [Kit P] {f g : Label}
 
-/-- Linearity on PL labels. -/
-structure LL (L : Label → ℝ) : Prop where
-  add {f g : Label} : PL f → PL g → L (fun z => f z + g z) = L f + L g
-  scale {f : Label} : PL f → ∀ a : ℝ, L (fun z => a * f z) = a * L f
-
 namespace LL
 
 variable {L M : Label → ℝ} (h : LL L)
 
 include h
 
-lemma zero : L (fun _ => 0) = 0 := by simpa using h.scale PL.first 0
 lemma neg (p : PL f) : L (fun z => -f z) = -L f := by simpa using h.scale p (-1)
 lemma sub (p : PL f) (q : PL g) :
     L (fun z => f z - g z) = L f - L g := by
@@ -30,14 +24,6 @@ lemma sub (p : PL f) (q : PL g) :
 lemma sort (p : PL f) (q : PL g) :
     L (fun z => min (f z) (g z)) + L (fun z => max (f z) (g z)) = L f + L g := by
   simp only [← h.add (p.inf q) (p.sup q),min_add_max,h.add p q]
-
-lemma plus (k : LL M) : LL (fun f => L f + M f) where
-  add p q := by rw [h.add p q,k.add p q]; ring
-  scale p a := by rw [h.scale p,k.scale p]; ring
-
-lemma minus (k : LL M) : LL (fun f => L f - M f) where
-  add p q := by rw [h.add p q,k.add p q]; ring
-  scale p a := by rw [h.scale p,k.scale p]; ring
 
 lemma times (a : ℝ) : LL (fun f => a*L f) where
   add p q := by rw [h.add p q]; ring
@@ -70,40 +56,18 @@ lemma lower (p : PL f) (q : PL g) {t} (ht : UnitSeg t) :
 
 lemma even_bound (p : PL f) :
     b (A.render f) + b (A.render (fun z => -f z)) ≤ 0 := by
-  have k := h.lower A p p.neg half
-  rw [show (fun z => (1-1/2)*f z + 1/2*(-f z))=(fun _ => 0) by funext; ring,
-    A.render_zero,h.zero] at k
-  linear_combination 2*k
+  have mid := h.conc (A.render f) (A.render (fun z => -f z)) half
+  rw [A.render_opposite p, h.zero] at mid
+  linear_combination 2 * mid
 
 lemma active_of_odd
     (odd : ∀ {f}, PL f → 0 ≤ b (A.render f) + b (A.render (fun z => -f z))) :
     A.Active b := by
-  have sy {f} (p : PL f) :
-      b (A.render (fun z => -f z)) = -b (A.render f) := by
-    linarith only [odd p,h.even_bound A p]
-  have sc {f} (p : PL f) (a : ℝ) :
-      b (A.render (fun z => a*f z)) = a*b (A.render f) := by
-    simpa only [one_mul] using ray_linear (f := fun t => b (A.render (fun z => t*f z)))
-      (by simp [h.zero])
-      (fun x y t ht => by
-        simpa only [add_mul,mul_assoc] using h.lower A (p.scale x) (p.scale y) ht)
-      (fun x => by rw [show (fun z => -x*f z) = (fun z => -(x*f z)) by simp]
-                   exact odd (p.scale _))
-      a
-
-  refine ⟨?_,sc⟩
-  have aux {f g} (p : PL f) (q : PL g) :
-      b (A.render f) + b (A.render g) ≤ b (A.render (fun z => f z + g z)) := by
-    have k := h.lower A p q half
-    rw [show (fun z => (1-1/2)*f z + 1/2*g z) = (fun z => 1/2*(f z+g z)) by funext; ring,
-      sc (p.add q)] at k
-    linear_combination 2*k
-  intro f g p q
-  refine le_antisymm ?_ (aux p q)
-  have k := aux p.neg q.neg
-  rw [show (fun z => -f z + -g z) = (fun z => -(f z+g z)) by funext; ring,
-    sy p, sy q, sy (p.add q)] at k
-  linear_combination k
+  apply LL.of_concave
+  · rw [A.render_zero, h.zero]
+  · intro f g p q t ht
+    exact h.lower A p q ht
+  · exact odd
 
 lemma sort_bound (p : PL f) (q : PL g) :
     b (A.render f) + b (A.render g) ≤

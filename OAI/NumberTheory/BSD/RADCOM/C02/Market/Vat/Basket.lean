@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Label
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Vat.Allowance
 public import OAI.NumberTheory.RankCircuits.Aero.Ground
 public import OAI.NumberTheory.RankCircuits.Aero.Latch
+import OAI.NumberTheory.SumRel
 
 /-!
 # Final archimedean laws
@@ -35,11 +36,8 @@ variable [Finite α] {x : XCfg D.S K α} {σ : Arch K}
 
 omit [Finite α] [NumberField K] in
 private lemma base_sum {I : Type} (s : Finset I) (g : I → XCfg D.S K α) :
-    (∑ i ∈ s, g i).base = ∑ i ∈ s, (g i).base := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ h ih => simp [h,ih]
+    (∑ i ∈ s, g i).base = ∑ i ∈ s, (g i).base :=
+  map_sum_of_add XCfg.base (by simp) (by simp) s g
 
 variable [Nonempty α]
 

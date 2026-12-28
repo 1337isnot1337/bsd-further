@@ -24,33 +24,25 @@ variable (k : Kit)
 /-- g is a scale modulo G. -/
 def Mark (G g : k.K) : Prop := scale g ≼ₐ[G] 1
 
-def join (g h : k.K) : k.K := if scale g ≤ scale h then h else g
+-- Keep the right argument when the scales tie.
+def join (g h : k.K) : k.K := maxOn scale h g
 
 theorem rootMark (G : k.K) : Mark k G G := Grow.scale_self _
 
-theorem twoMark (G : k.K) : Mark k G 2 := (Grow.scale_self 2).weaken
+theorem twoMark (G : k.K) : Mark k G 2 := Grow.scale_two G
 
-private theorem viaLe {G g h : k.K} (m : Mark k G h) (l : scale g ≤ scale h) :
-    Mark k G g :=
-  (Grow.of_abs_le (by simpa only [abs_of_pos (scale_pos (K := k.K) _)] using l)).trans m
+theorem leftMark (G g h : k.K) (m : Mark k G (join k g h)) : Mark k G g :=
+  (Grow.of_scale_le right_le_apply_maxOn).mono_scale m
 
-theorem leftMark (G g h : k.K) (m : Mark k G (join k g h)) : Mark k G g := by
-  apply viaLe k m
-  unfold join; split
-  · assumption
-  · exact le_rfl
-
-theorem rightMark (G g h : k.K) (m : Mark k G (join k g h)) : Mark k G h := by
-  apply viaLe k m
-  unfold join; split
-  · exact le_rfl
-  · exact le_of_not_ge ‹_›
+theorem rightMark (G g h : k.K) (m : Mark k G (join k g h)) : Mark k G h :=
+  (Grow.of_scale_le left_le_apply_maxOn).mono_scale m
 
 /-- g cannot be the maximal contender G. -/
 def Out (G g : k.K) : Prop := g ≠ G
 
 theorem joinOut (G g h : k.K) (l : Out k G g) (r : Out k G h) : Out k G (join k g h) := by
-  unfold join; split <;> assumption
+  have choice : join k g h = h ∨ join k g h = g := maxOn_eq_or
+  exact choice.elim (fun e => e.symm ▸ r) (fun e => e.symm ▸ l)
 
 theorem finish (G : k.K) (p : Out k G G) : False := p rfl
 

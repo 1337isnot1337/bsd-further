@@ -65,6 +65,8 @@ The [five pairs of primes](notes/tame-plane.md) give composita in which the cycl
 
 ## What remains
 
-The [real interval calculation](notes/cassels-full-analytic.md) gives $`|B_{\mathbb Q}-1|<10^{-49}`$. Its integrality is unknown. Every equation in the table remains unchanged if all four leading terms are scaled by the same positive number. Certifying the central twist values therefore leaves an absolute comparison with the rational regulator and the odd part of the rational Tate–Shafarevich group.
+The [real interval calculation](notes/cassels-full-analytic.md) gives $`|B_{\mathbb Q}-1|<10^{-49}`$. The ratios in the table alone allow all four leading terms to be scaled by the same positive number.
+
+[OpenAI’s family 387](OPENAI-387.md#consequences-for-the-calculations) gives the missing integrality. With the stated lattice and interval bounds, $`B_{\mathbb Q}=1`$ and the rational Tate–Shafarevich group is trivial. With the proposed ratios and the number-field normalization, the three orders are therefore 16, 256 and 9. The pairing arguments give additional information about the group structures.
 
 The [reproduction guide](checks/README.md#pairings-descents-and-periods) includes the integer paths, the interval computations and the local arithmetic tests. The [index](INDEX.md#higher-pairings-and-quadratic-signs) also lists the more general proposals for higher pairings, quadratic signs and averages.

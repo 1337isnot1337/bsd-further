@@ -22,59 +22,24 @@ open OAI.NumberTheory.HeckeWeil.G SlotsLA
 variable {Pt : Slots → Type*} {c : Cell Pt} [∀ I, Lattice (Pt I)]
   {V : Type*} [AddCommGroup V] [Module ℚ V]
 
-private lemma supported (I : Slots) (i : I) (B : Submodule ℚ (I → V))
-    (h : B ≤ rect I (I.only i ⊤ ⊥)) :
-    ∃ M : Submodule ℚ V, B = rect I (I.only i M ⊥) := by
-  let M : Submodule ℚ V := B.map (LinearMap.proj i)
-  refine ⟨M, ?_⟩
-  have outside (x : I → V) (hx : x ∈ B) (j : I) (hne : j ≠ i) : x j = 0 := by
-    simpa [Slots.only, hne] using mem_rect.mp (h hx) j
-  ext x
-  rw [mem_rect]
-  constructor
-  · intro hx j
-    unfold Slots.only
-    split
-    · subst j; exact Submodule.mem_map.mpr ⟨x, hx, rfl⟩
-    · exact (Submodule.mem_bot ..).mpr (outside x hx j ‹_›)
-  intro hx
-  obtain ⟨y, hy, eq⟩ := Submodule.mem_map.mp
-    (show x i ∈ M from by simpa [Slots.only] using hx i)
-  have : y = x := by
-    funext j
-    by_cases e : j = i
-    · subst j; exact eq
-    · rw [outside y hy j e]
-      symm
-      simpa [Slots.only, e] using hx j
-  exact this ▸ hy
-
 private lemma tile {lo hi : ∀ I, Pt I} (d : c.Cover lo hi V)
     (I : Slots) (i : I) {x : Pt I} {M : Submodule ℚ V}
     (hx : d.rel x (rect I (I.only i M ⊥))) :
     ∃ y : Pt I, d.rel y (rect I (fun _ => M)) := by
   classical
-  have each (j : I) : ∃ y, d.rel y (rect I (I.only j M ⊥)) := by
+  -- The constant rectangle is the join of its coordinate images.
+  rw [rect, ← Submodule.iSup_map_single, ← Finset.sup_univ_eq_iSup]
+  refine Finset.sup_induction (p := fun B => ∃ y, d.rel y B) ⟨lo I, d.bot I⟩ ?_ ?_
+  · rintro _ ⟨_, hu⟩ _ ⟨_, hv⟩
+    exact ⟨_, d.sup hu hv⟩
+  · intro j _
     let e := Equiv.swap i j
     have t := d.perm I I e hx
     have eq : (fun k => I.only i M ⊥ (e.symm k)) = I.only j M ⊥ := by
       funext k
       simp only [Slots.only, Equiv.symm_apply_eq, show e i = j from Equiv.swap_apply_left ..]
-    rw [rect_relabel I I, eq] at t
+    rw [rect_relabel I I, eq, rect_only] at t
     exact ⟨_, t⟩
-  let pat (s : Finset I) (k : I) := if k ∈ s then M else ⊥
-  have many (s) : ∃ y, d.rel y (rect I (pat s)) := by
-    induction s using Finset.induction_on with
-    | empty => exact ⟨lo I, by simpa [pat, rect_bot] using d.bot I⟩
-    | @insert j s fresh ih =>
-      obtain ⟨y, hy⟩ := each j
-      obtain ⟨z, hz⟩ := ih
-      have e : pat (insert j s) = fun k => I.only j M ⊥ k ⊔ pat s k := by
-        funext k
-        by_cases ek : k = j <;> simp [Slots.only, pat, ek, fresh]
-      rw [e, rect_sup]
-      exact ⟨_, d.sup hy hz⟩
-  simpa [pat] using many Finset.univ
 
 private theorem Win.flooring {X : Type*} {pack : ∀ I : Slots, (I → X) → Pt I}
     {lo hi : X} (h : c.Win (basedEnd pack lo) (basedEnd pack hi))
@@ -86,16 +51,16 @@ private theorem Win.flooring {X : Type*} {pack : ∀ I : Slots, (I → X) → Pt
       c.perm (I.prod I) (I.prod I) (Equiv.prodComm ..) (c.stack I I (fun _ => y))
         = c.stack I I (fun _ => y) := by
   obtain ⟨V, add, mod, ⟨d⟩⟩ := h
-  have ax : d.rel (pack I (I.only i hi lo)) (rect I (I.only i ⊤ ⊥)) := by
-    refine d.rel_pack hb I fun j => ?_
-    unfold Slots.only
-    split
-    · exact d.ceiling
-    · exact d.bottom
+  classical
+  have ax := d.rel_only hb I i
   obtain ⟨B, hx⟩ := d.total x hl (hu.trans (d.bounds ax).2)
-  have hx' := d.inf hx ax
-  obtain ⟨M, e⟩ := supported I i (B ⊓ rect I (I.only i ⊤ ⊥)) inf_le_right
-  rw [inf_eq_left.mpr hu, e] at hx'
+  -- Restrict B to the axis by pulling it back along the coordinate injection.
+  let M := B.comap (LinearMap.single ℚ (fun _ : I => V) i)
+  have e : rect I (I.only i ⊤ ⊥) ⊓ B = rect I (I.only i M ⊥) := by
+    rw [rect_only, rect_only, Submodule.map_top]
+    exact (Submodule.map_comap_eq ..).symm
+  have hx' := d.inf ax hx
+  rw [inf_eq_right.mpr hu, e] at hx'
   obtain ⟨y, hy⟩ := tile d I i hx'
   refine ⟨y, (d.bounds hy).1, (d.bounds hy).2, ?_, ?_⟩
   · refine d.uniq hx' ?_

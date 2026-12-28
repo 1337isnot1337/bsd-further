@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Field.Basic
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -346,12 +347,8 @@ lemma Res.pow (h : x.Res y) (n : ℕ) : (x^n).Res (y^n) := by
 
 lemma Res.prod {J : Type*} {s : Finset J} {f g : J → Obj K S}
     (h : ∀ i ∈ s, (f i).Res (g i)) :
-    (∏ i ∈ s, f i).Res (∏ i ∈ s, g i) := by
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.prod_empty]; rfl
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact (h i (Finset.mem_insert_self ..)).mul (ih fun j hj => h _ (Finset.mem_insert_of_mem hj))
+    (∏ i ∈ s, f i).Res (∏ i ∈ s, g i) :=
+  prod_rel (R := Obj.Res) (by rfl) .mul h
 
 /-! ### Supports -/
 

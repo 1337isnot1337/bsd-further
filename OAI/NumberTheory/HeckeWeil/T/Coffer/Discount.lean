@@ -26,7 +26,7 @@ structure Discount (p : Price K S) where
       → (∀ i, ∀ x ∈ tests, P.price i (Obj.map f x) ≤ scale i * p x + err i)
       → Bond P (Obj.map f tile) (-1) (fun i => scale i * (p tile - 20) + 2 * err i)
 
-variable [Laws] {p : Price K S} {L : Layout S X} {v : X → K}
+variable {p : Price K S} {L : Layout S X} {v : X → K}
 
 /-- Use one label test for the whole summation cost at each place.
 The second error allowance pays for the individual column test. -/

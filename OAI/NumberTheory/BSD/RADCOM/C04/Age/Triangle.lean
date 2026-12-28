@@ -24,9 +24,6 @@ variable {a h β t : ℝ}
 lemma clip01_eq_zero {x : ℝ} (hx : x ≤ 0) : clip01 x = 0 := by
   rw [clip01, max_eq_right hx, min_eq_left zero_le_one]
 
-lemma clip01_eq_one {x : ℝ} (hx : 1 ≤ x) : clip01 x = 1 :=
-  min_eq_right (hx.trans (le_max_left ..))
-
 lemma fraction_mul_of_le (ha : 0 < a) (hβ : 0 < β) (ht : 0 ≤ t) (hle : t ≤ h) (ha' : t ≤ β * a) :
     fraction a h β t * h = t ^ 2 / (2*(β*a)) := by
   let f (u : ℝ) := clip01 ((t-u)/(β*a))
@@ -57,18 +54,7 @@ lemma Age.uniform_real_Iio {a : ℝ} (ha : 0 < a) (t : ℝ) :
     (Age.uniform a).real (Iio t) = clip01 (t / a) := by
   have ae : (Iio t : Set ℝ) =ᵐ[Age.uniform a] (Iic t : Set ℝ) :=
     Measure.ae_smul_measure (ae_restrict_of_ae Iio_ae_eq_Iic) _
-  rw [measureReal_congr ae]
-  rcases le_total t 0 with ht | ht
-  · rw [clip01_eq_zero (div_nonpos_of_nonpos_of_nonneg ht ha.le),
-      ← measureReal_empty (μ := Age.uniform a)]
-    exact measureReal_congr ((Age.ae_mem_uniform a).mono fun _ hr =>
-      propext (iff_of_false (not_le.mpr (ht.trans_lt hr.1)) id))
-  rcases le_total a t with h | h
-  · rw [clip01_eq_one ((one_le_div ha).mpr h)]
-    have ae : (Iic t : Set ℝ) =ᵐ[Age.uniform a] (univ : Set ℝ) :=
-      (Age.ae_mem_uniform a).mono fun _ hr => propext (iff_of_true (hr.2.trans h) trivial)
-    rw [measureReal_congr ae, Measure.real, Age.uniform_univ ha, ENNReal.toReal_one]
-  rw [Jet.uniform_real_Iic ha ⟨ht, h⟩, clip01_eq (by positivity) ((div_le_one ha).mpr h)]
+  exact (measureReal_congr ae).trans (Jet.uniform_cdf ha t)
 
 variable {ι : Type*} [Fintype ι] {a : ι → ℝ} {i j : ι} {β h d : ℝ}
 

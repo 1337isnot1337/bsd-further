@@ -205,13 +205,7 @@ theorem cheap
   have hr := T.reg_of_charge_lt hQ (hC.trans_lt (EReal.coe_lt_top _))
   have strip (z : Z G) : z ∈ B.strip ↔ z * (Z.tau n)⁻¹ ∈ p.I.strip :=
     p.I.mem_strip_translate (Z.tau n)
-  refine ⟨Q, fun z hz => le_trans ?_ (hF _), ?_⟩
-  · have : z * Z.tau n ∈ B.strip ∩ Z.g ⁻¹' p.F := ⟨
-      (strip _).mpr (by simpa using hz.1),
-      show (z * Z.tau n).g ∈ p.F from by
-        simpa using interior_subset (show z.g ∈ interior p.F from hz.2)
-    ⟩
-    rw [B.sector_apply p.compact.measurableSet, indicator_of_mem this]
+  refine ⟨Q, fun _ hz => (p.core_le n hh.le hz).trans (hF _), ?_⟩
 
   have hsub := subadd P' P (P' ⊔ Q) hQP le_sup_left
   rw [← sup_assoc, sup_eq_left.mpr hQP] at hsub

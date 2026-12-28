@@ -55,9 +55,6 @@ theorem ringLift_algebraMap (f : A →+* B) (x y : B) (h : E.On x y) (a : A)
   rw [← Double.incl_C]
   simp [ringLift]
 
-def map (E : Curve) (f : A →+* B) : E.Coord A →+* E.Coord B :=
-  ringLift ((algebraMap B _).comp f) _ _ (E.on_coord B)
-
 variable [Algebra A B]
 
 def lift (A : Type) [CommRing A] [Algebra A B] (x y : B) (h : E.On x y) : E.Coord A →ₐ[A] B :=

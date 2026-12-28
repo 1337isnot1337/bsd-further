@@ -1,9 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Error
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Round
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Transport
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.Sharp
 import OAI.NumberTheory.BSD.RADCOM.EC.Metric.BandProof
 
 noncomputable section
@@ -204,7 +206,7 @@ private lemma mono_plus_five (E : Curve) :
     (Nat.cast_nonneg _) t.hi).trans (by exact_mod_cast Nat.le_add_right n 5))
   have e : -c * ((n+5 : ℕ) : ℝ) = -t.c * n := by
     rw [neg_mul, neg_mul]; exact congrArg Neg.neg (div_mul_cancel₀ _ pos.ne')
-  refine (h (a := t.a - E.arch t.σ P) clo chi (by omega) hs
+  refine (h (a := t.a - E.arch t.σ P) clo chi hs
     (B := t.B * exp (n * E.height P + D * √n)) ?_ k).trans ?_
   · intro Q
     rw [e, ← dist_add_right _ _ (E.arch t.σ P), sub_add_cancel, ← map_add,

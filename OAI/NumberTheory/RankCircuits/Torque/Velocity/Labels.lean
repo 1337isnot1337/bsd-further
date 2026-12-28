@@ -64,6 +64,41 @@ theorem PL.scale (h : PL f) (t : ℝ) : PL (fun z => t * f z) := by
 
 theorem PL.absolute (h : PL f) : PL (fun z => |f z|) := h.sup h.neg
 
+/-- Linearity on PL labels. -/
+structure LL (L : Label → ℝ) : Prop where
+  add {f g : Label} : PL f → PL g → L (fun z => f z + g z) = L f + L g
+  scale {f : Label} : PL f → ∀ a : ℝ, L (fun z => a * f z) = a * L f
+
+/-- Concavity on PL segments gives linearity when opposite labels have
+nonnegative total value and the zero label has value zero. -/
+lemma LL.of_concave {L : Label → ℝ} (zero : L (fun _ => 0) = 0)
+    (lower : ∀ {f g}, PL f → PL g → ∀ {t}, UnitSeg t →
+      (1 - t) * L f + t * L g ≤ L (fun z => (1 - t) * f z + t * g z))
+    (odd : ∀ {f}, PL f → 0 ≤ L f + L (fun z => -f z)) : LL L := by
+  -- Apply the one-dimensional result on each line through zero.
+  have scale {f} (p : PL f) (a : ℝ) : L (fun z => a * f z) = a * L f := by
+    simpa only [one_mul] using ray_linear (f := fun t => L (fun z => t * f z))
+      (by simp [zero])
+      (fun x y t ht => by
+        simpa only [add_mul, mul_assoc] using lower (p.scale x) (p.scale y) ht)
+      (fun x => by simpa only [neg_mul] using odd (p.scale x)) a
+  -- Doubling the midpoint gives superadditivity. Negating both inputs reverses it.
+  have super {f g} (p : PL f) (q : PL g) : L f + L g ≤ L (fun z => f z + g z) := by
+    have mid := lower p q half
+    simp only [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← mul_add, scale (p.add q)] at mid
+    exact le_of_mul_le_mul_left mid (by norm_num)
+  refine ⟨?_, scale⟩
+  intro f g p q
+  have neg {f} (r : PL f) : L (fun z => -f z) = -L f := by
+    simpa using scale r (-1)
+  have rev := super p.neg q.neg
+  simp only [← neg_add, neg p, neg q, neg (p.add q), neg_le_neg_iff] at rev
+  exact le_antisymm rev (super p q)
+
+lemma LL.linear {L : Label → ℝ} (h : LL L) (p : PL f) (q : PL g) (a b : ℝ) :
+    L (fun z => a * f z + b * g z) = a * L f + b * L g := by
+  rw [h.add (p.scale a) (q.scale b), h.scale p, h.scale q]
+
 /-- A velocity plane through the chosen origin. -/
 structure Plane (P : Type*) [Lattice P] [Zero P] [Kit P] where
   base : Phase → P
@@ -199,24 +234,27 @@ lemma render_seg (h : PL f) (k : PL g) {t} (ht : UnitSeg t) :
     A.render (fun z => (1-t)*f z + t*g z) = seg (A.render f) (A.render g) t :=
   ((A.reads h).segment (A.reads k) ht).eval
 
+lemma render_opposite (p : PL f) :
+    seg (A.render f) (A.render (fun z => -f z)) (1 / 2) = 0 := by
+  rw [← A.render_seg p p.neg half, ← A.render_zero]
+  congr 1
+  funext z
+  ring
+
 /-- Pairings are linear on the image. -/
 lemma pair_linear (h : PL f) (k : PL g) (hx : A.frm.Core x) (a b : ℝ) :
     pair (A.render (fun z => a*f z + b*g z)) x =
       a*pair (A.render f) x + b*pair (A.render g) x := by
-  let r := A.reads h
-  let s := A.reads k
-  obtain ⟨u, hu, eu⟩ := r.core
-  obtain ⟨v, hv, ev⟩ := s.core
-  obtain ⟨core, lin⟩ := hu.midpoint hv (2 * a) (2 * b)
-  rw [eu, ev] at lin
-  have d : A.Reads (fun z => a * f z + b * g z) (seg (u (2 * a)) (v (2 * b)) (1 / 2)) := by
-    refine ⟨core, (r.sample.and s.sample).imp ?_⟩
-    rintro z hz _ ⟨i, j⟩
-    have e := lin z hz
-    rw [i, j] at e
-    linear_combination e / 2
-  rw [d.eval]
-  linear_combination lin x hx / 2
+  have lin : LL (fun f => pair (A.render f) x) := by
+    apply LL.of_concave
+    · rw [A.render_zero, zero_pair]
+    · intro f g p q t ht
+      rw [A.render_seg p q ht, (A.reads p).core.pair_seg (A.reads q).core hx ht]
+    · intro f p
+      have mid := (A.reads p).core.pair_seg (A.reads p.neg).core hx half
+      rw [A.render_opposite p, zero_pair] at mid
+      exact le_of_eq (by linear_combination 2 * mid)
+  exact lin.linear h k a b
 
 lemma tr_linear (h : PL f) (k : PL g) (a b : ℝ) :
     tr (A.render (fun z => a*f z + b*g z)) =

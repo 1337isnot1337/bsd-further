@@ -56,12 +56,7 @@ variable {G : T.Bond D} {r : Ribbon s D}
 variable {W : Web (book I τ)} [Lat W] [AllTight W] [Loose W] [TrivialCenter W]
 
 private abbrev machine (G : T.Bond D) (p : Realizer (T.right D) W) : Printer S D where
-  X := T.X
-  deck := T.deck
-  perm := T.perm
-  prod := T.prod
-  stk := T.stk
-  mix := T.mix
+  toDeckData := T.toDeckData
   desk := G.desk
   W := W
   pt := @p
