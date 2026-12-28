@@ -111,24 +111,18 @@ lemma op_bound {A : IMat d e} {a} (h : A.Small K a) : (op K A).Bound a := by
 lemma op_injective {A : IMat d d} (h : A.Integral K) (hf : A.Full) :
     ∀ᶠ i in limFilter, Injective (op K A i) := by
   filter_upwards [gm_spec h, hf] with i hi ha
-  have hu : Injective (A i).mulVec := by
-    rw [Matrix.mulVec_injective_iff_isUnit, ← Matrix.vecMul_surjective_iff_isUnit]
+  have hu : IsUnit (A i) := by
+    rw [← Matrix.vecMul_surjective_iff_isUnit]
     change Surjective (A i).vecMulLinear
-    rw [← LinearMap.range_eq_top]
-    apply top_unique
-    rw [← ha]
-    apply Submodule.span_le.mpr
-    rintro _ ⟨j, rfl⟩
-    exact ⟨Pi.single j 1, by simp⟩
-  intro x y he
-  have he' : inc K ∘ x = inc K ∘ y := by
-    apply hu
-    have ht : (gm K A i).map (inc K) = A i := Matrix.ext hi
-    rw [←ht]
-    funext j
-    rw [← RingHom.map_mulVec, ← RingHom.map_mulVec]
-    exact congrArg _ (congrFun he j)
-  exact funext fun j => inc_inj (congrFun he' j)
+    rw [← LinearMap.range_eq_top, range_vecMulLinear]
+    exact ha
+  -- The determinant stays nonzero when we lift the entries to the ring of integers.
+  have hmap : (inc K).mapMatrix (gm K A i) = A i := Matrix.ext hi
+  change Injective (gm K A i).mulVec
+  apply Matrix.mulVec_injective_of_det_ne_zero
+  intro hz
+  apply ((Matrix.isUnit_iff_isUnit_det _).mp hu).ne_zero
+  rw [← hmap, ← RingHom.map_det, hz, map_zero]
 
 def Good (p : Nat.Primes) (r : ℝ) (x : KB) (y : 𝓞 K) : Prop :=
   ∀ τ : FinEmb KB p, ‖τ (inc K y) - τ x‖ ≤ r ∧ ‖τ (inc K y)‖ = ‖τ x‖
@@ -205,33 +199,26 @@ lemma pop_integral {A : IMat d e} (h : A.Integral K) (p : Nat.Primes) (w : ℝ) 
 
 open IsUltrametricDist
 
-private lemma rel_add {r : ℝ} {x y u v : Cp p} (hx : ‖x-y‖ ≤ r) (hu : ‖u-v‖ ≤ r) :
-    ‖x+u-(y+v)‖ ≤ r := by
-  rw [show x+u-(y+v) = (x-y)+(u-v) by ring]
+private lemma rel_add {r : ℝ} {x y u v : Cp p} (hx : ‖x - y‖ ≤ r) (hu : ‖u - v‖ ≤ r) :
+    ‖x + u - (y + v)‖ ≤ r := by
+  rw [add_sub_add_comm]
   exact (norm_add_le_max ..).trans (max_le hx hu)
 
-private lemma rel_sum {ι : Type} {r : ℝ} (hr : 0 < r) {x y : ι → Cp p}
-    (h : ∀ j, ‖x j - y j‖ ≤ r) (s : Finset ι) : ‖s.sum x - s.sum y‖ ≤ r := by
-  induction s using Finset.induction with
-  | empty => simpa using hr.le
-  | @insert j s hj ih =>
-    rw [Finset.sum_insert hj, Finset.sum_insert hj]
-    exact rel_add (h j) ih
-
 private lemma rel_mul {r : ℝ} {x y u v : Cp p}
-    (hx : ‖x-y‖ ≤ r) (hu : ‖u-v‖ ≤ r) (ha : ‖x‖ ≤ 1) (hb : ‖v‖ ≤ 1) :
-    ‖x*u-y*v‖ ≤ r := by
-  rw [show x*u-y*v = x*(u-v)+(x-y)*v by ring]
+    (hx : ‖x - y‖ ≤ r) (hu : ‖u - v‖ ≤ r) (ha : ‖x‖ ≤ 1) (hb : ‖v‖ ≤ 1) :
+    ‖x * u - y * v‖ ≤ r := by
+  rw [← sub_add_sub_cancel (x * u) (x * v) (y * v), ← mul_sub, ← sub_mul]
   apply (norm_add_le_max ..).trans
-  rw [norm_mul,norm_mul]
+  rw [norm_mul, norm_mul]
   exact max_le ((mul_le_of_le_one_left (norm_nonneg _) ha).trans hu)
     ((mul_le_of_le_one_right (norm_nonneg _) hb).trans hx)
 
 private lemma rel_unique {r : ℝ} {x y u : Cp p}
-    (hx : ‖x-u‖ ≤ r) (hy : ‖y-u‖ ≤ r) : ‖x-y‖ ≤ r := by
-  rw [show x-y=(x-u)+(u-y) by ring]
+    (hx : ‖x - u‖ ≤ r) (hy : ‖y - u‖ ≤ r) : ‖x - y‖ ≤ r := by
+  rw [← sub_add_sub_cancel x u y]
   apply (norm_add_le_max ..).trans
-  rwa [max_le_iff, and_iff_right hx, norm_sub_rev]
+  rw [norm_sub_rev u y]
+  exact max_le hx hy
 
 private lemma rel_dvd {w : ℝ} {i : ℕ} (x : 𝓞 K)
     (h : ∀ τ : FinEmb KB p, ‖τ (inc K x)‖ ≤ prec p w i) :
@@ -298,7 +285,10 @@ lemma pop_mul {A : IMat d e} {B : IMat e f}
   apply rel_eval (hA.mul hB)
   filter_upwards [pm_spec hA w, pm_spec hB w, hB.local_le] with i ha hb hx j k τ
   simp only [IMat.mul, Matrix.mul_apply, map_sum, map_mul]
-  refine rel_sum (prec_pos ..) (fun r => rel_mul (ha j r τ).1 (hb r k τ).1 ?_ (hx τ r k)) _
+  rw [← Finset.sum_sub_distrib]
+  apply norm_sum_le_of_forall_le_of_nonneg (prec_pos ..).le
+  intro r _
+  refine rel_mul (ha j r τ).1 (hb r k τ).1 ?_ (hx τ r k)
   exact finEmb_norm_le_one (τ.comp (algebraMap K KB)) _
 
 end OAI.NumberTheory.BSD.RADCOM.First.Workshop
