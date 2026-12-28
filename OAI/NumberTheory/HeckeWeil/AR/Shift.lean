@@ -60,10 +60,6 @@ def shiftIso (s : ℝ) : X ≃o X where
   right_inv _ := shift_neg_shift ..
   map_rel_iff' := shift_le_shift_iff
 
-@[simp] lemma shiftIso_apply (s : ℝ) (x : X) : shiftIso s x = shift x s := rfl
-@[simp] lemma shiftIso_symm_apply (s : ℝ) (x : X) :
-    (shiftIso s).symm x = shift x (-s) := rfl
-
 lemma shift_inf (x y : X) (s : ℝ) : shift (x ⊓ y) s = shift x s ⊓ shift y s :=
   (shiftIso s).map_inf x y
 

@@ -6,7 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Service
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Cal
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Loop
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Read
@@ -110,7 +110,7 @@ private theorem raw
 
 /-- Permanent trials give markers with the separation properties. -/
 public theorem exists_raw [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [PhaseV.MaskTheory] [Pen.Laws] [Eul.GramTheory] [SeparatorThm]
+    [PhaseV.MaskTheory] [Pen.Laws] [SeparatorThm]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Dense] [W.Trimmed] [W.Monster] [W.TorComplete] [W.Scaled]
     {P : GoodSet} [W.RRegular P]

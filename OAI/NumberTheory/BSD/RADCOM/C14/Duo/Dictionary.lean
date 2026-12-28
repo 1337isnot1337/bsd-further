@@ -19,9 +19,9 @@ open Finset (univ)
 
 section
 variable {W : Coh} [W.Here] {d : ℕ} {Λ : Type}
-  {V : Vt W d Λ} {H : Hz W d Λ} [BackAPI]
+  {V : Vt W d Λ} {H : Hz W d Λ}
 
-omit [W.Here] [BackAPI] in
+omit [W.Here] in
 lemma fjoin_cross (X Y : W.G.Ob) (s : Finset (Fin d)) (U : W.G.Cut)
     (f g : Fin d → W.G.Cut) :
     fjoin (U * Y.full) s (fun i => f i * Y.full ⊔ X.full * g i) =
@@ -97,9 +97,6 @@ omit hv link
 variable [AddCommGroup Λ] {s : Finset ℕ} (hs : s = univ.image y)
 include hs
 
-section
-omit [BackAPI]
-
 public lemma axes_forall {P : ℕ → Prop} :
     (∀ j ∈ s, P j) ↔ ∀ i, P (y i) := by simp [hs]
 
@@ -131,8 +128,6 @@ lemma allows (hinj : Function.Injective y) (B) (r : Grant Λ) (e k) :
   simp only [valid hs, Test.Allows, Grant.cost, Test.s_const, axes_sum hs hinj,
     Finset.sum_add_distrib, ← Finset.mul_sum]
   exact ⟨fun ⟨⟨a,x,z⟩,h⟩ => ⟨a,x,z,h⟩, fun ⟨a,x,z,h⟩ => ⟨⟨a,x,z⟩,h⟩⟩
-
-end
 
 include hv link
 
@@ -175,7 +170,7 @@ public lemma cone_dictionary (hh : H.Good) (B w e k) :
 
 end
 
-public theorem api [BackAPI] [DrumAPI] : API where
+public theorem api : API where
   cone hv hh link _ _ _ _ hs hp _ hg _ _ := cone_dictionary hv link hs hp hg hh ..
   sheetwise hv hh := sheetwise hv hh
 

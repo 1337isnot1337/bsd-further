@@ -87,7 +87,7 @@ lemma Surf.valid {z : U.Song A} {x : Route w A} {c} (h : U.Surf G c z x) :
   caged i v _ ht := ⟨1, h.near i v ht _ one_pos⟩
   live := h.live
 
-lemma clear [DisplAPI.{1}] (U : Band R w D) (G : Grammar w) : Clear (U.room G) where
+lemma clear (U : Band R w D) (G : Grammar w) : Clear (U.room G) where
   zero a _ x := x.tone.zero a
   ray a _ x := x.tone.ray a
   speed x := x.tone.sound.speed

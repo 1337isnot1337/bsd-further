@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Gadget.Torch
 
@@ -19,7 +20,7 @@ def act (e : Equiv.Perm α) (x : W.G.Back.NFlag) : W.G.Back.NFlag :=
 def drift (x : W.G.Back.NFlag) (e : Equiv.Perm α) : ℝ :=
   (act A b e x).d₁ x
 
-variable [W.Strict] [BackAPI] [Coh.Book.Enc.Laws B]
+variable [W.Strict] [Coh.Book.Enc.Laws B]
     {A b} {x y : W.G.Back.NFlag}
 
 theorem refl (hx : x.host = W.H (A * b.box)) : act A b (Equiv.refl _) x = x := by
@@ -85,7 +86,7 @@ namespace Gadget
 open Drift
 
 variable {W : Coh} [W.Metric] {p : Param} {G α : Type} [AddCommGroup G]
-  (g : Gadget W p G) [W.Strict] [BackAPI] [Coh.Book.Enc.Laws g.book]
+  (g : Gadget W p G) [W.Strict] [Coh.Book.Enc.Laws g.book]
 
 theorem drift_slideDial (A : W.C.Ob) {f : W.G.Back.NFlag}
     (hf : f.host = W.H (A * g.pkt.box)) (i j : Index p)

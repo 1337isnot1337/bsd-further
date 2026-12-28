@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Subsys
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.DetProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Inherit
 import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StabCost
 
 /-!
-# WallTheory service
+# Strips and subobjects of determinant wall systems
 
 1. Strip lemma, via stabilization of the strip quotient and linear
    algebra of its length.
@@ -17,8 +17,27 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StabCost
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
-namespace WallRep.Inheritance
 open Sheet Sheet.Arr Sheet.Ob
+namespace WallRep
+
+/--
+A subsystem with determinant shape after one-ray shift, clean
+against at least one positive wall step on this ray. In use
+these are packet kernels, at a fixed depth `t`.
+-/
+public structure Strip
+    {J : Type} {C : Sheet} (W : WallRep C J)
+    (D : WallDom) (ℓ : C.LocLen) (s : Finset ℕ) (c : ℝ) (U : HMat ℕ → C.Cut) (r : Wall J) (t : ℝ)
+    : Prop
+    extends W.Subsys D U where
+  step : D.Step r
+  pos : 0 < r.t
+  comap {A} : D.Valid A → (W.d r A).comap (U (A + r.wt)) = U A
+  len {A} : D.Valid A → ℓ (U A) = c * ((A - t • r.v.sq).restr s).detP
+
+end WallRep
+
+namespace WallRep.Inheritance
 
 variable
   {J : Type} {C : Sheet} {V W Z : WallRep C J} {D : WallDom} {A G H : HMat ℕ} {p q : Wall J}
@@ -77,7 +96,7 @@ private theorem kernel [C.Reg] (sv : Stable (W.quot U) D r V x)
   mono _ := mono_incl ..
   exact a := (im_incl (b.le a)).trans ((cost b h d).ker sv a).symm
 
-variable [WallDetTheory] [Nontrivial J] [ℓ.Strict]
+variable [Nontrivial J] [ℓ.Strict]
 
 theorem cover [C.Reg] : (W.sub U).Cover D := by
   have k := cost b h d
@@ -133,7 +152,7 @@ private theorem kernel
   mono a := mono a
   exact a := (ker_proj (j.im_subsys.le a)).symm
 
-variable [C.Ranked] [Nontrivial J] [WallDetTheory]
+variable [C.Ranked] [Nontrivial J]
 
 theorem std
     (tv : V.Typed (axes s rw)) (rk : ∀ ⦃A⦄, (axes s rw).Valid A → (V.X A).rk = a * (A.restr s).detP)
@@ -185,7 +204,7 @@ private theorem comap_join
 end MonoCase
 
 theorem triangle
-    [C.Length] [C.Ranked] [C.Coker] [WallDetTheory]
+    [C.Length] [C.Ranked] [C.Coker]
     {W V : WallRep C ℤ} (j : V.Hom (axes s rw) W f)
     (mono : ∀ ⦃A⦄, (axes s rw).Valid A → (f A).Mono) (h : W.IsStd s rw c) (g : V.IsStd s rw a)
     (tr : W.Triangle s)
@@ -210,13 +229,12 @@ theorem triangle
 
 end WallRep.Inheritance
 
-open WallRep.Inheritance HMat
+namespace WallRep
 
-public theorem wall_theory [WallDetTheory] : WallTheory where
-  toWallDetTheory := inferInstance
-  strip_cover b h d := StripCase.cover b h d
-  detect b h d pc ps ml mc st hA hH hS hp := StripCase.detection b h d pc ps ml mc st hA hH hS hp
-  of_mono j mono h t rk := MonoCase.std j mono h t rk
-  triangle_of_mono j mono h g tr := triangle j mono h g tr
+public alias Strip.cover := Inheritance.StripCase.cover
+public alias Strip.detect := Inheritance.StripCase.detection
+public alias Hom.isStd_of_mono := Inheritance.MonoCase.std
+public alias Hom.triangle_of_mono := Inheritance.triangle
 
+end WallRep
 end OAI.NumberTheory.BSD.RADCOM

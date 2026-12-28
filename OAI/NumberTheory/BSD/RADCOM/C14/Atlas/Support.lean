@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Atlas
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
 variable
-  {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+  {W : Coh} [W.Metric] [W.Strict]
   {α : Type} [DecidableEq α]
   {base : α → W.C.Ob} {M : Type 1} [RankLat M]
   (D : Atlas base M)
@@ -49,15 +49,11 @@ theorem region_indep (dj : Disjoint S T) {x y : M} (hx : x ∈ D.region S) (hy :
     : len (x ⊓ y) = len x * len y := by
   refine D.region_ind
     (p := fun x => len (x ⊓ y) = len x * len y)
-    (isClosed_eq (continuous_len.comp (continuous_id.inf continuous_const))
-      (continuous_len.mul continuous_const))
-    ?_ hx
+    (isClosed_eq (by fun_prop) (by fun_prop)) ?_ hx
   intro s hs x
   refine D.region_ind
     (p := fun y => len (D.hor.inc s x ⊓ y) = len (D.hor.inc s x) * len y)
-    (isClosed_eq (continuous_len.comp (continuous_const.inf continuous_id))
-      (continuous_const.mul continuous_len))
-    ?_ hy
+    (isClosed_eq (by fun_prop) (by fun_prop)) ?_ hy
   intro t ht y
   exact D.indep (Finset.disjoint_coe.mp (dj.mono hs ht)) x y
 

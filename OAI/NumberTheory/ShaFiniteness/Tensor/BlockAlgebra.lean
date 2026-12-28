@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.ShaFiniteness
 
 open OAI.NumberTheory.HeckeWeil.AR MeasureTheory
 
-lemma pair_eq_of_cut {X Y : Type*} [Flags X] [Flags Y] [ScoreTheory Y] {x : X} {y z : Y} {c : ℝ}
+lemma pair_eq_of_cut {X Y : Type*} [Flags X] [Flags Y] {x : X} {y z : Y} {c : ℝ}
     (ht : pair (ind (⊤ : Obj Y)) z = total (Obj X) * c)
     (h : ∀ t, pair (ind (cut y t)) z = len (cut x t) * c) :
     pair y z = len x * c := by

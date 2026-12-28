@@ -13,6 +13,7 @@ Reindexing, many factors (`toll_pi`), tensor operations.
 namespace OAI.NumberTheory.HeckeWeil.T
 
 open OAI.NumberTheory.Transcendence Tensor
+open OAI.NumberTheory.ExtendedRiemannHypothesis (soft_equiv sum_soft)
 open scoped Classical
 
 variable {K X Y X' Y' : Type} [Field K] [Finite X] [Finite Y]
@@ -30,13 +31,12 @@ lemma marks_reindex (e : X ≃ Y) (t : Y → ℝ) (T : Y → K) :
 
 lemma toll_reindex (e : X ≃ X') (g : Y ≃ Y') (s : X' → ℝ) (t : Y' → ℝ) (A : Matrix Y' X' K) :
     C.columnToll (s ∘ e) (t ∘ g) (A.submatrix g e) = C.columnToll s t A := by
-  apply le_antisymm
-  · refine (C.toll_le_iff ..).mpr fun x => ?_
-    exact (C.marks_reindex g t (fun y => A y (e x))).le.trans (C.column_le ..)
-  · refine (C.toll_le_iff ..).mpr fun x => ?_
-    have h := C.column_le (s ∘ e) (t ∘ g) (A.submatrix g e) (e.symm x)
-    simpa only [Function.comp_apply, Matrix.submatrix_apply, Equiv.apply_symm_apply] using
-      (C.marks_reindex g t (fun y => A y (e (e.symm x)))).symm.le.trans h
+  let := Fintype.ofFinite X
+  let := Fintype.ofFinite X'
+  rw [toll_eq, toll_eq, ← soft_equiv 0 e]
+  refine soft_congr fun x => ?_
+  exact congrArg (fun m : WithBot ℝ => ↑(-s (e x)) + m)
+    (C.marks_reindex g t (fun y => A y (e x)))
 
 lemma marks_project (s : X → ℝ) (B : Set X) (T) :
     C.marks s (B.indicator T) ≤ C.marks s T := by
@@ -64,27 +64,27 @@ def tpiMat {I : Type} [Fintype I] {A B : I → Type} (M : ∀ i, Matrix (B i) (A
     : Matrix (∀ i, B i) (∀ i, A i) K :=
   Matrix.of fun y x => ∏ i, M i (y i) (x i)
 
+/-- With the sum of the factor scores, the marked mass of a finite tensor product
+is the sum of the marked masses of its factors. -/
+lemma Tariff.marks_tpi {I : Type} [Fintype I] {B : I → Type} [∀ i, Finite (B i)]
+    (C : Tariff K) (t : ∀ i, B i → ℝ) (T : ∀ i, B i → K) :
+    C.marks (fun y => ∑ i, t i (y i)) (tpi T) = ∑ i, C.marks (t i) (T i) := by
+  let : ∀ i, Fintype (B i) := fun i => Fintype.ofFinite _
+  simp_rw [C.marks_eq, sum_soft]
+  refine soft_congr fun y => ?_
+  rw [tpi_apply, C.scalar_prod, WithBot.coe_sum, Finset.sum_add_distrib]
+
 lemma Tariff.toll_pi {I : Type} [Fintype I] {A B : I → Type}
     [∀ i, Finite (A i)] [∀ i, Finite (B i)]
     (C : Tariff K) (s : ∀ i, A i → ℝ) (t : ∀ i, B i → ℝ) (M : ∀ i, Matrix (B i) (A i) K) :
     C.columnToll (fun x => ∑ i, s i (x i)) (fun y => ∑ i, t i (y i)) (tpiMat M) =
       ∑ i, C.columnToll (s i) (t i) (M i) := by
-  rcases isEmpty_or_nonempty I with hem | ⟨⟨i⟩⟩
-  · simp only [Fintype.sum_empty]
-    apply le_antisymm
-    · let := Fintype.ofFinite (∀ i, B i)
-      refine (C.toll_le_iff ..).mpr fun x => ?_
-      simp [marks_eq, tpiMat, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const]
-    · simpa [tpiMat] using C.entry_toll (fun _ => 0) (fun _ => 0) (tpiMat M) default default
-  rw [Fintype.sum_eq_add_sum_subtype_ne (fun i => C.columnToll (s i) (t i) (M i)) i,
-    ← Tariff.toll_pi C (fun j : {j // j ≠ i} => s j) (fun j => t j) (fun j => M j),
-    ← C.toll_kron, ← C.toll_reindex (Equiv.piSplitAt i A) (Equiv.piSplitAt i B)]
-  congr 1
-  · ext; exact Fintype.sum_eq_add_sum_subtype_ne _ _
-  · ext; exact Fintype.sum_eq_add_sum_subtype_ne _ _
-  · ext; exact Fintype.prod_eq_mul_prod_subtype_ne _ _
-termination_by Fintype.card I
-decreasing_by exact Fintype.card_subtype_lt (x := i) (· rfl)
+  let : ∀ i, Fintype (A i) := fun i => Fintype.ofFinite _
+  -- Maximize independently over the input columns, then factor each marked column.
+  simp_rw [C.toll_eq, sum_soft]
+  refine soft_congr fun x => ?_
+  change _ + C.marks _ (tpi (fun i y => M i y (x i))) = _
+  rw [C.marks_tpi, ← Finset.sum_neg_distrib, WithBot.coe_sum, Finset.sum_add_distrib]
 
 variable {I : Type} [Fintype I] {A B : I → Type}
 

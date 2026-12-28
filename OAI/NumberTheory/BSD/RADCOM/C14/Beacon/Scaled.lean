@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Pad.Basic
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Rounding
@@ -54,7 +55,7 @@ open Beacon OAI.NumberTheory.HeckeWeil.Information
 
 variable {W : Coh} [W.Metric]
 
-lemma FreeF.rnd [BackAPI]
+lemma FreeF.rnd
     {A : W.C.Ob} {x} (h : W.FreeF A x) (g : Levels) :
     W.TestF A (x.rnd g) where
   simple := x.simple_rnd _
@@ -114,7 +115,7 @@ lemma displ_scaled (hr : Uniform r) (hs : Uniform s) :
   congr
   exact (max_eq_left (sq_nonneg _)).symm
 
-lemma act_scaled [BackAPI] (g : α ≃ α') (hr : Uniform r') :
+lemma act_scaled (g : α ≃ α') (hr : Uniform r') :
     (W.Harr (e.arrow e' g)).act (e'.scaled q r') = e.scaled q (r' ∘ g) := by
   have i : (W.Harr (e.arrow e' g)).Iso := by wt
   rw [scaled, scaled, i.push.smul (by wt), e.act_read _ g hr]
@@ -146,10 +147,10 @@ lemma scaled_subsingleton [Subsingleton γ] (r : α → γ) :
     e.scaled q r = (W.H e.box).anchor 0 := by
   rw [scaled, e.read_subsingleton, NFlag.smul_anchor _ (inv_nonneg.mpr (β_pos q).le), mul_zero]
 
-lemma box_rk_pos [BackAPI] : 0 < (W.H e.box).rk := by
+lemma box_rk_pos : 0 < (W.H e.box).rk := by
   rw [rk_H]; exact e.register.pos
 
-lemma scaled_pos [BackAPI] (r : α → γ) :
+lemma scaled_pos (r : α → γ) :
     0 < (e.scaled q r).host.rk := by
   rw [host_scaled]; exact e.box_rk_pos
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -6,8 +7,8 @@ public import OAI.NumberTheory.HeckeWeil.AR.Cut
 /-!
 # Indicators
 
-Basic indicator identities by definition-level cut arguments; useful even
-without the full interface `CutLaw`. See `CutLaw` on naming.
+Basic indicator identities by definition-level cut arguments. See `CutProof` for the
+full cut calculus.
 -/
 
 @[expose] public section
@@ -18,7 +19,7 @@ open MeasureTheory
 
 variable {X : Type*} [Flags X]
 
-lemma ind_len (U : Obj X) : len (ind U) = len U := by
+lemma len_ind (U : Obj X) : len (ind U) = len U := by
   have h : tailLen (cut (ind U)) = (Set.Ioc 0 1).indicator (fun _ => len U) := by
     funext t
     rw [tailLen, cut_ind]
@@ -32,8 +33,8 @@ lemma ind_len (U : Obj X) : len (ind U) = len U := by
   rw [len_eq_cut, h, integral_indicator measurableSet_Ioc, setIntegral_const]
   simp
 
-lemma obj_total : total (Obj X) = rate X := by
-  rw [total, ← ind_len, ind_top, len_anchor]
+lemma total_obj : total (Obj X) = rate X := by
+  rw [total, ← len_ind, ind_top, len_anchor]
   simp
 
 lemma inf_of_cut {x y z : X} (h : ∀ t, cut z t = cut x t ⊓ cut y t) :
@@ -52,14 +53,14 @@ lemma sup_of_cut {x y z : X} (h : ∀ t, cut z t = cut x t ⊔ cut y t) :
   · exact le_iff_cut.mpr fun t => (h t).le.trans
       (sup_le (cut_mono le_sup_left _) (cut_mono le_sup_right _))
 
-lemma ind_meet (U V : Obj X) : ind (U ⊓ V) = ind U ⊓ ind V := by
+lemma ind_inf (U V : Obj X) : ind (U ⊓ V) = ind U ⊓ ind V := by
   symm
   apply inf_of_cut
   intro t
   simp only [cut_ind]
   split_ifs <;> simp
 
-lemma ind_join (U V : Obj X) : ind (U ⊔ V) = ind U ⊔ ind V := by
+lemma ind_sup (U V : Obj X) : ind (U ⊔ V) = ind U ⊔ ind V := by
   symm
   apply sup_of_cut
   intro t
@@ -80,11 +81,11 @@ lemma dil_ind_sup (U : Obj X) {s t : ℝ} (hs : 0 ≤ s) (_hst : s ≤ t) :
   simp only [cut_shift, cut_dil_ind, cut_anchor, sub_nonpos, sub_le_sub_iff_right]
   split_ifs <;> simp <;> linarith
 
-lemma ind_size_sq (U : Obj X) : size (ind U) ^ 2 = len U := by
+lemma size_sq_ind (U : Obj X) : size (ind U) ^ 2 = len U := by
   have h12 : (1 : ℝ) ≤ 2 := by norm_num
   have h := size_sq_sort (dil 2 (ind U)) (anchor 1)
   rw [dil_ind_inf _ zero_le_one h12, dil_ind_sup _ zero_le_one h12,
-    show (2 : ℝ) - 1 = 1 by norm_num, dil_one, size_sq_shift, ind_len, size_sq_anchor,
+    show (2 : ℝ) - 1 = 1 by norm_num, dil_one, size_sq_shift, len_ind, size_sq_anchor,
     size_dil (by norm_num)] at h
   linarith
 

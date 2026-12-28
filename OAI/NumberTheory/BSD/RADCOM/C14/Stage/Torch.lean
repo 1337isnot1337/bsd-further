@@ -18,7 +18,7 @@ open Beacon Sheet Coh OAI.NumberTheory.ShaFiniteness Filter
 
 variable {W : Coh} [W.Coords] {p : Param}
 
-private lemma lodge_good [BackAPI] [Book.EncAPI]
+private lemma lodge_good [Book.EncAPI]
     {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {τ : ℝ} (hg : g.Good τ)
     {Z : Sector W (p.Labels G)} (v : W.Place)
@@ -44,12 +44,11 @@ private lemma digit {N : ℕ} [NeZero N] (r : ZMod N) :
   rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _)]
   exact_mod_cast r.val_lt.le
 
-variable [BackAPI] [Book.EncAPI] [Affordable.API]
+variable [Book.EncAPI] [Affordable.API]
 variable
   {E : Curve} {q : Param} {σ : Type} {J : ℝ}
   {P : Polar W (E.grid p.D) p.D σ} {g : Gadget W p (E.grid p.D)} {b : g.book.Enc (ZMod (B q))}
 
-omit [BackAPI] in
 private lemma detect (sp : g.Spark b) (fg : Flare q P g)
     {a w : ℝ} (fit : Fits q J 1 (B q) w p.D a (1e-21 / 2))
     (l : Lamp W (E.grid p.D)) (hl : W.Register l.host)
@@ -89,7 +88,7 @@ private lemma noon (sp : g.Spark b) (fg : Flare q P g)
     refine ⟨Y, hY.trans ?_, cell⟩
     exact mul_le_mul_of_nonneg_left (add_le_add le_rfl (Terrain.err p)) (W.r_nonneg _)
 
-public lemma torch [BackLocal] [JetLaw]
+public lemma torch
     (E : Curve) (book : W.Bookable) :
     ∃ (m f : ℕ) (h : ℚ), 0 < m ∧ 0 < f ∧ h ∈ Set.Ioo 0 0.01 ∧
       ∀ᶠ p : Param in large, ∃ (g : Gadget W p (E.grid p.D))

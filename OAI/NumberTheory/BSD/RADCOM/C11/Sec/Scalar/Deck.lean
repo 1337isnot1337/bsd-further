@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Basic
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
 
 /-!
 # Cover transform and scalar homogeneity
@@ -147,7 +148,7 @@ namespace Grid
 open Filter Topology
 
 variable [C.Reg] [C.Length] [C.Complete]
-  {I Λ : Type} [Fintype I] [Fintype Λ] [CodeFacts]
+  {I Λ : Type} [Fintype I] [Fintype Λ]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ) (n : ℕ) [NeZero n]
 
 local notation "S" => g.sec A x
@@ -158,7 +159,7 @@ private lemma deck_cover (H : Twist) :
     ∃ K : Ix → Twist, (∀ i, (K i).deg = H.deg) ∧
       Cover (fun i ↦ S (K i)) (U (H.up n)) (n • ·) := by
   classical
-  obtain ⟨J,u,hJ,inv,lift⟩ := CodeFacts.code_deck n
+  obtain ⟨J,u,hJ,inv,lift⟩ := code_deck n
   let K i := H + (⟨J i,0,hJ i⟩ : Twist)
   refine ⟨K, by simp [K], ?_⟩
   refine cover_of_transform _ _ _ (fun _ ↦ (g.sec_model A x _).detects)
@@ -191,7 +192,6 @@ private lemma deck_rk (hp : A.Rich x H.deg) {K : Ix → Twist} (e : ∀ i, (K i)
   rw [mul_add, Finset.mul_sum]
   exact congrArg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun _ _ ↦ by ring)
 
-omit [CodeFacts] in
 private lemma sumIx (a : ℝ) : ∑ _ : Ix, a = (n : ℝ)^2 * a := by
   simp [Γ.card_grid]
 

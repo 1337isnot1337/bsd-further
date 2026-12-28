@@ -33,7 +33,7 @@ theorem small_addr : #Addr ≤ #ℝ := by
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI] [W.TensorCompat]
+variable [W.Strict] [W.TensorCompat]
 variable {p : Param} {L : Lodge W R} {v : W.Place}
   {t : Torch W R ι κ} {ρ err : ℝ}
   (n : v.Normal) (l : L.Good v) (win : L.WinPrice p v 0.1 ρ err) (torch : t.Good L p ρ)

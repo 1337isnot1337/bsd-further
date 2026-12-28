@@ -120,8 +120,6 @@ lemma marker_self : Marker h x (fun z => z) size where
   test p q _ _ _ := by rw [pair_self]; linarith [pair_le p q]
   cal t ht := by dsimp only; rw [pair_self]; exact (good hh x ht).value
 
-variable [CutTheory X] [ScoreTheory X] [LawTheory X] [StrikeAPI]
-
 omit nn hy in
 lemma marker_cut (z : ℝ) :
     Marker h x (fun p => ind (cut p (z * size p))) (fun _ => dens z) where

@@ -55,10 +55,9 @@ lemma windows [LogChebot] : Windows T.enginePlaces := by
     simp only [enginePlaces, hu p hp, ite_true]
     rfl
 
-variable [AngleAPI.{1, 0}] [T.Seed] (d : Dim T.M) {w : ℝ}
+variable [T.Seed] (d : Dim T.M) {w : ℝ}
 variable {ι : Type} [Fintype ι]
 
-omit [AngleAPI.{1, 0}] in
 lemma total_eq (hw : 0 ≤ w) :
     total (T.L d w) = d.ratio * (Fintype.card T.Color * w) := by
   rw [T.total_L_of_nonneg d hw, T.card_color, factor, mul_assoc]
@@ -134,7 +133,6 @@ lemma cross_bound (hw : 0 ≤ w) (B : ι → Box) (b : ι → T.Color) (A : Box)
   rw [← e]
   exact mul_lt_of_lt_one_left (tp v vs) hq.2
 
-omit [AngleAPI.{1, 0}] in
 lemma numerical (hw : 0 ≤ w) (A : Box) {C ρ P D I : ℝ}
     (hc : 0 ≤ C) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hd : 0 ≤ D) (hi : I ≤ ρ * A.mass) :
     ρ * A.vol * (w + C * A.h * (D + Real.log (2 / A.ell))) -
@@ -213,7 +211,7 @@ lemma max_rank (hw : 0 ≤ w)
   · rw [← T.card_color, ← Finset.sup_univ_eq_iSup]
     exact (T.paid d hw').full T.windows B g h
 
-omit [LogChebot] [AngleAPI.{1, 0}] [T.Seed] in
+omit [LogChebot] [T.Seed] in
 lemma usable_le {B : Box} (hw : B.mass ≤ w) : B.mass ≤ OAI.NumberTheory.HeckeWeil.absDeg T.K * w := by
   rw [← T.card_color]
   exact hw.trans (le_mul_of_one_le_left (B.mass_nonneg.trans hw)

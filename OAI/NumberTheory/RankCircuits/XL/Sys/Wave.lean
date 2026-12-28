@@ -32,7 +32,6 @@ instance : LinearMapClass (Wave R L M) R L M where
   map_smulₛₗ f := map_smul f.out
 
 @[simp] lemma out_apply (x : Wave R L M) (b) : x.out b = x b := rfl
-@[simp] lemma mk_apply (l : L →ₗ[R] M) (b) : (Wave.mk l) b = l b := rfl
 
 lemma out_injective : Function.Injective (@out R L M _ _ _ _ _) := by
   rintro ⟨x⟩ ⟨y⟩ h
@@ -54,7 +53,6 @@ instance : SMul L (Wave R L M) :=
 
 @[simp] lemma zero_apply (b : L) : (0 : Wave R L M) b = 0 := rfl
 @[simp] lemma add_apply (x y : Wave R L M) (b) : (x+y) b = x b + y b := rfl
-@[simp] lemma neg_apply (x : Wave R L M) (b) : (-x) b = -x b := rfl
 @[simp] lemma sub_apply (x y : Wave R L M) (b) : (x-y) b = x b - y b := rfl
 @[simp] lemma nsmul_apply (n : ℕ) (x : Wave R L M) (b) : (n • x) b = n • x b := rfl
 @[simp] lemma zsmul_apply (n : ℤ) (x : Wave R L M) (b) : (n • x) b = n • x b := rfl
@@ -73,8 +71,6 @@ def read (b : L) : Wave R L M →+ M where
   toFun x := x b
   map_zero' := rfl
   map_add' _ _ := rfl
-
-@[simp] lemma read_apply (b : L) (x : Wave R L M) : read b x = x b := rfl
 
 @[simp] lemma sum_apply {ι : Type*} (s : Finset ι) (f : ι → Wave R L M) (b : L) :
     (∑ i ∈ s, f i) b = ∑ i ∈ s, f i b :=
@@ -100,9 +96,8 @@ lemma tower : IsScalarTower R L (Wave R L M) := by
 attribute [local instance] tower
 
 lemma deck_comm : SMulCommClass L R (Wave R L M) := ⟨fun _ _ _ => rfl⟩
-lemma deck_comm' : SMulCommClass R L (Wave R L M) := ⟨fun _ _ _ => rfl⟩
 
-attribute [local instance] deck_comm deck_comm'
+attribute [local instance] deck_comm
 
 variable (L)
 
@@ -124,12 +119,6 @@ def act : End R M →+* End L (Wave R L M) where
 
 variable {L}
 
-@[simp] lemma send_apply (f : M →ₗ[R] N) (x : Wave R L M) (b) :
-    send L f x b = f (x b) := rfl
-
-@[simp] lemma act_apply (f : End R M) (x : Wave R L M) (b) :
-    act L f x b = f (x b) := rfl
-
 /-- Wave taking values in a submodule. -/
 def over (L : Type) [Field L] [Algebra R L] (S : Submodule R M) :
     Submodule L (Wave R L M) where
@@ -146,8 +135,5 @@ lemma over_mono {S T : Submodule R M} (h : S ≤ T) : over L S ≤ over L T :=
 
 def restr {S : Submodule R M} (x : Wave R L M) (hx : x ∈ over L S) : Wave R L S :=
   ⟨x.out.codRestrict S hx⟩
-
-@[simp] lemma restr_apply {S : Submodule R M} (x : Wave R L M) hx (b) :
-    (restr (S := S) x hx b : M) = x b := rfl
 
 end Wave

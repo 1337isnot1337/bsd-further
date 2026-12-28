@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Launch
 public import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Evaluate
-public import OAI.NumberTheory.HeckeWeil.AR.AngleAPI
+public import OAI.NumberTheory.HeckeWeil.AR.Angle
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Starting
 import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Bounds
 import OAI.NumberTheory.BSD.RADCOM.C04.Age.Measure
@@ -489,7 +489,7 @@ private lemma input (h : s.Ready) (b : s.Book) {z} (hz : Window s.n z) :
 end Play
 
 /-- Initial decks for all scales that are ready at the stage. -/
-public theorem Stage.Basic.prepare [AngleAPI.{1,0}] {E : Curve} {g} {s : Stage E g} (h : s.Basic)
+public theorem Stage.Basic.prepare {E : Curve} {g} {s : Stage E g} (h : s.Basic)
     (ε : (Axis g → ℕ) → ℝ) (he : ∀ j, 0 < ε j) :
     ∃ p : Plan s, ∀ j, (s.play j).Ready → (s.play j).Starts p (ε j) := by
   obtain ⟨x,hx⟩ := s.start ε he

@@ -16,7 +16,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet
 open Ob Arr Cut
 
-variable {C : Sheet} [BackAPI] [C.Tensor] [C.Rectangle]
+variable {C : Sheet} [C.Tensor] [C.Rectangle]
 variable {X Y Z : C.Ob} {A B : C.Back.Ob}
 variable {U U' V V' W : C.Back.Cut}
 
@@ -30,10 +30,8 @@ theorem Ob.bot_rmul (X Y : C.Ob) (V) : X.rmul Y ⊥ V = ⊥ := by
 
 namespace Cut
 
-omit [BackAPI] in
 @[simp] theorem bot_rmul (U : C.Back.Cut) : ⊥ ⊛ U = ⊥ := by rw [rmul, extend_bot]
 
-omit [BackAPI] in
 @[simp] theorem rmul_bot (U : C.Back.Cut) : U ⊛ ⊥ = ⊥ := by
   rw [rmul, extend]
   simp only [extend_bot, Finset.sup_bot]
@@ -245,9 +243,7 @@ end Arr
 
 variable [C.Ab] {f g : C.Back.Arr}
 
-section Flat
-
-omit [BackAPI] [C.Tensor] [C.Rectangle] in
+omit [C.Tensor] [C.Rectangle] in
 private theorem cyl_exact (f : C.Back.Arr) : Exact f (f.tgt.proj f.im) :=
   ⟨(src_proj ..).symm, (ker_proj f.im_le_full).symm⟩
 
@@ -263,7 +259,6 @@ theorem map_full_rmul (p : A.Flat) (hv : V ≤ g.src.full) :
     p.im_full_rmul, im_comp]
 
 end Ob.Flat
-end Flat
 
 section RightExact
 variable [C.RightExact]

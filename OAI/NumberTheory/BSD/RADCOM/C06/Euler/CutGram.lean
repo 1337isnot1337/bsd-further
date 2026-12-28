@@ -99,8 +99,6 @@ lemma gram_quot_sup_inf (x : F.FlatCut X) (y : F.FlatCut Y) (i : F.FlatCut (X �
     sub_add_sub_comm, h.gram_sub_sup_inf f x y i]
   abel
 
-variable [GramTheory]
-
 lemma gram_sub_mono (x : F.FlatCut X) (y : F.FlatCut Y) (hle : ∀ u ∈ F.dom, X u ≤ Y u)
     (hw : w ∈ F.dom) :
     (F.sub X).gram z Ob.rk w ≤ (F.sub Y).gram z Ob.rk w := by
@@ -120,7 +118,7 @@ lemma gram_tr (hw : w ∈ F.dom) :
   exact Finset.sum_congr rfl fun _ hi => h.diagonal_gram f hw hi
 
 omit h [C.Ab] [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
-  [C.ProductLength] [GramTheory] in
+  [C.ProductLength] in
 private lemma forward (hw : w ∈ F.dom) {i} (hi : i ∈ F.supp) :
     w + HMat.diagId {i} ∈ F.dom :=
   f.add_step hw ((HMat.on_diagId _).mono (Finset.singleton_subset_iff.mpr hi)) (.axis _)

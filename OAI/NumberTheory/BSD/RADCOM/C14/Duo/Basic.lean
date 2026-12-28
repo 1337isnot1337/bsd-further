@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Duo.Defs
@@ -41,8 +42,6 @@ lemma raised_le_rect {A B : Box} (h : A ≤ B) (r x w) :
   let ⟨_,u⟩ := hv.stitched r x
   u.up h w
 
-variable [BackAPI]
-
 @[wt] lemma raised_le (r x A B w) :
     V.raised r x A B w ≤ (W.H (V.D.S B w)).full := by
   unfold raised
@@ -57,7 +56,6 @@ lemma map_up_raised {A B C} (a : A ≤ B) (b : B ≤ C) (r x w) :
     (V.D.up B C w).map (V.raised r x A B w) = V.raised r x A C w := by
   rw [raised, raised, ← map_comp, hv.drum.up_comp b a]
 
-omit [BackAPI] in
 lemma raised_inf {A B : Box} (a : A ≤ B) (r x w) :
     V.raised r x A B w = (V.D.up A B w).im ⊓ V.rect r x B w := by
   rw [raised, ← map_comap, hv.tight r x a]
@@ -69,7 +67,7 @@ lemma raised_mono {A B C : Box} (a : A ≤ B) (b : B ≤ C) (r x w) :
 
 end Vt.Good
 
-variable [AddCommGroup Λ] [BackAPI]
+variable [AddCommGroup Λ]
 
 lemma cone_spans (hv : V.Good) (hh : H.Good) (g e k B w) :
     Spans (cone V H g e k B w) (fun P =>

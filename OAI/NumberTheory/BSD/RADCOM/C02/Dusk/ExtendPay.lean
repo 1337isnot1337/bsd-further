@@ -49,7 +49,7 @@ lemma eval_const (l : Plans p D E) {V} (h : Homogeneous (l.flatMap Prod.snd) V)
     obtain ⟨a,c⟩ := (homogeneous_append ..).mp h
     simp only [simpleList_cons,Folio.eval_cons, a.profile_eq hq hr, ih c]
 
-lemma len_zero [RowAPI] (l : Plans p D E) :
+lemma len_zero (l : Plans p D E) :
     ((simpleList l).eval 0).len = 0 := by
   apply Rows.len_of_nonpos
   simp only [Folio.eval,simpleList,List.map_map,List.forall_mem_map,Function.comp_apply,profile_zero]
@@ -114,7 +114,7 @@ lemma partList_const (h : Homogeneous (l.flatMap Prod.snd) V)
     rw [partList, part_homogeneous _ _ _ _ _ a v hq, ih b,
       simpleList_cons,Folio.eval_cons,cellRows_cons]
 
-lemma simple_pay [RowAPI] (k : Plans p D F.M) :
+lemma simple_pay (k : Plans p D F.M) :
     ask F x f (simpleList (l ++ k)) ≤ ask F x f (simpleList l) +
       cash (∫ q, ((simpleList (l ++ k)).eval q).len - ((simpleList l).eval q).len ∂Λ _) := by
   rw [← partList_univ, ← partList_univ]
@@ -177,8 +177,6 @@ lemma charge_switch (r : Row p D) (h : E → ℝ) (k s : Folio p D E) :
     charge (((r,h) :: k) ++ s) = charge (k ++ (r,h) :: s) := by
   simp only [charge,Folio.eval_append,Folio.eval_cons,List.cons_append,len_switch]
 
-variable [RowAPI]
-
 lemma charge_dist (r : Row p D) {h g : E → ℝ} {l : Folio p D E}
     (i : Licit h) (j : Licit g) (k : l.OK) :
     dist (charge ((r,h) :: l)) (charge ((r,g) :: l)) ≤ r.k * error h g := by
@@ -188,7 +186,7 @@ lemma charge_dist (r : Row p D) {h g : E → ℝ} {l : Folio p D E}
   refine (abs_integral_le_integral_abs ..).trans
     (integral_mono (u.sub v).abs ((i.err_int j).const_mul _) (fun q => ?_))
   simpa only [len_pos,Pi.sub_apply,Folio.eval_cons] using
-    RowAPI.len_cons (l.eval q) r (h q)⁺ (g q)⁺
+    Rows.len_cons (l.eval q) r (h q)⁺ (g q)⁺
 
 lemma Approximates.charge_lim [BorelSpace E]
     {l : ℕ → Plans p D E} {k} (a : Approximates l k) (i : k.OK) :
@@ -215,7 +213,7 @@ end ExtendPay
 
 open ExtendPay
 
-instance pay_api [CellAPI] [RowAPI] : PayAPI where
+instance pay_api [CellAPI] : PayAPI where
   pay F _ _ _ _ _ _ x f l k hl hk := by
     obtain ⟨m, a⟩ := approx hl
     obtain ⟨s, b⟩ := approx hk

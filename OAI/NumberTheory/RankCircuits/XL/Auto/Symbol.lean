@@ -44,9 +44,6 @@ def of
       simpa using eqv γ g (γ⁻¹ • x) (γ⁻¹ • y)
   smooth := smooth.mono fun _ h g => Paths.ext (h g)
 
-@[simp] lemma of_apply (f : GA → P → P → W) (c e h) (g x y) :
-    of f c e h g x y = f g x y := rfl
-
 def push (u : W →+ V) : Symb W →+ Symb V where
   toFun := Sect.map (Paths.map u) (by intros; rfl)
   map_zero' := Sect.ext fun _ => map_zero (Paths.map u)
@@ -59,11 +56,6 @@ lemma push_shift (u : W →+ V) (a : GA) (s : Symb W) :
     push u (a • s) = a • push u s := rfl
 
 variable {R : Type*} [Semiring R] [Module R W] [Module R V]
-
-def pushL (u : W →ₗ[R] V) : Symb W →ₗ[R] Symb V := Sect.mapL (Paths.mapL u) (by intros; rfl)
-
-@[simp] lemma pushL_apply (u : W →ₗ[R] V) (s : Symb W) (g x y) :
-    pushL u s g x y = u (s g x y) := rfl
 
 variable (R) in
 def value (g : GA) (x y : P) : Symb W →ₗ[R] W where

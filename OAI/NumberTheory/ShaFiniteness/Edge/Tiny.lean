@@ -48,8 +48,6 @@ lemma moment_dil {w t a} (hw : 0 ≤ w) (h : Moment (displ x y) (t*w) a) :
   rw [displ_scale_dil _ _ hw]
   exact h.spread
 
-variable [LawTheory X]
-
 lemma Bnd.reverse (h : Bnd x y r d) : Moment (displ y x) (-r⁻¹) (d/r) := by
   have hm : Moment (displ x y) (-r⁻¹ * -1) (d/r) := by simpa using h.moment
   simpa only [neg_one_mul, displ_rev] using hm.spread

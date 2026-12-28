@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Calibrate
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RawProof
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
+public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Provide
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 import OAI.NumberTheory.BSD.RADCOM.ST.QGroupOrder
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -33,7 +33,7 @@ private theorem generate {B : EvalBase} (R₀ : Rotation B ⊤)
   rintro _ ⟨p, ω, rfl⟩ -
   exact h p ω
 
-public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [PhaseRF.PushThm]
+public theorem finish [ST.UpgradeService] [ST.FinishService] [PhaseRF.PushThm]
     {T : Tower} [T.CoreBridge]
     {W : Coh} [W.Coords] [W.TorComplete]
     {P : GoodSet} [W.RRegular P]
@@ -70,7 +70,7 @@ public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [
     have h₀ : (v.phase A).Seeded R₀ :=
       ⟨h.phase ha, transport hy h.toPrepared ha, (h.raw ha).separates⟩
     have full : (v.phase A).fam.IsRF P := W.isRF (v.q.X A)
-    have turn := ST.CosetService.hasTurns h₀ full s fun p ω => by rw [eqn]; exact (R.h p ω).property
+    have turn := ST.Coset.hasTurns h₀ full s fun p ω => by rw [eqn]; exact (R.h p ω).property
     exact ⟨⟨h₀.toValid.relabel _, h₀.transport.adjust s eqn, (h.raw ha).rebase s turn⟩, turn⟩
 
   let y : Finset ℕ := {4}
@@ -97,10 +97,10 @@ public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [
 open PhaseV
 
 public theorem stage [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [MaskTheory] [Pen.Laws] [Eul.GramTheory] [Trials.SeparatorThm]
-    [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
+    [MaskTheory] [Pen.Laws] [Trials.SeparatorThm]
+    [CrossingTheory] [RebaseTheory] [ST.UpgradeService]
     [ST.FinishService] [PhaseRF.PushThm]
-    [JetLaw] [Coh.HJetAPI] [VMark.JointTheory] [VMark.PECTheory]
+    [VMark.JointTheory] [VMark.PECTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
     have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩

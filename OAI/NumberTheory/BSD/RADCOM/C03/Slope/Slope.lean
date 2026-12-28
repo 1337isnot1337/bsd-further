@@ -20,34 +20,17 @@ lemma slope_congr {M : Type*} [Len L] [Len M] {E : Deg M ℝ}
 
 variable [ValLat L] [OrderBot L] [LenZero L]
 
-lemma Feasible.monotone_sub (h : D.Feasible) (le : ∀ ⦃x⦄, D.Reg x → len x ≤ len u) :
-    Monotone (fun t => D.H t - D.score t u) := by
-  intro s t st
-  dsimp only
-  rw [sub_le_iff_le_add, h.H_le_iff]
-  intro x hx
-  have p := h.score_le_H t hx
-  unfold score at p ⊢
-  linear_combination p + mul_nonneg (sub_nonneg.mpr st) (sub_nonneg.mpr (le hx))
-
 open scoped Topology in
-lemma Feasible.slope_law (h : D.Feasible) (hu : D.Reg u)
-    (le : ∀ ⦃x⦄, D.Reg x → x ≤ u)
+lemma Feasible.slope_law (h : D.Feasible)
     (ct : Tendsto D.H atTop (𝓝 0))
     (pt : Tendsto (fun t => D.H t - D.score t u) atBot (𝓝 0)) :
     (∀ t, D.slope.call t = D.H t) ∧
     (∀ t, D.slope.put t = D.H t - D.score t u) ∧
     D.slope.mass = len u ∧ D.slope.moment = D.deg u := by
-  have cp (t) : 0 ≤ D.H t :=
-    le_of_tendsto ct ((eventually_ge_atTop t).mono fun _ le => h.antitone_H le)
   have e (t : ℝ) : D.H t - (D.H t - D.score t u) = D.deg u - len u * t := by
     unfold score; ring
   obtain ⟨a, hc, hp, hm, hm'⟩ :=
-    SLaw.exists_law (P := fun t => D.H t - D.score t u)
-      (LenZero.nonneg u) cp
-      (fun t => sub_nonneg.mpr (h.score_le_H t hu))
-      h.antitone_H (h.monotone_sub (fun _ hx => len_mono (le hx)))
-      e h.convexOn_H ct pt
+    SLaw.exists_law (P := fun t => D.H t - D.score t u) e h.convexOn_H ct pt
   rw [slope_eq (fun t => congrFun hc.symm t)]
   exact ⟨congrFun hc, congrFun hp, hm, hm'⟩
 
@@ -58,7 +41,7 @@ lemma RelativeLaw.slope_data (h : D.RelativeLaw) (hb : D.Reg ⊥)
     (∀ t, D.slope.call t = D.H t) ∧
     (∀ t, D.slope.put t = D.H t - D.score t u) ∧
     D.slope.mass = len u ∧ D.slope.moment = D.deg u := by
-  apply h.slope_law hu le _ (h.H_tail_atBot hu le)
+  apply h.slope_law _ (h.H_tail_atBot hu le)
   simpa [score, db, LenZero.len_bot] using h.H_tail_atTop hb (fun _ _ => bot_le)
 
 namespace FullOn

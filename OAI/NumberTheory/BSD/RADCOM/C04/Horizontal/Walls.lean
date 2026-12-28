@@ -95,23 +95,5 @@ lemma hwallsAt_d (p) {A} (h : HMat.PD A s) :
 
 end
 
-class HWallsAPI : Prop where
-  hwalls_det (W : Coh) [W.Coords] (E : Curve) (a s)
-    : (W.hwalls E a s).IsDet (.horizontal a s) (Length.loc W.G) s 1
-  hwallsAt_det (W : Coh) [W.Coords] (E : Curve) (a s) {q b}
-    : E.Good q → 0 ≤ b → (W.hwallsAt E a s q b).IsDet (.horizontal a s) W.charge.loc s b
-  act_wall_mono (W : Coh) [W.Coords] (E : Curve) {a : Color} {s A} {v : QRow ℕ} {j} {r : ℚ}
-    : HMat.PD A s → v.HorizontalRay a s → j ∈ (a.curve E).dyadic → 0 ≤ r
-      → (W.act E A (A + r • v.sq) (wall E a v j r)).Mono
-  actAt_wall_mono (W : Coh) [W.Coords] (E : Curve) {a : Color} {s A} {v : QRow ℕ} {j} {r : ℚ} {q b}
-    : E.Good q → 0 ≤ b → HMat.PD A s → v.HorizontalRay a s → j ∈ (a.curve E).dyadic → 0 ≤ r
-      → (W.actAt E q b A (A + r • v.sq) (wall E a v j r)).Mono
-  spec_act_wall_im (W : Coh) [W.Coords] (E : Curve) {a : Color} {s A} {v : QRow ℕ} {j} {r : ℚ} {q b}
-    : E.Good q → 0 ≤ b → HMat.PD A s → v.HorizontalRay a s → j ∈ (a.curve E).dyadic → 0 ≤ r
-      → (W.place q).spec b (W.horiz E (A + r • v.sq)) (W.act E A (A + r • v.sq) (wall E a v j r)).im
-        = (W.actAt E q b A (A + r • v.sq) (wall E a v j r)).im
-
-export HWallsAPI (hwalls_det hwallsAt_det act_wall_mono actAt_wall_mono spec_act_wall_im)
-
 end Coh
 end OAI.NumberTheory.BSD.RADCOM

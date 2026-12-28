@@ -29,7 +29,7 @@ open scoped Classical
 
 def U (i : Fin 2) (c : Γ) (n : ℕ) : Set (Γ → W.End) := {x | Agg sel (h.ax i c n) x}
 
-variable [C11EC.PathFacts] [D.Ranked] [D.Ab]
+variable [D.Ranked] [D.Ab]
 include hb
 
 lemma code_U (i c) {n} (hn : b ≤ n) : Code n (h.U i c n) where
@@ -50,7 +50,7 @@ lemma transfer_U (p : W.End) (hc : sel.Commutes p) (hk : gr.Keeps p) (i c) :
   exact code.intertwine code _ (fun f hf => Agg.const hf p hc
     (fun _ _ => hk.grSec ops ..)) rfl hx y
 
-lemma high_U [CodeFacts] (i c) : High ecBase b (h.U i c) where
+lemma high_U (i c) : High ecBase b (h.U i c) where
   code := h.code_U hb i c
   mult {d n f g} hd hf hg := by
     refine Agg.scale hf g ?_
@@ -83,7 +83,7 @@ lemma rectangle {R S : Finset Γ} (hr : b ≤ R.card) (hs : b ≤ S.card)
     simp only [vert] at p
     exact p
 
-lemma grid [CodeFacts] : XY.Grid ecBase b (h.U 0) (h.U 1) where
+lemma grid : XY.Grid ecBase b (h.U 0) (h.U 1) where
   row := h.high_U hb 0
   col := h.high_U hb 1
   exchange R hr s hs t S hc u hu v := by

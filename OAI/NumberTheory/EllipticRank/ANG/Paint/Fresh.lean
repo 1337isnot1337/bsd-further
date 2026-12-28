@@ -68,10 +68,9 @@ lemma haze_walls (N : Finset (Face ι)) (nz : 0 ∉ N)
   obtain ⟨p,hp,z⟩ := buffer c g
   have neg : ∀ f ∈ N, f p < 0 := by
     intro f mf
-    have s : k.cone ⊆ f ⁻¹' Iic 0 := fun q mq => (exactly q).mp mq _ mf
-    have t := interior_mono s hp
-    rw [Wind.interior_half (by rintro rfl; contradiction)] at t
-    exact t
+    refine side_strict (by rintro rfl; contradiction) ?_ hp
+    intro s hs
+    exact (exactly _).mp ((Sector.dir_mem_cone _).mpr hs) f mf
   obtain ⟨b,hb,r⟩ : ∃ b > (0:ℝ), ∀ f ∈ N, b < -f p := by
     apply (eventually_mem_nhdsWithin.and _ : ∀ᶠ b in 𝓝[>] (0:ℝ), _).exists
     rw [eventually_all_finset]

@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Carpet.Simulate.Spec
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TensorReflect
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Quasi
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.WhiskeringTask
 import OAI.NumberTheory.BSD.RADCOM.Cat.Abel.Charge
@@ -139,7 +139,7 @@ private theorem via
   rw [h]
   exact cell_of_span ion im pon pe
 
-theorem exists_render [Builder.Whiskering.Available] [FreeReplacement] (hp : P.Pure) :
+theorem exists_render [Builder.Whiskering.Available] (hp : P.Pure) :
     ∃ (G : Sheet) (_ : G.Ab) (_ : G.Tensor) (_ : G.Biexact)
       (_ : G.Rectangle) (_ : G.Tag) (_ : G.StrictZero) (_ : G.FreeShape)
       (_ : G.Length) (_ : G.Complete) (_ : G.ProductLength)
@@ -147,7 +147,7 @@ theorem exists_render [Builder.Whiskering.Available] [FreeReplacement] (hp : P.P
   obtain ⟨C,_,_,_,F,h,_,_,sim,z,t,r⟩ := simulate hp
   obtain ⟨D,_,_,_,_,j,_,_,_,_,_,-,-,_,-,-,bi⟩ := Sheet.Abel.tensor C
   have := bi h
-  obtain ⟨G,gab,gt,tag,gz,gf,k,_,_,_,_⟩ := FreeReplacement.exists_free D
+  obtain ⟨G,gab,gt,tag,gz,gf,k,_,_,_,_⟩ := Sheet.exists_free D
   let gr := k.liftRectangle
   have : k.Rect := k.liftRect
   have gb := k.reflect_biexact

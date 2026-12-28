@@ -69,12 +69,12 @@ lemma valuation [W.TorComplete] (ha : Bulk a) (hc : Bulk c) :
 variable (good : ∀ p ∈ Ps, E.Good p)
 include good
 
-lemma canopy [HWallsAPI] : Canopy (plane s E) := by
+lemma canopy : Canopy (plane s E) := by
   cases s with
   | gen => exact canopy_det (C := W.G) (W.hwalls_det E .E pair)
   | loc p d hp hd => exact canopy_det (C := W.C) (W.hwallsAt_det E .E pair (good p hp) hd)
 
-variable [HJetAPI] (ha : Bulk a) (hc : Bulk c)
+variable (ha : Bulk a) (hc : Bulk c)
 include ha hc
 
 lemma fans :
@@ -163,27 +163,27 @@ private lemma hit (i : E.dyadic) {b d} (p : Spot a c b d) {v} {j : E.dyadic}
     exact (W.hwallsAt_im_mk E .E pair q e j room).trans_le
       (W.actAt_wall_matched E (good q hp) hd (ha.both hc) room m)
 
-omit s good ha hc [HJetAPI] in
+omit s good ha hc in
 lemma horiz_axis (W : Coh) [W.Coords] (i : ℕ) {a} (ha : Bulk a) :
     W.horiz E (a • HMat.diagId {i}) = W.unary i a := by
   obtain ⟨r,rfl⟩ := ha.rat
   rw [Rat.cast_smul_eq_qsmul,W.horiz_axis E i (Rat.cast_pos.mp ha.pos)]
 
-omit s good [HJetAPI] in
+omit s good in
 lemma horiz_diag (W : Coh) [W.Coords] :
     W.horiz E (diag a c) = W.unary 0 a * W.unary 2 c := by
   rw [diag,W.horiz_add E (ha.axis 0).toPD (hc.axis 2).toPD (by simp),
     horiz_axis E W _ ha,horiz_axis E W _ hc]
   norm_num
 
-omit good [HJetAPI] in
+omit good in
 lemma q_plane :
     s.q ((plane s E).X (diag a c)).full = s.d * (a*c) := by
   rw [obj s E ha hc,horiz_diag E ha hc W,s.q_hi,W.r_mul,W.r_unary,W.r_unary,
     max_eq_left ha.pos.le,max_eq_left hc.pos.le]
   exact (W.bundle_unary ..).mul (W.bundle_unary ..)
 
-variable [HWallsAPI] [W.TorComplete]
+variable [W.TorComplete]
 
 omit ha hc in
 lemma geometry : Geometry (plane s E) s.q s.d where

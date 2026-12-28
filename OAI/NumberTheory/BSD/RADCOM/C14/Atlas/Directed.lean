@@ -123,10 +123,7 @@ theorem extend
     rw [dist_h _ i hi]
     exact dist_self _
   have inf : ∀ x y, g (x ⊓ y) = g x ⊓ g y := by
-    refine H.ind₂ a
-      (isClosed_eq (cont.comp continuous_inf)
-        ((cont.comp continuous_fst).inf (cont.comp continuous_snd)))
-      ?_
+    refine H.ind₂ a (isClosed_eq (by fun_prop) (by fun_prop)) ?_
     intro i hi x y
     rw [← (H.embed i).inf, eq i hi, eq i hi, eq i hi, (e i hi).inf]
   refine ⟨

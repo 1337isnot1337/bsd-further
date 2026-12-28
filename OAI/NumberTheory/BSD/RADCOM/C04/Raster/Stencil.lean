@@ -162,7 +162,7 @@ abbrev traceStencil
     (B : Box) (C : Set (s.tape i).Color) (y : (s.sourceAt i).L w) (q : s.Addr) (f : ℝ → ℝ) :=
   Stencil (s.tape i) B C y (s.traceRows i q f)
 
-lemma stencil_panel [GeometryAPI] (hw : B.mass ≤ w)
+lemma stencil_panel (hw : B.mass ≤ w)
     {i} (C : Set (s.tape i).Color) {q} (hs : s.IsSafe i q)
     (hb : 0 < β) {t : ℝ} (ht : 0 ≤ t) :
     s.traceStencil i B C (strictCut (s.panel i w B C q β) t)
@@ -193,7 +193,7 @@ abbrev stencil
 lemma w_le_wide (i) : s.p.w x ≤ h.wide i :=
   h.width_le.trans (h.le_wide i)
 
-lemma drop_panel [GeometryAPI] (hw : B.mass ≤ s.p.W)
+lemma drop_panel (hw : B.mass ≤ s.p.W)
     (C : Set (s.tape i).Color) {q} (hs : s.IsSafe i q)
     (hb : 0 < β) {t : ℝ} (ht : 0 ≤ t) :
     (h.drop i).map (strictCut (s.panel i (h.wide i) B C q β) t) =

@@ -81,7 +81,7 @@ lemma rich :
 lemma twist_theta (n : ℕ) : IsTwist (n • theta) n := by
   simpa using isTwist_theta.nsmul n
 
-def ecBase [CodeFacts] : Base Γ KB where
+def ecBase : Base Γ KB where
   s := tz
   x := tx
   y := ty
@@ -106,7 +106,7 @@ def ecBase [CodeFacts] : Base Γ KB where
   y_mem := evalT_mem sy_mem
   mul_mem hg hh := by rw [add_smul]; exact code_mul hg hh
   boost n hn S := by
-    obtain ⟨D, h, e, u, hu, hz⟩ := CodeFacts.code_boost (twist_theta n) (by omega) S
+    obtain ⟨D, h, e, u, hu, hz⟩ := code_boost (twist_theta n) (by omega) S
     exact ⟨D, by omega, e, u, hu, hz⟩
 
 variable {A : Type} [CommRing A] [Algebra KB A]

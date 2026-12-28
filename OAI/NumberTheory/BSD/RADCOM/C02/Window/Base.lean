@@ -26,27 +26,23 @@ def rect (I : Slots) (B : I → Submodule ℚ V) : Submodule ℚ (I → V) :=
 theorem mem_rect {I : Slots} {B : I → Submodule ℚ V} {x : I → V} :
     x ∈ rect I B ↔ ∀ i, x i ∈ B i := by simp [rect, Submodule.mem_pi]
 
-theorem rect_top (I : Slots) : rect (V := V) I (fun _ => ⊤) = ⊤ := by
-  ext; simp [mem_rect]
+theorem rect_top (I : Slots) : rect (V := V) I (fun _ => ⊤) = ⊤ :=
+  Submodule.pi_top _
 
-theorem rect_bot (I : Slots) : rect (V := V) I (fun _ => ⊥) = ⊥ := by
-  ext; simp only [mem_rect, Submodule.mem_bot]
-  exact funext_iff.symm
+theorem rect_bot (I : Slots) : rect (V := V) I (fun _ => ⊥) = ⊥ :=
+  Submodule.pi_univ_bot
 
 theorem rect_inf (I : Slots) (B D : I → Submodule ℚ V) :
     rect I (fun i => B i ⊓ D i) = rect I B ⊓ rect I D := by
   ext; simp only [mem_rect, Submodule.mem_inf, forall_and]
 
-theorem rect_sup (I : Slots) (B D : I → Submodule ℚ V) :
-    rect I (fun i => B i ⊔ D i) = rect I B ⊔ rect I D := by
-  ext x
-  simp only [mem_rect, Submodule.mem_sup]
-  constructor
-  · intro h
-    choose y hy z hz eq using h
-    exact ⟨y, hy, z, hz, funext eq⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩ i
-    exact ⟨_, hy i, _, hz i, rfl⟩
+/-- A rectangle supported on one slot is the image of the coordinate injection. -/
+theorem rect_only (I : Slots) [DecidableEq I] (i : I) (M : Submodule ℚ V) :
+    rect I (I.only i M ⊥) = M.map (LinearMap.single ℚ (fun _ : I => V) i) := by
+  rw [rect, ← Submodule.iSup_map_single]
+  refine le_antisymm (iSup_le fun j => ?_) (le_iSup_of_le i ?_)
+  · by_cases h : j = i <;> simp [Slots.only, h]
+  · simp [Slots.only]
 
 /-- Singleton slots. -/
 abbrev singleSlot : Slots := .of Unit
@@ -109,6 +105,14 @@ lemma rel_pack (h : c.Based pack)
     (d.stack I singleSlot hx)
   rw [h I x, striped_rect, rect_relabel (I.prod singleSlot) I] at t
   exact t
+
+lemma rel_only (h : c.Based pack) (I : Slots) (i : I) :
+    d.rel (pack I (I.only i hi lo)) (rect I (I.only i ⊤ ⊥)) := by
+  refine d.rel_pack h I fun j => ?_
+  unfold Slots.only
+  split
+  · exact d.ceiling
+  · exact d.bottom
 
 end Cover
 

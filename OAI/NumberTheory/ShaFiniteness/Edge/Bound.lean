@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Edge.Moment
-public import OAI.NumberTheory.ShaFiniteness.Flags.Calculus
+public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 
 /-!
 # Exponential moment bounds on flag displacements via call prices
@@ -65,8 +65,6 @@ namespace Bnd
 lemma weaken (h : Bnd x y r d) {a} (ha : d ≤ a) : Bnd x y r a :=
   ⟨h.pos, h.moment.weaken (div_le_div_of_nonneg_right ha h.pos.le)⟩
 
-variable [LawTheory X]
-
 lemma tent_iff (hr : 0 < r) (a) :
     Bnd x y r d ↔ Bill volume (tent x y r a) (r * exp ((d-a)/r)) := by
   have e : tent x y r a = fun s => ∫ t, exp s * max (t - (r*s+a)) 0 ∂displ x y := by
@@ -99,7 +97,6 @@ lemma mono_left (h : Bnd x y r d) (hle : x ≤ z) : Bnd z y r d := by
   rw [tent, tent, call_left, call_left]
   exact mul_le_mul_of_nonneg_left (gap_anti_right _ hle) (exp_pos _).le
 
-omit [LawTheory X] in
 private lemma union_call {ι : Type*} (x : X) (y : ι → X) {s : Finset ι} (hs : s.Nonempty)
     (t : ℝ) : call x (s.sup' hs y) t ≤ ∑ i ∈ s, call x (y i) t := by
   induction hs using Finset.Nonempty.cons_induction with

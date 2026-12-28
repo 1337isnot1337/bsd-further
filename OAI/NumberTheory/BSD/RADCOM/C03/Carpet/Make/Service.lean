@@ -21,7 +21,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Carpet
 
 open Sheet
 
-theorem realizationService [Builder.Whiskering.Available] [FreeReplacement]
+theorem realizationService [Builder.Whiskering.Available]
     [Envelope.Available] : RealizationTheory where
   realize hp := by
     obtain ⟨W, strict, metric, free, R, g, sp⟩ := Realization.via_envelope hp

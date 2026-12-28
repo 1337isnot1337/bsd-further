@@ -3,7 +3,6 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Products.Pack
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Product
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.WordGrid.Basic
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.TicketAPI
 import OAI.NumberTheory.BSD.RADCOM.C11.Cal.Denominator
@@ -67,7 +66,7 @@ private lemma ref_d (y i) : s.ref.d y = (s.letter i).d y := by
   unfold Ticket.d Ticket.sec Ticket.test
   rw [s.atlas_eq hP i, s.Y_eq hP i]
 
-variable [C.Ab] [C.Biexact] [C.ProductLength] [C11EC.CodeFacts]
+variable [C.Ab] [C.Biexact] [C.ProductLength]
 
 private lemma cell (y i j) :
     CellLaw (s.p.d y) (s.ref.d (s.z y)) (s.next.d y)

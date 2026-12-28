@@ -12,7 +12,7 @@ namespace OAI.NumberTheory.HeckeWeil.AR
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
 
-attribute [local instance] displAPI IndicatorObj.intrinsic
+attribute [local instance] IndicatorObj.intrinsic
 
 namespace Recognition
 

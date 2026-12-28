@@ -38,24 +38,12 @@ instance (priority := 100) [F.Total] : F.ClosedSub where
 instance (priority := 100) [F.Total] : F.ClosedQuot where
   quot_closed _ _ := F.dom_all _
 
-instance [F.ClosedSub] : F.incl.ClosedSub where
-  sub_closed := F.dom_mono
-instance [F.ClosedQuot] : F.incl.ClosedQuot where
-  quot_closed := F.dom_epi
-
 instance (G : D.Map E) [F.MidExact] [F.ClosedSub] [G.ClosedSub] :
     (G.comp F).ClosedSub where
   sub_closed m d := by
     have h := F.dom_mono m d.1
     refine ⟨h, ?_⟩
     simpa only [src_arr] using G.dom_mono (F.mono_arr m h d.1) (by wt)
-
-instance (G : D.Map E) [F.MidExact] [F.ClosedQuot] [G.ClosedQuot] :
-    (G.comp F).ClosedQuot where
-  quot_closed e d := by
-    have h := F.dom_epi e d.1
-    refine ⟨h, ?_⟩
-    simpa only [tgt_arr] using G.dom_epi (F.epi_arr e d.1 h) (by wt)
 
 /-! ## Factorization transport -/
 
@@ -180,26 +168,6 @@ theorem eq_quot {l m : F.Link} (h : m.src = l.src.quot U)
     l.quot (U ⊓ l.src.full) = l.quot U := by
   unfold quot
   rw [Ob.quot_inf, proj_inf, cut_inf_src]
-
-end
-
-section
-variable [C.Ab] [D.Ab] {L H : C.Cut}
-
-def cell (l : F.Link) (L H : C.Cut) : F.Link :=
-  (l.sub H).quot ((l.src.incl H).comap L)
-
-@[simp, wt] theorem src_cell (l : F.Link)
-    (d : F.Dom (l.src.sub H)) (e : F.Dom (l.src.cell L H)) :
-    (l.cell L H).src = l.src.cell L H := by
-  unfold Ob.cell at *
-  rwₒ [cell, src_quot, src_sub]
-
-@[simp, wt] theorem tgt_cell (l : F.Link)
-    (d : F.Dom (l.src.sub H)) (e : F.Dom (l.src.cell L H)) :
-    (l.cell L H).tgt = l.tgt.cell (l.cut L) (l.cut H) := by
-  unfold Ob.cell at *
-  rwₒ [cell, tgt_quot, tgt_sub, cut_comap _ l, arr_incl]
 
 end
 

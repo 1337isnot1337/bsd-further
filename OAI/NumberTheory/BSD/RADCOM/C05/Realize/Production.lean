@@ -190,7 +190,7 @@ end Album
 
 /-- Realize both laws for the sequence of seeded groves along one free ultrafilter. -/
 public theorem production
-    [MRP.RecordLaws] [MRP.RecordEstimate] [MRP.RecordSelection]
+    [MRP.RecordEstimate] [MRP.RecordSelection]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Length] [C.Complete] [C.Ab] [C.Tensor] [C.Rectangle] [C.ProductLength]
     [C.Biexact] [C.Linear KB] [C.Compatible KB] [C.Catalytic]

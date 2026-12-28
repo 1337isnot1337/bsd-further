@@ -28,7 +28,7 @@ def make (S : Pad W G) (p : Param) (y : Fl W) (s : ℝ) : Gadget W p G where
   X := y.cut s
 
 variable [AddCommGroup G] {S : Pad W G} {α : Type}
-  [Coh.Book.Enc.Laws S.book] [BackAPI] [W.Strict]
+  [Coh.Book.Enc.Laws S.book] [W.Strict]
   {y : Fl W} {s : ℝ}
 
 theorem make_out (hy : y.host = W.H S.sep)
@@ -75,11 +75,9 @@ theorem flare {m} (valid : P.P.Valid) (hx : S.Bright q P x m)
 
 def tol (q p : Param) : ℝ := 1 / (β q * p.L^2)
 
-omit [BackAPI] in
 theorem tol_pos (q p : Param) : 0 < tol q p :=
   one_div_pos.mpr (mul_pos (β_pos q) (sq_pos_of_pos p.L_pos))
 
-omit [BackAPI] in
 theorem tolerance (q p : Param) :
     (β q * p.L/2) * tol q p + 2 * ((1e-21)⁻¹ * (β q * p.L/2)⁻¹) ≤ 1e30 / p.L := by
   have := p.L_pos; have := β_pos q

@@ -276,7 +276,7 @@ theorem mean_mix (h : x.host = y.host) (t : I) :
   flag_at x.host; exact len_chord ..
 
 theorem mean_indic (hu : U ≤ X.full) : (X.indic U).mean = len U / X.rk := by
-  flag_at X; rw [indic, CutTheory.len_ind]
+  flag_at X; rw [indic, len_ind]
   change len (X.nc U) = _
   rw [NC.len_eq, val_nc hu]
 

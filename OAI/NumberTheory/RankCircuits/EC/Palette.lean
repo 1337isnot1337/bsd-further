@@ -153,8 +153,6 @@ private lemma card {x} (ne : x ≠ 0) (b) :
 lemma half_card (b) : Fintype.card (P.Half b) = P.count := P.card t_ne b
 lemma word_card : Fintype.card P.Word = P.count := P.card u_ne _
 
-instance (b) : Nonempty (P.Half b) :=
-  Fintype.card_pos_iff.mp (by rw [P.half_card]; exact NeZero.pos _)
 instance : Nonempty P.Word := Fintype.card_pos_iff.mp (by rw [P.word_card]; exact NeZero.pos _)
 
 lemma orthogonality [DecidableEq P.Word] (b) (q r : P.Word) :
