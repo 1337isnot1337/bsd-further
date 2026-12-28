@@ -70,8 +70,8 @@ lemma bump_below (ht : Layerable test) (hl : P.Lsc) {x : Z G} {t : ℝ}
 lemma exhaust (ht : Layerable test) (hl : P.Lsc) :
     ∃ s, Exhausts s P ∧ ∀ n, test (s n) := by
   let T := {Q // test Q ∧ Q.Lsc ∧ Q ≪ₚ P}
-  haveI : Nonempty T := ⟨⟨0, ht.zero, lsc_zero, zero_compactlyBelow _⟩⟩
-  letI : SemilatticeSup T := Subtype.semilatticeSup fun _ _ h g =>
+  have : Nonempty T := ⟨⟨0, ht.zero, lsc_zero, zero_compactlyBelow _⟩⟩
+  let : SemilatticeSup T := Subtype.semilatticeSup fun _ _ h g =>
     ⟨ht.sup h.1 g.1, h.2.1.sup g.2.1, h.2.2.sup_left g.2.2⟩
 
   -- A countable family covers the same strict hypograph. Take its successive finite joins in T.
