@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Space
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.OptI
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Canon
+import Mathlib.Algebra.Group.Pi.Units
 
 /-!
 # Rotations (minus one and the Gaussian i)
@@ -68,12 +69,6 @@ def map (f : A →+* B) : Rot E B :=
 
 @[simp] theorem neg_map (f : A →+* B) : (-u).map f = -(u.map f) := by ext; simp
 
-theorem on {x y : A} (h : E.On x y) :
-    E.On (x * u.val ^ 2) (y * u.val) := by
-  unfold On at *
-  rw [mul_pow, mul_pow, ← pow_mul, show 2 * 3 = 6 from rfl, u.pow_six, h,
-      add_mul, add_mul, u.sq_b, mul_assoc]
-
 @[simps!]
 def raw (p : Raw A) : Raw A := ⟨p.x, p.y, p.z * u.val⟩
 
@@ -96,34 +91,40 @@ theorem raw_raw (p : Raw A) : v.raw (u.raw p) = (u * v).raw p :=
 variable (P : E.Proj A)
 
 open scoped Classical in
-def proj : E.Proj A :=
-  if h : IsUnit P.z then
-    Proj.affine _ _ (u.on (P.on h))
-  else
-    ⟨u.raw P.toRaw, u.raw_eqn P,
-      .inr ⟨fun hu => h (isUnit_of_mul_isUnit_left hu), P.near h⟩⟩
-
-open scoped Classical in
 def factor : A := if IsUnit P.z then u.val else 1
 
-theorem factor_isUnit : IsUnit (u.factor P) := by
+theorem factor_pow_four : u.factor P ^ 4 = 1 := by
   unfold factor
   split
-  · exact u.isUnit
-  · exact isUnit_one
+  · exact u.pow_four
+  · exact one_pow _
+
+theorem factor_isUnit : IsUnit (u.factor P) :=
+  IsUnit.of_mul_eq_one (u.factor P ^ 3) (by rw [← pow_succ', factor_pow_four])
+
+/-- On the affine chart undo the rotation of z by weighted scaling.
+Near the origin x and y already have the required normalization.
+In both cases the inverse of the factor is its cube. -/
+def proj : E.Proj A where
+  toRaw := (u.raw P.toRaw).scale (u.factor P ^ 3)
+  eqn := by
+    have h : (u.raw P.toRaw).Good E :=
+      ⟨u.raw_eqn P, P.good.prim.mul_right (coprime_left u.isUnit).symm⟩
+    exact h.eqn_scale _
+  normal := by
+    by_cases h : IsUnit P.z
+    · left
+      rw [Raw.scale_z, raw_z, factor, ite_eq_left h, P.z_eq_one h, one_mul, ← pow_succ', u.pow_four]
+    · rw [factor, ite_eq_right h, one_pow, Raw.scale_one]
+      exact .inr ⟨fun hu => h (isUnit_of_mul_isUnit_left hu), P.near h⟩
 
 theorem spec : u.raw P.toRaw = (u.proj P).scale (u.factor P) := by
-  unfold proj factor
-  by_cases h : IsUnit P.z
-  · rw [dite_eq_left h, ite_eq_left h]
-    simp only [Raw.ext_iff, raw_x, raw_y, raw_z, Raw.scale_x, Raw.scale_y, Raw.scale_z,
-      Proj.x_affine, Proj.y_affine, Proj.z_affine, P.z_eq_one h]
-    exact ⟨by rw [mul_assoc, ← pow_add, u.pow_four, mul_one],
-      by rw [mul_assoc, ← pow_succ', u.pow_four, mul_one], trivial⟩
-  · rw [dite_eq_right h, ite_eq_right h, Raw.scale_one]
+  change _ = ((u.raw P.toRaw).scale (u.factor P ^ 3)).scale (u.factor P)
+  rw [Raw.scale_scale, ← pow_succ, factor_pow_four, Raw.scale_one]
 
 theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
-  rw [proj, dite_eq_right h]
+  change (u.raw P.toRaw).scale (u.factor P ^ 3) = _
+  rw [factor, ite_eq_right h, one_pow, Raw.scale_one]
 
 @[simp] theorem proj_zero [IsLocalRing A] : u.proj 0 = 0 := by
   rw [← Proj.z_eq_zero, proj_near _ _ (by simp)]
@@ -132,26 +133,32 @@ theorem proj_near (h : ¬ IsUnit P.z) : (u.proj P).toRaw = u.raw P.toRaw := by
 @[simp] theorem factor_zero [IsLocalRing A] : u.factor 0 = 1 := by simp [factor]
 
 @[simp] theorem neg_one_proj : (-1 : Rot E A).proj P = -P := by
-  unfold proj
-  split <;> apply Proj.toRaw_injective
-  · next h =>
-    rw [P.toRaw_neg_of_isUnit h]
-    ext <;> simp [P.z_eq_one h]
-  · next h =>
-    rw [P.toRaw_neg_of_nonunit h]
-    ext <;> simp
+  apply Proj.toRaw_injective
+  by_cases h : IsUnit P.z
+  · rw [P.toRaw_neg_of_isUnit h]
+    simp [proj, factor, h, Raw.scale, raw, pow_succ]
+  · rw [P.toRaw_neg_of_nonunit h, proj_near _ _ h]
+    simp [raw]
 
 theorem proj_proj : v.proj (u.proj P) = (u * v).proj P := by
   refine (Proj.scale_unique (((v.factor_isUnit (u.proj P)).mul (u.factor_isUnit P)))
     ((u * v).factor_isUnit P) ?_).1
   rw [← Raw.scale_scale, ← spec, ← raw_scale, ← spec, raw_raw, spec]
 
+/-- Compare the two normalizations after mapping a raw rotation identity.
+A single point and a family of points over a product ring use the same law. -/
+private theorem map_normalize (f : A →+* B)
+    {p q : Raw A} {a : A} (ha : IsUnit a) (h : u.raw p = q.scale a)
+    {P Q : E.Proj B} {b c : Bˣ} (hp : p.map f = P.scale b) (hq : q.map f = Q.scale c) :
+    (u.map f).proj P = Q ∧ (u.map f).factor P * (b : B) = (c : B) * f a := by
+  refine Proj.scale_unique (((u.map f).factor_isUnit P).mul b.isUnit)
+    (c.isUnit.mul (ha.map f)) ?_
+  rw [← Raw.scale_scale, ← spec, ← raw_scale, ← hp, raw_map, h, Raw.map_scale, hq,
+    Raw.scale_scale]
+
 theorem proj_map [IsLocalRing B] (f : A →+* B) :
-    (u.map f).proj (P.map f) = (u.proj P).map f := by
-  refine (Proj.scale_unique (((u.map f).factor_isUnit (P.map f)).mul (P.factor f).isUnit)
-    (((u.proj P).factor f).isUnit.mul ((u.factor_isUnit P).map f)) ?_).1
-  rw [← Raw.scale_scale, ← spec, ← raw_scale, ← P.map_spec, raw_map,
-      spec, Raw.map_scale, (u.proj P).map_spec, Raw.scale_scale]
+    (u.map f).proj (P.map f) = (u.proj P).map f :=
+  (u.map_normalize f (u.factor_isUnit P) (u.spec P) (P.map_spec f) ((u.proj P).map_spec f)).1
 
 abbrev over (R : LR A) : Rot E R := u.map (algebraMap A R)
 
@@ -163,22 +170,15 @@ theorem grid {ι : Type} {R : ι → LR A} {S : LR A}
       (Proj.gridFactor g y : S) * g (fun i => (u.over (R i)).factor (x i)) := by
   intro y
   let b := fun i => (u.over (R i)).factor (x i)
-  have hb : IsUnit b :=
-    IsUnit.of_mul_eq_one (fun i => ↑((u.over (R i)).factor_isUnit (x i)).unit⁻¹)
-      (funext fun i => ((u.over (R i)).factor_isUnit (x i)).mul_val_inv)
+  have hb : IsUnit b := Pi.isUnit_iff.mpr fun i => (u.over (R i)).factor_isUnit (x i)
   let w := u.map (algebraMap A (∀ i, R i))
   have hw : u.over S = w.map g.toRingHom := Rot.ext (g.commutes u.val).symm
   have hx : w.raw (Proj.rawPi x) = (Proj.rawPi y).scale b :=
     Raw.ext (funext fun i => congrArg Raw.x ((u.over (R i)).spec (x i)))
       (funext fun i => congrArg Raw.y ((u.over (R i)).spec (x i)))
       (funext fun i => congrArg Raw.z ((u.over (R i)).spec (x i)))
-  refine Proj.scale_unique ((factor_isUnit ..).mul (Units.isUnit _))
-    ((Units.isUnit _).mul (hb.map g)) ?_
-  have ex : (Proj.rawPi x).map g.toRingHom = _ := Proj.grid_spec g x
-  have ey : (Proj.rawPi y).map g.toRingHom = _ := Proj.grid_spec g y
-  rw [← Raw.scale_scale, ← spec, ← raw_scale, ← ex, hw, raw_map, hx,
-      Raw.map_scale, ey, Raw.scale_scale]
-  rfl
+  rw [hw]
+  exact w.map_normalize g.toRingHom hb hx (Proj.grid_spec g x) (Proj.grid_spec g y)
 
 /-- Rotation as morphism. -/
 def hom : E.X A ⟶ E.X A where

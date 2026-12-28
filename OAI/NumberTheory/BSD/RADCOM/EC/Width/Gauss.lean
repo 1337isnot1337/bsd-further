@@ -32,20 +32,14 @@ private theorem turn_proj (P : aux.Proj A)
 
 private theorem col_turn (P Q : Kum A) (j : Bool)
     : aux.colK (i.turn P) (i.turn Q) j = (i.turn (aux.colK P Q j)).scale (if j then -1 else 1) := by
-  have hg : Kum.g (-1) 0 (i.turn P) (i.turn Q) = Kum.g (-1) 0 P Q := by simp [Kum.g, turn]
-  have hh : Kum.h (-1) 0 (i.turn P) (i.turn Q) = - Kum.h (-1) 0 P Q := by simp [Kum.h, turn]; ring
-  have hr : Kum.r (i.turn P) (i.turn Q) = Kum.r P Q := by unfold Kum.r turn; dsimp; ring
-  have hw₁ (P Q : Kum A) : Kum.w₁ (-1) 0 (i.turn P) (i.turn Q) = Kum.w₁ (-1) 0 P Q := by
-    simp [Kum.w₁, turn]
-    ring
-  have hw₂ (P Q : Kum A) : Kum.w₂ (-1) 0 (i.turn P) (i.turn Q) = Kum.w₂ (-1) 0 P Q := by
-    simp [Kum.w₂, turn]
-    ring
-  have hv : (i.turn P).v * (i.turn Q).v = -(P.v * Q.v) := by
-    unfold turn
+  -- The product of the two v coordinates changes sign. In each column
+  -- the remaining equalities follow by expanding the polynomials.
+  have hv : P.v * i.val * (Q.v * i.val) = -(P.v * Q.v) := by
     rw [mul_mul_mul_comm, i.mul_self, mul_neg_one]
-  cases j <;> apply Kum.ext <;> simp [aux, colK, Kum.col, hg, hh, hr, hw₁, hw₂, hv] <;> simp [turn]
-    <;> ring
+  cases j
+  all_goals apply Kum.ext
+  all_goals simp [aux, colK, Kum.col, turn, hv, Kum.g, Kum.h, Kum.r, Kum.w₁, Kum.w₂]
+  all_goals ring
 
 private theorem addRel_turn {P Q T : aux.Proj A} (h : P.AddRel Q T)
     : (i.proj P).AddRel (i.proj Q) (i.proj T) := by
@@ -54,11 +48,11 @@ private theorem addRel_turn {P Q T : aux.Proj A} (h : P.AddRel Q T)
   change aux.colK P.kum Q.kum j = T.kum.scale a at ha
   have e := col_turn i P.kum Q.kum j
   rw [turn_proj, turn_proj, ha, turn_scale, turn_proj, Kum.scale_scale, Kum.scale_scale] at e
-  rw [colK, Kum.col_scale] at e
-  exact Kum.Rep.of_scale
-    ((((Rot.gauss i).factor_isUnit P).pow 2 |>.pow 2).mul
-      (((Rot.gauss i).factor_isUnit Q).pow 2 |>.pow 2))
-    ⟨_, e⟩
+  -- Each column is quadratic in each Kummer input. The normalization
+  -- factors thus enter to the fourth power and disappear.
+  rw [colK, Kum.col_scale, ← pow_mul, ← pow_mul, show 2 * 2 = 4 from rfl,
+    Rot.factor_pow_four, Rot.factor_pow_four, one_mul, Kum.scale_one] at e
+  exact ⟨_, e⟩
 
 @[expose] public section
 
