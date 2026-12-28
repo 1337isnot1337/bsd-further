@@ -6,7 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.ST.Rankin.Euler
 open OAI.NumberTheory.RankCircuits OAI.NumberTheory.BSD.RADCOM Filter
 open XL.Seed LT.Outer XL.Classic
 
-example (o : Oct) [Scout] {t : Nat.Primes → ℂ} {S : Set Nat.Primes}
+example (o : Oct) {t : Nat.Primes → ℂ} {S : Set Nat.Primes}
     (cof : S ∈ cofinite) (band : Band t S)
     (ev : ∀ᶠ q in cofinite, o.Reply (fr q) 1 (t q)) : False := by
   apply o.center cof band

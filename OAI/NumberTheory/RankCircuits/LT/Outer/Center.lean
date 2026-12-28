@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.ST.PNT
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Reply
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
 import OAI.NumberTheory.BSD.RADCOM.ST.Rankin.Euler
+import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.Outer
@@ -36,10 +37,10 @@ private lemma forbidden {w : Primes → ℝ} {d : ℝ}
   refine (mul_le_mul_of_nonneg_right (good p hp).1 (pWeight_pos p).le).trans_eq ?_
   rw [pWeight,← mul_div_assoc, mul_comm _ (logPrime p),mul_div_assoc]
 
-private lemma splits [Scout] {G : Type} [Group G] [Fintype G] (r : GQ →* G)
+private lemma splits {G : Type} [Group G] [Fintype G] (r : GQ →* G)
     (lc : IsLocallyConstant r) (surj : Function.Surjective r) (ne : r conjInf ≠ 1) :
     LogDensity (fun p => (if r (fr p) = 1 then 1 else 0) * pWeight p) (Fintype.card G : ℝ)⁻¹ := by
-  have score := Scout.score r lc surj 1 (fun x => by
+  have score := Seed.score r lc surj 1 (fun x => by
     rintro ⟨k,h⟩
     dsimp only at h
     rw [one_zpow, eq_comm, mul_assoc, inv_mul_eq_one, eq_comm (a := x), mul_eq_right] at h
@@ -53,7 +54,7 @@ private lemma splits [Scout] {G : Type} [Group G] [Fintype G] (r : GQ →* G)
     inv_mul_cancel_left₀ (show (Fintype.card G : ℝ) ≠ 0 by positivity)]
   split <;> simp
 
-private lemma outside [Scout] :
+private lemma outside :
     LogDensity (fun p => (if fr p ∈ inside then 0 else 2) * pWeight p) 1 := by
   have surj : Function.Surjective (cycl₁ trio) := by
     intro a
@@ -71,7 +72,7 @@ private lemma outside [Scout] :
 
 namespace Oct
 
-variable (o : Oct) [Scout]
+variable (o : Oct)
 
 private lemma split_density : ∃ d : ℝ, 0 < d ∧
     LogDensity (fun p => (if o.ρ (fr p) = 1 then 1 else 0) * pWeight p) d := by

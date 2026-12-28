@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Navigate
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Pass
+import OAI.NumberTheory.RankCircuits.XL.DL.Tempest
 
 @[expose] public section
 noncomputable section
@@ -17,7 +18,7 @@ open Patch Iw
 namespace Bay
 
 variable
-  {p : Primes} [Chebot] [Current] [TyphoonLaw]
+  {p : Primes}
   (b : Bay p)
   {S R Q : Finset Primes} {n : ℕ} {L : Level}
 
@@ -78,8 +79,6 @@ lemma season (s : Shore p S R L) (dq : Disjoint Q S) (d : Dry b n Q)
     rw [e]
     exact (pass q ne).lower _ Q far
 
-variable [Sea]
-
 lemma spring (s : Shore p S R L) :
     Spring b.anchor S R b.wheel b.tr (Harbor b.H L) where
   spin := b.spin
@@ -96,4 +95,4 @@ theorem sounding : Sounding b b.tr b.Hears where
   visible c _ := (b.post_pier c.good).visible
   spectral c _ h := (b.post_pier c.good).support (b.spills c) h
   good _ _ h _ := h.ur
-  typhoon := TyphoonLaw.typhoon
+  typhoon t h := DL.Harp.move ⟨_,_,t.pool⟩ t h

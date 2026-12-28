@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Opening
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Recital.Balance
 public import OAI.NumberTheory.RankCircuits.LT.Kernel.GroundFloor
+import OAI.NumberTheory.RankCircuits.LT.Kernel.Floor
 
 @[expose] public section
 noncomputable section
@@ -18,9 +19,7 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
-omit [CFT.Post] in
 private lemma dial_norm (t : Duet K L) (r : ℝ) :
     t.NAU (Ade.dial L r) = Ade.dial K (r+r) := by
   have i : (Ade.dial L r).val = Ade.map t.i (Ade.dial K r).val := by
@@ -36,7 +35,6 @@ private lemma dial_norm (t : Duet K L) (r : ℝ) :
   change t.NA _ = _
   rw [i, Flight.NA_i,t.two,sq,Ade.dial_add,Units.val_mul]
 
-omit [CFT.Post] in
 private lemma dial_gain (r : ℝ) :
     ‖b.gain (Ade.dial L r)‖ = Real.exp r ^ Module.finrank ℚ K := by
   have e : b.χ (Ade.dial L r) = 1 := by
@@ -63,7 +61,7 @@ private lemma bound_high {G : Set (GL2 (Ade K))} {H : Set (Ade L)ˣ}
 
 open Kernel
 
-lemma bounded [CFT.Global] [GroundFloor] :
+lemma bounded :
     ∃ C, ∀ g, ‖b.theta g‖ ≤ C := by
   have period : Kernel.Periodic 2 b.theta := periodic_of b.rational (fun g => by
     rw [(scalar_commute g _).eq,b.center])

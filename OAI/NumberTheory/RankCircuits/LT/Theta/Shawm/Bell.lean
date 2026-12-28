@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Wail
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Ball
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Flute.Conductor
 import OAI.Algebra.Order.MultiplicationBounds
+import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Done
 
 @[expose] public section
 noncomputable section
@@ -98,8 +100,6 @@ lemma Law.ring {t : Duet K L} {v : Spot K (some p)} {F : GL2 v.F → t.J v → �
 
 abbrev clang := t.wail v (t.bell v)
 
-variable [CFT.Post]
-
 lemma law_clang : t.Law v 1 (t.clang v) := (t.reed_bell v).law
 
 lemma clang_int (gp : Good L p) (g : GL2 v.F) (hg : g ∈ v.ballG) :
@@ -116,7 +116,7 @@ lemma clang_int (gp : Good L p) (g : GL2 v.F) (hg : g ∈ v.ballG) :
 lemma lift_unit (gp : Good L p) (a : v.Fˣ) (ha : ‖a.val‖ = 1) :
     ∃ u : (t.J v)ˣ, t.qU v u = a ∧ ∀ w, ‖u.val w‖ = 1 := by
   obtain ⟨w⟩ := t.over_nonempty v
-  obtain ⟨x,h,z⟩ := CFT.Post.unit t.toFlight w.property gp a ha
+  obtain ⟨x,h,z⟩ := CFT.Local.exists_unit_norm t.toFlight w.property gp a ha
   refine ⟨t.pickU v w (Units.mk0 x (norm_ne_zero_iff.mp (by simp [z]))),
     Units.ext ((t.q_pick v w x).trans h), ?_⟩
   intro y

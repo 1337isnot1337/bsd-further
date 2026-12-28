@@ -17,9 +17,7 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
-omit [CFT.Post] in
 private lemma ake (t : Duet K L) (r : Row) (x : Ade L) :
     ∃ v : Spot K r, ‖x r‖ ≤ ‖t.ear v x‖ := by
   obtain ⟨v,h⟩ := Finite.exists_max (fun v : Spot K r => ‖t.ear v x‖)

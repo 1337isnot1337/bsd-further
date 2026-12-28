@@ -26,9 +26,9 @@ def Regular (A B : ℂ → ℂ) (s : ℂ) : Prop :=
 
 /--
 Meromorphic functional equation to holomorphy, for adequate
-octahedral lifts and twists. Interface for XL seed. Proof obligation.
+octahedral lifts and twists.
 -/
-class Might : Prop where
+structure Might : Prop where
   extend
     {r R} (tiara : Tiara r R)
     {m : ℕ} (m_pos : 0 < m)

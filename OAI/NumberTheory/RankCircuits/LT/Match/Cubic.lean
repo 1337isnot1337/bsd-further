@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Clef
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
 import OAI.NumberTheory.RankCircuits.LT.Base.Dial
+public import OAI.NumberTheory.RankCircuits.LT.CFT.Done
+public import OAI.NumberTheory.RankCircuits.LT.Whit.Sent
 
 /-! Cubic descent uniqueness via twisting. -/
 
@@ -26,14 +26,14 @@ private lemma exponent (n : ∀ x, χ (t.NAU x) = 1) : χ ^ t.d = 1 := by
   rw [MonoidHom.pow_apply, ← map_pow, ← t.NAU_map, n]
   rfl
 
-lemma twist [Lyric] [CFT.Post] (h : t.Summit S a) (d : t.Down S a ω b)
+lemma twist (h : t.Summit S a) (d : t.Down S a ω b)
     (c : Continuous χ) (principal : ∀ x, χ (Ade.diagU x) = 1)
     (n : ∀ x, χ (t.NAU x) = 1) :
     t.Down S a (ω * χ^2) (fun p v => χ v.P * b p v) where
-  occurs := Lyric.twist d.occurs χ c t.d t.prime.pos (exponent n) principal (by
+  occurs := bend_occurs χ d.occurs c t.d t.prime.pos (exponent n) principal (by
     intro p hp v z hz
     obtain ⟨w,e⟩ := Spot.under_surjective t.i v
-    obtain ⟨y,hy,hy'⟩ := CFT.Post.unit t e (h.good p hp) z hz
+    obtain ⟨y,hy,hy'⟩ := CFT.Local.exists_unit_norm t e (h.good p hp) z hz
     have ny : y ≠ 0 := norm_pos_iff.mp (hy'.symm ▸ one_pos)
     have k : t.NAU (w.place.postU (Units.mk0 y ny)) = v.place.postU z := Units.ext (by
       change Ade.normMap _ (w.place.post y) = v.place.post _
@@ -74,14 +74,14 @@ private lemma crowd (B : Bundle t S a) (hd : t.d = 3)
     · exact y (congrArg Line.center e)
 
 theorem Bundle.cubic
-    [Lyric] [CFT.Post] [CFT.Global] (B : Bundle t S a) (h : t.Summit S a) (hd : t.d = 3)
+    (B : Bundle t S a) (h : t.Summit S a) (hd : t.d = 3)
     : ∃ b, t.Down S a 1 b ∧ ∀ b', t.Down S a 1 b' → ∀ p ∈ S, ∀ v, b' p v = b p v := by
   obtain ⟨ω, g, d⟩ := B.descend
   have f := twist h d d.occurs.continuous d.occurs.principal d.norm
   rw [← pow_succ', show 2 + 1 = t.d from hd.symm, exponent d.norm] at f
   refine ⟨_, f, ?_⟩
   intro b db p hp v
-  obtain ⟨χ, c, r, n, -, x, hx⟩ := CFT.Global.normCharacter t
+  obtain ⟨χ, c, r, n, -, x, hx⟩ := CFT.norm_character t
   have u := twist h f c r n
   rw [one_mul] at u
   have w := twist h u c r n

@@ -1,9 +1,10 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Drum
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
 public import OAI.NumberTheory.RankCircuits.LT.Outer.GoodOne
 public import OAI.NumberTheory.RankCircuits.LT.Whit.Notes
+public import OAI.NumberTheory.RankCircuits.LT.Whit.Occurs
+public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad
 
 @[expose] public section
 noncomputable section

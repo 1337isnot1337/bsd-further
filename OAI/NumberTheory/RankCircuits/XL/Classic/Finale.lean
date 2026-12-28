@@ -19,7 +19,6 @@ namespace Music
 namespace Lead
 
 variable
-  [Sys.Euler]
   {A : Atlas} {N : ℕ} [NeZero N]
   {f : Music} (hf : Lead A N f) (ne : f ≠ 0)
   (hA : A.Pervasive)
@@ -85,7 +84,7 @@ theorem strong : A.StrongAt N := by
 
 end Lead
 
-theorem strong_of_weak [Sys.Euler] {A : Atlas} (hA : A.Pervasive) (ha : A.WeakMod) : A.Strong := by
+theorem strong_of_weak {A : Atlas} (hA : A.Pervasive) (ha : A.WeakMod) : A.Strong := by
   obtain ⟨N, _, f, hf, ne⟩ := lead ha
   exact ⟨N, hf.strong ne hA⟩
 

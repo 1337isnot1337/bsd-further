@@ -17,7 +17,6 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
 private lemma dampen
     {X : Type} [TopologicalSpace X] [WeaklyLocallyCompactSpace X]
@@ -84,7 +83,7 @@ private lemma quiet (g : GL2 (Ade K)) (D : Amp (GL2 ℂ)) (hd : Quiet D) :
   simp_rw [tok]
   rw [D.eval_left _ cf, eq, mul_zero]
 
-lemma knob [CFT.Global] (A : Knob) : (A.ade v).act b.theta = b.theta := by
+lemma knob (A : Knob) : (A.ade v).act b.theta = b.theta := by
   funext g
   let ins k := v.place.postG (pull v (b.tc v) k)
   have ci : Continuous ins := v.place.continuous_postG.comp (continuous_pull ..)
