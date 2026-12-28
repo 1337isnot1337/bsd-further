@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.TestFacts
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.Rank.On.Map
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.FanTools
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Grid
@@ -109,7 +109,7 @@ lemma resKer_le (r : DBTest E) (h) : q.resKer r h ≤ (q.vx r).full := by
   refine Arr.ker_le_full _ |>.trans (le_of_eq ?_)
   exact congrArg Ob.full (W.η.arr_on ((q.rf_laws _).valid.res ..)).src
 
-lemma jcut_le [JetLaw] (W : Coh) [W.Coords] (r : DBTest E) (g b) :
+lemma jcut_le (W : Coh) [W.Coords] (r : DBTest E) (g b) :
     jcut W r g b ≤ (hx W r).full :=
   (W.reg_jet ..).le
 
@@ -119,13 +119,13 @@ lemma Typed.vcut_le (t : q.Typed s) {r : DBTest E} (hr : r.Valid s) (g b) :
     q.vcut r g b ≤ (q.vx r).full :=
   t.le hr.valid hr.row ..
 
-lemma Typed.cylinders [JetLaw] (t : q.Typed s) {r : DBTest E} (hr : r.Valid s) :
+lemma Typed.cylinders (t : q.Typed s) {r : DBTest E} (hr : r.Valid s) :
     (q.cylinders r).Typed ⊥ (q.ambient r).full where
   res _ := ⟨bot_le, Cut.mul_le_full (resKer_le ..) le_rfl⟩
   packet _ _ := ⟨bot_le, Cut.mul_le_full (t.vcut_le hr ..) le_rfl⟩
   jet _ _ := ⟨bot_le, Cut.mul_le_full le_rfl (jcut_le ..)⟩
 
-lemma Typed.transport_dbCut [JetLaw] (t : q.Typed s) {r : DBTest E} (hr : r.Valid s)
+lemma Typed.transport_dbCut (t : q.Typed s) {r : DBTest E} (hr : r.Valid s)
     {f : W.G.Cut → U.G.Cut} (lat : LatMapOn ⊥ (q.ambient r).full ⊥ (q'.ambient r).full f)
     (v : W.G.Cut → U.G.Cut)
     (res : ∀ h, v (q.resKer r h) = q'.resKer r h)
@@ -172,7 +172,7 @@ lemma Typed.transport_gridCut₂ (t : q.Typed s) (u : q₁.Typed s)
   rw [← prod]
   exact PacketGrid.map_ker lat bot_le h (fun _ hi _ => cut _ hi ..)
 
-lemma Typed.transport_dbCut₂ [JetLaw] (t : q.Typed s) (u : q₁.Typed s)
+lemma Typed.transport_dbCut₂ (t : q.Typed s) (u : q₁.Typed s)
     {r : DBTest E} (hr : r.Valid s)
     {f : W.G.Cut × W.G.Cut → U.G.Cut}
     (lat : LatMapOn ⊥ ((q.ambient r).full,(q₁.ambient r).full) ⊥ (q'.ambient r).full f)

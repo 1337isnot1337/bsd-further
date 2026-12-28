@@ -152,7 +152,6 @@ lemma Tracks.covered (ht : Tracks B m e p q) : ∃ r : ℚ, 0 ≤ r ∧ Covered 
      (add_le_add (ha g hg).2 (hb g hg).2).trans h.2⟩⟩
 
 variable [T.Laws] [T.Levels] [T.Bridge]
-  [Coh.HJetAPI]
 
 lemma pair_z (q : Pair z) (hq : color q.i = h)
     {C : HMat ℕ} (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n)
@@ -172,7 +171,7 @@ lemma pair_z (q : Pair z) (hq : color q.i = h)
     q.map_mark_pair W T hq hb hr hn hc hle ht g (d := d)
       (by rwa [di]) (by rwa [dj]) (by rwa [di, dj])
 
-variable [W.TorComplete] [LoomTheory] [JetLaw] [PacketRF.Pricing] [Pen.Steps]
+variable [W.TorComplete] [LoomTheory] [Pen.Steps]
 
 lemma growth
     (hv : v.Strong y c K)

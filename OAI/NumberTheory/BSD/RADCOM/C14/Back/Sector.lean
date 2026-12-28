@@ -21,7 +21,6 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet
 
-variable [BackAPI]
 variable (W : Coh) [W.Zonal] {r : RP}
   {A B : W.C.Back.Ob} {f : W.C.Back.Arr}
 

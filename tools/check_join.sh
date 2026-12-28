@@ -1017,10 +1017,12 @@ END { if (removed!=49 || users!=41) exit 1 }
 # Keep the external inputs in order of first use. The rank ultraproduct, the transverse space laws,
 # the exact window models, tensor pressure, restriction transport, slot theory,
 # the kernel laws, the profile slot laws and the evaluations have no inputs.
+# Duality, drum, wall, packet and jet results now follow from direct proofs.
 # Incidence depends on the path and code facts, with no further inputs.
 echo "Applying C05 clearance, saturation, frame and permutation and C12 slide, outer and oven directly."
 echo "Applying chart, pack, graded energy, coupling input, rank ultraproduct and C08 renewal directly."
 echo "Applying the C04 engine and receiving system theorems, the separation limit, the transverse space lemmas, the exact window models, tensor pressure, restriction transport, slot theory, the kernel laws, the profile slot laws and the evaluations directly."
+echo "Applying the dual sheet, drum, wall, packet and jet theorems directly."
 echo "Applying the C11 code, path and incidence facts directly."
 echo "Applying C07 raw marker, rotation and collision and Hub comparison and saturation directly."
 echo "Applying the cut, displacement, score, angle and reset laws, Gram and page geometry, Witt rows, local flatness and record laws directly."
@@ -1073,13 +1075,93 @@ function provider(name, proof, arityCount, sites,    prefix,suffix,decl,actual,t
   decl=arityCount==2 ? ".{jv0, jv1}" : (arityCount==1 ? ".{jv0}" : "")
   actual=arityCount==2 ? ".{(0 + 1), 0}" : (arityCount==1 ? ".{(0 + 1)}" : "")
   ty=prefix suffix decl
+  if (name ~ /^RankCircuits[.]/) ty="@_root_.OAI.NumberTheory." name
   if (name=="EvalFlatTheory" || name=="ST.CheapService" || name=="ST.CosetService")
     ty=ty input("EvalTheory")
   original[name]="public theorem " j name decl " :\n    " ty " :=\n  " prefix proof decl
   n=split(sites,loc," ")
   for (k=1; k<=n; k++) required[loc[k]]=substr(input(name actual),2)
 }
+# These proofs are now applied directly. Check the inputs still present after projection.
+function model(name, proof, deps,    i,n,keys) {
+  provider(name,proof,0,"")
+  delete direct[name]
+  n=split(deps,keys," ")
+  for (i=1; i<=n; i++) extra[name]=extra[name] input(keys[i])
+}
+function calls(name, sites,    i,n,keys) {
+  n=split(sites,keys," ")
+  for (i=1; i<=n; i++) required[keys[i]]=substr(input(name),2)
+}
 BEGIN {
+  model("Sheet.MirrorExists", "Builder.mirrorExists", "")
+  model("Sheet.BackAPI", "Sheet.BackAPI.proved", "Sheet.MirrorExists")
+  model("Coh.BackLocal", "Coh.BackLocal.proved", "Sheet.BackAPI")
+  model("C14.DrumAPI", "C14.drumAPI", "Sheet.BackAPI Coh.BackLocal SlotTheory")
+  model("JetLaw", "JetProof.provideJetLaw", "")
+  model("WallRayTheory", "wall_ray_theory", "")
+  model("WallFreezeTheory", "wall_freeze_theory", "WallRayTheory")
+  model("WallDetTheory", "wall_det_theory", "WallFreezeTheory")
+  model("WallTheory", "wall_theory", "WallDetTheory")
+  model("PacketRF.Shortening", "PacketRF.shortening", "WallTheory")
+  model("PacketRF.Pricing", "PacketRF.pricing", "SlotTheory PacketRF.Shortening")
+  model("LitMult.WallGeometry", "LitKernel.wallGeometry", "LitMult.Arithmetic")
+  model("Coh.AxisImageAPI", "HFrame.axisImageAPI", "HFrame.Kit LitMult.Arithmetic")
+  model("Coh.HWallsAPI", "Coh.hwallsAPI",
+    "Coh.HorizontalAPI LitMult.Arithmetic LitMult.WallGeometry WallDetTheory")
+  model("Coh.HJetAPI", "Coh.hJetAPI",
+    "LitMult.Arithmetic LitMult.WallGeometry Tower.BaseMultAPI Coh.MarkerAPI Coh.AxisImageAPI " \
+    "Coh.HWallsAPI JetLaw")
+  model("Coh.JetShortenAPI", "Coh.jetShortenAPI",
+    "LitMult.Arithmetic JetLaw Coh.MarkerAPI Coh.HJetAPI Coh.HWallsAPI")
+  calls("Sheet.MirrorExists",
+    "Sheet.BackAPI:4")
+  calls("Sheet.BackAPI",
+    "Mix.PacketAPI:5 Mix.DisplaceAPI:6 Coh.Book.EncAPI:4 Coh.BackLocal:4 C14.DrumAPI:4 " \
+    "C14.Duo.API:4 C14.Duo.Advance:4 C14.PacketAPI:4 Coh.Affordable.API:4 C14.Stage.Shelf:4 " \
+    "C14.StageExit:6 C14.Reception:4 C14.FiniteSurvival:4 C14.Drum.TapeComparison:4 " \
+    "C14.Simultaneous:4 C14.Shelf:4 C14.Collision:5 Mix.ShearAPI:7 Mix.ReturnsThm:4 " \
+    "Mix.AlignAPI:4 C14.OneTest:4 C15.Stage:6")
+  calls("Coh.BackLocal",
+    "C14.DrumAPI:5 C14.PacketAPI:6 C14.Stage.Shelf:9 C14.StageExit:9 C14.Reception:5 " \
+    "C14.FiniteSurvival:5 C14.Drum.TapeComparison:5 C14.Simultaneous:5 C14.Shelf:5 " \
+    "C14.Collision:6 Mix.ReturnsThm:9 C14.OneTest:5 C15.Stage:13")
+  calls("C14.DrumAPI",
+    "C14.Duo.API:5 C14.PacketAPI:5 C14.StageExit:8 C14.Reception:6 C14.FiniteSurvival:6 " \
+    "C14.Drum.TapeComparison:6 C14.Simultaneous:6 C14.OneTest:6 C15.Stage:14")
+  calls("JetLaw",
+    "C04.Construction:13 C06.Transfer.MachineTheory:9 C06.Transfer.Service:9 Coh.HJetAPI:10 " \
+    "Coh.JetShortenAPI:5 VMark.TwoPair:10 Paired.StageTheory:10 Cones.CostTheory:9 " \
+    "C06.Transfer.Unfreeze:6 PhaseV.RebaseTheory:14 C07.Stage:14 C13.OpenBank:7 " \
+    "C13.Translate:19 C14.Stage.Shelf:8 C14.StageExit:13")
+  calls("WallRayTheory",
+    "WallFreezeTheory:4")
+  calls("WallFreezeTheory",
+    "WallDetTheory:4 C05.Coupling:12")
+  calls("WallDetTheory",
+    "WallTheory:4 PacketRF.VMarkSeed:5 Coh.HWallsAPI:7 Paired.AntiTheory:9 C07.RawThm:7 " \
+    "Mix.ReturnsThm:14")
+  calls("WallTheory",
+    "PacketRF.Shortening:4 C06.Transfer.Service:5")
+  calls("PacketRF.Shortening",
+    "PacketRF.Pricing:5 C06.Transfer.Service:11 PacketRF.VMarkSeed:6 Cones.CostTheory:7")
+  calls("PacketRF.Pricing",
+    "C06.Transfer.MachineTheory:10 C06.Transfer.Service:10 Cones.LoomTheory:4 " \
+    "VMark.TwoPair:11 Paired.StageTheory:12 Trials.BatchService:13 C13.OpenBank:8")
+  calls("LitMult.WallGeometry",
+    "Coh.HWallsAPI:6 Coh.HJetAPI:5 C15.Stage:11")
+  calls("Coh.AxisImageAPI",
+    "Coh.HJetAPI:8")
+  calls("Coh.HWallsAPI",
+    "Coh.HJetAPI:9 Coh.JetShortenAPI:8 Cones.LoomTheory:8 VMark.PECTheory:8 " \
+    "Paired.AntiTheory:7 PhaseV.CrossingTheory:7 Mix.TransferAPI:7 Mix.ReturnsThm:13")
+  calls("Coh.HJetAPI",
+    "Coh.JetShortenAPI:7 Cones.LoomTheory:6 VMark.PECTheory:7 VMark.TwoPair:9 " \
+    "Paired.StageTheory:9 Paired.AntiTheory:8 Cones.CostTheory:6 PhaseV.MaskTheory:5 " \
+    "Trials.BatchService:8 PhaseV.CrossingTheory:8 PhaseV.RebaseTheory:10 C07.Stage:15 " \
+    "Mix.MarkerAPI:4 C13.Cube.Grade:13 C13.Translate:20")
+  calls("Coh.JetShortenAPI",
+    "Cones.LoomTheory:7 C14.Stage.Shelf:11 Mix.ReturnsThm:16")
   provider("HW.AR.StrikeAPI", "AR.strikeAPI", 0,
     "C02.LiftAPI:10 Stamp.Readout:4 CT.Radio:6 CT.LocalRays:6 Print.LatticeGoal:4 " \
     "Graph.SampleGoal:5 BookData.Creation:4 C04.Company:6 C04.PairSupply:6 BookData.Casting:5 " \
@@ -1172,6 +1254,24 @@ index($1, "public theorem " j "Sheet.UPTheory ")==1 ||
   index($1, "public theorem " j "PhaseRF.PrSlotTheory ")==1 ||
   index($1, "public theorem " j "EvalTheory ")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]UPTheory|C02[.]Cell[.]ExactTheory|TensorPressureTheory|RFTransport|SlotTheory|EvalTheory|PhaseRF[.](KernelTheory|PrSlotTheory))[)]", "") }
+index($1, "public theorem " j "Sheet.MirrorExists ")==1 ||
+  index($1, "public theorem " j "Sheet.BackAPI ")==1 ||
+  index($1, "public theorem " j "Coh.BackLocal ")==1 ||
+  index($1, "public theorem " j "C14.DrumAPI ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(Sheet[.]BackAPI|Coh[.]BackLocal|C14[.]DrumAPI)[)]", "") }
+index($1, "public theorem " j "JetLaw ")==1 ||
+  index($1, "public theorem " j "WallRayTheory ")==1 ||
+  index($1, "public theorem " j "WallFreezeTheory ")==1 ||
+  index($1, "public theorem " j "WallDetTheory ")==1 ||
+  index($1, "public theorem " j "WallTheory ")==1 ||
+  index($1, "public theorem " j "PacketRF.Shortening ")==1 ||
+  index($1, "public theorem " j "PacketRF.Pricing ")==1 ||
+  index($1, "public theorem " j "LitMult.WallGeometry ")==1 ||
+  index($1, "public theorem " j "Coh.AxisImageAPI ")==1 ||
+  index($1, "public theorem " j "Coh.HWallsAPI ")==1 ||
+  index($1, "public theorem " j "Coh.HJetAPI ")==1 ||
+  index($1, "public theorem " j "Coh.JetShortenAPI ")==1 { removed++; next }
+{ models+=gsub("\n      [(]@_root_[.]" j "(JetLaw|Wall(Ray|Freeze|Det)?Theory|PacketRF[.](Shortening|Pricing)|LitMult[.]WallGeometry|Coh[.](AxisImageAPI|HWallsAPI|HJetAPI|JetShortenAPI))[)]", "") }
 index($1, "public theorem " j "HW.AR.TransverseAPI.")==1 { removed++; next }
 { models+=gsub("\n      [(]@_root_[.]" j "HW[.]AR[.]TransverseAPI[.][{][(]0 [+] 1[)][}][)]", "") }
 # The statement of the Gaussian lift no longer takes the reset theorem.
@@ -1206,7 +1306,7 @@ END {
   for (key in original) if (!found[key]) exit 1
   for (slot in required) exit 1
   for (title in expected) exit 1
-  if (removed!=65 || users!=76 || models!=123 || stage!=1 || lifts!=1) exit 1
+  if (removed!=81 || users!=71 || models!=217 || stage!=1 || lifts!=1) exit 1
 }
 ' "$work/ec" > "$work/original"
 case "${2:-}" in

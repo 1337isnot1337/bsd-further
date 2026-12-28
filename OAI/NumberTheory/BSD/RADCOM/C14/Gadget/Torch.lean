@@ -62,8 +62,6 @@ theorem Good.logCard (h : g.Good τ) :
 
 variable [Coh.Book.Enc.Laws g.book]
 
-variable [BackAPI]
-
 section
 omit [AddCommGroup G]
 

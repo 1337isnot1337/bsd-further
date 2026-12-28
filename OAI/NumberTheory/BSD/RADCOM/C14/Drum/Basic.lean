@@ -23,9 +23,8 @@ theorem extend_extend (A B) : (D.extend A).extend B = D.extend (A * B) := by
   · simp only [Table.arr_right, Tensor.id_mul, mul_assoc]
 
 section Extend
-variable [BackAPI] (X : W.C.Ob)
+variable (X : W.C.Ob)
 
-omit [BackAPI] in
 theorem ρ_extend [W.Strict] :
     (D.extend X).ρ = D.ρ * W.r X := by
   change W.r (D.T 1 * X) = _
@@ -73,15 +72,15 @@ variable [W.Here]
 theorem normal (p : Nat.Primes) : (W.place p).Normal :=
   ⟨W.extended _, W.place_weight _⟩
 
-theorem cross_on [BackAPI] (p h A B w) :
+theorem cross_on (p h A B w) :
     D.cross p h A B w :ₒ (W.place p).bred h (D.S A w) ⟶ (W.place p).bred h (D.S B w) :=
   (D.Y.cross_on ..).back
 
-@[wt] theorem src_cross [BackAPI] (p h A B w) :
+@[wt] theorem src_cross (p h A B w) :
     (D.cross p h A B w).src = (W.place p).bred h (D.S A w) :=
   (D.cross_on ..).src
 
-@[wt] theorem tgt_cross [BackAPI] (p h A B w) :
+@[wt] theorem tgt_cross (p h A B w) :
     (D.cross p h A B w).tgt = (W.place p).bred h (D.S B w) :=
   (D.cross_on ..).tgt
 
@@ -116,8 +115,6 @@ theorem register {w} (hw : 0 < w) : W.Register (D.T w) :=
   ⟨h.neutral _, (h.rank_T hw.le).symm ▸ mul_pos h.pos hw⟩
 
 attribute [wt] p_mem q_mem
-
-variable [BackAPI]
 
 theorem bev_on (B w) :
     D.bev B w :ₒ (D.S B w).back ⟶ (D.T w).back :=

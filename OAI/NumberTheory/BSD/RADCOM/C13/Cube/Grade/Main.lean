@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sow
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Sprout
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Single
@@ -39,7 +39,7 @@ private theorem fromP_cal {X X₀} (h : s.A.gen.FlatCut X) (k : s.fromP X X₀)
     rwa [zero_add] at this
 
 variable [PhaseV.ProfileTheory] [VMark.JointTheory] [VMark.PECTheory]
-variable [Coh.HJetAPI] [Pen.Laws]
+variable [Pen.Laws]
 
 private theorem to_cal
     {ε} (u : Tiling s ε)
@@ -85,7 +85,7 @@ end Scene
 
 public theorem grade
     [TilingTheory] [PhaseRF.PushThm] [Pen.Laws] [VMark.JointTheory]
-    [VMark.PECTheory] [PhaseV.ProfileTheory] [Coh.HJetAPI] :
+    [VMark.PECTheory] [PhaseV.ProfileTheory] :
     Grade where
   prepare := by
     intro x B ta tw axis gen ok bh bal ta_pos tw_pos

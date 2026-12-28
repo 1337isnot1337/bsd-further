@@ -87,9 +87,9 @@ theorem diamond (ha : a.Live L.B D) (hb : b.Live L.B D) (hne : a.t ≠ b.t) (c :
 
 end Active
 
-variable [Coh.HJetAPI] [LoomTheory] [VMark.TwoPair]
+variable [LoomTheory] [VMark.TwoPair]
 
-public theorem short [CostTheory] [PacketRF.Pricing] (k : Kit T W P) :
+public theorem short [CostTheory] (k : Kit T W P) :
     k.engine.Short k.ready where
   one {a L} h ha := by
     change k.Active L {a.t} at h

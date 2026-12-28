@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Display
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Frame
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Reflected
 import OAI.NumberTheory.BSD.RADCOM.C07.Batch.ConeFold
@@ -28,7 +28,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {P : GoodSet} [W.RRegular P] {k : Kit T W P}
   {L : Arena T W P} {D : Finset Draw}
   [VMark.JointTheory]
-  [Coh.HJetAPI] [LoomTheory]
+  [LoomTheory]
 open Arr
 
 namespace Active

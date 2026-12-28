@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Fuel
 public import OAI.NumberTheory.BSD.RADCOM.C14.Ladder.Basic
@@ -32,7 +33,7 @@ variable [W.Here]
 def basket (d : ℝ) (B : Box) (F : ℝ → Strip W) (w : ℝ) : W.C.Back.Cut :=
   (jumps F).sup fun s => D.gate d B (F s) w s
 
-@[wt] theorem basket_le [BackAPI] (d B F w) :
+@[wt] theorem basket_le (d B F w) :
     D.basket d B F w ≤ (D.v.bred d (D.S B w)).full :=
   Finset.sup_le fun _ _ => D.gate_le ..
 
@@ -56,20 +57,17 @@ theorem host : D.Stable B V := by
   exact e ▸ f.stable _
 
 include h
-variable [BackAPI]
 
 theorem basket_bar (hd : 0 ≤ d) (w) :
     D.basket d B F w ≤ D.bar D.p d B w (V w) :=
   Finset.sup_le fun s _ =>
     (D.gate_le_bar ..).trans (h.bar_mono _ hd (f.host.regular _).le (f.le s w))
 
-variable [BackLocal]
-
 theorem basket_q (hd : 0 ≤ d) (l : u ≤ w) :
     (D.v.bredArr d (D.bdel D.q B w u)).map (D.basket d B F w) = D.basket d B F u := by
   simp only [basket, Arr.map_finset_sup, (f.stable _).gate_q h hd l]
 
-theorem basket_mass [DrumAPI] (nn : F 0 = V) (w) (hd : 0 ≤ d)
+theorem basket_mass (nn : F 0 = V) (w) (hd : 0 ≤ d)
     (high : ∀ s ∈ jumps F, B.highDepth D.p s ≤ d) :
     D.payRate B F ≤ W.bmass (D.basket d B F w) := by
   let R := D.basket d B F w
@@ -117,7 +115,6 @@ end Graded
 
 namespace Good
 
-variable [BackAPI] [BackLocal] [DrumAPI]
 include h
 
 theorem refill_gate_le (hT : 0 ≤ T) (hd : 0 ≤ d)

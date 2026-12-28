@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Folding.Window
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Register
@@ -17,7 +18,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Folding
 open Sheet Ob Arr Cut Set C14.Beacon
 
 variable {σ : Type} [Fintype σ] {Z : σ → Zone none}
-variable {W : Coh} [W.Zonal] [BackAPI] [BackLocal]
+variable {W : Coh} [W.Zonal]
   {A B T : W.C.Ob} {x y : σ → Fl W}
   {b h d : ℝ} {f : W.C.Back.Arr}
 

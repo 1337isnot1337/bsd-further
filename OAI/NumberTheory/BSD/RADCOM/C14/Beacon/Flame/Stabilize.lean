@@ -26,7 +26,7 @@ variable {W : Coh} [W.Metric] {G σ : Type} [AddCommGroup G]
 def energy [Fintype σ] (z : σ → Fl W) : ℝ :=
   ∑ v, (z v).size ^ 2
 
-variable [BackAPI] [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI]
+variable [W.Strict] [W.TensorCompat] [Coh.Book.EncAPI]
   (b : S.book.Enc β) {Q p : Fl W}
 
 theorem energy_drop [Fintype σ] (hz : S.Plain z) (v : σ)
@@ -87,7 +87,7 @@ end Pad
 
 open Pad
 
-public theorem stabilize [BackAPI] [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
+public theorem stabilize [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
     [W.TensorCompat] {G : Type} [AddCommGroup G] {D : ℕ} {σ : Type} [Fintype σ]
     {q : Param} {P : Polar W G D σ} (valid : P.P.Valid)
     {S : Pad W G} {x : σ → Fl W} (bright : S.Bright q P x 1e-18) (calm : S.Calm q 1e-23 x)

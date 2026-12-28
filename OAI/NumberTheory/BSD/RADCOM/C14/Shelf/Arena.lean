@@ -14,7 +14,7 @@ open Sheet Atlas Crash OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniten
 open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R] [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable
   {M : Type 1} [RankLat M]
   {p : Param} {L : Lodge W R} {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
@@ -86,7 +86,6 @@ theorem flip_hit (s i) : F.act * b.hit s i = b.hit (s.map π.toEmbedding) i * F.
     rw [Finset.map_insert, show π.toEmbedding j = π j from rfl, b.hit_insert hj, b.hit_insert n,
       ← mul_assoc, flip_single, mul_assoc, ih, ← mul_assoc]
 
-omit [BackAPI] in
 theorem rail_reland (π : Equiv.Perm ℕ) (a : Addr) : rail (reland π a) = relabel π (rail a) := by
   cases a <;> simp [rail, reland, relabel]
 
@@ -101,7 +100,7 @@ theorem flip_switch : b.arena.Switch π F.act where
 
 end Swap
 
-theorem sound [W.TensorCompat] [Coh.BackLocal] : b.arena.Sound where
+theorem sound [W.TensorCompat] : b.arena.Sound where
   gen_center := b.gen_mean
   gen_size := b.gen_local.meld_unit b.single_mean b.single_size
   gen_cap := meld_capped b.single_cap

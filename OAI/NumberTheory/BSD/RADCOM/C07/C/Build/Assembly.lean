@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Tasks
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Price
 public import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Vertical
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Build.Motor
@@ -68,8 +68,7 @@ lemma axes {y w : ℕ} (hy : y % 8 = 4) (hw : w % 8 = 4) (hne : y ≠ w) :
     omega
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled] [W.RRegular P]
-variable [Coh.HWallsAPI] [Coh.HJetAPI]
-  [Pen.Laws]
+variable [Pen.Laws]
 
 omit [W.TorComplete] [W.Scaled] in
 lemma relation {Γ : Setup T W P} (gear : Γ.HasShuttle)
@@ -126,8 +125,7 @@ lemma to_pin {Γ : Setup T W P} (h : Γ.Run)
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [W.Scaled]
-variable [Coh.HWallsAPI] [Coh.HJetAPI]
-  [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
+variable [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
   [VMark.VerticalTheory]
 
 lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
@@ -151,7 +149,6 @@ lemma tested {Y : Tests T W.N} {K : ℝ} (h : PhaseV.CalibrationInput P Y K)
 end
 
 public theorem crossingTheory
-    [Coh.HWallsAPI] [Coh.HJetAPI]
     [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [PhaseV.MaskTheory]
     [VMark.VerticalTheory]
     : PhaseV.CrossingTheory where

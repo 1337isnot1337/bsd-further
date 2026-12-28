@@ -48,8 +48,6 @@ theorem posted_apply (e t B w) :
     L.posted D F e t B w =
       L.over F (e+t) B w ⊔ L.over F t B w ⊓ L.mask (D.S B w) 0 := rfl
 
-variable [BackAPI] [BackLocal] [DrumAPI]
-
 theorem over_full {t} (l : F t = (D.extend L.pkt).full) :
     L.over F t = (D.extend L.U).full := by
   rw [over,cyl_full (cyl_full l _),extend_extend D,extend_extend D,U]

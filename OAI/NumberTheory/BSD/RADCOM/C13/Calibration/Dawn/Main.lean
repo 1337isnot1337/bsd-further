@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Theory
@@ -182,7 +182,7 @@ lemma unary {q ε} (h : b.Close q ε) :
 
 end Spot
 
-public theorem cell [Coh.HJetAPI] {r s : ℚ} {q ε}
+public theorem cell {r s : ℚ} {q ε}
     (ha : x.Spot a) (p : x.Pair i j) (hr : a.diagonal i = r) (hs : a.diagonal j = s)
     (hm : j % 8 = 0) (off : ∃ t, ∀ g, x.p.tag i g = g + t) (close : b.Close q ε) :
     Conservation.CellCal i j ε q r s (x.rank a) (x.H a) (x.layer a) := by

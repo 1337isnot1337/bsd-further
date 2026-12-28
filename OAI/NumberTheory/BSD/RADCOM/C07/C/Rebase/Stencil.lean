@@ -161,7 +161,7 @@ lemma ticket_patch (hm : MeasurableSet m) {Y : Tests T W.N}
 
 end Active
 
-variable [VMark.JointTheory] [VMark.PECTheory] [Coh.HJetAPI]
+variable [VMark.JointTheory] [VMark.PECTheory]
 variable {x : ℕ} (g : Panel T p.y x)
 
 include good

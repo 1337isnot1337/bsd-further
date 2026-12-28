@@ -299,7 +299,7 @@ theorem plusAt_carry (h : k.Active L D) (h' : k.Active L' D)
   · simpa only [ob] using hg
   · simpa only [arr] using sq
 
-variable [Coh.HJetAPI] [LoomTheory] {a : Ask}
+variable [LoomTheory] {a : Ask}
 
 private theorem fire_union {S} (hs : k.Active L S) (hd : Compatible D)
     (h : k.Active L (S ∪ D)) (sep : Separate S D) (ha : a.t ∈ S) (i s) :

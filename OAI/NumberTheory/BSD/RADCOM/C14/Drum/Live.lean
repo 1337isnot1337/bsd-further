@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Spend
 
@@ -25,7 +26,7 @@ lemma live_int (H : Strip W) (A B : Box) (w : ℝ) (s : Finset Test) {a b : ℝ}
 
 namespace Good
 
-variable [BackAPI] {D} (h : D.Good) {A B : Box} {w ε μ N : ℝ}
+variable {D} (h : D.Good) {A B : Box} {w ε μ N : ℝ}
   {H : Strip W} {X : W.G.Back.Cut}
 
 include h
@@ -43,8 +44,7 @@ lemma live_ge {s : Finset Test} {a b : ℝ} (l : a ≤ b) (x : W.Regular (D.S B 
   exact ⟨by rw [tape_full]; wt, fun τ htau c =>
     (Arr.map_le_iff_le_comap (by wt)).mpr (pass _ htau (c.trans_le ht.2))⟩
 
-variable [BackLocal] [DrumAPI]
-  (hn : 0 ≤ N) (hw : N+2 ≤ w)
+variable (hn : 0 ≤ N) (hw : N+2 ≤ w)
   (free : ∀ u, 0 ≤ u → W.Free (D.T u) (H u))
   (stops : D.tape.Stops H N)
   (tiny : B.mass ≤ 2) (fare : D.Fare A B ε)

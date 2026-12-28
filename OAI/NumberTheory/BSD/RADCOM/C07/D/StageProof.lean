@@ -97,10 +97,10 @@ public theorem finish [ST.UpgradeService] [ST.FinishService] [PhaseRF.PushThm]
 open PhaseV
 
 public theorem stage [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [MaskTheory] [Pen.Laws] [Trials.SeparatorThm]
+    [MaskTheory] [Pen.Laws] [Trials.SeparatorThm]
     [CrossingTheory] [RebaseTheory] [ST.UpgradeService]
     [ST.FinishService] [PhaseRF.PushThm]
-    [JetLaw] [Coh.HJetAPI] [VMark.JointTheory] [VMark.PECTheory]
+    [VMark.JointTheory] [VMark.PECTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
     have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩

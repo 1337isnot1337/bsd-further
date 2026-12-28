@@ -10,7 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet C13
 
-public theorem displaceAPI [Match.Service] [PacketAPI] [BackAPI] : DisplaceAPI where
+public theorem displaceAPI [Match.Service] [PacketAPI] : DisplaceAPI where
   displace {T W a} M _ _ _ _ _ _ sat {b Q R} hq hr hn he := by
     let pack (s : HMat ℕ × QRow ℕ × T.E.dyadic × ℝ) := M.packet b s.1 s.2.1 s.2.2.1 s.2.2.2
     obtain ⟨f, hf⟩ :=
