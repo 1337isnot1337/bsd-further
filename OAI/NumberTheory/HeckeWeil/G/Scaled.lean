@@ -117,7 +117,6 @@ instance : Blocks (W.scaled c) where
   ctrl_stack I _ _ g x := Rescale.ext (Blocks.ctrl_stack I g (fun i => (x i).val))
   perm_stack I J _ e x := Rescale.ext (Blocks.perm_stack I J e (fun i => (x i).val))
   fuse_stack I J _ x := Rescale.ext (Blocks.fuse_stack I J (fun i j => (x i j).val))
-  mix_id I _ x := Rescale.ext (Blocks.mix_id I x.val)
   mix_trans I _ g h x := Rescale.ext (Blocks.mix_trans I g h x.val)
   mix_inf I _ g x y := Rescale.ext (Blocks.mix_inf I g x.val y.val)
   dist_mix I _ g x y := congrArg (factor c * ·) (Blocks.dist_mix I g x.val y.val)

@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C13.MixedProduct
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Joint vertical pencils
@@ -85,8 +86,6 @@ private lemma knits (B w) :
   (I.XY B w).knits (fun _ hu => (I.X_rawEx hu B w).toAct)
     (fun _ ha => (I.Y_unary ha B w).toAct)
     (fun _ hu => I.X_linear hu B w) (fun _ ha => (I.Y_unary ha B w).toLinear)
-
-variable [Pen.Laws]
 
 lemma rawEx (B w) : (I.raw B w).RawEx :=
   (I.knits B w).rawEx (fun _ hu => I.X_rawEx hu B w)

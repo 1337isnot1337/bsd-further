@@ -220,14 +220,9 @@ theorem C_res (h : B.Flowable p) (hx : Input p X) (hy : Input p Y) :
 theorem A_res (h : B.Flowable p) (hx : Input p X) (hy : Input p Y) :
     (B.flow p X).A.mat - (B.flow p Y).A.mat =
       (B.flow p X).C * (Y.mat - X.mat) * (B.flow p Y).C.adj := by
-  rw [flow_A, flow_A, flow_C, flow_C]
-  simp only [qmat_simp]
-  have hd := h.D_res hx hy
-  have h1 : (B.chart p).U * (B.flow p X).D.mat * (B.chart p).U.adj -
-      (B.chart p).U * (B.flow p Y).D.mat * (B.chart p).U.adj =
-      (B.chart p).U * ((B.flow p X).D.mat - (B.flow p Y).D.mat) * (B.chart p).U.adj := by
-    simp only [qmat_simp]
-  rw [add_sub_add_left_eq_sub, h1, hd]
+  rw [flow_A, flow_A, flow_C, flow_C, HMat.mat_add, HMat.mat_add,
+    add_sub_add_left_eq_sub, HMat.mat_push, HMat.mat_push,
+    ← QMat.sub_mul, ← QMat.mul_sub, h.D_res hx hy]
   simp only [qmat_simp, QMat.mul_assoc]
 
 end Flowable
@@ -240,64 +235,34 @@ structure Update (b c : Border) (q : QCol ℕ) (t : ℝ) : Prop where
   Cq : (1 + t * b.D.quad q) • (c.C * q) = b.C * q
   Dq : (1 + t * b.D.quad q) * c.D.quad q = b.D.quad q
 
-private theorem mkUpdate (b c : Border) (q : QCol ℕ) (t : ℝ)
-    (pos : 0 < 1 + t * b.D.quad q)
-    (hm : c.μ = b.μ * (1 + t * b.D.quad q))
-    (hd : c.D.mat - b.D.mat = c.D.mat * (-(t • q.cov).mat) * b.D.mat)
-    (hc : c.C - b.C = c.C * (-(t • q.cov).mat) * b.D.mat)
-    (ha : c.A.mat - b.A.mat = c.C * (-(t • q.cov).mat) * b.C.adj) :
-    b.Update c q t := by
-  have hq : q.adj * (b.D.mat * q) = b.D.quad q • 1 := by
-    rw [← QMat.mul_assoc, b.D.quad_mat q]
-  have d : (1 + t * b.D.quad q) • (c.D.mat * q) = b.D.mat * q := by
-    have h1 := congrArg (· * q) hd
-    simp only [qmat_simp, QMat.mul_assoc, hq] at h1
-    rw [add_smul, one_smul, ← sub_eq_zero,
-      show c.D.mat * q + (t * b.D.quad q) • (c.D.mat * q) - b.D.mat * q =
-        (c.D.mat * q - b.D.mat * q) + (t * b.D.quad q) • (c.D.mat * q) by abel, h1]
-    abel
-  have c' : (1 + t * b.D.quad q) • (c.C * q) = b.C * q := by
-    have h1 := congrArg (· * q) hc
-    simp only [qmat_simp, QMat.mul_assoc, hq] at h1
-    rw [add_smul, one_smul, ← sub_eq_zero,
-      show c.C * q + (t * b.D.quad q) • (c.C * q) - b.C * q =
-        (c.C * q - b.C * q) + (t * b.D.quad q) • (c.C * q) by abel, h1]
-    abel
-  refine ⟨pos, hm, ?_, c', ?_⟩
-  · apply HMat.ext
-    have hc'' : c.C * q = (1 + t * b.D.quad q)⁻¹ • (b.C * q) := by
-      rw [← c', inv_smul_smul₀ pos.ne']
-    have ha' : c.A.mat = b.A.mat - t • ((c.C * q) * (b.C * q).adj) := by
-      rw [eq_add_of_sub_eq' ha]
-      simp only [qmat_simp, QMat.mul_assoc]
-      abel
-    rw [ha', hc'']
-    simp only [qmat_simp, QMat.mul_assoc, div_eq_mul_inv]
-  · calc (1 + t * b.D.quad q) * c.D.quad q
-        = (q.adj * ((1 + t * b.D.quad q) • (c.D.mat * q))).tr := by
-          rw [QMat.mul_smul, QMat.tr_smul, ← QMat.mul_assoc]; rfl
-      _ = b.D.quad q := by rw [d, ← QMat.mul_assoc]; rfl
-
 theorem Flowable.update (h : B.Flowable p) (hx : Input p X) (hy : Input p Y)
     {q : QCol ℕ} (hq : q.Rows p) {t : ℝ} (e : Y = X + t • q.cov) :
     (B.flow p X).Update (B.flow p Y) q t := by
-  have de : X.mat - Y.mat = -(t • q.cov).mat := by
-    rw [e, HMat.mat_add]
-    abel
   have qle : q.ColLE (HMat.diagId p).mat := QMat.colLE_diagId.mpr hq
   have vx := (h.chart.pd.add hx).vol_pos
   have vy := (h.chart.pd.add hy).vol_pos
   rw [e, ← add_assoc] at vy
-  apply mkUpdate
+  -- The other two blocks come from the same inverse by a fixed linear map.
+  have d := HMat.IsCost.rescale_cov (A := (B.flow p X).D) (B := (B.flow p Y).D)
+    (x := q) (t := t) (by rw [h.D_res hx hy, e, HMat.mat_add, add_sub_cancel_left])
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [flow_D]
     exact ((probeCost p).capacity_cov_pos_iff vx qle).mp vy
   · rw [flow_μ, flow_μ, flow_D, e, ← add_assoc]
     unfold vol
     rw [(probeCost p).capacity_cov_of_pos vx qle vy, ← mul_assoc]
     rfl
-  · rw [h.D_res hy hx, de]
-  · rw [h.C_res hy hx, de]
-  · rw [h.A_res hy hx, de]
+  · have diff := (probeCost p).tinv_cov vx qle (t := t) vy
+    rw [flow_A, flow_A, flow_C, flow_D, flow_D, e, ← add_assoc]
+    unfold invert
+    rw [diff, QMat.mul_assoc, QMat.cov_mul (B.chart p).U]
+    rw [sub_eq_add_neg, ← neg_smul, HMat.add_push, HMat.smul_push, neg_smul, ← add_assoc,
+      ← sub_eq_add_neg]
+  · rw [flow_C, flow_C, QMat.mul_assoc, QMat.mul_assoc, ← QMat.mul_smul, d]
+  · calc (1 + t * (B.flow p X).D.quad q) * (B.flow p Y).D.quad q
+        = (q.adj * ((1 + t * (B.flow p X).D.quad q) • ((B.flow p Y).D.mat * q))).tr := by
+          rw [QMat.mul_smul, QMat.tr_smul, ← QMat.mul_assoc]; rfl
+      _ = (B.flow p X).D.quad q := by rw [d, ← QMat.mul_assoc]; rfl
 
 namespace Flowable
 

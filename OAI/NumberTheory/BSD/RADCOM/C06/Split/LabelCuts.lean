@@ -116,35 +116,26 @@ public theorem cut_induction {G : Set (Set α)} (hG : generateFrom G = ‹Measur
   by_cases hs : MeasurableSet s
   swap
   · rwa [L.cut_nonmeas hs]
-  rw [← hG] at hs
+  -- Track a cut and its complement together, so complementation just swaps them.
   suffices P (L.cut s) ∧ P (L.cut sᶜ) from this.1
-  induction hs with
-  | basic t ht => exact basic t ht
-  | empty => simpa using And.intro bot top
-  | compl _ _ ih => rw [compl_compl]; exact ih.symm
-  | iUnion s hs ih =>
-    have hs (n) : MeasurableSet (s n) := by rw [← hG]; exact hs n
-    have ha (n : ℕ) : MeasurableSet (accumulate s n) :=
-      MeasurableSet.iUnion fun _ => MeasurableSet.iUnion fun _ => hs _
-    have pair (n) : P (L.cut (accumulate s n)) ∧ P (L.cut (accumulate s n)ᶜ) := by
-      induction n with
-      | zero =>
-        rw [accumulate_zero_nat]
-        exact ih _
-      | succ n hn =>
-        rw [accumulate_succ, compl_union, L.cut_union (ha _) (hs _),
-          L.cut_inter (ha _).compl (hs _).compl]
-        exact ⟨join hn.1 (ih _).1, meet hn.2 (ih _).2⟩
-    rw [← iUnion_accumulate, compl_iUnion]
+  refine generator_induction hG (fun t => P (L.cut t) ∧ P (L.cut tᶜ)) basic
+    (by simpa using And.intro bot top) ?_ ?_ ?_ s hs
+  · intro t _ ht
+    rw [compl_compl]
+    exact ht.symm
+  · intro u v hu hv pu pv
+    rw [compl_inter, L.cut_inter hu hv, L.cut_union hu.compl hv.compl]
+    exact ⟨meet pu.1 pv.1, join pu.2 pv.2⟩
+  · intro t hm ht ih
+    rw [compl_iUnion]
     have c := continuous_im.comp (Hom.continuous_arr (X := X) (Y := X))
     constructor
+    · exact closed.mem_of_tendsto ((c.tendsto _).comp (L.tendsto_event_iUnion ht hm))
+        (.of_forall fun n => (ih n).1)
     · exact closed.mem_of_tendsto
-        ((c.tendsto _).comp (L.tendsto_event_iUnion ha (monotone_accumulate)))
-        (.of_forall fun n => (pair n).1)
-    · exact closed.mem_of_tendsto
-        ((c.tendsto _).comp (L.tendsto_event_iInter (fun n => (ha n).compl)
-          (fun _ _ h => compl_le_compl (monotone_accumulate h))))
-        (.of_forall fun n => (pair n).2)
+        ((c.tendsto _).comp (L.tendsto_event_iInter (fun n => (ht n).compl)
+          (fun _ _ h => compl_le_compl (hm h))))
+        (.of_forall fun n => (ih n).2)
 
 public theorem cut_induction_prod {β : Type*} [MeasurableSpace β] (J : Label X.End (α × β))
     (P : C.Cut → Prop) (closed : IsClosed {u | P u})

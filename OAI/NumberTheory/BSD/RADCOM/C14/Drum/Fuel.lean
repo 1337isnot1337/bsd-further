@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Gate
-public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Entropy
+public import OAI.NumberTheory.BSD.RADCOM.C14.Reel.Rigidity
 
 /-!
 # Finite survival service
@@ -30,7 +31,6 @@ structure Fuel (H : Strip W) (μ : ℝ) (B : Box) (w : ℝ)
         W.bmass.gap G (D.bar D.p d B w Y)
 
 variable {D}
-variable [BackAPI] [DrumAPI]
 
 theorem Good.extra_ink (h : D.Good) (B) :
     D.tape.Extra (D.ink B) B.mass :=

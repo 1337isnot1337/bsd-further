@@ -74,8 +74,6 @@ lemma slip_here (far : ∀ r, o = some r → r ≠ q) (u : Kq q)
 lemma post_slip (g : L.Good) : b.Post (b.slip L o) :=
   ⟨⟨_,g,b.slip_le⟩,b.slip_tr⟩
 
-variable [Chebot]
-
 lemma spills_slip (c : Calm p L) (t : Tidy p o L) :
     Spills (b.slip L o) := by
   cases o with
@@ -117,7 +115,7 @@ lemma sail {n} {Q : Finset Primes} (ok : GridOK p n Q) (st : Stock L)
     ((t.dress far _).plug _) (grid_le _ _ _ _) (grid_normalizes _) (ok.reps L) n m' k
   exact ⟨v,b.slip_anti (blank_le_plug _ _ _) mv,b.slip_le mv, kv,z⟩
 
-lemma support_slip [Current] (st : Stock L) (t : Tidy p o L)
+lemma support_slip (st : Stock L) (t : Tidy p o L)
     {x} (hx : x ∈ b.slip (blank p L) o) :
     ∃ s : Finset b.packets,
       (∀ V ∈ s, b.Occurs (b.slip (blank p L) o) V) ∧ Supported b.tr s x := by
@@ -130,7 +128,7 @@ lemma support_slip [Current] (st : Stock L) (t : Tidy p o L)
 
 end Bay
 
-lemma Dry.vanish [Chebot] [Current] [TyphoonLaw]
+lemma Dry.vanish
     {b : Bay p} {n Q} (d : Dry b n Q) (hq : q ∈ Q)
     {x : b.H} (hx : New q 1 x) : x = 0 := by
   obtain ⟨L,c,f⟩ := some_calm p x.centered

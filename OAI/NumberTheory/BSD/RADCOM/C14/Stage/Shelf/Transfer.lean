@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Stage.Shelf
 open Sheet OAI.NumberTheory.ShaFiniteness Mix Translation Terrain OAI.NumberTheory.HeckeWeil.AR
 open Finset (univ)
 
-variable {W : Coh} [W.Here] [BackAPI] {p : Param} {Λ : Type}
+variable {W : Coh} [W.Here] {p : Param} {Λ : Type}
          {B : W.C.Ob} {f : W.G.Arr}
 
 open Ob Arr Cut Coh
@@ -35,7 +35,6 @@ end
 
 variable {E : Curve} {H J : Hz W p E.dyadic}
 
-omit [BackAPI] in
 theorem part (d : Transport H J B f) (r) :
     (sectors p E J).part r = f.back.map ((sectors p E H).part r * (W.H B).full) :=
   (d.rect _ _).symm
@@ -60,7 +59,7 @@ theorem even (d : Transport H J B f) (z : (sectors p E H).Even)
     rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
     exact le_rfl
 
-theorem here [BackLocal] (d : Transport H J B f) {pr : Nat.Primes}
+theorem here (d : Transport H J B f) {pr : Nat.Primes}
     (z : (sectors p E H).Even) (here : (sectors p E H).Here (W.place pr))
     (ev : (sectors p E J).Even) : (sectors p E J).Here (W.place pr) := by
   let v := W.place pr

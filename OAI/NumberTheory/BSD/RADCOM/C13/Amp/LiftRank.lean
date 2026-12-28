@@ -59,7 +59,7 @@ lemma span_action (hu : u-r.y ∈ B.dom) (hv : v-r.y ∈ B.dom) (hg : g ∈ T.H 
     (B.gen.map u v g).map (r.span N u) ≤ r.span N v := by
   simpa using (h.span_stable r).action hu hv (show g ∈ _ by simpa using hg)
 
-variable [T.Laws] [Steps]
+variable [T.Laws]
 
 lemma span_free (hv : v-r.y ∈ B.dom) :
     (B.gen.slice M.free v).LexCut (fun w => r.span N (w+v)) := by
@@ -73,7 +73,7 @@ lemma lift_free (hu : u ∈ B.dom) (hv : v-r.y ∈ B.dom) (hg : g ∈ T.H (v-u))
   have hd := ((h.free_slice hu).trans (h.free_slice (h.of_mid r hv)).symm).subset
   exact (h.lex.slice ..).inf ((h.span_free r hv).comap hd (h.hom subset_rfl hd hg))
 
-omit [T.Laws] [Steps] in
+omit [T.Laws] in
 lemma miss_gap (hu : u ∈ B.dom) (v g) :
     r.miss N u v g = gap ((B.gen.map u v g).map (N u)) (r.span N v) := by
   rw [Row.miss, Row.lift, Arr.gap_map, gap_eq]

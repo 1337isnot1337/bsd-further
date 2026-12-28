@@ -39,8 +39,6 @@ private lemma rates_d (p : Ice S K) (a b : S) :
 public lemma gaussian_full [Infinite K] (F : Frost E K) {s : Finset E} (hs : s.Nonempty) :
     F.ice.width s = OAI.NumberTheory.HeckeWeil.T.width s := by
   classical
-  let := borel E
-  let : BorelSpace E := ⟨rfl⟩
   have := hs.to_subtype
   let p := F.ice
   let q := p.price.toLabelPrice
@@ -54,7 +52,6 @@ public lemma gaussian_full [Infinite K] (F : Frost E K) {s : Finset E} (hs : s.N
       rw [W, QPrice.pull_width, show (Set.finite_range f).toFinset = Finset.univ.image f by ext; simp]
     rw [e, e, e]
     exact p.joint_width _ _ _ _ ht (fun i => by simpa only [Between, D] using h i)
-  rw [HeckeWeil.T.width_W]
   have w {u : Finset E} (hu : u.Nonempty) :
       q.width (Subtype.val : u → E) = F.ice.width u := by
     have := hu.to_subtype
@@ -110,7 +107,7 @@ public lemma gaussian_tangent [Infinite K] [DecidableEq S] (p : Ice S K) {C : Se
       (𝓝[>] 0) (𝓝 (F.ice.width u)) := by
     simp only [QPrice.width, QPrice.pull_real, div_right_comm _ (Real.log 2)]
     exact (hF ..).div_const _
-  rw [gaussian_full F (hs.image _), HeckeWeil.T.Width.isometry (isometry_add_left (-z))] at h
+  rw [gaussian_full F (hs.image _), HeckeWeil.T.width_isometry (isometry_add_left (-z))] at h
   apply h.congr
   intro t
   rw [QPrice.pull_width, QPrice.pull_width, Finset.image_image]

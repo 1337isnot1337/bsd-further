@@ -77,7 +77,7 @@ lemma ep [Fintype ι] [C.Linear KB] [T.Laws] {d : HMat ℕ → C.Stack ι} (h : 
       rw [h.part]
       exact (hf i).all (hd i hu)
 
-variable [C.Linear KB] [C.Tensor] [T.Laws] [Laws] [C.Reg] [C.Compatible KB]
+variable [C.Linear KB] [C.Tensor] [T.Laws] [C.Reg] [C.Compatible KB]
 
 /-- Product of a stack is isomorphic to the stack of products (all
 products ready, component domains can be bigger). -/

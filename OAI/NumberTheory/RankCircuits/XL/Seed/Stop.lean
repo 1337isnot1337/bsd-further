@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
+import OAI.NumberTheory.RankCircuits.XL.Seed.Dress
 
 @[expose] public section
 noncomputable section
@@ -55,7 +57,7 @@ lemma make {A : Type} [AddCommGroup A] {r : D K →+ A}
   exact ⟨⟨w.p,τ,off,(b.den_smul ..).mp (((sky _ off).fixed _).mpr
     (by rw [ec,d]))⟩,show r (post w.p (τ • b)).atom = _ by rwa [ec]⟩
 
-lemma triangle [Ells] (sky : ClearSky K S) (ne : S.Nonempty)
+lemma triangle (sky : ClearSky K S) (ne : S.Nonempty)
     {C : Type} [CommGroup C] [Finite C] (α : b.den →* C)
     (lc : ∀ᶠ g in 𝓝 (1:GQ), ∀ h, α ⟨g,h⟩ = 1)
     (unram : ∀ p ∉ S, ∀ g ∈ inertia p, ∀ t : GQ, ∀ h, α ⟨t⁻¹*loc p g*t,h⟩ = 1)
@@ -78,7 +80,7 @@ lemma triangle [Ells] (sky : ClearSky K S) (ne : S.Nonempty)
       have u := (b.glass_iff _).mp (sky _ m) _ hg t
       rw [χ.hush_smul]
       exact ⟨u,by rw [s _ u]; simp [c,u,unram p m _ hg t]⟩
-    refine ⟨χ.tint,(Ells.law ne good).smooth.post χ.tones.subtype,fun w ↦ ?_⟩
+    refine ⟨χ.tint,(Hum.reciprocity ne good).smooth.post χ.tones.subtype,fun w ↦ ?_⟩
     rw [hue sky,s _ w.f.prop]; exact dite_eq_left w.f.prop
   choose t h ht using hum
   have mix : Smooth (over K S) (AddMonoidHom.pi t) := by

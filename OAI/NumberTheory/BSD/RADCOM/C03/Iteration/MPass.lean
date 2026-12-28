@@ -133,58 +133,45 @@ end Row
 
 variable (L)
 
-def MPass (A : ∀ i, (W i).C.Ob) (l : L.g.UPLink) (B : X.C.Ob) : Prop :=
-  ∃ a : Row L, (∀ᶠ i in U, A i = a.src i) ∧ a.g = l ∧ ∃ s m, a.Tight s m ∧ L.Pass (Row.cell s) m B
+/-- A tight interval in a row witnesses a pass from that very row's source
+and link. All constructors below keep these indices exactly. -/
+inductive MPass : (∀ i, (W i).C.Ob) → L.g.UPLink → X.C.Ob → Prop where
+  | mk (a : Row L) {s m B} (tight : a.Tight s m) (pass : L.Pass (Row.cell s) m B) :
+      MPass a.src a.g B
 
 namespace MPass
 
 variable {L} {A A' : ∀ i, (W i).C.Ob} {l l' : L.g.UPLink} {B B' : X.C.Ob}
 
-theorem congr (h : L.MPass A l B) (e : ∀ᶠ i in U, A i = A' i) : L.MPass A' l B :=
-  let ⟨a, ea, k⟩ := h
-  ⟨a, (e.and ea).mono fun _ h => h.1.symm.trans h.2, k⟩
+theorem eta_src (h : L.MPass A l B) : ∀ᶠ i in U, (W i).η.ob (A i) = l.src i := by
+  cases h with
+  | mk a _ _ => exact a.eta
 
-theorem eta (h : L.MPass A l B) : X.η.ob B = l.tgt :=
-  let ⟨_, _, eq, _, _, t, p⟩ := h
-  eq ▸ (L.passLaw.typed p).2.2.2.trans t.tgt
+theorem eta (h : L.MPass A l B) : X.η.ob B = l.tgt := by
+  cases h with
+  | mk _ t p => exact (L.passLaw.typed p).2.2.2.trans t.tgt
 
-theorem bundle (h : L.MPass A l B) : X.Bundle B :=
-  let ⟨_, _, _, _, _, _, p⟩ := h
-  (L.passLaw.typed p).2.2.1
+theorem bundle (h : L.MPass A l B) : X.Bundle B := by
+  cases h with
+  | mk _ _ p => exact (L.passLaw.typed p).2.2.1
 
 variable [∀ i, (W i).Core] [FreeUl U]
 
 theorem mul (h : L.MPass A l B) (k : L.MPass A' l' B') : L.MPass (A * A') (l * l') (B * B') := by
-  obtain ⟨a, e, rfl, _, _, t, p⟩ := h
-  obtain ⟨b, f, rfl, _, _, u, q⟩ := k
-  exact ⟨
-    a.mul b,
-    (e.and f).mono (fun _ h => congrArg₂ (· * ·) h.1 h.2),
-    rfl,
-    _,
-    _,
-    t.mul u,
-    L.passLaw.pass_mul p q
-  ⟩
+  obtain ⟨a, t, p⟩ := h
+  obtain ⟨b, u, q⟩ := k
+  exact .mk (a.mul b) (t.mul u) (L.passLaw.pass_mul p q)
 
 theorem plus (h : L.MPass A l B) (k : L.MPass A' l' B')
     : L.MPass (fun i => A i ⊞ A' i) (l.plus l') (B ⊞ B') := by
-  obtain ⟨a, e, rfl, _, _, t, p⟩ := h
-  obtain ⟨b, f, rfl, _, _, u, q⟩ := k
-  exact ⟨
-    a.plus b,
-    (e.and f).mono (fun _ h => congrArg₂ (· ⊞ ·) h.1 h.2),
-    rfl,
-    _,
-    _,
-    t.plus u,
-    L.passLaw.pass_plus p q
-  ⟩
+  obtain ⟨a, t, p⟩ := h
+  obtain ⟨b, u, q⟩ := k
+  exact .mk (a.plus b) (t.plus u) (L.passLaw.pass_plus p q)
 
 theorem exists_of_row (a : Row L) : ∃ B, L.MPass a.src a.g B := by
   obtain ⟨s, m, t⟩ := a.exists_tight
   obtain ⟨_, p⟩ := L.passLaw.exists_pass t.adm m t.eta
-  exact ⟨_, a, .of_forall fun _ => rfl, rfl, s, m, t, p⟩
+  exact ⟨_, .mk a t p⟩
 
 theorem of_pass (hp : L.Pass A l B) : L.MPass A l B := by
   let b : L.BLink := ⟨_, _, _, hp⟩
@@ -197,7 +184,7 @@ theorem of_pass (hp : L.Pass A l B) : L.MPass A l B := by
     degree := b.d
     bdd := b.adm.ui.call 0
   }
-  exact ⟨a, .of_forall fun _ => rfl, rfl, _, _, a.tight_whole b.adm, hp⟩
+  exact .mk a (a.tight_whole b.adm) hp
 
 variable (A l B)
 
@@ -219,37 +206,23 @@ structure Profile (p q : ℝ) : Prop where
 variable {A l B}
 
 theorem profile (h : L.MPass A l B) : ∃ p q, Profile A l B p q := by
-  obtain ⟨a, e, rfl, _, _, tight, pass⟩ := h
+  obtain @⟨a, _, _, B, tight, pass⟩ := h
   let b : L.BLink := ⟨_, _, _, pass⟩
-  refine ⟨_, _, a.p_nonneg, a.q_nonneg, ?_, ?_, ?_, ?_⟩
+  refine ⟨_, _, a.p_nonneg, a.q_nonneg, ?_, fun {_} => tight.upper_price pass, ?_, ?_⟩
   · intro xs x r cut ev lim
-    obtain ⟨rx, le⟩ :=
-      a.relax.lower cut ((e.and ev).mono fun i h => show (W i).Reg (a.src i) (xs i) from h.1 ▸ h.2)
-        (lim.congr' (e.mono fun i eq => congrArg₂ (W i).deg eq rfl))
+    obtain ⟨rx, le⟩ := a.relax.lower cut ev lim
     obtain ⟨rX, ge⟩ := tight.lower_price pass rx
     exact ⟨rX, (sub_le_sub le le_rfl).trans ge⟩
-  · intro x rx
-    obtain ⟨xs, cut, ev, lim⟩ := tight.upper_price pass rx
-    exact ⟨
-      xs,
-      cut,
-      (e.and ev).mono fun _ h => h.1 ▸ h.2,
-      lim.congr' (e.mono fun _ eq => congrArg₂ _ eq.symm rfl)
-    ⟩
   · intro t
     rw [show (X.slope B).call t = a.C t - a.p from
         tendsto_nhds_unique (b.slope.slCall t) (tight.call t),
       sub_add_cancel]
-    apply (a.call t).congr'
-    filter_upwards [e] with i hi
-    rw [hi]
+    exact a.call t
   · intro t
     rw [show (X.slope B).put t = a.P t - a.q from
         tendsto_nhds_unique (b.slope.slPut t) (tight.put t),
       sub_add_cancel]
-    apply (a.put t).congr'
-    filter_upwards [e] with i hi
-    rw [hi]
+    exact a.put t
 
 end MPass
 end OAI.NumberTheory.BSD.RADCOM.Coh.Limit

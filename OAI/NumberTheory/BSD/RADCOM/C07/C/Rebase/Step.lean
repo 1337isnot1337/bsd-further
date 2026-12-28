@@ -27,9 +27,9 @@ open scoped Quaternion
 variable {T : Tower} {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P] {G : QGroup}
 
 namespace Coupon
-variable [T.Laws] [Laws] {c : Coupon T W.G} {F Q : Pen T W.G}
+variable [T.Laws] {c : Coupon T W.G} {F Q : Pen T W.G}
 
-omit [T.Laws] [Laws] in
+omit [T.Laws] in
 lemma Stage.add_spect (st : c.Stage F) (N) : (c.spect N).Stage (F.tensR N) :=
   (st.spect N).change (st.right.tensR (Ob.flat _)) rfl rfl
 
@@ -108,8 +108,7 @@ structure Step (Y : Tests T W.N) (R : RStep T W P p.r U) : Prop extends p.Sound 
   other {i} (hne : i ≠ p.x) (g : Panel T p.y i) {m} (hm : MeasurableSet m) :
     g.cross Y (p.after R) m = g.cross Y p.v m
 
-variable [Laws] [Eul.GramTheory] [PhaseV.MaskTheory] [VMark.PECTheory] [Coh.HJetAPI]
-  [VMark.JointTheory] (hy : Y.g.Good)
+variable (hy : Y.g.Good)
 include good hy
 
 lemma reading (s : p.Sound R) {i} (g : Panel T p.y i) {F} (hf : g.Matches (p.after R) F)
@@ -140,7 +139,7 @@ lemma active (h : Series Y.g p.r U l) (sp : p.Spare)
   rw [← p.ticket_patch good g hm hy] at ha
   exact hr.2 _ g.point_mem g.z hz a ha
 
-lemma step [VMark.VerticalTheory] [JetLaw]
+lemma step
     (h : Series Y.g p.r U l) (sp : p.Spare) :
     ∀ᶠ R in l, p.Step Y R := by
   have ha : ∀ᶠ R in l, ∀ (g : Panel T p.y p.x) m, MeasurableSet m → p.Sound R →

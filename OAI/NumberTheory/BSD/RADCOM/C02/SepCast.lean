@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepJoin
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepMap
@@ -42,7 +43,7 @@ private lemma r_cols (r : W.r B = 1) (I : Slots) :
 variable [W.G.Linear ℚ] (T : Deck S sh A B) (p : ℕ)
   (j : RowBridge (W.η.ob B) k D)
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
   (x : S.X (S.F.copy (slots D) ▣ A))
 
 omit [W.Strict] in
@@ -62,8 +63,6 @@ lemma chart_mixed (g : Mixer k D) (i) :
   unfold mixed chart OAI.NumberTheory.ShaFiniteness.Levels.sample
   rw [ind_cut_mix]
   exact T.cut_mix _ _ (isInd_ind _)
-
-variable [ScoreAPI.{1}]
 
 include j in
 lemma error_aux (r : W.r B = 1) (hx : InCap (-20) 20 x) (g : Mixer k D) :
@@ -98,7 +97,7 @@ theorem meets (one : W.r B = 1) (r : Request)
     CatMeets r (W.η.ob B) (chart (T.slots (slots r.D)) r.p x) := by
   have err (k : ℕ) [NeZero k] (g : Mixer k r.D) :
       |catDispl r (W.η.ob B) (chart (T.slots (slots r.D)) r.p x) k g -
-        Sep.displ x k g| ≤ 2 * (eps r.p / 1000) :=
+        Sep.displ x k g| ≤ 2 * (eps r.p / 1e10) :=
     error_aux T _ (join k) x one hx g
   refine {
     one := one
@@ -112,7 +111,7 @@ theorem meets (one : W.r B = 1) (r : Request)
     exact h
   · intro i
     linarith [(abs_le.mp (err _ (r.tests i).g)).2, hm.upper i, eps_pos r.p]
-  · linarith [(abs_le.mp (err _ (transpose r.D))).1, hm.lower, eps_le_one r.p]
+  · linarith [(abs_le.mp (err _ r.w.diagonal)).1, hm.lower, eps_le_one r.p]
 
 end Chart
 
@@ -124,7 +123,7 @@ def ClearHas (r : Request) (W : Coh) : Prop :=
   ∃ (B : W.C.Ob) (x : r.ix → W.G.Cut), W.Neutral B ∧
     (∀ i, W.Clear (row B r.D).total (x i)) ∧ CatMeets r (W.η.ob B) x
 
-theorem StageSep.clear_aux [RecognitionAPI.{1}] [CutAPI.{1}] [ScoreAPI.{1}]
+theorem StageSep.clear_aux [RecognitionAPI.{1}]
     [W.Strict] [W.G.Linear ℚ]
     (join : ∀ B : W.G.Ob, ∀ k D, RowBridge B k D)
     (h : StageSep d S) (supply : Supply S sh) (r : Request) (hr : d r.p ≤ r.D) :

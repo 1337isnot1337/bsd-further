@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Base.Integral
+public import OAI.NumberTheory.RankCircuits.LT.Base.Rip
 public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
 
 public section
@@ -105,40 +106,12 @@ lemma tendsto {ι : Type*} {l : Filter ι} {x : Ade K} {f : ι → Ade K} :
   rw [Function.comp_apply, show F i = _ from dite_eq_left hi]
   rfl
 
+lemma rip : Rip (fun r x => get (K:=K) r x) (fun r => B.int K r) := ⟨tendsto⟩
+
 lemma compact_box (s : ∀ r, Set (B K r)) (hs : ∀ r, IsCompact (s r))
     (he : ∀ᶠ r in cofinite, ∀ x ∈ s r, x ∈ B.int K r) :
-    IsCompact {x : Ade K | ∀ r, x r ∈ s r} := by
-  have hh (r) : CompactSpace (s r) := isCompact_iff_compactSpace.mp (hs r)
-  let f (z : ∀ r, s r) : Ade K :=
-    mk (fun r => z r) (he.mono fun r h => h _ (z r).property)
-  have hf : Continuous f :=
-    continuous_iff_continuousAt.mpr fun _ => tendsto.mpr
-      ⟨fun r => (continuous_subtype_val.comp (continuous_apply r)).tendsto _,
-        (tendsto_snd.eventually he).mono fun qr h => h _ (qr.1 qr.2).property⟩
-  convert! isCompact_range hf
-  ext x
-  exact ⟨fun h => ⟨fun r => ⟨_, h r⟩, rfl⟩, by rintro ⟨z,rfl⟩; exact fun r => (z r).property⟩
-
-lemma _root_.OAI.NumberTheory.RankCircuits.LT.eventually_all_cofinite
-    {X I : Type*} {l : Filter X} {P : X → I → Prop}
-    (h : ∀ i, ∀ᶠ x in l, P x i)
-    (he : ∀ᶠ xi in l ×ˢ cofinite, P xi.1 xi.2) : ∀ᶠ x in l, ∀ i, P x i := by
-  obtain ⟨s,hs,t,ht,hst⟩ := mem_prod_iff.mp he
-  filter_upwards [hs, (eventually_all_finite (show tᶜ.Finite from ht)).mpr (fun i _ => h i)]
-    with x hx hx' i
-  by_cases hi : i ∈ t
-  · exact hst (a:=(x,i)) ⟨hx,hi⟩
-  exact hx' i hi
-
-lemma open_box (s : ∀ r, Set (B K r)) (hs : ∀ r, IsOpen (s r))
-    (he : ∀ᶠ r in cofinite, ∀ x ∈ B.int K r, x ∈ s r) :
-    IsOpen {x : Ade K | ∀ r, x r ∈ s r} := by
-  rw [isOpen_iff_mem_nhds]
-  intro x hx
-  obtain ⟨h,hf⟩ := tendsto.mp (tendsto_id (α:=Ade K) (x:=𝓝 x))
-  exact eventually_all_cofinite (l:=𝓝 x) (P:=fun x r => x r ∈ s r)
-    (fun r => h r ((hs r).mem_nhds (hx r)))
-    ((hf.and (tendsto_snd.eventually he)).mono fun _ h => h.2 _ h.1)
+    IsCompact {x : Ade K | ∀ r, x r ∈ s r} :=
+  rip.isCompact_box (fun x hx => ⟨mk x hx, fun _ => rfl⟩) ext hs he
 
 instance : WeaklyLocallyCompactSpace (Ade K) :=
   RestrictedProduct.weaklyLocallyCompactSpace_of_cofinite

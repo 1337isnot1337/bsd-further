@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Cube
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.MomentSquare
@@ -29,11 +30,8 @@ structure Tilt (W : Web F) [Lat W] where
   continuous (A) : Continuous (@see A)
   zero (A) : see (0 : W A) = 0
   shift {A} (x : W A) (t : ℝ) : see (shift x t) = OAI.NumberTheory.HeckeWeil.AR.shift (see x) t
-  inf {A} (x y : W A) : see (x ⊓ y) = see x ⊓ see y
   sup {A} (x y : W A) : see (x ⊔ y) = see x ⊔ see y
   ten {A B} (x : W A) (y : W B) : see (x ⊗ᵍ y) = see x ⊗ᵍ see y
-  stack {A B C} (s : Split W A B C) (x y) :
-    len (see (s.stack x y)) = s.p * len (see x) + (1-s.p) * len (see y)
 
 attribute [instance] Tilt.lat Tilt.tight
 
@@ -45,19 +43,14 @@ def refl (W : Web F) [Lat W] [AllTight W] : Tilt W where
   continuous _ := continuous_id
   zero _ := rfl
   shift _ _ := rfl
-  inf _ _ := rfl
   sup _ _ := rfl
   ten _ _ := rfl
-  stack s := s.stack_len
 
 def Pair (f g : Tilt W) : Prop :=
   ∀ ⦃A⦄ (x : W A), len (f.see x) + len (g.see x) = len x + len x
 
 lemma displ_refl {A} (x y : W A) :
     displ ((refl W).see x) ((refl W).see y) = displ x y := rfl
-
-lemma dist_refl {A} (x y : W A) :
-    dist ((refl W).see x) ((refl W).see y) = dist x y := rfl
 
 lemma pair_refl (W : Web F) [Lat W] [AllTight W] : (refl W).Pair (refl W) := fun _ _ => rfl
 
@@ -72,8 +65,8 @@ lemma Pair.symm (e : f.Pair g) : g.Pair f :=
 lemma Pair.call_le (e : f.Pair g) {A} (x y : W A) (t : ℝ) :
     call (f.see x) (f.see y) t ≤ 2 * call x y t := by
   apply le_trans (le_add_of_nonneg_right (call_nonneg (g.see x) (g.see y) t))
-  unfold call gap
-  rw [← f.shift, ← f.inf, ← g.shift, ← g.inf, ← add_sub_add_comm, e, e]
+  simp only [call, gap_eq_sup]
+  rw [← f.shift, ← f.sup, ← g.shift, ← g.sup, ← add_sub_add_comm, e, e]
   exact le_of_eq (by ring)
 
 end
@@ -128,7 +121,7 @@ private lemma strip {P R C : ℝ} (r : 0 ≤ R)
     exact b n
   exact not_le.mpr zero_lt_one le
 
-variable [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}]
+variable [RevalAPI.{1}]
 variable {f g : Tilt W} (e : f.Pair g)
 include e
 
@@ -193,7 +186,7 @@ lemma len_tilt (hz : (D A).Gen z) :
   rw [h.left.length hz] at k ⊢
   linarith only [k, h.len_le e hz, h.len_le e.symm hz]
 
-omit h e [DisplAPI] [RevalAPI] [ProductDisplAPI] in
+omit h e [RevalAPI] in
 private lemma residual_lim (s : ℝ) :
     Tendsto (fun J => J^2 * (Real.exp (s/J) - (s/J + 1))) atTop (𝓝 (s^2/2)) := by
   have lim := tendsto_const_nhds.div_atTop (a := |s|^3*(4/18)) tendsto_id
@@ -233,7 +226,7 @@ end
 
 /-! ## Matching -/
 
-variable [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}]
+variable [RevalAPI.{1}]
 variable [∀ A, (D A).Laws]
 
 lemma upper (p : (D A).Align x y) (hz : (D A).Gen z) {w : Y A} (hw : (D A).rev.Gen w)

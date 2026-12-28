@@ -14,7 +14,6 @@ open OAI.NumberTheory.RankCircuits Square NSA
 
 /-- Acquire raw stations with commitments. -/
 public theorem perform
-    [PrismAPI] [Spectrum.WAPI]
     (geo : Geo.Goal) (gate : Gate.Audience) (host : Hospitality)
     (fees : ∃ K0, 10 ^ 12 ≤ K0 ∧ Uniform K0) (ready : Oracle.Ready) (mill : FQ.Delivery)
     : Delivered := by

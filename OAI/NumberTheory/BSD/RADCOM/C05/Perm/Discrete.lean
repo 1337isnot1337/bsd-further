@@ -251,24 +251,6 @@ variable {I : Type} {b : I → S → ZMod 2} {m : ℝ}
 def Separates (b : I → S → ZMod 2) (s : Finset I) (m : ℝ) : Prop :=
   ∀ i j, i ≠ j → m ≤ (s.filter fun k => b k i ≠ b k j).card
 
-omit [DecidableEq S] [Fintype S] in
-theorem Separates.reduce
-    [Fintype I] [DecidableEq I]
-    (h : Separates b univ m)
-    (s : Finset I)
-    {m' : ℝ} (le : m' + (univ.filter fun k => k ∉ s).card ≤ m)
-    : Separates b s m' := by
-  intro i j ne
-  have sub
-      : (univ.filter fun k => b k i ≠ b k j)
-        ⊆ (s.filter fun k => b k i ≠ b k j) ∪ (univ.filter fun k => k ∉ s) := by
-    intro k hk
-    by_cases t : k ∈ s <;> simp [t, (mem_filter.mp hk).2]
-  have c := (card_le_card sub).trans (card_union_le ..)
-  have r := (Nat.cast_le (α := ℝ)).mpr c
-  rw [Nat.cast_add] at r
-  linarith [h i j ne]
-
 theorem Regular.trace
     (h : Width W) (g : Regular W (shifts S) G) (x) (a)
     {s : Finset I}

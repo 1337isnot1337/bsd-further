@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Horizontal
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 import OAI.NumberTheory.BSD.RADCOM.Cat.Meets.Basic
 
 /-!
@@ -107,8 +107,6 @@ lemma frac_identity {G : Type*} (B : Box) {n : ℝ} (hn : 0 < n) (t : ℝ) :
     ← add_one_mul, mul_one, div_eq_mul_inv, mul_inv_rev]
   field_simp
 
-variable [PacketRF.Pricing] [JetLaw]
-
 lemma envelope_zero (hq : q.Full y c K) (p : Pair y) (B : Box) (w : ℝ)
     (hb : 0 < b) (hn : 0 < n) {r : ℝ} (hr : 0 ≤ r) :
     Envelope (q.gS (p.D b n) B w) (W.η.ob (W.unary 0 n))
@@ -161,11 +159,10 @@ lemma envelope_tag (hq : q.Full y c K) (p : Pair y) (B : Box) (w i : ℝ)
 
 end
 
-variable [PacketRF.Pricing] [JetLaw] [Coh.HJetAPI]
-
+-- The color equality selects h at the call site. The bound itself is uniform in h.
 lemma envelope {E : Curve} {h : Color} {q : PacketRF W P (h.curve E)} {c K : ℝ}
     (hq : q.Full y c K) (p : Pair y) (s : Pair z) (B : Box) (w : ℝ)
-    (hc : color s.i = h) (hb : 0 < b) {r : ℝ} (hr : 0 ≤ r) :
+    (_hc : color s.i = h) (hb : 0 < b) {r : ℝ} (hr : 0 ≤ r) :
     ∃ C : ℝ, ∀ n, 0 < n →
       Envelope (q.gS (p.D b n) B w) (W.η.ob (W.horiz E (s.D b n)))
         (fun g => q.cut (p.D b n) B w p.row g r)
@@ -180,7 +177,7 @@ lemma envelope {E : Curve} {h : Color} {q : PacketRF W P (h.curve E)} {c K : ℝ
   have dis : Disjoint ({s.i} : Finset ℕ) (z.erase s.i) := by simp
   rw [Pair.plain, W.horiz_add E ha.toPD hd.toPD dis, W.horiz_axis E _ hn,
     W.η.ob_mul (W.η.dom_all _) (W.η.dom_all _), mul_right_comm]
-  simp only [W.hjet_add_left E ha hd dis (by simp) hc, W.hjet_axis E hc hn]
+  simp only [W.hjet_add_left E ha hd dis (Finset.mem_singleton_self _), W.hjet_axis]
   exact (envelope_tag hq p B w s.i hb hn hr).tensor Z
 
 end OAI.NumberTheory.BSD.RADCOM.SecondDiff

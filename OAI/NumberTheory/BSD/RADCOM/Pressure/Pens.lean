@@ -224,19 +224,13 @@ lemma continuous_iff :
 
 @[fun_prop] lemma continuous_single {f : α → ℝ} {g : α → L}
     (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun x ↦ single (f x) (g x)) := continuous_mk
-      (continuous_pi (fun _ ↦ hf)) (continuous_pi (fun _ ↦ hg))
+    Continuous (fun x ↦ single (f x) (g x)) := by
+  unfold single; fun_prop
 
 @[fun_prop] lemma continuous_append {q : α → Pens κ L}
     (hp : Continuous p) (hq : Continuous q) :
     Continuous (fun x ↦ (p x).append (q x)) := by
-  apply continuous_mk <;> apply continuous_pi
-  · rintro (i|i)
-    · exact (continuous_apply i).comp (continuous_w.comp hp)
-    · exact (continuous_apply i).comp (continuous_w.comp hq)
-  · rintro (i|i)
-    · exact (continuous_apply i).comp (continuous_tgt.comp hp)
-    · exact (continuous_apply i).comp (continuous_tgt.comp hq)
+  apply continuous_mk <;> refine continuous_pi ?_ <;> rintro (i|i) <;> dsimp <;> fun_prop
 
 @[fun_prop] lemma continuous_push {f : α → ℝ} {g : α → L}
     (hp : Continuous p) (hf : Continuous f) (hg : Continuous g) :
@@ -245,17 +239,14 @@ lemma continuous_iff :
 
 lemma continuous_map [TopologicalSpace M] {f : α → L → M}
     (hp : Continuous p) (hf : Continuous (Function.uncurry f)) :
-    Continuous (fun x ↦ (p x).map (f x)) :=
-  continuous_mk (continuous_w.comp hp) (continuous_pi fun i ↦
-    hf.comp (continuous_id.prodMk ((continuous_apply i).comp (continuous_tgt.comp hp))))
+    Continuous (fun x ↦ (p x).map (f x)) := by
+  unfold map; fun_prop
 
 @[fun_prop] lemma continuous_loss [Fintype ι] [ValLat L]
     [ContinuousInf L] [ContinuousLen L] {x : α → L}
     (hp : Continuous p) (hx : Continuous x) :
-    Continuous (fun i ↦ (p i).loss (x i)) :=
-  continuous_finsetSum _ (fun i _ ↦
-    ((continuous_apply i).comp (continuous_w.comp hp)).mul
-      (hx.gap ((continuous_apply i).comp (continuous_tgt.comp hp))))
+    Continuous (fun i ↦ (p i).loss (x i)) := by
+  unfold loss; fun_prop
 
 end Topology
 end OAI.NumberTheory.BSD.RADCOM.Pens

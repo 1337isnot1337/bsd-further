@@ -15,7 +15,7 @@ variable {p : Nat.Primes} {k : ℕ}
 open Analytic Analytic.Radicals
 variable {E : WeierstrassCurve ℚ} {P : Harbor E X} {N : ℕ}
 
-variable [E.IsElliptic] [Geometry] {W : GRep p} (r : Realization E W)
+variable [E.IsElliptic] {W : GRep p} (r : Realization E W)
 
 lemma strand_exists (P : Harbor E X) (k : ℕ) :
     ∃ f : Lane p →ₗ[ℤ_[p]] V p, ∀ v x, Tag r P k v x → Rep (p.val^k) (f v) x := by

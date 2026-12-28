@@ -38,6 +38,24 @@ lemma SmallGrowth.disk (h : SmallGrowth f) {a} (ha : f a ≠ 0) {δ : ℝ} (hδ 
 
 namespace Entire
 
+/-- On the outer circle each root factor is at least as large in norm
+as at the center. Freeze those factors there and use the maximum principle. -/
+lemma factor_bound (hf : Entire f) {a w : ℂ} {R r C : ℝ} (hr : 0 < r) (h : 2 * R ≤ r)
+    {g : ℂ → ℂ} (hg : Differentiable ℂ g)
+    (bound : ∀ z ∈ sphere a r, ‖(∏ u ∈ hf.disk a R, (z - u.val)) * g z‖ ≤ C)
+    (hw : w ∈ ball a r) : ‖(∏ u ∈ hf.disk a R, (a - u.val)) * g w‖ ≤ C := by
+  refine norm_le_of_forall_mem_frontier_norm_le isBounded_ball (hg.const_mul _).diffContOnCl
+    ?_ (subset_closure hw)
+  rw [frontier_ball _ hr.ne']
+  intro z hz
+  refine le_trans ?_ (bound z hz)
+  rw [norm_mul, norm_mul]
+  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+  simp only [norm_prod, ← dist_eq_norm]
+  refine Finset.prod_le_prod₀ (fun _ _ => dist_nonneg) fun u hu => ?_
+  rw [dist_comm a]
+  linarith only [h, hf.mem_disk.mp hu, mem_sphere.mp hz, dist_triangle z u.val a]
+
 /-- Formula for a difference of log derivatives by contributions from the roots,
 with disk cutoff going to infinity. -/
 lemma approx (hf : Entire f) (hs : SmallGrowth f) {a b : ℂ} (ha : f a ≠ 0) (hb : f b ≠ 0) :
@@ -46,7 +64,7 @@ lemma approx (hf : Entire f) (hs : SmallGrowth f) {a b : ℂ} (ha : f a ≠ 0) (
     atTop (𝓝 (logDeriv f a - logDeriv f b)) := by
   rw [Metric.tendsto_nhds]
   intro ε he
-  let δ := ε / (8 * (dist b a + 1))
+  let δ := ε / (4 * (dist b a + 1))
   have hδ : 0 < δ := by unfold δ; positivity
   filter_upwards [hs.disk ha hδ, eventually_gt_atTop (dist b a)] with R hh hz
   have hR : 0 < R := dist_nonneg.trans_lt hz
@@ -57,21 +75,10 @@ lemma approx (hf : Entire f) (hs : SmallGrowth f) {a b : ℂ} (ha : f a ≠ 0) (
   have hp : 0 < ‖P a‖ := by
     rw [eq] at ha
     exact norm_pos_iff.mpr (left_ne_zero_of_mul ha)
-  -- Pass relative growth bound to g: on radius 8R each removed factor is larger
-  -- (or as large) in modulus as at a. Then use maximum principle.
   have hg' (w) (hw : w ∈ ball a (4 * R)) : ‖g w‖ ≤ ‖g a‖ * Real.exp (δ * R ^ 2) := by
-    refine norm_le_of_forall_mem_frontier_norm_le (U := ball a (8 * R)) isBounded_ball
-      hg.diff.diffContOnCl ?_ (subset_closure (ball_subset_ball (by linarith) hw))
-    intro z hz
-    rw [frontier_ball _ (by positivity)] at hz
-    rw [← mul_le_mul_iff_right₀ hp]
-    specialize hh z hz
-    rw [eq, eq, norm_mul, norm_mul, mul_assoc] at hh
-    refine le_trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)) hh
-    simp only [P, norm_prod, ← dist_eq_norm]
-    refine Finset.prod_le_prod₀ (fun _ _ => dist_nonneg) (fun r hr => ?_)
-    rw [dist_comm a]
-    linarith only [hf.mem_disk.mp hr, mem_sphere.mp hz, dist_triangle z r.val a]
+    rw [← mul_le_mul_iff_right₀ hp, ← norm_mul, ← mul_assoc, ← norm_mul, ← eq a]
+    exact hf.factor_bound (r := 8 * R) (by positivity) (by linarith) hg.diff
+      (fun z hz => (eq z) ▸ hh z hz) (ball_subset_ball (by linarith) hw)
   -- So the g contribution to the difference of log derivatives is negligible.
   have key := logDeriv_dist hR (by positivity) hg.diff.differentiableOn hn hg' hz
   have hd (z) (hz : f z ≠ 0) :

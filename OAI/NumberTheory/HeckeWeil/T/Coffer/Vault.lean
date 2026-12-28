@@ -170,42 +170,36 @@ theorem Vault.exit
     : Tests A c (bits (Till K) + b) L v := by
   obtain ⟨hv, u, hu, h⟩ := h
   choose I tI hi w j e g using h
-  let U (t) := Finset.univ.filter fun i => 0 ≤ j t i ∧ (Raw.of L (w t i)).obj ≠ 0
-  let R (t) := (U t).image (w t)
-  refine ⟨Finset.univ.biUnion R, ?_, ?_, ?_⟩
+  let R t := Finset.univ.image (w t)
+  let tests := (Finset.univ.biUnion R).filter fun y => (Raw.of L y).obj ∈ A
+  refine ⟨tests, ?_, fun _ hy => (Finset.mem_filter.mp hy).2, ?_⟩
   · rw [two_add, rpow_bits]
     calc
       _ ≤ ∑ t, ((R t).card : ℝ) := by
         rw [← Nat.cast_sum]
-        exact_mod_cast Finset.card_biUnion_le
+        exact_mod_cast (Finset.card_filter_le _ _).trans Finset.card_biUnion_le
       _ ≤ ∑ _t : Till K, (2 : ℝ) ^ b := by
         refine Finset.sum_le_sum fun t _ => le_trans ?_ (hi t)
-        exact_mod_cast (Finset.card_image_le.trans (U t).card_le_univ)
+        exact_mod_cast (Finset.card_image_le.trans (Finset.univ : Finset (I t)).card_le_univ)
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  · intro y hy
-    obtain ⟨t, _, hy⟩ := Finset.mem_biUnion.mp hy
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-    obtain ⟨_, hj, hne⟩ := Finset.mem_filter.mp hi
-    exact hw _ _ ((g t i).2 hne) hne hj
   · intro f hf hz
     have hf' : IntegralEntries f := fun x => (hf x inferInstance).1
-    have eq (t) : ∑ x, f x * v x = ∑ i, ∑ x, f x * w t i x := by
+    let D t := Finset.univ.filter fun i => j t i < 0
+    have fits (t) (i) (hi : i ∈ D t) : Fits t (w t i) (u t) := by
+      have hj := (Finset.mem_filter.mp hi).2
+      exact (g t i).1.mono (add_le_of_nonpos_right (by exact_mod_cast hj.le))
+    -- A term outside D is either zero or an allowed test annihilated by f.
+    have eq (t) : ∑ x, f x * v x = ∑ i ∈ D t, ∑ x, f x * w t i x := by
       simp_rw [e t, Finset.mul_sum]
-      exact Finset.sum_comm
-    have hterm (t i) : (∑ x, f x * w t i x = 0) ∨ Fits t (w t i) (u t) := by
-      rcases lt_or_ge (j t i) 0 with h | h
-      · right
-        exact (g t i).1.mono (add_le_of_nonpos_right (by exact_mod_cast h.le))
-      left
+      rw [Finset.sum_comm]
+      symm
+      refine Finset.sum_subset (Finset.subset_univ _) fun i _ hi => ?_
       by_cases hne : (Raw.of L (w t i)).obj = 0
-      · rw [show w t i = 0 from Raw.obj_zero.mp hne]
-        simp
-      exact hz _
-        (Finset.mem_biUnion.mpr ⟨
-          t,
-          Finset.mem_univ _,
-          Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h, hne⟩)
-        ⟩)
+      · simp [show w t i = 0 from Raw.obj_zero.mp hne]
+      have hj : 0 ≤ j t i := by simpa [D] using hi
+      refine hz _ (Finset.mem_filter.mpr ⟨?_, hw _ _ ((g t i).2 hne) hne hj⟩)
+      exact Finset.mem_biUnion.mpr
+        ⟨t, Finset.mem_univ _, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩
     apply exit_zero (fun t => u t + (b + c + bits X)) _ (solid_dot hf' hv)
     · rw [tax_add, tax_const]
       linarith only [hu, hneg]
@@ -213,11 +207,8 @@ theorem Vault.exit
       let t : Till K := .inr σ
       rw [eq t, map_sum]
       calc
-        _ ≤ ∑ _i : I t, (2 : ℝ) ^ (bits X) * (2 ^ c * 2 ^ (u t)) := by
-          refine (norm_sum_le ..).trans (Finset.sum_le_sum fun i _ => ?_)
-          rcases hterm t i with h | h
-          · rw [h, map_zero, norm_zero]
-            positivity
+        _ ≤ ∑ _i ∈ D t, (2 : ℝ) ^ (bits X) * (2 ^ c * 2 ^ (u t)) := by
+          refine (norm_sum_le ..).trans (Finset.sum_le_sum fun i hi => ?_)
           rw [map_sum]
           refine le_trans ?_
             (mul_le_mul_of_nonneg_right (card_le_rpow_bits X)
@@ -225,19 +216,18 @@ theorem Vault.exit
           rw [← Finset.card_univ, ← nsmul_eq_mul, ← Finset.sum_const]
           refine (norm_sum_le ..).trans (Finset.sum_le_sum fun x _ => ?_)
           rw [map_mul, norm_mul]
-          exact mul_le_mul ((hf x inferInstance).2 σ.embedding) (h.entry x) (by positivity)
+          exact mul_le_mul ((hf x inferInstance).2 σ.embedding) ((fits t i hi).entry x) (by positivity)
             (by positivity)
         _ ≤ (2 : ℝ) ^ b * (2 ^ (bits X) * (2 ^ c * 2 ^ (u t))) := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          exact mul_le_mul_of_nonneg_right (hi _) (by positivity)
+          rw [Finset.sum_const, nsmul_eq_mul]
+          exact mul_le_mul_of_nonneg_right
+            (le_trans (by exact_mod_cast (D t).card_le_univ) (hi t)) (by positivity)
         _ = _ := by rw [two_add, two_add, two_add]; dsimp [t]; ring
     · intro w
       rw [eq (.inl w)]
       apply Small.sum
-      intro i _
-      rcases hterm (.inl w) i with h | h
-      · rw [h]; exact Small.zero
-      refine Small.sum _ _ fun x _ => ((Small.of_int (hf' x)).mul (h x)).mono ?_
+      intro i hi
+      refine Small.sum _ _ fun x _ => ((Small.of_int (hf' x)).mul (fits _ i hi x)).mono ?_
       linarith only [hb, hc, bits_nonneg X]
 
 end Exit

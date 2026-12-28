@@ -40,7 +40,7 @@ lemma cofinal_split (hn : H.dom.Nonempty) :
     Cofinal H.supp (boxDom F.dom G.dom) :=
   p.cofinal (df.cofinal (p.nonempty_iff.mp hn).1) (dg.cofinal (p.nonempty_iff.mp hn).2)
 
-variable [T.Laws] [Steps]
+variable [T.Laws]
 
 lemma le_of_split (hx : H.Stable X) (hy : H.LexCut Y)
     (h : ∀ ⦃u v⦄, u ∈ F.dom → v ∈ G.dom → X (u+v) ≤ Y (u+v)) :
@@ -118,7 +118,7 @@ lemma overHull : (H.over (F.prod G).dom).Product F G where
 lemma overHull_lex (hh : H.Lex) : (H.over (F.prod G).dom).Lex :=
   hh.over (j.prod_dom_subset hh.toDomain) ((j.overHull df dg).domain df dg)
 
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 lemma lexBoxCut (hh : H.Lex)
     (h : (H.over (F.prod G).dom).LexBoxCut F.dom G.dom X R) :

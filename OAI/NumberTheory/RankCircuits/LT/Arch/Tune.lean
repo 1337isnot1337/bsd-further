@@ -70,7 +70,7 @@ lemma wave_compact : HasCompactSupport p.wave := by
   constructor <;> linarith [Real.exp_pos t, Real.exp_pos (-t),
     Real.add_one_le_exp t, Real.add_one_le_exp (-t)]
 
-lemma wave_integral_pos (hp : 0 ≤ p.wave) (ht : 0 < p.wave 0) :
+lemma wave_integral_pos (hp : 0 ≤ p.wave) {t : ℝ} (ht : 0 < p.wave t) :
     0 < ∫ t, p.wave t :=
   integral_pos_of_integrable_nonneg_nonzero p.wave_smooth.continuous
     (p.wave_smooth.continuous.integrable_of_hasCompactSupport p.wave_compact)
@@ -231,10 +231,7 @@ lemma exists_knob_far (b : ℝ) : ∃ h : Knob, ∀ t, |t| ≤ b → h.curve t =
       (Real.cosh_lt_cosh.2 (show |b| < _ by rw [abs_of_pos (by positivity : 0 < |b|+1)]; linarith))
       (by norm_num)))
   have hw : 0 ≤ p.wave := fun t ↦ hp (2 * Real.cosh t)
-  have hi : 0 < ∫ t, p.wave t :=
-    integral_pos_of_integrable_nonneg_nonzero p.wave_smooth.continuous
-      (p.wave_smooth.continuous.integrable_of_hasCompactSupport p.wave_compact)
-      hw (x := |b|+1) hy.ne'
+  have hi := p.wave_integral_pos hw hy
   obtain ⟨r,hr⟩ := p.exists_odd
   obtain ⟨c,hc⟩ := p.exists_complex
   obtain ⟨k,hk,-⟩ :=

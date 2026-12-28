@@ -31,7 +31,6 @@ open scoped unitInterval
 
 variable {W : Coh} [W.Metric] {A B : W.C.Ob} {x y : W.G.Back.NFlag} {X : W.G.Back.Cut}
 variable {f : W.C.Back.Arr} {ι : Type*}
-variable [BackAPI]
 
 /-! ## Regular simple flags -/
 
@@ -55,25 +54,12 @@ variable [BackAPI]
 
 namespace StepF
 
-@[wt] theorem inf (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x ⊓ y) := by
-  have e : x.host = y.host := hx.host.trans hy.host.symm
-  refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.inf hy.simple e⟩
-  rw [cut_inf e]
-  exact (hx.regular t).inf (hy.regular t)
-
-@[wt] theorem sup (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x ⊔ y) := by
-  have e : x.host = y.host := hx.host.trans hy.host.symm
-  refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.sup hy.simple e⟩
-  rw [cut_sup e]
-  exact (hx.regular t).sup (hy.regular t)
-
 @[wt] theorem add (hx : W.StepF A x) (hy : W.StepF A y) : W.StepF A (x + y) := by
   have e : x.host = y.host := hx.host.trans hy.host.symm
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.add hy.simple e⟩
   exact hx.simple.rec_cut_add e t (W.Regular A)
     (fun s => (hx.regular s).inf (hy.regular _)) (fun _ _ => Regular.sup)
 
-omit [BackAPI] in
 @[wt] theorem shift (hx : W.StepF A x) (a : ℝ) : W.StepF A (x.shift a) := by
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.shift a⟩
   rw [cut_shift]
@@ -115,16 +101,6 @@ end StepF
   · exact a.free_full
   · exact a.free_bot
 
-@[wt] theorem Free.test_indic (h : W.Free A X) :
-    W.TestF A ((W.H A).indic X) := by
-  refine ⟨⟨rfl, fun u => ?_⟩, simple_indic ..⟩
-  rw [cut_indic h.le]
-  split
-  · exact h.neutral.free_full
-  split
-  · exact h
-  · exact h.neutral.free_bot
-
 namespace TestF
 
 @[wt] theorem inf (hx : W.TestF A x) (hy : W.TestF A y) : W.TestF A (x ⊓ y) := by
@@ -145,7 +121,6 @@ namespace TestF
   exact hx.simple.rec_cut_add e t (W.Free A)
     (fun s => (hx.free s).inf (hy.free _)) (fun _ _ => Free.sup)
 
-omit [BackAPI] in
 @[wt] theorem shift (hx : W.TestF A x) (a : ℝ) : W.TestF A (x.shift a) := by
   refine ⟨⟨hx.host, fun t => ?_⟩, hx.simple.shift a⟩
   rw [cut_shift]

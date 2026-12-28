@@ -65,7 +65,7 @@ lemma front_hom (h : Good d m c) (s) :
       (by simpa using T.adm_baseMult (hB.allowed.sub hA.allowed) hx)
 
 variable {T W} [T.Laws] (M : Mix T W a) [M.Preliminary]
-    [Pen.Laws] {b : Frame a} {Q : HMat ℕ}
+    {b : Frame a} {Q : HMat ℕ}
 
 lemma lift_hom (hq : b.Fits Q d) (h : Good d m c) :
     ∃ f, ((M.pen b).shift (-d)).Hom

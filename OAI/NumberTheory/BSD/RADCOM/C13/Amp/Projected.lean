@@ -52,7 +52,7 @@ lemma stable (hx : F.Projected X) : F.Stable X := by
   obtain ⟨_,_,_,_,_,d,hy,ha,h⟩ := hx
   exact (hy.map d.ge ha).congr h
 
-variable [T.Laws] [Steps] [C.Length] [C.Reg]
+variable [T.Laws] [C.Length] [C.Reg]
 
 lemma lex [C.Ranked] (hx : F.Projected X) (hf : F.Ex) (hd : F.dom = all F.supp) :
     F.LexCut X := by

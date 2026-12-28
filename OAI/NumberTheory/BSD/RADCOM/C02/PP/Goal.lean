@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Tile
 public import OAI.NumberTheory.BSD.RADCOM.C02.PP.Word
@@ -57,32 +58,16 @@ abbrev changeGate {A B : Rows ι} {L M : Layout τ} (g : A.Gate B) (r : L.Hom M)
 abbrev Realizer (X : Tile ι τ) (W : Web (realm ι τ)) :=
   ∀ ⦃A L⦄, X A L → W (row A L)
 
-/-- Splits for balanced blocks. -/
-abbrev Grading (W : Web (realm ι τ)) [Lat W] :=
-  ∀ ⦃A B⦄, Bal A B → ∀ L, Moment.Split W (row (A.sum B) L) (row A L) (row B L)
-
 variable (E : Env X)
 variable {W : Web (realm ι τ)}
 
-section
-variable [Lat W]
-variable (pt : Realizer X W) (s : Grading W)
-
-/-- Projection of a generator. -/
-def Shadow {A L} (y : W (row A L)) : Prop :=
-  ∃ B, ∃ h : Bal A B, ∃ x : X (A.sum B) L, E.Gen x ∧ y = (s h L).proj (pt x)
-
-/-- Restriction after projection. -/
-def Packed {A L} (z : W (row A L)) : Prop :=
-  ∃ C, ∃ h : Bal C A, ∃ y : W (row (C.sum A) L),
-    z = (s h L).ker y ∧ Shadow E pt s y ∧ Shadow E pt s ((s h L).proj y)
-
-structure Graded (s : Grading W) : Prop where
-  sum {A B L} (h : Bal A B) {x : X A L} {y : X B L} (hx : E.Gen x) (hy : E.Gen y) :
-    pt (X.sum x y) = (s h L).stack (pt x) (pt y)
-  dense (A L) : Dense {z : W (row A L) | Packed E pt s z}
-
-end
+/-- In a balanced sum, testing a generator against a shifted origin on the first block
+suffices to determine the tensor probe. -/
+def Graded [Lat W] (pt : Realizer X W) : Prop :=
+  ∀ ⦃Z⦄ (v : W Z),
+    (∀ ⦃A B L⦄, Bal A B → ∀ ⦃z : X (A.sum B) L⦄, E.Gen z →
+      Moment.Test v (pt z) (fun t => pt (X.sum (X.lift (X A L).o (-2*t)) (X B L).o))) →
+    ∀ A L z, Moment.residue v (z : W (row A L)) = 0
 
 /-- Auxiliary distance for cube comparison. -/
 structure Aux (d : ∀ ⦃A L⦄, X A L → X A L → ℝ) : Prop where
@@ -138,7 +123,7 @@ structure Works [Lat W] [LooseData W] (pt : Realizer X W) : Prop where
   approx {A L} {x y : X A L} (hx : E.Gen x) (hy : E.Gen y)
       {r} (hr : dist (pt x) (pt y) ^ 2 / 2 < r) :
     ∃ d, Aux E d ∧ d x y ^ 2 / 2 < r
-  graded : ∃ s : Grading W, Graded E pt s
+  graded : Graded E pt
   controlled : Controlled E pt
 
 end OAI.NumberTheory.BSD.RADCOM.PP

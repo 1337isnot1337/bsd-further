@@ -31,7 +31,7 @@ theorem eqOn : F.EqOn G (grid S b) :=
       rintro _ _ _ _ ⟨_, hc, rfl⟩ hi hq hs
       rw [hf.map hc hq hs hi, hg.map hc hq hs hi])
 
-theorem iso [Pen.Laws] : ∃ f, F.Iso G f := ⟨
+theorem iso : ∃ f, F.Iso G f := ⟨
   _,
   ((hf.eqOn hg).isoOn.extend hf.lex hg.lex (Set.subset_inter hf.grid_subset hg.grid_subset)
     (by rw [hg.supp]; exact grid_cofinal _ _)).1
@@ -41,8 +41,7 @@ end Cable.Rep
 
 namespace Engine
 
-variable [Pen.Laws]
-  {W : Coh} [W.Strict] [W.C.Linear KB]
+variable {W : Coh} [W.Strict] [W.C.Linear KB]
   {v : W.Place} {d : ℝ} {ω : v.Ev} {Y : Tests T W.C} (e : Engine d ω Y)
   {X Z : Cable T W.C} {F G H : Pen T W.C} {c : Widths}
 include e
@@ -53,7 +52,7 @@ theorem charge_eq (h : X.Sound (v.Flat d) S b) (hf : X.Rep S b F) (hc : Above b 
     e.iso (h.killed_sound e.pos.le h.rep_pen) (h.killed_sound e.pos.le hf)
       (h.rep_pen.supp.trans hf.supp.symm) (h.rep_pen.iso hf) (h.rep_pen.mem hc) (hf.mem hc)]
 
-variable [EvalFlatTheory] [W.C.Compatible KB]
+variable [W.C.Compatible KB]
 
 private theorem charge_joint
     (hx : X.Sound (v.Flat d) S b) (hz : Z.Sound (v.Flat d) U b) (hd : Disjoint S U)

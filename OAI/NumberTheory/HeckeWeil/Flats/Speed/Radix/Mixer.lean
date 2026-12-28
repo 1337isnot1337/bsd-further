@@ -2,6 +2,8 @@
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Bag
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Potential
+import Mathlib.Order.UpperLower.CompleteLattice
+import Mathlib.Data.Set.Card
 
 @[expose] public section
 noncomputable section
@@ -29,91 +31,63 @@ def Mixer (t : ℕ) (σ : Equiv.Perm (I × Fin b)) :=
     pop (fun p => y p ≠ u p.2) ≤ Nat.card (I × Fin b) / t ^ 8
 
 private lemma compare_prefix {p q : Fin b → Prop} (hp : Antitone p) (hq : Antitone q) :
-    p ≤ q ∨ q ≤ p := by
-  by_cases h : ∃ j, p j ∧ ¬ q j
-  · right
-    obtain ⟨j, pj, nj⟩ := h
-    intro k qk
-    rcases le_total k j with le | le
-    · exact hp le pj
-    · exact (nj (hq le qk)).elim
-  · left
-    exact fun j pj => by_contra (fun nj => h ⟨j, pj, nj⟩)
+    p ≤ q ∨ q ≤ p :=
+  (isLowerSet_setOfPred.mpr hp).total (isLowerSet_setOfPred.mpr hq)
 
-lemma eq_of_pop [Finite I] {p q : I → Prop} (h : p ≤ q) (eq : pop p = pop q) : p = q := by
-  have := pop_sdiff_add h
-  exact le_antisymm h (fun i g => by_contra (fun n =>
-    pop_zero.mp (show pop (fun j => q j ∧ ¬ p j) = 0 by omega) i ⟨g, n⟩))
+-- Row prefixes form a chain, so their sizes distinguish them.
+private def prefixSize (s : LowerSet (Fin b)) : Fin (b + 1) :=
+  ⟨(s : Set (Fin b)).ncard, Nat.lt_succ_of_le
+    ((Set.ncard_le_card _).trans (Nat.card_fin b).le)⟩
 
-private abbrev Initial (b : ℕ) := {p : Fin b → Prop // Antitone p}
-
-private lemma initial_le : Nat.card (Initial b) ≤ b + 1 := by
-  let f (p : Initial b) : Fin (b + 1) := ⟨pop p.1, Nat.lt_succ_of_le
-    ((pop_le _).trans (Nat.card_fin b).le)⟩
-  refine (Nat.card_le_card_of_injective f ?_).trans (Nat.card_fin _).le
-  intro p q h
-  have eq : pop p.1 = pop q.1 := congrArg Fin.val h
-  apply Subtype.ext
-  cases compare_prefix p.2 q.2 with
-  | inl le => exact eq_of_pop le eq
-  | inr le => exact (eq_of_pop le eq.symm).symm
+private lemma prefixSize_strictMono : StrictMono (prefixSize (b := b)) :=
+  fun _ _ h => Set.ncard_lt_ncard h
 
 /-- Row-prefixes discrepancy vs row unions. -/
 private def Cuts (t : ℕ) (σ : Equiv.Perm (I × Fin b)) :=
   ∀ (p : I × Fin b → Prop) (z : I → Prop),
     (∀ i, Antitone (fun j => p (i, j))) →
-    gap p (fun ij => z ij.1) σ ≤ Nat.card (I × Fin b) / (t : ℝ) ^ 16
+    gap p (fun ij => z ij.1) σ ≤ Nat.card (I × Fin b) / (2 * (t : ℝ) ^ 9)
 
 variable [Finite I] [Nonempty I]
 
-private lemma cuts_exists (ht : 256 ≤ t) (hb : b = t ^ 128) :
+private lemma cuts_exists (ht : 256 ≤ t) (hb : b = t ^ 32) :
     ∃ σ : Equiv.Perm (I × Fin b), Cuts t σ := by
   have : Nonempty (Fin b) := ⟨⟨0, by oom⟩⟩
-  let K := I → Initial b × Prop
-  have card : (Nat.card K : ℝ) ≤ exp ((Nat.card I : ℝ) * (256 * t)) := by
+  have inj := (prefixSize_strictMono (b := b)).injective
+  have : Finite (LowerSet (Fin b)) := Finite.of_injective _ inj
+  let K := I → LowerSet (Fin b) × Prop
+  have t1 : (256 : ℝ) ≤ t := by exact_mod_cast ht
+  have t0 : (0 : ℝ) < t := by linarith
+  -- Reserve half of the discrepancy budget for the number of tests.
+  have card : (Nat.card K : ℝ) ≤ exp (Nat.card I * ((t : ℝ) ^ 14 / 8)) := by
     rw [exp_nat_mul]
     dsimp [K]
     rw [Nat.card_fun, Nat.card_prod,
       show Nat.card Prop = 2 by rw [Nat.card_eq_fintype_card, Fintype.card_prop], Nat.cast_pow]
     apply pow_le_pow_left₀ (by positivity)
-    -- `Nat.card (Initial b) * 2 ≤ (b + 1) * 2 ≤ t ^ 129 ≤ exp t ^ 129`.
-    have hb1 : Nat.card (Initial b) * 2 ≤ t ^ 129 := by
-      have := initial_le (b := b)
-      have : 1 ≤ t ^ 128 := Nat.one_le_pow _ _ (by omega)
-      calc Nat.card (Initial b) * 2 ≤ 4 * t ^ 128 := by rw [hb] at *; linarith
-        _ ≤ t * t ^ 128 := by gcongr; omega
-        _ = t ^ 129 := by ring
-    calc ((Nat.card (Initial b) * 2 : ℕ) : ℝ) ≤ (t : ℝ) ^ 129 := by exact_mod_cast hb1
-      _ ≤ exp t ^ 129 := by gcongr; linarith [add_one_le_exp (t : ℝ)]
-      _ = exp (129 * t) := by rw [← exp_nat_mul]; norm_num
-      _ ≤ exp (256 * t) := by gcongr; norm_num
+    have size := (Nat.card_le_card_of_injective _ inj).trans (Nat.card_fin _).le
+    have h : (33 : ℝ) * 8 ≤ t ^ 13 :=
+      le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) t1 13)
+    calc
+      _ ≤ (t : ℝ) ^ 33 := by
+        exact_mod_cast (show Nat.card (LowerSet (Fin b)) * 2 ≤ t ^ 33 by oom)
+      _ ≤ exp t ^ 33 := by gcongr; linarith [add_one_le_exp (t : ℝ)]
+      _ = exp (33 * t) := by rw [← exp_nat_mul]; norm_num
+      _ ≤ _ := by rw [exp_le_exp, pow_succ _ 13]; linarith [mul_le_mul_of_nonneg_right h t0.le]
+  -- At slope 1/(2t^9), the quadratic cost is exactly the other half.
   obtain ⟨σ, h⟩ := potential
-    (fun k : K => fun ij : I × Fin b => (k ij.1).1.1 ij.2)
-    (fun k ij => (k ij.1).2) (t := 1 / (t : ℝ) ^ 32) (by positivity)
-    (div_le_one_of_le₀ (one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ t))) (by positivity)) card
+    (fun k : K => fun ij : I × Fin b => ij.2 ∈ (k ij.1).1)
+    (fun k ij => (k ij.1).2) (t := 1 / (2 * (t : ℝ) ^ 9)) (by positivity)
+    (div_le_one_of_le₀ (by linarith [show (1 : ℝ) ≤ t ^ 9 from one_le_pow₀ (by linarith)])
+      (by positivity)) card
   refine ⟨σ, fun p z hp => ?_⟩
-  specialize h (fun i => (⟨_, hp i⟩, z i))
-  change 1 / (t : ℝ) ^ 32 * gap p (fun ij => z ij.1) σ ≤ _ at h
-  rw [Nat.card_prod, Nat.card_fin] at h ⊢
-  -- Multiply `h` by `t ^ 32`; then `256 * t ^ 33 + t ^ 96 / 2 ≤ t ^ 112` since `256 ≤ t`.
-  subst hb
-  push_cast at h ⊢
-  have t1 : (256 : ℝ) ≤ t := by exact_mod_cast ht
-  have t0 : (0 : ℝ) < t := by linarith
-  have key : 256 * (t : ℝ) ^ 33 + t ^ 96 / 2 ≤ t ^ 112 := by
-    have a : 256 * (t : ℝ) ^ 33 ≤ t ^ 96 / 2 := by
-      have : (256 : ℝ) * 2 ≤ t ^ 63 :=
-        le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) t1 63)
-      nlinarith [pow_pos t0 33]
-    have b : (t : ℝ) ^ 96 ≤ t ^ 112 := pow_le_pow_right₀ (by linarith) (by norm_num)
-    linarith
+  specialize h (fun i => (⟨_, isLowerSet_setOfPred.mpr (hp i)⟩, z i))
   rw [one_div, inv_mul_le_iff₀ (by positivity)] at h
-  calc gap p (fun ij => z ij.1) σ
-      ≤ (t : ℝ) ^ 32 * (Nat.card I * (256 * t) + ((t : ℝ) ^ 32)⁻¹ ^ 2 *
-          (Nat.card I * (t : ℝ) ^ 128) / 2) := h
-    _ = Nat.card I * (256 * t ^ 33 + t ^ 96 / 2) := by field_simp
-    _ ≤ Nat.card I * t ^ 112 := by gcongr
-    _ = Nat.card I * (t : ℝ) ^ 128 / t ^ 16 := by field_simp
+  refine h.trans_eq ?_
+  rw [Nat.card_prod, Nat.card_fin, hb]
+  push_cast
+  field_simp
+  ring
 
 omit [Nonempty I] in
 private lemma hamming (x y z : I → Prop) (eq : pop x = pop y)
@@ -152,7 +126,7 @@ private lemma binary (hb : 0 < b) {σ : Equiv.Perm (I × Fin b)} (K : Cuts t σ)
     (hy : Antitone y)
     (row : ∀ i, Same (fun j => q (i, j)) (fun j => p (σ (i, j))))
     (eq : pop q = pop (fun ij : I × Fin b => y ij.2)) :
-    (pop (fun ij => q ij ≠ y ij.2) : ℝ) ≤ 2 * (Nat.card (I × Fin b) / (t : ℝ) ^ 16) := by
+    (pop (fun ij => q ij ≠ y ij.2) : ℝ) ≤ 2 * (Nat.card (I × Fin b) / (2 * (t : ℝ) ^ 9)) := by
   let z i := y ≤ fun j => q (i, j)
   have d : pop q = pop p := ((Same.row row).trans (Same.pull _ _)).pop id
   have e : pop (fun ij => q ij ∧ z ij.1) = pop (fun ij => p (σ ij) ∧ z ij.1) :=
@@ -164,7 +138,7 @@ private lemma binary (hb : 0 < b) {σ : Equiv.Perm (I × Fin b)} (K : Cuts t σ)
   · exact fun ⟨i, j⟩ => ⟨fun h => h j, fun h => (compare_prefix (hq i) hy).resolve_right h j⟩
 
 /-- Existence of a two-sort mixer; union bound over label thresholds. -/
-lemma mixer (ht : 256 ≤ t) (hb : b = t ^ 128) :
+lemma mixer (ht : 256 ≤ t) (hb : b = t ^ 32) :
     ∃ σ : Equiv.Perm (I × Fin b), Mixer t σ := by
   obtain ⟨σ, K⟩ := cuts_exists (I := I) ht hb
   refine ⟨σ, ?_⟩
@@ -177,7 +151,7 @@ lemma mixer (ht : 256 ≤ t) (hb : b = t ^ 128) :
     · exact ⟨y ij, by simp [p, lt]⟩
     · exact ⟨u ij.2, by simp [p, lt]⟩
   have high : ((∑ v, pop (p v) : ℕ) : ℝ) ≤
-      ∑ _v : Fin t, 2 * (Nat.card (I × Fin b) / (t : ℝ) ^ 16) := by
+      ∑ _v : Fin t, 2 * (Nat.card (I × Fin b) / (2 * (t : ℝ) ^ 9)) := by
     rw [Nat.cast_sum]
     refine Finset.sum_le_sum fun v _ => ?_
     exact binary (by oom) K (fun ij => x ij ≤ v) (fun ij => y ij ≤ v) (fun j => u j ≤ v)
@@ -187,18 +161,12 @@ lemma mixer (ht : 256 ≤ t) (hb : b = t ^ 128) :
       (fun i => (row i).map (· ≤ v)) (eq.pop (· ≤ v))
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at high
   rw [Nat.le_div_iff_mul_le (by oom)]
-  -- `pop ≤ 2 * t * N / t ^ 16`, and `2 / t ^ 7 ≤ 1`.
-  have t1 : (256 : ℝ) ≤ t := by exact_mod_cast ht
-  have hl : (pop (fun ij => y ij ≠ u ij.2) : ℝ) ≤
-      t * (2 * (Nat.card (I × Fin b) / (t : ℝ) ^ 16)) := (Nat.cast_le.mpr low).trans high
-  have : (pop (fun ij => y ij ≠ u ij.2) : ℝ) * t ^ 8 ≤ Nat.card (I × Fin b) :=
-    calc _ ≤ t * (2 * (Nat.card (I × Fin b) / (t : ℝ) ^ 16)) * t ^ 8 := by gcongr
-      _ = Nat.card (I × Fin b) * (2 / t ^ 7) := by field_simp
-      _ ≤ Nat.card (I × Fin b) * 1 := by
-        gcongr
-        rw [div_le_one (by positivity)]
-        exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) t1 7)
-      _ = Nat.card (I × Fin b) := mul_one _
-  exact_mod_cast this
+  -- The t thresholds and the factor two from Hamming distance use the full budget.
+  have t0 : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
+  have total := mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr low).trans high)
+    (pow_nonneg t0.le 8)
+  rw [show (t : ℝ) * (2 * (Nat.card (I × Fin b) / (2 * (t : ℝ) ^ 9))) * t ^ 8 =
+    Nat.card (I × Fin b) by field_simp] at total
+  exact_mod_cast total
 
 end OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix

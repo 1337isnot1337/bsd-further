@@ -48,59 +48,157 @@ instance : Lat (web E) where
 instance : AllTight (web E) where
   tight {a} x := BT.tight (X := Space E a.1 a.2) x
 
-lemma average {x y z : ℝ}
-    (h : mass (A.sum B) * z = mass A * x + mass B * y) :
-    z = mass A / mass (A.sum B) * x + (1 - mass A / mass (A.sum B)) * y := by
-  rw [one_sub_div (mass_ne _), show mass (A.sum B) - mass A = mass B by
-    rw [mass_sum, add_sub_cancel_left]]
-  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, ← h]
-  exact (mul_div_cancel_left₀ _ (mass_ne _)).symm
-
-def grading (E : Env X) [E.Laws] : Grading (web E) := fun A B b _ => {
-  p := mass A / mass (A.sum B)
-  pos := div_pos (mass_pos _) (mass_pos _)
-  lt := (div_lt_one (mass_pos _)).mpr (by rw [mass_sum]; exact lt_add_of_pos_right _ (mass_pos _))
-  stack := plus b
-  proj := left b
-  ker := right b
-  proj_cont := continuous_left _
-  ker_cont := continuous_right _
-  stack_zero := plus_zero b
-  stack_len := fun _ _ => average (plus_len b ..)
-  stack_shift := plus_shift b
-  stack_inf := plus_inf b
-  join := fun h => (split b _ h).1
-  meet := fun h => (split b _ h).2
-  mix := fun x x' y y' _ u v => average (plus_mix b x x' y y' u v)
-}
-
 def point (E : Env X) [E.Laws] : Realizer X (web E) := fun _ _ x => put (letter E x)
 
 lemma point_gen {x : X A L} (hx : E.Gen x) : point E x = put (atom hx) := by
   rw [point, letter_eq hx]
 
-lemma shadow {P : Obj E A L} (s : Spot P) :
-    Shadow E (point E) (grading E) (put P) := by
-  obtain ⟨_,b,x,hx,rfl⟩ := s.std
-  refine ⟨_,b,x,hx,?_⟩
-  rw [point_gen hx]
-  exact (left_put b ..).symm
+open Filter Topology Optics
 
-lemma packed (P : Obj E A L) : Packed E (point E) (grading E) (put P) := by
-  obtain ⟨_,b,Y,s,rfl⟩ := P.restrict
-  refine ⟨_,b,put Y,(right_put b ..).symm,shadow s,?_⟩
-  change Shadow E (point E) (grading E) (left b (put Y))
-  rw [left_put]
-  exact shadow (s.project _)
+/-! ## Testing the tensor probe on presentations
 
-lemma graded (E : Env X) [E.Laws] : Graded E (point E) (grading E) where
-  sum b _ _ hx hy := by
-    rw [point_gen (hx.sum hy b), point_gen hx, point_gen hy, ← sum_atom _ hx hy]
-    exact (plus_put b ..).symm
-  dense A L :=
-    (densePut (E := E) (A := A) (L := L)).mono
-      (show Set.range put ⊆ {z : Space E A L | Packed E (point E) (grading E) z}
-       from by rintro _ ⟨P,rfl⟩; exact packed P)
+We work before completion for all operations on the right. The only continuity step
+in direct-sum additivity is in the left input of the probe. -/
+private lemma size_sum (b : Bal A B) (P : Obj E A L) (Q : Obj E B L) :
+    mass (A.sum B) * size (put (sum b P Q)) ^ 2 =
+      mass A * size (put P) ^ 2 + mass B * size (put Q) ^ 2 := by
+  simp only [size, ← put_zero, ← sum_zero b, dist_put, Reach.d_sum]
+
+variable (v : web E (row Z N))
+
+/-- Probe residue weighted by row mass, additive under direct sum. -/
+private def weighted (P : Obj E A L) := mass A * Moment.residue v (put P : web E (row A L))
+
+private lemma weighted_sum (b : Bal A B) (P : Obj E A L) (Q : Obj E B L) :
+    weighted v (sum b P Q) = weighted v P + weighted v Q := by
+  have mixed :
+      mass (A.sum B) * size (tensor v (put (sum b P Q))) ^ 2 =
+        mass A * size (tensor v (put P)) ^ 2 + mass B * size (tensor v (put Q)) ^ 2 := by
+    revert v
+    refine extend₁ (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    intro U
+    have d := size_sum (Bal.rfl.prod b) (ten U P) (ten U Q)
+    rw [← ten_sum b, ← move_refl_right, ← motion_put, size, ← motion_zero (.prodAdd Z A B) (.refl _),
+      motion_dist] at d
+    rw [tensor_put, tensor_put, tensor_put]
+    apply mul_left_cancel₀ (mass_ne Z)
+    simpa only [size, mass_sum, mass_prod, mul_add, add_mul, mul_assoc] using d
+  have ell : mass (A.sum B) * len (put (sum b P Q)) =
+      mass A * len (put P) + mass B * len (put Q) := by
+    rw [put_len, put_len, put_len, (regular_final E).sum_eq]
+  simp only [weighted, Moment.residue, probe, coupling, Web.ten_zero, dist_origin_left]
+  linear_combination mixed / 2 - size_sum b P Q / 2 - len v * ell -
+    (size v ^ 2 / 2) * mass_sum A B
+
+private lemma weighted_lift (t : ℝ) : weighted v ((0 : Obj E A L).lift t) = 0 := by
+  rw [weighted, Moment.residue, put_lift, put_zero, probe_shift, probe_zero, len_shift,
+    Lat.rate_one, len_zero, len_zero]
+  ring
+
+private def crop (P : Obj E A L) (t : ℝ) :=
+  P ⊓ (0 : Obj E A L).lift t ⊔ (0 : Obj E A L).lift (-t)
+
+private lemma put_crop (P : Obj E A L) (t : ℝ) :
+    put (crop P t) = clip (put P) (-t) t := by
+  rw [crop, put_sup, put_inf, put_lift, put_lift, put_zero]
+  rfl
+
+private def levels (b : Bal A B) (t : ℝ) : Obj E (A.sum B) L :=
+  sum b ((0 : Obj E A L).lift (-t)) ((0 : Obj E B L).lift t)
+
+private lemma crop_split (b : Bal A B) (P : Obj E (A.sum B) L) {t : ℝ} (ht : 0 < t) :
+    crop P t ⊔ levels b t = sum b (proj (.std b) (crop P t)) ((0 : Obj E B L).lift t) ∧
+    crop P t ⊓ levels b t = sum b ((0 : Obj E A L).lift (-t)) (ker (.std b) (crop P t)) := by
+  apply splitting
+  · rw [sum_lift, sum_zero]
+    exact le_sup_right
+  · rw [sum_lift, sum_zero]
+    exact sup_le inf_le_right (lift_mono _ (neg_le_self ht.le))
+
+private lemma continuous_residue : Continuous (Moment.residue (B := row A L) v) := by
+  unfold Moment.residue probe coupling
+  fun_prop
+
+/-- Scaled contractions on presentations carry a clipping sequence to the same limit
+as the original presentation. No extension of the operator is needed. -/
+private lemma weighted_limit (f : Obj E A L → Obj E B L)
+    (h : ∀ P Q, mass B * (reach_final E).d (f P) (f Q) ^ 2 ≤
+      mass A * (reach_final E).d P Q ^ 2) (P : Obj E A L) :
+    Tendsto (fun t => weighted v (f (crop P t))) atTop (𝓝 (weighted v (f P))) := by
+  suffices a : Tendsto (fun t => put (f (crop P t))) atTop (𝓝 (put (f P))) from
+    (((continuous_residue v).tendsto _).comp a).const_mul _
+  have g := tendsto_iff_dist_tendsto_zero.mp (bt_tight (put P)).tendsto_clip
+  have k := (((g.pow 2).const_mul (mass A)).div_const (mass B)).sqrt
+  simp only [zero_pow (by decide : 2 ≠ 0), mul_zero, zero_div, Real.sqrt_zero] at k
+  refine tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero (fun _ => dist_nonneg) (fun t => ?_) k)
+  apply Real.le_sqrt_of_sq_le
+  rw [← put_crop, le_div_iff₀' (mass_pos B)]
+  exact h _ _
+
+/-- Joining the clipped presentation to the two levels retains its projected
+component. The remaining block is an anchor and contributes zero. -/
+private lemma weighted_proj_limit (b : Bal A B) (P : Obj E (A.sum B) L) :
+    Tendsto (fun t => weighted v (crop P t ⊔ levels b t)) atTop (𝓝 (weighted v (proj (.std b) P))) := by
+  refine (weighted_limit v (proj (.std b)) ((reach_final E).d_proj _) P).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  rw [(crop_split b P ht).1, weighted_sum, weighted_lift, add_zero]
+
+/-- The meet similarly retains the kernel. Use modularity before taking the limit. -/
+private lemma weighted_grade (b : Bal A B) (P : Obj E (A.sum B) L) :
+    weighted v (ker (.std b) P) + weighted v (proj (.std b) P) = weighted v P := by
+  have lim := weighted_limit v (ker (.std b)) ((reach_final E).d_ker _) P
+  have lim' := ((continuous_residue v).tendsto (put P)).comp (bt_tight _).tendsto_clip
+  refine tendsto_nhds_unique_of_eventuallyEq
+    (lim.add (weighted_proj_limit v b P)) (lim'.const_mul (mass (A.sum B))) ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  have j := congrArg (weighted v) (crop_split b P ht).2
+  rw [weighted_sum, weighted_lift, zero_add] at j
+  have k : weighted v (levels b t : Obj E _ L) = 0 := by
+    rw [levels, weighted_sum, weighted_lift, weighted_lift, zero_add]
+  rw [← j, ← add_zero (mass _ * _), ← k]
+  simp only [weighted, Moment.residue, Function.comp_apply, put_inf, put_sup, ← mul_add]
+  rw [← put_crop P t, ← add_sub_add_comm, ← add_sub_add_comm, probe_modular, ← mul_add,
+    len_val, mul_add]
+
+private lemma axis_align (b : Bal A B) {t : ℝ} (ht : 0 < t) :
+    shift (0 ⊓ put (levels b t : Obj E _ L)) t = 0 ⊔ put (levels b t : Obj E _ L) := by
+  have a : crop (0 : Obj E (A.sum B) L) t = 0 := by
+    have l := lift_mono (0 : Obj E (A.sum B) L) (neg_nonpos.mpr ht.le)
+    have h := lift_mono (0 : Obj E (A.sum B) L) ht.le
+    rw [lift_zero] at l h
+    rw [crop, inf_eq_left.mpr h, sup_eq_left.mpr l]
+  obtain ⟨j,m⟩ := crop_split b (0 : Obj E _ L) ht
+  rw [a, ker_zero] at m
+  rw [a, proj_zero] at j
+  rw [← put_zero, ← put_inf, ← put_sup, m, j, ← put_lift, ← sum_lift, lift_lift,
+    neg_add_cancel, lift_zero]
+
+lemma graded (E : Env X) [E.Laws] : Graded E (point E) := by
+  rintro ⟨Z,N⟩ v tests A L
+  -- Every spot is a projection of a generator.
+  have spot {A} (P : Obj E A L) (s : Spot P) : weighted v P = 0 := by
+    obtain ⟨B,b,x,hx,rfl⟩ := s.std
+    have T := tests b hx
+    have ax (t : ℝ) :
+        shift (point E (X.sum (X.lift (X A L).o (-2*t)) (X B L).o)) t = put (levels b t) := by
+      have g := (Env.Laws.gen_o (E := E) A L).lift (-2*t)
+      rw [point_gen (g.sum (Env.Laws.gen_o ..) b), ← sum_atom _ g (Env.Laws.gen_o ..),
+        ← put_lift, ← sum_lift]
+      change put (sum b (((0 : Obj E A L).lift (-2*t)).lift t) _) = _
+      rw [lift_lift, show -2*t+t = -t by ring]
+      rfl
+    simp only [Moment.Test, ax, point_gen hx] at T
+    have h := (T (fun _ ht => axis_align b ht)).const_mul (mass (A.sum B))
+    rw [mul_zero] at h
+    refine tendsto_nhds_unique (weighted_proj_limit v b (atom hx)) (h.congr fun t => ?_)
+    rw [weighted, put_sup, put_crop]
+  -- Every presentation is a kernel of a spot whose projection is again a spot.
+  refine extend₁ (isClosed_eq (continuous_residue v) continuous_const) ?_
+  intro P
+  obtain ⟨_,b,Q,s,rfl⟩ := P.restrict
+  have h := weighted_grade v b Q
+  rw [spot _ (s.project _), spot Q s, add_zero] at h
+  exact (mul_eq_zero.mp h).resolve_left (mass_ne _)
 
 lemma actsThrough (E : Env X) [E.Laws] : ActsThrough X (web E) := by
   intro u L hu A B M g h e r
@@ -157,7 +255,7 @@ lemma works (E : Env X) [E.Laws] [LooseData (web E)]
   approx hx hy _ hr := by
     rw [point_gen hx, point_gen hy] at hr
     exact (reach_final E).approx hx hy hr
-  graded := ⟨grading E, graded E⟩
+  graded := graded E
   controlled := controlled E
 
 end Target

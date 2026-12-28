@@ -17,7 +17,7 @@ open Gate Gems FQ NSA Growth HX ScaleSeq
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
 namespace Run
-variable [PrismAPI] (z : Run) [z.toPlayhouse.OffBook]
+variable (z : Run) [z.toPlayhouse.OffBook]
 
 abbrev flotilla : Buoyant z.base where
   master := z.fleet
@@ -27,8 +27,6 @@ abbrev flotilla : Buoyant z.base where
   legal_hot := z.legal_raft
   legal_hotPair := z.legal_raft₂
   germ := z.deep
-
-variable [Spectrum.WAPI]
 
 lemma fair (g : Provisions z.p)
     {t : Printing z.sheets} (col : z.Colored t) :

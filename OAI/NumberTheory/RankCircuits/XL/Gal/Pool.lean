@@ -42,17 +42,51 @@ lemma pool_dry (z : ι → Lifting r) : Dry (pool z) := by
     obtain ⟨b,hb⟩ := hy
     exact ⟨_, fun i => (ha i).mul (hb i)⟩
 
+open Module in
+lemma ball_lattice {p : ℕ} [Fact p.Prime] {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℚ_[p] V] [Module ℤ_[p] V] [IsScalarTower ℤ_[p] ℚ_[p] V]
+    (E : Submodule ℚ_[p] V) [FiniteDimensional ℚ_[p] E] :
+    ∃ M : Submodule ℤ_[p] V, M.FG ∧ ∀ x ∈ E, ‖x‖ ≤ 1 → x ∈ M := by
+  let b := finBasis ℚ_[p] E
+  let f i := LinearMap.toContinuousLinearMap (b.coord i)
+  choose c hc using fun i => NormedField.exists_lt_norm ℚ_[p] ‖f i‖
+  refine ⟨Submodule.span _ (Set.range fun i => c i • (b i).val),
+    Submodule.fg_span (Set.finite_range _), fun x hx h => ?_⟩
+  let y : E := ⟨x,hx⟩
+  change y.val ∈ _
+  rw [← b.sum_repr y, Submodule.coe_sum]
+  refine Submodule.sum_mem _ (fun i _ => ?_)
+  have hn : 0 < ‖c i‖ := (norm_nonneg (f i)).trans_lt (hc i)
+  have ha : ‖f i y / c i‖ ≤ 1 := by
+    rw [norm_div, div_le_one hn]
+    exact ((f i).le_opNorm y).trans
+      ((mul_le_of_le_one_right (norm_nonneg (f i)) h).trans (hc i).le)
+  let a : ℤ_[p] := ⟨_, ha⟩
+  have e : f i y = algebraMap ℤ_[p] ℚ_[p] a * c i := by
+    rw [PadicInt.algebraMap_apply]
+    exact (div_mul_cancel₀ _ (norm_pos_iff.mp hn)).symm
+  change f i y • (b i).val ∈ _
+  rw [e, mul_smul, algebraMap_smul]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+
 lemma pool_fg [Finite ι] [ContinuousMul G] [BaireSpace G] [CompactSpace G]
     (z : ι → Lifting r) : (pool z).toSubmodule.FG := by
   choose E hfin he using fun i => ql_matrix_range (z i).rho (z i).continuous
-  apply (mint_fg E hfin).of_le
-  change pool z ≤ mint E
-  exact pool_le.mpr fun g i j => mem_mint.mpr fun k =>
-    ⟨he k g i j, ((z k).reduction g i j).norm_le⟩
+  -- The field condition follows on the generators. The common residue
+  -- condition already bounds every coordinate by one.
+  let F i := (E i).toSubalgebra.toSubmodule
+  have (i : ι) : FiniteDimensional ℚ_[p] (F i) := hfin i
+  choose M fg mem using fun i => ball_lattice (F i)
+  refine (Submodule.fg_pi fg).of_le fun x hx i _ => ?_
+  have sub : pool z ≤ ((E i).toSubalgebra.restrictScalars ℤ_[p]).comap
+      (Pi.evalAlgHom ℤ_[p] (fun _ : ι => QL p) i) :=
+    pool_le.mpr fun g j k => he i g j k
+  obtain ⟨a, ha⟩ := pool_dry z x hx
+  exact mem i _ (sub hx) (ha i).norm_le
 
 lemma pool_compact [Finite ι] [ContinuousMul G] [BaireSpace G] [CompactSpace G]
     (z : ι → Lifting r) : IsCompact (pool z : Set (ι → QL p)) :=
-  sample_compact (pool_fg z)
+  Submodule.isCompact_of_fg (pool_fg z)
 
 namespace Tap
 

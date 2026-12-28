@@ -14,7 +14,6 @@ open NSA Growth
 open NumberField WPrism
 
 open HX Filter Params
-variable [PrismAPI]
 
 class Fair (z : Boat) : Prop extends
     SectionPage z.toPlates, ColdPage z.toPlates, PlusPage z.toPlates where

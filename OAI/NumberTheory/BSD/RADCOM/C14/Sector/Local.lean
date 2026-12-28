@@ -20,11 +20,11 @@ structure Frame (v : W.Place) (h : ℝ) : Prop where
   ext : v.Extended
   nn : 0 ≤ h
 
-variable [BackAPI] [BackLocal] [W.Strict]
+variable [W.Strict]
 variable {v : W.Place} {h : ℝ}
 variable {A B : W.C.Ob} {U V : ι → W.C.Back.Cut}
 
-omit [Fintype ι] [BackLocal] [W.Strict] in
+omit [Fintype ι] [W.Strict] in
 lemma bar_le (v : W.Place) (h : ℝ) (i : ι) : Z.bar v h i ≤ (v.bred h Z.E).full :=
   v.bar_le ..
 
@@ -39,7 +39,7 @@ private lemma cyl_sup (e : v.Extended) (hh : 0 ≤ h) (a : W.Bundle A) (b : W.Bu
   rw [← v.bar_full hh a]
   exact fun _ _ => e.bar_rmul_sup hh ⟨a,le_rfl⟩ b
 
-omit [Fintype ι] [BackLocal] [W.Strict] in
+omit [Fintype ι] [W.Strict] in
 private theorem local_below (u : ∀ i, U i ≤ (v.bred h A).full)
     : ∀ i, U i ⊛ Z.bar v h i ≤ (v.bred h A).full ⊛ Z.bar v h i := fun i =>
   rmul_mono (u i) le_rfl
@@ -61,7 +61,6 @@ lemma lsum_inf (z : Z.Frame v h) (a : W.Bundle A)
   rw [(z.direct a).sup_inf_sup (local_below Z u) (local_below Z w)]
   exact Finset.sup_congr rfl (fun i _ => inf_rmul (u i) (w i) (Z.bar_le ..))
 
-omit [BackAPI] in
 lemma lsum_sup (z : Z.Frame v h) (a : W.Bundle A)
     (u : ∀ i, U i ≤ (v.bred h A).full) (w : ∀ i, V i ≤ (v.bred h A).full) :
     Z.lsum v h (fun i => U i ⊔ V i) = Z.lsum v h U ⊔ Z.lsum v h V := by
@@ -89,7 +88,6 @@ lemma d1_lsum (z : Z.Frame v h) (a : W.Bundle A)
       ∑ i, W.bmass.d1 (U i) (V i) * len (Z.part i) := by
   simp only [Charge.d1, z.gap_lsum a u w, z.gap_lsum a w u, add_mul, Finset.sum_add_distrib]
 
-omit [BackAPI] [BackLocal] in
 private theorem eq_of_le
     {C : Sheet} {q : C.Charge} {X Y Z : C.Cut}
     (s : q.Strict Z) (hy : Y ≤ Z) (l : X ≤ Y) (e : q Y ≤ q X)

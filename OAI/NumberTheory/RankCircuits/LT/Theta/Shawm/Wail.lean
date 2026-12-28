@@ -107,7 +107,7 @@ lemma phase_small {g : GL2 v.F} (hc : g.c = 0) (ha : g.a ≠ 0) (z y : t.J v) :
   have hd := bottom_ne _ hc
   field_simp
 
-variable [CFT.Post] (t v)
+variable (t v)
 
 lemma prefactor_big {g : GL2 v.F} (hc : g.c ≠ 0) (ha : g.a ≠ 0) :
     t.swell v g.c / t.strike v 1 * t.strike v (g.a / g.c / (det g).val) =
@@ -213,7 +213,6 @@ lemma wail_scalar (hf : t.Reed v f) (a : v.Fˣ) (g : GL2 v.F) (x : t.J v) :
   rw [← mul_assoc (t.ι v _),← map_mul,inv_mul_cancel₀ a.ne_zero,map_one]
   simp [chirp]
 
-omit [CFT.Post] in
 lemma wail_diagD (a : v.Fˣ) (x : t.J v) :
     t.wail v f (diagD a) x = t.swell v a * f (t.ι v a.val⁻¹ * x) := by
   rw [wail_small _ _ _ (diagD_c _)]

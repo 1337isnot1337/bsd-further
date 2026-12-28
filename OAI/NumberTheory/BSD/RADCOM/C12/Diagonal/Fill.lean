@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Linearity
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Doubling
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Values
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-! # Changing curve: quotient family -/
 
@@ -18,7 +19,7 @@ open scoped Quaternion RealInnerProductSpace
 
 variable
   {T : Tower} {W : Coh}
-  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB] [Pen.Laws] [GramTheory]
+  [T.Laws] [W.Metric] [W.Strict] [W.TensorCompat] [W.Linear KB]
 
 variable {y : Desk T W} (l : y.Travel)
 variable {u : HMat ℕ} {f g : T.A}

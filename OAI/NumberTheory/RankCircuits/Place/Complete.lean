@@ -55,7 +55,7 @@ lemma round_arch (a : Divisor K) (ha : adelicCost K ≤ a.deg) (x : K) (y : Arch
         ← exp_log (deg_cast_pos K), ← exp_add, exp_le_one_iff]
       unfold flatCost
       unfold adelicCost at ha
-      nlinarith [Divisor.log_nat_nonneg (finrank ℚ K)]
+      nlinarith [Real.log_natCast_nonneg (finrank ℚ K)]
 
 lemma approx (a : Divisor K) (ha : adelicCost K ≤ a.deg)
     (b : Place K → K) (hb : ∀ᶠ v in cofinite, b v = 0)

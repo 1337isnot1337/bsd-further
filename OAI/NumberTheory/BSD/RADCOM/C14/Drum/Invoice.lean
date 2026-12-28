@@ -24,8 +24,7 @@ def Invoice (S T : W.C.Ob) (f : W.C.Back.Arr) (X Y U : W.G.Back.Cut)
 
 namespace Invoice
 
-variable [BackAPI] [BackLocal]
-  {S T : W.C.Ob} {f : W.C.Back.Arr} {X Y U : W.G.Back.Cut}
+variable {S T : W.C.Ob} {f : W.C.Back.Arr} {X Y U : W.G.Back.Cut}
 
 lemma full (x : W.Regular S X) (u : W.Regular S U)
     {p : Nat.Primes} {d : ℝ} (hd : 0 ≤ d)

@@ -93,11 +93,11 @@ lemma enhancedWT (hf : Quasi f) (X : Obj (Em S.G B)) (Y : Obj (Em S.G A))
   have k : size (twist f (ind Y) (ind X)) ^ 2 = len (twist f (ind Y) (ind X)) := by
     rw [← Em.size_val, ← Em.len_val, hf.val_twist, Gate.size_act, Gate.len_act,
       size_sq_tensor, len_tensor]
-    simp [ind_size_sq, ind_len]
+    simp [size_sq_ind, len_ind]
   have h : S.emH (twist f (ind Y) (ind X)) = S.emH (ind X) + S.emH (ind Y) := by
     rw [Sys.emH, hf.val_twist, S.h_act, S.h_tensor, add_comm]
-  rw [← h, ind_meet, hf.ind_pushObj, ← hf.port_twist _ cx.2,
-    ind_join, hf.ind_pullObj, sup_comm, ← hf.ker_twist cy.1]
+  rw [← h, ind_inf, hf.ind_pushObj, ← hf.port_twist _ cx.2,
+    ind_sup, hf.ind_pullObj, sup_comm, ← hf.ker_twist cy.1]
   refine le_trans (add_le_add le_rfl (WithTop.coe_le_coe.mpr (le_of_eq ?_)))
     (ENProof.grade_both S (hf.twist_cap cy cx) k V t ht)
   refine Finset.sum_congr rfl fun v hv => ?_
@@ -160,7 +160,7 @@ public theorem pullObj_tiny (hf : Quasi f) {g : Value A B} (ht : Tiny (f - g))
 
 public theorem pullObj_add (hf : Quasi f) {g : Value A B} (hg : Quasi g) (X : Obj (Em G B)) :
     pullObj (f + g) X ≤ pullObj f X ⊔ pullObj g X := by
-  rw [← ind_le_ind_iff, (hf.add hg).ind_pullObj, ind_join, hf.ind_pullObj, hg.ind_pullObj]
+  rw [← ind_le_ind_iff, (hf.add hg).ind_pullObj, ind_sup, hf.ind_pullObj, hg.ind_pullObj]
   exact hf.pull_add hg _ _
 
 public theorem pullObj_comp (hf : Quasi f) {C} {g : Value C A} (hg : Quasi g)

@@ -60,8 +60,4 @@ def Supply (F : PhaseRF W P G) : Prop :=
             B.ell = ℓ → 0 < B.h
               → ∃ c : Cell W.G, ∃ label turn, c.Realizes F B label turn ∧ c.Cheap F B M K
 
-class SeparatorThm : Prop where
-  separates {W : Coh} [W.Here] {P : GoodSet} {G : QGroup} {F : PhaseRF W P G}
-    : F.Valid → Supply F → F.Separates
-
 end OAI.NumberTheory.BSD.RADCOM.Trials

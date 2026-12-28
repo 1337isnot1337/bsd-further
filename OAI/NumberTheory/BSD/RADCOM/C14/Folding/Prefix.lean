@@ -19,7 +19,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Place
 
 open Sheet Ob Arr Cut
 
-variable {W : Coh} [W.Strict] [BackLocal] (v : W.Place)
+variable {W : Coh} [W.Strict] (v : W.Place)
   {A B : W.C.Ob} {U V : W.C.Back.Cut} {h s t : ℝ}
 
 def pfx (h : ℝ) (A : W.C.Ob) (s : ℝ) : W.C.Back.Cut :=
@@ -77,8 +77,6 @@ theorem ker_tail (p : 0 ≤ s) (l : s ≤ h) (a : W.Bundle A) :
     (v.tail s h A).ker = v.pfx h A s :=
   (v.shortExact_paste p l a).eq.symm
 
-variable [BackAPI]
-
 theorem pfx_mul_right (p : 0 ≤ s) (l : s ≤ h) (A B) :
     v.pfx h (A*B) s = v.pfx h A s ⊛ (v.bred h B).full := by
   rw [← v.rmul_full_bred (p.trans l) (v.pfx_le p l A),
@@ -89,7 +87,6 @@ theorem pfx_mul_left (p : 0 ≤ s) (l : s ≤ h) (A B) :
   rw [← v.full_bred_rmul (p.trans l) A (v.pfx_le p l B),
     pfx, v.paste_mul_left p l, (v.mono_paste p l B).im_full_rmul, pfx]
 
-omit [BackLocal] in
 theorem tail_comp (p : 0 ≤ s) (st : s ≤ t) (h : ℝ) (A) :
     (v.bline s).id * v.tail (t-s) (h-s) A ⊚ v.tail s h A =
       v.tail t h A := by

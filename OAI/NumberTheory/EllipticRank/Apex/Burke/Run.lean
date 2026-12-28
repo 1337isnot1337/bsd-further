@@ -16,9 +16,6 @@ variable {I X : Type} {m : ℕ}
 /-- Scan: first k transitions. -/
 def run (f : Fin m → X → X) (x : X) (k : Fin (m + 1)) : X := Fin.induction x f k
 
-@[simp]
-theorem run_zero (f : Fin m → X → X) (x) : run f x 0 = x := rfl
-
 theorem run_succ (f : Fin m → X → X) (x) (k : Fin m)
     : run f x k.succ = f k (run f x k.castSucc) := by
   simp [run]

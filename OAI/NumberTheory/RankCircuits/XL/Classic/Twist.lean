@@ -15,29 +15,33 @@ open OAI.NumberTheory.Transcendence.MixedTate.Modular Filter
 
 variable {M : ℕ} [NeZero M] {a : ℕ → ℂ}
 
-theorem ripple (ha : a ∈ repertoire) (j : ZMod M)
-    : (fun n : ℕ => a n * ZMod.stdAddChar (j * (n : ZMod M))) ∈ repertoire := by
-  obtain ⟨f, hs⟩ := ha
-  refine ⟨f.slash (Umat (j.val / M)), ?_⟩
-  rw [Tone.val_slash]
-  convert hs.shift (j.val/M) using 1
-  funext n
-  have hj := ZMod.stdAddChar_coe (N := M) ((j.val : ℤ) * n)
-  push_cast at hj ⊢
-  rw [ZMod.natCast_zmod_val] at hj
-  rw [hj, ← Complex.exp_nat_mul]
-  ring_nf
-
-theorem filter_notes (ha : a ∈ repertoire) (c : ZMod M → ℂ)
-    : (fun n : ℕ => c n * a n) ∈ repertoire := by
+open UpperHalfPlane ModularForm in
+/-- A periodic multiplier is a finite linear combination of additive
+characters. Each character comes from a rational translation of the form. -/
+theorem Score.periodic_mul {f : ℍ → ℂ} (hs : Score f a) (V : Submodule ℂ (ℕ → ℂ))
+    (shift : ∀ r : ℚ, ∀ b, Score (f ∣[(2:ℤ)] Umat r) b → b ∈ V) (c : ZMod M → ℂ) :
+    (fun n : ℕ => c n * a n) ∈ V := by
+  have ripple (j : ZMod M) : (fun n : ℕ => a n * ZMod.stdAddChar (j * (n : ZMod M))) ∈ V := by
+    apply shift (j.val/M)
+    convert hs.shift (j.val/M) using 1
+    funext n
+    have hj := ZMod.stdAddChar_coe (N := M) ((j.val : ℤ) * n)
+    push_cast at hj ⊢
+    rw [ZMod.natCast_zmod_val] at hj
+    rw [hj, ← Complex.exp_nat_mul]
+    ring_nf
   obtain ⟨d, rfl⟩ := ZMod.dft.surjective c
-  convert repertoire.sum_mem (t := Finset.univ)
-    (fun j _ => repertoire.smul_mem (d j) (ripple ha (-j))) using 1
+  convert V.sum_mem (t := Finset.univ) (fun j _ => V.smul_mem (d j) (ripple (-j))) using 1
   funext n
   rw [ZMod.dft_apply, Finset.sum_mul, Finset.sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [smul_eq_mul, Pi.smul_apply, neg_mul]
   ring
+
+theorem filter_notes (ha : a ∈ repertoire) (c : ZMod M → ℂ)
+    : (fun n : ℕ => c n * a n) ∈ repertoire := by
+  obtain ⟨f, hs⟩ := ha
+  exact hs.periodic_mul repertoire (fun r _ h => ⟨f.slash (Umat r), by rwa [Tone.val_slash]⟩) c
 
 theorem rough_factorial (B n : ℕ) : Rough B n ↔ n.Coprime B.factorial := by
   constructor

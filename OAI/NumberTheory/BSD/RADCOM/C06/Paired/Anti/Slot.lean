@@ -11,6 +11,8 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Place
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-! Vertical lanes through the event pencil. -/
 
@@ -58,7 +60,7 @@ lemma vert_sub : L.lane ⊆ (v.vertical L.k.B 1).dom :=
 variable [T.Laws] [T.Levels] [T.Bridge]
 
 section
-variable [VMark.PECTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 lemma pec : v.PECLaw (yAxes p) (zAxes p) 1 :=
   H.ses.strong.pec H.ses.goodE H.ses.room
@@ -79,8 +81,6 @@ lemma slot_ex : L.slotRed.Ex := H.slot_spec.fine.toEx
 lemma kernel_flat : L.slotRed.FlatCut L.kernel := H.slot_spec.flat
 
 end
-
-variable [VMark.JointTheory]
 
 private lemma joint_law : v.JointLaw (yAxes p) (zAxes p) :=
   H.ses.strong.jointLaw (axes_disjoint ..)
@@ -112,7 +112,7 @@ private lemma zmap (hu : u ∈ L.lane) {t} (ht : t ∈ T.H L.step) :
     ((W.marker_pd T _).mem H.target_dp.toPD)
     (by rwa [L.short_eq, sub_sub_cancel])
 
-variable [VMark.PECTheory] [W.TorComplete]
+variable [W.TorComplete]
 
 lemma split_ex (hc : L.Zside c) : (L.split c).Ex :=
   (H.slice_eq hc).symm.ex
@@ -136,7 +136,7 @@ lemma detect (hu : u ∈ L.lane) {s t} (pen : T.Pencil L.step s t) :
     (H.kernel_flat.le_comap a b (by simpa using pen.left))
     (H.kernel_flat.le_comap a b (by simpa using pen.right)))
 
-lemma exchange [Pen.Steps] (pull : ∀ u : HMat ℕ, u ∈ L.lane → u.DP (yAxes p) →
+lemma exchange (pull : ∀ u : HMat ℕ, u ∈ L.lane → u.DP (yAxes p) →
     (L.wall u).comap (L.cut L.target u) = L.cut L.short u) :
     L.Exchange :=
   Exchanges.of_cofinal rfl (H.split_ex H.zshort).toLex (H.split_ex H.ztarget)
@@ -144,7 +144,6 @@ lemma exchange [Pen.Steps] (pull : ∀ u : HMat ℕ, u ∈ L.lane → u.DP (yAxe
     (H.split_supp L.short ▸ H.cofinal) (fun u hu => pull u hu.1 hu.2)
 
 
-omit [VMark.JointTheory] in
 private lemma bill_unit (hm : u ∈ L.slot.dom) :
     m.ω.len.gap (L.slotRed.obj u).full (L.kernel u) =
       m.d * ((L.slot.gen.obj u).quot (L.generic u)).rk := by
@@ -168,7 +167,7 @@ private lemma fee {A C : HMat ℕ} (ha : A.On (yAxes p)) (hc : C.On (zAxes p))
     mul_div_cancel₀ _ (H.k.unit_pos p).ne', L.k.expand_split ha hc]
   rfl
 
-omit [VMark.PECTheory] [W.TorComplete] in
+omit [W.TorComplete] in
 lemma split_local (hu : u ∈ L.lane) (hc : L.Zside c) :
     m.ω.len.Local ((L.split c).obj u).full := by
   rw [← H.split_obj hu hc]

@@ -119,7 +119,7 @@ local notation "K" => kernel y z F n m
 
 variable [T.Laws]
 
-variable [Laws] [C.Reg]
+variable [C.Reg]
 
 private theorem unique {x : HMat ℕ → C.Cut}
     (he : e.Valid B m.s) (hx : (F B).LexCut x)

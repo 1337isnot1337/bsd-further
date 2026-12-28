@@ -31,11 +31,10 @@ namespace Boat
 
 open HX Flow
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 open HX.Obj
 
-omit [PrismAPI] in
 lemma kernel_zone {G : Scale} {kx : Sig G} {C : HX G kx} {X Y : C.Obj} {f : X ⟶ₕ Y}
     (h : f.Surjective) (d : X.den = ⊥) :
     f.ker.zone.dim = X.dim - Y.dim := by
@@ -88,7 +87,7 @@ namespace Boat
 
 open HX Flow
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 abbrev air : Air z.press where
   fly₂ := z.carry₂
@@ -122,7 +121,7 @@ namespace Boat
 
 open HX Flow
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 lemma flights : FlightPage z.press where
   flies_zero s p m n := flies_iff.mpr (z.visa_zero s p m n)
@@ -189,7 +188,7 @@ namespace Boat
 
 open HX Flow
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 lemma digits : DigitPage z.press where
   cut_vy p x y l := z.snip_iy p x y (z.mild l)
@@ -242,7 +241,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {J : NSA.Obj.{0}}
 variable (f : J ⟶ᵢ z.k.Gal ⟶ᵢ z.k.K) (l : z.L ⟶ᵢ J) (k : z.L ⟶ᵢ fixed ℤ)
@@ -264,7 +263,6 @@ lemma trim_preserves (s p t a) :
 variable {f} (u : ∀ j, z.k.TensorUnit p (f j))
 include u
 
-omit [PrismAPI] in
 lemma whirl_ok : z.OkLocal (z.atPrime p (z.spin f l k)) := by
   standardize with u
   intro v σ i j; exact Cabin.whirl_ok l k u σ i j v
@@ -299,7 +297,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 
 variable {J : NSA.Obj.{0}}
@@ -371,7 +369,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 
 variable {J : NSA.Obj.{0}}
@@ -430,7 +428,7 @@ namespace Boat
 
 open HX Flow
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 open Hinge
 
@@ -469,7 +467,7 @@ namespace Boat
 
 open HX Flow
 
-variable [PrismAPI] (z : Boat) [Fair z]
+variable (z : Boat) [Fair z]
 
 theorem fitted : Pages z.press where
   toSectionPage := z.hoist_sections _
@@ -482,7 +480,7 @@ theorem fitted : Pages z.press where
 
 end Boat
 
-theorem regatta [PrismAPI] : Regatta := by
+theorem regatta : Regatta := by
   intro z fair
   exact ⟨z.stencil,z.fitted,z.gauges,z.air,z.wind⟩
 

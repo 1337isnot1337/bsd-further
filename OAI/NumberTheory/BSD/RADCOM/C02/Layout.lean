@@ -4,6 +4,7 @@ module
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Logic.Equiv.Basic
+import Mathlib.Tactic.Simps.Basic
 
 @[expose] public section
 noncomputable section
@@ -69,16 +70,7 @@ def assoc (L M N : Layout τ) : Hom ((L ++ₗ M) ++ₗ N) (L ++ₗ M ++ₗ N) :=
 
 instance : Nonempty (Hom L L) := ⟨refl L⟩
 
-@[simp] lemma refl_e : (refl L).e = Equiv.refl _ := rfl
-@[simp] lemma symm_e (g : Hom L M) : g.symm.e = g.e.symm := rfl
-@[simp] lemma trans_e (g : Hom L M) (h : Hom M N) :
-    (g.trans h).e = g.e.trans h.e := rfl
-@[simp] lemma append_e (g : Hom L L') (h : Hom M M') :
-    (g.append h).e = Equiv.sumCongr g.e h.e := rfl
-@[simp] lemma left_e : (left L).e = Equiv.emptySum Empty _ := rfl
-@[simp] lemma right_e : (right L).e = Equiv.sumEmpty _ Empty := rfl
-@[simp] lemma swap_e : (swap L M).e = Equiv.sumComm .. := rfl
-@[simp] lemma assoc_e : (assoc L M N).e = Equiv.sumAssoc .. := rfl
+attribute [simps (notRecursive := [`Equiv])] refl symm trans append left right swap assoc
 
 @[simp] lemma refl_trans (g : Hom L M) : (refl L).trans g = g := rfl
 @[simp] lemma trans_refl (g : Hom L M) : g.trans (refl M) = g := rfl
@@ -122,13 +114,11 @@ lemma relabel_sigma (g : Hom L M) (x : L.Letters A) (j) :
     (g.trans h).relabel A = (g.relabel A).trans (h.relabel A) := by
   ext x j
   simp [relabel_apply]
+  rfl
 
 @[simp] lemma relabel_symm (g : Hom L M) :
     g.symm.relabel A = (g.relabel A).symm := by
-  refine Equiv.ext fun y => ?_
-  rw [Equiv.eq_symm_apply (g.relabel A)]
-  rw [← Equiv.trans_apply, ← relabel_trans, symm_trans, relabel_refl]
-  rfl
+  rw [Equiv.eq_symm_iff_trans_eq_refl, ← relabel_trans, symm_trans, relabel_refl]
 
 @[simp] lemma relabel_append (g : Hom L L') (h : Hom M M')
     (x : L.Letters A) (y : M.Letters A) :

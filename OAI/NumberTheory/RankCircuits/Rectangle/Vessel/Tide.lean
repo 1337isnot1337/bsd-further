@@ -43,7 +43,7 @@ end
 
 namespace Boat
 open Params
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
+variable (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 variable {y w : ℝˢ} {j : ℕˢ}
 

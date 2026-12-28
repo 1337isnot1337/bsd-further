@@ -30,7 +30,7 @@ structure Run (M : Marks d) (B : Pen T W.C) (ta tw : ℚ) : Prop extends Ambient
   exp : Expansion B M.markers M.free
 
 theorem EnergyOutput.run
-    [Pen.Steps] [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
+    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
     (k : EnergyOutput M B ν P) (h : Ambient M B ta tw)
     : Run M B ta tw :=
   ⟨h, h.both.engine, h.both.expansion k.powered⟩

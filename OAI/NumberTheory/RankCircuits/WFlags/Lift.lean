@@ -19,14 +19,6 @@ variable {κC : HX.Sig G} {C : HX G κC} {V : C.Obj} {X Y : V.Flag}
 
 namespace HX.Obj.Flag
 
-lemma Fits.far (hx : X.Fits g) {t} (h : ¬ g.Mod t) :
-    X.cut t = (0 : V.Flag).cut t := by
-  obtain ⟨b,_,m,hb⟩ := hx.bound
-  rw [cut_zero]
-  split
-  · exact hb.low (by trop)
-  · exact hb.high (by trop)
-
 lemma lift_lip (X Y : V.Flag) (f : V.Sub → G.R) (K : G.R)
     (lip : ∀ u v, |f u - f v| ≤ K * (u.leak v + v.leak u))
     (l : Legal f := by legal) :

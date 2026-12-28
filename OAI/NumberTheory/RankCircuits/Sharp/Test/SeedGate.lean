@@ -18,7 +18,7 @@ variable
   {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [IsGalois ℚ K]
   {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
 
-variable {ϖ : 𝓞 K} [PrismAPI] [Laws P]
+variable {ϖ : 𝓞 K} [Laws P]
 
 /-- Seed gate, given consoles and local decoding. -/
 lemma Games.seed (games : Games K T P) (ι : K →+* F)

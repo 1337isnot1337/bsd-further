@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.HeckeWeil.G
 
 open AR Web
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 variable {F : Frame} {A B : F} {W : Web F} [Lat W] [AllTight W] [Conic W]
 

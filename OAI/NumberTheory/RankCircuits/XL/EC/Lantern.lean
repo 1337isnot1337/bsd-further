@@ -62,7 +62,7 @@ lemma final3 (g : Glow (-451875:F) (-116918750)) :
 
 end Jasper
 
-variable {D : WeierstrassCurve F} [D.IsShortNF] [D.IsElliptic] [Geometry]
+variable {D : WeierstrassCurve F} [D.IsShortNF] [D.IsElliptic]
 
 lemma flare (l : Lights F) (t : Transcendental ℚ D.j) (f : Full D) :
     ∃ z : F, Transcendental ℚ z ∧ D.j = z^3*(z^2+5*z+40) := by

@@ -72,7 +72,7 @@ def page : Page K := fun l => (word l).ep Ob.rk
 /-- Quaternionic label of a kind, in the gauge determined by the compass. -/
 def label (a : Compass K) (k : K) : ℍ := a.val page (fwd k)
 
-variable [T.Laws] [Pen.Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 lemma word_nil : (word ([] : List TK)).IsOne := constant_isOne
 

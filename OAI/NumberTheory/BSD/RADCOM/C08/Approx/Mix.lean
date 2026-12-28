@@ -121,40 +121,45 @@ variable {I : Type*} [Fintype I] {j : ℕ}
 
 namespace Cells
 
-/-- Computation on cell blocks with disjoint-local values. -/
-structure By (C : Cells R I j) (f : R) (v : I → R) : Prop where
-  spec (i) : As (C.cell i) f (v i)
-  loc (i) : On {j}ᶜ (v i)
+variable (C : Cells R I j) {v : I → R}
 
-variable {C : Cells R I j} {v w : I → R}
+theorem roll_const (f : R) : C.roll (fun _ => f) = f := by
+  rw [roll, ← Finset.sum_mul, C.meas.complete, one_mul]
 
-theorem by_roll (C : Cells R I j) (h : ∀ i, On {j}ᶜ (v i)) : C.By (C.roll v) v :=
-  ⟨fun i => as_sum C.meas _ _ ((C.loc i).comm (h i) disjoint_compl_right), h⟩
+theorem roll_sub (v w : I → R) :
+    C.roll v - C.roll w = C.roll (fun i => v i - w i) := by
+  simp only [roll, mul_sub, Finset.sum_sub_distrib]
 
-theorem by_const (C : Cells R I j) (hf : On {j}ᶜ f) : C.By f (fun _ => f) :=
-  ⟨fun i => .refl ((C.loc i).comm hf disjoint_compl_right), fun _ => hf⟩
+/-- Each left block selects the matching row of the right factor. -/
+theorem roll_mul (hv : ∀ i, On {j}ᶜ (v i)) (w : I → R) :
+    C.roll v * C.roll w = C.roll (fun i => v i * w i) := by
+  unfold roll
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have h := (C.loc i).comm (hv i) disjoint_compl_right
+  rw [h.eq, mul_assoc, cell_sum C.meas, cross h.symm]
 
-theorem By.mul (hf : C.By f v) (hg : C.By g w) : C.By (f * g) (fun i => v i * w i) :=
-  ⟨fun i => (hf.spec i).mul (hg.spec i), fun i => (hf.loc i).mul (hg.loc i)⟩
+theorem roll_on (hj : j ∈ s) (h : ∀ i, On s (v i)) : On s (C.roll v) :=
+  Lab.on_sum fun i _ => ((C.loc i).mono (singleton_subset_iff.mpr hj)).mul (h i)
 
-theorem By.sub (hf : C.By f v) (hg : C.By g w) : C.By (f - g) (fun i => v i - w i) :=
-  ⟨fun i => (hf.spec i).sub (hg.spec i), fun i => (hf.loc i).sub (hg.loc i)⟩
+/-- On an input cut away from the selector color, equal cells give the
+uniform average of the output ranks of the local values. -/
+theorem out_roll (hv : ∀ i, On {j}ᶜ (v i)) (hU : U.Local {j}ᶜ) :
+    out (C.roll v) U = 𝔼 i, out (v i) U := by
+  obtain ⟨g, hg, rfl⟩ := hU
+  have loc i := (hv i).mul hg
+  rw [out.im_eq, roll, Finset.sum_mul]
+  simp only [mul_assoc]
+  rw [rk_sum_blocks _ C.meas.toOrthogonalIdempotents (fun i => v i * g)
+    (fun i => (C.loc i).comm (loc i) disjoint_compl_right)]
+  rw [Fintype.expect_eq_sum_div_card, div_eq_inv_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [(C.loc i).rk_mul (loc i) disjoint_compl_right, C.mass, out.im_eq]
 
-theorem By.cm (hf : C.By f v) (hg : C.By g w) : C.By (cm f g) (fun i => cm (v i) (w i)) :=
-  (hf.mul hg).sub (hg.mul hf)
-
-theorem By.sum (hf : C.By f v) : C.roll v = f := sum_of_as C.meas _ hf.spec
-
-theorem By.eq (hf : C.By f v) (hg : C.By g w) (h : ∀ i, v i = w i) : f = g := by
-  rw [← hf.sum, ← hg.sum, funext h]
-
-theorem By.on (hf : C.By f v) (hj : j ∈ s) (h : ∀ i, On s (v i)) : On s f := by
-  rw [← hf.sum]
-  exact Lab.on_sum fun i _ => ((C.loc i).mono (singleton_subset_iff.mpr hj)).mul (h i)
-
-theorem By.out (hf : C.By f v) (hU : U.Local {j}ᶜ) : out f U = 𝔼 i, out (v i) U := by
-  rw [Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
-  exact C.out_of_as v hf.spec hf.loc hU
+theorem out_cm_roll (hv : ∀ i, On {j}ᶜ (v i)) (hg : On {j}ᶜ g) (hU : U.Local {j}ᶜ) :
+    out (cm (C.roll v) g) U = 𝔼 i, out (cm (v i) g) U := by
+  conv_lhs => rw [← C.roll_const g, cm, C.roll_mul hv, C.roll_mul (fun _ => hg), C.roll_sub]
+  exact C.out_roll (fun i => ((hv i).mul hg).sub (hg.mul (hv i))) hU
 
 end Cells
 end
@@ -197,21 +202,22 @@ theorem move (hf : Mix patch s f) (hp : ∀ i, MapsTo σ (patch i) (patch' i)) (
     exact h i _ (hx.move (hp i)))
 
 theorem selector
-    {j : ℕ} {C : Cells R I j} {v : I → R}
-    (hf : C.By f v) (hj : j ∈ s) (hv : ∀ i, On (patch i) (v i))
-    : Mix patch s f := by
+    {j : ℕ} (C : Cells R I j) {v : I → R}
+    (loc : ∀ i, On {j}ᶜ (v i)) (hj : j ∈ s) (hv : ∀ i, On (patch i) (v i))
+    : Mix patch s (C.roll v) := by
   intro U hU g hg d h
   have le : sᶜ ⊆ {j}ᶜ := compl_subset_compl.mpr (singleton_subset_iff.mpr hj)
-  rw [(hf.cm (C.by_const (hg.mono le))).out (hU.mono le)]
+  rw [C.out_cm_roll loc (hg.mono le) (hU.mono le)]
   exact Finset.expect_le_expect fun i _ => h i _ (hv i)
 
 theorem average
     {J : Type*} [Fintype J] [Nonempty J]
-    {j : ℕ} {C : Cells R J j} {v : J → R} (hf : C.By f v) (hj : j ∈ s) (hv : ∀ i, Mix patch s (v i))
-    : Mix patch s f := by
+    {j : ℕ} (C : Cells R J j) {v : J → R}
+    (loc : ∀ i, On {j}ᶜ (v i)) (hj : j ∈ s) (hv : ∀ i, Mix patch s (v i))
+    : Mix patch s (C.roll v) := by
   intro U hU g hg d h
   have le : sᶜ ⊆ {j}ᶜ := compl_subset_compl.mpr (singleton_subset_iff.mpr hj)
-  rw [(hf.cm (C.by_const (hg.mono le))).out (hU.mono le)]
+  rw [C.out_cm_roll loc (hg.mono le) (hU.mono le)]
   exact Finset.expect_le Finset.univ_nonempty fun i _ => hv i hU hg d h
 
 open Classical in

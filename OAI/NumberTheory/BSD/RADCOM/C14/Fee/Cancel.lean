@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Fee.Layer
 public import OAI.NumberTheory.BSD.RADCOM.C14.NFlag.Size
@@ -10,7 +11,6 @@ open Sheet Coh NFlag
 open scoped BigOperators unitInterval
 
 variable {W : Coh} {ι : Type*} [Fintype ι] [W.Metric] [W.TensorCompat] [W.Strict]
-  [BackAPI] [BackLocal]
 variable {A B : W.C.Ob} {v : W.Place} {T : ℝ} {Z : Sector W ι}
   (p : Z.Panel v T A)
 variable {x y : ι → W.G.Back.NFlag} {f : W.G.Back.NFlag}
@@ -125,7 +125,7 @@ end OAI.NumberTheory.BSD.RADCOM.C14.Sector.Panel
 namespace OAI.NumberTheory.BSD.RADCOM.Coh
 open Sheet NFlag
 
-variable {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
 variable {T : ℝ} {A B : W.C.Ob} {x y : W.G.Back.NFlag}
 
 theorem StepF.feeF_mul (u : W.StepF A x) (w : W.StepF B y)

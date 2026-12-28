@@ -34,7 +34,6 @@ lemma row_open (r) : IsOpenMap (t.NBU r) := by
 
 lemma row_unit : ∀ᶠ r in cofinite,
     B.intU K r ≤ (B.intU L r).map (t.NBU r) := by
-  have := donePost
   refine cofinite_row.mpr ((good_late L).mono fun p good x hx => ?_)
   have e : (∏ v : Spot K (some p), v.postU (v.readU x)) = x := by
     refine Units.ext (B.ext_spot fun v => ?_)
@@ -46,7 +45,7 @@ lemma row_unit : ∀ᶠ r in cofinite,
   rw [← e]
   refine Subgroup.prod_mem _ fun v _ => ?_
   obtain ⟨w,h⟩ := Spot.under_surjective t.i v
-  obtain ⟨y,a,b⟩ := Post.unit t h good _
+  obtain ⟨y,a,b⟩ := Local.exists_unit_norm t h good _
     (Spot.intU_iff.mp (B.intU_iff.mp hx v))
   refine ⟨w.postU (Units.mk0 y (by intro e; simp [e] at b)), B.intU_iff.mpr (fun z =>
     Spot.intU_iff.mpr ?_), Units.ext ?_⟩

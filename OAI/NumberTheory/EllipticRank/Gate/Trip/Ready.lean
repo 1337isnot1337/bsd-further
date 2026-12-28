@@ -19,7 +19,7 @@ namespace Script.Play
 variable {t : Script} {r : Shard} (q : Play t r)
 
 /-- Kit for IPC. -/
-theorem ready [WAPI] [PrismAPI] (h : t.toTheater.House) (m) : (q.trip m).Ready where
+theorem ready (h : t.toTheater.House) (m) : (q.trip m).Ready where
   works := t.works r
   forward := t.forward r
   active := t.active r (h.atSpace r)

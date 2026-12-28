@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Extension
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -303,13 +304,8 @@ lemma q_sum : (∑ i ∈ s, w i).q = ∑ i ∈ s, (w i).q :=
 
 omit [Fintype I] in
 lemma Adv.sum {x y z : I → XShot C X} (h : ∀ i ∈ s, Adv (x i) (y i) (z i)) :
-    Adv (∑ i ∈ s, x i) (∑ i ∈ s, y i) (∑ i ∈ s, z i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (Adv.zero (C := C) (Ω := X))
-  | insert i s ni ih =>
-    rw [Finset.sum_insert ni, Finset.sum_insert ni, Finset.sum_insert ni]
-    exact (h i (by simp)).add (ih (fun j hj => h j (Finset.mem_insert_of_mem hj)))
+    Adv (∑ i ∈ s, x i) (∑ i ∈ s, y i) (∑ i ∈ s, z i) :=
+  sum_sum_sum_rel (R := Adv) .zero (fun h k => h.add k) h
 
 end XShot
 

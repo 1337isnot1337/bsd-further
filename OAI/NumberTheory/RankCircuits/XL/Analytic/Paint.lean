@@ -215,50 +215,43 @@ end Light
 
 /-! The fraction presentation. -/
 
+private lemma generated {x} (hx : x ∈ full N) :
+    x ∈ IntermediateField.adjoin ℂ (shape '' {f | Weak N 0 f}) := by
+  let K := IntermediateField.adjoin ℂ (shape '' {f | Weak N 0 f})
+  have le : chart N ≤ K.map qxp := by
+    refine IntermediateField.adjoin_le_iff.mpr ?_
+    rintro _ ⟨m, hm, d, f, hf, rfl⟩
+    exact ⟨_, IntermediateField.subset_adjoin _ _ ⟨f, hf.mono d, rfl⟩, shape_qxp hf⟩
+  obtain ⟨y, hy, e⟩ := le (mem_full.mp hx)
+  exact qxp_inj e ▸ hy
+
 lemma full_induction {x} (hx : x ∈ full N)
     {P : X → Prop}
     (weak : ∀ f, Weak N 0 f → P (shape f))
     (add : ∀ x y, P x → P y → P (x+y))
     (mul : ∀ x y, P x → P y → P (x*y))
     (inv : ∀ x, P x → P x⁻¹) : P x := by
-  have ex (s : Series) (hs : s ∈ chart N) : ∃ y, P y ∧ qxp y = s := by
-    induction hs using IntermediateField.adjoin_induction with
-    | mem t ht =>
-        obtain ⟨m, _, d, f, hf, rfl⟩ := ht
-        exact ⟨_, weak f (hf.mono d), shape_qxp hf⟩
-    | algebraMap c =>
-        exact ⟨_, weak _ (.const c), by rw [shape_const]; exact qxp.commutes c⟩
-    | add _ _ _ _ h g =>
-        obtain ⟨a, ha, rfl⟩ := h
-        obtain ⟨b, hb, rfl⟩ := g
-        exact ⟨_, add a b ha hb, map_add ..⟩
-    | mul _ _ _ _ h g =>
-        obtain ⟨a, ha, rfl⟩ := h
-        obtain ⟨b, hb, rfl⟩ := g
-        exact ⟨_, mul a b ha hb, map_mul ..⟩
-    | inv _ _ h =>
-        obtain ⟨a, ha, rfl⟩ := h
-        exact ⟨_, inv a ha, map_inv₀ ..⟩
-  obtain ⟨y, hy, e⟩ := ex _ (mem_full.mp hx)
-  exact qxp_inj e ▸ hy
+  replace hx := generated hx
+  induction hx using IntermediateField.adjoin_induction with
+  | mem _ h =>
+      obtain ⟨f, hf, rfl⟩ := h
+      exact weak f hf
+  | algebraMap c => simpa only [shape_const] using weak _ (.const c)
+  | add x y _ _ h k => exact add x y h k
+  | mul x y _ _ h k => exact mul x y h k
+  | inv x _ h => exact inv x h
 
 lemma light_fraction {x} (hx : x ∈ full N) :
     ∃ a ∈ full N, ∃ b ∈ full N, Light a ∧ Light b ∧ b ≠ 0 ∧ a/b = x := by
-  refine full_induction hx (P := fun x => ∃ a ∈ full N, ∃ b ∈ full N,
-    Light a ∧ Light b ∧ b ≠ 0 ∧ a/b = x) ?_ ?_ ?_ ?_
-  · exact fun f hf => ⟨_, shape_full hf, _, one_mem _, (works hf).light,
-      .one, one_ne_zero, div_one _⟩
-  · rintro _ _ ⟨a, am, b, bm, ha, hb, bn, rfl⟩ ⟨c, cm, d, dm, hc, hd, dn, rfl⟩
-    rw [div_add_div _ _ bn dn]
-    exact ⟨_, add_mem (mul_mem am dm) (mul_mem bm cm), _, mul_mem bm dm,
-      (ha.mul hd).add (hb.mul hc), hb.mul hd, mul_ne_zero bn dn, rfl⟩
-  · rintro _ _ ⟨a, am, b, bm, ha, hb, bn, rfl⟩ ⟨c, cm, d, dm, hc, hd, dn, rfl⟩
-    exact ⟨_, mul_mem am cm, _, mul_mem bm dm, ha.mul hc, hb.mul hd, mul_ne_zero bn dn,
-      (div_mul_div_comm ..).symm⟩
-  · rintro _ ⟨a, am, b, bm, ha, hb, bn, rfl⟩
-    by_cases an : a = 0
-    · exact ⟨a, am, b, bm, ha, hb, bn, by rw [an, zero_div, inv_zero]⟩
-    exact ⟨b, bm, a, am, hb, ha, an, (inv_div ..).symm⟩
+  have le : Algebra.adjoin ℂ (shape '' {f | Weak N 0 f}) ≤
+      (chart N).toSubalgebra.comap qxp ⊓ lightAlg := by
+    refine Algebra.adjoin_le_iff.mpr ?_
+    rintro _ ⟨f, hf, rfl⟩
+    exact ⟨mem_full.mp (shape_full hf), (works hf).light⟩
+  obtain ⟨a, ha, b, hb, e⟩ := IntermediateField.mem_adjoin_iff_div.mp (generated hx)
+  by_cases bn : b = 0
+  · exact ⟨0, zero_mem _, 1, one_mem _, .zero, .one, one_ne_zero, by simp [e, bn]⟩
+  exact ⟨a, mem_full.mpr (le ha).1, b, mem_full.mpr (le hb).1, (le ha).2, (le hb).2, bn, e.symm⟩
 
 lemma light_surj (x : X) : ∃ a b, Light a ∧ Light b ∧ b ≠ 0 ∧ a/b = x := by
   obtain ⟨m, hm, hx⟩ := full_cover x

@@ -13,7 +13,6 @@ open NSA Growth
 open NumberField WPrism
 
 open HX Filter
-variable [PrismAPI]
 
 abbrev Chassis.Bit (z : Chassis) (o : Obs z.G) := z.H.Pin o z.w
 
@@ -43,12 +42,12 @@ namespace Boat
 variable (z : Boat)
 
 abbrev master := z.keelData.master
-abbrev hot {p} := @Buoyant.hot _ _ z.keelData p
-abbrev hotPair {p} := @Buoyant.hotPair _ _ z.keelData p
+abbrev hot {p} := @Buoyant.hot _ z.keelData p
+abbrev hotPair {p} := @Buoyant.hotPair _ z.keelData p
 
 @[legal] theorem legal_master : Legal z.master := z.keelData.legal_master
-@[legal] theorem legal_hot : Legal (@hot _ z) := z.keelData.legal_hot
-@[legal] theorem legal_hotPair : Legal (@hotPair _ z) := z.keelData.legal_hotPair
+@[legal] theorem legal_hot : Legal (@hot z) := z.keelData.legal_hot
+@[legal] theorem legal_hotPair : Legal (@hotPair z) := z.keelData.legal_hotPair
 
 def Sample (p o) := Pixel z.toChassis p o
 

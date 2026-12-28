@@ -48,7 +48,7 @@ lemma flatten_all {α : Type} {P : α → Prop} (x : Fin n → Fin m → α) :
 -- large instance terms constructing a bank on the compound witness type
 set_option synthInstance.maxSize 512 in
 /-- Strip one digit by `Frame.run` and recurse on child calls. -/
-lemma step (f : Frame t b B m n) (ht : 256 ≤ t) (hb : b = t ^ 128)
+lemma step (f : Frame t b B m n) (ht : 256 ≤ t) (hb : b = t ^ 32)
     (hB : 0 < B) (hn : n = B * b) (hm : n = t * m) (hw : Nat.clog 2 n ≤ w)
     (h : Reduced m b w k count) :
     Reduced n b w (k + 1) (B + B + t * count) := by
@@ -85,7 +85,7 @@ lemma step (f : Frame t b B m n) (ht : 256 ≤ t) (hb : b = t ^ 128)
 
 /-- Recurse for `k` digits. The key bound: call count linear in `k+1`
 times `n/b = t^k`. -/
-lemma routes (t b : ℕ) (ht : 256 ≤ t) (bt : Binary t) (hb : b = t ^ 128)
+lemma routes (t b : ℕ) (ht : 256 ≤ t) (bt : Binary t) (hb : b = t ^ 32)
     (k : ℕ) {n : ℕ} (hn : n = t ^ k * b) (hw : Nat.clog 2 n ≤ w) :
     Reduced n b w k ((2 * k + 1) * t ^ k) := by
   induction k generalizing n with
@@ -98,10 +98,10 @@ lemma routes (t b : ℕ) (ht : 256 ≤ t) (bt : Binary t) (hb : b = t ^ 128)
     have tk : 0 < t ^ k := pow_pos (by oom) k
     have hB : 0 < B := by oom
     have nb : n = B * b := by rw [hn, pow_succ]
-    have pb : b = t * t ^ 127 := by oom
+    have pb : b = t * t ^ 31 := by oom
     have nm : n = t * m := by oom
-    have ms : m = B * t ^ 127 := by oom
-    have bm : Binary m := (bt.pow k).mul (hb.symm ▸ bt.pow 128)
+    have ms : m = B * t ^ 31 := by oom
+    have bm : Binary m := (bt.pow k).mul (hb.symm ▸ bt.pow 32)
     obtain ⟨f⟩ := frame ht hb pb hB ms bm nm
     have mn : m ≤ n := by oom
     have r := step f ht hb hB nb nm hw (ih (n := m) rfl (by oom))
@@ -147,16 +147,16 @@ theorem radix (g d D n b w : ℕ)
       width p.α ≤ radixFee D * n * w ∧ Gates f (radixFee D * n * w)
         ∧ ∀ x, ∑ u, ((f (x, u)).1 : ℚ) * ∏ i, ((f (x, u)).2 i).eval = x.eval := by
   have Dpos : 1 ≤ D := by oom
-  have d1024 : 1024 ≤ d := by oom
-  let e := d / 128
+  have d256 : 256 ≤ d := by oom
+  let e := d / 32
   let t := 2 ^ e
   have ht : 256 ≤ t := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 8 ≤ e)
-  have hb : b = t ^ 128 := by
-    have de : d = e * 128 := (Nat.div_mul_cancel
-      (Binary.dvd (by oom : Binary 128) dBin (by decide) (by oom))).symm
+  have hb : b = t ^ 32 := by
+    have de : d = e * 32 := (Nat.div_mul_cancel
+      (Binary.dvd (by oom : Binary 32) dBin (by decide) (by oom))).symm
     oom [de]
-  let k := 128 * (D - 1)
-  have atpow : t ^ k = b ^ (D - 1) := by rw [hb]; exact pow_mul t 128 (D - 1)
+  let k := 32 * (D - 1)
+  have atpow : t ^ k = b ^ (D - 1) := by rw [hb]; exact pow_mul t 32 (D - 1)
   have hn : n = t ^ k * b := by
     rw [atpow, ← pow_succ, Nat.sub_add_cancel Dpos, b_eq, ← pow_mul, n_eq, g_eq, Nat.mul_comm D d]
   have hw : Nat.clog 2 n ≤ w := by oom

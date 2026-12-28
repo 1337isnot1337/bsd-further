@@ -7,6 +7,7 @@ public import OAI.NumberTheory.RankCircuits.XL.EC.Rein
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Geometry
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Reduction
 public import Mathlib.FieldTheory.RatFunc.Basic
+import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -117,7 +118,7 @@ lemma holds (c : Pier A B s E) (g : QB →+* QB) (P : Pt (Fiber A B)) :
   apply c.reduce_map
   exact moored g _ (map_ratCast _ _)
 
-lemma aboard [Geometry] (m : Meridian A B) (c : Pier A B s E)
+lemma aboard (m : Meridian A B) (c : Pier A B s E)
     (Q : Pt (spread E QB)) (hq : 5 • Q = 0) :
     ∃ P, 5 • P = 0 ∧ c.reduce P = Q := by
   obtain ⟨t⟩ := m QB
@@ -131,7 +132,7 @@ lemma aboard [Geometry] (m : Meridian A B) (c : Pier A B s E)
     have v : 5 • x = 0 := by
       rw [nsmul_eq_mul, show ((5:ℕ) : ZMod 5 × ZMod 5) = 0 by decide,zero_mul]
     rw [← map_nsmul,v,map_zero]
-  obtain ⟨x,hx⟩ := (Geometry.fibrous _).fill (by decide : 5 ≠ 0)
+  obtain ⟨x,hx⟩ := (fibrous _).fill (by decide : 5 ≠ 0)
     (fun x => c.reduce (g x)) (by rw [Nat.card_prod,Nat.card_zmod,sq])
     (fun x y e => inj (c.reduce_inj (by norm_num) (k x) (k y) e))
     (fun x => by rw [← map_nsmul,k,map_zero]) hq
@@ -139,7 +140,6 @@ lemma aboard [Geometry] (m : Meridian A B) (c : Pier A B s E)
 
 open scoped Matrix in
 theorem ferry
-    [Geometry] [Ledge]
     (m : Meridian A B) (c : Pier A B s E)
     {V : GRep p5} (h : Realizes E V)
     {D : WeierstrassCurve ℚ} [D.IsElliptic]

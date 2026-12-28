@@ -97,8 +97,6 @@ lemma conj {q} (h : q ≠ p) (s : GQ) {x : SymH p t} (hx : Sph q x) :
   rw [← eq,sound,sound,conj_kill,conjFr]
   simp only [mul_inv_rev, inv_inv, map_mul, End.mul_apply, map_add, map_smul]
 
-variable [Chebot]
-
 lemma ringing : Ringing (move t) (chi p) := by
   intro g f
   refine LinearMap.ext fun x => ?_

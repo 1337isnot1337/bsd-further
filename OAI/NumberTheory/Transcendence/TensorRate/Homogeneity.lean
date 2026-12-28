@@ -8,6 +8,8 @@ public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Analysis.Normed.Affine.Convex
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.InnerProductSpace.Dual
+import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
+import Mathlib.Analysis.Convex.Cone.Extension
 import OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.Sphere
 
 /-
@@ -247,128 +249,147 @@ end
 
 end DiagonalPrice
 
-namespace DiagonalPrice
+/-! # From triangle additivity to the homogeneous flat diagonal law
 
-open Metric
-open scoped Classical
-
-private theorem dense_span_triangleSupports
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)) := by
-  apply (OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments.dense_triangles E).mono
-  apply SetLike.coe_subset_coe.mpr
-  apply Submodule.span_mono
-  rintro _ ⟨v, w, h⟩
-  refine ⟨0, v, w, ?_⟩
-  ext x
-  simp only [h, sphereSupport, ContinuousMap.coe_mk, support,
-    Finset.sup'_insert (Finset.insert_nonempty ..),
-    Finset.sup'_insert (Finset.singleton_nonempty ..), Finset.sup'_singleton, inner_zero_right,
-    max_assoc]
-
-end DiagonalPrice
-
-/-! # From triangle support density to the homogeneous flat diagonal law
-
-Approximate a support difference from **above**. This gives exact inclusion
-after adding triangles to the two configurations. Only the known Gaussian
-width needs a continuity estimate. No regularity of the unknown price is needed.
+The price of a fixed set `S` extends to a positive linear functional on the continuous
+functions on the sphere that also returns the price of every triangle. This functional
+is a measure. The mean width gives a second measure with the same triangle integrals.
+Triangles determine the measure, so the price and the mean width agree on `S`.
 -/
 
 namespace DiagonalPrice
 
-open Metric MeasureTheory ProbabilityTheory
-open scoped Pointwise Classical
+open Metric MeasureTheory
+open scoped Pointwise Classical RealInnerProductSpace
 
 noncomputable section
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+/-- Every continuous function on the sphere lies below the support function of a finite set. -/
+private theorem exists_le_sphereSupport (f : C(sphere (0 : E) 1, ℝ))
+    : ∃ (P : Finset E) (hP : P.Nonempty), f ≤ sphereSupport P hP := by
+  let C := ‖f‖ + 1
+  obtain ⟨t, ht⟩ := CompactSpace.elim_nhds_subcover
+    (fun x : sphere (0 : E) 1 ↦ {u : sphere (0 : E) 1 | f u < ⟪(u : E), C • (x : E)⟫})
+    fun x ↦ (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds (by
+      have := (le_abs_self (f x)).trans (f.norm_coe_le_norm x)
+      simp only [Set.mem_ofPred_eq, real_inner_smul_right, real_inner_self_eq_norm_sq,
+        norm_eq_of_mem_sphere, C]
+      linarith)
+  let P : Finset E := insert 0 (t.image fun x : sphere (0 : E) 1 ↦ C • (x : E))
+  refine ⟨P, Finset.insert_nonempty _ _, fun u ↦ ?_⟩
+  obtain ⟨x, hx, hu⟩ := Set.mem_iUnion₂.mp (ht.ge (Set.mem_univ u))
+  exact (le_of_lt hu).trans (P.le_sup' (fun y ↦ ⟪(u : E), y⟫)
+    (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hx)))
 
 /--
-Triangle additivity identifies an order-preserving price on the homogeneous
-flat once the continuous triangle supports have dense linear span.
+Take a price which respects the order on supports and grows by the mean width when a triangle
+is added. Some finite measure on the sphere returns the width of every triangle and also the
+price of the given set `S`.
 -/
-theorem price_eq_meanWidth_of_dense_triangleSupports
-    (hdense : Dense (Submodule.span ℝ (triangleSupports E) : Set C(sphere (0 : E) 1, ℝ)))
+private theorem exists_measure_of_price [MeasurableSpace E] [BorelSpace E]
     (δ : Finset E → ℝ) (hzero : δ {0} = 0)
-    (hadd : ∀ (S : Finset E),
-      S.Nonempty → ∀ a b c : E, δ (S + {a, b, c}) = δ S + (dist a b + dist b c + dist c a) / 2)
+    (hsub : ∀ S T : Finset E, S.Nonempty → T.Nonempty → δ (S + T) ≤ δ S + δ T)
+    (hscale : ∀ S : Finset E, S.Nonempty → ∀ r : ℝ, 0 < r → δ (S.image (r • ·)) = r * δ S)
+    (hadd : ∀ S : Finset E, S.Nonempty → ∀ a b c : E, δ (S + {a, b, c}) = δ S + width {a, b, c})
     (hmono : ∀ P Q : Finset E, ∀ hP : P.Nonempty, ∀ hQ : Q.Nonempty,
       sphereSupport P hP ≤ sphereSupport Q hQ → δ P ≤ δ Q)
     (S : Finset E) (hS : S.Nonempty)
-    : δ S = meanWidth S hS := by
-  let D (P : Finset E) (hP : P.Nonempty) := δ P - meanWidth P hP
-  have tri (P : Finset E) (hP : P.Nonempty) (a b c : E)
-      : D (P + {a, b, c}) (hP.add (Finset.insert_nonempty _ _)) = D P hP := by
-    simp only [D, hadd P hP, meanWidth_add P _ hP (Finset.insert_nonempty _ _), meanWidth_triangle]
-    ring
-  have h0 : D {0} (Finset.singleton_nonempty _) = 0 := by
-    have hw := meanWidth_triangle (0 : E) 0 0
-    simp at hw
-    simp [D, hzero, hw]
-  let A := Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E
-  have compare (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty) : D P hP ≤ D Q hQ := by
-    apply sub_nonpos.mp
-    refine BSD.RADCOM.nonpos_of_halving (P := fun ε : ℝ ↦ 0 < ε) one_pos
-      (fun _ hε ↦ half_pos hε) (b := 2 * A) ?_
-    intro ε hε
-    -- The signed triangle shift preserves the defect on either side.
-    let B (g : C(sphere (0 : E) 1, ℝ)) :=
-      ∀ (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty),
-        dist (sphereSupport P hP - sphereSupport Q hQ + ContinuousMap.const _ ε) g < ε →
-          D P hP - D Q hQ ≤ ε * (2 * A)
-    have base : B 0 := by
-      intro U V hU hV h
-      have bounds (u : sphere (0 : E) 1) :
-          |support U hU u - support V hV u + ε| < ε := by
-        have hu := (ContinuousMap.dist_lt_iff hε).mp h u
-        rw [Real.dist_eq, ContinuousMap.zero_apply, sub_zero] at hu
-        exact hu
-      have price := hmono U V hU hV fun u ↦
-        show support U hU u ≤ support V hV u by linarith [(abs_lt.mp (bounds u)).2]
-      have width := abs_meanWidth_sub_le V U hV hU (ε := 2 * ε) fun u hu ↦ by
-        obtain ⟨l, r⟩ := abs_lt.mp (bounds ⟨u, hu⟩)
-        dsimp only at l r
-        exact abs_le.mpr ⟨by linarith, by linarith⟩
-      unfold D A
-      linarith only [price, le_of_abs_le width]
-    have shift (g) (hg : g ∈ Submodule.span ℝ (triangleSupports E)) : ∀ t, B t → B (t + g) := by
-      induction hg using Submodule.closure_induction with
-      | zero => simp
-      | add x y _ _ hx hy =>
-        intro t ht
-        rw [← add_assoc]
-        exact hy _ (hx t ht)
-      | smul_mem r f hf =>
-        obtain ⟨a, b, c, rfl⟩ := hf
-        let T (s : ℝ) : Finset E := {s • a, s • b, s • c}
-        have ne (s) : (T s).Nonempty := Finset.insert_nonempty _ _
-        have scaled (s : ℝ) (hs : 0 ≤ s)
-            : sphereSupport (T s) (ne s)
-              = s • sphereSupport {a, b, c} (Finset.insert_nonempty _ _) := by
-          ext u
-          change support (T s) (ne s) (u : E)
-            = s * support {a, b, c} (Finset.insert_nonempty _ _) (u : E)
-          simpa [T, Finset.image_insert] using
-            support_smul {a, b, c} (Finset.insert_nonempty _ _) (u : E) hs
-        obtain ⟨s, u, hs, hu, rfl⟩ : ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ r = s - u :=
-          ⟨_, _, posPart_nonneg r, negPart_nonneg r, (posPart_sub_negPart r).symm⟩
-        intro t ht P Q hP hQ h
-        rw [← tri P hP (u • a) (u • b) (u • c), ← tri Q hQ (s • a) (s • b) (s • c)]
-        apply ht (P + T u) (Q + T s) (hP.add (ne u)) (hQ.add (ne s))
-        rw [sphereSupport_add P _ hP (ne u), sphereSupport_add Q _ hQ (ne s), scaled _ hu,
-          scaled _ hs]
-        rw [sub_smul] at h
-        rw [dist_eq_norm] at h ⊢
-        convert h using 2
+    : ∃ μ : Measure (sphere (0 : E) 1), IsFiniteMeasure μ ∧
+      (∀ a b c : E,
+        ∫ u, sphereSupport {a, b, c} (Finset.insert_nonempty _ _) u ∂μ = width {a, b, c}) ∧
+      ∫ u, sphereSupport S hS u ∂μ = δ S := by
+  have supp (P : Finset E) (hP : P.Nonempty) {r : ℝ} (hr : 0 ≤ r)
+      : sphereSupport (P.image (r • ·)) (hP.image _) = r • sphereSupport P hP :=
+    ContinuousMap.ext fun u ↦ support_smul P hP u hr
+  have ne0 : ({0} : Finset E).Nonempty := Finset.singleton_nonempty _
+  have supp0 : sphereSupport {(0 : E)} ne0 = 0 := by ext; simp [sphereSupport, support]
+  have add0 (R : Finset E) (_ : R.Nonempty) : δ (R + {0}) = δ R + 0 :=
+    (congrArg δ (add_zero R)).trans (add_zero _).symm
+  -- `(f, r)` lies in `K` when the laws bound the value of the functional at `f` by `r`.
+  -- Adding `Q` always costs `q`, so `f + Q + t • S ≤ P` bounds it by `δ P - q - t * δ S`.
+  let K : PointedCone ℝ (C(sphere (0 : E) 1, ℝ) × ℝ) := {
+    carrier := {p | ∃ (P Q : Finset E) (hP : P.Nonempty) (hQ : Q.Nonempty) (q t : ℝ), 0 ≤ t ∧
+      (∀ R : Finset E, R.Nonempty → δ (R + Q) = δ R + q) ∧
+      p.1 + sphereSupport Q hQ + t • sphereSupport S hS ≤ sphereSupport P hP ∧
+      δ P ≤ p.2 + q + t * δ S}
+    zero_mem' := ⟨{0}, {0}, ne0, ne0, 0, 0, le_rfl, add0, by simp, by simp [hzero]⟩
+    add_mem' := by
+      rintro ⟨f, r⟩ ⟨f', r'⟩ ⟨P, Q, hP, hQ, q, t, ht, add, le, cost⟩
+        ⟨P', Q', hP', hQ', q', t', ht', add', le', cost'⟩
+      refine ⟨_, _, hP.add hP', hQ.add hQ', q + q', t + t', by positivity, fun R hR ↦ ?_, ?_, ?_⟩
+      · rw [← add_assoc, add' _ (hR.add hQ), add _ hR, add_assoc]
+      · rw [sphereSupport_add _ _ hP hP', sphereSupport_add _ _ hQ hQ']
+        refine le_of_eq_of_le ?_ (add_le_add le le')
+        simp only [Prod.mk_add_mk, add_smul]
         abel
-    obtain ⟨g, hg, hd⟩ := Metric.mem_closure_iff.mp
-      (hdense (sphereSupport P hP - sphereSupport Q hQ + ContinuousMap.const _ ε)) ε hε
-    exact (show B g by simpa only [zero_add] using shift g hg 0 base) P Q hP hQ hd
-  have eq := (compare S {0} hS (Finset.singleton_nonempty _)).antisymm
-    (compare _ _ (Finset.singleton_nonempty _) hS)
-  exact sub_eq_zero.mp (eq.trans h0)
+      · linarith [hsub P P' hP hP', show (((f, r) + (f', r')).2 : ℝ) = r + r' from rfl]
+    smul_mem' := by
+      rintro ⟨c, hc⟩ ⟨f, r⟩ ⟨P, Q, hP, hQ, q, t, ht, add, le, cost⟩
+      rcases hc.eq_or_lt with rfl | hc
+      · exact ⟨{0}, {0}, ne0, ne0, 0, 0, le_rfl, add0, by simp [Nonneg.mk_smul], by
+          simp [hzero, Nonneg.mk_smul]⟩
+      refine ⟨_, _, hP.image (c • ·), hQ.image (c • ·), c * q, c * t, by positivity,
+        fun R hR ↦ ?_, fun u ↦ ?_, ?_⟩
+      · have h : R + Q.image (c • ·) = (R.image (c⁻¹ • ·) + Q).image (c • ·) := by
+          change _ = (R.image (c⁻¹ • ·) + Q).image (DistribSMul.toAddMonoidHom E c)
+          rw [Finset.image_add, Finset.image_image]
+          simp [Function.comp_def, smul_inv_smul₀ hc.ne']
+          rfl
+        rw [h, hscale _ ((hR.image _).add hQ) c hc, add _ (hR.image _),
+          hscale R hR _ (inv_pos.mpr hc), mul_add, mul_inv_cancel_left₀ hc.ne']
+      · rw [supp P hP hc.le, supp Q hQ hc.le]
+        refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (le u) hc.le)
+        change c * f u + c * _ + c * t * _ = c * (f u + _ + t * _)
+        ring
+      · rw [hscale P hP c hc]
+        refine (mul_le_mul_of_nonneg_left cost hc.le).trans_eq ?_
+        change c * (r + q + t * δ S) = c * r + c * q + c * t * δ S
+        ring }
+  have le_price (P : Finset E) (hP : P.Nonempty) (f) (hf : f ≤ sphereSupport P hP)
+      : (f, δ P) ∈ K :=
+    ⟨P, {0}, hP, ne0, 0, 0, le_rfl, add0, by simpa [supp0] using hf, by simp⟩
+  -- Extend `(0, r) ↦ r` to a functional that is nonnegative on `K`.
+  let F : (C(sphere (0 : E) 1, ℝ) × ℝ) →ₗ.[ℝ] ℝ :=
+    ⟨LinearMap.range (LinearMap.inr ℝ _ ℝ), (LinearMap.snd ℝ _ ℝ).domRestrict _⟩
+  obtain ⟨G, hG, pos⟩ := riesz_extension K F (by
+    rintro ⟨_, r, rfl⟩ ⟨P, Q, hP, hQ, q, t, ht, add, le, cost⟩
+    have h := hmono (S.image (t • ·) + Q) P ((hS.image _).add hQ) hP (by
+      rw [sphereSupport_add _ _ (hS.image _) hQ, supp S hS ht, add_comm]
+      simpa using le)
+    have ht : δ (S.image (t • ·)) = t * δ S := by
+      rcases ht.eq_or_lt with rfl | ht
+      · simp [Finset.image_const hS, hzero]
+      · exact hscale S hS t ht
+    rw [add _ (hS.image _), ht] at h
+    change δ P ≤ r + q + t * δ S at cost
+    change 0 ≤ r
+    linarith) (by
+    rintro ⟨f, r⟩
+    obtain ⟨P, hP, hf⟩ := exists_le_sphereSupport f
+    exact ⟨⟨_, δ P - r, rfl⟩, by simpa using le_price P hP f hf⟩)
+  let L := -(G.comp (LinearMap.inl ℝ C(sphere (0 : E) 1, ℝ) ℝ))
+  have upper (f) (r : ℝ) (h : (f, r) ∈ K) : L f ≤ r := by
+    have h1 : G (0, r) = r := hG ⟨_, r, rfl⟩
+    have h2 := pos _ h
+    rw [show (f, r) = (f, 0) + (0, r) by simp, map_add, h1] at h2
+    exact neg_le_iff_add_nonneg'.mpr h2
+  obtain ⟨μ, hμ, hL⟩ :=
+    Schanuel.ExteriorCost.SphereMoments.exists_measure_of_positiveLinearMap
+      (.mk₀ L fun f hf ↦ by
+        have := upper (-f) _ (le_price {0} ne0 _ (by simpa [supp0] using hf))
+        rwa [map_neg, hzero, neg_nonpos] at this)
+  -- Upper bounds at `f` and `-f` give the value at `f`.
+  have value (f) (r : ℝ) (h : (f, r) ∈ K) (h' : (-f, -r) ∈ K) : ∫ u, f u ∂μ = r :=
+    (hL f).trans ((upper f r h).antisymm (neg_le_neg_iff.mp ((map_neg L f).symm.trans_le
+      (upper _ _ h'))))
+  refine ⟨μ, hμ, fun a b c ↦ value _ _ ?_ ?_, value _ _ (le_price S hS _ le_rfl) ?_⟩
+  · have h := hadd {0} ne0 a b c
+    rw [show ({0} : Finset E) + {a, b, c} = {a, b, c} from zero_add _, hzero, zero_add] at h
+    exact h ▸ le_price _ _ _ le_rfl
+  · exact ⟨{0}, {a, b, c}, ne0, Finset.insert_nonempty _ _, _, 0, le_rfl,
+      fun R hR ↦ hadd R hR a b c, by simp [supp0], by simp [hzero]⟩
+  · exact ⟨{0}, {0}, ne0, ne0, 0, 1, zero_le_one, add0, by simp [supp0], by simp [hzero]⟩
 
 /--
 For a homogeneous price, wire normalization and the half-perimeter upper
@@ -383,14 +404,23 @@ theorem homogeneousFlatLaw_of_triangle_le
     (hpair : ∀ a b : E, δ {a, b} = dist a b)
     (hupper : ∀ a b c : E, δ {a, b, c} ≤ (dist a b + dist b c + dist c a) / 2)
     (S : Finset E) (hS : S.Nonempty)
-    : δ S = meanWidth S hS := by
+    : δ S = width S := by
   have hsingle (x : E) : δ {x} = 0 := by simpa using hpair x x
   have hsum := price_add_le_of_jointConvex δ hjoint hscale
   have htrans := price_translate_of_add_le δ hsum hsingle
   have hseg := price_add_segment δ hmono htrans hsubmod hsum hpair
-  exact price_eq_meanWidth_of_dense_triangleSupports dense_span_triangleSupports δ (hsingle 0)
-    (price_add_triangle δ hsum hseg hupper)
+  borelize E
+  obtain ⟨μ, _, hμ, hμS⟩ := exists_measure_of_price δ (hsingle 0) hsum hscale
+    (fun S hS a b c ↦ by rw [price_add_triangle δ hsum hseg hupper S hS, width_triangle])
     (price_le_of_support_le hjoint hmono) S hS
+  obtain ⟨ν, _, hν, hνS⟩ := exists_measure_of_price width (width_singleton 0)
+    (fun S T hS hT ↦ (width_add hS hT).le) (fun S _ r hr ↦ by rw [width_smul, abs_of_pos hr])
+    (fun S hS a b c ↦ width_add hS (Finset.insert_nonempty _ _))
+    (fun P Q hP hQ h ↦ width_le_support hP hQ (support_le_of_sphereSupport_le h)) S hS
+  have heq : μ = ν :=
+    Schanuel.ExteriorCost.SphereMoments.eq_of_triangle_integrals μ ν fun v w ↦ by
+      simpa [sphereSupport, support, max_assoc] using (hμ 0 v w).trans (hν 0 v w).symm
+  rw [← hμS, heq, hνS]
 
 end
 

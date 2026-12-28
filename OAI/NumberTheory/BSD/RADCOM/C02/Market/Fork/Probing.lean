@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Fork.Lift
 public import OAI.NumberTheory.RankCircuits.DeskTheory.Cap
+import OAI.NumberTheory.RankCircuits.W.Digit
 
 @[expose] public section
 noncomputable section
@@ -46,9 +47,6 @@ lemma accepts (hx : XSees R x h a w) {n : ℕ} (m : l.Accepts w.N f j e d n) (he
   change Meets _ t.word t.F t.U (fun r => z*(e-ε)+d*r)
   simpa only [mul_sub, sub_add_eq_add_sub] using g
 
-section
-variable [World.Rules S v.1]
-
 lemma to_hit (hx : XSees R x h a w)
     (ev : ∀ᶠ s in horizon, (x s).Has R h l e d (f ∘ a)) :
     w.Hit l e d f :=
@@ -73,14 +71,12 @@ lemma of_hit (hx : XSees R x h a w) (hit : w.Hit l e d f) (he : 0 < ε) :
   rw [(o.comp f).has_iff j₁]
   exact fun n hn => (accepts_map ..).mp (t n hn)
 
-end
-
 variable {y : Clock → XSession S v Ω}
 
 def Spectator (x y : Clock → XSession S v Ω) :=
   ∀ᶠ s in horizon, (x s).Sub (y s) ∧ (y s).valid
 
-lemma scan_le [World.Rules S v.1] (hx : XSees R x h a w) (hy : Spectator x y)
+lemma scan_le (hx : XSees R x h a w) (hy : Spectator x y)
     (r : l.Ready v.1 j 0 d) {b c : ℝ} (sl : Slack l b c) {m : ℕ} (hm : m ≤ l.k)
     (low : w.Hit {l with k := m} 0 d f)
     (full : w.Hit l (-b) (d-c) f)
@@ -238,7 +234,7 @@ lemma Valid.spectator (g : p.Valid) (u) : XSees.Spectator (p.run t) (p.run (t+u)
 
 end
 
-variable [Finite Ω] [Nonempty Ω] [World.Rules S v.1]
+variable [Finite Ω] [Nonempty Ω]
 variable {P : Setup K S} [Flow.Laws P.flow] {c : Ctx P.flow}
 variable {s : c.I → ℝ} {t : Test (Hot S v) c.Ω}
 variable {p : XPanel S K Ω c.Ω} {w : World S v.1 c.Ω} {R : XArena C v.2}
@@ -250,7 +246,7 @@ lemma Prices.digit_cap (q : p.Prices R (c.Q (some v) s)) (g : p.Valid)
     (hit : w.Hit (bandLabel F b n) 0 (d-p.h) (fun i => (f i : Ainf v.1))) :
     Cap c (some v) s t (Test.exact d (fun i => (f i : ZMod (v.1.val^n)))) 0 := by
   rw [← shell_eq v.1 F b e] at hit
-  have digit := World.Rules.digit fw f b.pos n F (sub_nonneg.mpr le) hit
+  have digit := World.digit_readout fw f b.pos n F (sub_nonneg.mpr le) hit
   apply Cap.via_bits
   intro z u
   let bit := z ∘ (fun i => (f i : ZMod (v.1.val^n)))
@@ -300,7 +296,7 @@ namespace XReel
 variable [Finite Ω] [Nonempty Ω]
 variable {x : XReel C Ω α} {h : ℝ}
 
-lemma prices [World.Rules S v.1] (R : XArena C v.2) (hx : x.Run)
+lemma prices (R : XArena C v.2) (hx : x.Run)
     (a : x.Anchor h) {base : Clock → XCfg S K Ω}
     (g : XPanel.Valid ⟨base,x.port,h⟩)
     (m : ∀ᶠ r in horizon, XMatch (base r) ((x.shot r).cfg + sendX h x.port)) :
@@ -329,7 +325,7 @@ lemma panel_run_add (x : XReel C Ω α) (h) (t : Test (Hot S v) α) (r) :
     ∃ d, ((x.panel h).run t r).c = (x.shot r).cfg + d :=
   ⟨_, add_assoc ..⟩
 
-lemma Run.panel_prices [World.Rules S v.1] (R : XArena C v.2)
+lemma Run.panel_prices (R : XArena C v.2)
     (hx : x.Run) (a : x.Anchor h) :
     (x.panel h).Prices R ((hotLabX R).pay x) :=
   prices R hx a (hx.panel _) (Eventually.of_forall fun _ => XMatch.refl _)
@@ -340,7 +336,7 @@ def console (x : XReel C Ω α) : XPanel S K Ω α :=
 lemma Ready.console (hx : x.Ready) : x.console.Valid :=
   (eventually_ge 0).mono fun _ hr => ⟨hx.valid hr,hx.ported hr⟩
 
-lemma Ready.console_prices [World.Rules S v.1] (R : XArena C v.2)
+lemma Ready.console_prices (R : XArena C v.2)
     (hx : x.Ready) :
     x.console.Prices R ((hotLabX R).pay x) :=
   prices R hx.run (hx.anchor le_rfl) hx.console
@@ -377,7 +373,7 @@ lemma Q_injective (x : Desk P α) (v) {d : ℝ} (hd : 0 ≤ d)
     x.ctx.Q_exact_inj v 0 (fun _ => hd) inj]
   simp
 
-lemma quiet_of_sound [World.Rules S v.1] (x : Desk P α)
+lemma quiet_of_sound (x : Desk P α)
     (s : Sound x.ctx v 0 0 0 (x.world v)) (q : (x.world v).Quiet id) :
     x.e = 0 := by
   have := x.finite
@@ -393,8 +389,8 @@ lemma quiet_of_sound [World.Rules S v.1] (x : Desk P α)
     exact σ.injective (Fin.ext (by rw [← val, ← val]; exact congrArg ZMod.val e))
   let F := Classical.ofNonempty (α := Frame S)
   let b : Band := ⟨1,v.1.val,one_pos,by exact_mod_cast v.1.property.one_lt⟩
-  obtain ⟨d,hd,h⟩ := World.Rules.quiet_hit (fun i => (f i : Ainf v.1))
-    (bandLabel F b n) (q (fun i => (f i : Ainf v.1)) n)
+  obtain ⟨d,hd,h⟩ := World.QuietThrough.hit (l := bandLabel F b n)
+    (q (fun i => (f i : Ainf v.1)) n)
   have cost := s.add_digit 0 d F b n f (one_mul _) hd.le (by rw [sub_zero]; exact h)
   rw [add_zero, zero_add, Flow.Ctx.Q_zero,Q_injective x _ hd.le inj] at cost
   exact le_antisymm (nonpos_of_mul_nonpos_right cost hd) x.e_nonneg
@@ -405,7 +401,7 @@ open XKit
 
 namespace XEstate
 
-variable [WAPI] {k : XKit C} (E : XEstate k)
+variable {k : XKit C} (E : XEstate k)
 include E
 
 lemma single (d : Desk k.setup α) (v : FinPlace K) :

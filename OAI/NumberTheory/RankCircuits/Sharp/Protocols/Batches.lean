@@ -43,7 +43,7 @@ abbrev Copy (x : Batch P K) (y : Batch P K) := Out x.desk x.signal x.e x.h y
 variable {x : Desk P α} {f : α → I → 𝓞 K}
 variable {y : Batch P K} {entropy height : ℝ}
 
-lemma Out.tagged [Spectrum.WAPI] [NumberField K] [IsGalois ℚ K]
+lemma Out.tagged [NumberField K] [IsGalois ℚ K]
     (h : Out x f entropy height y)
     {ι : K →+* F} {b : Band} {m : ℕ}
     (htag : ∀ i, PowerTag ι b m x (fun a => f a i)) : y.Tagged ι b m := by

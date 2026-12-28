@@ -18,7 +18,7 @@ open OAI.NumberTheory.HeckeWeil AR Ent G
 open OAI.NumberTheory.Transcendence.Schanuel.CAT.UL Filter
 
 variable {P : Type} {ν : P → ℝ}
-variable [RescaleAPI.{1}] [ResetAPI]
+variable [RescaleAPI.{1}]
 
 /--
 Closure hypothesis for cycle, allowing acceptance conditions varying

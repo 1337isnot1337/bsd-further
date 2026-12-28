@@ -154,7 +154,7 @@ theorem window_iso (s : Finset ℕ) :
     rw [← (conj ha hv B w g b).ker,old.ker ha hv]
     exact cut ha hv ..
 
-theorem star [C.Length] [JetLaw] {M : Meter W} {cash : Cash E M.Q}
+theorem star [C.Length] {M : Meter W} {cash : Cash E M.Q}
     (eq : S.rk = c) (money : d.cash M = c • cash) :
     x.Star M cash S := by
   subst c

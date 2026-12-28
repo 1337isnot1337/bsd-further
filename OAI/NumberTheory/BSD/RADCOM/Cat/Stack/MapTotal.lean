@@ -60,11 +60,6 @@ theorem arr_compareT
     F.arr (s.compare t) = (s.map F).compare (t.map F) :=
   F.arr_compare s t (fun _ => F.dom_all _) (fun _ => F.dom_all _) h
 
-theorem cut_stack_boxT [F.PP]
-    {U : ι → C.Cut} (h : ∀ i, U i ≤ (s.part i).full) :
-    F.cut (s.box U) = (s.map F).box (fun i => F.cut (U i)) :=
-  F.cut_stack_box s (fun _ => F.dom_all _) h
-
 variable [F.StrictAdd]
 
 theorem map_stack (X : ι → C.Ob) :

@@ -36,19 +36,20 @@ private lemma interval (bound : ∀ x, 0 ≤ x → |g x| ≤ B)
     (step : ∀ x, 0 ≤ x → f x = c + (g (x+width) - g x)) (x : ℝ) (hx : 0 ≤ x) :
     c - 2*B/M ≤ 𝔼 t : Fin M, f (x+t.val*width) := by
   let h (k : ℕ) := g (x+k*width)
-  have diff (t : ℕ) : f (x+t*width) = c + (h (t+1) - h t) := by
-    rw [step _ (add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le))]
+  have nonneg (t : ℕ) : 0 ≤ x + t * width :=
+    add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le)
+  have diff (t : ℕ) : f (x + t * width) = c + (h (t + 1) - h t) := by
+    rw [step _ (nonneg t)]
     simp only [h, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_assoc]
-  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin, Fin.sum_univ_eq_sum_range
-    (fun t => f (x+t*width))]
+  have endpoints : -(2 * B) ≤ h M - h 0 := by
+    have lo : -B ≤ h M := (abs_le.mp (bound _ (nonneg M))).1
+    have hi : h 0 ≤ B := (abs_le.mp (bound _ (nonneg 0))).2
+    linarith only [lo, hi]
   simp_rw [diff]
-  rw [sum_add_distrib, sum_range_sub, sum_const, card_range, nsmul_eq_mul]
-  have lo := (abs_le.mp (bound (x+M*width)
-    (add_nonneg hx (mul_nonneg (Nat.cast_nonneg _) width_pos.le)))).1
-  have hi : h 0 ≤ B := by simpa [h] using (abs_le.mp (bound x hx)).2
-  have pos : (0:ℝ) < M := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne M)
-  rw [le_div_iff₀ pos, sub_mul, div_mul_cancel₀ _ pos.ne']
-  linarith only [show -B ≤ h M from lo, hi]
+  rw [expect_add_distrib, Fintype.expect_const, Fintype.expect_eq_sum_div_card,
+    Fintype.card_fin, Fin.sum_univ_eq_sum_range (fun t => h (t + 1) - h t),
+    sum_range_sub, sub_eq_add_neg c, ← neg_div]
+  exact add_le_add le_rfl (div_le_div_of_nonneg_right endpoints (Nat.cast_nonneg _))
 
 /-- Average over one coordinate with all other coordinates fixed. -/
 private lemma one_coord {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι)
@@ -79,15 +80,12 @@ theorem sample_grid (x : Fin (n+1) → ℝ) (U D : ℝ)
     refine expect_congr rfl fun t _ => ?_
     have hn := add_nonneg lo (mul_nonneg (Nat.cast_nonneg (α := ℝ) t.val) width_pos.le)
     simp only [p, Equiv.funSplitAt_symm_apply, hij.ne, ↓reduceDIte, s]
-    rw [abs_sub_comm, abs_of_nonneg (by dsimp [s] at hn; linarith)]
-    congr 1
-    ring
+    rw [abs_sub_comm, ← sub_add_eq_add_sub, abs_of_nonneg hn]
   let pairs : Finset (Fin (n+1) × Fin (n+1)) := univ.offDiag
   have hc : (pairs.card : ℝ) = (n+1:ℝ)*n := by
-    rw [show pairs = univ.offDiag from rfl, offDiag_card, card_univ, Fintype.card_fin,
-      Nat.cast_sub (by nlinarith)]
-    push_cast
-    ring
+    unfold pairs
+    rw [offDiag_card, card_univ, Fintype.card_fin, ← Nat.mul_sub_one, Nat.add_sub_cancel]
+    simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   have he : (𝔼 t, ∑ a ∈ pairs, f |p t a.1 - p t a.2|) ≤ D*(n+1) :=
     expect_le univ_nonempty fun t _ => h n _ (ok t).1 (ok t).2
   rw [expect_sum_comm] at he
@@ -155,14 +153,10 @@ theorem LargeBounds.rank_le (h : LargeBounds S θ r)
   have score := Thin.sample_grid w _ _ ok gap bg step sep
   dsimp only [n,M] at score
   push_cast at score
-  have large := (div_lt_iff₀ hp).mp hs
-  have bound : (X:ℝ)^25 * (δ - (X:ℝ)⁻¹ - 2 * ((X:ℝ)^11 * (A+B)) / (X:ℝ)^12) =
-      (X:ℝ)^24 * (X * δ - 1 - 2*(A+B)) := by
-    field_simp
-  rw [bound] at score
-  exact (lt_of_le_of_lt score (by
-    simpa only [mul_one] using mul_lt_mul_of_pos_left
-      (show 1 < (X:ℝ)*δ - 1 - 2*(A+B) by linarith only [large])
-      (by positivity : 0 < (X:ℝ)^24))).false
+  -- Divide the layout bound by X^24. The two boundary terms then cost 2 * (A+B).
+  have cost : (X : ℝ) * δ - 1 - 2 * (A + B) ≤ 1 := by
+    field_simp at score
+    linarith only [score]
+  linarith only [cost, (div_lt_iff₀ hp).mp hs]
 
 end OAI.NumberTheory.RankCircuits.Window

@@ -76,12 +76,6 @@ theorem Q_le y i c : g.Q y i c ≤ 1 := eval_le _ fun _ => g.hit_le _ _
 theorem eval_Q (y : g.Lots) i : (y i).eval (g.Q y i) = (joint y).eval (g.hit i) :=
   (resample y y i (fun _ _ => rfl) _).symm
 
-theorem eq_Q (x y : g.Lots) (i) (h : ∀ j, j ≠ i → x j = y j) : g.Q x i = g.Q y i := by
-  funext c
-  unfold Q
-  rw [resample x y i h]
-  simp
-
 theorem incur_joint (y : g.Lots) (w : g.Cost)
     : (joint y).eval (g.incur w) = ∑ i, (y i).eval (fun c => g.Q y i c * w i c) := by
   unfold incur

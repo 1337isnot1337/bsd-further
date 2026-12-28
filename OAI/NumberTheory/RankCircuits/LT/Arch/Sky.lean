@@ -93,11 +93,6 @@ lemma beam_holo (N : ℂ) (z : ℍ) :
   exact (differentiableAt_const _).mul ((differentiableAt_const _).div
     (t.sub_const _) (sky_ne z (ofComplex w)))
 
-lemma sky_cont : Continuous (fun g : pos ℝ => sky g) := by
-  rw [isOpenEmbedding_coe.isInducing.continuous_iff]
-  simp only [Function.comp_def, sky_eq (Subtype.prop _)]
-  exact Continuous.div (by fun_prop) (by unfold letter; fun_prop) (fun _ => letter_ne _)
-
 variable
   {X : Type*}
   [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X] [SecondCountableTopology X]
@@ -148,7 +143,9 @@ lemma rise (μ : Measure X) [IsFiniteMeasure μ] [μ.IsOpenPosMeasure]
   have flg := flag_cont.comp (continuous_subtype_val (p := fun x => x ∈ pos ℝ))
   have ch : Continuous (Function.uncurry H) := (flg.comp continuous_snd).mul
     (cf.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)))
-  refine (Gram.holo μ sky_cont (continuous_stair.subtype_mk stair_pos) sky_stair ch ?bd ?cross a).elim ?_main
+  have := (Components.clopen_pos (𝕜 := ℝ)).2.locallyCompactSpace
+  refine (Gram.holo μ (q := fun g : pos ℝ => sky g) (continuous_stair.subtype_mk stair_pos)
+    sky_stair ch (flg.norm.mul_const C) (fun x g => ?bd) ?cross a).elim ?_main
   case _main =>
     rintro F ⟨hF,e⟩
     refine ⟨F,hF,fun g gp => ?_⟩
@@ -157,12 +154,9 @@ lemma rise (μ : Measure X) [IsFiniteMeasure μ] [μ.IsOpenPosMeasure]
     have := sqrt_det_ne g
     have := letter_ne g
     field_simp
-  · intro k hk
-    obtain ⟨B,b⟩ := hk.exists_bound_of_continuousOn flg.continuousOn
-    refine ⟨|B| * C,fun x g hg => ?_⟩
-    unfold H
+  · unfold H
     rw [norm_mul]
-    exact mul_le_mul ((b g hg).trans (le_abs_self _)) (bd x g) (norm_nonneg _) (abs_nonneg _)
+    exact mul_le_mul_of_nonneg_left (bd x g) (norm_nonneg _)
   · intro g
     refine ⟨_,beam_holo N (sky g),fun h => ?_⟩
     rw [← glow_sky g.2 h.2, mul_left_comm, ← coefficient _ (mul_mem (inv_mem g.2) h.2)]

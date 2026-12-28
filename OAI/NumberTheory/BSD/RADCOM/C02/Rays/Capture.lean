@@ -33,14 +33,14 @@ lemma raise_comp (f : G' →+ G) (ι : Tilt) :
     raise (l.comp f) ι = (l.raise ι).comp f := by
   simp only [raise, Folio.pull, Folio.comp, List.map_map]; rfl
 
-variable [Density] [RowAPI] [Dusk.DigitAPI] [Finite G] [Finite G']
+variable [Density] [Dusk.DigitAPI] [Finite G] [Finite G']
 variable (D : TPM.Deck E) {l k} {C C' : ℝ} (ι : Tilt) (q : Base)
 
 lemma Good.ticket_equiv (h : Good C l) (e : G' ≃+ G) :
     pre e (l.ticket D ι q) =
       ticket (l.comp e.toAddMonoidHom) D ι q := by
   have o : offset (l.comp e.toAddMonoidHom) = l.offset := by
-    simp only [offset, ht, Folio.eval_comp, RowAPI.len_comp_equiv]
+    simp only [offset, ht, Folio.eval_comp, Witt.Rows.len_comp_surj _ e.toAddMonoidHom e.surjective]
   rw [ticket, ticket, map_add, pre_cash, pre_ask _ _ _ _ (h.ok _),
     o, raise_comp, ask_comp]
   have a : stamp D.S p (D.frm.site q) id =
@@ -54,7 +54,7 @@ lemma Good.ticket_prod (h : Good C l) (j : Good C' k) :
       (l.prod k).ticket D ι q := by
   have o : (l.prod k).offset = l.offset + k.offset := by
     have eq : (l.prod k).ht = fun r => l.ht r + k.ht r := by
-      funext r; rw [ht, eval_prod, RowAPI.len_prod]; rfl
+      funext r; rw [ht, eval_prod, Witt.Rows.len_prod]; rfl
     rw [offset, eq, integral_add h.ht_int j.ht_int, offset, offset]
     ring
   have r : (l.prod k).raise ι =
@@ -75,7 +75,7 @@ end Piece
 end Pieces
 
 section
-variable [Density] [RowAPI] [Witt.DigitAPI] [Dusk.DigitAPI]
+variable [Density] [Witt.DigitAPI] [Dusk.DigitAPI]
 variable {D : TPM.Deck E} {G G' : Digit p M}
 
 lemma Sketch.pull {a : G.Pos} {x} (h : Sketch D a x) (e : RIso G'.reg G.reg) :
@@ -132,14 +132,14 @@ namespace Piece
 abbrev scalar (p : Nat.Primes) (G : Type) [AddCommGroup G] (s : ℝ) : Piece p G :=
   Folio.full p G (rise p s)
 
-variable [RowAPI] [Finite G] (hG : Primary p G)
+variable [Finite G] (hG : Primary p G)
 include hG
 
 lemma offset_scalar {s} (hs : 0 ≤ s) :
     (scalar p G s).offset = recordShift G s := by
   have e : (scalar p G s).ht = fun r => weight p G * rise p s r := by
     funext r
-    rw [ht, scalar, Folio.eval_full, RowAPI.len_full hG, max_eq_left ((rise_ctl p hs).nonneg _)]
+    rw [ht, scalar, Folio.eval_full, Witt.Rows.len_full hG, max_eq_left ((rise_ctl p hs).nonneg _)]
   rw [offset, e, integral_const_mul, rise, integral_indicator measurableSet_Ico,
     integral_const_mul, dial_integral, mul_left_comm, weight,
     div_mul_cancel₀ _ (OAI.NumberTheory.RankCircuits.W.log_pos p).ne', recordShift, logCard, mul_comm]
@@ -173,7 +173,7 @@ lemma ticket_scalar [Density] [AskCopyAPI] [PayAPI] {s} (hs : 0 ≤ s)
 end Piece
 end
 
-variable [Density] [Witt.DigitAPI] [RowAPI] [AskCopyAPI] [PayAPI]
+variable [Density] [Witt.DigitAPI] [AskCopyAPI] [PayAPI]
 
 lemma sketch_scalar (D : TPM.Deck E) (G : Digit p M) {t} (ht : 0 ≤ t) :
     Sketch D (PosLat.shift (⊥ : G.Pos) t) (Vox.record p (labels G.reg) t) := by

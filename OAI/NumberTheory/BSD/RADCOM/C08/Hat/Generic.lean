@@ -11,6 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductTopology
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
+import OAI.NumberTheory.BSD.RADCOM.C07.E.InputProof
 
 /-!
 # The hat via width limits
@@ -33,8 +34,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 set_option linter.unusedSectionVars false
 
-variable [InputThm]
-  {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
+variable {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
   {F : PhaseRF W S G} (h : F.HatBase R) {B : Box} {P : Profile G}

@@ -68,7 +68,7 @@ namespace Pen
 
 section
 
-variable {T : Tower} [T.Laws] [Laws]
+variable {T : Tower} [T.Laws]
   {C : Sheet} [C.Reg] {F : Pen T C} {p : HMat ℕ → C.Arr}
   (hf : F.Ex) (hom : F.HomOn F p F.dom)
   (hp : ∀ {u}, u ∈ F.dom → (p u).Proj (F.obj u))
@@ -88,7 +88,7 @@ end
 
 section
 
-variable {T : Tower} [T.Laws] [Laws] {W : Coh} [W.Coords]
+variable {T : Tower} [T.Laws] {W : Coh} [W.Coords]
   {F : Pen T W.C} {D X} (hx : F.PEC D X)
   {p : HMat ℕ → W.G.Arr} (hom : F.gen.HomOn F.gen p F.dom)
   (hp : ∀ {u}, u ∈ F.dom → (p u).Proj (F.gen.obj u))
@@ -138,7 +138,7 @@ end
 
 /-- Generic endomorphism specializability from cofinal widths. -/
 lemma HomOn.specializable_of_cofinal
-    {T : Tower} [T.Laws] [Steps] {W : Coh} [W.Strict]
+    {T : Tower} [T.Laws] {W : Coh} [W.Strict]
     {F : Pen T W.C} {p : HMat ℕ → W.G.Arr} (hom : F.gen.HomOn F.gen p F.dom)
     (hf : F.Ex) (hb : F.Bun) {v : W.Place} (e : v.Extended)
     {d D} (co : Cofinal F.supp D) (sub : D ⊆ F.dom)

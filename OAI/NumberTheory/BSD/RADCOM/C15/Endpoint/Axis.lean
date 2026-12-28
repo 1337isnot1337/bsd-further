@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C15.Endpoint.Patch
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
-import OAI.NumberTheory.BSD.RADCOM.EC.Coord.Mono
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.Sharp
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Pad
 import OAI.NumberTheory.BSD.RADCOM.EC.Width.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Basic

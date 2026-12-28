@@ -14,7 +14,7 @@ open Filter
 structure Threshold where
   val : ℝ
   pos : 0 < val
-  small : 2 * val ≤ 1 / 512
+  small : 2 * val ≤ 1 / 22
 
 variable
   {A : Type*} [NormedRing A] [StarRing A] [CStarRing A] [NormedAlgebra ℝ A] [StarModule ℝ A]
@@ -150,11 +150,10 @@ theorem density_good : density (good r t) = freq r t := by
 
 theorem initial_near : Near (good r t) (initial t) (2 * r.val) := by
   have hd : 0 ≤ 2 * r.val := mul_nonneg (by norm_num) r.pos.le
-  refine ⟨?_, hd, r.small, fun _ _ => initial_star .., fun _ => ?_, ?_⟩
+  refine ⟨?_, hd, r.small, fun _ _ => initial_star .., fun _ => initial_diag .., ?_⟩
   · intro i hi
     rw [density_good]
     exact ((good_iff ..).mp hi).1
-  · rwa [initial_diag, sub_self, norm_zero]
   · intro i j k hi hj _
     rw [two_mul]
     exact (initial_defect ..).trans
@@ -183,16 +182,15 @@ theorem corrected_off {i j : ℕ} (h : ¬(good r t i ∧ good r t j)) : correcte
 
 theorem corrected_close (i j k : ℕ)
     : dist (corrected r i j t) (link i j k t)
-      ≤ 20 * r.val + row1 i j k t + 2 * ((1 - bit (good r t i)) + (1 - bit (good r t j))) := by
+      ≤ 12 * r.val + row1 i j k t + 2 * ((1 - bit (good r t i)) + (1 - bit (good r t j))) := by
   by_cases h : good r t i ∧ good r t j
   · change dist (fixed _ _ _ _) _ ≤ _
     rw [dist_eq_norm]
-    exact (via ((initial_near ..).fixed_close h.1 h.2)
-        ((norm_sub_rev ..).trans_le (initial_close ..))).trans_eq
-      (by
-        rw [h.1, h.2]
-        change _ = _ + 2 * ((1 - 1) + (1 - 1))
-        ring)
+    have move := (initial_near r t).fixed_close h.1 h.2
+    refine (norm_sub_le_norm_sub_add_norm_sub _ (initial t i j) _).trans ?_
+    rw [norm_sub_rev (initial t i j), h.1, h.2]
+    simp only [bit, ite_true]
+    linarith only [move, initial_close t i j k]
   · refine (dist_unit_le ..).trans ?_
     have ho (b c : Bool) (h : ¬(b ∧ c)) : 1 ≤ (1 - bit b) + (1 - bit c) := by
       cases b <;> cases c <;> norm_num [bit] at *

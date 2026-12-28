@@ -4,6 +4,7 @@ public import OAI.NumberTheory.RankCircuits.LT.Match.Engine
 public import OAI.NumberTheory.RankCircuits.LT.Match.Mist
 public import OAI.NumberTheory.RankCircuits.LT.Match.Clef
 public import OAI.NumberTheory.RankCircuits.LT.Amp.Level
+import OAI.NumberTheory.RankCircuits.LT.Arch.Synchrony
 
 /-! Produce a safe engine pair at a peak. -/
 
@@ -57,7 +58,7 @@ lemma forge {A} (a : P.Mist A) {j} (hs : m.plain j) (freq : m.freq j = -2)
 end Side
 
 namespace Setup
-variable {t : Flight K E} [Arch.Law] (p : Setup t S)
+variable {t : Flight K E} (p : Setup t S)
 
 lemma tail_ticket : p.desk.Safe ∅ p.up.tail p.down.tail := by
   refine Desk.Safe.lim (p.up.clip_limit Function.surjective_id)
@@ -81,10 +82,8 @@ lemma middle_match {A B} (h : p.desk.Safe ∅ A B) {L} (v : p.score.Valid L) (N 
 theorem forge {a} (peak : Peak p a)
     : ∃ A B r, p.up.Engine A r ∧ p.down.Engine B r ∧ p.desk.Safe ∅ A B := by
   obtain ⟨q, hq, w, f, hs, b, ne, bu, bd⟩ :=
-    Arch.Law.annihilate t peak.summit.ac S p.cofin
-      (fun _ h => (p.good h).under t.i)
-      (fun _ => p.good)
-      _ peak.summit.aux p.up.windows p.down.windows
+    Arch.Chimes.synchronize peak.summit.aux peak.summit.ac
+      (fun _ h => (p.good h).under t.i) (fun _ => p.good) p.up.windows p.down.windows
   let j : Key E S := ⟨q, hq, w⟩
   have s : p.score.plain j := hs
   have freq : p.score.freq j = -2 := (peak.freq j).symm.trans f

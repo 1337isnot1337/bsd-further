@@ -25,7 +25,7 @@ structure Dyadic (T : Tower) (D : HMat ℕ) (k : ℕ) (f : Fin (2^k) → T.A) : 
     StackRow (F.obj (u+D)) (F.obj (u+(2^k:ℚ) • D))
       (fun i => F.map (u+D) (u+(2^k:ℚ) • D) (f i))
 
-variable [T.Laws] [Steps]
+variable [T.Laws]
 
 theorem exists_dyadic (hD : D.Step) (k : ℕ) : ∃ f, Dyadic T D k f := by
   induction k with

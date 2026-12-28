@@ -22,10 +22,10 @@ variable {ι : Type} [Fintype ι] {a : Chart S ι} {k : Sector ι}
 
 variable {T : SKU K A} {r : ℝ} {d : Desk P α} {d' : Desk P β}
 
-lemma SKU.TrueOn.carry [WAPI] [IsGalois ℚ K] {x : α → A → ℤ} {y : β → A → ℤ}
+lemma SKU.TrueOn.carry [IsGalois ℚ K] {x : α → A → ℤ} {y : β → A → ℤ}
     (h : T.TrueOn r d x) (j : d.Carries x d' y) :
     T.TrueOn r d' y :=
-  fun v c m F b i => World.TagRules.carries_tag ((j.comp c.form) v)
+  fun v c m F b i => World.Carries.tag ((j.comp c.form) v)
     (F.slab_cell b) (slab_positive F Set.Subset.rfl).hBd (h v c m F b i)
 
 lemma Haze.carry {x : α → ℤ} {y : β → ℤ}
@@ -35,7 +35,7 @@ lemma Haze.carry {x : α → ℤ} {y : β → ℤ}
 
 variable {x s : α → A → ℤ} {y t : β → A → ℤ}
 
-lemma Lit.carry [WAPI] [IsGalois ℚ K]
+lemma Lit.carry [IsGalois ℚ K]
     (h : Lit a k T r d x) (j : d.Carries x d' y) :
     Lit a k T r d' y :=
   ⟨h.1.carry j, fun i => (h.2 i).carry (j.comp fun _f => _f i)⟩
@@ -49,7 +49,7 @@ lemma Lit.mono {r'} (h : Lit a k T r d x) (e : r ≤ r') :
     Lit a k T r' d x :=
   ⟨fun v c m F b i => h.1 v c m F b (i.mono e), h.2⟩
 
-lemma Lit.wash [PrismAPI] [IsGalois ℚ K]
+lemma Lit.wash [IsGalois ℚ K]
     (h : Lit a k T r d x) : Wash a k T r d x 0 := by
   refine ⟨h.2,?_⟩
   intro v c m b i U cell u
@@ -63,7 +63,7 @@ lemma mono {r'} (h : Wash a k T r d x s) (e : r ≤ r') :
     Wash a k T r' d x s :=
   ⟨h.haze,fun v c m b i => h.dyed v c m b (i.mono e)⟩
 
-lemma carry [WAPI] [IsGalois ℚ K]
+lemma carry [IsGalois ℚ K]
     (h : Wash a k T r d x s)
     (j : d.Carries (fun u => (x u,s u)) d' (fun u => (y u,t u))) :
     Wash a k T r d' y t := by
@@ -71,8 +71,8 @@ lemma carry [WAPI] [IsGalois ℚ K]
   intro v c m b i U cell u
   obtain ⟨p,q⟩ := h.dyed v c m b i U cell u
   have hb := (slab_positive (frame a) u).hBd
-  exact ⟨fun g => World.TagRules.carries_tag ((j.comp (fun z => c.form (z.1 + z.2))) v)
-    cell hb (p g),fun g => World.TagRules.carries_tag ((j.comp (fun z => c.form z.1)) v)
+  exact ⟨fun g => World.Carries.tag ((j.comp (fun z => c.form (z.1 + z.2))) v)
+    cell hb (p g),fun g => World.Carries.tag ((j.comp (fun z => c.form z.1)) v)
     cell hb (q g)⟩
 
 lemma lit (h : Wash a k T r d x s) (j : d.Vanish s) :
@@ -141,7 +141,7 @@ lemma add (h : Wash a k T r d x s) (j : Wash a k T r d y t) :
 
 end Wash
 
-lemma tint_lit [WAPI] {E : Studio ι} [IsGalois ℚ E.K]
+lemma tint_lit {E : Studio ι} [IsGalois ℚ E.K]
     {T : SKU E.K A} {c : E.lex.Chart} {f : E.Ω → α} {g : E.Ω → β} {d : DeskTheory.Proof.XStation E.C α}
     (h : c.Tints f g d)
     (x : α → A → ℤ) (s : β → A → ℤ)

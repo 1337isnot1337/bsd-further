@@ -88,12 +88,9 @@ theorem cost_lb : Cmp k 2 x (cost k x) :=
 
 theorem cost_ub : ¬ Cmp k 2 (cost k x) 1 → Cmp k 2 (cost k x) x := by
   intro h
-  rcases le_total |x| 2 with h' | h'
-  · exfalso
-    apply h
-    have : cost k x = scale 2 := by simp [cost, scale, max_eq_left h']
-    rw [this]
-    exact Grow.scale_self _
-  · exact Grow.of_abs_le (by simp [cost, scale, max_eq_right h'])
+  have ne : scale x ≠ 2 := fun e => h (Grow.of_scale_le (e.le.trans (two_le_scale 2)))
+  have eq : scale x = |x| := (max_choice 2 |x|).resolve_left ne
+  apply Grow.of_abs_le
+  rw [cost, abs_of_pos (scale_pos x), eq]
 
 end OAI.NumberTheory.RankCircuits.Tropic.Step

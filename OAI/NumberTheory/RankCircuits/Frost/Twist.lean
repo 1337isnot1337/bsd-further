@@ -56,7 +56,7 @@ lemma twist_K (hd : Denomu a d) (σ : ΣK) (p) (i) :
 
 variable {s : Stamp} {n : ℕ} {f : α → Rod K L × Rod K L}
 
-lemma twist_tag [PrismAPI] [IsGalois ℚ K]
+lemma twist_tag [IsGalois ℚ K]
     (hd : Denomu a d) (x : Desk P α) :
     (dyeMask P n s a).check x f ↔
       ∀ σ i, x.Tagged (entry n s σ) (fun t => twist a d σ (f t) i) := by

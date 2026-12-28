@@ -121,18 +121,12 @@ lemma beta_cancel (i : Node K J) (t : P.T) (ht : P.eval i t ≠ 0)
     (n : ℕ) (x : Over K (W p A))
     (hx : P.overMap A (P.β i) ^ n ∣ P.overMap A t * x) :
     P.overMap A (P.β i) ^ n ∣ x := by
-  induction n generalizing x with
-  | zero => simp
-  | succ n ih =>
-    have h := (P.overMap_beta_dvd _ _).mp ((dvd_pow_self _ n.succ_ne_zero).trans hx)
-    rw [map_mul, P.color_eval] at h
-    obtain ⟨y,rfl⟩ := (P.overMap_beta_dvd i x).mpr
-      (((isUnit_iff_ne_zero.mpr ht).map (algebraMap _ A)).mul_right_inj.mp (by rw [h,mul_zero]))
-    rw [mul_left_comm, pow_succ'] at hx
-    obtain ⟨a,ha⟩ := hx
-    rw [mul_assoc] at ha
-    rw [pow_succ']
-    exact mul_dvd_mul_left _ (ih y ⟨a,(P.overMap_beta_regular i).left ha⟩)
+  refine W.cancel_mod_pow (P.overMap_beta_regular i).left ?_ n hx
+  intro y hy
+  rw [P.overMap_beta_dvd, map_mul, P.color_eval] at hy
+  rw [P.overMap_beta_dvd]
+  have hu := (isUnit_iff_ne_zero.mpr ht).map (algebraMap _ A)
+  exact hu.mul_right_eq_zero.mp hy
 
 /-- Coprimality over the fraction coefficient field shows up here by
 a joint-tag test despite potentially badly colliding branch lattices. -/

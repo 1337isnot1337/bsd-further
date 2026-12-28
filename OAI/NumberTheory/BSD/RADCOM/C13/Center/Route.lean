@@ -81,7 +81,7 @@ private lemma square_rows {C : Sheet} {G H : Pen T C} {f} (hf : G.Hom H f)
   exact square_comp (square_inv (hf.rowMap hQ hR p.left p.right) g h (by wt) (by wt))
     (hf.rowMap hQ hR' p'.left p'.right)
 
-variable [T.Laws] [Pen.Steps]
+variable [T.Laws]
 variable {d : ℕ} {Y : Fin d → ℕ} {l : ℕ}
 
 private structure Row (v : α → W.Place) (G : Pen T W.C) (Q R : HMat ℕ) (s t : T.A)

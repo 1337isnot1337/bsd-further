@@ -24,9 +24,6 @@ open Eul Sheet
 open scoped RealInnerProductSpace
 
 section
-variable [Pen.Laws] [GramTheory]
-
-section
 variable {T : Tower} {W : Coh} [T.Laws] [W.Strict] [W.Linear KB] [W.Metric] [W.TensorCompat]
 
 open QMat in
@@ -56,9 +53,8 @@ private theorem pairing_entry
   exact e
 
 end
-end
 
-public theorem Base.pairing [Pen.Laws] [GramTheory] {T : Tower} [T.Laws]
+public theorem Base.pairing {T : Tower} [T.Laws]
     {W : Coh} [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
     {Y : Tests T W.N} {d : ℕ} {M : Marks d} {A H B : Pen T W.C} {ta tw Q}
     (b : Base M A H B ta tw Q) (h : Y.Good) (hg : H.gram Y.c W.d 0 = Q) :

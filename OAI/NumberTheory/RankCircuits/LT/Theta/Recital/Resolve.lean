@@ -18,9 +18,8 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
-lemma continuous_pitch (h : (Ade L)ˣ) (a : L) :
+@[fun_prop] lemma continuous_pitch (h : (Ade L)ˣ) (a : L) :
     Continuous fun g => pitch (b.lull g h) a := by
   simp_rw [pitch_def]
   refine (holoMean L).continuous (F:=fun g x =>
@@ -29,7 +28,6 @@ lemma continuous_pitch (h : (Ade L)ˣ) (a : L) :
   exact (((b.feather.scale (continuous_const (y:=h))).comp
     continuous_fst).slide continuous_snd).score.continuous
 
-omit [CFT.Post] in
 private lemma spot_mul (v : Place K) (x : v.F) (y : Ade K) :
     v.send x * y = v.send (x * v.read y) := by
   refine Ade.ext_place fun w => ?_
@@ -60,9 +58,7 @@ lemma pitch_lower (h : (Ade L)ˣ) (a : L) (s : Ade K) (g : GL2 (Ade K)) :
   · rw [Set.ofPred_forall]
     refine isClosed_iInter fun j => ?_
     have v : Continuous (fun x : Multiplicative (Ade K) => x.toAdd) := continuous_id'
-    exact isClosed_eq
-      ((b.continuous_pitch h a).comp ((continuous_lower.comp v).mul continuous_const))
-      ((Ade.continuous_ψ.comp (v.mul continuous_const)).mul continuous_const)
+    exact isClosed_eq (by fun_prop) (by fun_prop)
 
 end Theta.Duet.Baton
 
@@ -102,7 +98,6 @@ lemma frequency_zero (x : L) : t.frequency δ h x = 0 ↔ x = 0 := by
 namespace Baton
 
 variable (b : t.Baton)
-variable [CFT.Post]
 
 lemma string_up (g : GL2 (Ade K)) (h : (Ade L)ˣ) (x : L) (s : Ade K) :
     b.string (upper s * g) h x = Ade.ψ (s * t.frequency (det g) h x) * b.string g h x := by

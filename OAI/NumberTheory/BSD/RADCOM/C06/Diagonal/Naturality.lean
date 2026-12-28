@@ -84,7 +84,7 @@ private theorem readout_eq (ha : (R p).Valid A) (h : (R g.r).Valid H)
   exact (S.G.arr_compT
     ((B.proj_on U ha).tgt.trans (I.stamp_on U hx h hu).src.symm)).symm
 
-theorem factor [C.Ab] [C.Ranked] [WallRayTheory]
+theorem factor [C.Ab] [C.Ranked]
     (ha : (R p).Valid A) (h : (R g.r).Valid H) (hu : u ∈ T.H H) :
     S.G.arr (B.proj U (A + H)) ⊚ S.G.arr (I.transfer U H A u) =
       S.G.arr ((B.correct U H).run (g.strip A + g.left H)) ⊚ S.readout B m A H u := by
@@ -164,7 +164,7 @@ private theorem readout_im (I' : B'.Ink m')
 
 end
 
-variable [C.Ranked] [C'.Ranked] [FreeUl U] [WallRayTheory]
+variable [C.Ranked] [C'.Ranked] [FreeUl U]
 
 private theorem correct_comm (ha : (R p).Valid A) (h : (R g.r).Valid H) :
     P.wide (g.strip (A + H)) ⊚ P.l.G.arr ((B.correct U H).run (g.strip A + g.left H)) =

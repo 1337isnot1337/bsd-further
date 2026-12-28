@@ -13,9 +13,6 @@ open NSA
 abbrev Air (S : Obj.{0}) (n : ℕˢ) (T : Obj.{0}) : Type :=
   HP S (Cabin n T)
 
-instance {n : ℕˢ} {T : Obj.{0}} [HIdx T] : HIdx (Cabin n T) :=
-  ⟨★ᵢ[T](inferInstance), ★ᵢ[T](inferInstance)⟩
-
 variable {S T : Obj.{0}} {n : ℕˢ}
 
 namespace Air

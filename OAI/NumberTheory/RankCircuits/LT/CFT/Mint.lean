@@ -17,7 +17,7 @@ variable
   (t : Flight K L)
   {S : Parcel} (b : Breath L S)
 
-private lemma mark [Gust] (fl : Flag t) :
+private lemma mark (fl : Flag t) :
     ∃ σ : Mark t b, Function.Surjective σ ∧
       ∀ᶠ x in comap Ade.diagU (head S), ∃ h, σ (press t b x h) = 0 := by
   obtain ⟨s,n,k,u⟩ := fl
@@ -66,7 +66,7 @@ structure Strike (σ : Mark t b) (θ : Ide K →* Mint t b σ) : Prop where
   norm : ∀ y, θ (t.NAU y) = 1
   onto : Function.Surjective θ
 
-lemma strike [Gust] (c : ClearSky L S) (fl : Flag t) :
+lemma strike (c : ClearSky L S) (fl : Flag t) :
     ∃ σ θ, Strike t b σ θ := by
   obtain ⟨σ,s,n⟩ := mark t b fl
   let j := (rotor_cover t).signet b σ

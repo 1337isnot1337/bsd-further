@@ -267,12 +267,6 @@ lemma pull_hi (t : ℝ) :
   rw [image] at pulled
   exact pulled.unique ⟨hf.hi_opt t, fun _ hx => hf.le_hi hx⟩
 
-lemma hi_push (t : ℝ) :
-    E.hi t =
-      s.push ((D.restrict (· ∈ Icc s.lo s.hi)).hi t) := by
-  rw [← h.pull_hi hd]
-  exact (h.valid.push_pull (h.le ((h.good hd).hi_reg t))).symm
-
 lemma pull_lo_Icc {a b : C.Cut} (ha : E.Reg a) (hab : a ≤ b) (t : ℝ) :
     s.pull ((E.restrict (· ∈ Icc a b)).lo t) =
       (D.restrict (· ∈ Icc (s.pull a) (s.pull b))).lo t := by

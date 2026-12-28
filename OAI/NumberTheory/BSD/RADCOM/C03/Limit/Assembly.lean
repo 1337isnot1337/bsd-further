@@ -4,7 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Signature
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.Transport
 public import OAI.NumberTheory.BSD.RADCOM.C03.Envelope.ChartTheory
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.RawProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.TiltProof
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.BundleProof
@@ -40,7 +40,7 @@ theorem complete (L : Ultra U W V) : Complete L := by
   have := L.formComplete
   exact { formComplete := this, torComplete := V.torComplete }
 
-public theorem theory [Envelope.Available] [FreeReplacement] : Theory.{u} where
+public theorem theory [Envelope.Available] : Theory.{u} where
   complete := complete
   exists_limit U _ W _ := by
     obtain ⟨V, _, _, _, ⟨L⟩⟩ := Ultra.exists_ultra U W

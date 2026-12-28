@@ -15,13 +15,13 @@ namespace OAI.NumberTheory.BSD.RADCOM.C02.GaussianLift
 open OAI.NumberTheory.HeckeWeil AR G ProbabilityTheory OAI.NumberTheory.ShaFiniteness
 open scoped BigOperators
 
-variable [RecognitionAPI.{1}] [StrikeAPI] [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 variable {P : Type} {ν : P → ℝ} {T : Stage ν}
 variable {A B : T.F}
 
 private lemma center_of_normal {x : T.X A} (hx : Normal x) : Center x := by
   apply TrivialCenter.center
-  have h := @displ_mean _ (by infer_instance) (by infer_instance) 0 x
+  have h := displ_mean 0 x
   rw [hx.displ_eq, G.gauss, integral_id_gaussianReal, len_zero, sub_zero] at h
   exact h.symm
 

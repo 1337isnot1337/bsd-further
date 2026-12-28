@@ -32,7 +32,6 @@ private theorem validCenter
 
 theorem stage
     [Limit.Theory.{0}] [Limit.FlattenTheory.{0, 1, 1}] [PadTheory.{1}]
-    [C11EC.CodeFacts] [C11EC.PathFacts] [C11EC.IncidenceFacts]
     : Stage where
   realize
       {_}

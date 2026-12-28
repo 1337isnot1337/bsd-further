@@ -30,7 +30,7 @@ theorem fine_sub [T.BasicLaws] [C.Linear KB] [C.Reg] (f : F.Fine) (x : F.FlatCut
   ⟨x.sub f.toLex, f.toLinear.sub x.toStable, f.nonempty⟩
 
 variable
-  [C.Tensor] [T.Laws] [Laws] [C.Linear KB] [C.Compatible KB] [C.Reg] [C.Length] [C.Biexact]
+  [C.Tensor] [T.Laws] [C.Linear KB] [C.Compatible KB] [C.Reg] [C.Length] [C.Biexact]
   {Y : Tests T C}
   (hd : D ⊆ F.dom) (f : F.Fine) (g : (F.over D).Fine) (y : Y.Valid)
 

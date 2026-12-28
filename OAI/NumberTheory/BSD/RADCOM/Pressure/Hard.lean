@@ -123,35 +123,33 @@ private lemma limit_constraint {r : L → Prop} (δ : L → ℝ) (δc : Continuo
     (ub : ∀ w, 0 ≤ w → D.Reg (f w) ∧ v w ≤ D.pObj p t (f w) - w * δ (f w)) :
     (D.restrict r).POpt p t x ∧ Tendsto v atTop (𝓝 ((D.restrict r).P p t)) := by
   let c := (D.restrict r).P p t
-  have k (a : ℝ) : D.Reg x ∧ c + a * δ x ≤ D.pObj p t x := by
-    rw [pObj_eq_score]
-    refine (h.penalize hp).usc_score tf tendsto_const_nhds
-      (tendsto_const_nhds.add (tendsto_const_nhds.mul (δc.continuousAt.tendsto.comp tf))) ?_
-    filter_upwards [eventually_ge_atTop a, eventually_ge_atTop (0 : ℝ)] with w hw hw0
-    obtain ⟨hr, le⟩ := ub w hw0
-    refine ⟨hr,?_⟩
-    rw [← pObj_eq_score]
-    exact (add_le_add (lb w) (mul_le_mul_of_nonneg_right hw (δnn (f w)))).trans
-      (le_sub_iff_add_le.mp le)
-  have hx := (k 0).1
+  -- The penalty cannot exceed the difference between free and restricted pressure.
   have hr : r x := by
     apply δr
-    by_contra ne
-    have le := (k ((D.pObj p t x - c + 1) / δ x)).2
-    rw [div_mul_cancel₀ _ ne] at le
-    linarith
-  have e : D.pObj p t x = c := le_antisymm (h.pObj_le_P_restrict p t hx hr)
-    (by simpa using (k 0).2)
-  refine ⟨⟨⟨hx,hr⟩,e⟩, tendsto_order.mpr ⟨fun b hb =>
-    Eventually.of_forall fun w => hb.trans_le (lb w), fun b hb => ?_⟩⟩
-  have eq (z) : ((D.penalize p).shift t).deg z = D.pObj p t z := by
-    simp [Deg.shift,pObj,deg_penalize]; ring
-  filter_upwards [tf.eventually (((h.penalize hp).shift t).usc.eventually
-    (t := b) (x := x) (fun _ => by rw [eq, e]; exact hb)), eventually_ge_atTop (0 : ℝ)]
-    with w hw hw0
-  obtain ⟨hfw,le⟩ := ub w hw0
-  exact (le.trans (sub_le_self _ (mul_nonneg hw0 (δnn _)))).trans_lt
-    (by simpa only [eq] using hw hfw)
+    refine le_antisymm ?_ (δnn x)
+    refine le_of_tendsto_of_tendsto (δc.continuousAt.tendsto.comp tf)
+      (tendsto_id.const_div_atTop (D.P p t - c)) ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with w hw
+    obtain ⟨reg, le⟩ := ub w hw.le
+    apply (le_div_iff₀' hw).mpr
+    exact le_sub_comm.mpr (((lb w).trans le).trans
+      (sub_le_sub (h.pObj_le_P p t reg) le_rfl))
+  have bound : ∀ᶠ w in atTop, D.Reg (f w) ∧ v w ≤ D.pObj p t (f w) := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with w hw
+    obtain ⟨reg, le⟩ := ub w hw
+    exact ⟨reg, le.trans (sub_le_self _ (mul_nonneg hw (δnn _)))⟩
+  -- Shifting before penalizing gives exactly the objective at width t.
+  have usc := ((h.shift t).penalize hp).usc
+  have hx : D.Reg x ∧ c ≤ D.pObj p t x :=
+    usc.mem_of_tendsto (tf.prodMk_nhds tendsto_const_nhds)
+      (bound.mono fun w hw => ⟨hw.1, (lb w).trans hw.2⟩)
+  have top := h.pObj_le_P_restrict p t hx.1 hr
+  refine ⟨⟨⟨hx.1, hr⟩, top.antisymm hx.2⟩, tendsto_order.mpr ⟨?_, ?_⟩⟩
+  · exact fun _ hb => Eventually.of_forall fun w => hb.trans_le (lb w)
+  · intro b hb
+    filter_upwards [tf.eventually (usc.eventually (x := x) (t := b)
+      (fun _ => top.trans_lt hb)), bound] with w hw hbound
+    exact hbound.2.trans_lt (hw hbound.1)
 
 variable [IicComplete L]
 
@@ -189,11 +187,10 @@ private lemma upper (t : ℝ) :
     Tendsto (fun w => D.PHi (p.push w a) t) atTop (𝓝 ((D.restrict (· ≤ a)).PHi p t)) ∧
     Tendsto (fun w => D.P (p.push w a) t) atTop (𝓝 ((D.restrict (· ≤ a)).P p t)) := by
   let f w := D.PHi (p.push w a) t
-  have mono : Antitone (fun w => f (max 0 w)) := fun _ _ l =>
-    h.antitoneOn_PHi_push hp a t (mem_Ici.mpr (le_max_left _ _)) (mem_Ici.mpr (le_max_left _ _)) (max_le_max le_rfl l)
-  obtain ⟨x,tx⟩ := IicComplete.antitone mono
-  have tf : Tendsto f atTop (𝓝 x) :=
-    tx.congr' ((eventually_ge_atTop (0 : ℝ)).mono fun w hw => congrArg f (max_eq_right hw))
+  have mono : Antitone (fun w : Ici (0 : ℝ) => f w) :=
+    fun v w l => h.antitoneOn_PHi_push hp a t v.property w.property l
+  obtain ⟨x, tx⟩ := IicComplete.antitone mono
+  have tf : Tendsto f atTop (𝓝 x) := tendsto_comp_val_Ici_atTop.mp tx
   obtain ⟨hx,tp⟩ := h.limit_constraint hp (fun y => gap y a) (continuous_id.gap continuous_const)
     (fun y => gap_nonneg y a) (fun _ => gap_eq_zero.mp) tf (h.hard_le ne p t)
     (fun w hw => by
@@ -220,16 +217,14 @@ private lemma lower (t : ℝ) :
     Tendsto (fun w => D.P (p.push w a) (t+w) - w * len a) atTop
       (𝓝 ((D.restrict (a ≤ ·)).P p t)) := by
   let f w := D.PLo (p.push w a) (t+w)
-  have mono : Monotone (fun w => f (max 0 w)) := fun _ _ l =>
-    h.monotoneOn_PLo_push hp a t (mem_Ici.mpr (le_max_left _ _))
-      (mem_Ici.mpr (le_max_left _ _)) (max_le_max le_rfl l)
-  have bdd : BddAbove (range fun w => f (max 0 w)) := by
+  have mono : Monotone (fun w : Ici (0 : ℝ) => f w) :=
+    fun v w l => h.monotoneOn_PLo_push hp a t v.property w.property l
+  have bdd : BddAbove (range fun w : Ici (0 : ℝ) => f w) := by
     refine ⟨(D.restrict (a ≤ ·)).PLo p t, ?_⟩
-    rintro _ ⟨w,rfl⟩
-    exact h.PLo_le_hard hp ne t (le_max_left _ _)
-  obtain ⟨x,tx⟩ := IicComplete.monotone mono bdd
-  have tf : Tendsto f atTop (𝓝 x) :=
-    tx.congr' ((eventually_ge_atTop (0 : ℝ)).mono fun w hw => congrArg f (max_eq_right hw))
+    rintro _ ⟨w, rfl⟩
+    exact h.PLo_le_hard hp ne t w.property
+  obtain ⟨x, tx⟩ := IicComplete.monotone mono bdd
+  have tf : Tendsto f atTop (𝓝 x) := tendsto_comp_val_Ici_atTop.mp tx
   obtain ⟨hx,tp⟩ := h.limit_constraint hp (gap a) (continuous_const.gap continuous_id)
     (gap_nonneg a) (fun _ => gap_eq_zero.mp) tf (h.hard_le' ne p t)
     (fun w hw => by

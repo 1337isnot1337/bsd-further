@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Constant
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.BoxSubmodel
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.SoundAPI
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Relay and cube deck
@@ -40,7 +41,7 @@ lemma ready {F G : Pen T D.G} {m n u v s t}
   .of_biexact (by rw [f.supp,g.supp]; exact d) f.lex g.lex f.linear g.linear
 
 section
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 /-- Global reordering iso, in generic fibers.
 
@@ -151,7 +152,7 @@ lemma restrict {A R P J : Pen T D.G} {m u : Finset ℕ}
 end
 
 variable
-  [T.Laws] [T.Levels] [T.Bridge] [Pen.Laws] [VMark.JointTheory]
+  [T.Laws] [T.Levels] [T.Bridge]
   {Ps : GoodSet} [D.RRegular Ps]
   {G : QGroup} {n d : ℕ} {M : Mix T D n} [M.Core]
   {p : Fin d → Post n} {s : PhaseV T D Ps G} {ta tw : ℚ}

@@ -4,7 +4,6 @@ public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
 public import OAI.NumberTheory.BSD.RADCOM.C11.Fam.Fine
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.SecProvider
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.ColumnMaps
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.FreeEmbed
 import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Tight
@@ -34,7 +33,6 @@ variable {C : Sheet} [C.Ab] [C.Linear KB] {W : C.Ob}
 variable {I : Type} [Fintype I] {P : GaugeOp W I} {c : Chart W.columnShell ℝ}
 
 theorem GaugeOp.Fine.sec_nonneg
-    [PathFacts]
     (h : P.Fine c) (hc : c.Law) (col : c.Columns) (zero : ∀ A, c.d A = 0)
     (hi : P.Integral c.free W.familyBase) (a v)
     {B d} (ht : IsTwist B d) (hd : 0 < d)
@@ -79,7 +77,6 @@ variable
   {L : Label W.End α} {T : Λ → Matrix I I ℤ}
 
 theorem GrAssign.MatchAt.eventRanks
-    [C11EC.PathFacts]
     {v} (m : gr.MatchAt P sel T Q v)
     (sym : ∀ t, (T t).IsSymm) (comm : ∀ E, Q.Comm (L.event E)) (a)
     {B d V} (ht : IsTwist B d) (h : Large T v d V)
@@ -105,7 +102,6 @@ variable
   {F : (UP u (fun _ => C)).Map D} [F.PP] [F.Sym]
   {β : Beta} {S : Finset TBin} [Nonempty S]
   {s : ℕ → Sample C β} {w : Step F β} {L : Label w.l.tgt.End GVal} {A : Assign s w}
-variable [PathFacts]
 variable (ha : A.Valid S s w L) (hw : w.Valid s) (hl : GradeStep S s w L)
 include ha hw hl
 

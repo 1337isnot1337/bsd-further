@@ -45,7 +45,7 @@ lemma center {F : Pen r.T r.D.C}
   exact le
 
 public lemma single
-    [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] [PacketAPI] [Match.Service]
+    [MarkerAPI] [PacketAPI] [Match.Service]
     {τ}
     (h : CostLE (r.token B r.w r.A) (r.bid B e L r.w r.A τ) f) :
     CostLE (r.aim.obj B B.mass) (cone r.p r.aim B e L τ) f := by
@@ -101,7 +101,7 @@ variable {ι : Type}
 
 include hn hr size choice ha hc
 
-lemma compound [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] [PacketAPI] [Match.Service]
+lemma compound [MarkerAPI] [PacketAPI] [Match.Service]
     [Finite ι]
     (hk : ∀ i, r.D.Reg S (K i))
     (reg : ∀ i, r.D.Reg (r.token B a c) (r.bid B e L a c (τ i)))
@@ -148,7 +148,7 @@ lemma join_eq_lot {A} {l : Loom r.D r.T.E.dyadic}
   rfl
 
 public lemma amplify
-    [VMark.PECTheory] [LoomTheory] [MarkerAPI] [Pen.Laws] [PacketAPI] [Match.Service]
+    [MarkerAPI] [PacketAPI] [Match.Service]
     (hk : ∀ i ∈ u, r.D.Reg S (K i))
     (reg : ∀ i ∈ u, r.D.Reg (r.token B a c) (r.bid B e L a c (τ i)))
     (cost : CostLE (r.token B a c * S) (join (Λ := r.T.E.dyadic) r.p (r.src a c) B e L S u τ K) f) :

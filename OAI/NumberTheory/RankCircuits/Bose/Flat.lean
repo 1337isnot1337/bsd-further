@@ -175,25 +175,18 @@ lemma U_increment (r q : Pair E) (F G H : Finset (Pair E))
   rw [← Finset.image_insert, Finset.union_eq_left.mpr (Finset.image_subset_image h)] at hm
   exact hm
 
-lemma U_attach {I : Type} (s : Finset I)
-    (r : Pair E) (H : Finset (Pair E)) (p q : I → Pair E)
-    (h : Good r (H ∪ s.image p)) (hq : ∀ i ∈ s, q i ∈ insert r H)
-    (hp : ∀ i ∈ s, (p i).score < (q i).score ∨ p i = q i) :
-    L.U r (H ∪ s.image p) ≤ L.U r H +
-      ∑ i ∈ s, hingeCost (dist (p i).site (q i).site) (((q i).score-(p i).score)/L.T) := by
-  have hh := h.subset Finset.subset_union_left
-  refine le_of_tendsto_of_tendsto (L.tendsto_thermal h)
-    ((L.tendsto_thermal hh).add (tendsto_finsetSum s fun i hi => L.tendsto_fee _ _ (hp i hi))) ?_
-  filter_upwards [L.tpos] with i hi
-  rw [← EReal.coe_le_coe_iff,EReal.coe_add,coe_thermal _ h _ hi,
-    coe_thermal _ hh _ hi,ereal_coe_sum,Finset.image_union,Finset.image_image]
-  have hv : ∀ j ∈ s, L.pair i (q j) ∈ insert (L.pair i r) (H.image (L.pair i)) := by
-    rw [← Finset.image_insert]
-    exact fun j hj => Finset.mem_image_of_mem _ (hq j hj)
-  refine (model_attach_many _ _ _ _ _ _ hv).trans (add_le_add le_rfl ?_)
-  exact Finset.sum_le_sum fun j hj =>
-    (model_wire _ (L.pair i (q j)) (L.pair i (p j))
-      ((hp j hj).imp (fun hl => div_lt_div_of_pos_right hl hi) (congrArg _))).le
+/-- If `q` is the row or belongs to `H`, adding `p` costs at most its wire price from `q`. -/
+lemma U_add_point {r q p : Pair E} {H : Finset (Pair E)}
+    (hq : q ∈ insert r H) (h : Good r (insert p H)) (hp : p.score < q.score ∨ p = q) :
+    L.U r (insert p H) ≤ L.U r H + hingeCost (dist p.site q.site) ((q.score - p.score) / L.T) := by
+  have hr : Good r (insert r H ∪ {p}) := by
+    rw [Finset.insert_union, Finset.union_singleton]
+    exact h.insert
+  have bound := L.U_increment r q ∅ {p} (insert r H) (by simpa using hq) hr
+    (by simpa [Good] using hp)
+  rw [Finset.insert_union, U_insert, U_insert, Finset.union_singleton,
+    Finset.empty_union, U_empty, add_zero, L.U_wire hp] at bound
+  exact bound
 
 end Metric
 end Heat

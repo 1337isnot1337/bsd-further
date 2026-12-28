@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Empty
 public import OAI.NumberTheory.BSD.RADCOM.C05.Post.WorldGood
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Length.ProductDefs
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeProof
 public import OAI.NumberTheory.BSD.RADCOM.Region.Theory
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Growth
 import OAI.NumberTheory.BSD.RADCOM.C05.Generation.Triple
@@ -22,7 +22,7 @@ private structure Stock (W : World T C) : Prop where
 
 section
 
-variable [T.BasicLaws] [C.Coker] [C.Ranked] [WallFreezeTheory]
+variable [T.BasicLaws] [C.Coker] [C.Ranked]
 
 private theorem grids {k : Kinds} {pool : Set ℕ} {P : Padded T C} (h : P.IsTwo k pool true)
     (s : Finset ℕ) :
@@ -110,7 +110,7 @@ private structure Forest (W : World T C) : Prop extends Stock W where
       (W.grid s) (W.grid t) (W.grid (s ∪ t)) (W.mul s t)
 
 variable [C.Rectangle] [C.Reg]
-   [C.Biexact] [C.Compatible KB] [T.BasicLaws] [WallFreezeTheory]
+   [C.Biexact] [C.Compatible KB] [T.BasicLaws]
 
 private theorem Stock.extend (w : Stock W) :
     ∃ Y : PadGrid T C, Y.base = W.base ∧ Forest ⟨Y, W.k, W.pool⟩ := by
@@ -174,7 +174,7 @@ end OAI.NumberTheory.BSD.RADCOM.C05.Generation
 namespace OAI.NumberTheory.BSD.RADCOM.C05.Generation
 
 /-- Extend a pair of marked walls simultaneously to all face restrictions. -/
-public theorem worldGeneration [WallFreezeTheory]
+public theorem worldGeneration
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Length] [C.Ranked] [C.Tensor] [C.Rectangle] [C.Biexact] [C.ProductLength]
     [C.Linear KB] [C.Compatible KB]

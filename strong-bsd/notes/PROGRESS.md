@@ -1,6 +1,8 @@
 # Strong Birch and Swinnerton-Dyer over the rationals
 
-**Strong BSD remains open here for elliptic curves over the rationals of rank at least two.** This overview records the approaches as of December 19, 2026. The [index](../INDEX.md) includes later work. The arguments use the [listed inputs](../SOURCES.md) as hypotheses.
+This overview records the approaches as of December 19, 2026. The [index](../INDEX.md) includes later work. The arguments use the [listed inputs](../SOURCES.md) as hypotheses.
+
+> **December 27 update.** OpenAI’s [family 387](../OPENAI-387.md) gives the equality below in every rank. This snapshot preserves the earlier attempts to derive it independently.
 
 ## The precise target
 
@@ -14,7 +16,7 @@ The task is to prove
 ```math
 M_E=\#\mathrm{Ш}(E/\mathbb Q).
 ```
-Rank equality and finiteness give a positive real left side and a finite right side under the December inputs. The October exact formula supplies the equality in ranks zero and one. **The missing comparison starts at rank two.** Neither rationality of $`M_E`$ in general nor equality to the specified integer is proved here.
+Rank equality and finiteness give a positive real left side and a finite right side under the December inputs. The October exact formula supplies the equality in ranks zero and one. Under those inputs the missing comparison starts at rank two. Neither rationality of $`M_E`$ in general nor equality to the specified integer is proved here.
 
 ## Three coefficients of one series
 

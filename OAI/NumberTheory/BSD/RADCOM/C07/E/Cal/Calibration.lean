@@ -5,13 +5,16 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Ready
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Event
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.CalPair
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.CutGram
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 
 /-!
 # Profile calibration
@@ -21,8 +24,6 @@ mask rectangles to profiles by `JoinInputs.formula` and the Gram
 valuation and continuity results. The rectangle case itself results
 from mask calibration on a shorter box with the same band: restriction
 exhibits isomorphic quotient pens.
-
-Completes `PhaseV.ProfileTheory`.
 -/
 
 noncomputable section
@@ -30,8 +31,6 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 
 open Sheet Cones MeasureTheory
-
-variable [Pen.Laws]
 
 section
 variable
@@ -58,7 +57,7 @@ lemma gram_preimage (hg : G.Fine) (hs : F.supp = G.supp)
   · intro D hd
     rw [Arr.ker_comp (by rw [hr.tgt hd, Pen.src_proj]), hz.ker_proj hd.2, hx.ker_proj hd.1, he D hd]
 
-lemma gram_law [Eul.GramTheory] {A} (ha : A ∈ F.dom) (i j : ℕ) :
+lemma gram_law {A} (ha : A ∈ F.dom) (i j : ℕ) :
     QuotLaw F (fun X => (F.quot X).gram Y Ob.rk A i j) where
   add {X X' Z} hx hx' span inf := by
     have full := hf.flatCut_full
@@ -76,8 +75,6 @@ lemma gram_law [Eul.GramTheory] {A} (ha : A ∈ F.dom) (i j : ℕ) :
       (hy.tendsto_gram_quot_of_le hf h' h le ht ha)
 
 end
-
-variable [Eul.GramTheory]
 
 section
 variable
@@ -132,18 +129,21 @@ lemma profileLaw
 
 end
 
-public theorem profileTheory
-    [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
-    : ProfileTheory where
-  law good valid masks := by
-    obtain rfl := valid.y_eq
-    refine profileLaw fun room => ?_
-    exact ⟨
-      room.disjoint,
-      valid.jointLaw room.disjoint,
-      valid.pec good room,
-      masks.maskLaw valid good room,
-      fun ha => (masks.phase ha).k
-    ⟩
+public theorem profile_law
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {Ps : GoodSet} [W.RRegular Ps]
+    {G : QGroup} {v : PhaseV T W Ps G} {y : Finset ℕ} {c K : ℝ}
+    (good : ∀ p ∈ Ps, T.E.Good p) (valid : v.Valid y c K) (masks : v.Masks y)
+    : v.ProfileLaw y c := by
+  obtain rfl := valid.y_eq
+  refine profileLaw fun room => ?_
+  exact ⟨
+    room.disjoint,
+    valid.jointLaw room.disjoint,
+    valid.pec good room,
+    masks.maskLaw valid good room,
+    fun ha => (masks.phase ha).k
+  ⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseV

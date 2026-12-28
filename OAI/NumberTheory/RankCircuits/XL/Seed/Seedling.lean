@@ -2,15 +2,16 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Raise
-public import OAI.NumberTheory.RankCircuits.XL.Seed.Octagon
 
 import OAI.NumberTheory.RankCircuits.XL.North.Current
+public import OAI.NumberTheory.RankCircuits.XL.Classic.Bud
+public import OAI.NumberTheory.RankCircuits.XL.Gal.GRep
 
 @[expose] public section
 noncomputable section
 namespace OAI.NumberTheory.RankCircuits.XL.Seed
 
-/-! From a realized meromorphic setup to Octagon. -/
+/-! From a realized meromorphic setup to approximate modularity. -/
 open North Gal Filter Topology
 
 namespace Frond
@@ -77,19 +78,24 @@ private lemma buds (h : w.Realized) :
   change (uh (cycl trio _) • w.S _).trace = _
   rw [cycl_frob ne.symm,Matrix.trace_smul,smul_eq_mul]
 
-theorem octagon_of (h : ∀ r : GRes trio, r.Adequate → ∃ w : Frond r, w.Realized)
-    : Octagon where
-  bloom p hp r adeq := by
-    obtain rfl : p = trio := Subtype.ext hp
-    obtain ⟨w, hw⟩ := h r adeq
-    refine ⟨
-      _,
-      _,
-      w.bars,
-      w.lvl_pos,
-      w.buds hw,
-      fun q ne ↦ ⟨?_, ?_, fun t ↦ w.expo ne ((w.cost q ne).2 t)⟩
-    ⟩
-    · exact w.sprop.2.subset (Set.range_subset_iff.mpr fun g ↦ ⟨_, (w.wet ne g.prop).symm⟩)
-    · intro u
-      exact Nat.eq_zero_of_le_zero (w.expo ne ((w.cost q ne).1 u))
+/-- Approximate modularity of a twisted octahedral lift, from a realized meromorphic setup. -/
+theorem octagon {p : Nat.Primes} (hp : p.val = 3) (r : GRes p) (adeq : r.Adequate)
+    (h : ∀ r : GRes trio, r.Adequate → ∃ w : Frond r, w.Realized) :
+    ∃ (V : GRep p) (N : ℕ),
+      V.bar = r ∧ 0 < N ∧ Classic.Bud p N V.trFr
+        ∧ ∀ q ≠ p,
+          V.FiniteAt q ∧ (r.Ur q → N.factorization q.val = 0)
+            ∧ (r.Tame q → N.factorization q.val ≤ 2) := by
+  obtain rfl : p = trio := Subtype.ext hp
+  obtain ⟨w, hw⟩ := h r adeq
+  refine ⟨
+    _,
+    _,
+    w.bars,
+    w.lvl_pos,
+    w.buds hw,
+    fun q ne ↦ ⟨?_, ?_, fun t ↦ w.expo ne ((w.cost q ne).2 t)⟩
+  ⟩
+  · exact w.sprop.2.subset (Set.range_subset_iff.mpr fun g ↦ ⟨_, (w.wet ne g.prop).symm⟩)
+  · intro u
+    exact Nat.eq_zero_of_le_zero (w.expo ne ((w.cost q ne).1 u))

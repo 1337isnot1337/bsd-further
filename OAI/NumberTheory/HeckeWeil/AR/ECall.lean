@@ -1,11 +1,12 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.HeckeWeil.AR.ExtendedAPI
+public import OAI.NumberTheory.HeckeWeil.AR.EGap
 
 /-!
 # Extended calls define a distance
 
-Steps toward `ExtendedAPI`, in particular the extended metric (triangle by
+Steps toward the extended metric (triangle by
 splitting strikes in proportion to distances) and lower semicontinuity in `eD1`.
 -/
 

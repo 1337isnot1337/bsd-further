@@ -27,7 +27,6 @@ Geometrical shape equality (not requiring equality of lower frequencies);
 duration growth; active-width local level comparison.
 -/
 structure Coupling
-    [AngleAPI.{1, 0}]
     (p : Page T E (Fin g)) (W R : ℝ) (k : ℕ) (v : T.Place) (s s' : Sim E g) (α : ℝ)
     : Prop where
   valid : s'.Valid W k
@@ -48,7 +47,7 @@ private lemma cap (p : Page T E (Fin g)) (R w : ℝ) (hα : 0 ≤ α) (s) :
     InCap 0 α (dil α ((p.tuner w R).sim s)) := by
   simpa only [mul_zero,mul_one] using (p.tuner_sim_cap (W := w) (R := R) s).dil hα
 
-variable [GeometryAPI] [T.Valid] (h : p.Initial W R k)
+variable [T.Valid] (h : p.Initial W R k)
 include h
 
 private lemma cut_width (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) {t : ℝ} (ht : 0 < t) :
@@ -75,8 +74,6 @@ private lemma cut_drop (hs : s.Valid W k) (hw : W ≤ w) (hα : 0 < α) (t) (ht 
   rw [h.cut_width hs hw hα ht, h.cut_width hs le_rfl hα ht]
   exact (h.valid.drop_event hs.mass hw _ (h.named hs.rational)
     (desc (lower_levelTest (h.slopes_nonneg hs) _))).le
-
-variable [AngleAPI.{1, 0}]
 
 private lemma loss (hs : s.Valid W k) :
     ∃ C : ℝ, ∀ {v : T.Place}, E.PGood v.1 →

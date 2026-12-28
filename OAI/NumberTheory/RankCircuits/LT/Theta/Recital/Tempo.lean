@@ -3,7 +3,8 @@ module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Slot.Core
 public import OAI.NumberTheory.RankCircuits.LT.Holo.Halo
 public import OAI.NumberTheory.RankCircuits.LT.Base.Tight
-public import OAI.NumberTheory.RankCircuits.LT.CFT.Seam
+public import OAI.NumberTheory.RankCircuits.LT.Base.Transfer
+import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Box
 
 @[expose] public section
 noncomputable section
@@ -51,8 +52,6 @@ lemma closed_circle : IsClosed (t.circle : Set (Ade L)ˣ) := by
     filter_upwards [n,fin.isClosed.isOpen_compl.mem_nhds (x:=x) (fun e => hx e.2)]
       with y hy h using fun m => h ⟨hy,m⟩
   exact hc.preimage (Units.continuous_map (Ade.continuous_normMap t.i))
-
-instance : LocallyCompactSpace t.circle := (t.closed_circle).locallyCompactSpace
 
 def Round (f : t.circle → ℂ) : Prop := ∀ x b, f (x * t.host b) = f x
 
@@ -141,7 +140,7 @@ lemma pickup_hit {f : (Ade L)ˣ → ℂ} (c : Continuous f)
   change f (h * (u.val * Ade.diagU b)) = _
   rw [← mul_assoc,inv]
 
-lemma continuous_pickup [CFT.Global] {X : Type} [TopologicalSpace X]
+lemma continuous_pickup {X : Type} [TopologicalSpace X]
     {f : X → (Ade L)ˣ → ℂ} {vol : X → (Ade K)ˣ}
     (cf : Continuous (Function.uncurry f))
     (inv : ∀ x h b, f x (h * Ade.diagU b) = f x h)
@@ -153,7 +152,7 @@ lemma continuous_pickup [CFT.Global] {X : Type} [TopologicalSpace X]
       ∀ᶠ y in 𝓝 x, ∃ v ∈ U, vol y = vol x * t.NAU v := by
     have h : Tendsto (fun y => (vol x)⁻¹ * vol y) (𝓝 x) (𝓝 (t.NAU 1)) := by
       simpa using (show Continuous (fun y => (vol x)⁻¹ * vol y) from continuous_const.mul cv).tendsto x
-    filter_upwards [h ((CFT.Global.isOpenMap t.toFlight).image_mem_nhds n)]
+    filter_upwards [h ((CFT.row_sum_open t.toFlight).image_mem_nhds n)]
     rintro y ⟨v,hv,e⟩
     exact ⟨v,hv,by rw [e,mul_inv_cancel_left]⟩
   intro S hS
@@ -171,10 +170,8 @@ lemma continuous_pickup [CFT.Global] {X : Type} [TopologicalSpace X]
       t.pickup (vol y) (f y) = t.beat (fun u => f y (h * v * u.val)) :=
     t.pickup_hit (cf.comp (continuous_const.prodMk continuous_id')) (inv y)
       (e.symm ▸ m.mul (t.hit_norm v))
-  have c : Continuous (fun p : X × (Ade L)ˣ => t.beat (fun u => f p.1 (h * p.2 * u.val))) :=
-    t.beat.continuous (cf.comp
-      (show Continuous (fun q : (X × (Ade L)ˣ) × t.circle =>
-        (q.1.1, h * q.1.2 * q.2.val)) by fun_prop))
+  have c : Continuous (fun p : X × (Ade L)ˣ => t.beat (fun u => f p.1 (h * p.2 * u.val))) := by
+    fun_prop
   rw [form x 1 (by simp)] at hS
   have n := (c.tendsto (x,1)) hS
   rw [nhds_prod_eq] at n

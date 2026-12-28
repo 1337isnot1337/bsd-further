@@ -46,12 +46,12 @@ namespace Good
 
 variable (a : A.Good) (g : Gleam A.F m u) (h : Y.Good)
 
-theorem product_test [Pen.Laws] (a : A.Good) (h : Y.Good) (hs : Fresh A.supp S)
+theorem product_test (a : A.Good) (h : Y.Good) (hs : Fresh A.supp S)
     : (A.prod (Y.c S)).Product A (Y.c S) :=
   a.product (test_sound h hs.batch) (h.valid_c.supp hs.batch ▸ hs.disjoint)
 
 theorem rank_test
-    [Pen.Laws] (a : A.Good) (h : Y.Good) (hs : Fresh A.supp S) (hx : x ∈ (A.prod (Y.c S)).dom)
+    (a : A.Good) (h : Y.Good) (hs : Fresh A.supp S) (hx : x ∈ (A.prod (Y.c S)).dom)
     : A.sub.extSys Y.g Ob.rk S x = len ((A.prod (Y.c S)).X x) := by
   have t := h.tuned_g
   have p := a.product_test h hs
@@ -59,8 +59,6 @@ theorem rank_test
   have f := t.prod_fine a.sub hs
   obtain ⟨hx', e⟩ := a.prod_rank p.right p.disjoint k f hx
   exact (f.ex.ep_rank hx').trans e
-
-variable [Pen.Laws]
 
 include a g h
 

@@ -68,18 +68,35 @@ lemma re_crossing {tr : Nat.Primes → ℤ} {R : Rotation B G} (hR : R.Trace tr)
     rw [Quaternion.normSq_def'] at hh
     linarith
 
+/-- For two strip profiles the radial factors cancel against the weight.
+Only the length of the translated intersection and a Haar correlation remain. -/
+lemma overlap_strip {P Q : Profile G} {I : Set ℝ} (hI : MeasurableSet I)
+    {l r c d : ℝ} (f g : G → ℝ)
+    (hP : ∀ z, P z = I.indicator (fun t => Real.exp (-t/2) * f z.g / c) z.t)
+    (hQ : ∀ z, Q z = (Ioo l r).indicator (fun t => Real.exp (-t/2) * g z.g / d) z.t)
+    (x : Z G) :
+    overlap P Q x = volume.real (I ∩ Ioo (l - x.t) (r - x.t)) * (Real.exp (-x.t/2) / (c*d)) *
+      ∫ y, f y * g (y*x.g) ∂G.haar := by
+  have h (z : Z G) : z.R * P z * Q (z*x) =
+      (I ∩ Ioo (l - x.t) (r - x.t)).indicator (fun _ => Real.exp (-x.t/2) / (c*d)) z.t *
+        (f z.g * g (z.g*x.g)) := by
+    have mem : z.t ∈ Ioo (l - x.t) (r - x.t) ↔ z.t + x.t ∈ Ioo l r := by
+      simp [sub_lt_iff_lt_add, lt_sub_iff_add_lt]
+    rw [hP, hQ, Z.t_mul, Z.g_mul]
+    by_cases hi : z.t ∈ I <;> by_cases hj : z.t + x.t ∈ Ioo l r <;>
+      simp only [indicator, mem_inter_iff, mem, hi, hj, true_and, false_and,
+        ↓reduceIte, mul_zero, zero_mul]
+    rw [Z.R, show -x.t / 2 = z.t + -z.t / 2 + -(z.t + x.t) / 2 by ring,
+      Real.exp_add, Real.exp_add]
+    ring
+  simp_rw [overlap, h]
+  rw [integral_kappa_mul _ (fun y => f y * g (y*x.g)),
+    integral_indicator (hI.inter measurableSet_Ioo), setIntegral_const, smul_eq_mul]
+
 variable (w v : Wave)
 
 /-- Directed interval of overlap on translation. -/
 def inter (y : ℝ) : Set ℝ := w.I ∩ Ioo (v.left - y) (v.right - y)
-
-lemma mem_inter {y t : ℝ} :
-    t ∈ inter w v y ↔ t ∈ w.I ∧ t+y ∈ v.I := by
-  simp [inter, Wave.I, sub_lt_iff_lt_add, lt_sub_iff_add_lt]
-
-lemma measurableSet_inter (y : ℝ) :
-    MeasurableSet (inter w v y) :=
-  w.measurableSet_I.inter measurableSet_Ioo
 
 /-- Overlap length. -/
 def len (y : ℝ) : ℝ := volume.real (inter w v y)
@@ -103,27 +120,13 @@ lemma overlap_wave (hG : G.Full) (x : Z G) :
     overlap (w.profile G) (v.profile G) x =
       len w v x.t * (Real.exp (-x.t/2) / (w.L * v.L)) *
       (w.b * v.b + 4 * ⟪w.q * (x.g : ℍ), v.q⟫) := by
-  have h (z : Z G) :
-      z.R * w.profile G z * v.profile G (z*x) =
-        (inter w v x.t).indicator (fun _ => Real.exp (-x.t/2) / (w.L * v.L)) z.t *
-        (w.harmonic z.g * v.harmonic (z.g*x.g)) := by
-    by_cases hz : z.t ∈ inter w v x.t
-    · obtain ⟨h1,h2⟩ := (mem_inter w v).mp hz
-      rw [← Z.t_mul] at h2
-      rw [indicator_of_mem hz, w.profile_of_mem h1, v.profile_of_mem h2, Wave.density,
-        Wave.density, Z.R, Z.t_mul, Z.g_mul,
-        show -x.t / 2 = z.t + -z.t / 2 + -(z.t + x.t) / 2 by ring,
-        Real.exp_add, Real.exp_add]
-      ring
-    · rw [indicator_of_notMem hz, zero_mul]
-      by_cases h1 : z.t ∈ w.I
-      · rw [mem_inter, and_iff_right h1, ← Z.t_mul] at hz
-        rw [v.profile_of_notMem hz, mul_zero]
-      · rw [w.profile_of_notMem h1, mul_zero, zero_mul]
-  simp_rw [overlap, h]
-  rw [integral_kappa_mul _ (fun g => w.harmonic g * v.harmonic (g*x.g)),
-    integral_indicator (measurableSet_inter ..), setIntegral_const, smul_eq_mul, len,
-    harmonic_overlap w v hG]
+  have wave (u : Wave) (z : Z G) : u.profile G z =
+      u.I.indicator (fun t => Real.exp (-t/2) * u.harmonic z.g / u.L) z.t := by
+    by_cases hz : z.t ∈ u.I
+    · rw [u.profile_of_mem hz, indicator_of_mem hz, Wave.density]
+    · rw [u.profile_of_notMem hz, indicator_of_notMem hz]
+  rw [overlap_strip w.measurableSet_I w.harmonic v.harmonic (wave w) (wave v),
+    harmonic_overlap w v hG, len, inter]
 
 lemma integral_overlap_twist (hG : G.Full) (z : Z G) :
     ∫ x, overlap (w.profile G) (v.profile G) (twist x z) ∂G.haar =

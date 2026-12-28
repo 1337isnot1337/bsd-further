@@ -2,9 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.IntervalProof
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Gauge
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Eval
 import OAI.NumberTheory.BSD.RADCOM.C11.Projection.Transfer
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Model
@@ -25,7 +23,7 @@ variable (m : ℕ) [NeZero m]
 private abbrev Cover :=
   (u : GridBase I Λ) → GaugeCover ((A.L u.1).pull (aff u.2 b)) m
 
-private lemma exists_cover [PathFacts]
+private lemma exists_cover
     (iso : ∀ l, bᵀ * A.T l * b = 0) :
     Nonempty (Cover A b m) := by
   refine ⟨fun u => Classical.choice (exists_gaugeCover _ ?_)⟩
@@ -106,7 +104,7 @@ end
 variable [Fintype Λ] {L : Line M} {d : ℤ}
 
 open Sheet.Ob.Hom in
-private lemma transfer [CodeFacts] [C.Reg] (hL : IsTwist L d) (hd : 0 < d) :
+private lemma transfer [C.Reg] (hL : IsTwist L d) (hd : 0 < d) :
     Transfer (downstairs s P a w L d) (upstairs g A b m a w L)
       (m • ·) (slot m a w) s.μ := by
   intro c ℓ
@@ -141,7 +139,6 @@ private lemma scaled_bound (r : ℝ) (hr : 0 < r) (u E h : ℝ)
   linarith only [le_of_mul_le_mul_left hb hr']
 
 variable [DecidableEq I] [C.Length] [C.Complete] [C.Ab]
-variable [CodeFacts]
 
 private lemma loss_le (hw : IsCoprime (w 0) (w 1))
     (hL : IsTwist L d) (hd : 0 < d)
@@ -175,7 +172,7 @@ private lemma loss_le (hw : IsCoprime (w 0) (w 1))
   rw [mul_comm (d : ℝ), ← mul_sub]
   exact mul_le_mul_of_nonneg_left ht (sq_nonneg _)
 
-private lemma spec [PathFacts] :
+private lemma spec :
     Spec g act A b m s (dual s P) (gauge s P) where
   mem R hB hσ hμ t := unit_mem s _ _ _ R hB hσ hμ
   bound a w hw x hx {L d} hL hd c hc lo hi S R hr t ht := by
@@ -199,7 +196,7 @@ end
 
 open C11EC Matrix
 
-public theorem exists_gauge [CodeFacts] [PathFacts]
+public theorem exists_gauge
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {W : C.Ob} {I Λ Ω : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid W I Λ) (act : (Ω → KB) →ₐ[KB] W.End)

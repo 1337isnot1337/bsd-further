@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.ST.Full
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.RealParts
+import Mathlib.Analysis.Convex.Integral
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -80,19 +81,16 @@ public lemma le_moment : 1/4 ≤ moment G := by
   rw [← sub_nonneg, ← frob_diff]
   exact Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-private lemma covariance (h : moment G ≤ 1/4) (x : ℍ) :
-    M G x = (4⁻¹ : ℝ) • x := by
-  have e : M G = (4⁻¹ : ℝ) • LinearMap.id := by
-    apply qb.toBasis.ext
-    intro i
-    change M G (qb i) = (4⁻¹ : ℝ) • qb i
-    have hz := frob_diff G
-    rw [le_antisymm h (le_moment G), sub_self] at hz
-    have := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)).mp hz i
-      (Finset.mem_univ _)
-    exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp this))).symm
-  rw [e]
-  rfl
+private lemma covariance (h : moment G ≤ 1/4) :
+    M G = (4⁻¹ : ℝ) • LinearMap.id := by
+  apply qb.toBasis.ext
+  intro i
+  change M G (qb i) = (4⁻¹ : ℝ) • qb i
+  have hz := frob_diff G
+  rw [le_antisymm h (le_moment G), sub_self] at hz
+  have zero := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _)).mp hz i
+    (Finset.mem_univ _)
+  exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp zero))).symm
 
 /-- Sums of elements of `G`. They form a ring, which contains the real numbers. -/
 private def sums : Subsemiring ℍ := (Submonoid.ofClass G).subsemiringClosure
@@ -123,20 +121,18 @@ public lemma full_of_moment (h : moment G ≤ 1/4) : G.Full where
       ⟨_, G.neg_one_mem_of_infinite⟩
     simp [integral_neg] at e
     exact neg_eq_self.mp e
-  cov := covariance G h
+  cov x := DFunLike.congr_fun (covariance G h) x
   sum y := by
     let V := Subalgebra.toSubmodule { sums G with algebraMap_mem' := real_mem_sums G }
-    suffices hV : V = ⊤ by
-      have hy : y - 1 ∈ V := hV ▸ trivial
-      obtain ⟨l, hl, hs⟩ := AddSubmonoid.exists_list_of_mem_closure hy
-      refine ⟨l.length + 1, by omega, Fin.cons 1 fun i => ⟨l.get i, hl _ (l.get_mem i)⟩, ?_⟩
-      simp [Fin.sum_univ_succ, hs]
-    apply Submodule.orthogonal_eq_bot_iff.mp
-    apply le_bot_iff.mp
-    intro x hx
-    have p (g : G) : ⟪(g : ℍ), x⟫ = 0 := hx _ (mem_sums G g)
-    have e : M G x = 0 := by simp [M, p]
-    rw [covariance G h, smul_eq_zero] at e
-    exact e.resolve_left (by norm_num)
+    -- Average the group elements with the covariance weights of the target.
+    have hy : y - 1 ∈ V := by
+      have hm : M G (y - 1) ∈ V :=
+        V.convex.integral_mem V.closed_of_finiteDimensional
+          (.of_forall fun g => V.smul_mem _ (mem_sums G g)) (Mint G _)
+      rwa [covariance G h, LinearMap.smul_apply, LinearMap.id_apply,
+        V.smul_mem_iff (by norm_num : (4⁻¹ : ℝ) ≠ 0)] at hm
+    obtain ⟨l, hl, hs⟩ := AddSubmonoid.exists_list_of_mem_closure hy
+    refine ⟨l.length + 1, by omega, Fin.cons 1 fun i => ⟨l.get i, hl _ (l.get_mem i)⟩, ?_⟩
+    simp [Fin.sum_univ_succ, hs]
 
 end OAI.NumberTheory.BSD.RADCOM.QGroup

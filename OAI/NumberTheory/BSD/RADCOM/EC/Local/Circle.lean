@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Green
+import OAI.NumberTheory.BSD.RADCOM.EC.Local.GeoBound
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Height
 import OAI.NumberTheory.BSD.RADCOM.EC.Local.Contact
 
@@ -106,7 +107,7 @@ end
 open Filter Topology
 local notation "C" => (E.geo.Cgeo : ℝ)
 
-private theorem exists_gc
+public theorem arch_green_circle
     : ∃ k : ℝ,
       0 ≤ k
         ∧ ∀ᶠ r in 𝓝[>] (0:ℝ), ∀ σ : Emb KB none, ∀ P : E.Point KB,
@@ -175,59 +176,47 @@ private theorem exists_gc
       push_cast
       ring
 
-public theorem arch_green_circle
-    : ∃ k : ℝ,
-      0 ≤ k
-        ∧ ∀ᶠ r in 𝓝[>] (0:ℝ), ∀ σ : Emb KB none, ∀ P : E.Point KB,
-          σ.av.abs P.x * r^2 = 1 → r ≤ E.greenV σ.av P * exp (k*r) :=
-  E.exists_gc
-
 private theorem x_large_circle {r X : ℝ} (hr : 0 < r) (hr' : r < 1) (hx : X * r ^ 2 = 1) : 1 < X :=
   lt_of_mul_lt_mul_right (by rw [hx, one_mul]; nlinarith) (sq_nonneg r)
+
+local notation "S" => E.geoSlack none
 
 public theorem arch_y_circle
     : ∃ k : ℝ,
       0 ≤ k
         ∧ ∀ᶠ r in 𝓝[>] (0:ℝ), ∀ σ : Emb KB none, ∀ P : E.Point KB,
           σ.av.abs P.x * r^2 = 1 → 1 ≤ (σ.av.abs P.y * r^3) * exp (k*r) := by
-  let A : ℝ := |(E.a : ℝ)|
-  let B : ℝ := |(E.b : ℝ)|
-  have hB : 0 ≤ B := abs_nonneg _
-  have hm : 0 ≤ A + B := add_nonneg (abs_nonneg _) hB
-  refine ⟨A + B, hm, ?_⟩
-  have ev : ∀ᶠ r in 𝓝[>] (0:ℝ), 1*((A+B)*r) ≤ 1/2 :=
-    (tendsto_nhdsWithin_of_tendsto_nhds ((tendsto_id.const_mul (A + B)).const_mul 1)).eventually
-      (ge_mem_nhds (by norm_num))
-  filter_upwards [ev, Ioo_mem_nhdsGT zero_lt_one] with r hr0 hr'
-  obtain ⟨hr, hr'⟩ := hr'
-  intro σ P hx
-  let v := σ.av
-  have x1 := (x_large_circle hr hr' hx).le
+  have hS := E.one_le_geoSlack none
+  refine ⟨4 * S, by positivity, ?_⟩
+  filter_upwards [Ioo_mem_nhdsGT (show 0 < 1 / (4 * S) by positivity)]
+    with r ⟨hr, hr'⟩ σ P hx
+  rw [lt_div_iff₀ (by positivity)] at hr'
+  have r1 : r < 1 := by nlinarith
+  obtain ⟨ha, hb⟩ := E.geoSlack_coeff σ.av
+  have x1 := (x_large_circle hr r1 hx).le
   have pne : P ≠ 0 := by rintro rfl; simp at hx
-  have err : v.abs (E.a * P.x + E.b) ≤ (A + B) * v.abs P.x := by
-    have ha : v.abs E.a = A := by simp [v, A]
-    have hb : v.abs E.b = B := by simp [v, B]
-    refine (v.abs.add_le ..).trans ?_
-    rw [map_mul, ha, hb, add_mul]
-    exact add_le_add le_rfl (le_mul_of_one_le_right hB x1)
-  have hd : 1 ≤ (v.abs P.y * r ^ 3) ^ 2 + (A + B) * r :=
+  have hd : 1 ≤ (σ.av.abs P.y * r ^ 3) ^ 2 + 2 * S * r := by
+    have h1 := σ.av.abs.add_le (P.y ^ 2) (-(E.a * P.x + E.b))
+    have h2 := σ.av.abs.add_le (E.a * P.x) (E.b : KB)
+    rw [show P.y ^ 2 + -(E.a * P.x + E.b) = P.x ^ 3 by rw [Point.on pne]; ring] at h1
+    simp only [map_mul, map_pow, AbsoluteValue.map_neg] at h1 h2
+    have h3 : σ.av.abs P.x ^ 3 ≤ σ.av.abs P.y ^ 2 + 2 * S * σ.av.abs P.x := by nlinarith
     calc
-      _ = v.abs (P.x ^ 3) * r ^ 6 := by
-        rw [map_pow, show r ^ 6 = (r ^ 2) ^ 3 by ring, ← mul_pow, hx, one_pow]
-      _ ≤ (v.abs P.y ^ 2 + (A + B) * v.abs P.x) * r ^ 6 := by
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        rw [← map_pow]
-        nth_rw 1 [show P.x^3 = P.y^2 + -(E.a*P.x+E.b) by rw [Point.on pne]; ring]
-        exact (v.abs.add_le ..).trans (add_le_add le_rfl ((v.abs.map_neg _).le.trans err))
-      _ = (v.abs P.y * r ^ 3) ^ 2 + (A + B) * ((v.abs P.x * r ^ 2) * r ^ 4) := by ring
+      _ = σ.av.abs P.x ^ 3 * r ^ 6 := by
+        rw [show r ^ 6 = (r ^ 2) ^ 3 by ring, ← mul_pow, hx, one_pow]
+      _ ≤ _ := mul_le_mul_of_nonneg_right h3 (by positivity)
+      _ = (σ.av.abs P.y * r ^ 3) ^ 2 + 2 * S * ((σ.av.abs P.x * r ^ 2) * r ^ 4) := by ring
       _ ≤ _ := by
         rw [hx, one_mul]
-        exact add_le_add le_rfl
-          (mul_le_mul_of_nonneg_left (pow_le_of_le_one hr.le hr'.le (by decide)) hm)
+        gcongr
+        exact pow_le_of_le_one hr.le r1.le (by decide)
   apply (sq_le_sq₀ zero_le_one
-    (mul_nonneg (mul_nonneg (v.abs.nonneg _) (by positivity)) (exp_pos _).le)).mp
-  rw [one_pow, mul_pow, ← exp_nat_mul]
-  simpa using rel_bound zero_le_one (mul_nonneg hm hr.le) hr0 (by norm_num) hd
+    (mul_nonneg (mul_nonneg (σ.av.abs.nonneg _) (by positivity)) (exp_pos _).le)).mp
+  rw [one_pow, mul_pow]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left
+    ((add_one_le_exp _).trans (le_self_pow₀ (one_le_exp (by positivity)) two_ne_zero))
+    (sq_nonneg _))
+  nlinarith [mul_pos (zero_lt_one.trans_le hS) hr]
 
 public theorem fin_circle
     {p : Nat.Primes} (v : Abs (some p))

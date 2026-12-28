@@ -162,7 +162,6 @@ lemma integrable_slope (hi : Integrable id μ) (n : ℕ) :
     Integrable (fun x => T.slope C (v+atOne i x) n) μ := by
   have hc : Continuous (fun x => T.slope C (v+atOne i x) n) := by
     unfold slope baseV
-    refine (((S.continuous_v _).comp ?_).sub continuous_const).div_const _
     fun_prop
   refine ((hi.abs.mul_const (budget (verase (T.k n + T.step n • v) i))).add
     (integrable_const |T.slope C v n|)).mono' hc.aestronglyMeasurable

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Token
+public import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -14,12 +15,12 @@ variable {p : Nat.Primes} {k : ℕ}
 
 variable {E : WeierstrassCurve ℚ} [E.IsElliptic] {W : GRep p}
 variable {L : Type} [Field L] [CharZero L] [IsAlgClosed L]
-variable [Geometry] (i : QB →+* L) (r : Realization E W)
+variable (i : QB →+* L) (r : Realization E W)
 
 abbrev Harbor (E : WeierstrassCurve ℚ) (L : Type) [Field L] [CharZero L] := Pt (spread E L)
 
 def lines : Mesh p (Harbor E L) :=
-  r.toMesh.push (Geometry.fibrous _) (Geometry.fibrous _) (Pt.act i) (Pt.act_injective i)
+  r.toMesh.push (fibrous _) (fibrous _) (Pt.act i) (Pt.act_injective i)
 
 lemma lines_map (g : GQ) (σ : L →+* L) (hg : ∀ x, σ (i x) = i (g x)) (k w) :
     Pt.act σ ((lines i r).node k w) = (lines i r).node k (W.rho g *ᵥ w) := by
@@ -36,7 +37,7 @@ abbrev Fleet (p : Nat.Primes) (k : ℕ) (P : Harbor E L) := Pull (p.val ^ k) P
 
 lemma fleet_nonempty (p : Nat.Primes) (k : ℕ) (P : Harbor E L) :
     Nonempty (Fleet p k P) := by
-  obtain ⟨Q,hQ⟩ := (Geometry.fibrous _).divide (NeZero.ne (p.val^k)) P
+  obtain ⟨Q,hQ⟩ := (fibrous _).divide (NeZero.ne (p.val^k)) P
   exact ⟨⟨Q,hQ⟩⟩
 
 lemma gap (R Q : Fleet p k P) : ∃ w, (lines i r).node k w = R.val - Q.val :=

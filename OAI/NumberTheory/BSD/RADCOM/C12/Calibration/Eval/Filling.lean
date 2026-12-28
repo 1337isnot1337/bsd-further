@@ -88,7 +88,7 @@ lemma sandwich_pair (i j ρ τ) : Sandwich W H (p.pairPen T r i j ρ τ) {1,3} w
     rw [endpoint_add, s, neg_add, t, HMat.ren_neg, endpoint_swap, neg_add]
     exact ⟨x.1.mul y.1, x.2.mul y.2⟩
 
-lemma usable [Pen.Steps] [T.Laws] : p.Usable r (p.unaryE T) H where
+lemma usable [T.Laws] : p.Usable r (p.unaryE T) H where
   secure _ := Stencil.secure _ h.tendsto
   adm i ρ := (h.sandwich T i ρ).admissible
 

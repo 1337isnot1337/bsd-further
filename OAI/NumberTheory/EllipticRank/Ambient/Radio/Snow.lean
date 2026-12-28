@@ -9,7 +9,7 @@ namespace OAI.NumberTheory.EllipticRank.Casting
 open OAI.NumberTheory.RankCircuits Square
 
 open NSA Params
-variable [PrismAPI] {z : Params} {p : HPrime} {c : z.Cell p} {I J : NSA.Obj.{0}}
+variable {z : Params} {p : HPrime} {c : z.Cell p} {I J : NSA.Obj.{0}}
 
 /-- Agreement modulo land. -/
 @[internal] def Same (X : z.Land p I) (x y : z.vec c I) : Prop :=

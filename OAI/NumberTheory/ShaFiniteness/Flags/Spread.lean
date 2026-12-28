@@ -21,7 +21,7 @@ variable {X : Type*} [Flags X] {x y : X}
 
 variable {f g : Obj X → ℝ} {a b : ℝ}
 
-theorem spread_pair [ScoreTheory X] (x y : X) : spread (fun U => pair (ind U) y) x = pair x y :=
+theorem spread_pair (x y : X) : spread (fun U => pair (ind U) y) x = pair x y :=
   integral_layer_pair ..
 
 theorem spread_len (x : X) : spread len x = len x := (len_eq_cut x).symm
@@ -69,8 +69,6 @@ theorem spread_dil (hf : f ⊥ = 0) (ha : 0 ≤ a) (x : X) : spread f (dil a x) 
     funext t
     simp [layer, cut_dil h, div_le_iff₀ h]
   rw [spread, e, Measure.integral_comp_div, abs_of_pos h, smul_eq_mul, spread]
-
-variable [CutTheory X]
 
 theorem Simple.spread_sub_spread (hx : Simple x) (hy : Simple y) (hf : f ⊥ = 0)
     : spread f x - spread f y = ∫ t, f (cut x t) - f (cut y t) := by

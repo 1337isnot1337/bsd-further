@@ -303,35 +303,26 @@ theorem tendsto_s_side
   have hz := (h.test_flow ha.fst_nhds (hn.mono fun _ hi => hi.1)).tight_iff_escape.mp ht
   simpa only [hz, add_zero] using h.tendsto_s_side_escape hf ha hn
 
-theorem ineq_escape {P : Side v J} {k : ℝ} (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k)
-    : (D.side g A).s + escape u (fun i => (d i).test A.1) (D.test A.1) + D.adjust E g A Z P k
-      ≤ (D.side g (A + Z)).s + escape u (fun i => (d i).test (A + Z).1) (D.test (A + Z).1) := by
+theorem ineq_s
+    {P : Side v J} {k : ℝ}
+    (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k)
+    (ht : ETight u (fun i => (d i).test (A + Z).1))
+    : (D.side g A).s + D.adjust E g A Z P k ≤ (D.side g (A + Z)).s := by
   choose ff hf using fun j => h.flagRec (hg j)
   let f i j := ff j i
   have hadj : Tendsto (fun i => (d i).adjust (e i) (f i) A Z P k) u (𝓝 (D.adjust E g A Z P k)) :=
     (FlagRec.tendsto_cross (f := f) hf h.tendsto tendsto_const_nhds tendsto_const_nhds).sub
       ((FlagRec.tendsto_cross (f := f) hf tendsto_const_nhds tendsto_const_nhds
         tendsto_const_nhds).const_mul k)
-  refine le_of_tendsto_of_tendsto
-    ((h.tendsto_s_side_escape (f := f) hf tendsto_const_nhds
-      (Eventually.of_forall fun _ => hc.left)).add hadj)
-    (h.tendsto_s_side_escape (f := f) hf tendsto_const_nhds
-      (Eventually.of_forall fun _ => add_nonneg hc.left hc.right))
-    ?_
+  -- Escape can only increase the lower side. Tightness fixes the upper limit.
+  have lower := h.side_flow (f := f) hf (tendsto_const_nhds (x := A))
+    (Eventually.of_forall fun _ => hc.left)
+  have upper := h.tendsto_s_side (f := f) hf (tendsto_const_nhds (x := A + Z))
+    (Eventually.of_forall fun _ => add_nonneg hc.left hc.right) ht
+  refine (add_le_add (le_add_of_nonneg_right lower.escape_nonneg) le_rfl).trans
+    (le_of_tendsto_of_tendsto (lower.tendsto_s_escape.add hadj) upper ?_)
   filter_upwards [h.ei, eventually_all.mpr fun j => (hf j).ev] with i hi hf
   exact hi.ineq_s (fun j => hi.adm (hf j)) hc
-
-theorem ineq_s
-    {P : Side v J} {k : ℝ}
-    (hg : ∀ j, D.FinReg (g j)) (hc : Compatible A Z P k)
-    (ht : ETight u (fun i => (d i).test (A + Z).1))
-    : (D.side g A).s + D.adjust E g A Z P k ≤ (D.side g (A + Z)).s := by
-  have ha :=
-    (h.test_flow tendsto_const_nhds (Eventually.of_forall fun _ => hc.left.1)).escape_nonneg
-  have hz :=
-    (h.test_flow (Y := (A + Z).1) tendsto_const_nhds
-      (Eventually.of_forall fun _ => (add_nonneg hc.left hc.right).1)).tight_iff_escape.mp ht
-  linarith [h.ineq_escape hg hc]
 
 theorem ineq
     {P : Side v J} {k : ℝ}

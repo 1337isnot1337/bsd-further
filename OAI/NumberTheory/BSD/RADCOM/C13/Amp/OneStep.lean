@@ -26,7 +26,7 @@ namespace Context
 open QMat Function
 
 variable (h : Context M B ta tw ν ρ N)
-variable [T.Laws] [Steps] [W.Metric] [W.Strict]
+variable [T.Laws] [W.Metric] [W.Strict]
 variable {a w b δ : ℚ} (hb : ta < b) (ha : b < a) (hw : tw < w) (hδ : 0 < δ)
 variable (ineq : (w : ℝ) * ((w : ℝ) + δ) < ν * b * δ)
 include h hb ha hw hδ ineq

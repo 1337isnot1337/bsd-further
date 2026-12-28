@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Freeze.Thin
@@ -56,23 +57,6 @@ private theorem pile_eq (s : Finset I) (d : fixed I ⟶ᵢ Wave E)
     funext p
     simp only [Pi.add_apply, Pi.mul_apply, Finset.sum_insert hi]
 
-theorem std_covers {α : Type*} [Finite α] (i : Hy α) : ∃ x, std x = i := by
-  classical
-  cases nonempty_fintype α
-  suffices ∀ s : Finset α, ★(i ∈ s) → ∃ x, std x = i from
-    this Finset.univ (by standardize; simp)
-  intro s
-  induction s using Finset.induction with
-  | empty =>
-    intro h
-    exfalso
-    standardize with h
-    simp at h
-  | insert x s _ ih =>
-    intro h
-    have e : i = std x ∨ ★(i ∈ s) := by standardize with h; simpa using h
-    exact e.elim (fun j => ⟨_,j.symm⟩) ih
-
 variable [Nonempty I] {d : fixed I ⟶ᵢ Wave E} {u v : Wave E}
 
 private theorem ceiling (hu : Thin u) (hv : Thin v) (hd : ∀ i, Thin (d (std i))) :
@@ -87,7 +71,7 @@ private theorem ceiling (hu : Thin u) (hv : Thin v) (hd : ∀ i, Thin (d (std i)
     exact ⟨i,p,fun k q => h (k,q)⟩
   obtain ⟨p,f⟩ := f
   obtain ⟨i,q,g⟩ := g
-  obtain ⟨i,rfl⟩ := std_covers i
+  obtain ⟨i,rfl⟩ := std_surjective i
   have b : Light ((u/v) p) := by
     rw [NF.row_div]; exact (hu.light p).div (hv.light p)
   refine ⟨max (max 1 _) (max _ _), ?_,

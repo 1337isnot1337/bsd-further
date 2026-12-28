@@ -20,7 +20,7 @@ variable [C.Linear KB] [C.Tensor]
 variable {F G : Pen T C} {P Q R : C.Ob → Prop}
 
 section
-variable [T.Laws] [Laws] [C.Reg] [C.Compatible KB]
+variable [T.Laws] [C.Reg] [C.Compatible KB]
 
 lemma Ready.fine (h : F.Ready G) (hf : F.Fine) (hg : G.Fine) : (F.prod G).Fine :=
   ⟨h.ex hf.ex hg.ex, h.linear, h.product.nonempty hf.nonempty hg.nonempty⟩
@@ -40,7 +40,7 @@ include hf hg hd
 lemma ready : F.Ready G :=
   .of_biexact hd hf.lex hg.lex hf.linear hg.linear
 
-variable [T.Laws] [Laws] [C.Reg] [C.Compatible KB]
+variable [T.Laws] [C.Reg] [C.Compatible KB]
 
 lemma prod : (F.prod G).Fine := (hf.ready hg hd).fine hf hg
 
@@ -71,7 +71,7 @@ lemma tensL_bundle (hf : F.Sound W.Bundle) {X} (hx : W.Bundle X) :
     (F.tensL X).Sound W.Bundle :=
   hf.tensL hx.flat (fun _ ha => hx.mul ha)
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 lemma prod_bundle (hf : F.Sound W.Bundle) (hg : G.Sound W.Bundle)
     (hd : Disjoint F.supp G.supp) : (F.prod G).Sound W.Bundle :=

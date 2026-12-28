@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.MapAdd
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-! Linearity can be checked on a cofinal set. Thus it persists by completion. -/
 
@@ -13,7 +15,7 @@ open Sheet
 variable {T : Tower} {C : Sheet} [C.Linear KB] {F : Pen T C}
 
 section
-variable [T.Laws] [Steps] {u v : HMat ℕ}
+variable [T.Laws] {u v : HMat ℕ}
 
 lemma Lex.linear_of_le (h : F.Lex) (hu : u ∈ F.dom) (hv : v ∈ F.dom)
     (hle : u ≤ v) (a : KB)
@@ -44,7 +46,7 @@ lemma Lex.linear_of_cofinal (h : F.Lex) {D : Set (HMat ℕ)} (hc : Cofinal F.sup
 
 end
 
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 lemma RawLex.fill_linear (h : F.RawLex) (hl : F.Linear) (hne : F.dom.Nonempty) :
     F.fill.Linear :=

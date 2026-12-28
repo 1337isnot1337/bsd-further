@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Seeder
@@ -120,7 +121,7 @@ theorem income (cz : Cubic v z.signal) (cf : Cubic v f.signal)
   cash only [mul_le_mul_of_nonneg_left lo nn,loss,orig,a.entropy g,g.small]
 
 /-- Recover the low wing. -/
-theorem recover [Spectrum.WAPI] [IsGalois ℚ K] (fz : s.low.Fly ι v z.batch)
+theorem recover [IsGalois ℚ K] (fz : s.low.Fly ι v z.batch)
     (hf : f.desk.ht = 0) (j : Swap x.desk x.signal a.rig) (i : Unit) :
     ∃ l ∈ s.low.lot P ι v,
       l.x ≤ (a.bid g hf).credit i (j.shot i) + ε ∧

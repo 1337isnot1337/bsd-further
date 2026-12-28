@@ -26,7 +26,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Center
 open Sheet
 
-variable {T : Tower} [T.Laws] [Pen.Steps] {W : Coh}
+variable {T : Tower} [T.Laws] {W : Coh}
 variable {d : ℕ} {Y : Fin d → ℕ} {l : ℕ}
 variable {F : Pen T W.C} {ρ D c : ℝ}
 variable {Q R : HMat ℕ} {a : Fin d → ℚ}
@@ -36,15 +36,15 @@ namespace Vertical
 variable (e : Vertical Y l F ρ D c)
 include e
 
-omit [T.Laws] [Pen.Steps] in
+omit [T.Laws] in
 lemma mem (h : Q ∈ dom Y l) : Q ∈ F.dom :=
   e.dom_eq.symm.subset h
 
-omit [T.Laws] [Pen.Steps] in
+omit [T.Laws] in
 lemma width_mem (ha : Pos a) (t r) : width Y l a t r ∈ F.dom :=
   e.mem ((e.frame.block ha t r).mem e.frame)
 
-omit [T.Laws] [Pen.Steps] in
+omit [T.Laws] in
 lemma diag_mem (ha : Pos a) : diagWidth Y a ∈ F.dom :=
   e.mem ((block_diag Y l ha).mem e.frame)
 
@@ -73,7 +73,7 @@ private lemma ray (h : Double Y l Q R) :
 
 variable [W.Strict] {s t : T.A}
 
-omit e [T.Laws] [Pen.Steps] in
+omit e [T.Laws] in
 lemma eta_row (F : Pen T W.C) (Q R s t) :
     W.η.arr (F.rowMap Q R s t) = F.gen.rowMap Q R s t := by
   rwₒ [Pen.rowMap, Pen.rowMap, W.η.arr_copair, W.η.arr_neg]
@@ -91,7 +91,7 @@ lemma d_le (h : Double Y l Q R) :
   rw [two_mul, ← W.d_plus]
   exact (b.plus b).d_le (F.rowMap_on ..) (e.iso_row h p)
 
-omit e [T.Laws] [Pen.Steps] in
+omit e [T.Laws] in
 lemma red_row (v : W.Place) (z) (b : W.Bundle (F.obj Q)) (R s t) :
     v.redArr z (F.rowMap Q R s t) = (F.red v z).rowMap Q R s t := by
   rw [Pen.rowMap, Pen.rowMap, v.redArr_copair, v.redArr_neg]

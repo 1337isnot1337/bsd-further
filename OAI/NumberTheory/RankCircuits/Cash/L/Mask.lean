@@ -23,14 +23,25 @@ universe u
 variable {K : Type u} [Setup K]
 local instance : IsStrictOrderedRing K := Setup.h
 
-/-- Sign index (positive/negative/zero). -/
-noncomputable def sn (x : K) : Nat :=
+/-- One entry per sign. In a constraint each entry is the bitset of allowed cases. -/
+structure Row where
+  p : Nat
+  n : Nat
+  z : Nat
+deriving Inhabited
+
+/-- Select the entry for the exact sign, both for rational models and for proofs. -/
+@[inline]
+def Row.obs {α : Type*} [Zero α] [LinearOrder α] (r : Row) (x : α) : Nat :=
   if 0 < x then
-    0
+    r.p
   else if x < 0 then
-    1
+    r.n
   else
-    2
+    r.z
+
+/-- Sign index (positive/negative/zero). -/
+noncomputable def sn (x : K) : Nat := Row.obs ⟨0, 1, 2⟩ x
 
 def D (x : K) (d : Nat) : Prop := d.testBit (sn x) = true
 
@@ -43,7 +54,7 @@ theorem subMask_bit {a b : Nat} (h : subMask a b) (i : Nat) (ha : a.testBit i) :
 theorem weaken (x : K) (a b : Nat) (h : subMask a b) (ha : D x a) : D x b := subMask_bit h _ ha
 
 theorem topD (x : K) : D x 7 := by
-  unfold D sn
+  unfold D sn Row.obs
   split_ifs <;> rfl
 
 theorem botD (x : K) (h : D x 0) : False := by simp [D] at h
@@ -66,7 +77,7 @@ def maskOf : Kind → Nat
   | .ge => 5
 
 theorem holds_mask (k : Kind) (x : K) : Holds k x ↔ D x (maskOf k) := by
-  unfold D sn
+  unfold D sn Row.obs
   rcases lt_trichotomy 0 x with p | e | n
   · cases k <;> simp [maskOf, Holds, p, p.le, ne_of_gt p]
   · subst x
@@ -80,64 +91,27 @@ theorem unpackNot (x : K) (k : Kind) (h : D x (7 ^^^ maskOf k)) : ¬ Holds k x :
   rw [holds_mask]
   exact (complD_iff x _).1 h
 
-/-- swap the positive and negative bits in a mask -/
-@[inline]
-def swapD (d : Nat) : Nat :=
-  (if d.testBit 1 then 1 else 0) ||| (if d.testBit 0 then 2 else 0)
-    ||| (if d.testBit 2 then 4 else 0)
-
 theorem posScaleD (x y c : K) (d : Nat) (p : Holds .gt c) (e : MulOK x c y) (h : D x d)
     : D y d := by
   change 0 < c at p
-  unfold D sn at *
+  unfold D sn Row.obs at *
   unfold MulOK at e
   subst y
   have g : x * c < 0 ↔ x < 0 := by simpa using (mul_lt_mul_iff_of_pos_right p (b := x) (c := 0))
   simpa [mul_pos_iff_of_pos_right p, g] using h
 
-theorem negD (x y : K) (d : Nat) (e : AddOK x y z) (h : D x d) : D y (swapD d) := by
-  have e' : -x = y := neg_eq_of_add_eq_zero_right e
-  subst y
-  unfold D sn at *
-  unfold swapD
-  rcases lt_trichotomy 0 x with p | g | n
-  · simp [p, not_lt_of_gt p] at h ⊢
-    simp [h]
-    exact .inl (.inr rfl)
-  · subst x
-    simp at h ⊢
-    simp [h]
-    exact .inr rfl
-  · simp [n, not_lt_of_gt n] at h ⊢
-    simp [h]
-
-/-- For each sign, allowed cases as a bitset. -/
-structure Row where
-  p : Nat
-  n : Nat
-  z : Nat
-deriving Inhabited
-
 namespace Row
 
 /-- Cases not ruled out by sign domain d. -/
+@[inline]
 def casesFor (r : Row) (d : Nat) :=
   (if d.testBit 0 then r.p else 0) ||| (if d.testBit 1 then r.n else 0)
     ||| (if d.testBit 2 then r.z else 0)
 
-/-- Cases allowed by the exact sign. -/
-noncomputable def obs (r : Row) (x : K) :=
-  if 0 < x then
-    r.p
-  else if x < 0 then
-    r.n
-  else
-    r.z
-
 def Below (a b : Nat) : Prop := ∀ i, a.testBit i → b.testBit i
 
 theorem obsBelow (r : Row) (x : K) (d : Nat) (h : D x d) : Below (obs r x) (casesFor r d) := by
-  unfold D sn at h
+  simp only [D, sn, Row.obs] at h
   unfold obs
   intro i hi
   split_ifs at h hi <;> simp only [casesFor, h, ↓ reduceIte, Nat.testBit_or, hi] <;> simp
@@ -152,6 +126,28 @@ theorem done {a b} (hne : a ≠ 0) (h : Below a b) (k : b == 0) : False := by
   simpa [eq_of_beq k] using h i hi
 
 end Row
+
+/-- Negating the input exchanges the positive and negative entries. -/
+def Row.flip (r : Row) : Row := ⟨r.n, r.p, r.z⟩
+
+theorem Row.obs_neg (r : Row) (x : K) : r.obs (-x) = r.flip.obs x := by
+  simp only [Row.obs, Row.flip, neg_pos, neg_lt_zero]
+  grind only
+
+/-- The singleton mask for each sign. -/
+def signRow : Row := ⟨1, 2, 4⟩
+
+/-- Swap the positive and negative bits in a mask. -/
+@[inline]
+def swapD (d : Nat) : Nat := signRow.flip.casesFor d
+
+theorem negD (x y : K) (d : Nat) (e : AddOK x y z) (h : D x d) : D y (swapD d) := by
+  rw [← neg_eq_of_add_eq_zero_right e]
+  apply signRow.flip.obsBelow x d h (sn (-x))
+  rw [← Row.obs_neg]
+  unfold signRow sn Row.obs
+  split_ifs
+  all_goals rfl
 
 namespace Product
 

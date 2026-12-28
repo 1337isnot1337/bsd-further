@@ -70,7 +70,7 @@ lemma Separated.rank_le [T.Laws] (h : F.Separated) (hl : F.IsLocal ℓ)
   exact (h.expands hu hon hd hp).obj_le (F.map_on ..) (F.map_on ..)
     (hl hu) (hl (h.add_step hu hon hd))
 
-lemma Separated.rank_mono [Steps] [T.Laws] (h : F.Separated) (hl : F.IsLocal ℓ) :
+lemma Separated.rank_mono [T.Laws] (h : F.Separated) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ.obj (F.obj u)) F.dom :=
   fun _ hu _ hv huv => h.walk (P := fun x => _ ≤ ℓ.obj (F.obj x)) hu hv huv le_rfl
     (fun _ hw _ hon hd ih => ih.trans (h.rank_le hl (h.add_step hw hon hd) hon hd))
@@ -168,7 +168,7 @@ end IsLocal
 
 section Monotone
 
-variable [Steps] [T.Laws]
+variable [T.Laws]
 
 lemma Stable.rank_mono (hx : F.Stable X) (hf : F.Separated) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ (X u)) F.dom := by
@@ -250,8 +250,6 @@ lemma image_concave [C.Reg]
   rw [ha.image_rank hl hu, ha.image_rank hl (hf.add_step hv hon hd), ha.image_rank hl hv,
     sub_add_sub_comm, hf.rank_affine hl hu hon hd, mul_sub]
   exact sub_le_sub le_rfl ((ha.lexCut_ker hg hD).rank_convex hf.toLex hl hu hon hd)
-
-variable [Steps]
 
 lemma ker_mono (hf : F.Separated) (hg : G.Separated) (hD : F.dom ⊆ G.dom) (hl : F.IsLocal ℓ) :
     MonotoneOn (fun u => ℓ (a u).ker) F.dom :=

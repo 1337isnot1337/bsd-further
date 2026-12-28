@@ -22,16 +22,6 @@ variable {X Y Z : C.Ob} {f g : ι → C.Arr} {s : Finset ι}
 
 namespace Ob
 
-@[simp] theorem src_sum (X Y : C.Ob) (s : Finset ι) (f : ι → C.Arr) :
-    (X.sum Y s f).src = X := rfl
-@[simp] theorem tgt_sum (X Y : C.Ob) (s : Finset ι) (f : ι → C.Arr) :
-    (X.sum Y s f).tgt = Y := rfl
-
-@[simp] theorem src_sumAll [Finite ι] (X Y : C.Ob) (f : ι → C.Arr) :
-    (X.sumAll Y f).src = X := rfl
-@[simp] theorem tgt_sumAll [Finite ι] (X Y : C.Ob) (f : ι → C.Arr) :
-    (X.sumAll Y f).tgt = Y := rfl
-
 theorem sum_apply' (X Y : C.Ob) (s : Finset ι) (f : ι → C.Arr) (x : C.El) :
     X.sum Y s f x = ∑ i ∈ s, Y.id (f i (X.id x)) := by
   change (∑ i ∈ s, (Y.id ⊚ f i ⊚ X.id).run) x = _

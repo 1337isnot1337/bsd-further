@@ -3,7 +3,11 @@ module
 
 public import Mathlib.Topology.MetricSpace.Ultra.Pi
 public import Mathlib.Algebra.Module.ZMod
-public import OAI.NumberTheory.RankCircuits.XL.Gal.Metal
+public import OAI.NumberTheory.RankCircuits.XL.North.Seal
+public import OAI.NumberTheory.RankCircuits.XL.Gal.Color
+public import Mathlib.NumberTheory.Padics.ProperSpace
+public import Mathlib.Topology.Algebra.Module.Compact
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 @[expose] public section
 noncomputable section
@@ -61,7 +65,6 @@ section
 variable {A : Type*} [NormedCommRing A] [IsUltrametricDist A] [CompactSpace A]
 
 private lemma peak (hp : ‖((p : ℕ) : A)‖ < 1)
-    (dry : ∀ x : A, ∃ a : ℕ, ‖x - a‖ < 1)
     (B : Subring A) (hb : IsCompact (B : Set A)) (hn : ∃ x, x ∉ B) :
     ∃ f : A →+ ZMod p,
       Continuous f ∧ (∃ x, f x ≠ 0) ∧ (∀ x ∈ B, f x = 0) ∧
@@ -71,53 +74,46 @@ private lemma peak (hp : ‖((p : ℕ) : A)‖ < 1)
   obtain ⟨t, _, ht⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty
     (Metric.continuous_infDist_pt (B : Set A)).continuousOn
   let d := Metric.infDist t (B : Set A)
-  have top (b : A) (hm : b ∈ B) : d ≤ ‖t - b‖ := by
-    rw [← dist_eq_norm]
-    exact Metric.infDist_le_dist_of_mem hm
-  have approx (x : A) : ∃ b ∈ B, ‖x - b‖ ≤ d := by
-    obtain ⟨b, hm, e⟩ := hb.exists_infDist_eq_dist ne x
-    exact ⟨b, hm, by rw [← dist_eq_norm, ← e]; exact ht (Set.mem_univ _)⟩
   have hd : 0 < d := by
     obtain ⟨x, hx⟩ := hn
-    obtain ⟨b, hm, e⟩ := approx x
-    exact (norm_pos_iff.mpr (sub_ne_zero.mpr (ne_of_mem_of_not_mem hm hx).symm)).trans_le e
-  have lt : d < 1 := by
-    obtain ⟨a, ha⟩ := dry t
-    exact (top _ (natCast_mem B a)).trans_lt ha
-
-  let N : AddSubgroup A :=
-    { carrier := {x | ∃ b ∈ B, ‖x - b‖ < d}
-      zero_mem' := ⟨0, B.zero_mem, by simpa⟩
-      add_mem' := by
-        rintro _ _ ⟨a, ha, ea⟩ ⟨b, hb, eb⟩
-        refine ⟨_, B.add_mem ha hb, ?_⟩
-        rw [add_sub_add_comm]
-        exact (norm_add_le_max ..).trans_lt (max_lt ea eb)
-      neg_mem' := by
-        rintro _ ⟨a, ha, ea⟩
-        exact ⟨_, B.neg_mem ha, by rw [neg_sub_neg, norm_sub_rev]; exact ea⟩ }
-  have hout : t ∉ N := by rintro ⟨b, hm, e⟩; exact e.not_ge (top b hm)
+    exact ((hb.isClosed.notMem_iff_infDist_pos ne).mp hx).trans_le (ht (Set.mem_univ x))
+  -- A nearest point is at least as good as zero, even if d ≥ 1.
+  have approx (x : A) : ∃ b ∈ B, ‖x - b‖ ≤ d ∧ ‖x - b‖ ≤ ‖x‖ := by
+    obtain ⟨b, hm, e⟩ := hb.exists_infDist_eq_dist ne x
+    refine ⟨b, hm, ?_⟩
+    rw [← dist_eq_norm, ← e]
+    exact ⟨ht (Set.mem_univ _), (Metric.infDist_le_dist_of_mem B.zero_mem).trans_eq
+      (dist_zero_right _)⟩
+  -- Mod out by the test ring and errors strictly below the peak radius.
+  let U := ball_openAddSubgroup A hd
+  let N := B.toAddSubgroup ⊔ U.toAddSubgroup
+  have near {x b : A} (hb : b ∈ B) (h : ‖x - b‖ < d) : x ∈ N :=
+    AddSubgroup.mem_sup.mpr ⟨b, hb, x-b, mem_ball_zero_iff.mpr h, by abel⟩
+  have hout : t ∉ N := by
+    intro ht
+    obtain ⟨b, hb, y, hy, e⟩ := AddSubgroup.mem_sup.mp ht
+    apply (Metric.infDist_le_dist_of_mem (x := t) (show b ∈ (B : Set A) from hb)).not_gt
+    rw [dist_eq_norm, show t - b = y by rw [← e, add_sub_cancel_left]]
+    exact mem_ball_zero_iff.mp hy
   have shrink {x y : A} (hx : ‖x‖ < 1) (hy : ‖y‖ ≤ d) : ‖x*y‖ < d :=
     (norm_mul_le ..).trans_lt ((mul_le_mul_of_nonneg_left hy (norm_nonneg _)).trans_lt
       (mul_lt_of_lt_one_left hd hx))
   have pn (x : A) : (p : ℕ) • x ∈ N := by
-    obtain ⟨b, hm, e⟩ := approx x
-    refine ⟨_, B.mul_mem (natCast_mem B (p : ℕ)) hm, ?_⟩
+    obtain ⟨b, hm, e, -⟩ := approx x
+    apply near (B.mul_mem (natCast_mem B (p : ℕ)) hm)
     rw [nsmul_eq_mul, ← mul_sub]
     exact shrink hp e
   obtain ⟨f, hf, hN⟩ := detect N pn hout
-  refine ⟨f, ?_, ⟨t,hf⟩, fun x h => hN x ⟨x,h,by simpa⟩, fun x y hx hy => hN _ ?_⟩
-  · refine ((IsLocallyConstant.iff_eventually_eq _).mpr fun x => ?_).continuous
-    filter_upwards [Metric.ball_mem_nhds x hd] with y e
-    rw [← sub_eq_zero, ← map_sub]
-    exact hN _ ⟨0, B.zero_mem, by rwa [sub_zero, ← dist_eq_norm]⟩
-  · obtain ⟨a, ha, ea⟩ := approx x
-    obtain ⟨b, hb, eb⟩ := approx y
+  refine ⟨f, ?_, ⟨t,hf⟩, fun x h => hN x (AddSubgroup.mem_sup_left h), fun x y hx hy => hN _ ?_⟩
+  · refine continuous_of_tendsto_nhds_zero f (tendsto_const_nhds.congr' ?_)
+    filter_upwards [U.isOpen.mem_nhds U.zero_mem] with y hy
+    exact (hN y (AddSubgroup.mem_sup_right hy)).symm
+  · obtain ⟨a, ha, ea, ex⟩ := approx x
+    obtain ⟨b, hb, eb, -⟩ := approx y
     have hla : ‖a‖ < 1 := by
-      rw [← sub_sub_self x a]
-      rw [sub_eq_add_neg]
-      exact (norm_add_le_max ..).trans_lt (max_lt hx (by rw [norm_neg]; exact ea.trans_lt lt))
-    refine ⟨_, B.mul_mem ha hb, ?_⟩
+      simpa using (norm_add_le_max x (a-x)).trans_lt
+        (max_lt hx (by rw [norm_sub_rev]; exact ex.trans_lt hx))
+    apply near (B.mul_mem ha hb)
     rw [show x*y - a*b = y*(x-a) + a*(y-b) by ring]
     exact (norm_add_le_max ..).trans_lt (max_lt (shrink hy ea) (shrink hla eb))
 
@@ -139,7 +135,7 @@ theorem separation
   cases nonempty_fintype ι
   let B := S.comap R.val
   have : Module.Finite ℤ_[p] R := Module.Finite.iff_fg.mpr hR
-  have : CompactSpace R := isCompact_iff_compactSpace.mp (sample_compact hR)
+  have : CompactSpace R := isCompact_iff_compactSpace.mp (Submodule.isCompact_of_fg hR)
   have hb : IsCompact (B : Set R) :=
     Submodule.isCompact_of_fg (IsNoetherian.noetherian B.toSubmodule)
   have hn' : ∃ x : R, x ∉ B := by
@@ -150,10 +146,7 @@ theorem separation
     rw [map_natCast]
     exact (pi_norm_lt_iff one_pos).mpr fun _ => North.norm_p_lt_one _
 
-  have dry (x : R) : ∃ a : ℕ, ‖x - a‖ < 1 := by
-    obtain ⟨a, ha⟩ := hd x x.property
-    exact ⟨a.val, sub_close x a ha⟩
-  obtain ⟨f, hc, ⟨t, ht⟩, hf, hxy⟩ := peak hp dry B.toSubring hb hn'
+  obtain ⟨f, hc, ⟨t, ht⟩, hf, hxy⟩ := peak hp B.toSubring hb hn'
   let d x := if h : x ∈ R then f ⟨x, h⟩ else 0
   have eq (x) (hx : x ∈ R) : d x = f ⟨x, hx⟩ := dite_eq_left hx
   have zero (x) (hx : x ∈ R) (hs : x ∈ S) : d x = 0 := (eq ..).trans (hf ⟨x, hx⟩ hs)

@@ -5,6 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-!
 # Profile-event pixels on legal tails
@@ -14,7 +16,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn
 
-public theorem Target.form [PhaseV.ProfileTheory] [VMark.JointTheory] [VMark.PECTheory]
+public theorem Target.form
     {b : Bank} (x : Target b) : x.Form := by
   have law := (b.valid.pec b.good x.room).events x.valid x.signed
   have slot := (b.valid.toActions.jointLaw x.room.disjoint).slot_pd b.B b.w

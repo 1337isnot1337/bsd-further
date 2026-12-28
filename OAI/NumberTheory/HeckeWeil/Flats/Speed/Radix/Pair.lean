@@ -28,8 +28,8 @@ lemma Almost.done [Finite I] {r : Link I I} {p} (h : Almost r p) (small : sparse
 /-- Exact partial matching by recursing on separately packed residual masks. -/
 lemma pair [Finite I] :
     ∃ (f : Fabric I I) (pick : PairMask I → f.Knob),
-      f.toll ≤ 2 ^ shield 1000 * Nat.card I ∧
-      Gates pick (2 ^ shield 1000 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))) ∧
+      f.toll ≤ 2 ^ shield 128 * Nat.card I ∧
+      Gates pick (2 ^ shield 128 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))) ∧
       ∀ p, pop p.1 = pop p.2 → (f.get (pick p)).Matches p.1 p.2 := by
   induction hh : Nat.card I using Nat.strong_induction_on generalizing I with
   | h n ih =>
@@ -50,7 +50,7 @@ lemma pair [Finite I] :
       let x := v (fun i => p.1 i ∧ ¬ dom i)
       let y := v (fun j => p.2 j ∧ ¬ ran j)
       (k, x, w ((g.get x).ran, (g.get y).ran), y)
-    have gates : Gates pick (2 ^ shield 1000 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))) := by
+    have gates : Gates pick (2 ^ shield 128 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))) := by
       unfold pick
       wire [ug, vg, wg]
       oom
@@ -115,8 +115,8 @@ variable [Finite I] [Bus C] [Finite (Pin C)] [Bus α] [Finite (Pin α)]
 /-- Bitwise transports done in batch; pay once for the controls. -/
 private lemma transport
     (f : Fabric I I) (u : PairMask I → f.Knob)
-    (ft : f.toll ≤ 2 ^ shield 1000 * Nat.card I)
-    (ug : Gates u (2 ^ shield 1000 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))))
+    (ft : f.toll ≤ 2 ^ shield 128 * Nat.card I)
+    (ug : Gates u (2 ^ shield 128 * Nat.card I * (1 + Nat.clog 2 (Nat.card I))))
     (π : (I → C) → (I → C) → Equiv.Perm I)
     (h : ∀ a b i j, (if balanced a b then
         ∃ c, (f.get (u ((fun s => a s = c), (fun t => b t = c)))).pairs i j

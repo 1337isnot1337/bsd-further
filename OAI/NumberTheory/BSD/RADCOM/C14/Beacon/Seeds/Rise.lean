@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Beacon.Seeds.Base
 
@@ -60,7 +61,7 @@ private def bigEq (a : Fin 4 → U) (j : Fin 4 × U ≃ V) : Aux q × U ≃ Digi
 
 private lemma binary_four : Binary (Fin 4) := ⟨2, by simp⟩
 
-variable [BackAPI] [Coh.Book.Enc.Laws K] [Fintype U] [Fintype V]
+variable [Coh.Book.Enc.Laws K]
 
 private def contrast (e : K.Enc (Aux q × U)) (t : G) (g : Fin 4 → G) : ℝ :=
   (s.image e (wave l (z q) g)).d₁ (s.image e (kicked l t g))
@@ -74,7 +75,6 @@ private lemma contrast_small (hn : n ∣ D) (hH : H q ∣ n)
     funext x
     simp [smallEq,kicked,wave_z,Polar.site]
 
-omit [Fintype U] in
 private lemma contrast_big (hn : 2*n ∣ D) (hH : H q ∣ 2*n)
     (j : Fin 4 × U ≃ V) (rep : Fin 4 → G)
     (hj : ∀ i u, l'.val (j (i,u)) = l.val u + rep i)
@@ -85,6 +85,8 @@ private lemma contrast_big (hn : 2*n ∣ D) (hH : H q ∣ 2*n)
   all_goals
     funext x
     simp [bigEq,kicked,wave_z,Polar.site,hj,add_assoc]
+
+variable [Fintype U] [Fintype V]
 
 private lemma step [NeZero n] (hn' : 2*n ∣ D) (hH : H q ∣ n)
     (v : σ) {J w} (motion : p.Motion J w 4)
@@ -119,7 +121,7 @@ private lemma step [NeZero n] (hn' : 2*n ∣ D) (hH : H q ∣ n)
       (fun a => (move _).trans (s.contrast_big l l' hn' (hH.trans dn) j rep hj e b' t a))
 
 include l in
-omit [BackAPI] [Fintype U] in
+omit [Fintype U] in
 lemma grid_binary (hn : n ∣ D) {j} (eqn : N q j = n) (c : Chart G D) :
     Binary U := by
   subst n
@@ -145,9 +147,9 @@ lemma rise (b : K.Enc (Digit q × U))
     obtain ⟨t,ht,h⟩ := ih ll bb hn' rfl
     refine ⟨t,ht,?_⟩
     have hb := B_dvd_N q j
-    have leap := s.step ll l hn ((H_dvd_B q).trans hb) v (ready.motion _ (width_one q j))
-      (depth_step q j) bb b t (Grid.enlarge hb ht)
-    have fee := fee_step q j ⟨ready.one,hJ⟩
+    obtain ⟨w,hw,hd,fee⟩ := fee_step q j ⟨ready.one,hJ⟩
+    have leap := s.step ll l hn ((H_dvd_B q).trans hb) v (ready.motion w hw)
+      hd bb b t (Grid.enlarge hb ht)
     have e : (1e-23 : ℝ) / (j+1) = 1e-23 / ((j+1)*(j+2)) + 1e-23 / (j+2) := by field_simp; ring
     push_cast
     rw [show (j:ℝ)+1+1 = j+2 by ring]

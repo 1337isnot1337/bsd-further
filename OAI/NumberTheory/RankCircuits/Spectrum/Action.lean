@@ -62,6 +62,91 @@ lemma smul (h : IsCut U x b) {t : ℝ} (ht : 0 < t) : IsCut (t • U) x (t * b) 
 
 end IsCut
 
+/-- The cutting fences used in arbitrary charts and in frames. -/
+@[ext] structure CutFence (E : Type) [Zero E] where
+  u : E
+  b : ℝ
+  ne : u ≠ 0
+
+section
+open scoped Classical
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+namespace CutFence
+
+variable (f : CutFence E)
+
+abbrev side := half f.u f.b
+
+lemma zero_mem : 0 ∈ f.side ↔ 0 < f.b := by simp [side]
+
+@[simps] def flip : CutFence E := ⟨-f.u, -f.b, neg_ne_zero.mpr f.ne⟩
+
+omit [InnerProductSpace ℝ E] in
+@[simp] lemma flip_flip : f.flip.flip = f := by ext <;> simp
+
+lemma disjoint : Disjoint f.side f.flip.side :=
+  Set.disjoint_left.mpr (by simp [side]; exact fun _ h => h.le)
+
+end CutFence
+
+/-- Record the halfspaces in a sequence of regular cuts. -/
+inductive CutPath : Set E → Finset (CutFence E) → Prop
+  | start : CutPath univ ∅
+  | cut {U s} (h : CutPath U s) (f : CutFence E) (ok : IsCut U f.u f.b) :
+      CutPath (U ∩ f.side) (insert f s)
+
+namespace CutPath
+
+variable {U V : Set E} {s t : Finset (CutFence E)}
+
+lemma cell (h : CutPath U s) : IsCell U := by
+  cases h with
+  | start => exact .univ
+  | cut _ _ ok => exact ok.left
+
+lemma mem_iff (h : CutPath U s) (q) : q ∈ U ↔ ∀ f ∈ s, q ∈ f.side := by
+  induction h with
+  | start => simp
+  | cut _ _ _ ih => simp [ih, and_comm]
+
+lemma away (h : CutPath U s) (g : 0 ∉ U) : ∃ f ∈ s, f.b < 0 := by
+  induction h with
+  | start => simp at g
+  | @cut U s _ f ok ih =>
+    by_cases e : 0 ∈ U
+    · exact ⟨f, Finset.mem_insert_self .., lt_of_le_of_ne
+        (not_lt.mp fun h => g ⟨e, f.zero_mem.mpr h⟩) (ok.allowed e)⟩
+    obtain ⟨_,hm,k⟩ := ih e
+    exact ⟨_, Finset.mem_insert_of_mem hm, k⟩
+
+lemma inter (h : CutPath U s) (g : CutPath V t) :
+    CutPath (U ∩ V) (s ∪ t) := by
+  induction g with
+  | start => simpa
+  | cut _ f ok ih =>
+    rw [← Set.inter_assoc, Finset.union_insert]
+    exact ih.cut f ⟨ih.cell, f.ne, fun e => ok.allowed e.2⟩
+
+lemma single (f : CutFence E) (hf : f.b ≠ 0) : CutPath f.side {f} := by
+  simpa using start.cut f ⟨.univ, f.ne, fun _ => hf⟩
+
+lemma exists_of_cell [Nontrivial E] (h : IsCell U) : ∃ s, CutPath U s := by
+  induction h with
+  | univ => exact ⟨_, .start⟩
+  | empty =>
+    obtain ⟨x,hx⟩ := exists_ne (0:E)
+    let f : CutFence E := ⟨x,1,hx⟩
+    have h := (single f one_ne_zero).inter (single f.flip (neg_ne_zero.mpr one_ne_zero))
+    rw [f.disjoint.inter_eq] at h
+    exact ⟨_, h⟩
+  | cut h x b hx hok ih =>
+    obtain ⟨_,g⟩ := ih
+    exact ⟨_, g.cut ⟨x,b,hx⟩ ⟨h,hx,hok⟩⟩
+
+end CutPath
+end
+
 /--
 Cells obtained by cutting in tandem, matching one-sided rays,
 or both directions when `both` is true.

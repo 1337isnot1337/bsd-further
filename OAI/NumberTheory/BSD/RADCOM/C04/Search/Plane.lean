@@ -44,7 +44,7 @@ lemma Reads.meas {U s} (r : Reads G q U s) : MeasurableSet s := by
   | sup _ _ a b => exact a.union b
   | cut => exact measurableSet_le measurable_const (measurable_pi_apply _)
 
-lemma Plane.exists_eq [CutAPI.{u}] [ScoreAPI.{u}] (one : total (Obj Y) = 1)
+lemma Plane.exists_eq (one : total (Obj Y) = 1)
     (f : ConeFlat (G '' q))
     (g : ∀ x t, len (cut (G x) t) =
       (ProbabilityTheory.gaussianReal 0 (size (G x) ^ 2).toNNReal).real (Ici t)) :

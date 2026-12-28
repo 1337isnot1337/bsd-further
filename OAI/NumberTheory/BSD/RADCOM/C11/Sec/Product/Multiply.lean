@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Model
@@ -67,7 +68,7 @@ private lemma curveLine_eq (H K) (w : GridBase I Λ) :
 variable {H K : Line M}
 
 include hg hA
-variable [Finite Λ₁] [Finite Λ₂] [Finite Λ] [C.Reg] [CodeFacts]
+variable [Finite Λ₁] [Finite Λ₂] [Finite Λ] [C.Reg]
 
 lemma multiply {h k} (hH : IsTwist H h) (hK : IsTwist K k) :
     let s₁ := g₁.curve A₁ x₁ 0 H

@@ -137,21 +137,4 @@ lemma Matches.change [E.IsElliptic] {A} (h : Matches E A)
   intro p hp V hv
   exact h p hp V (hv.change c⁻¹ (inv_smul_smul ..))
 
-/-! ## Output -/
-
-/--
-Elliptic Galois representations and compatibility with local factors.
-Discharged in Reef.
--/
-class Ledge : Prop where
-  tate (E : WeierstrassCurve ℚ) [E.IsElliptic] (p : Nat.Primes) : ∃ V : GRep p, Realizes E V
-  based
-    {E : WeierstrassCurve ℚ} [E.IsElliptic]
-    {p : Nat.Primes} (b : Leaf p →+ Pt (spread E QB)) (hb : Function.Injective b)
-    : ∃ (V : GRep p) (r : Realization E V), r.residue = b
-  matchPoly (E : WeierstrassCurve ℚ) [E.IsElliptic]
-    : ∃ A,
-      Matches E A
-        ∧ ∀ q : Nat.Primes, (E.baseChange (Padic q.val)).localPolynomial (PadicInt q.val) = A.poly q
-
 end OAI.NumberTheory.RankCircuits.XL.Reef

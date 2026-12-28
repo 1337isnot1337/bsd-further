@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Shine
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Might
 public import Mathlib.Analysis.MellinTransform
+import OAI.NumberTheory.RankCircuits.LT.Outer.Done
 
 @[expose] public section
 noncomputable section
@@ -121,8 +122,8 @@ lemma Reflect.shunt (h : Reflect E 1 N μ A B)
   rw [left,neg_neg,w]
   ring
 
-lemma Mirror.shunt [Might] (h : Mirror E 1 N μ) {r R} (tiara : Tiara r R)
+lemma Mirror.shunt (h : Mirror E 1 N μ) {r R} (tiara : Tiara r R)
     {m : ℕ} [NeZero m] {ν : DirichletCharacter ℂ m}
     (nice : E ∈ Echo.organic) (plays : Plays E R ν) : Shunt E N μ := by
   obtain ⟨A,B,j⟩ := h
-  exact j.shunt (Might.extend tiara (NeZero.pos _) nice plays j)
+  exact j.shunt (LT.Outer.might.extend tiara (NeZero.pos _) nice plays j)

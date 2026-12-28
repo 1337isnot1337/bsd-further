@@ -1,9 +1,11 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Bay
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Portrait
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Hat
 public import OAI.NumberTheory.RankCircuits.XL.Auto.PrimeFilter
+import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
 
 @[expose] public section
 noncomputable section
@@ -20,11 +22,11 @@ abbrev Fr (q : Primes) : GQ := loc q (frob q)
 
 def conjFr (q : Primes) (g : GQ) := g * Fr q * g⁻¹
 
-lemma frequently_conjFr [Chebot] (g : GQ) {P : GQ → Prop} (h : ∀ᶠ k in 𝓝 g, P k) :
+lemma frequently_conjFr (g : GQ) {P : GQ → Prop} (h : ∀ᶠ k in 𝓝 g, P k) :
     ∃ᶠ q in cofinite, ∃ s, P (conjFr q s) :=
-  frequently_primes.mpr (Chebot.often g _ h)
+  frequently_primes.mpr (Seed.frobenius_dense g _ h)
 
-lemma choose_conjFr [Chebot] (g : GQ) {P : GQ → Prop} (h : ∀ᶠ k in 𝓝 g, P k)
+lemma choose_conjFr (g : GQ) {P : GQ → Prop} (h : ∀ᶠ k in 𝓝 g, P k)
     {Q : Primes → Prop} (k : ∀ᶠ q in cofinite, Q q) :
     ∃ q s, P (conjFr q s) ∧ Q q := by
   obtain ⟨q, ⟨s,u⟩, v⟩ := ((frequently_conjFr g h).and_eventually k).exists
@@ -98,7 +100,7 @@ lemma Bay.clang_unit (b : Bay p) :
   rw [padic_unit_iff, map_sub, map_ofNat, b.bar_trace]
   exact sub_ne_zero.mpr (clang_trace _)
 
-lemma Bay.clangs [Chebot] (b : Bay p) (kn : Knows) (N : ℕ) (hN : N ≠ 0) :
+lemma Bay.clangs (b : Bay p) (kn : Knows) (N : ℕ) (hN : N ≠ 0) :
     ∃ᶠ q : Primes in cofinite, (q.val ≡ 1 [MOD N]) ∧
       IsUnit (b.seed.trFr q - (q.val + 1 : ℤ_[p])) := by
   have : NeZero N := ⟨hN⟩
@@ -123,7 +125,7 @@ lemma Bay.clangs [Chebot] (b : Bay p) (kn : Knows) (N : ℕ) (hN : N ≠ 0) :
   rw [conjFr, Resid.tr_conj] at t
   exact sub_ne_zero.mpr (t.trans_ne (clang_trace _))
 
-lemma Bay.skews [Chebot] (b : Bay p) (kn : Knows) :
+lemma Bay.skews (b : Bay p) (kn : Knows) :
     ∃ᶠ q : Primes in cofinite,
       IsUnit (b.seed.trFr q - (q.val + 1 : ℤ_[p])) ∧
       IsUnit (b.seed.trFr q - -(q.val + 1 : ℤ_[p])) := by

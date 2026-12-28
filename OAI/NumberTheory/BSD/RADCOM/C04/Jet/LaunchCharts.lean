@@ -68,7 +68,7 @@ private lemma adaptChart {X : Type*} [Flags X] {S : Tuner E g X} {U : Controls E
   exact ⟨D, lo, scale, frame, front, rear, score⟩
 
 namespace Initial
-variable [GeometryAPI] [T.Valid] (h : p.Initial W R k)
+variable [T.Valid] (h : p.Initial W R k)
 include h
 
 lemma chart_score {B : Box} (hw : B.mass ≤ W) {P Q : Fin g → E.Point KB}

@@ -112,7 +112,7 @@ lemma shows_endo (g : A ⟶ᵍ c.g.R a) (f : A ⟶ᵍ A) :
     (spot a).Shows (spot a) (loop g f) (endo g f) :=
   (spot a).shows _ _
 
-variable [RecognitionAPI.{1}] [CutAPI.{1}]
+variable [RecognitionAPI.{1}]
 
 def panel (g : A ⟶ᵍ c.g.R a) : Panel c.S c.drawing A (token a) where
   raw := (single g).stamp (spot a)

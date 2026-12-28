@@ -45,7 +45,7 @@ lemma cost (s : CheapSource P) : len t * P.desk.ht ≤ A.h * t.n * F.raw r :=
     _ = A.h * t.n * (t.base * Nat.card r.label * len t) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (F.raw_lb r) (mul_nonneg s.nn t.n_pos.le)
 
-lemma rate [WAPI] (h : t.House) (s : CheapSource P) :
+lemma rate (h : t.House) (s : CheapSource P) :
     (A.e - slack t) * F.raw r ≤
       (F.τ P).H (F.test P) (F.out P) - Nat.card (F.shards r).label * fog t := by
   let v := t.base * Nat.card r.label * len t
@@ -66,7 +66,7 @@ lemma rate [WAPI] (h : t.House) (s : CheapSource P) :
     mul_le_mul_of_nonneg_left (F.raw_lb r) (by unfold slack; positivity)
   linarith only [input, F.transfer P h, top, a, b, m, mul_le_mul_of_nonneg_right small vn]
 
-lemma land [WAPI] [PrismAPI] (h : t.House) (A : t.Item) : InStock A F.Z := by
+lemma land (h : t.House) (A : t.Item) : InStock A F.Z := by
   obtain ⟨r,P,s⟩ := source h A
   obtain ⟨α,d,z,c,e,inj,k⟩ := mint_shaded' h.estate (F.good_test P) (F.live_out P)
     (k := fun _ => F.Z) (fun i => F.trail P i h)

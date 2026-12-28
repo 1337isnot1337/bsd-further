@@ -41,8 +41,6 @@ variable [AddCommGroup G]
 variable [Coh.Book.Enc.Laws S.book]
 variable (b : S.book.Enc α) (c : S.book.Enc β)
 
-variable [BackAPI]
-
 /-! ### Typing and group laws for moves -/
 
 @[simp, wt] theorem src_move (f) : (S.move b f).src = (b.box * S.sep).back := by
@@ -53,14 +51,9 @@ variable [BackAPI]
   unfold move
   wt
 
-omit [BackAPI] in
 @[simp, wt] theorem iso_move (f) : (S.move b f).Iso := by
   unfold move
   wt
-
-@[simp] theorem slide_zero : S.slide 0 = S.sep.back.id := by
-  rw [slide, show Equiv.addRight (0 : G) = Equiv.refl G by ext; simp,
-    S.u.arrow_refl, sep, Ob.back_mul, Ob.id_mul]
 
 @[simp] theorem move_zero : S.move b (fun _ => 0) = (b.box * S.sep).back.id := by
   have h : shear (fun _ : α => (0 : G)) = Equiv.refl _ := by ext <;> simp

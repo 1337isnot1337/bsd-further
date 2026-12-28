@@ -109,7 +109,7 @@ lemma old_isRF (ha : A ∈ I.left) : (I.phase A).fam.IsRF P := by
   rw [I.actions.obj ha] at h
   exact h
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 lemma step (ha : A ∈ I.left) (ha' : A' ∈ I.left)
     (hu : u ∈ I.right) (hu' : u' ∈ I.right)
     (hs : s ∈ T.H (A'-A)) (hr : r ∈ T.H (u'-u)) :
@@ -212,7 +212,7 @@ lemma result :
 
 end Input
 
-public theorem serviceProof [Pen.Laws] : Service where
+public theorem serviceProof : Service where
   exists_vertical := by
     intro T _ W D _ _ _ _ _ _ P _ _ i _ G old new v o y x hx ha hm hv hr h
     let I : Input T W D P G :=

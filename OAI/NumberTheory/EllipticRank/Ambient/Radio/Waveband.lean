@@ -19,7 +19,7 @@ attribute [local reducible] HX.Knobs.prod HX.Knobs.pi FQ.Input.pair FQ.Input.pai
 
 namespace Run
 open Filter
-variable [PrismAPI] (z : Run)
+variable (z : Run)
 
 /-- String listener. -/
 abbrev Wand (R : z.feed.sig.Wire) := z.Via R z.String

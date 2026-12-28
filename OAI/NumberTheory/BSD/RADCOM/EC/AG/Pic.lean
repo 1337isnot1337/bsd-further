@@ -91,9 +91,6 @@ variable (L : Line X)
 
 @[simp] lemma pic_pull (f : Y ⟶ X) : (L.pull f).pic = f.pic L.pic := rfl
 
-@[simp] lemma pic_base (φ : A →+* B) :
-    (L.base φ).pic = X.extendPic φ L.pic := rfl
-
 /-! ## Section maps -/
 
 def Γpull (f : Y ⟶ X) : L.sects →ₗ[A] (L.pull f).sects where
@@ -140,17 +137,8 @@ def Γmul (L M : Line X) : L.sects →ₗ[A] M.sects →ₗ[A] (L+M).sects where
 @[simp] lemma Γpull_val (f : Y ⟶ X) (s : L.sects) :
     (L.Γpull f s).val = f.comap s := rfl
 
-@[simp] lemma Γbase_val (φ : A →+* B) (s : L.sects) :
-    (L.Γbase φ s).val = X.extend φ s := rfl
-
 @[simp] lemma Γmap_val (hs : s ∈ (M-L).sects) (t : L.sects) :
     (Γmap hs t).val = s * t.val := rfl
-
-@[simp] lemma Γequiv_val (hs : s ∈ (M-L).sects) (u : IsUnit s) (t : L.sects) :
-    (Γequiv hs u t).val = s * t.val := rfl
-
-@[simp] lemma Γequiv_symm_val (hs : s ∈ (M-L).sects) (u : IsUnit s) (t : M.sects) :
-    ((Γequiv hs u).symm t).val = (u.unit⁻¹ : X.Fnˣ).val * t.val := rfl
 
 @[simp] lemma Γmul_val (s : L.sects) (t : M.sects) :
     (L.Γmul M s t).val = s.val * t.val := rfl
@@ -161,9 +149,6 @@ def Γeval {R} (x : X R) : L.sects →ₗ[A] R where
   toFun s := s.val x
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-
-@[simp] lemma Γeval_apply {R} (x : X R) (s : L.sects) :
-    L.Γeval x s = s.val x := rfl
 
 lemma pull_id : L.pull (𝟙 X) = L := rfl
 
@@ -181,26 +166,6 @@ def Γiso (e : Y ≅ X) : L.sects ≃ₗ[A] (L.pull e.hom).sects where
   ⟩
   left_inv s := Subtype.ext (Space.Fn.ext _ _ fun x => congrArg _ (Space.hom_inv_apply e x))
   right_inv s := Subtype.ext (Space.Fn.ext _ _ fun x => congrArg _ (Space.inv_hom_apply e x))
-
-@[simp] lemma Γiso_val (e : Y ≅ X) (s : L.sects) :
-    (L.Γiso e s).val = e.hom.comap s := rfl
-
-@[simp] lemma Γiso_symm_val (e : Y ≅ X) (s : (L.pull e.hom).sects) :
-    ((L.Γiso e).symm s).val = e.inv.comap s := rfl
-
-variable {L}
-
-def Γcongr (h : L = M) : L.sects ≃ₗ[A] M.sects where
-  toFun s := ⟨s.val, h ▸ s.property⟩
-  invFun s := ⟨s.val, h.symm ▸ s.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-@[simp] lemma Γcongr_val (h : L = M) (s : L.sects) : (Γcongr h s).val = s.val := rfl
-
-@[simp] lemma Γcongr_symm (h : L = M) : (Γcongr h).symm = Γcongr h.symm := rfl
 
 end Line
 

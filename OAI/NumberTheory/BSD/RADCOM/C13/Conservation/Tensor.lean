@@ -47,7 +47,7 @@ private lemma iCallMul (x : W.Reg A X) (y : W.Reg A Y) (l : X ≤ Y)
 end
 
 variable {d : ℕ} {M : Marks d} {A H B : Pen T W.C} {ta tw : ℚ} {Q : HMat ℕ}
-variable [W.Linear KB] [T.Laws] [Pen.Steps]
+variable [W.Linear KB] [T.Laws]
 
 section
 
@@ -130,7 +130,7 @@ section
 
 variable (b : Ambient M B ta tw) {S : W.C.Ob} (s : W.Neutral S)
 include b s
-omit [Pen.Steps] [T.Laws]
+omit [T.Laws]
 
 private theorem ambientR : Ambient M (B.tensR S) ta tw where
   pos := b.pos

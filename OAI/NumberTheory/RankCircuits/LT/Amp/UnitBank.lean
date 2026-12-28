@@ -69,7 +69,7 @@ abbrev rowU : Bank (Ade K)ˣ (fun r => (B K r)ˣ) where
   get_send_of_ne h x := Units.ext (post_apply_of_ne h x.val)
   ext := extU
   fill x h := mkU x ((h.and B.ballU_late).mono fun _ p => p.2 ▸ p.1)
-  tendsto' :=
+  tendsto :=
     tendstoU.trans <| and_congr Iff.rfl <| eventually_congr <|
       (tendsto_snd.eventually B.ballU_late).mono fun _ h => by rw [h]
 
@@ -84,7 +84,7 @@ abbrev placeU : Bank (Ade K)ˣ (fun v : Place K => v.Fˣ) where
   get_send_of_ne h x := Units.ext (Place.read_post_of_ne h x.val)
   ext := extU_place
   fill x h := mkU_place x ((h.and Place.ballU_late).mono fun _ p => p.2 ▸ p.1)
-  tendsto' :=
+  tendsto :=
     tendstoU_place.trans <| and_congr Iff.rfl <| eventually_congr <|
       (tendsto_snd.eventually Place.ballU_late).mono fun _ h => by rw [h]
 

@@ -69,8 +69,6 @@ lemma sqConcave_corank [C.Reg] (hx : F.LexCut X) :
     SqConcave (m ∪ u) (mixedDom m u t) (fun A => ℓ.obj (F.obj A) - ℓ (X A)) := by
   simpa only [hf.supp,hf.dom] using hx.sqConcave_corank hf.toEx hl
 
-variable [Steps]
-
 lemma rank_eq (ha : A ∈ F.dom) (hb : B ∈ F.dom) (hab : A.onSet m = B.onSet m) :
     ℓ.obj (F.obj A) = ℓ.obj (F.obj B) :=
   (hf.sqConcave hl).eq (hf.mixed ha) (hf.mixed hb) hab
@@ -113,7 +111,7 @@ end MixedEx
 
 namespace MixedEx
 
-variable [T.Laws] [Steps]
+variable [T.Laws]
 variable (hf : F.MixedEx m u 0) (hl : F.IsLocal ℓ) {c : ℝ}
 variable (det : ∀ ⦃A⦄, A ∈ F.dom → ℓ.obj (F.obj A) = c * (A.restr m).det)
 variable {s t' : T.A}
@@ -143,7 +141,7 @@ lemma Ex.mixedEx_empty (hf : F.Ex) (hd : F.dom = Pen.all F.supp) :
     F.MixedEx ∅ F.supp 0 :=
   ⟨hf, (Finset.empty_union _).symm, by rwa [mixedDom.empty_left]⟩
 
-variable [T.Laws] [Steps]
+variable [T.Laws]
 
 lemma LexCut.rank_eq_all [C.Reg] (hx : F.LexCut X) (hf : F.Ex)
     (hl : F.IsLocal ℓ) (hd : F.dom = Pen.all F.supp)

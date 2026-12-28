@@ -50,7 +50,7 @@ lemma Home.fixed (h : Home N P) (s : Gal(Ω/↥(full N))) :
   · rw [Pt.x_act,Pt.x_act]; exact full_fixed s h.1
   · rw [Pt.y_act,Pt.y_act]; exact full_fixed s h.2
 
-variable [E.IsElliptic] [Geometry] {W : GRep p} {r : Realization E W}
+variable [E.IsElliptic] {W : GRep p} {r : Realization E W}
 variable {v : Lane p} {U U' : Ω} {x y : X}
 
 def Tag (r : Realization E W) (P : Harbor E X) (k : ℕ) (v : Lane p) (x : X) :=

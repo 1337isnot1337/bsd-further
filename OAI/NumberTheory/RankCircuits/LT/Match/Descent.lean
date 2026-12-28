@@ -39,14 +39,4 @@ structure Summit (t : Flight F E) (S : Set Nat.Primes) (a : Tones E) : Prop wher
 
 end Flight
 
-class Descent : Prop where
-  descend
-    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-    {t : Flight F E} {S} {a} (h : t.Summit S a)
-    : ∃ ω b, t.Down S a ω b
-  cubic
-    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-    {t : Flight F E} {S} {a} (h : t.Summit S a) (hd : t.d = 3)
-    : ∃ b, t.Down S a 1 b ∧ ∀ b', t.Down S a 1 b' → ∀ p ∈ S, ∀ v, b' p v = b p v
-
 end OAI.NumberTheory.RankCircuits.LT

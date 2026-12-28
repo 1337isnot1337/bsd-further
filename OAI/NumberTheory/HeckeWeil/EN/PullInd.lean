@@ -40,9 +40,8 @@ lemma ind_of_scale_inf {x : X} (hx : InCap 0 1 x)
       simpa [dil_anchor ht.le] using dil_mono t (ind_le_one (cut x t)))
   · exact (hx.cut_bot (not_le.mp ht')).symm
 
--- Also in AR CutTheory; proved here so as not to need such a hypothesis.
 lemma gap_indicator (U V : Obj X) : gap (ind U) (ind V) = gap U V := by
-  rw [gap_eq, ← ind_meet, ind_len, ind_len, gap_eq]
+  rw [gap_eq, ← ind_inf, len_ind, len_ind, gap_eq]
 
 end
 
@@ -82,7 +81,7 @@ lemma ind_pullObj (hf : Quasi f) (U : Obj (Em G B)) :
 
 lemma len_pullObj (hf : Quasi f) (U : Obj (Em G B)) :
     len (pullObj f U) ≤ len U := by
-  rw [← ind_len, ← ind_len U, ind_pullObj hf]
+  rw [← len_ind, ← len_ind U, ind_pullObj hf]
   exact len_pull_zero hf (ind_nonneg U)
 
 end OAI.NumberTheory.HeckeWeil.Ent.ENProof

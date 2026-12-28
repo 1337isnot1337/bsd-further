@@ -11,26 +11,18 @@ noncomputable section
 namespace OAI.NumberTheory.RankCircuits.LT.CFT
 open XL Seed North Filter Topology
 
-attribute [local instance] doneGust
+variable {K : Type} [Field K] [NumberField K] {L : Type} [Field L] [NumberField L]
 
-private lemma hasse [Ells]
-    {K : Type} [Field K] [NumberField K]
-    {L : Type} [Field L] [NumberField L]
-    (t : Flight K L)
-    (x : Kˣ) (e : ∃ y, t.NAU y = Ade.diagU x) : ∃ y, t.NU y = x := by
-  obtain ⟨_,c,_,_,_,h⟩ := ready (Pennon.flag t)
-  obtain ⟨y,ey⟩ := e
-  exact h.hasse c x y ey
+/-- Hasse norm theorem. -/
+theorem hasse (t : Flight K L) (x : K) (h : ∀ r, ∃ y, t.NB r y = B.diag r x) :
+    ∃ y, t.N y = x := by
+  obtain ⟨_, c, _, _, _, s⟩ := ready (Pennon.flag t)
+  exact raw_bridge t (fun x ⟨y, e⟩ => s.hasse c x y e) x h
 
-theorem doneGlobal [Ells] : Global where
-  isOpenMap := row_sum_open
-  hasse t := raw_bridge t (hasse t)
-  normCharacter t := by
-    obtain ⟨_, _, _, _, _, h⟩ := ready (Pennon.flag t)
-    exact h.character
-  trivial χ c f := stop χ (cold χ c f)
-  dirichlet := dirichlet
-  artin tc a χ c f := by
-    obtain ⟨θ, c, m, h⟩ := law a χ c f tc
-    exact ⟨θ, c, f.subset m, h⟩
-  tri := tri
+/-- A nontrivial character killed by principal ideles and norms. -/
+theorem norm_character (t : Flight K L) :
+    ∃ χ : (Ade K)ˣ →* ℂ,
+      Continuous χ ∧ (∀ a, χ (Ade.diagU a) = 1) ∧ (∀ y, χ (t.NAU y) = 1) ∧ (∀ x, χ x ^ t.d = 1)
+        ∧ ∃ x, χ x ≠ 1 := by
+  obtain ⟨_, _, _, _, _, h⟩ := ready (Pennon.flag t)
+  exact h.character

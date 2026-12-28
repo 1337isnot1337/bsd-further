@@ -20,7 +20,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C13.Calibration
 
 open Sheet Pen Conservation OAI.NumberTheory.HeckeWeil.AR
 
-variable {T : Tower} [T.Laws] [Laws]
+variable {T : Tower} [T.Laws]
 variable
   {C : Sheet} [C.Linear KB] [C.Tensor] [C.Compatible KB] [C.Ab] [C.Biexact] [C.Rectangle] [C.Length]
   [C.ProductLength]
@@ -139,7 +139,7 @@ theorem Pixel.tensR (p : Pixel F X l r)
 
 end spectator
 
-variable [Eul.GramTheory] {s : Finset ℕ} {c : HMat ℕ} (f : F.Fine) (y : Y.Good) (hs : s ⊆ F.supp)
+variable {s : Finset ℕ} {c : HMat ℕ} (f : F.Fine) (y : Y.Good) (hs : s ⊆ F.supp)
 include f y hs
 
 theorem cutGram_slice (x : F.FlatCut X) {b} (hb : b ∈ (F.slice s c).dom)

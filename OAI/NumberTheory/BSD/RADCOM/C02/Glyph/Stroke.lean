@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Ore
 public import OAI.NumberTheory.BSD.RADCOM.C02.Glyph.Icon
@@ -22,72 +23,37 @@ variable {I J L : Slots} {n : ℕ}
 
 variable [W.Strict]
 
-/-- Realized component, on single inputs. -/
-def Stamp (A : Bar n) (f : W.G.Arr) : Prop :=
-  ∀ ⦃I : Slots⦄ ⦃c : Code F I n⦄ ⦃i j : I⦄ ⦃x⦄,
-    Represents c i j A → c.src i = false → c.src j → S.Holds c x →
-    (∀ k, k ≠ j → c.src k → x k = 0) → x i = f (x j)
-
 lemma stamped (A : Bar n) :
-    ∃ f, (f :ₒ S.X n ⟶ S.X n) ∧ (Ore F A → S.Stamp A f) := by
+    ∃ f, (f :ₒ S.X n ⟶ S.X n) ∧ (Ore F A → ∀ (d : Code F .two n) x, d.src = Bool.not →
+      Represents d true false A → S.Holds d x → x true = f (x false)) := by
   by_cases h : Ore F A
-  · obtain ⟨d,ds,dp⟩ := h.two
-    obtain ⟨f,hf,fp⟩ := S.arrow_exists d ds
-    refine ⟨f,hf,?_⟩
-    intro _ I c i j x cp hi hj hx hz
-    have ne : i ≠ j := by rintro rfl; simp [hi] at hj
-    refine fp _ ((hx.thinner j hj hz).pair ne ?_)
-    filter_upwards [cp,dp] with D a b z t
-    have e : brick d D true false = brick c D i j := by
-      ext r s : 1; exact (ι F).injective (congrFun (congrFun (b.trans a.symm) r) s)
-    rw [solution_two ds, e]
-    exact thin_entry t i ne
+  · obtain ⟨c,cs,cp⟩ := h.two
+    obtain ⟨f,hf,fp⟩ := S.arrow_exists c cs
+    refine ⟨f, hf, fun _ d x ds dp hx => fp _ (hx.imply ?_)⟩
+    filter_upwards [dp.brick_eq cp] with D e z
+    rw [solution_two ds, solution_two cs, e]
+    exact id
   · exact ⟨(S.X n).id, ⟨by simp, by simp⟩, fun a => (h a).elim⟩
 
+/-- Realized component, on single inputs. -/
 def stroke (A : Bar n) : W.G.Arr := (S.stamped A).choose
 
 lemma stroke_on (A : Bar n) : S.stroke A :ₒ S.X n ⟶ S.X n :=
   (S.stamped A).choose_spec.1
 
-lemma stroke_stamp {A : Bar n} (a : Ore F A) : S.Stamp A (S.stroke A) :=
-  (S.stamped A).choose_spec.2 a
-
 variable {S} {c : Code F I n} {x : I → W.G.El}
-
-/-- Thus the categorical solution also satisfies slot equations. -/
-lemma Holds.row (hx : S.Holds c x) (i : I) (hi : c.src i = false)
-    (A : I → Bar n) (a : ∀ j, Ore F (A j)) (p : ∀ j, c.src j → Represents c i j (A j)) :
-    x i = ∑ j, if c.src j then S.stroke (A j) (x j) else 0 := by
-  have this (j) : ∃ y, S.Holds c y ∧ (∀ k, c.src k → y k = if k = j then x k else 0) ∧
-      y i = if c.src j then S.stroke (A j) (x j) else 0 := by
-    cases hj : c.src j
-    · refine ⟨_, Holds.zero, fun k hk => ?_, rfl⟩
-      exact (ite_eq_right (by rintro rfl; simp [hj] at hk)).symm
-    · obtain ⟨y,hy,e,z⟩ := S.solve_spike c j hj (hx.mem j)
-      refine ⟨y,hy,fun k hk => ?_, ?_⟩
-      · split
-        · subst k; exact e
-        · exact z k ‹_› hk
-      · rw [ite_eq_left rfl, ← e]
-        exact S.stroke_stamp (a j) (p j hj) hi hj hy z
-  choose y hy e t using this
-  have eq : x = fun k => ∑ j, y j k :=
-    hx.unique (Holds.total hy) (fun k hk => by simp [fun j => e j k hk])
-  rw [congrFun eq i]
-  exact Finset.sum_congr rfl fun j _ => t j
 
 lemma Holds.two {d : Code F .two n} {x : Bool → W.G.El} {A : Bar n} (hx : S.Holds d x)
     (hs : d.src = Bool.not) (a : Ore F A) (p : Represents d true false A) :
     x true = S.stroke A (x false) :=
-  S.stroke_stamp a p (by simp [hs]) (by simp [hs]) hx (by
-    intro k nk h; simp [hs,nk] at h)
+  (S.stamped A).choose_spec.2 a d x hs p hx
 
 variable (S) {A B C : Bar n}
 
 lemma stroke_zero (n) : S.stroke (0 : Bar n) = (S.X n).zero (S.X n) := by
   refine (S.stroke_on _).ext ⟨by simp, by simp⟩ (fun x hx => ?_)
-  obtain ⟨z,hz,e,_⟩ := S.solve_spike (axes F .two n Bool.not) false rfl hx
-  rw [← e, ← hz.two rfl Ore.zero (represents_axes ..), hz.axes_elim true rfl]
+  obtain ⟨z,hz,e⟩ := S.solve (axes F .two n Bool.not) fun _ => hx
+  rw [← e false rfl, ← hz.two rfl Ore.zero (represents_axes ..), hz.axes_elim true rfl]
   simp
 
 lemma stroke_braid {m k} (h : n + m = k) :
@@ -110,75 +76,97 @@ lemma stroke_one (n) : S.stroke (1 : Bar n) = (S.X n).id := by
   rw [← braid_right n, S.stroke_braid, S.X_zero]
   simp
 
-private abbrev tri := Slots.of (Fin 3)
+variable {S}
 
-private abbrev tip : Fin 3 → Bool := fun i => decide (i = 0)
-private abbrev edge : Fin 3 → Bool := fun i => decide (i ≠ 2)
-
-omit [W.Strict] in
-private lemma triangle {u v : Code F tri n} (us : u.src = tip) (vs : v.src = edge)
-    (left : Represents u 1 0 C) (out : Represents u 2 0 (A+B*C))
-    (base : Represents v 2 0 A) (right : Represents v 2 1 B) :
-    S.cut u ≤ S.cut v := by
-  refine S.imply ?_
-  filter_upwards [left,out,base,right] with D l o b r x hx
-  have step (i) (hi : u.src i = false) :
-      x i = (brick u D i 0).mulVec (x 0) := by
-    rw [hx i hi, Fintype.sum_eq_single 0]
+/-- Matrices that solve a code literally also solve it after realization. -/
+lemma Holds.column {A : I → I → Bar n} {M : I → Bar n} (a : ∀ i, Ore F (M i))
+    (p : ∀ i j, c.src i = false → c.src j → Represents c i j (A i j))
+    (h : ∀ i, c.src i = false → M i = ∑ j, if c.src j then A i j * M j else 0)
+    {x} (hx : x ∈ (S.X n).full) : S.Holds c (fun i => S.stroke (M i) x) := by
+  let O := Slots.of (Option I)
+  let N : O → Bar n := fun k => k.elim 0 M
+  obtain ⟨u,us,r⟩ := lift_bar (F := F) (I := O) Option.isNone (fun k _ => N k) fun k _ => by
+    cases k; exacts [Ore.zero, a _]
+  replace r i : Represents u (some i) none (M i) := r (some i) none rfl rfl
+  have lit {D} {z : O → Vec n D F} (hz : Solution u z) i :
+      z (some i) = (brick u D (some i) none).mulVec (z none) := by
+    rw [hz _ (by simp [us]), Fintype.sum_eq_single none]
     intro k hk
-    rw [brick_to (show u.src k = false by simpa [us,tip] using hk), Matrix.zero_mulVec]
-  have eq : brick u D 2 0 = brick v D 2 0 + brick v D 2 1 * brick u D 1 0 := by
+    rw [brick_to (by cases k <;> simp_all), Matrix.zero_mulVec]
+  obtain ⟨y,hy,e⟩ := S.solve u fun _ => hx
+  have ys i : y (some i) = S.stroke (M i) x := by
+    obtain ⟨d,ds,dp⟩ := (a i).two
+    have q := hy.pull (d := d) (f := fun b => if b then some i else none)
+      (by rintro (_|_) (_|_) <;> simp) (by
+        filter_upwards [(r i).brick_eq dp] with D o z hz
+        rw [solution_two ds, ← o]
+        exact lit hz i)
+    rw [← e none (by simp [us])]
+    exact q.two ds (a i) dp
+  simp_rw [← ys]
+  refine hy.pull (Option.some_injective I) ?_
+  filter_upwards [eventually_all.mpr r, eventually_all.mpr fun i => eventually_all.mpr fun j =>
+    eventually_imp_distrib_left.mpr fun hi => eventually_imp_distrib_left.mpr (p i j hi)]
+    with D u' c' z hz i hi
+  have eq : brick u D (some i) none = ∑ j, brick c D i j * brick u D (some j) none := by
     apply Matrix.map_injective (ι F).injective
     beta_reduce
-    rw [o, Matrix.map_add _ (map_add _), Matrix.map_mul, b,r,l]
-    rfl
-  intro i hi
-  obtain rfl : i = 2 := by simpa [vs,edge] using hi
-  rw [Fin.sum_univ_three, brick_to hi, Matrix.zero_mulVec, add_zero,
-    step 1 (by rw [us]; rfl), step 2 (by rw [us]; rfl), eq,
-    Matrix.add_mulVec, Matrix.mulVec_mulVec]
+    rw [u', h i hi, Finset.sum_apply, ← RingHom.mapMatrix_apply, map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    split
+    · rw [map_mul, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, u', c' i j hi ‹_›]
+      rfl
+    · rw [brick_to (by simp_all), zero_mul, map_zero]
+      rfl
+  simp only [Function.comp_apply, lit hz, eq, Matrix.sum_mulVec, Matrix.mulVec_mulVec]
 
-private lemma affine_apply (a : Ore F A) (b : Ore F B) (c : Ore F C)
+/-- Thus the categorical solution also satisfies slot equations. -/
+lemma Holds.row (hx : S.Holds c x) (A : I → I → Bar n) (a : ∀ i j, Ore F (A i j))
+    (p : ∀ i j, c.src i = false → c.src j → Represents c i j (A i j))
+    (i : I) (hi : c.src i = false) :
+    x i = ∑ j, if c.src j then S.stroke (A i j) (x j) else 0 := by
+  let M (j i : I) : Bar n :=
+    if c.src j then if c.src i then if i = j then 1 else 0 else A i j else 0
+  have h := Holds.total fun j : I => Holds.column (S := S) (c := c) (M := M j)
+    (fun i => by unfold M; split_ifs; exacts [Ore.one, Ore.zero, a i j, Ore.zero]) p
+    (fun i hi => by
+      rw [Fintype.sum_eq_single j fun k hk => by simp +contextual [M,hk]]
+      by_cases hj : c.src j <;> simp [M,hi,hj]) (hx.mem j)
+  rw [congrFun (hx.unique h fun k hk => ?_) i]
+  · refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases hj : c.src j <;> simp [M,hi,hj,S.stroke_zero]
+  · rw [Fintype.sum_eq_single k]
+    · simp [M,hk,S.stroke_one,Ob.id_apply (hx.mem k)]
+    · intro j hj
+      by_cases h : c.src j <;> simp [M,h,hk,hj.symm,S.stroke_zero]
+
+variable (S)
+
+/-- A row times a column: the source for sums, products and matrix composition. -/
+lemma stroke_dot {L : Slots} {A B : L → Bar n} (a : ∀ l, Ore F (A l)) (b : ∀ l, Ore F (B l))
     {x} (hx : x ∈ (S.X n).full) :
-    S.stroke (A+B*C) x = S.stroke A x + S.stroke B (S.stroke C x) := by
-  have g := a.add (b.mul c)
-  let path (i : Fin 3) := if i = 1 then C else A+B*C
-  let dest (j : Fin 3) := if j = 0 then A else B
-  have p i : Ore F (path i) := by unfold path; split <;> assumption
-  have q j : Ore F (dest j) := by unfold dest; split <;> assumption
-  obtain ⟨u,us,l⟩ := lift_bar (I := tri) tip (fun i _ => path i) (fun i _ => p i)
-  obtain ⟨v,vs,r⟩ := lift_bar (I := tri) edge (fun _ j => dest j) (fun _ j => q j)
-  have m : Represents u 1 0 C := l 1 0 rfl rfl
-  have o : Represents u 2 0 (A+B*C) := l 2 0 rfl rfl
-  have le := S.triangle us vs m o (r 2 0 rfl rfl) (r 2 1 rfl rfl)
-  have ht : u.src 0 := by rw [us]; rfl
-  obtain ⟨y,hy,e,z⟩ := S.solve_spike u 0 ht hx
-  have hv : S.Holds v y := ⟨hy.mem, le hy.pack⟩
-  have w := hv.row 2 (by rw [vs]; rfl) dest q (fun j hj => r 2 j rfl (vs ▸ hj))
-  rw [Fin.sum_univ_three, vs] at w
-  change y 2 = S.stroke A (y 0) + S.stroke B (y 1) + 0 at w
-  rwa [add_zero, S.stroke_stamp g o (by rw [us]; rfl) ht hy z,
-    S.stroke_stamp c m (by rw [us]; rfl) ht hy z, e] at w
+    S.stroke (∑ l, A l * B l) x = ∑ l, S.stroke (A l) (S.stroke (B l) x) := by
+  let N (j : Option L) : Bar n := j.elim 0 A
+  have o j : Ore F (N j) := by cases j; exacts [Ore.zero, a _]
+  obtain ⟨c,cs,p⟩ := lift_bar (I := .of (Option L)) Option.isSome (fun _ => N) fun _ => o
+  rw [← cs] at p
+  have h := Holds.column (S := S) (c := c) (M := fun j => j.elim (∑ l, A l * B l) B)
+    (by rintro (_|_); exacts [Ore.sum _ _ fun l => (a l).mul (b l), b _]) p
+    (by rintro (_|_) <;> simp [cs,N]) hx
+  simpa [cs,N] using h.row _ (fun _ => o) p none (by simp [cs])
 
 lemma stroke_mul (a : Ore F A) (b : Ore F B) :
-    S.stroke (A * B) = S.stroke A ⊚ S.stroke B := by
-  refine (S.stroke_on _).ext ((S.stroke_on A).comp (S.stroke_on B)) fun x hx => ?_
-  simpa [S.stroke_zero] using S.affine_apply Ore.zero a b hx
+    S.stroke (A * B) = S.stroke A ⊚ S.stroke B :=
+  (S.stroke_on _).ext ((S.stroke_on A).comp (S.stroke_on B)) fun x hx => by
+    simpa using S.stroke_dot (L := .of Unit) (fun _ => a) (fun _ => b) hx
 
 lemma stroke_add (a : Ore F A) (b : Ore F B) :
     S.stroke (A + B) = S.stroke A + S.stroke B := by
-  refine (S.stroke_on _).ext ?_ fun x hx => ?_
-  · simpa using S.stroke_on A
+  refine (S.stroke_on _).ext (by simpa using S.stroke_on A) fun x hx => ?_
   rw [Arr.add_apply ((S.stroke_on A).par (S.stroke_on B))]
-  simpa [S.stroke_one, Ob.id_apply hx] using S.affine_apply a b Ore.one hx
-
-lemma stroke_sum {α : Type*} (s : Finset α) (A : α → Bar n) (a : ∀ i, Ore F (A i)) :
-    S.stroke (∑ i ∈ s, A i) = (S.X n).sum (S.X n) s (fun i => S.stroke (A i)) := by
-  induction s using Finset.induction with
-  | empty => simp [S.stroke_zero]
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, S.stroke_add (a i) (Ore.sum s A a), ih,
-      Ob.sum_insert hi (S.stroke_on _)]
+  simpa [S.stroke_one, Ob.id_apply hx] using S.stroke_dot (L := .two)
+    (A := fun i : Bool => if i then A else B) (B := 1)
+    (by rintro (_|_); exacts [b, a]) (fun _ => Ore.one) hx
 
 /-! ## Right cylinder, then tensor -/
 
@@ -188,28 +176,21 @@ lemma stroke_cyl (h : n + m = k) (a : Ore F A) :
     S.stroke (kron h A 1) = S.stroke A * (S.X m).id := by
   obtain ⟨d,hs,p⟩ := a.two
   obtain ⟨u,cy,pu⟩ := p.cyl h
-  let f (b : Slots.two) := if b then S.stroke A else (S.X n).id
+  let M (b : Bool) : Bar n := if b then A else 1
+  let f (b : Slots.two) := S.stroke (M b)
   let s := S.cols n Slots.two
-  have hf b : f b :ₒ S.X n ⟶ s.part b := by
-    change f b :ₒ S.X n ⟶ S.X n
-    unfold f
-    split
-    · exact S.stroke_on _
-    · simp
+  have hf b : f b :ₒ S.X n ⟶ s.part b := S.stroke_on _
   let g := s.lift (S.X n) f
   have im : g.im ≤ S.cut d := by
     intro y hy
     obtain ⟨x,hx,rfl⟩ := Arr.mem_im.mp hy
-    have hx' : x ∈ (S.X n).full := by simpa [g] using hx
-    obtain ⟨z,hz,e,_⟩ := S.solve_spike d false (by simp [hs]) hx'
-    have ez : z = fun b => f b x := by
-      funext b
-      cases b
-      · exact e.trans (Ob.id_apply hx').symm
-      · rw [hz.two hs a p, e]; rfl
     unfold g
-    rw [s.lift_apply hf, ← ez]
-    exact hz.pack
+    rw [s.lift_apply hf]
+    have hx' : x ∈ (S.X n).full := by simpa [g] using hx
+    refine (Holds.column (c := d) (M := M) (A := fun _ _ => A) ?_ ?_ ?_ hx').pack
+    · rintro (_|_); exacts [Ore.one, a]
+    · rintro (_|_) (_|_) <;> simp [hs,p]
+    · rintro (_|_) <;> simp [hs,M]
   let w := (S.X n).tensorJoinRight (S.X m) Slots.two ⊚ (g * (S.X m).id)
   have iw : w.im ≤ S.cut u := by
     rw [S.cyl cy]
@@ -231,7 +212,7 @@ lemma stroke_cyl (h : n + m = k) (a : Ore F A) :
   have y := (S.holds_of_cut (iw (w.apply_mem_im x))).two (cy.src.trans hs)
     (Ore.kron h a Ore.one) pu
   rw [← Arr.comp_apply, pw, ← Arr.comp_apply (g := (S.cols k Slots.two).pr false), pw,
-    show f false = (S.X n).id by rfl, ← Ob.id_mul, ← e, Ob.id_apply hx] at y
+    show f false = (S.X n).id from S.stroke_one n, ← Ob.id_mul, ← e, Ob.id_apply hx] at y
   exact y.symm
 
 lemma stroke_kron (h : n + m = k) {B : Bar m} (a : Ore F A) (b : Ore F B) :

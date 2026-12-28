@@ -72,14 +72,14 @@ end Display
 variable [W.Linear KB] [T.Laws] [W.Strict] [W.Metric]
 
 omit [W.Strict] in
-lemma Family.product_of_joint [Laws]
+lemma Family.product_of_joint
     (hh : H.Family) (hf : F.Family) (hg : G.Family) (j : H.Joint F G) :
     H.Product F G := by
   refine ⟨j, ?_⟩
   rw [hh.dom, j.supp]
   exact ((hf.prod hg j.disjoint).dom).symm
 
-lemma Display.product [Laws]
+lemma Display.product
     (d : F.Display X Q)
     (hf : F.Family) (hq : Q.Family) (hg : G.Family)
     (hh : H.Family) (hr : R.Family)

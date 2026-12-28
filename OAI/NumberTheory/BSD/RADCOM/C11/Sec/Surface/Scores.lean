@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
@@ -56,7 +57,7 @@ private lemma entries [DecidableEq J]
 
 end
 
-variable [C.Length] [C.Complete] [C.Reg] [Fintype I] [Fintype Λ] [CodeFacts]
+variable [C.Length] [C.Complete] [C.Reg] [Fintype I] [Fintype Λ]
   {A : Atlas I Λ} {x : I → ℤ}
 
 lemma Trial.presentation (T : Trial A x) :

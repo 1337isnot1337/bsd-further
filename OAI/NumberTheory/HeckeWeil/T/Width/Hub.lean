@@ -30,18 +30,11 @@ variable [DecidableEq Site]
 
 lemma cloud_rule (r : ℝ) (s : Finset Plane) : width (s.image (cloud r)) = |r| * width s := by
   rw [show cloud r = cloud 1 ∘ (r • ·) by ext; simp [cloud]]
-  rw [← Finset.image_image, isometry isometry_cloud_one, smul]
+  rw [← Finset.image_image, width_isometry isometry_cloud_one, width_smul]
 
 end Width
 
-alias width_nonneg := Width.nonneg
-alias width_mono := Width.mono
-alias width_singleton := Width.singleton
-alias width_pair := Width.pair
-alias width_smul := Width.smul
-alias width_isometry := Width.isometry
 alias width_le_sum := Width.le_sum
-alias width_triangle := Width.triangle
 alias width_cloud := Width.cloud_rule
 alias width_ball := Width.ball_site
 

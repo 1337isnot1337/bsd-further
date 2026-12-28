@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Step
@@ -62,7 +63,7 @@ private lemma cloud_spec (H b) :
     Y ≤ (S H).obj.full ∧ ∀ i, b i ≠ 0 → (S H).valAt Y (b i) ≤ F i :=
   (g.cloud_iff ..).mp le_rfl
 
-variable [C.Reg] [Finite Λ] [CodeFacts]
+variable [C.Reg] [Finite Λ]
   {H G : Twist}
 
 lemma seen_mono (h : H.deg + 2 ≤ G.deg) (b z) :
@@ -147,9 +148,8 @@ structure Balance (H : Twist) (Y : Ω ι → C.Cut) (err : ℝ) : Prop where
   high (p : Pivot ι) : 𝖤 (fun b ↦ gap (X H b (p.site b)) (Y b)) ≤ err
   low (z) : 𝖤 (fun b ↦ gap (Y b) (X H b z)) ≤ err
 
-variable [C.Reg] [Finite Λ] [CodeFacts]
+variable [C.Reg] [Finite Λ]
 
-omit [CodeFacts] in
 private lemma small_rise (f : ℕ → ℝ) {q : ℕ} (hq : 0 < q) {a : ℝ} (h : f q - f 0 ≤ a) :
     ∃ k < q, f (k+1) - f k ≤ a / q := by
   by_contra! bad

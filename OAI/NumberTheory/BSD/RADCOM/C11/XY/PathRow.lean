@@ -3,8 +3,8 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.XY.CanonCode
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Sec
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Adjunction
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.Relative
 
 /-! Actual path evaluations via generators after choosing frames. -/
 
@@ -59,15 +59,15 @@ def gen (L : Line M) (q : ℤ) : Fin q.toNat → (PathSpace).Fn :=
       * (P.frame (pathVB a w L q)).map (snd M _).comap)
     ()
 
-lemma gen_spec [PathFacts] {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) :
+lemma gen_spec {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) :
     (∀ i, gen P a w L q i ∈ (actual P a w L).sects) ∧
     ∀ f ∈ (actual P a w L).sects, ∃ b : Fin q.toNat → P.A,
       f = ∑ i, gen P a w L q i * scalar (b i) := by
-  have g := gen_rel ((PathFacts.hasRel_path h hq a w).pull P.y)
+  have g := gen_rel ((h.hasRel a w hq).pull P.y)
     (P.frame_spec (pathVB a w L q))
   exact g
 
-lemma actual_generated [PathFacts] {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) :
+lemma actual_generated {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) :
     Generated (actual P a w L) q.toNat := ⟨_, gen_spec P a w h hq⟩
 
 local notation "c" => Spec.coord KB P.A
@@ -91,14 +91,12 @@ lemma secMat_eq (L : Line M) (q : ℤ) (r : Γ) (i) :
     P.secMat a w L q r i =
       P.gauge (pathT a w r) * P.act (coeffRow P a w L q r i) := rfl
 
-variable [PathFacts]
-
 lemma gen_at {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q) (r) (i) :
     (atPoint (tor r)).comap (gen P a w L q i) =
       P.base (pathT a w r) * c (coeffRow P a w L q r i) := by
   rw [gen, Matrix.mul_apply, map_sum]
   simp_rw [map_mul]
-  exact read_gen P _ (pathRow_mem_of_hasRel _ _ h (PathFacts.hasRel_path h hq a w) r) i
+  exact read_gen P _ (h.row_mem a w hq r) i
 
 lemma actual_eval {L : Line M} {q} (h : IsTwist L q) (hq : 0 < q)
     {f} (hf : f ∈ (actual P a w L).sects) :

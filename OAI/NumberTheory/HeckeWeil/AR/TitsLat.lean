@@ -124,11 +124,4 @@ end Tits
 
 end
 
-variable {X : Type*} [BT X]
-
-instance : BT (Tits X) where
-  tight a := a.tight_iff.mpr (bt_tight _)
-
-instance : BTCone (Tits X) where
-
 end OAI.NumberTheory.HeckeWeil.AR

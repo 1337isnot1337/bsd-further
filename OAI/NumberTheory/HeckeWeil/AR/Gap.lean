@@ -251,10 +251,6 @@ lemma d1_sup_left_le (x y z : L) :
     d1 (x ⊔ y) (x ⊔ z) ≤ d1 y z := by
   simpa using d1_sup_le x y x z
 
-@[simp] lemma eval_lenVal (x : L) : lenVal L x = len x := rfl
-@[simp] lemma gap_lenVal (x y : L) : (lenVal L).gap x y = gap x y := rfl
-@[simp] lemma d1_lenVal (x y : L) : (lenVal L).d1 x y = d1 x y := rfl
-
 variable [Strict L] {x y : L}
 
 lemma eq_of_len {x y : L} (h : x ≤ y) (h' : len y ≤ len x) : x = y := by

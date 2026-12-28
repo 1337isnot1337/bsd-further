@@ -25,20 +25,7 @@ private lemma make (N : ℕ) [NeZero N] (w : ℕ)
     rw [SL_slash_apply, h γ e, zpow_neg, zpow_natCast]
     have := denom_ne_zero γ τ
     field_simp
-  have le : Γ(N) ≤ Gamma1 N := by intro; simp only [Gamma_mem, Gamma1_mem]; tauto
-  obtain ⟨G,g⟩ := mem_hol.mp (m.hol_of_slash hs (NeZero.pos N)
-    (fun γ e => slash γ (le e)))
-  let F : ModularForm (Gamma1 N) w := {
-    toFun := f
-    slash_action_eq' := by rintro _ ⟨γ,e,rfl⟩; exact slash γ e
-    holo' := hs.holomorphic one_pos
-    bdd_at_cusps' := by
-      intro c hc
-      rw [hs.unique g]
-      apply ModularFormClass.bdd_at_cusps
-      rwa [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc ⊢
-  }
-  exact ⟨F, rfl, (shows_qExpansion F one_pos (by simp)).series_unique hs one_pos⟩
+  exact m.gamma1_form hs slash
 
 private def seedFunc (s : ZMod N) : ℍ → ℂ := if s = 0 then 0 else (-(N : ℂ)) • gleam s 0 0
 

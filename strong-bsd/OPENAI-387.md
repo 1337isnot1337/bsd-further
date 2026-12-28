@@ -1,0 +1,83 @@
+# What OpenAI’s strong BSD proof changes here
+
+OpenAI’s [December 25 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026), [merged December 27](https://github.com/openai/math/pull/11), gives the leading coefficient in every rank. Its [eight papers and eleven Lean challenges](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) include separate results for elliptic curves over ℚ and abelian varieties over number fields. All upstream links below refer to `0364b3e0`.
+
+We have not independently verified the family 387 proofs. The deductions below assume the upstream results and the stated normalizations. The [local Lean checks](../STATUS.md#verification-boundary) cover the weak BSD project.
+
+## A second route to the rank equality
+
+Write $`a(X)`$ for analytic rank and $`r(X)`$ for Mordell–Weil rank. The key step for this project is [`via_twists_ranks`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/Relative.lean#L17-L40). It recovers the rank equality before computing individual leading coefficients.
+
+Choose twists $`T_0,T_1`$ of $`E`$ with analytic ranks zero and one. Nonvanishing gives $`r(T_0)=0`$. Fix the [auxiliary twists](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Star/Coupled.lean#L20-L21) $`F,G`$ of algebraic ranks zero and one used by [`PairLaw.via_ranks`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/Pair.lean#L165-L194). Take $`X=E`$ or $`X=T_1`$. Each pair $`(X,T_0)`$ and $`(F,G)`$ consists of geometrically isomorphic curves and contains a rank-zero curve. The [relative comparison](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/Pair.lean#L108-L138) applies to
+
+```math
+\frac{L(X,s)}{L(T_0,s)}
+\left(\frac{L(F,s)}{L(G,s)}\right)^{r(X)}.
+```
+
+The algebraic ranks cancel. The comparison gives cancellation of the analytic orders too, so $`a(X)=r(X)(a(G)-a(F))`$. At $`X=T_1`$ the left side is 1. The two factors on the right are integers and the rank is nonnegative, so both factors equal 1. Substitution at $`X=E`$ gives $`a(E)=r(E)`$.
+
+This argument relies on [the comparison](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/PairLaw.lean) and on the existence of the twists. A possible simplification is to isolate just the order identity from `PairLaw`, which also controls the absolute leading coefficient. To compare with [our proof](../OAI/NumberTheory/BSD/WeakBSD.lean), one must still relate the two definitions of rank and the two L-series, as in [the upstream proof](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/EllipticCurve/BSD/MinimalEquation.lean#L113-L117), and measure all the imports required.
+
+The [weak challenge](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/BSD.lean) and its [configuration](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/BSD.json) match the [local target](../ComparatorChallenges/BSD.lean) and [configuration](../ComparatorChallenges/BSD.json) byte for byte. No size comparison is available for the new route.
+
+## What fixes the coefficient
+
+For the [conductor-389 example](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/README.md), take $`F_0=E^{(-2)}`$ and $`F_1=E^{(-1)}`$ of ranks zero and one. The orders at 1 cancel as $`2+0-2=0`$, leaving
+
+```math
+\lim_{s\to1}\frac{L(E,s)L(F_0,s)}{L(F_1,s)^2}
+=\frac{L''(E,1)}{2}\frac{L(F_0,1)}{L'(F_1,1)^2}.
+```
+
+Rank equality alone gives no value for this limit. The paper uses exact values at higher integers to compare the quotient with a ratio of arithmetic volumes. Once the two twist coefficients are known, the displayed identity determines $`L''(E,1)/2`$. The general Lean argument [calibrates the twists](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/Calibration.lean#L26-L38), [compares the quotient](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/Pair.lean#L213-L227) and [recovers the signed coefficient](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/Finish.lean#L21-L23).
+
+## Consequences for the calculations
+
+Use the [full real period and height convention](README.md) and a basis modulo torsion. Put $`d=|E(\mathbb Q)_{\rm tors}|`$ and $`c=\prod_p c_p(E)`$. For $`r=r(E)`$, the [minimal-equation theorem](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.lean#L150-L174) gives
+
+```math
+M_E=\frac{L^{(r)}(E,1)d^2}{r!\,\Omega_E\operatorname{Reg}_E\,c}
+=\#\mathrm{Ш}(E/\mathbb Q).
+```
+
+This supplies both rationality and every valuation in [§5c of the scale calculation](notes/scale-integral.md). It also explains exactly when the interval calculations determine an order. If $`|M_E-m|<1/2`$ for an integer $`m`$, integrality forces $`M_E=m`$. A regulator computed on a sublattice of index $`j`$ is too large by $`j^2`$, so the basis checks matter.
+
+Each row assumes the linked note’s rank, lattice, local factors and error bounds. The last column uses family 387. Each link specifies the model.
+
+| Conductor | Rank | $`d^2/c`$ | Bound on $`\lvert M_E-m\rvert`$ | Implied Sha order $`m`$ |
+| --- | ---: | ---: | ---: | ---: |
+| [389](notes/descent-radii.md) | 2 | 1 | $`10^{-90}`$ | 1 |
+| [1088](notes/real-1088.md) | 2 | 1 | $`10^{-75}`$ | 1 |
+| [5077](notes/descent-radii.md) | 3 | 1 | $`10^{-90}`$ | 1 |
+| [19040](notes/cassels-full-analytic.md) | 2 | 1 | $`10^{-49}`$ | 1 |
+| [767228811](notes/selmer-triangle.md) | 2 | 1 | $`10^{-90}`$ | 4 |
+| [39180545681760](notes/cassels-companion-analytic.md) | 2 | $`1/16`$ | $`7.5\cdot10^{-22}`$ | 1 |
+
+For the [three quadratic fields above the curve of conductor 19040](cassels.md), the rational value 1 fixes the common scale. Assuming the proposed ratios and matching the number-field period and regulator, the orders over $`\mathbb Q(\sqrt D)`$ are 16, 256 and 9 for $`D=4822161,86367369,15121`$, respectively. These orders alone do not determine the elementary divisors.
+
+### Limits
+
+The notes use $`\mathcal X`$ for Sha and sometimes write $`B_E`$ or $`\mathcal B_E`$ for $`M_E`$. Under the hypotheses of each calculation, substituting $`M_E/|\mathcal X|=1`$ gives the following values.
+
+| Calculation | Limit |
+| --- | --- |
+| [Selmer coverings, (2)](notes/incidence-character-diagonal.md) | $`Z_{n!,k(n)}\to\Omega_E`$ |
+| [Rational abscissas at 389, (1)](notes/flag-volume.md) | $`N(X)/X^2\to1`$, using the 389 interval above |
+| [Two denominators at 19040, (10)](notes/rational-torsor-mean.md) | $`Z_n(w_*)\to\pi^3/(2\sqrt{17})`$ |
+| [Congruence classes at 19040, (2)](notes/incidence-character-pencil-modular-transfer.md) | $`V_T(2)/2-V_T(1)\to\pi/(280\sqrt{17})`$ |
+
+An independent proof by counting would have to evaluate the limit without substituting BSD. The [finite checks](checks/README.md) test identities used in the calculations. They cannot establish the limits.
+
+## Lean statements and proofs
+
+The challenge files specify the targets. Each JSON file names the matching proof module and permitted axioms.
+
+| Challenge | Proof | Scope |
+| --- | --- | --- |
+| [StrongBSD](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.lean#L153-L174) · [JSON](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.json) | [`strong_bsd`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/EllipticCurve/BSD/MinimalEquation.lean#L72) | Proves finite generation and finiteness of Sha over ℚ. The formula works for every global minimal equation and every basis modulo torsion. |
+| [FCStrongBSD](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/FCStrongBSD.lean#L211-L223) · [JSON](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/FCStrongBSD.json) | [`strongBSD`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/EllipticCurve/BSD/FormalConjectures.lean#L56) | The Formal Conjectures version assumes finite generation and expresses the coefficient using meromorphic continuation. |
+| [NumberFieldBSD](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean#L626-L631) · [JSON](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.json) | [`birchSwinnertonDyer`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/AlgebraicGeometry/AbelianVariety/BirchSwinnertonDyer.lean#L15) | For $`A/K`$ the [denominator](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean#L599-L602) uses the torsion orders of $`A`$ and its dual. The [continuation](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields-December-25-2026/README.md) covers $`\Re s>1`$ and a neighborhood of 1. Global continuation is a separate question. |
+| [EquivariantBSDRank](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/EquivariantBSDRank.lean#L180-L189) · [JSON](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/EquivariantBSDRank.json) | [`equivariant_bsd_rank`](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/EquivariantBSDRank.lean) | The Lean challenge gives orders of Artin twists. The [paper](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-twists-and-the-equivariant-Birch-and-Swinnerton-Dyer-conjecture-December-25-2026/README.md) goes further on coefficients. A general phase formula remains open. |
+
+The [Kato challenge](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/KatoMainConjecture.lean#L761-L774) treats height-one primes away from 2 and classes specified by their periods. [Identifying Kato’s original classes](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) uses comparisons outside Lean. The [local odd-prime arguments](notes/three-bound.md) retain their own hypotheses.

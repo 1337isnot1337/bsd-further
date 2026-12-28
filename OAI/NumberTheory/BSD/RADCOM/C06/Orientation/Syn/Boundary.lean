@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.HMat.Cross
 import Mathlib.Tactic.Module
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Ori.Syn
@@ -148,7 +149,7 @@ lemma fill_dom_of (h : Single e F) {W : HMat ℕ} (hw : W.Width e.supp) :
   rw [fill_dom, h.supp]
   exact hw
 
-variable [T.Laws] [Pen.Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 lemma rank_pd (h : Single e F) (hx : 0 < x) (hy : 0 < y) :
     (F.fill.obj (d e x y)).rk = (x:ℝ)+y := by

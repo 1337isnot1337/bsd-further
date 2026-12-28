@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C13.BankTask
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Law
@@ -25,6 +25,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Split
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Vertical
 
 /-!
 # Numbers on the mixed vertical pencil
@@ -167,7 +168,7 @@ theorem vertical (B r) :
   deg ha := degree h ha B r
 
 
-variable [Pen.Steps] [T.Laws]
+variable [T.Laws]
 
 theorem straight (p : D.IsoSatParams) (ha : ∀ i, 0 < a i) (t) :
     ∃ S, Center.Straight D.place p (fun j : Slot => V.pen j.1 j.2) (yWidth a) (yCenter a t) S :=
@@ -289,7 +290,7 @@ private theorem straight_path {A C} (ha : A ∈ dom d) (hc : C ∈ dom d)
     exact p.natural_red _ _ _ hs.hh (shifting h s hs) (ca ..) (ca ..)
 
 
-theorem back [Pen.Steps] [T.Laws] {w : ℚ} (hw : 0 < w)
+theorem back [T.Laws] {w : ℚ} (hw : 0 < w)
     (t : Fin d → ℚ) :
     ∃ f : Slot → D.C.Arr,
       (∀ j, (f j :ₒ (pen V j).obj (off w t) ⟶
@@ -388,7 +389,7 @@ variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
 include h
 
 
-theorem diag_cheap [PacketRF.Pricing]
+theorem diag_cheap
     {A : HMat ℕ} (ha : A.DP (Y d)) {k} (hk : k ∈ Y d) (g : T.E.dyadic) (b : ℝ) :
     Cheap (fun B r =>
       D.qdeg ((Vertical.base v o A).S B r) ((model h).axes A k B r g b)) := by
@@ -412,7 +413,7 @@ theorem diag_cheap [PacketRF.Pricing]
   exact pr
 
 
-theorem anchor_packets [JetLaw] {w : ℚ} (hw : 0 < w) :
+theorem anchor_packets {w : ℚ} (hw : 0 < w) :
     ((model h).rf (anchor d w)).IsRFPacketFam P (Y d) (fun _ => (w : ℝ))
       ((model h).axes (anchor d w)) := by
   have p := ancDP (d := d) hw
@@ -448,7 +449,7 @@ variable {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ)
 
 include hw fi
 
-theorem cheap [Pen.Steps] [T.Laws] [PacketRF.Pricing]
+theorem cheap [T.Laws]
     {k} (hk : k ∈ Y d) (g b)
     (cuts : ∀ B r, (V.pen B r).gen.LexCut (Z B r) ∧ (V.pen B r).RegCut (Z B r) ∧
       ∀ (A : HMat ℕ), A.DP (Y d) → Z B r A = (model h).axes A k B r g b) :
@@ -471,8 +472,7 @@ theorem cheap [Pen.Steps] [T.Laws] [PacketRF.Pricing]
 end
 
 
-theorem opens [Pen.Steps] [Match.Service] [T.Laws]
-    [PacketRF.Pricing] [JetLaw]
+theorem opens [Match.Service] [T.Laws]
     (ext : Through h) {w : ℚ} (hw : 0 < w) (t : Fin d → ℚ) :
     ∃ b, Opened (model h) b w t V := by
   classical
@@ -527,7 +527,7 @@ open Sheet Ob Arr Cut
 open Translation Cube Pen
 
 
-theorem reg_extend {T : Tower} [T.Laws] [Pen.Steps] {D : Coh} [D.Coords]
+theorem reg_extend {T : Tower} [T.Laws] {D : Coh} [D.Coords]
     {F : Pen T D.C} {m u : Finset ℕ} (h : F.IsMixed m u 0)
     (b : F.Bun) {X} (x : F.gen.LexCut X)
     (r : ∀ A : HMat ℕ, A.DP m → D.Reg (F.obj A) (X A)) :
@@ -568,8 +568,8 @@ variable {T : Tower} [T.Bridge] {W D : Coh} [W.Coords] [D.Coords]
   (h : Stock i Q R K M j o (d := d) v V Q' s)
 include h
 
-theorem through [T.Laws] [T.Levels] [Pen.Laws]
-    [PacketRF.Pricing] [VMark.VerticalTheory] [D.TorComplete] :
+theorem through [T.Laws] [T.Levels]
+    [D.TorComplete] :
     Through h := by
   intro B r k g b hk
   let F := s.vertical B r
@@ -624,9 +624,7 @@ end
 
 
 public theorem openBank
-    [Pen.Laws]
-    [JetLaw] [PacketRF.Pricing]
-    [VMark.VerticalTheory] [Match.Service] :
+    [Match.Service] :
     OpenBank where
   exists_opened := by
     intros

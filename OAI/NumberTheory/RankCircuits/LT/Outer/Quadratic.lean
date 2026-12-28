@@ -6,6 +6,8 @@ public import OAI.NumberTheory.RankCircuits.LT.Whit.Scale
 public import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Center
 public import OAI.NumberTheory.RankCircuits.LT.Outer.Satellite
+import OAI.NumberTheory.RankCircuits.LT.CFT.Done
+import OAI.NumberTheory.RankCircuits.LT.Match.Done
 
 @[expose] public section
 noncomputable section
@@ -49,14 +51,14 @@ private lemma arch_minus (v : Spot ℚ none) : v.place.postU (-1) = Ade.postU no
     rw [Subsingleton.elim w v,Spot.read_post,map_neg,map_one]
   exact Units.ext (congrArg (Ade.post none) e)
 
-lemma identify [CFT.Global] (k : Land K inside) (two : t.d = 2)
+lemma identify (k : Land K inside) (two : t.d = 2)
     (d : t.Down S a η b) (ne : ∃ x, η x ≠ 1) :
     (∀ v : Spot ℚ none, η (v.place.postU (-1)) = -1) ∧
     ∀ᶠ p in cofinite, ∀ v : Spot ℚ (some p), η v.P = sign (fr p) := by
   have sp : ∀ᶠ p in cofinite, ∀ v : Spot ℚ (some p), t.Split v ↔ p.val % 3 = 1 := by
     filter_upwards [good_late K,eventually_cofinite_ne trio] with p good n v
     rw [k.split_rat good,fr_inside n]
-  obtain ⟨a,z⟩ := CFT.Global.tri t two sp η d.occurs.continuous d.occurs.principal d.norm ne
+  obtain ⟨a,z⟩ := CFT.tri t two sp η d.occurs.continuous d.occurs.principal d.norm ne
   refine ⟨fun v => by rw [arch_minus,a],?_⟩
   filter_upwards [good_late K,z] with p good e v
   rw [e,k.split_rat good]
@@ -64,13 +66,13 @@ lemma identify [CFT.Global] (k : Land K inside) (two : t.d = 2)
   · exact (sign_in ‹_›).symm
   · exact (sign_out ‹_›).symm
 
-theorem Plateau.satellite [Scout] [CFT.Global] [Descent] (pl : Plateau)
+theorem Plateau.satellite (pl : Plateau)
     : Satellite := by
   intro o
   obtain ⟨K, f, n, k⟩ := land inside inside_open
   obtain ⟨t, two, guide⟩ := k.quadratic
   obtain ⟨S, a, ta, mid⟩ := pl o K k
-  obtain ⟨η, b, d⟩ := Descent.descend (ta.summit guide)
+  obtain ⟨η, b, d⟩ := (Match.bundle (ta.summit guide)).descend
   have r := reply_low k two ta mid d
   let y (p : Primes) := b p default
   have occ : Occurs S η (fun p _ => y p) :=

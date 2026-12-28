@@ -89,7 +89,8 @@ variable
   [MeasurableSpace E] [BorelSpace E]
 
 theorem Air.width_limit {ι : Type*} (A : Air ι E K S) (s : Finset E) (hs : s.Nonempty)
-    : Tendsto (fun i => A.width i (s.image (A.site i))) A.u (𝓝 (gwidth s)) :=
+    : Tendsto (fun i => A.width i (s.image (A.site i))) A.u
+      (𝓝 (Transcendence.TensorRate.width s)) :=
   A.width_of_doubling (doubling S K) s hs
 
 end OAI.NumberTheory.RankCircuits.Bose
