@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Barrier.Bit
+import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 
 /-!
 # Soundness of cold payments

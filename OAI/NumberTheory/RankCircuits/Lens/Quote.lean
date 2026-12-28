@@ -36,24 +36,24 @@ theorem LowQuote.hit (q : P.LowQuote g s t p k U price)
     (h : z.Pairing s t p k) (live : z.Live L) (r : s.RadSub L) (size : P.Sized L m)
     (gd : g ≤ z.d) (rd : HitReads s t g) (lock : P.Locked g s U) :
     price - hitDim s t p * P.hlShare s L U ≼ hitDim s t p * (s.ell + s.t / t.t) := by
-  have tight := size.tight (by trop [live.mod]) r (by trop) (by trop) lock
+  have tight := size.tight r (by trop) (by trop) lock
   refine tight.estimate q (by trop [h.align.pos]) ?_ (size.hl_bracket live.warm gd r U)
   rw [h.align.dim_low]
   ring
 
 theorem HighQuote.hit (q : P.HighQuote g s t p k U price)
-    (h : z.Pairing s t p k) (live : z.Live H) (r : t.RadSub H) (size : P.Sized H m)
+    (h : z.Pairing s t p k) (r : t.RadSub H) (size : P.Sized H m)
     (rd : HitReads s t g) (lock : P.Locked g t U) :
     price - hitDim s t p * P.lenShare t U ≼ hitDim s t p * (t.ell + t.t / ((p.num ^ k) * s.t)) := by
-  have tight := size.tight (by trop [live.mod]) r (by trop [h.align.ell]) (by trop) lock
+  have tight := size.tight r (by trop [h.align.ell]) (by trop) lock
   exact tight.estimate q (by trop) (by rw [hitDim]; ring) (size.len_bracket t U g)
 
 
 theorem LowQuote.len_hit (q : P.LowQuote g s t p k U price)
-    (h : z.Pairing s t p k) (live : z.Live L) (r : s.RadSub L) (size : P.Sized L m)
+    (h : z.Pairing s t p k) (r : s.RadSub L) (size : P.Sized L m)
     (rd : HitReads s t g) (lock : P.Locked g s U) :
     price - hitDim s t p * P.lenShare s U ≼ hitDim s t p * (s.ell + s.t / t.t) := by
-  have tight := size.tight (by trop [live.mod]) r (by trop) (by trop) lock
+  have tight := size.tight r (by trop) (by trop) lock
   refine tight.estimate q (by trop [h.align.pos]) ?_ (size.len_bracket s U g)
   rw [h.align.dim_low]; ring
 

@@ -28,9 +28,6 @@ def pre : W.C.Table N := X.sub (X.sat x)
 def post : W.C.Table N := X.quot (X.sat x)
 
 @[simp]
-theorem sat_apply (i) : X.sat x i = W.sat (X.obj i) (x i) := rfl
-
-@[simp]
 theorem obj_pre (i) : (X.pre x).obj i = W.pre (X.obj i) (x i) := rfl
 @[simp]
 theorem obj_post (i) : (X.post x).obj i = W.post (X.obj i) (x i) := rfl

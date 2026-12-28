@@ -99,52 +99,63 @@ lemma valid_succ {n : ℕ} {x : ℤ → A} :
     · exact h
     · exact g i (Nat.lt_of_succ_lt_succ hi)
 
+private lemma Valid.of_succ {n : ℕ} {x : ℤ → A} (h : Valid p (n + 1) x) :
+    Valid p n x :=
+  fun i hi => h i (Nat.lt_succ_of_lt hi)
+
 variable [WBase A]
 
-private lemma valid_ring (n : ℕ) :
-    ∃ S : Subring (ℤ → A), ∀ {x}, x ∈ S ↔ Valid p n x := by
+/-- Construct the subring of valid sequences together with its membership test.
+At depth n + 1 the correction in the addition law lies in the depth n subring. -/
+private def finiteRingAux (n : ℕ) :
+    {S : Subring (ℤ → A) // ∀ {x}, x ∈ S ↔ Valid p n x} := by
   induction n with
   | zero => exact ⟨⊤, by simp [Valid]⟩
   | succ n ih =>
     obtain ⟨S, e⟩ := ih
-    have g {x : ℤ → A} : Valid p (n+1) x ↔ (∀ j, ‖x j‖ ≤ 1) ∧ delta p x ∈ S :=
+    have step {x : ℤ → A} : Valid p (n+1) x ↔ (∀ j, ‖x j‖ ≤ 1) ∧ delta p x ∈ S :=
       (valid_succ p).trans (and_congr_right' e.symm)
     have old {x : ℤ → A} (h : Valid p (n+1) x) : x ∈ S :=
-      e.mpr fun i hi => h i (Nat.lt_succ_of_lt hi)
-    have sh {x : ℤ → A} (h : x ∈ S) : shift (-1) x ∈ S :=
+      e.mpr (h.of_succ p)
+    have shifted {x : ℤ → A} (h : x ∈ S) : shift (-1) x ∈ S :=
       e.mpr ((e.mp h).shift p (-1))
-    have add {x y : ℤ → A} (hx : x ∈ S) (hy : y ∈ S) :
+    have delta_sum {x y : ℤ → A} (hx : x ∈ S) (hy : y ∈ S) :
         delta p (x+y) ∈ S ↔ delta p x + delta p y ∈ S := by
       rw [delta_add, sub_eq_add_neg]
-      exact add_mem_cancel_right <| S.neg_mem <| sh <| S.sum_mem fun _ _ =>
+      apply add_mem_cancel_right
+      apply S.neg_mem
+      apply shifted
+      exact S.sum_mem fun _ _ =>
         S.mul_mem (S.mul_mem (S.pow_mem hx _) (S.pow_mem hy _)) (natCast_mem S _)
     exact ⟨{
       carrier := {x | Valid p (n+1) x}
-      zero_mem' := g.mpr (by simp [delta_zero])
-      one_mem' := g.mpr ⟨fun _ => WBase.one_le, by simp [delta_one]⟩
-      add_mem' := fun {x y} hx hy => g.mpr
+      zero_mem' := step.mpr (by simp [delta_zero])
+      one_mem' := step.mpr ⟨fun _ => WBase.one_le, by simp [delta_one]⟩
+      add_mem' := fun {x y} hx hy => step.mpr
         ⟨fun j => (IsUltrametricDist.norm_add_le_max (x j) (y j)).trans
-          (max_le ((g.mp hx).1 _) ((g.mp hy).1 _)),
-        (add (old hx) (old hy)).mpr (S.add_mem (g.mp hx).2 (g.mp hy).2)⟩
-      mul_mem' := fun {x y} hx hy => g.mpr
+          (max_le ((step.mp hx).1 _) ((step.mp hy).1 _)),
+        (delta_sum (old hx) (old hy)).mpr (S.add_mem (step.mp hx).2 (step.mp hy).2)⟩
+      mul_mem' := fun {x y} hx hy => step.mpr
         ⟨fun j => (norm_mul_le (x j) (y j)).trans
           (OAI.OrderedMultiplication.mul_le_one_of_nonneg_right
-            ((g.mp hx).1 _) (norm_nonneg _) ((g.mp hy).1 _)), by
+            ((step.mp hx).1 _) (norm_nonneg _) ((step.mp hy).1 _)), by
           rw [delta_mul]
-          exact S.add_mem (S.mul_mem (g.mp hx).2 (old hy))
-            (S.mul_mem (S.pow_mem (sh (old hx)) _) (g.mp hy).2)⟩
-      neg_mem' := fun {x} hx => g.mpr
-        ⟨fun j => by simpa using (g.mp hx).1 j,
-        (add_mem_cancel_left (g.mp hx).2).mp
-          ((add (old hx) (S.neg_mem (old hx))).mp (by simp [delta_zero]))⟩
+          exact S.add_mem (S.mul_mem (step.mp hx).2 (old hy))
+            (S.mul_mem (S.pow_mem (shifted (old hx)) _) (step.mp hy).2)⟩
+      neg_mem' := fun {x} hx => by
+        refine step.mpr ⟨fun j => by simpa using (step.mp hx).1 j, ?_⟩
+        -- Apply the sum test to x + (-x) and cancel delta x.
+        apply (add_mem_cancel_left (step.mp hx).2).mp
+        apply (delta_sum (old hx) (S.neg_mem (old hx))).mp
+        simp [delta_zero]
     }, Iff.rfl⟩
 
 def finiteRing (n : ℕ) : Subring (ℤ → A) :=
-  (valid_ring p n).choose
+  (finiteRingAux p n).val
 
 lemma mem_finiteRing {n : ℕ} {x : ℤ → A} :
     x ∈ finiteRing p n ↔ Valid p n x :=
-  (valid_ring p n).choose_spec
+  (finiteRingAux p n).property
 
 variable (A) in
 private def sub : Subring (ℤ → A) := ⨅ n, finiteRing p n
@@ -317,28 +328,30 @@ lemma Teich_exists_of_seq (x : ℤ → A) (h : ∀ j, x (j+1) = x j ^ p.val)
     rw [h, WBase.norm_pow _ _ p.property.ne_zero]
     exact propext (pow_le_one_iff_of_nonneg (norm_nonneg _) p.property.ne_zero)
   have v (n) : Valid p n x := by
-    rintro (_ | i) _ j
-    · simpa using (periodic.int_mul_eq j).mpr h₀
-    · rw [Function.iterate_succ_apply, d, Function.iterate_fixed (delta_zero p)]
-      simp
+    apply Valid.of_succ p
+    rw [valid_succ, d, ← mem_finiteRing]
+    refine ⟨?_, (finiteRing p n).zero_mem⟩
+    intro j
+    simpa using (periodic.int_mul_eq j).mpr h₀
   exact ⟨mk x v, seq_inj (by simpa [seq_D] using d), seq_mk _ _⟩
 
 
 lemma teich_exists (x : Cp p) (h : ‖x‖ ≤ 1) :
     ∃ y : Ainf p, IsTeich y ∧ ghost 0 y = x := by
   choose root hroot using (fun z : Cp p => IsAlgClosed.exists_pow_nat_eq z p.property.pos)
-  let seq' (i : ℤ) : Cp p := i.inductionOn' 0 x (fun _ _ z => z ^ p.val) (fun _ _ z => root z)
-  have h₀ : seq' 0 = x := Int.inductionOn'_self
-  have s (i) : seq' (i+1) = seq' i ^ p.val := by
-    rcases le_or_gt 0 i with hi | hi
-    · exact Int.inductionOn'_add_one hi
-    · have : seq' ((i+1)-1) = root (seq' (i+1)) :=
-        Int.inductionOn'_sub_one (by omega)
-      rw [add_sub_cancel_right] at this
-      rw [this]
-      exact (hroot _).symm
-  obtain ⟨y,g₁,g₂⟩ := Teich_exists_of_seq seq' s (by rwa [h₀])
-  exact ⟨y,g₁,by rw [ghost_eq,g₂,h₀]⟩
+  -- Start at x and take powers to the right and chosen roots to the left.
+  let a : ℤ → Cp p
+    | .ofNat n => (fun z : Cp p => z ^ p.val)^[n] x
+    | .negSucc n => root (root^[n] x)
+  have step (i : ℤ) : a (i + 1) = a i ^ p.val := by
+    match i with
+    | .ofNat n => exact Function.iterate_succ_apply' (fun z : Cp p => z ^ p.val) n x
+    | .negSucc 0 => exact (hroot x).symm
+    | .negSucc (n + 1) =>
+      change root (root^[n] x) = root (root^[n + 1] x) ^ p.val
+      rw [hroot, Function.iterate_succ_apply']
+  obtain ⟨y, hy, seq_y⟩ := Teich_exists_of_seq a step h
+  exact ⟨y, hy, congrFun seq_y 0⟩
 
 variable (p)
 

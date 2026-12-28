@@ -77,27 +77,38 @@ lemma shift {a : g.R} (ha : a ≼ₐ[z] 1) :
     Packed z b (fun d => (X d).shift a) :=
   hx.add (const hx.toStacks ha)
 
+variable {J : Obj.{0}} {Z : (S ⟶ᵢ J) → V.Pt}
+
+/-- Sorting two entries keeps both in the larger of their two boxes. -/
+lemma sort_box (hz : Packed z b Z) (d : S ⟶ᵢ I) (e : S ⟶ᵢ J) :
+    ∃ r, r ≼ₐ[z] 1 ∧ (X d ⊓ Z e).box r ∧ (X d ⊔ Z e).box r := by
+  obtain ⟨r, m, l⟩ := hx.bound d
+  obtain ⟨s, n, u⟩ := hz.bound e
+  refine ⟨max r s, by trop only [m, n], ?_⟩
+  have left := l.mono (le_max_left r s)
+  have right := u.mono (le_max_right r s)
+  exact ⟨⟨le_inf left.1 right.1, inf_le_left.trans left.2⟩,
+    ⟨left.1.trans le_sup_left, sup_le left.2 right.2⟩⟩
+
+/-- The two entries can follow different transitions along the same matrix. -/
+lemma sort_leak (hz : Packed z b Z) {P : zMat S} {d d' : S ⟶ᵢ I} {e e' : S ⟶ᵢ J}
+    (h : zHt P = 0) (hd : Fits P d d') (he : Fits P e e') :
+    (X d ⊓ Z e).leak (b.seat P) (X d' ⊓ Z e') ≺ₐ[z] 1 ∧
+    (X d ⊔ Z e).leak (b.seat P) (X d' ⊔ Z e') ≺ₐ[z] 1 := by
+  trop only [hx.follows h hd, hz.follows h he,
+    (X d).leak_sort (b.seat P) (X d') (Z e) (Z e')]
+
 lemma inf (hy : Packed z b Y) : Packed z b (fun d => X d ⊓ Y d) := by
   have lx := hx.reg; have ly := hy.reg
-  refine ⟨hx.toStacks, by legal, ?_, ?_⟩
-  · intro d
-    obtain ⟨r,m,l⟩ := hx.bound d
-    obtain ⟨s,n,u⟩ := hy.bound d
-    exact ⟨max r s, by trop only [m,n], by flat (X d) (Y d) using l, u; cash⟩
-  · intro d e P h k
-    trop only [hx.follows h k, hy.follows h k,
-      (X d).leak_sort (b.seat P) (X e) (Y d) (Y e)]
+  refine ⟨hx.toStacks, by legal, fun d => ?_, fun _ _ _ h k => (hx.sort_leak hy h k k).1⟩
+  obtain ⟨r, m, l, _⟩ := hx.sort_box hy d d
+  exact ⟨r, m, l⟩
 
 lemma sup (hy : Packed z b Y) : Packed z b (fun d => X d ⊔ Y d) := by
   have lx := hx.reg; have ly := hy.reg
-  refine ⟨hx.toStacks, by legal, ?_, ?_⟩
-  · intro d
-    obtain ⟨r,m,l⟩ := hx.bound d
-    obtain ⟨s,n,u⟩ := hy.bound d
-    exact ⟨max r s, by trop only [m,n], by flat (X d) (Y d) using l, u; cash⟩
-  · intro d e P h k
-    trop only [hx.follows h k, hy.follows h k,
-      (X d).leak_sort (b.seat P) (X e) (Y d) (Y e)]
+  refine ⟨hx.toStacks, by legal, fun d => ?_, fun _ _ _ h k => (hx.sort_leak hy h k k).2⟩
+  obtain ⟨r, m, _, u⟩ := hx.sort_box hy d d
+  exact ⟨r, m, u⟩
 
 end Packed
 

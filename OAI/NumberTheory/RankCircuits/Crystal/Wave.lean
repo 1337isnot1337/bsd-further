@@ -32,13 +32,6 @@ abbrev ToneEnd (E : EC.Env) := EC.HGridEnd (masterN E)
 @[internal] def plain (f : Tone E) : CoupleAut E := ★(Wire.plain f)
 @[internal] def inclineBy (g : ToneEnd E) : CoupleAut E := ★(Wire.inclineBy g)
 
-@[simp] lemma plain_h (f : Tone E) (x) : caper (plain f) x 0 = f (x 0) := by standardize; rfl
-@[simp] lemma plain_v (f : Tone E) (x) : caper (plain f) x 1 = x 1 := by standardize; rfl
-
-@[simp] lemma incline_h (g : ToneEnd E) (x) : caper (inclineBy g) x 0 = x 0 := by standardize; rfl
-@[simp] lemma incline_v (g : ToneEnd E) (x) : caper (inclineBy g) x 1 = x 1 - g (x 0) := by
-  standardize; rfl
-
 lemma inclineBy_plain (g : ToneEnd E) (f : Tone E) :
     inclineBy g + plain f = plain f + inclineBy (EC.gridComp g (EC.gridEnd f)) := by
   standardize; exact Wire.inclineBy_plain ..
@@ -50,11 +43,6 @@ variable (a : Duet)
 
 @[internal] def thread (v : Cord E) : Registry E := ★(Wire.thread a v)
 
-@[internal] def twirl (f : CoupleAut E) (ρ : Registry E) : Registry E :=
-  ★(Wire.twirl a f ρ)
-
-@[internal] def block (ρ : Registry E) : Cord E := ★(Wire.block a ρ)
-
 @[internal] def FlatOn (ρ : Registry E) : Prop := ★(Wire.block a ρ = 0)
 
 lemma flatOn_iff (ρ : Registry E) :
@@ -62,10 +50,6 @@ lemma flatOn_iff (ρ : Registry E) :
   standardize
   exact ⟨fun h i j => congrFun (congrFun h j) i,
     fun h => funext fun _ => funext fun _ => h ..⟩
-
-@[simp] lemma thread_at (v : Cord E) (i j) :
-    thread a v (ipair (duetRow a i) j) = v j i := by
-  standardize; exact Wire.thread_at ..
 
 @[internal] def castCord (f : CoupleAut E) (v : Cord E) : Cord E := ★(Wire.castCord f v)
 lemma castCord_apply (f : CoupleAut E) (v) (j) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sync.Fit
 public import OAI.NumberTheory.HeckeWeil.G.Shear
@@ -40,13 +41,12 @@ lemma reading_lip (t : ℝ) (m n m' n' : W A) (z z' : W (F.copy Slots.two ▣ A)
     |reading t m n z - reading t m' n' z'| ≤
     dist (m ⊕ᵍ n) ((0 : W A) ⊕ᵍ 0) * dist z z' + dist (m ⊕ᵍ n) (m' ⊕ᵍ n') * size z' := by
   refine (abs_sub_le _ (reading t m n z') _).trans (add_le_add ?_ ?_)
-  · rw [← dist_probe t]
-    have h := four_point (probe t m n) (probe t 0 0) z z'
-    have h' := four_point (probe t m n) (probe t 0 0) z' z
-    rw [dist_comm z' z] at h'
-    unfold reading
-    rw [abs_le]
-    constructor <;> linarith
+  · have e : reading t m n z - reading t m n z' =
+        cross (probe t m n) (probe t 0 0) z z' := by
+      rw [reading, reading, cross_eq]
+      ring
+    rw [e, ← dist_probe t]
+    exact abs_cross_le ..
   · rw [reading, reading, sub_sub_sub_cancel_right, ← dist_probe t]
     exact abs_pair_sub_left ..
 
@@ -144,59 +144,37 @@ structure Local (P : Pool Y) : Prop where
 
 variable {P : Pool Y}
 
-def down (P : Pool Y) : Pool Y := fun A => {x | ∃ a ∈ P A, ∃ b ∈ P A, x = a ⊓ b}
-
-def up (P : Pool Y) : Pool Y := fun A => {x | ∃ a ∈ P A, ∃ b ∈ P A, x = a ⊔ b}
-
-lemma Local.down (h : Local P) : Local (down P) where
-  acts := by
-    rintro A B g x ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, h.acts g ha, _, h.acts g hb, Lat.act_inf ..⟩
-  mixes := by
-    rintro A I g x ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, h.mixes I g ha, _, h.mixes I g hb, Blocks.mix_inf ..⟩
-  layers := by
-    intro A I x hx
-    choose a ha b hb e using hx
-    rw [funext e]
-    exact ⟨_, h.layers I ha, _, h.layers I hb, Blocks.stack_inf ..⟩
-  scales := by
-    rintro A s x ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, h.scales s ha, _, h.scales s hb, dil_inf ..⟩
-  shifts := by
-    rintro A x ⟨a, ha, b, hb, rfl⟩ s
-    exact ⟨_, h.shifts ha s, _, h.shifts hb s, shift_inf ..⟩
-  pad := by
-    rintro A x ⟨a, ha, b, hb, rfl⟩ B
-    exact ⟨_, h.pad ha B, _, h.pad hb B, Lat.inf_ten ..⟩
-
-lemma Local.up (h : Local P) : Local (up P) where
-  acts := by
-    rintro A B g x ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, h.acts g ha, _, h.acts g hb, Lat.act_sup ..⟩
-  mixes := by
-    rintro A I g x ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, h.mixes I g ha, _, h.mixes I g hb, mix_sup ..⟩
-  layers := by
-    intro A I x hx
-    choose a ha b hb e using hx
-    rw [funext e]
-    exact ⟨_, h.layers I ha, _, h.layers I hb, Blocks.stack_sup ..⟩
-  scales := by
-    rintro A s x ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, h.scales s ha, _, h.scales s hb, dil_sup ..⟩
-  shifts := by
-    rintro A x ⟨a, ha, b, hb, rfl⟩ s
-    exact ⟨_, h.shifts ha s, _, h.shifts hb s, shift_sup ..⟩
-  pad := by
-    rintro A x ⟨a, ha, b, hb, rfl⟩ B
-    exact ⟨_, h.pad ha B, _, h.pad hb B, Lat.sup_ten ..⟩
+/-- One step adjoins joins of two meets. Repeating inputs gives either
+binary lattice operation, and every slot of a stack uses the same expression. -/
+def widen (P : Pool Y) : Pool Y := fun A =>
+  {x | ∃ a ∈ P A, ∃ b ∈ P A, ∃ c ∈ P A, ∃ d ∈ P A, x = (a ⊓ b) ⊔ (c ⊓ d)}
 
 omit [Copies F] [Blocks Y] [Conic Y] in
-lemma le_up : P ≤ up P := fun _ _ hx => ⟨_, hx, _, hx, (sup_idem _).symm⟩
+lemma widen_pair {x y : Y A} (hx : x ∈ P A) (hy : y ∈ P A) :
+    x ⊓ y ∈ widen P A ∧ x ⊔ y ∈ widen P A :=
+  ⟨⟨_, hx, _, hy, _, hx, _, hy, (sup_idem _).symm⟩,
+    ⟨_, hx, _, hx, _, hy, _, hy, by rw [inf_idem, inf_idem]⟩⟩
 
 omit [Copies F] [Blocks Y] [Conic Y] in
-lemma le_down : P ≤ down P := fun _ _ hx => ⟨_, hx, _, hx, (inf_idem _).symm⟩
+lemma map_widen (f : Y A → Y B) (hf : ∀ {x}, x ∈ P A → f x ∈ P B)
+    (hi : ∀ x y, f (x ⊓ y) = f x ⊓ f y) (hs : ∀ x y, f (x ⊔ y) = f x ⊔ f y)
+    {x} (hx : x ∈ widen P A) : f x ∈ widen P B := by
+  obtain ⟨a, ha, b, hb, c, hc, d, hd, rfl⟩ := hx
+  exact ⟨_, hf ha, _, hf hb, _, hf hc, _, hf hd, by rw [hs, hi, hi]⟩
+
+lemma Local.widen (h : Local P) : Local (widen P) where
+  acts g _ hx := map_widen (g ▷ᵍ ·) (h.acts g) (Lat.act_inf g) (Lat.act_sup g) hx
+  mixes I g _ hx := map_widen (mix I g) (h.mixes I g) (Blocks.mix_inf I g) (mix_sup I g) hx
+  layers := by
+    intro A I x hx
+    choose a ha b hb c hc d hd e using hx
+    refine ⟨_, h.layers I ha, _, h.layers I hb, _, h.layers I hc, _, h.layers I hd, ?_⟩
+    rw [funext e, Blocks.stack_sup, Blocks.stack_inf, Blocks.stack_inf]
+  scales s _ hx := map_widen (dil s) (h.scales s) (dil_inf s) (dil_sup s) hx
+  shifts hx s := map_widen (shift · s) (fun hy => h.shifts hy s)
+    (fun _ _ => shift_inf ..) (fun _ _ => shift_sup ..) hx
+  pad hx B := map_widen (· ⊗ᵍ Y.o B) (fun hy => h.pad hy B)
+    (fun _ _ => Lat.inf_ten ..) (fun _ _ => Lat.sup_ten ..) hx
 
 lemma local_climb {Ps : ℕ → Pool Y} (m : Monotone Ps) (h : ∀ n, Local (Ps n)) :
     Local (climb Ps) where
@@ -222,13 +200,19 @@ end
 variable {T P : Pool (band W)}
 
 lemma good_widen (tt : Tests T) (g : T ≤ good T) (p : Local P) (b : P ≤ good T) :
-    down P ≤ good T ∧ up P ≤ good T := by
-  have h {A} {x y} (hx : x ∈ P A) (hy : y ∈ P A) :=
-    good_of_shear tt g (b _ hx) (b _ hy)
-      (b _ (p.mixes _ _ (p.layers _ (fun | true => hy | false => hx))))
-  constructor <;> rintro A x ⟨_, hx, _, hy, rfl⟩
-  · exact (h hx hy).1
-  · exact (h hx hy).2
+    widen P ≤ good T := by
+  have closed {A} {x y} (hx : x ∈ P A) (hy : y ∈ P A) : shear x y ∈ P _ :=
+    p.mixes .two Slots.boolShear (p.layers .two (fun | true => hy | false => hx))
+  have meet {A} {x y} (hx : x ∈ P A) (hy : y ∈ P A) : Good T (x ⊓ y) :=
+    (good_of_shear tt g (b _ hx) (b _ hy) (b _ (closed hx hy))).1
+  rintro A _ ⟨a, ha, b, hb, c, hc, d, hd, rfl⟩
+  -- The shear of the two meets is itself a meet of shears in P.
+  have e : shear (a ⊓ b) (c ⊓ d) = shear a c ⊓ shear b d := by
+    unfold shear
+    rw [← pairStack_inf, Blocks.mix_inf]
+  refine (good_of_shear tt g (meet ha hb) (meet hc hd) ?_).2
+  rw [e]
+  exact meet (closed ha hc) (closed hb hd)
 
 theorem dance {S : Pool (band W)} (t : Tests T)
     (ts : T ≤ S) (sf : S ≤ fine T) (sc : Scales S)
@@ -237,24 +221,27 @@ theorem dance {S : Pool (band W)} (t : Tests T)
   obtain ⟨P, sp, pf, p, c⟩ := grow_fine t ts sf sc ten
   have g : P ≤ good T := fun _ _ hx => Fine.toGood (pf _ hx)
   have tg := ts.trans (sp.trans g)
-  let Ps : ℕ → Pool (band W) := Nat.rec P (fun _ q => up (down q))
-  have mon : Monotone Ps := monotone_nat_of_le_succ (fun _ => le_down.trans le_up)
-  have loc n : Local (Ps n) := by
+  let Ps : ℕ → Pool (band W) := Nat.rec P (fun _ => widen)
+  have mon : Monotone Ps := by
+    apply monotone_nat_of_le_succ
+    intro n A x hx
+    change x ∈ widen (Ps n) A
+    simpa only [inf_idem] using (widen_pair hx hx).1
+  have stage n : Local (Ps n) ∧ Ps n ≤ good T := by
     induction n with
-    | zero => exact ⟨p.acts, p.mixes, p.layers, c, p.shifts, fun hx _ => p.ten hx (p.zero _)⟩
-    | succ n ih => exact ih.down.up
-  have gg n : Ps n ≤ good T := by
-    induction n with
-    | zero => exact g
-    | succ n ih => exact (good_widen t tg (loc n).down (good_widen t tg (loc n) ih).1).2
+    | zero =>
+      exact ⟨⟨p.acts, p.mixes, p.layers, c, p.shifts, fun hx _ => p.ten hx (p.zero _)⟩, g⟩
+    | succ n ih => exact ⟨ih.1.widen, good_widen t tg ih.1 ih.2⟩
+  have both {A} {x y} (hx : x ∈ climb Ps A) (hy : y ∈ climb Ps A) :
+      x ⊓ y ∈ climb Ps A ∧ x ⊔ y ∈ climb Ps A := by
+    obtain ⟨n, hn⟩ := hx
+    obtain ⟨m, hm⟩ := hy
+    have h := widen_pair (mon (le_max_left n m) _ hn) (mon (le_max_right n m) _ hm)
+    exact ⟨⟨max n m + 1, h.1⟩, ⟨max n m + 1, h.2⟩⟩
   refine ⟨climb Ps, fun _ _ hx => ⟨0, sp _ hx⟩, ?_,
-      local_climb mon loc, fun _ _ => ⟨0, p.scalar ..⟩, ?_, ?_⟩
-  · rintro A x ⟨n, hx⟩
-    exact gg n _ hx
-  · rintro A x y ⟨n, hx⟩ ⟨m, hy⟩
-    exact ⟨max n m+1, le_up _ ⟨_, mon (le_max_left ..) _ hx, _, mon (le_max_right ..) _ hy, rfl⟩⟩
-  · rintro A x y ⟨n, hx⟩ ⟨m, hy⟩
-    exact ⟨max n m+1, _, le_down _ (mon (le_max_left ..) _ hx),
-        _, le_down _ (mon (le_max_right ..) _ hy), rfl⟩
+    local_climb mon (fun n => (stage n).1), fun _ _ => ⟨0, p.scalar ..⟩,
+    fun hx hy => (both hx hy).1, fun hx hy => (both hx hy).2⟩
+  rintro A x ⟨n, hx⟩
+  exact (stage n).2 _ hx
 
 end OAI.NumberTheory.BSD.RADCOM.C02.Sync

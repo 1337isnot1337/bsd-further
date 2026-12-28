@@ -29,15 +29,6 @@ def Hom.cdesc (f : ι → X.Hom Y) : (X.cols ι).Hom Y :=
 def opM (X : C.Ob) (M : Matrix ι κ X.End) : (X.cols κ).Hom (X.cols ι) :=
   ⟨_, X.opMat_on M⟩
 
-@[simp] theorem arr_cinc (X : C.Ob) (i : ι) : (X.cinc i).arr = (X.colsStack ι).inc i := rfl
-@[simp] theorem arr_cproj (X : C.Ob) (i : ι) : (X.cproj i).arr = (X.colsStack ι).pr i := rfl
-
-@[simp] theorem Hom.arr_clift (f : ι → X.Hom Y) :
-    (clift f).arr = (Y.colsStack ι).lift X (fun i ↦ (f i).arr) := rfl
-
-@[simp] theorem Hom.arr_cdesc (f : ι → X.Hom Y) :
-    (cdesc f).arr = (X.colsStack ι).desc Y (fun i ↦ (f i).arr) := rfl
-
 @[simp] theorem arr_opM (X : C.Ob) (M : Matrix ι κ X.End) :
     (X.opM M).arr = X.opMat M := rfl
 

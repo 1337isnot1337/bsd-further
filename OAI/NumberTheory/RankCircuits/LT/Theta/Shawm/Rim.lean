@@ -80,8 +80,8 @@ lemma wash_pulse (S : Set v.F) (hS : IsCompact S) (a : v.F) (C : AddSubgroup (t.
   have hi : Integrable (Function.uncurry (fun x y => t.chirp v (a*x) y))
       ((Measure.addHaar.restrict S).prod ((t.breath v).restrict (C : Set (t.J v)))) := by
     rw [Measure.prod_restrict]
-    exact (v.continuous_ψ.comp ((continuous_const.mul continuous_fst).mul
-      ((t.continuous_q v).comp continuous_snd))).continuousOn.integrableOn_compact (hS.prod hC)
+    unfold Function.uncurry chirp
+    exact (by fun_prop : Continuous _).continuousOn.integrableOn_compact (hS.prod hC)
   refine ⟨hi.integral_prod_left, (integral_integral_swap hi).trans ?_⟩
   exact setIntegral_eq_integral_of_forall_compl_eq_zero (f := t.pulse v S a)
     fun x hx => by_contra fun h => hx (sub (subset_tsupport _ h))

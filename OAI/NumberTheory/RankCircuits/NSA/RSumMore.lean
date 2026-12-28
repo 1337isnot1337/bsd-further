@@ -56,16 +56,11 @@ theorem Legal.extend_on {k : I → J} (h : Legal k) (p : IPred I) [Testable (ISu
 
 namespace Scale
 
-
-
 instance (s t : HFinset I) [G.Light s] [G.Light t] : G.Light (s ∪ t) := by
   have e : (HFinset.card (s ∪ t) : ℝˢ) ≤ HFinset.card s + HFinset.card t := by
     standardize
     exact_mod_cast Finset.card_union_le ..
   exact ⟨by trop only [e,G.light_mod s,G.light_mod t]⟩
-
-instance (s t : HFinset I) [G.Light s] : G.Light (s ∩ t) :=
-  light_of_subset (t:=s) fun _ h => (HFinset.mem_inter.mp h).1
 
 instance (s t : HFinset I) [G.Light s] : G.Light (s \ t) :=
   light_of_subset (t:=s) fun _ h => (HFinset.mem_sdiff.mp h).1
@@ -76,7 +71,6 @@ instance (p : IPred I) (s : HFinset I) [G.Light s] : G.Light (HFinset.filter p s
 instance (p : IPred I) [HFinite (ISub p)] [G.Small (ISub p)] : G.Light (HFinset.ofPred p) := by
   have e : HFinset.pred (HFinset.ofPred p) = p := ipred_ext (by simp)
   exact ⟨by rw [← HFinset.hcard_sub, e]; exact G.small_mod _⟩
-
 
 section
 variable {s : HFinset I} {t : HFinset J} [G.Light s] [G.Light t]
@@ -143,7 +137,6 @@ theorem sumOn_union (hf : Legal f) (h : ∀ i ∈ s, i ∉ t) :
     exact Finset.sum_union (Finset.disjoint_left.mpr h)
   rtrop only [e,A,B,C]
 
-
 theorem sumOn_sdiff (hf : Legal f) (h : s ⊆ t) :
     sumOn (t \ s) f + sumOn s f = sumOn t f := by
   have e : t \ s ∪ s = t := by standardize with h; exact Finset.sdiff_union_of_subset h
@@ -161,7 +154,6 @@ theorem sumOn_le_of_subset (hf : Legal f) (h : s ⊆ t) (z : ∀ i ∈ t, i ∉ 
   rw [← sumOn_sdiff hf h]
   exact le_add_of_nonneg_left (sumOn_nonneg _ hf (fun i hi =>
     (HFinset.mem_sdiff.mp hi).elim (z i)))
-
 
 theorem sumOn_mask {p : I → Prop} [DecidablePred p] (hp : Legal p)
     (e : ∀ i, i ∈ s ↔ i ∈ t ∧ p i) (hf : Legal f) :
@@ -186,7 +178,6 @@ instance (s : HFinset I) (t : HFinset J) [G.Light s] [G.Light t] :
       (HFinset.card s : ℝˢ) * HFinset.card t := by standardize; simp
   exact ⟨by rw [e]; exact (G.light_mod s).mul (G.light_mod t)⟩
 
-
 theorem sumOn_product
     (s : HFinset I) (t : HFinset J) [G.Light s] [G.Light t]
     {f : (I ×ᵢ J) → G.R} (hf : Legal f) :
@@ -210,7 +201,6 @@ theorem sum_prod
     standardize; ext; simp
   simpa only [e] using sumOn_product (HFinset.univ I) (HFinset.univ J) hf
 
-
 section
 variable [G.Small I] {B : I ⟶ᵢ fixed (Type v)}
   [h : ∀ i, G.Small (B i)]
@@ -229,7 +219,6 @@ instance : G.Small (ISigma B) := by
     exact heval_mod _ (by legal) (fun i _ => G.small_mod _)
 
 end
-
 
 end Scale
 
@@ -253,7 +242,6 @@ theorem rexpect_normalize (h : 0 < mass μ) (m : G.res (mass μ) ≠ 0)
   rw [eq_div_iff m,mul_comm]; exact mass_mul_rexpect_normalize μ h hf
 
 end
-
 
 theorem Scale.light_card_pos (G : Scale) {s : HFinset I} [G.Light s] (h : ∃ i, i ∈ s) :
     0 < G.res (HFinset.card s) := by

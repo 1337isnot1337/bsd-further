@@ -6,6 +6,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C10.Qry.Calib
 public import OAI.NumberTheory.BSD.RADCOM.C09.Matrix.Iteration
 public import OAI.NumberTheory.BSD.RADCOM.C10.Sweep.Proof
 import OAI.NumberTheory.BSD.RADCOM.C09.Center.Centering
+import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomRep
@@ -207,7 +208,7 @@ theorem expanded_diag (i : A.Leaf (n+1)) :
   classical
   rcases i with (⟨(i|i),_⟩ | i) <;>
     simp [expanded, expandMat_inl_inl, expandMat_inr_inr, mat, Atom.rawWith,
-      Atom.leafCap, Atom.indD, QMat.one_apply, QMat.diag_apply, ← Quaternion.coe_mul_eq_smul]
+      Atom.leafCap, Atom.indD, QMat.one_apply, ← Quaternion.coe_mul_eq_smul]
 
 theorem wave_col (i j : A.Leaf (n+1)) (h : i ≠ j) :
     Tendsto (fun w => (A.waves (ix n w) i j).q) NW.f (𝓝 (expanded a A n j i)) := by
@@ -367,16 +368,13 @@ theorem sweep_bound (law : Sweep.Law (bare S) a) (hbg : A.bg = 0) (hu : 0 < u)
   exact (tendsto_finsetSum _ (fun i _ => step_limit S A j u hbg n i)).eventually
     (ge_mem_nhds lt)
 
+omit [S.Laws] in
 /-- For a fixed wave index, each horizontal packet loses its mass as its
 offset increases. Continuity then gives convergence of the volume. -/
-theorem late_limit (x : NW) (q : I → ℍ) :
+theorem late_limit [S.Basic] (x : NW) (q : I → ℍ) :
     Tendsto (fun z => S.v (A.leafEdges x) (A.leafWidths x fun i => Pulse.make (q i) z))
       atTop (𝓝 (S.v (A.leafEdges x) (A.leafWidths x 0))) := by
-  have hv : Continuous (S.v (A.leafEdges x)) := by
-    simp only [show S.v (A.leafEdges x) =
-          S.center (A.leafEdges x) ∘ wdiag a from funext fun k => (S.center_wdiag _ k).symm]
-    exact (S.continuous_center _).comp (continuous_wdiag _)
-  apply (hv.tendsto _).comp
+  apply ((S.continuous_v (A.leafEdges x)).tendsto _).comp
   apply tendsto_pi_nhds.mpr
   rintro (⟨(i | j), l⟩ | k)
   · simp only [Atom.leafWidths, Atom.probe, Packet.comass_star,

@@ -156,8 +156,6 @@ def hubReal [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) (J : ℝ) : ℝ 
 
 def vol [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) : ℝ := L.price.vol r g
 
-def total [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) : ℝ := Nat.card R * L.vol r g
-
 /-- Translation invariance for scores. -/
 structure Good (L : Law Site C) : Prop where
   transl

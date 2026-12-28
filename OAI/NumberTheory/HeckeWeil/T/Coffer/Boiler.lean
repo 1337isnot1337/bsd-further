@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.T.Coffer.Stock
+import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 
 /-!
 # Funding powers and substituting the vault alphabet
@@ -42,13 +43,10 @@ lemma mul (h : Fund P U a b) (k : Fund P V a' b') :
 
 lemma pow (h : Fund P U a b) (n : ℕ) :
     Fund P (U ^ n) (n * a) (fun i => n * b i) := by
-  induction n with
-  | zero =>
-    simp only [pow_zero, Nat.cast_zero, zero_mul]
-    exact singleton Bond.one
-  | succ n ih =>
-    simp only [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact ih.mul h
+  intro y hy
+  obtain ⟨x, hx, rfl⟩ := Set.mem_pow_iff_prod.mp hy
+  simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using
+    Bond.prod (P := P) Finset.univ x (fun _ => a) (fun _ => b) (fun j _ => h _ (hx j))
 
 /-- Substitute a complete vault alphabet before selecting a finite
 set of letters. This avoids having to bound the number of vaults

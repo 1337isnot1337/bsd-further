@@ -103,8 +103,6 @@ end
 instance : FiniteDimensional (Ground r) (B K r) := Module.Finite.of_basis (basis r (finBasis ℚ K))
 
 instance : FiniteDimensional ℝ (B K none) := instFiniteDimensionalGround (r := none)
-instance {p : Nat.Primes} : FiniteDimensional ℚ_[p] (B K (some p)) :=
-  instFiniteDimensionalGround (r := some p)
 
 instance : ProperSpace (B K r) := FiniteDimensional.proper (Ground r) _
 

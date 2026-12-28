@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Symbol
+import OAI.NumberTheory.SumRel
 
 /-! # Payment and joint transport for readings -/
 
@@ -76,12 +77,7 @@ lemma add (h : s.Spends X c) (g : s.Spends Y d) :
 lemma sum {ι : Type*} {L : Finset ι} {X : ι → s.Bills} {c : ι → ℝ}
     (h : ∀ j ∈ L, s.Spends (X j) (c j)) :
     s.Spends (fun i => ∑ j ∈ L, X j i) (∑ j ∈ L, c j) := by
-  induction L using Finset.induction with
-  | empty => simpa using zero
-  | @insert j L hj ih =>
-    rw [Finset.forall_mem_insert] at h
-    simp only [Finset.sum_insert hj]
-    exact h.1.add (ih h.2)
+  simpa only [Finset.sum_fn] using sum_rel (R := s.Spends) zero .add h
 
 lemma descend {x : Asset S p u.B} (h : s.Spends (fun i => issue (s.push i) x) c) :
     u.r + x ≤ u.r + cash c :=
