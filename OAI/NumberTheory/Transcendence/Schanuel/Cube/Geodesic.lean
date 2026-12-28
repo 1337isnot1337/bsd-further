@@ -86,7 +86,6 @@ def family (K : Type) [Field K] [Geometry K] : Family where
   good {S} _ _ d := ∃ p : Price K S, p.d = d
   closed _ _ _ := proper.isClosed_range
   pull := by rintro _ _ _ _ _ _ _ ⟨p, rfl⟩ f; exact ⟨_, dist_pull p f⟩
-  smul := by rintro _ _ _ _ ⟨p, rfl⟩ s hs; exact ⟨p.scale s hs.le, rfl⟩
   insert := by
     rintro _ _ _ _ ⟨p, rfl⟩ a b t ht
     obtain ⟨q, e, h⟩ := addSite p a b ht
