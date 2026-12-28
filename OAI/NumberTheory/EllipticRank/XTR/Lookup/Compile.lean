@@ -50,21 +50,16 @@ variable {ok : Perm X → Prop} {m n l : ℕ}
 lemma dirt {p : A → Perm S} (h : Steps Click m p) :
     Steps (Gate ok) m (fun a => dirty (p a)) :=
   h.map dirty (by
-    rintro f ⟨g,hg⟩
-    left
-    refine ⟨g, fun a => ?_⟩
-    dsimp
-    rcases hg a with e|e
-    · left; rw [e,map_one]
-    · right; rw [e])
+    rintro f ⟨g, hg⟩
+    exact Or.inl ⟨g, fun a => map_choice dirty (map_one dirty) (hg a)⟩)
 
+/-- Conjugate the controlled gate by the scratch word. This restores every initial scratch state. -/
 lemma query {p : A → Perm S} (go : Steps Click m p)
-    (back : Steps Click m (fun a => (p a)⁻¹))
     (q : S → Perm X) (h : ∀ s, ok (q s)) :
     Steps (Gate ok) (m+1+m) (fun a => ask (fun s => q (p a s))) := by
   have r : Steps (Gate ok) 1 (fun _ : A => ask q) :=
     .one (.inr ⟨q,h,fun _ => rfl⟩)
-  convert ((dirt back).mul r).mul (dirt go) using 1
+  convert ((dirt go.undo).mul r).mul (dirt go) using 1
   exact funext fun a => Equiv.ext fun _ =>
     Prod.ext ((p a).symm_apply_apply _).symm rfl
 
@@ -73,12 +68,12 @@ lemma layer (mask : Mask A S m n)
     (t : (A → B) → Perm X) (h : ∀ v, ok (t v))
     (add : ∀ v w, t (v+w) = t v * t w) :
     Compiles S ok (n*(m+1+m)) (fun a => t (single a)) := by
-  obtain ⟨r,p,go,back,sum⟩ := mask
+  obtain ⟨r, p, go, sum⟩ := mask
   have z : t 0 = 1 := mul_left_cancel (a := t 0) (by rw [← add,zero_add,mul_one])
 
   unfold Compiles
   convert Steps.series (fun i =>
-    query (go i) (back i) (fun s => t (r i s)) (fun s => h _)) using 1
+    query (go i) (fun s => t (r i s)) (fun s => h _)) using 1
   funext a
   rw [← map_word]
   change ask (fun _ => t (single a)) = _

@@ -78,14 +78,6 @@ lemma shift_steps (c : A → Fin m → Bool) (s : K) :
   · cases h : c a j <;> simp [v, bits, h, shift_zero]
   · rw [word_of_add _ (shift_add T) (shift_zero T), Finset.univ_sum_single (v a)]
 
-lemma shift_back (c : A → Fin m → Bool) (s : K) :
-    Steps Click m (fun a => (shift T (s • bits K (c a)))⁻¹) := by
-  convert shift_steps T c (-s) using 1
-  funext a
-  symm
-  apply eq_inv_of_mul_eq_one_left
-  rw [← shift_add,← add_smul,neg_add_cancel,zero_smul,shift_zero]
-
 /-- Shift by address/parameter and read a vector of Lagrange contributions,
 using binary-linear projection. -/
 lemma field_mask [Module B K] (c : A ↪ (Fin m → Bool))
@@ -97,7 +89,7 @@ lemma field_mask [Module B K] (c : A ↪ (Fin m → Bool))
   let read i (s : V K m × T) (a : A) :=
     f (del (c a) (t i • s.1) * weight t i)
   let move i a := shift T ((t i)⁻¹ • bits K (c a))
-  refine ⟨read, move, fun i => shift_steps T c _, fun i => shift_back T c _,
+  refine ⟨read, move, fun i => shift_steps T c _,
     fun a s => funext fun b => ?_⟩
   have loc i : t i • (move i a s).1 = bits K (c a) + t i • s.1 := by
     change t i • ((t i)⁻¹ • bits K (c a) + s.1) = _
