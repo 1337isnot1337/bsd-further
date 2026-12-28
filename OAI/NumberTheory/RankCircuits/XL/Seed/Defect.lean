@@ -134,6 +134,28 @@ include ses
 omit [Finite G] in
 lemma vanish (a : A) : p (i a) = 0 := (ses.exact _).mpr ⟨_,rfl⟩
 
+/-- Lift each selected sweep to a negative defect. Equal defects force
+the original inputs to agree modulo sweeps, even for a different lift. -/
+lemma boundary {g : G} (gen : Subgroup.zpowers g = Q)
+    {X : Type*} (a : X → A) (sep : ∀ x y, a x - a y ∈ (r.sweep Q).range → x = y)
+    (hit : ∀ x, i (a x) ∈ (s.sweep Q).range) :
+    ∃ e : X ↪ t.Minus Q g, ∀ x (d : (t.sweep Q).ker) b l,
+      e x = t.minus Q g d → p b = d.val → i l = s.sweep Q b → a x - l ∈ (r.sweep Q).range := by
+  choose y hy using hit
+  let c (x) : (t.sweep Q).ker := ⟨p (y x), by
+    rw [AddMonoidHom.mem_ker,← ses.right.map_sweep,hy,ses.vanish]⟩
+  have read (x) (d : (t.sweep Q).ker) (b : B) (l : A) (e : t.minus Q g (c x) = t.minus Q g d)
+      (hb : p b = d.val) (hl : i l = s.sweep Q b) : a x - l ∈ (r.sweep Q).range := by
+    obtain ⟨v,hv⟩ := (t.minus_zero Q g (c x - d)).mp (by rw [map_sub,e,sub_self])
+    obtain ⟨w,rfl⟩ := ses.surj v
+    obtain ⟨u,hu⟩ := (ses.exact (y x - b - s.delta g w)).mp (by
+      rw [map_sub,map_sub,delta_apply,map_sub,ses.right,← delta_apply,hv,hb]
+      exact sub_self _)
+    exact ⟨u,ses.inj (by
+      rw [ses.left.map_sweep,hu,map_sub,delta_apply,map_sub,map_sub,
+        sweep_act _ _ (gen ▸ Subgroup.mem_zpowers g),sub_self,sub_zero,hy,map_sub,hl])⟩
+  exact ⟨⟨(t.minus Q g) ∘ c, fun x z e ↦ sep x z (read x (c z) _ _ e rfl (hy z).symm)⟩, read⟩
+
 /-- If a subgroup module carries an invariant integer coordinate,
 and the coordinate function attains all integers on preimages of
 sweeps, then a lower bound for the quotient's cyclic defects results.
@@ -147,53 +169,30 @@ lemma detects [Finite C] {g : G} (gen : Subgroup.zpowers g = Q)
       ∀ c, t.sweep Q c = 0 → t z c - c ∈ (t.delta g).range) := by
   let k := ZMod (Nat.card Q)
   have : NeZero (Nat.card Q) := ⟨Nat.card_pos.ne'⟩
-  let u := t.minus Q g
-  have mark_zero (b) (a) (e : i a = s.sweep Q b)
-      (v : p b ∈ (t.delta g).range) : (mark a : k) = 0 := by
-    obtain ⟨c,hc⟩ := v
-    obtain ⟨y,rfl⟩ := ses.surj c
-    obtain ⟨d,hd⟩ := (ses.exact (b-s.delta g y)).mp (by
-      rw [map_sub,delta_apply,map_sub,ses.right,← delta_apply,hc,sub_self])
-    have ea : r.sweep Q d = a := ses.inj (by
-      rw [ses.left.map_sweep,hd,map_sub,delta_apply,map_sub,
-        sweep_act _ _ (gen ▸ Subgroup.mem_zpowers g),sub_self,sub_zero,e])
-    let := Fintype.ofFinite Q
-    rw [← ea,sweep_apply,map_sum]
-    simp only [inv,Finset.sum_const,Finset.card_univ,← Nat.card_eq_fintype_card]
-    simp only [k,nsmul_eq_mul,Int.cast_mul,Int.cast_natCast,ZMod.natCast_self,zero_mul]
-  choose a ma ha using (fun x : ZMod (Nat.card Q) ↦ hits (↑x.val))
-  choose b hb using ha
-  let c (x : k) : (t.sweep Q).ker := ⟨p (b x), by
-    rw [AddMonoidHom.mem_ker, ← ses.right.map_sweep, hb,ses.vanish]⟩
-  have unique (x : k) (d : (t.sweep Q).ker) (y : B) (l : A)
-      (eq : u (c x) = u d) (e : p y = d) (f : i l = s.sweep Q y) :
-      x = (mark l : k) := by
-    have key := mark_zero (b x-y) (a x-l) (by rw [map_sub,map_sub,hb,f]) (by
-      rw [map_sub,e]
-      exact (t.minus_zero Q g (c x-d)).mp
-        (show u _ = _ from by rw [map_sub,eq,sub_self]))
-    simpa [ma,k, sub_eq_zero] using key
-  have inj : Function.Injective (u ∘ c) := by
-    intro x y eq
-    simpa [ma,k] using unique x (c y) (b y) (a y) eq rfl (hb _).symm
+  choose a ma ha using fun x : k ↦ hits x.val
+  have known (x : k) (l : A) (h : a x - l ∈ (r.sweep Q).range) : x = (mark l : k) := by
+    obtain ⟨w,hw⟩ := h
+    have sync : r.Sync (trivial G ℤ) mark := inv
+    have e := sync.map_sweep Q w
+    rw [hw,map_sub,ma,sweep_card _ _ (show mark w ∈ (trivial G ℤ).fixed Q from fun _ _ ↦ rfl)] at e
+    simpa [k, nsmul_eq_mul, sub_eq_zero] using congrArg (Int.castAddHom k) e
+  obtain ⟨e,read⟩ := ses.boundary Q gen a (fun x y h ↦ by simpa [ma,k] using known x (a y) h) ha
   rw [t.defect_size Q gen]
   have ck : Nat.card k = Nat.card Q := by simp [k,Nat.card_eq_fintype_card,ZMod.card]
-  have le := Nat.card_le_card_of_injective _ inj
-  refine ⟨ck.symm.trans_le le, fun ge z hz d hd ↦ ?_⟩
-  have surj := (inj.bijective_of_nat_card_le (ge.trans_eq ck.symm)).surjective
-  have eq (y : B) (l : A) (D : (t.sweep Q).ker) (e : p y = D) (f : i l = s.sweep Q y) :
-      u D = u (c (mark l)) := by
-    obtain ⟨x,hx⟩ := surj (u D)
-    rw [← unique x D y l hx e f]
-    exact hx.symm
+  refine ⟨ck.symm.trans_le (Nat.card_le_card_of_injective _ e.injective), fun ge z hz d hd ↦ ?_⟩
+  have surj := (e.injective.bijective_of_nat_card_le (ge.trans_eq ck.symm)).surjective
+  have eq (y : B) (l : A) (D : (t.sweep Q).ker) (h : p y = D.val) (f : i l = s.sweep Q y) :
+      t.minus Q g D = e (mark l) := by
+    obtain ⟨x,hx⟩ := surj (t.minus Q g D)
+    rw [← known x l (read x D y l hx h f), hx]
   obtain ⟨y,hy⟩ := ses.surj d
   obtain ⟨l,hl⟩ := (ses.exact (s.sweep Q y)).mp (by rw [ses.right.map_sweep,hy,hd])
   let D : (t.sweep Q).ker := ⟨d,hd⟩
   let Z : (t.sweep Q).ker := ⟨t z d, by
     rw [AddMonoidHom.mem_ker, ← t.central_sweep Q hz, hd, map_zero]⟩
-  exact (t.minus_zero Q g (Z-D)).mp (show u (Z-D) = 0 from by
-    rw [map_sub,eq y l D hy hl,eq (s z y) (r z l) Z (by rw [ses.right,hy])
-      (by rw [ses.left,hl,s.central_sweep Q hz]), inv, sub_self])
+  apply (t.minus_zero Q g (Z-D)).mp
+  rw [map_sub,eq y l D hy hl,eq (s z y) (r z l) Z (by rw [ses.right,hy])
+    (by rw [ses.left,hl,s.central_sweep Q hz]),inv,sub_self]
 
 end Short
 
