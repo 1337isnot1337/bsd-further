@@ -294,13 +294,6 @@ lemma usc_score (tp : Tendsto p l (𝓝 x)) (tz : Tendsto z l (𝓝 t))
   simp only [score, le_sub_iff_add_le] at hp ⊢
   exact h.usc.mem_of_tendsto (tp.prodMk_nhds (tv.add (tz.mul tp.len))) hp
 
-lemma opt_limit (tp : Tendsto p l (𝓝 x)) (tz : Tendsto z l (𝓝 t))
-    (reg : ∀ᶠ i in l, D.Reg (p i))
-    (top : Tendsto (fun i ↦ D.score (z i) (p i)) l (𝓝 (D.H t))) :
-    D.Opt t x :=
-  let ⟨a,b⟩ := h.usc_score tp tz top (reg.mono fun _ r ↦ ⟨r, le_rfl⟩)
-  ⟨a, (h.score_le_H t a).antisymm b⟩
-
 end ClosedLaw
 end Deg
 

@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C11.Grid
 open C11EC Sheet SectCode OAI.NumberTheory.HeckeWeil.AR Rand OAI.NumberTheory.RankCircuits.Mean Filter Topology
 
 variable {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg] {V : C.Ob}
-  {I Λ J : Type} [Fintype I] [Fintype Λ] [Fintype J] [CodeFacts]
+  {I Λ J : Type} [Fintype I] [Fintype Λ] [Fintype J]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   (F : J → C.Cut) {a : J → ℝ}
 
@@ -56,7 +56,7 @@ private lemma forecast (ha : ∀ j, 0 ≤ a j) (t u) {ε} (hε : 0 < ε) :
       (.add (.const _) (.sub (.const _) bd)) fun b ↦
         (ht.gap_le (ry b) hx t u).trans_eq (add_comm ..)).trans sl
 
-omit [C.Complete] [C.Reg] [Fintype Λ] [CodeFacts] in
+omit [C.Complete] [C.Reg] [Fintype Λ] in
 private lemma Center.high {g : Grid V I Λ} {A x F t n H Y}
     (h : g.Center A x F a t n H Y) {G : Twist}
     (hle : (G.deg : ℝ) ≤ (mass a - t) * vol n + 2) :

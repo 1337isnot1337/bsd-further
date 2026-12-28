@@ -65,8 +65,6 @@ lemma Hmap_sum [Fintype ι] {f : ι → Matrix p m X.Fn}
 /-- Congruence of cohomology under literal equality of bundles. -/
 def Hcongr {V' : Bundle X m} (e : V = V') (n : ℕ) : V.H n ≃ₗ[A] V'.H n := e ▸ LinearEquiv.refl _ _
 
-@[simp] lemma Hcongr_rfl : Hcongr (V := V) rfl n = LinearEquiv.refl _ _ := rfl
-
 end Bundle
 
 namespace Line
@@ -98,11 +96,6 @@ lemma Hmap_smul (hs : s ∈ (M-L).sects) (r : A) (x : L.H n) :
     Hmap ((M-L).sects.smul_of_tower_mem r hs) n x = r • Hmap hs n x :=
   Bundle.Hmap_smul (bundle_hom hs) r x
 
-def Hhom (L M : Line X) (n : ℕ) : (M-L).sects →ₗ[A] L.H n →ₗ[A] M.H n where
-  toFun s := Hmap s.2 n
-  map_add' s t := LinearMap.ext (Hmap_add s.2 t.2)
-  map_smul' r s := LinearMap.ext (Hmap_smul s.2 r)
-
 lemma Hmap_toH0 (hs : s ∈ (M-L).sects) (t : L.sects) :
     Hmap hs 0 (L.toH0 t) = M.toH0 (Γmap hs t) := by
   unfold Hmap toH0
@@ -132,10 +125,6 @@ lemma nonempty_H_equiv (h : L.pic = M.pic) (n : ℕ) :
     Nonempty (L.H n ≃ₗ[A] M.H n) := by
   obtain ⟨_,hs,u⟩ := pic_eq.mp h
   exact ⟨Hequiv hs u n⟩
-
-def Hcongr (h : L = M) (n : ℕ) : L.H n ≃ₗ[A] M.H n := Bundle.Hcongr (congrArg bundle h) n
-
-@[simp] lemma Hcongr_rfl : Hcongr (L := L) rfl n = LinearEquiv.refl _ _ := rfl
 
 lemma Concentrated.of_pic {i : ℕ} (h : L.Concentrated i) (e : L.pic = M.pic) :
     M.Concentrated i :=

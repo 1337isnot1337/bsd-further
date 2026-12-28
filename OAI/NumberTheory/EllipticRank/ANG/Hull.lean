@@ -60,6 +60,13 @@ lemma side_cone {f : Face ι} (m : k.carrier ⊆ side f) {p : Mom ι} (hp : p �
   rw [map_smul]
   exact mul_nonpos_of_nonneg_of_nonpos t0 (m h)
 
+lemma side_strict {f : Face ι} (ne : f ≠ 0) (low : k.carrier ⊆ side f)
+    {p : Mom ι} (m : p ∈ interior k.cone) : f p < 0 := by
+  have h : k.cone ⊆ f ⁻¹' Iic 0 := fun _ => side_cone low
+  have t := interior_mono h m
+  rw [interior_half ne] at t
+  exact t
+
 lemma hull_side {f : Face ι} (m : k.carrier ⊆ side f) (j : l.carrier ⊆ side f) :
     (hull k l).carrier ⊆ side f := by
   intro x hx

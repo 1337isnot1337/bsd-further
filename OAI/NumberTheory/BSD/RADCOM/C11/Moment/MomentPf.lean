@@ -2,7 +2,6 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.StageE
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.EC.C11.Incidence
 public import OAI.NumberTheory.BSD.RADCOM.EC.Width.Poincare
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Positive
@@ -49,7 +48,6 @@ end Moment
 /-- For each word, a valid corridor and its trial passages give the moment bound.
 The album construction uses these bounds and the grade laws to build the frames. -/
 public theorem exists_frames
-    [C11EC.CodeFacts] [C11EC.IncidenceFacts] [C11EC.PathFacts]
     {u : Ultrafilter ℕ} {C D : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact] [C.PureRects]
     [C.Length] [C.ProductLength] [C.Complete] [C.Linear KB] [C.Compatible KB] [D.Ab] [D.Tensor]
     [D.Rectangle] [D.Biexact] [D.PureRects] [D.Length] [D.ProductLength] [D.Complete] [D.Linear KB]

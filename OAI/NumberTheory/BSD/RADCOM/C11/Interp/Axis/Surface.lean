@@ -82,7 +82,6 @@ lemma Well.cofinal (ha : Well T L B) (S : Finset Tor2) :
 end Shape
 
 namespace Test
-variable [C11EC.PathFacts]
 variable (h : Test gr ops sel T)
 variable {L : Line surf} {B : BMat} {t : Λ} {f : Tor2 → D.El}
 include h
@@ -146,7 +145,7 @@ end Test
 
 namespace Sharp
 
-variable [C11EC.PathFacts] {L : Line surf} {B : BMat}
+variable {L : Line surf} {B : BMat}
 
 lemma surf_perfect (h : Sharp gr ops sel T) (ha : Well T L B) :
     Perfect sel (gr.grSurfSec ops L B) (surfBig T B) (fun t => (B + T t).det) where

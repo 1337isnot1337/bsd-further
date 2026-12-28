@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Cofinal
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.PathFacts
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.Combine
 import OAI.NumberTheory.BSD.RADCOM.C11.Interp.GrSecBasic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Tensor
@@ -20,7 +19,6 @@ variable {Λ : Type} [Fintype Λ] {X : (ω : Ω) → (C ω).Ob}
 variable {gr : GrAssign X W} {ops : (ω : Ω) → GaugeOp (X ω) I}
 variable {sel : Selector W.End Λ} {T : Λ → Matrix I I ℤ}
 variable {P : GaugeOp W I}
-variable [C11EC.PathFacts]
 variable {I₁ Λ₁ : Type} [Fintype I₁] [Fintype Λ₁]
 variable {X₁ : (ω : Ω) → (C ω).Ob} {W₁ : D.Ob}
 variable {gr₁ : GrAssign X₁ W₁} {ops₁ : (ω : Ω) → GaugeOp (X₁ ω) I₁}
@@ -29,7 +27,7 @@ variable {P₁ : GaugeOp W₁ I₁}
 variable {f : ∀ ω, (C ω).Arr} {F : D.Arr}
 
 section
-omit [D.Linear KB] [D.Length] [C11EC.PathFacts]
+omit [D.Linear KB] [D.Length]
 
 theorem arr_cols_eq {ι : Type} [Finite ι] (p : W.End) : (p.cols ι).arr = p.arr.cols ι :=
   W.colsMap_eq _ p.on
@@ -84,7 +82,7 @@ variable {gr₂ : GrAssign X₂ W₂} {ops₂ : (ω : Ω) → GaugeOp (X₂ ω) 
 variable {sel₂ : Selector W₂.End Λ₂} {T₂ : Λ₂ → Matrix I₂ I₂ ℤ}
 variable {P₂ : GaugeOp W₂ I₂}
 
-omit [D.Linear KB] [D.Length] [C11EC.PathFacts] in
+omit [D.Linear KB] [D.Length] in
 theorem extendTensor {p : W.End} (hf : F :ₒ W₁ * W₂ ⟶ W)
     (q₁ : W₁.End) (q₂ : W₂.End)
     (h : F ⊚ (q₁.arr * q₂.arr) = p.arr ⊚ F) {ι : Type} [Finite ι] {U V : D.Cut}
@@ -155,7 +153,7 @@ theorem product_eq
 
 open Filter
 
-public theorem productMatch [CodeFacts] : gr.MatchAt ops sel T P w := by
+public theorem productMatch : gr.MatchAt ops sel T P w := by
   refine cofinal_match h comm ?_
   intro a t b
   let v₁ := fun i => qval (T₁ i) (w ∘ l₁)

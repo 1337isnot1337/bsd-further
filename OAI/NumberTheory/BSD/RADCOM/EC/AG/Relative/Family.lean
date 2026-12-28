@@ -107,10 +107,6 @@ def Iso.trans (u : Iso M N) (v : Iso N P) : Iso M P where
   app q := (u.app q).trans (v.app q)
   natural q f x := by rw [LinearEquiv.trans_apply, v.natural, u.natural]; rfl
 
-def Hom.pull (u : Hom M N) (a : X ⟶ Y) : Hom (M.pull a) (N.pull a) where
-  app q := u.app (q.post a)
-  natural q := u.natural (q.post a)
-
 def Iso.pull (u : Iso M N) (a : X ⟶ Y) : Iso (M.pull a) (N.pull a) where
   app q := u.app (q.post a)
   natural q := u.natural (q.post a)

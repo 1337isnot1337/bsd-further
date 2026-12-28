@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Patch
@@ -65,7 +66,7 @@ lemma triform_diff (hf : Fuel z C) (hg : 32 ≤ g)
 
 lemma read6 (hf : Fuel z C) (hg : 32 ≤ g)
     {x : G.Signal} {a : ℝ}
-    (hx : Width z a x) {u : Cuts} (hu : u.length = 6) :
+    (hx : Width z a x) {u : Cuts} (hu : u.length ≤ 6) :
     G.Get g (fun U =>
       ∃ y : G.Signal, Width z (a+10*C*g) y ∧ (x = 0 → y = 0) ∧
         ∀ w ∈ U, w.Reads u x y) := by
@@ -116,7 +117,8 @@ lemma correct_one (hf : Fuel z C) (hx : Allows z C r.p cost v x)
   have hr := r.big
   have hc := hf.big
   have hg : 32 ≤ 10^14*r.p := by cash
-  refine (Get.batch (fun j => G.read6 hf hg (sm j) (a.tile.length j)) _
+  refine (Get.batch (fun j => G.read6 hf hg (sm j)
+    ((a.tile.length j).le.trans (by decide))) _
     (by rw [Fintype.card_fin]; lcash)).bind le_rfl ?_
   intro U h
   choose f fw f0 read using h

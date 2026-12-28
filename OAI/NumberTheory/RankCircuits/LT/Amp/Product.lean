@@ -138,8 +138,6 @@ def prodBilin : Amp X →ₗ[ℂ] Amp Y →ₗ[ℂ] Amp (X × Y) :=
       intro f g hf hg
       simp only [smul_apply, prod_apply_mul _ _ hf hg, mul_left_comm _ c])
 
-@[simp] lemma prodBilin_apply (A : Amp X) (B : Amp Y) : prodBilin A B = A.prod B := rfl
-
 @[simp] lemma zero_prod (B : Amp Y) :
     (0 : Amp X).prod B = 0 :=
   map_zero (prodBilin.flip B : Amp X →ₗ[ℂ] _)
