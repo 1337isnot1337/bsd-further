@@ -1,5 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+import Mathlib.RingTheory.WittVector.Compare
+import Mathlib.RingTheory.WittVector.Teichmuller
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Sight
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Bands
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Face
@@ -11,56 +13,22 @@ open North Gal Function
 
 variable {p : Nat.Primes}
 
-private def Canon (a : F p) (u : ℤ_[p]) := 𝔯 p u = a ∧ (u = 0 ∨ u ^ ((p : ℕ) - 1) = 1)
-
-private lemma nd (p : Nat.Primes) : ¬ (p : ℕ) ∣ (p : ℕ)-1 :=
-  Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt p.2.one_lt) (Nat.sub_lt p.2.pos Nat.zero_lt_one)
-
-private lemma exists_canon (a : F p) : ∃ u, Canon a u := by
-  by_cases ha : a = 0
-  · exact ⟨0,(map_zero _).trans ha.symm,Or.inl rfl⟩
-  obtain ⟨x,hx,e⟩ := lift_root p (a := algebraMap (F p) (kL p) a)
-    (by rw [← map_pow,ZMod.pow_card_sub_one_eq_one ha,map_one]) (nd p)
-  have fix (g : G p) : g x = x := eq_root p
-    (by rw [← map_pow,e,map_one]) e (nd p) (by rw [← air_small,hx,AlgEquiv.commutes])
-  obtain ⟨u,rfl⟩ := gloc_fixed_int p fix
-    (norm_of_root p (Nat.sub_pos_of_lt p.2.one_lt).ne' e).le
-  rw [small_int] at hx
-  exact ⟨u,(algebraMap _ _).injective hx,
-    Or.inr (ink_injective p (by rw [map_pow,map_one]; exact e))⟩
-
-private lemma canon_unique {a : F p} {x y} (hx : Canon a x) (hy : Canon a y) : x = y := by
-  by_cases ha : a = 0
-  · have eq {x} (h : Canon a x) : x = 0 := by
-      apply h.2.resolve_right
-      intro e
-      apply zero_ne_one' (F p)
-      have := congrArg (𝔯 p) e
-      rwa [map_pow,h.1,ha,zero_pow (Nat.sub_pos_of_lt p.2.one_lt).ne',map_one] at this
-    exact (eq hx).trans (eq hy).symm
-  have root {x} (h : Canon a x) : ink p x ^ ((p : ℕ)-1) = 1 := by
-    rw [← map_pow,h.2.resolve_left _,map_one]
-    rintro rfl
-    exact ha (h.1.symm.trans (map_zero _))
-  apply ink_injective p
-  apply eq_root p (root hx) (root hy) (nd p)
-  simpa only [ink,small_int] using congrArg (algebraMap (F p) (kL p)) (hx.1.trans hy.1.symm)
-
+/-- The Teichmüller lift under the identification of Witt vectors over `F p` with `ℤ_[p]`. -/
 @[no_expose]
-def teich (p : Nat.Primes) : F p →* ℤ_[p] where
-  toFun a := (exists_canon a).choose
-  map_one' := canon_unique (exists_canon _).choose_spec ⟨map_one _, Or.inr (one_pow _)⟩
-  map_mul' a b := by
-    have x := (exists_canon a).choose_spec
-    have y := (exists_canon b).choose_spec
-    refine canon_unique (exists_canon _).choose_spec ⟨by rw [map_mul, x.1, y.1], ?_⟩
-    rcases x.2 with e | e
-    · exact Or.inl (by rw [e, zero_mul])
-    rcases y.2 with f | f
-    · exact Or.inl (by rw [f, mul_zero])
-    exact Or.inr (by rw [mul_pow, e, f, one_mul])
+def teich (p : Nat.Primes) : F p →* ℤ_[p] :=
+  (WittVector.equiv p).toRingHom.toMonoidHom.comp (WittVector.teichmuller p)
 
-lemma red_teich (a : F p) : 𝔯 p (teich p a) = a := (exists_canon a).choose_spec.1
+lemma red_teich (a : F p) : 𝔯 p (teich p a) = a := by
+  -- The constant coefficient is a ring map to the prime field, hence reduction modulo p.
+  let e := WittVector.equiv p
+  let f : ℤ_[p] →+* F p := WittVector.constantCoeff.comp e.symm.toRingHom
+  have h := Sight.map_padic_smul f.toAddMonoidHom (teich p a) 1
+  change f (teich p a * 1) = 𝔯 p (teich p a) * f 1 at h
+  rw [mul_one, map_one, mul_one] at h
+  rw [← h]
+  change WittVector.constantCoeff (e.symm (e (WittVector.teichmuller p a))) = a
+  rw [e.symm_apply_apply]
+  exact WittVector.teichmuller_coeff_zero p a
 
 def rev {M : Type} [CommMonoid M] (r : G p →* M) : G p →* M where
   toFun g := r g⁻¹
