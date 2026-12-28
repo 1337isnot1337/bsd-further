@@ -52,24 +52,4 @@ theorem exists_lambertData_of_off :
   · rw [weierY, Y_formula h, mul_div_cancel_left₀ _ (pow_ne_zero _ tatePeriod_ne_zero)]
     rfl
 
-/-- The normalized coordinates have Lambert series expansions. -/
-theorem exists_lambertData :
-    ∃ L : LambertData, ∀ (τ : ℍ) (t q u v : ℂ),
-      Complex.exp (ω * (τ : ℂ)) = q → Complex.exp (ω * t) = u → u * v = q → LambertDomain q u
-        → LambertDomain q v
-        → t ∉ lat τ ∧ weierX τ t = L.X q u v ∧ weierY τ t = L.Y q u v := by
-  obtain ⟨L, formula⟩ := exists_lambertData_of_off
-  refine ⟨L, ?_⟩
-  intro τ t q u v hq hu e huv hv
-  change ex τ = q at hq
-  change ex t = u at hu
-  subst hq
-  subst hu
-  have h : t ∉ lat τ := by
-    rw [ex_reflected e] at hv
-    rw [← theta_zero_iff]
-    exact div_ne_zero (mul_ne_zero (mul_ne_zero (ex_ne _) (P_ne huv.1 huv.2)) (P_ne hv.1 hv.2))
-      (theta_den τ)
-  exact ⟨h, (formula τ t _ _ v rfl rfl e h).2⟩
-
 end OAI.NumberTheory.Transcendence.MixedTate.Elliptic
