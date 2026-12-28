@@ -596,7 +596,7 @@ theorem pay_net {v : W.Place} {T : ℝ} {C : W.C.Ob} (r : v.Rate T C)
   rw [pay_sub, pay_const_mul, i, pay_const_mul, hy.simple.pay_len hy.host, W.rk_H]
   ring
 
-variable [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [DrumAPI] [Reception] [FiniteSurvival]
 
 theorem finish {P : Plan D B Δ} {F : ℝ → Thread W} {T e : ℝ}
     {x y : W.G.Back.NFlag} {Q : ℝ → ℝ → W.C.Back.Cut} {G J : ℝ → Strip W}

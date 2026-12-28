@@ -33,7 +33,7 @@ lemma selective (m) : Selective (h.wire.src.obj c) (fun i => h.wire.f m (u i) c)
     (fun i => ((z.hom m (u i)).on hc).src)
 
 include hw
-variable [EvalFlatTheory] [Infinite J]
+variable [Infinite J]
 
 lemma component (hd : 0 < d) (m j) :
     ω.len.arr (h.wire.f m j c) = (F.glow ω m c / k) / N := by
@@ -66,7 +66,7 @@ lemma rank [T.Laws] [Pen.Laws] [W.C.Compatible KB]
 end
 
 variable
-  [EvalFlatTheory] [Infinite J] [T.Laws] [Pen.Laws] [W.C.Compatible KB]
+  [Infinite J] [T.Laws] [Pen.Laws] [W.C.Compatible KB]
   (e : Engine d ω Y)
   {s : Fin 4 → ℍ} {a p : ℤ}
 include e
@@ -96,7 +96,7 @@ lemma bounded {r b R t}
   refine (sub_le_sub le le_rfl).trans ?_
   simpa only [h.rank wide yn wn sites e.pos, ← Finset.sum_div] using bound hε.1 m
 
-omit h e [EvalFlatTheory] [Pen.Laws] in
+omit h e [Pen.Laws] in
 private lemma large (k : ℕ) (hk : 0 < (k : ℝ)) {g : ℝ} (hg : 0 < g) (z : ℝ) :
     ∃ N : ℕ, (k : ℚ) < N ∧ z < (N / (k : ℝ)) * g / k := by
   obtain ⟨N,hN⟩ := exists_nat_gt (max (k : ℝ) (z * k / g * k))

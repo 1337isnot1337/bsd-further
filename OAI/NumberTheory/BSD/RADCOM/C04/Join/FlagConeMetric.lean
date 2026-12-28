@@ -18,8 +18,6 @@ variable {ι : Type*} {l : Filter ι}
 section Integral
 open intervalIntegral
 
-attribute [local instance] cutTheoryCone
-
 private lemma layer {N : Type*} [RankLat N] [FTh N] {x : F N} {a b : ℝ}
     (hab : a ≤ b) (hx : InCap a b x) :
     len x = (∫ t in a..b, len (cut x t)) + total N * a := by
@@ -40,7 +38,6 @@ private lemma layer {N : Type*} [RankLat N] [FTh N] {x : F N} {a b : ℝ}
 private lemma area_formula {N : Type*} [RankLat N] [FTh N] {x y : F N} {a b : ℝ}
     (hab : a ≤ b) (hx : InCap a b x) (hy : InCap a b y) :
     dist x y ^ 2 = 2 * ∫ t in 0..(b - a), call x y t + call y x t := by
-  let := FTh.theory N
   rw [integral_of_le (sub_nonneg.mpr hab), ← area_bt, area]
   congr 1
   apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
@@ -50,8 +47,6 @@ private lemma area_formula {N : Type*} [RankLat N] [FTh N] {x y : F N} {a b : �
     gap_of_le (hx.2.trans ((anchor_mono (by linarith : b ≤ a+t)).trans (hy.shift _).1)), add_zero]
 
 end Integral
-
-attribute [local instance] cutTheoryCone
 
 variable [l.NeBot] {r : ι → ℝ}
 variable {L : ι → Type*} [∀ i, RankLat (L i)] [∀ i, FTh (L i)]

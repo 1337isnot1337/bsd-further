@@ -9,7 +9,7 @@ public import OAI.NumberTheory.HeckeWeil.AR.Area
 
 Finite-measure uniqueness, dominance and second moment.
 
-Includes proof of `StrikeAPI`. Uniqueness is by tail masses via left derivatives.
+Uniqueness is by tail masses via left derivatives.
 Under equal-mass and equal-mean assumptions, strike dominance implies superiority
 in second moment; strict dominance at any strike makes that superiority strict when
 second moments are finite, by the area formula.
@@ -283,10 +283,5 @@ lemma dominance (hμ : Integrable (fun t => t ^ 2) μ) (hν : Integrable (fun t 
     linarith [E (mem_Ici.mpr (neg_nonneg.mpr r)), h s, h (-s)]
 
 end Strike
-
-lemma strikeAPI : StrikeAPI where
-  strike_ext := Strike.ext
-  strike_secant h _ _ := Strike.secant h
-  strike_dominance := Strike.dominance
 
 end OAI.NumberTheory.HeckeWeil.AR

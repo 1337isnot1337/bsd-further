@@ -29,12 +29,10 @@ abbrev U := Ultra.standard
 variable {S : ℕ → Sys s ν} {T : ℕ → Stage ν}
   (g : ∀ n, GaussianLift (S n) (T n))
 
-abbrev stage [ResetAPI] (T : ℕ → Stage ν) :=
+abbrev stage (T : ℕ → Stage ν) :=
   Ultra.stage U (fun i => T i.down)
 
 abbrev r := into U (fun i => (g i.down).r)
-
-variable [ResetAPI]
 
 abbrev images (x : ∀ n, (S n).G A) (i : I) := (g i.down).gen (x i.down)
 abbrev views (v) (x : ∀ n, (S n).L v A) (i : I) := (g i.down).loc v (x i.down)
@@ -60,8 +58,6 @@ lemma loc_lim {v} {x : ∀ n, (S n).L v A} {d : ℝ}
   rw [loc_eq g hn.lim_pt]
   exact hn.lim_pt
 
-variable [StrikeAPI] [DisplAPI.{1}]
-
 lemma gen_lim {x : ∀ n, (S n).G A} {d : ℝ}
     (hx : ∀ᶠ n in atTop, size (x n)^2 = d) :
     Lim (images g x) (gen g x).val := by
@@ -80,7 +76,6 @@ lemma height {x : ∀ n, (S n).G A} {d : ℝ}
   stage_le (gen_lim g hx) ((down.eventually hc).mono fun i hi =>
     ((g i.down).height _).trans hi)
 
-omit [ResetAPI] [StrikeAPI] [DisplAPI.{1}] in
 lemma anchor_sq (G : ℕ → Geo s) (A : Reg s) (t : ℝ) :
     ∀ᶠ n in atTop, size (anch (G n) A t)^2 = A.rate * t^2 :=
   .of_forall fun n => by rw [anch, size_sq_anchor, (G n).rate_eq]
@@ -107,7 +102,6 @@ variable (h : ∀ n, (g n).Persistent)
     exact ((g i.down).solar v _).symm.trans
       (congrArg _ (((S i.down).solar v).anchor t))
 
-omit [ResetAPI] [StrikeAPI] [DisplAPI.{1}] in
 lemma emits {F : Frame} {r : Recode (Ent.frame s) F} {W : Web F} {G : Geo s}
     (e : Site G W r) {x : G A} {y : G B} {f : Value A B}
     (h : Emit x f y) : Emits r (e x) f (e y) := by
@@ -283,7 +277,7 @@ lemma landed (h : StepRelays u.step) :
 
 end
 
-variable [RescaleAPI.{1}] [ResetAPI] [StrikeAPI] [DisplAPI.{1}]
+variable [RescaleAPI.{1}]
 
 lemma land {ok final : Stage ν → Prop} (hk : Stable ok)
     (hf : Finishable ok final) (ht : ok T) (htrim : T.Trimmed) (b : Full s T) :

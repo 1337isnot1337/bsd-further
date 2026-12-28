@@ -8,7 +8,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.LinearDefs
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.ReturnTheory
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Fire
 import OAI.NumberTheory.BSD.RADCOM.C07.C.Unary.Spectator
@@ -26,7 +26,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Rot
 open Sheet Pen Filter Topology
 open scoped Quaternion
 
-private theorem single [Laws] [Eul.GramTheory]
+private theorem single [Laws]
     {T : Tower} {r : Recipe} {N G : Sheet} [T.Laws]
     [N.Tensor] [N.Linear KB] [N.Ab] [N.Length] [N.Rectangle] [N.Biexact]
     [N.Compatible KB] [N.ProductLength] [N.Ranked]
@@ -61,7 +61,7 @@ private theorem single [Laws] [Eul.GramTheory]
   exact (k hv).accepts hg' hu hc.stage hc.flat
     (fun hm => (hc.axes hm).2.2.1 rfl) (fun hm => (hc.axes hm).2.2.2 rfl)
 
-public theorem universal_neutral [Laws] [Eul.GramTheory]
+public theorem universal_neutral [Laws]
     [Coh.NSatTheory] [Coh.ReturnTheory.{0}] [Coh.Limit.Theory.{0}]
     {T : Tower} [T.Laws]
     {W : Coh} [W.Core] [W.Linear KB] [W.Dense] [W.Trimmed] [W.Monster] [W.Scaled]

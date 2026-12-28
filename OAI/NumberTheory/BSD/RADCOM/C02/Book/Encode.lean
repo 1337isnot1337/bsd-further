@@ -60,12 +60,12 @@ lemma free_compl [BackAPI] {A : W.C.Ob} {x y : W.G.Back.NFlag}
 
 variable {B : W.Book} {α β : Type} (e : B.Enc α)
 
-variable [BackAPI] [StrikeAPI]
+variable [BackAPI]
 
 lemma mean_read' {r : α → β} (hr : Uniform r) : (e.read r).mean = 0 := by
   have l := e.law_read' hr
   rw [NFlag.law] at l
-  have m := @displ_mean _ inferInstance inferInstance 0 (e.read r).val
+  have m := displ_mean 0 (e.read r).val
   rw [l, integral_id_gaussianReal, len_zero, sub_zero] at m
   exact m.symm
 
@@ -96,7 +96,7 @@ lemma read_subsingleton' [Subsingleton β] (r : α → β) :
   flag_at (W.H e.box) at h ⊢
   rw [anchor_zero]; exact size_eq_zero.mp h
 
-omit [BackAPI] [StrikeAPI] in
+omit [BackAPI] in
 lemma fourth {x p l : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (hl : 0 ≤ l)
     (h : x ^ 2 ≤ 64 * (2 * √p + p * l)) :
     x ≤ 1000 * (l + 1) * √(√p) := by
@@ -155,7 +155,7 @@ lemma laws [W.Strict] [W.TensorCompat] : Laws B where
 
 end Enc
 
-public theorem encAPI [BackAPI] [StrikeAPI] : EncAPI where
+public theorem encAPI [BackAPI] : EncAPI where
   laws _ := Enc.laws
 
 end OAI.NumberTheory.BSD.RADCOM.Coh.Book

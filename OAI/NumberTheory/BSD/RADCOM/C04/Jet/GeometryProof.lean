@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Geometry
 public import OAI.NumberTheory.BSD.RADCOM.EC.Coord.RowAPI
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.Fronts
 import OAI.NumberTheory.BSD.RADCOM.C04.Jet.ChartProof
 
@@ -14,11 +14,9 @@ namespace OAI.NumberTheory.BSD.RADCOM.Jet
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable [CutAPI.{1}]
+variable {T : First} [T.Valid] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι}
 
-lemma assemble_geometry {T : First} [T.Valid] {E : Curve}
-    {ι : Type} [Fintype ι] [DecidableEq ι]
-    {p : Page T E ι} (hp : p.Valid) : p.Geometry where
+public theorem Page.Valid.geo (hp : p.Valid) : p.Geometry where
   valid := hp
   portrait hP hU h := hp.portrait hP (Page.desc hU) h
   event_congr := p.event_congr'
@@ -36,8 +34,6 @@ lemma assemble_geometry {T : First} [T.Valid] {E : Curve}
     (hp.independent_front hw C i P hP inj d hd sum).len_iSup
   level_sweep hw C _ _ hP hb t := hp.level_sweep hw C hP hb t
 
-public theorem geometryAPI : GeometryAPI where
-  geometry hp := assemble_geometry hp
-  charts hp := (assemble_geometry hp).charts
+public theorem Page.Valid.charts (hp : p.Valid) : p.HasCharts := hp.geo.charts
 
 end OAI.NumberTheory.BSD.RADCOM.Jet

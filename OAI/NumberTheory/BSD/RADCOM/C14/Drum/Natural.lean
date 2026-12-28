@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Optic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Reg
@@ -145,7 +146,7 @@ theorem early_cyl_le (f : D.Bright F) (a : W.Register A) (w) :
     D.v.bar_full hd a.bundle]
   exact Cut.rmul_mono (f.receives h B w hs d hd) le_rfl
 
-variable [FiniteSurvival] [Reel.Entropy]
+variable [FiniteSurvival]
 
 theorem early_cyl (f : D.Bright F) (a : W.Register A) (hw : 0 ≤ w) :
     (D.extend A).early (cyl F A) w = D.early F w * (W.H A).full := by

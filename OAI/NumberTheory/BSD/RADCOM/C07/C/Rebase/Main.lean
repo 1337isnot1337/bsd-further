@@ -164,7 +164,7 @@ end Rot
 open PhaseV Rot
 
 theorem PhaseV.RebaseTheory.built
-    [Laws] [Eul.GramTheory] [Coh.NSatTheory] [Coh.ReturnTheory.{0}] [Coh.Limit.Theory.{0}]
+    [Laws] [Coh.NSatTheory] [Coh.ReturnTheory.{0}] [Coh.Limit.Theory.{0}]
     [RTheory] [MaskTheory] [VMark.PECTheory] [Coh.HJetAPI] [VMark.JointTheory]
     [VMark.VerticalTheory] [JetLaw] :
     RebaseTheory where

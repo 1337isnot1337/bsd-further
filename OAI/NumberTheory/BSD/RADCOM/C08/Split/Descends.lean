@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.PatchLabel
 
@@ -17,7 +18,7 @@ def Descends (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] : Prop :=
     A ∈ Set.range (Slot.right X S).cut
 
 variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
-  [C.Complete] [VenueTask] {X S : C.Ob}
+  [C.Complete] {X S : C.Ob}
   {K : Type*} [MeasurableSpace K] [StandardBorelSpace K] [Group K]
   [MeasurableMul₂ K] [MeasurableInv K]
 

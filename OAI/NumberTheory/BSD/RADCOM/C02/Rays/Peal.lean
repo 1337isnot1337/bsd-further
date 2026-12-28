@@ -120,7 +120,7 @@ namespace Bell
 variable
   {D : TPM.Deck E} {M : Tape.WeightPlan} {p : Nat.Primes} {i : ℕ} {τ : Type} {Δ : Stamp.Decor τ}
   (b : Bell D M p i Δ)
-  {A : Rows ℕ} {x : Vox p A} [DisplAPI.{1}]
+  {A : Rows ℕ} {x : Vox p A}
 
 lemma soft (hx : x.Echo D M 1 v) : Soft (displ (b.pt x) 0) (CT.rate i ^ 2 * v) := by
   have : IsProbabilityMeasure (displ (b.pt x) 0) :=
@@ -137,8 +137,6 @@ lemma soft (hx : x.Echo D M 1 v) : Soft (displ (b.pt x) 0) (CT.rate i ^ 2 * v) :
       integral_map (by fun_prop) (by fun_prop)] at g
     simpa only [Function.comp_def, div_inv_eq_mul, neg_mul_neg, mul_comm _ s, inv_pow, neg_sq, inv_inv]
       using g
-
-variable [StrikeAPI] [ProductDisplAPI.{1}]
 
 lemma sharp (hx : x.Echo D M N v) : Sharp (displ (b.out x) 0) (CT.rate i ^ 2 * v) := by
   let μ d := displ (b.pt (x.rep d)) 0

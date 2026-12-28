@@ -133,7 +133,7 @@ lemma tight_of_runaway (hx : Tight x) (hy : runaway x y = 0) (hz : runaway y x =
     exact (hx.shift _).of_between (hx.shift t) le_sup_right
       (sup_le inf_le_right (monotone_shift x (by linarith)))
 
-lemma integrableCall (x y : X) (s : ℝ) : IntegrableOn (call x y) (Ioi s) volume :=
+lemma integrableOn_call (x y : X) (s : ℝ) : IntegrableOn (call x y) (Ioi s) volume :=
   integrableOn_Ioi_deriv_of_nonneg' (fun t _ => deriv_excess x y t)
     (fun _ _ => call_nonneg ..) (((tendsto_runaway x y).pow 2).neg.div_const 2)
 
@@ -145,7 +145,7 @@ lemma cost_runaway (x y : X) :
 
 lemma area_cost (x y : X) :
     area x y = callCost x y + callCost y x := by
-  rw [area, integral_add (integrableCall ..) (integrableCall ..), mul_add, callCost, callCost]
+  rw [area, integral_add (integrableOn_call ..) (integrableOn_call ..), mul_add, callCost, callCost]
 
 /-- Exact accounting for the loss in the area formula. -/
 lemma area_runaway (x y : X) :
@@ -153,16 +153,16 @@ lemma area_runaway (x y : X) :
   rw [area_cost, cost_runaway, cost_runaway, ← excesses]
   ring
 
-lemma area_exact_iff (hx : Tight x) : area x y = dist x y ^ 2 ↔ Tight y := by
+lemma area_eq_iff (hx : Tight x) : area x y = dist x y ^ 2 ↔ Tight y := by
   rw [area_runaway, sub_eq_self, add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _),
     sq_eq_zero_iff, sq_eq_zero_iff]
   exact ⟨fun h => tight_of_runaway hx h.1 h.2,
     fun h => ⟨runaway_of_tight hx h, runaway_of_tight h hx⟩⟩
 
 lemma BT.areaMetric (X : Type*) [BT X] : AreaMetric X where
-  integrable x y := integrableCall ..
+  integrable x y := integrableOn_call ..
   dist_sq x y := by
     rw [mul_add, ← callCost, ← callCost, ← area_cost]
-    exact ((area_exact_iff (bt_tight x)).mpr (bt_tight y)).symm
+    exact ((area_eq_iff (bt_tight x)).mpr (bt_tight y)).symm
 
 end OAI.NumberTheory.HeckeWeil.AR

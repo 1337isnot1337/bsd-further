@@ -1,5 +1,6 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 open OAI.NumberTheory.HeckeWeil.AR MeasureTheory Filter
@@ -46,7 +47,7 @@ private lemma gap_cut_le {R : Type*} [RankLat R] {V U U' S : R}
   rw [gap_eq, inf_comm V]
   linarith only [hm, hd, len_val U V, len_val U S]
 
-private lemma dist_sq_le_mul {R : Type*} [Flags R] [LawTheory R] {x y : R} {L : ℝ}
+private lemma dist_sq_le_mul {R : Type*} [Flags R] {x y : R} {L : ℝ}
     (h : x ≤ shift y L) (g : y ≤ shift x L) :
     dist x y ^ 2 ≤ L * d1 x y := by
   have lo := displ_le h
@@ -60,7 +61,7 @@ private lemma dist_sq_le_mul {R : Type*} [Flags R] [LawTheory R] {x y : R} {L : 
     t ^ 2 = |t| * |t| := (by rw [← sq, sq_abs])
     _ ≤ L * |t| := by gcongr
 
-public lemma low_rank_displacement {R : Type*} [Flags R] [CutTheory R] [LawTheory R]
+public lemma low_rank_displacement {R : Type*} [Flags R]
     {x y : R} {L : ℝ} (S : Obj R) (hL : 0 ≤ L) (he : len y = len x)
     (hf : ∀ t, cut y t ≤ cut x (t - L))
     (hb : ∀ t, cut x t ≤ cut y (t - L))

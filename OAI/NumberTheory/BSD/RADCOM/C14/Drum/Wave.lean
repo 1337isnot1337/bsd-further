@@ -31,7 +31,7 @@ theorem grain_bright (a) :
   (f.in_grain hd a).bright_bump
 
 variable [BackAPI] [BackLocal] [DrumAPI] [Reception]
-  [FiniteSurvival] [Reel.Entropy]
+  [FiniteSurvival]
 include h
 
 omit f in
@@ -105,7 +105,7 @@ theorem wave_test : W.TestF (D.T d) (D.wave F d) where
   free t := f.wave_cut h hd ▸ f.ray_free h hd t
   simple := (f.ray_ladder h hd).simple
 
-omit hd h f [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy] in
+omit hd h f [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] in
 theorem ray_bump (c : ℝ) :
     D.ray (bump F c) d = bump (D.ray F d) c := by
   funext t
@@ -187,7 +187,7 @@ theorem mean_wave :
 
 end Song
 
-variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival]
 variable (hd : 0 < d)
 
 namespace Bright
@@ -256,7 +256,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Drum
 open Sheet Coh
 
 public theorem tapeComparison
-    [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] [Reel.Entropy] :
+    [BackAPI] [BackLocal] [DrumAPI] [Reception] [FiniteSurvival] :
     TapeComparison :=
   ⟨fun h _ hd => wave_props h hd⟩
 

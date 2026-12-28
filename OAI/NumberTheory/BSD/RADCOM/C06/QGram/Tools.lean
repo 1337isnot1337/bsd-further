@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Decompose
 
 /-!
 # Gram tools
 
-Ordinary API derived with `[GramTheory]`.
+Consequences of the four laws in `QGram.Proof`.
 
 * Readout via fresh edges. Endpoint independence.
 * Real part formula.
@@ -23,21 +23,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.Eul
 open scoped Quaternion RealInnerProductSpace
 open QMat (unitRow)
 
-/-- Equality of quaternions by all fresh edge probes in given colors. -/
-lemma edge_probe (s : Finset ℕ) (c d : Color) {x y : ℍ}
-    (h : ∀ e : Edge, Disjoint s e.supp → c = color e.a → d = color e.b →
-      -2 * (e.q * x).re = -2 * (e.q * y).re) : x = y := by
-  suffices ∀ i, ⟪qb i, x⟫ = ⟪qb i, y⟫ by
-    rw [← qb.sum_repr' x, ← qb.sum_repr' y]
-    simp only [this]
-  intro i
-  obtain ⟨e,he,ha,hb,hq⟩ := exists_edge s c d (q := star (qb i))
-    (by rw [norm_star, qb.orthonormal.1])
-  rw [real_inner_quat_def', real_inner_quat_def', ← hq]
-  exact mul_left_cancel₀ (by norm_num : (-2:ℝ) ≠ 0) (h e he ha.symm hb.symm)
-
 namespace Tensorial
-variable [GramTheory] {s t : Finset ℕ} {P J : PSys}
+variable {s t : Finset ℕ} {P J : PSys}
 variable {x y : QRow ℕ} {W U : HMat ℕ} {i j : ℕ} {e : Edge} {a b : Color}
 
 section
@@ -161,7 +148,7 @@ private lemma parseval (X Y : ℍ) :
   ring
 
 namespace Tensorial
-variable [GramTheory] {s t : Finset ℕ} {P J L R : PSys}
+variable {s t : Finset ℕ} {P J L R : PSys}
 variable
   (h : Tensorial J (s ∪ t) P) (hj : Test J) (hl : Tensorial J s L) (hr : Tensorial J t R)
   (hb : Blocks s t P L R)

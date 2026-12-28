@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.HeckeWeil.AR.CutLaw
+public import OAI.NumberTheory.HeckeWeil.AR.CutProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Factory
 public import OAI.NumberTheory.BSD.RADCOM.C04.First.Seed
 public import OAI.NumberTheory.BSD.RADCOM.C02.Enhanced
@@ -178,7 +178,7 @@ lemma loc_slot {w} (ha : A.Bound 0)
   rw [node, E.color_sub]
   exact BoxLaws.pull_box_field (NF.incl h).toRingHom (E.color v σ) A hl _ _ _
 
-variable [AngleAPI.{1, 0}] [DigitAPI]
+variable [DigitAPI]
 
 lemma map_slot (ha : A.Bound 0)
     (hl : ∀ i (a : 𝓞 L) x, A i (a • x) = RingOfIntegers.mapRingHom (NF.incl h).toRingHom a • A i x)
@@ -207,7 +207,7 @@ lemma map_slot (ha : A.Bound 0)
 def join (g : Gal(L/ℚ)) (d : Dim M) (w : ℝ) (B : Box) :=
   ⨆ σ, ⨆ (_ : NF.restrictGal h σ = g), E.T.slot d w B σ
 
-omit [AngleAPI.{1, 0}] [DigitAPI] in
+omit [DigitAPI] in
 lemma len_join [E.T.Slots] (g : Gal(L/ℚ)) (d : Dim M)
     {w} {B : Box} (hw : B.mass ≤ w) :
     len (E.join h g d w B) =
@@ -225,8 +225,6 @@ lemma len_join [E.T.Slots] (g : Gal(L/ℚ)) (d : Dim M)
     (fun _ _ hne hg => (hne (Subtype.ext hg)).elim),
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
     min_eq_right hm, mul_left_comm]
-
-variable [CutAPI.{1}]
 
 lemma price_join [E.T.Slots] (g : Gal(L/ℚ)) (d : Dim M) {w} {B : Box}
     (hw : B.mass ≤ w) (hc : 0 < C) (him : NF.imag ≤ L) :
@@ -272,7 +270,7 @@ lemma fiber_price [E.T.Slots] (hc : 0 < C) : E.T.FiberPrice C :=
 end Env
 
 public theorem factory
-    [RecognitionAPI.{1}] [DigitAPI] [CutAPI.{1}] [AngleAPI.{1, 0}] [LogChebot]
+    [RecognitionAPI.{1}] [DigitAPI] [LogChebot]
     : Factory where
   get {F M C S} hc _ hs t {K} ok h := by
     let E : Env S C K := ⟨t, ok, h⟩

@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Cost
-public import OAI.NumberTheory.HeckeWeil.AR.Scores
+public import OAI.NumberTheory.HeckeWeil.AR.ScoreProof
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 @[expose] public noncomputable section
@@ -16,11 +16,7 @@ variable {X : Type*} [Flags X]
 /-- Pairing with an indicator. -/
 def value (x : Obj X) (p : X) : ℝ := pair (ind x) p
 
-variable [CutTheory X]
-
 theorem value_anchor (x : Obj X) (t : ℝ) : value x (anchor t) = t * len x := by simp [value]
-
-variable [ScoreTheory X]
 
 /-- Integrate the difference of the two level ranks. At levels `s ≤ 0`,
 subtract the difference of the full ranks as well. -/

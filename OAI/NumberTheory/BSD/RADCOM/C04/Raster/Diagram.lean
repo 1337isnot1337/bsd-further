@@ -75,7 +75,6 @@ abbrev cone (j : s.Ax) (P : s.Pt) (β : ℝ) (B : Box) : h.Batch := fun i =>
   (h.page i).cone (s.p.w x) j Set.univ P β B
 
 section
-variable [GeometryAPI]
 
 private lemma dye_empty (hw : B.mass ≤ s.p.w x) (c : Find.Color s.E) :
     h.dye c .empty 1 B B.h =
@@ -137,8 +136,6 @@ lemma span : s.p.span x v = h.r.a j := by rw [← hf.row, h.span_row]
 
 lemma span_page (i) : (h.page i).span j = s.p.span x v := by rw [h.span, hf.span]
 
-variable [GeometryAPI]
-
 lemma shoot (hw : B.mass ≤ s.p.w x) (hp : P ∈ s.E.labels) (hb : 0 < β) :
     (s.D.shoot x v).cone P β B = h.take (h.cone j P β B) :=
   (h.swatch hw (Query.test_column hf.probe hp) (Query.attached_column hf.row P) hb).trans
@@ -176,7 +173,7 @@ lemma focus (hx : s.p.Live s.E x) (hv : Probe s.p.axes v) :
 
 open QMat
 
-variable [GeometryAPI] {P Q : s.Pt}
+variable {P Q : s.Pt}
 
 lemma pair_swatch (hx : s.p.Live s.E x) (hw : B.mass ≤ s.p.w x) (c : FA.Color s.E k)
     {i j : s.Ax} (hij : i ≠ j) (hp : P ∈ fieldLabels s.E k) (hq : Q ∈ fieldLabels s.E k)

@@ -1,6 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.LabelProd
-public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Split.VenueBuild
 import OAI.NumberTheory.BSD.RADCOM.C08.Split.Reindex
 
 /-!
@@ -16,11 +17,11 @@ variable {C : Sheet} [C.Tensor] [C.Rectangle] [C.Length]
   {ι : Type} {V : Venue C ι} {X Y Z : C.Ob}
 
 /-- Two colors of disjoint patches. -/
-theorem twoColors [C.ProductLength] [VenueTask] {p q : ℕ}
+theorem twoColors [C.ProductLength] {p q : ℕ}
     (hx : 0 < X.rk) (hy : 0 < Y.rk) :
     ∃ (V : Venue C (Fin p ⊕ Fin q)) (x : Fin p → V.Patch X) (y : Fin q → V.Patch Y),
       (∀ i j, x i ♢ y j) ∧ (∀ i j, i ≠ j → x i ♢ x j) ∧ (∀ i j, i ≠ j → y i ♢ y j) := by
-  obtain ⟨V, e⟩ := VenueTask.finite
+  obtain ⟨V, e⟩ := exists_venue
     (Sum.elim (fun _ : Fin p => X) (fun _ : Fin q => Y))
     (by rintro (i|j); exact hx; exact hy)
   refine ⟨V, fun i => V.atOne _ (e (.inl i)), fun j => V.atOne _ (e (.inr j)),
@@ -65,7 +66,7 @@ end Venue.Patch
 /-- Handful of index inequalities; have this locally for wt. -/
 theorem fin3 : (0 : Fin 3) ≠ 1 ∧ (0 : Fin 3) ≠ 2 ∧ (1 : Fin 3) ≠ 2 := by decide
 
-variable [C.ProductLength] [C.Complete] [VenueTask]
+variable [C.ProductLength] [C.Complete]
   {K : Type*} [MeasurableSpace K] [Group K] [MeasurableMul₂ K] [StandardBorelSpace K]
 
 theorem amp_cocycle (hx : 0 < X.rk) (hy : 0 < Y.rk)
