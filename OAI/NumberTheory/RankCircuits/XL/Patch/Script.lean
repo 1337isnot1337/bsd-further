@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.Patch.Standard
 import OAI.NumberTheory.RankCircuits.XL.North.Seal
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 
 /-! Spectral support calculus and a no-cycle lemma. -/
 
@@ -52,11 +53,10 @@ theorem Eigen.play_eq (h : Eigen tr v x) (f : Script p) : play tr f x = score v 
 
 theorem comm_play {δ : End ℤ_[p] H} (h : ∀ g, Commute δ (tr g)) (f : Script p)
     : Commute δ (play tr f) := by
-  induction f using FreeAlgebra.induction with
-  | grade0 => rw [AlgHom.commutes]; exact (Algebra.commutes ..).symm
-  | grade1 => simpa [play] using h _
-  | add _ _ h g => rw [map_add]; exact h.add_right g
-  | mul _ _ h g => rw [map_mul]; exact h.mul_right g
+  have mem : play tr f ∈ Algebra.adjoin ℤ_[p] (Set.range tr) := by
+    rw [Algebra.adjoin_range_eq_range_freeAlgebra_lift]
+    exact ⟨f, rfl⟩
+  exact Algebra.commute_of_mem_adjoin_of_forall_mem_commute mem (Set.forall_mem_range.mpr h)
 
 theorem holds_play (h : Holds tr M) : Holds (⇑(play tr)) M := by
   intro f
@@ -65,28 +65,6 @@ theorem holds_play (h : Holds tr M) : Holds (⇑(play tr)) M := by
   | grade1 => rw [play, FreeAlgebra.lift_ι_apply]; exact h _
   | add _ _ h g => intro x hx; rw [map_add]; exact M.add_mem (h hx) (g hx)
   | mul _ _ h g => intro x hx; rw [map_mul]; exact h (g hx)
-
-private theorem page_inv (Z : Packet a) {f : Script p} (hf : ‖page Z f‖ = 1)
-    : ∃ g, page Z g * page Z f = 1 := by
-  let ι := IsScalarTower.toAlgHom ℤ_[p] (OL p) (QL p)
-  let S := (page Z).range.comap ι
-  let y := OL.mk (page Z f) hf.le
-  have hy : ι y = page Z f := OL.coe_mk ..
-  have ys : y ∈ S := ⟨_, hy.symm⟩
-  let : Algebra.IsIntegral S (OL p) := Algebra.IsIntegral.tower_top ℤ_[p]
-  have hu : IsUnit (⟨y, ys⟩ : S) := by
-    apply IsLocalHom.map_nonunit (S := OL p) (f := algebraMap S (OL p))
-    change IsUnit y
-    rw [OL.isUnit_iff, ← OL.norm_coe]
-    exact hy.symm ▸ hf
-  obtain ⟨u, he⟩ := hu
-  let z : S := ↑u⁻¹
-  obtain ⟨g, hg⟩ := z.property
-  refine ⟨g, ?_⟩
-  have hm : z * ⟨y, ys⟩ = 1 := he ▸ u.inv_mul
-  change page Z g = ι z.val at hg
-  rw [hg, ← hy, ← map_mul]
-  exact (congrArg (fun w : S => ι w.val) hm).trans (map_one _)
 
 namespace Supported
 variable {s t : Finset (Packet a)}
@@ -112,28 +90,40 @@ theorem mask (h : Supported tr s x) (f : Script p) (hf : ∀ Z ∈ s, page Z f �
 
 theorem eq_zero (h : Supported (a := a) tr ∅ x) : x = 0 := by simpa using h 1 (by simp)
 
-/--
-The residual maximal ideal scripts have no cycles on spectrally
-supported classes. Only uses pointwise inverse interpolation away from
-the maximal ideal, not simultaneous integral closure.
--/
+open Polynomial
+
+/-- If y reduces to one, its inverse is integral. Reversing a monic
+relation for the inverse gives a relation for y with constant term one. -/
+private theorem unit_relation {y : QL p} (hy : Reduces y 1) :
+    ∃ q : Polynomial ℤ_[p], q.eval 0 = 1 ∧ aeval y q = 0 := by
+  have hi : IsIntegral ℤ_[p] y⁻¹ := by
+    rw [integral_iff, norm_inv, hy.norm_eq one_ne_zero, inv_one]
+  obtain ⟨q, monic, root⟩ := hi
+  refine ⟨q.reverse, ?_, ?_⟩
+  · rw [← coeff_zero_eq_eval_zero, coeff_zero_reverse, monic.leadingCoeff]
+  · let := invertibleOfNonzero (inv_ne_zero (hy.ne one_ne_zero))
+    have hr := (eval₂_reverse_eq_zero_iff (algebraMap ℤ_[p] (QL p)) y⁻¹ q).mpr root
+    simpa only [invOf_eq_inv, inv_inv, aeval_def] using hr
+
+/-- A muted script fixes no nonzero vector supported on a finite sample. -/
 theorem no_cycle (h : Supported tr s x) {f : Script p} (hf : muted a f) (he : play tr f x = x)
     : x = 0 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact h.eq_zero
-  | insert Z s _ ih =>
-    apply ih
-    have hz : Reduces (page Z (1 - f)) 1 := by
-      rw [map_sub, map_one]
-      exact Reduces.one.of_near (by simpa using (page_small_iff Z f).mpr hf)
-    obtain ⟨g, hg⟩ := page_inv Z (hz.norm_eq one_ne_zero)
-    have mx : play tr (1 - g * (1 - f)) x = x := by simp [he]
-    rw [← mx]
-    refine h.mask _ fun Y hy hne => ?_
-    rcases Finset.mem_insert.mp hy with rfl | h
-    · exact False.elim (hne (by rw [map_sub, map_one, map_mul, hg, sub_self]))
-    · exact h
+  have reduces (Z : Packet a) : Reduces (page Z (1 - f)) 1 := by
+    rw [map_sub, map_one]
+    exact Reduces.one.of_near (by simpa using (page_small_iff Z f).mpr hf)
+  choose q const root using fun Z => unit_relation (reduces Z)
+  -- The product vanishes on the sample and acts as the identity on x.
+  let P := ∏ Z ∈ s, q Z
+  have kill : play tr (aeval (1 - f) P) x = 0 := by
+    apply h
+    intro Z hZ
+    unfold P
+    rw [← aeval_algHom_apply, _root_.map_prod]
+    exact Finset.prod_eq_zero hZ (root Z)
+  have constant : P.eval 0 = 1 := by simp [P, eval_prod, const]
+  have fixed : play tr (1 - f) x = (0 : ℤ_[p]) • x := by simp [he]
+  rw [← aeval_algHom_apply, End.aeval_apply_of_mem_apply_eq_smul fixed] at kill
+  simpa only [constant, one_smul] using kill
 
 end Supported
 
