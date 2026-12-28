@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.SepJoin
 public import OAI.NumberTheory.BSD.RADCOM.C02.SepMap
 
 /-!
-# Flattening the row layout; mixers are isomorphisms
+# Flattening the row layout
 -/
 
 @[expose] public section

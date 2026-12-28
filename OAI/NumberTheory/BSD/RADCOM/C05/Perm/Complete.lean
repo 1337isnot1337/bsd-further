@@ -20,7 +20,7 @@ variable {n g h D : ℕ}
 local notation "I" => Positions g h
 
 /-! `ptest`, `btest` are the two sign families we request small motion for.
-`rateA`, `rateB` check the sizes and corresponding bounds. -/
+`rate_le` checks their sizes and the corresponding bounds. -/
 
 abbrev ATests (g h : ℕ) := Select g h × Signs (Positions g h)
 abbrev Bits (g n : ℕ) := Fin g × Fin (nbits n)
