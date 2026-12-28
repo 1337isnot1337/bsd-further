@@ -122,7 +122,7 @@ private lemma Arena.grid_min (W : Arena E G) {s : I → ℕ} {x z : ℕ}
 
   -- Failure at k + 1 gives the required near-minimizer.
   have fail : k + 1 ∉ valid := fun h => (Nat.lt_succ_self k).not_ge (greatest h)
-  simp only [valid, mem_setOf_eq] at fail
+  simp only [valid, mem_ofPred_eq] at fail
   push Not at fail
   obtain ⟨V, lv, hv⟩ := fail
   rw [Nat.cast_add, Nat.cast_one, add_div] at hv
