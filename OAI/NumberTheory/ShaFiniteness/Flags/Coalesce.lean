@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Simple
 public import OAI.NumberTheory.HeckeWeil.AR.Fold
+import OAI.NumberTheory.ShaFiniteness.Flags.LevelsLaw
 
 /-!
 # Exact midpoint by folding simple flags
@@ -24,36 +25,15 @@ variable {X : Type*} [Flags X] {x y : X}
 theorem Simple.finite_score
     (hx : Simple x) {D : Set X} {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw D μ c) (xm : x ∈ D)
     : ∃ S : Finset ℝ, ∀ᵐ ω ∂μ, ω x ∈ S := by
-  -- Recover the score from which of the finitely many cuts we see.
-  let read (A : Set (Obj X)) := sSup ((fun q : ℚ => (q : ℝ)) '' {q | cut x q ∈ A})
-  have ae : ∀ᵐ ω ∂μ, ∀ q : ℚ, ω ∈ seen (cut x q) ↔ q ≤ ω x :=
-    ae_all_iff.mpr fun q => (h.seen_cut xm q).mono fun _ => Iff.of_eq
-  refine ⟨(hx.finite.powerset.image read).toFinset, ?_⟩
-  filter_upwards [ae] with ω hω
-  rw [Finite.mem_toFinset]
-  refine ⟨range (cut x) ∩ {U | ω ∈ seen U}, inter_subset_left, ?_⟩
-  have hq (q : ℚ) : cut x q ∈ range (cut x) ∩ {U | ω ∈ seen U} ↔ q ≤ ω x :=
-    (and_iff_right (mem_range_self _)).trans (hω q)
-  apply IsLUB.csSup_eq
-  · constructor
-    · rintro _ ⟨q, h', rfl⟩
-      exact (hq q).mp h'
-    · intro b hb
-      by_contra! he
-      obtain ⟨q, h₁, h₂⟩ := exists_rat_btwn he
-      exact h₁.not_ge (hb ⟨q, (hq q).mpr h₂.le, rfl⟩)
-  · obtain ⟨q, h'⟩ := exists_rat_lt (ω x)
-    exact ⟨_, q, (hq q).mpr h'.le, rfl⟩
+  obtain ⟨g, hg⟩ := hx.levels
+  refine ⟨(finite_range g.val).toFinset, ?_⟩
+  simpa only [Finite.mem_toFinset] using hg.score_mem h xm
 
 theorem Simple.finite_displ (hx : Simple x)
     : ∃ S : Finset ℝ, ∀ᵐ a ∂displ 0 x, a ∈ S := by
-  obtain ⟨D, hD, xm, -⟩ := exists_maxFlat_pair x x
-  obtain ⟨μ, h⟩ := hD.scores
-  obtain ⟨S, hS⟩ := hx.finite_score h xm
-  have e : μ.map (fun ω => ω x) = displ 0 x := by simpa using h.map_eval xm
-  refine ⟨S, ?_⟩
-  rw [← e]
-  exact (ae_map_iff (measurable_pi_apply x).aemeasurable S.measurableSet).mpr hS
+  obtain ⟨g, hg⟩ := hx.levels
+  refine ⟨(finite_range g.val).toFinset, ?_⟩
+  simpa only [Finite.mem_toFinset] using hg.ae_mem
 
 namespace Coalesce
 open Fold
