@@ -54,18 +54,6 @@ namespace Net
 
 variable {I : Type*} {E : Type*} (N : Net T C I E)
 
-/-- Structural part of validity. -/
-structure Frame (ℓ : C.LocLen) : Prop where
-  color {i} : i ∈ N.S → color i = .E
-  src : Good ℓ N.S N.D N.src
-  tgt : Good ℓ N.S N.D N.tgt
-  node (e) : Good ℓ N.S N.D (N.node e)
-  aux : Good ℓ N.S N.D N.aux
-  f (i) : N.src.HomOn N.tgt (N.f i) N.D
-  q (e) : N.src.HomOn (N.node e) (N.q e) N.D
-  r : N.aux.HomOn N.src N.r N.D
-  sep (i) : N.aux.HomOn N.src (N.sep i) N.D
-
 /-- Epic part, check coinitially. -/
 structure Epis (d : HMat ℕ) : Prop where
   q (e) : (N.q e d).Epi
