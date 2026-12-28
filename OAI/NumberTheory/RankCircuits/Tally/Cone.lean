@@ -31,11 +31,6 @@ theorem PlusBound.cone (k : K) : ConeRel (PlusBound k) where
   add _ _ := by trop
   scale _ _ := by trop
 
-theorem TotLittle.cone (k : K) : ConeRel (TotLittle k) where
-  zero := by trop
-  add _ _ := by trop
-  scale _ _ := by trop
-
 open HMeasure
 
 variable {I : Obj} {s : HFinset I}

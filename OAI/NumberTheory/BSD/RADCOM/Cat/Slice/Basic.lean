@@ -158,8 +158,6 @@ theorem comap_eq_push (V : C.Cut) : g.comap V = s.push (f.comap (t.pull V)) := b
 
 theorem pull_ker : s.pull g.ker = f.comap t.lo ⊓ s.hi := h.pull_comap ⊥
 
-theorem ker : g.ker = s.push (f.comap t.lo) := h.comap_eq_push ⊥
-
 theorem mono_iff : g.Mono ↔ f.comap t.lo ⊓ s.hi ≤ s.lo := by
   have hu : g.ker ≤ s.obj.full := by rw [← h.obj.src]; exact g.ker_le_full
   rw [Arr.Mono, ← le_bot_iff, ← h.src.pull_le_pull_iff hu, h.pull_ker, pull_bot]

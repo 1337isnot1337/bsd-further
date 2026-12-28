@@ -90,11 +90,6 @@ variable [ContinuousMul G]
 
 end Batch
 
-lemma clip_noncommProd (s : Finset ι) (g) :
-    b.clip s g = s.noncommProd (fun i => b.send i (b.get i g))
-      (fun _ _ _ _ h => b.commute_send h _ _) := by
-  simpa only [Set.image_id] using! (b.batch_clip Function.injective_id s g).symm
-
 abbrev view (s : Set ι) : G →* (∀ i : s, X i) := b.read Subtype.val
 
 def zoneView (h : s.Finite) : b.zone s ≃ₜ* (∀ i : s, X i) :=

@@ -44,7 +44,6 @@ def diag (x y : ℝ) : HMat ℕ := x • HMat.diagId {e.a} + y • HMat.diagId {
 
 @[simp] lemma rv_a : e.rv.a = e.b := rfl
 @[simp] lemma rv_b : e.rv.b = e.a := rfl
-@[simp] lemma rv_rv : e.rv.rv = e := rfl
 
 lemma mem_supp (i) : i ∈ e.supp ↔ i = e.a ∨ i = e.b := by simp [supp]
 

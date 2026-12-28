@@ -114,45 +114,6 @@ def data : h.map.PPData where
 
 instance : h.map.PP := h.data.pp
 
-theorem pt_map_cut (U : R.cat.Cut) (i) :
-    (S.pt i).cut (h.map.cut U) = F.cut ((R.pt i).cut U) := by
-  induction U using Cut.induction_sup with
-  | single X U hu =>
-    have he : h.map.cut U = h.piece X U := h.data.cut_eq (by wt) hu
-    rw [he, h.pt_piece hu]
-  | sup _ _ p q =>
-    rw [Map.cut_sup, Map.cut_sup, p, q, Map.cut_sup, Map.cut_sup]
-
-theorem sub [F.StrictSub] {X : R.cat.Ob} {U} (hu : U ≤ X.full) :
-    h.map.ob (X.sub U) = (h.map.ob X).sub (h.map.cut U) := by
-  apply S.table_injective
-  rw [table_map, R.table_sub hu, F.table_sub (R.valid _) (R.isCut hu),
-      S.table_sub (h.map.cut_le_full (by wt) hu), table_map]
-  rw [show S.slice (h.map.cut U) = fun i => F.cut (R.slice U i) from funext (h.pt_map_cut U)]
-
-instance [F.StrictSub] : h.map.StrictSub where
-  incl X U _ _ hu := by
-    have := h.sub hu
-    refine S.faithful (by wt) fun i => ?_
-    rwₒ [pt_map_arr, Map.StrictSub.incl X U ((R.pt i).dom_all _),
-      Map.StrictSub.incl _ _ (F.dom_all _),
-      Map.StrictSub.incl _ _ ((S.pt i).dom_all _), pt_map_ob, pt_map_cut]
-
-theorem quot [F.StrictQuot] {X : R.cat.Ob} {U} (hu : U ≤ X.full) :
-    h.map.ob (X.quot U) = (h.map.ob X).quot (h.map.cut U) := by
-  apply S.table_injective
-  rw [table_map, R.table_quot hu, F.table_quot (R.valid _) (R.isCut hu),
-      S.table_quot (h.map.cut_le_full (by wt) hu), table_map]
-  rw [show S.slice (h.map.cut U) = fun i => F.cut (R.slice U i) from funext (h.pt_map_cut U)]
-
-instance [F.StrictQuot] : h.map.StrictQuot where
-  proj X U _ _ hu := by
-    have := h.quot hu
-    refine S.faithful (by wt) fun i => ?_
-    rwₒ [pt_map_arr, Map.StrictQuot.proj X U ((R.pt i).dom_all _),
-      Map.StrictQuot.proj _ _ (F.dom_all _),
-      Map.StrictQuot.proj _ _ ((S.pt i).dom_all _), pt_map_ob, pt_map_cut]
-
 omit [F.PP] in
 instance [F.Full] [F.Faithful] : h.map.Full where
   surj X Y _ _ g hg := by

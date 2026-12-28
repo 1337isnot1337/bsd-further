@@ -21,12 +21,6 @@ def cappedAct (g : A ⟶ᵍ B) (x : Bnd (W A)) : Bnd (W B) :=
 def cappedTen (x : Bnd (W A)) (y : Bnd (W B)) : Bnd (W (A ▣ B)) :=
   ⟨x.val ⊗ᵍ y.val, (Bnd.capped x).gten (Bnd.capped y)⟩
 
-@[simp] lemma cappedAct_val (g : A ⟶ᵍ B) (x : Bnd (W A)) :
-    (cappedAct g x).val = g ▷ᵍ x.val := rfl
-
-@[simp] lemma cappedTen_val (x : Bnd (W A)) (y : Bnd (W B)) :
-    (cappedTen x y).val = x.val ⊗ᵍ y.val := rfl
-
 variable (W) in
 /-- Candidate lengths on bounded points. -/
 abbrev Hue := (A : F) → Bnd (W A) → ℝ

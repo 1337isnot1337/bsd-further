@@ -343,10 +343,6 @@ theorem PosDefOn.diagonal_pos (h : A.PosDefOn s) {i} (hi : i ∈ s) : 0 < A.diag
 
 theorem PosDef.posDefOn (h : A.PosDef) (s : Finset ι) : A.PosDefOn s := fun _ _ hn => h hn
 
-@[simp]
-theorem posDefOn_univ [Fintype ι] : A.PosDefOn Finset.univ ↔ A.PosDef :=
-  ⟨fun h _ => h (QMat.rows_univ _), fun h => h.posDefOn _⟩
-
 end PosDefOn
 
 end HMat

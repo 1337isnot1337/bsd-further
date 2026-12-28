@@ -69,12 +69,6 @@ lemma reads (v : E.Mode) (T : Test (E.port v) A) :
   rw [← x.roots_roster]
   exact x.roster.starts_zero v T
 
-lemma entropy {F : Type} (f : A → F) :
-    (start {x.root}).H (tap x.sym) (f ∘ x.sym) =
-      (E.single d).ent f * (E.D / E.Z) := by
-  rw [← x.roots_roster]
-  exact x.roster.H_start f
-
 variable {τ : E.Trace} {C : Exact E.Ω}
 
 lemma add_good (g : τ.Good C) (m : x.root ∉ τ.roots) (t) :
@@ -123,11 +117,6 @@ section
 variable [Fintype I]
 
 abbrev roster : E.Roster (E.family d) := x
-
-lemma entropy {F : Type} (f : (∀ i, α i) → F) :
-    (start x.roots).H (tap x.sym) (f ∘ x.sym) =
-      (E.family d).ent f * (E.D / E.Z) :=
-  x.roster.H_start f
 
 lemma sum_roots {G : Type*} [AddCommMonoid G] (f : E.Root → G) :
     ∑ r ∈ x.roots, f r = ∑ i, f (x.root i) := by

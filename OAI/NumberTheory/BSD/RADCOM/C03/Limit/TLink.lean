@@ -129,10 +129,6 @@ instance : Mul L.TLink :=
 def plus (x y : L.TLink) : L.TLink :=
   ⟨_, _, _, _, _, FractionLaws.plus x y⟩
 
-/-- Tensor on the left by a bundle link. -/
-def mulLeft (a : L.BLink) (x : L.TLink) : L.TLink :=
-  ⟨_, _, _, _, _, FractionLaws.mul_left a x⟩
-
 /-- Tensor on the right by a bundle link. -/
 def mulRight (x : L.TLink) (a : L.BLink) : L.TLink :=
   ⟨_, _, _, _, _, FractionLaws.mul_right x a⟩
@@ -158,13 +154,6 @@ variable {v : ∀ i, (W i).Place} {w : V.Place}
 /-- Local reduction of a bundle link at a fixed duration. -/
 def red (p : L.Lines v w) {h : ℝ} (hh : 0 ≤ h) (a : L.BLink) : L.TLink :=
   ⟨_, _, _, _, _, FractionLaws.red p hh a⟩
-
-def shiftT (p : L.Lines v w) (t : ℝ) (x : L.TLink) : L.TLink :=
-  x.mulLeft (p.line t)
-
-/-- Window link. -/
-def win (p : L.Lines v w) {l u : ℝ} (h : l ≤ u) (a : L.BLink) : L.TLink :=
-  p.shiftT u (p.red (sub_nonneg.mpr h) a)
 
 end Lines
 

@@ -31,9 +31,6 @@ def rf : (W.R P).Map (V.R P) := (F.allows P).map
 
 instance : (F.rf P).Total := by unfold rf; infer_instance
 instance : (F.rf P).PP := by unfold rf; infer_instance
-instance : (F.rf P).StrictAdd := by unfold rf; infer_instance
-instance : (F.rf P).StrictSub := inferInstanceAs (F.allows P).map.StrictSub
-instance : (F.rf P).StrictQuot := inferInstanceAs (F.allows P).map.StrictQuot
 
 theorem rf_rf (X) : V.rf ((F.rf P).ob X) = F.c.table (W.rf X) := (F.allows P).table_map X
 

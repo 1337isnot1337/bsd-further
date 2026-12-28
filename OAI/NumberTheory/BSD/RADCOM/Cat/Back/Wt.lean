@@ -37,7 +37,4 @@ theorem Arr.Epi.front {f : C.Back.Arr} (h : f.Epi) : f.front.Mono := (mono_front
 @[wt]
 theorem Arr.Iso.front {f : C.Back.Arr} (h : f.Iso) : f.front.Iso := (iso_front _).mpr h
 
-@[wt]
-theorem Ob.Flat.front [C.Tensor] {X : C.Back.Ob} (h : X.Flat) : X.front.Flat := (flat_front _).mpr h
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet

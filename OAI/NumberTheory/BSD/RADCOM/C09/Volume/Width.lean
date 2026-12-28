@@ -204,10 +204,6 @@ def eraseInl (x : ι) (κ : Type) :
 section
 variable {N : Type} [AddMonoid N]
 
-@[simp] lemma vaug_add_atOne_inl (k : ι → N) (t : N) (x : ι) (s : N) :
-    vaug k t + atOne (.inl x) s = vaug (k + atOne x s) t := by
-  funext i; cases i <;> simp [atOne]
-
 @[simp] lemma vaug_add_atOne_inr (k : ι → N) (t s : N) (u : Unit) :
     vaug k t + atOne (.inr u) s = vaug k (t+s) := by
   funext i; cases i <;> simp [atOne]

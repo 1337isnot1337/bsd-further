@@ -25,8 +25,6 @@ def upper (a : ZHat) : KA := fun q => GL2.upper (a q)
 @[simp] lemma upper_apply (a : ZHat) (q : Primes) :
     upper a q = GL2.upper (a q) := rfl
 
-@[simp] lemma det_upper (a : ZHat) : det (upper a) = 1 := funext fun _ => GL2.det_upper _
-
 lemma continuous_upper : Continuous upper :=
   continuous_pi fun q => GL2.continuous_upper.comp (continuous_apply q)
 
@@ -38,8 +36,6 @@ def lower (a : ZHat) : KA := fun q => GL2.lower (a q)
 
 @[simp] lemma lower_apply (a : ZHat) (q : Primes) :
     lower a q = GL2.lower (a q) := rfl
-
-@[simp] lemma det_lower (a : ZHat) : det (lower a) = 1 := funext fun _ => GL2.det_lower _
 
 lemma continuous_lower : Continuous lower :=
   continuous_pi fun q => GL2.continuous_lower.comp (continuous_apply q)

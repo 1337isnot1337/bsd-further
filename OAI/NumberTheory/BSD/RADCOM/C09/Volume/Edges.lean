@@ -140,9 +140,6 @@ def map (E : Edges ι M) (f : M → N) (h0 : f 0 = 0) (hs : ∀ x, f (star x) = 
   diag i := by rw [diag, h0]
   flip i j := by rw [← hs, flip]
 
-@[simp] lemma map_apply (E : Edges ι M) (f : M → N) (h0 hs) (i j : ι) :
-    E.map f h0 hs i j = f (E i j) := rfl
-
 /-- Concatenate, specifying forward edges between old and new. -/
 def block (E : Edges ι M) (F : Edges κ M) (g : ι → κ → M) : Edges (ι ⊕ κ) M where
   toFun :=

@@ -84,10 +84,4 @@ theorem binary (hp : IsPredicate p) (hq : IsPredicate q) (f : Prop → Prop → 
 @[rich] theorem and (hp : IsPredicate p) (hq : IsPredicate q) :
     IsPredicate (fun i => p i ∧ q i) := hp.binary hq _
 
-@[rich] theorem iff (hp : IsPredicate p) (hq : IsPredicate q) :
-    IsPredicate (fun i => p i ↔ q i) := hp.binary hq _
-
-@[rich] theorem imp (hp : IsPredicate p) (hq : IsPredicate q) :
-    IsPredicate (fun i => p i → q i) := hp.binary hq (fun a b => a → b)
-
 end IsPredicate

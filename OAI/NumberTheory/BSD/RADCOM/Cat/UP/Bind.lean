@@ -30,8 +30,6 @@ def Bind.link (b : F.Bind A B) : F.UPLink := { b with src := A, tgt := B }
 
 def UPLink.bind (l : F.UPLink) : F.Bind l.src l.tgt := { l with }
 
-@[simp] lemma UPLink.link_bind (l : F.UPLink) : l.bind.link = l := rfl
-
 def Bind.mk' (l : F.UPLink) (ha : l.src = A) (hb : l.tgt = B) : F.Bind A B := by
   subst A B; exact l.bind
 

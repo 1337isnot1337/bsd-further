@@ -276,21 +276,6 @@ end Map
 
 abbrev Hom (F : Coeff.{u} R ι) (G : Coeff.{u} R κ) (g : κ → ι) := F.Map G (RingHom.id R) g
 
-lemma ses {A B C : Coeff.{u} R ι} (i : A.Hom B id) (p : B.Hom C id)
-    (h : ∀ n (w : Word ι (n+1)), Injective (i.val w) ∧ Function.Exact (i.val w) (p.val w) ∧
-        Surjective (p.val w)) :
-    Cx.SES i.cx p.cx where
-  inj n := i.term_injective surjective_id (fun w ↦ (h n w).1)
-  surj n := p.term_surjective injective_id (fun w ↦ (h n w).2.2)
-  ex n b := by
-    constructor
-    · intro hb
-      have hb' (w : Word ι (n+1)) : p.val w (b w) = 0 := congrFun hb w
-      choose a ha using fun w ↦ ((h n w).2.1 (b w)).mp (hb' w)
-      exact ⟨a,funext ha⟩
-    · rintro ⟨a,rfl⟩
-      exact funext fun w ↦ ((h n w).2.1 _).mpr ⟨a w,rfl⟩
-
 lemma mv {A C : Coeff.{u} R ι} {B D : Coeff.{u} R κ} {e : κ → ι}
     (f : A.Hom B e) (g : A.Hom C id) (h : B.Hom D id) (k : C.Hom D e) (he : Injective e)
     (sq : ∀ n (w : Word κ (n+1)) x, h.val w (f.val w x) = k.val w (g.val (e ∘ w) x))

@@ -57,12 +57,6 @@ theorem len_shift (τ : ResTest) (Z : Grid T C) (A B) : τ.len (Z.shift B) A = �
 
 variable [C.Linear KB]
 
-theorem PassesAll.passes (p : PassesAll U W s rw g) : Passes U W s rw g where
-  valid := p.valid
-  regular i := (p.regular i).restrict (s.dom_le_all rw)
-  cuts i := (p.cuts i).restrict (s.dom_le_all rw)
-  rk hf := p.rk hf.face
-
 theorem Passes.fits (p : Passes U W s rw g) : Fits U W (s.dom rw) :=
   fits_of_typed (s.dom_closed rw) (.of_forall fun i => (p.regular i).typed)
     (fun _ _ hf ha => .of_tendsto (p.rk hf ha))

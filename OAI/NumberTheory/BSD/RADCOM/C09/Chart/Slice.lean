@@ -97,11 +97,6 @@ theorem plus (ht : c.Sliced C t D) :
   let ⟨_, hi', hp'⟩ := ht.tight
   ⟨hs.valid.plus ht.valid, _, hi.plus hc hi', hp.plus hc hp'⟩
 
-theorem tight_p {M : S.F} (hi : c.Tight M A s.i) :
-    c.Tight M B s.p := by
-  obtain ⟨_, hi', hp'⟩ := hs.tight
-  exact hp'.change_src hc (hi'.isom_src hc hi hs.valid.mono rfl)
-
 section
 variable (ht : c.Sliced C t D)
 include ht
@@ -196,20 +191,6 @@ include hc
 theorem sliced_whole (oa : S.Ok A) :
     c.Sliced A (S.η A).whole A :=
   ⟨valid_whole _, A, (hc.isom_id oa).toTight, (hc.isom_id oa).toTight⟩
-
-theorem sliced_iff (v : s.Valid) {M} (hi : c.Tight M A s.i) :
-    c.Sliced A s B ↔ c.Tight M B s.p :=
-  ⟨fun hs => hs.tight_p hc hi, fun hp => ⟨v, M, hi, hp⟩⟩
-
-/-- To certify a slice once the middle is framed, it suffices to check
-the projection integral and the overall degree equation. -/
-theorem sliced (v : s.Valid) {M} (hi : c.Tight M A s.i)
-    (hp : c.Integral M B s.p) (d : c.d B = c.deg A s.hi - c.deg A s.lo) :
-    c.Sliced A s B := by
-  rw [hc.sliced_iff v hi]
-  apply hp.tight_epi hc v.epi
-  rw [d, s.hi_eq, hi.deg_im_mono hc v.mono,
-    s.lo_eq, hi.deg_map_mono hc v.mono (hp.ker hc), add_sub_cancel]
 
 end Law
 

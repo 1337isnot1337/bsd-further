@@ -35,7 +35,6 @@ def cxCV : CX →* CV := Duo.map resC (fun _ => rfl)
 lemma surjective_cxCV : Function.Surjective cxCV :=
   Duo.map_surjective _ _ surjective_resC
 
-@[simp] lemma cxCV_ga (a : CX) : (cxCV a).ga = a.ga := rfl
 @[simp] lemma cxCV_base (a : CX) : (cxCV a).base = resC a.base := rfl
 @[simp] lemma cxCV_diag (σ) : cxCV (Duo.diag cyclC σ) = Duo.diag cyclHat (resC σ) :=
   Duo.map_diag ..

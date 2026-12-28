@@ -97,10 +97,6 @@ theorem plusMap_inr (f : Hom A C) (g : Hom B D)
 @[simp]
 theorem plusMap_id (A B) : P.plusMap (P.id A) (P.id B) = P.id _ := by simp [plusMap]
 
-theorem plusMap_comp {E F} (i : Hom C E) (j : Hom D F) (f : Hom A C) (g : Hom B D)
-    : P.plusMap (P.comp i f) (P.comp j g) = P.comp (P.plusMap i j) (P.plusMap f g) := by
-  simp [plusMap, pair_comp, comp_assoc]
-
 end Preadd
 
 end OAI.NumberTheory.BSD.RADCOM.Builder

@@ -149,10 +149,6 @@ public theorem pullObj_zero (X : Obj (Em G B)) : pullObj (0 : Value A B) X = ⊥
 
 namespace Quasi
 
-public theorem pullObj_bot (hf : Quasi f) : pullObj f (G := G) ⊥ = ⊥ := by
-  rw [← ind_inj, hf.ind_pullObj, ind_bot, ind_bot]
-  simpa only [anchor_zero] using hf.pull_anchor 0
-
 public theorem pullObj_tiny (hf : Quasi f) {g : Value A B} (ht : Tiny (f - g))
     (X : Obj (Em G B)) : pullObj f X = pullObj g X := by
   unfold pullObj

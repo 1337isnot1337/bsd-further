@@ -413,9 +413,6 @@ theorem Apart.front {X Y : C.Back.Ob} (h : X.Apart Y) : X.front.Apart Y.front :=
     rw [← Arr.exact_front, Arr.front_mul, Arr.front_mul, front_id, front_back]
     exact h ((Arr.exact_front ..).mpr e)
 
-@[simp] theorem flat_front (X : C.Back.Ob) : X.front.Flat ↔ X.Flat := by
-  rw [← flat_back, back_front]
-
 end Ob
 
 instance [C.Ab] [C.StrictZero] : C.Back.StrictZero where

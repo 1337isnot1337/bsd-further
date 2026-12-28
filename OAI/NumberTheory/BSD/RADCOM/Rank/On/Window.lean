@@ -76,8 +76,6 @@ variable (x y : RankWindow h)
 theorem val_inf : (x ⊓ y).val = x.val ⊓ y.val := rfl
 @[simp]
 theorem val_sup : (x ⊔ y).val = x.val ⊔ y.val := rfl
-@[simp]
-theorem val_le_val : x.val ≤ y.val ↔ x ≤ y := Iff.rfl
 
 theorem len_eq : len x = r x.val - r a := rfl
 
