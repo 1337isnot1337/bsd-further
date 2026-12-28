@@ -64,22 +64,18 @@ lemma mesh_cap (hn : rate X = 1) (x : X) : InCap (-(p.P^2)) (p.P^2) (mesh p x) :
 
 private lemma clip_point {a : ℝ} (ha : 0 ≤ a) (t : ℝ) :
     (max (min t a) (-a) - t)^2 ≤ 2 * exp (-a) * (exp t + exp (-t)) := by
-  have h (s) (hs : a ≤ s) : (s-a)^2 ≤ 2 * exp (-a) * exp s := by
-    have k := pow_div_factorial_le_exp _ (sub_nonneg.mpr hs) 2
-    norm_num [Nat.factorial] at k
-    rw [mul_assoc, ←exp_add, neg_add_eq_sub]
-    linarith
-  rw [mul_add]
-  rcases le_total a t with ht|ht
-  · rw [min_eq_right ht, max_eq_left (by linarith), show (a-t)^2 = (t-a)^2 by ring]
-    exact (h t ht).trans (le_add_of_nonneg_right (by positivity))
-  rw [min_eq_left ht]
-  rcases le_total (-a) t with h'|h'
-  · rw [max_eq_left h', sub_self]
-    rw [zero_pow (by decide)]
+  rcases le_total |t| a with ht | ht
+  · obtain ⟨hl, hu⟩ := abs_le.mp ht
+    rw [min_eq_left hu, max_eq_left hl, sub_self, zero_pow two_ne_zero]
     positivity
-  · rw [max_eq_right h', show -a-t = -t-a by ring]
-    exact (h (-t) (by linarith)).trans (le_add_of_nonneg_left (by positivity))
+  -- On either tail the absolute clipping error is the excess over a.
+  have error : |max (min t a) (-a) - t| = |t| - a := by grind
+  rw [← sq_abs, error]
+  calc
+    (|t| - a) ^ 2 ≤ 2 * exp (|t| - a) := by
+      linarith [quadratic_le_exp_of_nonneg (sub_nonneg.mpr ht)]
+    _ = 2 * exp (-a) * exp |t| := by rw [mul_assoc, ← exp_add, neg_add_eq_sub]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (exp_abs_le t) (by positivity)
 
 variable [FlagTheory.{u}] {p} {x : X}
 
@@ -100,7 +96,7 @@ lemma Regular.clip_dist (h : Regular p x) :
   refine (((plus.add minus).scale (by positivity)).mono (by fun_prop)
     (fun _ => sq_nonneg _) (clip_point (by linarith [p.P_pos]))).bound.trans ?_
   rw [← two_mul, mul_mul_mul_comm, ← exp_add, show -(2*p.P)+p.P = -p.P by ring]
-  -- `16 * P ^ 6000 ≤ P ^ 6001 ≤ exp P`, and `(δ / 2) ^ 2 = 1 / (16 * P ^ 6000)`.
+  -- `16 * P ^ 6000 ≤ P ^ 6001 ≤ exp P`, and `(δ / 2) ^ 2 = 4 / (16 * P ^ 6000)`.
   have h := (p.mul_P_pow_le (c := 16) (by norm_num) (a := 6000) (b := 6001) (by norm_num)).trans
     (p.P_pow_le_exp (by norm_num))
   have hP := mul_pos (by norm_num : (0 : ℝ) < 16) (pow_pos p.P_pos 6000)

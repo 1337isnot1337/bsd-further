@@ -124,14 +124,11 @@ lemma union {ι : Type*} [Fintype ι] [Nonempty ι] {y : ι → X} (h : ∀ i, B
   exact mul_le_mul_of_nonneg_left (union_call ..) (exp_pos _).le
 
 lemma of_le (hn : rate X = 1) (hr : 0 < r) (h : y ≤ shift x d) : Bnd x y r d := by
-  have ae : ∀ᵐ t ∂displ x y, exp (r⁻¹*t) ≤ exp (d/r) := by
-    rw [div_eq_inv_mul]
-    exact (displ_le h).mono fun _ ht => exp_le_exp.mpr
-      (mul_le_mul_of_nonneg_left ht (by positivity))
-  refine ⟨hr, ⟨(integrable_const (exp (d/r))).mono' (by fun_prop) (by simpa using ae), ?_⟩⟩
-  refine (integral_mono_of_nonneg (.of_forall fun _ => (exp_pos _).le)
-    (integrable_const _) ae).trans_eq ?_
-  rw [integral_const, displ_mass, hn, one_smul]
+  have hd : id ≤ᵐ[displ x y] fun _ => d := displ_le h
+  have ht := (inv_pos.mpr hr).le
+  refine ⟨hr, integrable_exp_mul_of_le r⁻¹ d ht aemeasurable_id hd, ?_⟩
+  refine (mgf_mono_of_nonneg hd ht (integrable_const _)).trans_eq ?_
+  rw [mgf_const', displ_mass, hn, one_mul, div_eq_inv_mul]
 
 lemma self (hn : rate X = 1) (hr : 0 < r) (x : X) : Bnd x x r 0 :=
   of_le hn hr (by rw [shift_zero])
