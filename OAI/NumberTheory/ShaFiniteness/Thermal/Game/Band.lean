@@ -46,31 +46,6 @@ lemma Band.upper (b : g.Band I s t) : I.d g.b ≤ exp (K p * t) * I.d g.a := by
 
 lemma Band.upper_zero (b : g.Band I s 0) : I.d g.b ≤ I.d g.a := by simpa using b.upper
 
-/-- A perturbation bounded by `e` in score. -/
-structure Near (g g' : Game p L) (e : ℝ) : Prop where
-  a_lo (J : Seg L) : exp (-e / ρ p) * J.d g.a ≤ J.d g'.a
-  a_hi (J : Seg L) : J.d g'.a ≤ exp (e / ρ p) * J.d g.a
-  b_lo (J : Seg L) : exp (-e / θ p) * J.d g.b ≤ J.d g'.b
-  b_hi (J : Seg L) : J.d g'.b ≤ exp (e / θ p) * J.d g.b
-
-lemma Band.perturb (b : g.Band I s t) {e} (h : Near g g' e) :
-    g'.Band I (s-e) (t+e) := by
-  constructor
-  · refine (opt_snd _ _).mpr fun x hx => ?_
-    have hn := (opt_snd _ _).mp b.low x hx
-    rw [d_obj, sub_nonpos] at hn ⊢
-    refine (mul_le_mul_of_nonneg_left (h.a_hi _) (exp_pos _).le).trans (le_trans ?_ (h.b_lo _))
-    rw [← mul_assoc, ← exp_add, show K p * (s-e) + e / ρ p = -e / θ p + K p * s by
-        unfold K; ring, exp_add, mul_assoc]
-    exact mul_le_mul_of_nonneg_left hn (exp_pos _).le
-  · refine (opt_fst _ _).mpr fun x hx => ?_
-    have hn := (opt_fst _ _).mp b.high x hx
-    rw [d_obj, sub_nonneg] at hn ⊢
-    refine (h.b_hi _).trans (le_trans ?_ (mul_le_mul_of_nonneg_left (h.a_lo _) (exp_pos _).le))
-    rw [← mul_assoc, ← exp_add, show K p * (t+e) + -e / ρ p = e / θ p + K p * t by
-        unfold K; ring, exp_add, mul_assoc]
-    exact mul_le_mul_of_nonneg_left hn (exp_pos _).le
-
 lemma band_zero (h : g.a = g.b) : g.Band I 0 0 := by
   constructor <;> [rw [opt_snd]; rw [opt_fst]] <;> simp [d_obj, h]
 
