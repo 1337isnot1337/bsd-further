@@ -11,11 +11,8 @@ variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] {r : R
 namespace Ade
 
 lemma compact_late {s : Set (Ade K)} (h : IsCompact s) :
-    ∀ᶠ r in cofinite, ∀ x ∈ s, x r ∈ B.int K r := by
-  have hp : ∀ᶠ xr in 𝓝ˢ s ×ˢ cofinite, xr.1 xr.2 ∈ B.int K xr.2 :=
-    h.mem_nhdsSet_prod_of_forall (fun x _ => (tendsto.mp (tendsto_id (x:=𝓝 x))).2)
-  obtain ⟨u,hu,t,ht,hut⟩ := mem_prod_iff.mp hp
-  exact mem_of_superset ht fun r hr x hx => hut (a:=(x,r)) ⟨subset_of_mem_nhdsSet hu hx,hr⟩
+    ∀ᶠ r in cofinite, ∀ x ∈ s, x r ∈ B.int K r :=
+  rip.compact_late h
 
 def send (r : Row) : B K r →ₙ+* Ade K where
   toFun x :=
@@ -181,21 +178,12 @@ lemma tendsto_place {ι : Type*} {l : Filter ι} {x : Ade K} {f : ι → Ade K} 
   simp only [B.tendsto_spot, B.int_iff]
   exact and_congr_left' ⟨fun h v => h _ v.spot, fun h _ v => h v.place⟩
 
+lemma rip_place : Rip (fun v : Place K => ⇑v.read) (fun v => v.int) := ⟨tendsto_place⟩
+
 lemma compact_place_box (s : ∀ v : Place K, Set v.F) (hs : ∀ v, IsCompact (s v))
     (he : ∀ᶠ v in cofinite, ∀ x ∈ s v, x ∈ v.int) :
-    IsCompact {x : Ade K | ∀ v : Place K, v.read x ∈ s v} := by
-  have hc (v) : CompactSpace (s v) := isCompact_iff_compactSpace.mp (hs v)
-  choose f hf using fun x : ∀ v, s v =>
-    mk_place (fun v => x v) (he.mono fun v h => h _ (x v).property)
-  have hh : Continuous f := by
-    refine continuous_iff_continuousAt.mpr fun x => tendsto_place.mpr ?_
-    simp only [hf]
-    exact ⟨fun v => (continuous_subtype_val.comp (continuous_apply v)).tendsto x,
-      (tendsto_snd.eventually he).mono fun iv h => h _ (iv.1 iv.2).property⟩
-  convert! isCompact_range hh
-  ext x
-  exact ⟨fun h => ⟨fun v => ⟨_, h v⟩, ext_place (fun v => hf _ v)⟩,
-    by rintro ⟨z,rfl⟩ v; rw [hf]; exact (z v).property⟩
+    IsCompact {x : Ade K | ∀ v : Place K, v.read x ∈ s v} :=
+  rip_place.isCompact_box mk_place ext_place hs he
 
 lemma precompact_place {s : Set (Ade K)}
     (h : ∀ v : Place K, IsCompact (closure (v.read '' s)))

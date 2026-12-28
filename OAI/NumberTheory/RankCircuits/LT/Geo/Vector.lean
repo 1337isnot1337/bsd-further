@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.LT.Geo.Pulse
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Modulus
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.Topology.MetricSpace.Ultra.Pi
 
 @[expose] public section
 noncomputable section
@@ -198,11 +199,6 @@ private theorem pulse_id_fd {f : E → E} {x} (h : HasStrictFDerivAt f (.id K E)
   have hd : HasStrictFDerivAt (fun y => e (f (e.symm y))) (.id K _) (e x) := by
     rw [← e.symm_apply_apply x] at h
     simpa using (e.hasStrictFDerivAt.comp (e x) (h.comp (e x) e.symm.hasStrictFDerivAt))
-  have : IsUltrametricDist (ι → K) :=
-    ⟨fun x y z =>
-      (dist_pi_le_iff (by positivity)).mpr fun i =>
-        (IsUltrametricDist.dist_triangle_max _ (y i) _).trans
-          (max_le_max (dist_le_pi_dist ..) (dist_le_pi_dist ..))⟩
   have middle := pulse_id_ultra ν hd
   simpa [Function.comp_def] using ((p.trans middle).trans (q _))
 

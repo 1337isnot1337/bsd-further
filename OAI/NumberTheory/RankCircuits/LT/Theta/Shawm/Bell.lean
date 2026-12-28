@@ -39,7 +39,7 @@ lemma reed_bell : t.Reed v (t.bell v) :=
 lemma whirl_bell (gp : Good L p) {y : t.J v} (hy : t.whirl v 1 (t.bell v) y ≠ 0) :
     ‖y‖ ≤ 1 := by
   have period (z : t.J v) (hz : ‖z‖ ≤ 1) (x : t.J v) : t.bell v (x+z) = t.bell v x := by
-    have h := (disk 1 zero_le_one).add_mem_cancel_right
+    have h := (disk 1 one_pos).add_mem_cancel_right
       (x:=z) (y:=x) (show z ∈ Metric.closedBall 0 1 by simpa)
     change x + z ∈ Metric.closedBall 0 1 ↔ x ∈ Metric.closedBall 0 1 at h
     simp only [Metric.mem_closedBall, dist_zero_right] at h

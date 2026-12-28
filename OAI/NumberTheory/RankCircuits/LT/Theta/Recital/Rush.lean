@@ -87,7 +87,7 @@ private lemma decay (n : ℕ) :
     rw [Place.cofinite_iff,cofinite_row]
     filter_upwards [b.last c] with p hp v
     exact ⟨Option.some_ne_none _,fun g hg x hx => (hp v g hg x hx).1⟩
-  obtain ⟨s,hs⟩ := (Flute.after_head e).exists
+  obtain ⟨s,hs⟩ := (eventually_outside e).exists
   refine ⟨∏ v ∈ s, C v, fun g hg x => ?_⟩
   by_cases hx : b.packet g x = 0
   · rw [hx,norm_zero,mul_zero]
