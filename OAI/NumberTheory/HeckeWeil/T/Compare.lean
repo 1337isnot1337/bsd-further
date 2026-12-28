@@ -156,14 +156,6 @@ def hubReal [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) (J : ℝ) : ℝ 
 
 def vol [Finite R] (L : Law Site C) (r : ℝ) (g : Gen K R) : ℝ := L.price.vol r g
 
-/-- Translation invariance for scores. -/
-structure Good (L : Law Site C) : Prop where
-  transl
-    {X : Type} [Finite X]
-    {V : View Site X} {s : X → ℝ} (hV : V.Separates) (hs : V.Score s)
-    (T : X → K) (e : Site)
-    : L.score (V.map (· + e)) s T = L.score V s T
-
 end Law
 
 end OAI.NumberTheory.HeckeWeil.T
