@@ -94,7 +94,7 @@ lemma tame_representatives :
 
 lemma norm_e {x : QL p} (hx : x ≠ 0) (h : ∀ g : L.H, g.val x = x) :
     ∃ n : ℤ, ‖x‖ ^ L.e = ‖((p : ℕ) : QL p)‖ ^ n := by
-  letI : NeZero L.e := ⟨L.ne⟩
+  let : NeZero L.e := ⟨L.ne⟩
   obtain ⟨t, ht⟩ := L.tame_representatives
   let y := ∏ i, t i x
   have hy : ‖y‖ = ‖x‖ ^ L.e := by

@@ -26,7 +26,7 @@ def spring := 1 - D.act (tau p)
 
 /-- Sum the cocycle law over the tame quotient, whose order is invertible in `F p`. -/
 lemma range_spring (hx : D.Bare x) : x (tau p) ∈ D.spring.range := by
-  letI : NeZero D.L.e := ⟨D.L.ne⟩
+  let : NeZero D.L.e := ⟨D.L.ne⟩
   obtain ⟨t, ht⟩ := D.L.tame_representatives
   obtain ⟨σ, hσ⟩ := ht _ (tau_mem p)
   let s := ∑ i, x (t i)
