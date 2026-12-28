@@ -89,9 +89,6 @@ def Echo (L : Lyric S) (p : Db (aln S M) K) (err : ℝ) (X Y A B C D : M) : Prop
 /-- Response (a X₀, b X₁). -/
 def mask (S : Shape g) : Lyric S := { ua := fst, ub := snd, a := inl, b := inr }
 
-/-- Direct linear response. -/
-def direct (s : (Duo S).Hom (Duo S)) : Lyric S := { x := s }
-
 /-- Response (0, a X₀ + b X₀ - c X₀). -/
 def add (S : Shape g) : Lyric S := {
   ua := fst

@@ -20,7 +20,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
+variable (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 variable {y w : ℝˢ} {j : ℕˢ}
 variable {s t : Slot} {a b : Mode}
@@ -31,24 +31,21 @@ lemma fits_sea (hp : z.Has p) (hx : z.Strip x) :
   rw [← z.wall_sea]; exact z.master_fits₂ hp hx
 
 /-- Evaluate double section. -/
-@[legal_def 3] def launch₂ (s : Slot) (p : HPrime) (x : ℝˢ) :
+@[legal_def 2] def launch₂ (s : Slot) (p : HPrime) (x : ℝˢ) :
     (z.stage₂ p x).obj ⟶ₕ (z.hull₂ s p).obj :=
   render (z.Live s ∧ z.Strip x) _ _ _ _ _ _ 1
     (fun h hp => ⟨z.fits_sea hp h.2,z.model_hull₂ hp h.1⟩)
 
 /-- Evaluate middle section. -/
-@[legal_def 3] def launch (s : Slot) (p : HPrime) (x : ℝˢ) :
+@[legal_def 2] def launch (s : Slot) (p : HPrime) (x : ℝˢ) :
     (z.stageY p x).obj ⟶ₕ (z.hull s p .canon).obj :=
   render (z.Live s ∧ z.Strip x) _ _ _ _ _ _ 1
     (fun h hp => ⟨z.master_fitsY hp h.2,z.model_hull hp h.1 z.valid_canon⟩)
-
-section
 
 lemma earth_plain (s) : z.earth ≤ z.plain (p := p) s := by rw [plain_eq]; exact le_sup_left
 
 lemma stroke_two_four (K : z.soil p) : z.stroke 2 ◃ z.stroke 4 ◃ K = z.stroke 6 ◃ K := by
   rw [Wind.swap,stroke_four_two]
-end
 include hp hs
 
 lemma plot_launch₂ (hx : z.Strip x) :

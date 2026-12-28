@@ -163,9 +163,6 @@ def action : Action S K (Big A) where
   univ F x := by
     induction x using ind
     simp only [apply,p.univ]
-  empty F x := by
-    induction x using ind
-    simp only [apply,p.empty,zero]
   cut F _ _ _ h x := by
     induction x using ind
     simp only [apply,plus,p.cut F h]
@@ -173,7 +170,6 @@ def action : Action S K (Big A) where
     induction x using ind
     simp only [apply,p.inter F hu hv]
   one F _ hu h0 := by simp only [one,apply,p.one F hu h0]
-  one_zero F _ hu h0 := by simp only [one,apply,p.one_zero F hu h0,zero]
   mul F _ _ _ hu hv hw h := by
     intro a b ha hb
     induction a using ind; induction b using ind

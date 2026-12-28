@@ -117,8 +117,6 @@ theorem disj (hf : s.Test f) : Disjoint (p.L f).supp s.H.supp := by
   rw [p.suppL hf]
   exact p.joint.disjoint
 
-variable [Pen.Laws]
-
 theorem famLR (hf : s.Test f) : (p.LR f).Family := (p.famL hf).prod s.famH (p.disj hf)
 
 theorem fam_zL (hf : s.Test f) : (p.zL f).Family := (p.famL hf).tensL p.bunZ

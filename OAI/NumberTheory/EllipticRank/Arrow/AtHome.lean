@@ -25,7 +25,7 @@ abbrev beat := (z.band v r).atKey
 
 abbrev boxBeat := (z.showing v).act (z.fuel v).toMill
 
-theorem beat_big (k) : z.beat v .big k = Hom.many Chorus (z.boxBeat v k) :=
+theorem beat_big (k) : z.beat v .big k = (z.boxBeat v k).pow Chorus :=
   Housing.Action.atKey_many ((z.showing v).recital (z.fuel v).toMill) Chorus k
 
 theorem ht_beat (k) :
@@ -47,7 +47,7 @@ theorem beat_active {a tol} (h : (z.showing v).Ready tol a) (nn : 0 ≤ tol)
   cases r
   · exact k
   · rw [beat_big]
-    change (Hom.many Chorus _).ker.dim ≤ v.level.res tol * (z.tower v).dim
+    change ((z.boxBeat v (.inr a)).pow Chorus).ker.dim ≤ v.level.res tol * (z.tower v).dim
 
     rw [Hom.kernel_many,HX.Obj.dim_pi (fun _ : Chorus => z.box v),Scale.sum_const,
       mul_left_comm (v.level.res tol)]

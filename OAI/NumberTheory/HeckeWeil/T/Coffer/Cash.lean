@@ -210,8 +210,6 @@ namespace Bond
 
 variable {P : Policy K S I} {x y : Obj K S} {a a' : ℝ} {b b' : I → ℝ}
 
-lemma zero : Bond P (0 : Obj K S) a b := fun h => (h rfl).elim
-
 lemma mono (h : Bond P x a b) (ha : a ≤ a') (hb : ∀ i, b i ≤ b' i) :
     Bond P x a' b' := by
   intro hx

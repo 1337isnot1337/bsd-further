@@ -99,8 +99,9 @@ theorem normAdd (x y p q r : K) (hx : x = p) (hy : y = q) (h : AddOK p q r) : x 
 theorem normNeg (x p q : K) (hx : x = p) (h : AddOK p q z) : -x = q := by
   rw [hx]; exact neg_eq_of_add_eq_zero_right h
 
-theorem normSub (x y p q r : K) (hx : x = p) (hy : -y = q) (h : AddOK p q r) : x - y = r := by
-  rw [sub_eq_add_neg, hx, hy]; exact h
+theorem normSub (x y p q r : K) (hx : x = p) (hy : y = q) (h : AddOK r q p) : x - y = r := by
+  rw [hx, hy]
+  exact (eq_sub_of_add_eq h).symm
 
 theorem normMul (x y p q r : K) (hx : x = p) (hy : y = q) (h : MulOK p q r) : x * y = r := by
   rw [hx, hy]; exact h
@@ -132,8 +133,9 @@ theorem aliasBetween (x p q : K) (h : x = p) (g : x = q) : p = q := h.symm.trans
 set_option linter.unusedSectionVars false in
 theorem aliasRewrite (x p q : K) (h : x = p) (g : p = q) : x = q := h.trans g
 
-theorem aliasFact (x r : K) (h : x - x = r) : Holds .eq r := by
-  subst r
-  exact sub_self _
+theorem aliasFact (p q r : K) (e : p = q) (h : AddOK r q p) : Holds .eq r := by
+  change r = 0
+  rw [eq_sub_of_add_eq h, sub_eq_zero]
+  exact e
 
 def powTerm (x : K) (n : Nat) : K := x ^ n

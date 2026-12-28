@@ -23,7 +23,7 @@ open Conservation Sheet Pen OAI.NumberTheory.HeckeWeil.AR
 open scoped Quaternion
 variable {T : Tower} {W : Coh} [W.Linear KB]
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 variable {Y : Tests T W.G} {F G : Pen T W.G}
 variable {X X' l l' r r' : HMat ℕ → W.G.Cut} {b : HMat ℕ}
 variable (y : Y.Good) (f : F.Fine) (p : Pixel F X l r)

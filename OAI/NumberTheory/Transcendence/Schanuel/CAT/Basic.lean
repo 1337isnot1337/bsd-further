@@ -62,20 +62,71 @@ theorem chord_one (a b : X) : chord a b 1 = b := (eq_chord (by simp [dist_comm])
 @[simp]
 theorem chord_same (a : X) (t : I) : chord a a t = a := (eq_chord (by simp) (by simp)).symm
 
+/-- Polarization on two directed chords. -/
+def cross (a b c d : X) : ℝ := (dist a d ^ 2 + dist b c ^ 2 - dist a c ^ 2 - dist b d ^ 2) / 2
+
+omit [Space X] in
+theorem cross_neg (a b c d : X) : cross a b d c = - cross a b c d := by simp only [cross]; ring
+
+theorem cn_joint (a b c d : X) (t : I)
+    : dist (chord a c t) (chord b d t) ^ 2
+      ≤ (1 - (t : ℝ)) ^ 2 * dist a b ^ 2 + (t : ℝ) ^ 2 * dist c d ^ 2
+        + 2 * (1 - (t : ℝ)) * t * cross a b c d := by
+  refine (cn _ _ _ _).trans ?_
+  rw [dist_comm _ b, dist_comm _ d]
+  have hb := cn a c t b
+  have hd := cn a c t d
+  rw [dist_comm b a] at hb
+  rw [dist_comm d a, dist_comm d c] at hd
+  unfold cross
+  have h0 := unitInterval.nonneg t
+  have h1 := unitInterval.one_minus_nonneg t
+  linear_combination (1 - (t : ℝ)) * hb + (t : ℝ) * hd
+
+private theorem polar
+    {A B c : ℝ} (a : 0 < A) (b : 0 < B)
+    (h : ∀ t : I, 0 ≤ (1 - (t : ℝ)) ^ 2 * A ^ 2 + (t : ℝ) ^ 2 * B ^ 2 + 2 * (1 - (t : ℝ)) * t * -c)
+    : c ≤ A * B := by
+  let t : I := ⟨A / (A + B), unitInterval.div_mem a.le (by positivity) (by linarith)⟩
+  specialize h t
+  dsimp [t] at h
+  field_simp at h
+  apply le_of_mul_le_mul_left _ (show 0 < 2 * A * B by positivity)
+  linear_combination h
+
+theorem cross_le (a b c d : X) : cross a b c d ≤ dist a b * dist c d := by
+  by_cases hab : a = b
+  · subst b; simp [cross]
+  by_cases hcd : c = d
+  · subst d; simp [cross]
+  refine polar (dist_pos.mpr hab) (dist_pos.mpr hcd) ?_
+  intro t
+  rw [dist_comm c d, ← cross_neg]
+  exact (sq_nonneg _).trans (cn_joint _ _ _ _ _)
+
+theorem abs_cross_le (a b c d : X) : |cross a b c d| ≤ dist a b * dist c d := by
+  refine abs_le.mpr ⟨neg_le.mp ?_, cross_le _ _ _ _⟩
+  rw [← cross_neg, dist_comm c d]
+  exact cross_le _ _ _ _
+
+theorem dist_chord_le (a b c d : X) (t : I)
+    : dist (chord a b t) (chord c d t) ≤ (1 - (t : ℝ)) * dist a c + t * dist b d := by
+  -- Bounding the cross term turns the joint comparison into a perfect square.
+  have h0 := unitInterval.nonneg t
+  have h1 := unitInterval.one_minus_nonneg t
+  refine le_of_sq_le_sq ((cn_joint a c b d t).trans ?_) (by positivity)
+  linear_combination 2 * (1 - (t : ℝ)) * (t : ℝ) * cross_le a c b d
+
+theorem dist_chord_tip (a b c : X) (t : I) : dist (chord a b t) (chord a c t) ≤ t * dist b c := by
+  simpa using dist_chord_le a b a c t
+
 private theorem chord_endpoints (a b : X) (t : I)
     : dist (chord a b t) a = t * dist a b ∧ dist (chord a b t) b = (1 - (t : ℝ)) * dist a b := by
-  have h0 : 0 ≤ (t : ℝ) := t.2.1
-  have h1 : 0 ≤ 1 - (t : ℝ) := sub_nonneg.mpr t.2.2
+  -- The bounds from the two constant chords sum to the distance between the endpoints.
   have ha : dist (chord a b t) a ≤ t * dist a b := by
-    rw [dist_comm]
-    refine le_of_sq_le_sq ((cn _ _ _ _).trans ?_) (by positivity)
-    rw [dist_self]
-    exact le_of_eq (by ring)
+    simpa [dist_comm b a] using dist_chord_tip a b a t
   have hb : dist (chord a b t) b ≤ (1 - (t : ℝ)) * dist a b := by
-    rw [dist_comm]
-    refine le_of_sq_le_sq ((cn _ _ _ _).trans ?_) (by positivity)
-    rw [dist_self, dist_comm b a]
-    exact le_of_eq (by ring)
+    simpa using dist_chord_le a b b b t
   constructor <;> linarith [dist_triangle_left a b (chord a b t)]
 
 @[simp]
@@ -108,19 +159,6 @@ theorem dist_chord_time (a b : X) (s t : I)
     rwa [dist_chord_left, dist_chord_left, ← sub_mul, abs_mul,
         abs_of_nonneg (dist_nonneg (x := a) (y := b))]
       at h
-
-theorem dist_chord_tip (a b c : X) (t : I) : dist (chord a b t) (chord a c t) ≤ t * dist b c := by
-  have h0 : 0 ≤ (t : ℝ) := t.2.1
-  refine le_of_sq_le_sq ((cn _ _ _ _).trans ?_) (by positivity)
-  rw [dist_chord_left, dist_comm _ c]
-  have h := cn a b t c
-  rw [dist_comm c a, dist_comm c b] at h
-  linear_combination (t : ℝ) * h
-
-theorem dist_chord_le (a b c d : X) (t : I)
-    : dist (chord a b t) (chord c d t) ≤ (1 - (t : ℝ)) * dist a c + t * dist b d := by
-  refine (dist_triangle _ (chord c b t) _).trans (add_le_add ?_ (dist_chord_tip c b d t))
-  simpa only [chord_symm, unitInterval.coe_symm_eq] using dist_chord_tip b a c (σ t)
 
 theorem chord_convexComb (a b : X) (r s t : I)
     : chord a b (Set.Icc.convexComb r s t) = chord (chord a b r) (chord a b s) t := by
@@ -180,9 +218,6 @@ variable {s u : Set X}
 
 theorem univ : Geoconvex (Set.univ : Set X) := fun _ _ _ _ _ => Set.mem_univ _
 
-theorem inter (hs : Geoconvex s) (hu : Geoconvex u) : Geoconvex (s ∩ u) := fun _ ha _ hb t =>
-  ⟨hs ha.1 hb.1 t, hu ha.2 hb.2 t⟩
-
 theorem closure (hs : Geoconvex s) : Geoconvex (closure s) := by
   intro a ha b hb t
   refine map_mem_closure₂ (f := fun x y => chord x y t) ?_ ha hb (fun _ hx _ hy => hs hx hy t)
@@ -198,63 +233,7 @@ theorem of_range
     refine ⟨c, fun z => ?_⟩
     simpa only [← hc, hf.dist_eq] using cn (f a) (f b) t (f z)
 
-theorem closedBall (x : X) (r : ℝ) : Geoconvex (Metric.closedBall x r) := by
-  intro a ha b hb t
-  rw [Metric.mem_closedBall] at *
-  have h := dist_chord_le a b x x t
-  rw [chord_same] at h
-  have h0 := unitInterval.nonneg t
-  have h1 := unitInterval.one_minus_nonneg t
-  linear_combination h + (1 - (t : ℝ)) * ha + (t : ℝ) * hb
-
 end Geoconvex
-
-/-- Polarization on two directed chords. -/
-def cross (a b c d : X) : ℝ := (dist a d ^ 2 + dist b c ^ 2 - dist a c ^ 2 - dist b d ^ 2) / 2
-
-omit [Space X] in
-theorem cross_neg (a b c d : X) : cross a b d c = - cross a b c d := by simp only [cross]; ring
-
-theorem cn_joint (a b c d : X) (t : I)
-    : dist (chord a c t) (chord b d t) ^ 2
-      ≤ (1 - (t : ℝ)) ^ 2 * dist a b ^ 2 + (t : ℝ) ^ 2 * dist c d ^ 2
-        + 2 * (1 - (t : ℝ)) * t * cross a b c d := by
-  refine (cn _ _ _ _).trans ?_
-  rw [dist_comm _ b, dist_comm _ d]
-  have hb := cn a c t b
-  have hd := cn a c t d
-  rw [dist_comm b a] at hb
-  rw [dist_comm d a, dist_comm d c] at hd
-  unfold cross
-  have h0 := unitInterval.nonneg t
-  have h1 := unitInterval.one_minus_nonneg t
-  linear_combination (1 - (t : ℝ)) * hb + (t : ℝ) * hd
-
-private theorem polar
-    {A B c : ℝ} (a : 0 < A) (b : 0 < B)
-    (h : ∀ t : I, 0 ≤ (1 - (t : ℝ)) ^ 2 * A ^ 2 + (t : ℝ) ^ 2 * B ^ 2 + 2 * (1 - (t : ℝ)) * t * -c)
-    : c ≤ A * B := by
-  let t : I := ⟨A / (A + B), unitInterval.div_mem a.le (by positivity) (by linarith)⟩
-  specialize h t
-  dsimp [t] at h
-  field_simp at h
-  apply le_of_mul_le_mul_left _ (show 0 < 2 * A * B by positivity)
-  linear_combination h
-
-theorem cross_le (a b c d : X) : cross a b c d ≤ dist a b * dist c d := by
-  by_cases hab : a = b
-  · subst b; simp [cross]
-  by_cases hcd : c = d
-  · subst d; simp [cross]
-  refine polar (dist_pos.mpr hab) (dist_pos.mpr hcd) ?_
-  intro t
-  rw [dist_comm c d, ← cross_neg]
-  exact (sq_nonneg _).trans (cn_joint _ _ _ _ _)
-
-theorem abs_cross_le (a b c d : X) : |cross a b c d| ≤ dist a b * dist c d := by
-  refine abs_le.mpr ⟨neg_le.mp ?_, cross_le _ _ _ _⟩
-  rw [← cross_neg, dist_comm c d]
-  exact cross_le _ _ _ _
 
 /-- Same chord inequality as squared distance. -/
 def Quad (s : Set X) (f : X → ℝ) : Prop :=

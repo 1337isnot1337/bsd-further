@@ -57,7 +57,7 @@ lemma cruise (P : Harbor E Xcyc) (hx : Transcendental ℚ P.x) :
 namespace Cruise
 
 variable
-  {p : Nat.Primes} [E.IsElliptic] [Geometry]
+  {p : Nat.Primes} [E.IsElliptic]
   (c : Cruise E)
   {W : GRep p} (r : Realization E W)
 

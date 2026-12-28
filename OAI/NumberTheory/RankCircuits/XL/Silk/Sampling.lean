@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Rees
 
@@ -15,24 +16,21 @@ local notation "x" => (t ^ d * X)
 local notation "y" => (t ^ d * Y)
 local notation "z" => (t * Z)
 
-
-lemma Span.expand (M N : Span F) (k : ℕ) :
-    (M + N) ^ (k+1) ≤ M * (M+N) ^ k + N ^ (k+1) := by
-  induction k with
-  | zero => simp
-  | succ k ih => silk
-
 lemma tied.reduce (l : Local R m) {k : ℕ} (q : tied R m X Y Z d (k+1))
-    (f : FG R M) (hx : X ∈ M) (hz : Z ^ d ∈ M) :
+    (o : Over R M) (hx : X ∈ M) (hz : Z ^ d ∈ M) :
     (M + R * ⌜Y⌝) ^ (k+1) ≤ M * (M + R * ⌜Y⌝) ^ k := by
   let K := M + R * ⌜Y⌝
-  have o := f.over l.box
-  have fg : FG R K := f.add (FG.atom _ _)
-  refine l.nak (fg.pow l.box (Nat.succ_pos _)) (by silk)
-    ((Span.expand M (R * ⌜Y⌝) k).trans ?_)
-  obtain ⟨a,b,ua,ub,h⟩ := q
-  rw [pow_mul,knot] at h
-  rw [mul_pow,←atom_pow]
+  -- Modulo the terms with a factor in M, only the pure power of Y remains.
+  have split : K ^ (k + 1) = M * K ^ k + R * ⌜Y ^ (k + 1)⌝ := by
+    unfold K
+    rw [Span.expand, mul_pow, ← atom_pow]
+    silk
+  change K ^ (k + 1) ≤ M * K ^ k
+  rw [split]
+  have stable : Over R (M * K ^ k) := by silk
+  refine sup_le le_rfl (l.nak (FG.atom R (Y ^ (k + 1))) stable ?_)
+  obtain ⟨a, b, ua, ub, h⟩ := q
+  rw [pow_mul, knot] at h
   silk [X * X ^ k, Z^d * (Z^d)^k]
 
 namespace Rees
@@ -42,8 +40,7 @@ include h
 lemma parameters (p : PrimeAt R P) (hx : x ∈ P) (hz : z ∈ P) : m ≤ P := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt h.petal.big)
   have q : Silk.tied R m x y z d (k+1) := h.petal.relation
-  have f := h.surface.noeth.small p.pocket.over p.pocket.le
-  have red := q.reduce h.point f hx (by silk [h.petal.dp])
+  have red := q.reduce h.point p.pocket.over hx (by silk [h.petal.dp])
   have hy := h.point.pocket.le h.vars.2.1
   have : y ∈ P := by
     by_contra n
@@ -89,7 +86,8 @@ lemma sample_proper (p : Over E I) (proper : ¬ 1 ≤ I)
   have f : FG R M := ((FG.self R).add (FG.atom _ _)).add (FG.atom _ _)
   let K := M + R * ⌜Y⌝
   have fg : FG R K := f.add (FG.atom _ _)
-  have red : K ^ (k+1) ≤ M * K ^ k := h.tied.reduce point f (by silk) (by silk)
+  have red : K ^ (k+1) ≤ M * K ^ k :=
+    h.tied.reduce point (f.over h.base) (by silk) (by silk)
   have e : E ≤ (K ^ k + I) / (K ^ k + I) := by
     refine (h.gen_iff (by silk)).mpr ?_
     silk

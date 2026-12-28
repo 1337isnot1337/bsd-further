@@ -19,7 +19,7 @@ variable
   {S : Scene} {T : Tripods S} {P : Setup F S} {α β : Type}
 
 variable
-  {ϖ : 𝓞 K} [PrismAPI] [Laws P]
+  {ϖ : 𝓞 K} [Laws P]
   {soft : Bool} {m L : ℕ} {a g : ℝ} {b : Band} {d : Design K}
   {l : Layout L d} {table : Responses K} {A C : ℝ}
 

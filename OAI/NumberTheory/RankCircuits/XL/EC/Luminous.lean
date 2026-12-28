@@ -13,7 +13,6 @@ namespace OAI.NumberTheory.RankCircuits.XL.EC
 open Reef
 
 theorem luminous
-    [Ledge] [Geometry]
     {E : WeierstrassCurve ℚ} [E.IsShortNF] [E.IsElliptic]
     (n : ¬ Clear p3 E) (m : ¬ Clear p5 E)
     : Beacon E := by

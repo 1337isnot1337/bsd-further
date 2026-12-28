@@ -190,55 +190,6 @@ lemma make_sum (e : J × I ≃ L) (c : J → Code K I n) : ∃ u, Code.Sum e c u
     · simp [s]
     · simp [M]
 
-/-- Restricting to one source. -/
-def thin (c : Code K I n) (j : I) (hj : c.src j) : Code K I n where
-  src k := decide (k = j)
-  mat D := Matrix.of fun a b => if b.1 = j then c.mat D a b else 0
-  fee := c.fee
-  nonneg := c.nonneg
-  support D a b := by
-    rw [Matrix.of_apply]
-    split
-    · rename_i h
-      intro e
-      have z : a.1 ≠ j := fun h' => by simpa [h', hj] using (c.support D a b e).1
-      simp [z, h]
-    · simp
-  integral D a b := by
-    rw [Matrix.of_apply]
-    split
-    · exact c.integral ..
-    · exact isIntegral_zero
-  bound D a b σ := by
-    rw [Matrix.of_apply]
-    split
-    · exact c.bound ..
-    · simp [(Real.exp_pos _).le]
-
-variable {c : Code K I n} {j : I} {hj : c.src j} {x : I → Vec n D K}
-
-lemma thin_entry (hx : Solution (thin c j hj) x) (i : I) (hi : i ≠ j) :
-    x i = (brick c D i j).mulVec (x j) := by
-  have e (k) : brick (thin c j hj) D i k = if k = j then brick c D i k else 0 := by
-    ext; simp [brick, thin]; split <;> rfl
-  rw [hx i (by simp [thin, hi]), Fintype.sum_eq_single j]
-  · simp [e]
-  · intro k hk; simp [e, hk]
-
-lemma thin_zero (hx : Solution (thin c j hj) x) (k : I) (hk : k ≠ j) (hs : c.src k) :
-    x k = 0 := by
-  rw [thin_entry hx k hk]
-  simp [brick_from hs]
-
-lemma of_thin (hx : Solution (thin c j hj) x) : Solution c x := by
-  intro i hi
-  rw [Fintype.sum_eq_single j]
-  · exact thin_entry hx i fun h => by simp [h, hj] at hi
-  · intro k hk
-    cases hs : c.src k
-    · simp [brick_to hs]
-    · simp [thin_zero hx k hk hs]
-
 lemma card_word (n D : ℕ) : Fintype.card (Word n D) = (D ^ 2) ^ n := by
   induction n with
   | zero => simp [Word]

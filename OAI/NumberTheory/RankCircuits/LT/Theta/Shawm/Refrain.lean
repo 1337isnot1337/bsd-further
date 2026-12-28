@@ -27,7 +27,7 @@ def reedBall (R : ℝ) : t.J v → ℂ := (Metric.closedBall 1 R).indicator 1
 lemma reed_reedBall (R : ℝ) (h : 0 < R) : t.Reed v (t.reedBall v R) :=
   t.reed_ind v (isCompact_closedBall ..) (isOpen_closedBall _ h.ne')
 
-variable [CFT.Post] (R : ℝ) (h : 0 < R)
+variable (R : ℝ) (h : 0 < R)
 
 @[no_expose]
 def shawm (h : 0 < R) : t.Note v where

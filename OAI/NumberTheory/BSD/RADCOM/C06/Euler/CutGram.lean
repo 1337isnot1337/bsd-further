@@ -49,7 +49,7 @@ end Pen.Fine
 namespace Tests.Good
 
 variable
-  [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
+  [T.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
   [C.ProductLength]
   {z : Tests T C} (h : z.Good)
   (f : F.Fine)
@@ -117,7 +117,7 @@ lemma gram_tr (hw : w ∈ F.dom) :
   rw [(F.gram_on ..).tr]
   exact Finset.sum_congr rfl fun _ hi => h.diagonal_gram f hw hi
 
-omit h [C.Ab] [T.Laws] [Pen.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
+omit h [C.Ab] [T.Laws] [C.Tensor] [C.Compatible KB] [C.Length] [C.Biexact] [C.Rectangle]
   [C.ProductLength] in
 private lemma forward (hw : w ∈ F.dom) {i} (hi : i ∈ F.supp) :
     w + HMat.diagId {i} ∈ F.dom :=

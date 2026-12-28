@@ -15,7 +15,7 @@ open NumberField WPrism
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 variable {r : z.Pen p}
 

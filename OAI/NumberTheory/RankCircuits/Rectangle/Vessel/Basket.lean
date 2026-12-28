@@ -19,7 +19,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {s t : Slot} {a b : Mode}
 
 /-- Tray inside double slot. -/
@@ -77,7 +77,7 @@ lemma basket_unwind :
 omit hp hs hq
 
 /-- Pour to single slot. -/
-@[legal_def 3] def drain (s p q a) : (z.basket s p q a).obj ⟶ₕ (z.hull s p a).obj :=
+@[legal_def 2] def drain (s p q a) : (z.basket s p q a).obj ⟶ₕ (z.hull s p a).obj :=
   render
     (z.Live s ∧ z.baseboard s ≤ z.winch (p := p) q ◃ z.bowtop s (z.stow a) ∧
       z.winch (p := p) q ◃ z.bowtop s (z.stow a) ≤ z.plain s)

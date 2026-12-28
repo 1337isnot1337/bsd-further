@@ -144,33 +144,33 @@ private lemma Compatible.imposed [SupDistrib A] (hR : Compatible R) (a b) :
     · simpa only [pow_add, mul_assoc, mul_left_comm, mul_comm] using hR.mul h (mono m d)
     · simpa only [pow_add, mul_assoc, mul_left_comm, mul_comm] using hR.mul g (mono n c)
 
-/-- If a comparison follows from imposing in either direction, it already holds.
-Peel off one factor at a time. Once the b exponent is one, each remaining
-a factor can be paired with b to cancel a copy of their join. -/
+/-- If a comparison follows from imposing in either direction, it already holds. -/
 private lemma CancelOrder.of_both [SupDistrib A] (hR : CancelOrder R)
     (h : impose R a b x y) (g : impose R b a x y) : R x y := by
-  obtain ⟨n, c, hn⟩ := h
-  have u := hR.cancel hn
-  clear hn
-  induction n generalizing x y with
-  | zero => simpa using u
+  obtain ⟨n, _, h⟩ := h
+  obtain ⟨m, _, g⟩ := g
+  have hn := hR.cancel h
+  have hm := hR.cancel g
+  clear h g
+  rw [sup_comm] at hm
+  -- Cancel one join. Its two terms each use one fewer factor from one witness.
+  induction n generalizing x y m with
+  | zero => simpa using hn
   | succ n ih =>
-    have hr := hR.imposed b a
-    have step : R (x * b) (y * (a ⊔ b)) :=
-      ih (hr.mul g (hr.of_le le_sup_right)) (by simpa only [pow_succ', mul_assoc] using u)
-    obtain ⟨m, d, hm⟩ := g
-    have v := hR.cancel hm
-    rw [sup_comm b a] at v
-    clear hm u
     induction m generalizing x y with
-    | zero => simpa using v
-    | succ m ih' =>
-      apply hR.cancel (c := a ⊔ b)
+    | zero => simpa using hm
+    | succ m jh =>
+      refine hR.cancel (c := a ⊔ b) ?_
       rw [SupDistrib.mul_sup]
-      refine hR.sup_le (ih' ?_ ?_) step
-      · rw [mul_right_comm x]
-        exact hR.mul step (hR.of_le le_sup_left)
-      · simpa only [pow_succ', mul_assoc] using v
+      apply hR.sup_le
+      · apply jh
+        · rw [mul_right_comm, mul_right_comm y]
+          exact hR.mul hn (hR.of_le le_sup_left)
+        · rwa [pow_succ', pow_succ' (a ⊔ b), ← mul_assoc, ← mul_assoc] at hm
+      · apply ih (m := m + 1)
+        · rwa [pow_succ', pow_succ' (a ⊔ b), ← mul_assoc, ← mul_assoc] at hn
+        · rw [mul_right_comm, mul_right_comm y]
+          exact hR.mul hm (hR.of_le le_sup_right)
 
 private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
     {bad : A → A → Prop}

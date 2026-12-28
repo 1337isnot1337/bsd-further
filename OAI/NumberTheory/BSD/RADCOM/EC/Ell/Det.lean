@@ -1,8 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.GroupSpace
+public import OAI.NumberTheory.BSD.RADCOM.EC.Ell.FormulaField
 import OAI.NumberTheory.BSD.RADCOM.EC.Ell.Lift
-import OAI.NumberTheory.BSD.RADCOM.EC.Ell.FormulaField
 
 /-!
 # The cubic collinearity determinant
@@ -15,10 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Curve.Col
 open CategoryTheory AG AG.Space
 
 variable {R S F : Type} [CommRing R] [CommRing S] [Field F] {E : Curve}
-
-def det (P Q T : Raw R) : R :=
-  P.x * P.z * (Q.y * T.z ^ 3 - Q.z ^ 3 * T.y) + Q.x * Q.z * (T.y * P.z ^ 3 - T.z ^ 3 * P.y)
-    + T.x * T.z * (P.y * Q.z ^ 3 - P.z ^ 3 * Q.y)
 
 theorem det_scale (P Q T : Raw R) (a b c : R)
     : det (P.scale a) (Q.scale b) (T.scale c) = det P Q T * (a * b * c) ^ 3 := by
@@ -45,36 +41,11 @@ theorem diag (P Q : E.Proj R) : coeff P P Q = 0 := by
   unfold coeff det
   ring
 
-private theorem neg_aff [E.Smooth F] {x y : F} (h : E.On x y)
-    : - Proj.affine x y h = Proj.affine x (-y) (by simpa [On] using h) := by
-  simpa [Point.toProj_neg] using congrArg Point.toProj (neg_affine_eq x y h)
-
-private theorem vertical [E.Smooth F] (P : E.Proj F) : coeff 0 P (-P) = 0 := by
-  induction P using Proj.cases with
-  | zero => apply diag
-  | affine =>
-    rw [neg_aff]
-    simp [coeff, det]
-
 private theorem chord_field [E.Smooth F] (P Q : E.Proj F) : coeff P Q (-(P + Q)) = 0 := by
-  induction P using Proj.cases with
-  | zero => rw [zero_add, vertical]
-  | affine x y hx =>
-    induction Q using Proj.cases with
-    | zero =>
-      rw [cycle, add_zero]
-      simpa using vertical (- Proj.affine x y hx)
-    | affine u v hu =>
-      by_cases he : x = u ∧ y = -v
-      · rcases he with ⟨rfl, rfl⟩
-        rw [← neg_aff hu, neg_add_cancel, neg_zero, cycle, cycle]
-        simpa using vertical (- Proj.affine x v hu)
-      obtain ⟨m, n, r, w, hr, hadd, _, rfl, rfl, rfl, _⟩ := chord_exists hx hu he
-      have hh := congrArg Point.toProj hadd
-      rw [Point.toProj_add, Point.toProj_affine, Point.toProj_affine, Point.toProj_affine] at hh
-      rw [hh, neg_aff]
-      simp [coeff, det]
-      ring
+  obtain ⟨p, rfl⟩ := Point.toProj_bijective.surjective P
+  obtain ⟨q, rfl⟩ := Point.toProj_bijective.surjective Q
+  rw [← Point.toProj_add, ← Point.toProj_neg]
+  exact p.det_toProj q
 
 theorem sum_zero [IsLocalRing R] [E.Smooth R] (P Q T : E.Proj R) (h : P + Q + T = 0)
     : coeff P Q T = 0 := by

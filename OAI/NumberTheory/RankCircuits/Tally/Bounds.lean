@@ -47,21 +47,27 @@ theorem diff (h : Q p) (hf : Valid S f) (hg : Valid S g) :
 
 variable [IsStrictOrderedRing K]
 
-/-- A nonzero sum has a witness for its absolute value. Choose the sign of
-the summand from the sign of the sum, so validity of `|f|` is unnecessary. -/
-theorem abs_bound {x : K} (h : Q p) (hf : Sums S f x) :
-    x = 0 ∨ ∃ i, p i ∧ |x| ≤ mass S * |f i| := by
-  obtain ⟨g, hg, upper⟩ : ∃ g, Sums S g |x| ∧ ∀ i, g i ≤ |f i| := by
+/-- Compare the absolute sum of `f` with the sum of `g` at one index.
+Choose the sign of `f` from its sum. This avoids assuming that `|f|` is valid. -/
+theorem abs_sub_bound {x y : K} (h : Q p) (hf : Sums S f x) (hg : Sums S g y) :
+    |x| = y ∨ ∃ i, p i ∧ |x| - y ≤ mass S * (|f i| - g i) := by
+  obtain ⟨u, hu, upper⟩ : ∃ u, Sums S u |x| ∧ ∀ i, u i ≤ |f i| := by
     rcases abs_choice x with pos | neg
     · rw [pos]
       exact ⟨f, hf, fun i => le_abs_self _⟩
     · rw [neg]
       exact ⟨fun i => -f i, Sums.neg S hf, fun i => neg_le_abs _⟩
-  rcases t.bound h hg.valid with zero | ⟨m, i, hi, bound⟩
-  · exact .inl (abs_eq_zero.mp (hg.eq.symm.trans zero.2))
-  · refine .inr ⟨i, hi, ?_⟩
-    rw [← hg.eq]
-    exact bound.trans (mul_le_mul_of_nonneg_left (upper i) m.le)
+  have excess := Sums.sub S hu hg
+  rcases t.bound h excess.valid with zero | ⟨m, i, hi, bound⟩
+  · exact .inl (sub_eq_zero.mp (excess.eq.symm.trans zero.2))
+  · rw [excess.eq] at bound
+    have le := sub_le_sub (upper i) (le_refl (g i))
+    exact .inr ⟨i, hi, bound.trans (mul_le_mul_of_nonneg_left le m.le)⟩
+
+/-- A nonzero sum has a witness for its absolute value. -/
+theorem abs_bound {x : K} (h : Q p) (hf : Sums S f x) :
+    x = 0 ∨ ∃ i, p i ∧ |x| ≤ mass S * |f i| := by
+  simpa only [abs_eq_zero, sub_zero] using abs_sub_bound S full h hf (Sums.zero S)
 
 /-- Test the difference at one index, chosen for the larger of the two sums. -/
 theorem abs_diff (h : Q p) (hf : Valid S f) (hg : Valid S g) :

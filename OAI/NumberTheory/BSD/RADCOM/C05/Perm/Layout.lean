@@ -27,7 +27,7 @@ instance countNe (g h : ℕ) [NeZero g] [NeZero h] : NeZero (count g h) :=
   ⟨mul_ne_zero (by decide) Fintype.card_ne_zero⟩
 
 structure Layout (n g h D : ℕ) where
-  large : 10^16 ≤ h
+  large : 10 ^ 36 ≤ h
   plenty : 64*h ≤ n
   rows : D = 2^(bits n * Fintype.card (Slots g h))
   π : Fin D → Equiv.Perm (Slots g h)
@@ -152,7 +152,7 @@ theorem card_label (n) : Fintype.card (Label n) = 2^(8*bits n) := by
 private theorem le_bits {n h : ℕ} (hn : 64 * h ≤ n) : h ≤ bits n :=
   (Nat.le_div_iff_mul_le (by decide : 0 < 64)).2 (by rwa [Nat.mul_comm])
 
-private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤ n)
+private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10 ^ 36 ≤ h) (hn : 64 * h ≤ n)
     (e : Slots g h ≃ Fin J × Label n) :
     Nonempty (Layout n g h (2^(bits n * Fintype.card (Slots g h)))) := by
   let lab (f : Fin J → Equiv.Perm (Label n)) (x : Slots g h) :=
@@ -163,14 +163,14 @@ private theorem layoutOfBlocks (n g h J : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤
     simpa [lab] using congrFun eq (e.symm (i,y))
   have j := (card_congr e).trans (card_prod _ _)
   obtain ⟨f, hf⟩ := packing (bits n)
-    ((Nat.one_le_pow 16 10 (by decide)).trans (hh.trans (le_bits hn))) (card_label n)
+    ((Nat.one_le_pow 36 10 (by decide)).trans (hh.trans (le_bits hn))) (card_label n)
     (permCount (bits n) (card_label n) j) lab inj _ le_rfl
   refine ⟨⟨hh, hn, rfl, (decode e <| f ·), (lab <| f ·),
     (fun x z => e.symm ((e x).1,z)), fun _ _ => rfl, ?_⟩⟩
   intro a b ne
   simpa [decode,lab] using hf a b ne
 
-theorem exists_layout (n h : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤ n) (D₀ : ℕ) :
+theorem exists_layout (n h : ℕ) (hh : 10 ^ 36 ≤ h) (hn : 64 * h ≤ n) (D₀ : ℕ) :
     ∃ g D : ℕ, 0 < g ∧ max D₀ 2 ≤ D ∧ Nonempty (Layout n g h D) := by
   let t := max D₀ 2
   let g := t * Fintype.card (Label n)
@@ -181,7 +181,7 @@ theorem exists_layout (n h : ℕ) (hh : 10^16 ≤ h) (hn : 64*h ≤ n) (D₀ : �
     layoutOfBlocks n g h (t*h) hh hn (equivOfCardEq e)⟩
   apply le_trans gt
   apply le_trans _ Nat.lt_two_pow_self.le
-  have pos := (Nat.one_le_pow 16 10 (by decide)).trans hh
+  have pos := (Nat.one_le_pow 36 10 (by decide)).trans hh
   apply le_trans _ (Nat.le_mul_of_pos_left _ (pos.trans (le_bits hn)))
   rw [card_prod, Fintype.card_fin, Fintype.card_fin]
   exact Nat.le_mul_of_pos_right _ pos
@@ -269,7 +269,7 @@ theorem Layout.bits_ge (L : Layout n g h D) : h ≤ bits n := le_bits L.plenty
 theorem bits_le (n : ℕ) : 64 * bits n ≤ n := Nat.mul_div_le n 64
 
 theorem Layout.bits_lower (L : Layout n g h D) : n ≤ 128 * bits n := by
-  have := (Nat.one_le_pow 16 10 (by decide)).trans (L.large.trans L.bits_ge)
+  have := (Nat.one_le_pow 36 10 (by decide)).trans (L.large.trans L.bits_ge)
   unfold bits at *
   omega
 

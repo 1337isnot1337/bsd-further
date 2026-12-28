@@ -56,8 +56,6 @@ lemma packet_anti : Antitone (M.packet b Q v P) := fun _ _ h =>
   (M.le_packet_iff ..).mpr ⟨M.packet_le ..,
     fun _ hs hle => M.packet_le_im _ _ _ _ hs (hle.trans h)⟩
 
-variable [BackAPI]
-
 omit [W.Metric] in
 lemma dualPacket_le (r) : M.dualPacket b Q v P r ≤ (M.H b Q).full :=
   Ob.perp_le ..

@@ -85,7 +85,7 @@ private lemma dp_subset : Pen.dpDom (v.y ∪ z) ⊆ (F).dom :=
 
 private lemma ex : (F).Ex := (h.joint.slot_pd B w).ex.gen
 
-variable [Pen.Laws] [T.Laws]
+variable [T.Laws]
 
 /-- Identify a candidate from samples on positive diagonal widths. -/
 private lemma from_dp {X} (flat : (F).FlatCut X)

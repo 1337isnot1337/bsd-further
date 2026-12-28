@@ -72,9 +72,5 @@ theorem carry (T : Test P X) (f : Ω → X) (d e : ℝ)
   exact give _ _ (l (mem_retime.mpr ⟨_, mem_pull.mpr ⟨_, m, rfl⟩, rfl⟩))
     (exact_le.mpr fun _ _ h ↦ congrArg t.fn (h.eq r))
 
-theorem keep (T : Test P X) (f : Ω → X) (l : T.pull f ≤ A) (r : exact 0 f ≤ B) :
-    Stitch A B (T.pull f) := by
-  simpa using carry T f 0 0 ((shift_zero _).le.trans l) r
-
 end Stitch
 end OAI.NumberTheory.RankCircuits.Flow.Test

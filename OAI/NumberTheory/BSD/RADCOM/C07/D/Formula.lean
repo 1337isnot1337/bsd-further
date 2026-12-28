@@ -42,11 +42,6 @@ def bind (f : α → PosExpr β) : PosExpr α → PosExpr β
 /-- Relabel variables. -/
 def map (f : α → β) : PosExpr α → PosExpr β := bind fun a => var (f a)
 
-@[simp] lemma map_sup (f : α → β) (e g : PosExpr α) :
-    (sup e g).map f = sup (e.map f) (g.map f) := rfl
-@[simp] lemma map_inf (f : α → β) (e g : PosExpr α) :
-    (inf e g).map f = inf (e.map f) (g.map f) := rfl
-
 lemma mem_vars_bind (f : α → PosExpr β) (e : PosExpr α) (b : β) :
     b ∈ (e.bind f).vars ↔ ∃ a ∈ e.vars, b ∈ (f a).vars := by
   induction e <;> simp [*, or_and_right, exists_or]
@@ -133,8 +128,6 @@ variable (p : α → Prop)
 
 @[simp] lemma interpret_var (a : α) : (var a).interpret p ↔ p a := .rfl
 @[simp] lemma interpret_top : interpret p top := trivial
-@[simp] lemma interpret_sup (e f : PosExpr α) :
-    (sup e f).interpret p ↔ e.interpret p ∨ f.interpret p := .rfl
 @[simp] lemma interpret_inf (e f : PosExpr α) :
     (inf e f).interpret p ↔ e.interpret p ∧ f.interpret p := .rfl
 @[simp] lemma interpret_bind (f : β → PosExpr α) (e : PosExpr β) :

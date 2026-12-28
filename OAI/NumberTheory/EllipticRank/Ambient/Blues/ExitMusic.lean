@@ -13,7 +13,7 @@ namespace Production.Panel
 variable {P : Production} {S : P.Shape} (F : P.Panel S) {B : P.Shape} (x : P.Ore B)
 
 variable
-  [PrismAPI] [Spectrum.WAPI] [Laws P.theater.P] {I : Type} [Fintype I] {s : I → Stamp} {u : ℝ} {x}
+  [Laws P.theater.P] {I : Type} [Fintype I] {s : I → Stamp} {u : ℝ} {x}
 
 /-- If stamps reach, a listener in the inset box which has silent colors
  simultaneously for these stamps has controlled hearing cost at that desk. -/

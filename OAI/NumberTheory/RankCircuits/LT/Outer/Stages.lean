@@ -33,7 +33,7 @@ namespace Tune
 
 variable {S : Set Primes} {a : Tones L} {t : Flight K L}
 
-lemma summit [CFT.Global] (ta : Tune S a) (guide : t.Guided) :
+lemma summit (ta : Tune S a) (guide : t.Guided) :
     t.Summit S a where
   guided := guide
   ac := ta.ac

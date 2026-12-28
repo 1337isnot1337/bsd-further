@@ -135,10 +135,6 @@ theorem rel_pi {A : I → Type} (Ls : ∀ i, Layout S (A i)) (s : S) (a b : ∀ 
   Iff.rfl
 
 @[simp]
-theorem rel_comap (e : Y ≃ X) (s : S) (a b : Y) : (L.comap e).rel s a b ↔ L.rel s (e a) (e b) :=
-  Iff.rfl
-
-@[simp]
 theorem rel_map (f : S → S') (t : S') (x y : X)
     : (L.map f).rel t x y ↔ ∀ s, f s = t → L.rel s x y :=
   Iff.rfl

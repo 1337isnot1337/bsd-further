@@ -37,7 +37,7 @@ structure Exchanges (F G : Pen T C) (X Y : HMat ℕ → C.Cut)
 
 namespace Exchanges
 
-lemma of_cofinal [T.Laws] [Steps] {D : Set (HMat ℕ)}
+lemma of_cofinal [T.Laws] {D : Set (HMat ℕ)}
     (dom : F.dom = G.dom)
     (source : F.Lex) (target : G.Ex)
     (x : F.FlatCut X) (y : G.FlatCut Y)

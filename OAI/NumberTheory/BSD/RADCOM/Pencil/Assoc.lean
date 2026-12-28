@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Weave.Interchange
@@ -71,7 +72,7 @@ theorem assoc_eqOn [T.BasicLaws]
       r.map hu hu' (gi.mem hv hw) (gi.mem hv' hw') hs (split_mul_mem ht hz),
       gi.map hv hv' hw hw' ht hz, mul_assoc]
 
-theorem assoc [T.Laws] [Laws]
+theorem assoc [T.Laws]
     (hh : H.Lex) (hk : K.Lex)
     (hf : Board F.supp F.dom) (hg : Board G.supp G.dom) (hi : Board I.supp I.dom) :
     ∃ a, H.Iso K a ∧ Set.EqOn a H.id (boxDom (boxDom F.dom G.dom) I.dom) :=
@@ -161,7 +162,7 @@ theorem IsoOn.splice (i : H.IsoOn K a E) (he : Set.EqOn a H.id (D ∩ E)) :
 
 namespace Product
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem assoc_iso (l : H.Product FG I) (fg : FG.Product F G)
     (r : K.Product F GI) (gi : GI.Product G I)
@@ -224,7 +225,7 @@ theorem IsoRel.unique [T.BasicLaws] {R} (r : F.IsoRel G R D)
     id_comp (r.on ha).tgt, comp_id (r.on hb).src] at h
 
 omit [C.Tensor] in
-theorem IsoRel.extend [T.Laws] [Laws] {R} (r : F.IsoRel G R D)
+theorem IsoRel.extend [T.Laws] {R} (r : F.IsoRel G R D)
     (hf : F.Lex) (hg : G.Lex) (hd : D ⊆ F.dom ∩ G.dom) (hc : Cofinal G.supp D) :
     ∃ a, F.Iso G a ∧ ∀ ⦃u b⦄, u ∈ D → R u b → a u = b := by
   let : Nonempty C.Arr := ⟨F.id 0⟩
@@ -299,7 +300,7 @@ theorem middle_isoRel [T.BasicLaws]
       fi.map hu hu' hw hw' hs ha, gj.map hv hv' hz hz' ht hb]
     exact (Ob.interchange_nat_on (F.map_on ..) (G.map_on ..) (I.map_on ..) (J.map_on ..)).symm
 
-theorem middle [T.Laws] [Laws]
+theorem middle [T.Laws]
     (hh : H.Lex) (hk : K.Lex)
     (hf : Board F.supp F.dom) (hg : Board G.supp G.dom)
     (hi : Board I.supp I.dom) (hj : Board J.supp J.dom) :

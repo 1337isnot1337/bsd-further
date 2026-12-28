@@ -45,7 +45,7 @@ lemma voices_lip (hc : 0 < c) (x y) :
 
 lemma voices_cap (hc : 0 < c) (x) : |r.voices n c x| ≤ M p := by
   have h := r.voices_lip n hc x ⊥
-  rw [voices_bot, sub_zero, Val.d1_of_ge _ bot_le, ν_bot, sub_zero] at h
+  rw [voices_bot, sub_zero, Val.d1_comm, Val.d1_of_le _ bot_le, ν_bot, sub_zero] at h
   exact h.trans (mul_le_of_le_one_right (M_pos p).le (r.ν_root_le x))
 
 lemma root_cap (hc : 0 < c) (x) : |r.P n none c x| ≤ M p :=

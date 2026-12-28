@@ -132,6 +132,32 @@ lemma slope_zero {m b : ℝ} (h : ∀ s : ℝ, s * m ≤ b) : m = 0 := by
   rw [div_mul_cancel₀ _ hm] at this
   linarith
 
+/-- The rate is the squared size of `anchor 1`. -/
+lemma rate_eq_of_size_anchor {Y : Type*} [Axial Y]
+    (h : size (anchor 1 : Y) = size (anchor 1 : X)) : rate Y = rate X := by
+  have h : size (anchor 1 : Y) ^ 2 = size (anchor 1 : X) ^ 2 := by rw [h]
+  rw [size_sq_anchor, size_sq_anchor] at h
+  simpa using h
+
+/-- A point no farther than `x` from every anchor has the same length. -/
+lemma len_eq_of_dist_anchor_le {Y : Type*} [Axial Y] (hr : rate Y = rate X) {x : X} {y : Y}
+    (h : ∀ t, dist y (anchor t) ≤ dist x (anchor t)) : len y = len x := by
+  symm
+  apply sub_eq_zero.mp
+  apply slope_zero (b := (size x ^ 2 - size y ^ 2) / 2)
+  intro t
+  have h := pow_le_pow_left₀ dist_nonneg (h t) 2
+  rw [dist_sq_eq, dist_sq_eq, size_sq_anchor, size_sq_anchor, pair_anchor, pair_anchor, hr] at h
+  linarith
+
+/-- Length and distance from `x` determine the shifts of `x`. -/
+lemma eq_shift {x y : X} {s : ℝ} (hl : len y = len x + rate X * s)
+    (hd : dist y x ^ 2 ≤ rate X * s ^ 2) : y = shift x s := by
+  apply dist_le_zero.mp
+  apply le_of_sq_le_sq _ le_rfl
+  rw [dist_sq_shift_right, hl]
+  linarith
+
 /-- Length is affine: test CN against every anchor to force a zero slope. -/
 lemma len_chord (x y : X) (t : I) :
     len (chord x y t) = (1 - (t : ℝ)) * len x + t * len y := by
@@ -163,6 +189,19 @@ lemma shift_chord (x y : X) (t : I) (s : ℝ) :
 lemma chord_anchor (s t : ℝ) (u : I) :
     chord (anchor s : X) (anchor t) u = anchor ((1 - (u : ℝ)) * s + u * t) := by
   simpa [anchor] using chord_shift (0 : X) 0 s t u
+
+lemma _root_.Isometry.map_shift {Y : Type*} [Axial Y] {f : X → Y} (hf : Isometry f)
+    (h₀ : f 0 = 0) (h₁ : f (anchor 1) = anchor 1) (x : X) (s : ℝ) :
+    f (shift x s) = shift (f x) s := by
+  have hs (x : X) : size (f x) = size x := by rw [size, ← h₀, hf.dist_eq]; rfl
+  have hl (x : X) : len (f x) = len x := by
+    have h : pair (f x) (f (anchor 1)) = pair x (anchor 1) := by
+      rw [pair, hs, hs, hf.dist_eq]; rfl
+    simpa [h₁] using h
+  have hr : rate Y = rate X := rate_eq_of_size_anchor (by rw [← h₁, hs])
+  apply eq_shift
+  · rw [hl, hl, len_shift, hr]
+  · rw [hf.dist_eq, dist_sq_shift, dist_self, hr]; simp
 
 lemma len_halfChord (x y : X) :
     len (halfChord x y) = (len x + len y) / 2 := by

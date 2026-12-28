@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Dye
@@ -31,7 +32,7 @@ def Payload (P : Setup F S) (ι : K →+* F) (C : ℝ) :=
       log B.card - m*b.ell - dimℚ K * m * exp (-g) ≤ x.e ∧
       x.h ≤ m*b.mu * load K C b.ell m w g
 
-theorem Cut.payload [Spectrum.WAPI] [IsGalois ℚ K] [Laws P]
+theorem Cut.payload [IsGalois ℚ K] [Laws P]
     {ι : K →+* F} {C D : ℝ} (cut : Cut P ι D) (d : 1 ≤ D)
     (c : paint D + 1 ≤ C) :
     Payload P ι C := by

@@ -40,7 +40,7 @@ private lemma tens_ep (f : F.Fine) (X : C.Ob) (W : HMat ℕ) :
     (f.ex.shell_rank.pins.smul X.rk) (fun _ hw => by simp [f.ex.ep_rank hw, Ob.rk_mul])
   rw [eq, Poly.smul_apply]
 
-private lemma step [Pen.Laws] [C.Reg] [C.FullScale]
+private lemma step [C.Reg] [C.FullScale]
     (hf : F.PD s) (hg : G.PD t) (d : Disjoint s t) (du : Disjoint u t)
     {P : QMat ℕ ℕ} (ha : P.Allowed) (hr : P.Rows u) (hc : P.Cols s)
     {b : HMat ℕ} (hb : b.PD s) {r : ℝ} (hr0 : 0 ≤ r) :
@@ -83,7 +83,7 @@ end
 
 section
 variable
-  [T.Laws] [Pen.Laws] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
+  [T.Laws] [C.Ab] [C.Tensor] [C.Rectangle] [C.Compatible KB]
   [C.Biexact] [C.ProductLength] [C.FullScale] [C.Sat]
 
 /-- Make a new edge as limit of substituted, shifted and scaled pages. -/

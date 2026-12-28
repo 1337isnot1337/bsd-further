@@ -31,15 +31,15 @@ private theorem normalizes : A.openL.Normalizes A.L := by
     rw [A.principal _ h,@Subgroup.normalizer_eq_top _ _ _ (pool_normal _)]
   next => exact Subgroup.le_normalizer
 
-theorem split [Current] (d : p ∉ A.slots) (h : Calm p A.L) :
+theorem split (d : p ∉ A.slots) (h : Calm p A.L) :
     SplitDeck A.kernel (A.deck ℤ_[p] b.H) := by
   have laws := Cross.cofree
-    (p.prop.odd_of_ne_two (Nat.ne_of_gt b.anchor.three_le)) b.flow.diagnostic
+    (p.prop.odd_of_ne_two (Nat.ne_of_gt b.anchor.three_le)) b.diagnostic
   have k := A.calm_openL h d
   obtain ⟨_,_,g,r⟩ := k.good.reps h.good
   obtain ⟨f,mem,e⟩ := laws.reynolds ⟨k.good,k.central,k.neat⟩ ⟨h.good,h.central,h.neat⟩
     A.le_openL A.normalizes r
-  refine splitDeck_of_reynolds (b.flow.spills h).injective
+  refine splitDeck_of_reynolds (b.spills h).injective
     (A.deck_kernel _ _) (fun i => ⟨g i,r.mem i⟩) (fun j => ?_)
     (f.restrict (fun x _ => mem x)) (fun x => ?_)
   · obtain ⟨π,hπ⟩ := r.exists_equiv (r.left j.prop)
@@ -51,15 +51,15 @@ theorem split [Current] (d : p ∉ A.slots) (h : Calm p A.L) :
       InvMemClass.coe_inv,map_inv]
     exact e _ x.prop
 
-theorem live [Sea] [Current]
+theorem live
     (d : p ∉ A.slots) (h : Calm p A.L)
     (ns : ∀ q ∈ A.slots, ¬ b.anchor.bar.ScalarI q) :
     A.Live p b.H := by
-  refine ⟨d,A.pure_of (fun q x hx => ?_),b.flow.spills h,
-    fun y _ => b.flow.floats y,A.split b d h⟩
+  refine ⟨d,A.pure_of (fun q x hx => ?_),b.spills h,
+    fun y _ => b.floats y,A.split b d h⟩
   have away := ne_of_mem_of_not_mem q.prop d
   have k := calm_evenPool h away
-  refine (b.post_pier k.good).vanish (b.flow.spills k) (fun V occ => ns _ q.prop ?_) hx
+  refine (b.post_pier k.good).vanish (b.spills k) (fun V occ => ns _ q.prop ?_) hx
   obtain ⟨y,hy,n,e⟩ := Bay.hears_iff.mp occ
   have s : Stable q (evenPool q) y := by simpa using hy q
   obtain ⟨C,hC⟩ := extract n e (stableSpace _ _ q (evenPool q)) s
@@ -76,7 +76,7 @@ abbrev stageSea (V : b.packets) : Submodule (QL p) b.sea :=
 theorem concert (d : p ∉ A.slots)
     {S : A.StringsAll} (keys : ∀ q, Keyed p b.H (S q)) (V : b.packets) :
     A.Plays S (A.stageSea V) (fun q => inertiaTone V q) where
-  over _ hx := Bay.pier_over.mpr hx.1
+  «over» _ hx := Bay.pier_over.mpr hx.1
   principal q := ⟨fun _ hx => (A.stage _ _ q).poolFix hx.1,
     fun k _ hx => ⟨(A.stage _ _ q).here k hx.1,Bay.Eigen.ga hx.2 _⟩⟩
   accord q := by
@@ -90,7 +90,7 @@ theorem post_score (h : A.L.Good) (S : A.StringsAll) (t : A.slots → ℤ_[p]) :
 
 variable {A}
 
-private theorem cubic [Current] {D : Submodule ℤ_[p] b.H}
+private theorem cubic {D : Submodule ℤ_[p] b.H}
     (post : b.Post D) (sp : Spills D) (k : GQ)
     (test : ∀ W : b.packets, W.tr k ^ 3 = p.val * W.tr k) :
     ∀ x ∈ D, b.tr k (b.tr k (b.tr k x)) = p.val • b.tr k x := by
@@ -103,7 +103,7 @@ private theorem cubic [Current] {D : Submodule ℤ_[p] b.H}
       Nat.cast_smul_eq_nsmul]
   exact DFunLike.congr_fun h 1
 
-private theorem quadratic [Current] {D : Submodule ℤ_[p] b.H}
+private theorem quadratic {D : Submodule ℤ_[p] b.H}
     (post : b.Post D) (sp : Spills D) (k : GQ) :
     (∀ x ∈ D, b.tr k (b.tr k x) = p.val • x) ↔
       ∀ W, b.Occurs D W → W.tr k ^ 2 = p.val := by
@@ -125,7 +125,7 @@ private theorem quadratic [Current] {D : Submodule ℤ_[p] b.H}
 
 /-- A packet in one score with zero test implies one in the other score,
 even when the test slot presents a ramified quadratic ambiguity. -/
-theorem echoes [Current] (h : A.Live p b.H) (good : A.L.Good)
+theorem echoes (h : A.Live p b.H) (good : A.L.Good)
     {S : A.StringsAll} {t u : A.slots → ℤ_[p]} (ht : A.Heard S t) (hu : A.Heard S u)
     (con : ∀ q, (p.val : ℤ_[p]) ∣ t q - u q)
     (k : GQ) (test : ∀ W : b.packets, W.tr k = 0 ∨ W.tr k ^ 2 = p.val)
@@ -162,7 +162,7 @@ private theorem pair {q : Primes} (S : Strings q)
 variable (A)
 
 /-- Move between congruent scores and read off the target tones. -/
-theorem move [Sea] [Current]
+theorem move
     {f : Primes → QL p} {k : GQ} {V : b.packets}
     (h : Typhoon A.slots A.L f k V) (o : b.Hears A.L V) :
     ∃ W, b.Hears A.L W ∧ After A.slots f k W := by
@@ -187,9 +187,5 @@ theorem move [Sea] [Current]
   exact (A.concert d keys W).read_score hu ⟨Bay.pier_over.mp l,a⟩ ny hy ⟨q,hq⟩
 
 end Harp
-
-theorem typhoonLaw [Sea] [Current] : TyphoonLaw where
-  crosswind := crosswind
-  typhoon t h := Harp.move ⟨_,_,t.pool⟩ t h
 
 end OAI.NumberTheory.RankCircuits.XL.DL

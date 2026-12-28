@@ -67,23 +67,17 @@ lemma integral_resample [DecidableEq ι] (i : ι)
 open intervalIntegral in
 private lemma pos_pow_left {r : ℕ} (hr : 0 < r) {a b : ℝ} (ha : a ≤ 0) (hab : a ≤ b) :
     (∫ t in a..b, max t 0 ^ r) = max b 0 ^ (r+1) / (r+1) := by
-  have hz (c d : ℝ) (hc : c ≤ d) (hd : d ≤ 0) :
-      (∫ t in c..d, max t 0 ^ r) = 0 := by
-    have he : (∫ t in c..d, max t 0 ^ r) = ∫ _ in c..d, (0 : ℝ) := by
-      refine intervalIntegral.integral_congr fun t ht => ?_
-      rw [uIcc_of_le hc] at ht
-      rw [max_eq_right (ht.2.trans hd), zero_pow hr.ne']
-    rw [he, intervalIntegral.integral_zero]
-  rcases le_total b 0 with hb|hb
-  · rw [hz _ _ hab hb, max_eq_right hb, zero_pow (by omega), zero_div]
-  have hi (x y : ℝ) : IntervalIntegrable (fun t => max t 0 ^ r : ℝ → ℝ) volume x y :=
-    Continuous.intervalIntegrable (by fun_prop) _ _
-  have he : (∫ t in (0:ℝ)..b, max t 0 ^ r) = ∫ t in (0:ℝ)..b, t ^ r := by
-    refine intervalIntegral.integral_congr fun t ht => ?_
-    rw [uIcc_of_le hb] at ht
-    rw [max_eq_left ht.1]
-  rw [← integral_add_adjacent_intervals (hi a 0) (hi 0 b), hz a 0 ha le_rfl, zero_add,
-    he, integral_pow, zero_pow (by omega), sub_zero, max_eq_left hb]
+  -- Only the part of (a,b] above zero contributes.
+  have clip : (fun t : ℝ => max t 0 ^ r) = (Ioi 0).indicator (fun t => t ^ r) := by
+    funext t
+    rcases le_or_gt t 0 with ht | ht
+    · rw [indicator_of_notMem (notMem_Ioi.mpr ht), max_eq_right ht, zero_pow hr.ne']
+    · rw [indicator_of_mem (mem_Ioi.mpr ht), max_eq_left ht.le]
+  have support : Ioc a b ∩ Ioi 0 = Ioc 0 (max b 0) := by
+    rw [Ioc_inter_Ioi, sup_of_le_right ha, ← Ioc_union_Ioc_right,
+      Ioc_eq_empty (lt_irrefl (0 : ℝ)), union_empty]
+  rw [clip, integral_of_le hab, setIntegral_indicator measurableSet_Ioi, support,
+    ← integral_of_le (le_max_right b 0), integral_pow, zero_pow (Nat.succ_ne_zero r), sub_zero]
 
 lemma pos_pow_affine {r : ℕ} (hr : 0 < r) {h c : ℝ} (hc : 0 < c) (hh : h ≤ c) :
     (∫ t, max (h - c * t) 0 ^ r ∂law) =

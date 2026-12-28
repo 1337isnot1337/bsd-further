@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Pile
+import OAI.NumberTheory.RankCircuits.XL.Gal.Still
 
 @[expose] public section
 noncomputable section
@@ -23,60 +24,42 @@ lemma Bare.sub {D : Dust p M} (hx : D.Bare x) (hy : D.Bare y) : D.Bare (x-y) :=
 
 def spring := 1 - D.act (tau p)
 
-open Finset
-
-private lemma slide (f : ℕ → M) (n : ℕ) (h : f n = f 0) :
-    ∑ i ∈ range n, f (i+1) = ∑ i ∈ range n, f i := by
-  cases n with
-  | zero => simp
-  | succ n => rw [sum_range_succ,h,sum_range_succ']
-
+/-- Sum the cocycle law over the tame quotient, whose order is invertible in `F p`. -/
 lemma range_spring (hx : D.Bare x) : x (tau p) ∈ D.spring.range := by
-  let f (i : ℕ) := x (tau p ^ i)
-  have last : f D.L.e = f 0 := by
-    dsimp [f]
-    rw [pow_zero]
-    exact (hx.2 ⟨_,D.L.tau_pow⟩).trans (hx.2 1).symm
-  let t := ∑ i ∈ range D.L.e, f i
-  have hi (i : ℕ) : f (i+1) = x (tau p) + D.act (tau p) (f i) :=
-    (congrArg x (pow_succ' _ _)).trans (hx.1.law _ _)
-  have he : (D.L.e : F p) • x (tau p) = D.spring t := by
-    change _ = t - D.act (tau p) t
+  let : NeZero D.L.e := ⟨D.L.ne⟩
+  obtain ⟨t, ht⟩ := D.L.tame_representatives
+  obtain ⟨σ, hσ⟩ := ht _ (tau_mem p)
+  let s := ∑ i, x (t i)
+  have he : (D.L.e : F p) • x (tau p) = D.spring s := by
+    change _ = s - D.act (tau p) s
     rw [eq_sub_iff_add_eq]
-    simpa only [hi,sum_add_distrib,sum_const,card_range,← map_sum,
-      Nat.cast_smul_eq_nsmul] using slide f D.L.e last
-
+    have sum : ∑ i, (x (tau p) + D.act (tau p) (x (t i))) = s := by
+      unfold s
+      refine Fintype.sum_equiv σ _ _ fun i => ?_
+      obtain ⟨k, hk⟩ := hσ i
+      rw [← hx.1.law, hk, hx.1.law, hx.2, map_zero, add_zero]
+    simpa only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ZMod.card,
+      ← map_sum, Nat.cast_smul_eq_nsmul] using sum
   have en : (D.L.e : F p) ≠ 0 := fun e => D.L.tame ((CharP.cast_eq_zero_iff _ _ _).mp e)
-  exact ⟨(D.L.e : F p)⁻¹ • t, by rw [map_smul,← he,inv_smul_smul₀ en]⟩
+  refine ⟨(D.L.e : F p)⁻¹ • s, ?_⟩
+  rw [map_smul, ← he, inv_smul_smul₀ en]
 
 lemma bare_zero (hx : D.Bare x) (ht : x (tau p) = 0) :
     x (frob p) ∈ D.spring.ker ∧ (x (frob p) = 0 → x = 0) := by
-  have x1 : x 1 = 0 := hx.2 1
-  let S : Subgroup (G p) :=
-    { carrier := {g | x g = 0}
-      one_mem' := x1
-      mul_mem' := fun {g h} (hg : x g = 0) (hh : x h = 0) =>
-        show x (g*h) = 0 by rw [hx.1.law,hg,hh,map_zero,add_zero]
-      inv_mem' := fun {g} (hg : x g = 0) =>
-        show x g⁻¹ = 0 by
-          have := hx.1.law g⁻¹ g
-          rw [inv_mul_cancel,x1,hg,map_zero,add_zero] at this
-          exact this.symm }
-  have hc : IsClosed (S : Set (G p)) :=
-    isOpen_compl_iff.mp (hx.1.locally ({0}ᶜ))
-  have hw : wild p ≤ S := fun _ hg => hx.2 ⟨_,D.L.wild_le hg⟩
+  have hw (g) (hg : g ∈ wild p) : x g = 0 := hx.2 ⟨_, D.L.wild_le hg⟩
+  have hc : IsClosed {g | x g = 0} := isOpen_compl_iff.mp (hx.1.locally ({0}ᶜ))
+  have hm (g h) (hg : x g = 0) (hh : x h = 0) : x (g * h) = 0 := by
+    rw [hx.1.law, hg, hh, map_zero, add_zero]
   constructor
   · let f := frob p
-    have hi := inertia_generates p S hc hw ht
-    have hz : x (f⁻¹ * tau p * f) = 0 := hi (by
-      simpa only [inv_inv] using Subgroup.Normal.conj_mem inferInstance _ (tau_mem p) f⁻¹)
-
+    have hi := Gal.Still.inertia_ind (fun g => x g = 0) hw ht hc hm
+    have hz : x (f⁻¹ * tau p * f) = 0 :=
+      hi _ (Subgroup.Normal.conj_mem' inferInstance _ (tau_mem p) f)
     have := hx.1.law f (f⁻¹ * tau p * f)
-    rw [hz,map_zero,add_zero,mul_assoc f⁻¹,mul_inv_cancel_left,hx.1.law,ht,zero_add] at this
+    rw [hz, map_zero, add_zero, mul_assoc f⁻¹, mul_inv_cancel_left, hx.1.law, ht, zero_add] at this
     exact show x f - D.act (tau p) (x f) = 0 from sub_eq_zero.mpr this.symm
   · intro hf
-    have he := gloc_generates p S hc hw ht hf
-    exact funext fun g => show g ∈ S by rw [he]; trivial
+    exact funext (Gal.Still.gloc_ind (fun g => x g = 0) hw ht hf hc hm)
 
 variable [Finite M]
 

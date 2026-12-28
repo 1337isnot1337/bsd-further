@@ -35,7 +35,7 @@ lemma ask_banner (na : ¬ C.arch)
       ↑(width (insert 0 s) * Real.log (Nat.card R) : ℝ) := by
   let := Fintype.ofFinite R
   change P.score ((View.copies (insert 0 s) (id : R → R)).map (cloud 1)) 0 (fun _ => 1) = _
-  rw [View.map_copies, P.score_ghz ((Finset.insert_nonempty _ _).image _), width_cloud]
+  rw [View.map_copies, P.ghz_score ((Finset.insert_nonempty _ _).image _), width_cloud]
   simp [C.c_nonarch na, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const, Nat.card_eq_fintype_card]
 
 end OAI.NumberTheory.HeckeWeil.T.Gen

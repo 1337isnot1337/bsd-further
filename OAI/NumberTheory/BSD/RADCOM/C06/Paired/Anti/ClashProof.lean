@@ -65,7 +65,7 @@ private lemma seen (c : L.Clash H f s) (j) :
   · exact zone_map (L.killed_y hd _).isLocal (H.killed_y hd _).isLocal
       (c.link.hom.on c.hi.finish) (c.hi.up.rect_le i) (c.hi.across.rect_le i) (c.hi.seen i) le
 
-public lemma impossible [Infinite J] [T.Laws] [Pen.Steps] (c : L.Clash H f s) : False := by
+public lemma impossible [Infinite J] [T.Laws] (c : L.Clash H f s) : False := by
   have lower := triple m.ω c.duration.le c.lo.end_bundle c.lo.horiz_bundle c.hi.horiz_bundle
     c.lo.up c.lo.across c.hi.across (c.link.joint_le c.lo c.hi.finish) c.seen
   have le := lower.trans c.upper

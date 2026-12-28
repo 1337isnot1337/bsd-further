@@ -6,6 +6,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Exact
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Push
 import OAI.NumberTheory.BSD.RADCOM.Cat.FactorIso
 import OAI.NumberTheory.BSD.RADCOM.Cat.Projector
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Presenting a quotient on a pencil grid
@@ -78,7 +79,7 @@ lemma pushT {D : Sheet} (L : C.Map D) [L.Total] [L.PP] (h : F.Presents X G a) :
 end Presents
 
 section
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 lemma RawLex.mono_col {u d : HMat ℕ} {s t : T.A} (hf : F.RawLex)
     (hu : u ∈ F.dom) (hv : u+d ∈ F.dom) (hd : d.Step) (hp : T.Pencil d s t) :
@@ -116,7 +117,7 @@ lemma RawEx.quot [C.Coker] [T.BasicLaws] (h : F.RawEx) (hx : F.FlatCut X) :
 
 /-- In a raw-exact module, a flat cut preserved by an idempotent has flat
 preimage under that idempotent. -/
-lemma FlatCut.comap_idem [T.Laws] [Laws] [C.Reg] (hx : F.FlatCut X) (hf : F.RawEx)
+lemma FlatCut.comap_idem [T.Laws] [C.Reg] (hx : F.FlatCut X) (hf : F.RawEx)
     (ha : F.HomOn F a F.dom)
     (hi : ∀ u ∈ F.dom, a u ⊚ a u = a u)
     (hs : ∀ u ∈ F.dom, (a u).map (X u) ≤ X u) :

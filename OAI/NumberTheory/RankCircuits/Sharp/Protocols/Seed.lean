@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.SeedExchange
@@ -61,7 +62,7 @@ theorem budget (d : 1 ≤ D) (lo : 0 ≤ u) (mid : u < v) (hi : v ≤ 2) :
   have n : 1 ≤ x*y := by cash only [a,b]
   cash only [n,i.trans j,d]
 
-theorem seed [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] [Gaussian P] [Harvest P]
+theorem seed [IsGalois ℚ K] [Laws P] [Gaussian P] [Harvest P]
     [Destruction P] {ι : K →+* F} (gate : Encoder.SeedGate P ι D) (d : 1 ≤ D) :
     LP.Seed (k.region P ι) (k.starting K) (k.lag K D) := by
   have h : Tendsto (fun w : ℝ => w/k.base.L) atTop atTop :=

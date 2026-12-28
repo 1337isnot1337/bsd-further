@@ -29,7 +29,7 @@ structure Ready (c : Challenge (E := E) K ι) (A : ℝ) (r : Batch) : Prop where
   bill : (Fintype.card ι : ℝ) ^ 2 * (fee ι A r.h + 280 * r.h * A) * (A / c.η) ≤ 1 / 8
   core : c.price c.T - 1 ≤ (1 - 2 * r.h) ^ Fintype.card ι * (c.price c.T - 1 / 2)
 
-variable [Laws] [Geometry K] {c : Challenge (E := E) K ι} {A : ℝ} {r b : Batch}
+variable [Geometry K] {c : Challenge (E := E) K ι} {A : ℝ} {r b : Batch}
 variable {X : Type} [MetricSpace X] [Space X] {p : Price K X}
   {a : Boundary ι r → X}
 
@@ -138,7 +138,7 @@ lemma Ready.smooth (ok : Ready c A r) (e : p.d = dist) (near : c.Near (p.pull a)
     linear_combination high + mid + low + sh + A * x₁ + A * x₂ + fine
   have up := carry_jensen hl hlR (by positivity : 0 ≤ 6 * t * A) (div_pos hr hn)
     (fun w => f (x + w)) hm stepBound F (fun _ => Price.nonneg ..)
-    (fun _ => Laws.colocate ..) ha.le mot (fun u v t => Geodesic.chord p e u v t W) cost
+    (fun _ => Price.colocate ..) ha.le mot (fun u v t => Geodesic.chord p e u v t W) cost
   refine (mul_le_mul_of_nonneg_left up hn.le).trans ?_
   unfold δ₀ fee
   rw [ht, ratio, Nat.cast_mul, Batch.h]

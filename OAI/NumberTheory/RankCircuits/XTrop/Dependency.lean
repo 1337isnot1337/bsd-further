@@ -46,22 +46,27 @@ theorem lack (m : Bool) (x a : k.K) (e : x = a) (h : ¬ Promo k m t x) :
   · exact .inl g
   · exact .inr (fun l => h ⟨l,g⟩)
 
-/--
-Negation flips the prescribed sign of a cone element: if `x` has sign `m` modulo terms
-small compared with `t`, then `-x` has the opposite sign modulo the same terms.
-(In unsigned mode both signs mean "vanishes".) Smallness is unaffected since `|-x| = |x|`.
--/
-private theorem neg_cone (m : Bool) (x : k.K) (hx : Cone k signed t m x) :
-    Cone k signed t (!m) (-x) := by
+/-- Multiplying by a bounded coefficient combines signs and preserves smallness.
+In unsigned mode a vanishing term stays zero. -/
+private theorem Cone.mul {a x y : k.K} {m n : Bool}
+    (ha : Good k true m a) (bound : a ≼ 1) (hx : Cone k signed t n x)
+    (h : a * x = y) : Cone k signed t (m ^^ n) y := by
   rcases hx with good | small
   · left
     cases signed with
-    | false => exact neg_eq_zero.mpr (show x = 0 from good)
-    | true =>
-      cases m with
-      | false => exact neg_nonpos.mpr (show 0 ≤ x from good)
-      | true => exact neg_nonneg.mpr (show x ≤ 0 from good)
-  · exact .inr ((Grow.of_abs_le (abs_neg x).le).trans_much small)
+    | false => exact Step.prod_right k a x y h good
+    | true => exact Step.prod_sign k a x y h m n ha good
+  · right
+    have hy := bound.mul (Grow.refl x)
+    rw [h, one_mul] at hy
+    exact hy.trans_much small
+
+/-- Negation flips the prescribed sign by multiplying by the bounded scalar `-1`. -/
+private theorem neg_cone (m : Bool) (x : k.K) (hx : Cone k signed t m x) :
+    Cone k signed t (!m) (-x) := by
+  have sign : Good k true true (-1) := neg_nonpos.mpr zero_le_one
+  have bound : (-1 : k.K) ≼ 1 := Grow.of_abs_le (abs_neg _).le
+  simpa only [Bool.true_xor] using Cone.mul k signed t sign bound hx (neg_one_mul x)
 
 theorem negate (x y : k.K) (hx : Cone k signed t true x) (h : AddOK x y z) :
     Cone k signed t false y := by
@@ -69,34 +74,24 @@ theorem negate (x y : k.K) (hx : Cone k signed t true x) (h : AddOK x y z) :
   subst y
   exact neg_cone k signed t true x hx
 
-private theorem coef (i j : Nat) :
-    0 ≤ (i:k.K)/((j:k.K)+1) ∧ (i:k.K)/((j:k.K)+1) ≼ 1 := by
-  have hj : 1 ≤ (j:k.K)+1 := le_add_of_nonneg_left (Nat.cast_nonneg j)
-  exact ⟨div_nonneg (Nat.cast_nonneg i) (zero_le_one.trans hj),
-    (Grow.div_of_one_le hj).trans (Grow.natCast i)⟩
+/-- The Cash coefficient ±i/(j+1) has the prescribed weak sign and is bounded. -/
+private theorem coef (m : Bool) (i j : Nat) :
+    let a : k.K := leaf (cond m ⟨0, i, j⟩ ⟨i, 0, j⟩) eps
+    Good k true m a ∧ a ≼ 1 := by
+  have hj : 1 ≤ (j : k.K) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg j)
+  have nonneg := div_nonneg (Nat.cast_nonneg i) (zero_le_one.trans hj)
+  have bound := (Grow.div_of_one_le (g := 2) hj).trans (Grow.natCast i)
+  -- The growth bound depends only on the absolute value of the coefficient.
+  cases m
+  · simpa [Good, leaf, val, eps] using! And.intro nonneg bound
+  · simpa [Good, leaf, val, eps, neg_div, Grow] using! And.intro nonneg bound
 
 theorem scale (m : Bool) (i j : Nat) (x y : k.K)
     (hx : Cone k signed t m x)
     (h : MulOK (leaf (cond m ⟨0,i,j⟩ ⟨i,0,j⟩) eps) x y) :
     Cone k signed t false y := by
-  -- Move the sign of the coefficient to `x`; then scale by the bounded coefficient `i/(j+1)`.
-  obtain ⟨nonneg, bounded⟩ := coef k i j
-  have hy : (i:k.K)/((j:k.K)+1) * cond m (-x) x = y := by
-    cases m <;> simpa [MulOK,leaf,val,eps,neg_div] using! h
-  have hx' : Cone k signed t false (cond m (-x) x) := by
-    cases m with
-    | false => exact hx
-    | true => exact neg_cone k signed t true x hx
-  rw [← hy]
-  rcases hx' with good | small
-  · left
-    cases signed with
-    | false => exact mul_eq_zero_of_right _ (show cond m (-x) x = 0 from good)
-    | true => exact mul_nonneg nonneg (show 0 ≤ cond m (-x) x from good)
-  · right
-    have bound := bounded.mul (Grow.refl (g := 2) (cond m (-x) x))
-    rw [one_mul] at bound
-    exact bound.trans_much small
+  obtain ⟨sign, bound⟩ := coef k m i j
+  simpa only [Bool.xor_self] using Cone.mul k signed t sign bound hx h
 
 theorem donePos (x : k.K)
     (hx : Cone k signed t false x)

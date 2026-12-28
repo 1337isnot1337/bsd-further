@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RigTasks
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SeedProof
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Unfreeze
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Det
@@ -134,7 +134,7 @@ lemma has_extra (ha : A.DP (r.y 0)) {i k} (hi : i ∈ r.y 0) (hk : k % 8 = 0)
 
 end
 
-public theorem supply [BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
+public theorem supply [BatchService] [C06.Transfer.Unfreeze]
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
     {P : GoodSet} [W.RRegular P] [W.Dense] [W.Trimmed] [W.Monster]

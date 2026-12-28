@@ -25,7 +25,7 @@ theorem price_bound (u : Ω → K) (a : Divisor K) (ha : 0 ≤ a) (h : ∀ x, a.
   obtain ⟨c, nz, hc⟩ := (Divisor.arch r - a).small (by simp [r])
   obtain ⟨ic, ac⟩ := cost_arch.mp (hc.mono (sub_le_self _ ha))
   have b x : (Divisor.arch r).Cost ((c • u) x) := by simpa only [sub_add_cancel] using! hc.mul (h x)
-  have ld := Divisor.log_nat_nonneg s.den
+  have ld := Real.log_natCast_nonneg s.den
   have house_den : house (s.den : K) ≤ log s.den := by
     refine house_le.mpr ⟨ld, fun _ => ?_⟩
     rw [map_natCast, Complex.norm_natCast, exp_log (Nat.cast_pos.mpr s.den_pos)]

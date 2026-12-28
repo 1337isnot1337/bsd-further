@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Step
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.CatProvider
 public import OAI.NumberTheory.BSD.RADCOM.C11.GVal.APIPf
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.Power
 import OAI.NumberTheory.BSD.RADCOM.C11.Couple.Assign.Core
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColOver
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.ColAmp
@@ -182,17 +183,17 @@ private theorem detect
 private theorem cut_unique
     (I : Type) [Fintype I] [DecidableEq I] [Unique I]
     {ι : Type} [Finite ι]
-    {U : ℕ → C.Cut} (hu : ∀ n, U n ≤ ((s n).W.cols ι).full)
+    (U : ℕ → C.Cut)
     : (a.word I).cut ι U = a.letter.cut ι U := by
   have hg := (ha.word I).graded ι U
   rw [show w.l.word I = w.l from Finset.ten_univ_unique _ default] at hg
   refine (hg.congr ?_).unique (ha.letter.graded ι U)
-  exact .of_forall fun n => (ha.letter.fil n).powerFacts.unique I ι (U n) (hu n)
+  exact .of_forall fun n => by rw [Fil.power_unique, Fil.reindex_cols, Fil.reindex_cut]
 
 private theorem unique (I : Type) [Fintype I] [DecidableEq I] [Unique I]
     : a.letter.Reindex (a.word I) (fun n => (s n).W.id) w.l.tgt.id := by
   intro ι _ U hu
-  simp only [Arr.cols_id, Ob.map_id, inf_eq_left.mpr (hu _), ha.cut_unique I hu]
+  simp only [Arr.cols_id, Ob.map_id, inf_eq_left.mpr (hu _), ha.cut_unique I U]
   exact inf_le_left
 
 include hw in
@@ -200,10 +201,7 @@ private theorem lower_letter
     (ι : Type) [Finite ι] {U : ℕ → C.Cut} (h : ∀ n p, good ((s n).plane.words.letter p) ι (U n))
     : ∀ p, good (w.unc.words.letter p) ι (a.letter.cut ι U) := by
   have hin (n) := (letter_good ..).mp (h n)
-  have hu (n) : U n ≤ ((s n).W.cols ι).full := by
-    rw [← (s n).W.word_unary]
-    exact ((hw.seq.plane.stage n).law.law _).le (hin n 0).1
-  rw [letter_good, ← ha.cut_unique Unit hu]
+  rw [letter_good, ← ha.cut_unique Unit U]
   exact ha.lower hw Unit ι hin
 
 private theorem product
@@ -217,7 +215,10 @@ private theorem product
   simp only [split_map _ he]
   refine (ha.word K).cut_tensor (ha.word I) (ha.word J) (he.ten (fun _ => w.l)) _ _ _ _ _
     (fun n => ?_)
-  exact (ha.letter.fil n).powerFacts.rowsTensor he ι κ (hu n) (hv n)
+  -- A good split is the lexicographic product up to reindexing.
+  rw [Fil.power_good _ he, Fil.reindex_cols, Fil.reindex_cut]
+  have hf := ha.letter.fil n
+  exact (hf.power I).lex_rowsTensor (hf.power J) ι κ (hu n) (hv n)
 
 include hw hp hl in
 private theorem valid : a.Valid S s w L where
@@ -256,7 +257,7 @@ private theorem exists_rel : ∃ a : Assign s w, a.ByGrade := by
       GrAssign.byGrade_spec (fun n => ⟨_, chain n⟩) (fun _ => rfl) (congrFun hw.link_unc.src) rfl
   · intro I _ _ _
     exact GrAssign.byGrade_spec
-      (fun n => (chain n).toValid.powerFacts.chain (chain n) I)
+      (fun n => (chain n).chainable.power I)
       (fun _ => rfl)
       (fun n => by rw [w.l.src_word I, hw.link_unc.src]; rfl)
       (w.l.tgt_word I)

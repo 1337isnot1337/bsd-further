@@ -2,8 +2,8 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Roadstead
-public import OAI.NumberTheory.RankCircuits.XL.Sys.TyphoonLaw
 import OAI.NumberTheory.RankCircuits.XL.North.Current
+public import OAI.NumberTheory.RankCircuits.XL.DL.Wind
 
 @[expose] public section
 noncomputable section
@@ -68,12 +68,12 @@ lemma grid_normalizes (L : Level) :
   exact Subgroup.le_normalizer
 
 /-- Diamond difference law on the discrete module. -/
-lemma Bay.jewel_add [TyphoonLaw] [Current] (b : Bay p)
+lemma Bay.jewel_add (b : Bay p)
     {q : Primes} (ne : q ≠ p) {d : ℕ} {x : b.H} (hx : Stable q (cut q d) x) :
     jewel q • x + (jewel q)⁻¹ • x = b.tr (loc q (tau q)) x := by
   obtain ⟨L,c,f⟩ := some_calm p x.centered
   have c' : Calm p (L.set q (cut q d)) := c.set ne (open_cut ..) (center_le_cut ..)
-  refine (b.post_pier c'.good).detect (b.flow.spills c')
+  refine (b.post_pier c'.good).detect (b.spills c')
     (fun x => jewel q • x + (jewel q)⁻¹ • x = b.tr (loc q (tau q)) x)
     (by simp) ?_ ?_ (f.set hx)
   · intro x y e h
@@ -81,10 +81,10 @@ lemma Bay.jewel_add [TyphoonLaw] [Current] (b : Bay p)
   · intro V y m _ e
     have s := (pier_over.mp m).stable q
     rw [Level.set_self] at s
-    have h := e.jewel_add ne (s.mono (ball_le_cut ..)) (s _ (cut_upper ..))
+    have h := DL.diamond_sum ne e (s.mono (ball_le_cut ..)) (s _ (cut_upper ..))
     exact DFunLike.congr_fun (h.trans (e _).symm) 1
 
-lemma Bay.jewel_inert [TyphoonLaw] [Current] (b : Bay p)
+lemma Bay.jewel_inert (b : Bay p)
     {q : Primes} (ne : q ≠ p) (d : ℕ) :
     ∃ g ∈ inertia q, ∀ x : b.H, Stable q (cut q d) x →
       jewel q • jewel q • x + x = jewel q • b.tr (loc q g) x := by

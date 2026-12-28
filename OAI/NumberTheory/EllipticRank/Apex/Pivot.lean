@@ -49,23 +49,34 @@ private lemma exact_depth {x : ι → K} (hx : x ≠ 0) :
   rw [← log_le_iff_le_exp (v.pos hj)]
   linarith [h j (mem_filter.mpr ⟨mem_univ _, hj⟩)]
 
+/-- A row taking value one on P certifies the upper bound t on feasible scores
+when it sends every vector of score u to a scalar of absolute value at most exp (t - u). -/
+private def Certificate (P : (ι → K) → Prop) (t : ℝ) (d : ι → K) : Prop :=
+  (∀ x, P x → d ⬝ᵥ x = 1) ∧ ∀ u x, Bound v p x u → v (d ⬝ᵥ x) ≤ exp (t - u)
+
 include hv in
-/-- Minimize weighted sup on affine space. For nonzero difference
-y-z, pick k attaining its weighted sup. Adding a multiple to clear
-coordinate k doesn't increase weighted sup. So reduce coordinate count. -/
+/-- Minimize the weighted sup on an affine space avoiding zero.
+Clear a tight coordinate of a nonzero difference to reduce the support.
+This projection preserves the bounds, so pulling back the final coordinate
+functional gives a certificate on the original space. -/
 private lemma optimum (s : Finset ι) (P : (ι → K) → Prop) (ne : ∃ x, P x)
     (nz : ¬ P 0)
     (aff : ∀ x y z (a : K), P x → P y → P z → P (x + a • (y - z)))
     (supp : ∀ x, P x → ∀ i ∉ s, x i = 0) :
-    ∃ t x, P x ∧ Bound v p x t ∧ ∀ u y, P y → Bound v p y u → u ≤ t := by
+    ∃ t x d, P x ∧ Bound v p x t ∧ Certificate v p P t d := by
   induction s using strongInductionOn generalizing P with
   | _ s ih =>
     obtain ⟨y, hy⟩ := ne
     by_cases h : ∀ z, P z → y = z
     · obtain ⟨t, k, b, e⟩ := exact_depth v p (show y ≠ 0 from fun e => nz (e ▸ hy))
-      refine ⟨t, y, hy, b, fun u z hz bz => ?_⟩
-      rw [← h z hz] at bz
-      linarith [exp_le_exp.mp (e ▸ bz k)]
+      have pos : 0 < v (y k) := e.symm ▸ exp_pos _
+      refine ⟨t, y, Pi.single k (y k)⁻¹, hy, b, ?_, ?_⟩
+      · intro x hx
+        rw [← h x hx, single_dotProduct, inv_mul_cancel₀ (v.pos_iff.mp pos)]
+      intro u x bx
+      rw [single_dotProduct, map_mul, map_inv₀, inv_mul_le_iff₀ pos, e, ← exp_add,
+        sub_add_sub_cancel]
+      exact bx k
     push Not at h
     obtain ⟨z, hz, hn⟩ := h
     obtain ⟨w, k, b, e⟩ := exact_depth v p (sub_ne_zero.mpr hn)
@@ -81,18 +92,38 @@ private lemma optimum (s : Finset ι) (P : (ι → K) → Prop) (ne : ∃ x, P x
       ⟨aff _ _ _ _ hx hy hz, by
         change x k + -(x k / (y - z) k) * (y - z) k = 0
         rw [neg_mul, div_mul_cancel₀ _ hn', add_neg_cancel]⟩
-    obtain ⟨t, x, hx, bx, max⟩ := ih (s.erase k) (erase_ssubset ks) Q ⟨_, hf y hy⟩
+    obtain ⟨t, x, d, hx, bx, hd, bd⟩ := ih (s.erase k) (erase_ssubset ks) Q ⟨_, hf y hy⟩
       (fun h => nz h.1)
       (fun _ _ _ _ X Y Z => ⟨aff _ _ _ _ X.1 Y.1 Z.1, by simp [X.2, Y.2, Z.2]⟩)
       (fun x h i hi => by
         by_cases e : i = k
         · exact e.symm ▸ h.2
         exact supp x h.1 i fun hi' => hi (mem_erase.mpr ⟨e, hi'⟩))
-    refine ⟨t, x, hx.1, bx, fun u x' hx' bx' => max _ _ (hf x' hx') (bx'.add hv (b.smul ?_))⟩
-    unfold a; rw [AbsoluteValue.map_neg, map_div₀, div_le_iff₀ pos, e, ← exp_add]
-    exact (bx' k).trans (exp_le_exp.mpr (by linarith))
+    let row := d + Pi.single k (-(d ⬝ᵥ (y - z)) / (y - z) k)
+    have pullback (r : ι → K) : row ⬝ᵥ r = d ⬝ᵥ f r := by
+      unfold row
+      rw [add_dotProduct, single_dotProduct]
+      unfold f a
+      rw [dotProduct_add, dotProduct_smul, smul_eq_mul]
+      ring
+    refine ⟨t, x, row, hx.1, bx, fun r hr => (pullback r).trans (hd _ (hf r hr)), ?_⟩
+    intro u r br
+    rw [pullback]
+    refine bd u (f r) (br.add hv (b.smul ?_))
+    unfold a
+    rw [AbsoluteValue.map_neg, map_div₀, div_le_iff₀ pos, e, ← exp_add]
+    exact (br k).trans (exp_le_exp.mpr (by linarith))
 
 variable [DecidableEq ι] {Γ : Type} [LinearOrder Γ]
+
+omit [Fintype ι] in
+private lemma bound_single (i : ι) : Bound v p (Pi.single i 1) (p i) := by
+  intro k
+  by_cases eq : k = i
+  · subst k
+    simp
+  rw [Pi.single_eq_of_ne eq, map_zero]
+  exact (exp_pos _).le
 
 /-- An integral unimodular matrix, and ordering weights. -/
 structure Spin (Γ : Type) where
@@ -126,16 +157,23 @@ structure Step (q : ι → ℝ) (C : Matrix ι ι K) : Prop where
   opt i t x : Leads s i x → Bound v p x t → t ≤ q i
 
 include hv in
+private lemma pivot (i : ι) :
+    ∃ t x d, Leads s i x ∧ Bound v p x t ∧ Certificate v p (Leads s i) t d := by
+  apply optimum v hv p univ (Leads s i) ⟨_, leads_col s i⟩
+  · intro h
+    simpa using h.1
+  · intro x y z a X Y Z
+    rw [Leads, mulVec_add, mulVec_smul, mulVec_sub]
+    exact ⟨by simp [X.1, Y.1, Z.1], fun j h => by simp [X.2 j h, Y.2 j h, Z.2 j h]⟩
+  · simp
+
+include hv in
 lemma exists_step : ∃ q C, Step p s q C := by
-  choose q col l b m using fun i =>
-    optimum v hv p univ (Leads s i) ⟨_, leads_col s i⟩
-      (fun h => by simpa using h.1)
-      (by
-        intro x y z a X Y Z
-        rw [Leads, mulVec_add, mulVec_smul, mulVec_sub]
-        exact ⟨by simp [X.1, Y.1, Z.1], fun j h => by simp [X.2 j h, Y.2 j h, Z.2 j h]⟩)
-      (by simp)
-  exact ⟨q, of (Function.swap col), l, b, m⟩
+  choose q col d l b cert using pivot hv p s
+  refine ⟨q, of (Function.swap col), l, b, ?_⟩
+  intro i t x hx bx
+  have le := (cert i).2 t x bx
+  rwa [(cert i).1 x hx, map_one, one_le_exp_iff, sub_nonneg] at le
 
 variable {p s} {q : ι → ℝ} {C : Matrix ι ι K}
 
@@ -146,47 +184,6 @@ lemma Step.tri (h : Step p s q C) (i j) (lt : s.wt i < s.wt j) :
 lemma Step.det (h : Step p s q C) : s.A.det * C.det = 1 := by
   rw [← det_mul, @Matrix.det_of_isLowerTriangular _ _ _ _ _ (.lift' s.wt s.inj) _ (fun i j => h.tri i j)]
   simp [h.diag]
-
-lemma Step.unit (h : Step p s q C) : IsUnit C.det :=
-  isUnit_iff_ne_zero.mpr (fun e => by simpa [e] using h.det)
-
-include hv in
-/-- Remove the coefficients preceding the first violation all at once.
-The remaining vector would beat the optimum at that position. -/
-lemma Step.reverse (h : Step p s q C) (z : ι → K) (t : ℝ)
-    (hz : Bound v p (C *ᵥ z) t) : Bound v q z t := by
-  by_contra bad
-  unfold Bound at bad
-  push Not at bad
-  obtain ⟨j,hj⟩ := bad
-  obtain ⟨i,hi,first⟩ := exists_min_image (univ.filter fun i => exp (q i - t) < v (z i))
-    s.wt ⟨j,mem_filter.mpr ⟨mem_univ _,hj⟩⟩
-  have nz := v.pos_iff.mp ((exp_pos _).trans (mem_filter.mp hi).2)
-  let y (k) := if s.wt k < s.wt i then -z k else 0
-  have b : Bound v p (C *ᵥ y) t := by
-    have : Nonempty ι := ⟨i⟩
-    intro r
-    refine (hv.apply_sum_le_sup univ_nonempty).trans <| sup'_le _ _ fun k _ => ?_
-    by_cases a : s.wt k < s.wt i
-    · have e : v (z k) ≤ exp (q k - t) := le_of_not_gt fun g => a.not_ge (first k (mem_filter.mpr ⟨mem_univ _,g⟩))
-      simpa [y,a,Matrix.col,mul_comm] using (h.bound k).smul (t := t) (a := -z k) (by rwa [v.map_neg]) r
-    · simp [y,a,(exp_pos _).le]
-  have row (r) (hr : s.wt r ≤ s.wt i) :
-      ((s.A * C) *ᵥ (z+y)) r = (s.A * C) r i * z i := by
-    rw [mulVec, dotProduct, sum_eq_single_of_mem i (mem_univ i)]
-    · simp [y]
-    intro k _ ne
-    rcases lt_or_gt_of_ne (s.inj.ne ne) with a|a
-    · simp [y,a]
-    · rw [h.tri _ _ (hr.trans_lt a), zero_mul]
-  apply (mem_filter.mp hi).2.not_ge
-  rw [← log_le_iff_le_exp (v.pos nz), le_sub_iff_add_le]
-  apply h.opt _ _ ((z i)⁻¹ • (C *ᵥ (z+y)))
-  · rw [Leads, mulVec_smul, mulVec_mulVec]
-    exact ⟨by simp [row i le_rfl, h.diag, nz], fun j hj => by simp [row j hj.le, h.tri j i hj]⟩
-  · rw [mulVec_add]
-    apply (hz.add hv b).smul
-    rw [map_inv₀, sub_add_eq_sub_sub, sub_right_comm, sub_self, zero_sub, exp_neg, exp_log (v.pos nz)]
 
 include hv in
 private lemma det_bound {M : Matrix ι ι K} (p q : ι → ℝ)
@@ -211,26 +208,33 @@ private lemma sum_bound {A M : Matrix ι ι K} (lo : ∀ i j, v (A i j) ≤ 1)
   simpa [one_le_exp_iff] using b₂
 
 include hv in
-/-- Determinants: C and inverse have absolute determinant one;
-use column bounds forward and back to compare total scores. -/
+/-- The pivot columns and the certificate rows give opposite bounds
+on the total. Both A * C and D * B are lower unitriangular. -/
 lemma Step.total (h : Step p s q C) :
     ∑ i, q i = ∑ i, p i := by
   apply le_antisymm
   · exact sum_bound hv s.low h.det (fun i j => h.bound j i)
-  have inv := C.mul_nonsing_inv h.unit
-  apply sum_bound hv (M := C⁻¹) s.blow
-  · calc
-      _ = (s.A.det * s.B.det) * (C.det * C⁻¹.det) := by
-        linear_combination -s.B.det * C⁻¹.det * h.det
-      _ = 1 := by rw [← det_mul, s.inv, ← det_mul, inv, det_one, one_mul]
+  choose t x d l b cert using pivot hv p s
+  let D := Matrix.of d
+  have diag (i) : (D * s.B) i i = 1 := (cert i).1 _ (leads_col s i)
+  have tri (i j) (lt : s.wt i < s.wt j) : (D * s.B) i j = 0 := by
+    -- Adding a later column does not change the lead at i.
+    have lead : Leads s i (s.B.col i + s.B.col j) := by
+      rw [Leads, mulVec_add]
+      refine ⟨?_, fun k hk => ?_⟩
+      · rw [Pi.add_apply, (leads_col s i).1, (leads_col s j).2 i lt, add_zero]
+      rw [Pi.add_apply, (leads_col s i).2 k hk, (leads_col s j).2 k (hk.trans lt), add_zero]
+    have eq := (cert i).1 _ lead
+    rw [dotProduct_add, (cert i).1 _ (leads_col s i), add_eq_left] at eq
+    exact eq
+  apply sum_bound hv (M := D) s.blow
+  · rw [mul_comm, ← det_mul,
+      @Matrix.det_of_isLowerTriangular _ _ _ _ _ (.lift' s.wt s.inj) _ tri]
+    simp [diag]
   intro i j
-  refine h.reverse hv (C⁻¹.col j) (p j) ?_ i
-  intro k
-  change v ((C * C⁻¹) k j) ≤ _
-  rw [inv, Matrix.one_apply]
-  split
-  · subst k; simp
-  · rw [map_zero]; exact (exp_pos _).le
+  have le := (cert i).2 _ _ (bound_single v p j)
+  rw [dotProduct_single_one] at le
+  exact le.trans (exp_le_exp.mpr (sub_le_sub (h.opt i _ _ (l i) (b i)) le_rfl))
 
 lemma Step.min (h : Step p s q C) (a : ℝ) (ha : ∀ i, a ≤ p i) (i) : a ≤ q i :=
   h.opt _ _ _ (leads_col s i) fun j =>
@@ -253,14 +257,8 @@ def Stable (u : Set (ι → ℝ)) (s : Spin (ι := ι) v Γ) : Prop := ∀ p q C
 /-- If the first row is all ones, every coordinate vector is a candidate at o. -/
 private lemma Step.first_lead (h : Step p s q C) (o : ι) (first : ∀ i, s.wt o ≤ s.wt i)
     (ones : ∀ i, s.A o i = 1) (i : ι) : p i ≤ q o := by
-  apply h.opt o _ (Pi.single i 1)
-  · exact ⟨by simp [ones], fun k lt => (lt.not_ge (first k)).elim⟩
-  intro k
-  by_cases eq : k = i
-  · subst k
-    simp
-  rw [Pi.single_eq_of_ne eq, map_zero]
-  exact (exp_pos _).le
+  exact h.opt o _ (Pi.single i 1) ⟨by simp [ones], fun k lt => (lt.not_ge (first k)).elim⟩
+    (bound_single v p i)
 
 /-- At the last position, the lead constraints force the corresponding
 column of the inverse. Its entries bound the score at o. -/

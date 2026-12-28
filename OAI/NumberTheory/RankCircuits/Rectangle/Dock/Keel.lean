@@ -34,7 +34,7 @@ lemma stow_valid {a} (ha : z.Valid a) : z.stow a = a := ite_eq_left (by trop)
 lemma load_sub_cast (x y : ℤˢ) :
     ((x-y : ℤˢ) : ℝˢ) = x - y := by standardize; simp
 
-variable [PrismAPI] {p : HPrime}
+variable {p : HPrime}
 
 @[internal] def drag (s) (p) (a) := z.debt (z.plain (p := p) s) (z.berth s a)
 

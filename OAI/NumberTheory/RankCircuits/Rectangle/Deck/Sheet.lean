@@ -18,7 +18,7 @@ open HX DeskTheory
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
+variable (z : Boat) [Fair z] {p : HPrime} {x : ℝˢ}
 
 /-- Double section as `Stage`. -/
 @[reducible] def stage₂ (p : HPrime) (x : ℝˢ) : z.Stage :=

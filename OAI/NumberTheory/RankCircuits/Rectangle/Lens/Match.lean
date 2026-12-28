@@ -67,7 +67,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def LensMatch (s t : Slot) (p : HPrime) (k : ℕˢ) :=
   ★[A := z.atlas p](A.LensMatch s t k)

@@ -18,7 +18,7 @@ theorem uniform_tiny {g : Scale} {s : g.R} {I : NSA.Obj} [Testable I]
     ∃ ε, 0 ≤ ε ∧ ε ≺ₐ[s] 1 ∧ ∀ v, f v ≤ ε := by
   rcases isEmpty_or_nonempty I with h | h
   · exact ⟨0,le_rfl,by trop,fun v => isEmptyElim v⟩
-  obtain ⟨i,m⟩ := residue_max f l h
+  obtain ⟨i,m⟩ := l.exists_max
   exact ⟨max 0 (f i),le_max_left ..,by trop [t i],fun v => (m v).trans (le_max_right ..)⟩
 
 namespace Template.Good
@@ -56,22 +56,6 @@ theorem aprinciple (h : e.Good) (d : Damp r) (m : ρ W ≼ₐ[s] 1)
       rw [ite_eq_left onv] at this; cash) v
   rw [atFoot (h.mem (not_not.mp n))] at k
   rtrop
-
-end Template.Good
-
-namespace Weights
-
-/-- Variance toward a reference value. -/
-theorem E_jensen_sq {g : Scale} (w : Weights) (f : Pin → g.R) (b) :
-    (b - w.E f)^2 ≤ w.E (fun i => (b - f i)^2) := by
-  let c := w.E f
-  have t : 0 ≤ w.E (fun i => (c - f i)^2) := by focus_sum; intro; cash
-  atom_sum +square at t ⊢
-  cash
-
-end Weights
-
-namespace Template.Good
 
 theorem flat {e : Template} {r : ℝˢ} {s : 𝕜}
     (h : e.Good) (d : Damp r) (m : ρ W ≼ₐ[s] 1)

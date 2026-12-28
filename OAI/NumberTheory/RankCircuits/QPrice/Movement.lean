@@ -73,17 +73,12 @@ lemma real_on_comap (L : Layout S X) (e : Y ≃ X) (T : Y → K) :
     p.real (L.comap e) T = p.real L (T ∘ e.symm) := by
   simpa [Function.comp_def] using p.real_comap L (T ∘ e.symm) e
 
-lemma nn_log_card (X : Type) : 0 ≤ Real.log (Nat.card X) := by
-  by_cases h : Nat.card X = 0
-  · simp [h]
-  exact Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr h)
-
 lemma move_leg_left (L : Layout S Y) (T : X × Y → K) (a b : S) :
     |p.real ((atom a X).prod L) T - p.real ((atom b X).prod L) T| ≤
       p.dist a b * Real.log (Nat.card X) := by
   by_cases hT : T = 0
   · rw [hT, p.real_zero, p.real_zero, sub_self, abs_zero]
-    exact mul_nonneg (p.dist_nonneg ..) (nn_log_card _)
+    exact mul_nonneg (p.dist_nonneg ..) (Real.log_natCast_nonneg _)
   have : Nonempty X := ⟨(Function.ne_iff.mp hT).choose.1⟩
   have h (c d : S) :
       p.real ((atom d X).prod L) T - p.real ((atom c X).prod L) T ≤
@@ -106,7 +101,7 @@ lemma Bearing.one (L : Layout I X) (T : X → K) (f g : I → S) (i : I)
   cases isEmpty_or_nonempty X with
   | inl hX =>
     rw [show T = 0 from funext fun x => isEmptyElim x, p.real_zero, p.real_zero, sub_self, abs_zero]
-    exact mul_nonneg hd.nn (nn_log_card _)
+    exact mul_nonneg hd.nn (Real.log_natCast_nonneg _)
   | inr hX =>
     obtain ⟨A,Y,_,_,_,R,e,hA,hR,hL⟩ := L.exists_split i
     rw [hA, hL]
@@ -169,7 +164,7 @@ lemma move_le (L : Layout I X) (T : X → K) (f g : I → S)
     |p.real (L.map f) T - p.real (L.map g) T| ≤ d * Real.log (Nat.card X) := by
   rw [← L.sum_log_card_leg, Finset.mul_sum]
   exact (p.move ..).trans <| Finset.sum_le_sum fun i hi =>
-    mul_le_mul_of_nonneg_right (hd i (by simpa using hi)) (nn_log_card _)
+    mul_le_mul_of_nonneg_right (hd i (by simpa using hi)) (Real.log_natCast_nonneg _)
 
 open View (push)
 

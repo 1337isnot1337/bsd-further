@@ -2,7 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Almanac
-import OAI.NumberTheory.BSD.RADCOM.C02.TPM.IceLimits
+import OAI.NumberTheory.BSD.RADCOM.C02.TPM.Sigma
+import Mathlib.Topology.Ultrafilter
 
 /-!
 # Extraction from sublinear rates by increments
@@ -113,64 +114,63 @@ lemma thicken (x y : M) {P : M → Prop} (h : Thick P) {ε : ℝ} (hε : 0 < ε)
   rw [mul_assoc]
   exact hc _ (Finset.mem_image.mpr ⟨(i,z),Finset.mem_product.mpr ⟨hi,hz⟩,rfl⟩)
 
+/-- Events that preserve thickness under intersection form a filter. -/
+def preserving (M : Type*) [CommMonoid M] : Filter M where
+  sets := {s | ∀ P, Thick P → Thick (fun c => P c ∧ c ∈ s)}
+  univ_sets := by
+    intro P h
+    simpa using h
+  sets_of_superset hs h := by
+    intro P hP t
+    obtain ⟨c, hc⟩ := hs P hP t
+    exact ⟨c, fun z hz => ⟨(hc z hz).1, h (hc z hz).2⟩⟩
+  inter_sets hs ht := by
+    intro P hP
+    simpa only [Set.mem_inter_iff, and_assoc] using ht _ (hs P hP)
+
+/-- Each pair has vanishing second difference along the same filter. -/
+lemma tendsto_D (x y : M) : Tendsto (fun c => D r c x y) (preserving M) (𝓝 0) := by
+  apply tendsto_order.mpr
+  exact ⟨fun _ ha => .of_forall fun c => ha.trans_le (nn ..),
+    fun _ hε _ hP => thicken r x y hP hε⟩
+
 lemma go (x : M) :
     ∃ (u : Ultrafilter M) (p : M → ℝ),
       (∀ y, Tendsto (fun c => inc r c y) u (𝓝 (p y))) ∧
       (∀ y z, p (y*z) = p y + p z) ∧ p x = r.f x := by
-  let P (a : ℝ) (s : Finset (M × M)) : Set M :=
-    {c | r.f x < inc r c x + a ∧ ∀ yz ∈ s, D r c yz.1 yz.2 < a}
-  have th {a : ℝ} (ha : 0 < a) (s : Finset (M × M)) :
-      Thick (fun c => c ∈ P a s) := by
-    induction s using Finset.induction_on with
-    | empty =>
-      intro t
-      have h : ∀ᶠ n : ℕ in atTop, ∀ z ∈ t, r.f x < inc r (x^n*z) x + a :=
-        (eventually_all_finset t).mpr fun _ _ => ((contact r x _).add_const _).eventually
-          (lt_mem_nhds (lt_add_of_pos_right _ ha))
-      obtain ⟨n,hn⟩ := h.exists
-      exact ⟨x^n, fun _ hz => ⟨hn _ hz, by simp⟩⟩
-    | @insert yz s _ ih =>
-      intro t
-      obtain ⟨c,h⟩ := thicken r yz.1 yz.2 ih ha t
-      exact ⟨c,fun _ hz => ⟨(h _ hz).1.1,
-        (Finset.forall_mem_insert ..).mpr ⟨(h _ hz).2,(h _ hz).1.2⟩⟩⟩
-  have mono {a b s t} (ab : a ≤ b) (st : t ⊆ s) : P a s ⊆ P b t :=
-    fun _ h => ⟨h.1.trans_le (add_le_add le_rfl ab),
-      fun _ e => (h.2 _ (st e)).trans_le ab⟩
-  obtain ⟨u,hu⟩ := ultrafilter_directed (fun W => ∃ a s, 0 < a ∧ P a s = W)
-    ⟨_,1,∅,zero_lt_one,rfl⟩
-    (by
-      rintro _ _ ⟨a,s,ha,rfl⟩ ⟨b,t,hb,rfl⟩
-      exact ⟨_,⟨_,s ∪ t,lt_min ha hb,rfl⟩, Set.subset_inter
-        (mono (min_le_left ..) Finset.subset_union_left)
-        (mono (min_le_right ..) Finset.subset_union_right)⟩)
-    (by
-      rintro _ ⟨a,s,ha,rfl⟩
-      obtain ⟨c,h⟩ := th ha s {1}
-      exact ⟨_, h 1 (by simp)⟩)
+  -- Every neighborhood of the target is attained on a thick set.
+  have cluster : MapClusterPt (r.f x) (preserving M) (fun c => inc r c x) := by
+    apply mapClusterPt_iff_frequently.mpr
+    intro V hV
+    rw [frequently_iff_forall_eventually_exists_and]
+    intro P hP
+    have thick : Thick (fun c => inc r c x ∈ V) := by
+      intro s
+      have h : ∀ᶠ n : ℕ in atTop, ∀ z ∈ s, inc r (x ^ n * z) x ∈ V :=
+        (eventually_all_finset s).mpr fun z _ => (contact r x z).eventually hV
+      obtain ⟨n, hn⟩ := h.exists
+      exact ⟨x ^ n, hn⟩
+    obtain ⟨c, hc⟩ := hP _ thick {1}
+    exact ⟨c * 1, hc 1 (by simp)⟩
+  obtain ⟨u, hu, hx⟩ := mapClusterPt_iff_ultrafilter.mp cluster
   let p (y : M) := limUnder u.toFilter (fun c => inc r c y)
   have hp (y) : Tendsto (fun c => inc r c y) u (𝓝 (p y)) := by
     refine lim_abs u (C := r.f y) (.of_forall fun c => ?_)
     have hc : 0 ≤ inc r c y := sub_nonneg.mpr (by rw [mul_comm]; exact r.mono ..)
     rw [abs_of_nonneg hc]
     exact inc_le ..
-  refine ⟨u,p,hp,?_,?_⟩
-  · have one : p 1 = 0 :=
-      tendsto_nhds_unique_of_eventuallyEq (hp 1) tendsto_const_nhds
-        (.of_forall fun _ => by simp [inc])
-    have eq (y z : M) : p (y*y) + p (z*z) - 2*p (y*z) = 0 := by
-      refine tendsto_nhds_unique (((hp _).add (hp _)).sub ((hp _).const_mul _))
-        (tendsto_order.mpr ⟨fun _ ha => .of_forall fun c => ha.trans_le (nn ..),
-          fun a ha => ?_⟩)
-      exact Eventually.mono (hu _ ⟨a,{(y,z)},ha,rfl⟩) fun _ h => h.2 (y,z) (by simp)
-    intro y z
-    have ey := eq y 1
-    have ez := eq z 1
-    rw [mul_one,mul_one,one] at ey ez
-    linarith only [ey, ez, eq y z]
-  · refine le_antisymm (le_of_tendsto' (hp _) (fun _ => inc_le ..)) ?_
-    exact le_of_forall_pos_le_add fun a ha => ge_of_tendsto ((hp x).add_const a)
-      (Eventually.mono (hu _ ⟨a,∅,ha,rfl⟩) (fun _ h => h.1.le))
+  refine ⟨u, p, hp, ?_, tendsto_nhds_unique (hp x) hx⟩
+  have one : p 1 = 0 :=
+    tendsto_nhds_unique_of_eventuallyEq (hp 1) tendsto_const_nhds
+      (.of_forall fun _ => by simp [inc])
+  have eq (y z : M) : p (y*y) + p (z*z) - 2*p (y*z) = 0 :=
+    tendsto_nhds_unique (((hp _).add (hp _)).sub ((hp _).const_mul _))
+      ((tendsto_D r y z).mono_left hu)
+  intro y z
+  have ey := eq y 1
+  have ez := eq z 1
+  rw [mul_one,mul_one,one] at ey ez
+  linarith only [ey, ez, eq y z]
 
 end Extract
 

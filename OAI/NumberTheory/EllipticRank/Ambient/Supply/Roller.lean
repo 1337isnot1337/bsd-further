@@ -46,7 +46,7 @@ structure Roller.Ready
   ht : r.x.ht / Nat.card r.I ≤ C * dutyB k s n c g w
 
 variable [Grading P] (k : Kit K) [Fintype L] [Nonempty L]
-variable [PrismAPI] [IsGalois ℚ K]
+variable [IsGalois ℚ K]
 
 lemma spin (s : Stamp) {n : ℕ} (hn : 0 < s.m n) {c : ℝ} (pack : Sharp.Packets P c)
     (u : J → ℝ) (v : ℝ) {w g : ℝ} (hw : 10 ≤ w) (hg : 1 ≤ g) :

@@ -75,9 +75,8 @@ private lemma majorant (hs : 0 < s) :
         ⟨_, rear_box K n i.val (Nat.lt_ceil.mp i.isLt).le, rfl⟩ hc
     _ ≤ _ := ENNReal.tsum_comp_le_tsum_of_injective inj (fun δ => F (wall K s δ * x))
 
-theorem groundFloor : GroundFloor := by
-  constructor
-  intro K _ _ s hs
+/-- Reduction and room measure. -/
+theorem floorAt (K : Type) [Field K] [NumberField K] {s : ℝ} (hs : 0 < s) : FloorAt K s := by
   refine {
     toRoomSpec := room_spec K ?_
     discrete := wall_discrete hs

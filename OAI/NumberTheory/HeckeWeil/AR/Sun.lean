@@ -94,11 +94,8 @@ include hR
 lemma AxialSolar.anchor (t : ℝ) : R (anchor t) = anchor t := by
   rw [AR.anchor, hR.shift, hR.zero]; rfl
 
-lemma AxialSolar.rate : rate Y = rate X := by
-  have h := hR.size (AR.anchor 1)
-  rw [hR.anchor] at h
-  have g := congrArg (fun a : ℝ => a ^ (2 : ℕ)) h
-  rwa [size_sq_anchor, size_sq_anchor, one_pow, mul_one, mul_one] at g
+lemma AxialSolar.rate : rate Y = rate X :=
+  rate_eq_of_size_anchor (by rw [← hR.anchor, hR.size])
 
 lemma AxialSolar.len (x : X) : len (R x) = len x := by
   have h := congrArg (fun a => a ^ 2) (hR.size (AR.shift x 1))

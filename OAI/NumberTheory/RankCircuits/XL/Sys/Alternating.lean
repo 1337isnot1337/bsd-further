@@ -43,8 +43,6 @@ lemma in_alt (ne : q ≠ l) {x : b.H} (hx : Inert q x) :
     simp [transfer_det, z, sq]
   · simp [h]
 
-variable [Sea] [Chebot]
-
 lemma unroll (lp : l ≠ p) (a : ℤ_[p]) (ha : IsUnit (b.seed.trFr l - a))
     {x : b.H} (hx : Inert q x) (sx : Sph l x) :
     ∃ y, Inert q y ∧ Sph l y ∧ Hec l y - a • y = x := by

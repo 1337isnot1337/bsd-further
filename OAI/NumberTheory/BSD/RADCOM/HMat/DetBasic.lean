@@ -191,9 +191,6 @@ theorem detP_push (A : HMat ι) (X : QMat κ ι) (h : Nat.card ι = Nat.card κ)
     : (A.push X).detP = A.detP * X.vol := by
   rw [← pull_adj, detP_pull _ _ h, QMat.vol_adj X h.symm]
 
-theorem det_pull_square (A : HMat ι) (X : QMat ι ι) : (A.pull X).det = A.det * X.gdet ^ 2 := by
-  rw [det_pull _ _ rfl, QMat.vol_eq]
-
 theorem detP_pull_square (A : HMat ι) (X : QMat ι ι) : (A.pull X).detP = A.detP * X.gdet ^ 2 := by
   rw [detP_pull _ _ rfl, QMat.vol_eq]
 

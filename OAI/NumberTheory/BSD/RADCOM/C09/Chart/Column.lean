@@ -87,7 +87,6 @@ variable {X}
 
 @[simp] lemma Col.ok (A : X.Col) : X.columnShell.Ok A := trivial
 @[simp] lemma columnShell_eta (A : X.Col) : X.columnShell.η A = A.total := rfl
-@[simp] lemma columnShell_plus (A B : X.Col) : X.columnShell.plus A B = A.plus B := rfl
 
 end Sheet.Ob
 

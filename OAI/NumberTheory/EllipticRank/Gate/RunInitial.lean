@@ -9,8 +9,6 @@ namespace OAI.NumberTheory.EllipticRank.Gate
 
 open OAI.NumberTheory.RankCircuits Spectrum ANG
 
-variable [WAPI] [PrismAPI]
-
 /-- Secure mask supplies and winners on common shards. -/
 theorem Script.play {t : Script} (h : t.toTheater.House) : ∃ r, Nonempty (Play t r) := by
   obtain ⟨_, ⟨m⟩⟩ :=

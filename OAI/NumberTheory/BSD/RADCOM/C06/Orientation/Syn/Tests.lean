@@ -138,7 +138,7 @@ end
 /-! ## Strict words -/
 
 variable {T : Tower} {C : Sheet} [C.Linear KB] [C.Tensor]
-variable [T.Laws] [Pen.Laws] [C.Reg] [C.Compatible KB] [C.Biexact]
+variable [T.Laws] [C.Reg] [C.Compatible KB] [C.Biexact]
 
 lemma strict_tests [WordService] [C.Tag] (B : Edge → Pen T C)
     (fine : ∀ e, (B e).Fine)

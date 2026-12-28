@@ -92,7 +92,7 @@ theorem Cover.exact (hc : Cover T S d c)
 
 /-- The column has cokernel embeddable into copies of a further
 value, at any sufficiently high width. -/
-theorem Cover.exists_exact [T.Laws] [Laws] (hc : Cover T S d c)
+theorem Cover.exists_exact [T.Laws] (hc : Cover T S d c)
     (hf : F.Lex) (hs : S ⊆ F.supp) (hu : u ∈ F.dom) (he : v-u = d)
     (hw : w ∈ F.dom) (hle : v+d ≤ w) :
     ∃ g : C.Arr, g.tgt = ((F.obj w).cols (Fin (2 ^ F.supp.card))).cols (ι × ι) ∧
@@ -131,7 +131,7 @@ theorem cols (hp : KClosed P) {X : C.Ob} (hx : P X) (κ : Type*) [Finite κ] :
 
 end KClosed
 
-variable [T.Laws] [Laws] {D : Set (HMat ℕ)}
+variable [T.Laws] {D : Set (HMat ℕ)}
 
 /-- If a cofinal collection of values belongs to a kernel-closed class, all do. -/
 theorem Lex.all_of_cofinal (hf : F.Lex) (hp : KClosed P)

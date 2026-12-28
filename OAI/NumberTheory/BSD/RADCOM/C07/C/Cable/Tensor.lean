@@ -4,6 +4,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.C.Cable.Variation
 public import OAI.NumberTheory.BSD.RADCOM.C04.Eval.Flat
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Product
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Killed
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Products of cables
@@ -54,7 +55,7 @@ lemma tensR_ex [T.BasicLaws] (hf : F.Ex) (hk : F.All (v.Killed d)) {A} (ha : v.F
   Pen.tens_ex.mp (tensL_ex hf hk ha)
 
 variable
-  [W.C.Linear KB] [W.C.Compatible KB] [T.Laws] [Pen.Laws]
+  [W.C.Linear KB] [W.C.Compatible KB] [T.Laws]
   {S U : Finset ℕ} {X Y : Cable T W.C} {b : ℚ}
 
 omit [W.C.Compatible KB] in
@@ -91,7 +92,6 @@ lemma raw_product {G : Pen T W.C}
     nonempty := j.nonempty (grid_nonempty ..) (grid_nonempty ..)
   }⟩
 
-omit [Pen.Laws] in
 theorem joint_rep
     {C : Sheet} [C.Tensor] [C.Linear KB]
     {F G H : Pen T C} {X Y : Cable T C} (hf : X.Rep S b F) (hg : Y.Rep U b G) (hh : H.Fine)

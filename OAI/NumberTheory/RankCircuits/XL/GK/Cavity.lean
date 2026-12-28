@@ -26,25 +26,33 @@ lemma Cavity.of_mul_pow [IsDomain R] {s : R} (hs : s ≠ 0)
   obtain ⟨a,b,c,d,hb,hc,hd,e⟩ := h
   exact ⟨a,s*b,c,d,mul_ne_zero hs hb,hc,hd, by rw [mul_pow, ← e]; ac_rfl⟩
 
+/-- Choose a minimal denominator among those obtained by cancelling a common factor.
+Any nonunit dividing both remaining terms would give a smaller denominator. -/
+private lemma reduce_fraction [IsDomain R] [WfDvdMonoid R] (a b : R) (hb : b ≠ 0) :
+    ∃ u v t, a = u * t ∧ b = v * t ∧ IsRelPrime u v := by
+  obtain ⟨v, ⟨u, t, rfl, rfl⟩, minimal⟩ := wellFounded_dvdNotUnit.has_min
+    {v : R | ∃ u t, a = u * t ∧ b = v * t} ⟨b, a, 1, (mul_one _).symm, (mul_one _).symm⟩
+  refine ⟨u, v, t, rfl, rfl, ?_⟩
+  rintro d ⟨x, rfl⟩ ⟨y, rfl⟩
+  by_contra hd
+  have hy := right_ne_zero_of_mul (left_ne_zero_of_mul hb)
+  exact minimal y ⟨x, d * t, by ac_rfl, by ac_rfl⟩ ⟨hy, d, hd, mul_comm _ _⟩
+
 lemma Cavity.dvd_pow [IsDomain R] [WfDvdMonoid R] (h : Cavity n P f) (hP : Prime P)
     (hf : P ∣ f) : P^n ∣ f := by
-  obtain ⟨a,b,c,d,hb,hc,hd,e⟩ := h
-  induction b using (wellFounded_dvdNotUnit (α := R)).induction generalizing a with
-  | h b ih =>
-    have ha : P ∣ a := by
-      apply hP.dvd_of_dvd_pow
-      exact (hP.dvd_or_dvd (e ▸ dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hf _) _)).resolve_left hc
-    by_cases hb' : P ∣ b
-    · obtain ⟨a,rfl⟩ := ha
-      obtain ⟨b,rfl⟩ := hb'
-      have hn : b ≠ 0 := right_ne_zero_of_mul hb
-      apply ih b ⟨hn,P,hP.not_isUnit,mul_comm _ _⟩ a hn
-      rw [mul_comm P a, mul_comm P b, mul_pow, mul_pow, ← mul_assoc, ← mul_assoc] at e
-      exact mul_right_cancel₀ (pow_ne_zero _ hP.ne_zero) e
-    · apply hP.pow_dvd_of_dvd_mul_right _ hd
-      apply hP.pow_dvd_of_dvd_mul_right n (b:=b^n) (mt hP.dvd_of_dvd_pow hb')
-      rw [e]
-      exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd ha _) _
+  obtain ⟨a, b, c, d, hb, hc, hd, e⟩ := h
+  obtain ⟨u, v, t, rfl, rfl, huv⟩ := reduce_fraction a b hb
+  rw [mul_pow, mul_pow, ← mul_assoc (f * d), ← mul_assoc c] at e
+  have eq := mul_right_cancel₀ (pow_ne_zero n (right_ne_zero_of_mul hb)) e
+  have hcu : P ∣ c * u ^ n := by
+    rw [← eq]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hf _) _
+  have hu : P ∣ u := hP.dvd_of_dvd_pow ((hP.dvd_or_dvd hcu).resolve_left hc)
+  have hv : ¬ P ∣ v ^ n := fun h => hP.not_isUnit (huv hu (hP.dvd_of_dvd_pow h))
+  apply hP.pow_dvd_of_dvd_mul_right _ hd
+  apply hP.pow_dvd_of_dvd_mul_right _ hv
+  rw [eq]
+  exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hu _) _
 
 variable {K : Type*} [Field K]
 
@@ -76,19 +84,14 @@ lemma fraction.apart_or_inv [IsDomain R] [WfDvdMonoid R] {i : R →+* K}
     {x} (h : fraction i x) : x ∈ apart i hP ∨ x⁻¹ ∈ apart i hP := by
   by_cases hx : x = 0
   · exact .inl (hx.symm ▸ zero_mem _)
-  obtain ⟨a,b,hb,e⟩ := h
-  induction b using (wellFounded_dvdNotUnit (α := R)).induction generalizing a with
-  | h b ih =>
-    by_cases h : ¬ P ∣ b
-    · exact .inl ⟨a,b,h,e⟩
-    by_cases ha : ¬ P ∣ a
-    · exact .inr ⟨b,a,ha, by rw [← e, inv_mul_cancel_left₀ hx]⟩
-    obtain ⟨a,rfl⟩ := not_not.mp ha
-    obtain ⟨b,rfl⟩ := not_not.mp h
-    have hn : b ≠ 0 := right_ne_zero_of_mul hb
-    apply ih b ⟨hn,P,hP.not_isUnit,mul_comm _ _⟩ a hn
-    rw [map_mul,map_mul,mul_left_comm] at e
-    exact mul_left_cancel₀ ((map_ne_zero_iff i hi).mpr hP.ne_zero) e
+  obtain ⟨a, b, hb, e⟩ := h
+  obtain ⟨u, v, t, rfl, rfl, huv⟩ := reduce_fraction a b hb
+  rw [map_mul, map_mul, ← mul_assoc] at e
+  have eq := mul_right_cancel₀ ((map_ne_zero_iff i hi).mpr (right_ne_zero_of_mul hb)) e
+  by_cases hv : P ∣ v
+  · have hu : ¬ P ∣ u := fun h => hP.not_isUnit (huv h hv)
+    exact .inr ⟨v, u, hu, by rw [← eq, inv_mul_cancel_left₀ hx]⟩
+  · exact .inl ⟨u, v, hv, eq⟩
 
 lemma cavity_apart {i : R →+* K} (hi : Function.Injective i) (hP : Prime P)
     {x y : K} (hx : fraction i x) (h : y ∈ apart i hP) (h' : y⁻¹ ∈ apart i hP)

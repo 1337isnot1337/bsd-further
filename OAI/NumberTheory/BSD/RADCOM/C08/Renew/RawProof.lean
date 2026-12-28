@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawTask
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Fun
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawNegative
 import OAI.NumberTheory.BSD.RADCOM.C08.Renew.RawPeriod
@@ -33,7 +33,7 @@ namespace Renew.RawProof
 open Filter Topology
 
 variable
-  {D : Coh} [W.Here] [D.Here] [W.Scaled] [W.TorComplete] [InputThm] [HatTheory]
+  {D : Coh} [W.Here] [D.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
   [R.rotor.Law] [R.rotor.HasTapes]
   (h : F.Ready R)
@@ -148,8 +148,7 @@ end Renew.RawProof
 namespace Renew
 open Filter
 
-variable [C08.PhasePriceTheory] [InputThm] [HatTheory]
-  [W.Here] [W.Scaled] [W.TorComplete]
+variable [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup} {F : PhaseRF W S G} {R : Rotation (W.evalBase S) G}
 
 /-- The arrows of the raw diagram are induced on slices. -/

@@ -13,10 +13,8 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 abbrev lane (x : ℝˢ) (i : Quota) : z.V x ⟶ₕ z.castBox x :=
   Hom.single (fun _ => z.V x) i
@@ -26,7 +24,6 @@ def samples (a : (z.castBox x).El ⊤) :=
 
 local instance : (⊤ : Obs z.G).q.Small Quota := inferInstanceAs (z.G.Small Quota)
 
-omit [Spectrum.WAPI] in
 lemma gen (U : (z.castBox x).Sub)
     (h : ∀ a, z.samples a → a ∈ₕ U) : U = ⊤ := by
   apply top_unique

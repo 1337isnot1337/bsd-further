@@ -36,8 +36,6 @@ variable (b : Bay p)
 
 abbrev vapor : b.H →ₗ[ℤ_[p]] Sect (V p) := SymH.bridge p b.seed.trFr Loop
 
-variable [Chebot]
-
 lemma vapor_bridge : SymH.IsBridge p b.seed.trFr Loop b.vapor :=
   (loopLaw p).bridge b.diagnostic
 

@@ -3,6 +3,10 @@ module
 public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import OAI.NumberTheory.BSD.RADCOM.C04.Seek.Moments
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Expect
 
@@ -15,40 +19,46 @@ open scoped BigOperators
 
 variable {k : ℕ}
 
-/-- Consecutive differences of the (r + 1)st powers telescope. The only term missing
-from the right endpoint sum is the value at zero, which contributes at most 1 / k. -/
+/-- For a decreasing function, the integral lies between the right and left sums.
+If the last value is nonnegative, the first rectangle bounds their difference. -/
+public lemma right_sum_bounds (k m : ℕ) {f : ℝ → ℝ} (hf : Antitone f)
+    (last : 0 ≤ f (m / (k : ℝ))) :
+    let S := (∑ i ∈ Finset.range m, f (((i : ℝ) + 1) / k)) / k
+    (∫ x in (0 : ℝ)..m / (k : ℝ), f x) ∈ Set.Icc S (S + f 0 / k) := by
+  have anti : AntitoneOn (fun x : ℝ => f (x / k)) (Set.Icc 0 (0 + (m : ℝ))) :=
+    fun _ _ _ _ h => hf (div_le_div_of_nonneg_right h (by positivity))
+  have left := anti.integral_le_sum
+  have right := anti.sum_le_integral
+  simp only [zero_add, Nat.cast_succ] at left right
+  have extra := left.trans (le_add_of_nonneg_right last)
+  rw [← Finset.sum_range_succ, Finset.sum_range_succ'] at extra
+  simp only [Nat.cast_succ, Nat.cast_zero, zero_div] at extra
+  have scale := intervalIntegral.inv_mul_integral_comp_div (a := 0) (b := m) (f := f) (k : ℝ)
+  rw [zero_div, ← div_eq_inv_mul] at scale
+  dsimp only
+  rw [← scale, ← add_div]
+  exact ⟨div_le_div_of_nonneg_right right (by positivity),
+    div_le_div_of_nonneg_right extra (by positivity)⟩
+
+/-- The right endpoint sum misses at most the rectangle of height one at zero. -/
 private lemma right_sum_lower (hk : 0 < k) (r : ℕ) {a : ℝ} (ha : a ≤ 1) :
     max a 0 ^ (r + 1) / (r + 1) ≤
       (𝔼 j : Fin k, max (a - (j.val + 1 : ℝ) / k) 0 ^ r) + 1 / k := by
-  let f (i : ℕ) := max (a - i / (k : ℝ)) 0
-  have step (i : ℕ) :
-      f i ^ (r + 1) - f (i + 1) ^ (r + 1) ≤ 1 / k * (r + 1 : ℝ) * f i ^ r := by
-    have nonneg (j : ℕ) : 0 ≤ f j := le_max_right ..
-    have mono : f (i + 1) ≤ f i := by
-      unfold f
-      gcongr
-      exact Nat.le_succ i
-    refine (le_abs_self _).trans ((abs_pow_sub_pow_le ..).trans ?_)
-    rw [Nat.add_sub_cancel, Nat.cast_succ, abs_of_nonneg (nonneg i),
-      abs_of_nonneg (nonneg (i + 1)), max_eq_left mono]
-    gcongr
-    refine (abs_max_sub_max_le_abs ..).trans ?_
-    rw [sub_sub_sub_cancel_left, Nat.cast_succ, add_div, add_sub_cancel_left,
-      abs_of_nonneg (by positivity)]
-  have last : f (k + 1) = 0 := by
-    apply max_eq_right
-    exact sub_nonpos.mpr (ha.trans ((one_le_div (by positivity)).mpr (by simp)))
-  have h := Finset.sum_le_sum (s := Finset.range (k + 1)) fun i _ => step i
-  rw [Finset.sum_range_sub' (fun i => f i ^ (r + 1)), last, zero_pow (Nat.succ_ne_zero r), sub_zero,
-    ← Finset.mul_sum, Finset.sum_range_succ'] at h
-  simp only [f, Nat.cast_succ, Nat.cast_zero, zero_div, sub_zero] at h
-  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin, ← add_div,
-    Fin.sum_univ_eq_sum_range (fun i : ℕ => max (a - (i + 1 : ℝ) / k) 0 ^ r),
-    div_le_iff₀ (by positivity)]
-  refine h.trans ?_
-  rw [mul_right_comm, one_div, ← div_eq_inv_mul]
-  gcongr
-  exact pow_le_one₀ (le_max_right ..) (max_le ha zero_le_one)
+  have anti : Antitone (fun x : ℝ => max (a - x) 0 ^ r) := by
+    intro x y h
+    exact pow_le_pow_left₀ (le_max_right ..) (max_le_max (sub_le_sub_left h a) le_rfl) r
+  have bound := (right_sum_bounds k k anti (pow_nonneg (le_max_right ..) _)).2
+  rw [div_self (by positivity), sub_zero] at bound
+  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin,
+    Fin.sum_univ_eq_sum_range (fun i : ℕ => max (a - (i + 1 : ℝ) / k) 0 ^ r)]
+  refine le_trans ?_ (bound.trans (add_le_add le_rfl
+    (div_le_div_of_nonneg_right (pow_le_one₀ (le_max_right ..) (max_le ha zero_le_one))
+      (by positivity))))
+  rcases r.eq_zero_or_pos with rfl | hr
+  · simpa using max_le ha zero_le_one
+  have exactMoment := Cube.pos_pow_affine hr zero_lt_one ha
+  rw [Cube.law, ← intervalIntegral.integral_of_le zero_le_one, mul_one] at exactMoment
+  simpa only [one_mul] using exactMoment.ge
 
 /-- Averaging a tuple amounts to averaging the first entry and the tail independently. -/
 private lemma expect_cons (n : ℕ) (f : (Fin (n + 1) → Fin k) → ℝ) :

@@ -35,19 +35,6 @@ theorem IsHom.map [F.Total] (hf : X.IsHom Y f) (hx : X.Valid) (hy : Y.Valid) :
     (F.table X).IsHom (F.table Y) fun i => F.arr (f i) :=
   hf.mapOn F hx hy (fun _ => F.dom_all _) (fun _ => F.dom_all _)
 
-theorem IsCut.imageOn [F.PP] (hu : X.IsCut U) (hx : X.Valid)
-    (dx : ∀ i, F.Dom (X.obj i)) :
-    (F.table X).IsCut fun i => F.cut (U i) where
-  le i := F.cut_le_full (dx i) (hu.le i)
-  stable e := by
-    have := hu.le
-    rwₒ [F.arr_table, ← F.cut_map]
-    exact F.cut_mono (hu.stable e)
-
-theorem IsCut.image [F.PP] [F.Total] (hu : X.IsCut U) (hx : X.Valid) :
-    (F.table X).IsCut fun i => F.cut (U i) :=
-  hu.imageOn F hx (fun _ => F.dom_all _)
-
 end Table
 
 namespace Map
@@ -78,24 +65,6 @@ theorem exists_isHom [F.Full] [F.Faithful] [F.Total] (hx : X.Valid) (hy : Y.Vali
     ∃ f, X.IsHom Y f ∧ ∀ i, F.arr (f i) = g i := by
   choose f hf e using fun i => Full.surj _ _ (F.dom_all _) (F.dom_all _) _ (h.on i)
   exact ⟨f, F.isHom_of_table hx hy hf (by simp only [e]; exact h), e⟩
-
-theorem table_sub [F.Total] [F.PP] [C.Reg] [D.Reg] [F.StrictSub]
-    (hx : X.Valid) (hu : X.IsCut U) :
-    F.table (X.sub U) = (F.table X).sub (fun i => F.cut (U i)) := by
-  have h := (hu.isHom_incl hx).map F (hx.sub _) hx
-  simp only [Table.incl_apply,
-    fun i => StrictSub.incl _ _ (F.dom_all _) (F.dom_all _) (hu.le i)] at h
-  exact h.ext_mono ((hu.image F hx).isHom_incl (hx.map F))
-    ((hx.sub _).map F) ((hx.map F).sub _) (fun _ => Ob.mono_incl ..)
-
-theorem table_quot [F.Total] [F.PP] [C.Coker] [D.Coker] [F.StrictQuot]
-    (hx : X.Valid) (hu : X.IsCut U) :
-    F.table (X.quot U) = (F.table X).quot (fun i => F.cut (U i)) := by
-  have h := (hu.isHom_proj hx).map F hx (hx.quot _)
-  simp only [Table.proj_apply,
-    fun i => StrictQuot.proj _ _ (F.dom_all _) (F.dom_all _) (hu.le i)] at h
-  exact h.ext_epi ((hu.image F hx).isHom_proj (hx.map F))
-    ((hx.quot _).map F) ((hx.map F).quot _) (fun _ => Ob.epi_proj ..)
 
 section
 variable [C.Tensor] [D.Tensor] [F.Sym] [F.Total]

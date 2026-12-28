@@ -174,25 +174,14 @@ lemma cover {S} (h : Edge P X Y e) (h' : Edge P Y Z f)
   have hz := h'.tgt
   rw [o.gen_im h', o.gen_im k', sup_comm]
   have hl := sup_le (o.shows_image hz h.step).reg.le (o.shows_image hz h'.step).reg.le
-  by_contra hn
-  have hc := strictMono_len (hl.lt_of_ne hn)
-  rw [Ob.len_full, o.gen_rank hz] at hc
+  apply eq_of_len_eq hl
+  rw [Ob.len_full, o.gen_rank hz]
   have hv := len_val (o.image Z e) (o.image Z f)
   rw [← o.image_sup hz h.step h'.step, hsup, o.len_image hz (h.step.add h'.step),
     o.len_image hz h.step, o.len_image hz h'.step, ← eq_sub_of_add_eq (h.add h').add_wt,
     ← eq_sub_of_add_eq k'.add_wt, ← eq_sub_of_add_eq h'.add_wt] at hv
-  linarith
-
-private lemma sup_singles {α : Type} {a b : α} (h : a ≠ b) {t u : ℝ}
-    (ht : 0 ≤ t) (hu : 0 ≤ u) :
-    Finsupp.single a t ⊔ Finsupp.single b u = Finsupp.single a t + Finsupp.single b u := by
-  classical
-  ext c
-  simp only [Finsupp.sup_apply, Finsupp.add_apply, Finsupp.single_apply]
-  split_ifs with h₁ h₂ h₂
-  · exact (h (h₁.trans h₂.symm)).elim
-  all_goals simp [ht, hu]
-
+  rw [add_comm (massAt S), ← hm, add_comm (massAt Z)] at hv
+  exact add_left_cancel hv
 
 variable {t u : ℝ}
 

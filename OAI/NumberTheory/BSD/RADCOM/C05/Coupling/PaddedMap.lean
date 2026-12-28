@@ -132,9 +132,6 @@ namespace Padded
 
 variable {T : Tower} (W : Padded T C)
 
-@[simp]
-theorem map_toTensorWalls : (W.map F).toTensorWalls = W.toTensorWalls.map F := rfl
-
 variable {W} {pool : Set ℕ} {D E : Finset ℕ → WallDom}
 variable {P : Finset ℕ → HMat ℕ → Prop} {Y : TensorWalls C}
 variable [C.Tensor] [C'.Tensor] [F.Sym] [F.StrictMul] [F.Total]

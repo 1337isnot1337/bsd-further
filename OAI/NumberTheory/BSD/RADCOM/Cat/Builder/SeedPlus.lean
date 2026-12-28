@@ -23,14 +23,6 @@ variable {A B C : O}
 theorem comap_inf (f : Hom A B) (v w) : s.comap f (v ⊓ w) = s.comap f v ⊓ s.comap f w :=
   (s.galois f).u_inf
 
-@[simp]
-theorem comap_id (v : Cut A) : s.comap (P.id A) v = v :=
-  eq_of_forall_le_iff fun u => by rw [← s.gc, map_id]
-
-theorem comap_comp (f : Hom B C) (g : Hom A B) (v)
-    : s.comap (P.comp f g) v = s.comap g (s.comap f v) :=
-  eq_of_forall_le_iff fun u => by simp only [← s.gc, s.map_comp]
-
 /-- Box sum as a meet of cylinders. -/
 def box (u : Cut A) (v : Cut B) := s.comap (P.fst A B) u ⊓ s.comap (P.snd A B) v
 

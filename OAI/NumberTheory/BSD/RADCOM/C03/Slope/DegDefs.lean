@@ -79,13 +79,6 @@ abbrev Full [OrderTop L] : Prop := D.FullOn ⊤
 
 end
 
-structure Increment [LE L] [Len L] (E : Deg L ℝ) (l u : ℝ) : Prop where
-  iff (x) : D.Reg x ↔ E.Reg x
-  lower {x y}
-    : D.Reg x → D.Reg y → x ≤ y → l * (len y - len x) ≤ E.deg y - D.deg y - (E.deg x - D.deg x)
-  upper {x y}
-    : D.Reg x → D.Reg y → x ≤ y → E.deg y - D.deg y - (E.deg x - D.deg x) ≤ u * (len y - len x)
-
 variable [Len L]
 
 def shift (c : ℝ) : Deg L ℝ := D.plus fun x ↦ c * len x

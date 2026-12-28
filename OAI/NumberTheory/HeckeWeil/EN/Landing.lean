@@ -29,21 +29,13 @@ variable {A B : Reg s}
 lemma respects_shift {H H' : Geo s} {f : H A → H' A} (l : ∀ t, f (anchor t) = anchor t)
     (d : ∀ x y, dist (f x) (f y) ≤ dist x y) (x : H A) (t : ℝ) :
     f (shift x t) = shift (f x) t := by
-  have e (x : H A) : len (f x) = len x := by
-    symm
-    apply sub_eq_zero.mp
-    apply slope_zero (b := (dist x 0 ^ 2 - dist (f x) 0 ^ 2) / 2)
-    intro u
-    have h := pow_le_pow_left₀ dist_nonneg (d x (anchor u)) 2
-    rw [l, anchor, anchor, dist_sq_shift_right, dist_sq_shift_right,
-      H.rate_eq, H'.rate_eq, len_zero, len_zero] at h
-    linarith
-  have h := pow_le_pow_left₀ dist_nonneg (d (shift x t) x) 2
-  rw [dist_sq_shift, H.rate_eq, dist_self] at h
-  rw [← dist_eq_zero, ← sq_eq_zero_iff]
-  apply le_antisymm _ (sq_nonneg _)
-  rw [dist_sq_shift_right, e, e, len_shift, H.rate_eq, H'.rate_eq]
-  linarith
+  have hr : rate (H' A) = rate (H A) := by rw [H.rate_eq, H'.rate_eq]
+  have e (x : H A) : len (f x) = len x :=
+    len_eq_of_dist_anchor_le hr fun u => by simpa only [l] using d x (anchor u)
+  apply eq_shift
+  · rw [e, e, len_shift, hr]
+  · rw [hr]
+    simpa [dist_sq_shift] using pow_le_pow_left₀ dist_nonneg (d (shift x t) x) 2
 
 lemma fits_R {r : Recode (frame s) T.F} {D : Anchors T.X r 1}
     {v : P} {E : Anchors (T.Y v) r 1} (e : ∀ t, T.R v (D.line A t) = E.line A t)

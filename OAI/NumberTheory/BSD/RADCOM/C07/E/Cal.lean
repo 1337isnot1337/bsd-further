@@ -74,13 +74,4 @@ structure ProfileLaw (y : Finset ℕ) (c : ℝ) : Prop where
 
 end
 
-class ProfileTheory : Prop where
-  law
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {Ps : GoodSet} [W.RRegular Ps]
-    {G : QGroup} {v : PhaseV T W Ps G} {y : Finset ℕ} {c K : ℝ}
-    (good : ∀ p ∈ Ps, T.E.Good p) (valid : v.Valid y c K) (masks : v.Masks y)
-    : v.ProfileLaw y c
-
 end OAI.NumberTheory.BSD.RADCOM.PhaseV

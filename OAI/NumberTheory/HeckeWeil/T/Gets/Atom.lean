@@ -35,7 +35,7 @@ open Ctx
 
 namespace Gets
 
-lemma k_scale (hg : g.In s) (a : K) (hc : C.scalar a ≤ ↑c) :
+protected lemma scale (hg : g.In s) (a : K) (hc : C.scalar a ≤ ↑c) :
     Gets C r s c (g.set (a • g.T)) g := by
   refine ⟨hg, hg, ?_⟩
   intro P Z _ V w hv hw A B t ht d
@@ -71,7 +71,7 @@ lemma k_scale (hg : g.In s) (a : K) (hc : C.scalar a ≤ ↑c) :
   · refine C.toll_diagonal _ _ _ fun x => ?_
     cases x <;> simp [D, u, hc]
 
-lemma k_piece (hg : g.In s) (hh : h.In s)
+lemma piece (hg : g.In s) (hh : h.In s)
     {Z : Type} (x : Z → g.X) (y : Z → h.X) (a : K)
     (rel : ∀ t i j, g.view.rel t (x i) (x j) ↔ h.view.rel t (y i) (y j))
     (cost : ∀ i, C.scalar a + ↑(g.s (x i)) ≤ ↑(h.s (y i) + c))
@@ -81,15 +81,15 @@ lemma k_piece (hg : g.In s) (hh : h.In s)
     Gets C r s c g h := by
   cases hd : C.scalar a with
   | bot =>
-      refine k_zero hg hh ?_ _
+      refine Gets.zero hg hh ?_ _
       ext j i
       by_contra n
       obtain ⟨i, rfl⟩ := cover j i n
       exact n ((get ..).trans (by rw [(C.scalar_eq_bot).mp hd, zero_mul]; rfl))
   | coe d =>
       rw [← sub_add_cancel c d]
-      refine k_trans ?_ (k_scale hh a hd.le)
-      refine k_piece1 hg ?_ x y rel ?_ get cover ?_
+      refine Gets.trans ?_ (Gets.scale hh a hd.le)
+      refine piece1 hg ?_ x y rel ?_ get cover ?_
       · exact hh
       · intro j i _
         specialize cost i

@@ -14,7 +14,7 @@ open Nat (Primes)
 open XL Gal North Seed Filter Topology
 open scoped Classical
 
-theorem peak [Chebot] [CFT.Global] : Peak := by
+theorem peak : Peak := by
   intro o L _ _ l
   have ac := allComplex ((l (Classical.arbitrary _)).le.trans o.quats_inside)
   obtain ⟨J, f, n, t, two, aj, χ, h⟩ := l.harness

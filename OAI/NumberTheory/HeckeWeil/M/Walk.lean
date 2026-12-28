@@ -107,26 +107,36 @@ variable {w} {S : Model ι}
 lemma shift_reject (hw : w.Brownian S) (α : ℝ) (hk : k ∈ w.ticks) :
     S.shift (α • w.X w.n) ⁻¹' w.reject h k =
       S.shift (α • w.X k) ⁻¹' w.reject h k := by
-  ext ω
-  have e (j) (hj : j ∈ w.ticks) (le : j ≤ k) :
-      w.X j (S.shift (α • w.X w.n) ω) = w.X j (S.shift (α • w.X k) ω) := by
-    simp only [S.eval_shift, S.c_smul_right, hw _ hj _ w.last (w.mem_ticks.mp hj).2,
-      hw _ hj _ hk le]
-  simp only [mem_preimage, reject, mem_ofPred_eq, e _ hk le_rfl]
-  refine and_congr_right'
-    (forall_congr' fun j => forall_congr' fun hj => forall_congr' fun hjk => ?_)
-  rw [e j hj hjk.le]
+  -- Rejection is readable from the prefix. Both shifts agree on that prefix.
+  let Y (j : {j // j ∈ w.ticks ∧ j ≤ k}) := w.X j.val
+  have m : MeasurableSet[sees Y] (w.reject h k) :=
+    w.reject_meas h hk fun j hj hjk => sees_eval Y ⟨j, hj, hjk⟩
+  obtain ⟨A, _, e⟩ := m
+  rw [← e, preimage_preimage, preimage_preimage]
+  apply congrArg (fun f => f ⁻¹' A)
+  funext ω j
+  obtain ⟨j, hj, hjk⟩ := j
+  simp only [Y, S.eval_shift, S.c_smul_right,
+    hw _ hj _ w.last (w.mem_ticks.mp hj).2, hw _ hj _ hk hjk]
 
-/-- Power under unit drift: likelihood on rejection (at the rejection tick) ≤ exp(-h). -/
+/-- The rejection probabilities under shifts stopped at each rejection tick
+sum to the failure probability under the final shift. -/
+lemma reject_sum_shift (hw : w.Brownian S) (α : ℝ) :
+    ∑ k ∈ w.ticks, S.P.real (S.shift (α • w.X k) ⁻¹' w.reject h k) =
+      1 - S.P.real (S.shift (α • w.X w.n) ⁻¹' w.pass h) := by
+  rw [← w.reject_sum_pull h S _ (S.shift_meas _)]
+  exact Finset.sum_congr rfl fun k hk => congrArg S.P.real (shift_reject h hw α hk).symm
+
+/-- At the first rejection the likelihood under unit drift is at most `exp (-h)`. -/
 lemma power_unit (hw : w.Brownian S) :
     1 - exp (-h) ≤ S.P.real (S.shift (w.X w.n) ⁻¹' w.pass h) := by
-  rw [sub_le_comm, ← w.reject_sum_pull h S _ (S.shift_meas _)]
+  have mass := reject_sum_shift h hw 1
+  simp only [one_smul] at mass
+  rw [sub_le_comm, ← mass]
   calc
     _ ≤ ∑ k ∈ w.ticks, S.P.real (w.reject h k) * exp (-h) := by
       refine Finset.sum_le_sum (fun k hk => ?_)
-      have he := shift_reject h hw 1 hk
-      rw [one_smul, one_smul] at he
-      rw [he, S.prob_shift _ (w.reject_meas _ hk (by fun_prop)), hw _ hk _ hk le_rfl]
+      rw [S.prob_shift _ (w.reject_meas _ hk (by fun_prop)), hw _ hk _ hk le_rfl]
       rw [← smul_eq_mul, ← setIntegral_const]
       refine setIntegral_mono_of_nonneg (fun _ _ => (exp_pos _).le) ?_ (integrableOn_const ..)
       intro ω hω
@@ -148,26 +158,28 @@ lemma overshoot (hw : w.Brownian S) (h0 : 0 ≤ h) (ε0 : 0 ≤ ε) (hk : k ∈ 
     S.P.real (w.reject h k \ {ω | w.time k / 2 - (h + ε + w.dt / 2) ≤ w.X k ω})
       ≤ exp (-ε ^ 2 / (2 * w.dt)) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (w.mem_ticks.mp hk).1)
-  have dt : w.time (k + 1) = w.time k + w.dt := by
-    simp only [time]; push_cast; ring
-  by_cases kz : k = 0
-  · subst k
-    apply S.chernoff_at (-w.X 1) ε0 w.dt_pos
-    · simp [hw _ hk _ hk le_rfl, time]
-    · rintro ω ⟨_, hbad⟩
-      simp [time] at hbad
-      rw [RV.neg_eval]
-      linarith
-  · have hkm : k ∈ w.ticks :=
+  -- Before the first tick use zero. Brownian covariance is assumed only on test ticks.
+  obtain ⟨Y, var, cov, prev⟩ : ∃ Y : RV ι,
+      S.c Y Y = w.time k ∧ S.c Y (w.X (k + 1)) = w.time k ∧
+      ∀ ω ∈ w.reject h (k + 1), w.time k / 2 - h ≤ Y ω := by
+    by_cases kz : k = 0
+    · subst k
+      refine ⟨0, ?_⟩
+      simp [time, h0]
+    have hkm : k ∈ w.ticks :=
       w.mem_ticks.mpr ⟨Nat.pos_of_ne_zero kz, Nat.le_of_succ_le (w.mem_ticks.mp hk).2⟩
-    apply S.chernoff_at (w.X k - w.X (k + 1)) ε0 w.dt_pos
-    · rw [S.c_sub_left, S.c_sub_right, S.c_sub_right, S.symm (w.X (k + 1)) (w.X k),
-        hw _ hk _ hk le_rfl, hw _ hkm _ hkm le_rfl, hw _ hkm _ hk (Nat.le_succ k), dt]
-      linarith
-    · rintro ω ⟨r, hbad⟩
-      simp only [mem_ofPred_eq, not_le, dt] at hbad
-      rw [RV.sub_eval]
-      linarith [r.2 k hkm (Nat.lt_succ_self k)]
+    exact ⟨w.X k, hw _ hkm _ hkm le_rfl, hw _ hkm _ hk (Nat.le_succ k),
+      fun _ r => r.2 k hkm (Nat.lt_succ_self k)⟩
+  have dt : w.time (k + 1) = w.time k + w.dt := by
+    simp [time, add_mul]
+  apply S.chernoff_at (Y - w.X (k + 1)) ε0 w.dt_pos
+  · rw [S.c_sub_left, S.c_sub_right, S.c_sub_right, S.symm (w.X (k + 1)) Y,
+      var, cov, hw _ hk _ hk le_rfl, dt]
+    linarith
+  · rintro ω ⟨r, hbad⟩
+    simp only [mem_ofPred_eq, not_le, dt] at hbad
+    rw [RV.sub_eval]
+    linarith [prev ω r]
 
 /-- Keep the exponential likelihood at rejection. In units of the drift, the
 overshoot, half-step and quadratic correction each cost at most `ε` outside
@@ -176,10 +188,9 @@ lemma exp_cost {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
     (ε0 : 0 ≤ ε) (α0 : 0 ≤ α) (step : w.dt / 2 ≤ ε) (small : α * w.time w.n / 2 ≤ ε) :
     ∑ k ∈ w.ticks, exp (α * (w.time k / 2 - (h + 3 * ε))) * S.P.real (w.reject h k) ≤
       1 + w.n * exp (ε - ε ^ 2 / (2 * w.dt)) := by
-  let shift := S.shift (α • w.X w.n)
   have piece (k) (hk : k ∈ w.ticks) :
       exp (α * (w.time k / 2 - (h + 3 * ε))) * S.P.real (w.reject h k) ≤
-        S.P.real (shift ⁻¹' w.reject h k) + exp (ε - ε ^ 2 / (2 * w.dt)) := by
+        S.P.real (S.shift (α • w.X k) ⁻¹' w.reject h k) + exp (ε - ε ^ 2 / (2 * w.dt)) := by
     have corr : α * w.time k / 2 ≤ ε :=
       (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
         (w.time_mono (w.mem_ticks.mp hk).2) α0) (by norm_num)).trans small
@@ -187,9 +198,7 @@ lemma exp_cost {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
     have m : MeasurableSet A := measurableSet_le measurable_const (by fun_prop)
     rw [← measureReal_inter_add_sdiff m, mul_add]
     apply add_le_add
-    · unfold shift
-      rw [shift_reject _ hw α hk]
-      have good : MeasurableSet (w.reject h k ∩ A) := (w.reject_meas h hk (by fun_prop)).inter m
+    · have good : MeasurableSet (w.reject h k ∩ A) := (w.reject_meas h hk (by fun_prop)).inter m
       refine (S.le_prob_shift (α • w.X k) good ?_).trans (measureReal_mono fun _ hω => hω.1)
       rintro ω ⟨_, hA⟩
       rw [exp_le_exp, S.c_smul_left, S.c_smul_right, hw _ hk _ hk le_rfl, RV.smul_eval]
@@ -199,8 +208,7 @@ lemma exp_cost {α : ℝ} (hw : w.Brownian S) (h0 : 0 ≤ h)
       refine mul_le_mul (exp_le_exp.mpr ?_) (overshoot hw h0 ε0 hk) measureReal_nonneg (exp_pos _).le
       linear_combination corr + α * h0 + 3 * α * ε0
   have bound := Finset.sum_le_sum piece
-  unfold shift at bound
-  rw [Finset.sum_add_distrib, reject_sum_pull _ _ _ _ (S.shift_meas _),
+  rw [Finset.sum_add_distrib, reject_sum_shift h hw α,
     Finset.sum_const, nsmul_eq_mul, show w.ticks.card = w.n by simp [ticks]] at bound
   exact bound.trans (add_le_add (sub_le_self _ measureReal_nonneg) le_rfl)
 

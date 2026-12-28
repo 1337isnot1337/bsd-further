@@ -130,7 +130,7 @@ lemma grow (k : ℕ) (hk : 3 ≤ k) : 2*k+1 < 2^k := by
   | base => decide
   | succ k _ ih => rw [pow_succ]; omega
 
-lemma positive [Laws] : ∃ p : Price ℚ Bool, 0 < p.d false true := by
+lemma positive : ∃ p : Price ℚ Bool, 0 < p.d false true := by
   by_contra! h
   have live : Live ({1} : Set (Obj ℚ Bool)) := ⟨_,rfl,one_ne_zero⟩
   have buy := buy_of_prices (Raw.edge ℚ false true (Fin 2)).obj {1}
@@ -199,17 +199,5 @@ public theorem Laws.line [Laws] : ∃ p : Price ℚ (EuclideanSpace ℝ (Fin 1))
   funext x y
   rw [Price.d_pull, g]
   simp [EuclideanSpace.dist_eq]
-
-public theorem of_estimates
-    (laws : ∀ {K S : Type} [Field K], (K →+* ℂ) → ∀ p : Price K S, WireLaws p.d)
-    : Laws where
-  compare := AsymptoticOrder.of_prices
-  wirelaws := laws
-  stretch := stretch
-  compact := Price.compact
-  d_width p := p.d_width
-  cost p r := p.cost r
-  colocate := Price.colocate
-  move := Price.move
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorPrice

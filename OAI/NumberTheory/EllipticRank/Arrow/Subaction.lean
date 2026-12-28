@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Housing.Action
-public import OAI.NumberTheory.RankCircuits.HX.Factor
+public import OAI.NumberTheory.EllipticRank.Arrow.Legato
 
 @[expose] public section
 noncomputable section
@@ -64,12 +64,15 @@ theorem apply_pullback {s : Obs G} (k) (x : U.El s) :
     i ((a.pullback i hi ha).atKey k x) = a.atKey k (i x) := by
   cases k <;> simp [pullback,atKey]
 
+theorem pullback_links (k) :
+    i.Links ((a.pullback i hi ha).atKey k) (a.atKey k) := by
+  apply Hom.ext
+  intro x
+  rw [Hom.comp_apply, Hom.comp_apply, a.apply_pullback]
+
 theorem ker_pullback_le (k) :
     ((a.pullback i hi ha).atKey k).ker.dim ≤ (a.atKey k).ker.dim := by
-  rw [← hi.dim_image]
-  apply Sub.dim_mono
-  rw [Hom.image_le_iff]
-  intro x hx
-  rw [Hom.mem_ker,← a.apply_pullback i hi ha,Hom.mem_ker.mp hx,Hom.apply_zero]
+  rw [← hi.dim_image, (a.pullback_links i hi ha k).image_ker hi]
+  exact Sub.dim_mono inf_le_right
 
 end OAI.NumberTheory.EllipticRank.Housing.Action

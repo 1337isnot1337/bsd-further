@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Parent
 import OAI.NumberTheory.BSD.RADCOM.C13.Conservation.Lift
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-!
 # Lifting a cone through the cube and its conservation
@@ -15,7 +16,7 @@ open Translation Mix Cones Cube
 
 namespace Run
 variable {r : Route} {B : Box} {ta tw : ℚ} {e L : ℝ} (x : Run r B ta tw e L)
-variable [VMark.PECTheory] (τ : ℕ → r.T.E.dyadic)
+variable (τ : ℕ → r.T.E.dyadic)
 
 omit x in
 lemma events :
@@ -30,7 +31,7 @@ lemma seed_flat :
   ((events τ).pec (x.safe.valid r.d) B.mass).flat.over
     (fun _ h => r.stock.finalStage.toValid.event_mem (x.safe.event_tail r.spread τ h))
 
-variable {τ} [LoomTheory] [MarkerAPI]
+variable {τ} [MarkerAPI]
 
 lemma core_bid {X} (flat : x.P.gen.FlatCut X)
     (via : From r.p r.o.J ta tw x.g X (seedCut r.s r.p B τ e L))
@@ -53,7 +54,7 @@ lemma core_bid {X} (flat : x.P.gen.FlatCut X)
   · rw [← seed]
     exact lift
 
-public lemma pack [Pen.Laws] {a c} (ha : ta < a) (hc : tw < c)
+public lemma pack {a c} (ha : ta < a) (hc : tw < c)
     (reg : r.D.Reg (r.token B a c) (r.bid B e L a c τ)) :
     ∃ X, x.Cargo τ X := by
   obtain ⟨X,flat,via⟩ := x.relay.lift (x.seed_flat τ)

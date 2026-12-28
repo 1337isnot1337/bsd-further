@@ -108,11 +108,16 @@ theorem Codes.wrap (c : b.Codes U x) : b.wrap x = U := by
   rw [Band.wrap, ← c]
   exact Viewlift.down_up b.inj_incl b.epi_proj _
 
-theorem Tight.codes (h : b.Tight x) : b.Codes (b.wrap x) x := by
+/-- Wrapping recovers every pair between the powered endpoints. -/
+theorem codes_wrap (lo : b.s.pow I ≤ x) (hi : x ≤ b.n.pow I) :
+    b.Codes (b.wrap x) x := by
   have g : b.reveal (b.wrap x) = b.reveal ⊥ ⊔ (b.reveal ⊤ ⊓ x.envelope) :=
     Viewlift.up_down ..
-  rwa [reveal_bot,reveal_top,inf_eq_right.mpr (Sector.envelope_le_iff.mpr h.2.1),
-    sup_eq_right.mpr (Sector.envelope_le_iff.mpr h.1)] at g
+  rwa [reveal_bot,reveal_top,inf_eq_right.mpr (Sector.envelope_le_iff.mpr hi),
+    sup_eq_right.mpr (Sector.envelope_le_iff.mpr lo)] at g
+
+theorem Tight.codes (h : b.Tight x) : b.Codes (b.wrap x) x :=
+  codes_wrap h.1 h.2.1
 
 theorem Codes.le_iff (c : b.Codes U x) (d : b.Codes V y) : U ≤ V ↔ x ≤ y := by
   rw [← b.reveal_le_iff,c,d,Sector.envelope_le_iff]

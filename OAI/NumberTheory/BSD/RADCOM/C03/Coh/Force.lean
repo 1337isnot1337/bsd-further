@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Roof
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalSub
@@ -25,17 +26,12 @@ theorem force_proj (hp : p :ₒ A ⟶ B) (e : p.Epi) (k : p.ker = U)
     (g : W.η.arr p = (W.η.ob A).proj (W.η.cut U))
     (r : ¬ W.Bundle B → W.roof B = p ⊚ W.roof A) :
     p = A.proj U := by
-  have u : U ≤ A.full := by rw [← k]; wt
-  have k' : (A.proj U).ker = p.ker := (ker_proj u).trans k.symm
-  have q : (A.proj U).outOf p :ₒ B ⟶ A.quot U := by wt
-  have iso := iso_outOf (epi_proj ..) e (by wt) k'
-  have sq := outOf_comp e (by wt) k'.ge
-  rw [W.compare q iso, id_comp hp.tgt] at sq
-  · exact sq
-  · apply (W.η.epi_arrT e).cancel (by wt) (by wt)
-    rwₒ [← W.η.arr_compT, sq, W.η.arr_projT, id_comp, g]
-  · intro h
-    rw [r h, ← comp_assoc, sq, W.roof_quot u ((W.bundle_iso q iso).not.mp h)]
+  have u : U ≤ A.full := by
+    rw [← k]
+    wt
+  rw [← W.η.arr_projT u] at g
+  exact W.epi_eq_of_ker hp (A.proj_on U) e (A.epi_proj U)
+    (k.trans (ker_proj u).symm) g r (W.roof_quot u)
 
 /-- For torsion targets the generic requirement is automatic. -/
 theorem force_proj_tor (hp : p :ₒ A ⟶ B) (e : p.Epi) (k : p.ker = U)
@@ -43,7 +39,8 @@ theorem force_proj_tor (hp : p :ₒ A ⟶ B) (e : p.Epi) (k : p.ker = U)
     (r : ¬ W.Bundle B → W.roof B = p ⊚ W.roof A) :
     p = A.proj U := by
   apply W.force_proj hp e k _ r
-  rw [← k, W.η.cut_kerT, t.eta_arr_zero hp.tgt, hp.src, ker_zero, proj_full]
+  rw [← k, ← hp.src]
+  exact t.eta_proj_ker hp.tgt
 
 /-- `compare` with target-side generic assertion and conclusion. -/
 theorem compare_tgt (hp : p :ₒ A ⟶ B) (i : p.Iso)

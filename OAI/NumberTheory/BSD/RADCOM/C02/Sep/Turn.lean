@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Fare
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Tour
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 import OAI.NumberTheory.HeckeWeil.T.Score.Symmetry
 
@@ -101,15 +101,10 @@ private lemma quote_card (P : Price Site (Tariff.cold ℚ)) (r : QRC D)
   rw [← P.sc_pull _ (f := spin D.dir) (fun _ _ => rfl) hx]
   unfold Decor.quote
   rw [view_mono D _ t mono]
-  have ht : ((View.atom (D.site t) (D.Let r.L)).prod (r.card ℚ J).view).Score
-      ((r.card ℚ J).s ∘ Prod.snd) :=
-    (r.card ℚ J).hs.comap Prod.snd (fun _ _ _ h => h.2)
-  refine Price.score_congr P (((ha _).prod (r.card ℚ J).sep).map _)
-      (((ha _).prod (x.sep.map _)).map _)
-      (ht.map _)
-      (hx.map _) id (fun i => (i.2.1, i.2.2, i.1)) ?_ ?_ ?_ ?_ ?_
+  refine P.sc_match_sep (((ha _).prod (r.card ℚ J).sep).map _)
+      (((ha _).prod (x.sep.map _)).map _) id (fun i => (i.2.1, i.2.2, i.1)) ?_ ?_ ?_ ?_ ?_
   · rintro z ⟨i,a,c⟩ ⟨j,b,e⟩
-    simp only [view_card, x, QBox.plant, View.map_prod, View.map_atom, spin_offset,
+    simp only [view_card, V, Gen.place, x, QBox.plant, View.map_prod, View.map_atom, spin_offset,
       spin_zero, spin_hub, hs, id_eq, View.rel_prod, View.rel_atom]
     erw [View.map_prod, View.map_atom, View.map_atom]
     exact and_rotate

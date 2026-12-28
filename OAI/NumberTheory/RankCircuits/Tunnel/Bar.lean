@@ -64,13 +64,6 @@ theorem zero : b.Ticket 0 0 0 :=
 
 variable {b} {X : V.carrier.Flag} {x : V.Pt} {y : W.Pt} {c d : g.R}
 
-theorem distant (h : X.Fits g) {t} (l : ¬g.Mod t) :
-    X.cut t = (0 : V.carrier.Flag).cut t := by
-  obtain ⟨_,_,_,e⟩ := h.bound
-  rw [Flag.cut_zero]; split
-  · exact e.low (by trop)
-  · exact e.high (by trop)
-
 namespace Good
 variable (k : b.Good)
 include k
@@ -80,7 +73,7 @@ theorem floor (h : X.Fits g) : 0 ≤ₐ[G.res g.v] b.charge X := by
   by_cases m : g.Mod t
   · right; refine ⟨?_,by rtrop [k.gap]⟩
     rw [Flag.cut_zero]; split <;> trop only [k.top,k.bot,k.lower (X.cut t)]
-  · left; rw [distant h m]; simp
+  · left; rw [h.far m]; simp
 
 theorem nonneg (e : b.Ticket x y c) : 0 ≤ c :=
   let ⟨_,p,_,_⟩ := e; by rtrop [k.gap,k.floor p.fits]
@@ -116,11 +109,11 @@ theorem clip_le (h : X.Fits g) {a} (m : g.Mod a) (ma : G.Mod a := by score_mod) 
   split
   · by_cases u : g.Mod t
     · right; exact ⟨by trop only [k.bot,k.lower (X.cut t)],by rtrop [k.gap]⟩
-    · left; rw [distant h u,Flag.cut_zero,ite_eq_right (by trop)]
+    · left; rw [h.far u,Flag.cut_zero,ite_eq_right (by trop)]
   split
   · by_cases u : g.Mod t
     · right; exact ⟨by trop only [k.top,k.lower (X.cut t)],by rtrop [k.gap]⟩
-    · left; rw [distant h u,Flag.cut_zero,ite_eq_left (by trop)]
+    · left; rw [h.far u,Flag.cut_zero,ite_eq_left (by trop)]
   · left; exact le_rfl
 
 /-- Clipped witnesses (also if neither side previously boxed). -/

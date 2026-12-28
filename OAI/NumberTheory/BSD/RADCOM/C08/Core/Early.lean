@@ -16,9 +16,6 @@ namespace Z
 
 variable {G : QGroup}
 
-/-- Filter of phase points of high frequency. -/
-def late : Filter (Z G) := comap t atTop
-
 lemma tendsto_t_early : Tendsto (t : Z G → _) early atBot :=
   tendsto_comap
 

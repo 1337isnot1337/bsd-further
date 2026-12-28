@@ -177,12 +177,4 @@ theorem Large.uniformPair (l : Large C d) (g : D.Good) {N : ℝ} (floor : 0 < N)
     exact le_of_eq (by ring)
   · rw [Box.mass, Box.mass, ae, be, ah, bh, mul_assoc]
 
-theorem Large.pair (l : Large C d) (g : D.Good) (hn : 0 < n)
-    : ∃ B ρ,
-      Trim D d n B ∧ 0 < ρ ∧ ρ ≤ 0.0001
-        ∧ ∀ q ∈ D.primes, ∃ A, Trim D d (q.val * n) A ∧ Link D q (ρ * logPrime q) A B := by
-  obtain ⟨ρ, rp, rs, u⟩ := l.uniformPair g hn
-  obtain ⟨B, t, k⟩ := u n le_rfl
-  exact ⟨B, ρ, t, rp, rs, k⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Compare

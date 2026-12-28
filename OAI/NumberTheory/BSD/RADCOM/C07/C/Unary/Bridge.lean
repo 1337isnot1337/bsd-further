@@ -88,7 +88,7 @@ private lemma lifts ⦃X Y a⦄
 end
 
 lemma liftRemote [W.Linear KB] [V.Linear KB] [L.Linear KB]
-    {T : Tower} [T.Laws] [Laws] {Y : Tests T W.G} (hy : Y.Valid)
+    {T : Tower} [T.Laws] {Y : Tests T W.G} (hy : Y.Valid)
     {r : Recipe} {U : W.N.Ob} (R : Remote W.νη u T r U) :
     ∃ S : Pose W.νη D.g T r U, R.pose.Same S Y ∧ S.Lifts V.νη D.n := by
   obtain ⟨s, hs⟩ := section_exists D
@@ -145,7 +145,7 @@ structure Trip (u : Ultrafilter ℕ) (Y : Tests T W.G) (r : Recipe) (U : W.N.Ob)
   same (R) : (Remote.pose R).Same (pose R) Y
   lifts (R) : (pose R).Lifts W.νη D.n
 
-lemma trip [T.Laws] [Laws]
+lemma trip [T.Laws]
     [V.Linear KB] {L : Coh.Limit u (fun _ => W) V} [L.Linear KB] (D : L.Const)
     (hy : Y.Valid) [Z.Dense] [Z.Trimmed] (t : Coh.Return D.toStrong Z) [t.roundtrip.Linear KB] :
     ∃ tr : Trip u Y r U, tr.D = t.roundtrip := by
@@ -164,7 +164,7 @@ def voyages (u : Ultrafilter ℕ) (Y : Tests T W.G) (r : Recipe) (U : W.N.Ob) :
     Filter (Trip u Y r U) :=
   comap Trip.D W.near
 
-lemma nonempty [T.Laws] [Laws] [FreeUl u] [W.Monster]
+lemma nonempty [T.Laws] [FreeUl u] [W.Monster]
     [Coh.Limit.Theory.{0}] [Coh.ReturnTheory.{0}]
     (hy : Y.Valid) :
     (voyages u Y r U).NeBot := by
@@ -234,7 +234,7 @@ open ToPortal
 public theorem exists_portal [Coh.ReturnTheory.{0}]
     [Coh.Limit.Theory.{0}]
     {W : Coh} [W.Core] [W.Monster] [W.Linear KB]
-    {T : Tower} [T.Laws] [Laws]
+    {T : Tower} [T.Laws]
     (u : Ultrafilter ℕ) [FreeUl u] {Y : Tests T W.G} (hy : Y.Valid)
     (r : Recipe) (U : W.N.Ob) :
     ∃ l : Filter (Remote W.νη u T r U → Reset T r U), Portal W.νη u Y l := by

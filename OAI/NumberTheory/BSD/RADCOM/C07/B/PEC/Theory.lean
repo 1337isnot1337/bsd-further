@@ -7,15 +7,12 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Spec.Basic
 
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.VMark.Paint
+namespace OAI.NumberTheory.BSD.RADCOM.VMark
+namespace Paint
 open Sheet Pen HMat Cones
 
 -- Throughout a fixed setup.
 set_option linter.unusedSectionVars false
-
-variable
-  [JointTheory] [LoomTheory] [Coh.HJetAPI] [Coh.HWallsAPI]
-  [Pen.Laws]
 
 namespace Setup
 variable
@@ -125,14 +122,30 @@ private theorem initial {y} (hv : v.Valid y c K) (good : ∀ p ∈ P, T.E.Good p
 
 end Setup
 
-public theorem theory : PECTheory where
-  generic hv good room := by
-    obtain rfl := hv.y_eq
-    obtain ⟨_, s⟩ := Setup.initial hv good room
-    exact s.generic
-  spec hv good room _ _ hp hd := by
-    obtain rfl := hv.y_eq
-    obtain ⟨_, s⟩ := Setup.initial hv.toValid good room
-    exact s.spec_law hp hd hv.toSpec
+end Paint
+open Paint
 
-end OAI.NumberTheory.BSD.RADCOM.VMark.Paint
+public theorem Valid.pec
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    {h : Color} {v : VMark T h W P} {y z c K} (hv : v.Valid y c K)
+    (good : ∀ p ∈ P, T.E.Good p) (room : Room h y z)
+    : v.PECLaw y z c := by
+  obtain rfl := hv.y_eq
+  obtain ⟨_, s⟩ := Setup.initial hv good room
+  exact s.generic
+
+public theorem Local.spec_pec
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    {h : Color} {v : VMark T h W P} {y z c K} (hv : v.Local y c K)
+    (good : ∀ p ∈ P, T.E.Good p) (room : Room h y z)
+    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
+    : v.SpecPECLaw y z p d := by
+  obtain rfl := hv.y_eq
+  obtain ⟨_, s⟩ := Setup.initial hv.toValid good room
+  exact s.spec_law hp hd hv.toSpec
+
+end OAI.NumberTheory.BSD.RADCOM.VMark

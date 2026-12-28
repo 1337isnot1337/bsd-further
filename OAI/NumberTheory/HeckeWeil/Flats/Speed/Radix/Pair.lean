@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Greedy
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Peel
 
 @[expose] public section

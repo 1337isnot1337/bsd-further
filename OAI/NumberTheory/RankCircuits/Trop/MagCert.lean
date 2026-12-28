@@ -116,17 +116,16 @@ theorem strong (g : k.K) (x : k.K) (c : Pack) (hx : Val k b c x)
     LB k b G (d.plus c.swap) :=
   ofGrow k b G hx hy (.of_abs_le (Much.abs_lt h).le) nz
 
--- If the product balances, x is bounded above. For nonzero x the lower
--- bound on y makes x * y a unit, so balance gives x * y = 1.
+-- Balance gives |x * y| ≤ 1 even if a factor vanishes. The lower bound
+-- on y then gives x ≼ₐ[G] x * y ≼ₐ[G] 1.
 private theorem upper {c d : Pack} {x : k.K} (hx : Val k b c x)
     (l : LB k b G d) (check : Checked k b (c.plus d)) : x ≼ₐ[G] 1 := by
-  by_cases nz : x = 0
-  · subst x
-    exact Grow.zero _
   obtain ⟨y, hy, h⟩ := l
-  have unit : IsUnit (x * y) := isUnit_iff_ne_zero.mpr (mul_ne_zero nz (h.nonzero one_ne_zero))
-  have balance := (hx.mul hy).eq_one check unit
-  simpa only [mul_one, balance] using (Grow.refl x).mul h
+  obtain ⟨z, hz⟩ := (hx.mul hy).exists_div_self check
+  have bound : |x * y| ≤ |(1 : k.K)| := by
+    rw [hz, abs_div, abs_one]
+    exact div_self_le_one _
+  simpa only [mul_one] using ((Grow.refl x).mul h).trans (Grow.of_abs_le bound)
 
 theorem forceMark (g : k.K) (c : Pack) (hc : Val k b c (scale g))
     (d : Pack) (l : LB k b G d) (check : Checked k b (c.plus d)) : Mark k G g :=

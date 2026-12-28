@@ -14,23 +14,19 @@ namespace Run
 variable (z : Run)
 
 open Filter HX.Obj
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable {s t : Slot} {x y : ℝˢ} {A : z.Col}
-
-variable [Spectrum.WAPI]
 
 section
 variable (hx : z.cfg.Strip x) (hy : z.cfg.Strip y) (le : x ≤ y)
 include hx hy le
 
-omit [Spectrum.WAPI] in
 /-- Section inclusion along widening. -/
 def louder (hx : z.cfg.Strip x) (hy : z.cfg.Strip y) (le : x ≤ y) : z.V x ⟶ₕ z.V y :=
   (z.sheets.v x).map (z.sheets.v y) (Knobs.id _) (by
     rw [Zone.image_id,z.axis_strip hx,z.axis_strip hy]
     exact z.axis_widen (z.fits hx) (z.fits hy) (by trop))
 
-omit [Spectrum.WAPI] in
 lemma louder_note (p : (z.V x).El ⊤) :
     z.note (z.louder hx hy le p) = z.note p := by
   rw [louder,note,Zone.val_map,HX.act_id]; rfl
@@ -49,7 +45,6 @@ lemma ev_epi (hs : z.Lamp s) (hy : z.cfg.Strip y) (le : s.mu ≤ y) :
   refine Hom.surjective_iff.mpr fun p => ⟨_, (z.ev_louder hs.mu hy le hs p).trans ?_⟩
   rw [z.ev_self hs,Hom.id_apply]
 
-omit [Spectrum.WAPI] in
 lemma desc_note {f} (d : Descends (z.V x) (z.V y) f) (p : (z.V x).El ⊤) :
     z.note (d.hom p) = z.C.act f (z.note p) := by
   induction p using El.ind

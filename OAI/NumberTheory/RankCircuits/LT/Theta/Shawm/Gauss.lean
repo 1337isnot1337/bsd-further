@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Theta.Shawm.Reed
+public import Mathlib.Topology.MetricSpace.Ultra.Pi
 
 @[expose] public section
 noncomputable section
@@ -19,29 +20,15 @@ variable (t : Duet K L)
 open Auto GL2 MeasureTheory
 variable (v : Spot K (some p))
 
-scoped instance : IsUltrametricDist (t.J v) where
-  dist_triangle_max x y z := by
-    simp only [dist_eq_norm]
-    rw [pi_norm_le_iff_of_nonneg (by positivity)]
-    intro w
-    have := IsUltrametricDist.dist_triangle_max (x w) (y w) (z w)
-    simp only [dist_eq_norm] at this
-    exact this.trans (max_le_max (norm_le_pi_norm (x - y) w) (norm_le_pi_norm (y - z) w))
-
-def disk {X : Type} [NormedAddCommGroup X] [IsUltrametricDist X] (r : ℝ) (h : 0 ≤ r)
-    : AddSubgroup X where
-  carrier := Metric.closedBall 0 r
-  zero_mem' := Metric.mem_closedBall_self h
-  add_mem' := by
-    intro a b ha hb
-    simp only [Metric.mem_closedBall, dist_zero_right] at *
-    exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le ha hb)
-  neg_mem' := by simp
+/-- The closed ball of positive radius around zero, as a subgroup. -/
+abbrev disk {X : Type} [NormedAddCommGroup X] [IsUltrametricDist X] (r : ℝ) (h : 0 < r) :
+    AddSubgroup X :=
+  (IsUltrametricDist.closedBall_openAddSubgroup X h).toAddSubgroup
 
 lemma canvas {s : Set (t.J v)} (hs : IsCompact s) :
     ∃ C : AddSubgroup (t.J v), IsCompact (C : Set (t.J v)) ∧ s ⊆ C := by
   obtain ⟨r,h⟩ := hs.isBounded.subset_closedBall 0
-  exact ⟨disk (max 0 r) (le_max_left ..),isCompact_closedBall ..,
+  exact ⟨disk (max 1 r) (one_pos.trans_le (le_max_left ..)),isCompact_closedBall ..,
     Set.Subset.trans h (Metric.closedBall_subset_closedBall (le_max_right ..))⟩
 
 lemma slide {X : Type} [NormedAddCommGroup X] [MeasurableSpace X] [BorelSpace X]

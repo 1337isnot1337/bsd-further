@@ -282,27 +282,4 @@ lemma Adm.dist_fd_charge_sum_le [CompleteSpace V] (hx : d.Adm x) :
   simpa only [charges_zero_left, chargeError_zero] using
     hx.dist_fd_charges_le f a (fun _ => 0) a
 
-variable {d : Deg L ℝ}
-
-lemma bdd_charges (a : ι → ℝ)
-    (h : ∃ C : ℝ, ∀ ⦃U⦄, d.Reg U → d.deg U ≤ C) :
-    ∃ C : ℝ, ∀ ⦃U⦄, (d.charges f a).Reg U → (d.charges f a).deg U ≤ C := by
-  obtain ⟨C,hC⟩ := h
-  refine ⟨(∑ i, ‖a i‖ * size (f i)) * √(total L) + C, fun U hU => ?_⟩
-  have h := dist_deg_charge_sum_le d f a U
-  rw [Real.dist_eq] at h
-  exact (sub_le_iff_le_add.mp (le_of_abs_le h)).trans (add_le_add le_rfl (hC hU))
-
-lemma Good.charges (h : d.Good) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
-    (d.charges f a).Good where
-  toLaw := h.toLaw.charges f ha
-  closed := EClosed.charges f a h.closed
-  bdd := bdd_charges f a h.bdd
-
-lemma FullOn.charges {U : L} (h : d.FullOn U) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
-    (d.charges f a).FullOn U where
-  toGood := h.toGood.charges f ha
-  top := h.top
-  le := h.le
-
 end OAI.NumberTheory.BSD.RADCOM.Deg

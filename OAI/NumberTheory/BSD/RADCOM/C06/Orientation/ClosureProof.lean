@@ -105,7 +105,7 @@ lemma place_eq [T.BasicLaws] (h : Good U e.supp F) (s : f.shape = e.shape) :
     here r f.supp (fun i => place (F i) e f) = place (here r e.supp F) e f :=
   pen_ext rfl (place_pd (h.herePD r) s).dom.symm (fun _ => rfl) (fun _ _ _ => rfl)
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 omit [r.φ.Linear KB] in
 lemma ep (h : Good U s F) (W) :
@@ -138,7 +138,6 @@ open ClosureProof
 
 /-- Take a limit of PD pens, while also testing jointly with one fixed pen. -/
 public theorem exists_pd_limit
-    [Laws]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Sat]
@@ -165,7 +164,6 @@ public theorem exists_pd_limit
 
 /-- Take a limit of single pens, preserving product ranks against a copy. -/
 public theorem exists_single_limit
-    [Laws]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.Sat]

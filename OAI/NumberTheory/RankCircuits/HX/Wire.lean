@@ -197,9 +197,6 @@ products in a bounded range of arities. -/
   simp
   rfl
 
-@[legal] theorem legal_pi : Legal (fun (I : NSA.Obj) [Testable I] => @pi I) := by legal
-@[legal] theorem legal_eval : Legal (fun (I : NSA.Obj) [Testable I] => @eval I) := by legal
-
 @[simp] theorem subtotal_empty [fin : HFinite I] :
     subtotal (I := I) A IPred.emptyP = 0 := by
   standardize with fin
@@ -218,8 +215,6 @@ theorem subtotal_plus [fin : HFinite I] (A : Wire) {p : IPred I} {i : I} (hi : i
   · subst j; simp [hi]
   · simp [hj, Ne.symm hj]
 
-@[legal] theorem legal_tuple : Legal (fun A (I : NSA.Obj) [Testable I] => @tuple A I) := by legal
-
 theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
     (hW : Legal W := by legal) (hf : Legal f := by legal) :
     (eval W i).comp (tuple f) = f i := by
@@ -227,8 +222,6 @@ theorem eval_tuple [Testable I] {f : ∀ i, A ⇾ₕ W i} {i : I}
   obtain ⟨f,h,rfl⟩ := hf.sections
   standardize
   simp; rfl
-
-@[legal] theorem legal_single : Legal (fun (I : NSA.Obj) [Testable I] => @single I) := by legal
 
 theorem eval_single_self [Testable I] {i : I} (hW : Legal W := by legal) :
     (eval W i).comp (single W i) = Wire.id _ := by

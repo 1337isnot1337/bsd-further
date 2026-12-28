@@ -30,7 +30,7 @@ lemma seating {F : Flow} [Flow.Laws F] {A : Type} (c : Flow.Ctx F) (f : c.Ω →
 
 variable {I : Type} [Fintype I] {s : I → Stamp} {x : ℝ}
 
-theorem Reach.quiet [PrismAPI] [Spectrum.WAPI] [Laws z.theater.P]
+theorem Reach.quiet [Laws z.theater.P]
     (h : z.Reach s x) (over : z.kit.surcharge ≤ z.N)
     {α : Type} {d : Desk z.theater.P α} {f : α → z.Song r}
     (tag : ∀ i v, z.Hears d (s i) (fun a => f a v))

@@ -94,9 +94,9 @@ lemma arm {F : Frame} {E : F} {W : Web F} [CompleteCat W] (z : W E) (n : ℕ) :
     dist (powPt z n ⊗ᵍ (0 : W (powReg E n))) (0 ⊗ᵍ powPt z n) =
       √n * dist (z ⊗ᵍ (0 : W E)) (0 ⊗ᵍ z) := by
   have h : drift (z ⊗ᵍ (0 : W E)) (0 ⊗ᵍ z) ^ 2 = 0 := by
-    rw [drift_sq_ten, drift_comm 0 z, (short z 0).drift_sq, coupling, coupling,
+    rw [drift_sq_ten, drift_comm 0 z, drift_sq z 0, coupling, coupling,
       dist_comm (0 : W E) z]
-    linarith only [(short z 0).box z 0]
+    linarith only [box z 0 z 0]
   rw [← sq_eq_sq₀ dist_nonneg (by positivity), mul_pow, Real.sq_sqrt (by positivity)]
   have t := dist_sq_pow (z ⊗ᵍ (0 : W E)) (0 ⊗ᵍ z) n
   rw [powPt_ten, powPt_ten, dist_act, h, mul_zero, add_zero] at t

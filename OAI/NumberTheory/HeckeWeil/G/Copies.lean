@@ -1,5 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
+public import OAI.NumberTheory.HeckeWeil.AR.Axial
 public import OAI.NumberTheory.HeckeWeil.G.Web
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.LinearAlgebra.Pi
@@ -259,7 +260,7 @@ class Blocks (W : Web F) [Lat W] extends BlockData W where
     mix I g (stack I (fun _ => x)) = stack I (fun _ => x)
   mix_shift (I : Slots) {A : F} (g : I.GLQ) (x : W (F.copy I ▣ A)) (s : ℝ) :
     mix I g (shift x s) = shift (mix I g x) s :=
-    map_shift_of_isometry (mix I g) (Isometry.of_dist_eq (dist_mix I g)) rfl
+    Isometry.map_shift (.of_dist_eq (dist_mix I g))
       (by simpa only [stack_const, Web.ten_zero] using mix_const I g (0 : W A))
       (by simpa only [stack_const, zero_ten_anchor] using mix_const I g (anchor 1 : W A)) x s
   mix_only (I : Slots) {A : F} (g : I.GLQ) (i j : I) (hg : I.Single g i j)

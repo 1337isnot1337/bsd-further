@@ -73,7 +73,7 @@ theorem patch (hx : x ∈ F.dom)
 
 variable [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat]
 
-theorem rank_clip [Pen.Steps] (hx : x ∈ F.dom) : W.r (F.obj (clip u x)) = W.r (F.obj x) := by
+theorem rank_clip (hx : x ∈ F.dom) : W.r (F.obj (clip u x)) = W.r (F.obj x) := by
   rw [s.clip_eq hx]
   obtain ⟨_, mixed, h, _⟩ := s.patch f hx
   have r := mixed.rule
@@ -130,7 +130,7 @@ private theorem second
   linear_combination (h - diag hx - diag hy) / 2
 
 theorem Good.reads
-    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB] [Pen.Steps]
+    [T.Laws] [W.Strict] [W.Metric] [W.TensorCompat] [W.Linear KB]
     (a : A.Good) (g : Gleam A.F m u)
     : A.Reads m u := by
   have patch {b} (hb : b ∈ A.dom)

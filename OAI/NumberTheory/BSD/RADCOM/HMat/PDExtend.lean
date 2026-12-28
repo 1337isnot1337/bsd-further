@@ -25,22 +25,6 @@ theorem PosDefOn.of_onSet_le (h : A.PosDefOn s) (hab : A.onSet s ≤ B.onSet s) 
 theorem PosDefOn.of_onSet_eq (h : A.PosDefOn s) (hab : A.onSet s = B.onSet s) : B.PosDefOn s :=
   h.of_onSet_le hab.le
 
-theorem PosDefOn.scale (h : A.PosDefOn s) (u : Set ι) {r : ℚ} (hr : r ≠ 0)
-    : (A.scale u r).PosDefOn s := by
-  classical
-  intro x hx ne
-  rw [quad_scale]
-  apply h
-  · intro i j hne
-    apply hx (j := j)
-    intro hz
-    exact hne (by rw [QMat.rowsScale_apply, hz, smul_zero])
-  · intro hz
-    refine ne (QMat.ext fun i j => ?_)
-    have hij : (x.rowsScale u r) i j = 0 := by simp [hz]
-    rw [QMat.rowsScale_apply] at hij
-    exact (smul_eq_zero.mp hij).resolve_left (by split <;> simp [hr])
-
 variable [DecidableEq ι]
 
 theorem diagId_union_le (s t : Finset ι) : diagId (s ∪ t) ≤ diagId s + diagId t := by
@@ -75,21 +59,6 @@ theorem PosDefOn.extend_nonneg (h : A.PosDefOn s) (ha : A.On (s ∪ t))
   obtain ⟨r, hr, hle⟩ :=
     (posDefOn_diagId t).exists_le_rat_smul (on_diagId t) hon.neg
   exact ⟨r, hr, (neg_le_iff_add_nonneg'.mp hle).trans (add_le_add h.elimOn_le le_rfl)⟩
-
-/-- Positive completion: enough extra identity on t makes the larger block positive definite. -/
-theorem PosDefOn.extend (h : A.PosDefOn s) (t : Finset ι)
-    : ∃ r : ℚ, 0 < r ∧ (A + r • diagId t).PosDefOn (s ∪ t) := by
-  -- Reserve a positive multiple of the identity on the whole union before completion.
-  have hp : (A.onSet (s ∪ t : Finset ι)).PosDefOn s :=
-    (posDefOn_onSet _ _ (Finset.coe_subset.mpr Finset.subset_union_left)).mpr h
-  obtain ⟨ε, hε, hsub⟩ := hp.exists_sub_rat_smul (diagId (s ∪ t))
-  obtain ⟨r, hr, hle⟩ :=
-    hsub.extend_nonneg (t := t) ((on_onSet_coe ..).sub ((on_diagId _).rat_smul ε))
-  rw [sub_add_eq_add_sub, sub_nonneg] at hle
-  have hon : (diagId t).On (s ∪ t) := (on_diagId _).mono Finset.subset_union_right
-  refine ⟨r, hr, ?_⟩
-  rw [← posDefOn_onSet_self, onSet_add, onSet_rat_smul, hon.onSet_eq]
-  exact ((posDefOn_diagId _).rat_smul hε).of_le hle
 
 theorem On.le_add_small (ha : A.On (s ∪ t)) (hz : A.onSet s = 0) {ε : ℚ} (he : 0 < ε)
     : ∃ r : ℚ, 0 < r ∧ A ≤ ε • diagId s + r • diagId t := by

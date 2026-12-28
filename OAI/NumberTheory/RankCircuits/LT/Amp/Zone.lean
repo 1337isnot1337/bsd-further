@@ -112,13 +112,6 @@ lemma compact_patch (s) : IsCompact (b.patch s : Set G) := by
   simp [hi]
   rintro rfl; exact one_mem _
 
-lemma eventually_outside {P : ι → Prop} (h : ∀ᶠ i in cofinite, P i) :
-    ∀ᶠ s : Finset ι in atTop, ∀ i ∉ s, P i := by
-  have f := eventually_cofinite.mp h
-  filter_upwards [eventually_ge_atTop f.toFinset] with s hs i hi
-  by_contra hn
-  exact hi (hs (f.mem_toFinset.mpr hn))
-
 lemma eventually_open_window :
     ∀ᶠ s : Finset ι in atTop, IsOpen (b.window s : Set G) :=
   (eventually_outside b.open_std).mono fun _ => b.open_window

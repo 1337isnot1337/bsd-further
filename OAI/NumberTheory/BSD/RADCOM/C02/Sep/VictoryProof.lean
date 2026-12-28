@@ -5,7 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Victory
 public import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Panel
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Volume
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Turn
 import OAI.NumberTheory.BSD.RADCOM.C02.Sep.Cube
@@ -38,18 +38,19 @@ public theorem victoryAPI [PanelAPI] [SegmentAPI]
     let τ := {q : Request // N q.p ≤ q.D}
     refine ⟨N, τ, fun d hd => ?_⟩
     let D : Decor τ := {
-      alpha := fun t => Fin t.val.D
-      site := fun t => across d (height t.val.D)
+      alpha := fun t => Fin t.val.width
+      nonempty t := ⟨⟨0, lt_of_lt_of_le (by decide : 0 < 2) (t.val.ge.trans t.val.width_ge)⟩⟩
+      site := fun t => across d (height t.val.width)
       dir := d
       unit := hd
     }
-    have card (t : τ) : Fintype.card (D.Let (.one t)) = t.val.D :=
-      (Fintype.card_congr (Equiv.funUnique Unit (Fin t.val.D))).trans (Fintype.card_fin _)
+    have card (t : τ) : Fintype.card (D.Let (.one t)) = t.val.width :=
+      (Fintype.card_congr (Equiv.funUnique Unit (Fin t.val.width))).trans (Fintype.card_fin _)
     choose p hp using fun t : τ => h t.val t.property _ (card t)
     let c : Contact D := ⟨fun t => (p t).i, fun t => (p t).P, fun t => (p t).good⟩
     refine ⟨D, c, rfl, Subtype.val, fun q hq => ⟨⟨q, hq⟩, rfl⟩, fun t => ?_⟩
     intro cold b sharp I _ K _ _ S F _ _ _ s r P hk hm ht
-    obtain ⟨f, hf, price⟩ := turn (t := t) P hk (height_pos t.val.ge) rfl
+    obtain ⟨f, hf, price⟩ := turn (t := t) P hk (height_pos (t.val.ge.trans t.val.width_ge)) rfl
     have sound :=
       Printer.paint_sound hm ht fun L => by
         apply (Money.cast_inj (U := s.u)).mp

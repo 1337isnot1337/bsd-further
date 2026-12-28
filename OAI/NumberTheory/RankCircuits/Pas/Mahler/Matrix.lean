@@ -60,9 +60,6 @@ lemma pasM_apply (i j : Fin m) : pasM m i j = i.val.choose j :=
 
 lemma diffM_apply (i j : Fin m) : diffM m i j = (-1)^(i.val-j.val) * i.val.choose j := rfl
 
-lemma interpM_apply (z : ι → ℤ) (i : ι) (j : Fin m) :
-    interpM m z i j = cardPoly j (z i) := rfl
-
 lemma shiftM_apply (t : ℤ) (i j : Fin m) :
     shiftM m t i j = cardPoly j (i+t) := rfl
 

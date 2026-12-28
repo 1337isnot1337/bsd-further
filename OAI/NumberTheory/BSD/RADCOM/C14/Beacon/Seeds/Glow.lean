@@ -93,8 +93,6 @@ private lemma gauss_scale (e : K.Enc α') {r t : α' → Dig (H q)}
     log_nonneg (one_le_pow₀ (by exact_mod_cast (NeZero.one_le : 1 ≤ H q)))
   gcongr
 
-variable [BackAPI]
-
 include hn hH in
 lemma glow (e : K.Enc (α × U)) (hd : 0 < d)
     {b : ℝ} (hb : 1 ≤ b) (hz : ∀ a i, |(z a i : ℝ)| ≤ b)

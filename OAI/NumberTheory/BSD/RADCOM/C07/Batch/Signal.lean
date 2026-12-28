@@ -11,6 +11,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Chord
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Coh
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.System
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 
 /-!
 # Singleton signal with a mask
@@ -33,7 +34,6 @@ variable
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
   {k : Kit T W P}
-  [VMark.JointTheory] [Pen.Laws] [VMark.PECTheory] [PhaseV.MaskTheory]
 
 namespace SignalAux
 

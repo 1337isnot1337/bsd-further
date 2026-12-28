@@ -13,8 +13,9 @@ in the sense that the sum of their images has length at least that of
 the source, also after restriction to any cut. We need an infinite chain
 of such sections, not merely one pair.
 
-The proof estimates lengths successively on power kernels; it applies
-in any sheet with local length, and requires no supply of scalars.
+We pass from a local cut U to its image sU. Any deficit in the length of
+sU + tU persists at the next index, while the length of the cut drops
+by at least that deficit. This uses no supply of scalars.
 -/
 
 noncomputable section
@@ -50,76 +51,56 @@ namespace MonoBin
 
 variable {X : ι → C.Ob} {σ : ι → ι} {s t : ι → C.Arr}
 
-private def K (σ : ι → ι) (s : ι → C.Arr) : ℕ → ι → C.Cut
-  | 0, _ => ⊥
-  | n+1, i => (s i).comap (K σ s n (σ i))
-
 variable (p : MonoBin X σ s t)
 include p
 
-private theorem comm_apply (i) (x : C.El) :
-    s (σ i) (t i x) = t (σ i) (s i x) :=
-  Arr.congr_apply (p.comm i) _
-
-/-- The second section maps power kernels to power kernels. -/
-private theorem action (n : ℕ) (i : ι) (x : C.El) (hx : x ∈ K σ s n i) :
-    t i x ∈ K σ s n (σ i) := by
-  induction n generalizing i x with
-  | zero => simp only [K, Cut.mem_bot] at hx ⊢; rw [hx, map_zero]
-  | succ n ih =>
-    rw [K, Arr.mem_comap] at hx ⊢
-    rw [(p.left _).src, p.comm_apply]
-    exact ⟨(p.right i).apply_mem _, ih _ _ hx.2⟩
-
-/-- The second section is injective on each power kernel. -/
-private theorem inj (n : ℕ) (i : ι) (x : C.El) (hx : x ∈ K σ s n i) (h : t i x = 0) :
-    x = 0 := by
-  induction n generalizing i x with
-  | zero => rwa [K, Cut.mem_bot] at hx
-  | succ n ih =>
-    rw [K, Arr.mem_comap, (p.left i).src] at hx
-    refine p.mono i hx.1 (ih _ _ hx.2 ?_) h
-    rw [← p.comm_apply, h, map_zero]
-
-variable {ℓ : C.LocLen}
-
-private theorem preserves {i n} (U : C.Cut) (hl : ℓ.Local U) (hU : U ≤ (X i).full) (hK : U ≤ K σ s n i) :
-    ℓ ((t i).map U) = ℓ U := by
-  have hbot : U ⊓ (t i).ker = ⊥ := by
+/-- Under s, the sum of the two images loses at least as much length as U.
+Indeed, t embeds the kernel on U into the kernel on the sum. -/
+private theorem deficit_le {ℓ : C.LocLen} (i : ι) {U : C.Cut}
+    (hl : ℓ.Local U) (hU : U ≤ (X i).full) :
+    ℓ U - ℓ ((s i).map U ⊔ (t i).map U) ≤
+      ℓ ((s i).map U) -
+        ℓ ((s (σ i)).map ((s i).map U) ⊔ (t (σ i)).map ((s i).map U)) := by
+  let K := U ⊓ (s i).ker
+  let W := (s i).map U ⊔ (t i).map U
+  have hw : ℓ.Local W := (hl.map _).sup (hl.map _)
+  have hbot : K ⊓ (t i).ker = ⊥ := by
     apply le_bot_iff.mp
     intro x hx
-    exact Cut.mem_bot.mpr (p.inj n i x (hK hx.1) hx.2.2)
-  simpa only [hbot, LocLen.zero, add_zero] using
-    ℓ.map (t i) hl (by rwa [(p.right i).src])
-
-/-- Modulo successive power kernels, the length drops by at least the
-deficit of the image sum. -/
-private theorem step (n : ℕ) (i : ι) (U : C.Cut) (hl : ℓ.Local U) (hU : U ≤ (X i).full) :
-    ℓ.gap U (K σ s (n + 1) i) + (ℓ U - ℓ ((s i).map U ⊔ (t i).map U)) ≤
-      ℓ.gap U (K σ s n i) := by
-  have ht : (t i).map (U ⊓ K σ s n i) ≤ K σ s n (σ i) :=
-    Arr.map_le_iff.mpr fun x hx => p.action n i x hx.2
-  have hgap : ℓ.gap U (K σ s (n + 1) i) ≤
-      ℓ ((s i).map U ⊔ (t i).map U) - ℓ (U ⊓ K σ s n i) := by
-    rw [K, ← ℓ.gap_map (s i) hl (by rwa [(p.left i).src])]
-    refine (ℓ.gap_anti_right (hl.map _) ht).trans ?_
-    rw [ℓ.gap_eq_sup (hl.map _) (hl.inf_left.map _),
-      p.preserves (n := n) _ hl.inf_left (inf_le_left.trans hU) inf_le_right]
-    exact sub_le_sub (ℓ.mono ((hl.map _).sup (hl.map _))
-      (sup_le_sup le_rfl ((t i).map_mono inf_le_left))) le_rfl
-  rw [ℓ.gap_eq U (K σ s n i)]
-  linarith only [hgap]
+    exact Cut.mem_bot.mpr (p.mono i (hU hx.1.1) hx.1.2.2 hx.2.2)
+  have ht : ℓ ((t i).map K) = ℓ K := by
+    have hk : K ≤ (t i).src.full := by
+      rw [(p.right i).src]
+      exact inf_le_left.trans hU
+    simpa only [hbot, LocLen.zero, add_zero] using ℓ.map (t i) (U := K) hl.inf_left hk
+  have hzero : (s (σ i)).map ((t i).map K) = ⊥ := by
+    rw [← Arr.map_comp, p.comm, Arr.map_comp]
+    have hs : (s i).map K = ⊥ :=
+      (Arr.map_eq_bot_iff (inf_le_right.trans (s i).ker_le_full)).mpr inf_le_right
+    rw [hs, Arr.map_bot]
+  -- The next image sum is sW. Its length is at most ℓ W - ℓ K.
+  have hsub : (t i).map K ≤ W := le_sup_of_le_right ((t i).map_mono inf_le_left)
+  have hnext := ℓ.gap_map_le (s (σ i)) hw ((t i).map K)
+  rw [hzero, ℓ.gap_bot, ℓ.gap_of_ge hsub, ht] at hnext
+  unfold W at hnext
+  rw [Arr.map_sup, ← Arr.map_comp (s (σ i)) (t i), p.comm, Arr.map_comp] at hnext
+  linarith only [hnext, ℓ.map (s i) hl (by rwa [(p.left i).src])]
 
 /-- A commuting mono pencil expands every local cut. -/
 public theorem expands (i : ι) : Expands (X i) (s i) (t i) := by
   intro ℓ U hl hU
-  let gaps := Set.range fun n => ℓ.gap U (K σ s n i)
+  let d := ℓ U - ℓ ((s i).map U ⊔ (t i).map U)
+  let lengths : Set ℝ := {r | ∃ j V, ℓ.Local V ∧ V ≤ (X j).full ∧
+    d ≤ ℓ V - ℓ ((s j).map V ⊔ (t j).map V) ∧ ℓ V = r}
   apply sub_nonpos.mp
-  refine nonpos_of_descent gaps (Set.range_nonempty _) ⟨0, ?_⟩ ?_
-  · rintro _ ⟨n, rfl⟩
-    exact ℓ.gap_nonneg hl _
-  · rintro _ ⟨n, rfl⟩
-    exact ⟨_, ⟨n + 1, rfl⟩, p.step n i U hl hU⟩
+  refine nonpos_of_descent lengths ⟨_, i, U, hl, hU, le_rfl, rfl⟩ ⟨0, ?_⟩ ?_
+  · rintro _ ⟨j, V, hv, -, -, rfl⟩
+    exact ℓ.nonneg hv
+  · rintro _ ⟨j, V, hv, hV, hd, rfl⟩
+    refine ⟨_, ⟨σ j, (s j).map V, hv.map _, (p.left j).tgt ▸ (s j).map_le_full V,
+      hd.trans (p.deficit_le j hv hV), rfl⟩, ?_⟩
+    apply le_sub_iff_add_le'.mp
+    exact hd.trans (sub_le_sub le_rfl (ℓ.mono ((hv.map _).sup (hv.map _)) le_sup_left))
 
 end MonoBin
 

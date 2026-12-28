@@ -97,7 +97,7 @@ lemma horizontal :
   rw [← r.hz_pkt r.Ap hk]
   exact hg.packet ((frames_valid r.p).row_unitRow hk) t x
 
-public lemma law [LoomTheory] (τ) :
+public lemma law (τ) :
     r.aim.Law r.Ps (shape r.p r.w r.A) (offset r.p τ) := by
   let l := r.src r.w r.A
   have t : Tight r.Ps r.p r.w r.A l := r.src_tight r.wp r.Ap

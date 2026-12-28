@@ -40,7 +40,7 @@ theorem cost_of (i : V.carrier.Aut)
   by_cases m : g.Mod t
   · right; refine ⟨?_,by rtrop [V.le]⟩
     trop only [free (X.cut t),free ((0 : V.carrier.Flag).cut t)]
-  · left; rw [distant h m]; simp
+  · left; rw [h.far m]; simp
 
 end Bar
 end OAI.NumberTheory.RankCircuits.Tunnel

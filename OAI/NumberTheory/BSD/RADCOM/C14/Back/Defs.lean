@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Back.Dual
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cut
 public import OAI.NumberTheory.BSD.RADCOM.C03.Loc.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohDefs

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Padded
@@ -69,7 +70,7 @@ theorem coarse [Laws P] [Harvest P] (hard : p.soft = false)
 
 def spread (p : Plan K) := p.θ + p.eps
 
-theorem Margin.withdraw [Spectrum.WAPI] [Fintype N] [Nonempty N]
+theorem Margin.withdraw [Fintype N] [Nonempty N]
     (m : p.Margin P ι extra) (i)
     {x : Desk P α} {X : α → N → 𝓞 K}
     (tag : Mark ι (p.band i) 1 x X) (noise : p.Noise i X)

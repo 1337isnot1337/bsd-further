@@ -20,7 +20,7 @@ variable
   {a : Tones E} {p : Setup t S} {A : Parcel E} {B : Parcel F} {r : ℂ} {N : ℕ}
   (u : Recorder p.up A r N) (d : Recorder p.down B r N)
 
-lemma compare [Arch.Law] [Geo.Law]
+lemma compare
     (safe : p.desk.Safe ∅ A B) :
     d.feed.atom p.score.target = t.d * u.feed.atom p.score.target := by
   apply Tape.compare d.feed p.score.shape p.score.out
@@ -37,7 +37,7 @@ lemma down_atom :
     d.feed.atom p.score.target = Nat.card d.Hit * r^N :=
   d.atom fun _ _ => congrArg _ (congrFun p.down_spin _)
 
-lemma up_atom [Lyric] (h : Peak p a) :
+lemma up_atom (h : Peak p a) :
     u.feed.atom p.score.target = r^N := by
   have : Nonempty u.Hit := by
     obtain ⟨_,c⟩ := h.top_claim
@@ -61,7 +61,7 @@ lemma count_of_size (size : Nat.card d.Hit = t.d) : Count p := by
     fun x y e => Subtype.ext (by rw [← hg, ← hg, e])
   simpa [size] using Nat.card_le_card_of_injective g inj
 
-theorem count [Arch.Law] [Geo.Law] [Lyric] (h : Peak p a)
+theorem count (h : Peak p a)
     : Count p := by
   obtain ⟨A, B, r, eu, ed, k⟩ := p.forge h
   obtain ⟨n, ⟨v⟩, ⟨w⟩⟩ := (eu.record.and ed.record).exists

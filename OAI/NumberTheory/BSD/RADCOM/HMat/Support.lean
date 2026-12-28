@@ -222,8 +222,6 @@ theorem diagonal_restr (A : HMat ι) (s : Finset ι) (i) : (A.restr s).diagonal 
 
 theorem restr_mono (s : Finset ι) : Monotone (fun A => restr A s) := select_mono _
 
-theorem restr_nonneg (h : 0 ≤ A) (s : Finset ι) : 0 ≤ A.restr s := select_nonneg h _
-
 @[simp]
 theorem pull_pick_restr (A : HMat s) : (A.pull (.pick s)).restr s = A :=
   pull_push_eq _ (QMat.pick_mul_adj s)
@@ -344,10 +342,6 @@ theorem PosDefOn.diagonal_pos (h : A.PosDefOn s) {i} (hi : i ∈ s) : 0 < A.diag
   simpa using h.restr.diagonal_pos ⟨i, hi⟩
 
 theorem PosDef.posDefOn (h : A.PosDef) (s : Finset ι) : A.PosDefOn s := fun _ _ hn => h hn
-
-@[simp]
-theorem posDefOn_univ [Fintype ι] : A.PosDefOn Finset.univ ↔ A.PosDef :=
-  ⟨fun h _ => h (QMat.rows_univ _), fun h => h.posDefOn _⟩
 
 end PosDefOn
 

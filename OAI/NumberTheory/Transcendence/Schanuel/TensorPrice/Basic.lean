@@ -329,85 +329,18 @@ end Price
 
 /-! ### Main interface -/
 
-/-- Price comparisons and geometry of wire metrics. -/
+/-- Wire geometry, also on infinite site sets. -/
 class Laws : Prop where
-  /-- Tropical separation implies transactions, including all spectators. -/
-  compare
-    {K S : Type} [Field K] [Finite S] [Nonempty S]
-    (U V : Set (Obj K S)) (hu : U.Finite) (hu' : Live U) (hv : V.Finite) (hv' : Live V)
-    (h : ∀ (p : Price K S) x, x ∈ U → ∃ y ∈ V, p x ≤ p y)
-    : AsymptoticOrder U V
-  /-- Wire geometry, also on infinite site sets. -/
   wirelaws {K S : Type} [Field K] (σ : K →+* ℂ) (p : Price K S) : WireGeometry.WireLaws p.d
-  /--
-  Add fresh sites; impose convexity constraints along a pair of
-  retractions. This is simultaneous, with no loss in accuracy.
-  In particular one can insert metric segments.
-  -/
-  stretch
-    {K S T : Type} [Field K] [Finite S] [Nonempty S] [Finite T] [Nonempty T]
-    (p : Price K S)
-    (i : S → T) (f g : T → S) (hf : Function.LeftInverse f i) (hg : Function.LeftInverse g i)
-    (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
-    : ∃ q : Price K T, q.pull i = p ∧ ∀ x, q x ≤ (1 - t) * p (Obj.map f x) + t * p (Obj.map g x)
-  compact {K S : Type} [Field K] (D : S → S → ℝ)
-    : IsCompact {p : Price K S | ∀ a b, p.d a b ≤ D a b}
-  d_width {K S : Type} [Field K] (p : Price K S) {I : Type} [Finite I] (g : I → S) (i j : I)
-    : p.d (g i) (g j) ≤ p.width g
-  /-- Format bound via width. -/
-  cost
-    {K S : Type} [Field K]
-    (p : Price K S)
-    (r : Raw K S)
-    {I : Type} [Finite I]
-    (g : I → S) (h : r.lay.supp ⊆ Set.range g)
-    : p r.obj ≤ p.width g * bits r.X
-  colocate {K S T : Type} [Field K] (p : Price K T) (x : Obj K S) (a : T)
-    : p (Obj.map (fun _ => a) x) = 0
-  move
-    {K S T : Type} [Field K]
-    (p : Price K T)
-    (r : Raw K S) (s : Finset S) (hs : r.lay.supp ⊆ s)
-    (f g : S → T)
-    : p (Obj.map f r.obj) ≤ p (Obj.map g r.obj) + (∑ i ∈ s, p.d (f i) (g i)) * bits r.X
-
-/-! ### High-level API -/
-
-variable [Laws]
-
-lemma buy_of_prices [Finite S] [Nonempty S] (x : Obj K S)
-    (V : Set (Obj K S)) (hV : V.Finite) (hl : Live V)
-    (h : ∀ p : Price K S, ∃ y ∈ V, p x ≤ p y) :
-    AsymptoticSpan x V := by
-  have t := Laws.compare ({x,1} : Set (Obj K S)) V
-    ((Set.finite_singleton _).insert _) ⟨1,by simp,one_ne_zero⟩ hV hl
-    (by
-      rintro p _ (rfl | rfl)
-      · exact h p
-      · obtain ⟨y,hy,_⟩ := hl
-        exact ⟨y,hy,p.one.le.trans (p.nonneg y)⟩)
-  have e : ⇑(Obj.map id) = id (α := Obj K S) := funext Obj.map_id
-  specialize t S id 1 x
-  rw [e, Set.image_id, pow_one] at t
-  specialize t (by simp) 1 x (by rw [one_mul])
-  simpa using t
 
 namespace Price
 
 variable (p : Price K S)
 
-omit [Laws] in
 lemma d_nonneg (a b) : 0 ≤ p.d a b := p.nonneg _
 
-omit [Laws] in
 lemma width_nonneg [Finite I] (g : I → S) : 0 ≤ p.width g := p.nonneg _
 
 end Price
-
-lemma obj_motion [Fintype S] (x : Obj K S) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {T} (p : Price K T) (f g : S → T),
-      p (Obj.map f x) ≤ p (Obj.map g x) + (∑ i, p.d (f i) (g i)) * C := by
-  obtain ⟨r,rfl⟩ := x.exists_rep
-  exact ⟨bits r.X, bits_nonneg _, fun p => Laws.move _ r _ (by simp)⟩
 
 end OAI.NumberTheory.Transcendence.Schanuel.TensorPrice

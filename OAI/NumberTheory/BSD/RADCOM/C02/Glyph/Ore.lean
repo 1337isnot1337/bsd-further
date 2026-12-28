@@ -90,6 +90,12 @@ abbrev ι (F : NF) : F →+* KB := algebraMap F KB
 def Represents (c : Code F I n) (i j : I) (A : Bar n) : Prop :=
   ∀ᶠ D in divFilter, (brick c D i j).map (ι F) = A D
 
+lemma Represents.brick_eq {J : Slots} {c : Code F I n} {d : Code F J n} {i j k l}
+    (p : Represents c i j A) (q : Represents d k l A) :
+    ∀ᶠ D in divFilter, brick c D i j = brick d D k l := by
+  filter_upwards [p,q] with D a b
+  exact Matrix.map_injective (ι F).injective (a.trans b.symm)
+
 private structure FitsEntry (h : ℝ) (D : ℕ) (x : F) : Prop where
   integral : IsIntegral ℤ x
   bound : ∀ σ : F →+* ℂ, ‖σ x‖ ≤ Real.exp (dsq D * h)

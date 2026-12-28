@@ -160,7 +160,7 @@ lemma choose_sky [Fintype I] (e : I → Entry K) {r : ℝ} (lt : r < mu e) :
     (Ioo_mem_nhdsGT (show (0:ℝ) < 1/4 by norm_num))).exists
   exact ⟨⟨η,η0,η1.le⟩,gt⟩
 
-lemma sky_palette [Fintype I] [PrismAPI] [IsGalois ℚ K] (pnt : Basic)
+lemma sky_palette [Fintype I] [IsGalois ℚ K] (pnt : Basic)
     (P : Setup K S) {e : I → Entry K} (sep : Separate e)
     {r : ℝ} (lt : r < mu e) :
     ∃ d : Pitch, ∀ᶠ t in atTop, ∃ σ, Offer P e (d.tube t) σ r := by

@@ -234,6 +234,12 @@ theorem Res.pull_contract [Finite X] [Fintype I] {D : Layout S I}
   simp only [e, Finset.sum_mul, Finset.mul_sum, mul_assoc]
   rw [Finset.sum_comm]
 
+/-- Summing out a finite output index preserves a restriction. -/
+theorem Res.contract [Finite X] [Fintype Z] {W : Y × Z → K}
+    (h : L.Res T (M.prod N) W) : L.Res T M (fun y => ∑ z, W (y, z)) := by
+  simpa only [id_eq, mul_one] using
+    h.pull_contract (N := M) (D := N) (M.prod N).local_id ((M.prod N).pure_const (1 : K))
+
 /--
 Pull back along a local map, multiply by a pure tensor and sum out
 an index.

@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.LT.Match.Clef
-public import OAI.NumberTheory.RankCircuits.LT.Whit.Lyric
 import OAI.NumberTheory.RankCircuits.LT.Finite.Pad.Law
 import OAI.NumberTheory.RankCircuits.LT.Base.Dial
+public import OAI.NumberTheory.RankCircuits.LT.Whit.Sent
 
 /-! Passing to a common deep level. -/
 
@@ -22,7 +22,6 @@ variable
 variable {a : Tones E}
 
 theorem deep
-    [Lyric]
     (dome : Dome E 1) (h : t.Summit S a)
     {s : Finset (Line F S)} (hs : ∀ l ∈ s, Lands t S a l)
     : ∃ p : Setup t S, Peak p a ∧ ∀ l ∈ s, ∃ f, p.down.Clef l f := by
@@ -46,30 +45,30 @@ theorem deep
     padMatch := e n
   }
   have high : ∀ᶠ n in atTop, Peak (P n) a := by
-    filter_upwards [Lyric.attune h.good h.occurs hw] with n hn
+    filter_upwards [Occurs.attune h.good h.occurs hw] with n hn
     exact ⟨h, fun _ => rfl, hn, r n⟩
   have low : ∀ᶠ n in atTop, ∀ l ∈ s, ∃ f, (P n).down.Clef l f := by
     apply (eventually_all_finset s).mpr
     intro l hl
     obtain ⟨ω, b, d, rfl⟩ := hs l hl
-    filter_upwards [high,Lyric.attune (fun r hr => (h.good r hr).under t.i) d.occurs hv]
+    filter_upwards [high,Occurs.attune (fun r hr => (h.good r hr).under t.i) d.occurs hv]
       with n hn he
     exact hn.claim d he
   obtain ⟨n, hn⟩ := (high.and low).exists
   exact ⟨P n, hn⟩
 
 namespace Peak
-variable [Lyric] {p : Setup t S} (h : Peak p a)
+variable {p : Setup t S} (h : Peak p a)
 include h
 
 lemma prop {l k f g} (c : p.up.Clef l f) (d : p.up.Clef k g) :
     ∃ z : ℂ, f = z • g :=
-  Lyric.thin h.summit.good h.summit.ac p.padUp (h.top_sing c) c.pad
+  Singer.thin h.summit.good h.summit.ac p.padUp (h.top_sing c) c.pad
     (h.top_sing d) d.pad d.ne
 
 lemma fixed {l f} (c : p.up.Clef l f) :
     ∀ g, f (p.up.spin g) = f g :=
-  Lyric.fixed h.summit.good h.summit.ac p.padUp (h.top_sing c) c.pad
+  Singer.fixed h.summit.good h.summit.ac p.padUp (h.top_sing c) c.pad
     _ h.summit.stable h.stable
 
 end Peak
@@ -78,7 +77,6 @@ def Count (p : Setup t S) : Prop :=
   (∃ l f, p.down.Clef l f) ∧ ∀ s : Finset (Line F S), (∀ l ∈ s, ∃ f, p.down.Clef l f) → s.card ≤ t.d
 
 theorem bundle_of
-    [Lyric]
     (dome : Dome E 1) (h : t.Summit S a) (count : ∀ p : Setup t S, Peak p a → Count p)
     : Bundle t S a where
   descend := by

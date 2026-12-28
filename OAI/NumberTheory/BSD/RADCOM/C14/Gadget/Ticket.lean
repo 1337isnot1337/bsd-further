@@ -29,7 +29,7 @@ namespace Ticket
 
 variable {g : Gadget W p G} {Z : Sector W R} {v : W.Place} {err : ℝ} {A : W.C.Ob}
   {b : g.book.Enc α} {ctrl : R → α → G} {f : W.G.Back.NFlag}
-variable [W.Strict] [BackAPI] [Coh.Book.Enc.Laws g.book]
+variable [W.Strict] [Coh.Book.Enc.Laws g.book]
 
 attribute [wt_fwd] reg cheap
 
@@ -49,7 +49,7 @@ private theorem extend_comm (x : W.G.Back.Ob) (b : g.book.Enc α)
     ← Ob.id_mul, ← mul_assoc (W.H c.box).id, ← Ob.id_mul,
     ← comp_mul_comp, ← comp_mul_comp, id_comp, comp_id, comp_id, id_comp]
 
-variable [W.TensorCompat] [Coh.BackLocal]
+variable [W.TensorCompat]
 
 theorem extend (h : g.Ticket Z v err A b ctrl f) (c : g.book.Enc β) :
     g.Ticket Z v err A (b.prod c) (fun r z => ctrl r z.1) (f.rr (W.H c.box)) := by

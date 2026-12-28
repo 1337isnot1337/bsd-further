@@ -40,7 +40,7 @@ end
 
 variable {d : XStation E.C B}
 
-lemma Clear.seat [WAPI] [IsGalois ℚ E.K] (tr : E.kit.Traffic) (z : E.lex.Seat d)
+lemma Clear.seat [IsGalois ℚ E.K] (tr : E.kit.Traffic) (z : E.lex.Seat d)
     {T : SKU E.K A} {r s : ℝ} {x : B → A → ℤ}
     (h : Hue E.a d k x)
     (j : Lit E.a k T r (E.kit.box d) x)

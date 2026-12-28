@@ -1,21 +1,12 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Freeze
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.StdOps
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.DetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Word
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Span
 
 @[expose] public noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM
 open Sheet Sheet.Arr Sheet.Ob
-/-- A closed domain supported on given axes, rays nonzero. -/
-structure WallDom.On (D : WallDom) (s : Finset ℕ) : Prop extends D.Closed where
-  valid {A} : D.Valid A → A.On s
-  cols {v} : D.Ray v → v.Cols s
-  ne {v} : D.Ray v → v ≠ 0
-
-theorem WallDom.axes_on (s : Finset ℕ) (rw : Bool) : (axes s rw).On s :=
-  ⟨axes_closed .., fun h => h.on, fun h => h.cols, fun h => h.ne⟩
 
 namespace Wall
 
@@ -34,28 +25,7 @@ theorem apart_of_column {x : QCol ℕ} (hp : p.v * x ≠ 0) (hq : q.v * x = 0) :
 
 end Wall
 
-class WallDetTheory : Prop extends WallFreezeTheory where
-  grows
-    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
-    {v : QRow ℕ} (h : W.IsDet D ℓ s c) (d : D.On s) (hv : D.Ray v)
-    : W.Grows D ℓ v
-  profile
-    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
-    {v : QRow ℕ} {A : HMat ℕ}
-    (h : W.IsDet D ℓ s c) (d : D.On s) (hv : D.Ray v) (hA : D.Valid A) (pd : A.PosDefOn s)
-    : W.Profile D ℓ A v (A.span s v) (c * (A.restr s).detP / A.span s v)
-  freeze_shape
-    {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
-    [ℓ.Strict] [Nontrivial J]
-    {W' : WallRep C J} {p : Wall J} {f : HMat ℕ → C.Arr}
-    (h : W.IsDet D ℓ s c) (d : D.On s) (hp : D.Step p) (fz : W.Freeze D p W' f) (t' : W'.Typed D)
-    : W'.Regular D ℓ ∧ ∀ ⦃v⦄, D.Ray v → ¬ v.RowLE p.v → W'.Grows D ℓ v
-
 namespace WallRep
-
-alias IsDet.grows := WallDetTheory.grows
-alias IsDet.profile := WallDetTheory.profile
-alias IsDet.freeze_shape := WallDetTheory.freeze_shape
 
 variable
   {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {s : Finset ℕ} {c : ℝ}
@@ -79,7 +49,7 @@ theorem zero_of_not_posDef [ℓ.Strict] (hA : D.Valid A) (hn : ¬ A.PosDefOn s)
   by_contra nz
   exact hn ((h.nonzero hA).mp nz).2
 
-variable [WallDetTheory] (d : D.On s)
+variable (d : D.On s)
 include d
 
 theorem regular : W.Regular D ℓ where
@@ -166,7 +136,7 @@ end IsDet
 
 namespace IsStd
 
-variable [WallDetTheory] [C.Length] {rw : Bool}
+variable [C.Length] {rw : Bool}
 variable (h : W.IsStd s rw c)
 include h
 

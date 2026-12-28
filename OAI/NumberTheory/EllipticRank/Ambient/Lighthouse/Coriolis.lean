@@ -20,7 +20,7 @@ variable
 
 abbrev ray := (P.horn A D.c.v).ray D.c.i
 
-lemma post [PrismAPI] {s : Stamp} (l : s.b ≤ P.bar)
+lemma post {s : Stamp} (l : s.b ≤ P.bar)
     (safe : P.Safe s D.c)
     (i : (P.floor x).I)
     {σ : Gal(P.K/ℚ)} {f : ((P.floor x).desk i).1 → 𝓞 P.K}

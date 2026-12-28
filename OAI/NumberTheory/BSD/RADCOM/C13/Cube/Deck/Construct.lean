@@ -102,7 +102,7 @@ lemma readyC (f : Mixed F m u t) (g : Mixed G n v s)
   .of_flat (by rw [f.supp, g.supp]; exact d) f.lex g.lex f.linear g.linear
     (fun _ hu => (f.bun hu).flat) (fun _ hu => (g.bun hu).flat)
 
-lemma mixed_prodC [T.Laws] [Pen.Laws] (f : Mixed F m u t) (g : Mixed G n v s)
+lemma mixed_prodC [T.Laws] (f : Mixed F m u t) (g : Mixed G n v s)
     (p : H.Product F G) (e : H.Ex) (l : H.Linear) :
     Mixed H (m ∪ n) (u ∪ v) (t+s) :=
   ⟨mixed_prod f.toIsMixed g.toIsMixed p e l,
@@ -133,7 +133,7 @@ structure Full (M : Mix T D n) (p : Fin d → Post n) (V A F : Pen T D.C) : Prop
   fst : F.Product A (refs M p)
   snd : F.Product V (M.pen (frames p))
 
-lemma full [T.Laws] [Pen.Laws] (M : Mix T D n) [M.Laws] [M.Linear]
+lemma full [T.Laws] (M : Mix T D n) [M.Laws] [M.Linear]
     {p : Fin d → Post n} {V : Pen T D.C}
     (hp : Spread p) (v : Mixed V (Y d) {va} 0) :
     ∃ A F, Full M p V A F := by

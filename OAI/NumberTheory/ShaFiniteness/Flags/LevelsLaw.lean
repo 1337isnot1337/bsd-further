@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Levels
 public import OAI.NumberTheory.ShaFiniteness.Flags.Spread
-import OAI.NumberTheory.ShaFiniteness.Flags.Coalesce
+import Mathlib.Topology.Order.IsLUB
 
 /-!
 # Grids: jumps and law
@@ -116,9 +116,9 @@ lemma round_score {μ : Measure (X → ℝ)} {c : ℝ} (h : ScoreLaw D μ c)
       filter_upwards [k.symm.trans (h.seen_cut hx _)] with ω hw using
         (Iff.of_eq hw).trans (g.le_snap_iff i l r).symm
   filter_upwards [ae_all_iff.mpr fun q : ℚ => e q] with ω hw
-  apply le_antisymm <;> by_contra! lt <;> obtain ⟨q,l,r⟩ := exists_rat_btwn lt
-  · exact l.not_ge ((hw q).mp r.le)
-  · exact l.not_ge ((hw q).mpr r.le)
+  apply eq_of_forall_lt_rat_iff_lt
+  intro q
+  simpa only [not_le] using not_congr (hw q)
 
 variable {g}
 
@@ -162,18 +162,44 @@ lemma exists_range {S : Set ℝ} (hs : S.Finite) (hn : S.Nonempty) : ∃ g : Lev
 
 end Levels
 
-lemma Simple.levels {x : X} (h : Simple x) : ∃ g : Levels, g.Supports x := by
-  obtain ⟨S, hs⟩ := h.finite_displ
-  obtain ⟨g, hg⟩ := Levels.exists_range (S.finite_toSet.insert 0) (insert_nonempty ..)
-  exact ⟨g, Levels.supports_of_ae (by rw [hg]; exact hs.mono fun _ => Or.inr)⟩
+/-- A simple flag has a finite set of thresholds that suffices for any grid
+containing it. We take the last occurrence of each nonbottom cut. -/
+private lemma Simple.support_set {x : X} (h : Simple x) :
+    ∃ S : Set ℝ, S.Finite ∧ ∀ g : Levels, S ⊆ range g → g.Supports x := by
+  let last (U : Obj X) := sSup {t | cut x t = U}
+  have fin : (range (cut x) \ {⊥}).Finite := h.finite.sdiff
+  refine ⟨_, fin.image last, ?_⟩
+  intro g sub
+  have compare {s t : ℝ} (hst : ∀ i, s ≤ g i → t ≤ g i) : cut x s ≤ cut x t := by
+    by_cases hs : cut x s = ⊥
+    · exact hs.le.trans bot_le
+    obtain ⟨_, b, _, upper⟩ := h.capped
+    have bounded : BddAbove {u | cut x u = cut x s} := by
+      refine ⟨b, ?_⟩
+      intro u (hu : cut x u = cut x s)
+      exact le_of_not_gt fun hbu => hs (hu.symm.trans (le_anchor_iff.mp upper u hbu))
+    have ne : {u | cut x u = cut x s}.Nonempty := ⟨s, rfl⟩
+    have lub := isLUB_csSup ne bounded
+    -- Left continuity keeps the same cut at the supremum of its fiber.
+    have eq : cut x (last (cut x s)) = cut x s :=
+      tendsto_nhds_unique_of_frequently_eq (cut_left x _) tendsto_const_nhds (lub.frequently_mem ne)
+    have le : s ≤ last (cut x s) := lub.1 rfl
+    obtain ⟨i, hi⟩ := sub (mem_image_of_mem last ⟨mem_range_self s, hs⟩)
+    rw [← hi] at le eq
+    exact eq.ge.trans (antitone_cut x (hst i le))
+  intro s t hst
+  exact le_antisymm (compare fun i => (hst i).mp) (compare fun i => (hst i).mpr)
 
 lemma exists_common_levels {ι : Type*} [Finite ι] {x : ι → X} (h : ∀ i, Simple (x i)) :
     ∃ g : Levels, ∀ i, g.Supports (x i) := by
-  choose f hf using fun i => (h i).levels
-  obtain ⟨g, hg⟩ := Levels.exists_range
-    ((finite_iUnion fun i => finite_range (f i)).insert 0) (insert_nonempty ..)
-  exact ⟨g, fun i => (hf i).mono (by
-    rw [hg]
-    exact (subset_iUnion (fun j => range (f j)) i).trans (subset_insert ..))⟩
+  choose S fin support using fun i => (h i).support_set
+  -- Insert zero to keep the grid nonempty even for an empty family.
+  obtain ⟨g, hg⟩ := Levels.exists_range ((finite_iUnion fin).insert 0) (insert_nonempty ..)
+  refine ⟨g, fun i => support i g ?_⟩
+  rw [hg]
+  exact (subset_iUnion S i).trans (subset_insert ..)
+
+lemma Simple.levels {x : X} (h : Simple x) : ∃ g : Levels, g.Supports x :=
+  (exists_common_levels (x := fun _ : Unit => x) (fun _ => h)).imp fun _ hg => hg ()
 
 end OAI.NumberTheory.ShaFiniteness

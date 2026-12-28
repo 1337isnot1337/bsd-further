@@ -189,73 +189,32 @@ lemma solve (c : Code F I n) {a : I → W.G.El} (ha : ∀ i, a i ∈ (S.X n).ful
   have z : s.pr i q = 0 := (S.holds_of_cut hq).axes_elim i (by simp [hi])
   rw [← s.pr_pack_of_mem ha i, ← e, map_add, z, add_zero]
 
-lemma solve_spike (c : Code F I n) (j : I) (hj : c.src j)
-    {a : W.G.El} (ha : a ∈ (S.X n).full) :
-    ∃ x, S.Holds c x ∧ x j = a ∧ ∀ k, k ≠ j → c.src k → x k = 0 := by
-  let p := fun i => if i = j then a else 0
-  obtain ⟨x,hx,e⟩ := S.solve c (a := p) (fun i => by
-    unfold p; split; exact ha; exact Cut.zero_mem _)
-  exact ⟨x,hx,by simp [e j hj, p], fun k hk hs => (e k hs).trans (ite_eq_right hk)⟩
-
 variable {S}
 
-/-- Single input means the stronger code also holds. -/
-lemma Holds.thinner (hx : S.Holds c x) (j : I) (hj : c.src j)
-    (hz : ∀ k, k ≠ j → c.src k → x k = 0) :
-    S.Holds (thin c j hj) x := by
-  obtain ⟨y,hy,e⟩ := S.solve (thin c j hj) hx.mem
-  have hyc : S.Holds c y := hy.imply (Eventually.of_forall fun _ _ => of_thin)
-  suffices y = x from this ▸ hy
-  apply hyc.unique hx
-  intro k hs
-  by_cases h : k = j
-  · exact e k (by simp [thin, h])
-  have a : S.Holds (axes F I n (fun l => decide (l ≠ k))) y := by
-    refine hy.imply (Eventually.of_forall fun D z p => axes_solution.mpr fun i hi => ?_)
-    obtain rfl : i = k := by simpa using hi
-    exact thin_zero p i h hs
-  rw [a.axes_elim k (by simp), hz k h hs]
-
-
 omit [W.Strict] in
-/-- Semantic entailment to a two-slot relation, transferred using two ways
-of blocking a doubled set of slots. -/
-lemma Holds.pair (hx : S.Holds c x) {d : Code F .two n} {i j : I} (ne : i ≠ j)
-    (h : ∀ᶠ D in divFilter, ∀ z : I → Vec n D F, Solution c z →
-      Solution d (fun b => if b then z i else z j)) :
-    S.Holds d (fun b => if b then x i else x j) := by
-  let L := Slots.two.prod I
-  obtain ⟨u, hu⟩ := make_sum (J := .two) (L := L) (Equiv.refl _) (fun _ => c)
-  let y (p : L) := x p.2
-  have hy : S.Holds u y := (holds_sum hu y).mpr fun _ => hx
-  let e : I × Slots.two ≃ L := (Equiv.prodComm ..).trans
-    (Equiv.swap (true,j) (false,i))
-  have es (b : Bool) : e (j,b) = if b then (false,i) else (false,j) := by
-    cases b
-    · simp [e]
-      exact Equiv.swap_apply_of_ne_of_ne
-        (fun h => Bool.false_ne_true (congrArg Prod.fst h))
-        (fun h => ne (congrArg Prod.snd h.symm))
-    · simp [e]; exact Equiv.swap_apply_left _ _
-  let t (k) := if k = j then d else axes F .two n (fun _ => true)
-  obtain ⟨v, hv⟩ := make_sum (J := I) (L := L) e t
-  have p : S.Holds v y := by
-    refine hy.imply (h.mono fun D hd z hz => (sum_solution hv z).mpr fun k => ?_)
-    by_cases hk : k = j
-    · subst k
-      rw [show t j = d from ite_eq_left rfl]
-      convert hd _ ((sum_solution hu z).mp hz false) using 1
-      funext b
-      rw [es]
-      cases b <;> rfl
-    · rw [show t k = _ from ite_eq_right hk]
-      simp [axes_solution]
-  have q := (holds_sum hv y).mp p j
-  rw [show t j = d from ite_eq_left rfl] at q
-  convert q using 1
-  funext b
-  rw [es]
-  cases b <;> rfl
+/-- Semantic entailment to a relation on fewer slots, transferred by blocking
+the slots of several copies in two ways. -/
+lemma Holds.pull (hx : S.Holds c x) {d : Code F J n} {f : J → I} (hf : f.Injective)
+    (h : ∀ᶠ D in divFilter, ∀ z : I → Vec n D F, Solution c z → Solution d (z ∘ f)) :
+    S.Holds d (x ∘ f) := by
+  let i₀ : I := Classical.arbitrary I
+  let j₀ : J := Classical.arbitrary J
+  obtain ⟨σ,hσ⟩ := Equiv.Perm.exists_extending_pair (fun j : J => (j,i₀)) (fun j => (j₀,f j))
+    (fun _ _ e => congrArg Prod.fst e) (fun _ _ e => hf (congrArg Prod.snd e))
+  let e : I × J ≃ J.prod I := (Equiv.prodComm ..).trans σ
+  have es (j : J) : e (i₀,j) = (j₀,f j) := hσ j
+  obtain ⟨u,hu⟩ := make_sum (Equiv.refl (J.prod I)) (fun _ => c)
+  obtain ⟨v,hv⟩ := make_sum e (fun i => if i = i₀ then d else axes F J n (fun _ => true))
+  have hy : S.Holds u (fun p => x p.2) := (holds_sum hu _).mpr fun _ => hx
+  have p : S.Holds v (fun p => x p.2) := by
+    refine hy.imply (h.mono fun D hd z hz => (sum_solution hv z).mpr fun i => ?_)
+    split
+    · subst i
+      simp only [es]
+      exact hd _ ((sum_solution hu z).mp hz j₀)
+    · simp [axes_solution]
+  have q := (holds_sum hv _).mp p i₀
+  simpa only [es, ite_true] using! q
 
 variable (S)
 
@@ -275,9 +234,9 @@ lemma arrow_exists (d : Code F .two n) (hs : d.src = Bool.not) :
   have epi : (f false).Epi := by
     rw [Arr.epi_iff, src, tgt]
     intro z hz
-    obtain ⟨x,hx,e,_⟩ := S.solve_spike d false (by simp [hs]) hz
+    obtain ⟨x,hx,e⟩ := S.solve d fun _ => hz
     obtain ⟨y,hy,ey⟩ := lift hx
-    exact ⟨y,hy,(ey _).trans e⟩
+    exact ⟨y,hy,(ey _).trans (e _ (by simp [hs]))⟩
   have eq : (f true).src = (f false).src := by simp [src]
   have ker : (f false).ker ≤ (f true).ker := by
     intro y hy

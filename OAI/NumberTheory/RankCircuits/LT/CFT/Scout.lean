@@ -26,7 +26,7 @@ variable
   (t : Flight K L) (i : K →+* M)
 
 /-- An idèle detector on a totally complex auxiliary field. -/
-lemma scanner [Gust] [Ells] (tc : AllComplex M) :
+lemma scanner (tc : AllComplex M) :
     ∃ (χ : Ide M →* ℂ) (s : rotor t → ℂ),
       (∀ᶠ x in 𝓝 1, χ x = 1) ∧
       (∀ a, χ (Ade.diagU a) = 1) ∧

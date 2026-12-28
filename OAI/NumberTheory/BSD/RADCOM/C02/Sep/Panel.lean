@@ -11,7 +11,7 @@ A panel is a specification of an intended contact box, with a special
 involution on rows. We aim to construct panels having large volume gain
 after taking powers and concatenating with their swapped version;
 and such that any hall seeing a contact along with a minimum separation
-in distance gives a clipper (hence separating rays).
+in distance gives a segment (hence separating rays).
 -/
 
 @[expose] public section
@@ -50,19 +50,14 @@ def Panel.Gain (f : Fare) : Prop :=
 
 structure Scene (H : Hall) (E : Type) where
   pt (i : Slots) : QBox i E → H.Pt i
-  tax : ℝ
 
-def Scene.val {H : Hall} (s : Scene H E) (i : Slots) (x : QBox i E) : ℝ := len (s.pt i x) + s.tax
-
-structure Scene.Renders {H : Hall} (s : Scene H E) (f : Fare) (p : Panel E) : Prop
+structure Scene.Renders {H : Hall} (s : Scene H E) (p : Panel E) : Prop
     extends H.Realizes s.pt where
-  dominates (i : Slots) (x : QBox i E) (hx : x.Good) : f.w x ≤ s.val i x
-  contact : f.w p.P = s.val p.i p.P
   apart : 0.2 ≤ dist (s.pt p.i p.P) (s.pt p.i p.Q)
 
 structure Panel.Works (q : Request) (f : Fare) (p : Panel E) : Prop where
   gain : p.Gain f
-  clipper {H : Hall} {s : Scene H E} : s.Renders f p → ∃ B, H.Clipper q B
+  segment {H : Hall} {s : Scene H E} : s.Renders p → Nonempty (H.Segment q)
 
 /-- Uniform existence of panels. -/
 class PanelAPI : Prop where
@@ -70,6 +65,6 @@ class PanelAPI : Prop where
     : ∃ N : ℕ → ℕ, ∀ q : Request,
       N q.p ≤ q.D
         → ∀ (E : Type) [Fintype E],
-          Fintype.card E = q.D → ∃ p : Panel E, ∀ f : Fare, f.h = height q.D → p.Works q f
+          Fintype.card E = q.width → ∃ p : Panel E, ∀ f : Fare, f.h = height q.width → p.Works q f
 
 end OAI.NumberTheory.BSD.RADCOM.Sep

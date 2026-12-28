@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Input
-public import OAI.NumberTheory.BSD.RADCOM.ST.Services
+import OAI.NumberTheory.BSD.RADCOM.ST.Upgrade
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.LocalProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Hermite
@@ -244,24 +244,24 @@ lemma interpolation (w : ℝ) : (F.kernel w).Interpolation R.rotor := by
   exact (mul_le_mul_of_nonneg_right hr.2 I.ell_pos.le).trans
     ((le_div_iff₀' hM).mp (hlen.le.trans (min_le_right ..)))
 
-lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
+public theorem input (w : ℝ) : (F.kernel w).Input R.rotor where
   neutral := h.rf.neutral_T w
   width_nonneg := le_max_right ..
   ρ_pos := h.ρ_pos
   rank := h.rf.rank_T w
-  visible := (ST.UpgradeService.law h).visible w
+  visible := h.approxLaw.visible w
   ker_sup := h.toValid.k.ker_sup w
   len_ker P := by
     change len (F.ker w P) = F.fam.ρ * max (max w 0 - P.mass) 0
     rw [h.interpolates, ← max_sub_sub_right, max_assoc,
       max_eq_right (sub_nonpos.mpr P.mass_nonneg)]
   interpolation := h.interpolation w
-  cheap := (ST.UpgradeService.law h).low w
-  dense := (ST.UpgradeService.law h).dense.mono (fun _ hP =>
+  cheap := h.approxLaw.low w
+  dense := h.approxLaw.dense.mono (fun _ hP =>
     ⟨hP.lsc, h.toValid.k.reg_ker hP.regular _⟩)
   focus hw z ε hε := by
     have pos : 0 < w := (lt_max_iff.mp hw).resolve_right (lt_irrefl 0)
-    obtain ⟨P, hP, thin, plus, bd⟩ := (ST.UpgradeService.law h).focus pos z hε
+    obtain ⟨P, hP, thin, plus, bd⟩ := h.approxLaw.focus pos z hε
     have hr := h.toValid.k.reg_ker hP.regular w
     refine ⟨P, hP.lsc, thin, plus, hr, ?_⟩
     rw [h.toValid.k.h_eq hr, EReal.coe_le_coe_iff, div_le_iff₀' h.ρ_pos] at bd
@@ -269,10 +269,6 @@ lemma supply [ST.UpgradeService] (w : ℝ) : (F.kernel w).Input R.rotor where
     exact bd
 
 end Prefull
-
-public theorem inputThm [ST.UpgradeService]
-    : InputThm where
-  input h := h.supply
 
 end PhaseRF
 end OAI.NumberTheory.BSD.RADCOM

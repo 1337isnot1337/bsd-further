@@ -231,10 +231,6 @@ lemma pre_inr_sum (P : Form X A L) (Q : Form X B L) :
     pre .inr (sum P Q) = Q :=
   ext_mem fun _ _ => inr_mem_sum
 
-lemma sum_inf (P P' : Form X A L) (Q Q' : Form X B L) :
-    sum (P ⊓ P') (Q ⊓ Q') = sum P Q ⊓ sum P' Q' :=
-  ext_mem fun _ _ => and_and_and_comm
-
 lemma sum_sup (P P' : Form X A L) (Q Q' : Form X B L) :
     sum (P ⊔ P') (Q ⊔ Q') = sum P Q ⊔ sum P' Q' := by
   simp only [sum_eq_sup, im_sup]; exact sup_sup_sup_comm ..
@@ -308,9 +304,6 @@ lemma lift_mono (P : Form X A L) : Monotone P.lift := by
 
 lemma mono_lift (t : ℝ) {P Q : Form X A L} (h : P ≤ Q) :
     lift P t ≤ lift Q t := fun _ m => h (m.lift t)
-
-lemma rel_mono (r : L.Hom M) {P Q : Form X A L} (h : P ≤ Q) :
-    rel r P ≤ rel r Q := fun _ m => h (m.along r)
 
 lemma rel_id (P : Form X A L) : rel (.refl L) P = P :=
   ext fun _ => by rw [rel_eval, Model.along_id]

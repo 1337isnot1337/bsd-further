@@ -108,7 +108,7 @@ lemma Test.approach [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     rw [e]
     exact (hn.left_mul (hc n)).congr_ok fun W hw => (rank _ _ hw.pdf.on).symm
 
-variable [Pen.Steps] {P : ℕ → Pen T C} {p : Finset Pos} {δ : ℝ}
+variable {P : ℕ → Pen T C} {p : Finset Pos} {δ : ℝ}
 
 /-- All positive definite widths eventually in the domain
 with bounded rank (compare to a higher diagonal). -/
@@ -157,7 +157,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 
 /-- A test yields a raw pen, as a limit of approximations. -/
 public theorem Test.raw
-    [Pen.Steps]
     {T : Tower} [T.Laws]
     {C : Sheet} [C.Ab] [C.Linear KB] [C.Tensor] [C.Rectangle] [C.Compatible KB] [C.Biexact]
     [C.Length] [C.ProductLength] [C.FullScale] [C.Sat]

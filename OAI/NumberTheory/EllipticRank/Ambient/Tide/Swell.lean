@@ -25,7 +25,7 @@ lemma muted_wait {x : z.Pool R} {p : HPrime} {y : z.H.Pin o R}
     y.roll (z.G.res a) ∈ₕ z.mute p x u ↔ y ∈ₕ z.mute p x (z.feed.waitCmd u a) := by
   rw [mute,mute,z.press.mute_wait _ q.listen v pos mod,Zone.mem_rollPre,and_iff_right m]
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
   {I : NSA.Obj.{0}} [fin : HFinite I]
   {p : HPrime} {d : z.cfg.Pulse p} {t : z.G.R}
 

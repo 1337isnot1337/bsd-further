@@ -90,8 +90,6 @@ lemma rank (h : 0 < w) : W.r (S.aob p w) = w :=
 lemma reg_cup (h : 0 < w) (i : ℝ) : W.Reg (S.aob p w) (S.cup p w i) :=
   M.packets.reg_packet (S.ok p h).ok p.row
 
-variable [BackAPI]
-
 lemma len_cup (h : 0 < w) {i : ℝ} (h₀ : 0 ≤ i) (h₁ : i ≤ w) :
     len (S.cup p w i) = w-i := by
   have e : len ((S.xob p w).perp (S.cup p w i)) = i :=
@@ -108,7 +106,7 @@ lemma cup_zero (h : 0 < w) : S.cup p w 0 = (S.xob p w).full :=
 lemma cup_end (h : 0 < w) : S.cup p w w = ⊥ := by
   rw [← Cut.len_eq_zero, S.len_cup p h (by positivity) le_rfl, sub_self]
 
-omit [PacketAPI] [BackAPI] in
+omit [PacketAPI] in
 private lemma partition {ε : ℝ} (hε : 0 < ε) (h : 0 < w) :
     ∃ (n : ℕ) (d : Fin (n+1) → ℚ), StrictMono d ∧ d 0 = 0 ∧ d (.last n) = w ∧
       ∀ i : Fin n, (d i.succ:ℝ) ≤ d i.castSucc + ε := by
@@ -206,7 +204,7 @@ def binary (w : ℚ) (h i : ℝ) : (S.xob p w).Flag := dil h (indic ⟨S.cup p w
 
 variable {h i : ℝ}
 
-omit [PacketAPI] [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer] [BackAPI] in
+omit [PacketAPI] [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer] in
 lemma binary_atCut (hh : 0 < h) :
     (S.binary p w h i).atCut t =
       if t ≤ 0 then (S.xob p w).full else if t ≤ h then S.cup p w i else ⊥ := by

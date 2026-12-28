@@ -78,8 +78,6 @@ private lemma bin_error {γ : Type} [Finite γ] [Nonempty γ]
       have re := refine_error q
       rwa [c, log_mul (pow_ne_zero _ (by exact_mod_cast NeZero.ne (H q))) (by linarith only [hr1]), add_sub_cancel_left] at re
 
-variable [BackAPI]
-
 private structure Approx (r : α → G) (x : Fl W) : Prop where
   host : x.host = W.H e.box
   usable : s.Usable r
@@ -170,7 +168,7 @@ private def rotate (j : PairD q ≃+ U) : Tri q ≃ Digit q × U where
   left_inv x := by simp [first]
   right_inv y := by simp [first]
 
-omit [BackAPI] [Coh.Book.Enc.Laws K] in
+omit [Coh.Book.Enc.Laws K] in
 private lemma rotate_second (l : Grid G n U) (j : PairD q ≃+ U) (x : Tri q) :
     l.val (rotate j x).2 + kick q (l.val (j (1,0))) (rotate j x).1 =
       l.val (j (second x)) := by
@@ -183,11 +181,9 @@ private lemma rotate_second (l : Grid G n U) (j : PairD q ≃+ U) (x : Tri q) :
   congr 2
   simp [first,second,d]
 
-omit [BackAPI] in
 lemma usable_grid (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n) :
     s.Usable l.val := by simpa using s.usable_translate l hn hH 0
 
-omit [BackAPI] in
 lemma usable_digit (l : Grid G n U) (hn : n ∣ D) (hH : H q ∣ n) :
     s.Usable (fun x : Digit q × U => l.val x.2) := by
   simpa using s.usable_joint l hn hH (fun _ : Digit q => 0)
