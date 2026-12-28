@@ -16,16 +16,7 @@ open scoped Quaternion
 
 namespace OAI.NumberTheory.BSD.RADCOM
 
-def qmk (a b c d : ℝ) : ℍ := ⟨a, b, c, d⟩
-
-@[simp]
-theorem qmk_re (a b c d : ℝ) : (qmk a b c d).re = a := rfl
-@[simp]
-theorem qmk_imI (a b c d : ℝ) : (qmk a b c d).imI = b := rfl
-@[simp]
-theorem qmk_imJ (a b c d : ℝ) : (qmk a b c d).imJ = c := rfl
-@[simp]
-theorem qmk_imK (a b c d : ℝ) : (qmk a b c d).imK = d := rfl
+@[simps] def qmk (a b c d : ℝ) : ℍ := ⟨a, b, c, d⟩
 
 theorem qmk_eta (x : ℍ) : qmk x.re x.imI x.imJ x.imK = x := rfl
 
