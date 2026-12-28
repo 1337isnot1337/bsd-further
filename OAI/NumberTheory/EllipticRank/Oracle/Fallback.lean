@@ -23,7 +23,7 @@ theorem approx_exists {ι : Type u} (p : ι → Prop) (f : ι → ℝ)
   let scores := f '' {x | p x}
   have nonempty : scores.Nonempty := Set.Nonempty.image f h
   have bounded : BddAbove scores := by
-    simpa only [scores, bddAbove_def, Set.forall_mem_image, Set.mem_setOf_eq] using b
+    simpa only [scores, bddAbove_def, Set.forall_mem_image, Set.mem_ofPred_eq] using b
   obtain ⟨_, ⟨x, hx, rfl⟩, near⟩ :=
     exists_lt_of_lt_csSup nonempty (sub_lt_self (sSup scores) he)
   refine ⟨x, hx, fun y hy => ?_⟩
