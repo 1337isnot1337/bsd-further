@@ -73,7 +73,7 @@ lemma sweep {s : Set A} (h : PolyCone s) (a : A) :
     · simp [e, e.ne, e.not_gt, div_le_iff_of_neg e, ← le_neg_iff_add_nonpos_left]
     · simp [e]
     · simp [e, e.ne', e.not_gt, le_div_iff₀ e, ← le_neg_iff_add_nonpos_left]
-  simp only [mem_setOf_eq, constraints, exists_and_left, bounds_iff]
+  simp only [mem_ofPred_eq, constraints, exists_and_left, bounds_iff]
   simp only [Finset.forall_mem_union, Finset.forall_mem_image₂, Finset.forall_mem_image,
     sub_apply, sub_nonpos, value]
 
