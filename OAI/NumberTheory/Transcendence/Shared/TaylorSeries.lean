@@ -88,17 +88,18 @@ variable {a : ℕ → ℂ}
 lemma hasFPowerSeriesOnBall_of_hasSum {r : ℝ≥0} (hr : 0 < r)
     (h : ∀ z ∈ ball x (r : ℝ), HasSum (fun n => a n * (z - x) ^ n) (f z)) :
     HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℂ a) x r := by
+  have hsum (y : ℂ) (hy : ‖y‖ < r) : HasSum (fun n => a n * y ^ n) (f (x + y)) := by
+    simpa only [add_sub_cancel_left] using h (x + y) (add_mem_ball_iff_norm.mpr hy)
   constructor
   · refine ENNReal.le_of_forall_nnreal_lt fun s hs => ?_
-    apply FormalMultilinearSeries.le_radius_of_summable
-    have hs' : x + s ∈ ball x (r : ℝ) := by simpa [mem_ball, dist_eq_norm] using hs
-    simpa [FormalMultilinearSeries.ofScalars_norm] using (h _ hs').summable.norm
+    -- At each smaller radius s the terms a n * s ^ n tend to zero.
+    apply FormalMultilinearSeries.le_radius_of_tendsto (l := 0)
+    have hzero := (hsum s (by simpa using hs)).summable.tendsto_atTop_zero
+    simpa [FormalMultilinearSeries.ofScalars_norm] using hzero.norm
   · positivity
   · intro y hy
-    have hy' : x + y ∈ ball x (r : ℝ) := by
-      simpa [eball_coe, mem_ball, dist_eq_norm] using hy
-    simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, add_sub_cancel_left]
-      using h _ hy'
+    rw [eball_coe, mem_ball_zero_iff] at hy
+    simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul] using hsum y hy
 
 lemma analyticOnNhd_ball_of_hasSum
     (h : ∀ z ∈ ball x r, HasSum (fun n => a n * (z - x) ^ n) (f z)) :
