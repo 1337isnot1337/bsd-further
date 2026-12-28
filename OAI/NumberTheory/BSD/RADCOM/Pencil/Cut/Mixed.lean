@@ -94,7 +94,7 @@ private lemma Wide.double [T.BasicLaws]
   have square {a} (ha : a ∈ T.H d) {u} (hu : u ∈ F.dom)
       (hin : (F.map u (u + d) a).im ≤ X u) :
       (F.map u (u + (d + d)) (a ^ 2)).im ≤ image a u := by
-    have mem (v) : a ∈ T.H (v+d-v) := by simpa using ha
+    have mem (v) : a ∈ T.H (v + d - v) := by simpa using ha
     rw [← add_assoc, sq, ← hf.map_comp hu (next hu) (next (next hu)) (mem _) (mem _),
       Arr.im_comp]
     exact Arr.map_mono _ hin
@@ -132,9 +132,9 @@ lemma Lex.diff_mono [T.Laws] [Steps] (hf : F.Lex) (hl : F.IsLocal ℓ)
   have hw : Wide F d s t (fun u => (F.obj (u+d)).full) := by
     refine ⟨hon, hd, hp, ((F.shift d).over F.dom).stable_full, ?_, ?_⟩
     · intro u _
-      simpa using (F.map u (u+d) s).im_le_full
+      simpa using (F.map u (u + d) s).im_le_full
     · intro u _
-      simpa using (F.map u (u+d) t).im_le_full
+      simpa using (F.map u (u + d) t).im_le_full
   exact hw.diff_mono hf hl
 
 lemma LexCut.diff_mono [C.Reg] [T.Laws] [Steps] {X : HMat ℕ → C.Cut}
