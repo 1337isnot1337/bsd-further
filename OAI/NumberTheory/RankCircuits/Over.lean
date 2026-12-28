@@ -99,25 +99,27 @@ lemma ext {x y : Over K R} (h : ∀ i, coord b i x = coord b i y) : x = y :=
     coord b i (map f x) = f (coord b i x) :=
   coord_lmap b f.toAddMonoidHom x i
 
-lemma surj [Finite ι] (c : ι → R) : ∃ x, ∀ i, coord b i x = c i := by
-  classical
-  obtain ⟨x,h⟩ := (b.baseChange R).equivFun.surjective c
-  exact ⟨x,fun i => by simpa [coord_apply] using congrFun h i⟩
+lemma surj [Finite ι] (c : ι → R) : ∃ x, ∀ i, coord b i x = c i :=
+  ⟨(b.baseChange R).equivFun.symm c, fun i => (b.baseChange R).coord_equivFun_symm i c⟩
 
 lemma expand [Fintype ι] (x : Over K R) :
     ∑ i, ofL K (coord b i x) * ofR R (b i) = x := by
   simpa only [Basis.baseChange_apply, coord_apply,ofR_apply,ofL, ← Algebra.smul_def]
     using (b.baseChange R).sum_repr x
 
-lemma ofL_dvd [Finite ι] (r : R) (x : Over K R) :
+lemma ofL_dvd (r : R) (x : Over K R) :
     ofL K r ∣ x ↔ ∀ i, r ∣ coord b i x := by
   constructor
   · rintro ⟨x,rfl⟩
     simp
   · intro h
-    choose c hc using h
-    obtain ⟨y,hy⟩ := surj b c
-    exact ⟨y,ext b (fun i => by rw [coord_ofL_mul,hy,hc])⟩
+    -- Only the support of x in the basis needs to be finite.
+    rw [← (b.baseChange R).linearCombination_repr x, Finsupp.linearCombination_apply,
+      Finsupp.sum]
+    apply Finset.dvd_sum
+    intro i _
+    apply dvd_trans (map_dvd (ofL K) (h i))
+    exact ⟨(b.baseChange R) i, Algebra.smul_def (coord b i x) ((b.baseChange R) i)⟩
 
 variable {α : Type*} [NumberField K]
 
@@ -141,10 +143,9 @@ lemma pi_apply (x : Over K (α → R)) (a : α) :
 
 @[simp] lemma coord_pi_symm (x : α → Over K R) (i) :
     coord b i ((pi K R α).symm x) = fun a => coord b i (x a) := by
-  obtain ⟨y,rfl⟩ := (pi K R α).surjective x
-  ext a
-  rw [RingEquiv.symm_apply_apply,pi_apply,coord_map]
-  rfl
+  funext a
+  change Pi.evalRingHom (fun _ => R) a (coord b i ((pi K R α).symm x)) = _
+  rw [← coord_map, ← pi_apply, RingEquiv.apply_symm_apply]
 
 end Over
 
