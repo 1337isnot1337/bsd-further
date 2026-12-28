@@ -22,11 +22,19 @@ lemma cofinite_good (E : Geo) : ∀ᶠ p in cofinite, E.Good p := by
   change ¬ p.val ≤ _ at hp
   exact ⟨by omega,fun h => by have := Int.natAbs_le_of_dvd_ne_zero h E.disc; omega⟩
 
-lemma slack_wact (E : Geo) (w g) : E.slack (wact w g) = E.slack w := by
-  cases w <;> rfl
+/-- The slack depends only on whether the place lies over a good finite prime. -/
+lemma over_slack (E : Geo) {K : Amb} : Over K E.slack := by
+  let good : Place K → Prop
+    | .arch _ => False
+    | .fin v => E.Good v.1
+  have standard (w : World) : E.StandardAt w = good (place K w) := by
+    cases w <;> rfl
+  intro w w' h
+  unfold Geo.slack
+  rw [standard, h, ← standard]
 
 lemma WFinite.log_slack (E : Geo) : WFinite (fun w => log (E.slack w)) := by
-  refine ⟨⟨⊥, inferInstance, over_iff.mpr fun w g _ => congrArg log (slack_wact ..)⟩, ?_⟩
+  refine ⟨⟨⊥, inferInstance, fun _ _ h => congrArg log (over_slack E h)⟩, ?_⟩
   filter_upwards [cofinite_good E] with p hp e
   rw [E.slack_good e hp,log_one]
 

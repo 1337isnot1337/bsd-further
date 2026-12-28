@@ -60,12 +60,6 @@ private lemma chordMatch (g : AutC) (x y : E.Match g) :
   rw [mul_mul_mul_comm, E.ratio_parallelogram]
   field_simp
 
-lemma chord_pr (x y) :
-    chord E (pr x) (pr y) =
-      E.T.lead (x+y) * E.T.lead (x-y) / (E.T.lead x ^ 2 * E.T.lead y ^ 2) :=
-  chordMatch E 1 ⟨((pr x).up,x),(E.auto_one _).trans (pr_up _)⟩
-    ⟨((pr y).up,y),(E.auto_one _).trans (pr_up _)⟩
-
 lemma map_chord (g : AutC) (P Q) :
     g (chord E P Q) = chord E (E.auto g P) (E.auto g Q) := by
   refine chordMatch E g ⟨(P.up,(E.auto g P).up),?_⟩ ⟨(Q.up,(E.auto g Q).up),?_⟩ <;>
@@ -78,10 +72,9 @@ lemma chord_mem {K : Amb} {P Q} (hp : P ∈ Defined E K) (hq : Q ∈ Defined E K
 lemma green_chord (P Q) :
     green E w (P+Q) * green E w (P-Q) =
     w.v (chord E P Q) * green E w P ^ 2 * green E w Q ^ 2 := by
-  obtain ⟨x,rfl⟩ := pr_surjective P
-  obtain ⟨y,rfl⟩ := pr_surjective Q
-  simp only [chord_pr, map_div₀, map_mul, map_pow, v_lead, map_add, map_sub]
-  lcash only [E.quadratic w (pr x) (pr y)]
+  -- Use the lifts in the definition of chord. The quadratic terms cancel.
+  simp only [chord, chordLift, map_div₀, map_mul, map_pow, v_lead, map_add, map_sub, pr_up]
+  lcash only [E.quadratic w P Q]
 
 lemma log_green_chord (P Q) :
     log (green E w (P+Q)) + log (green E w (P-Q)) =
@@ -132,13 +125,16 @@ lemma green_wact (E : Geo) (w g P) :
   (green_transport (K := ⊤) (fun _ _ => (v_wact ..).symm)
     (mem_defined.mpr ⟨trivial,trivial⟩)).symm
 
-lemma over_green {K : Amb} {P} (hp : P ∈ Defined E K) :
-    Over K (fun w => green E w P) :=
-  over_iff.mpr (fun w g hg => by rw [green_wact,hp g hg])
-
 lemma green_congr {w' : World} {K : Amb} (h : ∀ x ∈ K, w.v x = w'.v x)
     {P} (hp : P ∈ Defined E K) :
     green E w P = green E w' P := by
   simpa using green_transport (g := 1) h hp
+
+lemma over_green {K : Amb} {P} (hp : P ∈ Defined E K) :
+    Over K (fun w => green E w P) := by
+  intro w w' h
+  refine green_congr ?_ hp
+  intro x hx
+  simpa only [place_abs] using congrArg (fun v : Place K => v.abs ⟨x, hx⟩) h
 
 end OAI.NumberTheory.ShaFiniteness
