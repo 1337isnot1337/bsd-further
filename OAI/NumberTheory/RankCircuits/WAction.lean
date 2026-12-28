@@ -45,7 +45,6 @@ private def seqAct : Action S (Cp p) (ℤ → M.A) where
     map_smul' := fun _ _ => funext fun _ => map_smul _ _ _
   }
   univ F x := by ext j; simp [smul_set_univ₀ (scale_pos p j).ne', M.act.univ]
-  empty F x := by ext j; simp [M.act.empty]
   cut F _ _ _ h x := by
     ext j
     have t := scale_pos p j
@@ -58,11 +57,6 @@ private def seqAct : Action S (Cp p) (ℤ → M.A) where
     ext j
     have t := scale_pos p j
     apply M.act.one F (h.smul t)
-    rwa [zero_mem_smul_set_iff t.ne']
-  one_zero F _ h h₀ := by
-    ext j
-    have t := scale_pos p j
-    apply M.act.one_zero F (h.smul t)
     rwa [zero_mem_smul_set_iff t.ne']
   mul F _ _ _ h₁ h₂ h₃ h a b ha hb := by
     ext j
@@ -168,7 +162,6 @@ private lemma seq_lift (F : Frame S) {U : Set F.M} (h : IsCell U) (x) :
 def wact : Action S (Ainf p) (W p M.A) where
   e := M.lift
   univ F x := seq_inj (by rw [M.seq_lift F .univ, M.seqAct.univ])
-  empty F x := seq_inj (by rw [M.seq_lift F .empty, M.seqAct.empty, map_zero])
   cut F _ _ _ h x :=
     seq_inj (by
       rw [map_add, M.seq_lift F h.left, M.seq_lift F h.flip.left, M.seq_lift F h.cell]
@@ -176,7 +169,6 @@ def wact : Action S (Ainf p) (W p M.A) where
   inter F _ _ h g x :=
     seq_inj (by rw [M.seq_lift F h, M.seq_lift F g, M.seq_lift F (h.inter g), M.seqAct.inter F h g])
   one F _ h g := seq_inj (by rw [M.seq_lift F h, map_one, M.seqAct.one F h g])
-  one_zero F _ h g := seq_inj (by rw [M.seq_lift F h, map_one, map_zero, M.seqAct.one_zero F h g])
   mul F _ _ _ h₁ h₂ h₃ h a b ha hb :=
     seq_inj (by
       rw [M.seq_lift F h₃, map_mul]
