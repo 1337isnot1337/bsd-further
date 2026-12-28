@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Sort.Reorder
 
@@ -18,19 +19,23 @@ theorem fill_rule {x : Fin n → Option α} {a : α} {j i : Fin n}
     (le : j ≤ i) (anchor : x j = some a)
     (ok : ∀ k, j ≤ k → k ≤ i → (x k).isSome → x k = some a) :
     fill x i = some a := by
-  induction i using WellFoundedLT.induction with
-  | ind i ih =>
-    simp only [fill, run_succ]
+  -- Every scan state from just after j through just after i contains a.
+  let step (k : Fin n) (p : Option α) := if (x k).isSome then x k else p
+  suffices ∀ t, j.succ ≤ t → t ≤ i.succ → run n none step t = some a from
+    this i.succ (Fin.succ_le_succ_iff.mpr le) le_rfl
+  intro t
+  induction t using Fin.induction with
+  | zero => exact fun hj => absurd hj j.succ_pos.not_ge
+  | succ k ih =>
+    intro jk ki
+    have h := Fin.succ_le_succ_iff.mp jk
+    rw [run_succ]
+    unfold step
     split
-    · exact ok i le le_rfl ‹_›
-    · rename_i hn
-      have lt : j < i := le.lt_of_ne (by rintro rfl; simp [anchor] at hn)
-      let p : Fin n := ⟨i.val - 1, by omega⟩
-      have e : p.succ = i.castSucc := by ext; dsimp [p]; omega
-      rw [← e]
-      have pl : p < i := Fin.lt_def.mpr (by dsimp [p]; omega)
-      exact ih p pl (Fin.le_def.mpr (by dsimp [p]; omega))
-        (fun k jk kp => ok k jk (kp.trans pl.le))
+    · exact ok k h (Fin.succ_le_succ_iff.mp ki) ‹_›
+    · rename_i empty
+      have lt : j < k := h.lt_of_ne fun e => empty (by simp [← e, anchor])
+      exact ih (Fin.succ_le_castSucc_iff.mpr lt) (k.castSucc_le_succ.trans ki)
 
 @[wire_rule] theorem Gates.fill_wire [Bus α] [Finite (Pin α)] :
     Gates (fill (α := α) (n := n)) (65536 * (1 + width α) * n) := by
@@ -51,11 +56,11 @@ theorem deliver_rule [LinearOrder α] {keys : Fin n → α} {x : Fin n → Optio
   let σ := Tuple.sort keys
   have mono : Monotone (keys ∘ σ) := Tuple.monotone_sort keys
   have early : σ.symm j ≤ σ.symm i := by
-    by_contra! late
-    have tie := (Tuple.eq_sort_iff.mp (show σ = Tuple.sort keys from rfl)).2 _ _ late
-      (by simpa using same.symm)
-    simp at tie
-    exact tie.not_ge le
+    -- The inverse sort assigns ranks in lexicographic order of (key, index).
+    have tie : Tuple.graphEquiv₁ keys j ≤ Tuple.graphEquiv₁ keys i := by
+      change toLex (keys j, j) ≤ toLex (keys i, i)
+      exact Prod.Lex.toLex_le_toLex.mpr (.inr ⟨same, le⟩)
+    exact (Tuple.graphEquiv₂ keys).symm.monotone tie
   unfold deliver reorder sortIdx
   rw [Tuple.sort_perm]
   apply fill_rule early
