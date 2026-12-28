@@ -55,6 +55,25 @@ theorem Ind.col_map [Finite I] [Finite J] (v : Ind I) (f : I ↪ J) :
   sigCol_extend f (fun _ => f.injective.extend_apply ..)
     (fun _ hj => Function.extend_apply' _ _ _ hj)
 
+namespace PinEmb
+
+variable {K : Type} {P : Pins I} {Q : Pins J} [Finite I]
+
+def noPin (Q : Pins J) (f : I ↪ J) : PinEmb (.empty I) Q :=
+  ⟨f, show Empty ↪ Q.J from Function.Embedding.ofIsEmpty,
+    QMat.ext fun _ j => Empty.elim j⟩
+
+theorem sum_noPin [Finite K] {e : PinEmb P Q} {f : K ↪ J}
+    (hs : Split e.anc f) (hp : Function.Surjective e.pin) :
+    PinSum e (noPin Q f) :=
+  ⟨hs, fun _ j => Empty.elim j, fun j => .inl (hp j)⟩
+
+theorem sum_inl (P : Pins I) (J : Type) [Finite J] :
+    PinSum (P.mapEmb (.inl : I ↪ I ⊕ J)) (noPin _ .inr) :=
+  sum_noPin (Split.inl_inr ..) Function.surjective_id
+
+end PinEmb
+
 namespace Kit
 
 theorem M_select (s : Kit) [Finite I] (X : HMat J) (f : I → J) (q : QCol I) :
@@ -108,11 +127,8 @@ class RawPress (s : Kit) : Prop where
       s.R X q p t = d + g.payoff p t ∧
       ∀ {κ : Type} [Fintype κ] {p' : Pens κ (Term s P Y)}, p'.Nonneg →
         ∀ r : ℝ, d + g.payoff p' r ≤ s.R X q p' r
-  le_R_top {I ι : Type} [Fintype I] [Fintype ι] {P : Pins I} {Y : s.N.Ob}
-      {X} (hx : P.Legal X) (q) {p : Pens ι (Term s P Y)} (hp : p.Nonneg) (t) :
-    t * Y.rk - ∑ i, p.w i * (Y.rk - (p.tgt i).rk X) ≤ s.R X q p t
 
-export RawPress (star_raw R_spectator R_amp R_scale opt_R le_R_top)
+export RawPress (star_raw R_spectator R_amp R_scale opt_R)
 
 variable {ι : Type} [Fintype ι] {s : Kit} [Fintype I] [Fintype J]
   {P : Pins I} {Q : Pins J} {Y : s.N.Ob} {X : HMat I} {t : ℝ}
@@ -134,23 +150,30 @@ theorem R_nonneg (hx : P.Legal X) (q) {p : Pens ι (Term s P Y)} (hp : p.Nonneg)
   rw [← star_raw hx p hb fit 0]
   exact Term.rk_nonneg hx _
 
-theorem R_empty (hx : P.Legal X) (q) (Y : s.N.Ob) (t : ℝ) :
-    s.R X q (Pens.empty (L := Term s P Y)) t = max t 0 * Y.rk := by
-  rcases le_total t 0 with ht | ht
-  · rw [R_zero _ _ _ _ ht, max_eq_right ht, zero_mul]
-  rw [max_eq_left ht]
-  have hp : (Pens.empty (L := Term s P Y)).Nonneg := fun i => nomatch i
-  refine le_antisymm ?_ (by simpa using le_R_top hx q hp t)
-  obtain ⟨g, _, hd, hg, _⟩ := opt_R hx q hp t
-  have hb := g.sub_le ⊥ ⊤
-  rw [g.top, bot_sup_eq, Term.rk_bot hx, Term.rk_top hx, sub_zero, sub_zero] at hb
-  rw [hg, GapProfile.payoff, Fintype.sum_empty, sub_zero]
-  exact (add_le_of_nonpos_left hd).trans (mul_le_mul_of_nonneg_left hb ht)
+omit [s.PPRank] in
+/-- With no penalties either block is a spectator. Compare to the same
+unconstrained block instead of computing an absolute pressure. -/
+theorem R_empty_transfer (hx : P.Legal X) {Z} (hz : (Pins.empty I).Legal Z) (q : I → Signal)
+    (Y : s.N.Ob) (t : ℝ) :
+    s.R X q (Pens.empty (L := Term s P Y)) t =
+      s.R Z q (Pens.empty (L := Term s (.empty I) Y)) t := by
+  have u := PinEmb.sum_inl P I
+  have a := R_spectator u hx hz (Sum.elim q q) (p := Pens.empty (L := Term s P Y))
+    (fun i => nomatch i) t
+  have b := R_spectator u.symm hz hx (Sum.elim q q) (p := Pens.empty (L := Term s (.empty I) Y))
+    (fun i => nomatch i) t
+  refine a.symm.trans (Eq.trans ?_ b)
+  rw [Split.block, Split.block, add_comm]
+  congr 1
+  exact Pens.ext rfl (Subsingleton.elim _ _)
 
-theorem rk_session (hx : P.Legal X) (v : Ind I) (k : ℕ) (Y : s.N.Ob) :
-    (s.session P v k Y).rk X = max (v.b - s.M X v.col) 0 * Y.rk := by
+omit [s.PPRank] in
+private theorem rk_session (hx : P.Legal X) {Z} (hz : (Pins.empty I).Legal Z)
+    (v : Ind I) (k : ℕ) (Y : s.N.Ob) :
+    (s.session P v k Y).rk X =
+      s.R Z v.ask (Pens.empty (L := Term s (.empty I) Y)) (v.b - s.M X v.col) := by
   have hb : v.b = s.M X v.col + (v.b - s.M X v.col) := by ring
-  rw [← R_empty hx v.ask, ← star_raw hx _ hb (Fits.empty (lo := 0)) k, star,
+  rw [← R_empty_transfer hx hz, ← star_raw hx _ hb (Fits.empty (lo := 0)) k, star,
     Finset.univ_eq_empty, Finset.inf_empty, inf_top_eq]
 
 theorem R_lift [s.PPLaw] [s.PlugLaw] {X' : HMat J} (hx : Q.Legal X')
@@ -223,7 +246,9 @@ private theorem rk_star_lift_eq {X₁ X₂ : HMat J} (hx₁ : Q.Legal X₁) (hx�
   have mono X (hx : Q.Legal X) (hle : X ≤ Z) (hm : s.M Z v.col = s.M X v.col) :
       0 ≤ (V ⊓ W).rk X - (V ⊓ W).rk Z ∧
       (V ⊓ W).rk X - (V ⊓ W).rk Z ≤ W.rk X - W.rk Z := by
-    have hv : V.rk Z = V.rk X := by rw [rk_session hz, rk_session hx, hm]
+    have hv : V.rk Z = V.rk X := by
+      have h₀ := hx.select (PinEmb.noPin Q (.refl J))
+      rw [rk_session hz h₀, rk_session hx h₀, hm]
     constructor
     · exact sub_nonneg.mpr ((V ⊓ W).antitoneOn_rk hx hz hle)
     · have := (V ⊔ W).antitoneOn_rk hx hz hle

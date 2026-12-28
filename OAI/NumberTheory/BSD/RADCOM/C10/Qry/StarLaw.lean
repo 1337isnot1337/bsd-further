@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C10.PP.Ranks
@@ -58,9 +59,6 @@ class StarLaw (s : Kit) : Prop where
   W_nonneg {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob} {ι : Type} [Fintype ι]
       {X} (hx : P.Legal X) (z) {p : Pens ι (Term s P Y)} (hp : p.Nonneg) (t) :
     0 ≤ s.W X z p t
-  le_W_top {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob} {ι : Type} [Fintype ι]
-      {X} (hx : P.Legal X) (z) {p : Pens ι (Term s P Y)} (hp : p.Nonneg) (t) :
-    t * Y.rk - ∑ i, p.w i * (Y.rk - (p.tgt i).rk X) ≤ s.W X z p t
   F_submod {I : Type} [Fintype I] {P : Pins I} {Y : s.N.Ob}
       {X} (hx : P.Legal X) (z) (U V : Term s P Y) {t r : ℝ} (ht : 0 ≤ t) (hr : 0 ≤ r) :
     (U ⊓ V).F X z t r + (U ⊔ V).F X z t r ≤ U.F X z t r + V.F X z t r
@@ -81,7 +79,7 @@ class StarLaw (s : Kit) : Prop where
       t * V.rk X' - (s.star v k (.single (t + r) V) 0).rk X'
 
 export StarLaw (rk_star W_scale W_lift W_amp W_map locallyLipschitzOn_W
-  opt_W W_nonneg le_W_top F_le_star)
+  opt_W W_nonneg F_le_star)
 
 end Kit
 
