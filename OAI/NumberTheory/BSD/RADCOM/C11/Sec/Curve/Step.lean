@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Move
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 /-!
 # Boosting along a twist step
@@ -91,7 +92,7 @@ end SectCode
 namespace Grid
 
 variable {I Λ : Type} [Fintype I] [Finite Λ]
-  [C.Linear KB] [CodeFacts] [C.Reg] [C.Length] [C.Complete]
+  [C.Linear KB] [C.Reg] [C.Length] [C.Complete]
   (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
   {H G : Twist} {D : Finset Γ}
 
@@ -117,7 +118,7 @@ theorem step_boost (h : H.Step G D) :
     intro v hv hv0 k hk
     have card : (D.card : ℤ) = G.deg - H.deg := by rw [h.deg]; omega
     have dv w : ∃ r ∈ A.curveCode x 0 H.L w, u * r = v w :=
-      CodeFacts.code_div (G.isTwist.sub H.isTwist) card hu hz
+      code_div (G.isTwist.sub H.isTwist) card hu hz
         (by rw [← el]; exact hv w) (hv0 w)
     choose r hr er using dv
     obtain ⟨l,hl⟩ := hs.generate r hr

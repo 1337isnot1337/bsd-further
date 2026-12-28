@@ -40,9 +40,7 @@ lemma mix_record (M : z.Beam) (x i) :
   apply p.ext
   intro j
   rw [strut_ear,record_ear,record_ear]
-  apply (z.Raw z.shard).coord.injective
-  funext a
-  obtain ⟨s,r⟩ := a
+  refine Gems.Shape.sig_ext fun ⟨s,r⟩ => ?_
   rw [Scenery.strut_coord]
   simp only [z.record_coord _ (i,s), mix_encode, finsum_eq_sum_of_fintype]
   simp [Matrix.mulVec,dotProduct]
@@ -82,9 +80,7 @@ lemma strut_nat (m : ℕ) (x) : p.strut (m • 1) x = m • x := by
   apply p.ext
   intro j
   rw [strut_ear,map_nsmul]
-  apply (z.Raw z.shard).coord.injective
-  funext a
-  obtain ⟨s,r⟩ := a
+  refine Gems.Shape.sig_ext fun ⟨s,r⟩ => ?_
   rw [Scenery.strut_coord,map_nsmul]
   simp [finsum_eq_sum_of_fintype,Matrix.one_apply]
 

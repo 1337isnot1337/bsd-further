@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.T.Score.Map
 public import OAI.NumberTheory.HeckeWeil.T.Basic.Gen
@@ -229,27 +230,6 @@ lemma k_solo (p : Gets C r s c g h) (P : Price Site C)
 lemma k_hub (p : Gets C r s c g h) (P : Price Site C) (J : ℝ) :
     P.hubPrice r g J ≤ P.hubPrice r h J + ↑c := by
   simpa using! p.k_solo P (View.separates_atom (hub J) _) .zero
-
-lemma k_vanish (p : Gets C r s c g h) (hne : Nonempty (Price Site C))
-    (ht : h.tensor = 0) : g.tensor = 0 := by
-  obtain ⟨P⟩ := hne
-  have z := p.k_hub P 0
-  rwa [Price.hubPrice, Price.hubPrice,
-    (P.sc_eq_bot (sep_place h r _)).mpr ht, WithBot.bot_add, le_bot_iff,
-    P.sc_eq_bot (sep_place g r _)] at z
-
-open scoped Matrix in
-lemma k_full (p : Gets C r s c g h) (hg : g.Full)
-    (hne : Nonempty (Price Site C)) : h.Full := by
-  let := Fintype.ofFinite R
-  rw [full_iff_injective] at hg ⊢
-  intro x y he
-  have e : (x - y) ᵥ* h.T = 0 := by rw [Matrix.sub_vecMul]; exact sub_eq_zero.mpr he
-  have z := (p.k_left (Matrix.of fun _ : Unit => x - y)).k_vanish hne
-    (funext fun i => congrFun e i.2)
-  apply hg
-  rw [← sub_eq_zero, ← Matrix.sub_vecMul]
-  exact funext fun i => congrFun z ((), i)
 
 end Gets
 

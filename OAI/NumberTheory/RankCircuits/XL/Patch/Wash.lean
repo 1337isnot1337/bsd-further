@@ -218,8 +218,6 @@ theorem trans (h : Dye p w f l m) (g : Dye p w f m k) : Dye p w f l k := by
   have h' := add_mem hu (Submodule.smul_mem _ (u : ℤ_[p]) hv)
   rwa [smul_sub, sub_add_sub_cancel, smul_smul] at h'
 
-instance : Trans (Dye p w f) (Dye p w f) (Dye p w f) := ⟨trans⟩
-
 theorem append_right (h : Dye p w f l m) (k) : Dye p w f (l ++ k) (m ++ k) := by
   obtain ⟨h, u, hu⟩ := h
   refine ⟨by rw [w.mass_append, w.mass_append, h], u, ?_⟩

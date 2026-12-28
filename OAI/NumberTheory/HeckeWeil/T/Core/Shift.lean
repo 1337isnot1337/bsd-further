@@ -28,12 +28,6 @@ lemma map_supp [DecidableEq E] {L : Layout F X} {s : Finset F}
   rw [Layout.supp_map, Finset.coe_image]
   exact Set.image_mono hl
 
-omit [NormedAddCommGroup E] in
-lemma Fold.map [DecidableEq E] {s : Finset F} {w : ℝ} {f : F → E}
-    (h : Fold p (s.image f) w) :
-    Fold (p.map f) s w :=
-  ⟨h.nonneg, fun hl T => h.bound (map_supp hl f) T⟩
-
 section Price
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 variable [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]

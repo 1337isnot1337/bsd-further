@@ -101,8 +101,6 @@ theorem Same.trans (h : p.Same i a b) (k : p.Same i b c) : p.Same i a c := by
   rw [Same, ← sub_add_sub_cancel a b c]
   exact B.add h k
 
-instance : Trans (p.Same i) (p.Same i) (p.Same i) := ⟨Same.trans⟩
-
 theorem Same.tight (h : p.Same j a b) (hb : p.Tight i b) (hij : i < j) : p.Tight i a := by
   simpa using hb.add h hij
 theorem Same.bound (h : p.Same j a b) (hb : p.B i b) (hij : i ≤ j) : p.B i a := by

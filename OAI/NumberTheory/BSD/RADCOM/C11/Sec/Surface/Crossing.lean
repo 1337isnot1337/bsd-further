@@ -92,7 +92,7 @@ open Sheet SectCode OAI.NumberTheory.HeckeWeil.AR
 variable
   {Λ : Type} [Finite Λ] [Fintype I]
   {C : Sheet} [C.Linear KB] [C.Reg] [C.Length] [C.Complete]
-  {V : C.Ob} {p} {g : Grid V I Λ} {A : Atlas I Λ} [CodeFacts]
+  {V : C.Ob} {p} {g : Grid V I Λ} {A : Atlas I Λ}
 
 omit [Fintype J] in
 theorem Crossings.cost

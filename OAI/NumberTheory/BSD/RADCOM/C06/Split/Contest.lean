@@ -24,59 +24,6 @@ end
 
 variable {S : Type*}
 
-/-- Cut off a small lower tail, then peel off intervals of width δ.
-If none has positive score, the remaining upper tail retains a positive score. -/
-private theorem narrow_one
-    (σ : S → SLaw) (P : S → Prop) (f : S → ℝ) (C : ℝ) (bd : ∀ x, P x → f x ≤ C * (σ x).mass)
-    (cut : ∀ x,
-      P x
-        → ∀ t, ∃ y z,
-          P y ∧ P z ∧ f x ≤ f y + f z ∧ σ y = (σ x).restrict (Ici t) ∧ σ z = (σ x).restrict (Iio t))
-    {x : S} (hx : P x) (hf : 0 < f x)
-    {δ : ℝ} (hδ : 0 < δ)
-    : ∃ y, P y ∧ 0 < f y ∧ Narrow (σ y) δ := by
-  by_contra! bad
-  have low : Tendsto (fun t => C * (σ x).μ.real (Iio t)) atBot (𝓝 0) := by
-    simpa only [SLaw.Iio_eq, sub_self, mul_zero] using
-      ((σ x).Ici_atBot.const_sub (σ x).mass).const_mul C
-  obtain ⟨t, ht⟩ := (low.eventually (gt_mem_nhds hf)).exists
-  obtain ⟨y, z, hy, hz, hyz, ey, ez⟩ := cut x hx t
-  have hfy : 0 < f y := by
-    change C * (σ x).μ.real (Iio t) < f x at ht
-    rw [← SLaw.mass_restrict, ← ez] at ht
-    linarith only [bd z hz, hyz, ht]
-  let l (n : ℕ) := t + n * δ
-  have step (n : ℕ) : l (n + 1) = l n + δ := by dsimp [l]; push_cast; ring
-  have seq (n : ℕ) : ∃ a, P a ∧ f y ≤ f a ∧ σ a = (σ x).restrict (Ici (l n)) := by
-    induction n with
-    | zero => exact ⟨y, hy, le_rfl, by simpa [l]⟩
-    | succ n ih =>
-      obtain ⟨a, ha, hfa, ea⟩ := ih
-      obtain ⟨b, c, hb, hc, hbc, eb, ec⟩ := cut a ha (l (n + 1))
-      refine ⟨b, hb, hfa.trans (hbc.trans (add_le_of_nonpos_right ?_)), ?_⟩
-      · by_contra! hfc
-        apply bad c hc hfc
-        rw [ec, ea, step]
-        exact ⟨
-          l n,
-          ae_restrict_of_ae (ae_restrict_mem measurableSet_Ici),
-          (ae_restrict_mem measurableSet_Iio).mono fun _ ht => le_of_lt ht
-        ⟩
-      · rw [eb, ea]
-        apply SLaw.ext
-        exact (Measure.restrict_restrict measurableSet_Ici).trans
-          (congrArg _
-            (inter_eq_self_of_subset_left (Ici_subset_Ici.mpr (by rw [step]; simp [hδ.le]))))
-  have hl : Tendsto l atTop atTop :=
-    tendsto_atTop_add_const_left _ _ (tendsto_natCast_atTop_atTop.atTop_mul_const hδ)
-  have high := ((σ x).Ici_atTop.comp hl).const_mul C
-  rw [mul_zero] at high
-  obtain ⟨n, hn⟩ := (high.eventually (gt_mem_nhds hfy)).exists
-  obtain ⟨a, ha, hfa, ea⟩ := seq n
-  have bound := hfa.trans (bd a ha)
-  rw [ea, SLaw.mass_restrict] at bound
-  exact bound.not_gt hn
-
 namespace Contest
 
 variable {G : Type*} [MeasurableSpace G] (c : Contest G S)
@@ -145,15 +92,47 @@ private theorem Regular.narrow
         σ y = (σ a).restrict (Ici t) ∧ σ z = (σ a).restrict (Iio t) ∧ τ y = τ a ∧ τ z = τ a)
       {a} (ha : c.Valid a) (hpa : P a) (hfa : 0 < f a) :
       ∃ y, (c.Valid y ∧ P y ∧ τ y = τ a) ∧ 0 < f y ∧ Narrow (σ y) δ := by
-    refine narrow_one σ (fun y => c.Valid y ∧ P y ∧ τ y = τ a) f (C * (τ a).mass)
-      ?_ ?_ ⟨ha, hpa, rfl⟩ hfa hδ
-    · rintro y ⟨hy, hpy, he⟩
-      rw [mul_right_comm, ← he, mul_assoc, ← mass hy]
-      exact bd y hy hpy
-    · rintro b ⟨hb, hpb, he⟩ t
-      obtain ⟨y, z, h, ly, lz, ry, rz⟩ := split hb t
-      obtain ⟨hy, hz, hadd⟩ := cut b y z hb hpb h
-      exact ⟨y, z, ⟨h.valid_left, hy, ry.trans he⟩, ⟨h.valid_right, hz, rz.trans he⟩, hadd, ly, lz⟩
+    -- Consider right tails retaining at least half the initial score.
+    let T : Set ℝ := {t | ∃ b, c.Valid b ∧ P b ∧ τ b = τ a ∧ f a / 2 ≤ f b ∧
+      σ b = (σ a).restrict (Ici t)}
+    have bound {b E} (hb : c.Valid b) (pb : P b) (e : τ b = τ a)
+        (r : σ b = (σ a).restrict E) : f b ≤ C * (τ a).mass * (σ a).μ.real E := by
+      rw [mul_right_comm, ← SLaw.mass_restrict, ← r, ← e, mul_assoc, ← mass hb]
+      exact bd b hb pb
+    have ne : T.Nonempty := by
+      have low := ((σ a).Ici_atBot.const_sub (σ a).mass).const_mul (C * (τ a).mass)
+      rw [sub_self, mul_zero] at low
+      obtain ⟨t, ht⟩ := (low.eventually (gt_mem_nhds (half_pos hfa))).exists
+      obtain ⟨b, d, fork, eb, ed, tb, td⟩ := split ha t
+      obtain ⟨pb, pd, h⟩ := cut a b d ha hpa fork
+      have hd := bound fork.valid_right pd td ed
+      rw [SLaw.Iio_eq] at hd
+      have small : f d < f a / 2 := hd.trans_lt ht
+      exact ⟨t, b, fork.valid_left, pb, tb, by linarith only [h, small], eb⟩
+    have hT : BddAbove T := by
+      have high := (σ a).Ici_atTop.const_mul (C * (τ a).mass)
+      rw [mul_zero] at high
+      obtain ⟨u, hu⟩ := eventually_atTop.mp (high.eventually (gt_mem_nhds (half_pos hfa)))
+      refine ⟨u, ?_⟩
+      rintro t ⟨b, hb, pb, tb, fb, eb⟩
+      exact le_of_not_gt fun h => (mem_Iio.mp (hu t h.le)).not_ge (fb.trans (bound hb pb tb eb))
+    -- From just below the supremum a δ-step must lose score to the slice.
+    obtain ⟨t, ⟨b, hb, pb, tb, fb, eb⟩, ht⟩ := exists_lt_of_lt_csSup ne (sub_lt_self _ hδ)
+    obtain ⟨d, y, fork, ed, ey, td, ty⟩ := split hb (t + δ)
+    obtain ⟨pd, py, h⟩ := cut b d y hb pb fork
+    refine ⟨y, ⟨fork.valid_right, py, ty.trans tb⟩, ?_, ?_⟩
+    · by_contra! hy
+      apply (sub_lt_iff_lt_add.mp ht).not_ge
+      refine le_csSup hT ⟨d, fork.valid_left, pd, td.trans tb,
+        fb.trans (h.trans (add_le_of_nonpos_right hy)), ?_⟩
+      rw [ed, eb]
+      apply SLaw.ext
+      exact (Measure.restrict_restrict measurableSet_Ici).trans
+        (congrArg _
+          (inter_eq_self_of_subset_left (Ici_subset_Ici.mpr (le_add_of_nonneg_right hδ.le))))
+    · rw [ey, eb]
+      exact ⟨t, ae_restrict_of_ae (ae_restrict_mem measurableSet_Ici),
+        (ae_restrict_mem measurableSet_Iio).mono fun _ ht => le_of_lt ht⟩
   obtain ⟨w, ⟨hw, hpw, -⟩, hfw, hl⟩ := one c.left c.right hc.mass hc.cut_left hx hp hf
   obtain ⟨u, ⟨hu, hpu, e⟩, hfu, hr⟩ :=
     one c.right c.left (fun h => (hc.mass h).trans (mul_comm ..)) hc.cut_right hw hpw hfw

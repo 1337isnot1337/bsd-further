@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Transform
+import OAI.NumberTheory.SumRel
 
 /-!
 # Operations on degrees
@@ -62,11 +63,8 @@ instance [AddCommMonoid V] : AddCommMonoid (Deg L V) where
   | insert i s hn ih => simp [hn, ih]
 
 @[simp] lemma deg_sum [AddCommMonoid V] {ι : Type*} (s : Finset ι) (D : ι → Deg L V) (x) :
-    (∑ i ∈ s, D i).deg x = ∑ i ∈ s, (D i).deg x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hn ih => simp [hn, ih]
+    (∑ i ∈ s, D i).deg x = ∑ i ∈ s, (D i).deg x :=
+  map_sum_of_add (·.deg x) (by simp) (by simp) s D
 
 /-- Multiply values on the same regular locus, even by zero. -/
 instance [SMul ℝ V] : SMul ℝ (Deg L V) := ⟨fun a D => D.map (a • ·)⟩

@@ -14,10 +14,6 @@ variable {C : Sheet} {ι κ : Type*}
 
 variable [C.Tensor]
 
-@[simp] theorem one_obj (s) : (1 : C.Weave ι).obj s = 1 := rfl
-@[simp] theorem one_unit : (1 : C.Weave ι).unit = 1 := rfl
-@[simp] theorem one_mul_map (s t) : (1 : C.Weave ι).mul s t = 1 := rfl
-
 @[simp, wt] theorem mul_obj (S T : C.Weave ι) (s) :
     (S*T).obj s = S.obj s * T.obj s := rfl
 @[simp] theorem mul_unit (S T : C.Weave ι) :
@@ -26,9 +22,6 @@ variable [C.Tensor]
 theorem mul_mul_map (S T : C.Weave ι) (s t) :
     (S*T).mul s t = S.mul s t * T.mul s t ⊚
       interchange (S.obj s) (T.obj s) (S.obj t) (T.obj t) := rfl
-
-@[simp] theorem one_group (p : κ → Finset ι) :
-    (1 : C.Weave ι).group p = 1 := rfl
 
 namespace Good
 

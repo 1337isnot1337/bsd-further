@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 public import OAI.NumberTheory.RankCircuits.Bose.Mask
 public import OAI.NumberTheory.RankCircuits.PriceGeometry.Basic
+import OAI.NumberTheory.SumRel
 
 /-! # Basic estimates of the scalar model -/
 
@@ -101,10 +102,8 @@ lemma model_attach_many (r : Pair S) (H : Finset (Pair S))
     exact via.trans (add_le_add (ih fun _ h => hq _ (by simp [h])) le_rfl)
 
 lemma ereal_coe_sum {I : Type*} (s : Finset I) (f : I → ℝ) :
-    (↑(∑ i ∈ s, f i) : EReal) = ∑ i ∈ s, (f i:EReal) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih => rw [Finset.sum_insert hi,Finset.sum_insert hi,EReal.coe_add,ih]
+    (↑(∑ i ∈ s, f i) : EReal) = ∑ i ∈ s, (f i:EReal) :=
+  map_sum_of_add Real.toEReal EReal.coe_zero EReal.coe_add s f
 
 lemma model_bound (r : Pair S) (F : Finset (Pair S))
     (h : ∀ p ∈ F, p.score < r.score ∨ p = r) :

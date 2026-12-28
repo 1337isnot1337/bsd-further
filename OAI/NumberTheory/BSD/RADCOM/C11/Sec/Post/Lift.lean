@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Surface.Spec
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 public import OAI.NumberTheory.BSD.RADCOM.C05.EI.Defs
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Post.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.SystemClosed
@@ -90,7 +89,7 @@ lemma delta_lift (P : F V.Lat) (b : ℝ)
   have he : r =ᵐ[volume] (g.deltaLat A x).slab P := key.mono fun _ ht ↦ ht.2
   exact ⟨⟨key.mono (fun _ ht ↦ ht.1),hi.congr he⟩,hr.trans_eq (integral_congr_ae he)⟩
 
-variable [C.Ab] [C11EC.CodeFacts]
+variable [C.Ab]
 
 lemma delta_dot {Y} (hY : (g.dLat A).Reg Y) :
     (zSq x).dot ((g.dLat A).deg Y) = (g.deltaLat A x).deg Y :=
@@ -200,7 +199,7 @@ theorem d_lift (P : F V.Lat) (b : (I → ℤ) → ℝ) (hb : ∀ z n, b z ≤ (h
 
 end SurfaceData
 
-public theorem eval_criterion [C11EC.CodeFacts]
+public theorem eval_criterion
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid V I Λ) (A : Atlas I Λ)
@@ -220,7 +219,7 @@ public theorem eval_criterion [C11EC.CodeFacts]
 
 namespace SurfaceData
 
-variable (h : g.SurfaceData A) [C.Ab] [C11EC.CodeFacts]
+variable (h : g.SurfaceData A) [C.Ab]
 
 include h
 
@@ -267,7 +266,7 @@ theorem integralBound : (g.dLat A).IntegralBound (g.euler A) () := by
 
 end SurfaceData
 
-public theorem d_good [C11EC.CodeFacts]
+public theorem d_good
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid V I Λ) (A : Atlas I Λ)
@@ -280,7 +279,7 @@ public theorem d_good [C11EC.CodeFacts]
 Passing from the scalar domain to the d domain does not change
 charged calls for charges on d-regular cuts.
 -/
-public theorem addCuts_H_delta [C11EC.CodeFacts]
+public theorem addCuts_H_delta
     {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Ab]
     {V : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
     (g : Grid V I Λ) (A : Atlas I Λ)

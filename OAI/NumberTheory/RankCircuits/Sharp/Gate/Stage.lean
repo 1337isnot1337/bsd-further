@@ -2,6 +2,7 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Gate.Planes
+import OAI.NumberTheory.SumRel
 
 @[expose] public section
 noncomputable section
@@ -103,13 +104,7 @@ lemma cut (h : R.Tot f x) (n : Normal R.S) (c : ℝ) :
 lemma sum {J : Type*} {f : J → R.I → R.A} {x : J → R.A} {s : Finset J}
     (h : ∀ j ∈ s, R.Tot (f j) (x j)) :
     R.Tot (fun i => ∑ j ∈ s, f j i) (∑ j ∈ s, x j) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa only [Finset.sum_empty] using R.zero
-  | @insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    exact R.add (h a (Finset.mem_insert_self ..))
-      (ih (fun j hj => h j (Finset.mem_insert_of_mem hj)))
+  simpa only [Finset.sum_fn] using sum_rel (R := R.Tot) R.zero R.add h
 
 end Tot
 

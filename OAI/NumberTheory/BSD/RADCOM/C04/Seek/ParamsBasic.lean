@@ -5,7 +5,6 @@ import OAI.NumberTheory.RankCircuits.Cash.L
 
 public section
 noncomputable section
-@[local lcash_rule lhs] private lemma big_num : (1e100 : ℝ) = 10^100 := by norm_num
 namespace OAI.NumberTheory.BSD.RADCOM.Find
 
 /-! ### Identities -/

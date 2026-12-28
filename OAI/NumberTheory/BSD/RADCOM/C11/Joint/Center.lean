@@ -3,7 +3,6 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Joint.Service
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Service.Basic
-public import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.Persistence
 import OAI.NumberTheory.BSD.RADCOM.Selector.Length
 import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Degree.BasicProof
@@ -37,7 +36,6 @@ variable
   {C : Sheet} [C.Ab] [C.Length] [C.Complete] [C.Linear KB]
   {W : C.Ob} {I Λ : Type} [Fintype I] [DecidableEq I] [Fintype Λ]
   (g : Grid W I Λ) (A : Atlas I Λ)
-variable [C11EC.CodeFacts]
 
 public theorem centeredEuler_eq (hr : W.rk = 1)
     : g.centeredEuler A = g.euler A - ((g.dLat A).deg ⊤).Q ((g.dLat A).deg ⊤) :=
