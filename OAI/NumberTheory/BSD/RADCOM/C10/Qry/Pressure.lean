@@ -99,8 +99,7 @@ theorem rawPress : r.limit.RawPress where
   star_raw hx _ p _ hb _ fit k := r.star_raw_result hx p hb fit k
   R_spectator u _ _ hx _ hz q _ hp t := r.spectator_result u hx hz q hp t
   R_amp hx q _ hp t Z := r.amp_result hx q hp t Z
-  opt_R hx q _ hp t := (r.profile_result hx q hp t).1
-  le_R_top hx q _ hp t := (r.profile_result hx q hp t).2
+  opt_R hx q _ hp t := r.profile_result hx q hp t
   R_scale hx q _ hp t c hc := by
     let z : Z G := Z.tau (Real.log c * 2)
     have hs : z.s = (c : ℍ) := by
