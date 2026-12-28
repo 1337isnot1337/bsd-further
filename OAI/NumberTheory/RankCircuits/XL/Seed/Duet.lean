@@ -139,6 +139,21 @@ def stillTest (cop : Nat.Coprime (Nat.card G) p) : Test p G where
       (fun _ hb ↦ e.right.map_fixed hb)
       (fun c hc ↦ e.right.reach cop (h.surj e.surj) hc (e.surj c))
 
+/-- To lift a fixed value through a map it suffices to intertwine the generator. -/
+lemma Dance.reach_powers (r : Dance G A) (s : Dance G B) (g : G)
+    (v : ∀ x, i (r g x) = s g (i x))
+    (cop : Nat.Coprime (Nat.card (Subgroup.zpowers g)) p) (h : Pale p B)
+    {b : B} (hb : b ∈ s.fixed (.zpowers g)) (pre : b ∈ i.range) :
+    ∃ a ∈ r.fixed (.zpowers g), i a = b := by
+  have m : i ∈ (r.duet s).fixed (.zpowers g) := by
+    rw [fixed_powers,AddMonoidHom.mem_ker,delta_apply,sub_eq_zero,duet_fix]
+    exact v
+  let H := Subgroup.zpowers g
+  have u : (r.pre H.subtype).Sync (s.pre H.subtype) i :=
+    fun a ↦ (duet_fix _ _).mp (m _ a.2)
+  obtain ⟨a,ha,eq⟩ := u.reach cop h (still_mem.mpr fun x ↦ hb _ x.2) pre
+  exact ⟨a,fun x hx ↦ still_mem.mp ha ⟨x,hx⟩,eq⟩
+
 lemma Dance.Sync.retract (u : r.Sync s i) (cop : Nat.Coprime (Nat.card G) p)
     (h : Pale p B) (mono : Injective i) :
     ∃ f : B →+ A, s.Sync r f ∧ LeftInverse f i := by

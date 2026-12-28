@@ -162,9 +162,6 @@ theorem tensor_mono (hx : x ≤ z) (hy : y ≤ w) : x*y ≤ z*w := by
   rw [mul_def, mul_def, ← host_eq hx, ← host_eq hy]
   exact NFlag.add_le_add ((push_rr _ _).mono rfl hx) ((push_ll _ _).mono rfl hy) rfl
 
-instance : MulLeftMono C.NFlag := ⟨fun _ _ _ => tensor_mono le_rfl⟩
-instance : MulRightMono C.NFlag := ⟨fun _ _ _ h => tensor_mono h le_rfl⟩
-
 theorem rr_add_mul (h : x.host = y.host) (z : C.NFlag) :
     x.rr z.host + y*z = (x+y)*z := by
   rwₒ [rr_eq, mul_add_mul, anchor_add, NFlag.shift_zero]
@@ -233,9 +230,6 @@ variable {C : Sheet} [C.Length] [C.Complete]
   {x y z w : C.NFlag}
 
 instance (x y : C.NFlag) : IsFiniteMeasure (x.displ y) := by
-  flag_at x.host; infer_instance
-
-instance (x : C.NFlag) : IsFiniteMeasure x.law := by
   flag_at x.host; infer_instance
 
 protected theorem displ_abs (x y : C.NFlag) :

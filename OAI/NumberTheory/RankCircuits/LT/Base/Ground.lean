@@ -46,12 +46,6 @@ instance : Algebra.IsAlgebraic (Ground r) (Air r) := by
   cases r <;> dsimp [Air, Ground] <;> infer_instance
 instance : IsAlgClosed (Air r) := by cases r <;> dsimp [Air] <;> infer_instance
 
-scoped instance (p : ℕ) [Fact p.Prime] : MeasurableSpace ℚ_[p] := borel _
-scoped instance (p : ℕ) [Fact p.Prime] : BorelSpace ℚ_[p] := ⟨rfl⟩
-
-scoped instance : MeasurableSpace (Ground r) := borel _
-scoped instance : BorelSpace (Ground r) := ⟨rfl⟩
-
 lemma Ground.dense : DenseRange (fun x : ℚ => (x : Ground r)) := by
   cases r with
   | none => exact Rat.denseRange_cast (𝕜:=ℝ)
@@ -93,5 +87,3 @@ lemma norm_galAir (g : GalAir r) (x : Air r) : ‖g x‖ = ‖x‖ := by
 
 @[simp] lemma airLoc_some (p : Nat.Primes) : airLoc (some p) = loc p := rfl
 @[simp] lemma liftAir_some (p : Nat.Primes) : liftAir (some p) = via p := rfl
-@[simp] lemma liftAir_none : liftAir none = arch := rfl
-@[simp] lemma airLoc_conj : airLoc none Complex.conjAe = conjInf := rfl

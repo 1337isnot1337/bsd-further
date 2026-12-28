@@ -70,12 +70,8 @@ variable {p : Param} {ι : Type} [Fintype ι] [FlagTheory.{u}] {L : Type u} [Ran
 def price (n : ℕ) (i : ι) (I : Seg r.Tan) :=
   p.P^20 * localErr (r.ν (some i)) (r.predictor n) (r.signal n i) I
 
-lemma price_budget (n i) : Budget (r.price n i) where
-  nn _ := mul_nonneg (pow_pos p.P_pos _).le (localErr_nn ..)
-  split _ _ h := by
-    unfold price
-    rw [← mul_add]
-    exact mul_le_mul_of_nonneg_left ((localErr_budget ..).split _ h) (pow_pos p.P_pos _).le
+lemma price_budget (n i) : Budget (r.price n i) :=
+  Budget.const_mul (pow_pos p.P_pos 20).le (localErr_budget ..)
 
 lemma window [Nonempty ι] :
     ∃ i j, i ≠ j ∧ ∃ (I : Seg r.Tan) (n : ℕ), r.Early n I ∧
@@ -97,16 +93,10 @@ lemma window [Nonempty ι] :
       ((r.price_budget n i).mono le_top).trans ((Finset.single_le_sum
         (fun j _ => (r.price_budget n j).nn ⊤) (Finset.mem_univ i)).trans (total n))⟩)
   choose d tend using lim
-  have db i : Budget (d i) := by
-    refine ⟨fun I => ge_of_tendsto' (tend i I) (fun n => (r.price_budget n i).nn _), ?_⟩
-    intro I x h
-    exact le_of_tendsto_of_tendsto' ((tend i _).add (tend i _)) (tend i I)
-      fun n => (r.price_budget n i).split I h
+  have db i : Budget (d i) :=
+    Budget.of_tendsto (cost := fun n => r.price n i) (tend i) (fun n => r.price_budget n i)
   let m (i : ι) (I : Seg r.Tan) := I.d (r.ν (some i))
-  have bg : Budget (fun I => N ι * G I) := by
-    refine ⟨fun I => mul_nonneg hn.le (b.nn I), fun I x h => ?_⟩
-    rw [← mul_add]
-    exact mul_le_mul_of_nonneg_left (b.split I h) hn.le
+  have bg : Budget (fun I => N ι * G I) := b.const_mul hn.le
   have win : N ι * G ⊤ < ∑ i, (m i ⊤ - d i ⊤) := by
     rw [Finset.sum_sub_distrib, lt_sub_iff_add_lt]
     have h : ∑ i, m i ⊤ = N ι := by

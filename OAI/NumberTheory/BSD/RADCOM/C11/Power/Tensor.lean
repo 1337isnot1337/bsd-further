@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Tensor
 public import OAI.NumberTheory.BSD.RADCOM.C11.Power.Defs
@@ -121,18 +122,15 @@ theorem Amp.tensor {ι κ : Type*} [Finite ι] [Finite κ] {a b : C.Stack ι}
     (hf : f.Amp f' a b) (hg : g.Amp g' c d) :
     (f.tensor g).Amp (f'.tensor g') (a.tensor c) (b.tensor d) where
   src := hf.src.tensor hg.src
-  valid _ := hf.src.tensor hg.src
   total := hf.total.tensor hg.total
   base := by simp [hf.base, hg.base]
   gr := by simp [hf.gr, hg.gr]
-  base_part _ := by simp [hf.base_part, hg.base_part]
-  gr_part _ := by simp [hf.gr_part, hg.gr_part]
   inc i := by
     rw [Stack.tensor_inc, Stack.tensor_inc]
     exact (hf.inc i.1).tensor (hg.inc i.2)
-  pr i := by
-    rw [Stack.tensor_pr, Stack.tensor_pr]
-    exact (hf.pr i.1).tensor (hg.pr i.2)
+  pr_lo i := by
+    rw [Stack.tensor_pr]
+    exact ((hf.pr i.1).tensor (hg.pr i.2)).lo
 
 variable [C.Rectangle]
 

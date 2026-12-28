@@ -75,13 +75,6 @@ lemma fit_array [Full F] (I : Slots) (X : 𝓔) :
     erw [Frame.eval_par, Frame.eval_id, fit_eval]
   · rfl
 
-def singletonUnit (F : Frame) [Copies F] [Full F] (I : Slots) [Subsingleton I] :
-    F.copy I ⟶ᵍ F.unit :=
-  realize _ _ (fun ω =>
-    (F.write I ω).symm.trans
-      ⟨fun _ => F.dot ω, fun _ => Classical.choice I.ne,
-       fun _ => Subsingleton.elim .., fun _ => Subsingleton.elim ..⟩)
-
 def nurseryUnit (F : Frame) [Copies F] [Full F] (D : τ → Slots) :
     nursery F D empty ⟶ᵍ (Mark.frame F τ).unit :=
   rowOnly (singletonUnit F (seeds D empty)) _

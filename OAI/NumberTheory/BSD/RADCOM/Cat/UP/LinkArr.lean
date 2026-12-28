@@ -298,15 +298,6 @@ theorem shortExact [F.ExactOn] (h : l.Arr m f a) (k : m.Arr n g b)
 
 end Arr
 
-section
-variable (l m n p : F.UPLink) (e : ∀ᶠ i in (U : Filter ι), l.src i = m.src i)
-
-theorem arr_id_cmp : l.arr m (fun i => (l.src i).id) = l.cmp m := by
-  rw [arr_def, UP.arr_id l.fits]
-  exact Link.arr_id_cmp _ _ rfl
-
-end
-
 theorem Arr.cmp_left (h : l.Arr m f a) (e : ∀ᶠ i in (U : Filter ι), n.src i = l.src i) :
     n.Arr m f (a ⊚ n.cmp l) :=
   (h.comp (arr_cmp e)).congr (by
@@ -334,8 +325,6 @@ namespace Same
 theorem refl (l : F.UPLink) : Same l l := rfl
 
 theorem symm (h : l.Same m) : m.Same l := Eq.symm h
-
-theorem trans (h : l.Same m) (k : m.Same n) : l.Same n := Eq.trans h k
 
 theorem toLink (h : l.Same m) : l.toLink = m.toLink := h
 
@@ -396,9 +385,6 @@ variable (l : F.UPLink) (e : ∀ᶠ i in (U : Filter ι), l.src i = X i)
 def replaceSrc : F.UPLink :=
   ofLink l.toLink (l.fits.congr e) (UP.ob_congr e).symm
 
-@[wt, simp] theorem src_replaceSrc : (l.replaceSrc e).src = X := rfl
-@[wt, simp] theorem tgt_replaceSrc : (l.replaceSrc e).tgt = l.tgt := rfl
-@[simp] theorem iso_replaceSrc : (l.replaceSrc e).iso = l.iso := rfl
 @[simp] theorem toLink_replaceSrc : (l.replaceSrc e).toLink = l.toLink :=
   toLink_ofLink ..
 
@@ -416,10 +402,6 @@ def post : F.UPLink :=
     iso := a ⊚ l.iso
     iso_on := h.comp l.iso_on
     isIso := j.comp l.isIso (l.tgt_iso.trans h.src.symm) }
-
-@[simp, wt] theorem src_post : (l.post h j).src = l.src := rfl
-@[simp, wt] theorem tgt_post : (l.post h j).tgt = y := rfl
-@[simp] theorem iso_post : (l.post h j).iso = a ⊚ l.iso := rfl
 
 @[simp] theorem cmp_post : l.cmp (l.post h j) = a := by
   have : l.cmp (l.post h j) ⊚ l.iso = a ⊚ l.iso :=

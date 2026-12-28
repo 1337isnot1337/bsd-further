@@ -27,9 +27,6 @@ namespace Sub
 def pullHom (U : X.Sub) (f : Y ⟶ X) : (U.pull f).space ⟶ U.space :=
   U.lift ((U.pull f).ι ≫ f) (fun x => x.2)
 
-@[simp] lemma pullHom_apply (U : X.Sub) (f : Y ⟶ X) {R} (x : (U.pull f).space R) :
-    U.pullHom f x = ⟨f x.1, x.2⟩ := rfl
-
 def pullIso (U : X.Sub) (e : Y ≅ X) : (U.pull e.hom).space ≅ U.space where
   hom := U.pullHom e.hom
   inv :=
@@ -37,9 +34,6 @@ def pullIso (U : X.Sub) (e : Y ≅ X) : (U.pull e.hom).space ≅ U.space where
       (fun x => show U (e.hom (e.inv x.1)) by rw [hom_inv_apply]; exact x.2)
   hom_inv_id := Hom.ext _ _ (fun x => Subtype.ext (inv_hom_apply e x.1))
   inv_hom_id := Hom.ext _ _ (fun x => Subtype.ext (hom_inv_apply e x.1))
-
-@[simp] lemma pullIso_hom (U : X.Sub) (e : Y ≅ X) :
-    (U.pullIso e).hom = U.pullHom e.hom := rfl
 
 def isoOfEq (U V : X.Sub) (h : U = V) : U.space ≅ V.space where
   hom := U.incl V h.le
@@ -53,9 +47,6 @@ def isoOfTop {U : X.Sub} (h : U = ⊤) : U.space ≅ X where
   hom_inv_id := rfl
   inv_hom_id := rfl
 
-@[simp] lemma isoOfTop_hom {U : X.Sub} (h : U = ⊤) :
-    (isoOfTop h).hom = U.ι := rfl
-
 def topIso (X : Space A) : (⊤ : X.Sub).space ≅ X := isoOfTop rfl
 
 def infIso (U V : X.Sub) : (U ⊓ V).space ≅ (V.pull U.ι).space where
@@ -63,12 +54,6 @@ def infIso (U V : X.Sub) : (U ⊓ V).space ≅ (V.pull U.ι).space where
   inv := (U ⊓ V).lift ((V.pull U.ι).ι ≫ U.ι) (fun x => ⟨x.1.2, x.2⟩)
   hom_inv_id := rfl
   inv_hom_id := rfl
-
-@[simp] lemma infIso_hom_apply (U V : X.Sub) {R} (x : (U ⊓ V).space R) :
-    (U.infIso V).hom x = ⟨⟨x.1,x.2.1⟩,x.2.2⟩ := rfl
-
-@[simp] lemma infIso_inv_apply (U V : X.Sub) {R} (x : (V.pull U.ι).space R) :
-    (U.infIso V).inv x = ⟨x.1.1,x.1.2,x.2⟩ := rfl
 
 def swapIso (U V : X.Sub) : (V.pull U.ι).space ≅ (U.pull V.ι).space :=
   (U.infIso V).symm ≪≫ isoOfEq _ _ (inf_comm ..) ≪≫ V.infIso U
@@ -111,7 +96,6 @@ lemma IsAffine.admissible (h : X.IsAffine) : X.Admissible :=
   (Atlas.top (ι := Unit) h).admissible
 
 instance instPtAdmissible : (pt A).Admissible := (IsAffine.pt A).admissible
-instance instSpecAdmissible [Algebra A B] : (Spec A B).Admissible := (IsAffine.spec A B).admissible
 
 variable {Y' : Space B} {φ : A →+* B}
 

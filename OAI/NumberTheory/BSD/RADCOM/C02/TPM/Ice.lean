@@ -200,24 +200,4 @@ lemma Ice.radial_mono (p : Ice S K) (hd : ∀ x y, p.dist x y = dist x y) (h : C
   rw [← Layout.map_comp, e, div_mul_eq_mul_div, mul_div_assoc] at a
   exact (div_le_iff₀' hr).mpr a
 
-lemma Ice.hom_of_nat (p : Ice S K) (hd : ∀ x y, p.dist x y = dist x y) (h : Charts S)
-    (T : X → K)
-    (hn : ∀ (n : ℕ), 0 < n → ∀ L : Layout S X,
-      p.real (L.map ((n:ℝ) • ·)) T ≤ n * p.real L T)
-    (L : Layout S X) {r : ℝ} (hr : 0 < r) :
-    p.real (L.map (r • ·)) T = r * p.real L T := by
-  have aux (M : Layout S X) {s : ℝ} (hs : 0 < s) :
-      p.real (M.map (s • ·)) T ≤ s * p.real M T := by
-    obtain ⟨n,hns⟩ := exists_nat_gt s
-    have hnp := hs.trans hns
-    exact (div_le_iff₀' hs).mp ((p.radial_mono hd h M T hs hnp hns.le).trans
-      ((div_le_iff₀' hnp).mpr (hn n (by exact_mod_cast hnp) M)))
-  apply le_antisymm (aux L hr)
-  have a := aux (L.map (r • ·)) (inv_pos.mpr hr)
-  have e : ((r⁻¹ • ·) : S → S) ∘ (r • ·) = id :=
-    funext fun _ => by
-      rw [Function.comp_apply, ← h.mul (inv_pos.mpr hr).le hr.le,
-        inv_mul_cancel₀ hr.ne', h.one, id]
-  rwa [← Layout.map_comp, e, Layout.map_id, le_inv_mul_iff₀ hr] at a
-
 end OAI.NumberTheory.BSD.RADCOM.TPM

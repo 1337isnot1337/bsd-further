@@ -41,14 +41,6 @@ variable (u : ∀ i, Matrix (m i) n R) (v : ∀ i, Matrix n (m i) R)
 @[simp] lemma srow_apply (i a b) : srow f i a b = f ⟨i,a⟩ b := rfl
 @[simp] lemma scol_apply (i a b) : scol g i a b = g a ⟨i,b⟩ := rfl
 
-@[simp] lemma srows_apply (a b) : srows u a b = u a.1 a.2 b := rfl
-@[simp] lemma scols_apply (a b) : scols v a b = v b.1 a b.2 := rfl
-
-@[simp] lemma srows_srow : srows (srow f) = f := rfl
-@[simp] lemma scols_scol : scols (scol g) = g := rfl
-@[simp] lemma srow_srows : srow (srows u) = u := rfl
-@[simp] lemma scol_scols : scol (scols v) = v := rfl
-
 lemma srow_map (φ : R → S) (i) : srow (f.map φ) i = (srow f i).map φ := rfl
 lemma scol_map (φ : R → S) (i) : scol (g.map φ) i = (scol g i).map φ := rfl
 

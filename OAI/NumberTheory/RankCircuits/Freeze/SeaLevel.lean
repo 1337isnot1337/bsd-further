@@ -65,7 +65,7 @@ theorem low {d} (pos : 1 ≤ d) (f : Fall z.E d x)
     rw [show x.h.panel.c = std x.c by standardize; rfl,← f.arrive]
     exact aboard_sail fair
   refine ⟨m, sailed, ?_⟩
-  obtain ⟨g,agg⟩ := f.retreat _ pos v.ready v.clock (by trop only [v.time]) rfl R.k
+  obtain ⟨g,agg⟩ := f.retreat _ pos v.ready (by trop only [v.time]) rfl R.k
   obtain ⟨D,r,gamma,fund⟩ := q.fund d pos _ i (by rw [ei]) g
   rw [show R.t - std (d:ℝ) = ifst (R.clocks x.h.panel) by
     rw [clocks_a,sub_eq_add_neg]; congr 1; standardize; exact f.low.symm] at fund

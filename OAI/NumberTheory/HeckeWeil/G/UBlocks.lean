@@ -108,7 +108,6 @@ instance : Blocks (web U W) where
     rw [assoc_total, inv_total, fuse_total, id_total, par_total, seq_total]
     exact ((lim_stack I fun j => st J (a j)).gact _).eq
       (lim_stack (I.prod J) fun jk => (a jk.1 jk.2).lim_rep) fun _ => Blocks.fuse_stack ..
-  mix_id I _ a := (a.lim_rep.gmix I _).eq a.lim_rep fun _ => Blocks.mix_id ..
   mix_trans I _ g h a := (a.lim_rep.gmix I _).eq
     ((a.lim_rep.gmix I g).gmix I h) fun _ => Blocks.mix_trans ..
   mix_inf I _ g a b := ((a.lim_rep.inf b.lim_rep).gmix I g).eq

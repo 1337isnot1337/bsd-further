@@ -18,23 +18,7 @@ scoped notation "ℂˢ" => fixed Complex
 @[coe, internal] def hcOfReal (x : ℝˢ) : ℂˢ := ★(↑x)
 instance : CoeHTCT ℝˢ ℂˢ := ⟨hcOfReal⟩
 
-abbrev hcOfRealHom : ℝˢ →+* ℂˢ where
-  toFun := hcOfReal
-  map_zero' := by standardize; simp
-  map_one' := by standardize; simp
-  map_add' := by standardize; simp
-  map_mul' := by standardize; simp
-
 @[internal] def hnorm {α : Type u} [Norm α] (x : Hy α) : ℝˢ := ★(‖x‖)
-
-instance : SMul ℝˢ ℂˢ := ⟨fun x y => ★(x • y)⟩
-
-instance : Algebra ℝˢ ℂˢ where
-  algebraMap := hcOfRealHom
-  commutes' _ _ := mul_comm _ _
-  smul_def' := by standardize; intro x y; exact Algebra.smul_def x y
-
-@[simp] theorem halgebraMap_complex (x : ℝˢ) : algebraMap ℝˢ ℂˢ x = ↑x := rfl
 
 @[simp, norm_cast] theorem hcOfReal_inj {x y : ℝˢ} : (x : ℂˢ) = ↑y ↔ x=y := by
   standardize

@@ -17,6 +17,9 @@ abbrev Family (r : σ → Meter S τ) (X : Mark.frame F τ) := ∀ a, (r a).W X
 /-- Isomorphic to a fixed finite row set. -/
 def Tiny (A : F) : Prop := ∃ I : Slots, Nonempty (F.copy I ⟶ᵍ A)
 
+lemma Tiny.unit (F : Frame) [Copies F] [Full F] : Tiny F.unit :=
+  ⟨Slots.of Unit, ⟨singletonUnit F (Slots.of Unit)⟩⟩
+
 open Filter
 open scoped Topology
 
