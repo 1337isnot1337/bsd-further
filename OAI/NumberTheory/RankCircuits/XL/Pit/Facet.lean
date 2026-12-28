@@ -1,5 +1,7 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Pit.Face
+import OAI.NumberTheory.RankCircuits.XL.Gal.Still
 
 @[expose] public section
 noncomputable section
@@ -15,24 +17,11 @@ private lemma done_diag (goal : ∀ s : Face p, HasChart s.r) (r : LRes p p)
   have hf : r.rho (frob p) 1 0 = 0 :=
     (commute_diagonal ht hu (pair_ne hp r ht) (by
       rw [← map_mul, frob_mul_tau, map_mul, map_pow, diagonal_pow ht hu])).1
-  have one : r.rho 1 1 0 = 0 := by rw [map_one]; rfl
-  let S : Subgroup (G p) :=
-    { carrier := {g | r.rho g 1 0 = 0}
-      one_mem' := one
-      mul_mem' := fun {g h} (hg : r.rho g 1 0 = 0) (hh : r.rho h 1 0 = 0) =>
-        show r.rho (g*h) 1 0 = 0 by rw [map_mul,mm,hg,hh,zero_mul,mul_zero,add_zero]
-      inv_mem' := fun {g} (hg : r.rho g 1 0 = 0) =>
-        show r.rho g⁻¹ 1 0 = 0 by
-          have ne := char_ne (ω p) g
-          rw [← pair_eq r hg,mul_ne_zero_iff] at ne
-          have hz : r.rho (g*g⁻¹) 1 0 = 0 := by rw [mul_inv_cancel]; exact one
-          rw [map_mul,mm,hg,zero_mul,zero_add] at hz
-          exact (mul_eq_zero.mp hz).resolve_left ne.2 }
-
-  have hc : IsClosed (S : Set (G p)) :=
-    isClosed_eq (r.continuous.matrix_elem 1 0) continuous_const
-  have he := gloc_generates p S hc hw ht hf
-  exact goal ⟨hp,r,fun g => show g ∈ S by rw [he]; trivial,hu⟩
+  refine goal ⟨hp, r, ?_, hu⟩
+  apply Gal.Still.gloc_ind (fun g => r.rho g 1 0 = 0) hw ht hf
+  · exact isClosed_eq (r.continuous.matrix_elem 1 0) continuous_const
+  · intro g h hg hh
+    rw [map_mul, mm, hg, hh, zero_mul, mul_zero, add_zero]
 
 lemma done_upper (hp : 2 < (p : ℕ)) (goal : ∀ s : Face p, HasChart s.r) (r : LRes p p)
     (hw : ∀ g ∈ wild p, r.rho g 1 0 = 0)

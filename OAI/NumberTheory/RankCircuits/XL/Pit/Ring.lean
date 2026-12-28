@@ -43,9 +43,6 @@ def H : Subgroup (G p) where
 lemma wild_le : wild p ≤ L.H :=
   fun _ hg => ⟨wild_le_inertia p hg, tame_wild hg _⟩
 
-lemma tau_pow : tau p ^ L.e ∈ L.H :=
-  ⟨pow_mem (tau_mem p) _, by rw [tame_pow (tau_mem p), ZMod.natCast_self, zero_mul]⟩
-
 lemma ω_eq {g : G p} (hg : g ∈ L.H) : ω p g = 1 := by
   have d : ((p : ℕ)-1) ∣ L.e := by rw [L.size]; exact dvd_mul_left _ _
   apply (algebraMap (F p) (kL p)).injective
@@ -81,45 +78,37 @@ lemma refine (S : Set (G p)) (ho : IsOpen S) (hw : (wild p : Set (G p)) ⊆ S) :
   obtain ⟨g,hg,ng⟩ := Set.not_subset.mp (fun h => hn ⟨L,h⟩)
   exact ⟨g,hg.1,ng, by rw [← tame_cast L.tame (dvd_mul_right _ _), hg.2, map_zero]⟩
 
-lemma prod_shift {M : Type*} [CommMonoid M] (f : ℕ → M) {n : ℕ} (h : f n = f 0) :
-    ∏ i ∈ Finset.range n, f (i+1) = ∏ i ∈ Finset.range n, f i := by
-  cases n with
-  | zero => simp
-  | succ n =>
-    rw [Finset.prod_range_succ, h, Finset.prod_range_succ']
-
-private lemma inertia_hold {x : QL p} (hw : ∀ g ∈ wild p, g x = x)
-    (ht : tau p x = x) : ∀ g ∈ inertia p, g x = x := by
-  let H := MulAction.stabilizer (G p) x
-  have hc : IsClosed (H : Set (G p)) :=
-    isClosed_eq (locally_eval ℚ_[p] x).continuous continuous_const
-  exact fun _ hg => inertia_generates p H hc hw ht hg
+/-- Choose representatives that inertia permutes up to right multiplication by `L.H`. -/
+lemma tame_representatives :
+    ∃ t : ZMod L.e → G p, ∀ g ∈ inertia p, ∃ σ : Equiv.Perm (ZMod L.e),
+      ∀ i, ∃ h : L.H, g * t i = t (σ i) * h.val := by
+  choose t ht he using tame_onto L.tame
+  refine ⟨t, fun g hg => ⟨Equiv.addLeft (North.tame p L.e g), fun i => ?_⟩⟩
+  let j := North.tame p L.e g + i
+  have hm : (t j)⁻¹ * (g * t i) ∈ L.H := by
+    refine ⟨mul_mem (inv_mem (ht j)) (mul_mem hg (ht i)), ?_⟩
+    rw [tame_mul (inv_mem (ht j)) (mul_mem hg (ht i)), tame_inv (ht j),
+      tame_mul hg (ht i), he, he]
+    exact neg_add_cancel j
+  exact ⟨⟨_, hm⟩, (mul_inv_cancel_left (t j) (g * t i)).symm⟩
 
 lemma norm_e {x : QL p} (hx : x ≠ 0) (h : ∀ g : L.H, g.val x = x) :
     ∃ n : ℤ, ‖x‖ ^ L.e = ‖((p : ℕ) : QL p)‖ ^ n := by
-  let y := ∏ i ∈ Finset.range L.e, (tau p ^ i) x
-  have hy : ‖y‖ = ‖x‖ ^ L.e := by simp only [y,norm_prod,norm_gloc,Finset.prod_const,Finset.card_range]
+  letI : NeZero L.e := ⟨L.ne⟩
+  obtain ⟨t, ht⟩ := L.tame_representatives
+  let y := ∏ i, t i x
+  have hy : ‖y‖ = ‖x‖ ^ L.e := by
+    simp only [y, norm_prod, norm_gloc, Finset.prod_const, Finset.card_univ, ZMod.card]
   rw [← hy]
-  have yn : y ≠ 0 := norm_ne_zero_iff.mp (by rw [hy]; exact pow_ne_zero _ (norm_ne_zero_iff.mpr hx))
+  have yn : y ≠ 0 := norm_pos_iff.mp (hy.symm ▸ pow_pos (norm_pos_iff.mpr hx) L.e)
   apply unram_zpow yn
-  apply inertia_hold
-  · intro g hg
-    dsimp [y]
-    rw [map_prod]
-    refine Finset.prod_congr rfl (fun i _ => ?_)
-    let t := tau p ^ i
-    have hm : t⁻¹*g*t ∈ L.H := by
-      simpa only [inv_inv] using Subgroup.Normal.conj_mem inferInstance _ (L.wild_le hg) t⁻¹
-    have he : (t⁻¹*g*t) x = x := h ⟨_,hm⟩
-    replace he := congrArg t he
-    rw [← AlgEquiv.mul_apply, mul_assoc t⁻¹, mul_inv_cancel_left] at he
-    exact he
-  · dsimp [y]
-    rw [map_prod]
-    simp only [← AlgEquiv.mul_apply, ← pow_succ']
-    apply prod_shift (fun i => (tau p ^ i) x)
-    rw [pow_zero]
-    exact h ⟨_,L.tau_pow⟩
+  intro g hg
+  obtain ⟨σ, hσ⟩ := ht g hg
+  unfold y
+  rw [map_prod]
+  refine Fintype.prod_equiv σ _ _ fun i => ?_
+  obtain ⟨k, hk⟩ := hσ i
+  rw [← AlgEquiv.mul_apply, hk, AlgEquiv.mul_apply, h]
 
 end Loop
 end OAI.NumberTheory.RankCircuits.XL.Pit
