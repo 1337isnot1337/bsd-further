@@ -46,10 +46,6 @@ theorem embed_rational :
     c.free.Rational (S.embed A) (S.embed B) f ↔ c.Rational A B f :=
   hc.embed_induced.rational.symm
 
-theorem embed_pole (h : c.Rational A B f) :
-    c.free.pole (S.embed A) (S.embed B) f = c.pole A B f :=
-  (hc.embed_induced.pole (FreeTheory.law hc) h).symm
-
 theorem embed_integral :
     c.free.Integral (S.embed A) (S.embed B) f ↔ c.Integral A B f :=
   (hc.embed_induced.integral (FreeTheory.law hc)).symm

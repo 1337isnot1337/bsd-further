@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
@@ -67,7 +67,7 @@ include beam
 lemma glow_nonneg : 0 ≤ L.glow :=
   (beam.mixed_beam H.coeff).nonneg H.arena_last
 
-lemma bill_motion [Pen.Steps]
+lemma bill_motion
     (low : L.glow ≤ 2 * level * L.seat.vol) (hu : L.Route u)
     (move : u + (copies : ℚ) • L.seat.pin.vy L.q = w) :
     L.seat.bill L.q L.reading w - L.seat.bill L.q L.reading u ≤
@@ -91,9 +91,7 @@ end Ready
 end
 
 variable
-  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [Pen.Steps] [HWallsAPI] [HJetAPI]
-  [WallDetTheory]
-  [VMark.PECTheory] [VMark.JointTheory]
+  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
 
 namespace Ready
 variable
@@ -155,8 +153,7 @@ lemma Duel.lower_bound (d : L.Duel U K)
 
 end Leg
 
-public theorem proveAntiTheory [Pen.Steps] [HWallsAPI] [HJetAPI] [WallDetTheory]
-    [VMark.PECTheory] [VMark.JointTheory]
+public theorem proveAntiTheory
     : AntiTheory := by
   constructor
   intro T _ _ _ W P _ _ _ _ _ _ _ v p K k k' q σ A sess g g' dub good inert sound sound' fit

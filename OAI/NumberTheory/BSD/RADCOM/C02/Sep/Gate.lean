@@ -116,7 +116,7 @@ private def link (a b : Site) := View.copies {a, b} (id : R → R)
 private lemma single_price (a b : Site) (s : ℝ) :
     f.price.score (link R a b) (fun _ => s) (fun _ => 1) =
       ↑(s + dist a b * log (Nat.card R) : ℝ) := by
-  rw [link, Price.score_ghz _ (by simp)]
+  rw [link, Price.ghz_score _ (by simp)]
   simp [OAI.NumberTheory.ExtendedRiemannHypothesis.soft_const,
     width_pair, ← Nat.card_eq_fintype_card]
 
@@ -182,8 +182,7 @@ lemma gate_upper (a b u v : Site) (x : Bool → ℝ) :
     by_contra hn
     simp at hn
     exact h (by simp [gate, hn])
-  have h := f.price.score_sum_le (gate_sep R) (gate_mark R x)
-    (Finset.insert_nonempty _ _) supp (part R)
+  have h := f.price.sc_sum_le (Finset.insert_nonempty _ _) supp (gate_mark R x) (part R)
   have he : ∑ i, part R i = fun _ => 1 := by
     funext p
     cases e : p.1 <;> simp [part, e]

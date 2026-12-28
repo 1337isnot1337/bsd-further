@@ -11,16 +11,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.RankCircuits.LT.Match
 
-variable [Lyric] [Arch.Law] [Geo.Law]
-
 theorem bundle
     {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
     {t : Flight F E} {S a} (h : t.Summit S a)
     : Bundle t S a :=
   bundle_of (Ade.dome E (by norm_num : (0 : ℝ) < 1)) h (fun _ => Setup.count)
-
-theorem descent [CFT.Post] [CFT.Global] : Descent where
-  descend h := (bundle h).descend
-  cubic h hd := (bundle h).cubic h hd
 
 end OAI.NumberTheory.RankCircuits.LT.Match

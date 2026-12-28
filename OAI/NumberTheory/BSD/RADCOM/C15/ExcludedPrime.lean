@@ -6,7 +6,7 @@ public import Mathlib.NumberTheory.Padics.Complex
 import all OAI.NumberTheory.RankCircuits.XL.North.Sky
 import OAI.NumberTheory.RankCircuits.XL.North.Current
 import OAI.NumberTheory.RankCircuits.XL.Seed.Glassy
-import OAI.NumberTheory.RankCircuits.XL.Seed.Swoop
+import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
 import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
@@ -76,8 +76,7 @@ private lemma frequently_derangement {x : QB} (hx : x ∉ Set.range (algebraMap 
   intro hn
   have hfin := eventually_cofinite.mp hn
   obtain ⟨n,hn⟩ := (hfin.image (Subtype.val : Nat.Primes → ℕ)).bddAbove
-  let : Chebot := OAI.NumberTheory.RankCircuits.XL.Seed.swoop.2.2
-  obtain ⟨p,hp,τ,hτ⟩ := Chebot.often _ _ hd n
+  obtain ⟨p,hp,τ,hτ⟩ := OAI.NumberTheory.RankCircuits.XL.Seed.frobenius_dense _ _ hd n
   refine hp.not_ge (hn ⟨p,not_not.mpr (fun z hz => hτ (τ • z) ?_),rfl⟩)
   change (_ * τ⁻¹) (τ z.val) = τ z.val
   simp [hz]

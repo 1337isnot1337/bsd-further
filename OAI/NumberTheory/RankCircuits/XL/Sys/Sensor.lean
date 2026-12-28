@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Wave
 public import Mathlib.Topology.Algebra.Module.Basic
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Topology.LocallyConstant.Basic
 
 @[expose] public section
 noncomputable section
@@ -35,34 +36,33 @@ lemma Sense.small (hS : Sense S) (l : End R S →ₗ[R] L) {U : Set L} (hU : U �
   have lc : Continuous (fun a => l (w a)) := by
     simp only [w, map_sum, map_smul]
     fun_prop
-  let hit (v : S) := {a | w a v ≠ 0}
-  have ho (v : S) : IsOpen (hit v) := by
-    refine isOpen_iff_mem_nhds.mpr fun a ha => ?_
+  -- Each test cuts out a closed set of coefficients.
+  let kernel (v : S) := {a | w a v = 0}
+  have localEval (v : S) : IsLocallyConstant (fun a => w a v) := by
+    refine (IsLocallyConstant.iff_eventually_eq _).mpr fun a => ?_
     have h : ∀ᶠ d in 𝓝 a, ∀ i, d i • b i v = a i • b i v := by
       refine eventually_all.mpr fun i => ?_
-      filter_upwards [((continuous_apply i).tendsto a).eventually (hS.smooth (b i v) (b i v).property (a i))] with _ hr
+      filter_upwards [((continuous_apply i).tendsto a).eventually
+        (hS.smooth (b i v) (b i v).property (a i))] with _ hr
       exact Subtype.ext hr
     filter_upwards [h] with d hd
-    have : w d v = w a v := by simp [w, hd]
-    exact show w d v ≠ 0 by rw [this]; exact ha
+    simp [w, hd]
+  have closed (v : S) : IsClosed (kernel v) := (localEval v).isClosed_fiber 0
 
+  -- Only the zero operator passes every test. Compactness gives finitely many
+  -- tests that exclude all coefficients with l (w a) outside V.
   have hc : IsCompact {a | l (w a) ∉ V} := (hV.preimage lc).isClosed_compl.isCompact
-  have hcover : {a | l (w a) ∉ V} ⊆ ⋃ v : S, hit v := by
-    intro a ha
-    by_contra! ht
-    have : w a = 0 := by
-      ext v : 1
-      by_contra he
-      exact ht (Set.mem_iUnion.mpr ⟨v, he⟩)
-    exact ha (by rw [this, map_zero]; exact hV0)
-  obtain ⟨xs, hx⟩ := hc.elim_finite_subcover hit ho hcover
+  have disj : Disjoint {a | l (w a) ∉ V} (⋂ v, kernel v) := by
+    refine Set.disjoint_left.mpr fun a ha hz => ha ?_
+    have hw : w a = 0 := LinearMap.ext fun v => Set.mem_iInter.mp hz v
+    rwa [hw, map_zero]
+  obtain ⟨xs, hx⟩ := hc.elim_finite_subfamily_closed kernel closed disj
   refine ⟨xs, fun f hf => hVU ?_⟩
   obtain ⟨a, rfl⟩ : ∃ a, w a = f :=
     (Submodule.mem_span_range_iff_exists_fun R).mp (hb ▸ Submodule.mem_top)
   by_contra ha
-  obtain ⟨v, hv⟩ := Set.mem_iUnion.mp (@hx a ha)
-  obtain ⟨hv, hv'⟩ := Set.mem_iUnion.mp hv
-  exact hv' (hf v hv)
+  have passes : a ∈ ⋂ v ∈ xs, kernel v := Set.mem_iInter₂.mpr hf
+  exact Set.disjoint_left.mp hx ha passes
 
 attribute [local instance] Wave.deck Wave.tower Wave.deck_comm
 

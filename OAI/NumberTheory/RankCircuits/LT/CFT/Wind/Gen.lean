@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Gale
@@ -30,8 +31,6 @@ lemma trunk_lift (c : ClearSky K S) {J} (j : Away (over K S) J) :
   obtain ⟨y,_,h⟩ := gen ⊤ (by simp) c j
   exact ⟨y,h⟩
 
-variable [Gust]
-
 lemma sweep_all (H : Subgroup (Ide K))
     (nh : ∀ᶠ x in 𝓝 1, x ∈ H)
     (prin : ∀ a, Ade.diagU a ∈ H)
@@ -50,7 +49,6 @@ lemma stop {A : Type*} [Monoid A] (θ : Ide K →* A)
     (m : ∀ᶠ p in cofinite, ∀ v : Spot K (some p), θ v.P = 1)
     (x) : θ x = 1 := sweep_all θ.ker nh prin m x
 
-omit [Gust] in
 lemma cold {A : Type*} [Monoid A] [TopologicalSpace A] [T1Space A] (θ : Ide K →* A)
     (cont : Continuous θ) (fin : (Set.range θ).Finite) :
     ∀ᶠ x in 𝓝 1, θ x = 1 := by

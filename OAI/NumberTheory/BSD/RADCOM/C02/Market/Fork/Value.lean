@@ -95,11 +95,9 @@ lemma e_fixed (h : IsCell U) {a} : W.e x F U a = a ↔ a ∈ W.band x F U :=
 def action (W : XWorld S v α) (x) : Action S L (W.A x) where
   e := W.e x
   univ F := (W.grains x F).e_all
-  empty F := (W.grains x F).e_empty
   cut F _ _ _ h := (W.grains x F).e_cut h
   inter F _ _ h g := (W.grains x F).e_inter h g
   one _ _ h g := (e_fixed h).mpr (band_one g)
-  one_zero F _ h g := (W.grains x F).kills_away (fun _ => band_one) h g
   mul _ _ _ _ h g i j _ _ ha hb :=
     (e_fixed i).mpr (band_mul h g j ((e_fixed h).mp ha) ((e_fixed g).mp hb))
   cross h _ ha := (e_fixed h.symm.cell).mpr (band_cross h ((e_fixed h.cell).mp ha))

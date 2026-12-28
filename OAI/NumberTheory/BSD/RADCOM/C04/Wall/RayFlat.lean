@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayPencil
 
@@ -109,46 +110,48 @@ theorem decrement (hA : S A) (n : ℕ) :
   have := K.xon h
   have := K.yon h
   rwₒ [K.flag_step, col, ker_pair]
-  let U := K.flag n A
-  let V := K.flag n (A+G)
+  let V := K.flag n (A + G)
   let Z := (K.y A).comap V
-  have u : U ≤ (W.X A).full := K.flag_le fl hA n
-  have v : V ≤ (W.X (A+G)).full := K.flag_le_step fl hA n
-  have z : Z ≤ (W.X A).full := by unfold Z; wt
-  have l := loc h
-  have r := loc (K.left h)
+  have z : Z ≤ (W.X A).full := by
+    unfold Z
+    wt
+  have localZ := (loc h).of_le z
+  -- The image of y and V span the target, so Z and V have equal codimension.
   have eq : ℓ Z = ℓ V := by
-    -- Compare codimensions.
+    have r := loc (K.left h)
     have yi : ℓ.Local (K.y A).im := r.of_le (by wt)
-    have e := ℓ.gap_map (K.y A) l (by wt) V
-    rwₒ [map_full, ℓ.gap_eq_sup yi (r.of_le v), ℓ.gap_of_ge z,
-      K.flag_join fl loc cv hA n] at e
+    have v := r.of_le (K.flag_le_step fl hA n)
+    have e := ℓ.gap_map (K.y A) (loc h) (by wt) V
+    rwₒ [map_full, ℓ.gap_eq_sup yi v, K.flag_join fl loc cv hA n, ℓ.gap_of_ge z] at e
     have len := fl.len hA
     unfold LocLen.obj at len
     rw [len] at e
-    linarith only [e]
-  let U₀ := (K.x A).ker ⊓ (K.y A).ker
-  have i : U₀ ≤ Z := inf_le_right.trans (ker_le_comap ..)
-  have j : U ≤ Z := (map_le_iff_le_comap (by wt)).mp (K.flag_y fl hA n)
-  rw [ℓ.map_eq_gap (K.x A) (l.of_le u) (by wt)]
-  calc
-    _ ≤ ℓ U₀ + ℓ.gap U U₀ :=
-      add_le_add le_rfl (ℓ.gap_anti_right (l.of_le u) inf_le_left)
-    _ = ℓ (U ⊔ U₀) := by rw [ℓ.gap_eq_sup (l.of_le u) (l.of_le (i.trans z))]; ring
-    _ ≤ ℓ Z := ℓ.mono (l.of_le z) (sup_le j i)
-    _ = ℓ V := eq
+    exact (sub_right_inj.mp e).symm
+  -- Apply rank-nullity to x on Z. Its image contains the next flag term.
+  have := K.flag_le fl hA n
+  have inside : K.flag n A ≤ Z :=
+    (map_le_iff_le_comap (by wt)).mp (K.flag_y fl hA n)
+  have joint : (K.x A).ker ⊓ (K.y A).ker ≤ Z ⊓ (K.x A).ker :=
+    le_inf (inf_le_right.trans (ker_le_comap ..)) inf_le_left
+  rw [add_comm, ← eq, ← ℓ.map (K.x A) localZ (by wt)]
+  exact add_le_add (ℓ.mono (localZ.map _) (map_mono _ inside)) (ℓ.mono localZ.inf_left joint)
 
 theorem col_flat (hA : S A) : (K.col A).Mono := by
-  let s := Set.range (fun n => ℓ (K.flag n (A+G)))
   have h := fl.valid hA
-  have l : ℓ.Local (K.col A).src.full := by rw [(K.col_on h).1]; exact loc h
-  have b : BddBelow s :=
-    ⟨0, by rintro _ ⟨n,rfl⟩; exact ℓ.nonneg ((loc (K.left h)).of_le (K.flag_le_step fl hA n))⟩
-  have e : ℓ (K.col A).ker + sInf s ≤ sInf s := by
-    apply le_csInf (Set.range_nonempty _)
-    rintro _ ⟨n,rfl⟩
-    exact (add_le_add le_rfl (csInf_le b ⟨n+1,rfl⟩)).trans (K.decrement fl loc cv hA n)
-  exact ℓ.eq_bot l.ker (by linarith)
+  have l : ℓ.Local (K.col A).src.full := by
+    rw [(K.col_on h).1]
+    exact loc h
+  apply ℓ.eq_bot l.ker
+  by_contra! pos
+  let size (n : ℕ) := ℓ (K.flag n (A + G))
+  obtain ⟨n, hn⟩ := exists_lt_nsmul pos (size 0)
+  -- Sum the successive losses. They cannot exceed the initial length.
+  have loss (i : ℕ) : ℓ (K.col A).ker ≤ size i - size (i + 1) :=
+    le_sub_iff_add_le.mpr (K.decrement fl loc cv hA i)
+  have bound := Finset.sum_le_sum (s := Finset.range n) (fun i _ => loss i)
+  rw [Finset.sum_const, Finset.card_range, Finset.sum_range_sub'] at bound
+  have nonneg : 0 ≤ size n := ℓ.nonneg ((loc (K.left h)).of_le (K.flag_le_step fl hA n))
+  exact hn.not_ge (bound.trans (sub_le_self _ nonneg))
 
 end Pencil
 

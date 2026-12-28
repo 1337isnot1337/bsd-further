@@ -104,7 +104,7 @@ structure Bench (F G H : Pen T C) : Prop where
   output : H.Fine
   product : H.Product F G
 
-variable [T.Laws] [Pen.Laws] [C.Compatible KB] [C.RightExact] [C.EnoughFlat]
+variable [T.Laws] [C.Compatible KB] [C.RightExact] [C.EnoughFlat]
 
 theorem Bench.extend (b : Bench F G H) {X} (hx : F.FlatCut X)
     : H.FlatBoxCut F.dom G.dom (H.cylR F G X) (fun u v => X u * (G.obj v).full) :=
@@ -179,7 +179,7 @@ theorem Workbench.red (b : Workbench F G H) (v : W.Place) (d)
   exact
     ⟨s b.input, b.test.fine, fun _ hu => (b.test.all hu).flat, s b.output, b.product.red_left v d⟩
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 theorem Spec.passive
     (h : P.Spec Q F v d) (hg : P.Laws F.gen) (hr : Q.Laws (F.red v d)) (b : Workbench F G H)

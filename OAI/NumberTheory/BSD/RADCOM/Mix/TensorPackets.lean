@@ -2,15 +2,15 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Many
-import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Tensor
+import OAI.NumberTheory.BSD.RADCOM.C14.Back.Generic
+import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.TenCut
 
 /-!
 # Tensor products of packets
 
-Finitary cylinder rule; a packet in one factor lifts to a packet
-on the joint frame, by tensoring with the full cuts at all other
-factors (see `packet_sum`, `dualPacket_sum`). Specializations
-to `frames`, `rays`. Pure marker `marks` version.
+For pairwise apart frames with admissible widths, a dual packet
+supported on one factor tensors with the full cuts on the others.
+We apply this to rays and to pure marker frames.
 -/
 
 @[expose] public section
@@ -24,52 +24,7 @@ section Cylinder
 variable [DecidableEq ι]
   {s : Finset ι} {f : ι → Frame a} {q : ι → HMat ℕ} {i : ι}
 
-/-- Induction principle, allowing one distinguished factor
-and computing in a possibly noncommutative monoid. -/
-private lemma cylinder {G : Type*} [Monoid G] (F X : Frame a → HMat ℕ → G)
-    (unit : F ⊥ 0 = 1)
-    (mul : ∀ {b c u v}, Frame.Apart b c → b.OK u → c.OK v →
-      F (b⊔c) (u+v) = F b u * F c v)
-    (left : ∀ {b c u v}, Frame.Apart b c → b.OK u → c.OK v →
-      f i ≤ b → X (b⊔c) (u+v) = X b u * F c v)
-    (right : ∀ {b c u v}, Frame.Apart b c → b.OK u → c.OK v →
-      f i ≤ c → X (b⊔c) (u+v) = F b u * X c v)
-    (h : ∀ j ∈ s, (f j).OK (q j))
-    (hd : (s : Set ι).Pairwise fun j k => (f j).Apart (f k))
-    (hi : i ∈ s) :
-    X (s.sup f) (∑ j ∈ s, q j) =
-      s.ten (fun j => if i = j then X (f j) (q j) else F (f j) (q j)) := by
-  let Y := fun j => if i = j then X (f j) (q j) else F (f j) (q j)
-  suffices ∀ l : List ι, l.Nodup → l.toFinset ⊆ s →
-      (if i ∈ l then X else F) (l.toFinset.sup f) (∑ j ∈ l.toFinset, q j) =
-      (l.map Y).prod by
-    simpa [hi, Finset.ten,Y] using this s.toList s.nodup_toList (by simp)
-  intro l
-  induction l with
-  | nil => simp [unit]
-  | cons j l ih =>
-    simp only [List.nodup_cons, List.toFinset_cons, Finset.insert_subset_iff, List.mem_cons,
-      Finset.sup_insert, List.map_cons, List.prod_cons]
-    rintro ⟨hj,hl⟩ ⟨hs,hsub⟩
-    rw [Finset.sum_insert (by simpa using hj), ← ih hl hsub]
-    unfold Y
-    have ha := h _ hs
-    have kd := hd.mono hsub
-    have hb := Frame.OK.sum (fun _ hx => h _ (hsub hx)) kd
-    have hjd : (f j).Apart (l.toFinset.sup f) :=
-      Frame.apart_finset_sup ha.valid (fun k hk => hd hs (hsub hk)
-        (ne_of_mem_of_not_mem (List.mem_toFinset.mp hk) hj).symm) kd
-    by_cases he : i = j
-    · subst j
-      simpa [hj] using left hjd ha hb le_rfl
-    by_cases hil : i ∈ l
-    · simpa [he,hil] using right hjd ha hb (Finset.le_sup (List.mem_toFinset.mpr hil))
-    simpa [he,hil] using mul hjd ha hb
-
-
 variable {M : Mix T W a} [W.Zonal] [M.Laws]
-
-variable [BackAPI]
 
 lemma PacketLaws.dualPacket_sum (hp : M.PacketLaws)
     (h : ∀ j ∈ s, (f j).OK (q j))
@@ -78,13 +33,31 @@ lemma PacketLaws.dualPacket_sum (hp : M.PacketLaws)
     M.dualPacket (s.sup f) (∑ j ∈ s, q j) v P r =
       s.ten (fun j => if i = j then M.dualPacket (f j) (q j) v P r
         else (M.H (f j) (q j)).full) := by
-  refine cylinder (fun b u => (W.η.ob (M.obj b u)).back.full)
-    (fun b u => M.dualPacket b u v P r) ?_ ?_ ?_ ?_ h hd hi
-  · rw [M.unit, W.η.ob_one, Ob.back_one, Ob.full_one]
-  · intro _ _ _ _ d a b
-    rw [M.obj_add d a b, W.η.ob_mul, Ob.back_mul, Ob.full_mul] <;> wt
-  · exact fun d a b l => hp.dualPacket_add_left d a b (hv.mono l.1)
-  · exact fun d a b l => hp.dualPacket_add_right d a b (hv.mono l.1)
+  -- Split off i. The remaining factors carry only full cuts.
+  have rest : ∀ j ∈ s.erase i, (f j).OK (q j) :=
+    fun j hj => h j (Finset.mem_of_mem_erase hj)
+  have pair := hd.mono (Finset.erase_subset i s)
+  have apart := Frame.apart_finset_sup (h i hi).valid
+    (fun j hj => hd hi (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj).symm) pair
+  let U := fun j => if i = j then M.dualPacket (f j) (q j) v P r else (M.H (f j) (q j)).full
+  have bound (j) : U j ≤ (M.H (f j) (q j)).full := by
+    unfold U
+    split
+    · exact M.dualPacket_le ..
+    · exact le_rfl
+  -- Apartness lets us put i first in the ordered tensor product.
+  have commute : (s : Set ι).Pairwise (fun j k => Commute (U j) (U k)) := by
+    intro j hj k hk hne
+    exact (W.apart_H (M.apart (hd hj hk hne) (h j hj) (h k hk))).commute_cut
+      (bound j) (bound k)
+  rw [← Finset.insert_erase hi, Finset.sup_insert, Finset.sum_insert (Finset.notMem_erase i s),
+    hp.dualPacket_add_left apart (h i hi) (.sum rest pair) hv,
+    Finset.ten_insert (Finset.notMem_erase i s), ite_eq_left rfl]
+  · rw [H, M.obj_sum rest pair, Finset.map_ten' W.H W.H_one W.H_mul, Ob.full_ten]
+    apply congrArg (_ * ·)
+    exact Finset.ten_congr' fun j hj => (ite_eq_right (Finset.ne_of_mem_erase hj).symm).symm
+  · rw [Finset.insert_erase hi]
+    exact commute
 
 end Cylinder
 
@@ -102,7 +75,7 @@ section
 variable {M : Mix T W a} [W.Zonal] [M.Laws]
 variable [DecidableEq ι]
 
-lemma PacketLaws.bpacket_rays [BackAPI] (ha : M.PacketLaws) (hp : Spread p)
+lemma PacketLaws.bpacket_rays (ha : M.PacketLaws) (hp : Spread p)
     (c : ι → ℚ) (hw : 0 < w) (i : ι) (P r) :
     M.bpacket (frames p) (rays p c w) (p i).z P r =
       Finset.univ.ten (fun j =>
@@ -179,7 +152,7 @@ lemma bpacket_pure (t : Post a) (hw : 0 < w) (P r) :
 
 variable [DecidableEq ι]
 
-lemma bpacket_marks [BackAPI] (hp : Spread p) (hw : 0 < w) (i : ι) (P r) :
+lemma bpacket_marks (hp : Spread p) (hw : 0 < w) (i : ι) (P r) :
     M.bpacket (marks p) (w • HMat.diagId (frames p).mark) (p i).z P r =
       Finset.univ.ten (fun j =>
         if i = j then (W.η.ob (W.unary (p j).z w)).perp (W.jet T.E (p j).z w P r)

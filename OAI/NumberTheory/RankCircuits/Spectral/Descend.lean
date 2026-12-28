@@ -51,7 +51,7 @@ lemma ht_det (A : Matrix N N K) {B : ℝ} (h : ∀ i j, ht (A i j) ≤ B) :
         Finset.mem_univ _).ht_le <|
         add_nonneg
           (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => bill_nonneg _)
-          (by rw [← map_zero arch]; exact arch_mono (log_nat_nonneg _))
+          (by rw [← map_zero arch]; exact arch_mono (Real.log_natCast_nonneg _))
     _ ≤ ∑ _ : N, ∑ _ : N, B + (Fintype.card N:ℝ)^2 := by
       simp only [deg_add, deg_sum, deg_arch, d, ← ht_eq]
       gcongr
@@ -192,8 +192,8 @@ lemma descend {C : Type*} [Field C] (φ : K →+* C)
       rw [eq, ht_natCast]
       refine le_add_of_nonneg_of_le hH ?_
       rcases Nat.eq_zero_or_pos n with rfl | hp
-      · simpa using log_nat_nonneg (Fintype.card J)
+      · simpa using Real.log_natCast_nonneg (Fintype.card J)
       · exact Real.log_le_log (by positivity) (by exact_mod_cast le)
-    · exact le_add_of_le_of_nonneg (ha _ _) (log_nat_nonneg _)
+    · exact le_add_of_le_of_nonneg (ha _ _) (Real.log_natCast_nonneg _)
 
 end OAI.NumberTheory.RankCircuits.Spectral

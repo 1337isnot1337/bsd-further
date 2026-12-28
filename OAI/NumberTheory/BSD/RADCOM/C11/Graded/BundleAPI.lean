@@ -14,7 +14,19 @@ universal property for `Fil.Over`.
 
 public section
 noncomputable section
-namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Fil
+namespace OAI.NumberTheory.BSD.RADCOM.Sheet
+
+/-- A property closed under bottom and binary joins holds on a box if it holds
+on the image of each summand under its inclusion. -/
+theorem Stack.box_induction {C : Sheet} {ι : Type*} [Finite ι] (a : C.Stack ι)
+    {U : ι → C.Cut} {P : C.Cut → Prop} (hbot : P ⊥)
+    (hsup : ∀ X, P X → ∀ Y, P Y → P (X ⊔ Y))
+    (hinc : ∀ i, P ((a.inc i).map (U i))) : P (a.box U) := by
+  let := Fintype.ofFinite ι
+  rw [Stack.box_eq]
+  exact Finset.sup_induction hbot hsup fun i _ => hinc i
+
+namespace Fil
 
 variable {C : Sheet} {γ : Type} [Finite γ] {ι : Type*} [Finite ι]
   {f : ι → C.Fil γ} {g h : C.Fil γ} {a b : C.Stack ι}
@@ -56,13 +68,15 @@ theorem pull_box (U : ι → C.Cut) (k : γ) :
     have hl : g.lo k ≤ a.box V := by
       rw [hb.lo]
       exact a.box_mono fun i => (f i).lo_le_pull k (U i)
-    have hp : (g.stack.pr k).map (b.box U) ≤ (g.cell k).push (a.box V) := by
-      refine (b.map_box_le_iff _).mpr fun i => ?_
-      rw [Arr.map_comp, ← hb.total.push_pull k, (hb.inc i).pull_map]
-      exact (g.cell k).push_mono (sup_le (a.map_inc_le_box V i) hl)
-    refine ((g.cell k).pull_mono hp).trans ?_
-    rw [(hb.total.cell k).pull_push']
-    exact sup_le inf_le_left hl
+    refine b.box_induction (P := fun X => g.pull k X ≤ a.box V) ?_ ?_ ?_
+    · rw [pull_bot]
+      exact hl
+    · intro X hX Y hY
+      rw [hb.total.pull_sup]
+      exact sup_le hX hY
+    · intro i
+      rw [(hb.inc i).pull_map]
+      exact sup_le (a.map_inc_le_box V i) hl
   · exact a.box_le_iff.mpr fun i => (hb.inc i).map_pull_le (b.map_inc_le_box U i) k
 
 theorem hi (k : γ) : g.hi k = a.box (fun i => (f i).hi k) := by
@@ -157,4 +171,5 @@ theorem chain [LinearOrder γ] (hg : g.Chain) : h.Chain :=
   ha.toBundle.chain fun _ => hg
 
 end Amp
-end OAI.NumberTheory.BSD.RADCOM.Sheet.Fil
+end Fil
+end OAI.NumberTheory.BSD.RADCOM.Sheet

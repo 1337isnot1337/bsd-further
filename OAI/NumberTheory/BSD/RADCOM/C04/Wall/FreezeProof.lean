@@ -6,14 +6,14 @@ import OAI.NumberTheory.BSD.RADCOM.C04.Wall.FreezeCone
 import OAI.NumberTheory.BSD.RADCOM.Cat.Pullback.Basic
 
 /-!
-# WallFreezeTheory service
+# Existence and universal property of freezes
 -/
 
 namespace OAI.NumberTheory.BSD.RADCOM
-open Sheet Sheet.Arr Sheet.Ob WallRep WallRep.Stab
+open Sheet Sheet.Arr Sheet.Ob WallRep.Stab
+namespace WallRep
 
-private theorem exists_freeze
-    [WallRayTheory]
+public theorem Grows.exists_freeze
     {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen}
     [ℓ.Strict] [Nontrivial J] [C.Coker]
     {p : Wall J} (g : W.Grows D ℓ p.v)
@@ -53,13 +53,43 @@ private theorem exists_freeze
     h.lv sv
   ⟩
 
-public theorem wall_freeze_theory [WallRayTheory] : WallFreezeTheory where
-  toWallRayTheory := inferInstance
-  lift fz dc hp l lv := let ⟨_, h⟩ := with_freeze fz dc hp l lv; h.lift
-  uniq fz dc hp l lv := let ⟨_, h⟩ := with_freeze fz dc hp l lv; h.uniq
-  freeze_cover fz dc hp l lv := let ⟨_, h⟩ := with_freeze fz dc hp l lv; h.resolution.cover
-  keeps fz dc hp l lv := let ⟨_, h⟩ := with_freeze fz dc hp l lv; h.keeps
-  mark fz dc hp l lv := let ⟨_, h⟩ := with_freeze fz dc hp l lv; h.mark
-  exists_freeze := exists_freeze
+namespace Freeze
 
+variable {J : Type} {C : Sheet} {W W' : WallRep C J} {D : WallDom} [Nontrivial J] {p : Wall J}
+  {f : HMat ℕ → C.Arr} (fz : W.Freeze D p W' f) (dc : D.Closed) (hp : D.Step p) (l : W.Laws D)
+  (l' : W'.Laws D)
+include fz dc hp l l'
+
+section
+variable {V : WallRep C J} (lv : V.Laws D) (kv : V.Kills D p)
+include lv kv
+
+/-- Factorization through a freeze. -/
+public theorem lift {g : HMat ℕ → C.Arr} (hg : W.Hom D V g) :
+    ∃ i, W'.Hom D V i ∧ ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = g A :=
+  let ⟨_, h⟩ := with_freeze fz dc hp l l'; h.lift lv kv hg
+
+/-- Uniqueness (on valid widths). -/
+public theorem uniq {i j : HMat ℕ → C.Arr} (hi : W'.Hom D V i) (hj : W'.Hom D V j)
+    (e : ∀ ⦃A⦄, D.Valid A → i A ⊚ f A = j A ⊚ f A) :
+    ∀ ⦃A⦄, D.Valid A → i A = j A :=
+  let ⟨_, h⟩ := with_freeze fz dc hp l l'; h.uniq lv kv hi hj e
+end
+
+public theorem cover (cv : W.Cover D) : W'.Cover D :=
+  let ⟨_, h⟩ := with_freeze fz dc hp l l'; h.resolution.cover cv
+
+public theorem keeps {q : Wall J} (hq : D.Step q) (k : W.Kills D q) : W'.Kills D q :=
+  let ⟨_, h⟩ := with_freeze fz dc hp l l'; h.keeps hq k
+
+/-- Descent of marker through any freeze. -/
+public theorem mark {T : Tower} {P : HMat ℕ → Prop} {m : MarkMap T C} [T.BasicLaws]
+    (pc : D.MarkClosed P) (ml : W.MarkLaws D P m) :
+    ∃ m', W'.MarkLaws D P m' ∧ m.Intertwine D P m' f ∧
+      (W.MarkCover D P m → W'.MarkCover D P m') ∧
+      (∀ [C.Linear KB], W.MarkLinear D m → W'.MarkLinear D m') :=
+  let ⟨_, h⟩ := with_freeze fz dc hp l l'; h.mark pc ml
+
+end Freeze
+end WallRep
 end OAI.NumberTheory.BSD.RADCOM

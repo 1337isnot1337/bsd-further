@@ -84,7 +84,7 @@ lemma place_same_peer (h : F.PD e.supp) : (place F e e).Peer F := by
 omit [T.BasicLaws] in
 lemma ren_place_peer (h : F.Fine) (hs : F.supp = e.supp)
     (sg : g.shape = f.shape) (sf : f.shape = e.shape)
-    [T.Laws] [Pen.Laws] {σ} (m : g.Maps f σ) :
+    [T.Laws] {σ} (m : g.Maps f σ) :
     ((place F e f).ren g.supp σ).Peer (place F e g) :=
   h.peer_ren_comp (m.axes sg) (hs.symm ▸ Face.axes sf)
     ((m.trans (f.maps_perm e)).eqOn (g.maps_perm e))

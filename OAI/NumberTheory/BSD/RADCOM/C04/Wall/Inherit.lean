@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayPencil
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayProof
 
 /-!
 # Inheriting Koszul pullbacks
@@ -96,7 +96,7 @@ theorem pb {L : Pencil V D G H} {K : Pencil W D G H} {M : Pencil Z D G H}
     (h.mono b).inj (by wt) (by wt) (by rw [← comp_apply, (i hA).1]; exact ea),
     (h.mono c).inj (by wt) (by wt) (by rw [← comp_apply, (i hA).2]; exact ea')⟩
 
-variable [WallRayTheory] [ℓ.Strict]
+variable [ℓ.Strict]
 
 theorem cover (dc : D.Closed)
     (vl : V.Laws D) (wl : W.Laws D) (zl : Z.Laws D)

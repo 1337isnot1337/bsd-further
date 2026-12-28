@@ -40,7 +40,7 @@ abbrev rowG : Bank (GL2 (Ade K)) (fun r : Row => GL2 (B K r)) where
   get_send_of_ne := getG_postG_of_ne
   ext := ext_getG
   fill := (rowDisplay K).fillG (cofinite_row.mpr (Eventually.of_forall fun _ => B.ballG_some))
-  tendsto' :=
+  tendsto :=
     (rowDisplay K).tendstoG (cofinite_row.mpr (Eventually.of_forall fun _ => B.ballG_some))
 
 abbrev placeG : Bank (GL2 (Ade K)) (fun v : Place K => GL2 v.F) where
@@ -56,7 +56,7 @@ abbrev placeG : Bank (GL2 (Ade K)) (fun v : Place K => GL2 v.F) where
   fill :=
     (placeDisplay K).fillG <| Place.cofinite_iff.mpr <|
       cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballG_some)
-  tendsto' :=
+  tendsto :=
     (placeDisplay K).tendstoG <| Place.cofinite_iff.mpr <|
       cofinite_row.mpr (Eventually.of_forall fun _ v => v.ballG_some)
 

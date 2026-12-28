@@ -43,7 +43,7 @@ variable {T : Tower} {a : ℕ}
 
 /-- The vertical vectors of the chosen frame give the unary families
 for renewal. Their products with the horizontal vectors give the mixed test. -/
-private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws]
+private lemma aligned [D.Linear KB] [T.Laws]
     {desk : Desk T D} (d : desk.Realization) (o : Fin a → d.L) (ho : Ortho o)
     {R : Rig (Strong.id V) N Ψ}
     (h : ∀ j, Shows (R.vertical T) d (fun z => (z.lim U).s • o j))
@@ -93,7 +93,7 @@ private lemma aligned [D.Linear KB] [T.Laws] [Pen.Laws]
 
 /-- Alignment given witnessed basis stage. -/
 private lemma apply_synthesis
-    [Pen.Laws] [T.Laws] [V.Linear KB] [D.Linear KB]
+    [T.Laws] [V.Linear KB] [D.Linear KB]
     [FreeUl U] [Shifted N] [Ψ.Optimal]
     (hG : G.Full)
     {W : Coh} [W.Here] {F : W.Strong V} [F.Here] {Φ : CoreAction W G}
@@ -130,7 +130,7 @@ private lemma apply_synthesis
 end
 
 public theorem stage [Calibration]
-    [Pen.Laws] [PadTheory.{1}] [AbilityTheory.{1}]
+    [PadTheory.{1}] [AbilityTheory.{1}]
     : Stage := by
   constructor
   intro T _ _ _ a G hG W V D₀ D _ _ _ _ _ _ _ _ _ _ _ _ _ F _ _ Φ _ P R _ pad pres ι U _ _ L

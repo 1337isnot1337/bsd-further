@@ -17,7 +17,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 public import OAI.NumberTheory.BSD.RADCOM.C08.Core.Pads
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 public import OAI.NumberTheory.BSD.RADCOM.C08.Persist.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
 public import OAI.NumberTheory.BSD.RADCOM.IsoSat.Conclusion
@@ -29,6 +29,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 import OAI.NumberTheory.BSD.RADCOM.ST.Shape.Conclusion
 import OAI.NumberTheory.BSD.RADCOM.C05.Perm.Complete
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.DiagProof
+import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
 
 namespace OAI.NumberTheory.BSD.RADCOM.Spine
 
@@ -107,8 +108,8 @@ public theorem shortRank
     [Tower.Existence] [C04.Construction] [C06.Stage] [C07.Stage] [C09.Spine] [C10.Spine] [C11.Stage]
     [C12.Installer] [C12.Stage] [C13.Stage] [C15.Stage]
     -- additional inputs
-    [RestrictionTheory] [Coh.Limit.Theory.{0}] [PhaseRF.PushThm] [BookData.Keep]
-    [Split.Spine.{1}] [C08.PhasePriceTheory] :
+    [RestrictionTheory] [Coh.Limit.Theory.{0}] [BookData.Keep]
+    [Split.Spine.{1}] :
     ShortRank := by
   classical
   intro E a hord

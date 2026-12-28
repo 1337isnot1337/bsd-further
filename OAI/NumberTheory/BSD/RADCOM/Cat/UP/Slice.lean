@@ -15,15 +15,13 @@ open Filter
 
 variable {ι : Type*} {U : Ultrafilter ι}
 variable {C : ι → Sheet} [∀ i, (C i).Length]
-variable {X Y Z : ∀ i, (C i).Ob}
-variable {A B : ∀ i, (C i).Cut}
-variable {f g : ∀ i, (C i).Arr}
+variable {A : ∀ i, (C i).Cut}
 variable [Small.{1} ι]
 
 open Sheet.UP
 variable {D : Sheet} {F : (UP U C).Map D} {l m n p : F.UPLink}
-variable {a b : D.Arr} {u v : D.Cut}
-variable {s s' s'' : ∀ i, (C i).Slice} {t t' t'' : D.Slice}
+variable {a : D.Arr} {u : D.Cut}
+variable {s s' : ∀ i, (C i).Slice} {t t' : D.Slice}
 
 namespace Slices
 section
@@ -42,16 +40,6 @@ theorem tgt_host : l.tgt = t.host := by
 theorem tgt_obj : m.tgt = t.obj := by
   obtain ⟨_, _, a⟩ := h.mid
   exact a.tgt.symm.trans h.tgt.p.tgt
-
-theorem middle : ∃ r : F.UPLink,
-    r.src = (fun i => (s i).mid) ∧ r.tgt = t.mid ∧
-    r.Arr l (fun i => (s i).i) t.i ∧ r.Arr m (fun i => (s i).p) t.p := by
-  obtain ⟨r, a, b⟩ := h.mid
-  have e : ∀ᶠ i in (U : Filter ι), r.src i = (s i).mid := by
-    filter_upwards [a.host, h.src] with i ai vi
-    exact ai.src.symm.trans vi.i.src
-  exact ⟨r.replaceSrc e, rfl, a.src.symm.trans h.tgt.i.src,
-    a.same (r.same_replaceSrc e) (.refl _), b.same (r.same_replaceSrc e) (.refl _)⟩
 
 theorem congr (e : ∀ᶠ i in (U : Filter ι), s i = s' i) : l.Slices m s' t := by
   obtain ⟨r, a, b⟩ := h.mid
@@ -102,40 +90,9 @@ theorem mul (h : l.Slices m s t) (k : n.Slices p s' t') :
 
 end
 
-section
-variable (h : l.Slices m s t) (k : n.Slices p s' t')
-include h k
-
-theorem over (hf : l.Arr n f a) (hg : m.Arr p g b)
-    (o : ∀ᶠ i in (U : Filter ι), (s i).Over (s' i) (f i) (g i)) :
-    t.Over t' a b := by
-  obtain ⟨r, sr, tr, c, d⟩ := h.middle
-  obtain ⟨q, sq, tq, c', d'⟩ := k.middle
-  have : ∀ i, Nonempty (C i).Arr := fun i => ⟨(s i).i⟩
-  obtain ⟨v, hv⟩ := skolem.mp (o.mono fun i oi => oi.sq)
-  have rgv := r.arr_self q (f := v)
-    (by rw [sr, sq]; exact hv.mono fun _ hi => hi.1)
-  refine ⟨h.tgt, k.tgt, ?_, ?_, _, ?_,
-    (hf.comp c).unique_of (c'.comp rgv) (hv.mono fun _ hi => hi.2.1),
-    (hg.comp d).unique_of (d'.comp rgv) (hv.mono fun _ hi => hi.2.2)⟩
-  · rw [← h.tgt_host, ← k.tgt_host]; exact hf.on
-  · rw [← h.tgt_obj, ← k.tgt_obj]; exact hg.on
-  · rw [← tr, ← tq]; exact rgv.on
-
-theorem act (hf : l.Arr n f a)
-    (o : ∀ᶠ i in (U : Filter ι), (s i).Over (s' i) (f i) (g i)) :
-    t.Span t' a ∧ m.Arr p g (t.act t' a) := by
-  have hg := m.arr_self p (f := g) (by
-    filter_upwards [h.src_obj, k.src_obj, o] with i hi ki oi
-    rw [hi, ki]
-    exact oi.obj)
-  have ov := h.over k hf hg o
-  exact ⟨ov.span, ov.act.symm ▸ hg⟩
-
-end
-
 theorem same_tgt (h : l.Slices m s t) (e : t.Same t') : l.Slices m s t' := by
-  obtain ⟨r, _, tr, a, b⟩ := h.middle
+  obtain ⟨r, a, b⟩ := h.mid
+  have tr : r.tgt = t.mid := a.src.symm.trans h.tgt.i.src
   obtain ⟨f, hf, hi, he⟩ := e.symm.exists_preMid
   have hf' : f.inv :ₒ r.tgt ⟶ t'.mid := by wt
   refine ⟨h.src, e.tgt, r.post hf' hi.inv, ?_, ?_⟩
@@ -151,29 +108,6 @@ theorem post_obj {y : D.Ob} (h : l.Slices m s t) (ha : a :ₒ m.tgt ⟶ y) (j : 
   obtain ⟨r, f, g⟩ := h.mid
   exact ⟨h.src, h.tgt.postObj (ha.src.trans h.tgt_obj) j.epi, r, f, g.post ha j⟩
 
-section
-variable (h : l.Slices m s t) (k : m.Slices n s' t') (q : l.Slices n s'' t'')
-include h k q
-
-theorem subFlat (e : ∀ᶠ i in (U : Filter ι), (s i).SubFlat (s' i) (s'' i)) :
-    t.SubFlat t' t'' := by
-  obtain ⟨r, sr, tr, a, b⟩ := q.middle
-  have w : r.Slices r (fun i => (s'' i).mid.whole) t''.mid.whole := by
-    have ww := whole r
-    rwa [sr, tr] at ww
-  have : ∀ i, Nonempty (C i).Arr := fun i => ⟨(s i).i⟩
-  obtain ⟨v, hv⟩ := skolem.mp (e.mono fun _ ei => ei.witness)
-  have g := (w.act h a (hv.mono fun _ hi => hi.1)).2
-  exact .of_witness q.tgt
-    (w.over h a g (hv.mono fun _ hi => hi.1))
-    (w.over k g b (hv.mono fun _ hi => hi.2))
-
-theorem flatten [F.PP] (e : ∀ᶠ i in (U : Filter ι), (s i).Flatten (s' i) (s'' i)) :
-    t.Flatten t' t'' :=
-  (h.subFlat k q (e.mono fun _ ei => ei.sub)).flat
-    ((h.pull k.hi).mono q.hi (e.mono fun _ ei => ei.hi.ge))
-
-end
 end Slices
 
 /-! ## Existence -/
@@ -181,32 +115,23 @@ end Slices
 section
 variable [F.Total] [F.MidExact]
 
-theorem exists_slices (l m : F.UPLink)
+/-- The host bound controls both the middle object and the quotient.
+Choose their links with those exact sources. -/
+theorem exists_slices_link (l : F.UPLink)
     (v : ∀ᶠ i in (U : Filter ι), (s i).Valid)
-    (a : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host)
-    (b : ∀ᶠ i in (U : Filter ι), m.src i = (s i).obj) :
-    ∃ t, l.Slices m s t := by
-  have hm : Fits U (fun i => (s i).mid) :=
-    (l.fits.congr a).of_le (v.mono fun _ vi => vi.rk_mid_le)
-  let r := F.upLink hm
+    (a : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host) :
+    ∃ m : F.UPLink, m.src = (fun i => (s i).obj) ∧ ∃ t, l.Slices m s t := by
+  have host := l.fits.congr a
+  let r := F.upLink (host.of_le (v.mono fun _ vi => vi.rk_mid_le))
+  let m := F.upLink (host.of_le (v.mono fun _ vi => vi.rk_obj_le))
   have f := r.arr_self l (f := fun i => (s i).i) (by
     filter_upwards [v, a] with i vi ai
     rw [ai]
     exact vi.i)
-  have g := r.arr_self m (f := fun i => (s i).p) (by
-    filter_upwards [v, b] with i vi bi
-    rw [bi]
-    exact vi.p)
-  exact ⟨⟨l.tgt, r.tgt, m.tgt, _, _⟩, v, ⟨f.on, g.on,
+  have g := r.arr_self m (f := fun i => (s i).p) (v.mono fun _ vi => vi.p)
+  exact ⟨m, rfl, ⟨l.tgt, r.tgt, m.tgt, _, _⟩, v, ⟨f.on, g.on,
     f.mono (v.mono fun _ vi => vi.mono),
     g.epi (v.mono fun _ vi => vi.epi)⟩, r, f, g⟩
-
-theorem exists_slices_link (l : F.UPLink)
-    (v : ∀ᶠ i in (U : Filter ι), (s i).Valid)
-    (a : ∀ᶠ i in (U : Filter ι), l.src i = (s i).host) :
-    ∃ m : F.UPLink, m.src = (fun i => (s i).obj) ∧ ∃ t, l.Slices m s t :=
-  ⟨F.upLink ((l.fits.congr a).of_le (v.mono fun _ vi => vi.rk_obj_le)), rfl,
-    l.exists_slices _ v a (.of_forall fun _ => rfl)⟩
 
 end
 variable [F.Total] [F.PP]

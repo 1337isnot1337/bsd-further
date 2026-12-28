@@ -17,9 +17,7 @@ variable {r : Row} {p : Primes}
 namespace Theta.Duet.Baton
 
 variable {t : Duet K L} (b : t.Baton)
-variable [CFT.Post]
 
-omit [CFT.Post] in
 lemma gain_post (v : Spot K r) (u : (t.J v)ˣ) :
     b.gain (t.postU v u) =
       Real.sqrt (v.mass (t.qU v u)) * b.χ (t.postU v u) := by
@@ -83,7 +81,6 @@ private lemma balance_late :
   rw [← Place.postG_scalar]
   exact h.fixed v g _ (Spot.scalar_mem_ballG.mpr m)
 
-omit [CFT.Post] in
 private lemma weak (H : Subgroup (Ade K)ˣ)
     (c : IsClosed (H : Set (Ade K)ˣ))
     (d : ∀ a, Ade.diagU a ∈ H)
@@ -127,7 +124,7 @@ private lemma weak (H : Subgroup (Ade K)ˣ)
   rw [inv_mul_cancel_left] at h
   exact h
 
-lemma center [CFT.Global] (z : (Ade K)ˣ) (g : GL2 (Ade K)) :
+lemma center (z : (Ade K)ˣ) (g : GL2 (Ade K)) :
     b.theta (g * scalar z) = b.theta g := by
   refine weak b.balance ?_ ?_ b.balance_late z g
   · change IsClosed {x | ∀ g, b.theta (g * scalar x) = b.theta g}

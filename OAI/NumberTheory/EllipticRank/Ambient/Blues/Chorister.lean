@@ -15,7 +15,7 @@ namespace Run
 variable (z : Run)
 
 open Filter
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 namespace Bench
 variable {z} (b : z.Bench)
 
@@ -42,8 +42,6 @@ lemma wash_test {u v s g d f} (l : b.Late d) (k : z.CardSound s u v 1)
   simpa using b.wash_sub _ _ a c
 
 end Bench
-
-variable [Spectrum.WAPI]
 
 /-- A pin in the x-axis can't be paired with zero at each of the slots
  jointly reaching width x unless it's zero. Crucially, lift legally and use tuple

@@ -15,9 +15,6 @@ instance : Nonempty Marker := by
 @[internal] def pool (k : ℕˢ) : IPred Marker :=
   ★[n := markerCount](fun i => i.val + k < n)
 
-@[internal] def retired (k : ℕˢ) : IPred Marker :=
-  ★[n := markerCount](fun i => ¬i.val + k < n)
-
 theorem mem_pool (i : Marker) (k : ℕˢ) :
     i ∈ pool k ↔ hval i + k < markerCount := by standardize; rfl
 

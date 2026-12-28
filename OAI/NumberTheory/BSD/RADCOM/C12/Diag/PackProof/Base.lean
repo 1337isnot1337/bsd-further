@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C12.Diag.Shape
+public import OAI.NumberTheory.BSD.RADCOM.Cat.ArrMetric
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Slice.TensorDefs
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.BundleLaw
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.LawTopology
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Semi
@@ -13,6 +15,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
 # Compatibility, upper bounds, closure for packs
 -/
 
+public section
 namespace OAI.NumberTheory.BSD.RADCOM.Diag.Pack
 open Sheet Coh Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
@@ -84,7 +87,7 @@ private theorem closed_price_aux
     (hq.cut.dist hx).eventually (gt_mem_nhds hpx)] with i ha hb hc hd
   exact ⟨ha, hb, le_of_lt hc, hd⟩
 
-private theorem closed_price_pf [FreeUl U] (P : Pack F L)
+public theorem closed_price_pf [FreeUl U] (P : Pack F L)
     : IsClosed {p : D.G.Cut × ℝ | P.Price p.1 p.2} := by
   rw [isClosed_iff_frequently]
   rintro ⟨x, t⟩ h
@@ -128,8 +131,12 @@ private theorem ae_of_fit {n b} (h : Fit F U n b)
   | line v t =>
     exact Eventually.of_forall fun _ => ⟨W.neutral_one, by simp [(v.isLine t).eta, Map.ob_one]⟩
 
+public theorem ae (P : Pack F L) : ∀ᶠ i in U, W.Neutral (P.n i) ∧
+    V.η.ob (P.src i) = F.g.ob (W.η.ob (P.n i)) :=
+  ae_of_fit P.fit
+
 public theorem quote_bot (P : Pack F L) : P.Quote (fun _ => ⊥) ⊥ 0 where
-  clear := (ae_of_fit P.fit).mono fun _ h => h.1.clear_bot
+  clear := P.ae.mono fun _ h => h.1.clear_bot
   reg := P.b.bundle_src.mono fun _ h => F.g.cut_bot.symm ▸ h.reg_bot
   cut := by
     simp only [Map.cut_bot]
@@ -142,21 +149,32 @@ public theorem quote_bot (P : Pack F L) : P.Quote (fun _ => ⊥) ⊥ 0 where
 
 public theorem quote_full (P : Pack F L)
     : P.Quote (fun i => (W.η.ob (P.n i)).full) P.base.full (D.d P.tgt) where
-  clear := (ae_of_fit P.fit).mono fun _ h => h.1.clear_full
+  clear := P.ae.mono fun _ h => h.1.clear_full
   reg := by
-    filter_upwards [ae_of_fit P.fit, P.b.bundle_src] with i h k
+    filter_upwards [P.ae, P.b.bundle_src] with i h k
     rw [F.g.cut_fullT, ← h.2]
     exact k.reg_full
   cut := by
     rw [show P.base = P.g.tgt from P.b.eta_tgt]
     apply Map.UPLink.Cut.congr (.full _)
-    filter_upwards [ae_of_fit P.fit, P.b.eta_src] with i h k
+    filter_upwards [P.ae, P.b.eta_src] with i h k
     rw [F.g.cut_fullT, ← h.2, k]
   lim :=
     P.b.d.congr' (by
-      filter_upwards [ae_of_fit P.fit] with i h
+      filter_upwards [P.ae] with i h
       rw [F.g.cut_fullT, ← h.2]
       exact (V.deg_full _).symm)
+
+public theorem price_bot_pf (P : Pack F L) : P.Price ⊥ 0 := (quote_bot P).price
+
+public theorem price_full_pf (P : Pack F L) : P.Price P.base.full (D.d P.tgt) :=
+  (quote_full P).price
+
+public theorem wit_bot (P : Pack F L) : P.Wit ⊥ :=
+  (quote_bot P).price.wit P.bundle.deg_bot.le
+
+public theorem wit_full (P : Pack F L) : P.Wit P.base.full :=
+  (quote_full P).price.wit (D.deg_full _).le
 end
 
 section
@@ -175,23 +193,30 @@ end
 
 public theorem base_line_pf [Shifted L] (t) : (line F L t).base = 1 := ((D.place none).isLine t).eta
 
-omit [D.Here] in
-public theorem price_bot_pf (P : Pack F L) : P.Price ⊥ 0 := (quote_bot P).price
-omit [D.Here] in
-public theorem price_full_pf (P : Pack F L) : P.Price P.base.full (D.d P.tgt) :=
-  (quote_full P).price
+/-- The topological input to the pack calculus. All the algebraic laws follow
+directly from the pack data. Closedness is used to pass to limits of prices. -/
+public class Family (F : W.Strong V) (L : Joint U V D) : Prop where
+  closed_price (P : Pack F L) : IsClosed {p : D.G.Cut × ℝ | P.Price p.1 p.2}
 
-public theorem laws [FreeUl U] : Laws F L where
-  ae P := ae_of_fit P.fit
-  base_one := D.η.ob_one
-  base_plus P Q := D.η.ob_plusT _ _
-  base_mul P Q := D.η.ob_mul (D.η.dom_all _) (D.η.dom_all _)
-  base_shift P t := by
-    change D.η.ob ((D.place none).line t * P.tgt) = _
-    rw [D.η.ob_mul (D.η.dom_all _) (D.η.dom_all _), ((D.place none).isLine t).eta, one_mul]
-  shift_zero P := by simp only [shift, line_zero_pf, one_mul]
-  shift_add P s t := by simp only [shift, line_add_pf, mul_assoc]
-  wit_bot P := (quote_bot P).price.wit P.bundle.deg_bot.le
-  wit_full P := (quote_full P).price.wit (D.deg_full _).le
-  closed_price := closed_price_pf
+export Family (closed_price)
+
+public theorem base_one : (1 : Pack F L).base = 1 := D.η.ob_one
+
+public theorem base_plus (P Q : Pack F L) : (P + Q).base = P.base ⊞ Q.base :=
+  D.η.ob_plusT _ _
+
+public theorem base_mul (P Q : Pack F L) : (P * Q).base = P.base * Q.base :=
+  D.η.ob_mul (D.η.dom_all _) (D.η.dom_all _)
+
+public theorem base_shift [Shifted L] (P : Pack F L) (u) : (P.shift u).base = P.base := by
+  change D.η.ob ((D.place none).line u * P.tgt) = _
+  rw [D.η.ob_mul (D.η.dom_all _) (D.η.dom_all _), ((D.place none).isLine u).eta, one_mul]
+
+public theorem shift_zero [Shifted L] (P : Pack F L) : P.shift 0 = P := by
+  simp only [shift, line_zero_pf, one_mul]
+
+public theorem shift_add [Shifted L] (P : Pack F L) (u v) :
+    P.shift (u + v) = (P.shift v).shift u := by
+  simp only [shift, line_add_pf, mul_assoc]
+
 end OAI.NumberTheory.BSD.RADCOM.Diag.Pack

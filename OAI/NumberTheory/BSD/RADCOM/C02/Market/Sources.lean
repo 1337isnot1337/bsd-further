@@ -2,20 +2,15 @@
 module
 public import OAI.NumberTheory.RankCircuits.Prism
 public import OAI.NumberTheory.BSD.RADCOM.C02.Market.Supply
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 import OAI.NumberTheory.RankCircuits.Sharp.Gates
-import OAI.NumberTheory.RankCircuits.Spindle.Prism
-import OAI.NumberTheory.RankCircuits.W.Rules
 
 open OAI.NumberTheory.RankCircuits Real NumberField
 open Sharp Protocols
 
 namespace OAI.NumberTheory.BSD.RADCOM.Rostrum
 
-public theorem prism : PrismAPI := OAI.NumberTheory.RankCircuits.prismAPI
-public theorem wapi [PrismAPI] : Spectrum.WAPI := Spectrum.wapi_of_prism
-
-public theorem supplied [PrismAPI] [Spectrum.WAPI] : Supplied := by
+public theorem supplied : Supplied := by
   obtain ⟨C, c, produce⟩ := gates
   refine ⟨C, c, ?_⟩
   intro K _ _ _ S t P laws

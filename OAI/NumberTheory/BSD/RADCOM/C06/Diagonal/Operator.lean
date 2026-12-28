@@ -180,7 +180,7 @@ theorem admitted_leg (a : Leg g) {t : ℚ} (ht : 0 ≤ t) :
   ⟨a.step B.scope ht, a.good B.scope t⟩
 
 section Correction
-variable [C.Ranked] [WallRayTheory]
+variable [C.Ranked]
 
 /-- Wall action along a cheap direction. It is a unit. -/
 def positive (a : Leg g) (t : ℚ) (ht : 0 ≤ t) : (B.Op U)ˣ :=

@@ -25,7 +25,7 @@ variable {p : Primes} {t : Primes → ℤ_[p]} {n : ℕ}
 
 open Analytic
 
-lemma month [Chebot]
+lemma month
     {N : ℕ} [NeZero N] (bud : Classic.Bud p N t) (r : Ready t) :
     ∃ d, Monthly p t n d := by
   obtain ⟨_, step⟩ := bud n
@@ -80,7 +80,7 @@ structure Glean (p : Primes) (y : Primes → ℤ_[p]) (β : GQ → ℤ_[p]) : Pr
 /-- For a finite-alphabet trace y twisted by w to give t:
 coin separation at just one precision gives an exact match; then
 all precisions give the exact product law. -/
-lemma harvest [Chebot] (months : ∀ n, ∃ d, Monthly p t n d)
+lemma harvest (months : ∀ n, ∃ d, Monthly p t n d)
     (w : GQ →* ℤ_[p]) (cont : Continuous w)
     (y : Primes → ℤ_[p]) (fin : (Set.range y).Finite)
     (twist : ∀ᶠ q in cofinite, t q = w (Fr q) * y q)

@@ -117,14 +117,3 @@ class CellAPI : Prop where
   laws {S : Scene} {F : Frame S} {p α} [Finite α] [Nonempty α] {U} (h : Away U) : CellLaws F p α U
 
 alias Away.laws := CellAPI.laws
-
-class IdentifyAPI : Prop where
-  eq
-    {S : Scene} (F : Frame S)
-    {p α} [Finite α] [Nonempty α]
-    (x : F.M) (f : α → Ainf p) (k)
-    {U} (h : Away U)
-    (a)
-    : digit F x f k (U.indicator (fun _ => a)) = cell F x f k U a
-
-alias digit_cell := IdentifyAPI.eq

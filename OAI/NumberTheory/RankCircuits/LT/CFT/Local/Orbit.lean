@@ -44,12 +44,7 @@ private lemma cube {B : Set L} (hb : B ∈ 𝓝 0) :
   have t : Tendsto (read (K := K) (L := L)) (𝓝 0) (𝓝 0) := by
     simpa using (read (K:=K) (L:=L)).continuous.tendsto 0
   obtain ⟨ε, hε, w⟩ := Metric.mem_nhds_iff.mp (t hb)
-  let A : AddSubgroup K := {
-    carrier := {x | ‖x‖ < ε}
-    zero_mem' := by simpa
-    add_mem' := fun hx hy =>
-      (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt hx hy)
-    neg_mem' := by simp }
+  let A : AddSubgroup K := (IsUltrametricDist.ball_openAddSubgroup K hε).toAddSubgroup
   let r : (Gal(L/K) → A) →+ L := {
     toFun x := read (fun g => (x g).val)
     map_zero' := map_zero _
@@ -61,11 +56,11 @@ private lemma cube {B : Set L} (hb : B ∈ 𝓝 0) :
       simpa using (read (K:=K) (L:=L)).symm.continuous.tendsto 0
     filter_upwards [s (Metric.ball_mem_nhds _ hε)] with x hx
     rw [Set.mem_preimage, Metric.mem_ball, dist_zero_right, pi_norm_lt_iff hε] at hx
-    exact ⟨fun g ↦ ⟨_, hx g⟩, read.apply_symm_apply x⟩
+    exact ⟨fun g ↦ ⟨_, mem_ball_zero_iff.mpr (hx g)⟩, read.apply_symm_apply x⟩
   · intro x
     refine w (a := fun g => (x g).val) ?_
     rw [Metric.mem_ball, dist_zero_right, pi_norm_lt_iff hε]
-    exact fun g => (x g).property
+    exact fun g => mem_ball_zero_iff.mp (x g).property
 
 open NormedSpace Additive
 variable [CharZero K] [CompleteSpace L]

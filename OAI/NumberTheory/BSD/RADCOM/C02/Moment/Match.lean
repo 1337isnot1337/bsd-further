@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Desk
-public import OAI.NumberTheory.HeckeWeil.G.Web
+public import OAI.NumberTheory.HeckeWeil.G.Probe
 public import OAI.NumberTheory.HeckeWeil.AR.Displ
 
 @[expose] public section
@@ -64,49 +64,24 @@ def CubeLimit (D : ∀ A, Desk (X A) (Y A)) (t : Double X)
 
 /-! ## PP inputs -/
 
-/-- Abstract block split, for the purity argument.
-`mix` encodes compatibility of tensoring stacks via distances,
-so we do not require naming the split on a product register. -/
-structure Split (W : Web F) [Lat W] (A B C : F) where
-  p : ℝ
-  pos : 0 < p
-  lt : p < 1
-  stack : W B → W C → W A
-  proj : W A → W B
-  ker : W A → W C
-  proj_cont : Continuous proj
-  ker_cont : Continuous ker
-  stack_zero : stack 0 0 = 0
-  stack_len (x y) : len (stack x y) = p * len x + (1-p) * len y
-  stack_shift (x y s) : stack (shift x s) (shift y s) = shift (stack x y) s
-  stack_inf (x x' y y') : stack (x ⊓ x') (y ⊓ y') = stack x y ⊓ stack x' y'
-  join {a b} {z : W A} (h : InCap a b z) :
-    z ⊔ stack (anchor a) (anchor b) = stack (proj z) (anchor b)
-  meet {a b} {z : W A} (h : InCap a b z) :
-    z ⊓ stack (anchor a) (anchor b) = stack (anchor a) (ker z)
-  mix (x x' y y') {E} (u v : W E) :
-    dist (u ⊗ᵍ stack x y) (v ⊗ᵍ stack x' y') ^ 2 =
-    p * dist (u ⊗ᵍ x) (v ⊗ᵍ x') ^ 2 + (1-p) * dist (u ⊗ᵍ y) (v ⊗ᵍ y') ^ 2
-
 variable (D : ∀ A, Desk (X A) (Y A))
 
-/-- An aligned axis is available. -/
-def Axis [Lat W] (pt : ∀ ⦃A : F⦄, X A → W A)
-    {A B C} (s : Split W A B C) : Prop :=
-  ∀ t : ℝ, ∃ x y, (D A).Align x y ∧ pt x = s.stack (anchor t) 0
+/-- The non-product contribution to a tensor probe. -/
+def residue [Lat W] {A B} (v : W A) (z : W B) : ℝ :=
+  Optics.probe 0 v z - len v * len z
 
-/-- Induction principle from density of graded presentations.
-Closed property true on realized generators, true on projections of them,
-and passing from both point and projection to restriction. -/
+/-- Test the probe against a clipped generator and a two-level axis.
+The alignment of the two lattice corners at zero expresses the two-level property. -/
+def Test [Lat W] {A B} (v : W A) (z : W B) (x : ℝ → W B) : Prop :=
+  (∀ t : ℝ, 0 < t → shift (0 ⊓ shift (x t) t) t = 0 ⊔ shift (x t) t) →
+    Tendsto (fun t => residue v (clip z (-t) t ⊔ shift (x t) t)) atTop (𝓝 0)
+
+/-- The tests along aligned axes detect the whole probe. -/
 def Spanning [Lat W] (pt : ∀ ⦃A : F⦄, X A → W A) : Prop :=
-  ∀ P : ∀ A : F, W A → Prop,
-    (∀ A, IsClosed {z | P A z}) →
-    (∀ ⦃A⦄ ⦃x : X A⦄, (D A).Gen x → P A (pt x)) →
-    (∀ ⦃A B C⦄ (s : Split W A B C), Axis D pt s →
-      ∀ ⦃x : X A⦄, (D A).Gen x → P B (s.proj (pt x))) →
-    (∀ ⦃A B C⦄ (s : Split W A B C) (z : W A),
-      P A z → P B (s.proj z) → P C (s.ker z)) →
-    ∀ A z, P A z
+  ∀ ⦃E⦄ (v : W E),
+    (∀ ⦃A⦄ ⦃z : X A⦄, (D A).Gen z → ∀ x : ℝ → W A,
+      (∀ t, ∃ a b, (D A).Align a b ∧ pt a = x t) → Test v (pt z) x) →
+    ∀ A z, residue v (z : W A) = 0
 
 /-- Initial-geometry distance after adjoining one auxiliary. -/
 structure Auxiliary (t : Double X) (d : ∀ ⦃A : F⦄, X A → X A → ℝ) : Prop where

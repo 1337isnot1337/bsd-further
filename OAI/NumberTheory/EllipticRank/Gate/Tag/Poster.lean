@@ -54,7 +54,7 @@ lemma playBlock (b : F.Band) (a) (x : F.Duet) (i z) :
     rw [wave_note]
     simp only [finsum_eq_sum_of_fintype, Finset.sum_apply]; rfl
 
-variable {A : t.Item} {x : F.Duet} [PrismAPI]
+variable {A : t.Item} {x : F.Duet}
 
 lemma poster_slot (h : Seal A x) {s} (hs : Scalar t.stock s) :
     Poster A (slotPlay s x) := by
@@ -68,7 +68,7 @@ lemma poster_slot (h : Seal A x) {s} (hs : Scalar t.stock s) :
 
 /-- Apply wave to a seal: still suitable for guard test against
 another seal. -/
-lemma poster_play [WAPI] (est : XEstate t.kit)
+lemma poster_play (est : XEstate t.kit)
     (h : Seal A x) (b : F.Band) {a} (ha : Gate t.stock a) :
     Poster A (playPair b a x) := by
   intro i z

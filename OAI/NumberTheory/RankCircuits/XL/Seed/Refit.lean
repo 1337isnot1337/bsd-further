@@ -1,8 +1,10 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Dispatcher
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Stop
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
+import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
 
 @[expose] public section
 noncomputable section
@@ -58,12 +60,12 @@ lemma refit {g} (c : d.L.Crisp g) (n) :
   · obtain ⟨j,rfl⟩ := Nat.modEq_zero_iff_dvd.mp y
     rw [pow_mul,map_pow,cyl_kill _ _ ((d.det _).symm.trans c.det),one_pow]
 
-lemma gather [Chebot] {g} (c : d.L.Crisp g) (n)
+lemma gather {g} (c : d.L.Crisp g) (n)
     (T : Finset Nat.Primes) :
     ∃ q ∉ T, q ∉ S ∧ ∃ τ, d.send (τ⁻¹ * fr q * τ) = g ∧
       cyl p n (τ⁻¹ * fr q * τ) = 1 := by
   obtain ⟨h,rfl,e⟩ := d.refit c n
-  obtain ⟨q,gt,t,u,v⟩ := Chebot.often h _ ((d.small h).and (cyl_small (p := p) n h))
+  obtain ⟨q,gt,t,u,v⟩ := frobenius_dense h _ ((d.small h).and (cyl_small (p := p) n h))
     ((T ∪ S).sup Subtype.val)
 
   have m : q ∉ T ∪ S := fun a ↦ gt.not_ge (Finset.le_sup a)
@@ -83,12 +85,12 @@ lemma receive {g} (c : d.L.Crisp g) {q} (m : q ∉ S)
     rw [← ZMod.natCast_eq_natCast_iff,Nat.cast_one]; exact e
   · simpa [← u,mul_assoc] using c.conj (d.send τ)
 
-lemma another [Chebot] (n) (T : Finset Nat.Primes) : ∃ q ∉ T, d.Good n q := by
+lemma another (n) (T : Finset Nat.Primes) : ∃ q ∉ T, d.Good n q := by
   obtain ⟨g,c⟩ := d.L.exists_crisp
   obtain ⟨q,o,m,τ,u,v⟩ := d.gather c n T
   exact ⟨q,o,d.receive c m u v⟩
 
-lemma transfer [Ells] [Chebot] {g} (c : d.L.Crisp g)
+lemma transfer {g} (c : d.L.Crisp g)
     {F : Type} [Field F] [NumberField F] [IsTotallyComplex F]
     (i : F →+* K) (den : ∀ h, h ∈ (d.b.comp i).den ↔ d.send h ∈ Subgroup.zpowers g)
     {A : Type} [AddCommGroup A] {r : D F →+ A}

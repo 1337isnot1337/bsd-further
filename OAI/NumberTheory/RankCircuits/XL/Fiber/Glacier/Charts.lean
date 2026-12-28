@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Fiber.Glacier.Branches
+import OAI.NumberTheory.RankCircuits.XL.Auto.Elementary
+import OAI.NumberTheory.RankCircuits.XL.Auto.Neighbors
 /- Following Taylor–Wiles et al. -/
 @[expose] public section
 noncomputable section
@@ -56,29 +58,30 @@ lemma Balanced.unit (h : Balanced F) (hf : AtFlag n F) (t : ℤ_[q]) (z : ℤ_[q
   rw [← h z, ← map_mul, c, map_mul]
   exact hf _ _ (diagA_mem_flag ..)
 
+lemma Balanced.upper_unit (h : Balanced F) (hf : AtFlag n F) (x : ℚ_[q]) (z : ℤ_[q]ˣ) :
+    F (upper ((z : ℤ_[q]) * x)) = F (upper x) := by
+  have e := h z (upper x)
+  rw [kin_diagA, diagA_mul_upper, ← kin_diagA, hf _ _ (diagA_mem_flag ..)] at e
+  exact e
+
 lemma NFixed.w (h : NFixed F) (x : ℚ_[q]) :
     F (turn * lower x) = F turn := by
-  have c : turn * lower x = upper (-x) * turn := by ext <;> simp
-  rw [c]
-  exact h _ _
+  rw [turn_mul_lower, h _ _]
 
 lemma NFixed.base (h : NFixed F) (x : ℚ_[q]) : F (upper x) = F 1 := by simpa using h x 1
 
 /-- Iwahori, residue type: two possible reads on K. -/
 lemma NFixed.iw (h : NFixed F) (hf : AtFlag 1 F) (k : Kq q) :
     F (kin q k) = F 1 ∨ F (kin q k) = F turn := by
-  by_cases hu : IsUnit k.c
-  · right
-    obtain ⟨t, ht⟩ := hu.exists_right_inv
-    let k' := upper (-(k.a * t)) * k
-    have e : Agree (kin q turn) (kin q k') := by
-      rw [agree_kin]
-      have z : k'.a = 0 := by dsimp [k']; simp; linear_combination -k.a * ht
-      rw [mul_c, z, inv_d, turn_a]
-      simp
-    simpa only [k', map_mul, kin_upper, h _ _, kin_turn] using hf.lines e
-  · left
-    exact hf.base (by rw [mem_flag, residue_eq_zero_iff, pow_one]; exact (padic_not_isUnit ..).mp hu)
+  obtain ⟨i, hi⟩ := (Hecke.neighbor_reps q).cover k (Subgroup.mem_top k)
+  have read := hf (kin q (Hecke.neighbor q i)) _ hi
+  rw [← map_mul, mul_inv_cancel_left] at read
+  rw [read]
+  cases i with
+  | none => exact Or.inl (by simp [Hecke.neighbor])
+  | some i =>
+    right
+    rw [Hecke.neighbor, map_mul, kin_upper, kin_turn, h _ _]
 
 variable [AddCommGroup A]
 

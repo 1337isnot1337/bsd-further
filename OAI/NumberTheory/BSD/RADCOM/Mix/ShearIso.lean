@@ -109,7 +109,7 @@ lemma shear_isoBox (h : b.CanShear i v) :
       W.hpull_mark T hA hA' hx h.integral rfl (h.pd_mark hA) (h.pd_mark hA'),
       Arr.id_comp, Arr.comp_id]
 
-lemma exists_shearIso [Pen.Laws] (h : b.CanShear i v) :
+lemma exists_shearIso (h : b.CanShear i v) :
     ∃ f, M.ShearIso b S f := by
   have hv := h.toValid
   have hv' := hv.apart.right

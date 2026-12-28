@@ -75,25 +75,4 @@ structure MaskLaw : Prop where
 
 end
 
-class MaskTheory : Prop where
-  law {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]
-    {G} {v : PhaseV T W P G} {y z c K}
-    (hm : v.Masks y) (hv : v.Valid y c K) (good : ∀ p ∈ P, T.E.Good p)
-    (room : VMark.Room .E y z) :
-    v.MaskLaw y z c
-  spec {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]
-    {G} {v : PhaseV T W P G} {y z c K}
-    (hm : v.Masks y) (hv : v.Local y c K) (good : ∀ p ∈ P, T.E.Good p)
-    (room : VMark.Room .E y z)
-    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
-    {m : Pairing T.E.dyadic} {B} {e : Event} {U} :
-    m.Valid y z → m.Signed → e.Valid B m.s → MeasurableSet U → ∀ w,
-      (v.slot z B w).SpecPEC (e.tail (v.y ∪ z) B m)
-        (v.maskedKer z B w m e U) (W.place p) d
-
-alias Masks.maskLaw := MaskTheory.law
-alias Masks.masked_spec := MaskTheory.spec
-
 end OAI.NumberTheory.BSD.RADCOM.PhaseV

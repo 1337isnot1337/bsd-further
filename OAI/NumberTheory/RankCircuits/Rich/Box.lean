@@ -1,7 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.Rich.Plots
-public import OAI.NumberTheory.RankCircuits.Flags.Covered
 
 @[expose] public section
 noncomputable section
@@ -20,11 +19,7 @@ variable [A.BoxStock] {I : NSA.Obj}
 theorem minted_box [Testable I] (v : I → A.Obj) (a : I → g.R)
     (lv : Legal v) (la : Legal a) (p : ∀ i, 0 ≤ a i) :
     Minted (fun i => {X : (v i).Pt // X.box (a i)}) := by
-  obtain ⟨b,hb⟩ : ∃ b, ∀ i, a i ≤ b := by
-    by_cases h : Nonempty I
-    · obtain ⟨m,_,b⟩ := (Covered.internal I I h).max (fun _ i => a i) (by legal)
-      exact ⟨_, b h.some⟩
-    exact ⟨0,fun i => (h ⟨i⟩).elim⟩
+  obtain ⟨b, hb⟩ := la.global.reward.bdd_above
   apply Minted.of_probe
   intro P r
   exact (BoxStock.box (fun i => v (r i)) (max b 0) (by legal)

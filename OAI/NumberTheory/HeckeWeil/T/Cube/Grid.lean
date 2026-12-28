@@ -38,11 +38,6 @@ lemma pos_step (n : ℕ) (i : ι) (k : ℕ) :
     simp [step_of_ne h]
   · simp
 
-lemma dist_pos_step (n : ℕ) (x : ι → ℕ) (i : ι) (k : ℕ) :
-    dist (pos v n x) (pos v n (x + step i k)) = ((k : ℝ) / n) * ‖v i‖ := by
-  rw [dist_comm, pos_add, dist_eq_norm, add_sub_cancel_left, pos_step,
-    norm_smul, Real.norm_of_nonneg (by positivity)]
-
 lemma norm_pos (hx : x ∈ box ι m) (n : ℕ) :
     ‖pos v n x‖ ≤ ((m : ℝ) / n) * extent v := by
   refine (norm_sum_le ..).trans ?_
@@ -51,9 +46,6 @@ lemma norm_pos (hx : x ∈ box ι m) (n : ℕ) :
   rw [norm_smul, Real.norm_of_nonneg (by positivity)]
   gcongr
   exact mem_box.mp hx i
-
-lemma norm_pos_self (hn : 0 < n) (hx : x ∈ box ι n) : ‖pos v n x‖ ≤ extent v := by
-  simpa [show (n : ℝ) ≠ 0 by positivity] using norm_pos v hx n
 
 lemma dist_pos_add (x : ι → ℕ) (hy : y ∈ box ι m) (n : ℕ) :
     dist (pos v n x) (pos v n (x + y)) ≤ ((m : ℝ) / n) * extent v := by

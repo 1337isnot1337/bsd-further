@@ -32,7 +32,7 @@ lemma put_stack_aux (P Q : I → Obj E A L) :
   | step I J e ih =>
     rw [Obj.stack_step I J _ e, Obj.stack_step I J _ e, ← act_put, ← act_put,
       act_dist, slots_step I J e, ← (Iso.gate (arrayStep I J A e)).mass_eq,
-      ← plus_put, ← plus_put, plus_dist, ih]
+      dist_put, Reach.d_sum, ← dist_put, ← dist_put, ih]
 
 lemma put_stack_dist (P Q : I → Obj E A L) :
     Fintype.card I * dist (put (Obj.stack I P)) (put (Obj.stack I Q)) ^ 2 =

@@ -6,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.XL.Seed.Frond
 
 import OAI.NumberTheory.RankCircuits.XL.North.Current
 import OAI.NumberTheory.RankCircuits.XL.North.CyclHat
+import OAI.NumberTheory.RankCircuits.XL.Seed.Scouts
 
 @[expose] public section
 noncomputable section
@@ -56,7 +57,7 @@ private lemma residue_frob {c : ℤ} [NeZero c.natAbs]
   rw [cycl_frob ne,Int.cast_natCast,sub_self]
   exact dvd_zero _
 
-private lemma select [Chebot] {c : ℤ} [NeZero c.natAbs] (d : ℤ) (g : GQ)
+private lemma select {c : ℤ} [NeZero c.natAbs] (d : ℤ) (g : GQ)
     (cg : (UnitHat.res c.natAbs (cyclHat g) : ZMod c.natAbs) = d)
     (often : ∀ᶠ p : Nat.Primes in cofinite, (r.rho g = 1 → clearDay r p) → w.Law p) :
     ∃ p : Nat.Primes, c ∣ (p:ℤ)-d ∧ w.Law p := by
@@ -66,7 +67,7 @@ private lemma select [Chebot] {c : ℤ} [NeZero c.natAbs] (d : ℤ) (g : GQ)
     (((UnitHat.continuous_res _).comp continuous_cyclHat).continuousAt.eventually
       (show ∀ᶠ y in 𝓝 _, y = _ from (isOpen_discrete _).mem_nhds rfl)).and
         (r.continuous.continuousAt.eventually (show ∀ᶠ y in 𝓝 _, y = _ from (isOpen_discrete _).mem_nhds rfl))
-  obtain ⟨p,h,t,e,a⟩ := Chebot.often g _ near (max c.natAbs N)
+  obtain ⟨p,h,t,e,a⟩ := frobenius_dense g _ near (max c.natAbs N)
   obtain ⟨hc,hN⟩ := max_lt_iff.mp h
   refine ⟨p,?_,?_⟩
   · have : (c.natAbs:ℤ) ∣ (p:ℤ)-d := by
@@ -134,7 +135,7 @@ private lemma unit_bottom (γ : SL(2,ℤ)) (n : ℕ) (h : (γ 1 0 : ZMod n) = 0)
   rw [h,mul_zero,sub_zero] at a
   exact IsUnit.of_mul_eq_one_right _ a
 
-lemma doffs [Chebot] (all : ∀ᶠ p in cofinite, w.Law p) : Doffs w.E.spray w.lvl := by
+lemma doffs (all : ∀ᶠ p in cofinite, w.Law p) : Doffs w.E.spray w.lvl := by
   intro γ h
   apply w.reach h
   intro nz
@@ -144,7 +145,7 @@ lemma doffs [Chebot] (all : ∀ᶠ p in cofinite, w.Law p) : Doffs w.E.spray w.l
   exact w.select _ g (by rw [show UnitHat.res _ (cyclHat g) = u from c,e])
     (all.mono (fun _ h _ ↦ h))
 
-lemma common [Chebot]
+lemma common
     (all : ∀ᶠ q in cofinite, clearDay r q → w.Law q) {p} (ur : r.Ur p) :
     w.Common p := by
   intro γ hγ eγ δ hδ eδ

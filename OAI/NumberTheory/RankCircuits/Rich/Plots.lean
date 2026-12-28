@@ -16,19 +16,20 @@ namespace Pt
 theorem bounded_large {I : NSA.Obj} {v : I → A.Obj} {x : ∀ i, (v i).Pt}
     (lv : Legal v) (lx : Legal x) : ∃ b, 0 ≤ b ∧ ∀ i, (x i).box b := by
   by_contra! h
-  have m (n : ℕ) : g.Mod (g.v ^ n) := g.mod_iff.mpr ⟨n, by rw [abs_of_nonneg (pow_nonneg (by trop) n)]⟩
-  have (n : ℕ) : ∃ i, ¬(x i).box (g.res (g.v ^ n)) := h _ (by rtrop only [m n, pow_nonneg (show 0 ≤ g.v by trop) n])
-  choose s hs using this
-  obtain ⟨f,e⟩ := extend_seq s
-  obtain ⟨b,_,hb⟩ := bounded (x := fun j : HFin horizonN => x (f (hval j))) (by legal) (by legal)
-  obtain ⟨n,k⟩ := g.mod_iff.mp (show g.Mod b.val by trop)
-  -- As in Saturation.idx_std.
-  obtain ⟨j,hj⟩ : ∃ j : HFin horizonN, hval j = std n := by
-    have p := horizonN_gt n
-    standardize with p; exact ⟨⟨n,p⟩,rfl⟩
+  have m : g.Mod g.v := by trop
+  have pos : 0 ≤ g.v := by trop
+  have escape (n : ℕ) : ∃ i, ¬(x i).box (g.res (g.v ^ n)) :=
+    h _ (by rtrop only [m.pow n, pow_nonneg pos n])
+  choose s hs using escape
+  -- A single testable family contains a counterexample for each power.
+  obtain ⟨r, _, hr⟩ := cover_sequence s
+  obtain ⟨b, _, hb⟩ := bounded (x := fun j => x (r j)) (by legal) (by legal)
+  obtain ⟨n, k⟩ := g.mod_iff.mp b.mod
+  obtain ⟨j, hj⟩ := hr n
   have z := hb j
-  rw [hj,e] at z
-  exact hs n (z.mono (by rtrop only [m n, k]))
+  rw [hj] at z
+  have le : b ≤ g.res (g.v ^ n) := by rtrop only [m.pow n, k]
+  exact hs n (z.mono le)
 
 variable {I : NSA.Obj.{3}} {v : I → A.Obj}
     {x y : ∀ i, (v i).Pt} {t : I → g.R}

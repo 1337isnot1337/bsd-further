@@ -96,8 +96,6 @@ variable [C.Reg]
 section
 variable (F X)
 
-lemma sub_obj (u) : (F.sub X).obj u = (F.obj u).sub (X u) := rfl
-
 lemma sub_map (u v s) : (F.sub X).map u v s = (F.map u v s).subMap (X u) (X v) := rfl
 
 lemma incl_on (u) : F.incl X u :ₒ (F.sub X).obj u ⟶ F.obj u :=
@@ -161,8 +159,6 @@ lemma proj_on (u) : F.proj X u :ₒ F.obj u ⟶ (F.quot X).obj u :=
   ⟨Ob.src_proj .., Ob.tgt_proj ..⟩
 
 @[simp] lemma src_proj (u) : (F.proj X u).src = F.obj u := (F.proj_on X u).src
-
-@[simp] lemma tgt_proj (u) : (F.proj X u).tgt = (F.quot X).obj u := (F.proj_on X u).tgt
 
 lemma epi_proj (u) : (F.proj X u).Epi := Ob.epi_proj ..
 

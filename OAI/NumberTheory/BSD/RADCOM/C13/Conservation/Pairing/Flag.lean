@@ -53,7 +53,7 @@ theorem Product.deg {G H} (p : Product H A G) {x y} (hx : x ∈ A.dom) (hy : y �
   rw [Flag.deg, Pen.cutDeg, p.split hx hy, p.obj hx hy]
   exact (p.left.flat.reg hx).deg_mul_full (p.right.all hy)
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 theorem Good.product (a : A.Good) {G} (g : Pen.Sound G W.Bundle) (hd : Disjoint A.supp G.supp)
     : (A.prod G).Product A G := by
@@ -72,7 +72,7 @@ theorem Good.product (a : A.Good) {G} (g : Pen.Sound G W.Bundle) (hd : Disjoint 
   rw [flat.split ha hg, p.obj ha hg]
   exact (a.flat.reg ha).mul ((g.all hg).reg_full)
 
-omit [W.Strict] [Pen.Laws] in
+omit [W.Strict] in
 theorem Good.sub (a : A.Good) : A.sub.Fine :=
   ⟨a.flat.flat.sub a.sound.lex.gen, a.sound.linear.gen.sub a.flat.flat.toStable, a.sound.nonempty⟩
 

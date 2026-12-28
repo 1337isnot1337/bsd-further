@@ -5,8 +5,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C14.Stage.Exit
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Literal
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.Resonance
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Local
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Shorten
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.ShortenProof
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Marker
@@ -72,17 +72,6 @@ private theorem eventually_large (o : Optics) : ∀ᶠ p in large, o.Large p := 
     rw [hd, hA, hD, mul_div_assoc', div_le_one (pow_pos (pow_pos p.X_pos _) _), ← pow_mul,
       ← pow_add]
     exact pow_le_pow_right₀ h1X.le (by norm_num [Param.B, Param.C])
-
-private theorem eventually_digit (o : Optics) (B : ℕ) [NeZero B] :
-    ∀ᶠ p : Param in large, ∀ i : o.Arm, ∀ a : ZMod B,
-      |(((a.val : ℤ) * o.ray i : ℤ) : ℝ)| ≤ Real.sqrt p.P := by
-  filter_upwards [Param.tendsto_P.eventually (eventually_ge_atTop ((B * (o.n : ℝ)) ^ 2))]
-    with p hp i a
-  refine le_trans ?_ (Real.le_sqrt_of_sq_le hp)
-  have h : |(a.val : ℤ) * o.ray i| ≤ (B : ℤ) * o.n := by
-    rw [abs_mul, abs_of_nonneg (Int.natCast_nonneg a.val)]
-    exact mul_le_mul (by exact_mod_cast (ZMod.val_lt a).le) (o.ray_le i) (abs_nonneg _) (by positivity)
-  exact_mod_cast h
 
 /-! ## Center choice
 
@@ -153,7 +142,7 @@ private def motion : Motion W G where
   B := b.box * g.sep
   X := g.probe b
 
-variable [W.Strict] [W.TensorCompat] [BackAPI]
+variable [W.Strict] [W.TensorCompat]
 
 private theorem motion_good [Coh.Book.EncAPI]
     (sep : W.Register g.sep) (reg : W.Regular g.sep g.X) :
@@ -190,7 +179,7 @@ private theorem visible {L : Type*} [ValLat L] {G : Type*}
 
 section
 
-variable {W : Coh} [BackAPI]
+variable {W : Coh}
 
 private theorem contrast [W.Metric] {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
@@ -214,7 +203,7 @@ end
 
 /-- The join gains at least one increment over a single probe, but still fits
 in the ambient space. This bounds the occupied fraction on both sides. -/
-private theorem occupied [BackAPI] {W : Coh} [W.Here]
+private theorem occupied {W : Coh} [W.Here]
     {p : Param} {G : Type} [AddCommGroup G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
     (a : W.Register g.sep) (reg : W.Register (b.box * g.sep))
@@ -234,7 +223,7 @@ private theorem occupied [BackAPI] {W : Coh} [W.Here]
     rw [Ob.len_full, Coh.rk_H] at h
     exact le_of_mul_le_mul_left (by rw [mul_one]; exact ht.trans h) reg.pos
 
-private theorem beam_bound [BackAPI] {W : Coh} [W.Here]
+private theorem beam_bound {W : Coh} [W.Here]
     {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {B : ℕ} {b : g.book.Enc (ZMod B)}
     {V : W.C.Ob} {J : G → W.G.Back.Cut}
@@ -246,22 +235,23 @@ private theorem beam_bound [BackAPI] {W : Coh} [W.Here]
   linarith only [d, x.len]
 
 /-- Choose the edge once. Keep the occupied fraction when charging each probe. -/
-private theorem scaled_probe [BackAPI] [Collision] [Simultaneous]
+private theorem scaled_probe [Collision] [Simultaneous]
     {W : Coh} [W.Here] {pr : Nat.Primes} (n : (W.place pr).Normal)
     {p : Param} {G : Type} [AddCommGroup G] [Fintype G]
     {g : Gadget W p G} {τ : ℝ}
     {Z : Sector W (p.Labels G)}
     (esc : (g.lodge Z).Escarp p pr)
-    (hτ : 1 / p.L ≤ τ) (h : g.Good τ) :
+    (hτ : 1 / p.L ≤ τ) (h : g.Good τ)
+    {B : ℕ} [NeZero B] (b : g.book.Enc (ZMod B))
+    (hb : B ≤ p.Pn) (lo : 4 ≤ Real.log B) :
     ∃ e : Fin p.d → ℤ, IsEdge e ∧ ∀ t : ℝ, W.Affordable g.sep t g.X →
-      ∀ {B : ℕ} (b : g.book.Enc (ZMod B)) (k : ℤ),
-      (∀ a : ZMod B, |(((a.val : ℤ) * k : ℤ) : ℝ)| ≤ Real.sqrt p.P) →
+      ∀ k : ℤ, |k| ≤ p.Pn →
       Z.price (W.place pr) p.T (b.box * g.sep)
         (fun r => g.probe b (k • p.dotE e r)) ≤ 22 * t * g.theta / p.T + 130 * τ + 1 / p.L := by
   have h0 : 0 ≤ τ := (div_nonneg zero_le_one p.L_pos.le).trans hτ
   obtain ⟨e, ne, win⟩ := Collision.edge n hτ h esc.toGood
-    (Simultaneous.winPrice esc (by positivity))
-  refine ⟨e, ne, fun t x {_} b k digit => ?_⟩
+    (Simultaneous.winPrice esc (by positivity)) b hb lo
+  refine ⟨e, ne, fun t x k digit => ?_⟩
   have fee : W.fee p.T g.sep g.X ≤ 2 * t * g.theta / p.T := by
     have a : W.Register g.sep := esc.sep
     have d := x.diff a.bundle.regular_bot bot_le
@@ -272,8 +262,7 @@ private theorem scaled_probe [BackAPI] [Collision] [Simultaneous]
     calc
       2 * W.cost g.sep g.X ≤ 2 * (t * len g.X) := mul_le_mul_of_nonneg_left d (by norm_num)
       _ = _ := by field_simp
-  have h := win b (fun a => (a.val : ℤ) * k) digit
-  simp only [mul_smul] at h
+  have h := win k digit
   refine le_trans h ?_
   change _ + (W.fee p.T g.sep g.X + _ + _) ≤ _
   simp only [div_eq_mul_inv] at fee ⊢
@@ -300,14 +289,14 @@ private theorem detect {T : Tower} {W : Coh} [W.Coords] {a : ℕ} {M : Mix T W a
   exact rays vIx
 
 public theorem conclusion
-    [BackAPI] [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
-    [Coh.BackLocal] [Mix.PacketAPI] [Kernel] [Coh.HWallsAPI] [WallDetTheory]
-    [MarkerAPI] [Coh.JetShortenAPI] [ShearAPI] : Mix.ReturnsThm := by
+    [Coh.Book.EncAPI] [StageExit] [Simultaneous] [Collision]
+    [Mix.PacketAPI] [Kernel]
+    [MarkerAPI] [ShearAPI] : Mix.ReturnsThm := by
   constructor
   intro T _ _ _ W _ _ _ Ps _ a M _ _ _ _ _ cfg pr hp C post
   -- Fix optics, then error budget ε.
   have norm : (W.place pr).Normal := ⟨W.extended _, W.place_weight _⟩
-  obtain ⟨B,f,h₀,Bpos,fpos,range,supply⟩ :=
+  obtain ⟨B,f,h₀,Bpos,lo,fpos,range,supply⟩ :=
     StageExit.exit M Ps cfg.sat cfg.book (fun _ => cfg.good) pr hp
   have : NeZero B := ⟨Bpos.ne'⟩
   obtain ⟨o,rfl,rfl,ok⟩ := Optics.exists_valid f h₀ fpos range
@@ -324,10 +313,13 @@ public theorem conclusion
   -- The rates tend to infinity on the same filter used for the estimates.
   apply rate.frequently
   apply Eventually.frequently
-  filter_upwards [supply, eventually_large o, eventually_digit o B,
+  filter_upwards [supply, eventually_large o,
+    Param.tendsto_P.eventually (eventually_ge_atTop ((max B o.n : ℕ) : ℝ)),
     err_vanish.eventually (ge_mem_nhds hε), eventual_jet_fee ready hε,
     dummy]
     with p stage size digit err_ok jet_fee dummy_ok
+  rw [← p.Pn_real] at digit
+  obtain ⟨hb, hn⟩ := max_le_iff.mp (show max B o.n ≤ p.Pn by exact_mod_cast digit)
   intro i
   obtain ⟨g,b,spark,rays,ranges⟩ := stage
   obtain ⟨t,far⟩ := far o p (C * o.rate p)
@@ -336,7 +328,7 @@ public theorem conclusion
 
   -- Successful signed direction.
   have ht : 1 / p.L ≤ τ p := div_le_div_of_nonneg_right (by norm_num) p.L_pos.le
-  obtain ⟨e, edge, price⟩ := scaled_probe norm esc ht spark.good
+  obtain ⟨e, edge, price⟩ := scaled_probe norm esc ht spark.good b hb lo
   have a : W.Register g.sep := esc.sep
   have move := motion_good g b esc.sep esc.regular
   obtain ⟨low, high⟩ := occupied a move.register (fun u => (move.regular u).le) spark
@@ -365,7 +357,8 @@ public theorem conclusion
   have echo := test norm p.T_pos _ _ _ (M.stageZ p k t) (p.dotE e)
     lens move contrast_ok esc.even esc.here (fun _ => jet_fee _)
     fee (fun i => by
-      have h := price 2 spark.affordable b (o.ray i) (digit i)
+      have h := price 2 spark.affordable (o.ray i)
+        ((o.ray_le i).trans (by exact_mod_cast hn))
       rw [show (22 : ℝ) * 2 = 44 by norm_num] at h
       exact h.trans budget)
   have ret := resonance M norm ok size edge (post i) k

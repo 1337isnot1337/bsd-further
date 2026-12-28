@@ -3,6 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Pencil.MapAdd
 import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Tensor
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-!
 # Pencil with no marks
@@ -83,7 +84,7 @@ variable {X Y : C.Ob}
 end Singleton
 
 section
-variable [T.Laws] [Laws] [C.Reg]
+variable [T.Laws] [C.Reg]
 
 omit [C.Linear KB] in
 theorem Act.ex_of_empty_supp (h : F.Act) (hs : F.supp = ∅) (hd : Domain F.supp F.dom) : F.Ex :=

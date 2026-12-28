@@ -37,7 +37,7 @@ lemma Pen.scaler_rank (X : C.Ob) : Scaler (fun _ => True) Ob.rk X X.rk :=
   .of_flat X.flat (fun _ _ => trivial) (fun _ _ => Ob.rk_mul ..)
 
 namespace Tests.Good
-variable [T.Laws] [Pen.Laws] [C.Reg] [C.Linear KB] [C.Compatible KB]
+variable [T.Laws] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable {F G H : Pen T C} {W U : HMat ℕ} {s : Finset ℕ}
 variable {Y : Tests T C} (h : Y.Good)
 include h

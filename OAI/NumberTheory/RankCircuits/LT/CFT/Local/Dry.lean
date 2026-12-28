@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Pi
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Local.Index
+import OAI.NumberTheory.RankCircuits.LT.Base.Signal
 
 public section
 noncomputable section
@@ -24,13 +25,7 @@ omit [Fintype G] [AddCommGroup A] in
 lemma constant (gen : ∀ g, g ∈ Subgroup.zpowers σ)
     (f : G → A) (e : ∀ g, f (σ*g) = f g) (g : G) : f g = f 1 := by
   obtain ⟨i, rfl⟩ := gen g
-  change f (σ ^ i) = _
-  induction i using Int.induction_on with
-  | zero => simp
-  | succ _ ih => rwa [add_comm, zpow_add, zpow_one, e]
-  | pred _ ih =>
-    rw [← e]
-    rwa [sub_eq_add_neg, add_comm, zpow_add, zpow_neg_one, mul_inv_cancel_left]
+  simpa using invariant_zpow e i 1
 
 lemma invariant (gen : ∀ g, g ∈ Subgroup.zpowers σ)
     (a : G → A) (ha : a = shift σ a) :

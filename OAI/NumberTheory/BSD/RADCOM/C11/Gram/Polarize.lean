@@ -31,40 +31,38 @@ private theorem polar_gi_left (hp : Para p) (hi : ∀ u, p (gi • u) = p u) (u 
 
 namespace Ticket
 
-private theorem add_left' (h : Ticket p β q) (L u w v)
-    : polar q L (mixed (u + w) v) = polar q L (mixed u v) + polar q L (mixed w v) := by
-  rw [polar_comm, h.add_left, polar_comm _ _ L, polar_comm _ (mixed w v) L]
-
-private theorem add_right' (h : Ticket p β q) (L u v w)
-    : polar q L (mixed u (v + w)) = polar q L (mixed u v) + polar q L (mixed u w) := by
-  rw [polar_comm, h.add_right, polar_comm _ _ L, polar_comm _ (mixed u w) L]
-
 private theorem twist_both (h : Ticket p β q) (u v L)
     : polar q (mixed (gi • u) (gi • v)) L = polar q (mixed u v) L := by
+  let F := AddMonoidHom.mk' (fun z => polar q (mixed u z) L) (fun a b => h.add_right u a b L)
   rw [h.twist, gi_twice]
-  have h₁ := h.add_right u 0 0 L
-  have h₂ := h.add_right u (-v) v L
-  rw [add_zero] at h₁
-  rw [neg_add_cancel] at h₂
-  linarith
+  exact neg_eq_iff_eq_neg.mpr (map_neg F v)
+
+/-- Polarize a diagonal identity for two families that are additive when paired
+with any word. We use this first in the left channel and then in the right. -/
+private theorem polar_cross (X Y : Channel I → ThetaWord I)
+    (hx : ∀ a b L, polar q (X (a + b)) L = polar q (X a) L + polar q (X b) L)
+    (hy : ∀ a b L, polar q (Y (a + b)) L = polar q (Y a) L + polar q (Y b) L)
+    {c : ℝ} (diag : ∀ a, polar q (X a) (Y a) = c * p a) (a b) :
+    polar q (X a) (Y b) + polar q (Y a) (X b) = 2 * c * polar p a b := by
+  have hy' (L) : polar q L (Y (a + b)) = polar q L (Y a) + polar q L (Y b) := by
+    rw [polar_comm, hy, polar_comm _ (Y a), polar_comm _ (Y b)]
+  have he := diag (a + b)
+  rw [hx, hy', hy', diag, diag, polar_comm _ (X b) (Y a),
+    ← plus_two_polar p, smul_eq_mul] at he
+  linarith only [he]
 
 private theorem polar_first (h : Ticket p β q) (u w v)
     : polar q (mixed u v) (mixed w v) = polar p u w * p v := by
-  have he := h.para.polar_self (mixed (u + w) v)
-  rw [h.add_left, h.add_left', h.add_left', h.para.polar_self, h.para.polar_self, h.norm_mixed,
-      h.norm_mixed, h.norm_mixed, polar_comm _ (mixed w v)]
-    at he
-  rw [← plus_two_polar p, smul_eq_mul] at he
-  linarith
+  have add := fun a b => h.add_left a b v
+  have diag (a) : polar q (mixed a v) (mixed a v) = p v * p a := by
+    rw [h.para.polar_self, h.norm_mixed, mul_comm]
+  have he := polar_cross (p := p) (fun a => mixed a v) (fun a => mixed a v) add add diag u w
+  linarith only [he]
 
 theorem polar_four (h : Ticket p β q) (u w v z)
     : polar q (mixed u v) (mixed w z) + polar q (mixed w v) (mixed u z)
-      = 2 * polar p u w * polar p v z := by
-  have he := h.polar_first u w (v + z)
-  rw [h.add_right, h.add_right', h.add_right', h.polar_first, h.polar_first,
-      polar_comm _ (mixed u z), ← plus_two_polar p, smul_eq_mul]
-    at he
-  linarith
+      = 2 * polar p u w * polar p v z :=
+  polar_cross (mixed u) (mixed w) (h.add_right u) (h.add_right w) (h.polar_first u w) v z
 
 theorem polar_twisted (h : Ticket p β q) (hp : Para p) (hi : ∀ u, p (gi • u) = p u) (u w v z)
     : polar q (mixed u v) (mixed w z) + polar q (mixed (gi • u) v) (mixed (gi • w) z)

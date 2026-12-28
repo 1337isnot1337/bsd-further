@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Detect.WallTest
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Core
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Walls
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HWallsProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Det
 import OAI.NumberTheory.BSD.RADCOM.Cat.Back.API
 
@@ -54,15 +54,13 @@ theorem on_horizontal (s) : (WallDom.horizontal .E s).On s where
 
 variable
   [T.Laws] [T.CoreBridge] [W.Coords]
-  (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [BackAPI] [PacketAPI]
+  (M : Mix T W a) [M.Core] [M.Energy] [M.Transfer] [PacketAPI]
 
 theorem orth_packet (he : b.slots = ∅) {f : Step T.E} (fv : f.Valid b.mark) (hf : b.Fits Q f.dec)
     : (W.η.ob (M.obj b Q)).orth (f.packet M b Q) = (W.hwalls T.E .E b.mark).im f.wall Q := by
   have hm : f.wall.multiplier T.E .E = f.m := Wall.multiplier_mk T.E .E _ _ _
   rw [packet_eq M fv hf, short, Mix.short, (M.mult_on ..).orth_ker, M.mult_marker hf he fv.adm,
     WallRep.im, WallRep.into, wt, W.hwalls_d _ _ _ _ (pd hf.sub he), hm, wt, sub_add_cancel]
-
-variable [Coh.HWallsAPI] [WallDetTheory]
 
 public theorem span
     {ι : Type} [Fintype ι]
@@ -102,7 +100,7 @@ open Filter Topology OAI.NumberTheory.HeckeWeil.AR
 
 variable
   [T.Laws] [W.Zonal]
-  (M : Mix T W a) [M.Laws] [M.Action] [M.Energy] [M.Transfer] [PacketAPI] [BackAPI]
+  (M : Mix T W a) [M.Laws] [M.Action] [M.Energy] [M.Transfer] [PacketAPI]
 
 public theorem close
     (hq : b.OK Q)

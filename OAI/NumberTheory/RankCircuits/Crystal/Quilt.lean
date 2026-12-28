@@ -149,14 +149,8 @@ private lemma split_ker (f : G →ₗ[ℤ] H) (hf : Surjective f) (K : Submodule
   }, fun _ => rfl, fun x y => Subtype.ext (by simp; abel)⟩
 
 private lemma card_coker (f : G →ₗ[ℤ] G) [Finite G] :
-    Nat.card (G ⧸ f.range) = Nat.card f.ker := by
-  obtain ⟨e,-⟩ := split_ker _ f.range.mkQ_surjective _ f.range.ker_mkQ
-  obtain ⟨e',-⟩ := split_ker f.rangeRestrict
-    (LinearMap.range_eq_top.mp f.range_rangeRestrict) f.ker
-    (LinearMap.ker_rangeRestrict f)
-  have h := Nat.card_congr (e.symm.trans e')
-  rw [Nat.card_prod, Nat.card_prod, mul_comm] at h
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
+    Nat.card (G ⧸ f.range) = Nat.card f.ker :=
+  AddSubgroup.index_range (f := f.toAddMonoidHom)
 
 lemma bucket [Finite G] [Finite H] {u v : ℕ}
     (f : G →ₗ[ℤ] G) (g : G →ₗ[ℤ] H)

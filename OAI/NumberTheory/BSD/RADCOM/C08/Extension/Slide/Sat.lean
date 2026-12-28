@@ -106,8 +106,6 @@ theorem cutSlices {l : L.g.UPLink} {a : ι → W.C.Slice} {Y : D.G.Ob}
     rw [b.eta_postSlice, F.g.slice_quotSlice b.le, d]
     rfl
 
-variable [FreeUl U]
-
 theorem clear_rec (hn : Q.NL) (hw : Q.Wit x)
     (he : ∀ᶠ i in U, W.Clear (Q.n i) (r i))
     (hc : Q.g.Cut (fun i => F.g.cut (r i)) x) :
@@ -192,7 +190,7 @@ variable {s : Slide F L G} {c : ι → ℝ} {B : ZSeq G ι → D.C.Ob} {v : ZSeq
     (h : s.Shows Φ c P B)
 include h
 
-omit [D.Here] [FreeUl U] in
+omit [D.Here] in
 /-- Slicing the terms of a presentation once more presents the sliced objects. -/
 theorem slice {R S : Pack F L} {C : ZSeq G ι → D.C.Ob} {l : ZSeq G ι → L.BLink}
     {k₀ : ι → W.C.Slice} {k : ZSeq G ι → ι → W.C.Slice} {t : D.G.Slice}

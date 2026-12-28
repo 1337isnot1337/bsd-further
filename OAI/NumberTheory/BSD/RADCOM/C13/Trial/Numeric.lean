@@ -7,6 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Theory
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Basic
 import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Markers
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Cap
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Cost.Cone.Finish
 
 /-!
 # Selecting cheap cone thresholds
@@ -291,9 +292,9 @@ public def bound (E : Curve) (K : ℝ) := max 1 (max (unaryK E K) (4 * factor K)
 
 public lemma one_le_bound (E : Curve) (K : ℝ) : 1 ≤ bound E K := le_max_left ..
 
-public theorem Route.joint [CostTheory] [Amp.Service] [MarkerAPI]
-    [PacketAPI] [DisplaceAPI] [LoomTheory] [Grade]
-    [VMark.PECTheory] [Pen.Laws] [Match.Service]
+public theorem Route.joint [Amp.Service] [MarkerAPI]
+    [PacketAPI] [DisplaceAPI] [Grade]
+    [Match.Service]
     (v : Route) (k : 0 ≤ v.K) :
     Translation.Joint v.M v.Ps (bound v.T.E v.K) v.aim v.p v.w v.A := by
   have unaryC : unaryK v.T.E v.K ≤ bound v.T.E v.K := le_max_of_le_right (le_max_left ..)
@@ -305,7 +306,7 @@ public theorem Route.joint [CostTheory] [Amp.Service] [MarkerAPI]
     obtain ⟨s, h⟩ : ∃ s, Plan v.d B v.w v.A s v.w v.A (2 * v.A) (v.A / 100) 10 := by
       rw [hd, hw]
       exact unary_plan Ap low
-    have est := CostTheory.cone good v.model.full v.model.retro (h.params v.spread) 0
+    have est := Cones.CostProof.cone_cost good v.model.full v.model.retro (h.params v.spread) 0
     obtain ⟨e, he, he₀, her, -, cheap⟩ :=
       pick est (Eventually.of_forall (fun _ => True.intro))
         (unary_flux v.T.E k unaryC hd hw v.spread thin low h)
@@ -319,12 +320,12 @@ public theorem Route.joint [CostTheory] [Amp.Service] [MarkerAPI]
     obtain ⟨s, h⟩ := amplify_plan v.stock.pos v.Ap slope rp small depth large ch
     have prm := h.params v.spread
     have est :=
-      CostTheory.paired good v.model.full v.model.retro prm spectator cuts nn (τ := τ)
+      Cones.CostProof.paired_cost good v.model.full v.model.retro prm spectator cuts nn (τ := τ)
         (fun _ he => fee_literal v.q h v.spread bud he)
     have ae : ∀ᵐ e ∂(volume.restrict (Set.Ioc 0 r)), ∀ j ∈ u,
         v.D.Reg (v.token B a c) (v.bid B e L a c (τ j)) :=
       (eventually_all_finset u).mpr fun j _ =>
-        (CostTheory.cone good v.model.full v.model.retro prm (τ j)).ae_reg
+        (Cones.CostProof.cone_cost good v.model.full v.model.retro prm (τ j)).ae_reg
     obtain ⟨e, he, he₀, her, reg, cheap⟩ :=
       pick est ae (amplify_flux k ampC h nn) (by positivity) le_rfl (half_lt_self rp)
     obtain ⟨x⟩ := Run.start (r := v) (h.safe he₀ her) ht h.tw h.tA

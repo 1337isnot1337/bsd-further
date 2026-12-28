@@ -47,7 +47,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {I J K : NSA.Obj.{0}}
 

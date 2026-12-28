@@ -12,16 +12,6 @@ variable {W W' : Type*} {α : W → Type} {β : W' → Type} {ι : Type}
 
 variable {P : Ports}
 
-namespace Pile
-
-/-- Forget starts/tests. -/
-def bag : Pile α P →+ Multiset W where
-  toFun := Quotient.lift (fun A => A.slots.bag) (fun _ _ h => Block.Same.bag h)
-  map_zero' := SlotList.bag_nil
-  map_add' x y := induction x fun A => induction y fun B => SlotList.bag_prod A.slots B.slots
-
-end Pile
-
 namespace Block
 
 variable (ρ : Rename α β)

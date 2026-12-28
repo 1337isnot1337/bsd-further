@@ -163,8 +163,6 @@ lemma TailLE.callLE (h : a.TailLE b) : a.CallLE b := fun s ↦ by
   filter_upwards [eventually_ge_atTop s] with t hst
   exact h.call_sub hst
 
-lemma TailLE.mass (h : a.TailLE b) : a.mass ≤ b.mass := h.callLE.mass
-
 lemma TailLE.reflect (h : a.TailLE b) (hm : a.mass = b.mass) :
     b.reflect.TailLE a.reflect := by
   intro t; rw [Ici_reflect, Ici_reflect, hm]; exact sub_le_sub_left (h.Ioi _) _

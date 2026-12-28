@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Tour
@@ -56,16 +57,11 @@ abbrev Distances (D : Decor τ) :=
 structure Sound (d : Distances D) : Prop where
   mono (L : Layout τ) (i : Slots) {x y : QBox i (D.Let L)}
     (hx : x.Good) (hy : y.Good) : x ≤ y → b.weigh L i x ≤ b.weigh L i y
-  shift (L : Layout τ) (i : Slots) {x : QBox i (D.Let L)} (hx : x.Good) (s : ℝ) :
-    b.weigh L i (x.shift s) = b.weigh L i x + s
   perm (L : Layout τ) (i : Slots) {x : QBox i (D.Let L)} (hx : x.Good) (e : i ≃ i) :
     b.weigh L i (x.perm e) = b.weigh L i x
   double (L : Layout τ) (i : Slots) {x y : QBox i (D.Let L)}
     (hx : x.Good) (hy : y.Good) :
     b.weigh (L ++ₗ L) (i.prod i) (double D L i x y) = b.weigh L i x + b.weigh L i y
-  axial (L : Layout τ) (i : Slots) {x : QBox i (D.Let L)} (hx : x.Good) :
-    d L i (x.shift 1) (QBox.units ..) ^ 2 =
-    d L i x (QBox.units ..) ^ 2 + 2 * (b.weigh L i x - b.tax L) + 1
   tends (L : Layout τ) (i : Slots) {x y : QBox i (D.Let L)}
     (hx : x.Good) (hy : y.Good) :
     Tendsto (fun n => b.cube n L i x y) atTop (𝓝 (d L i x y ^ 2 / 2))

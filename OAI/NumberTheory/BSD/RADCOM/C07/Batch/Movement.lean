@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Extern
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Tensor
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 
@@ -68,12 +68,12 @@ theorem rho : L.ρ = (L.A.restr L.v.y).detP := by
 
 theorem rho_pos : 0 < L.ρ := h.rho ▸ HMat.detP_pos.mpr h.dp.pd.restr
 
-theorem loom [W.TorComplete] [LoomTheory] : (L.desk D).Law P (L.shape D) (batchPair D) :=
-  LoomTheory.law _ _ h.ready.full k.good
+theorem loom [W.TorComplete] : (L.desk D).Law P (L.shape D) (batchPair D) :=
+  Cones.loom_law _ _ h.ready.full k.good
     (fun _ => color_leg)
     h.dp (scan_dp D) h.plays.batchPair_valid (batchPair_signed D)
 
-theorem net_law [W.TorComplete] [LoomTheory]
+theorem net_law [W.TorComplete]
     : (L.net D).Law L.B (L.shape D) len (L.desk D).mult (batchPair D) :=
   h.loom.generic _ _
 
@@ -114,7 +114,7 @@ variable [T.Laws]
 
 theorem mult_pos : 0 < k.mult L D := mul_pos h.rho_pos (k.ext_pos h.compat)
 
-theorem timed [W.TorComplete] [LoomTheory] : k.engine.Timed L D where
+theorem timed [W.TorComplete] : k.engine.Timed L D where
   bundle := h.bundle
   pos := h.mult_pos
   rank := by

@@ -134,7 +134,7 @@ theorem base_eq : d.base M = d.o.Y M * (d.Z M).E := by
 theorem initial_eq : M.obj d.hall d.initial = d.base M * M.host 0 d.last d.w :=
   M.obj_add d.sep' d.base_ok d.dummy_ok.ok
 
-variable [T.Laws] [M.Energy] [M.Transfer] [PacketAPI] [BackAPI]
+variable [T.Laws] [M.Energy] [M.Transfer] [PacketAPI]
 variable (r : d.Grid T.E)
 
 theorem part_finger (i) : (d.Z M).part r ≤ (d.finger r i).packet M d.fr (rays d.k d.t d.A) := by

@@ -23,10 +23,6 @@ namespace Covered
 variable {α : I → Type u} {β : I → Type v} {S T : Space}
 variable [∀ i, Law (α i) S] [∀ i, Law (β i) T]
 
-theorem nonempty (ha : Covered α) (i : I) : Nonempty (α i) :=
-  let ⟨_,ne,e,_,_⟩ := ha
-  ne.map (e i)
-
 theorem image (ha : Covered α) (f : ∀ i, α i → β i) (lf : Legal f)
     (sf : ∀ i, Surjective (f i)) : Covered β :=
   let ⟨D,ne,e,_,s⟩ := ha

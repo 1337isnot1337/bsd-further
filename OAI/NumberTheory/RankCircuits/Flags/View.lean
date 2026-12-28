@@ -175,8 +175,4 @@ variable {G g : Scale} {κ : HX.Sig G} {C : HX G κ} (V : C.Obj)
 @[simp] theorem read_fine (a) : V.fine.read a = a := by simp [Chart.read,Chart.rel]
 @[simp] theorem mass_fine : V.fine.mass = V.dim := by rw [Arena.Obj.mass_eq,read_fine]
 
-/-- Probability view on nonzero object. -/
-abbrev prob (g : Scale) (le : g ≤ G) (d : 0 < V.dim) : C.View g :=
-  ⟨V,V.dim,d,by rw [div_self d.ne']; rtrop,le⟩
-
 end OAI.NumberTheory.RankCircuits.HX.Obj

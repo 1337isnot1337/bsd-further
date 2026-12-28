@@ -72,7 +72,7 @@ private theorem Prefull.lowCheap (h : F.Prefull R) (w) (P : Profile G)
   rw [h.k.h_eq r, EReal.coe_le_coe_iff, div_le_div_iff_of_pos_right h.ρ_pos] at c
   exact (add_lt_add_of_lt_of_le d c).trans_eq (add_halves ε)
 
-private theorem Prefull.approxLaw (h : F.Prefull R) : Law F where
+public theorem Prefull.approxLaw (h : F.Prefull R) : Law F where
   layerable := h.layer
   dense := h.dense_test
   visible w := h.vis _ (h.k.host_ker w) (fun _ r => h.k.reg_ker r _) (h.dist_ker_le w)
@@ -83,12 +83,3 @@ private theorem Prefull.approxLaw (h : F.Prefull R) : Law F where
     exact ⟨P, ⟨r, l⟩, t, m, c⟩
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF
-
-namespace OAI.NumberTheory.BSD.RADCOM.ST
-open PhaseRF
-
-public theorem upgrade : UpgradeService where
-  prefull := prefull_of_haar
-  law := Prefull.approxLaw
-
-end OAI.NumberTheory.BSD.RADCOM.ST

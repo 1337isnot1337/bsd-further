@@ -28,7 +28,7 @@ private lemma semi_cols {X : W.C.Ob} {t : ℝ} (h : W.Semi X t) (ι : Type) [Fin
 
 variable {T : Tower}
 
-private lemma lower_up [T.Laws] [Pen.Steps] [W.Metric]
+private lemma lower_up [T.Laws] [W.Metric]
     {F : Pen T W.C} {u v : HMat ℕ} {t : ℝ}
     (h : F.Ex) (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v)
     (hs : W.Semi (F.obj u) t) (hb : W.Bundle (F.obj v)) :
@@ -55,7 +55,7 @@ private lemma semi_split (hb : b.Valid)
   rw [← M.obj_add hb.split hA hB, Frame.split, zero_add] at this
   exact this
 
-variable [T.Laws] [Pen.Steps]
+variable [T.Laws]
 
 private lemma lower (hq : b.OK Q) :
     (W.slope (M.obj b Q)).Lower (b.energy Q) := by
@@ -124,7 +124,7 @@ private lemma energy : M.Energy := by
 
 end
 
-public theorem energyService [Pen.Steps] : EnergyService := by
+public theorem energyService : EnergyService := by
   constructor
   intros
   apply energy <;> assumption

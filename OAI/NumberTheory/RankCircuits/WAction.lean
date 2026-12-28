@@ -49,8 +49,6 @@ private def actionOfGhost {K R : Type*} [CommRing K] [CommRing R] [Algebra K R]
   e := proj
   univ F x := ext fun j => by
     rw [coord F .univ, smul_set_univ₀ (scale_pos p j).ne', M.act.univ]
-  empty F x := ext fun j => by
-    rw [coord F .empty, smul_set_empty, M.act.empty, map_zero]
   cut F _ _ _ h x := ext fun j => by
     rw [map_add, coord F h.left, coord F h.flip.left, coord F h.cell]
     have t := scale_pos p j
@@ -63,11 +61,6 @@ private def actionOfGhost {K R : Type*} [CommRing K] [CommRing R] [Algebra K R]
     rw [coord F h, map_one]
     have t := scale_pos p j
     apply M.act.one F (h.smul t)
-    rwa [zero_mem_smul_set_iff t.ne']
-  one_zero F _ h h₀ := ext fun j => by
-    rw [coord F h, map_one, map_zero]
-    have t := scale_pos p j
-    apply M.act.one_zero F (h.smul t)
     rwa [zero_mem_smul_set_iff t.ne']
   mul F _ _ _ h₁ h₂ h₃ h a b ha hb := ext fun j => by
     rw [coord F h₃, map_mul]

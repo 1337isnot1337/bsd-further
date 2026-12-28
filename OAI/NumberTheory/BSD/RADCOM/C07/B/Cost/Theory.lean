@@ -55,19 +55,4 @@ abbrev PairedEstimate : Prop :=
       (fun t => (q.loom E .E A C).pairedTest B B.mass I j (W.η.ob M) s τ U t L)
       (costBound K I B A A' T N F * W.r X)
 
-class CostTheory : Prop where
-  paired : PairedEstimate
-  cone
-    {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
-    {Ps : GoodSet} [W.RRegular Ps]
-    {E : Curve} (good : ∀ p ∈ Ps, E.Good p)
-    {q : PacketRF W Ps E} {y c K} (hq : q.Full y c K)
-    {G} (retro : q.Retrofit y K G)
-    {I z j B A A' C L T N} (prm : CostParams y I z j B A A' C L T N)
-    (τ : ℕ → E.dyadic)
-    : let X := (G A).S B B.mass * W.horiz E C
-      W.MeanFee T X
-        (fun t => ((q.loom E .E A C).net B B.mass).cone B (.offset I j τ) (.const I t L))
-        (costBound K I B A A' T N (horizontalFee E C z τ) * W.r X)
-
 end OAI.NumberTheory.BSD.RADCOM.Cones

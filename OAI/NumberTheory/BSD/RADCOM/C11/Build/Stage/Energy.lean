@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C11.Build.Stage.Unary
+import OAI.NumberTheory.BSD.RADCOM.C11.Power.Power
 import OAI.NumberTheory.BSD.RADCOM.C05.EI.IntProbe
 import OAI.NumberTheory.BSD.RADCOM.C05.Energy.PDBound
 import OAI.NumberTheory.BSD.RADCOM.C11.Graded.GradeEI
@@ -127,7 +128,7 @@ theorem H_le
   refine mul_le_mul_of_nonneg_left (f.H_le_iff.mpr ?_) (by positivity)
   have z := h.grades_unc.link p
   rw [show wordShift (0 : PProbe → s.chain.ι → ℝ) p = 0 by funext x; simp [wordShift]] at z
-  obtain ⟨ord, hc⟩ := h.power_chain (I := I)
+  obtain ⟨ord, hc⟩ := s.fil_chain.chainable.power I
   have ld : (s.plane.words.chart p).row.Law := l.law trivial
   intro x hx
   have he := l.le hx

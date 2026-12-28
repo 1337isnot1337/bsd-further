@@ -74,8 +74,6 @@ structure Family where
   pull
     : ∀ {I J : Type} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] {d : Distance J},
       good d → ∀ f : I → J, good (d.pull f)
-  smul
-    : ∀ {I : Type} [Fintype I] [Nonempty I] {d : Distance I}, good d → ∀ s : ℝ, 0 < s → good (s • d)
   insert
     : ∀ {I : Type} [Fintype I] [Nonempty I] {d : Distance I},
       good d

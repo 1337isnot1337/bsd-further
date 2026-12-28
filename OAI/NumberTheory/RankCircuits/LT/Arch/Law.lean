@@ -68,25 +68,5 @@ def Mutes
 
 end Chimes
 
-class Law : Prop where
-  match_nonsplit
-    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-    (t : Flight F E) (w : Spot E none) (v : Spot F none) (e : w.under t.i = v) (ns : ¬ t.Split v)
-    (l : List Knob)
-    : t.Matches (l.map (·.ade w)).prod (l.map (·.ade v)).prod
-  annihilate
-    {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
-    (t : Flight F E)
-    (ac : AllComplex E)
-    (S : Set Nat.Primes)
-    (co : S ∈ Filter.cofinite) (goodF : ∀ p ∈ S, Good F p) (goodE : ∀ p ∈ S, Good E p)
-    (P : ∀ p : Nat.Primes, Spot E (some p) → Prop) (aux : t.Aux S P)
-    (wE : Windows E) (wF : Windows F)
-    : ∃ p ∈ S, ∃ w : Spot E (some p),
-      P p w ∧ t.Split (w.under t.i)
-        ∧ ∃ b : Chimes (Spot E none),
-          b.response ≠ 0 ∧ b.Mutes S wE univ id w
-            ∧ b.Mutes S wF (range t.NAU) (Spot.under t.i) (w.under t.i)
-
 end Arch
 end OAI.NumberTheory.RankCircuits.LT

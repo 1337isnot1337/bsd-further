@@ -49,28 +49,27 @@ variable {E : Curve} {C : HMat ℕ} {z : Finset ℕ}
 theorem horizontalFee_nn (hc : C.DP z) (τ : ℕ → E.dyadic) : 0 ≤ horizontalFee E C z τ :=
   Finset.sum_nonneg fun _ hi => mul_nonneg (hc.pos hi).le (E.jetRate_nonneg _)
 
-variable (W : Coh) [W.Coords] [Coh.HJetAPI] [JetLaw]
+variable (W : Coh) [W.Coords]
 
 theorem unaryFee
-    (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E)
+    (hc : C.DP z)
     {i : ℕ} (hi : i ∈ z)
     (g : E.dyadic)
     {b : ℝ} (hb : 0 ≤ b)
     : W.Fee (W.horiz E C) (W.hdy E .E C i g b)
       ((C.diagonal i * E.jetRate g) * W.r (W.horiz E C)) := by
   have n := W.neutral_horiz E hc.toPD
-  have f := (W.fam_hdy E hc (by exact Finset.Subset.refl _) hz).fan hi
+  have f := (W.fam_hdy E hc (Finset.Subset.refl _) (a := .E)).fan hi
   have nn := mul_nonneg (mul_nonneg (hc.pos hi).le (E.jetRate_nonneg g)) (W.r_nonneg (W.horiz E C))
   rcases hb.eq_or_lt with rfl | hb
   · rw [f.zero]
     exact fee_full n.bundle nn
   rcases le_total b (C.diagonal i) with hw | hw
   · rw [mul_comm]
-    exact ⟨W.reg_hjet E hc hi (hz _ hi) _ _, W.qdeg_hjet_le E hc hi .E _ hb hw⟩
+    exact ⟨W.reg_hjet E hc hi _ _, W.qdeg_hjet_le E hc hi .E _ hb hw⟩
   rw [eq_bot_iff.mpr ((f.anti g hw).trans_eq (f.full g))]
   exact fee_bot n nn
 
-omit [Coh.HJetAPI] [JetLaw] in
 private theorem fee_add
     {A D : HMat ℕ} {i : ℕ} (ha : A.DP {i}) (hd : D.DP z) (hi : i ∉ z) (τ : ℕ → E.dyadic)
     : horizontalFee E (A + D) (insert i z) τ
@@ -82,7 +81,7 @@ private theorem fee_add
   have : j ∉ ({i} : Finset ℕ) := by simpa using ne_of_mem_of_not_mem hj hi
   rw [HMat.diagonal_add, ha.on.diagonal_eq_zero this, zero_add]
 
-theorem simplexFee (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ : ℕ → E.dyadic) (e : ℝ)
+theorem simplexFee (hc : C.DP z) (τ : ℕ → E.dyadic) (e : ℝ)
     : W.Fee (W.horiz E C) ((W.η.ob (W.horiz E C)).horizontal (W.hdy E .E C) z τ e)
       (horizontalFee E C z τ * W.r (W.horiz E C)) := by
   induction z using Finset.induction_on generalizing C e with
@@ -98,21 +97,18 @@ theorem simplexFee (hc : C.DP z) (hz : ∀ i ∈ z, color i = .E) (τ : ℕ → 
     rw [← Finset.singleton_union] at hc
     obtain ⟨A, D, ha, hd, rfl⟩ := hc.split dis
     have hs : i ∈ ({i} : Finset ℕ) := Finset.mem_singleton_self _
-    have ci := hz i (Finset.mem_insert_self _ _)
-    have ca : ∀ j ∈ ({i} : Finset ℕ), color j = .E := by simpa using ci
-    have cd : ∀ j ∈ z, color j = .E := fun _ hj => hz _ (Finset.mem_insert_of_mem hj)
-    have f := (W.fam_hdy E ha (Finset.Subset.refl _) ca).fan hs
+    have f := (W.fam_hdy E ha (Finset.Subset.refl _) (a := .E)).fan hs
     rw [W.horiz_add E ha.toPD hd.toPD dis, W.η.ob_mulT, fee_add ha hd hi,
       Ob.horizontal_insert (l := W.hdy E .E A i (τ i)) (q := W.hdy E .E D) hi]
     · refine stair (W.neutral_horiz E ha.toPD).bundle (W.neutral_horiz E hd.toPD).bundle
         (fun _ _ h => f.anti _ h)
         (fun _ _ h => Ob.horizontal_antitone _ _ _ _ (sub_le_sub_left (Subtype.coe_le_coe.mpr h) _))
         (mul_nonneg (ha.pos hs).le (E.jetRate_nonneg _)) (horizontalFee_nn hd τ)
-        (fun b => unaryFee W ha ca hs _ b.property)
-        (fun b => ih hd cd _)
+        (fun b => unaryFee W ha hs _ b.property)
+        (fun b => ih hd _)
     · exact fun _ => (f.mem ..).2
-    · exact fun _ hj _ => W.hjet_le E hd hj (cd _ hj) _ _
-    · exact W.hjet_add_left E ha hd dis hs ci _
-    · exact fun _ hj => W.hjet_add_right E ha hd dis hj (cd _ hj) _
+    · exact fun _ hj _ => W.hjet_le E hd hj _ _
+    · exact W.hjet_add_left E ha hd dis hs _
+    · exact fun _ hj => W.hjet_add_right E ha hd dis hj _
 
 end OAI.NumberTheory.BSD.RADCOM.Cones.CostProof

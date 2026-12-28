@@ -1,17 +1,17 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ray
-import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayGrowth
+public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.RayGrowth
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.WidthBasic
 
 /-!
-# WallRayTheory service
+# One-ray wall theory
 
 The last issue: monicity of each operator of a marker pencil in a
 growing direction, by embedding a high-power operator in a Koszul
 row known to be monic.
 -/
 
+public section
 namespace OAI.NumberTheory.BSD.RADCOM
 namespace WallRep.OneRay
 
@@ -71,11 +71,29 @@ theorem markLex (r : W.Regular D ℓ) (dc : D.Closed) (l : W.Laws D) (cv : W.Cov
 
 end WallRep.OneRay
 
-public theorem wall_ray_theory : WallRayTheory where
-  mono := WallRep.OneRay.wallMono
-  pullback := WallRep.OneRay.pullback
-  split := WallRep.OneRay.split
-  cover := WallRep.OneRay.wallCover
-  markLex := WallRep.OneRay.markLex
+namespace WallRep
 
+/-- On a growing line, each step action is monic. -/
+alias GrowsAt.mono := OneRay.wallMono
+/-- On a regular line, left exactness. -/
+alias Cover.pullback := OneRay.pullback
+/-- Critical splitting. -/
+alias Profile.split := OneRay.split
+alias Regular.cover := OneRay.wallCover
+alias Regular.markLex := OneRay.markLex
+
+variable
+  {J : Type} {C : Sheet} {W : WallRep C J} {D : WallDom} {ℓ : C.LocLen} {A : HMat ℕ} {p : Wall J}
+variable [ℓ.Strict] [Nontrivial J]
+
+theorem Grows.mono
+    (g : W.Grows D ℓ p.v) (dc : D.Closed) (loc : W.IsLocal D ℓ) (l : W.Laws D) (cv : W.Cover D)
+    (hA : D.Valid A) (hp : D.Step p)
+    : (W.d p A).Mono :=
+  (g hA).mono dc loc l cv hA hp
+
+theorem Regular.lex (r : W.Regular D ℓ) (dc : D.Closed) (l : W.Laws D) (cv : W.Cover D) : W.Lex D :=
+  fun _ _ _ hA hp => cv.pullback dc r.isLocal l (r.shape hA hp.ray) hA hp
+
+end WallRep
 end OAI.NumberTheory.BSD.RADCOM

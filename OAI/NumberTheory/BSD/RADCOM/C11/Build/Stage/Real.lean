@@ -35,7 +35,7 @@ omit [C.Complete] in
 theorem corr_unc : s.e.correction.Grades β s.plane.words s.fil 0 s.e.correction where
   eq _ := by simp [wordShift]
 
-variable [C.Rectangle] [C.Linear KB] [C.Biexact] [C.PureRects] [C.ProductLength] {s}
+variable [C.Rectangle] [C.Linear KB] [C.Biexact] [C.ProductLength] {s}
 
 theorem Valid.corr_cen (h : s.Valid)
     : s.e.correction.Grades β s.plane.words s.fil s.shift s.centeredE.correction where

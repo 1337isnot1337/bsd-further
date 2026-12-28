@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.PrefixBound
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Invoice
@@ -16,7 +17,7 @@ cost of the trace on B. We also include compatibility with split.
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Drum
 open Sheet Coh OAI.NumberTheory.HeckeWeil.AR Filter
 
-variable {W : Coh} [W.Here] [BackAPI] [BackLocal] [DrumAPI]
+variable {W : Coh} [W.Here]
   {D : Drum W} {A B : Box}
   {V : Thread W} {a w : ℝ}
 
@@ -60,7 +61,6 @@ lemma trace_charge (hw : 0 ≤ w) (hab : A.h ≤ B.h)
 
 end
 
-omit [BackLocal] in
 lemma Coherent.paidTrace (v : D.Coherent V a) (h : D.Good) :
     ∀ᶠ p in cofinite, D.PaidTrace V p := by
   have e : ∀ᶠ p in cofinite, p ∈ D.primes := D.primes.cofinite
@@ -83,7 +83,6 @@ lemma Coherent.paidTrace (v : D.Coherent V a) (h : D.Good) :
     ((W.extended _).map_bar hd ((v.stable B).regular w).toBHost
       (v.reg_trace h B w).toBHost (h.bev_on ..) le_rfl)
 
-omit [BackAPI] [BackLocal] [DrumAPI] in
 private lemma gap_join {C : Sheet} [C.Length] {ι : Type}
     (S : Finset ι) (X : ι → C.Cut) (Y) :
     gap (S.sup X) Y ≤ ∑ i ∈ S, gap (X i) Y := by
@@ -94,7 +93,6 @@ private lemma gap_join {C : Sheet} [C.Length] {ι : Type}
     exact le_trans (by simpa using gap_sup_le (X i) (s.sup X) Y Y)
       (add_le_add le_rfl ih)
 
-omit [BackLocal] in
 lemma Stitched.trace_split (v : D.Stitched V a) (h : D.Good)
     {ι : Type} [Fintype ι] {C : ι → Box} (hs : A.Split C) (w) (Y) :
     gap (D.traceSlot V A w) Y ≤ ∑ i, gap (D.traceSlot V (C i) w) Y := by

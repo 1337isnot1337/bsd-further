@@ -133,13 +133,13 @@ lemma rotate_quote {ε : ℝ} (lot : FrameLot E ε)
     (𝔼 j, defect f L T (q.pull _ (up_iso (lot.frame j).isometry))) ≤ ε * weight L := by
   let g (r : E →ₗᵢ[ℝ] lot.F) := q.price.real (L.map (up r)) T
   simp only [defect, Quote.pull_real, ← Layout.map_comp]
-  refine lot.estimate f g (sum_nonneg fun i _ => mul_nonneg (norm_nonneg _) (QPrice.nn_log_card _)) ?_
+  refine lot.estimate f g (sum_nonneg fun i _ => mul_nonneg (norm_nonneg _) (Real.log_natCast_nonneg _)) ?_
   intro r s δ _ h
   refine (q.move_all L T (up r) (up s)).trans ?_
   rw [weight, mul_sum]
   refine sum_le_sum (fun i _ => ?_)
   rw [up_dist, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_right (h _) (QPrice.nn_log_card _)
+  exact mul_le_mul_of_nonneg_right (h _) (Real.log_natCast_nonneg _)
 
 def rotated {ε : ℝ} (lot : FrameLot E ε) (A : Sky (Grove lot.F) σ₀) (j : lot.J)
     : Sky (Grove E) σ₀ :=

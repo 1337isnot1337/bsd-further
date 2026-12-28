@@ -46,18 +46,9 @@ include hd hc hf
 omit [C.Length] in
 theorem filters_colAmp (h : f.ColAmp g a b) : (d.D a).Filters g := by
   obtain ⟨e, he⟩ := h
-  have hbox (U : C.Cut) (hu : d.row.Reg U) : d.Reg a ((a.stack.reindex e).box fun _ => U) := by
-    classical
-    let := Fintype.ofFinite b.I
-    rw [Stack.box_eq]
-    generalize (Finset.univ : Finset b.I) = s
-    induction s using Finset.induction_on with
-    | empty =>
-      rw [Finset.sup_empty]
-      exact hd.bot trivial
-    | @insert i s _ ih =>
-      rw [Finset.sup_insert]
-      exact hd.sup ((hc.inc a (e i)).map hd hu) ih
+  have hbox (U : C.Cut) (hu : d.row.Reg U) : d.Reg a ((a.stack.reindex e).box fun _ => U) :=
+    (a.stack.reindex e).box_induction (hd.bot trivial) (fun _ hx _ hy => hd.sup hx hy)
+      (fun i => (hc.inc a (e i)).map hd hu)
   refine ⟨he.total, fun k => ?_, fun k => ?_⟩
   · rw [he.lo]
     exact hbox _ (hf.lo _)

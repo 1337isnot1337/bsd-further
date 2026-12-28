@@ -53,7 +53,7 @@ lemma tensor_box (hd : b.Apart c)
 
 attribute [local wt] src_mult tgt_mult src_gm tgt_gm
 
-public lemma Interpolated.tensor [T.Laws] [Pen.Laws] (hd : b.Apart c)
+public lemma Interpolated.tensor [T.Laws] (hd : b.Apart c)
     (hq : b.Fits Q d) (hr : c.Fits R e)
     (hm : Adm d m) (hn : Adm e n) :
     M.mult (b ⊔ c) (Q+R) (d+e) (m*n) = M.mult b Q d m * M.mult c R e n := by

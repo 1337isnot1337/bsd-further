@@ -69,42 +69,34 @@ lemma bump_below (ht : Layerable test) (hl : P.Lsc) {x : Z G} {t : ℝ}
 
 lemma exhaust (ht : Layerable test) (hl : P.Lsc) :
     ∃ s, Exhausts s P ∧ ∀ n, test (s n) := by
-  classical
   let T := {Q // test Q ∧ Q.Lsc ∧ Q ≪ₚ P}
+  have : Nonempty T := ⟨⟨0, ht.zero, lsc_zero, zero_compactlyBelow _⟩⟩
+  let : SemilatticeSup T := Subtype.semilatticeSup fun _ _ h g =>
+    ⟨ht.sup h.1 g.1, h.2.1.sup g.2.1, h.2.2.sup_left g.2.2⟩
+
+  -- A countable family covers the same strict hypograph. Take its successive finite joins in T.
   let U (Q : T) := {p : Z G × ℝ | p.2 < Q.val p.1}
-  have ho (Q : T) : IsOpen (U Q) := Q.property.2.1.isOpen_under
-  let Z₀ : T := ⟨0, ht.zero, lsc_zero, zero_compactlyBelow _⟩
-  obtain ⟨S, hS, he⟩ := TopologicalSpace.isOpen_iUnion_countable U ho
-  obtain ⟨f, he'⟩ := (hS.insert Z₀).exists_eq_range (insert_nonempty Z₀ S)
-  let s n := (Finset.range n).sup fun i => (f i).val
-  have hs (n) : test (s n) ∧ (s n).Lsc ∧ s n ≪ₚ P := by
-    induction n with
-    | zero =>
-      dsimp only [s]
-      rw [Finset.range_zero, Finset.sup_empty]
-      exact Z₀.property
-    | succ n ih =>
-      dsimp only [s]
-      rw [Finset.range_add_one, Finset.sup_insert]
-      have hi := (f n).property
-      exact ⟨ht.sup hi.1 ih.1, hi.2.1.sup ih.2.1, hi.2.2.sup_left ih.2.2⟩
-  refine ⟨s, ⟨fun n => (hs n).2.1, fun n => (hs n).2.2, ?_, ?_⟩, fun n => (hs n).1⟩
-  · exact fun i j hij => Finset.sup_mono (Finset.range_mono hij)
+  obtain ⟨f, hcover⟩ := eq_open_union_nat U fun Q => Q.property.2.1.isOpen_under
+  let s := partialSups f
+  refine ⟨fun n => (s n).val, {
+    lsc := fun n => (s n).property.2.1
+    below := fun n => (s n).property.2.2
+    mono := fun _ _ hij => s.monotone hij
+    pointwise := ?_
+  }, fun n => (s n).property.1⟩
   intro z
   refine tendsto_order.mpr ⟨fun t hx => ?_, fun _ hx => .of_forall
-    fun n => ((hs n).2.2.le z).trans_lt hx⟩
+    fun n => ((s n).property.2.2.le z).trans_lt hx⟩
   rcases lt_or_ge t 0 with h | h
-  · exact .of_forall (fun n => h.trans_le ((s n).nonneg _))
+  · exact .of_forall fun n => h.trans_le ((s n).val.nonneg z)
   obtain ⟨Q, hQ₁, hQ₂, hQ₃, hQ⟩ := ht.bump_below hl hx h
-  have hi : (z,t) ∈ ⋃ q, U q :=
-    mem_iUnion.mpr ⟨⟨Q, hQ₁, hQ₂, hQ₃⟩, hQ⟩
-  rw [← he] at hi
-  obtain ⟨q, hq, hq'⟩ := mem_iUnion₂.mp hi
-  obtain ⟨i, rfl⟩ : q ∈ range f := he' ▸ mem_insert_of_mem _ hq
-  filter_upwards [eventually_gt_atTop i] with n hn
-  have hle : (f i).val ≤ s n := Finset.le_sup (f := fun j => (f j).val)
-    (Finset.mem_range.mpr hn)
-  exact lt_of_lt_of_le hq' (hle z)
+  have hi : (z, t) ∈ ⋃ i, U (f i) := by
+    rw [hcover]
+    exact mem_iUnion.mpr ⟨⟨Q, hQ₁, hQ₂, hQ₃⟩, hQ⟩
+  obtain ⟨i, hi⟩ := mem_iUnion.mp hi
+  filter_upwards [eventually_ge_atTop i] with n hn
+  have hle : (f i).val ≤ (s n).val := le_partialSups_of_le f hn
+  exact lt_of_lt_of_le hi (hle z)
 
 lemma dense (ht : Layerable test) : Dense {P | test P ∧ P.Lsc} := by
   intro P

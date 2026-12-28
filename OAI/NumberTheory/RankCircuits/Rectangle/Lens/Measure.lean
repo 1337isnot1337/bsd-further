@@ -36,7 +36,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 variable {z} {s t : Slot} {k : ℕˢ}
 
 namespace Pairing

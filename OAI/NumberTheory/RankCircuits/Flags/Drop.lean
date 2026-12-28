@@ -43,9 +43,6 @@ theorem fits_const (V : A.Obj) (m : g.Mod a.val) : (V.const a).Fits g :=
 theorem fits_clip (x : V.Pt) (m : g.Mod a.val) : (x.clip a).Fits g :=
   ⟨|a|,by rtrop,by flat x; cash⟩
 
-@[simp] theorem fits_same (x : V.Pt) : x.Fits h :=
-  let ⟨_,_,p⟩ := x.exists_box; ⟨_,by rtrop,p⟩
-
 namespace Fits
 
 theorem both (p : x.Fits g) (q : y.Fits g) :

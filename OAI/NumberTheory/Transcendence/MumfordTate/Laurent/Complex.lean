@@ -260,27 +260,22 @@ def punctured (r : ℝ) : Set ℂ := {z | z ≠ 0 ∧ ‖z‖ < r}
 
 variable {r : ℝ} {f g : ℂ → ℂ}
 
-private lemma isOpen_punctured : IsOpen (punctured r) := by
-  have : punctured r = ball (0 : ℂ) r \ {0} := by ext z; simp [punctured, and_comm]
-  exact this ▸ isOpen_ball.sdiff isClosed_singleton
+private lemma punctured_eq : punctured r = ball (0 : ℂ) r \ {0} := by
+  ext z
+  simp [punctured, and_comm]
 
 lemma punctured_mem (hr : 0 < r) : punctured r ∈ 𝓝[≠] (0 : ℂ) := by
-  filter_upwards [mem_nhdsWithin_of_mem_nhds (ball_mem_nhds (0 : ℂ) hr), self_mem_nhdsWithin]
-    with z h₁ h₂ using ⟨h₂, by simpa using h₁⟩
+  rw [punctured_eq]
+  exact sdiff_mem_nhdsWithin_compl (ball_mem_nhds _ hr) _
 
 private lemma Represents.atZero (hs : Represents s r f) (hr : 0 < r) : AtZero s f :=
   mem_of_superset (punctured_mem hr) fun _ h => hs h.1 h.2
-
-private lemma Represents.congr (hs : Represents s r f) (eq : EqOn f g (punctured r)) :
-    Represents s r g := fun _ hz h => eq ⟨hz, h⟩ ▸ hs hz h
 
 private lemma AtZero.congr (hs : AtZero s f) (eq : f =ᶠ[𝓝[≠] 0] g) : AtZero s g :=
   (eq.and hs).mono fun _ ⟨e, h⟩ => e ▸ h
 
 private lemma AtZero.zero : AtZero 0 0 := Eventually.of_forall fun _ => .zero
 private lemma AtZero.one : AtZero 1 1 := Eventually.of_forall fun _ => .one
-private lemma AtZero.single (i : ℤ) (c : ℂ) : AtZero (single i c) (fun z => c * z ^ i) :=
-  Eventually.of_forall fun _ => .single i c
 
 private lemma AtZero.sub (hs : AtZero s f) (ht : AtZero t g) : AtZero (s - t) (f - g) :=
   (hs.and ht).mono fun _ h => h.1.sub h.2
@@ -337,33 +332,44 @@ lemma AtZero.unique (hs : AtZero s f) (ht : AtZero t f) : s = t := by
 lemma Represents.differentiableOn (hs : Represents s r f) :
     DifferentiableOn ℂ f (punctured r) := by
   obtain ⟨g, hg, e, -⟩ := hs.normal
-  refine fun z hz => (AnalyticAt.congr ?_
-    (e.symm.eventuallyEq_of_mem (isOpen_punctured.mem_nhds hz))).differentiableAt.differentiableWithinAt
-  exact (analyticAt_id.zpow hz.1).mul (hg _ (by simpa using hz.2))
+  refine DifferentiableOn.congr (f := fun z => z ^ s.order * g z) ?_ (fun _ hz => e hz)
+  intro z hz
+  have hg' := hg z (by simpa using hz.2)
+  exact ((analyticAt_id.zpow hz.1).mul hg').differentiableAt.differentiableWithinAt
 
 lemma AtZero.taylor (hf : AnalyticAt ℂ f 0) : AtZero (taylorSeries 0 f) f :=
   ((eventually_hasSum_taylorSeries hf).filter_mono nhdsWithin_le_nhds).mono fun _ hz => by
     simpa [hasSumAt_coe] using hz
 
-private lemma exists_represents (hf : MeromorphicAt f 0)
+/-- Expand the continuous product `z ^ n * f z` on the disk, then shift back by `-n`. -/
+private lemma exists_represents_of_continuousAt (hr : 0 < r)
+    (hd : DifferentiableOn ℂ f (punctured r)) (n : ℕ)
+    (hc : ContinuousAt (fun z => z ^ n * f z) 0) : ∃ s, Represents s r f := by
+  let g := fun z => z ^ n * f z
+  have hg : DifferentiableOn ℂ g (ball 0 r) := by
+    rw [← Complex.differentiableOn_compl_singleton_and_continuousAt_iff (ball_mem_nhds _ hr),
+      ← punctured_eq]
+    exact ⟨(differentiableOn_pow n).mul hd, hc⟩
+  refine ⟨single (-(n : ℤ)) 1 * (taylorSeries 0 g : ℂ⸨X⸩), ?_⟩
+  intro z hz hzr
+  have ht : HasSumAt (taylorSeries 0 g) z (g z) := by
+    rw [hasSumAt_coe]
+    simpa using hasSum_taylorSeries hg (by simpa using hzr : z ∈ ball 0 r)
+  simpa [g, inv_mul_cancel_left₀ (pow_ne_zero n hz)] using
+    (HasSumAt.single (-(n : ℤ)) 1).mul ht hz
+
+private lemma exists_represents (hf : MeromorphicAt f 0) (hr : 0 < r)
     (hd : DifferentiableOn ℂ f (punctured r)) : ∃ s, Represents s r f := by
-  obtain ⟨n, h⟩ := hf
-  simp only [sub_zero, smul_eq_mul] at h
-  have d : DifferentiableOn ℂ (fun z => z ^ n * f z) (ball 0 r) := fun z hz => by
-    by_cases h₀ : z = 0
-    · subst z; exact h.differentiableAt.differentiableWithinAt
-    · exact ((differentiableAt_id.pow _).mul
-        (hd.differentiableAt (isOpen_punctured.mem_nhds ⟨h₀, by simpa using hz⟩))).differentiableWithinAt
-  have rep : Represents (single (-(n : ℤ)) (1 : ℂ) * (taylorSeries 0 (fun z => z ^ n * f z) : ℂ⸨X⸩)) r
-      (fun z => (1 * z ^ (-(n : ℤ))) * (z ^ n * f z)) := fun z hz hzr =>
-    (HasSumAt.single _ 1).mul ((hasSumAt_coe _).mpr <| by simpa using hasSum_taylorSeries d (by simpa using hzr)) hz
-  exact ⟨_, rep.congr fun z hz => by simp [inv_mul_cancel_left₀ (pow_ne_zero n hz.1)]⟩
+  obtain ⟨n, hn⟩ := hf
+  simp only [sub_zero, smul_eq_mul] at hn
+  exact exists_represents_of_continuousAt hr hd n hn.continuousAt
 
 lemma AtZero.represents (hs : AtZero s f) (hd : DifferentiableOn ℂ f (punctured r)) :
     Represents s r f := by
   intro z hz hz'
-  obtain ⟨t, ht⟩ := exists_represents hs.meromorphicAt hd
-  rw [hs.unique (ht.atZero ((norm_nonneg z).trans_lt hz'))]
+  have hr := (norm_nonneg z).trans_lt hz'
+  obtain ⟨t, ht⟩ := exists_represents hs.meromorphicAt hr hd
+  rw [hs.unique (ht.atZero hr)]
   exact ht hz hz'
 
 lemma AtZero.eventually_ne (hs : AtZero s f) (hn : s ≠ 0) :
@@ -374,29 +380,26 @@ lemma AtZero.inv (hs : AtZero s f) : AtZero s⁻¹ f⁻¹ := by
   by_cases hn : s = 0
   · subst s; rw [inv_zero]
     exact AtZero.zero.congr <| (hs.eventuallyEq .zero).mono fun _ hz => by simp [hz]
-  obtain ⟨n, g, hg, he⟩ :=
-    MeromorphicAt.iff_eventuallyEq_zpow_smul_analyticAt.mp hs.meromorphicAt.inv
-  have ⟨t, ht⟩ : ∃ t, AtZero t f⁻¹ := by
-    refine ⟨_, ((AtZero.single n 1).mul (.taylor hg)).congr ?_⟩
-    filter_upwards [he] with z hz
-    simpa [smul_eq_mul] using hz.symm
-  have hmul : t * s = 1 := (ht.mul hs).unique <| AtZero.one.congr <|
-    (hs.eventually_ne hn).mono fun _ hz => by simp [hz]
-  rwa [← eq_inv_of_mul_eq_one_left hmul]
+  have hf := hs.meromorphicAt.inv
+  obtain ⟨r, hr, h⟩ := Metric.mem_nhdsWithin_iff.mp hf.eventually_analyticAt
+  obtain ⟨t, ht⟩ := exists_represents hf hr fun z hz =>
+    (h ⟨by simpa using hz.2, hz.1⟩).differentiableAt.differentiableWithinAt
+  have hmul : t * s = 1 := by
+    apply ((ht.atZero hr).mul hs).unique
+    exact AtZero.one.congr ((hs.eventually_ne hn).mono fun _ hz => by simp [hz])
+  rw [← eq_inv_of_mul_eq_one_left hmul]
+  exact ht.atZero hr
 
 lemma exists_represents_of_moderate (hr : 0 < r) (hd : DifferentiableOn ℂ f (punctured r))
     (n : ℕ) (C : ℝ) (h : ∀ᶠ z in 𝓝[≠] (0 : ℂ), ‖z‖ ^ n * ‖f z‖ ≤ C) :
     ∃ s, Represents s r f := by
-  refine exists_represents ⟨n + 1, ?_⟩ hd
-  simp only [sub_zero, smul_eq_mul]
-  refine Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt ?_ ?_
-  · exact mem_of_superset (punctured_mem hr) fun _ hz =>
-      (differentiableAt_id.pow _).mul (hd.differentiableAt (isOpen_punctured.mem_nhds hz))
-  · rw [← continuousWithinAt_compl_self]
-    have hb : IsBoundedUnder (· ≤ ·) (𝓝[≠] (0 : ℂ)) (norm ∘ fun z => z ^ n * f z) := by
-      refine ⟨C, eventually_map.mpr ?_⟩
-      simpa only [Function.comp_apply, norm_mul, norm_pow] using h
-    simpa [ContinuousWithinAt, pow_succ', mul_assoc] using
-      (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).zero_mul_isBoundedUnder_le hb
+  -- One extra factor of z makes the bounded product tend to zero.
+  refine exists_represents_of_continuousAt hr hd (n + 1) ?_
+  rw [← continuousWithinAt_compl_self]
+  have hb : IsBoundedUnder (· ≤ ·) (𝓝[≠] (0 : ℂ)) (norm ∘ fun z => z ^ n * f z) := by
+    apply isBoundedUnder_of_eventually_le (a := C)
+    simpa only [Function.comp_apply, norm_mul, norm_pow] using h
+  simpa [ContinuousWithinAt, pow_succ', mul_assoc] using
+    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).zero_mul_isBoundedUnder_le hb
 
 end LaurentSeries

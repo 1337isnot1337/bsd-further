@@ -154,8 +154,18 @@ private theorem rightLaw
 
 end Right
 
-public theorem pushService : PushThm where
-  push h f := pushLaw f h
-  right h _ ha hp := rightLaw h ha hp
+public theorem Valid.pushLaw (h : F.Valid) (f : W.Strong V) [f.Here] : F.PushLaw f :=
+  PhaseRF.pushLaw f h
+
+public theorem Valid.rightLaw (h : F.Valid) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : F.RightLaw A :=
+  PhaseRF.rightLaw h ha hp
+
+variable {R : Rotation (W.evalBase S) G}
+
+public theorem Ready.push (h : F.Ready R) (f : W.Strong V) [f.Here] : (F.push f).Ready (R.push f) :=
+  (h.pushLaw f).ready h
+
+public theorem Ready.right (h : F.Ready R) {A} (ha : W.Neutral A) (hp : 0 < W.r A) : (F.right A).Ready R :=
+  (h.rightLaw ha hp).ready h
 
 end OAI.NumberTheory.BSD.RADCOM.PhaseRF

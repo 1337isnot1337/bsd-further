@@ -2,8 +2,8 @@
 module
 import Mathlib.MeasureTheory.Order.Group.Lattice
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Pattern
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
@@ -77,7 +77,7 @@ private theorem agree (hj : v.JointLaw y ∅)
 private theorem room : Room h y ∅ := by constructor <;> simp
 
 private theorem transfer
-    [Steps] [JointTheory] (hv : v.Valid y c K) (hp : v.PECLaw y ∅ c) (hi : i ∈ y) (B w g b)
+    (hv : v.Valid y c K) (hp : v.PECLaw y ∅ c) (hi : i ∈ y) (B w g b)
     : let F := v.vertical B w
       let X := v.packetKer B w i g b
       F.PEC (packetTail y i b) X ∧ (dpDom y).EqOn X (v.yKer B w i g b)
@@ -93,13 +93,26 @@ private theorem transfer
 
 end
 
-public theorem verticalTheory [Steps] [JointTheory] [PECTheory]
-    : VerticalTheory where
-  packet hv good := ⟨
-    fun hi B w g b => (transfer hv (hv.pec good room) hi B w g b).1,
-    fun hi ha B w g b => (transfer hv (hv.pec good room) hi B w g b).2.1 ha
-  ⟩
-  packet_spec hv good _ _ hp hd _ hi B w g b :=
-    (transfer hv.toValid (hv.pec good room) hi B w g b).2.2 _ _ (hv.spec_pec good room hp hd)
+public theorem Valid.packetCuts
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    {h : Color} {v : VMark T h W P} {y c K} (hv : v.Valid y c K)
+    (good : ∀ p ∈ P, T.E.Good p)
+    : v.PacketCuts y where
+  pec hi B w g b := (transfer hv (hv.pec good room) hi B w g b).1
+  dp hi ha B w g b := (transfer hv (hv.pec good room) hi B w g b).2.1 ha
+
+public theorem Local.packet_spec
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete]
+    {P : GoodSet} [W.RRegular P]
+    {h : Color} {v : VMark T h W P} {y c K} (hv : v.Local y c K)
+    (good : ∀ p ∈ P, T.E.Good p)
+    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
+    {i} (hi : i ∈ y)
+    (B w g b)
+    : (v.vertical B w).SpecPEC (packetTail y i b) (v.packetKer B w i g b) (W.place p) d :=
+  (transfer hv.toValid (hv.pec good room) hi B w g b).2.2 _ _ (hv.spec_pec good room hp hd)
 
 end OAI.NumberTheory.BSD.RADCOM.VMark

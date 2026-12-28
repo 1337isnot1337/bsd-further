@@ -28,8 +28,6 @@ lemma neg (h : Ready x z) : Ready x (-z) := ⟨h.vol, h.loads.neg, h.free.neg⟩
 lemma add (h : Ready x z) (k : Ready x w) : Ready x (z+w) :=
   ⟨h.vol,h.loads.add k.loads,h.free.add k.free⟩
 
-lemma zero (hm : Vol m) (x : HP S (HFin m)) : Ready x 0 := ⟨hm,.zero,.zero x⟩
-
 lemma const (hm : Vol m) (x : HP S (HFin m)) {t : ℤˢ}
     (ht : (t : ℝˢ) ≼ₐ[pasFuel] Igneous.pencilWidth) : Ready x (iconst S t) :=
   ⟨hm,.const ht,.const x t⟩
@@ -37,7 +35,6 @@ lemma const (hm : Vol m) (x : HP S (HFin m)) {t : ℤˢ}
 lemma tick (hm : Vol m) {f : S ⟶ᵢ fixed ℝ} (hf : hpFree x f)
     (hs : ∀ s, f s ≼ₐ[pasFuel] 1) : Ready x (tickMany f) :=
   ⟨hm,loads_tickMany hs,hf.tick⟩
-
 
 lemma node_raw (h : Ready x z) : LoadsRaw (drive • hpNode x) := (h.vol.node x).driven
 
@@ -60,22 +57,11 @@ def wheel : X.Aut := b.turn d drive x z
 @[legal_def 3] def move : X.Aut := b.synth d drive x z
 @[legal_def 3] def glide (f : S ⟶ᵢ fixed ℝ) : X.Aut := b.move d x (tickMany f)
 
-
-
 lemma wheel_eq :
     b.wheel d x z =
       (d (drive • hpNode x))⁻¹ * b.shift x (-z) * d (drive • hpNode x) := rfl
 
 lemma move_eq : b.move d x z = d (drive • z) * b.wheel d x z := rfl
-
-/-- Crossing trick to leave only one interpolation matrix acting on
-dial-images, not on synthetic images. Thus suitable for relative rebate. -/
-lemma move_shift :
-    d (drive • hpNode x) * (d (drive • z))⁻¹ * b.move d x z =
-      b.shift x (-z) * d (drive • hpNode x) := by
-  rw [move_eq,wheel_eq]
-  simp [mul_assoc]
-
 
 open HX.Obj.Iso
 
@@ -109,7 +95,6 @@ lemma shift_seat (hz : Ready x z) :
     (b.shift x z).hom = b.seat (hpShift x z) :=
   hb.shift_seat_of_free hz.vol hz.loads.raw hz.free
 
-
 lemma slide {P Q R : zMat S} (hp : LoadsMat P) (hq : LoadsMat Q)
     (hr : LoadsMat R) (h : P * Q = R * P) :
     SemiconjBy (b.seat P) (b.seat Q) (b.seat R) := by
@@ -133,7 +118,6 @@ lemma shift_comm (hz : Ready x z) (hw : Ready y w) (h : hpOrth x y)
   rw [hom_mul,hom_mul,hb.shift_seat hz, hb.shift_seat hw]
   exact hb.slide hz.matrix hw.matrix hw.matrix (h.shift_shift hy hx)
 
-
 lemma wheel_zero (d : Dial S X) (x : HP S (HFin m)) : b.wheel d x 0 = 1 := by
   rw [wheel_eq,neg_zero,hb.shift_zero,mul_one,inv_mul_cancel]
 
@@ -151,7 +135,6 @@ lemma wheel_comm_self (d : Dial S X) (hz : Ready x z) (hw : Ready x w) :
   (hb.wheel_add d hz hw).symm.trans ((congrArg _ (add_comm z w)).trans (hb.wheel_add d hw hz))
 
 end Fueled
-
 
 namespace Tuned
 
@@ -179,7 +162,6 @@ lemma move_fire (he : b.Tuned e) (ha : d.Amity e)
     Commute (b.move d x z) (e k) :=
   (ha hz.loads.driven hk).mul_left (he.wheel_fire ha hz hk h)
 
-
 lemma wheel_comm (hd : b.Tuned d) (he : b.Tuned e) (ha : d.Amity e)
     (hz : Ready x z) (hw : Ready y w) (h : hpOrth x y)
     (hx : hpFree x w) (hy : hpFree y z) :
@@ -204,7 +186,6 @@ lemma move_comm_self (hd : b.Tuned d) (hz : Ready x z) (hw : Ready x w) :
     ((hd.wheel_fire hd.self hz hw.loads.driven (hw.free.smul _)).mul_right
       (hd.toFueled.wheel_comm_self d hz hw))
 
-
 lemma move_rev (hd : b.Tuned d) (hz : Ready x z) :
     b.move d x z = b.wheel d x z * d (drive • z) :=
   (hd.wheel_fire hd.self hz hz.loads.driven (hz.free.smul _)).symm
@@ -216,7 +197,6 @@ lemma move_pair (hd : b.Tuned d) (hz : Ready x z) (hw : Ready x w) :
   rw [hd.move_rev hz,hd.move_rev hw,mul_assoc,
     (hd.wheel_fire hd.self hw hz.loads.driven (hz.free.smul _)).symm.left_comm,
     hd.toFueled.wheel_add d hz hw,mul_assoc]
-
 
 lemma fits_wheel [HFinite A] (hd : b.Tuned d) (hz : Ready x z) (hw : Ready x w)
     {p : HP S A} {P : zMat A} (h : hpOrth x p) (hP : LoadsMat P)

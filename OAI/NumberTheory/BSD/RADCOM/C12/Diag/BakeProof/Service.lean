@@ -87,7 +87,7 @@ private theorem stable : (M.vertical T).Stable (fun z => (z.lim U).s) := by
   rw [← iso z, ← iso 1, ready.d z, ← Z.norm_s_sq, eq, one_pow, one_mul]
 
 variable (T) in
-public theorem readyOvens [Pen.Laws] [T.Laws] [D.Linear KB] :
+public theorem readyOvens [T.Laws] [D.Linear KB] :
     ReadyOvens T i M where
   hor := Flavor.oven_laws T _
   vert := Flavor.oven_laws T _

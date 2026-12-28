@@ -63,9 +63,7 @@ public theorem Valid.h_obj (ha : a.Valid p c) :
   rw [e]
   rfl
 
-variable [D.Here]
-
-theorem recover_mul {l k : L.BLink} {u w : ι → W.G.Cut}
+theorem recover_mul [D.Here] {l k : L.BLink} {u w : ι → W.G.Cut}
     (hx : l.Recover u x) (hy : k.Recover w y) :
     (l*k).Recover (fun i => u i * w i) (x*y) where
   cut := hx.cut.mul hy.cut
@@ -76,11 +74,8 @@ theorem recover_mul {l k : L.BLink} {u w : ι → W.G.Cut}
     refine ((hx.cut.len.mul hy.lim).add (hx.lim.mul hy.cut.len)).congr' ?_
     exact (hx.ev.and hy.ev).mono fun _ r => (r.1.deg_mul r.2).symm
 
-variable [FreeUl U]
-
 public theorem eta_n : ∀ᶠ i in U, W.η.ob (H.src i) = W.η.ob (H.n i) :=
   H.ae.mono fun _ h => h.2
-
 
 public theorem Valid.right (ha : a.Valid p c) : (a.right H).Valid p c where
   eta := by
@@ -101,7 +96,7 @@ public theorem Valid.right (ha : a.Valid p c) : (a.right H).Valid p c where
   tgt z := congrArg (· * H.tgt) (ha.tgt z)
   tgt_t := congrArg (· * H.tgt) ha.tgt_t
 
-variable [Φ.Basic] (hp : p.Valid Φ c S ρ P)
+variable [D.Here] [Φ.Basic] (hp : p.Valid Φ c S ρ P)
 include hp
 
 public theorem Sync.right (ha : a.Valid p c) (h : a.Sync p Φ x y) :

@@ -41,9 +41,4 @@ structure Page (p : Primes) (t : Primes → ℤ_[p]) (M B N : ℕ) where
               u ≡ 1 [MOD N]
                 → Divs.reduce p (MvPolynomial.eval (fun i => u * (x i : ℚ_[p])) f) = weight x s
 
-class Fan : Prop where
-  detect {p : Primes} (hp : 3 ≤ p.val) (M : ℕ) {B : ℕ} (hB : p.val ≤ B)
-    : ∃ N : ℕ,
-      N ≠ 0 ∧ ∀ {t}, Diagnostic p t → ∀ s : SymH p t, s ≠ 0 → ∃ P : Page p t M B N, P.b 1 s ≠ 0
-
 end OAI.NumberTheory.RankCircuits.XL.Cross

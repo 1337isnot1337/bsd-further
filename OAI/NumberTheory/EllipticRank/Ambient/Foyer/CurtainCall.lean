@@ -12,8 +12,6 @@ open OAI.NumberTheory.RankCircuits Square NSA Growth HX ScaleSeq
 
 attribute [local implicit_reducible] HX.Knobs.prod HX.Knobs.pi
 
-variable [PrismAPI]
-
 /-- Curtain call of all parts in all views. -/
 structure CurtainCall (z : Playhouse) [z.OffBook] where
   date (v r) : (z.gala v r).Engagement

@@ -83,7 +83,7 @@ public lemma le_cube (hx : (D A).Gen x) (ha : (D A).Gen a) (n : ℕ) :
       (ih (h.double hx hx) (h.double ha ha))
       (ih (h.double hx ha) (h.double ha hx))
     rw [h.ten hx hx, h.ten ha ha, h.ten hx ha, h.ten ha hx,
-      ← add_div, (short (pt x) (pt a)).box] at r
+      ← add_div, box (pt x) (pt a)] at r
     rw [cube]
     linear_combination r / 4
 

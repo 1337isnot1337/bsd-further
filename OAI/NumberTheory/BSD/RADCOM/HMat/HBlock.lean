@@ -30,9 +30,7 @@ attribute [hblock_expand]
   star_eq_adj eq_iff_left_right eq_iff_top_bot block tr_split top_one bot_one top_diag bot_diag
   diag_unit top_select bot_select select_id select_eta_id select_inl select_inr select_inl_comp
   select_inr_comp unitRow_inl unitRow_inr unitCol_inl unitCol_inr unitRow_unit unitCol_unit
-  scalar_real scalar_zero scalar_one top_zero bot_zero left_zero right_zero top_add bot_add left_add
-  right_add top_sub bot_sub left_sub right_sub top_neg bot_neg left_neg right_neg top_smul bot_smul
-  left_smul right_smul top_mul bot_mul left_mul right_mul
+  scalar_real scalar_zero scalar_one top_mul bot_mul left_mul right_mul
 
 attribute [hblock_expand low] mul_split
 
@@ -45,6 +43,7 @@ end QMat
 attribute [hblock_expand]
   QMat.zero_mul QMat.mul_zero QMat.one_mul QMat.mul_one QMat.adj_zero QMat.adj_one add_zero zero_add
   neg_zero sub_zero zero_sub smul_zero zero_smul one_smul
+  map_zero map_add map_sub map_neg map_smul
 
 attribute [hblock_expand]
   Function.comp_apply Function.id_def Sum.elim_inl Sum.elim_inr Sum.map_inl Sum.map_inr Sum.swap_inl

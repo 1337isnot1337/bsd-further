@@ -109,12 +109,9 @@ lemma dil_pt [Lat W] [Lat D] [Conic W] [Conic D] (hx : Center x) (t) :
     a.pt (dil t x) = dil t (a.pt x) := by
   rcases le_total t 0 with ht | ht
   · simp [dil_nonpos ht, a.zero]
-  have h : pair (a.pt (dil t x)) (dil t (a.pt x)) = (t * size x) ^ 2 := by
-    rw [pair_dil_right ht, a.pair_eq (hx.dil t) hx, pair_dil_left ht, pair_self]
-    ring
-  apply eq_of_pair
-  · rw [h, a.size_eq (hx.dil t), size_dil ht]
-  · rw [h, size_dil ht, a.size_eq hx]
+  apply eq_dil ht
+  · rw [a.size_eq (hx.dil t), a.size_eq hx, size_dil ht]
+  · rw [a.pair_eq (hx.dil t) hx, a.size_eq hx, pair_dil_left ht, pair_self]
 
 end Link
 

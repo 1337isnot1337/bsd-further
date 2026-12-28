@@ -57,25 +57,4 @@ theorem FitsCut.induction_sup
   simp only [part, Cut.sup_inf_full] at result
   exact result.choose_spec
 
-open Classical in
-theorem FitsCut.cover (ha : FitsCut U A)
-    : ∃ S : Finset (∀ i, (C i).Ob),
-      (∀ X ∈ S, Fits U X) ∧ ∀ᶠ i in (U : Filter ι), ∀ x ∈ (A i).support, ∃ X ∈ S, X i = x := by
-  induction ha using FitsCut.induction_sup with
-  | single X A hx h =>
-    refine ⟨{X}, by simpa using hx, ?_⟩
-    filter_upwards [h] with i hi x h
-    exact ⟨X, by simp, (Finset.mem_singleton.mp (Cut.support_singleton hi h)).symm⟩
-  | sup _ _ _ _ ih ik =>
-    obtain ⟨S, s, c⟩ := ih
-    obtain ⟨T, t, d⟩ := ik
-    refine ⟨S ∪ T, fun X h => (Finset.mem_union.mp h).elim (s _) (t _), ?_⟩
-    filter_upwards [c,d] with i c d x h
-    rw [Cut.support_sup, Finset.mem_union] at h
-    rcases h with h | h
-    · obtain ⟨X, hx, rfl⟩ := c x h
-      exact ⟨X, Finset.mem_union_left _ hx, rfl⟩
-    · obtain ⟨X, hx, rfl⟩ := d x h
-      exact ⟨X, Finset.mem_union_right _ hx, rfl⟩
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

@@ -15,7 +15,9 @@ open Color Moves
 
 abbrev Gauge := ℍ ≃ₗᵢ[ℝ] ℍ
 
-variable {α : Type*} [Moves α] {t : List α → ℝ} {S T U : Token α}
+universe u
+
+variable {α : Type u} [Moves α] {t : List α → ℝ} {S T U : Token α}
 
 namespace Token
 
@@ -95,51 +97,56 @@ theorem Live.val_eq
   intro w hw ha
   rw [← eval_cons, h.eval_re (show Walk (tgt x) (x :: w) (tgt x) by simp [hw]), ht w hw ha]
 
-private theorem Live.linear_ext (h : S.Live t) {V : Type*} [AddCommMonoid V] [Module ℝ V]
-    {f g : ℍ →ₗ[ℝ] V} (ht : ∀ w, Walk M w E → f (S.eval t w) = g (S.eval t w)) :
-    f = g := by
-  apply LinearMap.ext
-  apply h.span M E
-  · exact fun w hw _ => ht w hw
-  · intro x y hx hy
-    rw [map_add, map_add, hx, hy]
-  · intro c x hx
-    rw [map_smul, map_smul, hx]
+/-- Some paths from E to M have values forming a real basis of the quaternions. -/
+private theorem Live.path_basis (h : S.Live t) :
+    ∃ (ι : Type u) (w : ι → List α) (B : Module.Basis ι ℝ ℍ),
+      ∀ i, Walk M (w i) E ∧ B i = S.eval t (w i) := by
+  let v (w : {w : List α // Walk M w E}) := S.eval t w.val
+  obtain ⟨ι, p, _, hs, hi⟩ := exists_linearIndependent' ℝ v
+  have full : ⊤ ≤ Submodule.span ℝ (Set.range (v ∘ p)) := by
+    rw [hs]
+    intro x _
+    apply h.span M E (fun y => y ∈ Submodule.span ℝ (Set.range v))
+    · exact fun w hw _ => Submodule.subset_span ⟨⟨w, hw⟩, rfl⟩
+    · exact fun {_ _} hy hz => Submodule.add_mem _ hy hz
+    · exact fun c {_} hy => Submodule.smul_mem _ c hy
+  exact ⟨ι, fun i => (p i).val, Module.Basis.mk hi full,
+    fun i => ⟨(p i).property, Module.Basis.mk_apply hi full i⟩⟩
 
 theorem Live.gauge_ext
     (h : S.Live t) {g g' : Gauge} (ht : ∀ w, Walk M w E → g (S.eval t w) = g' (S.eval t w))
     : g = g' := by
-  have e : g.toLinearEquiv.toLinearMap = g'.toLinearEquiv.toLinearMap := h.linear_ext ht
-  exact LinearIsometryEquiv.ext (LinearMap.congr_fun e)
+  obtain ⟨ι, w, B, hw⟩ := h.path_basis
+  apply B.ext_linearIsometryEquiv
+  intro i
+  rw [(hw i).2]
+  exact ht _ (hw i).1
 
 theorem gauge_exists (h : S.Live t) (k : T.Live t)
     : ∃ g : Gauge, ∀ w, Walk M w E → g (T.eval t w) = S.eval t w := by
-  -- Inner products with paths from E to M determine a quaternion.
-  let probe (U : Token α) : ℍ →ₗ[ℝ] ({w : List α // Walk M w E} → ℝ) :=
-    LinearMap.pi fun w => (innerₗ ℍ).flip (U.eval t w.val)
-  have inj : Function.Injective (probe S) :=
-    fun _ _ e => h.inner_ext M E fun w hw _ => congrFun e ⟨w, hw⟩
-  -- The two families have the same Gram matrix, so a left inverse recovers each S-value.
-  have gram (u) (hu : Walk M u E) : probe T (T.eval t u) = probe S (S.eval t u) := by
-    funext w
-    exact (k.eval_inner hu w.property).trans (h.eval_inner hu w.property).symm
-  let f := (probe S).leftInverse.comp (probe T)
-  have path (u) (hu : Walk M u E) : f (T.eval t u) = S.eval t u := by
-    rw [LinearMap.comp_apply, gram u hu]
-    exact LinearMap.leftInverse_apply_of_inj (LinearMap.ker_eq_bot.mpr inj) _
-  -- Extend the inner product identity in each variable by linearity.
-  have spec : (probe S).comp f = probe T := by
-    apply k.linear_ext
-    intro u hu
-    rw [LinearMap.comp_apply, path u hu, gram u hu]
-  have iso (x y : ℍ) : ⟪f x, f y⟫ = ⟪x, y⟫ := by
-    have e : (innerₗ ℍ (f x)).comp f = innerₗ ℍ x := by
-      apply k.linear_ext
-      intro u hu
-      rw [LinearMap.comp_apply, path u hu]
-      exact congrFun (LinearMap.congr_fun spec x) ⟨u, hu⟩
-    exact LinearMap.congr_fun e y
-  exact ⟨(f.isometryOfInner iso).toLinearIsometryEquiv rfl, path⟩
+  -- Send a basis of T-values to the corresponding S-values.
+  obtain ⟨ι, w, B, hw⟩ := k.path_basis
+  let f := B.constr ℝ fun i => S.eval t (w i)
+  have fb (i) : f (B i) = S.eval t (w i) := B.constr_basis ℝ (fun j => S.eval t (w j)) i
+  -- The Gram entries agree for every path against each basis path.
+  have pairing (u) (hu : Walk M u E) :
+      (innerₗ ℍ (S.eval t u)).comp f = innerₗ ℍ (T.eval t u) := by
+    apply B.ext
+    intro i
+    rw [LinearMap.comp_apply, fb, (hw i).2]
+    exact (h.eval_inner hu (hw i).1).trans (k.eval_inner hu (hw i).1).symm
+  have iso : (innerₗ ℍ).compl₁₂ f f = innerₗ ℍ := by
+    apply B.ext
+    intro i
+    change (innerₗ ℍ (f (B i))).comp f = innerₗ ℍ (B i)
+    rw [fb, (hw i).2, pairing _ (hw i).1]
+  refine ⟨(f.isometryOfInner (LinearMap.ext_iff₂.mp iso)).toLinearIsometryEquiv rfl, ?_⟩
+  intro u hu
+  apply h.inner_ext M E
+  intro v hv _
+  rw [real_inner_comm (S.eval t v), real_inner_comm (S.eval t v) (S.eval t u)]
+  exact (LinearMap.congr_fun (pairing v hv) (T.eval t u)).trans
+    ((k.eval_inner hv hu).trans (h.eval_inner hv hu).symm)
 
 end Token
 

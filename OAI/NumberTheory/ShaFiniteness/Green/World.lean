@@ -41,38 +41,13 @@ lemma place_wact (w : World) (g : AutC) :
       (place (K.map g.toRingHom.toRatAlgHom) w) := by
   cases w <;> rfl
 
-lemma place_eq_iff {w w'} :
-    place K w = place K w' ↔ ∃ g, Fixes g K ∧ w = wact w' g := by
-  constructor
-  · cases w <;> cases w' <;> simp only [place,Place.arch.injEq,Place.fin.injEq]
-    · rename_i e e'
-      intro h
-      refine ⟨e.trans e'.symm, fun x hx => ?_, by simp [wact]; ext x; simp⟩
-      exact e'.symm_apply_eq.mpr (RingHom.congr_fun h ⟨x,hx⟩)
-    · rintro ⟨⟩
-    · rintro ⟨⟩
-    · rename_i p e q e'
-      simp only [Sigma.mk.injEq]
-      rintro ⟨rfl,h⟩
-      refine ⟨e.trans e'.symm, fun x hx => ?_, by simp [wact]; ext x; simp⟩
-      exact e'.symm_apply_eq.mpr (RingHom.congr_fun (eq_of_heq h) ⟨x,hx⟩)
-  · rintro ⟨g,hg,rfl⟩
-    cases w' with
-    | inf e => exact congrArg Place.arch (RingHom.ext fun x => congrArg e (hg _ x.property))
-    | @fin p e =>
-      exact congrArg (fun v => Place.fin ⟨p,v⟩) (RingHom.ext fun x => congrArg e (hg _ x.property))
-
-lemma over_iff {f : World → α} :
-    Over K f ↔ ∀ w g, Fixes g K → f (wact w g) = f w := by
-  refine ⟨fun h w g hg => h (place_eq_iff.mpr ⟨g,hg,rfl⟩), fun h w w' hww' => ?_⟩
-  obtain ⟨g,hg,rfl⟩ := place_eq_iff.mp hww'
-  exact h _ _ hg
-
 lemma over_place (f : Place K → α) : Over K (fun w => f (place K w)) :=
   fun _ _ h => congrArg f h
 
-lemma Over.mono {f : World → α} (hf : Over K f) (h : K ≤ L) : Over L f :=
-  over_iff.mpr fun w g hg => over_iff.mp hf w g (hg.mono h)
+lemma Over.mono {f : World → α} (hf : Over K f) (h : K ≤ L) : Over L f := by
+  intro w w' he
+  apply hf
+  rw [← restrict_place h w, ← restrict_place h w', he]
 
 /-- Predicate transport between cofinite places and cofinite primes. -/
 lemma cofinite_place_iff [NumberField K] {P : Place K → Prop} :

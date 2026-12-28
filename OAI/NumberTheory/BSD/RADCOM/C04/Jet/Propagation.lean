@@ -74,28 +74,18 @@ lemma turn_cases (p : Page T E ι) (q) (e : ∀ j ≠ i, P j = Q j) (S k)
     x ∈ S k ∧ (∀ j ≠ i, x.2 j = y.2 j) ∧
     p.turn q P Q S k x y =
       (jets T.K (P i) (p.deg k i) q * (jets T.K (Q i) (p.deg k i) q)⁻¹) (x.2 i) (y.2 i) := by
+  let A : (p.slot k).Ops KB := fun j =>
+    jets T.K (P j) (p.deg k j) q * (jets T.K (Q j) (p.deg k j) q)⁻¹
+  have inactive (j) (hj : j ∉ ({i} : Finset ι)) : A j = 1 := by
+    unfold A
+    rw [e j (mt Finset.mem_singleton.mpr hj)]
+    exact Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (jets_unit ..))
   simp only [turn, IMat.mul, slice, mask_mul, unframe, frame,
     Slot.inv_prod _ (p.ops_unit q _ Q k), ← Slot.prod_mul,
-    ops, Finset.mem_univ, ↓reduceIte, mask_apply] at h ⊢
-  by_cases hx : x ∈ S k
-  swap; · simp [hx] at h
-  rw [ite_eq_left hx, Slot.prod_apply] at h ⊢
-  split at h
-  case isFalse => contradiction
-  rename_i he
-  have aux (j) (hj : j ≠ i) (m) :
-      jets T.K (P j) m q * (jets T.K (Q j) m q)⁻¹ = 1 := by
-    rw [e j hj]
-    exact Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (jets_unit ..))
-  have eq (j) (hj : j ≠ i) : x.2 j = y.2 j := by
-    by_contra hn
-    refine h (Finset.prod_eq_zero (Finset.mem_univ j) ?_)
-    rw [aux j hj,Matrix.one_apply_ne hn]
-  refine ⟨hx,eq,?_⟩
-  rw [ite_eq_left he, Finset.prod_eq_single_of_mem i (Finset.mem_univ _)]
-  · rfl
-  intro j _ hj
-  rw [aux j hj, eq j hj, Matrix.one_apply_eq]
+    ops, Finset.mem_univ, ↓reduceIte] at h ⊢
+  obtain ⟨hx, same, entry⟩ := Slot.mask_prod_of_ne (S := S k) (x := x) (y := y) inactive h
+  rw [Finset.prod_singleton] at entry
+  exact ⟨hx, fun j hj => same j (mt Finset.mem_singleton.mp hj), entry⟩
 
 variable {a b l : ℝ} {c : ι → ℝ}
 

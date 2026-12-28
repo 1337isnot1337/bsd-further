@@ -129,29 +129,13 @@ public theorem wins
     [SegmentAPI] {q : Request} (hw : p.Works q f) (eq : f.w p.P = b.weigh (.one t) p.i p.P)
     : Wins q (d (.one t)) := by
   intro H pt real hd
-  let scene : Scene H (D.Let (.one t)) := ⟨pt, b.tax (.one t)⟩
-  have val (i : Slots) (x : QBox i (D.Let (.one t))) (hx : x.Good)
-      : b.weigh (.one t) i x = scene.val i x := by
-    have h
-        : d (.one t) i (x.shift 1) (QBox.units ..) ^ 2
-          = d (.one t) i x (QBox.units ..) ^ 2 + 2 * (b.weigh (.one t) i x - b.tax (.one t))
-            + 1 := by
-      convert s.axial _ i hx
-    rw [← hd _ _ _ (hx.shift _) (QBox.good_units ..), ← hd _ _ _ hx (QBox.good_units ..),
-        real.shift _ _ hx, real.units, dist_sq_shift, len_zero, H.rate_one]
-      at h
-    change _ = len (pt i x) + b.tax (.one t)
-    linarith
-  have r : scene.Renders f p := by
-    refine ⟨real, ?_, by rw [← val _ _ p.good, eq], ?_⟩
-    · intro i x hx
-      rw [← val _ _ hx]
-      exact dom (.one t) (fun _ => rfl) i x hx
+  let scene : Scene H (D.Let (.one t)) := ⟨pt⟩
+  have r : scene.Renders p := by
+    refine ⟨real, ?_⟩
     · have h := lower s dom hw.gain eq
       rw [← hd _ _ _ p.good p.good'] at h
       change 0.2 ≤ dist (pt _ p.P) (pt _ p.Q)
       nlinarith [dist_nonneg (x := pt _ p.P) (y := pt _ p.Q)]
-  obtain ⟨_, c⟩ := hw.clipper r
-  exact SegmentAPI.segment c
+  exact SegmentAPI.segment (hw.segment r)
 
 end OAI.NumberTheory.BSD.RADCOM.Sep.Panel

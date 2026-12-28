@@ -230,13 +230,6 @@ theorem map_compare_box (h : s.part = t.part) (U : ι → C.Cut) :
     (s.compare t).map (s.box U) = t.box U :=
   eq_of_forall_ge_iff fun W => by simp only [map_box_le_iff, compare_inc s t h, box_le_iff]
 
-/-! Other block maps -/
-
-theorem map_box_le_box_iff [Finite κ] (v : C.Stack κ) {V : κ → C.Cut} (ha : a.tgt = v.total) :
-    a.map (s.box U) ≤ v.box V ↔ ∀ j i, (v.pr j ⊚ a ⊚ s.inc i).map (U i) ≤ V j := by
-  rw [le_box_iff v (ha ▸ map_le_full _ _)]
-  simp only [← map_comp, map_box_le_iff, comp_assoc]
-
 end
 
 theorem map_box [Fintype ι] (s : C.Stack ι) (a : C.Arr) (U : ι → C.Cut) :

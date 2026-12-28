@@ -4,11 +4,13 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-!
 # Rank of masked events
@@ -77,8 +79,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] {W : Coh} [W.Coords]
 
 namespace Panel
 
-variable [Pen.Laws] [Coh.HJetAPI]
-  {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
+variable {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
   (h : Panel v y z c m)
   {A C D : HMat ℕ} {U : Set (Z G)} {e : Event}
 
@@ -164,9 +165,6 @@ lemma masked (he : e.Valid B m.s) (hu : MeasurableSet U) :
 
 end Panel
 
-variable [Pen.Laws] [Coh.HJetAPI]
-  [VMark.JointTheory] [VMark.PECTheory]
-
 section
 
 variable [W.TorComplete]
@@ -181,7 +179,7 @@ lemma screen : Screen v y z c :=
 lemma panel {m : Pairing T.E.dyadic} (pair : m.Valid y z) (sig : m.Signed) : Panel v y z c m :=
   ⟨screen hm hv good room,hv.full.toCore,pair,sig⟩
 
-lemma mask_law : v.MaskLaw y z c := by
+public theorem Masks.maskLaw : v.MaskLaw y z c := by
   have h := screen hm hv good room
   exact {
     dp := h.dp
@@ -194,11 +192,19 @@ lemma mask_law : v.MaskLaw y z c := by
 
 end
 
-public theorem maskTheory : MaskTheory where
-  law := mask_law
-  spec hm hv good room _ _ hp hd _ _ _ _ pair sig he hu :=
-    (panel hm hv.toValid good room pair sig).masked_spec he hu hp hd
-      (hv.spec_pec good room hp hd)
+public theorem Masks.masked_spec
+    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
+    {W : Coh} [W.Coords] [W.TorComplete] {P : GoodSet} [W.RRegular P]
+    {G} {v : PhaseV T W P G} {y z c K}
+    (hm : v.Masks y) (hv : v.Local y c K) (good : ∀ p ∈ P, T.E.Good p)
+    (room : VMark.Room .E y z)
+    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
+    {m : Pairing T.E.dyadic} {B} {e : Event} {U}
+    (pair : m.Valid y z) (sig : m.Signed) (he : e.Valid B m.s) (hu : MeasurableSet U) (w) :
+    (v.slot z B w).SpecPEC (e.tail (v.y ∪ z) B m)
+      (v.maskedKer z B w m e U) (W.place p) d :=
+  (panel hm hv.toValid good room pair sig).masked_spec he hu hp hd
+    (hv.spec_pec good room hp hd) w
 
 end PhaseV
 end OAI.NumberTheory.BSD.RADCOM

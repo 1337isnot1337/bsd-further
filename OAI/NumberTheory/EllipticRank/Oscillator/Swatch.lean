@@ -49,7 +49,6 @@ end
 variable [HFinite I] [Nonempty I] (A B D : Swatch I X)
 
 def loss : G.R := ravg fun i => (A.val i).leak (B.val i)
-def vol : G.R := ravg fun i => (A.val i).dim
 def Like : Prop := A.loss B = 0 ∧ B.loss A = 0
 /-- Stable under p in average leak. -/
 def Soft (p : X.End) : Prop := (A.act p).loss A = 0
@@ -75,25 +74,12 @@ theorem triangle : A.loss D ≤ A.loss B + B.loss D := by
   rw [← ravg_add (I:=I)] <;> try legal
   exact lift_avg_le fun _ => Sub.leak_triangle ..
 
-theorem volume_balance : A.loss B + B.vol = B.loss A + A.vol := by
-  unfold loss vol
-  rw [← ravg_add (I:=I), ← ravg_add (I:=I)] <;> try legal
-  congr 1
-  funext i
-  rw [Sub.leak,Sub.leak,inf_comm]
-  abel
-
 @[simp] theorem flat_loss (U V : X.Sub) : (flat I U).loss (flat I V) = U.leak V := by simp [loss]
 
 theorem roll_loss {π : I ⟶ᵢ I} (bij : Function.Bijective π) :
     (A.roll π).loss (B.roll π) = A.loss B := by
   simp only [loss,roll_val]
   exact ravg_reindex π (f:=fun i => (A.val i).leak (B.val i)) (by legal) bij (by legal)
-
-theorem roll_vol {π : I ⟶ᵢ I} (bij : Function.Bijective π) :
-    (A.roll π).vol = A.vol := by
-  simp only [vol,roll_val]
-  exact ravg_reindex π (f:=fun i => (A.val i).dim) (by legal) bij (by legal)
 
 theorem map_loss_le (f : Lane I X Y) : (A.map f).loss (B.map f) ≤ A.loss B := by
   simp only [loss,map_val]

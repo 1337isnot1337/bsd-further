@@ -52,12 +52,13 @@ lemma exists_iInter (μ : Measure α) [SFinite μ] (hs : IsClosed s) :
   let := pseudoMetrizableSpacePseudoMetric α
   obtain ⟨r, hr, hp⟩ := exists_null_frontiers_thickening μ s
   refine ⟨_, ?_, fun n ↦ ⟨Metric.isOpen_thickening.measurableSet, (hp n).2⟩⟩
-  refine hs.closure_eq.symm.trans <| (Metric.closure_eq_iInter_thickening' s (range r)
-    (range_subset_iff.mpr fun n ↦ (hp n).1) ?_).trans ?_
-  · intro ε he
-    obtain ⟨n, hn⟩ := (hr.eventually_lt_const he).exists
-    exact ⟨r n, mem_range_self n, (hp n).1, hn.le⟩
-  · ext; simp
+  refine Subset.antisymm (subset_iInter fun n ↦ Metric.self_subset_thickening (hp n).1 s) ?_
+  intro x hx
+  by_contra hxs
+  have hout : x ∉ closure s := by rwa [hs.closure_eq]
+  have hexclude := Metric.eventually_notMem_thickening_of_infEDist_pos hout
+  obtain ⟨n, hn⟩ := (hr.eventually hexclude).exists
+  exact hn (mem_iInter.mp hx n)
 
 lemma exists_iUnion (μ : Measure α) [SFinite μ] (hs : IsOpen s) :
     ∃ t : ℕ → Set α, s = ⋃ n, t n ∧ ∀ n, ContinuitySet μ (t n) := by
@@ -82,11 +83,10 @@ lemma unique [PseudoMetrizableSpace α] [BorelSpace α] [l.NeBot] {ρ : Measure 
     (h : WeakLimit l μ ν) (h' : WeakLimit l μ ρ) : ν = ρ := by
   have := h.finite
   have := h'.finite
-  refine Measure.ext_of_generateFrom_of_iUnion _ (fun _ ↦ univ)
-    (ContinuitySet.generate (ν + ρ)) (ContinuitySet.piSystem _)
-    (iUnion_const _) (fun _ ↦ ContinuitySet.univ) (fun _ ↦ measure_ne_top _ _) fun s hs ↦ ?_
-  change ContinuitySet _ _ at hs
-  exact tendsto_nhds_unique (h.apply hs.left) (h'.apply hs.right)
+  have agree (s : Set α) (hs : ContinuitySet (ν + ρ) s) : ν s = ρ s :=
+    tendsto_nhds_unique (h.apply hs.left) (h'.apply hs.right)
+  exact ext_of_generate_finite _ (ContinuitySet.generate (ν + ρ))
+    (ContinuitySet.piSystem _) agree (agree univ .univ)
 
 lemma map_ae [OpensMeasurableSpace β] (h : WeakLimit l μ ν)
     {f : α → β} (hm : Measurable f) (hc : ∀ᵐ x ∂ν, ContinuousAt f x) :
@@ -116,20 +116,17 @@ private lemma le_liminf_of_limsup_compl_le [IsFiniteMeasure ν] {s : Set α}
     (hs : MeasurableSet s) (hm : Tendsto (fun i ↦ μ i univ) l (𝓝 (ν univ)))
     (hc : limsup (fun i ↦ μ i sᶜ) l ≤ ν sᶜ) :
     ν s ≤ liminf (fun i ↦ μ i s) l := by
-  rcases l.eq_or_neBot with rfl | _
-  · simp
-  -- For each `b > ν sᶜ` we eventually have `μ i univ - b ≤ μ i s`; take the limit in `i`.
-  have key : ν univ - liminf (fun i ↦ μ i s) l ≤ ν sᶜ := by
-    refine le_of_forall_gt_imp_ge_of_dense fun b hb ↦ ?_
-    rw [tsub_le_iff_tsub_le, ← (ENNReal.Tendsto.sub hm tendsto_const_nhds
-      (Or.inl (measure_ne_top ν univ))).liminf_eq]
-    refine liminf_le_liminf ?_
-    filter_upwards [eventually_lt_of_limsup_lt (hc.trans_lt hb)] with i hi
-    rw [tsub_le_iff_right, ← measure_add_measure_compl hs]
-    exact add_le_add le_rfl hi.le
-  refine ENNReal.le_of_add_le_add_right (measure_ne_top ν sᶜ) ?_
-  rw [measure_add_measure_compl hs]
-  exact tsub_le_iff_left.mp key
+  refine (le_liminf_iff).2 fun a ha ↦ ?_
+  -- Leave room above the limiting mass of the complement while keeping a + b below
+  -- the limiting total mass.
+  have gap : ν sᶜ < ν univ - a := by
+    rw [lt_tsub_iff_left, ← measure_add_measure_compl hs]
+    exact ENNReal.add_lt_add_right (measure_ne_top _ _) ha
+  obtain ⟨b, hb, hab⟩ := exists_between gap
+  filter_upwards [hm.eventually_const_lt (lt_tsub_iff_left.mp hab),
+    eventually_lt_of_limsup_lt (hc.trans_lt hb)] with i hi hi'
+  rw [← measure_add_measure_compl hs] at hi
+  exact lt_of_not_ge fun h ↦ hi.not_ge (add_le_add h hi'.le)
 
 lemma of_finiteMeasure [PseudoMetrizableSpace α] [BorelSpace α]
     {m : ι → FiniteMeasure α} {n : FiniteMeasure α} (h : Tendsto m l (𝓝 n)) :

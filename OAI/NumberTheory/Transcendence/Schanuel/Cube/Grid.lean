@@ -30,10 +30,6 @@ lemma step_of_ne {j i : ι} (h : j ≠ i) (k : ℕ) : step i k j = 0 := ite_eq_r
 lemma step_le (i : ι) (k : ℕ) (j : ι) : step i k j ≤ k := by
   unfold step; split <;> simp
 
-lemma step_add (i : ι) (k l : ℕ) : step i (k+l) = step i k + step i l := by
-  ext j
-  by_cases h : j = i <;> simp [step, h]
-
 variable [Fintype ι] {m n : ℕ} {x y : ι → ℕ}
 
 lemma mem_grid : x ∈ grid ι n ↔ ∀ i, x i < n := by simp [grid]

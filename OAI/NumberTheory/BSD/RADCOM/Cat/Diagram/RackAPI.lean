@@ -9,7 +9,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.PP
 
 * `table_zero`, `table_plus`, `table_sub`, `table_quot`: the rack
   presentation preserves strict choices.
-* `isCut`, `exists_cut`: cuts correspond to stable families
+* `isCut`: cuts correspond to stable families
   whose subobject table satisfies the rack predicate.
 * Testing cut inequalities and exactness vertexwise.
 -/
@@ -115,16 +115,6 @@ theorem le_iff (hu : U ≤ X.full) (hv : V ≤ X.full) :
 
 theorem bot_iff (hu : U ≤ X.full) : U = ⊥ ↔ ∀ i, (R.pt i).cut U = ⊥ := by
   simp only [← le_bot_iff, R.le_iff hu bot_le, Map.cut_bot]
-
-theorem exists_cut {S : N.V → C.Cut} (hs : (R.table X).IsCut S)
-    (hp : P ((R.table X).sub S)) : ∃ U, U ≤ X.full ∧ R.slice U = S := by
-  have h := hs.isHom_incl (R.valid X)
-  obtain ⟨Y, hy⟩ := R.exists_ob hp
-  rw [← hy] at h
-  obtain ⟨f, hf, hf'⟩ := R.full h
-  refine ⟨f.im, by wt, ?_⟩
-  funext i
-  rwₒ [slice_apply, Map.cut_im, hf', Table.incl_apply, im_incl (hs.le i)]
 
 theorem eq_id {f : R.cat.Arr} (h : ∀ i, (R.pt i).arr f = ((R.pt i).ob X).id)
     (hx : f.src = X ∨ f.tgt = X) : f = X.id := by

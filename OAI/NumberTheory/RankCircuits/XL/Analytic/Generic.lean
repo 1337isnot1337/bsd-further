@@ -16,12 +16,6 @@ def cycConst : Subfield ℂ := Subfield.closure {x | ∃ n : ℕ, n ≠ 0 ∧ x 
 /-- The modular function field with cyclotomic coefficients. -/
 def Xcyc : Subfield X := based cycConst
 
-class Generic : Prop where
-  curve [DecidableEq Xcyc]
-    : ∃ E : WeierstrassCurve Xcyc, ∃ _ : E.IsElliptic,
-      E.IsShortNF ∧ Transcendental ℚ E.j
-        ∧ ∀ n : ℕ, n ≠ 0 → ∃ P : ZMod n × ZMod n →+ E.toAffine.Point, Function.Injective P
-
 lemma mem_cyc_of_pow_eq_one {x : ℂ} {n : ℕ} (hn : n ≠ 0) (hx : x ^ n = 1) :
     x ∈ cycConst := Subfield.subset_closure ⟨n, hn, hx⟩
 

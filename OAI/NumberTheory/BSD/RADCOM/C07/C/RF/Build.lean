@@ -21,7 +21,7 @@ open Sheet Pen Filter
 section
 open Wires
 
-variable [Laws] {T : Tower} [T.Laws] {r : Recipe}
+variable {T : Tower} [T.Laws] {r : Recipe}
   {W : Coh} [W.Here] [W.Linear KB] {P : GoodSet} [W.RRegular P]
   {U : W.N.Ob} {l : Filter (Reset T r U)} {Y : Tests T W.G}
   (t : Wires W P) (h : Rebase W.νη Y r U l)
@@ -55,7 +55,7 @@ private theorem series (hy : Y.Valid) :
 
 end
 
-public theorem rfRotation [Pen.Laws] : RTheory where
+public theorem rfRotation : RTheory where
   build {T} _ {W} _ _ _ hy hu P _ r := by
     obtain ⟨t⟩ := wires W P
     obtain ⟨_, _, h⟩ := hu r

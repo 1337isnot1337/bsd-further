@@ -47,11 +47,9 @@ namespace Layout
 
 @[ext]
 theorem ext {L M : Layout S X} (h : ∀ s x y, L.rel s x y ↔ M.rel s x y) : L = M := by
-  have : L.rel = M.rel := by funext s x y; exact propext (h s x y)
-  cases L
-  cases M
-  cases this
-  rfl
+  apply (Layout.mk.injEq ..).mpr
+  funext s x y
+  exact propext (h s x y)
 
 @[simp, refl]
 theorem refl (L : Layout S X) (s : S) (x : X) : L.rel s x x := (L.equivalence s).refl x
@@ -103,9 +101,7 @@ def comap (L : Layout S X) (e : Y ≃ X) : Layout S Y where
   rel s a b := L.rel s (e a) (e b)
   equivalence s := (L.equivalence s).comap e
   separate h := e.injective (L.separate h)
-  glue a f := by
-    obtain ⟨x, hx⟩ := L.glue (e a) fun s => e (f s)
-    exact ⟨e.symm x, by simpa only [Equiv.apply_symm_apply]⟩
+  glue a f := e.exists_congr_right.mpr (L.glue (e a) (e ∘ f))
 
 /-- Rename or merge sites. -/
 def map (L : Layout S X) (f : S → S') : Layout S' X where
@@ -132,10 +128,6 @@ theorem rel_prod (s : S) (a b : X × Y) : (L.prod M).rel s a b ↔ L.rel s a.1 b
 @[simp]
 theorem rel_pi {A : I → Type} (Ls : ∀ i, Layout S (A i)) (s : S) (a b : ∀ i, A i)
     : (pi Ls).rel s a b ↔ ∀ i, (Ls i).rel s (a i) (b i) :=
-  Iff.rfl
-
-@[simp]
-theorem rel_comap (e : Y ≃ X) (s : S) (a b : Y) : (L.comap e).rel s a b ↔ L.rel s (e a) (e b) :=
   Iff.rfl
 
 @[simp]

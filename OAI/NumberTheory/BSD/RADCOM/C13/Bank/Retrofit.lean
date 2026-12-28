@@ -2,7 +2,7 @@
 module
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Map
 public import OAI.NumberTheory.BSD.RADCOM.C13.Bank.Base
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C07.B.Retrofit.Engine
 import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Fundamentals
 import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Rank
@@ -155,8 +155,6 @@ theorem joins (t : Finset ι) :
 
 end
 
-variable [PacketRF.Pricing]
-
 theorem packet {k} (hk : k ∈ Y d) (g b) :
     Pair h A B
       (fun w => v.q.axes A k B w g b)
@@ -190,7 +188,7 @@ theorem dyad {I} (hI : I ⊆ Y d) (n S) :
   exact packet h ha (hI k.2) _ _
 
 omit ha in
-public theorem ok_model [JetLaw] :
+public theorem ok_model :
     Model (model h) s.q d K (Vertical.base v o) o.J where
   eq := ⟨spectator h, rfl, rfl⟩
   full := full h

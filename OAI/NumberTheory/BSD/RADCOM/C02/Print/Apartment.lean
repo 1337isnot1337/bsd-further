@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.LatticeGoal
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Bare
 import OAI.NumberTheory.BSD.RADCOM.C02.Stamp.Banner
@@ -126,10 +126,8 @@ lemma pin {C : Tariff K} (na : ¬ C.arch) (P : Price Site C)
     · exact fun j => (add_comm (-b i j) (c i j)).trans (sub_eq_add_neg ..).symm
   · change P.score ((View.copies s id).map (cloud 1)) (fun j => c i j - b i j)
       (fun _ => 1) = _
-    rw [View.map_copies, P.score_ghz ((show s.Nonempty from ⟨0,hs⟩).image _), width_cloud]
+    rw [View.map_copies, P.ghz_score ((show s.Nonempty from ⟨0,hs⟩).image _), width_cloud]
     simp [w, C.c_nonarch na]
-    congr 1
-    exact Subsingleton.elim _ _
 
 lemma moment_soft (i : I) (d : A i → ℝ) {J : ℝ} (hJ : 0 < J) :
     𝔼 j, exp (d j/J) = expBot (scaleBot J⁻¹

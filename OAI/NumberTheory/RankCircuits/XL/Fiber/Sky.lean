@@ -99,34 +99,28 @@ lemma clear (hu : U ⊆ sky q) (hx : x ∈ A.F)
     (P : X → Prop) (one : P 1) (mul : ∀ ⦃y z⦄, P y → P z → P (y*z))
     (h : ∀ w ∈ U, 1 < w x → ∃ d ∈ A.rim U, P d ∧ w d < 1) :
     ∃ d ∈ A.rim U, P d ∧ d*x ∈ A.rim U := by
-  classical
   have b := A.box_rim hu
-  have step (t : Finset (AV X)) (ht : ∀ w ∈ t, w ∈ poles U x) :
-      ∃ d ∈ A.rim U, P d ∧ ∀ w ∈ t, w (d*x) ≤ 1 := by
-    induction t using Finset.induction_on with
-    | empty => exact ⟨_,b.one_mem,one,by simp⟩
-    | @insert w t _ ih =>
-      rw [Finset.forall_mem_insert] at ht
-      obtain ⟨d,hd,pd,e⟩ := ih ht.2
-      obtain ⟨u,p⟩ := ht.1
-      obtain ⟨y,hy,py,s⟩ := h w u p
-      have pp (n : ℕ) : P (y ^ n) := by
-        induction n with
-        | zero => simpa
-        | succ n ih => rw [pow_succ]; exact mul ih py
-      obtain ⟨n,a⟩ := exists_pow_lt_of_lt_one (show 0 < (w x)⁻¹ by cash only [p]) s
-      refine ⟨_,b.mul_mem (b.pow_mem hy n) hd,mul (pp n) pd, ?_⟩
-      rw [Finset.forall_mem_insert]
-      exact ⟨by cash only [p,a,A.bound_rim hu u hd],fun _ m => by
-        cash only [e _ m,A.bound_rim hu (ht.2 _ m).1 (b.pow_mem hy n)]⟩
-  obtain ⟨t,m,g,_⟩ := samples (A.finite_poles hu x)
-  obtain ⟨d,hd,pd,e⟩ := step t (fun _ h => m h)
+  let M : Submonoid X := {
+    carrier := {d | d ∈ A.rim U ∧ P d}
+    one_mem' := ⟨b.one_mem, one⟩
+    mul_mem' := fun a c => ⟨b.mul_mem a.1 c.1, mul a.2 c.2⟩ }
+  -- A sufficiently high power clears the pole at every equivalent cut.
+  obtain ⟨d, ⟨hd, pd⟩, cleared⟩ := product_over_image (A.finite_poles hu x) M
+    (fun w d => w (d * x) ≤ 1) (by
+      rintro w ⟨u, p⟩
+      obtain ⟨y, hy, py, small⟩ := h w u p
+      obtain ⟨n, bound⟩ := exists_pow_lt_of_lt_one (show 0 < (w x)⁻¹ by cash only [p]) small
+      have yn := M.pow_mem (show y ∈ M from ⟨hy, py⟩) n
+      refine ⟨y ^ n, yn, ?_⟩
+      intro e he v _ eq
+      have mem := A.rim_le hu (M.mul_mem yn he).1
+      apply (cutBall_le eq (A.safe.box.mul_mem mem hx)).mp
+      cash only [p, bound, A.bound_rim hu u he.1])
   have f := A.safe.box.mul_mem (A.rim_le hu hd) hx
-  refine ⟨d,hd,pd,(A.mem_rim hu).mpr ⟨f,fun w u => ?_⟩⟩
+  refine ⟨d, hd, pd, (A.mem_rim hu).mpr ⟨f, fun w u => ?_⟩⟩
   by_cases p : 1 < w x
-  · obtain ⟨_,mt,k⟩ := g (mem_poles.mpr ⟨u,p⟩)
-    exact (cutBall_le k f).mpr (e _ mt)
-  cash only [p,A.bound_rim hu u hd]
+  · exact cleared w ⟨u, p⟩
+  cash only [p, A.bound_rim hu u hd]
 
 lemma cuts_rim (hu : U ⊆ sky q)
     (live : ∀ w ∈ U, ∃ x ∈ A.rim U, x ≠ 0 ∧ w x < 1) :

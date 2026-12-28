@@ -3,9 +3,8 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Flatten
 import OAI.NumberTheory.BSD.RADCOM.C03.Iteration.Rows
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.GlueTensor
-import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Admissible
+import OAI.NumberTheory.BSD.RADCOM.C03.Limit.AdmOps
 import OAI.NumberTheory.BSD.RADCOM.C03.Slope.CohLaw
-import OAI.NumberTheory.BSD.RADCOM.C03.Slope.Functorial
 
 /-!
 # Iteration of limits
@@ -143,9 +142,8 @@ theorem passLaw (hz : fubiniOn.Inj z) : Ultra.PassLaw F W Y Joined Pass where
   pass_plus p q := by
     obtain ⟨_, _, _, g, r, hp⟩ := p.via
     obtain ⟨_, _, _, g', r', hq⟩ := q.via
-    have both := p.adm.bundle.and q.adm.bundle
-    refine ⟨
-      ⟨both.mono (fun _ h => h.1.plus h.2), ?_⟩,
+    exact ⟨
+      p.adm.plus q.adm,
       _,
       _,
       _,
@@ -153,7 +151,6 @@ theorem passLaw (hz : fubiniOn.Inj z) : Ultra.PassLaw F W Y Joined Pass where
       (Eventually.and r r').mono fun _ h => h.1.plus h.2,
       L.passLaw.pass_plus hp hq
     ⟩
-    exact (p.adm.ui.add q.adm.ui).congr (both.mono fun _ h => (slope_plus _ h.1 h.2).symm)
 
 variable [FreeUl (fubiniOn U V z)] [Y.Core] [Theory.{w}]
 variable (z W K L) in
@@ -196,14 +193,7 @@ def certificate : Flatten z W K L M where
   bm_glue := Composed.glue
   bm_tgt := fun {_ b c} h => (pass_outer hz h.glue c.pass h.rows).unique b.pass
   bm_of_ui g e := ⟨g, Rows.of_pass e⟩
-  bm_congr h g el eb ec := by
-    refine ⟨g, ?_⟩
-    unfold Rows
-    filter_upwards [h.rows,el,eb,fubiniOn.eventually.mp ec] with i hi l b e
-    rw [← l, ← b]
-    exact hi.congr e
   bm_mul h k := ⟨h.glue.mul k.glue, (Eventually.and h.rows k.rows).mono fun _ e => e.1.mul e.2⟩
-  bm_plus h k := ⟨h.glue.plus k.glue, (Eventually.and h.rows k.rows).mono fun _ e => e.1.plus e.2⟩
   exists_bm_of c g := by
     obtain ⟨_, _, r, p⟩ := outer_exists g c.adm c.eta_src
     exact ⟨⟨_, _, _, p⟩, ⟨g, r⟩, rfl⟩

@@ -2,9 +2,11 @@
 module
 public import OAI.NumberTheory.RankCircuits.XL.DL.Column
 public import OAI.NumberTheory.RankCircuits.XL.DL.Concord
-public import OAI.NumberTheory.RankCircuits.XL.Sys.TyphoonLaw
 public import OAI.NumberTheory.RankCircuits.XL.North.Current
 import OAI.NumberTheory.RankCircuits.XL.Gal.Lode.Fork
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Radiance
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Typhoon
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Diamond
 
 /-!
 # Local compatibility for packets on the sea
@@ -35,8 +37,6 @@ private theorem fr_trace (h : q ≠ p) (e : b.Eigen V y)
   change _ = V.tr (loc q (frob q)) • y
   rw [← e, Bay.lap_apply, c, Nat.cast_smul_eq_nsmul]
 
-variable [Current]
-
 theorem extract
     (n : y ≠ 0) (e : b.Eigen V y)
     (S : Submodule (QL p) b.sea) (hy : y ∈ S) (m : ∀ g : GQ, ∀ x ∈ S, g • x ∈ S)
@@ -48,9 +48,7 @@ theorem extract
       (fun z => n (show y ∈ (⊥ : Submodule (QL p) b.sea) from z ▸ And.intro hy e))
   exact ⟨⟨f, inj, fun g v => (inter g v).symm⟩, mem⟩
 
-variable [Sea]
-
-theorem snow (b : Bay p) (h : q ≠ p) : Snow q b.H := ⟨b.ice h, fun _ => b.flow.alt⟩
+theorem snow (b : Bay p) (h : q ≠ p) : Snow q b.H := ⟨b.ice h, fun _ => b.alt⟩
 
 theorem keyed (b : Bay p) (h : q ≠ p) : ∃ S : Strings q, Keyed p b.H S := by
   apply (snow b h).keyed (tau_mem _)
@@ -113,32 +111,46 @@ theorem st (h : q ≠ p) (n : y ≠ 0) (e : b.Eigen V y) (u : New q 1 y) : V.St 
         (by rw [smul_sub, ww]; change _ = (-1 : ℤ) • _; rw [neg_one_smul, neg_sub])
     ⟩
 
-theorem crosswind (h : q ≠ p) (n : y ≠ 0) (e : b.Eigen V y) : Crosswind b q V y :=
-  ⟨ur h n e, st h n e, diamond_sum h e⟩
-
 /-- Recover the Euler constraints needed to pass to a classical form. -/
-theorem euler : Euler where
-  clause {p V x} hy q h := by
-    obtain ⟨b, W, y, fit, n, e, val⟩ := Current.plays hy
-    have lift r (u : ∀ z, New q r (x z)) : New q r y :=
-      Wave.new.mpr fun z => (SymH.new_val ..).mp (by rw [val]; exact u z)
-    refine ⟨
-      fun u => ?_,
-      fun u s w => ?_,
-      fun r hr u => mt (fit.hasInv q).mpr (higher h n e hr (lift r u))
-    ⟩
-    · have sph : Sph q y := Wave.sph.mpr (fun z => (SymH.sph_val ..).mp (by rw [val]; exact u z))
-      refine ⟨(fit.ur q).mp (ur h n e sph), fun z => ?_⟩
-      rw [← val, ← SymH.val_Hec, ← Wave.hec_apply, e.frob h sph, fit.trFr]
-      rw [show ink p (V.trFr q) • y = V.trFr q • y from Wave.ink_smul .., ← map_smul]
-      rfl
-    · obtain ⟨profile, t⟩ :=
-        sign h n e (lift 1 u) s
-          (Wave.ext fun z =>
-            SymH.ext (by rw [Wave.ga_apply, Wave.zsmul_apply, SymH.val_shift, map_zsmul, val, w]))
-      refine ⟨(fit.hasInv q).mp ((Gal.Lode.inertia_law b.anchor.three_le h _).two_inv _ profile), ?_⟩
-      apply ink_injective p
-      rw [← fit.trFr, map_mul, map_intCast, map_add, map_natCast, map_one]
-      exact t
+theorem clause {V : GRep p} {x} (hy : Plays V x) (q : Primes) (h : q ≠ p) : Clause V x q := by
+  obtain ⟨b, W, y, fit, n, e, val⟩ := hy.song
+  have lift r (u : ∀ z, New q r (x z)) : New q r y :=
+    Wave.new.mpr fun z => (SymH.new_val ..).mp (by rw [val]; exact u z)
+  refine ⟨
+    fun u => ?_,
+    fun u s w => ?_,
+    fun r hr u => mt (fit.hasInv q).mpr (higher h n e hr (lift r u))
+  ⟩
+  · have sph : Sph q y := Wave.sph.mpr (fun z => (SymH.sph_val ..).mp (by rw [val]; exact u z))
+    refine ⟨(fit.ur q).mp (ur h n e sph), fun z => ?_⟩
+    rw [← val, ← SymH.val_Hec, ← Wave.hec_apply, e.frob h sph, fit.trFr]
+    rw [show ink p (V.trFr q) • y = V.trFr q • y from Wave.ink_smul .., ← map_smul]
+    rfl
+  · obtain ⟨profile, t⟩ :=
+      sign h n e (lift 1 u) s
+        (Wave.ext fun z =>
+          SymH.ext (by rw [Wave.ga_apply, Wave.zsmul_apply, SymH.val_shift, map_zsmul, val, w]))
+    refine ⟨(fit.hasInv q).mp ((Gal.Lode.inertia_law b.anchor.three_le h _).two_inv _ profile), ?_⟩
+    apply ink_injective p
+    rw [← fit.trFr, map_mul, map_intCast, map_add, map_natCast, map_one]
+    exact t
 
 end OAI.NumberTheory.RankCircuits.XL.DL
+
+namespace OAI.NumberTheory.RankCircuits.XL.Sys.Bay
+open Nat (Primes)
+open Auto
+
+variable {p q : Primes} {b : Bay p} {V : b.packets} {y : b.sea}
+
+lemma Eigen.ur (e : b.Eigen V y) (h : q ≠ p) (n : y ≠ 0) (hy : Sph q y) : V.Ur q :=
+  DL.ur h n e hy
+
+lemma Eigen.st (e : b.Eigen V y) (h : q ≠ p) (n : y ≠ 0) (hy : New q 1 y) : V.St q :=
+  DL.st h n e hy
+
+lemma Hears.ur {L} (o : b.Hears L V) (h : q ≠ p) (l : L q = ⊤) : V.Ur q := by
+  obtain ⟨_, f, n, e⟩ := hears_iff.mp o
+  exact e.ur h n (f.sph l)
+
+end OAI.NumberTheory.RankCircuits.XL.Sys.Bay

@@ -37,8 +37,6 @@ theorem short_place {p : z.Letter} (h : bound z.kit f.u f.v p) (d)
 def Backed (rate price : ℝ) : Prop :=
   ∃ d, Usher.Coherent f.A d ∧ (f.sku d).Supply z.theater.P price rate
 
-variable [PrismAPI]
-
 abbrev Parcel (d : 𝓞 z.K) := Batch z.theater.P z.kit z.n f.s f.A d f.u f.v
 
 theorem parcel

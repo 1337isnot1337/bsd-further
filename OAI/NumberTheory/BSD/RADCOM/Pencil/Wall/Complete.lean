@@ -5,6 +5,7 @@ public import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Standard
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Linearity
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Basic
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Fill
 
 /-! Positive definite pencil of a marked wall system. -/
 
@@ -41,7 +42,7 @@ lemma IsRat.bottom_constant [C.Length] [C.Ranked] {c : ℝ} (hr : W.IsRat s c)
 
 variable [C.Linear KB]
 
-variable [C.Reg] [T.Laws] [Pen.Laws]
+variable [C.Reg] [T.Laws]
 
 variable (hm : W.MarkLaws (.rat s) (WallDom.rat s).Valid m)
 variable (hlin : W.MarkLinear (.rat s) m)

@@ -174,22 +174,6 @@ theorem dsq_via_cosh (p q : SPD B) (u : ℝ) (hu : q.logdet - p.logdet = 2 * u)
     Real.cosh_eq, Real.exp_add]
   constructor <;> ring
 
-private theorem sq_gap {x y : ℝ} (h : cosh x ≤ cosh y)
-    : 0 ≤ y ^ 2 - x ^ 2 ∧ y ^ 2 - x ^ 2 ≤ 2 * (cosh y - cosh x) := by
-  have xy := Real.cosh_le_cosh.mp h
-  refine ⟨sub_nonneg.mpr (sq_le_sq.mpr xy), ?_⟩
-  let u := (|y| + |x|) / 2
-  let v := (|y| - |x|) / 2
-  have hu : 0 ≤ u := by unfold u; positivity
-  have hv : 0 ≤ v := div_nonneg (sub_nonneg.mpr xy) (by norm_num)
-  rw [← sq_abs y, ← sq_abs x, ← Real.cosh_abs y, ← Real.cosh_abs x,
-    show |y| = u + v by unfold u v; ring, show |x| = u - v by unfold u v; ring, Real.cosh_add,
-    Real.cosh_sub]
-  have ht : u * v ≤ Real.sinh u * Real.sinh v :=
-    mul_le_mul (Real.self_le_sinh_iff.mpr hu) (Real.self_le_sinh_iff.mpr hv) hv
-      (Real.sinh_nonneg_iff.mpr hu)
-  linear_combination 4*ht
-
 theorem dsq_excess_hv
     : (hv a b θ).dsq (hv c d φ) - ((c - a) ^ 2 + (d - b) ^ 2)
       ∈ Set.Icc 0 (2 * (exp ((b - a + d - c) / 2) * (φ - θ) ^ 2)) := by

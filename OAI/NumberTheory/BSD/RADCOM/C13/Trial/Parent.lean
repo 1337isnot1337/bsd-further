@@ -68,7 +68,7 @@ private lemma cross_back {X Z}
   rw [src_swap]
   exact Cut.mul_le_full hz le_rfl
 
-variable [LoomTheory] [MarkerAPI]
+variable [MarkerAPI]
 
 private lemma shift (ha : 0 < a) (hc : 0 < c) :
     Shift (r.parent a c) (r.src a c) B u r.J (shape r.p a c) (r.back a c B u) where

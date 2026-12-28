@@ -2,6 +2,9 @@
 module
 
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Ray
+import Mathlib.Data.Finsupp.Interval
+import Mathlib.Data.Int.Interval
+import Mathlib.Order.Preorder.Finite
 
 @[expose] public section
 noncomputable section
@@ -90,24 +93,23 @@ private lemma lower {v : V K} (hv : v ∈ F.bad)
 
 lemma Respects.primary (h : Respects F q) (nn : 0 ≤ F) :
     ∃ G ≤ F, ∃ q', Primary G q' ∧ ∀ I, Away F.bad I → q' I = q I := by
-  induction e : F.size using Nat.strong_induction_on generalizing F q with
-  | h n ih =>
-    by_cases pr : Primary F q
-    · exact ⟨_,le_rfl,_,pr,fun _ _ ↦ rfl⟩
-    replace pr := mt (Primary.mk nn h) pr
-    push Not at pr
-    obtain ⟨v,hv,kills⟩ := pr
-    obtain ⟨q',h',a⟩ := lower hv kills
-    have nn' := sub_nonneg.mpr (D.atom_le nn hv)
-    have le := sub_le_self F v.atom_nn
-    have lt : (F-v.atom).size < n := by
-      calc
-        _ < (F-v.atom).size * v.atom.size :=
-          lt_mul_of_one_lt_right (D.size_pos nn') (by rw [D.size_atom]; exact v.one_lt_q)
-        _ = n := by rw [← D.size_add nn' v.atom_nn, sub_add_cancel,e]
-    obtain ⟨G,le',r,p,a'⟩ := ih _ lt h' nn' rfl
-    exact ⟨G,le'.trans le,r,p,fun I hi ↦
-      (a' I (hi.mono (D.bad_mono le))).trans (a I hi)⟩
+  -- Choose a minimal modulus that preserves the character away from F.
+  let moduli := {G : D K | G ∈ Set.Icc 0 F ∧
+    ∃ r : D K →+ A, Respects G r ∧ ∀ I, Away F.bad I → r I = q I}
+  have finite : moduli.Finite := (Set.finite_Icc 0 F).subset fun _ h ↦ h.1
+  obtain ⟨G, ⟨⟨hg, le⟩, r, hr, agree⟩, minimal⟩ :=
+    finite.exists_minimal ⟨F, ⟨nn, le_rfl⟩, q, h, fun _ _ ↦ rfl⟩
+  refine ⟨G, le, r, ⟨hg, hr, ?_⟩, agree⟩
+  intro v hv
+  by_contra! kills
+  obtain ⟨s, hs, same⟩ := lower hv kills
+  have smaller := sub_le_self G v.atom_nn
+  have mem : G - v.atom ∈ moduli :=
+    ⟨⟨sub_nonneg.mpr (D.atom_le hg hv), smaller.trans le⟩, s, hs,
+      fun I hi ↦ (same I (hi.mono (D.bad_mono le))).trans (agree I hi)⟩
+  have drop : (G - v.atom) v < G v :=
+    sub_lt_self _ (show 0 < v.atom v by simp [V.atom_apply])
+  exact drop.not_ge (minimal mem smaller v)
 
 lemma Smooth.primary {t : Finset (V K)} (h : Smooth t q) :
     ∃ F : D K, F.bad ⊆ t ∧ ∃ q', Primary F q' ∧ ∀ I, Away t I → q' I = q I := by

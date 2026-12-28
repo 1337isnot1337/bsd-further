@@ -19,7 +19,7 @@ variable {z : Playhouse} (f : Advert z)
 @[internal] def Ready (t : ℝˢ) := ℙᵖ(∃ d, f.room d t)
 @[internal] def clear := ℙᵖ(f.A = 0)
 
-variable [z.OffBook] [PrismAPI] {f}
+variable [z.OffBook] {f}
 
 theorem free (fit : f.Fit) (a : f.clear) : f.Stock f.total 0 := by
   have b : f.Backed (z.rods * f.vsum) 0 := by

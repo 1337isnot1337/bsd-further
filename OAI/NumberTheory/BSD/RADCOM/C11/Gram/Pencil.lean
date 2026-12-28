@@ -19,6 +19,8 @@ It is convex along every letter. Along pure letters the cost
 makes this an equality. With a mixed letter we use a reverse move
 coming from a lift diagram with two pure letters. Thus we get
 equality everywhere and use the constant-second-difference lemma.
+The resulting form inherits the periods of the gap between the
+product of the two scores and χ.
 -/
 
 @[expose] public noncomputable section
@@ -149,10 +151,10 @@ private theorem d2_pure
     : d2 χ (n • letter u v) L = 0 := by
   have hp' := (t_pure h hχ ht hp).nsmul n
   have hz : d2 (t p χ) (n • letter u v) L = 0 := by
-    rw [d2, hp', hp'.sub_eq]
-    ring
+    rw [d2, hp', hp'.sub_eq, two_mul, sub_self]
   rw [d2_t, map_nsmul, map_nsmul, l_letter, r_letter] at hz
-  rcases mul_eq_zero.mp hp with hp | hp <;> simpa [hp] using hz
+  simpa only [smul_mul_assoc, mul_smul_comm, hp, smul_zero, mul_zero, zero_sub, neg_eq_zero]
+    using hz
 
 /-- Reverse inequality via lift move. -/
 private theorem d2_of_reverse
@@ -185,60 +187,56 @@ theorem l_mixed (hp : p 0 = 0) (u v) : l p (mixed u v) = 0 := by simp [mixed, hp
 theorem b_mixed (hp : Para p) (u v) : b p (mixed u v) = polar p u v := by
   simp [mixed, hp.polar_zero_left, hp.polar_zero_right]
 
-private theorem ticket_of_core
-    (h : Pencils f) (hp : p 0 = 0)
-    {β : ℝ} (hβ : 0 ≤ β)
-    {q : ThetaWord I → ℝ} (hq : Para q) (hlower : ∀ L, β * b p L ^ 2 ≤ q L)
-    (hnorm : ∀ u v, q (letter u v) = p u * p v) (hnull : ∀ X, Periodic f X → l p X = 0 → q X = 0)
-    : Ticket p β q := by
-  have hnn (L) : 0 ≤ q L := le_trans (mul_nonneg hβ (sq_nonneg _)) (hlower L)
-  have vanish (X L) (hx : Periodic f X) (hl : l p X = 0) : polar q X L = 0 := by
-    rw [polar_comm]
-    exact hq.polar_zero hnn (hnull X hx hl) L
-  refine ⟨hq, hlower, ?_, ?_, ?_, ?_⟩
-  · intro u v
-    rw [mixed, sub_eq_add_neg, hq.add_null hnn _ (hy := ?_), sub_eq_add_neg,
-      hq.add_null hnn _ (hy := ?_), hnorm]
-    all_goals simp [hq.neg, hnorm, hp]
-  · intro u w v L
-    have hz := vanish _ L (h.cube_left u w v) (by simp [l_mixed hp])
-    rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
-  · intro u v w L
-    have hz := vanish _ L (h.cube_right u v w) (by simp [l_mixed hp])
-    rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
-  · intro u v L
-    have hz := vanish _ L (h.twist u v) (by simp [l_mixed hp])
-    rw [hq.polar_add_left] at hz
-    exact eq_neg_of_add_eq_zero_left hz
-
 theorem ticket
     (h : Pencils f) (hp : p 0 = 0) {β : ℝ} (hβ : 0 ≤ β) (hc : GradesTo.Feasible (f 0) f (cost p β))
     : ∃ q, Ticket p β q := by
   obtain ⟨χ, hle, hz, hχ⟩ := GradesTo.separation h.reaches (by simp [cost]) hc
   have ht0 : t p χ 0 = 0 := by simp [t, hz]
-  have hl (L) : β * b p L ^ 2 ≤ t p χ L := by
-    have hk := hle L
-    unfold cost at hk
-    unfold t
-    linarith
+  have hl (L) : β * b p L ^ 2 ≤ t p χ L := le_sub_comm.mp (hle L)
   have ht (L) : 0 ≤ t p χ L := le_trans (mul_nonneg hβ (sq_nonneg _)) (hl L)
   have hd := d2_letter h hχ ht hp
-  refine ⟨fun L => d2 (t p χ) L 0 / 2, ticket_of_core h hp hβ ?_ ?_ ?_ ?_⟩
-  · apply para_second ht
+  let q (X) := d2 (t p χ) X 0 / 2
+  have hq : Para q := by
+    apply para_second ht
     rintro ⟨u, v⟩ L M
     exact (hd u v L).trans (hd u v M).symm
+  -- Taking the even part preserves every period of t.
+  have period {X} (hx : Periodic (t p χ) X) : Periodic q X := by
+    intro L
+    unfold q d2
+    rw [← add_assoc, ← sub_sub, hx, hx.sub_eq]
+  -- The cube and twist relations preserve both scores and the state.
+  have r_mixed (u v) : r p (mixed u v) = 0 := by simp [mixed, hp]
+  have vanish (X L) (hx : Periodic f X) (hs : l p X = 0 ∧ r p X = 0) :
+      polar q X L = 0 := by
+    have hper : Periodic q X := by
+      apply period
+      intro Y
+      simp only [t, map_add, hs.1, hs.2, add_zero, hχ.eq_of_eq (hx Y)]
+    rw [polar_comm, polar, hper L, hper.eq, hq.zero, sub_self, sub_zero, smul_zero]
+  refine ⟨q, hq, ?_, ?_, ?_, ?_, ?_⟩
   · intro L
+    unfold q
     rw [d2, ht0, zero_add, zero_sub]
     have hn := hl (-L)
     rw [map_neg, neg_sq] at hn
-    linarith [hl L]
+    linarith only [hn, hl L]
   · intro u v
+    have left := period (t_pure h hχ ht (u := u) (v := 0) (by simp [hp]))
+    have right := period (t_pure h hχ ht (u := 0) (v := v) (by simp [hp]))
+    rw [mixed, right.sub_eq, left.sub_eq]
+    unfold q
     rw [hd]
     ring
-  · intro X hx hk
-    rw [d2, ht0]
-    unfold t
-    rw [hχ.eq_of_eq (hx 0), hχ.eq_of_eq (hx.sub_eq 0), hz]
-    simp [hk]
+  · intro u w v L
+    have hz := vanish _ L (h.cube_left u w v) (by simp [l_mixed hp, r_mixed])
+    rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
+  · intro u v w L
+    have hz := vanish _ L (h.cube_right u v w) (by simp [l_mixed hp, r_mixed])
+    rwa [hq.polar_sub_left, sub_eq_zero, hq.polar_add_left] at hz
+  · intro u v L
+    have hz := vanish _ L (h.twist u v) (by simp [l_mixed hp, r_mixed])
+    rw [hq.polar_add_left] at hz
+    exact eq_neg_of_add_eq_zero_left hz
 
 end OAI.NumberTheory.BSD.RADCOM.C11.Gram

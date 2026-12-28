@@ -143,9 +143,6 @@ namespace Striped
 variable (h : b.Striped f Y)
 include hb h
 
-lemma mono (k : b.Striped g Z) (hl : ∀ i, f i ≤ g i) : Y ≤ Z := by
-  intro t; rw [h t, k t]; exact hb.patch_le (fun i l => l.trans (hl i))
-
 lemma within {l r} (hl : ∀ i, l ≤ f i) (hr : ∀ i, f i ≤ r) : Y.Within l r where
   low k := (h _).trans (hb.patch_top fun i => k.trans (hl i))
   high k := (h _).trans (hb.patch_bot fun i => lt_of_le_of_lt (hr i) k)

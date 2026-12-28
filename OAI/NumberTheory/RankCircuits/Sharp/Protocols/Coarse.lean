@@ -31,7 +31,7 @@ structure Studio (P : Setup F S) (ι : K →+* F) (C : ℝ) : Prop where
   gates : ∃ D : ℝ, 1 ≤ D ∧ Encoder.Gates P ι C D
 
 namespace Studio
-variable [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] [Harvest P] [Gaussian P] [Destruction P]
+variable [IsGalois ℚ K] [Laws P] [Harvest P] [Gaussian P] [Destruction P]
 variable {ι : K →+* F} {C : ℝ} (s : Studio P ι C)
 include s
 

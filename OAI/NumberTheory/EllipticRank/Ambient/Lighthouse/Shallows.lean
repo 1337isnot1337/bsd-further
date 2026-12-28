@@ -14,7 +14,7 @@ open NumberField WPrism
 
 namespace Params
 open HMeasure Filter Classical
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 def Dry (f : z.Flag p) : Prop :=
   heval (z.cloud p) (z.shade f) ≤ₐ[z.G.v] 0

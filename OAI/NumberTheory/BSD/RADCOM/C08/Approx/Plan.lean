@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Condition
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Nice
+import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -15,52 +16,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.C08.Approx
 
 open Set
 open scoped BigOperators
-
-/-- Find near-minimal cost/mass ratio and rational lower bound. -/
-private lemma grid_min {Y : Type*} (P : Y → Prop) (m f : Y → ℝ)
-    (hm : ∀ y, 0 ≤ m y) {r κ : ℝ} (hr : 0 < r) (hκ : 0 < κ)
-    (low : ∀ y, P y → (2*r)*m y ≤ f y)
-    {y₀} (p : P y₀) (pos : 0 < m y₀) (high : f y₀ ≤ m y₀) :
-    ∃ a : ℝ, r ≤ a ∧
-      (∃ n k : ℕ, 0 < k ∧ k ≤ n ∧ 1 ≤ κ^2 * n ∧ k/(n:ℝ) = a) ∧
-      (∀ y, P y → a * m y ≤ f y) ∧
-      ∃ y, P y ∧ 0 < m y ∧ f y ≤ (a + κ) * m y := by
-  classical
-  let b := min r (min κ (κ^2))
-  have hb : 0 < b := lt_min hr (lt_min hκ (by positivity))
-  obtain ⟨n,hn⟩ := exists_nat_gt (1/b)
-  have hn' : (0:ℝ) < n := lt_trans (by positivity) hn
-  have step : (1:ℝ)/n ≤ b := (div_le_iff₀ hn').mpr ((div_lt_iff₀' hb).mp hn).le
-  obtain ⟨sr,hs⟩ := le_min_iff.mp step
-  obtain ⟨sk,sk'⟩ := le_min_iff.mp hs
-  let q (k : ℕ) := ∃ y, P y ∧ f y < (k/(n:ℝ) + 1/n) * m y
-  have qn : q n := by
-    refine ⟨y₀,p,lt_of_le_of_lt high ?_⟩
-    rw [div_self hn'.ne', add_mul, one_mul]
-    exact lt_add_of_pos_right _ (by positivity)
-  have ex : ∃ k, q k := ⟨n,qn⟩
-  let k := Nat.find ex
-  let a := k/(n:ℝ)
-  obtain ⟨y,py,fy⟩ := (Nat.find_spec ex : q k)
-  have lt := (low y py).trans_lt fy
-  have pos' : 0 < m y := (hm y).lt_of_ne (fun he ↦ by
-    rw [← he,mul_zero,mul_zero] at lt
-    exact lt_irrefl _ lt)
-  have ra : r ≤ a := by
-    have : 2*r < a + 1/n := (mul_lt_mul_iff_left₀ pos').mp lt
-    linarith only [this,sr]
-  have kp : 0 < k := by
-    by_contra! h
-    have : a = 0 := by simp [a, Nat.eq_zero_of_le_zero h]
-    exact (hr.trans_le ra).ne' this
-  refine ⟨a, ra, ⟨n,k,kp,Nat.find_min' ex qn,(div_le_iff₀ hn').mp sk',rfl⟩,
-    fun z pz ↦ ?_, y,py,pos',
-    fy.le.trans (mul_le_mul_of_nonneg_right (add_le_add le_rfl sk) pos'.le)⟩
-  by_contra! bad
-  apply Nat.find_min ex (show k-1 < k by omega)
-  refine ⟨z,pz,?_⟩
-  rw [Nat.cast_sub kp,Nat.cast_one,← add_div,sub_add_cancel]
-  exact bad
 
 variable {K L I : Type} [MetricSpace K] [Group K] [Fintype L]
 variable {g : Grid K} {t : Tune g L}
@@ -126,25 +81,72 @@ private lemma Arena.nice (W : Arena E G)
 
 variable [Nonempty L]
 
+/-- Use a code length divisible by the number of row choices. The universal
+lower rate is then a grid point. Take the largest grid rate that works on
+every local cut. The next rate fails on a cut of positive mass. -/
+private lemma Arena.grid_min (W : Arena E G) {s : I → ℕ} {x z : ℕ}
+    {U : Cut R} (loc : U.Local ({x, z}ᶜ)) (pos : 0 < mass U) {κ : ℝ} (hκ : 0 < κ) :
+    ∃ a : ℝ, 1 / size (Sel L t.d) ≤ a ∧
+      (∃ n k : ℕ, 0 < k ∧ k ≤ n ∧ 1 ≤ κ ^ 2 * n ∧ k / (n : ℝ) = a) ∧
+      (∀ V : Cut R, V.Local ({x, z}ᶜ) → a * mass V ≤ W.mean s x z V) ∧
+      ∃ V : Cut R, V.Local ({x, z}ᶜ) ∧ 0 < mass V ∧ W.mean s x z V ≤ (a + κ) * mass V := by
+  let S := size (Sel L t.d)
+  have hs : 0 < S := size.pos _
+  have small : 0 < min κ (κ ^ 2) * S := by positivity
+  obtain ⟨m, hm⟩ := exists_nat_gt (1 / (min κ (κ ^ 2) * S))
+  have mp := (div_pos zero_lt_one small).trans hm
+  let n := Fintype.card (Sel L t.d) * m
+  have hn : (n : ℝ) = S * m := Nat.cast_mul _ _
+  have np : (0 : ℝ) < n := (mul_pos hs mp).trans_eq hn.symm
+  have step : 1 / (n : ℝ) ≤ min κ (κ ^ 2) := by
+    rw [div_le_iff₀ np, hn, ← mul_assoc]
+    exact ((div_lt_iff₀' small).mp hm).le
+
+  -- The grid starts at zero and contains the rate 1 / S at index m.
+  have start : (m : ℝ) / n = 1 / S := by
+    rw [hn, ← mul_div_mul_right 1 S mp.ne', one_mul]
+  let valid : Set ℕ :=
+    {k | ∀ V : Cut R, V.Local ({x, z}ᶜ) → k / (n : ℝ) * mass V ≤ W.mean s x z V}
+  have first : m ∈ valid := by
+    intro V _
+    rw [start, one_div, inv_mul_le_iff₀ hs]
+    exact W.low ..
+  have bound : n ∈ upperBounds valid := by
+    intro k hk
+    have le := (hk U loc).trans (W.high ..)
+    have rate := (mul_le_mul_iff_left₀ pos).mp (le.trans_eq (one_mul _).symm)
+    exact_mod_cast (div_le_one np).mp rate
+  obtain ⟨k, low, greatest⟩ :=
+    BddAbove.exists_isGreatest_of_nonempty (S := valid) ⟨n, bound⟩ ⟨m, first⟩
+  have mk : m ≤ k := greatest first
+
+  -- Failure at k + 1 gives the required near-minimizer.
+  have fail : k + 1 ∉ valid := fun h => (Nat.lt_succ_self k).not_ge (greatest h)
+  simp only [valid, mem_ofPred_eq] at fail
+  push Not at fail
+  obtain ⟨V, lv, hv⟩ := fail
+  rw [Nat.cast_add, Nat.cast_one, add_div] at hv
+  have gap := (low V lv).trans_lt hv
+  rw [add_mul, lt_add_iff_pos_right] at gap
+  have pv := pos_of_mul_pos_right gap (by positivity)
+  obtain ⟨mesh, large⟩ := le_min_iff.mp step
+  refine ⟨k / (n : ℝ), start.ge.trans (div_le_div_of_nonneg_right (Nat.cast_le.mpr mk) np.le),
+    ⟨n, k, (Nat.cast_pos.mp mp).trans_le mk, bound low, (div_le_iff₀ np).mp large, rfl⟩,
+    low, V, lv, pv, ?_⟩
+  exact hv.le.trans (mul_le_mul_of_nonneg_right (add_le_add le_rfl mesh) pv.le)
+
 private lemma make_plan (E : Input t R) (hits : G.Hits t.τ)
-    {η r κ : ℝ} (hη : 0 < η) (hr : 0 < r) (hr' : size (Sel L t.d)*r = 1/2)
-    (hκ : 0 < κ)
+    {η κ : ℝ} (hη : 0 < η) (hκ : 0 < κ)
     (gap : size (Sel L t.d) * κ ≤ t.z * t.ξ / 2)
     (tiny : size (Sel L t.d) * κ ≤ g.ρ)
-    (sat : 7*κ ≤ η*r^2)
+    (sat : 7 * κ ≤ η * (1 / size (Sel L t.d)) ^ 2)
     (diag : 1 ≤ size I * t.ξ) (sparse : (t.d:ℝ)^2 ≤ size I * κ) :
     ∃ W : Arena E G, Nonempty (Plan W η) := by
   have hs := size.pos (Sel L t.d)
   obtain ⟨s,inj,_⟩ := Colors.fresh finite_empty I
   obtain ⟨x,z,h⟩ := Away.fresh (finite_range s)
   obtain ⟨W,U,loc,pos,feas⟩ := E.feasible G inj h
-  have lower V : 2*r * mass V ≤ W.mean s x z V := by
-    refine le_of_mul_le_mul_left (le_trans ?_ (W.low ..)) hs
-    rw [← mul_assoc, mul_left_comm _ 2, hr']
-    exact le_of_eq (by ring)
-  obtain ⟨a,ha,code,low,V,lv,pv,high⟩ :=
-    grid_min (fun V ↦ Cut.Local V ({x,z}ᶜ)) mass (W.mean s x z) mass_nn hr hκ
-      (fun V _ ↦ lower V) loc pos (W.high ..)
+  obtain ⟨a, ha, code, low, V, lv, pv, high⟩ := W.grid_min (s := s) loc pos hκ
   have base : size (Sel L t.d) * a ≤ 1 + t.z * t.ξ / 2 := by
     refine le_of_mul_le_mul_right (le_trans ?_ feas) pos
     rw [mul_assoc]
@@ -156,10 +158,10 @@ private lemma make_plan (E : Input t R) (hits : G.Hits t.τ)
     exact mul_le_mul_of_nonneg_right (by linarith only [base,gap]) pv.le)
   refine ⟨W, ⟨⟨hits,A,s,good,x,z,away,nice,most,κ,a,hκ,code,low,high,diag,sparse,?_,?_⟩⟩⟩
   · rw [show κ + 6*κ = 7*κ by ring]
-    exact sat.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr.le ha _) hη.le)
+    exact sat.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) ha _) hη.le)
   refine le_trans ?_ (mul_le_mul_of_nonneg_left ha (by have := g.hρ; positivity))
   refine le_of_mul_le_mul_left ?_ hs
-  rw [mul_add, mul_div_cancel₀ _ hs.ne', mul_left_comm _ (20*g.ρ), hr']
+  rw [mul_add, mul_div_cancel₀ _ hs.ne', mul_left_comm _ (20 * g.ρ), mul_div_cancel₀ _ hs.ne']
   linarith only [tiny,g.hρ]
 
 theorem Input.plan (E : Input t R) {η : ℝ} (hη : 0 < η)
@@ -168,11 +170,8 @@ theorem Input.plan (E : Input t R) {η : ℝ} (hη : 0 < η)
       Nonempty (Plan W η) := by
   let S := size (Sel L t.d)
   have hs : 0 < S := size.pos _
-  let r := (1 / 2) / S
-  have hr : 0 < r := by unfold r; positivity
-  have hr' : S * r = 1 / 2 := mul_div_cancel₀ _ hs.ne'
   have hp : 0 < t.z * t.ξ / 2 := half_pos (mul_pos t.hz t.hξ)
-  have hq : 0 < η * r ^ 2 := by positivity
+  have hq : 0 < η * (1 / S) ^ 2 := by positivity
   obtain ⟨κ, hκ, gap, tiny, sat⟩ :=
     ((Tiny.mul S hp).and ((Tiny.mul S g.hρ).and (Tiny.mul 7 hq))).pick
   obtain ⟨n, hn⟩ := exists_nat_gt (max (1 / t.ξ) ((t.d : ℝ) ^ 2 / κ))
@@ -186,7 +185,7 @@ theorem Input.plan (E : Input t R) {η : ℝ} (hη : 0 < η)
     inferInstance,
     inferInstance,
     G,
-    make_plan E hits hη hr hr' hκ gap tiny sat ?_ ?_
+    make_plan E hits hη hκ gap tiny sat ?_ ?_
   ⟩
   · simpa [size] using (div_le_iff₀ t.hξ).mp h₁
   · simpa [size] using (div_le_iff₀ hκ).mp h₂

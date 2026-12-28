@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Growth
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -61,7 +62,7 @@ structure Transition (T : Tower) (C : Sheet) [C.Linear KB] [C.Length]
   idem {B h} : h.Proj B → post h ⊚ post h = post h
   exact' {g h} : Exact g h → Exact (post g) (post h)
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Tensor] [C.Complete] [Laws T C]
+variable [T.Laws] [C.Ab] [C.Tensor] [C.Complete] [Laws T C]
 
 namespace Transition
 

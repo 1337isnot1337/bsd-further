@@ -252,7 +252,7 @@ theorem finalWidth_bound
       refine le_trans ?_ (add_le_add (width_full L (discrete_width S _) s) le_rfl)
       linarith [(abs_le.mp (trimmed_error L S b _ (cap s) (selected s))).1]
 
-def clipRate (h : ℕ) : ℝ := 10 ^ 24 * h
+def clipRate (h : ℕ) : ℝ := 10 ^ 38 * h
 
 def shiftRate (h : ℕ) : ℝ := clipRate h ^ 2
 
@@ -268,19 +268,19 @@ theorem slack_pos (g h : ℕ) [NeZero g] [NeZero h] : 0 < slack g h :=
 
 theorem finalWidth_large
     (low : LowInfluence S (S.total.rk / slack g h) X) (cap : ∀ s, InCap (-0.5) 0.5 (X s))
-    (a : Fin D → ZMod 2) (large : S.total.rk / 10 ^ 10 ≤ 𝔼 s, S.width (X s) (signVec a))
-    : S.total.rk / 10 ^ 21 ≤ h * (𝔼 s, finalWidth L S s (X s)) := by
+    (a : Fin D → ZMod 2) (large : S.total.rk / 10 ^ 24 ≤ 𝔼 s, S.width (X s) (signVec a))
+    : S.total.rk / 10 ^ 35 ≤ h * (𝔼 s, finalWidth L S s (X s)) := by
   have h1 : (1 : ℝ) ≤ h := by exact_mod_cast (NeZero.pos h)
   have fp : 0 < count g h := NeZero.pos _
   have Rn := S.total.rk_nonneg
   have q :=
     (div_le_div_of_nonneg_right large (by positivity : (0 : ℝ) ≤ 10 ^ 10)).trans
       (finalWidth_bound L S X (clipRate_pos h) low cap a)
-  have e : 4 * h * (clipRate h / √M₀) * (S.total.rk / slack g h) = 4 * S.total.rk / 10 ^ 24 := by
+  have e : 4 * h * (clipRate h / √M₀) * (S.total.rk / slack g h) = 4 * S.total.rk / 10 ^ 38 := by
     unfold slack shiftRate clipRate
     field_simp
 
-  have t : h * (2 / clipRate h * S.total.rk) = 2 * S.total.rk / 10 ^ 24 := by
+  have t : h * (2 / clipRate h * S.total.rk) = 2 * S.total.rk / 10 ^ 38 := by
     unfold clipRate
     field_simp
   rw [e, mul_add, t] at q
@@ -290,22 +290,22 @@ theorem finalWidth_large
 
 omit [NeZero n] [NeZero g] in
 theorem select_aux
-    (t : ℝ) (w d : Select g h → ℝ) (tn : 0 ≤ t) (large : t / 10 ^ 21 ≤ h * (𝔼 s, w s))
+    (t : ℝ) (w d : Select g h → ℝ) (tn : 0 ≤ t) (large : t / 10 ^ 35 ≤ h * (𝔼 s, w s))
     (small : (𝔼 s, d s) ≤ 1000 * t) (bound : ∀ s, w s ≤ t) (nn : ∀ s, 0 ≤ d s)
     : ∃ s, (1 / clipRate h) * t ≤ w s ∧ d s ≤ shiftRate h ^ 2 * t := by
   have h1 : (1 : ℝ) ≤ h := by exact_mod_cast (NeZero.pos h)
-  let f (s) := h * w s - d s / 10 ^ 27
-  have q : t / 10 ^ 24 ≤ 𝔼 s, f s := by
+  let f (s) := h * w s - d s / 10 ^ 41
+  have q : t / 10 ^ 38 ≤ 𝔼 s, f s := by
     rw [expect_sub_distrib, ← mul_expect, ← expect_div]
     linarith
   obtain ⟨s, -, max⟩ := exists_max_image univ f univ_nonempty
-  have fs : t / 10 ^ 24 ≤ h * w s - d s / 10 ^ 27 :=
+  have fs : t / 10 ^ 38 ≤ h * w s - d s / 10 ^ 41 :=
     q.trans ((expect_le_expect max).trans (expect_const univ_nonempty _).le)
   refine ⟨s, ?_, ?_⟩
   · rw [clipRate, one_div, inv_mul_le_iff₀ (by positivity)]
     linarith [nn s]
   · calc
-      _ ≤ 10 ^ 27 * h * t := by
+      _ ≤ 10 ^ 41 * h * t := by
         linarith [mul_le_mul_of_nonneg_left (bound s) (Nat.cast_nonneg (α := ℝ) h)]
       _ ≤ _ := by
         rw [shiftRate, clipRate, ← pow_mul, mul_pow]
@@ -315,7 +315,7 @@ theorem select_aux
 
 theorem select_good
     (low : LowInfluence S (S.total.rk / slack g h) X) (cap : ∀ s, InCap (-0.5) 0.5 (X s))
-    (a : Fin D → ZMod 2) (large : S.total.rk / 10 ^ 10 ≤ 𝔼 s, S.width (X s) (signVec a))
+    (a : Fin D → ZMod 2) (large : S.total.rk / 10 ^ 24 ≤ 𝔼 s, S.width (X s) (signVec a))
     (d : Select g h → ℝ) (nn : ∀ s, 0 ≤ d s) (small : (𝔼 s, d s) ≤ 1000 * S.total.rk)
     : ∃ s,
       (1 / clipRate h) * S.total.rk ≤ finalWidth L S s (X s) ∧ d s ≤ shiftRate h ^ 2 * S.total.rk :=

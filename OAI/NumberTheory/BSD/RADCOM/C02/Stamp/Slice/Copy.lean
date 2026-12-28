@@ -46,9 +46,7 @@ lemma recode {g h : Gen K R} {Z : Type} (x : Z → g.X) (y : Z → h.X)
     (eqn : ∀ r i, g.T r (x i) = h.T r (y i)) :
     Same g h := by
   intro C na P z
-  refine P.score_congr ((z.sep.prod g.sep).map _) ((z.sep.prod h.sep).map _)
-    ((z.hs.prod g.hs).map _) ((z.hs.prod h.hs).map _)
-    _ _ ?_ (cover cx) (cover cy) ?_ ?_
+  refine P.sc_match_sep ((z.sep.prod g.sep).map _) ((z.sep.prod h.sep).map _) _ _ ?_ (cover cx) (cover cy) ?_ ?_
   · simp [View.rel_map, View.rel_prod, rel]
   · simp [score]
   · simp [eqn]
@@ -61,8 +59,7 @@ lemma cheaper_slice {C : Tariff K} (_na : ¬ C.arch)
   let f := fun p : z.X × g.X => if w p.2 = k then (0:ℝ) else 1
   have hf : (z.view.prod g.view).Score f := .site 0 (by
     intro x y h; simp [f,hw h.2])
-  refine P.score_face ((z.sep.prod g.sep).map _)
-    ((z.hs.prod g.hs).map _) (hf.map _) ?_ ?_
+  refine P.sc_face ((z.hs.prod g.hs).map _) (hf.map _) ?_ ?_
   · intro x _; unfold f; split <;> norm_num
   · intro x
     change (∑ᶠ r, z.T r x.1 * (if w x.2 = k then g.T r x.2 else 0)) = _

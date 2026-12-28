@@ -228,12 +228,6 @@ lemma dist_halfChord_le (x y z w : X) :
 @[fun_prop] lemma continuous_halfChord : Continuous (fun p : X × X => halfChord p.1 p.2) :=
   continuous_chord continuous_fst continuous_snd continuous_const
 
-lemma _root_.Filter.Tendsto.halfChord {ι : Type*} {l : Filter ι}
-    {f : ι → X} {g : ι → X} {a : X} {b : X}
-    (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b)) :
-    Tendsto (fun i => halfChord (f i) (g i)) l (𝓝 (halfChord a b)) :=
-  tendsto_op AR.halfChord continuous_halfChord hf hg
-
 @[fun_prop] lemma _root_.Continuous.halfChord {ι : Type*} [TopologicalSpace ι]
     {f : ι → X} {g : ι → X}
     (hf : Continuous f) (hg : Continuous g) :

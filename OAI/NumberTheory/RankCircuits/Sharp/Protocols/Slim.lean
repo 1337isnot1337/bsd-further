@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Trial
@@ -50,7 +51,7 @@ variable (s : p.Trial P ι N)
 
 def delta (z : s.β) (i) := (s.read i - s.goal i) z
 
-variable [Spectrum.WAPI] [IsGalois ℚ K] [Laws P] [Nonempty N] (c : p.Comfortable P ι)
+variable [IsGalois ℚ K] [Laws P] [Nonempty N] (c : p.Comfortable P ι)
 include c
 
 

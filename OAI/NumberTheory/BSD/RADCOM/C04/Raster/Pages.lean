@@ -83,36 +83,6 @@ lemma initial (n) : (s.source n).Initial s.p.W s.p.R (s.stage n) :=
 end Source
 section Target
 
-private lemma eventually_nat_mul {a : ℝ} (ha : 0 ≤ a) (hr : RatReal a) :
-    ∀ᶠ i in limFilter, ∃ k : ℕ, (Tape.n i : ℝ) * a = k := by
-  obtain ⟨q, rfl⟩ := hr
-  have hp : 0 ≤ q := Rat.cast_nonneg.mp ha
-  filter_upwards [eventually_dvd_n q.den q.den_pos] with i hi
-  obtain ⟨k, hk⟩ := hi
-  refine ⟨q.num.toNat * k, ?_⟩
-  have hm : (q.den : ℝ) * q = (q.num : ℝ) := by
-    exact_mod_cast q.den_mul_eq_num
-  rw [hk, Nat.cast_mul, mul_right_comm, hm, Nat.cast_mul, ← Int.cast_natCast (R := ℝ) q.num.toNat,
-    Int.toNat_of_nonneg (Rat.num_nonneg.mpr hp)]
-
-private lemma eventually_floor_sub {a : ℝ} (ha : 0 < a) (hr : RatReal a) (m : ℕ) :
-    ∀ᶠ i in limFilter, 8 ∣ ⌊Tape.n i * a⌋₊ - 8 * m ∧
-      (↑(⌊Tape.n i * a⌋₊ - 8 * m : ℕ) : ℝ) = Tape.n i * a - 8 * m := by
-  have ht : Tendsto (fun i => Tape.n i * (a / 8)) limFilter atTop :=
-    tendsto_n_real.atTop_mul_const (by positivity)
-  filter_upwards [eventually_nat_mul (a := a / 8) (by positivity) (hr.div (by simp)),
-    ht.eventually (eventually_ge_atTop (m : ℝ))] with i hi hmi
-  obtain ⟨k, hk⟩ := hi
-  have heq : (Tape.n i : ℝ) * a = (↑(8*k : ℕ) : ℝ) := by push_cast; rw [← hk]; ring
-  have hmk : m ≤ k := Nat.cast_le (α := ℝ) |>.mp (hk ▸ hmi)
-  rw [heq, Nat.floor_natCast]
-  constructor
-  · rw [← Nat.mul_sub]
-    exact dvd_mul_right _ _
-  · rw [Nat.cast_sub (Nat.mul_le_mul_left _ hmk)]
-    push_cast
-    rfl
-
 def targetShape (r : Frame s.p.g) (m n : ℕ) : Shape (Fin s.p.g) where
   span := r.a
   deg i j := ⌊Tape.n i * r.a j⌋₊ - 8 * m
@@ -123,12 +93,15 @@ variable {r : Frame s.p.g}
 lemma targetShape_valid (hr : r.Valid) (m n) : (s.targetShape r m n).Valid where
   pos := hr.apos
   tendsto j := by
-    have ht := (tendsto_const_nhds (x := r.a j)).sub (tendsto_const_div_n (8 * m))
+    have hfloor := (tendsto_nat_floor_mul_div_atTop (hr.apos j).le).comp tendsto_n_real
+    have ht := hfloor.sub (tendsto_const_div_n (↑(8 * m : ℕ)))
     rw [sub_zero] at ht
+    -- Eventually the floor is at least the fixed deduction, so subtraction is exact in ℕ.
+    have hgrows := tendsto_nat_floor_atTop.comp (tendsto_n_real.atTop_mul_const (hr.apos j))
     refine ht.congr' ?_
-    filter_upwards [eventually_floor_sub (hr.apos j) (hr.arat j) m] with i hi
-    dsimp [targetShape]
-    rw [hi.2, sub_div, mul_div_cancel_left₀ _ (n_pos_real i).ne']
+    filter_upwards [hgrows.eventually (eventually_ge_atTop (8 * m))] with i hi
+    dsimp only [Function.comp_apply, targetShape] at hi ⊢
+    rw [Nat.cast_sub hi, sub_div, mul_comm (r.a j)]
 
 def target (hr : r.Valid) (m : ℕ) : s.Pages := fun n =>
   ⟨s.targetShape r m n, s.toBd n (s.targetShape_valid hr m n) (fun _ => rfl)⟩

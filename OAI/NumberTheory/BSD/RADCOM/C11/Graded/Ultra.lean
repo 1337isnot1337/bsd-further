@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkDefs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkStack
 public import OAI.NumberTheory.BSD.RADCOM.C09.Chart.Column
 public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 
@@ -9,8 +9,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C09.Relax.Basic
 
 `l` links upstream base objects `w i` to a downstream base object `W`.
 `l.ColOver m a A e` says `m` similarly links column frames `a i` on `w i` to
-column frame `A` on `W`, compatibly with `l` on column projections/inclusions
-(using labeling equivalences `e`).
+column frame `A` on `W`. After reindexing by `e`, compatibility with the
+column inclusions determines compatibility with the projections.
 
 `Chart.UltraLink` says on every such column link, downstream degree is relaxed
 ultralimit of upstream degrees. `Chart.ultra` chooses such downstream chart.
@@ -39,7 +39,25 @@ structure ColOver (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col) (e : ∀ i
   src : ∀ᶠ i in (U : Filter ι), m.src i = (a i).total
   tgt : m.tgt = A.total
   inc (j) : l.Arr m (fun i => (a i).inc (e i j)) (A.inc j)
-  pr (j) : m.Arr l (fun i => (a i).pr (e i j)) (A.pr j)
+
+namespace ColOver
+
+variable {l m : F.UPLink} {a : ∀ i, (w i).Col} {A : W.Col} {e : ∀ i, A.I ≃ (a i).I}
+
+theorem stacked (h : l.ColOver m a A e) :
+    Stacked (fun _ => l) (fun i => (a i).stack.reindex (e i)) A.stack m where
+  part_src j := h.baseSrc.mono fun i hi => hi.trans ((a i).part (e i j)).symm
+  part_tgt j := h.baseTgt.trans (A.part j).symm
+  src := h.src
+  tgt := h.tgt
+  inc := h.inc
+
+/-- The projections are determined by their composites with the column inclusions. -/
+theorem pr (h : l.ColOver m a A e) (j : A.I) :
+    m.Arr l (fun i => (a i).pr (e i j)) (A.pr j) :=
+  h.stacked.pr j
+
+end ColOver
 
 /-- Compatibility, suppressing column index equivalences. -/
 def Col (l m : F.UPLink) (a : ∀ i, (w i).Col) (A : W.Col) : Prop := ∃ e, l.ColOver m a A e

@@ -54,8 +54,6 @@ variable {A B : O}
 theorem galois (f : Hom A B) : GaloisConnection (s.map f) (s.comap f) := fun u v => s.gc f u v
 
 theorem monotone_map (f : Hom A B) : Monotone (s.map f) := (s.galois f).monotone_l
-theorem monotone_comap (f : Hom A B) : Monotone (s.comap f) := (s.galois f).monotone_u
-
 @[simp]
 theorem map_bot (f : Hom A B) : s.map f ⊥ = ⊥ := (s.galois f).l_bot
 @[simp]

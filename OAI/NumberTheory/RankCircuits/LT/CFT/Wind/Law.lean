@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Gen
@@ -5,6 +6,7 @@ public import OAI.NumberTheory.RankCircuits.LT.CFT.Wind.Soft
 public import OAI.NumberTheory.RankCircuits.LT.CFT.Rim
 public import OAI.NumberTheory.RankCircuits.XL.Seed.Palette
 import Mathlib.Topology.Algebra.Group.Units
+import OAI.NumberTheory.RankCircuits.XL.Seed.Dress
 
 public section
 noncomputable section
@@ -51,7 +53,7 @@ private lemma hum :
       glow_eq_one.mp ((eq _ hg).trans (b m)))
   exact ⟨H,fun g => by rw [e _ g.prop]; exact eq _ _⟩
 
-lemma law [Gust] [Ells] (tc : AllComplex K) :
+lemma law (tc : AllComplex K) :
     ∃ θ : Ide K →* ℂ,
       Continuous θ ∧ Set.range θ ⊆ Set.range χ ∧
       (∀ y, θ (Ade.diagU y) = 1) ∧
@@ -62,7 +64,7 @@ lemma law [Gust] [Ells] (tc : AllComplex K) :
   obtain ⟨H,e⟩ := hum a χ cont fin
   obtain ⟨S,hS,s⟩ := ((dodge H.usual).and
     (eventually_ge_atTop ({⟨2,Nat.prime_two⟩} : Parcel))).exists
-  obtain ⟨n,r⟩ := (Ells.law (S:=S) ⟨_,s (Finset.mem_singleton_self _)⟩ hS).smooth
+  obtain ⟨n,r⟩ := (Hum.reciprocity (S:=S) ⟨_,s (Finset.mem_singleton_self _)⟩ hS).smooth
   obtain ⟨d,hd,m⟩ := near_of_soft (S:=S) (F:=deep (over K S) n) (by simp)
   let f : Ide K →* ℂ :=
     { toFun := fun x => glow (H.tint (bill x))

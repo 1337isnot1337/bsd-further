@@ -4,7 +4,8 @@ module
 public import OAI.NumberTheory.RankCircuits.XL.Silk.Defs
 public import Mathlib.Algebra.Ring.Action.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import OAI.NumberTheory.RankCircuits.XL.Fiber.Samples
+public import Mathlib.Data.Set.Finite.Range
+import Mathlib.Algebra.Group.Submonoid.BigOperators
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
@@ -55,11 +56,47 @@ structure Tab (H : Subgroup G) (R : Span F) (t : Finset G) : Prop where
   sep : ∀ ⦃g⦄, g ∈ t → ∀ ⦃h⦄, h ∈ t → (∀ ⦃x⦄, x ∈ R → g • x = h • x) → g = h
 
 lemma Rolls.tab (h : Rolls H R) : ∃ t, Tab H R t := by
-  obtain ⟨t, one, mem, get, sep⟩ := samples_with h H.one_mem
-  refine ⟨t, one, mem, fun _ hg => ?_, fun _ hg _ hk eq => sep hg hk ?_⟩
-  · obtain ⟨k, hk, eq⟩ := get hg
-    exact ⟨k, hk, fun x hx => congrFun eq ⟨x,hx⟩⟩
-  · exact funext fun x => eq x.property
+  let act (g : G) (x : (R : Set F)) := g • x.val
+  -- Start with the identity and extend to one representative per action.
+  obtain ⟨s, one, sub, eq, inj⟩ :=
+    (Set.injOn_singleton act 1).exists_subset_injOn_subset_range_eq
+      (Set.singleton_subset_iff.mpr H.one_mem)
+  have fin : s.Finite := .of_finite_image (eq ▸ h) inj
+  refine ⟨fin.toFinset, fin.mem_toFinset.mpr (one rfl),
+    fun _ hg => sub (fin.mem_toFinset.mp hg), fun g hg => ?_, ?_⟩
+  · have mem : act g ∈ act '' s := by
+      rw [eq]
+      exact Set.mem_image_of_mem act hg
+    obtain ⟨k, hk, e⟩ := mem
+    exact ⟨k, fin.mem_toFinset.mpr hk, fun x hx => congrFun e.symm ⟨x, hx⟩⟩
+  · intro g hg k hk e
+    exact inj (fin.mem_toFinset.mp hg) (fin.mem_toFinset.mp hk) (funext fun x => e x.property)
+
+/-- A function constant on the fibers of a finite image also has finite image. -/
+lemma finite_via {α β γ : Type*} {s : Set α} {f : α → β} (h : (f '' s).Finite)
+    {g : α → γ} (hg : ∀ ⦃a⦄, a ∈ s → ∀ ⦃b⦄, b ∈ s → f a = f b → g a = g b) :
+    (g '' s).Finite := by
+  obtain ⟨t, sub, fin, eq⟩ := h.exists_subset_finite_image_eq (Set.Subset.refl _)
+  apply (fin.image g).subset
+  rintro _ ⟨a, ha, rfl⟩
+  obtain ⟨b, hb, e⟩ := eq.symm ▸ Set.mem_image_of_mem f ha
+  exact ⟨b, hb, hg (sub hb) ha e⟩
+
+/-- Suppose each fiber of a finite image has a factor in M that ensures P
+throughout that fiber after multiplication by any element of M. The product
+of one such factor per fiber satisfies P everywhere on s. -/
+lemma product_over_image {α β : Type*} {s : Set α} {c : α → β}
+    (fin : (c '' s).Finite) (M : Submonoid F) (P : α → F → Prop)
+    (factor : ∀ i ∈ s, ∃ d ∈ M, ∀ e ∈ M, ∀ j ∈ s, c i = c j → P j (d * e)) :
+    ∃ d ∈ M, ∀ j ∈ s, P j d := by
+  classical
+  let := fin.fintype
+  choose i hi eq using fun b : c '' s => b.property
+  choose d hd works using fun b => factor (i b) (hi b)
+  refine ⟨∏ b, d b, M.prod_mem (fun b _ => hd b), fun j hj => ?_⟩
+  let b : c '' s := ⟨c j, Set.mem_image_of_mem _ hj⟩
+  rw [← Finset.mul_prod_erase _ d (Finset.mem_univ b)]
+  exact works b _ (M.prod_mem fun k _ => hd k) j hj (eq b)
 
 lemma Rolls.of_code {β : Type*} {c : G → β} (h : (c '' H).Finite)
     (sep : ∀ ⦃g⦄, g ∈ H → ∀ ⦃k⦄, k ∈ H → c g = c k → ∀ ⦃x⦄, x ∈ R → g • x = k • x) :

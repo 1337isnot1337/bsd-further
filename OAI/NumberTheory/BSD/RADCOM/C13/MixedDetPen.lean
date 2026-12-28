@@ -42,7 +42,5 @@ include hf hl
 variable [C.Reg] (hx : F.LexCut X)
 include hx
 
-variable [Steps]
-
 end IsMixed
 end OAI.NumberTheory.BSD.RADCOM.Pen

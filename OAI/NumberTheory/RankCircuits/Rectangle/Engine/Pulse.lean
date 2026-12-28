@@ -15,7 +15,7 @@ open NSA Growth
 open NumberField WPrism
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 namespace Cell
 variable {z} (c : z.Cell p)
@@ -97,7 +97,6 @@ lemma beats_film (p) : z.Beats (p := p) (z.rhythm 2) (z.bar/2) := by
 
 @[internal] def runs (k : ℕˢ) : ℝˢ := k / (z.n : ℝˢ)
 
-omit [PrismAPI]
 lemma runs_step (p) {x} (hx : 0 ≤ x) :
     x / p.log ≤ z.runs (z.step p x) ∧ z.runs (z.step p x) ≤ x/p.log + 1/z.n := by
   have h := z.fare_step p x

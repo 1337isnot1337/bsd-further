@@ -71,7 +71,7 @@ lemma action_box (g : Sf) (h : b.CanShear i v)
     ← HMat.sub_pull, ← comp_mul_comp, ← comp_mul_comp,
     W.hpull_act hf.src hf.tgt m₁ h.integral rfl h₁ h₂, sub_sub_cancel]
 
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 lemma pull_ext (h : b.CanShear i v) (hq : b.OK Q) (hr : b.OK R) (hle : Q ≤ R)
     {u w X} (hu : u :ₒ X ⟶ M.go b (Q.pull S)) (hw : w :ₒ X ⟶ M.go b (Q.pull S))

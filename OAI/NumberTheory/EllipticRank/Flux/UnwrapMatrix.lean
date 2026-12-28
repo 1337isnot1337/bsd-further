@@ -70,10 +70,24 @@ theorem Codes.ker (c : b.Codes U x) :
   have g := c.inf (b.codes_bot.preimage f)
   rwa [← inf_assoc,inf_eq_left.mpr ((c.le_iff b.codes_top).mp le_top)] at g
 
+/-- Splicing a tight pair toward powered south gives a tight image and kernel. -/
+theorem Tight.image_ker (h : b.Tight x) :
+    b.Tight (x.image (run p.V f) ⊔ b.s.pow J) ∧
+    b.Tight (x ⊓ (b.s.pow J).preimage (run p.V f)) := by
+  have e := b.splice (x := x) (y := b.s.pow J) (Moves.actZ p.base (high z) f)
+  obtain ⟨ker, im⟩ := e.crisp h.2.2 b.tight_s.2.2
+  exact ⟨(h.codes.image f).of_crisp im, (h.codes.ker f).of_crisp ker⟩
+
+/-- The kernel and image lengths add to the original length. -/
+theorem Tight.length_split (h : b.Tight x) :
+    b.length (x ⊓ (b.s.pow J).preimage (run p.V f)) +
+      b.length (x.image (run p.V f) ⊔ b.s.pow J) = b.length x := by
+  obtain ⟨im, ker⟩ := h.image_ker f
+  have e := b.splice (x := x) (y := b.s.pow J) (Moves.actZ p.base (high z) f)
+  rw [e.add h b.tight_s ker im, length_s, add_zero]
+
 theorem Valid.image (c : b.Valid U) : b.Valid ((run _ f).image U) :=
-  have k := c.1.image f
-  k.valid (k.of_crisp ((b.splice (Moves.actZ p.base (high z) f)).crisp
-    c.2.2.2 b.tight_s.2.2).2)
+  (c.1.image f).valid (c.2.image_ker f).1
 
 theorem Valid.preimage (c : b.Valid V) : b.Valid ((run _ f).preimage V) :=
   have k := c.1.preimage f
@@ -84,9 +98,5 @@ theorem Valid.preimage (c : b.Valid V) : b.Valid ((run _ f).preimage V) :=
 theorem Valid.split (c : b.Valid U) :
     b.length (b.release (U ⊓ (run _ f).ker)) + b.length (b.release ((run _ f).image U)) =
       b.length (b.release U) := by
-  have ker := c.1.ker f
-  have im := c.1.image f
-  have e := b.splice (x := b.release U) (y := b.s.pow J) (Moves.actZ p.base (high z) f)
-  obtain ⟨a,g⟩ := e.crisp c.2.2.2 b.tight_s.2.2
-  rw [ker.release,im.release,e.add c.2 b.tight_s (ker.of_crisp a) (im.of_crisp g),
-    length_s,add_zero]
+  rw [(c.1.ker f).release, (c.1.image f).release]
+  exact c.2.length_split f

@@ -104,10 +104,6 @@ lemma pow (hf : Wired N K k f) (n : ℕ) : Wired N K (k*n) (f^n) where
   weak := hf.weak.pow _
   fixed σ h := by rw [(hf.weak.has.pow n).eq, map_pow, hf.fixed σ h]
 
-lemma inv (hf : Wired N K k f) (hn : ∀ z, f z ≠ 0) : Wired N K (-k) f⁻¹ where
-  weak := hf.weak.inv hn
-  fixed σ h := by rw [hf.weak.has.inv.eq, map_inv₀, hf.fixed σ h]
-
 end Wired
 
 variable [NeZero N] {P Q R S : Col N}

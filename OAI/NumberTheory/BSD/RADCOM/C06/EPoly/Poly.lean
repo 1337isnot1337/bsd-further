@@ -51,9 +51,6 @@ def ev (x : X) : Poly X →ₐ[ℝ] ℝ := (Pi.evalAlgHom ℝ (fun _ : X => ℝ)
 variable (p q : Poly X) (x : X) (r : ℝ)
 
 @[simp]
-theorem ev_apply : ev x p = p x := by rfl
-
-@[simp]
 theorem algebraMap_apply : algebraMap ℝ (Poly X) r x = r := by rfl
 @[simp]
 theorem zero_apply : (0 : Poly X) x = 0 := by rfl

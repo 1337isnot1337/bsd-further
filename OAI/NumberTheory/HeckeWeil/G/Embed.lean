@@ -51,11 +51,8 @@ lemma chord [CompleteCat W] [CompleteCat V] (x y : W A) (t) :
   e.isometry.map_chord x y t
 
 lemma dil [Lat W] [Lat V] [Conic W] [Conic V] (t : ℝ) (x : W A) :
-    e (dil t x) = dil t (e x) := by
-  refine radial_extends AR.dil (fun _ h _ => by simp [dil_nonpos h])
-    (fun _ h => inv_dil_dil h) (fun x => e x) ?_ t x
-  intro t z
-  rw [← chord_zero_left, e.chord, e.zero, chord_zero_left]
+    e (dil t x) = dil t (e x) :=
+  e.isometry.map_dil (e.zero A) x t
 
 abbrev refl (W : Web F) : Emb W W where
   map x := x

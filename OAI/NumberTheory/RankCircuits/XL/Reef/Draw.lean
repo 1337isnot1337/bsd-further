@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Prize
 public import OAI.NumberTheory.RankCircuits.XL.Reef.Reduction
 public import Mathlib.LinearAlgebra.Vandermonde
+import OAI.NumberTheory.RankCircuits.XL.Reef.GeometryProof
 
 @[expose] public section
 noncomputable section
@@ -15,7 +17,7 @@ variable {p : Nat.Primes} {k : ℕ}
 
 variable {E : WeierstrassCurve ℚ} [E.IsElliptic] {W : GRep p}
 variable {L : Type} [Field L] [CharZero L] [IsAlgClosed L]
-variable [Geometry] (i : QB →+* L) (r : Realization E W)
+variable (i : QB →+* L) (r : Realization E W)
 
 variable {K : Type} [Field K] [CharZero K] (j : QB →+* K) (d : Lagoon L K)
 
@@ -36,10 +38,10 @@ private lemma x_separates (P : Harbor E L) (hd : ∀ z, d.Res (i z) (j z)) (p : 
     by_contra! h
     have he (B) : Pt.act j B = Pt.act j 0 :=
       add_left_cancel ((h B).trans (h 0).symm)
-    have := (Geometry.fibrous (spread E QB)).infinite
+    have := (fibrous (spread E QB)).infinite
     obtain ⟨B,hB⟩ := exists_ne (0 : Harbor E QB)
     exact hB (Pt.act_injective j (he B))
-  obtain ⟨A,hA⟩ := (Geometry.fibrous _).divide (NeZero.ne (2*p.val^k)) B
+  obtain ⟨A,hA⟩ := (fibrous _).divide (NeZero.ne (2*p.val^k)) B
   let J (Q : Fleet p k P) := cc.reduce (Q.val + Pt.act i A)
   have hnon (Q R : Fleet p k P) : J Q + J R ≠ 0 := by
     intro he
@@ -60,7 +62,7 @@ private lemma x_separates (P : Harbor E L) (hd : ∀ z, d.Res (i z) (j z)) (p : 
   exact cc.reduce_ne (Nat.cast_ne_zero.mpr (NeZero.ne (p.val^k)))
     (by rw [smul_sub,Q.prop,R.prop,sub_self]) h (by rw [map_sub,hqr,sub_self])
 
-omit [Geometry] [CharZero K] in
+omit [CharZero K] in
 private lemma draw_exp {T : Type} [Fintype T] {u : T → K} (hu : Function.Injective u)
     (f : T → K) (b : T) (hb : f b ≠ 0) :
     ∃ m : ℕ, ∑ Q, f Q * u Q ^ m ≠ 0 := by
@@ -72,7 +74,7 @@ private lemma draw_exp {T : Type} [Fintype T] {u : T → K} (hu : Function.Injec
 
 lemma draw (P : Harbor E L) (k) (v : Lane p) (hd : ∀ z, d.Res (i z) (j z)) :
     ∃ U a, Prize i r P k v U ∧ d.Res U a ∧ a ≠ 0 := by
-  have : Finite (Fleet p k P) := (Geometry.fibrous _).finite (NeZero.ne _) _
+  have : Finite (Fleet p k P) := (fibrous _).finite (NeZero.ne _) _
   let := Fintype.ofFinite (Fleet p k P)
   obtain ⟨A,u,hu,hx⟩ := x_separates i j d P hd p k
   obtain ⟨B⟩ := fleet_nonempty p k P

@@ -24,7 +24,7 @@ variable {K : Type} [Field K] {C : Tariff K} (L : Law Site C)
 lemma good_of_nonarch (hc : ¬ C.arch) : L.Good := by
   refine ⟨?_⟩
   intro X _ V s hv hs T e
-  simp only [Law.score, Price.scoreReal, Price.score_transl _ hc hv hs]
+  simp only [Law.score, Price.scoreReal, Price.sc_transl _ hc hv hs]
 
 variable {R : Type} [Finite R] {g : Gen K R}
 

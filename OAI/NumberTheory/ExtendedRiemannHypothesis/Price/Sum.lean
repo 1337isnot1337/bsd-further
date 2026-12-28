@@ -127,15 +127,4 @@ lemma val_add_le (hs : s.Nonempty) (hL : L.supp ⊆ s) (T U : X → K) :
     P.val_sum_le hs hL (T := ![T,U]) (b := max (P.val L T) (P.val L U))
       (by intro i; fin_cases i <;> simp)
 
-/-- Entry upper bound extends to price with overhead width × log-dimension. -/
-lemma val_le_of_entry_le (hs : s.Nonempty) (hL : L.supp ⊆ s)
-    {T : X → K} {b : WithBot ℝ} (h : ∀ x, logBot (v (T x)) ≤ b) :
-    P.val L T ≤ b + ↑(W s * Real.log (Nat.card X)) := by
-  let := Fintype.ofFinite X
-  let E (x : X) := T x • fun y => if y = x then (1 : K) else 0
-  have hsum : T = ∑ x, E x := funext fun y => by simp [E]
-  rw [hsum, Nat.card_eq_fintype_card]
-  refine P.val_sum_le hs hL (fun x => ?_)
-  simpa [E, P.val_smul, P.val_delta] using h x
-
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price

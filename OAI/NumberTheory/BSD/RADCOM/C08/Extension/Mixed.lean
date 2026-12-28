@@ -121,8 +121,6 @@ theorem deg_seat {u : HMat ℕ} (hu : u.Width {x}) :
 
 end
 
-variable [Pen.Laws]
-
 theorem trial {M : Pen T D.C} (m : Unary x M) : Plan.Trial x y M H (M.prod H) where
   ver := m
   hor := h.pair.unary
@@ -174,7 +172,7 @@ theorem prod_zero {M : Pen T D.C} (m : Unary x M) :
   rw [m.family.obj_prod_zero h.pair.unary.family (h.disjoint m),
     D.d_mul (m.bun m.family.zero_mem), rank, h.pair.deg, mul_one, mul_zero, zero_add]
 
-omit [Pen.Laws] [T.Laws] [D.Here] in
+omit [T.Laws] [D.Here] in
 theorem slot :
     D.d (F.obj 0) = D.d p.slot := by
   have z := h.anchor.unary 1

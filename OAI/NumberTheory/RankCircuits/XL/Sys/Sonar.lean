@@ -1,12 +1,16 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.RankCircuits.XL.Sys.Current
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Clapper
 public import OAI.NumberTheory.RankCircuits.XL.Sys.Mist
 public import OAI.NumberTheory.RankCircuits.XL.Auto.Width
 public import OAI.NumberTheory.RankCircuits.XL.Auto.CofreeAPI
 import OAI.NumberTheory.RankCircuits.XL.Cross.CofreeProof
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Buoy
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Euler
+public import OAI.NumberTheory.RankCircuits.XL.Gal.Frames
+public import OAI.NumberTheory.RankCircuits.XL.Sys.Stock
+import OAI.NumberTheory.RankCircuits.XL.Sys.Rain
 
 @[expose] public section
 noncomputable section
@@ -77,8 +81,6 @@ lemma tr_conj_smul (f g : GQ) (x : b.H) :
   simp only [tr_apply, this, mul_inv_rev, inv_inv, mul_smul, inv_smul_smul, smul_add]
   rw [smul_comm f (chi p g)]
 
-variable [Chebot]
-
 lemma cofree : CofreeLaws p b.seed.trFr :=
   Cross.cofree b.odd b.diagnostic
 
@@ -93,7 +95,8 @@ lemma divide {q} (h : q ≠ p) {x : b.H} (hx : Sph q x)
   obtain ⟨y,fy,e⟩ := (b.spills c').by_nat hn (f.set hx)
   exact ⟨y,Fixed.sph fy (by simp),e⟩
 
-variable [Sea]
+lemma ice {q : Primes} (h : q ≠ p) : ∃ n, Fiber.Case q b.H n :=
+  b.buoyant.ice q h
 
 lemma es {q} (h : q ≠ p) {x : b.H} (hx : Sph q x) :
     b.tr (Fr q) x = Hec q x := by

@@ -125,8 +125,6 @@ structure Full [G.Ab] (q : S.Shapes) : Prop where
 def Closed [G.Length] : Prop :=
   ∀ ⦃A⦄, S.Ok A → (c.D A).Good
 
-def slope [G.Length] (A : S.F) : SLaw := (c.D A).slope
-
 section Tensor
 
 variable [G.Length] [G.Tensor] [G.Rectangle]

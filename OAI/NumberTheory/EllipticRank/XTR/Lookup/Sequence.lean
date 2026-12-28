@@ -66,24 +66,45 @@ variable {A S : Type} {m : ℕ}
 /-- Gate with only one nontrivial variant. -/
 def Click (p : A → G) := ∃ g, ∀ a, p a = 1 ∨ p a = g
 
+/-- A map fixing the identity preserves the two choices, even for inversion. -/
+lemma map_choice {H : Type} [One H] (φ : G → H) (hφ : φ 1 = 1)
+    {x g : G} (h : x = 1 ∨ x = g) : φ x = 1 ∨ φ x = φ g :=
+  h.imp (fun e => (congrArg φ e).trans hφ) (congrArg φ)
+
+/-- Undo a word of binary choices by taking the inverse gates in reverse order. -/
+lemma Steps.undo {H : Type} [Group H] {p : A → H} (h : Steps Click m p) :
+    Steps Click m (fun a => (p a)⁻¹) := by
+  obtain ⟨f, gate, eval⟩ := h
+  rw [← funext eval]
+  clear eval
+  induction m with
+  | zero =>
+    simp only [word_zero, inv_one]
+    exact .nil
+  | succ m ih =>
+    simp only [word_succ, mul_inv_rev]
+    have tail := ih (fun i => f i.succ) (fun i => gate i.succ)
+    obtain ⟨g, hg⟩ := gate 0
+    have first : Click (fun a => (f 0 a)⁻¹) :=
+      ⟨g⁻¹, fun a => map_choice Inv.inv inv_one (hg a)⟩
+    exact tail.mul (.one first)
+
 /--
 Recover indicator vectors `single a` as sums of `n` arbitrary readings
-of the dirty state, each after `m` address-dependent binary choices;
-with cheap uncomputation.
+of the dirty state, each after `m` address-dependent binary choices.
+`Steps.undo` restores the scratch state in the same number of steps.
 -/
 def Mask (A S : Type) (m n : ℕ) :=
   ∃ (read : Fin n → S → A → B) (move : Fin n → A → Perm S),
-    (∀ i, Steps Click m (move i)) ∧ (∀ i, Steps Click m (fun a => (move i a)⁻¹))
-      ∧ ∀ a s, (∑ i, read i (move i a s)) = single a
+    (∀ i, Steps Click m (move i)) ∧ ∀ a s, (∑ i, read i (move i a s)) = single a
 
 lemma Mask.frame {T : Type} (e : S ≃ T) (h : Mask A S m n) : Mask A T m n := by
-  obtain ⟨r,p,c,d,f⟩ := h
+  obtain ⟨r, p, c, f⟩ := h
   let t := e.permCongrHom.toMonoidHom
   have k : ∀ g : A → Perm S, Click g → Click (fun a => t (g a)) := by
-    rintro g ⟨w,h⟩
-    exact ⟨t w, fun a => (h a).imp (by intro eq; dsimp; rw [eq,map_one]) (congrArg t)⟩
+    rintro g ⟨w, hw⟩
+    exact ⟨t w, fun a => map_choice t (map_one t) (hw a)⟩
   refine ⟨fun i x => r i (e.symm x), fun i a => t (p i a), fun i => (c i).map t k,
-    fun i => ?_, fun a x => ?_⟩
-  · simpa using (d i).map t k
-  · change (∑ i, r i (e.symm (e (p i a (e.symm x))))) = _
-    simp [f]
+    fun a x => ?_⟩
+  change (∑ i, r i (e.symm (e (p i a (e.symm x))))) = _
+  simp [f]

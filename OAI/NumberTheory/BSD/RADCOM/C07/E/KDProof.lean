@@ -1,9 +1,9 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.BSD.RADCOM.C07.E.KD
-public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.PhaseTask
+public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.KD
+public import OAI.NumberTheory.BSD.RADCOM.ST.Finish
+public import OAI.NumberTheory.BSD.RADCOM.C08.Diagonal.Phase
 import OAI.NumberTheory.BSD.RADCOM.ST.Sigma
 import OAI.NumberTheory.BSD.RADCOM.ST.QGroupOrder
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Rank
@@ -188,8 +188,6 @@ private lemma small (h : F.WeakRF P) (hz : F.ρ = 0) (B : Box) (w : ℝ) :
   rw [t, Ob.full_zero] at le
   rw [le_bot_iff.mp le, (h.bundle_T w).deg_bot]
 
-variable [ST.UpgradeService] [C08.PhasePriceTheory]
-
 private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
     (R : Rotation (W.evalBase P) ⊥) (B : Box) (w : ℝ) :
     W.deg (F.T w) (F.evalKer B w) =
@@ -199,7 +197,7 @@ private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
   have v : (F.trivialPhase P ⊥).Valid := h.trivial_valid pos
   have s : (F.trivialPhase P ⊥).Seeded R :=
     ⟨v, h.trivial_transport R, v.separates_of_subsingleton⟩
-  have t := ST.UpgradeService.prefull s R.haar_subsingleton
+  have t := ST.prefull_of_haar s R.haar_subsingleton
   rw [← t.h_eq_price w B.lsc_profile,
     v.k.h_eq (v.k.reg_ker (v.k.regular_box B) w), EReal.toReal_coe,
     v.k.ker_box, neg_mul]
@@ -208,12 +206,10 @@ private lemma formula [W.Scaled] [W.TorComplete] (h : F.WeakRF P)
 
 end
 
-public theorem kdTheory
-    [ST.UpgradeService] [C08.PhasePriceTheory] : KDTheory where
-  kd W _ _ _ P := by
-    let R : Rotation (W.evalBase P) ⊥ := ⟨fun _ _ => 1, fun _ => measurable_const⟩
-    constructor
-    intro F G f g B w
-    rw [formula f R, formula g R, mul_right_comm]
+public theorem kd (W : Coh) [W.Here] [W.Scaled] [W.TorComplete] (P : GoodSet) : W.KD P := by
+  let R : Rotation (W.evalBase P) ⊥ := ⟨fun _ _ => 1, fun _ => measurable_const⟩
+  constructor
+  intro F G f g B w
+  rw [formula f R, formula g R, mul_right_comm]
 
 end OAI.NumberTheory.BSD.RADCOM.Coh

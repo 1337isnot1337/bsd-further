@@ -133,7 +133,7 @@ lemma Flat.quot (hx : F.Flat Ω X) (hf : F.Ready Ω) : (F.quot X).Ready Ω := by
 end
 section
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
+variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
   [C.Length] [C.Ranked] [Laws T C]
 
 lemma Hom.ker (ha : F.Hom Ω G a) (hf : F.Ready Ω) (hg : G.Ready Ω) :
@@ -241,7 +241,7 @@ lemma Lifts.zero (h : F.Lifts Ω U) : F.lifted Ω U 0 = U :=
 
 lemma Lifts.le (h : F.Lifts Ω U) : U ≤ (F.obj 0).full := h.zero ▸ h.flat.le .zero
 
-variable [T.Laws] [Pen.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
+variable [T.Laws] [C.Ab] [C.Linear KB] [C.Tensor]
   [C.Length] [C.Ranked] [Laws T C]
 
 lemma Flat.lifted_eq (hx : F.Flat Ω X) (hf : F.Ready Ω) (hu : Good Ω u) :

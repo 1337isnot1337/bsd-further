@@ -46,10 +46,6 @@ theorem diagE_le_diagE_iff (u v : n → ℝ) : diagE u ≤ diagE v ↔ u ≤ v :
 theorem flat_le_flat_iff (g : GL n ℝ) (u v : n → ℝ) : flat g u ≤ flat g v ↔ u ≤ v := by
   rw [flat, flat, pull_le_pull_iff, diagE_le_diagE_iff]
 
-theorem inv_le_inv_iff : p⁻¹ ≤ q⁻¹ ↔ q ≤ p := by
-  obtain ⟨g, a, b, rfl, rfl⟩ := exists_flat p q
-  rw [inv_flat, inv_flat, flat_le_flat_iff, flat_le_flat_iff, neg_le_neg_iff]
-
 theorem chord_mono {p q : SPD n} (h : p ≤ q) : Monotone (p.chord q) := by
   obtain ⟨g, b, rfl, rfl⟩ := exists_flat_zero p q
   rw [flat_le_flat_iff] at h

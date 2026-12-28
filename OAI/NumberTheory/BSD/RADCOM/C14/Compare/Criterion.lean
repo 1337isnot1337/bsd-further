@@ -40,7 +40,7 @@ public structure Criterion (P : Packets W 1 E) (d : ℝ) where
     (W.place q).bredArr h (f B) ⊚ P.D.cross q h A B (width d) =
       (W.place q).bredArr h (f A)
 
-variable [BackAPI] {P : Packets W 1 E} {C d : ℝ}
+variable {P : Packets W 1 E} {C d : ℝ}
 
 private theorem origin_coherent (g : P.Good 1) :
     P.D.Coherent (P.thread 0 0 0.00105) 0.00105 where
@@ -55,7 +55,7 @@ private theorem origin_coherent (g : P.Good 1) :
       Ob.map_id, inf_eq_left.mpr (by exact (W.place r).bar_le ..)] at k
     exact k
 
-public theorem criterion [OneTest] [DrumAPI] (l : Large C d) (g : P.Good 1) :
+public theorem criterion [OneTest] (l : Large C d) (g : P.Good 1) :
     Nonempty (Criterion P d) := by
   have gd := g.drum
   obtain ⟨X,x,sm,rc⟩ := OneTest.tape gd (origin_coherent g)
@@ -104,7 +104,7 @@ public theorem map {q h A B} (dn : P.D.Down q h A B) :
   rw [← Arr.ker_comp (by rw [P.D.tgt_cross, ((W.place q).bredArr_on h (K.on B)).src]),
     K.down dn]
 
-private theorem atThreshold [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
+private theorem atThreshold {A B : W.C.Ob} {f : W.C.Back.Arr}
     (a : Positive A) (b : W.Neutral B) (hf : f :ₒ A.back ⟶ B.back)
     (hs : len (W.Harr f).ker ≤ 0.0012 * W.r A)
     {ρ : ℝ} (hp : 0 < ρ) :
@@ -126,7 +126,7 @@ private theorem atThreshold [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
   rw [l.len_eq le, div_le_iff₀ l.bmass_pos, n.bmass_bred hh.le a.bundle]
   linarith only [mul_le_mul_of_nonneg_left hs hh.le,g,hq]
 
-private theorem bound [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
+private theorem bound {A B : W.C.Ob} {f : W.C.Back.Arr}
     (a : Positive A) (b : W.Neutral B) (hf : f :ₒ A.back ⟶ B.back)
     (hs : len (W.Harr f).ker ≤ 0.0012 * W.r A)
     {ρ : ℝ} (hp : 0 < ρ) :
@@ -139,20 +139,19 @@ private theorem bound [BackLocal] {A B : W.C.Ob} {f : W.C.Back.Arr}
   filter_upwards [lim.eventually (eventually_ge_atTop c)] with q hq
   exact atThreshold a b hf hs hp q hq
 
-public theorem eventually [BackLocal] {B} (a : Positive (P.D.S B (width d)))
+public theorem eventually {B} (a : Positive (P.D.S B (width d)))
     (h : B.mass ≤ width d) {ρ : ℝ} (hp : 0 < ρ) :
     ∀ᶠ q : Nat.Primes in cofinite, len (K.cut q (ρ * logPrime q) B) ≤ 0.0013 :=
   bound a K.neutral (K.on B) (K.small h) hp
 
 end Criterion
 
-omit [BackAPI] in
 public theorem Trim.positive {n B} (t : Trim P.D d n B) (g : P.Good 1) :
     Positive (P.D.S B (width d)) :=
   ⟨g.drum.bundle_S .., by rw [g.drum.rank_S]; exact mul_pos g.drum.pos (B.mass_pos.mpr t.pos)⟩
 
 /-- A single prime works for all trimmed boxes up to an explicit frequency. -/
-public theorem Criterion.inWindow [BackLocal] [DrumAPI] {n ρ : ℝ} {B : Box}
+public theorem Criterion.inWindow {n ρ : ℝ} {B : Box}
     (K : Criterion P d) (g : P.Good 1)
     (l : Large C d) (t : Trim P.D d n B) (hp : 0 < ρ) (q : Nat.Primes)
     (hq : 9001 * d * n ≤ ρ * logPrime q) :
