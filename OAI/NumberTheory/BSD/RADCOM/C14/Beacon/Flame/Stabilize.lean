@@ -66,22 +66,26 @@ theorem optimum (valid : P.P.Valid)
     (pos : 0 < τ)
     (opt : ∀ {S' : Pad W G} {x' z'}, S'.Candidate q P x' z' →
       energy z ≤ energy z' + τ^2/16) :
-    S.Calm q τ z := by
-  intro β κ _ b r hr g v
+    S.Steady q τ (P.P S.sep z) := by
+  intro β κ _ b r hr g
   obtain ⟨δ,hδ,guard⟩ := h.guard
   have hε : 0 < min ((1e-21-δ)/2) (τ/4) := lt_min (by linarith only [hδ]) (by positivity)
   obtain ⟨Q,p,d,testQ,testP,law⟩ := anneal_exists b q h.plain.reg hr (g ∘ r) hε
   obtain ⟨d₁,d₂⟩ := lt_min_iff.mp d
   have candidate := h.update b valid guard hr g testQ testP law (by linarith only [d₁])
-  have step :
-      (Q * z v).d₂ ((S.shift b (g ∘ r)).act (Q * z v)) ≤ τ/2 := by
+  -- Fold before removing the rounding, while the common factor is still a test.
+  have hz := h.plain.toFamily
+  have step : (Q * P.P S.sep z).d₁ ((S.shift b (g ∘ r)).act (Q * P.P S.sep z)) ≤ τ/2 := by
+    refine valid.disp_mul (f := S.move b (g ∘ r)) hz b.register testQ (by wt) (by wt)
+      (fun v => (d₁_le_d₂ ..).trans ?_)
+    change (Q * z v).d₂ ((S.shift b (g ∘ r)).act (Q * z v)) ≤ τ/2
     apply le_of_sq_le_sq _ (by positivity)
     linarith only [energy_drop b h.plain v _ law, opt candidate]
-  change (b.scaled q r * z v).d₂ ((S.shift b (g ∘ r)).act (b.scaled q r * z v)) ≤ τ
-  have hz := (h.plain.test v).host
-  refine (d₂_disp (y := Q * z v) (by wt) (by wt) (by wt) (by wt)).trans ?_
-  rw [d₂_mul_right (by wt) (posFlag h.plain.reg hz)]
-  linarith only [step,d₂]
+  have host := valid.host hz
+  dsimp only
+  refine (d₁_disp (y := Q * P.P S.sep z) (by wt) (by wt) (by wt) (by wt)).trans ?_
+  rw [d₁_mul_right (by wt) (posFlag h.plain.reg host)]
+  linarith only [step, (d₁_le_d₂ ..).trans d₂.le]
 
 end Pad
 
@@ -92,7 +96,7 @@ public theorem stabilize [Coh.Book.EncAPI] {W : Coh} [W.Metric] [W.Strict]
     {q : Param} {P : Polar W G D σ} (valid : P.P.Valid)
     {S : Pad W G} {x : σ → Fl W} (bright : S.Bright q P x 1e-18) (calm : S.Calm q 1e-23 x)
     {τ : ℝ} (pos : 0 < τ) :
-    ∃ (S' : Pad W G) (x' : σ → Fl W), S'.Bright q P x' 1e-19 ∧ S'.Calm q τ x' := by
+    ∃ (S' : Pad W G) (x' : σ → Fl W), S'.Bright q P x' 1e-19 ∧ S'.Steady q τ (P.P S'.sep x') := by
   let energies : Set ℝ := {e | ∃ (S' : Pad W G) (x' z' : σ → Fl W),
     S'.Candidate q P x' z' ∧ e = energy z'}
   have ne : energies.Nonempty := ⟨_, S,x,x, initial bright calm, rfl⟩
