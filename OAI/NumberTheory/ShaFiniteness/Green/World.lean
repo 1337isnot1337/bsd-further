@@ -88,10 +88,10 @@ lemma cofinite_place_iff [NumberField K] {P : Place K → Prop} :
   rw [← hv]
   exact h e
 
-def liftWorld [NumberField K] (v : Place K) : World := (place_surjective K v).choose
-
 @[simp] lemma place_liftWorld [NumberField K] (v : Place K) :
-    place K (liftWorld v) = v := (place_surjective K v).choose_spec
+    place K (liftWorld v) = v := by
+  let : Nonempty World := ⟨.inf (RingEquiv.refl ℂ)⟩
+  exact Classical.epsilon_spec (place_surjective K v)
 
 lemma Over.lift_place [NumberField K] {f : World → α} (hf : Over K f) (w) :
     f (liftWorld (place K w)) = f w := hf (place_liftWorld _)
@@ -110,30 +110,17 @@ lemma lift_cofinite (hf : WFinite f) [NumberField K] (hK : Over K f) :
   simp_rw [hK.lift_place]
   exact hf.fin
 
-lemma zero : WFinite (fun _ => 0) :=
-  ⟨⟨⊥,inferInstance,fun _ _ _ => rfl⟩, Eventually.of_forall fun _ _ => rfl⟩
-
 lemma field₂ (hf : WFinite f) (hg : WFinite g) :
     ∃ K : Amb, NumberField K ∧ Over K f ∧ Over K g := by
   obtain ⟨K,_,hK⟩ := hf.field
   obtain ⟨L,_,hL⟩ := hg.field
   exact ⟨K ⊔ L,inferInstance,hK.mono le_sup_left,hL.mono le_sup_right⟩
 
-lemma map₂ (hf : WFinite f) (hg : WFinite g) (op : ℝ → ℝ → ℝ) (h : op 0 0 = 0) :
-    WFinite (fun w => op (f w) (g w)) := by
-  obtain ⟨K,_,hf',hg'⟩ := hf.field₂ hg
-  refine ⟨⟨K,inferInstance,fun _ _ h => congrArg₂ op (hf' h) (hg' h)⟩,?_⟩
-  filter_upwards [hf.fin,hg.fin] with p hf hg e
-  rw [hf,hg,h]
-
-lemma add (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w + g w) :=
-  hf.map₂ hg (· + ·) (by simp)
-
-lemma sub (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w - g w) :=
-  hf.map₂ hg (· - ·) (by simp)
-
-lemma const_mul (hf : WFinite f) (a : ℝ) : WFinite (fun w => a * f w) :=
-  hf.map₂ hf (fun x _ => a*x) (by simp)
+lemma add (hf : WFinite f) (hg : WFinite g) : WFinite (fun w => f w + g w) := by
+  obtain ⟨K, _, hx, hy⟩ := hf.field₂ hg
+  refine ⟨⟨K, inferInstance, fun _ _ h => congrArg₂ (· + ·) (hx h) (hy h)⟩, ?_⟩
+  filter_upwards [hf.fin, hg.fin] with p hf hg e
+  rw [hf, hg, add_zero]
 
 end WFinite
 

@@ -72,11 +72,10 @@ variable {v : FinPlace K}
 
 open Flow (Test Read Ctx Request)
 open XKit
-variable [WAPI] {k : XKit C}
+variable {k : XKit C}
 
 open scoped RealInnerProductSpace Classical
 
-omit [WAPI] in
 lemma flank_width (F : Frame S) (n : F.M) (hn : n ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
     gwidth {n+t • F.H,0,n} - gwidth {0,n} ≤ t * (flankFee F n + t / (4*‖n‖)) := by
   have unit : ‖F.H‖ = 1 := by
@@ -96,7 +95,6 @@ variable [Finite Ω] [Nonempty Ω] {x : XReel C Ω α}
 
 namespace XReel
 
-omit [WAPI] in
 lemma Ready.flank (hx : x.Ready) (F : Frame S) (n : F.M) (hn : n ≠ 0) (f : α → β) :
     x.loss (record (F.site n) f) ≤ flankFee F n * rangeLog f := by
   let T : XCfg S K α := record (F.site n) f
@@ -411,7 +409,7 @@ end XAperture
 
 open XAperture
 
-lemma XEstate.chamberAt [WAPI] {k : XKit C} (E : XEstate k)
+lemma XEstate.chamberAt {k : XKit C} (E : XEstate k)
     (α : Type) [Nonempty α] [Finite α] (F : Frame S) (N : Finset F.M) (n0 : 0 ∉ N) :
     Chamber (k.desk (stock α F C N n0).promote) F N := by
   have hx := stock α F C N n0
@@ -424,12 +422,12 @@ lemma XEstate.chamberAt [WAPI] {k : XKit C} (E : XEstate k)
     apply (E.promote hx v).zero F U i pos.hBd g
     exact (hx.watches _).proj_zero (f := id) i (wall α F C N v hn pos clip) g
 
-lemma XEstate.chamber [WAPI] {k : XKit C} (E : XEstate k)
+lemma XEstate.chamber {k : XKit C} (E : XEstate k)
     (α : Type) [Nonempty α] [Finite α] (F : Frame S) (N : Finset F.M) (n0 : 0 ∉ N) :
     ∃ d : Desk k.setup α, Chamber d F N :=
   ⟨_, E.chamberAt α F N n0⟩
 
-theorem XEstate.angular [WAPI] {k : XKit C} (E : XEstate k) : Angular k.setup where
+theorem XEstate.angular {k : XKit C} (E : XEstate k) : Angular k.setup where
   flank := E.flank
   chamber := E.chamber
 

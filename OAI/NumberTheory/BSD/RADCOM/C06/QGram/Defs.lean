@@ -34,6 +34,15 @@ structure Moments (J : PSys) : Prop where
       → f.Reads F → g.Reads G → color E.b = color F.a → color F.b = color G.a
       → color G.b = color E.a
       → ((br E.b F.a * br F.b G.a * br G.b E.a) • J {e,f,g}) 0 = -2 * (G.q * F.q * E.q).re
+  /-- Moment of a closed walk through four disjoint edges `E, F, G, H`. -/
+  four {e f g h E F G H : Edge}
+    : Disjoint e.supp f.supp → Disjoint e.supp g.supp → Disjoint e.supp h.supp →
+        Disjoint f.supp g.supp → Disjoint f.supp h.supp → Disjoint g.supp h.supp →
+        e.Reads E → f.Reads F → g.Reads G → h.Reads H →
+        color E.b = color F.a → color F.b = color G.a → color G.b = color H.a →
+        color H.b = color E.a →
+        ((br E.b F.a * br F.b G.a * br G.b H.a * br H.b E.a) • J {e,f,g,h}) 0
+      = -2 * (H.q * G.q * F.q * E.q).re
 
 /-- Quaternionic test system. -/
 structure Test (J : PSys) : Prop extends Tensorial J ∅ J, Moments J where

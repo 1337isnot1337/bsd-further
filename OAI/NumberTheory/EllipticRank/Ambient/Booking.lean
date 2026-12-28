@@ -35,7 +35,7 @@ def spines : FQ.Spines s.ink := fun _ => {
 
 end Scenery
 
-theorem booking [WAPI] (gate : Gate.Audience) (p : Program) (house : Nonempty p.theater.House)
+theorem booking (gate : Gate.Audience) (p : Program) (house : Nonempty p.theater.House)
     : ∃ s : Production, s.toProgram = p ∧ s.Inked := by
   obtain ⟨h⟩ := house
   obtain ⟨x⟩ := gate p.script h

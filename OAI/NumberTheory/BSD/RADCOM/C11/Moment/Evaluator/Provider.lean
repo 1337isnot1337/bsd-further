@@ -84,7 +84,7 @@ private def raw : Ribbon C W.Col where
   b j := quo r P j ⊚ (P.gaugeCols (c.neg j).site).inv
   c i j := W.mtrx (c.coeff i j)
 
-variable [PathFacts] (hs : T.IsSymm)
+variable (hs : T.IsSymm)
 include hs
 
 private theorem outer : (raw r P).Outer r P where
@@ -208,7 +208,7 @@ end BuildEvaluator
 
 open BuildEvaluator
 
-theorem evaluate [PathFacts] [C.Ab] [C.Length] [C.Complete]
+theorem evaluate [C.Ab] [C.Length] [C.Complete]
     [DecidableEq I] [DecidableEq Γ] {A p q} {c : Incidence A p q} {B T}
     (r : Realization c B T) (hs : T.IsSymm) (P : GaugeOp W I)
     (reg : W.Col → C.Cut → Prop) :

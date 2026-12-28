@@ -175,8 +175,6 @@ lemma b_lt : p.b n < p.a (n+1) := by
   refine lt_of_lt_of_le ?_ (p.v_le (n+1))
   exact mul_lt_mul_of_pos_right (pow_lt_pow_right₀ (by decide) (by omega)) p.hC
 
-variable [Pen.Steps]
-
 section
 
 variable {T : Tower} [T.Laws] {W : Coh} [W.Metric] [W.Strict]
@@ -243,7 +241,7 @@ lemma choice : Choice d ν (2^n*C) A (p.a 0) (p.w 0) where
 
 end Base
 
-public theorem provide [Pen.Steps] : Service where
+public theorem provide : Service where
   exists_choice hd hν hA hv := by
     obtain ⟨C, n, rfl, p⟩ := start hd hA hν hv
     exact ⟨_, _, p.choice n⟩

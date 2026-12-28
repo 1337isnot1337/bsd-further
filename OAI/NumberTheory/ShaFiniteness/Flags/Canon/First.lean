@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Flags
-public import OAI.NumberTheory.HeckeWeil.AR.ExtendedAPI
+public import OAI.NumberTheory.HeckeWeil.AR.EGap
 public import OAI.NumberTheory.HeckeWeil.AR.Rank
 import OAI.NumberTheory.HeckeWeil.AR.Layers
 

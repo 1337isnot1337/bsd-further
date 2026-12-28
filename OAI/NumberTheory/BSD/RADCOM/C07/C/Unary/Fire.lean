@@ -45,7 +45,7 @@ theorem Fire.push
   exact
     ⟨h.old.pushT _, h.support, h.widths, h.new.pushT _, h.supp, h.dom, _, _, hh.pushT _, ht.push η⟩
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem Fire.natural
     {F' G'} (h : g.Fire F G) (h' : g.Fire F' G') (hg : g.Valid) {f} (hf : F.Hom F' f)
@@ -84,7 +84,6 @@ theorem Valid.exists_fire
 
 /-- Spectator coupon, with mixed Gram law. -/
 theorem Fire.accepts
-    [Eul.GramTheory]
     (h : g.Fire F G) (hg : g.Valid) (hu : (u : Filter ℕ) ≤ atTop)
     {c : Coupon T C} (hc : c.Stage F) (flat : c.Flat F) (ha : r.a ∉ c.Z.supp) (hnb : r.b ∉ c.Z.supp)
     : ((c.spect g.U).push (UP.diag u C)).Accepts (g.Y.push (UP.diag u C)) r.x G

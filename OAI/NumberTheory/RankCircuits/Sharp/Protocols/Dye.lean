@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Load
@@ -40,7 +41,7 @@ theorem Small.cubic {w : ℝ} {B : Finset (𝓞 K)} (s : Small w B)
 namespace Mask
 
 variable {D : ℝ} {ι : K →+* F} {b : Band} {ℓ : ℝ} {m : ℕ} {w g : ℝ}
-  [Spectrum.WAPI] [IsGalois ℚ K]
+  [IsGalois ℚ K]
 
 theorem copy {x y : Batch P K} (s : Mask ι D b ℓ m w g x) (c : x.Copy y) :
     Mask ι D b ℓ m w g y :=

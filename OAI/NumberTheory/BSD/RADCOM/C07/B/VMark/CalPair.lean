@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Calibration
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.MaskTheory
 
 /-!
 # Legal pairs for calibration
@@ -76,7 +77,7 @@ lemma mem_q [T.CoreBridge] (hv : v.Valid y c K) (w U) :
   p.mem_slot hv w
 
 variable
-  [MaskTheory] [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
+  [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
   (hv : v.Valid y c K) (hm : v.Masks y) (good : ∀ p ∈ P, T.E.Good p)
 
 include hv hm good

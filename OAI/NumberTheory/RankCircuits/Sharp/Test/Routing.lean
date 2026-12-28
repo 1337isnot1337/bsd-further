@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Sharp.Test.Tags
@@ -48,7 +49,7 @@ variable {u} {soft : Bool} {m L : ℕ} {a ε : ℝ} {b c : Band}
     {msg : J → α → 𝓞 K} {band : I → Band}
     {x : I → α → 𝓞 K} {y : α → 𝓞 K}
 
-lemma tag [PrismAPI] (r : u.Routed soft m L a b c ε msg band x y)
+lemma tag (r : u.Routed soft m L a b c ε msg band x y)
     {v : FinEmb K p} (hx : ∀ i, u.Tagged v (band i) 1 (x i)) :
     u.Tagged v (b.scale L) m y := by
   intro o lo hi

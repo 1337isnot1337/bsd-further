@@ -166,32 +166,26 @@ lemma presents : Presents (worker c) := by
   choose u won sign using
     fun b => k (p.script b) (f b) (p.reading x b)
   let g0 : Guesses c := ⟨p.reading x, u⟩
-  let t0 := emit p x g0
-  -- Thus a unique witness (`t0`, `g0`) passes with valid calls.
-  have h (t : Taps c) (g : Guesses c) :
+  have unique (g : Guesses c) :
+      (g.shelf = p.reading x ∧ ∀ b, (g.sheet b).Won p.keypad (p.script b) (g.shelf b)) ↔
+        g = g0 := by
+    constructor
+    · rintro ⟨read, w⟩
+      rw [read] at w
+      exact Guesses.ext read (funext fun b => (won b _).mp (w b))
+    · rintro rfl
+      exact ⟨rfl, fun b => (won b _).mpr rfl⟩
+  -- The product of call evaluations is the indicator that all calls are valid.
+  have term (t : Taps c) (g : Guesses c) :
       (rate (p.showing, x) t (some g) : ℚ) * ∏ i, (t i).eval =
-        if t = t0 ∧ g = g0 then ∏ b, ((u b).sign : ℚ) else 0 := by
-    have iff : Pass p x g t ∧ (∀ i, (t i).Valid) ↔ t = t0 ∧ g = g0 := by
-      rw [pass_iff]
-      constructor
-      · rintro ⟨read, w, rfl⟩
-        rw [read] at w
-        have : g = g0 := Guesses.ext read (funext fun b => (won b _).mp (w b))
-        exact ⟨by rw [this], this⟩
-      · rintro ⟨rfl, rfl⟩; exact ⟨rfl, fun b => (won b _).mpr rfl, rfl⟩
+        if Pass p x g t ∧ (∀ i, (t i).Valid) then ∏ b, ((g.sheet b).sign : ℚ) else 0 := by
     simp only [rate, Pageant.showing, dec_enc, Option.isSome_some, true_and, dite_true,
-      Option.get_some]
-    split_ifs with ok uniq uniq
-    · have v := (iff.mpr uniq).2
-      simp [Call.eval, v, uniq.2, g0, cast_sign_prod]
-    · rw [← iff, not_and] at uniq
-      obtain ⟨i, e⟩ := not_forall.mp (uniq ok)
-      rw [prod_eq_zero (mem_univ i) (by simp [Call.eval, e]), mul_zero]
-    · exact (ok (iff.mpr uniq).1).elim
+      Option.get_some, Call.eval, Fintype.prod_boole, ite_and]
+    split
+    · simp [cast_sign_prod, mul_ite]
     · simp
-  simp only [worker, sum_mul, h]
-  rw [sum_eq_single_of_mem t0 (mem_univ _)]
-  · simp [sign]
-  · intro t _ ne; simp [ne]
+  -- Only g0 contributes to the inner sum, then only its emitted calls contribute.
+  simp only [worker, sum_mul, term, pass_iff, ← and_assoc, unique, ite_and]
+  simp [g0, sign]
 
 end OAI.NumberTheory.HeckeWeil.Flats.Scale.Player

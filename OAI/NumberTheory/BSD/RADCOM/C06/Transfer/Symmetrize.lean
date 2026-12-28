@@ -66,7 +66,7 @@ private theorem regular_rep
         (hg _ mn).2 i hi, mul_inv_rev, mul_assoc, FPerm.coe_mul, HMat.ren_ren]
     · exact ((hg τ n).1.on A).src
 
-theorem symmetrize [JetLaw] [W.Scaled]
+theorem symmetrize [W.Scaled]
     (h : Chorus q 1 K) (H : Subgroup FPerm) [Finite H] :
     ∃ d : State W P E, d.Symmetric 1 H ∧ ∀ s, (d.window s).Full s 1 K := by
   have fin : (H : Set FPerm).Finite := Set.toFinite _

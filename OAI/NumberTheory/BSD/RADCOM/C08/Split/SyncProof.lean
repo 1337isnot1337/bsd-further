@@ -123,23 +123,18 @@ theorem sym_good : SymSeq μ ∅ 1 (fun i t => bit (good r t i)) := ⟨
 theorem int_bad (i : ℕ) : Integrable (fun t => 1 - bit (good r t i)) μ :=
   (integrable_const _).sub ((hm.sym_good r).int i)
 
-theorem integral_bad (i : ℕ) : ∫ t, 1 - bit (good r t i) ∂μ ≤ 2 * (defect μ / r.val) := by
+theorem integral_bad (i : ℕ) : ∫ t, 1 - bit (good r t i) ∂μ ≤ defect μ / r.val := by
+  -- Exchangeability identifies each row's acceptance probability with
+  -- the expected density. Passing from eligible to good preserves that density.
+  have he : ∫ t, bit (good r t i) ∂μ = ∫ t, bit (eligible r i t) ∂μ := by
+    rw [← (hm.sym_good r).integral_avg i (by simp),
+      ← (hm.sym_eligible r).integral_avg i (by simp)]
+    exact integral_congr_ae (.of_forall fun t => density_good r t)
   have ic : Integrable (fun _ => (1 : ℝ)) μ := integrable_const _
   have ie := (hm.sym_eligible r).int i
-  have id : Integrable (freq r) μ :=
-    .of_bound (hm.meas_freq r).aestronglyMeasurable _ (.of_forall (fun _ => norm_freq ..))
-  have he : ∫ t, freq r t ∂μ = ∫ t, bit (eligible r i t) ∂μ :=
-    (hm.sym_eligible r).integral_avg i (by simp)
-  have le : ∫ t, 1 - bit (eligible r i t) ∂μ ≤ defect μ / r.val := by
-    rw [← hm.integral_score i, ← integral_div]
-    exact integral_mono (ic.sub ie) ((hm.sym_score.int i).div_const _) (fun _ => fail_bound ..)
-  calc
-    _ ≤ ∫ t, (1 - bit (eligible r i t)) + (1 - freq r t) ∂μ :=
-      integral_mono (hm.int_bad r i) ((ic.sub ie).add (ic.sub id)) (fun _ => bad_bound ..)
-    _ ≤ _ := by
-      rw [integral_add (ic.sub' ie) (ic.sub' id), integral_sub ic id, he, ← integral_sub ic ie,
-        two_mul]
-      exact add_le_add le le
+  rw [integral_sub ic ((hm.sym_good r).int i), he, ← integral_sub ic ie,
+    ← hm.integral_score i, ← integral_div]
+  exact integral_mono (ic.sub ie) ((hm.sym_score.int i).div_const _) (fun _ => fail_bound ..)
 
 theorem sym_link (i j : ℕ) : SymSeq μ ∅ 1 (fun k t => (link i j k t).val) := ⟨
   fun _ _ => norm_unit _,
@@ -168,15 +163,16 @@ theorem meas_iter (n i j : ℕ) : AEMeasurable (fun t => iter (good r t) (initia
     let y i j (t : Grid (unitary A)) := gram (good r t) (iter (good r t) (initial t) n) i j
     have my (i j : ℕ) : AEMeasurable (y i j) μ :=
       (hm.sym_good r).meas_avg_real.inv.smul (sym i j).meas_avg
-    have mw (i : ℕ) : AEMeasurable (fun t => whitening (y i i t)) μ :=
-      aemeasurable_const.sub (((my i i).sub aemeasurable_const).const_smul (1 / 2 : ℝ))
+    have mb (i : ℕ) : AEMeasurable (fun t => halfError (y i i t)) μ :=
+      ((my i i).sub aemeasurable_const).const_smul (1 / 2 : ℝ)
+    have corr := ((mb i).mul (ih i j)).add ((ih i j).mul (mb j))
     have h : Measurable fun z : (Bool × Bool) × A => if z.1.1 ∧ z.1.2 then z.2 else 1 :=
       measurable_snd.ite
         ((measurableSet_eq_fun measurable_fst.fst measurable_const).inter
           (measurableSet_eq_fun measurable_fst.snd measurable_const))
         measurable_const
     exact h.comp_aemeasurable (((hm.meas_good r i).prodMk (hm.meas_good r j)).prodMk
-      (((mw i).mul (my i j)).mul (mw j)))
+      ((my i j).sub corr))
 
 theorem meas_corrected (i j : ℕ) : AEMeasurable (corrected r i j) μ := by
   have h : AEMeasurable (fun t => fixed (good r t) (initial t) i j) μ :=
@@ -187,13 +183,14 @@ theorem meas_corrected (i j : ℕ) : AEMeasurable (corrected r i j) μ := by
 
 theorem integral_close
     : ∫ t, dist (corrected r 0 1 t) (link 0 1 0 t) ∂μ
-      ≤ 40 * r.val + defect μ + 8 * (defect μ / r.val) := by
-  have ia : Integrable (fun t => 40 * r.val + row1 0 1 0 t) μ :=
-    (integrable_const (40 * r.val)).add ((hm.sym_row1 0 1).int 0)
+      ≤ 20 * r.val + defect μ + 4 * (defect μ / r.val) := by
+  have ia : Integrable (fun t => 20 * r.val + row1 0 1 0 t) μ :=
+    (integrable_const (20 * r.val)).add ((hm.sym_row1 0 1).int 0)
   have ib : Integrable (fun t => 2 * ((1 - bit (good r t 0)) + (1 - bit (good r t 1)))) μ :=
     ((hm.int_bad r 0).add (hm.int_bad r 1)).const_mul 2
   calc
-    _ ≤ ∫ t, 40*r.val + row1 0 1 0 t + 2*((1-bit (good r t 0))+(1-bit (good r t 1))) ∂μ := by
+    _ ≤ ∫ t, 20 * r.val + row1 0 1 0 t +
+        2 * ((1 - bit (good r t 0)) + (1 - bit (good r t 1))) ∂μ := by
       apply integral_mono _ (ia.add ib) (fun _ => corrected_close ..)
       exact .of_bound
         (((hm.meas_corrected r ..).dist (measurable_link ..).aemeasurable).aestronglyMeasurable) 2
@@ -204,7 +201,7 @@ theorem integral_close
         integral_add (hm.int_bad r 0) (hm.int_bad r 1)]
       linarith only [hm.integral_bad r 0, hm.integral_bad r 1]
 
-theorem alignment {ε : ℝ} (hr : r.val ≤ ε / 64) (hdef : defect μ ≤ r.val ^ 2)
+theorem alignment {ε : ℝ} (hr : r.val ≤ ε / 32) (hdef : defect μ ≤ r.val ^ 2)
     : Nonempty (Alignment μ ε) := by
   have h1 : defect μ / r.val ≤ r.val := (div_le_iff₀ r.pos).mpr (by simpa [sq] using hdef)
   have h2 : defect μ ≤ r.val := by nlinarith only [r.pos, r.small, hdef]
@@ -254,7 +251,7 @@ end SymGrid
 public theorem unitary_alignable : Alignable (unitary A) := by
   intro ε hε
   let r : Threshold :=
-    ⟨min (1 / 1024) (ε / 64), by positivity, by linarith [min_le_left (1/1024) (ε/64)]⟩
+    ⟨min (1 / 1024) (ε / 32), by positivity, by linarith [min_le_left (1 / 1024) (ε / 32)]⟩
   refine ⟨r.val ^ 2, pow_pos r.pos _, ?_⟩
   intro μ _ hm hdef
   exact hm.alignment r (min_le_right _ _) hdef

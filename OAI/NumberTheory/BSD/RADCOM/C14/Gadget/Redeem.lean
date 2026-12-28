@@ -27,7 +27,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.C14.Gadget
 open OAI.NumberTheory.ShaFiniteness Sheet NFlag OAI.NumberTheory.HeckeWeil.Information
 open scoped Real
 
-variable {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict] [W.TensorCompat]
     {p : Param} {G α β γ : Type} [AddCommGroup G]
     {g : Gadget W p G} [Coh.Book.Enc.Laws g.book]
     {τ : ℝ} (hτ : 1 / p.L ≤ τ) (h : g.Good τ)
@@ -110,7 +110,7 @@ theorem marker {e : Dir p} (he : IsEdge e)
   exact (add_le_add a ((motion_add _ _ my.test.host _ _).trans
     (add_le_add b k))).trans_eq (by ring)
 
-theorem payout [Coh.BackLocal] {Z : Sector W (p.Labels G)} {v : W.Place}
+theorem payout {Z : Sector W (p.Labels G)} {v : W.Place}
     {A : W.C.Ob} {err : ℝ} {f : W.G.Back.NFlag} (ok : (g.lodge Z).OK v p.T err A f)
     {i j : Index p} (hne : i ≠ j)
     (close : (g.torch.spark A i f).d₁ (g.torch.spark A j f) ≤ 1 / p.P ^ 2)
@@ -142,7 +142,7 @@ end OAI.NumberTheory.BSD.RADCOM.C14.Gadget
 namespace OAI.NumberTheory.BSD.RADCOM.C14
 open Sheet
 
-theorem collision [Shelf] [BackAPI] [Coh.BackLocal] [Coh.Book.EncAPI] : Collision where
+theorem collision [Shelf] [Coh.Book.EncAPI] : Collision where
   edge n _ _ _ _ _ _ _ hτ h _ lodge win := by
     obtain ⟨i,j,A,f,ne,ok,close⟩ := Shelf.collision n lodge win (h.torch_good hτ _)
     exact ⟨_, Gadget.bits_edge ne, Gadget.payout hτ h ok ne close⟩

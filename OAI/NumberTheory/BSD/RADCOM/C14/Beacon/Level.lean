@@ -37,8 +37,6 @@ lemma int_le {f : ℝ → ℝ} {a b C : ℝ} (hab : a ≤ b)
     (∫ t in a..b, f t) ≤ (b-a) * C := by
   simpa using intervalIntegral.integral_mono_on hab hi.intervalIntegrable intervalIntegrable_const h
 
-variable [CutTheory X]
-
 lemma int_gap {a b : ℝ} (hab : a ≤ b) {x y : X}
     (hx : InCap a b x) (hy : InCap a b y) :
     (∫ t in a..b, gap (cut x t) (cut y t)) = gap x y := by

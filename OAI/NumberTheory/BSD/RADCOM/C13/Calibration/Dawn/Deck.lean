@@ -9,6 +9,7 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointOps
 import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Vertical
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Slot spectator isomorphism, with deck translation
@@ -24,11 +25,10 @@ open Pen Sheet CategoryTheory AG.Space
 variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W : Coh} [W.Coords] {P : GoodSet} [W.RRegular P]
     {h : Color} {v : VMark T h W P}
-    [VMark.JointTheory] [Pen.Laws]
 
 variable {y z z' : Finset ℕ} {c : HMat ℕ} {t : pt KB ⟶ T.E.world}
 
-omit [T.Laws] [VMark.JointTheory] [Pen.Laws] in
+omit [T.Laws] in
 lemma deck_iso (ht : IsOfFinAddOrder t) :
     (W.marker T z).IsoOn (W.marker T z) (fun a => W.deck T.E a t) (pdDom z) where
   on _ := W.deck_on ..

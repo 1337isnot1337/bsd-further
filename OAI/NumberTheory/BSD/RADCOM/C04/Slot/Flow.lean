@@ -84,30 +84,56 @@ namespace IsFlow
 variable (h : X.IsFlow Q) (s : X.Stable Q x)
 include h s
 
-private theorem comp_rad_pre {q w} (hp : p ∈ Q) (hq : q ∈ Q) (hu : u ≤ v) (hv : v ≤ w) :
-    (X.pre x).rad q v w ⊚ (X.pre x).rad p u v =
-      W.preMap (X.rad q v w ⊚ X.rad p u v) (x u) (x w) := by
-  rw [h.valid.rad_pre, h.valid.rad_pre]
-  exact (W.preMap_comp (by wt) (by wt) (s.reg u) (s.reg v) (s.reg w)
-    (s.map_eq hp hu).le (s.map_eq hq hv).le).symm
-
-theorem pre : (X.pre x).IsFlow Q where
+/-- Restricting a flow to a stable cut. The subobject and quotient cases
+differ only in the cut operation and its induced map, so both are proved
+here from the laws those operations satisfy. -/
+private theorem cut (Y : W.C.Radial)
+    (cut : W.C.Ob → W.G.Cut → W.C.Ob)
+    (map : W.C.Arr → W.G.Cut → W.G.Cut → W.C.Arr)
+    (rad_eq : ∀ p u v, Y.rad p u v = map (X.rad p u v) (x u) (x v))
+    (obj_eq : ∀ u, Y.obj u = cut (X.obj u) (x u))
+    (map_on : ∀ {f A B}, f :ₒ A ⟶ B → ∀ a b, map f a b :ₒ cut A a ⟶ cut B b)
+    (map_id : ∀ A a, map A.id a a = (cut A a).id)
+    (map_comp : ∀ {A B a b f g D c}, f :ₒ A ⟶ B → g :ₒ B ⟶ D →
+      W.Reg A a → W.Reg B b → W.Reg D c →
+      (W.η.arr f).map a ≤ b → (W.η.arr g).map b ≤ c →
+      map (g ⊚ f) a c = map g b c ⊚ map f a b)
+    (sharp_map : ∀ {p u v}, p ∈ Q → u ≤ v →
+      (W.place p).IsSharp (cut (X.obj u) (x u)) (cut (X.obj v) (x v))
+        (map (X.rad p u v) (x u) (x v))) :
+    Y.IsFlow Q where
   valid := by
     intro e
     obtain ⟨p,u,v⟩ := e
-    change (X.pre x).rad p u v :ₒ W.pre (X.obj u) (x u) ⟶ W.pre (X.obj v) (x v)
-    rw [h.valid.rad_pre]
-    wt
+    change Y.rad p u v :ₒ Y.obj u ⟶ Y.obj v
+    rw [rad_eq, obj_eq, obj_eq]
+    exact map_on (h.valid.rad p u v) _ _
   two := h.two
-  rad_self hp u := by rw [h.valid.rad_pre, h.rad_self hp, preMap_id, obj_pre]
-  rad_comp hp _ _ _ hu hv := by
-    rw [h.comp_rad_pre s hp hp hu hv, h.rad_comp hp hu hv, h.valid.rad_pre]
-  rad_comm hp hq _ _ _ _ hu hu' diff := by
-    rw [h.comp_rad_pre s hp hq hu (by linarith),
-      h.comp_rad_pre s hq hp hu' (by linarith), h.rad_comm hp hq hu hu' diff]
-  isSharp hp _ _ hu := by
-    rw [h.valid.rad_pre]
-    exact (h.isSharp hp hu).preMap (s.reg _) (s.map_eq hp hu)
+  rad_self hp u := by rw [rad_eq, h.rad_self hp, map_id, obj_eq]
+  rad_comp hp u v w hu hv := by
+    rw [rad_eq, rad_eq, rad_eq,
+      ← map_comp (by wt) (by wt) (s.reg u) (s.reg v) (s.reg w)
+        (s.map_eq hp hu).le (s.map_eq hp hv).le, h.rad_comp hp hu hv]
+  rad_comm hp hq u v v' w hu hu' diff := by
+    rename_i p q
+    rw [rad_eq, rad_eq, rad_eq, rad_eq,
+      ← map_comp (by wt) (by wt) (s.reg u) (s.reg v) (s.reg w)
+        (s.map_eq hp hu).le (s.map_eq (p := q) (u := v) (v := w) hq (by linarith)).le,
+      ← map_comp (by wt) (by wt) (s.reg u) (s.reg v') (s.reg w)
+        (s.map_eq hq hu').le (s.map_eq (p := p) (u := v') (v := w) hp (by linarith)).le,
+      h.rad_comm hp hq hu hu' diff]
+  isSharp hp u v hu := by
+    rw [rad_eq, obj_eq, obj_eq]
+    exact sharp_map hp hu
+
+theorem pre : (X.pre x).IsFlow Q :=
+  h.cut s (X.pre x) W.pre W.preMap
+    (fun p u v => h.valid.rad_pre x p u v)
+    (fun u => obj_pre X x u)
+    (fun hf a b => W.preMap_on hf a b)
+    W.preMap_id
+    W.preMap_comp
+    (fun hp hu => (h.isSharp hp hu).preMap (s.reg _) (s.map_eq hp hu))
 
 end IsFlow
 
@@ -133,30 +159,14 @@ namespace IsFlow
 variable (h : X.IsFlow Q) (s : X.Stable Q x)
 include h s
 
-private theorem comp_rad_post {q w} (hp : p ∈ Q) (hq : q ∈ Q) (hu : u ≤ v) (hv : v ≤ w) :
-    (X.post x).rad q v w ⊚ (X.post x).rad p u v =
-      W.postMap (X.rad q v w ⊚ X.rad p u v) (x u) (x w) := by
-  rw [h.valid.rad_post, h.valid.rad_post]
-  exact (W.postMap_comp (by wt) (by wt) (s.reg u) (s.reg v) (s.reg w)
-    (s.map_eq hp hu).le (s.map_eq hq hv).le).symm
-
-theorem post : (X.post x).IsFlow Q where
-  valid := by
-    intro e
-    obtain ⟨p,u,v⟩ := e
-    change (X.post x).rad p u v :ₒ W.post (X.obj u) (x u) ⟶ W.post (X.obj v) (x v)
-    rw [h.valid.rad_post]
-    wt
-  two := h.two
-  rad_self hp u := by rw [h.valid.rad_post, h.rad_self hp, postMap_id, obj_post]
-  rad_comp hp _ _ _ hu hv := by
-    rw [h.comp_rad_post s hp hp hu hv, h.rad_comp hp hu hv, h.valid.rad_post]
-  rad_comm hp hq _ _ _ _ hu hu' diff := by
-    rw [h.comp_rad_post s hp hq hu (by linarith),
-      h.comp_rad_post s hq hp hu' (by linarith), h.rad_comm hp hq hu hu' diff]
-  isSharp hp _ _ hu := by
-    rw [h.valid.rad_post]
-    exact (h.isSharp hp hu).postMap (s.reg _) (s.map_eq hp hu)
+theorem post : (X.post x).IsFlow Q :=
+  h.cut s (X.post x) W.post W.postMap
+    (fun p u v => h.valid.rad_post x p u v)
+    (fun u => obj_post X x u)
+    (fun hf a b => W.postMap_on hf a b)
+    W.postMap_id
+    W.postMap_comp
+    (fun hp hu => (h.isSharp hp hu).postMap (s.reg _) (s.map_eq hp hu))
 
 end IsFlow
 

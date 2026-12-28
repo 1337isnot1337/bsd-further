@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.EllipticRank.Rebase.Tide
+public import OAI.NumberTheory.EllipticRank.Rebase.Ember
+public import OAI.NumberTheory.EllipticRank.Rebase.Spout
 public import OAI.NumberTheory.EllipticRank.Rebase.Duo
 public import OAI.NumberTheory.EllipticRank.Rebase.Shadow
 

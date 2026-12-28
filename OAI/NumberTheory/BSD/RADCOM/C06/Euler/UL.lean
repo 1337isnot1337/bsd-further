@@ -65,7 +65,7 @@ structure Conv (U : Ultrafilter ι) (F : ∀ i, Pen T (C i)) (F' : Pen T (UP U C
     : ∃ D,
       Grid F'.supp D ∧ D.Nonempty ∧ D ⊆ F'.dom ∧ ULFits U F D ∧ ∃ a, (ul U F F'.supp D).IsoOn F' a D
 
-lemma Conv.tendsto_ep [T.Laws] [Laws] (h : Conv U F F')
+lemma Conv.tendsto_ep [T.Laws] (h : Conv U F F')
     (hf : ∀ᶠ i in (U : Filter ι), (F i).Ex) (hf' : F'.Ex)
     (A : DiffOp (HMat ℕ)) {w : ι → HMat ℕ} {W} (hw : Tendsto w U (𝓝 W)) :
     Tendsto (fun i => (A • (F i).ep Ob.rk) (w i)) U (𝓝 ((A • F'.ep Ob.rk) W)) := by
@@ -138,7 +138,7 @@ lemma Conv.joint [T.BasicLaws] (hf : Conv U F F') (hg : Conv U G G')
     exact ⟨_, iso.uncurryBox hd.toWidths he.toWidths hj'.disjoint
       (fit.act grid.toWidths ha) ha' (Set.subset_inter subset_rfl hs)⟩
 
-variable [∀ i, (C i).Linear KB] [∀ i, (C i).Compatible KB] [T.Laws] [Laws]
+variable [∀ i, (C i).Linear KB] [∀ i, (C i).Compatible KB] [T.Laws]
 
 lemma Conv.prod (hf : Conv U F F') (hg : Conv U G G')
     (hr : ∀ᶠ i in (U : Filter ι), (F i).Ready (G i)) (hr' : F'.Ready G') :

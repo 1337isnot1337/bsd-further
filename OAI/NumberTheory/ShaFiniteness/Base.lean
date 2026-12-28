@@ -46,57 +46,61 @@ theorem r_pos : 0 < u.r := by rw [r_eq]; exact Nat.two_pow_pos _
 
 instance : NeZero u.r := ⟨u.r_pos.ne'⟩
 
-def D (u : Param) : ℕ := pow2Aux ((100 * B) * u.t)
+/-- The dyadic parameters `D`, `d` and `W` below are all `2 ^ (k * t)`
+for a constant `k`; prove the shared facts once and specialize. -/
+def dyadic (k : ℕ) : ℕ := pow2Aux (k * u.t)
+
+private theorem dyadic_eq (k : ℕ) : u.dyadic k = u.r ^ k := by
+  rw [dyadic, (pow2Aux _).2, r_eq, ← pow_mul]
+  exact congrArg _ (Nat.mul_comm ..)
+
+private theorem dyadic_real (k : ℕ) : (u.dyadic k : ℝ) = u.X ^ k := by
+  rw [dyadic_eq, Nat.cast_pow]
+  rfl
+
+private theorem dyadic_pos (k : ℕ) : 0 < u.dyadic k := by
+  rw [dyadic_eq]
+  exact pow_pos u.r_pos _
+
+def D (u : Param) : ℕ := u.dyadic (100 * B)
 
 theorem D_dyadic : u.D = 2 ^ ((100 * B) * u.t) := (pow2Aux _).2
 
 /-- NB the RHS is a high power in ℕ; prefer `D_dyadic` or `D_real`
 to avoid unification hazards. -/
-theorem D_eq : u.D = u.r ^ (100 * B) := by
-  rw [r_eq, ← pow_mul, D_dyadic]
-  exact congrArg _ (Nat.mul_comm ..)
+theorem D_eq : u.D = u.r ^ (100 * B) := u.dyadic_eq _
 
-theorem D_real : (u.D : ℝ) = u.X ^ ((100 * B) : ℕ) := by
-  rw [D_eq, Nat.cast_pow]
-  rfl
+theorem D_real : (u.D : ℝ) = u.X ^ ((100 * B) : ℕ) := u.dyadic_real _
 
-theorem D_pos : 0 < u.D := by rw [D_dyadic]; exact Nat.two_pow_pos _
+theorem D_pos : 0 < u.D := u.dyadic_pos _
 
 instance : NeZero u.D := ⟨u.D_pos.ne'⟩
 
-def d (u : Param) : ℕ := pow2Aux (10000 * u.t)
+def d (u : Param) : ℕ := u.dyadic 10000
 
 theorem d_dyadic : u.d = 2 ^ (10000 * u.t) := (pow2Aux _).2
 
 /-- NB the RHS is a high power in ℕ; prefer `d_dyadic` or `d_real`
 to avoid unification hazards. -/
-theorem d_eq : u.d = u.r ^ 10000 := by
-  rw [r_eq, ← pow_mul, d_dyadic]
-  exact congrArg _ (Nat.mul_comm ..)
+theorem d_eq : u.d = u.r ^ 10000 := u.dyadic_eq _
 
-theorem d_real : (u.d : ℝ) = u.X ^ (10000 : ℕ) := by
-  rw [d_eq, Nat.cast_pow]
-  rfl
+theorem d_real : (u.d : ℝ) = u.X ^ (10000 : ℕ) := u.dyadic_real _
 
-theorem d_pos : 0 < u.d := by rw [d_dyadic]; exact Nat.two_pow_pos _
+theorem d_pos : 0 < u.d := u.dyadic_pos _
 
 instance : NeZero u.d := ⟨u.d_pos.ne'⟩
 
-def W (u : Param) : ℕ := pow2Aux (6000100 * u.t)
+def W (u : Param) : ℕ := u.dyadic 6000100
 
 theorem W_dyadic : u.W = 2 ^ (6000100 * u.t) := (pow2Aux _).2
 
 /-- NB the RHS is a high power in ℕ; prefer `W_dyadic` or `W_real`
 to avoid unification hazards. -/
-theorem W_eq : u.W = u.r ^ 6000100 := by
-  rw [r_eq, ← pow_mul, W_dyadic]
-  exact congrArg _ (Nat.mul_comm ..)
+theorem W_eq : u.W = u.r ^ 6000100 := u.dyadic_eq _
 
-theorem W_real : (u.W : ℝ) = u.X ^ (6000100 : ℕ) := by
-  rw [W_eq, Nat.cast_pow]
-  rfl
+theorem W_real : (u.W : ℝ) = u.X ^ (6000100 : ℕ) := u.dyadic_real _
 
-theorem W_pos : 0 < u.W := by rw [W_dyadic]; exact Nat.two_pow_pos _
+theorem W_pos : 0 < u.W := u.dyadic_pos _
 
 instance : NeZero u.W := ⟨u.W_pos.ne'⟩
 

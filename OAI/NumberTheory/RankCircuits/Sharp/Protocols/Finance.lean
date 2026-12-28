@@ -63,7 +63,7 @@ theorem free (h : p.soft = true) :
   simp_rw [Test.exact_pull]
   exact refocus s.msg s.read s.rig.sensor p.depth_le fun i a b m => (s.shift i a b m).mpr
 
-variable [Nonempty N] [Spectrum.WAPI] [IsGalois ℚ K] (c : p.Comfortable P ι)
+variable [Nonempty N] [IsGalois ℚ K] (c : p.Comfortable P ι)
 include c
 
 theorem cold_estimate (h : p.soft = true) :

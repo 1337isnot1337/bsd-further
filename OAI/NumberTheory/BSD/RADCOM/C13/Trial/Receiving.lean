@@ -59,8 +59,6 @@ lemma cross {U V}
   rw [ender,r.D.η.arr_mulT,r.D.η.arr_idT]
   exact Arr.map_mul_id ((r.D.η.arr_on x.opens.on).src.symm ▸ hu) hv
 
-variable [Pen.Laws]
-
 lemma vert {U V} (h : Portal (r.ver B) r.left r.tip x.f U V) :
     x.Fly (U * (r.D.η.ob r.fromPin.Z).full) (V * (r.D.η.ob r.aim.Z).full) := by
   obtain ⟨X,hX,p,c⟩ := h
@@ -101,7 +99,7 @@ lemma hori {k} (hk : k ∈ zs r.p) (g t) :
       (r.D.η.iso_arrT x.opens.iso).epi.im,on.tgt]
     rfl
 
-public lemma move [Match.Service] [LoomTheory] {τ X} (cargo : x.Cargo τ X) :
+public lemma move [Match.Service] {τ X} (cargo : x.Cargo τ X) :
     (r.D.η.arr x.ender).map (X r.ctr) = cone r.p r.aim B e L τ := by
   let ι := Option (Box ⊕ (↥(Y r.d) × r.T.E.dyadic × ℝ) ⊕ (↥(zs r.p) × r.T.E.dyadic × ℝ))
   let tag (l : Loom r.D r.T.E.dyadic) (U : r.D.G.Cut) : ι → r.D.G.Cut

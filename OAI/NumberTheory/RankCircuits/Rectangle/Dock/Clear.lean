@@ -14,7 +14,7 @@ open NSA Growth
 open NumberField WPrism
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 lemma berth_sep (s) :
     z.berth (p := p) s (Mode.sep.twist (z.sepBill s p)) ≤ z.berth s .canon := by

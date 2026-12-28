@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
 
@@ -98,7 +99,7 @@ instance : Monoid (Expr I) where
 
 end Expr
 
-/-- Raw arrow syntax. `Valid` for well-wired expressions. -/
+/-- Raw arrow syntax. `Wire.On w x y` types a wire from `x` to `y`. -/
 inductive Wire (I : Type 1)
   | id (x : Expr I)
   | zero (x y : Expr I)
@@ -114,37 +115,19 @@ inductive Wire (I : Type 1)
 
 namespace Wire
 
-def src : Wire I → Expr I
-  | .id x => x
-  | .zero x _ => x
-  | .fst x y => x ⊞ y
-  | .snd x y => x ⊞ y
-  | .inl x _ => x
-  | .inr _ y => y
-  | .add f _ => f.src
-  | .neg f => f.src
-  | .comp _ g => g.src
-  | .mul f g => f.src * g.src
-  | .swap x y => x * y
-def tgt : Wire I → Expr I
-  | .id x => x
-  | .zero _ y => y
-  | .fst x _ => x
-  | .snd _ y => y
-  | .inl x y => x ⊞ y
-  | .inr x y => x ⊞ y
-  | .add f _ => f.tgt
-  | .neg f => f.tgt
-  | .comp f _ => f.tgt
-  | .mul f g => f.tgt * g.tgt
-  | .swap x y => y * x
-
-def Valid : Wire I → Prop
-  | .add f g => f.Valid ∧ g.Valid ∧ f.src = g.src ∧ f.tgt = g.tgt
-  | .neg f => f.Valid
-  | .comp f g => f.Valid ∧ g.Valid ∧ g.tgt = f.src
-  | .mul f g => f.Valid ∧ g.Valid
-  | .id _ | .zero .. | .fst .. | .snd .. | .inl .. | .inr .. | .swap .. => True
+/-- The typing rules enforce matching endpoints at addition and composition. -/
+inductive On : Wire I → Expr I → Expr I → Prop
+  | id (x) : On (.id x) x x
+  | zero (x y) : On (.zero x y) x y
+  | fst (x y) : On (.fst x y) (x ⊞ y) x
+  | snd (x y) : On (.snd x y) (x ⊞ y) y
+  | inl (x y) : On (.inl x y) x (x ⊞ y)
+  | inr (x y) : On (.inr x y) y (x ⊞ y)
+  | swap (x y) : On (.swap x y) (x * y) (y * x)
+  | add {f g x y} : On f x y → On g x y → On (.add f g) x y
+  | neg {f x y} : On f x y → On (.neg f) x y
+  | comp {g f x y z} : On g y z → On f x y → On (.comp g f) x z
+  | mul {f g x y z u} : On f x y → On g z u → On (.mul f g) (x * z) (y * u)
 
 noncomputable def eval {C : Sheet} [C.Tensor] (a : I → C.Ob) : Wire I → C.Arr
   | .id x => (x.eval a).id

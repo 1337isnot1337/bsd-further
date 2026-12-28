@@ -50,8 +50,6 @@ private lemma anchor_eq (A : F) (t : ℝ) :
     f.see (anchor t : W A) = anchor t := by
   unfold anchor; rw [f.shift, f.zero]
 
-variable [DisplAPI.{1}]
-
 private lemma dist_stack (x x' y y') :
     dist (f.see (s.stack x y)) (f.see (s.stack x' y')) ^ 2 =
       s.p * dist (f.see x) (f.see x') ^ 2 + (1-s.p) * dist (f.see y) (f.see y') ^ 2 := by
@@ -75,8 +73,6 @@ private lemma pole_size (t : ℝ) :
   ring
 
 end
-
-variable [DisplAPI.{1}]
 
 private def diff (z : W A) : ℝ :=
   s.p * size (f.see (s.proj z)) ^ 2 + (1 - s.p) * size (f.see (s.ker z)) ^ 2
@@ -164,7 +160,7 @@ variable {X Y : F → Plate} {V : Web F} [Lat V] [AllTight V]
 variable {D : ∀ A, Desk (X A) (Y A)} {t : Double X} {u : Double Y}
 variable {pt : ∀ ⦃A⦄, X A → W A} {py : ∀ ⦃A⦄, Y A → V A}
 variable (h : Pairing D t u pt py)
-variable [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}] [∀ A, (D A).Laws]
+variable [RevalAPI.{1}] [∀ A, (D A).Laws]
 variable {f g : Tilt W} (e : f.Pair g)
 include h e
 

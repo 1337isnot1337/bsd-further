@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Back.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Basic
@@ -19,8 +20,6 @@ abbrev H (b : Frame a) (Q : HMat ℕ) := W.H (M.obj b Q)
 /-- Shortening from Q to Q-d. -/
 def short (b : Frame a) (Q d : HMat ℕ) (m : LitMult T.E) : W.G.Back.Arr :=
   (M.mult b Q d m).back
-
-variable [BackAPI]
 
 @[simp] lemma src_short (b Q d m) : (M.short b Q d m).src = M.H b Q := by
   rw [short, Arr.src_back, tgt_mult]; rfl

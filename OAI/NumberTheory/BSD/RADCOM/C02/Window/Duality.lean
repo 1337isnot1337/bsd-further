@@ -66,10 +66,6 @@ public theorem dual_dual (g : I.GLQ) : I.dual (I.dual g) = g := by
   rw [toMatrix'_dual, symm_dual, toMatrix'_dual, Matrix.transpose_transpose]
   rfl
 
-public theorem dual_refl : I.dual (.refl ..) = .refl .. := by
-  apply LinearEquiv.toLinearMap_injective
-  exact tr_id I
-
 public theorem dual_trans (g h : I.GLQ) : I.dual (g.trans h) = (I.dual g).trans (I.dual h) := by
   apply LinearEquiv.toLinearMap_injective
   exact tr_comp I g.symm.toLinearMap h.symm.toLinearMap

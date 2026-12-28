@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
+import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Linarith
@@ -15,7 +16,7 @@ closed under a family of shifts, orbit coordinates uniformly bounded
 by multiples of the normalizing coordinate.
 
 For one shift A, maximize r ≥ 0 such that A u - r u belongs to the
-cone for some normalized u. For 0 < ε ≤ 1 we solve
+cone for some normalized u. For ε > 0 we solve
 (r + ε) q = A q + a u with q normalized and 0 < a ≤ ε.
 Compactness gives an eigenvector at ε = 0. For any normalized input p
 and b > r, solving c v = A v + a p at a rate r < c < b with a > 0
@@ -76,12 +77,8 @@ lemma resolve {p} (hp : p ∈ E.slice) (x : X) {b d : ℝ} (hb : 0 < b) (hd : 0 
   have start : (d, p) ∈ K := ⟨⟨Set.right_mem_Icc.mpr hd, hp⟩, init⟩
   obtain ⟨⟨a, q⟩, ⟨⟨ha, hq⟩, hr⟩, hmin⟩ :=
     compact.exists_isMinOn ⟨_, start⟩ continuous_fst.continuousOn
-  have pos : 0 < a := by
-    apply lt_of_le_of_ne ha.1
-    intro h
-    apply above q hq
-    change 0 = a at h
-    simpa [← h] using hr
+  have pos : 0 < a := lt_of_le_of_ne ha.1 fun h =>
+    above q hq (by simpa [← (show 0 = a from h)] using hr)
   -- One more step sends the residual to a positive multiple of its shift.
   -- If the residual is nonzero, normalization strictly decreases the source.
   let r := a • p + q ∘ E.act x
@@ -166,36 +163,33 @@ lemma eigenvalue (hne : E.slice.Nonempty) (x : X) :
   have above (b) (hb : r < b) (q) (hq : q ∈ E.slice) (h : E.ok (q ∘ E.act x - b • q)) :
       False := hb.not_ge (hmax (mem (hr.1.trans hb.le) hq h))
   refine ⟨r, hr.1, ?_, above⟩
-  -- At b = r + ε the vector u needs only ε units of source.
-  -- Project the compact set of exact solutions (ε, a, q) onto ε.
-  let L : Set (ℝ × ℝ × (X → ℝ)) :=
-    (Set.Icc 0 1 ×ˢ Set.Icc 0 1 ×ˢ E.slice) ∩
-    {v | v.2.1 ≤ v.1 ∧ v.2.1 • u + v.2.2 ∘ E.act x = (r + v.1) • v.2.2}
-  have closed : IsClosed (Prod.fst '' L) := by
-    apply IsCompact.isClosed
-    apply IsCompact.image _ continuous_fst
-    apply (isCompact_Icc.prod (isCompact_Icc.prod E.compact)).inter_right
-    rw [Set.ofPred_and]
-    apply IsClosed.inter
-    · exact isClosed_le (by fun_prop) (by fun_prop)
-    · exact isClosed_eq (by fun_prop) (by fun_prop)
-  have small : Set.Ioc 0 1 ⊆ Prod.fst '' L := by
+  -- Project away the compact normalized vector. The source and the excess rate
+  -- approach zero together, so their limit also admits an exact solution.
+  have : CompactSpace E.slice := isCompact_iff_compactSpace.mp E.compact
+  let L := {v : (ℝ × ℝ) × E.slice |
+    v.1.1 • u + v.2.val ∘ E.act x = (r + v.1.2) • v.2.val}
+  have cl : IsClosed (Prod.fst '' L) := by
+    apply isClosedMap_fst_of_compactSpace
+    have cv : Continuous (fun v : (ℝ × ℝ) × E.slice => v.2.val) :=
+      continuous_subtype_val.comp continuous_snd
+    exact isClosed_eq ((continuous_fst.fst.smul continuous_const).add
+      (continuous_pi fun y => (continuous_apply (E.act x y)).comp cv))
+      ((continuous_const.add continuous_fst.snd).smul cv)
+  have zero : ((0, 0) : ℝ × ℝ) ∈ Prod.fst '' L := by
+    rw [← cl.closure_eq, Metric.mem_closure_iff]
     intro ε hε
-    have lt := lt_add_of_pos_right r hε.1
-    have init : E.ok (ε • u + u ∘ E.act x - (r + ε) • u) := by
-      rw [add_smul, add_comm, add_sub_add_right_eq_sub]
-      exact lower
-    obtain ⟨a, ha, q, hq, eq⟩ :=
-      E.resolve hu x (lt_of_le_of_lt hr.1 lt) hε.1.le (above _ lt) init
-    have a_unit : a ∈ Set.Icc (0 : ℝ) 1 := ⟨ha.1.le, ha.2.trans hε.2⟩
-    exact ⟨(ε, a, q), ⟨⟨⟨hε.1.le, hε.2⟩, a_unit, hq⟩, ha.2, eq⟩, rfl⟩
-  have zero : (0 : ℝ) ∈ Prod.fst '' L := by
-    apply closure_minimal small closed
-    rw [closure_Ioc zero_ne_one]
-    exact Set.left_mem_Icc.mpr zero_le_one
-  obtain ⟨⟨_, a, q⟩, ⟨⟨_, ha, hq⟩, le, eq⟩, rfl⟩ := zero
-  have az : a = 0 := le_antisymm le ha.1
-  exact ⟨q, ⟨hq.1, by simpa [az] using eq⟩, hq.2⟩
+    obtain ⟨δ, hd, de⟩ := exists_between hε
+    have lt := lt_add_of_pos_right r hd
+    obtain ⟨a, ha, q, hq, eq⟩ := E.resolve hu x (hr.1.trans_lt lt) hd.le (above _ lt)
+      (by rw [add_smul, add_comm, add_sub_add_right_eq_sub]; exact lower)
+    refine ⟨(a, δ), ⟨((a, δ), ⟨q, hq⟩), eq, rfl⟩, ?_⟩
+    simp only [Prod.dist_eq, Real.dist_eq, zero_sub, abs_neg,
+      abs_of_pos ha.1, abs_of_pos hd]
+    exact max_lt (ha.2.trans_lt de) de
+  obtain ⟨⟨v, q⟩, eq, hv⟩ := zero
+  change v = (0, 0) at hv
+  subst v
+  exact ⟨q.val, ⟨q.property.1, by simpa [L] using eq⟩, q.property.2⟩
 
 lemma common (hne : E.slice.Nonempty) :
     ∃ q ∈ E.slice, ∀ x y, q (E.act x y) = q x * q y := by

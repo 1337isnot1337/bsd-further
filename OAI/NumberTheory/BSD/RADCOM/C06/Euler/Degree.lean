@@ -36,7 +36,7 @@ lemma Coh.Neutral.scaler_d {X} (h : W.Neutral X) :
 
 variable [T.Laws] [W.Metric]
 
-lemma Pen.Ex.slope_lower [Steps] (h : F.Ex) (b : F.Bun) {t : ℝ}
+lemma Pen.Ex.slope_lower (h : F.Ex) (b : F.Bun) {t : ℝ}
     (hu : u ∈ F.dom) (hv : v ∈ F.dom) (hle : u ≤ v)
     (hl : (W.slope (F.obj u)).Lower t) :
     (W.slope (F.obj v)).Lower t := by
@@ -52,19 +52,18 @@ lemma Pen.Ex.slope_lower [Steps] (h : F.Ex) (b : F.Bun) {t : ℝ}
   apply stable.action hu hv (hc i)
   exact ⟨x i, hl ▸ hx i, rfl⟩
 
-lemma Pen.Ex.sunny_d [Steps] (h : F.Ex) (b : F.Bun) (hu : u ∈ F.dom)
+lemma Pen.Ex.sunny_d (h : F.Ex) (b : F.Bun) (hu : u ∈ F.dom)
     (hl : (W.slope (F.obj u)).Lower 0) : (F.ep W.d).Sunny u :=
   h.sunny_ep (fun _ _ => trivial) W.additiveOn_d hu
     (fun _ hv le => by simpa [(b hv).slope_moment] using (h.slope_lower b hu hv le hl).moment)
 
-variable [Pen.Laws] [W.Linear KB] [W.TensorCompat]
+variable [W.Linear KB] [W.TensorCompat]
 variable {Y : Tests T W.N}
 
 namespace Tests.Good
 variable (h : Y.Good)
 include h
 
-omit [Pen.Laws] in
 lemma tuned_bundle :
     Y.c.Tuned Y.J W.Bundle W.d :=
   h.tuned_d.restrict (fun _ _ => trivial) (Pen.bundle_kClosed W)
@@ -87,8 +86,6 @@ lemma positive_d (hf : F.Sound W.Bundle) (hu : u ∈ F.dom)
     (hn : W.Neutral (F.obj u)) :
     PositiveAt F.supp (F.extSys Y.c W.d) u :=
   h.positive_d_lower hf hu hn.lower
-
-variable [GramTheory]
 
 lemma gram_d_nonneg (hf : F.Sound W.Bundle) (hu : u ∈ F.dom)
     (hn : W.Neutral (F.obj u)) :

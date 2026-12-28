@@ -59,8 +59,6 @@ theorem rates :
 
 def md := m * s.D
 def lc := l * s.C
-def slopeD := 1 / (s.q * s.md)
-def slopeC := 1 / (s.q * s.lc)
 def loss := 8 * s.q * l * s.a
 
 include s in
@@ -83,36 +81,11 @@ theorem funding : (1+s.q)*s.lc ≤ (1-s.q)*s.md + s.loss := by
       _ ≤ _ := by cash
   cash unfold [lc,C,loss]
 
-private theorem curve (a x : ℝ) (ha : 0 < a) : x ≤ a + 1/a*x^2 := by
-  field_simp
-  nlinarith [sq_nonneg (x-a)]
-
-/-- Thus charge height deficit to drains and squared fluctuations
-plus fixed loss. -/
-theorem deficit (d u c : ℝ) (un : 0 ≤ u) :
-    max (u+c-d) 0 ≤ u + s.slopeC*(c-s.lc)^2 + s.slopeD*(d-s.md)^2 + s.loss := by
-  obtain ⟨cp,dp,_⟩ := s.rates
-  obtain ⟨lp,mp⟩ := s.counts
-  have qp := s.wet.q_pos
-  have ap := lt_of_lt_of_le (by positivity) s.wet.high
-  have dpos : 0 < s.md := by unfold md; positivity
-  have cpos : 0 < s.lc := by unfold lc; positivity
-  unfold slopeC slopeD
-  refine max_le ?_ (by unfold loss; positivity)
-  linarith only [curve (s.q*s.md) (-(d-s.md)) (by positivity),
-    curve (s.q*s.lc) (c-s.lc) (by positivity), s.funding]
-
-/-- Estimate total charge in expectation. -/
+/-- Bound the expected loss from drains, exit and rain fluctuations, and funding. -/
 theorem mean_fee :
-    n*s.U + s.slopeC * (l*(s.C*(s.C+1))) +
-      s.slopeD * (m*(s.D*(s.D+1))) + s.loss ≤ 20 * s.q * l * s.a := by
+    n * s.U + (s.C + 1) / s.q + (s.D + 1) / s.q + s.loss ≤ 20 * s.q * l * s.a := by
   obtain ⟨q,ql,_,_,_,bp,_⟩ := s.wet
   obtain ⟨cp,dp,_⟩ := s.rates
-  obtain ⟨lp,mp⟩ := s.counts
-  rw [show s.slopeC * (l*(s.C*(s.C+1))) = (s.C+1)/s.q by
-        unfold slopeC lc; field_simp,
-      show s.slopeD * (m*(s.D*(s.D+1))) = (s.D+1)/s.q by
-        unfold slopeD md; field_simp]
   have d : s.D ≤ s.C := by cash unfold [D]
   have c : s.C + 1 ≤ 2*s.a := by cash unfold [C]
   have u : n * s.U ≤ 2*s.q*l*s.a := by
@@ -137,6 +110,23 @@ theorem iid_enlarge {I J : Type} [Fintype I] [Fintype J]
   intro z
   simp only [iid,Die.pi,Die.pair,Fintype.prod_sum_type]
   rfl
+
+/--
+For positive q and μ, if the mean square deviation from μ is μ(r + 1),
+then the deviation beyond qμ in either direction is bounded by a
+nonnegative function of mean (r + 1)/q.
+-/
+private theorem boundary_error {X : Type} {p : Die X} {f : X → ℝ} {μ r q : ℝ}
+    (hq : 0 < q) (hμ : 0 < μ)
+    (variance : p.Mean (fun z => (f z - μ)^2) (μ * (r + 1))) :
+    ∃ e, p.Mean e ((r + 1) / q) ∧ ∀ z, 0 ≤ e z ∧ |f z - μ| ≤ q * μ + e z := by
+  refine ⟨fun z => (q * μ)⁻¹ * (f z - μ)^2, ?_, ?_⟩
+  · rw [show (r + 1) / q = (q * μ)⁻¹ * (μ * (r + 1)) by field_simp]
+    exact variance.scale _
+  intro z
+  refine ⟨by positivity, ?_⟩
+  field_simp
+  nlinarith [sq_nonneg (|f z - μ| - q * μ), sq_abs (f z - μ)]
 
 namespace Patch
 
@@ -166,32 +156,45 @@ theorem storm {A : I → ℝ} (h : ∀ i, 0 ≤ A i) (s : Sky l m n)
       rw [hx]; exact ur
     · intro i k; change ratio s.D = _ * ratio (A (P.y i k))
       rw [hy]; exact dr
-  have d : (iid B).Mean (fun z => (P.drops z - s.md)^2) (m*(s.D*(s.D+1))) := by
+  have d : (iid B).Mean (fun z => (P.drops z - s.md)^2) (s.md * (s.D + 1)) := by
     have t := iid_second nn P.first.ih
     have e (j) : B (P.first.h j) = s.D := rfl
-    simpa [e,drops,Sky.md] using t
+    simpa [e, drops, Sky.md, mul_assoc] using t
   have u : (iid B).Mean P.drains (n*s.U) := by
     have e (j) : B (P.last.h j) = s.U := rfl
     unfold drains
     simpa [e] using iid_first nn P.last.h
-  have c : (iid B).Mean (fun z => (P.exit z - s.lc)^2) (l*(s.C*(s.C+1))) := by
+  have c : (iid B).Mean (fun z => (P.exit z - s.lc)^2) (s.lc * (s.C + 1)) := by
     have t := stable.mean
       (v := fun z => ((∑ i, (z (P.last.v i):ℝ)) - ∑ i, B (P.last.v i))^2) (iid_second nn P.last.iv)
     have e (j) : B (P.last.v j) = s.C := rfl
-    simpa [e,exit,Sky.lc] using t
+    simpa [e, exit, Sky.lc, mul_assoc] using t
   have w : (iid B).Mean (fun z => (P.win (z ∘ Sum.inl):ℝ)) p :=
     iid_enlarge (f := fun z => (P.win z:ℝ)) A _ hp
   have x : (iid B).Mean (fun z => ∑ i, ∑ j, (z (P.last.bulk i j):ℝ)) (l*(n*s.a)) := by
     have e i j : B (P.last.bulk i j) = s.a := hx i j
     simpa [e] using Mean.sum (fun i => iid_first nn (P.last.bulk i))
-  have fee := ((u.add (c.scale s.slopeC)).add (d.scale s.slopeD)).add
-    (mean_const (iid B) s.loss)
+  obtain ⟨lp, mp⟩ := s.counts
+  have qp := s.wet.q_pos
+  obtain ⟨ec, mc, hc⟩ := boundary_error qp (show 0 < s.lc from mul_pos lp cp) c
+  obtain ⟨ed, md, hd⟩ := boundary_error qp (show 0 < s.md from mul_pos mp dp) d
+  -- Only an upward fluctuation at the exit or a downward one in the rain can hurt.
+  have deficit (z) :
+      max (P.drains z + P.exit z - P.drops z) 0 ≤ P.drains z + ec z + ed z + s.loss := by
+    refine max_le ?_ ?_
+    · linarith only [(abs_le.mp (hc z).2).2, (abs_le.mp (hd z).2).1, s.funding]
+    · have un : 0 ≤ P.drains z := sum_nonneg fun _ _ => Nat.cast_nonneg _
+      have ap := lt_of_lt_of_le (by positivity) s.wet.high
+      have loss : 0 ≤ s.loss := by
+        unfold Sky.loss
+        positivity
+      exact add_nonneg (add_nonneg (add_nonneg un (hc z).1) (hd z).1) loss
+  have fee := ((u.add mc).add md).add (mean_const (iid B) s.loss)
   have cmp := x.le (w.add (fee.scale n)) fun z =>
     (P.gather z).trans (by
       apply add_le_add le_rfl
       rw [mul_comm _ (n:ℝ)]
-      exact mul_le_mul_of_nonneg_left
-        (s.deficit _ _ _ (sum_nonneg fun _ _ => Nat.cast_nonneg _)) (Nat.cast_nonneg _))
+      exact mul_le_mul_of_nonneg_left (deficit z) (Nat.cast_nonneg _))
   linarith only [cmp,mul_le_mul_of_nonneg_left s.mean_fee (Nat.cast_nonneg n)]
 
 end Patch

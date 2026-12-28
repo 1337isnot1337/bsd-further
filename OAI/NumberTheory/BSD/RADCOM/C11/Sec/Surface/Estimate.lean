@@ -22,7 +22,6 @@ variable
   {C : Sheet} [C.Linear KB] [C.Length] [C.Complete] [C.Reg]
   {V : C.Ob} {I J Λ : Type} [Fintype I] [Fintype J] [Fintype Λ]
   (p : SitePlane I J) (g : Grid V I Λ) (A : Atlas I Λ)
-  [CodeFacts]
 
 namespace Grid
 
@@ -88,7 +87,7 @@ variable (F : J → C.Cut) (a : J → ℝ)
 def cap (T : Trial A p.y) (Y : C.Cut) : ℝ :=
   T.score g Y + (∑ j, a j * (p.r j : ℝ)^2 * len (Y ⊓ F j)) + p.k * len Y
 
-omit [C.Reg] [CodeFacts] [Fintype Λ] in
+omit [C.Reg] [Fintype Λ] in
 lemma cap_mono (ha : ∀ j, 0 ≤ a j)
     (T : Trial A p.y) (hk : T.H.deg ≤ p.k) :
     Monotone (p.cap g A F a T) := by
@@ -105,7 +104,7 @@ lemma cap_mono (ha : ∀ j, 0 ≤ a j)
 variable {a}
 local notation "P" => p.amplify a
 
-omit [Fintype I] [CodeFacts] in
+omit [Fintype I] in
 private lemma r_sum (ha : ∀ j, 0 ≤ a j) (n) (f : J → ℝ) (hf : ∀ j, 0 ≤ f j) :
     ∑ i, ((P n).r i : ℝ)^2 * f i.1 ≤
       vol n * ∑ j, a j * (p.r j : ℝ)^2 * f j := by

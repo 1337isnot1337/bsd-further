@@ -18,7 +18,7 @@ open HX
 namespace Boat
 open Params
 set_option linter.unusedSectionVars false
-variable [PrismAPI] (z : Boat) [Fair z] {p : HPrime}
+variable (z : Boat) [Fair z] {p : HPrime}
 variable {z} {s t : Slot} {k : ℕˢ}
 
 namespace Hinge

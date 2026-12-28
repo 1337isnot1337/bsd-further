@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Rank.Defs
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Entries
+import OAI.NumberTheory.BSD.RADCOM.QMat.Analysis
 
 /-!
 # Pseudoinverses
@@ -41,30 +42,13 @@ structure ElimClosed {C : Type} (P : ∀ {ι κ : Type}, QMat ι κ → (ι → 
 
 variable {C : Type} {P : ∀ {ι κ : Type}, QMat ι κ → (ι → C) → (κ → C) → Prop}
 
-private theorem rowGram_ne_zero {v : QRow κ} (hv : v ≠ 0) : v * v.adj ≠ 0 := by
-  intro h
-  have ht : ((v * v.adj) () ()).re = 0 := by simp [h]
-  obtain ⟨s, hs⟩ := v.exists_cols
-  rw [mul_apply_of_cols hs, re_sum] at ht
-  simp only [adj_apply, Quaternion.self_mul_star, Quaternion.re_coe] at ht
-  have ht :=
-    (Finset.sum_eq_zero_iff_of_nonneg
-      (f := fun i => Quaternion.normSq (v () i))
-      (fun i _ => Quaternion.normSq_nonneg)).mp ht
-  apply hv
-  refine ext fun
-    | (), i => ?_
-  by_contra hi
-  change v () i ≠ 0 at hi
-  exact hi (Quaternion.normSq_eq_zero.mp (ht i (hs hi)))
-
 private theorem ElimClosed.singleRow (hp : ElimClosed P) {v : QRow κ} {a b} (hv : P v a b)
     : ∃ u : QCol κ, P u b a ∧ (u * v).adj = u * v ∧ v * (u * v) = v := by
   obtain rfl | h := eq_or_ne v 0
   · exact ⟨0, hp.zero .., by simp, by simp⟩
   let q := (v * v.adj) () ()
   have hq : scalar q = v * v.adj := scalar_entry_self _
-  have hne : q ≠ 0 := by rw [Ne, ← scalar_eq_zero, hq]; exact rowGram_ne_zero h
+  have hne : q ≠ 0 := by rwa [Ne, ← scalar_eq_zero, hq, mul_self_adj_eq_zero]
   have hs : star q = q := by rw [← scalar_inj, ← adj_scalar, hq, adj_mul, adj_adj]
   refine ⟨v.adj * scalar q⁻¹, hp.mul (hp.adj hv) (hp.inv ?_), ?_, ?_⟩
   · rw [hq]; exact hp.mul hv (hp.adj hv)
@@ -121,11 +105,10 @@ private theorem ElimClosed.elimRows (hp : ElimClosed P) {A : QMat ι κ} {a b} (
       rw [← adj_eq_iff, adj_mul, hsymm', hsymm, mul_assoc]
       have h : B * p = 0 := by unfold B; rw [sub_mul, mul_assoc, hidem, sub_self]
       rw [h, mul_zero, adj_zero]
-    have hYA : A * (Y * B) = B := by
-      calc
-        _ = (B + A * p) * (Y * B) := by rw [show B + A * p = A from sub_add_cancel ..]
-        _ = B := by rw [add_mul, hfix, mul_assoc, ho, mul_zero, add_zero]
-    rw [hXA, mul_add, hYA]
+    -- The residual projector kills the part removed from A.
+    have hres : (A - A * p) * (Y * B) = B := hfix
+    rw [sub_mul, mul_assoc A p, ho, mul_zero, sub_zero] at hres
+    rw [hXA, mul_add, hres]
     exact sub_add_cancel ..
 
 private theorem ElimClosed.exists_isPinv (hp : ElimClosed P) {A : QMat ι κ} {a b} (hA : P A a b)

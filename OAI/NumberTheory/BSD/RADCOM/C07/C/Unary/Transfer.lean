@@ -32,7 +32,7 @@ lemma _root_.OAI.NumberTheory.BSD.RADCOM.Pen.pushT_fine [H.Linear KB] [I.Linear 
     (push_linear L (F.all_dom L)).mp h.linear, h.nonempty⟩, fun h => h.pushT L⟩
 
 section
-variable [T.Laws] [Laws] [H.Tensor] [H.Linear KB] [H.Ab] [H.Biexact] [H.Compatible KB]
+variable [T.Laws] [H.Tensor] [H.Linear KB] [H.Ab] [H.Biexact] [H.Compatible KB]
   [I.Tensor] [I.Linear KB] [I.Ab] [I.Biexact] [I.Compatible KB]
   (L : H.Map I) [L.Total] [L.PP] [L.Linear KB] [L.Sym]
 
@@ -100,7 +100,7 @@ lemma Pose.arr_on (S : Pose η D T r U)
   have := hf.on hd
   wt
 
-variable [T.Laws] [Laws] [H.Tensor]
+variable [T.Laws] [H.Tensor]
   [G.Linear KB] [G.Ab] [G.Compatible KB] [G.Biexact] [G.Rectangle]
   [H.Linear KB] [H.Ab] [H.Compatible KB] [H.Biexact]
   [D.Total] [D.PP] [D.Sym] [D.StrictMul]

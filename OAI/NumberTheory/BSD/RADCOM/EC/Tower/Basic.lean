@@ -134,9 +134,6 @@ end Bpf
 
 namespace Pencil
 
-lemma symm (h : T.Pencil W s t) : T.Pencil W t s :=
-  ⟨h.right, h.left, h.bpf.symm⟩
-
 section Basic
 
 variable [T.BasicLaws]
@@ -159,10 +156,6 @@ variable [T.Laws]
 
 lemma nonneg (h : T.Pencil W s t) : 0 ≤ W :=
   h.ne.elim (T.nonneg h.left) (T.nonneg h.right)
-
-lemma kernel {a b : T.A} (h : T.Pencil W s t) (ha : a ∈ T.H V) (hb : b ∈ T.H V)
-    (he : s*b = t*a) : ∃ u ∈ T.H (V-W), a = s*u ∧ b = t*u :=
-  T.pencil_kernel h ha hb he
 
 end Pencil
 

@@ -46,7 +46,7 @@ private lemma coneIdx_eq (v : VMark T h W P) (k p A C x) :
     coneIdx v k p A C x.b = (fr v k p A C x).cone k.price k.B :=
   Net.cone_singleton _ _ _ k.valid
 
-variable [W.TorComplete] [LoomTheory]
+variable [W.TorComplete]
 
 section Pointwise
 variable (S : Session v p K) (g : k.Good) (f : Split p A C)
@@ -119,7 +119,6 @@ private lemma cone_dist {I : Finset (h.curve T.E).dyadic} (hne : I.Nonempty)
 
 end Pointwise
 
-omit [LoomTheory] in
 private lemma comap_inf' {D : Sheet} (f : D.Arr) {ι : Type*} {s : Finset ι}
     (hne : s.Nonempty) (u : ι → D.Cut) :
     f.comap (s.inf' hne u) = s.inf' hne (fun i => f.comap (u i)) := by
@@ -127,7 +126,6 @@ private lemma comap_inf' {D : Sheet} (f : D.Arr) {ι : Type*} {s : Finset ι}
   | singleton => simp
   | cons i s hi hs ih => rw [Finset.inf'_cons hs, Finset.inf'_cons hs, Arr.comap_inf, ih]
 
-omit [LoomTheory] in
 private lemma comap_sup {D : Sheet} {f : D.Arr} (iso : f.Iso) {ι : Type*}
     (s : Finset ι) (u : ι → D.Cut) :
     f.comap (s.sup u) = s.sup (fun i => f.comap (u i)) := by

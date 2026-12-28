@@ -160,8 +160,6 @@ theorem len (h : ℓ.Congr f g) : ℓ.arr (f - g) = 0 := h.null.eq_zero
 theorem trans (h₁ : ℓ.Congr f g) (h₂ : ℓ.Congr g k) : ℓ.Congr f k :=
   ⟨h₁.par.trans h₂.par, by rw [← Arr.sub_chain h₁.par h₂.par]; exact h₁.null.add h₂.null⟩
 
-instance : Trans ℓ.Congr ℓ.Congr ℓ.Congr := ⟨trans⟩
-
 theorem comp_left (h : ℓ.Congr f g) (k) : ℓ.Congr (k ⊚ f) (k ⊚ g) :=
   ⟨⟨h.par.1,rfl⟩, by rw [← Arr.comp_sub k h.par]; exact h.null.comp_left k⟩
 

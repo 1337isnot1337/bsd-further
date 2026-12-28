@@ -82,8 +82,6 @@ lemma pool_tor {deck} (tor : ∀ c ∈ deck, s.Tor c)
   gcongr
   exact base c hc
 
-variable [AngleAPI.{1,0}]
-
 /-! ## Cheap old flags -/
 
 open OAI.NumberTheory.HeckeWeil.M.Gauss
@@ -176,7 +174,7 @@ lemma finite_ready : {j | (s.play j).Ready}.Finite := by
   change (s.play j).Ready at hj
   exact_mod_cast (hj.scale i).trans (Real.log_le_self hj.np.le)
 
-theorem start [AngleAPI.{1,0}] (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j) :
+theorem start (ε : (Axis g → ℕ) → ℝ) (hε : ∀ j, 0 < ε j) :
     ∃ x, ∀ j, (s.play j).Ready →
       ∀ {todo deck}, (s.play j).Usable todo deck →
       (∀ c ∈ deck, s.Tor c) → (∀ c ∈ deck, c.x ≤ x) →

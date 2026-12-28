@@ -95,10 +95,11 @@ theorem isHeight : IsHeight S h where
 
 end Proto
 
-instance resetAPI : ResetAPI where
-  exists_height hq := by
-    obtain ⟨h, H, b⟩ := hq.proto
-    exact ⟨h, H.isHeight, H.toWitnessed, b⟩
-  robust := Witnessed.robust
+/-- A feasible family has a height with lower bounds, witnesses and the quoted prices. -/
+theorem Feasible.exists_height {q : Quotes S} (hq : Feasible T q) :
+    ∃ h : HeightFn S, IsHeight S h ∧ Witnessed T h ∧
+      ∀ {A} {x : S.X A} {a : ℝ}, q x a → h x ≤ ↑a := by
+  obtain ⟨h, H, b⟩ := hq.proto
+  exact ⟨h, H.isHeight, H.toWitnessed, b⟩
 
 end OAI.NumberTheory.HeckeWeil.G

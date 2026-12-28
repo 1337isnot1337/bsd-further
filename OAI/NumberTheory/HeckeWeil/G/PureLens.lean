@@ -28,7 +28,7 @@ lemma half_probe (p : prism W) (he : p.val ∈ (prism W).extremePoints ℝ)
   rw [← q]
   exact (mul_inv_cancel_left₀ hm.ne' _).symm
 
-variable [RevalAPI.{1}] [DisplAPI.{1}] (p : prism W)
+variable [RevalAPI.{1}] (p : prism W)
 
 lemma seeAnchor (t : ℝ) : see p (A := A) (anchor t) = anchor t := by
   rw [anchor, seeShift, seeZero, anchor]

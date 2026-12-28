@@ -32,26 +32,4 @@ structure PacketCuts (y : Finset ℕ) : Prop where
   pec {i} : i ∈ y → ∀ B w g b, (v.vertical B w).PEC (packetTail y i b) (v.packetKer B w i g b)
   dp {i} {A : HMat ℕ} : i ∈ y → A.DP y → ∀ B w g b, v.packetKer B w i g b A = v.q.axes A i B w g b
 
-class VerticalTheory : Prop where
-  packet
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {h : Color} {v : VMark T h W P} {y c K} (hv : v.Valid y c K)
-    (good : ∀ p ∈ P, T.E.Good p)
-    : v.PacketCuts y
-  packet_spec
-    {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
-    {W : Coh} [W.Coords] [W.TorComplete]
-    {P : GoodSet} [W.RRegular P]
-    {h : Color} {v : VMark T h W P} {y c K} (hv : v.Local y c K)
-    (good : ∀ p ∈ P, T.E.Good p)
-    {p : Nat.Primes} {d : ℝ} (hp : p ∈ P) (hd : 0 ≤ d)
-    {i} (hi : i ∈ y)
-    (B w g b)
-    : (v.vertical B w).SpecPEC (packetTail y i b) (v.packetKer B w i g b) (W.place p) d
-
-alias Valid.packetCuts := VerticalTheory.packet
-alias Local.packet_spec := VerticalTheory.packet_spec
-
 end OAI.NumberTheory.BSD.RADCOM.VMark

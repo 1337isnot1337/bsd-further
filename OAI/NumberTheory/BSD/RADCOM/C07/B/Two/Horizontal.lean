@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Matches
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Total
@@ -109,8 +109,6 @@ lemma iso_shearMap (E : Curve) (hb : 0 < b) (hn : 0 < n) :
   apply W.η.iso_arrT
   exact ⟨Arr.mono_of_left_inv (h₁.trans (by rw [W.src_hpull])),
     Arr.epi_of_right_inv (h₂.trans (by rw [W.tgt_hpull, p.pull_plain]))⟩
-
-variable [Coh.HJetAPI]
 
 lemma map_shearMap {E : Curve} (hc : color p.i = h)
     (hb : 0 < b) (hr : 0 ≤ r) (hn : r < n) (g : (h.curve E).dyadic) :

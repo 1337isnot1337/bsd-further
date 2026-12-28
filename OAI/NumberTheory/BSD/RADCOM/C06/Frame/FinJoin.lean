@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Join
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Scaling
@@ -85,14 +86,14 @@ lemma ok_swap_local (s : Sw (↑p ∪ ↑q) x y) (d : Apart p q) (hu : Ok p u) :
   · exact hu.swap s
   rwa [ok_swap_away (d.symm.disj subset_rfl subset_rfl) s hu]
 
-lemma box_cofinal [Pen.Steps] (d : Disjoint p q) :
+lemma box_cofinal (d : Disjoint p q) :
     Pen.Cofinal (marks (p ∪ q)) (Pen.boxDom (box p) (box q)) := by
   rw [marks_union]
   exact ((box_domain p).cofinal ⟨_, Ok.zero⟩).boxDom
     ((box_domain q).cofinal ⟨_, Ok.zero⟩) (disjoint_marks d)
 
 section
-variable [T.Laws] [Pen.Laws] [C.Linear KB] [C.Tensor]
+variable [T.Laws] [C.Linear KB] [C.Tensor]
 
 private lemma extend_twist (d : Apart p q) (h : OnBox (p ∪ q) P)
     (j : P.Joint (A.pen p) (B.pen q))
@@ -156,7 +157,7 @@ private lemma tame_join [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength]
     Finset.card_union_of_disjoint dj, pow_add, mul_mul_mul_comm _ _ (A.obj _).rk,
     ← a hp _ ht, ← b hq _ ht]
 
-variable [T.Laws] [Pen.Laws] [C.Linear KB] [C.Tensor]
+variable [T.Laws] [C.Linear KB] [C.Tensor]
 
 private lemma fin_pen [C.Biexact] [C.Reg] [C.Compatible KB]
     (d : Disjoint p q) (a : A.Valid p) (b : B.Valid q) :

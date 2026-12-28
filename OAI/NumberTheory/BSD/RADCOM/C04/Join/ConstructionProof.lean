@@ -21,12 +21,12 @@ namespace OAI.NumberTheory.BSD.RADCOM.C04
 open Join FA Lift OAI.NumberTheory.HeckeWeil AR Coh Filter
 
 public theorem construction
-    [RecognitionAPI.{1}] [StrikeAPI] [AngleAPI.{1, 0}] [LogChebot] [Jet.GeometryAPI]
-    [ScoreAPI.{1}] [DisplAPI.{1}] [CutAPI.{1}] [Tape.Approximation] [First.Factory]
+    [RecognitionAPI.{1}] [LogChebot]
+    [Tape.Approximation] [First.Factory]
     [BookData.Creation] [C03.Casting.Theory] [Graph.CastGoal] [BookData.Casting] [Sep.Casting]
     [RescaleAPI.{1}] [TrimTheory] [Limit.Theory.{0}] [Sep.Transfer] [Sep.UPTransfer.{0}]
     [BookData.Compact.{0}] [BookData.Keep] [Outer.{0}]
-    [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [JetLaw] [Sep.Keep]
+    [SatTheory] [ReturnTheory.{0}] [RestrictionTheory] [Sep.Keep]
     : Construction where
   simultaneous s ne := by
     have hp : ∀ᶠ p in cofinite, ∀ E ∈ s, E.PGood p :=

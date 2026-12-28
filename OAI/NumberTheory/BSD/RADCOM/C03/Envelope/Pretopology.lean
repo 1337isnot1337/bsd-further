@@ -1,14 +1,11 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedBasic
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.PreaddPlus
 
 @[expose] public section
 noncomputable section
 
 namespace OAI.NumberTheory.BSD.RADCOM.Builder.Preadd
-
-open Sheet
 
 -- Working in Type 1 as for Sheet.
 variable {O : Type 1} {Hom : O → O → Type 1}
@@ -35,34 +32,13 @@ structure Pretopology where
   factor {A B} (f : Hom A B) :
     ∃ (C : O) (e : Hom A C) (m : Hom C B),
       Cover e ∧ P.LeftCancel m ∧ P.comp m e = f
-  weak_pullback {A B X} (f : Hom A X) (g : Hom B X) :
-    ∃ (C : O) (p : Hom C A) (q : Hom C B), P.comp f p = P.comp g q ∧
-      ∀ ⦃D⦄ (u : Hom D A) (v : Hom D B),
-        P.comp f u = P.comp g v →
-        ∃ w, P.comp p w = u ∧ P.comp q w = v
+  weak_kernel {A B} (f : Hom A B) :
+    ∃ (K : O) (i : Hom K A), P.comp f i = 0 ∧
+      ∀ ⦃D⦄ (u : Hom D A), P.comp f u = 0 → ∃ w, P.comp i w = u
 
 namespace Pretopology
 variable {P}
 variable (T : P.Pretopology)
-
-/-- A realization where the category itself is the full Sheet, covers
-become concrete epis. -/
-structure Rep (S : Sheet) where
-  obj : O → S.Ob
-  arr {A B} : Hom A B → S.Arr
-  obj_bij : Function.Bijective obj
-  arr_on {A B} (f : Hom A B) : arr f :ₒ obj A ⟶ obj B
-  faithful {A B} : Function.Injective (@arr A B)
-  full {A B} (g : S.Arr) :
-    g :ₒ obj A ⟶ obj B → ∃ f : Hom A B, arr f = g
-  arr_id (A) : arr (P.id A) = (obj A).id
-  arr_comp {A B C} (g : Hom B C) (f : Hom A B) :
-    arr (P.comp g f) = arr g ⊚ arr f
-  arr_add {A B} (f g : Hom A B) : arr (f + g) = arr f + arr g
-  obj_plus (A B) : obj (P.plus A B) = obj A ⊞ obj B
-  arr_fst (A B) : arr (P.fst A B) = (obj A).fst (obj B)
-  arr_snd (A B) : arr (P.snd A B) = (obj A).snd (obj B)
-  epi {A B} (e : Hom A B) : T.Cover e → (arr e).Epi
 
 /-! ## Subobject lattice -/
 
@@ -125,6 +101,18 @@ theorem image_comp_cover (f : Hom A X) (e : Hom B A) (he : T.Cover e) :
   le_antisymm (T.image_comp_le f e)
     ((T.image_le ..).mpr ⟨_, e, P.id B, he, by rw [P.comp_id]⟩)
 
+/-- The mono in a cover-mono factorization represents the same cut. -/
+theorem represent_mono (U : T.Sieve X) :
+    ∃ (B : O) (m : Hom B X), P.LeftCancel m ∧ T.image m = U := by
+  obtain ⟨_, f, rfl⟩ := T.represent U
+  obtain ⟨_, e, m, he, hm, rfl⟩ := T.factor f
+  exact ⟨_, m, hm, (T.image_comp_cover m e he).symm⟩
+
+/-- Inclusion in the image of a mono gives an actual factorization. -/
+theorem factor_through {f : Hom A X} {m : Hom B X} (hm : P.LeftCancel m)
+    (h : T.image f ≤ T.image m) : ∃ k, P.comp m k = f :=
+  (h B m ⟨hm, P.id B, P.comp_id m⟩).2
+
 theorem image_comp_mono (f : Hom A X) {u : Hom B A} {v : Hom C A}
     (H : T.image u ≤ T.image v) :
     T.image (P.comp f u) ≤ T.image (P.comp f v) := by
@@ -179,22 +167,27 @@ theorem push_top (f : Hom A B) :
 
 theorem pulled (f : Hom A X) (V : T.Sieve X) :
     ∃ W, ∀ U, T.push f U ≤ V ↔ U ≤ W := by
-  obtain ⟨B, g, rfl⟩ := T.represent V
-  obtain ⟨C, p, q, fp, lift⟩ := T.weak_pullback f g
+  obtain ⟨B, m, hm, rfl⟩ := T.represent_mono V
+  -- The inverse image consists of first coordinates of solutions to f x = m y.
+  obtain ⟨K, i, hi, lift⟩ := T.weak_kernel (P.copair f (-m))
+  let p := P.comp (P.fst A B) i
   refine ⟨T.image p, fun U => ?_⟩
   obtain ⟨D, u, rfl⟩ := T.represent U
   rw [T.push_image]
   constructor
-  · intro H
-    obtain ⟨E, e, h, he, eq⟩ := (T.image_le ..).mp H
-    rw [P.comp_assoc] at eq
-    obtain ⟨w, pw, _⟩ := lift _ _ eq
-    rw [← T.image_comp_cover u e he, ← pw]
-    exact T.image_comp_le p w
-  · intro H
-    apply (T.image_comp_mono f H).trans
-    rw [fp]
-    exact T.image_comp_le g q
+  · intro h
+    obtain ⟨v, hv⟩ := T.factor_through hm h
+    have ker : P.comp (P.copair f (-m)) (P.pair u v) = 0 := by
+      rw [P.copair_pair, P.neg_comp, hv, add_neg_cancel]
+    obtain ⟨w, hw⟩ := lift _ ker
+    simpa only [p, P.comp_assoc, hw, P.fst_pair] using T.image_comp_le p w
+  · intro h
+    apply (T.image_comp_mono f h).trans
+    rw [Preadd.copair, P.add_comp, P.comp_assoc, P.comp_assoc, P.neg_comp,
+      ← sub_eq_add_neg, sub_eq_zero] at hi
+    unfold p
+    rw [hi]
+    exact T.image_comp_le _ _
 
 def pull (f : Hom A X) (V : T.Sieve X) : T.Sieve A :=
   (T.pulled f V).choose
@@ -206,34 +199,27 @@ theorem adj (f : Hom A X) : GaloisConnection (T.push f) (T.pull f) :=
 
 theorem meet (U V : T.Sieve X) :
     ∃ W, W ≤ U ∧ W ≤ V ∧ ∀ R, R ≤ U → R ≤ V → R ≤ W := by
-  obtain ⟨A, f, rfl⟩ := T.represent U
+  obtain ⟨A, f, hf, rfl⟩ := T.represent_mono U
   refine ⟨T.push f (T.pull f V), ?_, (T.adj f).l_u_le _, fun R hr hrs => ?_⟩
   · rw [← T.push_top]
     exact (T.adj f).monotone_l le_top
   obtain ⟨D, r, rfl⟩ := T.represent R
-  obtain ⟨E, e, h, he, eq⟩ := (T.image_le ..).mp hr
-  rw [← T.image_comp_cover r e he, eq, ← T.push_image] at hrs ⊢
+  obtain ⟨h, rfl⟩ := T.factor_through hf hr
+  rw [← T.push_image] at hrs ⊢
   exact (T.adj f).monotone_l ((T.adj f _ _).mp hrs)
 
 theorem join (U V : T.Sieve X) :
     ∃ W, U ≤ W ∧ V ≤ W ∧ ∀ R, U ≤ R → V ≤ R → W ≤ R := by
   obtain ⟨A, f, rfl⟩ := T.represent U
   obtain ⟨B, g, rfl⟩ := T.represent V
-  let h := P.comp f (P.fst A B) + P.comp g (P.snd A B)
-  refine ⟨T.image h, ?_, ?_, ?_⟩
-  · have : P.comp h (P.inl A B) = f := by
-      simp [h, P.add_comp, P.comp_assoc]
-    rw [← this]
-    exact T.image_comp_le _ _
-  · have : P.comp h (P.inr A B) = g := by
-      simp [h, P.add_comp, P.comp_assoc]
-    rw [← this]
-    exact T.image_comp_le _ _
+  refine ⟨T.image (P.copair f g), ?_, ?_, ?_⟩
+  · simpa only [P.copair_inl] using T.image_comp_le (P.copair f g) (P.inl A B)
+  · simpa only [P.copair_inr] using T.image_comp_le (P.copair f g) (P.inr A B)
   · intro R hf hg D m hm
     obtain ⟨mm, k, mk⟩ := hf D m hm
     obtain ⟨_, l, ml⟩ := hg D m hm
-    refine ⟨mm, P.comp k (P.fst ..) + P.comp l (P.snd ..), ?_⟩
-    rw [P.comp_add, ← P.comp_assoc, mk, ← P.comp_assoc m, ml]
+    refine ⟨mm, P.copair k l, ?_⟩
+    rw [P.comp_copair, mk, ml]
 
 instance : Lattice (T.Sieve X) where
   inf U V := (T.meet U V).choose

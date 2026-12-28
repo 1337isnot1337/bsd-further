@@ -29,8 +29,6 @@ abbrev atEmb {K : NF} (σ : PrimeEmb K p) : FinPlace K := ⟨p, σ⟩
 /-- Sector condition. -/
 abbrev Above {K : NF} (σ : PrimeEmb K p) (v : Sector F (some p)) := (absOf (atEmb σ)).restr F = v
 
-variable [AngleAPI.{1, 0}]
-
 private lemma delta_eq {K : NF} {ν : FinPlace K → ℝ} (A : Arith.{1} ν)
     (hK : F ≤ K) (v : Sector F (some p)) (u w : A.L) {d}
     (hh : ∀ σ : PrimeEmb K p, Above σ v →
@@ -52,7 +50,7 @@ abbrev ar (i) := (h.page i).A (s.p.w x)
 /-- Reduction in a residual component. -/
 abbrev red {i : s.Ω} (σ : PrimeEmb (s.tape i).big p) := (h.ar i).red (atEmb σ)
 
-variable [GeometryAPI] (v : Sector F (some p))
+variable (v : Sector F (some p))
 
 private lemma read_delta (hz : 0 < z) (f g : h.Batch) {b : s.Ω → ℝ} {d : ℝ}
     (hb : Tendsto b s.U (𝓝 d))

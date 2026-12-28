@@ -92,7 +92,7 @@ lemma approx_mesh (n : ℕ) : (approx n).mesh ≤ 1 / (n + 1 : ℝ) :=
 lemma tendsto_approx_mesh : Tendsto (fun n => (approx n).mesh) atTop (𝓝 0) :=
   squeeze_zero (fun _ => mesh_nonneg _) approx_mesh tendsto_one_div_add_atTop_nhds_zero_nat
 
-variable {X : Type*} [Flags X] [CutTheory X]
+variable {X : Type*} [Flags X]
 
 lemma round_clip (x : X) : g.round (clip x g.lo g.hi) = g.round x := by
   apply (g.supports_round _).ext (g.supports_round _)

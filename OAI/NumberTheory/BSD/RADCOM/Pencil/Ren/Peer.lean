@@ -94,7 +94,7 @@ lemma Fine.peer_ren_ren (p : F.Fine) (h : AxisBij f s t) (k : AxisBij g t F.supp
 
 end
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 lemma Fine.peer_ren_fixed (p : F.Fine) (se : F.supp = s)
     (e : Set.EqOn f _root_.id s) :

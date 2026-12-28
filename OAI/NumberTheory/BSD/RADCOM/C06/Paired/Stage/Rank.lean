@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Chamber.API
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.CoreProof
 
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Mul
@@ -50,13 +50,13 @@ abbrev obj (v : VMark T h W P) (k : Chamber) (A C : HMat ℕ) := W.η.ob ((loom 
 abbrev cut (v : VMark T h W P) (k : Chamber) (p q : Finset Pos) (A C : HMat ℕ) :=
   (net v k A C).event k.B (pairing p) (k.event q)
 
-lemma loomLaw [W.TorComplete] [LoomTheory] (S : Session v p K)
+lemma loomLaw [W.TorComplete] (S : Session v p K)
     (a : A.DP (yAxes p)) (c : C.DP (zAxes p)) :
     (v.loom A C).Law P (.diag (yAxes p) (zAxes p) A C) (pairing p) :=
-  LoomTheory.law T.E h S.strong.full S.goodE (fun _ => S.room.color) a c
+  Cones.loom_law T.E h S.strong.full S.goodE (fun _ => S.room.color) a c
     (pairing_valid p) (pairing_signed p)
 
-lemma law [W.TorComplete] [LoomTheory] (S : Session v p K) (g : k.Good)
+lemma law [W.TorComplete] (S : Session v p K) (g : k.Good)
     (f : Split p A C) :
     (net v k A C).Law k.B (shape k p A C) len (loom v k A C).mult (pairing p) :=
   (loomLaw S (f.y_scaled g) (f.z_scaled g)).generic ..
@@ -200,7 +200,7 @@ private lemma integral_bounds :
 
 end Prob
 
-variable [W.TorComplete] [LoomTheory]
+variable [W.TorComplete]
 
 lemma estimates (S : Session v p K) (g : k.Good) (f : Split p A C) (sub : q ⊆ p) :
     (obj v k A C).codim (cut v k p q A C) / k.unit p ∈

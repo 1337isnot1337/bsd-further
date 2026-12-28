@@ -74,9 +74,8 @@ theorem bfold_mul (σ : S) (x y : G) (h : ∀ i j : ℕ, Commute (σ^[i] y) (σ^
 theorem continuous_bfold
     [TopologicalSpace G] [ContinuousMul G] {σ : G → G} (h : Continuous σ) (n : ℕ)
     : Continuous (bfold σ n) := by
-  induction n with
-  | zero => exact continuous_const.congr fun x => (bfold_zero σ x).symm
-  | succ n ih => exact (continuous_id.mul (ih.comp h)).congr (fun x => (bfold_succ' σ n x).symm)
+  unfold bfold
+  fun_prop
 
 end
 

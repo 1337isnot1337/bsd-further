@@ -108,7 +108,7 @@ end Sheet.NFlag
 namespace Coh
 open OAI.NumberTheory.ShaFiniteness Sheet NFlag OAI.NumberTheory.HeckeWeil.Information
 
-variable {W : Coh} [W.Metric] [BackAPI]
+variable {W : Coh} [W.Metric]
 
 theorem FreeF.antipode {A : W.C.Ob} {x} (hx : W.FreeF A x)
     (Y : ℝ → W.G.Back.Cut) (mono : Monotone Y)

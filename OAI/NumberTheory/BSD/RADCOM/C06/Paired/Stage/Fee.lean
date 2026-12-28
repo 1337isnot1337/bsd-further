@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Stage.Approx
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetCost
 public import OAI.NumberTheory.BSD.RADCOM.C04.Slot.Theory
 
@@ -12,6 +12,7 @@ import OAI.NumberTheory.BSD.RADCOM.C03.Quotient.Cost
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.HMat.SpanBasic
 import OAI.NumberTheory.BSD.RADCOM.C04.Slot.MaxRank
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Cheap rectangles
@@ -148,10 +149,8 @@ omit [T.Laws] [T.Levels] in
 lemma isRF (v : VMark T h W P) (p A) : (family v p A).IsRF P :=
   W.isRF _
 
-variable [VMark.JointTheory]
-
 lemma jointLaw (S : Session v p K) : v.JointLaw (yAxes p) (zAxes p) :=
-  VMark.JointTheory.joint S.strong.toActions S.room.disjoint
+  VMark.Actions.jointLaw S.strong.toActions S.room.disjoint
 
 lemma family_split (S : Session v p K) (a : A.DP (yAxes p)) (c : C.DP (zAxes p)) :
     family v p (A+C) = (v.q.rf A).right (W.horiz T.E C) := by
@@ -193,7 +192,7 @@ variable (S : Session v p K) (f : Split p A C) (g : k.Good)
     {x : Pos} (hx : x ∈ p) (t : (h.curve T.E).dyadic)
 include S f g hx
 
-private lemma pay_y [PacketRF.Pricing] (α : ℝ) :
+private lemma pay_y (α : ℝ) :
     Pays ((v.q.rf (k.s • A)).S k.B k.B.mass)
       (v.q.axes (k.s • A) x.b k.B k.B.mass t (k.s * α))
       (yRate K t α (A.diagonal x.b) k) := by
@@ -208,20 +207,20 @@ private lemma pay_y [PacketRF.Pricing] (α : ℝ) :
   rw [yRate, ← span, ← mul_assoc (K * _)]
   exact S.strong.full.qdeg_cut_le a.wallPD.valid a.pd y k.B t (.inl d)
 
-private lemma pay_z [Coh.HJetAPI] [JetLaw]
+private lemma pay_z
     {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a) :
     Pays (W.horiz T.E (k.c • C))
       (W.hdy T.E h (k.c • C) x.a t (k.c * β))
       (zRate t (C.diagonal x.a) k) := by
   have c := f.z_scaled g
   have hz := a_mem_zAxes.mpr hx
-  refine ⟨W.reg_hjet _ c hz (S.room.color hz) .., ?_⟩
+  refine ⟨W.reg_hjet _ c hz .., ?_⟩
   rw [zRate, ← diagonal_rat_smul]
   refine W.qdeg_hjet_le T.E c hz h t (mul_pos g.c_pos' hb) ?_
   rw [diagonal_rat_smul]
   exact mul_le_mul_of_nonneg_left hb' g.c_pos'.le
 
-variable [W.TorComplete] [LoomTheory]
+variable [W.TorComplete]
 
 omit hx in
 private lemma rect_eq (α β : ℝ) :
@@ -238,8 +237,6 @@ private lemma rect_eq (α β : ℝ) :
 end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete]
-variable [Coh.HJetAPI] [JetLaw] [VMark.JointTheory]
-variable [LoomTheory] [PacketRF.Pricing]
 
 private lemma fee (S : Session v p K) (f : Split p A C) (g : k.Good) (hr : r ∈ P)
     {x : Pos} (hx : x ∈ p) (α : ℝ) {β : ℝ} (hb : 0 < β) (hb' : β ≤ C.diagonal x.a)

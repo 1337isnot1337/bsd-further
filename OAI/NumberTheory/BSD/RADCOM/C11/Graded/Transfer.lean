@@ -13,7 +13,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Sheet.Fil
 open OAI.NumberTheory.HeckeWeil.AR
 
-variable {C : Sheet} {γ : Type} [Finite γ] {f g f' g' : C.Fil γ} {x y x' y' : C.Arr} {U V : C.Cut}
+variable {C : Sheet} {γ : Type} [Finite γ] {f g f' : C.Fil γ} {x y : C.Arr} {U V : C.Cut}
 
 structure EquivOver (f g : C.Fil γ) (x y : C.Arr) : Prop extends f.Over g x y where
   iso_base : x.Iso
@@ -59,23 +59,7 @@ theorem gradeFil_deg_map
 
 end
 
-theorem plus (h' : f'.EquivOver g' x' y') : (f ⊞ f').EquivOver (g ⊞ g') (x ⊞ x') (y ⊞ y') where
-  toOver := h.toOver.plus h'.toOver
-  iso_base := h.iso_base.plus h'.iso_base
-  map_lo i := by
-    rw [h.src.plus_lo h'.src, Arr.map_plus_box h.arr.src h'.arr.src, h.map_lo, h'.map_lo,
-      h.tgt.plus_lo h'.tgt, h.arr.tgt, h'.arr.tgt]
-  map_hi i := by
-    rw [h.src.plus_hi h'.src, Arr.map_plus_box h.arr.src h'.arr.src, h.map_hi, h'.map_hi,
-      h.tgt.plus_hi h'.tgt, h.arr.tgt, h'.arr.tgt]
-
 end EquivOver
-
-theorem Valid.equiv_id (hf : f.Valid) : f.EquivOver f f.base.id f.gr.id where
-  toOver := hf.over_id
-  iso_base := Ob.iso_id _
-  map_lo i := by rw [Ob.map_id, inf_eq_left.mpr (hf.lo_le i)]
-  map_hi i := by rw [Ob.map_id, inf_eq_left.mpr (hf.hi_le i)]
 
 theorem Valid.equiv_plusSwap (hf : f.Valid) (hg : g.Valid)
     : (f ⊞ g).EquivOver (g ⊞ f) (f.base.plusSwap g.base) (f.gr.plusSwap g.gr) where

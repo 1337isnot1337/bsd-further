@@ -106,7 +106,7 @@ theorem mulIsoBox [T.BasicLaws] (j : H.Joint F G) (k : K.Joint F' G')
     H.IsoBox K (fun u v => a u * b v) (F.dom ∩ F'.dom) (G.dom ∩ G'.dom) :=
   ⟨j.mulHomBox k ha.toHom hb.toHom, fun hu hv => (ha.isIso hu).mul (hb.isIso hv)⟩
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem prodHom (j : H.Joint F G) (k : K.Joint F' G')
     (hh : H.Act) (hk : K.Lex) (hf : F.Located F') (hg : G.Located G')
@@ -156,7 +156,7 @@ theorem factors_located (n : (H.dom ∩ K.dom).Nonempty) :
   obtain ⟨nf',ng'⟩ := q.nonempty_iff.mp (n.mono Set.inter_subset_right)
   exact ⟨hf.located hf' nf nf' sf, hg.located hg' ng ng' sg⟩
 
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem prodHom (hh : H.Act) (hk : K.Lex) (ha : F.Hom F' a) (hb : G.Hom G' b) :
     H.Hom K (H.jointMap K F G F' G' a b) ∧
@@ -184,7 +184,7 @@ def prodMap (F G F' G' : Pen T C) (a b : HMat ℕ → C.Arr) : HMat ℕ → C.Ar
   (F.prod G).jointMap (F'.prod G') F G F' G' a b
 
 section
-variable [T.Laws] [Laws] [C.Linear KB] [C.Compatible KB] [C.Reg]
+variable [T.Laws] [C.Linear KB] [C.Compatible KB] [C.Reg]
 
 theorem Hom.prodMap (ha : F.Hom F' a) (hb : G.Hom G' b)
     (r : F.Ready G) (r' : F'.Ready G') (sf : F.supp = F'.supp) (sg : G.supp = G'.supp) :
@@ -230,7 +230,7 @@ def jointSwap (H K F G : Pen T C) : HMat ℕ → C.Arr :=
   H.extendBox K (fun u v => (F.obj u).swap (G.obj v)) F.dom G.dom
 
 section
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 theorem Joint.swap (j : H.Joint F G) (k : K.Joint G F)
     (hh : H.Lex) (hk : K.Lex) (hf : Board F.supp F.dom) (hg : Board G.supp G.dom) :

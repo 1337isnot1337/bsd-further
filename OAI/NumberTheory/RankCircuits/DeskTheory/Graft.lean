@@ -19,7 +19,7 @@ variable {P : Setup K S} {I J : Type}
 
 namespace Fieldwork
 
-lemma highSub [PrismAPI] [WAPI] [IsGalois ℚ K] [DeskTheory.Laws P]
+lemma highSub [IsGalois ℚ K] [DeskTheory.Laws P]
     (pnt : PNT.Basic)
     {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] [Fintype I] [Fintype J]
     (x : Desk P α) (ι : L →+* K) (e : I → Entry L) (sep : Separate e)

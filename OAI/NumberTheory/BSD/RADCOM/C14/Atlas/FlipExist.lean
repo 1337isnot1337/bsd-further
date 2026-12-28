@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C14.Atlas.Flip
@@ -9,7 +10,7 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.C14.Atlas
 open Sheet OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.ShaFiniteness
 
-variable {W : Coh} [W.Metric] [W.Strict] [BackAPI]
+variable {W : Coh} [W.Metric] [W.Strict]
   {α : Type} [DecidableEq α] {base : α → W.C.Ob} {M : Type 1} [RankLat M]
   (D : Atlas base M)
 
@@ -54,7 +55,7 @@ theorem union {s t} (dj : Disjoint s t) : route D τ (s ∪ t) = route D τ s * 
   · rw [a.tgt, b.tgt]
     exact (D.apart (by simpa using inv.injective.ne n)).back
 
-omit inv same [BackAPI] in
+omit inv same in
 theorem ind {p : Finset α → Prop} (empty : p ∅) (single : ∀ i, p {i})
     (union : ∀ s t, Disjoint s t → p s → p t → p (s ∪ t)) (s : Finset α) : p s := by
   induction s using Finset.induction_on with
@@ -121,7 +122,7 @@ theorem mul (he : D.Loc s A e) (hd : D.Loc t B d) (dj : Disjoint s t) :
   dsimp only [Chart.arr_mul, lift]
   rwₒ [Chart.supp_mul, he.supp, hd.supp, union D τ inv same dj, comp_mul_comp]
 
-omit same [BackAPI] in
+omit same in
 theorem image₂ (s : Finset α) : (s.image τ).image τ = s := by
   simp [Finset.image_image, inv.comp_self]
 

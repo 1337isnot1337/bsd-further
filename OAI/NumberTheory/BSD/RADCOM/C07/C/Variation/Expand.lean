@@ -129,7 +129,7 @@ private theorem anchor_exp (hu : u ∈ N.D) (hv : v ∈ X.dom) : (N.expand X).An
       (hx.flat hv).ker_mul_id]
     exact mul_le_mul_left (h.factor he hu) _
 
-theorem expanded [T.Laws] [Pen.Laws] : (N.expand X).Valid ℓ σ := by
+theorem expanded [T.Laws] : (N.expand X).Valid ℓ σ := by
   obtain ⟨u, hu⟩ := h.src.nonempty'
   obtain ⟨v, hv⟩ := hx.fine.nonempty
   apply (h.frame_exp hx).valid _ (hx.mem h.src hu hv) (h.anchor_exp hx hu hv)

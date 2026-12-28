@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.MarkerProof
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.PlaceDefs
@@ -89,8 +89,7 @@ private theorem detect {C : Sheet} [C.Linear KB] {F : Pen T C} (pd : F.PD s)
   exact lex.detect (mem ha lt) (mem hb lt') (.axis i) hp
 
 
-variable [Coh.HWallsAPI] [Coh.HJetAPI]
-  (W : Coh) [W.Coords] {p : Nat.Primes} {d : ℝ} {h : Color}
+variable (W : Coh) [W.Coords] {p : Nat.Primes} {d : ℝ} {h : Color}
   (ha : A.DP s) (hi : i ∈ s) (col : color i = h)
   (hp : T.Pencil (diagId {i}) a b)
   {q : ℚ} (hq : 0 ≤ q) (lt : q < A.diagonal i) (g : (h.curve T.E).dyadic)

@@ -13,8 +13,6 @@ open OAI.NumberTheory.RankCircuits Square
 
 open NSA Growth ScaleSeq
 
-variable [Spectrum.WAPI]
-
 theorem playhouse_veto (z : Playhouse) (h : Provisions z.p) :
     Geo.Veto (Ej 20) (z.showing .high).env (z.showing .high).stock := by
   refine @veto_match _ _ _ _ _ (@h.premises.veto) ?_ ?_

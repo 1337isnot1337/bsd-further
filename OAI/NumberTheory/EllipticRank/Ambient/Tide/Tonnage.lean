@@ -67,7 +67,7 @@ lemma dial_charge (A : P.Port p) {I} (X Y : A.Land I) :
 
 variable {R : P.Shape} {r : Voice R} {I : Type} [Finite I]
 
-lemma weighing [Spectrum.WAPI] [Laws P.theater.P] (E : XEstate P.desk)
+lemma weighing [Laws P.theater.P] (E : XEstate P.desk)
     {w} (hw : 0 ≤ w) {x : P.Ore R} {f : P.BandRead F.Seats I r}
     (h : P.Focus F.stops w (P.floor x) (P.broadcast x f))
     (hp : p ∈ P.primes) {A : P.Port p} {X : A.Land I} (hX : A.sea I ≤ X) :

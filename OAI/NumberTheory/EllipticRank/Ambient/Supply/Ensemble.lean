@@ -32,7 +32,7 @@ theorem bound_mono
     : bound k u' v' p :=
   ⟨fun j => fits_mono (h.1 j) (l j), fits_mono h.2 l'⟩
 
-variable [PrismAPI] [IsGalois ℚ K] [Fintype L] [Fintype J]
+variable [IsGalois ℚ K] [Fintype L] [Fintype J]
 
 variable (P)
 

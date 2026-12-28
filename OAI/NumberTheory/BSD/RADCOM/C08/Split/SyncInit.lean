@@ -137,20 +137,28 @@ variable (t : Grid (unitary A))
 
 theorem good_iff (i : ℕ) : good r t i ↔ 0 < freq r t ∧ score i t ≤ r.val := by simp [good, eligible]
 
+/-- The good rows have the same density as the eligible rows. We discard
+eligible rows only when their density is already zero. -/
+theorem density_good : density (good r t) = freq r t := by
+  by_cases hf : 0 < freq r t
+  · exact congrArg density (show good r t = (eligible r · t) from funext fun _ => ite_eq_left hf)
+  have hn : 0 ≤ freq r t :=
+    (hasAvg_const 0).le (hasAvg (fun i => norm_bit (eligible r i t))) fun _ => (bit_mem _).1
+  rw [le_antisymm (not_lt.mp hf) hn]
+  simp only [density, good, ite_eq_right hf]
+  exact avg_const 0
+
 theorem initial_near : Near (good r t) (initial t) (2 * r.val) := by
   have hd : 0 ≤ 2 * r.val := mul_nonneg (by norm_num) r.pos.le
   refine ⟨?_, hd, r.small, fun _ _ => initial_star .., fun _ => ?_, ?_⟩
   · intro i hi
-    have hf := ((good_iff ..).mp hi).1
-    rw [show good r t = (eligible r · t) from funext fun j => ite_eq_left hf]
-    exact hf
+    rw [density_good]
+    exact ((good_iff ..).mp hi).1
   · rwa [initial_diag, sub_self, norm_zero]
   · intro i j k hi hj _
     rw [two_mul]
     exact (initial_defect ..).trans
       ((row2_le ..).trans (add_le_add ((good_iff ..).mp hi).2 ((good_iff ..).mp hj).2))
-
-theorem norm_freq : ‖freq r t‖ ≤ 1 := norm_avg_le (fun _ => norm_bit _)
 
 theorem fail_bound (i : ℕ) : 1 - bit (eligible r i t) ≤ score i t / r.val := by
   apply (le_div_iff₀ r.pos).mpr
@@ -158,12 +166,6 @@ theorem fail_bound (i : ℕ) : 1 - bit (eligible r i t) ≤ score i t / r.val :=
   · simpa [bit, eligible, hi] using score_nonneg t i
   · simpa [bit, eligible, hi] using le_of_not_ge hi
 
-theorem bad_bound (i : ℕ) : 1 - bit (good r t i) ≤ (1 - bit (eligible r i t)) + (1 - freq r t) := by
-  by_cases hf : 0 < freq r t
-  · rw [good, ite_eq_left hf]
-    have hu : freq r t ≤ 1 := (le_abs_self _).trans (norm_freq ..)
-    linarith
-  · linarith only [hf, (bit_mem (good r t i)).1, (bit_mem (eligible r i t)).2]
 end
 
 def corrected (i j : ℕ) (t : Grid (unitary A)) : unitary A :=
@@ -181,13 +183,16 @@ theorem corrected_off {i j : ℕ} (h : ¬(good r t i ∧ good r t j)) : correcte
 
 theorem corrected_close (i j k : ℕ)
     : dist (corrected r i j t) (link i j k t)
-      ≤ 40 * r.val + row1 i j k t + 2 * ((1 - bit (good r t i)) + (1 - bit (good r t j))) := by
+      ≤ 20 * r.val + row1 i j k t + 2 * ((1 - bit (good r t i)) + (1 - bit (good r t j))) := by
   by_cases h : good r t i ∧ good r t j
   · change dist (fixed _ _ _ _) _ ≤ _
     rw [dist_eq_norm]
     exact (via ((initial_near ..).fixed_close h.1 h.2)
         ((norm_sub_rev ..).trans_le (initial_close ..))).trans_eq
-      (by rw [h.1, h.2]; change _ = _ + 2 * ((1 - 1) + (1 - 1)); ring)
+      (by
+        rw [h.1, h.2]
+        change _ = _ + 2 * ((1 - 1) + (1 - 1))
+        ring)
   · refine (dist_unit_le ..).trans ?_
     have ho (b c : Bool) (h : ¬(b ∧ c)) : 1 ≤ (1 - bit b) + (1 - bit c) := by
       cases b <;> cases c <;> norm_num [bit] at *

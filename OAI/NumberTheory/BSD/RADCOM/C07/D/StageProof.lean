@@ -5,11 +5,13 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.Move.Calibrate
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transform
 public import OAI.NumberTheory.BSD.RADCOM.C07.D.RawProof
 public import OAI.NumberTheory.BSD.RADCOM.ST.Services
-public import OAI.NumberTheory.BSD.RADCOM.ST.CosetService
+public import OAI.NumberTheory.BSD.RADCOM.ST.Coset.Provide
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Push
 import OAI.NumberTheory.BSD.RADCOM.ST.QGroupOrder
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Diag.Basic
 import OAI.NumberTheory.BSD.RADCOM.C07.D.Relabel
+import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
+import OAI.NumberTheory.BSD.RADCOM.ST.Finish
 
 /-!
 # Closing the phase stage
@@ -33,7 +35,7 @@ private theorem generate {B : EvalBase} (R₀ : Rotation B ⊤)
   rintro _ ⟨p, ω, rfl⟩ -
   exact h p ω
 
-public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [PhaseRF.PushThm]
+public theorem finish
     {T : Tower} [T.CoreBridge]
     {W : Coh} [W.Coords] [W.TorComplete]
     {P : GoodSet} [W.RRegular P]
@@ -70,7 +72,7 @@ public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [
     have h₀ : (v.phase A).Seeded R₀ :=
       ⟨h.phase ha, transport hy h.toPrepared ha, (h.raw ha).separates⟩
     have full : (v.phase A).fam.IsRF P := W.isRF (v.q.X A)
-    have turn := ST.CosetService.hasTurns h₀ full s fun p ω => by rw [eqn]; exact (R.h p ω).property
+    have turn := ST.Coset.hasTurns h₀ full s fun p ω => by rw [eqn]; exact (R.h p ω).property
     exact ⟨⟨h₀.toValid.relabel _, h₀.transport.adjust s eqn, (h.raw ha).rebase s turn⟩, turn⟩
 
   let y : Finset ℕ := {4}
@@ -78,8 +80,8 @@ public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [
   obtain ⟨v, h⟩ := raw hy
   have hF := (seed hy h (.diagId _)).1
   have fullF : (v.phase (HMat.diagId y)).fam.IsRF P := W.isRF (v.q.X _)
-  have haar := ST.FinishService.haar hF fullF trace min
-  refine ⟨G, R, _, haar, trace, ⟨ST.UpgradeService.prefull hF haar, fullF⟩, hY, ?_⟩
+  have haar := ST.haar_of_trace hF fullF trace min
+  refine ⟨G, R, _, haar, trace, ⟨ST.prefull_of_haar hF haar, fullF⟩, hY, ?_⟩
 
   -- Now rebase markers to match adjusted masks.
   intro y hy
@@ -90,17 +92,14 @@ public theorem finish [ST.CosetService] [ST.UpgradeService] [ST.FinishService] [
   intro A ha
   obtain ⟨M, hM, hp, eq⟩ := right ha
   have hr : ((v.phase A).relabel s.relabel).Ready R :=
-    ⟨ST.UpgradeService.prefull (seed hy h ha).1 haar, W.isRF (v.q.X A)⟩
+    ⟨ST.prefull_of_haar (seed hy h ha).1 haar, W.isRF (v.q.X A)⟩
   rw [eq]
   exact hr.right hM hp
 
 open PhaseV
 
-public theorem stage [Trials.BatchService] [C06.Transfer.Unfreeze] [PacketRF.VMarkSeed]
-    [WallDetTheory] [MaskTheory] [Pen.Laws] [Eul.GramTheory] [Trials.SeparatorThm]
-    [CrossingTheory] [RebaseTheory] [ST.CosetService] [ST.UpgradeService]
-    [ST.FinishService] [PhaseRF.PushThm]
-    [JetLaw] [Coh.HJetAPI] [VMark.JointTheory] [VMark.PECTheory]
+public theorem stage [Trials.BatchService] [C06.Transfer.Unfreeze]
+    [CrossingTheory] [RebaseTheory]
     : Stage where
   build {T} _ _ _ {W} _ _ _ _ _ _ {P} _ {Y K} h := by
     have h₀ : CalibrationInput P Y K := ⟨h.primes, h.good⟩

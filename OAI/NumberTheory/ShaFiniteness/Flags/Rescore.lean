@@ -2,7 +2,7 @@
 module
 
 public import OAI.NumberTheory.ShaFiniteness.Flags.Lives
-public import OAI.NumberTheory.ShaFiniteness.Flags.Calculus
+public import OAI.NumberTheory.ShaFiniteness.Flags.Basic
 public import Mathlib.Topology.Order.AtTopBotIxx
 
 /-!

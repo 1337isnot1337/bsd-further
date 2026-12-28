@@ -188,12 +188,6 @@ theorem glFill_diagE (x : n → ℝ) (t : ℝ) : p.glFill (diagE x).gl t = (diag
 
 variable (g : GL n ℝ) (t : ℝ)
 
-theorem glFill_emb (i j : n) : (p.glFill g t).val (p.emb i) (p.emb j) = g.val i j := by
-  simp [glFill_val, split_symm_emb]
-
-theorem glFill_emb_out (i : n) {j : m} (hj : j ∉ p.slots) : (p.glFill g t).val (p.emb i) j = 0 := by
-  rw [glFill_val, submatrix_apply, split_symm_emb, p.split_symm_rest ⟨j, hj⟩]; rfl
-
 theorem glFill_out {i : m} (hi : i ∉ p.slots) (j : m)
     : (p.glFill g t).val i j = if i = j then exp (if i ∈ p.bank then t else 0) else 0 := by
   rw [glFill_val, submatrix_apply, p.split_symm_rest ⟨i, hi⟩]
@@ -204,27 +198,6 @@ theorem glFill_out {i : m} (hi : i ∉ p.slots) (j : m)
     rfl
   · rw [p.split_symm_rest ⟨j, w⟩]
     simp [mat_diagE, diagonal_apply, fund]
-
-theorem glFill_mulVec_emb (x : m → ℝ) (i : n)
-    : ((p.glFill g t).val *ᵥ x) (p.emb i) = (g.val *ᵥ (x ∘ p.emb)) i := by
-  simp only [mulVec, dotProduct]
-  rw [← Finset.sum_subset (Finset.subset_univ p.slots)]
-  · simp [slots, glFill_emb]
-  · intro j _ hj
-    rw [glFill_emb_out _ _ _ _ hj, zero_mul]
-
-theorem glFill_mulVec_rest (x : m → ℝ) {i : m} (hi : i ∉ p.slots)
-    : ((p.glFill g t).val *ᵥ x) i = exp (if i ∈ p.bank then t else 0) * x i := by
-  simp [mulVec, dotProduct, glFill_out p g t hi]
-
-theorem glFill_mulVec_fill (x : n → ℝ) (s : ℝ)
-    : (p.glFill g t).val *ᵥ p.fill x s = p.fill (g.val *ᵥ x) (exp t * s) := by
-  ext i
-  by_cases h : i ∈ p.slots
-  · obtain ⟨j, rfl⟩ := (p.mem_slots _).mp h
-    simp [glFill_mulVec_emb, Function.comp_def]
-  · rw [p.glFill_mulVec_rest g t _ h, fill_rest _ _ _ h, fill_rest _ _ _ h]
-    split <;> simp
 
 def fee (g : GL n ℝ) : ℝ := - Real.log g.val.det / p.bank.card
 
@@ -253,26 +226,20 @@ theorem lift_diagE (x : n → ℝ) : p.lift (diagE x).gl = (diagE (p.balance x))
   rfl
 
 theorem lift_mulVec (x : n → ℝ) : (p.lift g).val *ᵥ p.fill x 0 = p.fill (g.val *ᵥ x) 0 := by
-  rw [lift_eq, glFill_mulVec_fill, mul_zero]
+  have z : p.fund 0 = 0 := by ext; simp [fund]
+  rw [lift_eq, glFill_val, fill, fill, submatrix_mulVec_equiv, z]
+  simp [Function.comp_assoc, fromBlocks_mulVec]
 
 theorem lift_entries
     {R : ℝ} (h : ∀ i j, |g.val i j| ≤ R) (hr : 1 ≤ R) (hf : exp (p.fee g) ≤ R) (i j : m)
     : |(p.lift g).val i j| ≤ R := by
-  rw [lift_eq]
-  have zr : |(0:ℝ)| ≤ R := by simpa using (show (0 : ℝ) ≤ R by linarith)
-  by_cases hi : i ∈ p.slots
-  · obtain ⟨k, rfl⟩ := (p.mem_slots _).mp hi
-    by_cases hj : j ∈ p.slots
-    · obtain ⟨l, rfl⟩ := (p.mem_slots _).mp hj
-      rw [glFill_emb]
-      apply h
-    · rw [p.glFill_emb_out _ _ _ hj]; exact zr
-  · rw [p.glFill_out _ _ hi]
-    split
-    · rw [abs_of_pos (Real.exp_pos _)]
-      split
-      exact hf
-      simpa
-    · exact zr
+  have zr : |(0 : ℝ)| ≤ R := by simpa using zero_le_one.trans hr
+  rw [lift_eq, glFill_val, submatrix_apply]
+  rcases p.split.symm i with i | i <;> rcases p.split.symm j with j | j
+  · exact h i j
+  · exact zr
+  · exact zr
+  · simp only [fromBlocks_apply₂₂, mat_diagE, diagonal_apply, fund]
+    split_ifs <;> simp_all
 
 end OAI.NumberTheory.RankCircuits.Berth

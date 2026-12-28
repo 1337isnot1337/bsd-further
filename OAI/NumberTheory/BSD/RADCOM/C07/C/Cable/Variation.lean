@@ -82,7 +82,7 @@ end Circuit
 section
 
 variable {P Q : C.Ob → Prop} {X : Cable T C} {S : Finset ℕ} {b : ℚ} {F : Pen T C}
-variable [T.Laws] [Pen.Laws]
+variable [T.Laws]
 
 theorem Cable.Sound.pen_sound (h : X.Sound P S b) (hr : X.Rep S b F) (hq : Pen.KClosed Q)
     (hp : ∀ ⦃A⦄, P A → Q A) : F.Sound Q := by
@@ -113,7 +113,7 @@ private theorem stack_good {J : Type} [Finite J] {X : J → Cable T C}
 
 end
 
-private lemma Cable.Hom.extend_pen [T.Laws] [Pen.Laws]
+private lemma Cable.Hom.extend_pen [T.Laws]
     {X Y : Cable T C} {b : ℚ} {f} (h : X.Hom Y b f)
     {P : C.Ob → Prop} {S} (hx : X.Sound P S b) (hy : Y.Sound P S b)
     {c} (hc : Above b c) :
@@ -143,7 +143,7 @@ private lemma joint_factor (h : N.Frame P S b) (hc : Above b c)
     rw [map_zero, Stack.pr_lift_apply _ (fun j => (h.f i j).on hc)]
     exact (Arr.mem_ker.mp (ha.factor he j hx)).2
 
-variable [T.Laws] [Pen.Laws] {ℓ : C.LocLen}
+variable [T.Laws] {ℓ : C.LocLen}
     (hk : Pen.KClosed (fun A => ℓ.Local A.full))
     (hp : ∀ ⦃A⦄, P A → ℓ.Local A.full)
     (h : N.Frame P S b) (hc : Above b c)

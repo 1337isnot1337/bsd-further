@@ -43,7 +43,7 @@ lemma row_col (i : Quota) :
       z.spool (z.stepIn (z.seat i)) :=
   Knobs.Coherent.eval_tuple (by legal) (by legal)
 
-variable [PrismAPI] [z.toPlayhouse.OffBook]
+variable [z.toPlayhouse.OffBook]
 variable (sale : z.NilSale) {c : Quote} {f : z.cfg.Cart}
 include sale
 

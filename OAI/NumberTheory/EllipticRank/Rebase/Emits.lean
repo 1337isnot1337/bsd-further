@@ -55,12 +55,21 @@ theorem emits :
   intro _ w u
   rw [Hom.mem_preimage,Hom.prod_apply] at u ⊢
   rw [Hom.pair_mem_graph]
-  obtain ⟨e,he,k⟩ := b.raise hs hp hm hn g
-  obtain ⟨f,h⟩ := b.sends_air hs hp k
+  -- The lift bill puts the twisted flight in the sky, where it preserves both bounds.
+  let e := b.paper.liftBill s p m n
+  have he : b.paper.Seat e := b.paper.seat_liftBill hs hp hm hn
+  have k : z.Sky s p (z.vertical p (z.powMat p e) * z.atPrime p A) := z.climb hs hp g
+  have preserves := Preserves.between (b.fy₂ hs hp) (b.fy₂ hs hp)
+    (k.keeps b.syncL) (k.keeps b.syncU)
+  have h := etch_spec (h := id) preserves
+  -- Compare the two lifts in the same twisted tray.
   have hv := hn.twist he
   have i := b.paper.flies_twist s p n e
   have l := b.paper.pour_ver hs hp hq hn hv (b.paper.ok_powMat p e) i
-  have r := b.pour_air hs hp k h hq hm hv (b.paper.flies_mul i g)
+  have twisted := b.paper.flies_mul i g
+  have r := (b.port hs hp hq hm).mount (b.port hs hp hq hv)
+    h (b.sends_fly hs hp hm hv twisted)
+    (z.breeze.pour_fly hs hp (b.seat hq) (b.valid hm) (b.valid hv) k.flies twisted)
   obtain ⟨a,c,d⟩ := l.lift w.snd
   obtain ⟨a',c',d'⟩ := r.lift w.fst
   have eq : a' = a :=
@@ -69,7 +78,6 @@ theorem emits :
   apply (b.paper.verY_twist hs hp hn hv).1
   rw [← d,d',← Hom.comp_apply, Plates.verY, Plates.brY,
     ← b.paper.fly_mul hs hp hm hn hv i g]
-  rfl
 
 omit hs hp hq hx hy hm hn ha g in
 instance masks : MaskPage b.paper where

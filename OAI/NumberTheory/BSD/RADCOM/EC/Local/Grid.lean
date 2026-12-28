@@ -168,9 +168,6 @@ theorem card_grid : Fintype.card (E.grid n) = n ^ 2 := by
 
 theorem nat_card_grid : Nat.card (E.grid n) = n ^ 2 := by rw [Nat.card_eq_fintype_card, card_grid]
 
-@[no_expose]
-instance : Fintype (E.gridOf ℂ n) := Fintype.ofEquiv _ (E.gridPairC n).symm.toEquiv
-
 instance : Infinite E.dyadic := by
   by_contra! h
   let k := Nat.card E.dyadic
@@ -186,8 +183,6 @@ instance : Infinite E.tors :=
 
 instance : Infinite (E.Point KB) :=
   Infinite.of_injective _ (Subtype.val_injective (p := (· ∈ E.tors)))
-
-instance : Infinite (E.Point ℂ) := Infinite.of_injective _ E.uc_injective
 
 end
 end OAI.NumberTheory.BSD.RADCOM.Curve

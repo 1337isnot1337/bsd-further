@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Basic
 
@@ -164,7 +165,7 @@ theorem reach_tail (hf : F.RawLex) (a : HMat ℕ) (ha : a.On F.supp) :
     have e : Uniform F _ s t := ⟨p, fun hu => hf.step hu hi hq.le, h _⟩
     exact ⟨q,hq,fun u ih hu => step u hu _ _ _ e (ih (e.step hu))⟩
 
-theorem reach_cofinal [Steps] [T.Laws] (hf : F.Lex) (hD : D ⊆ F.dom)
+theorem reach_cofinal [T.Laws] (hf : F.Lex) (hD : D ⊆ F.dom)
     (hc : Cofinal F.supp D) : Reach F D where
   toAct := hf.toAct
   sub := hD
@@ -197,7 +198,7 @@ theorem Reach.detect [T.Laws] (h : Reach F D) (hu : u ∈ F.dom) {a b : C.Arr}
 
 /-- To prove something at every width, start on the grid
 (or handle empty grid), and descend by arbitrary pencils. -/
-theorem descend_all [Steps] [T.Laws] (hf : F.RawLex) (P : HMat ℕ → Prop)
+theorem descend_all [T.Laws] (hf : F.RawLex) (P : HMat ℕ → Prop)
     (empty : F.dom = ∅ → ∀ u, P u)
     (base : ∀ u ∈ F.dom, P u)
     (step : ∀ u d : HMat ℕ, ∀ s t, u.Width F.supp → d.On F.supp → d.Step →

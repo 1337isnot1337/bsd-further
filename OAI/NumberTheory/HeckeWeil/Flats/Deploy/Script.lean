@@ -73,71 +73,26 @@ def state (p : Program c) (x : c.Shelf) (u : c.Saved) : ℕ → c.Saved
   | 0 => u
   | t + 1 => (p t).act x (state p x u t)
 
-variable {m n : ℕ}
+/-- Run a finite list of operations, then idle for the rest of the time. -/
+def padded (ops : List (BitOp c)) : Program c :=
+  fun i => ops[i]?.getD (pureOp id)
 
-/-- Execute a state update in exactly `n` steps; full non-uniformity in the steps. -/
-def Can (n : ℕ) (f : c.Shelf → c.Saved → c.Saved) : Prop :=
-  ∃ p : Program c, ∀ x u, state p x u n = f x u
+def execute (ops : List (BitOp c)) (x : c.Shelf) (u : c.Saved) :=
+  ops.foldl (fun v op => op.act x v) u
 
-lemma Can.rep (n : ℕ) (f : BitOp c) : Can n (fun x => (f.act x)^[n]) := by
-  refine ⟨fun _ => f, fun x u => ?_⟩
-  dsimp only
+lemma execute_append (l r : List (BitOp c)) (x : c.Shelf) (u : c.Saved) :
+    execute (l ++ r) x u = execute r x (execute l x u) :=
+  List.foldl_append
+
+lemma state_padded (ops : List (BitOp c)) (x : c.Shelf) (u : c.Saved) (n : ℕ) :
+    state (padded ops) x u n = execute (ops.take n) x u := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [state, ih, Function.iterate_succ_apply']
-
-lemma Can.pure (f : c.Saved → c.Saved) : Can 1 (fun _ => f) :=
-  rep 1 (pureOp f)
-
-lemma Can.idle (n : ℕ) : Can (c := c) n (fun _ => id) := by
-  have h := rep n (pureOp (c := c) id)
-  simpa [pureOp] using h
-
-lemma Can.chain {f g : c.Shelf → c.Saved → c.Saved}
-    (hf : Can m f) (hg : Can n g) : Can (m + n) (fun x u => g x (f x u)) := by
-  obtain ⟨p, hp⟩ := hf
-  obtain ⟨q, hq⟩ := hg
-  let r := fun t => if t < m then p t else q (t - m)
-  refine ⟨r, fun x u => ?_⟩
-  dsimp only
-  rw [← hq]
-  suffices ∀ k, state r x u (m + k) = state q x (f x u) k from this _
-  intro k; induction k with
-  | zero =>
-    rw [state, ← hp, Nat.add_zero]
-    suffices ∀ k ≤ m, state r x u k = state p x u k from this _ le_rfl
-    intro k; induction k with
-    | zero => intro; rfl
-    | succ k ih =>
-      intro h; rw [state, state, ih (by omega)]
-      have : r k = p k := ite_eq_left h
-      rw [this]
-  | succ k ih =>
-    rw [← Nat.add_assoc, state, state, ih]
-    have : r (m + k) = q k := by simp [r]
-    rw [this]
-
-/-- Can tally a sign, using the `TaskState` part as scratch. -/
-def Earn (n : ℕ) (v : c.Shelf → SignType) : Prop :=
-  ∃ f, Can n f ∧ ∀ x u, (f x u).2 = u.2 * v x
-
-lemma Earn.one (n : ℕ) : Earn (c := c) n (fun _ => 1) :=
-  ⟨_, Can.idle n, by simp⟩
-
-lemma Earn.mul {v w : c.Shelf → SignType} (h : Earn m v) (j : Earn n w) :
-    Earn (m + n) (fun x => v x * w x) := by
-  obtain ⟨_, f, h⟩ := h; obtain ⟨_, g, j⟩ := j
-  exact ⟨_, f.chain g, fun x u => by simp [j, h, mul_assoc]⟩
-
-lemma Earn.prod {ι : Type} (s : Finset ι) {v : ι → c.Shelf → SignType} {b : ι → ℕ}
-    (h : ∀ i, Earn (b i) (v i)) :
-    Earn (∑ i ∈ s, b i) (fun x => ∏ i ∈ s, v i x) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using Earn.one (c := c) 0
-  | @insert i s hi ih => simpa [hi] using (h i).mul ih
-
-lemma Earn.weaken {v : c.Shelf → SignType} (h : Earn m v) (e : m ≤ n) : Earn n v := by
-  simpa [Nat.add_sub_of_le e] using h.mul (Earn.one (n - m))
+  | succ n ih =>
+    rw [state, ih, List.take_add_one]
+    unfold execute padded
+    rw [List.foldl_append]
+    cases ops[n]? <;> rfl
 
 open Script
 
@@ -150,47 +105,70 @@ def jobStep (p : c.Processor) (j : c.Position) (a : c.Size) : BitOp c where
     · intro; trivial
     · intro e; rw [e]
 
-lemma item (d : c.Dictionary) (j : c.Position) (i : Option (c.Size × c.TaskKey)) :
-    Earn (10 * itemSize i * c.q) (fun x => itemSign d x j i) := by
+/-- Start the processor, read at most one bit per step, then tally its sign. -/
+def item (d : c.Dictionary) (j : c.Position) : Option (c.Size × c.TaskKey) → List (BitOp c)
+  | none => []
+  | some (a, k) =>
+    let p := d a k
+    [pureOp (fun u => (p.start, u.2))] ++
+      List.replicate (8 * (a.val + 1) * c.q) (jobStep p j a) ++
+      [pureOp (fun u => (u.1, u.2 * p.finish u.1))]
+
+lemma item_spec (d : c.Dictionary) (j : c.Position) (i : Option (c.Size × c.TaskKey)) :
+    (item d j i).length ≤ 10 * itemSize i * c.q ∧
+    ∀ x u, (execute (item d j i) x u).2 = u.2 * itemSign d x j i := by
   rcases i with _ | ⟨a, k⟩
-  · exact Earn.one _
-  let p := d a k
-  let n := 8 * (a.val + 1) * c.q
-  let op := jobStep p j a
-  refine Earn.weaken ⟨_, ((Can.pure (fun u => (p.start, u.2))).chain (Can.rep n op)).chain
-    (Can.pure (fun u => (u.1, u.2 * p.finish u.1))), fun x u => ?_⟩ ?_
-  · dsimp only
-    have h (m) : (op.act x)^[m] (p.start, u.2) =
-        ((p.run (input j a x))^[m] p.start, u.2) := by
-      induction m with
-      | zero => rfl
-      | succ m ih =>
-        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-        rfl
-    rw [h]
-    rfl
-  · change 1 + (8 * (a.val + 1) * c.q) + 1 ≤ 10 * (a.val + 1) * c.q
+  · simp [item, execute, itemSign]
+  constructor
+  · simp only [item, List.length_append, List.length_replicate, List.length_cons,
+      List.length_nil, itemSize, Option.elim_some]
     have : 1 ≤ (a.val + 1) * c.q := by oom
     rw [mul_assoc, mul_assoc]
     omega
+  · intro x u
+    let p := d a k
+    have steps (m) (v : c.TaskState) :
+        execute (List.replicate m (jobStep p j a)) x (v, u.2) =
+          ((p.run (input j a x))^[m] v, u.2) := by
+      induction m generalizing v with
+      | zero => rfl
+      | succ m ih =>
+        rw [Function.iterate_succ_apply]
+        exact ih (p.run (input j a x) v)
+    rw [item, execute_append, execute_append]
+    have start : execute [pureOp (c := c) (fun v => (p.start, v.2))] x u =
+        (p.start, u.2) := rfl
+    rw [start, steps]
+    rfl
 
-lemma script {s : c.Script} (h : s.fits) (d : c.Dictionary) :
-    Earn (10 * c.bankLen * c.q) (s.value d) :=
-  Earn.weaken (Earn.prod univ (fun j => item d j (s j))) <| by
-    rw [← sum_mul, ← mul_sum]; exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h)
+/-- Concatenation adds the running times and multiplies the signs. -/
+lemma script (s : c.Script) (d : c.Dictionary) (js : List c.Position) :
+    let ops := js.flatMap (fun j => item d j (s j))
+    ops.length ≤ 10 * (js.map (fun j => itemSize (s j))).sum * c.q ∧
+    ∀ x u, (execute ops x u).2 = u.2 * (js.map (fun j => itemSign d x j (s j))).prod := by
+  induction js with
+  | nil => simp [execute]
+  | cons j js ih =>
+    obtain ⟨cost, sign⟩ := item_spec d j (s j)
+    simp only [List.flatMap_cons, List.map_cons, List.sum_cons, List.prod_cons]
+    constructor
+    · rw [List.length_append, mul_add, add_mul]
+      exact Nat.add_le_add cost ih.1
+    · intro x u
+      rw [execute_append, ih.2, sign, mul_assoc]
 
 def clean : c.Saved := (fun _ => false, 1)
 
 /-- Every fitting script can be executed in the allotted time. -/
-lemma findProgram (d : c.Dictionary) (hn : 10 * c.bankLen * c.q ≤ n) :
+lemma findProgram {n : ℕ} (d : c.Dictionary) (hn : 10 * c.bankLen * c.q ≤ n) :
     ∃ b : c.Script → Program c, ∀ s, fits s → ∀ x, (state (b s) x clean n).2 = s.value d x := by
-  suffices ∀ s : c.Script, ∃ p : Program c,
-      fits s → ∀ x, (state p x clean n).2 = s.value d x from Classical.skolem.mp this
-  intro s
-  by_cases h : s.fits
-  · obtain ⟨f, ⟨p, e⟩, h⟩ := (script h d).weaken hn
-    refine ⟨p, fun _ x => ?_⟩
-    rw [e, h]; exact one_mul _
-  · exact ⟨fun _ => pureOp id, fun e => (h e).elim⟩
+  let ops (s : c.Script) := univ.toList.flatMap (fun j => item d j (s j))
+  refine ⟨fun s => padded (ops s), fun s h x => ?_⟩
+  obtain ⟨cost, sign⟩ := script s d univ.toList
+  rw [Finset.sum_map_toList] at cost
+  have bound : (ops s).length ≤ n :=
+    cost.trans ((Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h)).trans hn)
+  rw [state_padded, List.take_of_length_le bound]
+  simpa [clean, value] using sign x clean
 
 end OAI.NumberTheory.HeckeWeil.Flats.Scale.Micro

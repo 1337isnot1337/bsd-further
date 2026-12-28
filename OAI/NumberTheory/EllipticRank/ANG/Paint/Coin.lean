@@ -10,7 +10,7 @@ namespace OAI.NumberTheory.EllipticRank.ANG
 
 open OAI.NumberTheory.RankCircuits DeskTheory DeskTheory.Proof XCfg Spectrum LEX LEX.Env Filter
 
-lemma pay_tint [WAPI] {E : Env} {τ : E.Trace} {X : Exact E.Ω} {A B : Type}
+lemma pay_tint {E : Env} {τ : E.Trace} {X : Exact E.Ω} {A B : Type}
     (est : XEstate E.kit)
     (g : τ.Good X) {f : E.Ω → A} {v : E.Ω → B}
     (l : τ.Live X f) (t : τ.Live X v)

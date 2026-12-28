@@ -145,7 +145,7 @@ lemma quiet_isolate (hs : Quiet x C (∑ j, f j)) (i : I) : Quiet x C (f i) := b
   intro v U hU hP hdis
   obtain ⟨V,hV,hVc,he⟩ := isolate hn hd hf i v hU hP
   rw [he, hs v V hVc (hP.mono hV) (hdis.mono_left hV)]
-lemma tag_isolate [PrismAPI] [IsGalois ℚ F] (hs : PowerTag σ b m x (∑ j, f j)) (i : I) :
+lemma tag_isolate [IsGalois ℚ F] (hs : PowerTag σ b m x (∑ j, f j)) (i : I) :
     PowerTag σ b m x (f i) := by
   intro v G c hc
   have ec : (x.world v).M.oe G (G.slab c) ((x.world v).signal (f i)) =
@@ -177,7 +177,7 @@ lemma convex_wedge (a : Ap) (ι : Tilt) : Convex ℝ (a.wedge ι) := by
     (convex_halfSpace_lt ((a.left • innerₗ Base (r ι)) - innerₗ Base (z ι)).isLinear 0)
     (convex_halfSpace_lt (innerₗ Base (z ι) - (a.right • innerₗ Base (r ι))).isLinear 0)
 
-lemma Quiet.paid [PrismAPI] [IsGalois ℚ F]
+lemma Quiet.paid [IsGalois ℚ F]
     (o : Office A P) (v : FinPlace K)
     (h : Quiet x C f) (ht : PowerTag σ b m x f)
     (hc : Convex ℝ C)

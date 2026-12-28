@@ -6,20 +6,26 @@ Please avoid code golf. Keep helpful intermediate lemmas and explanations, even 
 
 [Try a first issue](https://github.com/1337isnot1337/bsd-further/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) · [Build one module](CONTRIBUTING.md#check-one-change) · [See open PRs](https://github.com/1337isnot1337/bsd-further/pulls)
 
-Lean [checked the full theorem](https://github.com/1337isnot1337/bsd-further/actions/runs/50731854306/job/156554667894) at [c8416ebc](https://github.com/1337isnot1337/bsd-further/commit/c8416ebcdb62d6f7e8574ac95ab25c368a651442) with only the three permitted axioms. The latest [independent comparison](STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040).
+Lean [checked the weak BSD theorem](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) in a focused build on the same Git tree as [7093d27c](https://github.com/1337isnot1337/bsd-further/commit/7093d27c95ec24748244b0a2a49317d0f1c04436). It reported only the three permitted axioms. The project-wide scan covers [ed1c6ebc](https://github.com/1337isnot1337/bsd-further/commit/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a). No independent comparison has completed for this revision. The latest [independent comparison](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) covers [fd534782](https://github.com/1337isnot1337/bsd-further/commit/fd5347821c0f9899e337c784f84dd8e1d86f8040).
 
 For an elliptic curve over the rationals, the target is that the order of vanishing of its Hasse–Weil L-function at 1 equals the rank of its rational points. The [theorem](OAI/NumberTheory/BSD/WeakBSD.lean) keeps the original name, statement and [comparator challenge](ComparatorChallenges/BSD.lean).
+
+## Strong BSD
+
+OpenAI’s [December 25, 2026 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) gives the first nonzero Taylor coefficient in every rank for elliptic curves over ℚ and, more generally, abelian varieties over number fields. The [family 387 guide](strong-bsd/OPENAI-387.md) explains a second route to rank equality and what the formula implies for [our calculations](strong-bsd/).
+
+The Lean proof and counts here still cover weak BSD from family 386. We have not independently checked the family 387 proofs.
 
 ## Measuring progress
 
 We hope simpler arguments will eventually reduce the size of the proof by 90% (stretch goal). That goal applies to the project as a whole. We judge each change by what it makes simpler or clearer.
 
-At [1541ead8](https://github.com/1337isnot1337/bsd-further/commit/1541ead8a5360c14fd607acb5111a5c901671cc9), the proof uses **1,288 fewer project modules (8.77%)** and 287,005 fewer lines (13.74%) than the original.
+At <https://github.com/1337isnot1337/bsd-further/commit/95266c96b4c105274f65cb6d871256d7fdabc09c>, the proof uses **1,363 fewer project modules (9.28%)** and 319,555 fewer lines (15.30%) than the original.
 
 | Reachable Lean source | Modules | Lines |
 | --- | ---: | ---: |
 | OpenAI Math result 386 | 14,694 | 2,088,968 |
-| bsd-further | 13,406 | 1,801,963 |
+| bsd-further | 13,331 | 1,769,413 |
 
 We count every local module the theorem imports, directly or indirectly. The line count includes comments and blank lines. Mathlib and the test suite are excluded. Moving code between files or reformatting it can change either count without simplifying a proof. The examples below show which arguments changed.
 
@@ -27,10 +33,10 @@ Before [Jack McCarthy’s formatting change](https://github.com/1337isnot1337/bs
 
 ## Shorter arguments
 
-OpenAI Codex and Cinna Davis contributed the examples from volumes through prime densities. Each example links to the change that introduced it.
+OpenAI Codex and Cinna Davis contributed the original examples from volumes through prime densities. Each example links to the change that introduced it.
 
 * [Volumes](OAI/NumberTheory/HeckeWeil/T/Volume/Law.lean). [For the trivial absolute value](https://github.com/1337isnot1337/bsd-further/commit/4e89bc21f9dc1b2d7eb1f1feb4f236345b9d355d), applying a matrix cannot increase the price used to compute volume. If the matrix is invertible, its inverse gives the reverse inequality. This proves invariance without a determinant calculation.
-* [Wick expansion](OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Wick.lean). To exchange two blocks of fermion fields, [expand at the first field of either block](https://github.com/1337isnot1337/bsd-further/commit/7eb93fbea0ed5d01a2831d43be6b562da9d89ce4). The two sums over contracted positions commute. The unpaired fields change sign when exchanged. This removes the need to reverse each matching and track the sign of that reversal.
+* [Shifted crossing](https://github.com/1337isnot1337/bsd-further/blob/ed1c6ebcbbf3082908fa1c0c28edefd5b9f7367a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean#L98). Almantas Zemblys and OpenAI Codex [used one determinant for both cuts](https://github.com/1337isnot1337/bsd-further/pull/721). Exchanging two points turns the high coefficients for one cut into the low coefficients for the other, up to a sign. This replaces the [original Wick expansion](https://github.com/1337isnot1337/bsd-further/commit/7eb93fbea0ed5d01a2831d43be6b562da9d89ce4) and [Mack Ianni’s revision using common matchings](https://github.com/1337isnot1337/bsd-further/pull/699).
 * [Choosing the lanes](OAI/NumberTheory/BSD/RADCOM/C13/BuildMix/SeedProof.lean). The spectrum [realizes the prescribed vectors directly](https://github.com/1337isnot1337/bsd-further/commit/9c821f067a021a78efcc7958509daad409db5439) on each lane. The translation proof only needs their values and support, so we can skip the coordinate changes that identified lanes on the same axis.
 * [Nonvanishing](OAI/NumberTheory/BSD/RADCOM/C09/Energy/Nonvanishing.lean). We [average over Gaussian directions](OAI/NumberTheory/BSD/RADCOM/C09/Energy/ClippedControl.lean) to bound a weighted sum over primes. [Clipping the projections](https://github.com/1337isnot1337/bsd-further/commit/e93b690f2e7b38eda09bdcb50ba5d7bd5bb2d7e7) keeps each term small. A single tail estimate controls the error as the clipping thresholds grow. The resulting uniform bound works for both rank arguments.
 * [Euclidean distances](OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Square.lean). The old proof built a plane before starting induction on dimension. The [induction step](OAI/NumberTheory/HeckeWeil/Flats/Proof.lean) works in dimension one. A pigeonhole argument gives a segment of positive length, and limits of rescaled segments give a line. The [change to the induction](https://github.com/1337isnot1337/bsd-further/commit/12c50e922278486a16da6b0b83c7e1aecce4e3c7) added one line overall. The [direct construction of the line](https://github.com/1337isnot1337/bsd-further/commit/068b9e9836edc04bdf0e42f6e66f84a8e68de861) then removed 77 modules and 25,196 lines.
@@ -62,7 +68,7 @@ OpenAI Codex and Cinna Davis contributed the examples from volumes through prime
 
 This is a shared effort. Thank you to everyone who has sent a pull request, listed by first contribution:
 
-[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery) · [Deicyde](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ADeicyde) · [rpinho](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Arpinho) · [rudygt](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Arudygt) · [Mack Ianni (mack-dot)](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Amack-dot) · [vjeux](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Avjeux) · [k-irona](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Ak-irona)
+[aggie7375](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaggie7375) · [EpsilonPhoenix](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AEpsilonPhoenix) · [ahrazzle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aahrazzle) · [AntDX316](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AAntDX316) · [TeranUpchurch](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATeranUpchurch) · [aksbhaskar](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaksbhaskar) · [kdreagle](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akdreagle) · [orda-aska](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aorda-aska) · [kian1s](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Akian1s) · [ChaloupeMusic](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3AChaloupeMusic) · [aadrianvv](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Aaadrianvv) · [trentmeta](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Atrentmeta) · [555tery](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3A555tery) · [Deicyde](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ADeicyde) · [rpinho](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Arpinho) · [rudygt](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Arudygt) · [Mack Ianni (mack-dot)](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Amack-dot) · [vjeux](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Avjeux) · [k-irona](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Ak-irona) · [mettavector](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Amettavector) · [Theo7c](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ATheo7c) · [rEphEOn](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3ArEphEOn) · [victorvianna](https://github.com/1337isnot1337/bsd-further/pulls?q=is%3Apr+author%3Avictorvianna)
 
 Each name links to that person's pull requests. To join in, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -76,16 +82,12 @@ lean --run checks/Closure.lean
 
 The [original subset](https://github.com/1337isnot1337/bsd-further/tree/8ba50cc1611ea809033a20e2b382a9972ad6be52) comes from [OpenAI Math result 386](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md). OpenAI and the original contributors wrote the upstream formalization. OpenAI Codex and the [contributors](#contributors) worked to shorten the proof. The Lean source is distributed under [Apache 2.0](LICENSE).
 
-## Strong BSD
-
-Another goal is to prove the strong Birch and Swinnerton-Dyer conjecture over ℚ, which also predicts the first nonzero Taylor coefficient of the L-function at 1. Our [research notes and computations](strong-bsd/) describe the partial results and the gap in rank two and higher.
-
 <details>
 <summary>Citation</summary>
 
 If you use a specific improvement, credit its author or coauthors by name and cite the pull request or commit that introduced it. See the [credits for individual improvements](STATUS.md#credits-for-individual-improvements) for names and pull requests.
 
-For a research note or computation, credit its authors and cite the exact version you used.
+For a research note or computation, credit its authors and cite the exact version you used. For the strong BSD input, cite [OpenAI Math family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026).
 
 For the project as a whole, please credit OpenAI Codex and Cinna Davis. Cite https://itsdavis.com/ and the revision you used from https://github.com/1337isnot1337/bsd-further.
 

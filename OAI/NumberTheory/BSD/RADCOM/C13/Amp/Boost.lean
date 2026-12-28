@@ -26,7 +26,7 @@ variable {ta tw : ℚ} {ν ρ : ℝ}
 namespace Context
 
 variable (h : Context M B ta tw ν ρ N) (r : Row B)
-variable [T.Laws] [Steps] [W.Metric]
+variable [T.Laws] [W.Metric]
 include h
 
 private lemma charge {u v} (hu : u ∈ B.dom) (hp : (W.slope (B.obj u)).put 0 = 0)
@@ -48,7 +48,7 @@ private lemma charge {u v} (hu : u ∈ B.dom) (hp : (W.slope (B.obj u)).put 0 = 
   dsimp only [Row.miss, kick, qdeg, Coh.qdeg, cutDeg]
   linarith only [energy, le]
 
-omit h [T.Laws] [Steps] [W.Metric] in
+omit h [T.Laws] [W.Metric] in
 private lemma kick_width (M : Marks d) (i : Fin d) (c e : ℚ) :
     (kick M i c e).Width M.free := by
   rw [kick, QMat.sq_unitRow, QMat.sq_unitRow]

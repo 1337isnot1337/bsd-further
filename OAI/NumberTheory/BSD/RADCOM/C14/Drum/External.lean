@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C14.Drum.Early
 
@@ -30,7 +31,7 @@ theorem rect_apply (U : Thread W) (X B w) : rect U X B w = U B w * X := rfl
 theorem cyl_apply (F : ℝ → Thread W) (A s B w) :
     cyl F A s B w = F s B w * (W.H A).full := rfl
 
-variable [W.Here] [BackAPI] (h : D.Good)
+variable [W.Here] (h : D.Good)
 
 theorem rect_full (D : Drum W) (A) :
     rect D.full (W.H A).full = (D.extend A).full := by
@@ -41,12 +42,12 @@ theorem cyl_full {s} (hs : F s = D.full) (A) :
     cyl F A s = (D.extend A).full := by
   rw [cyl, hs, rect_full]
 
-omit [W.Here] [BackAPI] in
+omit [W.Here] in
 @[simp] theorem rect_bot (X : W.G.Back.Cut) : rect ⊥ X = ⊥ := by
   funext B w
   simp [rect_apply]
 
-omit [W.Here] [BackAPI] in
+omit [W.Here] in
 theorem cyl_ceil {M} (hi : Ceil F M) (A) : Ceil (cyl F A) M := by
   intro t ht
   rw [cyl, hi ht, rect_bot]
@@ -104,8 +105,6 @@ theorem Calm.rectangle (u : D.Calm U) (x : W.Free A X) :
     simp only [(u.stable _).cost_rectangle x]
     simpa using (u.low B).mul_const (len X)
 
-variable [DrumAPI]
-
 theorem Chord.cylinder (f : D.Chord F) (a : W.Register A) :
     (D.extend A).Chord (cyl F A) :=
   ⟨ladder_cyl f.toLadder _, fun _ => ((f.stitched _).cylinder h a).canon (h.extend a)⟩
@@ -114,16 +113,16 @@ theorem Chord.mean_cyl (f : D.Chord F) (a : W.Register A) :
     (D.extend A).mean (cyl F A) = D.mean F :=
   pay_congr fun _ => ((f.stitched _).cylinder h a).frac (h.extend a)
 
-variable [BackLocal] {p : Nat.Primes} {d w : ℝ}
+variable {p : Nat.Primes} {d w : ℝ}
 
-omit h [BackAPI] [DrumAPI] in
+omit h in
 theorem bar_extend (hd : 0 ≤ d) (p) {Z}
     (z : W.BHost (D.S B w) Z) (x : W.BHost A X) :
     (D.extend A).bar p d B w (Z * X) =
       D.bar p d B w Z ⊛ (W.place p).bar d A X :=
   (W.extended p).bar_mul hd z x
 
-omit h [BackAPI] [BackLocal] [DrumAPI] [W.Here] in
+omit h [W.Here] in
 theorem Down.of_extend {C}
     (c : (D.extend A).Down p d B C) : D.Down p d B C :=
   ⟨c.mem, c.nonneg, c.align, c.eq⟩

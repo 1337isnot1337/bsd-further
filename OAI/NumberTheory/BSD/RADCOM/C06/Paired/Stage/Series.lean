@@ -6,6 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Two
 
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Rank
 import OAI.NumberTheory.BSD.RADCOM.Cat.Quotient.Basic
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Two.Reduction
 
 /-!
 # Soundness and limits of chamber readings
@@ -28,7 +30,7 @@ open scoped Topology Quaternion
 variable
   {T : Tower} {h : Color} {W : Coh} {P : GoodSet} [W.Coords] [W.RRegular P]
   {v : VMark T h W P} {K : ℝ} [T.Laws] [T.Levels] [T.Bridge]
-  {k : Chamber} {p q : Finset Pos} {A C D : HMat ℕ} [W.TorComplete] [VMark.PECTheory]
+  {k : Chamber} {p q : Finset Pos} {A C D : HMat ℕ} [W.TorComplete]
 
 section
 variable (v k p q)
@@ -54,7 +56,7 @@ lemma pec (sub : q ⊆ p) (k : Chamber) :
     (slot v k p).PEC (zone v k p q) (kernel v k p q) :=
   (events S).pec (k.valid_event sub) 1
 
-omit [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [VMark.PECTheory] in
+omit [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] in
 lemma zone_mem (g : k.Good) (sub : q ⊆ p) (ha : A ∈ arena p) :
     k.expand p A ∈ zone v k p q := by
   rw [zone, S.y_eq]
@@ -96,15 +98,14 @@ private lemma measure_le (g : k.Good) (sub : q ⊆ p) (ha : A ∈ arena p) :
   obtain ⟨D, d, h⟩ := m.2
   exact d.1.toPD.of_le m.1 h
 
-omit S [VMark.PECTheory] in
+omit S in
 private lemma binds {x} (hx : x ∈ p) (k : Chamber) : (k.event p).Binds x.b := by
   have j : x.b ∈ yAxes p := Finset.mem_image.mpr ⟨x, hx, rfl⟩
   refine ⟨k.test x.b, by simp, (k.event_mem_vars _).mpr ⟨_, j, rfl⟩, ?_⟩
   intro P hp
   exact (k.event_interpret p P).mp hp _ j
 
-omit [VMark.PECTheory] in
-private lemma real_zero [VMark.TwoPair] [W.Scaled] (g : k.Good)
+private lemma real_zero [W.Scaled] (g : k.Good)
     (σ : Pin p) (f : Fit p A) (a : ℤ) (ha : a = 1 ∨ a = -1) :
     σ.mixed a (k.measure v p σ.pair) A = 0 := by
   have st (i j : ℕ) :
@@ -112,7 +113,7 @@ private lemma real_zero [VMark.TwoPair] [W.Scaled] (g : k.Good)
     rcases ha with rfl|rfl <;> simp [step]
   have hx : σ.x ∈ σ.pair := σ.pair_sw.left
   have hy : σ.y ∈ σ.pair := σ.pair_sw.right
-  have w := VMark.TwoPair.vanish S.strong S.goodE S.room
+  have w := SecondDiff.two_pair_vanish S.strong S.goodE S.room
     (pairing_valid p) (pairing_signed p) (k.valid_event σ.pair_subset)
     (binds hy k) (binds hx k) (Pos.b_injective.ne σ.ne.symm) (by simp [Pos.color_b])
     (fun _ => rfl) (fun _ => rfl)
@@ -124,7 +125,7 @@ private lemma real_zero [VMark.TwoPair] [W.Scaled] (g : k.Good)
   unfold Pin.vy Pin.vz
   linear_combination w / k.unit p
 
-lemma sound [VMark.TwoPair] [W.Scaled] (g : k.Good) :
+lemma sound [W.Scaled] (g : k.Good) :
     Sound (k.readings v p) where
   whole := beam S g (Finset.Subset.refl p)
   pair σ := beam S g σ.pair_subset
@@ -149,7 +150,7 @@ lemma measure_split (g : k.Good) (sub : q ⊆ p) (f : Split p A C) :
   change (slot v k p).gen.obj _ = obj v k A C at e
   rw [measure_eq S g sub f.fit.mem, kernel_split S g sub f, e]
 
-variable [LoomTheory] {L : Filter ℕ} {k : ℕ → Chamber}
+variable {L : Filter ℕ} {k : ℕ → Chamber}
 
 lemma measure_limit (w : Chamber.Shrinks L k) (sub : q ⊆ p)
     (fit : Fit p D) (full : Full (p \ q) D) :
@@ -166,7 +167,7 @@ lemma measure_limit (w : Chamber.Shrinks L k) (sub : q ⊆ p)
     rw [measure_split S g sub f]
     exact (estimates S g f sub).2
 
-lemma series [VMark.TwoPair] [W.Scaled] (w : Chamber.Shrinks L k) :
+lemma series [W.Scaled] (w : Chamber.Shrinks L k) :
     Series (fun i => (k i).readings v p) L where
   sound := w.good.mono fun _ => sound S
   whole f := measure_limit S w (Finset.Subset.refl p) f (by simp [Full])

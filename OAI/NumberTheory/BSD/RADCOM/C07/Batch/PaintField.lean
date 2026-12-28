@@ -2,6 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C07.Batch.Rig
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.PEC
+import OAI.NumberTheory.BSD.RADCOM.C07.B.PEC.Theory
 
 /-!
 # Palette laws on field pencil
@@ -23,7 +24,7 @@ variable
   {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
   {W : Coh} [W.Coords] [W.Scaled] [W.TorComplete]
   {P : GoodSet} [W.RRegular P]
-  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw} [FrameLaw]
+  {k : Kit T W P} {L : Arena T W P} {D : Finset Draw}
 
 section Setup
 variable (L D)
@@ -81,8 +82,6 @@ theorem tokens_laws (hs : F.dom ⊆ L.fieldDom D) (hf : ∀ e, F.FlatCut (K (sto
     exact n.anti (h.field_valid e) (h.field_valid f) (Palette.imp_bind he _) (h.field_pd (hs hu))
 
 end Tokens
-
-variable [VMark.PECTheory]
 
 theorem pec : L.v.PECLaw L.v.y (legs D) 1 := h.ready.toValid.pec k.good h.room
 

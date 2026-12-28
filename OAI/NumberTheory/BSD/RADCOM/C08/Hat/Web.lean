@@ -10,6 +10,8 @@ import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
 import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
 import OAI.NumberTheory.BSD.RADCOM.C07.PrSlot.Proof
+import OAI.NumberTheory.BSD.RADCOM.ST.Upgrade
+import OAI.NumberTheory.BSD.RADCOM.C07.E.InputProof
 
 public section
 noncomputable section
@@ -18,8 +20,7 @@ open Sheet Arr OAI.NumberTheory.HeckeWeil.AR Coh Renew Filter Topology
 
 set_option linter.unusedSectionVars false
 
-variable [ST.UpgradeService] [InputThm]
-  {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
+variable {W : Coh} [W.Here] [W.Scaled] [W.TorComplete]
   {S : GoodSet} {G : QGroup}
   {R : Rotation (W.evalBase S) G} [R.rotor.Law] [R.rotor.HasTapes]
   {F : PhaseRF W S G} (h : F.HatBase R) {B : Box} {P : Profile G}
@@ -42,7 +43,7 @@ local notation "K" => endpoint F B P
 variable {L M : Profile G}
 
 theorem track_valid : (T).Valid where
-  layer := (ST.UpgradeService.law h.toPrefull).layerable
+  layer := h.toPrefull.approxLaw.layerable
   pos := h.ρ_pos
   zero := ⟨h.k.test_zero, bot_le⟩
   top := ⟨m.toTest, le_rfl⟩

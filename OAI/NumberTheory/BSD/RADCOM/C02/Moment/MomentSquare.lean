@@ -1,7 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Truncated
 public import OAI.NumberTheory.HeckeWeil.G.Web
-public import OAI.NumberTheory.HeckeWeil.AR.ProductDispl
+public import OAI.NumberTheory.HeckeWeil.AR.ProductProof
 public import OAI.NumberTheory.HeckeWeil.AR.Reval
 import OAI.NumberTheory.HeckeWeil.G.PureLens
 import OAI.NumberTheory.HeckeWeil.G.WebConvolution
@@ -23,11 +24,10 @@ namespace OAI.NumberTheory.BSD.RADCOM.Moment
 open OAI.NumberTheory.HeckeWeil.AR OAI.NumberTheory.HeckeWeil.G Optics MeasureTheory Set
 
 variable {J a b : ℝ} {F : Frame} {W : Web F} [Lat W] {A : F}
-variable [DisplAPI.{1}]
 
 /-! ## Pure case -/
 
-private lemma pure_square [ProductDisplAPI.{1}] [AllTight W] [TrivialCenter W]
+private lemma pure_square [AllTight W] [TrivialCenter W]
     (hJ : 0 < J) (h : a ≤ b) (x y : W A) :
     part J a b x y ^ 2 ≤ part J (a+a) (b+b) (x ⊗ᵍ x) (y ⊗ᵍ y) := by
   unfold part
@@ -88,15 +88,12 @@ private lemma combo_eval (J a b : ℝ) (x y : Bnd (W A))
   unfold eval
   rw [e, callOp_combo _ _ _ _ _ (curves_lip x y hp).continuous (curves_lip x y hq).continuous]
 
-omit [DisplAPI] [RevalAPI] in
+omit [RevalAPI] in
 private lemma sq_combo {x y u v c d : ℝ}
     (hx : x^2 ≤ u) (hy : y^2 ≤ v) (hc : 0 ≤ c) (hd : 0 ≤ d) (hs : c+d = 1) :
     (c*x + d*y)^2 ≤ c*u + d*v := by
   linear_combination c*hx + d*hy + c*d*(sq_nonneg (x-y)) + (c*x^2+d*y^2)*hs
 
-variable [ProductDisplAPI.{1}]
-
-omit [ProductDisplAPI] in
 private lemma eval_see (J : ℝ) (h : a ≤ b) (x y : Bnd (W A)) (p : prism W) :
     eval J a b x y p.val = part J a b (see p x) (see p y) := by
   rw [eval, curves_eq, part_eq J h]
@@ -125,7 +122,7 @@ private lemma eval_square (hJ : 0 < J) (h : a ≤ b) (x y : Bnd (W A))
 
 variable [AllTight W]
 
-omit [ProductDisplAPI] [RevalAPI] [AllTight W] in
+omit [RevalAPI] [AllTight W] in
 private lemma eval_orig (J : ℝ) (h : a ≤ b) (x y : Bnd (W A)) :
     eval J a b x y (original W).val = part J a b x.val y.val := by
   rw [part_eq J h]

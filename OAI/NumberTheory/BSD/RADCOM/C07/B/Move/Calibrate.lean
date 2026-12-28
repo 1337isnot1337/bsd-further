@@ -16,6 +16,7 @@ import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Transport
 import OAI.NumberTheory.BSD.RADCOM.C06.Euler.Scale
 import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Map
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
 
 /-!
 # Transport of vertical markers: calibration
@@ -42,7 +43,7 @@ variable {T : Tower} [T.Laws] {W U : Coh} [W.Coords] [U.Coords]
   {y z : Finset ℕ}
 
 /-- Box iso carrying specified cuts yields a quotient iso on the tail. -/
-private lemma quotient_iso [Pen.Laws]
+private lemma quotient_iso
     {F : Pen T W.C} {H : Pen T U.C}
     (hf : F.PD (y ∪ z)) (hh : H.PD (y ∪ z)) (hd : Disjoint y z)
     {a} (ha : (F.gen.push L).IsoBox H.gen a (dpDom y) (dpDom z))
@@ -74,7 +75,7 @@ private lemma quotient_iso [Pen.Laws]
   exact ⟨_, (j.symm.trans (r.quot ((hx.flat.pushT L).toStable) hy.flat.toStable
     (fun _ e => eq (hy.subset e)))).iso Set.inter_subset_left⟩
 
-variable [T.Levels] [T.Bridge] [VMark.JointTheory]
+variable [T.Levels] [T.Bridge]
   {v : PhaseV T W P G} {u : PhaseV T U P G}
   {c c' K : ℝ} {B : Box}
 
@@ -114,8 +115,7 @@ private lemma split_iso (hv : v.Valid y c K) (hu : u.Valid y c' K)
     have h := (t.nat ((v.vertical B w).gen.map A A' s) (W.η.arr (W.mark T C C' r))).symm
     simpa using h
 
-variable [Pen.Laws] [W.TorComplete] [U.TorComplete]
-  [VMark.PECTheory] [MaskTheory] [Coh.HJetAPI]
+variable [W.TorComplete] [U.TorComplete]
 
 private lemma gram_relation [L.Linear KB]
     (hv : v.Valid y c K) (hu : u.Valid y c' K) (hm : v.Masks y) (hm' : u.Masks y)
@@ -145,8 +145,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.PhaseV
 open Cones Move
 
 /-- Calibration is preserved by pushforward. -/
-theorem Calibration.push [Pen.Laws] [VMark.JointTheory] [VMark.PECTheory] [MaskTheory]
-    [Coh.HJetAPI] [JetLaw]
+theorem Calibration.push
     {T : Tower} [T.Laws] [T.Levels] [T.Bridge]
     {W U : Coh} [W.Coords] [U.Coords] {P : GoodSet} [W.RRegular P] [U.RRegular P]
     [W.TorComplete] [U.TorComplete] {G : QGroup}

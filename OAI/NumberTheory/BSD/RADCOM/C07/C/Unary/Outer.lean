@@ -25,7 +25,7 @@ variable {T : Tower} {G N : Sheet} {u : Ultrafilter ℕ}
 variable [G.Tensor] [G.Linear KB] [G.Ab] [G.Length] [G.Rectangle] [G.Biexact] [G.Compatible KB] [G.ProductLength]
 
 section
-variable [T.Laws] [Laws]
+variable [T.Laws]
 
 namespace Coupon
 
@@ -148,7 +148,7 @@ lemma fine (h : ∀ j, ((R j).apply v).Fine) : ((outer u η R).g v).Fine := by
   · rw [Remote.dom, ← (R 0).dom]
     exact (h 0).nonempty
 
-lemma owns [T.Laws] [Laws] {Y : Tests T G} (hy : Y.Valid)
+lemma owns [T.Laws] {Y : Tests T G} (hy : Y.Valid)
     (hu : (u : Filter ℕ) ≤ atTop)
     {c : Coupon T G} (hc : c.Loose η v)
     (h : ∀ j, ((R j).apply v).Fine)
@@ -168,7 +168,7 @@ end outer
 
 namespace Portal
 
-variable [T.Laws] [Laws] [N.Linear KB] [η.Linear KB] [η.Faithful] [η.Sym] [η.StrictMul]
+variable [T.Laws] [N.Linear KB] [η.Linear KB] [η.Faithful] [η.Sym] [η.StrictMul]
 variable {u η} {Y : Tests T G} {l : Filter (Remote η u T r U → Reset T r U)}
 
 theorem rebase (hu : (u : Filter ℕ) ≤ atTop) (hy : Y.Valid) (hrank : (η.ob U).rk = 1)

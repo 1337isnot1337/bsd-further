@@ -40,7 +40,7 @@ theorem goodCost
     exact le_antisymm (c.relax_le h _ ht) zero_le
 
 theorem goodCost_arith
-    {P : ι → Type v} {ν : ∀ i, P i → ℝ} [AngleAPI.{u, v}]
+    {P : ι → Type v} {ν : ∀ i, P i → ℝ}
     {A : ∀ i, Arith.{u} (ν i)}
     (c : RankCone U (fun i => (A i).L) M r) (hs : Function.Surjective c.lim)
     : GoodCost (c.relax (fun i => (A i).eht)) :=

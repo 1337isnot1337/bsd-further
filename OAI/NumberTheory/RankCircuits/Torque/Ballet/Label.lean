@@ -100,18 +100,18 @@ lemma trace (y : hp.Labelled j a g i Y) {X' Y' f' g'}
 
 end Labelled
 
-lemma accuracy {e : ℝ} (ep : 0 < e) :
-    ∃ c > 0, ∀ {j a f g i X Y},
+lemma accuracy {e : ℝ} (L : ℝ) (ep : 0 < e) :
+    ∃ c > 0, ∃ R > 0, ∀ {j a f g i X Y},
       hp.Labelled j a f i X → hp.Labelled j a g i Y →
-      (∀ v w, |w| ≤ 1 → |f i v w - g i v w| ≤ c*(1+v^2)) →
+      (∀ v w, |w| ≤ 1 → |f i v w - g i v w| ≤ c + L * max (|v| - R) 0) →
       Span X Y e := by
-  obtain ⟨c,pos,h⟩ := hp.control ep
-  refine ⟨c,pos,?_⟩
+  obtain ⟨c, pos, R, hR, h⟩ := hp.control L ep
+  refine ⟨c, pos, R, hR, ?_⟩
   rintro j a f g i X Y ⟨_,sx,x⟩ ⟨_,sy,y⟩ le
   refine sx.span sy fun l => h (x l) (y l) (fun v => ?_)
 
   have t := le (σ d q l * v.1) _ (air_abs d q l)
-  rw [mul_pow,(σ_sign d q l).square,one_mul] at t
+  rw [abs_mul, (σ_sign d q l).abs, one_mul] at t
   unfold content
   rw [← mul_sub,abs_mul,abs_of_pos (q.δ_pos d),sub_sub_sub_cancel_right]
   exact mul_le_mul_of_nonneg_left t (q.δ_pos d).le

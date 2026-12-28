@@ -170,7 +170,7 @@ private lemma unify {M : WeightPlan} (d : Dim M) (m) [DecidableEq (d.idx m)] :
     IMat.one d m = 1 := by
   unfold IMat.one; congr!
 
-lemma fork [GeometryAPI] (R : Rig a) (P : Label E k) :
+lemma fork (R : Rig a) (P : Label E k) :
     ∃ s ≥ 0, ∀ {w : ℝ} (G : Stage C D a c w) (_ : R.outer.mass ≤ w) (q),
       ∀ᶠ n in G.U, (G.T n).Fork q s
         (G.cut w (R.sail P) n) (G.cut w (bare R.B) n) (G.cut (w+s) (R.joint P) n) := by

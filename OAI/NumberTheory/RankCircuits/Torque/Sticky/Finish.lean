@@ -76,24 +76,20 @@ private lemma wrap {V : Finset ℝ} (ne : V.Nonempty) {r : ℝ} (hr : 0 ≤ r) {
       · exact ⟨le_sup_right, inf_le_right⟩
       · exact ⟨(p w hw).1.trans le_sup_left, inf_le_left.trans (p w hw).2⟩
 
-private lemma mesh {r K : ℝ} (hr : 0 < r) (hK : 0 < K) :
-    ∃ V : Finset ℝ, V.Nonempty ∧ ∀ w, ∃ v ∈ V, K*|w-v| ≤ r*(1+w^2) := by
-  obtain ⟨t,_,fin,cov⟩ := (isCompact_Icc (a := -(K/r)) (b := K/r)).finite_cover_balls (div_pos hr hK)
+/-- Cover the clipped velocities. The distance lost by clipping is the positive
+part of the excess over the cutoff. -/
+private lemma mesh {r K R : ℝ} (hr : 0 < r) (hK : 0 < K) (hR : 0 < R) :
+    ∃ V : Finset ℝ, V.Nonempty ∧
+      ∀ w, ∃ v ∈ V, K * |w - v| ≤ r + K * max (|w| - R) 0 := by
+  obtain ⟨t, _, fin, cov⟩ := (isCompact_Icc (a := -R) (b := R)).finite_cover_balls (div_pos hr hK)
   refine ⟨insert 0 fin.toFinset, Finset.insert_nonempty .., fun w => ?_⟩
-  rcases le_or_gt |w| (K/r) with h|h
-  · obtain ⟨v,hv,near⟩ := Set.mem_iUnion₂.mp (cov (abs_le.mp h))
-    refine ⟨v, Finset.mem_insert_of_mem (fin.mem_toFinset.mpr hv), ?_⟩
-    rw [Metric.mem_ball, Real.dist_eq, lt_div_iff₀ hK] at near
-    linear_combination near.le + mul_nonneg hr.le (sq_nonneg w)
-  · refine ⟨0, Finset.mem_insert_self .., ?_⟩
-    rw [div_lt_iff₀ hr] at h
-    rw [sub_zero]
-    linear_combination |w| *h.le + hr.le + r*(sq_abs w)
-
-private lemma nested {x y z : P} (a : x ≤ y) (b : y ≤ z) :
-    D x y + D y z ≤ D x z := by
-  simpa [inf_eq_left.mpr a, sup_eq_right.mpr a, inf_eq_right.mpr b,
-    sup_eq_left.mpr b] using sorting x y z y
+  have inside : |Window.clip R w| ≤ R := by
+    simpa only [abs_of_pos hR] using Window.clip_le_left R w
+  obtain ⟨v, hv, near⟩ := Set.mem_iUnion₂.mp (cov (abs_le.mp inside))
+  refine ⟨v, Finset.mem_insert_of_mem (fin.mem_toFinset.mpr hv), ?_⟩
+  rw [Metric.mem_ball, Real.dist_eq, lt_div_iff₀ hK] at near
+  rw [← abs_soft hR.le, soft]
+  linear_combination K * abs_sub_le w (Window.clip R w) v + near.le
 
 private lemma interval {l u x y : P} (a : l ≤ x) (b : x ≤ u) (c : l ≤ y) (d : y ≤ u) :
     D x y ≤ D l u := by
@@ -101,7 +97,7 @@ private lemma interval {l u x y : P} (a : l ≤ x) (b : x ≤ u) (c : l ≤ y) (
   have e := le_inf a c
   have f := sup_le b d
   have g : x ⊓ y ≤ x ⊔ y := inf_le_left.trans le_sup_left
-  linarith [nested e (g.trans f), nested g f, D_nn l (x ⊓ y), D_nn (x ⊔ y) u]
+  linarith [D_chain e (g.trans f), D_chain g f, D_nn l (x ⊓ y), D_nn (x ⊔ y) u]
 
 /--
 Sticky drive theorem. In any runnable machine,
@@ -110,9 +106,9 @@ reach the endpoint label with arbitrary accuracy.
 theorem Machine.drive
     (M : Machine q S reach) {y} (hy : S.reads (q.ramp q.c) (q.path q.c) y) (ε : ℝ) (he : 0 < ε)
     : ∃ x, reach q.c x ∧ D x y < ε := by
-  obtain ⟨δ, hd, small⟩ := S.control he
+  obtain ⟨δ, hd, R, hR, small⟩ := S.control (2 * q.lip) he
   have hr : 0 < δ / 4 := by positivity
-  obtain ⟨V, ne, net⟩ := mesh hr q.lip_pos
+  obtain ⟨V, ne, net⟩ := mesh hr q.lip_pos hR
   obtain ⟨x, rx, hx⟩ := M.band V _ hr
   obtain ⟨f, g, l, u, F, G, L, U, b, e⟩ := wrap ne hr.le hx
   have a := S.mono F hy fun i w z hz => (b i w z hz).1
@@ -124,6 +120,6 @@ theorem Machine.drive
   obtain ⟨v, hv, near⟩ := net w
   apply (sub_le_sub ((e v hv).2 i w z) ((e v hv).1 i w z)).trans
   rw [q.lo_eq, q.hi_eq]
-  linear_combination 2*near + (δ/2)*sq_nonneg w
+  linear_combination 2 * near
 
 end OAI.NumberTheory.RankCircuits.Sticky

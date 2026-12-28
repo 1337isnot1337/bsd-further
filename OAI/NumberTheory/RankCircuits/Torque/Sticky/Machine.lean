@@ -26,11 +26,13 @@ structure Screen (P : Type*) [Lattice P] [Zero P] [Kit P] where
   trace {a b f g f' g' x y x' y'}
     : reads a f x → reads a g y → reads b f' x' → reads b g' y' → f - g = f' - g'
       → tr x - tr y = tr x' - tr y'
-  control {ε : ℝ}
-    : 0 < ε
-      → ∃ δ > (0 : ℝ), ∀ {a f g x y},
-        reads a f x → reads a g y → (∀ i v z, |z| ≤ 1 → |f i v z - g i v z| ≤ δ * (1 + v ^ 2))
-          → D x y < ε
+  /-- For each tail slope, a sufficiently small uniform error on a sufficiently
+  large interval suffices. Outside it the error may grow linearly. -/
+  control {ε : ℝ} (L : ℝ) :
+    0 < ε → ∃ c > (0 : ℝ), ∃ R > (0 : ℝ), ∀ {a f g x y},
+      reads a f x → reads a g y →
+      (∀ i v z, |z| ≤ 1 → |f i v z - g i v z| ≤ c + L * max (|v| - R) 0) →
+      D x y < ε
 
 lemma Screen.mono (S : Screen P) {a f g x y} (h : S.reads a f x) (k : S.reads a g y)
     (l : ∀ i v z, |z| ≤ 1 → f i v z ≤ g i v z) : x ≤ y :=

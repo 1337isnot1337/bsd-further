@@ -1,6 +1,8 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Rectangle
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.Match
+public import OAI.NumberTheory.BSD.RADCOM.Pencil.Positive.Defs
+public import OAI.NumberTheory.BSD.RADCOM.EC.Local.Grid
 public import OAI.NumberTheory.BSD.RADCOM.EC.RR.Provider
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Kernel
 public import OAI.NumberTheory.BSD.RADCOM.EC.Jet.Model
@@ -19,9 +21,11 @@ import OAI.NumberTheory.BSD.RADCOM.EC.Metric.ModelWidth
 Generic test by rectangle; local base-point-free by dyadic reduction.
 -/
 
-namespace OAI.NumberTheory.BSD.RADCOM.LitKernel
+namespace OAI.NumberTheory.BSD.RADCOM
 
 open CategoryTheory Curve Curve.Kernel AG AG.Space AG.Kernel Filter LitMult
+
+namespace LitKernel
 
 variable {E : Curve} {a : Color} {v : QRow ℕ} {s t : Finset ℕ}
 
@@ -112,40 +116,60 @@ private theorem sends_matched
     Hom.sum_apply]
   exact Finset.sum_congr rfl fun i hi => by rw [comp_apply, comp_apply, he i hi]
 
-public theorem wallGeometry : WallGeometry where
-  imgLE_matched := by
-    intro E A s t a v P g r d ht hc hv hvt hne hP hg hm hr hd hk hA _ hp
-    have : Nonempty t := by
-      by_contra hn
-      apply hne
-      refine QMat.ext fun i j => ?_
-      exact not_ne_iff.mp fun h => hn ⟨⟨j, hvt h⟩⟩
-    have hi (i : t) : (QMat.unitRow i.val).Integral True (fun _ => a) color := by
-      rw [← hc i i.property]
-      exact QMat.Graded.unitRow _
-    have hk' : ∑ i : t, d i ≤ r := (t.sum_attach d).trans_le hk
-    refine img_cuts hA.toWidth (.wall hv (hvt.mono ht) hP hr)
-      (fun i =>
-        .wall (hi i) (QMat.cols_unitRow (ht i.property)) (hg i i.property) (hd i i.property))
-      ?_ ?_
-    · rw [← t.sum_attach] at hp
-      exact hp.pd
-    filter_upwards [wall_associated E hv hP hr,
-      eventually_all.mpr (fun i : t =>
-        wall_associated E (hi i) (hg i i.property) (hd i i.property)),
-      eventually_thick (fun i : t => hd i i.property) hk'] with D hw hW hk
-    constructor
-    · refine cuts_axis Subtype.val_injective.injOn fun i _ => ?_
-      refine ⟨a, (g i).toProj, k (d i) D, hc i i.property, ?_⟩
-      simpa only [param_eq, row_unitRow_any] using hW i
-    · exact fun _ x => rect hw hW hk (fun _ => sends_matched hc hvt hm) x
-  imgLEAt_cover := by
-    intro E A s a v P r p w b hp hv hvs _ hP hne hr hA hpd
-    have ht (i) : IsOfFinAddOrder (P i) := (a.curve E).dyadic_le_tors (hP i)
-    have hL (i) := (Mult.wall hv hvs (ht i) (hr i)).width
-    refine fin_to_bool (LitKernel.cover_at hp b hA.toWidth (hL false) (hL true) hpd.pd ?_ ?_
-      (wall_unit hp w hv (hP false) (hP true) hne (hr false) (hr true)))
-    · exact (eventually_wall_small E hv (ht false) (hr false)).mono fun _ h => h w
-    · exact (eventually_wall_small E hv (ht true) (hr true)).mono fun _ h => h w
+end LitKernel
 
-end OAI.NumberTheory.BSD.RADCOM.LitKernel
+namespace LitMult
+
+open LitKernel
+
+public theorem imgLE_matched
+    (E : Curve) {A : HMat ℕ} {s t : Finset ℕ} {a : Color} {v : QRow ℕ}
+    {P : (a.curve E).Point KB} {g : ℕ → (a.curve E).Point KB} {r : ℚ} {d : ℕ → ℚ}
+    (ht : t ⊆ s) (hc : ∀ i ∈ t, color i = a) (hv : v.Integral True (fun _ => a) color)
+    (hvt : v.Cols t) (hne : v ≠ 0) (hP : IsOfFinAddOrder P) (hg : ∀ i ∈ t, IsOfFinAddOrder (g i))
+    (hm : E.Matches a t v P g) (hr : 0 ≤ r) (hd : ∀ i ∈ t, 0 ≤ d i) (hk : ∑ i ∈ t, d i ≤ r)
+    (hA : A.PD s) (hp : (A - ∑ i ∈ t, d i • (QMat.unitRow i).sq).PD s)
+    : ImgLE A (r • v.sq) (wall E a v P r)
+      (fun i : t => d i • (QMat.unitRow i.val).sq)
+      (fun i : t => wall E a (QMat.unitRow i.val) (g i) (d i)) := by
+  have : Nonempty t := by
+    by_contra hn
+    apply hne
+    refine QMat.ext fun i j => ?_
+    exact not_ne_iff.mp fun h => hn ⟨⟨j, hvt h⟩⟩
+  have hi (i : t) : (QMat.unitRow i.val).Integral True (fun _ => a) color := by
+    rw [← hc i i.property]
+    exact QMat.Graded.unitRow _
+  have hk' : ∑ i : t, d i ≤ r := (t.sum_attach d).trans_le hk
+  refine img_cuts hA.toWidth (.wall hv (hvt.mono ht) hP hr)
+    (fun i =>
+      .wall (hi i) (QMat.cols_unitRow (ht i.property)) (hg i i.property) (hd i i.property))
+    ?_ ?_
+  · rw [← t.sum_attach] at hp
+    exact hp.pd
+  filter_upwards [wall_associated E hv hP hr,
+    eventually_all.mpr (fun i : t =>
+      wall_associated E (hi i) (hg i i.property) (hd i i.property)),
+    eventually_thick (fun i : t => hd i i.property) hk'] with D hw hW hk
+  constructor
+  · refine cuts_axis Subtype.val_injective.injOn fun i _ => ?_
+    refine ⟨a, (g i).toProj, k (d i) D, hc i i.property, ?_⟩
+    simpa only [param_eq, row_unitRow_any] using hW i
+  · exact fun _ x => rect hw hW hk (fun _ => sends_matched hc hvt hm) x
+
+public theorem imgLEAt_cover
+    (E : Curve) {A : HMat ℕ} {s} {a : Color} {v : QRow ℕ} {P : Bool → (a.curve E).Point KB}
+    {r : Bool → ℚ} {p : Nat.Primes} (w : Abs (some p)) (b : ℝ)
+    (hp : E.Good p) (hv : v.Integral True (fun _ => a) color) (hvs : v.Cols s)
+    (hP : ∀ i, P i ∈ (a.curve E).dyadic) (hne : P false ≠ P true) (hr : ∀ i, 0 ≤ r i) (hA : A.PD s)
+    (hpd : (A - r false • v.sq - r true • v.sq).PD s)
+    : ImgLEAt w b A 0 1 (fun i => r i • v.sq) (fun i => wall E a v (P i) (r i)) := by
+  have ht (i) : IsOfFinAddOrder (P i) := (a.curve E).dyadic_le_tors (hP i)
+  have hL (i) := (Mult.wall hv hvs (ht i) (hr i)).width
+  refine fin_to_bool (LitKernel.cover_at hp b hA.toWidth (hL false) (hL true) hpd.pd ?_ ?_
+    (wall_unit hp w hv (hP false) (hP true) hne (hr false) (hr true)))
+  · exact (eventually_wall_small E hv (ht false) (hr false)).mono fun _ h => h w
+  · exact (eventually_wall_small E hv (ht true) (hr true)).mono fun _ h => h w
+
+end LitMult
+end OAI.NumberTheory.BSD.RADCOM

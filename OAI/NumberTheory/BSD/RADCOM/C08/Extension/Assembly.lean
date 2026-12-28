@@ -15,8 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.Renew
 open Sheet Coh Diag Filter
 universe u
 
-variable [Pen.Laws]
-
 section
 variable {ι : Type u} [Small.{1} ι] {U : Ultrafilter ι} [FreeUl U]
 variable {W D : Coh} [W.Here] [D.Here] [D.Linear KB]

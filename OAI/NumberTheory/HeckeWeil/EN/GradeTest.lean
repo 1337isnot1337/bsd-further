@@ -31,20 +31,6 @@ lemma disp_grade1 (x : G (A ×ₑ B)) (f : Value A C) (y : G C) :
   simp only [gradeApprox, shift_shift, neg_add_cancel, shift_zero]
   exact (disp_split_fst ..).trans (disp_heat_fst _ _ _ ht)
 
-lemma disp_grade2 (x : G (A ×ₑ B)) (f : Value B C) (y : G C) :
-    disp (grade x).2 f y ≤ disp x (f ∘ₑ Value.snd _ _) y := by
-  apply le_of_tendsto' (tendsto_disp (tendsto_grade x).snd_nhds _ tendsto_const_nhds)
-  intro t
-  exact (disp_split_snd ..).trans (disp_heat_left ..)
-
-lemma disp_target1 (x : G C) (f : Value C A) (y : G (A ×ₑ B)) :
-    disp x f (grade y).1 ≤ disp x (Value.inl _ _ ∘ₑ f) y := by
-  apply le_of_tendsto (tendsto_disp tendsto_const_nhds _ (tendsto_grade y).fst_nhds)
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  rw [← disp_shift _ _ _ t]
-  simp only [gradeApprox, shift_shift, neg_add_cancel, shift_zero]
-  exact (disp_split_target_fst ..).trans (disp_heat_right _ _ _ ht)
-
 lemma disp_target2 (x : G C) (f : Value C B) (y : G (A ×ₑ B)) :
     disp x f (grade y).2 ≤ disp x (Value.inr _ _ ∘ₑ f) y := by
   apply le_of_tendsto' (tendsto_disp tendsto_const_nhds _ (tendsto_grade y).snd_nhds)
@@ -55,29 +41,13 @@ lemma grade1 {x : G (A ×ₑ B)} (f : Value A C) {y : G C}
     (h : Emit x (f ∘ₑ Value.fst _ _) y) : Emit (grade x).1 f y :=
   (disp_nonpos ..).mp ((disp_grade1 ..).trans h.disp.le)
 
-lemma target1 {x : G C} (f : Value C A) {y : G (A ×ₑ B)}
-    (h : Emit x (Value.inl _ _ ∘ₑ f) y) : Emit x f (grade y).1 :=
-  (disp_nonpos ..).mp ((disp_target1 ..).trans h.disp.le)
-
 lemma lower_grade1 {x : G (A ×ₑ B)} {a} (hx : Lower x a) :
     Lower (grade x).1 a :=
   grade1 _ (lower_linear hx _ (by intros; rfl))
 
-lemma upper_grade1 {x : G (A ×ₑ B)} {a} (hx : Upper x a) :
-    Upper (grade x).1 a :=
-  target1 _ (hx.emit _)
-
-lemma grade2 {x : G (A ×ₑ B)} (f : Value B C) {y : G C}
-    (h : Emit x (f ∘ₑ Value.snd _ _) y) : Emit (grade x).2 f y :=
-  (disp_nonpos ..).mp ((disp_grade2 ..).trans h.disp.le)
-
 lemma target2 {x : G C} (f : Value C B) {y : G (A ×ₑ B)}
     (h : Emit x (Value.inr _ _ ∘ₑ f) y) : Emit x f (grade y).2 :=
   (disp_nonpos ..).mp ((disp_target2 ..).trans h.disp.le)
-
-lemma lower_grade2 {x : G (A ×ₑ B)} {a} (hx : Lower x a) :
-    Lower (grade x).2 a :=
-  grade2 _ (lower_linear hx _ (by intros; rfl))
 
 lemma upper_grade2 {x : G (A ×ₑ B)} {a} (hx : Upper x a) :
     Upper (grade x).2 a :=

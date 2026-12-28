@@ -19,9 +19,6 @@ variable {C : Sheet} {ι κ : Type*} [Finite ι] [Finite κ]
 /-- Apply the recipe. Parts definitionally the inputs. -/
 def make (s : C.StackShape ι) (x : ι → C.Ob) : C.Stack ι := (s.raw x).copy x (s.part_raw x)
 
-@[simp]
-theorem part_make (s : C.StackShape ι) (x : ι → C.Ob) : (s.make x).part = x := rfl
-
 theorem make_eq_raw (s : C.StackShape ι) (x : ι → C.Ob) : s.make x = s.raw x := by
   refine Stack.ext ?_ rfl rfl rfl
   exact (s.part_raw x).symm

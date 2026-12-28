@@ -43,14 +43,10 @@ private lemma eval_project {S : Finset I} {U : D.Cut}
   rw [← cols_pack, ← he, ← eval_pack, cols_pack]
   simp only [evalF, map_sum]
   change pack W S (fun i => ∑ j, (p * M i j).arr ((W.colsStack J).pr j x)) ∈ U
-  generalize (Finset.univ : Finset J) = T
-  induction T using Finset.induction_on with
-  | empty =>
-    simpa only [Finset.sum_empty, pack, Stack.pack_zero] using U.zero_mem
-  | insert a t h ih =>
-    simp only [Finset.sum_insert h]
-    rw [pack, Stack.pack_add]
-    exact U.add_mem (good _ _) ih
+  -- Sum the packed columns, each of which belongs to U.
+  simp only [pack, Stack.pack_eq, map_sum] at good ⊢
+  rw [Finset.sum_comm]
+  exact U.sum_mem fun j _ => good j _
 
 private lemma surf_extend [D.Linear KB] {P : GaugeOp W (Fin 2)} {L B S} {x : D.El}
     (hx : x ∈ P.surfSec L B S) :
@@ -93,7 +89,7 @@ lemma predict_axis (t i c) {n : ℕ} (hn : b ≤ n) {f}
     eval_project (P.secMat (anchor i c) (dir i) (n • theta) n) (sel {t})
       (fun j z => (pred i c n hn j t z S).mem) (hf S)⟩
 
-variable [C11EC.PathFacts] [D.Ranked]
+variable [D.Ranked]
 include hb
 section
 variable {d : Size} (hd : ∀ i, b ≤ d i)
@@ -109,10 +105,9 @@ lemma predict_plane (t) {f}
   let S := R.image g
   have hi : ∀ x ∈ R, g x ∈ S := fun _ => Finset.mem_image_of_mem _
   rw [← rect_pull, ← rect_dir, ← sel_pack W f g hi]
-  exact (P.surfLaw.surf_path
+  exact (P.surfPath
     (isMat_thetaMat (rect_symm d)) (rect_pos (fun j => hb.one_le.trans (hd j)))
-    (anchor i c) (dir i) (dir_prim i) (fun x : R => (⟨_,hi _ x.prop⟩ : S))
-    (fun _ => rfl)).1 (Arr.mem_map.mpr ⟨_,hf S,rfl⟩)
+    (anchor i c) (dir i) (dir_prim i) hi).1 (Arr.mem_map.mpr ⟨_, hf S, rfl⟩)
 
 lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
     (hp : BinPos (rect d - outer (perp w))) (R : Finset Γ) :
@@ -123,9 +118,9 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
   obtain ⟨x,hx,rfl⟩ := Arr.mem_map.mp hy
   let S := R.image (pathT a w)
   have hi : ∀ j ∈ R, pathT a w j ∈ S := fun _ => Finset.mem_image_of_mem _
-  have on := (P.surfLaw.surf_path
+  have on := (P.surfPath
     (isMat_thetaMat (rect_symm d)) (rect_pos (fun i => hb.one_le.trans (hd i)))
-    a w hw (fun x : R => (⟨_,hi _ x.prop⟩ : S)) (fun _ => rfl)).2 hp
+    a w hw hi).2 hp
   rw [adj, ← on] at hx
   obtain ⟨z,hz,rfl⟩ := Arr.mem_map.mp hx
   obtain ⟨f,hf,rfl⟩ := surf_extend hz
@@ -134,7 +129,7 @@ lemma predict_path (t a) {w : BVec} (hw : IsCoprime (w 0) (w 1))
 
 end
 
-lemma matched [CodeFacts] [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
+lemma matched [D.Ab] [∀ ω, (C ω).Ab] [∀ ω, (C ω).Ranked]
     (comm : ∀ s, P.Comm (sel s)) {w : BVec} (hw : IsCoprime (w 0) (w 1)) :
     gr.MatchAt ops sel T P w := by
   refine GrAssign.cofinal_match h.toSetup comm ?_

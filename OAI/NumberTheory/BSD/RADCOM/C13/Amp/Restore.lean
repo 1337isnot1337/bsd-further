@@ -45,7 +45,7 @@ private lemma span_factor {u J w} (hu : u ∈ B.dom) (hv : u+J-r.y ∈ B.dom)
     (h.span_action r hv hw ha (Arr.mem_map_of_mem _ xs))
     (h.span_action r hv hw hb (Arr.mem_map_of_mem _ xt))
 
-lemma restore [Steps] {u J v P} (hu : u ∈ B.dom) (hm : u+J-r.y ∈ B.dom)
+lemma restore {u J v P} (hu : u ∈ B.dom) (hm : u+J-r.y ∈ B.dom)
     (hv : v-r.y ∈ B.dom) (hJ : J.Step) (hP : P.Step) (hon : P.On M.free)
     (hle : ∃ p : ℝ, 2 < p ∧ p • J ≤ v-u+P)
     {s t} (hp : T.Pencil J s t) {g} (hg : g ∈ T.H (v-u)) :

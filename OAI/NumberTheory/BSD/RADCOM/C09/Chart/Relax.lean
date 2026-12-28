@@ -234,17 +234,6 @@ theorem law : c.Law where
       with i sa sb sk ua ub uk hi
     simp only [Map.UPLink.src_plus, sa, sb, sk]
     exact hi.match_assoc ua ub uk
-  match_swap23 oa ob oc := by
-    obtain ⟨a, l, ha⟩ := h.exists_link oa
-    obtain ⟨b, m, hb⟩ := h.exists_link ob
-    obtain ⟨k, n, hk⟩ := h.exists_link oc
-    rw [← h.tgt ha, ← h.tgt hb, ← h.tgt hk]
-    refine h.match_of (h.plus ha (h.plus hb hk)) (h.plus ha (h.plus hk hb))
-      ((Arr.id l).plus ((Arr.snd m n).pair (Arr.fst m n))) ?_
-    filter_upwards [h.src ha, h.src hb, h.src hk, h.ev ha, h.ev hb, h.ev hk, h.laws]
-      with i sa sb sk ua ub uk hi
-    simp only [sa, sb, sk]
-    exact hi.match_swap23 ua ub uk
   integral_id oa := by
     obtain ⟨a, l, ha⟩ := h.exists_link oa
     rw [← h.tgt ha]

@@ -71,21 +71,6 @@ lemma shear (k : s.Over t f g) :
   · exact (shear_square (by wt) (by wt) a.symm).symm
   · exact (shear_square (by wt) (by wt) b.symm).symm
 
-lemma swap23 {u : G.Slice} (hs : s.Valid) (ht : t.Valid) (hu : u.Valid) :
-    Over3 (s ⊞ t ⊞ u) (s ⊞ u ⊞ t)
-      (s.host.id ⊞ t.host.plusSwap u.host) (s.obj.id ⊞ t.obj.plusSwap u.obj) := by
-  refine ⟨by wt, by wt, by wt, s.mid.id ⊞ t.mid.plusSwap u.mid, by wt, by wt, ?_, ?_⟩
-  · have si := hs.i
-    have ti := ht.i
-    have ui := hu.i
-    simp only [Slice.i_plus]
-    rwₒ [plus_comp_plus, plus_comp_plus, id_comp, comp_id, ti.plusSwap_nat ui]
-  · have sp := hs.p
-    have tp := ht.p
-    have up := hu.p
-    simp only [Slice.p_plus]
-    rwₒ [plus_comp_plus, plus_comp_plus, id_comp, comp_id, tp.plusSwap_nat up]
-
 end Over3
 
 variable {S : Shell G} {c : Chart S ℝ} {A B C : S.Free} {X Y : G.Cut}
@@ -223,14 +208,6 @@ public theorem law : c.free.Law where
       (.assoc a.valid b.valid d.valid) ?_
     rw [a.host,b.host,d.host]
     exact hc.match_assoc (a.base hc) (b.base hc) (d.base hc)
-  match_swap23 ha hb hd := by
-    have a := ok hc ha
-    have b := ok hc hb
-    have d := ok hc hd
-    refine descend (a.plus hc (b.plus hc d)) (a.plus hc (d.plus hc b))
-      (.swap23 a.valid b.valid d.valid) ?_
-    rw [a.host,b.host,d.host]
-    exact hc.match_swap23 (a.base hc) (b.base hc) (d.base hc)
   integral_id ha := by
     have a := ok hc ha
     refine integral hc a a a.valid.over_id ?_

@@ -7,7 +7,7 @@ public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Service
 public import OAI.NumberTheory.BSD.RADCOM.C06.Split.Theory
 public import OAI.NumberTheory.BSD.RADCOM.LitMult.API
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Sat.NTheory
-public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.Seed
+public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.SeedProof
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.JointTheory
 import OAI.NumberTheory.BSD.RADCOM.C03.NeutralScale
 import OAI.NumberTheory.BSD.RADCOM.C06.Orientation.AlignProof
@@ -18,8 +18,8 @@ namespace OAI.NumberTheory.BSD.RADCOM.C06
 
 public theorem stage
     [Coh.NSatTheory] [Transfer.Service]
-    [PacketRF.VMarkSeed] [Paired.Theory] [SplittingTheory]
-    [SF.JointTheory] [Pen.Laws] [Pen.WordService]
+    [Paired.Theory] [SplittingTheory]
+    [SF.JointTheory] [Pen.WordService]
     : Stage where
   build T _ _ _ W P _ _ _ _ _ _ _ sep input := by
     obtain ⟨_, sep⟩ := sep

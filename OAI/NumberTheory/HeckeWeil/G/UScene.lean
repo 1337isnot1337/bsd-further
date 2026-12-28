@@ -29,7 +29,7 @@ def flips : Flips (into U (fun i => (T i).r)) where
     simp only [into, par_total, seq_total]
     exact total_eq.mpr (.of_forall fun i => (T i).f.zip n A B)
 
-variable [Free U] [ResetAPI]
+variable [Free U]
 
 /-- Ultralimit scene. -/
 @[implicit_reducible] def scene : Scene ν F where
@@ -48,7 +48,7 @@ section normal
 
 variable {R : ι → Stage ν} {A : (stage U R).F} {x : ∀ i, (R i).X (A i)}
 
-lemma exists_normal [StrikeAPI] [DisplAPI.{1}] {σ : ℝ}
+lemma exists_normal {σ : ℝ}
     (hs : Tendsto (fun i => size (x i)) U (𝓝 σ))
     (hc : ∀ t, Tendsto (fun i => call 0 (x i) t) U (𝓝 (strike (gauss σ) t))) :
     ∃ a : (stage U R).X A, Lim x a.val ∧ Normal a := by
@@ -60,8 +60,7 @@ lemma exists_normal [StrikeAPI] [DisplAPI.{1}] {σ : ℝ}
     exact fun t => tendsto_nhds_unique (lim_zero.call hb tendsto_const_nhds) (hc t)
   exact ⟨⟨b, k.tight⟩, hb, k⟩
 
-lemma exists_normal_of_normal [StrikeAPI] [DisplAPI.{1}]
-    (hs : Near U x 0) (h : ∀ᶠ i in U, Normal (x i)) :
+lemma exists_normal_of_normal (hs : Near U x 0) (h : ∀ᶠ i in U, Normal (x i)) :
     ∃ a : (stage U R).X A, Lim x a.val ∧ Normal a :=
   exists_normal hs.lim_pt.size fun t =>
     (((continuous_strike_gauss t).tendsto _).comp hs.lim_pt.size).congr'
@@ -197,7 +196,7 @@ lemma ALim.sync {p : G.Patch U} {a : ∀ i, p i → Arrow S (T i)}
     exact ((hs hi).loc v).part hx
 
 /-- Sufficient if generic images are normal. -/
-lemma exists_arrow_of_normal [StrikeAPI] [DisplAPI.{1}]
+lemma exists_arrow_of_normal
     (h : ∀ i hi {A} (x : S.st.X (S.r A)), Center x → Normal ((a i hi).gen.pt x)) :
     ∃ b, ALim p a b := by
   apply exists_arrow
@@ -216,12 +215,12 @@ lemma exists_arrow_of_normal [StrikeAPI] [DisplAPI.{1}]
 
 variable (a : ∀ i, Arrow S (T i))
 
-omit [Free U] [ResetAPI] in
+omit [Free U] in
 lemma aGen_top (x : S.st.X (S.r A)) :
     aGen (U := U) ⊤ (fun i _ => a i) x = fun i => (a i).gen.pt x :=
   funext fun _ => dite_eq_left trivial
 
-omit [Free U] [ResetAPI] in
+omit [Free U] in
 lemma aLoc_top (v : P) (y : S.st.Y v (S.r A)) :
     aLoc (U := U) ⊤ (fun i _ => a i) v y = fun i => ((a i).loc v).pt y :=
   funext fun _ => dite_eq_left trivial

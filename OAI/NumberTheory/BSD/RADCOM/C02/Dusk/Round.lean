@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Bill
 import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Away
@@ -84,17 +85,13 @@ lemma witness (q : E) : ∃ l ∈ P, D.profile q ≤ l.profile q+b := by
 end Between
 
 omit [InnerProductSpace ℝ E] [NormedAddCommGroup E] in
-lemma pairs_map {X Y : Type} (D : Book X) (c : X → Y) :
-    (D.map c).pairs = D.pairs.image (Pair.map c) := by simp [Book.pairs, Book.map]
-
-omit [InnerProductSpace ℝ E] [NormedAddCommGroup E] in
 lemma free_down {r : Asset S p A} {c : E → S.Site} {x : A}
     {L : Finset (Line E)} {w : Web E} {d : ℕ → ℝ}
     (hw : ∀ n, Between (slice L n) (w n) (d n) 0)
     (hx : ∀ l ∈ L, Free (tap p (l.map c) x) r) :
     Free (bank p (w.map c) x) r := by
   refine free_bank _ _ (.of_forall fun n m hm => ?_) hx
-  rw [Web.map, pairs_map] at hm
+  rw [Web.map, Book.pairs_map] at hm
   obtain ⟨m,hm',rfl⟩ := Finset.mem_image.mp hm
   obtain ⟨l,hl,e,g⟩ := (hw n).front _ hm'
   obtain ⟨l',hl',rfl⟩ := Finset.mem_image.mp hl
@@ -288,7 +285,7 @@ lemma free_tool (L : Finset (Line E)) (lo hi : Line E) {b} (hb : b ∈ L)
       exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ h)
     obtain ⟨m,hm,h⟩ := (z n).covers _ h
     change ∃ m ∈ (((t n).upper).map c).pairs, _
-    rw [pairs_map]
+    rw [Book.pairs_map]
     exact ⟨_,Finset.mem_image_of_mem _ hm, congrArg c h.1, h.2⟩
   · intro p A _ _ x r hx
     have h : Free (bank p (w.map c) x) r :=

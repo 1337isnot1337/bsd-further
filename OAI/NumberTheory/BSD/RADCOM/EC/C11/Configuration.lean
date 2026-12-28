@@ -51,7 +51,7 @@ lemma Link.support (l : Link P Q D) {x y} (h : l.coeff x y ≠ 0) :
 lemma perp_swap (u v : BVec) : perp v ⬝ᵥ u = -(perp u ⬝ᵥ v) := by
   rw [perp_dot, perp_dot]; ring
 
-lemma exists_link [CodeFacts] (huv : perp u ⬝ᵥ v ≠ 0)
+lemma exists_link (huv : perp u ⬝ᵥ v ≠ 0)
     (hu : ∀ j, P.crossings (Q.a j) v ⊆ D)
     (hv : ∀ i, Q.crossings (P.a i) u ⊆ D) :
     Nonempty (Link P Q D) := by
@@ -144,13 +144,13 @@ private lemma eventually_large (m : ℤ) : ∀ᶠ D : Finset Γ in atTop, m < D.
 
 variable (P Q)
 
-lemma eventually_link [CodeFacts] (huv : perp u ⬝ᵥ v ≠ 0) :
+lemma eventually_link (huv : perp u ⬝ᵥ v ≠ 0) :
     ∀ᶠ D : Finset Γ in atTop, Nonempty (Link P Q D) :=
   ((eventually_all.mpr fun j => eventually_ge_atTop (P.crossings (Q.a j) v)).and
     (eventually_all.mpr fun i => eventually_ge_atTop (Q.crossings (P.a i) u))).mono
     fun _ h => exists_link huv h.1 h.2
 
-lemma exists_config [CodeFacts] [Nonempty α] (B : α → BMat)
+lemma exists_config [Nonempty α] (B : α → BMat)
     (hp : ∀ i, IsCoprime (p i 0) (p i 1))
     (hq : ∀ j, IsCoprime (q j 0) (q j 1))
     (hs : ∀ t, (B t).IsSymm)

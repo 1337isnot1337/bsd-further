@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Widths
 public import OAI.NumberTheory.BSD.RADCOM.C06.Frame.Step
@@ -92,7 +93,7 @@ lemma both_beam (h : Beam (marks p) D f) (hq : q ∈ σ.x.src.coeff) :
     Beam (marks p) D (σ.both q f) :=
   (mixed_beam h hq).plus (mixed_beam h (neg_mem hq))
 
-lemma mixed_le_band [Pen.Steps] (h : Beam (marks p) D f) (ha : A ∈ D)
+lemma mixed_le_band (h : Beam (marks p) D f) (ha : A ∈ D)
     (hq : q ∈ σ.x.src.coeff) (hq' : star q * q = 1) :
     σ.mixed q f A ≤ f (A + band σ.pair 2 2) := by
   have hy := σ.ray_vy hq
@@ -138,7 +139,7 @@ lemma real_whole (h : Sound R) (σ : Pin p) (ha : Fit p A) :
   rw [Pin.both_sub, Pi.sub_apply, h.real σ ha, sub_nonneg] at he
   exact le_antisymm he ((h.whole.both_beam hq).nonneg ha.mem)
 
-lemma pair_signal_le [Pen.Steps] (h : Sound R) (σ : Pin p)
+lemma pair_signal_le (h : Sound R) (σ : Pin p)
     (ha : A ∈ arena p) (hq : q ∈ σ.x.src.coeff) (hq' : star q * q = 1) :
     σ.mixed q (R.pair σ) A ≤
       σ.both q R.whole A + (R.pair σ - R.whole) (A + band σ.pair 2 2) := by

@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.RankCircuits.Aero.Sector
 public import OAI.NumberTheory.RankCircuits.Bose.Motion
+import OAI.NumberTheory.SumRel
 
 /-! # Transport coupons -/
 
@@ -176,12 +177,8 @@ lemma Convoy.plus {x' y' z' : Asset (sectorMarket p) A}
 
 lemma convoy_sum {I : Type*} {s : Finset I} {f g k : I → Asset (sectorMarket p) A}
     (h : ∀ i ∈ s, Convoy w (f i) (g i) (k i) 0) :
-    Convoy w (∑ i ∈ s, f i) (∑ i ∈ s, g i) (∑ i ∈ s, k i) 0 := by
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty]; exact convoy_zero
-  | insert i s hi ih =>
-    rw [Finset.forall_mem_insert] at h
-    simpa [hi] using h.1.plus (ih h.2)
+    Convoy w (∑ i ∈ s, f i) (∑ i ∈ s, g i) (∑ i ∈ s, k i) 0 :=
+  sum_sum_sum_rel (R := (Convoy w · · · 0)) convoy_zero .plus h
 
 def Window.Paths (w : Window p t T) (l r m : S) := Between w.q.d (w.inc l) (w.inc r) (w.inc m) t
 

@@ -83,7 +83,7 @@ private theorem rigid (u : ∀ i v, (V.w i v).setup.u = ui) (r : Concert V) : Ri
   exact h
 
 private theorem ready
-    [PaintLawsAPI] [PaintDistAPI] [AR.DisplAPI.{1}]
+    [PaintLawsAPI] [PaintDistAPI]
     {N : ℕ → ℕ} {req : τ → Sep.Request}
     (r : Concert V)
     (G : Grammar V.w) (u : ∀ i v, (V.w i v).setup.u = ui)
@@ -108,7 +108,7 @@ private theorem ready
 public theorem opening
     [Sep.VictoryAPI] [ArithmeticAPI] [Goal] [SaneGoal]
     (transfer : Transfer) (readout : Readout)
-    [PaintLawsAPI] [PaintDistAPI] [AR.DisplAPI.{1}] [Radio] [LocalRays] [Graph.SampleGoal]
+    [PaintLawsAPI] [PaintDistAPI] [Radio] [LocalRays] [Graph.SampleGoal]
     : Opening where
   start := by
     obtain ⟨N, τ, spec⟩ := Sep.VictoryAPI.victory

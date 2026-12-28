@@ -255,9 +255,6 @@ theorem map_z (f : R →+* S) (P : E.Proj R) : f P.z = (P.map f).z * (P.factor f
 @[simp]
 theorem map_id (P : E.Proj S) : P.map (RingHom.id S) = P := (P.map_eq' _ rfl).1
 
-@[simp]
-theorem factor_id (P : E.Proj S) : P.factor (RingHom.id S) = 1 := Units.ext (P.map_eq' _ rfl).2
-
 theorem map_comp_spec [IsLocalRing T] (f : R →+* S) (g : S →+* T) (P : E.Proj R)
     : P.map (g.comp f) = (P.map f).map g
       ∧ (P.factor (g.comp f) : T) = ↑((P.map f).factor g) * g (P.factor f) := by
@@ -291,10 +288,6 @@ private theorem raw_map_zero [IsLocalRing R] (f : R →+* S)
 @[simp]
 theorem map_zero [IsLocalRing R] (f : R →+* S) : map f (0 : E.Proj R) = 0 :=
   (map_eq' _ _ (raw_map_zero f)).1
-
-@[simp]
-theorem factor_zero [IsLocalRing R] (f : R →+* S) : factor f (0 : E.Proj R) = 1 :=
-  Units.ext (map_eq' _ _ (raw_map_zero f)).2
 
 def affine (x y : R) (h : E.On x y) : E.Proj R := ⟨⟨x, y, 1⟩, by simpa [On] using h, .inl rfl⟩
 

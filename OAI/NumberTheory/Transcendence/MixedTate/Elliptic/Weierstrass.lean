@@ -47,21 +47,19 @@ lemma analytic (h : AnalyticAt ℂ f x) : ExtHol f x := ⟨_, h, .rfl⟩
 lemma congr (hf : ExtHol f x) (h : f =ᶠ[𝓝[≠] x] g) : ExtHol g x :=
   let ⟨_, ha, he⟩ := hf; ⟨_, ha, h.symm.trans he⟩
 
-private lemma fill_eq (hf : ExtHol f x) : fill f =ᶠ[𝓝[≠] x] f := by
-  obtain ⟨g, hg, e⟩ := hf
-  filter_upwards [eventually_nhdsNE_eventually_nhds_iff.mpr e, e,
-    hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with y ey hy hay
-  exact hy ▸ fill_of_eq hay.continuousAt (ey.filter_mono nhdsWithin_le_nhds)
-
 private lemma hol (hf : ExtHol f x) : AnalyticAt ℂ (fill f) x := by
   obtain ⟨g, hg, e⟩ := hf
-  exact hg.congr (eventuallyEq_nhds_of_eventuallyEq_nhdsNE (fill_eq ⟨g, hg, e⟩ |>.trans e)
-    (fill_of_eq hg.continuousAt e)).symm
+  apply hg.congr
+  refine eventuallyEq_nhds_of_eventuallyEq_nhdsNE ?_ (fill_of_eq hg.continuousAt e).symm
+  filter_upwards [eventually_nhdsNE_eventually_nhds_iff.mpr e,
+    hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with y ey hay
+  exact (fill_of_eq hay.continuousAt (ey.filter_mono nhdsWithin_le_nhds)).symm
 
 lemma comp (hf : ExtHol f (g x)) (hg : AnalyticAt ℂ g x)
     (h : Tendsto g (𝓝[≠] x) (𝓝[≠] g x)) :
-    ExtHol (fun t => f (g t)) x :=
-  ⟨_, (hol hf).comp hg, (fill_eq hf).symm.comp_tendsto h⟩
+    ExtHol (fun t => f (g t)) x := by
+  obtain ⟨F, hF, e⟩ := hf
+  exact ⟨F ∘ g, hF.comp hg, e.comp_tendsto h⟩
 
 end ExtHol
 
@@ -101,11 +99,12 @@ end Per
 lemma elliptic_const (L : PeriodPair) (h₁ : Per f L.ω₁) (h₂ : Per f L.ω₂)
     (hf : ∀ x, ExtHol f x) (x y) : fill f x = fill f y := by
   have hd : Differentiable ℂ (fill f) := fun z => (ExtHol.hol (hf z)).differentiableAt
+  have per (t w : ℂ) (hw : w ∈ L.lattice) : fill f (t + w) = fill f t := by
+    unfold fill limUnder
+    rw [← Filter.map_add_right_nhdsNE, Filter.map_map]
+    exact congrArg lim (Filter.map_congr (Per.lattice h₁ h₂ hw t))
   exact hd.apply_eq_apply_of_bounded
-    (IsZLattice.isCompact_range_of_periodic L.lattice _ hd.continuous fun t _ hz =>
-      (fill_of_eq ((ExtHol.hol (hf _)).continuousAt.comp (by fun_prop))
-        (((Per.lattice h₁ h₂ hz) t).symm.trans
-          ((ExtHol.fill_eq (hf _)).symm.comp_tendsto (punct_add t _)))).symm).isBounded x y
+    (IsZLattice.isCompact_range_of_periodic L.lattice _ hd.continuous per).isBounded x y
 
 lemma ext_lattice (h₁ : Per f L.ω₁) (h₂ : Per f L.ω₂) (h0 : ExtHol f 0)
     (h : ∀ x, x ∉ L.lattice → ExtHol f x) (x) : ExtHol f x := by
@@ -160,20 +159,21 @@ lemma surj_X (L : PeriodPair) (c : ℂ) : ∃ z, z ∉ L.lattice ∧ ℘[L] z = 
   have h₁ := hp _ L.ω₁_mem_lattice; have h₂ := hp _ L.ω₂_mem_lattice
   have hf z (hz : z ∉ L.lattice) : AnalyticAt ℂ f z :=
     ((ana_X hz).sub analyticAt_const).inv (sub_ne_zero.mpr (h z hz))
-  have hm : MeromorphicAt f 0 :=
-    ((L.meromorphic_weierstrassP 0).sub analyticAt_const.meromorphicAt).inv
-  -- At the pole of ℘ the reciprocal tends to zero, so it extends across zero.
-  have hpole : meromorphicOrderAt ℘[L] 0 < 0 := by
-    rw [L.order_weierstrassP 0 L.lattice.zero_mem]
-    decide
-  have ht : Tendsto f (𝓝[≠] 0) (𝓝 0) :=
-    tendsto_inv₀_cobounded.comp ((tendsto_sub_const_cobounded c).comp
-      (tendsto_cobounded_of_meromorphicOrderAt_neg hpole))
-  have h0 : ExtHol f 0 := hm.meromorphicOrderAt_nonneg_iff.mp
-    ((tendsto_nhds_iff_meromorphicOrderAt_nonneg hm).mp ⟨0, ht⟩)
+  -- Clearing the double pole gives a denominator with value one at zero.
+  let g (z : ℂ) := z ^ 2 / ((L.weierstrassPExcept 0 z - c) * z ^ 2 + 1)
+  have hg : AnalyticAt ℂ g 0 := by
+    have := L.analyticAt_weierstrassPExcept 0
+    unfold g
+    fun_prop (disch := simp)
+  have eq : f =ᶠ[𝓝[≠] 0] g := by
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    unfold f g
+    rw [expand_X, add_sub_right_comm, add_div' _ _ _ (pow_ne_zero 2 hz), inv_div]
   obtain ⟨z, hz⟩ := (punct_off L 0).exists
-  have he := elliptic_const L h₁ h₂ (ext_lattice h₁ h₂ h0 fun t ht => .analytic (hf t ht)) z 0
-  rw [fill_apply (hf z hz).continuousAt, fill, ht.limUnder_eq] at he
+  have he := elliptic_const L h₁ h₂
+    (ext_lattice h₁ h₂ ⟨g, hg, eq⟩ fun t ht => .analytic (hf t ht)) z 0
+  rw [fill_apply (hf z hz).continuousAt, fill_of_eq hg.continuousAt eq] at he
+  simp [g] at he
   exact inv_ne_zero (sub_ne_zero.mpr (h z hz)) he
 
 lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
@@ -185,17 +185,14 @@ lemma cubic_surj (L : PeriodPair) (h : y^2 = 4*x^3 - L.g₂*x - L.g₃) :
   · exact ⟨-z, by simpa, L.weierstrassP_neg z, by rw [derivWeierstrassP_neg, he, neg_neg]⟩
 
 lemma punct_Y (L : PeriodPair) (x : ℂ) : ∀ᶠ t in 𝓝[≠] x, ℘'[L] t ≠ 0 := by
-  -- The double pole of ℘ at zero gives a triple pole of ℘'.
-  have h : meromorphicOrderAt ℘'[L] 0 = ↑(-3 : ℤ) := by
-    rw [← L.deriv_weierstrassP]
-    apply meromorphicOrderAt_deriv
-    · norm_num
-    · rw [L.order_weierstrassP 0 L.lattice.zero_mem]
-      norm_num
   rw [← meromorphicOrderAt_ne_top_iff_eventually_ne_zero (L.meromorphic_derivWeierstrassP x)]
   apply L.meromorphic_derivWeierstrassP.meromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
     isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ x)
-  rw [h]
+  -- Differentiating the double pole gives finite order at zero.
+  have h : meromorphicOrderAt ℘[L] 0 = ↑(-2 : ℤ) := by
+    rw [L.order_weierstrassP 0 L.lattice.zero_mem]
+    norm_num
+  rw [← L.deriv_weierstrassP, meromorphicOrderAt_deriv_eq_sub_one (by norm_num) h]
   exact WithTop.coe_ne_top
 
 lemma deriv_Y (h : x ∉ L.lattice) :
@@ -219,17 +216,15 @@ private lemma linear_ode {h : ℂ → ℂ} (hf : AnalyticAt ℂ f x) (hg : Analy
     f =ᶠ[𝓝 x] 0 := by
   have df : deriv f =ᶠ[𝓝 x] g := hd.mono fun _ ht => ht.1.deriv
   have dg : deriv g =ᶠ[𝓝 x] f * h := hd.mono fun _ ht => ht.2.deriv
-  have af := hf.analyticOrderAt_deriv_add_one
-  have ag := hg.analyticOrderAt_deriv_add_one
-  simp only [ef, eg, sub_zero] at af ag
-  rw [analyticOrderAt_congr df] at af
-  rw [analyticOrderAt_congr dg, analyticOrderAt_mul hf hh] at ag
-  have e : analyticOrderAt f x + (analyticOrderAt h x + 1 + 1) =
-      analyticOrderAt f x + 0 := by rw [← add_assoc, ← add_assoc, ag, af, add_zero]
-  apply analyticOrderAt_eq_top.mp
-  by_contra hn
-  have := ENat.add_right_injective_of_ne_top hn e
-  simp at this
+  -- If both vanish to order n, so do their derivatives.
+  have vanishes (n : ℕ) : n ≤ analyticOrderAt f x ∧ n ≤ analyticOrderAt g x := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Nat.cast_succ, ← analyticOrderAt_deriv_ge_iff hf ef, ← analyticOrderAt_deriv_ge_iff hg eg,
+        analyticOrderAt_congr df, analyticOrderAt_congr dg, analyticOrderAt_mul hf hh]
+      exact ⟨ih.2, ih.1.trans le_self_add⟩
+  exact analyticOrderAt_eq_top.mp (ENat.eq_top_iff_forall_ge.mpr fun n => (vanishes n).1)
 
 private lemma compare_lat (he : L.g₂ = M.g₂) (hx : x ∉ L.lattice) (hy : y ∉ M.lattice)
     (e : ℘[L] x = ℘[M] y) (d : ℘'[L] x = ℘'[M] y)
@@ -422,19 +417,18 @@ lemma disc_ne (L : PeriodPair) : disc L.g₂ L.g₃ ≠ 0 := by
   intro h
   obtain ⟨u, hu,e⟩ := singular h
   obtain ⟨z,hz,rfl,d⟩ := cubic_surj L (x := u) (y := 0) (by rw [hu]; norm_num)
-  have he : ℘[L] =ᶠ[𝓝 z] fun _ => ℘[L] z := by
-    rw [eventuallyEq_iff_sub]
-    refine linear_ode ((ana_X hz).sub analyticAt_const) (ana_Y hz)
-      (((ana_X hz).add (analyticAt_const (v := ℘[L] z))).mul
-        (analyticAt_const (v := (6 : ℂ)))) (sub_self _) d ?_
+  -- At a singular point Y and Y' both vanish. Since Y'' = 12 X Y,
+  -- uniqueness forces Y to vanish locally, contradicting its isolated zeros.
+  have he : ℘'[L] =ᶠ[𝓝 z] 0 := by
+    have := ana_X hz
+    refine linear_ode (g := fun t => 6 * ℘[L] t ^ 2 - L.g₂ / 2)
+      (h := fun t => 12 * ℘[L] t) (ana_Y hz) (by fun_prop) (by fun_prop) d e ?_
     filter_upwards [off_lat hz] with t ht
-    refine ⟨(deriv_X ht).sub_const _, ?_⟩
-    convert! deriv_Y ht using 1
-    simp only [Pi.sub_apply, Pi.mul_apply, Pi.add_apply]
-    linear_combination -e
-  exact pole_X L.lattice.zero_mem ⟨_, analyticAt_const,
-    meromorphic_id L.meromorphic_weierstrassP (fun _ => analyticAt_const.meromorphicAt)
-      (he.filter_mono nhdsWithin_le_nhds) 0⟩
+    refine ⟨deriv_Y ht, ?_⟩
+    convert! (((deriv_X ht).pow 2).const_mul 6).sub_const (L.g₂ / 2) using 1
+    ring
+  obtain ⟨_, hn, hzero⟩ := ((punct_Y L z).and (he.filter_mono nhdsWithin_le_nhds)).exists
+  exact hn hzero
 
 lemma invariant_zero (h : disc p q ≠ 0) : invariant p q = 0 ↔ p = 0 := by
   simp [invariant, h]

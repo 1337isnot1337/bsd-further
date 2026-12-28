@@ -113,7 +113,7 @@ lemma step (ha : A ∈ D) (hon : d.On s) (hd : d.Step) :
   simp only [Rat.cast_one, Rat.cast_zero, zero_smul, add_zero, one_smul] at hc
   linarith only [hc, hx, hy]
 
-lemma monotoneOn [Pen.Steps] : MonotoneOn f D := fun A ha _ hb hab =>
+lemma monotoneOn : MonotoneOn f D := fun A ha _ hb hab =>
   hD.walk (P := fun X => f A ≤ f X) ha hb hab le_rfl fun _ hw _ hon hd ih =>
     ih.trans (h.step hD (hD.add_step hw hon hd) hon hd)
 
@@ -161,8 +161,6 @@ lemma ratio_step (ha : A ∈ mixedDom m u t) (hon : d.On (m ∪ u)) (hd : d.Step
   exact mul_le_mul_of_nonneg_right
     (h.step_le (mixedDom.domain ..) ha hon hd hk hline) (det_nonneg _)
 
-variable [Pen.Steps]
-
 lemma antitoneOn_ratio :
     AntitoneOn (fun A => f A / ((A-t).restr m).det) (mixedDom m u t) := by
   let g A := f A / ((A-t).restr m).det
@@ -170,7 +168,7 @@ lemma antitoneOn_ratio :
   exact (mixedDom.domain ..).walk (P := fun X => g X ≤ g A) ha hb hab le_rfl
     fun _ hw _ hon hd ih => (h.ratio_step (mixedDom.add_step hw hd hon) hon hd).trans ih
 
-omit h [Pen.Steps] in
+omit h in
 /--
 To compare A,B known ordered only on marker blocks, take a
 common upper bound with marker block arbitrarily close to B's.

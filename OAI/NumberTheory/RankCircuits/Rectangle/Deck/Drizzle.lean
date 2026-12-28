@@ -46,11 +46,10 @@ end
 
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 variable {x y : ℝˢ}
 
-omit [PrismAPI] in
 lemma mod_fog (hp : z.Has p) (hx : 0 < x) (l : x ≤ y) (u : y ≤ x*p.num) :
     z.G.Mod (hlog (y/x)) := by
   obtain ⟨a,b⟩ : 0 ≤ hlog (y/x) ∧ hlog (y/x) ≤ p.log := by

@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Route
 public import OAI.NumberTheory.BSD.RADCOM.C13.Trial.Markers
-public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Theory
+public import OAI.NumberTheory.BSD.RADCOM.C07.A.Loom.Assemble
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Wall.WallPD
 import OAI.NumberTheory.BSD.RADCOM.C07.A.RectBasic
 import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Helpers
@@ -136,8 +136,6 @@ lemma hor_pkt (hc : 0 < c) {k} (hk : k ∈ zs r.p) (g x) :
   rw [horPkt, ← literal_packet r.spread r.M hc hk, hor, ← literal r.M]
   exact r.M.packet_le ..
 
-variable [LoomTheory]
-
 private lemma tight (ha : 0 < a) (hc : 0 < c) {q : PacketRF r.D r.Ps r.T.E}
     (hq : q.Full (Y r.d) 1 r.K) :
     Tight r.Ps r.p a c (raw r.p q a c) where
@@ -146,7 +144,7 @@ private lemma tight (ha : 0 < a) (hc : 0 < c) {q : PacketRF r.D r.Ps r.T.E}
   y hi := hq.le (vw_dp ha).wallPD.valid (.axis hi)
   z hi := r.hor_pkt hc hi
   law τ := by
-    have h := LoomTheory.law r.T.E .E hq (fun _ => r.stock.good)
+    have h := Cones.loom_law r.T.E .E hq (fun _ => r.stock.good)
       (frames_valid r.p).color_mark (vw_dp ha) (hw_dp r.spread hc)
       (offset_valid r.spread τ) (fun _ _ => SignedTag.plus _)
     exact ⟨fun _ _ => law_change r.spread (h.generic ..),

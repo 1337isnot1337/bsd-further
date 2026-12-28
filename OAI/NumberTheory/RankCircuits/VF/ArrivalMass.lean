@@ -46,7 +46,7 @@ theorem lo_mass (U) :
     exact a.pair.lowProjection.quote
       (z.main.radialModel a.pair.low a.pair.has z.main.valid_canon) (pin_d z) a.reads U
   have s := z.main.rad_sized a.pair.low
-  have h := q.len_hit a.pair a.pair.low (.refl L) s a.reads (s.locked_full pin U)
+  have h := q.len_hit a.pair (.refl L) s a.reads (s.locked_full pin U)
   rw [s.lenShare_full] at h
   have d : hitDim L T p ≠ 0 := a.sized.1.ne'
   rw [AlmostEq, div_sub' d]
@@ -56,12 +56,12 @@ theorem lo_mass (U) :
 theorem hi_mass (U) (h : z.main.Stable H pin U) :
     (a.hi U).dim.val / hitDim L T p =ₐ[gS.v] ((z.main.res H T).image U).dim.val / T.mu := by
   have s := z.main.rad_sized a.live
-  have m := s.length_sized (by trop only [a.good_high]) U
+  have m := s.length_sized U
   have q := (z.main.highProjection a.pair a.live a.sub).quote
     (z.main.vlModel a.live a.pair.has z.main.valid_canon) a.sub (pin_d z)
     a.reads a.log (by trop only [a.good_high,m]) h.scalar
   change (z.main.rad H).HighQuote _ _ _ _ _ U (a.hi U).dim.val at q
-  have b := q.hit a.pair a.live a.sub s a.reads (h.split.locked T)
+  have b := q.hit a.pair a.sub s a.reads (h.split.locked T)
   refine AlmostEq.trans (y := (z.main.rad H).lenShare T U) ?_ ?_
   · have d : hitDim L T p ≠ 0 := a.sized.1.ne'
     rw [AlmostEq, div_sub' d]

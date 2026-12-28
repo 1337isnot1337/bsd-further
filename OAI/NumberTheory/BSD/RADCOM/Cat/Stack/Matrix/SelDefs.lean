@@ -22,11 +22,6 @@ variable (f : κ → ι)
 
 theorem sel_on : W.sel f :ₒ W.cols ι ⟶ W.cols κ := ⟨rfl, rfl⟩
 
-@[simp] theorem src_sel : (W.sel f).src = W.cols ι := rfl
-@[simp] theorem tgt_sel : (W.sel f).tgt = W.cols κ := rfl
-@[simp] theorem src_scatter : (W.scatter f).src = W.cols κ := rfl
-@[simp] theorem tgt_scatter : (W.scatter f).tgt = W.cols ι := rfl
-
 variable {α : Type*} {S T : Finset α}
 
 /-- Restrict to a subset. -/

@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Coord
+import OAI.NumberTheory.SumRel
 
 /-!
 # Meromorphicity criterion for zeta sums
@@ -93,11 +94,8 @@ lemma Mild.sub (h : T.Mild d z f g) (h' : T.Mild d z f' g') :
 lemma Mild.sum {ι : Type*} {s : Finset ι} {f g : ι → Z → ℂ}
     (h : ∀ i ∈ s, T.Mild d z (f i) (g i)) :
     T.Mild d z (fun u ↦ ∑ i ∈ s, f i u) (fun u ↦ ∑ i ∈ s, g i u) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using (T.sec_zero d z).mild
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h _ (by simp)).add (ih fun j hj ↦ h _ (by simp [hj]))
+  simpa only [Finset.sum_fn] using
+    sum_rel (R := T.Mild d z) (T.sec_zero d z).mild .add h
 
 lemma withZeta_of_ne (T : Theta) (d z f) {n : ℤ} {P : Pt} {u}
     (h : n • pr u + P ≠ 0) :

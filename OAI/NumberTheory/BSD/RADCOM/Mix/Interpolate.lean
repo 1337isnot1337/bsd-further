@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Mix.Preliminary
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
@@ -83,7 +84,7 @@ class Interpolated [T.CoreBridge] [W.Coords] : Prop extends M.Preliminary where
     W.Integral (M.obj b (Q-d)) ((W.place none).shift c (M.obj b Q)) (M.mult b Q d m)
 
 section
-variable [W.Coords] [T.Laws] [Pen.Laws] [M.Laws]
+variable [W.Coords] [T.Laws] [M.Laws]
 
 lemma gm_ext {f g X} (hq : b.OK Q) (hr : b.OK R) (hle : Q ≤ R)
     (hf : f :ₒ X ⟶ M.go b Q) (hg : g :ₒ X ⟶ M.go b Q)

@@ -100,10 +100,6 @@ theorem law (hc : c'.Law) : c.Law where
     intro A B C
     simp only [← h.matches_iff, ← h.eta, ← h.ok, h.plus]
     exact hc.match_assoc
-  match_swap23 := by
-    intro A B C
-    simp only [← h.matches_iff, ← h.eta, ← h.ok, h.plus]
-    exact hc.match_swap23
   integral_id := by
     intro A; rw [← h.integral, ← h.eta, ← h.ok]; exact hc.integral_id
 

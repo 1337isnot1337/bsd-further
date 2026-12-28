@@ -259,15 +259,12 @@ def chartOf
   inj := hf
   kill g := by rw [← map_nsmul, hk, map_zero]
   full x hx := by
-    let := Fintype.ofFinite G
     let p := torGrid D
     obtain ⟨g, hg⟩ := p.lift_exists f (fun a => by rw [← map_nsmul, hk, map_zero])
     have hin : Function.Injective g := fun a b h => hf (by rw [← hg, ← hg, h])
-    let e : G ≃ Dig D :=
-      Fintype.equivOfCardEq (by
-        rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hc, card_dig])
+    have hbij := hin.bijective_of_nat_card_le (by rw [card_dig, hc])
     obtain ⟨b, rfl⟩ := p.full x hx
-    obtain ⟨a, rfl⟩ := (Finite.injective_iff_surjective_of_equiv e).mp hin b
+    obtain ⟨a, rfl⟩ := hbij.surjective b
     exact ⟨a, (hg a).symm⟩
 
 def dot {ι : Type*} [Fintype ι] (x : ι → ℤ) (g : ι → G) : G := ∑ i, x i • g i
@@ -321,27 +318,21 @@ lemma dyad_equiv [Finite A] [Finite B] [NeZero N]
   obtain ⟨f, hf⟩ := q.sub_exists p hn
   let S := f.val.range
   let z : A ≃+ S := AddMonoidHom.ofInjective f.inj
-  let t : (B ⧸ S) × S ≃ B := AddSubgroup.addGroupEquivQuotientProdAddSubgroup.symm
+  -- Use the coset decomposition both to count the cosets and to translate by their representatives.
+  let t : (B ⧸ S) × A ≃ B := calc
+    (B ⧸ S) × A ≃ A × (B ⧸ S) := Equiv.prodComm _ _
+    _ ≃ S × (Set.univ : Set (B ⧸ S)) := z.toEquiv.prodCongr (Equiv.Set.univ _).symm
+    _ ≃ (Set.univ : Set B) :=
+      (QuotientAddGroup.preimageMkEquivAddSubgroupProdSet S Set.univ).symm
+    _ ≃ B := Equiv.Set.univ B
   let := Fintype.ofFinite (B ⧸ S)
   have hc := Nat.card_congr t
-  rw [Nat.card_prod, ← Nat.card_congr z.toEquiv, p.card c (hn.trans h), q.card c h,
+  rw [Nat.card_prod, p.card c (hn.trans h), q.card c h,
     mul_pow, Nat.card_eq_fintype_card] at hc
   let w : Fin 4 ≃ B ⧸ S := Fintype.equivOfCardEq (by
     rw [Fintype.card_fin]
     exact (mul_right_cancel₀ (NeZero.ne _) hc).symm)
-  let g (a : Fin 4 × A) := (w a.1).out + f.val a.2
-  let proj := QuotientAddGroup.mk' S
-  have hg (i) (a) : proj (g (i,a)) = w i := by
-    have h1 : proj (w i).out = w i := Quotient.out_eq _
-    have h2 : proj (f.val a) = 0 := (QuotientAddGroup.eq_zero_iff _).mpr ⟨a, rfl⟩
-    exact (map_add proj _ _).trans (by rw [h1, h2, add_zero])
-  have inj : Function.Injective g := by
-    rintro ⟨i,a⟩ ⟨j,b⟩ h
-    obtain rfl : i = j := w.injective (by rw [← hg i a, h, hg])
-    obtain rfl : a = b := f.inj (add_left_cancel h)
-    rfl
-  refine ⟨Equiv.ofBijective g ⟨inj, (Finite.injective_iff_surjective_of_equiv
-    ((w.prodCongr z.toEquiv).trans t)).mp inj⟩, fun i => q.val (w i).out, ?_, fun i => q.kill _⟩
+  refine ⟨(w.prodCongr (Equiv.refl A)).trans t, fun i => q.val (w i).out, ?_, fun i => q.kill _⟩
   intro i a
   change q.val ((w i).out + f.val a) = _
   rw [map_add, hf, add_comm]

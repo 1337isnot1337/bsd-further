@@ -13,6 +13,9 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.Cut.Bundle
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Tens
 import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.TotalTensor
 import OAI.NumberTheory.BSD.RADCOM.C07.E.KernelProof
+import OAI.NumberTheory.BSD.RADCOM.C07.B.Joint.Theory
+import OAI.NumberTheory.BSD.RADCOM.C07.E.Cal.Calibration
+import OAI.NumberTheory.BSD.RADCOM.C07.E.PushProof
 
 /-!
 # Transport prefixes from seed to the core
@@ -89,9 +92,9 @@ structure Shoot (f : Profile s.G) (X : HMat ℕ → s.D.G.Cut) : Prop where
 variable {s} {f : Profile s.G} {X : HMat ℕ → s.D.G.Cut}
 
 /-- Lift the profile prefix and evaluate it along the free vertical axis. -/
-theorem shoot [VMark.JointTheory] [PhaseV.ProfileTheory] (hf : s.Test f) :
+theorem shoot (hf : s.Test f) :
     ∃ l, s.fromP l (s.profilePrefix f) ∧ s.Shoot f l := by
-  have law := PhaseV.ProfileTheory.law (fun _ => s.axis.good)
+  have law := PhaseV.profile_law (fun _ => s.axis.good)
     s.axis.finalStage.toValid s.axis.finalStage.toMasks
   have pre := law.prefixes (room s.p) s.B s.B.mass hf.le
   have flat : s.P.FlatCut (s.profilePrefix f) := by
@@ -115,7 +118,6 @@ theorem shoot [VMark.JointTheory] [PhaseV.ProfileTheory] (hf : s.Test f) :
   exact hl.le (p.memA hu)
 
 namespace Shoot
-variable [PhaseRF.PushThm]
 variable (h : s.Shoot f X) (p : s.Pad)
 
 include h
@@ -140,8 +142,6 @@ theorem display :
     hku, h.diag p hu', Pad.bead, Pad.mark, p.pushed, (p.ready.pushLaw s.i).slotKer]
   rfl
 
-variable [Pen.Laws]
-
 theorem regular : Flat s.A X := by
   obtain ⟨p⟩ := (inferInstance : Nonempty s.Pad)
   exact ⟨h.flat.reg_all s.panel.core.toDomain s.panel.core.bun
@@ -160,7 +160,7 @@ theorem displayLift {X'} (k : s.lifts X X') :
 
 end Shoot
 
-theorem shoot_chain [Pen.Laws]
+theorem shoot_chain
     {ε} (u : Tiling s ε) {k} (h : ∀ i, s.Shoot (u.f i) (k i)) :
     Chain s.A k u.n := by
   obtain ⟨p⟩ := (inferInstance : Nonempty s.Pad)

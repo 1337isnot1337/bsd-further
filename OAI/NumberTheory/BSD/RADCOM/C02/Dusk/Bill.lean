@@ -155,7 +155,7 @@ private lemma riseBase_res (D : Book E) :
   have h := thermal_res hc hu (Aero.Inner.cozy D)
   rw [show (fun q => D.profile q - D.row.profile q) = gain D.row D.pairs by
     ext; simp [gain_eq, row_mem, Book.profile]]
-  simpa only [Aero.Inner.rent, thermal, Aero.Inner.pairs_map,
+  simpa only [Aero.Inner.rent, thermal, Book.pairs_map,
     Finset.image_image] using! h
 
 private lemma riseUp_res (D : Book E) (l : Pair E)
@@ -172,7 +172,7 @@ private lemma riseUp_res (D : Book E) (l : Pair E)
     gain D.row (D.pairs ∪ {l}) by
       ext
       simp [gain_eq, row_mem, Finset.sup'_insert D.pairs_nonempty, Book.profile, max_comm]]
-  simpa only [Aero.Inner.rentUp, thermal, Aero.Inner.pairs_map,
+  simpa only [Aero.Inner.rentUp, thermal, Book.pairs_map,
     Finset.image_union, Finset.image_singleton, Finset.image_image] using!
       thermal_res hc hu h
 

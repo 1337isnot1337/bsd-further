@@ -33,7 +33,7 @@ end Atlas
 end
 
 namespace Params
-variable [PrismAPI] (z : Params) {p : HPrime}
+variable (z : Params) {p : HPrime}
 
 @[internal] def Note (s : Slot) (r : z.Pen p) (M : z.localMat p) :=
   ★[A := z.atlas p,f := z.finite](letI := @Fintype.ofFinite _ f; A.Note s r M)

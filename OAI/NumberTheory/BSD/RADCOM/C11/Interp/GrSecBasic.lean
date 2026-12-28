@@ -54,8 +54,6 @@ theorem res_grSec (a w L d) {S T : Finset Γ} (i : T ⊆ S)
     _
     (fun ω => ((ops ω).res_sec a w L d i).le)
 
-variable [C11EC.PathFacts]
-
 theorem len_grSec {L d} (hL : IsTwist L d) (hd : 0 < d) (a w) {S : Finset Γ} (hS : d < S.card)
     : len (gr.grSec ops a w L d S) = d * W.rk :=
   h.rank (fun ω => (ops ω).sec_le_full ..) _ (fun ω => (ops ω).len_sec hL hd a w hS)
@@ -71,7 +69,7 @@ theorem mul_grSec
     (fun ω => (ops ω).sec_le_full ..)
     (fun ω => (ops ω).sec_le_full ..)
     _
-    (fun ω => (ops ω).secLaw.mul_sec hL hd hL' hd' hu a w S)
+    (fun ω => (ops ω).mulSec hL hd hL' hd' hu a w S)
 
 end Valid
 

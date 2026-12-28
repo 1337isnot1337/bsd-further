@@ -75,7 +75,7 @@ private lemma affine (ha : Pos a) (i t r) (b : ℚ) (hb : 0 < b) :
   rw [width_add Y l a t i (x+q) q r, width_add Y l a t i x q r, ← two_mul]
   exact (e.toEx.d_affine hw (e.on_step hw hv) (e.frame.step i hq _)).symm
 
-variable [Pen.Steps] [W.Strict]
+variable [W.Strict]
 
 private lemma neighbor (h : Neighbor t u i)
     (known : ∀ a, Pos a → ∀ r,

@@ -7,6 +7,7 @@ import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
 import OAI.NumberTheory.Amortize
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import OAI.NumberTheory.BSD.RADCOM.Pencil.Steps
 
 /-!
 # Positive square-affine functions
@@ -127,9 +128,9 @@ lemma le_add (h : Beam s D f) (ha : A ∈ D) (hd : Ray s d) :
   rw [h.line ha hd hn, Rat.cast_natCast] at h0
   linarith only [h0]
 
-lemma mono [Pen.Steps] (h : Beam s D f) : MonotoneOn f D := by
+lemma mono (h : Beam s D f) : MonotoneOn f D := by
   intro A ha B hb hle
-  refine Pen.Steps.walk (P := fun u => f A ≤ f u)
+  refine HMat.Width.walk (P := fun u => f A ≤ f u)
     (h.width ha) (h.width hb) hle one_pos le_rfl ?_
   intro u d hu hon hd _ hau _ ih
   exact ih.trans (h.le_add (h.upper ha hu hau) ⟨hon,hd⟩)

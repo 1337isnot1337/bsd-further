@@ -15,8 +15,6 @@ namespace OAI.NumberTheory.BSD.RADCOM.BookData
 
 open OAI.NumberTheory.HeckeWeil AR G ProbabilityTheory
 
-variable [DisplAPI.{1}] [StrikeAPI]
-
 lemma flipLaw {X : Type 1} [BTCone X] (x y : X) (v)
     (h : displ x y = gaussianReal 0 v) :
     displ (Rev.mk x) (Rev.mk y) = gaussianReal 0 v := by
@@ -56,7 +54,6 @@ lemma send_law (x y : T.X A) :
   rw [div_eq_inv_mul, call_dil _ _ (inv_nonneg.mpr hp.le), mul_inv_cancel_left₀ hp.ne']
 
 section
-omit [DisplAPI] [StrikeAPI]
 
 lemma send_dist (x y : T.X A) : dist (send T c x) (send T c y) = dist x y := by
   have hp := Rescale.factor_pos c

@@ -33,8 +33,6 @@ private lemma normal_prox (x : S.G A) (t : ℝ) (ht : 0 < t) :
   rw [Spike.prox_eq T.arith.btCost ht, ← e, ← gen_dil]
   exact g.normal _
 
-variable [CutAPI.{1}] [ScoreAPI.{1}] [StrikeAPI] [DisplAPI.{1}]
-
 open M.Gauss
 
 lemma spike {x : S.G A} (hx : 0 < size x) (z : ℝ) :

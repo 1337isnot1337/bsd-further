@@ -110,7 +110,7 @@ private lemma evalK (o i a l x) :
       kum a (torpt (x (i,false) + direction o • x (s.π l i,true))) := by
   rw [sectionK, evalTs_row, Function.comp_apply, rowT_root, evalT_apply]
 
-variable [Fintype Λ] [C.Ab] [C11EC.CodeFacts]
+variable [Fintype Λ] [C.Ab]
 
 private lemma fork_cut (o i) (A : Atlas (I × Bool) Λ)
     {Y} (hy : (s.g.dLat A).Reg Y) :

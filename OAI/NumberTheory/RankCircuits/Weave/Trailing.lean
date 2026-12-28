@@ -47,43 +47,6 @@ theorem Trail.mul (h : Trail g f d) (r) :
     obtain ⟨a,u⟩ := h.smooth
     exact ⟨|r| * a,fun x y => by cash only [u x y]⟩
 
-theorem Trail.sub (h : Trail g f d) (k : Trail g p e) :
-    Trail g (fun t => f t - p t) (fun t => d t - e t) := by
-  simpa [sub_eq_add_neg] using h.add (k.mul (-1))
-
-theorem Trail.ale_zero (h : Trail g f d) (b : G.R) (m : g.Mod b)
-    (u : ∀ t : G.R, g.Mod t → t ≤ b → (d t).val ≤ₐ[g.v] 0) :
-    (f b).val ≤ₐ[g.v] 0 := by
-  obtain ⟨a,m',l⟩ := h.left
-  rcases le_total b a with s|s
-  · rtrop [l b s]
-  have ld := h.legal_d
-  obtain ⟨t,-,hi⟩ := (Scale.covered_Icc (fun _ : fixed Unit => a) (fun _ => b)
-    (by legal) (by legal) (fun _ => s)).max (fun _ x => d x) (by legal)
-  let r := d (t (std ()))
-  have bounds : a ≤ t (std ()) ∧ (t (std ())).val ≤ b := (t (std ())).property
-  have er : r.val ≤ₐ[g.v] 0 := u _ (by rtrop) bounds.2
-  have v : f b - 2*r*b ≤ f a - 2*r*a := by
-    have lf : Legal f := h.legal
-    obtain ⟨c,diff⟩ := h.smooth
-    apply Scale.mean_value_sq s (fun x => f x - 2*r*x) (by legal) c
-    intro x y hx hxy hy
-    have q : d x ≤ r := hi (std ()) ⟨x,hx,hxy.trans hy⟩
-    cash only [q,hxy,diff x y]
-  have : f b ≤ 2*r*(b-a) := by cash only [v,l a le_rfl]
-  rtrop
-
-theorem Trail.ale (h : Trail g f d) (k : Trail g p e) (b : G.R) (m : g.Mod b)
-    (u : ∀ t : G.R, g.Mod t → t ≤ b → (d t).val ≤ₐ[g.v] (e t).val) :
-    (f b).val ≤ₐ[g.v] (p b).val := by
-  rtrop [(h.sub k).ale_zero b m (fun t a l => by rtrop [u t a l])]
-
-theorem Trail.aeq (h : Trail g f d) (k : Trail g p e) (b : G.R) (m : g.Mod b)
-    (u : ∀ t : G.R, g.Mod t → t ≤ b → (d t).val =ₐ[g.v] (e t).val) :
-    (f b).val =ₐ[g.v] (p b).val := by
-  rtrop [h.ale k b m (fun t a l => by rtrop [u t a l]),
-    k.ale h b m (fun t a l => by rtrop [u t a l])]
-
 def Trails (g : Scale) (x : G.R) (d : G.R → G.R) :=
   ∃ f, Trail g f d ∧ f 0 = x
 
@@ -97,15 +60,26 @@ theorem Trails.mul : Trails g x d → ∀ r, Trails g (r*x) (fun t => r*d t) := 
   rintro ⟨_,h,rfl⟩ r
   exact ⟨_,h.mul r,rfl⟩
 
-theorem Trails.ale : Trails g x d → Trails g y e →
-    (∀ t : G.R, g.Mod t → t ≤ 0 → (d t).val ≤ₐ[g.v] (e t).val) → x.val ≤ₐ[g.v] y.val := by
-  rintro ⟨_,h,rfl⟩ ⟨_,k,rfl⟩
-  exact h.ale k 0 (by rtrop)
+/-- If the slope is nonpositive up to `g` on moderate `t ≤ 0`, so is the value at zero. -/
+theorem Trails.ale_zero (h : Trails g x d)
+    (u : ∀ t : G.R, g.Mod t → t ≤ 0 → (d t).val ≤ₐ[g.v] 0) : x.val ≤ₐ[g.v] 0 := by
+  obtain ⟨f,h,rfl⟩ := h
+  obtain ⟨a,m,l⟩ := h.left
+  obtain ⟨c,diff⟩ := h.smooth
+  rcases le_total 0 a with s|s
+  · rtrop [l 0 s]
+  obtain ⟨t,lo,hi,e⟩ := Scale.exists_slope s h.legal h.legal_d c
+    (fun x y _ _ _ => by cash only [diff x y])
+  rw [l a le_rfl] at e
+  rtrop [u t (by rtrop) hi]
 
-theorem Trails.aeq : Trails g x d → Trails g y e →
-    (∀ t : G.R, g.Mod t → t ≤ 0 → (d t).val =ₐ[g.v] (e t).val) → x.val =ₐ[g.v] y.val := by
-  rintro ⟨_,h,rfl⟩ ⟨_,k,rfl⟩
-  exact h.aeq k 0 (by rtrop)
+theorem Trails.ale (h : Trails g x d) (k : Trails g y e)
+    (u : ∀ t : G.R, g.Mod t → t ≤ 0 → (d t).val ≤ₐ[g.v] (e t).val) : x.val ≤ₐ[g.v] y.val := by
+  rtrop [(h.add (k.mul (-1))).ale_zero (fun t m l => by rtrop [u t m l])]
+
+theorem Trails.aeq (h : Trails g x d) (k : Trails g y e)
+    (u : ∀ t : G.R, g.Mod t → t ≤ 0 → (d t).val =ₐ[g.v] (e t).val) : x.val =ₐ[g.v] y.val := by
+  rtrop [h.ale k (fun t m l => by rtrop [u t m l]), k.ale h (fun t m l => by rtrop [u t m l])]
 
 theorem tail {A : Arena G} {V : A.Obj} {X Y : V.Pt} {a b}
     (hx : X.box a) (hy : Y.box b) (ma : g.Mod a) (mb : g.Mod b) :

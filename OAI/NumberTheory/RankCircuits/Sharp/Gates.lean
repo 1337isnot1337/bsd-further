@@ -5,7 +5,7 @@ public import OAI.NumberTheory.RankCircuits.Sharp.Protocols.Payload
 public import OAI.NumberTheory.RankCircuits.Sharp.Tripods
 public import OAI.NumberTheory.RankCircuits.Analytic.Zeta.Modulus
 public import OAI.NumberTheory.RankCircuits.Prism
-public import OAI.NumberTheory.RankCircuits.WAPI
+public import OAI.NumberTheory.RankCircuits.W.Shift
 import OAI.NumberTheory.RankCircuits.Sharp.Test.Transmission
 import OAI.NumberTheory.RankCircuits.Sharp.Realize.Console
 import OAI.NumberTheory.RankCircuits.Sharp.Payload.Complete
@@ -16,7 +16,6 @@ import OAI.NumberTheory.RankCircuits.Analytic.Gaussian
 import OAI.NumberTheory.RankCircuits.Place.Split
 import OAI.NumberTheory.RankCircuits.DeskTheory.Soil
 import OAI.NumberTheory.RankCircuits.DeskTheory.Graft
-import OAI.NumberTheory.RankCircuits.W.Rules
 import OAI.NumberTheory.RankCircuits.Analytic.Zeta.PNT
 
 namespace OAI.NumberTheory.RankCircuits.Sharp
@@ -24,7 +23,7 @@ namespace OAI.NumberTheory.RankCircuits.Sharp
 open DeskTheory Proof Protocols NumberField
 
 /-- A single cost bound supplies the packets and the calibration used in both rank arguments. -/
-public theorem gates [PrismAPI] [Spectrum.WAPI] :
+public theorem gates :
     ∃ C : ℝ, 1 ≤ C ∧
       ∀ {F : Type} [Field F] [NumberField F] [IsGalois ℚ F]
         {S : Scene}, Tripods S → ∀ P : Setup F S, Laws P → Harvest P ∧

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Paired.Clear.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Pencil.Core
@@ -16,7 +17,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Paired
 open OAI.NumberTheory.HeckeWeil.AR Sheet
 
 variable {W : Coh} [W.Linear KB]
-variable {T : Tower} [T.Laws] [Pen.Steps]
+variable {T : Tower} [T.Laws]
 variable {S : Finset ℕ} {D : Set (HMat ℕ)} {F : Pen T W.C}
 variable {X : HMat ℕ → W.G.Cut} {u : HMat ℕ}
 

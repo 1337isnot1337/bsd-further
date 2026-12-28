@@ -53,20 +53,12 @@ lemma bendR_apply (f : Mat Z (A.prod B)) (i b za) :
 lemma bendR_symm_apply (f : Mat (Z.prod A) B) (i ab z) :
     bendR.symm f i ab z = f i ab.2 (z,ab.1) := rfl
 
-lemma bendL_pre (f : Mat Z (A.prod B)) (u : Mat Z' Z) :
-    bendL (f ⋄ u) = bendL f ⋄ u ⊡ id := by
-  classical
-  ext i a ⟨z,b⟩
-  simp [bendL_apply, Matrix.mul_apply, Fintype.sum_prod_type, prod_apply, Matrix.one_apply]
-
-lemma bendL_post (f : Mat A C) (g : Mat B D) (a : Mat Z (A.prod B)) :
-    bendL (f ⊡ g ⋄ a) = f ⋄ bendL a ⋄ id ⊡ g.tr := by
-  classical
-  ext i c ⟨z,d⟩
-  simp [bendL_apply, Matrix.mul_apply, Fintype.sum_prod_type, prod_apply,
-    Matrix.one_apply, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
-  ac_rfl
+/-- Swapping the two output factors exchanges the two ways of bending rows. -/
+lemma bendR_swap (a : Mat Z (A.prod B)) :
+    bendR (gate (.swap A B) ⋄ a) = bendL a := by
+  ext
+  rw [bendR_apply, gate_comp_apply]
+  rfl
 
 lemma bendR_pre (f : Mat Z (A.prod B)) (u : Mat Z' Z) :
     bendR (f ⋄ u) = bendR f ⋄ u ⊡ id := by
@@ -83,6 +75,14 @@ lemma bendR_post (f : Mat A C) (g : Mat B D) (a : Mat Z (A.prod B)) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
   ac_rfl
+
+lemma bendL_pre (f : Mat Z (A.prod B)) (u : Mat Z' Z) :
+    bendL (f ⋄ u) = bendL f ⋄ u ⊡ id := by
+  rw [← bendR_swap, ← assoc, bendR_pre, bendR_swap]
+
+lemma bendL_post (f : Mat A C) (g : Mat B D) (a : Mat Z (A.prod B)) :
+    bendL (f ⊡ g ⋄ a) = f ⋄ bendL a ⋄ id ⊡ g.tr := by
+  rw [← bendR_swap, ← assoc, swap_natural, assoc, bendR_post, bendR_swap]
 
 end Mat
 open Mat
@@ -217,95 +217,72 @@ lemma pre_ten_atom (f : Mat A C) (P : Form X C L) (y : X B M) :
 
 lemma ten_im (P : Form X A L) (g : Mat B D) (Q : Form X B M) :
     ten P (im g Q) = im (.id ⊡ g) (ten P Q) := by
-  apply le_antisymm
-  · intro _ m a
-    rw [mem_ten, mem_im, mem_im]
-    rintro ⟨b,hb,h⟩
-    obtain ⟨c,rfl⟩ := bendR.surjective b
-    exact ⟨c,hb,bendR.injective (by simpa [bendR_post] using h)⟩
-  · exact im_le.mpr (ten_map _ _ (by rw [pre_id]) (im_le.mp le_rfl))
+  refine ext_mem fun m a => ?_
+  rw [mem_ten, mem_im, mem_im]
+  refine (bendR.toEquiv.exists_congr fun b => ?_).symm
+  rw [mem_ten]
+  apply and_congr_right'
+  rw [← bendR.injective.eq_iff]
+  simp [bendR_post]
 
 lemma im_ten_atom (f : Mat A C) (P : Form X A L) (y : X B M) :
     ten (im f P) (atom y) = im (f ⊡ .id) (ten P (atom y)) := by
-  apply le_antisymm
-  · intro _ m a
-    rw [mem_ten_atom, mem_im, mem_im]
-    rintro ⟨b,hb,h⟩
-    obtain ⟨c,rfl⟩ := bendL.surjective b
-    exact ⟨c,hb,bendL.injective (by simpa [bendL_post] using h)⟩
-  · exact im_le.mpr (ten_map _ _ (im_le.mp le_rfl) (by rw [pre_id]))
+  refine ext_mem fun m a => ?_
+  rw [mem_ten_atom, mem_im, mem_im]
+  refine (bendL.toEquiv.exists_congr fun b => ?_).symm
+  rw [mem_ten_atom]
+  apply and_congr_right'
+  rw [← bendL.injective.eq_iff]
+  simp [bendL_post]
 
 lemma ten_inf (P : Form X A L) (Q Q' : Form X B M) :
     ten P (Q ⊓ Q') = ten P Q ⊓ ten P Q' := rfl
 
 lemma ten_sup (P : Form X A L) (Q Q' : Form X B M) :
     ten P (Q ⊔ Q') = ten P Q ⊔ ten P Q' := by
-  refine le_antisymm ?_ (sup_le (ten_mono le_rfl le_sup_left) (ten_mono le_rfl le_sup_right))
-  intro _ m a
-  rw [mem_ten, sup_eval, Submodule.mem_sup, sup_eval, Submodule.mem_sup]
-  rintro ⟨b,hb,c,hc,h⟩
-  obtain ⟨b,rfl⟩ := bendR.surjective b
-  obtain ⟨c,rfl⟩ := bendR.surjective c
-  exact ⟨b,hb,c,hc,bendR.injective (by rwa [map_add])⟩
+  refine ext fun m => ?_
+  exact (Submodule.orderIsoMapComap bendR).symm.map_sup (Q (m.freeze P)) (Q' (m.freeze P))
 
 lemma sup_ten_atom (P P' : Form X A L) (y : X B M) :
     ten (P ⊔ P') (atom y) = ten P (atom y) ⊔ ten P' (atom y) := by
-  refine le_antisymm ?_ (sup_le (ten_mono le_sup_left le_rfl) (ten_mono le_sup_right le_rfl))
-  intro _ m a
-  rw [mem_ten_atom, sup_eval, Submodule.mem_sup, sup_eval, Submodule.mem_sup]
-  rintro ⟨b,hb,c,hc,h⟩
-  obtain ⟨b,rfl⟩ := bendL.surjective b
-  obtain ⟨c,rfl⟩ := bendL.surjective c
-  exact ⟨b,hb,c,hc,bendL.injective (by rwa [map_add])⟩
+  refine ext fun m => ?_
+  exact (Submodule.orderIsoMapComap bendL).symm.map_sup (P (m.insertRight y)) (P' (m.insertRight y))
+
+/-! ## Substitution in the two factors -/
 
 lemma lift_ten (P : Form X A L) (Q : Form X B M) (t) :
     ten (lift P t) Q = lift (ten P Q) t := by
-  refine ext_mem fun {Z} m a => ?_
+  refine ext_mem fun m a => ?_
   have h : m.freeze (lift P t) = (m.lift t).freeze P := by
-    refine Model.ext fun y => SetLike.ext fun b => ?_
-    obtain ⟨b,rfl⟩ := bendR.surjective b
-    rw [Model.mem_freeze, Model.mem_freeze, lift_eval]
+    refine Model.ext fun y => ?_
     have k : (m.insertRight y).lift t = (m.lift t).insertRight y := by
-      refine Model.ext fun x => SetLike.ext fun c => ?_
-      obtain ⟨c,rfl⟩ := bendL.surjective c
-      change c ∈ m (X.ten (X.lift x t) y) ↔ c ∈ m (X.lift (X.ten x y) t)
-      rw [X.lift_ten]
-    rw [k]
+      refine Model.ext fun x => ?_
+      exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.lift_ten x y t)
+    exact congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap) k
   rw [lift_eval, mem_ten, mem_ten, h]
 
 lemma ten_lift (P : Form X A L) (Q : Form X B M) (t) :
     ten P (lift Q t) = lift (ten P Q) t := by
-  refine ext_mem fun {Z} m a => ?_
+  refine ext_mem fun m a => ?_
   have h : (m.freeze P).lift t = (m.lift t).freeze P := by
-    refine Model.ext fun y => SetLike.ext fun b => ?_
-    obtain ⟨b,rfl⟩ := bendR.surjective b
-    change bendR b ∈ m.freeze P (X.lift y t) ↔ _
-    rw [Model.mem_freeze, Model.mem_freeze]
+    refine Model.ext fun y => ?_
     have k : m.insertRight (X.lift y t) = (m.lift t).insertRight y := by
-      refine Model.ext fun x => SetLike.ext fun c => ?_
-      obtain ⟨c,rfl⟩ := bendL.surjective c
-      change c ∈ m (X.ten x (X.lift y t)) ↔ c ∈ m (X.lift (X.ten x y) t)
-      rw [X.ten_lift]
-    rw [k]
+      refine Model.ext fun x => ?_
+      exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.ten_lift x y t)
+    exact congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap) k
   rw [lift_eval, mem_ten, mem_ten, lift_eval, h]
 
 lemma rel_ten {L' M' : Layout τ} (r : L.Hom L') (s : M.Hom M')
     (P : Form X A L) (Q : Form X B M) :
     rel (r.append s) (ten P Q) = ten (rel r P) (rel s Q) := by
-  refine ext_mem fun {Z} m a => ?_
+  refine ext_mem fun m a => ?_
   have h : (m.along (r.append s)).freeze P = (m.freeze (rel r P)).along s := by
-    refine Model.ext fun y => SetLike.ext fun b => ?_
-    obtain ⟨b,rfl⟩ := bendR.surjective b
-    change _ ↔ bendR b ∈ m.freeze (rel r P) (X.rel s y)
-    rw [Model.mem_freeze, Model.mem_freeze, rel_eval]
+    refine Model.ext fun y => ?_
     have k : (m.along (r.append s)).insertRight y =
         (m.insertRight (X.rel s y)).along r := by
-      refine Model.ext fun x => SetLike.ext fun c => ?_
-      obtain ⟨c,rfl⟩ := bendL.surjective c
-      change c ∈ m (X.rel (r.append s) (X.ten x y)) ↔
-        c ∈ m (X.ten (X.rel r x) (X.rel s y))
-      rw [X.rel_ten]
-    rw [k]
+      refine Model.ext fun x => ?_
+      exact congrArg (fun w => (m w).comap bendL.symm.toLinearMap) (X.rel_ten r s x y)
+    exact congrArg (fun n => (P n).comap (bendR.symm.trans bendL).toLinearMap) k
   rw [rel_eval, mem_ten, mem_ten, rel_eval, h]
 
 /-! ## Coherence -/
@@ -370,14 +347,9 @@ lemma swap_atom (P : Form X A L) (y : X B M) :
     refine Model.ext fun {C} x => SetLike.ext fun b => ?_
     obtain ⟨b,rfl⟩ := bendL.surjective b
     rw [Model.mem_insertRight, atom_gate_iff m _ _ _ _ (X.swap x y)]
-    have e : bendL b = bendR (gate (.swap C B) ⋄ b) := by
-      ext
-      rw [bendR_apply, gate_comp_apply]; rfl
-    rw [e]; rfl
-  have e : bendL a = bendR (gate (.swap A B) ⋄ a) := by
-    ext
-    rw [bendR_apply, gate_comp_apply]; rfl
-  rw [h, e]
+    rw [← bendR_swap b, Model.mem_freeze]
+    rfl
+  rw [h, bendR_swap]
 
 lemma freeze_mem {P : Form X A L} {y : X B M} {b} :
     b ∈ m.freeze P y ↔ bendL (bendR.symm b) ∈ P (m.insertRight y) := Iff.rfl
