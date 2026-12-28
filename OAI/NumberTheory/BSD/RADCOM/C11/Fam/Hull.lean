@@ -104,56 +104,40 @@ namespace FromInv
 
 variable {R : Type*} [Ring R]
 
-private inductive Expr (ι : Type)
-  | var : ι → Expr ι
-  | zero
-  | one
-  | add : Expr ι → Expr ι → Expr ι
-  | neg : Expr ι → Expr ι
-  | mul : Expr ι → Expr ι → Expr ι
-  | inv : Expr ι → Expr ι
-
-private def eval {ι : Type} (x : ι → R) : Expr ι → R
-  | .var i => x i
-  | .zero => 0
-  | .one => 1
-  | .add a b => eval x a + eval x b
-  | .neg a => -(eval x a)
-  | .mul a b => eval x a * eval x b
-  | .inv a => Ring.inverse (eval x a)
-
-private theorem range_eval (s : Set R) {ι : Type} (x : ι → R) (h : s ⊆ Set.range x)
-    : (subring s : Set R) ⊆ Set.range (eval x) := by
-  intro a (ha : FromInv s _)
-  induction ha with
-  | of hx =>
-    obtain ⟨i, rfl⟩ := h hx
-    exact ⟨.var i, by simp [eval]⟩
-  | zero =>
-    exact ⟨.zero, by simp [eval]⟩
-  | one =>
-    exact ⟨.one, by simp [eval]⟩
-  | add _ _ ih ik =>
-    obtain ⟨b, rfl⟩ := ih
-    obtain ⟨c, rfl⟩ := ik
-    exact ⟨.add b c, by simp [eval]⟩
-  | neg _ ih =>
-    obtain ⟨b, rfl⟩ := ih
-    exact ⟨.neg b, by simp [eval]⟩
-  | mul _ _ ih ik =>
-    obtain ⟨b, rfl⟩ := ih
-    obtain ⟨c, rfl⟩ := ik
-    exact ⟨.mul b c, by simp [eval]⟩
-  | inv u _ ih =>
-    obtain ⟨b, hb⟩ := ih
-    exact ⟨.inv b, by simp [eval, hb]⟩
-
+/-- Each finite stage is small. Every expression occurs at some stage,
+since both inputs to a binary operation occur by the larger of their stages. -/
 theorem small_subring (s : Set R) [Small.{0} s] : Small.{0} (subring s) := by
-  have h :=
-    range_eval s
-      (fun i : Shrink.{0} s => ((equivShrink s).symm i).val)
-      (fun a ha => ⟨equivShrink s ⟨a, ha⟩, by simp⟩)
-  exact small_of_injective (Set.inclusion_injective h)
+  let step (t : Set R) : Set R := t ∪ ((Neg.neg '' t ∪ (Ring.inverse : R → R) '' t) ∪
+    (Set.image2 (· + ·) t t ∪ Set.image2 (· * ·) t t))
+  let T : ℕ → Set R := Nat.rec (motive := fun _ => Set R) (insert 0 (insert 1 s)) (fun _ => step)
+  have mono : Monotone T := monotone_nat_of_le_succ fun _ _ h => Or.inl h
+  have step_small (t : Set R) [Small.{0} t] : Small.{0} ↥(step t) := by
+    unfold step
+    infer_instance
+  have small (n : ℕ) : Small.{0} ↥(T n) := by
+    induction n with
+    | zero => exact inferInstanceAs (Small.{0} ↥(insert (0 : R) (insert 1 s)))
+    | succ n ih => exact @step_small (T n) ih
+  refine @small_subset R (⋃ n, T n) (subring s) ?_ (@small_iUnion R ℕ _ T small)
+  intro a (ha : FromInv s a)
+  rw [Set.mem_iUnion]
+  induction ha with
+  | of h => exact ⟨0, .inr (.inr h)⟩
+  | zero => exact ⟨0, .inl rfl⟩
+  | one => exact ⟨0, .inr (.inl rfl)⟩
+  | neg _ ih =>
+    obtain ⟨n, h⟩ := ih
+    exact ⟨n + 1, .inr (.inl (.inl (Set.mem_image_of_mem _ h)))⟩
+  | inv u _ ih =>
+    obtain ⟨n, h⟩ := ih
+    exact ⟨n + 1, .inr (.inl (.inr ⟨↑u, h, Ring.inverse_unit u⟩))⟩
+  | add _ _ ih ik | mul _ _ ih ik =>
+    obtain ⟨m, hm⟩ := ih
+    obtain ⟨n, hn⟩ := ik
+    refine ⟨max m n + 1, .inr (.inr ?_)⟩
+    have mem (f : R → R → R) := Set.mem_image2_of_mem (f := f)
+      (mono (le_max_left m n) hm) (mono (le_max_right m n) hn)
+    first | exact .inl (mem (· + ·)) | exact .inr (mem (· * ·))
 
 end FromInv
 
