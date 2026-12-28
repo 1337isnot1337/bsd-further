@@ -218,14 +218,14 @@ private lemma tails (u : Uᴴ * U = 1) (v : Vᴴ * V = 1) (w : Blocked p V)
     · have e : L - Uᴴ * (Cᴴ * V) = D := by
         unfold L
         rw [← mul_sub, ← sub_mul, add_sub_assoc, ← eqn, ← Matrix.mul_assoc, u, one_mul]
-      rw [if_pos hj, ← e, Matrix.sub_apply, eq_sub_iff_add_eq, add_eq_left]
+      rw [ite_eq_left hj, ← e, Matrix.sub_apply, eq_sub_iff_add_eq, add_eq_left]
       by_contra hn
       obtain ⟨_, _, ht⟩ := via hn
       obtain ⟨k, hk, hkj⟩ := w.column ht
       rw [conjTranspose_apply, Ne, star_eq_zero] at hk
       simp [(m _ _ hk).1, hj] at hkj
     · unfold L
-      rw [if_neg hj, add_mul, one_mul, mul_add, Matrix.add_apply, add_eq_left]
+      rw [ite_eq_right hj, add_mul, one_mul, mul_add, Matrix.add_apply, add_eq_left]
       by_contra hn
       obtain ⟨_, _, ht⟩ := via hn
       obtain ⟨k, hk, hkj⟩ := w.column ht
