@@ -12,7 +12,6 @@ import OAI.NumberTheory.BSD.RADCOM.C08.Core.ActionBundle
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Exhaust
 import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Mass
 import OAI.NumberTheory.BSD.RADCOM.Pressure.CapMap
-import OAI.NumberTheory.BSD.RADCOM.Pressure.TensorRect
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimal
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.FocusTr
 import OAI.NumberTheory.BSD.RADCOM.C08.Section.Optimizer
@@ -27,12 +26,6 @@ section
 set_option linter.unusedSectionVars false
 
 variable {W : Coh} [W.Core]
-
-local instance : W.StarEst where
-  left x y := x.cap_mul_le_left y
-  right x y := y.cap_mul_le_right x
-  loss f l h :=
-    f.cap_loss ((Arr.map_le_iff_le_comap (h.trans (Arr.comap_le_full ..))).mpr h) l
 
 variable [W.Scaled]
 variable {G : QGroup} {R : Rotor W G} [R.Law] [R.HasTapes] {T : Kernel W G}
