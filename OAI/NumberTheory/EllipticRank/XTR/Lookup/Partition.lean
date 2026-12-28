@@ -17,7 +17,7 @@ variable {A X Y : Type} (k : X → Y)
 /-- Work within buckets. -/
 lemma factors_keeps [Finite A] [Finite X] {n : ℕ}
     (bound : Nat.card X ≤ 2^n) (p : A → Perm X) (ok : ∀ a, Keeps k (p a)) :
-    Factors (2*n) p (Keeps k) :=
+    Factors (2 * n - 1) p (Keeps k) :=
   factors_bucket k (fun _ q => factors ((Finite.card_subtype_le _).trans bound) q) p ok
 
 namespace Partition
@@ -67,16 +67,16 @@ open Partition in
 /-- Factor keeping partition, by within-bucket and between-bucket permutations. -/
 lemma factors_respects [Finite A] [Finite X] {n : ℕ}
     (bound : Nat.card X ≤ 2^n) (p : A → Perm X) (ok : ∀ a, Respects k (p a)) :
-    Factors (4*n) p (Respects k) := by
+    Factors (2 * (2 * n - 1)) p (Respects k) := by
   let c := Quotient.mk (Setoid.ker k)
   have eq x y : c x = c y ↔ k x = k y := Quotient.eq
   -- Factor the induced permutations in parallel, one family for each class size.
   obtain ⟨lift, hlift⟩ := action_exists c
   choose q h using fun a => descend k (p a) (ok a)
   have count := (Nat.card_le_card_of_surjective c Quotient.mk_surjective).trans bound
-  have layers : Factors (2 * n) q :=
+  have layers : Factors (2 * n - 1) q :=
     Factors.pi fun _ => factors ((Finite.card_subtype_le _).trans count) _
-  have outer : Factors (2 * n) (fun a => lift (q a)) (Respects k) := by
+  have outer : Factors (2 * n - 1) (fun a => lift (q a)) (Respects k) := by
     apply layers.map lift
     intro r _ x y
     rw [← eq, ← eq, hlift, hlift, (join (size c) r).injective.eq_iff]
@@ -89,6 +89,6 @@ lemma factors_respects [Finite A] [Finite X] {n : ℕ}
     apply (join (size c) (q a)).injective
     rw [← hlift, ← h]
     simp [inside, c]
-  have inner : Factors (2 * n) inside (Respects k) :=
+  have inner : Factors (2 * n - 1) inside (Respects k) :=
     (factors_keeps k bound inside fixed).mono fun _ => Keeps.respects k
-  simpa [inside, ← add_mul] using outer.mul inner
+  simpa [inside, two_mul (2 * n - 1)] using outer.mul inner
