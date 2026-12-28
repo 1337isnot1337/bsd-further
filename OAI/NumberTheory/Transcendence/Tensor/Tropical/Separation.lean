@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Topology.Algebra.Ring.Real
 public import OAI.NumberTheory.Amortize
+import OAI.NumberTheory.HeckeWeil.G.Separation
 import Mathlib.Order.Zorn
 
 @[expose] public section
@@ -210,105 +211,76 @@ private lemma Compatible.exists_total [SupDistrib A] (hR : Compatible R)
 
 namespace TotalOrder
 
-private lemma bracket (hR : TotalOrder R) (hu : IsPowerUnit R u) (x) :
-    ∃ m : ℕ, R (u ^ m) x ∧ R x (u ^ (m + 1)) := by
-  obtain ⟨k, hk⟩ := hu x
-  induction k with
-  | zero => exact ⟨0, by simpa using hR.one_le x, hR.trans hk (hR.pow_mono _ (Nat.zero_le _))⟩
-  | succ k ih => exact (hR.total x (u ^ k)).elim ih fun h => ⟨k, h, hk⟩
+open Additive OAI.NumberTheory.HeckeWeil.G.Separation
 
-/-- Two quantities agree if their multiples lie in a common interval of fixed width
-for each positive integer multiplier. -/
-private lemma eq_of_brackets {p q : ℝ} (width : ℝ)
-    (h : ∀ n : ℕ, 0 < n → ∃ l : ℝ, n * p ∈ Set.Icc l (l + width) ∧
-      n * q ∈ Set.Icc l (l + width)) : p = q := by
-  apply le_antisymm
-  · refine le_of_amortized width fun n hn => ?_
-    obtain ⟨_, hp, hq⟩ := h n hn
-    exact hp.2.trans (add_le_add_left hq.1 _)
-  · refine le_of_amortized width fun n hn => ?_
-    obtain ⟨_, hp, hq⟩ := h n hn
-    exact hq.2.trans (add_le_add_left hp.1 _)
-
-/-- Take the supremum of the assigned lower prices per copy. Powers of the unit
-give upper bounds and place each product estimate in an interval of width `d + d`. -/
-private lemma price (hR : TotalOrder R) (hu : IsPowerUnit R u)
-    {L : A → ℝ → Prop} {d : ℝ} (unit : ∀ m : ℕ, L (u ^ m) (m * d))
-    (pow : ∀ {a p}, L a p → ∀ n : ℕ, L (a ^ n) (n * p))
-    (bound : ∀ {a p} (m : ℕ), L a p → R a (u ^ m) → p ≤ m * d) :
-    ∃ v, IsPrice R v ∧ (∀ x p, L x p → p ≤ v x) ∧
-      ∀ x q, (∀ (n : ℕ) a p, L a p → R a (x ^ n) → p ≤ n * q) → v x ≤ q := by
-  let slopes (x : A) := {r : ℝ | ∃ n : ℕ, 0 < n ∧ ∃ a p, L a p ∧ R a (x ^ n) ∧ r = p / n}
-  let v (x : A) := sSup (slopes x)
-  have nonempty (x) : (slopes x).Nonempty :=
-    ⟨_, 1, Nat.one_pos, _, _, unit 0, by simpa using hR.one_le x, rfl⟩
-  have upper {x} {n m : ℕ} (hn : 0 < n) (h : R (x ^ n) (u ^ m)) :
-      m * d / n ∈ upperBounds (slopes x) := by
-    rintro _ ⟨k, hk, a, p, ha, hx, rfl⟩
-    refine (div_le_div_iff₀ (Nat.cast_pos.mpr hk) (Nat.cast_pos.mpr hn)).mpr ?_
-    rw [mul_comm p, mul_right_comm (m : ℝ), ← Nat.cast_mul]
-    apply bound (m * k) (pow ha n)
-    rw [pow_mul]
-    refine hR.trans (hR.pow n hx) ?_
-    rw [← pow_mul, mul_comm k, pow_mul]
-    exact hR.pow k h
-  have bounded (x) : BddAbove (slopes x) := by
-    obtain ⟨m, hm⟩ := hu (x ^ 1)
-    exact ⟨_, upper Nat.one_pos hm⟩
-  have lower {x} {n m : ℕ} (hn : 0 < n) (h : R (u ^ m) (x ^ n)) :
-      m * d ≤ n * v x :=
-    (div_le_iff₀' (Nat.cast_pos.mpr hn)).mp
-      (le_csSup (bounded x) ⟨n, hn, _, _, unit m, h, rfl⟩)
-  have above {x} {n m : ℕ} (hn : 0 < n) (h : R (x ^ n) (u ^ m)) :
-      n * v x ≤ m * d :=
-    (le_div_iff₀' (Nat.cast_pos.mpr hn)).mp (csSup_le (nonempty x) (upper hn h))
-  have mono {x y} (h : R x y) : v x ≤ v y := by
-    apply csSup_le_csSup (bounded y) (nonempty x)
-    rintro _ ⟨n, hn, a, p, ha, hx, rfl⟩
-    exact ⟨n, hn, a, p, ha, hR.trans hx (hR.pow n h), rfl⟩
-  refine ⟨v, ⟨mono, fun x y => ?_, fun x y => ?_⟩, ?_, ?_⟩
-  · refine eq_of_brackets (d + d) fun n hn => ?_
-    obtain ⟨i, hil, hir⟩ := hR.bracket hu (x ^ n)
-    obtain ⟨j, hjl, hjr⟩ := hR.bracket hu (y ^ n)
-    have hl := hR.mul hil hjl
-    have hr := hR.mul hir hjr
-    rw [← mul_pow, ← pow_add] at hl hr
-    refine ⟨i * d + j * d, ⟨?_, ?_⟩, ?_⟩
-    · simpa only [Nat.cast_add, add_mul] using lower hn hl
-    · simpa only [add_add_add_comm i, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-        using above hn hr
-    · rw [mul_add]
-      refine ⟨add_le_add (lower hn hil) (lower hn hjl), ?_⟩
-      rw [add_add_add_comm]
-      simpa only [Nat.cast_succ, add_mul, one_mul] using add_le_add (above hn hir) (above hn hjr)
-  · refine le_antisymm ?_ (max_le (mono (hR.of_le le_sup_left)) (mono (hR.of_le le_sup_right)))
+/-- Separate the upper bounds from all strict violations of lower bounds.
+Maximality makes the cut downward closed in the object, and the power unit
+ensures its additive price is finite. Totality then takes care of joins. -/
+private lemma realize (hR : TotalOrder R) (hu : IsPowerUnit R u)
+    {L U : A → ℝ → Prop} {c : ℝ} (hc : U u c) (one : L 1 0)
+    (sub : ∀ {x p}, L x p → U x p)
+    (mulL : ∀ {x y p q}, L x p → L y q → L (x * y) (p + q))
+    (mulU : ∀ {x y p q}, U x p → U y q → U (x * y) (p + q))
+    (bound : ∀ ⦃x y p q⦄, L x p → U y q → R x y → p ≤ q) :
+    ∃ v, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
+  let upper : AddSubmonoid (Additive A × ℝ) := {
+    carrier := {z | U z.1.toMul z.2}
+    zero_mem' := sub one
+    add_mem' := fun ha hb => mulU ha hb }
+  let bad := {z : Additive A × ℝ | ∃ x p, L x p ∧ R x z.1.toMul ∧ z.2 < p}
+  have avoids : Avoids bad upper := by
+    rintro _ hy ⟨_, _, hx, h, lt⟩
+    exact lt.not_ge (bound hx hy h)
+  obtain ⟨q, hq, hmax⟩ := extend avoids
+  have cut : Cut q := by
+    refine ⟨fun hx => le_of_not_gt fun lt =>
+      hmax.1 _ hx ⟨_, _, one, hR.one_le _, lt⟩, complement hmax ?_⟩
+    rintro _ ⟨_, _, hx, h, hlt⟩ _ ⟨_, _, hy, k, klt⟩
+    exact ⟨_, _, mulL hx hy, hR.mul h k, add_lt_add hlt klt⟩
+  have mono {x y} (h : R x y) : price q (ofMul x) ≤ price q (ofMul y) := by
+    refine le_price fun a ha => cut.price_le ?_
+    by_contra hn
+    obtain ⟨n, _, z, hz, w, t, hw, le, lt⟩ := witness hmax hn
+    exact hmax.1 _ (add_mem (nsmul_mem ha n) hz)
+      ⟨w, t, hw, hR.trans le (hR.mul_right z.1.toMul (hR.pow n h)), lt⟩
+  have finite (x) : ∃ r : ℝ, price q (ofMul x) = ↑r := by
+    obtain ⟨n, hn⟩ := hu x
+    have huq : (ofMul u, c) ∈ q := hq hc
+    have he := (mono hn).trans (cut.price_le (nsmul_mem huq n))
+    cases e : price q (ofMul x) with
+    | top => exact (ne_top_of_le_ne_top WithTop.coe_ne_top he e).elim
+    | coe r => exact ⟨r, rfl⟩
+  choose v hv using finite
+  have mv {x y} (h : R x y) : v x ≤ v y :=
+    WithTop.coe_le_coe.mp (by rw [← hv, ← hv]; exact mono h)
+  have ub (x p) (h : U x p) : v x ≤ p :=
+    WithTop.coe_le_coe.mp ((hv x).symm.le.trans (cut.price_le (hq h)))
+  refine ⟨v, ⟨mv, fun x y => ?_, fun x y => ?_⟩, fun x p h => (ub x p (sub h)).antisymm ?_, ub⟩
+  · apply WithTop.coe_injective
+    rw [WithTop.coe_add, ← hv, ← hv, ← hv]
+    exact cut.price_add _ _
+  · refine le_antisymm ?_ (max_le (mv (hR.of_le le_sup_left)) (mv (hR.of_le le_sup_right)))
     exact (hR.total x y).elim
-      (fun h => le_max_of_le_right (mono (hR.sup_le h (hR.refl _))))
-      (fun h => le_max_of_le_left (mono (hR.sup_le (hR.refl _) h)))
-  · intro x p hx
-    exact le_csSup (bounded x) ⟨1, Nat.one_pos, x, p, hx,
-      by simpa using hR.refl x, by simp⟩
-  · intro x q h
-    apply csSup_le (nonempty x)
-    rintro _ ⟨n, hn, a, p, ha, hx, rfl⟩
-    exact (div_le_iff₀' (Nat.cast_pos.mpr hn)).mpr (h n a p ha hx)
+      (fun h => le_max_of_le_right (mv (hR.sup_le h (hR.refl _))))
+      (fun h => le_max_of_le_left (mv (hR.sup_le (hR.refl _) h)))
+  · refine WithTop.coe_le_coe.mp ((le_price ?_).trans (hv x).le)
+    exact fun _ ha => WithTop.coe_le_coe.mpr (le_of_not_gt fun lt =>
+      hmax.1 _ ha ⟨_, _, h, hR.refl _, lt⟩)
 
 private lemma normalize (hR : TotalOrder R) (hu : IsPowerUnit R u) (hn : ¬ R u 1) :
     ∃ v, IsPrice R v ∧ v u = 1 := by
   let L (a : A) (p : ℝ) := ∃ i : ℕ, a = u ^ i ∧ p = i
-  have unit (i : ℕ) : L (u ^ i) (i * (1 : ℝ)) := ⟨i, rfl, mul_one _⟩
-  have powers {a p} (h : L a p) (n : ℕ) : L (a ^ n) (n * p) := by
-    obtain ⟨i, rfl, rfl⟩ := h
-    exact ⟨i * n, (pow_mul ..).symm, by rw [Nat.cast_mul, mul_comm]⟩
-  have bound {a p} (m : ℕ) (h : L a p) (ha : R a (u ^ m)) : p ≤ m * (1 : ℝ) := by
-    obtain ⟨i, rfl, rfl⟩ := h
-    rw [mul_one, Nat.cast_le]
+  have mul {x y p q} : L x p → L y q → L (x * y) (p + q) := by
+    rintro ⟨i, rfl, rfl⟩ ⟨j, rfl, rfl⟩
+    exact ⟨i + j, (pow_add ..).symm, (Nat.cast_add ..).symm⟩
+  have h1 : L u 1 := ⟨1, by simp⟩
+  obtain ⟨v, hv, he, _⟩ := hR.realize hu h1 (show L 1 0 from ⟨0, by simp⟩) id mul mul (by
+    rintro _ _ _ _ ⟨i, rfl, rfl⟩ ⟨m, rfl, rfl⟩ ha
+    rw [Nat.cast_le]
     by_contra! hmi
     have g := hR.trans (hR.pow_mono u (show m + 1 ≤ i from hmi)) ha
-    exact hn (hR.cancel (c := u ^ m) (by rwa [one_mul, ← pow_succ']))
-  obtain ⟨v, hv, hl, hr⟩ := hR.price hu unit powers bound
-  refine ⟨v, hv, le_antisymm (hr u 1 fun n _ _ => bound n) ?_⟩
-  simpa using hl _ _ (unit 1)
+    exact hn (hR.cancel (c := u ^ m) (by rwa [one_mul, ← pow_succ'])))
+  exact ⟨v, hv, he _ _ h1⟩
 
 end TotalOrder
 
@@ -375,16 +347,6 @@ theorem Compatible.extend
     (hR : Compatible R) (hu : IsPowerUnit R u) (hc : U u c) (hC : Constraints L U)
     (h : Consistent R L U)
     : ∃ v, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
-  by_cases hex : ∃ w d, L w d ∧ 0 < d
-  swap
-  · have hn {x p} (hx : U x p) : 0 ≤ p := h hC.one hx (hR.one_le _)
-    exact ⟨
-      fun _ => 0,
-      ⟨fun _ => le_rfl, fun _ _ => (add_zero _).symm, fun _ _ => (max_self _).symm⟩,
-      fun _ _ hx => le_antisymm (hn (hC.upper hx)) (le_of_not_gt fun hp => hex ⟨_, _, hx, hp⟩),
-      fun _ _ => hn
-    ⟩
-  obtain ⟨w, d, hw, hd⟩ := hex
   obtain ⟨S, hs, hRS, hall⟩ :=
     hR.exists_total
       (bad := fun x y => ∃ p q, L x p ∧ U y q ∧ q < p)
@@ -413,20 +375,9 @@ theorem Compatible.extend
             h (hC.pow hx n) (hC.mul_upper (hC.pow_upper hy n) (hC.pow_upper hc k)) (hk n)))
   have g : Consistent S L U := fun _ _ _ _ hx hy hxy =>
     le_of_not_gt fun hlt => hall _ _ ⟨_, _, hx, hy, hlt⟩ hxy
-  have hwu : IsPowerUnit S w := by
-    obtain ⟨k, hk⟩ := exists_nat_gt (c / d)
-    have huv :=
-      (hs.total u (w ^ k)).resolve_right fun huv =>
-        not_lt_of_ge (g (hC.pow hw k) hc huv) ((div_lt_iff₀ hd).mp hk)
-    exact fun x =>
-      let ⟨n, hn⟩ := hu x
-      ⟨k * n, by rw [pow_mul]; exact hs.trans (hRS _ _ hn) (hs.pow n huv)⟩
-  obtain ⟨v, hv, lower, upper⟩ :=
-    hs.price hwu (hC.pow hw) hC.pow (fun m ha => g ha (hC.upper (hC.pow hw m)))
-  have ub (x p) (hx : U x p) : v x ≤ p :=
-    upper x p fun n _ _ ha => g ha (hC.pow_upper hx n)
-  exact ⟨v, hv.weaken hRS, fun x p hx =>
-    le_antisymm (ub x p (hC.upper hx)) (lower x p hx), ub⟩
+  obtain ⟨v, hv, he, hb⟩ :=
+    hs.realize (fun x => (hu x).imp fun _ => hRS _ _) hc hC.one hC.upper hC.mul hC.mul_upper g
+  exact ⟨v, hv.weaken hRS, he, hb⟩
 
 /-! ### Special cases of extension -/
 
