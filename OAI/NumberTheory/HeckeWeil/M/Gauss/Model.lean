@@ -51,12 +51,14 @@ variable (X Y : RV ι) (r : ℝ) (ω : Sample ι)
 
 @[simp] lemma smul_eval : (r • X) ω = r * X ω := rfl
 
+/-- The inclusion of linear forms into functions preserves finite sums. -/
+lemma eval_sum {α : Type*} (A : Finset α) (f : α → RV ι) :
+    ⇑(∑ i ∈ A, f i) = ∑ i ∈ A, ⇑(f i) :=
+  map_sum (rvSpan ι).subtype f A
+
 @[simp] lemma sum_eval {α : Type*} (A : Finset α) (f : α → RV ι) :
     (∑ i ∈ A, f i) ω = ∑ i ∈ A, f i ω := by
-  classical
-  induction A using Finset.induction with
-  | empty => simp
-  | @insert i A hi ih => simp [hi, ih]
+  rw [eval_sum, Finset.sum_apply]
 
 @[ext] lemma ext {X Y : RV ι} (e : ∀ ω, X ω = Y ω) : X = Y := Subtype.ext (funext e)
 
@@ -156,8 +158,8 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
 
 @[simp] lemma c_sum_left {α : Type*} (A : Finset α) (f : α → RV ι) :
     S.c (∑ i ∈ A, f i) Z = ∑ i ∈ A, S.c (f i) Z := by
-  rw [c, show ⇑(∑ i ∈ A, f i) = fun ω => ∑ i ∈ A, f i ω from funext fun ω => by simp]
-  exact covariance_fun_sum_left' (fun i _ => S.L2 (f i)) (S.L2 Z)
+  rw [c, RV.eval_sum]
+  exact covariance_sum_left' (fun i _ => S.L2 (f i)) (S.L2 Z)
 
 @[simp] lemma c_neg_right : S.c Z (-X) = -S.c Z X :=
   covariance_neg_right
@@ -173,8 +175,8 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
 
 @[simp] lemma c_sum_right {α : Type*} (A : Finset α) (f : α → RV ι) :
     S.c Z (∑ i ∈ A, f i) = ∑ i ∈ A, S.c Z (f i) := by
-  rw [c, show ⇑(∑ i ∈ A, f i) = fun ω => ∑ i ∈ A, f i ω from funext fun ω => by simp]
-  exact covariance_fun_sum_right' (fun i _ => S.L2 (f i)) (S.L2 Z)
+  rw [c, RV.eval_sum]
+  exact covariance_sum_right' (fun i _ => S.L2 (f i)) (S.L2 Z)
 
 lemma variance_eq : Var[X; S.P] = S.c X X :=
   (covariance_self X.measurable.aemeasurable).symm
