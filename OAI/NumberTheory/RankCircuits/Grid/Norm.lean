@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.Analysis.Matrix.Normed
+public import OAI.NumberTheory.RankCircuits.SPD.Metric
 
 /-!
 # Some bounds for matrices and vector norms
