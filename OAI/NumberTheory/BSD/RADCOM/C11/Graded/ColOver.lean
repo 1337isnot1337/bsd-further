@@ -101,14 +101,6 @@ end Col
 
 theorem ColOver.col (h : l.ColOver m a A e) : l.Col m a A := ⟨_, h⟩
 
-theorem ColOver.stacked (h : l.ColOver m a A e) :
-    Stacked (fun _ => l) (fun i => (a i).stack.reindex (e i)) A.stack m where
-  part_src j := h.base.src.mono fun i hi => hi.trans ((a i).part (e i j)).symm
-  part_tgt j := h.base.tgt.trans (A.part j).symm
-  src := h.src
-  tgt := h.tgt
-  inc := h.inc
-
 namespace Endpoints
 
 theorem exists_colOver (h : l.Endpoints x X) (a : ∀ i, (x i).Col) (A : X.Col)
@@ -117,7 +109,7 @@ theorem exists_colOver (h : l.Endpoints x X) (a : ∀ i, (x i).Col) (A : X.Col)
     (fun i => (a i).stack.reindex (e i)) A.stack
     (fun j => h.src.mono fun i hi => hi.trans ((a i).part (e i j)).symm)
     (fun j => h.tgt.trans (A.part j).symm)
-  exact ⟨m,h.src,h.tgt,hm.src,hm.tgt,hm.inc,hm.pr⟩
+  exact ⟨m, h.src, h.tgt, hm.src, hm.tgt, hm.inc⟩
 
 theorem exists_col (h : l.Endpoints x X) (A : X.Col) :
     ∃ m, l.Col m (fun i => (x i).colsCol A.I) A := by
@@ -126,7 +118,7 @@ theorem exists_col (h : l.Endpoints x X) (A : X.Col) :
 
 theorem colOver_one (h : l.Endpoints x X) :
     l.ColOver l (fun i => (x i).oneCol) X.oneCol (fun _ => .refl _) :=
-  ⟨h.src,h.tgt,h.src,h.tgt,fun _ => h.id,fun _ => h.id⟩
+  ⟨h.src, h.tgt, h.src, h.tgt, fun _ => h.id⟩
 
 theorem col_one (h : l.Endpoints x X) :
     l.Col l (fun i => (x i).oneCol) X.oneCol :=
@@ -143,10 +135,6 @@ theorem colOver_cols (h : l.Endpoints x X) (I : Type) [Finite I] :
     change l.Arr _ (fun i => ((x i).colsStack I).inc j) ((X.colsStack I).inc j)
     rw [← h.tgt]
     exact ((stacked_cols I l).inc j).congr (h.src.mono fun _ hi => by rw [← hi])
-  pr j := by
-    change (l.cols I).Arr l (fun i => ((x i).colsStack I).pr j) ((X.colsStack I).pr j)
-    rw [← h.tgt]
-    exact ((stacked_cols I l).pr j).congr (h.src.mono fun _ hi => by rw [← hi])
 
 theorem col_cols (h : l.Endpoints x X) (I : Type) [Finite I] :
     l.Col (l.cols I) (fun i => (x i).colsCol I) (X.colsCol I) :=
@@ -168,9 +156,6 @@ theorem ColOver.plus (h : l.ColOver m a A e) (g : l.ColOver n b B d) :
   inc
     | .inl j => (h.ends.inl g.ends).comp (h.inc j)
     | .inr j => (h.ends.inr g.ends).comp (g.inc j)
-  pr
-    | .inl j => (h.pr j).comp (h.ends.fst g.ends)
-    | .inr j => (g.pr j).comp (h.ends.snd g.ends)
 
 theorem Col.plus (h : l.Col m a A) (g : l.Col n b B) :
     l.Col (m.plus n) (fun i => (a i).plus (b i)) (A.plus B) :=
@@ -200,7 +185,6 @@ theorem ColOver.repart (h : l.ColOver m a A e) (hfg : k.Arr l f g) :
   src := h.src
   tgt := h.tgt
   inc j := (h.inc j).comp hfg
-  pr j := (hfg.inv (.of_forall hi)).comp (h.pr j)
 
 theorem Col.repart (h : l.Col m a A) (hfg : k.Arr l f g) :
     k.Col m (fun i => (a i).repart (hf i) (hi i)) (A.repart hg hj) :=
@@ -228,7 +212,6 @@ theorem ColOver.tensorLeft (h : l.ColOver m a A e) (g : k.Endpoints y Y) :
   src := (g.tensor h.ends).src
   tgt := (g.tensor h.ends).tgt
   inc j := g.id.mul (h.inc j)
-  pr j := g.id.mul (h.pr j)
 
 theorem Col.tensorLeft (h : l.Col m a A) (g : k.Endpoints y Y) :
     (k*l).Col (k*m) (fun i => (a i).tensorLeft (y i)) (A.tensorLeft Y) :=
@@ -244,7 +227,6 @@ theorem ColOver.tensor (h : l.ColOver m a A e) (g : k.ColOver n b B d) :
   src := (h.ends.tensor g.ends).src
   tgt := (h.ends.tensor g.ends).tgt
   inc j := (h.inc j.1).mul (g.inc j.2)
-  pr j := (h.pr j.1).mul (g.pr j.2)
 
 theorem Col.tensor (h : l.Col m a A) (g : k.Col n b B) :
     (l*k).Col (m*n) (fun i => (a i).tensor (b i)) (A.tensor B) :=
