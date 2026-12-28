@@ -1,17 +1,19 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FieldSimp
 
 /-!
 ## Multiplicative extraction
 
-Take the largest `r` with `r * u y ≤ u (x * y)` for some normalized `u` in the orbit cone. For `c > r`
-the series `∑ u (x ^ n * y) / c ^ n` converges. As `c` decreases to `r`, the normalized sums
-have a cluster point that is an eigenvector.
+Following the finite-shift argument in Andrew Sutherland's FLTspeedrun (ShortFLT9),
+minimize the growth bound among orbit functions dominating the given function.
+If a bound is nearly optimal, the sum of any finite list of its translates
+must nearly attain that bound somewhere. At that point every summand has
+small slack. Compactness gives an eigenvector.
+
 Everything in the orbit cone of an eigenvector satisfies the same equation, so we can treat
 finitely many shifts one at a time, then use compactness for all of them.
 -/
@@ -71,19 +73,20 @@ lemma refl (p : M → ℝ) : OrbitCone p p := by
   intro I _ a b x y h
   simpa using h 1
 
-lemma trans {u : M → ℝ} (h : OrbitCone p q) (h' : OrbitCone q u) : OrbitCone p u :=
-  fun a b x y hh => h' a b x y fun t =>
-    h a b (x * t) (fun i => y i * t) fun s => by simpa only [mul_assoc] using hh (t * s)
+lemma shift (h : OrbitCone p q) (z : M) : OrbitCone p (fun y => q (y * z)) :=
+  fun a b x y hh => h a b (x * z) (fun i => y i * z) fun t => by
+    simpa only [mul_assoc] using hh (z * t)
 
-/-- The orbit cone contains nonnegative combinations of shifts. -/
-lemma sum (p : M → ℝ) {J : Type*} (s : Finset J) {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (z : J → M) :
-    OrbitCone p fun y => ∑ j ∈ s, w j * p (z j * y) := by
+lemma trans {u : M → ℝ} (h : OrbitCone p q) (h' : OrbitCone q u) : OrbitCone p u :=
+  fun a b x y hh => h' a b x y fun t => h.shift t a b x y hh
+
+/-- A finite sum tests several coordinates of one translate at the same time. -/
+lemma shifts (h : OrbitCone p q) (s : Finset M) :
+    OrbitCone p (fun t => ∑ y ∈ s, q (t * y)) := by
   intro I _ a b x y hh
   simp only [Finset.mul_sum]
   rw [Finset.sum_comm]
-  refine Finset.sum_le_sum fun j _ => ?_
-  simp only [mul_left_comm _ (w j), ← Finset.mul_sum]
-  exact mul_le_mul_of_nonneg_left (by simpa only [mul_comm (z j)] using hh (z j)) (hw j)
+  exact Finset.sum_le_sum fun z _ => h.shift z a b x y hh
 
 lemma smul (h : OrbitCone p q) {c : ℝ} (hc : 0 ≤ c) : OrbitCone p fun y => c * q y := by
   intro I _ a b x y hh
@@ -125,107 +128,93 @@ lemma cluster (hn : ∀ x, 0 ≤ p x) (hb : ∀ x, ∃ C, ∀ t, p (x * t) ≤ C
   exact ⟨q, of_tendsto hv hq, tendsto_nhds_unique (hq 1) (by simp [h1]),
     _, inferInstance, Ultrafilter.of_le l, hq⟩
 
-/-- Above every feasible lower bound for the shift, the orbit series converges. -/
-lemma summable (hn : ∀ x, 0 ≤ p x) (hu : p 1 = 1) (hb : ∀ x, ∃ C, ∀ t, p (x * t) ≤ C * p t)
-    {x : M} {c : ℝ} (hc : 0 < c)
-    (above : ∀ q, OrbitCone p q → q 1 = 1 → ¬ ∀ y, c * q y ≤ q (x * y)) (y : M) :
-    Summable fun n : ℕ => (c ^ n)⁻¹ * p (x ^ n * y) := by
-  have pos (n : ℕ) (y) : 0 ≤ (c ^ n)⁻¹ * p (x ^ n * y) := mul_nonneg (by positivity) (hn _)
-  suffices h : Summable fun n : ℕ => (c ^ n)⁻¹ * p (x ^ n * 1) by
-    obtain ⟨C, hC⟩ := hb y
-    refine (h.mul_left C).of_nonneg_of_le (pos · y) fun n => ?_
-    rw [mul_left_comm, mul_comm _ y, mul_one]
-    exact mul_le_mul_of_nonneg_left (hC _) (by positivity)
-  by_contra h
-  let S (N : ℕ) (y : M) := ∑ n ∈ Finset.range (N + 1), (c ^ n)⁻¹ * p (x ^ n * y)
-  have top : Tendsto (S · 1) atTop atTop :=
-    ((not_summable_iff_tendsto_nat_atTop_of_nonneg (pos · 1)).mp h).comp (tendsto_add_atTop_nat 1)
-  have S_pos (N) : 0 < S N 1 := by
-    have := Finset.single_le_sum (fun n _ => pos n 1) (Finset.mem_range.mpr N.succ_pos)
-    exact lt_of_lt_of_le (by simp [hu]) this
-  -- Shifting a partial sum loses only its first term.
-  have step (N y) : c * S N y ≤ S N (x * y) + c * p y := by
-    simp only [S]
-    rw [Finset.sum_range_succ', Finset.sum_range_succ _ N, mul_add, Finset.mul_sum]
-    have eq (n : ℕ) : c * ((c ^ (n + 1))⁻¹ * p (x ^ (n + 1) * y)) =
-        (c ^ n)⁻¹ * p (x ^ n * (x * y)) := by
-      rw [pow_succ x, mul_assoc (x ^ n), pow_succ c]
-      field_simp
-    simpa [eq] using pos N (x * y)
-  obtain ⟨q, hq, q1, U, _, hU, lim⟩ := cluster hn hb atTop (v := fun N y => (S N 1)⁻¹ * S N y)
-    (fun N => smul (sum p (Finset.range (N + 1)) (w := fun n => (c ^ n)⁻¹)
-      (fun n => by positivity) (x ^ ·)) (inv_nonneg.mpr (S_pos N).le))
-    (fun N => inv_mul_cancel₀ (S_pos N).ne')
-  refine above q hq q1 fun y => ?_
-  have small := (tendsto_inv_atTop_zero.comp (top.mono_left hU)).mul_const (c * p y)
-  have right := (lim (x * y)).add small
-  rw [zero_mul, add_zero] at right
-  refine le_of_tendsto_of_tendsto' ((lim y).const_mul c) right fun N => ?_
-  simpa only [Function.comp_apply, mul_add, mul_left_comm c] using
-    mul_le_mul_of_nonneg_left (step N y) (inv_nonneg.mpr (S_pos N).le)
-
-/-- The largest feasible lower bound is an eigenvalue of the shift, and bounds orbit growth. -/
+/-- A sharp bound on the growth of an orbit gives an eigenvalue of the shift. -/
 lemma eigenvector (hn : ∀ x, 0 ≤ p x) (hu : p 1 = 1)
     (hb : ∀ x, ∃ C, ∀ t, p (x * t) ≤ C * p t) (x : M) :
     ∃ q r, OrbitCone p q ∧ q 1 = 1 ∧ (∀ y, q (x * y) = r * q y) ∧
       ∀ b, r < b → ∀ᶠ n : ℕ in atTop, p (x ^ n) < b ^ n := by
-  let R : Set ℝ := {r | ∃ u, OrbitCone p u ∧ u 1 = 1 ∧ ∀ y, r * u y ≤ u (x * y)}
-  have zero : 0 ∈ R := ⟨p, refl p, hu, fun y => by simpa using hn (x * y)⟩
-  have bdd : BddAbove R := by
-    obtain ⟨C, hC⟩ := hb x
-    refine ⟨C, fun r ⟨u, hu, u1, h⟩ => ?_⟩
-    simpa [u1] using (h 1).trans (by simpa using hu.bound u1 hC)
-  obtain ⟨r, hr0, ⟨u, pu, u1, lower⟩, max⟩ : ∃ r, 0 ≤ r ∧ r ∈ R ∧ ∀ b ∈ R, b ≤ r := by
-    refine ⟨sSup R, le_csSup bdd zero, ?_, fun b hb => le_csSup bdd hb⟩
-    obtain ⟨a, _, ha, mem⟩ := exists_seq_tendsto_sSup ⟨0, zero⟩ bdd
-    choose v hv v1 h using mem
-    obtain ⟨u, hu, u1, U, _, hU, lim⟩ := cluster hn hb atTop hv v1
-    exact ⟨u, hu, u1, fun y => le_of_tendsto_of_tendsto' ((ha.mono_left hU).mul (lim y))
-      (lim (x * y)) (h · y)⟩
-  have conv {v} (hv : OrbitCone p v) (v1 : v 1 = 1) {c} (hc : r < c) :=
-    summable (hv.nonneg hn) v1 (hv.bounded hb) (hr0.trans_lt hc)
-      fun q hq q1 h => (max c ⟨q, hv.trans hq, q1, h⟩).not_gt hc
-  -- The normalized series for `u` at rate `c k` has error at most `(c k - r) * u`.
-  obtain ⟨c, _, hc, lim_c⟩ := exists_seq_strictAnti_tendsto r
-  have approx (k : ℕ) : ∃ (v : M → ℝ) (t : ℝ), OrbitCone p v ∧ v 1 = 1 ∧ 0 ≤ t ∧ t ≤ c k - r ∧
-      ∀ y, v (x * y) = c k * v y - t * u y := by
-    have hc := hc k
-    generalize c k = c at hc ⊢
-    have cp := hr0.trans_lt hc
-    have sm := conv pu u1 hc
-    let S (y : M) := ∑' n : ℕ, (c ^ n)⁻¹ * u (x ^ n * y)
-    have eq (y) : S (x * y) = c * S y - c * u y := by
-      simp only [S]
-      rw [(sm y).tsum_eq_zero_add, mul_add, ← tsum_mul_left]
-      simp only [pow_zero, inv_one, one_mul, add_sub_cancel_left]
-      refine tsum_congr fun n => ?_
-      rw [pow_succ x, mul_assoc (x ^ n), pow_succ c]
-      field_simp
-    have hS : OrbitCone p S := pu.trans <| of_tendsto
-      (fun N => sum u (Finset.range N) (fun n => by positivity) (x ^ ·))
-      fun y => (sm y).hasSum.tendsto_sum_nat
-    have S1 : c ≤ (c - r) * S 1 := by
-      have : r * S 1 ≤ S (x * 1) := by
-        simp only [S, ← tsum_mul_left]
-        refine (sm 1).mul_left r |>.tsum_le_tsum (fun n => ?_) (sm (x * 1))
-        rw [mul_left_comm, mul_left_comm _ x]
-        exact mul_le_mul_of_nonneg_left (lower _) (by positivity)
-      have := eq 1
-      simp only [u1, mul_one] at *
-      linarith
-    have Sp : 0 < S 1 := pos_of_mul_pos_right (cp.trans_le S1) (sub_nonneg.mpr hc.le)
-    refine ⟨fun y => (S 1)⁻¹ * S y, (S 1)⁻¹ * c, smul hS (inv_nonneg.mpr Sp.le),
-      inv_mul_cancel₀ Sp.ne', by positivity, (inv_mul_le_iff₀ Sp).mpr (by linarith), fun y => ?_⟩
-    simp only [eq]
-    ring
-  choose v t hv v1 t0 tr eq using approx
-  obtain ⟨q, hq, q1, U, _, hU, lim⟩ := cluster hn hb atTop hv v1
-  have hc := lim_c.mono_left hU
-  have ht : Tendsto t U (𝓝 0) := squeeze_zero t0 tr (by simpa using hc.sub_const r)
-  refine ⟨q, r, hq, q1, fun y => tendsto_nhds_unique (lim (x * y)) ?_, fun b hb => ?_⟩
-  · simpa [eq] using (hc.mul (lim y)).sub (ht.mul_const (u y))
-  · filter_upwards [(conv (refl p) hu hb 1).tendsto_atTop_zero.eventually_lt_const one_pos] with n h
-    rwa [mul_one, inv_mul_lt_iff₀ (pow_pos (hr0.trans_lt hb) n), mul_one] at h
+  classical
+  let R : Set ℝ := {a | ∃ v, OrbitCone p v ∧ p ≤ v ∧ ∀ t, v (x * t) ≤ a * v t}
+  obtain ⟨C, hC⟩ := hb x
+  have ne : R.Nonempty := ⟨C, p, refl p, le_rfl, hC⟩
+  have nn : 0 ∈ lowerBounds R := by
+    rintro a ⟨v, hv, hp, h⟩
+    exact nonneg_of_mul_nonneg_left ((hv.nonneg hn _).trans (h 1))
+      ((show 0 < p 1 by simp [hu]).trans_le (hp 1))
+  let r := sInf R
+  have hr : 0 ≤ r := le_csInf ne nn
+  obtain ⟨c, _, hc, lim⟩ := exists_seq_strictAnti_tendsto r
+  -- Test all the coordinates of a finite set at once, retaining the identity shift.
+  have finite (s : Finset M) :
+      ∃ q, OrbitCone p q ∧ q 1 = 1 ∧ ∀ y ∈ s, q (x * y) = r * q y := by
+    let Y := insert (1 : M) s
+    have test (n : ℕ) : ∃ q, OrbitCone p q ∧ q 1 = 1 ∧
+        (∀ y, q (x * y) ≤ c n * q y) ∧
+        (r + r - c n) * ∑ y ∈ Y, q y ≤ ∑ y ∈ Y, q (x * y) := by
+      obtain ⟨a, ⟨v, hv, hp, g⟩, ha⟩ := exists_lt_of_csInf_lt ne (hc n)
+      let F (t : M) := ∑ y ∈ Y, v (t * y)
+      have hF : OrbitCone p F := hv.shifts Y
+      have dom : p ≤ F := by
+        intro t
+        apply (hp t).trans
+        simpa [F] using Finset.single_le_sum (s := Y) (f := fun y => v (t * y))
+          (fun _ _ => hv.nonneg hn _) (Finset.mem_insert_self 1 s)
+      obtain ⟨t, ht⟩ : ∃ t, (r + r - c n) * F t < F (x * t) := by
+        by_contra! h
+        have hmin : r ≤ r + r - c n := csInf_le ⟨0, nn⟩ ⟨F, hF, dom, h⟩
+        linarith [hc n]
+      have pos : 0 < v t := by
+        by_contra! h
+        have van y : v (y * t) = 0 := by
+          obtain ⟨b, h'⟩ := hv.bounded hb y
+          have e := le_antisymm h (hv.nonneg hn t)
+          exact le_antisymm (by simpa [e] using h' t) (hv.nonneg hn _)
+        have van' y : v (x * t * y) = 0 := by rw [mul_right_comm, van]
+        simp [F, van', mul_comm t, van] at ht
+      refine ⟨fun y => (v t)⁻¹ * v (y * t), smul (hv.shift t) (by positivity),
+        by simp [pos.ne'], ?_, ?_⟩
+      · intro y
+        dsimp only
+        rw [mul_assoc, mul_left_comm (c n)]
+        exact mul_le_mul_of_nonneg_left
+          ((g _).trans (mul_le_mul_of_nonneg_right ha.le (hv.nonneg hn _))) (by positivity)
+      · rw [← Finset.mul_sum, ← Finset.mul_sum, mul_left_comm (r + r - c n)]
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        simpa only [F, mul_comm t, mul_assoc] using ht.le
+    choose v hv v1 hi lo using test
+    obtain ⟨q, hq, q1, U, _, hU, l⟩ := cluster hn hb atTop hv v1
+    have up y := le_of_tendsto_of_tendsto' (l (x * y)) ((lim.mono_left hU).mul (l y))
+      (fun n => hi n y)
+    have low : r * ∑ y ∈ Y, q y ≤ ∑ y ∈ Y, q (x * y) := by
+      simpa using le_of_tendsto_of_tendsto'
+        (((lim.mono_left hU).const_sub (r + r)).mul (tendsto_finsetSum Y fun y _ => l y))
+        (tendsto_finsetSum Y fun y _ => l (x * y)) lo
+    rw [Finset.mul_sum] at low
+    have eq := (Finset.sum_eq_sum_iff_of_le (s := Y) (fun y _ => up y)).mp
+      (le_antisymm (Finset.sum_le_sum fun y _ => up y) low)
+    exact ⟨q, hq, q1, fun y hy => eq y (Finset.mem_insert_of_mem hy)⟩
+  choose v hv v1 he using finite
+  obtain ⟨q, hq, q1, U, _, hU, l⟩ := cluster hn hb atTop hv v1
+  refine ⟨q, r, hq, q1, fun y => ?_, fun b h => ?_⟩
+  · apply tendsto_nhds_unique_of_eventuallyEq (l _) ((l y).const_mul r)
+    filter_upwards [hU (eventually_ge_atTop {y})] with s hs
+    exact he s y (hs (Finset.mem_singleton_self y))
+  -- Any larger exponential eventually absorbs the constant of a majorant.
+  obtain ⟨a, ha, hab⟩ := exists_lt_of_csInf_lt ne h
+  have na := nn ha
+  obtain ⟨u, _, hp, g⟩ := ha
+  have pos := hr.trans_lt h
+  have bound (n : ℕ) : u (x ^ n) ≤ a ^ n * u 1 := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ' x, pow_succ' a, mul_assoc]
+      exact (g _).trans (mul_le_mul_of_nonneg_left ih na)
+  have small := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg na pos.le)
+    ((div_lt_one pos).mpr hab)).mul_const (u 1)
+  filter_upwards [small.eventually_lt_const (by simp : 0 * u 1 < 1)] with n h
+  rw [div_pow, div_mul_eq_mul_div, div_lt_one (pow_pos pos n)] at h
+  exact (hp _).trans_lt ((bound n).trans_lt h)
 
 /--
 Multiplicative extraction from a function via its orbit cone,
