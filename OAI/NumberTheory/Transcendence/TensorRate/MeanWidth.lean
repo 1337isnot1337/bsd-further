@@ -20,28 +20,21 @@ OAI/LinearAlgebra/SpectralBooks/{Width,TriangleWidth,MinkowskiSupport}.lean
 
 namespace OAI.NumberTheory.Transcendence.TensorRate
 
-/-!
-# Mean width of a finite Euclidean configuration
-
-We use the Gaussian normalization of the manuscript. The first variation when a
-site leaves the origin is an integral over the directions supported at the origin.
--/
+/-! # Support functions of finite Euclidean configurations -/
 
 namespace DiagonalPrice
 
 noncomputable section
 
-open Filter MeasureTheory ProbabilityTheory
-open scoped Topology RealInnerProductSpace Classical
-
-section
+open MeasureTheory ProbabilityTheory Metric
+open scoped RealInnerProductSpace Pointwise
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Support function of a finite nonempty set of sites. -/
 def support (S : Finset E) (hS : S.Nonempty) (u : E) : ℝ := S.sup' hS (fun x ↦ ⟪u, x⟫)
 
-theorem support_smul (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
+theorem support_smul [DecidableEq E] (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
     : support (S.image (a • ·)) (hS.image _) u = a * support S hS u := by
   unfold support
   rw [Finset.sup'_image]
@@ -50,11 +43,40 @@ theorem support_smul (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 
       (fun b c ↦ mul_max_of_nonneg b c ha)
       (f := fun x ↦ ⟪u, x⟫)).symm
 
-variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+/-- Support functions add under Minkowski addition of finite configurations. -/
+theorem support_add [DecidableEq E] (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E)
+    : support (S + T) (hS.add hT) u = support S hS u + support T hT u := by
+  unfold support
+  -- The two summands of the projection can be maximized independently.
+  change (Finset.image₂ (· + ·) S T).sup' (hS.add hT) (fun x ↦ ⟪u, x⟫) = _
+  rw [Finset.sup'_image₂_left, Finset.sup'_add]
+  simp only [inner_add_right, Finset.add_sup']
 
-/-- Gaussian mean width, normalized to give a segment its Euclidean length. -/
-def meanWidth (S : Finset E) (hS : S.Nonempty) : ℝ :=
-  Real.sqrt (2 * Real.pi) * ∫ u, support S hS u ∂stdGaussian E
+/-- Support function restricted to the unit sphere, with its uniform topology. -/
+def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) where
+  toFun u := support S hS u
+  continuous_toFun :=
+    Continuous.finset_sup'_apply hS (fun _ _ ↦ continuous_subtype_val.inner continuous_const)
+
+/-- The continuous functions generating the triangle approximation space. -/
+def triangleSupports (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [DecidableEq E]
+    : Set C(sphere (0 : E) 1, ℝ) :=
+  {f | ∃ a b c : E, f = sphereSupport {a, b, c} (Finset.insert_nonempty _ _)}
+
+theorem sphereSupport_add [DecidableEq E] (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
+    : sphereSupport (S + T) (hS.add hT) = sphereSupport S hS + sphereSupport T hT := by
+  ext u
+  exact support_add S T hS hT u
+
+theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
+    : support S hS (a • u) = a * support S hS u := by
+  unfold support
+  simpa only [real_inner_smul_left, Function.comp_def] using
+    (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
+      (fun b c ↦ mul_max_of_nonneg b c ha)
+      (f := fun x ↦ ⟪u, x⟫)).symm
+
+variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 theorem integrable_support (S : Finset E) (hS : S.Nonempty)
     : Integrable (support S hS) (stdGaussian E) := by
@@ -67,30 +89,6 @@ theorem integrable_support (S : Finset E) (hS : S.Nonempty)
     (fun _ hf _ hg ↦ hf.sup hg)
     (fun x _ ↦ ?_)
   exact (IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const x
-
-omit [BorelSpace E] in
-theorem meanWidth_smul (S : Finset E) (hS : S.Nonempty) {a : ℝ} (ha : 0 ≤ a)
-    : meanWidth (S.image (a • ·)) (hS.image _) = a * meanWidth S hS := by
-  simp only [meanWidth, support_smul S hS _ ha, integral_const_mul, ← mul_assoc]
-  rw [mul_comm (Real.sqrt _)]
-
-end
-
-end
-
-end DiagonalPrice
-
-/-! # Gaussian mean width of segments and triangles -/
-
-namespace DiagonalPrice
-
-open MeasureTheory ProbabilityTheory
-open scoped RealInnerProductSpace
-noncomputable section
-
-variable
-  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E]
 
 theorem normalized_integral_abs_inner (x : E)
     : Real.sqrt (2 * Real.pi) * ∫ u, |⟪u, x⟫| ∂(stdGaussian E) = 2 * ‖x‖ := by
@@ -109,11 +107,38 @@ theorem normalized_integral_abs_inner (x : E)
       _ = _ := by simp [abs_mul, integral_const_mul]
   rw [hi, mul_left_comm, normalized_integral_abs_gaussianReal, mul_comm]
 
+end
+
+end DiagonalPrice
+
+/-!
+# Mean width of a finite Euclidean configuration
+
+The Gaussian normalization gives a segment its length. On nonempty configurations the
+mean width integrates the support function, so it inherits the rules for supports.
+-/
+
+open MeasureTheory ProbabilityTheory Metric Filter DiagonalPrice
+open scoped RealInnerProductSpace Pointwise
+
+variable
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- On a nonempty configuration, the mean width integrates the support function. -/
+theorem width_eq [MeasurableSpace E] [BorelSpace E] {S : Finset E} (hS : S.Nonempty)
+    : width S = Real.sqrt (2 * Real.pi) * ∫ u, support S hS u ∂stdGaussian E := by
+  rw [BorelSpace.measurable_eq (α := E)]
+  exact dite_eq_left hS
+
+@[simp]
+theorem width_empty : width (∅ : Finset E) = 0 := dite_eq_right Finset.not_nonempty_empty
+
 private theorem twice_range_of_three (a b c : ℝ)
     : 2 * (max a (max b c) + max (-a) (max (-b) (-c))) = |a - b| + |b - c| + |c - a| := by
   grind [abs_eq_max_neg]
 
-private theorem integral_precomp_neg (f : E → ℝ) (hf : AEStronglyMeasurable f (stdGaussian E))
+private theorem integral_precomp_neg [MeasurableSpace E] [BorelSpace E] (f : E → ℝ)
+    (hf : AEStronglyMeasurable f (stdGaussian E))
     : (∫ u, f (-u) ∂(stdGaussian E)) = ∫ u, f u ∂(stdGaussian E) := by
   let e : E ≃ₗᵢ[ℝ] E := LinearIsometryEquiv.neg ℝ
   have he := stdGaussian_map e
@@ -126,8 +151,9 @@ private theorem integral_precomp_neg (f : E → ℝ) (hf : AEStronglyMeasurable 
 The Gaussian mean width of three vertices equals their half-perimeter, allowing
 repeated or collinear vertices.
 -/
-theorem meanWidth_triangle [DecidableEq E] (a b c : E)
-    : meanWidth {a, b, c} (Finset.insert_nonempty _ _) = (dist a b + dist b c + dist c a) / 2 := by
+theorem width_triangle [DecidableEq E] (a b c : E)
+    : width {a, b, c} = (dist a b + dist b c + dist c a) / 2 := by
+  borelize E
   let f (u : E) := max ⟪u, a⟫ (max ⟪u, b⟫ ⟪u, c⟫)
   have hproj (v : E) : Integrable (fun u : E ↦ ⟪u, v⟫) (stdGaussian E) :=
     (IsGaussian.integrable_fun_id (μ := stdGaussian E)).inner_const v
@@ -146,81 +172,32 @@ theorem meanWidth_triangle [DecidableEq E] (a b c : E)
     funext u
     simp only [support, Finset.sup'_insert (Finset.insert_nonempty _ _),
       Finset.sup'_insert (Finset.singleton_nonempty _), Finset.sup'_singleton, f]
-  unfold meanWidth
-  rw [hs]
+  rw [width_eq (Finset.insert_nonempty _ _), hs]
   simp only [dist_eq_norm]
   linarith only [congrArg (Real.sqrt (2 * Real.pi) * ·) heq,
     normalized_integral_abs_inner (a - b), normalized_integral_abs_inner (b - c),
     normalized_integral_abs_inner (c - a)]
 
 /-- A segment has normalized mean width equal to its length. -/
-theorem meanWidth_pair [DecidableEq E] (a b : E)
-    : meanWidth {a, b} (Finset.insert_nonempty _ _) = dist a b := by
-  simpa [dist_comm b a] using meanWidth_triangle a b b
+theorem width_pair [DecidableEq E] (a b : E) : width {a, b} = dist a b := by
+  simpa [dist_comm b a] using width_triangle a b b
 
-end
+@[simp]
+theorem width_singleton (a : E) : width {a} = 0 := by
+  classical
+  simpa using width_pair a a
 
-end DiagonalPrice
-
-/-! # Support functions of Minkowski sums and continuity of Gaussian mean width -/
-
-namespace DiagonalPrice
-
-open MeasureTheory ProbabilityTheory Metric Filter
-open scoped RealInnerProductSpace Pointwise Classical
-
-noncomputable section
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- Support functions add under Minkowski addition of finite configurations. -/
-theorem support_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty) (u : E)
-    : support (S + T) (hS.add hT) u = support S hS u + support T hT u := by
-  unfold support
-  -- The two summands of the projection can be maximized independently.
-  change (Finset.image₂ (· + ·) S T).sup' (hS.add hT) (fun x ↦ ⟪u, x⟫) = _
-  rw [Finset.sup'_image₂_left, Finset.sup'_add]
-  simp only [inner_add_right, Finset.add_sup']
-
-/-- Support function restricted to the unit sphere, with its uniform topology. -/
-def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) where
-  toFun u := support S hS u
-  continuous_toFun :=
-    Continuous.finset_sup'_apply hS (fun _ _ ↦ continuous_subtype_val.inner continuous_const)
-
-/-- The continuous functions generating the triangle approximation space. -/
-def triangleSupports (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    : Set C(sphere (0 : E) 1, ℝ) :=
-  {f | ∃ a b c : E, f = sphereSupport {a, b, c} (Finset.insert_nonempty _ _)}
-
-theorem sphereSupport_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
-    : sphereSupport (S + T) (hS.add hT) = sphereSupport S hS + sphereSupport T hT := by
-  ext u
-  exact support_add S T hS hT u
-
-theorem sphereSupport_zero : sphereSupport ({0} : Finset E) (Finset.singleton_nonempty _) = 0 := by
-  ext u
-  simp [sphereSupport, support]
-
-theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ} (ha : 0 ≤ a)
-    : support S hS (a • u) = a * support S hS u := by
-  unfold support
-  simpa only [real_inner_smul_left, Function.comp_def] using
-    (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
-      (fun b c ↦ mul_max_of_nonneg b c ha)
-      (f := fun x ↦ ⟪u, x⟫)).symm
-
-variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-
-theorem meanWidth_add (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
-    : meanWidth (S + T) (hS.add hT) = meanWidth S hS + meanWidth T hT := by
-  simp only [meanWidth, support_add S T hS hT,
+theorem width_add [DecidableEq E] {S T : Finset E} (hS : S.Nonempty) (hT : T.Nonempty)
+    : width (S + T) = width S + width T := by
+  borelize E
+  simp only [width_eq (hS.add hT), width_eq hS, width_eq hT, support_add S T hS hT,
     integral_add (integrable_support S hS) (integrable_support T hT), mul_add]
 
 /-- Uniform error on unit directions bounds the error in Gaussian mean width. -/
-theorem abs_meanWidth_sub_le
+theorem abs_width_sub_le [MeasurableSpace E] [BorelSpace E]
     (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
     {ε : ℝ} (hclose : ∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε)
-    : |meanWidth S hS - meanWidth T hT|
+    : |width S - width T|
       ≤ (Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E) * ε := by
   have pointwise (u : E) : |support S hS u - support T hT u| ≤ ε * ‖u‖ := by
     by_cases hu : u = 0
@@ -241,87 +218,42 @@ theorem abs_meanWidth_sub_le
       ((IsGaussian.integrable_fun_id (μ := stdGaussian E)).norm.const_mul ε)
       (Eventually.of_forall pointwise)
   simp only [Real.norm_eq_abs, integral_const_mul] at integralBound
-  rw [meanWidth, meanWidth, ← mul_sub,
+  rw [width_eq hS, width_eq hT, ← mul_sub,
     ← integral_sub (integrable_support S hS) (integrable_support T hT), abs_mul,
     abs_of_nonneg (Real.sqrt_nonneg _)]
   exact (mul_le_mul_of_nonneg_left integralBound (Real.sqrt_nonneg _)).trans_eq (by ring)
 
-end
+variable {S T : Finset E}
 
-end DiagonalPrice
-
-/-! ## Additional API -/
-
-open MeasureTheory ProbabilityTheory DiagonalPrice
-open scoped Pointwise RealInnerProductSpace
-
-variable
-  {E : Type*}
-  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
-  {S T : Finset E}
-
-theorem W_eq (h : S.Nonempty) : W S = meanWidth S h := dite_eq_left h
-
-@[simp]
-theorem W_empty : W (∅ : Finset E) = 0 := dite_eq_right Finset.not_nonempty_empty
-
-variable [BorelSpace E]
-
-theorem W_triangle [DecidableEq E] (a b c : E)
-    : W {a, b, c} = (dist a b + dist b c + dist c a) / 2 := by
-  rw [W_eq (Finset.insert_nonempty ..), meanWidth_triangle]
-
-theorem W_pair [DecidableEq E] (a b : E) : W {a, b} = dist a b := by
-  rw [W_eq (Finset.insert_nonempty ..), meanWidth_pair]
-
-@[simp]
-theorem W_singleton (a : E) : W {a} = 0 := by
-  classical
-  simpa using W_pair a a
-
-theorem W_le_support (hs : S.Nonempty) (ht : T.Nonempty) (h : ∀ g, support S hs g ≤ support T ht g)
-    : W S ≤ W T := by
-  rw [W_eq hs, W_eq ht]
+theorem width_le_support (hs : S.Nonempty) (ht : T.Nonempty)
+    (h : ∀ g, support S hs g ≤ support T ht g)
+    : width S ≤ width T := by
+  borelize E
+  rw [width_eq hs, width_eq ht]
   exact mul_le_mul_of_nonneg_left (integral_mono (integrable_support ..) (integrable_support ..) h)
     (Real.sqrt_nonneg _)
 
-private theorem W_le (hs : S.Nonempty) (h : S ⊆ T) : W S ≤ W T :=
-  W_le_support hs (hs.mono h) fun _ => Finset.sup'_le _ _ fun _ hx => Finset.le_sup' _ (h hx)
+private theorem width_le (hs : S.Nonempty) (h : S ⊆ T) : width S ≤ width T :=
+  width_le_support hs (hs.mono h) fun _ => Finset.sup'_le _ _ fun _ hx => Finset.le_sup' _ (h hx)
 
-theorem W_nonneg (S : Finset E) : 0 ≤ W S := by
+theorem width_nonneg (S : Finset E) : 0 ≤ width S := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · exact le_of_eq W_empty.symm
-  · rw [← W_singleton a]
-    exact W_le (Finset.singleton_nonempty _) (Finset.singleton_subset_iff.mpr ha)
+  · exact le_of_eq width_empty.symm
+  · rw [← width_singleton a]
+    exact width_le (Finset.singleton_nonempty _) (Finset.singleton_subset_iff.mpr ha)
 
-theorem W_mono (h : S ⊆ T) : W S ≤ W T := by
+theorem width_mono (h : S ⊆ T) : width S ≤ width T := by
   rcases S.eq_empty_or_nonempty with rfl | hs
-  · rw [W_empty]
-    exact W_nonneg T
-  · exact W_le hs h
+  · rw [width_empty]
+    exact width_nonneg T
+  · exact width_le hs h
 
-variable [dec : DecidableEq E]
-
-theorem W_add (hs : S.Nonempty) (ht : T.Nonempty) : W (S + T) = W S + W T := by
-  cases Subsingleton.elim (show DecidableEq E from fun _ _ => Classical.propDecidable _) dec
-  classical
-  rw [W_eq (hs.add ht), W_eq hs, W_eq ht]
-  exact meanWidth_add ..
-
-omit [BorelSpace E] in
-theorem W_image_smul (S : Finset E) {a : ℝ} (ha : 0 ≤ a) : W (S.image (a • ·)) = a * W S := by
-  cases Subsingleton.elim (show DecidableEq E from fun _ _ => Classical.propDecidable _) dec
-  classical
-  rcases S.eq_empty_or_nonempty with rfl | hs
-  · simp
-  · rw [W_eq (hs.image _), W_eq hs]
-    exact meanWidth_smul _ _ ha
-
-theorem W_translate (S : Finset E) (a : E) : W (S.image (a + ·)) = W S := by
+theorem width_translate [DecidableEq E] (S : Finset E) (a : E)
+    : width (S.image (a + ·)) = width S := by
   rcases S.eq_empty_or_nonempty with rfl | hs
   · simp
   rw [show S.image (a + ·) = {a} + S by
       ext; simp only [Finset.mem_image, Finset.mem_add, Finset.mem_singleton, exists_eq_left],
-    W_add (Finset.singleton_nonempty _) hs, W_singleton, zero_add]
+    width_add (Finset.singleton_nonempty _) hs, width_singleton, zero_add]
 
 end OAI.NumberTheory.Transcendence.TensorRate

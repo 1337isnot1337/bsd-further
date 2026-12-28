@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
+public import OAI.NumberTheory.Transcendence.TensorRate.Width
 public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.MeasureTheory.Measure.Regular
 public import Mathlib.MeasureTheory.Measure.Support
@@ -18,13 +19,7 @@ open scoped Classical RealInnerProductSpace
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 variable {K : Type} [Field K]
 
-/-- Gaussian width. -/
-def width (s : Finset E) : ℝ :=
-  letI := borel E
-  if h : s.Nonempty then
-    Real.sqrt (2 * Real.pi) * ∫ g, s.sup' h (fun x => ⟪g, x⟫) ∂(ProbabilityTheory.stdGaussian E)
-  else
-    0
+export OAI.NumberTheory.Transcendence.TensorRate (width)
 
 /-- Pricing parameters. -/
 structure Tariff (K : Type) [Field K] where

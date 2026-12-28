@@ -133,14 +133,11 @@ variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NumberField K] [La
 
 lemma flat (hd : p.d = dist) (hp : Cube.FlatGrid.Homog p) {s : Finset E} (hs : s.Nonempty) :
     p.width (Subtype.val : s → E) = width s := by
-  let := borel E
-  let : BorelSpace E := ⟨rfl⟩
   let := Cube.Geodesic.geometry (Classical.arbitrary (K →+* ℂ))
   have jc : WidthConvex (LabelPrice.ofPrice p) := by
     intro I _ _ f g h t ht he
     have j := Cube.Geodesic.joint p f g h ht he (Raw.label K id (Fin 2)).obj
     simpa only [Price.pull_apply, ← Raw.map_obj, Raw.map_label, Function.comp_id] using! j
-  rw [width_W]
   refine WidthConvex.flat (LabelPrice.ofPrice p) jc (fun x y => congrFun (congrFun hd x) y) ?_ hs
   intro u _ t ht
   have h := hp t ht.le (Raw.label K (Subtype.val : u → E) (Fin 2)).obj

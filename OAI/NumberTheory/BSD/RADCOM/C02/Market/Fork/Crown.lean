@@ -9,6 +9,8 @@ noncomputable section
 
 /-! ## Source: RC DeskTheory.Ray -/
 
+open OAI.NumberTheory.Transcendence.TensorRate (width width_triangle width_pair)
+
 namespace OAI.NumberTheory.RankCircuits.DeskTheory.Proof
 
 open XCfg Clock Filter
@@ -29,7 +31,7 @@ lemma Stock.copy_bound (hx : x.Stock) (hT : T.Good)
     (held : ∀ᶠ s in horizon, ∀ q ∈ B, (x.trial T s).cfg.Holds (F.site q) (f ∘ x.port))
     (z : F.M) :
     x.price .cold (record (F.site z) f) ≤
-      x.price .cold T + (gwidth (insert z B) - gwidth B) * rangeLog f := by
+      x.price .cold T + (width (insert z B) - width B) * rangeLog f := by
   apply le_of_tendsto_of_tendsto (hx.roll.tendsto _ good_record)
     ((hx.roll.tendsto _ hT).add_const _)
   filter_upwards [held,eventually_ge 0] with s hh hs
@@ -78,13 +80,13 @@ open scoped RealInnerProductSpace Classical
 
 omit [WAPI] in
 lemma flank_width (F : Frame S) (n : F.M) (hn : n ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
-    gwidth {n+t • F.H,0,n} - gwidth {0,n} ≤ t * (flankFee F n + t / (4*‖n‖)) := by
+    width {n+t • F.H,0,n} - width {0,n} ≤ t * (flankFee F n + t / (4*‖n‖)) := by
   have unit : ‖F.H‖ = 1 := by
     have sq : ‖F.H‖ ^ 2 = 1 := (real_inner_self_eq_norm_sq _).symm.trans (F.inner_H _)
     nlinarith only [sq,norm_nonneg F.H]
   have step : ‖t • F.H‖ = t := by
     rw [norm_smul,Real.norm_of_nonneg ht,unit,mul_one]
-  rw [Gaussian.width_triangle, Gaussian.perim3, Gaussian.width_pair, dist_zero_right,
+  rw [width_triangle, width_pair, dist_zero_right,
     dist_zero_left, dist_comm n, dist_eq_norm, add_sub_cancel_left, step, flankFee]
   have e := norm_add_sq_real n (t • F.H)
   rw [step,real_inner_smul_right,real_inner_comm,F.inner_H] at e
@@ -288,14 +290,14 @@ def reel : XReel C α α where
     let u := s.now
     let t := s.rest.now
     ⟨crown K α F N t u,
-      (t * gwidth (insert 0 N) + u * litWeight F N) * Real.log (Nat.card α)⟩
+      (t * width (insert 0 N) + u * litWeight F N) * Real.log (Nat.card α)⟩
   port := id
 
 variable [Finite α] [Nonempty α] (v : Flavor K)
 
 lemma cost (t u b) :
     C.cost v (crown K α F N t u + row K α F (b • F.H)) =
-      gwidth (tips F N t u b) * Real.log (Nat.card α) :=
+      width (tips F N t u b) * Real.log (Nat.card α) :=
   ((overlap K α F N t u b).cost C v
     ((crown_valid ..).add good_record)
     (cloud_valid _ _ _ (nonempty ..))).trans (C.diag v α F.apt (nonempty ..))
@@ -304,7 +306,7 @@ local notation "X" => reel α F C N
 
 lemma trial_bill (s : Clock) (b : ℝ) :
     ((X).trial (row K α F (b • F.H)) s).bill v =
-      (gwidth (tips F N s.rest.now s.now b) - s.rest.now*gwidth (insert 0 N) -
+      (width (tips F N s.rest.now s.now b) - s.rest.now*width (insert 0 N) -
         s.now*litWeight F N) * Real.log (Nat.card α) := by
   simp only [XShot.bill, XReel.trial_cfg, XReel.trial_q, reel, XCfg.pull_id, cost]
   ring
