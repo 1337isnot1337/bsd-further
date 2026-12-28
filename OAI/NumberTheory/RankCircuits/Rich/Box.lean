@@ -19,7 +19,7 @@ variable [A.BoxStock] {I : NSA.Obj}
 theorem minted_box [Testable I] (v : I → A.Obj) (a : I → g.R)
     (lv : Legal v) (la : Legal a) (p : ∀ i, 0 ≤ a i) :
     Minted (fun i => {X : (v i).Pt // X.box (a i)}) := by
-  obtain ⟨b, hb⟩ := la.reward.bdd_above
+  obtain ⟨b, hb⟩ := la.global.reward.bdd_above
   apply Minted.of_probe
   intro P r
   exact (BoxStock.box (fun i => v (r i)) (max b 0) (by legal)
