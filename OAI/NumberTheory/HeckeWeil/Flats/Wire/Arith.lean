@@ -101,26 +101,40 @@ lemma qrNat (hx : Cost D x k) (hy : Cost D y l) :
       (k + l + span x * (shield 65536 * (1 + span x + span y))) :=
   (qrNat hx hy).snd
 
+private lemma span_mono (h : ∀ s, x s ≤ y s) : span x ≤ span y :=
+  Nat.clog_mono_right 2 (Nat.succ_le_succ (peak_le fun s => (h s).trans (le_peak y s)))
+
+/-- If the sum of magnitudes fits in n bits, so do both inputs to each addition.
+Charge a uniform cost c per summand. -/
+lemma sumBounded {β : Type} [AddCommMonoid β] [Bus β] {f : σ → α → β} {ks : α → ℕ}
+    (t : Finset α) (h : ∀ i, Cost D (fun s => f s i) (ks i))
+    (size : β → ℕ) (triangle : ∀ (u : Finset α) (g : α → β),
+      size (u.sum g) ≤ ∑ i ∈ u, size (g i))
+    (bound : span (fun s => ∑ i ∈ t, size (f s i)) ≤ n)
+    {c : ℕ} (add : ∀ {x y : σ → β} {k l : ℕ},
+      span (fun s => size (x s)) ≤ n → span (fun s => size (y s)) ≤ n →
+      Cost D x k → Cost D y l → Cost D (fun s => x s + y s) (k + l + c)) :
+    Cost D (fun s => t.sum (f s)) (t.sum ks + t.card * c) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty =>
+    simpa using Cost.const D (0 : β)
+  | @insert i t hi ih =>
+    simp only [Finset.sum_insert hi] at bound ⊢
+    have head : span (fun s => size (f s i)) ≤ n :=
+      (span_mono fun s => Nat.le_add_right _ (∑ j ∈ t, size (f s j))).trans bound
+    have tail : span (fun s => ∑ j ∈ t, size (f s j)) ≤ n :=
+      (span_mono fun s => Nat.le_add_left _ (size (f s i))).trans bound
+    rw [Finset.card_insert_of_notMem hi, Nat.succ_mul, ← add_assoc, add_assoc (ks i)]
+    exact add head ((span_mono fun s => triangle t (f s)).trans tail) (h i) (ih tail)
+
 @[wire_rule] lemma sumNat {f : σ → α → ℕ} {ks : α → ℕ}
     (t : Finset α) (h : ∀ i, Cost D (fun s => f s i) (ks i)) :
     Cost D (fun s => t.sum (f s))
       (t.sum ks + t.card * (16 * span (fun s => t.sum (f s)))) := by
-  let n := span fun s => t.sum (f s)
-  have lt : ∀ s, t.sum (f s) < 2 ^ n := span_lt _
-  change Cost _ _ (_ + _ * (16 * n))
-  clear_value n
-  classical
-  induction t using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty, Finset.card_empty, zero_mul, add_zero]
-    wire; oom
-  | @insert i t hi ih =>
-    simp only [Finset.sum_insert hi] at lt ⊢
-    have h1 s : f s i < 2 ^ n := (Nat.le_add_right ..).trans_lt (lt s)
-    have h2 s : t.sum (f s) < 2 ^ n := (Nat.le_add_left ..).trans_lt (lt s)
-    exact (addN n h1 h2 (h i) (ih h2)).le (by
-      rw [Finset.card_insert_of_notMem hi, add_mul, one_mul]
-      exact le_of_eq (by simp only [add_assoc]))
+  refine sumBounded t h id (fun _ _ => le_rfl) le_rfl ?_
+  intro x y k l hx hy cx cy
+  exact (addNat cx cy).le (Nat.add_le_add_left (Nat.mul_le_mul_left _ (max_le hx hy)) _)
 
 end Cost
 
