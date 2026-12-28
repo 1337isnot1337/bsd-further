@@ -2,7 +2,7 @@
 
 OpenAI’s [December 25 release](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026), [merged December 27](https://github.com/openai/math/pull/11), gives the leading coefficient in every rank. Its [eight papers and eleven Lean challenges](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) include separate results for elliptic curves over ℚ and abelian varieties over number fields. All upstream links below refer to `0364b3e0`.
 
-We have not independently verified the family 387 proofs. The deductions below assume the upstream results and the stated normalizations. The [local Lean checks](../STATUS.md#verification-boundary) cover the weak BSD project.
+The [family 387 Lean project](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/lean) builds separately from weak BSD. We checked the imported files against the pinned OpenAI revision. The [root verification record](https://github.com/1337isnot1337/bsd-further/blob/main/STATUS.md#verification-boundary) covers weak BSD. We have not run an independent Comparator check of family 387. The deductions below assume the upstream statements and the stated normalizations.
 
 ## A second route to the rank equality
 

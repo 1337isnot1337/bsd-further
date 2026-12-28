@@ -1,4 +1,5 @@
 import OAI
+import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
 -- Check the solutions, never the reference statements in ComparatorChallenges.
@@ -18,8 +19,10 @@ run_cmd do
     ``OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Kato.kato_main_conjecture
   ]
   for target in targets do
+    let some (.thmInfo _) := (← getEnv).find? target
+      | throwError m!"expected a theorem at {target}"
     let used ← collectAxioms target
     for ax in used do
       unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
-        throwError "unexpected axiom {ax} in {target}"
-    logInfo "{target} uses {used}"
+        throwError m!"unexpected axiom {ax} in {target}"
+    logInfo m!"{target} uses {used}"
