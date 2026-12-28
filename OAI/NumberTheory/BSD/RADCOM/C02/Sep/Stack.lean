@@ -109,12 +109,11 @@ private lemma hub_plus (x : QBox A E) (y : QBox A F) (J : ℝ) :
     · have h := (rel.2 f.z rfl).2 rfl
       cases i <;> cases j <;> first | rfl | cases h
   change f.price.score (g.place 1 (hub J)) (g.s ∘ Prod.snd) g.tensor = _
-  rw [← total, Price.score_direct _ (sep_place g J) (score_place g J)
-    (Finset.insert_nonempty ..) supp T sep]
+  rw [← total, Price.sc_direct _ (Finset.insert_nonempty ..) supp (score_place g J) sep]
   refine congrArg (soft _) (funext fun i => ?_)
   unfold Price.hubPrice
-  refine Price.score_congr _ (sep_place ..) (sep_place ..) (score_place ..)
-    (score_place ..) (e i) id ?_ ?_ (fun a _ => ⟨a, rfl⟩) (fun _ => by cases i <;> rfl) ?_
+  refine Price.sc_match_sep _ (sep_place ..) (sep_place ..) (e i) id ?_ ?_
+    (fun a _ => ⟨a, rfl⟩) (fun _ => by cases i <;> rfl) ?_
   · rintro a ⟨p, c, j⟩ ⟨q, d, k⟩
     refine and_congr (imp_congr_right fun _ => ?_) (forall_congr' fun _ => forall_congr' fun _ => ?_)
     · cases i <;> simp [e]

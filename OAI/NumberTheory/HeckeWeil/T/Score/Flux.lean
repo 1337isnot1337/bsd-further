@@ -107,18 +107,4 @@ lemma sc_move (V : View S X) {s} (hs : V.Score s) (f g : S → E) (T) :
 
 end Price
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-lemma freight_fin (V : View S X) (f g : S → E) :
-    (∑ᶠ a, dist (f a) (g a) * Real.log (Nat.card (Quotient (V.setoid a)))) = freight V f g := by
-  refine finsum_eq_sum_of_support_subset _ fun a (ha : _ ≠ 0) => ?_
-  simp only [Set.Finite.coe_toFinset]
-  by_contra h
-  have : Subsingleton (Quotient (V.setoid a)) := ⟨by
-    rintro ⟨x⟩ ⟨y⟩
-    exact Quotient.sound (V.rel_of_notMem h x y)⟩
-  apply ha
-  cases isEmpty_or_nonempty (Quotient (V.setoid a)) with
-  | inl => simp
-  | inr => simp
-
 end OAI.NumberTheory.HeckeWeil.T

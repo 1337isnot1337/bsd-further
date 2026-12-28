@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
-public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Menu
+public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels
 
 /-!
 # Boundary coupons
@@ -134,8 +134,6 @@ lemma unscale {t : ℝ} (ht : 0 < t) (h : BoundaryBound U γ R D C Y (p.scale t 
     refine ⟨(mul_le_mul_iff_right₀ ht).mp d, (mul_le_mul_iff_right₀ ht).mp ?_⟩
     rwa [mul_add, mul_left_comm t R]
 
-variable [Laws]
-
 lemma all {w : ℝ} (hw : 0 < w) (h : ∀ q : Price K S, q.width id = w → BoundaryBound U γ R D C Y q)
     (p : Price K S) : BoundaryBound U γ R D C Y p := by
   rcases (p.width_nonneg id).eq_or_lt with he | hp
@@ -144,7 +142,7 @@ lemma all {w : ℝ} (hw : 0 < w) (h : ∀ q : Price K S, q.width id = w → Boun
       rw [Price.zero_apply]
       apply le_antisymm _ (p.nonneg _)
       obtain ⟨r, rfl⟩ := x.exists_rep
-      exact (Laws.cost p r id (by simp)).trans (by rw [← he, zero_mul])
+      exact (p.cost r id (by simp)).trans (by rw [← he, zero_mul])
     right
     rw [← he, zero]
     simp
@@ -153,11 +151,11 @@ lemma all {w : ℝ} (hw : 0 < w) (h : ∀ q : Price K S, q.width id = w → Boun
 
 end BoundaryBound
 
-private lemma compact_slice [Laws] (w : ℝ) :
+private lemma compact_slice (w : ℝ) :
     IsCompact {p : Price K S | p.width id = w} :=
-  (Laws.compact (fun _ _ => w)).of_isClosed_subset
+  (Price.compact (fun _ _ => w)).of_isClosed_subset
     (isClosed_eq width_cont continuous_const)
-    (fun p hp a b => (Laws.d_width p id a b).trans (le_of_eq hp))
+    (fun p hp a b => (p.d_width id a b).trans (le_of_eq hp))
 
 omit [Finite S] in
 private lemma seed_coupon (p : Price K S) {γ : ℝ} (hg : 0 ≤ γ)
@@ -172,7 +170,6 @@ private lemma seed_coupon (p : Price K S) {γ : ℝ} (hg : 0 ≤ γ)
     by linarith only [Nat.lt_floor_add_one γ]⟩
 
 theorem coupons
-    [Laws]
     (p : Price K S)
     {a b : S} (one : p.d a b = 1)
     {U : Set (Price K S)} (mem : U ∈ 𝓝 p)
@@ -180,7 +177,7 @@ theorem coupons
     (R : ℝ)
     : ∃ D C Y : Menu K S, p.pay Y < p.pay D ∧ ∀ q, BoundaryBound U γ R D C Y q := by
   have pos : 0 < p.width id :=
-    (lt_of_lt_of_eq zero_lt_one one.symm).trans_le (Laws.d_width p id a b)
+    (lt_of_lt_of_eq zero_lt_one one.symm).trans_le (p.d_width id a b)
   obtain ⟨d, c, y, gap, hd, hy⟩ := seed_coupon p hg one
   let near := U ∩ {q | q.pay d < q.pay c + (γ - 1) ∧ q.pay c + (γ - 10) < q.pay y}
   have near_mem : near ∈ 𝓝 p := by

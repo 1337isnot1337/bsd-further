@@ -3,7 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C02.Print.Factory
 public import OAI.NumberTheory.HeckeWeil.T.Gets.Sum
-public import OAI.NumberTheory.HeckeWeil.T.Scored
+public import OAI.NumberTheory.HeckeWeil.T.Score.Joint
 public import OAI.NumberTheory.HeckeWeil.T.Width.Hub
 import OAI.NumberTheory.BSD.RADCOM.C02.Print.Block
 

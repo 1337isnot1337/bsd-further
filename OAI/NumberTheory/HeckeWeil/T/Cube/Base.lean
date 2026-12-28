@@ -40,10 +40,10 @@ private lemma minimal {D : Set (Price K S)} (h : IsCompact D) (hne : D.Nonempty)
     hp'
     ((eventually_ge_atTop (⟨z, hz⟩ : c)).mono fun _ g => g x)
 
-lemma compact_plane [Geometry K] : IsCompact {p : Price K E | p.d = dist} :=
+lemma compact_plane : IsCompact {p : Price K E | p.d = dist} :=
   Geodesic.proper.isCompact_preimage (isCompact_singleton (x := dist))
 
-lemma base [Geometry K] (seed : ∃ p : Price K E, p.d = dist) : ∃ H : Price K E, Base H :=
+lemma base (seed : ∃ p : Price K E, p.d = dist) : ∃ H : Price K E, Base H :=
   let ⟨H, h, m⟩ := minimal compact_plane seed
   ⟨H, h, m⟩
 
@@ -55,7 +55,7 @@ lemma Homog.place {p : Price K E} (h : Homog p) {t : ℝ} (ht : 0 ≤ t)
   rw [show (fun i => t • v i) = (t • ·) ∘ v from rfl, Price.pull_comp]
   exact h _ ht (Obj.map v x)
 
-lemma Base.homog [Laws] [Geometry K] {p : Price K E} (h : Base p) : Homog p := by
+lemma Base.homog [Geometry K] {p : Price K E} (h : Base p) : Homog p := by
   have small (t : ℝ) (ht : 0 < t) (hle : t ≤ 1) (x : Obj K E) :
       p.pull (t • ·) x = t * p x := by
     let q := (p.pull (t • ·)).scale t⁻¹ (by positivity)
@@ -72,12 +72,12 @@ lemma Base.homog [Laws] [Geometry K] {p : Price K E} (h : Base p) : Homog p := b
         · rw [dist_zero_left, dist_zero_left, norm_smul, Real.norm_of_nonneg ht.le]; rfl
         · rw [dist_comm, dist_eq_norm, id_eq, show i - t • i = (1 - t) • i by rw [sub_smul, one_smul], norm_smul,
             Real.norm_of_nonneg (sub_nonneg.mpr hle), dist_zero_left]) y
-      rwa [Geodesic.pull_id, show p.pull (fun _ => 0) y = 0 from Laws.colocate ..,
+      rwa [Geodesic.pull_id, show p.pull (fun _ => 0) y = 0 from Price.colocate ..,
         mul_zero, zero_add] at g
     exact (inv_mul_eq_iff_eq_mul₀ ht.ne').mp (congrArg (fun q : Price K E => q x) eq)
   intro t ht x
   rcases ht.eq_or_lt with rfl | ht
-  · simp only [zero_smul, zero_mul]; exact Laws.colocate ..
+  · simp only [zero_smul, zero_mul]; exact Price.colocate ..
   rcases le_total t 1 with le | le
   · exact small t ht le x
   have g := small t⁻¹ (by positivity) (inv_le_one_of_one_le₀ le) (Obj.map (t • ·) x)
@@ -98,7 +98,7 @@ def Certified (H : Price K E) (v : S → E) (T : Obj K S) (L : Finset (Obj K S))
     (∀ i j, |q.d i j - dist (v i) (v j)| ≤ η) → (∀ x ∈ L, q x ≤ H.pull v x + η)
       → H.pull v T - 1 / 8 ≤ q T
 
-private lemma compactness [Geometry K] {H : Price K E} (h : Base H)
+private lemma compactness {H : Price K E} (h : Base H)
     (tgt : Obj K E) :
     ∃ (A : Finset E) (B : Finset (Obj K E)) (η : ℝ), 0 < η ∧ η ≤ 1 / 4 ∧
       ∀ p : Price K E,
@@ -144,7 +144,7 @@ private lemma compactness [Geometry K] {H : Price K E} (h : Base H)
 /-- Use one finite set of sites for the distance tests and the supports of
 the price tests, target and menu. Reindexing preserves their prices even
 when the placement has infinite range. -/
-lemma Base.certified [Geometry K] {H : Price K E} (h : Base H)
+lemma Base.certified {H : Price K E} (h : Base H)
     (s : S → E) (T : Obj K S) (L : Finset (Obj K S)) :
     ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (v : ι → E) (k : S → ι)
       (M : Finset (Obj K ι)),
@@ -225,7 +225,7 @@ structure Challenge (K ι : Type) [Field K] where
 def Challenge.Won (c : Challenge (E := E) K ι) : Prop :=
   ∃ w : Outline c.H, ∀ t : ℕ, ∃ d : Device K ι w.B, t ≤ d.N ∧ Good w c.v c.T c.L d
 
-lemma reduction [Geometry K]
+lemma reduction
     (win : ∀ {ι : Type} [Fintype ι] [Nonempty ι] (c : Challenge (E := E) K ι), c.Won)
     {H : Price K E} (h : Base H) : Square H := by
   intro S s T L

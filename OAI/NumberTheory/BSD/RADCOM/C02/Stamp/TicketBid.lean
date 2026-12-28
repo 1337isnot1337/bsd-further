@@ -191,9 +191,7 @@ lemma ask_tiny_bound (g : Gen K Unit)
       ↑(-b) ≤ Gen.ask P g ∧ Gen.ask P g ≤ ↑b := by
   let f := cloud 1
   let z (_ : Plane) : Site := 0
-  let cost (p q : Plane → Site) :=
-    ∑ᶠ a, dist (p a) (q a) * Real.log (Nat.card (Quotient (g.view.setoid a)))
-  use max (cost f z) (cost z f)
+  use max (freight g.view f z) (freight g.view z f)
   intro C na P
   have zero : P.score (g.view.map z) g.s (g.T ()) = 0 := by
     have e : g.view.map z = View.copies {0} id := by
@@ -207,7 +205,7 @@ lemma ask_tiny_bound (g : Gen K Unit)
         have he : x = y := h hp
         rw [he]
     let := Fintype.ofFinite g.X
-    rw [e,P.score_ghz (Finset.singleton_nonempty _), width_singleton,
+    rw [e,P.ghz_score (Finset.singleton_nonempty _), width_singleton,
       C.c_nonarch na, add_zero, hs, OAI.NumberTheory.ExtendedRiemannHypothesis.soft_zero]
     simp only [Pi.zero_apply, WithBot.coe_zero, add_zero]
     apply le_antisymm
@@ -218,10 +216,10 @@ lemma ask_tiny_bound (g : Gen K Unit)
       rw [(bin x).resolve_left hx]
       simp
   constructor
-  · have p := P.score_move g.sep g.hs f z (g.T ())
+  · have p := P.sc_move _ g.hs f z (g.T ())
     rw [zero, Hand.fee_le_iff, zero_add] at p
     exact (WithBot.coe_le_coe.mpr (neg_le_neg (le_max_left ..))).trans p
-  · have p := P.score_move g.sep g.hs z f (g.T ())
+  · have p := P.sc_move _ g.hs z f (g.T ())
     rw [zero, zero_add] at p
     exact p.trans (WithBot.coe_le_coe.mpr (le_max_right ..))
 

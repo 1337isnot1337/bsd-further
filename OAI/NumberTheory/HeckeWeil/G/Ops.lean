@@ -100,10 +100,8 @@ lemma _root_.Filter.Tendsto.gact {α : Type*} {l : Filter α} {x : α → W A} {
     pair (g ▷ᵍ x) (g ▷ᵍ y) = pair x y := by simp [pair]
 
 lemma act_chord [CompleteCat W] (g : A ⟶ᵍ B) (x y : W A) (t : I) :
-    g ▷ᵍ chord x y t = chord (g ▷ᵍ x) (g ▷ᵍ y) t := by
-  apply eq_chord
-  · rw [dist_act, dist_chord_left, dist_act]
-  · rw [dist_act, dist_chord_right, dist_act]
+    g ▷ᵍ chord x y t = chord (g ▷ᵍ x) (g ▷ᵍ y) t :=
+  (W.act_isometry g).map_chord x y t
 
 end Web
 
