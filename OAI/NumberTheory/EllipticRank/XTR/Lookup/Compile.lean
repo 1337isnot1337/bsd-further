@@ -106,7 +106,8 @@ private theorem tableFactors
   by_cases b : strong
   · have f := factors_keeps k x p (fun i => (h i).2 b)
     exact (f.pad (by omega) (fun _ => rfl)).mono fun _ e => ⟨Keeps.respects k e, fun _ => e⟩
-  · exact (factors_respects k x p (fun i => (h i).1)).mono fun _ e => ⟨e, fun eq => absurd eq b⟩
+  · have f := factors_respects k x p (fun i => (h i).1)
+    exact (f.pad (by omega) (fun _ _ => Iff.rfl)).mono fun _ e => ⟨e, fun eq => absurd eq b⟩
 
 /-- Compile permutation table with scratch and partition constraint. -/
 theorem lookup
