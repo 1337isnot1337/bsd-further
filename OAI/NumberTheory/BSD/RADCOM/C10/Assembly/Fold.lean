@@ -2,11 +2,17 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.C10.Assembly.Ends
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Defs
+public import OAI.NumberTheory.BSD.RADCOM.Rank.FMeet
 public import Mathlib.Data.Finset.Sum
 import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.Rectangle
 
 /-!
 # Narrow folds
+
+The upper endpoint H is the meet of the starting bound and all upper
+endpoints. The lower endpoint is the join of the intersections H ⊓ lᵢ.
+We can group independent tensor factors, but this operation need
+not be associative for dependent factors.
 
 Folding endpoint pairs is functorial for lattice homomorphisms.
 Gluing two families on independent tensor factors gives the box of
@@ -31,41 +37,37 @@ theorem Valid.map
 section
 variable [Lattice L] [OrderBot L]
 
-open scoped Classical
-/-- Collect intervals, indexed. -/
-def fold (a : L) (s : Finset I) (e : I → Ends L) : Ends L := collect a (s.image e)
+/-- Fold the indexed intervals with upper bound a. -/
+def fold (a : L) (s : Finset I) (e : I → Ends L) : Ends L :=
+  let H := fmeet a s fun i => (e i).hi
+  ⟨s.sup fun i => H ⊓ (e i).lo, H⟩
 
 variable {a b : L} {s : Finset I} {e : I → Ends L}
 
-theorem valid_fold (a : L) (s : Finset I) (e : I → Ends L) : (fold a s e).Valid a :=
-  collect_valid ..
+theorem valid_fold (a : L) (s : Finset I) (e : I → Ends L) : (fold a s e).Valid a where
+  le := Finset.sup_le fun _ _ => inf_le_left
+  hi := fmeet_le_self ..
 
 theorem fold_lo (a : L) (s : Finset I) (e : I → Ends L)
-    : (fold a s e).lo = s.sup fun i => (fold a s e).hi ⊓ (e i).lo := by
-  unfold fold; rw [collect_lo, sup_image]; rfl
+    : (fold a s e).lo = s.sup fun i => (fold a s e).hi ⊓ (e i).lo := rfl
 
-theorem le_fold_hi : b ≤ (fold a s e).hi ↔ b ≤ a ∧ ∀ i ∈ s, b ≤ (e i).hi := by
-  simp [fold, le_collect_hi]
-
-theorem fold_hi_empty : (fold a ∅ e).hi = a := by
-  simp [le_antisymm_iff, le_fold_hi, (valid_fold a ∅ e).hi]
-
-theorem fold_hi_insert [DecidableEq I] (i : I)
-    : (fold a (insert i s) e).hi = (e i).hi ⊓ (fold a s e).hi := by
-  apply eq_of_forall_le_iff
-  simp [le_fold_hi, and_left_comm]
+theorem le_fold_hi : b ≤ (fold a s e).hi ↔ b ≤ a ∧ ∀ i ∈ s, b ≤ (e i).hi :=
+  le_fmeet_iff
 
 theorem fold_singleton {i} (h : (e i).Valid a) : fold a {i} e = e i := by
-  have hh : (fold a {i} e).hi = (e i).hi :=
-    eq_of_forall_le_iff (fun x => by simp [le_fold_hi]; exact fun hx => hx.trans h.hi)
-  exact Ends.ext (by rw [fold_lo, hh, sup_singleton, inf_eq_right.mpr h.le]) hh
+  rw [fold, fmeet_singleton, inf_eq_left.mpr h.hi]
+  simp only [sup_singleton, inf_eq_right.mpr h.le]
 
 theorem fold_congr {e' : I → Ends L} (h : ∀ i ∈ s, e i = e' i) : fold a s e = fold a s e' := by
-  rw [fold, fold, image_congr h]
+  have hh : (fold a s e).hi = (fold a s e').hi :=
+    fmeet_congr fun i hi => congrArg Ends.hi (h i hi)
+  refine Ends.ext ?_ hh
+  rw [fold_lo, fold_lo, hh]
+  exact sup_congr rfl fun i hi => by rw [h i hi]
 
 theorem fold_image [DecidableEq J] (a : L) (s : Finset I) (p : I → J) (f : J → Ends L)
     : fold a (s.image p) f = fold a s (fun i => f (p i)) := by
-  rw [fold, image_image]; rfl
+  simp only [fold, fmeet_image, sup_image, Function.comp_def]
 
 theorem fold_hi_disjSum (a : L) (s : Finset I) (t : Finset J) (e)
     : (fold a (s.disjSum t) e).hi = (fold a s (e <| .inl ·)).hi ⊓ (fold a t (e <| .inr ·)).hi := by
@@ -76,11 +78,11 @@ theorem fold_union_image
     {K : Type*} [DecidableEq K]
     (a : L) (s : Finset I) (t : Finset J) (p : I → K) (q : J → K) (g : K → Ends L)
     : fold a (s.image p ∪ t.image q) g = fold a (s.disjSum t) (Sum.elim (g ∘ p) (g ∘ q)) := by
-  unfold fold
-  rw [image_union, image_image, image_image]
-  congr 1
-  ext
-  simp [Sum.exists]
+  have h : s.image p ∪ t.image q = (s.disjSum t).image (Sum.elim p q) := by
+    ext
+    simp [Sum.exists]
+  rw [h, ← Sum.comp_elim]
+  exact fold_image ..
 
 theorem map_fold
     [Lattice M] [OrderBot M]
@@ -88,13 +90,9 @@ theorem map_fold
     (g : L → M) (hbot : g ⊥ = ⊥) (hsup : ∀ x y, g (x ⊔ y) = g x ⊔ g y)
     (hinf : ∀ x y, x ≤ a → y ≤ a → g (x ⊓ y) = g x ⊓ g y)
     : (fold a s e).map g = fold (g a) s (fun i => (e i).map g) := by
-  have hh : g (fold a s e).hi = (fold (g a) s (fun i => (e i).map g)).hi := by
-    induction s using Finset.induction_on with
-    | empty => rw [fold_hi_empty, fold_hi_empty]
-    | @insert i s _ ih =>
-      rw [fold_hi_insert, fold_hi_insert, hinf _ _ (he i (by simp)).hi (valid_fold ..).hi,
-        ih (fun j hj => he j (by simp [hj]))]
-      rfl
+  have hh : g (fold a s e).hi = (fold (g a) s (fun i => (e i).map g)).hi :=
+    map_fmeet_of_mem g hinf (fun _ _ hx _ => inf_le_left.trans hx) le_rfl
+      (f := fun i => (e i).hi) (fun i hi => (he i hi).hi)
   refine Ends.ext ?_ hh
   rw [map_lo, fold_lo, apply_sup_eq_sup_comp g hsup hbot, fold_lo, ← hh]
   exact sup_congr rfl fun i hi => hinf _ _ (valid_fold ..).hi (he i hi).lo
