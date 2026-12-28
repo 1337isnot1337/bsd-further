@@ -16,25 +16,15 @@ variable {p : Nat.Primes}
 
 private lemma D_int (p : Nat.Primes) (x : ℤ) :
     ∃ y : ℤ, D (x : Ainf p) = y ∧ p.val * y = x - x ^ p.val := by
-
-  have e : (p.val:ℤ) ∣ x - x ^ p.val := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    exact sub_eq_zero.mpr (map_intCast (frobenius (ZMod p.val) p.val) x).symm
-  obtain ⟨y,hy⟩ := e
+  obtain ⟨y, hy⟩ := Int.modEq_iff_dvd.mp (Int.ModEq.pow_prime_eq_self p.prop x)
   refine ⟨y,regular.left ?_,hy.symm⟩
   beta_reduce
   rw [D_spec,map_intCast]
   simpa using congrArg (Int.cast : ℤ → Ainf p) hy
 
 lemma unit_int {x : ℤ} (hx : ¬(p.val:ℤ) ∣ x) : IsUnit (x : Ainf p) := by
-  have h : Prime (p.val:ℤ) := Nat.prime_iff_prime_int.mp p.prop
-  obtain ⟨a,b,e⟩ := h.coprime_iff_not_dvd.mpr hx
-  have e' : (b:Ainf p) * x = 1 + -(a * (p.val:Ainf p)) := by
-    rw [← sub_eq_add_neg,eq_sub_iff_add_eq']
-    simpa using congrArg (Int.cast : ℤ → Ainf p) e
-  exact isUnit_of_mul_isUnit_right (show IsUnit ((b:Ainf p) * x) by
-    rw [e']; exact unit_one_add (by simp))
+  rw [unit_ghost _ 0, map_intCast, cp_norm_int_unit]
+  exact hx
 
 /-- Separation of residues by δ iterates. -/
 lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) :
@@ -48,24 +38,18 @@ lemma digit_separate {x y : ℤ} {k : ℕ} (h : ¬x ≡ y [ZMOD (p.val:ℤ)^k]) 
     have h0 : (p.val:ℤ) ∣ x-y := by
       by_contra g
       exact h 0 (by omega) (by simpa using unit_int g)
-    rcases k with _|n
-    · simpa using h0
-    have hp : (p.val:ℤ)^(n+1) ∣ x-y := ih (fun i hi => h i (by omega))
-    have he : (p.val:ℤ)^(n+1+1) ∣ x^p.val-y^p.val := by
-      nth_rw 1 [← sub_add_cancel x y]
-      apply p.prop.dvd_add_pow_sub_pow_of_dvd
-      · exact (pow_dvd_pow _ (show n+1+1 ≤ (n+1)*p.val by nlinarith [p.prop.two_le])).trans
-          (by rw [pow_mul]; exact pow_dvd_pow_of_dvd hp _)
-      · rw [pow_succ']; exact mul_dvd_mul_left _ hp
+    have hp : (p.val : ℤ) ^ k ∣ x - y := ih (fun i hi => h i (by omega))
+    have he := dvd_pow_sub_pow_succ (p := p) h0 hp
     obtain ⟨a,ha,hx⟩ := D_int p x
     obtain ⟨b,hb,hy⟩ := D_int p y
 
-    have hx' : (p.val:ℤ)^(n+1) ∣ a-b := ih (by
+    have hx' : (p.val : ℤ) ^ k ∣ a - b := ih (by
       intro i hi
       rw [← ha,← hb]
       exact h (i+1) (by omega))
     rw [show x-y = (x^p.val-y^p.val) + p.val*(a-b) by linarith]
-    exact dvd_add he (by rw [pow_succ']; exact mul_dvd_mul_left _ hx')
+    rw [pow_succ'] at he ⊢
+    exact dvd_add he (mul_dvd_mul_left _ hx')
 
 end W
 
