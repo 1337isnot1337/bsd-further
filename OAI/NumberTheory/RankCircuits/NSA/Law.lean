@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 /- Changed for OAI.NumberTheory.EllipticRank: sparse legality. -/
 module
 public import OAI.NumberTheory.RankCircuits.NSA.Horizon
@@ -28,7 +29,6 @@ structure Space where
     (hl : ∀ i, i ∈ p → z i = x i)
     (hr : ∀ i, i ∉ p → z i = y i) : plot z
 
-
 instance : CoeSort Space (Type u) := ⟨Space.Carrier⟩
 
 theorem Space.locality (S : Space) {I : Probe} (p : IPred I)
@@ -54,7 +54,6 @@ theorem Space.locality (S : Space) {I : Probe} (p : IPred I)
     obtain ⟨j,hj⟩ := h
     exact ⟨fun i => if p i then j else i,
       fun i => by dsimp; split <;> assumption, fun _ h => ite_eq_right h⟩
-
 
   exact S.patch p (yes ry hy) (no rn hn)
     (fun _ h => congrArg x (ey _ h).symm) (fun _ h => congrArg x (en _ h).symm)
@@ -83,7 +82,6 @@ variable {I : Probe} {α : I → Sort u} {S : Space} [∀ i, Law (α i) S]
 theorem Plot.reindex {x : ∀ i, α i} (hx : Plot x) {J : Probe} (r : J ⟶ᵢ I) :
     Plot (fun j => x (r j)) := S.reindex hx r
 
-
 theorem Plot.legal {x : ∀ i, α i} (hx : Plot x) (i : I) : Legal (x i) := by
   intro J
   have h := S.reindex hx (iconst J i)
@@ -111,10 +109,8 @@ def trivialSpace (α : Type u) : Space where
 @[implicit_reducible] def Law.trivial (α : Sort u) : Law α (trivialSpace Unit) := ⟨fun _ => ()⟩
 
 instance (p : Prop) : Law p (trivialSpace Unit) := Law.trivial p
-instance (p : Prop) : AllLegal p := ⟨fun _ _ => trivial⟩
 
 theorem plot_proof {I : Probe} {p : I → Prop} (h : ∀ i, p i) : Plot h := trivial
-
 
 @[implicit_reducible] def Law.pull {α : Sort u} {β : Sort v} {S : Space}
     [Law β S] (f : α → β) : Law α S :=
@@ -141,10 +137,8 @@ def Space.prod (S : Space.{u}) (T : Space.{v}) : Space where
       T.patch p hx.2 hy.2 (fun _ h => congrArg Prod.snd (hl _ h))
         (fun _ h => congrArg Prod.snd (hr _ h))⟩
 
-
 instance {α : Type u} {β : Type v} {S : Space} {T : Space} [Law α S] [Law β T] :
     Law (α × β) (S.prod T) := ⟨fun x => (Law.code x.1, Law.code x.2)⟩
-
 
 instance {α : Type u} {β : Type v} {S : Space} {T : Space}
     [Law α S] [Law β T] [AllLegal α] [AllLegal β] :
@@ -159,7 +153,6 @@ instance {α : Type u} {β : α → Type v} {S : Space} {T : Space}
     [Law α S] [∀ x, Law (β x) T] [AllLegal α] [∀ x, AllLegal (β x)] :
     AllLegal (Sigma β) :=
   ⟨fun x I => ⟨legal_all x.1 I,legal_all x.2 I⟩⟩
-
 
 /-- Relation space for encoding functions. A family is a plot if,
 also after reindexing, *any* permitted outputs form a plot when
@@ -192,7 +185,6 @@ def Space.hom (S : Space.{u}) (T : Space.{v}) : Space where
       rw [icomp_apply, ← hr _ hy]
       exact hxy _
 
-
 instance {α : Sort u} {β : α → Type v} {S : Space} {T : Space}
     [Law α S] [∀ x, Law (β x) T] :
     Law (∀ x, β x) (S.hom T) :=
@@ -218,7 +210,6 @@ theorem plot_fun {f : ∀ i x, β i x}
   rw [← funext hx] at ha
   rw [← funext hy]
   exact h J r x ha
-
 
 theorem Plot.app {f : ∀ i x, β i x} (hf : Plot f) {x : ∀ i, α i} (hx : Plot x) :
     Plot (fun i => f i (x i)) :=
@@ -248,7 +239,6 @@ theorem Legal.map {f : ∀ x, β x} (hf : Legal f) {I : Probe} {x : I → α} (h
 
 end
 
-
 /-- Space for quotient constructions: encode via possible representatives.
 A family is a plot if witnessed by a plot. -/
 def Space.witness (S : Space.{u}) : Space where
@@ -277,7 +267,6 @@ def Space.witness (S : Space.{u}) : Space where
 @[implicit_reducible] def Law.present {α : Sort u} {β : Sort v}
     {S : Space} [Law α S] (R : α → β → Prop) : Law β S.witness :=
   ⟨fun b w => ∃ a, Law.code a = w ∧ R a b⟩
-
 
 theorem plot_present {I : Probe} {α : I → Sort u} {β : I → Sort v}
     {S : Space} [∀ i, Law (α i) S] (R : ∀ i, α i → β i → Prop) (b : ∀ i, β i) :

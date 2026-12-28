@@ -38,9 +38,6 @@ instance : FunLike (Sect X) GA X where
 
 @[simp] lemma toFun_eq_coe (s : Sect X) : s.toFun = s := rfl
 
-@[simp] lemma mk_apply (f : GA → X) (e s) (g : GA) :
-    (⟨f,e,s⟩ : Sect X) g = f g := rfl
-
 @[ext] lemma ext {s t : Sect X} (h : ∀ g, s g = t g) : s = t := DFunLike.ext _ _ h
 
 lemma equiv (s : Sect X) (γ : QG) (g : GA) :
@@ -81,9 +78,6 @@ def map (f : X → Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x) (s : Sect
   equivariance _ _ := by rw [equiv, h]
   smooth := s.smooth.mono fun _ e g => congrArg _ (e g)
 
-@[simp] lemma map_apply (f : X → Y) (h) (s : Sect X) (g) :
-    map f h s g = f (s g) := rfl
-
 def map₂ (f : X → X → X) (h : ∀ (γ : QG) x y, f (γ • x) (γ • y) = γ • f x y) (s t : Sect X)
     : Sect X where
   toFun g := f (s g) (t g)
@@ -120,7 +114,6 @@ instance : DistribMulAction GA (Sect X) where
 
 @[simp] lemma zero_apply (g : GA) : (0 : Sect X) g = 0 := rfl
 @[simp] lemma add_apply (s t : Sect X) (g) : (s+t) g = s g + t g := rfl
-@[simp] lemma neg_apply (s : Sect X) (g) : (-s) g = -s g := rfl
 @[simp] lemma sub_apply (s t : Sect X) (g) : (s-t) g = s g - t g := rfl
 
 def eval (g : GA) : Sect X →+ X where
@@ -150,22 +143,10 @@ def evalL (g : GA) : Sect X →ₗ[R] X where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-@[simp] lemma evalL_apply (g : GA) (s : Sect X) : evalL R g s = s g := rfl
-
 variable {R}
 
 @[simp] lemma smul_apply (r : R) (s : Sect X) (g) :
     (r • s) g = r • s g := rfl
-
-variable [Module R Y] [SMulCommClass QG R Y]
-
-def mapL (f : X →ₗ[R] Y) (h : ∀ (γ : QG) x, f (γ • x) = γ • f x) : Sect X →ₗ[R] Sect Y where
-  toFun := map f h
-  map_add' _ _ := Sect.ext fun _ => map_add f _ _
-  map_smul' _ _ := Sect.ext fun _ => map_smul f _ _
-
-@[simp] lemma mapL_apply (f : X →ₗ[R] Y) (h) (s : Sect X) (g) :
-    mapL f h s g = f (s g) := rfl
 
 end Sect
 

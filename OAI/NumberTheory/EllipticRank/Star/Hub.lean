@@ -96,12 +96,15 @@ instance : MetricSpace (Hub ρ) where
     split
     · exact (abs_sub_le _ y.radius _).trans (add_le_add (abs_le_dist ..) (abs_le_dist ..))
     rename_i hz
+    -- One leg goes through the origin. On the other leg only the change in radius matters.
+    have radial (a b : Hub ρ) : a.radius ≤ dist a b + b.radius :=
+      sub_le_iff_le_add.mp ((le_abs_self _).trans (abs_le_dist a b))
     by_cases h : x.dir = y.dir
     · have f : y.dir ≠ z.dir := h ▸ hz
-      rw [dist_eq y z, ite_eq_right f]
-      linarith [(abs_le.mp (abs_le_dist x y)).2]
-    · rw [dist_eq x y, ite_eq_right h]
-      linarith [(abs_le.mp (abs_le_dist y z)).1]
+      rw [dist_eq y z, ite_eq_right f, ← add_assoc]
+      exact add_le_add (radial x y) le_rfl
+    · rw [dist_eq x y, ite_eq_right h, add_assoc, add_comm y.radius, dist_swap y z]
+      exact add_le_add le_rfl (radial z y)
   eq_of_dist_eq_zero {x y} := by
     rw [dist_eq]
     split
@@ -173,14 +176,14 @@ theorem isometry_line {r s : ρ} (h : r ≠ s) : Isometry (line r s) := by
 /-- Any pair lies in one such line. -/
 theorem pair_line [Nontrivial ρ] (x y : Hub ρ)
     : ∃ r s : ρ, r ≠ s ∧ (∃ t, line r s t = x) ∧ ∃ t, line r s t = y := by
-  have hx (s : ρ) : ∃ t, line x.dir s t = x :=
-    ⟨x.radius, by rw [line_nonneg _ _ x.radius_nonneg, ray_radius]⟩
+  have line_radius (p : Hub ρ) (s : ρ) : line p.dir s p.radius = p := by
+    rw [line_nonneg _ _ p.radius_nonneg, ray_radius]
   by_cases h : x.dir = y.dir
   · obtain ⟨s, hs⟩ := exists_ne x.dir
-    refine ⟨_, _, hs.symm, hx s, y.radius, ?_⟩
-    rw [line_nonneg _ _ y.radius_nonneg, h, ray_radius]
-  refine ⟨_, _, h, hx _, -y.radius, ?_⟩
-  rw [line_neg, line_nonneg _ _ y.radius_nonneg, ray_radius]
+    refine ⟨_, _, hs.symm, ⟨_, line_radius x s⟩, y.radius, ?_⟩
+    rw [h, line_radius]
+  refine ⟨_, _, h, ⟨_, line_radius x y.dir⟩, -y.radius, ?_⟩
+  rw [line_neg, line_radius]
 
 end Hub
 

@@ -18,9 +18,6 @@ namespace OAI.NumberTheory.BSD.RADCOM
 
 def complexRootI : RootI ℂ := ⟨Complex.I, Complex.I_sq⟩
 
-@[simp]
-theorem complexRootI_val : complexRootI.val = Complex.I := rfl
-
 namespace RootI
 
 variable {A B : Type*} [CommRing A] [CommRing B]
@@ -46,9 +43,6 @@ def kbRootI : RootI KB := Classical.choose (RootI.map_surjective (algebraMap KB 
 /-- Opt in to Gaussian coefficients for M with our standard choice of root. -/
 abbrev kbI : OptI KB := .some kbRootI
 
-@[simp]
-theorem kbI_isSome : kbI.isSome := trivial
-
 variable {K : Type*} [Field K]
 
 namespace RootI
@@ -66,12 +60,6 @@ theorem val_mem : i.val ∈ R := by
 
 def valRestrict : RootI R := ⟨⟨i.val, i.val_mem R⟩, Subtype.ext i.sq⟩
 
-@[simp]
-theorem valRestrict_map : (i.valRestrict R).map R.subtype = i := rfl
-
-@[simp]
-theorem map_valRestrict (j : RootI R) : (j.map R.subtype).valRestrict R = j := rfl
-
 end RootI
 
 namespace OptI
@@ -80,18 +68,6 @@ variable (I : OptI K) (R : ValuationSubring K)
 
 /-- The Gaussian data viewed over a valuation subring. -/
 abbrev valRestrict : OptI R := ⟨I.isSome, fun h => (I.get h).valRestrict R⟩
-
-@[simp]
-theorem valRestrict_isSome : (I.valRestrict R).isSome ↔ I.isSome := Iff.rfl
-
-@[simp]
-theorem valRestrict_get (h : I.isSome) : (I.valRestrict R).get h = (I.get h).valRestrict R := rfl
-
-@[simp]
-theorem valRestrict_map : (I.valRestrict R).map R.subtype = I := rfl
-
-@[simp]
-theorem map_valRestrict (J : OptI R) : (J.map R.subtype).valRestrict R = J := rfl
 
 end OptI
 end OAI.NumberTheory.BSD.RADCOM

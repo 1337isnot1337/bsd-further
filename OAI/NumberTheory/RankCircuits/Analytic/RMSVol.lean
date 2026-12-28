@@ -34,41 +34,68 @@ private theorem log_factorial_upper {n : ℕ} (hn : 0 < n)
     field_simp at h
     linarith
 
-private theorem log_factorial_lower {n : ℕ} (hn : 0 < n) : n * (log n - 1) ≤ log n.factorial := by
-  have h :=
-    Real.log_le_log (by positivity) (Real.pow_div_factorial_le_exp (n : ℝ) (by positivity) n)
-  rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_exp] at h
-  linarith
+/-- Integrate over the tail where `x ^ k ≥ k ^ k` to bound the Gamma function below. -/
+private theorem log_gamma_lower {k : ℝ} (hk : 0 < k) :
+    k * (log k - 1) ≤ log (Gamma (k + 1)) := by
+  rw [← Real.log_exp (k * (log k - 1))]
+  apply Real.log_le_log (exp_pos _)
+  have hg : IntegrableOn (fun x : ℝ ↦ exp (-x) * x ^ k) (Set.Ioi 0) := by
+    simpa only [add_sub_cancel_right] using
+      Real.GammaIntegral_convergent (show 0 < k + 1 by positivity)
+  have hsub : Set.Ioi k ⊆ Set.Ioi (0 : ℝ) := Set.Ioi_subset_Ioi hk.le
+  calc
+    _ = ∫ x in Set.Ioi k, exp (-x) * k ^ k := by
+      rw [integral_mul_const, integral_exp_neg_Ioi, Real.rpow_def_of_pos hk, ← Real.exp_add]
+      congr 1
+      ring
+    _ ≤ ∫ x in Set.Ioi k, exp (-x) * x ^ k := by
+      refine setIntegral_mono_on ((integrableOn_exp_neg_Ioi _).mul_const _) (hg.mono_set hsub)
+        measurableSet_Ioi fun x hx ↦ ?_
+      exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hk.le hx.le hk.le) (exp_pos _).le
+    _ ≤ ∫ x in Set.Ioi 0, exp (-x) * x ^ k := by
+      refine setIntegral_mono_set hg ?_ (ae_of_all _ hsub)
+      change ∀ᵐ x ∂volume.restrict (Set.Ioi (0 : ℝ)), 0 ≤ exp (-x) * x ^ k
+      rw [ae_restrict_iff' measurableSet_Ioi]
+      exact ae_of_all _ fun x hx ↦ mul_nonneg (exp_pos _).le (Real.rpow_nonneg hx.le _)
+    _ = Gamma (k + 1) := by
+      rw [Real.Gamma_eq_integral (show 0 < k + 1 by positivity), add_sub_cancel_right]
 
-private theorem vol_even [Nonempty I] {n : ℕ} (hn : Fintype.card I = 2 * n) {r : ℝ} (hr : 0 < r)
-    : volume {x : I → ℝ | RMS x r}
+private theorem vol_rms [Nonempty I] {r : ℝ} (hr : 0 < r) :
+    let k : ℝ := (Fintype.card I : ℝ) / 2
+    volume {x : I → ℝ | RMS x r}
       = ENNReal.ofReal (exp
-        (Fintype.card I * (log r + gaussianVol) + (n * (log n - 1) - log n.factorial))) := by
+        (Fintype.card I * (log r + gaussianVol) + (k * (log k - 1) - log (Gamma (k + 1))))) := by
+  intro k
+  have hcard : 0 < (Fintype.card I : ℝ) := by exact_mod_cast Fintype.card_pos
+  have hk : 0 < k := by dsimp [k]; positivity
   have e
       : {x : I → ℝ | RMS x r}
         = WithLp.toLp 2 ⁻¹' Metric.closedBall (0 : EuclideanSpace ℝ I) (√(Fintype.card I) * r) := by
     ext
     simp [RMS.iff_norm hr.le]
-  have hd : Module.finrank ℝ (EuclideanSpace ℝ I) = 2 * n := by simp [hn]
-  have hn' : 0 < n := by have := Fintype.card_pos (α := I); omega
   rw [e,
     (PiLp.volume_preserving_toLp I).measure_preimage measurableSet_closedBall.nullMeasurableSet,
-    InnerProductSpace.volume_closedBall_of_dim_even hd, hd, hn,
+    EuclideanSpace.volume_closedBall,
     ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   apply Real.log_injOn_pos (by rw [Set.mem_Ioi]; positivity) (exp_pos _)
   rw [Real.log_exp, Real.log_mul (by positivity) (by positivity), Real.log_pow,
-    Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_mul (by positivity) hr.ne',
-    Real.log_sqrt (by positivity)]
-  push_cast
-  rw [Real.log_mul (by positivity) (by positivity), gaussianVol,
-    Real.log_mul (by positivity) (by positivity)]
+    Real.log_div (by positivity) (by positivity), Real.log_pow,
+    Real.log_mul (by positivity) hr.ne', Real.log_sqrt hcard.le, Real.log_sqrt pi_nonneg]
+  have hlog : log (Fintype.card I : ℝ) = log 2 + log k := by
+    rw [← Real.log_mul (by norm_num) hk.ne']
+    congr 1
+    dsimp [k]
+    ring
+  rw [hlog, gaussianVol, Real.log_mul (by norm_num) pi_ne_zero]
+  dsimp [k]
   ring
 
 theorem rms_volume_lower [Nonempty I] {n : ℕ} (hn : Fintype.card I = 2 * n) {r : ℝ} (hr : 0 < r)
     : ENNReal.ofReal (exp (Fintype.card I * (log r + gaussianVol) - (log n + 1)))
       ≤ volume {x : I → ℝ | RMS x r} := by
-  rw [vol_even hn hr]
+  have hk : (Fintype.card I : ℝ) / 2 = n := by rw [hn]; push_cast; ring
+  rw [vol_rms hr, hk, Gamma_nat_eq_factorial]
   apply ENNReal.ofReal_le_ofReal
   apply exp_le_exp.mpr
   have : 0 < n := by have := Fintype.card_pos (α := I); omega
@@ -77,23 +104,10 @@ theorem rms_volume_lower [Nonempty I] {n : ℕ} (hn : Fintype.card I = 2 * n) {r
 theorem rms_volume_upper [Nonempty I] {r : ℝ} (hr : 0 < r)
     : volume {x : I → ℝ | RMS x r}
       ≤ ENNReal.ofReal (exp (Fintype.card I * (log r + gaussianVol))) := by
-  suffices (volume {x : I → ℝ | RMS x r}) ^ 2
-      ≤ (ENNReal.ofReal (exp (Fintype.card I * (log r + gaussianVol)))) ^ 2 by
-    exact (ENNReal.pow_right_strictMono (by decide : 2 ≠ 0)).le_iff_le.mp this
-  calc
-    _ = volume (Set.univ.pi fun _ : Fin 2 ↦ {x : I → ℝ | RMS x r}) := by
-      simp [volume_pi, Measure.pi_pi]
-    _ ≤ volume {x : Fin 2 × I → ℝ | RMS x r} := by
-      rw [← vol_uncurry]
-      exact measure_mono fun x hx ↦ RMS.prod hr.le (fun i ↦ hx i trivial)
-    _ ≤ _ := by
-      have hn : Fintype.card (Fin 2 × I) = 2 * Fintype.card I := by simp
-      rw [vol_even hn hr, hn, ← ENNReal.ofReal_pow (by positivity), ← Real.exp_nat_mul]
-      apply ENNReal.ofReal_le_ofReal
-      apply exp_le_exp.mpr
-      push_cast
-      rw [mul_assoc]
-      exact add_le_of_nonpos_right (sub_nonpos.mpr (log_factorial_lower Fintype.card_pos))
+  rw [vol_rms hr]
+  apply ENNReal.ofReal_le_ofReal
+  rw [exp_le_exp]
+  exact add_le_of_nonpos_right (sub_nonpos.mpr (log_gamma_lower (by positivity)))
 
 /-- Good block size for RMS volume and pointwise bound. -/
 def spanN (g : ℝ) : ℕ := 2 * ⌈(exp g)^2 / 4⌉₊

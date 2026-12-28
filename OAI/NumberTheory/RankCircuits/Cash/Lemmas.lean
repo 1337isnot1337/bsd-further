@@ -95,33 +95,17 @@ theorem both (x y u v s t r : K) (a : AddOK x u s) (b : AddOK y v t) (c : AddOK 
   subst r
   exact add_add_add_comm ..
 
-theorem left0 (x y u t r : K) (a : AddOK x u t) (b : AddOK t y r) : AddOK (node x y) u r := by
-  unfold AddOK at *
-  unfold node
-  subst t
-  subst r
-  ac_rfl
+theorem left0 (x y u t r : K) (a : AddOK x u t) (b : AddOK t y r) : AddOK (node x y) u r :=
+  ((add_right_comm x y u).trans (congrArg (· + y) a)).trans b
 
 theorem left1 (x y u t r : K) (a : AddOK y u t) (b : AddOK x t r) : AddOK (node x y) u r := by
-  unfold AddOK at *
-  unfold node
-  subst t
-  subst r
-  ac_rfl
+  simpa only [node, add_comm y x] using left0 y x u t r a ((add_comm t x).trans b)
 
-theorem right0 (x y u t r : K) (a : AddOK u x t) (b : AddOK t y r) : AddOK u (node x y) r := by
-  unfold AddOK at *
-  unfold node
-  subst t
-  subst r
-  ac_rfl
+theorem right0 (x y u t r : K) (a : AddOK u x t) (b : AddOK t y r) : AddOK u (node x y) r :=
+  (add_comm u (node x y)).trans (left0 x y u t r ((add_comm x u).trans a) b)
 
-theorem right1 (x y u t r : K) (a : AddOK u y t) (b : AddOK x t r) : AddOK u (node x y) r := by
-  unfold AddOK at *
-  unfold node
-  subst t
-  subst r
-  ac_rfl
+theorem right1 (x y u t r : K) (a : AddOK u y t) (b : AddOK x t r) : AddOK u (node x y) r :=
+  (add_comm u (node x y)).trans (left1 x y u t r ((add_comm y u).trans a) b)
 
 theorem aLeaf (m : K) (a b c : Q) (h : okAdd a b c = true)
     : AddOK (leaf a m) (leaf b m) (leaf c m) := by
@@ -145,11 +129,9 @@ theorem mulL (x y u s t r : K) (a : MulOK x u s) (b : MulOK y u t) (c : AddOK s 
   exact c
 
 theorem mulR (x y u s t r : K) (a : MulOK u x s) (b : MulOK u y t) (c : AddOK s t r)
-    : MulOK u (node x y) r := by
-  unfold MulOK at *
-  unfold node
-  rw [mul_add, a, b]
-  exact c
+    : MulOK u (node x y) r :=
+  (mul_comm u (node x y)).trans
+    (mulL x y u s t r ((mul_comm x u).trans a) ((mul_comm y u).trans b) c)
 
 theorem mLeaf (m n r : K) (a b c : Q) (h : MulOK m n r) (p : okMul a b c = true)
     : MulOK (leaf a m) (leaf b n) (leaf c r) := by

@@ -161,8 +161,6 @@ lemma reg_bijective (A B : Type) [CommRing A] [CommRing B] [Algebra A B] :
 def regEquiv (A B : Type) [CommRing A] [CommRing B] [Algebra A B] : B ≃ₐ[A] (Spec A B).Reg :=
   AlgEquiv.ofBijective _ (reg_bijective A B)
 
-@[simp] lemma regEquiv_apply (b : B) : regEquiv A B b = reg A B b := rfl
-
 end Spec
 
 namespace Space
@@ -176,9 +174,6 @@ def regIso (e : X ≅ Y) : Y.Reg ≃ₐ[A] X.Reg where
 /-- Affine coordinates along an isomorphism. -/
 def coordinates [Algebra A B] (e : X ≅ Spec A B) : B ≃ₐ[A] X.Reg :=
   (Spec.regEquiv A B).trans (regIso e)
-
-@[simp] lemma coordinates_apply [Algebra A B] (e : X ≅ Spec A B) (b : B)
-    {R} (x : X R) : (coordinates e b).val x = e.hom x b := rfl
 
 lemma IsAffine.small (h : X.IsAffine) : Small.{0} X.Reg := by
   obtain ⟨B, _, _, ⟨e⟩⟩ := h

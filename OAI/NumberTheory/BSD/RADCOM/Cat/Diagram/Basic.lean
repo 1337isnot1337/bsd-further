@@ -56,10 +56,6 @@ theorem IsHom.add (hf : X.IsHom Y f) (hg : X.IsHom Y g) :
   on i := ⟨(hf.on i).src, (hf.on i).tgt⟩
   comm e := by rw [add_comp (hf.par hg _), comp_add _ (hf.par hg _), hf.comm, hg.comm]
 
-theorem IsHom.sub (hf : X.IsHom Y f) (hg : X.IsHom Y g) :
-    X.IsHom Y fun i => f i - g i :=
-  hf.add hg.neg
-
 theorem Valid.plus (hx : X.Valid) (hy : Y.Valid) : (X ⊞ Y).Valid :=
   fun e => (hx e).plus (hy e)
 

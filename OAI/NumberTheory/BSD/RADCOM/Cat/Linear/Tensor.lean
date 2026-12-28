@@ -61,15 +61,6 @@ instance [C.Reg] : C.UnitStable where
     simpa only [k, im_comp, im_incl u] using
       (X.incl U).im_comp_le_im (a * (X.incl U).src.id)
 
-instance (priority := 100) [C.Rectangle] : C.UnitStable where
-  stable {a} h X U u := by
-    have k : a.im ≤ 1 := by rw [← full_one]; wt
-    calc
-      _ = (a * X.id).map ((1 : C.Ob).full * U) := by rw [full_one, one_mul]
-      _ = a.im * U := by rwₒ [map_mul_id, map_full]
-      _ ≤ 1 * U := mul_le_mul_left k _
-      _ = U := one_mul U
-
 section
 variable [C.UnitStable]
 

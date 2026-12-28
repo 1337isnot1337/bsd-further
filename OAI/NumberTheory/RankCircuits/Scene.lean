@@ -115,11 +115,6 @@ theorem shift_zero (x : S.Site) : shift 0 x = x := Prod.ext (add_zero _) rfl
 theorem shift_shift (r s : ℝ) (x : S.Site) : shift s (shift r x) = shift (r + s) x :=
   Prod.ext (add_assoc ..) rfl
 
-theorem smul_core {t : ℝ} (ht : 0 ≤ t) (s : ℝ) : t • S.core s = S.core (t * s) := by
-  let a : S.Apt ℝ := Classical.ofNonempty
-  rw [← a.site_xy_zero, ← a.site_smul ht, ← a.site_xy_zero]
-  simp [xy, ← WithLp.toLp_smul]
-
 theorem smul_shift (t r : ℝ) (x : S.Site) : t • shift r x = shift (t * r) (t • x) :=
   Prod.ext (mul_add ..) rfl
 
@@ -138,6 +133,11 @@ theorem mul_smul_site {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : S.Site)
   obtain ⟨a, v, rfl⟩ := exists_site x
   rw [← a.site_smul (mul_nonneg hs ht), mul_smul, a.site_smul hs, a.site_smul ht]
 
+theorem smul_core {t : ℝ} (ht : 0 ≤ t) (s : ℝ) : t • S.core s = S.core (t * s) := by
+  have hzero : t • S.core 0 = S.core 0 := by
+    simpa using (mul_smul_site ht le_rfl (0 : S.Site)).symm
+  simpa only [hzero, shift_core, zero_add] using smul_shift t s (S.core 0)
+
 /-- A nominal distance. -/
 inductive Step : S.Site → S.Site → ℝ → Prop where
   | apt
@@ -146,10 +146,6 @@ inductive Step : S.Site → S.Site → ℝ → Prop where
     : Step (a.site p) (a.site q) (dist p q)
 
 theorem Step.nonneg {x y : S.Site} {r} (h : Step x y r) : 0 ≤ r := by cases h; exact dist_nonneg
-
-theorem Step.refl (x : S.Site) : Step x x 0 := by
-  obtain ⟨a, v, rfl⟩ := exists_site x
-  simpa using apt a v v
 
 theorem Step.symm {x y : S.Site} {r} (h : Step x y r) : Step y x r := by
   obtain ⟨a, p, q⟩ := h
@@ -162,20 +158,21 @@ inductive Mix (t : ℝ) : S.Site → S.Site → S.Site → Prop where
     (a : S.Apt E) (p q : FloorSpace E)
     : Mix t (a.site p) (a.site q) (a.site ((1 - t) • p + t • q))
 
-theorem Mix.refl (t : ℝ) (x : S.Site) : Mix t x x x := by
-  obtain ⟨a, v, rfl⟩ := exists_site x
-  simpa [← add_smul] using apt (t := t) a v v
-
 theorem Step.horiz (y : S.Y) (p q : ℝ) : Step (p, y) (q, y) (dist p q) := by
   obtain ⟨a, v, rfl⟩ := exists_y y
-  simpa [Apt.site, xy, WithLp.prod_dist_eq_of_L2, Real.sqrt_sq dist_nonneg] using
-    apt a (xy p v) (xy q v)
+  simpa [Apt.site, xy, dist_eq_norm, ← WithLp.toLp_sub] using apt a (xy p v) (xy q v)
+
+theorem Step.refl (x : S.Site) : Step x x 0 := by
+  simpa using Step.horiz x.2 x.1 x.1
 
 theorem Step.core (p q : ℝ) : Step (S.core p) (S.core q) (dist p q) := Step.horiz 0 p q
 
 theorem Mix.horiz (y : S.Y) (t p q : ℝ) : Mix t (p, y) (q, y) ((1 - t) * p + t * q, y) := by
   obtain ⟨a, v, rfl⟩ := exists_y y
   simpa [Apt.site, xy, ← add_mul] using apt (t := t) a (xy p v) (xy q v)
+
+theorem Mix.refl (t : ℝ) (x : S.Site) : Mix t x x x := by
+  simpa [← add_mul] using Mix.horiz x.2 t x.1 x.1
 
 theorem Mix.core (t p q : ℝ) : Mix t (S.core p) (S.core q) (S.core ((1 - t) * p + t * q)) :=
   Mix.horiz 0 t p q

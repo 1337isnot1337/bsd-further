@@ -1,6 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Theta
+import OAI.NumberTheory.SumRel
 
 /-!
 # Calculus of theta sections
@@ -276,12 +277,8 @@ lemma Sec.sum {s : Finset ι} {f : ι → Z → ℂ} (h : ∀ i ∈ s, T.Sec d z
 lemma Sec.prod {s : Finset ι} {f : ι → Z → ℂ} {d : ι → ℤ} {z : ι → Z}
     (h : ∀ i ∈ s, T.Sec (d i) (z i) (f i)) :
     T.Sec (∑ i ∈ s, d i) (∑ i ∈ s, z i) fun x ↦ ∏ i ∈ s, f i x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using T.sec_const 1
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi, Finset.prod_insert hi]
-    exact (h i (by simp)).mul (ih (fun j hj ↦ h j (by simp [hj])))
+  simpa only [Finset.prod_fn] using
+    prod_sum_sum_rel (R := fun f d z => T.Sec d z f) (T.sec_const 1) .mul h
 
 /-- Converse to pull, given a stronger period condition. -/
 lemma sec_of_pull {n : ℕ} (hn : n ≠ 0) (hp : Period d f)

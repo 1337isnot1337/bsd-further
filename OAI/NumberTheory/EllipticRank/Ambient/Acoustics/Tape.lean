@@ -38,9 +38,7 @@ lemma replay_coord (b : (z.Raw r).Label) (v) (i) :
 @[simp] lemma record_replay (b : (z.Raw r).Label) :
     z.record (z.replay b) = b := by
   funext i
-  apply (z.Raw r).coord.injective
-  funext j
-  obtain ⟨l,j⟩ := j
+  refine Shape.sig_ext fun ⟨l,j⟩ => ?_
   rw [z.record_coord _ (i,l) j,replay_coord,ZMod.coe_valMinAbs]
 
 def channel : z.Path → (z.Duo r).Hom (z.Raw r)

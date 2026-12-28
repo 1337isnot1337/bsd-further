@@ -21,23 +21,32 @@ namespace OAI.NumberTheory.BSD.RADCOM
 /-- Secant through 0 on the discrete grid, unnormalized. -/
 theorem nat_secant_le (f : ℕ → ℝ) (h : ∀ n, f (n + 1) + f (n + 1) ≤ f n + f (n + 2))
     : ∀ {m n : ℕ}, m ≤ n → n * (f m - f 0) ≤ m * (f n - f 0) := by
-  have mono : Monotone fun n => f (n + 1) - f n :=
-    monotone_nat_of_le_succ fun n => by linear_combination h n
-  have drop (m : ℕ) : f m - f 0 ≤ m * (f (m + 1) - f m) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Nat.cast_succ]
-      calc
-        _ ≤ (↑m + 1) * (f (m + 1) - f m) := by linear_combination ih
-        _ ≤ _ := mul_le_mul_of_nonneg_left (mono (Nat.le_succ m)) (by positivity)
-  intro m n mn
-  induction n, mn using Nat.le_induction with
-  | base => exact le_rfl
-  | succ n hn ih =>
-    have drop' := (drop m).trans (mul_le_mul_of_nonneg_left (mono hn) (by positivity))
-    rw [Nat.cast_succ]
-    linear_combination ih + drop'
+  intro m n hmn
+  let slope (i : ℕ) := f (i + 1) - f i
+  have mono : Monotone slope :=
+    monotone_nat_of_le_succ fun n => by
+      dsimp only [slope]
+      linear_combination h n
+  have telescope (a k : ℕ) : ∑ i ∈ Finset.range k, slope (a + i) = f (a + k) - f a := by
+    simpa only [slope, Nat.add_assoc, Nat.add_zero] using
+      Finset.sum_range_sub (fun i => f (a + i)) k
+  -- The slope at m bounds the prefix from above and the following interval from below.
+  have firstSlopes : f m - f 0 ≤ (m : ℝ) * slope m := by
+    calc
+      f m - f 0 = ∑ i ∈ Finset.range m, slope i := by
+        simpa only [Nat.zero_add] using (telescope 0 m).symm
+      _ ≤ _ := by
+        simpa only [Finset.card_range, nsmul_eq_mul] using
+          Finset.sum_le_card_nsmul (Finset.range m) slope (slope m)
+            (fun i hi => mono (Finset.mem_range.mp hi).le)
+  have tail : ((n - m : ℕ) : ℝ) * slope m ≤ f n - f m := by
+    simpa only [Finset.card_range, nsmul_eq_mul, telescope, Nat.add_sub_of_le hmn] using
+      Finset.card_nsmul_le_sum (Finset.range (n - m)) (fun i => slope (m + i)) (slope m)
+        (fun i _ => mono (Nat.le_add_right m i))
+  have hp := mul_le_mul_of_nonneg_left firstSlopes (Nat.cast_nonneg (α := ℝ) (n - m))
+  have ht := mul_le_mul_of_nonneg_left tail (Nat.cast_nonneg (α := ℝ) m)
+  rw [Nat.cast_sub hmn] at hp ht
+  linear_combination hp + ht
 
 variable {f : ℚ → ℝ} {a x y z : ℚ}
 
@@ -126,17 +135,18 @@ theorem MidAffine.chord (h : MidAffine a f) (hx : a ≤ x) (hxy : x ≤ y) (hyz 
 
 theorem MidAffine.eq (h : MidAffine a f) (hx : a ≤ x) (hy : a ≤ y)
     : f y = f x + (y - (x : ℝ)) * (f (x + 1) - f x) := by
-  rcases le_total y x with hyx | hxy
-  · have H := h.chord hy hyx (lt_add_one x).le
-    push_cast at H
-    linear_combination -H
-  rcases le_total y (x + 1) with hyx | hxy'
-  · have H := h.chord hx hxy hyx
-    push_cast at H
-    linear_combination H
-  · have H := h.chord hx (lt_add_one x).le hxy'
-    push_cast at H
-    linear_combination -H
+  -- Read all three values on the same chord, regardless of their order.
+  let b := max y (x + 1)
+  have hstep : x < x + 1 := lt_add_one x
+  have hxb : x + 1 ≤ b := le_max_right _ _
+  have hab : a < b := (hx.trans_lt hstep).trans_le hxb
+  have hb : (b : ℝ) - a ≠ 0 := (sub_pos.mpr (by exact_mod_cast hab)).ne'
+  have at_x := h.chord le_rfl hx (hstep.le.trans hxb)
+  have at_y := h.chord le_rfl hy (le_max_left y (x + 1))
+  have at_step := h.chord le_rfl (hx.trans hstep.le) hxb
+  push_cast at at_step
+  apply mul_left_cancel₀ hb
+  linear_combination at_y - at_x - (y - (x : ℝ)) * (at_step - at_x)
 
 theorem MidAffine.eq_zero (h : MidAffine a f) (h0 : a ≤ 0) (hy : a ≤ y)
     : f y = f 0 + y * (f 1 - f 0) := by

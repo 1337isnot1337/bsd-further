@@ -44,7 +44,6 @@ def Taggable (w : c.Worker) : Prop :=
   exponent : Signed c.shellExp
 
 derive_bus Cmd c
-instance : Fintype c.Cmd := .ofFinite _
 
 /-- Small controller. Evaluation strategy:
 sum over `bits` and over scratchpad contents; get command or `none` (zero term)

@@ -76,56 +76,6 @@ private theorem cluster
   exact le_of_tendsto (hcg.continuousAt.tendsto.comp t)
     ((h.eventually hr).mono fun _ hp => (hg inf_le_right).trans hp)
 
-/-- Lexicographic minimum in a compact lower face. -/
-private theorem extreme_of_face
-    {F : Set (I → ℝ)} (hne : F.Nonempty) (hsub : F ⊆ S)
-    (cluster' : ∀ {J : Type} (l : Filter J) [l.NeBot] (x : J → I → ℝ),
-      (∀ j, x j ∈ F) → ∃ y ∈ F, ∀ i r, (∀ᶠ j in l, x j i ≤ r) → y i ≤ r)
-    (face : ∀ ⦃x y z : I → ℝ⦄ ⦃a b : ℝ⦄,
-      x ∈ F → y ∈ S → z ∈ S → 0 < a → 0 < b → a + b = 1 → a • y + b • z ≤ x → y ∈ F)
-    : ∃ x ∈ F, Extreme S x := by
-  obtain ⟨ord, wf⟩ := exists_wellFoundedLT I
-  let J := {x : Lex (I → ℝ) // ofLex x ∈ F}
-  let f (w : J) : I → ℝ := ofLex w.val
-  have : Nonempty J := ⟨⟨toLex _, hne.some_mem⟩⟩
-  obtain ⟨x, hx, hcx⟩ := cluster' atBot f fun w => w.property
-  have min' (i : I) : ∀ y ∈ F, (∀ j < i, x j = y j) → x i ≤ y i := by
-    induction i using WellFoundedLT.induction with
-    | ind i ih =>
-      intro y hy he
-      apply hcx
-      filter_upwards [eventually_le_atBot (⟨toLex y,hy⟩ : J)] with w hw
-      change toLex (f w) ≤ toLex y at hw
-      rcases hw.eq_or_lt with hw | ⟨j, he', hlt⟩
-      · exact (congrFun (toLex.injective hw) i).le
-      rcases lt_trichotomy i j with hij | rfl | hji
-      · exact (he' i hij).le
-      · exact hlt.le
-      · have h := ih j hji (f w) w.property fun k hk => (he k (hk.trans hji)).trans (he' k hk).symm
-        exact (hlt.not_ge ((he j hji).symm.le.trans h)).elim
-  refine ⟨x, hx, hsub hx, ?_⟩
-  intro y z a b hy hz ha hb hab h
-  have hy' := face hx hy hz ha hb hab h
-  have hz' := face hx hz hy hb ha ((add_comm ..).trans hab) ((add_comm ..).le.trans h)
-  have eq (i : I) : x i = y i ∧ x i = z i := by
-    induction i using WellFoundedLT.induction with
-    | ind i ih =>
-      have yi := min' i y hy' fun j hj => (ih j hj).1
-      have zi := min' i z hz' fun j hj => (ih j hj).2
-      have hh : a * y i + b * z i ≤ a * x i + b * x i := by
-        rw [← add_mul, hab, one_mul]
-        exact h i
-      constructor
-      · refine yi.eq_of_not_lt ?_
-        exact fun lt =>
-          hh.not_gt (add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left lt ha)
-            (mul_le_mul_of_nonneg_left zi hb.le))
-      · refine zi.eq_of_not_lt ?_
-        exact fun lt =>
-          hh.not_gt (add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_left yi ha.le)
-            (mul_lt_mul_of_pos_left lt hb))
-  exact funext fun i => (eq i).1.symm
-
 /--
 Minimize a coercive cost, an increasing limit of monotone continuous
 linear costs. Obtain also extremality for all prices.
@@ -138,43 +88,56 @@ private theorem extreme_of_coercive
     (hne : ∃ x ∈ S, ∀ n, p n x ≤ s) (coer : ∀ k, ∃ r, ∀ x ∈ S, (∀ n, p n x ≤ s) → x (c k) ≤ r)
     : ∃ x, Extreme S x ∧ ∀ n, p n x ≤ s := by
   classical
-  let R := {t | ∃ x ∈ S, ∀ n, p n x ≤ t}
+  obtain ⟨ord, wf⟩ := exists_wellFoundedLT I
+  let F (t : ℝ) (y : I → ℝ) := y ∈ S ∧ ∀ n, p n y ≤ t
+  let R := {t | ∃ y, F t y}
   have hs : s ∈ R := hne
-  have : Nonempty R := ⟨⟨s, hs⟩⟩
-  let a := sInf R
-  let F := {x | x ∈ S ∧ ∀ n, p n x ≤ a}
-  -- minimum attained
-  choose y ym yp using fun t : R => t.property
-  obtain ⟨x, xm, hx⟩ :=
-    cluster hc atBot y ym fun k =>
-      let ⟨r, rp⟩ := coer k
-      ⟨
-        r,
-        (eventually_le_atBot (⟨s, hs⟩ : R)).mono fun t ht =>
-          rp _ (ym t) (fun n => (yp t n).trans ht)
-      ⟩
+  -- Order the epigraph by cost first, breaking ties by the price vector.
+  let J := {w : ℝ ×ₗ Lex (I → ℝ) // F (ofLex w).1 (ofLex (ofLex w).2)}
+  let f (w : J) := ofLex (ofLex w.val).2
+  let cost (w : J) := (ofLex w.val).1
+  have : Nonempty J := by
+    obtain ⟨y, hy⟩ := hs
+    exact ⟨⟨toLex (s, toLex y), hy⟩⟩
+  have below (t) (ht : t ∈ R) : ∀ᶠ w in (atBot : Filter J), cost w ≤ t := by
+    obtain ⟨y, hy⟩ := ht
+    filter_upwards [eventually_le_atBot (⟨toLex (t, toLex y), hy⟩ : J)] with w hw
+    exact Prod.Lex.monotone_fst w.val (toLex (t, toLex y)) hw
+  obtain ⟨x, xm, hx⟩ := cluster hc atBot f (fun w => w.property.1) fun k =>
+    let ⟨r, rp⟩ := coer k
+    ⟨r, (below s hs).mono fun w hw => rp _ w.property.1 fun n => (w.property.2 n).trans hw⟩
   have xl (n : Finset K) : p n x ∈ lowerBounds R := fun t ht =>
-    hx _ (mp n) (p n).continuous t
-      ((eventually_le_atBot (⟨t, ht⟩ : R)).mono fun u hu => (yp u n).trans hu)
+    hx _ (mp n) (p n).continuous t ((below t ht).mono fun w hw => (w.property.2 n).trans hw)
+  let a := sInf R
   have ha : ∀ t ∈ R, a ≤ t := fun _ => csInf_le ⟨_, xl ∅⟩
-  have fne : F.Nonempty := ⟨x, xm, fun n => le_csInf ⟨s, hs⟩ (@xl n)⟩
-  suffices h : ∃ z ∈ F, Extreme S z by
-    obtain ⟨z, ⟨-, hz⟩, hex⟩ := h
-    exact ⟨z, hex, fun n => (hz n).trans (ha s hs)⟩
-  apply extreme_of_face fne (fun _ h => h.1)
-  · -- Compactness on the face
-    intro J l _ x' hx'
-    obtain ⟨z, zm, hz⟩ :=
-      cluster hc l x'
-        (fun j => (hx' j).1)
-        fun k =>
-          let ⟨r, rp⟩ := coer k
-          ⟨r, Eventually.of_forall fun j => rp _ (hx' j).1 fun n => ((hx' j).2 n).trans (ha s hs)⟩
-    refine ⟨z, ⟨zm, fun n => hz _ (mp n) (p n).continuous _ ?_⟩, ?_⟩
-    · exact Eventually.of_forall fun j => (hx' j).2 n
-    · exact fun i => hz (· i) (fun _ _ h => h i) (continuous_apply i)
-  · -- Minimum property passes to pieces of convex mixtures under a minimizer
-    rintro x' y' z' b d ⟨-, hx'⟩ hm hn hb hd hbd h
+  have xa (n) : p n x ≤ a := le_csInf ⟨s, hs⟩ (@xl n)
+  refine ⟨x, ⟨xm, ?_⟩, fun n => (xa n).trans (ha s hs)⟩
+
+  -- Once the minimum is attained, the same filter below any minimizer
+  -- consists of minimizers and compares only their price vectors.
+  have min' (i : I) : ∀ y, F a y → (∀ j < i, x j = y j) → x i ≤ y i := by
+    induction i using WellFoundedLT.induction with
+    | ind i ih =>
+      intro y hy he
+      apply hx (· i) (fun _ _ h => h i) (continuous_apply i)
+      filter_upwards [eventually_le_atBot (⟨toLex (a, toLex y), hy⟩ : J)] with w hw
+      change w.val ≤ toLex (a, toLex y) at hw
+      have lb : a ≤ cost w := ha _ ⟨f w, w.property⟩
+      have cmp := Prod.Lex.le_iff'.mp hw
+      have ec : cost w = a := cmp.1.antisymm lb
+      have fw : F a (f w) := by rw [← ec]; exact w.property
+      have le : toLex (f w) ≤ toLex y := cmp.2 ec
+      rcases le.eq_or_lt with eq | ⟨j, he', hlt⟩
+      · exact (congrFun (toLex.injective eq) i).le
+      rcases lt_trichotomy i j with hij | rfl | hji
+      · exact (he' i hij).le
+      · exact hlt.le
+      · have h := ih j hji (f w) fw fun k hk => (he k (hk.trans hji)).trans (he' k hk).symm
+        exact (hlt.not_ge ((he j hji).symm.le.trans h)).elim
+
+  -- The minimum property passes to both pieces of a convex mixture below x.
+  have face {y' z' : I → ℝ} {b d : ℝ} (hm : y' ∈ S) (hn : z' ∈ S)
+      (hb : 0 < b) (hd : 0 < d) (hbd : b + d = 1) (h : b • y' + d • z' ≤ x) : F a y' := by
     refine ⟨hm, fun n => ?_⟩
     have memR : (a - b * p n y') / d ∈ R := by
       refine ⟨z', hn, fun m => (le_div_iff₀' hd).mpr (le_sub_iff_add_le'.mpr ?_)⟩
@@ -183,13 +146,26 @@ private theorem extreme_of_coercive
           add_le_add (mul_le_mul_of_nonneg_left (inc y' hm le_sup_left) hb.le)
             (mul_le_mul_of_nonneg_left (inc z' hn le_sup_right) hd.le)
         _ = p (n ⊔ m) (b • y' + d • z') := by rw [map_add, map_smul, map_smul]; rfl
-        _ ≤ _ := (mp _ h).trans (hx' _)
+        _ ≤ _ := (mp _ h).trans (xa _)
     refine le_of_mul_le_mul_left ?_ hb
-    calc
-      b * p n y' ≤ a - d * a := by
-        rw [le_sub_comm]
-        exact (le_div_iff₀' hd).mp (ha _ memR)
-      _ = _ := by rw [sub_eq_iff_eq_add, ← add_mul, hbd, one_mul]
+    have weight : b * a + d * a = a := by rw [← add_mul, hbd, one_mul]
+    linarith only [weight, (le_div_iff₀' hd).mp (ha _ memR)]
+
+  intro y z a b hy hz ha hb hab h
+  have hy' := face hy hz ha hb hab h
+  have hz' := face hz hy hb ha ((add_comm ..).trans hab) ((add_comm ..).le.trans h)
+  have eq (i : I) : x i = y i ∧ x i = z i := by
+    induction i using WellFoundedLT.induction with
+    | ind i ih =>
+      have yi := min' i y hy' fun j hj => (ih j hj).1
+      have zi := min' i z hz' fun j hj => (ih j hj).2
+      have hh : a * y i + b * z i ≤ x i := h i
+      have weight : a * x i + b * x i = x i := by rw [← add_mul, hab, one_mul]
+      refine ⟨yi.antisymm ((mul_le_mul_iff_right₀ ha).mp ?_),
+        zi.antisymm ((mul_le_mul_iff_right₀ hb).mp ?_)⟩
+      · linarith only [hh, weight, mul_le_mul_of_nonneg_left zi hb.le]
+      · linarith only [hh, weight, mul_le_mul_of_nonneg_left yi ha.le]
+  exact funext fun i => (eq i).1.symm
 
 /--
 For a monotone continuous linear cost, almost as good performance

@@ -23,9 +23,6 @@ abbrev piRest : Space A := pi (fun i : {i // i ≠ j} => X i.val)
 /-- Drop axis j. -/
 def piDrop : pi X ⟶ piRest X j := Hom.pi fun i => proj X i.val
 
-@[simp] lemma piDrop_apply (x : pi X R) (i : {i // i ≠ j}) :
-    piDrop X j x i = x i.val := rfl
-
 /-- Extensionality at j and remaining axes. -/
 lemma pi_ext {x y : pi X R} (h : x j = y j)
     (h' : piDrop X j x = piDrop X j y) : x = y := by
@@ -54,16 +51,6 @@ lemma piLift_ne (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R)
 @[simp] lemma piDrop_piLift (f : Y ⟶ X j) (g : Y ⟶ piRest X j) (y : Y R) :
     piDrop X j (piLift X j f g y) = g y :=
   funext fun i => piLift_ne _ _ _ _ _ i.property
-
-/-- Split off one axis of a product. -/
-def piSplit : pi X ≅ (X j).prod (piRest X j) where
-  hom := (proj X j).pair (piDrop X j)
-  inv := piLift X j (fst ..) (snd ..)
-  hom_inv_id := Hom.ext _ _ fun _ => pi_ext X j (piLift_same ..) (piDrop_piLift ..)
-  inv_hom_id := Hom.ext _ _ fun _ => Prod.ext (piLift_same ..) (piDrop_piLift ..)
-
-@[simp] lemma piSplit_apply (x : pi X R) :
-    (piSplit X j).hom x = (x j,piDrop X j x) := rfl
 
 variable (f : piRest X j ⟶ X j)
 
@@ -107,9 +94,6 @@ def piDiffIso : pi X ≅ (X j).prod (piRest X j) where
   inv := piLift X j (fst .. + snd .. ≫ f) (snd ..)
   hom_inv_id := Hom.ext _ _ fun _ => by apply pi_ext X j <;> simp
   inv_hom_id := Hom.ext _ _ fun _ => by simp
-
-@[simp] lemma piDiffIso_apply (x : pi X R) :
-    (piDiffIso X j f).hom x = (piDiff X j f x,piDrop X j x) := rfl
 
 lemma cartier_piDiff {s : (X j).Fn}
     (h : ((X j).prod (piRest X j)).Cartier ((fst ..).comap s)) :

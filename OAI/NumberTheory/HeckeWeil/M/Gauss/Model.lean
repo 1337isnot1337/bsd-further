@@ -60,8 +60,6 @@ lemma eval_sum {α : Type*} (A : Finset α) (f : α → RV ι) :
     (∑ i ∈ A, f i) ω = ∑ i ∈ A, f i ω := by
   rw [eval_sum, Finset.sum_apply]
 
-@[ext] lemma ext {X Y : RV ι} (e : ∀ ω, X ω = Y ω) : X = Y := Subtype.ext (funext e)
-
 @[elab_as_elim]
 lemma induction {p : RV ι → Prop}
     (coord : ∀ i : ι, p (coord i))

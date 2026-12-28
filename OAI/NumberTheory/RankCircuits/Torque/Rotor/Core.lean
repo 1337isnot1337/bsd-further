@@ -12,7 +12,6 @@ namespace OAI.NumberTheory.RankCircuits.Prism
 open Assembly Pas NSA ScaleSeq Growth
 open Igneous (pencilWidth pencilWidthN shearBase)
 
-
 structure Badge (S : Type) (m : ℕ) where
   rail : Rail S m
   k : S → ℤ
@@ -57,15 +56,12 @@ variable {S : Obj.{0}} {m : ℕˢ} (D : Rotor S m)
 @[internal] def encode : zMat S := ★(D.rail.encode)
 @[internal] def warp : zMat S := hpShift D.page D.gap
 
-lemma orth : hpOrth D.bit D.page := by standardize; exact D.rail.orth
-
 lemma pos_natural : D.pos (natural S) = D.index := by
   standardize; exact Rail.pos_natural _
 
 lemma brush_abs (i) : |D.brush i| ≤ 1 := by standardize; exact spoke_abs ..
 
 lemma paint_abs (r) (s) : |D.paint r s| ≤ 1 := by standardize; exact spoke_abs ..
-
 
 /-- Slope condition and width bounds, with unit log-overhead.
 Internal, so usable in final diagnostics. -/

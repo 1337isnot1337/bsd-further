@@ -71,8 +71,6 @@ lemma val_injective : Function.Injective (val : Region S → X) :=
 @[simp] lemma range_val : Set.range (val : Region S → X) = S :=
   Set.ext fun x => ⟨by rintro ⟨y, rfl⟩; exact y.mem, fun h => ⟨⟨x, h⟩, rfl⟩⟩
 
-@[simp] lemma val_mk (x : X) (h : x ∈ S) : (mk x h).val = x := rfl
-
 instance [Zero X] [Pointed S] : Zero (Region S) := ⟨⟨0, Pointed.zero_mem⟩⟩
 
 @[simp] lemma val_zero [Zero X] [Pointed S] : (0 : Region S).val = 0 := rfl
@@ -122,20 +120,12 @@ instance [Shift X] [ShiftClosed S] : Shift (Region S) where
   shift x t := ⟨shift x.val t, ShiftClosed.shift_mem x.mem t⟩
   rate := rate X
 
-@[simp] lemma val_shift [Shift X] [ShiftClosed S] (x : Region S) (t : ℝ) :
-    (shift x t).val = shift x.val t := rfl
-
-@[simp] lemma rate_region [Shift X] [ShiftClosed S] : rate (Region S) = rate X := rfl
-
 instance [Axis X] [Pointed S] [ShiftClosed S] : Axis (Region S) where
   rate_nonneg := rate_nonneg (X := X)
   shift_zero x := Region.ext (shift_zero x.val)
   shift_shift x s t := Region.ext (shift_shift x.val s t)
   len_zero := Axis.len_zero (X := X)
   len_shift x s := len_shift x.val s
-
-@[simp] lemma val_anchor [Axis X] [Pointed S] [ShiftClosed S] (t : ℝ) :
-    (anchor t : Region S).val = anchor t := rfl
 
 section
 variable [ShiftLat X] [Pointed S] [Lat S] [ShiftClosed S]
@@ -145,9 +135,6 @@ instance : ShiftLat (Region S) where
   monotone_shift x _ _ h := monotone_shift x.val h
 
 lemma capped_val {x : Region S} : Capped x.val ↔ Capped x := Iff.rfl
-
-@[simp] lemma val_clip (x : Region S) (a b : ℝ) :
-    (clip x a b).val = clip x.val a b := rfl
 
 end
 
@@ -181,9 +168,6 @@ instance : Cone (Region S) where
   dist_dil hs x y := dist_dil hs x.val y.val
   dist_dil_self hs ht x := dist_dil_self hs ht x.val
 
-@[simp] lemma val_dil (t : ℝ) (x : Region S) :
-    (dil t x).val = dil t x.val := rfl
-
 end
 
 instance [AxialCone X] [Pointed S] [Geo S] [ShiftClosed S] [DilClosed S]
@@ -215,8 +199,6 @@ variable [WBTCone X] [Pointed S] [Geo S] [Lat S] [ShiftClosed S] [DilClosed S]
 
 instance : WBTCone (Region S) where
   dil_mono t _ _ h := dil_mono t (le_val.mpr h)
-
-instance [NoTail S] : BTCone (Region S) where
 
 end
 

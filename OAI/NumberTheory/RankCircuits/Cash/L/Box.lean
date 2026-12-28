@@ -136,12 +136,7 @@ structure Stub extends Row where
 deriving Inhabited
 
 @[inline]
-def Stub.allows (r : Stub) (d : Nat) : Nat :=
-  (if d &&& 1 != 0 then r.p else 0) ||| (if d &&& 2 != 0 then r.n else 0)
-    ||| (if d &&& 4 != 0 then r.z else 0)
-
-@[inline]
-def Stub.all (r : Stub) : Nat := r.p ||| r.n ||| r.z
+def Stub.allows (r : Stub) (d : Nat) : Nat := r.casesFor d
 
 @[inline]
 def Stub.pull (r : Stub) (cases : Nat) : Nat :=
@@ -215,7 +210,7 @@ deriving Inhabited
 
 def Ref.turn (f : Ref) (d : Nat) : Nat := if f.r < 0 then swapD d else d
 
-def Ref.stub (f : Ref) (t : Row) : Stub := ⟨if f.r < 0 then ⟨t.n, t.p, t.z⟩ else t, f.id⟩
+def Ref.stub (f : Ref) (t : Row) : Stub := ⟨if f.r < 0 then t.flip else t, f.id⟩
 
 def monic (p : Vec) : Register Nat := do
   if let some i := (← get).ids[p]? then return i

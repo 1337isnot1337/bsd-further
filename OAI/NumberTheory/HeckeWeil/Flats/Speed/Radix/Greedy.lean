@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.Flats.Speed.Radix.Expand
 
@@ -139,8 +140,8 @@ private lemma greedy_ok [Finite I] (s t : Fin (richSize I) → I)
 /-- A fabric and circuit for almost matching masks. -/
 lemma greedy [Finite I] :
     ∃ (f : Fabric I I) (pick : PairMask I → f.Knob),
-      f.toll ≤ 2 ^ shield 600 * Nat.card I ∧
-      Gates pick (2 ^ shield 600 * Nat.card I) ∧
+      f.toll ≤ 2 ^ shield 108 * Nat.card I ∧
+      Gates pick (2 ^ shield 108 * Nat.card I) ∧
       ∀ p, pop p.1 = pop p.2 → Almost (f.get (pick p)) p := by
   obtain ⟨edges, h⟩ := rich_exists (I := I)
   let s e := (edges e).1

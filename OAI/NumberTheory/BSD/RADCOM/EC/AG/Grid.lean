@@ -32,9 +32,6 @@ namespace Grid
 def pre (R : ι → LR A) (a : κ → ι) (g : Grid (fun j => R (a j)) S) : Grid R S :=
   thenMap (fun j => proj R (a j)) g
 
-@[simp] lemma pre_apply (a : κ → ι) (g : Grid (fun j => R (a j)) S) (x : ∀ i, R i) :
-    pre R a g x = g (fun j => x (a j)) := rfl
-
 end Grid
 
 section reindex
@@ -48,10 +45,6 @@ variable (a : κ → ι) (g : Grid (fun j => R (a j)) S) (x : ∀ i, X (R i))
 @[simp] lemma Bundle.act_pre (V : Bundle X m) :
     V.act ⟨Grid.pre R a g,x⟩ = V.act ⟨g,fun j => x (a j)⟩ := by
   simp [Grid.pre, V.comp, V.proj]
-
-@[simp] lemma Line.act_pre (L : Line X) :
-    L.act ⟨Grid.pre R a g,x⟩ = L.act ⟨g,fun j => x (a j)⟩ :=
-  Units.ext (Matrix.ext_iff.mpr (L.bundle.act_pre a g x) () ())
 
 end reindex
 
@@ -97,10 +90,6 @@ lemma exists_large {J : Type*} [Finite J] (g : Grid R S)
   obtain ⟨j,_,u⟩ := IsLocalRing.exists_of_isUnit_sum this
   refine ⟨j, g.large_of_unit _ _ u (fun i hi => ?_)⟩
   exact ite_eq_right (by rintro rfl; exact hi (ha i))
-
-lemma arity_nonempty (g : Grid R S) : Nonempty ι := by
-  by_contra! h
-  exact zero_ne_one (α := S) (by rw [← map_zero g, ← map_one g, Subsingleton.elim 0 1])
 
 end Grid
 
@@ -178,24 +167,10 @@ end
 
 namespace Space.Sub
 
-/-- Pointwise image. -/
-def image (u : Y ⟶ X) : X.Sub where
-  mem x := ∃ y, u y = x
-  map_mem g _ h := by
-    choose y e using h
-    exact ⟨Y.map g y, (u.natural g y).trans (congrArg _ (funext e))⟩
-
 /-- Equalizer. -/
 def equalizer (u v : X ⟶ Y) : X.Sub where
   mem x := u x = v x
   map_mem g _ h := by rw [u.natural, v.natural]; exact congrArg _ (funext h)
-
-@[simp] lemma equalizer_apply (u v : X ⟶ Y) {T} (x : X T) :
-    equalizer u v x ↔ u x = v x := Iff.rfl
-
-instance : OrderBot X.Sub where
-  bot := ⟨fun _ => False, fun g _ h => h g.arity_nonempty.some⟩
-  bot_le _ _ _ := False.elim
 
 lemma map_mem_of_large (U : X.Sub) (g : Grid R S) (x : ∀ i, X (R i))
     (h : g.Large (fun i => U (x i))) : U (X.map g x) := by
@@ -222,11 +197,6 @@ instance : SemilatticeSup X.Sub where
 
 @[simp] lemma sup_apply (U V : X.Sub) {T} (x : X T) :
     (U ⊔ V : X.Sub) x ↔ U x ∨ V x := Iff.rfl
-
-instance : DistribLattice X.Sub where
-  le_sup_inf U V W _ x := by simp [or_and_left]
-
-instance : BoundedOrder X.Sub where
 
 end Space.Sub
 
@@ -269,9 +239,6 @@ namespace Line
 
 variable (L : Line X)
 
-@[simp] lemma act_one_id (x : X D) : L.act (.one (.id A D) x) = 1 :=
-  Units.ext (L.proj (fun _ : Unit => D) () _)
-
 lemma map_sect_one {s : X.Fn} (hs : s ∈ L.sects) (f : D →ₐ[A] S) (x : X D) :
     s (X.mapOne f x) = (L.act (.one f x) : S) * f (s x) :=
   hs (.one f x)
@@ -284,9 +251,6 @@ def Grid.preOne (g : Grid P S) (f : ∀ i, R i →ₐ[A] P i) : Grid R S :=
   Grid.thenMap (fun i => (f i).comp (Grid.proj R i)) g
 
 variable (g : Grid P S) (f : ∀ i, R i →ₐ[A] P i) (x : ∀ i, X (R i))
-
-@[simp] lemma Grid.preOne_apply (z : ∀ i, R i) :
-    g.preOne f z = g (fun i => f i (z i)) := rfl
 
 lemma Space.map_preOne :
     X.map (g.preOne f) x = X.map g (fun i => X.mapOne (f i) (x i)) := by

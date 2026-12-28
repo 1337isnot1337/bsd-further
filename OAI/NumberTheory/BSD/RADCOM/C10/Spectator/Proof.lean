@@ -399,7 +399,7 @@ theorem Spectator.Face.spread_vObj (f : Face C R J D E) (g : Prog s Ω)
 namespace Portfolio.Record.StageLaw
 variable
   {I : Type 1} [Preorder I]
-  {G : Sheet} [G.Length] [G.Complete] [G.Tensor] [G.Rectangle]
+  {G : Sheet} [G.Length] [G.Tensor] [G.Rectangle]
   {Φ : s.N.Map G} [Φ.Sym] [Φ.PP]
   {d : Portfolio s Ω I} {r : d.Record Φ} {S : Slots Φ}
   (hr : r.StageLaw S)
@@ -451,7 +451,7 @@ theorem spectator_pObj (hz : 0 < z.src.rk) (i : I)
 Start with penalties at some stage. Any evaluation in either word
 can be taken at some common later stage with the penalties.
 Testing evaluations on either side thus gives the pressure identity.
-Then use density for visible targets.
+Density approximates the given visible targets, so we need no completeness assumption.
 -/
 
 variable [IsDirectedOrder I]
@@ -492,7 +492,7 @@ theorem pstep (hz : 0 < z.src.rk) {i : I}
 
 open OAI.NumberTheory.HeckeWeil.AR
 
-omit [IsDirectedOrder I] [G.Complete] in
+omit [IsDirectedOrder I] in
 theorem host_rank :
     (S.host C y).rk = y.src.rk := by
   let a := Function.Embedding.refl C
@@ -504,7 +504,7 @@ theorem host_rank :
   change (((d.prog i).Cf.letter C y.src).rk / (d.prog i).wt C) = _
   rw [Prog.rk_letterCf, mul_div_cancel_left₀ _ ((d.prog i).wt_pos C).ne']
 
-variable [G.ProductLength] [Nonempty R]
+variable [G.Ranked] [G.ProductLength] [Nonempty R]
 
 open Filter
 
