@@ -99,7 +99,6 @@ lemma fixed {F : Frame S} {U : Set F.M} (h : IsCell U)
 def action : Action S L (A M l) where
   e := cut M l
   univ _ _ := component_ext fun i => by rw [component_cut M l .univ, (M i).act.univ]
-  empty _ _ := component_ext fun i => by rw [component_cut M l .empty, (M i).act.empty, map_zero]
   cut F _ _ _ h _ :=
     component_ext fun i => by
       rw [map_add, component_cut M l h.left, component_cut M l h.flip.left,
@@ -109,8 +108,6 @@ def action : Action S L (A M l) where
       rw [component_cut M l h, component_cut M l g, component_cut M l (h.inter g),
         (M i).act.inter F h g]
   one F _ h g := component_ext fun i => by rw [component_cut M l h, map_one, (M i).act.one F h g]
-  one_zero F _ h g :=
-    component_ext fun i => by rw [component_cut M l h, map_one, map_zero, (M i).act.one_zero F h g]
   mul F _ _ _ h g j k _ _ hx hy :=
     component_ext fun i => by
       rw [component_cut M l j, map_mul, (M i).act.mul F h g j k (fixed h hx i) (fixed g hy i)]
