@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Hom
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
@@ -26,11 +27,9 @@ def conjEndAlg : X.End ≃ₐ[K] Y.End where
     rw [arr_conjEnd, Hom.arr_algebraMap, Hom.arr_algebraMap]
     rw [← comp_assoc, comp_sca c t.src, smul_comp, h.comp_inv, smul_id, t.tgt]
 
-@[simp] theorem conjEndAlg_apply (a : X.End) : h.conjEndAlg K t a = h.conjEnd t a := rfl
 @[simp] theorem conjEndAlg_symm_apply (b : Y.End) :
     (h.conjEndAlg K t).symm b = (h.conjEnd t).symm b := rfl
 
 end Arr.Iso
-
 
 end OAI.NumberTheory.BSD.RADCOM.Sheet

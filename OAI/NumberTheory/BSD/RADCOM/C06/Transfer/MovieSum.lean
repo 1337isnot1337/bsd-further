@@ -65,7 +65,7 @@ variable [C.Length] {M : Meter W} {cash : Cash E M.Q}
 namespace Origin
 variable {x : Movie d E}
 
-theorem sum [JetLaw] (h : x.Origin M cash) (s₁ : x.Star M cash S) (s₂ : x.Star M cash T)
+theorem sum (h : x.Origin M cash) (s₁ : x.Star M cash S) (s₂ : x.Star M cash T)
     : x.Star M cash (S ⊞ T) := by
   have b₁ (s) : (x.window S s).Basic s S.rk := s₁.valid.basic s
   have b₂ (s) : (x.window T s).Basic s T.rk := s₂.valid.basic s

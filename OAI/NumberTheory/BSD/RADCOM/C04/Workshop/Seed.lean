@@ -63,7 +63,7 @@ lemma charged : E.T.Charged C := by
   rw [←Win.len_val, E.beta _ _ _ _ _ (ht v hv)]
   rfl
 
-lemma pcut_fill [CutAPI.{1}] (d : Dim M) {p q : Nat.Primes} (hpq : p ≠ q)
+lemma pcut_fill (d : Dim M) {p q : Nat.Primes} (hpq : p ≠ q)
     {w s t} (hs : 0 ≤ s) (ht : 0 ≤ t) (hw : s+t = w) :
     E.T.pcut d p s w ⊔ E.T.pcut d q t w = ⊤ := by
   have hp : s ≤ w := hw ▸ le_add_of_nonneg_right ht
@@ -99,7 +99,7 @@ lemma cross (d) (v : FinPlace F) (hp : Unram K v.1)
   rw [← Win.val_le_val, E.beta_precise _ _ _ _ ht ha, E.beta_precise _ _ _ _ ht hb']
   exact E.monotone_project _ _ _ _ _ (BoxLaws.box_cross d hp (E.place v) g b k hb hh ht hlt)
 
-lemma beta_le [AngleAPI.{1,0}] (d w B g v t) :
+lemma beta_le (d w B g v t) :
     E.T.beta d w B g v t ≤ (E.T.arith d w).red v t (E.T.slot d w B g) := by
   rcases le_total t 0 with ht | ht
   · exact le_of_eq ((Win.subsingleton _ ht).allEq ..)
@@ -115,7 +115,7 @@ lemma len_beta (d) (v : FinPlace F) {B : Box} {w}
   rw [← Win.len_val, E.beta _ _ _ _ _ ht]
   exact Model.len_beta _ _ _ (hw.trans (by rw [ws]; exact le_max_left ..)) ht
 
-lemma red_slot [AngleAPI.{1,0}] (d) (v : FinPlace F) {B : Box} {w}
+lemma red_slot (d) (v : FinPlace F) {B : Box} {w}
     (hw : B.h * lg v.1 ≤ w) (g t) :
     (E.T.arith d w).red v t (E.T.slot d w B g) = E.T.beta d w B g v t := by
   rcases le_total t 0 with ht | ht
@@ -125,7 +125,7 @@ lemma red_slot [AngleAPI.{1,0}] (d) (v : FinPlace F) {B : Box} {w}
   rw [E.len_beta d v hw g ht, Arith.len_red _ _ _ ht]
   exact mul_le_mul_of_nonneg_left (E.len_slot_le ..) ht
 
-lemma kill [AngleAPI.{1,0}] (d) (v : FinPlace F)
+lemma kill (d) (v : FinPlace F)
     {w u s} {B : Box} (hw : B.h * lg v.1 ≤ w) (hu : 0 ≤ u) (hs : 0 ≤ s) (hs' : u+s ≤ w) (g)
     {t} (hle : t ≤ (s - B.h * lg v.1) * B.nuLo) :
     ((E.T.rad d v.1 s w u).loc v t).map ((E.T.arith d w).red v t (E.T.slot d w B g)) = ⊥ := by
@@ -178,7 +178,7 @@ lemma betaData : E.T.BetaData where
   radial_beta_deep := fun v _ => E.radial_beta_deep v
   radial_mat := fun v _ _ _ _ _ hu _ => E.radial_mat v hu
 
-lemma seed [CutAPI.{1}] (hc : 0 < C) : E.T.Seed where
+lemma seed (hc : 0 < C) : E.T.Seed where
   toAct := E.act
   toBetaData := E.betaData
   charged := ⟨C, hc, E.charged⟩

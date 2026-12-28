@@ -44,10 +44,10 @@ end
 
 open Coh
 section
-variable {W : Coh} [W.Coords] [BackAPI] {p : Param} {E : Curve}
+variable {W : Coh} [W.Coords] {p : Param} {E : Curve}
   {L : Lodge W (Labels E p)} {pr : Nat.Primes}
 
-theorem pure_same [JetShortenAPI] (lg : L.Good (W.place pr))
+theorem pure_same (lg : L.Good (W.place pr))
     (t : Fin p.d → ℝ) (u e) :
     let H := pure W p E t (A p)
     len (layer H L.K (E.stageSites p) u e) =
@@ -60,7 +60,7 @@ theorem pure_same [JetShortenAPI] (lg : L.Good (W.place pr))
       rw [Ob.full_one, mul_one, zero_add]; exact eq ..)
   rwa [Ob.rk_one, mul_one] at tr
 
-theorem pure_rank [JetLaw] [Affordable.API] (lg : L.Good (W.place pr))
+theorem pure_rank [Affordable.API] (lg : L.Good (W.place pr))
     (t : Fin p.d → ℝ) (hn : Noon E p L) :
     let H := pure W p E t (A p)
     len (layer H L.K (E.stageSites p) 0 (gate p)) ≤
@@ -72,7 +72,7 @@ theorem pure_rank [JetLaw] [Affordable.API] (lg : L.Good (W.place pr))
   rw [zero_add]
   exact (bound r x hx).2
 
-theorem site [JetLaw] [BackLocal] [Affordable.API] [JetShortenAPI]
+theorem site [Affordable.API]
     (hp : E.Good pr) (hn : Noon E p L)
     {J : Hz W p E.dyadic} {B f} {t}
     (hz : L.Z = sectors p E J) (j : J.Good)
@@ -96,8 +96,8 @@ theorem site [JetLaw] [BackLocal] [Affordable.API] [JetShortenAPI]
 end
 
 public theorem supply
-    [BackAPI] [Mix.PacketAPI] [Mix.MarkerAPI] [Mix.DisplaceAPI]
-    [JetLaw] [BackLocal] [Affordable.API] [JetShortenAPI] : Shelf where
+    [Mix.PacketAPI] [Mix.MarkerAPI] [Mix.DisplaceAPI]
+    [Affordable.API] : Shelf where
   secure M _ _ _ sat p k hk t pr hp L hz hn := by
     obtain ⟨_, _, d⟩ := exists_transport M p sat hk t
     rw [← actual_sectors M p hk] at hz

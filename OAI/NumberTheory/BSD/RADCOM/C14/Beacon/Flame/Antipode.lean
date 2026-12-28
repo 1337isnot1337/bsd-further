@@ -16,7 +16,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.Coh.Book.Enc
 open OAI.NumberTheory.ShaFiniteness OAI.NumberTheory.HeckeWeil AR Information Sheet
 
 /-- Adjacent complementary cuts force the cone sum to have score zero. -/
-private theorem reflected_sum_zero {X : Type*} [Flags X] [CutTheory X] [ScoreTheory X]
+private theorem reflected_sum_zero {X : Type*} [Flags X]
     (g h : Levels) (x y : X) (p : g.Supports x) (q : h.Supports y)
     (r : ∀ i : Fin g.n, ∃ j : Fin h.n, h j.castSucc = -g i.succ ∧ h j.succ = -g i.castSucc)
     (lo : h.lo = -g.hi) (hi : h.hi = -g.lo)
@@ -52,7 +52,7 @@ private theorem reflected_sum_zero {X : Type*} [Flags X] [CutTheory X] [ScoreThe
       exact (q.gap j (by rw [l]; linarith) (a.trans u.ge)).le
     exact antitone_cut _ a
 
-public theorem antipode {W : Coh} [W.Metric] [BackAPI] {K : W.Book} [Laws K] {α γ : Type}
+public theorem antipode {W : Coh} [W.Metric] {K : W.Book} [Laws K] {α γ : Type}
     (e : K.Enc α) (q : Param) {r : α → γ} (hr : Uniform r) (g : Levels) :
     ∃ y, W.TestF e.box y ∧
       (e.scaled q r).rnd g + y = (W.H e.box).anchor 0 := by

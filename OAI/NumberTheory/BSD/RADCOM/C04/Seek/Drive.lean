@@ -248,8 +248,6 @@ private lemma budget_low (hb : s.Fares β) (i : Fin g) :
 
 /-! ## Edge construction and route -/
 
-variable [AngleAPI.{1,0}]
-
 private lemma drive_edge (hc : s.Legal c) (hb : s.Fares β) (hi : i.succ ∈ todo) :
     ∃ d M y, s.Legal d ∧
       s.Edge (s.road β c todo) (s.road β d (todo.erase i.succ)) i.succ (β i.succ) M y := by

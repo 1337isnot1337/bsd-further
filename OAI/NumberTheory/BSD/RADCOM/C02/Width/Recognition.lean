@@ -25,7 +25,7 @@ namespace Width
 variable {F : NF} {M : WeightPlan} {C : ℝ}
 
 open MeasureTheory Set in
-private lemma size_path {X : Type*} [BT X] [LawTheory X] (x : ℝ → X) (m : ℝ)
+private lemma size_path {X : Type*} [BT X] (x : ℝ → X) (m : ℝ)
     (low : ∀ t, 0 ≤ x t) (high : ∀ t, 0 ≤ t → x t ≤ anchor t)
     (tail : ∀ s, 0 ≤ s → ∀ u, 0 ≤ u → x (s+u) ⊔ anchor s = shift (x u) s)
     (length : ∀ t, 0 ≤ t → AR.len (x t) = t * m)
@@ -64,10 +64,9 @@ private lemma size_path {X : Type*} [BT X] [LawTheory X] (x : ℝ → X) (m : �
 /-- Bundle of inputs for internal use. -/
 class Inputs : Prop where
   recg : RecognitionAPI.{1}
-  displ : DisplAPI.{1}
   digit : DigitAPI
 
-attribute [scoped instance] Inputs.recg Inputs.displ Inputs.digit
+attribute [scoped instance] Inputs.recg Inputs.digit
 
 def Usable (R : Request F M) (N : Modulus) (p : Nat.Primes) : Prop :=
   R.B.h * lg p ≤ N.width

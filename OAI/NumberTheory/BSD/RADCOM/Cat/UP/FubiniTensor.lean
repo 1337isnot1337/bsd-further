@@ -84,10 +84,4 @@ theorem fubini_strictData : (fubini U V z C).StrictData := by
 instance : (fubini U V z C).Sym := fubini_strictData.sym
 instance : (fubini U V z C).StrictMul := fubini_strictData.strictMul
 
-instance [∀ w, (C w).Tag] : (fubini U V z C).StrictTag where
-  enter x r _ := by
-    obtain ⟨X,hx,rfl⟩ := ob_lift x
-    rw [← arr_enter hx, fubini_arr (hx.enter r), fubini_ob hx, ← arr_enter hx.outer]
-    exact arr_congr (hx.inner.mono fun _ h => arr_enter h r)
-
 end OAI.NumberTheory.BSD.RADCOM.Sheet.UP

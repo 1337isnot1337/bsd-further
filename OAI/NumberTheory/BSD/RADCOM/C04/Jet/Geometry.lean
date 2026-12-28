@@ -103,16 +103,4 @@ def HasCharts : Prop :=
 
 end Page
 
-class GeometryAPI : Prop where
-  geometry {T : First} [T.Valid] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι}
-    : p.Valid → p.Geometry
-  charts {T : First} [T.Valid] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι] {p : Page T E ι}
-    : p.Valid → p.HasCharts
-
-variable [GeometryAPI] [T.Valid] {p : Page T E ι}
-
-lemma Page.Valid.geo (hp : p.Valid) : p.Geometry := GeometryAPI.geometry hp
-
-lemma Page.Valid.charts (hp : p.Valid) : p.HasCharts := GeometryAPI.charts hp
-
 end OAI.NumberTheory.BSD.RADCOM.Jet

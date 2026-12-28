@@ -3,7 +3,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Grade.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Origin
 public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Transport
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Rigid
 import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.MovieSum
 import OAI.NumberTheory.BSD.RADCOM.C06.PP.Cost
@@ -31,7 +31,6 @@ variable [C.Length] {M : Meter W} {cash : Cash E M.Q}
 namespace Origin
 
 variable [W.Scaled]
-  [JetLaw] [PacketRF.Pricing] [WallTheory]
   {x : Movie d E} (h : x.Origin M cash)
 
 include h

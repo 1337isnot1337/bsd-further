@@ -30,8 +30,6 @@ theorem Simple.on_univ (hx : Simple x) : SimpleOn univ x := ⟨hx, fun _ => triv
 theorem SimpleOn.shift (hx : SimpleOn D x) (a : ℝ) : SimpleOn D (shift x a) :=
   ⟨hx.simple.shift a, fun t => by rw [cut_shift]; exact hx.mem _⟩
 
-variable [CutTheory X]
-
 theorem SimpleOn.top_mem (hx : SimpleOn D x) : ⊤ ∈ D := by
   obtain ⟨t, ht⟩ := hx.simple.top_mem
   exact ht ▸ hx.mem t
@@ -78,8 +76,6 @@ theorem SimpleOn.spread_run
     apply (h₁.simple.spread_inf_sup h₂.simple hf (fun t => hs _ (h₁.mem t) _ (h₂.mem t))).trans
     rw [a.simple.spread_shift hf, b.simple.spread_shift hf]
     exact (le_of_eq (by ring)).trans ih
-
-variable [ScoreTheory X]
 
 theorem SimpleOn.cadd (hx : SimpleOn D x) (hy : SimpleOn D y) (hD : IsSublattice D)
     : SimpleOn D (cadd x y) := by

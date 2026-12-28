@@ -29,8 +29,6 @@ universe u
 
 open C08.Approx
 
-variable [VenueTask]
-
 private theorem split_equiv
     (C : Sheet) [C.Tensor] [C.Rectangle] [C.Length] [C.ProductLength] [C.Ab] [C.Complete]
     {ι : Type u} [Small.{1} ι]

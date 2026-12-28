@@ -47,7 +47,6 @@ lemma smul_comp (g : GQ) (a : Emb L) (f : K →+* L) :
     (g • a).comp f = g • a.comp f := rfl
 
 def alg [CharZero K] : Emb K ≃ (K →ₐ[ℚ] QB) := RingHom.equivRatAlgHom K QB
-@[simp] lemma alg_apply [CharZero K] (a : Emb K) (x : K) : alg a x = a x := rfl
 
 variable [NumberField K]
 

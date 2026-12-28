@@ -112,19 +112,6 @@ def stretch (S : Type) {I : Type} (π : Λ → Equiv.Perm I) (s : Λ) :
     Equiv.Perm (S × I) :=
   Equiv.prodCongr (.refl S) (π s)
 
-/-- The unconditional part, with no approximation or dispersion hypotheses. -/
-class RecordLaws : Prop where
-  exists_display {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact]
-      [C.Length] [C.Complete] [C.ProductLength]
-      {J Λ : Type} [Fintype J] [Fintype Λ] {t : Test C J}
-      (ht : t.Valid) (X : C.Stack Λ) (π : Λ → Equiv.Perm J) :
-    ∃ d : Display t X π, d.Valid
-  laws {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact]
-      [C.Length] [C.Complete] [C.ProductLength]
-      {J Λ : Type} [Fintype J] [Fintype Λ] {t : Test C J}
-      {X : C.Stack Λ} {π : Λ → Equiv.Perm J} {d : Display t X π} (hd : d.Valid) :
-    d.Laws
-
 /-- Accuracy conclusion, uniform in category, test and flags. -/
 def Works (S : Type) [Fintype S] (K ε η : ℝ) (m n : ℕ) : Prop :=
   ∀ {C : Sheet} [C.Ab] [C.Tensor] [C.Rectangle] [C.Biexact]

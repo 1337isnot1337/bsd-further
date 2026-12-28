@@ -41,7 +41,7 @@ variable [Fintype κ]
 
 universe u v
 
-private lemma disjoint_biSup [AngleAPI.{u,v}] {ι : Type v} {ν : ι → ℝ}
+private lemma disjoint_biSup {ι : Type v} {ν : ι → ℝ}
     {A : Arith.{u} ν} {i z} {x : κ → A.L}
     (h : iSupIndep (fun j => A.red i z (x j))) (j) :
     Disjoint (A.red i z (x j)) (A.red i z (⨆ k, ⨆ (_ : k ≠ j), x k)) := by
@@ -113,7 +113,7 @@ lemma thumb_sep [DecidableEq κ]
   filter_upwards [h.sum_sizes i d hd hs] with k hk
   exact (h.thumb_sticker i v.1 P d (e k hk) j l).trans (by split <;> rfl)
 
-variable [T.Valid] [AngleAPI.{1, 0}]
+variable [T.Valid]
 
 lemma finger_red (hw : Wide v.1 z w B) (g)
     {P} (hP : P ∈ E.rational T.K) (d) :
@@ -203,7 +203,7 @@ public lemma Valid.cone_le_front (h : p.Valid) (i : ι) (hw : B.mass ≤ w) (hab
 
 namespace Germ
 
-variable [AngleAPI.{1, 0}] (h : p.Germ v) (i : ι)
+variable (h : p.Germ v) (i : ι)
 include h
 
 lemma free {P : κ → E.Point KB} {B : κ → Box} {I : Band}
@@ -265,7 +265,7 @@ lemma local_laws : p.Local w v i where
 end Germ
 end Page
 
-public theorem Page.Valid.local_laws [AngleAPI.{1, 0}]
+public theorem Page.Valid.local_laws
     {T : First} [T.Valid] {E : Curve} {ι : Type} [Fintype ι] [DecidableEq ι]
     {p : Page T E ι} (hp : p.Valid) (w : ℝ)
     (v : T.Place) (hg : E.PGood v.1) (hu : Unram T.K v.1) (i) : p.Local w v i :=

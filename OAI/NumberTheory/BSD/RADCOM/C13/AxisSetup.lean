@@ -20,8 +20,8 @@ private lemma axes {d} (hd : 0 < d) : PhaseV.Axes (Y d) :=
 public theorem translate
     [OpenBank] [LoomTheory] [MarkerAPI] [PacketAPI] [DisplaceAPI] [Grade]
     [VMark.PECTheory] [Pen.Laws] [Match.Service] [CostTheory] [Amp.Service]
-    [Vertical.Service] [PhaseRF.PushThm] [JetLaw]
-    [Coh.HJetAPI] [VMark.JointTheory] [PhaseV.MaskTheory]
+    [Vertical.Service] [PhaseRF.PushThm]
+    [VMark.JointTheory] [PhaseV.MaskTheory]
     : Translate where
   translates := by
     intro T _ _ _ W D _ _ _ _ _ _ Ps _ _ G i _ Q R K n M _ _ _ setup h cal aligned

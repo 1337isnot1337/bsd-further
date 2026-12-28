@@ -51,8 +51,6 @@ lemma take_iSup' [Nonempty ι] (f : ι → h.Batch) :
   rw [take, lim_join, h.epi.comap_iSup]
   rfl
 
-variable [GeometryAPI]
-
 lemma take_bot : h.take (fun _ => ⊥) = s.stem x := by
   rw [take, h.Y.cone.lim_bot]
   exact h.ker
@@ -148,7 +146,7 @@ def swatch (x : TI) (q : s.Addr) (β : ℝ) (B : Box) : s.L := s.stem x ⊔ stri
 def swatchC (x : TI) (c : FA.Color s.E k) (q : s.Addr) (β : ℝ) (B : Box) : s.L :=
   s.stem x ⊔ strictCut (s.tint c q β B) 0
 
-variable {q : s.Addr} [GeometryAPI]
+variable {q : s.Addr}
 
 lemma tint_listed (hw : B.mass ≤ s.p.W) (hq : q.Test) (hb : 0 < β) (c : FA.Color s.E k) :
     s.Z (s.tint c q β B) :=
@@ -169,7 +167,6 @@ lemma swatch_le {y} (hx : s.p.Index s.E x) (hy : s.p.Index s.E y)
     s.swatch x q β B ≤ s.swatch y q β B :=
   sup_le_sup (s.stem_mono hx hy h) le_rfl
 
-omit [GeometryAPI] in
 lemma named (P : s.Ax → s.Pt) (hP : ∀ i, P i ∈ s.E.labels) :
     ∀ᶠ i in s.U, Named (s.tape i) (horiz _ P) :=
   (s.n_top.eventually (s.names_eventually hP)).mono fun _ hi => named_horiz (hi 1)
@@ -184,9 +181,8 @@ variable (h : Hatch s x)
 def dye (c : Find.Color s.E) (a : s.Patch) (β : ℝ) (B : Box) (r : ℝ) : s.L :=
   h.take (fun i => (h.page i).level (s.p.w x) B (colorsOf _ c) (horiz _ a.label) (a.coef β) r)
 
-variable [GeometryAPI] {q : s.Addr} {a : s.Patch}
+variable {q : s.Addr} {a : s.Patch}
 
-omit [GeometryAPI] in
 lemma dye_colors (k : ℕ) (a β B r) :
     h.dye .all a β B r = ⨆ c, h.dye (.single k c) a β B r := by
   unfold dye

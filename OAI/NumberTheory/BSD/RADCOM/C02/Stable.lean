@@ -21,7 +21,7 @@ open OAI.NumberTheory.HeckeWeil AR G
 open OAI.NumberTheory.Transcendence.Schanuel.CAT.UL
 
 variable {P : Type} {ν : P → ℝ}
-variable [RescaleAPI.{1}] [ResetAPI]
+variable [RescaleAPI.{1}]
 
 structure Stable (ok : Stage ν → Prop) : Prop where
   trim {T} : ok T → ok T.trim

@@ -139,7 +139,7 @@ theorem Pixel.tensR (p : Pixel F X l r)
 
 end spectator
 
-variable [Eul.GramTheory] {s : Finset ℕ} {c : HMat ℕ} (f : F.Fine) (y : Y.Good) (hs : s ⊆ F.supp)
+variable {s : Finset ℕ} {c : HMat ℕ} (f : F.Fine) (y : Y.Good) (hs : s ⊆ F.supp)
 include f y hs
 
 theorem cutGram_slice (x : F.FlatCut X) {b} (hb : b ∈ (F.slice s c).dom)

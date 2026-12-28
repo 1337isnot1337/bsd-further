@@ -4,7 +4,7 @@ import OAI.NumberTheory.BSD.RADCOM.C07.B.Masks.Panel
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.MaskPEC
 public import OAI.NumberTheory.BSD.RADCOM.C07.B.VMark.JointTheory
 public import OAI.NumberTheory.BSD.RADCOM.C07.A.Proof.Main
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetAPI
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.HJetProof
 import OAI.NumberTheory.BSD.RADCOM.C07.A.FracBasic
 import OAI.NumberTheory.BSD.RADCOM.C07.E.Rectangle
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Product
@@ -77,7 +77,7 @@ variable {T : Tower} [T.Laws] [T.Levels] [T.Bridge] {W : Coh} [W.Coords]
 
 namespace Panel
 
-variable [Pen.Laws] [Coh.HJetAPI]
+variable [Pen.Laws]
   {v : PhaseV T W P G} {y z : Finset ℕ} {c : ℝ} {m : Pairing T.E.dyadic}
   (h : Panel v y z c m)
   {A C D : HMat ℕ} {U : Set (Z G)} {e : Event}
@@ -164,7 +164,7 @@ lemma masked (he : e.Valid B m.s) (hu : MeasurableSet U) :
 
 end Panel
 
-variable [Pen.Laws] [Coh.HJetAPI]
+variable [Pen.Laws]
   [VMark.JointTheory] [VMark.PECTheory]
 
 section

@@ -121,7 +121,7 @@ lemma Match.pulse_short (m : D.Match pt) (zero : pt X.o = 0) (p : D.Align z y)
   unfold errInc at c
   linarith
 
-lemma Match.err_long (m : D.Match pt) [LawTheory Z] [StrikeAPI]
+lemma Match.err_long (m : D.Match pt)
     (tight : ∀ a : Z, Tight a) (zero : pt X.o = 0) (p : D.Align z y)
     (ht : 0 < t) (r : pt z = ray t) (hx : D.Gen x) (len_x : len (pt x) = D.v x)
     (nn : 0 ≤ pt x)

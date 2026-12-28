@@ -12,7 +12,7 @@ open Sheet Eul
 
 variable
   {T : Tower} {C : Sheet}
-  [T.Laws] [Pen.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB] [GramTheory]
+  [T.Laws] [Pen.Laws] [C.Tensor] [C.Reg] [C.Linear KB] [C.Compatible KB]
 variable
   {Y : Tests T C} {P : C.Ob → Prop} {ν : C.Ob → ℝ} {J : PSys} {F : Pen T C} {w : HMat ℕ} {i : ℕ}
 

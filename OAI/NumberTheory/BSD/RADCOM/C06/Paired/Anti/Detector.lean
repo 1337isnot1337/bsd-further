@@ -84,11 +84,11 @@ lemma vgaze : (L.vGaze m.finish).Valid (L.vert.obj m.finish) wide := by
   rw [H.finish_diag L.seat.pin.pair_sw.left, H.finish_diag L.seat.pin.pair_sw.right] at c
   exact ⟨H.k.s_pos',c⟩
 
-lemma hfam [HJetAPI] :
+lemma hfam :
     IsFanFam ⊥ (L.axisH L.target).full (zAxes p) L.target.diagonal L.hPacket :=
-  W.fam_hdyAt _ H.good H.pos.le H.target_dp (Finset.Subset.refl _) (fun _ => H.seat.color_mem)
+  W.fam_hdyAt (a := .M) _ H.good H.pos.le H.target_dp (Finset.Subset.refl _)
 
-lemma hgaze [HJetAPI] : L.hGaze.Valid (L.axisH L.target) 100 := by
+lemma hgaze : L.hGaze.Valid (L.axisH L.target) 100 := by
   have c := H.hfam.compat L.xa L.ya L.ane
   rw [H.target_diag L.seat.pin.pair_sw.left, H.target_diag L.seat.pin.pair_sw.right] at c
   exact ⟨H.k.c_pos',c⟩
@@ -97,7 +97,6 @@ lemma net_hi (hu : u.DP (yAxes p)) :
     (L.net u).hi = ((L.vert.obj u) * L.axisH L.target).full := by
   rw [H.vobj hu, axisH, Place.red_mul_red]; rfl
 
-section
 private lemma hbun : W.Bundle (W.horiz T.E L.target) :=
   (W.neutral_horiz T.E H.target_dp.toPD).bundle
 
@@ -120,13 +119,11 @@ lemma net_y (hu : u.DP (yAxes p)) (hi : i ∈ yAxes p) (g d) :
     H.ses.strong.full.le hu.wallPD.valid (.axis hi) ..⟩ H.hbun]
   rfl
 
-variable [HJetAPI]
-
 lemma net_z (hu : u.DP (yAxes p)) (hi : i ∈ zAxes p) (g d) :
     (L.net u).z i g d = (L.vert.obj u).full * L.hPacket i g d := by
   unfold net
   rw [Loom.locNet_z _ H.pos.le (v.q.bundle_S ..) ⟨H.hbun,
-    (((W.fam_hdy T.E H.target_dp (Finset.Subset.refl _) (fun _ => H.seat.color_mem)).fan hi).le_hi ..)⟩,
+    (((W.fam_hdy T.E H.target_dp (Finset.Subset.refl _)).fan hi).le_hi ..)⟩,
     H.vobj hu]
   rfl
 
@@ -145,8 +142,6 @@ lemma detector_cross (hu : u.DP (yAxes p)) (r) :
   obtain ⟨x,b,e⟩ := H.box hu r.b
   refine ⟨x ⊔ L.vRect u r, sup_le b (H.vRect_le hu r), ?_⟩
   rw [H.detector_eq hu, e, Ob.cross, Ob.cross, Cut.sup_mul_cut, sup_assoc]
-
-end
 
 variable [T.Laws] [T.Levels] [T.Bridge] [W.TorComplete] [VMark.PECTheory]
 
@@ -173,7 +168,7 @@ lemma le_cut (hu : u.DP (yAxes p)) {U : ℕ → Set Site}
   exact (H.law hu).le_span L.active_sub (fun _ hr => hr.1.1)
     (by rwa [H.net_hi hu]) (fun r hr => le r hr.1 hr.2)
 
-lemma cut_rectangle [HJetAPI] (hu : u.DP (yAxes p)) {r} (hr : L.Gen r)
+lemma cut_rectangle (hu : u.DP (yAxes p)) {r} (hr : L.Gen r)
     (hb : r.b = L.k.B) :
     L.cut L.target u ≤ (L.vert.obj u).cross (L.axisH L.target) (L.vRect u r) (L.hRect r) := by
   apply (H.cut_detector hu hr).trans
@@ -270,8 +265,6 @@ lemma matched {r} (hr : L.Gen r) :
   · simp only [zAxes, Pin.pair, Finset.image_insert, Finset.image_singleton,
       Finset.sup_insert, Finset.sup_singleton, ix, hRect]
 
-variable [HJetAPI]
-
 lemma stroke_kills (j) : L.stroke.im ≤ L.hGaze.rect j := by
   obtain ⟨g,d,mat,eq⟩ := H.matched (H.quarter j)
   rw [L.label_quarter] at mat
@@ -289,8 +282,6 @@ lemma seen [W.TorComplete] [VMark.PECTheory] (j) :
     exact le
   · rw [wall, Arr.im_mul, Ob.im_id]
     exact le_sup_of_le_right (mul_le_mul_right (H.stroke_kills j) _)
-
-variable [HWallsAPI] [WallDetTheory]
 
 lemma turn {r} (hr : L.Gen r) (ne : L.label r ≠ 0) {s t} (pen : T.Pencil L.step s t) :
     Orients (L.axisH L.short) (L.axisH L.target) L.stroke (L.mark s) (L.mark t) (L.hRect r) := by
@@ -313,7 +304,6 @@ lemma turn_detector (hu : u.DP (yAxes p)) {r} (hr : L.Gen r) (ne : L.label r ≠
 
 variable [W.TorComplete] [VMark.PECTheory]
 
-omit [HJetAPI] [HWallsAPI] [WallDetTheory] in
 private lemma le_comap (hu : u.DP (yAxes p)) {B : W.C.Ob} {f : W.C.Arr}
     (on : f :ₒ B ⟶ (L.vert.obj u * L.axisH L.target)) (x : W.C.Cut) :
     x ≤ f.comap (L.cut L.target u) ↔

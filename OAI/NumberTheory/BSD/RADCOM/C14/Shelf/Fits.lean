@@ -14,7 +14,7 @@ open Addr
 
 variable {W : Coh} [W.Metric] {R ι κ : Type} [AddCommGroup R] [Fintype R]
   [Fintype ι] [Fintype κ]
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 variable {M : Type 1} [RankLat M] {p : Param} {L : Lodge W R}
   {v : W.Place} {t : Torch W R ι κ} {ρ err : ℝ}
   (b : Board M p L v t ρ err)
@@ -35,7 +35,7 @@ theorem stage : b.atlas.Loc (s ∪ {packet j}) (A * L.pkt) (e * b.left j) :=
 
 theorem host : f.host = W.H (A * L.pkt) := h.cheap.cheap.test.host
 
-variable [W.TensorCompat] [Coh.BackLocal]
+variable [W.TensorCompat]
 
 theorem change (hd : b.atlas.Loc s B d) : ∃ g, b.Fits j y s B d g := by
   obtain ⟨u, on, i, rfl⟩ := h.loc.bridge hd
@@ -65,7 +65,7 @@ end Fits
 
 open scoped unitInterval
 
-variable [W.TensorCompat] [Coh.BackLocal]
+variable [W.TensorCompat]
 
 theorem OK.mix (hy : b.OK j y) (hz : b.OK j z) (a : I) : b.OK j (chord y z a) := by
   obtain ⟨s, _, _, _, h⟩ := hy

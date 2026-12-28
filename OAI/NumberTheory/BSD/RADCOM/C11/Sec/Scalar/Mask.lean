@@ -3,6 +3,7 @@ module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Scalar.Deck
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Code.Weave
+import OAI.NumberTheory.BSD.RADCOM.EC.C11.CodeFacts
 
 /-!
 # Scalar degree: lane masks and changes of atlas
@@ -55,14 +56,14 @@ end SectCode
 
 variable [C.Linear KB] {I Λ : Type} [Fintype I] [Fintype Λ]
   (g : Grid V I Λ) (A B : Atlas I Λ) (x : I → ℤ)
-  [C.Reg] [CodeFacts]
+  [C.Reg]
 
 namespace Grid
 
 local notation "ρ" => g.curveReturn x 0
 local notation "S" => g.sec A x
 
-omit [C.Length] [C.Complete] [Fintype Λ] [C.Reg] [CodeFacts] in
+omit [C.Length] [C.Complete] [Fintype Λ] [C.Reg] in
 lemma mul_gen {H u a} (ha : (S H).Gen g.B ρ u a)
     (t) (m : V.End) (q : GridBase I Λ → KB)
     (hm : m * ρ t = ρ t * g.B q) :
@@ -94,7 +95,7 @@ lemma through_neg (hy : Y ≤ g.lane.cut s)
     have hz : (fun w ↦ q w * u w t) = 0 := by
       funext w
       by_cases hw : w.1 ∈ s
-      · have he := CodeFacts.code_neg (A.curveLine_twist x 0 H.isTwist w) (h _ hw)
+      · have he := code_neg (A.curveLine_twist x 0 H.isTwist w) (h _ hw)
         have z : u w = 0 := by simpa only [Atlas.curveCode, he] using! hu w
         simp [z]
       · simp [q,hw]
@@ -109,7 +110,6 @@ lemma through_neg (hy : Y ≤ g.lane.cut s)
   change (p ⊚ₜ (S H).eval t).arr z = 0
   rw [zero]; rfl
 
-omit [CodeFacts] in
 lemma le_of_sq {a b : ℝ} (c : ℝ)
     (h : ∀ (n : ℕ) [NeZero n], (n : ℝ)^2 * a ≤ (n : ℝ)^2 * b + c) :
     a ≤ b := by
@@ -212,7 +212,7 @@ private lemma lower_shift_error (hy : Y ≤ g.lane.cut s)
   let M (p : I → Γ) := B.curveLine x 0 G.L (i,p) - A.curveLine x 0 H.L (i,p)
   obtain ⟨D,-,hd⟩ := exists_superset_large (α := Γ) ∅ (fun j ↦ H.deg + A.width j x)
   have ex p : ∃ u ∈ code (M p), ∀ t ∈ D, u t ≠ 0 := by
-    obtain ⟨_, -, dis, u, hu, hz⟩ := CodeFacts.code_boost
+    obtain ⟨_, -, dis, u, hu, hz⟩ := code_boost
       ((B.curveLine_twist x 0 G.isTwist (i,p)).sub
         (A.curveLine_twist x 0 H.isTwist (i,p))) bound D
     exact ⟨u,hu, fun t ht e ↦ Finset.disjoint_left.mp dis ((hz t).mp e) ht⟩

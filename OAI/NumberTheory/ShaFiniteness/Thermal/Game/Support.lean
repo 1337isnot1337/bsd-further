@@ -127,7 +127,7 @@ lemma projectsCost_pair {y : F L} (hy : Lives D y) :
   constructor
   · exact ((continuous_ind (X := F L)).pair continuous_const).neg
   · intro x
-    have h := @integrable_layer_pair _ inferInstance _ (p x) y
+    have h := integrable_layer_pair (p x) y
     rw [e, integrable_indicator_iff measurableSet_Ioc] at h
     exact h.neg
   · intro x

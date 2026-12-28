@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Maps.Defs
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Factor
@@ -195,9 +196,6 @@ instance : (inclusion P).StrictAdd where
   fst _ _ _ _ := rfl
   snd _ _ _ _ := rfl
 end
-
-/-- Partial identity on the domain. -/
-abbrev incl (F : C.Map D) : C.Map C := inclusion F.Dom
 
 end Map
 

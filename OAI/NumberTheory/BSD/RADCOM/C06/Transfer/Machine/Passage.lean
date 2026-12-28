@@ -1,13 +1,13 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetLaw
+public import OAI.NumberTheory.BSD.RADCOM.C04.Horizontal.JetFinish
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Domain
 public import OAI.NumberTheory.BSD.RADCOM.C06.Transfer.Machine
 public import OAI.NumberTheory.BSD.RADCOM.C04.Fan.Passage
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Ultra
 public import OAI.NumberTheory.BSD.RADCOM.C04.Wall.Map
 public import OAI.NumberTheory.BSD.RADCOM.C04.Exact.LimitTheory
-public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.Pricing
+public import OAI.NumberTheory.BSD.RADCOM.C04.Packet.PricingProof
 public import OAI.NumberTheory.BSD.RADCOM.C03.Lit.DiagHere
 import OAI.NumberTheory.BSD.RADCOM.Cat.UP.LinkTensor
 import OAI.NumberTheory.BSD.RADCOM.C03.Limit.Relax
@@ -195,7 +195,7 @@ def Detects (C : Controls E) : Prop :=
       Z.Reg (k.S r.A r.B r.B.mass) (k.gridCut s r)) →
     k.Basic s c
 
-lemma exists_detects [PacketRF.Pricing] (E : Curve) : ∃ C : Controls E, Detects C := by
+lemma exists_detects (E : Curve) : ∃ C : Controls E, Detects C := by
   choose R hcnt hv hk using PacketRF.Pricing.controls E
   let C : Controls E := {
     tests := fun s => PRTest.grid '' R s
@@ -215,7 +215,7 @@ lemma grid {r : GridTest E} (hr : r.Valid s) :
   unfold PacketGrid.cell cellKer
   refine lat.rel_fjoin (.bot _) (fun j _ => p.linked hr.valid (hr.row _ j.property) _ _ _ _)
 
-lemma grid_price [PacketRF.Pricing] {r : GridTest E} (hr : r.Valid s) {t}
+lemma grid_price {r : GridTest E} (hr : r.Valid s) {t}
     (ht : ∀ᶠ i in U, (q i).gridPrice s r ≤ t) :
     V.Reg (p.out.S r.A r.B r.B.mass) (p.out.gridCut s r) ∧ p.out.gridPrice s r ≤ t := by
   let x := p.slot hr.valid r.B r.B.mass
@@ -226,14 +226,14 @@ lemma grid_price [PacketRF.Pricing] {r : GridTest E} (hr : r.Valid s) {t}
 variable (D : L.Const) [D.Coords]
 include D
 
-lemma basic [FreeUl U] [L.Here] [PacketRF.Pricing] [RFUITheory.{0}]
+lemma basic [FreeUl U] [L.Here] [RFUITheory.{0}]
     (hd : Detects C) : p.out.Basic s c := by
   apply hd (p.laws D)
   intro r hr
   obtain ⟨_,ht⟩ := h.bdd _ hr
   exact (p.grid_price (C.valid hr) ht).1
 
-lemma db_tendsto [JetLaw] {r : DBTest E} (hr : r.Valid s) :
+lemma db_tendsto {r : DBTest E} (hr : r.Valid s) :
     Tendsto (fun i => (q i).dbPrice r) U (𝓝 (p.out.dbPrice r)) := by
   let x := (p.slot hr.valid r.B r.w).g
   let y := D.link (W.η.ob (W.unary 0 r.c))
@@ -257,7 +257,7 @@ lemma db_tendsto [JetLaw] {r : DBTest E} (hr : r.Valid s) :
   rw [Map.UPLink.tgt_mul, yt] at rk
   exact rk.sub hc.len
 
-lemma price [JetLaw] [PacketRF.Pricing] {r : PRTest E} (hr : r.Valid s) {t}
+lemma price {r : PRTest E} (hr : r.Valid s) {t}
     (ht : ∀ᶠ i in U, (q i).price s r ≤ t) : p.out.price s r ≤ t := by
   cases r with
   | grid => exact (p.grid_price hr ht).2
@@ -288,7 +288,7 @@ lemma CanSend.cut (ht : CanSend L j x t) :
     (((L.rf P).upLink ht.fits).vertex j).g.Cut t (viaCut L j x t) :=
   viaCut_spec ht.fits ht.host
 
-lemma Controlled.canSend [FreeUl U] [L.Here] [PacketRF.Pricing] [RFUITheory.{0}]
+lemma Controlled.canSend [FreeUl U] [L.Here] [RFUITheory.{0}]
     (h : Controlled C U s q a c) (hd : Detects C) (D : L.Const) [D.Coords]
     (hA : (WallDom.rat s).Valid A) (hv : PacketRow s v) (B w g b) :
     CanSend L (.slot B w) (fun i => (q i).X A) (fun i => (q i).cut A B w v g b) := by

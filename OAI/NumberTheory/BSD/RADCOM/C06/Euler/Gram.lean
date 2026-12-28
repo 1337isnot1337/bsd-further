@@ -7,11 +7,12 @@ import OAI.NumberTheory.BSD.RADCOM.Pencil.ProdMap
 import OAI.NumberTheory.BSD.RADCOM.Pencil.JointPull
 import OAI.NumberTheory.BSD.RADCOM.Pencil.Ren.Basic
 import OAI.NumberTheory.BSD.RADCOM.EC.Tower.RenWidth
+import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Frame
 
 /-!
 # Gram transformations
 
-With tuned tests and `[GramTheory]`, Gram transforms by
+With tuned tests, Gram transforms by
 
 * real pullbacks
 * slice, renaming
@@ -30,8 +31,7 @@ namespace Eul.Tensorial
 open QMat
 variable {s t : Finset ℕ} {P J R : PSys} {Q : QMat ℕ ℕ} {W b : HMat ℕ}
 
-lemma gram_transfer [GramTheory]
-    (h : Tensorial J s P) (k : Tensorial J t R) (ht : Test J)
+lemma gram_transfer (h : Tensorial J s P) (k : Tensorial J t R) (ht : Test J)
     (hq : Q.Tint) (hre : Q.EntriesIn qReal) (hr : Q.Rows s) (hc : Q.Cols t)
     (hl : ∀ e : Edge, Disjoint (s ∪ t) e.supp → ∀ V : HMat ℕ, V.On (s ∪ e.supp) →
       P {e} V = R {e} (V.pull (Q + diagId e.supp) + b))
@@ -83,7 +83,6 @@ lemma ext_joint (hs : Fresh F.supp S) (j : G.Joint F (Y S)) (hg : G.Sound P) :
   exact p.iso_ep h.additiveOn hg (pj.supp.trans j.supp.symm) hi
 
 section
-variable [GramTheory]
 open scoped RealInnerProductSpace
 
 lemma gram_deriv (hw : W.On F.supp) (hu : U.On F.supp) (hc : U.Tint) (hr : U.EntriesIn qReal) :
@@ -116,7 +115,7 @@ lemma ext_pull (hq : Q.Allowed) (hr : Q.Rows s) (hc : Q.Cols F.supp)
     ← h.supp hs.batch]
   exact p.ep_pull h.additiveOn fits n (by rwa [h.supp hs.batch])
 
-lemma gram_pull [GramTheory] (hq : Q.Allowed) (hre : Q.EntriesIn qReal)
+lemma gram_pull (hq : Q.Allowed) (hre : Q.EntriesIn qReal)
     (hr : Q.Rows s) (hc : Q.Cols F.supp)
     (hne : (F.pull s Q b).dom.Nonempty) (hw : W.On s) :
     (F.pull s Q b).gram Y ν W = (F.gram Y ν (W.pull Q + b)).push Q := by
@@ -130,7 +129,7 @@ lemma gram_pull [GramTheory] (hq : Q.Allowed) (hre : Q.EntriesIn qReal)
   rw [← footprint_singleton]
   exact h.ext_pull hf hq hr hc hne (Fresh.singleton.mpr he) (by simpa)
 
-lemma gram_slice [GramTheory] (hs : s ⊆ F.supp) (hne : (F.slice s b).dom.Nonempty)
+lemma gram_slice (hs : s ⊆ F.supp) (hne : (F.slice s b).dom.Nonempty)
     (hw : W.On s) :
     (F.slice s b).gram Y ν W = (F.gram Y ν (W + b)).onSet s := by
   have n : (F.pull s (diagId s) b).dom.Nonempty := by rwa [F.pull_diagId_dom (by rfl)]
@@ -141,12 +140,12 @@ lemma gram_slice [GramTheory] (hs : s ⊆ F.supp) (hne : (F.slice s b).dom.Nonem
     hw.pull_diagId, HMat.onSet_coe]
   simp [HMat.push, HMat.pull]
 
-lemma gram_shift [GramTheory] (hb : b.Width F.supp) (hw : W.On F.supp) :
+lemma gram_shift (hb : b.Width F.supp) (hw : W.On F.supp) :
     (F.shift b).gram Y ν W = F.gram Y ν (W + b) :=
   (h.gram_slice hf (by rfl) (hf.shift hb).nonempty hw).trans
     (F.gram_on Y ν _).onSet_eq
 
-lemma gram_renAdd [GramTheory] {f : ℕ → ℕ}
+lemma gram_renAdd {f : ℕ → ℕ}
     (hc : ∀ i ∈ s, color (f i) = color i) (hm : Set.MapsTo f s F.supp)
     (hne : (F.renAdd s f b).dom.Nonempty) (hw : W.On s) :
     (F.renAdd s f b).gram Y ν W = (F.gram Y ν (W.ren f + b)).push (selectOn s f) := by

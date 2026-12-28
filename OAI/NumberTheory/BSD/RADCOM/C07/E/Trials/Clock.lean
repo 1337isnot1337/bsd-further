@@ -2,6 +2,8 @@
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C07.E.Trials.Realization
+import Mathlib.Order.CompleteLatticeIntervals
+import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Clock recovery
@@ -56,72 +58,47 @@ lemma quantile {a b : ℝ} (hab : a ≤ b) (E : Ioc a b → Set Ω)
       (∀ᵐ ω ∂μ, f ω ∈ Ico a b) ∧
       ∀ t : Ioc a b, (f ⁻¹' Iio t.val) =ᵐ[μ] E t := by
   classical
-  let g (q : ℚ) ω := if h : (q : ℝ) ∈ Ioc a b then
-    if ω ∈ E ⟨q, h⟩ then (q : ℝ) else b else b
-  have hg q ω : g q ω ∈ Icc a b := by
-    dsimp only [g]
-    split_ifs with h
-    · exact ⟨h.1.le, h.2⟩
-    all_goals exact ⟨hab, le_rfl⟩
-  let f ω := ⨅ q, g q ω
-  have fm : Measurable f := by
-    refine Measurable.iInf fun q => ?_
-    by_cases h : (q : ℝ) ∈ Ioc a b
-    · simp only [g, dite_eq_left h]
-      exact measurable_const.ite (meas _) measurable_const
-    · simp only [g, dite_eq_right h]
-      exact measurable_const
-  have bd ω : BddBelow (range fun q => g q ω) :=
-    ⟨a, by rintro _ ⟨q,rfl⟩; exact (hg q ω).1⟩
-  have lo ω : a ≤ f ω := le_ciInf fun q => (hg q ω).1
-  have hi ω : f ω ≤ b := (ciInf_le (bd ω) 0).trans (hg 0 ω).2
+  -- Work in the complete interval, so an empty family of cuts has infimum b.
+  have : Fact (a ≤ b) := ⟨hab⟩
+  let Q := {q : ℚ // (q : ℝ) ∈ Ioc a b}
+  let v (q : Q) : Ioc a b := ⟨q.val, q.property⟩
+  let g (q : Q) (ω : Ω) : Icc a b :=
+    if ω ∈ E (v q) then ⟨(v q).val, (v q).property.1.le, (v q).property.2⟩ else ⊤
+  let f (ω : Ω) : ℝ := ↑(⨅ q, g q ω)
+  have fm : Measurable f := measurable_subtype_coe.comp
+    (Measurable.iInf (f := g) fun q => measurable_const.ite (meas (v q)) measurable_const)
+  have mem ω : f ω ∈ Icc a b := (⨅ q, g q ω).property
+  have cut (ω) {t : ℝ} (ht : t ∈ Icc a b) :
+      f ω < t ↔ ∃ q : Q, (v q).val < t ∧ ω ∈ E (v q) := by
+    change (⨅ q, g q ω) < (⟨t, ht⟩ : Icc a b) ↔ _
+    rw [iInf_lt_iff]
+    refine exists_congr fun q => ?_
+    unfold g
+    split_ifs with hq
+    · exact (and_iff_left hq).symm
+    · simp [hq]
   have lower {t : ℝ} (ht : t ∈ Icc a b) : (t - a) * k ≤ μ.real (f ⁻¹' Iio t) := by
     rcases ht.1.eq_or_lt with he|hl
     · rw [← he, sub_self, zero_mul]; exact measureReal_nonneg
-    by_contra! h
-    have nh : ∀ᶠ x in 𝓝 t, a < x ∧ μ.real (f ⁻¹' Iio t) < (x - a) * k :=
-      (eventually_gt_nhds hl).and
-        (((continuous_id.sub continuous_const).mul continuous_const).continuousAt.eventually
-          (eventually_gt_nhds h))
-    obtain ⟨x,y,hxy,u⟩ := mem_nhds_iff_exists_Ioo_subset.mp nh
-    obtain ⟨q,hq,l⟩ := exists_rat_btwn hxy.1
-    obtain ⟨p,r⟩ := u ⟨hq, l.trans hxy.2⟩
-    have v : (q : ℝ) ∈ Ioc a b := ⟨p, l.le.trans ht.2⟩
-    apply r.not_ge
-    calc
-      _ = μ.real (E ⟨q,v⟩) := (mass _).symm
-      _ ≤ _ := by
-        refine measureReal_mono ?_
-        intro ω hw
-        change f ω < t
-        exact (ciInf_le (bd ω) q).trans_lt (by simpa only [g, dite_eq_left v, ite_eq_left hw] using l)
-  refine ⟨f, fm, fun ω => ⟨lo ω, hi ω⟩, ?_, ?_⟩
+    obtain ⟨u, -, hu, lim⟩ := Real.exists_seq_rat_strictMono_tendsto t
+    refine le_of_tendsto ((lim.sub_const a).mul_const k) ?_
+    filter_upwards [lim.eventually (lt_mem_nhds hl)] with n hn
+    let q : Q := ⟨u n, hn, (hu n).le.trans ht.2⟩
+    refine (mass (v q)).symm.le.trans (measureReal_mono ?_)
+    exact fun ω hw => (cut ω ht).mpr ⟨q, hu n, hw⟩
+  refine ⟨f, fm, mem, ?_, ?_⟩
   · have eq := force (fm measurableSet_Iio) (t := univ)
       (Eventually.of_forall (fun _ _ => trivial))
       (total.le.trans (lower ⟨hab, le_rfl⟩))
-    exact eq.mono fun ω e => ⟨lo _, e.mpr trivial⟩
+    exact eq.mono fun ω e => ⟨(mem ω).1, e.mpr trivial⟩
   · intro t
-    refine force (fm measurableSet_Iio) ?_ (by rw [mass]; exact lower ⟨t.property.1.le,t.property.2⟩)
-    have : ∀ q, {ω | g q ω < t} ≤ᵐ[μ] E t := by
-      intro q
-      by_cases h : (q : ℝ) ∈ Ioc a b ∧ (q : ℝ) < t
-      · filter_upwards [le ⟨q,h.1⟩ t h.2.le] with ω he l
-        apply he
-        by_contra hx
-        change g q ω < _ at l
-        change ω ∉ E _ at hx
-        simp only [g, dite_eq_left h.1, ite_eq_right hx] at l
-        exact t.property.2.not_gt l
-      · refine Eventually.of_forall fun ω l => ?_
-        exfalso
-        change g q ω < _ at l
-        unfold g at l
-        split_ifs at l with p
-        · exact h ⟨p,l⟩
-        all_goals exact t.property.2.not_gt l
-    filter_upwards [ae_all_iff.mpr this] with ω he l
-    obtain ⟨q,k⟩ := (ciInf_lt_iff (bd ω)).mp l
-    exact he q k
+    have ht : t.val ∈ Icc a b := ⟨t.property.1.le, t.property.2⟩
+    refine force (fm measurableSet_Iio) ?_ (by rw [mass]; exact lower ht)
+    have h : ∀ᵐ ω ∂μ, ∀ q : Q, v q ≤ t → ω ∈ E (v q) → ω ∈ E t :=
+      ae_all_iff.mpr fun q => eventually_imp_distrib_left.mpr fun hq => le _ _ hq
+    filter_upwards [h] with ω hω hlt
+    obtain ⟨q, hq, he⟩ := (cut ω ht).mp hlt
+    exact hω q hq.le he
 
 /-! ## Prefix rectangles -/
 

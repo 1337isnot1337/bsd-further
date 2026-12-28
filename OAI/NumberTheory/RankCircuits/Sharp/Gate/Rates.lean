@@ -74,9 +74,6 @@ lemma ge_prod : (R.Ge c).Product (R.Ge d) (R.Ge (c+d)) := by
   rw [neg_add]
   exact cap_prod
 
-lemma pos_prod : R.Pos.Product R.Pos R.Pos := by
-  simpa only [add_zero] using (ge_prod (R := R) (c := 0) (d := 0))
-
 lemma rate_one (R : Stage K) : R.Rate 0 1 := by
   refine ⟨?_, Ceiling.one⟩
   unfold Ge
@@ -117,7 +114,6 @@ lemma above_zero (h : R.Lt c x) (hc : c ≠ 0) : R.above c x = 0 := by
 
 lemma below_zero (h : R.Gt c x) (hc : c ≠ 0) : R.below c x = 0 := by
   simpa only [h.above_eq hc,add_eq_right] using R.split hc x
-
 
 lemma le (h : R.Lt c x) (hc : c ≠ 0) : R.Le c x :=
   ((under_iff hc).mp h).closure
@@ -310,7 +306,6 @@ lemma Port.ok.lower (h : R.Mark l b x) (e : a ≤ b) : R.Mark l a x :=
 
 lemma Port.ok.fork (h : R.Mark l a x) (e : l.Fork m) : R.Mark m a x :=
   Ceiling.cross h (e.site _ _)
-
 
 lemma Port.ok.clash (h : R.Mark l a x) (g : R.Mark (-l) b x) (e : 0 < a+b) : x = 0 := by
   have eq := (l.flip R.T 0).1

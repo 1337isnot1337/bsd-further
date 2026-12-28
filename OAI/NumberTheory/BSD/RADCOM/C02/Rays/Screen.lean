@@ -34,7 +34,7 @@ variable {l}
 lemma Good.copies {C} (h : Good C l) : Good C (l.copies J) :=
   .bindAll (fun _ _ => h.comp _)
 
-lemma trace_copies [RowAPI] {r x e} (h : Trace (l.eval r) x e) :
+lemma trace_copies {r x e} (h : Trace (l.eval r) x e) :
     Trace ((l.copies J).eval r) (product (fun _ => x)) e := by
   unfold product copies
   have g (j : J) (_ : j ∈ Finset.univ) := h.comp (Pi.evalAddMonoidHom (fun _ => G) j)
@@ -144,8 +144,6 @@ abbrev kernel (σ : K →+* Cp p) (B : Box) (t : ℝ) (w : ℕ) (m : Mesh p n) :
 
 private abbrev spot (I : Band) (rs : List (Row p (Tile.Box K w))) (t : ℝ) (m : Mesh p n) (j : ℤ) :=
   (Witt.Rows.uniform (rs.map fun r => r.phi (-j)) (dot p j I t m)).ker
-
-variable [RowAPI]
 
 private lemma dark (u : List (Row p G)) : (Witt.Rows.uniform u 0).ker = ⊤ := by
   apply Witt.Rows.ker_of_nonpos

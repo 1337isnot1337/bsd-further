@@ -87,8 +87,7 @@ end OAI.NumberTheory.BSD.RADCOM.PhaseRF
 namespace OAI.NumberTheory.BSD.RADCOM.ST
 open PhaseRF
 
-public theorem upgrade [CheapService]
-    : UpgradeService where
+public theorem upgrade : UpgradeService where
   prefull := prefull_of_haar
   law := Prefull.approxLaw
 

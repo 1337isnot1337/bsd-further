@@ -155,11 +155,6 @@ lemma countable : Set.Countable {L : Line M | ∃ d, IsTwist L d} := by
   | add _ _ h₁ h₂ => exact S.add_mem h₁ h₂
   | neg _ h₁ => exact S.neg_mem h₁
 
-instance : Countable {L : Line M // ∃ d, IsTwist L d} := countable.to_subtype
-
-instance (d : ℤ) : Countable {L // IsTwist L d} :=
-  (countable.mono (s₁ := {L | IsTwist L d}) (by intro _ h; exact ⟨d, h⟩)).to_subtype
-
 end IsTwist
 
 namespace IsMat
@@ -199,11 +194,6 @@ lemma countable : Set.Countable {L : Line (mp I) | ∃ d, IsMat L d} := by
   | row b y => exact hS (b,y)
   | add _ _ h₁ h₂ => exact S.add_mem h₁ h₂
   | neg _ h₁ => exact S.neg_mem h₁
-
-instance : Countable {L : Line (mp I) // ∃ d, IsMat L d} := countable.to_subtype
-
-instance (d : Matrix I I ℤ) : Countable {L // IsMat L d} :=
-  (countable.mono (s₁ := {L | IsMat L d}) (by intro _ h; exact ⟨d, h⟩)).to_subtype
 
 end IsMat
 

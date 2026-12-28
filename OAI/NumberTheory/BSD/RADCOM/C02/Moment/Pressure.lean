@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.Cube
 public import OAI.NumberTheory.BSD.RADCOM.C02.Moment.MomentSquare
@@ -128,7 +129,7 @@ private lemma strip {P R C : ℝ} (r : 0 ≤ R)
     exact b n
   exact not_le.mpr zero_lt_one le
 
-variable [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}]
+variable [RevalAPI.{1}]
 variable {f g : Tilt W} (e : f.Pair g)
 include e
 
@@ -193,7 +194,7 @@ lemma len_tilt (hz : (D A).Gen z) :
   rw [h.left.length hz] at k ⊢
   linarith only [k, h.len_le e hz, h.len_le e.symm hz]
 
-omit h e [DisplAPI] [RevalAPI] [ProductDisplAPI] in
+omit h e [RevalAPI] in
 private lemma residual_lim (s : ℝ) :
     Tendsto (fun J => J^2 * (Real.exp (s/J) - (s/J + 1))) atTop (𝓝 (s^2/2)) := by
   have lim := tendsto_const_nhds.div_atTop (a := |s|^3*(4/18)) tendsto_id
@@ -233,7 +234,7 @@ end
 
 /-! ## Matching -/
 
-variable [DisplAPI.{1}] [RevalAPI.{1}] [ProductDisplAPI.{1}]
+variable [RevalAPI.{1}]
 variable [∀ A, (D A).Laws]
 
 lemma upper (p : (D A).Align x y) (hz : (D A).Gen z) {w : Y A} (hw : (D A).rev.Gen w)

@@ -6,8 +6,8 @@ public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Relative.Defs
 
 /-!
 Section-space bundles over the dual power, with evaluation maps. Here
-we just set up the definitions. See `PathFacts` for existence and basic
-properties.
+we just set up the definitions. See `Relative` and `PathMaps` for existence and
+basic properties.
 -/
 
 @[expose] public section
@@ -96,12 +96,6 @@ lemma family_path_at (h : IsTwist L q) (x : Γ) :
       torLine (pathT a w x) := by
   rw [pull_family, h.pull_tor, tor_path, zero_add, torLine]
 
-lemma pathRow_mem_of_hasRel (h : IsTwist L q)
-    (hr : HasRel (family (path a w) L) q.toNat) (x : Γ) :
-    pathRow a w L q x ∈ (pathVB a w L q).hom (torLine (pathT a w x)).bundle := by
-  rw [← family_path_at _ _ h]
-  exact testEval_at hr _
-
 end Path
 
 abbrev Tor2 := Fin 2 → Γ
@@ -123,12 +117,6 @@ variable {L B}
 lemma family_surf_at (h : IsMat L B) (x : Tor2) :
     (family (𝟙 surf) L).pull ((tors x).pair (𝟙 _)) = torLine x := by
   rw [pull_family, h.pull_tors, Category.comp_id, zero_add, torLine]
-
-lemma surfRow_mem_of_hasRel (h : IsMat L B)
-    (hr : HasRel (family (𝟙 surf) L) B.det.toNat) (x : Tor2) :
-    surfRow L B x ∈ (surfVB L B).hom (torLine x).bundle := by
-  rw [← family_surf_at h]
-  exact testEval_at hr _
 
 end Surf
 

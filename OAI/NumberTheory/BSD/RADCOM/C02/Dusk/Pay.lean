@@ -1,7 +1,7 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Dusk.Folio
-public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowAPI
+public import OAI.NumberTheory.BSD.RADCOM.C02.Witt.RowProviders
 
 /-! # Profile length measurability and increment API -/
 
@@ -15,18 +15,16 @@ open Witt
 variable {p : Nat.Primes} {D D' : Type} [AddCommGroup D] [AddCommGroup D']
 
 section
-variable [RowAPI]
 
 lemma ker_pos (r : Row p D) (a : ℝ) : r.ker a⁺ = r.ker a := by
   rcases le_total 0 a with h|h
   · rw [posPart_eq_self.mpr h]
-  · rw [posPart_eq_zero.mpr h,RowAPI.ker_of_nonpos _ h,RowAPI.ker_of_nonpos _ le_rfl]
+  · rw [posPart_eq_zero.mpr h,Row.ker_nonpos _ h,Row.ker_nonpos _ le_rfl]
 
 lemma len_pos (l : Rows p D) (r : Row p D) (a : ℝ) :
     Rows.len ((r,a⁺) :: l) = Rows.len ((r,a) :: l) := by
   simp only [Rows.len,Rows.ker_cons,ker_pos]
 
-omit [RowAPI] in
 lemma len_switch (l k : Rows p D) (r : Row p D) (a : ℝ) :
     Rows.len ((r,a) :: (l ++ k)) = Rows.len (l ++ (r,a) :: k) := by
   simp only [Rows.len,Rows.ker_append,Rows.ker_cons]
@@ -34,7 +32,7 @@ lemma len_switch (l k : Rows p D) (r : Row p D) (a : ℝ) :
 
 lemma len_zero (l : Rows p D) (r : Row p D) :
     Rows.len ((r,0) :: l) = l.len := by
-  simp only [Rows.len,Rows.ker_cons,RowAPI.ker_of_nonpos _ le_rfl,top_inf_eq]
+  simp only [Rows.len,Rows.ker_cons,Row.ker_nonpos _ le_rfl,top_inf_eq]
 
 namespace Folio
 
@@ -57,7 +55,7 @@ lemma len_measurable (h : ∀ r ∈ l, Measurable fun u => (r.2 u)⁺) :
       · intro u
         refine LipschitzWith.continuous (K:=r.1.k) (.of_dist_le_mul fun a b => ?_)
         simp only [Real.dist_eq, NNReal.coe_natCast]
-        exact RowAPI.len_cons ..
+        exact Rows.len_cons ..
       · intro a
         simp_rw [F, len_switch]
         exact ih hl _
@@ -72,15 +70,15 @@ lemma len_aemeasurable {μ : Measure E} (h : ∀ r ∈ l, AEMeasurable (fun u =>
 lemma len_integrable {μ : Measure E} (h : ∀ r ∈ l, Integrable (fun u => (r.2 u)⁺) μ) :
     Integrable (fun u => (l.eval u).len) μ := by
   induction l with
-  | nil => simp [RowAPI.len_nil]
+  | nil => simp [Rows.len_nil]
   | cons r l ih =>
     obtain ⟨hr,hl⟩ := List.forall_mem_cons.mp h
     refine ((ih hl).add (hr.const_mul (r.1.k:ℝ))).mono'
       (len_aemeasurable (fun r hr => (h r hr).aemeasurable)).aestronglyMeasurable
       (.of_forall fun u => ?_)
-    simp only [eval_cons, Pi.add_apply, Real.norm_eq_abs, abs_of_nonneg (RowAPI.len_nonneg _)]
+    simp only [eval_cons, Pi.add_apply, Real.norm_eq_abs, abs_of_nonneg (Rows.len_nonneg _)]
     rw [add_comm, ← sub_le_iff_le_add]
-    have b := RowAPI.len_cons (eval l u) r.1 (r.2 u)⁺ 0
+    have b := Rows.len_cons (eval l u) r.1 (r.2 u)⁺ 0
     rw [len_pos,len_zero,sub_zero,abs_of_nonneg (posPart_nonneg _)] at b
     exact (le_abs_self _).trans b
 

@@ -48,8 +48,6 @@ theorem posted_apply (e t B w) :
     L.posted D F e t B w =
       L.over F (e+t) B w ⊔ L.over F t B w ⊓ L.mask (D.S B w) 0 := rfl
 
-variable [BackAPI] [BackLocal] [DrumAPI]
-
 theorem over_full {t} (l : F t = (D.extend L.pkt).full) :
     L.over F t = (D.extend L.U).full := by
   rw [over,cyl_full (cyl_full l _),extend_extend D,extend_extend D,U]
@@ -136,7 +134,7 @@ theorem posted_nn (low : F e = (D.extend L.pkt).full) :
   rw [posted,add_zero,L.over_full D F low]
   exact sup_of_le_left (inf_le_left.trans (h.flag.le 0))
 
-variable [Reception] [FiniteSurvival] [Reel.Entropy]
+variable [Reception] [FiniteSurvival]
 
 theorem prism_blind (hd : 0 < d) (m t B w) : L.Blind (D.S B w)
     ((D.extend L.U).prism (L.over F) d m t B w) := by

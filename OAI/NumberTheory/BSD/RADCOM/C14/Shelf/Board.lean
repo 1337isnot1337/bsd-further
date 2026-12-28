@@ -51,7 +51,7 @@ def Ready (p : Param) (L : Lodge W R) (v : W.Place)
       ((beta p t * (c.w j)⁻¹) • P.eval (A * L.pkt)
         (fun r => f r * ((c.w j * t.gen.size⁻¹) • t.tag r)))
 
-variable [W.Strict] [BackAPI]
+variable [W.Strict]
 
 /-- Finite and global input data. -/
 structure Board (M : Type 1) [RankLat M] (p : Param) (L : Lodge W R)
@@ -74,7 +74,6 @@ def right (j : ℕ) := b.atlas.port (beam j)
 def pairChart (j : ℕ) := b.left j * b.right j
 def next (j : ℕ) (i : ι) := (b.pairChart j).pre (t.move i)
 
-omit [BackAPI] in
 theorem sides (j : ℕ) : Disjoint ({packet j} : Finset Addr) {beam j} := by simp
 
 theorem loc_left (j) : b.atlas.Loc {packet j} L.pkt (b.left j) :=

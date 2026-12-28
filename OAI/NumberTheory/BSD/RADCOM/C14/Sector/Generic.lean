@@ -80,7 +80,7 @@ lemma d1_sum (z : Z.Good) (h : ∀ i, U i ≤ X.full) (k : ∀ i, V i ≤ X.full
     d1 (Z.sum U) (Z.sum V) = ∑ i, d1 (U i) (V i) * len (Z.part i) := by
   simp only [d1, z.gap_sum h k, z.gap_sum k h, add_mul, Finset.sum_add_distrib]
 
-variable [BackAPI] [W.Strict]
+variable [W.Strict]
 
 lemma sum_le (z : Z.Good) (h : ∀ i, U i ≤ (W.H A).full) :
     Z.sum U ≤ (W.H (A * Z.E)).full := by
@@ -109,7 +109,7 @@ lemma len_sum_avg (z : Z.Even) (h : ∀ i, U i ≤ X.full) :
     OAI.NumberTheory.HeckeWeil.AR.len (Z.sum U) = (𝔼 i, OAI.NumberTheory.HeckeWeil.AR.len (U i)) * W.r Z.E :=
   (z.len_sum h).trans (z.weight _)
 
-lemma nonempty [BackAPI] (z : Z.Even) : Nonempty ι := by
+lemma nonempty (z : Z.Even) : Nonempty ι := by
   by_contra! h
   apply z.pos.ne'
   rw [← W.rk_H, z.direct.rk_eq]

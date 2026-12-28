@@ -65,15 +65,6 @@ class RectLiftable : Prop where
 instance [F.CutSurj] : F.RectLiftable where
   lift _ _ := F.cut_surj (by wt) (by wt)
 
-instance (priority := 100) [C.Reg] : F.RectLiftable where
-  lift {X Y U V} u v := by
-    refine ⟨(X.incl U * Y.incl V).im, by wt, ?_⟩
-    apply (Mono.map_inj (f := F.split X Y) (by wt)
-      (by rw [src_split]; wt) (by wt)).mp
-    rwₒ [Epi.map_comap, cut_im, ← im_comp,
-      ← F.split_nat_tgt (tgt_incl ..) (tgt_incl ..), Epi.im_comp,
-      im_mul, ← cut_im, ← cut_im, im_incl, im_incl]
-
 variable {X Y : C.Ob} {U V : C.Cut}
 
 namespace RectLiftable

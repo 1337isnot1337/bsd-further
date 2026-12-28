@@ -141,9 +141,6 @@ def Stub.allows (r : Stub) (d : Nat) : Nat :=
     ||| (if d &&& 4 != 0 then r.z else 0)
 
 @[inline]
-def Stub.all (r : Stub) : Nat := r.p ||| r.n ||| r.z
-
-@[inline]
 def Stub.pull (r : Stub) (cases : Nat) : Nat :=
   (if cases &&& r.p != 0 then 1 else 0) + (if cases &&& r.n != 0 then 2 else 0)
     + (if cases &&& r.z != 0 then 4 else 0)

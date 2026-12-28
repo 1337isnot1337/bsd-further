@@ -97,6 +97,29 @@ lemma Budget.mono {L : Type*} [Lattice L] {cost : Seg L → ℝ}
   have left := le_of_add_le_of_nonneg_left (b.split J h₁) (b.nn _)
   exact (le_of_add_le_of_nonneg_right (b.split _ h₂) (b.nn _)).trans left
 
+/-- Adding two budgets: each part is nonnegative, and splitting the sum
+costs no more than the sum over the whole segment. -/
+lemma Budget.add {L : Type*} [Lattice L] {f g : Seg L → ℝ}
+    (hf : Budget f) (hg : Budget g) : Budget fun I => f I + g I where
+  nn I := add_nonneg (hf.nn I) (hg.nn I)
+  split I _ h := by linear_combination hf.split I h + hg.split I h
+
+/-- Scaling a budget by a nonnegative constant. -/
+lemma Budget.const_mul {L : Type*} [Lattice L] {f : Seg L → ℝ} {a : ℝ}
+    (ha : 0 ≤ a) (hf : Budget f) : Budget fun I => a * f I where
+  nn I := mul_nonneg ha (hf.nn I)
+  split I _ h := by
+    rw [← mul_add]
+    exact mul_le_mul_of_nonneg_left (hf.split I h) ha
+
+/-- Dividing a budget by a nonnegative constant. -/
+lemma Budget.div_const {L : Type*} [Lattice L] {f : Seg L → ℝ} {a : ℝ}
+    (hf : Budget f) (ha : 0 ≤ a) : Budget fun I => f I / a where
+  nn I := div_nonneg (hf.nn I) ha
+  split I _ h := by
+    rw [← add_div]
+    exact div_le_div_of_nonneg_right (hf.split I h) ha
+
 end Lattice
 
 open scoped BigOperators
@@ -128,6 +151,15 @@ lemma avg_le_const (h : ∀ i, f i ≤ a) : (𝔼 i, f i) ≤ a :=
 lemma le_avg (h : ∀ i, a ≤ f i) : a ≤ 𝔼 i, f i :=
   Finset.le_expect Finset.univ_nonempty (fun i _ => h i)
 end
+
+/-- Averaging budgets over a finite index set. -/
+lemma Budget.avg {L : Type*} [Lattice L] {ι : Type*} [Fintype ι]
+    {f : ι → Seg L → ℝ} (hf : ∀ i, Budget (f i)) :
+    Budget fun I => 𝔼 i, f i I where
+  nn I := avg_nn fun i => (hf i).nn I
+  split I _ h := by
+    rw [← Finset.expect_add_distrib]
+    exact avg_le fun i => (hf i).split I h
 
 section
 

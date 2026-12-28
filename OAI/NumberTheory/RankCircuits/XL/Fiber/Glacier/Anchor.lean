@@ -25,16 +25,10 @@ variable (q)
 @[simp] lemma tab_ga (k hk) : (tab q k hk).ga = hereK q k := rfl
 @[simp] lemma tab_base (k hk) : (tab q k hk).base = 1 := rfl
 
-@[simp] lemma tie_ga (t ht k e) : (tie q t ht k e).ga = hereK q k := rfl
-@[simp] lemma tie_base (t ht k e) : (tie q t ht k e).base = loc q t := rfl
-
 @[simp] lemma bow_ga (t ht) : (bow q t ht).ga = hereK q (mirror q t) := rfl
 @[simp] lemma bow_base (t ht) : (bow q t ht).base = loc q t := rfl
 
 @[simp] lemma skid_ga : (skid q).ga = (hereG q (diagA (uniformizer q)))⁻¹ := rfl
-@[simp] lemma skid_base : (skid q).base = loc q (glide q) := rfl
-
-@[simp] lemma tab_one : tab q 1 (map_one _) = 1 := Duo.ext (map_one _) rfl
 
 end
 

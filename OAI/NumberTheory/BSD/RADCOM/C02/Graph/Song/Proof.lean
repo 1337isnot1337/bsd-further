@@ -177,7 +177,7 @@ lemma swap (n m k : ℕ) (e : n + m = k)
 
 end Format
 
-lemma Ready.laws [CharZero K] [DisplAPI.{1}]
+lemma Ready.laws [CharZero K]
     {P : Format} {F : Printer S D} [F.Works] {σ : K →+* L}
     {v ρ} {hρ : 0 < ρ} (h : Ready P F σ v hρ) {t} (ht : 0 ≤ t) :
     Laws (A := P.A) (W := Mark.base (restriction F.W)) t (fun c => P.pt F σ c t) where
@@ -212,8 +212,7 @@ lemma makeReady [LatticeGoal]
   simp only [unit, ← mul_div_assoc]
   rfl
 
-variable [DisplAPI.{1}] [StrikeAPI]
-    (h : ∀ a : R.Beat, Ready P (B a) (σ a.i a.v) a.v.val (R.pos a.i))
+variable (h : ∀ a : R.Beat, Ready P (B a) (σ a.i a.v) a.v.val (R.pos a.i))
 
 include acc h in
 lemma surf {I n} (c : Code F I n) :
@@ -223,7 +222,7 @@ lemma surf {I n} (c : Code F I n) :
   tone := {
     zero a := (h a).zero c
     ray a := (h a).ray c
-    common a b := strike_ext (displ_int ..) (displ_int ..)
+    common a b := Strike.ext (displ_int ..) (displ_int ..)
       fun _ => ((h a).strike c _).trans ((h b).strike c _).symm
   }
   ok := acc.paid _ _ _ (P.paid c)
@@ -263,7 +262,7 @@ def sample :
 
 end Build
 
-public theorem sampleGoal [DisplAPI.{1}] [StrikeAPI] [LatticeGoal] :
+public theorem sampleGoal [LatticeGoal] :
     SampleGoal where
   get B G _ test M _ accept := by
     intro r hr

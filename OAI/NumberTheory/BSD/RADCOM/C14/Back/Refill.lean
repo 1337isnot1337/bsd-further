@@ -24,10 +24,10 @@ variable {A B : W.C.Ob} {T d : ℝ} {X Y : W.G.Back.Cut} {U V : W.C.Back.Cut}
 
 theorem refill_bar (T d A X V) : v.refill T d A X V ≤ v.bar (T+d) A X := inf_le_left
 
-@[wt] theorem refill_le [BackAPI] (T d A X V) : v.refill T d A X V ≤ (v.bred (T+d) A).full :=
+@[wt] theorem refill_le (T d A X V) : v.refill T d A X V ≤ (v.bred (T+d) A).full :=
   (v.refill_bar ..).trans (v.bar_le ..)
 
-variable [W.Strict] [BackLocal]
+variable [W.Strict]
 
 namespace Refill
 -- auxiliary lemmas for modularity of suffix/front
@@ -66,9 +66,6 @@ theorem im_eq_pre_bot (hs : 0 ≤ s) (l : s ≤ h) (a : W.Bundle A) :
 
 end Refill
 
-variable [BackAPI]
-
-omit [BackAPI] in
 theorem refill_mono (T d A X) : Monotone (v.refill T d A X) :=
   fun _ _ h => inf_le_inf le_rfl (v.tailPre_mono _ _ _ h)
 
@@ -76,7 +73,7 @@ variable {v}
 
 namespace Extended
 
-omit [BackLocal] [W.Strict] in
+omit [W.Strict] in
 theorem bar_inf_refill (e : v.Extended) (h : 0 ≤ T+d)
     (x : W.BHost A X) (l : Y ≤ X) (V) :
     v.bar (T+d) A Y ⊓ v.refill T d A X V = v.refill T d A Y V := by
@@ -89,7 +86,6 @@ theorem tail_refill (e : v.Extended) (hT : 0 ≤ T) (hd : 0 ≤ d)
   rw [refill, Refill.tail_inf v hT l x.bundle (v.bar_le ..) (by simpa using hv),
     e.tailPart_bar hT l x, add_sub_cancel_left]
 
-omit [BackAPI] in
 theorem front_refill (e : v.Extended) (hT : 0 ≤ T) (hd : 0 ≤ d)
     (x : W.BHost A X) (V) :
     v.frontPart T (T+d) A (v.refill T d A X V) = v.bar T A X := by

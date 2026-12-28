@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C11.Sec.Curve.Model
@@ -98,7 +99,7 @@ variable (g : Grid V I Λ) (A : Atlas I Λ) (x : I → ℤ)
 /-- Curve code at zero offset. -/
 def sec (H : Twist) : SectCode V Γ := g.curve A x 0 H.L
 
-variable [Finite Λ] [CodeFacts] [C.Reg]
+variable [Finite Λ] [C.Reg]
 
 theorem sec_model (H : Twist) :
     (g.sec A x H).IsModel g.B (g.curveReturn x 0) (A.curveCode x 0 H.L) :=
@@ -123,7 +124,7 @@ theorem curve_offset (a) (H : Twist) :
   rw [← comp_assoc, hj t, hk t, ← mul_def, curveReturn, curveReturn, e,
     g.σ_add, mul_assoc, mul_assoc, g.σ_mul_B]
 
-omit [Finite Λ] [CodeFacts] in
+omit [Finite Λ] in
 theorem curveLine_step (H : Twist) (b n) (w) :
     (A.curveLine x 0 H.L w).pull (stepM b n) =
       A.curveLine (n • x) (pathT 0 x b) (H.along b n).L w := by

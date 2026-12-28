@@ -26,7 +26,7 @@ variable {I J Λ : Type} [Fintype I] [Fintype J]
   (p : SitePlane I J) (g : Grid V I Λ) (A : Atlas I Λ)
   [C.Length] [C.Complete]
   (F : J → C.Cut) (b : J → Γ)
-  [Fintype Λ] [C.Reg] [CodeFacts]
+  [Fintype Λ] [C.Reg]
 
 open Rand Filter OAI.NumberTheory.RankCircuits.Mean
 

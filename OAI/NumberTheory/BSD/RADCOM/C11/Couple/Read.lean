@@ -158,7 +158,7 @@ private theorem neutral {B d} (ht : IsTwist B d)
   rw [← eq]
   exact h.map (h.cols.integral_colsMap h.law V (proj _)) (zero _ _ _ j (hV t))
 
-theorem reading [D.Ranked] [C11EC.PathFacts] [C11EC.CodeFacts]
+theorem reading [D.Ranked]
     (detect : gr.Detect P sel T) (refl : Q.Reflects)
     (hv : IsCoprime (v 0) (v 1)) :
     XY.Reading Q a v h.algebra := by

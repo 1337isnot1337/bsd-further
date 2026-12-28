@@ -51,13 +51,6 @@ lemma add (hx : IndexLegal H G x) (hy : IndexLegal H G y) : IndexLegal H G (x + 
   by_contra hn
   exact h (by simp [hx.off hn, hy.off hn])
 
-lemma sub (hx : IndexLegal H G x) (hy : IndexLegal H G y) (hyx : y ≤ x) :
-    IndexLegal H G (x - y) := by
-  refine ⟨sub_nonneg.mpr hyx, fun i => H.sub_mem (hx.mem i) (hy.mem i), ?_⟩
-  intro i h
-  by_contra hn
-  exact h (by simp [hx.off hn, hy.off hn])
-
 lemma of_select (hx : IndexLegal H G x) (hy : IndexLegal H G y)
     {z : α →₀ ℝ} (h : ∀ i, z i = x i ∨ z i = y i) :
     IndexLegal H G z :=
@@ -69,16 +62,8 @@ lemma sup (hx : IndexLegal H G x) (hy : IndexLegal H G y) :
     IndexLegal H G (x ⊔ y) :=
   hx.of_select hy fun _ => max_choice _ _
 
-lemma inf (hx : IndexLegal H G x) (hy : IndexLegal H G y) :
-    IndexLegal H G (x ⊓ y) :=
-  hx.of_select hy fun _ => min_choice _ _
-
 lemma nsmul (hx : IndexLegal H G x) (n : ℕ) : IndexLegal H G (n • x) :=
   AddSubmonoid.nsmul_mem ⟨⟨{x | IndexLegal H G x}, add⟩, zero⟩ hx n
-
-lemma sum {ι : Type*} {s : Finset ι} {f : ι → α →₀ ℝ}
-    (h : ∀ i ∈ s, IndexLegal H G (f i)) : IndexLegal H G (∑ i ∈ s, f i) :=
-  Finset.sum_induction f (IndexLegal H G) (fun _ _ => add) zero h
 
 lemma erase (hx : IndexLegal H G x) (i : α) : IndexLegal H G (x.erase i) := by
   classical

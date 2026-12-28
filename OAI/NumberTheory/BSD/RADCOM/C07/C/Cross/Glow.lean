@@ -94,7 +94,7 @@ lemma yw : F.x.y ≠ F.x.w := by
   simp at hn
   exact hn.1.1
 
-variable [EvalFlatTheory] [T.Laws] [Pen.Laws] [W.C.Compatible KB] (e : Engine d ω Y)
+variable [T.Laws] [Pen.Laws] [W.C.Compatible KB] (e : Engine d ω Y)
 include e
 
 theorem scales (m) : Scales F.x.y (F.glow ω m) ∧ Scales F.x.w (F.glow ω m) := by

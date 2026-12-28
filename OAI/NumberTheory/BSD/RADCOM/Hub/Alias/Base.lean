@@ -2,7 +2,7 @@
 module
 public import OAI.NumberTheory.BSD.RADCOM.Hub.Trim.Defs
 public import OAI.NumberTheory.BSD.RADCOM.C03.Coh.Integral
-public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeReplacement
+public import OAI.NumberTheory.BSD.RADCOM.Cat.Tensor.FreeProvider
 
 /-!
 # Aliasing principle

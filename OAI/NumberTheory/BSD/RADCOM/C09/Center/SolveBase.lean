@@ -166,7 +166,7 @@ public lemma tendsto_center_add [Finite ι] (B : Edges ι Packet)
 section
 variable [Finite ι] (B : Edges ι Packet)
 
-public lemma continuous_center : Continuous (S.center B) := by
+@[fun_prop] public lemma continuous_center : Continuous (S.center B) := by
   refine continuous_iff_continuousAt.mpr fun D => ?_
   simpa [ContinuousAt] using S.iterCenter B (Centering.zero_edges (r := 0)
     (tendsto_const_nhds (x := (0 : ι → ℝ)))) (tendsto_id (x := 𝓝 D))

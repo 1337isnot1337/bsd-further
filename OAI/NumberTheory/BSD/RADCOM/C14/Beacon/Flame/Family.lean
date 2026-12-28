@@ -21,8 +21,6 @@ variable {W : Coh} [W.Metric] {σ : Type}
 
 namespace Beacon
 
-variable [BackAPI]
-
 theorem Family.iso (hx : Family W A x) (hb : W.Register B)
     (hf : f :ₒ A.back ⟶ B.back) (i : f.Iso) :
     Family W B (fun v => (W.Harr f).act (x v)) :=
@@ -99,7 +97,7 @@ open OAI.NumberTheory.HeckeWeil.Information OAI.NumberTheory.ShaFiniteness
 
 variable {G α γ : Type} [AddCommGroup G] {q : Param}
   {S : Pad W G}
-  [Coh.Book.Enc.Laws S.book] [BackAPI] [W.Strict]
+  [Coh.Book.Enc.Laws S.book] [W.Strict]
 
 theorem shift_scaled (e : S.book.Enc α) (q : Param) {r : α → γ}
     (hr : Uniform r) (f : α → G) :

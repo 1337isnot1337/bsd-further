@@ -74,9 +74,8 @@ private abbrev srcFlag : m.srcX.Flag :=
 private abbrev dstFlag : m.dstX.Flag :=
   Ob.tensorFlag _ _ (S.grid m.p m.w') (S.grid m.q m.z')
 
-variable [BackAPI] [PacketAPI]
+variable [PacketAPI]
 variable [T.Laws] [M.Laws] [M.Action] [M.Energy] [M.Transfer]
-variable [WallGeometry]
 variable {m} {f : W.G.Arr}
 
 private lemma Relay.advance (hf : m.Relay f) (t) :

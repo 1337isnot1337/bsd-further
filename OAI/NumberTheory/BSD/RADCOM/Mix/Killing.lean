@@ -15,7 +15,7 @@ public section
 namespace OAI.NumberTheory.BSD.RADCOM.Mix
 open Sheet LitMult
 
-variable [BackAPI] {T : Tower} {W : Coh} [W.Zonal] {a : ℕ} (M : Mix T W a) [M.Transfer]
+variable {T : Tower} {W : Coh} [W.Zonal] {a : ℕ} (M : Mix T W a) [M.Transfer]
 variable {b : Frame a} {Q d : HMat ℕ} {m : LitMult T.E}
 
 section
@@ -76,7 +76,6 @@ lemma ker_le (hd : b.Fits Q d) (hm : Adm d m)
   rw [← M.src_short b Q d₁ m₁]
   exact Arr.ker_le_full _
 
-omit [BackAPI] in
 private lemma fin2 {P : Fin 2 → Prop} (h₀ : P 0) (h₁ : P 1) : ∀ i, P i :=
   Fin.forall_fin_two.mpr ⟨h₀,h₁⟩
 

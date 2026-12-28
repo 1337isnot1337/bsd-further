@@ -42,8 +42,6 @@ include p
 private theorem fan (B w i) : IsDFan (W.H (P.D.S B w)).full a (P.pkt B w i) :=
   (p.fam B w).fan (Set.mem_univ i)
 
-variable [BackAPI]
-
 private theorem stable (B i g x) : P.D.Stable B (P.thread i g x B) := by
   have del {r u w} (hr : r ∈ P.D.primes) (hu : u ≤ w) :=
     (p.fan ..).map_iso (p.fan ..) (p.drum.del_on r B w u) (p.drum.iso_del hr B hu) (p.del _ _ _ _ i)
@@ -54,9 +52,6 @@ private theorem stitched (i g x) : P.D.Stitched (P.thread i g x) (min a (max 0 x
   stable B := p.stable B i g x
   up _ w := p.up _ _ w i g x
   len B w := by rw [thread, (p.fan B w i).rank (.ofLen bot_le) Cut.len_bot, ← Ob.rk, rk_H]
-
-section
-variable [DrumAPI]
 
 private theorem tight (i g x) : P.D.Tight (P.thread i g x) := fun {A B} hab w =>
   (p.fan ..).comap (p.fan ..) (p.drum.up_on A B w) (p.drum.mono_up hab w) (p.up A B w i) g x
@@ -94,10 +89,6 @@ private theorem vert : P.vert.Good where
   stitched g x := ⟨_, p.stitched_rect g x⟩
   tight g x := (p.calm_tight g x).2
 
-end
-
-variable [BackLocal]
-
 private theorem bar_fam {r} (hr : r ∈ P.D.primes) {h} (hh : 0 ≤ h) (B w)
     : IsDFanFam ((W.place r).bred h (P.D.S B w)).full Set.univ (fun _ => a) (P.bar r h B w) :=
   (p.fam B w).bar (W.extended r) hh (p.drum.bundle_S ..) (fun i _ => p.bar_fan hr hh B w i)
@@ -108,7 +99,7 @@ private theorem bar_rect {r} (hr : r ∈ P.D.primes) {h} (hh : 0 ≤ h) (B w g x
   (p.fam B w).bar_rect (W.extended r) hh (p.drum.bundle_S ..) (p.bar_fam hr hh B w)
     (Set.subset_univ _) g x
 
-private theorem good [DrumAPI] : P.Good a where
+private theorem good : P.Good a where
   pos := p.pos
   vert := p.vert
   fam := p.fam
@@ -130,7 +121,7 @@ end Basic
 
 open Translation Filter
 
-variable [BackAPI] {b : Bank W E} {Ps : GoodSet} {a : ℚ} {p q : Nat.Primes}
+variable {b : Bank W E} {Ps : GoodSet} {a : ℚ} {p q : Nat.Primes}
 
 local notation "PK" => b.packets Ps p q d
 
@@ -190,7 +181,7 @@ private theorem basic
     have hf := W.η.arr_on ((hb.rf.valid.slot B).rad r u w)
     exact (hf.back_map_le_iff ..).mpr ((hb.packets.packet (y_mem i)).map_rad B r u w g x)
 
-public theorem providePacketAPI [DrumAPI] [BackLocal] : PacketAPI :=
+public theorem providePacketAPI : PacketAPI :=
   ⟨fun hb ha hp hq hn => (basic hb ha hp hq hn).good⟩
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Packets

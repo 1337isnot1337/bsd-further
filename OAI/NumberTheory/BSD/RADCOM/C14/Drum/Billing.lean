@@ -29,7 +29,7 @@ omit f [W.Here] in
 theorem zero_ceil (hi : Ceil F a) (B) : Ceil (atZero F B) a := fun _ ht =>
   congrFun (congrFun (hi ht) B) 0
 
-variable [BackAPI] (h : D.Good)
+variable (h : D.Good)
 include h
 
 variable {B : Box} {V : Strip W}
@@ -41,8 +41,6 @@ theorem restrict (v : D.Stable B V) : D.Graded B V (fun t => V ⊓ F t B) where
       (fun _ _ l _ => inf_le_inf_left _ l)
       (inf_eq_left.mpr v.le_full) (inf_bot_eq _)
   stable _ := v.inf h (f.stable _ _)
-
-variable [BackLocal] [DrumAPI]
 
 theorem bill_bounds (nn : F 0 = D.full) (v : D.Stable B V)
     : B.nuLo * reward (atZero F B) (V 0) ≤ D.bill B (atBox F B) V

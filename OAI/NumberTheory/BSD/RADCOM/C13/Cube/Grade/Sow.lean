@@ -1,6 +1,6 @@
 /- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
-public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.API
+public import OAI.NumberTheory.BSD.RADCOM.C06.QGram.Proof
 public import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Main
 public import OAI.NumberTheory.BSD.RADCOM.C13.Cube.Grade.Scene
 import OAI.NumberTheory.BSD.RADCOM.C13.Calibration.Dawn.Form
@@ -65,7 +65,7 @@ private abbrev tgt : Target (s.bank u k safe) where
 
 include safe in
 public theorem qualified [Pen.Laws] [PhaseV.ProfileTheory] [VMark.JointTheory]
-    [VMark.PECTheory] [Coh.HJetAPI] [Eul.GramTheory]
+    [VMark.PECTheory]
     : Calibration.Calibrated s.P s.Q'.g s.m s.ta s.tw (s.cut τ e L) (s.profilePrefix (u.f k))
       (s.profilePrefix (u.f (k + 1))) ε (quat (u.q k)) := by
   let x := s.tgt u k safe τ

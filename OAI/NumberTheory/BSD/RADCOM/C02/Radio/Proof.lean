@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C02.Radio.OnAir
 import OAI.NumberTheory.BSD.RADCOM.C02.Radio.Needle
@@ -98,8 +99,6 @@ lemma Album.paste
     rw [Core.pt_prod p1 q1, p2, q2]
     rfl
 
-variable [DisplAPI.{1}] [ProductDisplAPI.{1}] [StrikeAPI]
-
 lemma Album.cue (U : Band R w D) [∀ a, (U a).Works] [∀ a, (U a).Sane]
     (m : Cue A) {t : ℝ} (ht : 0 < t) :
     Album U A Layout.empty (fun a => m.run (U.base a) t) where
@@ -118,12 +117,10 @@ lemma Album.cue (U : Band R w D) [∀ a, (U a).Works] [∀ a, (U a).Sane]
 section
 variable {F : Frame} {W : Web (Mark.frame F τ)} {C : F}
 
-omit [DisplAPI.{1}] [ProductDisplAPI.{1}] [StrikeAPI] in
 lemma pad_zero (L : Layout τ) : Mark.pad L (0 : Mark.base W C) = 0 := by
   unfold Mark.pad Mark.paste
   erw [Web.ten_zero, Web.act_zero, Web.act_zero]
 
-omit [DisplAPI.{1}] [ProductDisplAPI.{1}] [StrikeAPI] in
 lemma pad_ray {z : ℝ → Mark.base W C} (h : IsRay z) (L : Layout τ) :
     IsRay (fun t => Mark.pad L (z t)) := by
   intro s t hs ht
@@ -183,7 +180,7 @@ namespace OAI.NumberTheory.BSD.RADCOM.CT
 
 open OAI.NumberTheory.HeckeWeil G AR
 
-public theorem radio [DisplAPI.{1}] [ProductDisplAPI.{1}] [StrikeAPI] :
+public theorem radio :
     Radio where
   compares U _ _ box common _ closed _ _ air := by
     intro A B z m t ht I g L x hx
