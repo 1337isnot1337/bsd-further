@@ -181,11 +181,6 @@ lemma zero_of_moments (h : ∀ n : ℕ, Lap (2 * ((n:ℝ) + 1)) f 0) {t : ℝ} (
     rw [mem_Ioi] at hx
     exact ⟨(exp_pos _).le, exp_le_one_iff.mpr (by linarith)⟩
   have iF : IntegrableOn F (Ioi 0) := by simpa [F,y] using (h 0).int
-  have int {g : ℝ → ℝ} (hg : Continuous g) :
-      IntegrableOn (fun x => g (y x) * F x) (Ioi 0) := by
-    obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1)).exists_bound_of_continuousOn hg.continuousOn
-    exact iF.bdd_mul (hg.comp cy).aestronglyMeasurable
-      (ym.mono fun x hx => hC _ hx)
   have moments (n : ℕ) : ∫ x in Ioi (0:ℝ), y x^n * F x = 0 := by
     have e (x : ℝ) : y x^n * F x = f x * exp (-(2 * ((n:ℝ)+1))*x) := by
       rw [show -(2 * ((n:ℝ)+1))*x = -2*x + n*(-2*x) by ring, exp_add, exp_nat_mul]
@@ -209,21 +204,20 @@ lemma zero_of_moments (h : ∀ n : ℕ, Lap (2 * ((n:ℝ) + 1)) f 0) {t : ℝ} (
       rw [log_exp, mul_div_cancel_left₀ _ (by norm_num : (-2:ℝ) ≠ 0)]
       ring
 
-  have bound := OAI.NumberTheory.RankCircuits.Zeta.Moments.integral_nonpos_of_moments
+  obtain ⟨hi, hz⟩ := OAI.NumberTheory.RankCircuits.Zeta.Moments.integral_eq_zero_of_moments
     cy ym iF moments cg.continuousOn
-  refine bound.not_gt ((integral_pos_iff_support_of_nonneg_ae ?_ (int cg)).mpr ?_)
-  · filter_upwards with x
+  have nn : 0 ≤ fun x => g (y x) * F x := fun x => by
     simp only [Pi.zero_apply, eval]
     positivity
-  · have ho : IsOpen (Function.support fun x => g (y x) * F x) :=
-      ((cg.comp cy).mul cF).isOpen_support
-    rw [Measure.restrict_apply ho.measurableSet]
-    refine (ho.inter isOpen_Ioi).measure_pos _ ?_
-    refine mem_closure_iff.mp (show t ∈ closure (Ioi 0) by rw [closure_Ioi]; exact ht) _ ho ?_
-    rw [Function.mem_support, eval]
-    have hm : 0 < max (y t - δ) 0 := (sub_pos.mpr ht').trans_le (le_max_left ..)
-    have hF : F t ≠ 0 := mul_ne_zero ht0 (hd.trans ht').ne'
-    positivity
+  have ae := (integral_eq_zero_iff_of_nonneg nn hi).mp hz
+  have hc := (cg.comp cy).mul cF
+  have e := Measure.eqOn_open_of_ae_eq ae isOpen_Ioi hc.continuousOn continuousOn_const
+  have he : g (y t) * F t = 0 :=
+    closure_minimal (s := Ioi 0) e (isClosed_eq hc continuous_const)
+      (by rw [closure_Ioi]; exact ht)
+  rw [eval] at he
+  have hm : 0 < max (y t - δ) 0 := (sub_pos.mpr ht').trans_le (le_max_left ..)
+  exact (mul_ne_zero hm.ne' (pow_ne_zero 2 (mul_ne_zero ht0 (exp_ne_zero _)))) he
 
 end Lap
 
