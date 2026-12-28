@@ -55,10 +55,18 @@ theorem hcat_inl (A : QMat γ ι) (B : QMat γ κ) (i j) : hcat A B i (.inl j) =
 @[simp]
 theorem hcat_inr (A : QMat γ ι) (B : QMat γ κ) (i j) : hcat A B i (.inr j) = B i j := rfl
 
-def top (A : QMat (ι ⊕ κ) γ) : QMat ι γ :=
-  of (fun i j => A (.inl i) j) <|
-    let ⟨s, t, h⟩ := A.isFinite
-    ⟨s.toLeft, t, fun _ _ h' => ⟨Finset.mem_toLeft.mpr (h h').1, (h h').2⟩⟩
+/-- Restriction along two embeddings is linear, even for infinite index types.
+The preimages of a finite support rectangle still form a finite rectangle. -/
+def submatrix (f : γ ↪ ι) (g : δ ↪ κ) : QMat ι κ →ₗ[ℝ] QMat γ δ where
+  toFun A := of (fun i j => A (f i) (g j)) <| by
+    classical
+    obtain ⟨s, t, h⟩ := A.isFinite
+    refine ⟨s.preimage f f.injective.injOn, t.preimage g g.injective.injOn, fun i j p => ?_⟩
+    exact ⟨Finset.mem_preimage.mpr (h p).1, Finset.mem_preimage.mpr (h p).2⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+def top : QMat (ι ⊕ κ) γ →ₗ[ℝ] QMat ι γ := submatrix .inl (.refl _)
 
 @[simp]
 theorem top_apply (A : QMat (ι ⊕ κ) γ) (i j) : A.top i j = A (.inl i) j := rfl
@@ -66,10 +74,7 @@ theorem top_apply (A : QMat (ι ⊕ κ) γ) (i j) : A.top i j = A (.inl i) j := 
 @[simp]
 theorem top_vcat (A : QMat ι γ) (B : QMat κ γ) : (vcat A B).top = A := rfl
 
-def bot (A : QMat (ι ⊕ κ) γ) : QMat κ γ :=
-  of (fun i j => A (.inr i) j) <|
-    let ⟨s, t, h⟩ := A.isFinite
-    ⟨s.toRight, t, fun _ _ h' => ⟨Finset.mem_toRight.mpr (h h').1, (h h').2⟩⟩
+def bot : QMat (ι ⊕ κ) γ →ₗ[ℝ] QMat κ γ := submatrix .inr (.refl _)
 
 @[simp]
 theorem bot_apply (A : QMat (ι ⊕ κ) γ) (i j) : A.bot i j = A (.inr i) j := rfl
@@ -77,10 +82,7 @@ theorem bot_apply (A : QMat (ι ⊕ κ) γ) (i j) : A.bot i j = A (.inr i) j := 
 @[simp]
 theorem bot_vcat (A : QMat ι γ) (B : QMat κ γ) : (vcat A B).bot = B := rfl
 
-def left (A : QMat γ (ι ⊕ κ)) : QMat γ ι :=
-  of (fun i j => A i (.inl j)) <|
-    let ⟨s, t, h⟩ := A.isFinite
-    ⟨s, t.toLeft, fun _ _ h' => ⟨(h h').1, Finset.mem_toLeft.mpr (h h').2⟩⟩
+def left : QMat γ (ι ⊕ κ) →ₗ[ℝ] QMat γ ι := submatrix (.refl _) .inl
 
 @[simp]
 theorem left_apply (A : QMat γ (ι ⊕ κ)) (i j) : A.left i j = A i (.inl j) := rfl
@@ -88,10 +90,7 @@ theorem left_apply (A : QMat γ (ι ⊕ κ)) (i j) : A.left i j = A i (.inl j) :
 @[simp]
 theorem left_hcat (A : QMat γ ι) (B : QMat γ κ) : (hcat A B).left = A := rfl
 
-def right (A : QMat γ (ι ⊕ κ)) : QMat γ κ :=
-  of (fun i j => A i (.inr j)) <|
-    let ⟨s, t, h⟩ := A.isFinite
-    ⟨s, t.toRight, fun _ _ h' => ⟨(h h').1, Finset.mem_toRight.mpr (h h').2⟩⟩
+def right : QMat γ (ι ⊕ κ) →ₗ[ℝ] QMat γ κ := submatrix (.refl _) .inr
 
 @[simp]
 theorem right_apply (A : QMat γ (ι ⊕ κ)) (i j) : A.right i j = A i (.inr j) := rfl
