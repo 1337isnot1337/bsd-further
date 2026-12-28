@@ -12,26 +12,25 @@ module
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Algebra.Order.Module.PositiveLinearMap
-import Mathlib.Algebra.Order.Monoid.Prod
-import Mathlib.Analysis.Convex.Cone.Dual
+public import Mathlib.Algebra.Order.Module.PositiveLinearMap
 import Mathlib.Analysis.Normed.Module.Normalize
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-import Mathlib.Topology.ContinuousMap.Lattice
+public import Mathlib.Topology.ContinuousMap.Lattice
 
 noncomputable section
 
 /-!
-# Density of triangle support functions
+# Triangle integrals determine a measure on the sphere
 
-On the unit sphere of a finite-dimensional real inner product space, the support functions of
-triangles with one vertex at the origin span a dense subspace of the continuous real
-functions. The triangle integrals determine the measure on each open hemisphere by
-projecting onto an affine hyperplane.
+On the unit sphere of a finite-dimensional real inner product space, a finite measure is
+determined by the integrals of the support functions of triangles with one vertex at the
+origin. These integrals determine the measure on each open hemisphere by projecting onto
+an affine hyperplane.
 -/
 
 /-! # Hemisphere projections determined by triangle supports -/
@@ -172,7 +171,8 @@ private theorem hemisphere_eq
       (ae_of_all _ fun _ => ENNReal.ofReal_ne_top)
   rw [← undo μ, eq, undo]
 
-theorem eq_of_triangle_integrals
+/-- The integrals of triangle supports with one vertex at the origin determine a finite measure. -/
+public theorem eq_of_triangle_integrals
     (μ ν : Measure Sph) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ v w : E,
       (∫ x : Sph, max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫ ∂μ)
@@ -191,7 +191,7 @@ end
 
 end OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-/-! # Uniform density from separation of finite Borel measures -/
+/-! # The measure of a positive functional -/
 
 namespace OAI.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
@@ -203,7 +203,7 @@ section
 variable
   {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
-private theorem exists_measure_of_positiveLinearMap (P : C(X, ℝ) →ₚ[ℝ] ℝ)
+public theorem exists_measure_of_positiveLinearMap (P : C(X, ℝ) →ₚ[ℝ] ℝ)
     : ∃ μ : Measure X, IsFiniteMeasure μ ∧ ∀ f : C(X, ℝ), ∫ x, f x ∂μ = P f := by
   let Λ : C_c(X, ℝ) →ₚ[ℝ] ℝ := {
     toFun := fun f ↦ P f.toContinuousMap
@@ -214,88 +214,6 @@ private theorem exists_measure_of_positiveLinearMap (P : C(X, ℝ) →ₚ[ℝ] �
   refine ⟨RealRMK.rieszMeasure Λ, inferInstance, fun f ↦ ?_⟩
   let fc : C_c(X, ℝ) := ⟨f, HasCompactSupport.of_compactSpace _⟩
   exact RealRMK.integral_rieszMeasure Λ fc
-
-/--
-A family which determines finite Borel measures on a compact Hausdorff
-space spans a uniformly dense subspace of the real continuous functions.
--/
-theorem dense_span_of_separates_measures
-    (S : Set C(X, ℝ))
-    (hsep : ∀ (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν],
-      (∀ f ∈ S, ∫ x, f x ∂μ = ∫ x, f x ∂ν) → μ = ν)
-    : Dense (Submodule.span ℝ S : Set C(X, ℝ)) := by
-  let M := Submodule.span ℝ S
-  let : PosSMulMono ℝ C(X, ℝ) :=
-    ⟨fun _ ha _ _ h x ↦ mul_le_mul_of_nonneg_left (h x) ha⟩
-  -- Take the upward closure of the anti-diagonal of M. Its dual consists of
-  -- pairs of positive functionals that agree on M.
-  let anti : C(X, ℝ) →ₗ[ℝ] C(X, ℝ) × C(X, ℝ) := LinearMap.id.prod (-LinearMap.id)
-  let K := PointedCone.ofSubmodule (M.map anti) ⊔ PointedCone.positive ℝ _
-  intro f
-  suffices hf : (f, -f) ∈ closure (K : Set _) by
-    -- A nearby pair (u, v) squeezes a member of M between -v and u.
-    apply Metric.mem_closure_iff.mpr
-    intro ε hε
-    obtain ⟨⟨u, v⟩, hp, hd⟩ := Metric.mem_closure_iff.mp hf ε hε
-    obtain ⟨_, ⟨g, hg, rfl⟩, q, hq, hsum⟩ := Submodule.mem_sup.mp hp
-    have bounds : (g, -g) ≤ (u, v) := by
-      rw [← hsum]
-      exact le_add_of_nonneg_right (show 0 ≤ q from hq)
-    refine ⟨g, hg, (ContinuousMap.dist_lt_iff hε).mpr fun x ↦ ?_⟩
-    rw [Prod.dist_eq, max_lt_iff] at hd
-    have a := (ContinuousMap.dist_lt_iff hε).mp hd.1 x
-    have b := (ContinuousMap.dist_lt_iff hε).mp hd.2 x
-    simp only [Real.dist_eq, abs_sub_lt_iff, ContinuousMap.neg_apply] at a b ⊢
-    refine ⟨?_, (sub_le_sub_right (bounds.1 x) _).trans_lt a.2⟩
-    rw [← neg_sub_neg]
-    exact (sub_le_sub_right (bounds.2 x) _).trans_lt b.2
-  by_contra hn
-  let K' : ProperCone ℝ (C(X, ℝ) × C(X, ℝ)) := ⟨K.closure, isClosed_closure⟩
-  obtain ⟨G, hG, hf⟩ := ProperCone.hyperplane_separation_point K' (x₀ := (f, -f)) hn
-  have pos (p : C(X, ℝ) × C(X, ℝ)) (hp : 0 ≤ p) : 0 ≤ G p :=
-    hG p (subset_closure (show p ∈ K from Submodule.mem_sup_right hp))
-  let P : C(X, ℝ) →ₚ[ℝ] ℝ :=
-    .mk₀ (G.toLinearMap.comp (LinearMap.inl ℝ _ _)) (fun g hg ↦ pos (g, 0) ⟨hg, le_rfl⟩)
-  let N : C(X, ℝ) →ₚ[ℝ] ℝ :=
-    .mk₀ (G.toLinearMap.comp (LinearMap.inr ℝ _ _)) (fun g hg ↦ pos (0, g) ⟨le_rfl, hg⟩)
-  obtain ⟨μ, hμ, hP⟩ := exists_measure_of_positiveLinearMap P
-  obtain ⟨ν, hν, hN⟩ := exists_measure_of_positiveLinearMap N
-  have diff (g : C(X, ℝ)) : G (g, -g) = P g - N g := by
-    change _ = G (g, 0) - G (0, g)
-    rw [← map_sub, Prod.mk_sub_mk, sub_zero, zero_sub]
-  -- Both signs of (g, -g) lie in K for g ∈ M, so G vanishes there.
-  have nonneg (p : C(X, ℝ) × C(X, ℝ)) (hp : p ∈ M.map anti) : 0 ≤ G p :=
-    hG p (subset_closure (show p ∈ K from Submodule.mem_sup_left hp))
-  have heq := hsep μ ν fun g hg ↦ by
-    rw [hP, hN, ← sub_eq_zero, ← diff]
-    have gm : (g, -g) ∈ M.map anti := ⟨g, Submodule.subset_span hg, rfl⟩
-    have h0 := nonneg _ ((M.map anti).neg_mem gm)
-    rw [map_neg, neg_nonneg] at h0
-    exact le_antisymm h0 (nonneg _ gm)
-  rw [diff, ← hP, ← hN, heq, sub_self] at hf
-  exact lt_irrefl _ hf
-
-end
-
-section
-open scoped RealInnerProductSpace
-
-/--
-On a Euclidean sphere, triangular support functions (max of two linear forms and zero)
-span densely for the uniform norm.
--/
-public theorem dense_triangles
-    (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    : Dense
-      (Submodule.span ℝ
-          {f | ∃ v w : E, ∀ x : Metric.sphere (0:E) 1,
-            (f : C(_, ℝ)) x = max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫}
-        : Set C(Metric.sphere (0:E) 1, ℝ)) := by
-  let : MeasurableSpace E := borel E
-  let : BorelSpace E := ⟨rfl⟩
-  refine dense_span_of_separates_measures _ fun μ ν _ _ h =>
-    eq_of_triangle_integrals μ ν fun v w => ?_
-  exact h ⟨fun x => max (max 0 ⟪(x:E), v⟫) ⟪(x:E), w⟫, by fun_prop⟩ ⟨v, w, fun _ => rfl⟩
 
 end
 

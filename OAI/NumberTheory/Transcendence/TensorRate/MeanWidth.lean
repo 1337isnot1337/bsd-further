@@ -58,11 +58,6 @@ def sphereSupport (S : Finset E) (hS : S.Nonempty) : C(sphere (0 : E) 1, ℝ) wh
   continuous_toFun :=
     Continuous.finset_sup'_apply hS (fun _ _ ↦ continuous_subtype_val.inner continuous_const)
 
-/-- The continuous functions generating the triangle approximation space. -/
-def triangleSupports (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [DecidableEq E]
-    : Set C(sphere (0 : E) 1, ℝ) :=
-  {f | ∃ a b c : E, f = sphereSupport {a, b, c} (Finset.insert_nonempty _ _)}
-
 theorem sphereSupport_add [DecidableEq E] (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
     : sphereSupport (S + T) (hS.add hT) = sphereSupport S hS + sphereSupport T hT := by
   ext u
@@ -75,6 +70,16 @@ theorem support_smul_direction (S : Finset E) (hS : S.Nonempty) (u : E) {a : ℝ
     (Finset.apply_sup'_eq_sup'_comp hS (a * ·)
       (fun b c ↦ mul_max_of_nonneg b c ha)
       (f := fun x ↦ ⟪u, x⟫)).symm
+
+/-- An inequality of support functions on the unit sphere holds in every direction. -/
+theorem support_le_of_sphereSupport_le {S T : Finset E} {hS : S.Nonempty} {hT : T.Nonempty}
+    (h : sphereSupport S hS ≤ sphereSupport T hT) (u : E) : support S hS u ≤ support T hT u := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp [support]
+  rw [← NormedSpace.norm_smul_normalize u, support_smul_direction _ _ _ (norm_nonneg u),
+    support_smul_direction _ _ _ (norm_nonneg u)]
+  exact mul_le_mul_of_nonneg_left
+    (h ⟨_, mem_sphere_zero_iff_norm.mpr (NormedSpace.norm_normalize hu)⟩) (norm_nonneg u)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
@@ -192,36 +197,6 @@ theorem width_add [DecidableEq E] {S T : Finset E} (hS : S.Nonempty) (hT : T.Non
   borelize E
   simp only [width_eq (hS.add hT), width_eq hS, width_eq hT, support_add S T hS hT,
     integral_add (integrable_support S hS) (integrable_support T hT), mul_add]
-
-/-- Uniform error on unit directions bounds the error in Gaussian mean width. -/
-theorem abs_width_sub_le [MeasurableSpace E] [BorelSpace E]
-    (S T : Finset E) (hS : S.Nonempty) (hT : T.Nonempty)
-    {ε : ℝ} (hclose : ∀ u ∈ sphere (0 : E) 1, |support S hS u - support T hT u| ≤ ε)
-    : |width S - width T|
-      ≤ (Real.sqrt (2 * Real.pi) * ∫ u : E, ‖u‖ ∂stdGaussian E) * ε := by
-  have pointwise (u : E) : |support S hS u - support T hT u| ≤ ε * ‖u‖ := by
-    by_cases hu : u = 0
-    · simp [hu, support]
-    let w := NormedSpace.normalize u
-    have hw : w ∈ sphere (0 : E) 1 := by simp [w, NormedSpace.norm_normalize hu]
-    have heq : ‖u‖ • w = u := NormedSpace.norm_smul_normalize u
-    calc
-      _ = ‖u‖ * |support S hS w - support T hT w| := by
-        conv_lhs => rw [← heq]
-        rw [support_smul_direction _ _ _ (norm_nonneg u),
-          support_smul_direction _ _ _ (norm_nonneg u), ← mul_sub, abs_mul, abs_norm]
-      _ ≤ ε * ‖u‖ :=
-        (mul_le_mul_of_nonneg_left (hclose w hw) (norm_nonneg u)).trans_eq (mul_comm _ _)
-  have integralBound :=
-    norm_integral_le_of_norm_le
-      (f := fun u ↦ support S hS u - support T hT u)
-      ((IsGaussian.integrable_fun_id (μ := stdGaussian E)).norm.const_mul ε)
-      (Eventually.of_forall pointwise)
-  simp only [Real.norm_eq_abs, integral_const_mul] at integralBound
-  rw [width_eq hS, width_eq hT, ← mul_sub,
-    ← integral_sub (integrable_support S hS) (integrable_support T hT), abs_mul,
-    abs_of_nonneg (Real.sqrt_nonneg _)]
-  exact (mul_le_mul_of_nonneg_left integralBound (Real.sqrt_nonneg _)).trans_eq (by ring)
 
 variable {S T : Finset E}
 
