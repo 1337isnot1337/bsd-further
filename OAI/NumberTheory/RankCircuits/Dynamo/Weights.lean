@@ -151,5 +151,13 @@ theorem E_two (t : ℝˢ) (ht) (f : Pin → g.R) :
 
 theorem E_unary (f : Pin → g.R) : unary.E f = f .a := by simp [unary,E_two]
 
+/-- Variance toward a reference value. -/
+theorem E_jensen_sq (f : Pin → g.R) (b) :
+    (b - w.E f)^2 ≤ w.E (fun i => (b - f i)^2) := by
+  let c := w.E f
+  have t : 0 ≤ w.E (fun i => (c - f i)^2) := by focus_sum; intro; cash
+  atom_sum +square at t ⊢
+  cash
+
 end Weights
 end OAI.NumberTheory.RankCircuits.Dynamo

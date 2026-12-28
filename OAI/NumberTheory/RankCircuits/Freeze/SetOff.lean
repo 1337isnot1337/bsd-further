@@ -65,7 +65,7 @@ theorem paid (l : z.main.Live s) {p : Dome z.E} (a : NS p)
   refine ⟨shelf (h.dawn (inset_ns a)) hs (by trop only) le_rfl _
     ((wharf z s).projects_project _ _) (by rtrop only [c,u,v,m]),?_⟩
   intro i w
-  obtain ⟨i,rfl⟩ := std_covers i
+  obtain ⟨i,rfl⟩ := std_surjective i
   rw [pin,← idir_spike]
   have e := h.toll hs l (inset_ns a) m (Pi.single i 1) (by simp) (basic_blue _ w)
   have k := e.trans (.of_le (mul_le_mul_of_nonneg_right

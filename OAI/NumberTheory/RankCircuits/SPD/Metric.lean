@@ -74,29 +74,37 @@ theorem defect_flat (g : GL n ℝ) (a b : n → ℝ)
   simp [defect_trace, ratio_flat, trace_flatOp, Finset.sum_sub_distrib, Finset.sum_add_distrib,
     mul_comm]
 
+theorem sq_gap {x y : ℝ} (h : Real.cosh x ≤ Real.cosh y)
+    : 0 ≤ y ^ 2 - x ^ 2 ∧ y ^ 2 - x ^ 2 ≤ 2 * (Real.cosh y - Real.cosh x) := by
+  have xy := Real.cosh_le_cosh.mp h
+  refine ⟨sub_nonneg.mpr (sq_le_sq.mpr xy), ?_⟩
+  let u := (|y| + |x|) / 2
+  let v := (|y| - |x|) / 2
+  have hu : 0 ≤ u := by unfold u; positivity
+  have hv : 0 ≤ v := div_nonneg (sub_nonneg.mpr xy) (by norm_num)
+  rw [← sq_abs y, ← sq_abs x, ← Real.cosh_abs y, ← Real.cosh_abs x,
+    show |y| = u + v by unfold u v; ring, show |x| = u - v by unfold u v; ring, Real.cosh_add,
+    Real.cosh_sub]
+  have ht : u * v ≤ Real.sinh u * Real.sinh v :=
+    mul_le_mul (Real.self_le_sinh_iff.mpr hu) (Real.self_le_sinh_iff.mpr hv) hv
+      (Real.sinh_nonneg_iff.mpr hu)
+  linear_combination 4*ht
+
 private theorem exp_bounds (x : ℝ)
     : x ^ 2 ≤ exp x + exp (-x) - 2 ∧ exp x + exp (-x) - 2 ≤ exp |x| * x ^ 2 := by
-  wlog hx : 0 ≤ x
-  · simpa [add_comm] using this (-x) (by linarith)
   constructor
-  · have h := Real.self_le_sinh_iff.mpr (show 0 ≤ x / 2 by positivity)
-    rw [Real.sinh_eq] at h
-    calc
-      x ^ 2
-      _ ≤ (exp (x / 2) - exp (-(x / 2))) ^ 2 := pow_le_pow_left₀ hx (by linarith) 2
-      _ = _ := by rw [sub_sq, mul_assoc]; simp only [sq, ← Real.exp_add]; ring_nf; simp; ring
-  · rw [abs_of_nonneg hx]
-    calc
-      _ = exp x * (1 - exp (-x)) ^ 2 := by
-        rw [sub_sq, sq, sq]
-        simp only [mul_add, mul_sub, mul_one]
-        have e : exp x * exp (-x) = 1 := by rw [← Real.exp_add]; simp
-        linear_combination (2 - exp (-x)) * e
-      _ ≤ _ := by
-        apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-        apply pow_le_pow_left₀
-        · simp [hx]
-        · linarith [Real.add_one_le_exp (-x)]
+  · have h := (sq_gap (Real.cosh_zero ▸ Real.one_le_cosh x)).2
+    rw [Real.cosh_zero, Real.cosh_eq] at h
+    linear_combination h
+  · have e : exp x + exp (-x) - 2 = exp |x| * (1 - exp (-|x|)) ^ 2 := by
+      rcases abs_cases x with ⟨h, _⟩ | ⟨h, _⟩ <;>
+        · rw [h, Real.exp_neg]
+          field_simp
+          ring
+    rw [e, ← sq_abs x]
+    gcongr
+    · simp
+    · linarith [Real.add_one_le_exp (-|x|)]
 
 theorem dsq_le_defect : p.dsq q ≤ p.defect q := by
   obtain ⟨g, a, b, rfl, rfl⟩ := exists_flat p q

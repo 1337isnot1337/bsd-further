@@ -314,17 +314,12 @@ lemma ht_mul_le (x y : K) : ht (x*y) ≤ ht x + ht y := by
 lemma ht_div_le (x y : K) : ht (x/y) ≤ ht x + ht y := by
   simpa [div_eq_mul_inv] using ht_mul_le x y⁻¹
 
-lemma Divisor.log_nat_nonneg (n : ℕ) : 0 ≤ log n := by
-  rcases n with _|n
-  · simp
-  · exact log_nonneg (by exact_mod_cast Nat.succ_pos n)
-
 lemma ht_sum_le {ι : Type*} (s : Finset ι) (x : ι → K) :
     ht (∑ i ∈ s, x i) ≤ ∑ i ∈ s, ht (x i) + log s.card := by
   have h i (hi : i ∈ s) : (∑ j ∈ s, bill (x j)).Cost (x i) :=
     (cost_bill _).mono (Finset.single_le_sum (fun j _ => bill_nonneg (x j)) hi)
   have h' := (cost_sum s x h).ht_le (add_nonneg (Finset.sum_nonneg fun _ _ => bill_nonneg _)
-    (by simpa using arch_mono (K:=K) (log_nat_nonneg s.card)))
+    (by simpa using arch_mono (K:=K) (Real.log_natCast_nonneg s.card)))
   simpa [ht_eq] using h'
 
 lemma ht_add_le (x y : K) : ht (x+y) ≤ ht x + ht y + log 2 := by
@@ -333,7 +328,7 @@ lemma ht_add_le (x y : K) : ht (x+y) ≤ ht x + ht y + log 2 := by
 lemma Divisor.bill_natCast (n : ℕ) : bill (n:K) = arch (log n) := by
   ext v
   cases v with
-  | arch σ => simp [bill, prin_apply, log_nat_nonneg]
+  | arch σ => simp [bill, prin_apply, Real.log_natCast_nonneg]
   | fin v =>
     rw [bill_apply, Place.fin_abs, arch_fin]
     apply max_eq_left

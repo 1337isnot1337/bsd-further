@@ -34,13 +34,7 @@ def ascendSum {r : ℝˢ → ℝˢ → Prop} (nil : r 0 0)
     (s : Finset I) : Ascend s.sum r where
   Along p := ∀ i ∈ s, p i
   surely f i _ := f i
-  lift _ {_ _} _ _ e := by
-    induction s using Finset.induction_on with
-    | empty => simp only [Finset.sum_empty]; exact nil
-    | @insert i s n ih =>
-      rw [Finset.sum_insert n,Finset.sum_insert n]
-      exact add (e i (Finset.mem_insert_self ..))
-        (ih trivial trivial (fun j m => e j (Finset.mem_insert_of_mem m)))
+  lift _ {_ _} _ _ := sum_rel nil add
 
 scoped instance (a) (s : Finset I) : Ascend s.sum (Leeway a) :=
   ascendSum (by xtrop) (by intros; xtrop) s

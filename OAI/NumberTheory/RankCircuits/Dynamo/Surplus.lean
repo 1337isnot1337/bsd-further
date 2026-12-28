@@ -15,7 +15,8 @@ variable {I J K : Obj.{0}} {g : Scale}
 theorem max_code {I : Obj} (f : I → g.R) (l : Legal f) (c : Code f) (ne : Nonempty I) :
     ∃ i, ∀ j, f j ≤ f i := by
   obtain ⟨P,u,r,e⟩ := (CodeRel.kernel c).factor
-  obtain ⟨p,h⟩ := residue_max (fun p => f (u p)) (by legal) ⟨r ne.some⟩
+  have : Nonempty P := ⟨r ne.some⟩
+  obtain ⟨p,h⟩ := Legal.exists_max (f := fun p => f (u p)) (by legal)
   refine ⟨_,fun i => le_trans (e i).symm.le (h (r i))⟩
 
 open Classical

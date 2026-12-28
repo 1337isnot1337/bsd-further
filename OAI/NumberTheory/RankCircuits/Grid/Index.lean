@@ -70,4 +70,19 @@ theorem legal_idxDec : Legal (@idxDec) := by
   legal_intro P I hI i h
   exact h.2
 
+/-- A finite set gains no elements in its nonstandard extension. -/
+theorem std_surjective {α : Type*} [Finite α] : Function.Surjective (@std α) := by
+  classical
+  cases nonempty_fintype α
+  intro i
+  suffices ∀ s : Finset α, ★(i ∈ s) → ∃ x, std x = i from
+    this .univ (by standardize; simp)
+  intro s
+  induction s using Finset.induction with
+  | empty => intro h; exfalso; standardize with h; simp at h
+  | insert x s _ ih =>
+    intro h
+    have e : i = std x ∨ ★(i ∈ s) := by standardize with h; simpa using h
+    exact e.elim (fun j => ⟨_, j.symm⟩) ih
+
 end OAI.NumberTheory.RankCircuits.NSA

@@ -5,6 +5,7 @@ public import OAI.NumberTheory.RankCircuits.Rich.Path
 public import OAI.NumberTheory.RankCircuits.Rich.TupleMint
 public import OAI.NumberTheory.RankCircuits.Rich.Arrive
 public import OAI.NumberTheory.RankCircuits.Dynamo.Maximum
+public import OAI.NumberTheory.RankCircuits.Flags.Covered
 public import OAI.NumberTheory.RankCircuits.Flags.Prox
 
 @[expose] public section
@@ -26,12 +27,12 @@ end OAI.NumberTheory.RankCircuits.Dynamo
 namespace OAI.NumberTheory.RankCircuits.Dynamo
 open NSA Growth Tally Arena
 
-variable {I : NSA.Obj} [Testable I] [ne : Nonempty I] {g : Scale} {A : Arena g} {V : A.Obj}
+variable {I : NSA.Obj} [Testable I] [Nonempty I] {g : Scale} {A : Arena g} {V : A.Obj}
 
 open Classical in
 /-- Max of a legal residue observable. -/
 def peak (f : I → g.R) : g.R :=
-  if h : Legal f then f (residue_max f h ne).choose else 0
+  if h : Legal f then f h.exists_max.choose else 0
 
 variable {f : I → g.R}
 
@@ -41,7 +42,7 @@ theorem peak_witness (l : Legal f) : ∃ i, peak f = f i := by
 
 theorem le_peak (l : Legal f) (i) : f i ≤ peak f := by
   rw [peak,dite_eq_left l]
-  exact (residue_max f l ne).choose_spec _
+  exact l.exists_max.choose_spec _
 
 theorem peak_eq (l : Legal f) (i : I) (h : ∀ j, f j ≤ f i) : peak f = f i := by
   apply le_antisymm _ (le_peak l i)
@@ -51,7 +52,7 @@ theorem peak_eq (l : Legal f) (i : I) (h : ∀ j, f j ≤ f i) : peak f = f i :=
 
 @[legal] theorem legal_peak : Legal (peak (g:=g) (I:=I)) := by
   legal_intro P f lf
-  obtain ⟨x,lx,h⟩ := (Covered.internal P I ne).max f (by legal)
+  obtain ⟨x,lx,h⟩ := (Covered.internal P I inferInstance).max f (by legal)
   rw [show (fun p => peak (f p)) = (fun p => f p (x p)) from
     funext fun p => peak_eq (by legal) _ (h p)]
   legal
