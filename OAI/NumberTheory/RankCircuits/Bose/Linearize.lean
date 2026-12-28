@@ -15,7 +15,7 @@ open scoped CompactlySupported
 
 section Linear
 
-variable {V : Type} [AddCommGroup V] [Module ℝ V]
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A ray of translations preserving the graph. -/
 def Extends (S : Set (V × ℝ)) (x : V × ℝ) : Prop := ∀ y ∈ S, ∀ r : ℝ, 0 < r → y + r • x ∈ S
@@ -110,7 +110,7 @@ lemma Extends.sum {ι : Type*} (s : Finset ι) (e : ι → V × ℝ) (h : ∀ i,
 end Linear
 
 variable
-  {X : Type}
+  {X : Type*}
   [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
 lemma representing {S : Set ((X →C_c ℝ) × ℝ)} {x} (h0 : 0 ∈ S) (hx : x ∈ S)
