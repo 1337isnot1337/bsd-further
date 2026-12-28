@@ -27,29 +27,24 @@ def rep [AddCommGroup G] (r : p.Labels G) : p.Labels G :=
 theorem rep_rel [AddCommGroup G] (r : p.Labels G) : (orbitRel p G).r (rep r) r :=
   Quotient.exact (s := orbitRel p G) (Quotient.out_eq _)
 
-theorem binary_fresh (p : Param) : Binary (Fresh p) := by
-  rw [Binary, Nat.card_eq_fintype_card, ZMod.card, p.Pn_dyadic, ← pow_mul]
-  exact ⟨_, rfl⟩
-
 variable {W : Coh} [W.Metric] (g : Gadget W p G)
+    {B : ℕ} [NeZero B] (c : g.book.Enc (ZMod B))
 
-def z : g.book.Enc (Fresh p) := g.book.encode (binary_fresh _)
-
-/-- Product encoding on packet and fresh letter. -/
-abbrev word : g.book.Enc (Word p G) := g.pkt.prod g.z
+/-- The packet together with the actual detector digit. -/
+abbrev word : g.book.Enc (Word p G B) := g.pkt.prod c
 
 variable [AddCommGroup G]
 
 def tag (r : p.Labels G) : W.G.Back.NFlag :=
   (g.pkt.read Prod.snd).rnd (caps p) + (g.pkt.read (label r)).rnd (caps p)
 
-def gen : W.G.Back.NFlag := (g.z.read id).rnd (caps p)
+def gen : W.G.Back.NFlag := (c.read id).rnd (caps p)
 
 def torch : Torch W (p.Labels G) (Index p) G where
   tag r := g.tag (rep r)
-  fresh := g.z.box
-  gen := g.gen
-  move i := g.word.arrow g.word (kick G (bits i))
+  fresh := c.box
+  gen := (g.gen c)
+  move i := (g.word c).arrow (g.word c) (kick G (bits i))
   code r i := p.dotE (bits i) (rep r)
 
 variable {g} {τ : ℝ}
@@ -77,38 +72,37 @@ theorem read_rk (b : g.book.Enc α) (t : α → β) : 0 < (b.read t).host.rk := 
   rw [b.host_read, W.rk_H]
   exact b.register.pos
 
-theorem gen_close (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
-    (g.z.read id).d₂ g.gen ≤ 1 / p.P ^ 50000 :=
-  caps_close (g := g) g.z (uniform_id _) (by
-    rw [logFresh]; exact mul_le_mul_of_nonneg_right (by norm_num) p.L_pos.le)
+theorem log_digit (hb : B ≤ p.Pn) : Real.log (Nat.card (ZMod B)) ≤ p.L := by
+  rw [Nat.card_eq_fintype_card, ZMod.card, ← p.log_P, ← p.Pn_real]
+  exact Real.log_le_log (Nat.cast_pos.mpr (NeZero.pos _)) (by exact_mod_cast hb)
 
-theorem gen_size (g : Gadget W p G) [Coh.Book.Enc.Laws g.book] :
-    g.gen.size ∈ Set.Icc 1 p.L := by
-  have u := g.z.host_read id
-  have v : g.gen.host = W.H g.z.box := (host_rnd ..).trans u
-  have w : (g.z.read id).size = √(4*p.L) := by
-    calc
-      _ = _ := g.z.size_read (uniform_id _)
-      _ = _ := by rw [logFresh]
+theorem gen_close (hb : B ≤ p.Pn) :
+    (c.read id).d₂ (g.gen c) ≤ 1 / p.P ^ 50000 :=
+  caps_close (g := g) c (uniform_id _) (by
+    linarith [log_digit hb, p.L_pos])
+
+theorem gen_size (hb : B ≤ p.Pn) (lo : 4 ≤ Real.log B) :
+    (g.gen c).size ∈ Set.Icc 1 p.L := by
+  have u := c.host_read id
+  have v : (g.gen c).host = W.H c.box := (host_rnd ..).trans u
+  have w : (c.read id).size = √(Real.log (Nat.card (ZMod B))) := c.size_read (uniform_id _)
+  have hc := gen_close c hb
+  have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
+    rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
   constructor
   · have h := d₂_triangle (u.trans v.symm)
-      (z := (W.H g.z.box).anchor 0) (by wt)
+      (z := (W.H c.box).anchor 0) (by wt)
     rw [d₂_zero u, d₂_zero v, w] at h
-    have := g.gen_close
-    -- The rounding error is below one and the unrounded size is at least two.
-    have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
-      rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
-    have h₂ : 2 ≤ √(4 * p.L) := (Real.le_sqrt' (by norm_num)).mpr (by linarith [p.L_large])
+    have h₂ : 2 ≤ √(Real.log (Nat.card (ZMod B))) := by
+      rw [Real.le_sqrt' (by norm_num), Nat.card_eq_fintype_card, ZMod.card]
+      linarith
     linarith
   · have h := d₂_triangle (v.trans u.symm)
-      (z := (W.H g.z.box).anchor 0) (by wt)
+      (z := (W.H c.box).anchor 0) (by wt)
     rw [d₂_zero u, d₂_zero v, w, d₂_comm (v.trans u.symm)] at h
-    have := g.gen_close
-    -- `1 / P ^ 50000 + √(4 * L) ≤ 1 + (L - 1)`, as `4 * L ≤ (L - 1) ^ 2` for `L ≥ 50`.
-    have h₁ : 1 / p.P ^ 50000 ≤ 1 := by
-      rw [div_le_one (pow_pos p.P_pos _)]; exact one_le_pow₀ p.one_lt_P.le
     have hL := p.L_large
-    have h₂ : √(4 * p.L) ≤ p.L - 1 := (Real.sqrt_le_left (by linarith)).mpr (by nlinarith)
+    have h₂ : √(Real.log (Nat.card (ZMod B))) ≤ p.L - 1 :=
+      (Real.sqrt_le_left (by linarith)).mpr ((log_digit hb).trans (by nlinarith))
     linarith
 
 end
@@ -146,8 +140,9 @@ theorem Good.tag_motion (hτ : 1/p.L ≤ τ) (r : p.Labels G) :
     ((fun z => -(e z)) ∘ Prod.snd) (e ∘ label (rep r))).trans
       ((add_le_add (h.caps_motion hτ _ y _) (h.caps_motion hτ _ x _)).trans_eq (by ring))
 
+omit [NeZero B] in
 theorem Good.tags (hτ : 1/p.L ≤ τ) (Z : Sector W (p.Labels G)) :
-    (g.lodge Z).Tags p (3*τ) g.torch.tag where
+    (g.lodge Z).Tags p (3*τ) (g.torch c).tag where
   register := g.pkt.register
   test r := (h.mark_tag _).test
   invariant {r s} e := by
@@ -165,47 +160,12 @@ theorem Good.tags (hτ : 1/p.L ≤ τ) (Z : Sector W (p.Labels G)) :
 
 end Tags
 
-section Tests
-variable [Finite G]
-
 omit [AddCommGroup G] in
-private theorem hits [Nonempty G] {t : Word p G → β} (ht : Uniform t)
+theorem rare_read (b : g.book.Enc α) {t s : α → β} (ht : Uniform t) (hs : Uniform s)
     (hc : Real.log (Nat.card β) ≤ 1e9 * p.L)
-    (i j : Equiv.Perm (Word p G)) (e : β ≃ β)
-    (hy : ∀ a, (i a).1.2 = (j a).1.2)
-    (he : ∀ a, Interior a.1.1 → t (i a) = e (t (j a)))
-    {z : W.G.Back.NFlag} (hz : z.host = W.H g.word.box)
-    (near : (g.word.read (fun a => a.1.2) + g.word.read t).d₂ z ≤ 1 / p.P^49000) :
-    ((W.Harr (g.word.arrow g.word i)).act z).d₂
-      ((W.Harr (g.word.arrow g.word j)).act z) ≤ 1 / p.P^12000 := by
-  let m : Word p G → G := fun a => a.1.2
-  have hm : Uniform m := (uniform_snd _ _).comp (uniform_fst _ _)
-  have h : m ∘ i = m ∘ j := funext hy
-  let x := g.word.read m + g.word.read t
-  have iso (k) : (W.Harr (g.word.arrow g.word k)).Iso := by wt
-  have hp : prob (fun a => t (i a) ≠ e (t (j a))) ≤ 1 / p.P ^ 59000 :=
-    prob_edge_le ((uniform_fst _ _).comp (uniform_fst _ _))
-      (fun a ha => not_not.mpr (he a ha))
-  refine (d₂_triangle (y := (W.Harr (g.word.arrow g.word i)).act x) (by wt) (by wt)).trans ?_
-  refine (add_le_add le_rfl
-    (d₂_triangle (y := (W.Harr (g.word.arrow g.word j)).act x) (by wt) (by wt))).trans ?_
-  rwₒ [(iso i).push.d₂, (iso j).push.d₂, d₂_comm]
-  -- `2 / P ^ 49000 + 1 / P ^ 13000 ≤ 3 / P ^ 13000 ≤ 1 / P ^ 12000`.
-  have sum : 1 / p.P ^ 49000 + (1 / p.P ^ 13000 + 1 / p.P ^ 49000) ≤ 1 / p.P ^ 12000 := by
-    have a : 1 / p.P ^ 49000 ≤ 1 / p.P ^ 13000 :=
-      one_div_le_one_div_of_le (pow_pos p.P_pos _) (pow_le_pow_right₀ p.one_lt_P.le (by norm_num))
-    have b : 3 / p.P ^ 13000 ≤ 1 / p.P ^ 12000 := p.div_P_pow_le (by norm_num) (by norm_num)
-    linear_combination 2 * a + b
-  refine (add_le_add near (add_le_add (show _ ≤ 1 / p.P^13000 from ?_) near)).trans sum
-  unfold x
-  rwₒ [(iso i).push.add, (iso j).push.add,
-    g.word.act_read _ _ hm, g.word.act_read _ _ ht,
-    g.word.act_read _ _ hm, g.word.act_read _ _ ht, h]
-  refine (d₂_add (by wt) (by wt) (by wt)).trans ?_
-  have ti : Uniform (t ∘ i) := ht.comp (uniform_equiv i)
-  have tj : Uniform (t ∘ j) := ht.comp (uniform_equiv j)
-  rw [d₂_self, zero_add, ← g.word.read_map tj e]
-  refine (g.word.d₂_le ti ((uniform_equiv e).comp tj)).trans ?_
+    (hp : prob (fun a => t a ≠ s a) ≤ 1 / p.P ^ 59000) :
+    (b.read t).d₂ (b.read s) ≤ 1 / p.P ^ 13000 := by
+  refine (b.d₂_le ht hs).trans ?_
   have hL := p.L_pos
   refine (mul_le_mul (mul_le_mul_of_nonneg_left (add_le_add hc le_rfl) (by norm_num))
     (Real.sqrt_le_sqrt (Real.sqrt_le_sqrt hp)) (Real.sqrt_nonneg _) (by positivity)).trans ?_
@@ -227,18 +187,62 @@ private theorem hits [Nonempty G] {t : Word p G → β} (ht : Uniform t)
     _ ≤ 1 / p.P ^ 13000 :=
         one_div_le_one_div_of_le (pow_pos p.P_pos _) (pow_le_pow_right₀ p.one_lt_P.le (by norm_num))
 
+section Tests
+variable [Finite G]
+
+omit [AddCommGroup G] in
+private theorem hits [Nonempty G] {t : Word p G B → β} (ht : Uniform t)
+    (hc : Real.log (Nat.card β) ≤ 1e9 * p.L)
+    (i j : Equiv.Perm (Word p G B)) (e : β ≃ β)
+    (hy : ∀ a, (i a).1.2 = (j a).1.2)
+    (he : ∀ a, Interior a.1.1 → t (i a) = e (t (j a)))
+    {z : W.G.Back.NFlag} (hz : z.host = W.H (g.word c).box)
+    (near : ((g.word c).read (fun a => a.1.2) + (g.word c).read t).d₂ z ≤ 1 / p.P^49000) :
+    ((W.Harr ((g.word c).arrow (g.word c) i)).act z).d₂
+      ((W.Harr ((g.word c).arrow (g.word c) j)).act z) ≤ 1 / p.P^12000 := by
+  let m : Word p G B → G := fun a => a.1.2
+  have hm : Uniform m := (uniform_snd _ _).comp (uniform_fst _ _)
+  have h : m ∘ i = m ∘ j := funext hy
+  let x := (g.word c).read m + (g.word c).read t
+  have iso (k) : (W.Harr ((g.word c).arrow (g.word c) k)).Iso := by wt
+  have hp : prob (fun a => t (i a) ≠ e (t (j a))) ≤ 1 / p.P ^ 59000 :=
+    prob_edge_le ((uniform_fst _ _).comp (uniform_fst _ _))
+      (fun a ha => not_not.mpr (he a ha))
+  refine (d₂_triangle (y := (W.Harr ((g.word c).arrow (g.word c) i)).act x)
+    (by wt) (by wt)).trans ?_
+  refine (add_le_add le_rfl
+    (d₂_triangle (y := (W.Harr ((g.word c).arrow (g.word c) j)).act x) (by wt) (by wt))).trans ?_
+  rwₒ [(iso i).push.d₂, (iso j).push.d₂, d₂_comm]
+  -- `2 / P ^ 49000 + 1 / P ^ 13000 ≤ 3 / P ^ 13000 ≤ 1 / P ^ 12000`.
+  have sum : 1 / p.P ^ 49000 + (1 / p.P ^ 13000 + 1 / p.P ^ 49000) ≤ 1 / p.P ^ 12000 := by
+    have a : 1 / p.P ^ 49000 ≤ 1 / p.P ^ 13000 :=
+      one_div_le_one_div_of_le (pow_pos p.P_pos _) (pow_le_pow_right₀ p.one_lt_P.le (by norm_num))
+    have b : 3 / p.P ^ 13000 ≤ 1 / p.P ^ 12000 := p.div_P_pow_le (by norm_num) (by norm_num)
+    linear_combination 2 * a + b
+  refine (add_le_add near (add_le_add (show _ ≤ 1 / p.P^13000 from ?_) near)).trans sum
+  unfold x
+  rwₒ [(iso i).push.add, (iso j).push.add,
+    (g.word c).act_read _ _ hm, (g.word c).act_read _ _ ht,
+    (g.word c).act_read _ _ hm, (g.word c).act_read _ _ ht, h]
+  refine (d₂_add (by wt) (by wt) (by wt)).trans ?_
+  have ti : Uniform (t ∘ i) := ht.comp (uniform_equiv i)
+  have tj : Uniform (t ∘ j) := ht.comp (uniform_equiv j)
+  rw [d₂_self, zero_add, ← (g.word c).read_map tj e]
+  exact rare_read (g := g) (g.word c) ti ((uniform_equiv e).comp tj) hc hp
+
+omit [NeZero B] in
 theorem Good.near (h : g.Good τ) (r : p.Labels G)
-    {t : Word p G → β} {x z : W.G.Back.NFlag}
-    (eq : g.word.read t = g.pkt.read (label r) * x)
-    (hx : x.host = W.H g.z.box) (hz : z.host = W.H g.z.box)
+    {t : Word p G B → β} {x z : W.G.Back.NFlag}
+    (eq : (g.word c).read t = g.pkt.read (label r) * x)
+    (hx : x.host = W.H c.box) (hz : z.host = W.H c.box)
     (d : x.d₂ z ≤ 1 / p.P^50000) :
-    (g.word.read (fun a => a.1.2) + g.word.read t).d₂ (g.tag r * z) ≤ 1 / p.P^49000 := by
+    ((g.word c).read (fun a => a.1.2) + (g.word c).read t).d₂ (g.tag r * z) ≤ 1 / p.P^49000 := by
   have a := caps_close (g := g) g.pkt (uniform_snd _ _) h.logCard.le
   have b := caps_close (g := g) g.pkt (uniform_label r) h.logCard.le
   have ht : (g.tag r).host = W.H g.pkt.box := by unfold tag; wt
-  have hr : 0 < x.host.rk := by rw [hx, W.rk_H]; exact g.z.register.pos
+  have hr : 0 < x.host.rk := by rw [hx, W.rk_H]; exact c.register.pos
   have hs : 0 < (g.tag r).host.rk := by rw [ht, W.rk_H]; exact g.pkt.register.pos
-  rwₒ [eq, g.pkt.read_fst g.z (uniform_snd _ _), ← hx, rr_add_mul]
+  rwₒ [eq, g.pkt.read_fst c (uniform_snd _ _), ← hx, rr_add_mul]
   refine (d₂_triangle (y := g.tag r * x) (by wt) (by wt)).trans ?_
   rwₒ [d₂_mul_right _ hr, d₂_mul_left hs, tag]
   refine (add_le_add ((d₂_add (by wt) (by wt) (by wt)).trans (add_le_add a b)) d).trans ?_
@@ -248,61 +252,62 @@ theorem Good.near (h : g.Good τ) (r : p.Labels G)
 
 variable [W.Strict]
 
-theorem Good.coherence (h : g.Good τ) (r : p.Labels G) (i j : Index p)
+theorem Good.coherence (h : g.Good τ) (hb : B ≤ p.Pn) (r : p.Labels G) (i j : Index p)
     (eq : p.dotE (bits i) r = p.dotE (bits j) r) :
-    let y := (g.tag r).rr (W.H g.z.box)
-    ((g.torch.hit i).act y).d₂ ((g.torch.hit j).act y) ≤ 1 / p.P^12000 := by
+    let y := (g.tag r).rr (W.H c.box)
+    (((g.torch c).hit i).act y).d₂ (((g.torch c).hit j).act y) ≤ 1 / p.P^12000 := by
   dsimp only
   rw [rr_eq]
-  refine hits (g := g) ((uniform_label r).comp (uniform_fst _ (Fresh p)))
+  refine hits c ((uniform_label r).comp (uniform_fst _ (ZMod B)))
     (by rw [h.logCard]; exact mul_le_mul_of_nonneg_right (by norm_num) p.L_pos.le)
     (kick G (bits i)) (kick G (bits j)) (Equiv.refl G) (fun _ => rfl) ?_
     (by unfold tag; wt) ?_
   · intro a ha
     dsimp
-    rw [kick_label _ _ ha, kick_label _ _ ha, eq]
-  · refine h.near r ((g.pkt.read_fst g.z (uniform_label r)).trans (rr_eq ..))
+    rw [kick_label _ hb _ ha, kick_label _ hb _ ha, eq]
+  · refine h.near c r ((g.pkt.read_fst c (uniform_label r)).trans (rr_eq ..))
       (by wt) (by wt) ?_
     rw [d₂_self]
     exact (one_div_pos.mpr (pow_pos p.P_pos _)).le
 
-theorem Good.kick_motion (h : g.Good τ) (r : p.Labels G) (i : Index p) :
-    let y := g.tag r * g.gen
-    ((g.torch.hit i).act y).d₂ y ≤ 1 / p.P^12000 := by
+theorem Good.kick_motion (h : g.Good τ) (hb : B ≤ p.Pn) (r : p.Labels G) (i : Index p) :
+    let y := g.tag r * (g.gen c)
+    (((g.torch c).hit i).act y).d₂ y ≤ 1 / p.P^12000 := by
   have u := uniform_label r
-  have v : Uniform (@id (Fresh p)) := uniform_id _
-  have k : Real.log (Nat.card (G × Fresh p)) ≤ 1e9 * p.L := by
-    rw [Nat.card_prod, Nat.cast_mul, Real.log_mul, h.logCard, logFresh]
-    · linarith [p.L_pos]
+  have v : Uniform (@id (ZMod B)) := uniform_id _
+  have k : Real.log (Nat.card (G × ZMod B)) ≤ 1e9 * p.L := by
+    rw [Nat.card_prod, Nat.cast_mul, Real.log_mul, h.logCard]
+    · linarith [p.L_pos, log_digit hb]
     · exact_mod_cast Nat.card_pos.ne'
     · exact_mod_cast Nat.card_pos.ne'
-  have hz : (g.tag r * g.gen).host = W.H g.word.box := by unfold tag gen; wt
-  have e := hits (g := g) (t := joint r) (u.prod v) k
-    (kick G (bits i)) (Equiv.refl _) (shearZ p _) (fun _ => rfl)
-    (fun _ ha => kick_joint r i ha) hz
-    (h.near r (g.pkt.read_prod g.z u v) (by wt) (by unfold gen; wt) g.gen_close)
-  rw [g.word.arrow_refl, W.Harr_id, Arr.act_id hz] at e
+  have hz : (g.tag r * (g.gen c)).host = W.H (g.word c).box := by unfold tag gen; wt
+  have e := hits c (t := joint r) (u.prod v) k
+    (kick G (bits i)) (Equiv.refl _) (shearZ B _) (fun _ => rfl)
+    (fun _ ha => kick_joint r hb i ha) hz
+    (h.near c r (g.pkt.read_prod c u v) (by wt) (by unfold gen; wt) (gen_close c hb))
+  rw [(g.word c).arrow_refl, W.Harr_id, Arr.act_id hz] at e
   exact e
 
 end Tests
 
 theorem Good.torch_good [W.Strict] [W.TensorCompat] [Fintype G]
-    (h : g.Good τ) (hτ : 1/p.L ≤ τ) (Z : Sector W (p.Labels G)) :
-    g.torch.Good (g.lodge Z) p (3*τ) where
-  tags := h.tags hτ Z
-  register := g.z.register
-  test := (g.z.freeF_read (uniform_id _)).rnd _
+    (h : g.Good τ) (hτ : 1/p.L ≤ τ) (Z : Sector W (p.Labels G))
+    (hb : B ≤ p.Pn) (lo : 4 ≤ Real.log B) :
+    (g.torch c).Good (g.lodge Z) p (3*τ) where
+  tags := h.tags c hτ Z
+  register := c.register
+  test := (c.freeF_read (uniform_id _)).rnd _
   mean := mean_rnd _ (read_rk ..)
-  size := g.gen_size
-  on _ := g.word.arrow_on _ _
-  iso _ := g.word.arrow_iso _ _
+  size := gen_size c hb lo
+  on _ := (g.word c).arrow_on _ _
+  iso _ := (g.word c).arrow_iso _ _
   card := logIndex p
   codes := by
     rw [← Nat.card_eq_fintype_card, h.logCard]
     rw [le_div_iff₀ (by norm_num), Param.P]
     have h := p.absorb (a := 800e6) (k := 1) (n := 100) (by norm_num) (by decide) (by decide)
     linear_combination h
-  motion r := h.kick_motion (rep r)
-  coh r := h.coherence (rep r)
+  motion r := h.kick_motion c hb (rep r)
+  coh r := h.coherence c hb (rep r)
 
 end OAI.NumberTheory.BSD.RADCOM.C14.Gadget

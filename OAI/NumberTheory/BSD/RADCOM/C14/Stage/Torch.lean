@@ -90,7 +90,7 @@ private lemma noon (sp : g.Spark b) (fg : Flare q P g)
 
 public lemma torch
     (E : Curve) (book : W.Bookable) :
-    ∃ (m f : ℕ) (h : ℚ), 0 < m ∧ 0 < f ∧ h ∈ Set.Ioo 0 0.01 ∧
+    ∃ (m f : ℕ) (h : ℚ), 0 < m ∧ 4 ≤ Real.log m ∧ 0 < f ∧ h ∈ Set.Ioo 0 0.01 ∧
       ∀ᶠ p : Param in large, ∃ (g : Gadget W p (E.grid p.D))
         (b : g.book.Enc (ZMod m)), g.Spark b ∧ Rays E g b f h ∧
         ∀ Z, Noon E p (g.lodge Z) := by
@@ -98,7 +98,12 @@ public lemma torch
   have big : ∀ᶠ q : Param in large, J ≤ q.t :=
     (tendsto_natCast_atTop_atTop.comp Param.tendsto_t).eventually (eventually_ge_atTop J)
   obtain ⟨q,hq⟩ := big.exists
-  refine ⟨B q, f q, h₀ q, NeZero.pos _, NeZero.pos _, ?_, ?_⟩
+  refine ⟨B q, f q, h₀ q, NeZero.pos _, ?_, NeZero.pos _, ?_, ?_⟩
+  · have h := log_B_sq q
+    rw [Real.log_pow] at h
+    push_cast at h
+    have big : (10 : ℝ) ^ 100 ≤ q.t := by exact_mod_cast q.t_ge
+    nlinarith [half_le_log_X q]
   · rw [Set.mem_Ioo, ← Rat.cast_lt (K := ℝ), ← Rat.cast_lt (K := ℝ) (p := h₀ q)]
     push_cast
     exact h₀_bounds q
