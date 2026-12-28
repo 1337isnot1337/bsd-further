@@ -160,7 +160,7 @@ lemma mask_prod_of_ne {I : Finset ι} (inactive : ∀ i ∉ I, A i = 1)
     apply factors i
     rw [inactive i hi, Matrix.one_apply_ne hne]
   refine ⟨hx, same, ?_⟩
-  rw [prod_apply, if_pos aux]
+  rw [prod_apply, ite_eq_left aux]
   symm
   apply Finset.prod_subset (Finset.subset_univ I)
   intro i _ hi

@@ -76,10 +76,10 @@ lemma slice_cases (p : Page T E ι) (q I P S k) (x y : (p.slot k).idx) :
       (x ∈ S k ∧ p.slice q I P S k x y = ∏ i ∈ I, jets T.K (P i) _ q (x.2 i) (y.2 i)) := by
   by_cases h : p.slice q I P S k x y = 0
   · exact Or.inl h
-  have inactive (i) (hi : i ∉ I) : p.ops q I P k i = 1 := if_neg hi
+  have inactive (i) (hi : i ∉ I) : p.ops q I P k i = 1 := ite_eq_right hi
   obtain ⟨hx, _, entry⟩ := Slot.mask_prod_of_ne (S := S k) (x := x) (y := y) inactive h
   refine Or.inr ⟨hx, entry.trans ?_⟩
-  exact Finset.prod_congr rfl fun i hi => by rw [ops, if_pos hi]
+  exact Finset.prod_congr rfl fun i hi => by rw [ops, ite_eq_left hi]
 
 namespace Valid
 
