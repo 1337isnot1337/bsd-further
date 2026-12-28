@@ -205,24 +205,18 @@ def product (p q : Vec) : M Vec := do
   seed r
   return r
 
+/-- Combine the two operand equalities with the polynomial operation check. -/
+def binaryProof (rule : Name) (a b : N) (r : Vec) (check : Build Expr) : Build Expr := do
+  ap rule #[a.x, b.x, ← vl a.p, ← vl b.p, ← vl r, ← a.pf, ← b.pf, ← check]
+
 def plus (x : Expr) (a b : N) : N :=
   let r := a.p + b.p
-  ⟨
-    0,
-    x,
-    r,
-    do ap ``normAdd #[a.x, b.x, ← vl a.p, ← vl b.p, ← vl r, ← a.pf, ← b.pf, ← addOk a.p b.p]
-  ⟩
+  ⟨0, x, r, binaryProof ``normAdd a b r (addOk a.p b.p)⟩
 
+/-- Check the difference by adding back the subtrahend. -/
 def minus (a b : N) : Vec × Build Expr :=
-  let q := -b.p
-  let r := a.p + q
-  ⟨
-    r,
-    do
-      let h ← ap ``normNeg #[b.x, ← vl b.p, ← vl q, ← b.pf, ← addOk b.p q]
-      ap ``normSub #[a.x, b.x, ← vl a.p, ← vl q, ← vl r, ← a.pf, h, ← addOk a.p q]
-  ⟩
+  let r := a.p + -b.p
+  (r, binaryProof ``normSub a b r (addOk r b.p))
 
 /-- Keep sparsity in powers/large products by introducing an auxiliary variable. -/
 def compress (a : N) : M N := do
@@ -234,8 +228,9 @@ def compress (a : N) : M N := do
   let b : N := ⟨a.i, a.x, .var (Key.atom i), ap ``normAtom #[a.x]⟩
   let h : Build Expr := do ap ``aliasBetween #[a.x, ← vl a.p, ← vl b.p, ← a.pf, ← b.pf]
   let h := h.memo (← mkFreshId)
-  let (r, u) := minus a b
-  let f : Fact := ⟨⟨r, .eq⟩, { pf := do ap ``aliasFact #[a.x, ← vl r, ← u] }⟩
+  let r := a.p + -b.p
+  let f : Fact := ⟨⟨r, .eq⟩, { pf := do
+    ap ``aliasFact #[← vl a.p, ← vl b.p, ← vl r, ← h, ← addOk r b.p] }⟩
   seed a.p
   modify fun s => {
     s with
@@ -348,16 +343,8 @@ def primitive? (recur : Expr → M N) (e : Expr) : M (Option N) := do
     return some ⟨← shape (.add true a.i b.i), e, p, h⟩
   let (a, b) ← operands a b
   let r ← product a.p b.p
-  return some ⟨
-    ← mulShape a.i a.p b.i b.p,
-    e,
-    r,
-    do
-      ap ``normMul #[
-        a.x, b.x, ← vl a.p, ← vl b.p, ← vl r,
-        ← a.pf, ← b.pf, ← mulOk a.p b.p
-      ]
-  ⟩
+  let i ← mulShape a.i a.p b.i b.p
+  return some ⟨i, e, r, binaryProof ``normMul a b r (mulOk a.p b.p)⟩
 
 partial def parse (e : Expr) : M N :=
   withIncRecDepth do
