@@ -8,12 +8,12 @@ import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 /-!
 # Places
 
-For a local ring A, field K over A, algebraically closed field k receiving
-the residue field of A, there is a k-place of K over A. Indeed choose a
-minimal valuation subring V centered over A. The elements of V with residue
-integral over A form an integrally closed subring, so if it were not V, some
-smaller valuation subring would contain it; thus the residue field is
-algebraic over that of A.
+Let A be a local ring with maps to fields K and k. If k is algebraically
+closed and the map to k is local, there is a k-place of K over A.
+Choose a minimal valuation subring V containing the image of A and
+centered over A. Any valuation on its residue field that is trivial on
+the residue field of A would refine V. Minimality rules out any proper
+refinement, so the residue field extension is algebraic.
 This tool lets us specialize zeros of sections on proper objects.
 -/
 
@@ -37,41 +37,45 @@ private theorem exists_minimal (f : A →+* K) (V₀ : ValuationSubring K) (h₀
   exact ⟨.ofSubring S h, fun a => Subring.mem_iInf.mpr fun V => hc V.property a,
     fun V hV => iInf_le (fun W : c => W.val.toSubring) ⟨V, hV⟩⟩
 
-/-- The residue field of a minimal `V` is integral over `F` if the residues of `A` are. Otherwise
-some valuation subring `W` omits an element of `V` but contains all those with integral residue.
-Then `W` contains the maximal ideal of `V`, which forces `W ≤ V`. -/
+/-- Pull a valuation ring of the residue field back through the residue map. -/
+private theorem pullback_valuation (V : ValuationSubring K) (W : ValuationSubring (ResidueField V)) :
+    ∃ U : ValuationSubring K, U ≤ V ∧ ∀ v : V, (v : K) ∈ U ↔ residue V v ∈ W := by
+  let S := (W.toSubring.comap (residue V)).map V.subtype
+  have mem (v : V) : V.subtype v ∈ S ↔ residue V v ∈ W :=
+    ⟨fun ⟨_, h, e⟩ => V.subtype_injective e ▸ h, fun h => ⟨v, h, rfl⟩⟩
+  -- Nonunits have residue zero. For units, reduction commutes with inversion.
+  have test (v : V) : V.subtype v ∈ S ∨ (V.subtype v)⁻¹ ∈ S := by
+    by_cases hv : IsUnit v
+    · obtain ⟨u, rfl⟩ := hv
+      rw [← map_units_inv V.subtype u, mem, mem, map_units_inv]
+      exact W.mem_or_inv_mem _
+    · left
+      rw [mem, (residue_eq_zero_iff v).mpr hv]
+      exact W.zero_mem
+  refine ⟨.ofSubring S ?_, ?_, mem⟩
+  · intro x
+    rcases V.mem_or_inv_mem x with h | h
+    · exact test ⟨x, h⟩
+    · have hx : x⁻¹ ∈ S ∨ (x⁻¹)⁻¹ ∈ S := test ⟨x⁻¹, h⟩
+      rwa [inv_inv, or_comm] at hx
+  · rintro _ ⟨v, _, rfl⟩
+    exact v.property
+
+/-- A nonintegral residue would be omitted by a valuation ring containing
+all integral residues. Its pullback contradicts minimality of `V`. -/
 private theorem residue_integral (f : A →+* K) {V : ValuationSubring K}
     (hV : Minimal (fun V => ∀ a, f a ∈ V) V) {F : Type*} [Field F] [Algebra F (ResidueField V)]
     (hf : ∀ a, IsIntegral F (residue V ⟨f a, hV.1 a⟩)) :
     Algebra.IsIntegral F (ResidueField V) := by
-  let C := (integralClosure F (ResidueField V)).toSubring
-  let T := C.comap (residue V)
-  let S := T.map V.subtype
-  have mem (v : V) : (v : K) ∈ S ↔ residue V v ∈ C :=
-    ⟨fun ⟨_, h, e⟩ => V.subtype_injective e ▸ h, fun h => ⟨v, h, rfl⟩⟩
-  have closed : IsIntegrallyClosedIn S K := Subring.isIntegrallyClosedIn_iff.mpr fun {x} hx => by
-    let e := T.equivMapOfInjective V.subtype V.subtype_injective
-    have hT : IsIntegral T x := hx.map_of_comp_eq e.symm.toRingHom (.id K) <| RingHom.ext fun s =>
-      congrArg Subtype.val (e.apply_symm_apply s)
-    obtain ⟨v, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp (hT.tower_top (A := V))
-    have hv := (isIntegral_algebraMap_iff.mp hT).map_of_comp_eq
-      ((residue V).restrict T C fun _ h => h) (residue V) rfl
-    exact (mem v).mpr (isIntegral_trans (A := integralClosure F (ResidueField V)) _ hv)
   constructor
   intro x
-  obtain ⟨y, rfl⟩ := residue_surjective x
-  by_contra hy
-  obtain ⟨W, hS, hW⟩ := S.exists_le_valuationSubring_of_isIntegrallyClosedIn (mt (mem y).mp hy)
-  refine hW (hV.2 (fun a => hS ((mem _).mpr (hf a))) (fun w hw => ?_) y.2)
-  by_contra hn
-  have hm : w⁻¹ ∈ V.nonunits := V.inv_mem_nonunits_iff.mpr (.inr hn)
-  let u : V := ⟨w⁻¹, V.nonunits_subset hm⟩
-  have hu : residue V (u * y) ∈ C := by
-    rw [map_mul, (residue_eq_zero_iff u).mpr (ValuationSubring.coe_mem_nonunits_iff.mp hm),
-      zero_mul]
-    exact zero_mem C
-  have hw₀ : w ≠ 0 := by rintro rfl; exact hn V.zero_mem
-  exact hW (mul_inv_cancel_left₀ hw₀ (y : K) ▸ W.mul_mem _ _ hw (hS ((mem _).mpr hu)))
+  by_contra hx
+  let C := (integralClosure F (ResidueField V)).toSubring
+  obtain ⟨W, hC, hW⟩ := C.exists_le_valuationSubring_of_isIntegrallyClosedIn hx
+  obtain ⟨U, hU, mem⟩ := pullback_valuation V W
+  have h : V ≤ U := hV.2 (fun a => (mem ⟨_, hV.1 a⟩).mpr (hC (hf a))) hU
+  obtain ⟨v, rfl⟩ := residue_surjective x
+  exact hW ((mem v).mp (h v.property))
 
 /-- Existence of a place over a local base. -/
 public theorem exists_place
