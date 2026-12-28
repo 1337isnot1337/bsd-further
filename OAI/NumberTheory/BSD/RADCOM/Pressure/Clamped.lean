@@ -53,14 +53,6 @@ lemma clampedObj_le (p : Pens ι L) (t : ℝ) (a b : L) (R : ℝ) (hx : D.Reg x)
     D.clampedObj p t a b R x ≤ D.clamped p t a b R :=
   h.clamped_le_iff.mp le_rfl x hx
 
-lemma antitone_clamped (p : Pens ι L) (t : ℝ) (a b : L) : Antitone (D.clamped p t a b) := by
-  intro r s hrs
-  refine h.clamped_le_iff.mpr fun x hx => ?_
-  refine le_trans ?_ (h.clampedObj_le p t a b r hx)
-  rw [clampedObj_eq, clampedObj_eq]
-  exact sub_le_sub_left (mul_le_mul_of_nonneg_right hrs
-    (add_nonneg (gap_nonneg ..) (gap_nonneg ..))) _
-
 lemma restrict_le_clamped (ne : ∃ x, D.Reg x ∧ x ∈ Icc a b)
     (p : Pens ι L) (t R : ℝ) :
     (D.restrict (· ∈ Icc a b)).P p t ≤ D.clamped p t a b R := by

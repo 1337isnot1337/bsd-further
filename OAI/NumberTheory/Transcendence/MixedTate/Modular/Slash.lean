@@ -62,8 +62,6 @@ theorem gamma_of_red_eq {γ δ : SL(2, ℤ)} (h : red N γ = red N δ) : γ * δ
 
 abbrev qsl : SL(2, ℤ) →* G := Matrix.SpecialLinearGroup.mapGL ℚ
 
-theorem qsl_apply (γ : SL(2, ℤ)) (i j : Fin 2) : (qsl γ).val i j = γ i j := rfl
-
 theorem toReal_apply (A : G) (i j : Fin 2) : (toReal A).val i j = A.val i j := by
   change algebraMap ℚ ℝ _ = _
   exact eq_ratCast _ _

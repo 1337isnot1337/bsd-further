@@ -31,16 +31,6 @@ lemma score_const_layout (L : Layout E X) (c : ℝ) (T : X → K) :
     P.score L.view (fun _ => c) T = P.val L T + ↑c := by
   rw [P.sc_const, P.rules.vval_view]; rfl
 
-lemma score_atom (e : E) (s : X → ℝ) (T : X → K) :
-    P.score (View.atom e X) s T = C.charge (C.Fs s T) := by
-  rw [P.sc_atom, Tariff.marks]
-
-lemma score_delta {V : View E X} (_hV : V.Separates) {s} (_hs : V.Score s)
-    (T : X → K) (x : X) (ht : ∀ y, y ≠ x → T y = 0) :
-    P.score V s T = C.scalar (T x) + ↑(s x) := by
-  conv_lhs => rw [show T = Pi.single x (T x) by ext y; by_cases e : y = x <;> simp [e, ht]]
-  exact P.sc_single ..
-
 lemma score_congr {Y : Type} [Finite Y] {V : View E X} {W : View E Y}
     (hV : V.Separates) (hW : W.Separates) {s} (_hs : V.Score s) {t} (_ht : W.Score t)
     {T : X → K} {U : Y → K} {Z : Type} (x : Z → X) (y : Z → Y)
@@ -73,11 +63,6 @@ lemma score_shift {V : View E X} (_hV : V.Separates) {s} (hs : V.Score s)
     (c : ℝ) (T : X → K) :
     P.score V (fun x => s x + c) T = P.score V s T + ↑c :=
   P.sc_shift (hs.add (.const c)) hs T (fun _ _ => rfl)
-
-lemma score_le {V : View E X} (_hV : V.Separates) {s} (hs : V.Score s)
-    {t} (ht : V.Score t) (T : X → K) {c : ℝ} (le : ∀ x, T x ≠ 0 → s x ≤ t x + c) :
-    P.score V s T ≤ P.score V t T + ↑c :=
-  P.sc_shift_le hs ht T le
 
 lemma score_direct {V : View E X} (_hV : V.Separates) {s} (hs : V.Score s)
     {I : Type} [Fintype I] {u : Finset E} (hu : u.Nonempty) (supp : V.supp ⊆ (u : Set E))
