@@ -222,8 +222,6 @@ theorem diagonal_restr (A : HMat ι) (s : Finset ι) (i) : (A.restr s).diagonal 
 
 theorem restr_mono (s : Finset ι) : Monotone (fun A => restr A s) := select_mono _
 
-theorem restr_nonneg (h : 0 ≤ A) (s : Finset ι) : 0 ≤ A.restr s := select_nonneg h _
-
 @[simp]
 theorem pull_pick_restr (A : HMat s) : (A.pull (.pick s)).restr s = A :=
   pull_push_eq _ (QMat.pick_mul_adj s)

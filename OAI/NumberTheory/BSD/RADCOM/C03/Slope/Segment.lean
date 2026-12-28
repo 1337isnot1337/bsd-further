@@ -247,12 +247,6 @@ lemma lower_iff : (D.seg a b).Lower t ↔
   simp only [onSeg, reg_restrict, and_imp]
   rfl
 
-lemma lower_of_opt (o : D.Opt t b) : (D.seg a b).Lower t :=
-  h.lower.mpr (h.opt o h.right'.2)
-
-lemma upper_of_opt (o : D.Opt t a) : (D.seg a b).Upper t :=
-  h.upper.mpr (h.opt o h.left'.2)
-
 variable (k : D.Segment b c)
 include k
 

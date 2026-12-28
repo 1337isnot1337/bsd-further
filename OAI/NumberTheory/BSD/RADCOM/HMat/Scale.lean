@@ -90,13 +90,6 @@ theorem scale_add : (A + B).scale u r = A.scale u r + B.scale u r := by
   classical
   exact ext_apply fun _ _ => by simp only [mat_add, QMat.add_apply, scale_apply, smul_add]
 
-theorem scale_scale (z : ℚ) : (A.scale u r).scale u z = A.scale u (z * r) := by
-  classical
-  refine ext_apply fun i j => ?_
-  rw [scale_apply, scale_apply, scale_apply, smul_smul]
-  congr 1
-  split_ifs <;> ring
-
 theorem onSet_scale (s : Set ι) : (A.scale u r).onSet s = (A.onSet s).scale u r := by
   classical
   refine ext_apply fun _ _ => ?_

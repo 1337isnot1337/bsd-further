@@ -236,14 +236,6 @@ theorem reindex (h : W.Stable s a A) (e : κ ≃ ι) :
     rw [Ob.sumAll_congr _ _ (fun i => ((h.inc i).lift_comp (h.pr i)).symm), ← k, ← h.eta]
     exact W.lift_id h.bundle
 
-theorem eta_inc (h : W.Stable s a A) (i) :
-    W.η.arr (h.stack.inc i) = s.inc i :=
-  (h.inc i).eta_lift
-
-theorem eta_pr (h : W.Stable s a A) (i) :
-    W.η.arr (h.stack.pr i) = s.pr i :=
-  (h.pr i).eta_lift
-
 end Stable
 
 variable (W)
