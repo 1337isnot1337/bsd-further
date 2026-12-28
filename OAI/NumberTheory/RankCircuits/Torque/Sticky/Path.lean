@@ -151,24 +151,23 @@ lemma strand_tilt (k r t v s h) :
 lemma tilt_gap {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), 2*(|soft t v| + h) ≤
       aim s t v * (v + 2*soft t v + q.k*soft q.c v + s*(t+2*h)) := by
-  rcases le_or_gt |v| t with u|u
-  · filter_upwards with h
-    rw [soft_eq u, soft_eq (u.trans lt), aim_eq s u, abs_zero]
-    rcases hs with rfl|rfl <;> linarith [abs_le.mp u]
-  apply eventually_walk
-  · fun_prop
-  · fun_prop
-  have z : -1 ≤ aim s t v * s := by
-    apply (abs_le.mp _).1
-    rw [abs_mul, (aim_sign hs ..).abs, hs.abs, one_mul]
-  linear_combination u - aim_v ht u s - 2*aim_soft ht le_rfl s v -
-    q.k*aim_soft ht lt s v + t*z + (mul_nonneg q.k_nn (abs_nonneg (soft q.c v)))
+  filter_upwards [aim_margin le_rfl ht v hs 2] with h margin
+  rw [soft, clip_comm 0, clip_zero, sub_zero, sub_zero] at margin
+  linear_combination margin - 2 * aim_soft ht le_rfl s v - q.k * aim_soft ht lt s v +
+    mul_nonneg q.k_nn (abs_nonneg (soft q.c v))
+
+-- Take one sufficiently small step that works for both batches.
+local instance : Fintype Bin where
+  elems := {main, store}
+  complete
+    | main => by simp
+    | store => by simp
 
 lemma strand_sorted {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) :
     ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ k r, ((q.strand k r t v).pulse s t h).Sorted (q.direction hs t v) h := by
   have sl (i) := aim_slope (ht.trans (q.θ_ge t i)) (q.η*v) hs
-  filter_upwards [self_mem_nhdsWithin, sl main, sl store, q.tilt_gap hs ht lt v]
-    with h (hp : 0 < h) p r f k b
+  filter_upwards [self_mem_nhdsWithin, eventually_all.mpr sl, q.tilt_gap hs ht lt v]
+    with h (hp : 0 < h) slopes f k b
   constructor
   · rw [q.strand_tilt]
     have bound i : |soft (q.θ t i) (q.η*v) + s*h| ≤ |soft t v| + h := by
@@ -177,9 +176,7 @@ lemma strand_sorted {s} (hs : IsSign s) {t} (ht : 0 ≤ t) (lt : t ≤ q.c) (v) 
       exact add_le_add (abs_soft_mono ht (q.θ_ge ..) (q.jitter_bound v)) le_rfl
     rw [two_mul] at f
     exact (add_le_add (bound main) (bound store)).trans f
-  · rintro (_|_)
-    · exact p
-    · exact r
+  · exact slopes
 
 def leg (k r t v h : ℝ) {s} (hs : IsSign s) := (q.strand k r t v).kick s t h (q.direction hs t v)
 
@@ -208,13 +205,10 @@ lemma tick {t} (ht : 0 ≤ t) (v) :
       halfSum ((q.leg k r t v h (Or.inl rfl)).stripe k)
         ((q.leg k r t v h (Or.inr rfl)).stripe k) =
       q.line k r (t+h) v := by
-  filter_upwards [q.leg_slope ht v main, q.leg_slope ht v store, q.leg_b ht v] with h p u b k r
+  filter_upwards [eventually_all.mpr (q.leg_slope ht v), q.leg_b ht v] with h slopes offsets k r
   funext i w z
   simp only [halfSum, Card.stripe, line]
-  rw [← b]
-  cases i
-  · rw [← p]; ring
-  · rw [← u]; ring
+  linear_combination offsets k r i + z * slopes i k r
 
 end Round
 end OAI.NumberTheory.RankCircuits.Sticky
