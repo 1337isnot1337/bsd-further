@@ -71,7 +71,7 @@ lemma tip (σ : G p →* F p) (r : G p → ℤ_[p]) (hr : ∀ g, 𝔯 p (r g) = 
   pinned h := s.kills (hy _) (pinned h)
 
 omit [TopologicalSpace R] in
-private lemma linear (f : S →+ F p) (c : ℤ_[p]) (x : S) :
+lemma map_padic_smul (f : R →+ F p) (c : ℤ_[p]) (x : R) :
     f (c • x) = 𝔯 p c * f x := by
   let n := (𝔯 p c).val
   have e : (n : F p) = 𝔯 p c := ZMod.natCast_zmod_val _
@@ -86,7 +86,7 @@ private lemma continuous (fg : S.FG) (f : S →+ F p) : Continuous f := by
   have : Module.Finite ℤ_[p] S := Module.Finite.iff_fg.mpr fg
   let K : Submodule ℤ_[p] S :=
     { f.ker with
-      smul_mem' := fun c _ (h : _ = 0) => show _ = 0 by rw [linear,h,mul_zero] }
+      smul_mem' := fun c _ (h : _ = 0) => show _ = 0 by rw [map_padic_smul, h, mul_zero] }
   have closed : IsClosed (f.ker : Set S) :=
     (Submodule.isCompact_of_fg (IsNoetherian.noetherian K)).isClosed
   -- The kernel is closed of finite index, hence open.
@@ -117,7 +117,7 @@ lemma detect (fg : S.FG) (span : ∀ x ∈ S, 𝔭 p • x ∈ T)
         exact map_add f ⟨_,ha⟩ ⟨_,hb⟩
       scale := fun c _ ha => by
         rw [eq _ (S.smul_mem _ ha),eq _ ha]
-        exact linear f c ⟨_,ha⟩
+        exact map_padic_smul f c ⟨_, ha⟩
       kills := fun ha ht => (eq _ ha).trans (ft _ ht) }
   exact fx ((eq x hx).symm.trans (h s))
 
