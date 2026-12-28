@@ -31,31 +31,15 @@ variable {X Y : C.Ob} {f g : ι → C.Arr} {x y : C.El} {a b : C.Arr}
     (s.pr i).src = s.total := (s.pr_on i).src
 @[simp] theorem tgt_pr (i : ι) :
     (s.pr i).tgt = s.part i := (s.pr_on i).tgt
-@[simp] theorem src_lift (X : C.Ob) (f : ι → C.Arr) :
-    (s.lift X f).src = X := rfl
-@[simp] theorem tgt_lift (X : C.Ob) (f : ι → C.Arr) :
-    (s.lift X f).tgt = s.total := rfl
 theorem lift_on (X : C.Ob) (f : ι → C.Arr) :
     s.lift X f :ₒ X ⟶ s.total := ⟨rfl,rfl⟩
 
-@[simp] theorem src_desc (X : C.Ob) (f : ι → C.Arr) :
-    (s.desc X f).src = s.total := rfl
-@[simp] theorem tgt_desc (X : C.Ob) (f : ι → C.Arr) :
-    (s.desc X f).tgt = X := rfl
 theorem desc_on (X : C.Ob) (f : ι → C.Arr) :
     s.desc X f :ₒ s.total ⟶ X := ⟨rfl,rfl⟩
 
-@[simp] theorem src_diag (f : ι → C.Arr) :
-    (s.diag t f).src = s.total := rfl
-@[simp] theorem tgt_diag (f : ι → C.Arr) :
-    (s.diag t f).tgt = t.total := rfl
 theorem diag_on (f : ι → C.Arr) :
     s.diag t f :ₒ s.total ⟶ t.total := ⟨rfl,rfl⟩
 
-@[simp] theorem src_mat (v : C.Stack κ) (M : κ → ι → C.Arr) :
-    (s.mat v M).src = s.total := rfl
-@[simp] theorem tgt_mat (v : C.Stack κ) (M : κ → ι → C.Arr) :
-    (s.mat v M).tgt = v.total := rfl
 theorem mat_on (v : C.Stack κ) (M : κ → ι → C.Arr) :
     s.mat v M :ₒ s.total ⟶ v.total := ⟨rfl,rfl⟩
 
@@ -272,6 +256,7 @@ theorem diag_comp_diag (hf : ∀ i, f i :ₒ s.part i ⟶ t.part i)
   Arr.ext rfl rfl fun x => by simp [diag_apply]
 
 /-- Change of realization when parts coincide (only an iso under this condition). -/
+@[simps! src tgt]
 def compare : C.Arr := s.diag t fun i => (s.part i).id
 
 theorem compare_eq_desc : s.compare t = s.desc t.total t.inc :=
@@ -282,8 +267,6 @@ theorem compare_eq_desc : s.compare t = s.desc t.total t.inc :=
 theorem compare_eq_lift : s.compare t = t.lift s.total s.pr :=
   Arr.ext rfl rfl fun x => by simp [compare, diag_apply, lift_apply']
 
-@[simp] theorem src_compare : (s.compare t).src = s.total := rfl
-@[simp] theorem tgt_compare : (s.compare t).tgt = t.total := rfl
 @[simp] theorem compare_self : s.compare s = s.total.id := s.diag_id
 
 theorem compare_on : s.compare t :ₒ s.total ⟶ t.total := ⟨rfl,rfl⟩
@@ -334,11 +317,6 @@ theorem ext_inc (hp : s.part = t.part) (ht : s.total = t.total)
 /-! Reindexing -/
 
 variable [Finite κ] (e : κ ≃ ι)
-
-@[simp] theorem reindex_total : (s.reindex e).total = s.total := rfl
-@[simp] theorem reindex_part : (s.reindex e).part = fun i => s.part (e i) := rfl
-@[simp] theorem reindex_inc : (s.reindex e).inc = fun i => s.inc (e i) := rfl
-@[simp] theorem reindex_pr : (s.reindex e).pr = fun i => s.pr (e i) := rfl
 
 @[simp] theorem reindex_refl : s.reindex (Equiv.refl ι) = s := rfl
 
