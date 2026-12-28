@@ -58,6 +58,9 @@ def sm (g : T → k) (f : T → R) (t : T) := g t • f t
 
 @[simp] lemma sm_one (f : T → R) : sm (1 : T → k) f = f := by ext; simp
 
+lemma sm_comm (g h : T → k) (f : T → R) :
+    sm g (sm h f) = sm h (sm g f) := funext fun _ => smul_comm ..
+
 lemma sm_act (g : T → k) (p : T → Rˣ) (f : T → R) :
     act p (sm g f) = sm g (act p f) := funext fun _ => mul_smul_comm ..
 
@@ -117,36 +120,51 @@ namespace LowAux
 
 variable {S : Finset T}
 
-/-- If every sufficiently high multiple of `a` agrees with a codeword off a
-fixed finite set `D`, we can fill in the values on `D` simultaneously. -/
-private lemma extend [Infinite T] (P : High B b U) (D : Finset T) (a : T → R)
-    (lift : ∀ n, b ≤ d + n → ∀ h ∈ B.H n, ∃ w ∈ U (d + n), ∀ t ∉ D, w t = h t • a t) :
-    ∃ f ∈ low B b U d, ∀ t ∉ D, f t = a t := by
-  -- One section k nonzero throughout D determines all the missing values.
-  obtain ⟨_, _, disj, k, hk, zeros⟩ := B.boost (b + 2) (by omega) D
-  have hl : b ≤ d + (b + 2) := by omega
-  obtain ⟨u, hu, eu⟩ := lift _ hl k hk
-  let f (t : T) := if t ∈ D then (k t)⁻¹ • u t else a t
-  refine ⟨f, ?_, fun t ht => ite_eq_right ht⟩
+/-- A section with finite zero set acts injectively on each high code. -/
+private lemma cancel [Infinite T] (P : High B b U) (hd : b ≤ d)
+    {g : T → k} {D : Finset T} (z : ∀ t, g t = 0 ↔ t ∈ D)
+    {v w} (hv : v ∈ U d) (hw : w ∈ U d) (e : sm g v = sm g w) : v = w := by
+  obtain ⟨E, he, hc⟩ := D.finite_toSet.infinite_compl.exists_subset_card_eq d
+  exact (P.code hd).ext hv hw hc fun t ht =>
+    (scancel ((z t).not.mpr (he ht))).mp (congrFun e t)
+
+/-- Division by a section with exactly `m` zeros also works when only
+the source degree `d + m` is in the given range. -/
+private lemma divide_low [Infinite T] (P : High B b U) {m : ℕ} (hd : b ≤ d + m)
+    {D : Finset T} (hD : D.card = m) {g} (hg : g ∈ B.H m) (z : ∀ t, g t = 0 ↔ t ∈ D)
+    {v} (hv : v ∈ U (d + m)) (van : ∀ t ∈ D, v t = 0) :
+    ∃ f ∈ low B b U d, v = sm g f := by
+  -- Divide h v by g for every admissible multiplier h.
+  have lift (n) (hn : b ≤ d + n) (h) (hh : h ∈ B.H n) :
+      ∃ w ∈ U (d + n), sm h v = sm g w := by
+    have mem := P.mult hd hv hh
+    rw [add_right_comm] at mem
+    apply P.divide hn hD hg z mem
+    intro t ht
+    rw [sm_apply, van t ht, smul_zero]
+  -- At each site, all these quotients are multiples of a single value.
+  have value (t : T) : ∃ x : R, ∀ n, b ≤ d + n → ∀ h ∈ B.H n,
+      ∀ w ∈ U (d + n), sm h v = sm g w → w t = h t • x := by
+    obtain ⟨_, _, disjoint, k, hk, zeros⟩ := B.boost (b + 2) (by omega) {t}
+    have ne := (zeros t).not.mpr (disjoint_singleton_right.mp disjoint)
+    have hm : b ≤ d + (b + 2) := by omega
+    obtain ⟨u, hu, eu⟩ := lift _ hm k hk
+    refine ⟨(k t)⁻¹ • u t, fun n hn h hh w hw ew => ?_⟩
+    -- Cancel g off D. Interpolation gives k w = h u even on D.
+    have cross : sm k w = sm h u := by
+      have mem := P.mult hm hu hh
+      rw [add_right_comm] at mem
+      apply cancel P (hn.trans (Nat.le_add_right _ _)) z (P.mult hn hw hk) mem
+      rw [sm_comm g k, ← ew, sm_comm g h, ← eu, sm_comm k h]
+    apply (scancel ne).mp
+    rw [smul_comm (k t) (h t), smul_inv_smul₀ ne]
+    exact congrFun cross t
+  choose f hf using value
+  refine ⟨f, ?_, funext fun t => hf t m hd g hg v hv rfl⟩
   intro n hn h hh
   obtain ⟨w, hw, ew⟩ := lift n hn h hh
-  -- The products agree off D, hence everywhere by uniqueness in the higher code.
-  have cross : sm k w = sm h u := by
-    have mem := P.mult hl hu hh
-    rw [add_right_comm] at mem
-    obtain ⟨E, he, hc⟩ := D.finite_toSet.infinite_compl.exists_subset_card_eq (d + n + (b + 2))
-    refine (P.code (hn.trans (Nat.le_add_right _ _))).ext (P.mult hn hw hk) mem hc ?_
-    intro r hr
-    rw [sm_apply, sm_apply, ew r (he hr), eu r (he hr), smul_comm]
-  suffices w = sm h f from this ▸ hw
-  funext t
-  rw [sm_apply]
-  by_cases ht : t ∈ D
-  · have ne := (zeros t).not.mpr (disjoint_right.mp disj ht)
-    apply (scancel ne).mp
-    rw [show f t = (k t)⁻¹ • u t from ite_eq_left ht, smul_comm (k t) (h t), smul_inv_smul₀ ne]
-    exact congrFun cross t
-  · rw [show f t = a t from ite_eq_right ht, ew t ht]
+  have eq : w = sm h f := funext fun t => hf t n hn h hh w hw ew
+  exact eq ▸ hw
 
 lemma onto [Infinite T] (P : High B b U) (hd : S.card = d) (a : T → R) :
     ∃ f ∈ low B b U d, ∀ t ∈ S, f t = a t := by
@@ -156,25 +174,11 @@ lemma onto [Infinite T] (P : High B b U) (hd : S.card = d) (a : T → R) :
   have size : (S ∪ D).card = d + (b + 2) := by
     rw [card_union_of_disjoint disj.symm, hd, hD]
   obtain ⟨v, hv, e⟩ := (P.code hm).onto size (sm g a)
-  -- Off D the desired tuple is v / g. Each high multiple extends by division.
-  let q (t : T) := (g t)⁻¹ • v t
-  have lift (n) (hn : b ≤ d + n) (h) (hh : h ∈ B.H n) :
-      ∃ w ∈ U (d + n), ∀ t ∉ D, w t = h t • q t := by
-    have mem := P.mult hm hv hh
-    rw [add_right_comm] at mem
-    have zero (t) (ht : t ∈ D) : sm h v t = 0 := by
-      rw [sm_apply, e t (mem_union_right _ ht), sm_apply, (z t).mpr ht, zero_smul, smul_zero]
-    obtain ⟨w, hw, eq⟩ := P.divide hn hD hg z mem zero
-    refine ⟨w, hw, fun t ht => ?_⟩
-    have at_t : h t • v t = g t • w t := congrFun eq t
-    unfold q
-    rw [smul_comm (h t), at_t, inv_smul_smul₀ ((z t).not.mpr ht)]
-  obtain ⟨f, hf, ef⟩ := extend P D q lift
+  have van (t) (ht : t ∈ D) : v t = 0 := by
+    rw [e t (mem_union_right _ ht), sm_apply, (z t).mpr ht, zero_smul]
+  obtain ⟨f, hf, rfl⟩ := divide_low P hm hD hg z hv van
   refine ⟨f, hf, fun t ht => ?_⟩
-  have out := disjoint_right.mp disj ht
-  rw [ef t out]
-  unfold q
-  rw [e t (mem_union_left _ ht), sm_apply, inv_smul_smul₀ ((z t).not.mpr out)]
+  exact (scancel ((z t).not.mpr (disjoint_right.mp disj ht))).mp (e t (mem_union_left _ ht))
 
 lemma ext (P : High B b U) (hd : S.card = d)
     {f f'} (hf : f ∈ low B b U d) (hf' : f' ∈ low B b U d)
