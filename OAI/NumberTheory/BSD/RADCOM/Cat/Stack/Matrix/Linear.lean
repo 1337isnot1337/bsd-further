@@ -6,7 +6,6 @@ public import OAI.NumberTheory.BSD.RADCOM.Cat.Linear.Basic
 public import Mathlib.Data.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Basic
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Matrix.Sel
-import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Scalar
 import OAI.NumberTheory.BSD.RADCOM.Cat.Stack.Mtrx
 
 /-!
