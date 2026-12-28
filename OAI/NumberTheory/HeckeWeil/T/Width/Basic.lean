@@ -8,8 +8,8 @@ public import OAI.NumberTheory.Transcendence.TensorRate.FlatDiagonal
 /-!
 # Gaussian widths
 
-Reuse `OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate` for basic facts. Also a bound in terms
-of radius and dimension via an orthonormal frame.
+Use the width laws from `OAI.NumberTheory.Transcendence.TensorRate` and an orthonormal frame
+to bound Gaussian width in terms of radius and dimension.
 -/
 
 @[expose] public noncomputable section
