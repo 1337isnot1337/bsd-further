@@ -2,7 +2,7 @@
 
 OpenAI’s [family 387](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md) gives the leading coefficient for every rank, including the rank-two and higher cases that motivated these notes. See [how the proof works](OPENAI-387.md) and [what it implies for six curves and four limits](OPENAI-387.md#consequences-for-the-calculations).
 
-Our [Lean theorem](../OAI/NumberTheory/BSD/WeakBSD.lean) still proves the rank equality. We have not independently checked family 387. The calculations below record separate attempts to recover the leading coefficient. The gaps described here concern those independent arguments.
+The [strong BSD Lean project](https://github.com/1337isnot1337/bsd-further/tree/main/strong-bsd/lean) contains the eleven family 387 solutions and their dependencies. The [root project](https://github.com/1337isnot1337/bsd-further) proves the rank equality. The calculations below are separate attempts to recover the leading coefficient. The gaps described here concern those independent arguments.
 
 [December 19 overview](notes/PROGRESS.md) · [Index by topic](INDEX.md) · [Sources and assumptions](SOURCES.md) · [Reproduce the computations](checks/README.md)
 
