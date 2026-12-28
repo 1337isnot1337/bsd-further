@@ -85,7 +85,7 @@ variable [Finite σ]
   · intro s
     cases x s <;> cases y s
     all_goals
-      simp only [Int.ofNat_eq_coe, Int.neg_negSucc, Int.ofNat_mul_negSucc,
+      simp only [Int.ofNat_eq_natCast, Int.neg_negSucc, Int.ofNat_mul_negSucc,
         Int.negSucc_mul_ofNat, Int.negSucc_mul_negSucc, ← Int.natCast_mul,
         neg_neg, Int.toNat_natCast, Int.toNat_neg_natCast]
       rfl
