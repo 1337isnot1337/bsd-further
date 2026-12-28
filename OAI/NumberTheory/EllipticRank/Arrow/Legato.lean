@@ -16,6 +16,11 @@ variable {a : X ⟶ₕ X} {b : Y ⟶ₕ Y} {c : Z ⟶ₕ Z} {d : T ⟶ₕ T}
 /-- The hom intertwines two operators. -/
 def Links (f : X ⟶ₕ Y) (a : X ⟶ₕ X) (b : Y ⟶ₕ Y) := f.comp a = b.comp f
 
+/-- The graph is the range of the map sending x to (x, f x). -/
+theorem graph_eq_range (f : X ⟶ₕ Y) : f.graph = ((id X).pair f).range := by
+  ext z
+  simp [mem_range, El.ext_iff]
+
 namespace Links
 
 theorem app (h : f.Links a b) {s} (x : X.El s) : f (a x) = b (f x) := by
@@ -39,14 +44,37 @@ theorem image (h : f.Links a b) {U : X.Sub} (k : a.image U ≤ U) :
   rw [← Hom.image_comp, ← h, Hom.image_comp]
   exact f.image_mono k
 
+/-- An injective intertwiner identifies the source kernel with the part of
+the target kernel in its range. -/
+theorem image_ker (h : f.Links a b) (hf : f.Injective) :
+    f.image a.ker = f.range ⊓ b.ker := by
+  have hk : a.ker = f.preimage b.ker := by
+    unfold ker
+    rw [← preimage_comp, ← h, preimage_comp, f.preimage_bot, hf.ker]
+  rw [hk, image_preimage]
+
+theorem kernel (h : f.Links a b) (hf : f.Bijective) :
+    a.ker.dim = b.ker.dim := by
+  rw [← hf.1.dim_image a.ker, h.image_ker hf.1, hf.2.range, top_inf_eq]
+
 theorem epi_graph (h : f.Links a b) (hf : f.Surjective) :
     (f.prod f).image a.graph = b.graph := by
-  ext t; simp [El.exists_pair, mem_image, h.app, El.ext_iff]
-  constructor
-  · rintro ⟨x,e,k⟩; rwa [← e]
-  · intro k; obtain ⟨x,e⟩ := hf t.fst; exact ⟨x,e,e ▸ k⟩
+  have comm : (f.prod f).comp ((id X).pair a) = ((id Y).pair b).comp f := by
+    apply Hom.ext
+    intro x
+    simp [h.app]
+  rw [graph_eq_range, range, ← image_comp, comm, image_comp, image_top, hf.range]
+  exact (graph_eq_range b).symm
 
 end Links
+
+theorem byMap_pair [X.Whole] [Y.Whole] {Z : C.Obj} [Z.Whole]
+    (i : kx.Arr X.wire Y.wire) (j : kx.Arr X.wire Z.wire) :
+    X.byMap _ (i.pair j) = (X.byMap Y i).pair (X.byMap Z j) := by
+  apply Hom.ext
+  intro x
+  apply El.raw_inj.mp
+  simp
 
 theorem byMap_prod [X.Whole] [Y.Whole] [Z.Whole] [T.Whole]
     (i : kx.Arr X.wire Y.wire) (j : kx.Arr Z.wire T.wire) :
@@ -64,12 +92,9 @@ theorem Links.weight_epi [X.Whole] [Y.Whole] {i : kx.Arr X.wire Y.wire}
 
 theorem weight_byMap [X.Whole] [Y.Whole] (i : kx.Arr X.wire Y.wire) (hw : IsWeight (@w)) :
     w (X.byMap Y i).graph.zone ≤ w X.num := by
-  let g := X.byMap (X ×ₕ Y) ((Knobs.id _).pair i)
-  have e : g = (Hom.id _).pair (X.byMap Y i) := by
-    apply Hom.ext; intro; apply El.raw_inj.mp; simp [g]
-  have t : g.image ⊤ = (X.byMap Y i).graph := by
-    rw [e]; ext; rw [mem_image]; simp [El.ext_iff]
-  rw [← t, zone_byMap_image]
+  have e := byMap_pair (X := X) (Y := X) (Z := Y) (Knobs.id _) i
+  rw [byMap_id] at e
+  rw [graph_eq_range, ← e, range, zone_byMap_image]
   exact hw.image_le ..
 
 end OAI.NumberTheory.RankCircuits.HX.Hom
