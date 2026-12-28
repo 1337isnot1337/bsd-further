@@ -79,14 +79,19 @@ target it's strengthened to strict bound.
 (N.B.: Earlier layers mean *larger* scales.)
 -/
 private def layers (m : Modes) (all : Types) (ls : Layers) : Array Bounds := Id.run do
-  let atLeast := ls.map (fun rem => foldBits (fun t i => Types.union t m.byScale[i]!) {} rem)
-  return atLeast.mapIdx fun i t => {
-    nonneg := m.eq ||| t.weak ||| all.cost
-    nonpos := m.eq ||| t.cost ||| all.strict
-    strict :=
-      (if i == 0 then 0 else minus atLeast[i - 1]!.cost t.cost)
-        ||| minus t.strict (atLeast[i + 1]?.getD {}).strict
-  }
+  let mut nonneg := m.eq ||| all.weak ||| all.cost
+  let mut nonpos := m.eq ||| all.strict ||| all.cost
+  let mut prevCost := 0
+  let mut req := #[]
+  for scales in ls do
+    let here := foldBits (fun t i => Types.union t m.byScale[i]!) {} scales
+    -- Strict comparisons take effect here, and costs become positive one layer later.
+    req := req.push { nonneg, nonpos, strict := here.strict ||| prevCost : Bounds }
+    -- Each weak comparison or cost belongs to one scale. Its temporary bound ends here.
+    nonneg := minus nonneg here.weak
+    nonpos := minus nonpos here.cost
+    prevCost := here.cost
+  return req
 
 private def newCut (p : Problem) (w : Line) (b : Bounds) : Cut := Id.run do
   let mut target : Option Cuts.Piece := none
