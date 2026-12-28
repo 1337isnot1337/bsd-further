@@ -10,6 +10,7 @@ import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Basic
 import OAI.NumberTheory.BSD.RADCOM.HMat.BlockBasic
 import OAI.NumberTheory.BSD.RADCOM.HMat.HBlock
 import OAI.NumberTheory.BSD.RADCOM.C10.Actual.RoomRep
+import OAI.NumberTheory.BSD.RADCOM.C10.Kernel.OfSky
 import OAI.NumberTheory.BSD.RADCOM.Cat.Length.Map
 
 noncomputable section
@@ -321,9 +322,6 @@ theorem probe_bound {q : QCol I} (hq : ∀ i, q i () = (σ i).q)
     (centering_query a A σ n) (probe_col A σ n) (probe_delta A σ n) hs hε]
     with w hw using ⟨_, hc', hw⟩
 
-/-- Unspread center volume with no background. -/
-def bare : Sweep.Vol := fun D => S.center 0 D
-
 variable (j : A.spr.J) (u : ℝ)
 
 /-- Limit step volume for the sweep. -/
@@ -345,7 +343,7 @@ theorem step_limit (hbg : A.bg = 0) (n : ℕ) (i : Fin (n+1)) :
 
 omit [S.Laws] in
 theorem step_sum_le {n : ℕ} {b : ℝ}
-    (h : Sweep.StepLE (bare S) a (n+1) (mat a A n) (.inr j) u b) :
+    (h : Sweep.StepLE (Sweep.center S) a (n+1) (mat a A n) (.inr j) u b) :
     ∑ i, step S A j u n i ≤ b := by
   classical
   calc
@@ -356,13 +354,13 @@ theorem step_sum_le {n : ℕ} {b : ℝ}
       simp [Atom.remain]
     _ = b := by simp; field_simp
 
-theorem sweep_bound (law : Sweep.Law (bare S) a) (hbg : A.bg = 0) (hu : 0 < u)
+theorem sweep_bound (hbg : A.bg = 0) (hu : 0 < u)
     {m c : ℝ} {b : QCol A.K} {C : HMat A.K}
     (h : Sweep.Peel (A.raw a) (.inr j) m c b C) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ x in (NW.ul : Filter NW), (∑ i, stepHere S A j u x i) ≤
-      m ^ a * Sweep.bill (bare S) a u c b C + ε := by
+      m ^ a * Sweep.bill (Sweep.center S) a u c b C + ε := by
   apply fubiniUl.eventually.mpr
-  filter_upwards [law.eventually_step hu h n_limit (mat_limit a A) (half_pos hε)] with n hn
+  filter_upwards [Sweep.eventually_step S hu h n_limit (mat_limit a A) (half_pos hε)] with n hn
   have lt := (step_sum_le S A j u hn).trans_lt
     (add_lt_add_right (half_lt_self hε) _)
   exact (tendsto_finsetSum _ (fun i _ => step_limit S A j u hbg n i)).eventually
@@ -426,13 +424,6 @@ public theorem secants : r.Secants where
     obtain ⟨b, hb, h⟩ := hx
     exact (flip hb).trans_le (r.query_deg x t A (signals σ x) h)
 
-omit [r.QueryLaw] [r.Rounded] [r.sky.Laws] in
-private theorem bare_eq : @bare _ _ r.sky = @Kit.bareVol r.limit := by
-  funext K _ D
-  change _ = r.sky.spreadVol (J := Empty) 0 (.block 1 0 D)
-  rw [r.sky.spreadVol_no_spread]
-  rfl
-
 public theorem calibration : r.limit.Calib where
   len_atom t A := atom_eq r t A
   len_ker_exitInd t A k l u hl hlu hu :=
@@ -440,11 +431,12 @@ public theorem calibration : r.limit.Calib where
       ((ind_limit r.sky A k (u-l)).congr'
         (.of_forall fun x => (r.ker_volume x t A k hl hlu hu).symm))
   len_ker_exitSpr_le t A j u _ _ _ _ hu hbg peel := by
-    rw [← bare_eq r]
+    have stamp : r.limit.Stamp r.sky := fun _ _ => rfl
+    rw [stamp.bareVol_eq]
     apply le_of_forall_pos_le_add
     intro ε hε
     apply le_of_tendsto ((r.rep_atom t A).inf (r.rep_exitSpr t A j u).ker).len
-    exact (sweep_bound r.sky A j u (Sweep.of_sky r.sky) hbg hu.1 peel hε).mono
+    exact (sweep_bound r.sky A j u hbg hu.1 peel hε).mono
       fun x hx => (r.ker_sweep x t A j hu).trans hx
 
 end OAI.NumberTheory.BSD.RADCOM.C10.Calib

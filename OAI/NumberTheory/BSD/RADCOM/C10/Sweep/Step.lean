@@ -10,6 +10,17 @@ namespace Sweep
 open C09 Filter
 open scoped Quaternion Topology Classical
 
+/--
+Fixed expansion step: shorten one leaf, deleting the larger leaves of its group.
+The cost is `V` applied to the corresponding selected and reduced matrix.
+-/
+def StepLE
+    (V : Vol) (a n : ℕ) {J K : Type} [Finite J] [Finite K] (D : HMat (J ⊕ K)) (q : J) (r budget : ℝ)
+    : Prop :=
+  ∀ (i : Fin n) {L : Type} [Fintype L] (e : L ↪ (J × Fin n) ⊕ K) (l : L),
+    e l = .inl (q, i) → (∀ x, x ∈ Set.range e ↔ ∀ j, x = .inl (q, j) → j ≤ i)
+      → V ((expand a n D).select e - (length a r i / a) • HMat.diagId {l}) ≤ budget / n
+
 variable {G : QGroup} {a : ℕ} (S : Sky G a) [S.Laws]
 
 variable {I J K : Type} {n : ℕ}
