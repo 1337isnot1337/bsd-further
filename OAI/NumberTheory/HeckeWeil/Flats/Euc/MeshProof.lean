@@ -29,8 +29,9 @@ lemma transport {r m : ℕ} (cover : n ≤ r * m)
     back := by intro i x; simp [add_assoc, bit]
     walk := by
       intro x P hx step y
-      simpa using walk r m cover (P := fun _ z => P (e z)) (x := e.symm x)
-        (by simpa) (fun i z hz a => by simpa using step (g a) (e z) hz) (e.symm y)
+      simpa using walk r m (e.symm x) (e.symm y) ((max_h ..).trans cover)
+        (P := fun _ z => P (e z)) (by simpa)
+        (fun i z hz a => by simpa using step (g a) (e z) hz)
     center := by
       intro p h
       obtain ⟨x, t⟩ := center (p.pull e) (fun x a => by simpa using h (g a) (e x))
@@ -46,11 +47,12 @@ theorem mesh_exists [Laws] {k : ℕ} (k0 : 0 < k) (fail : ¬ Flat k) {r : ℕ} (
     ∃ e ≥ start, ∃ d : ℕ, d ^ r ≤ 2 ^ e ∧ Nonempty (Mesh (2 ^ e) d) := by
   let l := 2 * r
   have l0 : 0 < l := by unfold l; positivity
-  obtain ⟨q, q0, h⟩ := small_mean k0 (A := (l : ℝ) ^ 2) (by positivity) fail
+  obtain ⟨q, q0, h⟩ := small_mean k0 (A := (l : ℝ) + 1) (by positivity) fail
   obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp h
-  let m := q * (s + start)
+  let m := q * (s + start + 1)
   let n := l * m
-  have large : s + start ≤ n := (Nat.le_mul_of_pos_left _ q0).trans (Nat.le_mul_of_pos_left _ l0)
+  have large : s + start + 1 ≤ n :=
+    (Nat.le_mul_of_pos_left _ q0).trans (Nat.le_mul_of_pos_left _ l0)
   specialize hs n (by omega) (dvd_mul_of_dvd_right (dvd_mul_right ..) _)
   refine ⟨
     l * n,
@@ -62,7 +64,7 @@ theorem mesh_exists [Laws] {k : ℕ} (k0 : 0 < k) (fail : ¬ Flat k) {r : ℕ} (
   · apply (Nat.pow_le_pow_left (degree m) r).trans
     rw [← pow_mul, show (n + l * m) * r = l * n by unfold n l; ring]
   · intro p h
-    obtain ⟨z, smooth, near⟩ := polish p (prepay p l m l0 le_rfl h)
+    obtain ⟨z, smooth, near⟩ := polish p (prepay l m p l0 (by unfold m; positivity) h)
     obtain ⟨x, avg⟩ := hs l z smooth
     refine ⟨x, (expect_le_expect (fun y _ => near x y)).trans ?_⟩
     rw [expect_add_distrib, Fintype.expect_const]
