@@ -14,84 +14,81 @@ noncomputable section
 namespace OAI.NumberTheory.BSD.RADCOM.Charge.Budget
 open Real
 
-private def rem (b : ℝ) := b ^ 2 * exp b
+/-- Above the quadratic scale we can pay for the entire exponential tail.
+For small arguments use the unit-interval Taylor bound, and for large
+positive ones use the tangent at x instead of the tangent at zero. -/
+private lemma exp_compare (x y : ℝ) (h : x ^ 2 ≤ y) :
+    exp x - exp y ≤ x - y + x ^ 2 := by
+  rcases le_or_gt |x| 1 with h₁ | h₁
+  · linarith [(abs_le.mp (abs_exp_sub_one_sub_id_le h₁)).2, add_one_le_exp y]
+  rcases lt_abs.mp h₁ with hx | hx
+  · have t := mul_le_mul_of_nonneg_right (add_one_le_exp (y - x)) (exp_pos x).le
+    rw [← exp_add, sub_add_cancel] at t
+    have u := le_mul_of_one_le_right (show 0 ≤ y - x by nlinarith)
+      (one_le_exp (by linarith : 0 ≤ x))
+    nlinarith only [t, u, sq_nonneg x]
+  · nlinarith [exp_le_one_iff.mpr (by linarith : x ≤ 0), add_one_le_exp y]
 
-private lemma rn (b : ℝ) : 0 ≤ rem b := mul_nonneg (sq_nonneg _) (exp_pos _).le
+/-- A polynomial loss for scores bounded by Z and perturbations bounded by b. -/
+public def loss (Z b : ℝ) := b ^ 2 + (2 * Z) ^ 2 * b
 
-private lemma rem_aux (x : ℝ) : exp x - (1 + x) ≤ x ^ 2 * exp |x| := by
-  have hi : exp x - 1 ≤ x * exp x := by
-    have h := mul_le_mul_of_nonneg_right (add_one_le_exp (-x)) (exp_pos x).le
-    rw [← exp_add, neg_add_cancel, exp_zero] at h
-    linarith
-  refine (show exp x - (1 + x) ≤ x * (exp x - 1) by linarith).trans ?_
-  rcases le_total 0 x with hx|hx
-  · rw [abs_of_nonneg hx, sq, mul_assoc]
-    exact mul_le_mul_of_nonneg_left hi hx
-  calc
-    _ ≤ x * x := mul_le_mul_of_nonpos_left (by linarith [add_one_le_exp x]) hx
-    _ ≤ _ := by rw [← sq]; exact le_mul_of_one_le_right (sq_nonneg _) (one_le_exp (abs_nonneg x))
+public lemma loss_nonneg (Z : ℝ) {b : ℝ} (hb : 0 ≤ b) : 0 ≤ loss Z b := by
+  unfold loss
+  positivity
 
 section
 variable {q r f z Z w b : ℝ}
 
-private lemma rem_le (hq : 0 ≤ q) (hq' : q ≤ 1) (hz : |z| ≤ Z) :
-    exp (q * z) - (1 + q * z) ≤ q ^ 2 * rem Z := by
-  apply (rem_aux _).trans
-  rw [mul_pow, ← sq_abs z, mul_assoc, abs_mul, abs_of_nonneg hq, rem]
-  refine mul_le_mul_of_nonneg_left (mul_le_mul (by gcongr) (exp_le_exp.mpr ?_)
-    (exp_pos _).le (sq_nonneg _)) (sq_nonneg _)
-  exact (mul_le_of_le_one_left (abs_nonneg _) hq').trans hz
-
-/-- Excess constant for scores bounded by Z and perturbations bounded by b. -/
-public def loss (Z b : ℝ) := rem b + rem (2 * Z) * b
-
-public lemma loss_nonneg (Z : ℝ) (hb : 0 ≤ b) : 0 ≤ loss Z b :=
-  add_nonneg (rn _) (mul_nonneg (rn _) hb)
-
-private lemma entry (hq : 0 ≤ q) (hq' : q ≤ 1) (hr : q ^ 2 ≤ r) (hr' : r ≤ 1)
+private lemma entry (hq : 0 ≤ q) (hr : q ^ 2 ≤ r)
     (hf : 0 ≤ f) (hz : |z| ≤ Z) (hw : |w| ≤ b) :
     exp (q * Z) * (exp (q * z + r * w) -
       exp (r * (q * f + r * loss Z b)) * exp (q * z))
     ≤ r * ((1 + q * Z) * w + q * (z * w) - q * f) := by
   have r0 := (sq_nonneg q).trans hr
   have b0 := (abs_nonneg w).trans hw
-  let K := q * f + r * loss Z b
-  let D := q * f + r * (rem (2 * Z) * b)
-  have h1 : exp (r * w) - exp (r * K) ≤ r * (w - D) := by
-    have hk := add_one_le_exp (r * K)
-    unfold K loss at *
-    unfold D
-    linarith only [hk, rem_le r0 hr' hw]
   let y := q * (Z + z)
-  have h2 : D ≤ exp y * D :=
-    le_mul_of_one_le_left
-      (add_nonneg (mul_nonneg hq hf) (mul_nonneg r0 (mul_nonneg (rn _) b0)))
-      (one_le_exp (mul_nonneg hq (by linarith [(abs_le.mp hz).1])))
-  have h3 : (exp y - (1 + y)) * w ≤ r * rem (2 * Z) * b := by
-    have lo : 0 ≤ exp y - (1 + y) := by linarith only [add_one_le_exp y]
-    have hz' : |Z + z| ≤ 2 * Z := abs_le.mpr (by obtain ⟨_, _⟩ := abs_le.mp hz; constructor <;> linarith)
-    exact (mul_le_mul_of_nonneg_left ((le_abs_self w).trans hw) lo).trans
-      (mul_le_mul_of_nonneg_right ((rem_le hq hq' hz').trans
-        (mul_le_mul_of_nonneg_right hr (rn _))) b0)
+  have hy : 0 ≤ y := mul_nonneg hq (by linarith [(abs_le.mp hz).1])
+  have score : y ^ 2 ≤ r * (2 * Z) ^ 2 := by
+    unfold y
+    rw [mul_pow]
+    gcongr
+    · linarith [(abs_le.mp hz).1]
+    · linarith [(abs_le.mp hz).2]
+  -- Keep the exponential weight on the error. It cancels with the budget weight.
+  have err : exp y - (1 + y) ≤ exp y * (r * (2 * Z) ^ 2) := by
+    have t := mul_le_mul_of_nonneg_right (add_one_le_exp (-y)) (exp_pos y).le
+    rw [← exp_add, neg_add_cancel, exp_zero] at t
+    linarith only [mul_le_mul_of_nonneg_right t (show 0 ≤ 1 + y by positivity),
+      mul_le_mul_of_nonneg_left score (exp_pos y).le]
+  have ew := (mul_le_mul_of_nonneg_left ((le_abs_self w).trans hw)
+    (show 0 ≤ exp y - (1 + y) by linarith [add_one_le_exp y])).trans
+    (mul_le_mul_of_nonneg_right err b0)
+  have h₁ : (r * w) ^ 2 ≤ r ^ 2 * b ^ 2 := by
+    rw [mul_pow, ← sq_abs w]
+    gcongr
+  have h₂ : (r * w) ^ 2 ≤ r * (q * f + r * loss Z b) := by
+    unfold loss
+    rw [mul_add, ← mul_assoc r r, ← sq, mul_add]
+    exact le_add_of_nonneg_of_le (by positivity) (h₁.trans (le_add_of_nonneg_right (by positivity)))
   rw [exp_add, mul_comm (exp (r * _)), ← mul_sub (exp (q * z)), ← mul_assoc,
     ← exp_add, ← mul_add]
-  apply (mul_le_mul_of_nonneg_left h1 (exp_pos y).le).trans
-  rw [mul_left_comm]
-  apply mul_le_mul_of_nonneg_left _ r0
-  unfold D y at *
-  linarith only [h2, h3]
+  apply (mul_le_mul_of_nonneg_left (exp_compare _ _ h₂) (exp_pos y).le).trans
+  have fee := le_mul_of_one_le_left (show 0 ≤ r * q * f by positivity) (one_le_exp hy)
+  have pert := mul_le_mul_of_nonneg_left h₁ (exp_pos y).le
+  unfold loss y at *
+  linarith only [fee, mul_le_mul_of_nonneg_left ew r0, pert]
 
 end
 
 variable {I : Type} [Fintype I] [Nonempty I] {z w : I → ℝ} {f Z b q r : ℝ}
 
-private lemma diff (hq : 0 ≤ q) (hq' : q ≤ 1) (hr : q ^ 2 ≤ r) (hr' : r ≤ 1)
+private lemma diff (hq : 0 ≤ q) (hr : q ^ 2 ≤ r)
     (hf : 0 ≤ f) (hz : ∀ i, |z i| ≤ Z) (hw : ∀ i, |w i| ≤ b)
     (zero : ∑ i, w i = 0) (fee : ∑ i, z i * w i ≤ Fintype.card I * f) :
     log (∑ i, exp (q * z i + r * w i)) ≤
       r * (q * f + r * loss Z b) + log (∑ i, exp (q * z i)) := by
   have h := Finset.sum_le_sum (s := Finset.univ)
-    (fun i _ => entry hq hq' hr hr' hf (hz i) (hw i))
+    (fun i _ => entry hq hr hf (hz i) (hw i))
   simp only [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib, zero, mul_zero,
     zero_add, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   apply (log_le_iff_le_exp (Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty)).mpr
@@ -133,10 +130,7 @@ public theorem upper
     unfold q r
     rw [div_pow, one_pow, sq]
     gcongr
-  have dh :=
-    diff hq ((div_le_one jp).mpr hj) hr
-      ((div_le_one (by positivity)).mpr (one_le_mul_of_one_le_of_one_le hj (one_le_sqrt.mpr hj))) hf
-      hz hw zero fee
+  have dh := diff hq hr hf hz hw zero fee
   have bet : H * (r * (q * f + r * loss Z b)) + L / J ^ 2 * (U / s * c) = u * budget := by
     unfold H r q u budget
     field_simp
