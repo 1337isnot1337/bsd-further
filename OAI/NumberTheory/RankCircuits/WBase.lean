@@ -328,11 +328,11 @@ lemma Teich_exists_of_seq (x : ℤ → A) (h : ∀ j, x (j+1) = x j ^ p.val)
     rw [h, WBase.norm_pow _ _ p.property.ne_zero]
     exact propext (pow_le_one_iff_of_nonneg (norm_nonneg _) p.property.ne_zero)
   have v (n) : Valid p n x := by
-    apply Valid.of_succ p
-    rw [valid_succ, d, ← mem_finiteRing]
-    refine ⟨?_, (finiteRing p n).zero_mem⟩
-    intro j
-    simpa using (periodic.int_mul_eq j).mpr h₀
+    rintro (_ | i) _ j
+    · simpa using (periodic.int_mul_eq j).mpr h₀
+    -- Every positive iterate vanishes since delta fixes zero.
+    · rw [Function.iterate_succ_apply, d, Function.iterate_fixed (delta_zero p)]
+      simp
   exact ⟨mk x v, seq_inj (by simpa [seq_D] using d), seq_mk _ _⟩
 
 
@@ -340,18 +340,18 @@ lemma teich_exists (x : Cp p) (h : ‖x‖ ≤ 1) :
     ∃ y : Ainf p, IsTeich y ∧ ghost 0 y = x := by
   choose root hroot using (fun z : Cp p => IsAlgClosed.exists_pow_nat_eq z p.property.pos)
   -- Start at x and take powers to the right and chosen roots to the left.
-  let a : ℤ → Cp p
-    | .ofNat n => (fun z : Cp p => z ^ p.val)^[n] x
-    | .negSucc n => root (root^[n] x)
+  let a (i : ℤ) := Int.inductionOn' (motive := fun _ => Cp p) i 0 x
+    (fun _ _ z => z ^ p.val) (fun _ _ => root)
+  have start : a 0 = x := Int.inductionOn'_self
   have step (i : ℤ) : a (i + 1) = a i ^ p.val := by
-    match i with
-    | .ofNat n => exact Function.iterate_succ_apply' (fun z : Cp p => z ^ p.val) n x
-    | .negSucc 0 => exact (hroot x).symm
-    | .negSucc (n + 1) =>
-      change root (root^[n] x) = root (root^[n + 1] x) ^ p.val
-      rw [hroot, Function.iterate_succ_apply']
-  obtain ⟨y, hy, seq_y⟩ := Teich_exists_of_seq a step h
-  exact ⟨y, hy, congrFun seq_y 0⟩
+    rcases le_or_gt 0 i with hi | hi
+    · exact Int.inductionOn'_add_one hi
+    · have prev : a (i + 1 - 1) = root (a (i + 1)) :=
+        Int.inductionOn'_sub_one (Int.add_one_le_of_lt hi)
+      rw [add_sub_cancel_right] at prev
+      rw [prev, hroot]
+  obtain ⟨y, hy, seq_y⟩ := Teich_exists_of_seq a step (start.symm ▸ h)
+  exact ⟨y, hy, (congrFun seq_y 0).trans start⟩
 
 variable (p)
 
