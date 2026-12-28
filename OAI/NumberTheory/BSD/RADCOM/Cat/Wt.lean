@@ -45,8 +45,9 @@ attribute [wt] zero_mem add_mem neg_mem sub_mem
 @[wt]
 theorem wt_bot_le (U : C.Cut) : (⊥ : C.Cut) ≤ U := bot_le
 
-@[wt_comp]
-theorem wt_mem {U V : C.Cut} {x : C.El} (hx : x ∈ U) (h : U ≤ V) : x ∈ V := h hx
+instance instTransMemLE : Trans (α := C.El) (β := C.Cut) (γ := C.Cut)
+    (· ∈ ·) (· ≤ ·) (· ∈ ·) where
+  trans hx h := h hx
 
 end Cut
 
