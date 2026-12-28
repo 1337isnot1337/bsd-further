@@ -25,63 +25,44 @@ open Set Filter Topology MeasureTheory
 
 variable {f g : ℝ → ℝ} {c d : ℝ}
 
+-- It suffices to cut off both tails at a common radius.
 private def Pays (f : ℝ → ℝ) (c : ℝ) : Prop :=
-  ∀ᶠ a in atBot, ∀ᶠ b in atTop, IntervalIntegrable f volume a b ∧
-    c = a * f a + (∫ x in a..b, f x) - b * f b
-
-private theorem Pays.unique (h : Pays f c) (h' : Pays f d) : c = d := by
-  obtain ⟨_, h, h'⟩ := (Eventually.and h h').exists
-  obtain ⟨_, ⟨-, h⟩, -, h'⟩ := (h.and h').exists
-  exact h.trans h'.symm
-
-private theorem Pays.add (hf : Pays f c) (hg : Pays g d) : Pays (f + g) (c + d) := by
-  unfold Pays at *
-  filter_upwards [hf,hg] with a hf hg
-  filter_upwards [hf,hg] with b hf hg
-  refine ⟨hf.1.add hg.1, ?_⟩
-  simp only [Pi.add_apply]
-  rw [intervalIntegral.integral_add hf.1 hg.1, hf.2, hg.2]
-  ring
-
-private theorem Pays.smul (hf : Pays f c) (r : ℝ) : Pays (r • f) (r • c) := by
-  unfold Pays at *
-  filter_upwards [hf] with a hf
-  filter_upwards [hf] with b hf
-  refine ⟨hf.1.const_mul _, ?_⟩
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [intervalIntegral.integral_const_mul, hf.2]
-  ring
+  ∀ᶠ t in atTop, IntervalIntegrable f volume (-t) t ∧
+    c = (-t) * f (-t) + (∫ x in (-t)..t, f x) - t * f t
 
 private theorem exists_pay : ∃ p : (ℝ → ℝ) →ₗ[ℝ] ℝ, ∀ ⦃f c⦄, Pays f c → p f = c := by
-  let S : Submodule ℝ (ℝ → ℝ) := {
-    carrier := {f | ∃ c, Pays f c}
-    add_mem' := by
-      rintro f g ⟨c, hf⟩ ⟨d, hg⟩
-      exact ⟨_, hf.add hg⟩
-    smul_mem' := by
-      rintro r f ⟨c, hf⟩
-      exact ⟨_, hf.smul r⟩
+  -- Extend zero on the graph, prescribing -1 on the vertical unit vector.
+  let G : Submodule ℝ ((ℝ → ℝ) × ℝ) := {
+    carrier := {x | Pays x.1 x.2}
     zero_mem' := by
-      refine ⟨
-        0,
-        .of_forall fun _ =>
-          .of_forall fun _ =>
-            ⟨show IntervalIntegrable (fun _ => (0 : ℝ)) _ _ _ from intervalIntegrable_const, ?_⟩
-      ⟩
+      refine .of_forall fun t => ⟨intervalIntegrable_const, ?_⟩
       simp
+    add_mem' := by
+      rintro ⟨f, c⟩ ⟨g, d⟩ (hf : Pays f c) (hg : Pays g d)
+      change Pays (f + g) (c + d)
+      filter_upwards [hf, hg] with t hf hg
+      refine ⟨hf.1.add hg.1, ?_⟩
+      simp only [Pi.add_apply, intervalIntegral.integral_add hf.1 hg.1, hf.2, hg.2]
+      ring
+    smul_mem' := by
+      rintro r ⟨f, c⟩ (hf : Pays f c)
+      change Pays (r • f) (r • c)
+      filter_upwards [hf] with t hf
+      refine ⟨hf.1.const_mul _, ?_⟩
+      simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul, hf.2]
+      ring
   }
-  choose v hv using show ∀ f : S, ∃ c, Pays f c from fun f => f.property
-  let p0 : S →ₗ[ℝ] ℝ := {
-    toFun := v
-    map_add' := fun f g => (hv _).unique ((hv f).add (hv g))
-    map_smul' := fun r f => (hv _).unique ((hv f).smul r)
-  }
-  obtain ⟨p, hp⟩ := p0.exists_extend
-  refine ⟨p, fun f c h => ?_⟩
-  let x : S := ⟨f, c, h⟩
-  change (p.comp S.subtype) x = c
-  rw [hp]
-  exact (hv x).unique h
+  have hv : ((0, 1) : (ℝ → ℝ) × ℝ) ∉ G := by
+    intro h
+    obtain ⟨t, -, e⟩ := (show Pays 0 1 from h).exists
+    simp at e
+  obtain ⟨L, hL, hv⟩ := (0 : G →ₗ[ℝ] ℝ).exists_extend_of_notMem hv (-1)
+  refine ⟨L.comp (LinearMap.inl ℝ _ _), fun f c h => ?_⟩
+  have e : L (f, c) = 0 := DFunLike.congr_fun hL ⟨(f, c), h⟩
+  change L (f, 0) = c
+  rw [show (f, (0 : ℝ)) = (f, c) - c • ((0, 1) : (ℝ → ℝ) × ℝ) by simp, map_sub, e,
+    map_smul, hv]
+  simp
 
 public section
 
@@ -129,10 +110,10 @@ theorem pay_eq
     : pay f = a * c + (∫ t in a..b, f t) - b * d := by
   apply exists_pay.choose_spec
   unfold Pays
-  filter_upwards [eventually_le_atBot a] with x hx
-  filter_upwards [eventually_gt_atTop b] with y hy
-  have h1 : EqOn f (fun _ => c) (Ioc x a) := fun t h => ha t h.2
-  have h2 : EqOn f (fun _ => d) (Ioc b y) := fun t h => hb t h.1
+  filter_upwards [eventually_ge_atTop (-a), eventually_gt_atTop b] with t ht hy
+  have hx := neg_le.mp ht
+  have h1 : EqOn f (fun _ => c) (Ioc (-t) a) := fun t h => ha t h.2
+  have h2 : EqOn f (fun _ => d) (Ioc b t) := fun t h => hb t h.1
   have i1 := integrable_flat hx h1
   have i2 := integrable_flat hy.le h2
   refine ⟨i1.trans (hi.trans i2), ?_⟩
