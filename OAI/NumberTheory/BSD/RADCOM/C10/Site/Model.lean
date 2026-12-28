@@ -24,22 +24,15 @@ theorem switch_det (hS : S.PosDef) (hD : D.PosDef) (b : QMat I J) :
 theorem switch_inv (hS : S.PosDef) (hD : D.PosDef) (b : QMat I J) :
     (S + D⁻¹.push b)⁻¹ =
       S⁻¹ - (D + S⁻¹.pull b)⁻¹.pull (b.adj * S⁻¹.mat) := by
-  have ht : (D + S⁻¹.pull b).PosDef := hD.of_le (le_add_of_nonneg_right
-    (HMat.pull_nonneg hS.inv.nonneg _))
+  have ht : (D + S⁻¹.pull b).PosDef :=
+    hD.of_le (le_add_of_nonneg_right (HMat.pull_nonneg hS.inv.nonneg _))
+  have hT : (D.mat + b.adj * S⁻¹.mat * b) * (D + S⁻¹.pull b)⁻¹.mat = 1 := by
+    simpa only [qmat_simp] using ht.mul_inv
   apply HMat.ext
-  rw [HMat.mat_inv]
   apply QMat.inv_eq_of_mul_eq_one
-  have h1 : (D.mat + b.adj * (S⁻¹.mat * b)) * (D + S⁻¹.pull b)⁻¹.mat = 1 := by
-    simpa [qmat_simp, QMat.mul_assoc] using ht.mul_inv
-  have h2 : b * ((D⁻¹.mat * b.adj) * S⁻¹.mat) -
-      b * (D⁻¹.mat * ((D.mat + b.adj * (S⁻¹.mat * b)) * ((D + S⁻¹.pull b)⁻¹.mat * (b.adj * S⁻¹.mat)))) = 0 := by
-    rw [← QMat.mul_assoc (D.mat + _), h1, QMat.one_mul, QMat.mul_assoc D⁻¹.mat, sub_self]
-  simp only [qmat_simp, QMat.mul_assoc, QMat.mul_assoc_of_eq hD.inv_mul] at h2
-  simp only [qmat_simp, QMat.mul_assoc, hS.mul_inv, QMat.mul_assoc_of_eq hS.mul_inv]
-  calc _ = 1 + (b * (D⁻¹.mat * (b.adj * S⁻¹.mat)) -
-        (b * ((D + S⁻¹.pull b)⁻¹.mat * (b.adj * S⁻¹.mat)) +
-          b * (D⁻¹.mat * (b.adj * (S⁻¹.mat * (b * ((D + S⁻¹.pull b)⁻¹.mat * (b.adj * S⁻¹.mat)))))))) := by abel
-    _ = 1 := by rw [h2, add_zero]
+  simpa only [qmat_simp, QMat.mul_assoc] using
+    QMat.mul_woodbury_candidate S.mat S⁻¹.mat b D⁻¹.mat D.mat (D + S⁻¹.pull b)⁻¹.mat b.adj
+      hS.mul_inv hD.inv_mul hT
 
 end algebra
 
@@ -66,26 +59,15 @@ theorem D_pd : D.PosDef := by
 theorem offset_nonneg : 0 ≤ offset := HMat.push_nonneg D_pd.inv.nonneg _
 
 theorem offset_eq : offset = (2 : ℝ) • 1 + both := by
-  have he : D⁻¹ = HMat.block (1 + (1 + both)) (-(1 + both).mat) (1 + both) := by
-    apply HMat.ext
-    rw [HMat.mat_inv]
-    apply QMat.inv_eq_of_mul_eq_one
-    unfold D
-    have h1 : (1 + both)⁻¹.mat + (1 + both)⁻¹.mat * both.mat = 1 := by
-      simpa [qmat_simp] using one_both_pd.inv_mul
-    hblock
-    simp only [qmat_simp]
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-    · module
-    · trans (1 - ((1 + both)⁻¹.mat + (1 + both)⁻¹.mat * both.mat))
-      · module
-      · rw [h1, sub_self]
-    · abel
-    · trans ((1 + both)⁻¹.mat + (1 + both)⁻¹.mat * both.mat)
-      · module
-      · exact h1
-  rw [offset, he, act]
-  hblock; module
+  have h1 : (1 : Mat)⁻¹ = 1 := HMat.ext QMat.inv_one
+  have hs : (1 : Mat).schur 1 (1 + (1 + both)⁻¹) = (1 + both)⁻¹ := by
+    simp [HMat.schur, h1]
+  have hi := HMat.inv_block (B := (1 : QMat Bool Bool)) HMat.posDef_one.isUnit
+    (C := 1 + (1 + both)⁻¹) (by rw [hs]; exact one_both_pd.inv.isUnit)
+  change D⁻¹ = _ at hi
+  rw [offset, hi, hs, one_both_pd.inv_inv, HMat.correction, h1, act]
+  hblock
+  simp [qmat_simp, two_smul, add_assoc]
 
 theorem both_apply (i j : Bool) : both i j = 1 := by
   cases i <;> cases j <;>
