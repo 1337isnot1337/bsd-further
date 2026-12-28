@@ -88,15 +88,17 @@ variable (f : Fare)
 
 lemma w_coreWire (A : Type) [Fintype A] :
     f.w (coreWire A) = 0 := by
-  rw [w_def, ← Law.vol_wire (R := A) f.law 1 0]
-  refine Law.vol_iso _ _ (e := Equiv.prodUnique A Unit) ⟨?_, fun _ => rfl, ?_⟩
+  unfold w
+  rw [← Price.vol_wire (R := A) f.price 1 0]
+  refine Price.vol_iso _ _ (e := Equiv.prodUnique A Unit) ⟨?_, fun _ => rfl, ?_⟩
   · exact fun _ _ _ => and_iff_left (fun _ => rfl)
   · simp [plant, coreWire, Gen.wire, Matrix.one_apply]
 
 lemma w_outer (E : Type) [Finite E] :
     f.w (outer E) = 0 := by
-  rw [w_def, ← Law.vol_wire (R := E) f.law 1 f.z]
-  refine Law.vol_iso _ _ (e := Equiv.uniqueProd E Unit) ⟨?_, fun _ => rfl, ?_⟩
+  unfold w
+  rw [← Price.vol_wire (R := E) f.price 1 f.z]
+  refine Price.vol_iso _ _ (e := Equiv.uniqueProd E Unit) ⟨?_, fun _ => rfl, ?_⟩
   · exact fun _ _ _ => and_iff_right (fun _ => rfl)
   · simp [plant, outer, Gen.wire, Matrix.one_apply]
 
